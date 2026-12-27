@@ -61,7 +61,7 @@ if(still)settle();
 }
 export function putBack(){
 if(!ans.busy)return;
-if(ans.box.contains(document.activeElement))box.focus({preventScroll:true});
+if(ans.box.contains(document.activeElement))(small()?toggle:box).focus({preventScroll:true});
 ans.on=false;
 ans.want='';
 ans.box.hidden=true;
@@ -70,25 +70,32 @@ box.value='';
 state.dirty=true;
 if(still)settle();
 }
-let typing=0;
-box.addEventListener('input',()=>{
-clearTimeout(typing);
-const v=box.value.trim();
-if(!v)putBack();
-else typing=setTimeout(()=>ask(v),900);
+
+const toggle=$('.glass');
+const small=()=>toggle.getClientRects().length;
+const shut=()=>{
+toggle.setAttribute('aria-expanded','false');
+toggle.setAttribute('aria-label','Search the blog');
+};
+const open=()=>{
+toggle.setAttribute('aria-expanded','true');
+toggle.setAttribute('aria-label','Close search');
+box.focus({preventScroll:true});
+};
+toggle.addEventListener('click',()=>(toggle.getAttribute('aria-expanded')==='true'?shut():open()));
+$('.skip').addEventListener('click',(e)=>{
+e.preventDefault();
+if(small())open();
+else box.focus({preventScroll:true});
 });
 form.addEventListener('submit',(e)=>{
 e.preventDefault();
-clearTimeout(typing);
-if(box.value.trim())ask(box.value);
-else box.focus();
-});
-addEventListener('keydown',(e)=>{
-if(e.key==='Escape'&&ans.busy)putBack();
-else if(e.key==='/'&&document.activeElement!==box&&!e.ctrlKey&&!e.metaKey){
-e.preventDefault();
-box.focus({preventScroll:true});
+if(!box.value.trim())return box.focus();
+if(small()){
+shut();
+toggle.focus({preventScroll:true});
 }
+ask(box.value);
 });
 export function answer(dt){
 const to=ans.on||(ans.busy&&ans.leg&&ans.leg.b!==P.pics[ans.base])?1:0;
@@ -105,5 +112,5 @@ ans.a=0;
 if(ans.want!==ans.shown||ans.leg)ans.a=Math.max(0,(ans.a||0)-dt*6);
 else ans.a=still?1:Math.min(1,(ans.a||0)+dt*3);
 root.classList.toggle('asked',ans.busy);
-if(ans.busy&&ans.on&&pin==null&&!still&&Math.abs(scrollY-ans.from)>state.H*0.4)putBack();
+if(ans.busy&&ans.on&&pin==null&&Math.abs(scrollY-ans.from)>state.H*0.4)putBack();
 }

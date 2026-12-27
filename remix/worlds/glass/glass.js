@@ -28,7 +28,7 @@ import{blow,weather}from'./sky/weather.js';
 import{Birds}from'./sky/birds.js';
 import{measure,place}from'./view/camera.js';
 import{follow,lay}from'./view/slabs.js';
-import{hands}from'./hands.js';
+import{hands,read,go}from'./hands.js';
 import{keys}from'./keys.js';
 import{bench,tellTime}from'./bench.js';
 import{forCameras}from'./stops.js';
@@ -48,7 +48,6 @@ glow:1.15,
 low:[0.97,0.98,1.06],
 high:[1.02,1,0.97],
 };
-const near=(a,b,dt)=>(b-a)*Math.min(1,dt*3);
 let day,birds,pane,hide;
 
 function build(){
@@ -87,7 +86,7 @@ w.wanted=(i)=>w.hall.own[i]??w.lamp>0.32+((i*37)%11)*0.035;
 function advance(dt){
 w.t+=dt;
 w.time.value=w.look.time=w.t;
-w.fly=Math.min(1,w.fly+dt/1.25);
+w.fly=Math.min(1,Math.max(w.fly+dt/0.65,(performance.now()-(w.depart??0))/650));
 pass(dt);
 blow(dt,w.loose.out,()=>{
 w.sound.play('thunder',{wait:0.5});
@@ -100,8 +99,9 @@ w.crew.tick(dt);
 w.hall.lit.forEach((v,i)=>{
 w.hall.lit[i]=clamp(v+(w.wanted(i)?dt*1.6:-dt*3));
 });
-w.px+=near(w.px,w.tx,dt);
-w.py+=near(w.py,w.ty,dt);
+
+w.px=still||posed?0:Math.sin(w.t*0.24)*0.1;
+w.py=still||posed?0:Math.sin(w.t*0.39)*0.06;
 }
 w.draw=()=>{
 place();
@@ -156,6 +156,18 @@ async function begin(){
 if(!document.createElement('canvas').getContext('webgl2'))throw new Error('no WebGL here');
 await loaded;
 build();
+measure();
+jump();
+place();
+if(w.look.r.getContext().getExtension('KHR_parallel_shader_compile'))await w.look.warm(w.scene,w.cam);
+
+const k=
+scrollY>32
+?$$('.slab').find((s)=>{
+const box=s.getBoundingClientRect();
+return box.top<innerHeight*0.6&&box.bottom>innerHeight*0.25;
+})?.dataset.k
+:null;
 hands();
 keys();
 bench();
@@ -166,11 +178,14 @@ w.draw();
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));
 if(posed||still)root.classList.add('now');
 root.classList.add('lit');
+root.classList.remove('developing');
 size();
 jump();
 weather('clear',true);
 forCameras();
 if(posed)return;
+if(k)go(k,true);
+else read();
 w.run(still?6:1);
 if(!still)live();
 else{
@@ -185,7 +200,9 @@ console.info(
 String(e?.stack||e).slice(0,1500),
 );
 if(posed)document.title+=' ready';
-root.classList.remove('lit','near','now');
+root.classList.remove('lit','near','now','developing','tools-open');
+root.classList.add('flat');
+$('.tip').hidden=$('[data-bench]').hidden=true;
 $('.bench').hidden=true;
 $('[data-fuse]').hidden=true;
 canvas.setAttribute('aria-hidden','true');
@@ -194,6 +211,9 @@ for(const el of $$('.slab, .slab h2, .slab .text'))el.removeAttribute('style');
 }
 const start=()=>{
 if(!innerWidth||!innerHeight)addEventListener('resize',start,{once:true});
-else begin().catch(fail);
+else{
+root.classList.add('developing');
+begin().catch(fail);
+}
 };
 start();

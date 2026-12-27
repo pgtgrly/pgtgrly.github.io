@@ -1,6 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-
 import{clamp}from'./place.js';
 
 export class Sheets{
@@ -14,7 +13,6 @@ aside:el.querySelector('.aside'),
 words:!!el.querySelector('.sheet h2'),
 }));
 this.now=0;
-this.ring=null;
 }
 
 
@@ -52,30 +50,9 @@ return{i,k:clamp((y-s.at+s.lead)/s.long)};
 }
 
 
-show(i,ring=null){
-if(ring===null&&i===this.now&&!this.ring&&this.set)return;
-this.set=true;
-this.stops.forEach((s,k)=>{
-const on=k===i||(ring&&k===ring.from);
-s.el.classList.toggle('on',on);
-s.el.classList.toggle('reads',k===i);
-for(const el of[s.sheet,s.aside])if(el)this.cut(el,on?ring:null,k===i);
-});
+show(i){
+this.stops.forEach((s,k)=>s.el.classList.toggle('on',k===i));
 this.now=i;
-this.ring=ring;
-}
-cut(el,ring,inside){
-if(!ring){
-if(el.style.clipPath)el.style.clipPath='';
-if(el.style.maskImage)el.style.maskImage='';
-return;
-}
-const box=el.getBoundingClientRect();
-const[x,y]=[ring.x-box.left,ring.y-box.top];
-const r=Math.max(0,ring.r);
-if(inside)el.style.clipPath=`circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
-else
-el.style.maskImage=`radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, transparent ${r.toFixed(1)}px, #000 ${(r+1).toFixed(1)}px)`;
 }
 }
 
@@ -83,14 +60,14 @@ el.style.maskImage=`radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}p
 const SPAN={
 name:1,
 job:1.3,
-cells:0.95,
+cells:0.5,
 talks:1.4,
 studio:1.6,
 writing:1.4,
-gloss:0.95,
-bump:0.95,
-field:0.95,
+gloss:0.5,
+bump:0.5,
+field:0.5,
 end:1.4,
-fan:1.8,
+fan:0.5,
 dark:0,
 };

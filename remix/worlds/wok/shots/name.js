@@ -8,20 +8,18 @@ import{short}from'../page.js';
 import{WOK,inside}from'../wok/pan.js';
 import{Bundle}from'../wok/strands.js';
 import{steam}from'../wok/air.js';
-import{chopsticks}from'../wok/sticks.js';
+import words from'/remix/parts/words.js';
 
 const PULL=6.2;
 const FOLDS=6;
-const HANDFUL=46;
-const REACH=3.4;
+const[first,last]=words.name.toUpperCase().split(' ');
 const WIDE=[
-{text:'PRANAV',x:0,y:22.9,height:10.4,wide:46},
-{text:'GARG',x:-7.6,y:9.7,height:10.8,wide:30.5},
+{text:first,x:0,y:22.9,height:10.4,wide:46},
+{text:last,x:-7.6,y:9.7,height:10.8,wide:30.5},
 ];
 const TALL=[
-{text:'PRA',x:0,y:33.4,height:11.4,wide:22.5},
-{text:'NAV',x:0,y:19.8,height:11.4,wide:23},
-{text:'GARG',x:0,y:6.4,height:10.6,wide:24.5},
+{text:first,x:0,y:30.6,height:8.8,wide:27.5},
+{text:last,x:0,y:15.5,height:11.6,wide:24.5},
 ];
 const BALL=(WOK.rim**2+WOK.deep**2)/(2*WOK.deep);
 const floorAt=(d)=>BALL-WOK.deep-Math.sqrt(Math.max(BALL*BALL-d*d,1));
@@ -32,12 +30,6 @@ this.stall=stall;
 this.group=new T.Group();
 this.clock=0;
 this.pulling=-1;
-
-this.hand={x:0,y:99,tx:0,ty:99,grip:false,held:new Map()};
-this.push=this.push.bind(this);
-this.sticks=chopsticks(stall.eye);
-this.sticks.visible=false;
-this.group.add(this.sticks);
 this.bits=new Bits(stall.eye);
 this.oil=new Bits(stall.eye);
 this.group.add(this.bits.group,this.oil.group);
@@ -146,75 +138,6 @@ return{focus:64.4*far};
 light(){
 return{at:[0,this.phone?18:12,0],wide:this.phone?38:34,soft:0.42};
 }
-reach(ray){
-const{origin:o,direction:d}=ray.ray,
-k=-o.z/d.z;
-return[o.x+d.x*k,o.y+d.y*k];
-}
-
-press({ray}){
-const h=this.hand,
-{at,links,count}=this.stall.strands;
-[h.tx,h.ty]=[h.x,h.y]=this.reach(ray);
-h.held.clear();
-for(let s=0;s<count&&h.held.size<HANDFUL;s++){
-let best=-1,
-near=REACH*REACH*0.4;
-for(let k=s*links;k<(s+1)*links;k++){
-const d=(at[k*4]-h.x)**2+(at[k*4+1]-h.y)**2;
-if(d<near)[best,near]=[k,d];
-}
-if(best>=0)
-h.held.set(s,{k:best,x:(at[best*4]-h.x)*0.4,y:(at[best*4+1]-h.y)*0.4});
-}
-h.grip=true;
-this.stall.sound?.play('knock',{gain:0.5,pitch:1.6});
-}
-stroke({ray}){
-const h=this.hand;
-[h.tx,h.ty]=this.reach(ray);
-if(h.y>90)[h.x,h.y]=[h.tx,h.ty];
-}
-release(){
-this.hand.grip=false;
-this.hand.held.clear();
-}
-
-show(){
-const{held,grip}=this.hand,
-{at}=this.stall.strands;
-let{x,y}=this.hand;
-if(held.size){
-x=y=0;
-for(const{k}of held.values()){
-x+=at[k*4]/held.size;
-y+=at[k*4+1]/held.size;
-}
-}
-this.sticks.visible=grip;
-this.sticks.position.set(x+0.1,y-1.2,1.4);
-}
-
-push(at,was,n){
-inside(at,was,n);
-const h=this.hand,
-dx=(h.tx-h.x)*0.1,
-dy=(h.ty-h.y)*0.1;
-h.x+=dx;
-h.y+=dy;
-for(const{k,x,y}of h.held.values()){
-at[k*4]+=(h.x+x-at[k*4])*0.6;
-at[k*4+1]+=(h.y+y-at[k*4+1])*0.6;
-at[k*4+2]+=(0.9-at[k*4+2])*0.2;
-}
-if(h.grip||Math.abs(dx)+Math.abs(dy)<0.002)return;
-for(let i=0;i<n*4;i+=4){
-const d2=((h.x-at[i])**2+(h.y-at[i+1])**2)/(REACH*REACH);
-if(d2>1)continue;
-at[i]+=dx*(1-d2)*0.45;
-at[i+1]+=dy*(1-d2)*0.45;
-}
-}
 pull(){
 this.pulling=0;
 this.stall.sound?.play('dough');
@@ -238,20 +161,18 @@ if(this.pulling>=1)this.pulling=-1;
 }
 for(let s=0;s<set.count;s++){
 const p=smooth(wait[s],wait[s]+0.3,fall),
-o=s*links*4,
-loose=this.hand.held.has(s)?0.05:1;
+o=s*links*4;
 for(let k=o;k<o+links*4;k+=4){
 goal[k]=mix(air.goal[k],pan.goal[k],p);
 goal[k+1]=mix(air.goal[k+1],pan.goal[k+1],p*p);
 goal[k+2]=mix(air.goal[k+2],pan.goal[k+2],p);
-goal[k+3]=mix(air.goal[k+3],p>0.9?0.05:0.16,Math.min(1,p*4))*loose;
+goal[k+3]=mix(air.goal[k+3],p>0.9?0.05:0.16,Math.min(1,p*4));
 }
 }
 if(this.pulling>=0)this.dough(this.pulling,strands);
-this.show();
 this.stall.heat=0.25+0.6*smooth(0.5,1,fall);
 strands.gravity=-60;
-return{push:this.push};
+return{push:inside};
 }
 
 dough(q,{goal,links}){

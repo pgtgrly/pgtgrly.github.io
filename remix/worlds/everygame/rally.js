@@ -21,14 +21,11 @@ this.t=0;
 this.left=0;
 this.hits=0;
 this.points=[0,0];
-this.hand=0;
-this.wish=0;
 this.kind='ball';
 this.armed=false;
 this.burn=1;
 this.boom=null;
 this.run=this.best=0;
-this.yours=this.bestYours=0;
 this.resize(view);
 this.bats=[-1,1].map((side)=>({
 side,
@@ -130,7 +127,6 @@ state:'smoke',
 wait:0,
 loser:i,
 run:0,
-yours:0,
 boom:{x:b.x,z:b.z,t:0},
 });
 bat.soot=bat.sad=1;
@@ -176,12 +172,10 @@ think(i){
 const bat=this.bats[i];
 const reach=this.Z-BAT.half;
 this.slip--;
-const wrong=
-(this.slip<=0&&this.kind==='ball')||
-(this.hand&&i===0&&this.speed>6.6&&this.rnd()<0.2);
+const wrong=this.slip<=0&&this.kind==='ball';
 const off=(this.rnd()-0.5)*BAT.half*1.5;
 bat.aim=clamp(this.meet(bat.side)+off,-reach,reach);
-if(wrong&&!(this.hand&&i===1)){
+if(wrong){
 const m=this.meet(bat.side);
 bat.aim=clamp(m+(m>0?-1:1)*(BAT.half+BALL*2.4),-reach,reach);
 const most=this.near?(this.X<3?8:5):11;
@@ -200,7 +194,7 @@ this.tick(STEP);
 
 tick(dt){
 this.t+=dt;
-this.bats.forEach((bat,i)=>this.move(bat,i,dt));
+this.bats.forEach((bat)=>this.move(bat,dt));
 if(this.state==='rally')this.fly(dt);
 else if(this.state==='set')this.set(dt);
 else if(this.state==='smoke'){
@@ -217,13 +211,12 @@ d.glad=Math.max(0,d.glad-dt*0.7);
 d.look=mix(d.look,clamp((this.ball.x-d.x)*0.5,-1,1),dt*9);
 }
 
-move(bat,i,dt){
+move(bat,dt){
 const reach=this.Z-BAT.half;
-const mine=i===1&&this.hand;
-const aim=mine?clamp(this.wish,-reach,reach):bat.aim;
-const most=mine?15:LEGS+Math.max(0,this.speed-SPEED)*0.6;
-const want=clamp((aim-bat.z)*(mine?22:7),-most,most);
-bat.v+=(want-bat.v)*Math.min(1,dt*(mine?30:14));
+const aim=bat.aim;
+const most=LEGS+Math.max(0,this.speed-SPEED)*0.6;
+const want=clamp((aim-bat.z)*7,-most,most);
+bat.v+=(want-bat.v)*Math.min(1,dt*14);
 bat.z=clamp(bat.z+bat.v*dt,-reach,reach);
 bat.run+=Math.abs(bat.v)*dt;
 bat.kick=Math.max(0,bat.kick-dt*4);
@@ -276,8 +269,7 @@ const b=this.ball;
 if(this.kind==='bomb'&&this.burn===0)return this.bang(bat,i);
 this.hits++;
 this.run++;
-if(i===1&&this.hand)this.yours++;
-if(this.run>this.best)[this.best,this.bestYours]=[this.run,this.yours];
+this.best=Math.max(this.run,this.best);
 this.speed=Math.min(TOP,this.speed+QUICKER);
 const angle=clamp(off*0.85+bat.v*0.02,-0.95,0.95);
 b.x=bat.side*edge;
@@ -295,7 +287,7 @@ this.tell('hit',{x:b.x,z:b.z,i,off});
 
 miss(bat,i){
 if(this.kind==='bomb')return this.bang(bat,i);
-this.run=this.yours=0;
+this.run=0;
 this.points[1-i]++;
 this.state='missed';
 this.wait=0;

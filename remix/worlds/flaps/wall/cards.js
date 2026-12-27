@@ -98,15 +98,14 @@ if(this.bare[n])this.bare[n]=Math.min(this.bare[n],this.due[n]);
 });
 page.arrive();
 
+
 grid.every((x,y,n)=>{
-const f=this.want[n];
-if(isLong(f)){
-this.spin[n]=2;
-const left=this.want[n-1];
-if(x>-grid.MX&&isLong(left)&&valueOf(left)===valueOf(f))
-this.due[n]=Math.max(this.due[n-1],time+0.001);
-}
-if(this.due[n]<=time)this.due[n]=time+far(x,y);
+const j=n*5;
+if(!isLong(this.want[n])&&!isLong(this.board.faces[j+1]))return;
+this.due[n]=time;
+this.quick[n]=1;
+this.bare[n]=this.bright[n]=this.spin[n]=this.speed[n]=0;
+this.fallen[n]=this.board.poses[j+2]=PI;
 });
 }
 

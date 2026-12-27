@@ -12,7 +12,6 @@ import{writing}from'./stops/writing.js';
 import{along}from'./stops/along.js';
 import{supper}from'./stops/supper.js';
 import{studio}from'./stops/studio.js';
-import'./stops/tint.js';
 
 const SET_OUT={
 name:hero,

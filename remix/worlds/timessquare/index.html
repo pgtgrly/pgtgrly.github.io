@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "timessquare", "first_ink": "#fff", "title": "Times Square", "says": "Times Square at night after rain, where the giant screens light the street and the site is on them.", "theme_color": "#07060b", "og_alt": "Times Square at night after rain. The name Pranav Garg leans out of a huge screen in giant coloured foil letters, and the wet road below holds all of it upside down.", "pair": 72, "apps": "roll", "music": "along", "type": ["archivo.woff2"]}
+look: {"name": "timessquare", "first_ink": "#fff", "title": "Times Square", "says": "Times Square at night after rain, where the giant screens light the street and the site is on them.", "theme_color": "#07060b", "og_alt": "Times Square at night after rain. The name Pranav Garg leans out of a huge screen in giant coloured foil letters, and the wet road below holds all of it upside down.", "pair": 72, "apps": "roll", "music": "along", "type": ["archivo.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -24,7 +24,7 @@ look: {"name": "timessquare", "first_ink": "#fff", "title": "Times Square", "say
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
   <div class="board zip" data-board="zip"><p>{{ t.bio }}</p></div>
-  <p class="hint aside"><span>Type your name, or</span> tap a letter to knock it into the street. Press and hold for a long exposure.</p>
+  <p class="hint aside">Tap a letter to knock it into the street.</p>
 </header>
 <main id="around">
   <section class="stop" data-stop="studio" aria-labelledby="h-studio">
@@ -62,6 +62,7 @@ look: {"name": "timessquare", "first_ink": "#fff", "title": "Times Square", "say
   </div>
 </footer>
 <p class="say" role="status"></p>
+<div class="marquee" aria-hidden="true" hidden></div>
 <button class="sound" type="button" data-sound aria-pressed="false">Sound on</button>
 <script type="module" src="/remix/worlds/timessquare/start-kit.js"></script>
 </body>

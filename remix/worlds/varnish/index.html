@@ -3,13 +3,13 @@ layout: null
 sitemap: false
 look: {"name": "varnish", "first_ink": "#fff", "title": "Varnish", "says": "An old master painting of a modern desk, under brown varnish.", "theme_color": "#1a120c", "og_alt": "An old still life in a carved gold frame, half cleaned of its brown varnish, with a laptop, a pear, a small robot dog and a bomb, and the name Pranav Garg cut in the stone ledge.", "pair": 12, "apps": "melt", "music": "alone", "type": ["cardo-400.woff2", "cardo-700.woff2"], "name_first": true}
 stops:
-  hint: Rub the brown off.
-  touch: Rub sideways to take the brown off.
+  hint: Tap to lift the varnish.
+  touch: Tap the painting to lift the varnish.
   lamp: Lamp
   lamps: [Daylight, Side light, Ultraviolet, Infrared]
   stops:
     - { id: about, kind: about, note: "This was painted by code when you opened the page. Then it got four hundred years older." }
-    - { id: studio, kind: studio, side: right, bang: Light the bomb., note: "Something next to CAT was painted out." }
+    - { id: studio, kind: studio, side: right, bang: Light the bomb., note: "Something beside the tiles was painted out." }
     - { id: job, kind: job, title: The day job, note: "The pillars are server racks." }
     - { id: writing, kind: writing, side: right, title: Writing, note: "The letters are the newest posts." }
   end: { title: The back, text: "This is the other side of the first picture.", brown: Let it all go brown again, again: Back to the top }
@@ -34,11 +34,11 @@ stops:
 <div class="shelf" data-over>
   <canvas class="pile" aria-hidden="true"></canvas>
   <div class="lamps" role="group" aria-label="{{ s.lamp }}">{% for l in s.lamps %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ l }}</button>{% endfor %}</div>
-  <p class="tally">{{ s.hint }}</p>
+  <p class="clean">{{ s.hint }}</p>
   <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 </div>
 <header class="stop hero" data-stop="name">
-  <h1>Pranav Garg</h1>
+  <h1>{{ t.name }}</h1>
   <p class="hint aside">{{ s.touch }}</p>
 </header>
 <main id="work">
@@ -55,7 +55,7 @@ stops:
 {% endfor %}</main>
 <footer class="stop end" data-stop="end">
   <div class="label"><h2>{{ s.end.title }}</h2><p class="note aside look">{{ s.end.text }}</p>
-    <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p><p class="go"><button type="button" class="brown">{{ s.end.brown }}</button><a href="#top">{{ s.end.again }}</a></p></div>
+    <p class="ends">{% assign ordered = routes | concat: t.links | concat: t.ways %}{% for l in ordered %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p><p class="go"><button type="button" class="brown">{{ s.end.brown }}</button><a href="#top">{{ s.end.again }}</a></p></div>
 </footer>
 <script type="module" src="/remix/worlds/varnish/start-kit.js"></script>
 </body>

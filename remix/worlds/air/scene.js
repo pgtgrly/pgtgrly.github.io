@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{open,gl,soft,Program,WHOLE,cover,clamp,mix,smooth}from'./air/gl.js';
+import{prepared}from'/remix/parts/linking.js';
 import{Air}from'./air/flow.js';
 import{PLATE}from'./air/lens.js';
 import*as T from'./air/things.js';
@@ -43,8 +44,8 @@ wants=1,
 slow=16,
 calmed=[],
 rest=0;
-const hand={x:0,y:0,vx:0,vy:0,on:0,seen:false,moved:0,tx:0,ty:0},
-boom={t:-1},
+await prepared(gl);
+const boom={t:-1},
 wick={lit:1,back:0},
 talk={loud:0,beat:0,next:0,push:0,who:0};
 const CREW=4;
@@ -95,20 +96,16 @@ box.crew=slim
 :[bx+bw*0.78,by+bh*0.68,bw*0.5,bh*0.36];
 for(let i=0;i<CREW;i++)
 for(const glad of[0,1])put('crew'+glad+i,T.crew(i/4,glad),box.crew);
-const hs=clamp(Math.min(W,H)*(slim?0.54:0.42),170,520);
-hand.w=hs*0.6;
-hand.h=hs;
-put('hand',T.hand,[0,0,hand.w,hand.h]);
 const c=box.candle;
-hand.f=[c[2]*0.32,c[2]*0.32*2.2];
-put('flame',T.flame,[0,0,...hand.f]);
+wick.f=[c[2]*0.32,c[2]*0.32*2.2];
+put('flame',T.flame,[0,0,...wick.f]);
 calmed=texts.map((e)=>{
 const r=e.getBoundingClientRect();
 return[r.left,r.top+y,r.right,r.bottom+y];
 });
 }
 function fine(){
-const c=(soft?(pinned||still?1.15:2):1)/Math.sqrt(quality),
+const c=(soft?2:1)/Math.sqrt(quality),
 page=Math.sqrt((W*H)/1.3e6),
 k=c*Math.max(0.6,page);
 air.skin=clamp(3.1*page,1.35,5);
@@ -131,7 +128,10 @@ const y=scrollY,
 d=at<0?0:y-at;
 at=y;
 air.shift=Math.abs(d)>H*0.98?[0,0]:[0,d];
-if(Math.abs(d)>H*0.98)clear();
+
+
+const edge=box.name[1]+box.name[3]+H*0.08;
+if(Math.abs(d)>H*0.5||y-d<edge!==y<edge)clear();
 const on=(r)=>r[1]-y<H*1.08&&r[1]+r[3]-y>-H*0.08,
 rect=(r)=>[r[0],r[1]-y,r[0]+r[2],r[1]+r[3]-y],
 list=[],
@@ -235,7 +235,7 @@ wy=r[1]-y+r[3]*0.285;
 if(wick.back>0&&(wick.back-=dt)<=0)wick.lit=0.01;
 if(wick.lit>0&&wick.back<=0)wick.lit=Math.min(1,wick.lit+dt*1.6);
 const k=wick.lit,
-[fw,fh]=hand.f,
+[fw,fh]=wick.f,
 sway=Math.sin(t*2.1)*0.02+Math.sin(t*5.3)*0.012;
 put('candle',r,1,1);
 if(k>0){
@@ -265,24 +265,9 @@ push:0.8,
 });
 }
 }
-
-const e=1-Math.exp(-dt*14),
-px=hand.x,
-py=hand.y;
-hand.x=mix(hand.x,hand.tx,e);
-hand.y=mix(hand.y,hand.ty,e);
-hand.vx=(hand.x-px)/dt;
-hand.vy=(hand.y-py)/dt;
-hand.on=clamp(hand.on+(hand.seen?dt*3:-dt*3));
-air.hand=[clamp(hand.vx,-900,900),clamp(hand.vy,-900,900)];
-if(hand.on>0.02){
-const x0=hand.x-hand.w*T.TIP[0],
-y0=hand.y-hand.h*T.TIP[1];
-list.push([pics.hand.t,[x0,y0,x0+hand.w,y0+hand.h],hand.on,1,0,1]);
-}
 air.things(list);
 air.points=P;
-air.step(dt,soft?12:24);
+air.step(dt,soft?10:24);
 colour=still?wants:mix(colour,wants,1-Math.exp(-dt*3));
 if(Math.abs(colour-wants)<0.002)colour=wants;
 }
@@ -290,6 +275,8 @@ const BANG=1.7;
 function clear(){
 for(const l of[air.v,air.t,air.a,air.s])for(const s of l)s.begin([0,0,0,0]);
 air.shift=[0,0];
+air.hits.length=0;
+air.loud=0;
 }
 const calm=new Float32Array(24);
 function draw(){
@@ -387,29 +374,17 @@ o.stop(a+1);
 };
 
 
-const reach=(e,first)=>{
-hand.tx=e.clientX;
-hand.ty=e.clientY;
-if(first||(!hand.seen&&hand.on<0.02)){
-hand.x=hand.tx;
-hand.y=hand.ty;
+const options=$('[data-options]'),
+filters=$('#filters');
+function fold(open){
+filters.hidden=!open;
+options.setAttribute('aria-expanded',String(open));
 }
-hand.seen=true;
-hand.moved=performance.now();
-};
-addEventListener('pointermove',(e)=>reach(e));
-document.addEventListener('pointerleave',()=>{
-hand.seen=false;
-});
-addEventListener('pointerup',(e)=>{
-if(e.pointerType!=='mouse')hand.seen=false;
-});
-addEventListener('pointercancel',()=>{
-hand.seen=false;
-});
-addEventListener('pointerdown',(e)=>{
-if(e.button||e.target.closest('a, button'))return;
-reach(e,e.pointerType!=='mouse');
+options.onclick=()=>fold(filters.hidden);
+addEventListener('click',(e)=>{
+if(!e.target.closest('.tools'))fold(false);
+if(e.button||e.target.closest('a, button,.tools'))return;
+wake();
 air.hits.push({x:e.clientX,y:e.clientY,r:9,a:3.2});
 snap();
 const c=box.candle,
@@ -439,8 +414,7 @@ e.currentTarget.setAttribute('aria-pressed',!!wants);
 wake();
 };
 for(const a of $$('.talks a'))
-for(const n of['pointerenter','focus'])
-a.addEventListener(n,()=>{
+a.addEventListener('focus',()=>{
 talk.loud=1;
 talk.next=0;
 });
@@ -461,7 +435,7 @@ if(still)settle();
 };
 function settle(){
 for(let i=0;i<6;i++)step(DT);
-rest=90;
+rest=soft?6:16;
 }
 function frame(now){
 requestAnimationFrame(frame);
@@ -472,9 +446,13 @@ return;
 const gap=Math.max(0,now-last);
 last=now;
 if(still){
-if(scrollY!==at)rest=150;
+if(scrollY!==at){
+
+clear();
+rest=soft?6:16;
+}
 if(rest<=0)return;
-for(let i=0;i<10;i++,rest--)step(1/30);
+for(;rest>0;rest--)step(1/30);
 draw();
 return;
 }
@@ -495,7 +473,11 @@ owed-=DT;
 draw();
 }
 function run(n){
-for(let i=0;i<Math.round((n*0.05)/DT);i++)step(DT);
+const count=Math.round((n*0.05)/DT);
+
+
+const limit=soft&&!q.has('fine')?Math.min(count,14):count;
+for(let i=0;i<limit;i++)step(DT);
 draw();
 return n;
 }
@@ -532,8 +514,9 @@ timer=setTimeout(()=>{
 const was=W+'x'+H+pics.name.key;
 shape();
 fine();
+clear();
 at=scrollY;
-rest=90;
+rest=soft?6:16;
 if(was===W+'x'+H+pics.name.key)return;
 if(pinned){
 show(+q.get('u')||0);

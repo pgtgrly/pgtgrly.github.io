@@ -14,7 +14,7 @@ import{$,root,cv,qs,pin,still,held,look}from'./main.js';
 import{scene,cam,narrow,P,hall,stack,flock,motes,beside,lens,ans}from'./room.js';
 import{poses,ease,stand}from'./stand.js';
 import{size,places,along,spot,type}from'./panels.js';
-import{ptr,slip,hot,under,hover}from'./pointing.js';
+import{ptr,under}from'./pointing.js';
 import{landed,fly}from'./crossing.js';
 import{lit,light,bang,boom}from'./bomb.js';
 import{company}from'./company.js';
@@ -24,25 +24,9 @@ import{nk,box,ask,putBack,answer}from'./asking.js';
 ans.box.addEventListener('click',(e)=>{
 if(e.target.closest('[data-do]'))putBack();
 });
-addEventListener(
-'pointermove',
-(e)=>{
-if(!e.clientX&&!e.clientY)return;
-ptr.x=e.clientX;
-ptr.y=e.clientY;
-ptr.in=e.pointerType==='mouse';
-ptr.at=performance.now();
-ptr.fine=e.pointerType==='mouse';
-ptr.moved=true;
-slip.style.transform=`translate(${Math.min(e.clientX+16,state.W-120)}px,${e.clientY-40}px)`;
-},
-{passive:true},
-);
-document.addEventListener('mouseleave',()=>{
-ptr.in=false;
-});
 addEventListener('click',(e)=>{
 if(!state.lib||e.target.closest('a, button, input, form, .shelf, label'))return;
+Object.assign(ptr,{x:e.clientX,y:e.clientY,at:performance.now()});
 let h=under(e.clientX,e.clientY);
 for(const[a,b]of[
 [0,7],
@@ -79,6 +63,7 @@ const target=pin!=null?state.u:state.ready?along(scrollY):0;
 if(pin==null&&!ans.busy)
 state.u=still?Math.round(target):state.u+(target-state.u)*(1-Math.exp(-dt*4.2));
 if(!ans.busy&&Math.abs(state.u-target)<1e-4)state.u=target;
+ptr.in=!still&&performance.now()-(ptr.at??-5000)<1500;
 const k=still?1:1-Math.exp(-dt*4);
 ptr.sx+=((ptr.in&&!still?((ptr.x/state.W)*2-1)*(state.tall?0.25:1):0)-ptr.sx)*k;
 ptr.sy+=((ptr.in&&!still?(ptr.y/state.H)*2-1:0)-ptr.sy)*k;
@@ -93,11 +78,6 @@ p.y=still?1:p.y+(1-p.y)*(1-Math.exp(-dt*12));
 p.w*=Math.exp(-dt*7);
 weather(dt);
 company(dt);
-if(ptr.moved){
-ptr.moved=false;
-hover();
-}
-if(!landed&&hot!=null)hover();
 const way=ans.leg?ans.p:ans.busy?0:state.u-Math.floor(state.u),
 fl=Math.sin(way*Math.PI)**0.5||0;
 beside.step(cam,still?0:way,ans.leg||Math.floor(state.u)%2?-1:1,state.tall);
@@ -358,7 +338,6 @@ if(ans.busy){
 putBack();
 for(let i=0;i<80;i++)step(0.05);
 }
-slip.classList.remove('on');
 state.u=v;
 state.door=v>4.55?1:0;
 for(let i=0;i<6;i++)step(0.05);

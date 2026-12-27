@@ -62,7 +62,8 @@ f.slab('work',-half+w+m,h+m,w,h);
 f.slab('posts',-half,0,w,h);
 f.slab('links',-half+w+m,0,w,h);
 f.slab('studio',half-big,0,big,h*2+m);
-f.scene(half-big+EDGE,h*2+m-EDGE-TITLE-1.3,big-EDGE*2,1.3);
+const illustration=innerHeight<720?0.8:1.07;
+f.scene(half-big+EDGE,h*2+m-EDGE-TITLE-illustration,big-EDGE*2,illustration);
 rows.forEach(([y,tall],i)=>{
 f.open.push({kind:'name',word:words[1-i],pts:box(-half,y,W,tall),at:[-half,y,W,tall]});
 f.floors.push([-half,half,y+0.07]);

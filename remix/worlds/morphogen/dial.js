@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 const mix=(a,b,t)=>a+(b-a)*Math.min(1,Math.max(0,t));
+export const KINDS=[0.12,0.5,0.92];
 export const dial=(v)=>({
 C:
 v<0.33

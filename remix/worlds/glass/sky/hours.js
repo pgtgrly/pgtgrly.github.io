@@ -108,26 +108,10 @@ u=day?(h-5.2)/15:((h-20.2+24)%24)/9;
 return[mix(-46,46,u),21+(day?34:26)*Math.sin(u*Math.PI)];
 }
 
-export function nearest(az,el){
-let best=[1e9,w.hour];
-for(let h=5.4;h<20.1;h+=0.05){
-const[a,e]=road(h),
-d=Math.abs(a-az)+Math.abs(e-el)*0.15;
-if(d<best[0])best=[d,h];
-}
-return best[1];
-}
-export function clock(h){
-const m=(Math.round(h*4)*15)%1440,
-H=Math.floor(m/60);
-return`${((H+11)%12)+1}:${String(m%60).padStart(2,'0')} ${H<12?'am':'pm'}`;
-}
-
 export const jump=()=>{
 [w.az,w.el]=road(w.hour);
 };
 export function pass(dt){
-if(w.held)return;
 if(w.goal!==null){
 const d=((w.goal-w.hour+36)%24)-12;
 w.hour=turn(w.hour+Math.sign(d)*Math.min(Math.abs(d),dt*7));

@@ -7,12 +7,12 @@ const NOISE=`vec2 swirl(vec2 p, float t){ vec2 a = sin(p.yx * vec2(1.7, 2.1) + v
 const MOVE=
 IN+
 NOISE+
-`uniform sampler2D uV, uT, uW, uK; uniform vec2 uShift, uHand; uniform float uTime, uLift, uGo; uniform vec4 uP[8], uQ[8]; out vec4 col;
+`uniform sampler2D uV, uT, uW, uK; uniform vec2 uShift; uniform float uTime, uLift, uGo; uniform vec4 uP[8], uQ[8]; out vec4 col;
 void main(){ vec2 px = 1. / vec2(textureSize(uV, 0)), at = vU + uShift / uR; vec2 v0 = texture(uV, at).rg, back = at - v0 * uDt / uR; vec2 v = texture(uV, back).rg; if (back.x < 0. || back.x > 1. || back.y < 0. || back.y > 1.) v *= .9;
   float T = texture(uT, at).r; v.y -= uLift * T * uDt; v += swirl(vU * uR / 118., uTime * 1.1) * abs(T) * 130. * uDt;
   float l = abs(texture(uW, at - vec2(px.x, 0)).r), r = abs(texture(uW, at + vec2(px.x, 0)).r), u = abs(texture(uW, at - vec2(0, px.y)).r), d = abs(texture(uW, at + vec2(0, px.y)).r), w = texture(uW, at).r; vec2 n = vec2(r - l, d - u); n /= length(n) + 1e-3; v += vec2(n.y, -n.x) * w * uDt * 15.;
   for (int i = 0; i < 8; i++) if (uP[i].z > 0.) { vec2 e = vU * uR - uP[i].xy; v = mix(v, uQ[i].xy, exp(-dot(e, e) / (uP[i].z * uP[i].z)) * uQ[i].z); }
-  vec4 k = texture(uK, vU); v = mix(v, k.b > .5 ? uHand : vec2(0), smoothstep(.2, .7, max(k.r, k.g))); v *= exp(-uDt * .28); float s = length(v); v *= min(1., 1500. / max(s, 1.)); col = vec4(v, 0., 1.); }`;
+  vec4 k = texture(uK, vU); v = mix(v, vec2(0), smoothstep(.2, .7, max(k.r, k.g))); v *= exp(-uDt * .28); float s = length(v); v *= min(1., 1500. / max(s, 1.)); col = vec4(v, 0., 1.); }`;
 const CURL=
 IN+
 `uniform sampler2D uV; out vec4 col; void main(){ vec2 px = 1. / vec2(textureSize(uV, 0)), h = px * uR * 2.; col = vec4((texture(uV, vU + vec2(px.x, 0)).g - texture(uV, vU - vec2(px.x, 0)).g) / h.x - (texture(uV, vU + vec2(0, px.y)).r - texture(uV, vU - vec2(0, px.y)).r) / h.y, 0., 0., 1.); }`;
@@ -75,7 +75,6 @@ this.loud=0;
 this.points=[];
 this.hits=[];
 this.blow=[0,0,1,0];
-this.hand=[0,0];
 this.shift=[0,0];
 }
 
@@ -148,7 +147,6 @@ uT:this.t[0].t[0],
 uW:this.w.t[0],
 uK:this.k.t[0],
 uShift:this.shift,
-uHand:this.hand,
 uTime:this.time,
 uLift:760,
 uP:P,

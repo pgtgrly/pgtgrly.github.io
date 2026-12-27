@@ -57,7 +57,7 @@ font-size: 0.88em;
 font-size: 0.9rem;
 color: #a7adb8;
 }
-html:not(.js) :is(.glass, [data-sound], [data-hold], [data-fuse], .hand) {
+html:not(.js) :is(.glass, [data-sound], [data-hold], [data-fuse]) {
 display: none;
 }
 .top {
@@ -114,7 +114,7 @@ pointer-events: none;
 .js .home .stop:not(.on) {
 opacity: 0;
 }
-.js .home .stop.reads :is(.sheet, .aside a) {
+.js .home .stop.on :is(.sheet, .aside a) {
 pointer-events: auto;
 }
 .js .home .sheet {
@@ -146,6 +146,9 @@ transition:
 translate 0.5s ease-in-out,
 visibility 0.5s;
 }
+.js .lit .layers .aside {
+visibility: hidden;
+}
 .js .lit .layers .sheet {
 translate: 0 -100vh;
 visibility: hidden;
@@ -163,6 +166,8 @@ color: inherit;
 }
 
 .js .home > .top {
+--plate: #0c0b16;
+--halo: none;
 inset: 0 auto auto max(0.2rem, env(safe-area-inset-left));
 padding: 0 0.6rem;
 background: var(--plate, #000);
@@ -174,6 +179,11 @@ text-shadow: var(--halo, none);
 top: 3.6rem;
 }
 .js .top :is(a, button) {
+min-height: 44px;
+box-sizing: border-box;
+align-content: center;
+display: grid;
+place-items: center;
 text-decoration: underline;
 text-decoration-thickness: 1px;
 text-underline-offset: 0.3em;
@@ -181,18 +191,6 @@ text-underline-offset: 0.3em;
 .js .top :is(a, button):hover,
 .js .top button[aria-pressed='true'] {
 text-decoration-thickness: 3px;
-}
-.hand {
-position: fixed;
-z-index: 4;
-top: 0;
-left: 0;
-width: 72px;
-margin-left: -46px;
-touch-action: none;
-outline-offset: 0;
-border-radius: 8px;
-cursor: ns-resize;
 }
 :focus-visible {
 outline: 3px solid var(--focus);
@@ -438,10 +436,10 @@ margin-bottom: calc(var(--last, 0px) + var(--top, 3rem) + 0.5rem);
 .js .layers .sheet > .shelf {
 background: linear-gradient(#3a2c8c, #281850);
 }
-.js .home .layers.reads .sheet {
+.js .home .layers.on .sheet {
 pointer-events: none;
 }
-.js .home .layers.reads .sheet > div {
+.js .home .layers.on .sheet > div {
 pointer-events: auto;
 }
 }
@@ -660,4 +658,50 @@ line-height: 1.3;
 .name-first {
 --first-z: 1;
 --first-ink: #fff;
+}
+.js .home .stop:not(.on) :is(a, button, .sheet, .apps-nav) {
+pointer-events: none;
+}
+.js .facets .sheet h2 {
+min-height: 44px;
+align-content: center;
+margin-right: 6.5rem;
+}
+.js .facets .sheet .all {
+top: 0.7rem;
+}
+.js .facets .menu li a,
+.js .layers .sheet a,
+.js [data-stop='dark'] .aside a {
+min-height: 44px;
+display: inline-flex;
+align-items: center;
+box-sizing: border-box;
+}
+@media (max-width: 1100px) {
+.js .facets .menu li:not(.all) {
+margin: 0 0 0.18rem;
+}
+.js .facets .menu li:not(.all) a {
+display: flex;
+}
+.js .facets .menu time {
+margin: 0 0 0.12rem;
+display: block;
+}
+.js .layers.on .aside {
+visibility: hidden;
+}
+}
+
+.js .beam .sheet {
+background: linear-gradient(90deg, #020a12fa, #020a12f2 min(100%, 42rem), transparent);
+padding-block: 0.24rem;
+box-shadow: -0.65rem 0 #020a12fa;
+}
+@media (max-width: 1100px) {
+.js .beam .sheet {
+background: #020a12f7;
+box-shadow: 0 0 0 0.5rem #020a12f7;
+}
 }

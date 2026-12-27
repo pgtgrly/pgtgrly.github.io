@@ -52,21 +52,20 @@ return at;
 });
 }
 #rows(w){
-return((this.#flow(w).at(-1)?.[1]??-1)+1)*3;
+return((this.#flow(w).at(-1)?.[1]??-1)+1)*(this.grid.tall?4:3);
 }
 place(){
 const{tall}=this.grid;
 const w=tall?34:37;
 const x=tall?1:3;
 const y=tall?this.foot+2:19;
-const note=this.say(this.one('.lede'),{x,y,w,size:0.95,weight:400,ink:'navy'});
 const flow=this.#flow(w);
 this.links.forEach((el,i)=>{
 const[dx,row]=flow[i];
 const back=el.hash==='#top';
 this.say(el,{
 x:x+1+dx,
-y:note.end+1+row*3,
+y:y+row*(tall?4:3),
 w:w,
 on:back?'coral':'cream',
 ink:back?'night':'navy',

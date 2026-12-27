@@ -116,7 +116,8 @@ spots:[
 }
 frame(cam,phone){
 if(phone){
-cam.fov=33;
+
+cam.fov=33*Math.min(1,Math.max(0.84,innerHeight/756));
 cam.position.set(0,80,47);
 cam.lookAt(0,1,4.5);
 return{focus:88,open:0.25,expose:0.72};
@@ -131,11 +132,6 @@ return{at:[2,4,3],wide:27,soft:0.5};
 }
 spots(){
 return{bottom:[0,1,0.4,0,this.empty]};
-}
-stroke(hand){
-const by=clamp(hand.dx*2.2,-0.2,0.2);
-this.bowl.stir(by);
-this.turned=(this.turned??0)+by*0.35;
 }
 update(t,dt,{strands}){
 this.clock+=dt;

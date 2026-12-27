@@ -1,22 +1,40 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{clamp}from'/remix/parts/kit/shape.js';
-import{canvas,known}from'./page.js';
+import{canvas,known,root,posed,$$}from'./page.js';
 import{w}from'./world.js';
-import{nearest}from'./sky/hours.js';
-import{seen,toWindow,view,walkTo}from'./view/camera.js';
+import{seen,toWindow,walkTo}from'./view/camera.js';
 
-const FINGER=22,
-DRAG=7;
-
+const FINGER=22;
+const panes=[null,...$$('.slab').map((s)=>s.dataset.k)];
+const span=()=>Math.max(1,document.scrollingElement.scrollHeight-innerHeight);
+const shoulder=()=>
+Math.max(0,Math.min(panes.length-1,Math.round((scrollY*(panes.length-1))/span())));
 export const paneAt=(e)=>w.sheet.under(...toWindow(e.clientX,e.clientY));
 
-
-export function go(k){
+function arrive(k,now=false){
 if(w.near===k)return;
-walkTo(k,w.still);
-document.documentElement.classList.toggle('near',!!k);
+walkTo(k,w.still||posed||now);
+w.depart=performance.now();
+root.classList.toggle('near',!!k);
+if(k){
+known();
+root.classList.remove('tools-open');
+const b=document.querySelector('[data-bench]');
+b.setAttribute('aria-expanded','false');
+b.textContent='Glazier’s bench';
+}
 w.crew.bored=6;
+if(w.still&&!posed)w.draw();
+}
+export function go(k,now=false){
+if(!root.classList.contains('lit'))return;
+const i=panes.indexOf(k);
+if(i<0)return;
+scrollTo({top:(span()*i)/(panes.length-1),behavior:'instant'});
+arrive(k,now);
+}
+export function read(){
+if(!posed&&root.classList.contains('lit'))arrive(panes[shoulder()]);
 }
 
 export function use(p){
@@ -61,53 +79,13 @@ w.settle();
 }else if(p)use(p);
 }
 
-
-let grab=null;
-function drag(e){
-const dx=e.clientX-grab.x,
-dy=e.clientY-grab.y;
-grab.far=Math.max(grab.far,Math.hypot(dx,dy));
-if(grab.far<=DRAG||w.near)return;
-w.held=true;
-canvas.classList.add('held');
-w.az=clamp(grab.az-(dx/view.w)*(w.pl.tall?90:120),-62,62);
-w.el=clamp(grab.el-(dy/view.h)*80,14,68);
-if(w.night<0.5||Math.abs(dx)>60)w.hour=nearest(w.az,w.el);
-known();
-if(w.still)w.draw();
-}
-function hover(e){
-const p=w.near?null:paneAt(e),
-id=p?p.id:-1;
-if(id===w.glassy.uHot.value)return;
-w.glassy.uHot.value=id;
-canvas.style.cursor=p?'pointer':'grab';
-}
 export function hands(){
-canvas.addEventListener('pointerdown',(e)=>{
-grab={x:e.clientX,y:e.clientY,far:0,az:w.az,el:w.el};
-if(e.pointerType==='mouse')canvas.setPointerCapture(e.pointerId);
+canvas.addEventListener('click',(e)=>{
+if(root.classList.contains('tools-open')){
+document.querySelector('[data-bench]').click();
+return;
+}
+tap(e);
 });
-addEventListener(
-'pointermove',
-(e)=>{
-w.tx=(e.clientX/view.w)*2-1;
-w.ty=(e.clientY/view.h)*2-1;
-if(grab)drag(e);
-else if(e.target===canvas&&e.pointerType==='mouse')hover(e);
-},
-{passive:true},
-);
-for(const kind of['pointerup','pointercancel'])
-addEventListener(kind,(e)=>{
-if(!grab)return;
-const quick=grab.far<=DRAG&&kind==='pointerup'&&e.target===canvas;
-grab=null;
-w.held=false;
-canvas.classList.remove('held');
-if(quick)tap(e);
-});
-canvas.addEventListener('pointerleave',()=>{
-w.glassy.uHot.value=-1;
-});
+addEventListener('scroll',read,{passive:true});
 }

@@ -71,23 +71,6 @@ return null;
 onButton(it,x,y){
 return x>it.x+it.w/2-13&&y<it.y-it.h/2+13;
 }
-
-grab(it,x,y){
-const dx=it.x-x;
-const dy=it.y-y;
-this.remove(it);
-this.list.push(it);
-it.held=true;
-it.vx=it.vy=0;
-this.sound('grab',it.x);
-return{
-drag:(px,py)=>this.move(it,px+dx,py+dy),
-drop:()=>{
-it.held=false;
-this.sound('drop',it.x);
-},
-};
-}
 move(it,x,y){
 const far=Math.hypot(x-it.sx,y-it.sy);
 if(it.writes&&far>=(it.gap??GAP)){
@@ -138,7 +121,7 @@ it.y+=it.vy*dt;
 if(it.y>this.screen.h+it.h)this.remove(it);
 continue;
 }
-if(it.shy&&hand.over&&!hand.held){
+if(it.shy&&hand.over){
 const dx=it.x-hand.x;
 const dy=it.y-hand.y;
 const d=Math.hypot(dx,dy)||1;

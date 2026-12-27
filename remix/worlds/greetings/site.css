@@ -44,20 +44,11 @@ z-index: 1;
 position: relative;
 }
 .js .stop {
-height: 230vh;
-height: 230svh;
-}
-
-@media (pointer: coarse) {
-.js .front .first {
--webkit-user-select: none;
-user-select: none;
--webkit-touch-callout: none;
-}
+min-height: 150svh;
 }
 .js :is(.stop, section) + :is(.stop, section),
 .js .stop + .stop {
-margin-top: 45vh;
+margin-top: 25svh;
 }
 
 
@@ -79,6 +70,7 @@ flex-wrap: wrap;
 gap: 0.1rem 1.25rem;
 }
 .home :is(.sheet, .ticket) button:not(.apps-nav button) {
+min-height: 44px;
 padding: 0.32rem 0.8rem 0.4rem;
 border: 2px solid var(--ink);
 border-radius: 0.4rem;
@@ -122,10 +114,6 @@ text-decoration: line-through;
 }
 .scoped .sheet {
 visibility: hidden;
-}
-.scoped main {
-cursor: grab;
-touch-action: none;
 }
 .board {
 --exits-top: -2px;
@@ -220,7 +208,7 @@ padding: 0;
 list-style: none;
 }
 .list li {
-margin: 0.4rem 0;
+margin: 0;
 }
 .list :is(span, time) {
 display: block;
@@ -263,7 +251,7 @@ font-size: 17px;
 margin: 0.35rem 0;
 }
 #writing .list li {
-margin: 0.3rem 0;
+margin: 0;
 }
 #writing time {
 display: inline;
@@ -322,4 +310,67 @@ padding: 2rem 1.4rem 0;
 & main {
 padding-bottom: 3rem;
 }
+}
+.front .margin .aside.first,
+.ticket .aside {
+--aside-face: var(--body);
+--aside-size: 1.1rem;
+}
+.list a,
+.links a,
+.go a,
+.ticket button {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+padding-block: 0.27rem;
+}
+.list a {
+text-decoration: none;
+}
+.list a b {
+font-weight: inherit;
+text-decoration: underline;
+text-underline-offset: 0.14em;
+}
+.ticket .aside {
+min-width: 7em;
+}
+.ticket button {
+line-height: 1.12;
+}
+@media (max-width: 680px) {
+.ticket {
+gap: 0.72rem;
+padding-inline: 1.1rem;
+font-size: 1rem;
+}
+.ticket .aside {
+--aside-size: 1rem;
+}
+}
+.js .board {
+position: absolute;
+inset: 0 0 auto;
+z-index: 3;
+}
+@media (max-width: 365px) {
+.board {
+min-height: 94px;
+--exits-top: 37px;
+}
+.board .wide {
+display: flex;
+}
+.board nav {
+width: 100%;
+justify-content: space-between;
+}
+.board .exits.exits.exits {
+right: auto;
+left: 0.8rem;
+}
+}
+html.js:has(.home) {
+scroll-padding-top: 0;
 }

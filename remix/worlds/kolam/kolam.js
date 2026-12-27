@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{phone}from'./stage.js';
+import{phone,look,scene,eye}from'./stage.js';
 import{layout}from'./line/layout.js';
 import{live}from'./live.js';
 import{pace}from'./pace.js';
@@ -32,7 +32,7 @@ goTo(n.u);
 poke();
 }
 });
-const begin=()=>{
+const begin=async()=>{
 layout(true);
 if(!live.W||!live.H)return addEventListener('resize',begin,{once:true});
 if(pin!=null){
@@ -42,6 +42,7 @@ scrollTo(0,yOf(pin)*live.H);
 live.us=live.u=uOf(scrollY/live.H);
 if(!quiet)pourLine(line.len*0.42);
 tick(0.05);
+if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,eye.cam);
 draw();
 root.classList.add('lit');
 let to=0;
@@ -75,4 +76,4 @@ live.last=performance.now();
 requestAnimationFrame(frame);
 }
 };
-begin();
+await begin();

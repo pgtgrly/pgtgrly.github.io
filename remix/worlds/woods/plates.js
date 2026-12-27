@@ -291,8 +291,16 @@ run(
 const b=document.createElement('canvas');
 b.width=b.height=N;
 const y=b.getContext('2d');
-y.filter=`blur(${(N/1024).toFixed(1)}px)`;
+if('filter'in y){
+y.filter='blur('+(N/1024).toFixed(1)+'px)';
 y.drawImage(c,0,0);
+}else{
+const half=document.createElement('canvas');
+half.width=half.height=Math.min(N,512);
+half.getContext('2d').drawImage(c,0,0,half.width,half.width);
+y.imageSmoothingQuality='high';
+y.drawImage(half,0,0,N,N);
+}
 const t=gl.createTexture();
 gl.activeTexture(gl.TEXTURE15);
 gl.bindTexture(gl.TEXTURE_2D,t);

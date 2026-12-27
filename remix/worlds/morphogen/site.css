@@ -42,11 +42,6 @@ will-change: transform;
 .lit .set {
 opacity: 1;
 }
-.onfur {
-cursor: grab;
--webkit-user-select: none;
-user-select: none;
-}
 .wall {
 position: relative;
 background: var(--c);
@@ -82,8 +77,8 @@ color: #fff;
 min-height: 112svh;
 }
 .front h2 {
-font: 900 clamp(4rem, 20.5vw, 25rem)/0.76 var(--head);
-letter-spacing: -0.075em;
+font: 900 clamp(4rem, 20.5vw, 25rem)/0.86 var(--head);
+letter-spacing: -0.05em;
 margin-left: -0.05em;
 overflow-wrap: normal;
 }
@@ -148,6 +143,8 @@ font-weight: 700;
 }
 .top a,
 .top button {
+min-height: 44px;
+align-content: center;
 text-decoration: none;
 padding: 0.2rem 0;
 border: 0;
@@ -189,7 +186,7 @@ bottom: 9svh;
 text-align: center;
 font-size: clamp(3rem, 11vw, 12rem);
 white-space: nowrap;
-transition: opacity 0.8s;
+transition: opacity 0.24s;
 }
 .js.grown .front h1 {
 opacity: 0;
@@ -222,8 +219,7 @@ width: 100%;
 }
 .chips button,
 .tiles button,
-.fuse,
-.wash {
+.fuse {
 appearance: none;
 border: 0;
 font-weight: 700;
@@ -271,7 +267,7 @@ circle at var(--rx) var(--ry),
 );
 }
 .orange h2 {
-font-size: clamp(3.6rem, min(11.6vw, 19svh), 16rem);
+font-size: clamp(3.6rem, min(10.15vw, 17svh), 16rem);
 }
 .cut {
 display: block;
@@ -384,6 +380,8 @@ font-size: clamp(4rem, 17vw, 21rem);
 color: #fff;
 }
 .ends {
+position: relative;
+z-index: 3;
 display: flex;
 flex-wrap: wrap;
 gap: 0.2rem 1.6rem;
@@ -391,89 +389,6 @@ margin-top: 1.6rem;
 font-size: clamp(1.4rem, 2.6vw, 2.8rem);
 font-weight: 700;
 letter-spacing: -0.03em;
-}
-
-.dial {
-position: fixed;
-right: clamp(0.8rem, 2vw, 1.8rem);
-bottom: clamp(0.8rem, 2vw, 1.8rem);
-z-index: 5;
-display: grid;
-grid-template-columns: auto auto;
-align-items: center;
-column-gap: 0.8rem;
-background: #120a0c;
-color: #fff;
-padding: 0.55rem 1.1rem 0.55rem 0.55rem;
-border-radius: 4rem;
-font-weight: 700;
-}
-.knob {
-grid-row: 1 / 3;
-position: relative;
-width: 4.6rem;
-height: 4.6rem;
-border-radius: 50%;
-cursor: grab;
-touch-action: none;
-}
-.knob canvas {
-width: 100%;
-height: 100%;
-border-radius: 50%;
-display: block;
-background: #fff;
-}
-.knob i {
-position: absolute;
-inset: 27%;
-border-radius: 50%;
-background: #120a0c;
-transform: rotate(var(--a, -100deg));
-transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-.knob i::after {
-content: '';
-position: absolute;
-left: 50%;
-top: -42%;
-width: 0.42rem;
-height: 78%;
-margin-left: -0.21rem;
-background: #ff4a87;
-border-radius: 1rem;
-box-shadow: 0 0 0 0.16rem #120a0c;
-}
-.dial label {
-align-self: end;
-white-space: nowrap;
-min-width: 7.6rem;
-}
-
-.dial input {
-position: absolute;
-left: 0.55rem;
-top: 0.55rem;
-width: 4.6rem;
-height: 4.6rem;
-margin: 0;
-opacity: 0;
-pointer-events: none;
-}
-.dial:has(input:focus-visible) {
-outline: 3px solid #fff;
-outline-offset: 3px;
-}
-.wash {
-align-self: start;
-justify-self: start;
-background: none;
-color: #ffb6cf;
-padding: 0.45rem 0;
-font-size: 0.95rem;
-}
-.wash:hover {
-color: #fff;
 }
 .banged .wall > * {
 animation: jolt 0.7s;
@@ -510,7 +425,7 @@ min-height: 80svh;
 gap: 0.3rem;
 justify-content: space-between;
 padding: 0.7rem 0;
-font-size: min(0.86rem, 3.8vw);
+font-size: 1rem;
 white-space: nowrap;
 }
 .top .sound {
@@ -533,7 +448,7 @@ bottom: 12svh;
 }
 .front h2 {
 font-size: 21vw;
-line-height: 0.8;
+line-height: 0.86;
 }
 .green h2 {
 margin-left: 0;
@@ -613,31 +528,10 @@ font-size: 1.3rem;
 padding-bottom: 19rem;
 min-height: 82svh;
 }
-.dial {
-padding: 0.35rem;
-right: 0.6rem;
-bottom: 0.6rem;
-column-gap: 0;
-}
-.knob {
-width: 4.2rem;
-height: 4.2rem;
-}
-.dial label,
-.wash {
-position: absolute;
-width: 1px;
-height: 1px;
-min-width: 0;
-overflow: hidden;
-clip-path: inset(50%);
-padding: 0;
-}
 }
 @media (prefers-reduced-motion: reduce) {
 .set,
-.green,
-.knob i {
+.green {
 transition: none;
 }
 .how {
@@ -648,7 +542,7 @@ transition: none;
 }
 }
 
-html:not(.js) :is(.set, .dial, .moves, .how) {
+html:not(.js) :is(.set, .moves, .how) {
 display: none;
 }
 html:not(.js) .wall {
@@ -817,4 +711,68 @@ font-size: 1.3rem;
 --exits-top: 38px;
 --exits-side: calc(100vw - 171px);
 }
+}
+
+.ends a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+}
+.blue .ends a {
+color: white;
+background: #2146ff;
+text-underline-offset: 0.16em;
+}
+@media (max-width: 40rem) {
+.front .top {
+padding: 0.42rem 0;
+gap: 0.64rem;
+flex-wrap: wrap;
+}
+.front .top :is(a, button) {
+padding-block: 0.6rem;
+}
+.front .orange h2 {
+font-size: 16.3vw;
+}
+}
+
+
+@media (min-width: 43.701rem) {
+html:not(.js) .orange {
+padding-bottom: 0;
+}
+html:not(.js) .pool {
+position: relative;
+inset: auto;
+height: auto;
+min-height: 0;
+margin: 3rem calc(-1 * var(--gutter)) 0;
+padding: 0 var(--gutter) 4rem;
+}
+html:not(.js) .pool::before {
+background: #bfe4ff;
+width: 130vw;
+aspect-ratio: auto;
+height: 100%;
+border-radius: 48% 48% 0 0 / 4rem 4rem 0 0;
+}
+html:not(.js) .pool .copy {
+position: relative;
+inset: auto;
+margin: 2rem auto 0;
+max-width: 72rem;
+}
+html:not(.js) .pool .apps-row {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+gap: 2rem;
+}
+}
+.chips button,
+.front .go a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+box-sizing: border-box;
 }

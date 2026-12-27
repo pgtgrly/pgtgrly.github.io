@@ -88,7 +88,6 @@ this.sound=(name,x=0,gain=1,pitch=1)=>
 pinned===null&&
 band.play(name,{gain,pitch,pan:clamp((x/this.screen.w)*1.4-0.7,-0.8,0.8)});
 this.hand=new Hand(view,(x,y)=>this.dots(x,y));
-this.hand.press=(x,y,e)=>this.press(x,y,e);
 this.hand.tap=(x,y,e)=>this.tap(x,y,e);
 this.size();
 this.start();
@@ -339,11 +338,16 @@ this.room.jar.catch();
 }
 
 letOut(){
-this.sound('pop',this.screen.w*0.2);
+const jar=this.room.jar;
+if(jar.leap&&!jar.leap.back)return;
 if(this.tidy)this.clean();
-this.freed=true;
-if(still())return this.go(0,true);
-this.room.jar.release(()=>this.go(0));
+this.sound('pop',this.screen.w*0.2);
+this.freed=!this.freed;
+if(still())jar.set(+!this.freed);
+else if(this.freed){
+if(jar.leap||!jar.caught)jar.set(1);
+jar.release();
+}else jar.catch();
 }
 
 
@@ -354,22 +358,6 @@ this.loose.clear();
 }
 
 
-press(x,y,e){
-if(this.tidy||still())return null;
-const bar=this.panels.grab(e.target,x,y,(a,b)=>
-this.tube.toPage(this.camera,a,b,this.wide,this.high),
-);
-if(bar)return bar;
-if(e.target.closest('.win, .paper, .label, .sign'))return null;
-const own=this.stops[this.at].press?.(x,y,e);
-if(own)return own;
-if(x<0||y<0||x>this.screen.w||y>this.screen.h)return null;
-const it=this.loose.hit(x,y,REACH[e.pointerType]);
-if(it)return this.loose.grab(it,x,y);
-if(e.pointerType!=='mouse'||this.at===count-1)return null;
-const w=this.tall?48:78;
-return this.loose.grab(this.loose.add(x,y,w,w*0.76,this.time*0.05),x,y);
-}
 tap(x,y,e){
 if(e.target.closest('.win, .paper, .label, .sign'))return;
 if(this.stops[this.at].tap?.(x,y))return;
@@ -383,6 +371,9 @@ const{jar}=this.room;
 const there=this.u>count-1.35;
 if(!there)this.freed=false;
 const want=this.tidy||(there&&!this.freed);
+const button=$('[data-out]');
+const label=this.freed?'Catch it again':'Let it out again';
+if(button&&button.textContent!==label)button.textContent=label;
 if(still()||(!there&&!this.tidy))
 return jar.leap||jar.caught===Number(want)||jar.set(Number(want));
 if(want&&!this.cleaner.on)jar.catch(()=>this.sound('lid',this.screen.w*0.2));
@@ -394,10 +385,11 @@ const gone=clamp(this.u*4.5);
 sheet.style.transform=gone?`translate(${-gone*120}%,0) rotate(${-gone*5}deg)`:'';
 sheet.classList.toggle('gone',gone===1);
 }
+root.classList.toggle('past-start',this.u>0.28);
 const last=count-1;
 const near=still()?Number(this.at===last):clamp((this.u-last+0.13)/0.1);
 const{jar}=this.room;
-const held=near*(jar.leap?0:jar.caught);
+const held=near;
 if(near+held===this.wasNear)return;
 this.wasNear=near+held;
 end.style.setProperty('--near',near.toFixed(3));
@@ -438,7 +430,7 @@ still()||this.pin!==null
 ?want
 :mix(this.u,want,1-Math.exp(-dt*9));
 this.aim();
-this.hand.tick();
+this.hand.tick(dt);
 const state={hand:this.hand,still:still(),tidy:this.tidy,near:this.near,time:this.time};
 
 this.panels.tick(this.u,dt,{...state,tidy:this.tidy||(this.at===0&&want<this.u)});
@@ -491,6 +483,8 @@ this.draw();
 }
 
 const world=new World();
+if(world.look.r.getContext().getExtension('KHR_parallel_shader_compile'))
+await world.look.warm(world.room.scene,world.camera);
 world.run=(n)=>{
 for(let i=0;i<n;i++)world.step(0.05);
 world.draw();
@@ -535,7 +529,7 @@ world.size();
 world.frame(Math.min(0.05,gap/1000||0.016));
 }
 if(pinned!==null){
-console.log('tris',window.photograph(pinned,Number(query.get('warm')??2)));
+window.photograph(pinned,Number(query.get('warm')??2));
 document.title+=' ready';
 }else{
 world.draw();

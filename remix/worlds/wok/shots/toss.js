@@ -26,7 +26,6 @@ this.group=new T.Group();
 this.clock=0;
 this.throwing=-1;
 this.power=1;
-this.dip=0;
 this.landed=9;
 this.crew();
 this.build();
@@ -173,17 +172,6 @@ return{focus:55,open:0.75,expose:0.9};
 light(){
 return{at:[0,10,0],wide:32,soft:0.42};
 }
-
-press(hand){
-this.from=hand.y;
-}
-stroke(hand){
-if(hand.down)this.dip=clamp((this.from-hand.y)*1.6,0,1);
-}
-release(){
-if(this.dip>0.08)this.go(0.72+this.dip*0.75);
-this.dip=0;
-}
 toss(){
 this.go(0.8+Math.random()*0.5);
 }
@@ -243,10 +231,8 @@ if(this.shelf.visible)this.watch(dt);
 
 const pan=this.stall.pan;
 pan.position.y=
--3.2*this.dip+
-1.6*Math.exp(-(((q-0.05)/0.05)**2))-
-1.4*Math.exp(-(((q-0.95)/0.05)**2));
-pan.rotation.x=0.16*Math.exp(-(((q-0.09)/0.07)**2))+this.dip*0.08;
+1.6*Math.exp(-(((q-0.05)/0.05)**2))-1.4*Math.exp(-(((q-0.95)/0.05)**2));
+pan.rotation.x=0.16*Math.exp(-(((q-0.09)/0.07)**2));
 return{push:inside};
 }
 

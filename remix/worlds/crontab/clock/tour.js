@@ -61,7 +61,7 @@ scrollTo({top:tops[Math.round(k)]||0,behavior:'instant'});
 
 export const go=(k,by=0)=>
 scrollTo({
-top:tops[k]+(k?2:0)+Math.min(down,over[k]),
+top:tops[k]+(k?2:0)+Math.min(by,over[k]),
 behavior:reduced?'instant':'smooth',
 });
 

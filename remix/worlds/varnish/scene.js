@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{inscription}from'./still.js';
 import{start}from'/remix/parts/kit/world.js';
 import{clamp,mix,smooth,rng,noise,TAU}from'/remix/parts/kit/shape.js';
 import{V}from'/remix/parts/kit/geo.js';
@@ -47,7 +48,24 @@ hh=Math.max(w1/a,h/(1-(bar+26)/H)),
 ww=hh*a;
 return{x:(x0+x1)/2-((side*f)/2)*ww,y:cy-(bar/2/H)*hh,h:hh};
 };
-const R=L.map((l)=>l&&l.getBoundingClientRect()),
+
+
+const R=L.map((l)=>{
+if(!l)return null;
+const b=l.getBoundingClientRect();
+const y=(H-b.height)/2-b.top+(l.shift||0);
+const p=Math.abs(y)/H;
+const shift=
+calm||b.height>H*0.78
+?0
+:Math.sign(y)*Math.min(Math.abs(y),H*0.27)*(1-smooth(0.3,0.83,p));
+b.y+=shift-(l.shift||0);
+if((l.shift||0)!==shift){
+l.style.translate='0 '+shift+'px';
+l.shift=shift;
+}
+return b;
+}),
 side=L.map((l)=>(l?.closest('.right')?-1:1)),
 frac=R.map((r,i)=>(!r?0:TALL?0:(side[i]>0?r.right:W-r.left)/W)),
 out=[];
@@ -605,7 +623,8 @@ wy=TALL?-2.37-2.8:-3.72;
 h.style.setProperty('--y',(w.H/2-(wy-at.y)*px).toFixed(1)+'px');
 const c=document.createElement('canvas').getContext('2d');
 c.font='600 100px '+getComputedStyle(h).fontFamily;
-const s=(((TALL?8.0:14.4)*px)/c.measureText(TALL?'PRANAV':'PRANAV GARG').width)*100;
+const s=
+(((TALL?8.0:14.4)*px)/c.measureText(TALL?inscription.split(' ')[0]:inscription).width)*100;
 h.style.setProperty('--s',s.toFixed(1)+'px');
 h.style.setProperty('--l',TALL?((2.1*px)/s).toFixed(3):1);
 }
@@ -623,18 +642,13 @@ function life(w,a,b,c){
 const{hand,shelf,fly,bits}=w,
 all=[a,b,c],
 plane=new T.Plane(V(0,0,1),0),
-hit=V(),
-ray=()=>w.ray().intersectPlane(plane,hit),
 size=()=>(TALL?0.0125:0.014)*at.h,
-SX=V(),
-tally=$('.tally');
-let total=0,
-boom=-1,
+SX=V();
+let boom=-1,
 blown=false,
 buzz=3,
 recede=-1,
-hot=-1,
-said='';
+hot=-1;
 const on=(x,y)=>
 all.find(
 (p)=>p.on&&Math.abs(x-p.x)<(p.A*p.H)/2-0.02&&Math.abs(y-p.y)<p.H/2-0.02,
@@ -715,16 +729,6 @@ q.d=q.l;
 while(q.p.jobs.length)q.p.update(0);
 };
 w.clean=(i)=>paths[i]&&rubAll(paths[i]);
-const say=()=>{
-const n=shelf.count,
-p=all[Math.max(0,Math.min(2,at.i+(at.k>0.5)-2))],
-pc=Math.round(Math.min(1,p.clean*1.06)*100),
-t=n||total>0.01?`${n} ${n===1?'swab':'swabs'} used. ${pc}% clean.`:'';
-if(tally&&t&&t!==said){
-said=t;
-tally.textContent=t;
-}
-};
 const swing=(p)=>{
 p.sw||={a:0,v:0};
 return p.sw;
@@ -795,34 +799,9 @@ const want=a.cur&&a.cur===pick&&at.y>-14?zoom:0;
 U2.uK2.value+=(want-U2.uK2.value)*(still?1:1-Math.exp(-dt*7));
 
 const ready=w.done&&!a.ageing&&recede<0;
-hand.hide(still||!ready||(i>4&&!w.pointing()));
+hand.hide(still||!ready||i>4);
 if(ready&&!still){
-ray();
-const m=w.mouse,
-over=w.pointing()&&!w.over?on(hit.x,hit.y):null;
-w.canvas.style.cursor=over&&!w.phone?'none':'';
-const R=((TALL?30:40)/w.H)*at.h;
-if(over||(w.pointing()&&!w.over)){
-hand.move(
-dt,
-hit.x,
-hit.y,
-!over,
-s,
-over&&
-((x0,y0,x1,y1)=>{
-const g=over.rub(
-...over.toPaint(x0,y0),
-...over.toPaint(x1,y1),
-R/over.H,
-m.held?0.75:0.45,
-);
-total+=g;
-return(g/0.085)*(TALL?1:1.25);
-}),
-22,
-);
-}else if(q&&q.p.on&&q.d<q.l){
+if(q&&q.p.on&&q.d<q.l){
 const v=q.p===a&&i===0?2.5:2.2;
 q.d=Math.min(q.l,q.d+(hand.away>0?0:dt*v*(0.65+0.35*Math.sin(w.t*7))));
 const[x,y]=q.p.toWall(...q.at(q.d));
@@ -928,7 +907,6 @@ const y=Math.abs(p.y-at.y)<p.H+at.h*1.2;
 p.group.visible=y;
 if(p.jobs.length||y)p.update(dt);
 }
-if(w.t%0.5<dt)say();
 };
 if(w.still||PIN){
 const go=w.live,
@@ -968,13 +946,6 @@ for(const p of all)
 if(Math.abs(SX.x-p.x)<(p.A*p.H)/2+RIM&&Math.abs(SX.y-p.y)<p.H/2+RIM)
 swing(p).v+=(SX.x>p.x?-1:1)*0.7;
 };
-addEventListener(
-'pointerover',
-(e)=>{
-w.over=!!e.target.closest?.('a, button, .label, .shelf');
-},
-{passive:true},
-);
 const again=()=>{
 if(w.still)for(let i=0;i<2;i++)w.run(1);
 };
@@ -1003,8 +974,6 @@ set=(v)=>()=>{
 hot=v;
 again();
 };
-l.addEventListener('pointerenter',set(n));
-l.addEventListener('pointerleave',set(-1));
 l.addEventListener('focusin',set(n));
 l.addEventListener('focusout',set(-1));
 });
@@ -1012,7 +981,7 @@ l.addEventListener('focusout',set(-1));
 
 
 function*strip(w){
-const word=w.word||'PRANAV',
+const word=w.word||inscription.split(' ')[0],
 a=w.W/w.H,
 half=Math.min(8,Math.max(word.length*0.78+0.9,Math.min(8,2.25*a))),
 h=(half*2)/a,
@@ -1051,9 +1020,7 @@ w.done=true;
 document.documentElement.classList.add('painted',...(PIN||w.still?['now']:[]));
 p.u.tM.value=mends(A,5,[[0.2,0.1,A-0.2,0.8,Math.round(6*A),0.06]]);
 const hand=new Hand(w,{drop(){}}),
-P=rows(0.1*A,0.05,0.9*A,0.86,0.13,0.02),
-plane=new T.Plane(V(0,0,1),0),
-hit=V();
+P=rows(0.1*A,0.05,0.9*A,0.86,0.13,0.02);
 let d=0,
 l=0;
 const L=[0];
@@ -1089,11 +1056,8 @@ if(g.t>=1)p.ageing=null;
 }
 if(!w.still&&!PIN&&!p.ageing){
 hand.hide(false);
-w.ray().intersectPlane(plane,hit);
-const over=w.pointing()&&Math.abs(hit.y)<H/2&&w.mouse.y<w.H,
-rub=(r,k)=>(x0,y0,x1,y1)=>p.rub(...p.toPaint(x0,y0),...p.toPaint(x1,y1),r,k)/0.4;
-if(over)hand.move(dt,hit.x,hit.y,false,s,rub(0.1,0.5),22);
-else if(d<l){
+const rub=(r,k)=>(x0,y0,x1,y1)=>p.rub(...p.toPaint(x0,y0),...p.toPaint(x1,y1),r,k)/0.4;
+if(d<l){
 d=Math.min(l,d+dt*2.2);
 const[x,y]=p.toWall(...at1(d));
 hand.move(dt,x,y,false,s,rub(0.115,0.62),20);

@@ -16,7 +16,6 @@ import*as K from'../line/knot.js';
 export function wash(quick){
 const p=field.p;
 field.g.bonds.length=0;
-field.now=new Map();
 p.jobs=p.jobs.filter((j)=>j.keep);
 for(
 let i=0,n=44,d=(field.half*2.04)/n;
@@ -52,7 +51,6 @@ tries:12,
 }).bonds,
 );
 K.single(g);
-field.now=K.pieces(g);
 const r=rng(seed),
 c=pick(
 [
@@ -87,12 +85,9 @@ field.z=field.zz=p.y+live.plan.o.drawn.z*U;
 field.u=U;
 field.half=(field.n/2)*U;
 field.g=q.g;
-field.now=K.pieces(q.g);
-field.cur=-1;
-field.auto=true;
 count();
 letters(p,$('h2',p.el));
-$$('.bowls button',p.el).forEach((e,i)=>{
+$$('.bowls [data-powder]',p.el).forEach((e,i)=>{
 const b=p.box(e),
 r=Math.min(small?0.034:0.044,b.h*0.45),
 x=small?b.x:b.x-b.w/2+r*1.15,
@@ -120,22 +115,4 @@ flower(p.x-s*0.3,z+U*0.1,0.018);
 strew(p.x-s*0.2,z,14,0.035,0.02);
 }
 }
-for(const b of $$('[data-ways]'))
-b.addEventListener('click',()=>{
-field.ways=+b.dataset.ways;
-for(const o of $$('[data-ways]'))o.setAttribute('aria-pressed',o===b);
-});
-for(const b of $$('[data-powder]'))
-b.addEventListener('click',()=>{
-const on=b.getAttribute('aria-pressed')!=='true';
-field.powder=on?b.dataset.powder:null;
-for(const o of $$('[data-powder]'))o.setAttribute('aria-pressed',on&&o===b);
-});
-press('[data-do=mine]',()=>{
-field.auto=true;
-mine(Math.floor(Math.random()*9999));
-});
-press('[data-do=clear]',()=>{
-field.auto=false;
-wash();
-});
+press('[data-do=mine]',()=>mine(Math.floor(Math.random()*9999)));

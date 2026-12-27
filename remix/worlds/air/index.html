@@ -18,13 +18,13 @@ look: {"name": "air", "first_ink": "#fff", "title": "Air", "says": "An empty pag
 <a class="skip" href="#me">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="view" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">Studio</a></nav>
 <main>
   <header class="stop intro" id="me" tabindex="-1">
     <h1 data-spot="name">{{ t.name }}</h1>
     <div class="copy"><div data-calm>
       <p class="lede">{{ t.bio }}</p>
-      <nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
-      <p class="moves aside">There is nothing here but air. Your hand warms it. Touch it to snap your fingers.</p>
+      <p class="moves aside">Tap the air to send a sound wave through it.</p>
     </div></div>
   </header>
   <section class="stop studio" id="studio" aria-labelledby="h-s">
@@ -67,7 +67,7 @@ look: {"name": "air", "first_ink": "#fff", "title": "Air", "says": "An empty pag
     </div></div>
   </section>
 </main>
-<div class="tools moves"><button type="button" data-colour aria-pressed="true">Colour filter</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<div class="tools moves"><button type="button" aria-expanded="false" aria-controls="filters" aria-label="Colour and sound" data-options><span aria-hidden="true"></span></button><div id="filters" hidden><button type="button" data-colour aria-pressed="true">Colour filter</button><button type="button" data-sound aria-pressed="false">Sound on</button></div></div>
 <script type="module" src="/remix/worlds/air/main.js"></script>
 </body>
 </html>

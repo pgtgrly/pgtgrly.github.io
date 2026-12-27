@@ -248,20 +248,7 @@ opacity: 0;
 font-size: max(1rem, calc(var(--p, 70px) * 0.242));
 }
 
-.js
-:is(
-.work .say,
-.draw .say,
-.bowls,
-.field,
-.talks h2,
-.plate,
-.mark,
-.who,
-.studio .say,
-.writing h2,
-.leaf
-) {
+.js :is(.work .say, .draw .say, .bowls, .talks h2, .plate, .mark, .who, .studio .say, .writing h2, .leaf) {
 position: absolute;
 box-sizing: border-box;
 }
@@ -286,10 +273,6 @@ font-size: calc(var(--p) * 0.62);
 flex-direction: column;
 gap: 0.1rem;
 }
-.field {
-touch-action: pan-y;
-cursor: crosshair;
-}
 .count {
 min-height: 3em;
 }
@@ -297,17 +280,13 @@ min-height: 3em;
 display: grid;
 gap: calc(var(--p) * 0.16);
 }
-.front .bowls button {
+.front .bowls [data-powder] {
 box-sizing: border-box;
 height: calc(var(--p) * 1.5);
 padding-left: calc(var(--p) * 1.75);
 display: grid;
 align-items: center;
 text-decoration-color: transparent;
-}
-.front .bowls button:hover,
-.front .bowls button[aria-pressed='true'] {
-text-decoration-color: #ffb43c;
 }
 .js .talks h2 {
 text-align: center;
@@ -498,8 +477,8 @@ font-size: 0.94em;
 grid-template-columns: repeat(var(--bowls), 1fr);
 gap: 0;
 }
-.tall .front .bowls button,
-.tall .bowls button {
+.tall .front .bowls [data-powder],
+.tall .bowls [data-powder] {
 height: calc(var(--p) * 2.3);
 padding: calc(var(--p) * 1.55) 0 0;
 justify-items: center;
@@ -513,11 +492,11 @@ text-align: center;
 font-size: calc(var(--p) * 0.74);
 }
 .tall .plate > div {
-width: 80%;
+width: 72%;
 gap: 0.3em;
 }
 .tall .plate a {
-font-size: 1.05em;
+font-size: max(14px, 0.97em);
 }
 .tall .plate p {
 font-size: 0.9em;
@@ -712,12 +691,6 @@ border: 3px solid #ffc65c;
 border-radius: 50%;
 box-sizing: border-box;
 pointer-events: none;
-}
-.pouring,
-.pouring * {
-cursor: crosshair !important;
-user-select: none;
--webkit-user-select: none;
 }
 
 .inner {
@@ -945,5 +918,46 @@ margin-left: -4.8rem;
 :root {
 --exits-top: 42px;
 --exits-side: 174px;
+}
+}
+
+@media (max-width: 700px) {
+.front .nav a:nth-of-type(3) {
+display: none;
+}
+:root {
+--exits-top: 56px;
+}
+}
+.js.tall .studio h2 {
+color: #fff9e5;
+font-weight: 700;
+opacity: 1;
+text-shadow: 0 2px 4px #100700;
+}
+.go a,
+.go button,
+.tools button {
+min-height: 45px;
+box-sizing: border-box;
+display: inline-flex;
+align-items: center;
+}
+@media (max-width: 700px) {
+.front .nav {
+top: 5px;
+align-items: center;
+}
+.front .nav button {
+min-height: 44px;
+}
+.front .exits.exits.exits {
+right: auto;
+left: 1.25rem;
+--exits-top: 40px;
+}
+.js .end .say .go.big {
+gap: 0 1rem;
+font-size: 1.25rem;
 }
 }

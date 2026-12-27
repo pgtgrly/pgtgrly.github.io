@@ -45,6 +45,13 @@ measure(tall){
 this.tall=tall;
 const base=this.view.getBoundingClientRect();
 for(const s of this.stops)this.fit(s,base);
+
+
+if(tall){
+const fire=this.view.querySelector('.fire'),
+games=this.view.querySelector('.games');
+if(fire&&games)fire.style.setProperty('--game-height',games.offsetHeight+'px');
+}
 for(const s of this.stops)
 for(const w of s.wins){
 w.el.style.transform='';
@@ -104,24 +111,30 @@ tick(u,dt,{still,tidy,near}){
 const high=this.view.clientHeight;
 const wide=this.view.clientWidth;
 for(const s of this.stops){
+const files=s.el.classList.contains('files');
 let any=false;
 for(const w of s.wins){
 if(w.off){
 any||=Math.abs(u-s.i)<0.45;
 continue;
 }
-const e=still?(Math.abs(u-s.i)<0.5?0:1):Panels.away(u,s.i,this.stops.length,w.late);
+const e=still
+?Math.abs(u-s.i)<0.5
+?0
+:1
+:Panels.away(u,s.i,this.stops.length,files?0:w.late);
 const k=Math.sign(e)*Math.abs(e)**1.6;
-const travel=e>0?high-w.y+40:w.y+w.h+40;
 
-if(!w.held&&!w.fallen&&(w.push[0]||w.push[1])){
+const travel=files?high+40:e>0?high-w.y+40:w.y+w.h+40;
+
+if(!w.fallen&&(w.push[0]||w.push[1])){
 const back=Math.exp(-dt*5);
 w.push=Math.abs(w.push[0])+Math.abs(w.push[1])<0.6?[0,0]:w.push.map((v)=>v*back);
 }
 const out=Math.abs(e);
 let swing=(Math.sin(out*Math.PI)**2+0.35*Math.sin(out*9.5))*SWING*wide*w.side;
 if(this.tall)swing=clamp(swing,Math.min(0,EDGE-w.x),Math.max(0,wide-EDGE-w.x-w.w));
-w.dx=swing+w.push[0];
+w.dx=(files?0:swing)+w.push[0];
 w.dy=k*travel+w.push[1];
 const rests=
 w.el.hasAttribute('data-featured')&&document.documentElement.hasAttribute('data-other-app');
@@ -223,25 +236,5 @@ bar:-1,
 shade:down?0:0.2,
 dye:0.55,
 });
-}
-
-
-grab(el,x,y,toPage){
-const bar=el.closest?.('.bar');
-const w=bar&&this.stops.flatMap((s)=>s.wins).find((q)=>q.bar===bar);
-if(!w)return null;
-const from=[...w.push];
-const[x0,y0]=toPage(x,y);
-w.held=true;
-return{
-drag:(px,py)=>{
-const[a,b]=toPage(px,py);
-w.push=[from[0]+a-x0,from[1]+b-y0];
-w.dx=w.push[0];
-w.dy=w.push[1];
-this.leave(w,false);
-},
-drop:()=>(w.held=false),
-};
 }
 }

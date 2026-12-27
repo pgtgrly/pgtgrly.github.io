@@ -66,8 +66,7 @@ this.paintings.extra.add(cloth);
 this.tilt=[0,0];
 this.want=[0,0];
 this.pointer=null;
-this.held=0;
-this.holding=false;
+this.quick=0;
 this.meet=(cam)=>this.heads.meet(cam);
 this.eye=new T.PerspectiveCamera();
 this.fine=1;
@@ -130,7 +129,7 @@ far=Math.log(w/here[2])/Math.log(((box?box[2]-box[0]:1)*1.5)/here[2]),
 inside=letter>=0&&far<0.02;
 
 const of=(n)=>(page.list[n]?.name==='writing'?1:0),
-turn=Math.max(of(i)?1-smooth(0,0.42,t):of(i+1)?smooth(0.5,1,t):0,this.held);
+turn=of(i)?1-smooth(0,0.42,t):of(i+1)?smooth(0.5,1,t):0;
 desk.hold(this.tilt,Math.min(1,w/full),turn);
 ink.uniforms.uTilt.value.set(this.tilt[0]*0.25,this.tilt[1]*0.25);
 walk.stop(name);
@@ -139,7 +138,7 @@ paintings.move(walk.spot());
 const ending=page.list[i].name==='end'||page.list[i].name==='again';
 paintings.ending(ending);
 desk.end=ending&&(t>0.02||page.list[i].name==='again')?1:0;
-if(scope.want&&page.list[i].name!=='job')scope.shut();
+
 const eye=scope.open>0&&letter===DOORS.job;
 ink.uniforms.uScope.value=eye?smooth(0,1,scope.open):0;
 if(letter>=0&&far<1){
@@ -159,10 +158,7 @@ desk.draw(this.art,place,{letter,box,far,live:this.live.texture,aspect:this.W/th
 this.print(inside,letter,far,w,u);
 this.root.dataset.at=page.list[Math.round(u)].name;
 
-this.root.style.setProperty(
-'--away',
-Math.min(1,Math.max(this.held*5,Math.min(u,last-u)*5)).toFixed(3),
-);
+this.root.style.setProperty('--away',Math.min(1,Math.min(u,last-u)*5).toFixed(3));
 this.root.style.setProperty('--turned',Math.max(0,1-(1-turn)*6).toFixed(3));
 }
 
@@ -211,11 +207,15 @@ this.renderer.render(ink.scene,ink.eye);
 }
 tick(dt,time){
 const{paintings,scope,walk,page}=this,
-u=page.at(),
+
+
+u=scope.want?page.list.findIndex((s)=>s.name==='job'):page.at(),
 stop=page.list[Math.round(u)].name;
 this.tilt=this.tilt.map((v,i)=>mix(v,this.want[i],1-Math.exp(-dt*5)));
-this.held=mix(this.held,this.holding&&u<0.2?1:0,1-Math.exp(-dt*6));
-if(this.held<0.002)this.held=0;
+if(this.quick<=0){
+this.want=[0,0];
+this.pointer=null;
+}
 scope.tick(dt);
 if(scope.want)walk.glass(scope.off(paintings.face),0.11,dt);
 paintings.town.places.eyes.rotation.y=-scope.yaw*scope.open;
@@ -226,30 +226,16 @@ this.quick-=dt;
 this.show.tick(dt,time,stop==='studio'||stop==='apps');
 this.frame(u,time);
 }
-
 hands(){
-addEventListener('pointermove',(e)=>{
-this.want=[(e.clientX/innerWidth)*2-1,(e.clientY/innerHeight)*2-1];
-this.pointer=[...this.want];
-this.quick=0.4;
+addEventListener('click',(e)=>{
+if(e.target.closest('a,button,.sheet,.ticket')||this.scope.want||this.calm.matches)return;
+const x=(e.clientX/innerWidth)*2-1,
+y=(e.clientY/innerHeight)*2-1;
+this.want=[x,y];
+this.pointer=[x,y];
+this.quick=0.65;
+if(scrollY>innerHeight*0.3)this.paintings.cast.touched(this.eye,x,-y);
 });
-let wait=0;
-const off=()=>{
-clearTimeout(wait);
-this.holding=false;
-};
-addEventListener('pointerdown',(e)=>{
-if(e.target.closest('a, button, .sheet'))return;
-if(scrollY>innerHeight*0.3)
-return this.paintings.cast.touched(
-this.eye,
-(e.clientX/innerWidth)*2-1,
-1-(e.clientY/innerHeight)*2,
-);
-wait=setTimeout(()=>(this.holding=true),220);
-});
-for(const n of['pointerup','pointercancel','scroll','blur'])
-addEventListener(n,off,{passive:true});
 }
 }
 
@@ -258,6 +244,13 @@ await Promise.all(
 ["100px 'Wish You'","20px 'Lakeside'","700 20px 'Lakeside'"].map((f)=>document.fonts.load(f)),
 ).catch(()=>0);
 const world=(window.world=new World());
+const{renderer,desk,ink,paintings}=world;
+if(renderer.getContext().getExtension('KHR_parallel_shader_compile'))
+await Promise.all([
+renderer.compileAsync(paintings.scene,paintings.cam),
+renderer.compileAsync(desk.scene,desk.lens),
+renderer.compileAsync(ink.scene,ink.eye),
+]);
 let later=0;
 addEventListener('resize',()=>{
 clearTimeout(later);
@@ -285,7 +278,7 @@ if(!world.calm.matches)time+=dt;
 world.tick(dt,time);
 if(!painted){
 painted=true;
-document.documentElement.classList.add('ready');
+document.documentElement.classList.add('lit','ready');
 }
 };
 requestAnimationFrame(loop);
@@ -299,7 +292,6 @@ if(asked.has('scope')){
 scope.look();
 scope.open=1;
 }
-if(asked.has('turned'))world.held=1;
 if(asked.has('bang')){
 show.stall.light(false,()=>{});
 show.stall.fuse=0.001;
@@ -307,7 +299,7 @@ for(let t=0;t<+asked.get('bang');t+=0.02)show.stall.tick(0.02,t);
 }
 window.photograph=(n)=>sit(world,n);
 sit(world,u);
-document.documentElement.classList.add('ready');
+document.documentElement.classList.add('lit','ready');
 document.title+=' ready';
 }
 function sit(world,u){

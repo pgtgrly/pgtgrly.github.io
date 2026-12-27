@@ -65,7 +65,7 @@ el.style.fontSize=f+'px';
 for(let i=0;i<30&&(el.scrollHeight>s.h+1||el.scrollWidth>s.w+1);i++)
 el.style.fontSize=(f*=0.96)+'px';
 s.f=f;
-if(f<11.7)flat(s);
+if(f<(s.i===1&&!state.tall?17:15))flat(s);
 }
 
 function flat(s){
@@ -76,16 +76,16 @@ s.was=null;
 el.classList.add('flat');
 el.classList.toggle('side',side);
 el.style.width=el.style.height=el.style.transform='';
-let f=state.tall?17.5:side?16:Math.min(22,state.H/38);
+let f=state.tall?17.5:side?(s.i===1?21:17):Math.max(15,Math.min(22,state.H/38));
 el.style.fontSize=f+'px';
 for(
 let i=0;
 i<20&&
-f>12.4&&
+f>15&&
 (side?el.scrollHeight>el.clientHeight+1:el.offsetHeight>state.H*(state.tall?0.56:0.5));
 i++
 )
-el.style.fontSize=(f*=0.96)+'px';
+el.style.fontSize=(f=Math.max(15,f*0.96))+'px';
 }
 let tops=[];
 export function places(){
@@ -97,7 +97,7 @@ return s.i===0
 ?[0,Math.max(0,r.height-state.H)*0.35]
 :s.i===stops.length-1
 ?[a+r.height-state.H-state.H*0.35,1e9]
-:[a+k-r.height*0.14,a+k+r.height*0.14];
+:[a+k-r.height*0.3,a+k+r.height*0.3];
 });
 }
 export const along=(y)=>{

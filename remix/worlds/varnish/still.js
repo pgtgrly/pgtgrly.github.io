@@ -10,6 +10,9 @@ import{grapes}from'./grapes.js';
 import{colours}from'./paints.js';
 
 
+import site from'/remix/parts/words.js';
+export const inscription=site.name.toUpperCase();
+const[given,...rest]=inscription.split(/\s+/);
 export function through(win,eye,far=60){
 const c=new T.PerspectiveCamera();
 c.position.set(...eye);
@@ -63,10 +66,10 @@ const lines=
 words||
 (tall
 ?[
-{s:'PRANAV',size:1.8,y:-1.32,gap:0.085},
-{s:'GARG',size:1.8,y:-3.42,gap:0.12},
+{s:given,size:1.8,y:-1.32,gap:0.085},
+{s:rest.join(' '),size:1.8,y:-3.42,gap:0.12},
 ]
-:[{s:'PRANAV GARG',size:1.66,y:-1.4,gap:0.045}]),
+:[{s:inscription,size:1.66,y:-1.4,gap:0.045}]),
 front=slab({
 w:tall?11.2:17.4,
 h:2.75+(tall?1.8:0)+0.5,

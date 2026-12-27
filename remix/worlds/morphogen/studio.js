@@ -9,7 +9,7 @@ import{FLAT}from'./forms/index.js';
 import{$,S,still,held,pin}from'./set.js';
 import{acts,who,move,regrow,wash}from'./cast.js';
 import{stars}from'./burst.js';
-import{turnTo,KINDS}from'./knob.js';
+import{KINDS}from'./dial.js';
 import{sound}from'./noises.js';
 
 const{puffer,boxfish,flounder,botch,fetch}=who,
@@ -129,7 +129,6 @@ const at=KINDS.findIndex((v)=>Math.abs(v-S.now.v)<0.17),
 v=KINDS[(at+1)%KINDS.length];
 c.a.glad=1.4;
 sound.play('hello');
-turnTo(v);
 for(const o of[puffer,boxfish,botch,fetch])if(o)regrow(o,v);
 },
 

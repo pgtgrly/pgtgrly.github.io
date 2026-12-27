@@ -5,7 +5,7 @@ import{studio,V3}from'./coat.js';
 import{dial}from'./dial.js';
 import words from'/remix/parts/words.js';
 import{PLACES}from'./places.js';
-import{$$,S,r,root,scene,pin,still,held}from'./set.js';
+import{$$,S,r,cam,scene,pin,still,held}from'./set.js';
 import{lay}from'./layout.js';
 
 
@@ -39,19 +39,30 @@ if(c.plane)o.material.clippingPlanes=[c.plane];
 });
 c.hairs=c.a.b.fur?.geometry.instanceCount;
 scene.add(c.a.group);
+
+c.prepared=true;
+if(r.getContext().getExtension('KHR_parallel_shader_compile')){
+c.prepared=false;
+r.compileAsync(c.a.group,cam,scene)
+.catch(()=>{})
+.then(()=>{
+c.prepared=true;
+if(c.fresh!=null)c.ready=2;
+S.dirty=true;
+});
+}
+
 c.ready=1;
 c.arrived?.(c);
 lay();
-if(c.want)c.w.postMessage({t:'grow'});
+if(c.want&&c!==acts[0])c.w.postMessage({t:'grow'});
 S.dirty=true;
 next();
 }
 function dress(c,{a,h}){
 c.a.b.skin(a,h);
-if(c.ready<2){
-c.ready=2;
-if(c===acts[0])root.classList.add('grown');
-}
+if(c.fresh==null&&c===acts[0]&&!held)c.w.postMessage({t:'resume',still:false});
+if(c.prepared)c.ready=2;
 c.fresh=performance.now();
 S.dirty=true;
 if(still)for(let i=0;i<40;i++)move(c,0.05);
@@ -66,7 +77,8 @@ t:'make',
 name:c.of.form,
 letters:c.of.letters,
 say:(words.name||'').toUpperCase(),
-still:held,
+
+still:held||c===acts[0],
 quality:S.small?0.62:1,
 mode:{...dial(c.v),small:S.small},
 ...c.make,

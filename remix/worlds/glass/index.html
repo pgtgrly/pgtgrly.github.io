@@ -69,28 +69,36 @@ look: {"name": "glass", "first_ink": "#fff", "title": "Stained glass", "says": "
 <body class="hall" id="top">
 <a class="skip" href="#slabs">Skip to the words</a>
 {% include remix/exits.html %}
+<nav class="sign" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a></nav>
 <canvas class="light" aria-hidden="true"></canvas>
-<header class="crown"><h1><span>Pranav</span> <span>Garg</span></h1></header>
+<header class="crown"><h1>{% assign names = t.name | split: ' ' %}{% for part in names %}<span>{{ part }}</span>{% unless forloop.last %} {% endunless %}{% endfor %}</h1></header>
 <main id="slabs" tabindex="-1">
   <section class="slab" data-k="about"><h2 data-beside><button type="button">Hello</button></h2><div class="text"><p class="big">{{ t.bio }}</p></div></section>
   <section class="slab" data-k="work"><h2 data-beside><button type="button">Day job</button></h2>
     <div class="text"><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p>
-      <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul></div></section>
-  <section class="slab wide" data-k="studio"><h2 data-beside><button type="button">{{ t.studio.name }}</button></h2>
+      <ul>{% for k in talks %}<li><a href="{{ k.link }}"><strong>{{ k.short }}</strong> <span>{{ k.event }}</span></a></li>{% endfor %}</ul></div></section>
+  <section class="slab wide" data-k="studio"><h2 data-beside><button type="button"><span class="whole">{{ t.studio.name }}</span><span class="brief">Studio</span></button></h2>
     <div class="text"><p class="flat" aria-hidden="true"><img src="/remix/parts/studio-mark.svg" alt="" width="120" height="120" loading="lazy">{% if game_later %}{% assign letters = game_later | split: "" %}<span data-featured>{% for c in letters %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</span>{% endif %}</p><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a><button type="button" class="fuse" data-fuse hidden>Light the fuse</button></p>
       {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
   <section class="slab" data-k="posts"><h2 data-beside><button type="button">Writing</button></h2>
-    <div class="text"><ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+    <div class="text"><ul>{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><strong>{{ q.title }}</strong> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul>
       <p><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></p></div></section>
   <section class="slab" data-k="links"><h2 data-beside><button type="button">Links</button></h2>
     <div class="text"><ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></section>
 </main>
-<div class="bench" hidden>
-  <p class="tip aside">Tap a pane to lift it out. Drag to move the sun.</p>
+<p class="tip aside" hidden>Scroll or tap Hello, Day job, Studio, Writing or Links to read.</p>
+<button type="button" data-bench aria-expanded="false" aria-controls="bench" hidden>Glazier’s bench</button>
+<div class="bench" id="bench" hidden>
+  <p class="note aside">Tap a pane to lift it out, or choose a colour.</p>
   <div class="jars" role="group" aria-label="What a tap does to a pane"><button type="button" data-glass="out" aria-pressed="true">Lift out</button>{% assign jars = "ruby,orange,gold,green,teal,cobalt,violet,rose,milk" | split: "," %}{% for j in jars %}<button type="button" class="jar {{ j }}" data-glass="{{ j }}" aria-pressed="false"><span class="vh">Change it to {{ j }}</span></button>{% endfor %}<button type="button" data-mend>Mend all</button></div>
-  <label class="day" for="hour"><span>Time of day</span><input id="hour" type="range" min="0" max="23.75" step="0.25" value="9.75"></label>
+  <div class="day" role="group" aria-label="Time of day">
+    <button type="button" data-hour="8">Morning</button>
+    <button type="button" data-hour="12">Noon</button>
+    <button type="button" data-hour="18">Dusk</button>
+    <button type="button" data-hour="23">Night</button>
+  </div>
   <div class="skies" role="group" aria-label="Weather"><button type="button" data-sky="clear" aria-pressed="true">Clear</button><button type="button" data-sky="rain" aria-pressed="false">Rain</button><button type="button" data-sky="storm" aria-pressed="false">Storm</button><button type="button" data-sky="snow" aria-pressed="false">Snow</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 </div>
 <button type="button" class="back" data-back>Step back</button>

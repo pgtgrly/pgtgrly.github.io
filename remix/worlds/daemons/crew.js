@@ -111,7 +111,7 @@ Y=b.y-a.y,
 d=hypot(X,Y);
 return d<far&&(d<30||this.map.reach(a.x,a.y,X/d,Y/d,d,a.z+34)>d-20);
 }
-step(dt,me,{calm=false,play=false,clear=120}={}){
+step(dt,me,{calm=false,clear=120}={}){
 this.t+=dt;
 const T=this.t;
 for(const d of this.doors){
@@ -206,7 +206,7 @@ o.t=1+random()*3;
 o.st=random()<0.3?'act':'post';
 }
 }else if(seen&&!calm){
-const stop=play?58:150;
+const stop=150;
 if(D>stop){
 vx=X/D;
 vy=Y/D;
@@ -215,7 +215,6 @@ const w=sin(T*1.7+o.i*2)*0.5;
 }else if(o.t<0){
 o.st='act';
 o.t=0.55;
-if(play)this.tell('bump',o);
 }
 }else{
 if(o.t<0){
@@ -237,7 +236,7 @@ v*=0.4;
 }
 }
 
-if(!play&&D<clear&&K.hp<1e8&&(D<120||abs(near(atan2(-Y,-X)-me.a))<0.8)){
+if(D<clear&&K.hp<1e8&&(D<120||abs(near(atan2(-Y,-X)-me.a))<0.8)){
 const s=X*-sin(me.a)+Y*cos(me.a)>0?1:-1;
 o.x+=sin(me.a)*s*dt*150;
 o.y-=cos(me.a)*s*dt*150;

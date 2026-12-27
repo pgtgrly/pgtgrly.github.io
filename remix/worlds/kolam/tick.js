@@ -14,7 +14,7 @@ import{light}from'./daylight.js';
 import{words}from'./frames.js';
 import{places}from'./line/place.js';
 import{pouring,dust}from'./floor/falling.js';
-import{hand,place}from'./stops/hand.js';
+import'./stops/hand.js';
 import{creatures}from'./animals/creatures.js';
 import{drawLamps}from'./floor/lamps.js';
 import{sound}from'./voice.js';
@@ -118,8 +118,6 @@ if(p.seen||(quiet&&n<=live.leg[0]))p.run(dt,quiet&&!p.live);
 }
 pouring(dt);
 dust(dt);
-if(hand.down&&hand.on&&!hand.field)
-place({clientX:hand.cx??hand.sx,clientY:hand.cy??hand.sy},{});
 for(const f of every)f(dt);
 creatures(dt);
 drawLamps(dt);

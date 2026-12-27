@@ -8,7 +8,6 @@ import{Wheel}from'./crew/wheel.js';
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
 import{End}from'./pages/end.js';
 import{Name}from'./pages/name.js';
-import{Speller}from'./pages/spell.js';
 import{Strip}from'./pages/strip.js';
 import{Studio}from'./pages/studio.js';
 import{Talks}from'./pages/talks.js';
@@ -53,7 +52,7 @@ this.board=new Board(canvas,pinned||still);
 this.cards=new Cards();
 this.print=new Print();
 this.reel=new Reel(this.board);
-this.speller=new Speller(this);
+
 this.stops=this.band?[canvas.closest('.mast')]:[...document.querySelectorAll('.page')];
 this.boards=this.stops.map((el)=>el.querySelector('.board'));
 this.back=this.band?-1:this.stops.findIndex((el)=>el.dataset.page==='back');
@@ -152,14 +151,12 @@ this.cards.door=[this.door.x,this.door.y,r<0.05?0:r];
 
 
 step(dt){
-const{cards,pages,speller,wheel}=this;
+const{cards,pages,wheel}=this;
 const times=Math.max(1,Math.round(dt/0.009));
 this.#opening();
 for(let i=1;i<=times;i++)cards.step(dt/times,i===1);
 if(cards.landed)this.sound.play('clack',{gain:clamp(cards.landed/160,0.12,0.9),gap:0.045});
 pages[this.page].live(dt);
-if(speller.live())this.#spelt();
-document.documentElement.classList.toggle('spelling',!!speller.text);
 const halves=Math.ceil(dt/0.034);
 for(let i=0;i<halves;i++)
 cards.heave(dt/halves,this.pointer&&!this.behind?this.pointer:null);
@@ -168,13 +165,6 @@ this.flash*=Math.exp(-dt*5);
 this.shake*=Math.exp(-dt*4);
 wheel?.step(dt,smooth(-0.42,-0.06,this.u-this.back));
 this.turn+=dt*(wheel?.speed??1);
-}
-
-#spelt(){
-const{grid,page,speller}=this;
-if(this.field)this.field.value='';
-this.flip(page,grid.W/2,grid.H/2,0.012);
-if(speller.name)this.pages[page].called?.(speller.name);
 }
 bang(x,y,reach){
 this.blast=[x,y,reach];

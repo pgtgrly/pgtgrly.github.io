@@ -11,7 +11,7 @@ const FALL=0.42;
 const REST=0.22;
 const PACE=1.25;
 const AGAIN=3.6;
-const TAG='Drag this';
+const TAG='Tap this';
 const FORGET=13;
 
 const letters=(screen,strokes)=>{
@@ -81,7 +81,7 @@ this.loose.remove(l.tip);
 Object.assign(l,{state:'away',tip:null});
 }
 }
-tick(dt,{hand,still}){
+tick(dt,{still}){
 for(const l of this.letters){
 l.t+=dt;
 if(l.state==='waiting'&&l.t>=FALL){
@@ -97,11 +97,6 @@ if(l.scribe.done)this.rest(l);
 }
 }
 if(still)return;
-if(hand.held){
-this.told=true;
-this.mess=Math.max(this.mess,0.01);
-this.quiet=0;
-}
 this.quiet=(this.quiet??0)+dt;
 if(this.mess&&this.quiet>FORGET){
 this.mess=0;
@@ -120,11 +115,12 @@ l.scribe.again(l.scribe.hue+0.18+this.r()*0.2);
 l.state='writing';
 }
 }
-
-press(x,y){
+tap(x,y){
 const[a,b]=this.tag??[-999,0];
-if(Math.abs(x-a)>50||Math.abs(y-b)>18)return null;
-return this.loose.grab(this.letters.at(-1).tip,x,y);
+if(Math.abs(x-a)>58||Math.abs(y-b)>32)return false;
+this.told=true;
+this.wait=0;
+return true;
 }
 over(){
 this.tag=null;

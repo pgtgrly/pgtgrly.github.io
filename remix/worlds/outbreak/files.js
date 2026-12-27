@@ -14,7 +14,6 @@ const LIE=13;
 const BODY=34;
 const LINK=10;
 const PACE=120;
-const TYPING=0.07;
 
 export class FilesStop{
 constructor({screen,loose,sound,sheet,dog,panels,tall,floor}){
@@ -30,45 +29,7 @@ this.big=SIZE[kind];
 this.round=this.big*ROUND;
 this.r=rng(77);
 this.icons=Object.keys(ICONS);
-this.tails();
 }
-
-tails(){
-const cut=(title)=>{
-const words=title.split(/\s+/);
-return words.slice(Math.ceil(words.length/2)).join(' ');
-};
-if(this.files.length<2)return;
-this.files.forEach((f,i)=>{
-f.tail=document.createElement('p');
-f.tail.className='tail painted';
-f.tail.setAttribute('aria-hidden','true');
-f.next=i+1+Math.floor(this.r()*(this.files.length-1));
-f.t=-i*0.7;
-f.el.append(f.tail);
-f.say=()=>cut(this.files[f.next%this.files.length].title);
-f.tail.textContent=f.say();
-});
-}
-type(dt){
-for(const[i,f]of this.files.entries()){
-if(!f.tail)continue;
-const own=f.el.matches(':hover, :focus-within');
-f.t=own?Math.min(f.t,TYPING*14)-dt*4:f.t+dt;
-const text=f.say();
-const shown=Math.floor(f.t/TYPING);
-const hold=text.length+60;
-const n=own?shown:shown<hold?shown:hold+text.length-shown;
-if(shown>hold+text.length){
-f.next++;
-if(f.next%this.files.length===i)f.next++;
-f.t=-0.4;
-}
-const now=text.slice(0,Math.max(0,n));
-if(now!==f.was)f.tail.textContent=f.was=now;
-}
-}
-
 enter(){
 this.bits=[];
 this.t=0;
@@ -83,7 +44,6 @@ this.dog.hide();
 }
 settle(world){
 this.enter();
-for(const f of this.files)if(f.tail)f.tail.textContent='';
 if(world.tidy)return this.dog.hide();
 for(let i=0;i<240;i++)this.simulate(0.033,{x:-999,y:-999});
 this.dog.want={down:1,glad:1};
@@ -226,7 +186,6 @@ w.gulp=w.gulp.map((g)=>g+dt*26).filter((g)=>g<BODY);
 }
 tick(dt,{hand,still,tidy}){
 if(still||tidy)return;
-this.type(dt);
 this.simulate(Math.min(dt,0.033),hand.over?hand:{x:-999,y:-999});
 this.dig(dt);
 }

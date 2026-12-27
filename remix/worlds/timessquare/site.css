@@ -193,7 +193,7 @@ padding: 0.25rem 0;
 overflow-x: hidden;
 }
 .lit .stop {
-min-height: 230svh;
+min-height: 154svh;
 pointer-events: none;
 }
 .lit .stop.end {
@@ -321,7 +321,7 @@ left: 0.6rem;
 bottom: 0.6rem;
 }
 .lit .stop {
-min-height: 200svh;
+min-height: 150svh;
 }
 }
 @media (max-width: 40rem), (max-aspect-ratio: 9/10) {
@@ -437,5 +437,53 @@ display: none;
 :root {
 --exits-top: 28px;
 --exits-side: 32px;
+}
+}
+
+[data-starting] #first-view {
+background:
+linear-gradient(180deg, #07060ba6, #07060bfa 44%, #07060be8 75%, #07060b99),
+url(/remix/worlds/timessquare/og.jpg) center / cover;
+}
+.marquee:not([hidden]) {
+position: fixed;
+left: 50%;
+bottom: min(16vh, 7rem);
+transform: translateX(-50%);
+z-index: 8;
+pointer-events: none;
+width: max-content;
+max-width: 88vw;
+padding: 0.7rem 1rem;
+background: #0c080fee;
+color: #ffe0a1;
+border: 1px solid #ffb357;
+box-shadow: 0 0 1.7rem #f3702540;
+font-weight: 800;
+font-size: clamp(1rem, 2vw, 1.45rem);
+line-height: 1.22;
+text-align: center;
+text-wrap: balance;
+}
+.front .top a,
+.front .go a,
+.front button:not([hidden]) {
+min-height: 44px;
+align-content: center;
+}
+.front .go a {
+display: inline-block;
+}
+
+@media (max-width: 40rem), (max-aspect-ratio: 9/10) {
+.lit .last .ends a,
+.lit .last .go a,
+.lit .last .go button:not([hidden]) {
+box-sizing: border-box;
+min-height: 56px;
+align-content: center;
+}
+.lit .last .ends {
+gap: 0 1.45rem;
 }
 }

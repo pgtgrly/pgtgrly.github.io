@@ -128,7 +128,7 @@ export function turnDoors(dt,at_once){
 for(const R of rooms){
 const to=wanted(R.i);
 const was=R.open;
-R.v+=((to-R.open)*42-R.v*9.5)*dt;
+R.v=at_once||still?0:R.v+((to-R.open)*42-R.v*9.5)*dt;
 R.open=at_once||still?to:clamp(R.open+R.v*dt,0,1.03);
 if(was<0.04&&R.open>=0.04){
 R.since=0;

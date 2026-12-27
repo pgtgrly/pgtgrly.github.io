@@ -4,8 +4,6 @@ import{state}from'./state.js';
 import*as S from'./sound.js';
 import{R,rnd,cam,fizz,cubes}from'./stage.js';
 
-
-export const hand={x:0,y:0,u:0,v:0,on:0,turns:0,sign:0,cube:-1,moved:0,down:false};
 export const under=(x,y)=>{
 let b=-1,
 z=-9;

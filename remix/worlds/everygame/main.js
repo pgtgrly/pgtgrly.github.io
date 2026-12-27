@@ -2,7 +2,6 @@
 
 import{AGES}from'./ages.js';
 import{apps}from'/remix/parts/apps.js';
-import{Hands}from'./hands.js';
 import{draw as mark}from'/remix/parts/marks.js';
 import{clamp,fit,mix}from'./place.js';
 import{Plain}from'./plain.js';
@@ -51,8 +50,6 @@ const rally=new Rally(view,7);
 const show=new Show(stage,rally,view);
 show.patient=pin!==null;
 const sheets=new Sheets(D);
-const hands=new Hands($('.hand'),rally);
-hands.view=view;
 const sound=new Sound(plan);
 const shelf=$('.shelf canvas')&&new Shelf($('.shelf canvas'));
 const lift=AGES.map(()=>0);
@@ -83,6 +80,7 @@ const s=sheets.stops[i];
 const was=sheets.stops[stop];
 if(i!==stop){
 stop=i;
+sheets.show(i);
 D.body.dataset.stop=s.name;
 rally.waits(s.name==='studio',posed||held);
 
@@ -95,7 +93,6 @@ if(strip||!was||held||posed){
 show.ask(s.age,true);
 lift[s.age]=s.words&&!(strip&&was.age===s.age)?1:lift[s.age];
 if(!strip)lift[s.age]=s.words?1:0;
-sheets.show(i);
 paint(s.age);
 }else show.ask(s.age);
 }
@@ -133,13 +130,10 @@ D.body.dataset.age=age;
 show.turned=(ring)=>{
 sound.play('turn',{gap:0.4});
 rally.plain();
-ring.stop=stop;
-ring.was=sheets.now;
 lift[ring.to]=sheets.stops[stop].words?1:0;
 };
 show.landed=(age)=>{
-sheets.show(sheets.stops[stop].age===age?stop:sheets.now);
-paint(age);
+if(sheets.stops[stop]?.age===age)paint(age);
 };
 
 hear(rally,sound);
@@ -167,8 +161,6 @@ follow(dt);
 if(!held)rally.step(dt);
 show.step(dt);
 shelf?.step(dt);
-const age=show.ring&&show.ring.t>0.25?show.ring.to:show.age;
-hands.step(dt,AGES[show.who(age)].flat);
 }
 function draw(more={}){
 const scene={view,rally,t:rally.t,bare,...more};
@@ -177,11 +169,7 @@ show.draw(scene,lift);
 const age=+D.body.dataset.age;
 const instead=show.who(age)!==age;
 if(instead!==draw.instead)D.body.classList.toggle('instead',(draw.instead=instead));
-const{ring}=show;
-if(ring){
-if(ring.t>0.45)paint(ring.to);
-sheets.show(ring.stop,{from:ring.was,x:ring.x,y:ring.y,r:ring.r});
-}else if(sheets.ring)sheets.show(sheets.now);
+if(show.ring&&show.ring.t>0.45)paint(show.ring.to);
 }
 function frame(now){
 requestAnimationFrame(frame);
@@ -205,9 +193,6 @@ held=on;
 hold.setAttribute('aria-pressed',on);
 };
 hold.addEventListener('click',()=>keep(!held));
-hands.taken=()=>{
-if(held&&!calm)keep(false);
-};
 D.addEventListener('focusin',(e)=>{
 const i=sheets.stops.findIndex((s)=>s.el.contains(e.target));
 if(i>=0&&i!==stop&&e.target.matches(':focus-visible'))
@@ -229,7 +214,6 @@ size=now;
 view=measure();
 rally.resize(view);
 show.resize(view);
-hands.view=view;
 lay();
 if(at)go(at);
 }
@@ -282,7 +266,6 @@ show,
 rally,
 sound,
 sheets,
-hands,
 get view(){
 return view;
 },
@@ -293,7 +276,6 @@ async function begin(){
 await show.prepare(0);
 await D.fonts?.ready;
 resize();
-$('.hand').hidden=false;
 if(calm)keep(true);
 if(pin!==null){
 await window.photograph(pin,+(asked.get('warm')||60));
