@@ -259,8 +259,9 @@ const go = async () => {
     seen = e[0].isIntersecting;
   }).observe(cv);
   addEventListener(
-    'pointermove',
+    'click',
     (e) => {
+      if (e.target.closest('a,button')) return;
       const b = cv.getBoundingClientRect(),
         k = b.height / 2.35 || 1;
       mouse = [(e.clientX - b.left - b.width / 2) / k, 1 - (e.clientY - b.top - b.height / 2) / k, 5];
