@@ -21,7 +21,9 @@ a {
   --exits-top: 0.45rem;
   --exits-side: calc(var(--gutter) + 9.4rem);
   --exits-size: 1rem;
-  --exits-ink: var(--link);
+  --exits-ink: #ffe6bc;
+  --exits-chip: #170f09;
+  --exits-pad: 0.45rem;
   --exits-weight: 500;
   --aside-ink: #cfe0f4;
   --aside-size: 0.98rem;
@@ -118,9 +120,11 @@ a {
 }
 /* ---- the record on its deck */
 .front .first {
-  min-height: 130svh;
+  min-height: 112svh;
 }
 .front .first .hold {
+  position: sticky;
+  top: 0;
   justify-content: flex-end;
   min-height: 100svh;
   padding-bottom: 2rem;
@@ -141,6 +145,7 @@ a {
   width: 17rem;
 }
 .front .top {
+  pointer-events: auto;
   position: absolute;
   z-index: 2;
   top: 0;
@@ -154,12 +159,12 @@ a {
 /* ---- the fall, and the name on the walls */
 .front .fall {
   position: relative;
-  height: 370svh;
+  height: 142svh;
 }
 .front .fall .hold {
   position: absolute;
   left: 0;
-  top: 215svh;
+  top: 0;
   bottom: 0;
   width: 100%;
   display: block;
@@ -167,7 +172,11 @@ a {
 }
 .front .fall .aside.aside.aside {
   position: sticky;
-  top: calc(100svh - 5.4rem);
+  top: calc(100svh - 6.1rem);
+  padding: 0.55rem 1rem;
+  background: #140b08ed;
+  border-radius: 0.45rem;
+  color: #fff1cc;
   width: fit-content;
   margin: 0 auto;
   --aside-w: 34ch;
@@ -196,7 +205,7 @@ a {
   --focus: #7d1c0c;
   --aside-ink: #3c3a4e;
   color: var(--ink);
-  margin-top: 130svh;
+  margin-top: 64svh;
 }
 .front .sleeve {
   position: relative;
@@ -225,7 +234,7 @@ a {
   pointer-events: none;
 }
 .front [data-stop='studio'] {
-  margin-top: 60svh;
+  margin-top: 29svh;
 }
 .front .singles {
   align-items: flex-end;
@@ -246,26 +255,29 @@ a {
   --app-w: 17rem;
 }
 .front .end {
-  margin-top: 40svh;
+  margin-top: 20svh;
 }
 .front .links {
   list-style: none;
   margin: 0;
   padding: 0;
-  columns: 2;
-  max-width: 24rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.2rem;
+  max-width: 20rem;
 }
 .front .links li {
   padding: 0.32rem 0;
 }
 /* ---- the switch and the speeds */
 .front .tools {
-  position: fixed;
+  position: absolute;
+  align-items: flex-end;
+  flex-direction: column;
   right: var(--gutter);
   top: 0.72rem;
   z-index: 3;
   display: flex;
-  flex-direction: row-reverse;
   gap: 0.6rem;
 }
 .front .tools button {
@@ -300,9 +312,6 @@ a {
 .front .speeds [aria-pressed='true'] {
   background: var(--link);
   color: #1b0d07;
-}
-.front.turning {
-  cursor: grabbing;
 }
 /* ---- a phone, or any tall window */
 @media (max-aspect-ratio: 1/1), (max-width: 700px) {
@@ -579,5 +588,116 @@ html:not(.js) .front .sleeve {
 @media (prefers-reduced-motion: reduce) {
   .front .screen {
     transition: none;
+  }
+}
+.js .front .crate {
+  min-height: 147svh;
+}
+.js .front .singles {
+  position: sticky;
+  top: 0;
+}
+.js .front .end .words {
+  isolation: isolate;
+}
+.js .front .end .words::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2rem calc(-1 * var(--gutter));
+  background: radial-gradient(ellipse closest-side, #130907de, #130907bc 75%, transparent 135%);
+  filter: blur(15px);
+}
+.front .links li {
+  padding: 0;
+}
+.front .links li a,
+.front .list li a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) {
+  .js .front .fall .hold {
+    padding-block: 0;
+  }
+  .js .front .fall .aside.aside.aside {
+    max-width: min(66vw, 22rem);
+    margin: 0 auto 0 var(--gutter);
+    top: calc(100svh - 7.6rem);
+  }
+  .front .top a:last-child {
+    display: block;
+  }
+  .front .top {
+    right: 0;
+    gap: 1.2rem;
+    font-size: 0.98rem;
+  }
+  .front .top a {
+    display: inline-block;
+    min-height: 44px;
+    align-content: center;
+  }
+  .front {
+    --exits-top: 4.3rem;
+  }
+  .front .end .hold {
+    padding-bottom: 5.25rem;
+  }
+}
+.front .tools button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.front .top a,
+.front .words p > a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+.front .singles .app p {
+  margin-bottom: 0;
+}
+.front .speeds {
+  order: 1;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) {
+  .front .tools {
+    top: 3.75rem;
+    left: var(--gutter);
+    right: auto;
+    align-items: flex-start;
+  }
+  .front .top {
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    padding-block: 0.52rem;
+  }
+  .front {
+    --exits-top: 3.9rem;
+  }
+  .front .end {
+    overflow-x: clip;
+  }
+  .front .fall .aside.aside.aside {
+    padding-left: 2.45rem;
+    --aside-pad-y: 0.55rem;
+  }
+  .front [data-stop='work'] .hold {
+    justify-content: center;
+  }
+}
+@media (max-width: 370px) {
+  .front .top {
+    gap: 0.4rem 0.5rem;
+    font-size: 0.91rem;
+  }
+  .front .tools button {
+    font-size: 0.91rem;
+  }
+  .front {
+    --exits-size: 0.91rem;
+    --exits-gap: 0.28rem;
   }
 }

@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// A record, and everything down in its groove. This file runs it: what is made when, what turns, what is drawn, and what the hand does.
+// A record, and everything down in its groove. This file runs it: what is made when, what turns, what is drawn, and what a tap does.
 import { gpu } from './gpu.js';
 import { apps } from './apps.js';
 import { Crate } from './crate.js';
@@ -19,27 +19,25 @@ import { Tape } from './tape.js';
 const Q = new URLSearchParams(location.search),
   PINNED = Q.has('u') || Q.has('still'),
   CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const { abs, atan2, exp, floor, hypot, max, min, PI, round, sin } = Math,
+const { abs, exp, floor, hypot, max, min, PI, sin } = Math,
   TAU = PI * 2,
   FULL = TAU / TURN; // how fast the record turns, a second
 const $ = (q) => document.querySelector(q),
   canvas = $('.screen'),
   page = document.documentElement;
-const toward = (now, goal, rate, dt) => now + (goal - now) * (1 - exp(-rate * dt)),
-  wrap = (a) => a - round(a / TAU) * TAU;
+const toward = (now, goal, rate, dt) => now + (goal - now) * (1 - exp(-rate * dt));
 
 const m = gpu(canvas, PINNED),
   ride = ridePlan(max(1, min(4, talks.length))),
   sights = new Sights(m, canvas, ride),
   pace = new Pace(m.weak && !PINNED),
   tape = new Tape();
-// turn: how far the record has gone round. motor: how fast it drives, 1 is right. fling: what a hand has left it with
+// turn: how far the record has gone round. motor: how fast it drives, 1 is right.
 const s = {
   time: 0,
   turn: 0,
   motor: 0,
-  fling: 0,
-  hand: 0,
+
   speed: 1,
   y: scrollY,
   awake: 0,
@@ -100,17 +98,16 @@ function step(dt) {
   if (abs(s.y - scrollY) < 0.3) s.y = scrollY;
   const now = (s.now = paper.at(s.y, CALM)),
     moved = (s.y - before) / innerHeight,
-    held = hands.turning,
     deck = now.inRoom || now.fall < 0.9,
-    drives = !CALM && !held && (tape.on || now.stop > 4);
+    drives = !CALM && (tape.on || now.stop > 4);
   s.motor = toward(
     s.motor,
     drives ? s.speed * (now.inRoom ? crew.brake(s.turn) : 1) : 0,
     now.inRoom && s.motor > 0.5 ? 30 : 3.2,
     dt,
   );
-  s.fling *= exp(-2.4 * dt);
-  // the record: its motor, the scroll, the hand
+
+  // the record: its motor and the scroll
   const sway =
       CALM || deck === false
         ? 0
@@ -120,19 +117,13 @@ function step(dt) {
           (now.inRoom ? 0 : 1) *
           (1 - clamp(s.motor)),
     was = s.turn + (s.sway ?? 0);
-  s.turn += dt * FULL * s.motor + (held ? s.hand : s.fling * dt);
+  s.turn += dt * FULL * s.motor;
   if (!now.inRoom) s.turn += moved * 2.6 * (1 - ease(0.6, 0.9, now.fall));
   if (dt) s.rush = toward(s.rush, clamp(abs(moved) / dt / 0.5), 7, dt);
   s.sway = sway;
   // the walls go by under the needle by themselves too, but never those with the name on them
   const drift = CALM ? 0 : (tape.on ? 0 : 1.5) + s.motor * PACE;
-  if (!deck)
-    for (let j = 1; j < STRETCHES; j++)
-      sights.run[j] =
-        (sights.run[j] +
-          (held ? (s.hand / TAU) * LONG * 0.16 : dt * drift + (s.fling / TAU) * dt * LONG * 0.16)) %
-        (LONG * 64);
-  s.hand = 0;
+  if (!deck) for (let j = 1; j < STRETCHES; j++) sights.run[j] = (sights.run[j] + dt * drift) % (LONG * 64);
   crew.near = now.inRoom ? 1 : 0;
   if (now.inRoom) {
     crew.step(dt, s.turn);
@@ -235,30 +226,6 @@ const hands = new Hands(canvas, {
     else if (what === 'crate') apps.next();
     else if (what) crew.touch(what);
   },
-  hold: () => s.now.inRoom || s.now.fall < 0.4 || s.now.fall > 0.9,
-  drag({ dx, dy, x, y, was }) {
-    wake(4000);
-    let by;
-    if (s.now.inRoom || s.now.fall < 0.4) {
-      // round the middle of the record, as it lies there
-      const [cx, cy] = screen([-96, 0, 0]),
-        flat = abs(s.view.look[8]) || 1,
-        a = (px, py) => atan2((cy - py) / flat, px - cx);
-      by = dy ? -wrap(a(x, y) - a(...was)) : dx * (y < cy ? 1 : -1) * 0.011;
-    } else by = ((dy || dx) / innerHeight) * 5;
-    s.hand += by;
-    const t = performance.now(),
-      gap = max(8, t - (s.held ?? t - 16)) / 1000;
-    s.held = t;
-    s.fling = s.fling * 0.6 + clamp(by / gap, -26, 26) * 0.4;
-  },
-  drop() {
-    if (performance.now() - s.held > 90) s.fling = 0;
-  },
-  over(x, y) {
-    if (rests()) wake(400);
-    canvas.style.cursor = under(x, y) ? 'pointer' : s.now?.inRoom || s.now?.fall < 0.4 ? 'grab' : '';
-  },
 });
 function light() {
   if (crew.light()) wake(16000);
@@ -293,7 +260,7 @@ let last = 0,
 function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden || !innerWidth || !innerHeight) return (last = 0);
-  const moving = t < s.awake || abs(scrollY - s.y) > 0.3 || hands.turning || crate.moving || !rests();
+  const moving = t < s.awake || abs(scrollY - s.y) > 0.3 || crate.moving || !rests();
   if (!moving) {
     last = 0;
     if (sharp) return;
