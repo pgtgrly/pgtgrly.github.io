@@ -146,10 +146,7 @@ html:not(.js) [data-fuse] {
   text-align: center;
 }
 .calm [data-fuse],
-.calm [data-map],
-.calm [data-play],
-.calm .tally,
-html:not(.js) .tally {
+.calm [data-map] {
   display: none;
 }
 /* ---- in the level ---- */
@@ -359,27 +356,6 @@ html:not(.js) .tally {
   display: inline-block;
   padding: 0.35em 0;
 }
-.ready .tally {
-  position: fixed;
-  left: 1rem;
-  right: 1rem;
-  top: 0.8rem;
-  display: flex;
-  gap: 0.1em 1.5em;
-  margin: 0;
-  flex-wrap: wrap;
-  color: #9be9ff;
-  font: min(20px, 5vw) / 1.4 var(--head);
-  text-shadow: 2px 2px 0 #12081a;
-}
-.ready .tally div {
-  display: flex;
-  gap: 0.6em;
-}
-.ready .tally dd {
-  margin: 0;
-  color: #e9fbff;
-}
 .tall.ready .home #end {
   height: calc((100% - var(--bar)) * 0.44);
   font-size: 16px;
@@ -432,7 +408,7 @@ html:not(.js) .tally {
   padding: 0;
   display: grid;
   place-items: center;
-  min-height: 36px;
+  min-height: 44px;
 }
 .tall.ready .top .studio {
   position: static;
@@ -455,9 +431,7 @@ html:not(.js) .tally {
   font-size: min(18px, 4.6vw);
   padding: 0.5em 0.55em 0.45em;
 }
-/* a line of news, and the four keys on the glass while you play */
-.news,
-.pad {
+.news {
   display: none;
 }
 .ready .news {
@@ -479,7 +453,7 @@ html:not(.js) .tally {
 }
 .ready .note {
   --aside-face: var(--head);
-  --aside-size: 20px;
+  --aside-size: 16px;
   --aside-ink: #9be9ff;
   --aside-gap: 0;
   --aside-w: none;
@@ -498,53 +472,6 @@ html:not(.js) .tally {
 }
 .tall.ready .note {
   --aside-size: 18px;
-}
-.playing .glass {
-  touch-action: none;
-  cursor: grab;
-}
-.playing.tall .pad {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(var(--bar) + 14px);
-  z-index: 4;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
-}
-.pad span {
-  display: grid;
-  gap: 8px;
-}
-.pad button {
-  width: 60px;
-  height: 60px;
-  display: grid;
-  place-items: center;
-  background: rgb(42 24 56 / 0.78);
-  border: 3px solid #a05a2c;
-  color: #ffd05a;
-  font: 40px/1 var(--head);
-  padding: 0;
-  touch-action: none;
-}
-.pad .star {
-  margin-left: auto;
-  width: 76px;
-  height: 76px;
-  background: rgb(200 80 30 / 0.85);
-  color: #fff6da;
-}
-.pad svg {
-  width: 30px;
-  height: 30px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
 }
 /* the blog, the posts and the missing page */
 .inner .mast {
@@ -608,3 +535,34 @@ html:not(.js) .tally {
   }
 }
 /* end */
+/* The printed opening already has the name and all three destinations.
+   Keep the signs in the document for anyone who scrolls straight to one. */
+[data-starting]:not(.ready):not(.calm) .home main {
+  padding-top: 100svh;
+}
+[data-starting]:not(.ready):not(.calm) .deck {
+  visibility: hidden;
+}
+.tall.ready .top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+.tall.ready .top .studio {
+  grid-column: span 2;
+}
+.ready .top > * {
+  min-height: 44px;
+}
+.tall.ready #studio :is(.when a, .go a, [data-fuse]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.tall.ready #studio .when {
+  margin-block: 0;
+}
+.tall.ready #studio .go {
+  margin-top: 0;
+}

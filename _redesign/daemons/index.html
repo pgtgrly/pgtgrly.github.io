@@ -59,14 +59,12 @@ layout: null
 <li><a href="{{ l.url }}">{{ l.name }}</a></li>
 {%- endfor %}
 </ul>
-<dl class="tally" hidden><div><dt>Daemons sent home</dt><dd data-tally="sent">0</dd></div><div><dt>Secrets found</dt><dd data-tally="found">0</dd></div><div><dt>Time</dt><dd data-tally="time">0:00</dd></div></dl>
 </section>
 </main>
 <div class="deck">
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-play aria-pressed="false">Play</button><button type="button" data-map aria-pressed="false">Map</button><button type="button" data-sound aria-pressed="false">Sound on</button><a class="studio" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-map aria-pressed="false">Map</button><button type="button" data-sound aria-pressed="false">Sound on</button><a class="studio" href="{{ t.studio.url }}">Studio</a></nav>
 </div>
-<div class="news"><p class="aside note" role="status">Scroll to walk through. Press Play to take over.</p></div>
-<div class="pad" role="group" aria-label="Walk"><button type="button" data-pad="s:-1" aria-label="Step left"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3L6 10l7 7"/></svg></button><span><button type="button" data-pad="f:1" aria-label="Forward"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13l7-7 7 7"/></svg></button><button type="button" data-pad="f:-1" aria-label="Back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7"/></svg></button></span><button type="button" data-pad="s:1" aria-label="Step right"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7-7 7"/></svg></button><button type="button" class="star" data-pad="throw" aria-label="Throw">*</button></div>
+<div class="news"><p class="aside note" role="status">Scroll to walk through.</p></div>
 <div class="walk" aria-hidden="true"></div>
 <script type="module" src="/assets/site/main.js"></script>
 </body>

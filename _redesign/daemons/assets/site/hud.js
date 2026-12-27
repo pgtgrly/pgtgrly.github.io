@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* Hands on the page: links that lead to a stop, the keyboard's focus, the map, the doors that listen to the talks. */
-export function hud({ fuse, go, marks, order, pointer, map, hold, toss }) {
+export function hud({ fuse, go, marks, order, pointer, map, toss }) {
   const D = document,
     stops = ['top', ...order, 'end'],
     at = (el) => {
@@ -21,17 +21,11 @@ export function hud({ fuse, go, marks, order, pointer, map, hold, toss }) {
     if (i > 0 && !e.target.closest('.on') && marks()[i] != null)
       scrollTo({ top: marks()[i], behavior: 'instant' });
   });
-  addEventListener(
-    'pointermove',
-    (e) => {
-      pointer.x = e.clientX / innerWidth;
-      pointer.y = e.clientY / innerHeight;
-    },
-    { passive: true },
-  );
-  D.querySelector('.glass').addEventListener('click', (e) =>
-    toss(e.clientX / innerWidth, e.clientY / innerHeight),
-  );
+  D.querySelector('.glass').addEventListener('click', (e) => {
+    pointer.x = e.clientX / innerWidth;
+    pointer.y = e.clientY / innerHeight;
+    toss(pointer.x, pointer.y);
+  });
   const M = D.querySelector('[data-map]');
   let on = false;
   const flip = (v) => {
@@ -40,15 +34,10 @@ export function hud({ fuse, go, marks, order, pointer, map, hold, toss }) {
     map(on);
   };
   M.addEventListener('click', () => flip(!on));
-  addEventListener('keydown', (e) => {
-    if (e.key === 'm' && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(e.target.tagName)) flip(!on);
-  });
   D.querySelector('[data-fuse]')?.addEventListener('click', fuse);
   // each talk has a door of its own
   const T = [...D.querySelectorAll('.talks li')];
   T.forEach((li, i) => {
     li.style.setProperty('--door', `var(--door${i % 3})`);
-    for (const n of ['pointerenter', 'focusin']) li.addEventListener(n, () => hold(i));
-    for (const n of ['pointerleave', 'focusout']) li.addEventListener(n, () => hold(null));
   });
 }

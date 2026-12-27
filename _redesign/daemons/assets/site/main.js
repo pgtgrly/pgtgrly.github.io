@@ -5,7 +5,7 @@ import { bookmark } from './reader.js';
 import { cast as names } from './words.js';
 import { loaded } from './faces.js';
 import { View } from './view.js';
-import { RGBA, R, LT } from './pal.js';
+import { RGBA, R } from './pal.js';
 import { Fire } from './title.js';
 import { Front, delays, drip } from './front.js';
 import { unpack } from './ground.js';
@@ -16,7 +16,6 @@ import { Crew } from './crew.js';
 import { Arena } from './arena.js';
 import { Chart } from './chart.js';
 import { Paper } from './paper.js';
-import { Play } from './play.js';
 import { Press } from './press.js';
 import { Sound } from './sound/sound.js';
 import { plan as tune, READING } from './tune.js';
@@ -226,7 +225,7 @@ function lay() {
   if (calm) boards = boards.filter((b) => !b.sign);
   for (const b of boards) if (b.sign) b.far = L.signs[b.sign].d;
   arena?.hang(tall, W, VH, low);
-  const rate = tall ? 2.9 : 2.3;
+  const rate = tall ? 5 : 4.6;
   let y = vh * INTRO,
     s = 0;
   T = [
@@ -238,8 +237,8 @@ function lay() {
     const to = path.stops[n];
     y += (to - s) / rate;
     T.push([y, to]);
-    stops.push(y + vh * 0.3);
-    y += vh * 0.6;
+    stops.push(y + vh * 0.5);
+    y += vh;
     T.push([y, to]);
     s = to;
   }
@@ -281,7 +280,6 @@ let s = 0,
   wait = 0,
   pace = 0, // how fast the walk is going, and where it was a frame ago
   trod = [0, 0],
-  held = null,
   wipe = 0,
   old = null,
   late = null,
@@ -296,8 +294,7 @@ let s = 0,
   last = 0,
   been = new Set(),
   noteTill = 0;
-const began = performance.now();
-let ended = 0;
+
 /* the line at the top of the screen: the level's words, never the owner's. An eye for a thing to notice, a hand for a thing to do */
 const line = $('.note'),
   TIP = line.textContent,
@@ -316,7 +313,7 @@ const SECRET = {
   init: () => 'A secret: init, who takes in every orphan.',
   null: () => 'A secret: that was /dev/null. Nothing comes back.',
 };
-const CARD = [LT.blue, LT.red, LT.amber];
+
 /* what is under the finger: Fetch likes it, the bomb does not, and the microphone is on */
 const under = (X, Y) =>
     things
@@ -378,42 +375,10 @@ const cut = () => {
   sound.play('melt');
 };
 const toss = (a, up) => {
-    crew.throw(cam, a, up, true);
-    kick = 0;
-    sound.play('throw');
-  },
-  aim = () => {
-    const t = crew.all
-      .filter(
-        (o) =>
-          o.on &&
-          !o.K.gentle &&
-          o.D < 700 &&
-          o.see &&
-          abs(near(atan2(o.y - cam.y, o.x - cam.x) - cam.a)) < 0.14,
-      )
-      .sort((a, b) => a.D - b.D)[0];
-    toss(t ? atan2(t.y - cam.y, t.x - cam.x) : cam.a, t ? (t.z + t.K.tall * 0.55 - cam.z + 13) / t.D : 0.02);
-  };
-const play = new Play({
-  note: message,
-  toss: () => crew && aim(),
-  start(me) {
-    if (!L || calm) return false;
-    const p = path.at(s);
-    if (melt < 1) {
-      scrollTo({ top: vh * INTRO + 2, behavior: 'instant' });
-    }
-    cut();
-    Object.assign(me, { x: p.x, y: p.y, z: p.z, a: p.a, s: null });
-    return true;
-  },
-  stop(me) {
-    cut();
-    s = path.nearest(me.x, me.y);
-    scrollTo({ top: clamp(back(s), vh * INTRO + 2, ends), behavior: 'instant' });
-  },
-});
+  crew.throw(cam, a, up, true);
+  kick = 0;
+  sound.play('throw');
+};
 /* ---- one moment ---- */
 function step(dt, now) {
   clock += dt;
@@ -427,7 +392,7 @@ function step(dt, now) {
     noteTill = 0;
     line.classList.remove('on');
   }
-  if (!noteTill && tipped !== (melt < 0.05 && !play.on)) {
+  if (!noteTill && tipped !== melt < 0.05) {
     tipped = !tipped;
     if (tipped) {
       line.textContent = TIP;
@@ -439,21 +404,7 @@ function step(dt, now) {
   if (!L) return;
   const signs = L.signs;
   let still = false;
-  if (play.on) {
-    speed += (play.step(dt, crew) - speed) * min(1, dt * 8);
-    const m = play.me;
-    Object.assign(cam, {
-      x: m.x,
-      y: m.y,
-      a: m.a,
-      z: m.z + sin(play.gone / 26) * 1.7 * min(1, speed / 260),
-      near: 0,
-      f: F,
-      hz: VH * 0.47,
-      still: false,
-    });
-    out = 0;
-  } else {
+  {
     const to = place(y),
       d = to - s,
       was = s;
@@ -485,52 +436,30 @@ function step(dt, now) {
     const q = hypot((b.x1 + b.x2) / 2 - cam.x, (b.y1 + b.y2) / 2 - cam.y);
     b.z = b.z0 + ease((signs.writing.d * 0.74 - q) / (signs.writing.d * 0.28)) * 230;
   }
-  const ahead = play.on ? null : path.at(clamp(s + (cam.near > 0.5 ? 116 : 150), 0, path.length)),
+  const ahead = path.at(clamp(s + (cam.near > 0.5 ? 116 : 150), 0, path.length)),
     side = cam.near > 0.5 ? (tall ? 30 : 66) : 40,
     dog = ahead || { x: cam.x + cos(cam.a) * 140, y: cam.y + sin(cam.a) * 140, a: cam.a };
   const locks = L.doors.filter((d) => d.lock),
-    key = play.on && locks.find((d) => d.open < 0.1 && hypot(d.x - cam.x, d.y - cam.y) < 210),
-    studio = !play.on && abs(s - path.stops.studio) < 90;
-  const lead = studio
-    ? arena.spot()
-    : key
-      ? { x: key.x, y: key.y + 30 }
-      : { x: dog.x - sin(dog.a) * side, y: dog.y + cos(dog.a) * side };
-  if (
-    !play.on ||
-    key ||
-    crew.map.reach(cam.x, cam.y, (lead.x - cam.x) / 156, (lead.y - cam.y) / 156, 156, cam.z) > 150
-  )
-    crew.lead(dt, lead, cam, speed < 30);
-  else crew.lead(dt, crew.dog || cam, cam, true);
-  // the talks have a door each, in three colours that go round. Each opens when its talk is pointed at, and now and then by itself
+    studio = abs(s - path.stops.studio) < 90;
+  const lead = studio ? arena.spot() : { x: dog.x - sin(dog.a) * side, y: dog.y + cos(dog.a) * side };
+  crew.lead(dt, lead, cam, speed < 30);
+  // One door for each talk. Each gets a turn while its sign is in view.
   locks.forEach((d, i) => {
-    const was = d.want;
-    d.want =
-      held != null
-        ? held % locks.length === i
-        : play.on
-          ? hypot(d.x - cam.x, d.y - cam.y) < 240 &&
-            (was || (d === key && hypot(d.x - crew.dog.x, d.y - crew.dog.y) < 56))
-          : abs(s - path.stops.talks) < 60 && ((clock * 0.45) | 0) % (locks.length + 2) === i;
-    if (play.on && d.want && !was) {
-      crew.card(d, CARD[i % CARD.length]);
-      sound.play('bark');
-    }
+    d.want = abs(s - path.stops.talks) < 60 && ((clock * 0.45) | 0) % (locks.length + 2) === i;
   });
   const here = ORDER.find((n) => abs(s - path.stops[n]) < 200);
   if (wipe <= 0 && dt > 0)
     pace += (min(1400, hypot(cam.x - trod[0], cam.y - trod[1]) / dt) - pace) * min(1, dt * 12);
   else pace = 0;
   trod = [cam.x, cam.y];
-  crew.clear = !play.on && here && cam.near > 0.4 ? signs[here].d * 1.02 : 44;
+  crew.clear = here && cam.near > 0.4 ? signs[here].d * 1.02 : 44;
   crew.step(dt, cam, {
     calm: cam.near > 0.3 || melt < 1,
-    play: play.on,
-    clear: !play.on && here && cam.near > 0.3 ? signs[here].d + 46 : 120,
+
+    clear: here && cam.near > 0.3 ? signs[here].d + 46 : 120,
   });
   arena.step(dt);
-  if (!play.on) {
+  {
     if (s > path.stops.studio + 60 && !arena.sprung) {
       arena.sprung = true;
       arena.light();
@@ -538,7 +467,7 @@ function step(dt, now) {
   }
   wait -= dt;
   kick += dt;
-  if (!play.on && melt >= 0.9 && cam.near < 0.35 && wait <= 0 && out <= 0) {
+  if (melt >= 0.9 && cam.near < 0.35 && wait <= 0 && out <= 0) {
     const t = crew.all
       .filter(
         (o) =>
@@ -566,9 +495,6 @@ function step(dt, now) {
   wipe = max(0, wipe - dt * 1.25);
   showMap += ((mapOn ? 1 : 0) - showMap) * min(1, dt * 9);
   if (showMap < 0.01) showMap = 0;
-  if (out > 0.01) ended ||= now;
-  else ended = 0;
-  tally(now);
   const at =
       melt < 0.5
         ? 0
@@ -582,19 +508,6 @@ function step(dt, now) {
     m = at === 5 ? 5 : s > path.stops.studio + 300 ? 4 : at,
     hush = m && m < 5 && cam.near > 0.6 && still ? READING : 0;
   if (sound.at !== m + hush) sound.mood(m + hush);
-}
-const rows = [...D.querySelectorAll('[data-tally]')];
-function tally(now) {
-  const t = max(0, floor(((ended || now) - began) / 1000)),
-    v = {
-      sent: crew.sent,
-      found: crew.found?.size ?? 0,
-      time: `${(t / 60) | 0}:${String(t % 60).padStart(2, '0')}`,
-    };
-  for (const e of rows) {
-    const x = String(v[e.dataset.tally]);
-    if (e.textContent !== x) e.textContent = x;
-  }
 }
 /* ---- one picture ---- */
 const things = [];
@@ -614,7 +527,7 @@ function draw(now) {
     const warm = arena.glow * 5;
     V.draw(L.map, cam, warm);
     V.boards(boards, L.map, cam, warm);
-    if (s > path.stops.writing || play.on) V.boards(arena.boards(), L.map, cam, 5 + warm);
+    if (s > path.stops.writing) V.boards(arena.boards(), L.map, cam, 5 + warm);
     const all = crew.show(cam, things.splice(0));
     V.things(all, L.map, cam);
     lens(all);
@@ -652,7 +565,7 @@ function map(px, m, now) {
     VH,
     {
       x: cam.x + (all.x - cam.x) * z,
-      y: cam.y + (all.y - cam.y) * z + ((VH - h) / 2 - (tall && low ? 14 * z : 0)) / sc, // clear of the tally
+      y: cam.y + (all.y - cam.y) * z + ((VH - h) / 2 - (tall && low ? 14 * z : 0)) / sc,
       s: sc,
     },
     {
@@ -695,8 +608,8 @@ function hands(px) {
     h = cast.one('hands' + i) || cast.one('hands0');
   if (!h) return;
   const w = min(1, speed / 260),
-    low = play.on ? 0 : ease(cam.near * 1.3) * h.h * 1.1,
-    g = play.on ? play.gone : s;
+    low = ease(cam.near * 1.3) * h.h * 1.1,
+    g = s;
   V.blit(
     h,
     W / 2 - h.ox + sin(g / 52) * 5 * w,
@@ -925,7 +838,6 @@ window.world = {
   },
   cam,
   cast,
-  play,
 };
 hud({
   fuse: () => arena?.light(),
@@ -937,9 +849,6 @@ hud({
     mapOn = on;
     sound.play('map');
   },
-  hold: (v) => {
-    held = v;
-  },
   toss(x, y) {
     const X = (x * innerWidth) / k,
       Y = (y * innerHeight) / k;
@@ -948,7 +857,7 @@ hud({
       if (who) sound.play(who === 'dog' ? 'bark' : 'hello');
       return;
     }
-    if (!L || out > 0 || play.dragged > 6) return;
+    if (!L || out > 0) return;
     const o = under(X, Y);
     if (o && poke(o.kind)) return;
     toss(cam.a + atan2(X - W / 2, cam.f), clamp((cam.hz - Y) / cam.f + 0.02, -0.8, 0.8));
