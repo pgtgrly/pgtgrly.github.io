@@ -17,7 +17,7 @@ layout: null
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
   <div class="board zip" data-board="zip"><p>{{ t.bio }}</p></div>
-  <p class="hint aside"><span>Type your name, or</span> tap a letter to knock it into the street. Press and hold for a long exposure.</p>
+  <p class="hint aside">Tap a letter to knock it into the street.</p>
 </header>
 <main id="around">
   <section class="stop" data-stop="studio" aria-labelledby="h-studio">
@@ -55,6 +55,7 @@ layout: null
   </div>
 </footer>
 <p class="say" role="status"></p>
+<div class="marquee" aria-hidden="true" hidden></div>
 <button class="sound" type="button" data-sound aria-pressed="false">Sound on</button>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>

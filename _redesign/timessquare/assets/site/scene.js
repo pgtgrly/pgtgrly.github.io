@@ -13,7 +13,7 @@ import { robot, fetch } from './kit/mascot.js';
 import { Cars, Crowd, steam, Birds, Flock } from './square/life.js';
 import { Touch } from './square/touch.js';
 import { Noise } from './square/noise.js';
-import { Hold } from './square/hold.js';
+import { dwell } from './dwell.js';
 
 const narrow = innerWidth < innerHeight * 0.9,
   el = document.querySelector('.world'),
@@ -181,7 +181,7 @@ function screens(w) {
   };
   w.calm = () => {
     film.forEach((f, i) => {
-      if (i !== 9 || !w.typed) set(i, f);
+      set(i, f);
     });
     w.wave = null;
     w.ads.busy = false;
@@ -192,14 +192,6 @@ function screens(w) {
     w.ads.at = 14;
     w.ads.number(n, last ? '#ffb21a' : '#e4141c', last ? '#1a0d02' : '#ffffff');
     for (let i = 2; i < C.length; i++) if (i < 13 || last || i - 13 === n % 5) set(i, AD.number);
-  };
-  w.type = (s) => {
-    w.typed = s;
-    w.ads.busy = true;
-    w.ads.at = 14;
-    w.ads.number(s || '…', '#1467ff', '#ffffff');
-    for (const i of [5, 8, 9, 11]) set(i, s ? AD.number : film[i]);
-    if (!s) w.typed = '';
   };
   w.swap = (i) => {
     const all = [AD.silk, AD.soda, AD.smoke, AD.gem, AD.sunset, AD.gold, AD.card],
@@ -333,7 +325,12 @@ function strip() {
     fov: (2 * Math.atan(high / 2 / 56) * 180) / Math.PI,
   };
 }
+const marquee = document.querySelector('.marquee');
+const titles = [...document.querySelectorAll('[data-stop]')].map(
+  (el) => el.querySelector('h1,h2')?.textContent,
+);
 const plan = {
+  at: (u) => dwell(Math.min(u, 4), 0.29),
   seed: 5,
   far: 700,
   near: 0.1,
@@ -402,7 +399,6 @@ const plan = {
       w.drop = new Drop(w, uL);
       w.every((dt) => w.drop.update(dt));
       w.touch = new Touch(w);
-      w.hold = new Hold(w);
     }
     yield 4;
   },
@@ -435,17 +431,10 @@ const plan = {
         b.reach = Math.abs((P.x - b.o[0]) * b.x[0] + (P.z - b.o[2]) * b.x[2] - b.m);
       }
     }
-    const m = (w.turn ||= { y: 0, p: 0 });
-    if (Math.abs(m.y) + Math.abs(m.p) > 0.001) {
-      const d = A.clone().sub(P),
-        l = d.length(),
-        y = Math.atan2(d.x, -d.z) + m.y,
-        p = clamp(Math.asin(d.y / l) + m.p, -1.1, 1.25);
-      A.set(P.x + Math.sin(y) * Math.cos(p) * l, P.y + Math.sin(p) * l, P.z - Math.cos(y) * Math.cos(p) * l);
-    } // tilt and turn less than you would, and slide the picture instead, the way a building is photographed, so that signs stay square
+    // Shift the lens instead of tilting the buildings.
     if (!w.band) {
       const near = (k) => smooth(0.5, 0.1, Math.abs(u - k)),
-        free = 1 - Math.min(1, (Math.abs(m.p) + Math.abs(m.y)) * 3),
+        free = 1,
         up = (0.9 - 0.5 * smooth(3.1, 3.8, u)) * free,
         side = (narrow ? 0 : 0.5 * near(1) + 0.85 * near(3)) * free,
         fov = narrow ? 62 : pose[6],
@@ -485,14 +474,15 @@ const plan = {
     }
   },
   tick(w, dt, u) {
-    const m = (w.turn ||= { y: 0, p: 0 });
-    if (!w.mouse.held) {
-      const k = Math.exp(-dt * (Math.abs(w.moved || 0) > 0.02 ? 3 : 0.7));
-      m.y *= k;
-      m.p *= k;
+    if (marquee) {
+      const distance = Math.abs(Math.round(u) - u);
+      const towards = (w.nextBoard = u > w.lastBoard ? 1 : u < w.lastBoard ? -1 : (w.nextBoard ?? 1));
+      w.lastBoard = u;
+      const i = towards > 0 ? Math.ceil(u) : Math.floor(u);
+      const close = distance < 0.25 || !titles[i];
+      marquee.hidden = close;
+      if (!close && marquee.textContent !== titles[i]) marquee.textContent = titles[i];
     }
-    w.moved = u - (w.was ?? u);
-    w.was = u;
     w.boards?.update(u);
     w.noise?.tick(u);
     w.hint ||= document.querySelector('.hint');
@@ -502,30 +492,7 @@ const plan = {
 await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1800))]); // the boards are cut to fit their words
 const world = await start(plan);
 if (!world.band) {
-  const m = world.mouse,
-    say = (s) => world.touch?.tell(s);
-  let x = 0,
-    y = 0;
-  addEventListener(
-    'pointerdown',
-    (e) => {
-      x = e.clientX;
-      y = e.clientY;
-    },
-    { passive: true },
-  );
-  addEventListener(
-    'pointermove',
-    (e) => {
-      if (!m.held || !world.turn) return;
-      const k = 2.2 / Math.max(innerWidth, 700);
-      world.turn.y = clamp(world.turn.y - (e.clientX - x) * k, -3, 3);
-      if (e.pointerType === 'mouse') world.turn.p = clamp(world.turn.p + (e.clientY - y) * k, -0.7, 0.9);
-      x = e.clientX;
-      y = e.clientY;
-    },
-    { passive: true },
-  );
+  const say = (s) => world.touch?.tell(s);
   document.querySelector('[data-light]')?.addEventListener('click', () => {
     world.display?.light();
     if (world.still) world.run(140);
@@ -535,25 +502,6 @@ if (!world.band) {
     if (world.still) world.run(240);
   };
   document.querySelector('[data-drop]').addEventListener('click', drop);
-  let typed = '',
-    wait = 0;
-  addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
-    if (e.key === 'Backspace') typed = typed.slice(0, -1);
-    else if (/^[\p{L}\p{N}!?&'.-]$/u.test(e.key)) typed = (typed + e.key).slice(-12);
-    else if (e.key === ' ' && typed && !e.target.closest?.('a, button')) {
-      e.preventDefault();
-      typed = (typed + ' ').slice(-12);
-    } else return;
-    world.type?.(typed.toUpperCase());
-    clearTimeout(wait);
-    wait = setTimeout(() => {
-      typed = '';
-      world.type?.('');
-      world.calm?.();
-    }, 14000);
-    if (world.still) world.run(2);
-  });
   // at midnight on New Year's Eve, wherever you are, it goes by itself
   {
     const d = new Date(),
