@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small helper for drawing with the graphics card: programs, textures, and a triangle that covers everything.
+import { prepared } from './linking.js';
+
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 float grain(vec2 p, float k){ uvec3 v=uvec3(p, k)*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return float(v.x)*2.3283064e-10; }
@@ -15,9 +17,8 @@ export function gpu(canvas, keep) {
   if (!gl || (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')))
     throw new Error('no float pictures here');
   gl.getExtension('OES_texture_float_linear');
-  const par = gl.getExtension('KHR_parallel_shader_compile'),
-    VS =
-      '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
+  const VS =
+    '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
   const card = gl.getExtension('WEBGL_debug_renderer_info'),
     weak = /swiftshader|llvmpipe|software|basic render/i.test(
       card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : '',
@@ -41,9 +42,10 @@ export function gpu(canvas, keep) {
       return p;
     };
   const ready = async () => {
-    if (par)
-      while (all.some((p) => !p.u && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR)))
-        await new Promise((r) => setTimeout(r, 20));
+    await prepared(
+      gl,
+      all.filter((p) => !p.u),
+    );
     for (const p of all) {
       if (p.u) continue;
       if (!gl.getProgramParameter(p, gl.LINK_STATUS))
