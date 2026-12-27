@@ -56,6 +56,22 @@ export class Stall {
     for (const q of this.tiles)
       q.m.rotation.set(-0.07, q.turn || (q.turn = Math.sin(q.i * 7.3 + this.times) * 0.09), 0);
   }
+  letters(on) {
+    this.fuse = 0;
+    this.t = -1;
+    this.done = null;
+    this.lid.position.set(...LID);
+    this.lid.rotation.set(0, 0, 0);
+    this.bomb.visible = on && this.tiles.length > 0;
+    this.corn.clear().done();
+    this.puffs.clear().done();
+    for (const q of this.tiles) {
+      q.m.visible = on && !q.late;
+      q.m.position.set(...(q.late ? MOUTH : this.slot(q.i)));
+      q.turn = 0;
+    }
+    this.lean();
+  }
   get busy() {
     return this.fuse > 0 || (this.t >= 0 && this.t < 3.2);
   }

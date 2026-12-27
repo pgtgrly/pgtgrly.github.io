@@ -41,7 +41,7 @@ export function layout(n, s) {
 export function back(s, dates) {
   const group = new T.Group(),
     list = layout(dates.length, s),
-    k = 1600 / Math.max(s.w, s.h), // dots of the drawing to a millimetre
+    k = (Math.min(innerWidth, innerHeight) < 600 ? 1250 : 1600) / Math.max(s.w, s.h), // dots of the drawing to a millimetre
     r = rng(5),
     ink = drawn(Math.round(s.w * k), Math.round(s.h * k), (x, W, H) => {
       x.fillStyle = '#fff';
@@ -113,7 +113,7 @@ export function back(s, dates) {
     });
   ink.colorSpace = T.NoColorSpace;
   // the stamps are printed first, the ink of the marks falls on top of both
-  const pictures = new T.WebGLRenderTarget(8, 8),
+  const pictures = new T.WebGLRenderTarget(8, 8, { depthBuffer: false }),
     P = [],
     U = [],
     N = [],
