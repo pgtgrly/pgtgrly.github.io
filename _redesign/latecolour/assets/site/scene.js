@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The print shop. The line follows the page at once. The four colours follow the line, each in its own time.
+import { dwell } from './dwell.js';
+import { prepared } from './linking.js';
 import { Press, Things, spring, look, project, HZ, DAMP } from './press/press.js';
 import { Pen, curve, ring, blot } from './press/pen.js';
 import { town, X, INKS } from './press/town.js';
@@ -34,8 +36,7 @@ const live = !still && !pinned,
 cv.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
 const stops = $$('.stop'),
   LAST = stops.length - 1,
-  box = [0, 0, 0, 0],
-  mouse = { x: 0, y: 0, px: 0, py: 0, sx: 0, sy: 0, on: false, down: false, X: 0, Y: 0, wx: 0, wy: 0, v: 0 };
+  box = [0, 0, 0, 0];
 let calm = 0,
   W = 0,
   H = 0,
@@ -428,7 +429,7 @@ function lay() {
     const p = pins[n],
       { el, b } = p,
       d = Math.abs(u - b.stop),
-      on = d < 0.34;
+      on = d < 0.47;
     if (!on) {
       if (p.on !== 0) {
         el.style.opacity = 0;
@@ -460,10 +461,11 @@ function lay() {
       p.h = th;
       el.style.width = tw + 'px';
       el.style.height = th + 'px';
-      let f = tw / b.em;
+      const floor = el.dataset.pin === 'studio' ? 14 : 0;
+      let f = Math.max(floor, tw / b.em);
       el.style.fontSize = f + 'px';
-      for (let i = 0; i < 9 && (el.scrollHeight > th + 1.5 || el.scrollWidth > tw + 1.5); i++)
-        el.style.fontSize = (f *= 0.95) + 'px';
+      for (let i = 0; i < 9 && f > floor && (el.scrollHeight > th + 1.5 || el.scrollWidth > tw + 1.5); i++)
+        el.style.fontSize = (f = Math.max(floor, f * 0.95)) + 'px';
     }
     const w = p.w,
       h = p.h,
@@ -495,7 +497,7 @@ function lay() {
         1,
       ];
     el.style.transform = `matrix3d(${m.map((v) => +v.toPrecision(7)).join()})`;
-    el.style.opacity = smooth(0.34, 0.16, d);
+    el.style.opacity = smooth(0.47, 0.4, d);
     if (p.on !== 1) {
       el.style.pointerEvents = '';
       p.on = 1;
@@ -747,60 +749,17 @@ const under = (x, y) => {
   return [(c * e - b * f) / D, (a * f - c * d) / D];
 };
 if (!still && !band) {
-  addEventListener(
-    'pointermove',
-    (e) => {
-      const x = e.clientX,
-        y = e.clientY,
-        vx = x - mouse.x,
-        vy = y - mouse.y;
-      if (mouse.on) mouse.v = Math.min(60, mouse.v + Math.hypot(vx, vy) * 0.5);
-      mouse.x = x;
-      mouse.y = y;
-      mouse.px = (x / W) * 2 - 1;
-      mouse.py = (y / H) * 2 - 1;
-      mouse.on = e.pointerType !== 'touch' || mouse.down;
-      idle = 0;
-      if (eye.line && mouse.on && !mouse.down) {
-        const p = under(x, y),
-          g = [mouse.wx, mouse.wy];
-        mouse.wx = p[0];
-        mouse.wy = p[1];
-        const s = Math.hypot(p[0] - g[0], p[1] - g[1]);
-        if (s > 0.02 && s < 6) {
-          for (const o of near(p[0], p[1], 0.1))
-            if (o.kind !== 'bird') things.kick(o, (p[0] - g[0]) * 2.6, (p[1] - g[1]) * 2.6, 0, rand);
-          for (const b of T.birds) if (!b.fly && Math.hypot(b.x - p[0], b.y - p[1]) < 1.6) flush(b, p[0]);
-        }
-      }
-    },
-    { passive: true },
-  );
-  cv.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
-    mouse.down = true;
-    mouse.X = e.clientX;
-    mouse.Y = e.clientY;
-    mouse.moved = 0;
-    cv.classList.add('held');
-    if (e.pointerType !== 'touch') cv.setPointerCapture(e.pointerId);
+  cv.addEventListener('click', (e) => {
+    if (!eye.line) return;
+    idle = 0;
+    slap(e.clientX, e.clientY, 26);
+    snd?.thud(0.4);
+    const p = under(e.clientX, e.clientY);
+    if (Math.abs(u - 2) < 0.2 && Math.hypot(p[0] - T.mark.x, p[1] - T.mark.y) < T.mark.R * 1.2) boom();
+    for (const b of T.birds) if (!b.fly && Math.hypot(b.x - p[0], b.y - p[1]) < 5) flush(b, p[0]);
+    for (const o of near(p[0], p[1], 1.4))
+      things.kick(o, (o.x - p[0]) * 5, (o.y - p[1]) * 4, (rand() - 0.5) * 1.6, rand);
   });
-  const up = (e) => {
-    if (!mouse.down) return;
-    mouse.down = false;
-    cv.classList.remove('held');
-    if (e.type === 'pointerup' && Math.hypot(e.clientX - mouse.X, e.clientY - mouse.Y) < 6) {
-      slap(e.clientX, e.clientY, 26);
-      snd?.thud(0.4);
-      const p = under(e.clientX, e.clientY);
-      if (Math.abs(u - 2) < 0.2 && Math.hypot(p[0] - T.mark.x, p[1] - T.mark.y) < T.mark.R * 1.2) boom();
-      for (const b of T.birds) if (!b.fly && Math.hypot(b.x - p[0], b.y - p[1]) < 5) flush(b, p[0]);
-      for (const o of near(p[0], p[1], 1.4))
-        things.kick(o, (o.x - p[0]) * 5, (o.y - p[1]) * 4, (rand() - 0.5) * 1.6, rand);
-    }
-  };
-  addEventListener('pointerup', up);
-  addEventListener('pointercancel', up);
 }
 $('.catch')?.addEventListener('click', () => {
   if (!still) boom();
@@ -839,27 +798,21 @@ function heavens() {
   stars.dx = cam.P[0];
   stars.k = smooth(3.3, 3.9, u);
 }
-function tick(dt, blind) {
+function tick(dt, blind, elapsed = dt) {
   t += dt;
   idle += dt;
-  const to = pin ?? (band ? 0 : still ? Math.round(where()) : where()),
+  const to = pin ?? (band ? 0 : still ? Math.round(where()) : dwell(where(), 0.32)),
     du = to - u;
   if (!live || Math.abs(du) < 1e-4) u = to;
-  else u += clamp(du * Math.min(1, dt * 7), -1.15 * dt, 1.15 * dt);
+  else u += du * (1 - Math.exp(-11 * elapsed));
   if (Math.abs(du) > 0.002) dir = Math.sign(du);
-  mouse.sx += ((mouse.on ? mouse.px : 0) - mouse.sx) * Math.min(1, dt * 9);
-  mouse.sy += ((mouse.on ? mouse.py : 0) - mouse.sy) * Math.min(1, dt * 9);
-  mouse.v *= Math.exp(-dt * 6);
   if (band) {
     margins(u);
     bandEye();
   } else eyeAt(u);
-  const sway = still ? 0 : tall ? 0.3 : 1;
-  cam.P[0] += mouse.sx * 1.5 * sway;
-  cam.P[1] -= mouse.sy * 0.8 * sway;
   heavens();
   if (!band) {
-    const f = clamp(1 - Math.abs(u) * 6);
+    const f = smooth(0.44, 0.25, Math.abs(u));
     if (f !== tick.f) {
       tick.f = f;
       bio.style.opacity = f;
@@ -870,23 +823,11 @@ function tick(dt, blind) {
       s.wait -= dt;
       continue;
     }
-    const f = [0.45, 0.8, 1.15, 0.95][k],
-      d = mouse.down,
-      tx = d ? (mouse.x - mouse.X) * f : 0,
-      ty = d ? (mouse.y - mouse.Y) * f : 0,
-      c = (v, m) => Math.tanh(v / m) * m;
     const was = s.x.x || s.y.x || s.a.x;
-    if (d) {
-      s.x.v += ((c(tx, 190) - s.x.x) * 9 - s.x.v) * Math.min(1, dt * 11);
-      s.y.v += ((c(ty, 190) - s.y.x) * 9 - s.y.v) * Math.min(1, dt * 11);
-      s.x.x += s.x.v * dt;
-      s.y.x += s.y.v * dt;
-    } else {
-      spring(s.x, dt, HZ[k], DAMP[k]);
-      spring(s.y, dt, HZ[k], DAMP[k]);
-    }
+    spring(s.x, dt, HZ[k], DAMP[k]);
+    spring(s.y, dt, HZ[k], DAMP[k]);
     spring(s.a, dt, HZ[k] * 0.9, DAMP[k]);
-    if (was && !d && !s.x.x && !s.y.x && !s.a.x) {
+    if (was && !s.x.x && !s.y.x && !s.a.x) {
       snd?.click(k);
     }
   }
@@ -930,9 +871,7 @@ function tick(dt, blind) {
     away ||
     chase.fresh ||
     drawn < 2.4 ||
-    mouse.down ||
     Math.abs(du) > 1e-5 ||
-    Math.abs(mouse.sx - (mouse.on ? mouse.px : 0)) + Math.abs(mouse.sy - (mouse.on ? mouse.py : 0)) > 0.002 ||
     slaps.some((s) => s.k > 0.05) ||
     sheet.some((s) => s.wait > 0 || s.x.x || s.y.x || s.a.x) ||
     T.birds.some((b) => b.fly);
@@ -1026,6 +965,7 @@ function freeze(i) {
 }
 
 // --- start
+await prepared(press.gl);
 fit();
 addEventListener('resize', () => {
   fit();
@@ -1060,12 +1000,12 @@ function loop(now) {
       press.size(W, H, Math.min(devicePixelRatio || 1, phone ? 2.5 : 2));
     }
   }
-  tick(Math.min(0.1, raw));
+  tick(Math.min(0.1, raw), false, raw);
 }
 const arrive = () => {
   drawn = 0;
   sheet.forEach((s, k) => {
-    s.wait = 0.5 + 0.26 * k;
+    s.wait = 0.08 + 0.09 * k;
     s.x.x = [-1.1, 1.1, -0.1, 0.2][k] * W;
     s.y.x = [0.1, -0.08, -1.1, 1.1][k] * H;
     s.a.x = [0.07, -0.09, 0.05, -0.05][k];

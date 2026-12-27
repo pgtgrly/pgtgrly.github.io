@@ -16,7 +16,7 @@ layout: null
 <header class="stop hail" data-stop="name">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="far" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
   <h1>{{ t.name }}</h1>
-  <div class="bio"><p>{{ t.bio }}</p><p class="hint aside">Pull the picture. The line stays, the colour comes with you.</p></div>
+  <div class="bio"><p>{{ t.bio }}</p><p class="hint aside">Tap the paper to shake the colours loose.</p></div>
 </header>
 <main id="more">
   <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
@@ -31,13 +31,13 @@ layout: null
   </section>
   <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
     <h2 class="pin head" id="h-w" data-pin="head3">Writing</h2>
-    <ol>{% for q in site.posts limit: 5 %}<li class="pin sheet" data-pin="post{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ol>
+    <ol>{% for q in site.posts limit: 5 %}<li class="pin sheet" data-pin="post{{ forloop.index0 }}"><a href="{{ q.url }}">{{ q.title }}<span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ol>
     <p class="pin sheet all" data-pin="all3"><a href="/blog/">{{ t.say.posts }}</a></p>
   </section>
 </main>
 <footer class="stop end" data-stop="end">
-  <div class="pin moon" data-pin="moon"><h2>Find me</h2><p class="outs">{% for w in ways_and_blog %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
-  <ul>{% for l in t.links %}<li class="pin lamp" data-pin="link{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin lamp" data-pin="link3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li></ul>
+  <div class="pin moon" data-pin="moon"><h2>Find me</h2><p class="outs">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% unless forloop.last %} {% endunless %}{% endfor %}</p></div>
+  <ul>{% for l in t.links %}<li class="pin lamp" data-pin="link{{ forloop.index0 }}"><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li class="pin lamp" data-pin="link3"><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li class="pin lamp" data-pin="link4"><a href="/blog/">{{ t.say.blog }}</a></li></ul>
 </footer>
 <button class="sound" type="button" aria-pressed="false">Sound on</button>
 <script type="module" src="/assets/site/kit/start.js"></script>

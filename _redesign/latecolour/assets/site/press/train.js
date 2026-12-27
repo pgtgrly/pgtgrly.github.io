@@ -163,9 +163,9 @@ export function railway({ things, tall, words, p, plats, boards, sets, quad, pan
         );
     plats.push([x0 - 2, x1 + 2, y1, -1.3]);
     sets.deck = y1;
-    const R = tall ? 1.95 : 2.35,
+    const R = tall ? 1.78 : 2.35,
       ox = tall ? t2 + 2.3 : t2 + 7.4,
-      oy = tall ? cy + 3.3 : cy + 3.72;
+      oy = tall ? cy + 2.78 : cy + 3.72;
     passengers(p, tall ? [t2 - 4.35, cy + 1.6, 1.75, 2.3, 2.1] : [x0 + 10.85, cy + 1.2, 1.95, 2.15, 2.35]);
     sets.mark = { x: ox, y: oy, R };
     p.front(0.02).fill(ring(ox, oy, R * 1.12, R * 1.12, 48), I.paper, { z: 0.03 });
@@ -178,10 +178,10 @@ export function railway({ things, tall, words, p, plats, boards, sets, quad, pan
       t: train,
       c: tall
         ? [
-            [t2 - 4.45, y1 - 1.4, 0.1],
-            [t2 + 4.5, y1 - 1.4, 0.1],
-            [t2 + 4.5, cy + 5.7, 0.1],
-            [t2 - 4.45, cy + 5.7, 0.1],
+            [t2 - 4.45, y1 - 1.16, 0.1],
+            [t2 + 4.5, y1 - 1.16, 0.1],
+            [t2 + 4.5, cy + 4.91, 0.1],
+            [t2 - 4.45, cy + 4.91, 0.1],
           ]
         : [
             [x0 + 0.7, y1 - 1.3, 0.1],
