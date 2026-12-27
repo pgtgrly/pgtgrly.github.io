@@ -15,13 +15,55 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export class Bang {
   constructor(place, ends) {
     Object.assign(this, { place, ends, t: null, times: 0, items: [] });
-    for (const { it, late } of place.tiles) it.gone = late;
     this.puffs = [0, 1, 2].map((k) => thing(['puff', k + 1]));
   }
-  go() {
+  select(at, hot = false) {
+    const { place } = this;
+    this.items.length = 0;
+    this.times = 0;
+    this.t = null;
+    this.elapsed = 0;
+    this.hot = hot;
+    this.heat = Number(hot);
+    const line = place.lines[at] ?? place.lines[0];
+    this.letters = line.tiles.length > 0;
+    this.line = line;
+    place.bomb.gone = !this.letters;
+    place.warm.much = 0.62;
+    for (const group of place.lines) {
+      const gone = group !== line;
+      group.wire.gone = gone;
+      for (const tile of group.tiles) {
+        const { it, x, y, late } = tile;
+        Object.assign(it, { x, y, turn: 0, gone: gone || late });
+        tile.was = x;
+      }
+      for (const { it, air } of group.glass) {
+        air.gone = it.gone = gone;
+      }
+    }
+    document.querySelector('[data-hint]').textContent = this.letters
+      ? 'That isn’t firewood in the stove.'
+      : 'The stove lights the glass.';
+    this.label();
+  }
+  label() {
+    document.querySelector('[data-bomb]').textContent = this.letters
+      ? 'Set it off'
+      : this.hot
+        ? 'Cool it'
+        : 'Stoke it';
+  }
+  go(still) {
+    if (!this.letters) {
+      this.hot = !this.hot;
+      this.label();
+      return true;
+    }
     if (this.t !== null && this.t < 2) return false;
     this.t = 0;
-    this.places = mixed(this.times++);
+    this.places = mixed(this.times++, this.line.tiles);
+    if (still) return true;
     this.items = [];
     const { bomb } = this.place;
     bomb.gone = true;
@@ -55,13 +97,28 @@ export class Bang {
   }
   update(dt, still) {
     const { place } = this;
+    if (!this.letters) {
+      this.heat += (Number(this.hot) - this.heat) * (still ? 1 : 1 - Math.exp(-8 * dt));
+      this.elapsed += dt;
+      const heat = this.heat;
+      place.warm.much = 0.44 + heat * 0.76;
+      for (const { it, air, side, x, y } of this.line.glass) {
+        const swing = still ? 0 : Math.sin(this.elapsed * 2.8 + side * 1.55) * (0.042 + 0.13 * heat);
+        it.shine = 0.11 + 0.98 * heat;
+        air.much = heat * 0.48;
+        it.turn = swing;
+        it.x = x + swing * it.s * 0.88;
+        it.y = y + swing * swing * it.s * 0.45;
+      }
+      return;
+    }
     if (this.t === null) return;
-    this.t += dt;
+    this.t = still ? CLEAR + BACK + 1 : this.t + dt;
     const { t } = this;
     // the letters: the late ones drop in, all of them swing
-    for (const tile of place.tiles) {
+    for (const tile of this.line.tiles) {
       const slot = this.places.indexOf(tile.i);
-      const to = place.tiles[slot];
+      const to = this.line.tiles[slot];
       const e = still ? 1 : 1 - Math.exp(-3.2 * Math.max(0, t - 0.25));
       tile.it.gone = tile.late && this.times === 1 && t < 0.25;
       tile.was ??= tile.it.x;

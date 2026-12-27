@@ -1,7 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fifth place: the workshop of the studio, warm, open to the shaft in front and through a round hole at the back.
-// The stove has something in it that doesn't belong there. Over it, on a string, the letters of the game.
+// The stove has something in it that doesn't belong there. Above it, a string of tiles or glass pendants.
+import { tilesFor } from '../words.js';
 import { STOVE } from '../things/house.js';
+import { KIND } from '../paint.js';
 import { FOCUS } from '../place.js';
 import { onTheWay, walls } from './shaft.js';
 
@@ -13,7 +15,7 @@ const on = (z) => (FOCUS + z) / FOCUS;
 export const workshop = {
   plan: ({ v }) => ({ fall: 0, home: v.tall ? [-1.78, GROUND.tall, 0] : [-2.35, GROUND.wide, 0] }),
 
-  build(place, { v, size, tiles }) {
+  build(place, { v, size, apps }) {
     const { tall, w } = v;
     const X = w / 2;
     const ground = tall ? GROUND.tall : GROUND.wide;
@@ -33,33 +35,45 @@ export const workshop = {
     q = s(0, 'the floor');
     q.put(['boards', +wide.toFixed(1)], mid, ground, { foot: [0.8, 1.8] });
     q = s(0.5, 'the letters on a string');
-    const many = tiles.length;
-    const k = tall
-      ? Math.min(0.62, (w - 0.5) / Math.max(1, many) / 1.08)
-      : Math.min(1, (X * 0.98) / Math.max(1, many) / 1.08);
     const [tx, ty] = tall ? [0, v.top - 1.1 - size.about[1] - 0.72] : [X * 0.36, 2.62];
-    place.tiles = tiles.map(({ letter, i, late }) => {
-      const x = tx + (i - (many - 1) / 2) * 1.08 * k;
-      const y = ty - 0.24 * (1 - ((2 * (x - tx)) / (many * k)) ** 2);
-      return {
-        it: q.put(['tile', letter], x, y, { s: k * on(0.5), tile: i }),
-        i,
-        late,
-        x: place.o[0] + x * on(0.5),
-        y: place.o[1] + y * on(0.5),
-      };
-    });
-    if (many)
-      q.put(['wire', 7, 0.35], tx, ty + 0.86 * k, {
-        s: Math.max(0.5, (many * 1.08 * k + 1.2) / 7) * on(0.5),
+    place.lines = (apps.length ? apps : [{}]).map((app) => {
+      const tiles = tilesFor(app);
+      const many = tiles.length;
+      if (!many) {
+        const k = tall ? Math.min(0.75, w / 5.4) : Math.min(1.22, X / 4.4);
+        const wire = q.put(['wire', 6, 0.34], tx, ty + 0.86 * k, { s: k * q.on });
+        const glass = [-1, 0, 1].map((side) => {
+          const scale = k * (side ? 0.68 : 1);
+          const x = tx + side * 1.53 * k,
+            y = ty + k * (side ? -0.035 : -0.32);
+          const it = q.put(['pendant', app.mark || '', app.motion || '', !!side], x, y, {
+            s: scale * q.on,
+            flip: side < 0,
+          });
+          const air = q.light(KIND.halo, x * q.on, y * q.on, scale * 2.3, scale * 2.3, EMBER, 0);
+          return { it, air, side, x: it.x, y: it.y };
+        });
+        return { tiles, wire, glass };
+      }
+      const k = tall ? Math.min(0.62, (w - 0.5) / many / 1.08) : Math.min(1, (X * 0.98) / many / 1.08);
+      for (const tile of tiles) {
+        const x = tx + (tile.i - (many - 1) / 2) * 1.08 * k;
+        const y = ty - 0.24 * (1 - ((2 * (x - tx)) / (many * k)) ** 2);
+        const it = q.put(['tile', tile.letter], x, y, { s: k * q.on, tile: tile.i });
+        Object.assign(tile, { it, x: it.x, y: it.y });
+      }
+      const wire = q.put(['wire', 7, 0.35], tx, ty + 0.86 * k, {
+        s: Math.max(0.5, (many * 1.08 * k + 1.2) / 7) * q.on,
       });
+      return { wire, tiles, glass: [] };
+    });
 
     // the stove, and the thing in it
     const [sx, sk] = tall ? [1.28, 0.66] : [0.55, 1.04];
     q = s(1.2, 'the stove');
     q.put(['stove'], sx, ground + 0.12, { s: sk * q.on });
     const mouth = [sx * q.on, (ground + 0.12 + STOVE.mouth[1] * sk) * q.on];
-    q.lamp(mouth[0], mouth[1], tall ? 3 : 4.6, 1);
+    place.warm = q.lamp(mouth[0], mouth[1], tall ? 3 : 4.6, 1);
     place.bomb = q.add(['bomb', 1], mouth[0], mouth[1] - 0.08 * sk, { s: 0.86 * sk * q.on });
     place.sign('fire', 0, tall ? sx : sx + 2.15, tall ? ground + 2.55 : ground + 1.02, 1.2);
     if (!tall) s(0.6, 'the bellows').put(['bellows'], sx - 1.75, ground, { s: 0.7 });

@@ -574,5 +574,6 @@ html:not(.js) :is(.job, .studio, .shops, .end) .sign {
   outline-offset: 1px;
 }
 .front .fire .knob {
+  min-width: 7rem;
   min-height: 52px;
 }

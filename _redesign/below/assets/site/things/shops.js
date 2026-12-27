@@ -67,7 +67,7 @@ const penguin = (p, x, y, s) =>
   );
 
 // `mark`: the outline that stands for the app, on a square of 100 by 100. `word`: letters for tiles, or nothing. `guest`: somebody who lives in it
-export const shop = (i, mark = '', word = '', guest = '') => ({
+export const shop = (i, mark = '', word = '', guest = '', motion = '') => ({
   seed: 40 + i * 7,
   box: [-2.35, -6.4, 2.35, 0.3],
   draw(p) {
@@ -143,7 +143,8 @@ export const shop = (i, mark = '', word = '', guest = '') => ({
         p.wash(0, -WINDOW.y - 0.3, 1.5, 1.1, { tone: 1, glow: 0.9, a: 0.9 });
         p.solid(box(-1.4, low - 0.2, 2.8, 0.3), { tone: 0.4, lit: 0.7, glow: 0.1, deep: 0.02, line: 0.024 });
         if (mark) {
-          const s = 1.12;
+          const s = word ? 1.12 : 1.49;
+          if (!word) display(p, motion);
           for (const k of [-0.25, 0.25])
             p.ink(
               [
@@ -166,7 +167,7 @@ export const shop = (i, mark = '', word = '', guest = '') => ({
             p.c.fill(path, 'evenodd');
           });
           put(0, 0, () => {
-            p.c.fillStyle = p.paint(0.24, 0.8);
+            p.c.fillStyle = p.paint(0.12, 0.49);
             p.c.fill(path, 'evenodd');
             p.c.lineWidth = 2.4;
             p.c.lineJoin = 'round';
@@ -341,3 +342,75 @@ export const arcade = (w = 15) => ({
     }
   },
 });
+// A pair of slatted shutters closes over the alphabet as it turns
+// away. Its sign can then go straight back on show without repainting.
+export const blind = (i) => ({
+  seed: 54 + i,
+  box: [-1.5, -2.75, 1.5, -0.45],
+  draw(p) {
+    p.solid(frame(i % 4, 0.04), {
+      tone: 0.32,
+      foot: 0.22,
+      lit: 0.48,
+      line: 0.04,
+      inside: () => {
+        for (let k = 0; k < 10; k++) {
+          const y = -2.57 + 0.19 * k;
+          p.solid(box(-1.36, y, 2.72, 0.17), { tone: 0.4, lit: 0.64, foot: 0.18, line: 0.02, deep: 0.02 });
+        }
+        p.ink(
+          [
+            [0, -2.63],
+            [0, -0.66],
+          ],
+          0.045,
+        );
+        for (const x of [-0.12, 0.12]) p.dot(x, -1.55, 0.058, { tone: 1, lit: 0.85, glow: 0.27 });
+      },
+    });
+  },
+});
+
+function display(p, motion) {
+  const y = -WINDOW.y;
+  const gold = { tone: 0.82, lit: 1, glow: 0.6 };
+  if (motion === 'attract') {
+    for (const sign of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const a = 0.29 + i * 0.16;
+        p.ink(
+          trace(0.4 * sign, y - 0.5).curve(
+            (0.8 + a) * sign,
+            y - 0.94,
+            1.02 * sign,
+            y + 0.72,
+            0.17 * sign,
+            y + 0.68,
+          ).p,
+          0.019,
+          { tone: 0.24, lit: 0.5 },
+        );
+        p.dot(0.95 * sign, y + 0.12 - i * 0.21, 0.045, gold);
+      }
+    }
+  } else if (motion === 'orbit') {
+    p.at(0, y, -0.31, () => {
+      p.ink(ring(0, 0, 1.08, 0.32), 0.024, { tone: 0.26, lit: 0.28 });
+      p.dot(-0.89, -0.18, 0.11, { tone: 0.2, lit: 0.3 });
+      p.dot(-0.91, -0.22, 0.04, gold);
+      for (const a of [-0.72, 0.79]) p.dot(a, 0.17, 0.067, gold);
+    });
+  } else {
+    for (let k = 0; k < 3; ++k) {
+      p.ink(
+        Array.from({ length: 30 }, (_, i) => [
+          (i - 15) / 11,
+          y + 0.51 + 0.1 * k + Math.sin(i * 0.69 + k * 0.8) * 0.072,
+        ]),
+        0.028,
+        { tone: 0.16, lit: 0.65 },
+      );
+    }
+    for (const x of [-0.83, 0.6, -0.57, 0.87]) p.dot(x, y - 1 + Math.abs(x), 0.059, gold);
+  }
+}
