@@ -302,28 +302,43 @@ export function finish(S, dog) {
     dog.place(S.route[1][0], S.under);
     return;
   }
-  light(S, true);
-  dog.place('tile' + Math.floor(S.tiles.length / 2), S.tiles[Math.floor(S.tiles.length / 2)].x + S.size / 2);
+  pictureBridge(S, dog, S.done);
 }
-// the visitor lights the fuse: the wall is mended first if it is already down
-export function light(S, now = false) {
+// In a still picture the visitor sees each step of the workshop. The
+// short bridge ends just before the wall. A tap completes the crossing.
+function pictureBridge(S, dog, complete = false) {
+  S.done = S.gone = complete;
+  S.bang = complete ? 9 : -1;
+  S.bits.length = 0;
+  S.boss = { x: Math.max(17, S.x0 - 23), turn: 0, on: !complete };
+  for (const q of S.tiles) {
+    q.in = complete || !q.late;
+    q.out = false;
+    q.y = q.v = 0;
+  }
+  for (const q of S.pads) q.down = 1;
+  const i = Math.floor(((complete ? S.tiles.length : S.need) - 1) * 0.5);
+  dog?.place('tile' + i, S.tiles[i].x + S.size * 0.5);
+}
+export function tug(S, still) {
+  const b = S.board;
+  if (still) b.y = b.y === S.hangs ? S.hangs - 10 : S.hangs;
+  else {
+    b.v = -235;
+    b.was = b.now;
+    b.t = 0;
+  }
+  S.calls = 3.5;
+  S.says?.('chain', { pan: 0 });
+}
+export function light(S, now = false, dog) {
   if (S.rest) return;
+  if (now) return pictureBridge(S, dog, !S.done);
   S.tiles.forEach((q, i) => {
     if (!q.late) {
       if (!q.in) raise(S, i);
-      if (now) q.y = 0;
     } else q.in = false;
   });
-  if (now) {
-    S.gone = true;
-    S.bang = 9;
-    S.bits = [];
-    for (const q of S.tiles) {
-      q.in = true;
-      q.y = 0;
-    }
-    return;
-  }
   S.gone = false;
   S.bang = -1;
   S.bits = [];
@@ -403,11 +418,11 @@ function burst(S) {
       q.v = 0;
     }
 }
-export function press(S, x, y) {
+export function press(S, x, y, dog, still) {
   const [a, b] = S.screen,
     c = S.board;
   if (S.rest && x > c.x && x < c.x + SIZE && y > c.y && y < c.y + SIZE) {
-    S.next?.();
+    if (!S.next?.()) tug(S, still);
     return 'next';
   }
   if (x > a - 4 && x < a + 80 && y > b - 4 && y < b + 62) {
@@ -416,7 +431,7 @@ export function press(S, x, y) {
     return 'hello';
   }
   if (!S.rest && x > S.x0 - 60 && y < S.floor + 30 && y > S.floor - 50 && x < S.x1 + 60) {
-    light(S);
+    light(S, still, dog);
     S.says?.('fuse');
     return 'fuse';
   }
@@ -427,17 +442,19 @@ export function press(S, x, y) {
 export function show(S, { app, i, now = false, dog }) {
   const B = S.board,
     was = S.rest;
-  S.rest = i > 0;
+  S.rest = i > 0 || !words.length;
   if (S.rest) {
-    const pic = picture(app, i - 1);
+    const pic = picture(app, Math.max(0, i - 1));
     B.was = was && !now ? B.now : null;
     B.now = pic;
+    B.motion = app.motion;
     B.t = 0;
+    if (!was) B.v = 480;
     S.says?.(was ? 'flip' : 'chain', { pan: 0 });
-    if (was) S.says?.('flip', { pan: 0 });
   }
   if (was !== S.rest) {
     S.turn = 0;
+    S.bits.length = 0;
     S.boss = { x: -30, turn: 0, on: false };
     for (const [k, q] of S.tiles.entries()) {
       if (S.rest) {
@@ -482,9 +499,9 @@ function swing(S, dt) {
   const B = S.board;
   B.t += dt;
   S.turn += dt;
-  S.low = clamp(S.low + (S.rest ? 1.6 : -1.6) * dt);
+  S.low = clamp(S.low + (S.rest ? 4.9 : -4.2) * dt);
   if (S.rest) {
-    B.v += 520 * dt;
+    B.v += 1660 * dt;
     B.y += B.v * dt;
     if (B.y > S.hangs) {
       if (B.v > 90) {
@@ -492,16 +509,16 @@ function swing(S, dt) {
         S.shake = Math.max(S.shake, 0.12);
       }
       B.y = S.hangs;
-      B.v = B.v > 40 ? B.v * -0.28 : 0;
+      B.v = B.v > 120 ? Math.max(-128, B.v * -0.18) : 0;
     }
   } else {
     B.v = 0;
-    B.y = Math.max(-SIZE - 60, B.y - 230 * dt);
+    B.y = Math.max(-SIZE - 60, B.y - 880 * dt);
   }
 }
 // a tile in the way over: its letter, or the plain side while the board has the word
 function face(p, S, q) {
-  const k = clamp((S.turn - q.i * 0.07) / 0.3),
+  const k = clamp((S.turn - q.i * 0.021) / 0.17),
     back = k < 0.5 !== S.rest,
     y = S.floor + 1 + Math.round(q.y);
   if (k >= 1) p.blit(back ? S.plank : q.pic, q.x, y);
@@ -626,7 +643,7 @@ export function draw(p, S, t, dog) {
       );
   }
   S.floor -= gone;
-  drawBoard(p, S.board);
+  drawBoard(p, S.board, t);
   for (const q of S.tiles) if (q.in) face(p, S, q);
   for (const [pic, x, y] of S.ground) p.blit(pic, x, y);
   S.pads.forEach((q, i) => {

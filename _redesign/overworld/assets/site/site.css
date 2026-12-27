@@ -685,3 +685,34 @@ html:not(.js) [data-sound] {
     padding-bottom: 66px;
   }
 }
+/* The bridge carries real letters below the workshop floor. Reserve
+   the whole row before the caption, even on a short phone. */
+.js .s-studio {
+  padding-top: calc(44lvh + 28 * var(--px));
+}
+@media (max-width: 700px) {
+  .js .s-studio {
+    padding-top: calc(34lvh + 28 * var(--px));
+    font-size: clamp(16px, 4.6vw, calc(10 * var(--px)));
+    line-height: 1.29;
+  }
+  .js .front .s-studio h2 {
+    font-size: min(6.9vw, calc(17 * var(--px)));
+    line-height: 1.1;
+    letter-spacing: -0.032em;
+    margin-right: 0;
+  }
+  .js .s-studio h3 {
+    font-size: 1em;
+    line-height: inherit;
+  }
+  .js .s-studio :is(a, button) {
+    min-height: 44px;
+  }
+  .js .s-studio .go {
+    gap: 12px;
+  }
+  .js .s-studio .box {
+    padding: 12px;
+  }
+}
