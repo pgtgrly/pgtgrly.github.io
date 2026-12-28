@@ -2,7 +2,7 @@
 // The numbering machine under the badge. It has a wheel for every letter of the word, and a star where a letter is missing.
 // The dog works it: see dog.js. Other apps print their seal over each star, using the medal's die.
 import { M4, TAU, clamp } from './gl.js';
-import { after, before, mixed, tiles } from '../words.js';
+import { after, before, mixed, tiles } from '../speller.js';
 import * as F from './wheels.js';
 import { any } from './note.js';
 import { say } from './sound.js';
