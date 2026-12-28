@@ -89,7 +89,8 @@ export async function painter(canvas, { keep }) {
   });
   if (!gl) return null;
   const build = (text) => {
-    const program = gl.createProgram();
+    const program = gl.createProgram(),
+      shaders = [];
     for (const [kind, source] of [
       [gl.VERTEX_SHADER, quad],
       [gl.FRAGMENT_SHADER, text],
@@ -98,22 +99,33 @@ export async function painter(canvas, { keep }) {
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
       gl.attachShader(program, shader);
+      shaders.push(shader);
     }
     gl.bindAttribLocation(program, 0, 'p');
     gl.linkProgram(program);
     const where = new Map();
     return {
       program,
+      shaders,
       at: (name) =>
         where.has(name) ? where.get(name) : where.set(name, gl.getUniformLocation(program, name)).get(name),
     };
   };
   const [LIT, SKY, LAY] = [lit, heaven, lay].map(build);
-  const programs = [LIT.program, SKY.program, LAY.program];
-  await prepared(gl, programs);
-  for (const p of programs)
+  const programs = [LIT, SKY, LAY];
+  await prepared(
+    gl,
+    programs.map(({ program }) => program),
+  );
+  for (const { program: p, shaders } of programs) {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS))
       throw new Error(gl.getProgramInfoLog(p) || 'The village could not be drawn');
+    for (const shader of shaders) {
+      gl.detachShader(p, shader);
+      gl.deleteShader(shader);
+    }
+    shaders.length = 0;
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);

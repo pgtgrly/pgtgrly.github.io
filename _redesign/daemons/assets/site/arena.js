@@ -1,9 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-/* The clock room: a panel of pixels with a picture of the app being shown, the featured app's letters hanging beside it, and the
+/* The clock room: a panel of pixels with a picture of the app being shown, the word game's letters hanging beside it, and the
    damaged cron job. His fuse is his own weak spot. When he goes, the late letters fall into place. */
 import { apps } from './apps.js';
 import { draw } from './marks.js';
-import { list, spelling } from './words.js';
+import { list, speller, tiles } from './speller.js';
 import { R, LT, TINT } from './pal.js';
 import { GLYPH, Relief } from './tex.js';
 import { spot } from './stand.js';
@@ -17,7 +17,26 @@ const { min, max, sin, floor, random, abs, round } = Math,
 const picture = (app, i) => {
   const c = Object.assign(document.createElement('canvas'), { width: N, height: N }),
     x = c.getContext('2d', { willReadFrequently: true });
-  draw(x, app, N / 2, N / 2, N * 0.8);
+  if (app) draw(x, app, N / 2, N / 2, N * 0.92);
+  else {
+    // The clock room still has a working faceplate with an empty shelf.
+    x.translate(N / 2, N / 2);
+    x.lineWidth = 5;
+    x.beginPath();
+    x.arc(0, 0, 36, 0, Math.PI * 2);
+    x.stroke();
+    for (let j = 0; j < 12; j++) {
+      x.fillRect(-2, -30, 4, j % 3 ? 3 : 7);
+      x.rotate(Math.PI / 6);
+    }
+    x.lineCap = 'square';
+    x.beginPath();
+    x.moveTo(-15, -10);
+    x.lineTo(0, 0);
+    x.lineTo(18, -16);
+    x.stroke();
+    x.fillRect(-4, -4, 8, 8);
+  }
   const a = x.getImageData(0, 0, N, N).data,
     on = (u, v) => u >= 0 && v >= 0 && u < N && v < N && a[(v * N + u) * 4 + 3] > 120,
     d = new Uint8Array(N * N),
@@ -34,6 +53,7 @@ const picture = (app, i) => {
       else q = back + 3 + ((u ^ v) & 1 && v % 4 < 2 ? 1 : 0) + (v > N * 0.7 ? 1 : 0);
       d[u * N + v] = q;
     }
+  c.width = c.height = 1;
   return d;
 };
 // one letter, cut into a square of painted iron
@@ -67,9 +87,12 @@ export class Arena {
   constructor(level, crew, { tell }) {
     this.g = level.signs.studio;
     const m = (this.map = level.map);
-    this.lt0 = m.lt.slice();
-    this.wave = 1;
+    this.wave = apps.at ? 0 : 1;
     this.room = [0, max(0, ((DROP - m.ly) / 4) | 0), min(m.lw, ((690 * TWO - m.lx) / 4) | 0), m.lh];
+    const [x0, y0, x1, y1] = this.room;
+    this.lt0 = new m.lt.constructor((x1 - x0) * (y1 - y0));
+    for (let y = y0; y < y1; y++)
+      this.lt0.set(m.lt.subarray(y * m.lw + x0, y * m.lw + x1), (y - y0) * (x1 - x0));
     this.crew = crew;
     this.tell = tell;
     this.S = level.signs.studio.S;
@@ -78,22 +101,12 @@ export class Arena {
     this.fuse = 0;
     this.gone = 0;
     this.glow = 0;
-    this.pics = list.map(picture);
-    this.at = 0;
+    this.pics = list.length ? list.map(picture) : [picture(null, 0)];
+    this.at = apps.at;
     this.turn = 1;
-    this.from = 0;
+    this.curtain = new Uint8Array(N * N);
     this.way = 1;
-    this.sets = list.map((a, i) => {
-      if (i) return [];
-      const { after, before } = spelling(a);
-      return [...after].map((l, k) => ({
-        img: tile(l),
-        late: k >= before.length,
-        y: 0,
-        v: 0,
-        on: k < before.length,
-      }));
-    });
+    this.letters = tiles.map(({ letter, late }) => ({ img: tile(letter), late, y: 0, v: 0, on: !late }));
     const f = (this.frame = new Relief(N + EDGE * 2, N + EDGE * 2, 'steel', 0.36));
     f.box(0, 0, N + EDGE * 2, N + EDGE * 2, { z: 4, bev: 3, tone: 0.42 })
       .rivets(
@@ -120,24 +133,37 @@ export class Arena {
     );
     this.plank = s.cut({ wrap: false });
     for (let u = 0; u < 56; u++) this.plank.d.fill(0, u * 56 + 7, u * 56 + 56);
+    this.reset();
     this.show();
-    apps.on(({ app, d }) => {
-      this.from = this.at;
-      this.at = max(
-        0,
-        list.findIndex((a) => a.slug === app.slug),
-      );
+    apps.on(({ d }) => {
+      this.reversing = true;
+      this.at = apps.at;
       this.way = d;
       this.turn = 0;
       this.wave = 0;
       this.since = 0;
+      this.reset();
       this.tell('lift', this.boss);
-      return new Promise((ok) => setTimeout(ok, 240));
     });
+  }
+  reset() {
+    // The fuse and the late letters are one act. Close both when changing the poster.
+    this.fuse = this.gone = this.glow = 0;
+    this.boss.on = !!speller && apps.app === speller;
+    this.boss.gone = !this.boss.on;
+    this.boss.drop = 0;
+    this.boss.t = 0;
+    if (this.boss.home) this.boss.z = -96 + this.boss.lift;
+    for (const l of this.letters) {
+      l.on = !l.late;
+      l.leave = false;
+      l.y = l.v = 0;
+    }
   }
   /* everything here is placed by where it should be in the picture at this stop */
   /* low: a short tall window. The picture takes all the height there is, and everybody else stands beside it */
   hang(tall, W, VH, low) {
+    if (this.wave < 1) this.wave = 0;
     this.tall = tall;
     const side = tall && low;
     const g = this.g,
@@ -145,7 +171,7 @@ export class Arena {
       b = this.boss,
       left = tall ? 5 : W / 2 + ((g.c + g.w - g.c0) * g.F) / g.d + 14,
       room = tall ? W * 0.5 : W - left - 12,
-      L = this.sets[0] || [],
+      L = this.letters,
       n = max(1, L.length),
       wide = side ? W * 0.44 : tall ? W * 0.62 : (g.w * g.F) / g.d,
       gap = min(wide / n, tall ? 21 : min(34, VH - g.foot - 12)),
@@ -204,30 +230,63 @@ export class Arena {
   spot() {
     return this.fuse > 0 && !this.tall ? this.hide : this.since < 2.4 ? this.look : this.wait;
   }
-  // the picture slides down behind the frame like a lift, the next one follows it
+  pose() {
+    this.reversing = false;
+    this.turn = 1;
+    this.show();
+    this.tide(1);
+  }
+  // A lift, closing jaws, a ripple or a rising tide, in the lamps of this room.
   show() {
-    const e = this.turn,
+    const e = 1 - (1 - this.turn) ** 2,
       n = this.img.h,
-      k = floor(min(1, e) * N),
-      a = this.pics[this.from],
+      screen = this.img.d,
+      k = floor(e * N),
+      motion = apps.app?.motion,
+      a = this.curtain,
       b = this.pics[this.at];
     if (!b) return;
-    for (let u = 0; u < N; u++)
+    // On an interruption, keep what is really on the screen. Several taps
+    // before a frame cost one copy of the panel, made here rather than on tap.
+    if (this.reversing) {
+      for (let u = 0; u < N; u++) {
+        const src = (u + EDGE) * n + EDGE;
+        for (let v = 0; v < N; v++) a[u * N + v] = screen[src + v];
+      }
+      this.reversing = false;
+    }
+    const radius = N * 0.72 * e,
+      inner = max(0, radius - 1.45) ** 2,
+      outer = (radius + 1.45) ** 2;
+    for (let u = 0; u < N; u++) {
+      const x = u - N * 0.5,
+        side = abs(x) - (1 - e) * N * 0.5,
+        top = motion === 'pour' ? e * (N + 6) - 3 - sin(0.16 * u + e * 6) * 3 : 0,
+        col = u * N,
+        dest = (u + EDGE) * n + EDGE;
       for (let v = 0; v < N; v++) {
+        const at = col + v;
         let q;
-        if (e >= 1) q = b[u * N + v];
-        else if (this.way > 0) {
+        if (e >= 1) q = b[at];
+        else if (motion === 'attract') q = abs(side) < 1.45 ? LT.amber : (side > 0 ? b : a)[at];
+        else if (motion === 'orbit') {
+          const d = x * x + (v - N * 0.5) ** 2;
+          q = d < inner ? b[at] : d < outer ? LT.amber : a[at];
+        } else if (motion === 'pour') {
+          q = abs(v - top) < 1.4 ? LT.amber : (v < top ? b : a)[at];
+        } else if (this.way > 0) {
           const y = v - k;
-          q = abs(y) < 2 ? LT.amber : y >= 0 ? a[u * N + y] : b[u * N + N + y];
+          q = abs(y) < 2 ? LT.amber : y >= 0 ? a[col + y] : b[col + N + y];
         } else {
           const y = v + k;
-          q = abs(y - N) < 2 ? LT.amber : y < N ? a[u * N + y] : b[u * N + y - N];
+          q = abs(y - N) < 2 ? LT.amber : y < N ? a[col + y] : b[col + y - N];
         }
-        this.img.d[(u + EDGE) * n + v + EDGE] = q;
+        screen[dest + v] = q;
       }
+    }
   }
   boards() {
-    const L = this.at === 0 && this.turn > 0.5 ? this.sets[0] || [] : [];
+    const L = apps.app === speller && this.turn > 0.5 ? this.letters : [];
     return [
       this.panel,
       ...(this.shelf ? [this.shelf] : []),
@@ -241,22 +300,43 @@ export class Arena {
   /* the lamps of the whole room follow the app: the new colour runs out from the picture */
   tide(dt) {
     if (this.wave >= 1) return;
-    this.wave = min(1, this.wave + dt / 1.3);
     const m = this.map,
-      r = this.wave * 420,
       to = LAMPS[this.at % LAMPS.length],
       [x0, y0, x1, y1] = this.room,
       px = (this.panel.x1 - m.lx) / 4,
-      py = (this.panel.y1 - m.ly) / 4;
-    for (let y = y0; y < y1; y++)
-      for (let x = x0; x < x1; x++)
-        if ((x - px) ** 2 + (y - py) ** 2 < r * r) {
-          const i = y * m.lw + x;
-          m.lt[i] = to ?? this.lt0[i];
-        }
+      py = (this.panel.y1 - m.ly) / 4,
+      reach = Math.hypot(max(x1 - px, px - x0), max(y1 - py, py - y0)) + 1,
+      was = this.wave * reach;
+    this.wave = min(1, this.wave + dt / 0.74);
+    const r = this.wave * reach;
+    // Paint the two ends of each row in turn. The centre and the corners
+    // outside the moving ring stay untouched, even in the largest room.
+    const light = (y, lo, hi) => {
+      lo = max(x0, lo);
+      hi = min(x1, hi);
+      if (hi <= lo) return;
+      if (to != null) m.lt.fill(to, y * m.lw + lo, y * m.lw + hi);
+      else {
+        const off = (y - y0) * (x1 - x0) - x0;
+        for (let x = lo; x < hi; x++) m.lt[y * m.lw + x] = this.lt0[off + x];
+      }
+    };
+    for (let y = max(y0, Math.ceil(py - r)); y < min(y1, py + r + 1); y++) {
+      const d = (y - py) ** 2;
+      if (d > r * r) continue;
+      const wide = Math.sqrt(r * r - d),
+        lo = Math.ceil(px - wide),
+        hi = floor(px + wide) + 1;
+      if (!was || d > was * was) light(y, lo, hi);
+      else {
+        const mid = Math.sqrt(was * was - d);
+        light(y, lo, Math.ceil(px - mid));
+        light(y, floor(px + mid) + 1, hi);
+      }
+    }
   }
   light() {
-    if (this.fuse > 0 || this.gone > 0) return false;
+    if (!speller || apps.app !== speller || this.fuse > 0 || this.gone > 0) return false;
     this.fuse = 2.1;
     this.tell('fuse', this.boss);
     return true;
@@ -265,7 +345,7 @@ export class Arena {
     this.t += dt;
     this.since = (this.since ?? 9) + dt;
     if (this.turn < 1) {
-      this.turn = min(1, this.turn + dt * 1.5);
+      this.turn = min(1, this.turn + dt * 2.9);
       this.show();
       if (this.turn === 1) this.tell('shut', this.boss);
     }
@@ -293,7 +373,7 @@ export class Arena {
         this.glow = 1;
         c.sent++;
         this.tell('boom', b);
-        (this.sets[0] || [])
+        this.letters
           .filter((l) => l.late)
           .forEach((l, i) => {
             l.on = true;
@@ -311,7 +391,7 @@ export class Arena {
         b.x = b.home.x;
         b.y = b.home.y;
         b.drop = 240;
-        for (const l of this.sets[0] || []) if (l.late) l.leave = true;
+        for (const l of this.letters) if (l.late) l.leave = true;
       }
     }
     if (b.drop > 0) {
@@ -319,7 +399,7 @@ export class Arena {
       b.z = -96 + b.lift + b.drop;
       if (!b.drop) this.tell('land', b);
     }
-    for (const l of this.sets[0] || []) {
+    for (const l of this.letters) {
       if (!l.late || !l.on) continue;
       if (l.leave) {
         l.y += dt * 900;

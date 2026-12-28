@@ -1,10 +1,38 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A drawing that is made again many times a second: flat shapes of powder and lines of flour, gathered first and poured at one go.
 import * as T from '../kit/three.min.js';
-import { strip } from '../floor/flour.js';
+import { stroke } from '../floor/flour.js';
 import { flour } from '../stage.js';
 import { WHITE } from '../page.js';
 
+// A sketch is stamped into the floor immediately. One pair of attributes
+// therefore serves both bodies and the ring, however often they move.
+let triangles;
+function sheetFor({ v, c }) {
+  const n = v.length / 2;
+  if (!triangles || n > triangles.attributes.position.count) {
+    triangles?.dispose();
+    triangles = new T.BufferGeometry();
+    triangles.boundingSphere = new T.Sphere();
+    const size = 2 ** Math.ceil(Math.log2(Math.max(256, n)));
+    for (const [key, k] of [
+      ['position', 2],
+      ['color', 3],
+    ]) {
+      const attr = new T.BufferAttribute(new Float32Array(size * k), k);
+      triangles.setAttribute(key, attr.setUsage(T.DynamicDrawUsage));
+    }
+  }
+  const { position, color } = triangles.attributes;
+  position.array.set(v);
+  color.array.set(c);
+  for (const a of [position, color]) {
+    a.clearUpdateRanges();
+    a.addUpdateRange(0, n * a.itemSize);
+    a.needsUpdate = true;
+  }
+  return triangles;
+}
 export class Sketch {
   constructor() {
     this.box = null; // what the last drawing covered, in metres
@@ -28,7 +56,7 @@ export class Sketch {
     for (let i = 0, n = pts.length; i < n; i += 2) {
       const j = (i + 2) % n;
       last.v.push(mid[0], mid[1], pts[i], pts[i + 1], pts[j], pts[j + 1]);
-      last.c.push(...c, ...c, ...c);
+      last.c.push(c[0], c[1], c[2], c[0], c[1], c[2], c[0], c[1], c[2]);
       this.#reach(pts[i], pts[i + 1]);
     }
   }
@@ -42,17 +70,13 @@ export class Sketch {
     flour.only = sheet;
     for (const j of this.jobs) {
       if (j.v) {
-        const g = new T.BufferGeometry();
-        g.setAttribute('position', new T.BufferAttribute(new Float32Array(j.v), 2));
-        g.setAttribute('color', new T.BufferAttribute(new Float32Array(j.c), 3));
-        g.boundingSphere = new T.Sphere();
-        flour.clearShape(g, this.now);
-        for (let i = 0; i < 2; i++) flour.shape(g, this.now, 0.985); // twice, so that no stone shines through
-        g.dispose();
+        const g = sheetFor(j),
+          n = j.v.length / 2;
+        flour.clearShape(g, this.now, n);
+        for (let i = 0; i < 2; i++) flour.tint(g, 0, n, this.now, 0.985);
       } else {
-        const s = strip(j.p);
+        const s = stroke(j.p);
         flour.run(s.g, 0, s.n - 1, s.box, { w: j.w, seed: j.seed, c: j.col });
-        s.g.dispose();
       }
     }
     flour.only = null;

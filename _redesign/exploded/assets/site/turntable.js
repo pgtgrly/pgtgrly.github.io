@@ -1,17 +1,17 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The letter disc has two sides. The front spells the featured app's word; the other side is enamelled with the picture of whichever app is being shown.
+// The letter disc has two sides. The front spells the word game's tiles; the other side is enamelled with the picture of whichever app is being shown.
 import * as T from './kit/three.min.js';
 import { mix, smooth as ease, TAU } from './kit/shape.js';
 import { drawn } from './kit/geo.js';
-import { plate, round, spin } from './metal.js';
+import { plate, round, spin, teeth } from './metal.js';
 import { M, finish } from './finish.js';
 import { loops } from './marks.js';
-import { game, tiles } from './words.js';
+import { game, tiles } from './speller.js';
 import { apps } from './apps.js';
 
-const LASTS = 1.5, // seconds to turn over
+const LASTS = 0.61, // seconds to turn over
   WIDE = 9.6, // millimetres across the picture
-  MARK = 5.6, // and across the app's mark on it
+  MARK = 6.24, // and across the app's mark on it
   ENAMEL = [
     ['#c33a1c', '#5a0f0a'],
     ['#0f7a68', '#04322f'],
@@ -56,6 +56,15 @@ export const enamel = (app, n) =>
       c.arc(0, 0, r * k, 0, TAU);
       c.stroke();
     }
+    // Gold minute pips stand above a second, cross-cut ring in the enamel.
+    for (let i = 0; i < 60; i++) {
+      const a = (TAU * i) / 60,
+        r = 3.72 * k;
+      c.beginPath();
+      c.arc(r * Math.cos(a), r * Math.sin(a), k * (i % 5 ? 0.033 : 0.093), 0, TAU);
+      c.fillStyle = i % 5 ? '#e8c173' : '#fff4cf';
+      c.fill();
+    }
     c.beginPath();
     for (const L of loops(app, 1.5)) {
       L.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * MARK * k, -y * MARK * k));
@@ -67,7 +76,7 @@ export const enamel = (app, n) =>
     c.fillStyle = pale;
     c.fill('evenodd');
     c.lineJoin = 'round';
-    c.lineWidth = 0.13 * k;
+    c.lineWidth = 0.085 * k;
     c.strokeStyle = gold;
     c.stroke();
   });
@@ -90,7 +99,7 @@ export class Turntable {
         rough: 0.24,
         metal: 0,
         coat: 1,
-        map: this.picture(game ?? undefined),
+        map: this.picture(apps.app),
         shade: 0.5,
       }),
     );
@@ -113,13 +122,51 @@ export class Turntable {
       m.userData.part = disc;
       disc.mesh.add(m);
     }
+    // A pierced winding wheel takes the place of the fuse when the enamel face is showing.
+    const shell = w.fuse.bomb.mesh;
+    this.black = { geometry: shell.geometry, material: shell.material };
+    this.gear = {
+      geometry: plate(
+        teeth(22, 0.12),
+        [
+          round(0.16, 20),
+          ...Array.from({ length: 6 }, (_, i) => {
+            const a = (TAU * i) / 6;
+            return round(0.282, 28, 0.71 * Math.cos(a), 0.71 * Math.sin(a));
+          }),
+        ],
+        -0.23,
+        0.22,
+        0.055,
+      ),
+      material: M.gold(),
+    };
+    this.mount();
+  }
+  mount() {
+    const { fuse } = this.w;
+    const shell = fuse.bomb.mesh;
+    fuse.out();
+    Object.assign(shell, this.turned ? this.gear : this.black);
+    shell.children.forEach((c) => (c.visible = !this.turned));
+    if (!this.turned) fuse.fresh();
   }
   picture(app) {
     const n = Math.max(0, apps.list.indexOf(app));
-    if (!this.pictures.has(n)) this.pictures.set(n, enamel(app, n));
+    if (!this.pictures.has(n)) {
+      if (this.pictures.size >= 5) {
+        for (const [j, t] of this.pictures)
+          if (t !== this.other?.material.map) {
+            t.dispose();
+            this.pictures.delete(j);
+            break;
+          }
+      }
+      this.pictures.set(n, enamel(app, n));
+    }
     return this.pictures.get(n);
   }
-  /** Is it the featured app that is being shown? With no apps at all there is nothing else to show. */
+  /** Is the letter disc showing? With no apps at all there is nothing else to show. */
   get featured() {
     return !apps.app || apps.app === game;
   }
@@ -129,6 +176,7 @@ export class Turntable {
   }
   /** Another app has been asked for. */
   show(app, d) {
+    this.mount();
     const other = this.turned,
       from = this.a;
     // half a turn from one side to the other; from one picture to the next, half a turn as well, and nobody sees the change
@@ -163,7 +211,7 @@ export class Turntable {
     const o = p.mesh,
       { pivot } = this;
     if (p.kind === 'letters') pivot.copy(o.position);
-    const a = this.a * much;
+    const a = this.a * (this.turned ? 1 : much);
     if (!a) return;
     const x = o.position.x - pivot.x,
       z = o.position.z - pivot.z + 0.25;

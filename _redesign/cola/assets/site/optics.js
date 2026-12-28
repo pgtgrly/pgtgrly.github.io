@@ -29,7 +29,7 @@ export const TRACE = `${HEAD}${ROOM}
 in vec2 uv;out vec4 o;
 uniform vec4 uCam;uniform float uAsp,uFrame,uLens,uBase;uniform vec2 uRes;uniform vec4 uWave;
 uniform int uN;uniform vec4 uIceP[8];uniform mat3 uIceR[8];uniform vec4 uIceQ[8]; // where and how big; how turned; seed, milk, crack, word
-uniform highp sampler3D tN;uniform sampler2D tWord,tLime;uniform vec4 uLimeP;uniform mat3 uLimeR;uniform vec4 uStrA,uStrB;uniform vec4 uFlag;uniform float uFlagK,uFoamy,uFilm,uTable;uniform vec4 uPour;
+uniform highp sampler3D tN;uniform sampler2D tWord,tLime;uniform float uRows;uniform vec4 uLimeP;uniform mat3 uLimeR;uniform vec4 uStrA,uStrB;uniform vec4 uFlag;uniform float uFlagK,uFoamy,uFilm,uTable;uniform vec4 uPour;
 float n3(vec3 p){return texture(tN,p).r;}
 float s3(vec3 p){return texture(tN,p).g;}
 const float DRY=.325;
@@ -65,7 +65,7 @@ vec3 follow(vec3 O,vec3 D,float jit){far=-1.;
     float m=(smoothstep(.62,.0,r)*(.12+.75*smoothstep(.35,.85,fleck))+smoothstep(.55,.85,trail)*smoothstep(1.0,.45,r)*smoothstep(.12,.4,r)*.035)*Q.y;float al=1.-exp(-m*len/4.*7.);L+=T*al*near*(1.75+.6*u.y);T*=1.-al*vec3(.86,.88,.90);}
    for(int j=0;j<2;j++){float amt=Q.z-float(j);if(amt<=0.)continue;vec3 n=normalize(vec3(h11(Q.x+float(j)*3.1)-.5,h11(Q.x+float(j)*5.7)-.5,h11(Q.x+float(j)*8.3)-.2));vec3 lo=a,ld=s;float w=n3(a*.5+Q.x)*.0;float tt=(-.12+.3*h11(Q.x+float(j)*9.)-dot(lo,n))/dot(ld,n);if(tt>0.&&tt<1.){vec3 q=lo+ld*tt;float e=n3(q*.42+Q.x*1.7),rr=length(q-n*.2);float f=smoothstep(.0,.05,sat(amt)*1.3-rr+(e-.5)*1.1);float ribs=.5+.5*sin(rr*21.+e*17.);vec3 nn=R*normalize(n+vec3(e-.5,ribs*.3-.15,.2)*.7);float g=f*(.10+.26*pow(ribs,5.)*smoothstep(.48,.85,e)+.3*pow(1.-abs(dot(normalize(ld),n)),2.));L+=T*g*(room(reflect(d,nn))*.9+near*.35);T*=1.-g*.75;}}
    if(Q.w>0.){float slot=floor(Q.w),amt=fract(Q.w)*1.0101;bool tile=slot>1.5;float zt=((tile?.34:.30)-a.z)/s.z;vec3 q=a+s*zt;
-    if(zt>0.&&zt<1.){vec2 w=vec2(q.x,q.y/.98)*(tile?.5:.5)+.5;float m=textureLod(tWord,vec2((w.x+slot-1.)*.125,1.-w.y),0.).r;
+    if(zt>0.&&zt<1.){vec2 w=vec2(q.x,q.y/.98)*.5+.5;float m=textureLod(tWord,(vec2(mod(slot-1.,8.),floor((slot-1.)*.125))+clamp(vec2(w.x,1.-w.y),.001,.999))/vec2(8.,uRows),0.).r;
      if(tile){bool gold=slot>4.5;vec3 ink=vec3(.012,.030,.105),body=gold?vec3(1.,.66,.13):vec3(.60,.86,1.);float r=max(abs(q.x),abs(q.y));float sl=smoothstep(.93,.60,r)*(.80+.16*n3(vec3(q.xy*1.7,Q.x)))*amt;float li=1.02+.42*q.y;vec3 fc=mix(body*li*1.25,ink*2.,m);sl=max(sl,m*amt);L+=T*sl*fc*uSun.z*.52;T*=1.-sl;T*=exp(-(1.-body)*.5*amt);}
      else{float f=.80+.45*n3(vec3(q.xy*3.6,.3));float g=sat(m*f)*amt;L+=T*g*near*1.12*(.82+.22*q.y);T*=1.-g*.97;}}}
   } else if(wet){T*=exp(-uSig*t);soak+=t;}

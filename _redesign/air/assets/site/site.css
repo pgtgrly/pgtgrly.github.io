@@ -127,7 +127,7 @@ html,
   padding: 0.55em 0.95em;
   min-height: 2.6em;
 }
-.front button:hover,
+.front button:where(:not(.apps-nav > *)):hover,
 .front button[aria-pressed='true'] {
   background: var(--ink);
   color: var(--bg);

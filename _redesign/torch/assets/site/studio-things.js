@@ -33,7 +33,7 @@ export function lettered(look, text, size, { small, room }) {
         c.font = font(size * 0.86 * px);
         c.lineJoin = 'round';
         c.strokeStyle = '#f00';
-        c.lineWidth = size * 0.05 * px;
+        c.lineWidth = size * 0.069 * px;
         c.fillText(letter, 0, 0);
         c.strokeText(letter, 0, 0);
         c.restore();
@@ -42,11 +42,23 @@ export function lettered(look, text, size, { small, room }) {
       for (let i = 1; i < n; i++) c.fillRect(i * size - 0.0045, 0, 0.009, h);
       return w;
     },
-    { seed: 61, kept: 1, gold: 1, soot: 0, deep: 0.0105 },
+    { seed: 61, kept: 1, gold: 1, soot: 0, deep: 0.0085 },
     { first: 160, full: small ? 420 : 560, room },
   );
   const group = new T.Group();
-  const face = panel(s, { origin: [0, 0, 0], across: [1, 0, 0], up: [0, 1, 0], small, relief: 0.03 });
+  const face = panel(s, {
+    origin: [0, 0, 0],
+    across: [1, 0, 0],
+    up: [0, 1, 0],
+    small,
+    relief: 0.03,
+    // A line of fire runs through the gilding as the flame passes.
+    extra: {
+      end: `float innerEdge=smoothstep(.0025,.007,-s.x);
+        float edgeFire=.19*innerEdge+leaf*(.30+.44*exp(-12.*abs(P.x-uTorch.x)));
+        o+=vec3(1.,.63,.22)*edgeFire*smoothstep(0.,.45,uFire.r);`,
+    },
+  });
   const blocks = solid(
     merge(
       Array.from({ length: n }, (_, i) => stone(i * size + 0.004, 0, -0.2, size - 0.008, h, 0.198, STONE)),

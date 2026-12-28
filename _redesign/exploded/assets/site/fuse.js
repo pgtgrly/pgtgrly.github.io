@@ -37,7 +37,7 @@ export class Fuse {
     this.star.material = this.cold;
   }
   light() {
-    if (this.burning >= 0) return;
+    if (this.w.turntable.turned || this.burning >= 0) return;
     this.fresh();
     this.burning = 0;
   }
@@ -47,7 +47,8 @@ export class Fuse {
   }
   step(dt) {
     const { w } = this;
-    if (this.since > AGAIN && !this.star.visible && this.burning < 0 && !w.pick) this.fresh();
+    if (!w.turntable.turned && this.since > AGAIN && !this.star.visible && this.burning < 0 && !w.pick)
+      this.fresh();
     if (this.burning >= 0) {
       this.burning += dt;
       if (this.burning > CATCHES) this.fizzle();

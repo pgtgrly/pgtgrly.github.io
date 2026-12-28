@@ -71,7 +71,12 @@ w.need = (P) => {
 function view() {
   w.vw = canvas.clientWidth || innerWidth;
   w.vh = canvas.clientHeight || innerHeight;
-  light.size(w.vw, w.vh, Math.min(devicePixelRatio || 1, innerWidth < 800 ? 2 : 1.6) * scale);
+  const density = Math.min(
+    devicePixelRatio || 1,
+    innerWidth < 800 ? 2 : 1.6,
+    Math.sqrt(3.2e6 / (w.vw * w.vh)),
+  );
+  light.size(w.vw, w.vh, density * scale);
   w.hx = light.half[0];
   w.phone = w.vw < PHONE;
 }
@@ -95,13 +100,14 @@ function room(i) {
     u = (px) => ((px / w.vw) * 2 - 1) * w.hx;
   if (w.phone || on('wide')) {
     const rest = parseFloat(getComputedStyle(b).top) + b.offsetHeight + 24;
+    const lower = sections[i].dataset.act === 'studio' ? -1.8 : -1.35;
     return {
       x0: -w.hx,
       x1: w.hx,
       cx: 0,
       w: w.hx * 2,
       k: clamp((w.hx * 2) / 9.2, 0.5, 1),
-      top: on('wide') && !w.phone ? 4.2 : Math.max(-1.35, 5 - (rest / w.vh) * 10),
+      top: on('wide') && !w.phone ? 4.2 : Math.max(lower, 5 - (rest / w.vh) * 10),
       wide: on('wide'),
     };
   }
@@ -244,6 +250,16 @@ function slides() {
   );
 }
 function perform() {
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  let prepared = -1,
+    pending = false;
+  const prepare = () => {
+    pending = false;
+    if (document.hidden) return;
+    prepared = now;
+    const next = acts[now + 1];
+    if (next && !next.made) rehearse(next);
+  };
   let last = performance.now(),
     late = 0; // how long the pictures have been too slow
   const next = (t) => {
@@ -253,6 +269,11 @@ function perform() {
     if (document.hidden) return;
     go(where());
     paint(clamp(took, 0.001, LONGEST));
+    // Cut only the next cast during a quiet moment at this act.
+    if (change >= 1 && prepared !== now && !pending && acts[now].t > 0.8) {
+      pending = true;
+      idle(prepare);
+    }
     if (took > 1.5) return;
     late = took > SLOW ? late + took : Math.max(0, late - took * 0.5);
     if (late > 1.5 && scale > COARSEST) {
@@ -263,15 +284,6 @@ function perform() {
     }
   };
   requestAnimationFrame(next);
-  // cut the leather for the later acts while nobody is waiting
-  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200)),
-    prepare = () => {
-      const A = acts.find((a) => !a.made);
-      if (!A) return;
-      rehearse(A);
-      idle(prepare);
-    };
-  setTimeout(() => idle(prepare), 1500);
 }
 
 async function begin() {
@@ -299,12 +311,12 @@ async function begin() {
     act: () => acts[now],
     wake: () => still && requestAnimationFrame(() => paint(0.03)),
   });
-  apps.on((news) => {
-    requestAnimationFrame(resized);
-    acts.forEach((A) => A.made && A.show?.(w, A.made, news));
-    if (!still) return;
-    for (let i = 0; i < 60; i++) advance(LONGEST);
-    paint(0);
+  apps.onFrame((news) => {
+    const act = acts[now];
+    if (!act?.show || !act.made) return;
+    // The cards are stacked in a common slot. Only the cast changes.
+    act.show(w, act.made, news);
+    if (still || PIN) paint(0.02);
   });
   addEventListener('resize', resized);
   canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));

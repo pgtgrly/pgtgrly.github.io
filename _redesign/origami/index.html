@@ -68,7 +68,7 @@ layout: null
       {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
         <p>{{ game.intro }} {{ game_line }}</p>
         <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      {% if game_now %}<p class="go live" data-featured><button type="button" data-act="bang">Set it off</button></p>{% endif %}
+      {% if spell_now %}<p class="go live" data-speller><button type="button" data-act="bang">Set it off</button></p>{% endif %}
     </div>
   </div></div>{% endif %}
   </section>

@@ -52,6 +52,7 @@ export class Light {
       magFilter: T.LinearFilter,
     });
     this.sh = new T.WebGLRenderTarget(1024, 1024, {
+      format: T.RedFormat, // only the depth attachment is sampled
       depthTexture: new T.DepthTexture(1024, 1024, T.UnsignedIntType),
     });
     this.sh.depthTexture.minFilter = this.sh.depthTexture.magFilter = T.NearestFilter;

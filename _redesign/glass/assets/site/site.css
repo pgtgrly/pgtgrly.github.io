@@ -917,3 +917,6 @@ html:not(.lit) .slab li a {
     pointer-events: none;
   }
 }
+:root:not([data-showing-speller]) .slab .text .fuse {
+  display: none;
+}

@@ -149,6 +149,92 @@ html:not(.js) [data-fuse] {
 .calm [data-map] {
   display: none;
 }
+/* Keep the controls with the print on the quiet album. The deck
+   remains fixed, so leave room above it when a reader jumps to a link. */
+html.calm {
+  scroll-padding-bottom: 5rem;
+}
+.calm #studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  line-height: 1.42;
+}
+.calm #studio h2 {
+  margin: 0;
+  font-size: clamp(20px, 5.55vw, 28px);
+}
+.calm #studio :is(.motto, .go, .when) {
+  margin: 0;
+}
+.calm #studio :is(.go, .when) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.calm #studio .apps {
+  margin: 0;
+  padding-block: 0.7rem 0.2rem;
+  border-block: 2px solid #542c48;
+  --app-w: 0;
+}
+.calm #studio .app h3 {
+  color: #86e3c6;
+  margin-bottom: 0.24rem;
+}
+.calm #studio .apps-nav {
+  color: var(--link);
+  margin-block: 0;
+}
+.calm #studio .apps-nav .dot::before {
+  border-radius: 0;
+}
+@media (max-width: 44rem) {
+  .calm .home main {
+    padding-inline: 0.7rem;
+  }
+  .calm .home .stop {
+    padding: 1rem;
+  }
+  .calm .home .shot {
+    width: calc(100% + 2rem);
+    margin: -1rem -1rem 0.75rem;
+  }
+  .calm #studio .motto + p,
+  .calm #studio .go {
+    order: 1;
+    margin: 0;
+  }
+  .calm .top {
+    padding-inline: 0.7rem;
+    gap: 0 0.7rem;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 44.01rem) {
+  .calm #studio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.6rem;
+  }
+  .calm #studio .shot {
+    grid-column: 1 / -1;
+    max-height: min(45svh, 30rem);
+    object-fit: contain;
+    background: #170f21;
+    margin-bottom: 0.3rem;
+  }
+  .calm #studio .apps {
+    grid-area: 2 / 2 / span 4;
+    align-self: center;
+    padding: 0 0 0 1.5rem;
+    border: 0;
+    border-left: 2px solid #542c48;
+  }
+  .calm #studio > :is(h2, p) {
+    grid-column: 1;
+  }
+}
 /* ---- in the level ---- */
 .ready {
   scrollbar-color: #5a3a66 #1a0e24;

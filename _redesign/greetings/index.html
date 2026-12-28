@@ -47,8 +47,8 @@ layout: null
 <div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }} {{ game.text }}</p><p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>
 {%- endfor %}
 {% include apps-end.html %}
-<p class="go" data-featured><button type="button" data-fuse>Play with the bomb</button><span class="vh" role="status" data-says></span></p>
-<p class="aside look">Fresh popcorn, sold by the letter.</p></div></div>{% endif %}
+{% if spell_now %}<p class="go" data-speller><button type="button" data-fuse>Play with the bomb</button><span class="vh" role="status" data-says></span></p>{% endif %}
+<p class="aside look">Fresh popcorn.{% if spell_now %}<span data-speller> Sold by the letter.</span>{% endif %}</p></div></div>{% endif %}
 </section>
 <section class="stop" data-stop="writing" id="writing" aria-labelledby="h-writing">
 <div class="sheet"><h2 id="h-writing">Writing</h2>

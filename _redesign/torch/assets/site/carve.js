@@ -75,6 +75,19 @@ vec4 near(sampler2D t,vec2 u){vec4 s=texture2D(t,u)*4.;for(int i=0;i<8;i++){floa
 float crack(vec2 p,float w){float n=fb(p*.55+uSeed)-.5+(fb(p*7.)-.5)*.05;return smoothstep(w,0.,abs(n))*smoothstep(.52,.62,fb(p*.4+uSeed*2.+9.));}
 `;
 /* The stone itself. care: x, y, width, height of a part that the years have been kind to */
+// The same three finishing passes recur on every wall. Retain shaders, never the temporary canvases.
+const passes = new WeakMap();
+function brush(look, source, u) {
+  if (!passes.has(look)) passes.set(look, new Map());
+  const saved = passes.get(look);
+  if (!saved.has(source)) saved.set(source, look.mat(source, {}));
+  const m = saved.get(source);
+  // Three holds this uniform table after linking. Point its entries to
+  // the new pigment and depth maps, leaving the table itself in place.
+  Object.assign(m.uniforms, u);
+  m.uniformsNeedUpdate = true;
+  return m;
+}
 export function bake(
   look,
   wall,
@@ -143,7 +156,8 @@ export function bake(
   const lost = `vec2 m=vUv*uM;vec2 c0=(m-uCare.xy)/max(uCare.zw,.01);float kind=uCare.z>0.?smoothstep(-.06,.06,min(min(c0.x,1.-c0.x)*uCare.z,min(c0.y,1.-c0.y)*uCare.w)):0.;
 float gone=smoothstep(.0,.014,fb(m*1.35+uSeed*7.)+.1*(fb(m*11.)-.5)-.665-.12*max(kind,uKept)+.05*smoothstep(.5,0.,m.y));float ck=max(max(crack(m,.0045),crack(m*1.9+31.,.004)*.7),craze(m)*.55);`;
   look.blit(
-    look.mat(
+    brush(
+      look,
       `${BAKE}void main(){${lost}vec4 c=near(tCut,vUv),b=soft(vUv,.011);float d=near(tFar,vUv).r*${REACH};
 float body=smoothstep(.12,.88,c.g);float h=-${sunk}*body+${sunk}*.8*smoothstep(.45,1.,b.g)*body-.0035*c.b;
 float edge=.0035*(vn(m*38.)-.5)+.002*(vn(m*90.)-.5);float dd=max(d-max(edge,0.),0.);float v=min(dd*1.05,${deep}+.004*(fb(m*9.)-.5));v+=.0016*(vn(vec2(m.x*34.+m.y*21.,m.y*30.-m.x*18.))-.5)*smoothstep(0.,.01,dd);h-=v;
@@ -155,7 +169,8 @@ if(uSand>0.){float e=min(m.y,uM.y-m.y),lie=uSand*smoothstep(-.12,.16,fb(m*1.7+uS
     rough,
   );
   look.blit(
-    look.mat(
+    brush(
+      look,
       `uniform sampler2D tH;uniform vec2 uM,uPx;float H(vec2 o){return texture2D(tH,vUv+o*uPx).x;}
 void main(){vec2 s=1./(uM*uPx);float h=H(vec2(0));vec2 g=vec2(H(vec2(1,0))-H(vec2(-1,0)),H(vec2(0,1))-H(vec2(0,-1)))*.5*s;vec3 n=normalize(vec3(-g,1.));float o=0.;for(int i=0;i<20;i++){float a=float(i)*2.4,r=1.5+float(i)*1.3;o+=clamp((H(vec2(cos(a),sin(a))*r)-h)*s.x/r,0.,1.2);}gl_FragColor=vec4(h,n.xy,clamp(1.-o/20.*1.25,0.,1.));}`,
       u,
@@ -163,7 +178,8 @@ void main(){vec2 s=1./(uM*uPx);float h=H(vec2(0));vec2 g=vec2(H(vec2(1,0))-H(vec
     shape,
   );
   look.blit(
-    look.mat(
+    brush(
+      look,
       `${BAKE}uniform sampler2D tH;void main(){vec2 m=vUv*uM;float kind=uCare.z>0.?smoothstep(-.06,.06,min(min((m.x-uCare.x)/max(uCare.z,.01),1.-(m.x-uCare.x)/max(uCare.z,.01))*uCare.z,min((m.y-uCare.y)/max(uCare.w,.01),1.-(m.y-uCare.y)/max(uCare.w,.01))*uCare.w)):0.;vec4 t=texture2D(tH,vUv),d=texture2D(tDye,vUv);float dp=t.w,gone=t.y;
 float a=fb(m*1.1+uSeed*3.),b=fb(m*6.+uSeed),e=fb(m*31.);vec3 plaster=mix(vec3(.60,.475,.315),vec3(.74,.62,.44),a)*(.82+.36*b)*(.93+.14*e),rock=mix(vec3(.50,.385,.25),vec3(.66,.53,.36),b)*(.8+.4*e);
 vec3 c=mix(plaster,plaster*vec3(.62,.5,.4),smoothstep(.55,.8,fb(m*.8+20.))*.55);
@@ -177,6 +193,7 @@ gl_FragColor=vec4(sqrt(clamp(c,0.,1.)),leaf);}`,
   );
   look.r.setRenderTarget(null);
   for (const t of [cut, dye, far, rough]) t.dispose();
+  u.tCut.value = u.tDye.value = u.tFar.value = u.tH.value = null;
   wall.cut.canvas.width = wall.dye.canvas.width = 1;
   return { shape, colour, w, h };
 }
@@ -184,26 +201,60 @@ gl_FragColor=vec4(sqrt(clamp(c,0.,1.)),leaf);}`,
 /* A wall is worked twice: roughly and at once, so there is something to see, then again in full when there is a quiet moment.
    draw(scale) gives a Wall. first, full: pixels to the metre. What comes back stays the same object; the pictures in it get better. */
 const waiting = [];
-export function sheet(look, draw, how = {}, { first = 90, full = 260, room = 0 } = {}) {
+const walls = new Map();
+function release(pic) {
+  pic.shape.dispose();
+  pic.colour.dispose();
+}
+function put(job, pic) {
+  job.out.shape.value = pic.shape.texture;
+  job.out.colour.value = pic.colour.texture;
+  job.now = pic;
+}
+// Keep the full carvings here and in the room we just came from.
+// The smaller print stays on the wall elsewhere, ready to walk back into.
+export function keepRooms(here, previous) {
+  for (const job of walls.values()) {
+    if (!job.small || job.room === here || job.room === previous) continue;
+    release(job.now);
+    put(job, job.small);
+    job.small = null;
+    waiting.push(job);
+  }
+}
+export function releaseSheets() {
+  for (let i = waiting.length - 1; i >= 0; i--) if (!waiting[i].shared) waiting.splice(i, 1);
+  for (const [out, job] of walls) {
+    if (job.shared) continue;
+    release(job.now);
+    if (job.small) release(job.small);
+    walls.delete(out);
+  }
+}
+export function sheet(look, draw, how = {}, { first = 90, full = 260, room = 0, shared = false } = {}) {
   const make = (k) => bake(look, draw(k), how);
-  let now = make(first);
+  const now = make(first);
   const out = {
     shape: { value: now.shape.texture },
     colour: { value: now.colour.texture },
     w: now.w,
     h: now.h,
   };
-  waiting.push({
-    room,
-    go() {
-      const better = make(full);
-      out.shape.value = better.shape.texture;
-      out.colour.value = better.colour.texture;
-      now.shape.dispose();
-      now.colour.dispose();
-      now = better;
-    },
-  });
+  const job = { out, now, room, shared };
+  walls.set(out, job);
+  const cap = Math.min(innerWidth, innerHeight) < 600 ? 940000 : 1880000;
+  const detail = Math.min(full, Math.floor(Math.sqrt(cap / (out.w * out.h))));
+  if (detail <= first) return out;
+  job.go = () => {
+    const better = make(detail);
+    // Common stone spans the walk. Don't keep two copies of little
+    // panels or of the floor, ceiling and doorways shared by every room.
+    if (shared || detail < first * 1.45 || out.w * out.h * detail * detail < 65000) release(job.now);
+    else job.small = job.now;
+    put(job, better);
+    if (!job.small) job.go = null;
+  };
+  waiting.push(job);
   return out;
 }
 /* one wall, in full: the ones in this room first. false when there is nothing left to do */

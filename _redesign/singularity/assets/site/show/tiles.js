@@ -5,7 +5,7 @@ import { clamp, mix, smooth } from '../kit/shape.js';
 import { KIND } from '../glsl/things.js';
 import { CELLS } from '../space/letters.js';
 import { arc, orbit, polar, sized } from '../space/sight.js';
-import { tiles } from '../words.js';
+import { tiles } from '../speller.js';
 
 export const TAKEN = 19; // seconds after the bomb was let go
 const EACH = 0.8;

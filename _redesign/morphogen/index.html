@@ -33,11 +33,11 @@ layout: null
   <div class="copy">
     <p class="lede">{{ s.line | join: "<br>" }}</p>
     <p>{{ s.about }} {{ cast_line }}</p>
-    <p class="go"><button class="fuse moves" type="button"{% if game %} data-featured{% endif %}>Light the fuse</button> <a href="{{ s.url }}">{{ site.data.things.say.studio }}</a></p>
+    <p class="go"><button class="fuse moves" type="button" data-speller>Light the fuse</button> <a href="{{ s.url }}">{{ site.data.things.say.studio }}</a></p>
     <p class="after aside look moves" role="status"></p>
   </div>
   <div class="pool" data-cast="boxfish flounder botch fetch">
-    {% if game_later %}{% assign spelt = game_later | split: "" %}<p class="five" aria-hidden="true">{% for c in spelt %}<b>{{ c }}</b>{% endfor %}</p>{% endif %}
+    {% if spell_later %}{% assign spelt = spell_later | split: "" %}<p class="five" data-speller aria-hidden="true">{% for c in spelt %}<b>{{ c }}</b>{% endfor %}</p>{% endif %}
     {% if game %}<div class="copy">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="lede">{{ game_line }}</p>
       <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}

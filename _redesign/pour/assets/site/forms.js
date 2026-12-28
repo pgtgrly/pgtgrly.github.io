@@ -2,7 +2,8 @@
 // What is hidden. Each stop has a word cut from thick letters and something standing under it, written as distances.
 // Nothing here is ever drawn: the liquid finds it.
 import { write, ink } from './kit/strokes.js';
-import { before, after } from './words.js';
+import wordsData, { after } from './speller.js';
+import { draw } from './marks.js';
 import { CREW } from './kit/mascot-sdf.js';
 const G = `uniform vec4 uFl;
 float ro(vec3 q,vec3 b,float r){q=abs(q)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -78,18 +79,52 @@ float K(vec3 p){return p.y>uAt.y+.62?1.:(p.x-uAt.x>.36?3.:2.);}`,
       words: [{ x: 0, y: 0.84, w: 2.36, h: 0.62, sel: '#h-work', bold: 0.145 }],
     }),
   },
-  // the studio's mark in the round: a cracked bomb on its disc, with an asterisk for a spark. Five letters, and Botch at the end of the row
+  // The studio casts its pictures in relief. A word game has a rack of letter moulds instead.
   studio: {
-    glsl: `uniform vec3 uAt,uRow;
+    glsl: `uniform vec3 uAt,uRow,uRack;
 float star(vec2 p){float d=9.;for(int i=0;i<3;i++){float a=float(i)*1.0472;vec2 q=rot(a)*p;d=min(d,length(vec2(q.x,max(abs(q.y)-.085,0.)))-.026);}return d;}
 float bombs(vec3 q){float d=disc(q-vec3(0.,0.,-.20),.60,.05,.03);d=min(d,hoop(q-vec3(0.,0.,-.15),.585,.045));vec3 c=q-vec3(-.06,-.08,.06);float b=length(c)-.375;
 b=smax(b,-(cap(c,vec3(-.02,.40,.36),vec3(.03,.18,.40),.018)),.01);b=smax(b,-(cap(c,vec3(.03,.18,.40),vec3(-.10,.07,.42),.018)),.01);b=smax(b,-(cap(c,vec3(-.10,.07,.42),vec3(.02,-.10,.42),.016)),.01);
 b=smax(b,-(length(c-vec3(-.17,.10,.335))-.052),.012);b=smax(b,-(length(c-vec3(.17,.10,.335))-.052),.012);b=smax(b,-(cap(c,vec3(-.13,-.14,.345),vec3(0.,-.19,.37),.022)),.01);b=smax(b,-(cap(c,vec3(0.,-.19,.37),vec3(.14,-.13,.345),.022)),.01);
 vec3 n=normalize(vec3(.5,.86,.06));b=min(b,cap(c,n*.36,n*.44,.105)-.012);b=min(b,cap(c,n*.44,vec3(.33,.52,.05),.030));b=min(b,cap(c,vec3(.33,.52,.05),vec3(.44,.545,.07),.028));vec3 s=c-vec3(.53,.52,.12);b=min(b,length(vec2(max(star(s.xy),0.),max(abs(s.z)-.02,0.)))+min(star(s.xy),0.)*.0-.014);return min(d,b);}
 ${CREW}
-float F(vec3 p){float d=word(p,.12,.028);d=min(d,bombs(p-uAt));vec3 t=p-uRow;float i=clamp(floor(t.x/.43+.5),-2.,2.);vec3 r=vec3(t.x-i*.43,t.yz);float b=ro(r,vec3(.198,.205,.17),.035);float g=flat2(p.xy);b=max(b,-max(g,-(r.z-.142)));b=min(b,length(vec2(max(g+.012,0.),max(abs(r.z-.16)-.028,0.)))-.012);d=min(d,b);
-return min(d,bot((p-uRow-vec3(.645,.205,0.))/.58,vec4(2.1,.25,0.,0.)).x*.58);}
-float K(vec3 p){vec3 t=p-uRow;if(t.y<.215&&abs(t.x)<1.1)return t.x<.215?4.:5.;if(abs(t.x-.645)<.3&&t.y<.9&&t.y>.2)return 6.;return 3.;}`,
+// Cut a bezel and leave the two bars proud of the recess. The cast
+// carries their faces in the same red as everything else in this room.
+float castBot(vec3 p,vec4 pose){
+ float d=bot(p,pose).x;
+ d=smax(d,-ro(p-vec3(0.,.74,.28),vec3(.28,.175,.055),.04),.012);
+ vec3 e=vec3(abs(p.x)-.12,p.y-.74,p.z-.245);
+ return min(d,cap(e,vec3(0.,-.055,0.),vec3(0.,.055,0.),.035));
+}
+float castDog(vec3 p,float wag){
+ float d=dog(p,wag).x;
+ d=smax(d,-ro(p-vec3(0.,.827,.3),vec3(.15,.09,.059),.031),.008);
+ vec3 e=vec3(abs(p.x)-.069,p.y-.835,p.z-.261);
+ return min(d,cap(e,vec3(0.,-.026,0.),vec3(0.,.026,0.),.024));
+}
+float F(vec3 p){
+ vec3 t=p-uRow;
+ if(uRack.x<.5){
+  float d=9.; // the changing emblem is sampled directly, only the two figures need a solid here
+  d=min(d,castBot((t-vec3(.85,-.09,-.045))/.69,vec4(.1,2.48,.2,0.))*.69);
+  d=min(d,castDog((t-vec3(-.87,-.09,-.06))/.68,.72)*.68);
+  return d;
+ }
+ float d=bombs(p-uAt),stepX=uRack.z;
+ float side=(uRack.x-1.)*.5,i=clamp(floor(t.x/stepX+side+.5),0.,uRack.x-1.)-side;
+ vec3 r=vec3(t.x-i*stepX,t.yz);float b=ro(r,vec3(.46*stepX,.205,.17),.035);
+ float g=flat2(p.xy);b=max(b,-max(g,-(r.z-.142)));b=min(b,length(vec2(max(g+.012,0.),max(abs(r.z-.16)-.028,0.)))-.012);
+ d=min(d,b);
+ d=min(d,castDog((t-vec3(.98,.205,-.08))/.41,.8)*.41);
+ return min(d,castBot((t-vec3(.63,.205,0.))/.58,vec4(2.1,.25,0.,0.))*.58);
+}
+float K(vec3 p){
+ vec3 t=p-uRow;
+ if(uRack.x<.5) return abs(t.x)>.62&&t.y<.75?6.:3.;
+ if(t.y<.215&&abs(t.x)<1.1)return t.x<(uRack.y-uRack.x*.5)*uRack.z?4.:5.;
+ if(t.x>.32&&t.y<.94&&t.y>.2)return 6.;
+ return 3.;
+}`,
     wide: one({
       at: [0.22, 0.02, 0],
       row: [0.64, -0.885, 0.2],
@@ -243,7 +278,7 @@ export const glsl = (k) => G + FORMS[k].glsl;
 const words = (w, k) => {
   const s =
     k === 'name'
-      ? ['PRANAV', 'GARG'][w.line]
+      ? wordsData.name.toUpperCase().split(/\s+/)[w.line]
       : (document.querySelector(w.sel)?.dataset.word || document.querySelector(w.sel)?.textContent || '')
           .trim()
           .replace(/[^A-Za-z0-9 .\-+/:'!&]/g, (c) => c.normalize('NFD')[0]);
@@ -257,9 +292,9 @@ const words = (w, k) => {
         ['', ''],
       )[w.part] || ' ';
 };
-export function letters(k, F) {
+export function letters(k, F, app, rack) {
   const [bx, by, , hx, hy] = F.box,
-    W = 1024,
+    W = F.tiles && !rack[0] ? 384 : 1024,
     H = Math.round((W * hy) / hx),
     c = document.createElement('canvas');
   c.width = W;
@@ -281,10 +316,22 @@ export function letters(k, F) {
       best = w.h * 1.02 * n;
     put(s, w.x, w.y, Math.min(w.w, best), w.h, w.bold);
   }
-  if (F.tiles)
-    [...(after.length > 5 ? before : after)].forEach((s, i) =>
-      put(s, F.row[0] + (i - 2) * 0.43, F.row[1], 0.235, 0.265, 0.24),
-    );
+  if (F.tiles) {
+    if (rack[0]) {
+      const [n, , pitch] = rack;
+      [...after].forEach((s, i) =>
+        put(s, F.row[0] + (i - (n - 1) * 0.5) * pitch, F.row[1], pitch * 0.56, 0.265, 0.24),
+      );
+    } else if (app) {
+      x.fillStyle = '#fff';
+      draw(x, app, X(F.row[0]), Y(-0.07), S * 1.55);
+    } else {
+      x.beginPath();
+      x.arc(X(F.row[0]), Y(0.1), S * 0.46, 0, Math.PI * 2);
+      x.lineWidth = S * 0.087;
+      x.stroke();
+    }
+  }
   const a = x.getImageData(0, 0, W, H).data,
     n = W * H,
     inn = new Float32Array(n),
@@ -296,9 +343,9 @@ export function letters(k, F) {
   }
   edt(inn, W, H);
   edt(out, W, H);
-  const d = new Float32Array(n);
-  for (let i = 0; i < n; i++) d[i] = (Math.sqrt(out[i]) - Math.sqrt(inn[i])) / S;
-  return { d, W, H, rect: [bx - hx, by + hy, 2 * hx, 2 * hy] };
+  for (let i = 0; i < n; i++) out[i] = (Math.sqrt(out[i]) - Math.sqrt(inn[i])) / S;
+  c.width = c.height = 1;
+  return { d: out, W, H, rect: [bx - hx, by + hy, 2 * hx, 2 * hy] };
 }
 function edt(g, W, H) {
   const N = Math.max(W, H),

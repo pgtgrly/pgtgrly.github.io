@@ -2,7 +2,7 @@
 // One frame after another. First the plate, seen from above; then it tips up, and the walk through it begins.
 import { prepared } from '../linking.js';
 import { mix } from '../kit/shape.js';
-import { after, before } from '../words.js';
+import { after, before } from '../speller.js';
 import { apps } from '../apps.js';
 import { asked, band, above, calm, canvas, pinned, scroll, still, $ } from './page.js';
 import { plate } from './plate/plate.js';
@@ -55,7 +55,7 @@ const tick = (dt) => {
     seen = stop && tilt() < 0.05;
   dogLives(dt, stop);
   robotLives(dt, seen);
-  here = seen && apps.at === 0 ? here + dt : 0;
+  here = seen && plate.word ? here + dt : 0;
   if (here > FIRST && dog.mode === 'home' && !still && !tick.done) {
     tick.done = true;
     bring();
@@ -75,18 +75,32 @@ const again = () => {
   both(0);
 };
 // without movement: the finished picture of wherever the page has been scrolled to
+let replanted = false;
 const redo = () => {
   const v = past();
   tick(0.4);
   if (v < 1) {
     const jump = move();
-    beats(24);
+    // The new print already has a complete surface. A few steps with the
+    // same total trail decay suffice to join it to the existing colony.
+    const swap = replanted && !jump;
+    beats(swap ? 6 : 24);
     if (jump) flood();
-    crawl(jump ? 60 : 14);
+    crawl(jump ? 60 : swap ? 6 : 14, swap ? 0.835 : undefined);
   }
+  replanted = false;
   if (v > 0) walk.settle(scroll(), 40);
   clear();
   both(0);
+};
+// A switch and its click arrive together. The still plate needs only one redraw.
+let queued = 0;
+const soon = () => {
+  if (queued) return;
+  queued = requestAnimationFrame(() => {
+    queued = 0;
+    redo();
+  });
 };
 const stopped = async () => {
   flood();
@@ -94,11 +108,6 @@ const stopped = async () => {
   show(0);
   if (!band) await setOut();
   redo();
-  let q = 0;
-  const soon = () => {
-    cancelAnimationFrame(q);
-    q = requestAnimationFrame(redo);
-  };
   addEventListener('scroll', soon, { passive: true });
   listen(walking);
   addEventListener('click', soon);
@@ -199,10 +208,14 @@ export const begin = async (load) => {
     clearTimeout(q);
     q = setTimeout(again, 120);
   });
-  apps.on(({ app }) => {
+  apps.onFrame(({ app }) => {
     here = 0;
+    tick.done = false;
     change(app);
-    if (still) requestAnimationFrame(redo);
+    if (still) {
+      replanted = true;
+      soon();
+    }
   });
   Object.assign(window, {
     photograph,

@@ -11,12 +11,16 @@ const plain = new T.ShaderMaterial({
     gl_Position = projectionMatrix * modelViewMatrix * p; }`,
   fragmentShader: 'void main() { gl_FragColor = vec4(1.); }',
   side: T.DoubleSide,
+  colorWrite: false,
 });
 
 export class Shade {
   constructor(size) {
     this.size = size;
     this.map = new T.WebGLRenderTarget(size, size, {
+      // Only the depth attachment is sampled. A one-channel colour
+      // attachment keeps the target renderable without a second RGBA image.
+      format: T.RedFormat,
       depthTexture: new T.DepthTexture(size, size, T.UnsignedIntType),
     });
     this.map.depthTexture.minFilter = this.map.depthTexture.magFilter = T.NearestFilter;

@@ -52,6 +52,11 @@ export class GL {
     if (!q.u) {
       if (!gl.getProgramParameter(q.p, gl.LINK_STATUS))
         throw new Error('GL_ ' + (gl.getShaderInfoLog(q.s[1]) || gl.getProgramInfoLog(q.p) || 'lost'));
+      for (const shader of q.s) {
+        gl.detachShader(q.p, shader);
+        gl.deleteShader(shader);
+      }
+      q.s = null;
       q.u = {};
       for (let i = 0, n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); i < n; i++) {
         const a = gl.getActiveUniform(q.p, i),

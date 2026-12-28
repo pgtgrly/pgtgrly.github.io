@@ -31,6 +31,7 @@ export class Page {
         li.addEventListener('focusout', () => this.#say('point', -1, name));
       });
     document.addEventListener('focusin', (e) => {
+      if (!e.target.matches(':focus-visible')) return;
       const stop = e.target.closest('.stop');
       if (stop && this.stops[this.i] !== stop) stop.scrollIntoView({ behavior: 'instant' });
     });
@@ -41,7 +42,7 @@ export class Page {
       this.#say('touch', x, y);
       this.place?.stage?.redraw();
     });
-    apps.on((change) => this.#say('other', change));
+    apps.onFrame((change) => this.#say('other', change));
   }
   // a stop that knows the word answers it
   #say(what, ...more) {

@@ -23,6 +23,7 @@ export class Show {
   t = 0;
   #time = 0; // of the letters, since the bomb was let go
   #featured = true;
+  #arrived = false; // restore the first row as soon as the word game returns
   #ringSaid = -99;
   #here = {}; // where the two are now, for whoever points at them
   /* say: makes a noise. still: nothing moves, so the bomb hangs half way and everybody is back */
@@ -49,7 +50,7 @@ export class Show {
           wide: 0.09,
           y: low + 0.1,
           x: [0.075 - asp, asp - 0.075],
-          mark: 0.16,
+          mark: 0.195,
         }
       : {
           botch: [hx - 1.13 * k, 0.46, 0.37 * k],
@@ -58,7 +59,7 @@ export class Show {
           wide: 0.14 * k,
           y: -0.685,
           x: [hx - 0.98 * k, asp - 0.24 - 0.48 * k],
-          mark: 0.33,
+          mark: 0.355,
         };
     const gap = Math.min(tall ? 0.15 : 0.2 * k, (spots.x[1] - spots.x[0]) / Math.max(1, row.length - 1));
     const middle = tall ? 0 : (spots.x[0] + spots.x[1]) / 2;
@@ -96,6 +97,7 @@ export class Show {
 
   /* ---- what can be asked of it ---- */
   drop(sx, sy) {
+    this.#arrived = false;
     const { C, L, spots } = this.scene;
     this.bomb.drop(C, L, sx ?? spots.bomb[0], sy ?? spots.bomb[1], spots.wide);
     this.#time = this.still ? 12 : 0;
@@ -109,10 +111,12 @@ export class Show {
     this.marks.show(featured ? null : app, atOnce);
     this.#featured = featured;
     if (!atOnce) this.say(featured ? 'back' : 'mark');
-    if (featured) this.drop();
-    else {
+    if (featured) {
+      this.drop();
+      this.#arrived = true;
+    } else {
       this.#time = Math.max(this.#time, TAKEN);
-      if (atOnce) this.bomb.on = false;
+      this.bomb.on = false;
     }
   }
   /* who is there on the screen: 'botch', 'fetch' or '' */
@@ -228,11 +232,11 @@ export class Show {
     const bob = add(trip.X, S.C.U1, 0.1 * Math.sin(this.t * 0.8) + 0.5 * fetch.pose.hop);
     const big = sized(S.C, S.fetch, S.spots.fetch[2]) * much * (1 + fetch.behind);
     body('fetch', mul(bob, 1 - 0.12 * pulled), big, (key) => fetch.figure(key));
-    if (this.#featured || this.#time < allGone) {
+    if (this.#featured) {
       const letters = lettersAt({
         C: S.C,
         t: this.#time,
-        first: bomb.count < 2,
+        first: this.#arrived || bomb.count < 2,
         slots: S.slots,
         trip: (ago) => fetch.way(S.C, S.fetch, this.#time - LEAVES - ago, S.swing),
         half: S.half * much,
@@ -252,18 +256,25 @@ export class Show {
     body('fetch', X, 3.8 * much * smooth(1, 0.8, Math.abs(k)), (key) => this.fetch.figure(key));
   }
   /* as the shader wants it */
+  #pack = {
+    uWhere: new Float32Array(THINGS * 4),
+    uHow: new Float32Array(THINGS * 4),
+    uIs: new Float32Array(THINGS * 4),
+  };
   tell(C, L, u, ink) {
     const list = this.list(C, L, u, ink);
-    const flat = (pick) => {
-      const a = new Float32Array(THINGS * 4);
-      list.forEach((thing, i) => a.set(pick(thing), i * 4));
-      return a;
-    };
+    const { uWhere, uHow, uIs } = this.#pack;
+    list.forEach((thing, i) => {
+      uWhere.set(thing.X, 4 * i);
+      uWhere[4 * i + 3] = thing.size;
+      uHow.set(thing.how, 4 * i);
+      uIs.set(thing.is, 4 * i);
+    });
     return {
       uCount: list.length,
-      uWhere: flat((thing) => [...thing.X, thing.size]),
-      uIs: flat((thing) => thing.is),
-      uHow: flat((thing) => thing.how),
+      uWhere,
+      uHow,
+      uIs,
       uRopes: this.line?.light ?? 0,
       ...(this.line && { uRope: this.line.points }),
     };

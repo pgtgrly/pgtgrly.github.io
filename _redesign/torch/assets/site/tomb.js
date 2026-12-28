@@ -2,7 +2,7 @@
 // The walk down. This file starts everything, keeps the clock, and draws one room at a time.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
-import { sharpen } from './carve.js';
+import { sharpen, releaseSheets, keepRooms } from './carve.js';
 import { Torch, dust } from './flame.js';
 import { Lamp } from './lamps.js';
 import { light } from './light.js';
@@ -93,9 +93,11 @@ function enter(i) {
     rooms[now].group.visible = false;
     rooms[now].leave?.({ torch, light });
   }
+  keepRooms(i, now);
   const r = room(i);
   r.group.visible = true;
   now = i;
+  idle = 0;
   story.enter(i);
   hand.point = null;
   hand.pending = false;
@@ -197,7 +199,28 @@ function size() {
   tall = innerWidth / innerHeight < 0.86;
   if (was !== tall && now >= 0) {
     // another shape of screen: other walls
-    rooms.forEach((r) => r && scene.remove(r.group));
+    rooms[now].leave?.({ torch, light });
+    const resources = new Set();
+    for (const r of rooms) {
+      if (!r) continue;
+      r.dispose?.();
+      scene.remove(r.group);
+      r.group.traverse((q) => {
+        if (q.geometry) resources.add(q.geometry);
+        if (!q.material) return;
+        const materials = Array.isArray(q.material) ? q.material : [q.material];
+        for (const m of materials) {
+          resources.add(m);
+          for (const u of Object.values(m.uniforms ?? {}))
+            if (u.value?.isCanvasTexture) resources.add(u.value);
+        }
+      });
+    }
+    // The party, grain and stone floor belong to the whole walk.
+    for (const u of Object.values(light)) resources.delete(u.value);
+    for (const resource of resources) resource.dispose();
+    releaseSheets();
+    idle = 0;
     rooms.fill(null);
     now = -1;
   }
@@ -219,14 +242,15 @@ function pace(ms) {
   slow = quick = 0;
   size();
 }
-/* work for quiet moments: finish this room, then have the next one ready, then the rest */
+// Finish the room we can see. Only prewarm the two adjoining rooms, at
+// their lower resolution, so a pause near the entrance won't build the tomb.
 let idle = 0;
 function tidy(dt) {
   idle += dt;
   if (idle < 0.5) return;
   idle = 0;
-  if (sharpen(now)) return;
-  const next = [now + 1, now - 1, ...ROOMS.keys()].find((k) => k >= 0 && k < ROOMS.length && !rooms[k]);
+  if (sharpen(now, true)) return;
+  const next = [now + 1, now - 1].find((k) => k >= 0 && k < ROOMS.length && !rooms[k]);
   if (next === undefined) idle = -1e9;
   else {
     room(next);

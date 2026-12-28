@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One picture of the glass.
 import { state } from './state.js';
+import { apps } from './apps.js';
+import { rows, PICTURES } from './pictures.js';
 import { band, root, $, canvas, clamp, smooth, G, turned } from './cola.js';
 import {
   gl,
@@ -88,7 +90,7 @@ export function aim(p) {
   }
 }
 // --- one picture
-export function render(passes = 1) {
+export function render(passes = 1, taken = 0) {
   if (!state.W || !state.now) return;
   const p = state.now,
     sun = [...p.sun, 1],
@@ -133,6 +135,7 @@ export function render(passes = 1) {
       uIceQ: iceQ,
       tN,
       tWord,
+      uRows: rows,
       tLime,
       uLimeP: [lx, ly + Math.sin(state.time * 0.6) * 0.008, lz, lr],
       uLimeR: turned(la, lb, lc + Math.sin(state.time * 0.4) * 0.04),
@@ -147,13 +150,13 @@ export function render(passes = 1) {
       uPour: [pourX(), 0.35, state.pour < 2.45 ? 0.055 * smooth(2.45 - state.pour, 0, 0.35) : 0, state.lev],
     });
     full();
-    const m = state.fresh ? 1 : passes > 1 ? 1 / (i + 1) : state.blur;
+    const m = state.fresh ? 1 : passes + taken > 1 ? 1 / (taken + i + 1) : state.blur;
     onto(B);
     set(P.mixin, {
       tNew: state.T.raw.t,
       tOld: A.t,
       uMix: m,
-      uHold: passes > 1 ? 1 : 0,
+      uHold: passes + taken > 1 ? 1 : 0,
       uShift: [
         (cam.x - seen.x) / seen.w / 2,
         (cam.y - seen.y) / seen.w / state.asp / 2,
@@ -259,12 +262,17 @@ export function render(passes = 1) {
       uAt: [b.x, b.y, b.size, 0],
       uR: turned(
         b.s === 'sink' ? b.t : 0,
-        Math.sin(state.time * 0.8) * 0.42 + (b.s === 'fall' ? b.t * 3 : 0),
+        Math.sin(state.time * 0.8) * 0.32 + state.swing * 0.76 + (b.s === 'fall' ? b.t * 3 : 0),
         b.a,
       ),
       uKind: 1,
-      uAct: [0, 0, 0, 0],
-      tMark,
+      uAct: [
+        apps.app ? PICTURES + apps.at : -1,
+        rows,
+        { orbit: 1, attract: 2, pour: 3 }[apps.app?.motion] ?? 0,
+        0,
+      ],
+      tMark: apps.app ? tWord : tMark,
       uVeil: veil,
       uPxT: px / b.size,
     });

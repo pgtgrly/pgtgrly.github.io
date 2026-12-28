@@ -2,12 +2,13 @@
 // Six printed plates. Each one is plain and still; whatever else you see, you brought with you.
 import { plates, run, wake, pinned, still } from './unseen/bench.js';
 import { name } from './unseen/name.js';
+import { apps } from './apps.js';
 import { bomb } from './unseen/bomb.js';
 import { greys } from './unseen/greys.js';
 import { wheels } from './unseen/wheels.js';
 import { grid } from './unseen/grid.js';
 import { colour } from './unseen/colour.js';
-import words, { tiles } from './words.js';
+import words from './words.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -16,7 +17,7 @@ const root = document.documentElement,
 root.classList.add('deep');
 const all = {
     name: name($('.intro')),
-    bomb: bomb($('.studio'), tiles),
+    bomb: bomb($('.studio')),
     greys: greys($('.work'), words.project),
     wheels: wheels($('.talks')),
     grid: grid($('.writing')),
@@ -81,6 +82,7 @@ const setCalm = (off) => {
 calm.onclick = () => setCalm(!stopped());
 // Do not show the movement illusions by default to someone who asked for stillness.
 if (still) setCalm(true);
+apps.onFrame(({ app, d }) => all.bomb.change(app, d, stopped()));
 for (const a of $$('a[href^="#"]'))
   a.addEventListener('click', (e) => {
     const s = $(a.getAttribute('href'));

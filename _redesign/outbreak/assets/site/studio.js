@@ -3,7 +3,7 @@
 // own scheduled job, gone a bit wrong. Set it off and the whole system falls down the glass.
 import { clamp, mix, rng } from './kit/shape.js';
 import { drawMark } from './kit/studio.js';
-import { before, tiles, guest } from './words.js';
+import { before, tiles, guest, speller } from './speller.js';
 import { apps } from './apps.js';
 import { layOut } from './desktops.js';
 import { ink } from './hues.js';
@@ -31,20 +31,37 @@ export class StudioStop {
   // where everybody stands
   measure() {
     const [x, y, w, h] = this.panels.spot('.picture');
-    const size = Math.min(w, h * (this.tall ? 0.87 : 0.86)); // with room for the open lid
-    this.box = [this.tall ? x + size / 2 : x + w - size / 2, y + size / 2, size];
-    this.home = this.tall ? y + h : this.floor();
     const { screen } = this;
     const words = this.panels.spot('.games');
-    const room = words ? this.home - words[1] - words[3] : screen.h;
-    const under = this.tall || room > BOT.h * 0.75; // is there room for him under the words?
-    const big = this.tall ? 0.7 : under ? clamp(room / BOT.h, 0.75, 1.3) : 0.6;
-    this.bot.scale = big;
-    this.dog.scale = this.tall ? 0.7 : 1.1;
     if (this.tall) {
-      this.at = { bot: [x + w - BOT.w * big * 0.42, this.home], dog: [x + w - DOG.w * 0.36, y + h * 0.4] };
-      this.bomb = [x + 26, this.home - 20];
-    } else if (!under) {
+      // Fetch and Botch stand just above the switch. Keep both visible
+      // even when a longer store caption takes another row.
+      const story = this.panels.spot('.house'),
+        fire = this.panels.spot('.fire');
+      const top = story ? story[1] + story[3] + 8 : y;
+      const foot = words ? words[1] - 6 : y + h;
+      const ledge = (fire?.[1] ?? foot) - 9;
+      const s = clamp((ledge - top - 14) / (BOT.h + DOG.h), 0.32, 0.72);
+      const size = Math.max(48, Math.min(w * 0.69, foot - top - 14));
+      this.box = [x + size * 0.5, top + size * 0.5, size];
+      this.home = foot;
+      this.dog.scale = this.bot.scale = s;
+      this.at = {
+        bot: [x + w - BOT.w * s * 0.44, ledge],
+        dog: [x + w - DOG.w * s * 0.54, top + (ledge - top) * 0.34],
+      };
+      this.bomb = [x + 26, foot - 23];
+      return;
+    }
+    const size = Math.min(w, h * 0.86);
+    this.box = [x + w - size / 2, y + size / 2, size];
+    this.home = this.floor();
+    const room = words ? this.home - words[1] - words[3] : screen.h;
+    const under = room > BOT.h * 0.75; // is there room for him under the words?
+    const big = under ? clamp(room / BOT.h, 0.75, 1.3) : 0.6;
+    this.bot.scale = big;
+    this.dog.scale = 1.1;
+    if (!under) {
       this.at = { bot: [x + BOT.w * 0.1, this.home], dog: [x + w - DOG.w * 0.7, this.home] };
       this.bomb = [x + BOT.w * 0.6, this.home - 34];
     } else {
@@ -83,7 +100,13 @@ export class StudioStop {
     this.bot.put(...this.at.bot, 1).want = { holds: 'mug', happy: 1 };
     this.dog.put(...this.at.dog, -1).want = { sit: 1, happy: 1 };
   }
+  release() {
+    if (!this.parcel) return;
+    this.loose.remove(this.parcel);
+    this.parcel = null;
+  }
   leave() {
+    this.release();
     if (this.state !== 'calm') this.calm();
     this.painter.jobs.length = 0;
     this.bot.hide();
@@ -92,7 +115,13 @@ export class StudioStop {
 
   /* ---- from one app to the next: the dog brings it, and it spreads ---- */
   change(app, d, plain) {
-    if (this.state !== 'calm') this.calm(true);
+    this.release();
+    if (!this.box) this.measure();
+    if (this.state !== 'calm') {
+      this.calm(true);
+      this.bot.put(...this.at.bot, 1).want = { holds: 'mug', happy: 1 };
+      this.dog.put(...this.at.dog, -1).want = { sit: 1, happy: 1 };
+    }
     if (plain) {
       const [cx, cy, size] = this.box;
       this.screen.healDots(cx, cy, size * 0.8, 0, 1);
@@ -102,32 +131,29 @@ export class StudioStop {
     const { dog, box, at } = this;
     const seed = [box[0] + box[2] * 0.4 * (d > 0 ? 1 : -1), box[1] + box[2] * 0.25];
     const parcel = this.loose.add(...dog.grip, 46, 32, this.painter.count * 0.37, {
-      writes: true,
+      writes: false,
       carried: true,
     });
     this.parcel = parcel;
-    return new Promise((ready) => {
-      dog.stop().then(
-        { to: [seed[0] + 34, seed[1] + 30], pace: 760, leap: true, pose: { happy: 1 } },
-        {
-          call: () => {
-            this.loose.remove(parcel);
-            if (this.parcel === parcel) this.parcel = null;
-            this.sound('bark', dog.x);
-            this.painter.start(app, box, seed, { over: true });
-            ready();
-          },
+    this.painter.start(app, box, seed, { over: true });
+    dog.stop().then(
+      { to: [seed[0] + 34, seed[1] + 30], pace: 1350, leap: true, pose: { happy: 1 } },
+      {
+        call: () => {
+          this.loose.remove(parcel);
+          if (this.parcel === parcel) this.parcel = null;
+          this.sound('bark', dog.x);
         },
-        { to: at.dog, pace: 420, leap: true },
-        { wait: 0.1, face: -1, pose: { sit: 1, happy: 1, glad: 1 } },
-      );
-      setTimeout(ready, 900); // the words don't wait for ever
-    });
+      },
+      { to: at.dog, pace: 420, leap: true },
+      { wait: 0.1, face: -1, pose: { sit: 1, happy: 1, glad: 1 } },
+    );
   }
 
   /* ---- the bang ---- */
   light() {
-    if (!this.key) return null; // no game, no bomb
+    if (apps.app !== speller || !this.key) return null;
+    this.release();
     if (this.state !== 'calm') return this.mend();
     if (!this.box) this.measure(); // pressed before the visitor has come this far
     this.state = 'lit';
@@ -326,7 +352,7 @@ export class StudioStop {
     }
   }
   bombSprite() {
-    if (!this.key || (this.state !== 'calm' && this.state !== 'lit')) return;
+    if (apps.app !== speller || !this.key || (this.state !== 'calm' && this.state !== 'lit')) return;
     const shake = this.state === 'lit' ? this.t / PULL : 0;
     const [x, y] = this.bomb;
     this.sheet.put('bomb', x + Math.sin(this.t * 60) * 2.5 * shake, y, {

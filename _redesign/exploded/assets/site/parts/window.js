@@ -6,7 +6,7 @@ import { drawn } from '../kit/geo.js';
 import { write } from '../kit/strokes.js';
 import { plate, round, spin, trace, disc, rod, teeth } from '../metal.js';
 import { M, finish } from '../finish.js';
-import { tiles } from '../words.js';
+import { tiles } from '../speller.js';
 import { MOON, rr } from './where.js';
 import { ice } from './ice.js';
 import { RADIUS, SHIFT, SIZE, bearing, gap } from './letters.js';

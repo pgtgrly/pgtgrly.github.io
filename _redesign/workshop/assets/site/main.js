@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A night village on floating islands, where the houses are the letters of a name. This starts it and keeps it going.
-import { game } from './words.js';
+import { apps } from './apps.js';
 import { painter } from './run/gl.js';
 import { PIN, START, WARM, calm, canvas, root, $ } from './run/page.js';
 import { plainPainter } from './run/plain.js';
@@ -12,7 +12,7 @@ const say = JSON.parse($('#say').textContent);
 const paint =
   (new URLSearchParams(location.search).has('nogl') ? null : await painter(canvas, { keep: PIN })) ||
   plainPainter(canvas);
-const scene = new Scene(canvas, paint, say, game);
+const scene = new Scene(canvas, paint, say, apps.app);
 const TICK = 1 / 30;
 
 // the words' place, in the picture's own pixels, so that no islet floats behind them

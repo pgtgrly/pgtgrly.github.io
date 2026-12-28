@@ -18,6 +18,7 @@ const coat = word === 'BLOG' ? ZEBRA : word ? CHAMELEON : LEOPARD,
 let grower = null,
   next = 0, // a frame that is waiting to be painted
   sheet = null,
+  pixels = null,
   wide = 0;
 
 function start() {
@@ -29,9 +30,16 @@ function start() {
     k = Math.min(2, devicePixelRatio || 1, 1600 / W);
   cv.width = W * k;
   cv.height = H * k;
+  if (next) cancelAnimationFrame(next);
+  next = 0;
+  pixels = sheet = null;
   grower?.terminate();
   grower = new Worker('/assets/site/grow.js', { type: 'module' });
   grower.onmessage = ({ data }) => {
+    if (data.done) {
+      grower.terminate();
+      grower = null;
+    }
     sheet = data;
     next ||= requestAnimationFrame(paint);
   };
@@ -43,7 +51,7 @@ function paint() {
   next = 0;
   const { a, w, h } = sheet,
     { width: X, height: Y } = cv,
-    im = x.createImageData(X, Y),
+    im = (pixels ??= x.createImageData(X, Y)),
     d = im.data;
   for (let y = 0, i = 0; y < Y; y++) {
     const v = Math.min(h - 1.001, (y / Y) * h),
@@ -70,6 +78,7 @@ function paint() {
     }
   }
   x.putImageData(im, 0, 0);
+  if (sheet.done) pixels = sheet = null;
 }
 start();
 let later = 0;

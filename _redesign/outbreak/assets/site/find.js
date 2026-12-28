@@ -30,14 +30,14 @@ const ARCS = {
 };
 
 export class FindStop {
-  constructor({ screen, loose, sound, tall, dog, panels, words }) {
+  constructor({ signal, screen, loose, sound, tall, dog, panels, words }) {
     Object.assign(this, { screen, loose, sound, tall, dog, panels });
     this.words = words;
     this.field = document.querySelector('.find .for');
     this.arcs = ARCS[tall ? 'tall' : 'wide'];
     this.size = tall ? [92, 62] : [136, 88];
     this.r = rng(5);
-    document.querySelector('[data-close]')?.addEventListener('click', () => this.closeOne());
+    document.querySelector('[data-close]')?.addEventListener('click', () => this.closeOne(), { signal });
   }
   enter() {
     this.t = -0.5;

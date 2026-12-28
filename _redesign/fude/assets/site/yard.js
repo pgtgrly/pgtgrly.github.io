@@ -13,6 +13,7 @@ import {
   SUMI,
   SWAYS,
   SWELL,
+  Strokes,
   TAPER,
   TRAIL,
   pigment,
@@ -22,7 +23,7 @@ import { PAPER, from, panel } from './farm.js';
 import { GLYPH } from './kit/strokes.js';
 import { loops } from './marks.js';
 import { AWAKE, LATER } from './wake.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 
 const ORANGE = pigment('#ff5a1f');
 const IVORY = pigment('#f4f0e6');
@@ -48,6 +49,7 @@ export class Yard {
     });
     this.P = from(at, turn);
     this.blots = [];
+    this.print = new Strokes(24);
     this.spelt = false; // whether the second word is on the line
     // the letters hang between two poles, the bomb and the sheet stand under them
     this.span = small ? 11.5 : 15.5;
@@ -254,11 +256,14 @@ export class Yard {
   }
   show(app, d) {
     this.app = app;
-    this.shown = 0;
+    this.print.clear();
+    this.shown = 0.15;
+    this.fuse = this.blast = this.soot = 0;
+    this.blots.length = 0;
     this.way = d;
   }
   tick(dt, on) {
-    this.shown = Math.min(1, this.shown + dt / 1.5);
+    this.shown = Math.min(1, this.shown + dt / 0.56);
     this.soot = Math.max(0, this.soot - dt / 6);
     if (this.fuse > 0 && (this.fuse += dt / FUSE) >= 1) {
       this.fuse = 0;
@@ -524,7 +529,7 @@ export class Yard {
     const [top, mid, z] = [this.top(), this.mid(), -1.1];
     const at = [this.at[0], this.at[2]];
     const n = tiles.length;
-    const w = Math.min(small ? 1.32 : 1.85, (span - 1) / n - 0.16);
+    const w = Math.min(small ? 1.42 : 1.85, (span - 1) / n - 0.16);
     const sag = (x) => top - 0.55 * (1 - ((x - mid) / (span / 2)) ** 2);
     pad.put(
       Array.from({ length: 8 }, (_, i) => {
@@ -597,12 +602,12 @@ export class Yard {
   drawPicture(pad) {
     if (!this.app) return;
     const { P, board, shown } = this;
-    const size = Math.min(board.w, board.h) * 0.74;
+    const size = Math.min(board.w, board.h) * 0.87;
     const [cx, cy, z] = [board.x, 0.9 + board.h * 0.5, 0.32];
     const at = [this.at[0], this.at[2]];
     const Q = ([a, b], near = 0, press = 1) => P(cx + a * size, cy + b * size, z + near, press);
     const colour = smooth(0.45, 1, shown);
-    const dye = HUES[[...this.app.slug].reduce((n, c) => n + c.charCodeAt(0), 0) % HUES.length];
+    const dye = { attract: HUES[0], pour: HUES[1], orbit: HUES[2] }[this.app.motion] ?? HUES[4];
     for (let i = 0; i < 7 * colour; i++) {
       const y = 0.42 - i * 0.14;
       pad.put([Q([-0.46, y - 0.02], 0), Q([0, y + 0.03], 0), Q([0.46, y - 0.01], 0)], {
@@ -641,11 +646,81 @@ export class Yard {
       }
     }
   }
+  // The drum turns to answer the sheet. Its calligraphy follows the grain
+  // of the wood, with little flicks of dry ink left by the outer brush.
+  drum(pad) {
+    const { bomb, app, P, shown, way = 1 } = this;
+    const at = [this.at[0], this.at[2]];
+    const span = bomb.r * 2.64;
+    const pivot = P(bomb.x, bomb.y, -0.6);
+    const a = (1 - shown) ** 2;
+    const orbit = app.motion === 'orbit';
+    const angle = a * way * (orbit ? 2.3 : 0.5);
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    const Q = ([x, y], z) => [span * (c * x + s * y), span * (c * y - s * x), z];
+    for (const l of loops(app, 2)) {
+      const path = [...l, l[0]];
+      for (let i = 0; i < l.length; i += 7) {
+        const points = path.slice(i, i + 8);
+        for (const [w, dye, z] of [
+          [0.044, INK, 1.07],
+          [0.021, IVORY, 1.34],
+        ])
+          pad.put(
+            points.map((p) => Q(p, z)),
+            {
+              at,
+              pivot,
+              flags: FACES | BODY | HUSH,
+              id: dye === INK ? 122 : 244,
+              w: span * w,
+              dye,
+              tone: dye === INK ? 1.35 : 1,
+              load: 1.3,
+              dip: 1.14,
+              shift: i * 0.02 * span,
+              kind: TRAIL,
+              asleep: 1,
+              seed: 0.42,
+            },
+          );
+      }
+    }
+    const falling = app.motion === 'pour',
+      pull = app.motion === 'attract';
+    for (let i = 0; i < 14; i++) {
+      const b = ((i + a * 2) * Math.PI) / 7;
+      const [x, y] = [Math.cos(b) * 0.533, Math.sin(b) * 0.533];
+      const tip = falling ? [x, y - 0.062] : pull ? [x * 0.88, y * 0.88] : [x - y * 0.18, y + x * 0.18];
+      pad.put([Q([x, y], 0.91), Q(tip, 0.91)], {
+        pivot,
+        flags: FACES | BODY | HUSH,
+        id: 241,
+        short: true,
+        at,
+        w: span * 0.016,
+        kind: TAPER,
+        dye: IVORY,
+        tone: 1.55,
+        load: 1.2,
+        seed: i / 15,
+      });
+    }
+  }
   draw(pad, solid, view, t, rest) {
-    this.drawPicture(pad);
-    this.drawLetters(pad, solid, t, rest);
-    this.drawBomb(pad, t);
-    this.drawBlots(pad, view);
+    if (!this.app) return;
+    const drums = rest || !tiles.length;
+    const surface = this.shown < 1 ? pad : this.print;
+    if (surface === pad || !surface.count) {
+      this.drawPicture(surface);
+      if (drums) this.drum(surface);
+    }
+    if (surface !== pad) pad.append(surface);
+    if (!drums) {
+      this.drawLetters(pad, solid, t, false);
+      this.drawBomb(pad, t);
+      this.drawBlots(pad, view);
+    }
   }
   // where Botch and Fetch stand: [x, z] in the yard, and in the valley
   stands() {

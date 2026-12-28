@@ -4,6 +4,7 @@
 import { mix, smooth } from '../kit/shape.js';
 import { V } from '../kit/geo.js';
 import { apps } from '../apps.js';
+import { speller } from '../words.js';
 import { Botch } from '../crew/botch.js';
 import { Fetch } from '../crew/fetch.js';
 import { it } from '../clock/it.js';
@@ -14,7 +15,7 @@ import { play, playAt } from '../clock/sound.js';
 import { tellLate } from '../clock/time.js';
 import { AT, R, Z, body, burst, cart, charge, drum, fizzle, ropes, star, winch } from './set.js';
 import { blow, busy, loaded, restart, right, sort, swap, tray, tug, watch } from './letters.js';
-import { hangs, lower, nudge, unroll, wind, winding } from './signs.js';
+import { hangs, lower, nudge, unroll, wind, sign as prepare } from './signs.js';
 
 const calm = still || pinned; // nothing happens by itself
 const botch = new Botch(0.94);
@@ -22,8 +23,16 @@ const fetch = new Fetch(0.86);
 R.g.add(botch.g, fetch.g);
 
 // phase: 'in' (the train comes and the fuse burns), 'gone' (after the bang); t: how long it has been that
-// away: 0 with the featured app's things on the stage, 1 with all of them off it
-const now = { phase: 'in', t: 0, fuse: 3.6, away: 0, other: null, dog: 9, face: 0 };
+// away: 0 with the word game's things on the stage, 1 with all of them off it
+const now = {
+  phase: 'in',
+  t: 0,
+  fuse: 3.6,
+  away: apps.app && apps.app !== speller ? 1 : 0,
+  other: apps.app === speller ? null : apps.app,
+  dog: 9,
+  face: 0,
+};
 it.chaos = 0;
 
 export function bang(quiet) {
@@ -68,7 +77,7 @@ function train(t, dt) {
   const gone = now.phase === 'gone';
   const leave = Math.max(gone ? smooth(0.9, 2.3, now.t) : 0, smooth(0, 0.5, now.away));
   const x = mix(gone ? AT.bomb : mix(AT.from, AT.bomb, lean), AT.from + 0.4, leave);
-  charge.visible = !gone && x < R.w / 2 + 0.4;
+  charge.visible = !now.other && !gone && x < R.w / 2 + 0.4;
   charge.position.set(
     x + (hot > 0 && !calm ? Math.sin(now.t * 60) * 0.012 * hot : 0),
     AT.ty + 0.32 + AT.S * 0.98,
@@ -105,7 +114,7 @@ function pushes(t, dt, { x, hot, gone }) {
 }
 // Fetch trots ahead with the letters on his back, and sits down by the rack
 function follows(t, dt) {
-  const spot = now.other ? (tall ? -1.05 : AT.sign[0] + 1.18) : AT.fetch;
+  const spot = now.other ? (tall ? -1.05 : AT.sign[0] + 1.56) : AT.fetch;
   const was = now.dog;
   now.dog = still || (calm && now.dog > 8) ? spot : walkTo(now.dog, spot, now.other ? 1.7 : 1.9, dt);
   const going = Math.abs(now.dog - was) > 1e-4;
@@ -173,15 +182,16 @@ R.act = (since, dt) => {
   now.t += dt;
   const t = w.t;
   const other = now.other;
-  // the stage is cleared for another app and set again for the featured one
-  now.away = still ? (other ? 1 : 0) : Math.max(0, Math.min(1, now.away + (other ? dt : -dt) * 1.25));
+  // the stage is cleared for another app and set again for the word game
+  now.away = still ? (other ? 1 : 0) : Math.max(0, Math.min(1, now.away + (other ? dt : -dt) * 3.8));
   if (!other && !calm) {
     if (now.phase === 'in' && now.t > now.fuse) bang();
     else if (now.phase === 'gone' && now.t > 4.6 && !busy())
       Object.assign(now, { phase: 'in', t: 0, fuse: 3.4 + r() * 7 });
   }
   unroll(dt);
-  const sign = lower(other, now.away > 0.85 && !winding(), dt);
+  const sign = lower(other, now.away > 0.34, dt);
+  if (!band && !now.primed) primeNeighbour(1);
   const seen = train(t, dt);
   follows(t, dt);
   if (now.away < 0.5) pushes(t, dt, seen);
@@ -190,7 +200,9 @@ R.act = (since, dt) => {
   // only one of him at a time: he is on the roof until the visitor is down here
   botch.g.visible = fetch.g.visible = band || it.u > 0.5;
   tray.position.x = -smooth(0, 0.6, now.away) * (R.w + 1.2);
-  tray.visible = now.away < 0.62;
+  tray.visible = !other && now.away < 0.62;
+  // Fetch carries the late letters over the winding socket.
+  fetch.key.visible = !tray.visible || !loaded();
   // until they come, the late letters wait where Fetch will stand
   if (!fetch.g.visible) back.y = fetch.g.position.y;
   sort(dt, back, fetch.step, still);
@@ -217,14 +229,29 @@ R.tap = (x, y) => {
 };
 
 /* ---- another app ---- */
-apps.on(({ app, d }) => {
-  const first = apps.at === 0;
+// Cut the next plate while the stage is idle. A quick change of mind
+// cancels the old request. The word game already has its own cast.
+let job = 0;
+function primeNeighbour(d) {
+  now.primed = true;
+  if (!window.requestIdleCallback || apps.list.length < 2) return;
+  if (job) cancelIdleCallback(job);
+  const count = apps.list.length;
+  const i = (apps.at + (d < 0 ? -1 : 1) + count) % count;
+  if (apps.list[i] !== speller)
+    job = window.requestIdleCallback(() => {
+      job = 0;
+      prepare(apps.list[i]);
+    });
+}
+apps.onFrame(({ app, d }) => {
+  const first = app === speller;
   now.other = first ? null : app;
+  primeNeighbour(d);
   wind(app, d, first);
   if (!still) {
     play('cloth');
-    if (!first) play('crank', { wait: 0.75 });
+    if (!first) play('crank', { wait: 0.16 });
   }
   if (first) R.enter();
-  return new Promise((done) => setTimeout(done, still ? 0 : 420));
 });

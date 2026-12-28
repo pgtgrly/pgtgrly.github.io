@@ -50,7 +50,7 @@ export class Scene {
   // paint the whole strip for this size of window
   build() {
     const f = (this.f = frame(this.canvas));
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (f.vw * f.vh)));
     [this.canvas.width, this.canvas.height] = [Math.round(f.vw * dpr), Math.round(f.vh * dpr)];
     const w = (this.w = world(f.plan, f.H, f.tall, this.say));
     w.village.cross = w.village.left + 5;
@@ -83,8 +83,10 @@ export class Scene {
   word() {
     const { app } = this.s;
     const { before = '', after = '' } = app ? spelling(app) : {};
-    if (app && after && !this.words.has(app.slug))
+    if (app && after && !this.words.has(app.slug)) {
+      if (this.words.size >= 5) this.words.delete(this.words.keys().next().value);
       this.words.set(app.slug, new Word(this.w, { before: [...before], after: [...after] }));
+    }
     for (const [slug, word] of this.words) word.mine = slug === app?.slug;
   }
 
@@ -172,7 +174,7 @@ export class Scene {
       this.botch.go(w, at.botch, dt, view);
       this.fetch.go(w, at.fetch, dt, view);
     }
-    for (const word of this.words.values()) word.step(dt, { ...s, spelled: word.mine });
+    for (const word of this.words.values()) if (word.mine) word.step(dt, { ...s, spelled: true });
     if (this.near(2)) {
       this.search.step(dt, s.t, s.stop === 2 && this.pointer ? [this.pointer.x, this.pointer.y] : null);
       if (this.search.news && s.stop === 2) noise('found');
@@ -187,15 +189,18 @@ export class Scene {
   near = (i) => Math.abs(this.p - i) < 1;
 
   // another app: Fetch carries its cartridge to the machine, the picture slips, and there it is
-  other(app, was) {
-    return new Promise((done) => {
-      this.swap = { t: 0, app, was, done, running: !this.s.bang && this.s.stop === 1 };
-      noise('trot');
-    });
+  other(app, was, calm = false) {
+    Object.assign(this.s, { app, was, long: false, bang: null });
+    this.lift = 0;
+    this.word();
+    for (const word of this.words.values()) if (word.mine) word.reset();
+    this.swap = calm ? null : { t: 0, running: this.s.stop === 1 };
+    this.tube.roll = this.tube.fuzz = 0;
+    if (!calm) noise('channel');
   }
 
   change(dt) {
-    const { s, swap, w, fetch, tube } = this;
+    const { swap, w, fetch, tube } = this;
     swap.t += dt;
     if (swap.running) {
       const at = w.home.x + 74;
@@ -203,16 +208,10 @@ export class Scene {
       this.botch.step = null;
       if (swap.t > 1.7) swap.running = false;
     }
-    const k = clamp((swap.t - 0.75) / 0.6);
-    if (k > 0 && !swap.said) {
-      swap.said = true;
-      [s.was, s.app, s.long] = [swap.was, swap.app, false];
-      this.word();
-      noise('channel');
-      swap.done();
-    }
-    tube.roll = k > 0 && k < 1 ? k : 0;
-    tube.fuzz = Math.max(0, 1 - Math.abs(swap.t - 0.9) / 0.45);
+    const k = clamp(swap.t / 0.32);
+    tube.roll = k * (2 - k);
+    tube.fuzz = 0.54 * (1 - k);
+    if (k >= 1) tube.roll = 0;
     if (swap.t > 1.8) this.swap = null;
   }
 
@@ -233,7 +232,9 @@ export class Scene {
     if (this.near(2)) this.search.draw(over, t, asleep);
     if (this.near(1)) {
       this.tube.draw(over, t, s);
-      for (const word of this.words.values()) word.draw(over, t, asleep ? -1.6 : -0.3);
+      const block = this.words.get(s.app?.slug);
+      if (block) block.draw(over, t, asleep ? -1.6 : -0.3);
+      else if (s.app) this.tube.flare(over, t, s.app, this.swap?.t ?? 2);
       orb(over, t, w.orb.x, w.orb.y, awake);
     }
     if (this.near(3)) this.theatre.draw(over, t, s.awake);

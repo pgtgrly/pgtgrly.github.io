@@ -39,7 +39,7 @@ layout: null
 <div class="sheet"><div class="about"><h2 id="h-studio">{{ t.studio.name }}</h2>
 <p class="motto">{{ t.studio.line | join: " " }}</p>
 <p>{{ t.studio.about }} {{ cast_line }}</p>
-<p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" data-fuse data-featured>Play with the bomb</button></p></div>
+<p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" data-fuse data-speller>Play with the bomb</button></p></div>
 {% if game %}<div class="shelf"><canvas class="rack" width="60" height="51" aria-hidden="true"></canvas>{% include apps-start.html %}
 {%- for game in apps %}{% include app.html %}
 <div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p>{% if game.text %}<p class="more">{{ game.text }}</p>{% endif %}<p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>

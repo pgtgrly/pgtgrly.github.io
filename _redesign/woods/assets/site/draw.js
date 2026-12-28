@@ -74,7 +74,6 @@ export function draw() {
   if (pa) dev(at, pa);
   const pb = t > 0 && t < 1 && other.plate?.k ? photo.find((p) => p !== pa) : null;
   if (pb) dev(other, pb);
-  at.used = other.used = performance.now();
   const slide = [
     clamp(((cam.yaw - (S.yaw0 ?? cam.yaw)) / cam.tx) * 1.1, -0.4, 0.4),
     clamp(((cam.pitch - (S.pitch0 ?? cam.pitch)) / cam.ty) * 1.1, -0.4, 0.4),

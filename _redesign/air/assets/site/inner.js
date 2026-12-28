@@ -1,18 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: a strip of the same air along the top, with one warm thing in it.
+import { surface } from './surface.js';
 import { prepared } from './linking.js';
 const c = document.querySelector('.strip canvas'),
   body = document.body,
   still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const able = () => {
-  try {
-    const g = document.createElement('canvas').getContext('webgl2');
-    g?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!g;
-  } catch {
-    return false;
-  }
-};
 async function begin() {
   const [G, { Air }, { PLATE }, T] = await Promise.all([
     import('./air/gl.js'),
@@ -50,7 +42,7 @@ async function begin() {
       k = page * (soft ? 1.7 : 1);
     air.skin = 3 * page;
     air.size(W, H, [3.6 * k, 1.75 * k, 3.4 * k]);
-    V = Math.min(devicePixelRatio || 1, 2, Math.sqrt((soft ? 9e5 : 5e6) / (W * H)));
+    V = Math.min(devicePixelRatio || 1, 2, Math.sqrt((soft ? 9e5 : 2e6) / (W * H)));
     c.width = Math.round(W * V);
     c.height = Math.round(H * V);
     if (thing) gl.deleteTexture(thing);
@@ -140,7 +132,7 @@ async function begin() {
     draw();
   });
 }
-if (able()) {
+if (await surface(c, { depth: false, colour: 'float' })) {
   document.documentElement.classList.add('wired');
   begin().catch((e) => {
     document.documentElement.classList.remove('wired');

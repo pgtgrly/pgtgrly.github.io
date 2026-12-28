@@ -19,7 +19,7 @@ export function flat({ w, h, wave, C, word, steps, id, still }) {
     out = () => {
       const o = new Uint8Array(n);
       for (let i = 0; i < n; i++) o[i] = clamp((a[i] * 0.52 + 0.5) * g[i]) * 255;
-      postMessage({ t: 'flat', id, w, h, a: o }, [o.buffer]);
+      postMessage({ t: 'flat', id, w, h, a: o, done: k >= steps }, [o.buffer]);
     };
   for (let i = 0; i < n; i++) {
     const x = i % w,

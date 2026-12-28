@@ -97,13 +97,15 @@ export class Lens {
     );
   }
   size(w, h) {
+    if (w === this.w && h === this.h) return;
     this.all?.forEach((t) => t.dispose());
     const depth = new T.DepthTexture(w, h, T.UnsignedIntType),
       hw = Math.max(1, w >> 1),
       hh = Math.max(1, h >> 1);
     this.w = w;
     this.h = h;
-    this.pic = target(w, h, { depthBuffer: true, depthTexture: depth, samples: 4 });
+    const samples = w * h > 1700000 ? 2 : 4;
+    this.pic = target(w, h, { depthBuffer: true, depthTexture: depth, samples });
     this.a = target(hw, hh);
     this.b = target(hw, hh);
     this.glows = Array.from({ length: GLOWS }, (_, i) =>

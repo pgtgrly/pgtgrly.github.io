@@ -4,7 +4,7 @@ import * as T from '../kit/three.min.js';
 import { smin } from '../kit/shape.js';
 import { plate, trace, disc, rod } from '../metal.js';
 import { M } from '../finish.js';
-import { guest } from '../words.js';
+import { guest } from '../speller.js';
 import { MOON } from './where.js';
 import { HANG } from './window.js';
 

@@ -97,7 +97,7 @@ export class Scene {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return false;
-    const dots = Math.min(devicePixelRatio, 1.6);
+    const dots = Math.min(devicePixelRatio, 1.6, Math.sqrt(3.2e6 / (w * h)));
     canvas.width = Math.round(w * dots);
     canvas.height = Math.round(h * dots);
     this.w = Math.max(8, Math.round(canvas.width * scale));

@@ -4,7 +4,7 @@ import { NEVER } from '../mould/grid.js';
 import { beat } from '../mould/mould.js';
 import { feed, starve } from '../mould/food.js';
 import { block, sow } from '../mould/ground.js';
-import { after } from '../../words.js';
+import { after } from '../../speller.js';
 import { noise } from '../page.js';
 import { plate } from './plate.js';
 import { plant, touch, hollow } from './letters.js';

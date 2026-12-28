@@ -4,7 +4,7 @@ import { clamp, mix, smooth as ease } from '../kit/shape.js';
 import * as C from '../cast.js';
 import { STANDS } from '../cast/botch.js';
 import { TALL } from '../cast/fetch.js';
-import { guest } from '../words.js';
+import { guest } from '../speller.js';
 import { near, rnd, settle, spark } from './common.js';
 
 export const bow = {

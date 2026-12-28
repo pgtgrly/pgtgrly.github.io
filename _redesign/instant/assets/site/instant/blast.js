@@ -21,9 +21,22 @@ export const TILE = solid(
   `
 uniform sampler2D tL; uniform float uN;
 float glyph(vec2 p){return textureLod(tL,vec2((clamp(p.x/.84+.5,.01,.99)+uB.x)/uN,clamp(p.y/.84+.5,.01,.99)),0.).r;}
-float map(vec3 p){id=0;p/=.76;float d=box(p,vec3(.42,.42,.17),.11);vec2 q=vec2(p.x*sign(p.z),p.y);float g=glyph(q)-.006;loc.x=g;return max(d,-max(g,.150-abs(p.z)))*.68;}`,
+float map(vec3 p){
+ id=0;
+ if(uB.z>0.){
+   vec2 q=vec2(glyph(p.xy/uB.z)*uB.z+.055,abs(p.z)-.13);
+   return min(max(q.x,q.y),0.)+length(max(q,0.))-.055;
+ }
+ p/=.76;float d=box(p,vec3(.42,.42,.17),.11);vec2 q=vec2(p.x*sign(p.z),p.y);float g=glyph(q)-.006;loc.x=g;return max(d,-max(g,.150-abs(p.z)))*.68;}`,
   `
-vec3 paint(vec3 p,vec3 n,vec3 w,vec3 N,vec3 V,float ao,vec3 sh,mat3 R){float ink=smoothstep(.012,-.004,loc.x)*step(.076,abs(p.z));vec3 c=mix(mix(vec3(.90,.89,.85),vec3(.98,.56,.055),uB.y),vec3(.018,.035,.16),ink);return shade(w,N,V,Mat(c,.14,0.,.35*(1.-ink),1.),ao,sh);}`,
+vec3 paint(vec3 p,vec3 n,vec3 w,vec3 N,vec3 V,float ao,vec3 sh,mat3 R){
+ if(uB.z>0.){
+  vec3 alloy=uB.w==1.?vec3(.94,.075,.028):uB.w==2.?vec3(.25,.19,.96):uB.w==3.?vec3(.012,.62,.93):vec3(.92,.54,.08);
+  float rim=1.-smoothstep(.62,.99,abs(n.z));
+  vec3 c=mix(alloy,vec3(1.,.75,.36),rim);
+  return shade(w,N,V,Mat(c,.15,.32,.52,1.),ao,sh)+.21*alloy;
+ }
+ float ink=smoothstep(.012,-.004,loc.x)*step(.076,abs(p.z));vec3 c=mix(mix(vec3(.90,.89,.85),vec3(.98,.56,.055),uB.y),vec3(.018,.035,.16),ink);return shade(w,N,V,Mat(c,.14,0.,.35*(1.-ink),1.),ao,sh);}`,
   44,
   0.95,
 );

@@ -23,7 +23,13 @@ export const colourOf = (c) => c.el.dataset.wall || getComputedStyle(c.el).getPr
 // the studio as it is reflected in front of a wall of this colour
 export function relight(c, colour) {
   if (!lights.has(colour)) lights.set(colour, studio(r, colour));
-  c.env = lights.get(colour);
+  c.env = lights.get(colour).texture;
+  // One shared reflection per wall colour currently on the page.
+  for (const [key, target] of lights) {
+    if (acts.some((a) => a.env === target.texture)) continue;
+    lights.delete(key);
+    target.dispose();
+  }
   c.a.group.traverse((o) => {
     if (o.material && 'envMap' in o.material) o.material.envMap = c.env;
   });
@@ -61,6 +67,9 @@ function arrive(c, body) {
 }
 function dress(c, { a, h }) {
   c.a.b.skin(a, h);
+  // Both bytes have been copied to their permanent attributes.
+  // Pass the same buffers back instead of queueing new coats in the main thread.
+  c.w.postMessage({ t: 'reuse', a, h }, h ? [a.buffer, h.buffer] : [a.buffer]);
   if (c.fresh == null && c === acts[0] && !held) c.w.postMessage({ t: 'resume', still: false });
   if (c.prepared) c.ready = 2;
   c.fresh = performance.now();
@@ -87,7 +96,7 @@ export function hire(c) {
 // the others are carved while nothing else is going on
 function next() {
   if (pin != null) return;
-  const c = acts.find((o) => !o.w);
+  const c = acts.find((o) => !o.w && o.top < scrollY + S.H * 2.6 && o.top + o.high > scrollY - S.H);
   if (c) (window.requestIdleCallback || setTimeout)(() => hire(c), { timeout: 1500 });
 }
 // one frame of one animal. Some have more to do than look and breathe: `step`

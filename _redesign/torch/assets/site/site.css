@@ -103,7 +103,7 @@ body.front {
   min-height: 44px;
   cursor: pointer;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
   background: rgb(120 58 20 / 0.62);
   color: #ffe2b0;
 }
@@ -597,7 +597,16 @@ html[data-starting] #first-view .first-mark {
   filter: drop-shadow(0 0 12px #ff8e20) drop-shadow(0 0 42px #e66210);
 }
 @media (max-width: 760px), (max-aspect-ratio: 86/100) {
-  .js :is(#writing, #studio, #talks) .words::before {
+  .js #studio .words::before {
+    inset: calc(var(--caption, 32%) - 5.5rem) 0 0;
+    background: linear-gradient(
+      transparent,
+      rgb(6 3 2 / 0.12) 3rem,
+      rgb(6 3 2 / 0.68) 5.5rem,
+      rgb(6 3 2 / 0.82)
+    );
+  }
+  .js :is(#writing, #talks) .words::before {
     inset: 8% 0 0;
     background: linear-gradient(transparent, rgb(6 3 2/0.64) 28%, rgb(6 3 2/0.82));
   }
@@ -606,6 +615,35 @@ html[data-starting] #first-view .first-mark {
   }
   .js #end .words {
     padding-bottom: 5rem;
+  }
+}
+/* In a short portrait room the sign still needs a clear patch of
+   stone. Keep the inscription in view above the caption and leave the
+   link, wick and row of dots their full touch areas. */
+@media (max-width: 760px) and (max-height: 752px) and (orientation: portrait) {
+  .js #studio .words {
+    padding-inline: 1rem;
+  }
+  .js #studio h2 {
+    font-size: 1.55rem;
+  }
+  .js #studio h3 {
+    font-size: 1.45rem;
+  }
+  .js #studio p {
+    font-size: 1rem;
+    line-height: 1.22;
+    margin-top: 0.18rem;
+  }
+  .js #studio .apps {
+    margin-top: 0.7rem;
+  }
+  .js #studio .apps-nav {
+    margin-top: 0;
+  }
+  .js #studio .aside {
+    margin-top: 0.22rem;
+    font-size: 0.97rem;
   }
 }
 @media (max-width: 374px) {

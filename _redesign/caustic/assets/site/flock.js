@@ -67,6 +67,7 @@ export class Flock {
       uCrack: 0,
       uHerd: 0,
       uKeep: 0,
+      uFlow: 0,
       ...w.more,
     });
     card.textures({ tA: A.a, tB: B.a, cA: A.c, cB: B.c, tW: this.waves[0].t[0] });

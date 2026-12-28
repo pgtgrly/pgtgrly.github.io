@@ -102,6 +102,7 @@ for (const a of $$('.raft a'))
     wake();
   });
 document.addEventListener('focusin', (e) => {
+  if (!e.target.matches(':focus-visible')) return;
   if (!it.live) return;
   const i = parts.findIndex((p) => p.copy.contains(e.target));
   if (i >= 0 && !it.flowing && Math.abs(it.shown - i) > 0.25) scrollTo({ top: toY(i), behavior: 'instant' });

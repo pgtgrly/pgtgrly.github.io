@@ -37,6 +37,7 @@ function painting(app) {
   const x = c.getContext('2d', { willReadFrequently: true });
   draw(x, app, N / 2, N / 2, FULL);
   const px = x.getImageData(0, 0, N, N).data;
+  c.width = c.height = 1;
   return (i, j) => px[(j * N + i) * 4 + 3] / 255 - 0.5;
 }
 // all edges of the painting, as closed lists of points
@@ -45,7 +46,7 @@ function edges(at) {
   const spot = new Map();
   const side = (i, j, s) => {
     const [x, y, down] = [i + (s === 1 ? 1 : 0), j + (s === 2 ? 1 : 0), s % 2];
-    const key = `${x},${y},${down}`;
+    const key = (x + N * y) * 2 + down;
     if (!spot.has(key)) {
       const a = at(x, y);
       const f = a / (a - at(x + (down ? 0 : 1), y + (down ? 1 : 0)));
@@ -53,15 +54,19 @@ function edges(at) {
     }
     return key;
   };
-  for (let j = 0; j < N - 1; j++)
+  // Two samples pass from one square to the next. Only the mixed
+  // squares have an edge. Wide spans of uncut metal cost no objects.
+  for (let j = 0; j < N - 1; j++) {
+    let left = +(at(0, j) > 0) + (at(0, j + 1) > 0 ? 8 : 0);
     for (let i = 0; i < N - 1; i++) {
-      const code =
-        (at(i, j) > 0 ? 1 : 0) +
-        (at(i + 1, j) > 0 ? 2 : 0) +
-        (at(i + 1, j + 1) > 0 ? 4 : 0) +
-        (at(i, j + 1) > 0 ? 8 : 0);
+      const top = at(i + 1, j) > 0,
+        bottom = at(i + 1, j + 1) > 0;
+      const code = left + (top ? 2 : 0) + (bottom ? 4 : 0);
+      left = +top + (bottom ? 8 : 0);
+      if (code === 0 || code === 15) continue;
       for (const [a, b] of WAYS[code]) next.set(side(i, j, a), side(i, j, b));
     }
+  }
   const out = [];
   while (next.size) {
     const loop = [];

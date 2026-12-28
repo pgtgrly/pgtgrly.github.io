@@ -58,7 +58,9 @@ export function touch(scene, { redraw }) {
     fuse.hidden = false;
     fuse.addEventListener('click', () => {
       const { s } = scene;
-      if (s.bang || scene.swap) return;
+      if (s.bang || !scene.words.has(s.app?.slug)) return;
+      scene.swap = null;
+      scene.tube.roll = scene.tube.fuzz = 0;
       if (calm) {
         s.long = true;
         for (const word of scene.words.values()) word.reset({ ...s, spelled: word.mine });
@@ -89,11 +91,8 @@ export function touch(scene, { redraw }) {
   point('.hung', (i) => (scene.s.post = i));
   point('.given', (i) => (scene.theatre.pinned = i));
 
-  apps.on(({ app, was }) => {
-    if (!calm) return scene.other(app, was);
-    Object.assign(scene.s, { app, was, long: false });
-    scene.word();
-    for (const word of scene.words.values()) word.reset({ ...scene.s, spelled: word.mine });
-    redraw();
+  apps.onFrame(({ app, was }) => {
+    scene.other(app, was, calm);
+    if (calm) requestAnimationFrame(redraw);
   });
 }

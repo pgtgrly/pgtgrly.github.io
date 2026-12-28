@@ -63,12 +63,18 @@ export function bump(stage) {
   const rough = stage.program(VERTEX, ROUGH, INPUTS);
   const depth = stage.program(VERTEX, DEPTH, INPUTS);
   const bloom = stage.program(QUAD, BLOOM);
-  const shade = stage.target(SHADOW, SHADOW, { depth: true });
+  let shade;
   let pic, out, sun, facts, glass;
 
   return {
+    rest() {
+      stage.drop(pic, out, shade);
+      pic = out = shade = null;
+    },
     size(view) {
       const k = Math.min(1, Math.sqrt(DOTS / (view.W * view.H)));
+      // Only depth is sampled, so the spare colour attachment needs one channel.
+      shade ??= stage.target(SHADOW, SHADOW, { one: true, depth: true });
       stage.drop(pic, out);
       const [w, h] = [Math.round(view.W * k), Math.round(view.H * k)];
       pic = stage.target(w, h, { depth: true, deep: true, mips: true });

@@ -37,8 +37,12 @@ export class Paintings {
     this.cam = camera();
     this.down = camera();
     this.down.layers.enable(1); // the sky is in the water too
+    const compact = Math.min(innerWidth, innerHeight) < 600;
     this.near = VIEWS.map(() => null);
-    this.far = new Shade(2048).aim([0, 0, 0], 330);
+    this.full = new Map();
+    this.closeSize = compact ? 1152 : 1536;
+    this.smallSize = compact ? 512 : 704;
+    this.far = new Shade(compact ? 1536 : 2048).aim([0, 0, 0], 330);
     this.mirrors = [new T.WebGLRenderTarget(8, 8), new T.WebGLRenderTarget(8, 8)]; // for the window, and for small pictures
     this.spot = HOME;
     this.busy = false; // whether shadows were painted for this frame: that is enough for one
@@ -54,7 +58,7 @@ export class Paintings {
     if (spot.join() === this.spot.join() && this.placed) return;
     this.spot = spot;
     this.placed = false;
-    for (const s of [...this.near, this.roam]) if (s) s.old = true;
+    for (const s of [...this.near, ...this.full.values(), this.roam]) if (s) s.old = true;
   }
   // the last card is coming, or going
   ending(on) {
@@ -66,6 +70,7 @@ export class Paintings {
   // something moved in picture k: its close shadows have to be painted again
   stale(k) {
     if (this.near[k]) this.near[k].old = true;
+    if (this.full.has(k)) this.full.get(k).old = true;
   }
   // the next picture is for this eye, and so many dots high: nothing in it is finer than that
   see(eye, high, { flip = false } = {}) {
@@ -74,6 +79,25 @@ export class Paintings {
     const wide = eye === this.far.eye;
     t.see(eye, high, [cam.position, this.aimed], wide);
     t.floor.see(wide, flip);
+  }
+  // A letter and a postage stamp need much less shadow detail than the
+  // view inside one. Two close maps follow the visitor up and down the card.
+  shadow(k, small) {
+    if (this.full.has(k)) return this.full.get(k);
+    const { focus } = VIEWS[k];
+    if (small)
+      return (this.near[k] ??= Object.assign(new Shade(this.smallSize).aim(focus, focus[3]), { old: true }));
+    let s;
+    if (this.full.size < 2) s = new Shade(this.closeSize);
+    else {
+      const [old, spare] = this.full.entries().next().value;
+      this.full.delete(old);
+      s = spare;
+    }
+    s.aim(focus, focus[3]);
+    s.old = true;
+    this.full.set(k, s);
+    return s;
   }
   // view k (or a view of somebody's own) as a picture of w by h in this target.
   // look(cam) may turn the eye first, and say what place it looks at. meet(cam) is told where the eye ended up.
@@ -110,10 +134,7 @@ export class Paintings {
         near.aim([spot.x, spot.y, spot.z], 34).at.copy(spot);
         near.old = true;
       }
-    } else {
-      const { focus } = VIEWS[shade];
-      near = this.near[shade] ??= Object.assign(new Shade(1536).aim(focus, focus[3]), { old: true });
-    }
+    } else near = this.shadow(shade, small);
     if (near.old) {
       this.busy = true;
       this.see(near.eye, near.size);

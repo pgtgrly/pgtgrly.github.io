@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The evening at the drive-in: the film on the screen follows the words, and the button lights the bomb.
-import { list } from './words.js';
+import { list, speller } from './words.js';
 import { apps } from './apps.js';
 import { height, PADS } from './town/land.js';
 import { STAND } from './town/plan.js';
@@ -20,9 +20,17 @@ export class Show {
     this.stall = new Stall(paintings.town.detail);
     this.stall.group.position.set(STAND[0], height(...STAND), STAND[1]);
     paintings.extra.add(this.film.mesh, this.stall.group);
-    apps.on(({ app }) => {
-      const long = this.film.show(list.indexOf(app), calm.matches);
-      return new Promise((done) => setTimeout(done, this.film.k < 1 ? long * 700 : 0));
+    this.stall.letters(apps.app === speller);
+    if (apps.at) this.film.show(apps.at, true);
+    apps.on(() => {
+      this.stall.letters(apps.app === speller);
+      button?.removeAttribute('aria-disabled');
+      if (said) said.textContent = '';
+      paintings.stale(PICTURE);
+    });
+    apps.onFrame(() => {
+      this.film.show(apps.at, calm.matches);
+      paintings.stale(PICTURE);
     });
     button?.addEventListener('click', () => {
       const lit = this.stall.light(calm.matches, (word) => {
@@ -41,11 +49,12 @@ export class Show {
     if (this.calm.matches) return;
     cast.growls = 1.3;
     noise('growl');
-    setTimeout(() => cast.mind(), 6000);
+    clearTimeout(this.timeout);
+    this.timeout = setTimeout(() => cast.mind(), 6000);
   }
   // seen: whether this picture is in the window
   tick(dt, time, seen) {
-    this.film.tick(dt);
+    this.film.tick(dt, this.calm.matches ? 0 : time);
     if (!seen && !this.stall.busy) return;
     if (this.stall.tick(dt, time)) this.paintings.stale(PICTURE);
   }

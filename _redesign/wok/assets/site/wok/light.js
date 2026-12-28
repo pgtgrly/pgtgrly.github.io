@@ -112,7 +112,9 @@ export class Shade {
   constructor(size = 2048) {
     const d = new T.DepthTexture(size, size, T.UnsignedIntType);
     d.minFilter = d.magFilter = T.NearestFilter;
-    this.rt = new T.WebGLRenderTarget(size, size, { depthTexture: d });
+    this.rt = new T.WebGLRenderTarget(size, size, { depthTexture: d, format: T.RedFormat });
+    this.hidden = [];
+    this.was = [];
     this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 200);
     U.uShade.value = d;
   }
@@ -131,14 +133,15 @@ export class Shade {
   }
   // draw everything that has a `shadow` material
   draw(gl, scene) {
-    const was = [],
-      hidden = [];
-    scene.traverse((o) => {
+    const { was, hidden } = this;
+    // Hidden shots keep their materials. Reuse two flat stacks for the
+    // meshes in this shot, instead of a pair of objects per mesh per frame.
+    scene.traverseVisible((o) => {
       if (!o.isMesh) return;
       if (o.userData.shadow) {
-        was.push([o, o.material]);
+        was.push(o, o.material);
         o.material = o.userData.shadow;
-      } else if (o.visible) {
+      } else {
         hidden.push(o);
         o.visible = false;
       }
@@ -146,8 +149,9 @@ export class Shade {
     gl.setRenderTarget(this.rt);
     gl.clear();
     gl.render(scene, this.cam);
-    for (const [o, m] of was) o.material = m;
+    for (let i = 0; i < was.length; i += 2) was[i].material = was[i + 1];
     for (const o of hidden) o.visible = true;
+    was.length = hidden.length = 0;
   }
 }
 

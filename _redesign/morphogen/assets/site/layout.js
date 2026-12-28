@@ -11,10 +11,15 @@ export function size() {
   if (!w || !h) return false;
   const was = S.small,
     full = h * (1 + OVER * 2),
-    max = Math.min(devicePixelRatio || 1, 2);
+    max = Math.min(devicePixelRatio || 1, 2, Math.sqrt((Math.min(w, h) < 700 ? 2e6 : 3e6) / (w * full)));
   Object.assign(S, { W: w, H: h, small: w < 700, U: h / VIEW, dirty: true, moved: true });
-  r.setPixelRatio(held ? max : max * S.dpr);
-  r.setSize(w, full, false);
+  const density = held ? max : max * S.dpr;
+  if (
+    cv.width !== Math.floor(w * density) ||
+    cv.height !== Math.floor(full * density) ||
+    r.getPixelRatio() !== density
+  )
+    r.setDrawingBufferSize(w, full, density);
   cv.style.height = full + 'px';
   cam.aspect = w / full;
   cam.fov = (2 * Math.atan((VIEW * (1 + OVER * 2)) / 2 / FAR) * 180) / Math.PI;

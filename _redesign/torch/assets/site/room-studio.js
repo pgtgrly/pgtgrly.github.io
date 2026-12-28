@@ -11,7 +11,7 @@ import { ground } from './rows.js';
 import { bomb, falseWall, lettered, penguin, puff, spark } from './studio-things.js';
 import { stone } from './clay.js';
 import { apps } from './apps.js';
-import { after, before, guest, list, tiles } from './words.js';
+import { after, before, guest, list, speller, tiles } from './speller.js';
 
 const PLAN = {
   wide: {
@@ -20,20 +20,20 @@ const PLAN = {
     crew: [0.52, 1.36],
     mark: [2.68, 1.99, 0.9],
     niche: [0.42, 0.5, 2.62],
-    ball: 1.96,
+    ball: 2.23,
   },
   tall: {
     high: 4.7,
     span: 2.7,
     crew: [0.18, 2.97],
     mark: [2.07, 3.52, 0.586],
-    niche: [0.18, 2.52, 2.08],
+    niche: [0.58, 2.52, 1.76],
     ball: 1.95,
   },
 };
 const CREW = [1.46, 1.02];
 const FUSE = 2.4; // seconds from the wick to the bang
-const MOVE = 1.7; // and from one panel to the next
+const MOVE = 0.52; // and from one panel to the next
 
 // what the two of them are doing at each panel: robot, dog, where the dog stands
 const ACTS = [
@@ -69,53 +69,48 @@ export function room(look, stock, { small, tall, page, story }) {
   const nw = size * after.length + 0.04;
   const shown = list.length ? list : [null];
 
-  /* one panel of the wall. plain: nobody has painted it yet */
+  // Share the stone and each pose across the procession. Only the inset is cut anew for an app.
+  const poses = new Map();
+  const portrait = (act, back = false) => {
+    const key = act === PLEASED ? -1 : ACTS.indexOf(act) * 2 + Number(back);
+    if (!poses.has(key))
+      poses.set(
+        key,
+        sheet(
+          look,
+          crew(act, back),
+          { seed: 10 + key, kept: 1, soot: 0.18 },
+          { first: 116, full: small ? 258 : 394, room: 4 },
+        ),
+      );
+    return poses.get(key);
+  };
+  const guests = [];
+  const face = (scale) => {
+    const w = new Wall(p.span, p.high, scale);
+    dado(w, 0.3);
+    blocks(w, 0, p.span, p.high - 0.41, 0.085);
+    reeds(w, 0, p.span, p.high - 0.31, 0.31);
+    // two painted posts, so that every panel has a frame
+    for (const x of [0.02, p.span - 0.08]) {
+      w.dye.fillStyle = PAINT.blue;
+      w.dye.fillRect(x, 0.44, 0.06, p.high - 0.86);
+      w.dye.fillStyle = PAINT.yellow;
+      w.dye.fillRect(x + 0.02, 0.44, 0.02, p.high - 0.86);
+    }
+    return w;
+  };
+  const wall = sheet(
+    look,
+    face,
+    { seed: 50, kept: 0.8, soot: 0.5, care: [0.3, 1.2, p.span - 0.6, 1.6] },
+    { first: 70, full: small ? 190 : 235, room: 4 },
+  );
   const make = (app, i, plain = false) => {
-    const slot = { at: i, pieces: [], things: [] };
-    const face = (scale) => {
-      const w = new Wall(p.span, p.high, scale);
-      dado(w, 0.3);
-      blocks(w, 0, p.span, p.high - 0.41, 0.085);
-      reeds(w, 0, p.span, p.high - 0.31, 0.31);
-      // two painted posts, so that every panel has a frame
-      for (const x of [0.02, p.span - 0.08]) {
-        w.dye.fillStyle = PAINT.blue;
-        w.dye.fillRect(x, 0.44, 0.06, p.high - 0.86);
-        w.dye.fillStyle = PAINT.yellow;
-        w.dye.fillRect(x + 0.02, 0.44, 0.02, p.high - 0.86);
-      }
-      if (app) {
-        const [mx, my, s] = p.mark;
-        w.deep = true;
-        for (const c of [w.cut, w.dye]) {
-          c.save();
-          c.translate(mx, my);
-          c.scale(1, -1);
-          if (c === w.cut) {
-            c.fillStyle = '#f00';
-            picture(c, app, 0, 0, s);
-          } else {
-            c.strokeStyle = PAINT.red;
-            c.lineWidth = 0.02;
-            c.strokeRect(-s * 0.6, -s * 0.6, s * 1.2, s * 1.2);
-            c.strokeStyle = PAINT.blue;
-            c.lineWidth = 0.035;
-            c.strokeRect(-s * 0.645, -s * 0.645, s * 1.29, s * 1.29);
-          }
-          c.restore();
-        }
-      }
-      return w;
-    };
-    const wall = sheet(
-      look,
-      face,
-      { seed: 50 + i * 3, kept: 0.8, soot: 0.5, gold: 1, care: [0.3, 1.2, p.span - 0.6, 1.6] },
-      { first: 70, full: small ? 260 : 360, room: 4 },
-    );
-    const first = i === 0 && spell;
+    const slot = { at: i, pieces: [], things: [], panels: [] };
+    const first = app === speller && spell;
     const act = ACTS[i % ACTS.length];
-    const holes = plain ? [] : [[p.crew[0], p.crew[1], p.crew[0] + CREW[0], p.crew[1] + CREW[1]]];
+    const holes = [[p.crew[0], p.crew[1], p.crew[0] + CREW[0], p.crew[1] + CREW[1]]];
     if (first) holes.push([nx, ny, nx + nw, ny + nh]);
     const add = (m, x = 0) => {
       m.traverse?.(
@@ -124,22 +119,88 @@ export function room(look, stock, { small, tall, page, story }) {
           slot.pieces.push([q.material.uniforms.uO.value, q.material.uniforms.uO.value.x + x]),
       );
       group.add(m);
+      slot.panels.push(m);
       return m;
     };
-    add(panel(wall, { origin: [0, 0, 0], across: [1, 0, 0], up: [0, 1, 0], small, holes }));
-    // as they are, looking behind them, and pleased
-    slot.crew = (plain ? [] : [crew(act), crew(act, true), crew(PLEASED)]).map((drawing) =>
+    const axes = { origin: [0, 0, 0], across: [1, 0, 0], up: [0, 1, 0], small };
+    // Stop the inscription at the edge of the scene. On a wide wall the
+    // next panel behind the words should not repeat the two figures or
+    // leave a black hole where the featured tiles have gone.
+    slot.unpainted = add(panel(wall, axes));
+    if (plain) return slot;
+    add(panel(wall, { ...axes, holes }));
+    if (app) {
+      // A strip of gold leaf catches fire in the cut. Its reflection follows the sign.
+      const [mx, my, s] = p.mark;
+      const side = s * 1.36;
+      const jewel = {
+        orbit: [0.1, 0.59, 1.0],
+        attract: [1, 0.125, 0.09],
+        pour: [0.05, 0.9, 0.59],
+        pop: [1, 0.66, 0.14],
+      }[app.motion] ?? [1, 0.68, 0.23];
+      const draw = (scale) => {
+        const w = new Wall(side, side, scale);
+        w.deep = true;
+        for (const c of [w.cut, w.dye]) {
+          c.save();
+          c.translate(side / 2, side / 2);
+          c.scale(1, -1);
+          if (c === w.cut) c.fillStyle = '#f00';
+          else {
+            c.fillStyle = PAINT.blue;
+            c.strokeStyle = PAINT.red;
+            c.lineWidth = 0.018;
+            c.strokeRect(-s * 0.588, -s * 0.588, s * 1.176, s * 1.176);
+            c.strokeStyle = PAINT.blue;
+            c.lineWidth = 0.032;
+            c.strokeRect(-s * 0.645, -s * 0.645, s * 1.29, s * 1.29);
+          }
+          picture(c, app, 0, 0, s * 1.08);
+          c.restore();
+        }
+        return w;
+      };
+      slot.reflection = { value: 0 };
+      const glint = {
+        uniforms: {
+          uJewel: { value: new T.Vector3(...jewel) },
+          uEntry: slot.reflection,
+          uCut: { value: { orbit: 1, attract: 2, pour: 3 }[app.motion] ?? 0 },
+        },
+        head: 'uniform vec3 uJewel;uniform float uEntry,uCut;',
+        end: `vec2 cutUV=p/uM-.5;
+          float turn=.9*uTime;
+          float stripe=cutUV.x+.28*cutUV.y;
+          if(uCut==1.)stripe=dot(cutUV,vec2(cos(turn),sin(turn)));
+          if(uCut==2.)stripe=abs(cutUV.x)*2.-.24;
+          if(uCut==3.)stripe=cutUV.y+.04*sin(cutUV.x*13.+uTime*2.);
+          float lightPath=1.-smoothstep(.0,.13,abs(stripe-.68*sin(turn)));
+          // The worn edge keeps a trace of pigment where the leaf has flaked off.
+          float borderInk=.14*smoothstep(.003,.012,-s.x)*(1.-leaf);
+          o+=uJewel*(borderInk+leaf*(.45+lightPath*.64+uEntry*.85));`,
+      };
       add(
         panel(
           sheet(
             look,
-            drawing,
-            { seed: 9 + i, kept: 1, soot: 0.2 },
-            { first: 110, full: small ? 420 : 560, room: 4 },
+            draw,
+            { deep: 0.014, gold: 1, kept: 1, soot: 0.18, seed: 56 },
+            { first: tall ? 154 : 188, full: small ? 300 : 488, room: 4 },
           ),
-          { origin: [p.crew[0], p.crew[1], 0], across: [1, 0, 0], up: [0, 1, 0], small },
+          {
+            origin: [mx - side / 2, my - side / 2, 0.03],
+            across: [1, 0, 0],
+            up: [0, 1, 0],
+            small,
+            extra: glint,
+          },
         ),
-      ),
+      );
+    }
+    // As they are, looking behind them, and pleased.
+    slot.crew = [portrait(act), portrait(act, true), portrait(PLEASED)].map((painting) =>
+      add(panel(painting, { origin: [p.crew[0], p.crew[1], 0], across: [1, 0, 0], up: [0, 1, 0], small })),
     );
     if (first) {
       add(
@@ -162,16 +223,16 @@ export function room(look, stock, { small, tall, page, story }) {
   const walls = shown.map((app, i) => make(app, i));
   // with only one or two apps the wall still goes on to both sides
   const spare = shown.length < 3 ? [make(null, 90, true), make(null, 91, true)] : [];
-  const home = walls[0];
+  const home = walls[Math.max(0, list.indexOf(speller))];
   const thing = (mesh, x, y, z) => {
     mesh.position.set(x, y, z);
     group.add(mesh);
+    guests.push(mesh);
     home.things.push([mesh.position, x]);
     return mesh;
   };
 
-  /* what belongs to the featured app: its letters, and its penguin when it has one */
-  const letters = [];
+  /* what belongs to the word game: its letters, and its penguin when it has one */
   let shutter = null;
   if (spell) {
     const parts = [
@@ -183,12 +244,12 @@ export function room(look, stock, { small, tall, page, story }) {
       const x = nx + 0.02 + from * size;
       l.put(x, ny, -0.045);
       group.add(l.group);
+      guests.push(l.group);
       l.group.traverse(
         (q) =>
           q.isMesh &&
           home.pieces.push(q.material.uniforms.uO ? [q.material.uniforms.uO.value, x] : [q.position, x]),
       );
-      letters.push(l);
     }
     if (parts.length > 1) {
       const x = nx + 0.02 + before.length * size - 0.02;
@@ -199,11 +260,13 @@ export function room(look, stock, { small, tall, page, story }) {
   }
   if (guest === 'fizz') {
     const seat = solid(stone(-0.15, 0, -0.13, 0.3, ny - 0.02, 0.26, [0.5, 0.41, 0.28]), { shine: 0.02 });
-    thing(seat, nx - 0.02 + (tall ? 0.22 : 0.0), 0, 0.42);
-    home.penguin = thing(penguin(), nx - 0.02 + (tall ? 0.22 : 0.0), ny - 0.02, 0.42);
+    // Leave room for his nearer perch in front of the first letter.
+    const perch = tall ? 0.51 : nx - 0.02;
+    thing(seat, perch, 0, 0.42);
+    home.penguin = thing(penguin(), perch, ny - 0.02, 0.42);
   }
 
-  /* the ball. It stands in front of the loose stones and belongs to the studio, so it is there at every panel */
+  /* The wick and smoke stay with the letter stones. */
   const ball = bomb(ny - 0.08);
   ball.group.position.set(p.ball, 0, 0.62);
   const star = spark();
@@ -266,28 +329,31 @@ export function room(look, stock, { small, tall, page, story }) {
     lamps: [[tall ? 2.18 : 3.04, tall ? 2.62 : 0.84, 0.72]],
     lit: 0, // seconds since the wick was lit
     boom: 0,
-    pos: 0,
+    pos: apps.at,
   };
 
   /* going from one app to the next: the light leaves first */
-  let from = 0;
-  let to = 0;
+  let from = out.pos;
+  let to = from;
   let t = 1;
-  apps.on(({ app, d }) => {
-    const i = list.indexOf(app);
+  const featured = () => apps.app === speller;
+  out.dispose = apps.on(({ d }) => {
+    const i = apps.at,
+      n = list.length;
     from = out.pos;
-    const n = list.length;
-    // the nearest place this panel can be in the way we are going
-    to = Math.round(from) + d;
-    while (((to % n) + n) % n !== i) to += d;
-    if (Math.abs(to - from) > n / 2 + 1) to = from + d;
+    to = i + n * Math.round((from - i) / n);
+    if (Math.abs(Math.abs(to - from) - n / 2) < 1e-6) to = from + (d * n) / 2;
     t = story.calm ? 1 : 0;
+    if (!featured() && out.lit) {
+      out.lit = 0;
+      star.material.uniforms.uOn.value = 0;
+      ball.cord.geometry.setDrawRange(0, Infinity);
+    }
     page.sound('along');
-    return new Promise((done) => setTimeout(done, story.calm ? 0 : MOVE * 420));
   });
   /* the wick. What is behind the loose stones comes with the bang */
   out.light = () => {
-    if (out.lit || out.boom) return false;
+    if (!spell || !featured() || out.lit || out.boom) return false;
     out.lit = 0.001;
     page.sound('wick');
     return true;
@@ -295,12 +361,14 @@ export function room(look, stock, { small, tall, page, story }) {
   out.reset = () => {
     out.lit = out.boom = 0;
   };
+  const taken = spare.length ? new Array(walls.length) : null;
   let hop = 0; // seconds for which they are still pleased
   const flame = new T.Vector3(-9, 0, 0);
   const here = new T.Vector3();
   const tip = new T.Vector3();
   out.step = ({ dt, time, torch, story: s, calm }) => {
-    if (t < 1) t = Math.min(1, t + dt / MOVE);
+    if (calm) t = 1;
+    else if (t < 1) t = Math.min(1, t + dt / MOVE);
     const e = t * t * t * (t * (6 * t - 15) + 10);
     out.pos = from + (to - from) * e;
     if (t >= 1) {
@@ -320,30 +388,50 @@ export function room(look, stock, { small, tall, page, story }) {
     const turned = calm ? true : s.pulls > 0;
     const place = (w, slot) => {
       w.x = (slot - out.pos) * p.span;
+      const distance = Math.abs(slot - out.pos),
+        visible = distance < (tall ? 1.2 : 1.9),
+        painted = !!w.crew && distance < 0.999;
+      if (w.visible !== visible || w.painted !== painted) {
+        w.visible = visible;
+        w.painted = painted;
+        for (const m of w.panels) m.visible = painted;
+        w.unpainted.visible = visible && !painted;
+      }
+      if (!visible) return slot;
+      if (w.reflection) w.reflection.value = w.at === apps.at ? Math.sin(Math.PI * t) : 0;
       for (const [v, x0] of w.pieces) v.x = x0 + w.x;
       for (const [v, x0] of w.things) v.x = x0 + w.x;
       return slot;
     };
-    const taken = [];
+    const show = hop > 0 && (calm || hop % 0.8 > 0.4) ? 2 : turned ? 1 : 0;
     for (const w of walls) {
-      taken.push(place(w, w.at + n * Math.round((out.pos - w.at) / n)));
-      const show = hop > 0 && (calm || hop % 0.8 > 0.4) ? 2 : turned ? 1 : 0;
-      w.crew.forEach((c, k) => (c.visible = k === show));
+      const slot = place(w, w.at + n * Math.round((out.pos - w.at) / n));
+      if (taken) taken[w.at] = slot;
+      if (w.painted) for (let k = 0; k < w.crew.length; k++) w.crew[k].visible = k === show;
     }
-    const near = [-1, 0, 1, 2].map((k) => Math.floor(out.pos) + k).filter((k) => !taken.includes(k));
-    spare.forEach((w, k) => place(w, near[k]));
+    if (taken) {
+      let slot = Math.floor(out.pos) - 1;
+      for (const w of spare) {
+        while (taken.includes(slot)) slot++;
+        place(w, slot++);
+      }
+    }
     lengths.forEach((m, i) => {
       const run = (((out.pos * p.span) % 10) + 10) % 10;
       m.material.uniforms.uO.value.x = (i >> 1) * 10 - run - 1.5;
     });
-    if (home.penguin) {
+    const back = featured() && Math.abs(home.x) < p.span * 0.7;
+    for (const m of guests) m.visible = back;
+    ball.group.visible = star.visible = back && spell;
+    ball.group.position.x = p.ball + home.x;
+    if (back && home.penguin) {
       const near = Math.max(0, 1 - Math.hypot(torch.at.x - home.penguin.position.x, torch.at.y - ny) / 0.9);
       home.penguin.rotation.y = 0.35 + 0.25 * Math.sin(time * 0.6);
       home.penguin.rotation.z = calm ? 0 : near * 0.09 * Math.sin(time * 5.2); // a little dance when it is warm
       home.penguin.position.y = ny - 0.02 + (calm ? 0 : near * 0.012 * Math.abs(Math.sin(time * 5.2)));
     }
     // the ball, its wick, and what follows
-    if (!out.lit && !out.boom && !calm) {
+    if (back && spell && t === 1 && !out.lit && !out.boom && !calm) {
       tip.set(p.ball + 0.07, ball.top, 0.62);
       if (
         tip.distanceTo(here.copy(torch.at).setY(torch.at.y + 0.1)) < 0.21 &&
@@ -382,9 +470,9 @@ export function room(look, stock, { small, tall, page, story }) {
       shutter?.step(dt);
       ball.step(dt);
       // the flame is pressed down by the push of air, and comes back
-      torch.burn *= 1 - 0.5 * Math.max(0, 1 - Math.abs(out.boom - 0.2) / 0.3);
+      if (back) torch.burn *= 1 - 0.5 * Math.max(0, 1 - Math.abs(out.boom - 0.2) / 0.3);
     }
-    smoke.visible = out.boom > 0 && out.boom < 7;
+    smoke.visible = back && spell && out.boom > 0 && out.boom < 7;
     smoke.material.uniforms.uT.value = out.boom;
     smoke.material.uniforms.uLit.value.set(0.62, 0.4, 0.22).multiplyScalar(0.7 * torch.burn);
   };

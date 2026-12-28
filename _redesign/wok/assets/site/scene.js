@@ -131,11 +131,14 @@ function size() {
   const w = innerWidth,
     h = innerHeight;
   if (!w || !h) return false;
-  const dpr = Math.min(devicePixelRatio || 1, 2) * scale;
+  // The lens carries four samples of half-float colour and depth. Bound
+  // their total area on large high-density displays, even before adapting.
+  const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt((lite ? 2e6 : 2304000) / (w * h))) * scale;
   phone = w / h <= 0.8;
-  gl.setPixelRatio(1);
-  gl.setSize(Math.round(w * dpr), Math.round(h * dpr), false);
-  lens.size(Math.round(w * dpr), Math.round(h * dpr));
+  const rw = Math.round(w * dpr),
+    rh = Math.round(h * dpr);
+  if (canvas.width !== rw || canvas.height !== rh) gl.setSize(rw, rh, false);
+  lens.size(rw, rh);
   cam.aspect = w / h;
   if (on >= 0) {
     const shot = make(on);
@@ -170,6 +173,7 @@ function sizzle(dt) {
       pitch: 0.6 + Math.random(),
     });
 }
+const lightAt = new T.Vector3();
 function draw() {
   const shot = shots[on].made,
     v = shot.frame(cam, phone, t),
@@ -182,10 +186,11 @@ function draw() {
   cam.updateProjectionMatrix();
   if (s) cam.rotateY(-s * way * 0.22);
   cam.updateMatrixWorld();
+  page.pin(cam, shot, phone);
   U.uSoftCol.value.setRGB(1, 0.88, 0.74).multiplyScalar(l.soft ?? 0.42);
   if (shot.set) noodles.send(cam.position, odd++ % 3 === 0 || swing);
   else if (odd) noodles.clear();
-  shade.aim(new T.Vector3(...l.at), l.wide);
+  shade.aim(lightAt.set(...l.at), l.wide);
   shade.draw(gl, scene);
   gl.info.reset();
   lens.shoot(scene, cam, time);
@@ -195,9 +200,12 @@ function draw() {
 // where the page is: which shot, and how far through it
 function follow() {
   const here = page.where();
+  const focused = stall.focused === here.k;
+  stall.focused = null;
+  if (focused) swing = 0;
   if (here.k !== on && !swing) {
     way = here.k > on ? 1 : -1;
-    if (calm.matches || Q.has('still')) show(here.k);
+    if (focused || calm.matches || Q.has('still')) show(here.k);
     else swing = -1e-4;
   }
   t = here.k === on ? here.t : here.k > on ? 0.5 : -0.5;
@@ -226,7 +234,6 @@ function loop(now) {
   tick(dt);
   sizzle(dt);
   draw();
-  page.pin(cam, shots[on].made, phone);
   // too slow for this machine: a smaller picture, not a slower one
   slow = slow * 0.95 + (dt > SLOW ? 0.05 : 0);
   if (slow > 0.75 && scale > 0.5) {
@@ -237,11 +244,15 @@ function loop(now) {
   }
 }
 // without movement: draw a still when there is something new to show
+let repaint = 0;
 function still() {
+  if (repaint) {
+    cancelAnimationFrame(repaint);
+    repaint = 0;
+  }
   follow();
   tick(1 / 60, 24);
   draw();
-  page.pin(cam, shots[on].made, phone);
 }
 
 page.start(stall, () => shots[on]?.made);
@@ -256,7 +267,6 @@ const world = {
   run(n = 1) {
     for (let i = 0; i < n; i++) tick(1 / 60);
     draw();
-    page.pin(cam, shots[on].made, phone);
   },
   go(k) {
     swing = 0;
@@ -298,7 +308,10 @@ else if (calm.matches || Q.has('still')) {
     },
     { passive: true },
   );
-  stall.redraw = still;
+  stall.paintNow = still;
+  stall.redraw = () => {
+    if (!repaint) repaint = requestAnimationFrame(still);
+  };
 } else {
   tick(1 / 60, 30);
   draw();

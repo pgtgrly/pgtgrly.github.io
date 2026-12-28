@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page is a loading bar and the scroll is its clock: one step of time, and how the page keeps up with it.
 import { dwell } from './dwell.js';
+import { apps } from './apps.js';
 import { state } from './state.js';
 import { mix } from './tube.js';
 import { root, $, $$, Q, STOPS, STUCK } from './loading.js';
@@ -104,6 +105,7 @@ $$('[data-talk],[data-post]').forEach((a) => {
 });
 // a link in a part that isn't showing brings its part along when you tab to it
 $('main').addEventListener('focusin', (e) => {
+  if (!e.target.matches(':focus-visible')) return;
   const i = stops.findIndex((s) => s.contains(e.target));
   if (i >= 0 && Math.abs(raw() - i) > 0.35) goTo(i, false);
 });
@@ -128,6 +130,10 @@ const run = (n) => {
   text();
   return [Math.round(G.tris), G.calls];
 };
+apps.onFrame(({ d }) => {
+  show.change(state.now, d, fixed || still);
+  if (fixed || still) run(1);
+});
 addEventListener('resize', () => {
   if (canvas.clientWidth !== state.w || canvas.clientHeight !== state.h) {
     if (fit()) {

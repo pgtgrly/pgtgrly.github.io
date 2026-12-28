@@ -2,13 +2,13 @@
 // The page and the plate are the same surface: links are oats, words are ground the mould will not cross, and places in the page say
 // where a word grows, where the bomb goes, and where the two of them live.
 import { clamp, rng } from '../../kit/shape.js';
-import { before, after, guest } from '../../words.js';
+import { before, after, guest, speller } from '../../speller.js';
 import { apps } from '../../apps.js';
-import { band, canvas, small, $, $$, noise, above } from '../page.js';
+import { band, canvas, small, still, $, $$, noise, above } from '../page.js';
 import { grid, NEVER } from '../mould/grid.js';
 import { feed } from '../mould/food.js';
 import { block, sow } from '../mould/ground.js';
-import { plate, at, tight } from './plate.js';
+import { plate, at, tight, splash } from './plate.js';
 import { spell, plant, spores, hollow } from './letters.js';
 import { mark } from './mark.js';
 import { guards, settle } from './crew.js';
@@ -22,8 +22,8 @@ const KEEP = small ? 14 : 34, // clear ground in front of a line of words
   SIDE = small ? 12 : 22; // and after it
 // is it a line about an app that is not the one being shown?
 const waiting = (el) => {
-  const card = el.closest('.apps .app');
-  return card && card !== $$('.apps .app')[apps.at];
+  const card = el.closest('.one-by-one .app');
+  return card && !card.hasAttribute('data-on');
 };
 const wordBoxes = () => {
   const { boxes } = plate,
@@ -40,8 +40,9 @@ const wordBoxes = () => {
   }
   for (const el of $$('.first .top a, .first .exits a')) add(tight(el), 7, 5, 7, scrollY);
   // no veins between two lines that belong together
-  for (const a of boxes.slice())
-    for (const b of boxes.slice()) {
+  const lines = boxes.slice();
+  for (const a of lines)
+    for (const b of lines) {
       const gap = b[1] - a[3];
       if (gap > -12 && gap < 46 && a[0] < b[2] && b[0] < a[2])
         boxes.push([Math.max(a[0], b[0]), a[3] - 16, Math.min(a[2], b[2]), b[1] + 16]);
@@ -70,18 +71,18 @@ const linkOats = () => {
     el.onblur = () => (f.loved = false);
   }
 };
-// the featured app's word, or the picture of any other one
+// the word on the plate, or the picture of the app that replaced it
 export const signFor = (app) => {
   const el = $('.sign');
   if (!el || !app) return null;
   const r = at(el);
   if (!r.w || !r.h) return null;
-  return apps.at === 0 && after ? spell(after, r, before.length) : mark(app, r);
+  return app === speller && after ? spell(after, r, before.length) : { ...mark(app, r), born: plate.net.t };
 };
 const studio = () => {
   const el = $('.grain'),
     sign = signFor(apps.app);
-  plate.word = apps.at === 0 && after ? sign : null;
+  plate.word = apps.app === speller && after ? sign : null;
   plate.sign = sign;
   if (sign) {
     plate.shapes.push(sign);
@@ -101,10 +102,14 @@ const studio = () => {
       ring: [],
     };
   }
+  visit();
+};
+const visit = () => {
+  plate.guest = null;
   if (guest === 'fizz' && plate.word) {
     const last = plate.word.homes.at(-1).mid,
       { y, h } = plate.word.rect;
-    plate.guest = { x: last[0], y: y + h * 0.5, up: y - h * 0.16, r: Math.min(h * 0.26, 74) };
+    plate.guest = { x: last[0], y: y + h * 0.5, up: y + h * 0.065, r: Math.min(h * 0.26, 74) };
   }
 };
 const strip = () => {
@@ -184,38 +189,38 @@ export const lay = () => {
       weight: 0.7,
     });
   hollow();
-  names.concat(plate.word ?? []).forEach(spores);
+  names.concat(plate.sign ?? []).forEach(spores);
 };
 // when the page moves on from one app to the next: the words have moved, and the mould lets go of one picture and takes the next
 export const change = (app) => {
   const { net, sign, bomb } = plate;
   if (sign) {
-    sign.on = false;
-    sign.gone = net.t;
-    net.food = net.food.filter((f) => f.shape !== sign);
+    plate.shapes = plate.shapes.filter((s) => s !== sign);
+    if (!still) {
+      const { x, y, w, h } = sign.rect;
+      splash(x + w * 0.5, y + h * 0.5, { n: 22, fast: Math.min(600, w), up: 60, big: 3, last: 0.22 });
+    }
   }
-  const here = at($('.studio')).y;
-  plate.oats = plate.oats.filter((o) => {
-    if (o.y < here) return true;
-    net.food = net.food.filter((f) => f !== o);
-    return false;
-  });
+  // Exchange the whole set of link crumbs at once. Keep visitors' oats and the rest of the culture.
+  const old = new Set(plate.oats);
+  net.food = net.food.filter((f) => !old.has(f) && (!sign || f.shape !== sign));
+  plate.oats = [];
   plate.boxes = [];
   wordBoxes();
-  const top = plate.oats;
-  plate.oats = [];
-  net.food = net.food.filter((f) => !top.includes(f));
   linkOats();
   const next = signFor(app);
-  plate.word = apps.at === 0 && after ? next : null;
+  plate.word = apps.app === speller && after ? next : null;
   plate.sign = next;
-  if (plate.word) plate.word.many = after.length;
+  visit();
   forget();
   if (bomb) Object.assign(bomb, { place: 'away', bad: -1, comb: null });
   block(net, plate.boxes, solid());
   if (next) {
+    next.replanted = net.t;
+    next.seeds = next.many;
     plate.shapes.push(next);
     plant(next);
+    spores(next);
   }
   hollow();
   noise('ooze');

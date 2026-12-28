@@ -104,11 +104,22 @@ export class Moves {
     };
   }
   _frame(on) {
-    const { time } = this;
+    const { time: t } = this;
+    const motion = this.show.now.app?.motion,
+      arc = motion === 'orbit',
+      pull = motion === 'attract',
+      drop = motion === 'pour';
+    const k = quiet ? 0 : on;
+    const pump = Math.sin(t * 2.1);
     return {
-      amp: { petal: 1 + 0.35 * Math.sin(time * 1.4) * on },
-      turn: about(0, 0, 1, on * 0.04 * Math.sin(time * 0.9)),
-      grow: FRAME,
+      amp: { petal: 1 + k * (pull ? 0.54 * pump : 0.35 * Math.sin(t * 1.4)) },
+      off: [
+        k * (arc ? 0.052 * Math.cos(t) : 0),
+        k * (arc ? 0.046 * Math.sin(t) : drop ? 0.055 * pump : 0),
+        0,
+      ],
+      turn: about(0, 0, 1, k * (arc ? 0.15 : 0.045) * Math.sin(t)),
+      grow: FRAME * (1 + (pull ? 0.026 * pump * k : 0)),
     };
   }
 }

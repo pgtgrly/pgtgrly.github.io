@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The ten letters, as strokes of one width with round ends: the shape a glass cutter would scratch.
+// The letters, as strokes of one width with round ends: the shape a glass cutter would scratch.
+import { GLYPH } from './kit/strokes.js';
 const A = (cx, cy, rx, ry, a, b, n = 26) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const g = ((a + ((b - a) * i) / n) * Math.PI) / 180;
@@ -75,8 +76,13 @@ Object.assign(G, {
   ],
 });
 G.G[1] = [...A(0.4, 0.5, 0.4, 0.5, 44, 330, 44), [0.755, 0.545], [0.46, 0.545]];
+// Keep the bespoke curves on the glass. Other capitals come from the workshop, y up.
+for (const [key, [w, paths]] of Object.entries(GLYPH)) {
+  if (!G[key]) G[key] = [w, ...paths.map((path) => path.map(([x, y]) => [x, 1 - y]))];
+}
 // lays words out in a box: every line as wide as the box, letters `tall` high (all in the same units), strokes `w` thick
 export function lay(lines, wide, gap, w, talls, leads) {
+  w = Math.min(w, wide / (2.8 * Math.max(...lines.map((s) => s.length))));
   const segs = [],
     boxes = [];
   let y = 0;

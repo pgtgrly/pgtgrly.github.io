@@ -42,7 +42,7 @@ layout: null
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
     <p>{{ game_line }}</p>
     <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
-    <p class="aside" data-featured>The black ball has a wick. <button class="wick" type="button">Light it</button></p>
+    {% if spell_now %}<p class="aside" data-speller>The black ball has a wick. <button class="wick" type="button">Light it</button></p>{% endif %}
   </div></section>
   <section class="stop" id="last" data-stop="last"><div class="words">
     <p class="aside look">This room was never finished. The stairs are on the left.</p>

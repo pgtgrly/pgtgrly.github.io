@@ -7,7 +7,7 @@ const NS = 'http://www.w3.org/2000/svg',
 const make = (name, to = svg) => to.appendChild(document.createElementNS(NS, name));
 
 // which place on the part the line goes to
-const SPOTS = { minute: [0, 9, 0.1], letters: [-3.2, -0.6, 0.14], balance: [0, 3.8, 0] },
+const SPOTS = { minute: [0, 9, 0.1], balance: [0, 3.8, 0] },
   WHEELS = ['center', 'third', 'fourth', 'mainspring'];
 
 /** As wide as its words are, not as wide as its box. */
@@ -52,6 +52,12 @@ export class Notes {
   }
   spot(p) {
     const { v, stage } = this.w;
+    // End on the near rim on either face, clear of the enamel even as the teeth turn.
+    if (p.kind === 'letters') {
+      v.copy(p.mesh.position);
+      v.x -= 4.72 * Math.abs(Math.cos(this.w.turntable.a));
+      return stage.onWindow(v.applyMatrix4(p.mesh.parent.matrixWorld));
+    }
     if (SPOTS[p.kind]) v.set(...SPOTS[p.kind]);
     else if (WHEELS.includes(p.kind))
       v.set(0, p.r * 0.868, 0).applyAxisAngle(this.w.axis, -p.mesh.rotation.z);
@@ -86,7 +92,7 @@ export class Notes {
     for (const { el, i: stop, g, line, ring, p } of notes) {
       const on = gone ? 0 : stops[stop].on * (1 - w.picked),
         shown = on >= 0.02 && (!tall || el.classList.contains('a')) && !passed(el);
-      g.style.opacity = on;
+      g.style.opacity = p.kind === 'letters' ? on * (1 - this.w.turntable.hurry) : on;
       g.style.display = shown ? '' : 'none';
       if (!shown) continue;
       const [px, py] = this.spot(p),

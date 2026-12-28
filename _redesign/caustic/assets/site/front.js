@@ -81,7 +81,9 @@ export class Front extends World {
     if (this.moodAt !== this.cur) this.sound.mood((this.moodAt = this.cur));
   }
   get pace() {
-    return this.duo.way && this.to?.g === this.studio.spot ? 1 / 2 : super.pace;
+    if (this.to?.g !== this.studio.spot) return super.pace;
+    if (this.duo.run?.kind === 'leap') return 1 / 0.51;
+    return this.duo.way ? 1 / 2 : super.pace;
   }
   /* ---- for pictures ---- */
   photograph(u, warm) {

@@ -1,6 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One step of time for everything in the glass.
 import { state } from './state.js';
+import { apps } from './apps.js';
+import { PICTURES } from './pictures.js';
+import { before, speller } from './speller.js';
 import * as S from './sound.js';
 import { mix, smooth } from './cola.js';
 import { R, rnd, cam, was, fizz, cubes, SIG, TINT, sig, tint } from './stage.js';
@@ -11,9 +14,9 @@ import { pourX, tip, strings, aim } from './draw.js';
 // where Botch (0) and Fetch (1) stand: x, y, how big, how far their ice leans
 export const crewAt = (who) => {
   if (state.U < 1.2 || state.U > 2.8) return null;
-  const s = state.phone ? 0.125 : 0.162,
-    k = state.phone ? 0 : smooth(state.longer),
-    seat = state.phone ? 0 : 1,
+  const s = state.close ? 0.125 : 0.162,
+    k = state.close ? 0 : smooth(state.longer),
+    seat = state.close ? 0 : 1,
     a = cubes[who ? 1 - seat : seat],
     b = cubes[who ? 3 : 2];
   return [
@@ -99,7 +102,11 @@ export function advance(dt, jump = false) {
     const s = smooth(state.U, 1.35, 1.8) * (1 - smooth(state.U, 2.6, 3));
     c.word =
       c.i < 5
-        ? c.i + 2 + 0.985 * s
+        ? apps.app === speller && before
+          ? c.i + (state.longer > 0.45 || c.i >= 3 ? 5 : 2) + 0.985 * s
+          : apps.app && c.i === 1
+            ? PICTURES + 1 + apps.at + 0.985 * s
+            : 0
         : c.i > 5
           ? 0
           : 1 + 0.985 * smooth(state.U, 0.35, 0.8) * (1 - smooth(state.U, 1.35, 1.7));

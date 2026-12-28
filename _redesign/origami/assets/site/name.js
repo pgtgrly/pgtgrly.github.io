@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The name on the front of the sheet, in letters that are folded strips of paper themselves.
+import { nameRows } from './words.js';
 import { trace } from './stamp.js';
 
 /* letters made like a folded strip of paper: straight bands with their corners turned over. [points, is it the band on top] in a box w wide and h high, y down */
@@ -43,7 +44,24 @@ const LETTER = {
   ],
 };
 function word(c, text, x, y, w, h, t, gap) {
+  if (!text) return;
+  if (text.length > 7 || [...text].some((ch) => !LETTER[ch])) {
+    // Set unfamiliar shapes as a two-tone impression on the same sheet.
+    c.save();
+    c.translate(x, y);
+    c.font = '900 160px sans-serif';
+    const measure = c.measureText(text),
+      rise = measure.actualBoundingBoxAscent || 120;
+    c.scale(w / measure.width, h / rise);
+    c.fillStyle = '#ffdabc';
+    c.fillText(text, 0, rise);
+    c.fillStyle = '#fffdf8';
+    c.fillText(text, -2, rise - 3);
+    c.restore();
+    return;
+  }
   const lw = (w - gap * (text.length - 1)) / text.length;
+  t = Math.min(t, lw * 0.37);
   [...text].forEach((ch, i) => {
     c.save();
     c.translate(x + i * (lw + gap), y);
@@ -86,7 +104,7 @@ export function drawName(c, N) {
   c.clearRect(0, 0, N, N);
   c.save();
   c.scale(N, N);
-  word(c, 'PRANAV', 0.055, 0.07, 0.89, 0.415, 0.0445, 0.017);
-  word(c, 'GARG', 0.055, 0.515, 0.89, 0.415, 0.064, 0.024);
+  word(c, nameRows[0], 0.055, 0.07, 0.89, 0.415, 0.0445, 0.017);
+  word(c, nameRows[1], 0.055, 0.515, 0.89, 0.415, 0.064, 0.024);
   c.restore();
 }

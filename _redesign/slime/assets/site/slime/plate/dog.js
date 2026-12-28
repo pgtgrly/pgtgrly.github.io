@@ -143,7 +143,7 @@ const away = () => {
 // off he goes, and comes back with something that is not an oat
 export const bring = () => {
   const { bomb } = plate;
-  if (!bomb || dog.carry) return;
+  if (!plate.word || !bomb || dog.carry) return;
   if (still) {
     Object.assign(bomb, {
       place: 'down',

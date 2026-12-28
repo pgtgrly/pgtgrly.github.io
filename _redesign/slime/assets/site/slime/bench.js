@@ -23,7 +23,12 @@ export function bench(gl) {
   const ready = (o) => {
     if (!gl.getProgramParameter(o.p, gl.LINK_STATUS))
       throw o.k + ' ' + (gl.getShaderInfoLog(o.a) || gl.getShaderInfoLog(o.b) || gl.getProgramInfoLog(o.p));
-    for (let i = 0; i < gl.getProgramParameter(o.p, gl.ACTIVE_UNIFORMS); i++) {
+    for (const shader of [o.a, o.b]) {
+      gl.detachShader(o.p, shader);
+      gl.deleteShader(shader);
+    }
+    o.a = o.b = null;
+    for (let i = 0, n = gl.getProgramParameter(o.p, gl.ACTIVE_UNIFORMS); i < n; i++) {
       const { name, type } = gl.getActiveUniform(o.p, i);
       o.u[name.replace('[0]', '')] = [gl.getUniformLocation(o.p, name), type];
     }

@@ -12,6 +12,7 @@ import { weld } from './clock/stuffs.js';
 import { tell } from './clock/time.js';
 import { stand } from './clock/tour.js';
 import { sizes } from './clock/words.js';
+import { apps } from './apps.js';
 import { cam, look, scene, soft } from './clock/workshop.js';
 
 weld();
@@ -57,6 +58,15 @@ const run = (n) => {
 };
 
 if (!band) {
+  const stamp = document.querySelector('.pocket path');
+  if (stamp) {
+    function enamel({ app }) {
+      // When there's no catalogue, keep a pair of brass hands in the pocket watch.
+      stamp.setAttribute('d', app?.mark || 'M17 31L22 24 50 44 79 19 84 24 57 49 61 54 55 61 49 55Z');
+    }
+    enamel(apps);
+    apps.on(enamel);
+  }
   tell();
   listen();
 }
@@ -102,14 +112,14 @@ function rest() {
   fit();
   run(30);
   let soon = 0;
-  addEventListener(
-    'scroll',
-    () => {
-      cancelAnimationFrame(soon);
-      soon = requestAnimationFrame(() => run(2));
-    },
-    { passive: true },
-  );
+  const update = () => {
+    soon ||= requestAnimationFrame(() => {
+      soon = 0;
+      run(2);
+    });
+  };
+  addEventListener('scroll', update, { passive: true });
+  apps.onFrame(() => run(2));
 }
 function go() {
   step(0.016);

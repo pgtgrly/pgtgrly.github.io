@@ -343,6 +343,9 @@ export function shapes(L) {
     );
     M.tile = L.shape(...g);
   }
+  // Fruit and wick belong to the live pass. Changing the sign never invalidates the forest exposure.
+  M.puff = L.shape(...puff(false));
+  M.pod = L.shape(...puff(true));
   return M;
 }
 export const PUFF = { yaw: -109, d: 1.62, r: 0.155 },
@@ -353,13 +356,14 @@ export const PUFF = { yaw: -109, d: 1.62, r: 0.155 },
   ],
   LOG = { yaw: -176, d: 2.12, r: 0.5, y: 0.47 };
 export const STONES = [];
-const puff = () => {
+const puff = (plain) => {
   const [x, z] = at(PUFF.yaw, PUFF.d),
     R = PUFF.r,
     y = high(x, z) + R * 0.8,
     f = PUFF.yaw * RAD,
     fx = [Math.cos(f), 0, Math.sin(f)],
     tw = [-Math.sin(f), 0, Math.cos(f)];
+  const angle = Math.atan2(y - EYE[1], PUFF.d);
   const g = gridOf(
     72,
     48,
@@ -370,15 +374,18 @@ const puff = () => {
         s = 1 + 0.012 * noise(d[0] * 5, d[1] * 5, d[2] * 5) - 0.1 * Math.max(0, -d[1] - 0.5);
       const fr = d[0] * tw[0] + d[2] * tw[2],
         sx = d[0] * fx[0] + d[2] * fx[2];
+      const face = fr * Math.cos(angle) - d[1] * Math.sin(angle);
+      const up = d[1] * Math.cos(angle) + fr * Math.sin(angle);
       return [
-        [x + d[0] * R * s, y + d[1] * R * s * 0.96, z + d[2] * R * s, sx],
-        [...d, d[1]],
-        [SOLID.puff, fr, 0, 0],
+        [d[0] * R * s, d[1] * R * s * 0.96, d[2] * R * s, sx],
+        [...d, up],
+        [SOLID.pod, face, 0, 0],
       ];
     },
     3,
   );
-  const q = (a, b, c) => [x + fx[0] * a * R + tw[0] * c * R, y + b * R, z + fx[2] * a * R + tw[2] * c * R];
+  if (plain) return g;
+  const q = (a, b, c) => [fx[0] * a * R + tw[0] * c * R, b * R, fx[2] * a * R + tw[2] * c * R];
   const neck = tube(
       [
         [...q(0.4, 0.78, 0.05), 0.04],
@@ -402,7 +409,7 @@ const puff = () => {
       SOLID.twig,
     ),
     tip = q(1.07 - 0.096, 1.32, 0.18);
-  PUFF.tip = tip;
+  PUFF.tip = [tip[0] + x, tip[1] + y, tip[2] + z];
   PUFF.at = [x, y, z];
   return weld([g, neck, st].map(([a, i]) => [a.map((v) => Array.from(v)), Array.from(i)]));
 };
@@ -545,13 +552,15 @@ const ACROSS = [
   ];
 export const settle = (tall) => {
   pool = tall ? 1 : 0;
+  CREW[0].yaw = tall ? -100 : -99;
+  CREW[1].yaw = tall ? -94.4 : -92.5;
   STONES.length = 0;
   STONES.push(...(tall ? ALONG : ACROSS));
 };
 export const ONE = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0, 0]);
 
 /* the name, as seen from the first place you look */
-export function nameField(asp, tall) {
+export function nameField(asp, tall, nameRows) {
   const W = 640,
     H = Math.round(W / asp),
     c = new OffscreenCanvas(W, H);
@@ -561,14 +570,15 @@ export function nameField(asp, tall) {
   x.strokeStyle = '#fff';
   const L = tall
     ? [
-        ['PRANAV', 0.342, 0.165, 0.885, 0.46, 0.0375],
-        ['GARG', 0.553, 0.172, 0.84, 0.4, 0.054],
+        [nameRows[0], 0.342, 0.165, 0.885, 0.46, 0.0375],
+        [nameRows[1], 0.553, 0.172, 0.84, 0.4, 0.054],
       ]
     : [
-        ['PRANAV', 0.375, 0.185, 0.8, 0.3, 0.046],
-        ['GARG', 0.635, 0.205, 0.8, 0.3, 0.046],
+        [nameRows[0], 0.375, 0.185, 0.8, 0.3, 0.046],
+        [nameRows[1], 0.635, 0.205, 0.8, 0.3, 0.046],
       ];
   for (const [s, y, h, wide, gap, pen] of L) {
+    if (!s) continue;
     const t = write(s, { gap }),
       sx = (W * wide) / t.box.w;
     ink(x, t, W / 2, H * y, Math.min(sx, H * h * 1.25), H * h, tall ? Math.min(W * pen, H * 0.036) : H * pen);
@@ -699,7 +709,7 @@ export function plant(v, home, much = 1) {
   v.fr = frame(v.yaw, v.pitch);
   home.fr = frame(home.yaw, home.pitch);
   const tall = home.asp < 0.8,
-    field = v.named ? nameField(home.asp, tall) : null;
+    field = v.named ? nameField(home.asp, tall, home.nameRows) : null;
   const r = rng(1000 + v.id * 77),
     out = [],
     half = Math.atan(Math.tan(v.fov / 2) * v.asp) + 0.1,
@@ -1118,7 +1128,6 @@ export function plant(v, home, much = 1) {
     if (A.length) out.push({ kind: 'leaf', mesh: 'leaf2', data: new Float32Array(A) });
   }
   if (v.puff) {
-    out.push({ kind: 'solid', geo: puff(), data: ONE });
     for (const o of CREW) {
       const [x, z] = at(o.yaw, o.d);
       out.push({

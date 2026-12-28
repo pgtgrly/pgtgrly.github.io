@@ -80,9 +80,13 @@ class World {
     this.dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(PIXELS / (w * h))) * this.fine;
     this.W = Math.round(w * this.dpr);
     this.H = Math.round(h * this.dpr);
-    this.renderer.setSize(this.W, this.H, false);
-    this.art.setSize(this.W, this.H);
-    this.live.setSize(this.W, this.H);
+    const canvas = this.renderer.domElement;
+    if (canvas.width !== this.W || canvas.height !== this.H) this.renderer.setSize(this.W, this.H, false);
+    for (const t of [this.art, this.live]) {
+      if (t.width === this.W && t.height === this.H) continue;
+      t.samples = this.W * this.H > 1.72e6 ? 2 : 4;
+      t.setSize(this.W, this.H);
+    }
     this.ink.uniforms.uRes.value.set(this.W, this.H);
     this.desk.size(w, h, this.dpr);
   }
@@ -304,6 +308,7 @@ async function still(world, u) {
 }
 function sit(world, u) {
   const { page, heads, paintings } = world;
+  world.show.film.tick(1, 3);
   if (u > page.list.length - 1) return 'none';
   scrollTo({ top: u ? page.y(u) : 0, behavior: 'instant' });
   world.frame(u, 3, true);

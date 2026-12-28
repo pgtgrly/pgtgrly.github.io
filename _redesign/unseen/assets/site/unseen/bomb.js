@@ -1,6 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's bomb. The rings behind it crawl inwards for a while and stop. Then the bomb swells, except that it does not. Two letters are not there either.
 import { Plate, letters, clamp, smooth, TAU, still, wake } from './bench.js';
+import { apps } from '../apps.js';
+import { tilesFor } from '../words.js';
+import { draw as stamp } from '../marks.js';
 import { write } from '../kit/strokes.js';
 import { draw, FETCH } from '../kit/mascot-flat.js';
 const BG = '#ff5a1f',
@@ -46,34 +49,80 @@ function pair(x, [cx, cy, R], low, gone) {
   draw(x, 'fetch', { x: cx + dx, y: y - gap, height: h * 0.86, pose: 'sit', time: 0.4, skin: NOBODY });
   x.restore();
 }
+// The same die prints both marks. A surround of tiny dots makes one seem bigger.
+function twins(x, app, [left, top, width, height], proof, skew) {
+  const mid = top + height / 2;
+  const size = Math.min(width * 0.152, height * 0.49);
+  const a = left + 0.21 * width,
+    b = left + 0.79 * width;
+  x.save();
+  for (const [cx, n, r, gap] of [
+    [a, 11, 0.097, 0.65],
+    [b, 6, 0.275, 0.84],
+  ]) {
+    x.fillStyle = IVORY;
+    for (let i = 0; i < n; i++) {
+      const angle = (i * TAU) / n + skew;
+      const dist = size * (gap + 0.15 * Math.abs(skew));
+      x.beginPath();
+      x.arc(cx + Math.cos(angle) * dist, mid + Math.sin(angle) * dist, size * r, 0, TAU);
+      x.fill();
+    }
+    x.fillStyle = DARK;
+    stamp(x, app, cx, mid, size);
+  }
+  if (proof > 0) {
+    x.strokeStyle = DARK;
+    x.globalAlpha = proof;
+    x.lineWidth = 1.7;
+    x.beginPath();
+    for (const u of [-0.5, 0.5]) {
+      x.moveTo(a - size * 0.55, mid + u * size);
+      x.lineTo(b + size * 0.55, mid + u * size);
+    }
+    x.stroke();
+  }
+  x.restore();
+}
 export const HOLD = 14; // seconds the rings move
-export function bomb(section, spelt) {
+export function bomb(section) {
   let at = -1,
     turn = 0,
     proof = 0,
+    selected = apps.app,
+    spelt = tilesFor(selected),
+    progress = 1,
+    way = 1,
     want = 0,
     B,
     tiles;
   const note = section.querySelector('[data-say]');
+  const lever = section.querySelector('[data-light]');
+  const featured = () => !!spelt.length;
+  const label = () => {
+    lever.textContent = featured() ? 'Light the fuse' : 'Spin the rings';
+  };
+  label();
   const plate = new Plate(section, {
-    busy: () => (at >= 0 && at < HOLD + 9) || proof !== want,
+    busy: () => progress < 1 || (at >= 0 && at < HOLD + 9) || proof !== want,
     lay(p) {
       const b = p.box('.spot');
       B = [b[0] + b[2] / 2, b[1] + b[3] / 2, Math.min(b[2], b[3]) / 2];
-      tiles = spelt.length ? p.box('.tiles') : [0, 0, 0, 0]; // no apps, no tiles
+      tiles = selected ? p.box('.tiles') : [0, 0, 0, 0]; // no apps, no tiles
     },
     draw(x, p) {
       x.fillStyle = BG;
       x.fillRect(0, 0, p.w, p.h);
       const [cx, cy, R] = B;
+      const skew = way * (1 - smooth(0, 1, progress));
       x.save();
       x.beginPath();
       x.arc(cx, cy, R, 0, TAU);
       x.fillStyle = IVORY;
       x.fill();
-      x.clip(); // three arms of one spiral, wide enough not to glare
+      x.clip(); // One spiral with broad arms to keep the contrast comfortable.
       x.fillStyle = DARK;
-      const arms = 4,
+      const arms = selected?.motion === 'orbit' ? 5 : selected?.motion === 'pour' ? 3 : 4,
         N = 110,
         r0 = R * 0.05;
       for (let a = 0; a < arms; a++) {
@@ -82,7 +131,11 @@ export function bomb(section, spelt) {
           for (let i = 0; i <= N; i++) {
             const f = side ? 1 - i / N : i / N,
               r = r0 * Math.pow((R * 1.7) / r0, f),
-              an = turn + ((a + side * 0.5) / arms) * TAU + Math.log(r / r0) * 2.1;
+              an =
+                turn +
+                (selected?.motion === 'attract' ? Math.cos(2 * Math.PI * f) * 0.22 : 0) +
+                ((a + side * 0.5) / arms) * TAU +
+                Math.log(r / r0) * 2.1;
             x[i || side ? 'lineTo' : 'moveTo'](cx + Math.cos(an) * r, cy + Math.sin(an) * r);
           }
         x.closePath();
@@ -96,20 +149,33 @@ export function bomb(section, spelt) {
       x.arc(0, 0, R * 0.47, 0, TAU);
       x.fillStyle = BG;
       x.fill();
-      x.scale(s, s);
-      x.translate(-31.6, -32.6);
-      x.scale(1, 1);
-      x.fillStyle = DARK;
-      x.save();
-      x.translate(31, 33);
-      x.scale(0.7, 0.7);
-      x.translate(-31, -33);
-      for (const m of MARK) x.fill(m);
-      x.fillStyle = BG;
-      x.fill(CRACK);
-      x.fillStyle = IVORY;
-      x.fill(SPARK);
-      x.restore();
+      x.rotate(0.36 * skew);
+      if (!featured()) {
+        x.fillStyle = DARK;
+        if (selected) stamp(x, selected, 0, 0, R * 0.87);
+        else {
+          x.beginPath();
+          x.arc(0, 0, R * 0.17, 0, TAU);
+          x.fill();
+        }
+      } else {
+        x.scale(s, s);
+        x.translate(-31.6, -32.6);
+        x.scale(1, 1);
+        x.fillStyle = DARK;
+        x.save();
+        x.translate(31, 33);
+        x.scale(0.7, 0.7);
+        x.translate(-31, -33);
+        for (const m of MARK) x.fill(m);
+        x.fillStyle = BG;
+        x.fill(CRACK);
+        x.fillStyle = IVORY;
+        x.fill(SPARK);
+        x.restore();
+        x.fillStyle = IVORY;
+        stamp(x, selected, 28, 38.5, 16);
+      }
       x.restore();
       if (proof > 0) {
         const e = R * 0.47,
@@ -137,6 +203,10 @@ export function bomb(section, spelt) {
         x.stroke();
       }
       pair(x, B, !p.slim, smooth(0, 1, proof));
+      if (!featured()) {
+        if (selected) twins(x, selected, tiles, proof, skew);
+        return;
+      }
       // The short word is printed. The letters that come later are only the corners of tiles that nobody drew.
       const n = Math.max(5, spelt.length),
         S = Math.min(tiles[2] / (n * 1.5 - 0.5), tiles[3]),
@@ -194,6 +264,7 @@ export function bomb(section, spelt) {
   });
   const d0 = plate.draw.bind(plate);
   plate.move = (dt) => {
+    progress = Math.min(1, progress + dt / 0.48);
     proof = clamp(proof + (Math.sign(want - proof) * dt) / 0.5);
     if (at < 0) return;
     const was = at;
@@ -207,7 +278,7 @@ export function bomb(section, spelt) {
       const l = Math.ceil(HOLD - at);
       if (l !== plate.l) {
         plate.l = l;
-        note.textContent = `Look at the bomb and nothing else. ${l}`;
+        note.textContent = `Look at the centre and nothing else. ${l}`;
       }
     }
   };
@@ -217,6 +288,18 @@ export function bomb(section, spelt) {
   };
   return {
     plate,
+    change(app, d, quiet) {
+      selected = app;
+      spelt = tilesFor(app);
+      progress = still || quiet ? 1 : 0;
+      way = d;
+      at = -1;
+      note.textContent = '';
+      plate.l = -1;
+      label();
+      plate.fit();
+      wake();
+    },
     light() {
       if (still) {
         note.textContent = 'This one needs movement, and your device asks for none.';
@@ -226,6 +309,8 @@ export function bomb(section, spelt) {
       wake();
     },
     stop() {
+      progress = 1;
+      plate.draw();
       if (at >= 0) {
         at = -1;
         note.textContent = '';

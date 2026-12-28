@@ -92,16 +92,16 @@ function star(x, y) {
 // an app's own mark, on a disc like the studio's. `ink` is a small square picture of it, side by side bytes
 function emblem(x, y, { ink, side }) {
   const v = disc(x, y, 0, 0, 0.95),
-    ring = Math.max(v, -disc(x, y, 0, 0, 0.84)),
-    a = clamp((x / 1.24 + 0.5) * side - 0.5, 0, side - 1.01),
-    b = clamp((y / 1.24 + 0.5) * side - 0.5, 0, side - 1.01),
+    ring = Math.max(v, -disc(x, y, 0, 0, 0.89)),
+    a = clamp((x / 1.51 + 0.5) * side - 0.5, 0, side - 1.01),
+    b = clamp((y / 1.51 + 0.5) * side - 0.5, 0, side - 1.01),
     i = Math.floor(a),
     j = Math.floor(b),
     at = (p, q) => ink[(j + q) * side + i + p] / 255,
     k = mixed(mixed(at(0, 0), at(1, 0), a - i), mixed(at(0, 1), at(1, 1), a - i), b - j);
-  if (Math.abs(x) < 0.62 && Math.abs(y) < 0.62 && k > 0.03) return [0.16 + k * 0.8, IVORY];
+  if (Math.abs(x) < 0.755 && Math.abs(y) < 0.755 && k > 0.03) return [0.16 + k * 0.8, IVORY];
   if (ring < 0.01) return [on(ring) * 0.6 + rim(ring) * 0.3, IVORY];
-  return [on(v) * 0.42, ORANGE];
+  return [on(v) * 0.16, ORANGE];
 }
 const mixed = (a, b, k) => a + (b - a) * k;
 

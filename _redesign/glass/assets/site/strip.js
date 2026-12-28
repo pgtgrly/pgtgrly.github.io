@@ -10,7 +10,8 @@ const band = document.querySelector('.band'),
   cv = band?.querySelector('canvas'),
   spill = document.querySelector('.spill'),
   JARS = ['ruby', 'orange', 'gold', 'green', 'teal', 'cobalt', 'violet', 'rose', 'milk'],
-  to8 = (v) => 255 * Math.pow(clamp(v), 1 / 2.2);
+  gamma = Uint8ClampedArray.from({ length: 8193 }, (_, i) => 255 * (i / 8192) ** (1 / 2.2)),
+  to8 = (v) => gamma[Math.round(clamp(v) * 8192)];
 let car,
   img,
   ctx,
@@ -40,8 +41,8 @@ function paint(x0, y0, x1, y1) {
         b = 0.03;
       if (P) {
         const a = id * 2.4,
-          s = X * Math.cos(a) + Y * Math.sin(a),
-          q = Y * Math.cos(a) - X * Math.sin(a),
+          s = X * P.cos + Y * P.sin,
+          q = Y * P.cos - X * P.sin,
           n =
             Math.sin(s * 0.055 + Math.sin(q * 0.11 + a) * 1.7 + a) * 0.5 +
             Math.sin(s * 0.19 + Math.sin(q * 0.05) * 3.1) * 0.22 +
@@ -58,7 +59,7 @@ function paint(x0, y0, x1, y1) {
       D[j + 2] = to8(b + (L * 1.12 - b) * m);
       D[j + 3] = 255;
     }
-  ctx.putImageData(img, 0, 0);
+  ctx.putImageData(img, 0, 0, x0, y0, x1 - x0, y1 - y0);
   throwLight();
 }
 let lead = null;
@@ -67,8 +68,11 @@ function throwLight() {
   const S = spill,
     c = S.getContext('2d');
   const n = Math.round(car.w / 6);
-  S.width = Math.round(n * 1.5);
-  S.height = 48;
+  const width = Math.round(n * 1.5);
+  if (S.width !== width) S.width = width;
+  if (S.height !== 48) S.height = 48;
+  c.resetTransform();
+  c.clearRect(0, 0, width, 48);
   for (const [x, f] of [
     [n / 4, 1],
     [n / 4, -1],
@@ -108,11 +112,17 @@ function make() {
     PICTURES,
   );
   find(car);
+  for (const pane of car.panes)
+    if (pane) {
+      pane.sin = Math.sin(pane.id * 2.4);
+      pane.cos = Math.cos(pane.id * 2.4);
+    }
   cv.width = car.w;
   cv.height = car.h;
   ctx = cv.getContext('2d');
   img = ctx.createImageData(car.w, car.h);
   lead = car.A.getImageData(0, 0, car.w, car.h).data;
+  car.art.width = car.art.height = 0;
   paint(0, 0, car.w, car.h);
   band.classList.add('set');
   const t = new Date(),

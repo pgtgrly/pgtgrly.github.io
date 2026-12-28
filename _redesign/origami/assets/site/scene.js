@@ -145,7 +145,11 @@ export class Scene {
     stops.display(this.u);
     if (near !== this.stop) this.sound.mood((this.stop = near));
     const close = (n) => (n < 0 ? 0 : clamp(1 - Math.abs(this.u - n) / 0.5));
-    show.tick(d, close(this.shop) > 0.76 ? 1 : 0, this.shop >= 0 && Math.abs(this.u - this.shop) > 1);
+    show.tick(
+      Math.min(elapsed, 0.4),
+      close(this.shop) > 0.76 ? 1 : 0,
+      this.shop >= 0 && Math.abs(this.u - this.shop) > 1,
+    );
     duo.tick(d, close(this.studio), this.#towards());
     this.now = this.way.at(this.u);
     this.#print(this.now);

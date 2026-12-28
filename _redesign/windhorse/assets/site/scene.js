@@ -57,8 +57,8 @@ let fold = 1; // pixels of the canvas in a pixel of the page, when it is flat
 let fine = 1; // less than 1 when the machine cannot keep up
 function size() {
   const { panel } = world;
-  const dpr = Math.min(devicePixelRatio || 1, 2) * fine;
   const [w, h] = [innerWidth, canvas.clientHeight || innerHeight];
+  const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (w * h))) * fine;
   narrow = w / innerHeight < PHONE;
   unit = narrow ? w / SLIM : Math.min(innerHeight / TALL, w / WIDE);
   root.style.setProperty('--unit', `${unit}px`);
@@ -233,15 +233,17 @@ for (const b of document.querySelectorAll('[data-do="bang"]'))
     at.find((p) => p?.light)?.light();
     dirty = true;
   });
-apps.on(({ app }) => {
+let refresh;
+apps.onFrame(({ app }) => {
+  clearTimeout(refresh);
   dirty = !flat;
   if (flat) {
     at.find((p) => p?.turn)?.turn(app, apps.at);
-    setTimeout(() => (measure(), (dirty = false), strips([at.findIndex((p) => p?.turn)])), 300);
+    refresh = setTimeout(() => (measure(), (dirty = false), strips([at.findIndex((p) => p?.turn)])), 50);
     return null;
   }
   requestAnimationFrame(measure);
-  setTimeout(measure, 900);
+  refresh = setTimeout(measure, 460);
   return at.find((p) => p?.turn)?.turn(app, apps.at);
 });
 

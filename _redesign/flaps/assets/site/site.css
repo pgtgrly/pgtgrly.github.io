@@ -129,16 +129,24 @@
 }
 .lit .front .apps-nav.said.said {
   display: flex;
-  width: auto;
-  align-items: stretch;
+  flex-wrap: nowrap;
+  align-items: center;
   pointer-events: auto;
 }
 .lit .apps > .apps-nav.said > button {
-  width: var(--arrow);
+  flex: none;
+  min-width: 0;
+  width: calc(var(--arrow) - 2px);
+  margin-inline: 1px;
   height: 100%;
 }
+@media (pointer: coarse) {
+  .lit .apps > .apps-nav.said > button {
+    min-height: 52px;
+  }
+}
 .lit .apps > .apps-nav.said > .dot {
-  width: var(--dot);
+  width: calc(var(--dot) - 2px);
 }
 .lit .apps-nav.said > button > svg,
 .lit .apps-nav.said > .dot::before {

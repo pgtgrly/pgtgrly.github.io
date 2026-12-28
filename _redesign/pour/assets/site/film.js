@@ -49,6 +49,13 @@ export class Film {
   }
   // px: normal x, normal y, depth z (or less than -8 for nothing), kind; rows from the top
   ground(px) {
+    // A new relief keeps the same grid. Empty the last one's channels.
+    if (this.cells.length) {
+      this.age = this.wetN = this.flat = 0;
+      this.z.fill(-9);
+      for (const field of [this.kind, this.h, this.d, this.out, this.tmp, this.gx, this.gy, this.th])
+        field.fill(0);
+    }
     const { W, H, mask, gx, gy, z, kind, th } = this,
       list = [],
       s = this.seed * 7.3;

@@ -4,7 +4,7 @@
 import { apps } from '../apps.js';
 import { film } from '../wall/blocks.js';
 import { C, dot, face, isLong } from '../wall/paint.js';
-import { game, tiles } from '../words.js';
+import { game, tiles } from '../speller.js';
 import { Dog, Robot } from './crew.js';
 
 const FIRST = 3.2; // seconds until he lights it, and until he does so again
@@ -26,8 +26,8 @@ export class Show {
     this.wall = page.wall;
     this.robot = new Robot(this.wall);
     this.dog = new Dog(this.wall);
-    if (game && page.cards.length)
-      apps.on(({ app, d }) => {
+    if (page.cards.length)
+      apps.onFrame(({ app, d }) => {
         page.turnApp(apps.at);
         this.wall.sound.play('leaf', { gain: 0.6, pan: d * 0.3 });
         this.#other(app);
@@ -43,6 +43,8 @@ export class Show {
     this.path = this.#rope();
     this.robot.place(robot.x, robot.y);
     this.dog.place(this.home.x, this.home.ground);
+    this.badge = null;
+    this.moment = 0;
     if (this.page.featured) {
       early.forEach((tile) => this.#put(tile.i));
       if (this.wall.still) late.forEach((tile) => this.#put(tile.i));
@@ -290,15 +292,16 @@ export class Show {
     });
   }
 
-  /* another app is being shown, or the featured one again */
+  /* another app is being shown, or the word game again */
   #other(app) {
     const { page, wall } = this;
-    if (!this.path) return; // not drawn yet: ready() sees to it
+    if (!this.path || !page.drawn) return; // ready() sets the latest sign after a resize
     const { bomb: at, tile } = page.plan;
     const home = app === game;
     this.door = 0;
     this.#star(null);
-    page.turnLine(false);
+    this.turned = false;
+    page.turnLine(false, true);
     page.quiet(!home);
     const row = { x: tile.x, y: tile.y, w: (tile.s + tile.gap) * tiles.length, h: tile.h };
     if (tiles.length) page.clear(row);
@@ -306,10 +309,11 @@ export class Show {
     this.brought = false;
     this.path.forEach(([x, y]) => page.clear({ x, y, w: 1, h: 1 }));
     this.moment = 0;
+    page.clear(at);
     this.badge = home ? null : page.badge(app, apps.at);
-    page.hang(this.badge ?? page.round, 0, at.x, at.y, { wave: !wall.still });
+    page.hang(this.badge ?? page.round, 0, at.x, at.y, { wave: !wall.still, interval: 0.0027, direct: true });
     if (home) {
-      early.forEach((t) => this.#put(t.i));
+      (wall.still ? tiles : early).forEach((t) => this.#put(t.i));
       this.#burn(0);
     }
     this.state = home ? 'calm' : 'other';
@@ -323,7 +327,7 @@ export class Show {
   }
   /* its picture has four moments, one after another */
   _other() {
-    const i = Math.floor(this.t / 0.9) % 4;
+    const i = Math.floor(this.t / 0.68) % 4;
     if (!this.badge || i === this.moment) return;
     this.moment = i;
     const { x, y } = this.page.plan.bomb;

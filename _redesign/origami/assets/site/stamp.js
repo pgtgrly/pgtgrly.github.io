@@ -16,18 +16,20 @@ const inside = (P, x, y) => {
 // from the paper to its picture, N dots wide
 const toSheet = (p, N) => [((p[0] + p[1]) / 2 + 0.5) * N, (0.5 - (p[1] - p[0]) / 2) * N];
 // which piece of the finished model shows at a place, seen from the front (or from behind)
+// A folded model's finished facets do not move. Project the vertices
+// once, including for all the different impressions of the app frame.
+const tops = new WeakMap();
 export function showing(m, x, y, front = true) {
-  const list = m.end.map((g, i) => [i, g]);
-  if (front) list.reverse();
-  for (const [i, g] of list)
-    if (
-      inside(
-        g.P.map((p) => app(g.M, p)),
-        x,
-        y,
-      )
-    )
-      return i;
+  if (!tops.has(m))
+    tops.set(
+      m,
+      m.end.map((g) => g.P.map((p) => app(g.M, p))),
+    );
+  const list = tops.get(m);
+  for (let j = 0; j < list.length; j++) {
+    const i = front ? list.length - j - 1 : j;
+    if (inside(list[i], x, y)) return i;
+  }
   return -1;
 }
 // the pieces that lie with their front up, or with their back
@@ -52,8 +54,9 @@ export function stamp(m, C, box, draw, front = true, pick, side = 0) {
     const { P, M } = m.end[k],
       D = M[0] * M[4] - M[1] * M[3];
     if (D * side < 0) continue;
-    const c = C[D > 0 === front ? 0 : 1],
-      N = c.canvas.width;
+    const c = C[D > 0 === front ? 0 : 1];
+    if (!c) continue;
+    const N = c.canvas.width;
     c.facet = k;
     c.save();
     c.beginPath();

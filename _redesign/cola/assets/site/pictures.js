@@ -2,7 +2,8 @@
 // Pictures the light can read: words to freeze into ice, a slice of lime, the studio's mark on a sweet.
 import { MARK } from './mark.js';
 import { font, loaded } from './faces.js';
-import { before, after } from './words.js';
+import { before, after, list } from './speller.js';
+import { draw } from './marks.js';
 await loaded;
 const face = (s, w = 400) => font(s, w);
 const sheet = (w, h) => {
@@ -19,10 +20,15 @@ const split = (s) => {
   const k = Math.ceil(p.length / 2);
   return [p.slice(0, k).join(' '), p.slice(k).join(' ')];
 };
-export function frozen(project, z = 512) {
-  const [c, x] = sheet(z * 8, z);
+// Shared atlas for the ice and its boiled sweet. One mask per app, no upload on selection.
+// A short word on three faces and a longer one on five faces. A cube
+// can take two or three narrow letters when the next app spells more.
+export const PICTURES = 1 + 3 + 5;
+export const rows = Math.ceil((PICTURES + list.length) / 8);
+export function frozen(project, z = 320) {
+  const [c, x] = sheet(z * 8, z * rows);
   x.fillStyle = '#000';
-  x.fillRect(0, 0, c.width, z);
+  x.fillRect(0, 0, c.width, c.height);
   x.fillStyle = x.strokeStyle = '#fff';
   x.textAlign = 'center';
   x.textBaseline = 'alphabetic';
@@ -40,14 +46,26 @@ export function frozen(project, z = 512) {
     x.lineWidth = s * 0.03;
     x.strokeText(l, z / 2, y);
   });
-  // five small cubes: the long word if it fits, or else the short one
-  [...(after.length > 5 ? before : after)].slice(0, 5).forEach((l, i) => {
-    x.font = face(z * 0.74, 900);
-    const m = x.measureText(l),
-      cap = m.actualBoundingBoxAscent - m.actualBoundingBoxDescent || z * 0.52;
-    x.fillText(l, z * (i + 1.5), z / 2 + cap / 2);
-    x.lineWidth = z * 0.028;
-    x.strokeText(l, z * (i + 1.5), z / 2 + cap / 2);
+  const word = (text, first, n) => {
+    for (let i = 0; i < n; i++) {
+      const l = text.slice(Math.ceil((i * text.length) / n), Math.ceil(((i + 1) * text.length) / n));
+      if (!l) continue;
+      const cell = first + i;
+      x.font = face(z * 0.74, 900);
+      const m = x.measureText(l),
+        cap = m.actualBoundingBoxAscent - m.actualBoundingBoxDescent || z * 0.52;
+      const cx = z * ((cell % 8) + 0.5),
+        cy = z * (Math.floor(cell / 8) + 0.5) + cap / 2;
+      x.fillText(l, cx, cy, z * 0.88);
+      x.lineWidth = z * 0.028;
+      x.strokeText(l, cx, cy, z * 0.88);
+    }
+  };
+  word(before, 1, 3);
+  word(after, 4, 5);
+  list.forEach((app, i) => {
+    const slot = i + PICTURES;
+    draw(x, app, z * ((slot % 8) + 0.5), z * (Math.floor(slot / 8) + 0.5), z * 0.94);
   });
   return c;
 }
@@ -110,7 +128,7 @@ export function lime(R, z = 512) {
   x.fill();
   return c;
 }
-export function sweet(z = 512) {
+export function sweet(z = 256) {
   const [c, x] = sheet(z, z);
   x.fillStyle = '#F4F0E6';
   x.fillRect(0, 0, z, z);

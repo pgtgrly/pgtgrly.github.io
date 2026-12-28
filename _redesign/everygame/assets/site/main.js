@@ -2,6 +2,7 @@
 // The page. Scrolling is time: each stop belongs to one kind of machine, and the rally goes on through all of them.
 import { AGES } from './ages.js';
 import { apps } from './apps.js';
+import { speller } from './words.js';
 import { draw as mark } from './marks.js';
 import { clamp, fit, mix } from './place.js';
 import { Plain } from './plain.js';
@@ -40,7 +41,11 @@ try {
 const measure = () => {
   W = D.documentElement.clientWidth;
   H = $('.glass').clientHeight;
-  stage.size(W, H, Math.min(devicePixelRatio || 1, 2));
+  stage.size(
+    W,
+    H,
+    Math.min(devicePixelRatio || 1, 2, Math.sqrt((Math.min(W, H) < 700 ? 2e6 : 3e6) / (W * H))),
+  );
   const [menu, exits, bio] = [$('.home > .top'), $('.exits'), $('.bio')];
   const head = Math.max(menu.offsetHeight, exits.offsetTop + exits.offsetHeight) + 6;
   return fit(W, H, { head, say: bio.offsetHeight + 14 });
@@ -82,6 +87,9 @@ function follow(dt) {
     stop = i;
     sheets.show(i);
     D.body.dataset.stop = s.name;
+    // The caption and menu belong to these words. Change them together, even
+    // when the machine joining the rally has to wait for a later hit.
+    D.body.dataset.age = s.age;
     rally.waits(s.name === 'studio', posed || held); // the words there introduce the dog
     // to and from the ten strips there is no ring: the strips themselves make way
     const strip =
@@ -93,8 +101,8 @@ function follow(dt) {
       show.ask(s.age, true);
       lift[s.age] = s.words && !(strip && was.age === s.age) ? 1 : lift[s.age];
       if (!strip) lift[s.age] = s.words ? 1 : 0;
-      paint(s.age);
     } else show.ask(s.age);
+    if (pin === null && s.age >= LAST - 1) show.prepareFan().then(() => note('all'));
   }
   if (s.name === 'fan' && show.age === LAST && !show.ring)
     show.fanOut(clamp(k / 0.34), clamp((k - 0.7) / 0.28));
@@ -124,16 +132,10 @@ function follow(dt) {
           : show.age;
   if (band !== sound.at) sound.mood(band);
 }
-const paint = (age) => {
-  D.body.dataset.age = age;
-};
 show.turned = (ring) => {
   sound.play('turn', { gap: 0.4 });
   rally.plain();
   lift[ring.to] = sheets.stops[stop].words ? 1 : 0;
-};
-show.landed = (age) => {
-  if (sheets.stops[stop]?.age === age) paint(age);
 };
 
 hear(rally, sound);
@@ -141,13 +143,22 @@ if (!calm) shake(rally, $('.glass'));
 
 /* ---- the studio ---- */
 const sign = () => {
-  if (apps.app) show.made[APPS]?.sign(apps.app, mark, rally.t);
+  if (!apps.app) return;
+  show.made[APPS]?.sign(apps.app, mark, rally.t, still || held);
+  show.halves?.made[APPS]?.sign(apps.app, mark, rally.t, true);
 };
-show.done = (i) => i === APPS && sign();
+show.done = (i) => {
+  if (i === APPS) sign();
+  if (held) frame.y = null;
+};
 apps.on(() => {
   sound.play('app');
+  if (apps.app !== speller && rally.lit) rally.plain();
+  shelf?.show(apps.at, still || held);
+});
+apps.onFrame(() => {
   sign();
-  shelf?.show(apps.at);
+  if (held) frame.y = null;
 });
 $('[data-fuse]').addEventListener('click', () => {
   if (held) keep(false);
@@ -169,13 +180,12 @@ function draw(more = {}) {
   const age = +D.body.dataset.age;
   const instead = show.who(age) !== age;
   if (instead !== draw.instead) D.body.classList.toggle('instead', (draw.instead = instead));
-  if (show.ring && show.ring.t > 0.45) paint(show.ring.to);
 }
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = clamp((now - last) / 1000, 0, 0.1);
   last = now;
-  if (still) return;
+  if (still || D.hidden) return;
   // nothing moves for somebody who asked for that, until they scroll
   if (held && scrollY === frame.y && show.made.length === frame.made)
     return show.rough && draw({ quiet: true, passes: 2 });
@@ -190,6 +200,11 @@ function frame(now) {
 const hold = $('[data-hold]');
 const keep = (on) => {
   held = on;
+  if (held) {
+    shelf?.show(apps.at, true);
+    sign();
+    frame.y = null;
+  }
   hold.setAttribute('aria-pressed', on);
 };
 hold.addEventListener('click', () => keep(!held));
@@ -212,6 +227,7 @@ function resize() {
   const at = size && placed();
   size = now;
   view = measure();
+  frame.y = null;
   rally.resize(view);
   show.resize(view);
   lay();
@@ -288,18 +304,12 @@ async function begin() {
   }
   requestAnimationFrame(frame);
   D.documentElement.classList.add('ready');
-  // the next machines are got ready one after another, between pictures
-  for (let i = 1; i <= LAST && pin === null; i++) {
+  // Prepare the earlier machines between frames. The late 3D ages load
+  // as the rally comes within one stop, before the final ten strips.
+  for (let i = 1; i <= APPS + 1 && pin === null; i++) {
     await new Promise((r) => setTimeout(r, i < 3 ? 60 : 500));
     await show.prepare(i);
   }
-  note('all');
-  // the ten pictures at the end want machines of their own on a tall screen: they are made when somebody gets near
-  const near = () => {
-    if (sheets.stops[stop].age < LAST - 1) return setTimeout(near, 700);
-    show.prepareFan();
-  };
-  if (pin === null) near();
 }
 addEventListener('resize', resize);
 begin();

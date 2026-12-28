@@ -29,16 +29,17 @@ export class Talks {
     this.who = 0;
     this.pins = [...document.querySelectorAll('[data-pin^="bowl"]')];
     this.n = Math.max(1, Math.min(GLAZES.length, this.pins.length));
-    // the bowl whose title is pointed at, or -1
-    this.over = -1;
+    this.focus = this.pins.findIndex((pin) => pin.contains(document.activeElement));
+    this.picked = -1;
+    this.until = 0;
     this.pins.forEach((el, i) => {
-      for (const [on, k] of [
-        ['pointerenter', i],
-        ['focusin', i],
-        ['pointerleave', -1],
-        ['focusout', -1],
-      ])
-        el.addEventListener(on, () => (this.over = k));
+      el.addEventListener('focusin', () => {
+        this.focus = i;
+        stall.redraw?.();
+      });
+      el.addEventListener('focusout', () => {
+        this.focus = -1;
+      });
     });
     this.bowls = GLAZES.slice(0, this.n).map(
       (g) => new Bowl(stall.eye, { r: R, high: HIGH, fill: FULL, ...g }),
@@ -56,6 +57,12 @@ export class Talks {
     this.at = Array.from({ length: n }, (_, i) =>
       phone ? [-6.4, (i - (n - 1) / 2) * 18] : [(i - (n - 1) / 2) * 20.5, i % 2 ? -3 : 0],
     );
+    // These props and their shadow passes belong to this layout alone.
+    this.extras?.traverse((m) => {
+      m.geometry?.dispose();
+      m.material?.dispose();
+      m.userData.shadow?.dispose();
+    });
     this.extras?.removeFromParent();
     this.extras = new T.Group();
     this.group.add(this.extras);
@@ -160,13 +167,31 @@ export class Talks {
       this.at.map(([x, z], i) => ['bowl' + i, phone ? [x + 14.4, 4, z, 0, 1] : [x, -0.6, z + 11.5, 0, 1]]),
     );
   }
+  leave() {
+    this.picked = -1;
+  }
+  // A tap on the broth picks a bowl for one lift, then the scroll takes over.
+  tap({ ray }) {
+    const { origin, direction } = ray.ray;
+    if (direction.y >= -1e-5) return;
+    const s = (HIGH * FULL - origin.y) / direction.y;
+    if (s < 0) return;
+    const x = origin.x + s * direction.x,
+      z = origin.z + s * direction.z;
+    const i = this.at.findIndex(([u, v]) => Math.hypot(x - u, z - v) < R * 1.12);
+    if (i < 0) return;
+    this.picked = i;
+    this.until = this.clock + 3.8;
+  }
   update(t, dt, { strands }) {
     this.clock += dt;
     const { n, stall } = this,
       want =
-        this.over >= 0 && this.over < n
-          ? this.over
-          : Math.min(n - 1, Math.max(0, Math.floor((t + 0.5) * n * 0.999)));
+        this.focus >= 0 && this.focus < n
+          ? this.focus
+          : this.picked >= 0 && this.clock < this.until
+            ? this.picked
+            : Math.min(n - 1, Math.max(0, Math.floor((t + 0.5) * n * 0.999)));
     // put these down before going to the next bowl
     if (want !== this.who) {
       this.up -= dt * 1.7;
@@ -186,8 +211,9 @@ export class Talks {
         z + 0.6,
       ],
       { goal, links } = strands;
-    this.x = mix(this.x ?? tip[0], tip[0], Math.min(1, dt * 9));
-    this.z = mix(this.z ?? tip[2], tip[2], Math.min(1, dt * 9));
+    const follow = stall.calm ? 1 : Math.min(1, dt * 9);
+    this.x = mix(this.x ?? tip[0], tip[0], follow);
+    this.z = mix(this.z ?? tip[2], tip[2], follow);
     this.sticks.position.set(this.x - 0.6, tip[1] - 0.5 + (1 - smooth(0, 0.12, this.up)) * 3, this.z);
     for (const h of this.hung) {
       const on = h.who === this.who ? lift : 0;

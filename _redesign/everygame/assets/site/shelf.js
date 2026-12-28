@@ -20,9 +20,17 @@ export class Shelf {
     canvas.parentElement.style.setProperty('--dots', canvas.width);
     this.paint();
   }
-  show(i) {
+  show(i, still) {
+    if (still) {
+      this.late = undefined;
+      this.want = i;
+      this.open.fill(0);
+      this.open[i] = 1;
+      this.paint();
+      return;
+    }
     this.want = i;
-    this.late = 0;
+    this.late = 1 / 14;
   }
   step(dt) {
     if (this.late === undefined) return;
@@ -30,11 +38,12 @@ export class Shelf {
     if (this.late < 1 / 14) return; // it moves in steps, like everything then
     this.late = 0;
     let still = true;
-    this.open = this.open.map((v, i) => {
+    for (let i = 0; i < this.open.length; i++) {
+      const v = this.open[i];
       const to = +(i === this.want);
       if (v !== to) still = false;
-      return clamp(v + Math.sign(to - v) * 0.25);
-    });
+      this.open[i] = clamp(v + Math.sign(to - v) * 0.25);
+    }
     this.paint();
     if (still) this.late = undefined;
   }
@@ -58,7 +67,7 @@ export class Shelf {
       x.arc(22, 24, 13.5, 0, 7);
       x.fill();
       x.fillStyle = DARK;
-      mark(x, app, 22, 24, 17);
+      mark(x, app, 22, 24, 22);
       box('#ffffff', 8, 8, 7, 1);
       box('#ffffff', 8, 9, 1, 5);
     } else {
@@ -72,7 +81,7 @@ export class Shelf {
       box(ink, 6, 16, FACE - 12, 24);
       box('#fff6dc', 6, 19, FACE - 12, 18);
       x.fillStyle = DARK;
-      mark(x, app, FACE / 2, 28, 17);
+      mark(x, app, FACE / 2, 28, 20);
       box('#6f6c8c', 9, HIGH - 3, FACE - 18, 1);
     }
     return c;

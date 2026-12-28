@@ -22,7 +22,8 @@ export function layFloor(o) {
     full = still ? 1.1 : Math.min(dpr, o.tall ? 2 : 1.3),
     list = [];
   flour.drop();
-  for (const t of live.tiles) scene.remove(t.mesh);
+  // A resize reuses all 25 meshes. Only their positions and powder change.
+  const old = live.tiles;
   for (let i = 0; i < 5; i++)
     for (let j = 0; j < 5; j++) {
       const w = X[i + 1] - X[i],
@@ -35,12 +36,12 @@ export function layFloor(o) {
   const all = list.reduce((sum, q) => sum + q.w * q.h * q.fine * q.fine, 0),
     most = slowCard && !quiet ? MOST.slow : o.tall ? MOST.phone : MOST.desktop,
     less = Math.min(1, Math.sqrt(most / all));
-  live.tiles = list.map(({ x, z, w, h, fine }) => {
+  live.tiles = list.map(({ x, z, w, h, fine }, i) => {
     const t = flour.tile(x, z, w, h, fine * less);
-    t.mesh = floor.patch();
+    t.mesh = old[i]?.mesh ?? floor.patch();
     t.mesh.lay(x, z, w + 0.001, h + 0.001, t);
     t.mesh.u.uR.value.set(x, z, w / 2, h / 2);
-    scene.add(t.mesh);
+    if (!t.mesh.parent) scene.add(t.mesh);
     return t;
   });
   const [a, b, m] = [X[5], Z[5], 14];
