@@ -369,6 +369,18 @@ try {
   assert.equal(await p.evaluate(() => window.pick.at), 0);
   // Windows high contrast can erase background fills. The active marker
   // must remain distinct from every empty one after a change of app.
+  await p.addStyleTag({
+    content: `
+      .js .apps > .apps-nav > .dot::before {
+        border: 0;
+        opacity: 0;
+        background: linear-gradient(red, blue);
+      }
+      .js .apps > .apps-nav > .dot[aria-current]::before {
+        background: gold;
+      }
+    `,
+  });
   let contrast = 0;
   for (const colorScheme of ['light', 'dark']) {
     await p.emulateMedia({ forcedColors: 'active', colorScheme });
@@ -387,10 +399,18 @@ try {
           const current = box.querySelector('.dot[aria-current]');
           const marker = getComputedStyle(current, '::before');
           return (
+            marker.opacity === '1' &&
+            marker.backgroundImage === 'none' &&
+            marker.borderTopWidth !== '0px' &&
             marker.backgroundColor === marker.borderTopColor &&
-            [...box.querySelectorAll('.dot:not([aria-current])')].every(
-              (dot) => getComputedStyle(dot, '::before').backgroundColor !== marker.backgroundColor,
-            )
+            [...box.querySelectorAll('.dot:not([aria-current])')].every((dot) => {
+              const other = getComputedStyle(dot, '::before');
+              return (
+                other.opacity === '1' &&
+                other.backgroundImage === 'none' &&
+                other.backgroundColor !== marker.backgroundColor
+              );
+            })
           );
         });
       }),
