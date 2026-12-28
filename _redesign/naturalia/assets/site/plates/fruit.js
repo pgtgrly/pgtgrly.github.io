@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: a fruit that is very nearly a bomb. The robot waters its stalk, because it smokes; his dog looks after the seeds.
-// The seeds that lie in front are the letters of the featured app. When it bursts, more of them come down.
+// The seeds that lie in front are the letters of the word game. When it bursts, more of them come down.
 import { Body } from '../folio/body.js';
 import { dog, robot } from '../folio/crew.js';
 import { fruit, seed } from '../folio/fruit.js';
@@ -9,7 +9,7 @@ import { rgb } from '../folio/dyes.js';
 import { kernel, letter } from '../folio/letter.js';
 import { clamp, mix, smooth } from '../folio/sums.js';
 import { apps } from '../apps.js';
-import { before, game, mixed, tiles } from '../words.js';
+import { before, game, mixed, tiles } from '../speller.js';
 
 const FUSE = 0.85; // seconds it swells
 const SPRUNG = 1.5; // how long it stays open
