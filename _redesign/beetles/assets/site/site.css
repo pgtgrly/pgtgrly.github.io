@@ -140,6 +140,14 @@ html:has(> .front) {
 html:not(.lit, .developing) .live {
   display: none;
 }
+/* The first frame occupies one screen. Keep the following section clear of it
+   even when the visitor starts reading before the illustrations arrive. */
+@media screen {
+  html.js:not(.lit, .developing) .front > header.stop {
+    min-height: 100svh;
+    align-content: center;
+  }
+}
 .cabinet {
   position: relative;
   max-width: 108rem;
