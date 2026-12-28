@@ -140,6 +140,7 @@ html:not(.lit, .developing) .live {
 }
 .lit .dock h1 {
   color: transparent;
+  forced-color-adjust: none;
   user-select: none;
   cursor: pointer;
 }
