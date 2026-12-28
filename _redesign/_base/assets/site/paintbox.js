@@ -74,6 +74,12 @@ export function spray(c, r, n, x, y, w, h, ink, radius) {
       q = r() * radius;
     c.moveTo(xx, yy);
     c.arc(xx, yy, q, 0, TAU);
+    // Limit the intersections a rasteriser has to sort before it can draw
+    // the first specks. The large sheets may hold thousands of them.
+    if ((i & 127) === 127) {
+      c.fill();
+      c.beginPath();
+    }
   }
   c.fill();
 }
