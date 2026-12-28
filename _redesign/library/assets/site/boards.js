@@ -1,46 +1,58 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The end wall shows whichever of the studio's apps is being talked about. One set of books makes all of its pictures:
-// they pull out, fly round each other, and go back in another order with another side showing.
+// One set of books, two sets of covers. Rebind the set that is behind
+// the shelves, then bring it forward as the other volumes fly away.
 import { state } from './state.js';
 import { apps } from './apps.js';
 import { clamp } from './kit/shape.js';
 import { XE } from './light.js';
-import { draw } from './marks.js';
+import { stamp } from './binding.js';
 import { Pic } from './pics.js';
-import { still } from './main.js';
+import { still, pin } from './main.js';
 import { P, ans, flock } from './room.js';
+import { sound } from './noises.js';
 
-const LONG = 1.9; // seconds
-const FIELDS = ['#8c2a1c', '#1f5c4c', '#274f7d', '#9a5a17', '#5b2a4e']; // cloths an app's picture may be bound in, by its place in the list
-const VELLUM = '#efd3a0';
 const studio = P.pics[2],
   { b: disc } = studio.where;
+const cases = [];
+const turn = { leg: null, p: 0, d: 1, alt: false };
 
-function board(app, i) {
-  const pic = new Pic(2, studio.on, studio.x, studio.y, studio.w, studio.h, studio.k).paint((g) => {
-    const round = (r, ink) => {
-      g.fillStyle = ink;
-      g.beginPath();
-      g.arc(disc.x, disc.y, r, 0, 7);
-      g.fill();
-    };
-    round(disc.s * 0.5, VELLUM);
-    round(disc.s * 0.452, FIELDS[(i - 1) % FIELDS.length]);
-    round(disc.s * 0.41, '#120d0c');
-    g.fillStyle = '#fff1cf';
-    // the outline comes with y going down
-    g.save();
-    g.translate(disc.x, disc.y);
-    g.scale(1, -1);
-    draw(g, app, 0, 0, disc.s * 0.56);
-    g.restore();
-  });
-  return Object.assign(pic, { key: `2.${i}`, slots: studio.slots, at: studio.at, wave: studio.wave });
+export function otherSide() {
+  if (!apps.app || apps.app.spell?.length) return;
+  turn.alt = !turn.alt;
+  turn.d = turn.alt ? 1 : -1;
+  state.dirty = true;
+  sound.play('slide');
 }
-const kept = [studio],
-  of = (i) => (kept[i] ??= board(apps.list[i], i));
-
-// which way they go round: along the wall, in front of it
+apps.on(({ d }) => {
+  turn.alt = false;
+  turn.d = d;
+  state.dirty = true;
+});
+function binding() {
+  const app = apps.app;
+  if (!app || app.spell?.length) return studio;
+  const hit = cases.find((p) => p.app === app && p.alt === turn.alt);
+  if (hit) return hit;
+  const size = disc.s * 1.035;
+  let pic = cases.find((p) => p !== P.pics[2]);
+  if (!pic) {
+    pic = new Pic(2, studio.on, disc.x - size / 2, disc.y - size / 2, size, size, studio.k);
+    cases.push(pic);
+  }
+  // Only the two texture uniforms change between non-word apps. The
+  // books' sizes, spaces, wave phases and flight paths are identical.
+  Object.assign(pic, {
+    key: 'cover',
+    slots: studio.slots,
+    at: studio.at,
+    wave: studio.wave,
+    app,
+    alt: turn.alt,
+  });
+  return pic.paint((g) => stamp(g, disc, app, turn.alt), false, false);
+}
+const wanted = (pic) =>
+  !apps.app || apps.app.spell?.length ? pic === studio : pic.app === apps.app && pic.alt === turn.alt;
 const how = (d) => ({
   g: [XE - 4.6, 5.6, 0.3 + disc.x],
   s: [1.8, 2.4, 2.6],
@@ -48,35 +60,29 @@ const how = (d) => ({
   a: d,
   b: -d,
 });
-export const turn = { leg: null, p: 0, want: 0, d: 1 };
-const begin = () => {
-  const to = of(turn.want);
-  if (to === P.pics[2]) return;
-  turn.leg = flock.leg(P.pics[2], to, how(turn.d));
-  turn.p = 0;
-};
-const end = () => {
+function land() {
   P.pics[2] = turn.leg.b;
   turn.leg = null;
-};
-apps.on(({ d }) => {
-  turn.want = apps.at;
-  turn.d = d;
-  state.dirty = true;
-});
-// one step of time. Gives back whether these books have the wing to themselves
+}
 export function shuffle(dt) {
   if (!state.ready) return false;
-  const here = Math.abs(state.u - 2) < 0.06 && !ans.busy;
-  if (!turn.leg && of(turn.want) !== P.pics[2]) {
-    if (here && !still) begin();
-    else P.pics[2] = of(turn.want);
+  const here = Math.abs(state.u - 2) < 0.12 && !ans.busy;
+  if (turn.leg && (!here || !wanted(turn.leg.b))) land();
+  if (!turn.leg && !wanted(P.pics[2])) {
+    const to = binding();
+    if (!here || still) {
+      P.pics[2] = to;
+      return false;
+    }
+    turn.leg = flock.leg(P.pics[2], to, how(turn.d));
+    turn.p = 0;
+    turn.at = performance.now();
   }
   if (!turn.leg) return false;
-  // somebody in a hurry gets a hurry
-  turn.p = Math.min(1, turn.p + (dt / LONG) * (of(turn.want) === turn.leg.b ? 1 : 2.4));
-  if (turn.p >= 1 || !here) {
-    end();
+  // Let the last tap win, even if several frames were missed.
+  turn.p = Math.min(1, Math.max(turn.p + dt / 0.58, pin === null ? (performance.now() - turn.at) / 580 : 0));
+  if (turn.p >= 1) {
+    land();
     return false;
   }
   flock.u.uP.value = clamp(turn.p * turn.p * (3 - 2 * turn.p));

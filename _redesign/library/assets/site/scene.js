@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A night in the library: everything that happens in the building.
 import { state } from './state.js';
+import { onRestart } from './reader.js';
 import { mix, smooth } from './kit/shape.js';
 import { nook } from './furniture.js';
 import { DOOR } from './hall.js';
@@ -11,7 +12,7 @@ import { Lens } from './life.js';
 import { Catalogue } from './search.js';
 import { sound } from './noises.js';
 import { $, root, cv, qs, pin, still, held, look } from './main.js';
-import { scene, cam, narrow, P, hall, stack, flock, motes, beside, lens, ans } from './room.js';
+import { scene, cam, narrow, stops, P, hall, stack, flock, motes, beside, lens, ans } from './room.js';
 import { poses, ease, stand } from './stand.js';
 import { size, places, along, spot, type } from './panels.js';
 import { ptr, under } from './pointing.js';
@@ -21,6 +22,7 @@ import { company } from './company.js';
 import { ladTo, lan, lanTo, weather } from './weather.js';
 import { nk, box, ask, putBack, answer } from './asking.js';
 
+const resumePlace = pin === null ? onRestart(() => state.u) : null;
 ans.box.addEventListener('click', (e) => {
   if (e.target.closest('[data-do]')) putBack();
 });
@@ -113,6 +115,7 @@ function step(dt) {
       -(cam.position.x - poses[1][0]) * 2.2,
       (cam.position.y - poses[1][1]) * 2.2,
       still ? 0 : state.time,
+      stops[1].flat,
     );
     c[1] = smooth(1.3, 1.85, state.u) * smooth(2.8, 2.4, state.u) * m;
     c[2] = smooth(2.3, 2.85, state.u) * smooth(3.8, 3.35, state.u) * m;
@@ -154,23 +157,27 @@ const show = () => {
   look.render(scene, cam);
 };
 export function settle() {
-  for (let i = 0; i < 40; i++) step(0.05);
+  // The camera, weather and lettering all settle directly in still mode.
+  // Only a search has several steps (send, put back and show its answer).
+  const steps = ans.busy || ans.leg ? 5 : 2;
+  for (let i = 0; i < steps; i++) step(0.05);
   show();
   state.dirty = false;
 }
+let frame = 0;
+function wake() {
+  if (!frame && state.alive && pin === null && !document.hidden) frame = requestAnimationFrame(loop);
+}
 function loop(ms) {
-  if (!state.alive) return;
-  requestAnimationFrame(loop);
-  if (document.hidden) {
-    state.last = ms;
-    return;
-  }
-  const gap = Math.max(0, ms - state.last);
+  frame = 0;
+  if (!state.alive || document.hidden) return;
+  if (!still) wake();
+  const gap = state.last ? Math.max(0, ms - state.last) : 16;
   state.last = ms;
   if (!state.W && !size()) return;
   if (!state.ready && state.n > 1) {
     const t = performance.now(),
-      most = scrollY > 30 ? 40 : Math.max(7, Math.min(120, gap * 0.35));
+      most = scrollY > 30 ? 16 : Math.max(5, Math.min(11, gap * 0.32));
     do finish(1);
     while (!state.ready && performance.now() - t < most);
   }
@@ -191,7 +198,8 @@ function loop(ms) {
       size();
     }
   }
-  if (gap < 1500 && state.n++ > 25) {
+  state.n++;
+  if (gap < 1500 && state.n > 25) {
     state.slow = state.slow * 0.92 + (gap > 27 ? 1 : gap > 19.5 ? 0.4 : -0.12) * 0.08;
     if (state.slow > 0.55 && state.dpr > 0.4) {
       state.dpr = Math.max(0.4, state.dpr * 0.8);
@@ -248,11 +256,10 @@ export function finish(k) {
       state.lens2 = new Lens(scene, stack, P.disc, narrow ? 5.6 : 8);
       state.ready = true;
       state.warm = 1;
-      if (look.main) {
-        look.r.setRenderTarget(look.main);
-        look.r.compile(scene, cam);
-        look.r.setRenderTarget(null);
-      }
+      // The permanent spines have taken their places. Their RGBA copies
+      // were only needed to sample the masks while filling the shelves.
+      for (const pic of P.pics) pic.px = null;
+      if (look.main) look.warm(scene, cam);
       flock.forget();
       state.dirty = true;
       return;
@@ -279,11 +286,33 @@ P.zones.forEach((z, i) => {
   if (Math.abs(a.x - b.x) < 0.01) U.uZh.value[i].x = 0.4;
   if (Math.abs(a.z - b.z) < 0.01) U.uZh.value[i].z = 0.4;
 });
-stack.shelve(stack.first);
-if (held) finish(1e9);
+// Fill the bays in small batches, letting button presses and the first
+// paint through even on a page with reduced motion.
+const breathe = () => globalThis.scheduler?.yield?.() ?? new Promise((r) => setTimeout(r, 0));
+for (let k = 0; k < stack.first;) {
+  const until = performance.now() + 12;
+  do {
+    stack.shelve(1);
+    k++;
+  } while (k < stack.first && performance.now() < until);
+  if (k < stack.first) await breathe();
+}
 size();
+const ready = look.warm(scene, cam);
+if (held)
+  while (!state.ready) {
+    const until = performance.now() + 12;
+    do finish(1);
+    while (!state.ready && performance.now() < until);
+    if (!state.ready) await breathe();
+  }
+await ready;
+resumePlace?.((at) => {
+  const nearest = Math.min(stops.length - 1, Math.max(0, Math.round(at)));
+  scrollTo({ top: spot(nearest), behavior: 'instant' });
+});
 addEventListener('resize', () => {
-  if (size() && (held || document.hidden)) {
+  if (size() && held && !document.hidden) {
     step(0);
     show();
   }
@@ -360,6 +389,15 @@ if (pin != null) {
         document.title += ' ready';
       }, 100);
     });
-  requestAnimationFrame(loop);
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('lit')));
+  state.wake = wake;
+  if (still) addEventListener('scroll', wake, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    state.last = 0;
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else state.dirty = true;
+  });
+  wake();
+  if (!still) requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('lit')));
 }

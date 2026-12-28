@@ -2,6 +2,7 @@
 // A night in the library. The shelves are my blog, word by word, and the books rearrange themselves into every picture. You can ask them for a word too.
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
+import { surface } from './surface.js';
 
 import './words.js';
 import './hall.js';
@@ -27,8 +28,17 @@ const $ = (s, e = document) => e.querySelector(s),
   rad = Math.PI / 180;
 let look = null;
 try {
-  if (!document.createElement('canvas').getContext('webgl2')) throw 0;
+  if (!(await surface(cv, { depth: true, colour: 'half' }))) throw 0;
   look = new Look(cv, { still });
+  const gl = look.r.getContext(),
+    detail = gl.getExtension('WEBGL_debug_renderer_info'),
+    cpu = /swiftshader|llvmpipe|software|basic render/i.test(
+      gl.getParameter(detail ? detail.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+    );
+  const software = cpu && !qs.has('still') && !qs.has('fine');
+  look.samples = software ? 0 : look.compact ? 2 : 4;
+  if (software && pin === null) look.pixels = 560000;
+  else if (look.compact) look.pixels = 1550000;
 } catch (e) {
   root.classList.remove('js');
   console.info('No WebGL here, so the shelves stay flat.');

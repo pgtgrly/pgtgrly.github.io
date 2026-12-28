@@ -275,15 +275,16 @@ export class Lens {
     const u = (this.u = {
       uC: { value: new T.Vector4(disc.x, disc.y, disc.r, M) },
       uUpY: { value: disc.up || 0 },
+      uShade: { value: 0.05 },
       uO: { value: new T.Vector4(O[0], O[1], 0, 0) },
       uOn: { value: 0 },
     });
-    const head = 'uniform vec4 uC,uO;uniform float uOn,uUpY;',
+    const head = 'uniform vec4 uC,uO;uniform float uOn,uUpY,uShade;',
       bend =
         'vec2 big(vec2 q){vec2 d=(q-uO.xy-uO.zw)*uC.w;d.y+=uUpY;return uC.xy+d*(1.+.16*min(dot(d,d)/(uC.z*uC.z),2.));}',
       clip = 'vec2 lp=vec2(-W.x,W.y)-uC.xy;float lr=length(lp)/uC.z;if(lr>1.)discard;';
     const shade =
-      'o*=uOn*mix(.05,1.,smoothstep(-.16,.03,(lp.y-uUpY)/uC.z))*(1.-.75*smoothstep(.72,1.,lr));rf=0.;';
+      'o*=uOn*mix(uShade,1.,smoothstep(-.16,.03,(lp.y-uUpY)/uC.z))*(1.-.75*smoothstep(.72,1.,lr));rf=0.;';
     const m = (this.mat = hall({
       key: 'lens',
       uniforms: { ...pick, ...words, ...u },
@@ -345,7 +346,7 @@ export class Lens {
           const x = b.k * BAY + b.A[i * 4],
             y = b.A[i * 4 + 1],
             r = Math.round((y - Y0) / RH);
-          if (Math.abs(x - this.d.x) > 1.3 || r < this.row - 1 || r > this.row + 1) continue;
+          if (Math.abs(x - this.d.x) > 1.3 || r < this.row - 2 || r > this.row + 1) continue;
           A.push(x, y, b.A[i * 4 + 2], 0);
           B.push(b.B[i * 4], b.B[i * 4 + 1], b.B[i * 4 + 2], b.B[i * 4 + 3]);
           C.push(...b.C.subarray(i * 4, i * 4 + 4));
@@ -368,7 +369,9 @@ export class Lens {
     this.books.geometry = g;
   }
   // x and y: how far you've moved from where you'd stand
-  step(on, x, y, t) {
+  step(on, x, y, t, flat) {
+    // Leave a dark place for type only while it sits inside the glass.
+    this.u.uShade.value = flat ? 0.88 : 0.05;
     this.g.visible = on > 0.004;
     this.u.uOn.value = on;
     this.u.uO.value.z = Math.sin(t * 0.13) * 0.17 + x * 0.16;

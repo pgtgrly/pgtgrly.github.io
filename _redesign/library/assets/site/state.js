@@ -8,7 +8,15 @@ export const state = {
   time: 0,
   u: 0,
   last: 0,
-  dirty: true,
+  marked: true,
+  wake: null,
+  set dirty(value) {
+    this.marked = value;
+    if (value) this.wake?.();
+  },
+  get dirty() {
+    return this.marked;
+  },
   alive: true,
   slow: 0,
   n: 0,

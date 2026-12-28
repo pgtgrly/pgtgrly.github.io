@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the building holds: the shelves, the books that fly, whoever lives here, and the lens it is all seen through.
 import * as T from './kit/three.min.js';
-import { guest as whose } from './words.js';
+import { list } from './words.js';
 import { build } from './hall.js';
 import { botch, fetch as fetchDog } from './crew.js';
 import { plan as draw } from './pics.js';
@@ -11,7 +11,7 @@ import { dust, penguin, moths, mic, lift, Beside } from './life.js';
 import { $, $$, root, look } from './main.js';
 
 // Fizz belongs to the game that has him in it
-export const guest = whose === 'fizz';
+export const guest = list.some((app) => app.guest === 'fizz');
 
 export const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(50, 1, 0.06, 90),
