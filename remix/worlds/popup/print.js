@@ -222,6 +222,9 @@ state.version++;
 
 export const snug=(turned)=>{
 unfold();
+
+
+for(const el of sheets)el.toggleAttribute('data-painted',!beside());
 if(beside())return;
 for(const el of document.querySelectorAll('.sheet-in')){
 const parts=[...el.children],

@@ -108,7 +108,10 @@ e.preventDefault();
 go(0);
 }
 if(!b)return;
-const index=beside()?sheets.indexOf(b.closest('.sheet-in')):state.current;
+
+
+const index=sheets.indexOf(b.closest('.sheet-in'));
+if(index<0)return;
 const p=build(index);
 p.used=true;
 if(b.dataset.do==='pull'||b.dataset.do==='wait')
