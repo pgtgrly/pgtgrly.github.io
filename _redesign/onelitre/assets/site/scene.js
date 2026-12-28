@@ -60,7 +60,7 @@ canvas.addEventListener('click', (e) => {
 addEventListener(
   'scroll',
   () => {
-    if (!still) return;
+    if (!still || !W) return;
     advance(0.016);
     render();
     tell();

@@ -126,6 +126,19 @@ html:not(.js) .live {
 .top a:hover {
   color: #c3140f;
 }
+/* The opening name is a label over the wall. Keeping it outside the
+   grid stops the rest of the page from jumping when the carving arrives. */
+.js .town h1 {
+  position: absolute;
+  top: 34svh;
+  left: var(--side);
+  right: var(--side);
+  text-align: center;
+  font-size: clamp(2.5rem, 11vw, 8rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
 .lit .front h1 {
   position: absolute;
   width: 1px;
@@ -541,5 +554,63 @@ html:not(.js) .front .top {
   }
   .front .top .long {
     display: none;
+  }
+}
+/* On a short wall, hang the taps just above the caption. */
+@media (max-aspect-ratio: 95/100) and (max-height: 45rem) {
+  .js .studio .one-by-one {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .js .studio .one-by-one .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+    align-items: center;
+  }
+  .js .studio .app h3 {
+    font-size: 1.17rem;
+    margin-bottom: 0;
+  }
+  .js .studio .app p:not(.both) {
+    grid-column: 1/-1;
+  }
+  .js .studio .app p.both {
+    grid-area: 1/2;
+    max-width: 10.35rem;
+    text-wrap: balance;
+    text-align: right;
+    margin-top: 0;
+  }
+  .js .studio .app p.both a {
+    display: inline-flex;
+  }
+  .js .studio .apps-row {
+    grid-row: 2;
+  }
+  .js .studio .apps-nav {
+    grid-row: 1;
+    margin-top: 0;
+    margin-bottom: 0.36em;
+  }
+}
+@media (pointer: coarse) {
+  .js .studio .apps-nav:has(.dot:nth-child(6)) {
+    --step-size: max(44px, 2.75rem);
+    box-sizing: border-box;
+    justify-content: center;
+    margin-inline: 0;
+    padding-inline: max(var(--step-size), calc(50% - 2 * var(--step-size)));
+  }
+  .js .studio .apps-nav:has(.dot:nth-child(6)) > [data-step] {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+  }
+  .js .studio .apps-nav > [data-step='-1'] {
+    left: 0;
+  }
+  .js .studio .apps-nav > [data-step='1'] {
+    right: 0;
   }
 }

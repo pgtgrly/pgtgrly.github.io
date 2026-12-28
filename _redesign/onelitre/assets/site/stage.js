@@ -2,7 +2,7 @@
 // The wall and what it is drawn with: the graphics card’s programs, the size of the window, where the words and the tiles lie.
 import { state } from './state.js';
 import { apps } from './apps.js';
-import words, { tiles } from './words.js';
+import words, { speller } from './speller.js';
 import { open } from './gpu.js';
 import { QUAD, CASTV, CASTIN, CAST, SKIN, NAMES } from './plaster.js';
 import { GRAIN, DROPV, DROPIN, DROP, SURF, SHADE, LIGHT, BLUR, FINISH } from './light.js';
@@ -54,7 +54,7 @@ export let W = 0,
 state.scale = still || pin ? 1 : soft ? 0.5 : 1;
 
 /* the wall: cast every stretch, and find out what each thing on it measures */
-const isTray = () => !!apps.app && (apps.at > 0 || !tiles.length);
+const isTray = () => !!apps.app && apps.app !== speller;
 const marks = new Map();
 function emblem(app) {
   let texture = marks.get(app);
@@ -103,7 +103,7 @@ export function switchTray() {
 }
 export function warmTray() {
   const p = places[studio];
-  if (!p || apps.list.length < 2 || p.reverse) return;
+  if (!p || !speller || apps.list.length < 2 || p.reverse) return;
   build(studio, true);
 }
 export const build = (i, reverse = false) => {

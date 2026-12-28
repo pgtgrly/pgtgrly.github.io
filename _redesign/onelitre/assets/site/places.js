@@ -4,7 +4,7 @@ import { botch, fetch } from './crew.js';
 import { mix, rng } from './kit/shape.js';
 import { Place } from './plaster.js';
 import { EACH } from './ledger.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 
 // a thing that is painted (thin coat) and a thing that is filled (deep). own: how it is found. want: what it holds once the page has asked
 const coat = (p, name, cap, own, want, o) => p.hold(name, cap, { deep: 0, own, want, ...o }),
@@ -800,12 +800,14 @@ function studio(A, H, tall, w, { tray = false } = {}) {
     s = tall ? R * 1.3 : 0.124,
     x1 = tall ? A - 0.03 : A - 0.05 * A - 0.015 - s * 1.95,
     many = Math.max(5, tiles.length),
-    t = Math.min((x1 - x0) / many - 0.012, tall ? 0.1 : 0.165),
+    // Leave a lip and its cast shadow entirely above the heading,
+    // even on a broad tablet or a tray with few tiles.
+    t = Math.min((x1 - x0) / many - 0.012, tall ? 0.046 : 0.165),
     h = Math.min(t * (tall ? 0.96 : 1.12), 0.18),
     gx = tall ? (x1 - x0 - t * many) / (many - 1) : 0.014,
     X = (i) => x0 + i * (t + gx);
   const ledge = y + h + 0.016;
-  if (app) wells(p, x0, x1, y, h);
+  if (app || !tiles.length) wells(p, x0, x1, y, h);
   else
     tiles.forEach(({ letter: c, i, late }) => {
       p.box(X(i), y, t, h, { z: 0, h: 0.034, bevel: 0.01 });
