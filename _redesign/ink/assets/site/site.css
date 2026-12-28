@@ -338,10 +338,11 @@ main:focus {
 }
 .js .links a {
   display: inline-flex;
+  justify-content: center;
   align-items: center;
   min-height: 44px;
   padding: 0 0.2em;
-  min-width: 1.5em;
+  min-width: max(46px, 1.5em);
 }
 .tall main {
   --fs: clamp(1rem, 4.5vw, 1.5rem);
@@ -471,15 +472,31 @@ main:focus {
   line-height: 1.5;
   row-gap: 0;
 }
-@media (max-height: 750px) and (min-aspect-ratio: 95/100) {
-  .js .s-end .links {
-    left: 54vw;
-    width: 36vw;
-    top: max(1rem, 50svh - 6rem);
-  }
-  .js .s-end > h2 {
-    top: calc(50svh - 0.55em);
-  }
+.js.split-end:not(.tall) .s-end .links {
+  left: 52vw;
+  width: 40vw;
+  top: 50svh;
+  transform: translateY(-50%);
+  font-size: clamp(1rem, 2.32vw, 1.34rem);
+}
+.js.split-end:not(.tall) .s-end > h2 {
+  top: calc(50svh - 0.55em);
+}
+.js.split-end.tall .s-end > h2 {
+  left: 10vw;
+  width: 80vw;
+  top: 22.9svh;
+  transform: translateY(-50%);
+  font-size: min(8.2vw, 5.1svh);
+}
+.js.split-end.tall .s-end .links {
+  display: grid;
+  left: 10vw;
+  width: 80vw;
+  top: 46svh;
+  font-size: max(1rem, min(5.6vw, 3.55svh, 1.55rem));
+  gap: clamp(1px, 0.55svh, 0.5rem) 0.32em;
+  line-height: 1.28;
 }
 /* the inner pages: a strip of wet paper along the top */
 .inner {
@@ -601,7 +618,7 @@ html:not(.js) .links li {
 }
 html:not(.js) .links a {
   display: inline-flex;
-  min-width: 1.6rem;
+  min-width: 46px;
 }
 html:not(.js) .s-studio {
   border: 0 !important;
@@ -856,9 +873,6 @@ html:not(.js) .front :is(.top, .links, .snow, .night) a {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-}
-html:not(.js) .front .links a {
-  min-width: 44px;
 }
 html:not(.js) .front main {
   overflow-wrap: anywhere;

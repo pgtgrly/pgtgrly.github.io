@@ -162,6 +162,9 @@ export async function start(fonts) {
     if (!band) {
       page.column = page.tall ? cw < 350 || VH < 728 : cw < 950 || VH < 768;
       root.classList.toggle('column', page.column);
+      // Keep a clear margin for every 46px link inside the round brushstroke.
+      page.split = page.column || (page.tall && (cw < 380 || cw / ch < 0.4 || cw / ch > 0.54));
+      root.classList.toggle('split-end', page.split);
       studio.snug();
       paper.layout(page.column);
       stopsNow = stops();

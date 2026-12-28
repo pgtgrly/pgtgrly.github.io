@@ -235,6 +235,7 @@ export const jobSheet = {
 };
 
 // ---- one round stroke with the links inside it, bamboo, a sparrow and a seal
+const upright = (W, H) => (page.split ? [H * 0.229, Math.min(H * 0.17, W * 0.349)] : [H * 0.285, W * 0.42]);
 export const endSheet = {
   spots: [
     [0.9, 0.86, 1],
@@ -243,8 +244,10 @@ export const endSheet = {
   build(M, S) {
     const { W, H, tall } = page;
     const a = new Sheet();
-    if (tall) P.enso(a, W * 0.5, H * 0.285, W * 0.42, W * 0.085, { c: M.INK, dry: 0.16 });
-    else {
+    if (tall) {
+      const [y, r] = upright(W, H);
+      P.enso(a, W * 0.5, y, r, r * 0.202, { c: M.INK, dry: 0.16 });
+    } else {
       const r = Math.min(H * 0.375, W * 0.235);
       P.enso(a, W * 0.265, H * 0.5, r, r * 0.225, { c: M.INK, dry: 0.2 });
     }
@@ -255,34 +258,37 @@ export const endSheet = {
     const s = Math.sin(e.t * 0.7) * 0.8 + Math.sin(e.t * 1.9) * 0.25,
       c = e.M.INK;
     if (tall) {
-      P.bamboo(S, W * 0.95, H * 1.02, H * 0.44, 15, {
+      const [y, r] = upright(W, H);
+      const stalk = page.split ? Math.min(H * 0.26, W * 0.34) : H * 0.44;
+      P.bamboo(S, W * 0.95, H * 1.02, stalk, Math.min(stalk * 0.061, 15), {
         c,
         sway: s * 0.7,
         seed: 2,
         lean: -0.03,
         k: 0.24,
       });
-      P.sparrow(S, W * 0.7, H * 0.285 - W * 0.425, 34, {
+      P.sparrow(S, W * 0.5 + r * 0.475, y - r * 1.012, Math.min(34, r * 0.29), {
         c,
         dir: -1,
         hop: Math.max(0, Math.sin(e.t * 1.3) - 0.92) * 14,
       });
       P.seal(S, W * 0.88, H * 0.93, 40, { c: e.M.sun, at: 0 });
     } else {
-      P.bamboo(S, W * 0.895, H * 1.03, H * 0.94, H * 0.036, {
+      const margin = page.split ? 0.071 : 0;
+      P.bamboo(S, W * (0.895 + margin), H * 1.03, H * 0.94, H * 0.036, {
         c,
         sway: s * 0.5,
         seed: 6,
         lean: 0.02,
         k: 0.28,
-        skip: [2, 3, 6],
+        skip: page.split ? [2, 3, 4, 5, 6] : [2, 3, 6],
       });
-      P.bamboo(S, W * 0.965, H * 1.03, H * 0.9, H * 0.046, {
+      P.bamboo(S, W * (0.965 + margin * 0.65), H * 1.03, H * 0.9, H * 0.046, {
         c,
         sway: s,
         seed: 2,
         lean: -0.05,
-        skip: [2, 3, 6],
+        skip: page.split ? [2, 3, 4, 5, 6] : [2, 3, 6],
       });
       const r = Math.min(H * 0.375, W * 0.235);
       P.sparrow(S, W * 0.265 + r * 0.5, H * 0.5 - r * 1.045, H * 0.085, {
@@ -290,7 +296,8 @@ export const endSheet = {
         dir: Math.sin(e.t * 0.37) > -0.3 ? 1 : -1,
         hop: Math.max(0, Math.sin(e.t * 1.3) - 0.92) * 14,
       });
-      P.seal(S, W * 0.592, H * 0.36, H * 0.075, { c: e.M.sun, at: 0 });
+      if (page.split) P.seal(S, W * 0.265 + r * 0.14, H * 0.5 + r * 0.43, r * 0.185, { c: e.M.sun, at: 0 });
+      else P.seal(S, W * 0.592, H * 0.36, H * 0.075, { c: e.M.sun, at: 0 });
     }
   },
 };
