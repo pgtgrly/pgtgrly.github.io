@@ -6,7 +6,7 @@ import { V, at, can, join, mesh, paint, pipe } from '../kit/geo.js';
 
 // n places spread evenly over the strokes of some written letters: start at the ends, keep taking the point farthest
 // from all the others, then let each settle in the middle of the stretch that is nearest to it
-export function spread(strokes, n) {
+export function spread(strokes, n, holes) {
   const P = [];
   for (const s of strokes)
     for (let i = 1; i < s.length; i++) {
@@ -14,7 +14,25 @@ export function spread(strokes, n) {
       const k = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / 0.06));
       for (let j = i === 1 ? 0 : 1; j <= k; j++) P.push([a + ((c - a) * j) / k, b + ((d - b) * j) / k]);
     }
-  // Relax the centres in place. Reuse the accumulators for every pass.
+  // The first number pins these marks to one specific length of
+  // copper. A new count of globes, or a different length of pipe,
+  // always gets its own full layout.
+  const known = holes?.[0] === P.length && holes.length === n + 1;
+  const at = known ? holes.slice(1).map((i) => P[i]) : relax(P, n);
+  const wide = at.map(([a, b], i) => {
+    let d = Infinity;
+    for (let k = 0; k < n; k++)
+      if (k !== i) {
+        const [x, y] = at[k];
+        d = Math.min(d, (a - x) ** 2 + (b - y) ** 2);
+      }
+    return Math.sqrt(d) / 2;
+  });
+  return { at, wide, holes: known ? holes : [P.length, ...at.map((p) => P.indexOf(p))] };
+}
+
+// Relax the centres in place. Reuse the accumulators for every pass.
+function relax(P, n) {
   const N = P.length,
     near = new Float64Array(N).fill(Infinity);
   const centres = Array(n),
@@ -73,11 +91,7 @@ export function spread(strokes, n) {
     }
     if (!changed) break;
   }
-  const at = centres;
-  const wide = at.map(
-    ([a, b], i) => Math.min(...at.map(([c, d], j) => (i === j ? 1e9 : Math.hypot(a - c, b - d)))) / 2,
-  );
-  return { at, wide };
+  return centres;
 }
 
 export const lettering = (name, narrow) => {
@@ -98,11 +112,12 @@ export const lettering = (name, narrow) => {
   return text;
 };
 
-export function nameOnTheWall(w, M, name, n) {
+export function nameOnTheWall(w, M, name, n, notches) {
   const text = lettering(name, w.narrow);
   const low = 1.9; // how high the last line ends
   const mid = low + text.box.h / 2;
-  const { at: places, wide } = spread(text.strokes, n);
+  const holes = notches?.name === name ? notches[w.narrow ? 'narrow' : 'wide'] : null;
+  const { at: places, wide } = spread(text.strokes, n, holes);
   const middle = [...wide].sort((a, b) => a - b)[n >> 1];
   const size = wide.map((d) => Math.min(d, middle * 1.16, 0.95) * 0.99); // each as large as its neighbour lets it be
   const copper = text.strokes.map((s) =>

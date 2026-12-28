@@ -49,7 +49,7 @@ export class Store {
       at(box(LONG + 4, 0.5, 14), start - LONG / 2, 8.6, DOOR.z),
     ];
     this.group.add(mesh(join(dark), M.trim));
-    this.crowd = new Crowd(w.look.r, { globes, squares: worlds, sheet, away: [start - 14, 0, DOOR.z - 12] });
+    this.crowd = new Crowd({ globes, sheet, away: [start - 14, 0, DOOR.z - 12] });
     this.group.add(this.crowd.mesh);
     this.globes = globes;
     // bare bulbs down the middle. The first two light the shelves near you, the others only show how long the passage is
@@ -79,7 +79,7 @@ export class Store {
     globes.forEach((_, i) => (this.shine[i] = roll() < 0.05 ? 0.5 + roll() * 0.5 : 0));
   }
   painted() {
-    for (let i = 0; i < this.globes.length; i++) this.crowd.set(i, 2, 1);
+    this.crowd.painted();
   }
   // light runs out from one globe through all the others
   ring(i) {

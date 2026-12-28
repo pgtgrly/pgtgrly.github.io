@@ -20,6 +20,11 @@ export class Hand {
     this.going = []; // on their way back
     this.shown = new Set();
     this.k = 0;
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !this.it || e.defaultPrevented) return;
+      this.back();
+      if (w.still) w.run(1);
+    });
     this.far = 7.5; // how far from your eyes it is held
   }
   get open() {
@@ -34,9 +39,13 @@ export class Hand {
   take(i, from = null, focus = false) {
     const { name } = this.worlds[i];
     if (this.it?.i === i) return;
+    if (!this.it) this.origin = document.activeElement;
     this.away();
     this.far = from ? 2.2 : 7.5; // between the shelves there is less room
-    const globe = new Globe(recipe(name), { seed: seed(name) % 997 });
+    const globe = new Globe(recipe(name), {
+      seed: seed(name) % 997,
+      size: this.w.soft ? 256 : this.w.phone ? 320 : 512,
+    });
     globe.turn = 0.9;
     globe.lit = 0;
     const home = from ?? this.spot(i);
@@ -59,6 +68,7 @@ export class Hand {
       : '';
     say.textContent = [title.textContent, says.textContent].filter(Boolean).join('. ');
     panel.hidden = false;
+    panel.querySelector('.caption').scrollTop = 0;
     document.documentElement.classList.add('holding');
   }
   // the worlds you haven't been to and haven't had in your hand, or all of them when there are none left
@@ -72,10 +82,19 @@ export class Hand {
     const list = this.fresh();
     if (list.length) this.take(list[Math.floor(Math.random() * list.length)], null, focus);
   }
+  release(o) {
+    if (o.wall) this.empty(o.i, false);
+    this.w.scene.remove(o.globe.group);
+    o.globe.free();
+  }
   away() {
     if (!this.it) return;
     this.it.globe.spin = 0;
-    this.going.push(this.it);
+    // Rapid turns leave room for just the last departing globe.
+    // Clear a still globe immediately, including its own shadow map.
+    if (this.going.length) this.release(this.going.pop());
+    if (this.w.still || !this.it.k) this.release(this.it);
+    else this.going.push(this.it);
     this.it = null;
   }
   back() {
@@ -85,7 +104,12 @@ export class Hand {
     const restore = panel.contains(document.activeElement);
     panel.hidden = true;
     document.documentElement.classList.remove('holding');
-    if (restore) document.querySelector('.here [data-do], .here a')?.focus({ preventScroll: true });
+    if (restore) {
+      const source =
+        this.origin?.closest('.here [data-do]') || document.querySelector('.here [data-do], .here a');
+      source?.focus({ preventScroll: true });
+    }
+    this.origin = null;
   }
   // where on the picture a held globe is, and how large
   place(out) {
@@ -135,13 +159,10 @@ export class Hand {
       g.turn += (Math.round(g.turn / 6.2832) * 6.2832 - g.turn) * Math.min(1, dt * 0.35);
       move(this.it, 1);
     }
-    for (const o of this.going) move(o, 0);
-    this.going = this.going.filter((o) => {
-      if (o.k > 0) return true;
-      if (o.wall) this.empty(o.i, false);
-      w.scene.remove(o.globe.group);
-      o.globe.free();
-      return false;
-    });
+    if (this.going.length) {
+      const o = this.going[0];
+      move(o, 0);
+      if (!o.k) this.release(this.going.pop());
+    }
   }
 }
