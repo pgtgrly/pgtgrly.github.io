@@ -3,12 +3,11 @@
 import * as T from './kit/three.min.js';
 import { V } from './kit/geo.js';
 import { state } from './state.js';
-import { canvas, band, PI } from './page.js';
+import { canvas, band, PI, beside } from './page.js';
 import { look, phone, cam, tight, PW, PH, S, Z0 } from './lamp.js';
 import { dust } from './desk.js';
-import { clamp, mix, smooth } from './kit/shape.js';
+import { mix } from './kit/shape.js';
 import { sheets } from './leaves.js';
-import { pops } from './place.js';
 
 export const ray = new T.Raycaster();
 export const ndc = new T.Vector2();
@@ -43,18 +42,12 @@ const seen = tight
         [-9.4, 5, -4 + Z0],
         [9.4, 5, -4 + Z0],
       ];
-// on a phone held sideways the whole book is too small to read: once a page lies still, only its lower half, where the words are
-const NEAR = [
-  [-PW, 0, PH / 2],
-  [PW, 0, PH / 2],
-  [0, 5.4, 0],
-];
 const FOV = tight ? 24 : 21;
 const EL = ((tight ? 58 : band ? 33 : 54) * PI) / 180;
 const dir = V(0, Math.sin(EL), Math.cos(EL));
 const upv = V(0, Math.cos(EL), -Math.sin(EL));
 const th = Math.tan((FOV * PI) / 360);
-const stood = { for: '', whole: [40, 0], near: [40, 0] };
+const stood = { for: '', whole: [40, 0] };
 // how far away, and how high, for all of these points to be in the picture
 const stand = (points) => {
   const ta = (th * state.W) / state.H;
@@ -79,35 +72,25 @@ const stand = (points) => {
   }
   return [d, y];
 };
-const low = () => !tight && !band && state.H < 520;
+
 const measure = () => {
   const k = state.W + 'x' + state.H;
   if (stood.for === k) return;
   stood.for = k;
   stood.whole = stand(seen);
-  stood.near = low() ? stand(NEAR) : stood.whole;
 };
-/** How many pixels of the window one pixel of a printed page is high (whole: while the whole book is in the picture), about where the lists stand: seen at this slant it loses a fifth. */
-export const unit = (whole) => {
+/** How many pixels of the window one pixel of a printed page is high, about where the lists stand: seen at this slant it loses a fifth. */
+export const unit = () => {
   measure();
   return (
-    ((state.H / 2 / th / ((whole ? stood.whole : stood.near)[0] - (PH / 2) * 0.55 * Math.cos(EL))) *
-      (tight ? 0.84 : 0.8)) /
-    100
+    ((state.H / 2 / th / (stood.whole[0] - (PH / 2) * 0.55 * Math.cos(EL))) * (tight ? 0.84 : 0.8)) / 100
   );
-};
-// not over the name, and not while a page turns or the bomb is at work
-const close = () => {
-  const i = Math.round(state.pos),
-    busy = pops[i]?.name === 'studio' ? clamp(pops[i].pull * 3) : 0;
-  return i && low() ? (1 - smooth(0.02, 0.3, Math.abs(state.pos - i))) * (1 - busy) : 0;
 };
 export const frame3 = () => {
   measure();
-  const k = close(),
-    d = mix(stood.whole[0], stood.near[0], k);
+  const [d, y] = stood.whole;
   cam.fov = FOV;
-  aim.copy(upv).multiplyScalar(mix(stood.whole[1], stood.near[1], k));
+  aim.copy(upv).multiplyScalar(y);
   cam.position.copy(aim).addScaledVector(dir, d);
   return d;
 };
@@ -115,7 +98,7 @@ export const frame3 = () => {
 const mvp = new T.Matrix4();
 export function overlay() {
   const el = sheets[state.current];
-  if (!el || !state.W) return;
+  if (!el || !state.W || beside()) return;
   mvp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
   const m = mvp.elements,
     col = (x, z, c) => {

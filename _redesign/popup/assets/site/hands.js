@@ -3,10 +3,10 @@
 import { ndc, ray } from './view.js';
 import { state } from './state.js';
 import { cam, phone, PW, PH } from './lamp.js';
-import { pops, N, step, where } from './place.js';
+import { pops, N, step, where, build } from './place.js';
 import { V } from './kit/geo.js';
 import { clamp } from './kit/shape.js';
-import { reduced, still, canvas, band } from './page.js';
+import { reduced, still, canvas, band, beside } from './page.js';
 import * as T from './kit/three.min.js';
 import { sheets } from './leaves.js';
 import { later } from './scene.js';
@@ -48,7 +48,7 @@ const pick = (x, y) => {
 };
 const go = (i) => {
   i = clamp(i, 0, N - 1);
-  const y = i * step();
+  const y = step(i);
   scrollTo({ top: y, behavior: reduced ? 'instant' : 'smooth' });
 };
 const busy = () => {
@@ -95,8 +95,8 @@ canvas.addEventListener('click', (e) => {
 });
 document.addEventListener('focusin', (e) => {
   const i = sheets.findIndex((s) => s.contains(e.target));
-  if (i >= 0 && i !== Math.round(where())) {
-    scrollTo({ top: i * step(), behavior: 'instant' });
+  if (!beside() && i >= 0 && i !== Math.round(where())) {
+    scrollTo({ top: step(i), behavior: 'instant' });
     if (still) later();
   }
 });
@@ -108,7 +108,8 @@ document.addEventListener('click', (e) => {
     go(0);
   }
   if (!b) return;
-  const p = pops[state.current];
+  const index = beside() ? sheets.indexOf(b.closest('.sheet-in')) : state.current;
+  const p = build(index);
   p.used = true;
   if (b.dataset.do === 'pull' || b.dataset.do === 'wait')
     animate(p, p[b.dataset.do] > 0.5 ? 0 : 1, b.dataset.do);

@@ -4,7 +4,7 @@ import { drawMark } from './kit/studio.js';
 import { speller } from './words.js';
 import { apps } from './apps.js';
 import { draw } from './marks.js';
-import { still } from './page.js';
+import { still, beside } from './page.js';
 import { write, ink } from './kit/strokes.js';
 import { state } from './state.js';
 import { TS, pool, sheets, wipe } from './leaves.js';
@@ -156,6 +156,37 @@ function words(x, el) {
     out();
   }
 }
+// With the words beside the book, finish each leaf with a little
+// printer's ornament. The studio carries the selected app on the page.
+function ornament(c, i, side) {
+  c.save();
+  c.translate(side * 5, 4.42);
+  c.fillStyle = c.strokeStyle = i === 2 || i === 3 ? '#6d341c' : '#f6cc79';
+  c.lineWidth = 0.038;
+  for (const turn of [-1, 1]) {
+    c.save();
+    c.scale(turn, 1);
+    c.beginPath();
+    c.moveTo(0.98, 0);
+    c.lineTo(3.74, 0);
+    c.moveTo(1.8, 0.17);
+    c.lineTo(3.23, 0.17);
+    c.moveTo(1.8, -0.17);
+    c.lineTo(3.23, -0.17);
+    c.stroke();
+    c.restore();
+  }
+  if (i === 1 && apps.app) draw(c, apps.app, 0, 0, 1.43);
+  else {
+    for (let j = 0; j < 8; j++) {
+      c.rotate(Math.PI / 4);
+      c.beginPath();
+      c.ellipse(0, 0.39, 0.131, 0.378, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
 // each spread is printed once, on one wide sheet, then cut in two
 export function print(i, side, P) {
   const key = i + ':' + side + ':' + state.version;
@@ -169,7 +200,8 @@ export function print(i, side, P) {
   x.setTransform(k, 0, 0, k, side < 0 ? PW * k : 0, (PH / 2) * k);
   pops[i].print(x, PW, PH / 2);
   const el = sheets[i];
-  if (el) {
+  if (el && beside()) ornament(x, i, side);
+  else if (el) {
     const t = el.style.transform;
     el.style.transform = 'none';
     x.setTransform(k / 100, 0, 0, k / 100, side < 0 ? 0 : -PW * k, 0);
@@ -190,9 +222,10 @@ export const reprint = () => {
 // turned: what to do once a list shows its next talks
 export const snug = (turned) => {
   unfold();
+  if (beside()) return;
   for (const el of document.querySelectorAll('.sheet-in')) {
     const parts = [...el.children],
-      dot = unit(el.closest('.s-name'));
+      dot = unit();
     // The type scales with the text. The real buttons must also account
     // for the scale of the paper and its angle to the camera.
     if (!tight) el.style.setProperty('--hit', Math.ceil(43 / dot) + 'px');

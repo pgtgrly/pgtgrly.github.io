@@ -238,29 +238,198 @@ button {
 .js .s-type .r {
   width: 830px;
 }
-/* on a phone held sideways the letters are large on the page, and stand closer */
+/* On a phone held sideways the words have a facing page of their own.
+   It grows with the copy and still scrolls as part of the document. */
 @media (max-height: 519px) and (min-aspect-ratio: 19/20) {
-  .js .sheet-in {
-    line-height: 1.12;
+  .js .front {
+    --desk: 49vw;
+    --spine: #ac7b4f;
   }
-  .js :is(.s-stage, .s-type) .l {
-    left: 70px;
-    width: 880px;
+  .js .front .book {
+    width: var(--desk);
   }
-  .js :is(.s-stage, .s-type) .r {
-    left: 1050px;
-    line-height: 1.12;
+  .js .front .top {
+    padding: 0 0.75rem;
+    width: calc(100% - var(--desk));
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: clamp(0.78rem, 1.83vw, 1.06rem);
   }
-  .js .s-stage .r {
-    width: 730px;
+  .js .front .spread {
+    height: auto;
+    min-height: 100svh;
+    margin-left: var(--desk);
+    position: relative;
+    display: grid;
+    align-items: center;
+    padding: 0.65rem;
+    background: linear-gradient(90deg, #160d09, #4d2b1c 6%, #372118 95%, #29150e);
   }
-  .js :is(.s-stage, .s-type) h2[data-ink] {
-    height: 70px;
-    margin-bottom: 4px;
+  .js .front .s-name {
+    padding-top: 3.6rem;
   }
-  .js .sheet-in p + p,
-  .js .list li + li {
-    margin-top: calc(9px * var(--fit, 1));
+  .js .front .sheet-in {
+    --c: #391909;
+    --a: #712315;
+    --focus: #221c09;
+    --app-size: 44px;
+    --app-dot: 0.74rem;
+    position: static;
+    transform: none !important;
+    width: auto;
+    height: auto;
+    padding: 1.1rem 1.2rem 1rem 1.45rem;
+    font-size: clamp(1rem, 1.89vw, 1.13rem);
+    line-height: 1.23;
+    color: var(--c);
+    pointer-events: auto;
+    min-width: 0;
+    background: linear-gradient(
+      90deg,
+      #d0a675,
+      #efcc8e 0.4rem,
+      #f4dcaf 0.65rem,
+      #ffe7ba 2rem,
+      #ffebc8 90%,
+      #f9dda8
+    );
+    box-shadow:
+      0 0.18rem #be9456,
+      0 0.3rem #f8dca6,
+      0 0.5rem 1.2rem #1206048c;
+    outline: 1px solid var(--spine);
+    outline-offset: -0.45rem;
+  }
+  .js.lit .front .sheet-in,
+  .js .front .sheet-in .pr,
+  .js .front .sheet-in .aside::before,
+  .js .front .sheet-in .apps-nav svg,
+  .js .front .sheet-in .apps-nav .dot::before {
+    opacity: 1;
+  }
+  .js .front .sheet-in :is(.l, .r) {
+    position: static;
+    width: auto;
+    margin: 0;
+    font-size: inherit;
+  }
+  .js .front .sheet-in :is(p + p, li + li, li.last) {
+    margin-top: 0;
+  }
+  .js .front .sheet-in [data-ink] {
+    height: auto;
+    margin: 0 0 0.1rem;
+    font-size: 1.49rem;
+    white-space: normal;
+    color: var(--c);
+    line-height: 1.08;
+  }
+  .js .front .sheet-in .lede {
+    font-size: 1.15em;
+    line-height: 1.1;
+    margin-bottom: 0.33rem;
+  }
+  .js .front .sheet-in h3[data-ink] {
+    font-size: 1.24rem;
+  }
+  .js .front .sheet-in .big {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.74rem;
+    font-size: 1.17rem;
+  }
+  .js .front .sheet-in :is(a, button) {
+    margin: 0;
+    padding: 0;
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-block;
+    align-content: center;
+    text-align: center;
+    color: var(--a);
+    font-size: 1em;
+  }
+  .js .front .sheet-in button + button {
+    margin-left: 0.75rem;
+  }
+  .js .front .sheet-in .list {
+    font-size: 1em;
+  }
+  .js .front .sheet-in .list a {
+    display: block;
+    text-align: left;
+  }
+  .js .front .sheet-in .list .pr {
+    display: inline;
+    pointer-events: none;
+  }
+  .js .front .sheet-in .list span:not(.pr) {
+    display: inline;
+    white-space: normal;
+    margin-left: 0.25rem;
+    font-size: 0.9em;
+  }
+  .js .front .sheet-in .apps {
+    --app-size: 44px;
+  }
+  .js .front .sheet-in .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
+    gap: 0 0.6rem;
+    align-items: center;
+  }
+  .js .front .sheet-in .app p:first-of-type {
+    grid-row: 2;
+    grid-column: 1/-1;
+    text-wrap: pretty;
+  }
+  .js .front .sheet-in .app p:last-child {
+    text-align: right;
+    font-size: 0.92em;
+  }
+  .js .front .sheet-in .apps-nav {
+    visibility: visible;
+    flex-wrap: wrap;
+    margin: 0.04rem 0;
+    gap: 0;
+  }
+  .js .front .sheet-in .apps-nav button,
+  .js .front .sheet-in .apps-nav button.dot {
+    display: grid;
+    width: 44px;
+    margin: 0;
+  }
+  .js .front .s-studio .sheet-in {
+    padding-block: 0.85rem;
+    font-size: 1rem;
+  }
+  .js .front .s-studio .apps-nav:has(.dot:nth-child(6)) button.dot {
+    display: none;
+  }
+  @media (max-width: 650px) {
+    .js .front .s-studio .apps-nav button.dot {
+      display: none;
+    }
+    .js .front .sheet-in .apps-nav {
+      justify-content: space-between;
+    }
+    .js .front .exits.exits {
+      --exits-top: 2.9rem;
+      --exits-size: 0.89rem;
+      left: 1.2rem;
+    }
+    .js .front .top {
+      white-space: normal;
+      gap: 0.35rem;
+    }
+  }
+  .js .front .sheet-in :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 0;
+  }
+  .js .front .sheet-in .aside {
+    background: #f2c574;
+    margin-top: 0.8rem;
   }
 }
 @media (max-aspect-ratio: 95/100) {

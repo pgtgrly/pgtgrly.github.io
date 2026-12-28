@@ -92,13 +92,14 @@ const begin = () => {
     state.open = 1;
     for (let i = 0; i < N; i++) build(i);
     state.pos = state.pin;
+    if (!band) scrollTo({ top: step(state.pin), behavior: 'instant' });
     const pre = +(q.get('pull') ?? 0);
     run(+(q.get('warm') || 40));
     root.classList.add('lit');
     window.world = { run, w, pops, bang: () => pops[1].bang() };
     window.photograph = (u, n = 20) => {
       state.pin = state.pos = u;
-      scrollTo({ top: u * step(), behavior: 'instant' });
+      scrollTo({ top: step(u), behavior: 'instant' });
       if (pops[Math.round(u)]?.finish) pops[Math.round(u)].finish();
       run(n);
       return [look.tris, look.calls];
