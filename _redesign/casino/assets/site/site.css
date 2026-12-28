@@ -739,6 +739,29 @@ html:not(.lit) .print {
     --exits-top: 47px;
     --exits-side: max(10px, env(safe-area-inset-right));
   }
+  /* Keep the letter chips clear. There is room between the lights
+     and the other links even on a 568px sideways phone. */
+  @media (min-width: 32rem) {
+    :root {
+      --exits-top: 1px;
+      --exits-side: calc(50vw - 3.88rem);
+      --exits-gap: 0.75rem;
+      --exits-pad: 0.07rem;
+      --exits-chip: none;
+      --exits-size: 0.8625rem;
+    }
+    @media (max-width: 38rem) {
+      .front .tools,
+      .front .top {
+        font-size: 0.835rem;
+        gap: 0.795rem;
+      }
+      :root {
+        --exits-gap: 0.65rem;
+        --exits-size: 0.8125rem;
+      }
+    }
+  }
 }
 .ledger {
   overflow-anchor: none;
@@ -872,8 +895,10 @@ html:not(.lit) .print {
   color: #1e190f;
   background: linear-gradient(107deg, #f9eed1, #fff9e9);
 }
-.ledger .record ul .print a {
+.ledger .slip .record ul .print a {
   color: #251910;
+  min-width: 44px;
+  text-shadow: none;
   line-height: 1.28;
 }
 .ledger .record ul .print span {

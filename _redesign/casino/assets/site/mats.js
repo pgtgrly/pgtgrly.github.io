@@ -7,7 +7,28 @@ import { TAU } from './kit/shape.js';
 import { yarn, weave } from './nap.js';
 
 export const GAP = 84; // from one lamp to the next, in chip radii
+// One lattice for the little changes in clay, timber, metal and leather.
+// The driver used to inline every corner hash at every octave of every
+// surface into one huge program. The same smooth interpolation now takes
+// a single bilinear fetch from a 16 KiB repeating seed.
+function lattice() {
+  const data = new Uint8Array(128 * 128);
+  for (let y = 0; y < 128; y++) {
+    const b = (y * 0.1031) % 1;
+    for (let x = 0; x < 128; x++) {
+      const a = (x * 0.1031) % 1;
+      const d = a * (b + 33.33) + b * (a + 33.33) + a * (a + 33.33);
+      data[(y << 7) + x] = Math.round((((a + b + 2 * d) * (a + d)) % 1) * 255);
+    }
+  }
+  const t = new T.DataTexture(data, 128, 128, T.RedFormat);
+  t.minFilter = t.magFilter = T.LinearFilter;
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.needsUpdate = true;
+  return t;
+}
 export const U = {
+  uGrain: { value: lattice() },
   uDim: { value: 1 },
   uUV: { value: 0 },
   uPool: { value: new T.Vector4(33, 21, 2, 0.035) },
@@ -21,8 +42,8 @@ export const U = {
 };
 const HEAD = `
 varying vec3 vO,vWp;uniform float uDim,uUV,uTime;uniform vec4 uPool;
-float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1)),f.x),f.y);}
+uniform sampler2D uGrain;
+float n2(vec2 p){vec2 f=fract(p);f=f*f*(3.-2.*f);return textureLod(uGrain,(floor(p)+f+.5)/128.,0.).r;}
 float n3(vec3 p){float a=floor(p.z);return mix(n2(p.xy+a*37.1),n2(p.xy+a*37.1+37.1),smoothstep(0.,1.,p.z-a));}
 float fb(vec2 p){return n2(p)*.5+n2(p*2.03+7.)*.25+n2(p*4.1+3.)*.125+n2(p*8.3)*.0625;}
 float pool(vec3 p){float x=p.x+${(GAP / 2).toFixed(1)};x=x-floor(x/${GAP.toFixed(1)})*${GAP.toFixed(1)}-${(GAP / 2).toFixed(1)};vec2 d=vec2(x/uPool.x,(p.z-uPool.z)/uPool.y);float r=dot(d,d);return uPool.w+(1.-uPool.w)*exp(-r*1.15);}
