@@ -21,6 +21,10 @@ export function measure() {
       extra,
     };
   });
+  // Keep the pigment and the carved letters in the light. On a phone
+  // the dark backing should start just before the first line of type.
+  const heading = document.querySelector('#studio h2');
+  if (heading) heading.parentElement.style.setProperty('--caption', heading.offsetTop + 'px');
 }
 export function reading() {
   const i = Math.max(

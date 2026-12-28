@@ -11,7 +11,7 @@ import { ground } from './rows.js';
 import { bomb, falseWall, lettered, penguin, puff, spark } from './studio-things.js';
 import { stone } from './clay.js';
 import { apps } from './apps.js';
-import { after, before, guest, list, tiles } from './words.js';
+import { after, before, guest, list, speller, tiles } from './speller.js';
 
 const PLAN = {
   wide: {
@@ -108,7 +108,7 @@ export function room(look, stock, { small, tall, page, story }) {
   );
   const make = (app, i, plain = false) => {
     const slot = { at: i, pieces: [], things: [], panels: [] };
-    const first = i === 0 && spell;
+    const first = app === speller && spell;
     const act = ACTS[i % ACTS.length];
     const holes = [[p.crew[0], p.crew[1], p.crew[0] + CREW[0], p.crew[1] + CREW[1]]];
     if (first) holes.push([nx, ny, nx + nw, ny + nh]);
@@ -176,7 +176,9 @@ export function room(look, stock, { small, tall, page, story }) {
           if(uCut==2.)stripe=abs(cutUV.x)*2.-.24;
           if(uCut==3.)stripe=cutUV.y+.04*sin(cutUV.x*13.+uTime*2.);
           float lightPath=1.-smoothstep(.0,.13,abs(stripe-.68*sin(turn)));
-          o+=leaf*uJewel*(.26+lightPath*.6+uEntry*.85);`,
+          // The worn edge keeps a trace of pigment where the leaf has flaked off.
+          float borderInk=.14*smoothstep(.003,.012,-s.x)*(1.-leaf);
+          o+=uJewel*(borderInk+leaf*(.45+lightPath*.64+uEntry*.85));`,
       };
       add(
         panel(
@@ -221,7 +223,7 @@ export function room(look, stock, { small, tall, page, story }) {
   const walls = shown.map((app, i) => make(app, i));
   // with only one or two apps the wall still goes on to both sides
   const spare = shown.length < 3 ? [make(null, 90, true), make(null, 91, true)] : [];
-  const home = walls[0];
+  const home = walls[Math.max(0, list.indexOf(speller))];
   const thing = (mesh, x, y, z) => {
     mesh.position.set(x, y, z);
     group.add(mesh);
@@ -230,7 +232,7 @@ export function room(look, stock, { small, tall, page, story }) {
     return mesh;
   };
 
-  /* what belongs to the featured app: its letters, and its penguin when it has one */
+  /* what belongs to the word game: its letters, and its penguin when it has one */
   let shutter = null;
   if (spell) {
     const parts = [
@@ -334,7 +336,7 @@ export function room(look, stock, { small, tall, page, story }) {
   let from = out.pos;
   let to = from;
   let t = 1;
-  const featured = () => apps.at === 0;
+  const featured = () => apps.app === speller;
   out.dispose = apps.on(({ d }) => {
     const i = apps.at,
       n = list.length;
