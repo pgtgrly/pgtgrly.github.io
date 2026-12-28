@@ -34,7 +34,7 @@ export function frame(w, { trucks, drive, eye, light, screen, cab, folk, air, fl
     letters.tick(dt, t, still ? 0 : Math.abs(bob) * 2);
     gate?.tick(dt);
     cur.updateMatrixWorld(true);
-    if (!still && odd.size > 0.2) air.fuse(bomb.tip, odd.k === null ? 3 : 7);
+    if (!still && bomb.group.visible && odd.size > 0.2) air.fuse(bomb.tip, odd.k === null ? 3 : 7);
   }
   function traffic() {
     for (const o of drive.jam) {
@@ -47,6 +47,12 @@ export function frame(w, { trucks, drive, eye, light, screen, cab, folk, air, fl
   function boards() {
     const { odd, gate, words } = (w.i === STUDIO && trucks.studio) || {};
     text.tick(odd?.busy);
+    const { chain } = w.cur.userData;
+    if (chain) {
+      chain.visible = text.studio.classList.contains('unfold');
+      chain.rotation.x = still ? 0 : -0.11 - 0.08 * Math.sin(w.t * 4.2);
+      chain.scale.y = still ? 1 : 1 + 0.055 * Math.sin(w.t * 2.4);
+    }
     if (!words) return;
     const { falling, w: wide, h: high } = gate;
     words.tick(text.cornersOf(w.cur.userData.planks.app), falling && text.cornersOn(falling, wide, high));
@@ -80,8 +86,8 @@ export function frame(w, { trucks, drive, eye, light, screen, cab, folk, air, fl
     look.U.uFlash.value = 0;
     w.scene.updateMatrixWorld();
     look.time = w.t;
-    look.render(w.scene, w.cam);
     boards();
+    look.render(w.scene, w.cam);
   }
   const run = (n) => {
     for (let i = 0; i < n; i++) step(0.05);

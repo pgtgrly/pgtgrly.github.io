@@ -4,25 +4,17 @@ import { STUDIO } from './page.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
 
-// someone who presses a horn wants to hear a horn, unless they have turned the sound off before
-const silenced = () => {
-  try {
-    return sessionStorage.getItem('sound') === 'off';
-  } catch {
-    return false;
-  }
-};
-
 export function noise(w) {
   const sound = new Sound(plan);
   let horns = 0;
   let passing = false;
   return {
     at: (i) => sound.mood(i),
+    stop: () => sound.set(false, { save: false }),
     horn() {
       const which = horns++;
-      if (!sound.on && !silenced()) sound.set(true).then(() => sound.play('horn', { which }));
-      else sound.play('horn', { which });
+      // The sky and the sign share this tap. Only the sound switch starts the music.
+      sound.play('horn', { which });
       sound.play('bark', { wait: 0.7, gain: 0.7, pan: -0.5 });
     },
     bang() {

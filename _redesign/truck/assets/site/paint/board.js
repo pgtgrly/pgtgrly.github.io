@@ -54,8 +54,16 @@ export const tone = (h, k) => {
         .join('')
     );
   };
+// The road keeps several decorated trucks at hand. On a phone spare
+// the tiny bumps on their paint a full desktop-sized surface. This
+// ratio is set once for the ride. Article illustrations keep theirs.
+let density = 1;
+export function sizeBoards(shortSide) {
+  density = clamp(shortSide / 610, 0.72, 1);
+}
 // start a board: units are whatever is asked for, whatever size the canvas is
 export function board(w, h, px, base = RED, seed = 1) {
+  if (density < 1 && px > 256) px = Math.max(256, Math.min(1248, 2 * Math.ceil(density * px * 0.5)));
   const a = document.createElement('canvas'),
     b = document.createElement('canvas'),
     k = px / w;

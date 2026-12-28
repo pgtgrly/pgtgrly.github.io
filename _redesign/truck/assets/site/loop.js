@@ -6,7 +6,7 @@ const STEP = 0.034;
 const SLOW = 1 / 34; // seconds for one picture, above which it is too slow
 const COARSEST = 0.42;
 
-export function loop(look, { step, draw, resize }) {
+export function loop(look, { step, draw, resize, signal }) {
   let last = performance.now();
   let late = 0;
   function ease(took) {
@@ -19,6 +19,7 @@ export function loop(look, { step, draw, resize }) {
     resize();
   }
   requestAnimationFrame(function next(now) {
+    if (signal.aborted) return;
     requestAnimationFrame(next);
     const took = Math.max(0, now - last) / 1000;
     last = now;
