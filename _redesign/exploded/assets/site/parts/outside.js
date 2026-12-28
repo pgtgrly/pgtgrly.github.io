@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rotor, the case and the back of it, with words cut into the steel.
 import * as T from '../kit/three.min.js';
+import { printed } from '../kit/press.js';
 import { TAU, smin, smax } from '../kit/shape.js';
-import { ball, at, drawn } from '../kit/geo.js';
+import { ball, at } from '../kit/geo.js';
 import { plate, round, spin, trace, teeth, screw } from '../metal.js';
 import { M, finish, glass } from '../finish.js';
 import { font } from '../faces.js';
@@ -206,7 +207,7 @@ export function body(add) {
 }
 export function back(add, S) {
   /* the back, with words cut into it */
-  const engraved = drawn(S, S, (c, w) => {
+  const engraved = printed(S, S, (c, w) => {
       c.fillStyle = '#fff';
       c.fillRect(0, 0, w, w);
       const k = w / 40;

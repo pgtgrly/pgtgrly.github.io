@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What holds the works together at the back, and the winding on top of it.
+import { printed } from '../kit/press.js';
 import { smin, smax } from '../kit/shape.js';
-import { pipe, at, drawn } from '../kit/geo.js';
+import { pipe, at } from '../kit/geo.js';
 import { plate, round, trace, disc, rod, teeth, screw } from '../metal.js';
 import { M, finish } from '../finish.js';
 import { font } from '../faces.js';
@@ -10,7 +11,7 @@ import { C, THIRD, ESC, BAR, PAL, BAL, CROWNW, BOMB, plateSquare, turnover } fro
 import words from '../words.js';
 export function bridges(add, S) {
   /* bridges */
-  const cutin = drawn(S, S, (c, w) => {
+  const cutin = printed(S, S, (c, w) => {
     c.fillStyle = '#fff';
     c.fillRect(0, 0, w, w);
     const k = w / 40;
