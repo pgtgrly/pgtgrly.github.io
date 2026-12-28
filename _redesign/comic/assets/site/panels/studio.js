@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio: its own mark, on the loose. The robot keeps an eye on the fuse, over a mug of coffee. The dog would like to be thrown something.
+import { printed } from '../story.js';
 import * as T from '../kit/three.min.js';
 import { at, box, V } from '../kit/geo.js';
 import { clamp, mix, smooth } from '../kit/shape.js';
@@ -8,7 +9,8 @@ import { Dog } from '../cast/dog.js';
 import { INKS as I, solid } from '../cast/gear.js';
 import { Robot } from '../cast/robot.js';
 import { P, tint } from '../pen.js';
-import { pops, word } from './lettering.js';
+import { apps } from '../apps.js';
+import { mark, pops, word } from './lettering.js';
 import { blink, cam, flat, half, still } from './props.js';
 
 const FOV = 24;
@@ -22,7 +24,7 @@ const noise = (text, look) => word(text, { height: 0.36, depth: 0.08, weight: 0.
 export function studio(v) {
   const scene = new T.Scene();
   const c = cam(FOV, [0, 1.15, NEAR], [0, 1.05, 0]);
-  const [bomb, robot, dog] = [new Bomb(), new Robot(), new Dog()];
+  const [bomb, robot, dog] = [new Bomb(false), new Robot(), new Dog()];
   const badge = new T.Group(); // the studio's mark: a bomb on an orange disc
   const disc = still(solid(P(new T.CircleGeometry(1.52, 96), I.orange, { flat: 1, id: 45 })));
   const rim = still(solid(P(new T.RingGeometry(1.5, 1.72, 96), [0, 0, 0], { flat: 1, id: 46, line: 1.4 })));
@@ -64,8 +66,9 @@ export function studio(v) {
   let place = {};
   v.fit = (w, h) => {
     const wide = w / h;
-    const tall = wide < 1;
-    const d = tall ? FAR : NEAR;
+    // The print hangs above the words across the whole stacked layout.
+    const tall = matchMedia('(max-width: 47rem)').matches;
+    const d = tall ? FAR * Math.max(1, 0.77 / wide) : NEAR;
     const H = d * half(FOV);
     badge.position.x = tall ? 0 : Math.min(0, 2.45 - H * wide);
     c.position.set(0, 1.15, d);
@@ -83,6 +86,36 @@ export function studio(v) {
     v.at = [x, 1, 0];
   };
 
+  let print,
+    role,
+    flip = 0,
+    pose = 0;
+  v.turn = (app) => {
+    const visible = !!printed();
+    bomb.visible = !visible;
+    if (visible) {
+      role = app.motion;
+      if (!print) {
+        print = mark(app, { a: tint(0, 0, 0), b: tint(0, 18, 65), side: tint(100, 65, 0) });
+        badge.add(print);
+      } else print.print(app);
+      // Float the plate just off its orange backing so that perspective
+      // keeps the two concentric, even at the edge of a wide panel.
+      print.scale.setScalar(2.08);
+      print.position.set(0, 1.28, -0.98);
+      pose = 0;
+      flip = 0;
+    }
+    if (print) print.visible = visible;
+  };
+  v.turn(apps.app);
+  v.flip = (S) => {
+    flip = S.still ? 0 : 1;
+    if (S.still) pose = pose > 0 ? -0.2 : 0.2;
+    since.wave = v.t;
+    since.bark = v.t;
+    S.sound('pop');
+  };
   let was = 'lit';
   const since = { pinch: -9, bark: -9, wave: -9 };
   v.tap = (ray, S) => {
@@ -93,14 +126,28 @@ export function studio(v) {
     } else if (hit(robot)) {
       since.wave = v.t;
       S.sound('hello');
-    } else S.choose(S.fuse === 'out' ? 'lit' : 'out');
+    } else if (printed()) v.flip(S);
+    else S.choose(S.fuse === 'out' ? 'lit' : 'out');
   };
   v.step = (dt, S, t) => {
     if (S.fuse !== was) {
       was = S.fuse;
       if (was === 'out') since.pinch = t;
     }
-    const k = t - since.pinch;
+    if (print?.visible) {
+      flip = Math.max(0, flip - dt * 1.3);
+      const w = S.still ? 0 : t,
+        phase = Math.sin(w * 2.35);
+      print.rotation.set(
+        0.06 * phase,
+        (role === 'attract' ? 0.43 : 0.18) * phase + flip * Math.PI * 2,
+        pose + (role === 'orbit' ? 0.18 : 0.065) * phase,
+      );
+      print.position.y =
+        1.28 + 0.105 * Math.sin(Math.PI * flip) + (role === 'pour' ? 0.15 * Math.abs(phase) : 0.036 * phase);
+      print.position.x = role === 'orbit' ? 0.14 * phase : 0;
+    }
+    const k = print?.visible ? 9 : t - since.pinch;
     const lit = S.fuse !== 'out' || k < PINCH;
     const look = S.gaze(v, bomb, 0.7);
     bomb.rotation.y = clamp(look.x * 0.5, -0.5, 0.5);
@@ -112,7 +159,7 @@ export function studio(v) {
       grin: lit ? 0.6 + 0.3 * Math.sin(t * 8) : 0,
       tilt: lit ? 0 : 0.06 * Math.sin(t * 1.5),
     });
-    const spark = bomb.star.getWorldPosition(V());
+    const spark = (print?.visible ? print : bomb.star).getWorldPosition(V());
     mind(robot, { t, k, spark, place, lit, S, v, hello: t - since.wave });
     wait(dog, { t, bark: t - since.bark, spark, place, lit, S, v });
     pops(pff, k - PINCH, 1.1);

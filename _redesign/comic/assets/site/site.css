@@ -660,7 +660,8 @@ html:not(.js) .studio .wide,
     #17141a !important;
 }
 html:not(.js) .win:not([data-l=''])::after,
-.flat .win:not([data-l=''])::after {
+:root.flat[data-showing-speller] .win:not([data-l=''])::after,
+:root.flat:not([data-showing-speller]) .win svg {
   content: attr(data-l);
   position: absolute;
   left: 50%;
@@ -675,8 +676,22 @@ html:not(.js) .win:not([data-l=''])::after,
   border-radius: 0.22em;
   box-shadow: 4px 4px 0 var(--ink);
 }
+.flat .win svg {
+  display: none;
+  fill: #123a86;
+  fill-rule: evenodd;
+  padding: 0.12em;
+}
+:root.flat:not([data-showing-speller]) .win svg {
+  display: block;
+}
+:root.flat:not([data-showing-speller]) .win:nth-child(even) svg {
+  transform: translateX(-50%) rotate(4deg);
+  fill: #b31e32;
+  background: #fffaf0;
+}
 html:not(.js) .win.late::after,
-.flat .win.late::after {
+:root.flat[data-showing-speller] .win.late::after {
   background: #fffaf0;
 }
 html:not(.inked) .splash h1 {
@@ -770,7 +785,10 @@ html:not(.inked) .splash h1 {
     bottom: 0.8rem;
   }
   .studio .wide {
-    height: 29rem;
+    height: clamp(24.875rem, 47svh, 29rem);
+  }
+  .studio .wide .words {
+    font-size: 1rem;
   }
   .wide .words {
     right: 1.1rem;
@@ -786,7 +804,7 @@ html:not(.inked) .splash h1 {
     margin-bottom: 0.4em;
   }
   .studio h2 {
-    font-size: 1.85rem;
+    font-size: clamp(1.19rem, 5.8vw, 1.85rem);
   }
   .studio .act {
     margin-top: 0.6em;
@@ -813,7 +831,7 @@ html:not(.inked) .splash h1 {
     gap: 0.7rem;
   }
   .windows {
-    height: 13rem;
+    height: clamp(10.3rem, 21.1svh, 13rem);
     order: -1;
     gap: 7px;
   }
@@ -869,6 +887,11 @@ html:not(.inked) .splash h1 {
   html:not(.js) .windows,
   .flat .windows {
     height: 11rem;
+  }
+}
+@media (max-width: 22rem) {
+  .studio .wide {
+    height: 30rem;
   }
 }
 @media (max-height: 40rem) and (min-width: 47.01rem) {
@@ -1086,4 +1109,15 @@ html:not(.inked) .splash h1 {
 .name-first {
   --first-z: 2;
   --first-ink: #14110f;
+}
+[data-press] .act [data-speller],
+.act [data-do='spin'][hidden] {
+  display: none;
+}
+.if-print,
+[data-press] .b .cap :is(.if-lit, .if-out) {
+  display: none;
+}
+[data-press] .b .cap .if-print {
+  display: inline;
 }
