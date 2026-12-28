@@ -554,7 +554,7 @@ html:not(.lit) .sound {
   opacity: 0;
 }
 .js .sheet-in .apps {
-  --app-size: 62px;
+  --app-size: 90px;
 }
 @media (max-aspect-ratio: 95/100) {
   .js .sheet-in .apps {
@@ -701,7 +701,7 @@ html:not(.lit) .sound {
     margin-top: 0;
   }
   .js .s-studio .apps > .apps-nav {
-    gap: 5px;
+    gap: 16px;
     margin: 4px 0;
   }
   .js .s-studio .apps-nav > button {
@@ -763,5 +763,67 @@ html:not([data-showing-speller]) .s-studio [data-speller] {
   }
   .js .s-studio .r > p button + button {
     margin-left: 0.56em;
+  }
+}
+/* Space the holes on the printed page. The camera sees them
+   at an angle, with the far edge ending a little shorter. */
+@media (max-aspect-ratio: 95/100) {
+  .js .s-studio .l p a,
+  .js .s-studio .sheet-in .app p a {
+    min-height: 246px;
+  }
+  .js .s-studio .apps-nav > button {
+    height: 222px;
+  }
+  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 485px);
+    column-gap: 22px;
+    align-items: center;
+  }
+  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l h2 {
+    grid-area: 1/1;
+    margin: 0;
+    height: 136px;
+    min-width: 0;
+  }
+  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l p {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l .lede {
+    grid-area: 2 / 1;
+  }
+  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l p:last-child {
+    grid-area: 1 / 2 / 3 / 3;
+    text-align: right;
+    text-wrap: balance;
+  }
+  .js .s-studio .apps-nav:has(.dot:nth-child(6)) {
+    padding-inline: 230px;
+    justify-content: center;
+  }
+  .js .s-studio .apps-nav:has(.dot:nth-child(6)) > [data-step] {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+  }
+  .js .s-studio .apps-nav > [data-step='-1'] {
+    left: 0;
+  }
+  .js .s-studio .apps-nav > [data-step='1'] {
+    right: 0;
+  }
+}
+@media (min-aspect-ratio: 96/100) {
+  .js .s-studio .apps-nav {
+    margin: 22px 0 9px;
+    gap: 9px;
+  }
+  .js .s-studio .apps-nav > button.dot {
+    width: 80px;
+  }
+  .js .s-studio .apps-nav > button {
+    margin-left: 0;
   }
 }
