@@ -15,17 +15,22 @@ export function levels(shapes, g = new T.BufferGeometry()) {
     }
     g.setAttribute(k, new T.BufferAttribute(all, size));
   }
-  const I = [];
+  // The vertex count tells us the index width up front. Fill the final
+  // allocation directly instead of growing a JS list and copying it.
+  const Index = g.attributes.position.count >= 65535 ? Uint32Array : Uint16Array;
+  const count = (s) => (s.index ? s.index.count : s.attributes.position.count);
+  const I = new Index(shapes.reduce((n, s) => n + count(s), 0));
   g.spans = [];
-  let from = 0;
+  let from = 0,
+    at = 0;
   for (const s of shapes) {
-    const n = s.index ? s.index.count : s.attributes.position.count,
-      at = I.length;
-    for (let i = 0; i < n; i++) I.push(from + (s.index ? s.index.array[i] : i));
+    const n = count(s);
     g.spans.push([at, n]);
+    const input = s.index?.array;
+    for (let i = 0; i < n; i++) I[at++] = from + (input ? input[i] : i);
     from += s.attributes.position.count;
   }
-  g.setIndex(from > 65535 ? new T.BufferAttribute(new Uint32Array(I), 1) : I);
+  g.setIndex(new T.BufferAttribute(I, 1));
   return g;
 }
 // draw this mesh at level m.level, and its shadow at the plainest one
@@ -45,12 +50,13 @@ export function pieces(g, size, make) {
     const k = Math.floor(P.getX(I[i]) / size) + '_' + Math.floor(P.getY(I[i]) / size);
     (bins.get(k) || bins.set(k, []).get(k)).push(I[i], I[i + 1], I[i + 2]);
   }
+  const Index = P.count >= 65535 ? Uint32Array : Uint16Array;
   return [...bins.values()].map((list) => {
     const h = new T.BufferGeometry(),
       box = new T.Box3(),
       v = new T.Vector3();
     for (const k in g.attributes) h.setAttribute(k, g.attributes[k]);
-    h.setIndex(new T.BufferAttribute(new Uint32Array(list), 1));
+    h.setIndex(new T.BufferAttribute(new Index(list), 1));
     for (const n of list) box.expandByPoint(v.fromBufferAttribute(P, n));
     h.boundingBox = box;
     h.boundingSphere = box.getBoundingSphere(new T.Sphere());

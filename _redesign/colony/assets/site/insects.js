@@ -230,12 +230,15 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.04,.015),max(ve,spot*.9)*.9);dif
 }
 export class Herd {
   // hero: how many animals at most are drawn at the finest level, and how many at the next
-  constructor(scene, { hero = 3, close = 11 } = {}) {
+  constructor(scene, { hero = 3, close = 11, detail = 0 } = {}) {
+    this.detail = detail;
+    this.wanted = new Map();
     this.group = new T.Group();
     scene.add(this.group);
     this.budget = [hero, hero + close];
     this.caps = [hero, hero + close, 300, 900, 3200];
-    this.shapes = new Map();
+    // Only two coarse bodies are ever needed again, to cast shadows.
+    this.shadows = new Map();
     this.big = [];
     this.pools = new Map();
     this.cam = new T.Vector3();
@@ -246,14 +249,19 @@ export class Herd {
     this.cut = [...this.levels];
   }
   // build a species ahead of time; call between frames
-  *ready(name, from = LEVELS - 1, to = 0) {
+  *ready(name, from = LEVELS - 1, to = this.detail) {
     for (let l = from; l >= to; l--) {
       const key = name + l;
       if (this.pools.has(key)) continue;
-      this.shapes.set(key, yield* growInsect(name, l));
+      const body = yield* growInsect(name, l);
       if (this.pools.has(key)) continue;
-      const set = [this.shapes.get(key)];
-      if (l < LEVELS - 1) set.push(this.shapes.get(name + (l < 2 ? 3 : 4)));
+      const set = [body];
+      if (l >= 3) this.shadows.set(key, body);
+      if (l < LEVELS - 1) {
+        const shadow = name + (l < 2 ? 3 : 4);
+        set.push(this.shadows.get(shadow));
+        if (l === 2 || l === 0) this.shadows.delete(shadow);
+      }
       this.pools.set(key, new Pool(this, name, l, this.caps[l], set));
       yield;
     }
@@ -264,6 +272,7 @@ export class Herd {
   begin(camera, height, dt) {
     time.value += dt;
     this.total = 0;
+    this.wanted.clear();
     this.big.length = 0;
     for (const p of this.pools.values()) p.n = 0;
     camera.getWorldPosition(this.cam);
@@ -286,6 +295,11 @@ export class Herd {
       p = null;
     if (l < 0) l = LEVELS - 1;
     if (px > this.levels[1]) this.big.push(px);
+    // An ant in the distance never needs a close-up model. Record
+    // the finest visible request for each species in just this frame.
+    if (l < this.detail && !this.pools.has(name + l) && this.pools.has(name + this.detail)) {
+      this.wanted.set(name, Math.min(l, this.wanted.get(name) ?? this.detail));
+    }
     for (; l < LEVELS; l++) {
       p = this.pools.get(name + l);
       if (p && p.n < p.cap) break;
