@@ -46,7 +46,7 @@ export const tick = (dt, show = true) => {
     if (on) z.tick?.(dt, G);
     if (show && abs(z.i - state.fc) < 1.05) z.picture?.();
     for (const d of z.art) {
-      d.m.visible = on;
+      d.m.visible = on && !d.covered;
       d.t = d.t0 != null ? d.t0 : still || (pinned.at != null && t > 2.2 && !q.has('early')) ? 1e6 : z.seen;
     }
   }

@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The letters of the featured game, on the phone. The first word drops in; the gap behind it is as wide as the letters that are missing.
+// The letters of the word game, on the phone. The first word drops in; the gap behind it is as wide as the letters that are missing.
 // Wait, and they come too. After a bang they come down in another order.
 import { TAU, clamp } from './kit/shape.js';
-import { tiles as word, before, mixed } from './words.js';
+import { tiles as word, before, mixed } from './speller.js';
 import { smooth } from './page.js';
 import { hear } from './noise.js';
 const { sin, abs, max, floor } = Math;

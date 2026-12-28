@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The phone on the workbench: a real thing, with a level on its screen. The featured game runs on it, or the picture of another app is drawn there.
+// The phone on the workbench: a real thing, with a level on its screen. The word game runs on it, or the picture of another app is drawn there.
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';
 import { at, box, join, paint, pipe, mesh } from './kit/geo.js';
@@ -7,7 +7,7 @@ import { stuff } from './kit/look.js';
 import { letters } from './letters.js';
 import { paintGame } from './screen.js';
 import { paintSketch, strokes } from './sketch.js';
-import { list, before, tiles } from './words.js';
+import { list, game, before, tiles } from './speller.js';
 import { smooth } from './page.js';
 import { hear } from './noise.js';
 import { still } from './page.js';
@@ -107,7 +107,7 @@ export function phone({ D, z, scene, soft, ledge, topOf, X, Y, H, s, ground, cab
     turns = 0,
     start = 0,
     charge = 0;
-  const playing = () => app === list[0] && tiles.length > 0;
+  const playing = () => app === game && tiles.length > 0;
   // what can be stood on: ice, letters, ice. On a drawn page it is simply the ground
   const o = { z: H + 0.01 },
     near = ledge(z, topOf(x0 - 0.3, left - 0.02, ground), { ...o, ground: 1 }),

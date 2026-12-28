@@ -25,9 +25,18 @@ const shows = ({ parentElement: e }) =>
   (e.checkVisibility?.({ visibilityProperty: true }) ?? true);
 export const write = (some = boxes) => {
   for (const b of some) {
+    const app =
+      b.sel === '.b-studio'
+        ? apps.app?.spell?.length
+          ? 'letters'
+          : 'pin'
+        : b.el.querySelector('.apps')
+          ? apps.app
+          : null;
+    if (app && app === b.sheet) continue;
+    b.sheet = app;
     b.el.style.transform = 'none';
     b.key = '';
-    const app = b.el.querySelector('.apps') ? apps.app : null;
     // Each pad uses the same width in centimetres. A return to this
     // sheet needs no layout reads or another pass through its strokes.
     const stored = app && b.pages?.get(app);
@@ -59,7 +68,9 @@ export const write = (some = boxes) => {
       }
     }
     if (!b.d) {
-      b.d = new Drawing({ seed: 40 + boxes.indexOf(b), max: b.el.querySelector('.apps') ? 9000 : 0 });
+      // Both the pad and the sign change. Keep their backing arrays for the next sheet.
+      const max = b.sel === '.b-studio' ? 6000 : app ? 9000 : 0;
+      b.d = new Drawing({ seed: 40 + boxes.indexOf(b), max });
       b.d.boil = 0;
     }
     const d = b.d.clear();
@@ -133,7 +144,7 @@ export const write = (some = boxes) => {
       b.pages ??= new Map();
       const lines = d.snapshot();
       // Bound the cost even when a studio has many more titles.
-      if (lines.byteLength <= 262144) {
+      if (lines.byteLength <= (b.sel === '.b-studio' ? 352256 : 262144)) {
         if (b.pages.size >= 4) b.pages.delete(b.pages.keys().next().value);
         b.pages.set(app, {
           lines,
@@ -150,7 +161,7 @@ export const write = (some = boxes) => {
 // another app: its words are written where the last one's were
 // Hold the old ink until the last turn before a drawing. A fast string
 // of taps needs one paper ball, one typesetting pass and one upload.
-const notes = boxes.filter((b) => b.el.querySelector('.apps'));
+const notes = boxes.filter((b) => b.el.querySelector('.apps') || b.sel === '.b-studio');
 let dirty = false;
 apps.words = () => {
   dirty = true;
@@ -161,7 +172,7 @@ export const turnPage = () => {
   dirty = false;
   for (const b of notes) {
     b.from = -99;
-    b.zone.turn?.();
+    if (b.sel !== '.b-studio') b.zone.turn?.();
   }
   write(notes);
 };
