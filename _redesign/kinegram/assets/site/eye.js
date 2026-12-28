@@ -1,47 +1,46 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What an eye keeps: every picture is laid over a little of the ones before it, so a disc at the wrong speed really smears.
+// What an eye keeps. A still pose needs only its own picture. A moving
+// disc leaves a little of the last exposure behind if the light smears.
 import * as T from './kit/three.min.js';
 
-const none = () => ({ value: null });
-
 export class Eye {
-  constructor(look) {
+  constructor(look, still) {
     this.look = look;
-    this.keep = 1; // how much of the newest picture there is in what it sees
-    this.seen = [];
-    this.at = 0;
-    this.mix = look.mat(
-      'uniform sampler2D tN,tO;uniform float uA;void main(){gl_FragColor=mix(texture2D(tO,vUv),texture2D(tN,vUv),uA);}',
-      { tN: none(), tO: none(), uA: { value: 1 } },
+    this.keep = 1;
+    if (still) return;
+    // Mix each new exposure directly into the last one. The finished,
+    // tone-mapped colours need one ordinary colour target. The renderer
+    // leaves it intact between frames, so no second copy is needed.
+    const pass = look.mFinal;
+    this.exposure = { value: 1 };
+    pass.uniforms.uExposureFraction = this.exposure;
+    pass.fragmentShader =
+      '#define main exposeDisc\n' +
+      pass.fragmentShader +
+      '\n#undef main\nuniform float uExposureFraction;\nvoid main(){exposeDisc(); gl_FragColor.a=uExposureFraction;}';
+    pass.transparent = true;
+    this.show = look.mat(
+      'uniform sampler2D tPhoto;void main(){gl_FragColor=vec4(texture2D(tPhoto,vUv).rgb,1.);}',
+      { tPhoto: { value: null } },
     );
-    this.show = look.mat('uniform sampler2D tN;void main(){gl_FragColor=vec4(texture2D(tN,vUv).rgb,1.);}', {
-      tN: none(),
-    });
-    // the finished picture goes into the eye and not straight to the screen
     this.blit = look.blit.bind(look);
-    look.blit = (m, to) => this.blit(m, m === look.mFinal && !to ? this.now : to);
+    look.blit = (mat, to) => this.blit(mat, mat === pass && !to ? this.photo : to);
   }
   size() {
-    for (const t of [this.now, ...this.seen]) t?.dispose();
-    const make = () =>
-      new T.WebGLRenderTarget(this.look.W, this.look.H, { type: T.HalfFloatType, depthBuffer: false });
-    this.now = make();
-    this.seen = [make(), make()];
+    if (!this.show) return;
+    const { W, H } = this.look;
+    if (this.photo?.width === W && this.photo.height === H) return;
+    if (this.photo) this.photo.setSize(W, H);
+    else this.photo = new T.WebGLRenderTarget(W, H, { depthBuffer: false });
     this.fresh = true;
   }
   draw(scene, cam) {
-    if (!this.now) return;
-    const was = this.seen[this.at],
-      next = this.seen[1 - this.at],
-      u = this.mix.uniforms;
-    this.look.render(scene, cam);
-    u.tN.value = this.now.texture;
-    u.tO.value = was.texture;
-    u.uA.value = this.fresh ? 1 : this.keep; // there is nothing to remember yet
+    if (!this.show) return this.look.render(scene, cam);
+    if (!this.photo) return;
+    this.exposure.value = this.fresh ? 1 : this.keep;
     this.fresh = false;
-    this.blit(this.mix, next);
-    this.at = 1 - this.at;
-    this.show.uniforms.tN.value = next.texture;
+    this.look.render(scene, cam);
+    this.show.uniforms.tPhoto.value = this.photo.texture;
     this.blit(this.show, null);
   }
 }
