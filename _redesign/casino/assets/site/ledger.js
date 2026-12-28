@@ -69,7 +69,7 @@ function frame(w, points, view, amount) {
   cam.setViewOffset(W, H, amount * pan, amount * lift, W, H);
 }
 
-export function ledger(w, at, kind, gap) {
+export function ledger(w, at, kind, gap, apart) {
   const points = sights(w, at, kind, gap);
   const rows = [...document.querySelectorAll('.slip')].map((el, i) => ({
     el,
@@ -141,7 +141,7 @@ export function ledger(w, at, kind, gap) {
     const narrow = W / H < 0.9;
     const use = kind === 'low' || narrow !== (kind === 'tall') || H < 625 || W < 356 || (!narrow && W < 950);
     root.classList.toggle('ledger', use);
-    root.classList.toggle('split-table', use && !narrow && kind === 'low');
+    root.classList.toggle('split-table', use && !narrow && apart && W >= 780);
     if (active !== use) {
       active = use;
       last = -1;

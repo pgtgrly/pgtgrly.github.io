@@ -848,8 +848,11 @@ html:not(.lit) .print {
 .ledger .slip .print p > :is(a, button) {
   margin-right: 0.6em;
 }
+.ledger .slip .print .apps {
+  min-width: 0;
+}
 .ledger .slip .print .apps-nav {
-  margin: 0;
+  margin: 0 -0.38rem;
   gap: 0;
 }
 .ledger .slip .print .apps-nav button {

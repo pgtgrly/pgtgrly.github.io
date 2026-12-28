@@ -56,7 +56,7 @@ const rows = (n, per, dx, dz, x, z, yaw = 0) =>
     return [x + k * dx, z + r * dz + Math.abs(k) * -dx * yaw * 0.5, -k * yaw];
   });
 // where everything stands. Distances are in chips
-const AT = {
+const TABLES = {
   tall: {
     studio: {
       wheel: [-2.8, -13.6, 0.78],
@@ -143,7 +143,11 @@ const AT = {
       wide: 17,
     },
   },
-}[kind];
+};
+// At elbow width the dealer puts the wheel and the reels together.
+// A slip between them would conceal the winning mark.
+const apart = low && innerWidth >= 940;
+const AT = low && !apart ? { ...TABLES.low, studio: TABLES.wide.studio } : TABLES[kind];
 const PAGE = {
   tall: {
     bio: { at: 'name', x: -7.7, z: 0, w: 15.4, h: 9, px: 23, tall: 1.14, from: -1, to: 0.4 },
@@ -504,7 +508,7 @@ const plan = {
         }),
       ),
     );
-    sheets = ledger(w, AT, kind, GAP);
+    sheets = ledger(w, AT, kind, GAP, apart);
     w.reading?.((i, _section, target) => {
       scrollTo({ top: w.scrollFor(sheets.read(i, target)), behavior: 'instant' });
     });
