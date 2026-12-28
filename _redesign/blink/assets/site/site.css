@@ -51,6 +51,7 @@
   opacity: 0;
   pointer-events: none;
 }
+.lit .plot:not(.on) .apps-nav,
 .lit .plot:not(.on) .apps-nav button {
   pointer-events: none;
 }
@@ -406,10 +407,6 @@
   font-size: 0.97rem;
   padding: 0.7rem 0.95rem;
 }
-/* there is room for five */
-.tall .frames li:nth-child(n + 6) {
-  display: none;
-}
 .tall .papers {
   left: calc(0.12 * var(--m));
   right: calc(0.12 * var(--m));
@@ -691,9 +688,6 @@ html:not(.lit) .papers .all {
   align-content: center;
 }
 @media (max-height: 760px) {
-  .tall .papers li:nth-child(5):not(.all) {
-    display: none;
-  }
   .tall .papers .all {
     grid-column: 1 / -1;
     justify-self: center;
@@ -723,6 +717,24 @@ html:not(.lit) .papers .all {
   }
   .front .top a:last-child {
     margin-left: 0;
+  }
+}
+/* On a short phone both groups share the top row. Leave room on the
+   right for the lamp, blink and sound controls. */
+@media (max-width: 43rem) {
+  .lit:not(.tall) .front :is(.top, .hands) {
+    padding-inline: 0.75rem;
+    gap: 0.72rem;
+  }
+  .lit:not(.tall) .front .top {
+    right: auto;
+  }
+}
+@media (max-width: 29rem) {
+  .lit:not(.tall) .front .hands {
+    top: auto;
+    bottom: 0;
+    padding-block: 0.23rem;
   }
 }
 .front .say h3 a,
@@ -773,4 +785,107 @@ html:not(.lit) .papers .all {
 }
 html:not([data-showing-speller]) .studio .say [data-boom] {
   display: none;
+}
+/* A file of papers for extra titles or a shallow window. Keep the wall
+   lettering, the room's top links and the lamp controls within reach. */
+.lit .part.unfolded {
+  height: calc(108svh + var(--travel));
+}
+.plot .file {
+  display: contents;
+}
+.lit .unfolded .file {
+  display: block;
+  position: absolute;
+  inset: var(--file-top) 0 var(--file-bottom);
+  overflow: clip;
+  padding: 9px var(--side) 0;
+  box-sizing: border-box;
+}
+.lit .unfolded :is(.frames, .papers, .say) {
+  position: relative;
+  inset: auto;
+  margin: 0 auto;
+  width: min(100%, 66rem);
+  transform: translateY(var(--lift));
+}
+.lit .unfolded :is(.frames, .papers) {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.92rem;
+  align-items: stretch;
+  align-content: start;
+}
+.lit .unfolded .papers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+}
+.lit .unfolded .plot :is(.frames, .papers) li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 0.9rem 0.75rem;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+  justify-self: stretch;
+  justify-content: center;
+  grid-column: auto;
+  font: 700 1rem/1.28 var(--type);
+  overflow-wrap: anywhere;
+  color: #2d1d0d;
+  background:
+    radial-gradient(ellipse at 38% 68%, #ffe8bdfe, #edcb90f7 72%, #dbac70ed),
+    var(--paper) 0 0 / 5rem 7.5rem,
+    #e6bc81;
+  box-shadow:
+    inset 0 0 1.6rem #72472224,
+    0 3px 10px #000a;
+}
+.lit .unfolded .plot .frames li {
+  border: 4px ridge #835230;
+  box-shadow:
+    inset 0 0 0 1.5px #59341d,
+    inset 0 0 1.5rem #8d533c48,
+    0 2px 0 1px #24180c,
+    0 5px 12px #000a;
+}
+.lit .unfolded .papers li::before {
+  content: '';
+  position: absolute;
+  top: 0.3rem;
+  left: calc(50% - 0.24rem);
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 39% 26%, #ffca81, #aa2911 44%, #4a190d);
+  box-shadow: 1px 2px 2px #3b1d1377;
+}
+.lit .unfolded li a {
+  color: inherit;
+  min-height: 44px;
+  align-content: center;
+}
+.lit .unfolded li a:hover {
+  color: #fff3da;
+}
+.lit .unfolded .say {
+  padding: 1.1rem 0 0.5rem;
+}
+.lit .unfolded .say .big {
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+@media (min-width: 44rem) {
+  .lit .unfolded :is(.frames, .papers) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-height: 30rem) {
+  .lit .unfolded .plot :is(.frames, .papers) li {
+    padding: 0.78rem 0.7rem 0.55rem;
+  }
+  .lit .unfolded .say {
+    padding-top: 0.62rem;
+  }
 }
