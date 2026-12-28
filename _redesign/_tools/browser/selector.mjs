@@ -287,6 +287,43 @@ try {
     }),
     true,
   );
+  // Compare the first visit to a curved mark with the browser's own SVG.
+  // Include both sweeps, holes, a quadratic and commands left to SVG.
+  assert.equal(
+    await p.evaluate(async () => {
+      const { loops } = await import('./marks.js');
+      const paths = [
+        'M5 47Q5 20 36 20H71V80H33Q5 80 5 47ZM28 48L47 69L61 42Z',
+        'M8 31A38 38 0 1 0 53 40L39 27A26 26 0 1 1 18 28Z',
+        'M74 16A8 8 0 1 0 74 32A8 8 0 1 0 74 16Z',
+        'M8 34A14 37 53 0 1 53 40C6 12 25 38 8 34Z',
+        'M90 10q-37 2 -28 57Z',
+      ];
+      return paths.every((mark) => {
+        const step = 1.45,
+          rings = loops({ mark }, step);
+        const parts = mark.split(/(?=M)/);
+        return (
+          rings.length === parts.length &&
+          parts.every((d, i) => {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', d);
+            const length = path.getTotalLength();
+            const n = Math.max(3, Math.round(length / step));
+            return (
+              rings[i].length === n &&
+              rings[i].every(([x, y], j) => {
+                const p = path.getPointAtLength((j / n) * length);
+                return Math.hypot(100 * x + 50 - p.x, 50 - 100 * y - p.y) < 0.05;
+              })
+            );
+          })
+        );
+      });
+    }),
+    true,
+    'Keep the sampled outlines within half a pixel at 1,000 px',
+  );
   // A long resize history can evict an outline, but it must produce exactly the
   // same distribution when requested again, including holes in the artwork.
   assert.equal(
@@ -330,6 +367,9 @@ try {
           return r.top >= 7 && r.bottom <= innerHeight - 7;
         };
         const reached = [visible(next), visible(box.querySelector('.app[data-on] a'))];
+        bookmark('.apps')((i, section, control) => {
+          reached.push(i === 0 && section === box && control === next);
+        });
         const again = bookmark('.apps');
         dispatchEvent(new Event('wheel'));
         const y = scrollY;
@@ -337,7 +377,7 @@ try {
         again();
         return [...reached, scrollY === y];
       }, keyboard),
-      [true, true, true],
+      [true, true, true, true],
       'Keep an early choice in view while respecting a later scroll',
     );
   }
