@@ -2,7 +2,7 @@
 // A painted film of a robot and his dog. The scroll sets the camera and the clock.
 import { Painter } from './paint/brush.js';
 import { prepared } from './linking.js';
-import words, { tiles, list } from './words.js';
+import words, { speller, tiles, list } from './speller.js';
 import { apps } from './apps.js';
 import { buildWorld } from './levels/index.js';
 import { Film } from './film.js';
@@ -73,7 +73,7 @@ function build() {
   stage = new Stage(painter, { shows: made.shows, stops: made.stops, scale, shape, slim, mark });
   picture = new Picture(film, stage, game.world, scale);
   if (apps.app) picture.show(apps.app);
-  picture.blank = !tiles.length || picture.app?.now !== list[0];
+  picture.blank = !tiles.length || picture.app?.now !== speller;
   settle();
 }
 
@@ -120,7 +120,7 @@ function advance(dt) {
 
 /** While another app is shown its neighbour's letters and bomb are left alone. */
 function hush() {
-  picture.blank = !tiles.length || picture.app?.now !== list[0];
+  picture.blank = !tiles.length || picture.app?.now !== speller;
   const { film: tape, shows } = game;
   const i = Math.floor(u);
   const from = shows[i].stop === shows[i - 1]?.stop ? tape.span(i)[0] : null;
@@ -294,8 +294,8 @@ function ring(el) {
 }
 apps.onFrame(({ app, was, d }) => {
   picture.show(app, was, d);
-  if (!calm && tiles.length && was === list[0]) rewind();
-  if (app === list[0]) lit = false;
+  if (!calm && tiles.length && was === speller) rewind();
+  if (app === speller) lit = false;
   hush();
   sound.play('haul');
   if (calm || pinned) picture.app.k = 1;
