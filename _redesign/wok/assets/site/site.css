@@ -792,3 +792,15 @@ html:not(.js) .app .dish {
   margin: 0.12rem 0 0.34rem 0.7rem;
   pointer-events: none;
 }
+
+/* Preserve the small signatures when the phone turns. */
+.bottom a {
+  min-width: 44px;
+  text-align: center;
+}
+@media (max-height: 34rem) {
+  .js .bottom a,
+  .bottom a {
+    font-size: 1rem;
+  }
+}
