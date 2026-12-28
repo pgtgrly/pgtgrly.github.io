@@ -10,7 +10,7 @@ const JITTER = [
     [0.3, 0.3],
     [-0.3, -0.3],
   ],
-  MOST = 1.32e6; // points to work out for one seat
+  MOST = 1.02e6; // points to work out for one seat
 
 export class Room {
   constructor(w) {
@@ -25,8 +25,14 @@ export class Room {
     return Object.assign(card.target(...t), { w: wide, h: high });
   }
   fit(places) {
-    const { card, canvas } = this.w,
-      m = Math.min(1, Math.sqrt(MOST / (canvas.width * canvas.height)));
+    const { card, canvas, W, H, spare, band } = this.w;
+    // Changing the resolution of the final picture should never
+    // trace and allocate both sets of four room textures again.
+    if (W === this.width && H === this.height && places.length === this.sets.length) return;
+    this.width = W;
+    this.height = H;
+    const cap = spare ? 420000 : band ? 560000 : MOST;
+    const m = Math.min(1, Math.sqrt(cap / (canvas.width * canvas.height)));
     for (const s of this.sets) {
       card.drop(s.rough);
       card.drop(s.fine);
@@ -49,7 +55,8 @@ export class Room {
     const s = this.sets[n];
     if (!s.shown) {
       const { W, H } = this.w;
-      s.rough = this.#store(Math.ceil(W / 3.2), Math.ceil(H / 3.2));
+      const k = Math.max(3.2, Math.sqrt((W * H) / (this.w.spare ? 47000 : 100000)));
+      s.rough = this.#store(Math.ceil(W / k), Math.ceil(H / k));
       this.#trace(s, s.rough, FULL, 0, 0, 0);
       s.shown = s.rough;
     }
@@ -80,7 +87,7 @@ export class Room {
     const { w } = this,
       nx = 6,
       ny = Math.max(3, Math.round((6 * w.H) / w.W)),
-      passes = w.card.soft ? 2 : 4;
+      passes = w.spare ? 1 : w.card.soft ? 2 : 4;
     s.fine = this.#store(...s.size);
     for (let k = 0; k < passes; k++)
       for (let j = 0; j < ny; j++)
@@ -106,7 +113,16 @@ export class Room {
   }
   finish(n) {
     const s = this.sets[n];
-    while (s.job && !s.job.next().done);
+    if (s.job && !s.fine) {
+      // A fixed picture needs no progressive tiles. Use the same
+      // sub-pixel samples, one draw per pass for the entire room.
+      const passes = this.w.spare ? 1 : this.w.card.soft ? 2 : 4;
+      s.fine = this.#store(...s.size);
+      for (let k = 0; k < passes; k++) this.#trace(s, s.fine, FULL, ...JITTER[k], k);
+      s.shown = s.fine;
+      this.w.card.drop(s.rough);
+      s.rough = null;
+    } else while (s.job && !s.job.next().done);
     s.job = null;
   }
 }

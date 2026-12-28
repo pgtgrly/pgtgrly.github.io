@@ -21,7 +21,16 @@ export class Tube {
     this.w = w;
     this.cable = card.program(CABLE);
     this.programmes = {};
-    this.size = card.soft && !pinned ? (calm ? [320, 240] : [256, 192]) : small ? [400, 300] : [512, 384];
+    this.size =
+      w.spare && !(card.soft && !pinned)
+        ? [320, 240]
+        : card.soft && !pinned
+          ? calm
+            ? [320, 240]
+            : [256, 192]
+          : small
+            ? [400, 300]
+            : [512, 384];
     this.raw = card.target(card.texture(...this.size));
     this.glass = [0, 1].map(() => card.target(card.texture(...this.size, { far: true })));
     this.lit = 0; // which of the two is on the glass now
