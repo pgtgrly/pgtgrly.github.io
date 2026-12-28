@@ -11,6 +11,8 @@ import { Room } from './room.js';
 import { Bits, ease } from './board.js';
 import { Studio } from './studio.js';
 import { apps } from './apps.js';
+import { bookmark, readingApp } from './reader.js';
+import { measure, onStage, position as stopAt, where } from './track.js';
 import { Talks } from './talks.js';
 import { Tower } from './tower.js';
 import { Bow } from './bow.js';
@@ -67,7 +69,6 @@ let W = 0,
   th = 0,
   vth = 0;
 // ---- reading the page: where every letter and line of type is, in the crew's own measure (one em of the name is four of theirs)
-const AT = [0, 1.7, 3.2, 4.6, 6, 7.4];
 function read() {
   const f = $('.hero'),
     h1 = $('.name'),
@@ -472,16 +473,34 @@ function paint() {
   house.time = t;
   house.render(scene, cam);
 }
-let thinner = 1;
+let thinner = 1,
+  port = 0,
+  preparing = true;
 const sharp = () => Math.min(2, devicePixelRatio || 1) * thinner,
   room_ = $('.set');
+const changed = () => room_.clientWidth !== W || canvas.clientHeight !== H || room_.clientHeight !== port;
+const boardFor = (k, control) => control && acts[k - 2]?.boards.find(({ el }) => el.contains(control));
+const goTo = (u, smooth_ = !calm, control) =>
+  scrollTo({ top: Math.round(stopAt(u, boardFor(u, control))), behavior: smooth_ ? 'smooth' : 'instant' });
 function fit() {
   if (!innerWidth || !innerHeight) return false;
   calmly = 0;
-  const again = W > 0;
+  const again = W > 0 && !preparing;
+  const k = again && Math.round(where());
+  const control = k === 2 && readingApp(false, FACES[1]);
   root.classList.add('live', 'known');
-  W = room_.clientWidth;
-  H = room_.clientHeight;
+  const nextW = room_.clientWidth,
+    nextH = canvas.clientHeight;
+  port = room_.clientHeight;
+  measure(nextH, port);
+  if (W === nextW && H === nextH) {
+    // Browser chrome can change the viewing window while leaving
+    // every piece of scenery exactly where it was.
+    if (again && control) goTo(k, false, control);
+    return true;
+  }
+  W = nextW;
+  H = nextH;
   const pg = FACES[0].firstElementChild;
   pg.style.transform = pg.laid = 'none';
   for (const s of hero.slats) s.el.style.transform = '';
@@ -496,25 +515,12 @@ function fit() {
   cam.aspect = W / H;
   cam.updateProjectionMatrix();
   house.size(W, H, sharp());
-  if (again && !still) hero.panic(t);
+  if (again) {
+    if (!still && k < 2) hero.panic(t);
+    goTo(k, false, control);
+  }
   return true;
 }
-// ---- where you are: each stop has some room before the next change begins
-const REST = 0.315,
-  stopAt = (u) => {
-    const i = Math.min(AT.length - 2, Math.floor(u)),
-      f = u - i;
-    return mix(AT[i], AT[i + 1], f ? (f >= 1 ? 1 : REST + f * (1 - 2 * REST)) : 0) * H;
-  };
-const where = () => {
-  const y = scrollY / H;
-  let i = 0;
-  while (i < AT.length - 2 && y > AT[i + 1]) i++;
-  const s = (y - AT[i]) / (AT[i + 1] - AT[i]);
-  return i + clamp((s - REST) / (1 - 2 * REST));
-};
-const goTo = (u, smooth_ = !calm) =>
-  scrollTo({ top: Math.round(stopAt(u)), behavior: smooth_ ? 'smooth' : 'instant' });
 // Follow the finger while the visitor scrolls. Once the audience has
 // settled, carry the nearest set the rest of the way into its light.
 let movedAt = 0;
@@ -533,7 +539,7 @@ function frame(now) {
     dt = Math.min(0.1, raw);
   last = now;
   if (!dt || world.hold) return;
-  if ((room_.clientWidth !== W || room_.clientHeight !== H) && now - sized > 160) {
+  if (changed() && now - sized > 160) {
     sized = now;
     fit();
   }
@@ -565,7 +571,7 @@ const tap = (e) => {
     const x = (P2.x * 0.5 + 0.5) * W,
       y = (0.5 - P2.y * 0.5) * H,
       k = (f.size * U * 13) / Math.max(4, cam.position.distanceTo(f.W)),
-      d = Math.hypot((e.clientX - x) / (k * 0.42), (e.clientY - y) / (k * 0.8));
+      d = Math.hypot((e.clientX - x) / (k * 0.42), (onStage(e.clientY) - y) / (k * 0.8));
     if (d < d0) {
       d0 = d;
       best = f;
@@ -651,9 +657,11 @@ $('.skip').addEventListener('click', (e) => {
   h.focus({ preventScroll: true });
 });
 FACES.forEach((f, i) =>
-  f.addEventListener('focusin', () => {
+  f.addEventListener('focusin', (e) => {
+    if (preparing) return;
     const k = i ? i + 1 : 0;
-    if (Math.abs(where() - k) > 0.05) goTo(k, false);
+    const r = e.target.getBoundingClientRect();
+    if (Math.abs(where() - k) > 0.05 || r.top < 0 || r.bottom > port - 54) goTo(k, false, e.target);
   }),
 );
 const clock = () => {
@@ -704,7 +712,7 @@ window.photograph = (u, warm = 20) => {
 let pending = 0;
 apps.onFrame(({ app, d }) => {
   acts[0].choose(app, d, t);
-  if (!still && pin == null) return;
+  if (preparing || (!still && pin == null)) return;
   if (!house.soft || !still) return world.run(1);
   // Give the new playbill a frame before the software renderer draws the set.
   cancelAnimationFrame(pending);
@@ -714,8 +722,21 @@ apps.onFrame(({ app, d }) => {
 });
 root.classList.add('developing');
 fit();
-if (house.r.getContext().getExtension('KHR_parallel_shader_compile')) await house.warm(scene, cam);
+root.classList.remove('live');
+if (house.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+  // The measured boards are ready but the lights are still warming up.
+  // Leave the paper page in place and keep its links and selector live.
+  await house.warm(scene, cam);
+}
+const restore = bookmark('.face');
+root.classList.add('live');
+if (changed()) fit();
+preparing = false;
 root.classList.remove('developing');
+function enter() {
+  visit(false);
+  restore((i, section, control) => goTo(i ? i + 1 : 0, false, control));
+}
 if (pin != null) {
   jump(pin);
   if (q.has('ajar')) {
@@ -736,20 +757,20 @@ if (pin != null) {
     paint();
   };
   const again = () => {
-    if (room_.clientWidth !== W || room_.clientHeight !== H) {
+    if (changed()) {
       fit();
       set.k = -1;
       set();
     }
   };
-  visit(false);
+  enter();
   root.classList.add('still', 'known');
   set();
   addEventListener('scroll', set, { passive: true });
   addEventListener('resize', again);
   if (q.has('still')) document.title += ' ready';
 } else {
-  visit(false);
+  enter();
   v = was = where();
   if (v > 0.05) {
     script.a = script.b = 1;

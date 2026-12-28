@@ -25,6 +25,15 @@ export class Room {
     };
   }
   build({ W, H }) {
+    // The three wood materials survive a refit. Boards, clock hands
+    // and the canvas on the little 404 notice belong to this set.
+    this.g.traverse((o) => {
+      o.geometry?.dispose();
+      if (o.material?.map) {
+        o.material.map.dispose();
+        o.material.dispose();
+      }
+    });
     this.g.clear();
     const add = (g, m) => {
         const x = new T.Mesh(g, m);
