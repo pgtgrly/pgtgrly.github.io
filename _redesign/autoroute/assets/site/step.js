@@ -6,7 +6,7 @@ import { U } from './shade.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { pin, LAST, dots, K } from './main.js';
-import { small, layout, B, S, E, ptr, sway, lv, cam, spots, wantU } from './stage.js';
+import { H, small, layout, B, S, E, ptr, sway, lv, cam, spots, wantU } from './stage.js';
 import { overload } from './modules.js';
 import { bang, strange } from './bang.js';
 import { move, tiles, drawCrew } from './moves.js';
@@ -33,6 +33,10 @@ export function step(dt, elapsed = dt) {
   sway.y += (sway.Y - sway.y) * g;
   cam.x = mix(a.x, b.x, t);
   cam.z = mix(a.z, b.z, t);
+  // On a short portrait board, put the camera over the display rather
+  // than the top of the coil. Keep both screens reachable below the menu.
+  if (layout === 'tall' && H < 738)
+    cam.z += clamp((738 - H) / 16, 0, 14) * (A === 2 ? 1 - t : Z === 2 ? t : 0);
   cam.w = mix(a.w, b.w, t);
   cam.h = mix(a.h, b.h, t);
   const wide = layout === 'wide',

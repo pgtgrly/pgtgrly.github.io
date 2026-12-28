@@ -1,6 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 import { painted } from './surface.js';
-import { bookmark } from './reader.js';
 import { clamp } from './pen.js';
 import { tiles } from './speller.js';
 export { $, $$, root, canvas, Q, pin, calm, stops, LAST, later, view, layout };
@@ -51,7 +50,10 @@ function layout(W, H) {
     L.tk = 8;
     mx = L.mx = 16;
     my = L.my = 14;
-    L.box = [mx, my, W * 0.585, H - 16];
+    // Reserve a readable column for the writing and its marginalia.
+    const edge = Math.max(0.5 * W, Math.min(0.585 * W, W - 272));
+    root.style.setProperty('--edge', edge + 'px');
+    L.box = [mx, my, edge, H - 16];
   }
   const fw = L.box[2] - mx,
     fh = L.box[3] - my;
@@ -67,7 +69,7 @@ function layout(W, H) {
   L.turf = tall ? 0.62 : clamp(H * 0.00095, 0.6, 1.2);
   const turf = L.turf * 40;
   L.bas = short
-    ? { x0: W * 0.625, x1: W - 16, y: H - turf - 4, h: clamp(H * 0.2, 48, 84) }
+    ? { x0: L.box[2] + 24, x1: W - 16, y: H - turf - 4, h: clamp(H * 0.157, 48, 84) }
     : tall
       ? { x0: mx + 6, x1: W - mx - 6, y: H - turf - 2, h: clamp(H * 0.155, 84, 190) }
       : {
@@ -84,6 +86,4 @@ const start = async () => {
   return import('./scene.js');
 };
 
-export const restoreReading = bookmark();
-root.classList.add('deep');
 start().catch(fail);
