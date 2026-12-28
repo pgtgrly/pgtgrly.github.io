@@ -48,13 +48,30 @@ export function oval(c, x, y, rx, ry, fill, a = 0, edge, thick = 0.7) {
     c.stroke();
   }
 }
+// Drawing the next frame should not mean parsing the same outline again.
+// Keep short paths local to this page. Long lists of points and already
+// built paths go through without a retained copy. Never hand a cached path
+// to a caller that could add to it.
+const paths = new Map();
+const OUTLINES = 96;
+function outline(shape) {
+  if (typeof shape !== 'string') return shape;
+  if (shape.length > 256) return new Path2D(shape);
+  let path = paths.get(shape);
+  if (!path) {
+    path = new Path2D(shape);
+    if (paths.size >= OUTLINES) paths.delete(paths.keys().next().value);
+    paths.set(shape, path);
+  }
+  return path;
+}
 export function line(c, shape, ink, w = 1) {
   c.strokeStyle = ink;
   c.lineWidth = w;
-  c.stroke(typeof shape === 'string' ? new Path2D(shape) : shape);
+  c.stroke(outline(shape));
 }
 export function brush(c, shape, ink, edge, thick = 1) {
-  const path = typeof shape === 'string' ? new Path2D(shape) : shape;
+  const path = outline(shape);
   c.fillStyle = ink;
   c.fill(path);
   if (edge) line(c, path, edge, thick);
