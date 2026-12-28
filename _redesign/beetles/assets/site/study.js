@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A field cabinet. Its beetle wears a different colour of chitin with each app. The games work the channel in the base.
 import { wash, line, brush, oval, place, sin, cos, ease, clip, min, max } from './paintbox.js';
-import { spelling } from './words.js';
+import { list, spelling } from './words.js';
 import { field, cameo } from './filaments.js';
 import { attendants } from './keepers.js';
 import { piece, gold, dark, light, curved, gilt } from './chitin.js';
@@ -9,6 +9,23 @@ import { sides, rivet, measureAt, sparkle } from './cabinet.js';
 import { insect } from './beetle.js';
 
 const palettes = { pop: 'jade', attract: 'ruby', orbit: 'lapis', pour: 'pool' };
+const unsigned = list.filter((entry) => !entry.mark);
+// Without an app engraving, use a piece from the cabinet's old collection.
+// The bee, moth and damselfly each have a different host shell.
+const collection = [
+  {
+    species: 'honey',
+    mark: 'M45 13Q50 5 55 13L60 26L67 19C111 -16 99 48 69 47Q91 53 87 70Q73 77 63 58Q63 79 50 94Q37 79 37 58Q27 77 13 70Q9 53 31 47C1 48 -11 -16 33 19L40 26ZM41 47H59V53H41ZM42 64H58V70H42Z',
+  },
+  {
+    species: 'pool',
+    mark: 'M48 29C42 19 23 6 9 13C5 34 15 47 31 52C5 60 14 97 34 87Q44 83 50 66Q56 83 66 87C86 97 95 60 69 52C85 47 95 34 91 13C77 6 58 19 52 29ZM35 36A7 7 0 1 0 21 36A7 7 0 1 0 35 36ZM79 36A7 7 0 1 0 65 36A7 7 0 1 0 79 36Z',
+  },
+  {
+    species: 'lapis',
+    mark: 'M48 90L45 53L16 68Q0 65 15 52L39 41Q0 37 7 19Q17 8 44 31L42 19C25 6 75 6 58 19L56 31Q83 8 93 19Q100 37 61 41L85 52Q100 65 84 68L55 53L52 90Z',
+  },
+];
 const SCALE = 1.087,
   CEN = -68;
 function platform(c) {
@@ -111,6 +128,7 @@ export function study() {
     shift = -3,
     dir = 1,
     current,
+    crest,
     letters;
   const angle = (s) => {
     const to = up ? 1 : 0;
@@ -144,9 +162,10 @@ export function study() {
       if (current !== app || !letters) {
         letters = spelling(app);
         current = app;
+        crest = app && !app.mark ? collection[Math.max(0, unsigned.indexOf(app)) % collection.length] : app;
       }
       const { before, after } = letters;
-      const species = palettes[motion] ?? 'honey';
+      const species = palettes[motion] ?? crest?.species ?? 'honey';
       const burst = calm ? 0 : pulse((t - start) / 0.8),
         turn = calm ? 0 : pulse((t - shift) / 0.45);
       const flight = min(1, burst + turn),
@@ -164,7 +183,7 @@ export function study() {
         move * dir * turn + 0.023 * sin(t * 0.89),
         SCALE,
         () => {
-          insect(c, species, t, { open: lift, gait: 0.14 + flight * 0.31, app, flight, swell: turn });
+          insect(c, species, t, { open: lift, gait: 0.14 + flight * 0.31, app: crest, flight, swell: turn });
         },
       );
       c.restore();

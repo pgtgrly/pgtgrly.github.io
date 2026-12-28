@@ -50,7 +50,7 @@ function laurel(c) {
   }
 }
 export function departure() {
-  const wreath = piece(-500, -230, 1000, 510, laurel, 1.24);
+  const wreath = piece(-500, -155, 1000, 435, laurel, 1.24);
   let began = -4,
     from = 0,
     to = 0,

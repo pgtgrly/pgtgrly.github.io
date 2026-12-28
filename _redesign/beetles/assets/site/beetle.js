@@ -119,7 +119,7 @@ function breast(c, name) {
   line(c, 'M-42 -57Q1 -47 42 -57', '#231221', 3.5);
 }
 function head(name) {
-  return piece(-91, -186, 182, 147, (c) => breast(c, name));
+  return piece(-89, -183, 178, 138, (c) => breast(c, name));
 }
 const heads = {},
   reflections = {};

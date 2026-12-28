@@ -167,8 +167,8 @@ function chips(c, t, force) {
   c.restore();
 }
 export function duel() {
-  const table = piece(-417, -332, 834, 672, tree, 1.2);
-  const leaf = piece(-56, -137, 112, 168, autumn);
+  const table = piece(-397, -327, 814, 647, tree, 1.2);
+  const leaf = piece(-48, -137, 94, 163, autumn);
   let start = -6,
     side = 1,
     prior = { victor: 1, lunge: 0, shake: 0, offset: 0, flare: 0 };

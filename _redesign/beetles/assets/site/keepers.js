@@ -46,7 +46,7 @@ export function attendants() {
     line(c, 'M-39 46Q-5 76 42 49', '#8e3617', 2.3);
     for (let i = 0; i < 5; i++) bead(c, -19 + i * 12, 54 + 3 * cos(i - 2), 0.32);
   });
-  const body = piece(-68, -60, 136, 178, (c) => {
+  const body = piece(-62, -32, 124, 146, (c) => {
     for (const d of sides) {
       oval(c, d * 27, 79, 12, 25, gold(c, 13 * d, 68, 41 * d, 79), 0, dark, 2);
       const sole = 'M-17 105Q-18 89 -4 87L4 87Q25 87 29 104Q21 113 -17 108Z';
@@ -108,7 +108,7 @@ export function attendants() {
       face(c, 17 + 4 * sin(t * 1.3), -1, t, bend, 21);
     });
   }
-  const dogHead = piece(-91, -80, 180, 166, (c) => {
+  const dogHead = piece(-76, -72, 159, 142, (c) => {
     const path = 'M-66 12Q-76 -30 -48 -51Q-7 -80 42 -54C73 -43 87 1 69 30Q46 67 -15 62Q-60 55 -66 12Z';
     brush(c, path, ivory(c, -21, -44, 119), dark, 3.8);
     c.save();
@@ -125,7 +125,7 @@ export function attendants() {
     line(c, 'M-15 -1Q2 -34 24 -7Q36 10 36 31', '#a7dfb889', 2);
     bead(c, 0, 0, 0.85);
   });
-  const hound = piece(-86, -50, 192, 159, (c) => {
+  const hound = piece(-76, -23, 175, 129, (c) => {
     for (const d of sides) {
       oval(c, 54 * d + 8, 76, 16, 24, ivory(c, d * 54, 64, 25), 0, dark, 2.3);
       oval(c, 54 * d + 6, 90, 22, 11, teal(c, d * 54, 82, 26), 0, dark, 2.3);
