@@ -434,7 +434,8 @@ a {
   display: none;
 }
 [data-other-app] [data-featured],
-:root.js:not([data-showing-speller]) [data-speller] {
+/* The plain page can already change apps while a scene is warming. */
+:root:is(.js, [data-apps-ready]):not([data-showing-speller]) [data-speller] {
   visibility: hidden;
 }
 

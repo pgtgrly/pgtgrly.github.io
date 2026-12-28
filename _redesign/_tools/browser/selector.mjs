@@ -233,7 +233,13 @@ try {
       const states = [];
       for (const i of [0, 1, 2, 0]) {
         await window.pick.go(i);
-        states.push([shown('featured'), shown('speller')]);
+        const early = document.documentElement.classList;
+        early.remove('js');
+        const plain = [shown('featured'), shown('speller')];
+        early.add('js');
+        const live = [shown('featured'), shown('speller')];
+        if (plain.some((v, j) => v !== live[j])) throw Error('Wrong hint during startup for app ' + i);
+        states.push(live);
       }
       return [
         words.tiles.length,

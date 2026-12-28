@@ -209,7 +209,10 @@ function selection(i) {
   root.toggleAttribute('data-other-app', i > 0);
   root.toggleAttribute('data-showing-speller', !!speller && apps.app === speller);
 }
-if (boxes.length) selection(0);
+if (boxes.length) {
+  selection(0);
+  document.documentElement.toggleAttribute('data-apps-ready', true);
+}
 for (const box of boxes) {
   const cards = [...box.querySelectorAll('.app')];
   if (cards.length < 2) continue;
