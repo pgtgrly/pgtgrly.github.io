@@ -98,6 +98,19 @@ export const plan = {
       [440, 587.33, 659.26, 880].forEach((hz, i) =>
         b.struck(t + i * 0.54, { kind: 'glass', hz, len: 2.1, gain: 0.136 - 0.012 * i }),
       ),
+    // The case closes differently around steel, a spinning gyro or a jar.
+    latch: (b, t) => {
+      b.tap(t, { what: 'metal', size: 1.32, gain: 0.097 });
+      b.tap(t + 0.064, { what: 'wood', size: 1.39, gain: 0.133 });
+    },
+    gyro: (b, t) => {
+      b.whoosh(t, { from: 575, to: 2108, len: 0.19, q: 2.43, gain: 0.082 });
+      b.struck(t + 0.078, { kind: 'glass', hz: 739.99, len: 0.372, gain: 0.079 });
+    },
+    ballast: (b, t) => {
+      b.tap(t, { what: 'wood', size: 2.1, gain: 0.108 });
+      b.drip(t + 0.029, { hz: 293.66, len: 0.159, gain: 0.142 });
+    },
     turn: (b, t) => {
       b.tap(t, { what: 'wood', size: 0.94, gain: 0.156 });
       b.tap(t + 0.044, { what: 'metal', size: 0.75, gain: 0.051 });

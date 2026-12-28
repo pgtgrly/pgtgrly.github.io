@@ -13,6 +13,7 @@ import { wheelhouse } from './wheelhouse.js';
 import { post } from './post.js';
 import { beacon } from './beacon.js';
 
+const arrivals = { attract: 'latch', orbit: 'gyro', pour: 'ballast' };
 const noise = (detail) => document.dispatchEvent(new CustomEvent('noise', { detail }));
 const letters = Promise.allSettled([
   document.fonts.load('400 128px Rye'),
@@ -90,7 +91,7 @@ const ascent = journey({
   },
   change(s, d) {
     built[2]?.change(s, d);
-    noise('turn');
+    noise(arrivals[s.app?.motion] ?? 'turn');
   },
   tap(s, x, y, i) {
     if (i === 0) ship?.start(s);
