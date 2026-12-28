@@ -83,7 +83,9 @@ let pen;
 const known = new Map();
 // the outline of one letter, one em = 1, y up from the baseline: [{ out, holes }]
 export function outline(ch, face) {
-  const key = face + ch;
+  // Every outline is traced at SIZE. A resize reuses the same letters.
+  const fixed = face.replace(/[\d.]+px(\/[\d.]+\w*)?/, SIZE + 'px');
+  const key = fixed + ch;
   if (known.has(key)) return known.get(key);
   pen ||= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const S = SIZE,
@@ -91,9 +93,11 @@ export function outline(ch, face) {
     h = Math.ceil(S * 1.6),
     ox = S * 0.3,
     oy = S * 1.15;
-  pen.canvas.width = w;
-  pen.canvas.height = h;
-  pen.font = face.replace(/[\d.]+px(\/[\d.]+\w*)?/, S + 'px');
+  if (pen.canvas.width !== w || pen.canvas.height !== h) {
+    pen.canvas.width = w;
+    pen.canvas.height = h;
+  } else pen.clearRect(0, 0, w, h);
+  pen.font = fixed;
   pen.fillStyle = '#000';
   pen.fillText(ch, ox, oy);
   const d = pen.getImageData(0, 0, w, h).data,
