@@ -828,6 +828,11 @@ h1 {
 .front header .aside.live {
   --aside-gap: 0.07rem;
 }
+/* In a long section keep the action next to the illustration. */
+.front main .aside.live {
+  --aside-gap: 0;
+  margin-block-end: 0.31rem;
+}
 @media print {
   .front {
     color: black;

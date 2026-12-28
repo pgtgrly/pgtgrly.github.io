@@ -49,7 +49,7 @@ function draw(s) {
     place(s.c, b.x, y, 0, scale(i, b), () => get(i).draw(s, b.w, b.h));
   }
 }
-const page = journey({
+journey({
   size: backing.fit,
   draw,
   pixels: 2240000,
@@ -79,4 +79,3 @@ const page = journey({
   tap: (s, x, y, i) => start(s, i, x, y),
   change: (s, d) => art[2]?.change(s, d),
 });
-document.querySelector('[data-spread]')?.addEventListener('click', () => page?.act((s) => start(s, 2, 0, 0)));
