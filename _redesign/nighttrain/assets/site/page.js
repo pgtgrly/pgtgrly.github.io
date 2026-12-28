@@ -41,7 +41,7 @@ export class Page {
       this.#say('touch', x, y);
       this.place?.stage?.redraw();
     });
-    apps.on((change) => this.#say('other', change));
+    apps.onFrame((change) => this.#say('other', change));
   }
   // a stop that knows the word answers it
   #say(what, ...more) {

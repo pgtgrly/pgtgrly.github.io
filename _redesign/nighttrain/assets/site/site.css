@@ -106,7 +106,7 @@ body.front {
   cursor: pointer;
   min-height: 44px;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
   background: rgb(92 58 24 / 0.62);
 }
 .front button[hidden] {
@@ -495,4 +495,9 @@ body.inner {
 }
 .js .words.shown {
   clip-path: none;
+}
+/* Faded words can still be reached with Tab, but must not intercept taps on the scene. */
+.front [style*='pointer-events: none'] .apps-nav,
+.front [style*='pointer-events: none'] .apps-nav button {
+  pointer-events: none;
 }

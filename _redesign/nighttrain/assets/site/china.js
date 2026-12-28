@@ -2,7 +2,7 @@
 // What stands on the trolley: the silver pot, the cups, a pile of plates, a chocolate cake.
 import * as T from './kit/three.min.js';
 import { at, ball, can, join, pipe, ring, turn, V } from './kit/geo.js';
-import { guest } from './words.js';
+import { guest } from './speller.js';
 import { penguin } from './crew.js';
 
 export const TOP = 0.8;

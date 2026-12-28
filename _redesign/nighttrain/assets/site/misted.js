@@ -6,23 +6,20 @@ import { drawn } from './kit/geo.js';
 import { loops } from './marks.js';
 
 const [W, H] = [768, 448];
+const clear = (x, w, h) => {
+  x.fillStyle = '#ff00ff';
+  x.fillRect(0, 0, w, h);
+};
+// The outer panes never carry a drawing and can share one pixel of steam.
+const mist = drawn(1, 1, clear, { data: true, mips: false });
 
 export class Misted {
   /* wide, high: the pane in metres. mark: how big a drawing is, against the height of the pane */
   constructor({ wide, high, lamps = [], mark = 0.74, at = [0.5, 0.5] }) {
     Object.assign(this, { mark, at });
-    this.map = drawn(
-      W,
-      H,
-      (x) => {
-        x.fillStyle = '#ff00ff';
-        x.fillRect(0, 0, W, H);
-      },
-      { data: true },
-    );
+    this.map = mist;
     this.app = null;
     this.paths = [];
-    this.at0 = 0; // how much of the drawing is done, 0 to 1
     this.u = {
       tMap: { value: this.map },
       uS: { value: 0 },
@@ -72,17 +69,22 @@ gl_FragColor=vec4(c*mix(1.,uDark,.75*(1.-fog*.7)),1.);}`,
     );
     this.total = this.long.reduce((a, b) => a + b, 0);
     this.done = now ? 1 : 0;
-    this.gone = now ? 1 : 0; // how far the old drawing has steamed over
     this.u.uFog.value = now ? 1 : 1.3;
-    if (now) this.paint(1);
+    this.paint(this.done);
   }
   paint(part) {
+    if (this.map === mist) {
+      const k = Math.min(innerWidth, innerHeight) < 600 ? 0.5 : 1;
+      this.map = drawn(W * k, H * k, clear, { data: true, mips: false });
+      this.map.ctx.scale(k, k);
+      this.u.tMap.value = this.map;
+    }
+    this.lastPaint = part;
     const size = H * this.mark;
     const [cx, cy] = [W * this.at[0], H * (1 - this.at[1])];
     let left = part * this.total;
     this.map.repaint((x) => {
-      x.fillStyle = '#ff00ff';
-      x.fillRect(0, 0, W, H);
+      clear(x, W, H);
       const stroke = (pts, upto, dx, dy, style, width) => {
         x.strokeStyle = style;
         x.lineWidth = width;
@@ -116,8 +118,8 @@ gl_FragColor=vec4(c*mix(1.,uDark,.75*(1.-fog*.7)),1.);}`,
     this.u.uFog.value += (1 - this.u.uFog.value) * (1 - Math.exp(-dt * 0.5));
     if (this.done >= 1 || !this.total) return false;
     const was = this.done;
-    this.done = Math.min(1, this.done + (dt * 1.05) / Math.max(1.6, this.total * 0.55));
-    this.paint(this.done);
+    this.done = Math.min(1, this.done + dt / Math.min(1.4, 0.62 + this.total * 0.12));
+    if (this.done === 1 || this.done - this.lastPaint > 1 / 58) this.paint(this.done);
     return was < 1;
   }
 }
