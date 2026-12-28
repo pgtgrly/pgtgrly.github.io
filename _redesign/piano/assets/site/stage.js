@@ -50,6 +50,14 @@ export class Stage {
   advance(dt) {
     const { w } = this;
     if (!this.high || !this.near) return;
+    if (w.duo.feed.stamp) {
+      this.show();
+      // Its own slide is already painted by the reel. A second blend
+      // with the previous tissue would bring back the previous guest.
+      w.duo.feed.stamp = false;
+      this.slid = 1;
+      return;
+    }
     this.slid += dt / (w.card.soft && !w.pinned ? 0.2 : 0.1);
     if (this.slid >= 1) this.show();
     w.fresh.paper = true;

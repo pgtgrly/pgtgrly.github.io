@@ -5,7 +5,7 @@ import { game, mixed, spelling } from './speller.js';
 import { draw } from './marks.js';
 import { midi } from './keys.js';
 import { font } from './faces.js';
-import { $ } from './page.js';
+import { $, spare } from './page.js';
 
 const MOST = 8,
   CELL = 128;
@@ -56,6 +56,7 @@ export class Tiles {
     this.seen = this.bangs = 0;
     this.blown = false;
     this.spell(app);
+    this.strike = true;
   }
   play() {
     const { w } = this;
@@ -140,7 +141,9 @@ export class Tiles {
     const { w } = this,
       y = w.pos + w.OFF,
       near = this.end > y && this.from < y + w.p.by - w.p.yr && w.way.view.z === 1;
-    this.seen = near ? this.seen + dt : 0;
+    const immediate = w.calm || w.pinned || spare || w.card.soft;
+    this.seen = near ? (this.strike ? 1 : this.seen + dt) : 0;
+    if (this.strike) w.fresh.keys = w.fresh.strike = true;
     const phrase = this.phrase;
     if (phrase && (phrase.left -= dt) <= 0) {
       const i = phrase.notes[phrase.at++];
@@ -151,11 +154,20 @@ export class Tiles {
     }
     this.all.forEach((a, i) => {
       const was = a.u,
-        down = near && a.on && (w.calm || this.seen > (a.letter ? 0.25 + i * 0.09 : 0.04 + i * 0.05));
-      a.u = w.calm ? +down : clamp(a.u + (down ? dt * 2.6 : -dt * 3.5));
-      if (was < 1 && a.u >= 1 && !w.calm) w.sound.play('tile', { pan: (this.key(i) / 14) * 0.8, pitch: 1 });
+        down = near && a.on && (immediate || this.seen > (a.letter ? 0.25 + i * 0.09 : 0.04 + i * 0.05));
+      a.u =
+        w.calm || w.pinned || (immediate && this.seen <= dt + 0.01)
+          ? +down
+          : down && this.strike
+            ? spare || w.card.soft
+              ? 1
+              : 0.64
+            : clamp(a.u + (down ? dt * 2.6 : -dt * 3.5));
+      if (was < 1 && a.u >= 1 && !w.calm && (!immediate || i === 0))
+        w.sound.play('tile', { pan: (this.key(i) / 14) * 0.8, pitch: 1 });
       if (was !== a.u) w.fresh.keys = true;
     });
+    this.strike = false;
   }
   get numbers() {
     const { n, first, step } = this.place;

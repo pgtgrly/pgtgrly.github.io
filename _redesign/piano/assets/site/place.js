@@ -8,8 +8,17 @@ export const D = 24, // how far the eye is from the paper
   ZB = 1.5; // the front of the board over the keys
 
 export function place(W, H, band) {
-  const phone = W < 700 || W < H * 0.82,
-    U = band ? Math.min(W / 24, 46) : phone ? clamp(W / 13, 26, 46) : Math.min(W / 28.8, H / 17.6),
+  // Across a short screen move the works to the sides. The narrow
+  // upright layout would put its two spools on top of each other.
+  const compact = !band && W > H && H <= 640,
+    phone = !compact && (W < 700 || W < H * 0.82),
+    U = band
+      ? Math.min(W / 24, 46)
+      : compact
+        ? Math.min(W / 25, H / 18.5)
+        : phone
+          ? clamp(W / 13, 26, 46)
+          : Math.min(W / 28.8, H / 17.6),
     // Each die sits about 0.8 key widths behind the front lip in
     // perspective. Leave that row clear of the fixed 52 px nameboard.
     front = band ? H + 60 : H - Math.max(phone ? 12 : U * 0.5, 56 - U * 0.735),
@@ -17,7 +26,13 @@ export function place(W, H, band) {
     yl = YK + (phone ? 1.45 : 0.86), // the ledge
     ly = eye - yl * U,
     l1 = eye - (yl * U * D) / (D - ZB),
-    PW = Math.round(phone ? Math.min(W - 26, 640) : Math.min(W * 0.64, (ly - 40) * 1.62)),
+    PW = Math.round(
+      compact
+        ? Math.min(W - Math.max(4.8 * U, 72), 614)
+        : phone
+          ? Math.min(W - 26, 640)
+          : Math.min(W * 0.64, (ly - 40) * 1.62),
+    ),
     hp = PW / 2 / U,
     under = phone ? 66 : 0, // on a phone the hammers show in a strip below the paper
     by = phone ? ly - under - U : ly - U * 0.62,
@@ -29,6 +44,7 @@ export function place(W, H, band) {
     W,
     H,
     phone,
+    compact,
     U,
     eye,
     yl,
@@ -103,7 +119,7 @@ export function tell(p, style) {
     bh: seen(YK, ZB) - l1,
     ky: seen(YK + 0.5, ZB),
     lk: ly,
-    sy: eye + (10.42 * U * D) / (D - 8.1),
+    sy: Math.max(p.H, eye + (10.42 * U * D) / (D - 8.1)),
     sh: (2.28 * U * D) / (D - 8.1),
   }))
     style.setProperty(`--${k}`, `${v.toFixed(1)}px`);

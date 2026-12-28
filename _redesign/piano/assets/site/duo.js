@@ -4,6 +4,7 @@
 import { clamp, mix, rng } from './kit/shape.js';
 import { emblem, dog, penguin, robot } from './figures.js';
 import { apps } from './apps.js';
+import { spare } from './page.js';
 import { speller } from './words.js';
 
 const r = rng(11),
@@ -46,7 +47,11 @@ export class Duo {
     this.out = false;
     this.quiet = 0; // how long nobody has done anything
     this.feed = { app: apps.app, was: null, t: 1, d: 1 };
-    apps.onFrame(({ app, was, d }) => this.change(app, was, d));
+  }
+  listen() {
+    this.feed.app = apps.app;
+    const off = apps.onFrame(({ app, was, d }) => this.change(app, was, d));
+    this.w.signal.addEventListener('abort', off, { once: true });
   }
 
   /* ---- what can happen to them ---- */
@@ -112,7 +117,18 @@ export class Duo {
   // another app: its picture comes up through the slots and pushes the last one out at the top
   change(app, was, d) {
     const { w, feed } = this;
-    Object.assign(feed, { app, answer: false, was: feed.t < 0.45 ? feed.was : was, t: w.calm ? 1 : 0, d });
+    // Carry the command on the very next strip. A slow renderer can
+    // miss several exchanges between pictures, so the reel follows
+    // elapsed time here, independently of the simulated key weights.
+    Object.assign(feed, {
+      app,
+      answer: false,
+      was: feed.t < 0.45 ? feed.was : was,
+      t: w.calm || w.card.soft || spare ? 1 : 0.1,
+      d,
+      stamp: true,
+      start: performance.now(),
+    });
     this.quiet = 0;
     w.bang.change(app, d);
     w.sound.play('feed');
@@ -171,7 +187,9 @@ export class Duo {
       f.howl = f.happy = 1;
     }
     if (feed.t < 1) {
-      feed.t = Math.min(1, feed.t + dt / 0.36);
+      const before = Math.floor(feed.t * 6);
+      feed.t = Math.min(1, Math.max(feed.t + dt / 0.24, 0.1 + (performance.now() - feed.start) / 240));
+      if (Math.floor(feed.t * 6) > before) feed.stamp = true;
       this.#ring();
     }
   }

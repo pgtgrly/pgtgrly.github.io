@@ -1,0 +1,12 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign press = game.mark | default: "M72 5H84V67Q82 95 50 92Q36 91 36 77Q37 62 72 62Z" %}
+<svg class="pressing" viewBox="-66 -66 132 138" aria-hidden="true" focusable="false" data-tune-for="{{ game.motion | escape }}">
+  <circle cy="4" r="65" fill="#8f683f"/><circle r="65" fill="#241415"/>
+  <path d="M0 0L-23 -59A63 63 0 0 1 8 -63Z M0 0L23 59A63 63 0 0 1 -8 63Z" fill="#54413a"/>
+  <path d="M0 0L-31 -55A63 63 0 0 1 -27 -57Z M0 0L31 55A63 63 0 0 1 27 57Z" fill="#71564c"/>
+  <g stroke="#d7b88f" stroke-width="1" opacity=".7" fill="none">
+    <circle r="62"/><circle r="57"/><circle r="54"/><circle r="49"/><circle r="43"/>
+  </g>
+  <circle r="39" fill="currentColor" stroke="#efd69e" stroke-width="3"/>
+  <path fill="#ffe9ad" fill-rule="evenodd" transform="translate(-32 -32) scale(.64)" d="{{ press | escape }}"/>
+</svg>
