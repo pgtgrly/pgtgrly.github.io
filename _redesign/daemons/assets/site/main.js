@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The page. Scrolling walks a recorded run through the level; at a stop the picture holds still in front of a sign. Everything drawn
    is a grid of numbers from 0 to 255 (view.js), turned into colour in one go; the words are real text laid over their boards. */
-import { whileVisible } from './visible.js';
+import { whenVisible, whileVisible } from './visible.js';
 import { bookmark } from './reader.js';
 import { cast as names } from './words.js';
 import { loaded } from './faces.js';
@@ -22,6 +22,8 @@ import { Sound } from './sound/sound.js';
 import { plan as tune, READING } from './tune.js';
 import { LOOKS, portrait } from './bar.js';
 import { hud } from './hud.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 const { min, max, abs, exp, round, ceil, floor, sin, cos, PI, hypot, atan2 } = Math,
   clamp = (x, a = 0, b = 1) => min(b, max(a, x)),
   ease = (x) => {
@@ -83,7 +85,7 @@ try {
   dark = { jobs: [], busy: false, ask: shop() };
 }
 const byHand = () => {
-  if (!dark || dark.busy || !dark.jobs.length) return;
+  if (!dark || dark.busy || !dark.jobs.length || D.hidden) return;
   dark.jobs.sort((a, b) => a.rank - b.rank);
   const j = dark.jobs.shift();
   dark.busy = true;
@@ -93,6 +95,9 @@ const byHand = () => {
     byHand();
   });
 };
+D.addEventListener('visibilitychange', () => {
+  if (!D.hidden) byHand();
+});
 // The album can need a new sprite long after the first six pictures
 // have printed, for example when the letter game isn't the first app.
 // Let its press sleep between jobs and while the document is hidden.
@@ -105,7 +110,7 @@ function spool() {
 const cast = new Cast((j) => {
   if (dark) {
     dark.jobs.push(j);
-    setTimeout(byHand);
+    if (!dark.busy && dark.jobs.length === 1) setTimeout(byHand);
   } else {
     press.order({
       rank: j.rank,
@@ -117,7 +122,7 @@ const cast = new Cast((j) => {
     if (calm && !scheduled) scheduled = requestAnimationFrame(spool);
   }
 });
-cast.slim = !!dark;
+cast.slim = !!dark || lowPower;
 function develop() {
   if (!press) return;
   press.step();
@@ -160,13 +165,14 @@ let vw,
 const can = $('#view'),
   ctx = can.getContext('2d', { alpha: false }),
   V = new View(8, 8),
-  front = new Front(cast, { still: posed || Q.has('still') }),
+  front = new Front(cast, { still: posed || Q.has('still'), album: calm }),
   paper = new Paper(ORDER),
   sound = new Sound(tune),
   pointer = { x: 0.4, y: 0.5 },
   cam = { x: 0, y: 0, z: 0, a: 0, hz: 0, f: 0, s: null, near: 0 };
 /* ---- sizes: one square of the picture is k pixels of the page, always a whole number of real ones ---- */
 let sized = 0;
+let titleReady;
 function size() {
   vw = calm ? paper.box.job.clientWidth : innerWidth;
   vh = calm ? vw * 0.62 : innerHeight;
@@ -189,8 +195,8 @@ function size() {
   img = ctx.createImageData(W, H);
   u32 = new Uint32Array(img.data.buffer);
   V.size(W, VH);
-  fire = new Fire(W, min(170, (VH * 0.62) | 0));
-  fire.step(170);
+  const flame = min(170, (VH * 0.62) | 0);
+  fire ||= new Fire(W, flame);
   const css = (n, v) => root.style.setProperty(n, v * k + 'px');
   css('--cell', 1);
   css('--bar', BAR);
@@ -201,20 +207,25 @@ function size() {
   front.a = null;
   const q = tall ? (0.435 * W) / 195 : min(W / 480, (VH - lip - 34) / 198),
     at = tall ? 40 : W >> 1;
-  forge({
+  titleReady = forge({
     what: 'title',
+    w: W,
+    h: flame,
     a: round(80 * q),
     b: round((tall ? 118 : 92) * q),
     oa: { seed: 3, bend: round(9 * q), th: 0.27, gap: 0.05, dp: max(5, round(13 * q)) },
     ob: { seed: 8, dp: max(6, round(15 * q)), th: 0.27, gap: 0.08 },
   }).then((t) => {
     if (me === sized) {
+      fire = Fire.from(t.fire);
       front.set(t, q, W, VH, lip, tall, low);
+      // A new size replaces unstarted portraits from the old one.
+      if (dark) dark.jobs = dark.jobs.filter((j) => cast.asked.has(j.name));
+      if (press) press.jobs = press.jobs.filter((j) => cast.asked.has(j.job.name));
       // the first line stands above the letters, or beside them where the window is too low for that
       const above = (VH - lip - t.last.h - t.first.h + 39 * q) * k > 56;
       root.style.setProperty('--tip', above ? '17rem' : max(120, ((W - t.first.w) / 2) * k - 26) + 'px');
       note('letters');
-      if (!calm) root.classList.add('ready');
     }
   });
   forge({ what: 'bar', w: W, h: BAR, face: at }).then((b) => {
@@ -705,10 +716,11 @@ function words() {
 /* ---- which photographs come first: hands and face, everybody from the front in the order you meet them, then all the rest ---- */
 function wants() {
   const h = { yaw: PI, up: 0.52, size: 1.18, w: 190, h: 150, ox: 95, oy: 86, key: [0.4, -0.5, 0.8] };
-  [{}, { kick: 1 }, { kick: 0.5, turn: 0.4 }, { feed: 0.6, turn: 0.8 }].forEach((p, i) =>
-    cast.want('hands' + i, 'punch', p, h, i ? 58 + i : 8),
-  );
-  for (const [n, p] of LOOKS)
+  // Fixed prints never use the walking, blinking or striking poses.
+  const hands = calm ? [{}] : [{}, { kick: 1 }, { kick: 0.5, turn: 0.4 }, { feed: 0.6, turn: 0.8 }];
+  hands.forEach((p, i) => cast.want('hands' + i, 'punch', p, h, i ? 58 + i : 8));
+  for (const [n, p] of LOOKS) {
+    if (calm && n !== 'ahead0') continue;
     cast.want(
       'face/' + n,
       'botch',
@@ -716,11 +728,42 @@ function wants() {
       portrait(BAR < 60 ? BAR : 58),
       n === 'ahead0' ? 6 : n.endsWith('0') ? 50 : 400,
     );
+  }
 }
 /* less movement asked for: the plain page, with the same places as photographs above the words */
 async function album() {
+  const restore = bookmark();
   root.classList.add('calm');
   size();
+  // All six prints have known dimensions. Reserve their sheets before
+  // the press starts so a later picture cannot shift the visitor’s place.
+  const boxes = [paper.top, ...ORDER.map((n) => paper.box[n]), paper.end];
+  boxes.forEach((box, i) => {
+    const shot = Object.assign(D.createElement('canvas'), {
+      className: 'shot',
+      width: W,
+      height: i === 5 ? Math.floor(VH * 0.6) : VH,
+    });
+    shot.setAttribute('aria-hidden', 'true');
+    box.prepend(shot);
+  });
+  // The first sheet already holds live type and working links.
+  root.classList.add('flat');
+  restore((_, section, control) => {
+    const pos = (control?.closest('.apps') || section).getBoundingClientRect();
+    const bottom = $('.deck').getBoundingClientRect().top;
+    const delta = control ? pos.bottom - bottom + 8 : pos.top;
+    scrollTo({ top: scrollY + delta, behavior: 'instant' });
+  });
+  // The type and the first glow are ready well before the full cast.
+  // Show them on the same reserved canvas while the level is assembled.
+  titleReady.then(() => {
+    if (!front.a || L || !calm) return;
+    draw(1000);
+    const cover = paper.top.querySelector('.shot');
+    cover.getContext('2d').drawImage(can, 0, 0);
+    cover.classList.add('printed');
+  });
   wants();
   L = unpack(await forge({ what: 'level' }));
   await loaded;
@@ -739,20 +782,17 @@ async function album() {
   s = 0;
   meet();
   const print = async (u, box, frames = 20) => {
+    if (D.hidden) await whenVisible();
     await window.photograph(u, frames);
     const rows = u === 5 ? (VH * 0.6) | 0 : VH,
-      c =
-        box.querySelector('.shot') ||
-        box.insertBefore(
-          Object.assign(D.createElement('canvas'), { className: 'shot', width: W, height: rows }),
-          box.firstChild,
-        );
+      c = box.querySelector('.shot');
     if (c.width !== W || c.height !== rows) {
       c.width = W;
       c.height = rows;
     }
     c.setAttribute('aria-hidden', true);
     c.getContext('2d').drawImage(can, 0, 0);
+    c.classList.add('printed');
   };
   // Keep the album press serial. A quick trip through the dots requires one new print.
   let printing = false;
@@ -804,7 +844,7 @@ function rest() {
 const photo = { u: pin ?? 0 };
 function frame(now) {
   develop();
-  if (pin != null) return;
+  if (pin != null || !root.classList.contains('ready')) return;
   const dt = min(0.05, (now - last) / 1000 || 0.016);
   last = now;
   rest();
@@ -813,7 +853,6 @@ function frame(now) {
   words();
 }
 async function begin() {
-  const restoreReading = bookmark();
   size();
   wants();
   whileVisible(frame, {
@@ -821,14 +860,21 @@ async function begin() {
       last = time;
     },
   });
-  const [lv] = await Promise.all([forge({ what: 'level' }), loaded]);
+  const [lv] = await Promise.all([forge({ what: 'level' }), loaded, titleReady]);
+  const restoreReading = bookmark();
+  root.classList.add('ready');
   L = unpack(lv);
   note('built');
   crew = new Crew(L, cast, tell);
   arena = new Arena(L, crew, { tell });
   lay();
   chart = new Chart(L.map);
-  restoreReading((i) => scrollTo({ top: yOf(i), behavior: 'instant' }));
+  restoreReading((i, section, control) => {
+    scrollTo({ top: yOf(i), behavior: 'instant' });
+    const row = control?.closest('.apps');
+    if (row && section.classList.contains('long'))
+      section.scrollTop = row.offsetTop + row.offsetHeight - section.clientHeight + 6;
+  });
   s = place(pin != null ? yOf(pin) : scrollY);
   meet();
   if (pin != null) {
@@ -846,7 +892,10 @@ window.photograph = async (u, warm = 20) => {
   photo.u = u;
   // In the album the page itself stays put while this camera travels.
   if (!calm) $('.exits').style.visibility = u > 0.3 ? 'hidden' : '';
-  while (!front.a || !deckArt || !arena) await new Promise((r) => setTimeout(r, 30));
+  while (!front.a || !deckArt || !arena) {
+    if (calm && D.hidden) await whenVisible();
+    else await new Promise((r) => setTimeout(r, 30));
+  }
   s = place(yOf(u));
   rest();
   for (let i = 0; i < warm; i++) step(0.05, i * 50);

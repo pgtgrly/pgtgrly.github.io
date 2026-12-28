@@ -21,9 +21,10 @@ export function drip(px, over, t, W, H, late) {
   }
 }
 export class Front {
-  constructor(cast, { still }) {
+  constructor(cast, { still, album }) {
     this.cast = cast;
     this.still = still;
+    this.album = album;
     this.born = {};
     this.wave = 0;
   }
@@ -41,8 +42,10 @@ export class Front {
         rim: [0.3, 0.7, -0.6],
       },
       S = (o) => ({ ...base, ...o, size: o.size * f });
+    cast.title(T);
+    const looks = this.album ? [0.5] : [0.5, -0.6];
     const two = (n, pose, o, rank) =>
-      [0.5, -0.6].forEach((look, i) => {
+      looks.forEach((look, i) => {
         cast.want(T + n + i, 'fork', { ...pose, look }, S(o), rank + i * 14);
         cast.want(
           `${T}${n}h${i}`,
@@ -66,7 +69,9 @@ export class Front {
       ['e0', 'botch', { look: 0.4, whole: true, throws: 1 }, bo, 5],
       ['e1', 'botch', { look: 0.4, whole: true, throws: 1, mood: 'blink' }, bo, 20],
       ['e2', 'botch', { look: 0.4, whole: true, throws: 1, mood: 'glad' }, bo, 21],
-    ].forEach(([n, fig, pose, o, r]) => cast.want(T + n, fig, pose, S(o), r));
+    ].forEach(([n, fig, pose, o, r]) => {
+      if (!this.album || n.endsWith('0')) cast.want(T + n, fig, pose, S(o), r);
+    });
   }
   draw(view, fire, now, pointer) {
     const { a, b, tag: T, q, f, W, VH, lip, tall, low, cast } = this,

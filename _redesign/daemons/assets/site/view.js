@@ -548,9 +548,8 @@ export class Plan {
     return guess || null;
   }
   // how far a straight line gets before something solid
-  reach(x, y, dx, dy, far, z = null) {
-    let s = this.at(x, y),
-      near = 1e-3,
+  reach(x, y, dx, dy, far, z = null, s = this.at(x, y)) {
+    let near = 1e-3,
       from = null;
     for (let hop = 0; s && hop < 60; hop++) {
       let t = 1e9,
@@ -577,42 +576,65 @@ export class Plan {
   }
   /* lamps: worked out once, with their shadows. Each square of floor keeps how much brighter it is and which colour won */
   light() {
-    const n = this.lw * this.lh,
-      P = new Float32Array(n),
-      B = new Float32Array(n);
+    const n = this.lw * this.lh;
     this.lm = new Int8Array(n);
     this.lt = new Uint8Array(n);
+    // Precompute each lamp's horizon. The 720 rays all start in the same
+    // room, and the next lamp uses the very same set of directions.
     const M = 720,
-      D = new Float32Array(M + 1);
-    for (const l of this.lamps) {
-      const [x, y, z, r, p, tint = 0] = l;
-      for (let i = 0; i < M; i++) {
-        const a = (i / M) * Math.PI * 2;
-        D[i] = this.reach(x, y, Math.cos(a), Math.sin(a), r, z);
-      }
-      D[M] = D[0];
-      const x0 = Math.max(0, ((x - r - this.lx) / 4) | 0),
-        x1 = Math.min(this.lw, ((x + r - this.lx) / 4) | 0),
-        y0 = Math.max(0, ((y - r - this.ly) / 4) | 0),
-        y1 = Math.min(this.lh, ((y + r - this.ly) / 4) | 0);
-      for (let j = y0; j < y1; j++)
-        for (let i = x0; i < x1; i++) {
+      dx = new Float64Array(M),
+      dy = new Float64Array(M);
+    for (let i = 0; i < M; i++) {
+      const a = (i / M) * Math.PI * 2;
+      dx[i] = Math.cos(a);
+      dy[i] = Math.sin(a);
+    }
+    const lamps = this.lamps.map(([x, y, z, r, p, tint = 0]) => {
+      const reach = new Float32Array(M + 1),
+        start = this.at(x, y);
+      for (let i = 0; i < M; i++) reach[i] = this.reach(x, y, dx[i], dy[i], r, z, start);
+      reach[M] = reach[0];
+      for (let i = 0; i < M; i++) reach[i] = Math.max(reach[i], reach[i + 1]);
+      return {
+        x,
+        y,
+        r,
+        p,
+        tint,
+        reach,
+        left: Math.max(0, ((x - r - this.lx) / 4) | 0),
+        right: Math.min(this.lw, ((x + r - this.lx) / 4) | 0),
+        top: Math.max(0, ((y - r - this.ly) / 4) | 0),
+        bottom: Math.min(this.lh, ((y + r - this.ly) / 4) | 0),
+      };
+    });
+    // Sum one row at a time. The old full-size accumulators alone held
+    // eight megabytes, even on the phone.
+    const light = new Float32Array(this.lw),
+      best = new Float32Array(this.lw);
+    for (let j = 0, at = 0; j < this.lh; j++, at += this.lw) {
+      light.fill(0);
+      best.fill(0);
+      for (const lamp of lamps) {
+        if (j < lamp.top || j >= lamp.bottom) continue;
+        const { x, y, r, p, tint, reach, left, right } = lamp;
+        const Y = this.ly + j * 4 + 2 - y;
+        for (let i = left; i < right; i++) {
           const X = this.lx + i * 4 + 2 - x,
-            Y = this.ly + j * 4 + 2 - y,
-            d = Math.hypot(X, Y);
-          if (d > r) continue;
+            sq = X * X + Y * Y;
+          if (sq > r * r) continue;
           const a = ((Math.atan2(Y, X) / Math.PI / 2 + 1) % 1) * M,
-            q = Math.max(D[a | 0], D[(a | 0) + 1]);
-          if (d > q + 7) continue;
-          const g = p * (1 - d / r) ** 1.35,
-            c = j * this.lw + i;
-          P[c] += g;
-          if (g > B[c]) {
-            B[c] = g;
-            if (g > 0.8) this.lt[c] = tint;
+            d = Math.sqrt(sq);
+          if (d > reach[a | 0] + 7) continue;
+          const g = p * (1 - d / r) ** 1.35;
+          light[i] += g;
+          if (g > best[i]) {
+            best[i] = g;
+            if (g > 0.8) this.lt[at + i] = tint;
           }
         }
+      }
+      for (let i = 0; i < this.lw; i++) this.lm[at + i] = Math.min(24, Math.round(light[i]));
     }
-    for (let i = 0; i < n; i++) this.lm[i] = Math.min(24, Math.round(P[i]));
   }
 }

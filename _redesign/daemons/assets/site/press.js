@@ -78,7 +78,8 @@ export class Press {
     this.jobs = [];
     this.busy = null;
     this.batch = 1;
-    this.SS = 4;
+    this.lowPower = document.documentElement.hasAttribute('data-low-power');
+    this.SS = this.lowPower ? 1 : 4;
     this.made = 0;
     this.spent = 0;
     el.addEventListener('webglcontextlost', () => {
@@ -343,7 +344,7 @@ export class Press {
     // as many at once as it can do in about a frame and a half; a slow card gets one sample a pixel instead of four
     const ms = performance.now() - t;
     this.spent += ms;
-    if (ms < 24) this.batch = Math.min(24, this.batch * 2);
+    if (ms < 24) this.batch = Math.min(this.lowPower ? 8 : 24, this.batch * 2);
     else if (ms > 60) {
       this.batch = Math.max(1, this.batch >> 1);
       if (this.batch === 1 && ms > 130) this.SS = 1;

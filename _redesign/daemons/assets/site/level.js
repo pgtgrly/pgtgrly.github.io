@@ -17,8 +17,7 @@ export function level() {
   const site = { M, doors, things, signs, secrets, ...mason(M, doors) };
   pranav(site);
   garg(site);
-  M.finish();
-  M.light();
+  M.finish(); // This already throws the lamps’ light across the whole level.
   for (const t of things) if (t[0] === 'glass') t.push(...signs.job.S.u);
   return {
     map: M,
