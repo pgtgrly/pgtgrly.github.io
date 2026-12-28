@@ -55,7 +55,11 @@ const measure = () => {
     ),
   );
   const [menu, exits, bio] = [$('.home > .top'), $('.exits'), $('.bio')];
-  const head = Math.max(menu.offsetHeight, exits.offsetTop + exits.offsetHeight) + 6;
+  // The two exits start on the opening screen's top line, then move
+  // below the switches. Reserve their final row before sizing the score.
+  const below = matchMedia('(max-width: 1000px)').matches;
+  const exitTop = below ? Math.max(exits.offsetTop, menu.offsetHeight) : exits.offsetTop;
+  const head = Math.max(menu.offsetHeight, exitTop + exits.offsetHeight) + 6;
   return fit(W, H, { head, say: bio.offsetHeight + 14 });
 };
 const restore = bookmark();
@@ -68,6 +72,14 @@ show.patient = pin !== null; // a photographer has time for everything
 const sheets = new Sheets(D);
 const sound = new Sound(plan);
 const shelf = $('.shelf canvas') && new Shelf($('.shelf canvas'));
+// On a phone the two panels can be separated by a whole screen of play.
+// Remember when the reader has reached the second one.
+const row = $('.shelf .apps-nav');
+let atShelf = false;
+if (row && pin === null)
+  new IntersectionObserver(([entry]) => {
+    atShelf = entry.isIntersecting;
+  }).observe(row);
 const lift = AGES.map(() => 0); // how far the name has been hoisted out of the way, in each age
 let bare = 0; // at the very end everything goes out except two bats and a ball
 let stop = -1;
@@ -274,7 +286,8 @@ function resize() {
   rally.resize(view);
   show.resize(view);
   lay();
-  if (at) go(at);
+  if (at?.i === APPS && atShelf) read(at.i, row);
+  else if (at) go(at);
 }
 
 // The page only gets its length in here, so the browser cannot find the way back to where the visitor was by itself
@@ -334,14 +347,21 @@ window.world = {
 async function begin() {
   resize();
   if (pin === null && !reading) back();
-  restore((i, _, target) => read(i, target));
+  let usingShelf = false;
+  restore((i, _, target) => {
+    read(i, target);
+    usingShelf = !!target && i === APPS;
+  });
   sheets.show(placed().i);
   await show.prepare(0);
   await D.fonts?.ready;
   size = '';
   const at = placed();
+  const keepRow =
+    row && at.i === APPS && (atShelf || (usingShelf && row.getBoundingClientRect().top < innerHeight));
   resize();
-  go(at);
+  if (keepRow) read(at.i, row);
+  else go(at);
   if (calm) keep(true);
   if (pin !== null) {
     await window.photograph(pin, +(asked.get('warm') || 60));
