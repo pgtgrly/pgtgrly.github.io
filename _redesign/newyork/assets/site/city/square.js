@@ -67,7 +67,7 @@ export function* square(w, signs) {
   const W = X0 * 2,
     H1a = narrow ? 8.6 : 5.35,
     H2a = narrow ? 11.2 : 7.3,
-    low = narrow ? 11.4 : 8.9,
+    low = narrow ? 11.4 : w.sideways ? 9.8 : 8.9,
     top = low + H1a + H2a + 2,
     words = [
       sign(
@@ -124,7 +124,7 @@ export function* square(w, signs) {
   /* under it: the canopy of a theatre, where the line about me is spelled out on a lit board */
   const cw = W - 1.4,
     cz = 4.2;
-  const bh = narrow ? 4.8 : 2.3;
+  const bh = narrow ? 4.8 : w.sideways ? 3.5 : 2.3;
   b.box(0, 5.2, cz / 2, cw, bh + 0.6, cz, '#4a0f10', K.metal, { no: 'b' });
   b.wall(-cw / 2 + 0.3, 5.5, cw / 2 - 0.3, 5.5 + bh, cz + 0.03, '#fff1cf', K.lamp, { seed: 5 });
   for (let i = 0; i < 3; i++)
