@@ -470,6 +470,32 @@ a {
   --aside-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='2.9'/%3E%3C/svg%3E");
 }
 
+/* A picture's caption can offer the same tap as a native control. */
+.front p.aside:has(> button[data-tap])::before {
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.front p.aside > button[data-tap] {
+  display: block;
+  padding: 0;
+  min-height: 44px;
+  margin: 0;
+  text-align: inherit;
+  text-wrap: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.front p.aside > button[data-tap]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 /* ---- The first paint. Use the title face and the colour of this world's browser tab. ---- */
 #first-view[hidden] {
   display: none;

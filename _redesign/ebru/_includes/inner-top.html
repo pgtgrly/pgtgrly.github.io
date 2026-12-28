@@ -1,0 +1,45 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<svg class="frieze" viewBox="-1500 -120 3000 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="burnish" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#983210"/><stop offset=".3" stop-color="#ee6e2c"/>
+      <stop offset=".55" stop-color="#ffd960"/><stop offset="1" stop-color="#b5220e"/>
+    </linearGradient>
+    <linearGradient id="aquamarine" x1=".05" y1=".11" x2=".93" y2=".88">
+      <stop stop-color="#135d61"/><stop offset=".42" stop-color="#27af93"/>
+      <stop offset=".63" stop-color="#266183"/><stop offset="1" stop-color="#09203b"/>
+    </linearGradient>
+    <path id="curl" d="M-40 169C35 18 86 196 166 120C243 47 131 8 103 54C60 129 137 119 136 82C135 61 111 105 118 76C129 31 204 88 143 121C54 159 15 75 58 21Q93 -19 160 -14C270 -12 239 160 321 134C345 127 337 96 387 117"/>
+    <pattern id="waves" width="336" height="240" x="0" y="0" patternUnits="userSpaceOnUse">
+      <path fill="url(#aquamarine)" d="M0 0H336V240H0Z"/>
+      <g fill="none" stroke-linecap="round">
+        <use href="#curl" stroke="#0d344e" stroke-width="31"/>
+        <use href="#curl" stroke="#ebc577" stroke-width="19"/>
+        <use href="#curl" stroke="#0c2b42" stroke-width="16"/>
+        <use href="#curl" stroke="#45888b" stroke-width="3"/>
+        <path stroke="#eab251" stroke-width="2" d="M0 98Q12 97 21 33Q30 -8 86 -4M177 0C297 48 231 148 336 98M0 219C95 124 136 240 205 132Q231 73 244 132C261 225 304 221 336 219"/>
+      </g>
+      <path d="M0 160C31 101 103 238 213 141Q230 113 231 137Q249 229 336 160V211C286 214 254 211 234 156Q229 128 218 148C110 279 87 126 0 211Z" fill="url(#burnish)" stroke="#102c47" stroke-width="6"/>
+      <path d="M3 193C54 147 125 261 209 157M245 167Q273 211 334 186" fill="none" stroke="#ffe9a1" stroke-width="4"/>
+    </pattern>
+    <g id="bud">
+      <path d="M0 -92C23 -67 43 -47 0 -1C-44 -47 -19 -65 0 -92Z" fill="url(#burnish)" stroke="#ffdf87" stroke-width="3"/>
+      <path d="M0 80Q8 10 -2 -21Q-8 -44 -51 -82Q-23 -32 -39 -24Q-37 -4 0 7Q40 -4 43 -32Q26 -54 55 -84Q18 -60 12 -30L0 -5" fill="#e7311d" stroke="#ffcf6f" stroke-width="4"/>
+      <path d="M0 -3Q34 -9 35 -48M0 -2Q-33 -21 -35 -47M1 -72V-28" fill="none" stroke="#ffbd45" stroke-width="4"/>
+      <path d="M0 108Q-14 61 -72 42Q-126 31 -152 -39Q-82 15 -74 -4Q3 6 0 108Q19 45 88 51Q158 52 132 -53C82 51 36 -53 0 108Z" fill="url(#aquamarine)" stroke="#ffd166" stroke-width="4"/>
+      <path d="M-117 1Q-37 35 -18 39M28 56Q69 4 81 26Q116 28 122 -20" fill="none" stroke="#ffeda6" stroke-width="2"/>
+    </g>
+    <g id="panel">
+      <path d="M-284 68C-214 35 -169 161 -89 98Q0 142 89 98C169 161 214 35 284 68Q196 68 185 -12Q127 -50 83 -51Q43 -40 0 -112Q-43 -40 -83 -51Q-127 -50 -185 -12Q-196 68 -284 68Z" fill="#0b2438" stroke="#ffd17b" stroke-width="5"/>
+      <use href="#bud"/>
+      <use href="#bud" transform="translate(133 45) scale(.51) rotate(36)"/>
+      <use href="#bud" transform="translate(-133 45) scale(-.51 .51) rotate(36)"/>
+    </g>
+  </defs>
+  <path fill="url(#waves)" d="M-1500 -120H1500V120H-1500Z"/>
+  <use href="#panel"/>
+  <use href="#panel" transform="translate(720 4) rotate(180)"/>
+  <use href="#panel" transform="translate(-720 4) rotate(180)"/>
+  <use href="#panel" transform="translate(1440 0)"/>
+  <use href="#panel" transform="translate(-1440 0)"/>
+</svg>

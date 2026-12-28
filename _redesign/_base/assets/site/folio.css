@@ -1,0 +1,191 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+/* An illustrated book can put both sets of links inside its first stop.
+   If the reader enlarges the type, make another line before the picture. */
+.front header[data-stop] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.front .menu {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 min(3vw, 1.4rem);
+  padding: var(--menu-top, 1.1rem) var(--exits-side, 4vw) var(--menu-foot, 0.48rem);
+}
+.front .menu nav,
+.front .menu .exits.exits.exits {
+  position: static;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: min(var(--exits-gap, 2rem), 5vw);
+  font: var(--exits-weight, 500) min(var(--exits-size, 1rem), 7.25vw) / 1.26 var(--exits-face, var(--body));
+  max-width: 100%;
+  width: auto;
+  color: var(--exits-ink, inherit);
+  margin: 0;
+}
+.front .menu :is(nav, .exits.exits.exits) :is(a, button) {
+  padding: 0.2em 0;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  align-items: center;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  min-height: 46px;
+  min-width: min(44px, 27vw);
+  font: inherit;
+  color: inherit;
+}
+.front .menu :is(a, button):hover {
+  text-decoration-thickness: 2px;
+}
+.front .menu :is(a, button):focus-visible {
+  outline-color: currentColor;
+}
+.front [data-stop] :where(p, h1, h2, h3, li, div) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.front .app {
+  max-width: 100%;
+}
+.front .apps {
+  --app-w: 0;
+}
+.front .apps .app > a {
+  max-width: 100%;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  .front .menu {
+    justify-content: center;
+    padding: 0.49rem 0 0.34rem;
+  }
+  .front .menu nav,
+  .front .menu .exits.exits.exits {
+    flex-basis: 100%;
+    gap: min(var(--exits-gap, 2rem), 4.8vw);
+  }
+}
+@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+  .front .menu {
+    justify-content: space-between;
+    gap: 0;
+    padding: 0.29rem 3vw 0.18rem;
+  }
+  .front .menu nav,
+  .front .menu .exits.exits.exits {
+    flex-basis: auto;
+    gap: min(var(--exits-gap, 2rem), 2.42vw);
+  }
+}
+/* When text gets larger, keep the two arrow buttons together. Give
+   the title a line to itself instead of breaking it between letters. */
+.front .stop .apps.one-by-one {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (width < 15.6rem) {
+  .front .stop .apps.one-by-one .apps-nav {
+    position: static;
+    grid-row: 1;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 0.54rem;
+    margin: 0 0 0.56rem;
+  }
+  .front .stop .apps.one-by-one .apps-nav .dot {
+    display: none;
+  }
+  .front .stop .apps.one-by-one .app h3 {
+    min-height: 0;
+    padding: 0;
+    margin: 0 0 0.29em;
+  }
+}
+@media (forced-colors: active) {
+  .lit .front h1[data-view] {
+    forced-color-adjust: none;
+    color: transparent;
+  }
+}
+@media print {
+  .front :is(.world, .skip, .live, button, .apps-nav, [data-view]:not(h1)),
+  .front::before,
+  .front::after,
+  .front [data-stop] ::before,
+  .front [data-stop] ::after {
+    display: none !important;
+  }
+  .front,
+  .front [data-stop],
+  .front [data-stop] :is(div, h1, h2, h3, ul, ol, li, p, a) {
+    width: auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: static !important;
+    inset: auto !important;
+    text-align: left !important;
+    overflow: visible !important;
+    color: #111 !important;
+    background: white !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .front .stop,
+  .front .stop div:not(.apps-nav) {
+    display: block !important;
+  }
+  .front .stop .apps-row > .app {
+    visibility: visible !important;
+    content-visibility: visible !important;
+    break-inside: avoid;
+    margin-block: 0.6em !important;
+  }
+  .front,
+  .front .stop :is(p, span, li, a, div) {
+    font:
+      11pt/1.4 Georgia,
+      serif !important;
+    color: #111 !important;
+  }
+  .front .stop h1 {
+    font:
+      bold 22pt/1.3 Georgia,
+      serif !important;
+  }
+  .front .stop h2 {
+    font:
+      bold 18pt/1.3 Georgia,
+      serif !important;
+    margin-top: 1em !important;
+  }
+  .front .stop h3 {
+    font:
+      bold 13pt/1.3 Georgia,
+      serif !important;
+  }
+  .front .stop .menu {
+    display: flex !important;
+    gap: 1rem;
+  }
+  .front .stop a {
+    display: inline !important;
+    min-height: 0 !important;
+  }
+  .front .stop a > span {
+    display: inline-block;
+    margin-left: 0.28em;
+  }
+  .front .stop :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+  .front .stop li {
+    break-inside: avoid;
+  }
+}

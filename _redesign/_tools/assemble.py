@@ -120,6 +120,10 @@ listed, asks = [], {}
 for n in names:
     D = f'{SRC}/{n}'; look = yml(f'{D}/_data/look.yml'); kit = look.pop('kit', False); extra = [f[:-4] for f in os.listdir(f'{D}/_data') if f != 'look.yml' and f.endswith('.yml')]
     def path(s, js=False, at=''):
+        # Only the books use this layout. Inline the shared import so a title
+        # never waits on a second, sequential stylesheet request.
+        if at == 'site.css' and '/assets/site/folio.css' in s:
+            s = s.replace("@import url('/assets/site/folio.css');", notice.without(read(f'{B}/assets/site/folio.css')))
         s = s.replace('/assets/site/kit/start.js', f'{WORLDS}/{n}/start-kit.js').replace('/assets/site/kit/', PARTS + '/kit/').replace('/assets/site/sound/', PARTS + '/sound/').replace('/assets/site/base.css', PARTS + '/base.css').replace(r'\/assets\/site\/', r'\/remix\/')
         s = inside(shared(s)).replace('/assets/site/', f'{WORLDS}/{n}/')
         # a script names other files from where it stands itself: only what lies at the top is shared, not a file of the same name in a folder of its own
