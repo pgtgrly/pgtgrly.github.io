@@ -32,9 +32,11 @@ html {
   touch-action: pan-y pinch-zoom;
   opacity: 0;
   cursor: crosshair;
+  pointer-events: none;
 }
 .lit .world {
   opacity: 1;
+  pointer-events: auto;
 }
 .lit .world.wait {
   opacity: 0;
@@ -45,6 +47,7 @@ html {
 }
 .front .top {
   position: fixed;
+  z-index: 3;
   top: 0;
   right: 0;
   left: 0;
@@ -151,23 +154,33 @@ html {
 .label {
   background: var(--sea);
 }
-.js .label {
+.lit .label {
   position: fixed;
   z-index: 2;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0.4rem var(--gutter) 1.5rem;
-  transform: translateY(calc((1 - var(--up, 0)) * (100% + 4.6rem) + var(--lift, 0px)));
+
+  transform: translateY(calc((1 - var(--up, 0)) * (100% + 4.6rem)));
   pointer-events: none;
   opacity: 0.996;
 } /* not quite solid: Chrome drops the part of the canvas it wrongly thinks a solid moving layer hides */
-.js .label.in,
-.js .label:focus-within {
+/* One clip for the printed page, leaving both crests free to move.
+   The native page scrolls a long list past this window. */
+.lit .shore {
+  overflow: clip;
+  max-height: var(--cut, none);
+}
+.lit .label .cols {
+  padding: 0.4rem var(--gutter) 1.5rem;
+  transform: translateY(var(--lift, 0px));
+}
+.lit .label.in,
+.lit .label:focus-within {
   pointer-events: auto;
 }
-.js .label::before,
-.js .label::after {
+.lit .label::before,
+.lit .label::after {
   content: '';
   position: absolute;
   z-index: -1;
@@ -178,17 +191,17 @@ html {
   background: var(--w) 0 100% / 62rem 100% repeat-x;
   animation: roll 17s linear infinite;
 }
-.js .label::before {
+.lit .label::before {
   height: 4.3rem;
   bottom: calc(100% + 1px);
   background-image: var(--w2);
   animation-duration: 11s;
   animation-direction: reverse;
 }
-.js .label::after {
+.lit .label::after {
   box-shadow: inset 0 -6px var(--sea);
 }
-.js .hero .intro {
+.lit .hero .intro {
   position: fixed;
   top: auto;
   bottom: 1.6rem;
@@ -270,6 +283,8 @@ html {
 }
 .front :where(.top, .label) a {
   display: inline-flex;
+  min-width: 44px;
+  justify-content: center;
   min-height: 44px;
   align-items: center;
 }
@@ -296,7 +311,7 @@ html {
   .intro .lede {
     font-size: 1.25rem;
   }
-  .js .label {
+  .lit .label .cols {
     padding: 0.2rem 1.1rem 1rem;
   }
   .cols,
@@ -331,7 +346,7 @@ html {
   .list span {
     font-size: 0.95rem;
   }
-  .js [data-stop='writing'] .list span {
+  .lit [data-stop='writing'] .list span {
     display: none;
   }
   .ends a {
@@ -370,26 +385,36 @@ html {
 }
 
 /* without 3D or scripts: each age is a band of the page */
-html:not(.js) .front {
-  background: #7d8c4f;
-}
 html:not(.js) .world,
-html:not(.js) .hero .aside,
-html:not(.js) [data-square].aside {
+html:not(.lit) .hero .aside,
+html:not(.lit) [data-square].aside {
   display: none;
 }
-html:not(.js) .stop {
+html:not(.lit) .front {
+  background: #385831;
+}
+html:not(.lit) .front .top {
+  position: relative;
+  padding-top: 5.1rem;
+  flex-wrap: wrap;
+}
+html:not(.lit) .stop {
   height: auto;
   pointer-events: auto;
 }
-html:not(.js) .hero {
-  min-height: 100svh;
+html:not(.lit) .hero {
+  padding: clamp(1.4rem, 7vw, 6rem) var(--gutter) clamp(2.6rem, 9vw, 9rem);
 }
-html:not(.js) .label {
-  padding: 4rem var(--gutter) 5rem;
+html:not(.lit) .hero h1,
+html:not(.lit) .hero .intro {
+  position: static;
+  transform: none;
 }
-html:not(.js) .front .top {
-  position: absolute;
+html:not(.lit) .hero .intro {
+  margin-top: 1.6rem;
+}
+html:not(.lit) .label {
+  padding: clamp(2rem, 6vw, 4rem) var(--gutter) clamp(2.8rem, 8vw, 5rem);
 }
 
 /* inner pages: the ages, one above the other, still moving */
@@ -520,4 +545,113 @@ html:not(.js) .front .top {
   .front .exits.exits.exits {
     --exits-pad: 0.5rem;
   }
+}
+.front :is(.top, .label, .hero) {
+  overflow-wrap: anywhere;
+}
+.front .top {
+  flex-wrap: wrap;
+}
+.front .apps {
+  container-type: inline-size;
+  --app-w: 0px;
+}
+.front .apps-nav {
+  flex-wrap: wrap;
+}
+.front .apps .apps-nav > button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.front .label .aside {
+  --aside-gap: 0.6rem;
+}
+@container (width < 256px) {
+  .front .apps .apps-nav .dot {
+    display: none;
+  }
+  .front .apps .apps-nav {
+    justify-content: space-between;
+    margin-inline: -0.4rem;
+  }
+}
+@container (width < 390px) {
+  .front .apps .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+  .front .apps .apps-nav:has([data-app='4']) {
+    justify-content: space-between;
+    margin-inline: -0.4rem;
+  }
+}
+@media (max-width: 56rem) {
+  html:not(.lit) .front .top {
+    padding-top: 6.9rem;
+  }
+}
+@media (max-width: 22rem) {
+  .front .top {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+  .front .top a {
+    padding-inline: 0.46rem;
+  }
+}
+/* Sideways, leave the square and the stones in view to the right.
+   The same rising sheet becomes a shorter wave along the left shore. */
+@media (min-width: 520px) and (max-height: 540px) and (orientation: landscape) {
+  .lit .label,
+  .lit .hero .intro {
+    left: 0;
+    width: min(46vw, 23rem);
+    right: auto;
+  }
+  .lit .label::before,
+  .lit .label::after {
+    width: 100%;
+    height: 2rem;
+    background-size: 100% 100%;
+    animation: none;
+  }
+  .lit .label::before {
+    height: 2.6rem;
+  }
+  .lit .label .cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0.32rem 0.86rem 0.8rem;
+  }
+  .lit .list.wide {
+    columns: 1;
+  }
+  .lit .label h2 {
+    font-size: 1.6rem;
+  }
+  .lit .label h3 {
+    font-size: 1.32rem;
+  }
+  .lit .label p,
+  .lit .label .list a {
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  .lit .label .list li {
+    padding-bottom: 0.36rem;
+  }
+  .lit .hero .intro {
+    left: 0.7rem;
+    bottom: 0.7rem;
+    padding: 0.75rem 0.9rem;
+    display: block;
+  }
+  .lit .hero .intro .lede {
+    font-size: 1.06rem;
+  }
+  .lit .hero .intro .aside {
+    --aside-gap: 0.48rem;
+  }
+}
+.lit .label [data-square] {
+  min-height: 4.2em;
 }
