@@ -22,7 +22,7 @@ export function written(W, H, S, B) {
   const [h, ...L] = B.words[4];
   calm(A, h, '#1d2630', 0.5, 0.58, B, sm ? 9 : 16);
   const n = L.length - 1,
-    x0 = sm ? 4 : W * 0.012;
+    x0 = B.margin || (sm ? 4 : W * 0.012);
   L.forEach((r, i) => {
     const last = i === n,
       c = last ? '#1d2630' : STRIPES[i % 5],

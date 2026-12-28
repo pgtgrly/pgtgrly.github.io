@@ -3,7 +3,7 @@
 import { hex } from '../spray/gl.js';
 import { now } from './now.js';
 import { PAINTS } from '../spray/tins.js';
-import { small, $, $$, still, pinned, stops, say } from './room.js';
+import { small, $, $$, column, pinned, stops, say } from './room.js';
 import { hand } from './sheets.js';
 import { goal } from './time.js';
 import { wallOf, ready, X, Y, note, dust1 } from './strokes.js';
@@ -43,7 +43,7 @@ table.addEventListener('click', (e) => {
 });
 document.addEventListener('focusin', (e) => {
   const s = e.target.closest?.('.stop');
-  if (!s || now.plain || pinned) return;
+  if (!s || column || now.plain || pinned) return;
   const i = stops.indexOf(s);
-  if (Math.round(goal()) !== i) scrollTo({ top: s.offsetTop, behavior: still ? 'instant' : 'smooth' });
+  if (Math.round(goal()) !== i) scrollTo({ top: s.offsetTop, behavior: 'instant' });
 });
