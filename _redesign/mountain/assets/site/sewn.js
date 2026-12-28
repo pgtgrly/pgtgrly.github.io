@@ -423,7 +423,7 @@ export function kettle(ctx, x, y, w, turn = 0) {
     patch(ctx, disc(0, 0.12, 0.022), COLOUR.gold, { w: w * 0.6, box: [0.1, 0.14] });
   });
 }
-// the penguin of the featured game, when it has one
+// the penguin of the word game, when it has one
 export function penguin(ctx, x, y, k, w, { flap = 0, look = 0 } = {}) {
   at(ctx, x, y, 0, () => {
     ctx.scale(k, k);

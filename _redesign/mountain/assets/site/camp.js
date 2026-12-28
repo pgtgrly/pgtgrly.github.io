@@ -6,7 +6,7 @@ import { draw as mark } from './marks.js';
 import { font, loaded } from './faces.js';
 import { clamp, mix, smooth } from './gl.js';
 import { bomb, COLOUR, dog, kettle, line, mug, patch, penguin, robot, round, spark, thread } from './sewn.js';
-import { after, before, guest, mixed, tiles } from './words.js';
+import { speller, after, before, guest, mixed, tiles } from './speller.js';
 
 await loaded;
 const WIDE = 3.2; // the line with the letters
@@ -40,7 +40,7 @@ export class Camp {
     return this.times > 0 || this.boom > BURN;
   }
   choose() {
-    this.banner = apps.at || !tiles.length ? apps.app : null;
+    this.banner = apps.app === speller ? null : apps.app;
     this.out = this.banner || !apps.app ? 0 : 1;
     this.boom = -1;
     this.stoked = false;
