@@ -8,6 +8,17 @@ const swap = (m, list) => {
 export class House extends Look {
   constructor(canvas, o) {
     super(canvas, o); // alpha 0 means "leave this alone"
+    const gl = this.r.getContext(),
+      info = gl.getExtension('WEBGL_debug_renderer_info');
+    const soft =
+      !o.fine &&
+      /swiftshader|llvmpipe|software|basic render/i.test(
+        gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+      );
+    this.soft = soft;
+    this.samples = soft ? 0 : this.compact ? 2 : 4;
+    if (soft && !o.pinned) this.pixels = 720000;
+    const depth = soft || this.compact ? 1024 : 2048;
     swap(this.mAir, [
       ['vec3 c=texture2D(tC,vUv).rgb,w=', 'vec4 C0=texture2D(tC,vUv);vec3 c=C0.rgb,w='],
       ['gl_FragColor=vec4(c,1.);', 'gl_FragColor=vec4(C0.a>.004?mix(C0.rgb,c,C0.a):C0.rgb,C0.a);'],
@@ -40,8 +51,8 @@ export class House extends Look {
     this.fill = new T.HemisphereLight('#ffd9ad', '#5a3216', 0.32);
     this.rim = new T.SpotLight('#8fb4ff', 260, 0, 0.7, 0.8, 2);
     for (const [q, n] of [
-      [this.front, 2048],
-      [this.key, 2048],
+      [this.front, depth],
+      [this.key, depth],
     ]) {
       q.shadow.mapSize.set(n, n);
       q.shadow.bias = -0.0004;
@@ -76,6 +87,12 @@ export class House extends Look {
     b('#6b3d1c', 40, 0.1, 40, 0, -9, 0, 1);
     const p = new T.PMREMGenerator(this.r),
       e = p.fromScene(s, 0.03, 0.1, 100).texture;
+    // Only the finished environment map remains in the theatre.
+    p.dispose();
+    for (const o of s.children) {
+      o.geometry.dispose();
+      o.material.dispose();
+    }
     return e;
   }
   shade(box) {
