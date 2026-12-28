@@ -17,7 +17,9 @@ import { settle, VIEW, aim, reflect, where, fit, words, lit } from './view.js';
 import { see, unsee } from './lots.js';
 import { strayed } from './sight.js';
 
-sunT.depthTexture = new T.DepthTexture(SH, SH, T.UnsignedIntType);
+// The sun projects linearly. Even its smallest depth bias spans more
+// than sixty steps in a 16-bit map.
+sunT.depthTexture = new T.DepthTexture(SH, SH, T.UnsignedShortType);
 sunT.depthTexture.compareFunction = 515;
 sunT.depthTexture.minFilter = sunT.depthTexture.magFilter = T.LinearFilter;
 S.uShT.value = sunT.depthTexture;

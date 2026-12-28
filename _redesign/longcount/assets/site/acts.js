@@ -5,7 +5,7 @@ import * as T from './kit/three.min.js';
 import { smooth } from './kit/shape.js';
 import { POOL, XM } from './court.js';
 import { view } from './air.js';
-import { tiles } from './words.js';
+import { speller, tiles } from './speller.js';
 import { apps } from './apps.js';
 import { seal } from './seal.js';
 import { V } from './page.js';
@@ -66,7 +66,17 @@ function chipTooth(gone) {
 const TURN = [0.05, -0.04, 0.03, -0.06, 0.04], // no two stand quite alike
   FIRST = tiles.filter((t) => !t.late).length;
 const rowX = (i, k) => XM + 0.02 + (i - (k - 1) / 2) * A.side * 1.12;
-const showingSeal = () => apps.app && (apps.at > 0 || !tiles.length);
+// With no releases to show, give the pair a little stepped sun to
+// turn. The light on the fuse belongs to the row of letter blocks.
+const sun = {
+  motion: 'orbit',
+  mark:
+    'M40 4H60V16H69V31H84V40H96V60H84V69H69V84H60V96H40V84H31V69H16V60H4V40H16V31H31V16H40Z' +
+    'M50 29A21 21 0 1 0 50 71A21 21 0 1 0 50 29Z' +
+    'M50 38A12 12 0 1 1 50 62A12 12 0 1 1 50 38Z' +
+    'M11 11H23V23H11ZM77 11H89V23H77ZM11 77H23V89H11ZM77 77H89V89H77Z',
+};
+const showingSeal = () => !apps.app || apps.app !== speller;
 apps.onFrame(({ d }) => {
   if (!A) return;
   if (broken) chipTooth(false);
@@ -83,14 +93,15 @@ export function lay(d = 0) {
   act = null;
   A.seal?.hide();
   row(FIRST);
-  A.bomb.visible = !showingSeal();
+  A.bomb.visible = !!apps.app && !showingSeal();
   A.star.value = 0;
   crewTo(true);
   A.chips.visible = false;
   if (showingSeal()) {
     row(0);
-    A.seal ??= seal(C, tall, soft, apps.app);
-    A.seal.show(apps.app, apps.at, d);
+    const stone = apps.app ?? sun;
+    A.seal ??= seal(C, tall, soft, stone);
+    A.seal.show(stone, apps.at, d);
     crewTo(false);
     A.crew.position.set(XM + (tall ? 0.55 : 0.69), 0.235, 1.58);
   }
