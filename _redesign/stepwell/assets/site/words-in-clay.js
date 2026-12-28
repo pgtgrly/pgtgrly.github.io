@@ -6,30 +6,11 @@ import { box, mesh } from './kit/geo.js';
 import { solid } from './kit/letters.js';
 import { afloat } from './crew.js';
 import { U } from './well.js';
-import { before, tiles as letters, spelling } from './speller.js';
+import { before, tiles as letters } from './speller.js';
 import { apps } from './apps.js';
 import { garland } from './garland.js';
 
-const clay = document.querySelector('[data-stop="clay"]');
-const title = clay?.querySelector('h2'),
-  hint = clay?.querySelector('.aside');
-const heading = title?.textContent,
-  tip = hint?.textContent;
-let words;
-function cue({ app }) {
-  words = !!spelling(app).before;
-  if (title) title.textContent = words ? heading : app ? 'A garland for ' + app.name : 'Flowers on the water';
-  if (hint)
-    hint.textContent = words
-      ? tip
-      : app
-        ? matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'Tap to scatter or gather the flowers.'
-          : 'Tap the flowers to scatter them. Watch the current bring them back together.'
-        : 'Tap the water to send out ripples.';
-}
-cue(apps);
-apps.on(cue);
+import { words } from './waterline.js';
 
 export function* clayWord({ w, r, letterMat, water, tiles }) {
   const last = letters.length - 1,

@@ -16,11 +16,18 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
-  <p class="hint aside">{{ s.hint }}</p>
+  <div class="arrival"><p class="bio">{{ t.bio }}</p>
+    <p class="hint aside">{{ s.hint }}</p></div>
 </header>
 <main id="work">
 {% for p in s.stops %}{% assign title = p.title %}{% if p.kind == 'studio' %}{% assign title = t.studio.name %}{% endif %}  <section class="stop{% unless p.kind %} season{% endunless %}" data-stop="{{ p.id }}" {% if title %}aria-labelledby="h-{{ p.id }}"{% else %}aria-label="About"{% endif %}>
-    <div class="label">{% if p.kind == 'studio' %}<img class="mark" src="/assets/site/studio-mark.svg" width="84" height="84" alt="">{% endif %}{% if title %}<h2 id="h-{{ p.id }}"{% if p.kind == 'studio' %} class="studio"{% endif %}>{{ title }}</h2>{% endif %}{% if p.kind == 'job' %}<p class="lede">{{ t.bio }}</p>{% endif %}{% if p.text %}<p class="aside{% unless p.touch %} look{% endunless %}">{{ p.text }}</p>{% endif %}
+    <div class="label">{% if p.kind == 'studio' %}<img class="mark" src="/assets/site/studio-mark.svg" width="84" height="84" alt="">{% endif %}{% if title %}<h2 id="h-{{ p.id }}"{% if p.kind == 'studio' %} class="studio"{% endif %}>{% if p.id == 'clay' %}<span data-clay>{{ title }}</span><span class="print">{{ p.plain }}</span>{% else %}{{ title }}{% endif %}</h2>{% endif %}{% if p.text %}<p class="aside{% if p.touch %} action{% else %} look{% endif %}">{{ p.text }}</p>{% endif %}
+{% if p.id == 'mob' %}      <p class="print">{{ p.plain }}</p>{% endif %}
+{% if p.id == 'sand' and site.posts.size > 5 %}{% assign earliest = site.posts | last %}
+      <p class="aside">From the archive</p>
+      <p class="landing"><a href="{{ earliest.url }}">{{ earliest.title }}</a></p>{% endif %}
+{% if p.id == 'clay' %}{% assign first_game = apps | first %}
+      <p class="landing">{% if first_game %}<a data-store href="{{ first_game.link }}">{{ first_game.name }}</a>{% else %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a>{% endif %}</p>{% endif %}
 {% if p.kind == 'studio' %}      <p class="lede">{{ t.studio.line | join: "<br> " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
@@ -31,10 +38,11 @@ layout: null
   </section>
 {% endfor %}</main>
 <footer class="stop end" data-stop="end">
-  <div class="label"><h2>{{ s.end.title }}</h2><p class="aside">{{ s.end.text }}</p>
+  <div class="label"><h2>{{ s.end.title }}</h2><p class="aside action">{{ s.end.text }}</p><p class="print">{{ s.end.plain }}</p>
     <p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p><p class="go"><a href="#top">{{ s.end.again }}</a></p></div>
 </footer>
 <p class="log" aria-hidden="true"><span data-age></span><span data-count></span></p>
+<script type="module" src="/assets/site/waterline.js"></script>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>
 </html>
