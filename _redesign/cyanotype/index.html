@@ -22,7 +22,7 @@ layout: null
   <h1 data-view>{{ t.name }}</h1>
   <div class="signature">
     <p>{{ t.bio }}</p>
-    <p class="aside live">Tap to wash a fresh print.</p>
+    <p class="aside live"><button type="button" data-tap>Tap to wash a fresh print.</button></p>
   </div>
 </header>
 <main id="garden">
@@ -52,7 +52,7 @@ layout: null
       <h2 id="h-talks">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ul class="notes">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }} <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}</ul>
-      <p class="aside live">Tap to shake the silver pods.</p>
+      <p class="aside live"><button type="button" data-tap>Tap to shake the silver pods.</button></p>
     </div>
   </section>
   <section class="stop reverse" data-stop="writing" aria-labelledby="h-writing">
@@ -61,7 +61,7 @@ layout: null
       <h2 id="h-writing">Writing</h2>
       <ol class="notes">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}</ol>
       <a href="/blog/">{{ t.say.posts }}</a>
-      <p class="aside live">Tap to open the flower.</p>
+      <p class="aside live"><button type="button" data-tap>Tap to open the flower.</button></p>
     </div>
   </section>
 </main>
@@ -71,7 +71,7 @@ layout: null
     <h2>Find me</h2>
     <ul class="contacts">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
     <p class="contacts">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the cover</a></p>
-    <p class="aside live">Tap to scatter the seeds.</p>
+    <p class="aside live"><button type="button" data-tap>Tap to scatter the seeds.</button></p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>
