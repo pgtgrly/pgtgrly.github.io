@@ -1,0 +1,79 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#garden">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop cover" data-stop="cover">
+  <nav class="top" aria-label="Site">
+    <a href="/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="signature">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to wash a fresh print.</button></p>
+  </div>
+</header>
+<main id="garden">
+  <section class="stop reverse" data-stop="studio" aria-labelledby="h-studio">
+    <div data-view></div>
+    <div class="slip">
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+      <p>{{ cast_line }}</p>
+      <div class="binding">
+        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <button class="live" data-tap type="button" data-print>Make a print</button>
+      </div>
+      {% if game %}{% include apps-start.html %}
+      {% for game in apps %}{% include app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop" data-stop="talks" aria-labelledby="h-talks">
+    <div data-view></div>
+    <div class="slip">
+      <p class="aside live"><button type="button" data-tap>Tap to shake the silver pods.</button></p>
+      <h2 id="h-talks">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="notes">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }} <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}</ul>
+    </div>
+  </section>
+  <section class="stop reverse" data-stop="writing" aria-labelledby="h-writing">
+    <div data-view></div>
+    <div class="slip">
+      <p class="aside live"><button type="button" data-tap>Tap to open the flower.</button></p>
+      <h2 id="h-writing">Writing</h2>
+      <ol class="notes">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}</ol>
+      <a href="/blog/">{{ t.say.posts }}</a>
+    </div>
+  </section>
+</main>
+<footer class="stop" data-stop="end">
+  <div data-view></div>
+  <div class="slip">
+    <h2>Find me</h2>
+    <ul class="contacts">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+    <p class="contacts">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the cover</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap to scatter the seeds.</button></p>
+  </div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>
