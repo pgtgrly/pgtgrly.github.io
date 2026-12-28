@@ -13,7 +13,10 @@ const lost = body.classList.contains('lost'),
       ? document.querySelector('.nav a[href="/blog/"]').textContent.trim().toUpperCase()
       : document.querySelector('.meta')?.textContent.match(/\b(19|20)\d\d\b/)?.[0] || '';
 const none = () => body.style.setProperty('--band', '5rem');
-if (word && (await surface(canvas, { antialias: true, stencil: true, colour: false })))
+if (
+  word &&
+  (await surface(canvas, { antialias: !root.hasAttribute('data-low-power'), stencil: true, colour: false }))
+)
   Promise.all([
     import('./cut/gl.js'),
     import('./cut/paper.js'),
@@ -21,7 +24,7 @@ if (word && (await surface(canvas, { antialias: true, stencil: true, colour: fal
     import('./kit/strokes.js'),
   ])
     .then(async ([G, { Paper }, S, { write }]) => {
-      G.open(canvas, { antialias: true, stencil: true });
+      G.open(canvas, { antialias: !root.hasAttribute('data-low-power'), stencil: true });
       canvas.addEventListener('webglcontextlost', () => {
         root.classList.remove('wired');
         none();
@@ -47,7 +50,7 @@ if (word && (await surface(canvas, { antialias: true, stencil: true, colour: fal
       const lay = () => {
         W = canvas.clientWidth;
         H = canvas.clientHeight;
-        K = Math.min(devicePixelRatio || 1, 2);
+        K = Math.min(devicePixelRatio || 1, 2, Math.sqrt((G.soft ? 360000 : 1100000) / Math.max(1, W * H)));
         canvas.width = Math.round(W * K);
         canvas.height = Math.round(H * K);
         let s = Math.min((W * 0.88) / (T.box.w + fat), (H * 0.74) / (1 + fat));
@@ -79,7 +82,7 @@ if (word && (await surface(canvas, { antialias: true, stencil: true, colour: fal
             if (pace > 24 && res > 0.3) {
               res *= 0.84;
               n = 0;
-            } else if (pace < 13 && res < Math.min(K, 1.25)) {
+            } else if (pace < 13 && !G.soft && res < Math.min(K, 1.25)) {
               res = Math.min(res * 1.1, K, 1.25);
               n = 0;
             }
