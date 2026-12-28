@@ -59,7 +59,7 @@
   function failed(e) { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') done(); }
   function loaded() { if (!root.matches('.js, .deep, .developing')) done(); }
   function check() {
-    if (root.matches('.flat, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving')) done();
+    if (root.matches('.flat, .plain, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving')) done();
     // The canvas can refuse a context after load, even when the browser
     // has WebGL. Check again when the scene removes its starting class.
     else if (document.readyState === 'complete') loaded();
