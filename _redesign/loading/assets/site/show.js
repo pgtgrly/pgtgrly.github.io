@@ -2,9 +2,10 @@
 // Each app has an exhibit on the plinth and a model on the floor above.
 import { TAU, clamp, mix, rng, smooth } from './tube.js';
 import './things.js';
-import { tiles, game } from './words.js';
+import { list, tilesFor } from './words.js';
 import { apps } from './apps.js';
 import { stamp } from './stamp.js';
+const trays = new Map(list.map((app) => [app, tilesFor(app)]));
 export const INK = '#111215',
   IVORY = '#f4f0e6',
   ORANGE = '#ff5a1f',
@@ -154,7 +155,7 @@ export class Show {
     this.changed = still ? -1e3 : t;
   }
   light(t) {
-    if (!tiles.length || apps.app !== game) return false;
+    if (!trays.get(apps.app)?.length) return false;
     if (t - this.t0 < 22) return false;
     this.t0 = t;
     return true;
@@ -240,7 +241,8 @@ export class Show {
     fetch(y, x + 1.61 - 0.38 * (1 - u), h - 0.34, 0.34, 0.58, 0.55 + 0.12 * Math.sin(t), t, 1 - u);
   }
   paint(y, t, p) {
-    if (!tiles.length || apps.app !== game) return this.exhibit(y, t, apps.app);
+    const tiles = trays.get(apps.app);
+    if (!tiles?.length) return this.exhibit(y, t, apps.app);
     const W = this.W,
       s = (this.s = t - this.t0),
       on = s >= 0 && s < 22,
@@ -268,7 +270,7 @@ export class Show {
       { rx: 1.57, em: 0.08 },
     );
     y.ball(bx, by, z, R * 2, INK, { gl: 0.55 });
-    y.at(bx, cy, z + R, 0, 1, (q) => stamp(q, game, -0.015, 0.38, IVORY, t - this.changed));
+    y.at(bx, cy, z + R, 0, 1, (q) => stamp(q, apps.app, -0.015, 0.38, IVORY, t - this.changed));
     const hl = [
       [-0.74, 0.26],
       [-0.66, 0.44],

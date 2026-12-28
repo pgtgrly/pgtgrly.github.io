@@ -358,7 +358,7 @@ button {
   .js #studio .apps-nav {
     margin-top: 0;
   }
-  .js #studio [data-featured] {
+  .js #studio [data-speller] {
     margin-top: 0;
   }
   .words h3 {
@@ -514,7 +514,7 @@ html.filling:not(.js) .front .bar {
   .js #studio .words p + p {
     margin-top: 0;
   }
-  .js #studio [data-featured] {
+  .js #studio [data-speller] {
     margin-top: 0;
   }
 }
