@@ -4,7 +4,7 @@
 import { clamp, mix, rng } from '../kit/shape.js';
 import { apps } from '../apps.js';
 import { calm } from '../page.js';
-import { spelling } from '../words.js';
+import { speller, spelling } from '../words.js';
 import { INK } from '../inks.js';
 import { ROW, ground } from '../place/ground.js';
 import { BLOCK, MARK, block, mark } from '../place/hill.js';
@@ -19,12 +19,18 @@ const FUSE = 1.9;
 const LONGER = 16; // how long the longer word stays
 const TYPES = 0.42; // the compositor types a new face from the top
 
+// A little paper boat for the pair to print on an empty hill.
+const boat = {
+  motion: 'pour',
+  mark: 'M4 54L50 70 96 54 77 87H23Z' + 'M15 53L46 10V63Z' + 'M52 16L86 53 52 63Z',
+};
+
 export function hill(w) {
   const { place, type } = w;
   const r = rng(8);
   const marks = new Map();
   let blocks = [];
-  let app = apps.app;
+  let app = apps.app ?? boat;
   let shown = 1; // how much of the mark is there
   let turn = 1;
   let size = 1;
@@ -33,7 +39,7 @@ export function hill(w) {
   let long = false;
   let back = 0;
 
-  const first = apps.list[0],
+  const first = speller,
     letters = spelling(first),
     empty = spelling(null);
   const word = () => (app === first ? letters : empty);

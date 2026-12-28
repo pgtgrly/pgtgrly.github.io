@@ -157,7 +157,6 @@ async function begin() {
       w.run(1);
     });
   const button = () => {
-    fuse.hidden = !apps.app;
     fuse.textContent = w.place.bang.g.visible
       ? calm && w.hill.grown
         ? 'Start again'

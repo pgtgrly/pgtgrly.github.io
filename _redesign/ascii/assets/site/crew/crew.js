@@ -2,7 +2,7 @@
 // The studio's two characters at work. The robot types the place: at a table, on a ladder, and what he has not typed he fishes
 // out of the sea. The dog runs ahead of you with a letter in his mouth, because one of the words is not finished yet.
 import { clamp, mix } from '../kit/shape.js';
-import { cast, game, spelling } from '../words.js';
+import { cast, game, spelling } from '../speller.js';
 import { apps } from '../apps.js';
 import { INK } from '../inks.js';
 import { ROW, JETTY, ground } from '../place/ground.js';
@@ -196,7 +196,7 @@ export function crew(w) {
       ACTS[where](bot.group, dt);
       bot.tick(dt);
       dog.tick(dt);
-      if (carried) carried.visible = !(w.hill.since < 16) && apps.at === 0;
+      if (carried) carried.visible = !(w.hill.since < 16) && apps.app === game;
     },
     draw() {
       const g = dog.group;
