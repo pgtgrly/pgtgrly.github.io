@@ -21,7 +21,7 @@ import {
 import { Limbs, person } from './kit/life.js';
 import { BRAND, bomb } from './kit/studio.js';
 import { write, ink } from './kit/strokes.js';
-import { before, after, guest } from './words.js';
+import { before, after, guest } from './speller.js';
 import { Signal } from './signal.js';
 import { Crew } from './crew.js';
 
@@ -615,7 +615,11 @@ export class Ship {
       n = 1100,
       m = Math.round((n * D) / W),
       r = rng(8),
-      tex = drawn(n, m, (c) => {
+      // The chart is just the parchment and its border. Its
+      // lettering is separate HTML at the full display resolution.
+      px = this.w.phone ? 800 : n,
+      tex = drawn(px, Math.round((m * px) / n), (c, xres, yres) => {
+        c.scale(xres / n, yres / m);
         c.fillStyle = '#e9d6a8';
         c.fillRect(0, 0, n, m);
         for (let i = 0; i < 900; i++) {

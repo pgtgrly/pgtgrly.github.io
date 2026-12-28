@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sky over the spores. The clouds are real volumes, marched through once for each sea and kept as a wide picture of light, shade and cover; the moon is a solid ball with ground on it.
 import * as T from './kit/three.min.js';
+import { bake } from './prepare.js';
 import { GLSL } from './kit/look.js';
 import { rng, mix } from './kit/shape.js';
 
@@ -146,7 +147,8 @@ export class Sky {
       minFilter: T.LinearMipmapLinearFilter,
       generateMipmaps: true,
     }));
-    look.blit(
+    bake(
+      look,
       look.mat(
         GLSL.TILE +
           'void main(){vec2 p=vUv;float a=tf(p,5.),b=0.,k=.5,n=4.;for(int i=0;i<5;i++){b+=k*abs(tn(p*n,n)*2.-1.);n*=2.;k*=.5;}float c=tf(p+vec2(.08*a,0.),9.);gl_FragColor=vec4(smoothstep(.12,.86,a),clamp(b*1.2,0.,1.),smoothstep(.2,.8,c),h21(gl_FragCoord.xy));}',
@@ -182,12 +184,14 @@ export class Sky {
         generateMipmaps: true,
       });
     b.texture.anisotropy = 4;
-    look.blit(look.mat(LUNA, { tN }), a);
-    look.blit(look.mat(LUNN(n), { t: { value: a.texture } }), b);
+    bake(look, look.mat(LUNA, { tN }), a);
+    bake(look, look.mat(LUNN(n), { t: { value: a.texture } }), b);
     look.r.setRenderTarget(null);
     a.dispose();
     U.tM.value = b.texture;
-    this.size = few ? [720, 280] : w.phone ? [1280, 640] : [2048, 800];
+    // Keep the five skies ready when scrolling backwards. Use
+    // smaller pictures for a phone, retaining the full march depth.
+    this.size = few ? [720, 280] : w.phone ? [1088, 544] : [2048, 800];
   }
   // march one sky, a few tiles at a time. dir is where its sun stands
   *make(i, dir) {

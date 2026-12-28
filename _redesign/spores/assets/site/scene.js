@@ -16,7 +16,7 @@ import { Answers, Runs, pod } from './grow.js';
 import { Sound } from './sound/sound.js';
 import { plan as tune } from './tune.js';
 import { apps } from './apps.js';
-import { tiles } from './words.js';
+import { speller, tiles } from './speller.js';
 
 const F = Math.floor,
   $ = (s) => document.querySelector(s),
@@ -1001,7 +1001,7 @@ function controls(w) {
   const ship = w.ship,
     button = $('.fire');
   const hoist = ({ app }, starting = false) => {
-    const signal = !app ? anchor : !tiles.length || app !== apps.list[0] ? app : null;
+    const signal = !app ? anchor : app !== speller ? app : null;
     if (ship.bunting) ship.bunting.visible = !signal;
     // Stop a launched round at once, even halfway through a fuse.
     if (w.cannon) {
@@ -1025,7 +1025,7 @@ function controls(w) {
     if (!starting && w.still) w.run(0);
   };
   apps.onFrame(hoist);
-  if (apps.at || !tiles.length) hoist({ app: apps.app }, true);
+  if (!apps.app || apps.app !== speller) hoist({ app: apps.app }, true);
 
   w.fire = () => {
     if (ship.signal.sail.visible) {
