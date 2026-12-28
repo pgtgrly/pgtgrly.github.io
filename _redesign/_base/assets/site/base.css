@@ -581,6 +581,8 @@ html[data-starting] .exits.exits.exits button {
 #first-view .first-links a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   padding: 0.2rem 0;
   color: inherit;
   min-height: 44px;
