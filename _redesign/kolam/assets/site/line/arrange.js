@@ -30,7 +30,9 @@ export function base(W, H, tall) {
     M: !tall ? 11 : FH > 19 ? 9 : 7,
   };
 }
-const words = (o) => 4.7 - o.mx * 0.54; // where the studio's words begin, beside the two of them
+// Leave a full line of selector buttons beside the two of them. The same
+// left edge sizes the little yard in which Botch and Fetch stand.
+const words = (o) => Math.min(4.7 - o.mx * 0.54, o.mx - 0.65 - Math.min(294, o.W * 0.55) / o.p);
 // how wide the words may be at each stop
 export function widths(o) {
   const { mx, FW, W, p, flat, tall, slim } = o;
