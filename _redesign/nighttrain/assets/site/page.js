@@ -31,6 +31,7 @@ export class Page {
         li.addEventListener('focusout', () => this.#say('point', -1, name));
       });
     document.addEventListener('focusin', (e) => {
+      if (!e.target.matches(':focus-visible')) return;
       const stop = e.target.closest('.stop');
       if (stop && this.stops[this.i] !== stop) stop.scrollIntoView({ behavior: 'instant' });
     });
