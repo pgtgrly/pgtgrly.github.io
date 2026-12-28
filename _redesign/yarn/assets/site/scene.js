@@ -52,7 +52,7 @@ import {
 } from './stage.js';
 import { make, lay } from './knits.js';
 import { RN, rope, tag, lastAt, pullOn, ballOff, ballP } from './strand.js';
-import { BM, boom, studio, MO, darnIt, eatOne, mothy } from './studio.js';
+import { BM, boom, studio, patterns, pattern, MO, darnIt, eatOne, mothy } from './studio.js';
 import { needles, hatty, things, rolling, K9, cat } from './kitten.js';
 
 /* the way the ball goes. Between two places it draws something with its thread */
@@ -228,7 +228,12 @@ function words3d() {
     if (Math.abs(o - m.o) > 0.004 || o < 0.01 !== m.o < 0.01) {
       m.o = o;
       m.e.style.setProperty('--o', o.toFixed(3));
-      m.e.style.pointerEvents = o < 0.5 || Math.abs(state.u - m.i) > 0.4 ? 'none' : '';
+    }
+    const away = o < 0.5 || Math.abs(state.u - m.i) > 0.4;
+    if (away !== m.away) {
+      m.away = away;
+      m.e.style.pointerEvents = away ? 'none' : '';
+      m.e.toggleAttribute('data-away', away);
     }
     if (o > 0.01) {
       const t = m3(m.e, m.qd, m.w0, m.h0);
@@ -284,7 +289,8 @@ function tick(dt, blind) {
       pullOn(dt);
       hatty(dt);
     }
-    if (Math.abs(state.u - 2) < 0.75) studio(dt, 1 - smooth(0.5, 0.7, Math.abs(state.u - 2)));
+    if (BM.knit?.current) pattern(dt, Math.abs(state.u - 2) < 0.75);
+    else if (Math.abs(state.u - 2) < 0.75) studio(dt, 1 - smooth(0.5, 0.7, Math.abs(state.u - 2)));
     else {
       G.hook.visible = false;
       if (Math.abs(state.u - 2) > 0.9) {
@@ -383,7 +389,7 @@ function touch(x, y) {
     A.copy(G.bomb.home);
     A.y += 3 * G.bomb.s;
     if (near(x, y, A, 4.4 * G.bomb.s * px)) return 'bomb';
-    for (const t of G.tiles) if (near(x, y, t.home, 2.2 * t.s * px)) return t;
+    for (const t of G.tiles) if (near(x, y, t.home, 2.2 * t.s * px)) return BM.knit?.current ? 'bomb' : t;
     A.copy(G.crew.home);
     A.y += 2 * G.crew.s;
     if (near(x, y, A, 2.2 * G.crew.s * px)) return 'crew';
@@ -576,6 +582,15 @@ const frame = (now) => {
 };
 let queued = 0,
   settle = 0;
+// No loose thread is settling here. A single picture is enough.
+// On software rendering, let the new caption reach the screen before
+// submitting the newly knitted pattern. Quick taps share that redraw.
+export function showPattern(painted) {
+  cancelAnimationFrame(queued);
+  clearTimeout(settle);
+  if (soft && !pinned && !painted) queued = requestAnimationFrame(() => tick(0.016));
+  else tick(0.016);
+}
 export const later = () => {
   cancelAnimationFrame(queued);
   queued = requestAnimationFrame(() => tick(0.016));
@@ -587,6 +602,7 @@ export const later = () => {
 const done = () => {
   lay();
   homeOf();
+  if (!band) patterns(scene);
   state.built = true;
   state.ready = true;
   if (!band) {
