@@ -123,6 +123,7 @@ html:not(.lit, .developing) .live {
 }
 .lit .line h1 {
   color: transparent;
+  forced-color-adjust: none;
   user-select: none;
 }
 .start,
