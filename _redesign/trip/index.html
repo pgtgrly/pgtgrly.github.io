@@ -7,14 +7,13 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 </head>
 <body class="front">
 <a class="skip" href="#job">Skip to the words</a>
 {% include exits.html %}
 <canvas class="stage" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-<div class="knobs live"><button type="button" data-calm aria-pressed="false">Calm it down</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<div class="signals"><nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="brief">Studio</span></a></nav>
+<div class="knobs live"><button type="button" data-calm aria-pressed="false">Calm it down</button><button type="button" data-sound aria-pressed="false">Sound on</button></div></div>
 <header class="act" id="top"><div class="leaf one"><h1><img src="/assets/site/name.svg" alt="" width="1240" height="424"><span class="vh">{{ t.name }}</span></h1><p class="big">{{ t.bio }}</p><p class="live how aside">Scroll further into the room, or tap the wallpaper to make it ripple.</p></div></header>
 <main>
   <section class="act" id="job" aria-label="The day job"><div class="leaf two"><p class="huge">{{ t.job }}</p><p class="live aside look">The floor is still wood. Mostly.</p></div></section>

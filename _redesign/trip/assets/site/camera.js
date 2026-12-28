@@ -31,6 +31,10 @@ export const VIEW = [
     p: [[0.02, 1.46, 3.0], [0.02, 1.46, -2.4], 76, 0, 0.235],
   },
 ];
+// Slide the eye to the open side of a smaller room. The studio has a
+// wider offset so there is always space between the card and the TV.
+const seats = [0.55, 0.51, -0.512, 0.627, -0.508, 0.55];
+const lift = [-0.181, -0.103, -0.095, -0.058, -0.125, -0.158];
 export const P0 = V(),
   P1 = V(),
   L0 = V(),
@@ -53,6 +57,10 @@ export function aim() {
     fov = (2 * Math.atan((Math.tan((fov * Math.PI) / 360) * 1.55) / wide) * 180) / Math.PI;
   if (tall && wide < 0.46)
     fov = (2 * Math.atan((Math.tan((fov * Math.PI) / 360) * 0.46) / wide) * 180) / Math.PI;
+  if (state.side && (i === 0 || j === LAST)) {
+    const k = (i === 0 ? 1 - e : e) * Math.max(0, 2.56 / wide - 1);
+    fov = (360 / Math.PI) * Math.atan(Math.tan((fov * Math.PI) / 360) * (1 + k));
+  }
   P0.x += lean[0] * 0.1;
   P0.y += lean[1] * 0.05;
   if (i === 4) P0.z -= 1.2 * Math.sin(Math.PI * smooth(0, 1, state.u - 4)) * (1 - state.calmK);
@@ -66,8 +74,8 @@ export function aim() {
   cam.position.copy(P0);
   cam.up.set(0, 1, 0);
   cam.lookAt(L0);
-  const sx = n(a[3], b[3]) * state.W * 0.5,
-    sy = n(a[4], b[4]) * state.H;
+  const sx = (state.side ? n(seats[i], seats[j]) : n(a[3], b[3])) * state.W * 0.5,
+    sy = (state.side ? n(lift[i], lift[j]) : n(a[4], b[4])) * state.H;
   cam.setViewOffset(state.W, state.H, -sx, sy, state.W, state.H);
   cam.updateMatrixWorld();
   U.uEye.value.copy(cam.position);
