@@ -30,16 +30,16 @@ layout: null
       <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
       <p>{{ cast_line }}</p>
       <p class="lk"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      <p class="do"><button type="button" data-do="call">Call {{ cast.dog }}</button>{% if game_later %}<button type="button" data-do="fuse" data-featured>Light the fuse</button>{% endif %}</p>
+      <p class="do"><button type="button" data-do="call">Call {{ cast.dog }}</button>{% if spell_later %}<button type="button" data-do="fuse" data-speller>Light the fuse</button>{% endif %}</p>
       <p class="said" role="status"></p>
-      <p class="aside">Tap the figures to greet them.{% if game_later %}<span data-featured> Tap the fuse to light it.</span>{% endif %}</p>
+      <p class="aside">Tap the figures to greet them.{% if spell_later %}<span data-speller> Tap the fuse to light it.</span>{% endif %}</p>
     </div>
     <div class="view">
       <i class="pool" data-cloth="2"></i>
       <i class="stand" data-glass="robot"></i><i class="stand" data-glass="tumbler" data-gain="1.5"></i><i class="stand" data-glass="dog"></i>
       <i class="glow" data-word="studio" data-gain=".40"></i>
       <button type="button" data-who="robot" aria-label="Say hello to {{ cast.robot }}"></button><button type="button" data-who="dog" aria-label="Call {{ cast.dog }}"></button>
-      <img class="mark" data-featured src="/assets/site/studio-mark.svg" width="120" height="120" alt="">{% include pair.html %}{% if game_later %}<p class="letters" aria-hidden="true" data-featured>{{ game_later }}</p>{% endif %}
+      <img class="mark" data-speller src="/assets/site/studio-mark.svg" width="120" height="120" alt="">{% include pair.html %}{% if spell_later %}<p class="letters" aria-hidden="true" data-speller>{{ spell_later }}</p>{% endif %}
     </div>
     {% if game %}<div class="say game">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} {{ game.when }}.</p>

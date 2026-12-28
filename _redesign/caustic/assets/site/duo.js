@@ -3,7 +3,6 @@
 // mark, comes when he is called, and runs along the edge of the pool to drive the letters back together.
 import { clamp, mix, rng, smooth } from './kit/shape.js';
 import { still } from './page.js';
-import { apps } from './apps.js';
 
 const r = rng(11),
   FLOOR = 0.475, // on the box of the light, in shares of its height
@@ -182,6 +181,6 @@ export class Duo {
     this.run = null;
     this.way = 0;
     this.left.dog = 2.4;
-    if (apps.at === 0 && this.w.studio.burst) this.w.sound.play('happy', { gain: 0.6 });
+    if (this.w.studio.burst) this.w.sound.play('happy', { gain: 0.6 });
   }
 }

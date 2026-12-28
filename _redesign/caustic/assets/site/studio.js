@@ -93,7 +93,7 @@ export class Studio {
   /* ---- what can happen ---- */
   light() {
     this.itself = 0;
-    if (!this.letters || this.fuse > 0 || this.later > 0 || apps.at > 0) return;
+    if (!this.letters || this.fuse > 0 || this.later > 0 || this.app !== apps.app) return;
     if (still) {
       this.burst = !this.burst;
       this.#tell();
@@ -147,7 +147,7 @@ export class Studio {
   advance(dt) {
     const { w } = this,
       here = w.to?.g === this.spot;
-    if (this.itself > 0 && here && w.s >= 1 && !still && !pinned && apps.at === 0 && this.app) {
+    if (this.itself > 0 && here && w.s >= 1 && !still && !pinned && this.letters) {
       this.itself -= dt;
       if (this.itself <= 0) this.light();
     }
