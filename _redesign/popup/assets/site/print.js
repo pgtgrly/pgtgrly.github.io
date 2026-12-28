@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words, printed on the pages where the browser puts them.
 import { drawMark } from './kit/studio.js';
-import { before } from './words.js';
+import { speller } from './words.js';
 import { apps } from './apps.js';
 import { draw } from './marks.js';
 import { still } from './page.js';
@@ -13,10 +13,11 @@ import { pops } from './place.js';
 import { unit } from './view.js';
 import { share, unfold } from './more.js';
 
-// words that are not to be seen now: those of the other apps, and what belongs to the featured one alone
+// words that are not to be seen now: those of the other apps, and what belongs to the word game alone
 const away = (el) =>
   el.closest('.one-by-one .app:not([data-on])') ||
-  (document.documentElement.hasAttribute('data-other-app') && el.closest('[data-featured]'));
+  (apps.app !== speller && el.closest('[data-speller]')) ||
+  (apps.app === speller && el.closest('.crest-action'));
 
 // the way from one app to the next: two arrows, and a dot for each
 function arrows(x, el, base) {
@@ -79,7 +80,7 @@ function words(x, el) {
         L = cut > 0 ? [T1.slice(0, cut), T1.slice(cut + 1)] : [T1],
         x0 = X + H * 1.14,
         wide = b.width - H * 1.14;
-      if (apps.app && (apps.at || !before)) {
+      if (apps.app && apps.app !== speller) {
         x.fillStyle = '#ffd465';
         draw(x, apps.app, X + H / 2, Y + H / 2, H);
       } else drawMark(x, X + H / 2, Y + H / 2, H);

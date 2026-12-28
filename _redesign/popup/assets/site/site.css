@@ -717,12 +717,12 @@ html:not(.lit) .sound {
     margin-top: 26px;
   }
 }
-html:not([data-other-app]) .crest-action {
+html[data-showing-speller] .crest-action {
   display: none;
 }
 /* Replacement actions occupy one row, so a second tap always finds the
    same arrow even when the studio's wheel has come up. */
-html[data-other-app] .s-studio [data-featured] {
+html:not([data-showing-speller]) .s-studio [data-speller] {
   display: none;
 }
 .js .s-studio .r > p {

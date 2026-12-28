@@ -4,7 +4,7 @@ import { V } from './kit/geo.js';
 import { still } from './page.js';
 import { smooth } from './kit/shape.js';
 import { apps } from './apps.js';
-import { before, game, guest, tiles } from './words.js';
+import { game, guest, tiles } from './speller.js';
 import { Pop, PI, sp, spring } from './pop.js';
 import { bomb } from './bomb.js';
 import { Blast, crumbs } from './blast.js';
@@ -58,7 +58,7 @@ export function studio(w) {
     [zBomb, K] = at.bomb,
     gone = [sp(), sp(), sp()], // the ice and all that is on it: how far it is under the page
     under = (i) => gone[i].x;
-  Object.assign(p, { state: 'whole', when: 0, hot: 0, home: () => !apps.app || (!apps.at && !!before) });
+  Object.assign(p, { state: 'whole', when: 0, hot: 0, home: () => !apps.app || apps.app === game });
 
   p.each((f, dt) => {
     // the ice goes first at the front; it comes back from the back
