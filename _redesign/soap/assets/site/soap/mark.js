@@ -2,7 +2,7 @@
 // An app's own sign, bent from one wire and dipped. It is what Fetch comes up with.
 import * as T from '../kit/three.min.js';
 import { V, at, ball, join, paint, pipe } from '../kit/geo.js';
-import { draw, loops } from '../marks.js';
+import { draw, loops, outline } from '../marks.js';
 import { back, front, still, H0, u, uSoap, views } from './stage.js';
 import { FILM, ROOM, THREAD } from './optics.js';
 import { NOISE } from './noise.js';
@@ -102,16 +102,17 @@ void main(){float d=texture2D(uEdge,v).r-.5;if(d>0.)discard;vec3 V=normalize(cam
     this.turnAt = performance.now();
     this.dir = d;
     const m = this.film.material.uniforms;
-    if (!this.bent.has(app.mark)) {
+    const shape = outline(app);
+    if (!this.bent.has(shape)) {
       if (this.bent.size === 3) {
         const [key, old] = this.bent.entries().next().value;
         this.bent.delete(key);
         old.steel.dispose();
         old.edge.dispose();
       }
-      this.bent.set(app.mark, this.shape(app));
+      this.bent.set(shape, this.shape(app));
     }
-    const { steel, edge } = this.bent.get(app.mark);
+    const { steel, edge } = this.bent.get(shape);
     this.steel.geometry = steel;
     m.uEdge.value = edge;
     m.uHue.value = { attract: 0.26, pour: 0.74, orbit: 1.17 }[app.motion] ?? 0.88;
