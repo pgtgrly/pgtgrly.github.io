@@ -2,6 +2,7 @@
 // A hand-tooled roundel. Paint the coloured ink and the relief for the leaf
 // together. One small pair of textures serves every coat of arms.
 import { apps } from './apps.js';
+import { outline } from './marks.js';
 import { spelling } from './words.js';
 import { Sheet, TAU } from './pen.js';
 import { state } from './state.js';
@@ -56,7 +57,7 @@ export function badge() {
       }
     }
     // The holes and inlaid details of the emblem follow the app's own path.
-    const shield = app.mark || 'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z';
+    const shield = outline(app);
     s.at(52, 52, 1.52, 0, () => {
       s.line(shield, 'ink', 6);
       s.line(shield, 'white', 2.5);

@@ -46,7 +46,7 @@ export const workshop = {
           const scale = k * (side ? 0.68 : 1);
           const x = tx + side * 1.53 * k,
             y = ty + k * (side ? -0.035 : -0.32);
-          const it = q.put(['pendant', app.mark || '', app.motion || '', !!side], x, y, {
+          const it = q.put(['pendant', app.mark || app.slug, app.motion || '', !!side], x, y, {
             s: scale * q.on,
             flip: side < 0,
           });

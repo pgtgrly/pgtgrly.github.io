@@ -36,7 +36,7 @@ export const shops = {
     // Give each building enough paint for its turn at the front.
     place.windows = apps.map((app, i) => {
       const sheet = s(1.18, 'the shop of ' + app.slug);
-      const stall = sheet.put(['shop', i, app.mark, app.word, app.guest, app.motion], 0, ground, {
+      const stall = sheet.put(['shop', i, app.mark || app.slug, app.word, app.guest, app.motion], 0, ground, {
         s: tall ? 1.06 : 1.28,
         most: 0.4,
         shop: i,

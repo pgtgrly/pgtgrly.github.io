@@ -4,6 +4,7 @@ import { surface } from './surface.js';
 import { loaded } from './faces.js';
 import { paper } from './paper.js';
 import { apps } from './apps.js';
+import { outline } from './marks.js';
 
 const root = document.documentElement;
 const asked = new URLSearchParams(location.search);
@@ -21,7 +22,7 @@ function proofs() {
   });
   const print = ({ app }) => {
     if (!app || app.spell?.length) return;
-    for (const p of paths) p.setAttribute('d', app.mark || 'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z');
+    for (const p of paths) p.setAttribute('d', outline(app));
   };
   print(apps);
   apps.on(print);

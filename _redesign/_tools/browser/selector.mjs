@@ -264,6 +264,29 @@ try {
       true,
     ],
   );
+  // Apps without artwork should still have a picture of their own.
+  // Keep it when their order or translated display names change.
+  assert.equal(
+    await p.evaluate(async () => {
+      const { loops, dots, outline } = await import('./marks.js');
+      const list = Array.from({ length: 12 }, (_, i) => ({ slug: 'sample-' + i }));
+      const paths = list.map(outline);
+      const mark = 'M10 10H90V90H10Z';
+      return (
+        new Set(paths).size === list.length &&
+        outline({ ...list[0], mark }) === mark &&
+        list.every(
+          (app, i) =>
+            paths[i] === outline({ ...app, name: 'Translated' }) &&
+            dots(app, 240).length === 240 &&
+            loops(app)
+              .flat()
+              .every(([x, y]) => Math.abs(x) <= 0.5 && Math.abs(y) <= 0.5),
+        )
+      );
+    }),
+    true,
+  );
   // A long resize history can evict an outline, but it must produce exactly the
   // same distribution when requested again, including holes in the artwork.
   assert.equal(
