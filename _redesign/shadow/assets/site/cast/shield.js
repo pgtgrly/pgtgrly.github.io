@@ -2,13 +2,12 @@
 // A round shield of black leather with an app's picture in it: the shields that heroes of these plays are carried in on.
 import { TAU } from '../kit/shape.js';
 import { DYE, piece, circle } from '../hide.js';
-import { once } from './store.js';
 import { Puppet } from '../puppet.js';
 import { loops } from '../marks.js';
 
 const { black: K, red, green, blue, gold, leaf, orange } = DYE,
   R = 230, // the shield, across half
-  MARK = 262, // the picture on it, across
+  MARK = 326, // the picture on it, across
   RINGS = [red, green, orange, blue];
 
 const inside = (P, x, y) => {
@@ -41,14 +40,18 @@ const cutShield = (app, n) =>
     H.line(circle(0, 0, R - 60, 80), 5, true, leaf);
     // the picture: pale hide let into the black, with the edge of every shape stitched
     const shapes = loops(app, 2.4).map((P) => P.map(([x, y]) => [x * MARK, -y * MARK])),
-      filled = (x, y) => shapes.reduce((odd, P) => odd !== inside(P, x, y), false),
+      filled = (x, y) => {
+        let odd = false;
+        for (const p of shapes) if (inside(p, x, y)) odd = !odd;
+        return odd;
+      },
       c = H.c;
     c.beginPath();
     for (const P of shapes) {
       P.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
       c.closePath();
     }
-    c.fillStyle = '#ffdf9c';
+    c.fillStyle = { attract: '#ffb468', orbit: '#ffe2c8', pour: '#bdfcde' }[app.motion] ?? '#ffdf9c';
     c.fill('evenodd');
     for (const P of shapes)
       H.line(P, 7, true, gold).line(P, 2.4, true, '#7a2408').row(P, 9.5, 'dot', 1.7, true);
@@ -58,9 +61,14 @@ const cutShield = (app, n) =>
     for (let y = -R; y < R; y += gap * 0.866, j++)
       for (let x = -R + ((j % 2) * gap) / 2; x < R; x += gap) {
         if (Math.hypot(x, y) > R - 68) continue;
-        const near = [0, 1, 2, 3].map((k) => filled(x + [8, -8, 0, 0][k], y + [0, 0, 8, -8][k])),
-          here = filled(x, y);
-        if (near.some((v) => v !== here)) continue;
+        const here = filled(x, y);
+        if (
+          here !== filled(x + 8, y) ||
+          here !== filled(x - 8, y) ||
+          here !== filled(x, y + 8) ||
+          here !== filled(x, y - 8)
+        )
+          continue;
         if (here)
           H.punch(
             x,
@@ -78,10 +86,7 @@ const cutShield = (app, n) =>
 /** One shield for one app. n is its place in the list, and picks the dye of the ring. */
 export function shield(app, n) {
   const p = new Puppet({ d: 0.16, tilt: 0.0006 });
-  p.add(
-    'a',
-    once('shield ' + n, () => cutShield(app, n)),
-  );
+  p.add('a', cutShield(app, n));
   p.rod('a', [-70, -R + 6], 900, 0.04).rod('a', [70, -R + 6], 900, -0.04);
   p.grab = false;
   return p;

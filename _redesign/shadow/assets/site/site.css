@@ -417,3 +417,77 @@ html:not(.lit) .moves {
     margin-top: 0.45rem;
   }
 }
+
+[data-act='studio'] .cast {
+  margin-top: 0.58rem;
+}
+[data-act='studio'] .apps-nav {
+  flex-wrap: wrap;
+}
+[data-act='studio'] .apps-nav button {
+  min-width: 44px;
+  min-height: 44px;
+}
+/* Keep the studio's cast and the selected shield on the stage below the bill.
+   On a short screen, let a longer bill scroll through to uncover the players. */
+@media (max-width: 52rem) {
+  .act[data-act='studio'] .board {
+    top: min(3.8rem, calc(63svh - var(--h, 24rem)));
+    padding-block: 1rem 0.94rem;
+    --aside-gap: 0.25rem;
+    --aside-size: 0.92rem;
+  }
+  [data-act='studio'] .board h2 {
+    font-size: 1.45rem;
+    margin-bottom: 0.32rem;
+  }
+  [data-act='studio'] .board p {
+    line-height: 1.22;
+  }
+  [data-act='studio'] .board p + p {
+    margin-top: 0.22rem;
+  }
+  [data-act='studio'] .board .lede {
+    font-size: 1.08rem;
+  }
+  [data-act='studio'] .board .lede br {
+    display: none;
+  }
+  [data-act='studio'] .cast {
+    display: flex;
+    align-items: center;
+    gap: 0.76rem;
+    margin-top: 0.3rem;
+  }
+  [data-act='studio'] .cast p:last-child {
+    flex: none;
+    max-width: 45%;
+    margin: 0;
+  }
+  [data-act='studio'] .board h3 {
+    margin-top: 0.34rem;
+    padding-top: 0.32rem;
+  }
+  [data-act='studio'] .apps-nav {
+    margin-top: 0.09rem;
+  }
+}
+@media (max-width: 52rem) and (max-height: 720px) {
+  .act[data-act='studio'] .board {
+    padding: 0.92rem 1.02rem 0.8rem;
+    --aside-size: 0.885rem;
+    --aside-gap: 0;
+  }
+  [data-act='studio'] .board p {
+    font-size: 0.94rem;
+  }
+  [data-act='studio'] .board h2 {
+    font-size: 1.3rem;
+  }
+  [data-act='studio'] .board .lede {
+    font-size: 1rem;
+  }
+  [data-act='studio'] .board h3 {
+    font-size: 1.12rem;
+  }
+}

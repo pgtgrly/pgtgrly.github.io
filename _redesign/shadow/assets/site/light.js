@@ -76,12 +76,14 @@ export class Light {
         linked(gl, p, () => {
           if (!gl.getProgramParameter(p, gl.LINK_STATUS))
             throw gl.getShaderInfoLog(a) + gl.getShaderInfoLog(b) + gl.getProgramInfoLog(p);
-          for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+          for (let i = 0, count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < count; i++) {
             const n = gl.getActiveUniform(p, i).name;
             u[n] = gl.getUniformLocation(p, n);
           }
-          gl.deleteShader(a);
-          gl.deleteShader(b);
+          for (const shader of [a, b]) {
+            gl.detachShader(p, shader);
+            gl.deleteShader(shader);
+          }
         });
         return u;
       };
@@ -120,6 +122,7 @@ export class Light {
       c = this.canvas,
       W = Math.max(2, Math.round(w * scale)),
       H = Math.max(2, Math.round(h * scale));
+    if (this.W === W && this.H === H && c.width === W && c.height === H) return;
     if (c.width !== W || c.height !== H) {
       c.width = W;
       c.height = H;
