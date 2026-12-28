@@ -281,15 +281,18 @@ export function journey(plan) {
   }
   if (plan.tap)
     addEventListener('click', (e) => {
-      if (
-        lost ||
-        e.defaultPrevented ||
-        e.target.closest('a,button,summary,input,select,textarea,label') ||
-        getSelection()?.toString()
-      )
-        return;
+      if (lost || e.defaultPrevented) return;
       const index = stops.indexOf(e.target.closest('[data-stop]'));
-      s.act(() => plan.tap(s, e.clientX, e.clientY, index < 0 ? s.i : index));
+      const at = index < 0 ? s.i : index;
+      // A native button on a caption reaches the same action with Tab and Enter.
+      if (e.target.closest('button[data-tap]')) {
+        const f = s.frame(at);
+        s.act(() => plan.tap(s, f.x, f.top + f.y - s.scroll, at));
+        return;
+      }
+      if (e.target.closest('a,button,summary,input,select,textarea,label') || getSelection()?.toString())
+        return;
+      s.act(() => plan.tap(s, e.clientX, e.clientY, at));
     });
   apps.on(({ was, d }) => {
     if (!was || lost) return;
