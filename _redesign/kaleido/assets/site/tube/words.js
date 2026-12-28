@@ -31,8 +31,12 @@ export function wordsOf(w) {
       2 * Math.max(Math.abs(box.left - w.mid), Math.abs(box.right - w.mid)) + 20,
       2 * Math.max(Math.abs(box.top - w.my), Math.abs(box.bottom - w.my)) + 20,
     ].map(Math.ceil);
-    pen.canvas.width = Math.ceil(w.print[0] * d);
-    pen.canvas.height = Math.ceil(w.print[1] * d);
+    const width = Math.ceil(w.print[0] * d),
+      height = Math.ceil(w.print[1] * d);
+    if (pen.canvas.width !== width) pen.canvas.width = width;
+    if (pen.canvas.height !== height) pen.canvas.height = height;
+    pen.resetTransform();
+    pen.clearRect(0, 0, width, height);
     pen.setTransform(d, 0, 0, d, (w.print[0] / 2) * d, (w.print[1] / 2) * d);
   };
   // one word, with its line under it if it is a link

@@ -3,7 +3,7 @@ title: "Kaleidoscope"
 says: "Real mirrors and a cap full of jewels, cogs and letters." # both are for the page with all the worlds
 theme_color: "#050206"
 og_alt: "The view into a kaleidoscope: PRANAV GARG in gold and cut glass among loose jewels, repeated in its mirrors."
-pair: 38 # GEM and GEMSTONE: which two words its letters spell, from the list in _data/things.yml
+pair: 38 # GEM and GEMSTONE from the word game
 type: [josefin-sans.woff2, poiret-one-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 apps: spin # how one of the studio’s apps gives way to the next when the scene does not do it itself: see _base/assets/site/changes.js
 name_first: true

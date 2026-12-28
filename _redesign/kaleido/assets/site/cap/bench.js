@@ -63,14 +63,15 @@ const cv = (w = CELL) => {
 };
 export class Bench {
   constructor() {
-    const n = SIDE * CELL;
-    this.A = new Uint8Array(n * n * 4);
-    this.B = new Uint8Array(n * n * 4);
+    // One tile at a time: the finished atlas lives on the card.
+    const n = CELL * CELL;
+    this.A = new Uint8Array(n * 4);
+    this.B = new Uint8Array(n * 4);
     this.at = {};
     this.n = 0;
-    for (let i = 0; i < n * n; i++) {
-      this.A[i * 4] = this.A[i * 4 + 1] = 128;
-    }
+    this.pen = cv();
+    this.h = new Float32Array(n);
+    this.d = new Float32Array(n);
   }
   // parts: [{ draw, h: (distance in, x, y) => height, mat, col }], painted one over another. Units: the square runs from -1 to 1
   make(name, parts) {
@@ -83,13 +84,16 @@ export class Bench {
       mt = new Uint8Array(n * n),
       px = 2 / n;
     for (const p of parts) {
-      const x = cv();
-      x.translate(n / 2, n / 2);
-      x.scale(n / 2, n / 2);
+      const x = this.pen;
+      x.save();
+      x.clearRect(0, 0, n, n);
+      x.setTransform(n / 2, 0, 0, n / 2, n / 2, n / 2);
+      x.beginPath();
       x.fillStyle = x.strokeStyle = '#fff';
       p.draw(x);
+      x.restore();
       const m = x.getImageData(0, 0, n, n).data,
-        f = new Float32Array(n * n);
+        f = this.d;
       for (let i = 0; i < n * n; i++) {
         const a = m[i * 4 + 3] / 255;
         f[i] = a > 0.5 ? FAR : 0;
@@ -98,7 +102,7 @@ export class Bench {
       const cut = p.inset || 0;
       if (cut)
         for (let i = 0; i < n * n; i++) m[i * 4 + 3] = clamp((Math.sqrt(f[i]) * px - cut) / px + 0.5) * 255;
-      const h = new Float32Array(n * n),
+      const h = this.h,
         c =
           p.paint &&
           (() => {
@@ -146,14 +150,11 @@ export class Bench {
           else if (!mt[i]) mt[i] = p.mat;
         }
     }
-    const k = this.n++,
-      X = (k % SIDE) * CELL,
-      Y = ((k / SIDE) | 0) * CELL,
-      N = SIDE * CELL;
+    const k = this.n++;
     for (let y = 0; y < n; y++)
       for (let u = 0; u < n; u++) {
         const i = y * n + u,
-          o = ((Y + y) * N + X + u) * 4;
+          o = i * 4;
         this.A[o] = 128 + nx[i] * 127;
         this.A[o + 1] = 128 + ny[i] * 127;
         this.A[o + 2] = clamp(H[i]) * 255;

@@ -1,43 +1,74 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The picture of an app, laid with stones from the cap. A kaleidoscope never brings anything new: it is the same stones every time.
-import { dots } from '../marks.js';
-
-const kept = new Map();
-// n places spread evenly over the picture, from top to bottom: [x, y] around 0, 0, y down, 1 high
-function places(app, n) {
-  const key = `${app.slug} ${n}`;
-  if (kept.has(key)) return kept.get(key);
-  const sand = dots(app, 1500).map(([x, y]) => [x, -y]),
-    seats = Array.from({ length: n }, (_, i) => [...sand[Math.floor((i / n) * sand.length)]]);
-  // every grain goes to the nearest seat, every seat to the middle of its grains
-  for (let round = 0; round < 16; round++) {
-    const sums = seats.map(() => [0, 0, 0]);
-    for (const [x, y] of sand) {
-      let [best, near] = [0, Infinity];
-      seats.forEach(([a, b], i) => {
-        const d = (a - x) ** 2 + (b - y) ** 2;
-        if (d < near) [best, near] = [i, d];
-      });
-      const s = sums[best];
-      s[0] += x;
-      s[1] += y;
-      s[2]++;
-    }
-    sums.forEach(([x, y, k], i) => k && (seats[i] = [x / k, y / k]));
+// The selected emblem is cut from coloured glass, with a gold edge. Its two maps
+// share the stones' shader and lighting, so every mirror sees the same bevel.
+import { draw } from '../marks.js';
+import { Bench, CELL, M } from '../cap/bench.js';
+import { GOLD, round } from '../cap/shapes.js';
+const glass = {
+  orbit: [0.79, 0.5, 1],
+  pour: [0.08, 0.83, 1],
+  attract: [1, 0.29, 0.11],
+};
+export function enamel(g, list) {
+  if (!list.length) return null;
+  const { gl } = g,
+    shape = g.tex(CELL, CELL, { bytes: true, mips: true }),
+    coat = g.tex(CELL, CELL, { bytes: true, mips: true }),
+    cache = new Map();
+  let bench = null,
+    last;
+  function cut(app) {
+    if (cache.has(app)) return cache.get(app);
+    const mask = (x) => draw(x, app, 0, 0, 1.98);
+    bench ??= new Bench();
+    bench.n = 0;
+    bench.make('app', [
+      { draw: mask, h: round(0.076), mat: M.metal, col: GOLD },
+      {
+        draw: mask,
+        h: (d) => 0.06 + Math.min(0.16, d) * 1.36,
+        inset: 0.029,
+        mat: M.gloss,
+        col: glass[app.motion] ?? [1, 0.82, 0.43],
+      },
+    ]);
+    const pair = [bench.A.slice(), bench.B.slice()];
+    if (cache.size >= 4) cache.delete(cache.keys().next().value);
+    cache.set(app, pair);
+    return pair;
   }
-  seats.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
-  kept.set(key, seats);
-  return seats;
-}
-const hue = ([r, g, b]) => Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b);
-
-// send the stones to their places: at { x, y, size }. The ones already on their way keep the place they have
-export function lay(stones, app, at) {
-  const seats = places(app, stones.length),
-    sorted = [...stones].sort((a, b) => hue(a.col) - hue(b.col) || a.seed - b.seed),
-    apart = Math.sqrt(0.42 / stones.length) * at.size;
-  sorted.forEach((t, i) => {
-    t.home = { x: at.x + seats[i][0] * at.size, y: at.y + seats[i][1] * at.size };
-    t.size = apart * 0.62;
-  });
+  // A catalogue can contain just one app, or open on an app
+  // without tiles. Only warm the shapes the tube will actually use.
+  let next = 0;
+  const limit = Math.min(list.length, 4);
+  const prepare = () => {
+    while (next < limit && cache.has(list[next])) next++;
+    if (next >= limit) {
+      bench = null;
+      return;
+    }
+    cut(list[next++]);
+    later(prepare);
+  };
+  const later = (fn) =>
+    window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 900 }) : setTimeout(fn, 80);
+  later(prepare);
+  return {
+    shape,
+    coat,
+    choose(app) {
+      if (last === app) return;
+      last = app;
+      const [a, b] = cut(app);
+      if (next >= limit) bench = null;
+      for (const [t, bytes] of [
+        [shape, a],
+        [coat, b],
+      ]) {
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CELL, CELL, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+        g.mips(t);
+      }
+    },
+  };
 }
