@@ -53,8 +53,10 @@
   pointer-events: none;
   z-index: 1;
 }
+/* The canvas fills a screen. The path to the first caption takes
+   less room, so the next swipe leaves the introduction in view. */
 .hero {
-  min-height: 165vh;
+  min-height: 67svh;
 }
 .stop.end {
   min-height: 150svh;
@@ -445,13 +447,6 @@
   .hero h1 {
     --s: 17vw;
     padding: 0 12vw;
-  }
-  .stop {
-    min-height: 170vh;
-  }
-
-  .hero {
-    min-height: 160vh;
   }
   .label,
   .right .label {
