@@ -10,7 +10,7 @@ import READY, { TOGETHER } from './walk/school.js';
 import { LEARNED, face } from './walk/crew.js';
 import { apps } from './apps.js';
 import { Mould } from './walk/mould.js';
-import { tiles as spelt } from './words.js';
+import { speller, tiles as spelt } from './speller.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -240,10 +240,19 @@ const curves = () => {
     })
     .filter((o) => o.list.length);
 };
+// No apps yet: the two figures test a spring-launched rocket.
+const rocket = {
+  motion: 'orbit',
+  mark:
+    'M50 5Q32 16 32 42L38 64H62L68 42Q68 16 50 5Z' +
+    'M42 35A8 8 0 1 0 58 35A8 8 0 1 0 42 35Z' +
+    'M27 44Q13 53 14 76L32 64ZM73 44Q87 53 86 76L68 64Z' +
+    'M41 69Q37 77 50 95Q63 77 59 69Z',
+};
 const moulds = new Map();
 let mould = null;
 function cast(d) {
-  const app = apps.app && (apps.at || !spelt.length) ? apps.app : null;
+  const app = !apps.app ? rocket : apps.app === speller ? null : apps.app;
   mould = moulds.get(app) || null;
   if (mould) mould.reset(still, d);
   else if (app) {
