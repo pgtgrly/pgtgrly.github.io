@@ -14,7 +14,7 @@ const TAU = Math.PI * 2;
 const LEAP = 1.5; // how long a fish is in the air
 const OUT = 0.32; // how far a leaf slides out when it is pointed at, in units
 
-export function writing({ B, F, narrow, w, h, top, el, page, unit, live, says }) {
+export function writing({ B, F, narrow, w, h, top, posts, unit, live, says }) {
   const W = w + 2;
   const r = rng(31);
   const shore = narrow ? h - 5.6 : Math.max(3.4, h * 0.36);
@@ -162,9 +162,7 @@ export function writing({ B, F, narrow, w, h, top, el, page, unit, live, says })
   const spot = narrow ? [-1.6, h - 2.6] : [4.9, h - 2.0];
 
   // the book
-  const rows = [...el.querySelectorAll('[data-post]')];
-  const boxes = rows.map((li) => page(li));
-  const [a, z] = [boxes[0], boxes.at(-1)];
+  const [a, z] = [posts[0], posts.at(-1)];
   const leaves = [];
   if (a) {
     B.next(a.x, a.y - top, { depth: 0.3, late: 0.35 });
@@ -172,7 +170,7 @@ export function writing({ B, F, narrow, w, h, top, el, page, unit, live, says })
     strap(B, a.x + a.w * 0.3, z.y + z.h - top + 0.5, 0.75, 2);
     board(B, a.x, a.y - top - 0.36, a.w + 0.5, 0.5);
     board(B, a.x, z.y + z.h - top + 0.38, a.w + 0.5, 0.5);
-    boxes.forEach((b, i) => {
+    posts.forEach((b, i) => {
       const it = live({
         x: b.x,
         y: b.y - top + b.h / 2,
@@ -182,13 +180,15 @@ export function writing({ B, F, narrow, w, h, top, el, page, unit, live, says })
         tall: 1,
         draw: (brush) => leaf(brush, b.w, b.h, i + 1),
       });
-      const me = { li: rows[i], it, home: [it.x, it.y], k: 0, want: 0 };
+      const me = { li: b.li, it, home: [it.x, it.y], k: 0, want: 0 };
       const on = () => {
         if (!me.want) says('leaf', { i });
         me.want = 1;
       };
-      me.li.onfocusin = on;
-      me.li.onfocusout = () => (me.want = 0);
+      if (me.li) {
+        me.li.onfocusin = on;
+        me.li.onfocusout = () => (me.want = 0);
+      }
       leaves.push(me);
     });
   }

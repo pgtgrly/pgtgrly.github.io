@@ -23,7 +23,10 @@ const wind = { x: 0, y: 0, left: 0 };
 
 function build() {
   const box = panel.canvas.getBoundingClientRect();
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = Math.min(
+    devicePixelRatio || 1,
+    document.documentElement.hasAttribute('data-low-power') ? 1 : 2,
+  );
   unit = box.height / HIGH;
   world.empty();
   panel.size(Math.round(box.width * dpr), Math.round(box.height * dpr));

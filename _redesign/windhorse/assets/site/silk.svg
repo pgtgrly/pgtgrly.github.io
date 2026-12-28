@@ -1,0 +1,35 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240">
+  <defs>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop stop-color="#6a99bd"/>
+      <stop offset=".9" stop-color="#f1e8d4"/>
+    </linearGradient>
+    <g id="wing" fill="#e5efeb" stroke="#27457a" stroke-linejoin="round">
+      <path d="M168 54C131 59 148 24 113 31Q85 8 76 44Q39 40 58 64C44 54 22 67 0 63Q25 79 67 77C107 77 118 59 168 54Z"/>
+      <path d="M50 73Q80 80 100 60C119 42 80 27 80 55C80 68 100 66 93 50M116 49Q122 27 138 47" fill="none"/>
+    </g>
+    <pattern id="sky" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path stroke="#f0bf54" stroke-opacity=".2" d="M0 0V3"/>
+    </pattern>
+  </defs>
+  <path fill="url(#fade)" d="M0 240V76L76 3L214 132L326 68L369 97L439 85L562 120L670 42L740 82L850 11L960 105V240"/>
+  <path fill="#fdf3d6" stroke="#315793" d="M109 70L76 3L166 88L116 57L127 98L96 70M256 116L326 68L369 97L324 85L303 103L310 87M632 70L670 42L740 82L678 64L659 80L662 61M760 69L850 11L917 68L857 37L846 81L834 34"/>
+  <use href="#wing" transform="translate(195 18) scale(.82)"/><use href="#wing" transform="translate(763 70) scale(-1 1)"/>
+  <circle cx="480" cy="119" r="103" fill="#c43a20" stroke="#fcc84a" stroke-width="3"/>
+  <circle cx="480" cy="119" r="95" fill="#fabd4c" stroke="#29305c" stroke-width="1.5"/>
+  <g stroke="#20274f" stroke-width="1.6" stroke-linejoin="round" fill="#f5e8c5">
+    <path d="M448 123L435 149L406 164L391 170L389 166L422 145L435 117M507 124L535 147L550 145L575 128L579 135L553 156L538 157L504 145" fill="#a3bdcb"/>
+    <path fill="#192952" d="M450 109C429 73 389 111 371 79Q377 101 397 103C384 118 361 100 347 116C388 108 407 134 428 113L442 118M479 114C480 79 505 74 492 54Q537 51 554 84Z"/>
+    <path d="M457 104Q491 117 501 92C515 63 533 66 542 71L545 60L548 75L564 91Q564 100 555 98L533 90Q523 129 514 133L544 135L544 151L534 176L529 171L535 145L494 147L485 134Q468 134 461 129L445 151L455 164L444 188L438 186L444 166L426 148L435 129Q420 101 441 100Z"/>
+    <path fill="#254578" d="M450 101L485 105L500 98L494 128L468 137L451 127Z"/>
+    <path fill="#56ad87" stroke="#f9c344" stroke-width="3" d="M457 105L490 107L487 124L468 131L457 124Z"/>
+    <path d="M464 99L461 87L487 88L483 104" fill="#a61b36"/>
+    <path d="M461 86C443 76 477 70 460 59Q473 59 474 70Q483 64 477 52C498 72 477 72 489 86Z" fill="#f4eab6" stroke="#c6371c" stroke-width="3"/>
+    <path fill="#b51b39" d="M531 89Q511 118 521 127L516 132Q499 109 526 86M544 74L536 95L530 95L535 73M550 96L557 86L560 87L554 98"/>
+    <circle cx="546" cy="81" r="1.35" fill="#20274f"/>
+    <path stroke="#af2927" stroke-width="3" fill="none" d="M462 91C418 88 427 58 383 63C344 66 361 92 308 72"/>
+  </g>
+  <use href="#wing" transform="translate(252 133) scale(1.2)"/><use href="#wing" transform="translate(707 128) scale(-1.15 1.1)"/>
+  <path fill="url(#sky)" d="M0 0H960V240H0Z"/>
+</svg>
