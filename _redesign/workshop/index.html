@@ -7,13 +7,19 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<noscript><style>.front{background:linear-gradient(#0d1223 2.6rem,#0d122300 7rem) no-repeat,#0d1223 url(/assets/site/og.jpg) center top/min(100%,1200px) auto no-repeat}.stop:first-child{padding-top:min(52vw,40rem)}</style></noscript>
+<noscript><style>
+/* A night in the workshop, without a timer or a second copy of the words. */
+.front{--island:min(100vw,49rem)}
+.front .first::before{content:'';display:block;width:var(--island);aspect-ratio:192/86;margin:auto;background:url(/assets/site/night.svg) center/contain no-repeat;image-rendering:pixelated}
+.front .first .view{display:block;min-height:0;padding-block:1.2rem}
+.front .first .copy{margin:auto;width:min(100%,42rem);text-align:center}
+</style></noscript>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
 {% include exits.html %}
 <canvas class="night" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <main>
   <header class="stop first" id="me" tabindex="-1"><div class="view"><div class="copy">
     <h1>{{ t.name }}</h1>

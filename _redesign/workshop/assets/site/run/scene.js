@@ -21,6 +21,8 @@ import { EDGE } from './gl.js';
 import { LightMap, Switches } from './light.js';
 import { noise } from './page.js';
 
+const lowPower = document.documentElement.hasAttribute('data-low-power');
+
 const FAR = 1024;
 const CARTRIDGE = ['tttt', 'tlLt', 'tttt'];
 
@@ -50,9 +52,13 @@ export class Scene {
   // paint the whole strip for this size of window
   build() {
     const f = (this.f = frame(this.canvas));
-    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (f.vw * f.vh)));
+    const dpr = Math.min(
+      devicePixelRatio || 1,
+      lowPower ? 1 : 2,
+      Math.sqrt((lowPower ? 9e5 : 4e6) / (f.vw * f.vh)),
+    );
     [this.canvas.width, this.canvas.height] = [Math.round(f.vw * dpr), Math.round(f.vh * dpr)];
-    const w = (this.w = world(f.plan, f.H, f.tall, this.say));
+    const w = (this.w = world(f.plan, f.H, f.tall, this.say, f.k));
     w.village.cross = w.village.left + 5;
     for (const lamp of w.lamps.all) w.lamps.turn(lamp, this.awake > 0.5 && hash(lamp.i, 7) < 0.93);
     this.map = new LightMap(w.sheet.w, w.sheet.h);

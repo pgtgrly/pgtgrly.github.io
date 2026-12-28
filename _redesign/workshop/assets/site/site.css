@@ -365,7 +365,7 @@ li span {
     margin: 0;
   }
   html:not(.lit) .front .first {
-    padding-top: max(7.6rem, 52vw);
+    padding-top: 7.3rem;
   }
   html:not(.lit) .front .top {
     top: 4rem;
@@ -404,4 +404,105 @@ html.software:not(.tall) .front .copy {
 .front [style*='pointer-events: none'] .apps-nav,
 .front [style*='pointer-events: none'] .apps-nav button {
   pointer-events: none;
+}
+
+@media (min-aspect-ratio: 9/10) and (max-width: 49rem) {
+  .lit .stop .copy {
+    width: max(37vw, 14rem);
+    overflow-wrap: anywhere;
+  }
+  .lit #studio .copy {
+    width: min(17.6rem, 51vw);
+  }
+  .lit #studio .apps {
+    --app-w: 0;
+  }
+  .lit #studio .apps-nav {
+    max-width: calc(100% + 0.6rem);
+  }
+  .lit #studio .line br {
+    display: none;
+  }
+  .lit #studio .five {
+    flex-wrap: wrap;
+  }
+}
+@media (min-aspect-ratio: 9/10) and (max-height: 34rem) {
+  .lit .stop:not(.first) .view {
+    padding-block: 1.6rem;
+  }
+}
+
+.front .top .short {
+  display: none;
+}
+@media (max-width: 31rem) {
+  .front .top .short {
+    display: inline;
+  }
+  .front .top .long {
+    display: none;
+  }
+  html:not(.lit) .front h2 {
+    font-size: min(1.8rem, 8.4vw);
+  }
+}
+@media (min-width: 45.01rem) {
+  html:not(.lit) .front .first {
+    padding-top: 5rem;
+  }
+}
+
+.lit .top a {
+  text-shadow:
+    0 1px 3px #080d20,
+    0 0 6px #080d20;
+}
+.lit .front {
+  --exits-halo: 0 1px 3px #080d20, 0 0 6px #080d20;
+}
+.tall .first .view {
+  padding-top: max(var(--village), var(--ground));
+}
+@media (max-width: 44rem) {
+  .lit .front .top .short {
+    display: inline;
+  }
+  .lit .front .top .long {
+    display: none;
+  }
+  .lit:not(.tall) .top {
+    top: 0;
+    right: auto;
+    gap: 0 0.72rem;
+  }
+  .lit:not(.tall) .front {
+    --exits-top: 0;
+    --exits-gap: 0.7rem;
+  }
+}
+@media (max-height: 38rem) {
+  .lit:not(.tall) .first .view {
+    padding-top: var(--street);
+    padding-bottom: 1rem;
+  }
+  .lit:not(.tall) .first .copy {
+    width: 38vw;
+    text-shadow: 0 1px 4px #080d20;
+  }
+  .lit:not(.tall) .first .copy > * + * {
+    margin-top: 0.55rem;
+  }
+  .lit:not(.tall) .first .lede {
+    font-size: 1.09em;
+  }
+}
+
+@media (min-width: 44.01rem) and (max-height: 29rem) {
+  .lit:not(.tall) .top {
+    top: 0;
+  }
+  .lit:not(.tall) .front {
+    --exits-top: 0;
+  }
 }
