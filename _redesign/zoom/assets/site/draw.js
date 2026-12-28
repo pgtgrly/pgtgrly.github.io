@@ -7,7 +7,7 @@ import { gl, done, use, set, tri, bind } from './gpu.js';
 import { P, want, tName, tWord, vw, asp, B, plan } from './pages.js';
 import { tiles, bomb, bug, clap, beam, glint } from './board.js';
 import { words_ } from './captions.js';
-import { tiles as marks } from './words.js';
+import { tiles as marks } from './speller.js';
 
 // Keep the shader's two tile tables; while a charm is in the cloth
 // the letters have neither material nor shadow.

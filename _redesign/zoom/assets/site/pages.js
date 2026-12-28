@@ -3,7 +3,7 @@
 import { state } from './state.js';
 import * as G from './worlds.js';
 import { write, ink } from './kit/strokes.js';
-import words, { tiles as letterTiles } from './words.js';
+import words, { tiles as letterTiles } from './speller.js';
 import { root, band, pinned0, still, TAN, canvas, stops } from './zoom.js';
 import { gl, make, tex, frame } from './gpu.js';
 import { place } from './fall.js';

@@ -2,7 +2,7 @@
 // The studio’s board: its tiles, the bomb, and the letters that come in.
 import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';
-import { mixed, read, tiles as letterTiles } from './words.js';
+import { mixed, read, tiles as letterTiles } from './speller.js';
 import { calm, $, mod } from './zoom.js';
 import { tall, plan } from './pages.js';
 import { draw } from './draw.js';

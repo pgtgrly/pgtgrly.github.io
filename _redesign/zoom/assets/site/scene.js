@@ -5,7 +5,7 @@ import { clamp } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
 import { apps } from './apps.js';
 import { draw as impression } from './marks.js';
-import { tiles as letterTiles } from './words.js';
+import { speller, tiles as letterTiles } from './speller.js';
 import { root, qs, band, still, calm, N, TAN, canvas, stops, $, mod, fail } from './zoom.js';
 import { gl, par, done, bake } from './gpu.js';
 import { letters, P, W, want, vw, vh, asp, B, plan, cpu, layout, build } from './pages.js';
@@ -168,7 +168,7 @@ const LACQUER = [
 // Distance maps survive a resize. Keep a few of the most recent impressions.
 const charms = new Map();
 function makeCharm(d) {
-  const selected = apps.app && (apps.at || !letterTiles.length);
+  const selected = apps.app && apps.app !== speller;
   state.tCharm = null;
   state.tilt = state.twirl = state.flash = 0;
   const words = $('.news');
