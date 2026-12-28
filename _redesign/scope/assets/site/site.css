@@ -637,3 +637,38 @@ html[data-showing-speller] [data-speller] + [data-do='pulse'] {
   background: url('/assets/site/trace.svg') center/cover no-repeat;
   pointer-events: none;
 }
+/* The two arrows flank the same row even if the app dots wrap. */
+@media (pointer: coarse) {
+  .js .glass .apps-nav {
+    --step-width: var(--tap);
+    box-sizing: border-box;
+    /* The lit points of the two arrows sit inside their square buttons.
+       Overhang the line a little so the four lamps fit even at 360px. */
+    margin-inline: calc(-0.1 * var(--tap));
+    justify-content: center;
+    min-height: var(--step-width);
+    padding-inline: max(var(--step-width), calc(50% - 2 * var(--step-width) - 1px));
+  }
+  .js .glass .apps-nav > [data-step] {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+  }
+  .js .glass .apps-nav > [data-step='-1'] {
+    left: 0;
+  }
+  .js .glass .apps-nav > [data-step='1'] {
+    right: 0;
+  }
+  .js .glass .apps-nav > button {
+    width: var(--step-width);
+    height: var(--step-width);
+    min-width: var(--step-width);
+  }
+}
+/* Give the tilted glass a sliver of space between the two hit areas. */
+@media (min-aspect-ratio: 112/100) {
+  .js .c-studio .glass .spark {
+    margin-top: 14px;
+  }
+}
