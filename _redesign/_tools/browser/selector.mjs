@@ -59,6 +59,7 @@ try {
         const button = (kind, i) => {
           const b = document.createElement('button');
           b.setAttribute('data-' + kind, i);
+          if (kind === 'app') b.className = 'dot';
           b.textContent = i;
           nav.append(b);
         };
@@ -195,6 +196,9 @@ try {
 
   // A pending frame is cancelled on unsubscribe. Reduced motion updates in the input task.
   await p.emulateMedia({ reducedMotion: 'reduce' });
+  // The browser may apply an emulated preference on its next refresh.
+  await p.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await p.evaluate(() => new Promise(requestAnimationFrame));
   assert.equal(
     await p.evaluate(async () => {
       const { pick } = window;
@@ -317,11 +321,45 @@ try {
   await restart();
   await start(4);
   assert.equal(await p.evaluate(() => window.pick.at), 0);
+  // Windows high contrast can erase background fills. The active marker
+  // must remain distinct from every empty one after a change of app.
+  let contrast = 0;
+  for (const colorScheme of ['light', 'dark']) {
+    await p.emulateMedia({ forcedColors: 'active', colorScheme });
+    const active = await p.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => resolve(matchMedia('(forced-colors: active)').matches)),
+        ),
+    );
+    if (!active) continue;
+    contrast++;
+    assert.equal(
+      await p.evaluate(async () => {
+        await window.pick.next();
+        return [...document.querySelectorAll('.apps')].every((box) => {
+          const current = box.querySelector('.dot[aria-current]');
+          const marker = getComputedStyle(current, '::before');
+          return (
+            marker.backgroundColor === marker.borderTopColor &&
+            [...box.querySelectorAll('.dot:not([aria-current])')].every(
+              (dot) => getComputedStyle(dot, '::before').backgroundColor !== marker.backgroundColor,
+            )
+          );
+        });
+      }),
+      true,
+      'The current app stays visible in ' + colorScheme + ' high contrast',
+    );
+  }
+  if (b.browserType().name() === 'chromium') assert.equal(contrast, 2);
   assert.deepEqual(faults, []);
   console.log(
     'Selector passed in ' +
       styles +
-      ' styles, with touch, keyboard, interruption, reduced motion, resize and restart.',
+      ' styles, with touch, keyboard, interruption, reduced motion, resize and restart. High-contrast modes tested: ' +
+      contrast +
+      '.',
   );
 } finally {
   await b.close();

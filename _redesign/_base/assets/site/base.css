@@ -372,6 +372,17 @@ a {
 .apps > .apps-nav > .dot[aria-current]::before {
   background: currentColor;
 }
+/* Keep the selected app filled with the reader's own contrast colours. */
+@media (forced-colors: active) {
+  .apps > .apps-nav > .dot::before {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: ButtonFace;
+  }
+  .apps > .apps-nav > .dot[aria-current]::before {
+    background: ButtonText;
+  }
+}
 @media (pointer: coarse) {
   .apps {
     --app-size: 2.75rem;
