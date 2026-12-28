@@ -3,6 +3,8 @@
 // A post is a stretch of the same line, seen from a seat. A page that isn't there is a halt where nothing stops.
 import { draw as puppet } from './kit/mascot-flat.js';
 
+const lowPower = document.documentElement.hasAttribute('data-low-power');
+
 const box = document.querySelector('.line');
 const canvas = box?.querySelector('canvas');
 const c = canvas?.getContext('2d');
@@ -250,7 +252,15 @@ const go = () => {
 function size() {
   const w = box.clientWidth;
   if (!w || (w === W && canvas.width)) return;
-  [W, H, k] = [w, box.clientHeight, Math.min(devicePixelRatio || 1, 2)];
+  [W, H, k] = [
+    w,
+    box.clientHeight,
+    Math.min(
+      devicePixelRatio || 1,
+      lowPower ? 1 : 2,
+      Math.sqrt((lowPower ? 75e4 : 24e5) / (w * box.clientHeight)),
+    ),
+  ];
   [canvas.width, canvas.height] = [W * k, H * k];
   drops.length = 0;
   far = land();
