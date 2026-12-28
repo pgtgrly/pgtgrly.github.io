@@ -353,6 +353,24 @@ html:not(.lit) :is(.wood, .card) {
 html:not(.lit) .wood {
   margin-top: 4.2rem;
 }
+html:not(.lit) .card {
+  overflow-wrap: anywhere;
+}
+html:not(.lit) .card .apps {
+  min-width: 0;
+}
+@media (max-width: 23rem) {
+  html:not(.lit) .front {
+    --side: 0.62rem;
+  }
+  html:not(.lit) :is(.wood, .card) {
+    padding-inline: 1.38rem;
+  }
+  html:not(.lit) .card .apps-nav {
+    justify-content: center;
+    margin-inline: -0.45rem;
+  }
+}
 html:not(.lit) h1 {
   margin: 0 0 0.6rem;
   font-size: clamp(2.2rem, 9vw, 3.6rem);
