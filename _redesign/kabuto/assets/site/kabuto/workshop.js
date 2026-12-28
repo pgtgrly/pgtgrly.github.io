@@ -7,7 +7,7 @@ import { whole } from '../kit/detail.js';
 import { at, ball, box, can, join, pipe, turn, V } from '../kit/geo.js';
 import { GLYPH } from '../kit/strokes.js';
 import { loops } from '../marks.js';
-import { before, guest, tiles } from '../words.js';
+import { before, guest, tiles } from '../speller.js';
 import { botch, dog } from './crew.js';
 import { helmet, stand } from './helmet.js';
 import { mark } from './mark.js';
@@ -188,6 +188,37 @@ const chest = () => [
   ),
 ];
 
+// A folding crest guard. The lacquer changes colour where each rib catches the light.
+// Model it once, with all the gold leaf, and hinge it on the helmet behind the cut-out.
+function guard() {
+  const ribs = 16,
+    a = (i) => (i / ribs - 0.5) * 2.24,
+    point = (i, r, z) => V(Math.sin(a(i)) * r, Math.cos(a(i)) * r, z);
+  const parts = [];
+  for (let i = 0; i < ribs; i++) {
+    const p = [point(i, 24, 0), point(i, 300, 0), point(i + 1, 300, 0), point(i + 1, 24, 0)];
+    const shape = new T.Shape(p.map(({ x, y }) => new T.Vector2(x, y)));
+    parts.push(
+      lacquered(
+        new T.ExtrudeGeometry(shape, { depth: 2, bevelEnabled: false }),
+        i % 2 ? TONE.indigo : TONE.black,
+        0.33,
+      ),
+    );
+  }
+  for (let i = 0; i <= ribs; i++) {
+    const edge = i === 0 || i === ribs;
+    parts.push(
+      gilded(pipe([point(i, 22, 1), point(i, edge ? 306 : 300, 1)], edge ? 3 : 0.9, 6, 1), TONE.copper),
+    );
+  }
+  for (const r of [285, 299]) {
+    const rim = Array.from({ length: ribs + 1 }, (_, i) => point(i, r, 3));
+    parts.push(gilded(pipe(rim, r === 285 ? 1.2 : 3, 6, ribs * 2)));
+  }
+  return join(parts);
+}
+
 // an app's picture as a crest: gilt copper, thick at the rim, with the tongue that goes behind the peg of a helmet
 function crestOf(app) {
   const lines = loops(app, 2.4).map((l) => ({
@@ -257,6 +288,12 @@ export async function workshop(flame, x, apps) {
   hat.add(helmet(flame, { tone: '#241410', ear: TONE.orange, dye: (d) => fade(d), bare: true }));
   hat.position.set(HAT.x, FLOOR + STAND + 14, HAT.z);
   foot.position.set(HAT.x, FLOOR + CHEST, HAT.z);
+  const fan = apps.length > (before ? 1 : 0) ? new T.Mesh(guard(), stuff) : null;
+  if (fan) {
+    fan.position.set(0, 34, 108);
+    fan.visible = false;
+    hat.add(fan);
+  }
   const crests = apps.map((app, i) => {
     const mesh = new T.Mesh(crestOf(app), stuff),
       home = V(
@@ -265,7 +302,7 @@ export async function workshop(flame, x, apps) {
         PEGS.z,
       );
     group.add(mesh);
-    return { app, mesh, home, on: new Spring({ stiff: 46, loss: 11.5, at: i ? 0 : 1 }) };
+    return { app, mesh, home, on: new Spring({ stiff: 224, loss: 23, at: i ? 0 : 1 }) };
   });
   // the studio's mark is the sign over the bench. Its spark is a real fuse
   const { solid, spark, at: tip } = mark(SIGN.wide),
@@ -358,6 +395,7 @@ export async function workshop(flame, x, apps) {
     self,
     hat,
     crests,
+    fan,
     sign,
     star,
     mirror,

@@ -44,7 +44,8 @@ export function crowd({ usual, fine = usual, plain = usual, dark = plain }, layo
 
 const where = new T.Vector3();
 function patch(shapes, layout, rows, material) {
-  const attributes = [],
+  const count = rows.length,
+    attributes = [],
     ball = new T.Box3().setFromPoints(rows.map((r) => new T.Vector3(...r))).getBoundingSphere(new T.Sphere());
   ball.radius += SLACK;
   let first = 0;
@@ -60,13 +61,19 @@ function patch(shapes, layout, rows, material) {
         const g = new T.InstancedBufferGeometry();
         g.index = shape.index;
         for (const [name, a] of [...Object.entries(shape.attributes), ...attributes]) g.setAttribute(name, a);
-        g.instanceCount = rows.length;
+        g.instanceCount = count;
         g.boundingSphere = ball;
         made.set(shape, g);
       }
       return made.get(shape);
     };
   const mesh = new T.Mesh(dress(shapes.usual), material);
+  // Each patch can have four forms but the renderer only sees one at
+  // a time. Retire all of them together when the skirt is remade.
+  mesh.release = () => {
+    for (const g of made.values()) g.dispose();
+    made.clear();
+  };
   // before a picture is painted. dots(d): how many of them a mm is wide, so far away
   mesh.fit = (eye, dots, dark) => {
     const e = mesh.matrixWorld.elements,
