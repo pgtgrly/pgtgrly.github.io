@@ -2,7 +2,7 @@
 // The letters of the game. Those still to come are noise in their boxes: wait, and the noise settles into a letter,
 // as it does when an oscilloscope takes the average.
 import { clamp, rng } from './kit/shape.js';
-import { game, mixed, tiles } from './words.js';
+import { game, mixed, tiles } from './speller.js';
 import { P, box, line, wide } from './signal.js';
 
 export const letters = (s) =>

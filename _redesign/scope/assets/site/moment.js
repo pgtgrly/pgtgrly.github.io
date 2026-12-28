@@ -87,13 +87,15 @@ export function tick(dt, blind, real = dt) {
   if (still && blind) return;
   const base = Math.max(state.tall ? 0.021 : 0.0185, 0.95 / (tube.look.H / state.L.VH)),
     sig = mix(base, 0.13, seen.focus ** 1.4);
+  const reset = changed || still || state.freshSignal;
+  state.freshSignal = false;
   tube.expose(out, {
     sigma: sig,
     // Discharge both layers when a new channel replaces the previous signal.
-    fast: changed || still ? 0.00001 : 0.028,
-    slow: changed || still ? 0.00001 : mix(0.08, 1.5, seen.glow ** 2),
+    fast: reset ? 0.00001 : 0.028,
+    slow: reset ? 0.00001 : mix(0.08, 1.5, seen.glow ** 2),
     tail: 0.5,
-    dt,
+    dt: reset ? Math.max(dt, 0.001) : dt,
     power: 1 + state.buzz * 0.3,
   });
   told();

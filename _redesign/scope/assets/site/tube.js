@@ -12,6 +12,16 @@ export class Tube {
   constructor(canvas, { still, soft, phone, N }) {
     const look = (this.look = new Look(canvas, { still })),
       scene = (this.scene = new T.Scene());
+    Object.assign(look.lens, {
+      blur: 1.6,
+      exposure: 1.15,
+      grain: 0.035,
+      vignette: 0.55,
+      ao: [0.9, 1, 90],
+      sat: 1.04,
+      glow: 0.8,
+      low: [0.98, 1, 1.04],
+    });
     this.cam = new T.PerspectiveCamera(24, 1, 2, 120);
     this.N = N;
     this.phone = phone;
@@ -124,18 +134,7 @@ vec3 g=c*uHue*s*uTube.x*uTube.y*1.15*uGain;vec3 I=normalize(W-cameraPosition),R=
     this.u.uPh.value = this.a.texture;
   }
   draw(t) {
-    this.look.lens = {
-      ...this.look.lens,
-      focus: this.d - 0.1,
-      blur: 1.6,
-      exposure: 1.15,
-      grain: 0.035,
-      vignette: 0.55,
-      ao: [0.9, 1, 90],
-      sat: 1.04,
-      glow: 0.8,
-      low: [0.98, 1, 1.04],
-    };
+    this.look.lens.focus = this.d - 0.1;
     this.look.time = t;
     this.u.uTime.value = t;
     this.scene.updateMatrixWorld();

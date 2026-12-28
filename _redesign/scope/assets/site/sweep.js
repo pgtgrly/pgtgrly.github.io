@@ -39,6 +39,9 @@ apps.words = (old, now) => {
       clearTimeout(timer);
       finish = null;
       state.sweep = null;
+      // The old picture can trail the sweep, even on the long-glow
+      // setting. When the beam has passed, only the new signal stays.
+      state.freshSignal = true;
       done();
     };
     const timer = setTimeout(finish, 440);

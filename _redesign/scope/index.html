@@ -24,7 +24,7 @@ layout: null
     <div class="low two"><div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>{% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p class="spark">{% if game_now %}<span data-featured><button type="button" data-do="light">Light the fuse</button>{% if game_later != game_now %} <button type="button" data-do="wait" data-on="Back to noise">Wait for the rest</button>{% endif %}</span>{% endif %}<button type="button" data-do="pulse">Pulse the wave</button></p></div>{% endif %}</div>
+      <p class="spark">{% if spell_now %}<span data-speller><button type="button" data-do="light">Light the fuse</button>{% if spell_later != spell_now %} <button type="button" data-do="wait" data-on="Back to noise">Wait for the rest</button>{% endif %}</span>{% endif %}<button type="button" data-do="pulse">Pulse the wave</button></p></div>{% endif %}</div>
   </div></section>
   <section class="ch c-radar" aria-labelledby="h-talks"><div class="glass">
     <div class="side"><h2 id="h-talks">The day job</h2><p>{{ site.data.things.job }}</p><ol class="list">{% for k in t.talks %}<li><a href="{{ k.url }}" data-pick="{{ forloop.index0 }}"><span>{{ k.short }}</span><span class="dim">{{ k.event }}</span></a></li>{% endfor %}</ol></div>

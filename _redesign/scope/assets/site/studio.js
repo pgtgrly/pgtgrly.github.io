@@ -3,7 +3,7 @@
 // stands up as the dog, and ends in the tip of the tail, where the spark sits. Light it, and the spark eats the line all the way back.
 import { TAU, clamp, mix } from './kit/shape.js';
 import { apps } from './apps.js';
-import { before, game, guest, list } from './words.js';
+import { before, game, guest, list } from './speller.js';
 import { loops } from './marks.js';
 import { P } from './signal.js';
 import { even, flow } from './curves.js';
@@ -39,28 +39,30 @@ const WIDE = {
     far: (x) => Math.abs(x + 1.24),
   },
   TALL = {
-    size: [7.2, 7.4, 0.08],
-    bomb: [-1.95, 2.12, 0.53],
-    robot: { x: 1.86, y: 0.33, k: 1.0 },
-    dog: { x: -0.86, y: -2.05, k: 0.88, way: -1 },
-    third: { x: 2.4, y: -2.05, k: 0.82, high: 1.8 },
-    tiles: { x: 0, y: -2.84, wide: 6.9, size: 1.06 },
+    // Use the full width of the tube. Leave the tail a lane between
+    // the coils and bring the wire back outside the right arm.
+    size: [10.4, 7.62, 0.09],
+    bomb: [-3.18, 2.08, 0.56],
+    robot: { x: 2.38, y: 0.27, k: 1.02 },
+    dog: { x: -1.23, y: -2.02, k: 0.72, way: -1 },
+    third: { x: 2.63, y: -2.02, k: 0.78, high: 1.74 },
+    tiles: { x: 0, y: -2.98, wide: 8.6, size: 1.15 },
     fuse: [
-      [-0.98, 3.56],
-      [-0.32, 3.42],
-      [-0.06, 2.6],
-      [-0.12, 1.4],
-      [-0.3, 0.7],
-      [-0.02, 0.33],
+      [-1.98, 3.56],
+      [-0.94, 3.45],
+      [-0.5, 2.63],
+      [-0.56, 1.46],
+      [-0.83, 0.82],
+      [-0.38, 0.27],
     ],
     turn: [
-      [3.2, 0.33],
-      [3.56, 0.18],
-      [3.62, -0.8],
-      [3.6, -1.7],
-      [3.3, -2.05],
+      [4.37, 0.27],
+      [4.91, 0.1],
+      [4.99, -0.87],
+      [4.92, -1.72],
+      [4.53, -2.02],
     ],
-    far: (x) => 1.7 + 2.4 + (3.5 - x),
+    far: (x) => 2.6 + 2.3 + (4.8 - x),
   };
 export const frame = (tall) => (tall ? TALL : WIDE).size;
 
@@ -70,11 +72,11 @@ const onto =
   ([px, py]) => [x + px * k * way, y + py * k];
 
 // the whole of it, piece by piece, in the order in which the beam draws it
-function course(Q, robot, dog) {
+function course(Q, robot, dog, joint) {
   const [bx, by, bk] = Q.bomb,
     him = robot.line.map(onto(Q.robot)),
     them = dog.line.map(onto(Q.dog)),
-    fuse = flow([[bx + CAP[0] * bk, by + CAP[1] * bk], ...Q.fuse], GAP),
+    fuse = flow([joint ?? [bx + CAP[0] * bk, by + CAP[1] * bk], ...Q.fuse], GAP),
     foot = [Q.dog.x + -1.2 * Q.dog.k * Q.dog.way, Q.dog.y],
     after = Q.turn ? flow([him.at(-1), ...Q.turn], GAP) : [him.at(-1)];
   return [
@@ -109,7 +111,7 @@ function spark(out, [x, y], w, big) {
     out.push(P([far(0.45), far(0.52)], 1.2 * (1 - q)));
   }
 }
-// who stands between the two: the guest who comes with the featured game, or else the picture of the app that is shown
+// who stands between the two: the guest who comes with the word game, or else the picture of the app that is shown
 function third(s, w, app, Q, bounce) {
   const { x, y, k, high } = Q.third;
   if (app && before && app === game && guest === 'fizz')
@@ -144,20 +146,35 @@ const traces = new WeakMap();
 function signal(app, Q, s, w) {
   let shape = traces.get(app);
   if (!shape) {
-    shape = loops(app, 2.2).map((p) => [...p, p[0]]);
+    const outline = loops(app, 2.2).map((p) => [...p, p[0]]);
+    // Solder the wire to the upper shoulder. The contact follows a
+    // particular vertex as the picture swings round under voltage.
+    let joint = [0, 0],
+      best = -Infinity;
+    for (const loop of outline)
+      for (const point of loop) {
+        const projection = point[0] * 0.58 + point[1] * 0.82;
+        if (projection > best) {
+          best = projection;
+          joint = point;
+        }
+      }
+    shape = { outline, joint };
     traces.set(app, shape);
   }
   const [x, y, r] = Q.bomb;
   const still = w.still;
   const t = still ? 0 : w.t;
   const hit = s.hit;
-  const theta = 0.08 * Math.sin(t * 0.92) + hit * 0.085 * Math.cos(t * 12 + (s.fold || 0));
+  const swing = app.motion === 'orbit' ? 0.15 : app.motion === 'attract' ? 0.042 : 0.078;
+  const theta = swing * Math.sin(t * 0.92) + hit * 0.085 * Math.cos(t * 12 + (s.fold || 0));
   const size = r * (5.22 + hit * 0.26);
   const c = Math.cos(theta) * size,
     l = Math.sin(theta) * size;
   const out = [];
-  for (const loop of shape) {
-    const p = loop.map(([u, v]) => [x + u * c - v * l, y + v * c + u * l]);
+  const rotate = ([u, v]) => [x + u * c - v * l, y + v * c + u * l];
+  for (const loop of shape.outline) {
+    const p = loop.map(rotate);
     out.push(P(p, 1.6 + 0.45 * hit));
     const n = p.length - 1;
     const i = Math.floor(((t * 0.44) % 1) * n);
@@ -166,7 +183,7 @@ function signal(app, Q, s, w) {
       out.push(P([p[k], p[k + 1]], 2.8 - j * 0.56));
     }
   }
-  return out;
+  return { out, joint: rotate(shape.joint) };
 }
 function wave(app, Q, s, w) {
   const { x, y, wide } = Q.tiles;
@@ -202,6 +219,7 @@ const shaken = (pieces, s, w, hum) => {
   const from = pieces[0].p.length + pieces[1].p.length + pieces[2].p.length / 2,
     at = s.jolt * 190,
     big = 0.5 * Math.exp(-s.jolt * 1.5);
+  if (!hum && !(big > 0.01)) return;
   let n = 0;
   for (const q of pieces) {
     q.p = q.p.map(([x, y]) => {
@@ -214,7 +232,7 @@ const shaken = (pieces, s, w, hum) => {
 };
 
 export function studio(s, w) {
-  const Q = (s.Q = w.tall ? TALL : WIDE),
+  const Q = (s.Q = w.stackStudio ? TALL : WIDE),
     app = list[apps.at] ?? null,
     quiet = s.state || s.drawn < 1;
   s.burn = 3;
@@ -242,8 +260,9 @@ export function studio(s, w) {
       hop: leap(Q.dog.x) + Math.sin(clamp(s.pounce) * Math.PI) * 0.5,
       reach,
     }),
-    pieces = course(Q, robot, dog),
-    out = !app ? [] : app !== game || !before ? signal(app, Q, s, w) : bomb(Q.bomb, s.angle);
+    icon = app && app !== game ? signal(app, Q, s, w) : null,
+    pieces = course(Q, robot, dog, icon?.joint),
+    out = !app ? [] : icon ? icon.out : bomb(Q.bomb, s.angle);
   shaken(pieces, s, w, o.hum);
   s.pieces = pieces;
   s.heard = (n, who) => heard(s, app, n, who);
@@ -321,17 +340,17 @@ export function pulse(s, w) {
   if (s.pieces) w.noise('draw', { path: heights(s), len: 0.38 });
 }
 export function touch(s, w, x, y) {
-  const Q = w.tall ? TALL : WIDE,
+  const Q = w.stackStudio ? TALL : WIDE,
     [bx, by, k] = Q.bomb;
   if (Math.hypot(x - bx, y - by) < 3.1 * k) {
-    if (before && !apps.at) return 'light';
+    if (before && apps.app === game) return 'light';
     pulse(s, w);
     return 'hop';
   }
   const on = (o, half, high) => Math.abs(x - o.x) < half * o.k && y > o.y - 0.2 && y < o.y + high * o.k;
   if (on(Q.robot, 1.5, 3.4)) return (fist(s), 'fist');
   if (on(Q.dog, 2.6, 2.8)) return (chase(s, w), 'chase');
-  if (before && !apps.at) {
+  if (before && apps.app === game) {
     const q = poke(s, x, y, Q.tiles);
     if (q) w.noise('letter', { lines: q.lines, pitch: 1 + q.i * 0.125 });
     if (q) return 'hop';

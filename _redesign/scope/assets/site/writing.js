@@ -5,12 +5,13 @@ import { state } from './state.js';
 import { wide, line, need, Loop } from './signal.js';
 import { clamp, mix } from './kit/shape.js';
 import { FIGS } from './page.js';
-import { before } from './words.js';
+import { speller } from './words.js';
 import { apps } from './apps.js';
 import { swept } from './sweep.js';
 import { ring } from './signal.js';
 
 const STUDIO = 1;
+const tray = apps.list.indexOf(speller);
 
 /* the words: let the browser lay them out, then have the beam write every line in the same place */
 const text = sheets.map(() => null);
@@ -39,8 +40,8 @@ export function words(i) {
       lean = cs.fontStyle === 'italic' ? 0.2 : 0,
       app = card
         ? cards(card).indexOf(card)
-        : P.closest('[data-featured]')
-          ? 0
+        : P.closest('[data-speller]')
+          ? tray
           : P.closest('[data-do=pulse]')
             ? -1
             : null; // whose words these are
@@ -113,7 +114,17 @@ function arrows(el, base, out) {
         ],
         b: 1.5,
       });
-    } else out.push({ p: ring(x, y, k * 0.11, 0, 6.284, 14), b: 0.9, dot: +b.dataset.app, at: [x, y, k] });
+    } else {
+      // The lights, including the core of the selected lamp, need the
+      // full beam. Only the letters have type on top of the glass.
+      const r = k * 0.11;
+      const lamp = [0.75, 0.45, 0.15].map((f) => ({
+        p: ring(x, y, r * f, 0, 6.284, 10),
+        b: 0.82,
+        control: true,
+      }));
+      out.push({ p: ring(x, y, r, 0, 6.284, 14), b: 0.9, dot: +b.dataset.app, lamp });
+    }
   }
 }
 // what stands there at this moment: the app that is shown, or the sweep from one to the next
@@ -142,13 +153,8 @@ function shown(all) {
   const { sweep, L } = state,
     now = apps.at;
   if (!sweep && still.src === all && still.now === now) return still.S;
-  const S = all.filter(
-    (s) => s.app == null || (!sweep && s.app === now) || (s.app === -1 && (now > 0 || !before)),
-  );
-  for (const s of all)
-    if (s.dot === now)
-      for (const f of [0.75, 0.45, 0.15])
-        S.push({ p: ring(s.at[0], s.at[1], s.at[2] * 0.11 * f, 0, 6.284, 10), b: 1.6 });
+  const S = all.filter((s) => s.app == null || (!sweep && s.app === now) || (s.app === -1 && now !== tray));
+  for (const s of all) if (s.dot === now) S.push(...s.lamp);
   if (sweep) {
     const at = mix(-L.TW - 0.6, L.TW + 0.6, sweep.p),
       { from, to, flat, a, z } = sweep.bounds?.source === all ? sweep.bounds : limits(all, sweep, now);

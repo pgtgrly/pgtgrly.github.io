@@ -9,6 +9,7 @@ import { run } from './scene.js';
 import * as F from './figures.js';
 import { stale } from './writing.js';
 import { apps } from './apps.js';
+import { speller } from './words.js';
 import { sound } from './noise.js';
 import { FALL, heights, pulse } from './studio.js';
 
@@ -78,7 +79,7 @@ apps.on(() => {
 });
 /* playing it */
 export const light = () => {
-  if (apps.at || !apps.app) return;
+  if (!speller || apps.app !== speller) return;
   const s = S[1];
   if (state.current !== 1 || !s.pieces) return go(1); // the fuse is on another channel: go there first
   if (still) {
