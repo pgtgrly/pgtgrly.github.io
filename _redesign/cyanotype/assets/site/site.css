@@ -477,7 +477,7 @@ html:not(.lit, .developing) .live {
     font-size: clamp(2.25rem, 10vw, 3.4rem);
   }
   [data-stop='studio'] h2 {
-    font-size: clamp(1.63rem, 7.3vw, 2.5rem);
+    font-size: min(8.3vw, clamp(1.63rem, 7.3vw, 2.5rem));
   }
 }
 @media (max-width: 374px) {
