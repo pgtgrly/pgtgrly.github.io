@@ -130,7 +130,7 @@ function words(x, el) {
       if (!line.trim()) return;
       x.fillText(line, L - base.left, top - base.top + as);
       if (dark) x.strokeText(line, L - base.left, top - base.top + as);
-      if (P.closest('a,button')) {
+      if (P.closest('a,button') && !P.closest('.s-type .list span')) {
         x.fillRect(
           L - base.left,
           top - base.top + as + parseFloat(cs.fontSize) * 0.13,
@@ -193,6 +193,9 @@ export const snug = (turned) => {
   for (const el of document.querySelectorAll('.sheet-in')) {
     const parts = [...el.children],
       dot = unit(el.closest('.s-name'));
+    // The type scales with the text. The real buttons must also account
+    // for the scale of the paper and its angle to the camera.
+    if (!tight) el.style.setProperty('--hit', Math.ceil(43 / dot) + 'px');
     // on a phone the parts stand under one another and share the page, else each has a side of its own
     if (tight)
       shrink(el, parts, el.closest('.s-studio') ? 1520 : el.closest('.s-type') ? 1810 : 1816, dot, turned);

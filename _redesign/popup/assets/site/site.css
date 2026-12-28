@@ -49,6 +49,11 @@ html:not(.js) .book {
 .top a {
   text-decoration: none;
   padding: 0.25rem 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 .top a:hover {
   text-decoration: underline;
@@ -513,6 +518,7 @@ html:not(.js) .big a {
   top: 0.42rem;
   left: 1.4rem;
   padding: 0.75rem 0.1rem;
+  min-height: 44px;
   font: 400 1rem/1.2 var(--body);
   color: #f6ecd9;
   text-shadow: 0 1px 6px #000;
@@ -647,7 +653,7 @@ html:not(.lit) .sound {
   }
   .js .s-type .list li a {
     display: block;
-    min-height: 219px;
+    min-height: 224px;
     align-content: center;
     padding: 0.1em 0;
   }
@@ -825,5 +831,88 @@ html:not([data-showing-speller]) .s-studio [data-speller] {
   }
   .js .s-studio .apps-nav > button {
     margin-left: 0;
+  }
+}
+/* As the book moves away, leave more space between the printed links. */
+@media (min-aspect-ratio: 96/100) and (min-height: 520px) {
+  .js .sheet-in {
+    --reach: clamp(86px, var(--hit, 96px), 144px);
+  }
+  .js .sheet-in :is(a, button):not(.apps-nav *) {
+    display: inline-block;
+    min-height: var(--reach);
+    min-width: var(--reach);
+    align-content: center;
+    vertical-align: middle;
+    padding-block: 0;
+  }
+  .js .sheet-in .apps {
+    --app-size: var(--reach);
+  }
+  .js .s-studio .apps-nav > button.dot {
+    width: calc(0.87 * var(--reach));
+  }
+  .js .s-studio .apps-nav {
+    margin: 8px 0;
+    gap: 17px;
+  }
+  .js .s-studio .sheet-in .app {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 39%);
+    gap: 0 19px;
+  }
+  .js .s-studio .app p:first-of-type {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .js .s-studio .app :is(p:last-child, h3[data-ink]) {
+    margin: 0;
+  }
+  .js .s-studio .app p:last-child {
+    text-align: right;
+    font-size: 0.94em;
+  }
+  .js .s-studio .sheet-in .r p + p {
+    margin-top: 4px;
+  }
+  .js .sheet-in .big {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 19px;
+  }
+  .js .sheet-in .big a {
+    margin: 0;
+    text-align: center;
+  }
+  .js .sheet-in .list li + li {
+    margin-top: 9px;
+  }
+  .js .sheet-in .list a {
+    display: block;
+  }
+  .js .s-type .list span:not(.pr) {
+    margin-inline-start: 0.38em;
+    font-size: 0.88em;
+  }
+}
+@media (max-aspect-ratio: 95/100) {
+  .js .s-stage .list span:not(.pr) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .js .s-type h2[data-ink] {
+    height: 128px;
+    margin-bottom: 6px;
+  }
+  .js .s-type .l .list li a {
+    min-height: 252px;
+  }
+  .js .s-city .sheet-in :is(.l, .r) > p :is(a, button) {
+    min-height: 244px;
+    min-width: 210px;
+  }
+  .js .s-city .big a {
+    text-align: center;
   }
 }
