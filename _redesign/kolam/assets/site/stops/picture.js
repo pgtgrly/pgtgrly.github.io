@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A ring of powder, with a lit fuse when the featured word is in play. Keep the same stencil and brush as Fetch jumps through it.
 import { apps } from '../apps.js';
+import { speller } from '../words.js';
 import { draw as fillMark, loops, dots as dotsIn } from '../marks.js';
 import { Figure } from '../duo/figure.js';
 import { Sketch } from '../duo/sketch.js';
@@ -33,7 +34,7 @@ export function ring(p, box) {
     a = 0.885,
     r = ((TAU * a) / n) * 0.42;
   f.ring('r', n, 0, 0, a, a, 2, r, (k) =>
-    apps.at
+    !speller || apps.app !== speller
       ? tones[Math.floor(k * n + 0.5) % tones.length]
       : SHEEN[Math.min(3, Math.floor(Math.abs(((k + 0.12 + 0.5) % 1) - 0.5) * 9))],
   );
@@ -41,7 +42,7 @@ export function ring(p, box) {
     const t = Math.PI * 0.75;
     return [Math.cos(t) * d - Math.sin(t) * side, Math.sin(t) * d + Math.cos(t) * side];
   };
-  if (!apps.at) {
+  if (speller && apps.app === speller) {
     f.dot('c0', ...up(1.05, -0.12), r * 0.8, raw(POWDER.orange)).dot(
       'c1',
       ...up(1.05, 0.12),

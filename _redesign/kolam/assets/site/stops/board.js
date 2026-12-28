@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The row of letters of the app that is first: each one written on a square of powder, on icy blue, with its penguin at the end.
-import { guest } from '../words.js';
+import { guest } from '../speller.js';
 import { $$, POWDER } from '../page.js';
 import { TAU } from '../line/knot.js';
 import { stencil, shake, release } from '../line/pour.js';

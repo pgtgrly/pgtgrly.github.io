@@ -2,7 +2,7 @@
 // The studio: its bomb, the picture of one of its apps, its robot and its dog, and what happens when somebody lights the fuse. The blast
 // takes the flour with it, and what comes back is longer than it was: the word, and the dog.
 import { apps } from '../apps.js';
-import { tiles } from '../words.js';
+import { speller, tiles } from '../speller.js';
 import { $, $$, still, raw, POWDER, WHITE, mix } from '../page.js';
 import { every, flour, F, air, puff, time, phone } from '../stage.js';
 import { live } from '../live.js';
@@ -68,8 +68,8 @@ function setOut(p, box = { x: bomb.x, z: bomb.z, w: bomb.r * 2 }) {
   gather(p);
   work.job = null;
   pourPicture(p, apps.app, { wait: 0.3 });
-  if (!apps.at) fuse(p);
-  row = apps.at ? null : boardBox(); // the letters belong to the app that is first
+  if (speller && apps.app === speller) fuse(p);
+  row = apps.app === speller && speller ? boardBox() : null;
   if (row) board(p, false, { wait: 0.2 });
   if (button) button.textContent = 'Light the fuse';
 }
@@ -102,7 +102,7 @@ function fuse(p) {
 function light() {
   if (fire.state === 'burning' || fire.state === 'blast') return;
   if (fire.state !== 'ready') return again();
-  if (apps.at) return;
+  if (!speller || apps.app !== speller) return;
   fire.state = 'burning';
   fire.s = fire.fuse.len;
   fire.t = 0;
@@ -231,7 +231,7 @@ function wave(dt) {
 }
 // what is there afterwards: a pattern nobody asked for, the longer word, the longer dog
 function after(slow) {
-  if (apps.at) return again(); // somebody went on to another app while it burnt
+  if (!speller || apps.app !== speller) return again(); // somebody went on to another app while it burnt
   const p = fire.p,
     k = [5, 6, 7, 8, 9, 10, 12][fire.n % 7],
     g = K.wheel(k, k > 8 ? 4 : 5, fire.n * 5 + 1),
@@ -312,7 +312,7 @@ apps.onFrame(({ app, d }) => {
   ring(p, { x: bomb.x, z: bomb.z, w: bomb.r * 2 });
   flour.copy(crew.sheet, crew.copy);
   crew.robot.sketch.box = crew.dog.sketch.box = null;
-  if (!apps.at) {
+  if (speller && apps.app === speller) {
     fuse(p);
     row = boardBox();
     board(p, false);
