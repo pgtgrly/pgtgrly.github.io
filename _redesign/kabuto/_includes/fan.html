@@ -1,0 +1,14 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign die = game.mark | default: "M50 6L61 35 95 37 69 58 77 92 50 74 23 92 31 58 5 37 39 35Z" %}
+
+<svg class="impression" viewBox="0 0 194 132" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="#ca8f4e" stroke-linecap="round" stroke-width="3.2">
+    <path d="M25 68L116 129M41 52L110 127M61 39L105 127M83 34L100 127M169 68L78 129M153 52L84 127M133 39L89 127M111 34L94 127"/>
+  </g>
+  <path d="M3 54L14 35L30 23L50 13L72 6L97 4L122 6L144 13L164 23L180 35L191 54L128 96Q97 71 66 96Z" fill="#bc3f27" stroke="#eab871" stroke-width="2.25"/>
+  <path d="M14 35L30 23L72 91L65 95ZM50 13L72 6L87 86L79 87ZM180 35L164 23L122 91L129 95ZM144 13L122 6L107 86L115 87Z" fill="#842014"/>
+  <path d="M9 57Q97 -33 185 57M56 86Q97 55 138 86" fill="none" stroke="#ffc477" stroke-width="2.2"/>
+  <path d="{{ die | escape }}" transform="translate(69 17)scale(.56)" fill="#ffeda8" stroke="#f4c06b" fill-rule="evenodd"/>
+  <path d="M81 106L95 114L79 125M113 106L99 114L115 125" fill="#bd4426" stroke="#ffdf97" stroke-width="2"/>
+  <circle cx="97" cy="115" r="4.5" fill="#fff0ac"/>
+</svg>

@@ -300,9 +300,6 @@ html:not(.lit) :is(.js-only, .lit-only) {
   text-decoration: underline;
   cursor: pointer;
 }
-.lit .mark {
-  display: none;
-}
 .lit .work .words {
   top: 47%;
   left: var(--side);
@@ -590,10 +587,6 @@ html:not(.lit) :is(.talks, .talks-more, .posts-list, .links) {
   gap: 1.1rem;
   margin-top: 1.2rem;
 }
-html:not(.lit) .mark {
-  float: right;
-  margin: 0 0 1rem 1.5rem;
-}
 
 /* ---- the blog and its posts: the lacing goes by overhead, and the words are on the dark side of it ---- */
 .inner .mast {
@@ -812,5 +805,88 @@ html:not(.lit) .mark {
   }
   .narrow .studio .apps-nav {
     margin-top: 0.22rem;
+  }
+}
+/* Keep the early, unlit print navigable even on the smallest leaf.
+   Its engraving disappears when the moving scene takes over. */
+.lit .impression {
+  display: none;
+}
+html:not(.lit) .impression {
+  display: block;
+  float: right;
+  margin: 0.1rem 0 0.3rem 0.8rem;
+  width: min(28%, 8rem);
+  pointer-events: none;
+}
+html:not(.lit) .app {
+  display: flow-root;
+}
+html:not(.lit) .front :is(.stop a, .top a) {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.lit) .front .apps {
+  --app-size: 44px;
+  --app-w: 0px;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+html:not(.lit) .front .apps > .apps-nav {
+  gap: 0;
+  justify-content: space-evenly;
+  clear: both;
+}
+html:not(.lit) .front .apps > .apps-nav > button {
+  height: 44px;
+  width: 44px;
+  margin: 0;
+}
+@container (width < 450px) {
+  html:not(.lit) .front .apps > .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+@container (width < 277px) {
+  html:not(.lit) .front .apps > .apps-nav .dot {
+    display: none;
+  }
+  html:not(.lit) .front .apps > .apps-nav {
+    justify-content: space-between;
+  }
+}
+
+html:not(.lit) .front h1 {
+  text-align: center;
+  line-height: 1.06;
+  padding-top: 1.8rem;
+}
+html:not(.lit) .first .crest {
+  float: none;
+  width: min(100%, 65svh, 35rem);
+  margin: 0.5rem auto 2.1rem;
+}
+html:not(.lit) .studio .apps {
+  margin-top: 1.4rem;
+}
+html:not(.lit) .app .impression {
+  width: min(33%, 10rem);
+}
+@media (forced-colors: active) {
+  html:not(.lit) .front h1 {
+    color: CanvasText;
+  }
+}
+@media (max-aspect-ratio: 9/10) {
+  html:not(.lit) .front .first h1 {
+    padding-top: 3.7rem;
+  }
+}
+@media (min-aspect-ratio: 9/10) {
+  html:not(.lit) .front .top {
+    margin-top: 1.45rem;
   }
 }
