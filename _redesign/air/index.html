@@ -14,6 +14,7 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">Studio</a></nav>
 <main>
   <header class="stop intro" id="me" tabindex="-1">
+    {% include plumes.html %}
     <h1 data-spot="name">{{ t.name }}</h1>
     <div class="copy"><div data-calm>
       <p class="lede">{{ t.bio }}</p>
@@ -26,7 +27,7 @@ layout: null
       <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
       <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %} <button type="button" class="moves" data-light>Set it off</button>{% endif %}</p>
-      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include diffraction.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
     </div></div>

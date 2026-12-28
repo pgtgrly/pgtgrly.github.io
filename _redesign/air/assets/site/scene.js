@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A page of still air, photographed so that the air itself shows. Everything on it is invisible: you see only what its warmth does to the air.
+import { bookmark } from './reader.js';
 import { output } from './sound/page.js';
 import { whileVisible } from './visible.js';
 import { open, gl, soft, Program, WHOLE, cover, clamp, mix, smooth } from './air/gl.js';
@@ -10,6 +11,8 @@ import * as T from './air/things.js';
 import { nameLines } from './kit/strokes.js';
 import { before, tiles, speller } from './speller.js';
 import { apps } from './apps.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -22,8 +25,6 @@ const root = document.documentElement,
 const canvas = $('.view');
 open(canvas);
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
-root.classList.toggle('slim', root.clientWidth < innerHeight * 0.95);
-root.classList.add('deep');
 const air = new Air(),
   plate = new Program(WHOLE, PLATE),
   grain = T.grain(),
@@ -134,8 +135,8 @@ function fine() {
     k = c * Math.max(0.6, page);
   air.skin = clamp(3.1 * page, 1.35, 5);
   air.size(W, H, [3.6 * k, 1.75 * k, 3.4 * k]);
-  const limit = soft && !pinned && !still ? 1.3e6 : Math.min(W, H) < 700 ? 2e6 : 3e6;
-  V = Math.min(devicePixelRatio || 1, 2, Math.sqrt(limit / (W * H)));
+  const limit = lowPower ? 8.5e5 : soft && !pinned && !still ? 1.3e6 : Math.min(W, H) < 700 ? 2e6 : 3e6;
+  V = Math.min(devicePixelRatio || 1, lowPower ? 1 : 2, Math.sqrt(limit / (W * H)));
   const w = Math.round(W * V),
     h = Math.round(H * V);
   if (canvas.width !== w || canvas.height !== h) {
@@ -589,7 +590,10 @@ window.photograph = (u, warm = 40) => {
 };
 const start = () => {
   if (innerWidth < 2 || innerHeight < 2) return setTimeout(start, 60);
+  const restore = bookmark();
+  root.classList.add('deep');
   shape();
+  restore();
   fine();
   clear();
   if (pinned) {

@@ -551,3 +551,75 @@ html:not(.deep) .copy {
     visibility: hidden;
   }
 }
+
+.studio .copy,
+.studio .copy [data-calm] {
+  min-width: 0;
+  max-width: 100%;
+}
+.studio :is(h2, h3) {
+  overflow-wrap: anywhere;
+}
+.studio .apps {
+  --app-w: 0;
+}
+.links .list a {
+  min-width: 44px;
+}
+@media (max-width: 23rem) {
+  .front .stop,
+  .front .slim .stop {
+    padding-inline: 1rem;
+  }
+  .front .studio h2 {
+    font-size: 1.72em;
+  }
+}
+@media (forced-colors: active) {
+  html:not(.deep) .front h1,
+  .deep:not(.lit) .front h1 {
+    color: CanvasText;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .deep.lit .front h1 {
+    opacity: 0;
+  }
+}
+
+.plumes {
+  display: none;
+}
+html:not(.deep) .intro {
+  padding-top: 5.8rem;
+  gap: 1.25rem;
+}
+html:not(.deep) .plumes {
+  display: block;
+  width: min(100%, 80rem, 118svh);
+  height: auto;
+}
+html:not(.deep) .front h1 {
+  font-size: clamp(3rem, 17vw, 13rem);
+}
+html:not(.deep) .front .app a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+@media (forced-colors: active) {
+  .plumes {
+    opacity: 0.72;
+  }
+}
+.app .diffraction {
+  display: none;
+}
+html:not(.deep) .app .diffraction {
+  display: block;
+  float: right;
+  width: min(29%, 7rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}
