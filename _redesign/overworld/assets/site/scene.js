@@ -12,7 +12,7 @@ import { Dog } from './play.js';
 import { Sound } from './sound/sound.js';
 import { plan, hero } from './tune.js';
 import { apps } from './apps.js';
-import { tiles } from './words.js';
+import { speller } from './words.js';
 
 const LEVELS = [name, library, workshop, ship, reef, last],
   WORKSHOP = 2;
@@ -94,7 +94,7 @@ const level = (n) => {
       next: () => apps.list.length > 1 && apps.next(),
     });
   made[n] = { S, code };
-  if (n === WORKSHOP && (apps.at || !tiles.length))
+  if (n === WORKSHOP && (!apps.app || apps.app !== speller))
     code.show(S, { app: apps.app ?? spanner, i: apps.at, now: true });
   return made[n];
 };
@@ -268,7 +268,7 @@ const button = document.querySelector('[data-do="bang"]');
 const nameAction = () => {
   if (button)
     button.textContent =
-      apps.at || !tiles.length
+      !apps.app || apps.app !== speller
         ? 'Tug the chain'
         : still && made[WORKSHOP]?.S.done
           ? 'Rebuild the wall'

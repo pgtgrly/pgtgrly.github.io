@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third level: the studio's workshop. Fetch steps on the switches, the tiles come up, and the round one does the rest its own way.
-// All that belongs to the featured app. While another one is shown it rests, and a board comes down with that app's picture.
+// All that belongs to the word game. While another one is shown it rests, and a board comes down with that app's picture.
 import { Px, ramp, hex, rng, clamp, sprite } from '../px/px.js';
 import { land, EARTH, CREAM } from '../px/land.js';
 import { rows, stops } from '../px/sky.js';
@@ -10,7 +10,7 @@ import { boss } from '../px/boss.js';
 import { nap, zed } from '../px/mini.js';
 import * as T from '../px/things.js';
 import { SIZE, picture, squash, drawBoard } from '../px/board.js';
-import { tiles as words, guest } from '../words.js';
+import { speller, tiles as words, guest } from '../speller.js';
 
 const BRICK = ramp('341434 6c2c48 a04850 d07858 f8b070'),
   RUST = ramp('4c1838 8c3040 d06438 f09848 ffc868 ffe898'),
@@ -252,7 +252,7 @@ export function make(w, h) {
   const bx = wide ? Math.round((x0 + x1) / 2) : w - 9 - SIZE / 2;
   S.board = { x: Math.round(bx - SIZE / 2), y: -SIZE - 60, v: 0, t: 9, now: null, was: null };
   S.hangs = floor - SIZE - (wide ? 27 : 30); // high enough for Fetch to stand under it
-  S.rest = false; // true while another app than the featured one is shown
+  S.rest = false; // true while a different app is shown
   S.low = 0; // how far the wall has gone down into the floor, 0 to 1
   S.turn = 9; // seconds since the letters began to turn over
   S.under = Math.min(x1 - s / 2, bx);
@@ -442,7 +442,7 @@ export function press(S, x, y, dog, still) {
 export function show(S, { app, i, now = false, dog }) {
   const B = S.board,
     was = S.rest;
-  S.rest = i > 0 || !words.length;
+  S.rest = app !== speller || !words.length;
   if (S.rest) {
     const pic = picture(app, Math.max(0, i - 1));
     B.was = was && !now ? B.now : null;
