@@ -97,11 +97,74 @@ export class Boards {
     this.list.push(b);
     return b;
   }
+  // The city is built once. When the reader rotates a phone or the
+  // letters won't fit their wall, bring the sign forward at print size.
+  // The page itself can then scroll through every line of a long list.
+  fit(narrow) {
+    const { W, H, studio } = this.w;
+    const tall = W / H < 0.9;
+    const tight = narrow !== tall || (tall ? W < 380 || H < 790 : H < 840 || W < 1160);
+    this.screen = null;
+    for (const b of this.list) {
+      if (!b.stop) continue;
+      const section = b.el.parentElement;
+      section.classList.remove('split');
+      b.free = tight || b.h / b.s > H - 154;
+      section.classList.toggle('upright', b.free);
+      if (!b.free) continue;
+      b.el.style.transform = '';
+    }
+    for (const { el, stop, free } of this.list) {
+      if (!free) continue;
+      const section = el.parentElement;
+      const program = el.querySelector('.program');
+      // Give the introduction a separate panel when the screen and
+      // the complete studio sign can't share a frame. Both use page scroll.
+      const top =
+        stop === 1
+          ? Math.max(60, document.querySelector('.top a:last-child').getBoundingClientRect().bottom + 6)
+          : 0;
+      const split = program && el.offsetHeight > H - top - (tall ? 250 : 11);
+      if (split) section.classList.add('split');
+      const h = (split ? program : el).offsetHeight;
+      const intro = split ? el.querySelector('.intro').offsetHeight + 14 : 0;
+      let span = Math.max(1.54 * H, h + 0.89 * H);
+      let y = (H - h) / 2;
+      if (stop === 1) {
+        y = tall ? H - h - 70 : Math.min(y + 24, H - h - 14);
+        const side = tall ? W : W - el.offsetWidth - Math.max(14, 0.02 * W);
+        const above = Math.max(84, (tall ? y - 8 : H - 54) - top);
+        const scale = Math.max((studio.w + 1) / Math.max(64, side - 18), (studio.hi - studio.lo + 1) / above);
+        this.screen = {
+          x: side / 2,
+          y: top + above / 2,
+          d: Math.min(54, (scale * H) / (2 * Math.tan((28 * Math.PI) / 180))),
+        };
+      }
+      if (split) {
+        span = Math.max(span, (intro + H * 0.08) / 0.3);
+        program.style.marginTop = Math.max(24, y + 14) + 'px';
+        y = -intro;
+      }
+      const length = split ? el.offsetHeight : h;
+      const before = Math.max(0.08 * H, Math.min(span - length - 0.1 * H, 0.3 * span + y));
+      section.style.setProperty('--before', before + 'px');
+      section.style.setProperty('--after', span - before - length + 'px');
+    }
+    this.w.measure();
+  }
   update(u) {
     const { w } = this,
       { cam, W, H } = w;
     let vp = null;
     for (const b of this.list) {
+      if (b.free) {
+        if (!b.near) {
+          b.near = true;
+          b.el.classList.add('near');
+        }
+        continue;
+      }
       let on = u > b.from && u < b.to;
       if (on) {
         C.copy(cam.position);
