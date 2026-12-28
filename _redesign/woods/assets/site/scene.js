@@ -266,6 +266,7 @@ if (pin == null) {
   });
   for (const s of stops)
     s.addEventListener('focusin', (e) => {
+      if (!e.target.matches(':focus-visible')) return;
       if (e.target === s) return;
       const i = +s.dataset.stop;
       if (Math.abs(S.u - i) > 0.15) visit(i);
