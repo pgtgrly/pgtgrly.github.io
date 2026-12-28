@@ -22,13 +22,16 @@ export function shapes(loops) {
     return k;
   };
   const points = (loop) => loop.map(([x, y]) => new T.Vector2(x, y));
-  const deep = loops.map((l, i) => loops.filter((o, j) => j !== i && inside(l[0], o)).length);
+  // A slot can meet both outside edges, as on the poles of a magnet.
+  // Test just inside its first segment instead of using a boundary vertex.
+  const sample = (l) => [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2];
+  const deep = loops.map((l, i) => loops.filter((o, j) => j !== i && inside(sample(l), o)).length);
   const outer = loops
     .map((l, i) => (deep[i] % 2 ? null : { l, i, shape: new T.Shape(points(l)) }))
     .filter(Boolean);
   loops.forEach((l, i) => {
     if (!(deep[i] % 2)) return;
-    const home = outer.filter((o) => inside(l[0], o.l)).sort((a, b) => deep[b.i] - deep[a.i])[0];
+    const home = outer.filter((o) => inside(sample(l), o.l)).sort((a, b) => deep[b.i] - deep[a.i])[0];
     home?.shape.holes.push(new T.Path(points(l)));
   });
   return outer.map((o) => o.shape);
@@ -139,23 +142,67 @@ const blocks = (m, tiles, late) => {
 };
 
 // an app with letters to spell stands in the snow with them; any other shows its own picture, cut from wood
-export const forApp = (app, i, { before, after }, loops, burst = false) => ({
-  back: before ? ['#2e5e97', 0.75] : [['#5b2f4e', '#1f5560', '#4a4a2a'][i % 3], 0.7],
-  weather: { kind: 'snow', n: before ? 420 : 240, size: 0.019, cover: 0.35, fall: 0.17 },
+const seasons = {
+  attract: { kind: 'square', ink: ['#fff5df', '#f8b44b', '#ff6651'], size: 0.016, fall: 0.28 },
+  orbit: { kind: 'star', ink: ['#fef6d1', '#ffbd3d', '#65eff4'], size: 0.027, fall: 0.11 },
+  pour: { kind: 'drop', ink: ['#e3fff9', '#63d9f9', '#89b0ff'], size: 0.026, fall: 0.39 },
+};
+export const forApp = (app, i, { before, after }, loops, burst = false, winter = false) => ({
+  back: before ? ['#2e5e97', 0.75] : [['#453158', '#203a65', '#1f4c54'][i % 3], 0.87],
+  weather: {
+    kind: 'snow',
+    n: before ? 420 : 240,
+    size: 0.019,
+    cover: before ? 0.35 : 0.18,
+    fall: 0.17,
+    ...(before ? {} : seasons[app?.motion]),
+  },
   draw(m) {
     m.land(SNOW, hills(0.04), { r: 0.89 });
+    if (!app || winter) {
+      // When the letters are put away the snowman keeps watch in their place.
+      m.pine(-0.48, -0.26, 0.75);
+      m.pine(0.48, -0.14, 0.54);
+      m.pine(0.36, -0.37, 0.76);
+      snowman(m, 0, 0.18, 0.57);
+      return;
+    }
     if (!before) {
-      const ink = INKS[(i + 1) % INKS.length];
+      const ink =
+        { attract: '#ff5235', orbit: '#f5b82a', pour: '#3ad7f1' }[app.motion] ?? INKS[(i + 1) % INKS.length];
       const g = new T.ExtrudeGeometry(shapes(loops), {
         depth: 0.1,
         bevelEnabled: true,
-        bevelSize: 0.018,
+        bevelSize: 0.009,
         bevelThickness: 0.025,
         bevelSegments: 2,
         curveSegments: 2,
       });
-      m.box(0.7, 0.1, 0.3, 0, FLOOR - 0.02, 0, '#6b4327');
-      m.add(g, ink, { s: 0.92, y: 0.08, z: -0.05, rough: 0.35, snow: 0.4 });
+      const gilt = { rough: 0.24, metal: 0.78, snow: 0.14 };
+      m.cyl([0.41, 0.36], 0.1, 0, FLOOR - 0.015, 0, '#804727');
+      m.cyl(0.37, 0.035, 0, FLOOR + 0.08, 0, '#edc067', gilt);
+      m.cyl(0.08, 0.12, 0, FLOOR + 0.1, -0.08, '#bd7435', gilt);
+      m.add(g, (x, y, z) => (z > 0.055 ? ink : '#f8c465'), {
+        s: 1.24,
+        y: 0.143,
+        z: -0.072,
+        rough: 0.26,
+        glow: 0.23,
+        snow: 0.12,
+      });
+      // Blow a few glass beads into the arch. The tiny metal pins are
+      // set behind the carving so its cut-outs still read in silhouette.
+      for (let k = -5; k <= 5; k++) {
+        const a = k * 0.327;
+        const x = Math.sin(a) * 0.713;
+        const y = Math.cos(a) * 0.713 + 0.065;
+        m.ball(Math.abs(k) % 2 ? 0.014 : 0.027, x, y, -0.14, k % 2 ? ink : '#ffd881', {
+          rough: 0.18,
+          metal: 0.3,
+          glow: 0.42,
+          snow: 0,
+        });
+      }
       m.many(7, (k) =>
         m.pine(Math.cos(k * 0.75 + 2.6) * 0.72, Math.sin(k * 0.75 + 2.6) * 0.62 - 0.05, m.any(0.2, 0.36)),
       );

@@ -8,7 +8,7 @@ import { gl, make, use, buf, vao, show, smoothTex } from './gl.js';
 import { HEAD } from './light.js';
 import { DUST_V, DUST_F, letters, picture, PICTURES, SPARK, markOf } from './dust.js';
 import { lay, fill, joints } from './letters.js';
-import { game, before, after } from './words.js';
+import { game, before, after } from './speller.js';
 import { apps } from './apps.js';
 import { dots } from './marks.js';
 import { canvas, pic, tall, fovAt, still, pinned, query } from './stage.js';
@@ -16,11 +16,12 @@ import { FREE, aim, aimed } from './stars.js';
 import { S } from './views.js';
 import { live } from './moment.js';
 
+const tray = apps.list.indexOf(game);
 const NET = 16, // pieces of dust across each picture
   MARK = 1.72, // half the studio's mark, for a ball of size 1
   BANG = 4, // seconds from the spark until everything stands again
   FUSE = 6, // seconds until the bomb goes off by itself
-  TURN = 1.5; // seconds from one app's mark to the next
+  TURN = 0.44; // seconds from one app's mark to the next
 
 export const sign = {
   shape: null, // 'name' or 'studio'
@@ -29,6 +30,9 @@ export const sign = {
   blast: 0, // seconds since then
   more: query.has('two') ? 1 : 0, // whether the long word stands there
   app: 0,
+  get bomb() {
+    return this.app === tray && !!before;
+  },
   turning: 1, // how far one app's mark has become the next one's
   here: [1], // how much of each app's mark is there
   spark: null, // directions: the spark, and the middle of the mark
@@ -41,6 +45,20 @@ let sprites = [];
 let turnBack; // from the sheet to the sky, for the view the picture was laid out in
 let grains; // where the stars go: [before, after] the bang
 let textures = {};
+
+// The dog leaves a print among the stars when there are no apps to show.
+const marks = apps.list.length
+  ? apps.list
+  : [
+      {
+        mark:
+          'M22 75C20 68 29 60 33 53C39 42 44 39 50 39C56 39 61 42 67 53C71 60 80 68 78 75C75 89 61 84 50 82C39 84 25 89 22 75Z' +
+          'M10 52A9 14 -27 1 0 26 44A9 14 -27 1 0 10 52Z' +
+          'M27 24A10 14 -13 1 0 47 20A10 14 -13 1 0 27 24Z' +
+          'M53 20A10 14 13 1 0 73 24A10 14 13 1 0 53 20Z' +
+          'M74 44A9 14 27 1 0 90 52A9 14 27 1 0 74 44Z',
+      },
+    ];
 
 export function begin() {
   dust = make(HEAD + DUST_V, HEAD + DUST_F, ['q']);
@@ -57,7 +75,21 @@ export function begin() {
       ])
         p.push((i + a) / NET, (j + b) / NET);
   net = vao([[0, buf(new Float32Array(p)), 2, 2, 0]]);
-  apps.on(({ app }) => turnTo(apps.list.indexOf(app)));
+  sign.app = apps.at;
+  const note = document.querySelector('[data-burst]');
+  const say = () => {
+    if (note)
+      note.textContent = sign.bomb
+        ? 'the bomb for a shower.'
+        : apps.list.length
+          ? 'the crest for a flare.'
+          : 'the paw for a flare.';
+  };
+  say();
+  apps.onFrame(() => {
+    turnTo(apps.at);
+    say();
+  });
 }
 
 const toTexture = (paper) =>
@@ -65,6 +97,7 @@ const toTexture = (paper) =>
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, paper);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    paper.width = paper.height = 0;
   });
 const sized = (px) => clamp(px * 1.25, 24, 420); // small pixels to a unit of a picture
 
@@ -104,9 +137,10 @@ function studio(K, n, chance, stop) {
     q = pic.boxes[stop],
     hw = K * pic.asp,
     lo = up && q ? q[1] + q[3] / 0.8 + 0.035 : 0.24,
-    fit = up ? clamp((0.955 - lo) / 0.7, 0.5, 1) : 1,
+    // Leave the heading a clear half of the sky on a square display.
+    fit = up ? clamp((0.955 - lo) / 0.7, 0.32, 1) : Math.min(1, pic.asp / 1.37),
     b = (K * fit * (up ? 0.275 : 0.37)) / MARK,
-    x = up ? -hw * 0.14 : hw * 0.36,
+    x = up ? -hw * 0.14 : hw * 0.4,
     y = K * (up ? lo + 0.42 * fit : 0.4),
     rowX = up ? 0 : x + b * 0.5,
     room = Math.min(rowX - (up ? -hw * 0.94 : hw * 0.03), hw * 0.94 - rowX) * 2,
@@ -119,29 +153,41 @@ function studio(K, n, chance, stop) {
     px = pic.H / 2 / K;
   const all = [...after].map((c, i) => ({
     id: c,
-    app: 0,
+    app: tray,
     tile: i,
     late: i >= had,
     half: PICTURES[c].slice(0, 2).map((v) => v * tile),
     at: i < had ? [row(before, i), rowY] : [x + ((i - had + 0.5) / late - 0.5) * 2 * b, y],
     then: [row(after, i), rowY],
   }));
-  if (game?.guest === 'fizz')
+  if (before && game?.guest === 'fizz')
     all.push({
       id: 'fizz',
-      app: 0,
+      app: tray,
       at: [up ? hw * 0.66 : x + MARK * b + fizz * 0.72, rowY + tile * 1.06 + fizz * 1.02],
       half: PICTURES.fizz.slice(0, 2).map((v) => v * fizz),
     });
-  all.push({ id: 'bomb', app: 0, at: [x, y], half: PICTURES.bomb.slice(0, 2).map((v) => v * b) });
+  if (before)
+    all.push({ id: 'bomb', app: tray, at: [x, y], half: PICTURES.bomb.slice(0, 2).map((v) => v * b) });
   for (const s of all)
     textures[s.id] ||= toTexture(picture(s.id, sized((px * s.half[1]) / PICTURES[s.id][1])));
-  const big = MARK * b * 1.08,
+  const big = MARK * b * (up ? 1.17 : 1.26),
     mid = [x, y - tile];
-  apps.list.slice(1).forEach((app, i) => {
-    const id = `app ${i + 1}`;
-    textures[id] ||= toTexture(markOf(app, sized(px * big)));
-    all.push({ id, app: i + 1, at: mid, half: [big * 1.2, big * 1.2], pale: true, seed: i * 17 });
+  marks.forEach((app, i) => {
+    if (i === tray && before) return;
+    const id = 'app ' + i;
+    all.push({
+      id,
+      app: i,
+      at: mid,
+      half: [big * 1.2, big * 1.2],
+      pale: true,
+      seed: i * 17,
+      // A mask stays soft even on a big screen. The sharp stars come from
+      // the sky and the dust shader. Keep only masks actually visited.
+      px: Math.min(232, sized(px * big)),
+      colour: { attract: 1, orbit: 2, pour: 3 }[app.motion] ?? 4,
+    });
   });
   const inBall = () => {
       const a = chance() * TAU,
@@ -152,6 +198,7 @@ function studio(K, n, chance, stop) {
       row(word, i) + (chance() - 0.5) * tile * 1.8,
       rowY + (chance() - 0.5) * tile * 1.8,
     ];
+  const locations = new Map();
   const first = Array.from({ length: n }, (_, i) => (i % 5 || !had ? inBall() : inTile(before, i % had))),
     second = had
       ? first.map((p, i) => {
@@ -162,9 +209,17 @@ function studio(K, n, chance, stop) {
   return {
     sprites: all,
     grains: [first, second],
-    ofApp: (i) => dots(apps.list[i], 1200).map(([u, v]) => [mid[0] + u * 2 * big, mid[1] + v * 2 * big]),
+    ofApp(i) {
+      if (!locations.has(i)) {
+        if (locations.size >= 5) locations.delete(locations.keys().next().value);
+        const grains = dots(marks[i], 800).map(([u, v]) => [mid[0] + u * 2 * big, mid[1] + v * 2 * big]);
+        locations.set(i, grains.length ? grains : [mid]);
+      }
+      return locations.get(i);
+    },
     bright: [[x + SPARK[0] * b, y + SPARK[1] * b]],
     middle: [x, y],
+    crest: mid,
     share: 0.34,
     dense: 3.6,
   };
@@ -186,19 +241,33 @@ function choosePlaces(plan, n) {
   for (let i = 0; i < n; i++)
     if (!Array.isArray(places[i]) && pick() <= plan.share) places[i] = (c++ * 7919) % n;
 }
+// Invert the stereographic projection directly into the moving stars'
+// shared attribute. A change of picture needs no per-star vector storage.
+function writeAim(j, p) {
+  const x = p[0],
+    y = p[1],
+    r = x * x + y * y,
+    k = 1 / (4 + r);
+  for (let i = 0, m = 0; i < 3; i++, m += 3) {
+    aim[j + i] = (turnBack[m] * 4 * x + turnBack[m + 1] * 4 * y + turnBack[m + 2] * (4 - r)) * k;
+  }
+}
 const send = (from, to) => {
   places.forEach((p, i) => {
     const j = (FREE + i) * 8;
-    if (Array.isArray(p)) aim.set([...toSky(p), ...toSky(p), 1, 2], j);
-    else if (p < 0) aim.fill(0, j, j + 8);
-    else aim.set([...toSky(from[p % from.length]), ...toSky(to[p % to.length]), 1, 0], j);
+    const fixed = Array.isArray(p);
+    if (!fixed && p < 0) return void aim.fill(0, j, j + 8);
+    writeAim(j, fixed ? p : from[p % from.length]);
+    writeAim(j + 3, fixed ? p : to[p % to.length]);
+    aim[j + 6] = 1;
+    aim[j + 7] = fixed ? 2 : 0;
   });
   aimed();
 };
 // how far the stars are from their first place to their second
 export const between = () => {
   if (sign.turning < 1) return sign.turning;
-  if (sign.app) return 1;
+  if (!sign.bomb) return 1;
   return sign.blast && sign.blast < 1.3 ? 1 - sign.more : sign.more;
 };
 // from wherever they are to a new place, when another app is shown
@@ -208,26 +277,26 @@ function sendOn(to) {
     const j = (FREE + i) * 8;
     if (Array.isArray(p) || p < 0) return;
     for (let c = 0; c < 3; c++) aim[j + c] = mix(aim[j + c], aim[j + 3 + c], k);
-    aim.set(toSky(to[p % to.length]), j + 3);
+    writeAim(j + 3, to[p % to.length]);
   });
   aimed();
 }
 let ofApp = null;
 function turnTo(i) {
   if (sign.shape === 'studio') {
-    sendOn(i ? ofApp(i) : grains[0]);
+    sendOn(i !== tray || !before ? ofApp(i) : grains[0]);
     sign.turning = 0;
   }
   sign.app = i;
   sign.more = 0;
   sign.nova = -9;
+  sign.blaze = -9;
   held = 0;
 }
 // the marks stand there at once when a visitor comes back to the stop
 const settleApp = () => {
   sign.turning = 1;
-  sign.here = apps.list.map((_, i) => Number(i === sign.app));
-  if (!sign.here.length) sign.here = [1];
+  sign.here = marks.map((_, i) => Number(i === sign.app));
 };
 
 export function dress(shape, s = S.find((q) => q.shape === shape) || S[0]) {
@@ -240,9 +309,10 @@ export function dress(shape, s = S.find((q) => q.shape === shape) || S[0]) {
   sign.dense = plan.dense;
   sign.spark = shape === 'studio' ? toSky(plan.bright[0]) : null;
   sign.middle = shape === 'studio' ? toSky(plan.middle) : null;
+  sign.crest = shape === 'studio' ? toSky(plan.crest) : null;
   choosePlaces(plan, n);
   settleApp();
-  if (sign.app && ofApp) send(grains[0], ofApp(sign.app));
+  if (!sign.bomb && ofApp) send(grains[0], ofApp(sign.app));
   else send(...grains);
 }
 // the window has another size: everything is laid out again
@@ -257,7 +327,7 @@ export function relay() {
 
 /* ---------- as time goes by ---------- */
 export const boom = () => {
-  if (sign.app || !game) return false;
+  if (!sign.bomb) return false;
   sign.nova = still ? live.t - BANG : live.t;
   sign.more = 1 - sign.more;
   went = true;
@@ -269,26 +339,29 @@ export function step(m, dt) {
     coming = m.b.shape && live.u > m.i ? smooth(0.74, 1, m.f) : 0,
     goal = m.f < 0.5 ? leaving : coming,
     atOnce = pinned || still;
-  if (want && want !== sign.shape && sign.mixed < 0.02) dress(want, m.near);
+  if (want && want !== sign.shape && (atOnce || sign.mixed < 0.02)) dress(want, m.near);
   if (want && want !== sign.shape) sign.mixed = Math.max(0, sign.mixed - dt * 2);
   else if (atOnce) sign.mixed = goal;
   else if (goal > sign.mixed)
     sign.mixed = Math.min(goal, sign.mixed + dt / (sign.shape === 'name' ? 1.4 : 1.3));
   else sign.mixed += (goal - sign.mixed) * Math.min(1, dt * 5);
-  held = sign.shape === 'studio' && !sign.app && sign.mixed > 0.9 ? held + dt : 0;
+  held = sign.shape === 'studio' && sign.bomb && sign.mixed > 0.9 ? held + dt : 0;
   if (held > FUSE && !went && !atOnce) boom();
   if (!held) went = false;
   sign.blast = sign.nova >= 0 && live.t - sign.nova < BANG ? live.t - sign.nova : 0;
   if (sign.turning < 1) {
     sign.turning = still ? 1 : Math.min(1, sign.turning + dt / TURN);
-    if (sign.turning === 1 && !sign.app) send(...grains);
+    if (sign.turning === 1 && sign.bomb) send(...grains);
   }
-  const others = Math.max(0, ...sign.here.filter((_, i) => i !== sign.app));
-  sign.here = sign.here.map((v, i) => {
-    if (still) return Number(i === sign.app);
-    if (i !== sign.app) return Math.max(0, v - (dt / TURN) * 1.9);
-    return others < 0.5 ? Math.min(1, v + (dt / TURN) * 1.4) : v;
-  });
+  for (let i = 0; i < sign.here.length; i++) {
+    const here = sign.here[i],
+      selected = i === sign.app;
+    sign.here[i] = still
+      ? Number(selected)
+      : selected
+        ? Math.min(1, here + (dt * 2) / TURN)
+        : Math.max(0, here - (dt * 2.9) / TURN);
+  }
 }
 // while the bomb bursts the stars are let go
 export const burst = () =>
@@ -329,7 +402,7 @@ export function draw(m, all) {
   gl.bindVertexArray(net);
   use(dust, { ...all, uArt: 4, uTo: mul(m.cam, mul(m.hand, turnBack)) });
   for (const q of sprites) {
-    const here = sign.here[q.app] ?? 0,
+    const here = q.id === 'name' ? 1 : (sign.here[q.app] ?? 0),
       now =
         q.tile != null
           ? tileNow(q)
@@ -339,6 +412,14 @@ export function draw(m, all) {
               ? fizzNow(q)
               : { at: q.at };
     if (!here || !now) continue;
+    if (!textures[q.id] && q.colour) {
+      const badges = Object.keys(textures).filter((id) => id.startsWith('app '));
+      if (badges.length >= 5) {
+        gl.deleteTexture(textures[badges[0]]);
+        delete textures[badges[0]];
+      }
+      textures[q.id] = toTexture(markOf(marks[q.app], q.px));
+    }
     show(4, textures[q.id]);
     use(dust, {
       uAt: now.at,
@@ -349,6 +430,8 @@ export function draw(m, all) {
       uPxU: (q.half[1] * pic.H) / 2 / all.uK,
       uWave: q.pale ? 0.55 : 0.25,
       uName: Number(!!q.pale),
+      uCrest: q.colour || 0,
+      uPulse: q.colour && sign.blaze >= 0 ? Math.exp(-Math.max(0, live.t - sign.blaze) * 1.6) : 0,
       uHot: now.hot ?? 0.05,
     });
     gl.drawArrays(gl.TRIANGLES, 0, NET * NET * 6);

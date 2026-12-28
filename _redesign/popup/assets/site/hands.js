@@ -35,7 +35,7 @@ const pick = (x, y) => {
   }
   if (!best)
     for (const g of p.grab)
-      if (g.size || g.kind === 'pull') {
+      if (g.m.visible && (g.size || g.kind === 'pull')) {
         const h = { ...g, p };
         const c = V().setFromMatrixPosition(h.m.matrixWorld);
         if (h.kind === 'pull' && !h.size) c.z += 2.4 * h.p.S;
@@ -63,6 +63,7 @@ const act = (h) => {
   p.used = true;
   if (h.kind === 'pull') {
     const k = h.key || 'pull';
+    if (k === 'wait' && p.home && !p.home()) p.hop('mark');
     animate(p, p[k] > 0.5 ? 0 : 1, k);
   }
   if (h.kind === 'wheel') spin(p);
@@ -111,12 +112,13 @@ document.addEventListener('click', (e) => {
   p.used = true;
   if (b.dataset.do === 'pull' || b.dataset.do === 'wait')
     animate(p, p[b.dataset.do] > 0.5 ? 0 : 1, b.dataset.do);
+  if (b.dataset.do === 'crest') p.hop('mark');
   if (b.dataset.do === 'wheel') spin(p);
   if (b.dataset.do === 'next') go(state.current + 1);
   busy();
 });
 export const hands = (dt) => {
-  for (const b of document.querySelectorAll('.here [data-on]')) {
+  for (const b of document.querySelectorAll('.here [data-do][data-on]')) {
     const up = pops[state.current]?.[b.dataset.do] > 0.5,
       t = up ? b.dataset.on : (b.dataset.off ??= b.textContent);
     if (b.textContent !== t) {

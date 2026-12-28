@@ -32,13 +32,13 @@ const change = () => {
   reprint();
   if (still || state.pin != null) {
     wipe.value = 1;
-    later(40);
+    later(still ? 2 : 9);
   }
 };
-apps.words = async (old) => {
-  change();
-  old.removeAttribute('data-going');
-};
+// The print has its own transition. No page measurements or image copies
+// on the input event, even when several applications are selected in a row.
+apps.words = (old) => old.removeAttribute('data-going');
+apps.onFrame(change);
 w.sound = (what, o) => sound.play(what, o);
 state.last = 0;
 state.slow = 0;

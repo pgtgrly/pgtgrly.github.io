@@ -10,7 +10,9 @@ export const D = 24, // how far the eye is from the paper
 export function place(W, H, band) {
   const phone = W < 700 || W < H * 0.82,
     U = band ? Math.min(W / 24, 46) : phone ? clamp(W / 13, 26, 46) : Math.min(W / 28.8, H / 17.6),
-    front = band ? H + 60 : H - (phone ? 12 : U * 0.5),
+    // Each die sits about 0.8 key widths behind the front lip in
+    // perspective. Leave that row clear of the fixed 52 px nameboard.
+    front = band ? H + 60 : H - Math.max(phone ? 12 : U * 0.5, 56 - U * 0.735),
     eye = front - ((9.6 * D) / (D - 7.7)) * U,
     yl = YK + (phone ? 1.45 : 0.86), // the ledge
     ly = eye - yl * U,

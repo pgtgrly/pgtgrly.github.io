@@ -49,6 +49,7 @@ export function crew(w) {
     // how big they are, for the shape of this screen
     fit() {
       bot.group.removeFromParent();
+      w.cam.add(dog.group);
       bot.group.scale.setScalar(w.WD * (w.tall ? 0.15 : 0.137));
       dog.group.scale.setScalar(w.tall ? 0.072 : 0.1);
     },
@@ -72,6 +73,9 @@ export function crew(w) {
     // an app's plank is coming down: he shows where to look
     show() {
       act('point', 1.6);
+      dog.knock(2.2);
+      dog.puppet.feel('happy');
+      now.barks = 1.2;
     },
     tap(x, y) {
       ray.setFromCamera(spot.set((x / w.vw) * 2 - 1, 1 - (y / w.vh) * 2), w.cam);
@@ -99,10 +103,21 @@ export function crew(w) {
       if (now.barks <= 0) dog.puppet.feel(null);
       stand();
       if (bot.group.visible) bot.pose(pose(busy)).tick(dt);
-      // the dog: on the shelf, on the left, half turned to the road
-      const edge = Math.tan((w.FOV * Math.PI) / 360) * -shelf.z * w.cam.aspect;
-      dog.group.position.set(-edge * (w.tall ? 0.76 : 0.82), shelf.y, shelf.z);
-      dog.group.rotation.y = 0.75;
+      // The reading flap covers the dashboard on a narrow road. Fetch
+      // gets to ride up on the roof beside Botch for the studio stop.
+      const roof = w.tall && w.i === STUDIO;
+      const seat = roof ? w.cur : w.cam;
+      if (dog.group.parent !== seat) seat.add(dog.group);
+      if (roof) {
+        dog.group.scale.setScalar(w.WD * 0.142);
+        dog.group.position.set(-w.WD * 0.375, w.cur.userData.roof + 0.012, -0.25);
+        dog.group.rotation.y = 0.52;
+      } else {
+        const edge = Math.tan((w.FOV * Math.PI) / 360) * -shelf.z * w.cam.aspect;
+        dog.group.scale.setScalar(w.tall ? 0.072 : 0.1);
+        dog.group.position.set(-edge * (w.tall ? 0.76 : 0.82), shelf.y, shelf.z);
+        dog.group.rotation.y = 0.75;
+      }
       // he looks at the truck, and at you when you pull out
       dog.puppet.look(Math.min(0.9, w.x * 0.25), 0.1);
       dog.puppet.pose('stand');

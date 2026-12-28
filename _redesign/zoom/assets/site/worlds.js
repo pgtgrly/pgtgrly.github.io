@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The seven pictures. Each is a small world with its own light, seen from straight above; z = 0 is the plane it shares with the
 // world round it, and every world is drawn from where the one camera really is, so the nesting is geometry and not a trick.
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 import { CREW } from './kit/mascot-sdf.js';
 const MANY = Math.max(1, tiles.length); // the letter tiles beside the bomb
 export const HEAD = `#version 300 es
@@ -71,7 +71,8 @@ vec4 shade(vec2 q, out float dist) { eye(q); vec2 p = at(0.); float px = foot(0.
   vec3 lit = vec3(.34, .39, .48) * (.80 + .2 * n.y) + vec3(1.02, .93, .78) * key; vec3 o = alb * lit; vec3 hv = normalize(SUN + vec3(0., 0., 1.)); o += ink * (1. - thin) * vec3(1., .93, .82) * pow(max(dot(normalize(n + vec3(g / e * -.03, 0.)), hv), 0.), 60.) * .16 * sh; return vec4(o, cov); }`;
 
 /* 1. the full stop up close: the studio's bomb, sunk in the fibres, and five letters */
-export const CRACK = `float crack(vec2 p) { vec2 v[14]; v[0] = vec2(.70, .62); v[1] = vec2(.47, .30); v[2] = vec2(.20, .36); v[3] = vec2(-.02, .02); v[4] = vec2(-.26, .06); v[5] = vec2(-.52, -.40); v[6] = vec2(-.20, -.12); v[7] = vec2(.08, -.19); v[8] = vec2(.28, .13); v[9] = vec2(.57, .06); v[10] = vec2(.86, .46); v[11] = vec2(.80, .50); v[12] = vec2(.76, .56); v[13] = vec2(.72, .60);
+export const CRACK = `uniform vec4 uCharm;
+float crack(vec2 p) { if(uCharm.w>.5)return length(p-vec2(.38,.205))-.097; vec2 v[14]; v[0] = vec2(.70, .62); v[1] = vec2(.47, .30); v[2] = vec2(.20, .36); v[3] = vec2(-.02, .02); v[4] = vec2(-.26, .06); v[5] = vec2(-.52, -.40); v[6] = vec2(-.20, -.12); v[7] = vec2(.08, -.19); v[8] = vec2(.28, .13); v[9] = vec2(.57, .06); v[10] = vec2(.86, .46); v[11] = vec2(.80, .50); v[12] = vec2(.76, .56); v[13] = vec2(.72, .60);
   float d = dot(p - v[0], p - v[0]), s = 1.; for (int i = 0, j = 13; i < 14; j = i, i++) { vec2 e = v[j] - v[i], w = p - v[i], b = w - e * clamp(dot(w, e) / dot(e, e), 0., 1.); d = min(d, dot(b, b)); bvec3 c = bvec3(p.y >= v[i].y, p.y < v[j].y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) s = -s; } return s * sqrt(d); }
 `;
 export const W1 =
@@ -82,27 +83,56 @@ export const W1 =
   `uniform vec4 uBot, uDog; uniform sampler2D uF, uG; uniform vec4 uArea, uBomb, uIn, uBox, uBoom; uniform vec4 uTile[${MANY}], uTileB[${MANY}]; uniform vec3 uStar; uniform float uSpark;
 vec4 fib(vec2 p, float lod) { return textureLod(uF, (p - uArea.xy) / uArea.zw * .5 + .5, lod); }
 float calm(vec2 p) { return smoothstep(.16, -.10, box2(p - uBox.xy, uBox.zw, .1)); }
-float ground(vec2 p, float lod) { lod += calm(p) * 2.4; vec2 d = p - uBomb.xy; float r = length(d) / uBomb.z, h = fib(p, lod).x; h = mix(h, -.05, calm(p) * .86); h += .10 * smoothstep(1.55, 1.02, r) - .5 * smoothstep(1.0, .8, r); if (uBoom.z > 0.) { float w = length(p - uBoom.xy) - uBoom.z * 1.9; h += .16 * exp(-w * w * 60.) * exp(-uBoom.z * 1.6); } return h; }
+float ground(vec2 p, float lod) { lod += calm(p) * 2.4; vec2 d = p - uBomb.xy; float r = length(d) / uBomb.z, h = fib(p, lod).x; h = mix(h, -.05, calm(p) * .86); if(uCharm.w<.5)h += .10 * smoothstep(1.55, 1.02, r) - .5 * smoothstep(1.0, .8, r); if (uBoom.z > 0.) { float w = length(p - uBoom.xy) - uBoom.z * 1.9; h += .16 * exp(-w * w * 60.) * exp(-uBoom.z * 1.6); } return h; }
 float cap(vec3 p) { vec2 d = normalize(vec2(.55, .83)); vec3 q = vec3(dot(p.xy, vec2(d.y, -d.x)), dot(p.xy, d), p.z); vec2 k = vec2(length(q.xz) - .34, abs(q.y - 1.0) - .16) + .05; return length(max(k, 0.)) + min(max(k.x, k.y), 0.) - .05; }
-float map(vec3 p, out float m) { vec3 b = (p - vec3(uBomb.xy, uBomb.w)) / uBomb.z; m = 1.; float d = length(b) - 1.; float c = cap(b); if (c < d) { d = c; m = 2.; } vec2 e = (uStar.xy - uBomb.xy) / uBomb.z; vec3 f0 = vec3(.62, .94, 0.), f1 = vec3(.80, 1.20, .10), f2 = vec3(1.10, 1.32, .16), f3 = vec3(e, .16); float f = min(min(seg3(b, f0, f1), seg3(b, f1, f2)), seg3(b, f2, f3)) - .062 - .012 * sin((b.x + b.y) * 60.); if (f < d) { d = f; m = 3.; } d *= uBomb.z;
+// A piece of cut enamel nestled among the fibres. A tiny glass lens is the way into the city.
+uniform vec2 uTurn;
+float enamel(vec3 p, out float m) {
+  vec2 r=rot(uTurn.x)*p.xy;
+  float d=-textureLod(uG,r/2.48+.5,0.).r;
+  d=max(d,max(abs(r.x),abs(r.y))-1.14);
+  vec2 w=vec2(d,abs(p.z-.22)-.22)+.071;
+  float outside=length(max(w,0.))+min(max(w.x,w.y),0.)-.071;
+  float lens=length(p-vec3(.38,.205,.751))-.15;
+  m=lens<outside?7.:6.;
+  return min(lens,outside);
+}
+float map(vec3 p, out float m) { vec3 b = (p - vec3(uBomb.xy, uBomb.w)) / uBomb.z;
+  float d;
+  if(uCharm.w>.5){d=enamel(b,m)*uBomb.z;}
+  else {m=1.; d = length(b) - 1.; float c = cap(b); if (c < d) { d = c; m = 2.; } vec2 e = (uStar.xy - uBomb.xy) / uBomb.z; vec3 f0 = vec3(.62, .94, 0.), f1 = vec3(.80, 1.20, .10), f2 = vec3(1.10, 1.32, .16), f3 = vec3(e, .16); float f = min(min(seg3(b, f0, f1), seg3(b, f1, f2)), seg3(b, f2, f3)) - .062 - .012 * sin((b.x + b.y) * 60.); if (f < d) { d = f; m = 3.; } d *= uBomb.z;
   vec3 s = p - uStar; s.xy = rot(uT * .25) * s.xy; float a = mod(atan(s.y, s.x), TAU / 6.) - TAU / 12., r = length(s.xy); vec3 l = vec3(r * cos(a), r * sin(a), s.z); float st = seg3(l, vec3(.02, 0., 0.), vec3(.118, 0., 0.)) - .027; if (st < d) { d = st; m = 4.; }
   for (int i = 0; i < ${MANY}; i++) { vec4 T = uTile[i], B = uTileB[i]; if (B.z <= .001) continue; vec3 q = p - T.xyz; float g = length(q) - B.z * 1.9; if (g > d) continue; q.xy = rot(-T.w) * q.xy; q.yz = rot(B.w) * q.yz; vec3 k = abs(q) - vec3(B.z, B.z, B.z * .34) + B.z * .24; float t = length(max(k, 0.)) + min(max(k.x, max(k.y, k.z)), 0.) - B.z * .24; if (t < d) { d = t; m = 10. + float(i); } }
+  }
   // Botch and Fetch, on their backs in the fibres, looking up at whoever is reading
   { vec3 l = (p - uBot.xyz) / uBot.w; if ((length(l - vec3(0., .58, 0.)) - .80) * uBot.w < d) { vec2 r = bot(l, vec4(2.3 + .25 * sin(uT * 3.), .35, 0., .15)); r.x *= uBot.w; if (r.x < d) { d = r.x; m = 30. + r.y; } } l = (p - uDog.xyz) / uDog.w; if ((length(l - vec3(0., .55, 0.)) - .80) * uDog.w < d) { vec2 r = dog(l, sin(uT * 7.)); r.x *= uDog.w; if (r.x < d) { d = r.x; m = 40. + r.y; } } }
   return d; }
 vec3 room(vec3 r, float bl) { vec3 c = mix(vec3(.10, .12, .16), vec3(.30, .34, .42), smoothstep(0., 1., r.z)); vec2 w = r.xy / max(r.z, .05) - vec2(-.62, .60); w = rot(.22) * w; float b = max(abs(w.x) - .46, abs(w.y) - .40); float pane = smoothstep(bl, -bl, b) * step(.05, r.z); pane *= 1. - .85 * smoothstep(.05 + bl, .02, min(abs(w.x), abs(w.y))); c += vec3(6.2, 5.9, 5.3) * pane; vec3 g = PAPER * vec3(.80, .74, .66); return mix(c, g, smoothstep(.12, -.32, r.z)); }
 vec4 shade(vec2 q, out float dist) { eye(q); SUN = normalize(vec3(-.58 + uMouse.x * .4, .60 + uMouse.y * .3, .55)); float t = 0., m = 0.; bool hit = false; vec3 p; float end = (RO.z + .30) / -RD.z; for (int i = 0; i < 70; i++) { p = RO + RD * t; float d = map(p, m); if (d < max(.0008, foot(p.z) * .5)) { hit = true; break; } t += d * .9; if (t > end) break; }
   // the ground: step down through the fibres, then close in on the first one met
-  float px = foot(0.), lod = log2(max(px / (uArea.z * 2. / 2048.), 1.)); float z0 = .16, z1 = z0; vec2 a = at(z0); bool g = false; for (int i = 0; i < 46; i++) { z1 = z0 - .0112; if (ground(at(z1), lod) > z1) { g = true; break; } z0 = z1; } if (g) for (int i = 0; i < 5; i++) { float z = (z0 + z1) * .5; if (ground(at(z), lod) > z) z1 = z; else z0 = z; } vec2 gp = at(z1);
+  float px = foot(0.), lod = log2(max(px / (uArea.z * 2. / float(textureSize(uF, 0).x)), 1.)); float z0 = .16, z1 = z0; vec2 a = at(z0); bool g = false; for (int i = 0; i < 46; i++) { z1 = z0 - .0112; if (ground(at(z1), lod) > z1) { g = true; break; } z0 = z1; } if (g) for (int i = 0; i < 5; i++) { float z = (z0 + z1) * .5; if (ground(at(z), lod) > z) z1 = z; else z0 = z; } vec2 gp = at(z1);
   vec3 spark = vec3(1., .42, .10) * uSpark * .62; vec2 R0 = uIn.xy + gp * uIn.z; float cov = smoothstep(uArea.w, uArea.w - .5, max(abs(gp.x - uArea.x) * uArea.w / uArea.z, abs(gp.y - uArea.y)) + .3 * (vn(gp * 4.) - .5)); cov *= smoothstep(.0125, .0050, px + .004 * (vn(gp * 3.) - .5)); vec2 bd = (gp - uBomb.xy) / uBomb.z;
   if (hit && p.z > z1 - .004) { dist = uC.z - p.z; float mm; vec2 e = vec2(max(.0012, foot(p.z)), 0.); vec3 n = normalize(vec3(map(p + e.xyy, mm) - map(p - e.xyy, mm), map(p + e.yxy, mm) - map(p - e.yxy, mm), map(p + e.yyx, mm) - map(p - e.yyx, mm))); vec3 r = reflect(RD, n), sl = uStar + vec3(0., 0., .02) - p; float sd = length(sl); vec3 sf = spark * max(dot(n, sl / sd), 0.) / (sd * sd * 6. + .06) * .34; float fr = .04 + .96 * pow(clamp(1. + dot(RD, n), 0., 1.), 5.); float occ = smoothstep(-.25, .5, p.z - ground(p.xy, 5.)); vec3 c;
     if (m < 3.5) { vec3 env = room(r, .10) * mix(.55, 1., occ); c = vec3(.011, .011, .013) * (1. + 2. * max(dot(n, SUN), 0.)) + env * fr + sf * .16 + spark * pow(max(dot(r, sl / sd), 0.), 60.) * 1.6; vec2 b = (p.xy - uBomb.xy) / uBomb.z; if (m < 1.5) { float k = crack(b); float edge = smoothstep(.045, .006, k + .012 * (vn(b * 26.) - .5)); vec2 bt = b * 1.9; float b0 = texture(uN, bt).g + .5 * texture(uN, bt * 3.7).g + .3 * texture(uN, bt * 11.).r, b1 = texture(uN, bt + vec2(.006, 0.)).g + .5 * texture(uN, bt * 3.7 + vec2(.02, 0.)).g + .3 * texture(uN, bt * 11. + vec2(.05, 0.)).r, b2 = texture(uN, bt + vec2(0., .006)).g + .5 * texture(uN, bt * 3.7 + vec2(0., .02)).g + .3 * texture(uN, bt * 11. + vec2(0., .05)).r; vec3 iv = mix(vec3(.30, .27, .23), vec3(.78, .71, .58), smoothstep(.5, 1.3, b0)) * (.20 + .95 * max(dot(normalize(n + vec3(b0 - b1, b0 - b2, 0.) * 2.6), SUN), 0.)) * mix(1.25, .75, smoothstep(.0, .03, k)); iv = mix(iv, vec3(.9, .40, .12) * .5, smoothstep(.012, .0, k) * .6); c = mix(c, iv, edge); c += vec3(1., .46, .14) * exp(-max(k, 0.) * 22.) * .30; float hair = min(seg(b, vec2(-.52, -.40), vec2(-.66, -.46)), min(seg(b, vec2(.20, .36), vec2(.10, .58)), seg(b, vec2(.28, .13), vec2(.40, -.10)))); c = mix(c, iv * .55, smoothstep(.010, .003, hair)); if (k < 0.) c = vec3(.10, .055, .02); } if (m > 2.5) { float tw = sin((b.x * 1.2 + b.y) * 90.); c = vec3(.30, .20, .11) * (.35 + .8 * max(dot(n, SUN), 0.)) * (.75 + .25 * tw) + sf * .8; } }
     else if (m < 5.) c = mix(vec3(2.6, 1.25, .38), vec3(3.4, 2.9, 2.0), smoothstep(.2, .9, dot(n, -RD))) * (.7 + .3 * uSpark);
+    else if(m<8.){
+      vec2 point=rot(uTurn.x)*(p.xy-uBomb.xy)/uBomb.z;
+      float edge=textureLod(uG,point/2.48+.5,0.).r;
+      float light=max(dot(n,SUN),0.);
+      float brass=mix(1.,smoothstep(.045,.015,edge),step(.5,n.z));
+      vec3 lacquer=uCharm.rgb*(.82+.24*vn(point*16.));
+      float seam=dot(point,vec2(.81,.53))-uTurn.y;
+      lacquer+=vec3(.42,.46,.59)*exp(-seam*seam*80.);
+      vec3 metal=vec3(.91,.39,.059)*(.70+.55*vn(point*84.));
+      c=mix(lacquer,metal,brass)*(.42+light*.93)+room(r,.08)*(.10+fr*.76+brass*.20);
+      if(m>6.5)c=mix(vec3(.043,.09,.21),vec3(.98,.56,.112),smoothstep(.65,.90,n.z))*.48+
+        room(r,.018)*(.42+fr)+.8*vec3(.97,.44,.11)*smoothstep(.60,.39,abs(n.z));
+    }
     else { vec3 al, glow = vec3(0.); float gm = 0.; if (m > 29.) { bool rob = m < 39.5; vec4 P = rob ? uBot : uDog, k = rob ? botSkin(m - 30., (p - P.xyz) / P.w, vec3(0., 0., step(.985, sin(uT * .9)))) : dogSkin(m - 40., (p - P.xyz) / P.w, vec3(0., 0., step(.985, sin(uT * .9 + 2.)))); al = k.rgb; glow = k.rgb * k.a; } else { int i = int(m - 9.5); vec4 T = uTile[i], B = uTileB[i]; vec3 l = p - T.xyz; l.xy = rot(-T.w) * l.xy; l.yz = rot(B.w) * l.yz; vec2 u = l.xy / B.z; float top = step(B.z * .22, l.z); al = B.y > .5 ? vec3(.93, .56, .10) : vec3(.90, .90, .88); vec2 gu = vec2((B.x + .5 + u.x * .5 * .86) / ${MANY}., .5 + u.y * .5 * .86); float gd = texture(uG, gu).r; gm = smoothstep(-.02, .02, gd) * top; al = mix(al, vec3(.022, .045, .15), gm); } float sh = 1.; { float tt = .02, mk; for (int j = 0; j < 12; j++) { float d = map(p + n * .006 + SUN * tt, mk); sh = min(sh, 9. * d / tt); tt += clamp(d, .012, .10); if (sh < .02) break; } sh = clamp(sh, 0., 1.); } c = al * (vec3(.34, .38, .46) * (.55 + .45 * n.z) + vec3(1.15, 1.03, .86) * max(dot(n, SUN), 0.) * sh) + sf * al + glow; c += room(r, .25) * fr * .55 * (1. - gm * .4); }
     if (uBoom.z > 0.) c += vec3(1., .5, .16) * exp(-uBoom.z * 5.) * 1.2; return vec4(c, 1.); }
   dist = uC.z - z1; { float o = smoothstep(1.62, 1.02, length(bd - vec2(.16, -.17))) * .55; for (int i = 0; i < ${MANY}; i++) if (uTileB[i].z > .01) o = max(o, .5 * smoothstep(.07, -.02, box2(gp - uTile[i].xy - vec2(.03, -.03), vec2(uTileB[i].z), .02))); if (cov < .004) return vec4(vec3(.05, .04, .035), o); if (cov < 1.) cov = max(cov, o); } vec4 f = fib(gp, lod); float cm = calm(gp), e = max(px, .0022); vec2 dg = vec2(ground(gp + vec2(e, 0.), lod) - ground(gp - vec2(e, 0.), lod), ground(gp + vec2(0., e), lod) - ground(gp - vec2(0., e), lod)) / (2. * e); vec3 n = normalize(vec3(-dg * .8, 1.)); float ao = clamp(1. - (ground(gp, 5.2 + lod * .5) - z1) * 5.4, .20, 1.) * clamp(1. - (ground(gp, 3.5) - z1) * 5., .35, 1.); ao = mix(ao, 1., cm * .55);
   float sh = 1.; { float tt = .02, mk; vec3 o = vec3(gp, z1 + .012); for (int i = 0; i < 22; i++) { float d = map(o + SUN * tt, mk); sh = min(sh, mk > 3.5 && mk < 5. ? 1. : 7. * d / tt); tt += clamp(d, .015, .16); if (sh < .02 || tt > 1.8) break; } sh = clamp(sh, 0., 1.); for (int i = 1; i < 7; i++) { float s = float(i) * .022; sh = min(sh, 1. - smoothstep(.0, .03, ground(gp + SUN.xy * s, lod) - z1 - SUN.z * s) * .8 * (1. - cm * .5)); } }
-  vec3 al = PAPER * (.88 + .20 * f.y) * mix(vec3(1.02, 1., .97), vec3(1., .93, .82), f.y); float str = texture(uN, vec2(dot(gp, vec2(cos(f.w * 3.1416), -sin(f.w * 3.1416))) * .9, f.z * .5 + f.y * 7.)).b; al *= mix(1., .86 + .28 * str, 1. - cm); float rr = length(gp - uBomb.xy) / uBomb.z; float soak = smoothstep(1.34, 1.02, rr + .30 * (f.y - .5) + .10 * (vn(gp * 14.) - .5)); al = mix(al, vec3(.016, .015, .018), soak); float w = word(R0) / uIn.z + .16 * (f.y - .5) + .05 * (vn(gp * 9.) - .5); float wet = smoothstep(-.02, .03, w); al = mix(al, uInk * (.72 + .5 * f.y), wet); wet = max(wet, soak);
+  vec3 al = PAPER * (.88 + .20 * f.y) * mix(vec3(1.02, 1., .97), vec3(1., .93, .82), f.y); float str = texture(uN, vec2(dot(gp, vec2(cos(f.w * 3.1416), -sin(f.w * 3.1416))) * .9, f.z * .5 + f.y * 7.)).b; al *= mix(1., .86 + .28 * str, 1. - cm); float rr = length(gp - uBomb.xy) / uBomb.z; float soak = uCharm.w>.5?0.:smoothstep(1.34, 1.02, rr + .30 * (f.y - .5) + .10 * (vn(gp * 14.) - .5)); al = mix(al, vec3(.016, .015, .018), soak); float w = word(R0) / uIn.z + .16 * (f.y - .5) + .05 * (vn(gp * 9.) - .5); float wet = smoothstep(-.02, .03, w); al = mix(al, uInk * (.72 + .5 * f.y), wet); wet = max(wet, soak);
   float win = shadow(R0, uT); vec3 back = vec3(.34, .20, .09) * (1. - ao) * (1. - wet); vec3 c = al * (vec3(.36, .41, .50) * ao * (.75 + .25 * n.z) + vec3(1.14, 1.03, .86) * max(dot(n, SUN), 0.) / SUN.z * .82 * sh * win * mix(ao, 1., .4)) + back * al; vec3 sl = uStar + vec3(0., 0., .10) - vec3(gp, z1); float sd = length(sl); c += (al + .03) * spark * max(dot(n, sl / sd), 0.) / (sd * sd * 6. + .05) * .42; c += wet * vec3(1.) * pow(max(dot(reflect(RD, n), SUN), 0.), 26.) * .55 * sh;
   if (uBoom.z > 0.) { float wv = length(gp - uBoom.xy) - uBoom.z * 1.9; c += al * vec3(1., .5, .16) * (exp(-uBoom.z * 5.) * 3. + exp(-wv * wv * 40.) * exp(-uBoom.z * 2.) * 1.6); } return vec4(c, cov); }`;
 

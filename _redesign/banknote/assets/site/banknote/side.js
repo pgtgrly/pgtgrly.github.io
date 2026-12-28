@@ -11,9 +11,12 @@ export class Side {
   constructor(cx) {
     this.cx = cx;
     this.forms = [];
+    this.meshes = [];
   }
   mesh(p, moving) {
-    return new Mesh(p, moving);
+    const m = new Mesh(p, moving);
+    this.meshes.push(m);
+    return m;
   }
   put(form) {
     this.forms.push({ halo: 3.4, line: 1.15, m: M4.one(), skin: 0, ...form });
@@ -21,7 +24,15 @@ export class Side {
   }
   draw(R, common) {
     const { skin } = this.cx.cut;
-    skin.use(common, { uR: R, uTile: this.cx.tiles, uCols: this.cx.cols });
+    // The counting wheels take their impressions from the same die as the medal.
+    const stamp = this.coin?.next;
+    skin.use(common, {
+      uR: R,
+      uTile: stamp ?? this.cx.tiles,
+      uCols: this.cx.cols,
+      uStamp: stamp ? (this.coin.style || 4) * this.coin.patina : 0,
+    });
+
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
     gl.frontFace(gl.CW);
@@ -49,5 +60,9 @@ export class Side {
     gl.frontFace(gl.CCW);
   }
   step() {}
-  free() {}
+  // Many forms can be impressions of the same copper. Release it once on a new layout.
+  free() {
+    for (const mesh of this.meshes) mesh.free();
+    this.meshes.length = 0;
+  }
 }

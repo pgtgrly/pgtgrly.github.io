@@ -2,7 +2,7 @@
 // The studio’s board: its tiles, the bomb, and the letters that come in.
 import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';
-import { mixed, read, tiles as letterTiles } from './words.js';
+import { mixed, read, tiles as letterTiles } from './speller.js';
 import { calm, $, mod } from './zoom.js';
 import { tall, plan } from './pages.js';
 import { draw } from './draw.js';
@@ -45,6 +45,8 @@ export const deal = () => {
   }
   bomb.came = 0;
   bomb.times = 0;
+  bomb.at = -99;
+  for (const q of tiles) q.tip = 0;
 };
 export const come = () => {
   const b = plan[1].u.uBomb;
@@ -63,6 +65,15 @@ const spell = (places, hop = 0.7) =>
   places.forEach((i, k) => send(tiles[i], slot(k), k * 0.05, hop, k % 2 ? 6.283 : -6.283));
 export const news = $('.news'),
   blow = () => {
+    if (state.tCharm) {
+      state.turnDir *= -1;
+      state.twirl = 1;
+      if (calm) {
+        state.tilt = state.tilt ? 0 : 0.31;
+        draw();
+      } else state.turn = state.t;
+      return;
+    }
     if (state.t - bomb.at < 1.6) return;
     if (!bomb.came)
       tiles
@@ -99,7 +110,7 @@ export const live = (dt) => {
   glint.x += (glint.tx - glint.x) * Math.min(1, dt * 3);
   glint.y += (glint.ty - glint.y) * Math.min(1, dt * 3);
   state.flash *= Math.exp(-dt * 7);
-  if (near === 1) {
+  if (near === 1 && !state.tCharm) {
     bomb.since = (bomb.since || 0) + dt;
     if (!bomb.came && bomb.since > 3.2) come();
   } else {

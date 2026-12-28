@@ -528,3 +528,81 @@ html:not(.js) h1 {
     transition: none;
   }
 }
+/* The two captions take up the same space on the brass plate. */
+.s-studio button[data-do='bang'] {
+  min-width: 9.2rem;
+}
+@media (max-aspect-ratio: 9/10) {
+  .js .s-studio .text,
+  .js .s-studio.here::before {
+    --from: clamp(38svh, 100svh - var(--tall, 0px) - 1rem, 50svh);
+  }
+}
+/* The two arrows flank the same row even if the app dots wrap. */
+@media (pointer: coarse) {
+  .one-by-one > .apps-nav {
+    --step-width: max(2.75rem, 44px);
+    box-sizing: border-box;
+    margin-inline: 0;
+    justify-content: center;
+    min-height: var(--step-width);
+    padding-inline: max(var(--step-width), calc(50% - 2 * var(--step-width)));
+  }
+  .one-by-one > .apps-nav > [data-step] {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+  }
+  .one-by-one > .apps-nav > [data-step='-1'] {
+    left: 0;
+  }
+  .one-by-one > .apps-nav > [data-step='1'] {
+    right: 0;
+  }
+}
+/* Keep the lettering above the edge of the workbench. */
+@media (max-height: 46rem) and (max-aspect-ratio: 9/10) {
+  .js .stop.s-studio .text {
+    font-size: 1rem;
+    line-height: 1.31;
+  }
+  .js .stop.s-studio .text > :is(h2, p:not(.go)) {
+    margin-bottom: 0.35rem;
+  }
+  .js .s-studio .apps {
+    margin-top: 0.22rem;
+  }
+  .js .s-studio .text .app p {
+    margin-bottom: 0.12rem;
+  }
+  .js .s-studio .text p.go {
+    margin-bottom: 0;
+  }
+  .js .s-studio .app .go a {
+    min-height: 44px;
+    align-content: center;
+  }
+
+  .js .s-studio .one-by-one .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.25rem;
+    align-items: center;
+  }
+  .js .s-studio .one-by-one .app h3 {
+    margin: 0;
+  }
+  .js .s-studio .app p:not(.go) {
+    grid-column: 1/-1;
+  }
+  .js .s-studio .app .go {
+    grid-area: 1/2;
+    max-width: 9.75rem;
+    margin: 0;
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .js .s-studio .apps-nav {
+    margin-top: 0;
+  }
+}

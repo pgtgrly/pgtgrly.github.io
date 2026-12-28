@@ -4,7 +4,7 @@ import { state } from './state.js';
 import { clamp, mix } from './kit/shape.js';
 import { mixed } from './pigment.js';
 import { canvas, q, pin, still, inner, acts, sum } from './onelitre.js';
-import { led, U, A, tops, tallness, places, build } from './stage.js';
+import { led, U, A, tops, tallness, places, build, warmTray } from './stage.js';
 import { label } from './doings.js';
 
 export let wait = 0;
@@ -15,7 +15,7 @@ export const later = () => {
     if (i >= 0) {
       build(i);
       later();
-    }
+    } else warmTray();
   }, 90);
 };
 

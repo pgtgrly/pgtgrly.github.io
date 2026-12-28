@@ -784,3 +784,67 @@ html:not(.js) .inner .mast {
     line-height: 1.12;
   }
 }
+/* Leave room for a complete title. Keep the arrows still when the note below them changes. */
+.js .studio .copy .apps {
+  width: min(100%, 23em);
+  --app-size: 2.75rem;
+}
+.js .studio .copy .aside {
+  min-height: 2.8em;
+  --aside-gap: 0.9em;
+}
+@media (min-aspect-ratio: 4/5) {
+  .js .studio .copy h2 {
+    font-size: clamp(1.19rem, 3.76vw, 5.08rem);
+  }
+}
+/* The two arrows flank the same row even if the app dots wrap. */
+@media (pointer: coarse) {
+  .one-by-one > .apps-nav {
+    --step-width: max(2.75rem, 44px);
+    box-sizing: border-box;
+    margin-inline: 0;
+    justify-content: center;
+    min-height: var(--step-width);
+    padding-inline: max(var(--step-width), calc(50% - 2 * var(--step-width)));
+  }
+  .one-by-one > .apps-nav > [data-step] {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+  }
+  .one-by-one > .apps-nav > [data-step='-1'] {
+    left: 0;
+  }
+  .one-by-one > .apps-nav > [data-step='1'] {
+    right: 0;
+  }
+}
+/* A short sky needs a single line for the motto and the note. */
+@media (max-width: 46rem) and (max-height: 46rem) and (max-aspect-ratio: 4/5) {
+  .js .studio .copy {
+    --foot: calc(var(--strip) + 17svh);
+    font-size: 1rem;
+    line-height: 1.24;
+  }
+  .js .studio .copy .lede {
+    font-size: 1.025rem;
+    line-height: inherit;
+  }
+  .js .studio .copy p {
+    margin-bottom: 0.16rem;
+  }
+  .js .studio .copy :is(h2, h3, .apps-nav) {
+    margin-block: 0;
+  }
+  .js .studio .copy h3 {
+    font-size: 1.48rem;
+  }
+  .js .studio .copy .aside {
+    --aside-w: 100%;
+    --aside-gap: 0.3em;
+    min-height: 1.38em;
+    max-width: 100%;
+    color: #f6eed9;
+  }
+}

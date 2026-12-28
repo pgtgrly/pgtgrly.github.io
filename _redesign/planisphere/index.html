@@ -24,7 +24,7 @@ layout: null
   </section>
   <section class="act studio" data-at="now 25:10 +05:30" {{ home }} data-az="166" data-alt="26" data-fov="80" data-paz="149" data-palt="31" data-pfov="92" data-shape="studio" aria-labelledby="h-s">
     <div class="copy"><h2 id="h-s"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
-      <p>{{ game_line }} {{ game.when }}.</p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands aside">Call {{ cast.dog }}, and a star comes down.{% if game %} <span data-featured>Tap the bomb, and all of them do.</span>{% endif %}</p></div>
+      <p>{{ game_line }} {{ game.when }}.</p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands aside">Tap {{ cast.dog }} for a star or <span data-burst>{% if game_now %}the bomb for a shower.{% else %}the crest for a flare.{% endif %}</span></p></div>
   </section>
   {%- for k in t.talks %}{% assign sky = site.data.skies[k.id] %}
   <section class="act" {% if sky %}data-at="{{ sky.at }}" data-lat="{{ sky.lat }}" data-lon="{{ sky.lon }}" data-place="{{ k.place }}" data-land="{{ sky.land }}" {{ sky.look }}{% else %}data-at="now 25:40 +05:30" {{ home }} data-find="144"{% endif %} aria-labelledby="h-{{ forloop.index }}">

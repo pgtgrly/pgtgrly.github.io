@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the studio's two feel about what goes on around them, and where they look.
 import { smooth } from './kit/shape.js';
-import { apps } from './apps.js';
 import { FACE } from './robot.js';
 
 const TEA = 11; // seconds from one sip to the next
@@ -18,7 +17,7 @@ export function mood(p, robo, hound) {
     robo.face =
       p.state === 'lit' || after < 2.6
         ? FACE.ouch
-        : p.wait > 0.6 || p.pull > 0.4 || apps.at || robo.glad > 0
+        : p.wait > 0.6 || p.pull > 0.4 || !p.home() || robo.glad > 0
           ? FACE.glad
           : FACE.calm;
     robo.glad = Math.max(0, (robo.glad ?? 0) - dt);

@@ -3,7 +3,7 @@
 import { tick } from './moment.js';
 import { sheets, tube, phone, S, w, knob } from './box.js';
 import { state } from './state.js';
-import { band, still, q, root, canvas } from './page.js';
+import { band, still, q, root } from './page.js';
 import { clamp } from './kit/shape.js';
 import { fit } from './plan.js';
 import { where } from './tuner.js';
@@ -90,8 +90,7 @@ if (state.pin != null) {
 window.world = { run, S, w, knob, set, light, tube, sound };
 root.classList.add('ready');
 addEventListener('resize', () => {
-  if (!canvas.clientWidth) return;
-  fit();
+  if (!fit()) return;
   if (still || state.pin != null) run(12);
   else tick(0.001);
 });

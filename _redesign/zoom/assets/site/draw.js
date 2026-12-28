@@ -7,6 +7,15 @@ import { gl, done, use, set, tri, bind } from './gpu.js';
 import { P, want, tName, tWord, vw, asp, B, plan } from './pages.js';
 import { tiles, bomb, bug, clap, beam, glint } from './board.js';
 import { words_ } from './captions.js';
+import { tiles as marks } from './speller.js';
+
+// Keep the shader's two tile tables; while a charm is in the cloth
+// the letters have neither material nor shadow.
+const count = Math.max(1, marks.length) * 4;
+const pieces = new Float32Array(count),
+  surfaces = new Float32Array(count),
+  empty = new Float32Array(count);
+const bot = new Float32Array(4);
 
 /* the camera */
 export const out = (c, i) => {
@@ -58,12 +67,38 @@ const uni = (g, c) => {
     u = { ...plan[i].u },
     lap = ((Math.floor(g / N) % INKS.length) + INKS.length) % INKS.length;
   u.uInk = INKS[lap];
+  if (i === 1 || i === 2) u.uCharm = state.colour;
   if (i === 1) {
-    u.uTile = tiles.length ? tiles.flatMap((q) => [q.x, q.y, q.z, q.a]) : [0, 0, 0, 0];
-    u.uTileB = tiles.length
-      ? tiles.flatMap((q, k) => [k, k === 1 || q.late ? 1 : 0, q.s * plan[1].tiles.s, q.tip])
-      : [0, 0, 0, 0];
-    u.uSpark = bomb.spark;
+    const age = clamp((state.t - state.turn) / 0.78);
+    const k = smooth(0, 1, age);
+    const twist = state.twirl || state.colour[3] === 2 ? Math.PI * 2 : state.colour[3] === 1 ? 0.58 : 0.23;
+    u.uTurn = calm
+      ? [state.tilt, state.tilt ? -0.06 : 1.35]
+      : [state.turnDir * twist * (1 - k), -1.35 + 2.7 * k];
+    if (state.tCharm) {
+      u.uTile = u.uTileB = empty;
+      if (asp < 0.95) {
+        bot.set(u.uBot);
+        bot[0] = 0.405;
+        u.uBot = bot;
+      }
+    } else {
+      for (let k = 0; k < tiles.length; k++) {
+        const q = tiles[k],
+          n = k * 4;
+        pieces[n] = q.x;
+        pieces[n + 1] = q.y;
+        pieces[n + 2] = q.z;
+        pieces[n + 3] = q.a;
+        surfaces[n] = k;
+        surfaces[n + 1] = k === 1 || q.late ? 1 : 0;
+        surfaces[n + 2] = q.s * plan[1].tiles.s;
+        surfaces[n + 3] = q.tip;
+      }
+      u.uTile = pieces;
+      u.uTileB = surfaces;
+    }
+    u.uSpark = state.tCharm ? 0 : bomb.spark;
     const f = state.t - bomb.at;
     u.uBoom = [plan[1].u.uBomb[0], plan[1].u.uBomb[1], f < 4 ? Math.max(f, 0.001) : 0, 0];
   }
@@ -129,7 +164,7 @@ export function draw() {
     bind(0, state.noise);
     bind(1, i === 2 ? tWord : tName);
     bind(2, state.fibre);
-    bind(3, state.tGlyph);
+    bind(3, state.tCharm || state.tGlyph);
     const size = [0, 1.5, 2.2, 2.9, 4.6, 4.05, 4.2][i] / (c.z * TAN);
     set(p, {
       uRes: [B.w, B.h],

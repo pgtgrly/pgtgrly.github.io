@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The featured app's own penguin, for as long as it has one. He sits in the sand beside the letters he belongs to.
+// The penguin comes with the word game. He sits in the sand beside the letters he belongs to.
 import * as T from '../kit/three.min.js';
 import { mix, smooth } from '../kit/shape.js';
 import { at, ball, join, mesh, paint, painted } from '../kit/geo.js';

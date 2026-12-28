@@ -65,7 +65,13 @@ export function place(w, i) {
     Math.max(w.phone ? 0.58 : 0.6, Math.sqrt(size[2]) / 700) *
     (i === 0 ? 1 : i === 1 && !w.phone && !w.short ? 1.22 : w.phone ? 0.92 : 0.97);
   for (const t of w.T)
-    Object.assign(t, { home: null, size: (t.set === 'name' ? 26 : t.base) * w.U, stretch: 1, keep: false });
+    Object.assign(t, {
+      home: null,
+      size: (t.set === 'name' ? 26 : t.base) * w.U,
+      stretch: 1,
+      keep: false,
+      lit: 1,
+    });
   if (band) {
     if (word) straight(w, word, 0, 0, Math.min(size[1] * 1.36, (size[0] * 1.8) / widthOf(word)), 0);
   } else if (i === 0) theName(w, m, size);

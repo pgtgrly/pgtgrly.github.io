@@ -470,6 +470,13 @@ export function pens() {
   flat = new Program(FLAT_V, FLAT_F);
   hair = new Program(HAIR_V, HAIR_F);
 }
+// The layers of the coat are large on a phone. Once texImage2D has
+// consumed a layer, give its backing store back before painting the next.
+function plate(canvas, mip) {
+  const t = picture(canvas, { mip });
+  canvas.width = 0;
+  return t;
+}
 // paints the cat once. row 0 of the picture is the top of the sheet
 export function portrait(white, big) {
   const w = big ? 2200 : 1300,
@@ -482,9 +489,8 @@ export function portrait(white, big) {
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
   gl.viewport(0, 0, w, h);
   const [u, m] = under(),
-    a = picture(u, { mip: false }),
-    c = picture(m, { mip: false }),
-    b = picture(over(white), { mip: true }),
+    a = plate(u, false),
+    c = plate(m, false),
     n = Math.round((SW * SH) / 122);
   gl.disable(gl.BLEND);
   flat.use({ uP: { t: a } });
@@ -493,15 +499,16 @@ export function portrait(white, big) {
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   hair.use({ uUnder: { t: a }, uFur: { t: c }, uMid: [CX, CY + 1200], S: [SW, SH] });
   square(n);
+  gl.deleteTexture(a);
+  gl.deleteTexture(c);
+  const b = plate(over(white), true);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   flat.use({ uP: { t: b } });
   square();
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.deleteFramebuffer(f);
-  gl.deleteTexture(a);
   gl.deleteTexture(b);
-  gl.deleteTexture(c);
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.generateMipmap(gl.TEXTURE_2D);
   for (const [k, v] of [

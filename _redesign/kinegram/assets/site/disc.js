@@ -86,9 +86,27 @@ export class Disc {
     if (show) box.visible = show === this.wearing;
     return m;
   }
+  // A full ring of letters or coins is already playable if the
+  // visitor scrolls straight to Apps. When each detailed figure
+  // arrives, merge it into that hinge in the same draw call. join()
+  // disposes the old geometry, including any buffers already uploaded.
+  early() {
+    if (!this.def.early) return;
+    return (this.first ??= (async () => {
+      this.row = [];
+      await slowly(
+        this.def.early((f, parts, show) => {
+          this.row[f] = this.hang(f, new T.Mesh(join(parts)), show);
+        }),
+      );
+      this.ready = true;
+    })());
+  }
   /* the pieces for moment f, and the pairs of eyes to choose from */
   fill(f, list, eyes, show) {
-    this.hang(f, new T.Mesh(join(list)), show);
+    const early = this.row?.[f];
+    if (early) early.geometry = join([early.geometry, list]);
+    else this.hang(f, new T.Mesh(join(list)), show);
     for (const [name, g] of Object.entries(eyes ?? {})) {
       const m = this.hang(f, new T.Mesh(g), show);
       m.castShadow = false;
@@ -102,9 +120,9 @@ export class Disc {
     for (const it of this.shows) it.box.visible = it.show === show;
   }
   say(text) {
-    const old = this.rim.map;
-    this.rim.map = rimTexture(this.def, text);
-    old?.dispose();
+    if (text === (this.said ?? this.def.text)) return;
+    this.said = text;
+    rimTexture(this.def, text, this.rim.map);
   }
   look(name) {
     if (name === this.eyes) return false;
@@ -117,13 +135,26 @@ export class Disc {
   build(sculpt, fine) {
     return (this.made ??= (async () => {
       const { def } = this;
+      if (def.early) await this.early();
       await slowly(def.slots((f, list, eyes, show) => this.fill(f, list, eyes, show), sculpt, fine));
+      this.row = null;
       if (def.odd)
         await slowly(def.odd((g) => this.spin.add(mesh(g, def.both ? thin : plaster)), sculpt, fine));
       this.ready = true;
     })());
   }
 
+  // Reduced motion advances to a single, held pose. A second tap lands
+  // the figures without leaving the animation loop running offscreen.
+  pose(kind) {
+    if (!this.ready) return false;
+    this.raised = this.raised === kind ? null : kind;
+    this.hop = this.raised === 'jump' ? 0.46 : -1;
+    this.thrown = this.raised === 'burst' ? 0.72 : -1;
+    this.look(this.raised ? 'happy' : 'open');
+    for (const slot of this.slots) if (slot) this.#place(slot, 0);
+    return true;
+  }
   throwOff() {
     if (this.thrown >= 0 || !this.ready) return false;
     this.thrown = 0;
@@ -255,7 +286,7 @@ async function slowly(maker) {
     const { done, value } = maker.next(got);
     if (done) return;
     got = value?.then ? await value : undefined;
-    if (performance.now() - t > 9) {
+    if (performance.now() - t > 5) {
       await new Promise((go) => setTimeout(go, 0));
       t = performance.now();
     }

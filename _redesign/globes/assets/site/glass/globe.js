@@ -26,6 +26,7 @@ export class Globe {
     this.mini.tick(60);
   }
   stand(x, y, z, r) {
+    if (!this.stale && this.r === r && this.c.x === x && this.c.y === y && this.c.z === z) return this;
     this.c.set(x, y, z);
     this.r = r;
     this.ball.stand(this.c, r);

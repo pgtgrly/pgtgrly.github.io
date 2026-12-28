@@ -29,7 +29,8 @@ export const label = () => {
       bang: name(stop) === 'studio' && state.phase === 2,
       comb: !!comb[2],
     }[b.dataset.do];
-    if (b.dataset.on) b.textContent = on ? b.dataset.on : b.dataset.off;
+    const plate = b.dataset.do === 'bang' && led.things.some((o) => o?.name === 'emblem' && o.seen);
+    if (b.dataset.on) b.textContent = plate ? 'Tip the tray' : on ? b.dataset.on : b.dataset.off;
   }
 };
 export const DO = {
@@ -44,12 +45,23 @@ export const DO = {
   },
   bang() {
     if (name(stop) !== 'studio') return;
+    const tray = led.things.find((o) => o?.name === 'emblem' && o.seen);
+    if (tray) {
+      tray.sv = 2.4;
+      if (led.total(tray) > tray.cap * 0.2) led.empty(tray, near);
+      else led.fill(tray, near);
+      return;
+    }
     if (tall && !pin && view()[1] > tops[stop] + 0.06)
       scrollTo({ top: tops[stop] * U, behavior: still ? 'instant' : 'smooth' });
     state.phase = state.phase === 2 ? 1 : 2;
     const hot = led.things.filter(
       (o) => o?.place === stop && (o.name === 'disc' || o.name === 'bomb' || o.name === 'spark'),
     );
+    if (!hot.some((o) => o.name === 'bomb' && o.seen)) {
+      state.phase = 1;
+      return;
+    }
     ask();
     if (state.phase === 2 && !still) {
       const b = hot.find((o) => o.name === 'bomb');

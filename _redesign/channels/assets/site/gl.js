@@ -54,7 +54,9 @@ export class Card {
     return { p, h, u: null };
   }
   done(it) {
-    return !this.par || this.gl.getProgramParameter(it.p, this.par.COMPLETION_STATUS_KHR);
+    // A programme we have watched before already has its uniforms.
+    // Don't ask the driver about its compile status on every frame.
+    return !!it.u || !this.par || this.gl.getProgramParameter(it.p, this.par.COMPLETION_STATUS_KHR);
   }
   // from here on this program does the drawing, with these numbers and these pictures
   use(it, numbers = {}, pictures = {}) {
@@ -84,6 +86,12 @@ export class Card {
       throw new Error(
         (gl.getShaderInfoLog(it.h) || gl.getProgramInfoLog(it.p) || 'no program').slice(0, 900),
       );
+    // Keep the shared vertex shader for programmes loaded later.
+    // The linked programme no longer needs the fragment source.
+    gl.detachShader(it.p, this.vertex);
+    gl.detachShader(it.p, it.h);
+    gl.deleteShader(it.h);
+    it.h = null;
     it.u = {};
     const n = gl.getProgramParameter(it.p, gl.ACTIVE_UNIFORMS);
     for (let i = 0; i < n; i++) {

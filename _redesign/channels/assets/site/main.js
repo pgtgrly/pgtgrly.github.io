@@ -82,6 +82,12 @@ const back = (p) => {
   return [p.cx - w.cam.cx * s, p.cy - w.cam.cy * s, s];
 };
 function draw(force) {
+  // There are two careful pictures of the whole room on a wide screen.
+  // A still camera needs only the seat that's actually in use.
+  if (w.calm || w.pinned) {
+    w.room.finish(w.seat);
+    if (w.both > 0) w.room.finish(1);
+  }
   w.programmes.draw(force);
   const { cam, places, seat, both, t, calm } = w,
     A = w.room.from(seat).t,
@@ -165,7 +171,6 @@ function listen() {
     if (canvas.clientWidth === w.W && Math.abs(canvas.clientHeight - w.H) <= 130) return;
     const n = w.dial.at;
     fit();
-    if (w.calm || w.pinned) w.places.forEach((_, i) => w.room.finish(i));
     if (!band) w.dial.go(n);
     w.redraw();
   });
@@ -187,7 +192,6 @@ function begin() {
     show();
     if (w.pinned || w.calm) {
       canvas.style.transition = 'none';
-      w.places.forEach((_, i) => w.room.finish(i));
       w.power = 1;
     } else w.power = 0.3;
     advance(0);
@@ -204,17 +208,25 @@ function begin() {
     return;
   }
   if (w.calm) {
-    let next = 0;
-    w.redraw = () => {
-      cancelAnimationFrame(next);
+    let next = 0,
+      drawn = w.dial.at,
+      force = false;
+    w.redraw = (event) => {
+      // The dial only has six positions. Scrolling within one of them
+      // shouldn't trace a new picture for every pixel.
+      force ||= event?.type !== 'scroll';
+      if (next) return;
       next = requestAnimationFrame(() => {
+        next = 0;
         w.dial.read();
+        if (!force && w.dial.at === drawn) return;
+        force = false;
+        drawn = w.dial.at;
         advance(0);
         draw(true);
       });
     };
     addEventListener('scroll', w.redraw, { passive: true });
-    addEventListener('focusin', w.redraw);
     return;
   }
   pace.last = performance.now();
@@ -223,7 +235,7 @@ function begin() {
 }
 function start() {
   w.card = new Card(gl);
-  if (w.card.soft && !w.calm && !w.pinned) pace.scale = 0.5;
+  if (w.card.soft && !w.pinned) pace.scale = w.calm ? 0.82 : 0.5;
   look = w.card.program(LOOK);
   w.sound = new Sound(plan);
   w.room = new Room(w);

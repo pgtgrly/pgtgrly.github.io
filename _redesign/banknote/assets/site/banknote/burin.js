@@ -16,7 +16,7 @@ const VS = `layout(location = 0) in vec3 aP; layout(location = 1) in vec3 aN; la
 uniform mat4 uM; uniform vec4 uR; uniform float uGrow; uniform vec2 uLean; out vec3 vN; out vec2 vH; out vec4 vE; out vec3 vP;
 void main() { vec4 w = uM * vec4(aP, 1.); vN = normalize(mat3(uM) * aN); w.xyz += vN * uGrow; w.xy += uLean * w.z; vP = w.xyz; vH = aH; vE = aE; gl_Position = vec4((w.xy - uR.xy) / uR.zw, -w.z / 1400., 1.); }`;
 // kind 0 black ink, 1 and 2 the two colours with black shading, 3 a letter tile, 4 bare paper, 5 solid black, 6 black skin that changes, 7 glows, 8 black, 9 a dark screen
-const FS = `in vec3 vN; in vec2 vH; in vec4 vE; in vec3 vP; out vec4 o; uniform vec4 uFlat; uniform float uT, uSkin, uDim, uCols, uFace[6]; uniform sampler2D uTile;
+const FS = `in vec3 vN; in vec2 vH; in vec4 vE; in vec3 vP; out vec4 o; uniform vec4 uFlat; uniform float uT, uSkin, uDim, uCols, uFace[6], uStamp; uniform sampler2D uTile;
 ${LINES}
 void main() {
   if (uFlat.a > 0.) { o = uFlat; return; }
@@ -27,8 +27,18 @@ void main() {
   float dash = 1.; if (c < .2) { float row = floor(h.x / uS); dash = smoothstep(-.12, .12, c / .2 - abs(fract(h.y / (uS * 5.) + row * .37) * 2. - 1.) + .04); }
   float a = rule(h.x, max(c, .05)) * dash; if (c > .52) a = max(a, rule(h.y + h.x * .35, (c - .52) * 1.25));
   if (kind == 1. || kind == 2.) { float f = kind == 1. ? .92 : .9; float k = clamp(.46 + (1. - lum) * .7, .3, 1.) * f; float t = max(rule(h.x + uS * .5, k), .64 + .26 * (1. - lum)); a *= smoothstep(.45, .85, c); o = vec4(a, kind == 1. ? t : 0., kind == 2. ? t : 0., 1.); return; }
-  if (kind == 3.) { vec2 q = vE.zw; float id = uFace[int(tone + .5)], letter = floor((id + .5) / 2.), gold = step(1., mod(id + .5, 2.)); vec2 z = abs(q - .5); float edge = length(max(z - .30, 0.)) - .17, px = fwidth(q.x) + 1e-4, on = clamp(.5 - edge / px, 0., 1.), d = texture(uTile, vec2((letter + clamp(q.x, .02, .98)) / uCols, q.y)).r, ink = clamp(d / px + .5, 0., 1.), bev = smoothstep(-.09, -.015, edge); float sh = clamp(.75 * (1. - nl) + bev * (.5 - .9 * dot(normalize(q - .5), uL.xy)), 0., 1.);
-    float shade = rule(vP.y, sh * .55) * smoothstep(.12, .3, sh); o = vec4(max(ink, max(shade * on * .9, (1. - on) * .93)), gold * on * (1. - ink) * (.72 + .28 * rule(vP.x + vP.y, .5)), 0., 1.); return; }
+  if (kind == 3.) { vec2 q = vE.zw; float id = uFace[int(tone + .5)], letter = floor((id + .5) / 2.), gold = step(1., mod(id + .5, 2.)); vec2 z = abs(q - .5); float edge = length(max(z - .30, 0.)) - .17, px = fwidth(q.x) + 1e-4, on = clamp(.5 - edge / px, 0., 1.), d = texture(uTile, uStamp == 0. ? vec2((letter + clamp(q.x, .02, .98)) / uCols, q.y) : q).r, ink = clamp(d / px + .5, 0., 1.), bev = smoothstep(-.09, -.015, edge); float sh = clamp(.75 * (1. - nl) + bev * (.5 - .9 * dot(normalize(q - .5), uL.xy)), 0., 1.);
+    float shade = rule(vP.y, sh * .55) * smoothstep(.12, .3, sh);
+    if (uStamp != 0.) {
+      float blue = abs(uStamp) == 1. ? .05 : abs(uStamp) == 3. ? .98 : .68;
+      if(uStamp < 0.) blue = 1.-blue;
+      float stroke = 1. - smoothstep(.009,.018+px,abs(d));
+      float print = ink * (.78 + .22 * rule(vP.x + .25 * vP.y, .56));
+      float black = max(max(stroke*.94,ink*.32),max(shade*on*.9,(1.-on)*.93));
+      o = vec4(black, print*(1.-blue), print*blue, 1.);
+      return;
+    }
+    o = vec4(max(ink, max(shade * on * .9, (1. - on) * .93)), gold * on * (1. - ink) * (.72 + .28 * rule(vP.x + vP.y, .5)), 0., 1.); return; }
   if (kind == 7.) { float w = clamp(.16 + .8 * lum, .1, .85); a = rule(h.x, w); vec3 k = tone < 1.5 ? vec3(1., 0., 0.) : tone < 2.5 ? vec3(0., 1., 0.) : vec3(0., 0., 1.); o = vec4(k * a, 1.); return; }
   if (kind == 9.) { float g = smoothstep(.9, 1., sin((vP.x * .8 + vP.y) / uS * .16 + uL.x * 7. - uL.y * 4.)); o = vec4(max(1. - g, rule(h.x, .72)), 0., 0., 1.); return; }
   if (kind == 8.) { o = vec4(0., 0., 0., 1.); return; }
@@ -86,13 +96,26 @@ const DISC = `in vec2 vX; out vec4 o; uniform float uRad, uT; ${LINES} void main
 const BURST = `in vec2 vX; out vec4 o; uniform float uRad, uT, uIn, uAmt, uSeed; ${LINES} float h1(float n) { return fract(sin(n * 91.7 + uSeed * 7.1) * 4373.5); } void main() { float r = length(vX), th = atan(vX.y, vX.x) / 6.2831853 + .5; if (r > uRad) discard; float a = 0., g = 0.; for (int l = 0; l < 3; l++) { float n = float(l) * 22. + 26., i = floor(th * n), f = fract(th * n) - .5, h = h1(i + float(l) * 57.), len = uRad * (.35 + .65 * h), st = uIn * (.75 + .5 * h1(i + 9.)); float w = r * 6.2831 / n, k = (r - st) / max(len - st, 1.); if (k < 0. || k > 1.) continue; float hw = w * .42 * (1. - k) * smoothstep(0., .12, k) * (.4 + .6 * h), d = abs(f) * w; float c = clamp((hw - d) * uPx + .5, 0., 1.); if (l == 1) a = max(a, c); else g = max(g, c); } if (max(a, g) * uAmt < .02) discard; o = vec4(a * uAmt, g * uAmt, 0., max(a, g) * uAmt); }`;
 // ---- a medal, engraved the way it was done for notes: a machine rules straight lines, and a pin that rides over the real
 // medal pushes them aside. Where the relief climbs, the lines crowd. uTurn turns it on its edge, uClip hides what is still in the slot
-const MEDAL = `in vec2 vX; out vec4 o; uniform vec4 uBox; uniform float uRad, uTurn, uClip, uThick; uniform sampler2D uMark; ${LINES}
-float high(vec2 q) { float r = length(q) / uRad, w = uRad * 1.3, d = texture(uMark, q / w + .5).r * w, an = atan(q.y, q.x) / 6.2831853 * 72.; vec2 b = vec2((fract(an) - .5) * 6.2831853 * uRad * .865 / 72., (r - .865) * uRad) / uRad;
+const MEDAL = `in vec2 vX; out vec4 o; uniform vec4 uBox; uniform float uRad, uTurn, uClip, uThick; uniform vec3 uStrike; uniform sampler2D uMark; ${LINES}
+float high(vec2 q) { float r = length(q) / uRad, w = uRad * 1.64, d = texture(uMark, q / w + .5).r * w, an = atan(q.y, q.x) / 6.2831853 * 72.; vec2 b = vec2((fract(an) - .5) * 6.2831853 * uRad * .865 / 72., (r - .865) * uRad) / uRad;
   return smoothstep(-uRad * .012, uRad * .055, d) * 1. + .12 * smoothstep(uRad * .05, uRad * .2, d) + .5 * smoothstep(.026, .006, length(b)) + .85 * smoothstep(.905, .93, r) * smoothstep(1., .975, r) + .5 * (1. - r * r) * .5; }
 void main() { vec2 p = vX; if (p.y + uBox.y < uClip) discard; float c = cos(uTurn), s = sin(uTurn), side = c < 0. ? -1. : 1.; c = max(abs(c), .012); float e = .5 * uThick * abs(s), half1 = sqrt(max(0., uRad * uRad - p.y * p.y)); if (abs(p.y) > uRad) discard; float dir = s * side < 0. ? -1. : 1.;
   vec2 q = vec2((p.x + dir * e) / c, p.y); 
   if (length(q) < uRad) { float t = 1.6 / uPx, h = high(q); vec2 g = vec2(high(q + vec2(t, 0.)) - high(q - vec2(t, 0.)), high(q + vec2(0., t)) - high(q - vec2(0., t))) / (2. * t); float up = uRad * .085; vec3 n = normalize(vec3(-g.x * up / c * 1.5, -g.y * up * 1.5, 1.)); n = normalize(n + vec3(dir * s * side, 0., 0.) * .55);
-    float lum = .16 + 1.02 * max(dot(n, uL), 0.), k = clamp(1.05 - lum, .1, .93); float P = uS * .92, ph = (q.y - h * up * 1.15) / P, f = max(length(vec2(dFdx(ph), dFdy(ph))), 1e-3); float a = mix(cut1(k, abs(fract(ph) - .5), f), k, smoothstep(.45, .85, f)); if (k > .62) a = max(a, rule(q.x * c + q.y * .5, (k - .62) * 1.3)); float r = length(q); a = max(a, 1. - smoothstep(1., 2., (uRad - r) * min(1., c * 2.))); o = vec4(a, .30 + .5 * (1. - lum), 0., 1.); return; }
+    float lum = .16 + 1.02 * max(dot(n, uL), 0.), k = clamp(1.05 - lum, .1, .93); float P = uS * .92, ph = (q.y - h * up * 1.15) / P, f = max(length(vec2(dFdx(ph), dFdy(ph))), 1e-3); float a = mix(cut1(k, abs(fract(ph) - .5), f), k, smoothstep(.45, .85, f)); if (k > .62) a = max(a, rule(q.x * c + q.y * .5, (k - .62) * 1.3)); float r = length(q); a = max(a, 1. - smoothstep(1., 2., (uRad - r) * min(1., c * 2.))); // Coloured intaglio. A thin wave in the crosshatching follows the die.
+    vec2 unit = q / uRad;
+    float d = texture(uMark,unit/1.64+.5).r;
+    float face = smoothstep(-.008,.004,d);
+    float path = uStrike.y == 1. ? abs(unit.x)*10. :
+      uStrike.y == 2. ? atan(unit.y, unit.x)*3. :
+      uStrike.y == 3. ? unit.y*10.+sin(unit.x*6.) : length(unit)*9.;
+    float glint = smoothstep(.6,.995,sin(path + uStrike.x)) * face;
+    float field = (.23 + .42 * (1. - lum)) * (1. - face);
+    float ink = (.78 + .2*rule(q.x+q.y*.31,.47) - .4*glint) * face;
+    float blue = uStrike.y == 1. ? .05 : uStrike.y == 3. ? .97 : .68;
+    if(uStrike.z < 0.)blue=1.-blue;
+    float edge = 1. - smoothstep(.001,.012,abs(d));
+    o = vec4(max(edge*.88,a*(1.-.38*face)),field + ink*(1.-blue),ink*blue,1.); return; }
   if (abs(p.x) < half1 * c + e) { float an = asin(clamp(p.y / uRad, -1., 1.)) * 30.; float k = .34 + .4 * step(.5, fract(an)); o = vec4(max(rule(p.x * dir, k * .6), k), .55, 0., 1.); return; }
   float sh = length((p - vec2(uRad * .07, -uRad * .09)) / vec2(max(c, .1), 1.)) / uRad; if (sh > 1.02) discard; float a = rule(p.x * .7 + p.y * .7, .5 * smoothstep(1.02, .9, sh)); o = vec4(a, 0., 0., .7 * smoothstep(1.02, .95, sh)); }`;
 export const make = () => ({

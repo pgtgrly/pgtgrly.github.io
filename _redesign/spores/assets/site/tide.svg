@@ -1,0 +1,31 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b263b"/><stop offset=".54" stop-color="#d1dacc"/><stop offset=".75" stop-color="#609478"/><stop offset="1" stop-color="#124734"/></linearGradient>
+    <linearGradient id="world" x2=".72" y2=".85"><stop stop-color="#fff6d8"/><stop offset="1" stop-color="#2b556b"/></linearGradient>
+    <linearGradient id="sail" x2="1" y2=".24"><stop stop-color="#bf9966"/><stop offset=".32" stop-color="#fff8d9"/><stop offset="1" stop-color="#f6ddb4"/></linearGradient>
+    <linearGradient id="crest" x2=".14" y2="1"><stop stop-color="#2fac71"/><stop offset=".34" stop-color="#0b664b"/><stop offset="1" stop-color="#0c3e30"/></linearGradient>
+    <g id="spray" fill="#ceffbd"><circle r="2"/><circle cx="3" cy="-7" r="1.5"/><circle cx="12" cy="-9" r="2.3"/><circle cx="7" cy="-5" r="1"/><circle cx="20" cy="-14" r="1.6"/><circle cx="14" cy="-4" r="2"/><circle cx="3" cy="-15" r="1"/></g>
+  </defs>
+  <rect width="900" height="370" fill="url(#sky)"/>
+  <circle cx="508" cy="124" r="74" fill="url(#world)"/>
+  <g fill="#19374a" opacity=".4"><circle cx="485" cy="80" r="15"/><circle cx="509" cy="121" r="29"/><circle cx="536" cy="101" r="10"/><circle cx="462" cy="113" r="6"/><circle cx="546" cy="142" r="17"/></g>
+  <path fill="#cee2d7" d="M0 178q113-33 170-12 97-26 169 8 44-29 120 1 29-20 62-10 18-22 47-24 66-38 123 9 104-30 209 6v43H0Z"/>
+  <path fill="#5c9973" d="M0 176q78 62 201 28t210 0q41 24 174-17t315-1v184H0Z"/>
+  <path fill="url(#crest)" d="M0 224q67-44 193-11t190 14q53-8 163 19t165-22q86-42 189-12v158H0Z"/>
+  <path stroke="#acf7b0" d="M229 222q67 28 150 7m129 9q144 36 200-11" fill="none" stroke-width="3"/>
+  <g transform="translate(416 261) rotate(-7)">
+    <path stroke="#674532" stroke-width="4" d="M0 0v-155m-44 29h91M34-17l56-8"/>
+    <path fill="#ea5552" d="M-1-154q-24-9-43-5l11 9-16 3q24-2 48 8Z"/>
+    <path fill="url(#sail)" stroke="#967954" d="M-42-126h87q-17 49-7 89-46-14-93-3 23-37 13-86Z"/>
+    <path fill="none" stroke="#d99e75" stroke-dasharray="4 2" d="M-23-125q4 41-14 81m70-82q-20 49-11 80"/>
+    <path fill="#5b3825" d="M-75-34q70 28 151 7L52 1h-98Z"/>
+    <path fill="#ffce76" d="M-79-37Q0-12 79-30l-3 8q-78 17-149-6Z"/>
+    <path d="M-41-12l93 1" stroke="#bf8654" stroke-width="3" stroke-dasharray="5 6"/>
+  </g>
+  <path fill="url(#crest)" stroke="#77cc93" stroke-width="3" d="M-8 297Q112 189 312 260T653 274Q789 188 905 274V380H-8Z"/>
+  <path stroke="#6ed395" d="M211 261q182 89 364 52m-74-25q79 0 173-49" fill="none"/>
+  <use href="#spray" x="287" y="251"/><use href="#spray" x="333" y="267"/>
+  <use href="#spray" x="418" y="290"/><use href="#spray" x="477" y="277"/><use href="#spray" x="506" y="259"/>
+  <use href="#spray" x="531" y="239"/><use href="#spray" x="579" y="232"/>
+</svg>

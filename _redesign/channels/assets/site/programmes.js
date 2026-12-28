@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is on tonight, channel by channel, and what each programme has to be told before it can be drawn.
 import { clamp } from './kit/shape.js';
+import { speller, cast } from './speller.js';
 import { apps } from './apps.js';
 import { blocks, caption, map, signs, standby } from './letters.js';
 
@@ -14,6 +15,12 @@ const TURN = Math.PI * 2,
     [0.62, -0.1, 0],
     [-0.86, 0.02, 0],
   ];
+
+// Without a programme to advertise, the pair get their own title card.
+const intermission = {
+  name: [cast.robot, cast.dog].filter(Boolean).join(' & '),
+  mark: 'M8 35Q8 18 25 18H75Q92 18 92 35V65Q92 82 75 82H25Q8 82 8 65ZM29 38V62H39V38ZM61 38V62H71V38Z',
+};
 
 // `near`: the words are part of the picture, so you sit close
 export const TONIGHT = [
@@ -30,11 +37,16 @@ export class Programmes {
     this.w = w;
     this.sneak = -0.9; // where it has got to, behind the snow
     this.kept = {};
+    this.cards = new Map();
   }
   // pictures with letters on them are painted the first time they are needed
   #once(name, make, far) {
     const { card } = this.w;
-    if (!this.kept[name]) card.send((this.kept[name] = card.texture(1, 1, { far })), make(), far);
+    if (!this.kept[name]) {
+      const paper = make();
+      card.send((this.kept[name] = card.texture(1, 1, { far })), paper, far);
+      paper.width = paper.height = 0;
+    }
     return this.kept[name];
   }
   #signs() {
@@ -92,7 +104,24 @@ export class Programmes {
     w.tube.draw(kind, common, pictures, force);
   }
   #card(app) {
-    return this.#once(`card ${app?.slug}`, () => caption(app));
+    // The word game uses its wooden letters. Reuse that binding instead
+    // of painting a caption card the programme won't sample.
+    if (app && app === speller) return this.#once('blocks', blocks, true);
+    app ??= intermission;
+    let surface = this.cards.get(app);
+    if (surface) this.cards.delete(app);
+    else {
+      if (this.cards.size >= 4) {
+        const first = this.cards.keys().next().value;
+        surface = this.cards.get(first);
+        this.cards.delete(first);
+      } else surface = this.w.card.texture();
+      const paper = caption(app);
+      this.w.card.send(surface, paper);
+      paper.width = paper.height = 0;
+    }
+    this.cards.set(app, surface);
+    return surface;
   }
   #puppets(common, force) {
     const { tube, show } = this.w,

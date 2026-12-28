@@ -26,7 +26,7 @@ layout: null
     {% if game %}<div class="copy right">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="both"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p class="both" data-featured><button type="button" class="live" data-do="bang" data-on="Put the orange back">Set off the bomb</button></p></div>{% endif %}
+      <p class="both" data-pour><button type="button" class="live" data-do="bang" data-on="Put the orange back">Set off the bomb</button></p></div>{% endif %}
   </section>
   <section class="act job" data-place="job" aria-labelledby="h-j">
     <h2 id="h-j" class="vh">Day job</h2>

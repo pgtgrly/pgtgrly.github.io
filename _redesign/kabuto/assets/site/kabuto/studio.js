@@ -4,7 +4,7 @@
 import * as T from '../kit/three.min.js';
 import { V } from '../kit/geo.js';
 import { clamp, mix, smooth } from '../kit/shape.js';
-import { after, before } from '../words.js';
+import { speller, after, before } from '../speller.js';
 import { FLOOR, PIN, workshop } from './workshop.js';
 import { Spring } from './spring.js';
 
@@ -16,7 +16,7 @@ const HOLD = { study: [0.42, 0.1, 0.05], show: [-0.12, 0.1, 0.08], wear: [0, 0, 
 export async function studio(flame, x, apps, { calm, air, leaf, play }) {
   const w = await workshop(flame, x, apps),
     { bot, pup, self, hat } = w;
-  const up = new Spring({ stiff: 24, loss: 9 }),
+  const up = new Spring({ stiff: 216, loss: 21 }),
     rock = new Spring({ stiff: 60, loss: 3.2 }),
     sway = new Spring({ stiff: 24, loss: 1.6 });
   const jaw = new Spring({ stiff: 90, loss: 10 }),
@@ -31,8 +31,14 @@ export async function studio(flame, x, apps, { calm, air, leaf, play }) {
     act = 'study',
     fuse = -1,
     grown = false,
-    shown = 0;
+    shown = 0,
+    other = !!apps.length && apps[0] !== speller,
+    spread = true,
+    hook = 0;
   const soon = (s, f) => later.push([s, f]);
+  w.sign.visible = w.rail.visible = !other;
+  up.to = other ? 1 : 0;
+  up.snap();
   bot.pose('study', { snap: true });
   pup.pose('sit', { snap: true });
 
@@ -129,7 +135,16 @@ export async function studio(flame, x, apps, { calm, air, leaf, play }) {
     soon(4.4, () => fuse < 0 && (bot.pose('stand'), (mood = 3)));
     soon(GIVEN, () => holder === 'dog' && fuse < 0 && (pass('hands', 90), (act = 'show')));
   }
+  function turn() {
+    if (!other || !w.fan) return;
+    spread = !spread;
+    up.to = spread ? 1 : 0;
+    if (calm) up.snap();
+    else rock.kick(2.8);
+    play(spread ? 'hook' : 'unhook', { pan: 0.2 });
+  }
   function light() {
+    if (other) return turn();
     if (fuse >= 0) return;
     if (grown) spell(before.length, false);
     if (calm) return finish();
@@ -149,19 +164,28 @@ export async function studio(flame, x, apps, { calm, air, leaf, play }) {
     );
     if (next === shown) return;
     shown = next;
+    other = app !== speller;
+    // Interrupt the fuse at once, even during its blackout. No pending drop of a
+    // letter, chime or change in costume can outlive its own app.
+    later.length = 0;
+    hook = 0;
+    fuse = -1;
+    jaw.to = 0;
+    spread = true;
+    if (grown) spell(before.length, false);
+    bot.feel(null);
+    pup.pose('sit').feel(null);
+    w.sign.visible = w.rail.visible = !other;
+    if (holder === 'dog') pass('hands', 90);
+    act = 'show';
     w.crests.forEach((c, i) => (c.on.to = i === next ? 1 : 0));
-    up.to = next ? 1 : 0;
+    up.to = other ? 1 : 0;
     if (calm) {
       w.crests.forEach((c) => c.on.snap());
       up.snap();
     } else {
       play('unhook', { pan: 0.1 });
-      soon(0.52, () => {
-        rock.kick(1.5);
-        play('hook', { pan: 0.1 });
-        pup.feel('happy');
-      });
-      soon(1.6, () => pup.feel(null));
+      hook = 0.26;
     }
   }
 
@@ -206,11 +230,13 @@ export async function studio(flame, x, apps, { calm, air, leaf, play }) {
       },
       {
         radius: 105,
-        where: () => w.sign.localToWorld(V(0, 105, 0)),
+        where: () =>
+          other ? w.crests[shown].mesh.localToWorld(V(0, 92, 0)) : w.sign.localToWorld(V(0, 105, 0)),
         hit: light,
         near: (on) => on && sway.kick(0.4),
       },
       ...w.hung.map((t) => ({
+        active: () => !other && t.group.visible,
         radius: 52,
         where: () => t.group.localToWorld(V(0, -155, 0)),
         hit: () => (t.swing.kick(5), play('tag', { pitch: 1 + (t.i ?? 7) * 0.09 })),
@@ -222,6 +248,12 @@ export async function studio(flame, x, apps, { calm, air, leaf, play }) {
     },
     tick(dt, t, eye) {
       for (let i = later.length - 1; i >= 0; i--) if ((later[i][0] -= dt) <= 0) later.splice(i, 1)[0][1]();
+      if (hook > 0 && (hook -= dt) <= 0) {
+        rock.kick(1.8);
+        play('hook', { pan: 0.1 });
+        pup.feel('happy');
+        soon(0.98, () => pup.feel(null));
+      }
       if (fuse >= 0) {
         const was = fuse;
         fuse += dt;
@@ -277,8 +309,11 @@ export async function studio(flame, x, apps, { calm, air, leaf, play }) {
       // what hangs, hangs
       w.sign.rotation.z = sway.tick(dt) * 0.12 + Math.sin(t * 0.6) * 0.004;
       w.star.scale.setScalar(1);
-      w.rail.position.y = up.tick(dt) * LIFT;
-      w.rail.visible = up.at < 0.97;
+      const open = clamp(up.tick(dt));
+      if (w.fan) {
+        w.fan.visible = other && open > 0.01;
+        w.fan.scale.set(open, Math.sqrt(open), 1);
+      }
       for (const g of w.hung) {
         const high = g.drop.tick(dt);
         g.group.position.x = g.place.tick(dt);
@@ -296,17 +331,24 @@ export async function studio(flame, x, apps, { calm, air, leaf, play }) {
         .localToWorld(pin.set(PIN.x - hat.position.x, PIN.y - hat.position.y, PIN.z - hat.position.z))
         .sub(w.group.position);
       for (const c of w.crests) {
+        const active = c === w.crests[shown];
         const k = clamp(c.on.tick(dt), 0, 1.04),
           out = Math.sin(clamp(k) * Math.PI);
+        // Put the other emblems back on their pegs. Retire the word
+        // game's letter along with its tags when another app is selected.
+        c.mesh.visible = active || (c.app !== speller && k < 0.45);
+        if (!c.mesh.visible) continue;
         arc.lerpVectors(c.home, pin, k);
+        const swing = calm || !active ? 0 : Math.sin(t * 1.36),
+          tilt = c.app.motion === 'orbit' ? 0.105 : c.app.motion === 'attract' ? 0.026 : 0.055;
         // from the peg it comes forward first and then down onto the helmet
         c.mesh.position.set(arc.x, arc.y + out * 96 - (1 - k) * 88, arc.z + out * 120);
         c.mesh.rotation.set(
           -out * 0.5 + (k > 0.5 ? hat.rotation.x : 0) - 0.05,
-          out * 0.7,
-          hat.rotation.z * k + (1 - k) * Math.sin(t * 0.5 + c.home.x) * 0.02,
+          out * 0.7 + swing * tilt,
+          hat.rotation.z * k + swing * tilt * 0.45 + (1 - k) * Math.sin(t * 0.5 + c.home.x) * 0.02,
         );
-        c.mesh.scale.setScalar(mix(0.52, 1, k));
+        c.mesh.scale.setScalar(mix(0.52, other ? 1.47 : 1.14, k));
       }
     },
   };

@@ -21,7 +21,7 @@ precision highp float;precision highp sampler2D;in vec2 uv;uniform vec4 uView;un
 ${HASH}`;
 // plaster and liquid together: how high the surface is here, how deep the colour, and which colour
 export const SURF = `${PAGE}
-layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D tA,tB,tT,tD;uniform vec4 uRa,uRb;uniform vec2 uTilt;uniform float uPxU;
+layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D tA,tB,tT,tD,tPrint;uniform vec4 uPrint;uniform vec4 uRa,uRb;uniform vec2 uTilt;uniform float uPxU;
 struct W{float z,t,m,s;vec2 f;float w;};
 vec4 T(float id,int r){return texelFetch(tT,ivec2(int(id+.5),r),0);}
 W wet(vec4 a,vec2 P){W r;r.z=a.r;r.t=0.;r.m=0.;r.s=0.;r.f=vec2(0);r.w=0.;if(a.g<.5)return r;vec4 A=T(a.g,0),B=T(a.g,1),C=T(a.g,2),D=T(a.g,3);
@@ -41,6 +41,17 @@ void main(){vec2 P=uView.xy+uv*uView.zw,O=vec2(0);int j=P.y<uRa.y+uRa.w?0:1;
  vec2 u=(P-R.xy)/R.zw*S-.5;ivec2 b=ivec2(floor(u));vec2 f=fract(u);vec4 a=pick(j,b),c=pick(j,b+ivec2(1,0)),d=pick(j,b+ivec2(0,1)),e=pick(j,b+1);W r;
  if(a.g==c.g&&a.g==d.g&&a.g==e.g)r=wet(vec4(mix(mix(a.r,c.r,f.x),mix(d.r,e.r,f.x),f.y),a.g,mix(mix(a.b,c.b,f.x),mix(d.b,e.b,f.x),f.y),a.a),P);
  else{W x=wet(a,P),y=wet(c,P),z=wet(d,P),w=wet(e,P);float A=(1.-f.x)*(1.-f.y),B=f.x*(1.-f.y),C=(1.-f.x)*f.y,D=f.x*f.y;r.z=A*x.z+B*y.z+C*z.z+D*w.z;r.t=A*x.t+B*y.t+C*z.t+D*w.t;r.m=A*x.m+B*y.m+C*z.m+D*w.m;r.s=A*x.s+B*y.s+C*z.s+D*w.s;float k=A*x.w+B*y.w+C*z.w+D*w.w;r.f=(A*x.f*x.w+B*y.f*y.w+C*z.f*z.w+D*w.f*w.w)/max(k,1e-4);if(k<1e-4)r.f=x.f+y.f+z.f+w.f;r.t/=max(r.m,.25);}
+ // An app is cut into the same round well, with the same paint level and the same moving surface.
+ if(uPrint.w>.5){
+   float R=uPrint.z;
+   vec2 q=(P-uPrint.xy)/R;
+   if(dot(q,q)<.80){
+     float ed=textureLod(tPrint,q/1.78+.5,0.).r*1.78*R;
+     float slope=clamp(ed/(R*.067),0.,1.);
+     float z=.034-.031*sqrt(slope*(2.-slope))+.0027*exp(-pow(abs(ed+.002)/.0018,2.));
+     r=wet(vec4(z,ed>0.?uPrint.w:0.,max(0.,ed),0.),P);
+   }
+ }
  // the church clock is right, and a bird goes from roof to roof
  if(uDial.z>0.){vec2 v=P-uDial.xy;float R=uDial.z;if(dot(v,v)<R*R){float d=min(cap(v,vec2(sin(uHands.x),-cos(uHands.x))*R*.52,R*.10),cap(v,vec2(sin(uHands.y),-cos(uHands.y))*R*.84,R*.07));r.z=max(r.z,mix(r.z,uDial.w+R*.30,smoothstep(R*.05,-R*.05,d)));}
   float S=abs(uHop.z);v=(P-uHop.xy)/S;v.x*=sign(uHop.z);if(dot(v,v)<3.2){vec2 q=mat2(.90,.43,-.43,.90)*v;float b=max(max(1.-dot(q*vec2(.95,1.65),q*vec2(.95,1.65)),1.-dot((v-vec2(.72,-.62))/.42,(v-vec2(.72,-.62))/.42)),max(-cap(v-vec2(-.6,.25),vec2(-.85,.28),.17)*4.,-cap(v-vec2(1.05,-.60),vec2(.34,.06),.09)*4.));if(b>0.){r.z=max(r.z,uHop.w+S*.75*sqrt(min(b,1.)));r.m=0.;r.t=0.;r.s=0.;}}}

@@ -2,7 +2,8 @@
 // The studio's mark, made by a gardener: a round black stone bound with rope, cracked, with a spark of small stones at the end of its fuse.
 import * as T from '../kit/three.min.js';
 import { TAU, fbm, noise } from '../kit/shape.js';
-import { at, ball, join, mesh, paint, painted, pipe } from '../kit/geo.js';
+import { at, ball, can, drawn, join, mesh, paint, painted, pipe } from '../kit/geo.js';
+import { draw } from '../marks.js';
 import { bomb } from '../kit/studio.js';
 import { boulderish } from '../things/stones.js';
 
@@ -78,7 +79,34 @@ export class Stone {
       star = mesh(join(rays), this.spark);
     star.position.set(1.6, -0.8, -1.32);
     star.scale.setScalar(1.15);
-    group.add(this.body, star);
+    this.star = star;
+    // A second face on the same bed of sand. The glaze belongs to a single
+    // strand of fired clay, while the colour and inlay follow the current seed.
+    this.tile = new T.Group();
+    this.inlay = drawn(192, 192, (x, w) => x.clearRect(0, 0, w, w));
+    const top = mesh(
+      at(new T.CircleGeometry(0.97, 48), 0, 0.465, 0, -Math.PI / 2),
+      new T.MeshPhysicalMaterial({
+        map: this.inlay,
+        clearcoat: 0.84,
+        roughness: 0.42,
+        clearcoatRoughness: 0.21,
+      }),
+      { cast: false },
+    );
+    const lip = mesh(
+      at(new T.TorusGeometry(1, 0.105, 9, 44), 0, 0.43, 0, Math.PI / 2),
+      new T.MeshStandardMaterial({
+        color: '#b28a49',
+        roughness: 0.48,
+        metalness: 0.35,
+      }),
+    );
+    this.tile.add(mesh(at(can(1.06, 0.86, 0.58, 48), 0, 0.16, 0), S.boulder), lip, top);
+    this.tile.position.y = -0.78;
+    this.tile.visible = false;
+    this.lean = 1;
+    group.add(this.body, star, this.tile);
     this.t = -1; // seconds since somebody knocked, or -1
     this.y = this.up = 0;
     this.bang = null; // called when it goes off
@@ -90,6 +118,37 @@ export class Stone {
     this.group.position.set(x, k * 0.84, z);
     this.group.scale.setScalar(k);
     return this;
+  }
+  show(app, first) {
+    this.t = -1;
+    this.gone = false;
+    this.up = this.y = 0;
+    this.body.rotation.set(0, 0, 0);
+    this.body.position.set(0, 0, 0);
+    this.star.visible = this.body.visible = first;
+    this.tile.visible = !first;
+    this.tile.rotation.y = 0;
+    this.tile.position.y = -0.78;
+    if (first || app === this.app) return;
+    this.app = app;
+    const glaze = { attract: '#953224', orbit: '#492f68', pour: '#096766' }[app?.motion] ?? '#374c40';
+    this.inlay.repaint((ctx, n) => {
+      ctx.fillStyle = '#f2e6bf';
+      ctx.fillRect(0, 0, n, n);
+      ctx.save();
+      ctx.translate(n / 2, n / 2);
+      ctx.lineWidth = 2;
+      ctx.fillStyle = ctx.strokeStyle = glaze;
+      for (let i = 0; i < 48; i++) {
+        ctx.rotate(Math.PI / 24);
+        ctx.fillRect(-1, i % 3 === 0 ? -92 : -89, 2, i % 3 === 0 ? 8 : 5);
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 79, 0, TAU);
+      ctx.stroke();
+      draw(ctx, app, 0, 0, n * 0.81);
+      ctx.restore();
+    });
   }
   is(p) {
     return Math.hypot(p.x - this.x, p.z - this.z + this.k * 0.4) < this.k * 1.1;
@@ -106,6 +165,15 @@ export class Stone {
   /* it hums, glows, jumps and comes down again. Nothing here gets bright or dark quickly */
   step(dt, now) {
     const { body } = this;
+    if (this.tile.visible) {
+      if (this.t < 0) return;
+      this.t += dt;
+      const k = Math.min(1, this.t / 0.74);
+      this.tile.rotation.y = this.lean * 0.14 + Math.sin(k * Math.PI) * 0.48;
+      this.tile.position.y = -0.78 + 0.22 * Math.sin(k * Math.PI);
+      if (k >= 1) this.t = -1;
+      return;
+    }
     let glow = GLOW + 0.25 * Math.sin(now * 1.3),
       spark = 0;
     if (this.busy) {

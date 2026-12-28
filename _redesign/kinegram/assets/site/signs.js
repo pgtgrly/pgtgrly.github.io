@@ -30,14 +30,17 @@ export function studioSign(foot, size = 0.56, up = 1.08) {
 }
 
 /* An app's picture cut out of plaster, `size` high and facing z, with its back at z = 0. Lines inside other lines are holes. */
-export function relief(app, size, thick) {
-  const rings = loops(app, 1.5).map((l) => l.map(([x, y]) => new T.Vector2(x * size, y * size)));
+function relief(app, size, thick) {
+  const rings = loops(app, 2.1).map((l) => l.map(([x, y]) => new T.Vector2(x * size, y * size)));
   const inside = (p, ring) =>
     ring.reduce((hit, a, i) => {
       const b = ring[(i + 1) % ring.length];
       return a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x ? !hit : hit;
     }, false);
-  const holds = (n) => rings.map((r, i) => i).filter((i) => i !== n && inside(rings[n][0], rings[i])),
+  const holds = (n) =>
+      rings
+        .map((r, i) => i)
+        .filter((i) => i !== n && inside(rings[n][0].clone().lerp(rings[n][1], 0.5), rings[i])),
     depth = rings.map((_, n) => holds(n).length),
     shapes = rings.map((r) => new T.Shape(r));
   rings.forEach((r, n) => {
@@ -60,10 +63,10 @@ export function relief(app, size, thick) {
   );
 }
 
-const R = 1.2, // the board
+const R = 1.29, // the board
   THICK = 0.2,
-  TURNS = 3, // half turns from one picture to the next: odd, or the wrong side would be in front
-  LONG = 1.5; // seconds that takes
+  TURNS = 1, // half turns from one picture to the next: odd, or the wrong side would be in front
+  LONG = 0.38; // seconds that takes
 const ease = (t) => 1 - (1 - t) ** 3;
 
 export class AppSign {
@@ -71,30 +74,52 @@ export class AppSign {
     this.group = new T.Group();
     this.group.position.y = foot;
     this.axle = new T.Group();
-    this.axle.position.y = 1.36;
+    this.axle.position.y = 1.66;
     this.material = material;
     this.group.add(
-      mesh(pole(0, 0.3), material),
+      mesh(pole(0, 0.61), material),
       this.axle.add(
         mesh(join([board(R, THICK, PLASTER), board(R * 0.88, THICK + 0.04, '#17307a', 0.55)]), material),
       ),
     );
     this.sides = [0, 1].map(() => this.axle.add(new T.Group()).children.at(-1));
     this.sides[1].rotation.y = Math.PI;
+    this.figures = new Map();
     this.front = 0;
     this.t = LONG;
     this.from = this.to = 0;
   }
+  #faces(app) {
+    let faces = this.figures.get(app);
+    if (!faces) {
+      const colour = { attract: '#ff6743', orbit: '#ffd652', pour: '#69efff' }[app?.motion] ?? '#ffc21f';
+      const die = paint(relief(app, R * 1.52, 0.13), colour, 0.32, 0.14);
+      const face = mesh(die, this.material);
+      face.position.z = THICK / 2 + 0.021;
+      faces = [face, face.clone()];
+    } else this.figures.delete(app);
+    this.figures.set(app, faces);
+    if (this.figures.size > 4) {
+      const [key, old] = this.figures.entries().next().value;
+      this.figures.delete(key);
+      old[0].geometry.dispose(); // both sides carry the same casting
+    }
+    return faces;
+  }
   #paint(side, app) {
     const g = this.sides[side];
-    for (const old of [...g.children]) {
-      old.geometry.dispose();
-      g.remove(old);
-    }
-    if (!app) return;
-    const m = mesh(paint(relief(app, R * 1.18, 0.13), '#ffc21f', 0.5), this.material);
-    m.position.z = THICK / 2 + 0.015;
-    g.add(m);
+    g.clear();
+    if (app) g.add(this.#faces(app)[side]);
+  }
+  // A small impression for the coins. Cut the bevel once, on the large sign.
+  stamp(app, size, thick) {
+    const die = this.#faces(app)[0].geometry,
+      k = size / (R * 1.52);
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', die.attributes.position.clone());
+    g.setAttribute('normal', die.attributes.normal.clone());
+    if (die.index) g.setIndex(die.index.clone());
+    return g.scale(k, k, thick / 0.13);
   }
   show(app) {
     for (const side of [0, 1]) this.#paint(side, app); // from across the table one sees its back
@@ -102,6 +127,7 @@ export class AppSign {
   // d: which way it goes round
   turn(app, d, now = false) {
     if (now) return this.show(app);
+    this.next = app;
     this.front = 1 - this.front;
     this.#paint(this.front, app);
     this.from = this.axle.rotation.y;
@@ -118,7 +144,11 @@ export class AppSign {
     this.t = Math.min(LONG, this.t + dt);
     const k = ease(this.t / LONG);
     this.axle.rotation.y = this.from + (this.to - this.from) * k;
-    this.axle.rotation.z = 0.05 * Math.sin(k * 14) * (1 - k);
+    this.axle.rotation.z = 0.11 * Math.sin(k * 11) * (1 - k);
+    if (this.t === LONG) {
+      this.axle.rotation.y = this.front * Math.PI;
+      this.#paint(1 - this.front, this.next);
+    }
     return true;
   }
 }

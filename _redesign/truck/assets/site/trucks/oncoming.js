@@ -10,7 +10,7 @@ import { flank } from './truck.js';
 
 export function oncoming(v, w, h) {
   const g = new T.Group(),
-    fm = enamel(front(w * 100, (h + 1.4) * 100, 640, v)),
+    fm = enamel(front(w * 100, (h + 1.4) * 100, 512, v)),
     H = h + 1.4,
     m = new T.Mesh(plane(w, H), fm);
   m.position.set(0, H / 2 + 0.7, 0);

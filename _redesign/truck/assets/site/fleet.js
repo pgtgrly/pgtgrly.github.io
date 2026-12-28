@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The trucks. Each is painted the first time it is wanted. The studio's has more on it that moves: its letters, its tailgates, its bomb.
 import { apps } from './apps.js';
+import { whenIdle } from './visible.js';
 import { KINDS, POSTS, still, STUDIO } from './page.js';
 import { Letters } from './studio/letters.js';
 import { odd } from './studio/odd.js';
@@ -8,7 +9,8 @@ import { ride } from './studio/ride.js';
 import { tanker } from './studio/tanker.js';
 import { Tailgate } from './studio/tailgate.js';
 import { eyelids } from './trucks/eyelids.js';
-import { truck } from './trucks/truck.js';
+import { shared, truck } from './trucks/truck.js';
+import { PAINT_LIMIT } from './trucks/materials.js';
 
 // the studio's truck, with what is on it that moves
 function studio(w, flowers) {
@@ -16,9 +18,9 @@ function studio(w, flowers) {
   const g = tanker(WD, HT * (tall ? 1.02 : 1.12), PX);
   const { planks, bh } = g.userData;
   const letters = new Letters(g, {
-    wide: WD * 0.66,
+    wide: WD * (tall ? 0.535 : 0.66),
     most: WD * (tall ? 0.172 : 0.128),
-    aside: -0.075 * WD,
+    aside: -(tall ? 0.018 : 0.075) * WD,
     list: apps.list,
     app: apps.app,
   });
@@ -47,13 +49,27 @@ export function fleet(w, flowers) {
     },
     // the screen has changed its shape, and a tall one has other trucks than a wide one
     scrap() {
+      all.studio?.words?.dispose();
+      all.studio?.letters.dispose();
+      // The tyres, lamps, doors and side panels survive the change of orientation.
+      const seen = shared();
       for (const g of Object.values(made)) {
         g.removeFromParent();
         g.traverse((o) => {
-          o.geometry?.dispose();
+          if (o.isInstancedMesh) o.dispose();
+          if (o.geometry && !seen.has(o.geometry)) {
+            seen.add(o.geometry);
+            o.geometry.dispose();
+          }
           for (const m of [o.material].flat()) {
-            m?.map?.dispose();
-            m?.dispose();
+            if (!m || seen.has(m)) continue;
+            seen.add(m);
+            for (const t of [m.map, m.roughnessMap, m.metalnessMap, m.bumpMap, m.emissiveMap]) {
+              if (!t || seen.has(t)) continue;
+              seen.add(t);
+              t.dispose();
+            }
+            m.dispose();
           }
         });
       }
@@ -62,10 +78,20 @@ export function fleet(w, flowers) {
     },
     // the others are painted while nobody is waiting for them
     rest(i = 1) {
-      if (i < KINDS.length) {
-        all.get(i, false);
-        setTimeout(all.rest, 500, i + 1);
-      } else apps.list.forEach((_, k) => setTimeout(() => all.studio.gate?.ready(k), 300 * k));
+      const k = i - KINDS.length;
+      if (w.signal.aborted || k >= Math.min(apps.list.length, PAINT_LIMIT)) return;
+      whenIdle(
+        () => {
+          if (w.signal.aborted) return;
+          if (k < 0) all.get(i, false);
+          else {
+            all.studio?.gate?.ready(k);
+            all.studio?.letters.ready(k);
+          }
+          all.rest(i + 1);
+        },
+        { timeout: 900, fallback: 80 },
+      );
     },
   };
   return all;

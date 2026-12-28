@@ -178,7 +178,17 @@ function pose(u, warm) {
   changed = true;
   draw();
 }
-for (const s of sheets) Object.assign(s, { still, wake: () => wake(), play: (...a) => play(...a) });
+// Both studio plates change together. A reduced-motion visit only needs one pull of the press.
+let pending = false;
+function reprint() {
+  if (pending || !still) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    wake();
+  });
+}
+for (const s of sheets) Object.assign(s, { still, reprint, wake: () => wake(), play: (...a) => play(...a) });
 fit();
 hands({ book, sheets, lens, rag, newt, play, wake, heard });
 addEventListener('resize', () => {

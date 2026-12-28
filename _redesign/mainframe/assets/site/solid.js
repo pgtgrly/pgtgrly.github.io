@@ -136,38 +136,37 @@ export function solids({ gl, program, use }) {
         runs = [];
         parts.forEach((p, i) => {
           const m = p.m;
-          data.set(
-            [
-              m[0],
-              m[1],
-              m[2],
-              m[9],
-              m[3],
-              m[4],
-              m[5],
-              m[10],
-              m[6],
-              m[7],
-              m[8],
-              m[11],
-              ...p.half,
-              p.round ?? 0,
-              ...p.coat,
-              KIND[p.kind ?? 'paint'],
-              p.glow ?? 0,
-              p.rough ?? 0.5,
-              p.seed ?? 1,
-              p.extra ?? 0,
-              ...(p.say ?? [0, 0, 0, 0]),
-            ],
-            i * PART,
-          );
+          // Pack directly into the persistent instance buffer. No temporary array per part.
+          const k = i * PART;
+          for (let j = 0; j < 3; j++) {
+            const a = k + j * 4,
+              b = j * 3;
+            data[a] = m[b];
+            data[a + 1] = m[b + 1];
+            data[a + 2] = m[b + 2];
+            data[a + 3] = m[9 + j];
+          }
+          data.set(p.half, k + 12);
+          data[k + 15] = p.round ?? 0;
+          data.set(p.coat, k + 16);
+          data[k + 19] = KIND[p.kind ?? 'paint'];
+          data[k + 20] = p.glow ?? 0;
+          data[k + 21] = p.rough ?? 0.5;
+          data[k + 22] = p.seed ?? 1;
+          data[k + 23] = p.extra ?? 0;
+          if (p.say) data.set(p.say, k + 24);
+          else data.fill(0, k + 24, k + 28);
           const shape = p.shape ?? 'box';
           if (runs.at(-1)?.shape === shape) runs.at(-1).b = i + 1;
           else runs.push({ shape, a: i, b: i + 1 });
         });
         gl.bindBuffer(gl.ARRAY_BUFFER, store);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, parts.length * PART);
+      },
+      relamp(rods, start) {
+        for (let i = 0; i < rods.length; i++) data[(i + start) * PART + 20] = rods[i].part.glow;
+        gl.bindBuffer(gl.ARRAY_BUFFER, store);
+        gl.bufferSubData(gl.ARRAY_BUFFER, start * PART * 4, data, start * PART, rods.length * PART);
       },
       draw(values) {
         if (!runs.length) return;

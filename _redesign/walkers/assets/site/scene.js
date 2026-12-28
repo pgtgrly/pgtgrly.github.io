@@ -8,7 +8,9 @@ import { nameLines } from './kit/strokes.js';
 import { School } from './walk/learn.js';
 import READY, { TOGETHER } from './walk/school.js';
 import { LEARNED, face } from './walk/crew.js';
-import { tiles as spelt } from './words.js';
+import { apps } from './apps.js';
+import { Mould } from './walk/mould.js';
+import { speller, tiles as spelt } from './speller.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -238,6 +240,36 @@ const curves = () => {
     })
     .filter((o) => o.list.length);
 };
+// No apps yet: the two figures test a spring-launched rocket.
+const rocket = {
+  motion: 'orbit',
+  mark:
+    'M50 5Q32 16 32 42L38 64H62L68 42Q68 16 50 5Z' +
+    'M42 35A8 8 0 1 0 58 35A8 8 0 1 0 42 35Z' +
+    'M27 44Q13 53 14 76L32 64ZM73 44Q87 53 86 76L68 64Z' +
+    'M41 69Q37 77 50 95Q63 77 59 69Z',
+};
+const moulds = new Map();
+let mould = null;
+function cast(d) {
+  const app = !apps.app ? rocket : apps.app === speller ? null : apps.app;
+  mould = moulds.get(app) || null;
+  if (mould) mould.reset(still, d);
+  else if (app) {
+    mould = new Mould(app, apps.at, still, d);
+    if (moulds.size >= 5) moulds.delete(moulds.keys().next().value);
+    moulds.set(app, mould);
+  }
+  const button = $('[data-light]');
+  if (button) {
+    button.toggleAttribute('data-bounce', !!mould);
+    button.textContent = mould ? 'Bounce it' : 'Light it';
+  }
+  burst.t = burst.fuse = -1;
+  burst.drops.length = 0;
+  bomb.rate = 0.8;
+}
+cast(1);
 const SETS = [
   {
     lay() {
@@ -261,10 +293,22 @@ const SETS = [
   },
   {
     lay() {
-      const w = wide(tiles),
+      if (mould) {
+        const w = 4.2,
+          x = FAR + w / 2;
+        mould.x = x;
+        mould.y = 2.02;
+        crew[0].x = x - 0.97;
+        crew[1].x = x + 0.97;
+        crew[0].y = crew[1].y = 0.36;
+        return slim
+          ? { s: fits(w, 4.92), x }
+          : { s: Math.min((W * 0.52) / w, (H * 0.79) / 4.61), right: 0.05, end: FAR + w, f: 0.89 };
+      }
+      const w = Math.max(wide(tiles), 5.1),
         y = 2.18;
       const x0 = FAR;
-      row(tiles, x0, y);
+      row(tiles, x0 + (w - wide(tiles)) / 2, y);
       const [b, f] = crew;
       b.y = f.y = bomb.y = 0.36;
       bomb.x = x0 + w * 0.44;
@@ -274,8 +318,14 @@ const SETS = [
         ? { s: fits(w + 0.12, 3.6), x: x0 + w / 2 }
         : { s: Math.min((W * 0.565) / w, (H * 0.82) / 3.62), right: 0.025, end: x0 + w, f: 0.885 };
     },
-    who: () => (burst.t >= 0 && burst.t < 4.4 ? [...tiles, ...crew] : [...tiles, bomb, ...crew]),
+    who: () =>
+      mould
+        ? [mould, ...crew]
+        : burst.t >= 0 && burst.t < 4.4
+          ? [...tiles, ...crew]
+          : [...tiles, bomb, ...crew],
     move(dt) {
+      if (mould) return;
       if (burst.fuse >= 0) {
         burst.fuse += dt;
         bomb.rate = 1.3;
@@ -316,7 +366,7 @@ const SETS = [
     },
     lines(L) {
       for (const r of crew) face(r, L.face, t);
-      if (burst.t >= 0 && burst.t < 4.4) return;
+      if (mould || (burst.t >= 0 && burst.t < 4.4)) return;
       const b = bomb.b,
         p = bomb.p,
         a = p.join.at(-1),
@@ -719,7 +769,7 @@ function draw() {
     const who = S.who();
     for (const r of who) {
       bodies.push(r.body());
-      r.wire(L.wire, c.x + 99);
+      r.wire?.(L.wire, c.x + 99);
       if (!S.belts && !(i === 5)) belts.push(r.belt());
     }
     if (S.belts) belts.push(...S.belts());
@@ -870,6 +920,12 @@ if (still) {
 await prepared(gl);
 quality();
 lay();
+apps.onFrame(({ d }) => {
+  cast(d);
+  lay();
+  busy = true;
+  if (still || pinned) draw();
+});
 let hold;
 const again = () => {
   clearTimeout(hold);
@@ -945,6 +1001,12 @@ $('[data-forget]').onclick = () => {
   $('[data-note]').textContent = 'They are starting again from scratch.';
 };
 $('[data-light]')?.addEventListener('click', () => {
+  if (mould) {
+    mould.bounce(still);
+    busy = true;
+    if (pinned) requestAnimationFrame(draw);
+    return;
+  }
   if (still) {
     if (burst.t < 0) {
       bang();

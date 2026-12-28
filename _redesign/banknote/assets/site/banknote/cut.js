@@ -192,7 +192,8 @@ export function field(c, per = 1) {
     h = c.height,
     a = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data,
     out = new Float32Array(w * h),
-    inn = new Float32Array(w * h),
+    // A sampled pixel can be replaced by one distance as we read it.
+    inn = new Float32Array(a.buffer, a.byteOffset, w * h),
     m = Math.max(w, h),
     v = new Uint16Array(m),
     z = new Float32Array(m + 1),
@@ -206,11 +207,14 @@ export function field(c, per = 1) {
     for (let x = 0; x < w; x++) pass(f, h, x, w, v, z, q);
     for (let y = 0; y < h; y++) pass(f, w, y * w, 1, v, z, q);
   }
-  const d = new Float32Array(w * h);
-  for (let y = 0; y < h; y++)
+  const d = out;
+  for (let y = 0; y < h / 2; y++)
     for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      d[(h - 1 - y) * w + x] = (Math.sqrt(inn[i]) - Math.sqrt(out[i])) / per;
+      const i = y * w + x,
+        j = (h - 1 - y) * w + x;
+      const value = Math.sqrt(inn[i]) - Math.sqrt(out[i]);
+      d[i] = (Math.sqrt(inn[j]) - Math.sqrt(out[j])) / per;
+      d[j] = value / per;
     }
   return { w, h, d };
 }

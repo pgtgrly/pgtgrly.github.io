@@ -183,25 +183,34 @@ export function see(list, view, wear, eye, px) {
       box = m.userData.box ?? g.userData.box;
     m.material = wear(m);
     if (!cuts || !m.visible) continue;
-    const cut = cuts[plainness(m, cuts, eye, px)],
-      runs = [];
+    // Shadow, reflection and eye each walk this list. Reuse the mesh's
+    // visible ranges and their backing records across all three passes.
+    const cut = cuts[plainness(m, cuts, eye, px)];
+    const { ranges, runs, coat } = (m.userData.visibleParts ??= { ranges: [], runs: [], coat: [] });
+    runs.length = 0;
     F.setFromProjectionMatrix(M.multiplyMatrices(view, m.matrixWorld));
     cut.forEach(([start, count], i) => {
       if (!count || (box && outside(box, i * 6))) return;
       const last = runs.at(-1);
       if (last && start - last.start - last.count < GAP) last.count = start + count - last.start;
-      else runs.push({ start, count, materialIndex: 0 });
+      else {
+        const span = (ranges[runs.length] ??= { start, count, materialIndex: 0 });
+        span.start = start;
+        span.count = count;
+        runs.push(span);
+      }
     });
     if (!runs.length) {
       m.visible = false;
       hidden.push(m);
     } else if (runs.length === 1) {
-      g.clearGroups();
       g.setDrawRange(runs[0].start, runs[0].count);
+      g.groups.length = 0;
     } else {
       g.groups = runs;
       g.setDrawRange(0, Infinity);
-      m.material = [m.material];
+      coat[0] = m.material;
+      m.material = coat;
     }
   }
 }

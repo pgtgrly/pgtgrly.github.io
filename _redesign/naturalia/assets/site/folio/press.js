@@ -188,7 +188,7 @@ export class Press {
       gl.uniform1f(at.uHull, hull ? 1.15 : 0);
       if (hull) (gl.enable(gl.CULL_FACE), gl.cullFace(gl.FRONT));
       else gl.disable(gl.CULL_FACE);
-      gl.drawElements(gl.TRIANGLES, body.many, gl.UNSIGNED_INT, 0);
+      gl.drawElements(gl.TRIANGLES, body.many, body.type ?? gl.UNSIGNED_INT, 0);
     }
     gl.bindVertexArray(null);
   }

@@ -105,7 +105,7 @@ export class Page {
       classList.toggle('on', !!place.on);
     }
     if (!this.fuse || !places.bomb) return;
-    const says = places.bomb.on ? this.fuse.dataset.again : this.said;
+    const says = places.bomb.wind ? 'Wind the drum' : places.bomb.on ? this.fuse.dataset.again : this.said;
     if (this.fuse.textContent !== says) this.fuse.textContent = says;
     const [x, y] = spot(places.bomb.at);
     this.fuse.style.setProperty('--x', `${Math.max(90, Math.min(innerWidth - 90, x)).toFixed(1)}px`);

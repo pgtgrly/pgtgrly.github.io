@@ -7,7 +7,7 @@ import { materials } from './room/stuffs.js';
 import { drawers, house } from './room/house.js';
 import { Hanging, Lamp } from './room/lamp.js';
 import { nameOnTheWall } from './room/name.js';
-import { BENCH, LAMP, SHELF, WINDOW } from './room/plan.js';
+import { BENCH, LAMP, SHELF, TABLE, WINDOW } from './room/plan.js';
 import { clutter, solid } from './room/props.js';
 import { Crew } from './room/crew.js';
 import { Collection } from './room/collection.js';
@@ -100,7 +100,10 @@ function* build(w) {
   w.touch = new Touch(w);
   yield 'open';
   yield* w.table.fill();
-  while (w.all.next()) yield 0;
+  // Hand over the whole turntable as soon as its glass has arrived.
+  // The shelves behind it can fill in at their own pace.
+  yield 1;
+  while (w.all.next()) yield 1;
   w.store.painted();
   yield 2;
   yield* w.talks.fill();
@@ -134,7 +137,25 @@ start({
             8 * smooth(560, 380, innerHeight),
         }
       : NAME,
-  camera: (w, P, A, u, dt, pose) => w.way?.camera(P, A, u, dt, pose),
+  camera(w, P, A, u, dt, pose) {
+    // Focus on the carving in front. Leave enough room for the two
+    // to stand beside the glass, including after a quarter-turn.
+    const stage = smooth(0.56, 0.94, u) * smooth(1.49, 1.09, u);
+    if (stage && w.table) {
+      const { ring, r } = w.table;
+      const y = BENCH.y + w.table.top + r * (0.86 * 0.42 + 0.9);
+      const aspect = w.W / w.H,
+        tall = aspect < 0.9;
+      P.x += (TABLE.x + (tall ? 0.21 : 4.8) - P.x) * stage;
+      P.y += (tall ? 0.4 : 0.66) * stage;
+      const back = tall ? 0.33 : 2.25 + Math.max(0, 1.6 - aspect) * 8;
+      P.z += (back + Math.max(0, ring - 2.01)) * stage;
+      A.x += (TABLE.x + (tall ? 0 : 0.93) - A.x) * stage;
+      A.y += (y + (tall ? -0.54 : 0.55) - A.y) * stage;
+      A.z += (TABLE.z + ring - A.z) * stage;
+    }
+    w.way?.camera(P, A, u, dt, pose);
+  },
   // on upright screens there are more words under the picture, so it goes up a little more
   offset(w, u, tall, side, up) {
     // in a low window the name comes down a little, clear of the links above it
