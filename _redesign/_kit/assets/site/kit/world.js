@@ -4,7 +4,8 @@ import * as T from './three.min.js';
 import { clamp, mix, smooth, rng } from './shape.js';
 import { Look } from './look.js';
 import { paced } from '../surface.js';
-import { afterTurn, bookmark, fitLabels, holdApp } from '../reader.js';
+import { frameBudget } from '../visible.js';
+import { afterTurn, bookmark, fitLabels, holdApp, leaveScene } from '../reader.js';
 
 const BASE = {
   sun: [215, 38],
@@ -112,7 +113,8 @@ export async function start(plan) {
     scene = new T.Scene(),
     cam = new T.PerspectiveCamera(30, 1, plan.near || 0.06, plan.far || 900);
   look.lens = { ...look.lens, ...plan.lens };
-  canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
+  const controller = new AbortController(),
+    { signal } = controller;
   const gl = look.r.getContext(),
     card = gl.getExtension('WEBGL_debug_renderer_info'),
     soft = /swiftshader|llvmpipe|software|basic render/i.test(
@@ -138,6 +140,7 @@ export async function start(plan) {
   scene.add(sun, aim);
   const w = {
     T,
+    signal,
     plan,
     look,
     scene,
@@ -200,6 +203,7 @@ export async function start(plan) {
   w.stops = names;
   w.stop = (n) => names.indexOf(n);
   const measure = () => {
+    if (signal.aborted) return;
     const y = scrollY;
     tops = stops.map((s) => s.getBoundingClientRect().top + y);
     if (stops.length) tops.push(tops.at(-1) + stops.at(-1).offsetHeight);
@@ -420,17 +424,21 @@ export async function start(plan) {
 
   /* A tap can get a reaction. The browser owns the entire gesture until then. */
   const m = w.mouse;
-  addEventListener('click', (e) => {
-    if (!ready || e.target.closest?.('a, button, summary, .label')) return;
-    m.x = e.clientX;
-    m.y = e.clientY + (band ? scrollY : 0);
-    m.px = (m.x / W) * 2 - 1;
-    m.py = clamp((m.y / H) * 2 - 1, -1, 1);
-    m.on = true;
-    m.idle = 0;
-    tap(e.clientX, e.clientY);
-    if (still && pin == null) run(12);
-  });
+  addEventListener(
+    'click',
+    (e) => {
+      if (!ready || e.target.closest?.('a, button, summary, .label')) return;
+      m.x = e.clientX;
+      m.y = e.clientY + (band ? scrollY : 0);
+      m.px = (m.x / W) * 2 - 1;
+      m.py = clamp((m.y / H) * 2 - 1, -1, 1);
+      m.on = true;
+      m.idle = 0;
+      tap(e.clientX, e.clientY);
+      if (still && pin == null) run(12);
+    },
+    { signal },
+  );
   const tap = (x, y) => {
     const r = w.ray(x, y);
     for (const p of w.parts) if (p.tap && u >= p.from && u < p.to && p.tap(r, u) === true) return;
@@ -494,16 +502,20 @@ export async function start(plan) {
       fit();
     }
   }
-  let active = 0;
-  const visible = () => !document.hidden && !(band && scrollY > H + 40);
+  let active = null,
+    queued = null,
+    building = null,
+    timer = null;
+  const budget = !still && !pinned ? frameBudget() : null;
+  const visible = () => !signal.aborted && !document.hidden && !(band && scrollY > H + 40);
   const wake = () => {
     if (!visible()) {
-      if (active) cancelAnimationFrame(active);
+      if (active !== null) cancelAnimationFrame(active);
       paint.cancel();
-      active = 0;
-    } else if (ready && !still && !active) {
+      active = null;
+    } else if (ready && !still && active === null) {
       last = performance.now();
-      active = requestAnimationFrame(frame);
+      active = requestAnimationFrame((now) => frame(now, true));
     }
   };
   const paint = paced(gl, (now) => {
@@ -514,10 +526,10 @@ export async function start(plan) {
     if (canvas.style.opacity) canvas.style.opacity = '';
     if (root.classList.contains('developing')) root.classList.replace('developing', 'drawn');
   });
-  function frame(now) {
-    active = 0;
+  function frame(now, first = false) {
+    active = null;
     if (!visible()) return;
-    if (!look.low || now - last >= 30 || now < last || !built) paint(now);
+    if (!budget || budget.due(now, first || !built ? null : last)) paint(now);
     active = requestAnimationFrame(frame);
   }
 
@@ -555,26 +567,49 @@ export async function start(plan) {
       /* the page is often laid out anew once it is lit */ ready = true;
     },
     run = (n) => {
+      if (signal.aborted) return;
       for (let i = 0; i < n; i++) tick(0.05, true);
       tick(0.016);
     },
     settled = new Set();
   fit();
-  addEventListener('resize', fit);
+  addEventListener('resize', fit, { signal });
   document.fonts?.ready.then(measure);
   let tall = 0;
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     const h = document.body.scrollHeight;
     if (Math.abs(h - tall) > 1) {
       tall = h;
       measure();
     }
-  }).observe(document.body);
+  });
+  observer.observe(document.body);
+  // The surrounding page owns a restart when the card recovers. Until
+  // then keep the selected app and its links in the plain document.
+  canvas.addEventListener(
+    'webglcontextlost',
+    () => {
+      const back = !band ? leaveScene() : null;
+      controller.abort();
+      ready = false;
+      budget?.release();
+      observer.disconnect();
+      wake();
+      if (queued !== null) cancelAnimationFrame(queued);
+      if (building !== null) cancelAnimationFrame(building);
+      if (timer !== null) clearTimeout(timer);
+      canvas.classList.add('wait');
+      root.classList.remove('js', 'lit', 'drawn', 'developing');
+      back?.();
+    },
+    { once: true },
+  );
   if (still) canvas.style.transition = 'none';
   w.run = run;
   window.world = w;
   if (pinned) {
     while (!built && !(band && upTo >= 0 && ready)) {
+      if (signal.aborted) return w;
       const r = slice(1e4);
       if (r?.then) await r;
       else if (r === 'open') {
@@ -582,6 +617,7 @@ export async function start(plan) {
         if (band) break;
       }
     }
+    if (signal.aborted) return w;
     if (!ready) show();
     u = pin;
     if (!band && !q.has('bare')) scrollTo({ top: w.scrollFor(pin), behavior: 'instant' });
@@ -614,14 +650,20 @@ export async function start(plan) {
     if (fresh) settled.add(k);
     run(fresh ? (plan.settle ?? 40) : reduced ? 0 : 6);
   };
-  let queued = 0;
   const later = () => {
-    cancelAnimationFrame(queued);
-    queued = requestAnimationFrame(draw);
+    if (queued !== null) cancelAnimationFrame(queued);
+    queued = null;
+    if (visible())
+      queued = requestAnimationFrame(() => {
+        queued = null;
+        draw();
+      });
   };
   const make = async () => {
+    timer = building = null;
+    if (signal.aborted) return;
     if (document.hidden) {
-      document.addEventListener('visibilitychange', make, { once: true });
+      document.addEventListener('visibilitychange', make, { once: true, signal });
       return;
     }
     const r = slice(look.low ? (!ready || waiting(u) ? 8 : 4) : !ready ? 14 : waiting(u) ? 16 : 7);
@@ -637,6 +679,7 @@ export async function start(plan) {
       // Program selection depends on the lights and the environment map.
       hour(place());
       await look.warm(scene, cam);
+      if (signal.aborted) return;
       show();
       if (still) {
         draw();
@@ -647,19 +690,26 @@ export async function start(plan) {
       if (band && !plan.band?.all) return;
     } else if (still && (r != null || built)) later();
     if (r !== 'open' && (r != null || built)) look.warm(scene, cam);
-    if (!built) ready ? setTimeout(make, waiting(u) ? 0 : 9) : requestAnimationFrame(make);
+    if (!built) {
+      if (ready) timer = setTimeout(make, waiting(u) ? 0 : 9);
+      else building = requestAnimationFrame(make);
+    }
   };
   if (still) {
-    addEventListener('scroll', later, { passive: true });
-    addEventListener('resize', () => {
-      was = -9;
-      later();
-    });
+    addEventListener('scroll', later, { passive: true, signal });
+    addEventListener(
+      'resize',
+      () => {
+        was = -9;
+        later();
+      },
+      { signal },
+    );
   }
-  document.addEventListener('visibilitychange', still ? later : wake);
+  document.addEventListener('visibilitychange', still ? later : wake, { signal });
   if (band && !still) {
-    addEventListener('scroll', wake, { passive: true });
-    addEventListener('resize', wake);
+    addEventListener('scroll', wake, { passive: true, signal });
+    addEventListener('resize', wake, { signal });
   }
   make();
   return w;

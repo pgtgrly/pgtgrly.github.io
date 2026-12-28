@@ -110,9 +110,16 @@ export function afterTurn(target, section, frame, bounds) {
   }));
 }
 
+// A graphics failure can replace a fixed studio sign with its place in
+// the document. Keep a reachable arrow under the reader's finger.
+export function leaveScene(selector = '.stop') {
+  const stay = holdApp();
+  return bookmark(selector, undefined, stay);
+}
+
 // Before a flat page becomes a scene, remember the section nearest the upper third of the window.
 // Restore once after measuring the new layout. A scene with fixed labels supplies its own scroll map.
-export function bookmark(selector = '.stop', bounds) {
+export function bookmark(selector = '.stop', bounds, stay) {
   if (scrollY < 2 || new URLSearchParams(location.search).has('u')) return () => {};
   const stops = [...document.querySelectorAll(selector)];
   const line = innerHeight / 3;
@@ -142,7 +149,7 @@ export function bookmark(selector = '.stop', bounds) {
     const y = box.top + scrollY;
     // A travelling section has extra space before its words settle into reading position.
     const lead = Math.max(0, box.height - innerHeight) * 0.5;
-    let target = y + (lead || -top);
+    let target = stay?.() ?? y + (lead || -top);
     if (studio && control.isConnected) target = inReach(target, control, includeLink && link, bounds);
     scrollTo({ top: target, behavior: 'instant' });
   };

@@ -145,6 +145,23 @@ try {
   await p.touchscreen.tap(position.x, position.y);
   assert.equal(await p.locator('button').textContent(), 'Done');
 
+  const recovery = await p.evaluate(async () => {
+    const { leaveScene } = await import('./reader.js');
+    const button = document.querySelector('button');
+    button.onclick = () => {
+      button.textContent = 'Again';
+    };
+    const restore = leaveScene();
+    document.querySelector('header').style.height = '45vh';
+    button.parentElement.parentElement.style.marginTop = '';
+    restore();
+    const box = button.getBoundingClientRect();
+    return box.top + box.height / 2;
+  });
+  assert.ok(Math.abs(position.y - recovery) < 2);
+  await p.touchscreen.tap(position.x, position.y);
+  assert.equal(await p.locator('button').textContent(), 'Again');
+
   const draw = await p.evaluate(async () => {
     const { journey } = await import('./journey.js');
     const canvas = document.querySelector('canvas');
@@ -172,7 +189,9 @@ try {
   assert.ok(draw.initial.pixels > 300000 && draw.initial.pixels < 563000);
   assert.ok(draw.lost && draw.frames === draw.initial.frames);
   assert.deepEqual(errors, []);
-  console.log('Passed ' + cases.length + ' device profiles, native tap after reflow and graphics loss.');
+  console.log(
+    'Passed ' + cases.length + ' device profiles, native taps after reflow and fallback, and graphics loss.',
+  );
 } finally {
   await b.close();
 }
