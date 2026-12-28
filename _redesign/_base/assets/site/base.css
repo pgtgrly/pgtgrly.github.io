@@ -632,3 +632,17 @@ html[data-starting] .exits.exits.exits button {
     display: none;
   }
 }
+
+/* The motion preference follows the reader into every world. Keep the end
+   state of timed reveals, including fallbacks that uncover text. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
