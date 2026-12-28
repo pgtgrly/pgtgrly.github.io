@@ -1,5 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* The darkroom and the slotted specimen mounts. A long list can always extend its sheet. */
+/* The front page has no fixed header above a keyboard jump. */
+html:has(> .front) {
+  scroll-padding-top: 0.5rem;
+}
 :root {
   --bg: #fcf8ea;
   --ink: #0b2e5b;
