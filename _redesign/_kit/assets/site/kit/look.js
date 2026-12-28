@@ -2,7 +2,7 @@
 // The camera side of every world: light, sky, air and a real lens. Everything is worked out by shaders; no pictures are loaded.
 import * as T from './three.min.js';
 import { clamp } from './shape.js';
-import { sampleLimit } from '../surface.js';
+import { lowPower, sampleLimit, sceneRatio } from '../surface.js';
 import { warm } from './warm.js';
 
 const QUAD = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -25,7 +25,7 @@ export class Look {
       canvas,
       antialias: false,
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: lowPower ? 'low-power' : 'high-performance',
       stencil: false,
     }));
     r.autoClear = false;
@@ -41,7 +41,8 @@ export class Look {
     this.qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     // Keep this decision fixed over rotation. Changing the face size of a
     // sky would also change the program all its reflective materials use.
-    this.compact = Math.min(innerWidth, innerHeight) < 700 || navigator.deviceMemory <= 4;
+    this.low = lowPower;
+    this.compact = lowPower || Math.min(innerWidth, innerHeight) < 700 || navigator.deviceMemory <= 4;
     this.scale = 1;
     this.available = sampleLimit(r.getContext());
     this.samples = 4;
@@ -89,6 +90,7 @@ export class Look {
 
   /* A surface, baked once into a square that repeats. "height" sets h (and may set id) from p, 0 to 1 across. "colour" sets c, linear, and rough, from p, h, id. */
   tile({ size = this.compact ? 768 : 1024, height, colour, bump = 1, dark = 1, head = '' }) {
+    if (this.low) size = Math.min(512, size);
     const bake = (material, target) => {
       this.blit(material, target);
       material.dispose();
@@ -104,7 +106,7 @@ export class Look {
           magFilter: T.LinearFilter,
           generateMipmaps: mips,
         });
-        t.texture.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy());
+        t.texture.anisotropy = Math.min(this.low ? 2 : 8, this.r.capabilities.getMaxAnisotropy());
         return t;
       },
       H = RT(T.HalfFloatType, false),
@@ -323,12 +325,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     // The multisampled depth and colour buffers cost far more than the
     // visible canvas. Bound *all* passes, even on high-DPI external displays.
     const budget = this.pixels ?? (this.compact ? 2000000 : 3000000);
-    const ratio =
-      Math.min(
-        dpr,
-        Math.sqrt(budget / Math.max(1, w * h)),
-        this.r.capabilities.maxTextureSize / Math.max(w, h),
-      ) * this.scale;
+    const ratio = sceneRatio(w, h, dpr, this.scale, budget, this.r.capabilities.maxTextureSize);
     const W = Math.max(2, Math.round(w * ratio)),
       H = Math.max(2, Math.round(h * ratio));
     const samples = this.available(W * H > 1800000 ? Math.min(2, this.samples) : this.samples);

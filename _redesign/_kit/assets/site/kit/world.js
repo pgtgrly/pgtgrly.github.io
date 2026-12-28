@@ -4,7 +4,7 @@ import * as T from './three.min.js';
 import { clamp, mix, smooth, rng } from './shape.js';
 import { Look } from './look.js';
 import { paced } from '../surface.js';
-import { afterTurn } from '../reader.js';
+import { afterTurn, bookmark, fitLabels, holdApp } from '../reader.js';
 
 const BASE = {
   sun: [215, 38],
@@ -130,7 +130,7 @@ export async function start(plan) {
   else look.sky({});
   const sun = new T.DirectionalLight('#fff', 4),
     aim = new T.Object3D(),
-    SM = Math.min(software ? 1024 : Infinity, phone ? 1024 : plan.shadow || 2048);
+    SM = Math.min(look.low ? 768 : software ? 1024 : Infinity, phone ? 1024 : plan.shadow || 2048);
   sun.castShadow = plan.shadows !== false;
   sun.shadow.mapSize.set(SM, SM);
   sun.shadow.bias = -0.0004;
@@ -203,10 +203,7 @@ export async function start(plan) {
     const y = scrollY;
     tops = stops.map((s) => s.getBoundingClientRect().top + y);
     if (stops.length) tops.push(tops.at(-1) + stops.at(-1).offsetHeight);
-    for (const l of document.querySelectorAll('.label')) {
-      l.style.setProperty('--h', l.offsetHeight / 2 + 'px');
-      l.style.setProperty('--full', l.offsetHeight + 'px');
-    }
+    fitLabels();
   };
   // A scene that changes a section's height on rotation can refresh
   // the stop offsets as soon as it has measured its new sign.
@@ -485,7 +482,7 @@ export async function start(plan) {
   function adapt(raw) {
     if (still || document.hidden || (!built && raw < 0.12)) return;
     raw = Math.min(raw, 0.5);
-    if (raw > 1 / 38) {
+    if (raw > (look.low ? 1 / 24 : 1 / 38)) {
       slow += raw;
     } else {
       slow = Math.max(0, slow - raw * 0.5);
@@ -520,7 +517,7 @@ export async function start(plan) {
   function frame(now) {
     active = 0;
     if (!visible()) return;
-    paint(now);
+    if (!look.low || now - last >= 30 || now < last || !built) paint(now);
     active = requestAnimationFrame(frame);
   }
 
@@ -543,9 +540,17 @@ export async function start(plan) {
       // Switch from plain text to positioned signs only once the renderer
       // is ready. The old reading position maps to the newly measured stops.
       const restore = plan.unfold?.(w);
+      const readingHere = !band && !pinned && !plan.unfold && stops.length && !plan.place ? bookmark() : null;
+      const app = readingHere && holdApp();
       root.classList.add('lit');
       measure();
       restore?.();
+      readingHere?.((i, stop, control) => {
+        // Longer landings can move a chosen app down several screens.
+        // Leave the very first view alone, including its opening scroll.
+        if (!i && !control) return;
+        scrollTo({ top: app?.() ?? afterTurn(pageY(i), stop, undefined, plan.bounds), behavior: 'instant' });
+      });
       plan.opened?.(w);
       /* the page is often laid out anew once it is lit */ ready = true;
     },
@@ -619,7 +624,7 @@ export async function start(plan) {
       document.addEventListener('visibilitychange', make, { once: true });
       return;
     }
-    const r = slice(!ready ? 14 : waiting(u) ? 16 : 7);
+    const r = slice(look.low ? (!ready || waiting(u) ? 8 : 4) : !ready ? 14 : waiting(u) ? 16 : 7);
     // A painter can wait for a readback without blocking input, animation
     // or the browser. Its next step still observes visibility and time limits.
     if (r?.then) {

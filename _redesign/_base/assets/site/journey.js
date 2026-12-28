@@ -23,10 +23,12 @@ export function journey(plan) {
   const steps = plan.settle ?? 20;
   const held = query.has('u');
   const root = document.documentElement;
+  const low = root.hasAttribute('data-low-power');
   const restore = bookmark('[data-stop]');
   const s = {
     c,
     held,
+    low,
     t: 0,
     u: 0,
     i: 0,
@@ -48,6 +50,7 @@ export function journey(plan) {
     },
     act(fn) {
       fn?.(s);
+      if (low) last = 0;
       if (held) settle(steps);
       else if (s.calm) {
         pending = steps;
@@ -68,7 +71,7 @@ export function journey(plan) {
     delay,
     prepared = -1;
   const anticipate =
-    plan.prepare && !held && !navigator.connection?.saveData && !(navigator.deviceMemory <= 2);
+    plan.prepare && !held && !low && !navigator.connection?.saveData && !(navigator.deviceMemory <= 2);
   function cancel() {
     clearTimeout(delay);
     if (idle !== undefined) {
@@ -187,8 +190,9 @@ export function journey(plan) {
     if (!held) position(where());
     const sharp = Math.min(
       plan.density ?? DENSITY,
+      low ? 1.35 : Infinity,
       devicePixelRatio || 1,
-      Math.sqrt((plan.pixels ?? MAX_PIXELS) / (W * H)),
+      Math.sqrt(Math.min(plan.pixels ?? MAX_PIXELS, low ? (plan.gl ? 560000 : 840000) : Infinity) / (W * H)),
     );
     if (W !== s.W || H !== s.H || s.sharp !== sharp) {
       Object.assign(s, { W, H, sharp });
@@ -226,6 +230,12 @@ export function journey(plan) {
     // A fixed illustration depends on the stop, never the raw scroll offset.
     // Its taps, size changes and arrival at another stop still get a frame.
     if (s.calm && plan.fixed && pending == null && before === s.u) return;
+    // Keep responding to the finger on the very next frame. Only the
+    // idle animation can wait for the following refresh.
+    if (low && !s.calm && last && now - last < 30 && pending == null && before === s.u) {
+      animation = requestAnimationFrame(animate);
+      return;
+    }
     if (pending != null) {
       const count = pending;
       pending = null;
