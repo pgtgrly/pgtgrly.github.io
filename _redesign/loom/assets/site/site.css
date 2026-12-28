@@ -179,12 +179,14 @@ html {
 }
 .desk {
   display: grid;
-  grid-template-columns: 34fr 61fr;
+  grid-template-columns: minmax(min(21.5rem, 58%), 34fr) minmax(0, 61fr);
   gap: 3vw;
   margin-top: 1.4rem;
 }
 /* the picture has no pictures in it: these boxes tell the loom where to weave each part. One --q is one unit of the drawing */
 .picture {
+  min-width: 0;
+  align-self: end;
   container-type: inline-size;
   position: relative;
   grid-column: 2;
@@ -279,6 +281,11 @@ html {
   background: #ffcf6d;
 }
 /* the ways from one app to the next: a wooden shuttle on each side, and a cross stitch for every app */
+.studio .apps,
+.pair,
+.studio .game {
+  min-width: 0;
+}
 .studio .apps .apps-nav {
   margin: 0.7rem 0 0;
   gap: 0.15rem;
@@ -673,7 +680,8 @@ html:not(.js) .after {
   display: none;
 }
 html:not(.js) .woven {
-  font-size: clamp(2.6rem, 8vw, 6rem);
+  font-size: clamp(2.1rem, 8vw, 6rem);
+  overflow-wrap: anywhere;
   max-width: none;
   margin-bottom: 1.6rem;
 }
@@ -704,7 +712,7 @@ html:not(.js) .desk {
 }
 html:not(.js) .pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
   gap: 1.4rem;
 }
 html:not(.js) .studio .label.game {
@@ -927,15 +935,12 @@ html:not(.js) .inner .mast {
     width: 44px;
   }
   .js .studio .pair .label {
-    padding-inline: 0.67rem;
+    padding-inline: 1rem;
   }
 }
 @media (max-width: 21rem) {
-  .js .studio .apps .apps-nav {
-    margin-inline: -0.65rem;
-  }
-  .js .studio .pair .label {
-    padding-inline: 0.54rem;
+  .js .studio {
+    padding-inline: 1rem;
   }
   .js .studio .picture {
     width: min(99%, 39svh);
@@ -948,5 +953,86 @@ html:not(.js) .inner .mast {
   }
   .js .front .studio .game :is(a, button) {
     scroll-margin-block: 1rem 0;
+  }
+}
+/* Both shuttles fit on the same row as the stitches on a narrow label. */
+@media (max-width: 24rem) {
+  .front .top {
+    padding-inline: 0.7rem;
+    gap: 0.6rem;
+    white-space: normal;
+    line-height: 1.08;
+  }
+  .front .top a:last-child {
+    max-width: 50%;
+    text-wrap: balance;
+  }
+  html:not(.js) .studio {
+    padding-inline: 1.2rem;
+  }
+  html:not(.js) .studio .game {
+    padding-inline: 0.55rem;
+  }
+  html:not(.js) .studio .apps-nav {
+    justify-content: space-between;
+    gap: 0;
+  }
+  html:not(.js) .studio .apps-nav button[data-step] {
+    width: 44px;
+  }
+  .keys {
+    padding-inline: 0.65rem;
+    gap: 0.52rem;
+  }
+}
+@media (max-width: 21rem) {
+  html:not(.js) .studio .apps-nav {
+    margin-inline: -0.45rem;
+  }
+  .js .studio .apps .apps-nav {
+    margin-inline: -0.35rem;
+  }
+}
+@media (min-width: 40.01rem) and (max-width: 74rem) {
+  .studio .apps .apps-nav {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .studio .apps .apps-nav [data-step] {
+    width: 44px;
+  }
+}
+/* On a phone held sideways keep the motif in view beside the shuttles. */
+@media (min-width: 32rem) and (max-width: 40rem) and (orientation: landscape) {
+  .js .studio .desk {
+    display: grid;
+    grid-template-columns: minmax(18.75rem, 57%) minmax(0, 1fr);
+    align-items: end;
+  }
+  .js .studio .desk .label:first-child {
+    grid-column: 1/-1;
+  }
+  .js .studio .label.game {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .js .studio .picture {
+    grid-row: 2;
+    grid-column: 2;
+    width: min(100%, 61svh);
+    align-self: center;
+  }
+  .js .studio .pair .label {
+    padding: 0.7rem 0.86rem;
+  }
+  .js .studio .game .app .lede {
+    margin: 0;
+  }
+  .js .studio .apps .apps-nav {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .js .studio .apps .apps-nav [data-step] {
+    width: 44px;
   }
 }

@@ -4,6 +4,7 @@ import { clamp } from './kit/shape.js';
 import { loaded } from './faces.js';
 import { prepared } from './linking.js';
 import { painted } from './surface.js';
+import { bookmark } from './reader.js';
 import { apps } from './apps.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
@@ -232,6 +233,16 @@ function begin() {
   } catch (e) {
     plainPage(e.message);
     return;
+  }
+  // Keep the stitched labels and links on their plain cloth until the
+  // loom can paint them. Measure the new folds at the reader's place.
+  if (!w.band && !root.classList.contains('js')) {
+    const restore = bookmark('.cloth', (control) => ({
+      bottom: Math.min(canvas.clientHeight * 0.83, canvas.clientHeight - high('.keys')) - 8,
+      group: control.closest('.game'),
+    }));
+    root.classList.add('js');
+    restore();
   }
   if (!rebuild()) {
     addEventListener('resize', begin, { once: true });
