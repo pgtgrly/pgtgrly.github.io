@@ -20,7 +20,7 @@ layout: null
 </header>
 <main id="more">
   <section class="act studio" aria-labelledby="h-s">
-    <div class="copy"><h2 id="h-s" class="big">{{ t.studio.name }}</h2><p class="lede"><img src="/assets/site/studio-mark.svg" width="72" height="72" alt=""> <span>{{ t.studio.line[0] }} {{ t.studio.line[1] }}</span></p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="moves" data-drop data-featured>Drop another</button>{% endif %}</p>
+    <div class="copy"><h2 id="h-s" class="big">{{ t.studio.name }}</h2><p class="lede"><img src="/assets/site/studio-mark.svg" width="72" height="72" alt=""><canvas aria-hidden="true" class="gleam" width="144" height="144"></canvas> <span>{{ t.studio.line[0] }} {{ t.studio.line[1] }}</span></p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if speller %}<button type="button" class="moves" data-drop data-speller>Drop another</button>{% endif %}</p>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
   </section>

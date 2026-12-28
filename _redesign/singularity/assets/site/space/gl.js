@@ -48,6 +48,7 @@ class Card {
   make(fragment) {
     const { gl } = this;
     const program = gl.createProgram();
+    program.shaders = [];
     for (const [type, source] of [
       [gl.VERTEX_SHADER, VERT],
       [gl.FRAGMENT_SHADER, HEAD + fragment],
@@ -56,7 +57,7 @@ class Card {
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
       gl.attachShader(program, shader);
-      program.last = shader;
+      program.shaders.push(shader);
     }
     gl.bindAttribLocation(program, 0, 'p');
     gl.linkProgram(program);
@@ -69,7 +70,12 @@ class Card {
   look(program) {
     const { gl } = this;
     if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-      throw new Error(gl.getShaderInfoLog(program.last) || gl.getProgramInfoLog(program));
+      throw new Error(gl.getShaderInfoLog(program.shaders[1]) || gl.getProgramInfoLog(program));
+    for (const shader of program.shaders) {
+      gl.detachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    program.shaders.length = 0;
     program.u = {};
     for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
       const info = gl.getActiveUniform(program, i);

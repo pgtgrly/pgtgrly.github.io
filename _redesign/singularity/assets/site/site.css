@@ -300,6 +300,7 @@ header.act {
   transition: none;
 }
 /* put away: the arrows between the apps let a press through as well */
+.front [style*='pointer-events: none'] .apps-nav,
 .front [style*='pointer-events: none'] .apps-nav button {
   pointer-events: none;
 }
@@ -547,7 +548,9 @@ html:not(.js) .inner .mast {
   gap: 0.9rem;
   align-items: center;
 }
-.studio .lede img {
+.studio .lede :is(img, .gleam) {
+  width: 72px;
+  height: 72px;
   margin: 0;
   flex: none;
 }
@@ -570,7 +573,7 @@ html:not(.js) .inner .mast {
   .landed .talks .list li + li {
     margin-top: 0.5rem;
   }
-  .studio .lede img {
+  .studio .lede :is(img, .gleam) {
     width: 52px;
     height: 52px;
   }
@@ -646,4 +649,13 @@ html:not(.js) .inner .mast {
   .front .top {
     font-size: 1rem;
   }
+}
+.studio .lede .gleam {
+  display: none;
+}
+.studio .lede.reflecting .gleam {
+  display: block;
+}
+.studio .lede.reflecting img {
+  display: none;
 }
