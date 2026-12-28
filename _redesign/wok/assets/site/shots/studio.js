@@ -4,7 +4,7 @@
 import * as T from '../kit/three.min.js';
 import { clamp, mix, rng, smooth } from '../kit/shape.js';
 import { apps } from '../apps.js';
-import { guest, tiles } from '../words.js';
+import { guest, tiles, speller } from '../speller.js';
 import { Bowl } from '../wok/bowl.js';
 import { makeBotch, makeFetch, towards } from '../wok/crew.js';
 import { Dumpling } from '../wok/dumpling.js';
@@ -111,7 +111,7 @@ export class Studio {
     });
   }
   get rest() {
-    return !tiles.length || apps.at > 0;
+    return !tiles.length || apps.app !== speller;
   }
   build(phone) {
     if (this.phone === phone) return;
@@ -122,7 +122,14 @@ export class Studio {
       k = Math.min(0.84, p.room / (most * 7));
     this.steamers.group.scale.setScalar(k);
     put(this.steamers.group, p.steam);
-    if (!this.steamers.list.length) this.steamers.fill(tiles, { back: -8.6, front: 0, lift: 10, under: 5 });
+    if (!this.steamers.list.length) {
+      this.steamers.fill(tiles, { back: -8.6, front: 0, lift: 10, under: 5 });
+      if (this.rest)
+        for (const s of this.steamers.list) {
+          s.bun.material.uniforms.uMarked.value = 0;
+          s.open = 0;
+        }
+    }
     put(this.mark.group, p.pan, 3.6);
     for (const o of [this.bomb.group, this.bomb.puff, this.bomb.spice.group]) put(o, p.bomb);
     this.bomb.group.position.y = 1.55;
