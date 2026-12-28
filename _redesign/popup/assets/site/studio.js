@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's spread: its mark, folded, with its two at work on it, and in front of it the ice where the next app is being made.
 import { V } from './kit/geo.js';
-import { still } from './page.js';
+import { still, signal } from './page.js';
 import { smooth } from './kit/shape.js';
 import { apps } from './apps.js';
 import { game, guest, tiles } from './speller.js';
@@ -173,7 +173,7 @@ export function studio(w) {
     others.show(p.home() ? null : app, apps.at);
   };
   if (!p.home()) update(apps.app);
-  apps.onFrame(({ app }) => {
+  const stop = apps.onFrame(({ app }) => {
     w.sound?.('change');
     p.since = 0;
     p.tugs = 0.9;
@@ -181,6 +181,7 @@ export function studio(w) {
     robo.touch();
     update(app);
   });
+  signal.addEventListener('abort', stop, { once: true });
   p.finish = () => {
     if (p.waited || !tiles.length) return;
     p.waited = true;
