@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+@import url('/assets/site/folio.css');
 /* Sun-bleached railway stock. The ticket punches open on the landscape below. */
 :root {
   --bg: #fff4d5;
@@ -17,7 +18,6 @@
   --aside-gap: 1rem;
   --exits-side: 4.5vw;
   --exits-weight: 650;
-  --exits-top: 1.12rem;
   --exits-ink: #fff5d5;
   --exits-gap: clamp(1.4rem, 2.6vw, 3.2rem);
   --exits-size: 1rem;
@@ -92,9 +92,6 @@ html {
   min-height: 44px;
   cursor: pointer;
 }
-.front :is(.exits, .top) :focus-visible {
-  outline-color: #ffdc82;
-}
 .stop {
   position: relative;
   min-height: 100svh;
@@ -103,22 +100,6 @@ html {
   display: grid;
   grid-template-rows: auto 1fr auto;
   color: #fff5d6;
-}
-.top {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--exits-gap);
-  padding: 1.68rem var(--exits-side) 0;
-}
-.front .top a {
-  color: inherit;
-  align-items: flex-start;
-  padding-top: 0.15rem;
-  font-size: var(--exits-size);
-  line-height: 1.2;
-}
-.front .top a:hover {
-  color: #ffce7c;
 }
 .poster h1 {
   font: 890 min(14.5vw, 25svh)/0.98 var(--head);
@@ -351,17 +332,8 @@ footer.stop {
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
   .front {
     --exits-side: 0;
-    --exits-top: 3.1rem;
     --exits-gap: clamp(1.4rem, 6.25vw, 2rem);
     --exits-size: 0.96rem;
-  }
-  .top {
-    justify-content: center;
-    padding: 0.68rem 0 3.1rem;
-  }
-  .front .exits.exits.exits {
-    justify-content: center;
-    width: 100%;
   }
   .poster h1 {
     align-content: start;
@@ -416,18 +388,9 @@ footer.stop {
 }
 @media (min-aspect-ratio: 13/10) and (max-height: 35rem) {
   .front {
-    --exits-top: 0.52rem;
     --exits-gap: 1.26rem;
     --exits-size: 0.94rem;
     --exits-side: 3.5vw;
-  }
-  .front .top {
-    justify-content: flex-start;
-    padding: 1.08rem 3.5vw 0;
-  }
-  .front .exits.exits.exits {
-    justify-content: flex-end;
-    width: auto;
   }
   .front .slope {
     padding: 0.9rem 1.4rem 0.91rem;

@@ -6,19 +6,22 @@ layout: null
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
-{% include site-head.html %}{% include person.html %}
+{% include site-head.html %}
+{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
-{% include exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="stop spring" data-stop="name">
-  <nav class="top" aria-label="Site">
-    <a href="/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
-  </nav>
+  <div class="menu">
+    <nav aria-label="Site">
+      <a href="/blog/">{{ t.say.blog }}</a>
+      <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+      <a href="{{ t.studio.url }}">Studio</a>
+    </nav>
+    {% include exits.html %}
+  </div>
   <h1 data-view>{{ t.name }}</h1>
   <div class="bank">
     <p>{{ t.bio }}</p>

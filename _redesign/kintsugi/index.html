@@ -11,14 +11,16 @@ layout: null
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
-{% include exits.html %}
 <canvas aria-hidden="true" class="world"></canvas>
 <header class="stop plate" data-stop="tray">
-  <nav aria-label="Site" class="opening">
-    <a href="/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
-  </nav>
+  <div class="menu">
+    <nav aria-label="Site">
+      <a href="/blog/">{{ t.say.blog }}</a>
+      <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+      <a href="{{ t.studio.url }}">Studio</a>
+    </nav>
+    {% include exits.html %}
+  </div>
   <h1 data-view>{{ t.name }}</h1>
   <div class="introduction">
     <p>{{ t.bio }}</p>

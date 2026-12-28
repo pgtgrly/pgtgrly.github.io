@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+@import url('/assets/site/folio.css');
 /* A dark lacquer bench. Sidelight catches the grain around the foot of each piece. */
 :root {
   --bg: #160e13;
@@ -19,7 +20,6 @@
   --aside-face: system-ui, sans-serif;
   --exits-weight: 400;
   --exits-ink: #fff1df;
-  --exits-top: 1.2rem;
   --exits-size: 1rem;
   --exits-gap: clamp(1.5rem, 2.9vw, 3.56rem);
   --exits-side: clamp(1.2rem, 4.2vw, 6rem);
@@ -85,20 +85,6 @@
   min-height: 100svh;
   display: grid;
   grid-template-rows: auto minmax(7rem, 1fr) auto;
-}
-.opening {
-  display: flex;
-  align-items: flex-start;
-  padding: calc(var(--exits-top) + 0.6rem) var(--exits-side) 0;
-  font-size: var(--exits-size);
-  gap: var(--exits-gap);
-  text-shadow: 0 1px 4px #090608;
-}
-.front .opening a {
-  color: inherit;
-  align-items: flex-start;
-  line-height: 1.2;
-  padding: 0.15rem 0.1rem 1rem;
 }
 .plate h1 {
   font: 700 clamp(2.8rem, min(9vw, 18svh), 12rem)/1.19 var(--head);
@@ -279,22 +265,13 @@
 }
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
   .front {
-    --exits-top: 3.18rem;
     --exits-gap: clamp(1.2rem, 5.31vw, 3.1rem);
     --exits-side: 0;
     --exits-size: 0.98rem;
     font-size: 1.04rem;
   }
-  .front .exits.exits.exits {
-    width: 100%;
-    justify-content: center;
-  }
-  .front .opening {
-    padding: 0.88rem 0 3.12rem;
-    justify-content: center;
-  }
   .plate h1 {
-    font-size: clamp(3rem, 13.2vw, 6rem);
+    font-size: min(16.7vw, clamp(3rem, 13.2vw, 6rem));
   }
   .introduction {
     font-size: clamp(1.14rem, 4.2vw, 1.5rem);
@@ -394,18 +371,9 @@
 }
 @media (max-height: 32rem) and (min-aspect-ratio: 13/10) {
   .front {
-    --exits-top: 0.52rem;
     --exits-gap: 1.39rem;
     --exits-side: 3.45vw;
     --exits-size: 0.93rem;
-  }
-  .front .opening {
-    padding: 1.12rem 3.45vw 0;
-    justify-content: flex-start;
-  }
-  .front .exits.exits.exits {
-    width: auto;
-    justify-content: flex-end;
   }
   .front .introduction {
     font-size: 1.02rem;
