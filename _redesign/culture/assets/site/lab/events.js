@@ -9,7 +9,20 @@ import { Sparks } from '../kit/nature.js';
 import { LAMP } from './skin.js';
 import { TOP } from './bench.js';
 import { word, strays } from './plant.js';
-import { before, after, tiles } from '../words.js';
+import { speller, before, after, tiles } from '../speller.js';
+
+// A sample of pond life for the two observers if there is no app to grow.
+const sample = {
+  motion: 'pour',
+  mark:
+    'M45 6Q67 3 69 23Q88 16 94 37Q99 50 84 60Q93 79 74 88Q65 94 52 85Q37 101 21 86Q11 78 16 63Q-2 55 6 37Q12 21 29 24Q27 9 45 6Z' +
+    'M36 48A14 14 0 1 0 64 48A14 14 0 1 0 36 48Z' +
+    'M42 22A6 6 0 1 0 54 22A6 6 0 1 0 42 22Z' +
+    'M17 43A5 5 0 1 0 27 43A5 5 0 1 0 17 43Z' +
+    'M25 71A7 7 0 1 0 39 71A7 7 0 1 0 25 71Z' +
+    'M62 70A6 6 0 1 0 74 70A6 6 0 1 0 62 70Z' +
+    'M69 42A6 6 0 1 0 81 42A6 6 0 1 0 69 42Z',
+};
 
 const KINDS = [
     ['mat', 'violet'],
@@ -51,15 +64,15 @@ export class Studio {
     this.bomb.g.visible = false;
     this.bomb.g.scale.setScalar(this.bomb.r);
     this.sp.mesh.visible = false;
-    this.app = apps.at || !tiles.length ? apps.app : null;
+    this.app = !apps.app ? sample : apps.app === speller ? null : apps.app;
     c.clean();
     if (this.app) {
       this.seeds = dots(this.app, 88);
       this.plant();
-    } else if (apps.app) {
+    } else {
       this.sp.mesh.visible = true;
       this.lawn(!wake || w.still);
-    } else strays(c, { n: 55, keep: () => false });
+    }
     if (this.action) this.action.textContent = this.app ? 'Change the dye' : 'Light the fuse';
     if (wake && w.still) w.run(1);
   }
@@ -106,7 +119,6 @@ export class Studio {
   }
   update(dt) {
     if (this.app) return this.bloom(dt);
-    if (!apps.app) return this.pals(dt);
     const { w, c, bomb: b, x } = this,
       e = V(b.end.x, b.end.y, b.end.z).applyMatrix4(b.g.matrixWorld),
       B = c.u.uBlast.value;
