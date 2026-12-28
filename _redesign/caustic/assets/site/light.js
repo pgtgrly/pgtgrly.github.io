@@ -6,13 +6,15 @@ import { NX, NY, pair, solve } from './solve.js';
 
 const FLAT = new Float32Array(NX * NY * 2),
   LAMP = new Uint8Array([255, 219, 167, 255]),
+  LIMIT = 18, // the page, its misspellings, and both readings of the five nearest games
   DONE = 5; // the last stage of the work on a word
 
 export class Light {
   constructor(w) {
     this.w = w;
     this.made = new Map();
-    this.waiting = 0;
+    this.pending = new Set();
+    this.stamp = 0;
     this.none = this.#blank();
   }
   #blank() {
@@ -31,52 +33,82 @@ export class Light {
   }
   // key: its name. what: what to paint (paint.js). first: show it while it is still being worked out
   word(key, aspect, what, first = false) {
-    const id = `${key}@${aspect.toFixed(2)}`;
-    if (!this.made.has(id)) {
-      const word = this.#blank();
-      word.job = { key: id, what, w: aspect, show: first };
-      this.made.set(id, word);
-      this.#ask([word.job]);
+    let word = this.made.get(key);
+    if (!word) {
+      if (this.made.size >= LIMIT) this.#retire();
+      word = this.#blank();
+      this.made.set(key, word);
     }
-    return this.made.get(id);
+    word.stamp = ++this.stamp;
+    // A resize changes the shape of a word but not the resolution of its glass.
+    // Keep all three surfaces. Let the previous relief catch light until the new one arrives.
+    if (word.job?.w !== aspect) {
+      word.stage = -1;
+      word.job = { key, what, w: aspect, show: first };
+      this.pending.add(word);
+      this.#next();
+    }
+    return word;
+  }
+  #retire() {
+    let oldest;
+    for (const word of this.made.values()) if (!oldest || word.stamp < oldest.stamp) oldest = word;
+    this.pending.delete(oldest);
+    this.made.delete(oldest.job.key);
+    for (const texture of [oldest.a, oldest.b, oldest.c]) this.w.card.gl.deleteTexture(texture);
   }
   ready(key, aspect) {
-    return this.made.get(`${key}@${aspect.toFixed(2)}`)?.stage === DONE;
+    const word = this.made.get(key);
+    return word?.stage === DONE && word.job.w === aspect;
   }
-  /* the worker, or the page itself where there can't be one */
-  #ask(jobs) {
-    this.waiting += jobs.length;
+  /* Send one job at a time. During a drag, replace pending requests instead of
+     solving every intermediate width. The page in view takes precedence. */
+  get waiting() {
+    return this.pending.size + (this.running ? 1 : 0);
+  }
+  #next() {
+    if (this.running || !this.pending.size) return;
+    const here = this.made.get(this.w.to?.key);
+    const word = this.pending.has(here) ? here : this.pending.values().next().value;
+    this.pending.delete(word);
+    this.running = word.job;
     if (this.worker === undefined) this.#hire();
-    if (this.worker) this.worker.postMessage(jobs);
-    else this.#alone(jobs);
+    if (this.worker) this.worker.postMessage([this.running]);
+    else this.#alone(this.running);
   }
   #hire() {
     try {
       this.worker = new Worker(new URL('./solve.js', import.meta.url), { type: 'module' });
       this.worker.onmessage = (e) => this.#got(e.data);
       this.worker.onerror = () => {
+        this.worker.terminate();
         this.worker = null;
-        this.#alone([...this.made.values()].filter((m) => m.stage < DONE).map((m) => m.job));
+        if (this.running) this.#alone(this.running);
       };
     } catch {
       this.worker = null;
     }
   }
-  #alone(jobs) {
-    const job = jobs.shift();
-    if (!job) return;
+  #alone(job) {
     setTimeout(() => {
+      if (this.made.get(job.key)?.job !== job) {
+        this.running = null;
+        return this.#next();
+      }
       const r = solve(job.what, job.w);
       this.#got({ key: job.key, f: pair(r.exact, r.f), c: r.c, st: DONE, mean: r.mean });
-      this.#alone(jobs);
     }, 20);
   }
   #got({ key, f, c, st, mean }) {
     const word = this.made.get(key),
+      job = this.running,
       { w } = this,
       { gl } = w.card;
-    if (!word) return;
-    if (st === DONE) this.waiting--;
+    if (st === DONE) {
+      this.running = null;
+      this.#next();
+    }
+    if (!word || word.job !== job) return;
     Object.assign(word, { stage: st, goal: f, near: 0, mean });
     gl.bindTexture(gl.TEXTURE_2D, word.c);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
