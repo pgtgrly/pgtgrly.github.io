@@ -16,7 +16,7 @@ layout: null
 <header class="stop first" id="name">
   <div class="hold">
     <div class="words" data-blank=".5">
-      <h1>{{ t.name }}</h1>
+      <h1><span>{{ t.name }}</span><img class="proof" src="/assets/site/og.jpg" alt="{{ t.name | escape }}" loading="lazy" width="1200" height="630"></h1>
       <p class="lede">{{ t.bio }}</p>
       <p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p>
     </div>
@@ -56,7 +56,7 @@ layout: null
         <p class="lede">{% for l in t.studio.line %}{{ l }} {% endfor %}</p>
         <p>{{ t.studio.about }} {{ cast_line }}</p>
         <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-        {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+        {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include chop.html %}<h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
         {% if spell_later %}<button class="fire" type="button" data-speller>Light the fuse</button>{% endif %}{% endif %}
       </div>
     </div>
@@ -71,6 +71,6 @@ layout: null
   </div>
 </footer>
 <div class="tools" data-blank=".6"><button type="button" data-sound aria-pressed="false">Sound on</button></div>
-<script type="module" src="/assets/site/fude.js"></script>
+<script type="module" src="/assets/site/start.js"></script>
 </body>
 </html>
