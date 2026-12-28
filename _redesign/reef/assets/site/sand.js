@@ -61,7 +61,7 @@ function shallows(c) {
   place(c, 257, -44, -0.38, 0.69, () => star(c));
   c.restore();
 }
-export const sand = tile(-465, -166, 930, 354, shallows, 1.24);
+export const sand = tile(-465, -166, 930, 329, shallows, 1.24);
 export function opening(c, x, y, k) {
   oval(c, x + 7, y + 4, k * 2.6, k * 0.84, '#8650445a');
   oval(c, x, y, k * 2.13, k * 0.73, bloom(c, x, y - 7, k * 2.6, '#463045', '#885044', '#bd8457', '#eed294'));

@@ -10,7 +10,7 @@ import { ledge } from './nursery.js';
 import { swim } from './fish.js';
 import { bank, shelf } from './shelf.js';
 
-const feet = tile(-507, -212, 1014, 412, (c) => ledge(c, 0, 771, 0.63), 1.08);
+const feet = tile(-457, -137, 914, 337, (c) => ledge(c, 0, 771, 0.63), 1.08);
 const switcher = document.querySelector('[data-shell]');
 export function clam() {
   let up = false,

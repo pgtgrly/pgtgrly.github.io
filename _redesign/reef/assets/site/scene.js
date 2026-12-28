@@ -39,7 +39,11 @@ function scale(i, b) {
   const [w, h] = sizes[i];
   return min(b.w / w, b.h / h);
 }
-function draw(s) {
+// Keep the surrounding water and wildlife still when the reader
+// changes an app or activates a drawing under reduced motion.
+let still;
+function draw(state) {
+  const s = state.calm ? (still ??= Object.create(state, { t: { value: 0.84 } })) : state;
   water.draw(s);
   shallows(s);
   for (let i = 1; i < make.length; i++) {

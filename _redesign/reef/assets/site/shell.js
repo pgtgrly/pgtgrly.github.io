@@ -75,8 +75,8 @@ function ribs(c, lower) {
     }
   }
 }
-const back = tile(-363, -20, 726, 392, (c) => ribs(c, false), 1.36),
-  front = tile(-363, -20, 726, 392, (c) => ribs(c, true), 1.36);
+const back = tile(-338, -20, 676, 392, (c) => ribs(c, false), 1.36),
+  front = tile(-338, -20, 676, 392, (c) => ribs(c, true), 1.36);
 function muscle(c) {
   oval(c, 0, 2, 336, 104, wash(c, 0, -114, 0, 92, '#65436b', '#ae457d', '#521c54'), 0, '#ff9977', 6.51);
   oval(c, 0, -11, 314, 86, bloom(c, 0, -3, 314, '#1b1d4c', '#42235a', '#5c346d', '#945999'), 0, gold, 3.6);

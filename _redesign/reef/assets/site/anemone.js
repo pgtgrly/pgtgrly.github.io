@@ -83,7 +83,7 @@ const shelter = tile(
   -487,
   -268,
   972,
-  674,
+  574,
   (c) => {
     place(c, 274, -21, 0.21, 1.21, () => corals[0](c));
     corals[0].free();

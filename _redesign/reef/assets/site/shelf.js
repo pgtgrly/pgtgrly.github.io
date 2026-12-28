@@ -54,7 +54,7 @@ function escarpment(c) {
   place(c, -278, 33, 0.19, 0.88, () => colony(682, 'aqua', 4)(c));
   place(c, 267, 65, 0.31, 0.75, () => plates(71, 'butter')(c));
 }
-export const shelf = tile(-615, -198, 1176, 773, escarpment, 0.85);
+export const shelf = tile(-615, -138, 1136, 693, escarpment, 0.85);
 export function bank(c, y, side = 1) {
   place(c, 0, y, 0, 1, () => {
     c.scale(side, 1);

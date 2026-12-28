@@ -2,7 +2,7 @@
 // The nacre itself takes the outline of the current app. A pale reflection
 // moves across the layers, and loose pearls respond to the new shape.
 import { draw as mark } from './marks.js';
-import { spelling } from './words.js';
+import { list, spelling } from './words.js';
 import { place, sin, cos, min, wash, bloom, oval, clip, paper, ease, mix } from './paintbox.js';
 import { bead, glint, pulse } from './tide.js';
 
@@ -12,7 +12,15 @@ const hues = {
   orbit: ['#83bfff', '#a0fdef', '#a37aea'],
   pour: ['#23efd8', '#c9fffe', '#368dda'],
 };
-let last, outline, edge, pressed, lettersFor, words;
+const unsigned = list.filter((entry) => !entry.mark);
+// If a game arrives before its emblem, the carver has a scallop,
+// a starfish and a reef fish to choose from.
+const treasures = [
+  'M35 85L31 91H69L65 85C106 59 100 31 85 32Q79 12 64 19Q50 2 36 19Q21 12 15 32C0 31 -6 59 35 85ZM47 27Q50 22 53 27L50 77ZM26 38Q28 32 31 35L43 74ZM69 35Q72 32 74 38L57 74Z',
+  'M44 17Q50 -4 56 17C62 45 75 24 91 35Q99 42 82 52C62 62 86 75 76 88Q67 94 57 78Q50 67 43 78Q33 94 24 88C14 75 38 62 18 52Q1 42 9 35C25 24 38 45 44 17ZM57 51A7 7 0 1 0 43 51A7 7 0 1 0 57 51Z',
+  'M6 49C14 25 39 22 50 12L58 27L74 41L92 25Q84 50 92 75L74 59L58 73L50 88C39 78 14 75 6 49ZM34 43A6 6 0 1 0 22 43A6 6 0 1 0 34 43ZM42 34Q57 50 42 66Q47 50 42 34Z',
+];
+let last, outline, edge, pressed, lettersFor, words, carving;
 function surface(c, app, t) {
   if (!app.mark) return;
   if (last !== app.mark) {
@@ -178,6 +186,10 @@ export function jewel(c, t, app, open, wide, swirl, bounce, age) {
   if (!words || lettersFor !== app) {
     lettersFor = app;
     words = spelling(app);
+    carving =
+      app && !app.mark
+        ? { mark: treasures[Math.max(0, unsigned.indexOf(app)) % treasures.length], motion: app.motion }
+        : app;
   }
   const { before, after } = words;
   const move = mode === 'orbit' ? sin(t * 1.68) * 15 : mode === 'attract' ? sin(t * 2.76) * 9 : 0;
@@ -188,7 +200,7 @@ export function jewel(c, t, app, open, wide, swirl, bounce, age) {
   if (mode === 'attract') pull(c, t, open);
   if (mode === 'pour') rain(c, t, x, y, open);
   place(c, x, y, 0.032 * sin(t * 2) + swirl * (mode === 'orbit' ? 0.23 : 0.09), 0.96 + 0.062 * open, () => {
-    if (app) carve(c, app, t, swirl);
+    if (carving) carve(c, carving, t, swirl);
     else bead(c, 0, 0, 133);
   });
   if (before || after) letters(c, wide ? after : before || after, age);
