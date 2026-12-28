@@ -61,7 +61,7 @@ function arrange(s) {
     });
   }
 }
-const tour = journey({
+journey({
   pixels: 2240000,
   settle: 30,
   size: paper.fit,
@@ -87,9 +87,3 @@ const tour = journey({
     paper.grain(s);
   },
 });
-document.querySelector('[data-print]')?.addEventListener('click', () =>
-  tour?.act((s) => {
-    const b = s.frame(1);
-    hit(s, b.x, b.y, 1);
-  }),
-);

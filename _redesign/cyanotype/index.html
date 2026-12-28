@@ -34,7 +34,7 @@ layout: null
       <p>{{ cast_line }}</p>
       <div class="binding">
         <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-        <button class="live" type="button" data-print>Make a print</button>
+        <button class="live" data-tap type="button" data-print>Make a print</button>
       </div>
       {% if game %}{% include apps-start.html %}
       {% for game in apps %}{% include app.html %}
@@ -49,19 +49,19 @@ layout: null
   <section class="stop" data-stop="talks" aria-labelledby="h-talks">
     <div data-view></div>
     <div class="slip">
+      <p class="aside live"><button type="button" data-tap>Tap to shake the silver pods.</button></p>
       <h2 id="h-talks">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ul class="notes">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }} <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}</ul>
-      <p class="aside live"><button type="button" data-tap>Tap to shake the silver pods.</button></p>
     </div>
   </section>
   <section class="stop reverse" data-stop="writing" aria-labelledby="h-writing">
     <div data-view></div>
     <div class="slip">
+      <p class="aside live"><button type="button" data-tap>Tap to open the flower.</button></p>
       <h2 id="h-writing">Writing</h2>
       <ol class="notes">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}</ol>
       <a href="/blog/">{{ t.say.posts }}</a>
-      <p class="aside live"><button type="button" data-tap>Tap to open the flower.</button></p>
     </div>
   </section>
 </main>
