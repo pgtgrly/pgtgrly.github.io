@@ -498,7 +498,9 @@ html:not(.lit, .developing) .station div[data-view] {
 html:not(.lit, .developing) .entrance {
   min-height: 65svh;
 }
-@media (max-width: 554px), (max-width: 799px) and (max-aspect-ratio: 10/9), (max-aspect-ratio: 93/100) {
+@media (max-width: max(554px, 34.625rem)),
+  (max-width: 799px) and (max-aspect-ratio: 10/9),
+  (max-aspect-ratio: 93/100) {
   :root {
     --gutter: clamp(1.235rem, 5.71vw, 3.11rem);
     --aside-size: 1.09rem;
@@ -576,7 +578,7 @@ html:not(.lit, .developing) .entrance {
     font-size: 1.17em;
   }
 }
-@media (min-width: 555px) and (max-width: 799px) and (min-aspect-ratio: 10/9) {
+@media (min-width: max(555px, 34.6875rem)) and (max-width: 799px) and (min-aspect-ratio: 10/9) {
   .station {
     --board: minmax(0, min(57vw, max(19.56rem, 48vw)));
     --side: 1.16rem;
@@ -604,7 +606,7 @@ html:not(.lit, .developing) .entrance {
     padding-left: 2.08rem;
   }
 }
-@media (min-width: 555px) and (max-width: 881px) and (min-aspect-ratio: 10/9) {
+@media (min-width: max(555px, 34.6875rem)) and (max-width: 881px) and (min-aspect-ratio: 10/9) {
   :root {
     --gutter: 1.056rem;
     --aside-size: 1.045rem;
@@ -631,7 +633,7 @@ html:not(.lit, .developing) .entrance {
     height: 0.39rem;
   }
 }
-@media (min-width: 555px) and (max-width: 649px) and (min-aspect-ratio: 10/9) {
+@media (min-width: max(555px, 34.6875rem)) and (max-width: 649px) and (min-aspect-ratio: 10/9) {
   .roundel {
     display: none;
   }
@@ -646,7 +648,7 @@ html:not(.lit, .developing) .entrance {
     --exits-size: 1rem;
   }
 }
-@media (min-width: 555px) and (max-height: 550px) {
+@media (min-width: max(555px, 34.6875rem)) and (max-height: 550px) {
   .entrance {
     grid-template-rows: auto minmax(9.7rem, 1fr) auto;
   }
@@ -670,7 +672,7 @@ html:not(.lit, .developing) .entrance {
     --exits-top: 0;
   }
 }
-@media (min-width: 555px) and (max-height: 359px) {
+@media (min-width: max(555px, 34.6875rem)) and (max-height: 359px) {
   .desk {
     padding-block: 0.43rem;
     gap: 1rem;
@@ -879,8 +881,9 @@ html:not(.lit, .developing) .entrance {
 .works .apps .apps-nav [data-step]:hover {
   background: #ffffe7;
 }
-.works .apps .apps-nav button:active {
-  transform: translateY(1px);
+.works .apps .apps-nav button:active svg,
+.works .apps .apps-nav button:active::before {
+  translate: 0 1px;
 }
 .works .apps .apps-nav [data-step]:focus-visible {
   outline-offset: 2px;
@@ -940,7 +943,9 @@ html:not(.lit, .developing) .entrance {
     padding-inline: 0.78rem;
   }
 }
-@media (max-width: 554px), (max-width: 799px) and (max-aspect-ratio: 10/9), (max-aspect-ratio: 93/100) {
+@media (max-width: max(554px, 34.625rem)),
+  (max-width: 799px) and (max-aspect-ratio: 10/9),
+  (max-aspect-ratio: 93/100) {
   :is(.developing, .lit) .works {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -960,7 +965,7 @@ html:not(.lit, .developing) .entrance {
     --safety: 0.841rem;
   }
 }
-@media (min-width: 555px) and (max-width: 799px) and (min-aspect-ratio: 10/9) {
+@media (min-width: max(555px, 34.6875rem)) and (max-width: 799px) and (min-aspect-ratio: 10/9) {
   .works {
     --board: minmax(0, min(58vw, max(19.67rem, 48vw)));
     --side: 1.05rem;
@@ -977,7 +982,8 @@ html:not(.lit, .developing) .entrance {
     width: calc(100% + 1.02rem);
   }
 }
-@media (max-width: 554px) and (max-height: 747px), (min-width: 555px) and (max-height: 510px) {
+@media (max-width: max(554px, 34.625rem)) and (max-height: 747px),
+  (min-width: max(555px, 34.6875rem)) and (max-height: 510px) {
   .works {
     font-size: 1rem;
     line-height: 1.27;
@@ -1013,7 +1019,7 @@ html:not(.lit, .developing) .entrance {
     font-size: 1.064em;
   }
 }
-@media (min-width: 555px) and (max-height: 510px) {
+@media (min-width: max(555px, 34.6875rem)) and (max-height: 510px) {
   .works .board {
     padding-block: 0.53rem 0.89rem;
   }
@@ -1024,7 +1030,7 @@ html:not(.lit, .developing) .entrance {
     padding-block: 0.25rem;
   }
 }
-@media (max-width: 554px) and (max-height: 747px) {
+@media (max-width: max(554px, 34.625rem)) and (max-height: 747px) {
   .works div[data-view] {
     height: min(33svh, 79vw);
   }
@@ -1165,7 +1171,9 @@ html:not(.lit, .developing) .entrance {
 .gate .all:hover {
   color: var(--chalk);
 }
-@media (max-width: 554px), (max-width: 799px) and (max-aspect-ratio: 10/9), (max-aspect-ratio: 93/100) {
+@media (max-width: max(554px, 34.625rem)),
+  (max-width: 799px) and (max-aspect-ratio: 10/9),
+  (max-aspect-ratio: 93/100) {
   .gate .board {
     border-left: none;
     border-top: 0.67rem solid #0a594a;
@@ -1182,7 +1190,7 @@ html:not(.lit, .developing) .entrance {
     padding-block: 0.55em;
   }
 }
-@media (min-width: 555px) and (max-width: 799px) and (min-aspect-ratio: 10/9) {
+@media (min-width: max(555px, 34.6875rem)) and (max-width: 799px) and (min-aspect-ratio: 10/9) {
   .gate {
     --board: minmax(0, min(57.4vw, max(19.62rem, 49vw)));
     --side: 1.012rem;
@@ -1327,7 +1335,7 @@ html:not(.lit, .developing) .entrance {
     justify-content: center;
   }
 }
-@media (max-width: 554px) {
+@media (max-width: max(554px, 34.625rem)) {
   .exit .board {
     padding-block: 0.61rem 1.47rem;
   }
@@ -1355,7 +1363,7 @@ html:not(.lit, .developing) .entrance {
     padding-inline: 0.27rem;
   }
 }
-@media (min-width: 555px) and (max-height: 550px) {
+@media (min-width: max(555px, 34.6875rem)) and (max-height: 550px) {
   :is(.developing, .lit) .exit {
     grid-template-columns: minmax(0, 1fr) minmax(18.38rem, min(40vw, 25rem));
     grid-template-rows: auto;
@@ -1400,7 +1408,7 @@ html:not(.lit, .developing) .entrance {
     font-size: 1.174rem;
   }
 }
-@media (max-width: 554px) and (max-height: 605px) {
+@media (max-width: max(554px, 34.625rem)) and (max-height: 605px) {
   .exit .board {
     padding-block: 0.38rem 0.8rem;
   }
@@ -1428,7 +1436,7 @@ html:not(.lit, .developing) .entrance {
     --aside-gap: 0.264rem;
   }
 }
-@media (max-width: 554px) and (max-height: 524px) {
+@media (max-width: max(554px, 34.625rem)) and (max-height: 524px) {
   .works {
     --side: 0.93rem;
     font-size: 0.918rem;
@@ -1475,7 +1483,7 @@ html:not(.lit, .developing) .entrance {
     padding-inline: 0.127rem;
   }
 }
-@media (max-width: 554px) and (max-height: 524px) {
+@media (max-width: max(554px, 34.625rem)) and (max-height: 524px) {
   .works .app p {
     font-size: 0.893rem;
   }
@@ -1494,5 +1502,88 @@ html:not(.lit, .developing) .entrance {
   .lit .gate li[data-here] {
     outline: 3px solid Highlight;
     outline-offset: -3px;
+  }
+}
+/* With a large reading size let each exit use two lines. Keep the
+   entire row in the header, even on a phone turned sideways. */
+@media (max-width: 19.99rem), (min-width: 555px) and (max-width: 34.625rem) {
+  .front .exits.exits.exits {
+    top: max(49px, 1.9rem);
+    max-width: 96vw;
+    white-space: normal;
+    gap: min(0.84rem, 2.6vw);
+    align-items: center;
+  }
+  .front .exits.exits.exits :is(a, [data-tune]) {
+    padding: 0.13rem 0;
+    align-content: center;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: normal;
+  }
+  .signs {
+    font-size: min(1rem, 8.9vw);
+    padding: 0.14rem 1vw 3.08rem;
+    gap: min(3.4vw, 0.94rem);
+  }
+  .signs a {
+    min-height: max(44px, 1.66rem);
+    padding-block: 0;
+    font-size: min(1.16rem, 9.6vw);
+    gap: 0.23rem;
+  }
+  /* The line extends past the ring, towards the first stop. */
+  .roundel {
+    margin-inline-end: 0.42rem;
+  }
+  @media (max-width: 14.9rem) {
+    .roundel,
+    .signs a::after {
+      display: none;
+    }
+  }
+
+  /* The type grows. The arrows keep their reach on either side of
+     the dots, even when the app list needs a second row. */
+  .front .apps .apps-nav {
+    --app-size: 44px;
+  }
+  @container (max-width: 15rem) {
+    .front .apps .app {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      align-content: center;
+      gap: 0.22rem;
+    }
+    .front .apps .app a {
+      grid-area: auto;
+      max-width: 100%;
+      text-align: start;
+      justify-content: start;
+    }
+  }
+  @container (max-width:263px) {
+    .front .apps .apps-nav {
+      padding-inline: max(44px, calc(50% - 45px + 0.48rem));
+      margin-inline: -0.48rem;
+    }
+    .front .apps-nav [data-step] {
+      position: absolute;
+      inset: 0 auto 0 0;
+      margin: auto;
+    }
+    .front .apps-nav [data-step='1'] {
+      inset-inline: auto 0;
+    }
+  }
+}
+/* On a short screen wide enough for the header but too narrow for
+   side-by-side text, give the pictures their own place in the scroll. */
+@media (min-width: 555px) and (max-width: 34.625rem) {
+  :where(.lit, .developing) .front .entrance {
+    grid-template-rows: auto minmax(58svh, 1fr) auto;
+  }
+  :where(.lit, .developing) .front main .stop [data-view] {
+    min-height: min(68vw, 58svh);
   }
 }
