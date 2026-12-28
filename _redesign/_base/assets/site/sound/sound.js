@@ -15,6 +15,7 @@
 //
 // Nothing is made, and nothing is heard, until the visitor presses the button (`[data-sound]` in the page).
 // The choice lasts for this tab. In another world in the same tab a tap starts it again. It stops when the tab is hidden.
+import { output, reachable } from './page.js';
 import * as voices from './voices.js';
 import { dice } from './theory.js';
 
@@ -166,10 +167,7 @@ export class Sound {
     this.on = on;
     this.#show();
     if (on) {
-      if (!this.desk)
-        this.#open(
-          this.#plan.output ? this.#plan.output() : new AudioContext({ latencyHint: 'interactive' }),
-        );
+      if (!this.desk) this.#open(output());
       if (document.hidden) {
         this.#rest(true);
         return;
@@ -268,15 +266,16 @@ export class Sound {
   }
   #wire(buttons) {
     this.buttons = [...buttons];
-    if (!window.AudioContext) return this.buttons.forEach((b) => (b.hidden = true));
+    if (!window.AudioContext && !window.webkitAudioContext)
+      return this.buttons.forEach((b) => (b.hidden = true));
     for (const b of this.buttons) {
       b.hidden = false;
       b.addEventListener('click', () => this.set(!this.on));
     }
-    if (recall()) {
+    if (this.buttons.length && recall()) {
       const start = (e) => {
-        if (e.target?.closest?.('[data-sound]')) return;
-        this.set(true, { save: false });
+        if (document.hidden || this.buttons.some((b) => b.contains(e.target))) return;
+        if (this.buttons.some(reachable)) this.set(true, { save: false });
       };
       addEventListener('click', start, { once: true, capture: true });
     }

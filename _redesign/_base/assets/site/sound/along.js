@@ -16,7 +16,7 @@
 //                                     and the scene can ask for one itself: document.dispatchEvent(new CustomEvent('noise', { detail: 'bark' }))
 //
 // The score loads only after somebody asks for sound.
-import { output, pauseOutput } from './page.js';
+import { output, pauseOutput, reachable } from './page.js';
 const CONTROL = 'a, button, input, textarea, select, summary, dialog, label';
 const own = document.querySelector('[data-tune]');
 const theirs = own ? null : document.querySelector('[data-sound], [data-do="sound"], button.sound');
@@ -49,7 +49,7 @@ const side = (e) => ({ pan: (e.clientX / innerWidth - 0.5) * 1.2 });
 /* the first time somebody asks for sound: fetch the tune, and start to follow what they do */
 async function start() {
   const [{ plan }, { Sound }] = await Promise.all([import(file), import('./sound.js')]);
-  sound = new Sound({ ...plan, follow: true, output });
+  sound = new Sound({ ...plan, follow: true });
   on = plan.on ?? {};
   let at = where();
   sound.mood(at);
@@ -105,7 +105,13 @@ async function ask(on, save = false) {
     if (!on && !sound) pauseOutput();
     if (!on && !started) return;
     const music = await (started ??= start());
-    if (turn === id) await music.set(on, { save });
+    if (turn !== id) return;
+    if (on && own && !reachable(own)) {
+      await ask(false);
+      pauseOutput();
+      return;
+    }
+    await music.set(on, { save });
   } catch {
     if (turn !== id) return;
     if (!sound) started = null;
@@ -135,7 +141,7 @@ if (available && own) {
       addEventListener(
         'click',
         (e) => {
-          if (!own.contains(e.target)) ask(true);
+          if (!document.hidden && !own.contains(e.target) && reachable(own)) ask(true);
         },
         { once: true, capture: true },
       );

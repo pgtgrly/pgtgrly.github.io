@@ -38,7 +38,8 @@ try {
       assert.ok(files.has(name), name);
       return r.fulfill({ contentType: 'text/javascript', body: files.get(name) });
     }
-    const own = u.searchParams.get('button') !== 'scene';
+    const direct = u.searchParams.has('direct');
+    const own = !direct && u.searchParams.get('button') !== 'scene';
     const file = u.searchParams.has('absent') ? 'absent' : 'tune';
     const html = [
       '<!doctype html>',
@@ -46,8 +47,10 @@ try {
         (own ? 'data-tune hidden' : 'data-sound') +
         ' aria-pressed="false">Sound on</button>',
       '<button data-hit>Tap</button>',
-      '<script type="module" src="/along.js" data-music="/' + file + '.js"></script>',
-      own
+      direct
+        ? '<script type="module">import {Sound} from "/sound.js";new Sound({room:{size:.05}});</script>'
+        : '<script type="module" src="/along.js" data-music="/' + file + '.js"></script>',
+      own || direct
         ? ''
         : [
             '<script type="module">',
@@ -132,7 +135,14 @@ try {
   await freeze(1);
 
   // A saved choice still waits for a gesture on the following page.
-  await p.reload();
+  for (const url of [origin, origin + '?direct']) {
+    await p.goto(url);
+    await p.locator('#toggle').evaluate((button) => (button.hidden = true));
+    await p.locator('[data-hit]').click();
+    await p.waitForTimeout(90);
+    assert.equal(await p.evaluate(() => window.outputs.length), 0);
+  }
+  await p.goto(origin);
   assert.equal(await p.evaluate(() => window.outputs.length), 0);
   await p.locator('[data-hit]').click();
   await p.waitForFunction(() => window.imported);
@@ -153,6 +163,12 @@ try {
   await p.evaluate(() => window.startScore());
   await check(true, 2);
   await freeze(2);
+  await tap();
+  await check(false, 0);
+  await p.goto(origin + '?direct');
+  await tap();
+  await p.waitForFunction(() => window.outputs[0]?.state === 'running');
+  assert.equal(await p.evaluate(() => window.clocks.size), 0);
   await tap();
   await check(false, 0);
   await p.goto(origin + '?absent');
