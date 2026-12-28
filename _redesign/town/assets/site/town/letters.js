@@ -430,11 +430,33 @@ export function letters(town) {
       }
       this.low = low;
       if (rack) rack.visible = !!this.app && low;
+      if (!low) town.raiseSign?.(town.signAt[1]);
       stage.sign.copy(low ? rack.position : shelfMark);
       if (this.mesh) {
         this.mesh.position.copy(stage.sign);
-        this.mesh.scale.setScalar(low && town.narrow ? 0.7 : 1);
+        this.mesh.scale.setScalar(low && town.narrow ? 0.62 : 1);
         this.mesh.rotation.y = low ? rack.rotation.y : 0;
+      }
+    },
+    // Two telescoping rods carry the billboard along the tall bill.
+    // Intersect the upright with the horizontal line through the lens.
+    // The same lift carries the spinning wheel and the game's own bomb.
+    hoist(c, up) {
+      if (!this.low || !rack) return;
+      const [x, y, z] = town.signAt;
+      const at = c.y - ((x - c.x) * up.x + ((this.app ? rack.position.z : z) - c.z) * up.z) / up.y;
+      const middle = clamp(at, y - 1.1, y + 17);
+      if (this.app && this.mesh) {
+        const foot = middle - (HIGH * 0.5 + 0.75) * this.mesh.scale.y;
+        rack.position.y = stage.sign.y = this.mesh.position.y = foot;
+        rack.scale.y = town.narrow ? 0.68 : 1;
+        rack.visible = true;
+        town.raiseSign?.(Math.max(y - 2, foot - rack.scale.y * 4.4));
+      } else {
+        rack.position.y = middle;
+        rack.scale.y = Math.max(0.1, (middle - y) / 4.4);
+        rack.visible = middle > y + 2;
+        town.raiseSign?.(middle);
       }
     },
     set(app) {
@@ -686,6 +708,7 @@ export function letters(town) {
     },
     sign: () => (board.up > 0.5 ? stage.sign : null),
     mount: (low) => board.mount(low),
+    hoist: (c, up) => board.hoist(c, up),
     spin() {
       if (!board.app) return;
       if (still) wheel.rotation.z += TAU / 16;

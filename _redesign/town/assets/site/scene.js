@@ -51,7 +51,8 @@ const look = new Look(canvas, { still }),
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('js', 'lit'));
-const software = soft && !q.has('still') && !q.has('fine');
+const lightDevice = document.documentElement.hasAttribute('data-low-power');
+const software = lightDevice || (soft && !q.has('still') && !q.has('fine'));
 if (software && !pinned) {
   if (still) look.pixels = 560000;
   else look.scale = 0.42;
@@ -93,7 +94,7 @@ const L = layout(narrow),
 const sun = new T.DirectionalLight('#fff', 4),
   aim = new T.Object3D();
 sun.castShadow = true;
-sun.shadow.mapSize.setScalar(small ? 1536 : 2560);
+sun.shadow.mapSize.setScalar(software && !pinned ? 1024 : small ? 1536 : 2560);
 sun.shadow.bias = -0.0005;
 sun.target = aim;
 scene.add(sun, aim);
@@ -213,7 +214,7 @@ function survey() {
       bh = h / S / Math.cos(pitch * D2),
       P = V(v.at[0], base + bh / 2, v.at[2]),
       B = basis(yaw, pitch);
-    Object.assign(b, { w, h, bw, bh, P, yaw, S, pitch, base });
+    Object.assign(b, { w, h, bw, bh, P, yaw, S, pitch, base, roof: docked ? top : 0 });
     town.fits?.[id]?.(bw, bh, b);
     if (id === 'studio') town.word.mount(low);
     // When a board is taller than the space between the two signs,
@@ -285,6 +286,7 @@ function shoot(dt) {
   }
   C.x = clamp(C.x, L.x[1][0], L.x[3][1]);
   C.z = clamp(C.z, L.z[1][1], L.z[6][0] + 20);
+  if (Math.abs(u - 2) < 0.32) town.word.hoist(C, B.up);
   const d = H / 2 / Math.tan((FOV * D2) / 2) / S;
   town.d = d;
   const sway = still ? 0 : i === 0 ? 1 - Math.min(1, t * 1.2) : Math.sin(Math.PI * t);
@@ -367,6 +369,15 @@ function pin2() {
       if (now !== 2) b.el.style.transform = 'translate(0,84px)';
     }
     if (!on) continue;
+    if (now === 2) {
+      // The sign slides behind the street directions instead of printing
+      // a fragment of an earlier line over the blue enamel.
+      const cut = b.roof && Math.abs(cy) > 0.72 ? Math.max(0, Math.round((b.roof - p0.y) / cy + b.h / 2)) : 0;
+      if (b.cut !== cut) {
+        b.cut = cut;
+        b.el.style.clipPath = cut ? 'inset(' + cut + 'px -24px -24px)' : '';
+      }
+    }
     const flush =
         still ||
         (Math.abs(u - Math.round(u)) < 0.001 &&
