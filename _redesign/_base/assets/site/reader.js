@@ -35,7 +35,8 @@ export function bookmark(selector = '.stop') {
     for (const type of inputs) removeEventListener(type, cancel);
     if (moved || !element.isConnected) return;
     moved = true;
-    if (map) return map(index, element);
+    // A fixed scene can anchor its own reading position to the active app control.
+    if (map) return map(index, element, studio && control.isConnected ? control : null);
     const box = element.getBoundingClientRect();
     const y = box.top + scrollY;
     // A travelling section has extra space before its words settle into reading position.
