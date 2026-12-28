@@ -23,6 +23,9 @@ export const list = words.studio?.apps ?? [];
 // The featured app, or null when there is none. A scene must do well without one.
 export const game = list[0] ?? null;
 
+// Some scenes build a letter set just once. Its owner can be anywhere in the list.
+export const speller = list.find((app) => app.spell?.length) ?? null;
+
 // A character of an app's own ('fizz' is a penguin), or ''. He comes and goes with it.
 export const guest = game?.guest ?? '';
 

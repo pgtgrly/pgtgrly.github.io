@@ -11,7 +11,7 @@
 //   apps.words = async (from, to, d) => …   a design's own way to change the words, in place of a move from changes.js
 //
 // Reduced motion gets a plain change. With one app there is nothing to change to, and with none there is nothing here at all.
-import { list } from './words.js';
+import { list, speller } from './words.js';
 import { moves } from './changes.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -109,7 +109,7 @@ export const apps = {
     const from = this.at;
     this.at = i;
     for (const box of boxes) mark(box, i);
-    document.documentElement.toggleAttribute('data-other-app', i > 0);
+    selection(i);
     if (!restoring) document.dispatchEvent(new CustomEvent('app-shown', { detail: this.app })); // telemetry.js counts it
     const news = { app: this.app, was, d: way };
     // Make every listener independent. A broken scene must not strand the words halfway through a turn.
@@ -204,6 +204,12 @@ async function change(box, from, to, d, ready, restoring) {
   }
 }
 
+function selection(i) {
+  const root = document.documentElement;
+  root.toggleAttribute('data-other-app', i > 0);
+  root.toggleAttribute('data-showing-speller', !!speller && apps.app === speller);
+}
+if (boxes.length) selection(0);
 for (const box of boxes) {
   const cards = [...box.querySelectorAll('.app')];
   if (cards.length < 2) continue;

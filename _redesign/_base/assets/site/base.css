@@ -390,7 +390,8 @@ a {
     padding-block: 0.6em;
   }
 }
-[data-other-app] [data-featured] {
+[data-other-app] [data-featured],
+:root:not([data-showing-speller]) [data-speller] {
   visibility: hidden;
 }
 
