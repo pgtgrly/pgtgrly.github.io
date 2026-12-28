@@ -62,6 +62,35 @@ export class Place {
     this.pins.push(p);
     return p;
   }
+  // On a shallow screen set the words into the same board, using a margin
+  // in screen pixels. Invert this tier's pitch once, then the camera still
+  // carries the lettering naturally as it travels on to the next table.
+  fit(p, x, y, width, foot = this.world.h - 12) {
+    if (!p) return;
+    const { at, pitch } = this.frame;
+    const r = (this.world.h / 2 - y) / this.ppu;
+    const a = (pitch * Math.PI) / 180;
+    const sine = Math.sin(a);
+    const cosine = Math.cos(a);
+    const f = r / (this.high / 2 / Math.tan(LENS));
+    const dy = cosine + f * sine;
+    const dz = sine - f * cosine;
+    const o = p.o;
+    if (p.flat) o[2] = at[2] + ((o[1] - at[1]) * dy - r) / dz;
+    else o[1] = at[1] + (r + (o[2] - at[2]) * dz) / dy;
+    p.ppu = this.ppu * this.nearer(o);
+    o[0] = at[0] + (x - this.world.w / 2) / p.ppu;
+    p.el.style.width = Math.floor(width) + 'px';
+    const height = p.el.offsetHeight;
+    p.high = (height / p.ppu) * p.long;
+    p.foot = foot - y;
+    p.travel = Math.max(0, height - p.foot);
+    if (p.travel) {
+      p.shift = (p.travel / p.ppu) * p.long;
+      this.extra = Math.max(this.extra ?? 0, p.travel);
+    }
+    return height;
+  }
   flame(more) {
     const f = this.world.flames.add({ owner: this, light: 0, ...more });
     this.flames.push(f);
@@ -110,6 +139,17 @@ export class Place {
   }
   // how far along its list something of this place is, 0 to 1
   share(el) {
+    const moving = this.pins.find((p) => p.travel && p.el.contains(el));
+    if (moving) {
+      const box = moving.el.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      // Hidden pins have no useful projection yet. Offset boxes are in
+      // their own plane, including the nav's positioned parent.
+      let at = el.offsetHeight / 2;
+      for (let q = el; q && q !== moving.el; q = q.offsetParent) at += q.offsetTop;
+      if (!at) at = r.top - box.top + r.height / 2;
+      return (at - moving.foot / 2) / moving.travel;
+    }
     const list = this.items ?? [];
     const i = list.findIndex((q) => q.contains(el));
     return i < 0 ? 0 : i / Math.max(1, list.length - 1);

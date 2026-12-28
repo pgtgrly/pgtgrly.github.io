@@ -13,7 +13,7 @@ export class Timeline {
     let y = 0;
     places.forEach((p, i) => {
       const last = i === places.length - 1;
-      const stay = (last ? 0.15 : STAY) + Math.hypot(...p.fall) * ALONG;
+      const stay = (last ? 0.15 : STAY) + Math.hypot(...p.fall) * ALONG + (p.extra ?? 0) / p.world.h;
       const go = last ? 0 : GO;
       this.parts.push({ i, from: y, stay, go });
       y += stay + go;

@@ -44,6 +44,8 @@ export class World {
     Object.assign(this, { w: innerWidth, h: innerHeight });
     this.aspect = this.w / this.h;
     this.tall = this.aspect < TALL;
+    this.low = !this.tall && (this.w < 950 || this.h < 560);
+    document.documentElement.classList.toggle('short-table', this.low);
     this.ready = false;
     this.events = new AbortController();
     this.scene = new T.Scene();

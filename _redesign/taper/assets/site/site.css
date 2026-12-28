@@ -188,7 +188,7 @@ html {
 .js .stop {
   position: static;
 }
-.pin {
+.js .pin {
   position: absolute;
   left: 0;
   top: 0;
@@ -197,7 +197,7 @@ html {
   transform-origin: 0 0;
   will-change: transform;
 }
-.stop:not(.here) .pin {
+.js .stop:not(.here) .pin {
   pointer-events: none;
 }
 @media (max-aspect-ratio: 8/10) {
@@ -386,4 +386,142 @@ html:not(.js) .app h3 .wax-stamp {
   flex: none;
   width: 1.75em;
   height: 1.75em;
+}
+/* Leave the page reachable while the wax is setting. The foundry has
+   measured the inscriptions by now, but it does not own the page yet. */
+html:not(.js) .pin {
+  transform: none !important;
+  opacity: 1 !important;
+  width: auto !important;
+}
+html:not(.js) .apps.one-by-one .apps-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+html:not(.js) .pin[data-pin='bio'] {
+  margin-inline: auto;
+}
+.short-name {
+  display: none;
+}
+
+/* A shallow table. Put the two switches above the flames, and keep
+   space under the name for the entire first line of links. */
+.js.short-table {
+  --exits-top: max(0px, env(safe-area-inset-top));
+  --exits-side: max(0.7rem, env(safe-area-inset-right));
+  overflow-anchor: none;
+}
+.js.short-table .sound {
+  inset: max(2px, env(safe-area-inset-top)) auto auto max(0.6rem, env(safe-area-inset-left));
+  min-height: 44px;
+  padding: 0.3rem 0.67rem;
+}
+.js.short-table .sound.back {
+  pointer-events: auto;
+  opacity: 1;
+}
+.short-table .front {
+  font-size: clamp(1rem, 1.8vw, 1.1rem);
+  line-height: 1.26;
+}
+.short-table .stop :is(.lede, h2, h3) {
+  text-wrap: pretty;
+}
+.short-table .stop .lede {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.24;
+}
+.short-table .stop :is(h2, h3) {
+  font-size: clamp(1.27rem, 2.6vw, 1.7rem);
+}
+.short-table .front .aside {
+  --aside-size: 1rem;
+  line-height: 1.26;
+}
+.short-table .hello .full-name {
+  display: none;
+}
+.short-table .hello .short-name {
+  display: initial;
+}
+.short-table .hello nav {
+  gap: 0 1.2rem;
+  margin-top: 0;
+}
+.short-table .stop .heading p {
+  margin-top: 0.13rem;
+}
+.short-table .stop .sheet a {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+}
+.short-table .stop .sheet span {
+  max-width: 68%;
+}
+.short-table .stop .packet a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+.short-table .studio .about {
+  text-shadow:
+    0 1px 3px #090400,
+    0 0 5px #160600;
+}
+.short-table .studio .about h2 {
+  font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+}
+.short-table .studio .about > * + * {
+  margin-top: 0.28rem;
+}
+.short-table .studio .about > p:nth-last-child(-n + 2) {
+  display: inline-block;
+  margin-right: 0.46rem;
+}
+.short-table .end .knob,
+.short-table .studio .knob {
+  padding: 0.31rem 0.75rem;
+  font-size: 1rem;
+}
+.short-table .ends ul {
+  gap: 0 1rem;
+}
+.short-table .ends ul a {
+  min-height: 46px;
+}
+.short-table .stop .app p {
+  margin-top: 0.34rem;
+}
+.short-table .stop .app p + p {
+  margin-top: 0.1rem;
+}
+.short-table .front .apps {
+  --app-size: 2.8rem;
+}
+.short-table .front .apps-nav {
+  margin-block-start: 0;
+}
+.short-table .front .apps-nav button {
+  min-height: 48px;
+}
+@media (max-height: 28rem) and (min-aspect-ratio: 8/10) {
+  html:not(.js) .short-name {
+    display: initial;
+  }
+  html:not(.js) .full-name {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .js .front .big {
+    position: fixed;
+    display: block;
+    top: 1rem;
+    left: 1rem;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

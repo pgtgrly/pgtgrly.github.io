@@ -55,9 +55,14 @@ export class Apps extends Place {
   build() {
     const { set, group } = this;
     const [tx, ty, tw] = set.text;
-    this.pin($('[data-pin="app"]'), tw, [tx, ty, 0.02]);
+    const words = this.pin($('[data-pin="app"]'), tw, [tx, ty, 0.02]);
     const [ax, ay, aw] = set.aside;
-    this.pin($('.aside', this.el), aw, [ax, ay, this.front + 0.01]);
+    const note = this.pin($('.aside', this.el), aw, [ax, ay, this.front + 0.01]);
+    if (this.world.low) {
+      const { w, h } = this.world;
+      this.fit(words, w * 0.046, Math.max(50, h * 0.18), w * 0.416, h - 15);
+      this.fit(note, w * 0.51, h * 0.81, w * 0.455);
+    }
     const iron = metal([0.2, 0.17, 0.15], 0.34);
     const [w, h] = [set.size + EDGE * 2, set.size + EDGE * 1.7];
     this.back = new Half(w, h, DEEP, iron);

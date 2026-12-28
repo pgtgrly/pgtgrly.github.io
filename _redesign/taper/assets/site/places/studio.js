@@ -82,9 +82,14 @@ export class Studio extends Place {
   build() {
     const { world, set, group } = this;
     const [tx, ty, tw] = set.text;
-    this.pin($('[data-pin="about"]'), tw, [tx, ty, 0.02]);
+    const words = this.pin($('[data-pin="about"]'), tw, [tx, ty, 0.02]);
     const [ax, ay, aw] = set.aside;
-    this.pin($('.studio > .aside'), aw, [ax, ay, world.tall ? set.front + 0.01 : 0.02]);
+    const note = this.pin($('.studio > .aside'), aw, [ax, ay, world.tall ? set.front + 0.01 : 0.02]);
+    if (world.low) {
+      const { w, h } = world;
+      this.fit(words, w * 0.036, Math.min(56, h * 0.155), w * 0.445);
+      this.fit(note, w * 0.615, Math.max(43, h * 0.135), w * 0.34);
+    }
     this.letters = this.row();
     const { r, x, z } = set.bomb;
     this.bomb = this.candle(

@@ -44,7 +44,13 @@ export class Pins {
         };
         const a = put(...right, 0);
         const b = put(...down, 0);
-        const o = put(place.o.x + p.o[0], place.o.y + p.o[1], place.o.z + p.o[2], 1);
+        const slide = p.shift && here.i === k ? p.shift * smooth(0.06, 0.94, here.f) : 0;
+        const o = put(
+          place.o.x + p.o[0],
+          place.o.y + p.o[1] + (p.flat ? 0 : slide),
+          place.o.z + p.o[2] - (p.flat ? slide : 0),
+          1,
+        );
         const k3 = 1 / o[2];
         const n = (x) => (x * k3).toFixed(6);
         p.el.style.transform = `matrix3d(${n(a[0])},${n(a[1])},0,${n(a[2])},${n(b[0])},${n(b[1])},0,${n(b[2])},0,0,1,0,${n(o[0])},${n(o[1])},0,1)`;

@@ -49,7 +49,9 @@ function sheet(w, d, { lift = 0, seed = 0, curl = 0.02 }) {
 export class Talks extends Place {
   constructor(world) {
     super(world, 'talks');
-    this.set = KINDS[this.kind];
+    this.set = world.low
+      ? { ...KINDS.wide, cols: 2, w: 4.05, d: 2.7, top: 2.05, head: [-4.13, 0.82] }
+      : KINDS[this.kind];
     this.items = $$('.sheet', this.el);
     this.frame = { ...this.set.frame, at: [0, 0, 0] };
     this.key = 115;
@@ -61,6 +63,12 @@ export class Talks extends Place {
     const w = cols === 1 && !this.world.tall ? 3.8 : set.w;
     const rows = Math.ceil(items.length / cols);
     this.grid = { cols, rows, w };
+    if (this.world.low) {
+      const px = this.ppu * 0.9;
+      for (const el of items) el.style.width = Math.round((w - 0.34) * px) + 'px';
+      // Allow room for each wax seal under the longest wrapped talk.
+      set.d = Math.max(set.d, ...items.map((el) => el.offsetHeight / (px * 0.866) + 0.74));
+    }
     const deep = set.top + rows * (set.d + set.gap);
     this.front = deep + (this.world.tall ? 1.15 : 0.55);
     const seen = (this.high / Math.sin((set.frame.pitch * Math.PI) / 180)) * VISIBLE;
