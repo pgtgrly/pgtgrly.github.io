@@ -97,13 +97,16 @@ function travels(group) {
 // Turning a phone can double the number of lines in a section. Keep the
 // selected app and its link together where the ordinary page has room.
 // Scenes with fixed signs position their controls with their camera.
-export function afterTurn(target, section, frame, bounds) {
-  const control = section && readingApp(false, section);
+// A touch can also return to the first app without leaving keyboard
+// focus or a different selection. A caller may remember its visible arrow.
+export function afterTurn(target, section, frame, bounds, visible) {
+  if (!section) return target;
+  const control = readingApp(false, section) ?? (visible && section.contains(visible) && visible);
   if (!control) return target;
   // Prefer the part of the stop where its artwork is fully in view.
   if (frame) target = Math.max(frame.top, Math.min(frame.end, target));
   const group = control.closest('.apps');
-  if (!travels(group)) return target;
+  if (!group || !travels(group)) return target;
   return inReach(target, control, group.querySelector('.app[data-on] a'), () => ({
     group,
     ...bounds?.(control),
