@@ -6,7 +6,7 @@ import { TAU } from './kit/shape.js';
 import { find } from './drawing/panes.js';
 import { known, say, still } from './page.js';
 import { w } from './world.js';
-import { before, after, game } from './words.js';
+import { before, after, game } from './speller.js';
 import { Chips } from './window/chips.js';
 
 const BURN = 0.9, // seconds along the fuse

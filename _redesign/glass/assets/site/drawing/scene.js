@@ -6,7 +6,7 @@
 // `car.stage` says where things came to be: { bomb: { x, y, r }, star, fuse: points, app: { x, y, r }, foot: [x, y, w, h], floor }
 import { rng, TAU } from '../kit/shape.js';
 import { loops } from '../marks.js';
-import { game, tiles } from '../words.js';
+import { game, tiles } from '../speller.js';
 
 const SKIES = [
   ['navy', 'cobalt', 'violet'],
@@ -54,7 +54,8 @@ export function scene(car, o) {
     car.stage.fuse = [[x0 + w * 0.4, floor]];
     rose(car, bomb, app, put);
   }
-  drawApp(car, dish, app, put);
+  if (app) drawApp(car, dish, app, put);
+  else rose(car, dish, null, put);
   if (app === game && tiles.length) letters(car, foot, r, put);
   else strip(car, foot, app, put);
   car.lead(car.poly(o.pts), 0.026);
@@ -257,7 +258,6 @@ function drawApp(car, { x, y, r: R }, app, put) {
   }
   const ground = car.circle(x, y, R * 0.86);
   put(ground, dish.ground, 0.006);
-  if (!app) return;
   car.clip(ground, () => {
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * TAU + 0.3;
