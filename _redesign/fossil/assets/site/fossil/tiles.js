@@ -71,9 +71,20 @@ const within = (p, l) => {
   }
   return odd;
 };
+// A straight edge needs two ends, even on a long stretch of enamel.
+// Avoid extra caps and tiny triangles wherever the outline is already flat.
+function corners(path) {
+  const n = path.length,
+    turns = path.filter(([x, y], i) => {
+      const a = path[(i + n - 1) % n],
+        b = path[(i + 1) % n];
+      return Math.abs((x - a[0]) * (b[1] - y) - (y - a[1]) * (b[0] - x)) > 1e-8;
+    });
+  return turns.length >= 3 ? turns : path;
+}
 // any app's mark, one high, as a thing that has lain here for a long time
 export function markOf(app) {
-  const all = loops(app, 1.2);
+  const all = loops(app, 1.75).map(corners);
   const depth = all.map((l, i) => all.filter((o, j) => j !== i && within(l[0], o)).length);
   const to = (l) => l.map(([x, y]) => new T.Vector2(x, y));
   return join(
@@ -86,14 +97,19 @@ export function markOf(app) {
       const g = new T.ExtrudeGeometry(s, {
         depth: 0.07,
         bevelEnabled: true,
-        bevelSize: 0.022,
-        bevelOffset: -0.012,
+        bevelSize: 0.025,
+        bevelOffset: -0.008,
         bevelThickness: 0.035,
-        bevelSegments: 4,
+        bevelSegments: 3,
         steps: 1,
       });
       g.deleteAttribute('uv');
-      return [paint(g, '#f3e6c8', K.bone, 0.3)];
+      // Tinted enamel inside the ivory rim, like the other things from this layer.
+      const colour = app.motion === 'attract' ? '#9d3022' : app.motion === 'orbit' ? '#2d3878' : '#047971';
+      const enamel = paint(new T.ShapeGeometry(s), colour, K.enamel, 0.45, 0.07);
+      enamel.deleteAttribute('uv');
+      enamel.translate(0, 0, 0.106);
+      return [paint(g, '#f8dfaa', K.bone, 0.3), enamel];
     }),
   );
 }

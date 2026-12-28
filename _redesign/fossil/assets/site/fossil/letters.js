@@ -1,17 +1,17 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The letters of the featured game. The first ones lie there to be taken; the late ones are still in the ground, until Fetch
+// The letters of the word game. The first ones lie there to be taken; the late ones are still in the ground, until Fetch
 // digs them out or the bomb does. When the visitor looks at another app, sand runs over them and that app's mark comes up.
 import * as T from '../kit/three.min.js';
 import { at } from '../kit/geo.js';
 import { TAU, clamp, mix, smooth } from '../kit/shape.js';
 import { apps } from '../apps.js';
-import { game, guest, mixed, tiles as word } from '../words.js';
+import { game, guest, mixed, tiles as word } from '../speller.js';
 import * as made from './tools.js';
 import { puff, spray, strike } from './hands.js';
 import { later } from './moves.js';
 import { put, spotOf } from './plan.js';
 import { say } from './sound.js';
-import { PI, any, loose, lying, onGround, over, still } from './stage.js';
+import { PI, any, loose, lying, onGround, over, pinned, soft, still } from './stage.js';
 import { dig } from './state.js';
 import { markOf, tile } from './tiles.js';
 
@@ -22,6 +22,22 @@ const first = word.filter((t) => !t.late).length;
 const spells = (app) => app === game && word.length > 0;
 const cut = new Map(); // tiles are made once
 let shown = spells(apps.app);
+const relics = new Map();
+function relic(app) {
+  if (!relics.has(app)) {
+    if (relics.size >= 3) {
+      const old = relics.keys().next().value;
+      relics.get(old).geometry.dispose();
+      relics.delete(old);
+    }
+    const geometry = markOf(app),
+      mark = new T.Mesh(geometry, onGround),
+      coin = new T.Mesh(geometry, onGround);
+    mark.userData.keep = coin.userData.keep = true;
+    relics.set(app, { geometry, mark, coin });
+  }
+  return relics.get(app);
+}
 
 /* ---- where they lie ---- */
 const pose = (m, p) => {
@@ -33,6 +49,8 @@ export function layLetters() {
   const s = spotOf('word');
   if (!s) return;
   const old = dig.word;
+  old?.mark?.removeFromParent();
+  old?.coin?.removeFromParent();
   const n = Math.max(word.length, 3);
   const a = Math.min((s.w * 0.97) / (n * 1.1), s.h * 0.29, 108);
   const up = s.y - s.h * 0.29;
@@ -85,6 +103,13 @@ const homeOf = (m) => {
   if (m.i >= first + w.out) return w.holes[m.i - first];
   return w.slots[w.order.indexOf(m.i)];
 };
+function label(bomb) {
+  const button = document.querySelector('[data-do="bomb"]'),
+    note = document.querySelector('[data-find-note]');
+  if (button) button.textContent = bomb ? 'Light the fuse' : 'Lift the find';
+  if (note)
+    note.textContent = bomb ? 'The bomb is old, but it still works.' : 'Look for its twin in the enamel.';
+}
 function settle() {
   const w = dig.word;
   for (const m of w.tiles) {
@@ -95,19 +120,34 @@ function settle() {
     rest(m);
   }
   const app = apps.app;
-  if (w.mark) {
-    w.mark.parent.remove(w.mark);
-    w.mark.geometry.dispose();
-    w.mark = null;
-  }
+  w.mark?.removeFromParent();
+  w.coin?.removeFromParent();
+  w.mark = w.coin = null;
+  w.uncover = false;
+  const b = dig.bom;
+  b.t = -1;
+  b.gone = 0;
+  lying.add(b.badge, b.body);
+  b.body.visible = b.star.visible = shown || !app;
+  if (dig.fizz) dig.fizz.visible = shown;
+  label(b.body.visible);
   if (!shown && app) {
-    const high = Math.min(w.s.h * 0.66, w.s.w * 0.7);
-    w.mark = put(
-      at(markOf(app), 0, 0, 0, 0.04, -0.03, -0.07, high),
-      w.s.x - w.s.w * 0.06,
-      w.s.y - w.s.h * 0.1,
-      0,
-    );
+    const { mark, coin } = relic(app);
+    w.mark = mark;
+    w.coin = coin;
+    w.uncover = true;
+    w.high = Math.min(w.s.h * 0.84, w.s.w * 0.64);
+    w.heart = w.s.x - w.s.w * 0.08;
+    w.centre = w.s.y - w.s.h * 0.035;
+    mark.material = coin.material = onGround;
+    coin.position.set(b.x, -b.y, b.R * 0.18 + 8);
+    coin.scale.setScalar(b.R * 2.49);
+    coin.rotation.set(0.05, -0.07, 0.025);
+    mark.position.set(w.heart, -w.centre, 2);
+    mark.rotation.set(0.04, -0.03, -0.083);
+    mark.scale.setScalar(w.high);
+    w.age = 1;
+    lying.add(coin, mark);
   }
   dig.lost = true;
 }
@@ -237,68 +277,125 @@ function sorted() {
 function spots() {
   const w = dig.word;
   if (!w.mark) return w.slots.slice(0, first).map((p) => [p[0], p[1], w.a * 0.95]);
-  const [x, y] = [w.mark.position.x, -w.mark.position.y];
-  const L = Math.min(w.s.h * 0.66, w.s.w * 0.7) / 2;
-  return [-0.75, -0.25, 0.25, 0.75].flatMap((i) =>
-    [-0.7, 0, 0.7].map((j) => [x + i * L, y + j * L, L * 0.62]),
-  );
+  return [
+    [w.heart, w.centre, w.high],
+    [dig.bom.x, dig.bom.y, dig.bom.R * 2.5],
+  ];
 }
 
-/* ---- another app: sand over everything, and what the wind leaves is its mark ---- */
-let turn = 0;
-apps.on(({ app }) => {
-  shown = spells(app);
+// When the enamel touches down its height changes the amount of
+// earth to move. Brush the two faces clean once that map is current.
+export function uncover() {
   const w = dig.word;
-  if (!w) return null;
-  Object.assign(w, { whole: 0, sort: 0, dwell: -2.5, out: 0, order: word.map((t) => t.i) });
-  dig.crew?.drop();
-  const mine = ++turn;
+  if (!w?.uncover) return;
+  w.uncover = false;
+  if (w.replace) {
+    // Let the exposed soil fill the imprint of the previous find. Both
+    // spots use the newly baked bed, even if the old mark was airborne.
+    const { x, y, h, w: wide } = w.s;
+    dig.G.touch(6, x, y, 0, 1, Math.max(h, wide) * 0.84, 1, 1);
+    dig.G.touch(6, dig.bom.x, dig.bom.y, 0, 1, dig.bom.R * 2.5, 1, 1);
+    w.replace = false;
+  } else if (w.mark) for (const [x, y, R] of spots()) dig.G.touch(6, x, y, 0, 1, R, 1);
+}
+
+/* A twin pair came from the same mould. The disc stays put as the
+   enamel is lifted from the sand. Its edge sends a fan of dust ahead. */
+let turn = 0;
+export function liftFind() {
+  const w = dig.word;
+  if (!w?.mark) return;
+  const m = w.mark;
   if (still) {
-    settle();
-    dig.crew?.drop();
-    dig.show?.();
-    return null;
+    m.rotation.z = m.rotation.z > 0 ? -0.083 : 0.16;
+    w.coin.rotation.z = -m.rotation.z;
+    dig.lost = true;
+    return;
   }
-  const { s } = w;
-  const n = dig.small ? 9 : 16;
-  const cells = Array.from({ length: n }, (_, i) => [
-    s.x + s.w * (((i * 0.618) % 1) - 0.5) * 1.02,
-    s.y + s.h * ((i + 0.5) / n - 0.5) * 0.98,
-  ]);
-  say.dig();
-  for (const [x, y] of cells)
-    later(any() * 0.3, () => {
-      dig.G.touch(5, x, y, 0, 1, s.w * 0.2, 1, 15);
-      spray(x, y, any() - 0.5, any() - 0.5, 7, 150);
-      puff(x, y, 1, 90);
-    });
-  later(0.42, () => {
-    if (mine !== turn) return;
+  w.age = 0;
+  lift(m);
+  say.knock(2);
+  dig.crew?.cheer();
+}
+function glint(w, dt) {
+  if (w.age >= 1 || still) return;
+  w.age = Math.min(1, w.age + dt / 0.78);
+  const { mark: m, age: p, high: s } = w,
+    wave = Math.sin(p * PI),
+    spin = apps.app?.motion === 'orbit',
+    fall = apps.app?.motion === 'pour';
+  m.rotation.set(
+    0.04 + wave * 0.23,
+    -0.03 + wave * (fall ? -0.22 : 0.34),
+    -0.083 + wave * (spin ? -0.34 : 0.18),
+  );
+  m.scale.setScalar(s * (1 + wave * 0.14));
+  m.position.z = 2 + wave * s * 0.54;
+  if (p === 1) {
+    rest(m);
+    w.uncover = true;
+    puff(w.heart, w.centre, 4, 82);
+    say.step(0.5);
+  }
+}
+apps.onFrame(({ app, d }) => {
+  const w = dig.word;
+  const mine = ++turn;
+  const gameNow = spells(app);
+  if (!w) {
+    shown = gameNow;
+    return;
+  }
+  label(gameNow || !app);
+  const cold = app && !gameNow && !pinned && !relics.has(app);
+  // Give the paper label a paint before casting a new relief. If
+  // somebody lifts it in that interval, finish the cast on demand.
+  const reveal = () => {
+    if (dig.reveal !== reveal) return;
+    dig.reveal = null;
+    if (mine !== turn || app !== apps.app) return;
+    shown = gameNow;
+    if (w !== dig.word) {
+      if (dig.word) {
+        settle();
+        dig.wake?.();
+      }
+      return;
+    }
+    Object.assign(w, { whole: 0, sort: 0, dwell: -1, out: 0, toss: null, order: word.map((t) => t.i) });
     settle();
+    w.replace = w.uncover = true;
     dig.crew?.drop();
-    // then a gust, from left to right
-    for (let i = 0; i < 14; i++)
-      later(0.12 + i * 0.05, () => {
-        const x = s.x + s.w * (i / 13 - 0.5) * 1.1;
-        for (let j = 0; j < 3; j++) {
-          const y = s.y + s.h * ((j + any()) / 3 - 0.5);
-          dig.G.touch(6, x, y, 0, 1, s.h * 0.3, 0.6);
-          spray(x, y, 1, any() - 0.5, 6, 420);
-        }
-        puff(x, s.y + (any() - 0.5) * s.h, 1, 120);
-      });
-    // and whatever belongs here now is blown quite clean
-    for (const [i, [x, y, R]] of spots().entries())
-      later(0.6 + i * 0.05, () => {
-        for (let k = 0; k < 4; k++) later(k * 0.12, () => dig.G.touch(6, x, y, 0, 1, R * 1.25, 0.75));
-        spray(x, y, 1, any() - 0.5, 5, 300);
+    if (still) {
+      // Brush once. Give the caption a chance to appear before a software
+      // renderer redraws the ground, and skip any superseded find.
+      if (soft && !pinned && !cold)
+        requestAnimationFrame(() => {
+          if (mine === turn && app === apps.app && w === dig.word && !document.hidden) dig.wake?.();
+        });
+      else dig.wake?.();
+      return;
+    }
+    if (w.mark) liftFind();
+    for (const [i, [x, y]] of spots().entries()) {
+      const clear = () => {
+        if (mine !== turn || w !== dig.word) return;
+        const role = app?.motion,
+          a = (i * TAU) / 2;
+        const dx = role === 'attract' ? Math.sign(w.heart - x) : role === 'orbit' ? Math.cos(a) : d * 0.56,
+          dy = role === 'pour' ? 1 : role === 'orbit' ? Math.sin(a) : any() - 0.5;
+        spray(x, y, dx, dy, 6, 256);
         if (i % 3 === 0) puff(x, y, 1, 90);
-      });
-    later(1.5, () => shown && bury(1));
-    say.rattle();
-  });
-  dig.wake();
-  return new Promise((done) => setTimeout(done, 460));
+      };
+      if (!i) clear();
+      else later(i * 0.022, clear);
+    }
+    if (shown) later(0.3, () => mine === turn && w === dig.word && bury(1));
+    dig.wake?.();
+  };
+  dig.reveal = reveal;
+  if (cold) requestAnimationFrame(reveal);
+  else reveal();
 });
 // sand on the letters that nobody has found yet
 export const bury = (deep = 1) => {
@@ -313,7 +410,10 @@ export const bury = (deep = 1) => {
 /* ---- Fizz makes an angel in the dust ---- */
 function layFizz(s) {
   const w = dig.word;
-  if (dig.fizz) loose.remove(dig.fizz);
+  if (dig.fizz) {
+    loose.remove(dig.fizz);
+    dig.fizz.traverse((o) => o.geometry?.dispose());
+  }
   dig.fizz = null;
   if (guest !== 'fizz' || !word.length) return;
   const F = made.fizz();
@@ -351,7 +451,7 @@ function fizzing(dt) {
     }
   }
   w.gone = still ? +!shown : mix(w.gone ?? +!shown, +!shown, 1 - Math.exp(-dt * 7));
-  g.visible = Math.abs(w.s.y - dig.y - dig.H / 2) < dig.H && w.gone < 0.98;
+  g.visible = shown && Math.abs(w.s.y - dig.y - dig.H / 2) < dig.H && w.gone < 0.98;
   if (!g.visible) return;
   const [T0, t] = [w.toss, dig.t];
   const j = T0 != null;
@@ -387,6 +487,7 @@ export function spelling(dt) {
   for (const m of w.tiles) if (m.fly) flying(m, dt);
   w.joy = Math.max(0, w.joy - dt);
   if (dig.fizz) fizzing(dt);
+  if (w.mark) glint(w, dt);
   if (still) return;
   // the wind has just cleared this layer: cover the late ones again
   if (!w.hid && dig.opens[CLAY] > w.s.x + w.s.w * 0.5 + 640) {
@@ -411,8 +512,13 @@ export function spelling(dt) {
   }
 }
 export function tapLetter(x, py) {
+  dig.reveal?.();
   const w = dig.word;
   if (!w) return false;
+  if (w.mark && Math.hypot(w.heart - x, w.centre - py) < w.high * 0.55) {
+    liftFind();
+    return true;
+  }
   const m = shown && w.tiles.find((o) => Math.hypot(o.position.x - x, o.position.y + py) < w.a * 0.6);
   if (m) {
     if (absent()) still ? whole() : dig.crew?.fetchAll();

@@ -25,14 +25,14 @@ layout: null
     <div class="spot" data-find="bomb"><img src="/assets/site/studio-mark.svg" width="240" height="240" alt=""></div>
     <div class="tag about" style="--a:1.1deg"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
-      <p>{{ t.studio.about }} {{ cast_line }}</p><p class="aside look more">The bomb is old, but it still works.</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p><p class="aside look more" data-find-note>The bomb is old, but it still works.</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Light the fuse</button></p></div>
     <div class="ledge" aria-hidden="true"></div>
     <div class="spot" data-find="word"></div>
-    {% if game %}<div class="tag next" style="--a:-1.3deg">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="tag next" style="--a:-1.3deg">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="inlay" aria-hidden="true" viewBox="-6 -6 112 112" fill-rule="evenodd" stroke-linejoin="round"><path d="{{ game.mark | escape }}" transform="translate(1 4)" fill="#783c23" stroke="#8a4e29" stroke-width="9"/><path d="{{ game.mark | escape }}" fill="#0e625e" stroke="#f5ce8b" stroke-width="5"/><path d="M11 14l3 1 -1 3 -3 -1zM90 77l2 2 -3 2 -1 -2zM75 6h3v3h-3z" fill="#a2622a"/></svg>{% endif %}{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
       {% if game.text %}<p class="more">{{ game.text }}</p>{% endif %}
-      <p class="go"><a href="{{ game.link }}">See the game</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a><span>{{ game.when }}</span></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
   </section>
   <section class="stop work" aria-labelledby="h-work">
     <div class="tag" style="--a:.8deg"><h2 id="h-work">By day</h2>
