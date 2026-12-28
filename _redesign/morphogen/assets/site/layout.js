@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The size of the picture, where each wall is on the page, and drawing it: every animal against its own wall.
+import { lowPower } from './window.js';
 import { clamp } from './kit/shape.js';
 import { $, S, px, r, cv, cam, key, wall, scene, held, VIEW, FAR, OVER } from './set.js';
 import { acts } from './cast.js';
@@ -11,7 +12,8 @@ export function size() {
   if (!w || !h) return false;
   const was = S.small,
     full = h * (1 + OVER * 2),
-    max = Math.min(devicePixelRatio || 1, 2, Math.sqrt((Math.min(w, h) < 700 ? 2e6 : 3e6) / (w * full)));
+    budget = lowPower ? 8.5e5 : Math.min(w, h) < 700 ? 2e6 : 3e6,
+    max = Math.min(devicePixelRatio || 1, lowPower ? 1 : 2, Math.sqrt(budget / (w * full)));
   Object.assign(S, { W: w, H: h, small: w < 700, U: h / VIEW, dirty: true, moved: true });
   const density = held ? max : max * S.dpr;
   if (

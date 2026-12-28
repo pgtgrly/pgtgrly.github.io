@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page while it is open: one frame after another, only as sharp as this machine can keep up with.
+import { bookmark } from './reader.js';
 import { whileVisible } from './visible.js';
 import { $, S, r, root, cv, px, pin, warm, still, held } from './set.js';
 import { size, lay, stand, draw } from './layout.js';
@@ -97,7 +98,10 @@ cv.addEventListener('webglcontextlost', () => {
   for (const c of acts) c.w?.terminate();
   root.classList.remove('js', 'lit', 'grown');
 });
+const restore = bookmark('.wall');
+root.classList.add('js');
 size();
+restore();
 hire(acts[0]);
 addEventListener('resize', () => {
   if (size() && (held || document.hidden)) frame(0);

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The animals on this page: each is hired when the visitor comes near its wall, grown by a worker of its own, and put in the light.
+import { lowPower } from './window.js';
 import { compileScene } from './linking.js';
 import { whenIdle } from './visible.js';
 import * as T from './kit/three.min.js';
@@ -90,7 +91,7 @@ export function hire(c) {
     say: (words.name || '').toUpperCase(),
     // For the first visit the leopard needs its entire coat and lettering.
     still: held || c === acts[0],
-    quality: S.small ? 0.62 : 1,
+    quality: lowPower ? (S.small ? 0.5 : 0.62) : S.small ? 0.62 : 1,
     mode: { ...dial(c.v), small: S.small },
     ...c.make,
   });

@@ -7,7 +7,6 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
@@ -15,6 +14,7 @@ layout: null
 <div class="rail" aria-hidden="true"><canvas class="set"></canvas></div>
 <header class="wall pink" data-cast="leopard">
   <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ s.url }}">Studio</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  {% include rosettes.html %}
   <h1>{{ t.name }}</h1>
   <p class="bio">{{ t.bio }}</p>
   <p class="how aside">Tap the leopard to wash its spots away. Watch them grow back.</p>
@@ -38,7 +38,7 @@ layout: null
   </div>
   <div class="pool" data-cast="boxfish flounder botch fetch">
     {% if spell_later %}{% assign spelt = spell_later | split: "" %}<p class="five" data-speller aria-hidden="true">{% for c in spelt %}<b>{{ c }}</b>{% endfor %}</p>{% endif %}
-    {% if game %}<div class="copy">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="copy">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include puffer.html %}<h3>{{ game.name }}</h3>
       <p class="lede">{{ game_line }}</p>
       <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
   </div>

@@ -791,7 +791,7 @@ html:not(.js) .orange::after {
     margin: 2rem auto 0;
     max-width: 72rem;
   }
-  html:not(.js) .pool .apps-row {
+  html:not(.js) .pool .apps:not(.one-by-one) .apps-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
     gap: 2rem;
@@ -803,4 +803,72 @@ html:not(.js) .orange::after {
   align-items: center;
   min-height: 44px;
   box-sizing: border-box;
+}
+
+/* The leopard hangs over the next wall. Keep the greeting out of
+   its footprint, including while the first coat is being painted. */
+.js .front h1 {
+  pointer-events: none;
+}
+@media (max-width: 43.7rem) {
+  .js .pink {
+    min-height: max(80svh, 16rem + 81vw);
+  }
+}
+
+.rosettes {
+  display: none;
+}
+html:not(.js) .rosettes {
+  display: block;
+  width: min(100%, 118svh, 68rem);
+  height: auto;
+  margin: 4.8rem auto 1rem;
+  color: var(--ink);
+}
+html:not(.js) .front h1 {
+  font-size: clamp(3.4rem, 23vw, 14rem);
+}
+html:not(.js):not([data-showing-speller]):has(.one-by-one) .orange::after {
+  content: none;
+}
+html:not(.js) .pool .app a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 48rem) {
+  html:not(.js) .pink {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-content: center;
+  }
+  html:not(.js) .rosettes {
+    grid-column: 2;
+    grid-row: 1/3;
+    margin: 5rem auto 0;
+    align-self: center;
+  }
+  html:not(.js) .pink .top {
+    position: absolute;
+    inset: 1rem var(--gutter) auto;
+  }
+  html:not(.js) .front h1 {
+    margin-top: 5rem;
+    font-size: min(10.6vw, 11rem);
+  }
+  html:not(.js) .pink .bio {
+    grid-column: 1;
+  }
+}
+.app .puffer {
+  display: none;
+}
+html:not(.js) .app .puffer {
+  display: block;
+  float: right;
+  width: min(29%, 6.8rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
 }

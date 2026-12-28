@@ -21,13 +21,14 @@ let grower = null,
   pixels = null,
   wide = 0;
 
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 function start() {
   const W = cv.clientWidth,
     H = cv.clientHeight;
   if (!W || !H) return;
   wide = innerWidth;
-  const w = Math.min(420, Math.round(W / 3.4)),
-    k = Math.min(2, devicePixelRatio || 1, 1600 / W);
+  const w = Math.min(lowPower ? 250 : 420, Math.round(W / 3.4)),
+    k = Math.min(lowPower ? 1 : 2, devicePixelRatio || 1, (lowPower ? 920 : 1600) / W);
   cv.width = W * k;
   cv.height = H * k;
   if (next) cancelAnimationFrame(next);

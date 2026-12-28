@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every part of the page shares: the canvas that rides along with the scroll, one camera, one lamp, and where things stand.
 // The canvas is a little taller than the window, so the animals never slip against the words.
+import { options, lowPower } from './window.js';
 import * as T from './kit/three.min.js';
 import { paper, lamp } from './coat.js';
 
@@ -33,7 +34,6 @@ export const px = (v) => v / S.U; // screen lengths to the units the animals are
 
 let renderer = null;
 try {
-  const options = { antialias: true, alpha: true, powerPreference: 'high-performance' };
   const context = cv.getContext('webgl2', options);
   if (!context) throw 0;
   renderer = new T.WebGLRenderer({ canvas: cv, context, ...options });
@@ -52,7 +52,7 @@ try {
 export const r = renderer,
   scene = new T.Scene(),
   cam = new T.PerspectiveCamera(22, 1, 1, 60),
-  key = lamp(-5, 7.5, 10, 2.5, 7, 1024, 6),
+  key = lamp(-5, 7.5, 10, 2.5, 7, lowPower ? 640 : 1024, 6),
   wall = paper(1, 1, -2.6, 0.38);
 cam.position.z = FAR;
 scene.add(key, key.target, wall);
