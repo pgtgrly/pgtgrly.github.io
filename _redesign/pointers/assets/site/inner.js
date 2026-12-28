@@ -12,7 +12,7 @@ const none = () => {
   root.classList.remove('deep');
   body.style.setProperty('--band', '4.5rem');
 };
-if (await surface(canvas, { colour: false }))
+if (await surface(canvas, { colour: 'half' }))
   Promise.all([
     import('./wild/gl.js'),
     import('./wild/shore.js'),
@@ -67,7 +67,10 @@ if (await surface(canvas, { colour: false }))
               }))
             : [];
       const size = () => {
-        const K = Math.min(devicePixelRatio || 1, 2) * res;
+        const K = Math.min(
+          Math.min(devicePixelRatio || 1, 2) * res,
+          Math.sqrt((soft ? 280000 : 970000) / Math.max(1, W * H)),
+        );
         canvas.width = Math.round(W * K);
         canvas.height = Math.round(H * K);
         see.size(canvas.width, canvas.height);
