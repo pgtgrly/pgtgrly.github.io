@@ -9,6 +9,7 @@ import { tick } from './moment.js';
 import { run, still0 } from './stills.js';
 import { tap } from './hands.js';
 import { apps } from './apps.js';
+import { game, tiles } from './speller.js';
 
 show.band = band;
 // one word to write on the sky for a title: the longest of its names, after the last colon if there is one
@@ -21,15 +22,28 @@ const skyWord = (a) => {
 show.titles = [...document.querySelectorAll('[data-title]')].map(skyWord);
 show.talks = [...document.querySelectorAll('[data-talk]')].map(skyWord);
 // another of the studio's apps: the scene shows it too
-apps.on(({ app }) => {
-  if (band) return;
-  if (still) {
-    show.clear();
-    show.shown = app;
-    return still0(where());
-  }
-  show.turnTo(app);
-});
+if (!band) {
+  const cue = document.querySelector('[data-do="light"]');
+  const label = (app) => {
+    if (cue) cue.textContent = app === game && tiles.length ? 'Light the fuse' : 'Encore';
+  };
+  show.shown = apps.app;
+  label(apps.app);
+  let relight = 0;
+  apps.onFrame(({ app }) => {
+    label(app);
+    show.turnTo(app, true);
+    // Put the words on screen before the one reflection pass a still
+    // needs. A second choice can supersede it without another render.
+    if (still) {
+      cancelAnimationFrame(relight);
+      if (show.cue === 1)
+        relight = requestAnimationFrame(() => {
+          if (show.cue === 1) tick(0);
+        });
+    }
+  });
+}
 let last = 0,
   slow = 0;
 document.addEventListener('focusin', (e) => {
@@ -63,7 +77,7 @@ const frame = (now) => {
       state.clock += 0.05;
     }
     adapt(raw);
-    tick(Math.min(0.05, raw));
+    tick(Math.min(0.05, raw), false, Math.min(0.16, raw));
   }
   requestAnimationFrame(frame);
 };

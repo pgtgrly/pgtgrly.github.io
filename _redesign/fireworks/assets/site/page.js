@@ -29,9 +29,9 @@ probe.getExtension('WEBGL_lose_context')?.loseContext();
 export const fixed = still || state.pin != null,
   phone = Math.min(innerWidth, innerHeight) < 560,
   sound = new Sound(plan),
-  sky = new Sky(canvas, { soft: soft && !fixed, still: fixed, rich: !phone }),
-  show = new Show(sky, sound, { mult: soft && !fixed ? 0.55 : phone ? 0.8 : 1, still: fixed });
-show.drip = soft && !fixed ? 0.22 : phone ? 0.6 : 1;
+  sky = new Sky(canvas, { soft, still: fixed, rich: !phone && !soft }),
+  show = new Show(sky, sound, { mult: soft ? (fixed ? 0.78 : 0.55) : phone ? 0.8 : 1, still: fixed });
+show.drip = soft ? (fixed ? 0.48 : 0.22) : phone ? 0.6 : 1;
 if (!band) show.crew(new Raft(show, sky));
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('js', 'lit'));
 await Promise.all([prepared(sky.gl), document.fonts.ready]);
