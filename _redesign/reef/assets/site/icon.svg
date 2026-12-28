@@ -1,0 +1,14 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <defs>
+  <radialGradient id="sun" cx=".32" cy="0" r="1"><stop stop-color="#20cabc"/><stop offset=".39" stop-color="#006788"/><stop offset="1" stop-color="#022039"/></radialGradient>
+  <linearGradient id="coral" x2=".24" y2="1"><stop stop-color="#fff4b1"/><stop offset=".38" stop-color="#ffbe76"/><stop offset="1" stop-color="#ff6474"/></linearGradient>
+ </defs>
+ <rect width="64" height="64" rx="18" fill="url(#sun)"/>
+ <path d="M2 57L9 62L17 57M61 56L55 60L51 54M56 59V48" fill="none" stroke="#1cafad" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+ <g id="pg" fill="url(#coral)" fill-rule="evenodd" stroke="#103252" stroke-width="1.25">
+  <path d="M4 21Q4 14 10 14H19C36 14 37 42 18 42H14V46Q14 54 9 54Q4 54 4 46ZM14 23V33H18C24 33 24 23 18 23Z"/>
+  <path d="M56 18C61 24 55 28 51 25C43 19 41 26 41 34C41 43 46 47 51 43V39H49Q45 39 45 35Q45 30 49 30H56Q61 30 61 35V47C48 61 31 53 31 34C31 12 46 9 56 18Z"/>
+ </g>
+ <g fill="#c6ffea"><circle cx="28" cy="8" r="3.3"/><circle cx="35" cy="13" r="2.1"/><circle cx="40" cy="6" r="1.8"/></g>
+</svg>

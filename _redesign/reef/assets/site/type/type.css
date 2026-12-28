@@ -1,0 +1,9 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+/* This world's own type. The licences are beside the files. */
+@font-face {
+  font-family: 'Baloo Bhai 2';
+  src: url('/assets/site/type/baloo-bhai-2.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
