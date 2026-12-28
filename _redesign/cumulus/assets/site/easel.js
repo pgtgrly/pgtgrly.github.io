@@ -21,18 +21,39 @@ function domes() {
   const r = dice(29);
   const spots = Array.from({ length: CELLS * CELLS }, () => [r(0, 1), r(0, 1)]);
   pattern = new Float32Array(SIDE * SIDE);
-  for (let y = 0; y < SIDE; y++)
-    for (let x = 0; x < SIDE; x++) {
-      const [u, v] = [(x / SIDE) * CELLS, (y / SIDE) * CELLS];
-      let near = 9;
-      for (let j = -1; j < 2; j++)
-        for (let i = -1; i < 2; i++) {
-          const [a, b] = [Math.floor(u) + i, Math.floor(v) + j];
-          const s = spots[((b + CELLS) % CELLS) * CELLS + ((a + CELLS) % CELLS)];
-          near = Math.min(near, (a + s[0] - u) ** 2 + (b + s[1] - v) ** 2);
-        }
-      pattern[y * SIDE + x] = 1 - Math.min(1, near);
+  // Expand one rim of neighbours, then reuse all the y distances
+  // down a scan line. No spot lookup or wrapping per pixel.
+  const step = CELLS / SIDE,
+    cols = CELLS + 2;
+  const cx = new Float64Array(cols * 3);
+  const dy = new Float64Array(cols * 3);
+  for (let y = 0; y < SIDE; y++) {
+    const v = y * step,
+      row = Math.floor(v);
+    for (let j = 0; j < 3; j++) {
+      const b = row + j - 1;
+      for (let i = 0; i < cols; i++) {
+        const a = i - 1,
+          k = j * cols + i;
+        const s = spots[((b + CELLS) % CELLS) * CELLS + ((a + CELLS) % CELLS)];
+        cx[k] = a + s[0];
+        dy[k] = (b + s[1] - v) ** 2;
+      }
     }
+    for (let x = 0; x < SIDE; x++) {
+      const u = x * step;
+      let near = 1;
+      for (let k = Math.floor(u); k < cx.length; k += cols) {
+        near = Math.min(
+          near,
+          (cx[k] - u) ** 2 + dy[k],
+          (cx[k + 1] - u) ** 2 + dy[k + 1],
+          (cx[k + 2] - u) ** 2 + dy[k + 2],
+        );
+      }
+      pattern[y * SIDE + x] = 1 - near;
+    }
+  }
   return pattern;
 }
 

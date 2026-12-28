@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The best window seat there has ever been. This joins its parts: the page, the painted sky, the real one, the wind of the flight, the buttons and the sound.
 import { apps } from './apps.js';
+import { painted as firstPaint } from './surface.js';
 import { World, WORDS } from './world.js';
 import { Sights } from './sights.js';
 import { Flight } from './flight.js';
@@ -17,10 +18,10 @@ const LONGEST = 0.06; // seconds one picture may take in the sky's time
 const PACE = [1500, 500000]; // pixels of the preparations for one picture, at least and at most
 const LAZY = 5; // how fast the eye follows a turn in the wind, per second
 const AGAIN = 300; // milliseconds without a change of size before everything is made anew
-const EXACT = 16; // small pictures of the name that make a whole one
 const WARM = 5; // seconds of life before a photograph
 
 const root = document.documentElement;
+const low = root.hasAttribute('data-low-power');
 const canvas = document.querySelector('.world');
 const painted = document.querySelector('canvas.painted');
 const query = new URLSearchParams(location.search);
@@ -33,6 +34,7 @@ const makeSights = () =>
   new Sights(new Flight(page.names, {}), {
     slim,
     calm,
+    shape: innerWidth / innerHeight,
     talks: document.querySelectorAll('.talks li').length,
   });
 
@@ -43,6 +45,7 @@ let sketch;
 let repaint = 0;
 let pace = 20000;
 let world = null;
+let failed = false;
 let shown = null; // the stop that is painted
 let u = page.u;
 let time = 0;
@@ -69,6 +72,7 @@ function painting() {
     sights,
     slim,
     easel: sketch,
+    low,
   });
   root.classList.add('painted');
 }
@@ -85,9 +89,25 @@ function size() {
   world?.resize([canvas.width, canvas.height]);
 }
 
+// The same painting is available immediately, including the current
+// app, if a worker, shader or context fails to start.
+function stayPainted(reason) {
+  if (failed) return;
+  failed = true;
+  running = turning = false;
+  world?.pool.close(reason);
+  world = null;
+  root.classList.remove('lit');
+  root.classList.add('flat');
+  painting();
+}
+
 async function begin() {
+  await firstPaint();
+  painting();
+  if (!window.WebGL2RenderingContext) return stayPainted();
   world = World.open(canvas, page.names, slim);
-  if (!world) return void root.classList.add('flat');
+  if (!world) return stayPainted();
   const { gl } = world.g;
   const card = gl.getExtension('WEBGL_debug_renderer_info');
   // Large ray-marched texture atlases can leave a software-rendered
@@ -98,10 +118,11 @@ async function begin() {
     /swiftshader|llvmpipe|software|basic render/i.test(
       gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
     );
-  if (software) budget = 790000;
+  world.lean = low || software;
+  if (world.lean) budget = low ? 430000 : 790000;
   sharp = 9;
   size();
-  const asked = Number(query.get('fine')) || (software ? 19 : undefined);
+  const asked = Number(query.get('fine')) || (low ? 15 : software ? 19 : undefined);
   await world.prepare(asked, () => !pinned && wakeUp());
 }
 
@@ -128,7 +149,7 @@ function advance(dt) {
 function draw(exact = false) {
   const cam = world.camera(u, calm ? [0, 0] : sway);
   world.cam = cam;
-  return world.draw(u, cam, sights.things(u, cam), { time, firm: exact, times: exact ? EXACT : 1 });
+  return world.draw(u, cam, sights.things(u, cam), { time, firm: exact });
 }
 
 const NOISES = {
@@ -154,7 +175,7 @@ let slow = 0;
 let running = false;
 let turning = false;
 function tick(now) {
-  if (document.hidden) {
+  if (!world || document.hidden) {
     running = false;
     return;
   }
@@ -165,7 +186,14 @@ function tick(now) {
     pace = Math.max(PACE[0], Math.min(PACE[1], pace * (real > 0.034 ? 0.7 : 1.25)));
     world.work(pace);
   }
-  const lit = !turning && world.has(0);
+  // A visitor can reach an app while the first sky is being built.
+  // Keep its painted emblem up until the matching clouds are ready.
+  const lit = !turning && world.has(calm ? Math.round(page.u) : page.u);
+  if (!lit && root.classList.contains('lit')) {
+    root.classList.remove('lit');
+    quiet.done = shown = null;
+    painting();
+  }
   if (lit) {
     if (calm) quiet();
     else {
@@ -176,9 +204,9 @@ function tick(now) {
       sketch = null;
       root.classList.add('lit', 'ready');
     }
-    if (!busy) measure(real);
+    if (!busy && !calm) measure(real);
   }
-  if (calm && !busy && quiet.done === u) running = false;
+  if (calm && !busy && (!lit || quiet.done === u)) running = false;
   else requestAnimationFrame(tick);
 }
 
@@ -203,7 +231,7 @@ function measure(real) {
 }
 
 function wakeUp() {
-  if (running || pinned || !world?.begun) return;
+  if (running || pinned || document.hidden || !world?.begun) return;
   running = true;
   last = performance.now();
   requestAnimationFrame(tick);
@@ -213,7 +241,7 @@ function wakeUp() {
 
 const here = (e) => [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2];
 addEventListener('click', (e) => {
-  if (!world?.cam || e.target.closest('a, button')) return;
+  if (!root.classList.contains('lit') || !world?.cam || e.target.closest('a, button')) return;
   const stop = page.names[Math.round(u)];
   if (!calm) world.wind.puff(here(e), canvas.width / canvas.height);
   if (stop === 'studio') {
@@ -240,7 +268,10 @@ function again() {
   sights.show.settle();
   quiet.done = shown = null;
   if (root.classList.contains('lit')) wakeUp();
-  else if (!repaint)
+  else wantPainting();
+}
+function wantPainting() {
+  if (!repaint)
     repaint = requestAnimationFrame(() => {
       repaint = 0;
       if (!root.classList.contains('lit')) painting();
@@ -279,7 +310,7 @@ apps.onFrame(({ app }) => {
 addEventListener(
   'scroll',
   () => {
-    if (!root.classList.contains('lit')) painting();
+    if (!root.classList.contains('lit')) wantPainting();
     if (calm) wakeUp();
   },
   { passive: true },
@@ -299,14 +330,16 @@ addEventListener('resize', () => {
       sights = makeSights();
       if (apps.app) sights.show?.show(apps.app);
       root.classList.remove('lit');
+    } else sights.fit(innerWidth / innerHeight);
+    if (!root.classList.contains('lit')) {
+      shown = null;
+      painting();
     }
-    shown = null;
-    painting();
     if (changed && world) {
       await prepared;
-      if (now !== slim) return;
-      await world.turn(slim);
-      if (now !== slim) return;
+      if (!world || now !== slim) return;
+      await world.turn(slim).catch(stayPainted);
+      if (!world || now !== slim) return;
       turning = false;
     }
     sharp = 9;
@@ -315,21 +348,16 @@ addEventListener('resize', () => {
     wakeUp();
   }, AGAIN);
 });
-new ResizeObserver(() => page.measure()).observe(document.body);
-canvas.addEventListener('webglcontextlost', (e) => {
-  e.preventDefault();
-  root.classList.remove('lit');
-  running = false;
+canvas.addEventListener('webglcontextlost', () => {
   shown = null;
-  painting();
+  stayPainted(new Error('The sky lost its drawing surface.'));
 });
 
 root.classList.toggle('bare', query.has('bare'));
 if (apps.app) sights.show?.show(apps.app);
 labelLight();
 if (pinned) page.go(Number(query.get('u')) || 0);
-painting();
-const prepared = begin();
+const prepared = begin().catch(stayPainted);
 
 /* ---- for photographs and tests ---- */
 
@@ -355,7 +383,7 @@ window.world = {
 };
 if (pinned) {
   const finish = async (at) => {
-    while (!world?.has(at)) {
+    while (!failed && !world?.has(at)) {
       world?.work(1 << 15);
       if (world?.begun) world.g.wait();
       await new Promise((done) => setTimeout(done, world?.begun ? 0 : 60));
@@ -365,6 +393,7 @@ if (pinned) {
     page.measure();
     page.go(at);
     await finish(at);
+    if (!world) return painting();
     u = was = page.u;
     canvas.style.transition = 'none';
     root.classList.add('lit');

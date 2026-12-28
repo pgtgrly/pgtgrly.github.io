@@ -102,9 +102,11 @@ export class Studio {
   /** So many pixels more. */
   work(pixels) {
     const { g, jobs } = this;
+    let uploaded = 0;
     while (pixels > 0 && jobs.length) {
       const job = jobs[0];
       const { lights, form } = job.sheet;
+      if (job.cloud.d) uploaded++;
       job.field ??= job.cloud.field ??= g.block(...job.cloud.n, {
         data: job.cloud.d,
         wrap: [job.cloud.wrap, false, false],
@@ -123,5 +125,6 @@ export class Studio {
       }
       jobs.shift();
     }
+    return uploaded;
   }
 }

@@ -158,12 +158,16 @@ export function paint(
   canvas,
   stops,
   stop,
-  { where = [], sights = null, slim = false, place = stop, easel } = {},
+  { where = [], sights = null, slim = false, place = stop, easel, low = false } = {},
 ) {
   const wide = canvas.clientWidth;
   if (!wide || !canvas.clientHeight) return;
-  const w = Math.round(Math.min(FINE, wide));
-  const h = Math.round((w * canvas.clientHeight) / wide);
+  const aspect = canvas.clientHeight / wide;
+  const w = Math.max(
+    1,
+    Math.round(Math.min(low ? 440 : FINE, wide, Math.sqrt((low ? 185000 : 620000) / aspect))),
+  );
+  const h = Math.max(1, Math.round(w * aspect));
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   const flight = new Flight(stops, {});

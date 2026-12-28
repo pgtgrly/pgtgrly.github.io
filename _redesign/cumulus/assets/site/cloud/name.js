@@ -82,13 +82,12 @@ void main(){
  * Pixels that are not new come from the last picture, moved to where the word is now, and never stray far from what the new ones say.
  */
 const CARRY = `
-uniform sampler2D freshA, freshB, oldA, oldB; uniform vec2 full, offset; uniform float ratio, begun, firm; uniform vec3 eye, was; uniform vec4 lens, lensWas; uniform float planes[2];
+uniform sampler2D freshA, freshB, oldA, oldB; uniform vec2 full, offset; uniform float ratio, begun; uniform vec3 eye, was; uniform vec4 lens, lensWas; uniform float planes[2];
 layout(location = 0) out vec4 a; layout(location = 1) out vec4 b;
 vec4 one(sampler2D fresh, sampler2D old, float z){
   ivec2 px = ivec2(gl_FragCoord.xy); int r = int(ratio); vec2 uv = gl_FragCoord.xy / full, n = uv * 2. - 1.;
   vec3 at = eye + vec3(n.x * lens.x, n.y * lens.y + lens.z, -1.) * (eye.z - z); vec3 d = at - was; vec2 before = (vec2(d.x, d.y + d.z * lensWas.z) / -d.z / lensWas.xy) * .5 + .5;
   vec2 one_ = ratio / full, sm = (gl_FragCoord.xy - offset - .5 + ratio * .5) / ratio * one_; bool mine = px.x % r == int(offset.x) && px.y % r == int(offset.y);
-  if (firm > .5) return mine ? texelFetch(fresh, px / r, 0) : begun > .5 ? texelFetch(old, px, 0) : texture(fresh, sm);
   vec4 c = texture(fresh, sm), l = c, h = c; if (begun < .5 || any(lessThan(before, vec2(0.))) || any(greaterThan(before, vec2(1.)))) return c;
   for (int i = 0; i < 4; i++) { vec4 q = texture(fresh, sm + (vec2(i & 1, i >> 1) * 2. - 1.) * one_ * .8); l = min(l, q); h = max(h, q); }
   vec4 o = texture(old, before), wide_ = (h - l) * .35 + .01; return mix(clamp(o, l - wide_, h + wide_), mine ? texelFetch(fresh, px / r, 0) : c, mine ? .7 : .06);
@@ -157,19 +156,28 @@ export class Name {
     return this.lit >= this.room[2];
   }
 
+  release() {
+    if (!this.fresh) return;
+    for (const t of [this.fresh, ...(this.kept ?? [])].flat()) t.free();
+    this.kept = this.fresh = this.cam = this.full = null;
+  }
+
   resize(full, ratio) {
+    if (this.full?.[0] === full[0] && this.full[1] === full[1] && this.ratio === ratio) return;
+    this.release();
     this.full = full;
     this.ratio = ratio;
     this.small = full.map((v) => Math.ceil(v / ratio));
-    for (const t of [this.fresh, ...(this.kept ?? [])].flat()) t?.free();
     const two = (size, linear) => [0, 1].map(() => this.g.flat(...size, { linear }));
     this.fresh = two(this.small, true);
-    this.kept = [two(full, true), two(full, true)];
+    // A still gets all its samples directly. No history images or
+    // sixteen full-size copies just to assemble the finished pair.
+    if (ratio > 1) this.kept = [two(full, true), two(full, true)];
     this.k = 0;
   }
 
-  /** One small picture more. look: light and air (sunny's own names); cam: { eye, lens }. `firm`: nothing moves, so every pixel is exact in the end. */
-  march(cam, look, firm) {
+  /** One picture of the letters. look: light and air; cam: { eye, lens }. */
+  march(cam, look) {
     const { ratio, full, small, k } = this;
     const q = (k * 7) % (ratio * ratio);
     const offset = [q % ratio, Math.floor(q / ratio)];
@@ -186,6 +194,7 @@ export class Name {
       spin: k % 64,
     });
     this.g.draw(this.fresh);
+    if (ratio === 1) return;
     const was = this.cam ?? cam;
     const [old, next] = this.kept;
     const [freshA, freshB] = this.fresh;
@@ -198,7 +207,6 @@ export class Name {
         full,
         offset,
         ratio,
-        firm: firm ? 1 : 0,
         begun: k ? 1 : 0,
       },
       ...{ eye: cam.eye, lens: cam.lens, was: was.eye, lensWas: was.lens, planes: this.planes },
@@ -211,6 +219,6 @@ export class Name {
 
   /** [the near word, the far word] */
   get now() {
-    return this.kept[0];
+    return this.kept?.[0] ?? this.fresh;
   }
 }

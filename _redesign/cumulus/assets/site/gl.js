@@ -28,8 +28,10 @@ export function open(canvas) {
   const made = [];
   /** When every program there is has been put together, without holding up the page for it. */
   const ready = async () => {
-    while (beside && made.some((p) => !gl.getProgramParameter(p, beside.COMPLETION_STATUS_KHR)))
-      await new Promise((done) => setTimeout(done, 16));
+    while (beside && made.some((p) => !gl.getProgramParameter(p, beside.COMPLETION_STATUS_KHR))) {
+      if (gl.isContextLost()) throw new Error('Cannot finish the sky.');
+      await new Promise(requestAnimationFrame);
+    }
   };
 
   /** A program for a whole picture. `set` takes { name: number | array | texture }. */
@@ -87,11 +89,12 @@ export function open(canvas) {
       gl.texParameteri(target, gl.TEXTURE_WRAP_R, r ? gl.REPEAT : gl.CLAMP_TO_EDGE);
   };
 
-  /** A flat texture. data: Float32Array of four numbers a place, or nothing. */
+  /** A flat texture. One byte for jitter, four channels for colour. */
   const flat = (w, h, { kind = 'RGBA16F', data = null, linear = true, wrap = false } = {}) => {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    if (data?.BYTES_PER_ELEMENT === 1)
+    if (kind === 'R8') gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data);
+    else if (data?.BYTES_PER_ELEMENT === 1)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
     else if (data) gl.texImage2D(gl.TEXTURE_2D, 0, gl[kind], w, h, 0, gl.RGBA, gl.FLOAT, data);
     else gl.texStorage2D(gl.TEXTURE_2D, 1, gl[kind], w, h);
