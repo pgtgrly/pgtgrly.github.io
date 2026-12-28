@@ -3,7 +3,7 @@
 import { paper } from './bake.js';
 import { pieces } from './letters.js';
 import { mix } from './ride.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 import { FRAMES, ROOM } from './look/room.js';
 
 const { cos, floor, PI, sin } = Math;

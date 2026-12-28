@@ -1,13 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The apps: a shop on a cake stand. Botch turns the crank, the back of the shop goes by, and when the front comes round again it is
-// another shop. The featured game brings tiles, and the lamp that Botch and Fetch swear is safe.
+// another shop. The word game brings tiles, and the lamp that Botch and Fetch swear is safe.
 import * as T from '../kit/three.min.js';
 import { clamp, mix, smooth } from '../kit/shape.js';
 import { apps } from '../apps.js';
 import { head, loaded } from '../faces.js';
 import { loops } from '../marks.js';
 import { mechanism, prompt, Toy } from './toys.js';
-import { guest, mixed, tiles } from '../words.js';
+import { guest, mixed, tiles } from '../speller.js';
 import { card } from './paint.js';
 import { ease, lay, walk } from './puppets.js';
 

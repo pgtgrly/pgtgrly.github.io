@@ -646,7 +646,7 @@ html:not(.js) .front [data-sound] {
 .actions > .go:last-child {
   visibility: hidden;
 }
-[data-other-app] .actions > .go:last-child {
+html:not([data-showing-speller]) .actions > .go:last-child {
   visibility: visible;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -684,4 +684,10 @@ html:not(.js) .front [data-sound] {
   .studio .copy > .aside {
     grid-column: 1/-1;
   }
+}
+.studio .app a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-block: -0.3em;
 }

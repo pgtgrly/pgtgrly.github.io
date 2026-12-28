@@ -2,7 +2,7 @@
 // Stop 2. A word and its fuse belong together. Other apps assemble a
 // glass mosaic in the loop above the counter.
 import { apps } from '../apps.js';
-import { game, tiles } from '../words.js';
+import { game, tiles } from '../speller.js';
 
 export function showing(w) {
   const spelled = (app) => app === game && tiles.length > 0;

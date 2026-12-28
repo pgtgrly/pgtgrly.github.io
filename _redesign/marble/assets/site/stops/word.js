@@ -2,7 +2,7 @@
 // Stop 2: the letters. Tiles that turn on a bar under the shelf, and spell the two words of the game the studio features.
 import * as T from '../kit/three.min.js';
 import { at, box, can, drawn, mesh } from '../kit/geo.js';
-import { before, tiles } from '../words.js';
+import { before, tiles } from '../speller.js';
 import { font } from '../faces.js';
 import { GOLD, NAVY } from '../shared.js';
 import { LANE } from './shelf.js';

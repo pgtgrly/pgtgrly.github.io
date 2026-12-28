@@ -6,7 +6,7 @@ import { box, mesh } from './kit/geo.js';
 import { solid } from './kit/letters.js';
 import { afloat } from './crew.js';
 import { U } from './well.js';
-import { before, tiles as letters, spelling } from './words.js';
+import { before, tiles as letters, spelling } from './speller.js';
 import { apps } from './apps.js';
 import { garland } from './garland.js';
 

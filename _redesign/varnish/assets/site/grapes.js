@@ -19,7 +19,7 @@ import {
 } from './kit/geo.js';
 import { noise, rng, TAU } from './kit/shape.js';
 import { bomb } from './kit/studio.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 import { skull, block } from './shapes.js';
 
 export function* grapes({ tall, first, S, hit, plain, shiny, put }) {

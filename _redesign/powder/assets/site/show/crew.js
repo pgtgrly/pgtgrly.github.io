@@ -3,7 +3,7 @@
 import { clamp, mix } from '../kit/shape.js';
 import { BODIES } from '../look/chem.js';
 import { M } from '../look/stuff.js';
-import { guest } from '../words.js';
+import { guest } from '../speller.js';
 import { Actor } from './actor.js';
 import * as botch from './botch.js';
 import * as fetch from './fetch.js';

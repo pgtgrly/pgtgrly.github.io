@@ -2,7 +2,7 @@
 // The fuse is a cord in the cloth. It burns from the spark by Botch's hand to the bomb; then the picture comes apart, and has to be woven again.
 import { clamp, TAU } from './kit/shape.js';
 import { label } from './cloths/medallions.js';
-import { after } from './words.js';
+import { after } from './speller.js';
 
 const STRIKE = 0.5, // the match
   BURN = 3, // seconds along the cord
@@ -196,7 +196,7 @@ export class Fuse {
   }
   // for whoever listens to the page
   #tell() {
-    const fresh = this.times === 1 && after && !this.w.apps.at;
+    const fresh = this.times === 1 && after && this.w.apps.app?.spell?.length;
     document.querySelector('.told').textContent = fresh ? `Bang. ${after}.` : 'Bang.';
   }
   // it has all been woven again, the cord too

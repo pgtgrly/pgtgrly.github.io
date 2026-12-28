@@ -4,7 +4,7 @@ import { mix, noise, clamp, TAU } from '../kit/shape.js';
 import { body, font } from '../faces.js';
 import { draw as mark } from '../marks.js';
 import { medal, repeat, weft } from './medallions.js';
-import { tiles, mixed } from '../words.js';
+import { tiles, mixed } from '../speller.js';
 import { I, EMPTY, art, css, words, plain, twill, under, rare } from '../draft.js';
 
 /* the bomb on its orange disc: x, a middle, how big */
@@ -229,7 +229,7 @@ function penguin(x, [a, b, s]) {
   x.fill();
 }
 
-/* what the band can say. `card` is a pattern card: { app } for another app, { times } for the featured one */
+/* what the band can say. `card` is a pattern card: { app } for another app, { times } for the spelling app */
 function bands(e, nx, top, high, low, tall) {
   const kept = new Map();
   return (card) => {

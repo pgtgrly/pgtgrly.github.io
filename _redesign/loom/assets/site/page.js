@@ -2,7 +2,7 @@
 // Reads the page and makes one draft of it: how long the cloth is, where the labels are sewn, and where the big words are woven in.
 import { Draft } from './draft.js';
 import { CLOTHS } from './cloths.js';
-import { tiles, guest } from './words.js';
+import { tiles, guest } from './speller.js';
 
 const all = (s, e = document) => [...e.querySelectorAll(s)];
 const light = (h) => [1, 3, 5].map((i) => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));

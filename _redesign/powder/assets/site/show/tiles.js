@@ -1,9 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The featured game's letters: blocks of pressed sand that stand on the ground of the cold chamber. Any two to eight letters, or none.
+// The word game's letters: blocks of pressed sand that stand on the ground of the cold chamber. Any two to eight letters, or none.
 import { clamp, mix } from '../kit/shape.js';
 import { ink, write } from '../kit/strokes.js';
 import { M } from '../look/stuff.js';
-import { mixed, tiles as letters } from '../words.js';
+import { mixed, tiles as letters } from '../speller.js';
 
 const GAP = 1.09;
 const early = letters.filter((l) => !l.late).map((l) => l.i);
