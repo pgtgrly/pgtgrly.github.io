@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: one card under one lamp. Scrolling moves along it, a hand makes the coils shiver, and a single strip runs ahead from picture to picture.
-import { bookmark } from './reader.js';
+import { bookmark, afterTurn } from './reader.js';
 import { gl, open, clear, prepare, compact, resolution } from './gpu.js';
 import { Stage, eye } from './stage.js';
 import { measure, lettering, ribbon } from './layout.js';
@@ -76,7 +76,7 @@ const MAKE = {
     const { letters } = pictures.name;
     const last = letters.at(-1);
     const y = parts.name.text[3] + (narrow ? 14 : 20);
-    const x = narrow ? W * 0.08 : last.x + last.w + W * 0.03;
+    const x = narrow ? W * 0.08 : Math.max(H <= 624 ? parts.name.text[0] : 0, last.x + last.w + W * 0.03);
     const start = [
       [x, y],
       [x + (W - x) * 0.34, y + 6],
@@ -152,6 +152,21 @@ const MAKE = {
         mark: [l + w * 0.5, t - q * 0.211, w, q * 0.427],
         bomb: [r - R * 2, ground + s * 0.8 + R * 1.2, R],
         fuse: [0.13 * Math.PI, 0.76],
+      };
+    } else if (place.H <= 624) {
+      // Read the studio down the card. Put the new coils opposite
+      // their arrows even at the very bottom of the illustration.
+      const shelf = Math.min(h * 0.47, place.H * 0.62);
+      const base = b + shelf + 12,
+        room = t - base;
+      const together = w >= 320;
+      const s = Math.min(w * (together ? 0.177 : 0.255), room * (together ? 0.46 : 0.25));
+      const R = Math.min(w * (together ? 0.118 : 0.18), room * (together ? 0.21 : 0.14));
+      plan_ = {
+        mark: [l + w * 0.5, b + shelf * 0.51, w * 0.94, shelf - 24],
+        crew: [l + s * 0.65, together ? base + room * 0.19 : t - s * 1.36, s, s * 1.62],
+        bomb: [together ? r - R * 1.4 : l + w * 0.5, base + R * 1.52, R],
+        fuse: [Math.PI * 0.3, 1.1],
       };
     } else {
       const s = Math.min(h * 0.36, w * 0.28);
@@ -508,7 +523,14 @@ const restoreReading = bookmark('[data-stop]');
 root.classList.toggle('calm', calm);
 await build();
 rule();
-restoreReading((i) => scrollTo({ top: down(i), behavior: 'instant' }));
+restoreReading((i, _stop, control) => {
+  let top = down(i);
+  if (control) {
+    const r = control.getBoundingClientRect();
+    top = Math.min(scrollY + r.top - 12, Math.max(top, scrollY + r.bottom + 16 - innerHeight));
+  }
+  scrollTo({ top, behavior: 'instant' });
+});
 if (pinned !== null) scrollTo({ top: down(pinned), behavior: 'instant' });
 at = where(scrollY);
 sound.mood(Math.round(at));
@@ -553,6 +575,7 @@ function frame(now) {
 }
 let soon;
 let shape = [innerWidth, innerHeight];
+let turning;
 async function again() {
   if (lost) return;
   if (building) {
@@ -562,15 +585,23 @@ async function again() {
   const [w, h] = shape;
   shape = [innerWidth, innerHeight];
   // on a phone the bars come and go, and that changes nothing here
-  if (innerWidth === w && touch && Math.abs(innerHeight - h) < 160) return;
+  if (innerWidth === w && touch && Math.abs(innerHeight - h) < 160) {
+    turning = undefined;
+    return;
+  }
+  const old = turning;
+  turning = undefined;
   clearTimeout(prefetch);
   clear();
   await build();
   rule();
+  if (old && !turning && Math.abs(old.y - scrollY) < 8)
+    scrollTo({ top: afterTurn(down(old.stop), stops[Math.round(old.stop)]), behavior: 'instant' });
   settle();
   if (pinned === null) prefetch = setTimeout(later, 200);
 }
 addEventListener('resize', () => {
+  if (pinned === null && innerWidth !== shape[0]) turning ??= { stop: at, y: scrollY };
   clearTimeout(soon);
   soon = setTimeout(again, 160);
 });
