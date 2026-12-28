@@ -1,0 +1,56 @@
+{%- comment -%} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {%- endcomment -%}
+<svg class="life-opening" aria-hidden="true" focusable="false" viewBox="-374 -176 748 518" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="life-cell">
+      <path fill="currentColor" d="M0-11 22 0v13L0 24l-22-11V0Z"/>
+      <path fill="#030a13" fill-opacity=".32" d="M0 11 22 0v13L0 24Z"/>
+      <path fill="#02070f" fill-opacity=".52" d="M0 11-22 0v13L0 24Z"/>
+      <path stroke="#ffe4aa" stroke-width=".7" stroke-opacity=".22" fill="none" d="m-22 0 22 11L22 0M0 11v13"/>
+    </g>
+    <g id="life-pair">
+      <use href="#life-cell" y="15"/><use href="#life-cell"/>
+    </g>
+    <g id="life-tower">
+      <use href="#life-pair" y="92" color="#162c37"/>
+      <use href="#life-pair" y="61" color="#234344"/>
+      <use href="#life-cell" y="46" color="#326358"/>
+      <use href="#life-cell" y="31" color="#497863"/>
+      <use href="#life-cell" y="16" color="#9b6937"/>
+      <use href="#life-cell" color="#d45d29"/>
+    </g>
+    <g id="life-glider">
+      <use href="#life-tower" x="24" y="12"/>
+      <use href="#life-tower" x="-48" y="24"/>
+      <use href="#life-tower" x="-24" y="36"/>
+      <use href="#life-tower" x="24" y="36"/>
+      <use href="#life-tower" y="48"/>
+    </g>
+    <g id="life-block">
+      <use href="#life-tower"/>
+      <use href="#life-tower" x="-24" y="12"/>
+      <use href="#life-tower" x="24" y="12"/>
+      <use href="#life-tower" y="24"/>
+    </g>
+  </defs>
+  <g opacity=".35">
+    <use href="#life-glider" x="-108" y="-146"/>
+    <use href="#life-block" x="54" y="-150"/>
+    <use href="#life-glider" x="206" y="-133"/>
+  </g>
+  <g opacity=".65">
+    <use href="#life-tower" x="-24" y="-86"/>
+    <use href="#life-block" x="-226" y="-81"/>
+    <use href="#life-tower" x="125" y="-74"/>
+    <use href="#life-glider" x="284" y="-56"/>
+  </g>
+  <use href="#life-block" x="48" y="-32"/>
+  <use href="#life-glider" x="-122" y="-30"/>
+  <use href="#life-glider" x="185" y="-4"/>
+  <use href="#life-tower" x="281" y="58"/>
+  <use href="#life-tower" x="-279" y="31"/>
+  <use href="#life-block" x="-204" y="62"/>
+  <use href="#life-glider" y="47"/>
+  <use href="#life-block" x="102" y="109"/>
+  <use href="#life-tower" x="-109" y="132"/>
+  <use href="#life-glider" x="-47" y="160"/>
+</svg>

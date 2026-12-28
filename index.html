@@ -14,12 +14,25 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
 <canvas class="life" data-life aria-hidden="true"></canvas>
 <script>
   // Reserve the space before laying out the words, only if this canvas has a graphics context.
-  try {
-    if (window.WebGL2RenderingContext && document.querySelector('[data-life]').getContext('webgl2', { antialias: true, powerPreference: 'low-power' }))
-      document.body.classList.add('has-life');
-  } catch (e) {}
+  (function (n, canvas) {
+    var q = (/[?&]quality=(low|full)(?:&|$)/.exec(location.search) || [])[1];
+    var cores = n.hardwareConcurrency, memory = n.deviceMemory;
+    var light = q === 'low' || (!q && ((n.connection && n.connection.saveData) ||
+      memory <= 2 || cores <= 2 || (cores <= 4 && !(memory > 4))));
+    if (light) canvas.setAttribute('data-low-power', '');
+    try {
+      if (window.WebGL2RenderingContext && canvas.getContext('webgl2', { antialias: !light, powerPreference: 'low-power' }))
+        document.body.classList.add('has-life');
+    } catch (e) {}
+  })(navigator, document.querySelector('[data-life]'));
 </script>
+{% include life-opening.html %}
 <div class="scrim" aria-hidden="true"></div>
+<p class="life-note" hidden>
+  <button type="button" class="life-toggle" data-life-toggle>Pause life</button>
+  <span class="point">Conway’s Game of Life in 3D. Each layer is one generation. Move the pointer to plant cells.</span>
+  <span class="tap">Conway’s Game of Life. Tap to plant cells.</span>
+</p>
 <main class="wrap home">
   <h1>Pranav Garg</h1>
   <p class="lede">I like to tinker, make games, and work on hard engineering problems.</p>
@@ -46,11 +59,9 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
   </ul>
 </main>
 {% include remix/direct.html %}
-<p class="life-note" hidden>
-  <button type="button" class="life-toggle" data-life-toggle>Pause life</button>
-  <span class="point">Conway’s Game of Life in 3D. Each layer is one generation. Move the pointer to plant cells.</span>
-  <span class="tap">Conway’s Game of Life. Tap to plant cells.</span>
-</p>
-<script type="module" src="/assets/site/life.js" onerror="document.body.classList.remove('has-life')"></script>
+<script type="module">
+  if (document.body.classList.contains('has-life'))
+    import('/assets/site/life.js').catch(() => document.body.classList.remove('has-life'));
+</script>
 </body>
 </html>

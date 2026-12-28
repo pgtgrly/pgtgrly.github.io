@@ -26,11 +26,13 @@ a:hover { color: var(--link-hot); text-decoration-thickness: 3px; }
 .wrap { max-width: 46rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 2rem); }
 
 /* Home: the text sits over a living background. */
-body:not(.has-life) :is(canvas.life, .scrim, .life-note), .life-note[hidden], .life-note .tap { display: none; }
+body:not(.has-life) :is(canvas.life, .life-opening, .scrim, .life-note), .life-note[hidden], .life-note .tap { display: none; }
 canvas.life { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; }
+.has-life :is(canvas.life, .home) { touch-action: manipulation; }
+.life-opening { position: fixed; z-index: 0; top: 49%; right: 0; width: min(68vw, 134vh); height: auto; transform: translateY(-50%); pointer-events: none; }
 .scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, rgb(15 20 28 / .97) 0%, rgb(15 20 28 / .9) 34%, rgb(15 20 28 / .35) 58%, rgb(15 20 28 / 0) 76%); }
-.has-life .home { position: relative; z-index: 2; margin: 0; max-width: 40rem; padding-left: clamp(1.25rem, 7vw, 7rem); }
+.has-life .home { position: relative; z-index: 2; margin: 0; max-width: min(40rem, 62vw); padding-left: clamp(1.25rem, 7vw, 7rem); }
 .home { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: clamp(3rem, 10vh, 6rem); padding-bottom: 5rem; }
 .home h1 { font-family: var(--sans); font-weight: 600; font-size: clamp(3rem, 1.9rem + 4.6vw, 5.4rem); letter-spacing: -0.04em; line-height: 0.98; margin: 0 0 1.4rem; }
 .lede { font-family: var(--sans); font-weight: 500; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); line-height: 1.25; letter-spacing: -0.015em; margin: 0 0 1rem; max-width: 22ch; text-wrap: balance; }
@@ -46,9 +48,10 @@ canvas.life { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0
 .more dt { font-family: var(--sans); font-weight: 600; font-size: 0.95rem; color: var(--ink-2); padding-top: 0.12rem; }
 .more dd { margin: 0; text-wrap: pretty; }
 .elsewhere { list-style: none; padding: 0; margin: 2.2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 1rem; }
-.life-note { position: fixed; z-index: 2; right: clamp(1rem, 3vw, 2rem); bottom: 1.1rem; margin: 0; max-width: 27rem; display: flex; gap: 0.8rem; align-items: center;
+.elsewhere a { display: inline-block; min-height: 44px; min-width: 44px; text-align: center; align-content: center; }
+.life-note { position: fixed; z-index: 3; right: clamp(1rem, 3vw, 2rem); bottom: 1.1rem; margin: 0; max-width: min(27rem, 35vw); display: flex; gap: 0.8rem; align-items: center;
   font: 400 0.9rem/1.4 var(--sans); color: var(--ink-2); background: rgb(15 20 28 / .82); border: 1px solid var(--rule); border-radius: 14px; padding: 0.5rem 0.9rem 0.5rem 0.5rem; }
-.life-toggle { flex: none; font: 600 0.92rem/1 var(--sans); color: var(--ink); background: rgb(15 20 28 / .7); border: 1.5px solid rgb(236 232 220 / .3); border-radius: 999px; padding: 0.5rem 0.85rem; cursor: pointer; }
+.life-toggle { min-width: 5.65rem; min-height: 44px; flex: none; font: 600 0.92rem/1 var(--sans); color: var(--ink); background: rgb(15 20 28 / .7); border: 1.5px solid rgb(236 232 220 / .3); border-radius: 999px; padding: 0.5rem 0.85rem; cursor: pointer; }
 .life-toggle:hover { border-color: var(--ink); }
 
 /* Site bar on inner pages */
@@ -107,18 +110,22 @@ canvas.life { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0
 @media (max-width: 52rem) {
   /* Let the picture travel with the opening. The links always have solid ink behind them. */
   canvas.life, .scrim { position: absolute; height: 100svh; }
+  .life-opening { position: absolute; top: 22svh; left: 50%; width: min(100%, 84svh); transform: translate(-50%, -50%); }
   .scrim { background: linear-gradient(180deg, rgb(15 20 28 / .04) 0%, rgb(15 20 28 / .16) 27%, rgb(15 20 28 / .89) 44%, #0f141c 72%); }
   body:not(.has-life) .home { justify-content: flex-start; }
-  .has-life .home { padding-left: clamp(1.25rem, 5vw, 2rem); padding-right: clamp(1.25rem, 5vw, 2rem); justify-content: flex-end; padding-top: 40svh; padding-bottom: 2rem; min-height: auto; }
-  .life-note { position: relative; right: auto; bottom: auto; margin: 0 clamp(1.25rem, 5vw, 2rem) 2rem; max-width: none; font-size: 0.86rem; }
+  .has-life .home { max-width: none; padding-left: clamp(1.25rem, 5vw, 2rem); padding-right: clamp(1.25rem, 5vw, 2rem); justify-content: flex-end; padding-top: 40svh; padding-bottom: 2rem; min-height: auto; }
+  .life-note { position: absolute; left: clamp(1.25rem, 5vw, 2rem); right: auto; top: calc(40svh - 0.85rem); transform: translateY(-100%);
+    bottom: auto; max-width: min(90%, 25rem); gap: 0.65rem; padding: 0.22rem 0.85rem 0.22rem 0.22rem; font-size: 0.8rem; text-wrap: balance; }
+}
+@media (max-width: 52rem) and (max-height: 26rem) {
+  .life-note { top: 0.55rem; transform: none; max-width: min(90%, max(17rem, 44%)); }
 }
 @media (max-width: 34rem) {
   .more { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .more dd { margin-bottom: 0.7rem; }
 }
-@media (max-width: 34rem), (pointer: coarse) {
+@media (max-width: 34rem), (max-width: 52rem) and (max-height: 26rem), (pointer: coarse) {
   .life-note .point { display: none; }
   .life-note .tap { display: inline; }
-  .life-toggle { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
