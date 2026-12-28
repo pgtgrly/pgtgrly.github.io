@@ -224,10 +224,12 @@ function measure() {
     p.cloth = phone
       ? [W / K / 2 - 1.2, p.keep[0][3] / 2 - 2, W / K / 2, p.keep[0][3] / 2 + 3]
       : [(W / K) * 0.15, (p.h / K) * 0.5, (W / K) * 0.212, (p.h / K) * 0.5 - 0.9];
+    // The second napkin sits beneath the app card, if the studio has one.
     const n = p.keep[1];
-    p.rag = phone
-      ? [W / K / 2 + 0.3, (n[1] + n[3]) / 2 + 0.2, W / K / 2 - 0.8, (n[3] - n[1]) / 2 + 0.7]
-      : [0, 0, 0, 0];
+    p.rag =
+      phone && n
+        ? [W / K / 2 + 0.3, (n[1] + n[3]) / 2 + 0.2, W / K / 2 - 0.8, (n[3] - n[1]) / 2 + 0.7]
+        : [0, 0, 0, 0];
   }
 }
 const bakes = {
