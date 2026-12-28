@@ -101,15 +101,23 @@ function shape() {
     const z = Math.min(2, 1600 / Math.max(w, h));
     pics[k] = { key, t: T.load(f(w * z, h * z)) };
   };
-  for (const k in PICS) put(k, PICS[k](), box[k], slim);
+  for (const k in PICS) if (k !== 'bomb' || tiles.length) put(k, PICS[k](), box[k], slim);
   tiles.forEach(({ letter, i, late }) => put('l' + i, T.letter(letter, late), box.letters[i]));
   // Botch and Fetch stand by the bomb: a few drawings each, shown in turn
   const [bx, by, bw, bh] = box.bomb;
   box.crew = slim
     ? [bx + bw * 0.98, by + bh * 0.42, W * 0.44, W * 0.33]
     : [bx + bw * 0.78, by + bh * 0.68, bw * 0.5, bh * 0.36];
-  for (let i = 0; i < CREW; i++)
-    for (const glad of [0, 1]) put('crew' + glad + i, T.crew(i / 4, glad), box.crew);
+  if (!apps.app) {
+    // Give the pair the whole warm plate, including the empty space
+    // usually taken by the sign.
+    const width = slim ? Math.min(W * 0.76, bh * 1.45) : bw;
+    box.crew = [(slim ? W / 2 : bx + bw / 2) - width / 2, by + bh * 0.6 - width * 0.375, width, width * 0.75];
+  }
+  for (let i = 0; i < CREW; i++) {
+    if (still && i !== 1) continue;
+    for (const glad of tiles.length ? [0, 1] : [0]) put('crew' + glad + i, T.crew(i / 4, glad), box.crew);
+  }
   const c = box.candle;
   wick.f = [c[2] * 0.32, c[2] * 0.32 * 2.2];
   put('flame', T.flame, [0, 0, ...wick.f]);
