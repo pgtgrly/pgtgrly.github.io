@@ -7,7 +7,6 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 </head>
 <body class="front">
 <a class="skip" href="#job">Skip to the words</a>
@@ -63,7 +62,10 @@ layout: null
   </div></div>
 
   {% if game %}<div class="act at-apps" id="apps" data-stop="apps" role="group" aria-label="Apps"><div class="still">
-    <div class="flat">{% include app.svg %}</div>
+    <div class="flat" aria-hidden="true">
+      {% if game_now %}<div class="first-print">{% include bomb.svg %}</div>{% endif %}
+      {% if apps.size > 1 or game_now == nil %}<div class="frame-print">{% include frame.svg fan="yes" %}</div>{% endif %}
+    </div>
     <div class="say">
       {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
         <p>{{ game.intro }} {{ game_line }}</p>
@@ -82,6 +84,6 @@ layout: null
     <p class="go live"><button type="button" data-act="over">Turn it over</button><a href="#top">Back to the start</a></p>
   </div>
 </div></footer>
-<script type="module" src="/assets/site/origami.js" onerror="document.documentElement.classList.remove('js')"></script>
+<script type="module" src="/assets/site/start.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

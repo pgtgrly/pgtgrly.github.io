@@ -21,7 +21,7 @@ export class Light {
     const gl = (this.gl = canvas.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: true,
-      antialias: true,
+      antialias: !document.documentElement.hasAttribute('data-low-power'),
       powerPreference: 'high-performance',
       preserveDrawingBuffer: false,
     }));
