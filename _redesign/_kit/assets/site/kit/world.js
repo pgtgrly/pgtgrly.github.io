@@ -659,6 +659,17 @@ export async function start(plan) {
         draw();
       });
   };
+  // Focus can move to a link on a different sign in one keypress. Move the
+  // camera and its label offset together on the next paint, with no glide.
+  w.jump = (v) => {
+    if (!ready || signal.aborted || band) return;
+    seen = -9;
+    scrollTo({ top: w.scrollFor(v), behavior: 'instant' });
+    if (still) {
+      was = -9;
+      later();
+    }
+  };
   const make = async () => {
     timer = building = null;
     if (signal.aborted) return;
