@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One second of breakfast. The page scrolls as usual and time goes with it, both ways.
+import { nameRows } from './words.js';
 import {
   open,
   gl,
@@ -94,9 +95,10 @@ Object.assign(P, {
   front: box(FRONT),
   spark: new Program(SPARK_V, SPARK_F),
 });
+const MAX_PIXELS = matchMedia('(pointer: coarse)').matches ? 1.9e6 : 2.65e6;
 const main = new Sheet({ deep: true, many: true, mip: true }),
   under = new Sheet({ deep: true, mip: true }),
-  sharp = new Sheet({ mip: true }),
+  sharp = new Sheet(),
   glow = new Sheet({ mip: true }),
   noise = grain();
 await loaded;
@@ -246,28 +248,29 @@ function layout() {
   const rows = phone
     ? [
         {
-          text: 'PRANAV',
+          text: nameRows[0],
           x: -7.75,
           y: 15.2,
           w: 2.5,
           h: 4.7,
           spill: ['water', 'water', 'milk', 'milk', 'crumb', 'crumb'],
         },
-        { text: 'GARG', x: -7.75, y: 9.0, w: 3.72, h: 5.6, spill: ['water', 'milk', 'juice', 'juice'] },
+        { text: nameRows[1], x: -7.75, y: 9.0, w: 3.72, h: 5.6, spill: ['water', 'milk', 'juice', 'juice'] },
       ]
     : [
         {
-          text: 'PRANAV',
+          text: nameRows[0],
           x: -13.3,
           y: 10.2,
           w: 4.52,
           h: 4.8,
           spill: ['water', 'water', 'milk', 'milk', 'crumb', 'crumb'],
         },
-        { text: 'GARG', x: -13.3, y: 4.8, w: 4.52, h: 4.8, spill: ['water', 'milk', 'juice', 'juice'] },
+        { text: nameRows[1], x: -13.3, y: 4.8, w: 4.52, h: 4.8, spill: ['water', 'milk', 'juice', 'juice'] },
       ];
+  for (const row of rows) row.w *= Math.min(1, row.spill.length / row.text.length);
   const r = rng(11),
-    all = letters({ rows, k: phone ? 0.36 : 0.56 });
+    all = letters({ rows, k: Math.min(phone ? 0.36 : 0.56, ...rows.map((row) => row.w * 0.18)) });
   all.push(
     ...spray('water', 240, r, 26, 0.13, 0.1),
     ...spray('milk', 120, r, 24, 0.1, 0.45),
@@ -287,8 +290,8 @@ function sheets() {
   if (soft && pin !== null) Q = Math.min(1, Math.sqrt(1.05e6 / (W * H * dpr * dpr)));
   const w = Math.round(W * dpr * Q),
     h = Math.round(H * dpr * Q);
-  canvas.width = w;
-  canvas.height = h;
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
   main.size(w, h);
   under.size(w >> 1, h >> 1);
   sharp.size(w, h);
@@ -412,7 +415,7 @@ function solids(t) {
     one(t);
     if (trail) for (let n = 1; n < 7; n++) if (t - n * 0.034 > HIT.toast + 0.02) one(t - n * 0.034);
   });
-  if (s < 0.0012)
+  if (s < 0.0012 && !signs.picture && signs.count)
     thing(P.bomb, place(WHERE.bomb), [0.1, 1.4, 0], [1.75, 1.45, 1.75], {
       uA: [1 - clamp(t / HIT.bomb) * 0.96, 1.2 * smooth(0.62, 0.7, t), 0, 0],
     });
@@ -437,9 +440,11 @@ function solids(t) {
     uA: [f.fly, f.kick, f.cry, 0],
     uB: [0, 0, -0.1, 0],
   });
-  tiles(t, signs, phone ? [12.6, 7.4, 2.9] : undefined).forEach((k, i) =>
-    thing(P.tile, place(k.p, k.q), [0, 0, 0], [0.44, 0.44, 0.19], {
-      uB: [i, i < signs.early || t > 0.775 ? 1 : 0, 0, 0],
+  // The silhouette is taller than a single letter. Clear the shock wave
+  // so that the lower rim is visible on a narrow window, too.
+  tiles(t, signs, phone ? [12.6, signs.picture ? 8.45 : 7.4, 2.9] : undefined).forEach((k, i) =>
+    thing(P.tile, place(k.p, k.q), [0, 0, 0], k.scale ? [1.61, 1.61, 0.2] : [0.44, 0.44, 0.19], {
+      uB: [i, i < signs.early || t > 0.775 ? 1 : 0, k.scale ?? 0, signs.motion ?? 0],
       uN: signs.count,
       tL: signs.tL,
     }),
@@ -519,7 +524,7 @@ function lights(t) {
     P.spark.use(base(), { uLen: 0.0075 });
     crowd.draw();
   }
-  if (t < HIT.bomb && t >= 0) {
+  if (t < HIT.bomb && t >= 0 && !signs.picture && signs.count) {
     const a = 1 - (t / HIT.bomb) * 0.96,
       w = WHERE.bomb,
       p = [w[0] + 0.42 + 0.1 * a + 0.44 * a * a, 2.02 + 0.62 * a - 0.42 * a * a, w[2] + 0.05 + 0.18 * a];
@@ -570,14 +575,14 @@ function render() {
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   P.room.use(base(), { uX: cam.X, uY: cam.Y, uZ: cam.Z, tM: under.t, uOver: [0, 0, 0] });
   cover();
-  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  const edges = main.aa ? gl.SAMPLE_ALPHA_TO_COVERAGE : gl.BLEND;
+  if (!main.aa) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(edges);
   solids(t);
-  gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   main.settle();
   main.on();
-  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   clears(t);
-  gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  gl.disable(edges);
   lights(t);
   main.settle();
   if (s > 0 && P.front.u && R < 26) {
@@ -723,10 +728,8 @@ function size() {
   const wasP = W / H < 0.82,
     had = !!crowd;
   W = w;
-  H = canvas.clientHeight || h;
-  H = Math.max(h, 1);
-  dpr = Math.min(devicePixelRatio || 1, 2);
-  if (!soft && W * H * dpr * dpr > 5.2e6) dpr = Math.sqrt(5.2e6 / W / H);
+  H = h;
+  dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (W * H)));
   if (!had || wasP !== W / H < 0.82) layout();
   sheets();
   measure();
@@ -777,7 +780,13 @@ function step(dt, elapsed = dt) {
   if (Math.abs(goal - shown) < 0.0004) shown = goal;
   const moving = Math.abs(shown - was) > 1e-5;
   idle = moving ? 0 : idle + dt;
-  flash *= Math.exp(-dt * 9);
+  if (signs.start !== undefined) {
+    const a = clamp((performance.now() - signs.start) / 640);
+    signs.turn = signs.way * (1 - a) ** 3;
+    dirty = 2;
+    if (a >= 1) delete signs.start;
+  }
+  flash *= Math.exp(-elapsed * 9);
   const name = Math.min(Math.abs(shown), Math.abs(shown - 4));
   creep += dt * Math.min(1, idle * 1.2);
   const wide = still
@@ -909,15 +918,21 @@ if (!still) {
   });
 }
 // another app: a flash goes off, and the tiles in mid-air say something else
-apps.on(({ app }) => {
-  signs = cut(app, signs);
-  if (!still) flash = 0.5;
+apps.onFrame(({ app, d }) => {
+  signs = cut(app);
+  if (!still) {
+    flash = 0.38;
+    signs.start = performance.now();
+    signs.way = d;
+  }
   dirty = 2;
 });
 if (pin === null) {
   let then = performance.now(),
     slowOnes = 0,
     quick = 0,
+    painted = false,
+    lastPaint = 0,
     cost = 16;
   const tick = (now) => {
     requestAnimationFrame(tick);
@@ -928,19 +943,18 @@ if (pin === null) {
     const real = Math.max(0, now - then) / 1000;
     then = now;
     step(Math.min(real, 0.05), real);
-    if (soft && idle > 0.4 && cost > 90 && !run_ && dirty < 2) {
-      if (now % 1000 > 40) return;
-    }
-    if (!dirty) return;
+    // Measure a painted frame by the next animation callback. A synchronous
+    // read of the canvas would block the controls until the renderer caught up.
+    if (painted) cost = mix(cost, Math.min(real * 1000, 500), 0.3);
+    painted = false;
+    if (!dirty || (soft && idle > 0.4 && cost > 90 && !run_ && dirty < 2 && now - lastPaint < 360)) return;
     dirty--;
-    const a = performance.now();
+    if (!soft && real <= 0.25) adapt(real);
     render();
-    if (soft) {
-      const p = new Uint8Array(4);
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
-    }
-    cost = mix(cost, performance.now() - a, 0.3);
-    if (soft || real > 0.25) return;
+    painted = true;
+    lastPaint = now;
+  };
+  function adapt(real) {
     if (real > 0.023) {
       slowOnes++;
       quick = 0;
@@ -952,13 +966,11 @@ if (pin === null) {
       Q = Math.max(0.42, Q * 0.84);
       slowOnes = 0;
       sheets();
-      render(); // a new size empties the canvas
     } else if (quick > 400 && Q < 1 && real < 0.0125) {
       Q = Math.min(1, Q * 1.12);
       quick = 0;
       sheets();
-      render();
     }
-  };
+  }
   requestAnimationFrame(tick);
 }
