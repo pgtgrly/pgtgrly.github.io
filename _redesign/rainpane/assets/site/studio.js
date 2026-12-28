@@ -4,7 +4,7 @@ import { clamp, smooth } from './kit/shape.js';
 import { now, tall, calm, still, STUDIO } from './page.js';
 import { apps } from './apps.js';
 import { loops } from './marks.js';
-import { game, tiles, guest, mixed } from './words.js';
+import { game, tiles, guest, mixed } from './speller.js';
 import { letter } from './script.js';
 import { of } from './hand.js';
 import { doodle } from './doodles.js';
@@ -101,7 +101,7 @@ export class Studio {
   hollow() {
     return rubbed(...this.hole);
   }
-  // what a finger draws under the hole: letters and guest of the first app, or another app's own mark
+  // what a finger draws under the hole: letters and guest of the word game, or another app's own mark
   picture(app) {
     const [x, y] = this.row,
       { z } = this;

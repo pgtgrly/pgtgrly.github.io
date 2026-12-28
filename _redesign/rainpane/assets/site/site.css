@@ -532,3 +532,12 @@ html:not(.lit) :is(button, .tools) {
     margin-bottom: 0;
   }
 }
+/* The far side of the street before the droplets run down the pane. */
+.js:not(.drawn) .inner::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--band);
+  background: url('/assets/site/street.svg') center/cover no-repeat;
+  pointer-events: none;
+}
