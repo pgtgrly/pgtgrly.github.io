@@ -1,0 +1,11 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+title: "Cinema"
+says: "The curtain lifts on a silent film. Turn the projector, cut to a cartoon and catch a red roadster outside the cinema."
+theme_color: "#200914"
+first_ink: "#ffedb1"
+name_first: true
+pair: 120
+type: [stardos-stencil-700.woff2, barlow-condensed-400.woff2]
+apps: cut
+music: alone
+og_alt: "A brass projector lights up the name Pranav Garg between two red velvet curtains in a picture palace."
