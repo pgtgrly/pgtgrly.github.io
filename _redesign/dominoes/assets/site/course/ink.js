@@ -23,10 +23,15 @@ export const code = (n) => NAMES.indexOf(n);
 export const near = (r, g, b) => {
   let best = 0;
   let least = 1e9;
-  RGB.forEach((c, i) => {
+  for (let i = 0; i < RGB.length; i++) {
+    const c = RGB[i];
     const d = 2 * (c[0] - r) ** 2 + 4 * (c[1] - g) ** 2 + 3 * (c[2] - b) ** 2;
-    if (d < least) [least, best] = [d, i];
-  });
+    if (d < least) {
+      least = d;
+      best = i;
+      if (d === 0) break;
+    }
+  }
   return best;
 };
 

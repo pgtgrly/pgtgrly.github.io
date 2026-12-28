@@ -49,7 +49,7 @@ export class Floor {
     ]);
     this.floor = new Program(
       `layout(location=0) in vec2 a; uniform mat4 uAll; out vec3 vP; void main(){ vP=vec3(a.x,0.,a.y); gl_Position=uAll*vec4(vP,1.); }`,
-      `in vec3 vP; out vec4 o; uniform vec3 uEye; uniform vec2 uSize; uniform sampler2D uFine,uMirror,uNear;` +
+      `in vec3 vP; out vec4 o; uniform vec3 uEye,uBomb; uniform vec2 uSize; uniform sampler2D uFine,uMirror,uNear;` +
         LIGHT +
         GROUND +
         GLEAM +
@@ -58,7 +58,9 @@ export class Floor {
 void main(){ vec2 p=vP.xz,w=abs(dFdx(p))+abs(dFdy(p)); vec3 v=vP-uEye; float far=length(v); v/=far;
   vec3 m; vec3 c=strips(p,w,m); vec2 u=p*vec2(.8,.55)+m.xy*3.; vec4 f=textureGrad(uFine,p*vec2(.8,.55)+floor(m.xy*40.)*.137,dFdx(p)*vec2(.8,.55),dFdy(p)*vec2(.8,.55)),g=texture(uFine,p*.31+.2);
   c*=.80+.42*f.r; vec4 l=lines(p,w); c=mix(c,l.rgb*(.92+.16*f.r),l.a*.95*(1.-.25*smoothstep(.6,.9,g.g))); c*=1.-.16*g.g;
-  vec3 n=vec3(0,1,0); vec4 near=texture(uNear,(p-RA.xz)/(RB.xz-RA.xz)); float open=1.-.86*near.r;
+  vec3 n=vec3(0,1,0); vec4 near=texture(uNear,(p-RA.xz)/(RB.xz-RA.xz)); vec2 delta=p-uBomb.xy;
+  near.r=max(near.r, uBomb.z*(1.-smoothstep(.0003,.022,dot(delta,delta))));
+  float open=1.-.86*near.r;
   float sun=sunny(vP); if(sun>0.)sun*=shade(vP,n,0.); 
   vec3 e=daylight(vP,n)*open+SUNRAD*SUN.y*sun; vec3 d=c*e/3.1416;
   // lacquer: each strip lies a little differently, so a window in it breaks up from board to board
