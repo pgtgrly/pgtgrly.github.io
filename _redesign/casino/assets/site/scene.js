@@ -389,7 +389,6 @@ const plan = {
       ])
         w.chips.pile(x * L.w, L.h * 0.5 + z, n);
     w.play = new Play(w, say);
-    w.chips.write(true);
     if (!w.still && !pinned) {
       w.back = w.play.recall();
       if (!w.back) w.play.pour();
@@ -554,7 +553,6 @@ const plan = {
     w.play.update(dt, u);
     act.tick(w, dt, u);
     w.chips.T.step(dt);
-    w.chips.write();
     sheets?.show(u);
     if (w.prints) for (const p of w.prints) p.place(w.cam, w.W, w.H, u);
   },
