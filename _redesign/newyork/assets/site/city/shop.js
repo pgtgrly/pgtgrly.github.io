@@ -190,6 +190,9 @@ export class Window {
     const mat = (this.mat = painted({ coat: 0.5 }));
     w.stuff.people(mat, uL);
     const mid = (a + e) / 2;
+    // On a small horizontal phone the full-size placard takes up
+    // half the screen. Slide the display towards Botch on the sill.
+    const inset = !narrow && w.sideways ? Math.min(0.63, Math.max(0, (650 - w.W) * 0.0064)) : 0;
     const q = bomb(),
       // The fuse and star reach more than twice the radius. On a narrow
       // window both need to stay below the fascia, above the letter row.
@@ -211,7 +214,11 @@ export class Window {
     this.star.position.copy(q.end);
     this.bomb.add(M, this.star);
     this.bomb.scale.setScalar(r);
-    this.home = V(narrow ? mid - 0.17 : a + 1.35, lo + r + (narrow ? 0.4 : 0.12), -0.95);
+    this.home = V(
+      narrow ? mid - 0.17 : a + 1.35 + Math.min(0.42, inset),
+      lo + r + (narrow ? 0.4 : 0.12),
+      -0.95,
+    );
     this.bomb.position.copy(this.home);
     this.end = q.end;
     G.add(this.bomb);
@@ -265,6 +272,7 @@ export class Window {
     this.r1 = rng(9);
     if (!w.band) {
       this.sign = new Marquee(mat, w.shop, narrow);
+      this.sign.base.position.x += inset;
       G.add(this.sign.base);
       this.select(apps.app);
       let pending = 0;
