@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The central lantern is block-printed with the active app's own cut. The tackle lifts it to reveal the word.
+import { list } from './words.js';
 import { draw as mark } from './marks.js';
 import { robot, fetch, fizz } from './boatmen.js';
 import { cabin, deck, prepareBoat } from './barque.js';
@@ -7,10 +8,14 @@ import { light, hang, tassel } from './silk.js';
 import { place, oval, line, brush, wash, bloom, ease, sin, cos, TAU } from './paintbox.js';
 const gold = '#ffde69';
 const colours = { pop: 0, attract: 2, orbit: 4, pour: 3 };
+const unsigned = list.filter((entry) => !entry.mark);
+// An unprinted lantern takes its silk and petal count from the game.
+const silks = [4, 2, 0, 3, 1];
+const flower = (app) => silks[unsigned.indexOf(app) % silks.length] ?? 0;
 function emblem(c, app, t) {
   if (!app?.mark) {
     // In the absence of a cut, use the flower from the last crossing.
-    const petals = 6 + ((app?.slug?.length ?? 2) % 5);
+    const petals = 6 + flower(app);
     oval(c, 0, 0, 33, 33, '#601429', 0, gold, 1.57);
     for (let i = 0; i < petals; i++)
       place(c, 0, 0, (i * TAU) / petals, 1, () => {
@@ -173,7 +178,7 @@ export function regatta() {
         deck(c, t);
         robot(c, t, open, lean);
         fetch(c, t, open, lean);
-        const tone = colours[app?.motion] ?? 0;
+        const tone = colours[app?.motion] ?? flower(app);
         flag(c, t, app, open, lean, tone);
         if (app?.guest === 'fizz' && open > 0.06) fizz(c, t, open);
         cabin(c, t, app, open, tone);

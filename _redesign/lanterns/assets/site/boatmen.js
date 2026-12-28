@@ -110,7 +110,7 @@ export function robot(c, t, open, lean) {
   });
 }
 function pup(c) {
-  c.translate(129, 157);
+  c.translate(104, 82);
   const shell = 'M-89 5Q-92 -51 -58 -66Q15 -86 69 -48Q97 -16 74 39Q58 66 -16 67Q-91 68 -89 5';
   const coat = bloom(c, 11, -17, 112, '#fffbe7', '#fff2a8', '#f09940', '#7a2931');
   brush(c, shell, coat, deep, 4);
@@ -148,7 +148,7 @@ export function fetch(c, t, open, lean) {
       joint(c, -18, 23);
     });
     place(c, -32, -166 + y * 0.32, 0.073 - 0.22 * open + 0.12 * cos(t * 1.67), 0.91, () => {
-      c.drawImage((ivoryHead ??= paper(251, 255, pup, 1.36)), -129, -157, 251, 255);
+      c.drawImage((ivoryHead ??= paper(201, 155, pup, 1.36)), -104, -82, 201, 155);
       eyes(c, -24, 0.87, open, t, 1);
       ear(c, t, open);
     });

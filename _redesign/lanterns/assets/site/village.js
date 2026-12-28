@@ -69,9 +69,9 @@ function house(c, r, levels, near) {
   }
 }
 function town() {
-  return paper(WIDTH, 357, (c) => {
+  return paper(WIDTH, 267, (c) => {
     const r = random(83);
-    c.translate(0, 350);
+    c.translate(0, 260);
     for (let side = 0; side < 2; side++) {
       for (let i = 0; i < 26; i++) {
         const building = (i + (side ? 5 : 0)) % 8 === 1;
