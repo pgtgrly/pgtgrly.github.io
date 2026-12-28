@@ -58,6 +58,7 @@ let W = 0,
   sideways = false,
   stale = true,
   reading = 0,
+  viewport = innerWidth,
   tops = [],
   pos = 0,
   t = 0,
@@ -1044,7 +1045,9 @@ function step(dt) {
   while (i < N - 1 && tops[i + 1] <= mid) i++;
   const f = (mid - tops[i]) / (tops[i + 1] - tops[i]),
     to = i + (i < N - 1 ? 0.5 * smooth(0.81, 1, f) : 0) - (i > 0 ? 0.5 * (1 - smooth(0, 0.19, f)) : 0);
-  reading = i + clamp(f);
+  // On rotation mobile browsers can adjust scrollY to a new anchor
+  // before our resize callback. That offset belongs to the next map.
+  if (innerWidth === viewport) reading = i + clamp(f);
   pos = pinned || still ? to : mix(pos, to, 1 - Math.exp(-dt * 15));
   if (Math.abs(pos - to) < 4e-4) pos = to;
   now = Math.round(pos);
@@ -1054,6 +1057,7 @@ function step(dt) {
 
 /* ---- running ---- */
 function lay() {
+  viewport = innerWidth;
   W = root.clientWidth;
   H = innerHeight;
   sideways = W >= 496 && H <= 520 && W / H >= 1.2;
@@ -1209,6 +1213,7 @@ function reveal(i, target, fraction = 0.45) {
   }
   scrollTo({ top: tops[i] + (tops[i + 1] - tops[i]) * fraction - H * 0.5, behavior: 'instant' });
   pos = i;
+  reading = i + fraction;
   wake();
 }
 lay();

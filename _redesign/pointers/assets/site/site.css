@@ -131,6 +131,9 @@ main {
   flex-wrap: wrap;
   gap: 0.2em 1.2em;
 }
+.deep {
+  overflow-anchor: none;
+}
 .deep .stop {
   height: calc(130svh + var(--spill, 0px));
   padding-block: 0;
