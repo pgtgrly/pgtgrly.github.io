@@ -117,7 +117,7 @@ html {
   left: 50%;
   top: calc(100svh - 4.4rem);
   transform: translateX(-50%);
-  min-width: 22rem;
+  min-width: min(22rem, 100vw);
   padding: 1.2rem 5rem 0.95rem;
 }
 .hint::after {
@@ -609,5 +609,57 @@ html:not(.js) .hero {
   }
   .front .label .lede {
     font-size: 1.3rem;
+  }
+}
+/* On a short landing, leave the kite in the sun beside the words. */
+@media (min-width: 32rem) and (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+  .lit .front main {
+    --wall: min(48vw, 26rem);
+    --stair: 4rem;
+  }
+  .lit .front .stop[data-stop='studio'] {
+    padding-block: 40svh 0;
+  }
+  .lit .front [data-stop='studio'] .label {
+    max-width: min(54vw, 27rem);
+    padding: 0.45rem 0.88rem;
+    --app-w: 0px;
+  }
+  .lit .front [data-stop='studio'] .mark {
+    display: none;
+  }
+  .lit .front [data-stop='studio'] .label p {
+    font-size: 1rem;
+    line-height: 1.17;
+    margin-top: 0;
+  }
+  .lit .front [data-stop='studio'] .label .lede {
+    font-size: 1.11rem;
+    line-height: 1.14;
+    margin-bottom: 0.25rem;
+  }
+  .lit .front [data-stop='studio'] .label .lede br {
+    display: none;
+  }
+  .lit .front [data-stop='studio'] .label :is(h2, h3) {
+    font-size: 1.22rem;
+    line-height: 1.12;
+    margin: 0 0 0.16rem;
+  }
+  .lit .front [data-stop='studio'] .label h3 {
+    margin-top: 0.38rem;
+  }
+  .lit .front [data-stop='studio'] .apps-nav {
+    margin-block-start: 0;
+  }
+  .lit .front [data-stop='studio'] .go a {
+    padding: 0;
+    align-content: center;
+  }
+}
+@media (min-width: 32rem) and (max-width: 48rem) and (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+  .lit .front [data-stop='studio'] .label::before {
+    clip-path: polygon(0% 0%, 95% 0, 95% 8%, 100% 8%, 100% 92%, 95% 92%, 95% 100%, 0% 100%);
+    opacity: 0.94;
   }
 }
