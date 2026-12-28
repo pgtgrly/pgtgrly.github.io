@@ -21,7 +21,7 @@ const SLOPE = 0.396,
   ANGLE = -Math.atan(SLOPE);
 const LEVEL = 172,
   PIER = 214,
-  REACH = 1110;
+  REACH = 1680;
 function archway(c) {
   const r = random(168);
   c.translate(26, 100);
@@ -156,7 +156,7 @@ export function incline() {
   const first = coach(red),
     second = coach('#1a756d');
   return ({ c, t, calm }, hit) => {
-    for (let i = -4; i <= 5; i++) {
+    for (let i = -4; i <= 8; i++) {
       const left = (i - 0.5) * PIER;
       c.drawImage(arch, left - 26, LEVEL - left * SLOPE - 100, 258, 1180);
     }
