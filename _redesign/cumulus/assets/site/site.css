@@ -200,6 +200,8 @@ canvas.painted {
 }
 .links a {
   display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0.35rem 0;
   font-size: 1.1875rem;
 }

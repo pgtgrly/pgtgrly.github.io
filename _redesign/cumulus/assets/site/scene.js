@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The best window seat there has ever been. This joins its parts: the page, the painted sky, the real one, the wind of the flight, the buttons and the sound.
 import { apps } from './apps.js';
-import { painted as firstPaint } from './surface.js';
+import { painted as firstPaint, paced, lowPower as low } from './surface.js';
 import { World, WORDS } from './world.js';
 import { Sights } from './sights.js';
 import { Flight } from './flight.js';
@@ -21,7 +21,6 @@ const AGAIN = 300; // milliseconds without a change of size before everything is
 const WARM = 5; // seconds of life before a photograph
 
 const root = document.documentElement;
-const low = root.hasAttribute('data-low-power');
 const canvas = document.querySelector('.world');
 const painted = document.querySelector('canvas.painted');
 const query = new URLSearchParams(location.search);
@@ -95,6 +94,9 @@ function stayPainted(reason) {
   if (failed) return;
   failed = true;
   running = turning = false;
+  advanceSky?.cancel();
+  if (nextFrame !== null) cancelAnimationFrame(nextFrame);
+  nextFrame = null;
   world?.pool.close(reason);
   world = null;
   root.classList.remove('lit');
@@ -119,10 +121,11 @@ async function begin() {
       gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
     );
   world.lean = low || software;
-  if (world.lean) budget = low ? 430000 : 790000;
+  advanceSky = paced(gl, expose);
+  if (world.lean) budget = low ? 430000 : 590000;
   sharp = 9;
   size();
-  const asked = Number(query.get('fine')) || (low ? 15 : software ? 19 : undefined);
+  const asked = Number(query.get('fine')) || (low ? 15 : software ? 17 : undefined);
   await world.prepare(asked, () => !pinned && wakeUp());
 }
 
@@ -173,12 +176,21 @@ function tell(what) {
 let last = 0;
 let slow = 0;
 let running = false;
-let turning = false;
+let turning = false,
+  advanceSky,
+  nextFrame = null;
+// Baking and painting share the GPU. Check a single fence without
+// blocking the reader before sending the next strip of cloud.
 function tick(now) {
+  nextFrame = null;
   if (!world || document.hidden) {
     running = false;
     return;
   }
+  advanceSky(now);
+  if (running) nextFrame = requestAnimationFrame(tick);
+}
+function expose(now) {
   const real = (now - last) / 1000;
   last = now;
   const busy = !world.has(99);
@@ -207,7 +219,6 @@ function tick(now) {
     if (!busy && !calm) measure(real);
   }
   if (calm && !busy && (!lit || quiet.done === u)) running = false;
-  else requestAnimationFrame(tick);
 }
 
 /** For whoever wants no motion: one finished picture for every stop. */
@@ -234,7 +245,7 @@ function wakeUp() {
   if (running || pinned || document.hidden || !world?.begun) return;
   running = true;
   last = performance.now();
-  requestAnimationFrame(tick);
+  nextFrame = requestAnimationFrame(tick);
 }
 
 /* ---- the visitor ---- */
@@ -311,11 +322,17 @@ addEventListener(
   'scroll',
   () => {
     if (!root.classList.contains('lit')) wantPainting();
-    if (calm) wakeUp();
+    if (calm && quiet.done !== Math.round(page.u)) wakeUp();
   },
   { passive: true },
 );
-document.addEventListener('visibilitychange', wakeUp);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return wakeUp();
+  running = false;
+  if (nextFrame !== null) cancelAnimationFrame(nextFrame);
+  nextFrame = null;
+  advanceSky?.cancel();
+});
 
 let later = 0;
 addEventListener('resize', () => {
