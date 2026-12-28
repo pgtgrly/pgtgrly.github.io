@@ -19,6 +19,8 @@ vec3 cells(vec2 p,float N){vec2 q=p*N,c=floor(q),f=fract(q);vec2 mr,mg;float md=
 void grains(vec2 p,float N,float cover,float size,float sink,inout float h,inout vec3 id){vec2 q=p*N,c=floor(q),f=fract(q);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec3 r=h23(mod(c+g,N)+N*3.1);if(r.z>cover)continue;vec3 r2=h23(mod(c+g,N)+N*7.7);vec2 d=g+r.xy*.8+.1-f;float a=r2.x*6.283,e=.68+.32*r2.y;d=mat2(cos(a),-sin(a),sin(a),cos(a))*d;d.x*=e;float R=size*(.45+.55*r2.z),an=atan(d.y,d.x);vec2 ad=abs(mat2(.77,.64,-.64,.77)*d);float l=mix(length(d),max(max(abs(d.x),abs(d.y)),(ad.x+ad.y)*.72),.62)*(1.+.05*sin(an*3.+r2.x*20.));float s=(R*R-l*l)*(.75+.25*r2.y);if(s>0.){float z=(sqrt(s)-sink*R)/N;z*=1.+.0*r2.y;if(z+r2.x*.004>h){h=z+r2.x*.004;id=vec3(r2.y,r2.z,r.z/cover);}}}}
 `;
 export const GLSL = { NOISE, TILE };
+// Colour, depth and post-processing surfaces belong to one GPU context.
+const buffers = ['main', 'half', 'blur', 'g1', 'g2', 'g3', 'g4', 'ao', 'ao2', 'lit', 'ray', 'ray2'];
 export class Look {
   constructor(canvas, { still = false } = {}) {
     const r = (this.r = new T.WebGLRenderer({
@@ -71,6 +73,19 @@ export class Look {
       high: [1, 1, 1],
     };
     this.passes();
+    canvas.addEventListener('webglcontextlost', () => {
+      this.lost = true;
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      // Three has a new context now. Disposing an old target would send
+      // its old handles to this one, even on a much later window resize.
+      this.lost = false;
+      this.available = sampleLimit(r.getContext());
+      this.effectsReady = false;
+      for (const key of buffers) this[key] = null;
+      for (const name of ['tC', 'tD', 'tG', 'tO', 'tR', 'tH', 'tB', 'tA']) this.U[name].value = null;
+      if (this.w != null) this.size(this.w, this.h, this.dpr);
+    });
   }
   mat(frag, uniforms, defines = {}) {
     return new T.ShaderMaterial({
@@ -322,6 +337,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     this.w = w;
     this.h = h;
     this.dpr = dpr;
+    if (this.lost) return;
     // The multisampled depth and colour buffers cost far more than the
     // visible canvas. Bound *all* passes, even on high-DPI external displays.
     const budget = this.pixels ?? (this.compact ? 2000000 : 3000000);
@@ -333,7 +349,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     this.W = W;
     this.H = H;
     this.r.setSize(W, H, false);
-    for (const k of ['main', 'half', 'blur', 'g1', 'g2', 'g3', 'g4', 'ao', 'ao2', 'lit', 'ray', 'ray2']) {
+    for (const k of buffers) {
       this[k]?.depthTexture?.dispose();
       this[k]?.dispose();
     }
