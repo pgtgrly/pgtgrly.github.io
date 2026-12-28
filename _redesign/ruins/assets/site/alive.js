@@ -328,28 +328,44 @@ export function beasts(w, r, water) {
 }
 
 /* the studio's corner of the foundry: a bomb in a cradle, letters on a hoist, and two who are not careful */
-export function studio(w, r, M, say, tall) {
-  const at2 = tall
-    ? {
-        // Hoist the word inside the nearest roof girder. The cradle
-        // sits just above the stone plaque, with room to tip a mould.
-        seat: [10, 0.88, 8.08],
-        wheel: [11, 0.88, 8.19],
-        hang: [8.85, 0.2, 10.84],
-        crew: [9.8, -1.67, 7.42],
-        light: [8.4, 0.4, 9.2],
-        k: 0.64,
-        cx: 1,
-        cz: 0.075,
+export function studio(w, r, M, say, tall, compact) {
+  const fixtures = (upright) =>
+    upright
+      ? {
+          // Hoist the word inside the nearest roof girder. The cradle
+          // sits just above the stone plaque, with room to tip a mould.
+          seat: [10, 0.88, 8.08],
+          wheel: [11, 0.88, 8.19],
+          hang: [8.85, 0.2, 10.84],
+          crew: [9.8, -1.67, 7.42],
+          light: [8.4, 0.4, 9.2],
+          k: 0.64,
+          cx: 1,
+          cz: 0.075,
+        }
+      : {
+          seat: [11.6, -2.3, 2.55],
+          wheel: [13, -2.3, 3.1],
+          hang: [15.6, -3.3, 9.6],
+          crew: [10.4, -4.75, 0.42],
+          light: [9.6, -2.5, 4.4],
+          k: 1,
+        };
+  const layout = (up) => {
+    const set = fixtures(up);
+    if (compact) {
+      // Room for the whole brass emblem to the left of a wide plaque.
+      // In portrait the automaton shares the short span above the cornice.
+      const dx = up ? 0 : -2.45;
+      for (const key of ['seat', 'wheel', 'hang', 'light', 'crew']) {
+        set[key][1] += dx;
+        if (key === 'crew') set[key][2] += up ? 0.33 : 0.72;
+        else if (key !== 'hang') set[key][2] += up ? 0.25 : 0.75;
       }
-    : {
-        seat: [11.6, -2.3, 2.55],
-        wheel: [13, -2.3, 3.1],
-        hang: [15.6, -3.3, 9.6],
-        crew: [10.4, -4.75, 0.42],
-        light: [9.6, -2.5, 4.4],
-        k: 1,
-      };
+    }
+    return set;
+  };
+  let at2 = layout(tall);
   const g = new T.Group();
   w.part({ from: 3.35, to: 4.75, group: g, into: w.scene });
   const en = (c, o = {}) =>
@@ -434,19 +450,19 @@ export function studio(w, r, M, say, tall) {
   hang.rotation.y = yaw;
   hang.scale.setScalar(tall ? 0.48 : at2.k);
   g.add(hang);
-  if (tall)
-    add(
-      join([
-        at(box(8.6, 0.3, 3.4, 0.05, 1), 0, -9.22, 1.6),
-        ...[-4.1, 4.1].flatMap((x) =>
-          Array.from({ length: 24 }, (_, i) =>
-            at(new T.TorusGeometry(0.13, 0.04, 5, 10), x, -3.5 - i * 0.24, 0.7, 0, i % 2 ? PI / 2 : 0),
-          ),
+  const chains = add(
+    join([
+      at(box(8.6, 0.3, 3.4, 0.05, 1), 0, -9.22, 1.6),
+      ...[-4.1, 4.1].flatMap((x) =>
+        Array.from({ length: 24 }, (_, i) =>
+          at(new T.TorusGeometry(0.13, 0.04, 5, 10), x, -3.5 - i * 0.24, 0.7, 0, i % 2 ? PI / 2 : 0),
         ),
-      ]),
-      M.iron,
-      hang,
-    );
+      ),
+    ]),
+    M.iron,
+    hang,
+  );
+  chains.visible = tall;
   add(
     join([
       at(box(9, 0.3, 1.3), 0, -3.35, 0),
@@ -460,7 +476,8 @@ export function studio(w, r, M, say, tall) {
     M.iron,
     hang,
   );
-  add(at(box(10, 0.4, 0.5), top.x, top.y + 0.15, top.z, 0, yaw), M.iron);
+  const beam = add(at(box(10, 0.4, 0.5), 0, 0.15, 0, 0, yaw), M.iron);
+  beam.position.copy(top);
   const letter = (ch) => {
     const o = new T.Group();
     add(box(S, S, S * 0.8, 0.2, 4), white, o);
@@ -519,6 +536,29 @@ export function studio(w, r, M, say, tall) {
     idle = 0;
   const st = {
     bomb: B,
+    move(up, small) {
+      if (up === tall && small === compact) return;
+      compact = small;
+      tall = up;
+      at2 = layout(up);
+      seat.copy(q(...at2.seat));
+      top.copy(q(...at2.hang));
+      wheel.position.copy(q(...at2.wheel));
+      wheel.scale.setScalar(at2.k * 0.92);
+      B.position.copy(seat);
+      B.scale.setScalar(1.2 * at2.k);
+      cradle.position.copy(seat);
+      cradle.scale.setScalar(at2.k);
+      hang.position.copy(top);
+      hang.scale.setScalar(up ? 0.48 : at2.k);
+      chains.visible = up;
+      beam.position.copy(top);
+      F.position.copy(q(...at2.crew));
+      F.scale.setScalar(up ? 0.6 : 0.82);
+      flash.position.copy(q(...at2.light));
+      casting.group.scale.setScalar(up ? 0.77 : 1);
+      casting.group.position.y = up ? 0.62 : 0.03;
+    },
     light() {
       if (casting.group.visible) {
         casting.feed(w.still);
