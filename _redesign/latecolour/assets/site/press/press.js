@@ -70,7 +70,8 @@ export class Press {
     this.tris = 0;
     this.calls = 0;
     const prog = (v, f) => {
-      const p = gl.createProgram();
+      const p = gl.createProgram(),
+        stages = [];
       for (const [t, s] of [
         [gl.VERTEX_SHADER, v],
         [gl.FRAGMENT_SHADER, f],
@@ -78,12 +79,14 @@ export class Press {
         const h = gl.createShader(t);
         gl.shaderSource(h, s);
         gl.compileShader(h);
+        stages.push(h);
         gl.attachShader(p, h);
         gl.deleteShader(h);
       }
       gl.linkProgram(p);
       const u = {};
       linked(gl, p, () => {
+        for (const h of stages) gl.detachShader(p, h);
         if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
         for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
           const a = gl.getActiveUniform(p, i),

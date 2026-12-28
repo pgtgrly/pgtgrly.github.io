@@ -60,20 +60,20 @@ const SET = {
 export class Program {
   constructor(vs, fs) {
     const p = (this.p = gl.createProgram());
-    gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+    const stages = [shader(gl.VERTEX_SHADER, vs), shader(gl.FRAGMENT_SHADER, fs)];
+    for (const s of stages) gl.attachShader(p, s);
     ['aA', 'aB', 'aC', 'aD'].forEach((n, i) => gl.bindAttribLocation(p, i, n));
     gl.linkProgram(p);
     linked(gl, p, () => {
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
-        throw new Error(
-          'GL_ link: ' +
-            gl.getProgramInfoLog(p) +
-            gl
-              .getAttachedShaders(p)
-              .map((s) => gl.getShaderInfoLog(s))
-              .join(' '),
-        );
+      const failed = !gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost();
+      const log = failed
+        ? [gl.getProgramInfoLog(p), ...stages.map((s) => gl.getShaderInfoLog(s))].join(' ')
+        : '';
+      for (const s of stages) {
+        gl.detachShader(p, s);
+        gl.deleteShader(s);
+      }
+      if (failed) throw new Error('GL_ link: ' + log);
       this.u = {};
       let unit = 0;
       gl.useProgram(p);
