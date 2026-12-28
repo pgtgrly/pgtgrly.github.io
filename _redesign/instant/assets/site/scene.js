@@ -901,6 +901,7 @@ canvas.addEventListener('webglcontextlost', () => {
 }); // the words stay
 
 document.addEventListener('focusin', (e) => {
+  if (!e.target.matches(':focus-visible')) return;
   const i = parts.findIndex((p) => p.copy.contains(e.target));
   if (i > 0 && Math.abs(shown - i) > 0.2) {
     scrollTo({ top: toY(i), behavior: 'instant' });
