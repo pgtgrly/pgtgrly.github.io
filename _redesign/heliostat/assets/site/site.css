@@ -1,0 +1,337 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+@import url('/assets/site/folio.css');
+/* The valley occupies the window. Light falls on a folded survey sheet beside it. */
+:root {
+  --bg: #fdf6e6;
+  --ink: #112745;
+  --link: #8e310b;
+  --focus: #ab3400;
+  --tint: #f7e3c2;
+  --line: #c5b599;
+  --code-bg: #112641;
+  --code-ink: #fffbed;
+  --head: 'Offside', system-ui, sans-serif;
+  --head-w: 400;
+  --aside-size: 1rem;
+  --aside-ink: #813505;
+  --aside-mark: #ae420d;
+  --exits-face: var(--head);
+  --exits-ink: #fff4cb;
+  --exits-gap: clamp(1.1rem, 2.86vw, 4rem);
+  --exits-side: clamp(1rem, 4.8vw, 5.7rem);
+  --exits-size: 1rem;
+  --exits-weight: 400;
+  --app-size: 46px;
+}
+.front {
+  background: #091832;
+  isolation: isolate;
+  font-size: clamp(1.0625rem, 1.28vw, 1.28rem);
+  line-height: 1.52;
+}
+.front .world {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.lit .front .world {
+  visibility: visible;
+}
+.front :where(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.23em;
+  color: var(--link);
+}
+.front :where(a, button):hover {
+  text-decoration-thickness: 2px;
+}
+.front :is(ul, ol) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.front .live,
+.picture {
+  display: none;
+}
+:is(.lit, .developing) .front .live {
+  display: block;
+}
+.front header[data-stop] {
+  display: grid;
+  min-height: 100svh;
+  grid-template-rows: auto minmax(8rem, 1fr) auto;
+  color: #fff7d5;
+  --link: currentColor;
+  --focus: #ffd267;
+}
+.menu {
+  background: linear-gradient(#051531f7 0%, #061732d4 76%, transparent);
+  --menu-foot: 1.1rem;
+}
+.dawn h1 {
+  padding: 0.34em 5vw;
+  align-content: center;
+  text-align: center;
+  text-transform: uppercase;
+  font: 400 clamp(2.9rem, min(11vw, 18svh), 12rem)/1.08 var(--head);
+  text-wrap: balance;
+}
+.lit .dawn h1 {
+  color: transparent;
+}
+.introduction {
+  text-align: center;
+  background: linear-gradient(transparent, #06132dec 2.2rem, #06142e);
+  padding: 2.6rem 5vw clamp(0.7rem, 3.6svh, 3rem);
+  font: 400 clamp(1.13rem, 1.54vw, 1.65rem)/1.45 var(--head);
+  text-wrap: balance;
+  --aside-ink: #ffdc88;
+  --aside-mark: #ffc460;
+  --aside-side: auto;
+  --aside-gap: 0.48rem;
+}
+.introduction p:first-child {
+  max-width: 46em;
+  margin-inline: auto;
+}
+p.aside:has(button[data-tap]) {
+  width: fit-content;
+}
+.introduction p.aside {
+  margin-inline: auto;
+}
+.front [data-tap] {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-style: dotted;
+}
+.front [data-tap]:hover {
+  text-decoration-style: solid;
+}
+.station {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 1rem var(--gutter);
+  justify-items: center;
+}
+:is(.lit, .developing) .station {
+  min-height: 100svh;
+  grid-template-columns: minmax(0, 1fr) clamp(22rem, 42vw, 42rem);
+  padding: 0;
+  align-items: stretch;
+  justify-items: stretch;
+}
+:is(.lit, .developing) .picture {
+  display: block;
+}
+.caption {
+  align-content: center;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 52rem;
+  background: linear-gradient(99deg, #eee2c9 0, #f9f1df 1.7rem, #fff9ec);
+  padding: 3.9rem clamp(1.35rem, 3.55vw, 4rem);
+}
+.caption::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.73rem;
+  background:
+    repeating-linear-gradient(117deg, #142646 0 2px, transparent 2px 8px) left/5.6rem 100% no-repeat,
+    linear-gradient(98deg, #ffd153, #ff8a33 60%, #ea4a25);
+}
+.caption h2 {
+  font: 400 clamp(1.7rem, 3.5vw, 3.6rem)/1.14 var(--head);
+  letter-spacing: -0.035em;
+  margin: 0.13em 0 0.4em;
+}
+.workshop h2 {
+  font-size: clamp(1.53rem, 2.6vw, 2.85rem);
+}
+.caption p + p {
+  margin-top: 0.49em;
+}
+.caption p.aside {
+  --aside-gap: 0;
+  margin-bottom: 0.6rem;
+}
+.front .catalogue {
+  margin-block: 1.22rem 0.84rem;
+}
+.catalogue li {
+  border-top: 1px solid var(--line);
+}
+.catalogue a {
+  display: block;
+  padding: 0.69em 0 0.76em;
+  font-weight: 600;
+  line-height: 1.37;
+}
+.catalogue span {
+  display: block;
+  margin-top: 0.27em;
+  font-size: max(0.86em, 0.93rem);
+  font-weight: 400;
+  color: #554d43;
+}
+.front .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.24rem 1.5rem;
+  margin-top: 0.65rem;
+}
+.front .more {
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+.front .actions :is(a, button) {
+  font-weight: 600;
+  color: var(--link);
+}
+.caption .apps {
+  position: relative;
+  border-block: 1px solid #bb9d7a;
+  margin-top: 1em;
+  padding: 1em 0 0.59em;
+}
+.app h3 {
+  font: 400 clamp(1.28rem, 1.7vw, 1.62rem)/1.35 var(--head);
+  margin-bottom: 0.36em;
+}
+.app a {
+  margin-top: 0.21em;
+  font-weight: 600;
+}
+.caption .one-by-one .app h3 {
+  padding-right: 7.1rem;
+  min-height: 2.25rem;
+  align-content: center;
+}
+.caption .one-by-one > .apps-nav {
+  position: absolute;
+  inset: 0.76em 0 auto auto;
+  margin: 0;
+  gap: 0.58rem;
+}
+.caption .apps .apps-nav .dot {
+  display: none;
+}
+.caption .apps .apps-nav [data-step] {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid #982f0b;
+  color: #842907;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  .front .menu {
+    background: #091b38ee;
+  }
+  .introduction {
+    padding-inline: 6vw;
+    padding-bottom: 1rem;
+  }
+  :is(.lit, .developing) .front .station {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    padding: 0;
+  }
+  .picture {
+    height: min(93vw, 44svh);
+  }
+  .caption {
+    padding: 1.7rem 6.1vw 2rem;
+    background: linear-gradient(#eee2c9, #fff9ec 2rem);
+    max-width: none;
+    align-content: start;
+  }
+  .front .actions {
+    gap: 0.16rem 1.18rem;
+  }
+  .caption p.aside {
+    margin-bottom: 0.23rem;
+  }
+  .front .catalogue {
+    margin-block: 0.92rem 0.5rem;
+  }
+}
+@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+  .introduction {
+    font-size: 1rem;
+    padding: 0.78rem 4vw 0.21rem;
+    background: #081731ed;
+    line-height: 1.23;
+    --aside-gap: 0;
+    --aside-size: 0.93rem;
+  }
+  .front .menu {
+    background: #071934ed;
+  }
+  .front header[data-stop] {
+    grid-template-rows: auto minmax(6.5rem, 1fr) auto;
+  }
+  .introduction .aside {
+    margin-top: 0;
+  }
+  .front .caption {
+    padding: 1.24rem 5vw 1.4rem;
+  }
+  .picture {
+    height: 62svh;
+  }
+}
+.inner {
+  font-size: clamp(1.09rem, 1.39vw, 1.4rem);
+}
+.inner .mast {
+  border-bottom: 1px solid #bf8e53;
+}
+.inner .year {
+  color: #80320e;
+}
+.inner .frieze {
+  height: clamp(6.8rem, 14vw, 13.7rem);
+  width: 100%;
+  background: #091a34;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  .front .menu {
+    background: linear-gradient(#06142afa, #07122fd9 77%, #06142f88);
+  }
+}
+.menu {
+  position: relative;
+}
+.menu::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 1.85rem;
+  background: linear-gradient(#06142f88, transparent);
+  pointer-events: none;
+}
+@media (min-width: 47.501rem) and (min-aspect-ratio: 82/100) and (min-height: 32.01rem) {
+  .menu::after {
+    display: none;
+  }
+}
