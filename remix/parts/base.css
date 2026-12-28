@@ -372,6 +372,35 @@ border: 2px solid currentColor;
 .apps > .apps-nav > .dot[aria-current]::before {
 background: currentColor;
 }
+
+
+
+@media (forced-colors: active) {
+.apps > .apps-nav > button {
+
+forced-color-adjust: none !important;
+-webkit-tap-highlight-color: transparent !important;
+color: ButtonText !important;
+background: ButtonFace !important;
+}
+.apps > .apps-nav > button:focus-visible {
+outline: 3px solid Highlight !important;
+outline-offset: -3px !important;
+}
+.apps > .apps-nav > .dot::before,
+.apps > .apps-nav svg {
+opacity: 1 !important;
+}
+.apps > .apps-nav > .dot::before {
+forced-color-adjust: none;
+border: 2px solid ButtonText !important;
+box-shadow: none !important;
+background: ButtonFace !important;
+}
+.apps > .apps-nav > .dot[aria-current]::before {
+background: ButtonText !important;
+}
+}
 @media (pointer: coarse) {
 .apps {
 --app-size: 2.75rem;
@@ -446,6 +475,32 @@ mask: var(--aside-icon) center / contain no-repeat;
 }
 .aside.aside.aside.look::before {
 --aside-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='2.9'/%3E%3C/svg%3E");
+}
+
+
+.front p.aside:has(> button[data-tap])::before {
+top: 50%;
+translate: 0 -50%;
+pointer-events: none;
+}
+.front p.aside > button[data-tap] {
+display: block;
+padding: 0;
+min-height: 44px;
+margin: 0;
+text-align: inherit;
+text-wrap: inherit;
+font: inherit;
+letter-spacing: inherit;
+text-transform: inherit;
+color: inherit;
+background: none;
+border: 0;
+cursor: pointer;
+}
+.front p.aside > button[data-tap]:focus-visible {
+outline: 2px solid currentColor;
+outline-offset: 2px;
 }
 
 
@@ -526,6 +581,8 @@ gap: 0 1.3rem;
 #first-view .first-links a {
 display: inline-flex;
 align-items: center;
+justify-content: center;
+min-width: 44px;
 padding: 0.2rem 0;
 color: inherit;
 min-height: 44px;

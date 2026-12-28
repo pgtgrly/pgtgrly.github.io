@@ -456,7 +456,6 @@ w.pre.push(()=>{
 look.lens.exposure=1;
 });
 if(band)return yield*strip(w);
-const big=w.soft&&!FULL?0.61:w.phone?0.76:1;
 const A=TALL?9.8/14.7:1.6,
 pan=(id,A,o={})=>{
 const[x,y,H]=P0[id],
@@ -494,6 +493,18 @@ sizing=setTimeout(chalk,60,w);
 yield-1;
 yield'open';
 
+yield*paintGallery(w,A);
+},
+};
+
+
+
+function*paintGallery(w,A){
+const{
+panels:[a,b,c],
+fly,
+}=w;
+const big=w.soft&&!FULL?0.61:w.phone?0.76:1;
 
 const S=yield*still(w,{tall:TALL}),
 one=yield*paintIt(w,a,S,{
@@ -648,8 +659,7 @@ yield r.value;
 }
 w.easel.finish();
 gone(S.scene);
-},
-};
+}
 
 function chalk(w){
 const h=$('.hero h1'),

@@ -1,0 +1,122 @@
+---
+layout: null
+sitemap: false
+look: {"name": "orangery", "first_ink": "#163e2f", "title": "Orangery", "says": "Walk through a painted glasshouse. Wake the bees, water the trees and watch the last rain clear.", "theme_color": "#fbf4de", "name_first": true, "og_alt": "Pranav Garg in green flowering type under an arch of glass, with sunlit oranges and a bumblebee.", "pair": 116, "type": ["playfair-display.woff2", "source-sans-3.woff2"], "apps": "grow", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/orangery/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/palette.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/greenhouse.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/botany.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/pollinators.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/canopy.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/lettering.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/espalier.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/nursery.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/gardeners.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/topiary.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/garland.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/harvest.js">
+<link rel="modulepreload" href="/remix/worlds/orangery/rain.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#tree">Skip to the words</a>
+{% include remix/exits.html %}
+<canvas class="world light" aria-hidden="true"></canvas>
+<header class="arbour stop" data-stop="name">
+  <nav aria-label="Site" class="ledge">
+    <span aria-hidden="true"></span>
+    <a href="/remix/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="welcome">
+    <p class="leading">{{ t.bio }}</p>
+    <p class="live aside"><button type="button" data-tap>Tap the branches to wake the bees.</button></p>
+  </div>
+</header>
+<main>
+  <section id="tree" class="bay tree stop" data-stop="talks" aria-labelledby="talks">
+    <div class="picture" data-view></div>
+    <div class="label">
+      <h2 id="talks">Talks</h2>
+      <p class="live aside"><button type="button" data-tap>Tap the espalier to trim a shoot.</button></p>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ol class="cuttings">{% for k in talks %}
+        <li><a href="{{ k.link }}">{{ k.short }}<span>{{ k.event }}, {{ k.place }}</span></a></li>
+      {% endfor %}</ol>
+    </div>
+  </section>
+
+  <section class="bay nursery stop" data-stop="studio" aria-labelledby="studio">
+    <div class="picture" data-view></div>
+    <div class="label">
+      <div class="potting">
+        <h2 id="studio">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <div class="tools">
+          <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+          <button type="button" data-water class="live">Water the tree</button>
+        </div>
+      </div>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app" data-petal="{{ game.motion | escape }}">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+    </div>
+  </section>
+
+  <section class="bay harvest stop" data-stop="writing" aria-labelledby="writing">
+    <div class="picture" data-view></div>
+    <div class="label">
+      <div class="folio">
+        <h2 id="writing">Writing</h2>
+        <a class="more" href="/remix/blog/">{{ t.say.posts }}</a>
+      </div>
+      <p class="live aside"><button type="button" data-tap>Tap an orange to send it rolling.</button></p>
+      <ol class="cuttings">{% for p in remix_posts limit: 5 %}
+        <li><a href="{{ p.url }}">{{ p.title }}<span>{{ p.date | date: "%d %B %Y" }}</span></a></li>
+      {% endfor %}</ol>
+    </div>
+  </section>
+</main>
+<footer class="bay rain stop" data-stop="end" aria-labelledby="find">
+  <div class="picture" data-view></div>
+  <div class="label">
+    <h2 id="find">Find me</h2>
+    <p class="live aside"><button type="button" data-tap>Tap to clear the wet glass.</button></p>
+    <ul class="ways">
+      {% for k in t.links %}<li><a href="{{ k.url }}">{{ k.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <div class="ways">
+      {% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
+      <a href="#top">Back to the bees</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/orangery/scene.js"></script>
+</body>
+</html>

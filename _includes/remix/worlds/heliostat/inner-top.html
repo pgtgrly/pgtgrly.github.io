@@ -1,0 +1,40 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<svg class="frieze" viewBox="-1500 -118 3000 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop stop-color="#173861"/><stop offset=".48" stop-color="#b87e94"/><stop offset=".78" stop-color="#ff9863"/><stop offset="1" stop-color="#ffc47f"/>
+    </linearGradient>
+    <radialGradient id="disc">
+      <stop stop-color="#fff7bf"/><stop offset=".31" stop-color="#fff6c1"/><stop offset=".33" stop-color="#ffbc6e" stop-opacity=".81"/><stop offset="1" stop-color="#ff7051" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="foil" x2=".13" y2="1">
+      <stop stop-color="#1e4971"/><stop offset=".38" stop-color="#8bd9ff"/><stop offset=".72" stop-color="#fff9db"/><stop offset=".86" stop-color="#ffca7c"/><stop offset="1" stop-color="#663449"/>
+    </linearGradient>
+    <pattern id="mirrors" width="89" height="63" patternUnits="userSpaceOnUse">
+      <path d="M44 28V63" fill="none" stroke="#ce8b59" stroke-width="6"/>
+      <path d="M20 4H64L82 23 64 42H20L4 23Z" stroke="#f2c778" fill="url(#foil)" stroke-width="2"/>
+      <path d="M43 4V42M4 23H82" stroke="#254365"/>
+    </pattern>
+    <g id="receiver" stroke-linecap="round">
+      <path d="M-26 113L0 -29 28 113M0 99V-74" stroke="#081b38" stroke-width="8" fill="none"/>
+      <circle cy="-17" r="49" fill="#142947" stroke="#ffb960" stroke-width="5"/>
+      <circle cy="-17" r="39" fill="url(#foil)" stroke="#fff5dd" stroke-width="9" stroke-dasharray="2 11"/>
+      <path d="M-29 -17H29M0 -46V12" stroke="#2a304a" stroke-width="3"/>
+      <circle cy="-17" r="13" fill="#fff6bd" stroke="#de7c32" stroke-width="4"/>
+    </g>
+    <path id="gull" d="M-21 0Q-8 -3 0 8Q8 -3 21 0Q9 1 0 13Q-10 1 -21 0" fill="#0a2846"/>
+  </defs>
+  <path fill="url(#dawn)" d="M-1500 -118H1500V118H-1500Z"/>
+  <circle cx="52" cy="-29" r="179" fill="url(#disc)"/>
+  <circle cx="52" cy="-29" r="73" fill="none" stroke="#fffbd4" opacity=".53"/>
+  <path fill="#a4534a" d="M-1500 -62L-815 -38 -626 16 -512 9 -378 31 -241 -34 -125 34 -23 3 106 32 287 -26 353 1 527 -14 578 11 762 -75 1008 29 1500 -50V118H-1500Z"/>
+  <path fill="#4f3854" d="M-1500 -11L-853 55 -646 -43 -514 23 -468 -32 -366 -64 -294 2 -146 31 -12 67 82 59 177 32 231 9 285 17 354 -55 396 -47 467 34 580 2 784 35 987 -72 1500 16V118H-1500Z"/>
+  <path fill="#132643" d="M-1500 41L-938 -2 -628 32 -396 -17 -238 37 -116 62 83 81 182 60 214 32 254 25 302 39 365 -11 484 63 672 -19 914 33 1500 -43V118H-1500Z"/>
+  <use href="#receiver" transform="translate(-162 -17)"/>
+  <use href="#receiver" transform="translate(-588 23) scale(.68)"/>
+  <use href="#receiver" transform="translate(507 14) scale(.89)"/>
+  <path fill="url(#mirrors)" d="M-1500 67H1500V118H-1500Z"/>
+  <use href="#gull" transform="translate(164 -65) rotate(-10)"/>
+  <use href="#gull" transform="translate(220 -53) scale(.78) rotate(12)"/>
+  <use href="#gull" transform="translate(193 -30) scale(.54)"/>
+</svg>

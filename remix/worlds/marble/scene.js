@@ -33,9 +33,10 @@ import{beams}from'./stops/beams.js';
 import{funnel}from'./stops/funnel.js';
 import{lift}from'./stops/lift.js';
 import{crew}from'./crew/crew.js';
-import{shoot}from'./view/camera.js';
+import{shoot,PAGE}from'./view/camera.js';
+import{bookmark}from'/remix/parts/reader.js';
 import{signs}from'./view/signs.js';
-import{controls,floorAt,tap}from'./play.js';
+import{controls,floorAt,tap,platePosition}from'./play.js';
 await loaded;
 
 const HOURS=[
@@ -160,20 +161,36 @@ if(Math.round(u)!==mood)sound.mood((mood=Math.round(u)));
 const later=stations(w,k);
 later.next();
 
-plan.at=(u)=>{
+plan.at=(u,raw)=>{
+
+
+if(raw!==u)return u+(w.over?.[u]?Math.min(PAGE,Math.max(0,raw-u)):0);
 const i=Math.floor(u),
 f=u-i;
 if(w.over?.[i]&&f<0.5)
-return i+(f<=0.28?Math.min(0.14,f):0.14+0.36*((f-0.28)/0.22)**2);
+return i+(f<=0.28?Math.min(PAGE,f):PAGE+(0.5-PAGE)*((f-0.28)/0.22)**2);
 return dwell(Math.min(u,5),0.255);
 };
 w.acts.push(passing(w));
-signs(w);
-controls(w);
 yield 1;
 yield'open';
 yield*later;
 yield 99;
+},
+unfold(w){
+if(w.band)return;
+const restore=bookmark();
+document.documentElement.classList.add('js');
+return()=>{
+
+
+signs(w);
+controls(w);
+restore((index,stop,control)=>{
+const sign=control?.closest('.sign');
+scrollTo({top:platePosition(w,index,sign?.dataset.spot==='hung'),behavior:'instant'});
+});
+};
 },
 camera:shoot,
 focus:(w,u,d)=>w.focus??d,

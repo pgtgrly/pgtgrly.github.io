@@ -2,7 +2,7 @@
 
 
 import{apps}from'./apps.js';
-import{bookmark}from'./reader.js';
+import{afterTurn,bookmark}from'./reader.js';
 
 const DENSITY=2,
 MAX_PIXELS=3400000,
@@ -16,7 +16,9 @@ export function journey(plan){
 const canvas=document.querySelector('canvas.world');
 const stops=[...document.querySelectorAll('[data-stop]')];
 if(!canvas||!stops.length)return;
-const c=canvas.getContext('2d',{alpha:false});
+
+
+const c=plan.gl??canvas.getContext('2d',{alpha:false});
 if(!c)return;
 const steps=plan.settle??20;
 const held=query.has('u');
@@ -56,8 +58,41 @@ wake();
 let last,
 animation=0,
 pending=null,
-needsLayout=false;
+needsLayout=false,
+lost=false;
 
+
+
+
+let idle,
+delay,
+prepared=-1;
+const anticipate=
+plan.prepare&&!held&&!navigator.connection?.saveData&&!(navigator.deviceMemory<=2);
+function cancel(){
+clearTimeout(delay);
+if(idle!==undefined){
+cancelIdleCallback(idle);
+idle=undefined;
+}
+}
+function ahead(){
+if(!anticipate)return;
+cancel();
+if(lost||document.hidden)return;
+delay=setTimeout(()=>{
+const i=s.i;
+if(s.u!==i||prepared===i||i+1>=stops.length||document.hidden||lost)return;
+const prepare=()=>{
+idle=undefined;
+if(document.hidden||lost||s.u!==i||where()!==i)return;
+prepared=i;
+plan.prepare(s,i+1);
+};
+if(window.requestIdleCallback)idle=requestIdleCallback(prepare);
+else prepare();
+},420);
+}
 function layout(){
 const bottom=Math.max(0,root.scrollHeight-innerHeight);
 const tops=stops.map((el)=>Math.max(0,el.getBoundingClientRect().top+scrollY));
@@ -90,12 +125,18 @@ return i+(s.calm?Math.round(k):smooth(clamp((k-0.16)/0.68)));
 }
 return s.frames.length-1;
 }
+
+
+let reading;
 function position(u){
+reading=scrollY;
 s.u=clamp(u,stops.length-1);
 s.i=Math.round(s.u);
 s.name=s.frame(s.i).name;
 }
 function paint(){
+if(lost)return;
+if(plan.gl)return plan.draw(s,held||s.calm);
 c.setTransform(s.sharp,0,0,s.sharp,0,0);
 c.save();
 plan.draw(s);
@@ -110,7 +151,26 @@ for(let i=0;i<n;i++)step(DT);
 plan.still?.(s);
 paint();
 }
+function turn(previous){
+
+
+const i=Math.max(
+0,
+previous.findLastIndex((f)=>f.top<=reading),
+);
+const old=previous[i],
+here=s.frames[i];
+const travelling=reading>old.end&&previous[i+1];
+const from=travelling?old.end:old.top;
+const to=travelling?previous[i+1].top:old.end;
+const start=travelling?here.end:here.top;
+const end=travelling?s.frames[i+1].top:here.end;
+const fraction=to>from?clamp((reading-from)/(to-from)):0;
+const top=afterTurn(start+fraction*(end-start),stops[s.i],s.frames[s.i]);
+scrollTo({top,behavior:'instant'});
+}
 function measure(first=false){
+if(lost)return false;
 if(!first&&document.hidden){
 needsLayout=true;
 return;
@@ -123,6 +183,7 @@ s.narrow=W<760||H>W*1.22;
 const previous=s.frames;
 layout();
 if(first)restore();
+else if(!held&&previous&&W!==s.W)turn(previous);
 if(!held)position(where());
 const sharp=Math.min(
 plan.density??DENSITY,
@@ -141,7 +202,11 @@ return r.top===q.top&&r.end===q.end&&r.w===q.w&&r.h===q.h&&r.x===q.x&&r.y===q.y;
 })
 )
 return true;
-if(!first)paint();
+prepared=-1;
+if(!first){
+paint();
+ahead();
+}
 return true;
 }
 function photo(u,warm=4){
@@ -155,8 +220,12 @@ settle(warm);
 }
 function animate(now){
 animation=0;
-if(document.hidden||held)return;
+if(lost||document.hidden||held)return;
+const before=s.u;
 position(where());
+
+
+if(s.calm&&plan.fixed&&pending==null&&before===s.u)return;
 if(pending!=null){
 const count=pending;
 pending=null;
@@ -171,7 +240,7 @@ paint();
 }
 function wake(){
 last=0;
-if(!held&&!animation&&!document.hidden)animation=requestAnimationFrame(animate);
+if(!lost&&!held&&!animation&&!document.hidden)animation=requestAnimationFrame(animate);
 }
 
 
@@ -190,10 +259,12 @@ window.photograph=photo;
 document.title+=' ready';
 }else{
 if(!s.calm)wake();
+ahead();
 addEventListener(
 'scroll',
 ()=>{
 if(s.calm)wake();
+ahead();
 },
 {passive:true},
 );
@@ -204,29 +275,68 @@ wake();
 }
 document.addEventListener('visibilitychange',()=>{
 if(document.hidden){
+cancel();
+plan.draw.cancel?.();
 cancelAnimationFrame(animation);
 animation=0;
 }else{
 if(needsLayout)measure();
 wake();
+ahead();
 }
 });
 const observer=new ResizeObserver(()=>measure());
 for(const el of[canvas,...stops])observer.observe(el);
 addEventListener('resize',()=>measure());
-if(plan.tap)
-addEventListener('click',(e)=>{
-if(
-e.defaultPrevented||
-e.target.closest('a,button,summary,input,select,textarea,label')||
-getSelection()?.toString()
-)
-return;
-const index=stops.indexOf(e.target.closest('[data-stop]'));
-s.act(()=>plan.tap(s,e.clientX,e.clientY,index<0?s.i:index));
+if(plan.gl){
+
+
+canvas.addEventListener(
+'webglcontextlost',
+()=>{
+lost=true;
+cancel();
+plan.draw.cancel?.();
+cancelAnimationFrame(animation);
+observer.disconnect();
+root.classList.remove('lit','drawn');
+},
+{once:true},
+);
+}
+if(plan.tap){
+
+
+addEventListener('focusin',(e)=>{
+if(held||lost||!e.target.matches('button[data-tap]:focus-visible'))return;
+const i=stops.indexOf(e.target.closest('[data-stop]'));
+if(i<0)return;
+const f=s.frame(i);
+const r=e.target.getBoundingClientRect();
+const from=r.bottom+6-innerHeight,
+to=r.top-6;
+const y=f.top-s.scroll;
+if(from<=0&&to>=0&&y+f.y-f.h/2>=0&&y+f.y+f.h/2<=innerHeight)return;
+const move=Math.max(from,Math.min(to,y));
+if(Math.abs(move)>1)scrollBy({top:move,behavior:'instant'});
 });
+addEventListener('click',(e)=>{
+if(lost||e.defaultPrevented)return;
+const index=stops.indexOf(e.target.closest('[data-stop]'));
+const at=index<0?s.i:index;
+
+if(e.target.closest('button[data-tap]')){
+const f=s.frame(at);
+s.act(()=>plan.tap(s,f.x,f.top+f.y-s.scroll,at));
+return;
+}
+if(e.target.closest('a,button,summary,input,select,textarea,label')||getSelection()?.toString())
+return;
+s.act(()=>plan.tap(s,e.clientX,e.clientY,at));
+});
+}
 apps.on(({was,d})=>{
-if(!was)return;
+if(!was||lost)return;
 s.act(()=>plan.change?.(s,d));
 });
 return s;

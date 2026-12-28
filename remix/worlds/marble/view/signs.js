@@ -6,7 +6,8 @@ import{smooth}from'/remix/parts/kit/shape.js';
 import{BRAND}from'/remix/parts/kit/studio.js';
 import{BACK}from'../run/lay.js';
 import{BRASS,ICE,NAVY}from'../shared.js';
-import{frameOf}from'./camera.js';
+import{readingApp}from'/remix/parts/reader.js';
+import{frameOf,PAGE}from'./camera.js';
 
 
 const PLATE={
@@ -83,13 +84,25 @@ if(k===4)return{x:1,y:M.bars[0].y+M.bars[0].h/2+1.2,z,ay:0.5};
 if(k===2){
 const front=1.82;
 const y=f.y+((c[1]-6.35-f.y)*f.ppu(0))/f.ppu(front);
-return{x:0,y,z:front,ay:-0.5};
+return{x:f.x,y,z:front,ay:-0.5};
 }
 const down=k===1?8.2:7.4;
 return{x:0,y:c[1]-down,z,ay:-0.5};
 }
 const side=c[0]>0?-1:1;
-if(k===2)return{x:side*7.1,y:c[1]+6.9,z,ay:-0.5};
+if(k===2){
+const front=1.82,
+pixels=f.ppu(front),
+left=Math.max(9,(w.W/2-s.el.offsetWidth)/2),
+top=Math.max(62,(w.H-w.studioHeight-1.05*pixels)/2);
+return{
+x:f.x+(left-w.W/2)/pixels,
+y:f.y+(w.H/2-top)/pixels,
+z:front,
+ax:0.5,
+ay:-0.5,
+};
+}
 return{x:side*(k===4?8.2:7.1),y:c[1]+(k===4?3.6:0),z};
 }
 
@@ -140,11 +153,13 @@ s.W=s.w*s.s;
 s.H=s.h*s.s;
 if(up)p.y=up.y-up.H/2-(f.tall?0.75:1.05);
 s.x=s.origin=p.x+(p.ax??0)*s.W;
-s.slide=f.tall&&s.k===2;
-s.y=p.y+(p.ay??0)*s.H;
+s.slide=s.k===2?(f.tall?1:-1):0;
+s.y=s.rest=p.y+(p.ay??0)*s.H;
 s.z=p.z;
 if(s.kind!=='none')build(s,up);
-const free=(w.H-(keys?innerHeight-keys.getBoundingClientRect().top:0))/f.ppu(p.z),
+
+const clear=keys&&(s.slide!==-1||keys.getBoundingClientRect().left<w.W*0.55);
+const free=(w.H-(clear?innerHeight-keys.getBoundingClientRect().top:6))/f.ppu(p.z),
 foot=f.y+w.H/f.ppu(p.z)/2-(s.y-s.H/2-0.35);
 const head=f.y-s.y-s.H/2+(w.H/2-116)/f.ppu(p.z);
 if(f.tall&&s.k>0)top[s.k]=Math.min(top[s.k]??Infinity,head);
@@ -158,9 +173,14 @@ over[i]-=lower[i];
 }
 };
 fit();
+w.onSize=(at)=>{
+fit();
 
 
-let size='';
+if(Math.abs(at-2)<0.18&&w.over[2]&&readingApp(false))return 2+PAGE;
+};
+
+
 const clip=new T.Matrix4();
 const lay=(s)=>{
 const e=clip.elements,
@@ -207,10 +227,6 @@ w.pre.push((dt=0)=>{
 const{cam}=w;
 cam.clearViewOffset();
 cam.updateMatrixWorld();
-if(size!==`${w.W} ${w.H}`){
-size=`${w.W} ${w.H}`;
-fit();
-}
 clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
 for(const s of list){
 
@@ -218,7 +234,13 @@ for(const s of list){
 if(s.slide){
 const was=s.x;
 const out=smooth(w.u<2?0.2:0.23,0.39,Math.abs(w.u-2));
-s.x=s.origin+out*(s.W/2+22);
+s.x=s.origin+s.slide*out*(s.W/2+22);
+const y=s.rest+(s.slide<0?w.lift:0);
+if(y!==s.y){
+s.box[1]+=y-s.y;
+s.box[4]+=y-s.y;
+s.y=s.group.position.y=y;
+}
 if(was!==s.x){
 s.group.position.x=s.x;
 s.box[0]+=s.x-was;

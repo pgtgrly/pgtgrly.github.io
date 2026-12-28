@@ -56,7 +56,8 @@ e.preventDefault();
 root.classList.remove('deep','lit');
 });
 if(still)root.classList.add('calm');
-const slimNow=()=>!inner&&(innerWidth<760||innerWidth<innerHeight*0.85),
+const sideways=matchMedia('(min-width: 520px) and (max-height: 600px) and (min-aspect-ratio: 6/5)'),
+slimNow=()=>!inner&&!sideways.matches&&(innerWidth<760||innerWidth<innerHeight*0.85),
 narrow0=slimNow();
 const P=room(),
 D=dark(),
@@ -127,6 +128,15 @@ T,
 );
 for(let i=1;i<N;i++)
 L[i].f=Math.min(76,Math.atan(Math.tan(L[i].f*T)*Math.max(1,(slim?0.44:1.55)/as))/T);
+
+if(sideways.matches){
+L[0].o[1]=0.222;
+L[0].f*=1.398;
+for(let i=1;i<N;i++){
+L[i].o[0]=Math.sign(L[i].o[0])*(W<675?0.52:0.43);
+L[i].f*=1.113;
+}
+}
 return L;
 };
 const VIEWS=()=>
@@ -1098,6 +1108,11 @@ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 gl.viewport(0,0,canvas.width,canvas.height);
 EDGE.use({uSee:flat,uPx:[1/flat.w,1/flat.h]});
 cover();
+captions();
+}
+
+
+function captions(){
 texts.forEach((x,i)=>{
 const o=
 1-
@@ -1106,13 +1121,13 @@ smooth(0.35,0.5,Math.abs(pos-i))-
 v=clamp(o).toFixed(2);
 if(x._o!==v){
 x._o=v;
-x.style.opacity=v;
-x.style.pointerEvents=v>0.5?'auto':'none';
+x.style.setProperty('--caption',v);
+x.style.setProperty('--hits',v>0.5?'auto':'none');
 }
 });
 }
 
-function step(dt,real=dt){
+function locate(real){
 if(inner)pos=to=only;
 else{
 const mid=scrollY+H*0.5;
@@ -1123,6 +1138,9 @@ to=i+(i<N-1?0.5*smooth(0.73,1,f):0)-(i>0?0.5*(1-smooth(0,0.23,f)):0);
 pos=pinned?to:still?Math.round(to):mix(pos,to,1-Math.exp(-real*10));
 if(Math.abs(pos-to)<4e-4)pos=to;
 }
+}
+function step(dt,real=dt){
+locate(real);
 if(!still||step.force)move(dt);
 else props();
 for(const c of C)
@@ -1195,6 +1213,10 @@ function wake(){
 if(active&&seen&&!document.hidden&&!nextFrame&&!pinned)nextFrame=requestAnimationFrame(tick);
 }
 function redraw(){
+if(!active&&!pinned&&!inner&&still&&root.classList.contains('deep')){
+locate(0);
+captions();
+}
 busy=true;
 wake();
 }
@@ -1418,7 +1440,8 @@ go(+q.get('u')||0);
 step(0);
 }else{
 step(0);
-pos=to;
+if(!still)pos=to;
+else captions();
 }
 if(pinned||still)
 onWhole=()=>{

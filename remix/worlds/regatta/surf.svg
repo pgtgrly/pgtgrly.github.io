@@ -1,0 +1,7 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 29">
+  <path fill="#112d47" d="M0 12 Q19-1 39 10 T78 12 Q96 0 117 12 T156 12 V29H0Z"/>
+  <path stroke="#ffc547" stroke-width="5" fill="none" d="M-1 10 Q19-4 39 8 T78 10 Q96-2 117 10 T157 10"/>
+  <path fill="#fdf3d7" d="M8 16 Q23 6 36 15 T66 18 Q53 27 35 19 T8 16M94 18Q100 13 107 18Q100 21 94 18Z"/>
+  <path stroke="#b5fbe5" fill="none" stroke-width="2" stroke-linecap="round" d="M58 8Q69 10 77 3 M124 6Q132 9 138 8"/>
+</svg>

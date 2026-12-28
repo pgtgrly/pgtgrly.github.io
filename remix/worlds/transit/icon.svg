@@ -1,0 +1,15 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+ <rect x="0" y="0" width="48" height="48" rx="9" fill="#151b34"/>
+ <defs><clipPath id="corners"><rect width="48" height="48" rx="9"/></clipPath></defs>
+ <g clip-path="url(#corners)">
+ <path d="M0 13 H11 Q14 13 14 9 V0 H10 Q8 10 0 10" fill="#ffb40f"/>
+ <path d="M7 38 H15 L21 44 H48 M32 0 V6 L46 20 H48" fill="none" stroke="#ed174c" stroke-width="4.2"/>
+ </g>
+ <g id="pg" fill="none" stroke="#fff5d9" stroke-width="4.8">
+   <path d="M8 36 V14 H15 C24 14 24 27 15 27 H8"/>
+   <path d="M40 20 Q39 14 33 14 Q26 14 26 25 Q26 36 33 36 Q38 36 40 33 V26 H33"/>
+ </g>
+ <circle cx="8" cy="36" r="3.4" fill="#ffb40f" stroke="#fff5d9" stroke-width="1.8"/>
+ <circle cx="40" cy="20" r="3.4" fill="#ed174c" stroke="#fff5d9" stroke-width="1.8"/>
+</svg>

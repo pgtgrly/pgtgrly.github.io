@@ -1,0 +1,119 @@
+---
+layout: null
+sitemap: false
+look: {"name": "regatta", "first_ink": "#112d47", "title": "Regatta", "says": "Ride the morning breeze from the first mark to a quiet harbour at sunset.", "theme_color": "#ffefd0", "name_first": true, "og_alt": "Pranav Garg’s name floats between two brightly rigged yachts on a turquoise racing course.", "pair": 108, "type": ["anybody.woff2", "figtree.woff2"], "apps": "swing", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/regatta/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/ink.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/lagoon.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/buoys.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/yachts.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/turn.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/keeper.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/broadside.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/sailors.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/silk.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/trims.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/chart.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/coast.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/point.js">
+<link rel="modulepreload" href="/remix/worlds/regatta/finish.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
+<body id="top" class="front">
+<a class="skip" href="#course">Skip to the course</a>
+{% include remix/exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="line stop" data-stop="name">
+  <nav class="dock" aria-label="Site">
+    <a href="/remix/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="start">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap the water to catch a gust.</button></p>
+  </div>
+</header>
+<main id="course">
+  <section class="stop turn" data-stop="talks" aria-labelledby="talks">
+    <div data-view></div>
+    <div class="quay">
+      <h2 id="talks">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <p class="aside live"><button type="button" data-tap>Tap the tower to ring the bell.</button></p>
+      <ol class="course">
+        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b><span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      </ol>
+    </div>
+  </section>
+  <section class="stop broadside" data-stop="studio" aria-labelledby="studio">
+    <div data-view></div>
+    <div class="quay">
+      <div class="crew">
+        <h2 id="studio">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} <span class="pair">{{ cast_line }}</span></p>
+        <div class="call">
+          <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+          <button type="button" class="live" data-tack>Turn the sail</button>
+        </div>
+      </div>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app" data-colour="{{ game.motion }}">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop log" data-stop="writing" aria-labelledby="writing">
+    <div data-view></div>
+    <div class="quay">
+      <h2 id="writing">Writing</h2>
+      <div class="read">
+        <a href="/remix/blog/">{{ t.say.posts }}</a>
+        <p class="aside live"><button type="button" data-tap>Tap the compass to change course.</button></p>
+      </div>
+      <ul class="course">
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b><span>{{ q.date | date: "%d %b %Y" }}</span></a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+</main>
+<footer class="stop landfall" data-stop="end">
+  <div data-view></div>
+  <div class="cove">
+    <p class="aside live"><button type="button" data-tap>Tap a sail to bring the fleet home.</button></p>
+    <h2>Find me</h2>
+    <ul>
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <div class="leave">
+      {% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}
+      <a href="#top">Back to the start</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/regatta/scene.js"></script>
+</body>
+</html>

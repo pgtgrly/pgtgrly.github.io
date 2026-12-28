@@ -1,0 +1,13 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <defs><linearGradient id="shell" x1="0" y1="0" x2=".8" y2="1">
+ <stop stop-color="#c1f559"/><stop offset=".25" stop-color="#18cf90"/><stop offset=".51" stop-color="#0d646a"/><stop offset=".8" stop-color="#301e5d"/><stop offset="1" stop-color="#eab74c"/>
+ </linearGradient></defs>
+ <rect width="64" height="64" rx="12" fill="#1d1124"/>
+ <path d="M31 13Q24 3 9 13L15 8Q22 2 31 5Q42 2 52 8L57 13Q42 3 33 13Z" fill="#ffe68f"/>
+ <path fill="url(#shell)" stroke="#db9e48" stroke-width="1.4" d="M31 13Q1 0 3 31Q5 57 30 60ZM33 13Q63 0 61 31Q59 57 34 60Z"/>
+ <g fill="#fff5c6" id="pg" stroke="#180e26" stroke-width="1" fill-rule="evenodd">
+ <path d="M5 16H19Q31 16 31 27Q31 37 19 37H15V44H18V49H5V44H7V21H5ZM15 22V31H18Q23 31 23 27Q23 22 18 22Z"/>
+ <path d="M58 15V28H52Q52 21 47 21Q41 21 41 32Q41 43 47 43Q49 43 51 42V37H46V31H61V37H59V46Q54 50 47 50Q33 50 33 32Q33 15 46 15Q50 15 53 18L54 15Z"/>
+ </g>
+</svg>

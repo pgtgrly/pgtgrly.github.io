@@ -1,0 +1,44 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386 118" fill="#112d47">
+  <defs>
+    <g id="clips">
+      <path d="M1-8V7M47-8V7" stroke="#112d47" stroke-width="4" stroke-linecap="round"/>
+      <path d="M0-2H48V3H0z" />
+      <path d="M4 2h39v2H4z" fill="#ffcf4a"/>
+    </g>
+    <path id="border" d="M0 1H48V48H0z" fill="none" stroke="#112d47" stroke-width="3"/>
+  </defs>
+  <g stroke="#112d47" fill="none" stroke-linecap="round">
+    <path d="M5 9Q193 77 381 9" stroke-width="6"/>
+    <path d="M5 9Q193 77 381 9" stroke-width="2.5" stroke-dasharray="6 5" stroke="#fff1d3"/>
+    <circle cx="7" cy="9" r="5" fill="#ffc446" stroke-width="3"/>
+    <circle cx="379" cy="9" r="5" fill="#ffc446" stroke-width="3"/>
+  </g>
+  <g transform="translate(25 22) rotate(15)">
+    <path fill="#fff7e6" d="M0 1H48V48H0z"/>
+    <path fill="#e6371c" d="M0 1H16V48H0z"/>
+    <path fill="#076e99" d="M32 1H48V48H32z"/>
+    <use href="#border"/><use href="#clips"/>
+  </g>
+  <g transform="translate(97 40) rotate(8)">
+    <path fill="#fff7e6" d="M0 1H48V48L24 35 0 48z"/>
+    <path fill="#076e99" d="M0 24H48V48L24 35 0 48z"/>
+    <path fill="none" stroke="#112d47" stroke-width="3" d="M0 1H48V48L24 35 0 48z"/>
+    <use href="#clips"/>
+  </g>
+  <g transform="translate(169 48)">
+    <path fill="#ffc216" d="M0 1H48V48H0z"/>
+    <path d="M24 1H48V25H24zM0 25H24V48H0z"/>
+    <use href="#border"/><use href="#clips"/>
+  </g>
+  <g transform="translate(241 47) rotate(-8)">
+    <path fill="#076e99" d="M0 1H48V48H0z"/>
+    <path fill="#ffc216" d="M0 1H24V48H0z"/>
+    <use href="#border"/><use href="#clips"/>
+  </g>
+  <g transform="translate(314 34) rotate(-15)">
+    <path fill="#fff7e6" d="M0 1H48V48H0z"/>
+    <path fill="#076e99" d="M11 12H37V37H11z"/>
+    <use href="#border"/><use href="#clips"/>
+  </g>
+</svg>

@@ -1,0 +1,56 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 224" fill="#122e48">
+  <defs>
+    <pattern id="cloth" width="5" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+      <path stroke="#fff1d3" stroke-opacity=".56" stroke-width="2" d="M0 0v4"/>
+    </pattern>
+    <path id="hull" d="M-89 0Q-42 6 86-8L47 12l-123 3Z"/>
+    <g id="wake">
+      <path fill="#087988" d="M-27 0h83q-20 10-36 5t-47-5Z"/>
+      <path stroke="#02394a" stroke-width="2" d="M-24 9h23M7 11h24"/>
+    </g>
+    <path id="gull" d="M-21 0Q-5-3 0 5 5-6 21-8 0 1 0 12-5 3-21 0Z"/>
+  </defs>
+  <circle cx="301" cy="87" r="74" fill="#ffc547"/>
+  <path fill="#f89433" d="M245 132h114a74 74 0 0 1-114 0Z"/>
+  <path fill="#fff1d3" d="M193 106h122v4H193zm62-16h39v4h-39zm72-13q8-11 14-9 14-15 31 0 13-4 19 9Z"/>
+  <g transform="translate(376 147) scale(.46) rotate(3)">
+    <path d="m-16-154 89 138-93 1Z"/>
+    <path fill="#cf2d23" d="m-25-131-42 125h43Z"/>
+    <path d="M-17-177-50-174-17-165"/>
+    <path stroke="#122e48" stroke-width="4" d="M-19-174V0"/>
+    <use href="#hull"/><use href="#wake" y="18"/>
+  </g>
+  <path d="M253 183q47-23 99-9t107-4q-31 24-65 17l-31 2q-72-18-84 1Z" fill="#009495"/>
+  <use href="#gull" transform="translate(396 34) rotate(9)"/>
+  <use href="#gull" transform="translate(364 43) scale(.6)"/>
+  <use href="#gull" transform="translate(80 85) scale(.7) rotate(-7)"/>
+  <g transform="translate(192 174) rotate(-8)">
+    <path d="M-26-149Q-4-150 28-158l-14 10 16 7-56 6Z" fill="#cf2d23"/>
+    <path stroke="#122e48" stroke-width="4.5" d="M-28-169V1"/>
+    <path stroke="#122e48" stroke-width="2" fill="none" d="M-105-1-28-153 115-16"/>
+    <path d="M-21-130Q91-80 121-26-14-2-25-13q11-76 4-117Z" fill="#cf2d23"/>
+    <path d="M-22-93q34 12 96 44l-86-19Z" fill="#ffc547"/>
+    <path d="M-23-18q73-16 102-63 49 41 42 55-80 18-145 14Z" fill="url(#cloth)"/>
+    <path d="M-35-141Q-48-39-60-19l-77 5q-4-82 102-127" fill="#016883"/>
+    <path d="M-39-118q-95 59-95 71l-3 33 56-4q-2-60 42-100Z" fill="#63dfc9"/>
+    <path d="m-36-145-19 108-25 4q9-61 44-112Z" fill="#fff1d3"/>
+    <path d="M-109-66q13-22 50-42-19 8-50 42Z"/>
+    <path d="m-59 2 11-18h54L22-2Z"/>
+    <path stroke="#fff1d3" stroke-width="5" stroke-dasharray="9 4" d="M-45-8h54"/>
+    <use href="#hull" transform="scale(1.65 1.75)"/>
+    <path fill="#ffc547" d="M-131 6Q-7 11 123-6 86 12-125 16Z"/>
+    <circle cx="-85" cy="-15" r="6"/>
+    <path d="m-97-15 6-6h17v4h-24Zm0 19q6-19 17-14l14 12" fill="#cf2d23"/>
+  </g>
+  <path fill="#15b9b4" d="M14 197q41-17 99-8 53 9 132-10l81 4-53 10Q88 217 14 197Z"/>
+  <path fill="#07647b" d="M0 186q45-9 76-2l51 5-76 1Zm162 1q58-7 110-9l53-20-31 17-77 17Z"/>
+  <use href="#wake" x="107" y="206"/><use href="#wake" x="337" y="195"/>
+  <path stroke="#122e48" stroke-width="2" d="M191 206h56m11-3h11m6-3h24M32 198h38m349-16h31"/>
+  <g transform="translate(49 166) rotate(9)">
+    <path d="M-15 4-7-29h14l8 33Z" fill="#cf2d23"/>
+    <path fill="#fff1d3" d="m-13-5 3-10h20l3 10Z"/>
+    <path d="M-12-30-8-36H8l5 6ZM-21 4h42v5h-42Z"/>
+    <path d="M-2-33v-23l-21 7 21 4"/>
+  </g>
+</svg>

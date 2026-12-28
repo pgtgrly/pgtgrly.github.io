@@ -2,7 +2,7 @@
 
 import{Swabs}from'./swabs.js';
 import*as T from'/remix/parts/kit/three.min.js';
-import{mesh,sheet,join,painted,geo,at,ball}from'/remix/parts/kit/geo.js';
+import{Many,sheet,join,painted,at,ball}from'/remix/parts/kit/geo.js';
 import{clamp,mix,smooth,TAU}from'/remix/parts/kit/shape.js';
 import{GLSL}from'/remix/parts/kit/look.js';
 
@@ -233,8 +233,9 @@ z+=0.05*Math.max(0,1-q*q)*(Math.abs(Math.sin(u*Math.PI))*1.5-0.6);
 }
 return z;
 }
-const GOLD=()=>
-painted({
+function goldLeaf(plain=false){
+const mat=painted({
+vert:'vM=vec3(aM.x,1.,aM.y);',
 key:'gold',
 uniforms:{uT:U.uT},
 head:
@@ -243,49 +244,14 @@ WINDOW+
 'float hh(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.7)))*43758.5);}float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1)),f.x),f.y),f.z);}',
 frag:'float w0=nn(vWp*2.3)*.6+nn(vWp*9.)*.4,w1=nn(vWp*24.);float rub=smoothstep(.56,.80,w0+.25*vM.z)*.8,dirt2=smoothstep(.62,.30,vM.z)*.85;diffuseColor.rgb*=.82+.36*w1;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.062,.026),rub*.55);pm=mix(pm,.15,rub*.6);pr=mix(pr+.12*w1,.62,rub);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.026,.012),dirt2);pm*=1.-dirt2*.9;pr=mix(pr,.9,dirt2);diffuseColor.rgb*=.80+.50*pane(vWp.xy,uT);glowC=vec3(0.);',
 });
-let gold=null;
-export function frame(w,h,{W=1.3,fine=0.036,plain=false,shell=true}={}){
-const L=[],
-n=58,
-put=(P,C,M,x,y,z,t)=>{
-P.push(x,y,z);
-const c=plain?[0.62,0.4,0.13]:[1.0,0.68,0.25];
-C.push(...c);
-const base=prof(t),
-k=clamp(0.55+(z/W-base)*3.2+(t>0.24&&t<0.44?-0.22:0));
-M.push(0.3,1,k);
-};
-for(let s=0;s<4;s++){
-const len=s%2?h:w,
-off=s%2?w/2:h/2,
-nx=Math.max(8,Math.round((len+W*2)/fine)),
-P=[],
-C=[],
-M=[],
-I=[];
-for(let j=0;j<=n;j++){
-const t=(j/n)*1.02,
-o=t*W;
-for(let i=0;i<=nx;i++){
-const a=((i/nx)*2-1)*(len/2+o),
-z=relief(a,t,W,plain)*W,
-y=off+o;
-const[X,Y]=s===0?[a,y]:s===1?[y,-a]:s===2?[-a,-y]:[-y,a];
-put(P,C,M,X,Y,z,t);
+mat.vertexColors=false;
+if(plain)mat.color.setRGB(0.62,0.4,0.13);
+else mat.color.setRGB(1,0.68,0.25);
+return mat;
 }
-}
-for(let j=0;j<n;j++)
-for(let i=0;i<nx;i++){
-const a=j*(nx+1)+i,
-b=a+nx+1;
-I.push(a,a+1,b,a+1,b+1,b);
-}
-const g=geo(P,null,I);
-g.setAttribute('color',new T.BufferAttribute(new Float32Array(C),3));
-g.setAttribute('aM',new T.BufferAttribute(new Float32Array(M),3));
-L.push(g);
-}
-const boss=(x,y,rz,s)=>{
+let gold,bronze,carving;
+
+function scallop(){
 const out=[];
 {
 const n=21;
@@ -327,29 +293,89 @@ v>0.999
 }),
 );
 out.push(at(ball(0.3,22,14),0,-0.75,0.5));
+
 const g=join(out),
 p=g.attributes.position,
-C=new Float32Array(p.count*3),
-M=new Float32Array(p.count*3);
+m=new Float32Array(p.count*2);
 for(let i=0;i<p.count;i++){
-C.set([1,0.68,0.25],i*3);
-M.set([0.28,1,clamp(0.3+p.getZ(i)*0.75)],i*3);
+m[2*i]=0.28;
+m[2*i+1]=clamp(0.3+p.getZ(i)*0.75);
 }
-g.setAttribute('color',new T.BufferAttribute(C,3));
-g.setAttribute('aM',new T.BufferAttribute(M,3));
-return at(g,x,y,W*0.12,0,0,rz,s);
-};
+g.setIndex(new T.BufferAttribute(new Uint16Array(g.index.array),1));
+g.deleteAttribute('uv');
+g.setAttribute('aM',new T.BufferAttribute(m,2));
+return g;
+}
+
+
+
+export function frame(w,h,{W=1.3,fine=0.036,plain=false,shell=true}={}){
+const group=new T.Group(),
+n=58;
+gold||=goldLeaf();
+const material=plain?(bronze||=goldLeaf(true)):gold;
+for(let s=0;s<2;s++){
+const len=s?h:w,
+off=s?w/2:h/2,
+nx=Math.max(8,Math.round((len+W*2)/fine)),
+count=(n+1)*(nx+1),
+P=new Float32Array(3*count),
+M=new Float32Array(2*count),
+I=new(count>65535?Uint32Array:Uint16Array)(n*nx*6);
+let v=0,
+f=0;
+for(let j=0;j<=n;j++){
+const t=(j/n)*1.02,
+o=t*W,
+base=prof(t),
+y=off+o;
+for(let i=0;i<=nx;i++){
+const a=((i/nx)*2-1)*(len/2+o),
+z=relief(a,t,W,plain)*W;
+P[3*v]=s?y:a;
+P[3*v+1]=s?-a:y;
+P[3*v+2]=z;
+M[2*v]=0.3;
+M[2*v+1]=clamp(0.55+(z/W-base)*3.2+(t>0.24&&t<0.44?-0.22:0));
+if(i<nx&&j<n){
+const b=v+nx+1;
+I[f++]=v;
+I[f++]=v+1;
+I[f++]=b;
+I[f++]=v+1;
+I[f++]=b+1;
+I[f++]=b;
+}
+v++;
+}
+}
+const g=new T.BufferGeometry();
+g.setAttribute('position',new T.BufferAttribute(P,3));
+g.setAttribute('aM',new T.BufferAttribute(M,2));
+g.setIndex(new T.BufferAttribute(I,1));
+g.computeVertexNormals();
+const rails=new Many(g,material,2);
+rails.put(0,0,0);
+rails.put(0,0,0,0,0,Math.PI);
+rails.mesh.frustumCulled=true;
+group.add(rails.mesh);
+}
 if(shell){
 const X=w/2+W*0.52,
 Y=h/2+W*0.52,
-k=W*0.82;
-L.push(
-boss(X,Y,-Math.PI/4,k),
-boss(-X,Y,Math.PI/4,k),
-boss(X,-Y,-Math.PI*0.75,k),
-boss(-X,-Y,Math.PI*0.75,k),
-);
-if(shell>1)L.push(boss(0,Y+W*0.22,0,k*0.9),boss(0,-Y-W*0.22,Math.PI,k*0.9));
+k=W*0.82,
+shells=new Many((carving||=scallop()),gold,shell>1?6:4),
+boss=(x,y,rz,s)=>shells.put(x,y,W*0.12,0,0,rz,s);
+boss(X,Y,-Math.PI/4,k);
+boss(-X,Y,Math.PI/4,k);
+boss(X,-Y,-Math.PI*0.75,k);
+boss(-X,-Y,Math.PI*0.75,k);
+if(shell>1){
+boss(0,Y+W*0.22,0,k*0.9);
+boss(0,-Y-W*0.22,Math.PI,k*0.9);
 }
-return mesh(join(L),(gold||=GOLD()));
+shells.mesh.frustumCulled=true;
+group.add(shells.mesh);
+}
+return group;
 }

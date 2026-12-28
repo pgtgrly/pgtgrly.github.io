@@ -1,0 +1,65 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 236">
+  <defs>
+    <linearGradient id="leaf" x1="0" x2=".2" y1=".2" y2="1">
+      <stop stop-color="#abc557"/><stop offset=".46" stop-color="#598437"/>
+      <stop offset=".53" stop-color="#427337"/><stop offset="1" stop-color="#164631"/>
+    </linearGradient>
+    <radialGradient id="peel" cx=".26" cy=".2" r=".87">
+      <stop stop-color="#ffe769"/><stop offset=".34" stop-color="#fac136"/>
+      <stop offset=".67" stop-color="#f4811c"/><stop offset=".93" stop-color="#d45213"/><stop offset="1" stop-color="#ee7d18"/>
+    </radialGradient>
+    <pattern id="dots" width="8" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="2" cy="2" r=".84" fill="#ae4c16"/>
+      <circle cx="6" cy="6.5" r=".76" fill="#fffdcd"/>
+    </pattern>
+    <g id="pip">
+      <path d="M0 0C26-31 65-21 100 1 55-2 53 50 0 0Z" fill="url(#leaf)"/>
+      <path d="M0 0Q53-9 96 0M27-3 42-16M45-3 62-12M62-3 72-8M17-2 36 17M39-3 54 11M60-3 68 4" stroke="#ebe8a0" stroke-opacity=".73" stroke-width="1" fill="none"/>
+    </g>
+    <g id="tangerine">
+      <circle r="54" fill="url(#peel)"/>
+      <circle r="53" fill="url(#dots)" opacity=".55"/>
+      <path d="M-44-21Q-36-38-21-40M-43-12l1-5" stroke="#ffefb6" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M-5-45q12-5 24 8 2-8-2-13l15 3-8-7-16-3-13 6 8-1Z" fill="#45722d"/>
+      <path d="m13-52 8-14" stroke="#6e6a1f" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <path id="petal" d="M-2 4Q-21-23-4-29 14-35 9-16L3 3Z" fill="#fff" stroke="#c9b381" stroke-width=".94"/>
+    <g id="bud">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(72)"/>
+      <use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/>
+      <use href="#petal" transform="rotate(288)"/>
+      <circle r="8.5" fill="#f6bb33"/>
+      <circle r="11" fill="none" stroke="#b07113" stroke-width="3" stroke-dasharray="2,4"/>
+      <circle r="4.8" fill="#779939"/>
+    </g>
+  </defs>
+  <path fill="#6d6827" d="M366 17Q290 63 203 70L105 44l64 29Q121 93 56 139q78-40 117-54l44-22c-44 49-45 78-48 97l25-58 30-33 42-4c40 6 76 57 76 57L301 66l64-31Z"/>
+  <use href="#pip" transform="translate(269 58) rotate(-29) scale(.93)"/>
+  <use href="#pip" transform="translate(239 63) rotate(-145) scale(.85)"/>
+  <use href="#pip" transform="translate(273 60) rotate(30)"/>
+  <use href="#pip" transform="translate(218 73) rotate(64) scale(.93)"/>
+  <use href="#pip" transform="translate(251 61) rotate(87) scale(1.62)"/>
+  <use href="#pip" transform="translate(296 122) rotate(63) scale(.87)"/>
+  <use href="#tangerine" transform="translate(277 120) rotate(-22)"/>
+  <use href="#pip" transform="translate(165 80) rotate(-141)"/>
+  <use href="#pip" transform="translate(165 70) rotate(-100) scale(.62)"/>
+  <use href="#pip" transform="translate(166 78) rotate(181)"/>
+  <use href="#pip" transform="translate(180 107) rotate(136) scale(1.4)"/>
+  <use href="#pip" transform="translate(111 109) rotate(125)"/>
+  <use href="#pip" transform="translate(109 110) rotate(165) scale(1.11)"/>
+  <use href="#tangerine" transform="translate(158 164) rotate(6) scale(1.17)"/>
+  <use href="#pip" transform="translate(203 74) rotate(18) scale(.84)"/>
+  <use href="#bud" transform="translate(185 80) scale(.84)"/>
+  <use href="#bud" transform="translate(202 113) rotate(25)"/>
+  <use href="#bud" transform="translate(92 116) scale(.66)"/>
+  <g transform="translate(45 75) rotate(24)">
+    <path d="M8 3Q15-20 20-5L14 4" stroke="#273821" stroke-width="1.3" fill="none"/>
+    <ellipse ry="7.2" rx="13" fill="#201d14"/>
+    <path d="M-5-6V6M2-7V7" stroke="#eca524" stroke-width="4"/>
+    <path d="M0 1C4-21-5-24-12-20Q-19-11 0 1M0 0Q-20-18-26-9-30-1-4 3Z" stroke="#b9b497" fill="#fafff5" opacity=".86"/>
+    <path d="M6 5 11 12M1 4v8" stroke="#211d15" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

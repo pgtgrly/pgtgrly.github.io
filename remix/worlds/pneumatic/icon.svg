@@ -1,0 +1,17 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="enamel" x2=".24" y2="1">
+      <stop stop-color="#14625f"/>
+      <stop offset="1" stop-color="#082735"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".16" y2="1">
+      <stop stop-color="#fff9ca"/>
+      <stop offset=".49" stop-color="#ffd579"/>
+      <stop offset="1" stop-color="#ec934c"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#enamel)" stroke="#142531" stroke-width="2" d="M9 1h46v4h5v5h3v44h-3v5h-5v4H9v-4H4v-5H1V10h3V5h5Z"/>
+  <path fill="#efa551" d="M8 10V7h15l3-3h12l3 3h15v3zm0 44v3h15l3 3h12l3-3h15v-3Z"/>
+  <path id="pg" fill="url(#brass)" fill-rule="evenodd" d="M6 14h13q12 0 12 12.5Q31 39 19 39h-5v11H6Zm8 7v11h5q5 0 5-5.5T19 21Zm45 3h-8q-1-4-5-4t-5 5v14q0 5 5 5t5-5v-4h-6v-6h14v10q0 12-13 12T33 39V25q0-12 13-12 12 0 13 11Z"/>
+</svg>

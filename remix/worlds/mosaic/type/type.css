@@ -1,0 +1,17 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+@font-face {
+font-family: 'Marcellus';
+src: url('/remix/worlds/mosaic/type/marcellus-400.woff2') format('woff2');
+font-weight: 100 900;
+font-style: normal;
+font-display: swap;
+size-adjust: 97%;
+}
+@font-face {
+font-family: 'EB Garamond';
+src: url('/remix/worlds/mosaic/type/eb-garamond.woff2') format('woff2');
+font-weight: 400 800;
+font-style: normal;
+font-display: swap;
+}

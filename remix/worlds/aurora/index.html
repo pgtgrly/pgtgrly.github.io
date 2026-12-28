@@ -1,0 +1,124 @@
+---
+layout: null
+sitemap: false
+look: {"name": "aurora", "first_ink": "#edfcff", "title": "Aurora", "says": "A night on the fjord beneath the northern lights. Call a whale, chart the stars and turn the lighthouse beam.", "theme_color": "#07132d", "name_first": true, "pair": 114, "type": ["tenor-sans-400.woff2", "manrope.woff2"], "apps": "melt", "music": "alone", "og_alt": "The name Pranav Garg in ice above a moonlit fjord. The northern lights shine over a village and ripple in the water."}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/aurora/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/compass.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/fjord.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/night.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/lights.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/range.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/granite.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/water.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/village.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/frost.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/pod.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/breach.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/stellar.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/ice.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/wintergear.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/journal.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/ermine.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/beacon.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/basalt.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/lightkeeper.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#land">Skip to the words</a>
+{% include remix/exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop dusk" data-stop="name">
+  <nav aria-label="Site">
+    <a href="/remix/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="water">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-light="name">Chase the lights</button></p>
+  </div>
+</header>
+<main id="land">
+  <section class="stop shore" data-stop="talks" aria-labelledby="talks">
+    <div class="lookout" data-view></div>
+    <div class="print">
+      <div class="headline">
+        <h2 id="talks">Talks</h2>
+        <p class="aside live"><button type="button" data-light="talks">Call the whales</button></p>
+      </div>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="log">
+        {% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }} <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop shore" data-stop="studio" aria-labelledby="studio">
+    <div class="lookout" data-view></div>
+    <div class="print">
+      <h2 id="studio">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }}</p>
+      <div class="course">
+        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <p class="aside live"><button type="button" data-light="studio">Spark a star</button></p>
+      </div>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app">
+        <h3>{% if game.mark and game.mark != empty %}<svg class="polar" aria-hidden="true" viewBox="-14 -14 128 128" fill-rule="evenodd" stroke-linejoin="round"><path d="{{ game.mark | escape }}" fill="#7fedd8" stroke="#d6fdff" stroke-width="3"/><path d="M4 62L7 76L21 79L7 82L4 96L1 82L-13 79L1 76ZM94 -11L97 4L112 7L97 10L94 25L91 10L76 7L91 4Z" fill="#ffdc90"/></svg>{% endif %}{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+    </div>
+  </section>
+  <section class="stop shore" data-stop="writing" aria-labelledby="writing">
+    <div class="lookout" data-view></div>
+    <div class="print">
+      <div class="headline">
+        <h2 id="writing">Writing</h2>
+        <p class="aside live"><button type="button" data-light="writing">Turn a page</button></p>
+      </div>
+      <ol class="log">
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+      </ol>
+      <div class="course">
+        <a href="/remix/blog/">{{ t.say.posts }}</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="stop shore" data-stop="end">
+  <div class="lookout" data-view></div>
+  <div class="print">
+    <div class="headline">
+      <h2>Find me</h2>
+      <p class="aside live"><button type="button" data-light="end">Signal the shore</button></p>
+    </div>
+    <ul class="course links">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+    </ul>
+    <p class="course onward">{% for e in ways_out %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}<a href="#top">Back to the lights</a></p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/aurora/scene.js"></script>
+</body>
+</html>

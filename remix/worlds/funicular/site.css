@@ -1,0 +1,721 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+.front header[data-stop] {
+grid-template-columns: minmax(0, 1fr);
+}
+.front .menu {
+display: flex;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 0 min(3vw, 1.4rem);
+padding: var(--menu-top, 1.1rem) var(--exits-side, 4vw) var(--menu-foot, 0.48rem);
+}
+.front .menu nav,
+.front .menu .exits.exits.exits {
+position: static;
+display: flex;
+align-items: stretch;
+justify-content: center;
+gap: min(var(--exits-gap, 2rem), 5vw);
+font: var(--exits-weight, 500) min(var(--exits-size, 1rem), 7.25vw) / 1.26 var(--exits-face, var(--body));
+max-width: 100%;
+width: auto;
+color: var(--exits-ink, inherit);
+margin: 0;
+}
+.front .menu :is(nav, .exits.exits.exits) :is(a, button) {
+padding: 0.2em 0;
+display: flex;
+justify-content: center;
+text-align: center;
+align-items: center;
+text-wrap: balance;
+overflow-wrap: normal;
+min-height: 46px;
+min-width: min(44px, 27vw);
+font: inherit;
+color: inherit;
+}
+.front .menu :is(a, button):hover {
+text-decoration-thickness: 2px;
+}
+.front .menu :is(a, button):focus-visible {
+outline-color: currentColor;
+}
+.front [data-stop] :where(p, h1, h2, h3, li, div) {
+min-width: 0;
+overflow-wrap: anywhere;
+}
+.front .app {
+max-width: 100%;
+}
+.front .apps {
+--app-w: 0;
+}
+.front .apps .app > a {
+max-width: 100%;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+.front .menu {
+justify-content: center;
+padding: 0.49rem 0 0.34rem;
+}
+.front .menu nav,
+.front .menu .exits.exits.exits {
+flex-basis: 100%;
+gap: min(var(--exits-gap, 2rem), 4.8vw);
+}
+}
+@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+.front .menu {
+justify-content: space-between;
+gap: 0;
+padding: 0.29rem 3vw 0.18rem;
+}
+.front .menu nav,
+.front .menu .exits.exits.exits {
+flex-basis: auto;
+gap: min(var(--exits-gap, 2rem), 2.42vw);
+}
+}
+
+
+.front .stop .apps.one-by-one {
+container-type: inline-size;
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+}
+@container (width < 15.6rem) {
+.front .stop .apps.one-by-one .apps-nav {
+position: static;
+grid-row: 1;
+justify-content: flex-start;
+flex-wrap: nowrap;
+gap: 0.54rem;
+margin: 0 0 0.56rem;
+}
+.front .stop .apps.one-by-one .apps-nav .dot {
+display: none;
+}
+.front .stop .apps.one-by-one .app h3 {
+min-height: 0;
+padding: 0;
+margin: 0 0 0.29em;
+}
+}
+@media (forced-colors: active) {
+.lit .front h1[data-view] {
+forced-color-adjust: none;
+color: transparent;
+}
+}
+@media print {
+.front :is(.world, .skip, .live, button, .apps-nav, [data-view]:not(h1)),
+.front::before,
+.front::after,
+.front [data-stop] ::before,
+.front [data-stop] ::after {
+display: none !important;
+}
+.front,
+.front [data-stop],
+.front [data-stop] :is(div, h1, h2, h3, ul, ol, li, p, a) {
+width: auto !important;
+min-height: 0 !important;
+height: auto !important;
+max-width: none !important;
+margin: 0 !important;
+padding: 0 !important;
+position: static !important;
+inset: auto !important;
+text-align: left !important;
+overflow: visible !important;
+color: #111 !important;
+background: white !important;
+border: 0 !important;
+box-shadow: none !important;
+text-shadow: none !important;
+}
+.front .stop,
+.front .stop div:not(.apps-nav) {
+display: block !important;
+}
+.front .stop .apps-row > .app {
+visibility: visible !important;
+content-visibility: visible !important;
+break-inside: avoid;
+margin-block: 0.6em !important;
+}
+.front,
+.front .stop :is(p, span, li, a, div) {
+font:
+11pt/1.4 Georgia,
+serif !important;
+color: #111 !important;
+}
+.front .stop h1 {
+font:
+bold 22pt/1.3 Georgia,
+serif !important;
+}
+.front .stop h2 {
+font:
+bold 18pt/1.3 Georgia,
+serif !important;
+margin-top: 1em !important;
+}
+.front .stop h3 {
+font:
+bold 13pt/1.3 Georgia,
+serif !important;
+}
+.front .stop .menu {
+display: flex !important;
+gap: 1rem;
+}
+.front .stop a {
+display: inline !important;
+min-height: 0 !important;
+}
+.front .stop a > span {
+display: inline-block;
+margin-left: 0.28em;
+}
+.front .stop :is(h1, h2, h3) {
+break-after: avoid;
+}
+.front .stop li {
+break-inside: avoid;
+}
+}
+
+
+:root {
+--bg: #fff4d5;
+--ink: #102f42;
+--link: #9d281b;
+--body: 'Trebuchet MS', Avenir, system-ui, sans-serif;
+--head: 'Big Shoulders', Impact, 'Arial Narrow', sans-serif;
+--head-w: 850;
+--line: #c1ae81;
+--code-bg: #102d41;
+--code-ink: #fff1cd;
+--tint: #ecdcb2;
+--focus: #bc2e1b;
+--aside-ink: #6d4630;
+--aside-size: 0.95rem;
+--aside-gap: 1rem;
+--exits-side: 4.5vw;
+--exits-weight: 650;
+--exits-ink: #fff5d5;
+--exits-gap: clamp(1.4rem, 2.6vw, 3.2rem);
+--exits-size: 1rem;
+--edge: clamp(6px, 1vw, 14px);
+}
+html {
+scroll-padding-top: 0;
+}
+.front {
+background: #124260;
+color: var(--ink);
+font-size: clamp(1rem, 1.22vw, 1.21rem);
+line-height: 1.46;
+isolation: isolate;
+}
+.front .world {
+position: fixed;
+inset: 0;
+display: block;
+width: 100%;
+height: 100svh;
+z-index: -2;
+pointer-events: none;
+}
+.front::before {
+content: '';
+position: fixed;
+inset: 0;
+
+z-index: -1;
+pointer-events: none;
+box-shadow: inset 0 0 0 var(--edge) #ffedc4;
+}
+.front::after {
+content: '';
+position: fixed;
+inset: 0;
+pointer-events: none;
+z-index: 9;
+opacity: 0.2;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0H170V170H0Z' filter='url(%23n)' opacity='.74'/%3E%3C/svg%3E");
+}
+.front :is(ul, ol) {
+list-style: none;
+margin: 0;
+padding: 0;
+}
+.front p,
+.front h1,
+.front h2,
+.front h3 {
+margin: 0;
+}
+.front :is(p, li) {
+text-wrap: pretty;
+}
+.front a {
+color: var(--link);
+text-decoration-thickness: 0.07em;
+text-underline-offset: 0.17em;
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+min-width: 44px;
+font-weight: 670;
+}
+.front a:hover {
+color: #153554;
+}
+.front button {
+font: inherit;
+min-height: 44px;
+cursor: pointer;
+}
+.stop {
+position: relative;
+min-height: 100svh;
+}
+.poster {
+display: grid;
+grid-template-rows: auto 1fr auto;
+color: #fff5d6;
+}
+.poster h1 {
+font: 890 min(14.5vw, 25svh)/0.98 var(--head);
+letter-spacing: 0.018em;
+text-transform: uppercase;
+text-align: center;
+min-width: 0;
+padding: 0.2em 0;
+display: grid;
+place-content: center;
+}
+.lit .poster h1 {
+color: transparent;
+}
+.slope {
+text-align: center;
+padding: 1.6rem 1.6rem clamp(2rem, 4.3svh, 4rem);
+background: linear-gradient(
+transparent,
+#092d41e6 1.4rem,
+#092c42 82%,
+#092c42 calc(100% - var(--edge)),
+transparent calc(100% - var(--edge))
+)
+center / calc(100% - var(--edge) * 2) 100% no-repeat;
+--aside-ink: #ffd799;
+--aside-mark: #ffd799;
+--aside-side: auto;
+--aside-gap: 0.6rem;
+--aside-size: 1rem;
+}
+.slope p:first-child {
+text-wrap: balance;
+margin: auto;
+font-size: clamp(1.17rem, 1.55vw, 1.65rem);
+font-weight: 570;
+line-height: 1.28;
+max-width: 64ch;
+}
+main .stop,
+footer.stop {
+display: grid;
+grid-template-columns: 4.8fr minmax(24rem, 4fr);
+align-items: center;
+padding: clamp(2.2rem, 6svh, 5rem) max(4vw, calc((100vw - 115rem) / 2));
+gap: 2.4vw;
+}
+.stop.carriage,
+.stop.summit {
+grid-template-columns: minmax(24rem, 4fr) 4.8fr;
+}
+:is(.carriage, .summit) .picture {
+order: 2;
+}
+.picture {
+height: 82svh;
+pointer-events: none;
+}
+.ticket {
+position: relative;
+color: #112e40;
+background-color: #fff0ca;
+background-image:
+linear-gradient(102deg, transparent 43%, #dbb87635 87%),
+repeating-linear-gradient(92deg, #fffaec08 0px, #fffaec26 1px, transparent 1px, transparent 4px);
+padding: clamp(2.1rem, 2.9vw, 4rem) clamp(1.85rem, 3vw, 4.5rem);
+border-block: 0.66rem solid #e45132;
+box-shadow:
+0 0.52rem 0 #0b263787,
+0 0.94rem 1.7rem #021d3250;
+}
+.ticket::before,
+.ticket::after {
+content: '';
+pointer-events: none;
+position: absolute;
+inset: 0.52rem;
+border: 1px solid #163c4a99;
+}
+.ticket::after {
+inset: 0.71rem;
+border-color: #163c4a5e;
+}
+.ticket h2,
+.ticket h3 {
+font: 860 clamp(3.2rem, 5vw, 5.65rem)/1 var(--head);
+text-transform: uppercase;
+letter-spacing: 0.006em;
+text-wrap: balance;
+overflow-wrap: anywhere;
+}
+.ticket h2 {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 0.35em;
+padding-bottom: 0.18em;
+border-bottom: 3px solid #1b3c49;
+margin-bottom: 0.26em;
+}
+.ticket h2::after {
+content: '';
+width: 1.25em;
+aspect-ratio: 1;
+flex: none;
+background: center/contain no-repeat
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23be4028'%3E%3Ccircle cx='40' cy='40' r='37' stroke-width='3'/%3E%3Ccircle cx='40' cy='40' r='31' stroke-dasharray='2 3' stroke-width='2'/%3E%3Cpath d='M16 55L38 20L46 34L51 30L65 55ZM31 32L35 37L40 32L46 46L51 38L58 43M22 60H58' stroke-linejoin='round' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
+transform: rotate(9deg);
+}
+.carriage h2 {
+font-size: clamp(2.2rem, 3vw, 4rem);
+overflow-wrap: normal;
+display: block;
+}
+.carriage h2::after {
+display: none;
+}
+.ticket h3 {
+font-size: clamp(1.75rem, 2.4vw, 3rem);
+}
+.ticket p + p {
+margin-top: 0.36rem;
+}
+.ticket .trains {
+margin-top: 0.7rem;
+border-top: 2px dotted #40616b8c;
+}
+.trains li {
+border-bottom: 1px solid #c9b58b;
+}
+.trains li a {
+display: block;
+padding: 0.62rem 0;
+line-height: 1.28;
+}
+.trains li span {
+display: block;
+font-size: max(0.852em, 0.91rem);
+font-weight: 570;
+color: #294c5b;
+margin-top: 0.24rem;
+text-decoration: none;
+}
+.trains + a {
+margin-top: 0.54rem;
+}
+.dispatch,
+.places,
+.ticket .places {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.2rem 1.2rem;
+margin-top: 0.58rem;
+}
+.ticket button {
+background: #193e4d;
+color: #fff2cd;
+padding: 0.48rem 0.84rem;
+border: 0;
+font-weight: 650;
+}
+.ticket button:hover {
+background: #943622;
+}
+.ticket .apps {
+margin-top: 0.86rem;
+border-top: 2px dashed #a29066;
+padding-top: 0.95rem;
+}
+.ticket .app {
+min-width: 0;
+}
+.ticket .app p {
+margin-top: 0.34rem;
+}
+
+.ticket .apps-nav {
+margin: 0.7rem auto 0;
+display: none;
+flex-wrap: wrap;
+justify-content: center;
+}
+.ticket .apps {
+--app-size: 46px;
+--app-dot: 10px;
+--app-w: 0;
+}
+.ticket .one-by-one .apps-nav {
+display: flex;
+}
+.ticket .apps-nav button {
+flex: none;
+width: 44px;
+height: 44px;
+color: var(--ink);
+}
+.ticket .apps-nav button[data-step] {
+background-color: var(--ink);
+color: var(--bg);
+border-radius: 50%;
+}
+.ticket .apps-nav button svg {
+width: 26px;
+height: 26px;
+}
+.ticket .apps-nav button[data-step]:hover {
+background-color: var(--link);
+}
+.ticket .apps-nav .dot:hover {
+color: var(--link);
+}
+.ticket .one-by-one .apps-nav:has(.dot:nth-child(7)) .dot {
+display: none;
+}
+.ticket .one-by-one .apps-nav:has(.dot:nth-child(7)) {
+gap: 1rem;
+justify-content: flex-start;
+}
+.summit .places + .places {
+border-top: 2px dashed #aa9161;
+padding-top: 0.5em;
+}
+.postbag .ticket {
+border-color: #176f7b;
+}
+.summit .ticket {
+border-color: #ecac34;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+.front {
+--exits-side: 0;
+--exits-gap: clamp(1.4rem, 6.25vw, 2rem);
+--exits-size: 0.96rem;
+}
+.poster h1 {
+align-content: start;
+font-size: 17vw;
+padding-top: 8svh;
+}
+.slope {
+padding: 1.45rem 1.2rem max(1.6rem, 4svh);
+}
+.slope p:first-child {
+max-width: 30ch;
+line-height: 1.3;
+}
+.front main .stop,
+.front footer.stop {
+display: flex;
+flex-direction: column;
+justify-content: center;
+gap: 0;
+align-items: stretch;
+padding: 1.25rem max(4.5vw, calc((100% - 35rem) / 2)) clamp(2rem, 5svh, 3rem);
+}
+.picture {
+height: clamp(15.25rem, min(86vw, 39svh), 32rem);
+flex: 0 0 auto;
+}
+:is(.carriage, .summit) .picture {
+order: 0;
+}
+.ticket {
+padding: 1.55rem 1.52rem;
+}
+.ticket h2 {
+font-size: clamp(2.6rem, 12vw, 4.6rem);
+}
+.carriage .ticket h2 {
+font-size: clamp(1.9rem, 8.2vw, 3.3rem);
+}
+.trains li a {
+padding: 0.57rem 0;
+}
+.front .slope {
+--aside-size: 0.94rem;
+}
+.ticket .apps-nav {
+margin-top: 0.1rem;
+}
+.front .dispatch {
+gap: 0.1rem 0.7rem;
+font-size: 0.94rem;
+}
+}
+@media (min-aspect-ratio: 13/10) and (max-height: 35rem) {
+.front {
+--exits-gap: 1.26rem;
+--exits-size: 0.94rem;
+--exits-side: 3.5vw;
+}
+.front .slope {
+padding: 0.9rem 1.4rem 0.91rem;
+--aside-size: 0.88rem;
+--aside-gap: 0.37rem;
+}
+.slope p:first-child {
+font-size: 1rem;
+max-width: none;
+}
+.poster h1 {
+font-size: 19vh;
+}
+}
+html:not(.js) :is(.world, .picture),
+html:not(.lit) .world {
+visibility: hidden;
+}
+html:not(.js) .world,
+html:not(.js) .picture {
+display: none;
+}
+html:not(.js) .poster {
+min-height: 34rem;
+}
+html:not(.js) main .stop,
+html:not(.js) footer.stop {
+display: block;
+min-height: 0;
+max-width: 51rem;
+margin: auto;
+padding-block: 1.75rem;
+}
+.inner .mast {
+background: linear-gradient(164deg, #164859, #0e3046);
+color: #fff1d3;
+border-bottom: 0.76rem solid #d3432b;
+}
+.inner .mast a {
+color: inherit;
+}
+.inner h1,
+.inner .year {
+letter-spacing: 0.025em;
+line-height: 1.04;
+text-transform: uppercase;
+font-weight: 850;
+}
+.inner .posts li + li {
+border-top: 1px solid #c7b181;
+}
+.inner .posts li {
+padding-block: 1rem;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+.front main .stop.carriage {
+padding-top: 0.65rem;
+}
+.carriage .picture {
+height: clamp(12.5rem, min(79vw, 34svh), 27rem);
+}
+.carriage .ticket {
+padding-top: 1.36rem;
+padding-bottom: 1.28rem;
+}
+.carriage .ticket h2 {
+font-size: clamp(1.58rem, 6.6vw, 2.75rem);
+letter-spacing: 0;
+}
+.carriage .ticket .one-by-one {
+position: relative;
+padding-top: 0.46rem;
+margin-top: 0.47rem;
+}
+.ticket .one-by-one h3 {
+font-size: 1.56rem;
+margin-right: 6.45rem;
+min-height: 44px;
+display: flex;
+align-items: center;
+}
+.ticket .one-by-one .apps-nav {
+position: absolute;
+right: 0;
+top: 0.46rem;
+gap: 9px;
+margin: 0;
+}
+.ticket .one-by-one .apps-nav .dot {
+display: none;
+}
+.ticket .app p {
+margin-top: 0.15rem;
+}
+}
+@media (max-width: 24rem), (max-height: 46rem) and (orientation: portrait) {
+.carriage .ticket {
+font-size: 0.965rem;
+line-height: 1.36;
+padding: 1.22rem 1.36rem;
+}
+.ticket .one-by-one h3 {
+font-size: 1.38rem;
+}
+.ticket .dispatch {
+font-size: 0.89rem;
+gap: 0.14rem 0.53rem;
+margin-top: 0.4rem;
+}
+.ticket .dispatch button {
+padding: 0.26rem 0.52rem;
+}
+.ticket .app p {
+margin-top: 0.15rem;
+}
+.ticket p + p {
+margin-top: 0.14rem;
+}
+}
+
+.inner {
+display: flex;
+flex-direction: column;
+}
+.inner .mast {
+order: -1;
+border-bottom: 0;
+}
+.inner .railway {
+display: block;
+width: 100%;
+height: clamp(6.8rem, 12vw, 12.5rem);
+border-bottom: 0.46rem solid #d3432b;
+}
+.front .ticket > p.aside:has(> button[data-tap]) {
+--aside-gap: 0;
+margin-bottom: clamp(0.62rem, 1.9svh, 1.28rem);
+}

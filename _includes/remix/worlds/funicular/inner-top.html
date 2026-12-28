@@ -1,0 +1,42 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<!-- A second printing in six inks. The article needs no drawing loop. -->
+<svg class="railway" aria-hidden="true" viewBox="-1600 0 3200 240" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ink" x2="0%" y2="100%">
+      <stop stop-color="#0d5777"/><stop offset=".53" stop-color="#63a9b0"/><stop offset="1" stop-color="#f3cc81"/>
+    </linearGradient>
+    <path id="pine" d="M0 0L-9 30L-4 27L-13 47L-6 43L-16 61L-10 59L-19 83L0 78L18 83L9 57L16 63L7 40L13 47L5 27L9 31Z"/>
+    <g id="bluff">
+      <path fill="#fef0c4" d="M-488 223L-321 149L-296 151L-238 105L-194 121L-119 77L-93 79L-61 44L-35 35L-9 0L18 -1L59 44L87 51L100 74L118 78L165 126L206 151L256 137L341 174L501 225Z"/>
+      <path fill="#387b90" d="M-327 175L-224 113L-205 122L-128 90L-297 188L-161 148L-95 95L-31 38L-75 92L-49 84L-106 142L-54 124L-197 208L-322 211ZM0 0L56 55L36 32L103 83L146 137L118 125L174 188L96 146L102 169L74 141L47 92L45 70L20 54L35 95L-30 161L17 91L-21 104L5 58L-8 72L14 42Z"/>
+      <path fill="#185675" d="M2 2L16 22L9 18L63 97L60 80L98 117L109 119L177 172L201 170L251 148L399 198L178 235L85 157L41 87L42 72L11 40ZM-4 28L-93 143L-69 130L-191 225L-265 203L-113 142L-126 162Z"/>
+    </g>
+  </defs>
+  <path fill="url(#ink)" d="M-1600 0H1600V240H-1600Z"/>
+  <circle cx="225" cy="92" r="74" fill="#fabc55" stroke="#ffe6a8" stroke-width="3"/>
+  <path fill="#fff0c6" opacity=".62" d="M-718 39h95q38-44 87-6q32-25 55 0l74 9zM132 71q46-6 69-5q39-22 72-7q20-13 48 3l126 11zM34 78H476V80H34Z"/>
+  <use href="#bluff" transform="translate(-685 22) scale(1.36 1)"/>
+  <use href="#bluff" transform="translate(854 0) scale(-1.8 1.4)"/>
+  <use href="#bluff" transform="translate(-280 108) scale(-.97 .75)"/>
+  <use href="#bluff" transform="translate(112 27) scale(1.07)"/>
+  <path fill="#32717a" d="M-1600 36Q-1050 137 -566 180T82 180Q422 111 612 132T1600 23V240H-1600Z"/>
+  <path fill="#103d54" d="M-1600 119Q-828 65 -446 166T251 198Q515 128 1600 70V240H-1600Z"/>
+  <g fill="#0b2d43">
+    {% for x in (-9..9) %}
+    <use href="#pine" transform="translate({{ x | times: 69 }} 193) scale(.77)"/>
+    {% endfor %}
+    <path d="M-1600 173L-450 218L-20 235L770 183L1600 200V240H-1600Z"/>
+  </g>
+  <g fill="none" stroke="#0c2c43">
+    <path d="M-1600 189L1600 -56" stroke-width="5"/><path d="M-1600 199L1600 -46" stroke-width="2"/>
+    <path d="M-166 73L-95 67M-118 70L-99 104H-153L-138 72L-92 108" stroke-width="7"/>
+    <circle cx="-147" cy="71" r="7" fill="#e9b055" stroke-width="4"/><circle cx="-105" cy="68" r="7" fill="#e9b055" stroke-width="4"/>
+    <path fill="#ca3820" stroke-width="5" d="M-203 110L-60 107L-43 113V189L-69 199H-194L-203 191Z"/>
+    <path fill="#8b2820" d="M-69 113H-43V189L-69 199Z"/>
+    <path stroke="#fbc559" stroke-width="4" d="M-202 163H-69L-43 161M-201 189H-69L-43 182"/>
+    <path fill="#113954" stroke="#ffe4b2" stroke-width="4" d="M-196 118H-170V156H-196ZM-165 118H-140V156H-165ZM-135 118H-109V156H-135ZM-104 118H-77V156H-104ZM-66 118H-49V154L-66 155Z"/>
+    <path stroke="#a1babe" stroke-width="3" d="M-177 123L-189 144M-112 134L-120 149M-84 122L-100 147M-64 141L-54 123"/>
+    <path stroke="#ffe3a0" stroke-width="7" d="M-207 111L-190 105L-60 104L-38 112H-209"/>
+    <circle cx="-130" cy="175" r="7" fill="#fdd177" stroke="#fff1c4" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,126 @@
+---
+layout: null
+sitemap: false
+look: {"name": "mosaic", "first_ink": "#fff1cf", "title": "Mosaic", "says": "A villa at the water’s edge. Wake the dolphins in a Roman pool, sound a shell and turn a shield of coloured glass.", "theme_color": "#11505a", "name_first": true, "pair": 117, "type": ["marcellus-400.woff2", "eb-garamond.woff2"], "apps": "iris", "music": "alone", "og_alt": "Two turquoise dolphins leap around the name Pranav Garg on a round mosaic in a sunlit pool."}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/mosaic/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/artisan.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/stones.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/bath.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/borders.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/refraction.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/olive.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/setting.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/current.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/ripples.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/fountain.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/dolphins.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/herald.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/frieze.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/games.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/masons.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/shield.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/vellum.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/clay.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/swallows.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/harbour.js">
+<link rel="modulepreload" href="/remix/worlds/mosaic/arches.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#stone">Skip to the words</a>
+{% include remix/exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop pool" data-stop="name">
+  <nav aria-label="Site">
+    <a href="/remix/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="inscription">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-water="name">Call the dolphins</button></p>
+  </div>
+</header>
+<main id="stone">
+  <section class="stop court" data-stop="talks" aria-labelledby="talks">
+    <div class="tesserae" data-view></div>
+    <div class="stele">
+      <div class="headline">
+        <h2 id="talks">Talks</h2>
+        <p class="aside live"><button type="button" data-water="talks">Sound the conch</button></p>
+      </div>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="records">
+        {% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}<span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop court" data-stop="studio" aria-labelledby="studio">
+    <div class="tesserae" data-view></div>
+    <div class="stele">
+      <h2 id="studio">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }}</p>
+      <div class="row">
+        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <p class="aside live"><button type="button" data-water="studio">Spin the shield</button></p>
+      </div>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app">
+        <h3>{% if game.mark and game.mark != empty %}<svg class="intaglio" aria-hidden="true" viewBox="-12 -12 124 124" fill-rule="evenodd" stroke-linejoin="round"><path d="{{ game.mark | escape }}" fill="#b54332" stroke="#a06d25" stroke-width="5" stroke-dasharray="7 2"/></svg>{% endif %}{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+    </div>
+  </section>
+  <section class="stop court" data-stop="writing" aria-labelledby="writing">
+    <div class="tesserae" data-view></div>
+    <div class="stele">
+      <div class="headline">
+        <h2 id="writing">Writing</h2>
+        <p class="aside live"><button type="button" data-water="writing">Pour the ink</button></p>
+      </div>
+      <ol class="records">
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}<span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+      </ol>
+      <div class="row">
+        <a href="/remix/blog/">{{ t.say.posts }}</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="stop court" data-stop="end">
+  <div class="tesserae" data-view></div>
+  <div class="stele">
+    <div class="headline">
+      <h2>Find me</h2>
+      <p class="aside live"><button type="button" data-water="end">Turn the sun</button></p>
+    </div>
+    <ul class="row links">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+    </ul>
+    <p class="row doors">{% for e in ways_out %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}<a href="#top">Back to the pool</a></p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/mosaic/scene.js"></script>
+</body>
+</html>
