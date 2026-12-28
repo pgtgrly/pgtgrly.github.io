@@ -222,6 +222,9 @@ export const reprint = () => {
 // turned: what to do once a list shows its next talks
 export const snug = (turned) => {
   unfold();
+  // As on a real page, the printed ink is at the selectable line's
+  // exact position. Sideways, the facing page uses its own text colour.
+  for (const el of sheets) el.toggleAttribute('data-painted', !beside());
   if (beside()) return;
   for (const el of document.querySelectorAll('.sheet-in')) {
     const parts = [...el.children],

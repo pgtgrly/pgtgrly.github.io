@@ -141,6 +141,16 @@ main:focus {
 .js .pr {
   opacity: 0;
 }
+.js.lit.flat .sheet-in[data-painted] .pr {
+  opacity: 1;
+  -webkit-text-fill-color: transparent;
+}
+.js.lit.flat .sheet-in[data-painted] :is(a, button) {
+  text-decoration: none;
+}
+.js.lit.flat .sheet-in[data-painted] .pr::selection {
+  background: #68bfff5e;
+}
 .js .sheet-in > * {
   position: absolute;
   bottom: 48px;

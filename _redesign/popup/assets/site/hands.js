@@ -108,7 +108,10 @@ document.addEventListener('click', (e) => {
     go(0);
   }
   if (!b) return;
-  const index = beside() ? sheets.indexOf(b.closest('.sheet-in')) : state.current;
+  // Keyboard activation or a tap while turning can arrive before the camera.
+  // Address the button's own spread even in a book with a single app.
+  const index = sheets.indexOf(b.closest('.sheet-in'));
+  if (index < 0) return;
   const p = build(index);
   p.used = true;
   if (b.dataset.do === 'pull' || b.dataset.do === 'wait')
