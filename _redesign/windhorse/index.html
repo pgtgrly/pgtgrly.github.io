@@ -32,7 +32,7 @@ layout: null
     <p class="more" data-bare><a href="/blog/">{{ t.say.posts }}</a></p>
   </section>
   <section class="stop s-studio" data-stop="studio" aria-labelledby="h-s">
-    <div class="studio" data-bare><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="live" data-do="bang" data-featured>Light the fuse</button>{% endif %}</p></div>
+    <div class="studio" data-bare><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if speller %}<button type="button" class="live" data-do="bang" data-speller>Light the fuse</button>{% endif %}</p></div>
     {% if game %}<div class="easel"></div><div class="games" data-bare>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
   </section>
 </main>

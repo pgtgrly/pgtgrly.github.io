@@ -120,19 +120,30 @@ export class Brush {
     this.clear();
   }
   #room(nv, ni) {
-    const old = this.bytes;
-    const oldIndex = this.index;
-    this.buffer = new ArrayBuffer(nv * STRIDE);
-    this.bytes = new Uint8Array(this.buffer);
-    this.f = new Float32Array(this.buffer);
-    this.s = new Int16Array(this.buffer);
-    this.us = new Uint16Array(this.buffer);
-    if (old) this.bytes.set(old);
+    // A new triangle need not move all the vertices, nor the reverse.
+    if (nv * STRIDE !== this.bytes?.length) {
+      const old = this.bytes;
+      this.buffer = new ArrayBuffer(nv * STRIDE);
+      this.bytes = new Uint8Array(this.buffer);
+      this.f = new Float32Array(this.buffer);
+      this.s = new Int16Array(this.buffer);
+      this.us = new Uint16Array(this.buffer);
+      if (old) this.bytes.set(old);
+    }
+    if (ni === this.index?.length) return;
+    const oldIndex = this.index,
+      oldSolid = this.solid;
     this.index = new Uint32Array(ni);
-    if (oldIndex) this.index.set(oldIndex);
-    const oldSolid = this.solid;
     this.solid = new Uint32Array(ni);
+    if (oldIndex) this.index.set(oldIndex);
     if (oldSolid) this.solid.set(oldSolid);
+  }
+  // Once a still sheet is on the card there is no need to keep the
+  // construction arrays with the place's animation callbacks.
+  release() {
+    this.f = this.s = this.us = this.bytes = this.buffer = null;
+    this.solid = this.index = null;
+    this.cut.clear();
   }
   clear() {
     this.nv = 0;
