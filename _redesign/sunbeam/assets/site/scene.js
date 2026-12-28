@@ -2,7 +2,7 @@
 // Puts the places together and wires the page to them: the apps, the fuse, the posts, the planets, and the next throw.
 import { stage } from './stage.js';
 import { loaded } from './faces.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 import { apps } from './apps.js';
 import { Sun } from './sun.js';
 import { Space } from './space.js';
@@ -24,8 +24,19 @@ const places = {
   world = await stage({ places, ways: WAYS, wide: WIDE });
 
 /* ---- the works ---- */
-apps.on(({ app, was }) => world.act(() => places.leaf.show(app, was)));
-document.querySelector('[data-bang]').addEventListener('click', () => world.act(() => places.leaf.bang()));
+const lever = document.querySelector('[data-bang]');
+const label = () => {
+  if (!lever) return;
+  lever.toggleAttribute('data-pattern', places.leaf.other);
+  lever.textContent = places.leaf.other ? 'Pull the lever' : 'Light the fuse';
+};
+label();
+apps.onFrame(({ app }) => {
+  places.leaf.show(app);
+  label();
+  if (world.still) world.run(1);
+});
+lever?.addEventListener('click', () => world.act(() => places.leaf.bang()));
 
 /* ---- a post wakes the cell it hangs on, a talk gets its applause ---- */
 const heed = (list, what) =>

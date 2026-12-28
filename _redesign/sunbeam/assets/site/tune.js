@@ -164,5 +164,10 @@ export const plan = {
     },
   },
   // what the visitor does, and what is heard then. The Sun, the planets and the cells ask for their own noises themselves
-  on: { app: 'pop', '[data-bang]': ['fuse', ['bang', { wait: 1.5 }]], '[data-throw]': 'throw' },
+  on: {
+    app: 'pop',
+    '[data-bang][data-pattern]': ['pop', ['pop', { wait: 0.1 }], ['pop', { wait: 0.2 }]],
+    '[data-bang]:not([data-pattern])': ['fuse', ['bang', { wait: 1.5 }]],
+    '[data-throw]': 'throw',
+  },
 };
