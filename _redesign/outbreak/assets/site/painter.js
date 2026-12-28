@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Paints the picture of an app out of windows. The inside is laid in rows, like tiles on a roof, spreading from the place where it caught it;
 // then a brighter pen goes round the edges.
-import { draw, loops } from './marks.js';
+import { draw, loops, outline } from './marks.js';
 import { ink } from './hues.js';
 import { clamp } from './kit/shape.js';
 
@@ -30,7 +30,7 @@ export class Painter {
   plan(app, box) {
     const [cx, cy, size] = box,
       n = Math.max(2, Math.round(size)),
-      key = app.mark + ' ' + app.motion + ' ' + box;
+      key = outline(app) + ' ' + app.motion + ' ' + box;
     if (this.kept.has(key)) return this.kept.get(key);
     const hue = { pour: 0.32, attract: 0.94, orbit: 0.56, pop: 0.04 }[app.motion] ?? 0.15;
     const x = this.plate;
