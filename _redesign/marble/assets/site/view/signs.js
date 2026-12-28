@@ -118,6 +118,14 @@ export function signs(w) {
       group: new T.Group(),
     })),
     keys = document.querySelector('.keys');
+  // A sign parked beside the rails must rejoin the printed page.
+  w.signal.addEventListener(
+    'abort',
+    () => {
+      for (const { el } of list) el.style.transform = '';
+    },
+    { once: true },
+  );
   for (const s of list) {
     if (s.kind === 'none') continue;
     w.boxes.push(s.box);
