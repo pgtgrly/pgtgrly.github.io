@@ -140,6 +140,7 @@ export class Machine {
   strike() {
     const { sway, pair, play } = this;
     this.hits += 1;
+    if (this.scene.state.token) this.arc = 0.91;
     sway.lean.by += 5.5;
     sway.nod.by -= 4;
     sway.jump.by += 5;
@@ -172,10 +173,29 @@ export class Machine {
   // ---- the app that is shown
   turn(app, side, sides) {
     this.app = app;
+    side = Math.max(0, side) % sides;
+    this.scene.hang(app, side);
+    this.pair.look = null;
+    this.pair.welcome = 1.45;
+    const { state } = this.scene;
+    state.token = app && !this.words(app)[1] ? side + 1 : 0;
+    state.pose.medallion = Boolean(state.token);
+    this.hits = this.blow = this.cools = 0;
+    this.hot = COLD;
+    this.arc = state.token ? 0.72 : 0;
     const goal = -(side / sides) * 2 * PI;
-    const now = this.lantern;
+    const now = this.turned.at;
     this.lantern = goal + Math.round((now - goal) / (2 * PI)) * 2 * PI;
     this.#spell(0);
+  }
+
+  // For still motion, turn the lantern and the six drums directly.
+  display() {
+    this.turned.at = this.lantern;
+    this.turned.by = 0;
+    this.scene.state.pose.lantern = this.lantern;
+    this.arc = 0;
+    this.drum.forEach((_, i) => (this.drum[i] = LETTERS.indexOf(this.said[i] ?? ' ')));
   }
 
   begin() {
@@ -312,7 +332,21 @@ export class Machine {
     this.cools = max(0, this.cools - dt);
     if (!this.cools && this.hits) this.hits = 0;
     this.hot = near(this.hot, this.cools > 0 ? COLD + this.hits * 0.8 : COLD, 1.1, dt);
-    pose.lantern = spring(this.turned, this.lantern, 1.1, 0.3, dt);
+    pose.lantern = spring(this.turned, this.lantern, 2.45, 0.64, dt);
+    this.arc = max(0, (this.arc || 0) - dt * 1.45);
+    const phase = this.show.time * 2.1,
+      motion = this.app?.motion;
+    pose.swivel =
+      this.arc * (motion === 'orbit' ? 2.25 : 0.75) +
+      (motion === 'pour'
+        ? 0.12 * sin(phase)
+        : motion === 'attract'
+          ? 0.15 * cos(phase * 0.62)
+          : 0.18 * sin(phase * 0.86));
+    if (pose.medallion) {
+      pose.bomb.jump += 0.1 * (1 + sin(phase)) + 0.34 * this.arc;
+      if (motion === 'pour') pose.bomb.nod += 0.18 * cos(phase);
+    }
     this.whirl = near(this.whirl, 0, 0.9, dt);
     this.spun += this.whirl * dt;
     pose.spinner =
@@ -383,6 +417,7 @@ export class Machine {
       guest: this.app?.guest === 'fizz',
     });
 
+    if (state.token) state.pose.guest.up = 0;
     state.lit = show.level;
     state.pops = show.pops;
     state.crack = this.hot * (0.9 + 0.1 * sin(show.time * 6.1) * sin(show.time * 2.3));

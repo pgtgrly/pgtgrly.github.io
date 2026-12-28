@@ -48,10 +48,10 @@ layout: null
       <p class="lede">{% for l in t.studio.line %}{{ l }} {% endfor %}</p>
       <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      {% if game_later %}<button class="strike" type="button" data-featured>Hit the bomb</button>{% endif %}{% endif %}
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="reel" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="reel-{{ forloop.index }}" x1="0" y1="0" x2="15%" y2="100%"><stop offset="0%" stop-color="#fffbdf"/><stop offset="33%" stop-color="#ffe981"/><stop offset="66%" stop-color="#e98421"/><stop offset="100%" stop-color="#ffd467"/></linearGradient></defs><path d="{{ game.mark | escape }}" fill="url(#reel-{{ forloop.index }})" stroke="#fff1bb" stroke-width="3"/><path d="M90 -5q0 12 12 12q-12 0 -12 12q0 -12 -12 -12q12 0 12 -12Z" fill="#fff4d1"/><path d="M0 30q0 8 8 8q-8 0 -8 8q0 -8 -8 -8q8 0 8 -8Z" fill="#ffe282"/></svg>{% endif %}{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+      <button class="strike" type="button">Hit the bomb</button>{% endif %}
     </div></div>
-    <p class="aside" data-tape="4">Three hits and it cracks.</p>
+    <p class="aside" data-tape="4">Three hits for two more balls.</p>
   </section>
 </main>
 <footer class="stop end" id="end">

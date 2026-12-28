@@ -11,7 +11,7 @@ export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ ';
 
 // what the cards on the apron say
 const RULES = [
-  ['Three hits', 'and the bomb cracks.', 'Stand back.'],
+  ['Three hits', 'for two more balls.', 'Stand back.'],
   ['On tour', 'Scroll to follow the ball.', 'Tap a lamp.'],
 ];
 
@@ -154,12 +154,34 @@ function sheet(c, app, i) {
   c.translate(128, 146);
   c.scale(1, 352 / 256 / (1.62 / 1.5));
   c.strokeStyle = c.fillStyle = TINT.black;
-  if (app) draw(c, app, 0, 0, 122);
+  if (app) {
+    c.fillStyle = [TINT.red, TINT.orange, TINT.teal][i % 3];
+    draw(c, app, 4.5, 4.5, 136);
+    c.fillStyle = TINT.black;
+    draw(c, app, 0, 0, 136);
+  }
   c.restore();
   c.fillStyle = TINT.black;
   c.fillRect(0, 276, 256, 76);
   c.fillStyle = TINT.cream;
   words(c, app?.name ?? '', 314, 232, 38);
+}
+
+// Beyond the six physical faces, paste a new sheet on an existing
+// panel. The acrylic bumper and reels read the very same cell.
+export function panel(gl, texture, slot, app, pad = document.createElement('canvas')) {
+  const [w, h] = CELL;
+  if (pad.width !== w) pad.width = w;
+  if (pad.height !== h) pad.height = h;
+  const c = pad.getContext('2d');
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineJoin = c.lineCap = 'round';
+  sheet(c, app, slot);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, slot * w, h, gl.RGBA, gl.UNSIGNED_BYTE, pad);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return pad;
 }
 
 // cities: names of places, in the order of the ramps; apps: from words.js; sides: how many sides the lantern has

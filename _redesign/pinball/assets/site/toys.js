@@ -51,6 +51,41 @@ export function bomb(m, S, PART) {
     return [sx + cos(a) * r, sz + sin(a) * r];
   });
   m.sheet(star, sy, sy + 0.14, 0.03);
+
+  // Its interchangeable target. A turned brass rim, eight lamps and
+  // a translucent insert that uses the very same print as the lantern.
+  const plate = { part: PART.medallion };
+  m.as(S.brass, plate).at();
+  m.turn(
+    [
+      [0, -0.23],
+      [1.22, -0.23],
+      [1.31, -0.18],
+      [1.35, -0.11],
+      [1.35, 0.09],
+      [1.31, 0.16],
+      [1.2, 0.22],
+      [1.1, 0.22],
+      [1.07, 0.16],
+    ],
+    48,
+  );
+  m.as(S.medallion, plate);
+  m.turn(
+    [
+      [1.09, 0.16],
+      [0.99, 0.19],
+      [0.7, 0.21],
+      [0.32, 0.22],
+      [0, 0.22],
+    ],
+    48,
+  );
+  m.as(S.bulb, plate);
+  for (let j = 0; j < 8; j++) {
+    const t = (PI * j) / 4;
+    m.blob([1.21 * cos(t), 0.216, 1.21 * sin(t)], [0.053, 0.046, 0.053], { seg: 8 });
+  }
 }
 
 export function talks(m, S) {

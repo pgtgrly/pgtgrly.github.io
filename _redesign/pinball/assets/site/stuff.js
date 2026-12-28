@@ -1,11 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The solid pieces: one vertex program that moves the parts, and one fragment program that knows every material.
+import { PARTS } from './parts.js';
 import { AIR, BOARD, COMMON, FLOOR, ROOM, num } from './shade.js';
 import { FAR, NEAR, REELS, WIDE } from './table.js';
 
 export const SOLID_V = `
 layout(location=0) in vec3 pos; layout(location=1) in vec3 nor; layout(location=2) in vec2 tex; layout(location=3) in uvec4 what;
-uniform mat4 eyes; uniform mat4 parts[24];
+uniform mat4 eyes; uniform mat4 parts[${PARTS}];
 out vec3 P,N,O; out vec2 T; flat out uvec4 W;
 void main(){ mat4 m=parts[what.y]; vec4 p=m*vec4(pos,1.); P=p.xyz; N=mat3(m)*nor; O=pos; T=tex; W=what; gl_Position=eyes*p; }`;
 
@@ -23,7 +24,7 @@ float fres(float c,float f0){ return f0+(1.-f0)*pow(clamp(1.-c,0.,1.),5.); }
 export const SOLID_F = `
 in vec3 P,N,O; in vec2 T; flat in uvec4 W; out vec4 colour;
 ${COMMON}${ROOM}${FLOOR}${AIR}${BOARD}${SEEN}
-uniform vec3 popLevel; uniform float crack,spark,eyes2,lanternLit; uniform float rampsAt; uniform float cityLit[8]; uniform sampler2D prints,backGlass; uniform float glassLit,focusAt;
+uniform vec3 popLevel; uniform float crack,spark,eyes2,lanternLit,token; uniform float rampsAt; uniform float cityLit[8]; uniform sampler2D prints,backGlass; uniform float glassLit,focusAt;
 const vec3 TOY[8]=vec3[8](vec3(.84,.16,.012),vec3(.020,.035,.14),vec3(.80,.72,.56),vec3(.008,.008,.010),vec3(1.),vec3(.016,.34,.34),vec3(.80,.40,.030),vec3(.56,.030,.016));
 const vec3 WARM=vec3(1.,.66,.36);
 vec3 mixed(vec3 n,vec4 a,vec3 way){ float d=dot(n,way); return a.rgb*max(0.,.42+.62*d); }
@@ -38,7 +39,7 @@ vec3 hat(vec2 p,float k,out float through){ float r=length(p),a=atan(p.y,p.x),w=
   c=mix(c,vec3(.86,.72,.45),smoothstep(-w,w,r-1.24)); c=mix(c,INK[6],smoothstep(w,-w,abs(r-1.24)-.02));
   through=mix(1.,.05,step(max(max(c.r,c.g),c.b),.03)); return c; }
 void main(){
-  int m=int(W.x); vec3 n=normalize(N), v=normalize(eye-P); if(dot(n,v)<0.) n=-n; float nv=dot(n,v); vec3 r=reflect(-v,n);
+  int m=int(W.x); vec3 n=normalize(N), v=normalize(eye-P); if(dot(n,v)<0.) n=-n; float nv=clamp(dot(n,v),0.,1.); vec3 r=reflect(-v,n);
   vec4 a; vec3 way; air(P,a,way); a.rgb*=strings; float sky=a.a;
   vec3 l=mixed(n,a,way);
   vec3 pops=vec3(0.); for(int i=0;i<3;i++){ vec3 d=vec3(pop[i].x,1.45,pop[i].y)-P; float q=dot(d,d); float own=step(q,3.4); pops+=popTint[i]*pop[i].z*1.7*(1.-own)*max(0.,.35+.65*dot(n,d)/sqrt(q))/(.6+q); }
@@ -70,6 +71,13 @@ void main(){
   else if(m==17){ c=vec3(.50,.028,.016)*(l+mixed(-n,a,way)*.1)+seen(P,r,.45)*fres(nv,.03)*.7; }
   else if(m==18){ vec3 b=boardPaint(P.xy); float s=0.; for(int i=-2;i<=2;i++){ vec2 q=P.xy-vec2(float(i)*3.2,2.5); s+=1./(1.+dot(q,q)*1.6); } c=b*(s*domes*1.4*vec3(1.,.7,.42)+l*.6)+seen(P,r,.05)*fres(nv,.045)*step(.5,abs(n.z)); }
   else if(m==19){ vec2 q=vec2(fract((P.z-1.58)/1.24)-.5,P.y-.62); float d=length(q*vec2(1.24,1.)); vec3 b=mix(INK[5],INK[3],smoothstep(.40,.385,d)); b=mix(b,INK[5],smoothstep(.27,.255,d)); b=mix(b,INK[4],smoothstep(.14,.125,d)); c=b*l+seen(P,r,.08)*fres(nv,.045); }
+  else if(m==28){
+    vec2 uv=(vec2((token-1.)*256.+128.,498.)+T*vec2(99.,126.))/vec2(2048.,1024.);
+    vec3 enamel=pow(texture(prints,uv).rgb,vec3(2.2));
+    float ring=smoothstep(.90,1.04,length(T));
+    vec3 bulb=vec3(1.,.72,.27)*(.46+.35*crack+ring*.44);
+    c=enamel*(l*.59+bulb)+seen(P,r,.04)*fres(nv,.065)*.92;
+  }
   else if(m==21){ // black enamel, cracked, with something hot inside
     float zig=0.; vec2 w=O.xy/1.28; float along=w.y; zig=.10*sin(along*9.)+.13*(abs(fract(along*2.3+.2)-.5)*4.-1.); float d=abs(w.x-.12-zig*.8); float d2=abs((w.y-.12)-(w.x-.16)*-.55-.06*sin(w.x*17.)); float front=step(0.,O.z)*smoothstep(1.02,.80,length(w));
     float line=smoothstep(.050,.012,d*mix(1.,2.2,smoothstep(.1,.8,abs(along))))*step(abs(along),.82)+smoothstep(.038,.010,d2)*step(.14,w.x)*step(w.x,.62); line=min(1.,line)*front;
@@ -106,7 +114,7 @@ export const BALL_F = `
 in vec3 P,Q; out vec4 colour;
 ${COMMON}${ROOM}${FLOOR}${AIR}${BOARD}${SEEN}
 uniform samplerCube around; uniform mat3 spin;
-void main(){ vec3 n=normalize(P-ball.xyz),v=normalize(eye-P); float nv=max(dot(n,v),0.);
+void main(){ vec3 n=normalize(P-ball.xyz),v=normalize(eye-P); float nv=clamp(dot(n,v),0.,1.);
   // its own marks, which turn with it
   vec3 q=spin*n; float marks=smoothstep(.80,.95,noise(q.xy*21.+q.z*9.)*.6+noise(q.yz*47.)*.4); vec3 jog=vec3(noise(q.yz*60.)-.5,noise(q.zx*60.)-.5,noise(q.xy*60.)-.5);
   vec3 r=reflect(-v,normalize(n+jog*(.004+.05*marks)));
@@ -121,7 +129,7 @@ export const WOOD_F = `
 in vec3 P; out vec4 colour;
 ${COMMON}${ROOM}${FLOOR}
 #define REELS vec4(${[REELS.x, REELS.z, REELS.wide, REELS.high].map((v) => v.toFixed(3)).join(',')})
-uniform sampler2D mirror,prints; uniform vec3 eye; uniform vec2 screen; uniform float drum[${REELS.n}]; uniform float drumsLit;
+uniform sampler2D mirror,prints; uniform vec3 eye; uniform vec2 screen; uniform float drum[${REELS.n}]; uniform float drumsLit,token;
 vec4 blurred(sampler2D t,vec2 uv,vec2 size){ vec2 p=uv*size-.5,f=fract(p); p-=f; vec4 a=cubic(f.x),b=cubic(f.y); vec4 c=p.xxyy+vec2(-.5,1.5).xyxy,s=vec4(a.xz+a.yw,b.xz+b.yw),o=(c+vec4(a.yw,b.yw)/s)/size.xxyy; float x=s.x/(s.x+s.y),y=s.z/(s.z+s.w);
   return mix(mix(textureLod(t,o.yw,1.),textureLod(t,o.xw,1.),x),mix(textureLod(t,o.yz,1.),textureLod(t,o.xz,1.),x),y); }
 // a window in the wood, and under it six drums with letters
@@ -130,13 +138,14 @@ bool drums(vec3 P,vec3 v,vec3 l,out vec3 c){ vec2 q=P.xz-REELS.xy, h=vec2(REELS.
   c=vec3(.012,.010,.009); if(s<0.||abs(hit.x)>h.x) return true;
   float u=(hit.x+h.x)/REELS.z; int i=int(u); float x=fract(u); if(x<.035||x>.965) return true;
   float a=atan(hit.z,hit.y)*R/1.02+drum[i]; float cell=floor(a+.5), f=a+.5-cell; vec2 uv=vec2((mod(cell,27.)+clamp((x-.5)*.86+.5,0.,1.))/27.,(704.+8.+f*116.)/1024.);
+  if(token>.5) uv=(vec2((token-1.)*256.+128.,498.)+vec2((x-.5)*194.,(f-.5)*249.))/vec2(2048.,1024.);
   vec3 pic=pow(textureLod(prints,uv,1.).rgb,vec3(2.2)); float edge=smoothstep(0.,.22,h.y-abs(hit.z))*smoothstep(0.,.10,h.x-abs(hit.x));
   c=pic*(l*.35*edge+vec3(1.,.74,.44)*drumsLit*(.35+.9*smoothstep(.62,.0,abs(hit.z))))*(.92+.08*edge); return true; }
 void main(){ vec3 base,glow; float plastic,sky; paint(P.xz,base,glow,plastic,true); vec3 v=normalize(eye-P); vec3 l=falling(P.xz,sky);
   // the varnish is never quite flat
   vec2 q=P.xz; vec2 w=vec2(noise(q*1.3+3.)-.5,noise(q*1.3+31.)-.5)*.007+vec2(noise(q*6.)-.5,noise(q*6.+9.)-.5)*.0011;
   float scratch=pow(noise(vec2(q.x*58.+q.y*19.+noise(q*1.3)*14.,q.y*1.7)),4.);
-  vec3 n=normalize(vec3(w.x,1.,w.y)); float f=.055+.95*pow(1.-max(dot(n,v),0.),5.); vec3 r=reflect(-v,n);
+  vec3 n=normalize(vec3(w.x,1.,w.y)); float f=.055+.95*pow(1.-clamp(dot(n,v),0.,1.),5.); vec3 r=reflect(-v,n);
   // what stands high over the wood is a little softer in it
   vec4 o=blurred(mirror,gl_FragCoord.xy/screen+w*vec2(.3,.4),screen*.25); vec3 s=.6*room(reflect(-v,normalize(vec3((noise(q*.9+5.)-.5)*.010,1.,(noise(q*.9+55.)-.5)*.010))),.26)*(.25+.75*sky); s=mix(s,o.rgb/max(o.a,.01),clamp(o.a,0.,1.));
   vec3 deep; if(drums(P,v,l,deep)){ base=vec3(0.); glow=deep; plastic=0.; }
