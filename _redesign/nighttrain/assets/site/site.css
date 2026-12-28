@@ -628,3 +628,31 @@ html:not(.js) .app .lantern {
   margin: 0.12rem 0 0.34rem 0.7rem;
   pointer-events: none;
 }
+
+/* The app's larger window can be beyond the edge on short screens. */
+@media (max-aspect-ratio: 1) and (max-height: 43rem) {
+  .app .lantern {
+    display: block;
+    float: right;
+    width: min(22%, 5rem);
+    height: auto;
+    margin: 0.1rem 0 0.3rem 0.55rem;
+    pointer-events: none;
+  }
+}
+
+@media (max-aspect-ratio: 1) and (max-height: 43rem) {
+  .js #studio .words {
+    bottom: 4.35rem;
+    max-height: calc(100svh - 8.3rem);
+    padding-top: 0.72rem;
+    background: linear-gradient(#04070cbf, #04070c90);
+  }
+  .js #studio h2 {
+    font-size: clamp(1.32rem, 6.3vw, 1.7rem);
+  }
+  .js #studio .aside,
+  .js #studio .apps-nav {
+    margin-block: 0;
+  }
+}
