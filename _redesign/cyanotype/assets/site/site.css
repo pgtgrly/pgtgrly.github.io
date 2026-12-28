@@ -549,7 +549,7 @@ html:not(.lit, .developing) .live {
     --exits-top: 0.31rem;
   }
   .front .exits.exits.exits {
-    top: max(0.31rem, env(safe-area-inset-top));
+    top: calc(max(var(--exits-top), env(safe-area-inset-top)) + 0.6rem);
     right: max(var(--exits-side), env(safe-area-inset-right));
     left: auto;
   }
