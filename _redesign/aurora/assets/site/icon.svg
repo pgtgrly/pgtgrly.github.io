@@ -1,0 +1,26 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x2=".18" y2="1">
+      <stop stop-color="#080a26"/>
+      <stop offset=".58" stop-color="#144378"/>
+      <stop offset="1" stop-color="#070e32"/>
+    </linearGradient>
+    <linearGradient id="lights" x2=".84" y2="1">
+      <stop stop-color="#56a2f8"/>
+      <stop offset=".4" stop-color="#69ffd7"/>
+      <stop offset=".75" stop-color="#43d3ff"/>
+      <stop offset="1" stop-color="#b571fa"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".09" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".6" stop-color="#dbffff"/>
+      <stop offset="1" stop-color="#79d8fe"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#sky)"/>
+  <path fill="url(#lights)" d="M2 28Q15 3 31 9T51 3Q57 6 60 11Q47 14 37 13T22 14Q11 15 2 34Z"/>
+  <path fill="#fffcf2" d="M20 1L22 7L27 9L22 10L20 17L18 10L13 9L18 7Z"/>
+  <path id="pg" fill="url(#ice)" fill-rule="evenodd" d="M6 18H18Q31 18 31 30Q31 42 18 42H14V53H6ZM14 25V35H18Q23 35 23 30Q23 25 18 25ZM59 29H51Q50 24 46 24Q40 24 40 35Q40 47 46 47Q52 47 52 40H45V33H59V40Q59 54 46 54Q32 54 32 35Q32 17 46 17Q57 17 59 29Z"/>
+  <path fill="url(#lights)" d="M12 56L54 57L25 59L43 60L31 62L14 60L24 58Z"/>
+</svg>
