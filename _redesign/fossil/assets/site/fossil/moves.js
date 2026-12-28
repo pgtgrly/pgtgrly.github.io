@@ -9,6 +9,11 @@ import { clamp, smooth, TAU } from '../kit/shape.js';
 /* ---- things that move by themselves ---- */
 const hops = [];
 export const todo = [];
+// A new excavation owns a fresh set of shells. A delayed landing must
+// never put a discarded mesh back on the ground.
+export function clearMoves() {
+  todo.length = hops.length = 0;
+}
 export const later = (s, f) => todo.push([s, f]);
 dig.lost = false;
 export function hop(m, far = 1) {
