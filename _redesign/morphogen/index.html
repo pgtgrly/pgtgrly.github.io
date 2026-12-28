@@ -37,6 +37,7 @@ layout: null
     <p class="after aside look moves" role="status"></p>
   </div>
   <div class="pool" data-cast="boxfish flounder botch fetch">
+    {% if game %}<div class="shoal">{% include puffer.html %}</div>{% endif %}
     {% if spell_later %}{% assign spelt = spell_later | split: "" %}<p class="five" data-speller aria-hidden="true">{% for c in spelt %}<b>{{ c }}</b>{% endfor %}</p>{% endif %}
     {% if game %}<div class="copy">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include puffer.html %}<h3>{{ game.name }}</h3>
       <p class="lede">{{ game_line }}</p>

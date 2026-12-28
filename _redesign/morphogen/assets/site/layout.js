@@ -91,6 +91,7 @@ export function draw() {
     key.target.position.copy(at);
     r.clearDepth();
     r.render(scene, cam);
+    c.drawn?.(c);
     if (c === acts[0]) document.documentElement.classList.add('grown');
   }
   S.dirty = false;

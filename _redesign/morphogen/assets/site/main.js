@@ -5,6 +5,7 @@ import { surface } from './surface.js';
 import { options } from './window.js';
 
 async function begin() {
+  if (typeof Worker !== 'function') return;
   if (!(await surface(document.querySelector('.set'), { colour: false, ...options }))) return;
   try {
     const { r } = await import('./set.js');

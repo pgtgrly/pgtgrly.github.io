@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The animals on this page: each is hired when the visitor comes near its wall, grown by a worker of its own, and put in the light.
+// The animals on this page: each is hired when the visitor comes near its wall, grown by a small pool of workers, and put in the light.
 import { lowPower } from './window.js';
 import { compileScene } from './linking.js';
 import { whenIdle } from './visible.js';
@@ -8,7 +8,7 @@ import { studio, V3 } from './coat.js';
 import { dial } from './dial.js';
 import words from './words.js';
 import { PLACES } from './places.js';
-import { $$, S, r, cam, scene, pin, still, held } from './set.js';
+import { $$, S, r, cam, scene, pin, still, held, cv } from './set.js';
 import { lay } from './layout.js';
 
 /* el: its wall. a: the animal once it is carved. ready: 1 carved, 2 with a coat. want: its coat may grow. close: the visitor is there */
@@ -64,7 +64,7 @@ function arrive(c, body) {
   c.ready = 1;
   c.arrived?.(c);
   lay();
-  if (c.want && c !== acts[0]) c.w.postMessage({ t: 'grow' });
+  if (c.want && c !== acts[0] && !held) c.w.postMessage({ t: 'grow' });
   S.dirty = true;
   next();
 }
@@ -79,11 +79,57 @@ function dress(c, { a, h }) {
   S.dirty = true;
   if (still) for (let i = 0; i < 40; i++) move(c, 0.05);
 }
+// Each worker imports the full library of forms. Share that code, its stack
+// and its scratch space across animals, with a single queue on small devices.
+const hands = [];
+let carving = false,
+  closed = false,
+  turn = 0;
+function pause() {
+  for (const w of hands) w.postMessage({ t: 'pause', yes: document.hidden });
+}
+document.addEventListener('visibilitychange', pause);
+export function dismiss() {
+  closed = true;
+  document.removeEventListener('visibilitychange', pause);
+  for (const w of hands) w.terminate();
+  hands.length = 0;
+}
+function hand() {
+  const w = new Worker('/assets/site/grow.js', { type: 'module' });
+  w.onmessage = ({ data: m }) => {
+    if (closed) return;
+    const c = acts[m.slot];
+    if (m.t === 'body') {
+      carving = false;
+      arrive(c, m);
+    } else dress(c, m);
+  };
+  w.onerror = (e) => {
+    console.info('grow', e.message);
+    cv.dispatchEvent(new Event('growthfailed'));
+  };
+  hands.push(w);
+}
 export function hire(c) {
-  if (c.w) return;
-  c.w = new Worker('/assets/site/grow.js', { type: 'module' });
-  c.w.onmessage = ({ data: m }) => (m.t === 'body' ? arrive(c, m) : dress(c, m));
-  c.w.onerror = (e) => console.info('grow', e.message);
+  // Leave at most one body at a time on the low-power hand. Once it
+  // arrives visit() can choose the next visible animal, even if the
+  // visitor scrolled two walls or changed apps during that first job.
+  if (closed || c.w || c.asleep || document.hidden || (lowPower && carving)) return;
+  const slot = acts.indexOf(c);
+  try {
+    if (hands.length < (lowPower ? 1 : 3)) hand();
+  } catch {
+    cv.dispatchEvent(new Event('growthfailed'));
+    return;
+  }
+  const w = hands[turn++ % hands.length];
+  carving = true;
+  c.w = {
+    postMessage(m, move) {
+      if (!closed) w.postMessage({ ...m, slot }, move);
+    },
+  };
   c.w.postMessage({
     t: 'make',
     name: c.of.form,
@@ -98,9 +144,17 @@ export function hire(c) {
 }
 // the others are carved while nothing else is going on
 function next() {
-  if (pin != null) return;
-  const c = acts.find((o) => !o.w && o.top < scrollY + S.H * 2.6 && o.top + o.high > scrollY - S.H);
-  if (c) whenIdle(() => hire(c), { timeout: 1500 });
+  if (pin != null || lowPower || closed) return;
+  const c = acts.find(
+    (o) => !o.asleep && !o.w && o.top < scrollY + S.H * 2.6 && o.top + o.high > scrollY - S.H,
+  );
+  if (c)
+    whenIdle(
+      () => {
+        if (c.top < scrollY + S.H * 2.6 && c.top + c.high > scrollY - S.H) hire(c);
+      },
+      { timeout: 1500 },
+    );
 }
 // one frame of one animal. Some have more to do than look and breathe: `step`
 export function move(c, dt) {

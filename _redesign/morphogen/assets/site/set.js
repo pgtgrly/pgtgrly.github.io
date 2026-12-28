@@ -18,6 +18,7 @@ export const pin = q.has('u') ? +q.get('u') : null, // one fixed place on the pa
 export const VIEW = 7, // how many units fit in the height of the window
   FAR = 18, // from the camera to the animals
   OVER = 0.14; // how much taller the canvas is, at the top and at the foot
+let dirty = true;
 export const S = {
   W: 0,
   H: 0,
@@ -27,7 +28,13 @@ export const S = {
   t: 0,
   shake: 0,
   moved: true, // the canvas has to be put in its place again
-  dirty: true, // something changed while nothing moves
+  get dirty() {
+    return dirty;
+  },
+  set dirty(pending) {
+    dirty = pending;
+    if (pending) S.request?.();
+  },
   now: null, // the animal in the middle of the window
 };
 export const px = (v) => v / S.U; // screen lengths to the units the animals are measured in
