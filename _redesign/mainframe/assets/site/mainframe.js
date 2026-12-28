@@ -19,7 +19,7 @@ import { apps } from './apps.js';
 import { Corner } from './corner.js';
 import { Hands } from './hands.js';
 import { Room, SHAPE } from './room.js';
-import person, { list, tiles } from './words.js';
+import person, { list, tiles } from './speller.js';
 import { lay, spot } from './pin.js';
 import { Sound } from './sound/sound.js';
 import { plan as tune } from './tune.js';
@@ -92,8 +92,8 @@ async function start() {
   const roof = new Roof({ ...set, count: document.querySelectorAll('[data-dish]').length });
   const wall = new Wall(set);
   const corner = new Corner(set);
+  corner.go(apps.at, true, true);
   corner.snap = calm.matches;
-  if (apps.at) corner.go(apps.at, true);
   const room = new Room(set);
   const tube = target(1024, 768, { format: gl.RGBA8 }); // the picture on the monitor in the room
 
@@ -410,7 +410,13 @@ async function start() {
   };
   addEventListener('scroll', again(false), { passive: true });
   for (const name of ['click', 'focusin']) addEventListener(name, again(true));
-  calm.addEventListener('change', () => ((stop = -1), requestAnimationFrame(turn)));
+  calm.addEventListener('change', () => {
+    // A paused flight must never leave its destination round the corner.
+    corner.go(apps.at, true, true);
+    corner.snap = calm.matches;
+    stop = -1;
+    requestAnimationFrame(turn);
+  });
 
   // the loop: when pictures come too slowly the picture gets smaller, when there is time to spare it gets sharper again
   let then = 0;

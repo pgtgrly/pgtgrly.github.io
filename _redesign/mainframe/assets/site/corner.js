@@ -1,9 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's corner. A payphone, a fuse box that Botch is mending, and Fetch with the spare fuse. Every app of the studio has the next block down the avenue to itself, with its picture bent out of tubes of light.
-// The camera, Fetch and Botch (on his skateboard) go from one to the next. The featured app has letters; the bomb on the telephone changes them, and the bang runs down every street.
+// The camera, Fetch and Botch (on his skateboard) go from one to the next. The word game has letters; the bomb on the telephone changes them, and the bang runs down every street.
 import { clamp, rng, smooth } from './kit/shape.js';
 import { loops } from './marks.js';
-import { guest, list, tiles } from './words.js';
+import { speller, guest, list, tiles } from './speller.js';
 import { CORNER, block } from './city.js';
 import { strokes } from './engrave.js';
 import { lights } from './solid.js';
@@ -165,8 +165,8 @@ class Tiles {
   }
   home(t) {
     return [
-      (t.i - (this.now - 1) / 2) * APART * this.size + 2.4,
-      10.4 + 0.3 * Math.sin(this.t * 0.9 + t.i * 0.8),
+      (t.i - (this.now - 1) / 2) * APART * this.size + (this.room < 4 ? 3.95 : 2.4),
+      (this.room < 4 ? 11.15 : 10.4) + 0.3 * Math.sin(this.t * 0.9 + t.i * 0.8),
       -2.5,
     ];
   }
@@ -175,6 +175,20 @@ class Tiles {
       t.coming = false;
       if (t.late) t.here = 0;
     }
+  }
+  // A still visitor gets the complete word on the first tap. Place
+  // every tube on its peg without waiting for the next simulation tick.
+  settle(long) {
+    const n = long ? this.all.length : this.all.filter((t) => !t.late).length;
+    this.size = Math.min(1, this.room / Math.max(n, 1));
+    for (const t of this.all) {
+      t.coming = false;
+      t.here = long || !t.late ? 1 : 0;
+      t.v.fill(0);
+      t.turn.fill(0);
+      t.spin = null;
+    }
+    for (const t of this.all) t.at = this.home(t);
   }
   bang() {
     for (const t of this.all) {
@@ -400,7 +414,10 @@ function island() {
 export class Corner {
   constructor({ model, play, two }) {
     Object.assign(this, { play, two });
-    this.shows = list.map((app, n) => new Show(app, n, model));
+    // Only the island at the head of the avenue has a bench and fuse.
+    // Put the letter game there without reordering the visitor's menu.
+    this.street = speller ? [speller, ...list.filter((app) => app !== speller)] : list;
+    this.shows = this.street.map((app, n) => new Show(app, n, model));
     this.set = island();
     this.ground = model(this.set.parts.length + 14, lights(this.set.lamps, this.set.shades));
     this.tiles = new Tiles(model, two() ? 3.4 : 4.9);
@@ -412,7 +429,7 @@ export class Corner {
     this.app = 0; // which one is shown
     this.along = 0; // how far down the street we are, in apps
     this.fly = null;
-    this.shown = 1; // the letters, 0 when another app is on
+    this.shown = +!!speller; // the letters, 0 when another app is on
     this.fire = 0; // seconds since the fuse was lit, 0 when it is not
     this.blast = [this.set.bomb[0], this.set.bomb[2], -100, 0];
     this.last = -1; // the key that was pressed
@@ -422,6 +439,9 @@ export class Corner {
     this.snap = false;
     this.action = document.querySelector('.fire');
     this.action?.addEventListener('click', () => this.light());
+  }
+  get bench() {
+    return !this.app && !!speller;
   }
   // On a narrow street Botch and Fetch ride a high maintenance platform
   // alongside the neon. In the wide shot they are down by the telephone.
@@ -437,8 +457,9 @@ export class Corner {
     return [at[0], at[1] * clamp(1 - along * 8), at[2] - along * NEXT];
   }
   // The avenue is already built. Only the position of the camera and the lit tubes change.
-  go(n, snap = false) {
-    if (n < 0 || n === this.app) return;
+  go(index, snap = false, force = false) {
+    const n = this.street.indexOf(list[index]);
+    if (n < 0 || (!force && n === this.app)) return;
     this.app = n;
     if (this.action) this.action.textContent = n || !tiles.length ? 'Pulse the sign' : 'Light the fuse';
     this.snap = snap;
@@ -446,10 +467,13 @@ export class Corner {
     this.fire = this.jolt = 0;
     this.blast[2] = -100;
     this.blast[3] = 0;
+    this.long = false;
+    this.tiles.room = this.two() ? 3.4 : 4.9;
     this.tiles.reset();
     if (snap) {
+      if (this.bench) this.tiles.settle(false);
       this.along = n;
-      this.shown = n ? 0 : 1;
+      this.shown = +this.bench;
       this.dog.face = ISLAND.face + 0.35;
       this.botch.face = ISLAND.face + 0.12;
       this.shows.forEach((s, i) => s.tick(0, i === n, this.t, true));
@@ -473,6 +497,17 @@ export class Corner {
       this.play('dial', { n: this.app });
       return;
     }
+    if (this.snap) {
+      this.long = !this.long;
+      this.tiles.settle(this.long);
+      this.shows[this.app].ring(true);
+      this.poke = this.botch.joy = this.dog.joy = 1.9;
+      this.botch.does = this.long ? 'cheer' : 'work';
+      this.dog.does = this.long ? 'bow' : 'sit';
+      if (this.action) this.action.textContent = this.long ? 'Set it back' : 'Light the fuse';
+      this.play(this.long ? 'bang' : 'dial', { n: 0 });
+      return;
+    }
     if (this.fire) return;
     this.tiles.reset();
     this.fire = 0.001;
@@ -493,7 +528,7 @@ export class Corner {
     if ((this.app || !tiles.length) && near([X, 25.5, Z - this.app * NEXT], 9)) {
       this.light();
     } else if (!this.app && near(this.set.bomb, 0.95) && tiles.length) this.light();
-    else if (!this.app && near(this.set.pad, 1.2)) {
+    else if (this.bench && near(this.set.pad, 1.2)) {
       let best = 0;
       let far = 1e9;
       for (let i = 0; i < 12; i++) {
@@ -519,6 +554,7 @@ export class Corner {
     this.t += dt;
     const near = Math.abs(ride.u - STOP) < 0.68;
     this.high = near && this.two();
+    if (near) this.tiles.room = this.high ? 3.4 : 4.9;
     this.move(dt);
     ride.shift = -this.along * NEXT * smooth(0.55, 0.12, Math.abs(ride.u - STOP));
     this.burn(dt);
@@ -529,8 +565,8 @@ export class Corner {
     this.poke = Math.max(0, this.poke - dt);
     this.press = Math.max(0, this.press - dt * 3);
     const { set, botch, dog } = this;
-    const home = !this.fly && this.app === 0;
-    if (this.app) this.shown = 0;
+    const home = !this.fly && this.bench;
+    if (!this.bench) this.shown = 0;
     else
       this.shown +=
         ((home || (this.fly && this.fly.to === 0 && this.fly.k > 0.6) ? 1 : 0) - this.shown) *
@@ -556,7 +592,7 @@ export class Corner {
       ...this.shows
         .filter((s, i) => (i || !this.app) && Math.abs(s.at[2] - (Z - this.along * NEXT)) < NEXT * 1.6)
         .map((s) => ({ group: s.group, at: s.at, wide: 9 })),
-      ...(!this.app ? [{ group: this.ground, at: ISLAND.at, wide: 6 }] : []),
+      ...(this.bench ? [{ group: this.ground, at: ISLAND.at, wide: 6 }] : []),
       { group: this.cast, at: botch.at, wide: 7 },
       ...(this.shown > 0.02 && tiles.length
         ? [{ group: this.tiles.group, at: set.bench.world([1, 0, -5]), wide: 0 }]
@@ -657,13 +693,13 @@ export class Corner {
         p.home[10] + 0.9 * Math.abs(Math.sin(this.jolt * 9)) * this.jolt,
         p.home[11],
       ];
-    if (!this.app) this.ground.set([...set.parts, ...this.steam()]);
+    if (this.bench) this.ground.set([...set.parts, ...this.steam()]);
 
     const parts = [...botch.parts(), ...dog.parts()];
     // the spare fuse, held very carefully
     const [a, b] = [dog.point('head', [-0.36, -0.17, 0.47]), dog.point('head', [0.36, -0.17, 0.47])];
     const held = rod(a, b);
-    if (!this.app)
+    if (this.bench)
       parts.push({
         m: held.m,
         half: [0.13, held.long, 0.13],
