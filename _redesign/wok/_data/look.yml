@@ -2,7 +2,6 @@
 title: Night noodles
 says: "My name thrown out of a wok as noodles, and an omelette that cooks as you scroll, at a stall at night."
 kit: true
-early: js # the class that makes room for the pictures; not there without WebGL
 early_inner: js
 gl: true
 theme_color: "#0c0705"

@@ -710,3 +710,85 @@ html:not(.js) .bottom ul {
 .js [data-pin][data-arriving]:has(:focus-visible) a {
   color: #fff1ca;
 }
+
+/* The menu is interactive before the pan is hot. */
+html:not(.js) .front .studio h2 {
+  overflow-wrap: anywhere;
+}
+html:not(.js) .front .top {
+  flex-wrap: wrap;
+}
+@media (max-width: 45rem) {
+  html:not(.js) .front {
+    padding-top: 3.6rem;
+  }
+  html:not(.js) .front .top {
+    padding: 0;
+    gap: 0.45rem 1rem;
+    white-space: normal;
+  }
+  html:not(.js) {
+    --exits-top: 0.65rem;
+  }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 46rem) {
+  .js .studio .copy {
+    max-height: calc(100svh - 16.5rem);
+    overflow-y: auto;
+    padding: 0.35rem 0.55rem;
+    scrollbar-width: thin;
+    background: linear-gradient(#100805ce, #1008059c);
+    border-radius: 0.65rem;
+  }
+  .js .studio .copy h2 {
+    font-size: min(1.35rem, 6vw);
+    margin-bottom: 0.28rem;
+  }
+  .js .studio .apps-nav {
+    margin: 0;
+  }
+}
+@media (min-aspect-ratio: 4/5) and (max-height: 44rem), (min-aspect-ratio: 4/5) and (max-width: 56rem) {
+  .js .studio .copy {
+    top: 50%;
+    width: min(92vw, max(18rem, 40vw));
+    max-height: calc(100svh - 2rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scroll-padding-block: 0.5rem;
+    padding: 0.7rem 0.62rem;
+    line-height: 1.34;
+    border-radius: 0.8rem;
+    background: #140b05c9;
+  }
+  .js .studio .copy h2 {
+    font-size: clamp(1.15rem, 3vw, 1.52rem);
+  }
+  .js .studio .copy :is(p, .apps) {
+    margin-block: 0.35rem;
+  }
+  .js .studio .copy::before {
+    display: none;
+  }
+  .js .studio .aside.aside.aside {
+    max-width: min(24rem, 39vw);
+    top: 0.5rem;
+    right: var(--edge);
+    bottom: auto;
+    font-size: 0.9rem;
+  }
+  .js .tools {
+    bottom: 0.45rem;
+  }
+}
+.app .dish {
+  display: none;
+}
+html:not(.js) .app .dish {
+  display: block;
+  float: right;
+  width: min(28%, 6.5rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}

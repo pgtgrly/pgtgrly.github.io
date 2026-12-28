@@ -11,9 +11,12 @@ import { Lens } from './wok/lens.js';
 import { wok } from './wok/pan.js';
 import { back, bulbs } from './wok/air.js';
 import { SHOTS } from './shots/list.js';
+import { bookmark } from './reader.js';
 import { page } from './page.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 const STEP = 1 / 240; // seconds of the food's own time in one step of the strands: slow motion
 const SWING = 0.17; // seconds to swing out of a shot, and the same again into the next
@@ -31,11 +34,11 @@ gl.debug.onShaderError = (c, p, v, f) =>
 
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(32, 1, 4, 420),
-  lite = Math.min(innerWidth, innerHeight) < 600 || (navigator.hardwareConcurrency ?? 8) < 4,
+  lite = lowPower || Math.min(innerWidth, innerHeight) < 600,
   links = lite ? 20 : 26,
   strands = new Strands(lite ? 620 : 920, links, lite ? 0.42 : 0.34),
   noodles = new Noodles(strands),
-  shade = new Shade(lite ? 1024 : 2048),
+  shade = new Shade(lowPower ? 768 : lite ? 1024 : 2048),
   lens = new Lens(gl),
   fire = new Fire(),
   stall = {
@@ -135,7 +138,12 @@ function size() {
   if (!w || !h) return false;
   // The lens carries four samples of half-float colour and depth. Bound
   // their total area on large high-density displays, even before adapting.
-  const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt((lite ? 2e6 : 2304000) / (w * h))) * scale;
+  const dpr =
+    Math.min(
+      devicePixelRatio || 1,
+      lowPower ? 1 : 2,
+      Math.sqrt((lowPower ? 8.2e5 : lite ? 2e6 : 2304000) / (w * h)),
+    ) * scale;
   phone = w / h <= 0.8;
   const rw = Math.round(w * dpr),
     rh = Math.round(h * dpr);
@@ -256,11 +264,28 @@ function still() {
   draw();
 }
 
+size();
+// Warm the dish nearest the reader. The menu remains a readable page until
+// the shaders are ready, even after a link or an app has been selected.
+const rows = [...document.querySelectorAll('.row')];
+const initial = rows.findIndex((row) => row.getBoundingClientRect().bottom > innerHeight / 3);
+make(
+  Q.has('u') ? Math.min(rows.length - 1, Math.max(0, Math.round(+Q.get('u') || 0))) : Math.max(0, initial),
+);
+if (gl.getContext().getExtension('KHR_parallel_shader_compile')) await compileScene(gl, scene, cam);
+const restore = bookmark('.row');
+document.documentElement.classList.add('js');
 page.start(stall, () => shots[on]?.made);
 size();
-const initial = page.where().k;
-make(initial);
-if (gl.getContext().getExtension('KHR_parallel_shader_compile')) await compileScene(gl, scene, cam);
+restore((i, _, control) => {
+  page.jump(i);
+  const copy = control?.closest('.copy');
+  if (copy && copy.scrollHeight > copy.clientHeight)
+    copy.scrollTop = Math.max(
+      0,
+      control.getBoundingClientRect().bottom - copy.getBoundingClientRect().bottom + 10,
+    );
+});
 show(page.where().k);
 follow();
 
