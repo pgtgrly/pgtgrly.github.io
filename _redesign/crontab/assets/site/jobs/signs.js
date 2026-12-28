@@ -46,6 +46,7 @@ const ice = (c, W, H) => {
     c.fillStyle = BRAND.ivory;
     draw(c, game, X, Y - rad * 0.12, rad * 1.53);
   }
+  if (!apps.list.length) village(c, (tall ? W : W * 0.56) / 2, H - 0.32 * k, k);
   hills(c, W, H, [
     [0.52, 0.16, '#b9e4f8'],
     [0.34, 0.12, '#ffffff'],
@@ -58,6 +59,53 @@ const ice = (c, W, H) => {
     c.fill();
   }
 };
+// If the studio has no apps, the space under the trestle opens
+// onto a row of painted houses. Their clock agrees with the watch.
+function village(c, x, y, k) {
+  const spruces = rng(58);
+  c.save();
+  c.translate(x, y);
+  c.scale(k, k);
+  const roof = (x, y, w, h, tone) => {
+    c.fillStyle = tone;
+    c.beginPath();
+    c.moveTo(x - w, y);
+    c.lineTo(x, y - h);
+    c.lineTo(x + w, y);
+    c.fill();
+  };
+  for (let i = 0; i < 31; i++) {
+    const x = spruces() * 2.8 - 1.4;
+    const h = 0.26 + spruces() * 0.49;
+    roof(x, 0, 0.14, h, '#649eaa');
+    roof(x, -h * 0.53, 0.064, h * 0.49, '#efffff');
+  }
+  for (const [x, h, wall] of [
+    [-0.36, 0.41, '#b34431'],
+    [0.43, 0.48, '#a95137'],
+    [-0.64, 0.35, '#247386'],
+    [0.68, 0.37, '#297179'],
+    [0, 0.72, '#336275'],
+  ]) {
+    c.fillStyle = wall;
+    c.fillRect(x - 0.134, -h, 0.268, h);
+    roof(x, -h, 0.17, x ? 0.115 : 0.29, '#e05522');
+    roof(x, -h - 0.045, 0.139, x ? 0.1 : 0.268, '#fffbe9');
+    c.fillStyle = '#ffe7a6';
+    for (const d of [-1, 1]) c.fillRect(x + d * 0.06 - 0.025, -0.31, 0.05, 0.09);
+  }
+  c.beginPath();
+  c.arc(0, -0.574, 0.113, 0, TAU);
+  c.fill();
+  c.strokeStyle = '#1a3a4b';
+  c.lineWidth = 0.023;
+  c.beginPath();
+  c.moveTo(-0.068, -0.62);
+  c.lineTo(0, -0.574);
+  c.lineTo(0.071, -0.64);
+  c.stroke();
+  c.restore();
+}
 const hills = (c, W, H, list) => {
   const k = W / R.w;
   for (const [high, wave, colour] of list) {

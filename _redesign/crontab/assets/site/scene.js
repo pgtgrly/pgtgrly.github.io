@@ -61,7 +61,8 @@ if (!band) {
   const stamp = document.querySelector('.pocket path');
   if (stamp) {
     function enamel({ app }) {
-      stamp.setAttribute('d', app?.mark || 'M50 20A30 30 0 1 0 50 80A30 30 0 1 0 50 20Z');
+      // When there's no catalogue, keep a pair of brass hands in the pocket watch.
+      stamp.setAttribute('d', app?.mark || 'M17 31L22 24 50 44 79 19 84 24 57 49 61 54 55 61 49 55Z');
     }
     enamel(apps);
     apps.on(enamel);

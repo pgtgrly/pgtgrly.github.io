@@ -175,6 +175,9 @@
   height: 4em;
   max-width: none;
 }
+.lit .flap .leaf:only-child {
+  grid-column: 1 / -1;
+}
 .flap .leaf:first-child h2 {
   align-self: end;
 }
@@ -216,6 +219,9 @@
 }
 .tall.lit .flap :is(h2, h3) {
   font-size: 1.34em;
+}
+.tall.lit .flap .leaf:first-child h2 {
+  font-size: min(1.34em, calc(var(--w) * 0.06));
 }
 .tall.lit .flap .big {
   font-size: 1.08em;
