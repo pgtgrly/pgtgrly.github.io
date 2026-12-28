@@ -98,7 +98,10 @@ export const boulderish = (seed, w, h, d, y = 0, fine = 5) => {
 
 /* Moss is painted on the ground as cushions; these are the shoots that stand up from it */
 export function tufts(w, isles, size) {
-  const n = Math.min(w.phone ? 5000 : 15000, isles.reduce((a, s) => a + s[2] * s[3] * 1500, 0) | 0),
+  const n = Math.min(
+      w.spare ? 3300 : w.phone ? 5000 : 15000,
+      isles.reduce((a, s) => a + s[2] * s[3] * 1500, 0) | 0,
+    ),
     g = blade(0.01, 0.5, 2),
     m = new Many(
       g,

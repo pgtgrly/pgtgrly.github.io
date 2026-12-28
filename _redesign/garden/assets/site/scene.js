@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A garden of raked sand and the two who look after it. Scrolling walks down it from spring to the next spring; the last stop is a seat on the boards.
+import { bookmark } from './reader.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';
@@ -27,13 +28,15 @@ import { hello } from './stops/hello.js';
 import { Pond } from './pond/pond.js';
 import { Studio } from './studio/studio.js';
 
-const root = document.documentElement,
+const live = new AbortController(),
+  { signal } = live,
+  root = document.documentElement,
   $$ = (s) => [...document.querySelectorAll(s)];
 const SHADE = 5.4; // how high the branches are whose shade falls on the sand
 
 class Garden {
   constructor(canvas) {
-    const w = (this.w = new World(canvas));
+    const w = (this.w = new World(canvas, signal));
     this.view = new View(w);
     this.year = new Year(w);
     this.S = surfaces(w);
@@ -68,7 +71,7 @@ class Garden {
     this.crew.dug = (x, z, dx, dz) => this.kick(x, z, dx, dz);
     this.start();
     yield;
-    this.petals = this.add(new Litter(w, 'petal', w.phone ? 130 : 260));
+    this.petals = this.add(new Litter(w, 'petal', w.spare ? 98 : w.phone ? 130 : 260));
     yield;
     this.grove = trees(w, S, this.shades());
     w.scene.add(this.grove);
@@ -77,9 +80,9 @@ class Garden {
   }
   *rest() {
     const { w, S } = this;
-    this.leaves = this.add(new Litter(w, 'leaf', w.phone ? 170 : 330));
+    this.leaves = this.add(new Litter(w, 'leaf', w.spare ? 120 : w.phone ? 170 : 330));
     this.snow = motes(w, {
-      n: w.phone ? 260 : 620,
+      n: w.spare ? 212 : w.phone ? 260 : 620,
       box: [w.size[0], 12, w.size[1] * 1.3],
       size: [0.018, 0.05],
       fall: [0.25, -1.05, 0.1],
@@ -136,7 +139,7 @@ class Garden {
     const same = W === w.W && H === w.H;
     if (same && this.laid) {
       page.measure();
-      return;
+      return false;
     }
     w.fit();
     view.fit();
@@ -145,6 +148,7 @@ class Garden {
     this.ground.scale.set(w.size[0] + 40, w.size[1] + 30, 1);
     this.laid = true;
     this.put();
+    return true;
   }
   // where everything is when the page opens
   start() {
@@ -204,7 +208,9 @@ class Garden {
     year.step(dt);
     view.step(dt);
     year.shade(view.sit);
-    if (w.still && crew) crew.sled.put(Math.max(crew.sled.at, this.goal()));
+    // A jump across several beds must expose the sign on landing. The
+    // gardeners still rake as you walk between neighbouring beds.
+    if ((w.still || jump) && crew) crew.sled.put(Math.max(crew.sled.at, this.goal()));
     w.sand.move(w.zc - 2.4 * view.sit, crew ? crew.sled.at : w.zc - w.deep);
     if (crew) crew.step(dt, this.goal(), travel);
     w.pond?.step(dt);
@@ -261,7 +267,8 @@ class Pace {
 
 /* buttons in the text */
 function buttons(g) {
-  const on = (s, f) => $$(s).forEach((b) => b.addEventListener('click', () => (f(), g.w.redraw?.())));
+  const on = (s, f) =>
+    $$(s).forEach((b) => b.addEventListener('click', () => (f(), g.w.redraw?.()), { signal }));
   on('[data-call]', () => g.crew?.call());
   on('[data-tap]', () => g.w.pond.tap(...g.w.pond.open()));
   on('[data-boom]', () => g.w.studio.knock());
@@ -275,23 +282,42 @@ function still(g) {
   let settling = 0;
   let requested = 0;
   w.redraw = () => {
-    if (requested) return;
+    if (requested || signal.aborted) return;
     requested = requestAnimationFrame(() => {
       requested = 0;
       g.run(2);
     });
   };
   if (w.pinned) return;
+  const cancel = () => {
+    clearTimeout(wait);
+    cancelAnimationFrame(settling);
+    cancelAnimationFrame(requested);
+    requested = settling = 0;
+  };
+  signal.addEventListener('abort', cancel, { once: true });
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) cancel();
+      else w.redraw();
+    },
+    { signal },
+  );
+  let stop = g.page.rest(g.page.where());
   addEventListener(
     'scroll',
     () => {
+      const at = g.page.rest(g.page.where());
+      if (at === stop || document.hidden) return;
+      stop = at;
       w.redraw();
       clearTimeout(wait);
       cancelAnimationFrame(settling);
       // Let the sand settle out of sight in small batches. A new scroll
       // gets the next frame instead of waiting behind sixty simulation steps.
       wait = setTimeout(() => {
-        let left = 60;
+        let left = w.spare ? 16 : 40;
         const smooth = () => {
           const end = performance.now() + 4;
           for (let i = 0; i < 8 && left; i++) {
@@ -308,7 +334,7 @@ function still(g) {
         settling = requestAnimationFrame(smooth);
       }, 220);
     },
-    { passive: true },
+    { passive: true, signal },
   );
 }
 
@@ -327,12 +353,12 @@ function moving(g) {
     }
   };
   whileVisible(frame, {
+    signal,
     target: w.band ? w.canvas : null,
     resume(time) {
       last = time;
     },
   });
-  addEventListener('resize', () => g.fit());
 }
 
 // The type goes on the page first. Until the first image arrives let
@@ -349,7 +375,7 @@ function proof() {
     plots[stop].classList.add('on');
     at = stop;
   };
-  addEventListener('scroll', page, { passive: true });
+  addEventListener('scroll', page, { passive: true, signal });
   page();
   return () => {
     removeEventListener('scroll', page);
@@ -359,18 +385,26 @@ function proof() {
 
 const pause = () => new Promise((go) => requestAnimationFrame(go));
 async function go(canvas) {
+  await Promise.all([400, 700].map((weight) => document.fonts?.load(weight + ' 1rem "Shippori Mincho"')));
+  const restore = canvas.dataset.sand === 'band' ? null : bookmark('.part');
   root.classList.add('developing', 'lit');
+  restore?.((_, part) => scrollBy({ top: part.getBoundingClientRect().top, behavior: 'instant' }));
   const unpin = proof();
   try {
-    await Promise.all([400, 700].map((weight) => document.fonts?.load(weight + ' 1rem "Shippori Mincho"')));
     await pause();
+    if (signal.aborted) return;
     const g = new Garden(canvas),
       { w } = g,
       job = g.make();
     buttons(g);
     window.world = Object.assign(w, { garden: g, run: (n) => g.run(n) });
-    while (!job.next().done) await pause();
+    while (!job.next().done) {
+      await pause();
+      if (signal.aborted) return;
+    }
     await w.look.warm(w.scene, g.view.cam);
+    if (signal.aborted) return;
+    g.fit();
     // The reader may already have scrolled several stops while the
     // garden came up. Start both the camera and the sled at that stop.
     if (!w.band) {
@@ -380,6 +414,20 @@ async function go(canvas) {
     }
     w.ready = true;
     unpin();
+    addEventListener(
+      'resize',
+      () => {
+        const at = w.pin ?? Math.round(w.u);
+        if (!g.fit()) return;
+        if (!w.band) {
+          g.page.go(at);
+          w.u = at;
+          g.start();
+        }
+        if (w.still || w.pinned) g.run(2);
+      },
+      { signal },
+    );
     if (!w.pinned && !w.still) {
       g.tick(0.016);
       root.classList.remove('developing');
@@ -387,8 +435,7 @@ async function go(canvas) {
     }
     canvas.style.transition = 'none';
     still(g);
-    addEventListener('resize', () => (g.fit(), g.run(2)));
-    g.run(w.warm || 60);
+    g.run(w.warm || (w.spare ? 12 : 42));
     root.classList.remove('developing');
     document.title += ' ready';
     window.photograph = (u, warm = 60) => {
@@ -417,10 +464,22 @@ if (!canvas.clientWidth || !canvas.clientHeight)
       done();
     }).observe(canvas),
   );
+const flat = () => {
+  if (signal.aborted) return;
+  const w = window.world,
+    at = w ? Math.round(w.u) : -1;
+  live.abort();
+  w?.sound?.set?.(false, { save: false });
+  root.classList.remove('developing', 'drawn', 'lit', 'js');
+  root.classList.add('flat');
+  for (const e of $$('.raked,[data-lies]')) e.style.removeProperty('transform');
+  const part = $$('.part')[at];
+  (part?.querySelector('.apps') ?? part)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+};
+canvas.addEventListener('webglcontextlost', flat, { once: true });
 try {
   await go(canvas);
 } catch (error) {
-  root.classList.remove('developing', 'drawn', 'lit', 'js');
-  root.classList.add('flat');
+  flat();
   throw error;
 }
