@@ -117,6 +117,20 @@ export const plan = {
         b.brush(lift + 0.69, { len: 0.32, hz: 4170, gain: 0.071 });
       }
     },
+    // The brass rings meet, lines twang, or a few drops land on deck.
+    rings: (b, t) => {
+      b.tap(t, { what: 'metal', size: 1.17, gain: 0.097 });
+      b.tap(t + 0.047, { what: 'metal', size: 0.87, gain: 0.068 });
+    },
+    starboard: (b, t) => {
+      b.pluck(t, { hz: 349.23, len: 0.33, bright: 0.76, gain: 0.138 });
+      b.pluck(t + 0.089, { hz: 523.25, len: 0.298, bright: 0.81, gain: 0.126 });
+    },
+    shower: (b, t) => {
+      b.drip(t, { hz: 698.46, len: 0.071, gain: 0.119 });
+      b.drip(t + 0.058, { hz: 440, len: 0.085, gain: 0.098 });
+      b.drip(t + 0.135, { hz: 349.23, len: 0.11, gain: 0.083 });
+    },
     change: (b, t) => {
       b.whoosh(t, { from: 338, to: 1570, len: 0.28, gain: 0.105 });
       b.tap(t + 0.093, { what: 'paper', size: 1.51, gain: 0.16 });

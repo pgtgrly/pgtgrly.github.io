@@ -24,6 +24,7 @@ const shots = [() => null, () => turn(boats), () => broadside(), () => chart(), 
 const when = [];
 const stop = (i) => (when[i] ??= shots[i]());
 const press = { time: -19, count: 0, x: 0 };
+const arrivals = { attract: 'rings', orbit: 'starboard', pour: 'shower' };
 const noise = (detail) => document.dispatchEvent(new CustomEvent('noise', { detail }));
 const action = ['gust', 'bell', 'trim', 'compass', 'home'];
 let hills;
@@ -104,7 +105,7 @@ const race = journey({
   },
   change(s, d) {
     when[2]?.change(s, d);
-    noise('change');
+    noise(arrivals[s.app?.motion] ?? 'change');
   },
   tap(s, x, y, i) {
     answer(s, i, x, y);
