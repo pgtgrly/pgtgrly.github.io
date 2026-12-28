@@ -6,7 +6,7 @@ import { Air } from './air/flow.js';
 import { PLATE } from './air/lens.js';
 import * as T from './air/things.js';
 import { nameLines } from './kit/strokes.js';
-import { before, tiles } from './words.js';
+import { before, tiles, speller } from './speller.js';
 import { apps } from './apps.js';
 
 const root = document.documentElement,
@@ -165,7 +165,7 @@ function step(dt) {
   put('head', box.head, 1, 1);
   // the studio: a bomb that is only lukewarm, until it isn't
   const b = box.bomb;
-  const word = apps.at === 0 && tiles.length > 0;
+  const word = apps.app === speller && tiles.length > 0;
   if (word && boom.t >= 0) {
     const was = boom.t;
     if (!still) boom.t += dt;
@@ -460,25 +460,32 @@ function puff(side = 1) {
   wick.side = side;
   blow(0.5, 700, 300, 0.5);
 }
+const trigger = $('[data-light]');
+function labelPulse() {
+  if (trigger) trigger.textContent = apps.app === speller && tiles.length ? 'Set it off' : 'Pulse it';
+}
+labelPulse();
 apps.on(() => {
+  labelPulse();
   boom.t = -1;
   boom.ripple = still ? 0 : 0.6;
   changed = true;
   wake();
 });
-$('[data-light]').onclick = () => {
-  if (apps.at || !tiles.length) {
-    const b = box.bomb;
-    boom.ripple = still ? 1 - boom.ripple : 1;
-    if (!still) air.hits.push({ x: b[0] + b[2] / 2, y: b[1] + b[3] / 2 - scrollY, r: b[2] * 0.11, a: 5 });
-    else changed = true;
-    thump();
-  } else if (still) {
-    boom.t = boom.t < 0 ? BANG + 4 : -1;
-    changed = true;
-  } else if (boom.t < 0 || boom.t > 8) boom.t = 0;
-  wake();
-};
+if (trigger)
+  trigger.onclick = () => {
+    if (apps.app !== speller || !tiles.length) {
+      const b = box.bomb;
+      boom.ripple = still ? 1 - boom.ripple : 1;
+      if (!still) air.hits.push({ x: b[0] + b[2] / 2, y: b[1] + b[3] / 2 - scrollY, r: b[2] * 0.11, a: 5 });
+      else changed = true;
+      thump();
+    } else if (still) {
+      boom.t = boom.t < 0 ? BANG + 4 : -1;
+      changed = true;
+    } else if (boom.t < 0 || boom.t > 8) boom.t = 0;
+    wake();
+  };
 $('[data-blow]').onclick = () => {
   puff(slim ? -1 : 1);
   wake();

@@ -4,7 +4,7 @@ import { write } from '../kit/strokes.js';
 import { draw } from '../kit/mascot-flat.js';
 import { picture } from './gl.js';
 import { draw as stamp } from '../marks.js';
-import { game } from '../words.js';
+import { game } from '../speller.js';
 const sheet = (w, h, f) => {
   const c = document.createElement('canvas');
   c.width = Math.max(4, Math.round(w));
