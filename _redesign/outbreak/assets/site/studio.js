@@ -3,7 +3,7 @@
 // own scheduled job, gone a bit wrong. Set it off and the whole system falls down the glass.
 import { clamp, mix, rng } from './kit/shape.js';
 import { drawMark } from './kit/studio.js';
-import { before, tiles, guest } from './words.js';
+import { before, tiles, guest, speller } from './speller.js';
 import { apps } from './apps.js';
 import { layOut } from './desktops.js';
 import { ink } from './hues.js';
@@ -152,7 +152,7 @@ export class StudioStop {
 
   /* ---- the bang ---- */
   light() {
-    if (apps.at || !this.key) return null;
+    if (apps.app !== speller || !this.key) return null;
     this.release();
     if (this.state !== 'calm') return this.mend();
     if (!this.box) this.measure(); // pressed before the visitor has come this far
@@ -352,7 +352,7 @@ export class StudioStop {
     }
   }
   bombSprite() {
-    if (apps.at || !this.key || (this.state !== 'calm' && this.state !== 'lit')) return;
+    if (apps.app !== speller || !this.key || (this.state !== 'calm' && this.state !== 'lit')) return;
     const shake = this.state === 'lit' ? this.t / PULL : 0;
     const [x, y] = this.bomb;
     this.sheet.put('bomb', x + Math.sin(this.t * 60) * 2.5 * shake, y, {
