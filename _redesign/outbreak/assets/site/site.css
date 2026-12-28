@@ -964,3 +964,109 @@ html.js:not(.tall) .fire {
 .tall .all {
   padding-bottom: 0.15rem;
 }
+
+/* A live desktop while the glass warms up. */
+html:not(.js) .view,
+html:not(.js) .studio {
+  grid-auto-columns: minmax(0, 1fr);
+}
+html:not(.js) :is(.stop, .win, a, .apps) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html:not(.js) .win a,
+html:not(.js) .sign a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.js) .big {
+  font-size: clamp(2.6rem, 14vw, 9rem);
+}
+html:not(.js) .apps-nav {
+  margin-inline: 0;
+  justify-content: space-between;
+  max-width: 22rem;
+}
+@media (max-width: 23rem) {
+  .games .apps-nav {
+    margin-inline: calc(50% - 42vw);
+    justify-content: center;
+  }
+  html:not(.js) .games .apps-nav {
+    margin-inline: calc(50% - 42vw);
+    justify-content: center;
+  }
+}
+@media (max-height: 45rem) {
+  .js .win:is(.house, .games, .list) {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scroll-padding-block: 0.35rem;
+  }
+  .js .win:is(.house, .games) {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .js .win:is(.house, .games) p + p {
+    margin-top: 0.12rem;
+  }
+  .js .win.games {
+    padding-top: 0.48rem;
+  }
+  .js .win h3 {
+    font-size: 1.18rem;
+    margin: 0 0 0.15rem;
+  }
+  .js .win .apps-nav {
+    margin-top: 0.05rem;
+  }
+  .js .games .apps {
+    --app-w: 0;
+  }
+  .js:not(.lit).past-start .big {
+    visibility: hidden;
+  }
+  .js.tall .studio .house {
+    max-height: 31%;
+  }
+  .js.tall .studio .games {
+    max-height: 39%;
+  }
+  html.js:not(.tall) .studio .house,
+  html.js:not(.tall) .studio .games {
+    width: clamp(18.8rem, 56%, 29rem);
+    max-width: 100%;
+    left: 0;
+  }
+  html.js:not(.tall) .studio .house {
+    top: 0;
+    max-height: 39%;
+  }
+  html.js:not(.tall) .studio .games {
+    top: auto;
+    bottom: 0;
+    max-height: 58%;
+  }
+  html.js:not(.tall) .studio .picture {
+    width: 38%;
+    top: 0;
+    bottom: 3rem;
+  }
+  html.js:not(.tall) .studio .fire {
+    right: 0.4rem;
+    bottom: 0;
+    left: auto;
+  }
+}
+.app .diskette {
+  display: none;
+}
+html:not(.js) .app .diskette {
+  display: block;
+  float: right;
+  width: min(29%, 6rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}

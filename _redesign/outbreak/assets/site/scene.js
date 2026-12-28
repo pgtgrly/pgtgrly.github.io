@@ -25,6 +25,7 @@ import { EndStop } from './end.js';
 import { Cleaner } from './clean.js';
 import { Sheet, icons } from './sheet.js';
 import { Actor } from './crew.js';
+import { bookmark } from './reader.js';
 import { apps } from './apps.js';
 
 const DOTS = { wide: [1024, 768], tall: [360, 620] }; // the pretend screen: its size on a wide page, and the least and most width on a tall one
@@ -66,6 +67,15 @@ const terms = [
 const band = new Sound(plan);
 
 await loaded;
+
+const distance = () => (run.offsetHeight - view.clientHeight) / (count - 1);
+const restore = bookmark();
+root.classList.add('js');
+let selected;
+restore((i, _, control) => {
+  scrollTo({ top: Math.round(i * distance()), behavior: 'instant' });
+  selected = control;
+});
 
 class World {
   constructor() {
@@ -207,12 +217,10 @@ class World {
 
   /* ---- where we are ---- */
   wanted() {
-    const unit = (run.offsetHeight - view.clientHeight) / (count - 1);
-    return clamp(scrollY / Math.max(1, unit), 0, count - 1);
+    return clamp(scrollY / Math.max(1, distance()), 0, count - 1);
   }
   go(i, instant) {
-    const unit = (run.offsetHeight - view.clientHeight) / (count - 1);
-    scrollTo({ top: Math.round(i * unit), behavior: instant ? 'instant' : 'smooth' });
+    scrollTo({ top: Math.round(i * distance()), behavior: instant ? 'instant' : 'smooth' });
   }
   get at() {
     return Math.round(this.u);
@@ -493,6 +501,14 @@ class World {
 }
 
 const world = new World();
+const games = selected?.closest('.games');
+if (games)
+  games.scrollTop = Math.max(
+    0,
+    selected.getBoundingClientRect().bottom - games.getBoundingClientRect().bottom + 6,
+  );
+apps.onFrame(({ app, d }) => (world.at === 4 ? world.stops[4].change(app, d, still() || world.tidy) : null));
+
 if (world.look.r.getContext().getExtension('KHR_parallel_shader_compile'))
   await world.look.warm(world.room.scene, world.camera);
 world.run = (n) => {
@@ -508,7 +524,6 @@ window.photograph = (u, warm = 40) => {
   return `${world.look.tris},${world.look.calls}`;
 };
 
-apps.onFrame(({ app, d }) => (world.at === 4 ? world.stops[4].change(app, d, still() || world.tidy) : null));
 const cleaning = $('[data-clean]');
 cleaning.addEventListener('click', () => world.clean());
 $('[data-out]')?.addEventListener('click', () => world.letOut());
