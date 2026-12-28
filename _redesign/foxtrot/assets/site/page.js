@@ -12,15 +12,37 @@ let tops = [],
   still = 0, // seconds since then
   ahead = 0; // how far the street has gone on without it
 const PATIENCE = 0.18; // seconds
+// A short window can hold less than a whole programme. Turn the next
+// stretch of page into travel inside the paper, leaving the street still.
+let extra = [];
+const seen = rows.map(() => -1);
+function read() {
+  const y = scrollY;
+  for (let i = 0; i < cards.length; i++) {
+    if (!extra[i]) continue;
+    const at = Math.round(clamp(y - tops[i] - (i ? travel : 0), 0, extra[i]));
+    if (seen[i] === at) continue;
+    seen[i] = at;
+    cards[i].scrollTop = at;
+  }
+}
 
 export const page = {
   names: rows.map((r) => r.dataset.shot),
   rows,
   // where everything is when nothing is on its way
   measure() {
+    const lengths = cards.map((c) => (c ? Math.max(0, c.scrollHeight - c.clientHeight) : 0));
+    for (const [i, n] of lengths.entries()) {
+      if (n === extra[i]) continue;
+      rows[i].style.setProperty('--spill', n ? n + 'px' : '');
+      seen[i] = -1;
+    }
+    extra = lengths;
     tops = rows.map((r) => r.getBoundingClientRect().top + scrollY);
     travel = Math.max(1, rows[0].offsetHeight - rows[0].firstElementChild.offsetHeight - tops[1]);
     this.lay();
+    read();
   },
   lay() {
     rest = cards.map(
@@ -56,15 +78,31 @@ export const page = {
       ahead += (k - u - ahead) * (1 - Math.exp(-dt * Math.min(5, (still - PATIENCE) * 8)));
     return u + ahead;
   },
-  jump(u) {
+  jump(u, control) {
     const k = Math.floor(clamp(u, 0, rows.length - 1) + 1e-6),
       t = u - k,
       from = k ? tops[k] + travel : 0,
       to = tops[k + 1] ?? document.documentElement.scrollHeight - innerHeight;
+    let offset = !k || extra[k] ? 0 : (to - from) * 0.4;
+    const card = cards[k];
+    if (extra[k] && control && card.contains(control)) {
+      const lane = control.closest('.apps-nav'),
+        box = card.getBoundingClientRect(),
+        full = lane?.parentElement.getBoundingClientRect(),
+        b = full && full.height < box.height - 24 ? full : (lane ?? control).getBoundingClientRect();
+      const dy =
+        b.bottom > box.bottom - 5
+          ? b.bottom - box.bottom + 12
+          : b.top < box.top + 5
+            ? b.top - box.top - 12
+            : 0;
+      offset = clamp(card.scrollTop + dy, 0, extra[k]);
+    }
     scrollTo({
-      top: t > 0.001 ? tops[k + 1] + t * travel : k === 0 ? 0 : from + (to - from) * 0.4,
+      top: t > 0.001 && k < rows.length - 1 ? tops[k + 1] + t * travel : from + offset,
       behavior: 'instant',
     });
+    read();
   },
   // the words of stop k have gone this far to the side, and this much of them is there
   slide(k, x, seen = 1) {
@@ -83,6 +121,7 @@ export const page = {
   },
   // film: whoever wants to know about the hand. act: the scene at stop k
   start(film, act) {
+    addEventListener('scroll', read, { passive: true });
     addEventListener('click', (e) => {
       if (e.button || e.target.closest?.('a, button, summary, .copy, .app')) return;
       film.point(e.clientX, e.clientY);
@@ -91,7 +130,12 @@ export const page = {
     // somebody on the keyboard has reached a link of another stop: go there, or it would be out of the picture
     document.addEventListener('focusin', ({ target }) => {
       const k = rows.indexOf(target.closest('[data-shot]'));
-      if (k >= 0 && target.matches(':focus-visible') && Math.abs(this.where() - k) > 0.01) this.jump(k);
+      if (
+        k >= 0 &&
+        target.matches(':focus-visible') &&
+        (Math.abs(this.where() - k) > 0.01 || (extra[k] && cards[k].contains(target)))
+      )
+        this.jump(k, target);
     });
     document.querySelector('.skip')?.addEventListener('click', (e) => {
       e.preventDefault();
@@ -107,10 +151,14 @@ export const page = {
       film.redraw();
     });
     const again = new ResizeObserver(() => {
-      this.lay();
+      this.measure();
       film.fit();
       film.redraw();
     });
-    for (const c of cards) if (c) again.observe(c);
+    for (const c of cards)
+      if (c) {
+        again.observe(c);
+        for (const list of c.querySelectorAll('details,ul,.apps')) again.observe(list);
+      }
   },
 };
