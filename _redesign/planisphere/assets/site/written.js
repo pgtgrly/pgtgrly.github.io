@@ -11,7 +11,7 @@ import { lay, fill, joints } from './letters.js';
 import { game, before, after } from './speller.js';
 import { apps } from './apps.js';
 import { dots } from './marks.js';
-import { canvas, pic, tall, fovAt, still, pinned, query } from './stage.js';
+import { canvas, pic, tall, fovAt, still, pinned, query, signal } from './stage.js';
 import { FREE, aim, aimed } from './stars.js';
 import { S } from './views.js';
 import { live } from './moment.js';
@@ -86,10 +86,14 @@ export function begin() {
           : 'the paw for a flare.';
   };
   say();
-  apps.onFrame(() => {
-    turnTo(apps.at);
-    say();
-  });
+  signal.addEventListener(
+    'abort',
+    apps.onFrame(() => {
+      turnTo(apps.at);
+      say();
+    }),
+    { once: true },
+  );
 }
 
 const toTexture = (paper) =>
@@ -106,23 +110,33 @@ const heading = () => {
   const words = (document.querySelector('h1')?.textContent || '').trim().toUpperCase().split(/\s+/);
   return words.length > 3 ? [words[0], words.slice(1, -1).join(' '), words.at(-1)] : words;
 };
+// On a short, wide window the two columns form an open meridian.
+const folded = () => matchMedia('(max-height: 31rem) and (min-width: 34rem)').matches;
 // K: half the height of the picture. n: how many stars may come
 function name(K, n, chance) {
   const up = tall(),
+    low = folded(),
     L = lay(heading(), { lead: up ? 1.24 : 1.22, tall: up ? 1.62 : 1 }),
     q = pic.boxes[0] || [0, -0.5, 0, 0.2],
-    hi = 1 - (up ? 158 : 128) / canvas.clientHeight, // clear of the links at the top
-    lo = Math.max(q[1] + q[3] / 0.8 + (up ? 0.09 : 0.06), up ? 0.02 : -0.5),
-    k = Math.min((K * pic.asp * 2 * (up ? 0.9 : 0.86)) / L.w, (K * (hi - lo)) / L.h),
+    hi = 1 - (up ? 184 : low ? 196 : 128) / canvas.clientHeight, // clear of the links at the top
+    // On the right the old tree leans over the camp. Keep the last
+    // letters above the branch, with the name nearer the centre.
+    lo = low
+      ? pic.asp > 1.95
+        ? 0
+        : -0.18
+      : Math.max(q[1] + q[3] / 0.8 + (up ? 0.09 : 0.06), up ? 0.02 : -0.5),
+    k = Math.min((K * pic.asp * 2 * (up ? 0.9 : low ? 0.37 : 0.86)) / L.w, (K * (hi - lo)) / L.h),
+    x = low ? K * pic.asp * (pic.asp > 1.95 ? 0.2 : 0.32) : 0,
     y = K * (up ? Math.max((hi + lo) / 2, hi - (L.h * k) / K / 2 - 0.03) : (hi + lo) / 2),
     pad = 0.3,
     px = pic.H / 2 / K;
   textures.name ||= toTexture(letters(L, Math.min(px * k * 1.3, 4000 / (L.w + 1)), pad));
-  const put = (p) => [p[0] * k, y + p[1] * k],
+  const put = (p) => [x + p[0] * k, y + p[1] * k],
     to = fill(L.strokes, n, chance).map(put);
   return {
     sprites: [
-      { id: 'name', app: 0, at: [0, y], half: [(L.w / 2 + pad) * k, (L.h / 2 + pad) * k], pale: true },
+      { id: 'name', app: 0, at: [x, y], half: [(L.w / 2 + pad) * k, (L.h / 2 + pad) * k], pale: true },
     ],
     grains: [to, to],
     bright: joints(L.strokes).map(put), // the ends of the strokes get a bright star each
@@ -134,16 +148,21 @@ function name(K, n, chance) {
 // No word, no tiles; no game, no Fizz. The other apps have their own mark in the same place
 function studio(K, n, chance, stop) {
   const up = tall(),
+    low = folded(),
     q = pic.boxes[stop],
     hw = K * pic.asp,
     lo = up && q ? q[1] + q[3] / 0.8 + 0.035 : 0.24,
     // Leave the heading a clear half of the sky on a square display.
-    fit = up ? clamp((0.955 - lo) / 0.7, 0.32, 1) : Math.min(1, pic.asp / 1.37),
+    fit = low
+      ? Math.min(0.8, pic.asp * 0.29)
+      : up
+        ? clamp((0.955 - lo) / 0.7, 0.32, 1)
+        : Math.min(1, pic.asp / 1.37),
     b = (K * fit * (up ? 0.275 : 0.37)) / MARK,
-    x = up ? -hw * 0.14 : hw * 0.4,
-    y = K * (up ? lo + 0.42 * fit : 0.4),
-    rowX = up ? 0 : x + b * 0.5,
-    room = Math.min(rowX - (up ? -hw * 0.94 : hw * 0.03), hw * 0.94 - rowX) * 2,
+    x = low ? 0 : up ? -hw * 0.14 : hw * 0.4,
+    y = K * (low ? 0.35 : up ? lo + 0.42 * fit : 0.4),
+    rowX = up || low ? 0 : x + b * 0.5,
+    room = low ? hw * 0.48 : Math.min(rowX - (up ? -hw * 0.94 : hw * 0.03), hw * 0.94 - rowX) * 2,
     tile = Math.min(K * fit * (up ? 0.068 : 0.082), room / 2.16 / Math.max(1, after.length)),
     rowY = y - MARK * b - tile * 1.06,
     row = (word, i) => rowX + (i - (word.length - 1) / 2) * tile * 2.16,

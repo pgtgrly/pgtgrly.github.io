@@ -1,11 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stars: each one a thin strip, so that it can stretch into a trail, and each with a place in a picture that it can fly to.
+import { spare } from './stage.js';
 import { clamp, rng } from './kit/shape.js';
 import { mod, unit, STARS, milkyWay } from './sky.js';
 import { gl, quad, make, use, buf, vao, tex, show } from './gl.js';
 import { QUAD, MILK, SKY, STAR_V, STAR_F } from './light.js';
 
-const PARTS = 10, // pieces of a strip
+const PARTS = spare ? 6 : 10, // pieces of a strip
   PLANETS = 5,
   OWN = 7, // numbers for a star: direction, how bright, colour, whether it is a planet, chance
   AIM = 8, // and for where it flies to: two directions, whether it goes, and whether it will be a bright one there
@@ -58,6 +59,10 @@ export function bake() {
   use(milk, { uG: 0, uRes: [broad, broad / 4], uK: 1 });
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.deleteFramebuffer(f);
+  gl.deleteTexture(from);
+  gl.deleteProgram(milk.p);
+  milkyTex[0] = milk = null;
 }
 export function drawSky(vals) {
   show(1, milkyTex[1]);

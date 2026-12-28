@@ -7,7 +7,6 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -23,7 +22,7 @@ layout: null
     <div class="copy"><h2 id="h-w">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p><p class="hands aside">Tap two stars to join them. Your lines stay. <button type="button" data-clear>Rub them out</button></p></div>
   </section>
   <section class="act studio" data-at="now 25:10 +05:30" {{ home }} data-az="166" data-alt="26" data-fov="80" data-paz="149" data-palt="31" data-pfov="92" data-shape="studio" aria-labelledby="h-s">
-    <div class="copy"><h2 id="h-s"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
+    <div class="copy"><h2 id="h-s"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include dial.html %}<h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
       <p>{{ game_line }} {{ game.when }}.</p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="hands aside">Tap {{ cast.dog }} for a star or <span data-burst>{% if game_now %}the bomb for a shower.{% else %}the crest for a flare.{% endif %}</span></p></div>
   </section>
   {%- for k in t.talks %}{% assign sky = site.data.skies[k.id] %}
