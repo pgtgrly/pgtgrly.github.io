@@ -4,6 +4,7 @@ import * as T from './three.min.js';
 import { clamp, mix, smooth, rng } from './shape.js';
 import { Look } from './look.js';
 import { paced } from '../surface.js';
+import { afterTurn } from '../reader.js';
 
 const BASE = {
   sun: [215, 38],
@@ -207,6 +208,9 @@ export async function start(plan) {
       l.style.setProperty('--full', l.offsetHeight + 'px');
     }
   };
+  // A scene that changes a section's height on rotation can refresh
+  // the stop offsets as soon as it has measured its new sign.
+  w.measure = measure;
   const where = () => {
       const y = scrollY;
       if (!stops.length) return clamp(y / Math.max(1, root.scrollHeight - innerHeight));
@@ -254,7 +258,12 @@ export async function start(plan) {
     // scenery that depends on the new page before choosing that view.
     if (changed) {
       const next = w.onSize?.(turning ? reading : undefined);
-      if (turning && reading != null) scrollTo({ top: pageY(next ?? reading), behavior: 'instant' });
+      if (turning && reading != null) {
+        const target = pageY(next ?? reading);
+        const section = stops[Math.round(reading)];
+        const top = next == null ? afterTurn(target, section) : target;
+        scrollTo({ top, behavior: 'instant' });
+      }
     }
   };
   for (const r of plan.routes)

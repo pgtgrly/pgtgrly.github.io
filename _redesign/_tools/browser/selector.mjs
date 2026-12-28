@@ -348,7 +348,7 @@ try {
     await start(3);
     assert.deepEqual(
       await p.evaluate(async (focus) => {
-        const { bookmark } = await import('./reader.js');
+        const { afterTurn, bookmark, readingApp } = await import('./reader.js');
         const box = document.querySelector('.apps');
         document.documentElement.style.overflowAnchor = 'none';
         box.style.marginTop = '1200px';
@@ -382,9 +382,19 @@ try {
         const y = scrollY;
         box.style.paddingTop = '1840px';
         again();
-        return [...reached, scrollY === y];
+        reached.push(scrollY === y);
+        // The phone has turned. A selected app can now sit below the
+        // viewport before layout settles. Only its own section may move.
+        reached.push(!readingApp(), readingApp(false) === next);
+        const wrong = document.querySelector('.apps + .apps');
+        reached.push(!focus || afterTurn(y, wrong) === y);
+        scrollTo({ top: afterTurn(y, box), behavior: 'instant' });
+        reached.push(visible(next), visible(box.querySelector('.app[data-on] a')));
+        box.style.position = 'fixed';
+        reached.push(afterTurn(y, box) === y);
+        return reached;
       }, keyboard),
-      [true, true, true, true, true],
+      Array(11).fill(true),
       'Keep an early choice in view while respecting a later scroll',
     );
   }

@@ -2,7 +2,7 @@
 // An illustrated journey follows ordinary sections of text. A stop may be taller than the screen.
 // The artwork stays beside it while it scrolls. The scene can reserve space with [data-view] at any stop.
 import { apps } from './apps.js';
-import { bookmark } from './reader.js';
+import { afterTurn, bookmark } from './reader.js';
 
 const DENSITY = 2,
   MAX_PIXELS = 3400000,
@@ -125,7 +125,11 @@ export function journey(plan) {
     }
     return s.frames.length - 1;
   }
+  // Remember the last painted position. A resize can clamp scrollY to
+  // the new document height before its resize event reaches us.
+  let reading;
   function position(u) {
+    reading = scrollY;
     s.u = clamp(u, stops.length - 1);
     s.i = Math.round(s.u);
     s.name = s.frame(s.i).name;
@@ -147,6 +151,24 @@ export function journey(plan) {
     plan.still?.(s);
     paint();
   }
+  function turn(previous) {
+    // A long caption moves while its picture stands still. Preserve
+    // progress through that caption separately from travel to the next one.
+    const i = Math.max(
+      0,
+      previous.findLastIndex((f) => f.top <= reading),
+    );
+    const old = previous[i],
+      here = s.frames[i];
+    const travelling = reading > old.end && previous[i + 1];
+    const from = travelling ? old.end : old.top;
+    const to = travelling ? previous[i + 1].top : old.end;
+    const start = travelling ? here.end : here.top;
+    const end = travelling ? s.frames[i + 1].top : here.end;
+    const fraction = to > from ? clamp((reading - from) / (to - from)) : 0;
+    const top = afterTurn(start + fraction * (end - start), stops[s.i], s.frames[s.i]);
+    scrollTo({ top, behavior: 'instant' });
+  }
   function measure(first = false) {
     if (lost) return false;
     if (!first && document.hidden) {
@@ -161,6 +183,7 @@ export function journey(plan) {
     const previous = s.frames;
     layout();
     if (first) restore();
+    else if (!held && previous && W !== s.W) turn(previous);
     if (!held) position(where());
     const sharp = Math.min(
       plan.density ?? DENSITY,

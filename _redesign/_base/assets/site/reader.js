@@ -1,12 +1,63 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The selector works while fonts and illustrations are still in flight.
 // On a touch device the last button need not have received focus.
-function readingApp() {
+export function readingApp(onscreen = true, section = document) {
   const focused = document.activeElement?.closest('.apps-nav button, .app[data-on] a');
-  const next = focused || document.querySelector('html[data-other-app] .apps-nav [data-step="1"]');
+  const next =
+    (focused && section.contains(focused) && focused) ||
+    (document.documentElement.hasAttribute('data-other-app') &&
+      section.querySelector('.apps-nav [data-step="1"]'));
   if (!next) return;
+  if (!onscreen) return next;
   const r = next.getBoundingClientRect();
   if (r.width && r.height && r.top + r.height / 2 > 0 && r.top + r.height / 2 < innerHeight) return next;
+}
+
+function inReach(target, control, link, bounds) {
+  // Preserve the normal reading position wherever it keeps the active
+  // control within reach. On short screens move only as far as needed.
+  const r = control.getBoundingClientRect();
+  if (r.width && r.height) {
+    // Some scenes cover the foot of the page with a fixed control.
+    const { top: first = 8, bottom: last = innerHeight - 8, group } = bounds?.(control) ?? {};
+    let { top, bottom } = r;
+    if (link?.isConnected) {
+      const l = link.getBoundingClientRect();
+      const start = Math.min(top, l.top);
+      const end = Math.max(bottom, l.bottom);
+      if (l.height && end - start <= last - first) {
+        top = start;
+        bottom = end;
+      }
+    }
+    if (group?.contains(control)) {
+      const g = group.getBoundingClientRect();
+      if (g.height && g.height <= last - first && g.top <= top && g.bottom >= bottom) {
+        top = g.top;
+        bottom = g.bottom;
+      }
+    }
+    const above = scrollY + top - first;
+    const below = scrollY + bottom - last;
+    target = Math.min(above, Math.max(below, target));
+  }
+  return target;
+}
+
+// Turning a phone can double the number of lines in a section. Keep the
+// selected app and its link together where the ordinary page has room.
+// Scenes with fixed signs position their controls with their camera.
+export function afterTurn(target, section, frame) {
+  const control = section && readingApp(false, section);
+  if (!control) return target;
+  // Prefer the part of the stop where its artwork is fully in view.
+  if (frame) target = Math.max(frame.top, Math.min(frame.end, target));
+  const group = control.closest('.apps');
+  for (let node = group; node && node !== document.body; node = node.parentElement) {
+    const { position } = getComputedStyle(node);
+    if (position === 'fixed' || position === 'sticky') return target;
+  }
+  return inReach(target, control, group.querySelector('.app[data-on] a'), () => ({ group }));
 }
 
 // Before a flat page becomes a scene, remember the section nearest the upper third of the window.
@@ -42,35 +93,7 @@ export function bookmark(selector = '.stop', bounds) {
     // A travelling section has extra space before its words settle into reading position.
     const lead = Math.max(0, box.height - innerHeight) * 0.5;
     let target = y + (lead || -top);
-    if (studio && control.isConnected) {
-      // Preserve the normal reading position wherever it keeps the active
-      // control within reach. On short screens move only as far as needed.
-      const r = control.getBoundingClientRect();
-      if (r.width && r.height) {
-        // Some scenes cover the foot of the page with a fixed control.
-        const { top: first = 8, bottom: last = innerHeight - 8, group } = bounds?.(control) ?? {};
-        let { top, bottom } = r;
-        if (includeLink && link.isConnected) {
-          const l = link.getBoundingClientRect();
-          const start = Math.min(top, l.top);
-          const end = Math.max(bottom, l.bottom);
-          if (l.height && end - start <= last - first) {
-            top = start;
-            bottom = end;
-          }
-        }
-        if (group?.contains(control)) {
-          const g = group.getBoundingClientRect();
-          if (g.height && g.height <= last - first) {
-            top = g.top;
-            bottom = g.bottom;
-          }
-        }
-        const above = scrollY + top - first;
-        const below = scrollY + bottom - last;
-        target = Math.min(above, Math.max(below, target));
-      }
-    }
+    if (studio && control.isConnected) target = inReach(target, control, includeLink && link, bounds);
     scrollTo({ top: target, behavior: 'instant' });
   };
 }

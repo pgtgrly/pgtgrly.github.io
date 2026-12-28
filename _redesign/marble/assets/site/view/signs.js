@@ -6,6 +6,7 @@ import { smooth } from '../kit/shape.js';
 import { BRAND } from '../kit/studio.js';
 import { BACK } from '../run/lay.js';
 import { BRASS, ICE, NAVY } from '../shared.js';
+import { readingApp } from '../reader.js';
 import { frameOf, PAGE } from './camera.js';
 
 // the enamel, and the edge round it
@@ -176,12 +177,7 @@ export function signs(w) {
     fit();
     // A lower sign can fit in portrait and still need its chain raised
     // when the same visitor is reading an app on the landscape wall.
-    if (
-      Math.abs(at - 2) < 0.18 &&
-      w.over[2] &&
-      (document.documentElement.hasAttribute('data-other-app') || document.activeElement?.closest('.ice'))
-    )
-      return 2 + PAGE;
+    if (Math.abs(at - 2) < 0.18 && w.over[2] && readingApp(false)) return 2 + PAGE;
   };
 
   /* every frame: the same matrix for the words as the camera has for the plate */
