@@ -491,3 +491,104 @@ html:not(.lit) .moves {
     font-size: 1.12rem;
   }
 }
+
+/* In a landscape phone's proscenium the players stand beside the
+   leather bills, leaving room for a full line of arrows on each one. */
+@media (min-width: 34rem) and (min-aspect-ratio: 6/5) and (max-width: 64rem) {
+  .lit .act:not(.wide) .board {
+    width: clamp(19rem, 46vw, 25rem);
+    padding: 1rem 1.15rem;
+    top: min(3.8rem, calc(96svh - var(--h, 24rem)));
+  }
+  .act[data-act='studio'] .board {
+    width: clamp(19rem, 46vw, 25rem);
+    padding-inline: 1.15rem;
+  }
+  .lit .board p,
+  .lit .board li {
+    line-height: 1.24;
+    font-size: 1rem;
+  }
+  .lit .board .lede {
+    font-size: 1.14rem;
+  }
+  .lit .board h2 {
+    font-size: 1.45rem;
+  }
+  .lit .board h3 {
+    font-size: 1.25rem;
+  }
+}
+[data-act='studio'] .apps {
+  --app-w: 0;
+}
+[data-act='studio'] .apps-nav {
+  margin-inline: -0.5rem;
+}
+@media (max-width: 22rem) {
+  [data-act='studio'] .apps-nav {
+    margin-inline: calc(50% - 43vw);
+    justify-content: center;
+  }
+}
+
+.plumage {
+  display: none;
+}
+html:not(.lit) .act[data-act='name'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 1.35rem;
+  padding-top: 6.7rem;
+}
+html:not(.lit) .plumage {
+  display: block;
+  justify-self: center;
+  width: min(98%, 48rem, 63svh);
+  height: auto;
+}
+html:not(.lit) .theatre h1 {
+  position: static;
+  font-size: clamp(3rem, 13.5vw, 9rem);
+}
+html:not(.lit) .act[data-act='name'] .board {
+  justify-self: center;
+}
+html:not(.lit) .act .app a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+@media (min-width: 42rem) and (min-aspect-ratio: 6/5) {
+  html:not(.lit) .act[data-act='name'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  html:not(.lit) .plumage {
+    grid-area: 1/2/3;
+    width: min(100%, 58rem);
+  }
+  html:not(.lit) .theatre h1 {
+    font-size: min(8.8vw, 9rem);
+    align-self: end;
+  }
+  html:not(.lit) .act[data-act='name'] .board {
+    align-self: start;
+  }
+}
+.app .leather {
+  display: none;
+}
+html:not(.lit) .app .leather {
+  display: block;
+  float: right;
+  width: min(27%, 5.7rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}
+
+html:not(.lit):not(.flat) .theatre [data-sound] {
+  display: none;
+}

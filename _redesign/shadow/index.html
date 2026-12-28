@@ -16,11 +16,12 @@ layout: null
 <main id="show">
   <section class="act wide" data-act="name">
     <h1>{{ t.name }}</h1>
+    {% include plumage.html %}
     <div class="board"><p class="lede">{{ t.bio }}</p><p class="moves aside">Tap the cloth to move the lamp.</p></div>
   </section>
   <section class="act right" data-act="studio" aria-labelledby="h-s">
     <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br> " }}</p><p>{{ t.studio.about }}</p><div class="cast"><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
-    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include leather.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}<p class="aside moves">Tap the robot or dog to jump.{% if spell_later %}<span data-speller> Tap the bomb to light it.</span>{% endif %}</p></div>
   </section>
@@ -34,6 +35,6 @@ layout: null
     <div class="board"><h2 id="h-e">Find me</h2><p class="big">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p><a href="#top">Start the play again</a></p><p class="aside moves">Tap the stage to blow out the lamp.</p></div>
   </section>
 </main>
-<script type="module" src="/assets/site/play.js"></script>
+<script type="module" src="/assets/site/start.js"></script>
 </body>
 </html>

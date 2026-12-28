@@ -9,6 +9,7 @@ import { stick, valance } from './cast/frame.js';
 import { crowd, moths } from './cast/crowd.js';
 import { acts } from './acts.js';
 import { stepSparks, litSparks } from './acts/common.js';
+import { bookmark } from './reader.js';
 import { Boards } from './boards.js';
 import { lamp, moveLamp, flame } from './lamp.js';
 import { hand, hop, land } from './hand.js';
@@ -16,6 +17,8 @@ import { Beat } from './drum.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
 import { apps } from './apps.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 const root = document.documentElement,
   canvas = document.querySelector('.cloth'),
@@ -74,12 +77,12 @@ function view() {
   w.vh = canvas.clientHeight || innerHeight;
   const density = Math.min(
     devicePixelRatio || 1,
-    innerWidth < 800 ? 2 : 1.6,
-    Math.sqrt(3.2e6 / (w.vw * w.vh)),
+    lowPower ? 1 : innerWidth < 800 ? 2 : 1.6,
+    Math.sqrt((lowPower ? 8.4e5 : 3.2e6) / (w.vw * w.vh)),
   );
   light.size(w.vw, w.vh, density * scale);
   w.hx = light.half[0];
-  w.phone = w.vw < PHONE;
+  w.phone = w.vw < PHONE && !matchMedia('(min-width:34rem) and (min-aspect-ratio:6/5)').matches;
 }
 function measure() {
   view();
@@ -297,13 +300,25 @@ async function begin() {
     card = gl.getExtension('WEBGL_debug_renderer_info'),
     name = gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
   if (/swiftshader|llvmpipe|software|basic render/i.test(name) && !still && !PIN) scale = 0.6;
-  const dpr = Math.min(devicePixelRatio || 1, innerWidth < 800 ? 2 : 1.6);
-  setRes(clamp(((innerHeight * dpr * scale) / 1000) * 1.08, 0.5, 1.7));
+  const dpr = Math.min(devicePixelRatio || 1, lowPower ? 1 : innerWidth < 800 ? 2 : 1.6);
+  setRes(clamp(((innerHeight * dpr * scale) / 1000) * 1.08, 0.5, lowPower ? 1 : 1.7));
   Puppet.stick = put(stick());
   boards = new Boards(sections, light, put);
   w.shake = (by) => boards.shake(by);
+  const restore = bookmark('.act');
   root.classList.add('lit', 'developing');
   measure();
+  restore((i, el, control) => {
+    let y = tops[i];
+    if (control) {
+      const panel = boards.all[i];
+      const bottom = control.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
+      const margin = parseFloat(getComputedStyle(panel).marginTop);
+      // Stop with the active arrow and the preceding link above the audience.
+      y += Math.max(0, margin + bottom - innerHeight * 0.85);
+    }
+    scrollTo({ top: y, behavior: 'instant' });
+  });
   frame();
   flies = moths(w, put);
   go(where());
