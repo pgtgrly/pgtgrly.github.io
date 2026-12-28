@@ -2,7 +2,7 @@
 // The puppet programme on channel three: what the two of them are up to, the letter blocks, the fuse, the bang.
 import { clamp, mix, rng, smooth } from './kit/shape.js';
 import { apps } from './apps.js';
-import { tiles, guest, list, mixed, before, after } from './words.js';
+import { tiles, guest, speller, mixed, before, after } from './speller.js';
 
 const DESK = -0.74,
   BURN = 3.4, // seconds along the rope
@@ -40,12 +40,12 @@ export class Show {
     this.labels();
     apps.onFrame(({ app, was, d }) => this.change(app, was, d));
   }
-  get featured() {
-    return this.app === list[0] && !!before;
+  get hasBlocks() {
+    return this.app === speller && !!before;
   }
   labels() {
-    if (this.action) this.action.textContent = this.featured ? 'Light the fuse' : 'Cue the cast';
-    if (this.remote) this.remote.textContent = this.featured ? 'Bang' : 'Cue cast';
+    if (this.action) this.action.textContent = this.hasBlocks ? 'Light the fuse' : 'Cue the cast';
+    if (this.remote) this.remote.textContent = this.hasBlocks ? 'Bang' : 'Cue cast';
   }
   get busy() {
     return this.burn > 0 || this.boom < SLIP[3];
@@ -113,7 +113,7 @@ export class Show {
   }
   /* ---- the fuse ---- */
   light() {
-    if (!this.featured) {
+    if (!this.hasBlocks) {
       this.tilt *= -1;
       this.spin = this.w.calm ? 0 : 1.35;
       this.hello();
@@ -170,7 +170,7 @@ export class Show {
     if (this.told) this.told.textContent = word ? `Bang. ${word}.` : 'Bang.';
   }
   #fuse(dt) {
-    if ((this.auto -= dt) < 0 && this.featured && !this.busy) this.light();
+    if ((this.auto -= dt) < 0 && this.hasBlocks && !this.busy) this.light();
     if (this.burn > 0) {
       this.burn += dt / BURN;
       const count = Math.ceil((1 - this.burn) * 5);
@@ -209,9 +209,9 @@ export class Show {
     if (this.w.calm) {
       this.robot.hop = this.dog.hop = 0;
       this.robot.hello = 0.9;
-      this.dog.ear = this.featured ? 0 : 0.4;
+      this.dog.ear = this.hasBlocks ? 0 : 0.4;
     }
-    if (!this.featured) this.robot.hop = this.w.calm ? 0 : 0.68;
+    if (!this.hasBlocks) this.robot.hop = this.w.calm ? 0 : 0.68;
     else if (was !== app) {
       this.times = 0;
       this.#set();
@@ -375,7 +375,7 @@ export class Show {
       on = this.blocks.filter((b) => b.on && b.wait <= 0),
       hop = (who) => 0.16 * Math.sin(Math.min(1, who.hop) * Math.PI),
       shut = (who) => (who.blink < 0.13 && !calm ? 1 : 0),
-      card = (app) => (app === list[0] && before ? 0 : 1),
+      card = (app) => (app === speller && before ? 0 : 1),
       roll =
         calm || this.boom > SLIP[3]
           ? 0
@@ -431,7 +431,7 @@ export class Show {
       uSpark: [
         ...this.spark,
         this.burn > 0 && this.burn < 1 ? 1 : 0,
-        this.featured && !this.burn && this.boom > 90 ? 1 : 0,
+        this.hasBlocks && !this.burn && this.boom > 90 ? 1 : 0,
       ],
       uWipe: [wipe.at, wipe.kind, wipe.d, wipe.at < 1 ? 1 : 0],
       uKind: [card(this.app), card(this.was)],

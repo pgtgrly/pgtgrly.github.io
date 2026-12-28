@@ -2,7 +2,7 @@
 // Everything with letters on it that goes on the air: the station's name, the wooden blocks, the caption cards, the map.
 import { write, distance } from './kit/strokes.js';
 import { draw as mark } from './marks.js';
-import words, { tiles } from './words.js';
+import words, { tiles } from './speller.js';
 
 const INK = '#0d1524',
   IVORY = '#f0e3c4',

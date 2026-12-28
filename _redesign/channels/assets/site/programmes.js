@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is on tonight, channel by channel, and what each programme has to be told before it can be drawn.
 import { clamp } from './kit/shape.js';
-import { before, cast } from './words.js';
+import { speller, cast } from './speller.js';
 import { apps } from './apps.js';
 import { blocks, caption, map, signs, standby } from './letters.js';
 
@@ -104,9 +104,9 @@ export class Programmes {
     w.tube.draw(kind, common, pictures, force);
   }
   #card(app) {
-    // The featured show uses its wooden letters. Reuse that binding instead
+    // The word game uses its wooden letters. Reuse that binding instead
     // of painting a caption card the programme won't sample.
-    if (app === apps.list[0] && before) return this.#once('blocks', blocks, true);
+    if (app && app === speller) return this.#once('blocks', blocks, true);
     app ??= intermission;
     let surface = this.cards.get(app);
     if (surface) this.cards.delete(app);

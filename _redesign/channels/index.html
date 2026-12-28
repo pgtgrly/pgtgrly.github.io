@@ -28,7 +28,7 @@ layout: null
     <h2 id="h3"><span>{{ t.studio.name }}</span></h2>
     <p><span>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</span></p>
     <div class="out"><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game_now %}<button type="button" class="light" data-do="bang">Light the fuse</button>{% endif %}</div>
+      {% if game %}<button type="button" class="light" data-do="bang">Light the fuse</button>{% endif %}</div>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><span>{{ game.name }}</span></h3>
       <p><span>{{ game_line }} {{ game.when }}.</span></p>
       <p><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
