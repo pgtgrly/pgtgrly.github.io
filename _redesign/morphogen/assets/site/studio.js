@@ -2,7 +2,7 @@
 // The studio's wall: a pufferfish for a bomb, Botch who lights it, Fetch who keeps watch, and the pool below.
 // In the pool swim the letters of the featured app. For any other app a flounder comes in and grows that app's picture on its back.
 import { apps } from './apps.js';
-import { before, after } from './words.js';
+import { before, after, speller } from './speller.js';
 import { V3 } from './coat.js';
 import { $, S, still, held, pin } from './set.js';
 import { acts, who, move, regrow, wash } from './cast.js';
@@ -62,7 +62,7 @@ export function bang() {
     }
   document.documentElement.classList.add('banged');
   setTimeout(() => document.documentElement.classList.remove('banged'), 900);
-  if (!boxfish || apps.at) return say('Every other coat on this page changed.');
+  if (flat) return say('Every other coat on this page changed.');
   whole = !whole;
   boxfish.a?.tap();
   settle(boxfish);
@@ -75,7 +75,7 @@ export function bang() {
 
 /* ---------- which app is in the pool ---------- */
 let shown = apps.app,
-  flat = !boxfish || apps.at > 0;
+  flat = !boxfish || shown !== speller;
 // The next coat swims over the reaction, with its colour and scales intact.
 // Keep the same fish and skin even when flicking through the catalogue.
 if (flounder)
@@ -84,7 +84,7 @@ if (flounder)
   };
 apps.on(({ app }) => {
   shown = app;
-  flat = !boxfish || apps.at > 0;
+  flat = !boxfish || shown !== speller;
   sound.play('dab');
   say('');
   if (flat) {
@@ -132,7 +132,7 @@ if (puffer) {
     c.a.inner.scale.setScalar(still ? target : size + (target - size) * Math.min(1, dt * 9));
     c.a.cap.visible = !flat;
     c.a.U.uReef.value = flat ? 1 : 0;
-    if (!flat && c.close && !touched && pin == null && !apps.at && (watched += dt) > WAIT) light();
+    if (!flat && c.close && !touched && pin == null && (watched += dt) > WAIT) light();
     if (burning >= 0) burning += dt;
     if (burning > 1.3) for (const o of [botch, fetch]) if (o?.a) o.a.fear = 0.35;
     if (c.a.update(dt, c.look, c.hot)) bang();

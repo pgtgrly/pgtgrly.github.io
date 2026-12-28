@@ -5,7 +5,7 @@ import { clamp, mix, smooth } from '../kit/shape.js';
 import { hide, body, eyeball, eyelids, V3 } from '../coat.js';
 import { f4, num, Blinker, fin } from './parts.js';
 import { box, berth, GAP } from '../forms/box.js';
-import { tiles } from '../words.js';
+import { tiles } from '../speller.js';
 
 const N = tiles.length,
   EARLY = tiles.filter((q) => !q.late).length, // the rest turn up after the bang

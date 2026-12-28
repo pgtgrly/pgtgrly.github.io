@@ -374,7 +374,7 @@
   min-height: 2.8em;
 }
 .after:empty,
-[data-other-app] .after {
+:root:not([data-showing-speller]) .after {
   visibility: hidden;
 }
 .yellow h2 {
