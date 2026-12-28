@@ -143,9 +143,10 @@ export class Boards {
     const step = (distance - d) * near;
     P.x += n[0] * step;
     P.z += n[2] * step;
-    // On the pavement the window is above its board. Look in over the sill.
-    if ((b.turned ? !w.narrow : w.narrow) && b.stop === 1 && w.shop)
-      P.y = mix(P.y, w.shop.win[2] + 0.8, near);
+    // Even when its placard has moved to the side, a window that
+    // started above the pavement still has a high sill. Keep eye level
+    // inside the glass so the actors and their enamel sign stay visible.
+    if ((b.turned || w.narrow) && b.stop === 1 && w.shop) P.y = mix(P.y, w.shop.win[2] + 0.8, near);
     A.x = mix(A.x, P.x - n[0] * distance, near);
     A.y = mix(A.y, P.y, near);
     A.z = mix(A.z, P.z - n[2] * distance, near);
