@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Six printed plates. Each one is plain and still; whatever else you see, you brought with you.
+import { bookmark } from './reader.js';
 import { plates, run, wake, pinned, still } from './unseen/bench.js';
 import { name } from './unseen/name.js';
 import { apps } from './apps.js';
@@ -14,6 +15,7 @@ const root = document.documentElement,
   $$ = (s) => [...document.querySelectorAll(s)],
   title = document.title,
   q = new URLSearchParams(location.search);
+const restore = bookmark();
 root.classList.add('deep');
 const all = {
     name: name($('.intro')),
@@ -82,6 +84,7 @@ const setCalm = (off) => {
 calm.onclick = () => setCalm(!stopped());
 // Do not show the movement illusions by default to someone who asked for stillness.
 if (still) setCalm(true);
+restore();
 apps.onFrame(({ app, d }) => all.bomb.change(app, d, stopped()));
 for (const a of $$('a[href^="#"]'))
   a.addEventListener('click', (e) => {
