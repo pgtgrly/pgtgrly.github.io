@@ -15,7 +15,7 @@ layout: null
 <canvas class="road" aria-hidden="true"></canvas>
 <main id="loads">
   <section class="load" data-kind="name">
-    <h1>{{ t.name }}</h1>
+    <h1>{{ t.name }}</h1>{% include lorry.html %}
     <div class="text"><p>{{ t.bio }}</p></div>
   </section>
   <section class="load" data-kind="work" aria-labelledby="h-work">
@@ -31,7 +31,7 @@ layout: null
   <section class="load" data-kind="studio" aria-labelledby="h-studio">
     <div class="text shop" data-plank="shop"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    {% if game %}<div class="text next" data-plank="app">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="text next" data-plank="app">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include plate.html %}<h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
   </section>

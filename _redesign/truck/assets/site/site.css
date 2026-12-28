@@ -954,3 +954,63 @@ html:not(.driving) [data-kind='studio'] a {
     margin-block: 0.08em;
   }
 }
+/* Keep the early, unlit print navigable even on the smallest leaf.
+   Its engraving disappears when the moving scene takes over. */
+.driving .impression {
+  display: none;
+}
+html:not(.driving) .impression {
+  display: block;
+  float: right;
+  margin: 0.1rem 0 0.3rem 0.8rem;
+  width: min(28%, 8rem);
+  pointer-events: none;
+}
+html:not(.driving) .app {
+  display: flow-root;
+}
+html:not(.driving) .cab :is(.load a, .plates a) {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.driving) .cab .apps {
+  --app-size: 44px;
+  --app-w: 0px;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+html:not(.driving) .cab .apps > .apps-nav {
+  gap: 0;
+  justify-content: space-evenly;
+  clear: both;
+}
+html:not(.driving) .cab .apps > .apps-nav > button {
+  height: 44px;
+  width: 44px;
+  margin: 0;
+}
+@container (width < 450px) {
+  html:not(.driving) .cab .apps > .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+@container (width < 277px) {
+  html:not(.driving) .cab .apps > .apps-nav .dot {
+    display: none;
+  }
+  html:not(.driving) .cab .apps > .apps-nav {
+    justify-content: space-between;
+  }
+}
+
+html:not(.driving) .cab .lorry {
+  float: none;
+  width: min(100%, 37rem);
+  margin: 0.9rem auto 1.2rem;
+}
+html:not(.driving) .next .impression {
+  width: min(31%, 8rem);
+}
