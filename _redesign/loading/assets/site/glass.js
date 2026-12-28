@@ -2,6 +2,7 @@
 // The picture. Three steps: the little world inside is drawn as surfaces, then lit, then looked at through a glass tube lying on white paper.
 import { prepared } from './linking.js';
 import { near } from './tube.js';
+import { lowPower } from './state.js';
 
 /* small matrices */
 export const mul = (a, b) => {
@@ -691,7 +692,7 @@ export class Glass {
   bake(pl) {
     const gl = this.gl,
       B = pl.box,
-      k = 22,
+      k = lowPower ? 16 : 22,
       w = Math.min(4096, Math.round((B[2] - B[0]) * k)),
       h = Math.round(((B[3] - B[1]) * w) / (B[2] - B[0]));
     this.free(this.tube);

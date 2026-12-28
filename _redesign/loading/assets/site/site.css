@@ -391,13 +391,14 @@ button {
 }
 /* without the picture */
 html:not(.js) .front .name0 {
-  margin-top: clamp(2rem, 8vh, 5rem);
+  margin-top: clamp(3.6rem, 8vh, 5rem);
 }
 html:not(.js) .front main {
   max-width: 42rem;
   margin: 3rem auto 6rem;
-  padding: 0 1.4rem;
+  padding: 0 min(1.4rem, 6.5vw);
   font-size: 1.1rem;
+  overflow-wrap: anywhere;
 }
 html:not(.js) .stop + .stop {
   margin-top: 3.4rem;
@@ -517,4 +518,101 @@ html.filling:not(.js) .front .bar {
   .js #studio [data-speller] {
     margin-top: 0;
   }
+}
+
+/* A low, wide phone has room for the tube beside the words. Leave the
+   words in document flow so a long studio or list needs only one scroll. */
+.js.side {
+  --pane: clamp(35vw, 100vw - 19.8rem, 49vw);
+}
+.js.side .glass {
+  width: var(--pane);
+  height: calc(100lvh - 3.4rem);
+}
+.js.side main {
+  height: auto;
+}
+.js.side .stop {
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: 100svh;
+  padding: 1.2rem var(--pad) 4rem calc(var(--pane) + 0.94rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.js.side #name {
+  padding-top: 3.75rem;
+}
+.js.side .stop + .stop {
+  margin-top: 24svh;
+}
+.js.side .words {
+  position: static;
+  display: block;
+  height: auto;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.js.side:not(.near) .words {
+  opacity: 1 !important;
+  clip-path: none;
+  pointer-events: auto;
+}
+.js.side .words > * + * {
+  margin-top: 0.65rem;
+}
+.js.side .words h2 {
+  font-size: clamp(1.38rem, 3.25vw, 1.84rem);
+}
+.js.side #studio .apps-nav {
+  margin-top: 0.05rem;
+}
+.js.side .bar {
+  background: var(--bg);
+}
+@media (max-width: 520px) {
+  .js.side .stop {
+    padding-inline: calc(var(--pane) + 8px) 10px;
+  }
+}
+
+/* Browsers cannot see that a fixed footer occupies the bottom of a scroll target. */
+.js.side .words :is(a, button) {
+  scroll-margin-bottom: 4.25rem;
+}
+.js.side .bar::before {
+  display: none;
+}
+
+/* Before the glass fills, the dark back of the tubing keeps the name
+   legible against its sheet. The moving meniscus is a separate stroke. */
+html:not(.js) .tube > use[stroke-width='2'] {
+  stroke: #23494e;
+}
+html:not(.js) .tube > use[stroke-width='1.88'] {
+  stroke: #93afae;
+}
+html:not(.js) .tube > use[stroke-width='1.76'] {
+  stroke: #3e6568;
+}
+html:not(.js) .tube > use[stroke-width='1.66'] {
+  stroke: #1c4247;
+}
+html:not(.js) .tube > use[stroke-width='.2'] {
+  opacity: 0.4;
+}
+.app .gauge {
+  display: none;
+}
+html:not(.js) .app .gauge {
+  display: block;
+  float: right;
+  width: min(21%, 4.5rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
 }

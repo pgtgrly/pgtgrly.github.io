@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page is a loading bar and the scroll is its clock: one step of time, and how the page keeps up with it.
 import { dwell } from './dwell.js';
+import { bookmark } from './reader.js';
 import { apps } from './apps.js';
 import { state } from './state.js';
 import { mix } from './tube.js';
@@ -87,6 +88,7 @@ $$('[data-talk],[data-post]').forEach((a) => {
   const kind = a.dataset.talk != null ? 'talk' : 'post',
     i = +(a.dataset.talk ?? a.dataset.post),
     on = () => {
+      if (!state.w) return;
       W.hot = { kind, i, k: W.hot?.k || 0.1 };
       if (still) {
         W.hot.k = 1;
@@ -94,6 +96,7 @@ $$('[data-talk],[data-post]').forEach((a) => {
       }
     },
     off = () => {
+      if (!state.w) return;
       if (W.hot) W.hot.off = true;
       if (still) {
         W.hot = null;
@@ -105,20 +108,38 @@ $$('[data-talk],[data-post]').forEach((a) => {
 });
 // a link in a part that isn't showing brings its part along when you tab to it
 $('main').addEventListener('focusin', (e) => {
-  if (!e.target.matches(':focus-visible')) return;
+  if (!state.w || state.side || !e.target.matches(':focus-visible')) return;
   const i = stops.findIndex((s) => s.contains(e.target));
   if (i >= 0 && Math.abs(raw() - i) > 0.35) goTo(i, false);
 });
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   cancelAnimationFrame(asked);
-  root.classList.remove('lit');
+  root.classList.remove('js', 'lit', 'side', 'near');
+  for (const e of $$('.words')) e.style.removeProperty('opacity');
 });
 
 /* start */
 await G.ready();
-if (!fit()) await new Promise((r) => addEventListener('resize', () => fit() && r()));
-if (location.hash && !fixed) {
+// Leave a normal, clickable page while the glass is being made.
+const restore = bookmark(),
+  fromTop = scrollY < 2;
+root.classList.add('js');
+if (!fit())
+  await new Promise((resolve) => {
+    const first = () => {
+      if (!fit()) return;
+      removeEventListener('resize', first);
+      resolve();
+    };
+    addEventListener('resize', first);
+  });
+restore((i, stop, control) => {
+  goTo(i, false);
+  if (control) control.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+});
+if (fixed && state.side) goTo(Math.round(state.pin), false);
+if (location.hash && !fixed && fromTop) {
   const i = stops.findIndex((s) => '#' + s.id === location.hash);
   if (i > 0) goTo(i, false);
 }
@@ -136,7 +157,9 @@ apps.onFrame(({ d }) => {
 });
 addEventListener('resize', () => {
   if (canvas.clientWidth !== state.w || canvas.clientHeight !== state.h) {
+    const side = state.side;
     if (fit()) {
+      if (state.side !== side) goTo(Math.round(state.step), false);
       if (fixed || still) run(1);
       else {
         draw(0.001);
@@ -173,6 +196,7 @@ window.world = {
 };
 window.photograph = (u, warm = 40) => {
   state.pin = u;
+  if (state.side) goTo(Math.round(u), false);
   out.clock = 0;
   return run(warm);
 };
