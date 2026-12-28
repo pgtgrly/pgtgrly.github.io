@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sweet, the cord, the rush of foam, and what comes of it.
 import { state } from './state.js';
-import { before, after } from './words.js';
+import { before, after, speller } from './speller.js';
+import { apps } from './apps.js';
 import * as S from './sound.js';
 import { band, still, TAU, clamp, mix, smooth } from './cola.js';
 import { R, rnd, cam, fizz, cubes } from './stage.js';
@@ -15,10 +16,23 @@ export const bomb = { s: 'hang', t: 0, x: 0.6, y: 9, v: 0, a: 0, len: 1, burn: 0
 export let geyser = 0;
 export const drops = [];
 export const hangY = () =>
-    1.37 + (state.phone ? 0.5 : 0.345) + 1.1 * (1 - smooth(state.U, 1.5, 1.85) + smooth(state.U, 2.3, 2.7)),
-  hangX = () => (state.phone ? 0.465 : 0.63);
+    1.37 +
+    (state.close ? Math.min(0.35, 0.03 + state.asp * 0.224) : Math.min(0.345, 0.025 + state.asp * 0.45)) +
+    1.1 * (1 - smooth(state.U, 1.5, 1.85) + smooth(state.U, 2.3, 2.7)),
+  hangX = () => (state.close ? 0.405 : 0.612);
+export function changeSweet(d) {
+  Object.assign(bomb, { s: 'hang', t: 0, burn: 0, off: false, v: 0 });
+  geyser = 0;
+  state.up = false;
+  state.longer = 0;
+  state.fresh = true;
+  state.swing = still ? 0 : d;
+  const p = document.querySelector('.after');
+  if (p) p.textContent = '';
+  if (!still) state.hopV = 0.52;
+}
 export function fuse() {
-  if (bomb.s !== 'hang') return;
+  if (apps.app !== speller || !before || bomb.s !== 'hang') return;
   bomb.s = 'burn';
   bomb.burn = 0;
 }
@@ -48,11 +62,25 @@ export function splash(x, n, v) {
 export function moveBomb(dt) {
   const b = bomb;
   b.t += dt;
-  const sway = Math.sin(state.time * 1.1) * 0.035;
-  b.size = state.phone ? 0.118 : 0.128;
+  const rhythm = apps.app?.motion;
+  const base = rhythm === 'orbit' ? 1.6 : rhythm === 'attract' ? 0.84 : 1.1;
+  state.swing = (state.swing || 0) * Math.exp(-dt * 4.8);
+  // Leave a clear swing between the fuse button, the right edge and the ice.
+  const sway = state.close
+    ? Math.sin(state.time * base) * 0.021 + state.swing * 0.022
+    : Math.sin(state.time * base) * 0.03 + state.swing * 0.038;
+  b.size =
+    (state.close ? Math.min(0.132, state.asp * 0.19) : Math.min(0.164, state.asp * 0.292)) *
+    (1 + 0.065 * Math.abs(state.swing));
   if (b.s === 'hang' || b.s === 'burn') {
     b.x = hangX() + sway;
-    b.y = hangY();
+    b.y =
+      hangY() +
+      (rhythm === 'pour'
+        ? 0.024 * Math.sin(state.time * 2.9)
+        : rhythm === 'orbit'
+          ? 0.026 * Math.cos(state.time * 1.6)
+          : 0);
     b.a = sway * 1.6;
     if (b.s === 'burn') {
       b.burn += dt / 1.5;
@@ -133,7 +161,7 @@ export function moveBomb(dt) {
     geyser -= dt;
     const g = smooth(geyser, 0, 0.7),
       x = b.x + Math.sin(state.time * 9) * 0.02;
-    state.flow.splat(x, state.lev + 0.05, state.phone ? 0.16 : 0.21, (k, w) => {
+    state.flow.splat(x, state.lev + 0.05, state.close ? 0.16 : 0.21, (k, w) => {
       state.flow.f[k] = Math.max(state.flow.f[k], Math.min(1.1, w * 2.2) * g);
       state.flow.v[k] += (4.0 * g - state.flow.v[k]) * w * Math.min(1, dt * 16);
       state.flow.u[k] += Math.sin(state.time * 23 + k) * w * dt * 3;

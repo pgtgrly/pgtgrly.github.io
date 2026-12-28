@@ -36,8 +36,13 @@ export function open(canvas) {
           (gl.getShaderInfoLog(q.b) || '') +
           gl.getProgramInfoLog(q.P),
       );
+    for (const shader of [q.a, q.b]) {
+      gl.detachShader(q.P, shader);
+      gl.deleteShader(shader);
+    }
+    q.a = q.b = null;
     q.U = {};
-    for (let i = 0; i < gl.getProgramParameter(q.P, gl.ACTIVE_UNIFORMS); i++) {
+    for (let i = 0, count = gl.getProgramParameter(q.P, gl.ACTIVE_UNIFORMS); i < count; i++) {
       const n = gl.getActiveUniform(q.P, i);
       q.U[n.name.replace('[0]', '')] = [gl.getUniformLocation(q.P, n.name), n.type];
     }
@@ -97,10 +102,11 @@ export function open(canvas) {
       },
     };
   };
-  const picture = (c, mip = true) => {
+  const picture = (c, mono = false) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texImage2D(gl.TEXTURE_2D, 0, mono ? gl.R8 : gl.RGBA, mono ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, c);
+    c.width = c.height = 1;
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);

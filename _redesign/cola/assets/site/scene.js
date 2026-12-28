@@ -5,7 +5,8 @@ import * as S from './sound.js';
 import { band, root, $, q, canvas, still, pinned, clamp, mix, smooth, G, turned } from './cola.js';
 import { cam, fizz, cubes } from './stage.js';
 import { fit, place } from './places.js';
-import { world, bomb, geyser, fuse } from './bomb.js';
+import { world, bomb, geyser, fuse, changeSweet } from './bomb.js';
+import { apps } from './apps.js';
 import { under, shake, crack, letterAt, pop, addIce } from './hands.js';
 import { crewAt, advance } from './step.js';
 import { render } from './draw.js';
@@ -22,10 +23,7 @@ canvas.addEventListener('click', (e) => {
     if (b >= 0 && !letterAt(x, y)) crack(cubes[b]);
     else pop(x, y);
   }
-  if (still) {
-    settle(9);
-    render(passesFor());
-  }
+  if (still) redraw(9);
 });
 const DO = {
   fuse,
@@ -49,11 +47,8 @@ addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-do]');
   if (!b) return;
   DO[b.dataset.do](b);
-  if (still) {
-    settle({ shake: 13, blow: 14, ice: 34, fuse: 125 }[b.dataset.do] || 1);
-    dress();
-    render(passesFor());
-  }
+  if (still && b.dataset.do !== 'sound')
+    redraw({ shake: 13, blow: 14, ice: 34, fuse: 125 }[b.dataset.do] || 1);
 });
 export const seen = { x: 0, y: 2.3, w: 0.86 },
   spray = new Float32Array(300 * 8);
@@ -99,23 +94,50 @@ function settle(n = 70) {
   for (let i = 0; i < n; i++) advance(0.05, i < 2);
 }
 const passesFor = () => +q.get('n') || 14;
-let due = 0;
-const redraw = () => {
+apps.on(({ d }) => changeSweet(d));
+// In a motionless glass, two samples show the new sign promptly.
+// Reuse them for the full exposure only once the visitor pauses.
+let polish,
+  due = 0,
+  pending = 0;
+function stillLife() {
+  clearTimeout(polish);
+  const n = passesFor(),
+    first = Math.min(n, 2);
+  render(first);
+  if (n > first)
+    polish = setTimeout(() => {
+      if (!document.hidden && state.last) render(n - first, first);
+    }, 180);
+}
+function redraw(steps = 0) {
+  if (steps) clearTimeout(polish);
+  pending = Math.max(pending, steps);
   if (due) return;
   due = requestAnimationFrame(() => {
     due = 0;
-    state.U = Math.round(place(scrollY));
-    settle(40);
+    const next = Math.round(place(scrollY));
+    const steps = next === state.U ? pending : Math.max(pending, 40);
+    pending = 0;
+    state.U = next;
+    if (steps) settle(steps);
     dress();
-    render(passesFor());
+    if (steps) stillLife();
   });
-};
+}
+if (still && !pinned)
+  apps.onFrame(() => {
+    advance(0.001, true);
+    dress();
+    stillLife();
+  });
 fit();
 addEventListener('resize', () => {
   if (!fit()) return;
   if (still || pinned) {
     advance(0.01, true);
-    render(passesFor());
+    if (pinned) render(passesFor());
+    else stillLife();
   } else render(1);
 });
 window.world = {
@@ -203,8 +225,8 @@ function go() {
     state.U = Math.round(place(scrollY));
     settle(90);
     dress();
-    render(passesFor());
-    addEventListener('scroll', redraw, { passive: true });
+    stillLife();
+    addEventListener('scroll', () => redraw(), { passive: true });
     if (q.has('still')) document.title += ' ready';
     return;
   }
