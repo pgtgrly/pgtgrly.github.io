@@ -755,7 +755,7 @@
 }
 .front .top a,
 .front .go a,
-.front .copy button {
+.front .copy button:where(:not(.js-only)) {
   display: inline-flex;
   align-items: center;
 }
@@ -800,4 +800,20 @@
   font: 700 1.1em/1.18 var(--body);
   color: #17151c;
   background: #ffda55;
+}
+/* On plain paper each title still carries its own picture. */
+.app h3 .stencil {
+  display: none;
+}
+html:not(.js) .app h3:has(.stencil) {
+  display: flex;
+  gap: 0.38em;
+  align-items: center;
+}
+html:not(.js) .app h3 .stencil {
+  display: block;
+  flex: none;
+  width: 1.8em;
+  height: 1.8em;
+  transform: rotate(-8deg);
 }
