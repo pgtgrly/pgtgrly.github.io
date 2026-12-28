@@ -6,7 +6,9 @@ import { TAU, rng } from '../kit/shape.js';
 import { at, box, can, drawn, join, mesh } from '../kit/geo.js';
 import { lathe as turn, bezel } from '../parts/shapes.js';
 import { enamel, kiln, pillow, small } from '../parts/enamel.js';
-import { tiles } from '../words.js';
+import { tiles, speller } from '../speller.js';
+import { apps } from '../apps.js';
+import { draw } from '../marks.js';
 import { star } from './dials.js';
 import { phone, tall } from './page.js';
 import { gold } from './stuffs.js';
@@ -97,7 +99,7 @@ const tile = (c, letter) => {
 };
 const front = (i, w, h, big) => {
   const W0 = big ? 1024 : phone ? 256 : 384;
-  return drawn(W0, Math.round((W0 * h) / w), (c, W, H) => {
+  const map = drawn(W0, Math.round((W0 * h) / w), (c, W, H) => {
     const k = W / w;
     c.fillStyle = '#1c4b4c';
     c.fillRect(0, 0, W, H);
@@ -115,7 +117,8 @@ const front = (i, w, h, big) => {
       c.strokeRect(k * inset, k * inset, W - 2 * k * inset, H - 2 * k * inset);
     }
     const size = (k / 210) * (tall ? 1.3 : 1);
-    const sides = big && tiles.length > 1 ? [tiles[0].letter, null, tiles.at(-1).letter] : [null];
+    const word = apps.app === speller;
+    const sides = big && word && tiles.length > 1 ? [tiles[0].letter, null, tiles.at(-1).letter] : [null];
     sides.forEach((letter, n) => {
       c.save();
       c.translate(W / 2 + (n - (sides.length - 1) / 2) * 1.62 * k, H * 0.47);
@@ -128,10 +131,15 @@ const front = (i, w, h, big) => {
         lineWidth: 13,
       });
       if (letter) tile(c, letter);
+      else if (i === 1 && apps.app && !word) draw(c, apps.app, 0, 0, 188);
       else EMBLEMS[i](c);
       c.restore();
     });
   });
+  // Only this leaf belongs to the studio. Its face is the first bit
+  // of the clock that comes back when somebody winds it home.
+  if (i === 1) apps.onFrame(() => map.repaint());
+  return map;
 };
 
 /* ---- one leaf: gold core, lacquer in front, enamel behind ---- */
