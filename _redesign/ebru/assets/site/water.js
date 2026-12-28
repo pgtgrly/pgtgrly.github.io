@@ -102,7 +102,7 @@ export async function water() {
   const base = link(gl, ground);
   const show = link(gl, bath);
   await prepared(gl);
-  spread(gl, base);
+  let mixed = false;
   gl.useProgram(show);
   const loc = (name) => gl.getUniformLocation(show, name);
   const box = loc('box'),
@@ -162,6 +162,15 @@ export async function water() {
     gl,
     use,
     size() {
+      // A change to the drawing buffer can wait for all earlier GPU work.
+      // Start the expensive bath only after the canvas has its real size.
+      if (!mixed) {
+        mixed = true;
+        gl.activeTexture(gl.TEXTURE0);
+        spread(gl, base);
+        gl.useProgram(show);
+        gl.activeTexture(gl.TEXTURE1);
+      }
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
     begin(t, points, n) {
