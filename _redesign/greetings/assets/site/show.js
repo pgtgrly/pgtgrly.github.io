@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The evening at the drive-in: the film on the screen follows the words, and the button lights the bomb.
-import { list } from './words.js';
+import { list, speller } from './words.js';
 import { apps } from './apps.js';
 import { height, PADS } from './town/land.js';
 import { STAND } from './town/plan.js';
@@ -20,12 +20,10 @@ export class Show {
     this.stall = new Stall(paintings.town.detail);
     this.stall.group.position.set(STAND[0], height(...STAND), STAND[1]);
     paintings.extra.add(this.film.mesh, this.stall.group);
-    if (apps.at) {
-      this.stall.letters(false);
-      this.film.show(apps.at, true);
-    }
+    this.stall.letters(apps.app === speller);
+    if (apps.at) this.film.show(apps.at, true);
     apps.on(() => {
-      this.stall.letters(!apps.at);
+      this.stall.letters(apps.app === speller);
       button?.removeAttribute('aria-disabled');
       if (said) said.textContent = '';
       paintings.stale(PICTURE);

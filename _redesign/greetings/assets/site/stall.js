@@ -4,7 +4,7 @@
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, smooth, TAU } from './kit/shape.js';
 import { Many, ball, mesh } from './kit/geo.js';
-import { mixed, read, tiles } from './words.js';
+import { mixed, read, tiles } from './speller.js';
 import { INK, gouache } from './paint.js';
 import { whole } from './kit/detail.js';
 import { dab } from './town/build.js';
