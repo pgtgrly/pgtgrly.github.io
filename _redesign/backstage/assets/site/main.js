@@ -492,7 +492,8 @@ function fit() {
   const nextW = room_.clientWidth,
     nextH = canvas.clientHeight;
   port = room_.clientHeight;
-  measure(nextH, port);
+  ctx.short = getComputedStyle(document.body).getPropertyValue('--short-set').trim() === '1';
+  measure(nextH, port, ctx.short);
   if (W === nextW && H === nextH) {
     // Browser chrome can change the viewing window while leaving
     // every piece of scenery exactly where it was.

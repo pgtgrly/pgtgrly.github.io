@@ -166,19 +166,34 @@ export class Studio extends Act {
     // the mark, hung from above: a round flat, and the prop in front of it
     const K = (this.mark = new T.Group());
     this.g.add(K);
-    const tight = thin && h * this.U <= 768 && this.w < h,
+    // On a short screen the pair can hang beside the hatch. Put the
+    // flypiece to the right of the blue bench so both it and the
+    // selected app fit the audience's view at once.
+    const short = this.ctx.short,
+      right = B.x + B.w / 2,
+      tight = thin && h * this.U <= 768 && this.w < h,
       // The actors have to be able to lift their flags above their heads.
       // On the shortest stage, hang the swing by the hatch instead.
       clearance = foot - this.deck - 2.11 * s,
       little = (this.little = tight && clearance < 1.04),
-      mx = thin ? this.w * (tight ? 0.269 : 0.2) : B.x + 0.05,
+      mx = short ? (right + w / 2) / 2 : thin ? this.w * (tight ? 0.269 : 0.2) : B.x + 0.05,
       free = h / 2 + this.cy - (this.deck + 1.6),
-      rr = (this.rr = thin ? (little ? 0.739 : tight ? 0.894 : 1.02) : clamp(free * 0.5, 1.05, 1.8)),
-      my = little
-        ? foot + Math.min(1.11, (F.h - 1.83) * 0.64)
+      rr = (this.rr = short
+        ? clamp((w / 2 - right) * 0.34, 0.68, 1.23)
         : thin
-          ? Math.max(this.deck + 2.07 * s + rr, (foot + this.deck + 2.5) / 2 + (tight ? -0.07 : 0.12))
-          : Math.max(this.deck + 1.9 + rr * 0.62, this.cy + h / 2 - rr - 0.62);
+          ? little
+            ? 0.739
+            : tight
+              ? 0.894
+              : 1.02
+          : clamp(free * 0.5, 1.05, 1.8)),
+      my = short
+        ? B.y + 0.15
+        : little
+          ? foot + Math.min(1.11, (F.h - 1.83) * 0.64)
+          : thin
+            ? Math.max(this.deck + 2.07 * s + rr, (foot + this.deck + 2.5) / 2 + (tight ? -0.07 : 0.12))
+            : Math.max(this.deck + 1.9 + rr * 0.62, this.cy + h / 2 - rr - 0.62);
     this.mx = mx;
     this.my = my;
     const disc = (a, c, z) =>
@@ -241,11 +256,13 @@ export class Studio extends Act {
       gap = mx - rr - edge;
     this.pair = new Partners(
       this,
-      thin
-        ? little
-          ? { x: w * 0.047, y: foot - 0.03, z: 0.22, size: 0.314 }
-          : { x: -w * 0.24, y: my - rr * 0.98, z: 0.1, size: 0.41 }
-        : { x: edge + gap * 0.5, y: my - rr * 0.5, z: 0.25, size: clamp(gap / 2.75, 0.4, 0.62) },
+      short
+        ? { x: edge - 2.52, y: foot + 0.52, z: 0.26, size: 0.34 }
+        : thin
+          ? little
+            ? { x: w * 0.047, y: foot - 0.03, z: 0.22, size: 0.314 }
+            : { x: -w * 0.24, y: my - rr * 0.98, z: 0.1, size: 0.41 }
+          : { x: edge + gap * 0.5, y: my - rr * 0.5, z: 0.25, size: clamp(gap / 2.75, 0.4, 0.62) },
     );
     // a rider, a man on the rope, one who stands exactly there, one in the hatch, and the ones who move the flat
     this.rider = this.one(9, { size: 0.86 * Math.min(1, R / 0.95), job: (f, t) => this.ride(f, t) });
