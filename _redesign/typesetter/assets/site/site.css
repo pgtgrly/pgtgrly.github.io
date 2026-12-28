@@ -576,7 +576,7 @@ html:not(.lit, .developing) .live {
     font-size: clamp(2.72rem, 12vw, 4rem);
   }
   [data-stop='foundry'] h2 {
-    font-size: clamp(1.82rem, 8.3vw, 3rem);
+    font-size: min(8.3vw, 3rem);
   }
   .orders {
     margin-top: 0.28rem;
@@ -641,7 +641,7 @@ html:not(.lit, .developing) .live {
     line-height: 1.31;
   }
   [data-stop='foundry'] h2 {
-    font-size: 1.71rem;
+    font-size: min(1.71rem, 8.3vw);
   }
   .apps {
     padding-top: 0.56rem;
@@ -683,7 +683,7 @@ html:not(.lit, .developing) .live {
     padding-block: 0.63rem;
   }
   [data-stop='foundry'] h2 {
-    font-size: 1.55rem;
+    font-size: min(1.55rem, 8.3vw);
   }
   .apps {
     padding-top: 0.5rem;
