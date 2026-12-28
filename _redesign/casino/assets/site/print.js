@@ -25,17 +25,47 @@ export class Print {
     this.eh = el.offsetHeight;
     this.u = u;
   }
+  // The same hand, on a small table: print the index on the card
+  // and the complete title in the matching line of the ledger.
+  deal(low) {
+    if (low === this.low) return;
+    this.low = low;
+    this.on = null;
+    const { el } = this;
+    if (!low) {
+      this.size();
+      return;
+    }
+    if (this.pip || el.nodeName !== 'LI') return;
+    const p = document.createElement('b');
+    p.className = 'table-index';
+    p.ariaHidden = 'true';
+    if (el.hasAttribute('data-way')) p.classList.add('bronze');
+    const i = Array.from(el.parentElement.children).indexOf(el);
+    const mark = ['♣', '♦', '♥', '♠'][i % 4];
+    if (i % 4 === 1 || i % 4 === 2) p.classList.add('ruby');
+    p.textContent = (['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'][i] ?? i + 1) + mark;
+    el.dataset.rank = p.textContent;
+    p.style.width = this.W + 'px';
+    p.style.height = this.H + 'px';
+    p.style.fontSize = Math.floor(Math.min(this.W * 0.42, this.H * 0.78)) + 'px';
+    document.body.appendChild(p);
+    this.pip = p;
+  }
   place(cam, W, H, u) {
+    const el = this.low ? this.pip : this.el;
+    if (!el) return;
+    const height = this.low ? this.H : this.eh;
     const m = typeof this.m === 'function' ? this.m() : this.m;
     if (m === undefined) return;
-    const el = this.el,
-      k = (this.show ?? 1) * smooth(this.from, this.from + 0.2, u) * (1 - smooth(this.to - 0.2, this.to, u));
+    const k =
+      (this.show ?? 1) * smooth(this.from, this.from + 0.2, u) * (1 - smooth(this.to - 0.2, this.to, u));
     let ok = k > 0.01;
     if (ok) {
       const x0 = this.x,
         x1 = this.x + this.W / this.px,
         z0 = this.z,
-        z1 = this.z + (this.eh / this.px) * this.tall,
+        z1 = this.z + (height / this.px) * this.tall,
         c = Math.cos(this.turn),
         s = Math.sin(this.turn);
       [
@@ -66,7 +96,7 @@ export class Print {
     const P = Q.map((q) => [(q.x * 0.5 + 0.5) * W, (0.5 - q.y * 0.5) * H]),
       [a, b, d, e] = P,
       EW = this.W,
-      EH = this.eh;
+      EH = height;
     const dx1 = b[0] - d[0],
       dx2 = e[0] - d[0],
       sx = a[0] - b[0] + d[0] - e[0],

@@ -4,6 +4,7 @@ import * as T from './kit/three.min.js';
 import { drawn } from './kit/geo.js';
 import { drawMark } from './kit/studio.js';
 import { TAU } from './kit/shape.js';
+import { yarn, weave } from './nap.js';
 
 export const GAP = 84; // from one lamp to the next, in chip radii
 export const U = {
@@ -14,7 +15,6 @@ export const U = {
   uTrail: { value: null },
   uTrailAt: { value: new T.Vector4(0, 0, 1, 1) },
   uFelt: { value: null },
-  uFeltN: { value: null },
   uFace: { value: null },
   uCards: { value: null },
   uFrom: { value: 0 },
@@ -94,23 +94,39 @@ if(uUV>0.){float k=uUV*pool(vWp);vec3 a=diffuseColor.rgb;reflectedLight.indirect
   m.name = name;
   return m;
 }
-/* the felt: short wool fibres pressed flat, brushed one way by a thousand hands. Ink printed on it lets the wool show through */
+// Four layers of wool, brushed one way by a thousand hands.
+// Expand the precomputed stitches once. Two 15-bit samples per word,
+// four 7-bit stitch indices per word. No intermediate render targets.
+function wool(w) {
+  const book = new Uint8Array(128 * 16 * 4);
+  for (let i = 0; i < 128 * 16; i++) {
+    const rgb = yarn[i >> 1] >>> ((i & 1) * 15);
+    for (let j = 0; j < 3; j++) book[i * 4 + j] = Math.round((((rgb >>> (j * 5)) & 31) * 255) / 31);
+    book[i * 4 + 3] = 255;
+  }
+  const pixels = new Uint8Array(256 * 256 * 4),
+    source = new Uint32Array(book.buffer),
+    out = new Uint32Array(pixels.buffer);
+  for (let i = 0; i < 4096; i++) {
+    const stitch = ((weave[i >> 2] >>> ((i & 3) * 7)) & 127) * 16;
+    const start = (i >> 6) * 1024 + (i & 63) * 4;
+    for (let j = 0; j < 16; j++) out[start + (j >> 2) * 256 + (j & 3)] = source[stitch + j];
+  }
+  const t = new T.DataTexture(pixels, 256, 256);
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.magFilter = T.LinearFilter;
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.generateMipmaps = true;
+  t.anisotropy = Math.min(w.lean ? 2 : 6, w.look.r.capabilities.getMaxAnisotropy());
+  t.needsUpdate = true;
+  return t;
+}
 export function felt(w) {
-  const t = w.look.tile({
-    size: w.phone ? 512 : 1024,
-    bump: 1.1,
-    head: `float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;float t=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*t);}
-void hair(vec2 p,float N,float w,float s,inout float h,inout vec3 id){vec2 q=p*N,c=floor(q),f=q-c;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec3 r=h23(mod(c+g,N)+N*s);float a=(r.z-.5)*2.6+s;vec2 o=g+r.xy,d=vec2(cos(a),sin(a))*.62,m=o+vec2(-d.y,d.x)*(r.x-.5)*.5;float l=min(seg(f,o-d,m),seg(f,m,o+d));float k=(1.-smoothstep(0.,w,l))*(.45+.55*r.y);if(k>h){h=k;id=vec3(r.z,r.x,k);}}}`,
-    height:
-      'hair(p,11.,.10,1.3,h,id);hair(p,17.,.12,2.9,h,id);hair(p,23.,.13,4.7,h,id);hair(p,31.,.16,.4,h,id);h=(h*.75+tf(p,7.)*.35)*.02;',
-    colour: 'c=vec3(.42+.42*id.z+.22*(id.x-.5)+.18*(tf(p,5.)-.5));rough=1.;',
-  });
-  U.uFelt.value = t.c;
-  U.uFeltN.value = t.n;
+  U.uFelt.value = wool(w);
   return mat('felt', {
     vhead: 'attribute vec4 ink;varying vec4 vI;',
     vert: 'vI=ink;',
-    head: 'varying vec4 vI;uniform sampler2D uFelt,uFeltN,uTrail;uniform vec4 uTrailAt;vec2 nap;',
+    head: 'varying vec4 vI;uniform sampler2D uFelt,uTrail;uniform vec4 uTrailAt;vec2 nap;',
     frag: `
 vec2 p=vWp.xz;vec4 a=texture2D(uFelt,p*.46),b=texture2D(uFelt,p.yx*.071+.3);float far=smoothstep(.02,.35,length(fwidth(p)));
 vec3 c=vec3(.0085,.060,.033);c*=mix(.62+a.r*.86,1.02,far*.5)*(.82+.42*b.r);c*=.86+.3*fb(p*.09+2.);c=mix(c,c*vec3(1.25,1.02,.8),n2(p*.31)*.3);
@@ -118,7 +134,7 @@ vec2 q=(p-uTrailAt.xy)*uTrailAt.zw+.5;vec4 tr=vec4(.5,.5,0.,0.);if(q.x>0.&&q.x<1
 float s=fb(vec2(p.x*.05,p.y*.6)+n2(p*.12)*1.4)-.47;nap=vec2(.32+s*.9,s*1.1)+(tr.xy-.5)*2.6*tr.a;
 float ik=max(vI.a,0.)*(.74+.26*smoothstep(.18,.6,a.r));glow=0.;c=mix(c,vI.rgb*(.72+.45*a.r),ik);V=vI.a>.5?vec3(.25,.55,1.1)*.55:vec3(0.);if(vI.a<0.){V=vI.rgb*2.2*(.6+.7*a.r);}
 diffuseColor.rgb=c;R=1.;`,
-    normal: `{vec3 t=texture2D(uFeltN,vWp.xz*.46).xyz*2.-1.;float k=1.-smoothstep(.012,.17,length(fwidth(vWp.xz)));vec3 g=normalize(vec3(t.x*.85*k-nap.x*.34,1.,t.y*-.85*k-nap.y*.34));normal=normalize((viewMatrix*vec4(g,0.)).xyz);}`,
+    normal: `{vec2 t=a.gb*2.-1.;float k=1.-smoothstep(.012,.17,length(fwidth(vWp.xz)));vec3 g=normalize(vec3(t.x*.85*k-nap.x*.34,1.,t.y*-.85*k-nap.y*.34));normal=normalize((viewMatrix*vec4(g,0.)).xyz);}`,
     after:
       '{float f=1.-saturate(dot(normalize(vViewPosition),normal));reflectedLight.directDiffuse+=diffuseColor.rgb*pow(f,3.)*directLight.color*.32*pool(vWp)*uDim;}',
   });

@@ -183,8 +183,15 @@ export function ticket(app) {
   if (U.uTicket.value === U.uPrint.value) U.uTicket.value = drawn(768, 384, print);
   else U.uTicket.value.repaint(print);
 }
-export function stuff() {
-  U.uPrint.value = drawn(2048, 2048, sheet);
+export function stuff(w) {
+  const size = w.lean ? 1024 : w.phone ? 1536 : 2048;
+  U.uPrint.value = drawn(size, size, (x) => {
+    x.save();
+    x.scale(size / 2048, size / 2048);
+    sheet(x);
+    x.restore();
+  });
+  if (w.lean) U.uPrint.value.anisotropy = 2;
   U.uTicket.value = U.uPrint.value;
   return mat('stuff', {
     vhead: 'attribute vec3 aM;varying vec3 vM,vC;varying vec2 vU;',
