@@ -39,12 +39,26 @@ export function lathe(path, n = 32, facets = false) {
       }
       const c = mark(r, z, t, facets ? m : t);
       const f = mark(s, w, t, facets ? m : t);
-      if (i) g.quad(a, b, f, c);
+      // At the centre of a closed cap one side of this quad is a point.
+      if (i && s) g.indices.push(a, b, f);
+      if (i && r) g.indices.push(a, f, c);
       a = c;
       b = f;
     }
   }
   return g;
+}
+export function post() {
+  return lathe(
+    [
+      [0, 0.5],
+      [0.5, 0.5, 1],
+      [0.5, -0.5, 3],
+      [0, -0.5, 3],
+    ],
+    7,
+    true,
+  );
 }
 export function wheel(n = 26, flat = false) {
   return lathe(
@@ -86,7 +100,8 @@ export function ball(n = 24) {
         x = cos(t) * r,
         y = sin(t) * r;
       const k = g.point(0.5 * x, 0.5 * y, 0.5 * z, x, y, z);
-      if (i && j) g.quad(k - n - 2, k - 1, k, k - n - 1);
+      if (i && j && j < n / 2) g.indices.push(k - n - 2, k - 1, k);
+      if (i && j > 1) g.indices.push(k - n - 2, k, k - n - 1);
     }
   }
   return g;

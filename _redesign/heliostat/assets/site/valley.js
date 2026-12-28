@@ -55,21 +55,30 @@ export function field(s, d, v, lit) {
   const low = min(H * 0.52, max(H * 0.18, H * 0.5 + v.horizon));
   const tall = s.W * 1.05 < s.H;
   const t = s.t;
+  const aisle = 1 - ease((s.u - 0.21) / 0.61);
+  const gap = (0.288 - 0.058 * ease((W / H - 0.6) / 0.9)) * W;
+  const depth = max(1090, 1.8 * W, 1.58 * H);
   for (let row = 0; row < 11; row++) {
     const f = row / 10;
     const y = -0.053 * H - low * f * f;
     const size = mix(min(W, H) * 0.026, (tall ? 0.224 : 0.141) * min(W, H), f * f);
     const shift = size * (0.54 * (row % 2) + 0.35 * sin(row * 0.61 + s.u * 0.86));
     const cols = min(54, Math.ceil((0.61 * W) / size));
+    const k = size * 0.95;
+    const z = -H * 0.034 * (1 - f);
+    // Leave room for perspective, the shadow and the flare on a turning mirror.
+    const scale = 1 + (0.052 * W - z) / depth,
+      bound = W * 0.5 * scale;
+    if (abs(y + v.horizon) > H * 0.5 * scale + 2.1 * k) continue;
+    const post = k * s.sharp < 36 ? d.post : d.peg;
+    const cross = k * s.sharp < 116 ? d.cross : d.bar;
     for (let j = -cols; j <= cols; j++) {
       const x = j * size * 1.16 + shift;
       if (abs(x) > W * 0.62 + size) continue;
-      const z = -H * 0.034 * (1 - f),
-        dy = 0.016 * size * cos(j * 4 + f * 9);
+      if (abs(x) > bound + 2.1 * k) continue;
+      const dy = 0.016 * size * cos(j * 4 + f * 9);
       const pos = x / W;
       const wave = ease(1 - abs(lit * 1.66 - f - 0.38 * pos - 0.18) * 3);
-      const aisle = 1 - ease((s.u - 0.21) / 0.61);
-      const gap = (0.288 - 0.058 * ease((W / H - 0.6) / 0.9)) * W;
       if (aisle > 0.05 && abs(abs(x) - gap) < min(0.066 * W, size * 0.65) * aisle && row > 2) continue;
       const tilt =
         -0.288 +
@@ -79,10 +88,9 @@ export function field(s, d, v, lit) {
       const swivel =
         0.22 * cos(row * 1.2 + pos * 3.8) + 0.24 * pos + 0.09 * sin(t * 0.69 + j * 0.86) + 0.46 * wave;
       const roll = -0.065 * pos + 0.08 * f * sin(t * 0.31 + j * 0.67);
-      const k = size * 0.95;
       if (row > 2) {
-        place(d.peg, base, shadow, x, y - k * 0.32, z - 3, k * 0.073, k * 0.073, k * 0.74, -PI / 2, 0, 0, 0);
-        place(d.peg, base, bronze, x, y - k * 0.62, z - 2, k * 0.32, k * 0.32, k * 0.095, -PI / 2);
+        place(post, base, shadow, x, y - k * 0.32, z - 3, k * 0.073, k * 0.073, k * 0.74, -PI / 2, 0, 0, 0);
+        place(post, base, bronze, x, y - k * 0.62, z - 2, k * 0.32, k * 0.32, k * 0.095, -PI / 2);
       }
       place(
         d.glow,
@@ -104,8 +112,8 @@ export function field(s, d, v, lit) {
       place(d.glass, glass, ceramic, 0, 0, 0, 1, 1, 0.078, 0, 0, 0, 4);
       place(d.glass, glass, 0xe8e7e5, 0, 0, 0.041, 0.934, 0.934, 0.025, 0, 0, 0, 3);
       if (row > 3) {
-        place(d.bar, glass, 0x6a8ca2, 0, 0, 0.057, 0.009, 0.806, 0.008);
-        place(d.bar, glass, 0x506682, 0, 0, 0.057, 0.923, 0.008, 0.008);
+        place(cross, glass, 0x6a8ca2, 0, 0, 0.057, 0.009, 0.806, 0.008);
+        place(cross, glass, 0x506682, 0, 0, 0.057, 0.923, 0.008, 0.008);
       }
       const shine = clip((sin(j * 7.23 + t * 0.72 + row * 17.4) - 0.954) * 22);
       if (shine > 0.01 || wave > 0.1)

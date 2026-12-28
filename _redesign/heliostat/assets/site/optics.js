@@ -7,7 +7,7 @@ import { max } from './paintbox.js';
 import { reset } from './rig.js';
 import * as air from './air.js';
 import * as finish from './finish.js';
-import { bar, ball, wheel, ring, pane } from './mill.js';
+import { bar, ball, wheel, ring, pane, post, cast } from './mill.js';
 
 function link(gl, sources) {
   const p = gl.createProgram();
@@ -98,6 +98,20 @@ function batch(gl, group, { vertices, indices }, slots) {
   };
   return put;
 }
+// Compare projected diameters in device pixels. A 12-sided wheel that
+// spans 14 pixels misses a circle by less than a quarter of a pixel.
+function rounded(lens, small, full) {
+  return (m, tint, mode, amount) => {
+    const limit = (14 * (1 - m[11] / lens.depth)) / lens.scale;
+    const size = max(
+      m[0] ** 2 + m[1] ** 2 + m[2] ** 2,
+      m[4] ** 2 + m[5] ** 2 + m[6] ** 2,
+      m[8] ** 2 + m[9] ** 2 + m[10] ** 2,
+    );
+    const put = size <= limit * limit ? small : full;
+    put(m, tint, mode, amount);
+  };
+}
 function uniforms(gl, program) {
   const at = (k) => gl.getUniformLocation(program, k);
   const lens = at('lens'),
@@ -133,15 +147,31 @@ export async function optics() {
     lights = new Set();
   const solid = (g, n = 8) => batch(gl, queue, g, n);
   const reflection = batch(gl, lights, pane(), 128);
+  const lens = {};
   const stock = {
     bar: solid(bar(), 256),
     cube: solid(bar(0.162), 64),
-    peg: solid(wheel(7, true), 256),
-    hub: solid(wheel(), 128),
+    peg: solid(wheel(7, true), 128),
+    post: solid(post(), 256),
+    cross: solid(
+      cast(
+        [
+          [
+            [-0.5, -0.5],
+            [0.5, -0.5],
+            [0.5, 0.5],
+            [-0.5, 0.5],
+          ],
+        ],
+        0,
+      ),
+      256,
+    ),
+    hub: rounded(lens, solid(wheel(12), 64), solid(wheel(), 64)),
     glass: solid(wheel(6, true), 640),
     lens: solid(wheel(64), 24),
     dial: solid(ring(), 48),
-    ball: solid(ball(), 48),
+    ball: rounded(lens, solid(ball(12), 64), solid(ball(), 48)),
     glow: reflection,
     solid,
   };
@@ -152,7 +182,9 @@ export async function optics() {
   return {
     ...stock,
     gl,
-    size() {
+    size(s) {
+      lens.scale = s.sharp;
+      lens.depth = max(1090, 1.8 * s.W, 1.58 * s.H);
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
     begin(s, v) {
