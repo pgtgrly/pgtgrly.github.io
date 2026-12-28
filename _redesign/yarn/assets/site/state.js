@@ -10,6 +10,7 @@ export const state = {
   seen: -9,
   tops: [0],
   ready: false,
+  fold: false,
   built: false,
   sY: 0,
   idle: 0,

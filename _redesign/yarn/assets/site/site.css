@@ -784,15 +784,305 @@ html:not(.js) .top {
 .app h3 .chain-stitch {
   display: none;
 }
-html:not(.js) .app h3:has(.chain-stitch) {
+html:not(.lit) .app h3:has(.chain-stitch) {
   display: flex;
   align-items: center;
   gap: 0.32em;
 }
-html:not(.js) .app h3 .chain-stitch {
+html:not(.lit) .app h3 .chain-stitch {
   display: block;
   flex: none;
   width: 1.95em;
   height: 1.95em;
   transform: rotate(-7deg);
+}
+
+/* The stitched pockets unfold into a fabric label next to the knitting.
+   Its lining is a pair of crossing threads, with the seam inside the hem. */
+.strand {
+  display: contents;
+}
+.lit :is(.name, .sewn) {
+  clip-path: inset(50%);
+}
+.fold {
+  overflow-anchor: none;
+}
+.lit.fold .part {
+  height: calc(150svh + var(--extra, 0px));
+}
+.lit.fold .part.hello {
+  height: calc(100svh + var(--extra, 0px));
+}
+.lit.fold .plot {
+  display: block;
+  padding: 0;
+  --side-width: min(52.7vw, 31rem);
+  --hem: 2vw;
+  --far-left: calc(var(--hem) + var(--side-width) + 1.2vw);
+  --free: calc(98vw - var(--far-left));
+}
+.lit.fold .plot [data-roll] {
+  position: fixed;
+  inset: 4svh auto 4svh var(--hem);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  width: var(--side-width);
+  max-width: none;
+  padding: 0.97rem 0.85rem 0.86rem;
+  overflow: hidden;
+  z-index: 3;
+  font-size: clamp(1rem, 1.9vw, 1.175rem);
+  line-height: 1.34;
+  overflow-wrap: anywhere;
+}
+.lit.fold .plot [data-roll],
+.lit.fold .top a {
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(0deg, #955d2212 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, #fffc 0 0.5px, transparent 0.5px 3px), var(--cream);
+  border-radius: 0.42rem;
+  outline: 1.55px dashed var(--thread, #b73728);
+  outline-offset: -0.342rem;
+  box-shadow: 0.23rem 0.32rem 0.72rem #2506115c;
+}
+.lit.fold .on [data-roll] {
+  pointer-events: auto;
+}
+.lit.fold .plot [data-roll] > * {
+  flex: none;
+}
+.lit.fold .plot [data-roll] :is(.leaf, .note) {
+  position: static;
+  inset: auto;
+  max-width: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+.lit.fold .plot [data-roll] .note .big,
+.lit.fold .plot [data-roll] .big {
+  font-size: 1.15em;
+  line-height: 1.28;
+}
+.lit.fold .plot .note a,
+.lit.fold .plot .leaf a,
+.lit.fold .plot .links a,
+.lit.fold .plot .note button:not(.apps-nav *) {
+  display: inline-block;
+  vertical-align: middle;
+  min-height: 44px;
+  min-width: 44px;
+  align-content: center;
+}
+.lit.fold .plot .tag {
+  position: relative;
+  inset: auto;
+  align-self: center;
+  min-height: 44px;
+  margin: 0.45rem auto 0.2rem;
+  font-size: 1rem;
+}
+.lit.fold .plot .top {
+  position: fixed;
+  inset: 5px auto auto var(--hem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+.lit.fold .plot .top a {
+  display: inline-block;
+  margin: 0;
+  min-height: 44px;
+  padding: 0.45rem 0.77rem;
+  align-content: center;
+  font-size: 1rem;
+}
+.lit.fold .hero .strand {
+  top: 58px;
+}
+.lit.fold .hero .how {
+  line-height: 1.24;
+}
+.lit.fold .plot .name,
+.lit.fold .plot .sewn,
+.lit.fold .plot .put {
+  position: fixed;
+  inset: 6svh auto auto var(--far-left);
+  width: var(--free);
+  height: 20svh;
+  margin: 0;
+}
+.lit.fold .plot .name {
+  top: max(59px, 20svh);
+  height: 58svh;
+}
+.lit.fold .work .put {
+  top: 29svh;
+  height: 59svh;
+}
+.lit.fold .studio .bang {
+  top: 29svh;
+  height: 40svh;
+  width: calc(var(--free) * 0.595);
+}
+.lit.fold .studio .crew {
+  inset: 43svh 1vw auto auto;
+  width: calc(var(--free) * 0.414);
+  height: 29svh;
+}
+.lit.fold .studio .tiles {
+  top: 74svh;
+  height: 19svh;
+}
+.lit.fold .studio .note {
+  /* The unfolded label sits at the end of a grid row. Here it spans
+     the two hems even when the longest app description is taller. */
+  align-self: stretch;
+  height: 92svh;
+  --thread: #1b5375;
+}
+.lit.fold .studio .note .app {
+  padding: 0.6em 0.65em 0.14em;
+}
+.lit.fold .studio .note .apps {
+  min-width: 0;
+}
+.lit.fold .studio .note .apps-nav {
+  gap: 0;
+}
+.lit.fold .studio .note a + button {
+  margin-left: 0.3em;
+}
+.lit.fold .studio .note button[data-boom] {
+  min-width: 8.6em;
+}
+.lit.fold .talks .plot .says {
+  --thread: #903959;
+  gap: 0.38rem;
+}
+.lit.fold .talks .plot .says li {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.lit.fold .talks .plot .says li + li {
+  padding-top: 0.48rem;
+  border-top: 1px dashed var(--thread);
+}
+.lit.fold .talks .plot .says .sock {
+  top: 34svh;
+  height: 46svh;
+  width: calc(var(--free) * 0.306);
+}
+.lit.fold .talks .says li:nth-child(3n + 2) .sock {
+  left: calc(var(--far-left) + var(--free) * 0.33);
+  top: 45svh;
+}
+.lit.fold .talks .says li:nth-child(3n + 3) .sock {
+  left: calc(var(--far-left) + var(--free) * 0.66);
+  top: 31svh;
+}
+.lit.fold .talks .says li:nth-child(n + 4) .sock {
+  height: 0;
+  width: 0;
+}
+.lit.fold .writing .plot {
+  --thread: #3b4a95;
+}
+.lit.fold .writing .plot .hole {
+  top: 34svh;
+  height: 52svh;
+}
+.lit.fold .writing .plot .leaf li {
+  padding: 0.27em 0;
+}
+.lit.fold .hello .plot .links {
+  --thread: #366328;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: safe center;
+  gap: 0.25rem 0.55rem;
+  line-height: 1.21;
+}
+.lit.fold .hello .plot .links a {
+  padding: 0.42em 0.1em;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+  font-size: 1.08em;
+}
+.lit.fold .hello .plot .links .back {
+  grid-column: 1/-1;
+}
+.lit.fold .hello .plot .field {
+  top: 30svh;
+  height: 58svh;
+}
+@media (min-width: 31rem) and (max-height: 48rem) {
+  :root {
+    --exits-side: 12px;
+    --exits-top: 5px;
+    --exits-chip: #133c45e8;
+  }
+}
+@media (max-aspect-ratio: 19/20), (max-width: 30.99rem) {
+  .lit.fold .plot {
+    --side-width: 94vw;
+    --hem: 3vw;
+    --far-left: 9vw;
+    --free: 82vw;
+  }
+  .lit.fold .studio .note,
+  .lit.fold .plot [data-roll] {
+    inset: auto auto 3svh var(--hem);
+    height: 48svh;
+  }
+  .lit.fold .plot .name {
+    top: max(102px, 19svh);
+    height: 27svh;
+  }
+  .lit.fold .plot .sewn {
+    top: 3svh;
+    height: 10svh;
+  }
+  .lit.fold .hello .plot .field {
+    top: 16svh;
+    height: 29svh;
+  }
+  .lit.fold .work .plot .put {
+    top: 15svh;
+    height: 31svh;
+  }
+  .lit.fold .studio .bang {
+    top: 14svh;
+    height: 20svh;
+  }
+  .lit.fold .studio .crew {
+    top: 16svh;
+    height: 18svh;
+  }
+  .lit.fold .studio .tiles {
+    top: 35svh;
+    height: 12svh;
+  }
+  .lit.fold .talks .plot .says li .sock {
+    top: 16svh;
+    height: 28svh;
+  }
+  .lit.fold .writing .plot .hole {
+    top: 15svh;
+    height: 26svh;
+  }
+}
+@media (forced-colors: active) {
+  .lit.fold .plot [data-roll],
+  .lit.fold .top a {
+    background: Canvas;
+    outline-color: CanvasText;
+  }
 }
