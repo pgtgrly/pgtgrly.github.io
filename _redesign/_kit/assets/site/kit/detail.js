@@ -36,7 +36,8 @@ function grain({ index: { array: I }, attributes: { position } }) {
 // a shape and its plainer versions, made when somebody wants them
 class Shape {
   // dark: a simpler body to throw the shadow, if there is one
-  constructor(best, dark = best) {
+  constructor(best, dark = best, finish) {
+    this.finish = finish;
     best.computeBoundingSphere();
     dark.boundingSphere = best.boundingSphere;
     this.from = [best, dark].map((g) => ({ g, grain: grain(g), made: new Map() }));
@@ -55,7 +56,10 @@ class Shape {
       if (!may()) return this.next(made, step) ?? g;
       const less = gather(g, this.r * 2 ** (step / 2), !shadow);
       less.boundingSphere = g.boundingSphere;
-      made.set(step, less.index.count < g.index.count * 0.85 ? less : g);
+      if (less.index.count < g.index.count * 0.85) {
+        this.finish?.(less, shadow, g);
+        made.set(step, less);
+      } else made.set(step, g);
     }
     return made.get(step);
   }
@@ -83,7 +87,10 @@ const shown = (o) => !o || (o.visible && shown(o.parent));
 
 export class Detail {
   // most: how many plainer shapes it may make for one picture. Making one takes a moment, and until then a better one will do
-  constructor(most = Infinity) {
+  // finish(variant, shadow, source): optionally pack a new simplification
+  // once, before it is shared between the meshes that need this size.
+  constructor(most = Infinity, finish) {
+    this.finish = finish;
     this.most = most;
     this.list = [];
     this.shapes = new Map();
@@ -91,7 +98,7 @@ export class Detail {
   // from now on this mesh is only as fine as it looks. least: for an eye, see Shape
   add(mesh, { least, dark } = {}) {
     const g = mesh.geometry;
-    if (!this.shapes.has(g)) this.shapes.set(g, new Shape(g, dark));
+    if (!this.shapes.has(g)) this.shapes.set(g, new Shape(g, dark, this.finish));
     this.list.push({ mesh, least, shape: this.shapes.get(g) });
     return mesh;
   }
