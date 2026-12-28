@@ -15,9 +15,6 @@
   --head-w: 600;
   --veil: #8a9a5a;
 }
-html {
-  scroll-behavior: smooth;
-}
 .front {
   background: var(--veil);
   overflow-x: clip;
@@ -372,9 +369,6 @@ html {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   .world {
     transition: none;
   }
@@ -654,4 +648,51 @@ html:not(.lit) .label {
 }
 .lit .label [data-square] {
   min-height: 4.2em;
+}
+/* The valley in profile, and a reflection broken by the tide.
+   Both stay on the ordinary page while the live water is being made. */
+.lit :is(.moonrise, .valley) {
+  display: none;
+}
+html:not(.lit) .valley {
+  display: block;
+  width: min(100%, 65rem);
+  height: auto;
+  margin-block: 1.8rem 0.6rem;
+  border-radius: 1.3rem 1.3rem 0 0;
+}
+html:not(.lit) .hero .intro {
+  margin-top: 0.85rem;
+}
+html:not(.lit) .front .app {
+  display: flow-root;
+}
+html:not(.lit) .moonrise {
+  display: block;
+  float: right;
+  width: clamp(4rem, 26cqw, 8.5rem);
+  margin: 0.3rem 0 0.5rem 1rem;
+  color: #ffbc72;
+}
+html:not(.lit) .moonrise[data-sky='attract'] {
+  color: #f68583;
+}
+html:not(.lit) .moonrise[data-sky='orbit'] {
+  color: #ffe279;
+}
+html:not(.lit) .moonrise[data-sky='pour'] {
+  color: #85ddfc;
+}
+@media (max-width: 56rem) {
+  html:not(.lit) .front .top {
+    padding-top: 0.5rem;
+  }
+  html:not(.lit) .front .hero {
+    padding-top: clamp(4rem, 12vw, 6rem);
+  }
+}
+@media (forced-colors: active) {
+  html:not(.lit) :is(.valley, .moonrise) {
+    forced-color-adjust: none;
+  }
 }

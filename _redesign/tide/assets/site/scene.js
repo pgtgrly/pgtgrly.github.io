@@ -146,7 +146,8 @@ function boom(w) {
 
 // A stop holds while its wave is up. The port at the very end returns to water.
 // The last page is 230 svh. Take away the viewport and the kit's .3 stop approach.
-let column = 0;
+let shortcut,
+  column = 0;
 const sideways = matchMedia('(min-width:520px) and (max-height:540px) and (orientation:landscape)');
 const end = () => Math.max(0.01, 0.7 - innerHeight / document.querySelector('.end').offsetHeight);
 const tide = (p) => {
@@ -315,7 +316,8 @@ start({
   },
 
   *build(w) {
-    time = new Time(w.look, 256, w.phone ? 512 : 768);
+    w.spare = document.documentElement.hasAttribute('data-low-power');
+    time = new Time(w.look, w.spare ? 160 : 256, w.spare ? 352 : w.phone ? 512 : 768);
     land = build(w, time);
     w.time_ = time;
     w.land = land;
@@ -328,7 +330,9 @@ start({
       else drop(SPOT.blocks[0] + (d < 0 ? -16 : 16), SPOT.blocks[1], 0.35, 6);
     });
     w.boom = () => boom(w);
-    time.set(0, WAYS);
+    // A settling step advances the ripples but doesn't need a new
+    // full-size map. Mix the eras once, just before they are drawn.
+    w.pre.push(() => time.set(w.u, WAYS));
     yield;
     for (const [x, z, a, s] of w.narrow
       ? [
@@ -348,7 +352,6 @@ start({
     const t = w.t;
     time.uni.uT.value = t;
     if (dt) time.step(dt);
-    time.set(u, WAYS);
     land.size.value = w.H * w.look.scale * 1.5;
     const fade = Math.exp(-dt * (t - boomAt > 9 ? 2.16 : 0.16));
     for (let i = 0; i < 3; i++) odd[i] *= fade;
@@ -392,21 +395,11 @@ start({
       );
     });
     // the words come and go like water
-    const title = smooth(0.48, 0.16, u);
-    if (intro && title !== intro._up) {
-      intro._up = title;
-      intro.style.setProperty('--up', title.toFixed(3));
-    }
-    labels.forEach((l, i) => {
-      // The camera already eases into place. The water must be level as soon as it stops.
-      const up = rise(w, u, i + 1);
-      if (up !== l._up) {
-        l._up = up;
-        l.style.setProperty('--up', up.toFixed(3));
-        l.classList.toggle('in', up > 0.02);
-      }
-      if (up > 0.02) lift(l, w, i);
-    });
+    // A keyboard jump moves the print at once. Let the lens catch up
+    // without taking the focused link back under the water.
+    if (shortcut && (Math.abs(scrollY - shortcut.y) > 1 || Math.abs(Math.min(4, u) - shortcut.at) < 0.2))
+      shortcut = null;
+    printShore(w, shortcut?.at ?? u);
   },
   tap(w, ray, u) {
     if (land.windows.hit(ray)) {
@@ -428,6 +421,23 @@ start({
     w.shake = Math.min(1, w.shake + 0.12);
   },
 });
+function printShore(w, u) {
+  const title = smooth(0.48, 0.16, u);
+  if (intro && title !== intro._up) {
+    intro._up = title;
+    intro.style.setProperty('--up', title.toFixed(3));
+  }
+  labels.forEach((l, i) => {
+    // The camera already eases into place. The water must be level as soon as it stops.
+    const up = rise(w, u, i + 1);
+    if (up !== l._up) {
+      l._up = up;
+      l.style.setProperty('--up', up.toFixed(3));
+      l.classList.toggle('in', up > 0.02);
+    }
+    if (up > 0.02) lift(l, w, i);
+  });
+}
 // Measure once on layout. Long labels rise through a single opening with
 // the page, so even a stationary camera can read every line. At the studio
 // the link and the arrows arrive together at the camera's normal stop.
@@ -492,4 +502,6 @@ document.addEventListener('focusin', ({ target }) => {
   const top =
     world.scrollFor(1 + labels.indexOf(label)) - label._anchor + Math.min(label._travel, Math.max(0, centre));
   scrollTo({ top, behavior: 'instant' });
+  shortcut = { at: labels.indexOf(label) + 1, y: scrollY };
+  printShore(world, shortcut.at);
 });
