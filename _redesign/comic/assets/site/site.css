@@ -134,6 +134,9 @@ ol {
   padding: 0 clamp(14px, 2.4vw, 38px);
   margin-bottom: clamp(16px, 2vw, 26px);
 }
+.inked {
+  overflow-anchor: none;
+}
 .panel {
   position: relative;
   cursor: pointer;

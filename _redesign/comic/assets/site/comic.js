@@ -77,11 +77,23 @@ export async function comic(box, asked, lost) {
   const sheets = () =>
     pages.map((el) => ({ el, y: el.getBoundingClientRect().top + scrollY, h: el.offsetHeight }));
   let sheetsNow = sheets();
+  // Some mobile browsers have already moved their scroll anchor when
+  // resize fires. Keep the last position measured on the previous sheet.
+  let previousY = scrollY,
+    viewport = innerWidth;
+  if (!pinned)
+    addEventListener(
+      'scroll',
+      () => {
+        if (innerWidth === viewport) previousY = scrollY;
+      },
+      { passive: true },
+    );
   const measure = () => {
     if (book.closed) return;
     const turned = root.clientWidth !== book.wide;
     if (!turned && innerHeight <= book.tall * 1.02 && Math.abs(box.offsetHeight - book.long) <= 1) return;
-    const line = scrollY + book.tall / 3;
+    const line = (turned ? previousY : scrollY) + book.tall / 3;
     const at = sheetsNow.findLastIndex((p) => p.y <= line);
     const previous = sheetsNow[at];
     book.size();
@@ -93,6 +105,8 @@ export async function comic(box, asked, lost) {
       scrollTo({ top: afterTurn(y, current.el), behavior: 'instant' });
       book.follow(true);
     }
+    viewport = innerWidth;
+    previousY = scrollY;
     if (pinned) book.shoot();
   };
   new ResizeObserver(measure).observe(box);
