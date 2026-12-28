@@ -91,6 +91,25 @@ function read() {
   };
 }
 
+// When a phone turns, the type hangs on a sign over the left side of
+// the table. Slide the view of the neon into the space beside it and
+// widen the lens only as far as needed to see both ends of the name.
+function beside() {
+  const first = WIDE[0];
+  const width = innerWidth,
+    height = innerHeight;
+  const sign = Math.min(
+    0.54,
+    (first.sign.wide * clamp(Math.min(width / 1280, height / 800), 1, 1.7)) / width,
+  );
+  const free = width * (1 - sign - 0.09);
+  const letters = 1.07 * Math.min(height, width / 1.6);
+  const scale = Math.max(1, letters / free);
+  const tall = (360 / Math.PI) * Math.atan(Math.tan((first.tall * Math.PI) / 360) * scale);
+  const shift = [sign + 0.015 + (0.1 * letters) / (width * scale), 0.09];
+  return [{ ...first, tall, shift }, ...WIDE.slice(1)];
+}
+
 // the table with everything on it, and one step of time for all of it
 class Night {
   constructor(g, page, scene) {
@@ -139,6 +158,7 @@ class Night {
       signs.tall = !wide;
       this.tapes = tapes(printed && first, wide);
     }
+    if (wide && !printed) page.plan = this.machine.plan = beside();
     const { plan, shape, stops } = page;
     signs.fit(
       plan.map((p) => stand(p, shape)),

@@ -226,6 +226,10 @@ button {
 }
 
 /* a lying window: the first words are printed on the wood beside the name */
+.lying .first .card + [data-tape] {
+  --aside-size: 1.25rem;
+  --aside-w: 14.4em;
+}
 .lying .wood .inner {
   display: flex;
   flex-direction: column;
