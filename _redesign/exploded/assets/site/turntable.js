@@ -1,12 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The letter disc has two sides. The front spells the featured app's word; the other side is enamelled with the picture of whichever app is being shown.
+// The letter disc has two sides. The front spells the word game's tiles; the other side is enamelled with the picture of whichever app is being shown.
 import * as T from './kit/three.min.js';
 import { mix, smooth as ease, TAU } from './kit/shape.js';
 import { drawn } from './kit/geo.js';
 import { plate, round, spin, teeth } from './metal.js';
 import { M, finish } from './finish.js';
 import { loops } from './marks.js';
-import { game, tiles } from './words.js';
+import { game, tiles } from './speller.js';
 import { apps } from './apps.js';
 
 const LASTS = 0.61, // seconds to turn over
@@ -166,7 +166,7 @@ export class Turntable {
     }
     return this.pictures.get(n);
   }
-  /** Is it the featured app that is being shown? With no apps at all there is nothing else to show. */
+  /** Is the letter disc showing? With no apps at all there is nothing else to show. */
   get featured() {
     return !apps.app || apps.app === game;
   }
