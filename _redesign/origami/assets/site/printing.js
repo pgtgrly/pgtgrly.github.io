@@ -20,15 +20,14 @@ const sheet = (N) =>
 
 export class Printer {
   constructor(light, stops, models, fresh) {
-    Object.assign(this, { light, stops, models, fresh, has: {}, plates: {}, photos: {} });
+    Object.assign(this, { light, stops, models, fresh, has: {}, photos: {} });
   }
   size(N) {
+    // picture() copies into the side's own GL texture. Reuse a single
+    // drawing surface and skip the facets that face the other way.
+    if (!this.plate) this.plate = sheet(N);
+    else if (this.N !== N) this.plate.canvas.width = this.plate.canvas.height = N;
     this.N = N;
-  }
-  #plate(name) {
-    const { plates, N } = this;
-    if (plates[name]?.canvas.width !== N) plates[name] = sheet(N);
-    return plates[name];
   }
   // what: 'name', 'end', or a model's name. about: for the models that carry letters or a picture, see show.js
   put(side, what, about) {
@@ -37,12 +36,11 @@ export class Printer {
       key = [what, about?.key, !!m, photos, this.N].join();
     if (this.has[side] === key) return;
     this.has[side] = key;
-    const c = this.#plate(side),
-      other = this.#plate('other');
+    const c = this.plate;
     c.clearRect(0, 0, this.N, this.N);
     if (side === 'front' && NAMED.includes(what)) drawName(c, this.N);
     if (photos !== '') this.#poster(c);
-    else if (m) MARKS[what]?.(m, side === 'front' ? [c, other] : [other, c], about);
+    else if (m) MARKS[what]?.(m, side === 'front' ? [c, null] : [null, c], about);
     this.light.picture(side === 'front' ? 'tFront' : 'tBack', c.canvas);
   }
   #poster(c) {

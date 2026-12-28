@@ -12,8 +12,8 @@ import { plan } from './tune.js';
 
 const MODELS = ['crane', 'fox', 'boat', 'botch', 'bomb', 'penguin', 'frame'],
   PIECES = ['tummy', 'pad', 'strip', 'cup', 'fetch', 'coat', 'ear'], // Botch and Fetch
-  MANY = 40, // pictures that are laid over each other for a still one
-  MOST = 3.6e6, // dots on the canvas
+  MANY = still ? 40 : 16, // sixteen lights per exposure of a still
+  MOST = matchMedia('(pointer: coarse)').matches ? 1.9e6 : 2.8e6, // dots on the canvas
   SLOW = 26, // milliseconds a picture: slower than this and it is drawn smaller
   LEAST = 0.45,
   LONGEST = 0.05; // seconds between two pictures
@@ -61,7 +61,7 @@ class Page {
       h = canvas.clientHeight || innerHeight;
     if (!w || !h) return;
     const most = Math.min(devicePixelRatio || 1, 2) * this.scale,
-      d = Math.max(0.6, Math.min(most, Math.sqrt(MOST / (w * h))));
+      d = Math.min(Math.max(0.6, most), Math.sqrt(MOST / (w * h)));
     this.light.size(Math.round(w * d), Math.round(h * d));
     this.scene.size(w, h);
   }
@@ -69,7 +69,7 @@ class Page {
   fresh() {
     if (!this.shown) return;
     this.light.restart();
-    this.left = still || calm ? MANY : 0;
+    this.left = still || calm ? (this.light.float ? MANY : 1) : 0;
     this.wake();
   }
   wake() {
@@ -104,6 +104,7 @@ class Page {
   run(n = 1, pictures = still ? 24 : 3) {
     for (let i = 0; i < n; i++) this.scene.tick(LONGEST);
     this.light.restart();
+    if (!this.light.float) return this.scene.draw();
     for (let i = 0; i < pictures; i++) this.scene.draw(true);
   }
   listen() {
