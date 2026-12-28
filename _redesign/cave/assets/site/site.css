@@ -145,6 +145,11 @@
   opacity: 0;
   touch-action: pan-y;
 }
+/* The transparent canvas is already fixed while the ordinary links
+   are on screen. Let taps reach them before the wall is painted. */
+html:not(.lit) .wall {
+  pointer-events: none;
+}
 .lit .wall {
   opacity: 1;
 }
