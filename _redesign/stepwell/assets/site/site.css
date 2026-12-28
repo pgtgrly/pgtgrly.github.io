@@ -19,8 +19,10 @@
   --stair: 7rem;
   --shade: #2b211e;
 }
+/* The keyboard can cross several landings at once. Focus should be
+   visible as soon as it moves, even behind the fixed navigation. */
 html {
-  scroll-behavior: smooth;
+  scroll-padding-block: min(16vh, 6rem) 1rem;
 }
 .front {
   background: var(--veil);
@@ -293,9 +295,6 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .world {
     transition: none;
-  }
-  html {
-    scroll-behavior: auto;
   }
 }
 @media (max-width: 48rem) {
