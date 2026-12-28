@@ -30,7 +30,8 @@ export function gpu(canvas, keep) {
   };
 
   function program(name, fragment, vertex = COVER) {
-    const p = gl.createProgram();
+    const p = gl.createProgram(),
+      shaders = [];
     for (const [type, source] of [
       [gl.VERTEX_SHADER, vertex],
       [gl.FRAGMENT_SHADER, fragment],
@@ -39,16 +40,20 @@ export function gpu(canvas, keep) {
       gl.shaderSource(s, source);
       gl.compileShader(s);
       gl.attachShader(p, s);
-      gl.deleteShader(s);
+      shaders.push(s);
     }
     gl.linkProgram(p);
     linked(gl, p, () => {
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(name + ': ' + gl.getProgramInfoLog(p));
+      for (const shader of shaders) {
+        gl.detachShader(p, shader);
+        gl.deleteShader(shader);
+      }
       p.at = {};
       p.unit = {};
       p.set = {};
       let units = 0;
-      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+      for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
         const u = gl.getActiveUniform(p, i);
         const key = u.name.replace('[0]', '');
         p.at[key] = gl.getUniformLocation(p, u.name);

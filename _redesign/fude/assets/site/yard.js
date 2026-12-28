@@ -23,7 +23,7 @@ import { PAPER, from, panel } from './farm.js';
 import { GLYPH } from './kit/strokes.js';
 import { loops } from './marks.js';
 import { AWAKE, LATER } from './wake.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 
 const ORANGE = pigment('#ff5a1f');
 const IVORY = pigment('#f4f0e6');

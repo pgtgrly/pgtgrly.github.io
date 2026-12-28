@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Runs the page: the camera, the valley's brush, everybody who lives in the valley, and when to paint a new picture.
 import { apps } from './apps.js';
+import { speller } from './words.js';
 import { Air } from './air.js';
 import { Boats } from './boats.js';
 import { Strokes } from './brush.js';
@@ -330,7 +331,7 @@ async function start() {
   // a dot: on the bomb, on Botch or Fetch, or simply a drop of ink
   function press(x, y) {
     if (ride.u > 3.6 && ride.u < 4.4 && yard.touches(view, x * unit, y * unit))
-      return apps.at ? apps.next() : fire();
+      return apps.app !== speller ? apps.next() : fire();
     for (const p of cast.places)
       for (const [i, at] of p.at.entries()) {
         const [cx, cy, far] = view.spot([at[0], at[1] + p.size[i] * 0.5, at[2]]);
@@ -345,13 +346,13 @@ async function start() {
       }
   }
   function fire() {
-    if (!apps.app || apps.at) return;
+    if (!apps.app || apps.app !== speller) return;
     if (quiet()) {
       yard.spelt = !yard.spelt;
       requestAnimationFrame(() => draw());
     } else if (yard.light()) play('fuse', { gain: 0.5 });
   }
-  document.querySelector('[data-featured]')?.addEventListener('click', fire);
+  document.querySelector('[data-speller]')?.addEventListener('click', fire);
   yard.app = apps.app;
   apps.onFrame(({ app, d }) => {
     yard.show(app, d);
@@ -485,8 +486,7 @@ async function start() {
     wheel(moving, { ...plan.mill, at: millAt }, turned, runs);
     if (stops[3].classList.contains('long') && Math.abs(u - 3) < 0.6) float();
     if (Math.abs(u - 3) < 0.8) boats.draw(moving, folded, time);
-    if (Math.abs(u - 4) < 0.8 || u > 4.4)
-      yard.draw(moving, folded, view, time, root.hasAttribute('data-other-app'));
+    if (Math.abs(u - 4) < 0.8 || u > 4.4) yard.draw(moving, folded, view, time, yard.app !== speller);
     cast.draw(moving, time, { u, wheel: runs, talk, ferry: boats.ferry });
     movingSet.fill();
   }
