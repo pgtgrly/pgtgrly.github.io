@@ -46,6 +46,14 @@ html {
   position: relative;
   z-index: 1;
 }
+/* Only the woven length can receive a tap. The unrolled part remains
+   in the page's scroll range, including while the shuttle is catching up. */
+.js .bolt {
+  overflow-y: clip;
+  height: var(--woven, auto);
+  margin-bottom: var(--rolled, 0px);
+  pointer-events: none;
+}
 .js main,
 .js .after {
   pointer-events: none;
@@ -883,6 +891,9 @@ html:not(.js) .inner .mast {
   margin-top: 0.15rem;
 }
 @media (max-width: 40rem) {
+  .front .studio .pair .label.game {
+    padding-inline: 0.82rem;
+  }
   .js .studio .desk {
     display: flex;
     flex-direction: column;
@@ -924,22 +935,23 @@ html:not(.js) .inner .mast {
   }
 }
 @media (max-width: 24rem) {
-  .js .studio {
+  .front .studio {
     padding-inline: 1.4rem;
   }
-  .js .studio .apps .apps-nav {
+  .front .studio .apps .apps-nav {
     gap: 0;
     justify-content: space-between;
   }
-  .js .studio .apps .apps-nav button[data-step] {
+  .front .studio .apps .apps-nav button[data-step] {
     width: 44px;
   }
-  .js .studio .pair .label {
+  .front .studio .pair .label.game,
+  .front .studio .pair .label {
     padding-inline: 1rem;
   }
 }
 @media (max-width: 21rem) {
-  .js .studio {
+  .front .studio {
     padding-inline: 1rem;
   }
   .js .studio .picture {
@@ -967,29 +979,13 @@ html:not(.js) .inner .mast {
     max-width: 50%;
     text-wrap: balance;
   }
-  html:not(.js) .studio {
-    padding-inline: 1.2rem;
-  }
-  html:not(.js) .studio .game {
-    padding-inline: 0.55rem;
-  }
-  html:not(.js) .studio .apps-nav {
-    justify-content: space-between;
-    gap: 0;
-  }
-  html:not(.js) .studio .apps-nav button[data-step] {
-    width: 44px;
-  }
   .keys {
     padding-inline: 0.65rem;
     gap: 0.52rem;
   }
 }
 @media (max-width: 21rem) {
-  html:not(.js) .studio .apps-nav {
-    margin-inline: -0.45rem;
-  }
-  .js .studio .apps .apps-nav {
+  .front .studio .apps .apps-nav {
     margin-inline: -0.35rem;
   }
 }
@@ -1022,6 +1018,7 @@ html:not(.js) .inner .mast {
     width: min(100%, 61svh);
     align-self: center;
   }
+  .js .studio .pair .label.game,
   .js .studio .pair .label {
     padding: 0.7rem 0.86rem;
   }

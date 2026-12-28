@@ -13,6 +13,7 @@ layout: null
 {% include exits.html %}
 <canvas class="loom" data-loom="page" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<div class="bolt">
 <main>
   <header class="cloth hero" data-cloth="name">
     <h1>{{ t.name }}</h1><div class="name"></div>
@@ -48,6 +49,7 @@ layout: null
     <div class="label tag" data-c="#c99f63" data-k="2"><p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p class="aside look">That’s the whole length. It’s off the loom now, so it moves.</p><p class="go"><a href="#top">Back to the first thread</a></p></div>
   </footer>
 </main>
+</div>
 <div class="after"></div>
 <p class="keys" data-over><button type="button" data-do="snip">Snip a thread</button><button type="button" class="meet" data-do="wave">Wave<span class="vh"> at {{ cast.robot }} and {{ cast.dog }}</span></button><button type="button" data-sound aria-pressed="false">Sound on</button></p>
 <script type="module" src="/assets/site/main.js"></script>

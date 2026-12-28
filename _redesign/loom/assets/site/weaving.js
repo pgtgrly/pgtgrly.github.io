@@ -13,7 +13,7 @@ export class Weaving {
     this.side = 1;
     this.shuttle = { x: 0, y: 0, dir: 1 };
     this.beat = { p: 1, len: 0.5, add: 0, rest: 0 };
-    this.parts = [...document.querySelectorAll('main, .after')];
+    this.bolt = document.querySelector('.bolt');
   }
   edge() {
     return this.w.H * (this.w.phone ? 0.85 : 0.84);
@@ -79,18 +79,19 @@ export class Weaving {
         3,
       );
   }
-  // words below the edge are not woven yet, so they are not to be seen
+  // The draft already knows the unrolled length. No layout read is
+  // needed per frame. Let the browser clip ink and hit areas together.
   clip() {
-    const { w, fell, cut } = this;
-    if (w.band) return;
-    for (const e of this.parts) {
-      if (e.className === 'after') continue;
-      const hidden =
-          cut > 0.2 ? 0 : Math.max(0, e.offsetHeight - (fell - e.getBoundingClientRect().top - w.Y)),
-        s = hidden ? `inset(0 -50vw ${hidden.toFixed(0)}px -50vw)` : '';
-      if (e.dataset.clip === s) continue;
-      e.style.clipPath = s;
-      e.dataset.clip = s;
-    }
+    const { w, bolt } = this;
+    if (!bolt) return;
+    const length = w.END - w.start;
+    const edge = this.cut > 0.2 ? w.END : this.fell;
+    const limit = Math.min(w.Y + w.H - w.bar, edge);
+    const woven = clamp(Math.round(limit - w.start), 0, length);
+    if (this.woven === woven && this.length === length) return;
+    this.woven = woven;
+    this.length = length;
+    bolt.style.setProperty('--woven', woven + 'px');
+    bolt.style.setProperty('--rolled', length - woven + 'px');
   }
 }

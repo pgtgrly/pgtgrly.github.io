@@ -4,18 +4,22 @@ export class Hands {
   constructor(w) {
     this.slack = { x: 0, y: 0, a: 0 };
     this.on = 0;
-    w.canvas.addEventListener('click', (e) => {
-      this.x = e.clientX;
-      this.y = e.clientY + (w.band ? scrollY : 0);
-      this.on = 1.8;
-      if (!w.band) {
-        const who = w.crew.under(this.x, this.y + w.Y);
-        if (who === 'bomb') w.fuse.light();
-        else if (who) w.crew.greet(who);
-      }
-      if (!w.calm) w.air.push(this.x, this.y, 70, 11);
-      w.redraw();
-    });
+    w.canvas.addEventListener(
+      'click',
+      (e) => {
+        this.x = e.clientX;
+        this.y = e.clientY + (w.band ? scrollY : 0);
+        this.on = 1.8;
+        if (!w.band) {
+          const who = w.crew.under(this.x, this.y + w.Y);
+          if (who === 'bomb') w.fuse.light();
+          else if (who) w.crew.greet(who);
+        }
+        if (!w.calm) w.air.push(this.x, this.y, 70, 11);
+        w.redraw();
+      },
+      { signal: w.signal },
+    );
     const actions = {
       snip: () => {
         const { r } = w.air;
@@ -25,10 +29,14 @@ export class Hands {
       wave: () => ['robot', 'dog'].forEach((who) => w.crew.greet(who)),
     };
     for (const b of document.querySelectorAll('[data-do]')) {
-      b.addEventListener('click', () => {
-        actions[b.dataset.do]?.();
-        w.redraw();
-      });
+      b.addEventListener(
+        'click',
+        () => {
+          actions[b.dataset.do]?.();
+          w.redraw();
+        },
+        { signal: w.signal },
+      );
     }
   }
   step(dt) {
