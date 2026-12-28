@@ -1,10 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The scope as a whole: it starts, it runs, and every frame it asks the beam for one more trip.
+import { bookmark } from './reader.js';
 import { whileVisible } from './visible.js';
 import { tick } from './moment.js';
 import { sheets, tube, phone, S, w, knob } from './box.js';
 import { state } from './state.js';
-import { band, canvas, still, q, root } from './page.js';
+import { band, canvas, still, q, root, live, signal } from './page.js';
 import { clamp } from './kit/shape.js';
 import { fit } from './plan.js';
 import { where } from './tuner.js';
@@ -13,8 +14,24 @@ import { light } from './touch.js';
 import { loaded } from './faces.js';
 import { sound } from './noise.js';
 
+// A lost context leaves a functioning print in the same channel.
+const flat = () => {
+  if (signal.aborted) return;
+  const section = state.ready && sheets[state.current];
+  state.ready = false;
+  live.abort();
+  cancelAnimationFrame(state.queued);
+  sound.set(false, { save: false });
+  root.classList.remove('js', 'ready', 'lit');
+  root.style.removeProperty('--exits-side');
+  for (const sheet of sheets) sheet.removeAttribute('style');
+  if (section)
+    (section.querySelector('.apps') ?? section).scrollIntoView({ behavior: 'instant', block: 'center' });
+};
+canvas.addEventListener('webglcontextlost', flat, { once: true });
 export const run = (n) => {
-  for (let i = 0; i < n; i++) tick(0.05, i < n - 1);
+  if (!state.ready) return;
+  for (let i = 0; i < n; i++) tick(0.05, i < n - 1, 0.05, still && state.pin == null && i < n - 2);
 };
 for (const el of sheets) {
   const W0 = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
@@ -51,10 +68,17 @@ const frame = (now) => {
 };
 
 await loaded; // the words are laid out in the beam's own letters
-fit();
+if (signal.aborted) throw signal.reason;
+fit(true);
 if (state.pin == null) {
   await Promise.all([tube.look.warm(tube.scene, tube.cam), tube.look.warm(tube.beamS, tube.look.qc)]);
 }
+if (signal.aborted) throw signal.reason;
+const restore = band ? null : bookmark('.ch');
+root.classList.add('js');
+fit();
+restore?.((_, section) => scrollTo({ top: section.offsetTop, behavior: 'instant' }));
+state.ready = true;
 if (still || state.pin != null) S.forEach((s) => (s.hit = 0));
 if (state.pin != null) {
   state.shown = state.pin;
@@ -81,7 +105,7 @@ if (state.pin != null) {
         cancelAnimationFrame(state.queued);
         state.queued = requestAnimationFrame(() => run(12));
       },
-      { passive: true },
+      { passive: true, signal },
     );
 } else {
   state.shown = where();
@@ -89,6 +113,7 @@ if (state.pin != null) {
   root.classList.add('lit');
   state.last = performance.now();
   whileVisible(frame, {
+    signal,
     target: band ? canvas : null,
     resume(time) {
       state.last = time;
@@ -97,11 +122,22 @@ if (state.pin != null) {
 }
 window.world = { run, S, w, knob, set, light, tube, sound };
 root.classList.add('ready');
-addEventListener('resize', () => {
-  if (!fit()) return;
-  if (still || state.pin != null) run(band ? 1 : 12);
-  else tick(0.001);
-});
-document.addEventListener('visibilitychange', () => {
-  state.last = performance.now();
-});
+addEventListener(
+  'resize',
+  () => {
+    const keep =
+      state.pin == null && !band && state.W !== canvas.clientWidth && sheets[state.current]?.parentElement;
+    if (!fit()) return;
+    if (keep) scrollTo({ top: keep.offsetTop, behavior: 'instant' });
+    if (still || state.pin != null) run(band ? 1 : 12);
+    else tick(0.001);
+  },
+  { signal },
+);
+document.addEventListener(
+  'visibilitychange',
+  () => {
+    state.last = performance.now();
+  },
+  { signal },
+);

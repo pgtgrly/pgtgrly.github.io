@@ -94,7 +94,7 @@ export const set = (id, v) => {
   soon();
 };
 export const soon = () => {
-  if (still) {
+  if (still && state.ready) {
     cancelAnimationFrame(state.queued);
     state.queued = requestAnimationFrame(() => run(8));
   }

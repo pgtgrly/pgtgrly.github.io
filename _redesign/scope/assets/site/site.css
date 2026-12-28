@@ -30,7 +30,11 @@
 .lit .tube {
   opacity: 1;
 }
-html:not(.js) .tube,
+html:not(.js) .tube {
+  visibility: hidden;
+  pointer-events: none;
+}
+html:not(.js) .knobs,
 html:not(.js) .live {
   display: none;
 }
@@ -384,7 +388,7 @@ html:not(.js) .glass li + li,
 html:not(.js) .list {
   margin-top: 0.7rem;
 }
-html:not(.js) button {
+html:not(.js) button:where(:not(.apps-nav > *)) {
   display: none;
 }
 html:not(.js) .lede {
@@ -675,5 +679,145 @@ html[data-showing-speller] [data-speller] + [data-do='pulse'] {
 @media (min-aspect-ratio: 112/100) {
   .js .c-studio .glass .spark {
     margin-top: 14px;
+  }
+}
+/* Keep the early, unlit print navigable even on the smallest leaf.
+   Its engraving disappears when the moving scene takes over. */
+.js .impression {
+  display: none;
+}
+html:not(.js) .impression {
+  display: block;
+  float: right;
+  margin: 0.1rem 0 0.3rem 0.8rem;
+  width: min(28%, 8rem);
+  pointer-events: none;
+}
+html:not(.js) .app {
+  display: flow-root;
+}
+html:not(.js) .front :is(.glass .nav a, .glass .low a, .links a, .list a) {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.js) .front .apps {
+  --app-size: 44px;
+  --app-w: 0px;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+html:not(.js) .front .apps > .apps-nav {
+  gap: 0;
+  justify-content: space-evenly;
+  clear: both;
+}
+html:not(.js) .front .apps > .apps-nav > button {
+  height: 44px;
+  width: 44px;
+  margin: 0;
+}
+@container (width < 450px) {
+  html:not(.js) .front .apps > .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+@container (width < 277px) {
+  html:not(.js) .front .apps > .apps-nav .dot {
+    display: none;
+  }
+  html:not(.js) .front .apps > .apps-nav {
+    justify-content: space-between;
+  }
+}
+
+html:not(.js) .impression.sweep {
+  width: min(100%, 42rem);
+  float: none;
+  margin: 0.25rem 0 1.35rem;
+}
+html:not(.js) .app .impression {
+  margin-top: 1.4rem;
+}
+html:not(.js) .glass .nav {
+  justify-content: space-between;
+  gap: 0.1rem 0.65rem;
+  font-size: clamp(0.93rem, 4vw, 1.14rem);
+}
+html:not(.js) .glass h3 {
+  margin-top: 0.9rem;
+}
+html:not(.js) .glass p:has(> [data-do]),
+html:not(.js) .live {
+  display: none;
+}
+html:not(.js) .glass .links {
+  column-gap: 0.8rem;
+}
+html:not(.js) .glass .links a {
+  vertical-align: middle;
+}
+@media (max-width: 39rem) {
+  html:not(.js) main {
+    padding-top: 4.5rem;
+  }
+  html:not(.js) h1.vh {
+    margin-top: 1.25rem;
+  }
+}
+/* At most six fingertip targets across one row. On the shortest tube
+   its graticule still gives the two traces their own half each. */
+@media (max-height: 44rem) and (max-aspect-ratio: 112/100),
+  (max-height: 31rem) and (min-aspect-ratio: 112/100) {
+  .js .c-studio .glass .low,
+  .js .c-studio .glass .low .lede {
+    font-size: calc(var(--min) * 0.87);
+    line-height: 1.17;
+  }
+  .js .c-studio .glass :is(h2, h3) {
+    font-size: calc(var(--min) * 1.04);
+    margin-bottom: 6px;
+  }
+  .js .c-studio .glass p + p,
+  .js .c-studio .apps-nav,
+  .js .c-studio .glass .spark {
+    margin-top: 0;
+  }
+  .js .c-studio .glass .apps-nav {
+    padding-inline: var(--tap);
+    justify-content: space-around;
+    gap: 0;
+  }
+  .js .c-studio .apps-nav:has(.dot:nth-child(6)) .dot {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 112/100) and (max-height: 31rem) {
+  .js .c-studio .glass .low {
+    left: 63px;
+    right: 63px;
+    bottom: 46px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 44px;
+  }
+  .js .c-studio .glass .spark button {
+    margin-right: 0;
+  }
+}
+@media (min-aspect-ratio: 112/100) and (max-height: 31rem) and (max-width: 56rem),
+  (max-aspect-ratio: 112/100) and (max-height: 44rem) and (max-width: 21rem) {
+  .js .c-studio .glass .apps-nav > button.dot {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 112/100) and (max-height: 22rem) {
+  .js .c-studio .glass .low,
+  .js .c-studio .glass .low .lede {
+    font-size: calc(var(--min) * 0.78);
+  }
+  .js .c-studio .glass :is(h2, h3) {
+    font-size: calc(var(--min) * 0.95);
   }
 }

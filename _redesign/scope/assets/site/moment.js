@@ -16,7 +16,7 @@ import { advance } from './sweep.js';
 
 const DRAW = 1.7; // seconds in which the line is drawn again after the bang
 // dt: how far the scene moves on; real: how long it has been. On a slow machine the scene slows down, but another app never keeps anyone waiting
-export function tick(dt, blind, real = dt) {
+export function tick(dt, blind, real = dt, traceOnly = false) {
   w.dt = dt;
   w.t += dt;
   const pos = where();
@@ -81,7 +81,7 @@ export function tick(dt, blind, real = dt) {
     const d = mouse[k] - mouse['s' + k];
     mouse['s' + k] = Math.abs(d) < 0.002 ? mouse[k] : mouse['s' + k] + d * Math.min(1, dt * 2.5);
   }
-  compose(state.shown);
+  compose(state.shown, traceOnly);
   // The beam has no afterimage to build in a still picture. Keep its
   // clock and geometry in step, then expose only the last frame.
   if (still && blind) return;

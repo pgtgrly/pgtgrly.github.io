@@ -4,7 +4,7 @@ import { state } from './state.js';
 import { w, sheets, S, N } from './box.js';
 import { soon, onGlass } from './dials.js';
 import { where, step, go } from './tuner.js';
-import { still, MAJOR, canvas } from './page.js';
+import { still, MAJOR, canvas, signal } from './page.js';
 import { run } from './scene.js';
 import * as F from './figures.js';
 import { stale } from './writing.js';
@@ -38,25 +38,30 @@ export const ring = (el) => {
   w.pick = i != null ? +i : w.pick;
   soon();
 };
-document.addEventListener('focusin', (e) => {
-  const i = sheets.findIndex((s) => s.contains(e.target));
-  if (i < 0) {
-    state.hover = null;
-    return;
-  }
-  if (i !== Math.round(where())) {
-    scrollTo({ top: i * step(), behavior: 'instant' });
-    if (still) {
-      cancelAnimationFrame(state.queued);
-      state.queued = requestAnimationFrame(() => {
-        run(20);
-        ring(e.target);
-      });
+document.addEventListener(
+  'focusin',
+  (e) => {
+    if (!state.ready) return;
+    const i = sheets.findIndex((s) => s.contains(e.target));
+    if (i < 0) {
+      state.hover = null;
       return;
     }
-  }
-  if (e.target.matches(':focus-visible')) ring(e.target);
-});
+    if (i !== Math.round(where())) {
+      scrollTo({ top: i * step(), behavior: 'instant' });
+      if (still) {
+        cancelAnimationFrame(state.queued);
+        state.queued = requestAnimationFrame(() => {
+          run(20);
+          ring(e.target);
+        });
+        return;
+      }
+    }
+    if (e.target.matches(':focus-visible')) ring(e.target);
+  },
+  { signal },
+);
 // the button for the noise says what it will do next, also when the noise has settled by itself
 const wait = document.querySelector('[data-do=wait]');
 let settled = false;
@@ -68,15 +73,19 @@ export const told = () => {
   word.textContent = settled ? wait.dataset.on : wait.dataset.off;
   stale(1);
 };
-apps.on(() => {
-  const s = S[1];
-  s.state = null;
-  s.fold = 0;
-  s.drawn = s.hit = 1;
-  s.jolt = 0.05;
-  s.when = state.boom = state.off = 0;
-  soon();
-});
+signal.addEventListener(
+  'abort',
+  apps.on(() => {
+    const s = S[1];
+    s.state = null;
+    s.fold = 0;
+    s.drawn = s.hit = 1;
+    s.jolt = 0.05;
+    s.when = state.boom = state.off = 0;
+    soon();
+  }),
+  { once: true },
+);
 /* playing it */
 export const light = () => {
   if (!speller || apps.app !== speller) return;
@@ -113,31 +122,43 @@ const tap = (p) => {
 
   sound.play('touch');
 };
-canvas.addEventListener('click', (e) => {
-  const p = onGlass(e.clientX, e.clientY);
-  if (p) {
-    tap(p);
-    soon();
-  }
-});
-document.querySelector('[data-knob="channel"]')?.addEventListener('click', () => go((state.current + 1) % N));
-document.addEventListener('click', (e) => {
-  const b = e.target.closest?.('[data-do]'),
-    a = e.target.closest?.('a[href="#top"]');
-  if (a) {
-    e.preventDefault();
-    go(0);
-  }
-  if (!b) return;
-  const d = b.dataset.do;
-  state.buzz = 0.5;
-  if (d === 'light') light();
-  if (d === 'pulse') {
-    pulse(S[1], w);
-    soon();
-  }
-  if (d === 'wait') {
-    S[1].waited = !S[1].waited;
-    soon();
-  }
-});
+canvas.addEventListener(
+  'click',
+  (e) => {
+    if (!state.ready) return;
+    const p = onGlass(e.clientX, e.clientY);
+    if (p) {
+      tap(p);
+      soon();
+    }
+  },
+  { signal },
+);
+document
+  .querySelector('[data-knob="channel"]')
+  ?.addEventListener('click', () => go((state.current + 1) % N), { signal });
+document.addEventListener(
+  'click',
+  (e) => {
+    if (!state.ready) return;
+    const b = e.target.closest?.('[data-do]'),
+      a = e.target.closest?.('a[href="#top"]');
+    if (a) {
+      e.preventDefault();
+      go(0);
+    }
+    if (!b) return;
+    const d = b.dataset.do;
+    state.buzz = 0.5;
+    if (d === 'light') light();
+    if (d === 'pulse') {
+      pulse(S[1], w);
+      soon();
+    }
+    if (d === 'wait') {
+      S[1].waited = !S[1].waited;
+      soon();
+    }
+  },
+  { signal },
+);

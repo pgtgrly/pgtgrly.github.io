@@ -7,7 +7,6 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 
 </head>
 <body class="front" id="top">
@@ -17,14 +16,14 @@ layout: null
 <main id="screen" tabindex="-1">
   <section class="ch c-name" aria-label="{{ t.name }}"><div class="glass">
     <nav class="nav" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
-    <h1 class="vh">{{ t.name }}</h1>
+    <h1 class="vh">{{ t.name }}</h1>{% include sweep.html %}
     <div class="low"><p class="lede">{{ t.bio }}</p><p class="live aside">Tap a letter to hear its signal. Tap Channel for the next picture.</p></div>
   </div></section>
   <section class="ch c-studio" aria-labelledby="h-studio"><div class="glass">
-    <div class="low two"><div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>{% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    <div class="low two"><div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>{% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include trace.html %}<h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p class="spark">{% if spell_now %}<span data-speller><button type="button" data-do="light">Light the fuse</button>{% if spell_later != spell_now %} <button type="button" data-do="wait" data-on="Back to noise">Wait for the rest</button>{% endif %}</span>{% endif %}<button type="button" data-do="pulse">Pulse the wave</button></p></div>{% endif %}</div>
+      <p class="spark">{% if spell_now %}<span data-speller><button type="button" data-do="light">Light the fuse</button>{% if spell_later != spell_now %} <button type="button" data-do="wait" data-on="Back to noise">Wait a beat</button>{% endif %}</span>{% endif %}<button type="button" data-do="pulse">Pulse the wave</button></p></div>{% endif %}</div>
   </div></section>
   <section class="ch c-radar" aria-labelledby="h-talks"><div class="glass">
     <div class="side"><h2 id="h-talks">The day job</h2><p>{{ site.data.things.job }}</p><ol class="list">{% for k in t.talks %}<li><a href="{{ k.url }}" data-pick="{{ forloop.index0 }}"><span>{{ k.short }}</span><span class="dim">{{ k.event }}</span></a></li>{% endfor %}</ol></div>
