@@ -288,6 +288,10 @@ export function beam(stage) {
   };
 
   return {
+    rest() {
+      stage.drop(now, old);
+      now = old = null;
+    },
     size(view) {
       const [w, h] = [Math.round(view.W * stage.dpr), Math.round(view.H * stage.dpr)];
       stage.drop(now, old);

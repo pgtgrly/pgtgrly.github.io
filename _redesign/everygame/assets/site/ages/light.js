@@ -9,7 +9,7 @@ import { CUBES, FILM, LAY, LENS, MOST, header } from './trace.js';
 
 const ROUND = { telly: 0.045, kerb: 0.012, bench: 0.012, knobs: 0.008, trim: 0.008 };
 const BRIGHT = 0.95;
-const TRIAL = [160, 100];
+const TRIAL = [300, 192];
 const ROUNDS = 90; // of light through the cubes, before they are good enough to be left alone
 
 export function light(stage) {
@@ -172,6 +172,10 @@ export function light(stage) {
       }
       age.ready = probes.n / ROUNDS;
     },
+    rest() {
+      stage.drop(raw, now, before, shown);
+      raw = now = before = shown = null;
+    },
     size(view, finer = 1) {
       scale = finer;
       const [w, h] = [Math.round(view.W * stage.dpr * scale), Math.round(view.H * stage.dpr * scale)];
@@ -189,30 +193,28 @@ export function light(stage) {
       room.of = view;
     },
     // how many milliseconds a million dots take here, tried on a small picture
-    trial(scene) {
+    async trial(scene) {
       const { view } = scene;
       const small = stage.target(...TRIAL);
-      const take = () => {
-        const began = performance.now();
-        stage.fill(
-          lens,
-          {
-            ...facts(scene),
-            ...stand(view),
-            probes: probes.a.tex,
-            seed: 1,
-            win: [view.W, view.H],
-            size: TRIAL,
-          },
-          small,
-        );
-        stage.finish(small);
-        return performance.now() - began;
-      };
-      take();
-      const ms = Math.min(take(), take());
-      stage.drop(small);
-      return (ms * 1e6) / (TRIAL[0] * TRIAL[1]);
+      try {
+        const ms = await stage.time(() => {
+          stage.fill(
+            lens,
+            {
+              ...facts(scene),
+              ...stand(view),
+              probes: probes.a.tex,
+              seed: 1,
+              win: [view.W, view.H],
+              size: TRIAL,
+            },
+            small,
+          );
+        });
+        return (ms * 1e6) / (TRIAL[0] * TRIAL[1]);
+      } finally {
+        stage.drop(small);
+      }
     },
     draw(scene, cut = {}) {
       const { view, t, quiet = false, passes = 1, camera } = scene;

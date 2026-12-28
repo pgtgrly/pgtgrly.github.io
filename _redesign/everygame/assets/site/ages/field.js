@@ -82,7 +82,7 @@ export function field(stage) {
   const depth = stage.program(VERTEX, DEPTH, INPUTS);
   const blade = stage.program(BLADE, GREEN, ['corner', 'root', 'shape']);
   const finish = stage.program(QUAD, FINISH);
-  const shade = stage.target(SHADOW, SHADOW, { depth: true });
+  let shade;
   let pic, out, below, sun, facts, meadow, count;
 
   // where the grass grows: all over the slope, and along the walls where the boards have given way
@@ -145,7 +145,13 @@ export function field(stage) {
   };
 
   return {
+    rest() {
+      stage.drop(pic, out, below, shade);
+      pic = out = below = shade = null;
+    },
     size(view, finer = 1) {
+      // Only depth is sampled, so the spare colour attachment needs one channel.
+      shade ??= stage.target(SHADOW, SHADOW, { one: true, depth: true });
       stage.drop(pic, out, below);
       const [w, h] = [Math.round(view.W * stage.dpr * finer), Math.round(view.H * stage.dpr * finer)];
       pic = stage.target(w, h, { depth: true, deep: true, mips: true });
