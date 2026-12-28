@@ -399,6 +399,8 @@ export function letters(town) {
     return cache.get(app);
   };
   const wheel = town.wheel;
+  const shelfMark = stage.sign.clone();
+  let rack;
   const stamps = document.querySelectorAll('.studio canvas.mark');
   // The distant, non-interactive copy of the billboard must carry
   // exactly the same print as the one close enough to read.
@@ -412,6 +414,29 @@ export function letters(town) {
     mesh: null,
     up: 0,
     v: 0,
+    mount(low) {
+      // In a short window the shelf is below the frame. Extend the wheel's
+      // two uprights and put the same tin letters above the blades.
+      if (low && !rack) {
+        const poles = [-1, 1].map((x) =>
+          paint(pipe([V(x * 1.15, -4.4, -0.34), V(x * 1.38, 0, -0.1)], 0.092, 6, 1), '#7d2f12', 0.44),
+        );
+        rack = town.show(join(poles));
+        rack.position.set(...town.signAt);
+        rack.position.y += town.narrow ? 3.5 : 4.35;
+        if (town.narrow) rack.scale.set(0.7, 0.82, 0.7);
+        rack.position.z -= 0.98;
+        rack.rotation.y = (-13 * Math.PI) / 180;
+      }
+      this.low = low;
+      if (rack) rack.visible = !!this.app && low;
+      stage.sign.copy(low ? rack.position : shelfMark);
+      if (this.mesh) {
+        this.mesh.position.copy(stage.sign);
+        this.mesh.scale.setScalar(low && town.narrow ? 0.7 : 1);
+        this.mesh.rotation.y = low ? rack.rotation.y : 0;
+      }
+    },
     set(app) {
       this.app = app;
       this.up = app ? (still ? 1 : 0.79) : 0;
@@ -419,11 +444,9 @@ export function letters(town) {
       if (app) {
         const g = sign(app);
         if (this.mesh) this.mesh.geometry = g;
-        else {
-          this.mesh = town.show(g);
-          this.mesh.position.copy(stage.sign);
-        }
+        else this.mesh = town.show(g);
       }
+      this.mount(this.low);
       if (this.mesh) this.mesh.visible = !!app;
       for (const stamp of stamps) {
         stamp.hidden = !app;
@@ -452,7 +475,8 @@ export function letters(town) {
       const breeze = role === 'attract' ? 1.24 * Math.sin(town.t * 2.6) : role === 'pour' ? -0.92 : 1.17;
       wind = Math.max(0, wind - 3.3 * dt);
       wheel.rotation.z += dt * (breeze + wind);
-      this.mesh.rotation.y = Math.sin(town.t * 1.7) * (0.065 + wind * 0.055);
+      this.mesh.rotation.y =
+        (this.low ? rack.rotation.y : 0) + Math.sin(town.t * 1.7) * (0.065 + wind * 0.055);
       const was = this.up;
       this.v += (34 - this.v * 1.2) * dt;
       this.up += this.v * dt;
@@ -661,6 +685,7 @@ export function letters(town) {
       send();
     },
     sign: () => (board.up > 0.5 ? stage.sign : null),
+    mount: (low) => board.mount(low),
     spin() {
       if (!board.app) return;
       if (still) wheel.rotation.z += TAU / 16;

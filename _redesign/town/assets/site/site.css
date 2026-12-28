@@ -326,8 +326,15 @@
 .front {
   background: #b9a888;
 }
+.signals {
+  display: contents;
+}
 .world {
-  display: none;
+  visibility: hidden;
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100vw;
+  height: 100lvh;
 }
 html:not(.lit) .js-only {
   display: none !important;
@@ -413,10 +420,7 @@ html[data-starting] .front > header {
   background: #2b2622;
 }
 .lit .world {
-  display: block;
-  position: fixed;
-  left: 0;
-  top: 0;
+  visibility: visible;
   max-width: none;
   cursor: pointer;
 }
@@ -834,15 +838,106 @@ html[data-starting] .front > header {
 .app h3 .transfer {
   display: none;
 }
-html:not(.js) .app h3:has(.transfer) {
+html:not(.lit) .app h3:has(.transfer) {
   display: flex;
   gap: 0.38em;
   align-items: center;
 }
-html:not(.js) .app h3 .transfer {
+html:not(.lit) .app h3 .transfer {
   display: block;
   flex: none;
   width: 1.8em;
   height: 1.8em;
   transform: rotate(-4deg);
+}
+html:not(.lit) .app h3:has(.transfer),
+.lit .studio :is(h2, .was-h2) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .front .top a {
+    min-height: 44px;
+    min-width: 44px;
+    text-align: center;
+  }
+}
+/* On a short screen hang the sound switch beside the blue sign.
+   This leaves a whole street clear for reading the bills. */
+@media (min-width: 32rem) and (max-height: 31rem) {
+  .lit .signals {
+    position: fixed;
+    z-index: 5;
+    left: 10px;
+    top: 8px;
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .lit .signals .top,
+  .lit .signals .desk {
+    position: static;
+    gap: 0 0.6rem;
+  }
+  .lit .signals .top {
+    padding: 0 0.65rem;
+  }
+  .lit .signals .desk {
+    padding: 0.2rem;
+  }
+  .top .long {
+    display: none;
+  }
+  .top .short {
+    display: inline;
+  }
+  .lit .board,
+  .lit .studio,
+  .lit .work,
+  .lit .books,
+  .lit .gantry {
+    width: min(25rem, calc(100vw - 2.5rem));
+  }
+  .lit .studio {
+    width: min(23.5rem, max(19.75rem, 54vw));
+  }
+  .lit .board.studio :is(h2, .was-h2) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: clamp(1.52rem, 4vw, 1.85rem);
+  }
+  .lit .studio .tin {
+    padding: 0.78rem 0.75rem 1rem;
+  }
+  .lit .studio .tin .go {
+    gap: 0.4rem;
+  }
+  .lit .studio .tin .go > * {
+    padding-inline: 0.55rem;
+  }
+  .lit .studio .bill {
+    margin: 0 0.75rem 0.75rem;
+    padding: 0.66rem 0.75rem;
+  }
+  .lit .studio .apps {
+    min-width: 0;
+  }
+  .lit .studio .go {
+    flex-wrap: wrap;
+  }
+  .lit .bill :is(h3, .was-h3):has(.transfer) {
+    display: flex;
+    gap: 0.3em;
+    align-items: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 1.8rem;
+  }
+  .lit .bill .transfer {
+    display: block;
+    flex: none;
+    width: 1.58em;
+    height: 1.58em;
+    transform: rotate(-4deg);
+  }
 }
