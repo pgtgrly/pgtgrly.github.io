@@ -764,7 +764,7 @@ html:not(.lit) .front .top {
   .lit .print.slip .offer > button + button {
     background: linear-gradient(#895d303d, #895d303d) left center / 1px 1.25rem no-repeat;
   }
-  .lit[data-other-app] .print.slip [data-featured] {
+  .lit:not([data-showing-speller]) .print.slip [data-speller] {
     display: none;
   }
 }

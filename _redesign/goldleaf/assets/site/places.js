@@ -5,7 +5,7 @@ import { PLANTS, IVY, WOUND, tree, coil } from './plants.js';
 import { RIGS } from './beasts.js';
 import { PROPS, tile } from './props.js';
 import { versal } from './hand.js';
-import { before, after } from './words.js';
+import { before, after } from './speller.js';
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 // the sheets that every painted part is cut from. When one is full, the next is begun
 export class Atlas {

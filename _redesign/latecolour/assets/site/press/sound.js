@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { output } from '../sound/page.js';
 // Sounds made on the spot: a wooden click when a colour comes home, a soft thud, wings, and one bang.
 export function sound() {
-  const c = new (window.AudioContext || window.webkitAudioContext)(),
+  const c = output(),
     out = c.createGain();
   out.gain.value = 0.5;
   out.connect(c.destination);
@@ -77,6 +78,10 @@ export function sound() {
       hiss(500, 0.5, 0.8, 0.9, 'lowpass');
       later(() => hiss(1500, 0.7, 0.2, 0.8), 90);
     },
+    start() {
+      if (!document.hidden) c.resume();
+      out.gain.setTargetAtTime(0.5, c.currentTime, 0.008);
+    },
     hide(hidden) {
       if (hidden) {
         clear();
@@ -85,7 +90,7 @@ export function sound() {
     },
     stop() {
       clear();
-      c.close();
+      out.gain.setTargetAtTime(0, c.currentTime, 0.012);
     },
   };
 }

@@ -11,7 +11,7 @@ import { apps } from './apps.js';
 import { block } from './press/block.js';
 import { Chase, catLine, wordLine, printLine } from './press/chase.js';
 import { clamp, mix, smooth, TAU, rng } from './kit/shape.js';
-import words, { tiles as LETTERS, spelling } from './words.js';
+import words, { tiles as LETTERS, spelling } from './speller.js';
 
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -802,7 +802,8 @@ catchButton?.addEventListener('click', () => {
   freeze(2);
   draw();
 });
-let generation = 0,
+let effects,
+  generation = 0,
   wanted = false;
 document.addEventListener('visibilitychange', () => snd?.hide(document.hidden));
 $('.sound')?.addEventListener('click', async (e) => {
@@ -819,7 +820,8 @@ $('.sound')?.addEventListener('click', async (e) => {
   try {
     const { sound } = await import('./press/sound.js');
     if (!wanted || now !== generation) return;
-    snd = sound();
+    snd = effects ??= sound();
+    snd.start();
     if (document.hidden) snd.hide(true);
   } catch {
     if (now === generation) {

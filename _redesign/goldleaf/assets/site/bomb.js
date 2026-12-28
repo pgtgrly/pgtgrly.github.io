@@ -3,7 +3,7 @@
 import { state } from './state.js';
 import { rng, clamp, smooth } from './pen.js';
 import { letters } from './heraldry.js';
-import { before } from './words.js';
+import { before } from './speller.js';
 import { pin, calm, later } from './goldleaf.js';
 import { S, snd } from './desk.js';
 import { draw } from './draw.js';

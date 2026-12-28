@@ -10,7 +10,7 @@ import { Sparks } from '../kit/nature.js';
 import { clamp, mix, smooth, smin, rng } from '../kit/shape.js';
 import { WALL, Z0 } from './place.js';
 import { font, loaded } from '../faces.js';
-import { before, tiles, spelling } from '../words.js';
+import { before, tiles, spelling } from '../speller.js';
 import { Neon } from './neon.js';
 await loaded;
 

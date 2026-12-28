@@ -2,7 +2,7 @@
 import { painted } from './surface.js';
 import { bookmark } from './reader.js';
 import { clamp } from './pen.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 export { $, $$, root, canvas, Q, pin, calm, stops, LAST, later, view, layout };
 const $ = (s, e = document) => e.querySelector(s),
   $$ = (s, e = document) => [...e.querySelectorAll(s)],

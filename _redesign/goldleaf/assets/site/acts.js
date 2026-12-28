@@ -5,7 +5,7 @@ import { Stone, castle, gate, mill, bridge, works, desk, shelf } from './places.
 import { PLANTS } from './plants.js';
 import { notes } from './margin.js';
 import { letters, hang, court } from './heraldry.js';
-import { before, tiles } from './words.js';
+import { before, tiles } from './speller.js';
 const { sin, cos, abs, floor, min, PI } = Math,
   fr = (x) => x - floor(x);
 export const WAY = [0, 10, 20, 30, 40, 52],

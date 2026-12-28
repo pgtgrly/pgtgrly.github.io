@@ -276,7 +276,7 @@ html:not(.js) .print {
   right: calc(max(1.6rem, 2.4vw) + 14.5rem);
 }
 html:not(.lit) :is(.hint, .catch, .sound),
-.still :is(.hint, .sound) {
+.still .hint {
   display: none !important;
 }
 .front .skip {
@@ -338,7 +338,12 @@ html:not(.lit) :is(.hint, .catch, .sound),
     padding: 0.6em 0.8em;
   }
   .lit[data-at='0'] .sound {
-    display: none;
+    top: 3.45rem;
+    left: 0.9rem;
+    right: auto;
+    bottom: auto;
+    background: #f7f0df;
+    padding-inline: 0.52rem;
   }
   .lit .catch {
     left: 0.9rem;
@@ -593,14 +598,15 @@ html:not(.lit) .stop ol {
   position: relative;
   min-height: 44px;
 }
-.lit .side :is(.app p, .lede + p) a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
+.lit .side :is(.app p, .lede + p) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  margin-block: -0.48em;
 }
 .lit .side .apps-nav button {
   min-width: 44px;
-  min-height: 44px;
+  min-height: 45px;
 }
 @media (max-aspect-ratio: 9/10) {
   .lit .side p {
