@@ -485,3 +485,7 @@ html:not(.js) .stop:not(.spring) {
   border-block: 4px double #e6bd82;
   background: #113736;
 }
+.front .scroll > p.aside:has(> button[data-tap]) {
+  --aside-gap: 0;
+  margin-bottom: clamp(0.62rem, 1.9svh, 1.28rem);
+}

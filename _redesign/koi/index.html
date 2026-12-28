@@ -22,17 +22,17 @@ layout: null
   <h1 data-view>{{ t.name }}</h1>
   <div class="bank">
     <p>{{ t.bio }}</p>
-    <p class="aside live">Tap the water to feed the koi.</p>
+    <p class="aside live"><button type="button" data-tap>Tap the water to feed the koi.</button></p>
   </div>
 </header>
 <main id="work">
   <section class="stop near" data-stop="talks" aria-labelledby="h-t">
     <div class="pool" data-view></div>
     <div class="scroll">
+      <p class="aside live"><button type="button" data-tap>Tap the bamboo to tip it.</button></p>
       <h2 id="h-t">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ul class="leaves">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }} <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}</ul>
-      <p class="aside live">Tap the bamboo to tip it.</p>
     </div>
   </section>
   <section class="stop far" data-stop="studio" aria-labelledby="h-s">
@@ -58,20 +58,20 @@ layout: null
   <section class="stop near" data-stop="writing" aria-labelledby="h-w">
     <div class="pool" data-view></div>
     <div class="scroll">
+      <p class="aside live"><button type="button" data-tap>Tap the water to send the boats on their way.</button></p>
       <h2 id="h-w">Writing</h2>
       <ol class="leaves">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ol>
       <a href="/blog/">{{ t.say.posts }}</a>
-      <p class="aside live">Tap the water to send the boats on their way.</p>
     </div>
   </section>
 </main>
 <footer class="stop far" data-stop="end">
   <div class="pool" data-view></div>
   <div class="scroll">
+    <p class="aside live"><button type="button" data-tap>Tap the water to float a lantern.</button></p>
     <h2>Find me</h2>
     <ul class="ways">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
     <p class="ways">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the spring</a></p>
-    <p class="aside live">Tap the water to float a lantern.</p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>

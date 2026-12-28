@@ -279,7 +279,22 @@ export function journey(plan) {
       { once: true },
     );
   }
-  if (plan.tap)
+  if (plan.tap) {
+    // Native keyboard focus can centre a caption with its picture already
+    // above the viewport. Keep both in sight, giving the control priority.
+    addEventListener('focusin', (e) => {
+      if (held || lost || !e.target.matches('button[data-tap]:focus-visible')) return;
+      const i = stops.indexOf(e.target.closest('[data-stop]'));
+      if (i < 0) return;
+      const f = s.frame(i);
+      const r = e.target.getBoundingClientRect();
+      const from = r.bottom + 6 - innerHeight,
+        to = r.top - 6;
+      const y = f.top - s.scroll;
+      if (from <= 0 && to >= 0 && y + f.y - f.h / 2 >= 0 && y + f.y + f.h / 2 <= innerHeight) return;
+      const move = Math.max(from, Math.min(to, y));
+      if (Math.abs(move) > 1) scrollBy({ top: move, behavior: 'instant' });
+    });
     addEventListener('click', (e) => {
       if (lost || e.defaultPrevented) return;
       const index = stops.indexOf(e.target.closest('[data-stop]'));
@@ -294,6 +309,7 @@ export function journey(plan) {
         return;
       s.act(() => plan.tap(s, e.clientX, e.clientY, at));
     });
+  }
   apps.on(({ was, d }) => {
     if (!was || lost) return;
     s.act(() => plan.change?.(s, d));
