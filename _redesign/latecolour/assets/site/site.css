@@ -48,6 +48,9 @@
   user-select: none;
   -webkit-user-select: none;
 }
+html:not(.lit) .print {
+  pointer-events: none;
+}
 .lit .print {
   opacity: 1;
 }

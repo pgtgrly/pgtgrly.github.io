@@ -26,6 +26,9 @@
   user-select: none;
   -webkit-user-select: none;
 }
+html:not(.drawn) .sand {
+  pointer-events: none;
+}
 .drawn .sand {
   opacity: 1;
 }
