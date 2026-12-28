@@ -714,3 +714,15 @@ html:not(.lit) .app .jewel {
   margin: 0.12rem 0 0.34rem 0.7rem;
   pointer-events: none;
 }
+
+/* The app's larger wheel can be beyond the edge on short screens. */
+@media (max-aspect-ratio: 1) and (max-height: 43rem) {
+  .app .jewel {
+    display: block;
+    float: right;
+    width: min(22%, 5rem);
+    height: auto;
+    margin: 0.1rem 0 0.3rem 0.55rem;
+    pointer-events: none;
+  }
+}
