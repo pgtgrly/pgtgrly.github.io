@@ -53,7 +53,7 @@ function draw(s) {
   }
   shop.finish(s);
 }
-const page = journey({
+journey({
   draw,
   size: shop.fit,
   // Cast one tool ahead. Delay the alternate print until the reader settles.
@@ -68,4 +68,3 @@ const page = journey({
   tap: (s, x, y, i) => work(s, i),
   change: (s, d) => fittings[1]?.change(s, d),
 });
-document.querySelector('[data-lock]')?.addEventListener('click', () => page?.act((s) => work(s, 1)));
