@@ -29,8 +29,8 @@ layout: null
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
-    {% if game_later %}{% assign letters = game_later | split: "" %}<p data-featured class="five" aria-hidden="true">{% for c in letters %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}
-    {% if game_later %}<p data-featured class="do"><button type="button" data-fuse hidden>Light the fuse</button></p>{% endif %}
+    {% if spell_later %}{% assign letters = spell_later | split: "" %}<p data-speller class="five" aria-hidden="true">{% for c in letters %}<b{% if forloop.index > spell_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}
+    {% if spell_later %}<p data-speller class="do"><button type="button" data-fuse hidden>Light the fuse</button></p>{% endif %}
     <p class="aside">The bright ball on the pillar puts this place to bed, and wakes it up again.</p>
   </div></div></section>
   <section class="stop right seek" id="work" aria-labelledby="h-w"><div class="view"><div class="copy">
