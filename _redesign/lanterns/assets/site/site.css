@@ -538,7 +538,7 @@ footer.stop {
     font-size: clamp(2.51rem, 9.63vw, 4rem);
   }
   .studio h2 {
-    font-size: clamp(1.73rem, 6.56vw, 2.63rem);
+    font-size: min(8.3vw, clamp(1.73rem, 6.56vw, 2.63rem));
   }
   .studio h3 {
     font-size: clamp(1.53rem, 5.7vw, 2.41rem);
@@ -930,6 +930,13 @@ footer.stop {
 .front main .aside.live {
   --aside-gap: 0;
   margin-block-end: 0.31rem;
+}
+/* Keep the last arrow in reach before the boat is ready, too. */
+@media (max-width: 310px) {
+  .apps > .apps-nav {
+    margin-inline: calc(50% - 48vw);
+    justify-content: center;
+  }
 }
 @media print {
   .front {
