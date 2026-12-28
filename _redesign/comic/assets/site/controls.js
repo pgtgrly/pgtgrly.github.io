@@ -28,7 +28,7 @@ export function controls(book, story, press, pinned) {
       printNow?.();
       const v = book.find('studio');
       v?.flip?.(story);
-      if (story.still && v?.scene) book.settle(v, 1, false);
+      if (story.still && v?.ready && book.wide) book.settle(v, 1, false);
     }
     if (button?.dataset.do === 'again') again();
     if (button?.dataset.ink) plate(button);
@@ -69,7 +69,10 @@ export function controls(book, story, press, pinned) {
         if (!v?.scene) continue;
         v.turn?.(app, story);
         v.fresh = false;
-        if (story.still) book.settle(v, 1);
+        if (story.still) {
+          if (v.ready && book.near(v)) book.settle(v, 1);
+          else v.edition = true;
+        }
       }
       book.dirty = true;
     };
@@ -79,6 +82,15 @@ export function controls(book, story, press, pinned) {
   });
   return {
     // every panel shows what came of a choice at once, when nothing moves
-    settle: () => book.views.forEach((v) => v.scene && book.settle(v, CHOICES)),
+    settle: () => {
+      for (const v of book.views)
+        if (v.ready) {
+          if (book.near(v)) book.settle(v, CHOICES);
+          else {
+            v.age = 0;
+            v.fresh = false;
+          }
+        }
+    },
   };
 }
