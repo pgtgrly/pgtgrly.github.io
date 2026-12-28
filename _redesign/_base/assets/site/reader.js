@@ -1,17 +1,128 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The selector works while fonts and illustrations are still in flight.
 // On a touch device the last button need not have received focus.
-function readingApp() {
+export function readingApp(onscreen = true, section = document) {
   const focused = document.activeElement?.closest('.apps-nav button, .app[data-on] a');
-  const next = focused || document.querySelector('html[data-other-app] .apps-nav [data-step="1"]');
+  const next =
+    (focused && section.contains(focused) && focused) ||
+    (document.documentElement.hasAttribute('data-other-app') &&
+      section.querySelector('.apps-nav [data-step="1"]'));
   if (!next) return;
+  if (!onscreen) return next;
   const r = next.getBoundingClientRect();
   if (r.width && r.height && r.top + r.height / 2 > 0 && r.top + r.height / 2 < innerHeight) return next;
 }
 
+function inReach(target, control, link, bounds) {
+  // Preserve the normal reading position wherever it keeps the active
+  // control within reach. On short screens move only as far as needed.
+  const r = control.getBoundingClientRect();
+  if (r.width && r.height) {
+    // Some scenes cover the foot of the page with a fixed control.
+    const { top: first = 8, bottom: last = innerHeight - 8, group } = bounds?.(control) ?? {};
+    let { top, bottom } = r;
+    if (link?.isConnected) {
+      const l = link.getBoundingClientRect();
+      const start = Math.min(top, l.top);
+      const end = Math.max(bottom, l.bottom);
+      if (l.height && end - start <= last - first) {
+        top = start;
+        bottom = end;
+      }
+    }
+    if (group?.contains(control)) {
+      const g = group.getBoundingClientRect();
+      if (g.height && g.height <= last - first && g.top <= top && g.bottom >= bottom) {
+        top = g.top;
+        bottom = g.bottom;
+      }
+    }
+    const above = scrollY + top - first;
+    const below = scrollY + bottom - last;
+    target = Math.min(above, Math.max(below, target));
+  }
+  return target;
+}
+
+// Read every sign before changing the sticky offsets. Interleaving these
+// would force a fresh layout for each stop on a long tour.
+export function fitLabels(includeStop = false) {
+  const panels = Array.from(document.querySelectorAll('.label'), (element) => ({
+    element,
+    height: element.offsetHeight,
+  }));
+  for (const { element, height } of panels) {
+    const full = height + 'px';
+    if (element.style.getPropertyValue('--full') !== full) {
+      element.style.setProperty('--h', height / 2 + 'px');
+      element.style.setProperty('--full', full);
+    }
+    if (includeStop) element.closest('.stop')?.style.setProperty('--full', full);
+  }
+}
+
+// A queued tap uses the coordinates the reader saw before the first
+// frame. Keep a visible Next button at that same height during handover.
+// Fixed signs and sticky panels position themselves with the camera.
+export function holdApp() {
+  if (scrollY < 2) return;
+  const button = document.querySelector('.apps-nav [data-step="1"]');
+  if (!button) return;
+  const r = button.getBoundingClientRect();
+  const y = r.top + r.height / 2;
+  if (
+    !r.width ||
+    !r.height ||
+    y < 0 ||
+    y >= innerHeight ||
+    !button.contains(document.elementFromPoint(r.left + r.width / 2, y))
+  )
+    return;
+  return () => {
+    if (!button.isConnected || !travels(button)) return;
+    const now = button.getBoundingClientRect();
+    if (!now.height || !now.width) return;
+    return scrollY + now.top + now.height / 2 - y;
+  };
+}
+
+function travels(group) {
+  for (let node = group; node && node !== document.body; node = node.parentElement) {
+    const { position } = getComputedStyle(node);
+    if (position === 'fixed' || position === 'sticky') return false;
+  }
+  return true;
+}
+
+// Turning a phone can double the number of lines in a section. Keep the
+// selected app and its link together where the ordinary page has room.
+// Scenes with fixed signs position their controls with their camera.
+// A touch can also return to the first app without leaving keyboard
+// focus or a different selection. A caller may remember its visible arrow.
+export function afterTurn(target, section, frame, bounds, visible) {
+  if (!section) return target;
+  const control = readingApp(false, section) ?? (visible && section.contains(visible) && visible);
+  if (!control) return target;
+  // Prefer the part of the stop where its artwork is fully in view.
+  if (frame) target = Math.max(frame.top, Math.min(frame.end, target));
+  const group = control.closest('.apps');
+  if (!group || !travels(group)) return target;
+  return inReach(target, control, group.querySelector('.app[data-on] a'), () => ({
+    group,
+    ...bounds?.(control),
+  }));
+}
+
+// A graphics failure can replace a fixed studio sign with its place in
+// the document. Keep a reachable arrow under the reader's finger.
+export function leaveScene(selector = '.stop') {
+  const stay = holdApp();
+  return bookmark(selector, undefined, stay);
+}
+
 // Before a flat page becomes a scene, remember the section nearest the upper third of the window.
 // Restore once after measuring the new layout. A scene with fixed labels supplies its own scroll map.
-export function bookmark(selector = '.stop') {
+export function bookmark(selector = '.stop', bounds, stay) {
   if (scrollY < 2 || new URLSearchParams(location.search).has('u')) return () => {};
   const stops = [...document.querySelectorAll(selector)];
   const line = innerHeight / 3;
@@ -41,27 +152,8 @@ export function bookmark(selector = '.stop') {
     const y = box.top + scrollY;
     // A travelling section has extra space before its words settle into reading position.
     const lead = Math.max(0, box.height - innerHeight) * 0.5;
-    let target = y + (lead || -top);
-    if (studio && control.isConnected) {
-      // Preserve the normal reading position wherever it keeps the active
-      // control within reach. On short screens move only as far as needed.
-      const r = control.getBoundingClientRect();
-      if (r.width && r.height) {
-        let { top, bottom } = r;
-        if (includeLink && link.isConnected) {
-          const l = link.getBoundingClientRect();
-          const start = Math.min(top, l.top);
-          const end = Math.max(bottom, l.bottom);
-          if (l.height && end - start <= innerHeight - 16) {
-            top = start;
-            bottom = end;
-          }
-        }
-        const above = scrollY + top - 8;
-        const below = scrollY + bottom + 8 - innerHeight;
-        target = Math.min(above, Math.max(below, target));
-      }
-    }
+    let target = stay?.() ?? y + (lead || -top);
+    if (studio && control.isConnected) target = inReach(target, control, includeLink && link, bounds);
     scrollTo({ top: target, behavior: 'instant' });
   };
 }
