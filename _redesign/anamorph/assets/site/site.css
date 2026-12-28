@@ -803,3 +803,22 @@ html:not(.js) .shop h2 {
   background: #fff9ed;
   box-shadow: 0 0 0 0.55rem #fff9ed;
 }
+/* When a card is put away, its arrows must let taps through as well. */
+.js .copy:not(.lock) :is(.apps-nav, .apps-nav button) {
+  pointer-events: none;
+}
+/* The picture beside its title on the plain page. */
+.app h3 .strung-print {
+  display: none;
+}
+html:not(.js) .app h3:has(.strung-print) {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+}
+html:not(.js) .app h3 .strung-print {
+  display: block;
+  flex: none;
+  width: 1.75em;
+  height: 1.75em;
+}
