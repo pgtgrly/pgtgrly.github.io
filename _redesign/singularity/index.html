@@ -20,7 +20,7 @@ layout: null
 </header>
 <main id="more">
   <section class="act studio" aria-labelledby="h-s">
-    <div class="copy"><h2 id="h-s" class="big">{{ t.studio.name }}</h2><p class="lede"><img src="/assets/site/studio-mark.svg" width="72" height="72" alt=""><canvas aria-hidden="true" class="gleam" width="144" height="144"></canvas> <span>{{ t.studio.line[0] }} {{ t.studio.line[1] }}</span></p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if speller %}<button type="button" class="moves" data-drop data-speller>Drop another</button>{% endif %}</p>
+    <div class="copy"><h2 id="h-s" class="big">{{ t.studio.name }}</h2><p class="lede">{% if speller %}<img data-speller src="/assets/site/studio-mark.svg" width="72" height="72" alt="">{% endif %}{% if game %}<canvas aria-hidden="true" class="gleam" width="144" height="144"></canvas>{% endif %} <span>{{ t.studio.line[0] }} {{ t.studio.line[1] }}</span></p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if speller %}<button type="button" class="moves" data-drop data-speller>Drop another</button>{% endif %}</p>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
   </section>
@@ -45,7 +45,7 @@ layout: null
   <p class="aside look" data-at="first">The letters only stand straight from here.</p>
   <p class="aside look" data-at="clock">Time runs slower near the hole: compare the bomb’s clock with {{ cast.robot }}’s.</p>
   <p class="aside look" data-at="ring">From right behind the hole, {{ cast.dog }}’s light comes round it on every side.</p>
-  <p class="aside look" data-at="mark">Each one comes round from behind the hole, and pushes the last one in.</p>
+  <p class="aside look" data-at="mark">{% if apps.size > 1 %}Each sign comes round from behind the hole and pushes the last one in.{% else %}Light bends around the hole. You can see the far side of the disc.{% endif %}</p>
   <p class="aside look" data-at="rate">One second here is <span data-rate>1.00</span> seconds back home.</p></div>
   <button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <script type="module" src="/assets/site/fall.js"></script>
