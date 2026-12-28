@@ -15,7 +15,15 @@ try {
     if (m.type() === 'error') faults.push(m.text());
   });
   const files = new Map();
-  for (const file of ['apps.js', 'words.js', 'speller.js', 'marks.js', 'changes.js', 'base.css']) {
+  for (const file of [
+    'apps.js',
+    'words.js',
+    'speller.js',
+    'marks.js',
+    'changes.js',
+    'reader.js',
+    'base.css',
+  ]) {
     files.set(file, await readFile(new URL('../../_base/assets/site/' + file, import.meta.url), 'utf8'));
   }
   await p.route('**/*', async (route) => {
@@ -273,6 +281,44 @@ try {
     }),
     true,
   );
+  // The selector works before the scene is ready. If a short plain
+  // studio grows around it, the arrow and its link should stay together.
+  await p.setViewportSize({ width: 568, height: 320 });
+  for (const keyboard of [false, true]) {
+    await start(3);
+    assert.deepEqual(
+      await p.evaluate(async (focus) => {
+        const { bookmark } = await import('./reader.js');
+        const box = document.querySelector('.apps');
+        document.documentElement.style.overflowAnchor = 'none';
+        box.style.marginTop = '1200px';
+        const next = box.querySelector('[data-step="1"]');
+        box.scrollIntoView({ block: 'center' });
+        await window.pick.next();
+        if (focus) {
+          await window.pick.prev();
+          next.focus();
+        }
+        const restore = bookmark('.apps');
+        box.style.paddingTop = '1370px';
+        restore();
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          return r.top >= 7 && r.bottom <= innerHeight - 7;
+        };
+        const reached = [visible(next), visible(box.querySelector('.app[data-on] a'))];
+        const again = bookmark('.apps');
+        dispatchEvent(new Event('wheel'));
+        const y = scrollY;
+        box.style.paddingTop = '1840px';
+        again();
+        return [...reached, scrollY === y];
+      }, keyboard),
+      [true, true, true],
+      'Keep an early choice in view while respecting a later scroll',
+    );
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
   // A world restart restores the art as well as the card and link. It
   // must never count as another visitor action or leak into a fresh visit.
   await start(4);
