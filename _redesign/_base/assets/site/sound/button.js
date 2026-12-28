@@ -2,7 +2,7 @@
 // The scene supplies effects and along.js follows the same sound button
 // for the score. Delay making the effects until the last tap still wants them.
 import { whenVisible } from '../visible.js';
-import { output, pauseOutput } from './page.js';
+import { armOutput, pauseOutput } from './page.js';
 
 export function effectsButton(button, load, make, label = false) {
   if (!button) return;
@@ -23,7 +23,7 @@ export function effectsButton(button, load, make, label = false) {
         set?.(false);
         return;
       }
-      if (!document.hidden) output().resume();
+      armOutput();
       if (!set) {
         const module = await load();
         if (id !== request) return;

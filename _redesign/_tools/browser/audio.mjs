@@ -119,6 +119,30 @@ try {
     assert.equal(await p.locator('#toggle').getAttribute('aria-pressed'), String(pressed));
     assert.equal(await p.evaluate(() => window.outputs.length), 1);
   };
+  // On a busy phone an earlier resume can land after a successful suspend.
+  const delayResume = async () => {
+    await p.evaluate(() => {
+      const ctx = window.outputs[0];
+      const resume = ctx.resume.bind(ctx);
+      const turn = new Promise((resolve) => (window.release = resolve));
+      window.starting = [];
+      ctx.resume = () => {
+        const job = turn.then(resume);
+        window.starting.push(job);
+        return job;
+      };
+    });
+  };
+  const releaseResume = async () => {
+    assert.ok(await p.evaluate(() => window.starting.length));
+    await p.evaluate(() => {
+      window.release();
+      Promise.all(window.starting).then(() => (window.finished = true));
+    });
+    // The score arriving also requests a suspend. A browser can defer
+    // resolving any queued resumes until the next gesture in that case.
+    await p.waitForFunction(() => window.finished);
+  };
   const freeze = async (clocks) => {
     await p.evaluate(() => window.show(false));
     await check(true, 0);
@@ -191,16 +215,29 @@ try {
   });
   await check(false, 0);
   assert.deepEqual(await p.evaluate(() => [window.made, window.flips]), [0, []]);
+  // Muting while the requests are queued must also hold on a visible page.
+  await p.goto(origin);
+  await tap();
+  await tap();
+  await check(false, 0);
+  await delayResume();
+  await tap();
+  await tap();
+  await releaseResume();
+  await check(false, 0);
   await p.goto(origin + '?button=scene&effects');
   await tap();
   await tap();
+  await check(false, 0);
+  await delayResume();
   await tap();
   await p.evaluate(() => {
     window.show(false);
     window.readyEffects();
-    window.startScore();
   });
+  await releaseResume();
   await check(true, 0);
+  await p.evaluate(() => window.startScore());
   assert.equal(await p.evaluate(() => window.made), 0);
   await p.evaluate(() => window.show(true));
   await check(true, 1);

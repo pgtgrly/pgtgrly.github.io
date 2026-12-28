@@ -16,7 +16,7 @@
 //                                     and the scene can ask for one itself: document.dispatchEvent(new CustomEvent('noise', { detail: 'bark' }))
 //
 // The score loads only after somebody asks for sound.
-import { output, pauseOutput, reachable } from './page.js';
+import { armOutput, pauseOutput, reachable } from './page.js';
 const CONTROL = 'a, button, input, textarea, select, summary, dialog, label';
 const own = document.querySelector('[data-tune]');
 const theirs = own ? null : document.querySelector('[data-sound], [data-do="sound"], button.sound');
@@ -101,7 +101,7 @@ async function ask(on, save = false) {
     own.textContent = on ? 'Sound off' : 'Sound on';
   }
   try {
-    if (on && !document.hidden) output().resume();
+    if (on) armOutput();
     if (!on && !sound) pauseOutput();
     if (!on && !started) return;
     const music = await (started ??= start());
@@ -130,7 +130,7 @@ if (available && (own || theirs)) {
   document.addEventListener('visibilitychange', () => {
     // Sound takes over visibility as soon as its score arrives.
     if (!sound?.on && document.hidden) pauseOutput();
-    else if (!sound && wanted && !document.hidden) output().resume();
+    else if (!sound && wanted && !document.hidden) armOutput();
   });
 }
 if (available && own) {
