@@ -30,6 +30,21 @@ export function light(life) {
   if (life.bomb.away) return; // another app has the plinth
   life.w.rung = true;
   if (life.bomb.lit || life.word.state === 'fly' || life.bomb.high > 0.5) return;
+  if (life.crest.still) {
+    // Settle the word directly. A single picture needn't simulate the
+    // entire factory, all four islands and six seconds of flight.
+    const word = life.word;
+    const long = word.state !== 'long';
+    reset(life);
+    if (long) {
+      word.state = 'long';
+      word.next = 'short';
+      for (const c of word.cells) c.p.set(...home(life, c, true));
+    }
+    life.say('bang', life.crest.x, life.crest.z);
+    life.duo.notice();
+    return;
+  }
   life.bomb.lit = true;
   life.bomb.t = 0;
   life.say('fuse', life.land.spots.bomb[0], life.land.spots.bomb[2]);
@@ -97,7 +112,7 @@ export function works(life, dt, t) {
     age = life.w.age(1),
     k = 2.45,
     up = smooth(1.1, 1.45, age);
-  if (!up) return;
+  if (!up || (b.away && b.sunk >= 1 && life.word.away >= 1)) return;
   if (dt) {
     if (!b.size && !b.away && t - b.gone > 1.5) {
       b.size = 1;

@@ -617,3 +617,83 @@ html:not(.js) .signature {
     margin-bottom: 6px;
   }
 }
+/* Let the island and the controls share the short edge of a phone. */
+@media (max-width: 90vh) {
+  .front .stop[data-stop='works'] .copy {
+    bottom: clamp(2rem, 5.2svh, 4.5rem);
+    font-size: clamp(1rem, 4.32vw, 1.18rem);
+    line-height: 1.38;
+  }
+  .front [data-stop='works'] h2 {
+    font-size: clamp(1.35rem, 6.96vw, 2rem);
+    margin: 0 0 0.29rem;
+  }
+  .front [data-stop='works'] .lede {
+    font-size: 1.07em;
+  }
+  .front .stop[data-stop='works'] .copy p + p {
+    margin-top: 0.25rem;
+  }
+  .front [data-stop='works'] h3 {
+    margin: 0.33rem 0 0.12rem;
+  }
+  .front [data-stop='works'] .apps-nav {
+    margin-top: 0;
+  }
+}
+
+/* A phone on its side leaves almost no space below the arrows. Place the
+   studio link and its action together, keeping both targets finger-sized. */
+@media (min-aspect-ratio: 11/10) and (max-height: 34rem) {
+  .js .front .stop[data-stop='works'] {
+    padding-block: 2.5rem;
+    padding-inline: clamp(1.2rem, 3vw, 2.4rem);
+  }
+  .js .front .stop[data-stop='works'] .copy {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    position: relative;
+    inset: auto;
+    align-items: center;
+    gap: 0.18rem 0.7rem;
+    width: clamp(17rem, 42vw, 26rem);
+    font-size: 1rem;
+    line-height: 1.23;
+  }
+  .js [data-stop='works'] .copy > * {
+    grid-column: 1/-1;
+  }
+  .js [data-stop='works'] .copy p {
+    margin: 0;
+  }
+  .js [data-stop='works'] .copy h2 {
+    margin: 0;
+    font-size: clamp(1.34rem, 3vw, 1.65rem);
+  }
+  .js [data-stop='works'] .copy h3 {
+    margin: 0 0 0.15em;
+    font-size: 1.24rem;
+  }
+  .js [data-stop='works'] .lede {
+    font-size: 1.05rem;
+  }
+  .js [data-stop='works'] .copy > .go {
+    grid-area: 4 / 1;
+  }
+  .js [data-stop='works'] .copy > .moves {
+    grid-area: 4 / 2;
+    margin: 0;
+  }
+  .js [data-stop='works'] .copy .go button {
+    margin: 0 0 0.35rem;
+    padding: 0.43rem 0.72rem;
+    min-height: 44px;
+  }
+  .js [data-stop='works'] .copy .apps-nav {
+    margin-top: 0;
+  }
+  .js [data-stop='works'] .copy .go a {
+    align-content: center;
+    min-height: 44px;
+  }
+}
