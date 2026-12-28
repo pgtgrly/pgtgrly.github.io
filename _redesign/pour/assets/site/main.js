@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: scroll moves between the stops, a tap pours, and the picture gets coarser on a slow machine.
+import { bookmark } from './reader.js';
 import { effectsButton } from './sound/button.js';
 import { whileVisible } from './visible.js';
 import { clamp, mix, smooth } from './kit/shape.js';
@@ -139,21 +140,47 @@ function slide(i) {
       q.style.setProperty('--slide', r > 0 ? `${-(r * k).toFixed(1)}px` : '0px');
     }
 }
-D.addEventListener('focusin', (e) => {
-  if (!e.target.matches(':focus-visible')) return;
-  const p = e.target.closest?.('.say');
-  if (!p || !root.classList.contains('lit')) return;
-  const i = stops.indexOf(p.closest('.stop')),
-    b = p.closest('.text'),
-    r = e.target.getBoundingClientRect(),
-    lo = tall ? b.getBoundingClientRect().top + 24 : $('.top').getBoundingClientRect().bottom;
-  if (r.top > lo && r.bottom < innerHeight - 8 && Math.round(s) === i) return;
+// Map links, including the arrows in an app, to the sliding lines themselves.
+// offsetTop on a button can be relative to a moving app instead of the page.
+function read(i, target) {
+  const p = target?.closest('.say');
+  if (!p) return scrollTo({ top: yOf(i), behavior: 'instant' });
   const [t, h] = tops[i],
-    vh = innerHeight,
-    over = tall ? Math.max(0, full(b) - b.clientHeight) : Math.max(0, p.offsetTop + p.offsetHeight - vh + 12),
-    at = e.target.offsetTop + (tall ? 0 : p.offsetTop);
-  const k = over ? clamp((at - (tall ? b.clientHeight : vh) * 0.4) / over) : 0.2;
+    vh = innerHeight;
+  const b = p.closest('.text');
+  const over = tall
+    ? Math.max(0, full(b) - b.clientHeight)
+    : Math.max(0, p.offsetTop + p.offsetHeight - vh + 12);
+  let k = 0;
+  if (over) {
+    const top = p.getBoundingClientRect().top;
+    const r = target.getBoundingClientRect();
+    const lo = tall ? 24 : $('.top').getBoundingClientRect().bottom - p.offsetTop + 6;
+    const hi = (tall ? b.clientHeight : vh - p.offsetTop) - 8;
+    const link = target
+      .closest('.apps-nav')
+      ?.parentElement.querySelector('.app[data-on] a')
+      ?.getBoundingClientRect();
+    let a = r.top,
+      z = r.bottom;
+    if (link && Math.max(z, link.bottom) - Math.min(a, link.top) <= hi - lo) {
+      a = Math.min(a, link.top);
+      z = Math.max(z, link.bottom);
+    }
+    k = clamp(((a + z - lo - hi) * 0.5 - top) / over);
+  }
   scrollTo({ top: t + (h - vh) * (over ? 0.33 + k * 0.6 : 0.3), behavior: 'instant' });
+  slide(i);
+}
+D.addEventListener('focusin', (e) => {
+  const p = e.target.closest?.('.say');
+  if (!p || !e.target.matches(':focus-visible') || !root.classList.contains('js')) return;
+  const i = stops.indexOf(p.closest('.stop'));
+  const r = e.target.getBoundingClientRect();
+  const lo = tall
+    ? p.closest('.text').getBoundingClientRect().top + 24
+    : $('.top').getBoundingClientRect().bottom;
+  if (r.top < lo || r.bottom > innerHeight - 8 || Math.round(s) !== i) read(i, e.target);
 });
 function arrive(st) {
   if (st.key === 'studio') setup(st);
@@ -547,7 +574,6 @@ async function begin() {
   });
   D.fonts?.ready.then(measure);
   addEventListener('load', measure);
-  input();
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     live = false;
@@ -555,6 +581,12 @@ async function begin() {
   });
   while (!PIN && !(w.compiled && w.g.ready(opening.front) && w.g.ready(opening.bake)))
     await new Promise((r) => setTimeout(r, 30));
+  const restore = bookmark();
+  root.classList.add('js');
+  w.svh = stops[0].firstElementChild.clientHeight;
+  measure();
+  restore((i, _, control) => read(i, control));
+  input();
   if (PIN) {
     const k = $('.keys');
     if (k) k.style.transition = 'none';
@@ -571,7 +603,7 @@ async function begin() {
       },
     });
     const h = location.hash && D.getElementById(location.hash.slice(1));
-    if (h) {
+    if (h && scrollY < 2) {
       measure();
       const i = stops.indexOf(h);
       if (i > 0) scrollTo({ top: yOf(i), behavior: 'instant' });
@@ -595,7 +627,7 @@ D.addEventListener('visibilitychange', () => {
 });
 D.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
-  if (!a) return;
+  if (!a || !root.classList.contains('js')) return;
   const i = stops.findIndex((x) => '#' + x.id === a.getAttribute('href'));
   if (i < 0) return;
   e.preventDefault();
