@@ -17,6 +17,7 @@ export function hud({ fuse, go, marks, order, pointer, map, toss }) {
   });
   // tabbing to a link walks you to its sign
   D.addEventListener('focusin', (e) => {
+    if (!e.target.matches(':focus-visible')) return;
     const i = at(e.target);
     if (i > 0 && !e.target.closest('.on') && marks()[i] != null)
       scrollTo({ top: marks()[i], behavior: 'instant' });

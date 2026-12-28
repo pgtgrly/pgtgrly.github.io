@@ -92,11 +92,20 @@ const byHand = () => {
     byHand();
   });
 };
+// The album can need a new sprite long after the first six pictures
+// have printed, for example when the letter game isn't the first app.
+// Let its press sleep between jobs and while the document is hidden.
+let scheduled = 0;
+function spool() {
+  scheduled = 0;
+  develop();
+  if (press && (press.busy || press.jobs.length)) scheduled = requestAnimationFrame(spool);
+}
 const cast = new Cast((j) => {
   if (dark) {
     dark.jobs.push(j);
     setTimeout(byHand);
-  } else
+  } else {
     press.order({
       rank: j.rank,
       make: () => build(j),
@@ -104,6 +113,8 @@ const cast = new Cast((j) => {
       done: (im) => cast.put(j.name, im),
       job: j,
     });
+    if (calm && !scheduled) scheduled = requestAnimationFrame(spool);
+  }
 });
 cast.slim = !!dark;
 function develop() {
@@ -710,7 +721,6 @@ async function album() {
   root.classList.add('calm');
   size();
   wants();
-  const beat = setInterval(develop, 16);
   L = unpack(await forge({ what: 'level' }));
   await loaded;
   crew = new Crew(L, cast, () => {});
@@ -727,8 +737,8 @@ async function album() {
   chart = new Chart(L.map);
   s = 0;
   meet();
-  const print = async (u, box) => {
-    await window.photograph(u, 20);
+  const print = async (u, box, frames = 20) => {
+    await window.photograph(u, frames);
     const rows = u === 5 ? (VH * 0.6) | 0 : VH,
       c =
         box.querySelector('.shot') ||
@@ -751,7 +761,10 @@ async function album() {
     try {
       while (pending) {
         pending = false;
-        await print(4, paper.box.studio);
+        // A photograph has no intermediate states. Set the lamps and
+        // panel directly instead of running the entire scene for a second.
+        arena.pose();
+        await print(4, paper.box.studio, 2);
       }
     } finally {
       printing = false;
@@ -762,7 +775,6 @@ async function album() {
   await print(5, paper.end);
   studio = true;
   if (pending) await refresh();
-  clearInterval(beat);
   D.title += pin != null ? ' ready' : '';
 }
 let queue = null;
@@ -834,7 +846,8 @@ window.photograph = async (u, warm = 20) => {
   rest();
   for (let i = 0; i < warm; i++) step(0.05, i * 50);
   const t = performance.now();
-  while (!settled() && performance.now() - t < 60000) await new Promise((r) => setTimeout(r, 12));
+  while (!settled() && performance.now() - t < 60000)
+    await new Promise((r) => (calm ? requestAnimationFrame(r) : setTimeout(r, 12)));
   rest();
   step(0.001, 1000);
   draw(1000);
@@ -879,30 +892,33 @@ window.world = {
   cam,
   cast,
 };
-hud({
-  fuse: () => arena?.light(),
-  go: (y) => scrollTo({ top: y, behavior: 'smooth' }),
-  marks: () => stops,
-  order: ORDER,
-  pointer,
-  map: (on) => {
-    mapOn = on;
-    sound.play('map');
-  },
-  toss(x, y) {
-    const X = (x * innerWidth) / k,
-      Y = (y * innerHeight) / k;
-    if (melt < 1) {
-      const who = front.a && front.hit(X, Y, performance.now());
-      if (who) sound.play(who === 'dog' ? 'bark' : 'hello');
-      return;
-    }
-    if (!L || out > 0) return;
-    const o = under(X, Y);
-    if (o && poke(o.kind)) return;
-    toss(cam.a + atan2(X - W / 2, cam.f), clamp((cam.hz - Y) / cam.f + 0.02, -0.8, 0.8));
-  },
-});
+// In the album the words are ordinary links and controls. Scrolling
+// to a level marker on focus would move them between touch and click.
+if (!calm)
+  hud({
+    fuse: () => arena?.light(),
+    go: (y) => scrollTo({ top: y, behavior: 'smooth' }),
+    marks: () => stops,
+    order: ORDER,
+    pointer,
+    map: (on) => {
+      mapOn = on;
+      sound.play('map');
+    },
+    toss(x, y) {
+      const X = (x * innerWidth) / k,
+        Y = (y * innerHeight) / k;
+      if (melt < 1) {
+        const who = front.a && front.hit(X, Y, performance.now());
+        if (who) sound.play(who === 'dog' ? 'bark' : 'hello');
+        return;
+      }
+      if (!L || out > 0) return;
+      const o = under(X, Y);
+      if (o && poke(o.kind)) return;
+      toss(cam.a + atan2(X - W / 2, cam.f), clamp((cam.hz - Y) / cam.f + 0.02, -0.8, 0.8));
+    },
+  });
 let rw = innerWidth,
   rh = innerHeight;
 addEventListener('resize', () => {

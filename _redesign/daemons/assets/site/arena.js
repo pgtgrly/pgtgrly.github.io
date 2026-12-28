@@ -1,9 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-/* The clock room: a panel of pixels with a picture of the app being shown, the featured app's letters hanging beside it, and the
+/* The clock room: a panel of pixels with a picture of the app being shown, the word game's letters hanging beside it, and the
    damaged cron job. His fuse is his own weak spot. When he goes, the late letters fall into place. */
 import { apps } from './apps.js';
 import { draw } from './marks.js';
-import { list, spelling } from './words.js';
+import { list, speller, tiles } from './speller.js';
 import { R, LT, TINT } from './pal.js';
 import { GLYPH, Relief } from './tex.js';
 import { spot } from './stand.js';
@@ -17,7 +17,26 @@ const { min, max, sin, floor, random, abs, round } = Math,
 const picture = (app, i) => {
   const c = Object.assign(document.createElement('canvas'), { width: N, height: N }),
     x = c.getContext('2d', { willReadFrequently: true });
-  draw(x, app, N / 2, N / 2, N * 0.92);
+  if (app) draw(x, app, N / 2, N / 2, N * 0.92);
+  else {
+    // The clock room still has a working faceplate with an empty shelf.
+    x.translate(N / 2, N / 2);
+    x.lineWidth = 5;
+    x.beginPath();
+    x.arc(0, 0, 36, 0, Math.PI * 2);
+    x.stroke();
+    for (let j = 0; j < 12; j++) {
+      x.fillRect(-2, -30, 4, j % 3 ? 3 : 7);
+      x.rotate(Math.PI / 6);
+    }
+    x.lineCap = 'square';
+    x.beginPath();
+    x.moveTo(-15, -10);
+    x.lineTo(0, 0);
+    x.lineTo(18, -16);
+    x.stroke();
+    x.fillRect(-4, -4, 8, 8);
+  }
   const a = x.getImageData(0, 0, N, N).data,
     on = (u, v) => u >= 0 && v >= 0 && u < N && v < N && a[(v * N + u) * 4 + 3] > 120,
     d = new Uint8Array(N * N),
@@ -82,22 +101,12 @@ export class Arena {
     this.fuse = 0;
     this.gone = 0;
     this.glow = 0;
-    this.pics = list.map(picture);
+    this.pics = list.length ? list.map(picture) : [picture(null, 0)];
     this.at = apps.at;
     this.turn = 1;
     this.curtain = new Uint8Array(N * N);
     this.way = 1;
-    this.sets = list.map((a, i) => {
-      if (i) return [];
-      const { after, before } = spelling(a);
-      return [...after].map((l, k) => ({
-        img: tile(l),
-        late: k >= before.length,
-        y: 0,
-        v: 0,
-        on: k < before.length,
-      }));
-    });
+    this.letters = tiles.map(({ letter, late }) => ({ img: tile(letter), late, y: 0, v: 0, on: !late }));
     const f = (this.frame = new Relief(N + EDGE * 2, N + EDGE * 2, 'steel', 0.36));
     f.box(0, 0, N + EDGE * 2, N + EDGE * 2, { z: 4, bev: 3, tone: 0.42 })
       .rivets(
@@ -140,12 +149,12 @@ export class Arena {
   reset() {
     // The fuse and the late letters are one act. Close both when changing the poster.
     this.fuse = this.gone = this.glow = 0;
-    this.boss.on = !this.at;
-    this.boss.gone = Boolean(this.at);
+    this.boss.on = !!speller && apps.app === speller;
+    this.boss.gone = !this.boss.on;
     this.boss.drop = 0;
     this.boss.t = 0;
     if (this.boss.home) this.boss.z = -96 + this.boss.lift;
-    for (const l of this.sets[0] ?? []) {
+    for (const l of this.letters) {
       l.on = !l.late;
       l.leave = false;
       l.y = l.v = 0;
@@ -162,7 +171,7 @@ export class Arena {
       b = this.boss,
       left = tall ? 5 : W / 2 + ((g.c + g.w - g.c0) * g.F) / g.d + 14,
       room = tall ? W * 0.5 : W - left - 12,
-      L = this.sets[0] || [],
+      L = this.letters,
       n = max(1, L.length),
       wide = side ? W * 0.44 : tall ? W * 0.62 : (g.w * g.F) / g.d,
       gap = min(wide / n, tall ? 21 : min(34, VH - g.foot - 12)),
@@ -221,6 +230,12 @@ export class Arena {
   spot() {
     return this.fuse > 0 && !this.tall ? this.hide : this.since < 2.4 ? this.look : this.wait;
   }
+  pose() {
+    this.reversing = false;
+    this.turn = 1;
+    this.show();
+    this.tide(1);
+  }
   // A lift, closing jaws, a ripple or a rising tide, in the lamps of this room.
   show() {
     const e = 1 - (1 - this.turn) ** 2,
@@ -271,7 +286,7 @@ export class Arena {
     }
   }
   boards() {
-    const L = this.at === 0 && this.turn > 0.5 ? this.sets[0] || [] : [];
+    const L = apps.app === speller && this.turn > 0.5 ? this.letters : [];
     return [
       this.panel,
       ...(this.shelf ? [this.shelf] : []),
@@ -321,7 +336,7 @@ export class Arena {
     }
   }
   light() {
-    if (this.at || this.fuse > 0 || this.gone > 0) return false;
+    if (!speller || apps.app !== speller || this.fuse > 0 || this.gone > 0) return false;
     this.fuse = 2.1;
     this.tell('fuse', this.boss);
     return true;
@@ -358,7 +373,7 @@ export class Arena {
         this.glow = 1;
         c.sent++;
         this.tell('boom', b);
-        (this.sets[0] || [])
+        this.letters
           .filter((l) => l.late)
           .forEach((l, i) => {
             l.on = true;
@@ -376,7 +391,7 @@ export class Arena {
         b.x = b.home.x;
         b.y = b.home.y;
         b.drop = 240;
-        for (const l of this.sets[0] || []) if (l.late) l.leave = true;
+        for (const l of this.letters) if (l.late) l.leave = true;
       }
     }
     if (b.drop > 0) {
@@ -384,7 +399,7 @@ export class Arena {
       b.z = -96 + b.lift + b.drop;
       if (!b.drop) this.tell('land', b);
     }
-    for (const l of this.sets[0] || []) {
+    for (const l of this.letters) {
       if (!l.late || !l.on) continue;
       if (l.leave) {
         l.y += dt * 900;
