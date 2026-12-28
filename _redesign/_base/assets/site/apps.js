@@ -69,6 +69,11 @@ export const apps = {
   list,
   at: 0,
   words: null,
+  // The last arrow in view before a phone turns. A touch need not leave
+  // keyboard focus, and the first app can be an intentional selection.
+  get visibleArrow() {
+    return visibleArrow;
+  },
   get app() {
     return list[this.at] ?? null;
   },
@@ -121,6 +126,43 @@ export const apps = {
 let cancelRestore;
 const ears = new Set();
 const boxes = [...document.querySelectorAll('.apps')];
+let visibleArrow = null;
+if (boxes.length && list.length > 1 && 'IntersectionObserver' in window) {
+  // Observe crossings instead of measuring each frame of a scroll.
+  const onScreen = new IntersectionObserver(
+    (entries) => {
+      for (const { target, intersectionRatio } of entries) {
+        if (intersectionRatio >= 0.5) visibleArrow = target;
+        else if (target === visibleArrow) visibleArrow = null;
+      }
+    },
+    { threshold: 0.5 },
+  );
+  for (const box of boxes) {
+    const next = box.querySelector('.apps-nav [data-step="1"]');
+    if (next) onScreen.observe(next);
+  }
+  let width = innerWidth;
+  addEventListener('resize', () => {
+    if (width === innerWidth) return;
+    width = innerWidth;
+    // A lit scene steers its own camera. While it loads or on the plain
+    // page, keep an in-view arrow reachable without following a reader
+    // who has already scrolled away. Ignore address bar changes.
+    if (
+      !visibleArrow?.isConnected ||
+      !scrollY ||
+      document.documentElement.matches('.lit, .drawn, .live, .ready, .inked, .painted, .filmed, .driving')
+    )
+      return;
+    const arrow = visibleArrow.getBoundingClientRect();
+    if (!arrow.width || !arrow.height) return;
+    const box = visibleArrow.closest('.apps').getBoundingClientRect();
+    const area = box.height <= innerHeight - 32 && box.height >= arrow.height ? box : arrow;
+    if (area.top < 8 || area.bottom > innerHeight - 8)
+      scrollBy({ top: (area.top + area.bottom - innerHeight) / 2, behavior: 'instant' });
+  });
+}
 const turning = new WeakMap();
 const fault = (error) => console.error('The studio could not finish the app change.', error);
 
