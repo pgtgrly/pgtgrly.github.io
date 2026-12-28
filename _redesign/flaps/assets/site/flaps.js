@@ -233,6 +233,7 @@ function buttons(show) {
       stage.wake();
     }).observe(button, { attributeFilter: ['aria-pressed'] });
   document.addEventListener('focusin', (e) => {
+    if (!e.target.matches(':focus-visible')) return;
     const stop = stage.stops.indexOf(e.target.closest('.page'));
     if (stop >= 0 && !pinned && Math.round(show.where()) !== stop) show.go(stop);
   });
