@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lights the lamp, keeps the picture going, and steps aside for the plain page when there is no 3D.
+import { bookmark } from './reader.js';
 import { whileVisible } from './visible.js';
 import { ask, band, canvas, pinned, root, still } from './page.js';
 import { Card } from './gl.js';
@@ -25,8 +26,10 @@ async function run(w) {
   await loaded; // the print is measured in its own typeface
   while (!pinned && !w.programs.every((p) => w.card.done(p))) await wait(30);
   for (const p of w.programs) w.card.use(p);
-  root.classList.add('lit');
+  const restore = band ? null : bookmark('.lay');
+  root.classList.add('js', 'lit');
   while (!w.open()) await new Promise((done) => addEventListener('resize', done, { once: true }));
+  restore?.();
   while (pinned && w.waiting) await wait(60);
   w.advance(0, true);
   if (!pinned && !still) w.rise = 1.1;
