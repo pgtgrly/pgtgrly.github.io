@@ -105,6 +105,7 @@ $$('[data-talk],[data-post]').forEach((a) => {
 });
 // a link in a part that isn't showing brings its part along when you tab to it
 $('main').addEventListener('focusin', (e) => {
+  if (!e.target.matches(':focus-visible')) return;
   const i = stops.findIndex((s) => s.contains(e.target));
   if (i >= 0 && Math.abs(raw() - i) > 0.35) goTo(i, false);
 });
