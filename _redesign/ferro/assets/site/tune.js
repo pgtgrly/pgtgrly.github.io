@@ -71,7 +71,8 @@ export const plan = {
   }),
   // what the visitor does, and the noise it makes (see sound/along.js)
   on: {
-    '[data-do="bang"]': [
+    '[data-do="bang"][data-pattern]': ['pull', ['spike', { wait: 0.22 }]],
+    '[data-do="bang"]:not([data-pattern])': [
       ['pull', {}],
       ['burst', { wait: 0.5 }],
     ],
