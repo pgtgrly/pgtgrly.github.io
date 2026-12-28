@@ -39,6 +39,7 @@ let list = null;
 function where(w) {
   const { W, H } = w,
     a = W / H,
+    tall = a < 0.9,
     bar = $('.shelf')?.offsetHeight || 0,
     L = (list ||= labels()),
     still = P0.still,
@@ -53,14 +54,14 @@ function where(w) {
   // The frame tracks its label. Pause both as the centre of the label
   // passes the middle of the viewport, then release them together.
   // Reserve space for the restored detail above a phone label.
-  const dock = TALL ? Math.max(0, (H - L[2].offsetHeight) / 2 - bar - 12) : 0;
+  const dock = tall ? Math.max(0, (H - L[2].offsetHeight) / 2 - bar - 12) : 0;
   const R = L.map((l, i) => {
       if (!l) return null;
       const b = l.getBoundingClientRect();
       const y = (H - b.height) / 2 + (i === 2 ? dock : 0) - b.top + (l.shift || 0);
       const p = Math.abs(y) / H;
       const shift =
-        calm || b.height > H * 0.78
+        calm || b.height > H * 0.78 || l.contains(document.activeElement)
           ? 0
           : Math.sign(y) * Math.min(Math.abs(y), H * 0.27) * (1 - smooth(0.3, 0.83, p));
       b.y += shift - (l.shift || 0) - (i === 2 ? dock : 0);
@@ -71,11 +72,11 @@ function where(w) {
       return b;
     }),
     side = L.map((l) => (l?.closest('.right') ? -1 : 1)),
-    frac = R.map((r, i) => (!r ? 0 : TALL ? 0 : (side[i] > 0 ? r.right : W - r.left) / W)),
+    frac = R.map((r, i) => (!r ? 0 : tall ? 0 : (side[i] > 0 ? r.right : W - r.left) / W)),
     out = [];
   const full = (p, A, i) => {
       const w1 = p[2] * A + RIM * 2;
-      return TALL
+      return tall
         ? low(p[0] - w1 / 2 - 0.12, p[0] + w1 / 2 + 0.12, p[1] - p[2] / 2 - RIM, i)
         : fit(p[0] - w1 / 2 - 0.35, p[0] + w1 / 2 + 0.35, p[2] + RIM * 2 + 0.7, p[1], side[i], frac[i]);
     },
@@ -84,7 +85,7 @@ function where(w) {
         l = (R[i].height / H) * h;
       return { x: (x0 + x1) / 2, y: bottom - h * 0.045 - l / 2, h };
     };
-  if (TALL) {
+  if (tall) {
     const w1 = sw + 1.5,
       h = w1 / a;
     out.push({
@@ -101,23 +102,30 @@ function where(w) {
     out.push(fit(-9.6, -1.7, 6.1, -1.05, side[1], frac[1]), fit(1.15, 9.6, 6.6, -0.85, side[2], frac[2]));
   }
   out.push(full(P0.church, 0.782, 3), full(P0.rack, 1.261, 4), full(P0.back, TALL ? 1.12 : 1.5, 5));
-  if (calm && TALL)
+  if (calm && tall)
     [
-      [P0.still, 0.6667],
-      [P0.still, 0.6667],
+      [P0.still, TALL ? 0.6667 : 1.6],
+      [P0.still, TALL ? 0.6667 : 1.6],
       [P0.church, 0.782],
       [P0.rack, 1.261],
-      [P0.back, 1.12],
+      [P0.back, TALL ? 1.12 : 1.5],
     ].forEach(([p, A], i) => {
       const h = (p[2] * A + RIM * 2 + 0.24) / a;
       out[i + 1] = { x: p[0], y: p[1] + p[2] / 2 + RIM + h * (74 / H - 0.5), h };
     });
-  if (TALL && R[2]) {
+  // Rotating the phone changes the wall in view, not the painting
+  // already in its frame. Put the original detail beside its caption.
+  if (TALL && !tall) {
+    out[1] = fit(-1.5, 5.9, 7, -0.42, side[1], frac[1]);
+    out[2] = fit(-5.37, 2.57, 6.1, -0.26, side[2], frac[2]);
+    for (const i of [1, 2]) out[i].y += (out[i].h * 27) / H;
+  }
+  if (tall && R[2]) {
     const bottom = (H - R[2].height) / 2 + dock;
     const avail = Math.max(75, bottom - 74);
     // Keep the clock, or the blocks and fuse, midway between menu and label.
     const h = Math.max(7.95 / a, ((avail < 126 ? 5.93 : 5.65) * H) / avail);
-    out[2] = { x: -1.4, y: -0.26 + h * ((bottom + 68) / 2 / H - 0.5), h };
+    out[2] = { x: TALL ? -1.4 : 5.37, y: (TALL ? -0.26 : -0.85) + h * ((bottom + 68) / 2 / H - 0.5), h };
   }
   const s = R.map((r, i) => (r ? (H / 2 - r.top - r.height / 2) / H : scrollY / H)),
     e = R.map((r) => (r ? 0.5 + r.height / 2 / H + 0.03 : 0.08)),
@@ -390,6 +398,10 @@ const rounds = (cx, cy, a, b, n = 2.4) =>
   });
 
 const plan = {
+  bounds: () => ({
+    top: $('.shelf .top').getBoundingClientRect().bottom + 4,
+    bottom: $('.shelf').getBoundingClientRect().top - 5,
+  }),
   sway: 0,
   shift: 0,
   shadow: 2048,
@@ -429,7 +441,7 @@ const plan = {
       at.y = w.strip.y;
     } else {
       where(w);
-      if (TALL) f = u < 0.5 ? 1 : mix(1.2, 1.7, smooth(0.55, 0.9, u));
+      if (w.W < w.H * 0.9) f = u < 0.5 ? 1 : mix(1.2, 1.7, smooth(0.55, 0.9, u));
     }
     const d = at.h / 2 / (Math.tan((13 * Math.PI) / 180) * f);
     P.set(at.x, at.y, d);

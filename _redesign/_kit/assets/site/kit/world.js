@@ -261,7 +261,7 @@ export async function start(plan) {
       if (turning && reading != null) {
         const target = pageY(next ?? reading);
         const section = stops[Math.round(reading)];
-        const top = next == null ? afterTurn(target, section) : target;
+        const top = next == null ? afterTurn(target, section, undefined, plan.bounds) : target;
         scrollTo({ top, behavior: 'instant' });
       }
     }

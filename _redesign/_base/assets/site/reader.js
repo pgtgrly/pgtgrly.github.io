@@ -47,7 +47,7 @@ function inReach(target, control, link, bounds) {
 // Turning a phone can double the number of lines in a section. Keep the
 // selected app and its link together where the ordinary page has room.
 // Scenes with fixed signs position their controls with their camera.
-export function afterTurn(target, section, frame) {
+export function afterTurn(target, section, frame, bounds) {
   const control = section && readingApp(false, section);
   if (!control) return target;
   // Prefer the part of the stop where its artwork is fully in view.
@@ -57,7 +57,10 @@ export function afterTurn(target, section, frame) {
     const { position } = getComputedStyle(node);
     if (position === 'fixed' || position === 'sticky') return target;
   }
-  return inReach(target, control, group.querySelector('.app[data-on] a'), () => ({ group }));
+  return inReach(target, control, group.querySelector('.app[data-on] a'), () => ({
+    group,
+    ...bounds?.(control),
+  }));
 }
 
 // Before a flat page becomes a scene, remember the section nearest the upper third of the window.

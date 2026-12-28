@@ -390,11 +390,14 @@ try {
         reached.push(!focus || afterTurn(y, wrong) === y);
         scrollTo({ top: afterTurn(y, box), behavior: 'instant' });
         reached.push(visible(next), visible(box.querySelector('.app[data-on] a')));
+        const turn = afterTurn(y, box, undefined, () => ({ bottom: innerHeight - 90 }));
+        scrollTo({ top: turn, behavior: 'instant' });
+        reached.push(next.getBoundingClientRect().bottom <= innerHeight - 89);
         box.style.position = 'fixed';
         reached.push(afterTurn(y, box) === y);
         return reached;
       }, keyboard),
-      Array(11).fill(true),
+      Array(12).fill(true),
       'Keep an early choice in view while respecting a later scroll',
     );
   }
