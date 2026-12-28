@@ -451,7 +451,12 @@ const plan = {
     yield 'open';
     /* the street */
     const St = w.part({ from: 0.1 });
-    w.signs = [];
+    // Lay out each inscription as the street opens. With reduced
+    // motion a quick scroll may draw a stop as soon as its set exists.
+    w.signs = Object.entries(SIGN).map(([k, s]) => {
+      const i = w.stop(k);
+      return new Sign($(`[data-sign=${k}]`), { ...s, from: i - 0.34, to: i + 0.42, pad: tall ? 0.22 : 0.3 });
+    });
     const ground0 = { about: 0.3, job: -0.6, writing: -0.3, studio: 0.4, star: -0.4, end: 44 };
     for (const [k, kind] of [
       ['about', 'step'],
@@ -617,10 +622,6 @@ const plan = {
     terrace(bag.in(-44, 45, -64, 0.46), r);
     bag.all(M, scene);
     yield 6;
-    w.signs = Object.entries(SIGN).map(([k, s]) => {
-      const i = w.stop(k);
-      return new Sign($(`[data-sign=${k}]`), { ...s, from: i - 0.34, to: i + 0.42, pad: tall ? 0.22 : 0.3 });
-    });
     S.lamp.shadow.camera.far = 330;
     S.lamp.shadow.needsUpdate = true;
     w.flies = motes(w, {
