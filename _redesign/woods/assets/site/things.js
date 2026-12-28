@@ -52,8 +52,10 @@ export const meet = (nx, ny) => {
       if (s > 0 && EYE[1] + d[1] * s > high(t.x, t.z) - 0.1) near.push([s, { tree: t }]);
     }
   }
-  const p = puffAt();
-  ball(p.at, p.r * 1.12, { puff: true });
+  if (list.length) {
+    const p = puffAt();
+    ball(p.at, p.r * 1.12, { puff: true });
+  }
   const l = logAt();
   ball(l.at, l.r * 0.9, { log: true });
   for (const o of CREW) {
