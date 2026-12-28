@@ -1,16 +1,29 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is printed on the cloth. The page's own words are copied from where the browser put them, so the print and the real text are in the same place to the pixel; the big letters are cut here, by hand, and wrap round the ball.
 import { font, loaded } from './faces.js';
-import { before, after } from './words.js';
+import { before, after } from './speller.js';
+import { loops } from './marks.js';
 import { draw, BOX, ROBOT, FETCH } from './kit/mascot-flat.js';
 await loaded;
 const { PI, sin, cos, max } = Math;
 // words in an element, as the browser laid them out, on a canvas of w × h css pixels
+const paper = document.createElement('canvas'),
+  swatch = document.createElement('canvas');
+let idle;
+export function releasePaper() {
+  clearTimeout(idle);
+  idle = setTimeout(() => {
+    paper.width = paper.height = 0;
+    swatch.width = swatch.height = 0;
+  }, 750);
+}
 export function pagePrint(el, w, h, dpr, box) {
-  const c = document.createElement('canvas'),
+  const c = paper,
     q = c.getContext('2d');
-  c.width = Math.round(w * dpr);
-  c.height = Math.round(h * dpr);
+  if (c.width !== Math.round(w * dpr)) c.width = Math.round(w * dpr);
+  if (c.height !== Math.round(h * dpr)) c.height = Math.round(h * dpr);
+  q.setTransform(1, 0, 0, 1, 0, 0);
+  q.clearRect(0, 0, c.width, c.height);
   q.scale(dpr, dpr);
   q.translate(-box.left, -box.top);
   q.textBaseline = 'alphabetic';
@@ -19,7 +32,8 @@ export function pagePrint(el, w, h, dpr, box) {
   for (let n; (n = walk.nextNode());) {
     const p = n.parentElement,
       st = getComputedStyle(p);
-    if (st.display === 'none' || st.visibility === 'collapse' || p.closest('.vh, [hidden]')) continue;
+    if (st.display === 'none' || st.visibility === 'collapse' || p.closest('.vh, [hidden], [inert]'))
+      continue;
     q.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
     q.fillStyle = st.color;
     q.letterSpacing = st.letterSpacing === 'normal' ? '0px' : st.letterSpacing;
@@ -217,12 +231,15 @@ export function cut(q, word, x, y, h, ink, { gap = 0.05, sx = 1, each } = {}) {
 const W = 1536,
   H = 1180,
   at = (lon, lat) => [(lon / 2.6 + 0.5) * W, (0.5 - lat / 2) * H],
-  art = (f) => {
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
+  art = (f, c = swatch) => {
     const q = c.getContext('2d');
+    if (c.width !== W || c.height !== H) {
+      c.width = W;
+      c.height = H;
+    } else q.clearRect(0, 0, W, H);
+    q.save();
     f(q);
+    q.restore();
     return c;
   };
 export const nameArt = (ink, wide_) =>
@@ -293,33 +310,40 @@ const tiles = (q, word, lat, whole, back, ink, edge) => {
   }
 };
 // Botch and Fetch, sewn on: an ivory backing with a stitched edge, and thread running over all of it
+// The two stay with the studio. Keep their raised thread masks for reuse.
+const embroidery = new Map();
 const badge = (q, who, pose, lon, lat, size) => {
   const [bw, bh] = BOX[who],
     h = (size / 2) * H,
     [x, y] = at(lon, lat - size / 2),
     pad = h * 0.3,
+    cacheKey = who + size + pose;
+  let c = embroidery.get(cacheKey);
+  if (!c) {
     c = document.createElement('canvas');
-  c.width = Math.ceil((h * bw) / bh + pad * 2);
-  c.height = Math.ceil(h + pad * 2);
-  const g = c.getContext('2d'),
-    put = (dx, dy, skin) =>
-      draw(g, who, { x: c.width / 2 + dx, y: pad + h + dy, height: h, pose, time: 0.4, skin });
-  const plain = (tone) =>
-    Object.fromEntries(Object.keys(who === 'robot' ? ROBOT : FETCH).map((k) => [k, tone]));
-  const rim = (r, tone) => {
-    for (let i = 0; i < 28; i++) put(cos((i / 28) * 2 * PI) * r, sin((i / 28) * 2 * PI) * r, plain(tone));
-  };
-  rim(h * 0.085, '#c9b48a');
-  rim(h * 0.07, '#f4f0e6');
-  put(0, 0);
-  g.globalCompositeOperation = 'source-atop';
-  g.lineWidth = Math.max(1, h * 0.008);
-  for (let i = -c.height; i < c.width; i += h * 0.022) {
-    g.strokeStyle = (i / (h * 0.022)) & 1 ? '#0000001c' : '#ffffff24';
-    g.beginPath();
-    g.moveTo(i, c.height);
-    g.lineTo(i + c.height, 0);
-    g.stroke();
+    embroidery.set(cacheKey, c);
+    c.width = Math.ceil((h * bw) / bh + pad * 2);
+    c.height = Math.ceil(h + pad * 2);
+    const g = c.getContext('2d'),
+      put = (dx, dy, skin) =>
+        draw(g, who, { x: c.width / 2 + dx, y: pad + h + dy, height: h, pose, time: 0.4, skin });
+    const plain = (tone) =>
+      Object.fromEntries(Object.keys(who === 'robot' ? ROBOT : FETCH).map((k) => [k, tone]));
+    const rim = (r, tone) => {
+      for (let i = 0; i < 28; i++) put(cos((i / 28) * 2 * PI) * r, sin((i / 28) * 2 * PI) * r, plain(tone));
+    };
+    rim(h * 0.085, '#c9b48a');
+    rim(h * 0.07, '#f4f0e6');
+    put(0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.lineWidth = Math.max(1, h * 0.008);
+    for (let i = -c.height; i < c.width; i += h * 0.022) {
+      g.strokeStyle = (i / (h * 0.022)) & 1 ? '#0000001c' : '#ffffff24';
+      g.beginPath();
+      g.moveTo(i, c.height);
+      g.lineTo(i + c.height, 0);
+      g.stroke();
+    }
   }
   q.save();
   q.shadowColor = '#000a';
@@ -333,8 +357,8 @@ export const bombArt = (tall) =>
   art((q) => {
     crack(q, W * 0.8, H * 0.13, H * 0.1, '#f4f0e6', 9);
     tiles(q, before, TILE.lat, tall ? 0.18 : TILE.size, '#f4f0e6', '#111215', '#c9b48a');
-    badge(q, 'robot', 'wave', tall ? -0.64 : -0.7, tall ? -0.62 : -0.42, tall ? 0.24 : 0.36);
-    badge(q, 'fetch', 'sit', tall ? 0.64 : 0.7, tall ? -0.62 : -0.43, tall ? 0.2 : 0.29);
+    badge(q, 'robot', 'wave', tall ? -0.64 : -0.7, tall ? -0.57 : -0.42, tall ? 0.24 : 0.36);
+    badge(q, 'fetch', 'sit', tall ? 0.64 : 0.7, tall ? -0.57 : -0.43, tall ? 0.2 : 0.29);
   });
 export const boomArt = (tall) =>
   art((q) => {
@@ -372,3 +396,80 @@ export const none = () => {
   c.width = c.height = 1;
   return c;
 };
+// A satin-stitch appliqué. Draw the top thread, a crease and a
+// loop of running stitch directly on each side of the cloth.
+export function stitchedArt(tall, app, back) {
+  const [thread, glint] = {
+    attract: ['#d02448', '#ff9447'],
+    orbit: ['#6e43bb', '#dfadff'],
+    pour: ['#008183', '#8df8da'],
+  }[app.motion] ?? ['#bd4c28', '#ffc14b'];
+  return art((q) => {
+    // Keep room above the name, even for a stem reaching the full height.
+    const s = H * 0.18;
+    q.save();
+    q.translate(0, -0.015 * H);
+    const path = new Path2D();
+    for (const loop of loops(app, 0.9)) {
+      for (const [i, [x, y]] of loop.entries()) {
+        const px = W / 2 + x * s,
+          py = H / 2 - y * s;
+        if (i) path.lineTo(px, py);
+        else path.moveTo(px, py);
+      }
+      path.closePath();
+    }
+    q.lineCap = q.lineJoin = 'round';
+    const seam = (sw, c, dash = []) => {
+      q.strokeStyle = c;
+      q.lineWidth = sw;
+      q.setLineDash(dash);
+      q.stroke(path);
+    };
+    q.save();
+    q.translate(0, 3);
+    seam(16, '#12091599');
+    q.restore();
+    seam(10, back ? '#1b111e' : '#ffe9ba');
+    const silk = q.createLinearGradient(W / 2 - 0.4 * s, H / 2 - 0.4 * s, W / 2 + 0.4 * s, H / 2 + 0.35 * s);
+    silk.addColorStop(0, thread);
+    silk.addColorStop(0.25, glint);
+    silk.addColorStop(0.61, thread);
+    silk.addColorStop(1, glint);
+    q.fillStyle = silk;
+    q.fill(path, 'evenodd');
+    q.save();
+    q.clip(path, 'evenodd');
+    for (let j = -s; j < s; j += 3) {
+      const x = W / 2 + j;
+      q.beginPath();
+      q.moveTo(x, H / 2 - s * 0.5);
+      q.lineTo(x + s * 0.38, H / 2 + s * 0.5);
+      q.strokeStyle = j % 2 ? '#ffffff57' : '#230f245c';
+      q.lineWidth = 1.6;
+      q.stroke();
+    }
+    q.restore();
+    seam(2.7, back ? '#fff3da' : '#46202c', [4, 6]);
+    // Loose stitches start at the crests of the outlined picture.
+    for (const side of [-1, 1]) {
+      q.beginPath();
+      q.moveTo(W / 2 + side * s * 0.6, H / 2);
+      q.bezierCurveTo(
+        W / 2 + side * s * 0.87,
+        H / 2 - 36,
+        W / 2 + side * s * 0.92,
+        H / 2 + 40,
+        W / 2 + side * s * 1.25,
+        H / 2,
+      );
+      q.strokeStyle = back ? thread : glint;
+      q.lineWidth = 4;
+      q.setLineDash([10, 7]);
+      q.stroke();
+    }
+    q.restore();
+    badge(q, 'robot', 'wave', tall ? -0.64 : -0.7, tall ? -0.57 : -0.42, tall ? 0.24 : 0.36);
+    badge(q, 'fetch', 'sit', tall ? 0.64 : 0.7, tall ? -0.57 : -0.43, tall ? 0.2 : 0.29);
+  }, swatch);
+}

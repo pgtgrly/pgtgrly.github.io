@@ -72,7 +72,7 @@ export const CLOTH =
   HEAD +
   ROOM +
   `
-centroid in vec3 vP, vN, vA, vB; centroid in vec2 vC; in vec3 wP, wA, wB; centroid in mat3 vM; uniform mat3 uRestA, uRestB; uniform vec2 uPx; uniform sampler2D uAO, uPageA, uPageB, uArtA, uArtB; uniform mat4 uPrintA, uPrintB; uniform vec2 uHush; uniform ivec2 uKind; uniform vec3 uCol[2], uCol2[2]; uniform vec2 uPages, uArts, uRaise, uLoose; uniform float uMid, uTime, uSew, uDown, uNear; uniform vec4 uTile; out vec4 o;
+centroid in vec3 vP, vN, vA, vB; centroid in vec2 vC; in vec3 wP, wA, wB; centroid in mat3 vM; uniform mat3 uRestA, uRestB; uniform vec2 uPx; uniform sampler2D uAO, uPageA, uPageB, uArtA, uArtB; uniform mat4 uPrintA, uPrintB; uniform vec2 uHush; uniform ivec2 uKind; uniform vec3 uCol[2], uCol2[2]; uniform vec2 uPages, uArts, uRaise, uLoose, uStitch; uniform float uMid, uTime, uSew, uDown, uNear; uniform vec4 uTile; out vec4 o;
 float ggx(float nh, float a) { a *= a; float d = nh * nh * (a - 1.) + 1.; return a / (PI * d * d); }
 vec3 many(float a, vec3 c) { return max(vec3(a), ((a * (2.0404 * c - .3324) + (-4.7951 * c + .6417)) * a + (2.7552 * c + .6903)) * a); }
 vec4 page(sampler2D t, vec3 d, mat4 rest) { vec4 q = rest * vec4(d, 1); vec2 u = q.xy / q.w * .5 + .5; vec3 e = uEye; float f = smoothstep(.02, .1, dot(d, normalize(vec3(0, 0, uTile.w) - d))); vec4 c = texture(t, vec2(u.x, 1. - u.y)); return any(greaterThan(abs(u - .5), vec2(.5))) ? vec4(0) : c * f; }
@@ -85,7 +85,25 @@ void main() {
   vec3 col = uCol[s], tint = uCol2[s], f0 = vec3(.04); float rough = .5, metal = 0., fuzz = 0., satin = 0., through = 0., alpha = 1., weave = 0.; vec2 nudge = vec2(0);
   float w1 = fb(uv * 3.), w2 = fb(uv * vec2(9., 5.) + w1 * 2.);
   vec4 art = vec4(0), pg = vec4(0); float puff = 0.; vec2 au = wrap(dir); bool on = au.x > .003 && au.x < .997 && au.y > .003 && au.y < .997;
+  // Work only the thread at the waist of the ball. The actors and
+  // the words remain still on the shoulders and on the reverse.
+  float pulse = uStitch[s];
+  if (pulse > .5 && abs(au.y - .5) < .115) {
+    vec2 p = au - .5;
+    if (pulse < 1.5) p.x *= 1. - .085*pow(.5 + .5*cos(3.1*uTime),4.);
+    else if (pulse < 2.5) {
+      float a = .15 * sin(2.45*uTime);
+      p = mat2(cos(a),sin(a),-sin(a),cos(a)) * p;
+    }
+    else if (pulse < 3.5) p.y += .008*sin(uTime*3.6 - p.x*21.);
+    else p *= .99 + .03*sin(3.*uTime);
+    au = p + .5;
+  }
   if (uArts[s] > 0. && on) { vec2 aw = wrap(wd), dx = dFdx(aw), dy = dFdy(aw); if (length(dx) + length(dy) > .2) { dx = vec2(0); dy = vec2(0); } art = out_ ? textureGrad(uArtB, au, dx, dy) : textureGrad(uArtA, au, dx, dy); if (uRaise[s] > 0.) { float e = 3.2 / 1024., l = 2.6; vec4 h; if (out_) h = vec4(textureLod(uArtB, au + vec2(e, 0), l).a, textureLod(uArtB, au - vec2(e, 0), l).a, textureLod(uArtB, au + vec2(0, e), l).a, textureLod(uArtB, au - vec2(0, e), l).a); else h = vec4(textureLod(uArtA, au + vec2(e, 0), l).a, textureLod(uArtA, au - vec2(e, 0), l).a, textureLod(uArtA, au + vec2(0, e), l).a, textureLod(uArtA, au - vec2(0, e), l).a); nudge -= vec2(h.x - h.y, h.w - h.z) * uRaise[s]; puff = h.x + h.y + h.z + h.w; } }
+  if (pulse > .5 && abs(au.y - .5) < .115) {
+    float f = abs(fract(.36*uTime - au.x * 2. - au.y*.38) - .5);
+    art.rgb += vec3(.35,.21,.06) * (1. - smoothstep(0.,.05,f));
+  }
   if (uPages[s] > 0.) pg = (out_ ? page(uPageB, dir, uPrintB) : page(uPageA, dir, uPrintA)) * uPages[s];
   float fine = 1.; vec2 ax = vec2(1, 0);
   if (kind == 0) { // satin
@@ -111,12 +129,17 @@ void main() {
   // the seam, piped with cord
   float sm = abs(dir.z), sw = .0125; if (sm < sw && kind != 5) { float y = dir.z / sw; vec3 up = normalize((out_ ? vB : vA)); nudge = vec2(0); float a = atan(dir.y, dir.x); vec3 gz = normalize(M * vec3(0, 0, 1) + 1e-7); n = normalize(g + gz * y * 1.1); col = mix(uCol[s], tint, .35) * (.85 + .15 * sin(a * 420. + y * 2.5)); art.a = 0.; metal *= .7; } else { col *= 1. - .35 * smoothstep(sw * 3., sw, sm); n = normalize(g + (t * nudge.x + b * nudge.y)); }
   if (pg.a > .01) { vec3 ink = pg.rgb / max(pg.a, .01); col = mix(col, ink, pg.a); f0 = mix(f0, vec3(.05), pg.a); rough = mix(rough, .6, pg.a); metal *= 1. - pg.a; satin *= 1. - pg.a * .7; fuzz *= 1. - pg.a; }
-  if (dot(n, V) < .02) n = normalize(n + V * (.03 - dot(n, V))); float nv = sat(dot(n, V)) + 1e-3, nl = dot(n, uLamp), geo = dot(g, uLamp);
+  if (dot(n, V) < .02) n = normalize(n + V * (.03 - dot(n, V))); // Reflections use pow(1 - nv, p). Keep the base non-negative at the
+  // centre of the ball even when the eye and the normal coincide.
+  float nv = clamp(dot(n, V), 1e-3, 1.), nl = dot(n, uLamp), geo = dot(g, uLamp);
   vec2 ao = uThinness < .5 && uPx.x < 0. ? vec2(1) : textureLod(uAO, gl_FragCoord.xy * uPx, 0.).xy; float occ = mix(1., ao.x * ao.y, smoothstep(.02, .2, abs(dot(g, V)))); float sh = lit(vP, g * sign(geo), 1.); sh = mix(1., sh, mix(.5, 1., uThinness)); if (kind == 5) { occ = mix(1., occ, .6); sh = mix(1., sh, .6); }
   vec3 key = vec3(1., .965, .91) * uKey, amb = mix(uFloor * .55, uWall, sat(n.y * .5 + .6)) * (.62 + .3 * smoothstep(-.4, 1., dot(n, uLamp))), c; vec3 many_ = many(occ, col); if (kind == 4) amb *= 1. + .55 * uHush[s]; float wrapl = kind == 2 ? 0. : .12;
   float dif = sat((nl + wrapl) / (1. + wrapl)) * smoothstep(-.12, .1, geo + wrapl * .5); c = col * (1. - metal) * (key * dif * sh + amb * many_ * .8);
   if (through > 0.) c += col * col * key * through * sat(-geo * .9 + .05) * sh * (.6 + .4 * weave); vec3 R = reflect(-V, n);
-  if (satin > .01) { vec3 ta = normalize(t * ax.x + b * ax.y), S = vec3(0); for (int i = -3; i <= 3; i++) { float f = float(i) / 3.; vec3 nn = normalize(n + ta * f * .5), rr = reflect(-V, nn); float w = exp(-f * f * 1.8); S += (key * 4.6 * lamp(rr, .3) * sh + walls(rr, .4) * occ * .8) * w; } S /= 4.; float fr = pow(1. - nv, 5.); c = mix(c, c * .55, satin); c += S * mix(f0, vec3(1), fr * .6) * satin * .95; }
+  if (satin > .01) { vec3 ta = normalize(t * ax.x + b * ax.y), S = vec3(0); for (int i = -3; i <= 3; i++) { float f = float(i) / 3.; vec3 nn = normalize(n + ta * f * .5), rr = reflect(-V, nn); float w = exp(-f * f * 1.8); S += (key * 4.6 * lamp(rr, .3) * sh + walls(rr, .4) * occ * .8) * w; } S /= 4.;
+    // A closer warp under the pale lettering keeps the lamp off it.
+    if (abs(pulse) > .5 && uCol[s].r < .25) S *= mix(.18, .62, art.a);
+    float fr = pow(1. - nv, 5.); c = mix(c, c * .55, satin); c += S * mix(f0, vec3(1), fr * .6) * satin * .95; }
   float spec = 1. - satin * .8; vec3 F = envB(mix(f0, col, metal), rough, nv); vec3 so = mix(vec3(occ), many(occ, col), metal); c += spec * F * (key * 3.4 * (kind == 2 ? 1. - .68 * uHush[s] : 1.) * lamp(R, rough) * mix(.0, 1., sh) + walls(R, rough) * so);
   if (kind == 2) { float cl = .04 + .96 * pow(1. - nv, 5.); cl *= 1. - .92 * uHush[s]; c += cl * .7 * (key * 5. * lamp(reflect(-V, g), .1) * sh + walls(reflect(-V, g), .12) * occ); }
   if (kind == 1) { vec3 R2 = reflect(R, normalize(g + .3 * n.yzx)); c += F * F * (1. - so) * walls(R2, .4) * .35 + F * uCol[1 - s] * (1. - occ) * .22 * uMid; }

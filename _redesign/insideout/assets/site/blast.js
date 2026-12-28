@@ -2,16 +2,31 @@
 // The bomb sewn inside: its fuse, and the picture it leaves.
 import { state } from './state.js';
 import { unit, cross, sub } from './stage.js';
-import { PI, sin, cos, min, max, hypot, sqrt, $, CLOTHS, BOOM, LINING } from './insideout.js';
-import { S, leaves } from './ball.js';
+import { PI, sin, cos, min, max, hypot, sqrt, $, CLOTHS, BOOM, LINING, hex } from './insideout.js';
+import { S, leaves, sewn } from './ball.js';
 
 export const setBlown = (v) => {
   state.blown = v;
   leaves[2].classList.toggle('blown', v);
-  $('[data-bang]').textContent = v ? 'Put it back' : 'Set it off';
+  $('[data-bang]').textContent = v ? 'Put it back' : sewn() ? 'Flip it' : 'Set it off';
 };
 export const clothOf = (i) => (i === 2 && state.blown ? 'boom' : i),
-  C = (k) => (k === 'boom' ? BOOM : k === 'lining' ? LINING : CLOTHS[k]);
+  C = (k) => {
+    if (k === 2 || k === 'boom') {
+      const app = sewn();
+      if (app) {
+        const silk = { attract: '#172b64', orbit: '#24133f', pour: '#052f41' }[app.motion] ?? '#3c2044';
+        const reverse = k === 'boom';
+        return {
+          ...(reverse ? BOOM : CLOTHS[2]),
+          kind: 0,
+          col: hex(reverse ? '#ffedc9' : silk),
+          disc: 0,
+        };
+      }
+    }
+    return k === 'boom' ? BOOM : k === 'lining' ? LINING : CLOTHS[k];
+  };
 /* fuse */
 export const fuseN = 40,
   fuseR = 9,
