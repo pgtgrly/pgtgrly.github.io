@@ -302,7 +302,7 @@
   transform: scaleX(-1);
 }
 .front .apps-nav .dot {
-  width: calc(12 * var(--px));
+  width: max(44px, calc(12 * var(--px)));
   background: none;
   box-shadow: none;
 }

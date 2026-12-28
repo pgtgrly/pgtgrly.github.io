@@ -537,6 +537,11 @@ html:not(.js) .links a {
 .js .glass .apps-nav button {
   margin: 0;
 }
+@media (pointer: fine) {
+  .js .glass .apps-nav > button.dot {
+    width: var(--app-size);
+  }
+}
 .js .c-studio.ch .glass,
 .js .c-studio.ch .glass .lede {
   font-size: max(var(--min), 33px);
