@@ -138,6 +138,7 @@ function slide(i) {
     }
 }
 D.addEventListener('focusin', (e) => {
+  if (!e.target.matches(':focus-visible')) return;
   const p = e.target.closest?.('.say');
   if (!p || !root.classList.contains('lit')) return;
   const i = stops.indexOf(p.closest('.stop')),
