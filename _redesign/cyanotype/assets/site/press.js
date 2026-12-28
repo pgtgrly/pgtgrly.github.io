@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two cut-paper figures hinge the exposure frame shut. The type and the stencil are separate negatives.
-import { spelling } from './words.js';
+import { list, spelling } from './words.js';
 import { draw as stencil } from './marks.js';
 import {
   paper,
@@ -42,6 +42,9 @@ function clipBar(c, x, y, a) {
     for (const i of [-1, 1]) bolt(c, 38 * i, 1, 4.1);
   });
 }
+const unsigned = list.filter((entry) => !entry.mark);
+// The contact frame can hold a cutting while a game awaits its own stencil.
+const cuttings = ['poppy', 'fern', 'silver', 'ginkgo', 'lace', 'oat'];
 function burns(herbs) {
   const stamp = paper(306, 306, () => {});
   const c = stamp.getContext('2d');
@@ -52,10 +55,10 @@ function burns(herbs) {
     c.fillStyle = positive
       ? wash(c, 0, 0, 305, 230, '#265778', BLUE, '#092a58', '#16738c')
       : wash(c, 0, 0, 305, 230, '#cfebe6', PAPER, '#fefee7', '#bbdee0');
-    if (app) stencil(c, app, 153, 153, 320);
+    if (app?.mark) stencil(c, app, 153, 153, 320);
     else {
-      // With no apps the studio is still a working print shop.
-      herbs.stamp(c, 'poppy', 154, 274, 246, 0);
+      const specimen = cuttings[Math.max(0, unsigned.indexOf(app)) % cuttings.length];
+      herbs.stamp(c, specimen, 154, 274, 246, 0);
       c.globalCompositeOperation = 'source-in';
       c.fillRect(0, 0, 306, 306);
       c.globalCompositeOperation = 'source-over';

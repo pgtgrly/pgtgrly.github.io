@@ -310,6 +310,7 @@ html:not(.lit, .developing) .live {
   border-top: 1px solid #9eb6bb;
 }
 .apps > .apps-nav {
+  --app-size: 44px;
   color: var(--link);
   flex-wrap: wrap;
 }
@@ -318,6 +319,8 @@ html:not(.lit, .developing) .live {
 }
 /* The pinholes are the same size at each stage of a print. */
 .apps > .apps-nav > button {
+  min-width: 44px;
+  min-height: 44px;
   -webkit-tap-highlight-color: transparent;
   border-radius: 50%;
 }
@@ -626,7 +629,7 @@ html:not(.lit, .developing) .live {
   }
 }
 
-@media (min-width: 560px) and (max-height: 390px) {
+@media (min-width: 560px) and (max-height: 416px) {
   :is(.lit, .developing) .stop.reverse[data-stop='studio'] {
     padding-block: 0.86rem 1rem;
     grid-template-columns: minmax(20.375rem, 1fr) minmax(0, 1fr);
@@ -642,7 +645,7 @@ html:not(.lit, .developing) .live {
   }
   .one-by-one .app {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    grid-template-columns: minmax(0, 1fr) fit-content(51%);
     align-items: center;
     column-gap: 0.6rem;
   }
@@ -730,6 +733,13 @@ html:not(.lit, .developing) .live {
 .front main .aside.live {
   --aside-gap: 0;
   margin-block-end: 0.31rem;
+}
+/* On a folded phone the row can use the margins of the label. */
+@media (max-width: 310px) {
+  .apps > .apps-nav {
+    margin-inline: calc(50% - 48vw);
+    justify-content: center;
+  }
 }
 @media print {
   .world,

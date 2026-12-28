@@ -160,7 +160,7 @@ function ornaments(c, box, stamp, variant) {
 // Once the paper is exposed the shadows stay fixed. Re-use both sheets on a second wash.
 function exposure(stamp) {
   let sheet, last;
-  return (c, state, variant, top, sharp) => {
+  function draw(c, state, variant, top, sharp) {
     const { w, h, x, y, iw, narrow } = state;
     if (
       !last ||
@@ -196,7 +196,13 @@ function exposure(stamp) {
       last = { ...state, variant, sharp };
     }
     c.drawImage(sheet, 0, top, w, h);
+  }
+  draw.release = () => {
+    if (!last) return;
+    sheet.width = sheet.height = 1;
+    last = null;
   };
+  return draw;
 }
 export function cover(herbs, stock) {
   const title = letters(herbs);
@@ -208,10 +214,19 @@ export function cover(herbs, stock) {
     from = { x: 0, y: 0 };
   function washOut(s, x, y) {
     from = { x, y };
-    turned = s.t;
     old = variant;
-    current = 1 - current;
+    if (s.calm) dry();
+    else {
+      turned = s.t;
+      current = 1 - current;
+    }
     variant = (variant + 1) % 3;
+  }
+  // A second sheet is only useful during a wash. Keep the finished
+  // print for the return trip and free the other once it is offscreen.
+  function dry() {
+    turned = -9;
+    sheets[1 - current].release();
   }
   function draw(s) {
     const { c, W: w, H: h } = s,
@@ -256,5 +271,5 @@ export function cover(herbs, stock) {
     }
     c.drawImage(title, x - iw * 0.5, y - ih * 0.5, iw, ih);
   }
-  return { washOut, draw };
+  return { washOut, draw, dry };
 }

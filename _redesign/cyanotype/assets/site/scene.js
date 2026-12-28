@@ -47,7 +47,7 @@ function arrange(s) {
     c.globalAlpha = Math.min(1, Math.max(0, (H * 1.13 - s.scroll) / (0.82 * H)));
     open.draw(s);
     c.restore();
-  }
+  } else open.dry();
   for (let i = 1; i < s.frames.length; i++) {
     const b = s.frame(i),
       k = min(b.w / 801, b.h / 635);
