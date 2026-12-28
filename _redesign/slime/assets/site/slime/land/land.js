@@ -19,7 +19,7 @@ export function land(gl, { small, soft, full }) {
     { make, use, on, buf, vao } = tools,
     light = soft && !full; // a machine without a graphics chip
   const maps = heights(gl, tools, { small, n: light ? 512 : small ? 640 : 1024 }),
-    pic = screen(gl, tools, light ? 1 : 4),
+    pic = screen(gl, tools, soft ? 0 : small ? 2 : 4),
     nx = light ? 180 : small ? 200 : 360,
     ny = light ? 260 : small ? 460 : 720;
   make('land', LAND_V, LAND_F);
@@ -117,6 +117,7 @@ export function land(gl, { small, soft, full }) {
     bake: maps.bake,
     // everything that is in view. high: we are still falling, and see only the strands we fall past
     show(all) {
+      pic.prepare();
       const { cam, time, light: uL, dim, row, slide, dust, dpr } = all,
         C = {
           uE: cam.E,

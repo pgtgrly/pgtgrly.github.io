@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two of them on the plate: where they stand, what the mould has to keep clear of, and all the bars they are made of.
-import { band, $, $$ } from '../page.js';
+import { band, $, $$, still } from '../page.js';
 import { feed } from '../mould/food.js';
 import { plate, at } from './plate.js';
 import { dog, dogBars, settleIn } from './dog.js';
@@ -45,6 +45,16 @@ export const bars = () => [...robotBars(), ...dogBars()];
 export const grown = (shape, bar) => {
   const { from } = bar.home,
     { t } = plate.net;
+  if (still && shape === plate.word) return shape.on ? 1 : 0;
+  // Let the poles, orbit and sand settle in three or four beats. On a
+  // return visit the first letters regrow at once. The rest wait for Fetch.
+  if (shape.app || (shape.on && bar.n < shape.seeds)) {
+    if (!shape.on) return 0;
+    const age = t - (shape.replanted ?? shape.born);
+    const wait = shape.app ? bar.delay * 0.21 : 0.022 * bar.n;
+    const v = still ? 1 : Math.min(1, Math.max(0, (age - wait) / 0.185));
+    return v * v * (3 - 2 * v);
+  }
   if (!from) return 0;
   const seen =
       from.t + Math.hypot((bar.a[0] + bar.b[0]) / 2 - from.x, (bar.a[1] + bar.b[1]) / 2 - from.y) / 300,
