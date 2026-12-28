@@ -7,8 +7,9 @@ export function card(canvas) {
   try {
     gl = canvas.getContext('webgl2', {
       antialias: false,
+      depth: false,
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'default',
     });
   } catch {
     return null;
@@ -18,8 +19,7 @@ export function card(canvas) {
 }
 
 function tools(gl) {
-  const later = gl.getExtension('KHR_parallel_shader_compile'),
-    shader = (kind, source) => {
+  const shader = (kind, source) => {
       const s = gl.createShader(kind);
       gl.shaderSource(s, source);
       gl.compileShader(s);
@@ -42,12 +42,14 @@ function tools(gl) {
     gl.linkProgram(p);
     return { p, h, u: null };
   };
-  const done = (x) => !later || gl.getProgramParameter(x.p, later.COMPLETION_STATUS_KHR);
   const places = (x) => {
     if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) {
       const why = [x.h, flat, placed].map((s) => gl.getShaderInfoLog(s)).find(Boolean);
       throw new Error((why || gl.getProgramInfoLog(x.p) || '').slice(0, 900));
     }
+    gl.detachShader(x.p, x.h);
+    gl.deleteShader(x.h);
+    x.h = null;
     const u = {};
     for (let i = gl.getProgramParameter(x.p, gl.ACTIVE_UNIFORMS); i--;) {
       const { name } = gl.getActiveUniform(x.p, i);
@@ -112,12 +114,19 @@ function tools(gl) {
     gl.deleteTexture(s.t);
     gl.deleteFramebuffer(s.b);
   };
+  const prints = new WeakMap();
   // a drawing from a canvas
   const show = (t, from, soft = false) => {
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, soft);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
+    const old = prints.get(t);
+    if (old && old.width === from.width && old.height === from.height)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, from);
+    else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
+      prints.set(t, { width: from.width, height: from.height });
+    }
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.generateMipmap(gl.TEXTURE_2D);
   };
@@ -125,5 +134,5 @@ function tools(gl) {
     soft = /swiftshader|llvmpipe|software|basic render/i.test(
       gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
     );
-  return { gl, soft, make, done, use, set, bind, draw, tex, mips, target, onto, drop, show };
+  return { gl, soft, make, use, set, bind, draw, tex, mips, target, onto, drop, show };
 }

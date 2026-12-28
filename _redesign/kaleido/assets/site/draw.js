@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two pictures for every frame: what lies in the cap, seen straight on, and then that picture seen down the mirrors. A little glow at the end.
 import { GEMS } from './cap/stones.js';
-import { SIDE } from './cap/bench.js';
 import { jewel } from './cap/fill.js';
 import { rot } from './cap/chamber.js';
 import { pinned, still } from './page.js';
@@ -52,7 +51,7 @@ export function drawing(w, P) {
         lean = o.set === 'foil' ? 0.9 : o.home || o.pic === 'arrow' ? 0 : 0.42;
       g.set(u, {
         ...base,
-        uUV: source === w.enamel ? [0, 0, 1, 1] : [...atlas.at[o.pic], 1 / SIDE, o.pic === 'mark' ? 2 : 1],
+        uUV: source === w.enamel ? [0, 0, 1, 1] : [...atlas.at[o.pic], atlas.tile, o.pic === 'mark' ? 2 : 1],
         uTurn: [Math.cos(-o.a), Math.sin(-o.a), Math.sin(o.tx || 0) * lean, Math.sin(o.ty || 0) * lean],
         uCol: o.col || [1, 1, 1],
         uHot: w.fuse > 0 && o.set === 'bomb' ? 0.7 + 0.5 * Math.sin(w.t * 47) : 0,

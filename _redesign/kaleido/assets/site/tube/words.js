@@ -94,7 +94,15 @@ export function wordsOf(w) {
         w.calm = [(a + c) / 2, (b + d) / 2, (c - a) / 2, (d - b) / 2];
         // a stop with blocks of its own to keep clear says which. The others are one block
         const blocks = $('[data-solid]', el).map((e) => here(e.getBoundingClientRect()));
-        if (blocks.length) w.boxes.push([a - 9, blocks[0][1] - 6, c + 9, blocks.at(-1)[3] + 6]);
+        // In landscape the hint moves to the left, above the last line.
+        // Keep both columns clear all the way down the glass.
+        if (blocks.length)
+          w.boxes.push([
+            a - 9,
+            Math.min(...blocks.map((b) => b[1])) - 6,
+            c + 9,
+            Math.max(...blocks.map((b) => b[3])) + 6,
+          ]);
         else w.boxes.push([a - 9, b - 2, c + 9, d + 9]);
       }
       w.homes = {};

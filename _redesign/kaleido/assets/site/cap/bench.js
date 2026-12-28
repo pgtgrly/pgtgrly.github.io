@@ -1,21 +1,19 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The bench. Anything that is not a cut stone is drawn as a flat shape and given a height, and is kept as a small picture of which way its
 // surface faces: one square of a big picture for the normal, the height and the cover, and the same square of a second one for colour and material.
+import { spare, band } from '../page.js';
 import { clamp, mix } from '../tools.js';
 
 export const M = { metal: 1, glass: 2, enamel: 3, foil: 4, cloth: 5, gloss: 6 };
-export const SIDE = 8,
-  CELL = 256; // 8 by 8 squares
+// The highest contrast details are the edges of a single cut. Extra
+// samples matter most on a large pane. Smaller pieces share a coarser map.
+export const CELL = spare || band ? 128 : 192;
 const FAR = 1e9;
-function edt(f, w, h) {
-  // exact squared distance to the nearest zero
-  const n = Math.max(w, h),
-    d = new Float32Array(n),
-    v = new Int32Array(n),
-    z = new Float32Array(n + 1),
-    g = new Float32Array(n);
-  const one = (get, set, m) => {
-    for (let i = 0; i < m; i++) g[i] = get(i);
+function edt(f, w, h, { v, z, g }) {
+  // Exact squared distance to the nearest zero. Walk rows and columns
+  // directly so the entire tile uses the same three scratch lines.
+  const one = (from, step, m) => {
+    for (let i = 0; i < m; i++) g[i] = f[from + i * step];
     let k = 0;
     v[0] = 0;
     z[0] = -FAR;
@@ -34,26 +32,11 @@ function edt(f, w, h) {
     k = 0;
     for (let q = 0; q < m; q++) {
       while (z[k + 1] < q) k++;
-      set(q, (q - v[k]) ** 2 + g[v[k]]);
+      f[from + q * step] = (q - v[k]) ** 2 + g[v[k]];
     }
   };
-  for (let x = 0; x < w; x++)
-    one(
-      (y) => f[y * w + x],
-      (y, a) => {
-        d[y] = a;
-        f[y * w + x] = a;
-      },
-      h,
-    );
-  for (let y = 0; y < h; y++)
-    one(
-      (x) => f[y * w + x],
-      (x, a) => {
-        f[y * w + x] = a;
-      },
-      w,
-    );
+  for (let x = 0; x < w; x++) one(x, w, h);
+  for (let y = 0; y < h; y++) one(y * w, 1, w);
   return f;
 }
 const cv = (w = CELL) => {
@@ -62,7 +45,8 @@ const cv = (w = CELL) => {
   return c.getContext('2d', { willReadFrequently: true });
 };
 export class Bench {
-  constructor() {
+  constructor(side = 1) {
+    this.side = side;
     // One tile at a time: the finished atlas lives on the card.
     const n = CELL * CELL;
     this.A = new Uint8Array(n * 4);
@@ -72,17 +56,22 @@ export class Bench {
     this.pen = cv();
     this.h = new Float32Array(n);
     this.d = new Float32Array(n);
+    this.edt = { v: new Int32Array(CELL), z: new Float32Array(CELL + 1), g: new Float32Array(CELL) };
+    this.fields = [
+      new Float32Array(n),
+      new Float32Array(n),
+      new Float32Array(n),
+      new Float32Array(n),
+      new Float32Array(n * 3),
+      new Uint8Array(n),
+    ];
   }
   // parts: [{ draw, h: (distance in, x, y) => height, mat, col }], painted one over another. Units: the square runs from -1 to 1
   make(name, parts) {
     const n = CELL,
-      H = new Float32Array(n * n),
-      nx = new Float32Array(n * n),
-      ny = new Float32Array(n * n),
-      al = new Float32Array(n * n),
-      rgb = new Float32Array(n * n * 3),
-      mt = new Uint8Array(n * n),
+      [H, nx, ny, al, rgb, mt] = this.fields,
       px = 2 / n;
+    for (const f of this.fields) f.fill(0);
     for (const p of parts) {
       const x = this.pen;
       x.save();
@@ -98,7 +87,7 @@ export class Bench {
         const a = m[i * 4 + 3] / 255;
         f[i] = a > 0.5 ? FAR : 0;
       }
-      edt(f, n, n);
+      edt(f, n, n, this.edt);
       const cut = p.inset || 0;
       if (cut)
         for (let i = 0; i < n * n; i++) m[i * 4 + 3] = clamp((Math.sqrt(f[i]) * px - cut) / px + 0.5) * 255;
@@ -106,10 +95,13 @@ export class Bench {
         c =
           p.paint &&
           (() => {
-            const y = cv();
+            const y = (this.paint ??= cv());
+            y.clearRect(0, 0, n, n);
+            y.save();
             y.translate(n / 2, n / 2);
             y.scale(n / 2, n / 2);
             p.paint(y);
+            y.restore();
             return y.getImageData(0, 0, n, n).data;
           })();
       for (let i = 0; i < n * n; i++) {
@@ -119,7 +111,8 @@ export class Bench {
       }
       if (p.soft)
         for (let k = 0; k < p.soft; k++) {
-          const q = h.slice();
+          const q = this.d;
+          q.set(h);
           for (let y = 1; y < n - 1; y++)
             for (let u = 1; u < n - 1; u++) {
               const i = y * n + u;
@@ -141,16 +134,18 @@ export class Bench {
           ny[i] = mix(ny[i], gy / L, k);
           H[i] = mix(H[i], h[i] + (p.up || 0), k);
           al[i] = al[i] + (1 - al[i]) * a;
-          const C =
-            c && c[i * 4 + 3] > 0
-              ? [c[i * 4] / 255, c[i * 4 + 1] / 255, c[i * 4 + 2] / 255]
-              : p.col || [1, 1, 1];
-          for (let j = 0; j < 3; j++) rgb[i * 3 + j] = mix(rgb[i * 3 + j], C[j], al[i] > a ? k : 1);
+          const painted = c && c[i * 4 + 3] > 0,
+            weight = al[i] > a ? k : 1;
+          for (let j = 0; j < 3; j++) {
+            const value = painted ? c[i * 4 + j] / 255 : (p.col?.[j] ?? 1);
+            rgb[i * 3 + j] = mix(rgb[i * 3 + j], value, weight);
+          }
           if (a > 0.45 && p.mat) mt[i] = p.mat;
           else if (!mt[i]) mt[i] = p.mat;
         }
     }
-    const k = this.n++;
+    const k = this.n++,
+      { side } = this;
     for (let y = 0; y < n; y++)
       for (let u = 0; u < n; u++) {
         const i = y * n + u,
@@ -164,7 +159,7 @@ export class Bench {
         this.B[o + 2] = clamp(rgb[i * 3 + 2]) * 255;
         this.B[o + 3] = mt[i] * 32;
       }
-    this.at[name] = [(k % SIDE) / SIDE, ((k / SIDE) | 0) / SIDE];
+    this.at[name] = [(k % side) / side, ((k / side) | 0) / side];
     return this;
   }
 }
