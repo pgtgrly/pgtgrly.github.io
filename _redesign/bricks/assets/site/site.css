@@ -622,14 +622,24 @@ html:not(.js) .inner .shelf {
   }
 }
 @media (max-aspect-ratio: 1/1) {
+  .js .leaf .apps .app h3 {
+    margin: 0;
+  }
+  .js .leaf .apps .app h3 a {
+    font:
+      700 1.18rem/1.16 Fredoka,
+      sans-serif;
+    padding-right: 1rem;
+  }
+  .js .leaf .apps .app h3 a,
   .js .leaf .go :is(a, button),
   .js .leaf .apps-nav button {
     display: inline-grid;
     align-content: center;
-    min-height: 52px;
+    min-height: 61px;
   }
   .js .leaf .apps {
-    --app-size: 3.4rem;
+    --app-size: 3.82rem;
   }
   .js .leaf .apps-nav {
     margin-top: 0.1rem;
