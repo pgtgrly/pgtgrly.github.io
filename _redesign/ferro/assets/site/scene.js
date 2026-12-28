@@ -1,12 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The drop of black liquid: the clock, and how the page keeps up with it.
+import { bookmark, readingApp } from './reader.js';
 import { whileVisible } from './visible.js';
 import { apps } from './apps.js';
 import { reshape } from './field.js';
 import { state } from './state.js';
 import { root, canvas, band, q, pin, still, acts, world } from './drop.js';
 import { G, P, liquid, spread, economical } from './stage.js';
-import { cam, see, fit } from './places.js';
+import { cam, see, fit, measure, readAt } from './places.js';
 import { m, pos, bang } from './hands.js';
 import { advance } from './step.js';
 import { render } from './draw.js';
@@ -35,7 +36,10 @@ const frame = (now) => {
 };
 const start = () => {
   if (!pin && G.busy(P)) return setTimeout(start, 40);
+  const restore = band || pin ? null : bookmark('.act');
+  if (!band) root.classList.add('js', 'lit');
   if (!fit()) return addEventListener('resize', start, { once: true });
+  restore?.((i, _element, control) => scrollTo({ top: readAt(i, control), behavior: 'instant' }));
   spread();
   if (!band) {
     reshape(G, apps.app, still);
@@ -50,13 +54,10 @@ const start = () => {
       }
     });
     acts.forEach((act, i) => {
-      const group = document.createElement('div');
-      group.className = 'inscription';
-      group.append(...act.querySelectorAll('.copy'));
-      act.append(group);
+      const group = act.querySelector('.inscription');
       group.addEventListener('focusin', (e) => {
         if (!pin && e.target.matches(':focus-visible') && state.here !== i) {
-          scrollTo({ top: state.tops[i], behavior: 'instant' });
+          scrollTo({ top: readAt(i, e.target), behavior: 'instant' });
           state.u = i;
           if (still) again();
         }
@@ -64,8 +65,13 @@ const start = () => {
     });
   }
   addEventListener('resize', () => {
+    const { tall, columns, here } = state;
     const r = fit();
     if (r === 2) {
+      if (!band && !pin && here >= 0 && (tall !== state.tall || columns !== state.columns)) {
+        const target = readingApp(false) ?? document.activeElement;
+        scrollTo({ top: readAt(here, acts[here]?.contains(target) ? target : null), behavior: 'instant' });
+      }
       state.here = -1;
       const f = liquid.fill;
       advance(0.016);
@@ -73,11 +79,13 @@ const start = () => {
     }
     if (still && r) again(true);
   });
-  canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
-  document.fonts?.ready.then(() => {
-    for (const c of document.querySelectorAll('.copy')) c.style.setProperty('--h', c.offsetHeight + 'px');
-    state.tops = acts.map((a) => a.getBoundingClientRect().top + scrollY);
-  });
+  canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit', 'js'));
+  if (!band) {
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(measure);
+      for (const act of acts) observer.observe(act.querySelector('.inscription'));
+    } else document.fonts?.ready.then(measure);
+  }
   Object.assign(world, { advance, liquid, cam, pos, m, bang, live: 0, see: (p) => see(cam, p) });
   Object.defineProperty(world, 'state', {
     get() {
