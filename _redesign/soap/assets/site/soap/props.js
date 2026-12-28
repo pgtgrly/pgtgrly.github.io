@@ -5,7 +5,7 @@ import { paint, at, join, ball, box, blob } from '../kit/geo.js';
 import { smin } from '../kit/shape.js';
 import { bomb, BRAND } from '../kit/studio.js';
 import { solid } from './optics.js';
-import { tiles as spelt } from '../words.js';
+import { tiles as spelt } from '../speller.js';
 import { body as words, font, loaded } from '../faces.js';
 await loaded;
 

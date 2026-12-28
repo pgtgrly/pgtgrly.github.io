@@ -21,7 +21,7 @@ export const WIDE = [
 export const TALL = [
   [0, 1560, 2380, 0, -4, 44],
   [-768, 1643, 2878, 109, -22, 44],
-  [1214, 1050, 2420, 0, -8, 44],
+  [1214, 1050, 2420, 0, -8.8, 44],
   [3850, 1072, 2523, 0, -8, 44],
   [4297, 1172, 703, -129, -6, 46],
   [4571, 1081, 300, -90, -5, 56],
@@ -161,11 +161,12 @@ export function size() {
   it.H = innerHeight;
   if (!it.W || !it.H) return false;
   let k = Math.min(devicePixelRatio || 1, it.W < 720 ? 2 : 1.6);
-  if (it.W * it.H * k * k > 2.6e6) k = Math.sqrt(2.6e6 / it.W / it.H);
+  const area = it.W < 720 || matchMedia('(pointer: coarse)').matches ? 1.9e6 : 2.55e6;
+  if (it.W * it.H * k * k > area) k = Math.sqrt(area / it.W / it.H);
   k *= it.scale;
   const w = Math.round(it.W * k),
     h = Math.round(it.H * k);
-  r.setSize(w, h, false);
+  if (r.domElement.width !== w || r.domElement.height !== h) r.setSize(w, h, false);
   cam.aspect = it.W / it.H;
   lens.size(w, h);
   measure();
@@ -176,7 +177,7 @@ export function layout() {
     h = innerHeight;
   root.classList.toggle('low', tall() ? h < 780 || w < 372 : h < 560 || (h < 624 && w < 1120));
   if (!size()) return;
-  if (!it.N || it.N.small !== tall() || Math.abs(it.N.asp - cam.aspect) > 0.02) name();
+  name();
 }
 export function opening() {
   const F = (x, y, z, R, o) => foam.add(x, y, z, R, { life: 16 + any() * 26, ...o });

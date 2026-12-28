@@ -22,12 +22,12 @@ export const flat = (frag, u) =>
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: 'varying vec2 v;' + frag,
   });
-const target = (w, h, near) =>
+const target = (w, h, format = T.RedFormat) =>
   new T.WebGLRenderTarget(w, h, {
     type: T.HalfFloatType,
-    format: T.RGBAFormat,
-    minFilter: near ? T.NearestFilter : T.LinearFilter,
-    magFilter: near ? T.NearestFilter : T.LinearFilter,
+    format,
+    minFilter: T.LinearFilter,
+    magFilter: T.LinearFilter,
     depthBuffer: false,
     wrapS: T.ClampToEdgeWrapping,
     wrapT: T.ClampToEdgeWrapping,
@@ -42,10 +42,11 @@ export class Flow {
       tex = () => ({ value: null }),
       blank = new T.DataTexture(new Float32Array([-99, 0, 0.5, 0]), 1, 1, T.RGBAFormat, T.FloatType);
     blank.needsUpdate = true;
-    this.V = two();
+    // Velocity and skin displacement each need two half-floats. The other fields are scalar.
+    this.V = two(T.RGFormat);
     this.H = two();
     this.P = two();
-    this.M = two();
+    this.M = bulge ? two(T.RGFormat) : [];
     this.D = target(w, h);
     const S = { value: shape || blank };
     this.u = {
@@ -113,7 +114,7 @@ gl_FragColor=vec4(clamp(h.r,.004,1.5),h.gba);}`);
     dt = Math.min(dt, 0.034);
     u.dt.value = dt;
     u.t.value += dt;
-    for (const k of 'VHPM') u[k].value = this[k][0].texture;
+    for (const k of this.bulge ? 'VHPM' : 'VHP') u[k].value = this[k][0].texture;
     this.turn('V', this.mV);
     this.turn('D', this.mD, this.D);
     u.D.value = this.D.texture;
@@ -130,6 +131,11 @@ gl_FragColor=vec4(clamp(h.r,.004,1.5),h.gba);}`);
       this.seeding = false;
       u.fresh.value.fill(0);
     }
+  }
+  dispose() {
+    for (const surface of [...this.V, ...this.H, ...this.P, ...this.M, this.D]) surface.dispose();
+    this.u.S.value.dispose();
+    for (const pass of [this.mV, this.mD, this.mP, this.mG, this.mH, this.mM]) pass.dispose();
   }
   get thick() {
     return this.H[0].texture;

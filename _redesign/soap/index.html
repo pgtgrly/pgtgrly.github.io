@@ -26,11 +26,11 @@ layout: null
       <p class="go js-only"><button type="button" data-do="pull" aria-pressed="false">Pull the rings</button></p></div>
   </section>
   <section class="stop east studio" aria-labelledby="h-studio">
-    <div class="copy"><img class="mark" src="/assets/site/studio-mark.svg" width="150" height="150" alt="">
+    <div class="copy"><img data-speller class="mark" src="/assets/site/studio-mark.svg" width="150" height="150" alt="">
       <h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " <br>" }}</p>
-      <p>{{ t.studio.about }} {{ cast_line }}</p>
-      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="bomb">Set it off</button></p>
+      <p class="about">{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if spell_later %}<button type="button" class="js-only" data-do="bomb" data-speller>Set it off</button>{% endif %}</p>
 {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
       {% if game.text %}      <p class="more">{{ game.text }}</p>
