@@ -24,7 +24,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const frozen = query.has('still');
 let pinned = query.has('u') ? Number(query.get('u')) : null;
 const calm = () => reduce.matches || frozen;
-const small = Math.min(innerWidth, innerHeight) < 600;
+const small = lowPower || Math.min(innerWidth, innerHeight) < 600;
 const IDLE = 7; // seconds without a move until the flame burns low
 const smooth = (a, b, v) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -97,7 +97,7 @@ function enter(i) {
     rooms[now].group.visible = false;
     rooms[now].leave?.({ torch, light });
   }
-  keepRooms(i, now);
+  keepRooms(i, lowPower ? i : now);
   const r = room(i);
   r.group.visible = true;
   now = i;
@@ -254,7 +254,11 @@ function tidy(dt) {
   if (idle < 0.5) return;
   idle = 0;
   if (sharpen(now, true)) return;
-  const next = [now + 1, now - 1].find((k) => k >= 0 && k < ROOMS.length && !rooms[k]);
+  // Give small machines one low-resolution corridor ahead. Retain the
+  // coarse carvings already in the rooms behind the visitor.
+  const next = (lowPower ? [now + 1] : [now + 1, now - 1]).find(
+    (k) => k >= 0 && k < ROOMS.length && !rooms[k],
+  );
   if (next === undefined) idle = -1e9;
   else {
     room(next);

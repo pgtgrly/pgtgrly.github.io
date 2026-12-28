@@ -200,6 +200,7 @@ gl_FragColor=vec4(sqrt(clamp(c,0.,1.)),leaf);}`,
 
 /* A wall is worked twice: roughly and at once, so there is something to see, then again in full when there is a quiet moment.
    draw(scale) gives a Wall. first, full: pixels to the metre. What comes back stays the same object; the pictures in it get better. */
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 const waiting = [];
 const walls = new Map();
 function release(pic) {
@@ -242,9 +243,11 @@ export function sheet(look, draw, how = {}, { first = 90, full = 260, room = 0, 
   };
   const job = { out, now, room, shared };
   walls.set(out, job);
-  const cap = Math.min(innerWidth, innerHeight) < 600 ? 940000 : 1880000;
+  // Shape and colour together cost sixteen bytes per pixel including
+  // their mipmaps. On small GPUs a finished pair fits within 8 MiB.
+  const cap = lowPower ? 5e5 : Math.min(innerWidth, innerHeight) < 600 ? 940000 : 1880000;
   const detail = Math.min(full, Math.floor(Math.sqrt(cap / (out.w * out.h))));
-  if (detail <= first) return out;
+  if (detail <= first || (lowPower && detail < first * 1.21)) return out;
   job.go = () => {
     const better = make(detail);
     // Common stone spans the walk. Don't keep two copies of little
