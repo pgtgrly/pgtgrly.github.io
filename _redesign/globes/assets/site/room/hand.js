@@ -31,7 +31,11 @@ export class Hand {
     return !!this.it;
   }
   shake(force) {
-    this.it.globe.spin = force * 1.4;
+    if (this.w.still) {
+      const globe = this.it.globe;
+      globe.turn = globe.turn > 0 ? -0.48 : 0.48;
+      globe.spin = 0;
+    } else this.it.globe.spin = force * 1.4;
     this.it.globe.shake(force);
     noise('shake');
   }
@@ -44,9 +48,9 @@ export class Hand {
     this.far = from ? 2.2 : 7.5; // between the shelves there is less room
     const globe = new Globe(recipe(name), {
       seed: seed(name) % 997,
-      size: this.w.soft ? 256 : this.w.phone ? 320 : 512,
+      size: this.w.spare ? 192 : this.w.soft ? 256 : this.w.phone ? 320 : 512,
     });
-    globe.turn = 0.9;
+    globe.turn = this.w.still ? 0 : 0.9;
     globe.lit = 0;
     const home = from ?? this.spot(i);
     if (!from) this.empty(i, true);
@@ -156,7 +160,7 @@ export class Hand {
     if (this.it) {
       const g = this.it.globe;
       g.spin *= Math.exp(-dt * 1.6);
-      g.turn += (Math.round(g.turn / 6.2832) * 6.2832 - g.turn) * Math.min(1, dt * 0.35);
+      if (!w.still) g.turn += (Math.round(g.turn / 6.2832) * 6.2832 - g.turn) * Math.min(1, dt * 0.35);
       move(this.it, 1);
     }
     if (this.going.length) {

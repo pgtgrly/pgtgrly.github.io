@@ -73,7 +73,8 @@ function talks(w, M) {
 }
 
 function* build(w) {
-  const M = materials(w.look, w.phone);
+  w.spare = document.documentElement.hasAttribute('data-low-power');
+  const M = yield* materials(w.look, w.phone, w.spare);
   yield;
   house(w, M);
   w.scene.add(drawers(M, w.rand));
@@ -127,6 +128,7 @@ start({
   far: 160,
   seed: 5,
   sway: 0,
+  settle: 6,
   place,
   unfold,
   page: pageFor,

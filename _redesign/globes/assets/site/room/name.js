@@ -23,8 +23,8 @@ export function spread(strokes, n, holes) {
     let d = Infinity;
     for (let k = 0; k < n; k++)
       if (k !== i) {
-        const [x, y] = at[k];
-        d = Math.min(d, (a - x) ** 2 + (b - y) ** 2);
+        const p = at[k];
+        d = Math.min(d, (a - p[0]) ** 2 + (b - p[1]) ** 2);
       }
     return Math.sqrt(d) / 2;
   });
@@ -124,7 +124,7 @@ export function nameOnTheWall(w, M, name, n, notches) {
     pipe(
       s.map(([x, y]) => V(x, y + mid, 0.42)),
       0.17,
-      10,
+      w.spare ? 6 : w.phone ? 8 : 10,
       Math.max(6, s.length * 3),
     ),
   );
@@ -132,12 +132,35 @@ export function nameOnTheWall(w, M, name, n, notches) {
   places.forEach(([x, y], i) => {
     const r = size[i];
     clips.push(
-      paint(at(new T.TorusGeometry(r * 0.62, 0.05, 8, 22), x, y + mid, 0.62), '#c9963a', 0.3, 1),
-      paint(at(can(r * 0.5, r * 0.6, 0.2, 18), x, y + mid, 0.52, Math.PI / 2), '#a8762c', 0.36, 1),
+      paint(
+        at(
+          new T.TorusGeometry(
+            r * 0.62,
+            0.05,
+            w.spare ? 5 : w.phone ? 6 : 8,
+            w.spare ? 12 : w.phone ? 16 : 22,
+          ),
+          x,
+          y + mid,
+          0.62,
+        ),
+        '#c9963a',
+        0.3,
+        1,
+      ),
+      paint(
+        at(can(r * 0.5, r * 0.6, 0.2, w.spare ? 10 : w.phone ? 14 : 18), x, y + mid, 0.52, Math.PI / 2),
+        '#a8762c',
+        0.36,
+        1,
+      ),
     );
   });
   const g = new T.Group();
-  g.add(mesh(paint(join(copper), '#b8623a', 0.3, 1), M.copper), mesh(join(clips), M.small));
+  g.add(
+    mesh(paint(join(copper), '#b8623a', 0.3, 1), M.copper),
+    mesh(join(clips), M.small, { cast: !w.spare }),
+  );
   w.scene.add(g);
   return {
     group: g,

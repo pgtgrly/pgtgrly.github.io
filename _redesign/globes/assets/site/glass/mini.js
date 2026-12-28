@@ -124,7 +124,10 @@ export class Mini {
     this.group = new T.Group();
     this.group.add(this.solid);
     if (w.n) this.group.add((this.flakes = this.fall(w, top, ink, place, seed)));
-    for (const o of this.group.children) o.frustumCulled = false;
+    // Each vertex is bent within the globe. Give the flakes the same
+    // conservative sphere as the carving, so the camera can omit whole
+    // globes beyond the frame, including in the room inside the last one.
+    if (this.flakes) this.flakes.geometry.boundingSphere = new T.Sphere(new T.Vector3(), 1.04);
     this.twist = [99, 1, 0]; // seconds since it was shaken, how hard, how far the water has turned
   }
 

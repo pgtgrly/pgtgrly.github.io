@@ -96,7 +96,7 @@ export class Table {
       const words = spelling(app);
       const look = (burst, winter) =>
         forApp(app, i, words, !app || words.before ? [] : loops(app, 2.3), burst, winter);
-      const g = new Globe(look(false), { seed: 20 + i, size: this.w.phone ? 256 : 384 });
+      const g = new Globe(look(false), { seed: 20 + i, size: this.w.spare ? 192 : this.w.phone ? 256 : 384 });
       const f = (this.globes[i] = { g, look, app, first: g.mini });
       this.w.scene.add(g.group);
       yield;

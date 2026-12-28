@@ -202,7 +202,7 @@ button:not(.apps-nav button, .exits button):active,
 .in:active {
   transform: translateY(1px);
 }
-html:not(.lit) .live {
+html:not(.lit) .front .text .live {
   display: none;
 }
 
@@ -347,6 +347,10 @@ html:not(.lit) .live {
 @media (max-height: 480px) and (min-aspect-ratio: 9 / 10) {
   .lit .s-name .aside {
     display: none;
+  }
+  .lit .front .s-name .own {
+    flex: none;
+    min-width: max-content;
   }
   .lit .text {
     font-size: 1rem;
