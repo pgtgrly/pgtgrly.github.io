@@ -75,12 +75,16 @@ main:focus {
 
 /* one sheet for each section, all in the same place; the page behind is only there to be scrolled */
 .js main > section {
-  height: 170svh;
+  height: calc(170svh + var(--spill, 0px));
 }
 .js main > section:last-of-type {
   height: 100svh;
 }
-.js main > section > * {
+.passage {
+  display: contents;
+}
+.js main > section > :not(.passage),
+.js main > section > .passage > * {
   position: fixed;
   z-index: 2;
 }
@@ -277,16 +281,16 @@ main:focus {
 .js .snow .lede {
   margin: 0.3em 0 0.45em;
 }
-.js .s-job > h2 {
+.js .s-job > .passage > h2 {
   left: 55vw;
   top: 13svh;
 }
-.js .s-job > p {
+.js .s-job > .passage > p {
   left: 55vw;
   top: 23svh;
   width: 38vw;
 }
-.js .s-job > ul {
+.js .s-job > .passage > ul {
   left: 55vw;
   top: 37svh;
   width: 39vw;
@@ -297,11 +301,11 @@ main:focus {
 .js .s-job .small {
   display: block;
 }
-.js .s-posts > h2 {
+.js .s-posts > .passage > h2 {
   left: 6vw;
   top: 13svh;
 }
-.js .s-posts > ul {
+.js .s-posts > .passage > ul {
   left: 6vw;
   top: 25svh;
   width: 45vw;
@@ -417,30 +421,30 @@ main:focus {
 .js.tall .snow button {
   white-space: nowrap;
 }
-.js.tall .s-job > :is(h2, p, ul) {
+.js.tall .s-job > .passage > :is(h2, p, ul) {
   left: 6vw;
   width: 88vw;
 }
-.js.tall .s-job > h2 {
+.js.tall .s-job > .passage > h2 {
   top: 8.5svh;
 }
-.js.tall .s-job > p {
+.js.tall .s-job > .passage > p {
   top: 15svh;
 }
-.js.tall .s-job > ul {
+.js.tall .s-job > .passage > ul {
   top: 27svh;
 }
 .js.tall .s-job li + li {
   margin-top: 0.55em;
 }
-.js.tall .s-posts > :is(h2, ul) {
+.js.tall .s-posts > .passage > :is(h2, ul) {
   left: 6vw;
   width: 88vw;
 }
-.js.tall .s-posts > h2 {
+.js.tall .s-posts > .passage > h2 {
   top: 8.5svh;
 }
-.js.tall .s-posts > ul {
+.js.tall .s-posts > .passage > ul {
   top: 15.5svh;
 }
 .js.tall .s-posts li + li {
@@ -679,6 +683,183 @@ html:not(.js) .snow {
 .js main > section:not(.here) :is(.apps-nav, .apps-nav button) {
   pointer-events: none;
 }
+/* A longer inscription keeps the same size by unrolling along a strip
+   of paper. Leave the red sun, the actors and the pond on the open side. */
+.js.column {
+  overflow-anchor: none;
+}
+.js.column .front .passage {
+  position: fixed;
+  inset: 4svh auto 4svh 2.6vw;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow: clip;
+  width: min(48vw, 31rem);
+  background: #f8f6eef4;
+  border-radius: 1.5% 3% 1% 2% / 2% 1% 3% 2%;
+  padding: clamp(0.75rem, 2.2vw, 1.4rem);
+  opacity: 0;
+  user-select: none;
+  color: #19171c;
+  font-size: clamp(1rem, 1.9vw, 1.18rem);
+  line-height: 1.37;
+  overflow-wrap: anywhere;
+}
+.js.column .front .s-job .passage {
+  left: auto;
+  right: 3.5vw;
+  width: min(47vw, 30rem);
+}
+.js.column main > section > .passage > :not(.vh) {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: 100%;
+  translate: 0 var(--lift, 0px);
+}
+.js.column .front .here .passage {
+  opacity: 1;
+  pointer-events: auto;
+  user-select: text;
+}
+.js.column .front .here .passage .pr {
+  color: inherit;
+}
+.js.column .front .here .passage a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #9c200f;
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
+}
+.js.column .front .passage h2 {
+  font-size: 1.8em;
+  white-space: normal;
+}
+.js.column .s-job h2,
+.js.column .front .passage ul {
+  margin-bottom: 0.7em;
+}
+.js.column .front .passage ul {
+  margin-top: 0.58em;
+}
+.js.column .front .passage li + li {
+  margin-top: 0.65em;
+}
+.js.column .front .passage .small {
+  display: block;
+  font-size: 0.95em;
+  line-height: 1.25;
+}
+.js.column .front .s-studio .passage {
+  width: min(52vw, 29rem);
+  left: 1.6vw;
+  padding: 0;
+  background: transparent;
+}
+.js.column .front .passage .night,
+.js.column .front .passage .snow {
+  padding: 0.88em;
+  background: #f8f6eeed;
+}
+.js.column .front .passage .night {
+  background: #183079df;
+  color: #fffdf4;
+  border-radius: 2px 4px 48% 53% / 2px 4px 12px 9px;
+  padding-bottom: 1rem;
+}
+.js.column .front .s-studio .passage h2 {
+  font-size: 1.41em;
+}
+.js.column .front .passage .night p:not(.lede, .row) {
+  width: auto;
+  max-width: none;
+}
+.js.column .front .here .night a {
+  color: #fffdf4;
+}
+.js.column .front .passage .snow .apps-nav {
+  gap: 0;
+}
+.js.column .front .passage .snow {
+  margin-top: 0.36rem;
+  padding-inline: 0.77rem 0.56rem;
+  border-radius: 38% 65% 3% 1% / 4px 8px 4px 2px;
+}
+.js.column .front .passage .snow h3 {
+  font-size: 1.4em;
+}
+.js.column .front .passage .row {
+  margin-top: 0.5em;
+  gap: 0.4em 0.65em;
+}
+.js.column .front .passage .row button {
+  color: #9c200f;
+  border: 1.5px solid currentColor;
+  border-radius: 52% 56% 46% 48% /51% 48% 55% 50%;
+  padding: 0.3em 0.58em;
+}
+.js.column .front .passage .night .row button {
+  color: #fffdf4;
+}
+.js.column.tall .front .passage,
+.js.column.tall .front .s-job .passage,
+.js.column.tall .front .s-studio .passage {
+  inset: auto 4vw 2svh;
+  width: auto;
+  height: 60svh;
+}
+.js.column.tall .front .s-studio .passage {
+  top: 3svh;
+  bottom: auto;
+  height: 67svh;
+}
+.js.column.tall .front .s-posts .passage {
+  top: 4svh;
+  bottom: auto;
+}
+@media (min-width: 32rem) and (max-height: 47rem) and (min-aspect-ratio: 95/100) {
+  :root {
+    --exits-top: 3px;
+    --exits-side: 13px;
+    --exits-chip: #f5f2e8e6;
+  }
+  .front .top,
+  .js.column .front .top {
+    left: 12px;
+    right: auto;
+    font-size: 1rem;
+    padding: 3px 0 0;
+    gap: 0.84rem;
+    background: #f5f2e8e6;
+  }
+  .front .top a {
+    padding: 0.08em 0.27em;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .front .top a:last-child span:first-child {
+    display: none;
+  }
+  .front .top a:last-child .brief {
+    display: inline;
+  }
+}
+.front .top .brief {
+  display: none;
+}
+html:not(.js) .front :is(.top, .links, .snow, .night) a {
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.js) .front .links a {
+  min-width: 44px;
+}
+
 /* On plain paper each title still carries its own picture. */
 .app h3 .impression {
   display: none;

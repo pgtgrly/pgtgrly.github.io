@@ -12,6 +12,8 @@ import { makeStudio } from './studio.js';
 import { makeHand } from './hand.js';
 await loaded;
 
+import { bookmark, readingApp } from './reader.js';
+import { passages } from './paper.js';
 const STUDIO = 2; // which of the sheets is the studio's
 // how many dots to paint: a machine that can't keep up goes on to the next
 const CAPS = [2.6e6, 1.7e6, 1.0e6, 0.62e6, 0.36e6];
@@ -47,7 +49,10 @@ export async function start(fonts) {
     VH = 0; // how high the window is, without the bars a phone slides in and out
   // Leave the name on dry paper until the water is ready to carry it.
   await Promise.all([fonts, w.prepare()]);
+  const restore = band ? null : bookmark('main > section');
+  if (!band) root.classList.add('js');
   secs.forEach(wrap);
+  const paper = passages(secs);
   const noise = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what })); // sound/along.js plays it
   const studio = band ? null : makeStudio(w, picture, noise);
   const SCENES = band ? [strip()] : [nameSheet, bioSheet, studio.sheet, jobSheet, postsSheet, endSheet];
@@ -67,7 +72,10 @@ export async function start(fonts) {
         was = page.mood;
       page.mood = m;
       const sc = SCENES[i],
-        tx = secs[i] ? write((sc.runs ?? runs)(secs[i]), S, B, picture()) : [];
+        tx =
+          secs[i] && !(page.column && secs[i].querySelector('.passage'))
+            ? write((sc.runs ?? runs)(secs[i]), S, B, picture())
+            : [];
       for (const p of B.parts) p.add = 2;
       const sheets = sc.build(M, S, B);
       page.mood = was;
@@ -133,7 +141,8 @@ export async function start(fonts) {
         st = stopsNow;
       let i = 0;
       while (i < N - 2 && y >= st[i + 1]) i++;
-      return clamp(i + (y - st[i]) / Math.max(1, st[i + 1] - st[i]), 0, N - 1);
+      const from = st[i] + paper.length[i];
+      return clamp(i + Math.max(0, y - from) / Math.max(1, st[i + 1] - from), 0, N - 1);
     };
   let stopsNow = [0];
   const fit = () => {
@@ -153,14 +162,23 @@ export async function start(fonts) {
     for (const old of cache.values()) forget(old);
     cache.clear();
     if (!band) {
+      page.column = page.tall ? cw < 350 || VH < 728 : cw < 950 || VH < 768;
+      root.classList.toggle('column', page.column);
       studio.snug();
+      paper.layout(page.column);
       stopsNow = stops();
+      paper.update(stopsNow);
       here.now = null;
       if (flight) land();
     }
     return true;
   };
-  const protect = () => w.protect($$('.here .pr:not(.big1)').flatMap((e) => [...e.getClientRects()]));
+  const protect = () =>
+    w.protect(
+      page.column && $('.here .passage')
+        ? []
+        : $$('.here .pr:not(.big1)').flatMap((e) => [...e.getClientRects()]),
+    );
   const here = (i) => {
     if (here.now === i) return;
     here.now = i;
@@ -338,6 +356,7 @@ export async function start(fonts) {
   };
 
   // ---- tap a sheet or a button
+  const go = (i, target) => scrollTo({ top: paper.read(i, target), behavior: 'instant' });
   if (!band) {
     makeHand(cv, {
       water: w,
@@ -364,13 +383,20 @@ export async function start(fonts) {
         fall.length = 0;
         w.blot();
       }
+      if (page.column) {
+        paper.layout(true, STUDIO);
+        stopsNow = stops();
+        paper.update(stopsNow);
+        if (here.now === STUDIO && secs[STUDIO].contains(document.activeElement))
+          go(STUDIO, document.activeElement);
+      }
       if (here.now === STUDIO) protect();
       if (page.still) dirty = 0;
     };
-    const go = (i) => scrollTo({ top: stopsNow[i], behavior: 'instant' });
     document.addEventListener('focusin', (e) => {
       const i = secs.indexOf(e.target.closest('main > section'));
-      if (i >= 0 && Math.round(pin ?? want) !== i && e.target.matches(':focus-visible')) go(i);
+      if (i >= 0 && (paper.length[i] || Math.round(pin ?? want) !== i) && e.target.matches(':focus-visible'))
+        go(i, e.target);
     });
     $('.skip').addEventListener('click', (e) => {
       e.preventDefault();
@@ -399,7 +425,9 @@ export async function start(fonts) {
   const busy = () => !document.hidden && seen;
   const loop = (now) => {
     raf = 0;
-    if (!busy()) return;
+    // A frame queued before a rotation must not interpret the browser's
+    // newly clamped offset against the old sheet lengths.
+    if (!busy() || turn) return;
     const gap = Math.max(0, now - was);
     was = now;
     if (gap < 1500 || soft) {
@@ -435,22 +463,47 @@ export async function start(fonts) {
       was = performance.now();
       next();
     }).observe(cv);
-  let rz = 0;
-  new ResizeObserver(() => {
-    cancelAnimationFrame(rz);
-    rz = requestAnimationFrame(() => {
-      const a = page.W,
-        b = page.H;
-      if (cv.clientWidth === a && Math.abs(cv.clientHeight - b) < 2) {
-        VH = innerHeight;
-        if (!band) stopsNow = stops();
+  let turn;
+  if (!band && !pinned)
+    addEventListener('resize', () => {
+      if (cv.clientWidth === page.W) {
+        if (turn) {
+          turn = null;
+          next();
+        }
         return;
       }
-      if (fit()) {
-        advance(0.001);
-        draw(0.001);
-      }
+      turn ??= {
+        at: here.now >= 0 && here.now != null ? here.now : Math.round(pos),
+        control: readingApp(false) ?? document.activeElement,
+      };
     });
+  // ResizeObserver already runs immediately before paint. Carry the
+  // existing sheet through in that frame, including its paper caption.
+  new ResizeObserver(() => {
+    const reading = turn;
+    turn = null;
+    const a = page.W,
+      b = page.H;
+    if (cv.clientWidth === a && Math.abs(cv.clientHeight - b) < 2) {
+      VH = innerHeight;
+      if (!band) {
+        if (page.column) paper.layout(true);
+        stopsNow = stops();
+        paper.update(stopsNow);
+      }
+      return;
+    }
+    if (fit()) {
+      if (!band && !pinned) {
+        pos = reading?.at ?? Math.round(pos);
+        go(pos, reading?.control ?? readingApp(false) ?? document.activeElement);
+        if (page.column) paper.lift();
+      }
+      advance(0.001);
+      draw(0.001);
+      next();
+    }
   }).observe(cv);
   cv.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
@@ -458,7 +511,14 @@ export async function start(fonts) {
     raf = 1;
     root.classList.remove('js', 'lit');
   });
-  addEventListener('scroll', wake, { passive: true });
+  addEventListener(
+    'scroll',
+    () => {
+      if (page.column) paper.lift();
+      wake();
+    },
+    { passive: true },
+  );
   if (!fit())
     await new Promise((r) => {
       const t = setInterval(() => {
@@ -468,6 +528,8 @@ export async function start(fonts) {
         }
       }, 200);
     });
+  restore?.((i, _el, target) => go(i, target));
+  if (page.column) paper.lift();
   theme();
   pos = pin ?? Math.round(scrollU());
 
