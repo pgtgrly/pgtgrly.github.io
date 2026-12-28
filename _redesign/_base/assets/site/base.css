@@ -377,8 +377,15 @@ a {
    colours take precedence over those rules, which load after this file. */
 @media (forced-colors: active) {
   .apps > .apps-nav > button {
+    /* Keep the icon visible through Chromium's touch highlight as well. */
+    forced-color-adjust: none !important;
+    -webkit-tap-highlight-color: transparent !important;
     color: ButtonText !important;
     background: ButtonFace !important;
+  }
+  .apps > .apps-nav > button:focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: -3px !important;
   }
   .apps > .apps-nav > .dot::before,
   .apps > .apps-nav svg {

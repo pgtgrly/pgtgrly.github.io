@@ -370,6 +370,13 @@ try {
         bookmark('.apps')((i, section, control) => {
           reached.push(i === 0 && section === box && control === next);
         });
+        const safe = bookmark('.apps', (control) => ({
+          bottom: innerHeight - 90,
+          group: control.closest('.apps-nav'),
+        }));
+        box.style.paddingTop = '1600px';
+        safe();
+        reached.push(next.getBoundingClientRect().bottom <= innerHeight - 89);
         const again = bookmark('.apps');
         dispatchEvent(new Event('wheel'));
         const y = scrollY;
@@ -377,7 +384,7 @@ try {
         again();
         return [...reached, scrollY === y];
       }, keyboard),
-      [true, true, true, true],
+      [true, true, true, true, true],
       'Keep an early choice in view while respecting a later scroll',
     );
   }

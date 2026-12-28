@@ -11,7 +11,7 @@ function readingApp() {
 
 // Before a flat page becomes a scene, remember the section nearest the upper third of the window.
 // Restore once after measuring the new layout. A scene with fixed labels supplies its own scroll map.
-export function bookmark(selector = '.stop') {
+export function bookmark(selector = '.stop', bounds) {
   if (scrollY < 2 || new URLSearchParams(location.search).has('u')) return () => {};
   const stops = [...document.querySelectorAll(selector)];
   const line = innerHeight / 3;
@@ -47,18 +47,27 @@ export function bookmark(selector = '.stop') {
       // control within reach. On short screens move only as far as needed.
       const r = control.getBoundingClientRect();
       if (r.width && r.height) {
+        // Some scenes cover the foot of the page with a fixed control.
+        const { top: first = 8, bottom: last = innerHeight - 8, group } = bounds?.(control) ?? {};
         let { top, bottom } = r;
         if (includeLink && link.isConnected) {
           const l = link.getBoundingClientRect();
           const start = Math.min(top, l.top);
           const end = Math.max(bottom, l.bottom);
-          if (l.height && end - start <= innerHeight - 16) {
+          if (l.height && end - start <= last - first) {
             top = start;
             bottom = end;
           }
         }
-        const above = scrollY + top - 8;
-        const below = scrollY + bottom + 8 - innerHeight;
+        if (group?.contains(control)) {
+          const g = group.getBoundingClientRect();
+          if (g.height && g.height <= last - first) {
+            top = g.top;
+            bottom = g.bottom;
+          }
+        }
+        const above = scrollY + top - first;
+        const below = scrollY + bottom - last;
         target = Math.min(above, Math.max(below, target));
       }
     }
