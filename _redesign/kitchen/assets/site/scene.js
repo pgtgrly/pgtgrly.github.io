@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A kitchen seen from right above, from breakfast to the washing up. The page scrolls as usual; the lens goes with it.
 import words from './words.js';
+import { whileVisible } from './visible.js';
 import { apps } from './apps.js';
 import {
   open,
@@ -1103,12 +1104,7 @@ if (pin !== null) {
   let rest = false;
   compiled(frame).then(() => (rest = true));
   const loop = (t) => {
-    if (dead) return;
-    requestAnimationFrame(loop);
-    if (document.hidden) {
-      then = last_ = t;
-      return;
-    }
+    if (dead) return false;
     const gap = t - last_;
     last_ = t;
     if (gap < 1500) {
@@ -1135,5 +1131,9 @@ if (pin !== null) {
     if (rest) ahead();
     draw();
   };
-  requestAnimationFrame(loop);
+  whileVisible(loop, {
+    resume(t) {
+      then = last_ = t;
+    },
+  });
 }

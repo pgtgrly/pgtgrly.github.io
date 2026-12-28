@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { output } from '../sound/page.js';
 // Everything you hear is made here: filtered noise for fat, gas and cloth, a few bent sines for metal and wood.
 export function sounds() {
   let c,
@@ -63,7 +64,7 @@ export function sounds() {
     toggle() {
       on = !on;
       if (on && !c) {
-        c = new (window.AudioContext || window.webkitAudioContext)();
+        c = output();
         out = c.createGain();
         out.gain.value = 0;
         out.connect(c.destination);
@@ -76,7 +77,7 @@ export function sounds() {
         simmer = loop('lowpass', 240, 2);
       }
       if (c) {
-        c.resume();
+        if (on && !document.hidden) c.resume();
         out.gain.setTargetAtTime(on ? 0.55 : 0, c.currentTime, 0.08);
       }
       return on;
