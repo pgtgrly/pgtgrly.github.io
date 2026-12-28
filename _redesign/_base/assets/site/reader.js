@@ -1,4 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// The selector works while fonts and illustrations are still in flight.
+// On a touch device the last button need not have received focus.
+function readingApp() {
+  const focused = document.activeElement?.closest('.apps-nav button, .app[data-on] a');
+  const next = focused || document.querySelector('html[data-other-app] .apps-nav [data-step="1"]');
+  if (!next) return;
+  const r = next.getBoundingClientRect();
+  if (r.width && r.height && r.top + r.height / 2 > 0 && r.top + r.height / 2 < innerHeight) return next;
+}
+
 // Before a flat page becomes a scene, remember the section nearest the upper third of the window.
 // Restore once after measuring the new layout. A scene with fixed labels supplies its own scroll map.
 export function bookmark(selector = '.stop') {
@@ -9,7 +19,12 @@ export function bookmark(selector = '.stop') {
     const { top, bottom, height } = element.getBoundingClientRect();
     return { element, top, height, index, distance: Math.max(top - line, line - bottom, 0) };
   });
-  const here = parts.filter((p) => p.height > 0).sort((a, b) => a.distance - b.distance)[0];
+  const control = readingApp();
+  const link = control?.closest('.apps')?.querySelector('.app[data-on] a');
+  const was = link?.getBoundingClientRect();
+  const includeLink = was?.height && was.top >= 0 && was.bottom <= innerHeight;
+  const studio = control && parts.find((p) => p.height > 0 && p.element.contains(control));
+  const here = studio ?? parts.filter((p) => p.height > 0).sort((a, b) => a.distance - b.distance)[0];
   if (!here) return () => {};
   const { element, top, index } = here;
   let moved = false;
@@ -25,7 +40,28 @@ export function bookmark(selector = '.stop') {
     const y = box.top + scrollY;
     // A travelling section has extra space before its words settle into reading position.
     const lead = Math.max(0, box.height - innerHeight) * 0.5;
-    scrollTo({ top: y + (lead || -top), behavior: 'instant' });
+    let target = y + (lead || -top);
+    if (studio && control.isConnected) {
+      // Preserve the normal reading position wherever it keeps the active
+      // control within reach. On short screens move only as far as needed.
+      const r = control.getBoundingClientRect();
+      if (r.width && r.height) {
+        let { top, bottom } = r;
+        if (includeLink && link.isConnected) {
+          const l = link.getBoundingClientRect();
+          const start = Math.min(top, l.top);
+          const end = Math.max(bottom, l.bottom);
+          if (l.height && end - start <= innerHeight - 16) {
+            top = start;
+            bottom = end;
+          }
+        }
+        const above = scrollY + top - 8;
+        const below = scrollY + bottom + 8 - innerHeight;
+        target = Math.min(above, Math.max(below, target));
+      }
+    }
+    scrollTo({ top: target, behavior: 'instant' });
   };
 }
 
