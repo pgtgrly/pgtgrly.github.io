@@ -61,7 +61,7 @@ export class Table {
     const button = (this.button = document.querySelector('[data-do="bang"]'));
     const set = () => {
       this.tilt = 0;
-      this.fuse = !apps.at && !!spelling(apps.app).before;
+      this.fuse = !!spelling(apps.app).before;
       if (button) button.textContent = this.fuse ? 'Light the fuse' : 'Shake the glass';
     };
     set();
@@ -71,8 +71,11 @@ export class Table {
       // Keep at most one turn to go even if someone taps ahead.
       if (Math.abs(this.goal - this.turn) > this.n) this.turn += Math.sign(this.goal - this.turn) * this.n;
       this.quiet();
-      const f = this.globes[0];
-      if (f) this.show(f.g, apps.at ? f.winter : f.first);
+      // Each glass keeps its own pair of carvings. Turn the word
+      // around only at the front, and pack it away when it leaves.
+      for (const f of this.globes) {
+        if (f?.winter) this.show(f.g, f.app === app ? f.first : f.winter);
+      }
       const g = this.front?.g;
       if (!g) return;
       g.shake(app.motion === 'orbit' ? 1.12 : 0.88);
@@ -90,16 +93,16 @@ export class Table {
   }
   *fill() {
     for (const [i, app] of (list.length ? list : [null]).entries()) {
-      const words = spelling(i ? null : app);
+      const words = spelling(app);
       const look = (burst, winter) =>
         forApp(app, i, words, !app || words.before ? [] : loops(app, 2.3), burst, winter);
       const g = new Globe(look(false), { seed: 20 + i, size: this.w.phone ? 256 : 384 });
       const f = (this.globes[i] = { g, look, app, first: g.mini });
       this.w.scene.add(g.group);
       yield;
-      if (!i && words.before && this.n > 1) {
+      if (words.before && this.n > 1) {
         f.winter = this.carve(look(false, true));
-        if (apps.at) this.show(g, f.winter);
+        if (i !== apps.at) this.show(g, f.winter);
         yield;
       }
     }
@@ -117,8 +120,9 @@ export class Table {
   }
   // light the fuse: white everywhere, and when it settles there are more letters
   light() {
-    const f = this.globes[0];
+    const f = this.front;
     if (!this.fuse || !f || this.bang >= 0) return;
+    this.struck = f;
     this.bang = 0;
     if (this.w.still) {
       this.swap(f);
@@ -132,7 +136,8 @@ export class Table {
     noise('fuse');
   }
   quiet() {
-    if (this.globes[0]) this.globes[0].g.lit = 0;
+    if (this.struck) this.struck.g.lit = 0;
+    this.struck = null;
     this.bang = -1;
   }
   tick(dt, u, cam) {
@@ -143,7 +148,7 @@ export class Table {
     }
     this.foot.rotation.y = (-this.turn / this.n) * TAU;
     if (this.bang >= 0) {
-      const f = this.globes[0];
+      const f = this.struck;
       const was = this.bang;
       this.bang += dt;
       f.g.lit = 2.6 * smooth(0.2, 1, this.bang) * smooth(3.4, 1.3, this.bang);
