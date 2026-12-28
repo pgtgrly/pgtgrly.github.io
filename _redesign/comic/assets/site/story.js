@@ -1,8 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What has happened so far. The panels read it, and change it when somebody meddles; the page follows through its classes.
-import { after, before } from './words.js';
+import { apps } from './apps.js';
+import { game, after, before } from './speller.js';
 
 const root = document.documentElement;
+export const printed = () => !!apps.app && apps.app !== game;
 
 export class Story {
   fuse = 'lit'; // or 'out'
@@ -54,8 +56,12 @@ export class Story {
       this.spell(false);
       this.play('pff');
     }
-    const word = before && (lit ? ` ${before} becomes ${after}.` : ` It stays ${before}.`);
-    this.status.textContent = (lit ? 'The fuse is lit.' : 'The fuse is out.') + word;
+    const word = !printed() && before ? (lit ? ` ${before} becomes ${after}.` : ` It stays ${before}.`) : '';
+    this.status.textContent = printed()
+      ? lit
+        ? 'Off they run.'
+        : 'They slow to a walk.'
+      : (lit ? 'The fuse is lit.' : 'The fuse is out.') + word;
     this.tell();
     this.changed('choice');
   }

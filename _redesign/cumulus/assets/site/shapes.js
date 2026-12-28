@@ -8,20 +8,64 @@ const APART = 0.62; // of a puff's own size: nothing new is put closer to it tha
 const TORN = 0.09; // how often a lump of a letter has something torn off it
 const LEAST = 0.022; // of the outline's height: smaller puffs than this are no use
 
-const toLine = (x, y, [ax, ay], [bx, by]) => {
-  const [dx, dy] = [bx - ax, by - ay];
-  const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * k, y - ay - dy * k);
-};
-const within = (loops, x, y) => {
-  let inside = false;
-  for (const l of loops)
-    for (let i = 0, j = l.length - 1; i < l.length; j = i++) {
-      const [[ax, ay], [bx, by]] = [l[i], l[j]];
-      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+// The same segments serve every candidate. Build them once, compare
+// squared distances and skip the rest of the nearest-edge search for holes.
+function edgesOf(loops) {
+  const edges = [];
+  for (const loop of loops) {
+    for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+      const [x, y] = loop[j],
+        [xx, yy] = loop[i];
+      const dx = xx - x,
+        dy = yy - y;
+      edges.push({
+        x,
+        y,
+        dx,
+        dy,
+        low: Math.min(y, yy),
+        high: Math.max(y, yy),
+        near: 0,
+        inv: 1 / (dx * dx + dy * dy || 1),
+      });
     }
-  return inside;
-};
+  }
+  return edges;
+}
+// Intersect one row at a time, walking through the holes in order. A
+// segment further above or below us than our best distance cannot win.
+function crossings(edges, y, cuts) {
+  cuts.length = 0;
+  for (const e of edges) {
+    const d = Math.max(0, y - e.high, e.low - y);
+    e.near = d * d;
+    if (y >= e.low && y < e.high) cuts.push(e.x + ((y - e.y) * e.dx) / e.dy);
+  }
+  cuts.sort((a, b) => a - b);
+}
+function nearest(edges, x, y) {
+  let d = 9;
+  for (const e of edges) {
+    if (e.near >= d) continue;
+    const dx = x - e.x,
+      dy = y - e.y;
+    const k = Math.max(0, Math.min(1, (dx * e.dx + dy * e.dy) * e.inv));
+    const px = dx - k * e.dx,
+      py = dy - k * e.dy;
+    d = Math.min(d, px * px + py * py);
+    if (d <= LEAST * LEAST) return 0;
+  }
+  return Math.sqrt(d);
+}
+function clear(out, x, y) {
+  for (const p of out) {
+    const dx = x - p[0],
+      dy = y - p[1],
+      min = p[2] * APART;
+    if (dx * dx + dy * dy <= min * min) return false;
+  }
+  return true;
+}
 
 /** Puffs that fill an outline as lumps fill a cloud: big ones first, small ones where only small ones fit. */
 export function fill(loops, most = 150) {
@@ -29,23 +73,27 @@ export function fill(loops, most = 150) {
   const [xs, ys] = [all.map((p) => p[0]), all.map((p) => p[1])];
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const step = Math.max(x1 - x0, y1 - y0) / GRID;
-  const spots = [];
-  for (let y = y0 + step / 2; y < y1; y += step)
+  if (!(step > 0)) return [];
+  const spots = [],
+    edges = edgesOf(loops),
+    cuts = [];
+  for (let y = y0 + step / 2; y < y1; y += step) {
+    crossings(edges, y, cuts);
+    let i = 0;
     for (let x = x0 + step / 2; x < x1; x += step) {
-      if (!within(loops, x, y)) continue;
-      let d = 9;
-      for (const l of loops)
-        for (let i = 0, j = l.length - 1; i < l.length; j = i++) d = Math.min(d, toLine(x, y, l[i], l[j]));
-      if (d > LEAST) spots.push([x, y, d]);
+      while (i < cuts.length && cuts[i] <= x) i++;
+      if (!(i % 2)) continue;
+      const d = nearest(edges, x, y);
+      if (d) spots.push([x, y, d]);
     }
+  }
   spots.sort((a, b) => b[2] - a[2]);
   const r = dice(17);
   const out = [];
   for (const [x, y, d] of spots) {
     if (out.length >= most) break;
     const size = Math.min(d * 0.98, r(0.09, 0.2));
-    if (out.every(([a, b, q]) => Math.hypot(x - a, y - b) > q * APART))
-      out.push([x + r(-0.2, 0.2) * step, y + r(-0.2, 0.2) * step, size]);
+    if (clear(out, x, y)) out.push([x + r(-0.2, 0.2) * step, y + r(-0.2, 0.2) * step, size]);
   }
   return out;
 }

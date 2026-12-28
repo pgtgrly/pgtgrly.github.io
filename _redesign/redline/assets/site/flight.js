@@ -41,6 +41,8 @@ export class Flight {
     this.names = names;
     this.titles = facts.titles ?? {};
     this.places = names.map((n) => make[n]());
+    const studio = this.get('studio');
+    if (studio) studio.table = this.get('apps');
     this.here = names.map(() => 0); // seconds since somebody came to look
     this.stars = stars(420, 3);
   }

@@ -77,7 +77,7 @@ html:not(.js) .live {
   padding: 0.3rem 0;
 }
 .front .top a:hover,
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
   text-decoration: underline;
 }
 .front button {
@@ -553,3 +553,23 @@ html:not(.js) .inner .paper {
   }
 }
 /* end */
+/* When a card is put away, its arrows must let taps through as well. */
+.lit .leaf:not(.on) :is(.apps-nav, .apps-nav button) {
+  pointer-events: none;
+}
+/* The picture beside its title on the plain page. */
+.app h3 .screen-print {
+  display: none;
+}
+html:not(.js) .app h3:has(.screen-print) {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+}
+html:not(.js) .app h3 .screen-print {
+  display: block;
+  flex: none;
+  width: 1.81em;
+  height: 1.81em;
+  transform: rotate(5deg);
+}

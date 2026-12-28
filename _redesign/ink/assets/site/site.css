@@ -129,11 +129,11 @@ main:focus {
     background: ButtonFace;
   }
 }
-/* arrows, dots and the notes' little hand aren't lettering, so no brush brings them: they come and go with their sheet */
+/* Arrows and dots belong to the active sheet as soon as it can be
+   tapped. They're ordinary controls and don't wait for the brush. */
 .js main > section .apps-nav,
 .js main > section .aside.aside.aside::before {
   opacity: 0;
-  transition: opacity 0.5s;
 }
 .js main > section.here .apps-nav,
 .js main > section.here .aside.aside.aside::before {
@@ -674,4 +674,24 @@ html:not(.js) .snow {
     font-size: 0.8em;
     white-space: nowrap;
   }
+}
+/* When a card is put away, its arrows must let taps through as well. */
+.js main > section:not(.here) :is(.apps-nav, .apps-nav button) {
+  pointer-events: none;
+}
+/* On plain paper each title still carries its own picture. */
+.app h3 .impression {
+  display: none;
+}
+html:not(.js) .app h3:has(.impression) {
+  display: flex;
+  gap: 0.38em;
+  align-items: center;
+}
+html:not(.js) .app h3 .impression {
+  display: block;
+  flex: none;
+  width: 1.8em;
+  height: 1.8em;
+  transform: rotate(-10deg);
 }

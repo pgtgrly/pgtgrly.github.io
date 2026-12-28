@@ -13,7 +13,9 @@ import { U, STAR } from './stone.js';
 import { edges } from './font.js';
 import { plate } from './shapes.js';
 import { GATE } from './gate.js';
-import { before, after, tiles } from './words.js';
+import { game, before, after, tiles } from './speller.js';
+import { apps } from './apps.js';
+import { Casting } from './casting.js';
 
 const PI = Math.PI,
   C = (c) => new T.Color(c),
@@ -329,10 +331,12 @@ export function beasts(w, r, water) {
 export function studio(w, r, M, say, tall) {
   const at2 = tall
     ? {
-        seat: [10, 0.75, 7.62],
-        wheel: [11, 0.75, 7.72],
-        hang: [11.6, 0, 12.75],
-        crew: [9.8, -1.75, 6.92],
+        // Hoist the word inside the nearest roof girder. The cradle
+        // sits just above the stone plaque, with room to tip a mould.
+        seat: [10, 0.88, 8.08],
+        wheel: [11, 0.88, 8.19],
+        hang: [8.85, 0.2, 10.84],
+        crew: [9.8, -1.67, 7.42],
         light: [8.4, 0.4, 9.2],
         k: 0.64,
         cx: 1,
@@ -428,7 +432,7 @@ export function studio(w, r, M, say, tall) {
     top = q(...at2.hang);
   hang.position.copy(top);
   hang.rotation.y = yaw;
-  hang.scale.setScalar(at2.k);
+  hang.scale.setScalar(tall ? 0.48 : at2.k);
   g.add(hang);
   if (tall)
     add(
@@ -503,6 +507,11 @@ export function studio(w, r, M, say, tall) {
   const flash = (w.forge = new T.PointLight('#ff9a4a', 0, 0, 1));
   flash.position.copy(q(...at2.light));
   w.scene.add(flash);
+  const casting = new Casting(cradle, en('#e4b040', { metalness: 0.32 }), golden, M.iron, sparks);
+  if (tall) {
+    casting.group.scale.setScalar(0.77);
+    casting.group.position.y = 0.62;
+  }
   let fuse = -1,
     boom = 0,
     gone = 0,
@@ -511,6 +520,12 @@ export function studio(w, r, M, say, tall) {
   const st = {
     bomb: B,
     light() {
+      if (casting.group.visible) {
+        casting.feed(w.still);
+        jump = w.still ? 0 : 1;
+        if (w.still) w.redraw();
+        return;
+      }
       if (fuse < 0 && !gone) {
         fuse = 0;
         if (w.still) st.bang();
@@ -531,6 +546,13 @@ export function studio(w, r, M, say, tall) {
             : `Bang. ${after} is ${before} again.`,
       );
       w.boomed?.();
+      if (w.still) {
+        jump = boom = w.shake = 0;
+        spread = long;
+        place(1);
+        w.redraw();
+        return;
+      }
       const p = B.position;
       for (let i = 0; i < 420; i++) {
         const a = r() * TAU,
@@ -569,10 +591,6 @@ export function studio(w, r, M, say, tall) {
           l * 1.05,
         );
       }
-      if (w.still) {
-        spread = long;
-        place(1);
-      }
     },
   };
   const place = (e) => {
@@ -593,6 +611,38 @@ export function studio(w, r, M, say, tall) {
   };
   for (const o of blocks) o.userData.y2 = 0;
   place(1);
+  const select = ({ app, d }) => {
+    const other = app && app !== game;
+    say('');
+    fuse = -1;
+    long = spread = idle = gone = boom = 0;
+    jump = w.still || !d ? 0 : 0.96;
+    B.visible = wheel.visible = !other;
+    B.position.copy(seat);
+    B.rotation.z = 0;
+    for (const o of blocks) {
+      o.visible = !other;
+      o.userData.y2 = 0;
+    }
+    if (!other) place(1);
+    // At the start the brass already stands on the altar. A selection
+    // tips it into the fire and brings the next casting up in its place.
+    casting.select(other ? app : null, d || 1, w.still || !d);
+    document.querySelector('[data-fuse]').textContent = other ? 'Stoke the fire' : 'Light the fuse';
+  };
+  if (apps.app !== game) select({ app: apps.app });
+  else casting.group.visible = false;
+  let pending = 0;
+  apps.onFrame((change) => {
+    select(change);
+    if (!w.still) return;
+    if (!w.soft) return w.redraw();
+    // The metal casting can wait a frame on software. The words are ready now.
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => {
+      if (change.app === apps.app) w.redraw();
+    });
+  });
   w.every((dt, u) => {
     if (u < 3.3 || u > 4.8) {
       flash.intensity = 0;
@@ -600,7 +650,7 @@ export function studio(w, r, M, say, tall) {
     }
     const t = w.t;
     idle += dt;
-    if (!w.still && u > 3.75 && u < 4.3 && fuse < 0 && !gone && idle > 9) {
+    if (!casting.group.visible && !w.still && u > 3.75 && u < 4.3 && fuse < 0 && !gone && idle > 9) {
       idle = 0;
       fuse = 0;
     }
@@ -643,7 +693,10 @@ export function studio(w, r, M, say, tall) {
       smooth(4.8, 4.5, u);
     hang.rotation.x = Math.sin(t * 1.1) * 0.012 + boom * 0.16 * Math.sin(t * 9);
     for (const o of blocks) o.userData.y2 = Math.abs(Math.sin(t * 12 + o.userData.i)) * boom * 0.5;
-    if (!w.still) place(Math.min(1, dt * 5));
+    if (casting.group.visible) {
+      casting.draw(dt, w.still);
+      flash.intensity *= 1 + 1.1 * casting.heat;
+    } else if (!w.still) place(Math.min(1, dt * 5));
     jump = Math.max(0, jump - dt * 0.9);
     const j = jump > 0 ? Math.sin(jump * PI) : 0;
     F.position.y = at2.crew[2] + j * 0.7;

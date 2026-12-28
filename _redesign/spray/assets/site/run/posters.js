@@ -1,14 +1,15 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The posters beside the studio's words. The featured app's letters are one poster each, and the late ones only turn up
+// The posters beside the studio's words. The word game's letters are one poster each, and the late ones only turn up
 // after the bang; any other app gets its mark, pasted up several times over, as posters are. When the app changes the old
 // ones tear off and the next ones are slapped up.
+import { change, squeeze, printing } from './stencil.js';
 import { apps } from '../apps.js';
-import { tiles } from '../words.js';
+import { tiles } from '../speller.js';
 import { CELLS } from '../spray/press.js';
 import { HOW_MANY } from '../spray/paper.js';
 import { now } from './now.js';
 import { still, any, say } from './room.js';
-import { drawn } from './sheets.js';
+import { drawn, snap } from './sheets.js';
 import { bomb, papers } from './alive.js';
 import { forget } from './layers.js';
 import { stick } from './stuck.js';
@@ -21,10 +22,9 @@ let up = Infinity, // how many of them hang already
   hanging = [];
 
 export function strip(all = bomb.r > 0 || now.all) {
-  const names =
-    apps.at === 0
-      ? tiles.filter((t) => all || !t.late).map((t) => 't' + t.i)
-      : Array.from({ length: HOW_MANY }, (_, j) => `${apps.app.slug} ${j}`);
+  const names = !printing()
+    ? tiles.filter((t) => all || !t.late).map((t) => 't' + t.i)
+    : Array.from({ length: HOW_MANY }, (_, j) => `${apps.app.slug} ${j}`);
   return names.map((c, i) => {
     const [x, y, w, a] = now.B.paper[i];
     return { c, x, y, w, h: w, a };
@@ -55,7 +55,11 @@ export function pasteUp(after, gap, hard = 2) {
   strip().forEach((p, i, all) =>
     later('paste', after + i * gap, () => {
       up = i + 1 === all.length ? Infinity : i + 1;
-      if (now.piece !== 1 || !drawn[1]) return;
+      if (now.piece !== 1 || !drawn[1]) {
+        // Returning after a fast scroll must show all the new posters.
+        if (up === Infinity) again();
+        return;
+      }
       paste(p);
       hanging.push(p);
       now.dirty = true;
@@ -71,14 +75,25 @@ export const again = () => {
   now.dirty = true;
   forget(1);
 };
-apps.on(() => {
-  crew.hung = 0;
+const label = () => {
+  const button = document.querySelector('[data-do="bomb"]');
+  if (button) button.textContent = printing() ? 'Swap inks' : 'Light the fuse';
+};
+label();
+apps.onFrame(() => {
+  label();
   if (!now.B) return;
+  crew.hung = 0;
   cancel('paste');
   up = Infinity;
-  if (still || now.piece !== 1 || now.Q < 1) return again();
-  tear();
-  pasteUp(0.42, 0.13);
+  papers.length = 0;
+  bomb.on = bomb.r = bomb.t = 0;
+  now.replay = null;
+  snap.free();
+  now.flashy = now.shake = 0;
+  change();
   again();
-  return new Promise((go) => setTimeout(go, 480));
+  if (still || now.piece !== 1 || now.Q < 1) return;
+  if (printing()) squeeze();
+  pasteUp(0, 0.055, 1.2);
 });

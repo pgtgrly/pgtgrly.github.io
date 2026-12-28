@@ -29,6 +29,7 @@ export const U = {
   uTv: { value: v4() },
   uEyes: { value: v4(0, 0, 1, 0) },
   uShown: { value: 0 },
+  uChannel: { value: 0 },
   uPict: { value: null },
   uBreath: { value: 0 },
   uTwist: { value: 0 },
@@ -109,7 +110,7 @@ export function speckle(N = 256) {
 
 const F = (n) => Number(n).toFixed(4),
   SHARED = `precision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp sampler2DShadow;
-uniform float uT,uS,uInk,uFlow,uRun,uClimb,uGrow,uPour,uLace,uPuff,uLit,uWarm,uBreath,uTwist,uLong,uCurl,uRound,uOut,uSwim,uYaw,uSea,uEnd,uMany,uFly,uShown;uniform vec3 uEye,uPal[6],uObs[6];uniform vec4 uHot[4],uRing[6],uFace[4],uTurn[4],uRug,uPic,uFieldAt,uHub,uLamp,uTv,uEyes;
+uniform float uT,uS,uInk,uFlow,uRun,uClimb,uGrow,uPour,uLace,uPuff,uLit,uWarm,uBreath,uTwist,uLong,uCurl,uRound,uOut,uSwim,uYaw,uSea,uEnd,uMany,uFly,uShown,uChannel;uniform vec3 uEye,uPal[6],uObs[6];uniform vec4 uHot[4],uRing[6],uFace[4],uTurn[4],uRug,uPic,uFieldAt,uHub,uLamp,uTv,uEyes;
 uniform sampler2D uPict,uField,uLetters,uFaceT,uNz;uniform sampler3D uR,uG,uB;uniform sampler2DShadow uSunT;uniform mat4 uSunM;
 const float HW=${F(HW)},HT=${F(HT)},ZB=${F(ZB)},ZF=${F(ZF)};const vec3 SUN=vec3(${SUN.map(F)});
 float heat(vec3 W){float h=0.;for(int i=0;i<4;i++){vec3 d=W-uHot[i].xyz;h+=uHot[i].w*exp(-dot(d,d)*1.9);}return h;}
@@ -248,7 +249,23 @@ float k=smoothstep(.14,.60,st+.25*step(0.,vL.x));float ed=1.-a;float s=min(ed*.9
   ceil: `c=vec3(.80,.76,.66)*(.97+.05*nz(W.xz*7.).r);rough=.9;float r=length((W.xz-vec2(-.3,-.2))*vec2(1.,.9)),a=atan(W.z+.2,W.x+.3);float s=r*7.+.9*sin(a*6.+r*2.-uT*.2)*st-uFlow+1.4*nz(W.xz*.7+uT*.012).r*st;I=s;inked=true;float k=smoothstep(.28,.8,st);c=mix(c,bands(s),k);flatK=k*uInk;if(uLace>.001){float l=fract(s*.5),z=uLace*.72;if(l<z)discard;c*=.55+.45*smoothstep(0.,.05,l-z);}`,
   shade: `float r=fract(atan(W.x-uLamp.x,W.z-uLamp.z)*13.)-.5;c=vec3(.86,.72,.48);rough=.9;glow=vec3(1.5,.82,.34)*uLit*(.50+.35*smoothstep(.13,.0,abs(W.y-uLamp.y-.01)))*(.90+.2*abs(r));`,
   tea: `vec2 p=W.xz;c=vec3(.23,.07,.012);rough=.05;f0=.06;N=normalize(N+vec3(sin(p.x*160.+uT*1.9),0.,cos(p.y*140.-uT*1.6))*(.04+.2*st));`,
-  tile: `c=uTint;rough=.22;f0=.05;if(vT.x>-.5){float d=texture2D(uLetters,vec2(vT.x/uMany,vT.y)).r,w=max(fwidth(d),.004);c=mix(c,vec3(.018,.045,.16),smoothstep(-w,w,d));}own=.35;`,
+  tile: `if(uChannel>.5){
+  c=uChannel<1.5?vec3(.66,.048,.018):uChannel<2.5?vec3(.074,.028,.56):vec3(.022,.28,.39);
+  glow=.32*c;
+  if(vT.x>-.5) {
+    vec2 q=vT-.5;
+    float rad=length(q);
+    float shape=texture2D(uPict,vT).r;
+    float disk=1.-smoothstep(.45,.47,rad);
+    c=mix(c,c*.29,disk);
+    float foil=smoothstep(.43,.44,rad)*(1.-smoothstep(.448,.454,rad));
+    float grain=.5+.5*sin(12.*q.x-5.*q.y-uT*1.7);
+    vec3 gold=vec3(.98,.62,.19)+vec3(.1,.34,.61)*grain;
+    c=mix(c,gold,max(shape,foil));
+    glow+=gold*(shape*.92+foil*.34);
+  }
+  rough=.19;f0=.063;inked=true;
+}else{c=uTint;rough=.22;f0=.05;if(vT.x>-.5){float d=texture2D(uLetters,vec2(vT.x/uMany,vT.y)).r,w=max(fwidth(d),.004);c=mix(c,vec3(.018,.045,.16),smoothstep(-w,w,d));}own=.35;}`,
   art: `vec2 p=vT;float hz=.46+.02*sin(uT*.3);vec3 sky=mix(vec3(.93,.62,.25),vec3(.60,.70,.62),smoothstep(hz,1.,p.y));float sd=length((p-vec2(.63,.66))*vec2(1.45,1.));sky=mix(sky,vec3(.90,.30,.07),smoothstep(.105,.10,sd));float hl=hz+.10+.07*sin(p.x*6.+1.)+.03*sin(p.x*15.);sky=mix(sky,vec3(.25,.33,.18),smoothstep(.004,-.004,p.y-hl));float hm=hz+.05+.05*sin(p.x*4.+3.);sky=mix(sky,vec3(.12,.22,.13),smoothstep(.004,-.004,p.y-hm));float dpt=(hz-p.y),ws=p.x*9.+1.6*nz(vec2(p.x*2.,p.y*3.+uT*(.04+.2*uPour))).r+3.*dpt*sin(uT*.5+p.x*5.);float wv=sin((p.y*46./(1.+dpt*3.))+1.3*sin(p.x*9.+uT*.7)+uT*(.6+uPour));vec3 sea=mix(vec3(.02,.20,.26),vec3(.05,.36,.40),.5+.5*wv);sea=mix(sea,vec3(.80,.78,.62),smoothstep(.82,.95,wv));vec3 fall=mix(mix(vec3(.02,.20,.26),vec3(.05,.36,.40),smoothstep(.3,.7,fract(ws*.5))),vec3(.80,.78,.62),smoothstep(.40,.47,abs(fract(ws)-.5))*.8);sea=mix(sea,fall,uPour*smoothstep(.1,.42,dpt));c=mix(sky,sea,smoothstep(.003,-.003,p.y-hz));c*=.9+.15*nz(p*30.).r;rough=.5;inked=true;flatK*=.2;`,
 };
 // the garden outside, out of focus, then something else

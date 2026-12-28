@@ -9,6 +9,7 @@ import { caught, poked, lounging } from './cast.js';
 import { Room } from './room.js';
 import { Bits, ease } from './board.js';
 import { Studio } from './studio.js';
+import { apps } from './apps.js';
 import { Talks } from './talks.js';
 import { Tower } from './tower.js';
 import { Bow } from './bow.js';
@@ -24,7 +25,7 @@ const root = document.documentElement,
   FOV = 34,
   PI = Math.PI;
 const canvas = $('.set canvas'),
-  house = new House(canvas, { still }),
+  house = new House(canvas, { still, fine: q.has('still') || q.has('fine'), pinned: pin != null }),
   scene = house.scene,
   cam = new T.PerspectiveCamera(FOV, 1, 0.3, 160),
   crew = new Crew(120);
@@ -617,7 +618,10 @@ const DO = {
   turn: () => goTo(1),
   front: () => goTo(0),
   tug: () => tug(hero.reeve?.[(DO.n = ((DO.n ?? -1) + 1) % (hero.reeve.length || 1))]?.s),
-  fuse: () => acts[0].light_the(t),
+  fuse: () => {
+    acts[0].light_the(t);
+    if (still && acts[0].other) requestAnimationFrame(() => world.run(1));
+  },
   drop: () => {
     DO.i = ((DO.i ?? -1) + 1) % 3;
     acts[1].drop(DO.i);
@@ -697,6 +701,17 @@ window.photograph = (u, warm = 20) => {
   jump(u);
   return world.run(warm);
 };
+let pending = 0;
+apps.onFrame(({ app, d }) => {
+  acts[0].choose(app, d, t);
+  if (!still && pin == null) return;
+  if (!house.soft || !still) return world.run(1);
+  // Give the new playbill a frame before the software renderer draws the set.
+  cancelAnimationFrame(pending);
+  pending = requestAnimationFrame(() => {
+    if (app === apps.app) world.run(1);
+  });
+});
 root.classList.add('developing');
 fit();
 if (house.r.getContext().getExtension('KHR_parallel_shader_compile')) await house.warm(scene, cam);

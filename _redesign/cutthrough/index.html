@@ -27,7 +27,7 @@ layout: null
       <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
       <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="paper-cut" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="paper_cut-{{ forloop.index }}" x1="0" y1="0" x2="15%" y2="100%"><stop offset="0%" stop-color="#ffe198"/><stop offset="33%" stop-color="#ff916a"/><stop offset="66%" stop-color="#c23b21"/><stop offset="100%" stop-color="#93250f"/></linearGradient></defs><path d="{{ game.mark | escape }}" fill="url(#paper_cut-{{ forloop.index }})" stroke="#ffecd0" stroke-width="3"/><path d="M8 7q0 9 9 9q-9 0 -9 9q0 -9 -9 -9q9 0 9 -9Z" fill="#ffeeb0"/><path d="M21 2q0 4 4 4q-4 0 -4 4q0 -4 -4 -4q4 0 4 -4Z" fill="#ff9b73"/></svg>{% endif %}{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
     </div>

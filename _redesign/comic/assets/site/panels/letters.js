@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The featured game, played in the strip: letters fall from a shelf, one into each window. The last few windows stay in pencil
+// The word game, played in the strip: letters fall from a shelf, one into each window. The last few windows stay in pencil
 // until the bomb has been past, because nobody expected a longer word. If the game has a penguin, he does the dropping.
 import * as T from '../kit/three.min.js';
 import { sheet } from '../kit/geo.js';
@@ -7,7 +7,7 @@ import { clamp, mix, rng, TAU } from '../kit/shape.js';
 import { Fizz } from '../cast/fizz.js';
 import { solid } from '../cast/gear.js';
 import { P, tint } from '../pen.js';
-import { before, guest, tiles } from '../words.js';
+import { before, guest, tiles } from '../speller.js';
 import { pops, tile, word } from './lettering.js';
 import { blink } from './props.js';
 
@@ -16,7 +16,7 @@ const HURRY = 1.7; // how fast the penguin walks
 const FALL = 7.5;
 const PENCIL = 0.19; // how far a window is drawn while its letter has not been thought of
 
-const shelf = () =>
+export const shelf = () =>
   solid(
     P(
       sheet(240, 12, (u, w) => {
@@ -33,7 +33,6 @@ export class Letters extends T.Group {
   constructor() {
     super();
     this.dice = rng(8);
-    this.shelf = shelf();
     this.cubes = tiles.map((one) => {
       const g = tile(one, 0.8, 0.46);
       g.f = { y: 9, v: 0, r: 0, w: 0, x: 0, on: false, land: false };
@@ -49,17 +48,16 @@ export class Letters extends T.Group {
     });
     this.hit = -9;
     this.fizz = guest === 'fizz' ? new Fizz() : null;
-    this.add(this.shelf, this.pop, ...this.cubes);
+    this.add(this.pop, ...this.cubes);
     if (this.fizz) this.add(this.fizz);
     this.idx = 0;
     this.wait = FIRST;
   }
   /* xs: the middle of each window. top: where the shelf is. half: half the width of the strip */
-  fit({ xs, top, half, lift }) {
+  fit({ xs, top, half }) {
     this.xs = xs;
     this.top = top;
     this.wide = half / tiles.length;
-    this.shelf.position.y = lift;
     this.size = Math.min(1, (this.wide * 2) / 1.12);
     this.cubes.forEach((g) => g.scale.setScalar(this.size));
     this.at ??= xs[0] - 0.5;

@@ -50,6 +50,7 @@ export const STUFF = {
   spark: 24,
   glass: 25, // of the back box
   sign: 26, // the sheets that the page writes on
+  medallion: 28, // the illuminated target on its own spring
   line: 27, // the pale line round them
 };
 const S = STUFF;
@@ -71,8 +72,9 @@ export const PART = { bat0: 1, bat1: 2, ring0: 3, ring1: 4, ring2: 5, cap0: 6, c
   'target2',
   'target3',
   'target4',
+  'medallion',
 ].forEach((name, i) => (PART[name] = 9 + i));
-export const PARTS = 24;
+export const PARTS = 25;
 
 const line3 = (pts, y) => pts.map(([x, z]) => [x, y, z]);
 // the lamps under the islands and along the edges: the light everything else stands in

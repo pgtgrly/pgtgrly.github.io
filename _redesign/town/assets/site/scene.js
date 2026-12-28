@@ -50,8 +50,12 @@ const look = new Look(canvas, { still }),
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('js', 'lit'));
-if (soft && !still && !pinned) look.scale = 0.42;
-look.samples = soft && !still ? 0 : 4;
+const software = soft && !q.has('still') && !q.has('fine');
+if (software && !pinned) {
+  if (still) look.pixels = 560000;
+  else look.scale = 0.42;
+}
+look.samples = software ? 0 : small ? 2 : 4;
 look.sky({});
 // a real tilted lens keeps a band sharp and lets go of everything above and below it
 look.U.uDead = { value: 0.012 };

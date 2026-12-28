@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The studio's part of the evening: its bomb on the sign, and beside it the app that is being shown, as a picture of burning stars that hangs until the next one goes up.
+// The studio part of the evening. A picture of burning stars hangs beside a matching lance sign. Both change with the featured act.
 import { SALT, SHELL, pick } from './stars.js';
-import { game, guest, list, tiles as LETTERS, before, mixed } from './words.js';
+import { game, guest, list, tiles as LETTERS, before, mixed } from './speller.js';
 import { guestPicture, markPicture, tilePicture } from './pictures.js';
 
 const FIRST = 134, // the first row of points that is theirs
@@ -40,7 +40,7 @@ export const studio = {
       true,
     );
   },
-  // where the studio's things are: its bomb, and the room for a picture
+  // Space for the round sign and the picture beside it.
   plot() {
     const t = this.top,
       h = this.half,
@@ -59,7 +59,7 @@ export const studio = {
 
   /* pictures that hang */
   // from one bright point every star flies to its place, and stays there. Gives back what `drop` needs to let go of it
-  hang(points, { x, y, size, from, wide = 1, gain = 1.15, light = 0.8 }) {
+  hang(points, { x, y, size, from, wide = 1, gain = 1.15, light = 0.8, flight = 0 }) {
     const high = Math.ceil(points.length / 1024),
       row = FIRST + (this.used + high > ROWS ? (this.used = 0) : (this.used ||= 0)),
       to = this.P(x, y),
@@ -75,7 +75,8 @@ export const studio = {
       life: 9,
       g: 15,
       shut: 0.1,
-      X: [row, size, 0.35, 1e6],
+      X: [row, size, flight ? 0.14 : 0.35, 1e6],
+      speed: flight,
       dark: 0,
       gain,
       wide,
@@ -113,38 +114,58 @@ export const studio = {
   },
 
   /* what is shown: the featured app as its letters and its guest, any other one as its own picture */
-  turnTo(app) {
+  turnTo(app, changed = false) {
     this.shown = app;
-    this.drop();
-    this.waiting = null;
-    if (this.cue !== 1 || !app) return;
-    if (app === game && (LETTERS.length || guestPicture[guest])) this.evening();
+    this.said = this.waiting = null;
+    this.takes = (this.takes || 0) + 1;
+    this.lancesFor(app);
+    if (this.cue !== 1) return;
+    // Keep the river, the city and both performers. Extinguish only the
+    // outgoing emblem. In particular a previous salvo must never relight it.
+    this.live = this.live.filter((s) => s.tag !== 'hung' && s !== this.wick);
+    this.lamps = this.lamps.filter((l) => l.tag !== 'hung');
+    this.wick = null;
+    if (!app) return;
+    if (!this.board?.lit) this.signs();
+    if (app === game && (LETTERS.length || guestPicture[guest])) this.evening(changed);
     else this.portrait(app);
+    if (changed) {
+      if (this.still) {
+        for (const s of this.live)
+          if (s.tag === 'hung') {
+            s.t0 = this.now - 2;
+            s.lamp.t0 = s.t0;
+          }
+      } else {
+        this.raft?.acting.cheer();
+        this.noise(this.P(0, this.plot().y), 'burst', 0.35);
+      }
+    }
   },
   portrait(app) {
-    const id = (this.takes = (this.takes || 0) + 1),
-      { x, y, w, h } = this.plot(),
-      size = Math.min(w, h);
-    this.later(0.05, () =>
-      this.send(this.P(x, y), () => {
-        if (this.takes === id)
-          this.hang(markPicture(app, list.indexOf(app)), { x, y, size, wide: this.fine(size, 0.02) });
-      }),
-    );
-    // and now and then a small one just for the fun of it
-    this.every(7.5, 8.5, (n) => {
-      if (this.takes !== id || this.busy > this.now) return;
-      const X = x + (n % 2 ? 0.3 : -0.35) * w,
-        Y = y + 0.42 * h;
-      this.send(this.P(X, Y), () =>
-        this.fire(n % 2 ? 'palm' : 'crossette', X, Y, {
-          rise: 0,
-          size: 0.36,
-          c0: SALT.gold,
-          c1: SALT.white,
-          gain: 0.8,
-        }),
-      );
+    const { x, y, w, h } = this.plot(),
+      size = Math.min(w, h) * 1.05;
+    const flight = app.motion === 'attract' ? 1 : app.motion === 'orbit' ? 2 : 3;
+    this.hang(markPicture(app, list.indexOf(app)), {
+      x,
+      y,
+      size,
+      flight,
+      wide: this.fine(size, 0.019),
+      gain: 0.91,
+    });
+  },
+  encore(n) {
+    const { x, y, w, h } = this.plot();
+    const X = x + (n % 2 ? 0.33 : -0.33) * w,
+      Y = y + 0.27 * h,
+      spin = this.shown?.motion === 'orbit';
+    this.fire(spin ? 'ring' : n % 2 ? 'palm' : 'crossette', X, Y, {
+      rise: 0.34,
+      size: 0.31,
+      c0: SALT.gold,
+      c1: SALT.white,
+      gain: 0.71,
     });
   },
   // how wide a star is when `gap` of `size` lies between it and the next: they should nearly touch, and no more
@@ -180,7 +201,7 @@ export const studio = {
       wide: this.fine(at.F, 0.03),
     });
   },
-  evening() {
+  evening(changed = false) {
     const id = (this.takes = (this.takes || 0) + 1),
       on = () => this.takes === id,
       early = LETTERS.filter((t) => !t.late),
@@ -188,18 +209,27 @@ export const studio = {
       { x, y } = this.plot(),
       at = this.P(x, y);
     this.signs();
-    this.later(0.05, () =>
-      this.send(at, () => {
-        if (!on()) return;
-        this.letters(
-          early,
-          early.map((t) => t.i),
-        );
-        this.said = early.map((t) => t.i);
-        if (!late.length) this.visitor();
-      }),
-    );
-    if (late.length)
+    if (changed) {
+      const shown = this.still ? LETTERS : early;
+      this.said = shown.map((t) => t.i);
+      this.letters(shown, this.said);
+      if (!late.length || this.still) this.visitor();
+      // A still can be changed hundreds of times without the clock
+      // advancing. It needs no pending show to start ten seconds later.
+      if (this.still) return;
+    } else
+      this.later(0.05, () =>
+        this.send(at, () => {
+          if (!on()) return;
+          this.letters(
+            early,
+            early.map((t) => t.i),
+          );
+          this.said = early.map((t) => t.i);
+          if (!late.length) this.visitor();
+        }),
+      );
+    if (late.length && !(this.still && changed))
       this.waiting = [
         this.now + 2.4,
         () => {
@@ -379,11 +409,18 @@ export const studio = {
   },
   // the visitor lights the fuse
   light() {
+    if (this.shown !== game || !LETTERS.length) {
+      this.encore(0);
+      this.encore(1);
+      this.raft?.acting.cheer();
+      return;
+    }
     const id = (this.takes = (this.takes || 0) + 1);
     this.busy = this.now + 7;
     this.waiting = null;
     this.signs();
     this.salute((p) => {
+      if (this.takes !== id || this.shown !== game) return;
       this.raft?.acting.blown();
       this.later(1.5, () => this.noise(p, 'kindle', 1, { wait: 0 }), true);
       this.jumble(p);
@@ -393,8 +430,12 @@ export const studio = {
   // two: the studio's sign over its own reflection, and the two who light it all
   c1() {
     this.signs();
-    this.turnTo(this.shown === undefined ? game : this.shown);
+    this.turnTo(this.shown === undefined ? (list[0] ?? null) : this.shown);
+    this.every(6, 8.5, (n) => {
+      if (this.shown && this.shown !== game && !(this.busy > this.now)) this.encore(n);
+    });
     this.every(1.4, 12.5, () => {
+      if (!this.shown || this.shown !== game || !LETTERS.length) return;
       const P = this.plot();
       this.wick = this.gerb(...this.P(P.mx + P.R * 0.469, P.my + P.R * 0.516), {
         dir: [0.1, 0.25, 0],

@@ -69,7 +69,7 @@ html:not(.js) .live {
   padding: 0.35rem 0;
 }
 .front .top a:hover,
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
   text-decoration: underline;
 }
 /* without a script nobody tells the menu which colour is under it */
@@ -440,6 +440,10 @@ html:not(.js) .two {
   border-radius: 50% / min(18vw, 8rem);
   background: radial-gradient(circle at 34% 26%, #373941, #181920 40%, #050506);
 }
+/* Keep all six tap targets in a single row across the equator. */
+html:not(.js) .leaf .apps .apps-nav {
+  margin-inline: max(-2rem, -10vw);
+}
 html:not(.js) #studio {
   background: #ff5a1f;
 }
@@ -580,4 +584,48 @@ html:not(.js) .inner .mast {
     border-radius: 0.25em;
     padding: 0.2em;
   }
+}
+/* When a card is put away, its arrows must let taps through as well. */
+.js .leaf:not(.on) :is(.apps-nav, .apps-nav button) {
+  pointer-events: none;
+}
+/* The picture beside its title on the plain page. */
+.app h3 .sewn-leather {
+  display: none;
+}
+html:not(.js) .app h3:has(.sewn-leather) {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  justify-content: center;
+}
+html:not(.js) .app h3 .sewn-leather {
+  display: block;
+  flex: none;
+  width: 1.94em;
+  height: 1.94em;
+  transform: rotate(-12deg);
+}
+
+/* Fold the copy closer to the seam on a short phone so each line
+   stays inside the curve, including the lower row of tap targets. */
+@media (orientation: portrait) and (max-height: 47rem) and (max-width: 33rem) {
+  .js .leaf.two {
+    line-height: 1.24;
+    font-size: clamp(0.84rem, 3.8vw, 0.95rem);
+  }
+  .js .upper > *,
+  .js .lower > * {
+    margin-bottom: 0.2em;
+  }
+  .js .two h2 {
+    font-size: 1.36em;
+  }
+  .js .two .lede {
+    font-size: 1.08em;
+  }
+}
+/* A stitch of shadow where the arrow straddles the seam. */
+.js:not(.short) .two:not(.blown) .apps-nav svg {
+  filter: drop-shadow(0 1px 2px #170c25);
 }

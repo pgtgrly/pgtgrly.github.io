@@ -41,9 +41,13 @@ export function boards(town, site) {
     gantry: ['#d9dfe0', '#9aa3a5'],
   };
   const frame = (id, spec) => {
-    let m;
+    let m, width, height, yaw;
     town.spotsAt[id] = { ...spec, id };
     town.fits[id] = (w, h, b) => {
+      if (m && w === width && h === height && yaw === b.yaw) return;
+      width = w;
+      height = h;
+      yaw = b.yaw;
       if (m) {
         scene.remove(m);
         m.geometry.dispose();

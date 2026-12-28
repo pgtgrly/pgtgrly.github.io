@@ -24,7 +24,7 @@ export function touch(town) {
       if (town.crew.poke(hits)) return true;
       const { tiles, hook, fizz } = town.word;
       for (const o of tiles)
-        if (hits(P.copy(o.position), 1.4 * town.stage.size)) {
+        if (o.visible && hits(P.copy(o.position), 1.4 * town.stage.size)) {
           town.word.nudge(o);
           return true;
         }
@@ -34,7 +34,7 @@ export function touch(town) {
         return true;
       }
       for (const o of [fizz, hook])
-        if (o && hits(P.copy(o.position).setY(o.position.y + 0.9), 1.6)) {
+        if (o?.visible && hits(P.copy(o.position).setY(o.position.y + 0.9), 1.6)) {
           town.word.send();
           town.word.cheer(1.6);
           return true;

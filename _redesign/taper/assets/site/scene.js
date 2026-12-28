@@ -47,7 +47,7 @@ function frame(now) {
   band.mood(world.here.i + (world.here.t > 0.5 ? 1 : 0));
   band.along = clamp(world.here.u / (world.places.length - 1));
   // with reduced motion nothing moves by itself: a new picture only when one has scrolled or something has changed
-  if (calm() && want === world.shown && world.foundry.settled && frames > 4) return;
+  if (calm() && want === world.shown && world.foundry.settled && !world.foundry.dirty && frames > 4) return;
   if (want !== world.shown) frames = 0;
   world.shown = want;
   world.step(dt);

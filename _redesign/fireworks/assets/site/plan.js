@@ -121,6 +121,7 @@ function studioPlan() {
     name = words3.studio.name,
     cut = name.lastIndexOf(' '),
     b = {
+      pitch: (metre * sky.H) / H,
       lines: cut > 0 ? [name.slice(0, cut), name.slice(cut + 1)] : [name],
       ...(tall
         ? {
@@ -188,7 +189,14 @@ export const fit = () => {
   state.W = canvas.clientWidth;
   state.H = canvas.clientHeight;
   if (!state.W || !state.H) return false;
-  const dpr = Math.min(devicePixelRatio || 1, phone ? 2 : 1.6);
+  // The HDR sky, stars, reflected city, depth and bloom pyramid all
+  // depend on this size. Keep their combined working set bounded.
+  const budget = sky.soft ? 880000 : phone ? 1760000 : 3200000;
+  const dpr = Math.min(
+    devicePixelRatio || 1,
+    phone ? 2 : 1.6,
+    Math.sqrt(budget / Math.max(1, state.W * state.H)),
+  );
   sky.size(state.W, state.H, dpr);
   sky.px = Math.max(0.8, sky.H / 860);
   plan();

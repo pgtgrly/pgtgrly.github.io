@@ -14,7 +14,7 @@ const LANE = 1.25; // how near they run
 
 export class Chase {
   constructor(scene) {
-    [this.bomb, this.robot, this.dog] = [new Bomb(), new Robot(), new Dog()];
+    [this.bomb, this.robot, this.dog] = [new Bomb(false), new Robot(), new Dog()];
     this.all = [this.bomb, this.robot, this.dog];
     scene.add(...this.all);
     // these may stick out over the gutters between the windows. The rest stays inside them

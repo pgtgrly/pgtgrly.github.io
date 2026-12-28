@@ -30,7 +30,7 @@ layout: null
     <p class="say find moves" data-say="say" data-from="hero"><span class="if-lost">It’s in here somewhere.</span><span class="if-found">Found it!</span></p>
   </div>
   <div class="panel b" data-scene="lens" data-cut="34,0 0,4 -3,0 -34,2">
-    <p class="cap moves" data-say="cap" data-col="0,.06,.8"><span class="if-lit">Meanwhile, a sunbeam finds the fuse.</span><span class="if-out">Never mind the fuse.</span></p>
+    <p class="cap moves" data-say="cap" data-col="0,.06,.8"><span class="if-lit">Meanwhile, a sunbeam finds the fuse.</span><span class="if-out">Never mind the fuse.</span><span class="if-print">Meanwhile, a sunbeam lights the print.</span></p>
   </div>
 </section>
 <section class="page studio" id="studio" data-stop="2" aria-labelledby="h-studio">
@@ -38,14 +38,14 @@ layout: null
     <div class="words"><h2 id="h-studio">{{ s.name }}</h2>
     <p class="line">{% for l in s.line %}{{ l }}{% unless forloop.last %}<br>{% endunless %}{% endfor %}</p>
     <p>{{ s.about }} {{ cast_line }}</p>
-    <p class="act"><button type="button" class="key moves" data-do="fuse"><span class="if-lit">Pinch the fuse</span><span class="if-out">Light it again</span></button><a href="{{ s.url }}">{{ site.data.things.say.studio }}</a></p></div>
+    <p class="act"><button type="button" class="key moves" data-do="fuse"{% if game %} data-speller{% endif %}><span class="if-lit">Pinch the fuse</span><span class="if-out">Light it again</span></button><button class="key moves" type="button" data-do="spin" hidden>Flip the print</button><a href="{{ s.url }}">{{ site.data.things.say.studio }}</a></p></div>
   </div>
-  {%- assign wins = game_later | size -%}{%- if wins == 0 -%}{%- assign wins = 5 -%}{%- endif -%}{%- assign cuts = "0,3 0,0 3,0 0,0|0,0 0,4 0,0 3,3|0,4 0,0 -3,0 0,0|0,0 3,3 0,4 -3,0|3,3 0,0 0,0 0,4" | split: "|" -%}
+  {%- assign wins = spell_later | size -%}{%- if wins == 0 -%}{%- assign wins = 5 -%}{%- endif -%}{%- assign cuts = "0,3 0,0 3,0 0,0|0,0 0,4 0,0 3,3|0,4 0,0 -3,0 0,0|0,0 3,3 0,4 -3,0|3,3 0,0 0,0 0,4" | split: "|" -%}
   <div class="next{% unless game %} alone{% endunless %}">
     {% if game %}<div class="words">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
       <p>{{ game.text }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
-    <div class="panel windows" data-scene="strip" aria-hidden="true">{% for n in (1..wins) %}{% assign k = forloop.index0 | modulo: 5 %}<i class="win{% if forloop.index > game_now.size %} late{% endif %}" data-cut="{{ cuts[k] }}" data-l="{{ game_later | slice: forloop.index0 | upcase }}"></i>{% endfor %}</div>
+    <div class="panel windows" data-scene="strip" aria-hidden="true">{% for n in (1..wins) %}{% assign k = forloop.index0 | modulo: 5 %}<i class="win{% if forloop.index > spell_now.size %} late{% endif %}" data-cut="{{ cuts[k] }}" data-l="{{ spell_later | slice: forloop.index0 | upcase }}"></i>{% endfor %}</div>
   </div>
 </section>
 <section class="page talks" id="talks" data-stop="3" aria-labelledby="h-talks">

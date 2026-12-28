@@ -1,7 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fifth table. Botch and Fetch mind the candles. The bomb is one of them, with a very short wick, and Fetch has a flame for a tail.
 import * as T from '../kit/three.min.js';
-import { guest, mixed, tiles } from '../words.js';
+import { apps } from '../apps.js';
+import { wax } from '../wax/matter.js';
+import { game, guest, mixed, tiles } from '../speller.js';
 import { Blast, Drops } from '../drops.js';
 import { material } from '../light.js';
 import { $, calm, clamp, ease, mix, smooth } from '../page.js';
@@ -109,6 +111,7 @@ export class Studio extends Place {
       { tint: 'ink', rough: 0.2, size: 0, give: 0 },
     );
     this.puddle.mesh.visible = false;
+    this.props = [this.bomb, this.puddle, ...this.letters];
     this.drops = new Drops();
     this.blast = new Blast();
     this.blast.mesh.position.set(x, r * 1.05, z + 0.1);
@@ -118,14 +121,50 @@ export class Studio extends Place {
     this.flash.tool = true;
     $('[data-bomb]')?.addEventListener('click', () => this.explode(), { signal: this.world.events.signal });
   }
-  // the letters of the featured game, as candles on a shelf
+  // The mould on the next table sends up a smaller matching candle.
+  // Use its geometry directly. Only the light and the wicks are local.
+  take(picture, dye, app) {
+    if (!this.stamp) {
+      const mat = wax({ glow: 1.25 }),
+        mesh = new T.Mesh(picture.mesh.geometry, mat);
+      const { x, y, deep, tall } = this.set.shelf;
+      mesh.position.set(x, y + 0.01, deep + 0.1);
+      mesh.scale.setScalar(tall / this.world.place('apps').set.size);
+      mesh.frustumCulled = false;
+      this.group.add(mesh);
+      this.stamp = {
+        mesh,
+        mat,
+        lump: picture.lump,
+        give: 1.25,
+        from: 0.88,
+        size: 0.74,
+        burning: [0, 1, 2].map(() => this.flame({ size: 0 })),
+      };
+    }
+    this.stamp.mat.own.uTint.value.set(...dye);
+    this.fuse = this.since = null;
+    this.times = this.grown = 0;
+    for (const l of this.letters) l.burnt = l.t.late ? 1 : 0;
+    const featured = (this.featured = app === game && !!tiles.length);
+    if (this.fizz) this.fizz.group.visible = featured;
+    this.bomb.mesh.visible = featured;
+    this.stamp.mesh.visible = !featured;
+    $('[data-bomb]').textContent = featured ? 'Set it off' : 'Next candle';
+    $('[data-wick]').textContent = featured
+      ? 'The bomb is a candle too. It just has a very short wick.'
+      : 'A smaller cast from the mould below.';
+    if (!featured && apps.list.length < 2) $('[data-bomb]').hidden = true;
+  }
+  // the letters of the word game, as candles on a shelf
   row() {
     const { set, group, world } = this;
-    if (!tiles.length) return [];
+    if (!apps.list.length) return [];
     const { x, y, wide, deep } = set.shelf;
     const board = new T.Mesh(new T.BoxGeometry(wide + 0.5, y, deep * 2), world.steps.wood(7, null));
     board.position.set(x, y / 2, 0.1 + deep);
     group.add(board);
+    if (!tiles.length) return [];
     const at = (tall) => tiles.map((t) => wideOf(t.letter, tall, tall * 0.066));
     const sum = (list) => list.reduce((a, b) => a + b + SPACE, -SPACE);
     const room = guest === 'fizz' ? wide - set.fizz * 0.95 : wide;
@@ -246,6 +285,10 @@ export class Studio extends Place {
   }
   /* ---- what can happen ---- */
   explode() {
+    if (!this.featured) {
+      if (apps.list.length > 1) apps.next();
+      return;
+    }
     this.world.shown = null;
     if (this.fuse !== null || (this.since !== null && this.since < AGAIN + CAST)) return;
     if (calm()) {
@@ -276,7 +319,14 @@ export class Studio extends Place {
   tap(x, y) {
     const far = (p, high) => Math.hypot(x - p.group.position.x, y - this.o.y - high);
     const { set } = this;
-    if (Math.hypot(x - set.bomb.x, y - this.o.y - set.bomb.r) < set.bomb.r * 1.35) this.explode();
+    if (
+      this.featured
+        ? Math.hypot(x - set.bomb.x, y - this.o.y - set.bomb.r) < set.bomb.r * 1.35
+        : this.stamp &&
+          Math.hypot(x - set.shelf.x, y - this.o.y - set.shelf.y - set.shelf.tall * 0.5) <
+            set.shelf.tall * 0.6
+    )
+      this.explode();
     else if (far(this.botch, 0.75 * set.botch.k) < 0.75 * set.botch.k) {
       this.tease ??= 0;
       this.jump = 0;
@@ -309,7 +359,18 @@ export class Studio extends Place {
       lit: 0.02,
       light: 24 * lit,
     });
-    this.wax(part, dt, time);
+    if (this.featured) this.wax(part, dt, time);
+    else {
+      for (const item of this.props) {
+        item.mesh.visible = false;
+        this.tend(item, part, time);
+      }
+      this.drops.mesh.visible = false;
+    }
+    if (this.stamp) {
+      this.tend(this.stamp, part, time);
+      if (!this.featured) this.stamp.lump.want = 0.02;
+    }
     this.near = come;
     this.play(here, dt, time);
   }
@@ -347,7 +408,9 @@ export class Studio extends Place {
   // what the two of them do
   play(here, dt, time) {
     const { botch, fetch, set, topFlame, tailFlame, fuse, since } = this;
-    for (const p of [botch, fetch, this.fizz]) p?.show(here);
+    botch.show(here);
+    fetch.show(here);
+    this.fizz?.show(!!this.featured && here);
     if (!here) {
       topFlame.size = tailFlame.size = topFlame.light = tailFlame.light = 0;
       return;

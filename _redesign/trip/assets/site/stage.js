@@ -11,7 +11,7 @@ import { U, skin, speckle, BEHIND } from './skin.js';
 import { trails } from './trail.js';
 import { still, pin, V } from './page.js';
 import { setWord } from './things.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 
 export const canvas = document.querySelector('.stage'),
   $ = (s) => document.querySelector(s),

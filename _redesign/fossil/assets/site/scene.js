@@ -36,11 +36,12 @@ for (const b of $$('[data-do]'))
   b.addEventListener('click', () => {
     if (!dig.ready) return;
     DO[b.dataset.do]?.();
-    wake();
-    if (still) {
+    // The enamel find is already posed. A full simulation here used to
+    // run sixty extra sand passes before the button could be painted.
+    if (still && !(b.dataset.do === 'bomb' && dig.word?.mark)) {
       for (let i = 0; i < 60; i++) tick(0.03);
       draw();
-    }
+    } else wake();
   });
 /* ---- running ---- */
 dig.last = 0;
@@ -117,7 +118,7 @@ addEventListener('resize', again);
 addEventListener(
   'scroll',
   () => {
-    if (still) wake();
+    if (still && !pinned) wake();
   },
   { passive: true },
 );
@@ -191,7 +192,7 @@ window.photograph = (v, warm = 40) => {
       return e === stops[0] ? 0 : c.top + scrollY + c.height / 2 - dig.H / 2;
     };
   scrollTo({ top: mix(m(a), m(b), v - i), behavior: 'instant' });
-  window.world.run(warm);
+  window.world.step(warm);
   r.info.autoReset = false;
   r.info.reset();
   draw();

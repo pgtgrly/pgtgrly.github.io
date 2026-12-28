@@ -152,7 +152,7 @@ export const loose = new T.Group();
 scene.add(lying, loose);
 export const dust = new Dust(u, soft ? 700 : 1500);
 air.add(dust.mesh);
-export const lite = soft && !pinned && !q.has('still');
+export const lite = soft;
 // no graphics card
 dig.W = 0;
 dig.H = 0;
@@ -161,7 +161,7 @@ dig.CH = 0;
 dig.y0 = 0;
 dig.y = 0;
 dig.pr = 1;
-dig.scale = lite ? (still ? 0.7 : 0.5) : 1;
+dig.scale = lite ? (still ? 1 : 0.76) : 1;
 dig.t = 0;
 dig.G = null;
 dig.ready = false;

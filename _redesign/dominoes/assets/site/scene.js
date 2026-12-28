@@ -170,10 +170,20 @@ addEventListener('click', (e) => {
   else return push(stone(e, touch ? 0.09 : 0.045));
   if (calm) settle();
 });
-for (const b of document.querySelectorAll('[data-do="bang"]'))
-  b.addEventListener('click', () =>
-    calm ? (stage.board.turn(0, !stage.board.late), settle()) : stage.crew.light(),
-  );
+const button = document.querySelector('[data-do="bang"]');
+const mosaic = () => !!apps.app && !apps.app.spell?.[0];
+if (button && mosaic()) button.textContent = 'Tip the stones';
+button?.addEventListener('click', () => {
+  if (lost || rebuilding) return;
+  if (mosaic()) {
+    stage.crew.ripple();
+    quiet = 0;
+    if (calm) settle();
+  } else if (calm) {
+    stage.board.turn(apps.at, !stage.board.late);
+    settle();
+  } else stage.crew.light();
+});
 for (const b of document.querySelectorAll('[data-do="again"]'))
   b.addEventListener('click', () => {
     if (calm) return scrollTo({ top: 0, behavior: 'instant' });
@@ -190,15 +200,14 @@ addEventListener(
   },
   { passive: true },
 );
-apps.on(({ app }) => {
-  const i = list.indexOf(app);
-  if (calm) {
-    stage.board.turn(i, false);
-    settle();
-    return null;
-  }
-  return stage.crew.change(i);
-});
+function deal() {
+  if (button) button.textContent = mosaic() ? 'Tip the stones' : 'Light the fuse';
+  if (lost || rebuilding || apps.at === stage.board.i) return;
+  stage.crew.change(apps.at);
+  quiet = 0;
+  if (calm) settle();
+}
+apps.onFrame(deal);
 
 /* ---- one moment ---- */
 let shake = 0;
@@ -358,6 +367,7 @@ const again = async () => {
     }
   }
   size();
+  if (apps.at !== stage.board.i) stage.crew.change(apps.at);
   calm ? settle() : draw();
 };
 addEventListener('resize', () => {

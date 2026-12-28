@@ -95,9 +95,28 @@ const inside = ([x, y], p) => {
   });
   return odd;
 };
-const path = (p, Kind) => new Kind(p.map(([x, y]) => new T.Vector2(x, y)));
-export function mark(app, { depth = 0.26, ...look } = {}) {
-  const all = [...loops(app, 1.5)].sort((p, q) => Math.abs(area(q)) - Math.abs(area(p)));
+function path(points, Kind) {
+  // Drop redundant samples along a straight cut before triangulation.
+  const outline = points.filter(([x, y], i) => {
+    const [a, b] = points[(i + points.length - 1) % points.length];
+    const [c, d] = points[(i + 1) % points.length];
+    return Math.abs((x - a) * (d - y) - (y - b) * (c - x)) > 0.0000008;
+  });
+  return new Kind((outline.length < 3 ? points : outline).map(([x, y]) => new T.Vector2(x, y)));
+}
+// Just one metal die per app, shared by every impression in the strip,
+// the studio plate, the chase and the seats on the final page.
+const dies = new Map();
+export const cutAlready = (app) => dies.has(app);
+function die(app) {
+  if (dies.has(app)) return dies.get(app);
+  if (dies.size === 3) {
+    const oldest = dies.keys().next().value;
+    dies.get(oldest).dispose();
+    dies.delete(oldest);
+  }
+  const depth = 0.26;
+  const all = [...loops(app, 2)].sort((p, q) => Math.abs(area(q)) - Math.abs(area(p)));
   const shapes = [];
   // from the biggest outline to the smallest: inside an odd number of others it is a hole, in the last one that holds it
   all.forEach((p, i) => {
@@ -117,7 +136,29 @@ export function mark(app, { depth = 0.26, ...look } = {}) {
     },
   );
   g.translate(0, 0, -depth / 2);
-  return block(T.toCreasedNormals(g, 0.7), { out: 0, ...look });
+  const model = T.toCreasedNormals(g, 0.7);
+  if (model !== g) g.dispose();
+  const plate = P(model, [0, 0, 0], { id: 120, line: 1.45 });
+  dies.set(app, plate);
+  return plate;
+}
+
+export function mark(app, { a = YELLOW, b = ORANGE, side = RED, out = 0 } = {}) {
+  const o = solid(
+    die(app),
+    pen({
+      out,
+      uniforms: { uTop: { value: V(...a) }, uBase: { value: V(...b) }, uSide: { value: V(...side) } },
+      head: 'uniform vec3 uTop,uBase,uSide;in vec3 vNl;',
+      vhead: 'out vec3 vNl;',
+      vert: 'vNl=normal;',
+      frag: 'float face=smoothstep(.6,.8,vNl.z);c=mix(uSide,mix(uBase,uTop,smoothstep(-.36,.36,vP.y)),face);flt=max(flt,face*.9);',
+    }),
+  );
+  o.print = (app) => {
+    o.geometry = die(app);
+  };
+  return o;
 }
 
 /* a noise in letters: it jumps out, hangs there, and is gone after d seconds */

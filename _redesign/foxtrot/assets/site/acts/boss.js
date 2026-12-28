@@ -2,7 +2,7 @@
 // The studio's own fight, with the clock from the hill. Three rounds: it throws its numbers; it runs down and the whole street has
 // to hurry; it goes off. Botch squirts, Fetch heads the letters back, and the word ends up on the clock. Nobody counts and nobody
 // loses. In the end it sleeps, and for once it is right: it shows the visitor's own time.
-import { tiles } from '../words.js';
+import { list, tiles as letters } from '../speller.js';
 import { Clock, TEMPER } from '../cast/clock.js';
 import { Fetch } from '../cast/fetch.js';
 import { cheering, squirting } from '../cast/poses.js';
@@ -14,6 +14,11 @@ import { leap } from './letters.js';
 
 const TAU = Math.PI * 2,
   EX = 6, // beats for one throw and what comes of it
+  // When there is no word game, Fetch still gets six blank boards for the app prints.
+  tiles =
+    letters.length || !list.length
+      ? letters
+      : Array.from({ length: 6 }, (_, i) => ({ letter: '', late: i >= 3 })),
   early = tiles.filter((q) => !q.late),
   late = tiles.filter((q) => q.late),
   THROWS = Math.max(3, early.length),
@@ -458,7 +463,7 @@ export class Boss extends Act {
           film.bits.shout(head[0], head[1], 1, 5, -2.6, -0.5);
         }
       } else {
-        if (q.letter) c.word[q.slot] = q.letter;
+        if (q.letter != null) c.word[q.slot] = q.letter;
         film.bits.add('star', to[0], to[1], { size: 2, life: 9, spin: 0.2 });
         film.sound.play('stick', { pitch: 1 + 0.1 * q.slot });
         q.done = true;
@@ -487,7 +492,7 @@ export class Boss extends Act {
     c.draw(pen);
     for (const q of this.flying) {
       if (!q.at) continue;
-      if (q.letter) tile(pen, q.letter, q.at[0], q.at[1], q.at[2], q.at[3]);
+      if (q.letter != null) tile(pen, q.letter, q.at[0], q.at[1], q.at[2], q.at[3]);
       else {
         pen.push(q.at[0], q.at[1], q.at[3], q.at[2] / 24);
         pen.shape(

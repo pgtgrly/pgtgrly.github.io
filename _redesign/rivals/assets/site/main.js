@@ -3,6 +3,7 @@
 import { Actor } from './actor.js';
 import { Hero } from './hero.js';
 import { Studio } from './studio.js';
+import { carved } from './props.js';
 import { Talks } from './talks.js';
 import { Writing } from './writing.js';
 import { End } from './end.js';
@@ -51,8 +52,13 @@ export const show = {
 const KIND = [Hero, Studio, Talks, Writing, End],
   els = [...document.querySelectorAll('.stage')];
 show.stages = els.slice(0, KIND.length).map((el, i) => new KIND[i](el, show));
-const sharp = () =>
-  Math.min(devicePixelRatio || 1, still ? 1.5 : innerWidth < 760 ? 2.5 : 2) * (show.thin || 1);
+// There can be a stage on either side of the one in view.
+const sharp = (area) =>
+  Math.min(
+    Math.sqrt(2260000 / Math.max(1, area)),
+    devicePixelRatio || 1,
+    still ? 1.5 : innerWidth < 760 ? 2.5 : 2,
+  ) * (show.thin || 1);
 let W = 0,
   H = 0;
 const seen = (s) => {
@@ -65,13 +71,14 @@ function fit(force) {
   W = innerWidth;
   H = innerHeight;
   for (const s of show.stages) {
-    if (!still && !seen(s)) {
+    if (!seen(s)) {
       if (s.w) s.drop();
       continue;
     }
     const r = s.el.getBoundingClientRect();
-    if (force || nw || !s.w || Math.abs(r.height - s.h) > 1 || s.D !== sharp()) {
-      s.size(sharp());
+    const d = sharp(r.width * r.height);
+    if (force || nw || !s.w || Math.abs(r.height - s.h) > 1 || s.D !== d) {
+      s.size(d);
       if (still) {
         fresh();
         s.still();
@@ -265,11 +272,37 @@ window.photograph = (u, warm = 20) => {
 const start = () => {
   if (!innerWidth || !innerHeight) return false;
   root.classList.add('live');
+  if (still) root.classList.add('still');
   fit(true);
   if (!show.stages.some((s) => s.w)) return false;
+  const studio = show.stages.find((s) => s instanceof Studio);
+  const fuse = studio?.el.querySelector('[data-do="fuse"]');
+  const label = () => {
+    if (fuse) fuse.textContent = carved() ? 'Flip the blocks' : 'Let it go off';
+  };
+  label();
+  apps.onFrame(() => {
+    label();
+    if (!studio?.w) return;
+    // A piece of the poster may still be in view above the studio.
+    const hero = show.stages[0];
+    if (hero?.w) {
+      if (still) {
+        fresh();
+        hero.still();
+      }
+      hero.draw();
+    }
+    // A new throw can interrupt one in flight.
+    const reset = studio.up && studio.on;
+    if (still || reset) fresh();
+    studio.bl.turn(studio.cx, still || show.held || !studio.on);
+    if (still) studio.still();
+    else if (reset) studio.enter(0);
+    studio.draw();
+  });
   if (still) {
-    root.classList.add('still');
-    apps.on(() => requestAnimationFrame(() => fit(true))); // nothing moves, so the blocks are painted again
+    if (pin !== null) goto(pin);
     addEventListener('scroll', () => fit(), { passive: true });
     addEventListener('resize', () => fit(true));
   } else if (pin != null) {

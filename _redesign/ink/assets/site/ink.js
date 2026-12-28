@@ -26,9 +26,17 @@ export async function start(fonts) {
     main = $('main'),
     secs = band ? [] : $$('main > section'),
     picture = () => ({ width: cv.width, height: cv.height, k: w.k });
-  w.setQuick(query.has('quick'));
-  let level = 0,
+  const gl = w.gl,
+    card = gl.getExtension('WEBGL_debug_renderer_info');
+  const soft = /swiftshader|llvmpipe|software|basic render/i.test(
+    gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+  );
+  const memory = navigator.deviceMemory ?? 8;
+  const base = soft || memory <= 2 ? 2 : memory <= 4 || matchMedia('(pointer:coarse)').matches ? 1 : 0;
+  w.setQuick(query.has('quick') || base > 1);
+  let level = base,
     blasts = 0,
+    wet = false,
     pos = 0,
     want = 0,
     rest = 0,
@@ -45,6 +53,10 @@ export async function start(fonts) {
   const SCENES = band ? [strip()] : [nameSheet, bioSheet, studio.sheet, jobSheet, postsSheet, endSheet];
 
   // ---- keeping sheets ready
+  const forget = (s) => {
+    for (const sheet of s.sheets) sheet.release(w.gl);
+    for (const [cv] of s.words) cv.width = cv.height = 0;
+  };
   const spec = (i, m = page.mood) => {
     const key = i + '/' + m;
     let s = cache.get(key);
@@ -68,6 +80,15 @@ export async function start(fonts) {
         words: tx,
         live: sc.live && ((S, e) => sc.live(S, e)),
       };
+      // Keep both sheets in the wash and two neighbours, independent
+      // of how many colours of ink have been mixed.
+      if (cache.size >= 4)
+        for (const old of cache.values()) {
+          if (old === slots.A || old === slots.B) continue;
+          cache.delete(old.key);
+          forget(old);
+          break;
+        }
       cache.set(key, s);
     }
     return s;
@@ -83,6 +104,16 @@ export async function start(fonts) {
     w.layer(slot, s.sheets, 1e6, s.words);
     w[slot === 'A' ? 'liveA' : 'liveB'] = 0;
     slots[slot] = s;
+  };
+  // Arrival and interrupted washes both settle on the destination.
+  // The two framebuffers may have just been replaced by a resize.
+  const land = () => {
+    put('A', slots.B ?? spec(flight.to));
+    pos = flight.to;
+    flight = null;
+    w.blast = [0, 0, 0];
+    w.tau = w.last = 0;
+    w.gain = 1;
   };
   const alive = (slot, dt) => {
     const s = slots[slot];
@@ -114,16 +145,18 @@ export async function start(fonts) {
     VH = innerHeight;
     page.tall = cw / ch < 0.95;
     root.classList.toggle('tall', page.tall);
-    const k = Math.min(Math.min(devicePixelRatio || 1, 2.5), Math.sqrt(CAPS[pinned ? 0 : level] / (cw * ch)));
-    w.setQuick(query.has('quick') || (!pinned && level > 1));
+    const k = Math.min(Math.min(devicePixelRatio || 1, 2.5), Math.sqrt(CAPS[level] / (cw * ch)));
+    w.setQuick(query.has('quick') || level > 1);
     w.size(cw, ch, k);
     root.classList.toggle('coarse', k < 0.85);
     slots = { A: null, B: null };
+    for (const old of cache.values()) forget(old);
     cache.clear();
     if (!band) {
       studio.snug();
       stopsNow = stops();
       here.now = null;
+      if (flight) land();
     }
     return true;
   };
@@ -150,6 +183,7 @@ export async function start(fonts) {
       from = spec(STUDIO, page.mood);
     page.mood = (page.mood + 1) % MOODS.length;
     blasts++;
+    wet = true;
     const word = studio.shuffle();
     theme();
     const to = spec(STUDIO, page.mood);
@@ -205,13 +239,7 @@ export async function start(fonts) {
       flight.t += flight.blast ? dt : elapsed;
       const k = page.still ? 1 : clamp(flight.t / flight.d);
       w.tau = flight.blast ? 1 - Math.pow(1 - k, 1.7) : k * k * (3 - 2 * k);
-      if (k >= 1) {
-        put('A', slots.B);
-        pos = flight.to;
-        flight = null;
-        w.blast = [0, 0, 0];
-        w.tau = w.last = 0;
-      }
+      if (k >= 1) land();
       here(flight ? (flight.blast || k > 0.55 ? flight.to : -1) : Math.round(pos));
       w.gain = flight?.blast ? 1 + 0.55 * Math.exp(-flight.t * 7) : 1;
     } else {
@@ -323,10 +351,22 @@ export async function start(fonts) {
       act[b.dataset.do]?.();
       wake();
     });
-    document.addEventListener('app-shown', () => {
-      protect();
-      wake();
-    });
+    studio.request = () => {
+      if (page.still) dirty = 1;
+      next();
+    };
+    studio.changed = () => {
+      // A new drawing takes the chosen colour immediately, even when
+      // the previous fuse has only just burst.
+      if (flight?.blast) land();
+      if (wet) {
+        wet = false;
+        fall.length = 0;
+        w.blot();
+      }
+      if (here.now === STUDIO) protect();
+      if (page.still) dirty = 0;
+    };
     const go = (i) => scrollTo({ top: stopsNow[i], behavior: 'instant' });
     document.addEventListener('focusin', (e) => {
       const i = secs.indexOf(e.target.closest('main > section'));
@@ -362,7 +402,7 @@ export async function start(fonts) {
     if (!busy()) return;
     const gap = Math.max(0, now - was);
     was = now;
-    if (gap < 1500) {
+    if (gap < 1500 || soft) {
       if (gap > 34) slow += gap > 400 ? 9 : gap > 90 ? 3 : 1;
       else slow = Math.max(0, slow - 0.35);
     }
@@ -377,7 +417,9 @@ export async function start(fonts) {
     next();
   };
   const next = () => {
-      if (!raf && busy() && !pinned && !(page.still && !dirty--)) raf = requestAnimationFrame(loop);
+      if (raf || !busy() || pinned || (page.still && !dirty)) return;
+      if (page.still) dirty--;
+      raf = requestAnimationFrame(loop);
     },
     wake = () => {
       if (page.still) dirty = 14;

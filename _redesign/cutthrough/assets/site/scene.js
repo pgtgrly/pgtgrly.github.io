@@ -1,12 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Nothing here has a surface. Every thing is a flat opening cut in the page, and behind each opening there is a place. The places hold still; only the openings move.
+import { apps } from './apps.js';
+import { Opening } from './cut/emblem.js';
 import { bookmark } from './reader.js';
 import { open, gl, soft } from './cut/gl.js';
 import * as C from './cut/crew.js';
 import { Paper } from './cut/paper.js';
 import * as S from './cut/shapes.js';
 import { write, nameLines } from './kit/strokes.js';
-import { before, tiles as spelt } from './words.js';
+import { before, tiles as spelt, game } from './speller.js';
 const { clamp, mix, smooth } = S,
   root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -47,6 +49,7 @@ let W = 0,
   card = [],
   font,
   tiles,
+  opening,
   busy = true;
 const lean = { x: 0, y: 0, tx: 0, ty: 0 },
   hand = { x: -1, y: -1, live: false },
@@ -247,7 +250,11 @@ function draw() {
     r.eye = eye;
     end(0, from0);
   }
-  if (seen(1)) {
+  if (seen(1) && opening) {
+    const from = items.length;
+    opening.draw({ box, scroll: y, t, still, add, flat, frames, hang });
+    end(1, from);
+  } else if (seen(1)) {
     const from1 = items.length;
     const b = box.bomb,
       s = Math.min(b.w / 44, b.h / 49),
@@ -269,7 +276,17 @@ function draw() {
       by = cy - 12.9 * s * sw,
       rider = S.put(C.botch({ t, arm: smooth(0, 0.25, hot) }), bx, by, bs);
     add(1, rider, 'poppies', { deep: 0.8, within: w });
-    frames.poppies ??= { mid: [bx, by - bs * 0.9], size: bs * 1.05 };
+    // Fetch sits just outside the edge that crumbles away.
+    const paw = cy + s * 18,
+      ds = s * 7.1;
+    const dog = S.put(C.sitting({ t }), cx + s * 18, paw, ds, 0, -1);
+    add(1, dog, 'poppies', { deep: 0.8, within: w });
+    // Give both cutouts their own horizon in the meadow. At the foot
+    // of the page the dog would otherwise sit deep below the grass.
+    const horizon = by - bs * 0.9,
+      span = bs * 1.05;
+    if (!frames.poppies || y > tops[1] - H * 0.32)
+      frames.poppies = { mid: [bx, horizon], size: span, hot: [0, (paw - ds * 0.93 - horizon) / span] };
     const e = blast.t < 0 ? 0 : smooth(0, 1.1, blast.t),
       out = blast.t < 0 ? 0 : smooth(5.6, 7.4, blast.t),
       far = Math.hypot(W, H) * 1.05,
@@ -311,7 +328,7 @@ function draw() {
       items.push({ shape: ring, world: 'sun', within: w });
       const clip = [cx, cy, r0, r1],
         c = { clip, within: w };
-      flat([...body, ...spark, ...rider], IVORY, c);
+      flat([...body, ...spark, ...rider, ...dog], IVORY, c);
       flat(T, IVORY, c);
       for (const [x, Y, a, h] of card) {
         const p = slim ? 12 : 22;
@@ -625,7 +642,28 @@ flip(
   'Close it a little',
   'Open the door',
 );
-$('[data-light]').onclick = () => {
+const light = $('[data-light]');
+const fuse = light.textContent;
+function select({ app, d }) {
+  blast.t = blast.fuse = word.t = -1;
+  opening = app && app !== game ? new Opening(app, apps.at, t, d) : null;
+  light.toggleAttribute('data-pattern', !!opening);
+  light.textContent = opening ? 'Change the view' : fuse;
+  busy = true;
+  if ((pinned || still) && d) {
+    busy = false;
+    draw();
+  }
+}
+apps.onFrame(select);
+select({ app: apps.app });
+light.onclick = () => {
+  if (opening) {
+    opening.turn(t);
+    busy = true;
+    if (pinned) draw();
+    return;
+  }
   if (still) {
     blast.t = blast.t < 0 ? 3 : -1;
     busy = true;

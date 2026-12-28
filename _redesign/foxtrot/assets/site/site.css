@@ -337,9 +337,14 @@
 .app p {
   text-wrap: balance;
 }
-/* the sign is as tall as the app it speaks of: it stands on its feet, so the arrows stay where they are */
-.one-by-one > .apps-row > .app:not([data-on], [data-going]) {
-  display: none;
+/* Set the camera once, above the tallest bill. Switching films leaves
+   both the controls and the projectionist’s feet on their marks. */
+.js .apps-shot .app {
+  display: flex;
+  flex-direction: column;
+}
+.js .apps-shot .app > p:last-child {
+  margin-top: auto;
 }
 
 /* ---- the band ---- */
@@ -683,4 +688,24 @@ html:not(.js) .front .aside.aside.aside {
 .js:not(.lit) .act,
 .js:not(.lit) .front .sound.sound.sound {
   visibility: hidden;
+}
+/* When a card is put away, its arrows must let taps through as well. */
+.js .copy[data-away] :is(.apps-nav, .apps-nav button) {
+  pointer-events: none;
+}
+/* The picture beside its title on the plain page. */
+.app h3 .cel-print {
+  display: none;
+}
+html:not(.js) .app h3:has(.cel-print) {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+}
+html:not(.js) .app h3 .cel-print {
+  display: block;
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+  transform: rotate(-9deg);
 }

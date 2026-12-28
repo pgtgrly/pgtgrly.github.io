@@ -5,8 +5,9 @@ import { gl, picture, cover, TAU, clamp, smooth, rng, hex } from '../spray/gl.js
 import { W, H, small, still, any, canvas } from './room.js';
 import { G, wall, face, snap } from './sheets.js';
 import { bomb, mouse, bits, papers, moths, snail } from './alive.js';
-import { get, lay, base } from './layers.js';
+import { get, lay, base, prune } from './layers.js';
 import { fill } from './stuck.js';
+import { printing } from './stencil.js';
 import { strip } from './posters.js';
 import { crew, look, mist } from './crew.js';
 import { tone, lightAt } from './air.js';
@@ -73,7 +74,7 @@ function draw() {
     const v = (now.Q - 0.56) / 0.27,
       R = now.B.disc[2] * 2.17,
       e = v < 0 ? v / 0.22 : v > 0.84 ? (v - 0.84) / 0.7 : 0;
-    if (v > -0.22 && e < 1.3) {
+    if (!printing() && v > -0.22 && e < 1.3) {
       const x = now.B.disc[0] - (e < 0 ? e * e * W * 0.6 : -e * 70),
         y = now.B.disc[1] + (e > 0 ? e * e * H * 1.1 : 0),
         an = e > 0 ? e * 0.5 : e * 0.4;
@@ -184,6 +185,7 @@ function draw() {
 
 export function render() {
   if (now.dirty) {
+    prune(now.piece);
     const from = now.replay && now.piece === 1 ? snap : base(now.piece);
     if (now.Q >= 1) fill(now.piece);
     lay(face, from, now.piece, now.Q);

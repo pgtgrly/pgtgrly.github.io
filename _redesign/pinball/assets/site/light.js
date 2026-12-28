@@ -108,6 +108,10 @@ export async function bake(g, solid, k) {
     gl.viewport(i * aw, 0, aw, ah);
     shine(inAir, (i + 0.15) * STOREY);
   }
+  // Only the baked textures survive. Neither the heights nor the lamps'
+  // standalone programs are sampled again.
+  for (const t of heights) t.drop();
+  for (const p of [high, onFloor, inAir, above, melt]) gl.deleteProgram(p);
   return { lightMap: melted.t, airA: air.t, airB: air.second };
 }
 
