@@ -108,8 +108,10 @@ export function room() {
   });
 }
 export function fit() {
-  state.side = innerWidth >= 480 && innerWidth >= innerHeight && innerHeight <= 630;
+  state.stack = innerWidth < innerHeight && innerHeight <= 705;
+  state.side = state.stack || (innerWidth >= 480 && innerWidth >= innerHeight && innerHeight <= 630);
   root.classList.toggle('side', state.side);
+  root.classList.toggle('stack', state.stack);
   state.w = canvas.clientWidth;
   state.h = canvas.clientHeight;
   if (!state.w || !state.h) return false;

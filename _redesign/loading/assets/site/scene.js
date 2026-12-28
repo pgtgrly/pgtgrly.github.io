@@ -115,7 +115,7 @@ $('main').addEventListener('focusin', (e) => {
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   cancelAnimationFrame(asked);
-  root.classList.remove('js', 'lit', 'side', 'near');
+  root.classList.remove('js', 'lit', 'side', 'near', 'stack');
   for (const e of $$('.words')) e.style.removeProperty('opacity');
 });
 
@@ -157,9 +157,15 @@ apps.onFrame(({ d }) => {
 });
 addEventListener('resize', () => {
   if (canvas.clientWidth !== state.w || canvas.clientHeight !== state.h) {
-    const side = state.side;
+    const side = state.side,
+      stack = state.stack,
+      step = Math.round(state.step);
     if (fit()) {
-      if (state.side !== side) goTo(Math.round(state.step), false);
+      if (state.side !== side || stack !== state.stack) {
+        goTo(step, false);
+        const control = !fixed && stops[step]?.querySelector('.apps-nav [aria-current]');
+        if (control) control.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
       if (fixed || still) run(1);
       else {
         draw(0.001);

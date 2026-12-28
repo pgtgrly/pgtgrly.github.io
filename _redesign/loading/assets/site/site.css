@@ -616,3 +616,30 @@ html:not(.js) .app .gauge {
   margin: 0.12rem 0 0.34rem 0.7rem;
   pointer-events: none;
 }
+
+/* A tall column on a short phone. Keep the working letter visible above
+   every line, even when the app description takes an extra row. */
+.js.side.stack {
+  --pane: clamp(10rem, 46svh, 20rem);
+}
+.js.side.stack .glass {
+  width: 100vw;
+  height: var(--pane);
+  z-index: 3;
+}
+.js.side.stack .name0 {
+  top: calc(var(--pane) * 0.52);
+}
+.js.side.stack .stop {
+  padding: calc(var(--pane) + 1.1rem) var(--pad) 4rem;
+}
+.js.side.stack .stop + .stop {
+  margin-top: 8svh;
+}
+.js.side.stack .words :is(a, button) {
+  scroll-margin-top: calc(var(--pane) + 0.6rem);
+}
+.js.side.stack .glass,
+.js.side.stack .bar {
+  background: var(--bg);
+}

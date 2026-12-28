@@ -56,7 +56,7 @@ export const views = () => {
       flat: 1,
     }),
     first = state.side
-      ? [0.07, 0.93]
+      ? [state.stack ? 0.16 : 0.07, 0.93]
       : tall
         ? [0.07, Math.max(0.12, band(0) * 1.185 - 0.07)]
         : two

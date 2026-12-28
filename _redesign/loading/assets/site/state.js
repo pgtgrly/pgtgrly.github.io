@@ -9,7 +9,8 @@ export const state = {
   p: 0, // how full the tube is: the same, but for the top of the page
   w: 0,
   h: 0,
-  side: false, // on a short screen, read beside the glass
+  side: false, // read beside the glass or in a column below it
+  stack: false,
   pages: null,
   cam: undefined,
   taps: [],
