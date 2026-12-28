@@ -2,7 +2,7 @@
 // The room: one thing at a time, the liquid on it, everything that falls from it, and the pool it falls into.
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { GL } from './gl.js';
-import { game, after, before } from './words.js';
+import { game, after, before } from './speller.js';
 import { Film, TH } from './film.js';
 import { Thread, close } from './strings.js';
 import { HALF, EDGE, bake, front, MAIN, DOWN, UP, POST, ROWS, SAMPLES, BLOBS, MW, MH } from './shade.js';

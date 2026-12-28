@@ -2,7 +2,7 @@
 // What is hidden. Each stop has a word cut from thick letters and something standing under it, written as distances.
 // Nothing here is ever drawn: the liquid finds it.
 import { write, ink } from './kit/strokes.js';
-import wordsData, { after } from './words.js';
+import wordsData, { after } from './speller.js';
 import { draw } from './marks.js';
 import { CREW } from './kit/mascot-sdf.js';
 const G = `uniform vec4 uFl;

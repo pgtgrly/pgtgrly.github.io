@@ -4,7 +4,7 @@ import { clamp, mix, smooth } from './kit/shape.js';
 import { apps } from './apps.js';
 import { ORDER } from './forms.js';
 import { World, STEP } from './world.js';
-import { before as now, after as later, cast } from './words.js';
+import { before as now, after as later, cast } from './speller.js';
 const D = document,
   root = D.documentElement,
   $ = (q, e = D) => e.querySelector(q),
@@ -422,11 +422,12 @@ function frame(now) {
   const st = place();
   if (!st.ready) st.measure(tall ? 7 : 9);
   const wet = st.ready && seen.has(st);
-  if (wet && st.spelling && apps.list[1] && ms < 45 && now > ahead && !w.ready('studio', apps.list[1])) {
+  const next = apps.list.length > 1 ? apps.list[(apps.at + 1) % apps.list.length] : null;
+  if (wet && st.spelling && next && ms < 45 && now > ahead && !w.ready('studio', next)) {
     // Let the first casting and its links appear before preparing the
     // second side. It shares the program already in use at this stop.
     if (!frame.since) frame.since = now;
-    if (now - frame.since > 410) w.stage('studio', apps.list[1]).measure(2);
+    if (now - frame.since > 410) w.stage('studio', next).measure(2);
   }
   if (STILL) {
     if (wet && (stillAt !== st.key || dirty)) {
