@@ -2,7 +2,7 @@
 // The day in the wood: what the visitor can do, what is grown and lit first, and the clock.
 import { state } from './state.js';
 import { clamp, TAU } from './kit/shape.js';
-import { before, after } from './words.js';
+import { before, after, speller } from './speller.js';
 import { apps } from './apps.js';
 import { EYES, TR, logAt, stoneAt } from './plant.js';
 import { $, root, canvas, band, Q, pin, still, calm, stops, LAST, memo, fail, turnOf } from './woods.js';
@@ -289,7 +289,7 @@ apps.on(() => {
 });
 $('[data-puff]')?.addEventListener('click', () => {
   if (calm) {
-    if (!apps.at && before) S.spelt = S.spelt === after.length ? before.length : after.length;
+    if (apps.app === speller && before) S.spelt = S.spelt === after.length ? before.length : after.length;
     else S.drift = 1 - S.drift;
     wake();
   } else bang();

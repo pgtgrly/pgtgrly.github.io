@@ -4,7 +4,7 @@ import { state } from './state.js';
 import { rng } from './kit/shape.js';
 import { frame, norm } from './see.js';
 import { COLS, WIDE, ROWS } from './stuff.js';
-import { tiles, list } from './words.js';
+import { tiles, list } from './speller.js';
 import { draw } from './marks.js';
 import { nameField, project, high, EYE, RAD, TR, CREW, puffAt, logAt } from './plant.js';
 import { font } from './faces.js';

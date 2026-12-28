@@ -3,7 +3,7 @@
 import { state } from './state.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
 import { M4, norm } from './see.js';
-import { before, after, tiles } from './words.js';
+import { before, after, tiles, speller } from './speller.js';
 import { COLS } from './stuff.js';
 import { apps } from './apps.js';
 import { high, EYE } from './plant.js';
@@ -197,7 +197,7 @@ const steady = [0, 0, 0, 1];
 function studio(T, O) {
   const app = apps.app;
   if (!app) return;
-  const game = apps.at === 0 && tiles.length > 0;
+  const game = app === speller && tiles.length > 0;
   const look = poses[app.motion] ?? 0;
   const wind = calm ? 0 : S.drift;
   const turn = wind * Math.sin(wind * Math.PI);

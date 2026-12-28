@@ -55,7 +55,6 @@ export function makeLight(gl, { big = 2048 } = {}) {
       });
     gl.linkProgram(p);
     p.S = S;
-    p.src = [v, f];
     p.tag = tag;
     return p;
   };
@@ -64,6 +63,11 @@ export function makeLight(gl, { big = 2048 } = {}) {
     if (!p.ok) {
       if (!gl.getProgramParameter(p, gl.LINK_STATUS))
         throw Error(p.tag + ' ' + p.S.map((s) => gl.getShaderInfoLog(s)).join(' ') + gl.getProgramInfoLog(p));
+      for (const shader of p.S) {
+        gl.detachShader(p, shader);
+        gl.deleteShader(shader);
+      }
+      p.S = null;
       p.ok = 1;
       const m = {};
       U.set(p, m);

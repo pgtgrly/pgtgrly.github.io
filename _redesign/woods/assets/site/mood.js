@@ -3,7 +3,7 @@
 import { clamp, mix, smooth, rng, TAU } from './kit/shape.js';
 import { frame } from './see.js';
 import { COLS } from './stuff.js';
-import { before, tiles } from './words.js';
+import { before, tiles, speller } from './speller.js';
 import { apps } from './apps.js';
 import { puffAt } from './plant.js';
 import { band, pin, calm, memo, SELF, DAY } from './woods.js';
@@ -73,7 +73,7 @@ export const PF = puffAt(),
     return out;
   })();
 export const bang = () => {
-  if (apps.at || !tiles.length) {
+  if (apps.app !== speller || !tiles.length) {
     S.drift = 1;
     wake();
     return;
@@ -175,7 +175,7 @@ export function advance(dt) {
   }
   if (
     i === 2 &&
-    !apps.at &&
+    apps.app === speller &&
     tiles.length &&
     !S.bang &&
     !S.auto &&

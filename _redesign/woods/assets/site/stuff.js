@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the wood is made of. Each kind of thing says where its points are and what light does on it; the light itself is in light.js.
-import { tiles, list } from './words.js';
+import { tiles, list } from './speller.js';
 export const COLS = Math.max(1, tiles.length); // the letters on the stones, side by side in one picture
 export const WIDE = Math.min(12, COLS + list.length);
 export const ROWS = Math.ceil((COLS + list.length) / WIDE);
