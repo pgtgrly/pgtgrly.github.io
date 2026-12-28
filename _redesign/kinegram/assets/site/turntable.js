@@ -14,12 +14,12 @@ const DEEP = -70; // the edge goes down out of sight
 await loaded;
 
 /* the painted rim: one line, said once for every place on the disc, so it stands still when the figures do. Under it, the dots a record player has. */
-export function rimTexture(d, text = d.text) {
+export function rimTexture(d, text = d.text, old = null) {
   const W = d.k > 20 ? 512 : d.k < 8 ? 2048 : 1024,
     H = Math.round((W * (HIGH * 0.94)) / ((TAU * RD) / d.k)),
     w = W,
     h = Math.min(512, Math.max(96, H));
-  const t = drawn(w, h, (x, w, h) => {
+  const paint = (x, w, h) => {
     x.fillStyle = d.rim[0];
     x.fillRect(0, 0, w, h);
     x.fillStyle = d.rim[1];
@@ -37,7 +37,12 @@ export function rimTexture(d, text = d.text) {
       set();
     }
     x.fillText(text, w / 2, h * 0.43);
-  });
+  };
+  if (old) {
+    old.repaint(paint);
+    return old;
+  }
+  const t = drawn(w, h, paint);
   t.wrapS = T.RepeatWrapping;
   t.repeat.set(d.k, 1);
   t.offset.x = 0.5;

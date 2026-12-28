@@ -8,28 +8,33 @@ import { AppSign } from './signs.js';
 import { plaster } from './plaster.js';
 
 const FAST = 3.4, // steps a flash while it blurs
-  SWAP = 0.5, // seconds until nobody could say what is on it
-  HASTE = 7, // how quickly it speeds up, and how quickly it settles
-  SETTLE = 3;
+  SWAP = 0.135, // seconds until nobody could say what is on it
+  HASTE = 13, // how quickly it speeds up, and how quickly it settles
+  SETTLE = 8;
 
 export class Change {
   constructor(disc, edge, { fresh, sound }) {
     const { def } = disc;
     this.disc = disc;
     this.t = -1;
-    this.made = new Set();
+    this.stamps = new Map();
+    this.places = [];
     this.sign = new AppSign(plaster, def.foot);
     disc.group.add(this.sign.group);
     this.#wear(apps.app);
     this.sign.show(apps.app);
     apps.words = round(edge, { calm });
-    apps.on(({ app, d }) => {
+    apps.onFrame(({ app, d }) => {
       sound.play('spin', { gain: 0.6 });
       disc.hold = null;
       if (calm) {
+        disc.pose(null);
         this.#wear(app);
         this.sign.turn(app, d, true);
-      } else (Object.assign(this, { t: 0, d, app }), this.sign.turn(app, d));
+      } else {
+        Object.assign(this, { t: 0, d, app });
+        this.sign.turn(app, d);
+      }
       fresh();
     });
   }
@@ -43,10 +48,17 @@ export class Change {
   #wear(app) {
     const { disc } = this,
       show = disc.def.wears(app);
-    if (show !== 'word' && !this.made.has(show)) {
-      this.made.add(show);
-      disc.def.coins(app, (f, m, name) => disc.hang(f, m, name));
-      disc.grown = -1; // the new ones have to be stood up too
+    if (show === 'coins') {
+      const g = this.stamps.get(app) ?? disc.def.coin(app, this.sign);
+      this.stamps.delete(app);
+      this.stamps.set(app, g);
+      disc.def.coins(app, g, this.places, (f, m, name) => disc.hang(f, m, name));
+      disc.grown = -1;
+      if (this.stamps.size > 4) {
+        const [key, old] = this.stamps.entries().next().value;
+        this.stamps.delete(key);
+        old.dispose();
+      }
     }
     disc.wear(show);
     disc.say(app?.name ?? '');
@@ -58,7 +70,7 @@ export class Change {
     this.t += dt;
     this.disc.haste = this.t < SWAP ? HASTE : SETTLE;
     if (before < SWAP && this.t >= SWAP) this.#wear(this.app);
-    if (this.t > SWAP * 1.7) this.t = -1;
+    if (this.t > SWAP * 2.3) this.t = -1;
     return true;
   }
 }

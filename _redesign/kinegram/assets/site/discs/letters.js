@@ -3,7 +3,7 @@
 // bang, are thrown up by it, and come down as the longer one.
 import { at, box, join, paint } from '../kit/geo.js';
 import { solid } from '../kit/letters.js';
-import { tiles } from '../words.js';
+import { tiles } from '../speller.js';
 import { star } from '../parts.js';
 import { HIGH } from '../turntable.js';
 
@@ -88,16 +88,28 @@ const face = (letter) => {
   const { min, max } = g.boundingBox;
   return g.translate(-(min.x + max.x) / 2, -(min.y + max.y) / 2, 0).scale(W / 0.4, W / 0.4, W / 0.4);
 };
-let made = null;
-const blocks = () =>
-  (made ??= tiles.map((t) =>
-    join([
-      paint(box(W, W, W * 0.55, W * 0.16, 3), t.i % 3 === 1 ? WARM : LIGHT, 0.35),
-      paint(face(t.letter).translate(0, 0, W * 0.29), INK, 0.5),
-    ]),
-  ));
 
-export function word(f) {
+// Cast the outer ring while the worker is modelling the opening
+// figures. The moulds are local to this job and released together.
+export function* ring(k, use) {
+  if (!tiles.length) return;
+  const blocks = [];
+  for (const t of tiles) {
+    blocks.push(
+      join([
+        paint(box(W, W, W * 0.55, W * 0.16, 3), t.i % 3 === 1 ? WARM : LIGHT, 0.35),
+        paint(face(t.letter).translate(0, 0, W * 0.29), INK, 0.5),
+      ]),
+    );
+    yield;
+  }
+  for (let f = 0; f < k; f++) {
+    use(f, word(f, blocks), 'word');
+    yield;
+  }
+}
+
+function word(f, blocks) {
   const out = [],
     middle = (tiles.length - 1) / 2,
     stand = (g, i) => g.translate(0, HIGH, RING).rotateY(((i - middle) * across) / RING);
@@ -105,7 +117,7 @@ export function word(f) {
     if (!there(t, f)) continue;
     const small = t.late && f === 0 ? 0.62 : 1, // on their way out again
       [y, sx, sy, tip, roll] = MOMENT[f]?.(t) ?? still,
-      g = blocks()[t.i].clone();
+      g = blocks[t.i].clone();
     g.scale(sx * small, sy * small, sx * small)
       .rotateX(-tip)
       .rotateZ(roll)
