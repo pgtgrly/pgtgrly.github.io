@@ -581,12 +581,8 @@ html:not(.lit) .front .top {
   flex-wrap: wrap;
   gap: 0 1.5rem;
 }
-html:not(.lit) .photo-front {
-  order: -1;
-  width: 100%;
-  aspect-ratio: 1200 / 630;
-  max-height: 92vh;
-  background: url(og.jpg) 50% 40% / cover;
+html:not(.js) .photo-front {
+  display: none;
 }
 html:not(.lit) .first {
   display: flex;
@@ -730,5 +726,94 @@ html.js:not(.lit) .front .top {
   .inner h2 {
     font-family: var(--body);
     font-weight: 700;
+  }
+}
+
+html:not(.lit) .studio h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 23rem) {
+  html:not(.lit) main .stop.studio {
+    padding-inline: 0.55rem;
+  }
+  .desk button {
+    padding-inline: 0.72rem;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 39rem) {
+  .lit.low .studio.east .copy {
+    width: clamp(18.4rem, 44vw, 27rem);
+    margin-right: clamp(0.72rem, 2.65vw, 2rem);
+    padding: 1rem 1.15rem 1.25rem;
+    font-size: 1rem;
+    line-height: 1.38;
+  }
+  .lit.low .studio h2 {
+    font-size: clamp(1.55rem, 3.4vw, 2.4rem);
+    overflow-wrap: anywhere;
+  }
+  .lit.low .studio h3 {
+    margin-top: 1rem;
+    font-size: 1.5rem;
+  }
+  .lit.low .studio .big {
+    font-size: 1.125rem;
+    line-height: 1.32;
+  }
+  .lit.low .studio .go {
+    gap: 0.35rem 0.66rem;
+  }
+  .lit.low .studio .go a,
+  .lit.low .studio .go button {
+    min-height: 44px;
+    padding: 0 0.72rem;
+  }
+  .lit.low .studio p {
+    margin-top: 0.45rem;
+  }
+  .lit.low .studio .go span {
+    font-size: 0.96rem;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-width: 40rem) {
+  .lit.low .stop .copy.hint {
+    max-width: calc(100vw - 21rem);
+    top: auto;
+    bottom: 4.15rem;
+    font-size: 1rem;
+  }
+}
+.app .film {
+  display: none;
+}
+html:not(.lit) .app .film {
+  display: block;
+  float: right;
+  width: min(27%, 6rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}
+
+/* The name is printed on the picture itself. Its alt still names the
+   heading when images are blocked. Keep live type in high contrast. */
+.front h1 .silver {
+  display: none;
+}
+@media (forced-colors: none) {
+  html:not(.js) .front h1 span {
+    display: none;
+  }
+  html:not(.js) .front h1 .silver {
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+}
+@media (forced-colors: none) {
+  html:not(.js) .front h1 {
+    width: min(100%, 122svh);
+    margin: 0 auto;
+    padding: 0;
   }
 }

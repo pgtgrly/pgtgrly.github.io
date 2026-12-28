@@ -34,6 +34,7 @@ r.toneMapping = T.NoToneMapping;
 r.setPixelRatio(1);
 export const gl = r.getContext();
 const card = gl.getExtension('WEBGL_debug_renderer_info');
+export const lowPower = root.hasAttribute('data-low-power');
 export const soft =
   /swiftshader|llvmpipe|software|basic render/i.test(
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '',
@@ -76,7 +77,7 @@ export const SPOT = [
   [7050, 1720, 2950],
   [8700, 1350, -1000],
 ];
-export const V0 = new Views(r, u, soft ? 1024 : 2048);
+export const V0 = new Views(r, u, lowPower || soft ? 1024 : 2048);
 export const views = SPOT.map((p, i) => V0.at(p, i !== 1));
 export const sheet = new Flow(r, 192, 192, null, { rounds: 8, bulge: false });
 export const uSoap = val(sheet.thick);
@@ -84,14 +85,15 @@ export const steels = views.map((v) => solid({ ...u, ...v }));
 export const back = new T.Scene();
 export const front = new T.Scene();
 export const cam = new T.PerspectiveCamera(30, 1, 60, 60000);
-export const H0 = house(u, { cells: soft ? 200 : 300, layers: soft ? 2 : 3, leaves: soft ? 0.7 : 1 });
+const light = lowPower || soft;
+export const H0 = house(u, { cells: light ? 200 : 300, layers: light ? 2 : 3, leaves: light ? 0.7 : 1 });
 const env = { uEnv: val(null), uEnvP: val(V()), uEnvS: val(new T.Vector2()) };
 export const foam = new Foam({ ...u, ...env, uGain: val(3), uHue: val(0.86) }, uSoap);
 export const suds = new Foam({ ...u, ...views[0], uGain: val(1.9), uThread: val(2.2) }, uSoap);
 export const drops = new Drops(u);
 export const P = props({ ...u, ...views[2] });
 export const say = sounds();
-export const lens = new Lens(r, u, { soft });
+export const lens = new Lens(r, u, { soft: light });
 back.add(H0.F, H0.G, H0.B, H0.tw, H0.pool, H0.fan, ...H0.doors);
 front.add(foam.mesh, suds.mesh, drops.mesh);
 suds.up = 0;
