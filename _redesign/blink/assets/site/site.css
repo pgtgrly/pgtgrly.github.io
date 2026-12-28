@@ -51,6 +51,9 @@
   opacity: 0;
   pointer-events: none;
 }
+.lit .plot:not(.on) .apps-nav button {
+  pointer-events: none;
+}
 .lit .plot.on {
   opacity: 1;
 }
@@ -497,8 +500,31 @@ html:not(.lit) .say p {
   background: #050807e0;
   padding: 0.2em 0.7em;
 }
-html:not(.lit) :is(.say button, .hero .say p + p, .hello .big) {
+html:not(.lit) :is(.say [data-boom], .hero .say p + p, .hello .big) {
   display: none;
+}
+/* The room's switches need the scene. The studio is already open. */
+html:not(.lit) .say .apps {
+  width: min(100%, 32rem);
+  min-width: 0;
+  margin-block: 0.8rem;
+  padding: 0.6rem min(2vw, 0.7rem);
+  background: #050807ed;
+  border-block: 1px solid #b9905c;
+}
+html:not(.lit) .say .app p {
+  background: none;
+  padding: 0 0.4em;
+}
+html:not(.lit) .say .apps-nav {
+  margin-inline: 0;
+  justify-content: center;
+}
+html:not(.lit) .say .apps-nav button {
+  margin: 0;
+}
+html:not(.lit) .torn {
+  overflow-wrap: anywhere;
 }
 html:not(.lit) :is(.frames, .papers) {
   display: grid;

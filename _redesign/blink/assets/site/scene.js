@@ -962,17 +962,22 @@ effectsButton(
   },
   true,
 );
+// Each label has fixed coordinates. Restore its stretch of scroll space
+// even when the same button would fit at the old scroll offset.
+function readPart(i) {
+  const span = tops[i + 1] - tops[i] || 0;
+  scrollTo({ top: tops[i] + span * 0.3, behavior: 'instant' });
+}
 addEventListener('focusin', (e) => {
   const p = e.target.closest?.('.part');
   if (!p || pin != null) return;
   const i = parts.indexOf(p);
-  if (i >= 0 && i !== shown)
-    scrollTo({ top: tops[i] + (tops[i + 1] - tops[i] || 0) * 0.3, behavior: 'instant' });
+  if (i >= 0 && i !== shown) readPart(i);
 });
 addEventListener('hashchange', () => jump());
 const jump = () => {
   const i = parts.findIndex((p) => p.id && '#' + p.id === location.hash);
-  if (i > 0) scrollTo({ top: tops[i] + (tops[i + 1] - tops[i] || 0) * 0.3, behavior: 'instant' });
+  if (i > 0) readPart(i);
 };
 const name = document.title;
 document.addEventListener('visibilitychange', () => {
@@ -1126,7 +1131,7 @@ const restoreReading = bookmark('.part');
 root.classList.add('lit', 'developing');
 await document.fonts?.ready;
 plan();
-restoreReading();
+restoreReading(readPart);
 const at = (v) => {
   const k = clamp(Math.floor(v), 0, N - 1);
   caught = 0;
