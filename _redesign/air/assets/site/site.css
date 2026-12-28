@@ -623,3 +623,46 @@ html:not(.deep) .app .diffraction {
   margin: 0.12rem 0 0.34rem 0.7rem;
   pointer-events: none;
 }
+
+.studio .copy [data-calm].games {
+  width: 100%;
+  margin-top: 0.65em;
+}
+
+/* On short screens keep the hot wire beside the switch. Separate clear
+   panes stop the text mask from dimming the coils in between. */
+@media (max-height: 44rem) {
+  .slim.deep .studio {
+    row-gap: 2.8svh;
+  }
+  .slim.deep .studio .copy {
+    display: contents;
+  }
+  .slim.deep .studio [data-spot='bomb'] {
+    order: 1;
+  }
+  .slim.deep .studio [data-spot='tiles'] {
+    order: 2;
+    height: clamp(3.2rem, 10svh, 4.4rem);
+  }
+  .slim.deep .studio .games {
+    order: 3;
+    margin-top: 0;
+  }
+}
+@media (max-height: 33rem) {
+  .deep:not(.slim) .studio {
+    grid-template-columns: minmax(min(17rem, 52%), 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr minmax(3rem, 14svh);
+    column-gap: 4vw;
+  }
+  .deep:not(.slim) .studio [data-spot='bomb'] {
+    width: min(78%, 50svh);
+    height: min(40vw, 50svh);
+    margin-bottom: 0.75rem;
+  }
+  .deep:not(.slim) .studio [data-spot='tiles'] {
+    margin-top: 0;
+    height: 100%;
+  }
+}

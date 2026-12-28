@@ -101,7 +101,7 @@ function shape() {
     const key = Math.round(w) + 'x' + Math.round(h) + id;
     if (pics[k]?.key === key) return;
     if (pics[k]) gl.deleteTexture(pics[k].t);
-    const z = Math.min(2, 1600 / Math.max(w, h));
+    const z = Math.min(lowPower ? 1.3 : 2, (lowPower ? 1024 : 1600) / Math.max(w, h));
     pics[k] = { key, t: T.load(f(w * z, h * z)) };
   };
   for (const k in PICS) if (k !== 'bomb' || tiles.length) put(k, PICS[k](), box[k], slim);
@@ -109,7 +109,7 @@ function shape() {
   // Botch and Fetch stand by the bomb: a few drawings each, shown in turn
   const [bx, by, bw, bh] = box.bomb;
   box.crew = slim
-    ? [bx + bw * 0.98, by + bh * 0.42, W * 0.44, W * 0.33]
+    ? [bx + bw * 0.98, by + Math.min(bh * 0.42, bh - W * 0.31), W * 0.44, W * 0.33]
     : [bx + bw * 0.78, by + bh * 0.68, bw * 0.5, bh * 0.36];
   if (!apps.app) {
     // Give the pair the whole warm plate, including the empty space
