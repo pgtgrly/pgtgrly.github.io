@@ -3,7 +3,8 @@
 // One app goes and the next one comes out of the same coils: they roll up small, slide over, and open again.
 import { Sheet } from './sheet.js';
 import { square } from './crew.js';
-import { Field, away } from '../letters/field.js';
+import { release } from '../gpu.js';
+import { Field } from '../letters/field.js';
 import { Fill } from '../letters/fills.js';
 import { strokes, LETTERS } from '../letters/alphabet.js';
 import { loops } from '../marks.js';
@@ -20,7 +21,6 @@ const TOYS = [
   ['#ffe0ec', '#f486b8', '#9a52d0', '#3a3a9c'],
 ].map((c) => shelf(c, 40));
 const [DARK, CREAM, RED] = ['#2a1238', '#fff1da', '#e23a3a'];
-export const MOVE = 1.15; // seconds from one app to the next
 
 class Mark extends Sheet {
   constructor(box, x, y, w, t, app, i, late, sizes) {
@@ -38,17 +38,9 @@ class Mark extends Sheet {
     const { u, x, y, h } = this;
     const s = min(this.w, this.tall);
     const shapes = loops(app, 1.6).map((l) => l.map(([a, b]) => [(a + 0.5) * s, (b + 0.5) * s]));
-    const field = Field.of(s, s, 2.4 * max(0.7, u), (a, b) => {
-      // in one outline and not in two: inside
-      let [near, inside] = [1e9, false];
-      for (const l of shapes) {
-        const d = away(l, a, b);
-        near = min(near, Math.abs(d));
-        if (d < 0) inside = !inside;
-      }
-      return inside ? near : -near;
-    });
-    const ink = TOYS[(i + (late ? 2 : 0)) % TOYS.length];
+    const field = Field.inside(shapes, s, max(s / 102, 2.4 * max(0.7, u)));
+    const dye = { attract: 0, orbit: 4, pour: 1 }[app.motion] ?? i;
+    const ink = TOYS[(dye + (late ? 2 : 0)) % TOYS.length];
     const put = (p) => p.map(([a, b]) => [a + x - s / 2, b + y - s / 2]);
     for (const l of field.lines(0, 2.5)) this.strip(put(l), { a: DARK, h: h * 1.55, gap: 2.4 * u, open: -1 });
     for (const l of field.lines(2.4 * u, 2.5)) this.strip(put(l), { a: CREAM, h: h * 1.3, gap: 2.4 * u });
@@ -117,87 +109,55 @@ class Mark extends Sheet {
 }
 export class Marks {
   constructor(box, place, list, sizes) {
-    Object.assign(this, { box, place, list, sizes, i: 0, late: false, time: 1e9 });
+    Object.assign(this, { box, place, list, sizes, i: 0, late: false });
     this.made = new Map();
-    this.now = this.#make(0, false);
-    this.old = null;
+    // Studio.select lays out the current app once, including after a resize.
   }
   #make(i, late) {
-    const key = i * 2 + (late ? 1 : 0);
-    if (!this.made.has(key))
+    const key = i * 2 + Number(late);
+    if (!this.made.has(key)) {
+      if (this.made.size === 5) {
+        const oldest = this.made.keys().next().value;
+        const s = this.made.get(oldest);
+        for (const map of [...Object.values(s.coils.maps), s.ribbons.map]) release(map);
+        this.made.delete(oldest);
+      }
       this.made.set(key, new Mark(this.box, ...this.place, this.list[i], i, late, this.sizes));
+    }
     return this.made.get(key);
   }
-  get shown() {
-    return this.old ? [this.old, this.now] : [this.now];
+  ready(i) {
+    return this.made.has(i * 2);
   }
-  /* another app, or the same one after its bang. quick: at once */
   turn(i, late, quick = false) {
-    if (!this.list[i]) return null;
-    this.#finish();
-    const next = this.#make(i, late);
-    const last = this.now;
-    Object.assign(this, { i, late });
-    if (next === last) return null;
-    this.now = next;
-    if (quick) return this.#finish();
-    this.old = last;
-    this.time = 0;
-    // every coil gets a coil to turn into; where there are more on one side, some go in pairs
-    const [a, b] = [last.springs, next.springs];
-    const order = (s) =>
-      s.list
-        .map((c, k) => [Math.atan2(c.y - s.list[0].y, c.x - s.list[0].x) + c.r * 0.01, k])
-        .sort((p, q) => p[0] - q[0])
-        .map((p) => p[1]);
-    const [A, B] = [order(a), order(b)];
-    this.pairs = Array.from({ length: max(A.length, B.length) }, (_, k) => [
-      A[Math.floor((k * A.length) / max(A.length, B.length))],
-      B[Math.floor((k * B.length) / max(A.length, B.length))],
-    ]);
-    for (const [p, q] of this.pairs) {
-      const [c, d] = [a.list[p], b.list[q]];
-      a.hold(p, 0.1, (d.x - c.x) * 0.5, (d.y - c.y) * 0.5, 7);
-      b.set(q, 0.06, (c.x - d.x) * 0.5, (c.y - d.y) * 0.5);
+    if (!this.list[i]) return;
+    this.i = i;
+    this.late = late;
+    this.now = this.#make(i, late);
+    const { springs, strips, x, y } = this.now;
+    for (const s of strips) {
+      s.live.front = 1e9;
+      s.live.back = -1;
     }
-    this.half = false;
-    for (const s of next.strips) s.live.front = 0;
-    return new Promise((done) => (this.told = done));
-  }
-  #finish() {
-    if (this.old) this.old.springs.home();
-    if (this.old) for (const s of this.old.strips) [s.live.back, s.live.front] = [-1, 1e9];
-    this.old = null;
-    this.now.springs.home();
-    for (const s of this.now.strips) [s.live.back, s.live.front] = [-1, 1e9];
-    this.time = 1e9;
-    this.told?.();
-    this.told = null;
-    return null;
+    springs.home();
+    if (quick) return;
+    const role = this.list[i].motion;
+    // Newly placed rolls come from the poles, from a carousel, or from
+    // above. The thin edge is already legible while the inside opens.
+    for (let k = 0; k < springs.n; k++) {
+      const c = springs.list[k];
+      const dx = c.x - x,
+        dy = c.y - y;
+      const fromX = role === 'attract' ? Math.sign(dx) * 22 : role === 'orbit' ? -dy * 0.16 : dx * 0.06;
+      const fromY = role === 'pour' ? 16 + 8 * Math.sin(k) : role === 'orbit' ? dx * 0.16 : 0;
+      springs.set(k, 0.66, fromX, fromY);
+    }
+    springs.letGo();
   }
   tick(dt) {
-    let moving = this.now.tick(dt);
-    if (!this.old) return moving;
-    this.time += dt / MOVE;
-    const { time, old, now } = this;
-    if (!this.half) old.tick(dt);
-    for (const s of old.strips) s.live.back = s.live.long * clamp(time / 0.45) ** 1.5;
-    if (time > 0.42 && !this.half) {
-      this.half = true;
-      now.springs.letGo();
-    }
-    for (const s of now.strips) s.live.front = s.live.long * clamp((time - 0.42) / 0.5);
-    for (const s of old.strips) s.live.hidden = time > 0.46;
-    if (time >= 1) {
-      for (const s of old.strips) s.live.hidden = false;
-      this.#finish();
-    }
-    moving = true;
-    return moving;
+    return this.now.tick(dt);
   }
-  /* those that are to be drawn right now */
   get sheets() {
-    if (!this.old) return [this.now];
-    return this.half ? [this.now] : [this.old];
+    return [this.now];
   }
 }
