@@ -12,6 +12,7 @@ import { movement } from './movement.js';
 import { rete } from './rete.js';
 import { observatory } from './observatory.js';
 
+const arrivals = { attract: 'catch', orbit: 'orbits', pour: 'hourglass' };
 const chime = (detail) => document.dispatchEvent(new CustomEvent('noise', { detail }));
 const letters = Promise.allSettled([
   document.fonts.load('800 136px Cinzel'),
@@ -74,7 +75,7 @@ const clock = journey({
   },
   change(s, d) {
     built[2]?.change(s, d);
-    chime('change');
+    chime(arrivals[s.app?.motion] ?? 'change');
   },
   draw(s) {
     s.c.lineCap = s.c.lineJoin = 'round';

@@ -1064,3 +1064,8 @@ html:not(.js) .sun {
     margin-top: 0;
   }
 }
+@media (forced-colors: active) {
+  .front :is(.arm, .script, .dial) {
+    background-color: Canvas;
+  }
+}

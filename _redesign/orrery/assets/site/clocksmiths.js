@@ -175,11 +175,11 @@ function key(c) {
   bolt(c, -71, 0, 10, -0.41);
 }
 export function clocksmiths() {
-  const body = sheet(196, 520, (c) => chassis(c, true));
-  const hound = sheet(196, 520, (c) => chassis(c, false));
+  const body = sheet(196, 244, (c) => chassis(c, true), 1, 1, 148);
+  const hound = sheet(196, 244, (c) => chassis(c, false), 1, 1, 148);
   const head = sheet(246, 191, casing, 1.23);
   const helmet = sheet(298, 198, fetch, 1.23);
-  const silk = sheet(165, 336, ear, 1.26);
+  const silk = sheet(165, 204, ear, 1.26, 1, 72);
   const wind = sheet(199, 153, key, 1.2);
   return (c, t, rotation, lift) => {
     place(c, -345, -87, 0, 1, () => {

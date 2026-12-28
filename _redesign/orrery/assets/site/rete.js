@@ -205,8 +205,8 @@ export function rete() {
   const divisions = graduations(327, 18, 18, 1);
   const threads = skies.map((shape) => ink(shape, 1));
   const chart = sheet(739, 739, scale, 1.13);
-  const index = sheet(782, 782, needle);
-  const casework = sheet(967, 399, guide);
+  const index = sheet(476, 782, needle);
+  const casework = sheet(956, 238, guide, 1, 1, -23);
   const clock = transmission(
     [
       [-1, 0, 58, 8, gold, lake],

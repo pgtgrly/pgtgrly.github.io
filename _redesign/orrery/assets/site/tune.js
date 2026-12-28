@@ -99,6 +99,21 @@ export const plan = {
       b.whoosh(t + 0.14, { from: 180, to: 970, len: 1.1, gain: 0.152 });
       b.struck(t + 1.18, { kind: 'bell', hz: 146.83, len: 3.41, gain: 0.137 });
     },
+    // Each set of counterweights has its own timbre and timing.
+    catch: (b, t) => {
+      escapement(b, t, 2, 0.129);
+      b.tap(t + 0.097, { what: 'metal', size: 2.33, hard: 0.78, gain: 0.128 });
+    },
+    orbits: (b, t) => {
+      b.struck(t, { kind: 'glass', hz: 587.33, len: 0.424, gain: 0.104 });
+      b.struck(t + 0.064, { kind: 'glass', hz: 880, len: 0.38, gain: 0.084 });
+      b.struck(t + 0.128, { kind: 'glass', hz: 1174.66, len: 0.344, gain: 0.071 });
+    },
+    hourglass: (b, t) => {
+      b.tap(t, { what: 'glass', size: 1.5, gain: 0.096 });
+      b.whoosh(t + 0.027, { from: 3070, to: 1175, len: 0.29, q: 0.67, gain: 0.074 });
+      b.tap(t + 0.216, { what: 'glass', size: 1.96, gain: 0.059 });
+    },
     change: (b, t) => {
       escapement(b, t, 3, 0.15);
       b.struck(t + 0.145, { kind: 'glass', hz: 880, len: 0.51, gain: 0.075 });

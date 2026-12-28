@@ -159,7 +159,7 @@ function pulse(c, t, wind, h) {
 }
 export function medallion() {
   const plate = sheet(432, 432, dais, 1.16);
-  const stand = sheet(951, 446, belt);
+  const stand = sheet(951, 94, belt, 1, 1, 174);
   const cameo = chased();
   return (c, app, t, wind, surge, lift) => {
     stand(c);

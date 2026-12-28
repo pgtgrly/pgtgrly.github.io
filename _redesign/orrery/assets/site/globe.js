@@ -211,8 +211,10 @@ function meridian(c) {
 }
 export function globe() {
   const maps = outlines.map(station);
-  const stand = sheet(758, 848, pedestal);
-  const frame = sheet(690, 690, meridian);
+  const ring = new Path2D();
+  ring.ellipse(0, 0, 326, 81, 0, 0, PI);
+  const stand = sheet(732, 446, pedestal, 1, 1, 212);
+  const frame = sheet(614, 690, meridian);
   const ocean = planet('teal', R + 2, 0.87);
   const glaze = sheet(500, 500, enamel);
   const satellite = planet('pearl', 37);
@@ -266,8 +268,6 @@ export function globe() {
         });
         // The tilted hoop crosses the front half, then disappears behind the map.
         place(c, 0, 0, -0.44, 1, () => {
-          const ring = new Path2D();
-          ring.ellipse(0, 0, 326, 81, 0, 0, PI);
           line(c, ring, shade, 19);
           line(c, ring, alloy(c, -309, 15, 312, 27), 14);
           line(c, ring, ivory, 2.2);

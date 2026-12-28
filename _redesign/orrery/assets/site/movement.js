@@ -23,7 +23,7 @@ function frame(c) {
 }
 
 export function movement() {
-  const rack = sheet(1020, 613, frame);
+  const rack = sheet(1020, 519, frame, 1, 1, -56);
   const hands = clocksmiths(),
     dial = medallion(),
     row = weights();

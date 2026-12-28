@@ -79,7 +79,9 @@ export function fit(i, scale) {
     scale < 0.445 ? 0.525 : scale < 0.61 ? 0.735 : scale < 0.79 ? 0.91 : scale < 0.985 ? 1.085 : 1.265;
   grade[i] = lightStock ? min(target, 0.91) : target;
 }
-export function sheet(w, h, draw, limit = 1, cells = 1) {
+// A tall case may have all its brasswork at the bottom. Cut a shorter
+// sheet around that detail, keeping the instrument's original pivot.
+export function sheet(w, h, draw, limit = 1, cells = 1, offsetY = 0) {
   const tile = document.createElement('canvas');
   const c = tile.getContext('2d', { willReadFrequently: true });
   const station = current;
@@ -97,7 +99,7 @@ export function sheet(w, h, draw, limit = 1, cells = 1) {
     }
     c.lineJoin = c.lineCap = 'round';
     for (let i = 0; i < cells; i++) {
-      c.setTransform(width / w, 0, 0, height / h, width * (i + 0.5), height * 0.5);
+      c.setTransform(width / w, 0, 0, height / h, width * (i + 0.5), height * (0.5 - offsetY / h));
       c.save();
       draw(c, i);
       c.restore();
@@ -107,7 +109,7 @@ export function sheet(w, h, draw, limit = 1, cells = 1) {
   return (ctx, at = 0, changed = false) => {
     if (changed || density !== min(grade[station], limit)) engrave();
     const width = tile.width / cells;
-    ctx.drawImage(tile, at * width, 0, width, tile.height, -w * 0.5, -h * 0.5, w, h);
+    ctx.drawImage(tile, at * width, 0, width, tile.height, -w * 0.5, offsetY - h * 0.5, w, h);
   };
 }
 export const sphere = (c, x, y, r, fill, edge, thick) => oval(c, x, y, r, r, fill, 0, edge, thick);
