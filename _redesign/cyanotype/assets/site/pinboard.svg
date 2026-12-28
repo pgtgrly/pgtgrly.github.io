@@ -1,0 +1,132 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<!-- A second exposure on the clothesline, at the head of each piece of writing. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="190" viewBox="0 0 1440 190">
+<defs>
+    <radialGradient id="wash" cx=".49" cy=".53" r=".72">
+      <stop stop-color="#1f649c"/><stop offset=".52" stop-color="#104880"/><stop offset="1" stop-color="#06244e"/>
+    </radialGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffe7a3"/><stop offset=".54" stop-color="#eca758"/><stop offset="1" stop-color="#f8d27b"/>
+    </linearGradient>
+    <linearGradient id="snip" x2="0.9" y2=".1">
+      <stop stop-color="#f5df93"/><stop offset=".28" stop-color="#915b2e"/><stop offset=".5" stop-color="#ffebad"/>
+      <stop offset=".76" stop-color="#bd8744"/><stop offset="1" stop-color="#754429"/>
+    </linearGradient>
+    <pattern id="salt" width="63" height="47" patternUnits="userSpaceOnUse">
+      <path d="M2 3h1m11 10h1m3 3h.3m17 21h2M9 26h1m5 15h.3M58 19h1m-8-9h1m-6 8h.2M8 38h.4M42 7h1m-16 7h1m6 6h.4" fill="none" stroke="#c9ecff" stroke-linecap="round" opacity=".33"/>
+      <path d="M9 1h5m19 33h4m-9 5h2m26-34h4M25 24h2m15 15h2M3 13h.8m34-1h4M17 22h1" fill="none" stroke="#02274f" stroke-width="1.4" opacity=".44"/>
+    </pattern>
+    <g id="pin">
+      <path d="M-10-3h21l1 39-8 6H-8l-3-5z" fill="#011937" opacity=".6"/>
+      <path d="M-12 -2H8L7 36l-6 3h-8l-4-3z" fill="url(#snip)"/>
+      <path d="M-7 0v30q4 4 10 0V0" stroke="#98652f" fill="none" stroke-width="1.6"/>
+      <path d="M-8 1v28q3 4 10 0V1" fill="none" stroke="#ffe9b7"/>
+      <circle cx="-2" cy="22" r="3.3" fill="#43382f"/><circle cx="-3" cy="21" r="2" fill="#eec371"/>
+      <path d="M-6 36h9" stroke="#fff6d4"/>
+    </g>
+    <path id="pinna" fill="currentColor" d="M-.5 0 Q4 -7 12 -7L14 -9 18 -8 24 -10 26 -8 32 -9 31 -7 38 -6 35 -4 39 -4 46 0 34 1 33 3 28 2 25 5 21 4 17 6 14 5 12 6 10 4Q4 5 -.5 0M5 0Q17 -3 38 -2Q23 -4 5 0" fill-rule="evenodd"/>
+    <g id="frond">
+      <path d="M-3 19Q-10 -105 37 -241Q-6 -85 1 19" fill="currentColor"/>
+      <g>
+        <use xlink:href="#pinna" transform="translate(-2 -13) rotate(-17) scale(1.18 .9)"/>
+        <use xlink:href="#pinna" transform="translate(-3 -27) scale(-1.19 .96) rotate(-29)"/>
+        <use xlink:href="#pinna" transform="translate(-2 -35) rotate(-22) scale(1.36 .93)"/>
+        <use xlink:href="#pinna" transform="translate(-2 -47) scale(-1.38 .91) rotate(-31)"/>
+        <use xlink:href="#pinna" transform="translate(-2 -56) rotate(-25) scale(1.35 .98)"/>
+        <use xlink:href="#pinna" transform="translate(-1 -67) scale(-1.34 .98) rotate(-30)"/>
+        <use xlink:href="#pinna" transform="translate(-1 -76) rotate(-27) scale(1.27 .99)"/>
+        <use xlink:href="#pinna" transform="translate(0 -87) scale(-1.34 .92) rotate(-36)"/>
+        <use xlink:href="#pinna" transform="translate(2 -96) rotate(-25) scale(1.16 .9)"/>
+        <use xlink:href="#pinna" transform="translate(3 -105) scale(-1.33 .93) rotate(-35)"/>
+        <use xlink:href="#pinna" transform="translate(4 -114) rotate(-25) scale(1.1 .83)"/>
+        <use xlink:href="#pinna" transform="translate(5 -123) scale(-1.25 .9) rotate(-39)"/>
+        <use xlink:href="#pinna" transform="translate(7 -130) rotate(-26) scale(1 .81)"/>
+        <use xlink:href="#pinna" transform="translate(8 -139) scale(-1.16 .87) rotate(-42)"/>
+        <use xlink:href="#pinna" transform="translate(10 -146) rotate(-27) scale(.96 .77)"/>
+        <use xlink:href="#pinna" transform="translate(12 -154) scale(-1.06 .87) rotate(-47)"/>
+        <use xlink:href="#pinna" transform="translate(14 -161) rotate(-35) scale(.87 .72)"/>
+        <use xlink:href="#pinna" transform="translate(16 -169) scale(-.96 .78) rotate(-49)"/>
+        <use xlink:href="#pinna" transform="translate(18 -175) rotate(-40) scale(.82 .65)"/>
+        <use xlink:href="#pinna" transform="translate(19 -182) scale(-.88 .68) rotate(-51)"/>
+        <use xlink:href="#pinna" transform="translate(22 -189) rotate(-43) scale(.76 .63)"/>
+        <use xlink:href="#pinna" transform="translate(23 -195) scale(-.79 .58) rotate(-52)"/>
+        <use xlink:href="#pinna" transform="translate(25 -202) rotate(-46) scale(.65 .59)"/>
+        <use xlink:href="#pinna" transform="translate(27 -209) scale(-.62 .54) rotate(-54)"/>
+        <use xlink:href="#pinna" transform="translate(29 -214) rotate(-53) scale(.56 .47)"/>
+        <use xlink:href="#pinna" transform="translate(30 -221) scale(-.52 .46) rotate(-58)"/>
+        <use xlink:href="#pinna" transform="translate(34 -230) rotate(-67) scale(.5 .46)"/>
+      </g>
+    </g>
+    <g id="seed">
+      <ellipse cy="-22" rx="17" ry="21" stroke-width="1.8" stroke="currentColor" fill="currentColor" fill-opacity=".61"/>
+      <path d="M0 1Q4 -19 0 -46M-1 -2Q-12 -21 0 -43M0 -42Q14 -17 1 -2" fill="none" stroke="currentColor"/>
+      <path d="M-8 -26q-6 7 1 8t-1 -8m15 -6q-6 4 -1 6t1 -6m-1 16q-4 4 0 5t0 -5" fill="currentColor"/>
+    </g>
+    <g id="pods">
+      <path fill="none" stroke="currentColor" stroke-width="2" d="M0 10Q-20 -112 0 -185M-4 -25l-23 -25m20 3 33 -28m-34 -1 -29 -29m29 8 26 -19m-23 -4 -20 -21m22 -5 19 -14"/>
+      <use xlink:href="#seed" transform="translate(-27 -49) rotate(-55)"/>
+      <use xlink:href="#seed" transform="translate(26 -75) rotate(42) scale(1.12)"/>
+      <use xlink:href="#seed" transform="translate(-37 -105) rotate(-45) scale(.89)"/>
+      <use xlink:href="#seed" transform="translate(18 -116) rotate(34) scale(.88)"/>
+      <use xlink:href="#seed" transform="translate(-25 -141) rotate(-38) scale(.84)"/>
+      <use xlink:href="#seed" transform="translate(16 -160) rotate(27) scale(.72)"/>
+      <use xlink:href="#seed" transform="translate(0 -185) rotate(-6) scale(.67)"/>
+    </g>
+    <g id="spray" stroke="currentColor" stroke-width="1.3" fill="currentColor">
+      <path d="M0 0l-7 -7m7 7 -4 -11m4 11 0 -12m0 12 5 -11m-5 11 8 -8" fill="none"/>
+      <path stroke-width="1.7" d="M-11 -10q-3 3 1 4t1 -4q0 -5 -2 0M-7 -15q-3 4 1 5t2 -4q0 -4 -3 -1M-2 -15q-3 5 0 4t2 -4q0 -5 -2 0M4 -15q-4 5 0 4t3 -4q0 -5 -3 0M9 -10q-4 3 0 4t2 -4q0 -4 -2 0"/>
+    </g>
+    <g id="lace">
+      <path d="M-1 121Q8 68 0 0M0 0Q-24 -27 -52 -29M0 0Q-19 -34 -41 -47M0 0Q-8 -39 -22 -59M0 0Q-2 -42 -3 -62M0 0Q14 -43 19 -58M0 0Q25 -35 38 -46M0 0Q30 -29 53 -28M0 0Q30 -12 49 -8M0 0Q-34 -16 -48 -8M0 0 -9 -40M0 0 16 -34" fill="none" stroke="currentColor" stroke-width="1.35"/>
+      <use xlink:href="#spray" transform="translate(-52 -29) rotate(-54)"/>
+      <use xlink:href="#spray" transform="translate(-41 -47) rotate(-32)"/>
+      <use xlink:href="#spray" transform="translate(-22 -59) rotate(-26)"/>
+      <use xlink:href="#spray" transform="translate(-3 -62)"/>
+      <use xlink:href="#spray" transform="translate(19 -58) rotate(18)"/>
+      <use xlink:href="#spray" transform="translate(38 -46) rotate(29)"/>
+      <use xlink:href="#spray" transform="translate(53 -28) rotate(61)"/>
+      <use xlink:href="#spray" transform="translate(49 -8) rotate(68)"/>
+      <use xlink:href="#spray" transform="translate(-48 -8) rotate(-60)"/>
+      <use xlink:href="#spray" transform="translate(-9 -40) rotate(-16) scale(.86)"/>
+      <use xlink:href="#spray" transform="translate(16 -34) rotate(26) scale(.74)"/>
+    </g>
+    <g id="tape">
+      <path d="M0 0h103l-2 2 3 3-4 4 4 4-3 3 1 3-3 2 3 5H0l3-4-2-3 3-2-3-4 3-5-4-3 1-2z" fill="url(#gold)"/>
+      <path d="M6 5h93M5 23h95" opacity=".62" stroke="#fff1c8"/>
+      <path d="M4 18h94" stroke-dasharray=".6 3.4" stroke="#ce8151" stroke-width="11" opacity=".45"/>
+    </g>
+  </defs>
+  <rect width="1440" height="190" fill="url(#wash)"/>
+  <g color="#7cc3e0" opacity=".4">
+    <use xlink:href="#frond" transform="translate(143 224) rotate(-18) scale(1.34)"/>
+    <use xlink:href="#lace" transform="translate(438 129) rotate(-35) scale(1.46)"/>
+    <use xlink:href="#pods" transform="translate(661 213) rotate(41) scale(.93)"/>
+    <use xlink:href="#frond" transform="translate(1048 212) rotate(-38) scale(1.54)"/>
+    <use xlink:href="#pods" transform="translate(1302 222) rotate(-17) scale(1.37)"/>
+  </g>
+  <g color="#d9f2e8">
+    <use xlink:href="#pods" transform="translate(-21 221) rotate(33) scale(1.16)"/>
+    <use xlink:href="#lace" transform="translate(264 124) rotate(12) scale(1.14)"/>
+    <use xlink:href="#lace" transform="translate(192 163) rotate(-23) scale(.92)"/>
+    <use xlink:href="#frond" transform="translate(545 232) rotate(-60) scale(1.46)"/>
+    <use xlink:href="#pods" transform="translate(539 214) rotate(-14) scale(.98)"/>
+    <use xlink:href="#frond" transform="translate(619 199) rotate(13) scale(-.77 .77)"/>
+    <use xlink:href="#lace" transform="translate(740 122) rotate(10) scale(1.2)"/>
+    <use xlink:href="#pods" transform="translate(807 213) rotate(31) scale(.96)"/>
+    <use xlink:href="#frond" transform="translate(1014 229) rotate(46) scale(1.34)"/>
+    <use xlink:href="#lace" transform="translate(1171 158) rotate(24) scale(1.16)"/>
+    <use xlink:href="#frond" transform="translate(1317 214) rotate(31) scale(.95)"/>
+  </g>
+  <rect width="1440" height="190" fill="url(#salt)"/>
+  <path d="M0 7Q729 42 1440 8" stroke="#04224a" stroke-width="4" fill="none"/>
+  <path d="M0 6Q729 38 1440 7" stroke="#e7cf97" stroke-width="2" fill="none"/>
+  <use xlink:href="#pin" transform="translate(147 0) rotate(-8)"/>
+  <use xlink:href="#pin" transform="translate(655 0) rotate(5)"/>
+  <use xlink:href="#pin" transform="translate(1274 0) rotate(4)"/>
+  <g opacity=".94">
+    <use xlink:href="#tape" transform="translate(205 147) rotate(-5)"/>
+    <use xlink:href="#tape" transform="translate(683 140) rotate(5)"/>
+    <use xlink:href="#tape" transform="translate(1085 135) rotate(18)"/>
+  </g>
+  <path d="M0 188H1440" stroke="#fff8d8" stroke-width="4" stroke-dasharray="13 3 1 12 8 2"/>
+</svg>
