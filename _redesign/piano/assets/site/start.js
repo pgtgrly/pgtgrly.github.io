@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Starts the piano, keeps it going, and steps aside for the plain page when there is no 3D.
-import { ask, band, canvas, paper, pinned, root, still } from './page.js';
+import { $, ask, band, canvas, paper, pinned, root, still } from './page.js';
 import { rng } from './kit/shape.js';
 import { Card } from './gl.js';
 import { loaded } from './faces.js';
@@ -61,10 +61,14 @@ function follow(w) {
   addEventListener('resize', () => {
     if (canvas.clientWidth !== w.p.W || Math.abs(canvas.clientHeight - w.p.H) > 130) again();
   });
-  if (!band)
-    new ResizeObserver(() => {
+  if (!band) {
+    const size = new ResizeObserver(() => {
       if (Math.abs(paper.offsetHeight - w.high) > 2) again();
-    }).observe(paper);
+      else if (w.way.board() && w.calm) w.redraw();
+    });
+    size.observe(paper);
+    size.observe($('.writing'));
+  }
 }
 
 function go(w) {

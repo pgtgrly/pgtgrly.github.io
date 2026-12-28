@@ -2,6 +2,8 @@
 // The fuse on the printed bomb, and what happens when it reaches the end: a hole in the paper, broken strings, a tune in the wrong key.
 import { clamp, mix } from './kit/shape.js';
 import { $ } from './page.js';
+import { emblem } from './figures.js';
+import { speller } from './words.js';
 import { apps } from './apps.js';
 import { OFF } from './roll.js';
 
@@ -17,6 +19,7 @@ export class Bang {
   constructor(w) {
     this.w = w;
     this.label = $('.label');
+    this.record = $('.record');
     this.fuse = 0; // seconds left
     this.t = 99; // seconds since
     this.flash = this.hurt = this.cut = this.slip = this.burn = this.heat = 0;
@@ -34,10 +37,56 @@ export class Bang {
       { box } = this;
     return [p.PL + box.x + x * box.size + this.slip * p.pit, box.y + y * box.size - OFF - pos + p.yr];
   }
+  get tune() {
+    return !!apps.app && apps.app !== speller;
+  }
+  change(app, d) {
+    const { w, label, record } = this;
+    if (!label || !record) return;
+    // Mend a burned sheet now so the new tune can begin on a clean bar.
+    this.fuse = this.flash = this.hurt = this.cut = this.slip = this.burn = this.heat = 0;
+    this.t = 99;
+    label.dataset.state = 'whole';
+    w.fresh.paper = w.fresh.act = true;
+    if (w.run.letters) {
+      w.run.letters = w.run.on = false;
+      w.duo.back();
+    }
+    if (!this.tune) return;
+    const c = record.getContext('2d');
+    c.save();
+    c.clearRect(0, 0, 240, 240);
+    c.translate(120, 238);
+    emblem(c, app, 236);
+    c.restore();
+    if (!w.calm) {
+      record.getAnimations().forEach((a) => a.cancel());
+      record.animate(
+        [
+          { transform: 'rotate(' + d * -42 + 'deg) scale(.82)' },
+          { transform: 'rotate(' + d * 4 + 'deg)' },
+          { transform: 'none' },
+        ],
+        { duration: 355, easing: 'ease-out' },
+      );
+    }
+  }
   light() {
     const { w } = this;
+    if (this.tune) {
+      w.tiles.play();
+      w.duo.chorus();
+      if (!w.calm && this.record) {
+        this.record.getAnimations().forEach((a) => a.cancel());
+        this.record.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(1turn)' }], {
+          duration: 630,
+          easing: 'cubic-bezier(.2,.65,.5,1)',
+        });
+      }
+      return;
+    }
     this.itself = 0;
-    if (this.fuse > 0 || this.t < 5 || !this.box || apps.at > 0) return;
+    if (this.fuse > 0 || this.t < 5 || !this.box) return;
     if (w.calm) return this.#plain();
     this.fuse = FUSE;
     w.sound.play('fizz', { len: FUSE, gain: 0.8 });
@@ -48,7 +97,7 @@ export class Bang {
     tiles.scatter();
     tiles.all_down();
     this.t = 0;
-    this.w.redraw();
+    this.w.duo.chorus();
     this.t = 99;
   }
   go() {
@@ -66,13 +115,13 @@ export class Bang {
   advance(dt) {
     const { w } = this;
     if (!this.box) return;
-    if (this.itself > 0 && w.stage.near && w.way.view.z === 1 && w.pace < 0.6 && apps.at === 0) {
+    if (this.itself > 0 && w.stage.near && w.way.view.z === 1 && w.pace < 0.6 && !this.tune) {
       this.itself -= dt;
       if (this.itself <= 0) this.light();
     }
     if (this.fuse > 0) {
       this.fuse -= dt;
-      if (apps.at > 0)
+      if (this.tune)
         this.fuse = 0; // another app is being shown: the match goes out
       else if (this.fuse <= 0) this.go();
     }
