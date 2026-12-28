@@ -5,7 +5,7 @@ import { noise, clamp } from '../kit/shape.js';
 import { badge, bomb, bombHigh } from '../pictures/bomb.js';
 import { painter } from '../pictures/painter.js';
 import { C, dot, face, solid } from '../wall/paint.js';
-import words, { game, tiles } from '../words.js';
+import words, { game, tiles } from '../speller.js';
 import { NOTE, Page } from './page.js';
 import { Show } from './show.js';
 
@@ -78,7 +78,8 @@ export class Studio extends Page {
     const n = Math.max(1, tiles.length);
     const rows = (el, w, size) => (el ? print.split(this.#text(el), w, size).length * 2 : 0);
     const app = Math.max(0, ...this.cards.map((el) => 4 + rows(el.querySelector('.line'), 32)));
-    const need = 4 + rows(this.one('.about'), 32) + 3 + app + (this.cards.length > 1 ? 4 : 1) + 2;
+    const need =
+      4 + rows(this.one('.about'), 32) + 3 + app + (this.cards.length > 1 ? 3 + this.#gap() : 1) + 2;
     const y = Math.max(28, H - need - 1);
     const s = Math.min(6, Math.floor(34 / n), Math.round(6.4 * ch));
     const high = Math.round(s / ch);
@@ -195,15 +196,32 @@ export class Studio extends Page {
     this.r = rise;
     const nav = this.one('.apps-nav');
     if (!nav) return low;
-    this.#dots(nav, x, low + 1);
-    return low + 3;
+    const row = low + this.#gap();
+    this.#dots(nav, x, row);
+    return row + 2;
+  }
+  // Keep the arrows clear of the last app link, including its touch padding.
+  #gap() {
+    const { tall, rh } = this.grid;
+    if (tall) return Math.max(1, Math.ceil(50 / rh) - 2);
+    return matchMedia('(pointer: coarse)').matches ? Math.max(1, Math.ceil(28 / rh) - 1) : 1;
   }
   /* the way from one app to the next: arrows and dots, printed on one long card for each app that can be on */
   #dots(nav, x, y) {
     const { cw, rh, tall } = this.grid;
     const n = this.cards.length;
-    const [arrow, step] = tall ? [3.4, 2.6] : [2.6, 2];
-    const wide = Math.ceil(arrow * 2 + step * n);
+    // Size the paper and the hit areas together, before the perspective
+    // transform. A minimum imposed on just the buttons puts them off the ink.
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const room = tall || touch ? 32 : 27;
+    const arrow = Math.min(room / 4, Math.max(tall ? 3.4 : 2.6, (touch ? (tall ? 50 : 54) : 30) / cw));
+    const step = Math.min(
+      (room - 2 * arrow) / n,
+      Math.max(tall ? 2.6 : 2, (touch ? (tall ? 50 : 54) : 28) / cw),
+    );
+    const width = arrow * 2 + step * n;
+    const wide = Math.ceil(width);
+    if (!tall) x = Math.min(x, 58 - wide);
     const draw = (at) => (c) => {
       c.beginPath();
       const size = Math.min(cw * 0.5, rh * 0.45);
@@ -229,7 +247,7 @@ export class Studio extends Page {
       this.strip({ x, n: wide, ground: this.ground, ink: C.ink }, y, line, this.layers[i]),
     );
     nav.classList.add('said');
-    nav.style.cssText = `left:${x * cw}px;top:${y * rh}px;height:${2 * rh}px;--arrow:${arrow * cw}px;--dot:${step * cw}px`;
+    nav.style.cssText = `left:${x * cw}px;top:${y * rh}px;width:${width * cw}px;height:${2 * rh}px;--arrow:${arrow * cw}px;--dot:${step * cw}px`;
   }
 
   /* an app's words come onto the page's own faces, or go from them */
@@ -335,6 +353,6 @@ export class Studio extends Page {
     return this.show.press(x, y);
   }
   get featured() {
-    return !game || apps.app === game || !this.cards.length;
+    return !this.cards.length || apps.app === game;
   }
 }

@@ -4,7 +4,7 @@
 import { apps } from '../apps.js';
 import { film } from '../wall/blocks.js';
 import { C, dot, face, isLong } from '../wall/paint.js';
-import { game, tiles } from '../words.js';
+import { game, tiles } from '../speller.js';
 import { Dog, Robot } from './crew.js';
 
 const FIRST = 3.2; // seconds until he lights it, and until he does so again
@@ -26,7 +26,7 @@ export class Show {
     this.wall = page.wall;
     this.robot = new Robot(this.wall);
     this.dog = new Dog(this.wall);
-    if (game && page.cards.length)
+    if (page.cards.length)
       apps.onFrame(({ app, d }) => {
         page.turnApp(apps.at);
         this.wall.sound.play('leaf', { gain: 0.6, pan: d * 0.3 });
@@ -292,7 +292,7 @@ export class Show {
     });
   }
 
-  /* another app is being shown, or the featured one again */
+  /* another app is being shown, or the word game again */
   #other(app) {
     const { page, wall } = this;
     if (!this.path || !page.drawn) return; // ready() sets the latest sign after a resize

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The studio's bomb on its disc, and in its place the pictures of the other apps.
 import { draw } from '../marks.js';
-import { game } from '../words.js';
+import { game } from '../speller.js';
 import { C, PAL } from '../wall/paint.js';
 import { painter } from './painter.js';
 import { sunrays } from './parts.js';
