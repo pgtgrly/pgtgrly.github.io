@@ -215,33 +215,46 @@ export async function start(plan) {
     },
     TURN = 0.3,
     along = (p) => (p < 1 ? p * (1 - TURN) : p - TURN); // a label is centred at about .3 of the way through its stop
-  w.scrollFor = (v) => {
-    if (plan.page) v = plan.page(v);
+  const pageY = (v) => {
     if (!stops.length) return plan.scrollFor ? plan.scrollFor(v) : v * (root.scrollHeight - innerHeight);
     const p = v < 1 - TURN ? v / (1 - TURN) : v + TURN,
       i = Math.min(stops.length - 1, Math.floor(p));
     return tops[i] + (tops[i + 1] - tops[i]) * (p - i);
   };
+  w.scrollFor = (v) => pageY(plan.page ? plan.page(v) : v);
+  let reading;
   const place = () => {
     if (band) return plan.band?.u ?? 0;
     const v = pin ?? (plan.place ? plan.place(w) : stops.length ? along(where()) : where());
+    if (pin == null) reading = plan.place ? along(where()) : v;
     const s =
       reduced && pin == null
         ? plan.place || !stops.length
           ? v
           : Math.min(Math.round(v), stops.length - 1)
         : v;
-    return pin == null && plan.at ? plan.at(s) : s;
+    // A long sign may still need to scroll within a stationary stop.
+    return pin == null && plan.at ? plan.at(s, v) : s;
   }; // with reduced motion the camera cuts from stop to stop
   const fit = () => {
     W = canvas.clientWidth;
     H = canvas.clientHeight;
     if (!W || !H) return;
+    // Keep the fractional place in the page. After a turn the old scroll
+    // offset can already be clamped to the end of the shorter document.
+    const turning = ready && !pinned && !band && stops.length && w.W !== W;
+    const changed = w.W !== W || w.H !== H;
     w.W = W;
     w.H = H;
     look.size(W, H, Math.min(devicePixelRatio, phone ? 2 : 1.75));
     cam.aspect = W / H;
     measure();
+    // A still camera takes a single picture after rotation. Refit any
+    // scenery that depends on the new page before choosing that view.
+    if (changed) {
+      const next = w.onSize?.(turning ? reading : undefined);
+      if (turning && reading != null) scrollTo({ top: pageY(next ?? reading), behavior: 'instant' });
+    }
   };
   for (const r of plan.routes)
     r.go = lane(
@@ -513,8 +526,12 @@ export async function start(plan) {
       } while (performance.now() < end);
     };
   const show = () => {
+      // Switch from plain text to positioned signs only once the renderer
+      // is ready. The old reading position maps to the newly measured stops.
+      const restore = plan.unfold?.(w);
       root.classList.add('lit');
       measure();
+      restore?.();
       plan.opened?.(w);
       /* the page is often laid out anew once it is lit */ ready = true;
     },

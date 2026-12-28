@@ -401,7 +401,20 @@ html:not(.js).front {
     linear-gradient(120deg, #17443f, #0c2b29 60%, #08211f);
 }
 html:not(.js) .world {
-  display: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+html:not(.js) .apps {
+  min-width: 0;
+}
+html:not(.js) .sign.ice .apps-nav {
+  margin-inline: 0;
+}
+@media (max-width: 24rem) {
+  html:not(.js) .front .sign.ice {
+    padding: 1.1rem 0.65rem;
+    margin-inline: 1rem;
+  }
 }
 html:not(.js) .hint {
   display: none;
@@ -693,5 +706,31 @@ html:not(.js) .inner .mast::before {
   .js .front [data-stop='studio'] .orange .lede {
     font-size: 1rem;
     line-height: 1.2;
+  }
+}
+/* Keep the enamel and its lettering together beside the cast. */
+@media (min-aspect-ratio: 9/10) and ((max-width: 71.25rem) or (max-height: 45rem)) {
+  .js .front .stop[data-stop='studio'] :is(.orange, .ice).sign {
+    width: min(max(18.5rem, 46vw), 28rem, 93vw);
+    padding: 0.65rem 0.85rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    --app-w: 0px;
+  }
+  .js .front [data-stop='studio'] .sign p + p,
+  .js .front [data-stop='studio'] .apps-nav {
+    margin-block-start: 0;
+  }
+  .js .front [data-stop='studio'] .sign .go a {
+    padding-block: 0;
+  }
+  .js .front [data-stop='studio'] .sign :is(h2, h3) {
+    font-size: 1.26rem;
+    margin-bottom: 0.2rem;
+  }
+  .js .front [data-stop='studio'] .sign .lede {
+    font-size: 1.08rem;
+    line-height: 1.2;
+    margin-bottom: 0.2rem;
   }
 }

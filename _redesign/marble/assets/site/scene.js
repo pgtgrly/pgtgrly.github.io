@@ -33,9 +33,10 @@ import { beams } from './stops/beams.js';
 import { funnel } from './stops/funnel.js';
 import { lift } from './stops/lift.js';
 import { crew } from './crew/crew.js';
-import { shoot } from './view/camera.js';
+import { shoot, PAGE } from './view/camera.js';
+import { bookmark } from './reader.js';
 import { signs } from './view/signs.js';
-import { controls, floorAt, tap } from './play.js';
+import { controls, floorAt, tap, platePosition } from './play.js';
 await loaded;
 
 const HOURS = [
@@ -160,20 +161,36 @@ const plan = {
     const later = stations(w, k);
     later.next();
     // Leave room to read the sign below a long plate before taking the next bend.
-    plan.at = (u) => {
+    plan.at = (u, raw) => {
+      // Reduced motion cuts between stops. At a long sign the page still
+      // scrolls down the plate before the next cut.
+      if (raw !== u) return u + (w.over?.[u] ? Math.min(PAGE, Math.max(0, raw - u)) : 0);
       const i = Math.floor(u),
         f = u - i;
       if (w.over?.[i] && f < 0.5)
-        return i + (f <= 0.28 ? Math.min(0.14, f) : 0.14 + 0.36 * ((f - 0.28) / 0.22) ** 2);
+        return i + (f <= 0.28 ? Math.min(PAGE, f) : PAGE + (0.5 - PAGE) * ((f - 0.28) / 0.22) ** 2);
       return dwell(Math.min(u, 5), 0.255);
     };
     w.acts.push(passing(w));
-    signs(w);
-    controls(w);
     yield 1;
     yield 'open';
     yield* later;
     yield 99;
+  },
+  unfold(w) {
+    if (w.band) return;
+    const restore = bookmark();
+    document.documentElement.classList.add('js');
+    return () => {
+      // Size the plates against the visible controls after the canvas
+      // has its final dimensions, then restore the reader's position.
+      signs(w);
+      controls(w);
+      restore((index, stop, control) => {
+        const sign = control?.closest('.sign');
+        scrollTo({ top: platePosition(w, index, sign?.dataset.spot === 'hung'), behavior: 'instant' });
+      });
+    };
   },
   camera: shoot,
   focus: (w, u, d) => w.focus ?? d,

@@ -5,7 +5,7 @@ import { V } from '../kit/geo.js';
 
 const O = {},
   X = V();
-const PAGE = 0.14; // the part of a stop spent on scrolling past long plates
+export const PAGE = 0.14; // the part of a stop spent on scrolling past long plates
 
 const tallFov = (f, u) =>
   Math.min(
@@ -36,9 +36,17 @@ export function frameOf(w, k) {
   } else {
     c = [0, M.C[k][1] + (tall ? -5.4 : k === 4 ? 0.6 : 0)];
     half = tall ? 7.9 : Math.max(14.4, 8.7 * a);
+    // The rails stay where they were built when a phone turns. Follow
+    // the shelf itself, keeping the glass loop below the menu.
+    if (!tall && k === 2) {
+      half = Math.max(half, w.W < 615 ? 15.7 : 14.4);
+      c[0] = M.tiles.x - half * (w.W < 615 ? 0.54 : 0.49);
+      c[1] = Math.max(c[1], M.loop.y + 3.9 + ((58 - w.H / 2) * 2 * half) / w.W);
+    }
     if (tall && k === 2) {
       // Keep the loop and cast in the clear space above the two readable
       // plates. A very long translation can still pan below the fold.
+      c[0] = M.tiles.x;
       const room = w.H - (w.studioHeight || 0) - 147;
       const pixels = clamp(room / 16.9, w.W / 35, w.W / 15.8);
       half = w.W / (2 * pixels);
@@ -65,7 +73,11 @@ export function shoot(w, P, A, u, dt) {
   const more = w.over?.[i] ?? 0,
     hold = more ? 0.1 + PAGE : tall && i === 2 ? 0.23 : 0.1;
   const arrive = tall && i === 1 ? 0.2 : 0.1;
-  a.y -= (w.lower?.[i] ?? 0) + more * clamp(f / PAGE);
+  // The two studio signs ride a chain beside the loop on a wide wall.
+  // Lift the chain to read the lower one without losing the cast.
+  const lift = i === 2 && !tall;
+  w.lift = lift ? more * clamp(f / PAGE) : 0;
+  a.y -= (w.lower?.[i] ?? 0) + (lift ? 0 : more * clamp(f / PAGE));
   b.y -= w.lower?.[i + 1] ?? 0;
   b.y -= u > 5 ? (w.over?.[5] ?? 0) * clamp((u - 5) / PAGE) : 0;
   const ride =

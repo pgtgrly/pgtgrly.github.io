@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a visitor can do: shut the gate, drop more marbles, and touch whatever is on the wall.
+import { PAGE } from './view/camera.js';
 import * as T from './kit/three.min.js';
 import { mix } from './kit/shape.js';
 import { V } from './kit/geo.js';
@@ -42,6 +43,9 @@ export function tap(w, ray) {
   drop(w, p.x, p.y + 0.5, w.still ? 12 : 7);
 }
 
+export function platePosition(w, at, hung) {
+  return w.scrollFor(at + (hung && w.over?.[at] ? PAGE : 0));
+}
 export function controls(w) {
   const q = (s) => document.querySelector(s);
   w.loose.hit = (x, y, v) => {
@@ -55,9 +59,7 @@ export function controls(w) {
   document.addEventListener('focusin', (e) => {
     const s = e.target.closest?.('.sign');
     if (!s) return;
-    const at = +s.dataset.at,
-      low = s.dataset.spot === 'hung' && w.over?.[at] ? 0.14 : 0, // the lower plate can start below the window
-      top = w.scrollFor(at + low);
+    const top = platePosition(w, +s.dataset.at, s.dataset.spot === 'hung');
     if (w.still) scrollTo({ top });
     else if (e.target.matches(':focus-visible')) {
       scrollTo({ top, behavior: 'smooth' });
