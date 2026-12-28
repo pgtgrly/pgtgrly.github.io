@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A page of still air, photographed so that the air itself shows. Everything on it is invisible: you see only what its warmth does to the air.
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { output } from './sound/page.js';
 import { whileVisible } from './visible.js';
 import { open, gl, soft, Program, WHOLE, cover, clamp, mix, smooth } from './air/gl.js';
@@ -594,6 +595,8 @@ const start = () => {
   root.classList.add('deep');
   shape();
   restore();
+  const turns = pageTurns('.stop', { bounds: () => ({ top: 60 }) });
+  canvas.addEventListener('webglcontextlost', turns.dispose, { once: true });
   fine();
   clear();
   if (pinned) {
@@ -616,6 +619,7 @@ const start = () => {
     timer = setTimeout(() => {
       const was = W + 'x' + H + pics.name.key;
       shape();
+      turns.fit();
       if (was === W + 'x' + H + pics.name.key) return;
       fine();
       clear();
