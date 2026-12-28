@@ -462,6 +462,7 @@ html:not(.js) .home > .top {
 }
 html:not(.js) h1.vh {
   position: static !important;
+  white-space: normal;
   overflow: visible;
   width: auto;
   height: auto;
@@ -703,5 +704,25 @@ html:not(.js) h1.vh {
   .js .beam .sheet {
     background: #020a12f7;
     box-shadow: 0 0 0 0.5rem #020a12f7;
+  }
+}
+
+html:not(.js) .home :is(h1, h2, h3, a) {
+  overflow-wrap: anywhere;
+}
+html:not(.js) .home :is(.stop a, .top a) {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+@media (max-width: 38rem) {
+  html:not(.js) .home > .top {
+    top: 3rem;
+  }
+  html:not(.js) .home main {
+    padding-top: 5.4rem;
+  }
+  html:not(.js) .home h2 {
+    font-size: 1.6rem;
   }
 }

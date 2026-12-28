@@ -9,12 +9,15 @@ import { clamp, fit, mix } from './place.js';
 import { Plain } from './plain.js';
 import { hear, shake, tally } from './players.js';
 import { Rally } from './rally.js';
+import { bookmark } from './reader.js';
 import { Sheets } from './sheets.js';
 import { Shelf } from './shelf.js';
 import { Show } from './show.js';
 import { Sound } from './sound/sound.js';
 import { Stage } from './stage.js';
 import { plan } from './tune.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 const D = document;
 const $ = (s) => D.querySelector(s);
@@ -45,12 +48,19 @@ const measure = () => {
   stage.size(
     W,
     H,
-    Math.min(devicePixelRatio || 1, 2, Math.sqrt((Math.min(W, H) < 700 ? 2e6 : 3e6) / (W * H))),
+    Math.min(
+      devicePixelRatio || 1,
+      lowPower ? 1 : 2,
+      Math.sqrt((lowPower ? 8e5 : Math.min(W, H) < 700 ? 2e6 : 3e6) / (W * H)),
+    ),
   );
   const [menu, exits, bio] = [$('.home > .top'), $('.exits'), $('.bio')];
   const head = Math.max(menu.offsetHeight, exits.offsetTop + exits.offsetHeight) + 6;
   return fit(W, H, { head, say: bio.offsetHeight + 14 });
 };
+const restore = bookmark();
+const reading = scrollY > 1;
+D.documentElement.classList.add('js');
 let view = measure();
 const rally = new Rally(view, 7);
 const show = new Show(stage, rally, view);
@@ -150,7 +160,7 @@ const sign = () => {
 };
 show.done = (i) => {
   if (i === APPS) sign();
-  if (held) frame.y = null;
+  if (held) refresh();
 };
 apps.on(() => {
   sound.play('app');
@@ -159,7 +169,7 @@ apps.on(() => {
 });
 apps.onFrame(() => {
   sign();
-  if (held) frame.y = null;
+  if (held) refresh();
 });
 $('[data-fuse]').addEventListener('click', () => {
   if (held) keep(false);
@@ -182,13 +192,33 @@ function draw(more = {}) {
   const instead = show.who(age) !== age;
   if (instead !== draw.instead) D.body.classList.toggle('instead', (draw.instead = instead));
 }
+// A paused machine has nothing left to do once its pixels settle.
+// A scroll, resize or newly prepared cartridge can wake it again.
+let awake = false,
+  running = false;
+function wake() {
+  if (!awake || running) return;
+  running = true;
+  whileVisible(frame, {
+    resume(time) {
+      last = time;
+    },
+  });
+}
+function refresh() {
+  frame.y = null;
+  wake();
+}
 function frame(now) {
   const dt = clamp((now - last) / 1000, 0, 0.1);
   last = now;
   if (still) return;
   // nothing moves for somebody who asked for that, until they scroll
-  if (held && scrollY === frame.y && show.made.length === frame.made)
-    return show.rough && draw({ quiet: true, passes: 2 });
+  if (held && scrollY === frame.y && show.made.length === frame.made) {
+    if (show.rough) return draw({ quiet: true, passes: 2 });
+    running = false;
+    return false;
+  }
   [frame.y, frame.made] = [scrollY, show.made.length];
   show.watch(dt);
   step(Math.min(dt, 0.05));
@@ -203,15 +233,28 @@ const keep = (on) => {
   if (held) {
     shelf?.show(apps.at, true);
     sign();
-    frame.y = null;
   }
+  refresh();
   hold.setAttribute('aria-pressed', on);
 };
 hold.addEventListener('click', () => keep(!held));
+function read(i, target) {
+  const s = sheets.stops[i];
+  // A tall stack of cartridges shares a stop with the studio window. Keep
+  // the last arrow above the note and the focused link below the top bar.
+  let y = Math.max(0, s.at - s.lead + 4);
+  scrollTo({ top: y, behavior: 'instant' });
+  if (!target) return;
+  const floor = innerHeight - (s.aside?.offsetHeight ?? 0) - 24;
+  const b = target.getBoundingClientRect();
+  if (b.bottom > floor) {
+    y += Math.min(b.bottom - floor, b.top - s.lead);
+    scrollTo({ top: y, behavior: 'instant' });
+  }
+}
 D.addEventListener('focusin', (e) => {
   const i = sheets.stops.findIndex((s) => s.el.contains(e.target));
-  if (i >= 0 && i !== stop && e.target.matches(':focus-visible'))
-    scrollTo({ top: sheets.stops[i].at, behavior: 'instant' });
+  if (i >= 0 && i !== stop && e.target.matches(':focus-visible')) read(i, e.target);
 });
 
 // to this far (k) through stop i
@@ -227,7 +270,7 @@ function resize() {
   const at = size && placed();
   size = now;
   view = measure();
-  frame.y = null;
+  refresh();
   rally.resize(view);
   show.resize(view);
   lay();
@@ -289,28 +332,36 @@ window.world = {
 
 /* ---- go ---- */
 async function begin() {
+  resize();
+  if (pin === null && !reading) back();
+  restore((i, _, target) => read(i, target));
+  sheets.show(placed().i);
   await show.prepare(0);
   await D.fonts?.ready;
+  size = '';
+  const at = placed();
   resize();
+  go(at);
   if (calm) keep(true);
   if (pin !== null) {
     await window.photograph(pin, +(asked.get('warm') || 60));
     D.title += ' ready';
   } else {
     // whoever arrives in the middle of the page starts in that age
-    back();
     const { i } = placed();
     await show.prepare(sheets.stops[i].age);
   }
-  if (!still)
-    whileVisible(frame, {
-      resume(time) {
-        last = time;
-      },
-    });
+  if (!still) {
+    awake = true;
+    addEventListener('scroll', wake, { passive: true });
+    wake();
+  }
   D.documentElement.classList.add('ready');
   // Prepare the earlier machines between frames. The late 3D ages load
   // as the rally comes within one stop, before the final ten strips.
+  // On a small machine ask() already prepares the next one as the
+  // current machine comes into view. Keep the rest off the main thread.
+  if (lowPower) return;
   for (let i = 1; i <= APPS + 1 && pin === null; i++) {
     await new Promise((r) => setTimeout(r, i < 3 ? 60 : 500));
     if (document.hidden) await whenVisible();
