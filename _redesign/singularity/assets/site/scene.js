@@ -11,6 +11,8 @@ import { Letters } from './space/letters.js';
 import { ANGLES, paths, STEPS } from './space/light.js';
 import { Stand } from './space/stand.js';
 
+const lowPower = document.documentElement.hasAttribute('data-low-power');
+
 const FACES = [
   [0, 0, -1, 0, -1, 0, 1, 0, 0],
   [0, 0, 1, 0, -1, 0, -1, 0, 0],
@@ -74,7 +76,7 @@ export class Scene {
   #stars() {
     const { card, programs } = this;
     const { gl } = card;
-    const size = this.band ? 384 : 1024;
+    const size = this.band ? (lowPower ? 256 : 384) : lowPower ? 512 : 1024;
     const cube = gl.TEXTURE_CUBE_MAP;
     const t = card.bind(AT.sky, gl.createTexture(), cube);
     const face = (i) => gl.TEXTURE_CUBE_MAP_POSITIVE_X + i;
@@ -97,9 +99,17 @@ export class Scene {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return false;
-    const dots = Math.min(devicePixelRatio, 1.6, Math.sqrt(3.2e6 / (w * h)));
-    canvas.width = Math.round(w * dots);
-    canvas.height = Math.round(h * dots);
+    const dots = Math.min(
+      devicePixelRatio,
+      lowPower ? 1 : 1.6,
+      Math.sqrt((lowPower ? 8.3e5 : 3.2e6) / (w * h)),
+    );
+    const width = Math.round(w * dots),
+      height = Math.round(h * dots);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
     this.w = Math.max(8, Math.round(canvas.width * scale));
     this.h = Math.max(8, Math.round(canvas.height * scale));
     const asp = canvas.width / canvas.height;
