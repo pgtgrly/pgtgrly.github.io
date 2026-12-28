@@ -2,7 +2,7 @@
 // The studio's bomb. The rings behind it crawl inwards for a while and stop. Then the bomb swells, except that it does not. Two letters are not there either.
 import { Plate, letters, clamp, smooth, TAU, still, wake } from './bench.js';
 import { apps } from '../apps.js';
-import { game } from '../words.js';
+import { tilesFor } from '../words.js';
 import { draw as stamp } from '../marks.js';
 import { write } from '../kit/strokes.js';
 import { draw, FETCH } from '../kit/mascot-flat.js';
@@ -85,11 +85,12 @@ function twins(x, app, [left, top, width, height], proof, skew) {
   x.restore();
 }
 export const HOLD = 14; // seconds the rings move
-export function bomb(section, spelt) {
+export function bomb(section) {
   let at = -1,
     turn = 0,
     proof = 0,
     selected = apps.app,
+    spelt = tilesFor(selected),
     progress = 1,
     way = 1,
     want = 0,
@@ -97,7 +98,7 @@ export function bomb(section, spelt) {
     tiles;
   const note = section.querySelector('[data-say]');
   const lever = section.querySelector('[data-light]');
-  const featured = () => selected === game && !!spelt.length;
+  const featured = () => !!spelt.length;
   const label = () => {
     lever.textContent = featured() ? 'Light the fuse' : 'Spin the rings';
   };
@@ -289,6 +290,7 @@ export function bomb(section, spelt) {
     plate,
     change(app, d, quiet) {
       selected = app;
+      spelt = tilesFor(app);
       progress = still || quiet ? 1 : 0;
       way = d;
       at = -1;

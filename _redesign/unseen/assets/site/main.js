@@ -8,7 +8,7 @@ import { greys } from './unseen/greys.js';
 import { wheels } from './unseen/wheels.js';
 import { grid } from './unseen/grid.js';
 import { colour } from './unseen/colour.js';
-import words, { tiles } from './words.js';
+import words from './words.js';
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
@@ -17,7 +17,7 @@ const root = document.documentElement,
 root.classList.add('deep');
 const all = {
     name: name($('.intro')),
-    bomb: bomb($('.studio'), tiles),
+    bomb: bomb($('.studio')),
     greys: greys($('.work'), words.project),
     wheels: wheels($('.talks')),
     grid: grid($('.writing')),
