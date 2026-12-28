@@ -618,7 +618,7 @@ html:not(.js) .veins {
   fill: none;
   stroke: #e9ad1c;
   stroke-linecap: round;
-  filter: drop-shadow(0 -1.5px 0 #ffe07a) drop-shadow(0 2px 0 #a86a08) drop-shadow(0 5px 5px rgb(0 0 0 / 0.7));
+  filter: drop-shadow(0 1.5px 0 #a86a08);
 }
 .veins path {
   stroke-width: calc(var(--w) * 1px);
@@ -684,7 +684,17 @@ html:not(.js) .say {
 html:not(.js) .spot {
   margin: 1.2rem 0 0 !important;
 }
-html:not(.js) .first .top .oat,
+html:not(.js) .first .top {
+  padding-top: 0.1rem;
+  column-gap: min(4vw, 2.2rem);
+}
+html:not(.js) .first .top .oat {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: normal;
+}
 html:not(.js) .spot span {
   margin-left: 0;
 }
@@ -884,5 +894,141 @@ html:not(.js) .inner .mast {
   .posts-map .spot span {
     flex: 0 0 5.5rem;
     text-align: right;
+  }
+}
+
+/* Keep a clear channel for each app switch and a dark edge to the type
+   as the plate tips up. The mould uses these same boxes for its path. */
+.studio .say {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  text-shadow:
+    0 1px 3px #090805,
+    0 0 6px #090805;
+}
+.studio .apps {
+  --app-w: 0;
+  width: 100%;
+}
+.studio .apps-nav {
+  flex-wrap: wrap;
+}
+.find a {
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+}
+.tools.tuck:not(:focus-within) button {
+  pointer-events: none;
+}
+@media (max-width: 360px) {
+  .first .top .oat {
+    margin-left: 1.18rem;
+  }
+  .studio .say h2 {
+    font-size: min(1.95rem, 8.5vw);
+  }
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio .apps-nav {
+    margin-inline: calc(50% - 48vw);
+    justify-content: center;
+  }
+}
+/* A sticky plate taller than the window used to tip into Talks before the
+   last line of the studio could be read. Follow the page all the way down. */
+@media (max-height: 30rem) {
+  .js .studio {
+    position: relative;
+    padding-block: 2rem;
+  }
+  .js .pause::after {
+    height: 74svh;
+  }
+  .studio .say h2 {
+    font-size: clamp(1.38rem, 3.95vw, 1.7rem);
+  }
+  .studio .say {
+    line-height: 1.28;
+  }
+  .studio .apps-nav {
+    margin-inline: 0;
+    justify-content: space-between;
+    max-width: 20rem;
+  }
+  .studio .apps {
+    width: calc(100% + 0.75rem);
+    margin-inline-start: -0.7rem;
+  }
+  .stage .say {
+    min-width: 0;
+  }
+  .js .stage {
+    overflow-wrap: anywhere;
+  }
+}
+.app .colony {
+  display: none;
+}
+html:not(.js) .app .colony {
+  display: block;
+  float: right;
+  width: min(27%, 6.4rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}
+
+/* On a narrow plate, frame the branching rim between the menu and
+   the name. Nothing in this upper strip can cross a line of type. */
+@media (max-aspect-ratio: 1/1) {
+  html:not(.js) .veins {
+    top: 5.8rem;
+    left: auto;
+    right: 0;
+    height: max(3rem, 31svh - 5.8rem);
+    width: 148%;
+    mask: linear-gradient(transparent, #000 26% 72%, transparent);
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 32rem) {
+  html:not(.js) .bio {
+    max-width: 46vw;
+    text-wrap: pretty;
+  }
+  html:not(.js) .veins {
+    mask: linear-gradient(to right, transparent 45%, #000 58%);
+  }
+  html:not(.js) header.first {
+    gap: 1.35rem;
+  }
+}
+
+/* Bright veins can continue through the caption as the dish tilts.
+   Stain the agar under the words, including the touch row. */
+.js .studio .say {
+  position: relative;
+  isolation: isolate;
+}
+.js .studio .say::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -0.46rem -0.78rem;
+  border-radius: 1.8rem 1.1rem 1.5rem 0.92rem;
+  background: linear-gradient(117deg, #0f0d08a3, #0a0905c4 75%, #0b0905b8);
+  box-shadow: 0 0 0.9rem 0.48rem #0f0d0896;
+}
+
+/* The app's larger culture can be beyond the edge on short screens. */
+@media (max-aspect-ratio: 1) and (max-height: 43rem) {
+  .app .colony {
+    display: block;
+    float: right;
+    width: min(24%, 5rem);
+    height: auto;
+    margin: 0.1rem 0 0.3rem 0.55rem;
+    pointer-events: none;
   }
 }

@@ -2,6 +2,13 @@
 // What kind of page this is, and how big. Everybody asks here, so nothing imports in a circle.
 export const asked = new URLSearchParams(location.search);
 export const root = document.documentElement;
+export const lowPower = root.hasAttribute('data-low-power');
+export const options = {
+  antialias: !lowPower,
+  alpha: false,
+  depth: true,
+  powerPreference: lowPower ? 'low-power' : 'high-performance',
+};
 export const canvas = document.querySelector('canvas.dish');
 export const band = canvas.dataset.dish === 'band'; // the strip over a blog page
 export const pinned = asked.has('u'); // a picture is being taken
