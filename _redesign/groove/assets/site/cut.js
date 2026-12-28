@@ -99,7 +99,12 @@ export async function walls([left, right]) {
     await breath();
   }
   const out = new Float32Array(N * 4);
-  for (let i = 0; i < N; i++) out.set([bend[i], nip[i], sides[0][i], sides[1][i]], i * 4);
+  for (let i = 0; i < N; i++) {
+    out[i * 4] = bend[i];
+    out[i * 4 + 1] = nip[i];
+    out[i * 4 + 2] = sides[0][i];
+    out[i * 4 + 3] = sides[1][i];
+  }
   return out;
 }
 // the same wall seen from further and further away: each level is twice as soft as the one before

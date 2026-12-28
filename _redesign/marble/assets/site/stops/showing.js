@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Stop 2: what changes when another of the studio's apps comes up. The featured game has letters to hang, and the bomb. For the others the letters
-// fold away, the bomb is put on the shelf, and the board in the loop shows the app's picture. The words change behind the plate's back.
+// Stop 2. A word and its fuse belong together. Other apps assemble a
+// glass mosaic in the loop above the counter.
 import { apps } from '../apps.js';
-import { game, tiles } from '../words.js';
+import { game, tiles } from '../speller.js';
 
 export function showing(w) {
   const spelled = (app) => app === game && tiles.length > 0;
@@ -14,18 +14,19 @@ export function showing(w) {
   };
   if (!apps.app) return;
   set(apps.app, true);
-  apps.on(({ app }) => {
+  apps.onFrame(({ app }) => {
     set(app, w.still);
     w.noise('plate');
     if (w.still) w.run(2);
   });
   if (w.still) return;
-  // the plate swings up on its chains until we see it edge on, and comes back with the next one
+  // Give the sign a short nudge without rotating its words out of view.
+  // Native links and the arrows stay usable while the marbles land.
   apps.words = async (old, now) => {
-    now.style.opacity = '0';
-    await w.flip(old.closest('.sign'), 1.5, 260);
+    const plate = old.closest('.sign');
+    await w.flip(plate, 0.13, 92);
     old.removeAttribute('data-going');
     now.style.opacity = '';
-    w.flip(old.closest('.sign'), 0);
+    w.flip(plate, 0);
   };
 }

@@ -639,7 +639,7 @@ export function views(p, aspect) {
     { on: [mid[0], mid[1] - 0.1], back: 5.8 * k, high: 17.0 * k, fov: 46, yaw: 0 },
     { on: [fieldAt[0] - 0.4, fieldAt[1] - 1.1], back: 4.2 * k, high: 6.4 * k, fov: 46, yaw: 0 },
     { on: [p.row[0], p.row[1] - 2.6], back: 4.6 * k, high: 13.0 * k, fov: 46, yaw: 0 },
-    { on: [den.x + den.w * 0.5, den.y - 0.9], back: 4.2 * k, high: 11.4 * k, fov: 46, yaw: 0 },
+    { on: [den.x + den.w * 0.5, den.y + 1.13 - 3 * k], back: 4.2 * k, high: 11.4 * k, fov: 46, yaw: 0 },
     { on: [sand[0], sand[1] - 2.0], back: 3.2 * k, high: 9.4 * k, fov: 46, yaw: 0 },
     { on: [mid[0] - 0.3, mid[1] + 1.75], back: 1.2, high: 22.4 * k, fov: 48, yaw: 0 },
   ];

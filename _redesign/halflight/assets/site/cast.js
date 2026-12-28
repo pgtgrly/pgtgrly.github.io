@@ -6,7 +6,7 @@ import { MAT, letters } from './make.js';
 import { person, walk, sit } from './people.js';
 import { FRAME } from './house.js';
 import { wind, word } from './wares.js';
-import { before, tiles } from './words.js';
+import { before, tiles } from './speller.js';
 // the letters on the cart: where each stands, and how much smaller they are when there are many
 const FEW = Math.min(1, 5 / Math.max(1, tiles.length));
 export const letterAt = (i) => 0.33 + (i - (1 - FEW) / 2) * 0.385 * FEW;

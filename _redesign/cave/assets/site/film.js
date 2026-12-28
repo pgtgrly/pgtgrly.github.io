@@ -2,12 +2,14 @@
 // From light to picture: a glow round the flame, the way film takes bright and dark, a little grain.
 import * as T from './kit/three.min.js';
 import { NOISE } from './stone/noise.js';
+import { sampleLimit } from './surface.js';
 import { HEAD } from './stone/bake.js';
 
-export function film(gl) {
+export function film(gl, soft) {
   const warming = [];
   const type = T.HalfFloatType;
-  const main = new T.WebGLRenderTarget(4, 4, { type, samples: 2 });
+  const choose = sampleLimit(gl.getContext());
+  const main = new T.WebGLRenderTarget(4, 4, { type, samples: soft ? 0 : choose(2) });
   const paint = new T.WebGLRenderTarget(4, 4, { depthBuffer: false });
   const small = [0, 1, 2, 3, 4].map(() => new T.WebGLRenderTarget(2, 2, { type, depthBuffer: false }));
   const eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);

@@ -2,7 +2,7 @@
 // Small engravings for the sea and the ice: a compass, a ship, a whale, a lighthouse and the studio's two. Ink on white; the white disappears when it is printed.
 import { TAU } from '../kit/shape.js';
 import { ink, write } from '../kit/strokes.js';
-import { tiles } from '../words.js';
+import { tiles } from '../speller.js';
 import { crew } from './crew.js';
 export const CELL = {
   rose: [0, 0, 512],

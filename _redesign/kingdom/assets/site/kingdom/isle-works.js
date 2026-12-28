@@ -2,7 +2,7 @@
 // The second island: the studio's mark as tall as a cliff, and the word it blows up.
 import { smooth, noise } from '../kit/shape.js';
 import { groundAt, stamp, lamp } from './engine.js';
-import { before, tiles, guest } from '../words.js';
+import { list, spelling, tilesFor } from '../words.js';
 import { blocks, marks, mark, F } from './letters.js';
 import { beam, washing, scaffold, barrel, hay } from './bricks.js';
 
@@ -92,11 +92,15 @@ export function works(K) {
       { k: 'wave', id: 1, x: bx + 2.3, y: 1.8, z: bz + 1.2, ry: 0.9, t: 1.3, c: 3, ph: 2 },
     );
   }
+  const game = list.find((app) => app.spell?.[0]);
+  const { before } = spelling(game),
+    tiles = tilesFor(game),
+    guest = game?.guest;
   const N = tiles.length,
     late = N - before.length,
     T = (narrow ? 2.1 : 2.6) * Math.min(1, 5.2 / (N + 0.2)),
-    wx = narrow ? 24.3 : 25.1,
-    wz = narrow ? -2.35 : 2;
+    wx = narrow ? 24.3 : 26.38,
+    wz = narrow ? -2.35 : 1.18;
   spots.word = {
     x: wx,
     z: wz,

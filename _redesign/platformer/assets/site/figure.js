@@ -21,11 +21,12 @@ export class Figure {
     Object.assign(this, { pose: 'idle', torn: 0, tear: 0 });
     this.made = 1; // how much of the figure is there: less than 1 while it is being drawn or rubbed out
     this.tip = [0, 0]; // where the pencil is while it is being drawn
-    this.pen = new Drawing({ max: 1700, local: 1, seed, cm: SIZE / 512 });
+    const pixels = look.compact ? 320 : 512;
+    this.pen = new Drawing({ max: 1700, local: 1, seed, cm: SIZE / pixels });
     this.scene = new T.Scene();
     this.scene.add(this.pen.mesh());
     this.cam = new T.OrthographicCamera(-SIZE / 2, SIZE / 2, LOW + SIZE, LOW, -5, 5);
-    this.rt = new T.WebGLRenderTarget(512, 512, {
+    this.rt = new T.WebGLRenderTarget(pixels, pixels, {
       type: T.HalfFloatType,
       depthBuffer: false,
       generateMipmaps: true,

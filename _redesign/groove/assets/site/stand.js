@@ -3,7 +3,7 @@
 import { paper } from './bake.js';
 import { pieces } from './letters.js';
 import { mix } from './ride.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 import { FRAMES, ROOM } from './look/room.js';
 
 const { cos, floor, PI, sin } = Math;
@@ -17,7 +17,7 @@ const WIDE = [
   ],
   TALL = [
     { to: [-27, -74, 0], high: 0.62, round: 0.16, show: 372, aside: [0, 0.4] },
-    { to: [404, -168, 14], high: 0.4, round: 0.26, show: 262, aside: [0, 0.4] },
+    { to: [404, -168, 14], high: 0.4, round: 0.26, show: 262, aside: [0, 0.3] },
     { to: [-96, 0, 0], high: 0.9, round: 0.02, show: 178, aside: [0, 0.4] },
   ];
 const LENS = 0.27;
@@ -44,6 +44,14 @@ export class Stand {
     ctx.stroke();
     this.pictures = { uGlyphs: this.bakery.canvas(c), uSleeves: this.bakery.canvas(crate.atlas()) };
   }
+  reprint(c, x, y) {
+    const { gl } = this.m;
+    gl.bindTexture(gl.TEXTURE_2D, this.pictures.uSleeves);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
   aim(room, tall) {
     const i = Math.min(1, floor(room)),
       [a, b] = [(tall ? TALL : WIDE)[i], (tall ? TALL : WIDE)[i + 1]],
@@ -51,11 +59,14 @@ export class Stand {
       k = (name) =>
         Array.isArray(a[name]) ? a[name].map((v, j) => mix(v, b[name][j], t)) : mix(a[name], b[name], t),
       [to, high, round, show, aside] = ['to', 'high', 'round', 'show', 'aside'].map(k),
-      far = (show * (1 + 0.22 * sin(t * PI))) / LENS,
+      far =
+        (show * (1 + 0.22 * sin(t * PI)) * (tall ? Math.max(1, (0.44 * innerHeight) / innerWidth) : 1)) /
+        LENS,
       // it looks along `out`, from the front and from above, a little from the right
       out = [-sin(round) * cos(high), cos(round) * cos(high), -sin(high)],
       right = [cos(round), sin(round), 0],
       top = [-sin(round) * sin(high), cos(round) * sin(high), cos(high)];
+    if (tall) aside[1] += Math.min(0.14, Math.max(0, (784 - innerHeight) / 1030)) * (1 - Math.abs(room - 1));
     return {
       eye: to.map((v, j) => v - far * (out[j] + (right[j] * aside[0] + top[j] * aside[1]) * LENS)),
       look: [...right, ...top, ...out],

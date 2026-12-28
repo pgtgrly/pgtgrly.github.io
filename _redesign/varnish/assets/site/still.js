@@ -112,7 +112,8 @@ export function* still(w, { tall = false, first = false, words = null, win: stri
   yield* grapes({ tall, first, S, hit, plain, shiny, put });
   const sun = new T.DirectionalLight('#fff1da', 4);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(w.phone ? 1536 : 2048, w.phone ? 1536 : 2048);
+  const side = w.soft ? 896 : w.phone ? 1280 : 2048;
+  sun.shadow.mapSize.set(side, side);
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -11, near: 1, far: 80 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.03;

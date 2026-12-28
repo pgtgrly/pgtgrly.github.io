@@ -28,3 +28,44 @@ export function bookmark(selector = '.stop') {
     scrollTo({ top: y + (lead || -top), behavior: 'instant' });
   };
 }
+
+// For worlds that must rebuild on a change of orientation. A browser can
+// restore the scroll offset but not the page of a book at a new type size.
+const key = 'remix-restarting-place';
+export function onRestart(read) {
+  const here = document.documentElement.dataset.look;
+  if (!here) return () => {};
+  document.addEventListener('world-restarting', () => {
+    try {
+      const at = read();
+      if (Number.isFinite(at)) sessionStorage.setItem(key, JSON.stringify({ here, at, time: Date.now() }));
+    } catch {
+      /* Storage may be disabled. */
+    }
+  });
+  let was;
+  try {
+    was = JSON.parse(sessionStorage.getItem(key));
+    sessionStorage.removeItem(key);
+  } catch {
+    /* Leave the browser's own position alone. */
+  }
+  if (
+    !Number.isFinite(was?.at) ||
+    was.here !== here ||
+    Date.now() - was.time > 120000 ||
+    performance.getEntriesByType?.('navigation')[0]?.type !== 'reload'
+  )
+    return () => {};
+  // Once reading has resumed, no late arrival of a font or a shader can
+  // move the visitor. The saved place has exactly one chance to be used.
+  const listening = new AbortController();
+  const stop = () => listening.abort();
+  for (const name of ['pointerdown', 'touchstart', 'wheel', 'keydown'])
+    addEventListener(name, stop, { passive: true, capture: true, signal: listening.signal });
+  return (go) => {
+    if (listening.signal.aborted) return;
+    stop();
+    go(was.at);
+  };
+}

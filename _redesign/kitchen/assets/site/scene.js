@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A kitchen seen from right above, from breakfast to the washing up. The page scrolls as usual; the lens goes with it.
 import words from './words.js';
+import { whileVisible } from './visible.js';
 import { apps } from './apps.js';
 import {
   open,
@@ -223,10 +224,12 @@ function measure() {
     p.cloth = phone
       ? [W / K / 2 - 1.2, p.keep[0][3] / 2 - 2, W / K / 2, p.keep[0][3] / 2 + 3]
       : [(W / K) * 0.15, (p.h / K) * 0.5, (W / K) * 0.212, (p.h / K) * 0.5 - 0.9];
+    // The second napkin sits beneath the app card, if the studio has one.
     const n = p.keep[1];
-    p.rag = phone
-      ? [W / K / 2 + 0.3, (n[1] + n[3]) / 2 + 0.2, W / K / 2 - 0.8, (n[3] - n[1]) / 2 + 0.7]
-      : [0, 0, 0, 0];
+    p.rag =
+      phone && n
+        ? [W / K / 2 + 0.3, (n[1] + n[3]) / 2 + 0.2, W / K / 2 - 0.8, (n[3] - n[1]) / 2 + 0.7]
+        : [0, 0, 0, 0];
   }
 }
 const bakes = {
@@ -1103,12 +1106,7 @@ if (pin !== null) {
   let rest = false;
   compiled(frame).then(() => (rest = true));
   const loop = (t) => {
-    if (dead) return;
-    requestAnimationFrame(loop);
-    if (document.hidden) {
-      then = last_ = t;
-      return;
-    }
+    if (dead) return false;
     const gap = t - last_;
     last_ = t;
     if (gap < 1500) {
@@ -1135,5 +1133,9 @@ if (pin !== null) {
     if (rest) ahead();
     draw();
   };
-  requestAnimationFrame(loop);
+  whileVisible(loop, {
+    resume(t) {
+      then = last_ = t;
+    },
+  });
 }

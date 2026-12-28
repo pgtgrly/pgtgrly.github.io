@@ -10,7 +10,8 @@ import { Sparks } from '../kit/nature.js';
 import { clamp, mix, smooth, smin, rng } from '../kit/shape.js';
 import { WALL, Z0 } from './place.js';
 import { font, loaded } from '../faces.js';
-import { before, tiles } from '../words.js';
+import { before, tiles, spelling } from '../speller.js';
+import { Neon } from './neon.js';
 await loaded;
 
 /* A room behind the picture. Shiny things in it see its walls, or the square if they look out of the front */
@@ -372,7 +373,7 @@ export class Name {
       }
       o.m.position.copy(o.p);
       o.m.rotation.set(o.rot.x, o.rot.y, o.rot.z);
-      C[o.i].set(o.p.x, o.p.y, o.p.z, o.p.z < 4 ? o.h * 0.5 : 0);
+      C[o.i]?.set(o.p.x, o.p.y, o.p.z, o.p.z < 4 ? o.h * 0.5 : 0);
     }
     const falling = this.list.some((o) => o.mode && o.p.z > 0.8);
     if (falling !== this.was) {
@@ -430,8 +431,8 @@ export class Studio {
     this.pal = bot.group;
     this.pal.scale.setScalar(k * 0.48);
     dog.group.scale.setScalar(k * 0.4);
-    dog.group.position.set(hx * 0.02, -hy, 0.1);
-    dog.group.rotation.y = 0.5;
+    dog.group.position.set(-hx * 0.019, -hy, 0.72);
+    dog.group.rotation.y = 0.34;
     R.g.add(dog.group);
     this.palAt = V(-hx * 0.42, -hy, -0.4);
     this.pal.position.copy(this.palAt);
@@ -485,7 +486,58 @@ export class Studio {
   out(x, y, z) {
     return this.room.g.localToWorld(this.c.set(x, y, z));
   }
+  choose(app) {
+    if (this.t >= 0 || this.w.wave) this.w.calm?.();
+    this.t = -1;
+    this.up = 0;
+    this.go = 1;
+    this.hop = 0;
+    for (const tile of this.tiles) tile.visible = false;
+    this.other = !!app && !spelling(app).before;
+    this.bomb.visible = !this.other;
+    const hx = this.w.studio.w / 2;
+    this.crew[1].group.position.x = hx * (this.other && !this.w.narrow ? 0.3 : -0.019);
+    this.bomb.position.copy(this.home);
+    const U = this.room.u;
+    U.uBlob.value[0].w = this.rad;
+    U.uGo.value = 1;
+    if (this.other) this.sign ??= new Neon(this);
+    this.sign?.put(this.other ? app : null);
+    if (this.other) {
+      const { x, y, z } = this.sign.root.position;
+      U.uBlob.value[0].set(x, y, z, this.sign.root.scale.x);
+      U.uCa.value.fromArray(this.sign.high.toArray());
+      U.uCb.value.fromArray(this.sign.low.toArray());
+    } else {
+      U.uBlob.value[0].set(this.home.x, this.home.y, this.home.z, this.rad);
+      U.uCa.value.set(1.3, 0.32, 0.06);
+      U.uCb.value.set(0.62, 0.06, 0.012);
+    }
+  }
   light() {
+    if (this.other) {
+      this.sign.pulse();
+      this.hop = 1.24;
+      this.w.noise?.hop();
+      if (!this.w.still) this.w.blast?.(this.out(this.home.x, this.home.y, 0.5).clone());
+      return true;
+    }
+    // Set the finished row directly when motion is reduced.
+    if (this.w.still) {
+      const raised = this.t < 0;
+      this.up = raised ? this.size : 0;
+      this.bomb.visible = !raised;
+      this.t = raised ? 13 : -1;
+      this.done = true;
+      this.room.u.uBlob.value[0].w = raised ? 0 : this.rad;
+      for (const o of this.tiles) {
+        o.visible = raised;
+        o.position.copy(o.userData.at);
+        o.userData.v = 0;
+        o.rotation.set(0, 0, 0);
+      }
+      return true;
+    }
     if (this.t >= 0) return false;
     this.t = 0;
     this.done = false;
@@ -498,6 +550,7 @@ export class Studio {
       U = this.room.u;
     this.hop = Math.max(0, this.hop - dt);
     this.star.rotation.z += dt * 0.8;
+    if (this.other) this.sign.tick(dt, w.still);
     const T5 = this.t < 0 ? -9 : this.t - 2.4,
       high = T5 > 3.6 ? this.size : 0;
     this.up += (high - this.up) * Math.min(1, dt * 5);
@@ -544,7 +597,7 @@ export class Studio {
     let burn = 0;
     if (this.t >= 0) {
       const was = this.t;
-      this.t += dt;
+      if (!w.still) this.t += dt;
       const t = this.t,
         b = t - 2.4;
       if (b < 0) {
@@ -613,6 +666,7 @@ export class Studio {
 }
 
 /* The ball, and the paper that falls when it lands */
+const height = (w) => w.roof + (w.narrow ? (w.H < 740 ? 7.04 : 12) : 10);
 export class Drop {
   constructor(w, uL) {
     this.w = w;
@@ -623,7 +677,7 @@ export class Drop {
       id = new Float32Array(n);
     for (let i = 0; i < n; i++) id[i] = Math.floor(i / 3);
     G.setAttribute('aI', new T.BufferAttribute(id, 1));
-    this.top = w.roof + (w.narrow ? 12 : 10);
+    this.top = height(w);
     this.low = w.roof + 3.6;
     this.y = this.top;
     const z = (this.z = Z0 - 5);
@@ -644,6 +698,8 @@ export class Drop {
       new T.CylinderGeometry(0.16, 0.26, this.top - w.roof + r + 1, 10),
       new T.MeshBasicMaterial({ color: new T.Color(0.5, 0.48, 0.5) }),
     );
+    this.pole = P;
+    this.mast = this.top - w.roof + r + 1;
     P.position.set(0, (this.top + w.roof + r + 1) / 2, z);
     w.scene.add(P);
     const C = w.phone ? 1100 : 2600,
@@ -683,12 +739,19 @@ export class Drop {
   }
   start() {
     if (this.t >= 0) return false;
-    this.t = 0;
+    this.t = this.w.still ? 10 : 0;
     this.last = 11;
     return true;
   }
   update(dt) {
     const { w } = this;
+    const top = height(w);
+    if (top !== this.top) {
+      this.y = mix(this.low, top, clamp((this.y - this.low) / (this.top - this.low)));
+      this.top = top;
+      this.pole.scale.y = (top - w.roof + this.rad + 1) / this.mast;
+      this.pole.position.y = (top + w.roof + this.rad + 1) / 2;
+    }
     this.u.uHue.value = (this.u.uHue.value + dt * 0.035) % 1;
     this.m.rotation.y += dt * 0.25;
     if (this.cu.uT.value >= 0) {
@@ -711,12 +774,13 @@ export class Drop {
             y = d.getFullYear() + (d.getMonth() > 5 ? 1 : 0);
           w.count?.(y, true);
           w.noise?.cheer();
-          this.cu.uT.value = 0;
+          this.cu.uT.value = w.still ? 5 : 0;
           this.paper.visible = true;
           w.shake = 0.3;
         }
       }
       this.y = mix(this.top, this.low, smooth(0, 1, clamp(this.t / 10)));
+      if (w.still) this.t = -1;
       if (this.t > 24) {
         this.t = -2;
         w.calm?.();

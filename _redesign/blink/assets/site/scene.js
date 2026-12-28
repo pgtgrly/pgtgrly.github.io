@@ -8,7 +8,7 @@ import { clamp, mix, smooth, rng } from './kit/shape.js';
 import { distance } from './kit/strokes.js';
 import { letter } from './hand.js';
 import * as P from './props.js';
-import { before as shortWord, mixed, tiles, spelling } from './words.js';
+import { before as shortWord, mixed, tiles, spelling } from './speller.js';
 import { apps } from './apps.js';
 import { watch } from './watch.js';
 const wordsOn = () => !!spelling(apps.app).before;

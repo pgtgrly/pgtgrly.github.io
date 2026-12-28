@@ -60,7 +60,11 @@ export class Court {
     const { gl, tex, target, depth, use, tri, max } = this.g,
       { P } = this,
       [w, h] = plan.size,
-      k = Math.min(max / Math.max(w, h), FINE * this.detail);
+      // Near, floor and the two wet maps alone use 32 bytes for every
+      // fine texel, before mipmaps. Bound the total area in either orientation.
+      budget = this.g.weak ? 620000 : Math.min(innerWidth, innerHeight) < 640 ? 1530000 : 2510000,
+      k = Math.min(max / Math.max(w, h), FINE * this.detail, Math.sqrt(budget / (w * h)));
+    this.detail = k / FINE;
     this.plan = plan;
     this.size = plan.size;
     this.texel = 1 / k;
@@ -75,6 +79,7 @@ export class Court {
         gl.bindTexture(gl.TEXTURE_2D, f.t[0]);
         gl.generateMipmap(gl.TEXTURE_2D);
         this[name] = f.t[0];
+        gl.deleteFramebuffer(f);
       }
     for (const f of this.made ?? []) this.g.kill(f);
     const on = { wrap: gl.MIRRORED_REPEAT },
@@ -170,6 +175,7 @@ export class Court {
     this.clear(this.dents, 0);
     this.made = [this.dents, near, when, slab, floor, ...this.water, ...this.flux, ...this.wet, this.level];
     this.drawings = drawings;
+    if (this.drawn) gl.deleteTexture(this.drawn);
     this.drawn = tex(drawings.canvas.width, drawings.canvas.height, gl.RGBA8);
   }
   clear(f, v) {
@@ -278,7 +284,11 @@ export class Court {
   }
   // a drop you will see fall: it lands at `when`
   show(x, y, r, when) {
-    this.seen.set([x, y, r, when], this.next * 4);
+    const i = this.next * 4;
+    this.seen[i] = x;
+    this.seen[i + 1] = y;
+    this.seen[i + 2] = r;
+    this.seen[i + 3] = when;
     this.next = (this.next + 1) % DROPS;
   }
 
@@ -372,12 +382,6 @@ export class Court {
     return [x, y, w, h];
   }
 
-  // wait until the card has done what it was asked, so that a long run does not pile up
-  settle() {
-    const { gl } = this.g;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  }
   // the picture. c: the camera (eye, x, y, z, tan, focus), s: the storm, things: what stands on the floor
   draw(c, s, things) {
     const { gl, use, tri, tex, target, kill } = this.g,
@@ -394,6 +398,16 @@ export class Court {
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.drawings.canvas);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       this.drawings.changed = false;
+    }
+    if (this.drawings.fired && this.drawings.badge) {
+      const image = this.drawings.badge;
+      this.enamel ??= tex(image.width, image.height, gl.RGBA8, { mip: 1 });
+      gl.bindTexture(gl.TEXTURE_2D, this.enamel);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      this.drawings.fired = false;
     }
     use(P.level, this.level, { uWater: this.water[0].t[0], uFloor: this.floor.t[0], uLod: 1 });
     tri();
@@ -451,6 +465,7 @@ export class Court {
         uReach: q.reach ?? q.size * 1.5,
         uSize: q.size,
         uKind: KINDS[q.kind],
+        uFace: this.enamel || this.sheets,
         uWetness: q.wet ?? s.wetness,
         uMove: q.move ?? 0,
         uGround: -FALL * q.y - (q.sunk ?? 0.004),

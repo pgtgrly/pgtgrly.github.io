@@ -2,6 +2,7 @@
 // The camera side of every world: light, sky, air and a real lens. Everything is worked out by shaders; no pictures are loaded.
 import * as T from './three.min.js';
 import { clamp } from './shape.js';
+import { sampleLimit } from '../surface.js';
 import { warm } from './warm.js';
 
 const QUAD = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -42,6 +43,7 @@ export class Look {
     // sky would also change the program all its reflective materials use.
     this.compact = Math.min(innerWidth, innerHeight) < 700 || navigator.deviceMemory <= 4;
     this.scale = 1;
+    this.available = sampleLimit(r.getContext());
     this.samples = 4;
     this.time = 0;
     this.still = still;
@@ -329,7 +331,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
       ) * this.scale;
     const W = Math.max(2, Math.round(w * ratio)),
       H = Math.max(2, Math.round(h * ratio));
-    const samples = W * H > 1800000 ? Math.min(2, this.samples) : this.samples;
+    const samples = this.available(W * H > 1800000 ? Math.min(2, this.samples) : this.samples);
     if (this.W === W && this.H === H && this.main?.samples === samples) return;
     this.W = W;
     this.H = H;
@@ -364,14 +366,34 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     this.U.uAspect.value = W / H;
   }
   // have the card prepare new materials before they're first seen
-  warm(scene, cam) {
+  warm(scene, cam, extra = []) {
     const r = this.r;
     const target = r.getRenderTarget();
+    const before = this.quad.material;
     r.setRenderTarget(this.main);
     try {
-      // compileAsync polls the parallel extension when available. Rendering remains the fallback.
-      return warm(r, scene, cam).catch(() => {});
+      const tasks = [warm(r, scene, cam)];
+      // The first full-screen pass can otherwise block on a shader query
+      // behind all of the geometry and shadows we have just drawn. Compile
+      // these programs in the same batch, without submitting any draws.
+      if (!this.effectsReady) {
+        this.quad.material = [
+          this.mAir,
+          this.mDown,
+          this.mBlur,
+          this.mBright,
+          this.mGauss,
+          this.mFinal,
+          ...extra,
+        ];
+        if (this.lens.ao[1] > 0) this.quad.material.push(this.mAO, this.mSoft);
+        if (this.lens.rays > 0) this.quad.material.push(this.mRays);
+        tasks.push(warm(r, this.qs, this.qc));
+        this.effectsReady = true;
+      }
+      return Promise.all(tasks).catch(() => {});
     } finally {
+      this.quad.material = before;
       r.setRenderTarget(target);
     }
   }

@@ -14,6 +14,8 @@ import { Cars, Crowd, steam, Birds, Flock } from './square/life.js';
 import { Touch } from './square/touch.js';
 import { Noise } from './square/noise.js';
 import { dwell } from './dwell.js';
+import { apps } from './apps.js';
+import { spelling } from './words.js';
 
 const narrow = innerWidth < innerHeight * 0.9,
   el = document.querySelector('.world'),
@@ -179,7 +181,10 @@ function screens(w) {
   w.blast = (c) => {
     w.wave = { t: 0, x: c.x, z: c.z };
   };
+  // A second readout on the sign keeps the count in reach on short screens.
+  const digits = document.querySelector('[data-count]');
   w.calm = () => {
+    if (digits) digits.textContent = '';
     film.forEach((f, i) => {
       set(i, f);
     });
@@ -188,6 +193,10 @@ function screens(w) {
     w.gain.fill(1);
   };
   w.count = (n, last) => {
+    if (digits) {
+      digits.textContent = String(n);
+      digits.classList.toggle('year', !!last);
+    }
     w.ads.busy = true;
     w.ads.at = 14;
     w.ads.number(n, last ? '#ffb21a' : '#e4141c', last ? '#1a0d02' : '#ffffff');
@@ -202,7 +211,9 @@ function screens(w) {
   };
   w.every((dt) => {
     const W = w.wave;
-    if (W) {
+    // The neon pulse ends by itself. The fuse has its own, longer cue.
+    if (W && w.display?.other && W.t > 7) w.calm();
+    if (w.wave) {
       W.t += dt;
       const t = W.t;
       w.ads.busy = true;
@@ -337,7 +348,7 @@ const plan = {
   shadows: false,
   shift: 0,
   sway: 0.22,
-  settle: 34,
+  settle: 10,
   lens: { ao: [1.2, 1.1, 90] },
   routes: [{ keys: LOOK }],
   light: [
@@ -384,7 +395,15 @@ const plan = {
         w.boards.hang(B, [0, top, Z.at[2]], 0, 0, -1, 0.55);
       }
     }
-    w.name = new Name(w, uL, word ? [word] : ['PRANAV', 'GARG'], w.shape);
+    const name = document.querySelector('[data-stop="name"] h1')?.textContent || '';
+    const lines = name
+      .normalize('NFD')
+      .toUpperCase()
+      .replace(/[^A-Z\s]/g, '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    w.name = new Name(w, uL, word ? [word] : lines, w.shape);
     yield;
     evening(w, made);
     screens(w);
@@ -395,6 +414,7 @@ const plan = {
     yield 1;
     if (!w.band) {
       w.display = new Studio(w, uL);
+      w.display.choose(apps.app);
       w.every((dt) => w.display.update(dt));
       w.drop = new Drop(w, uL);
       w.every((dt) => w.drop.update(dt));
@@ -466,7 +486,7 @@ const plan = {
         ? [
             smooth(0.34, 0.06, Math.abs(B.stop - u)),
             B.stop === 4
-              ? at(0, w.roof + 14.6, Z0 - 5) - 78 / w.H
+              ? at(0, w.roof + (w.H < 740 ? 9.64 : 14.6), Z0 - 5) - 78 / w.H
               : at(B.o[0] + (B.x[0] * B.m) / 2, B.o[1] - B.h, B.o[2] + (B.x[2] * B.m) / 2) - (1 - 70 / w.H),
           ]
         : [0, 0];
@@ -493,13 +513,25 @@ await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1800
 const world = await start(plan);
 if (!world.band) {
   const say = (s) => world.touch?.tell(s);
-  document.querySelector('[data-light]')?.addEventListener('click', () => {
+  const bulb = document.querySelector('[data-light]');
+  function label(app) {
+    if (bulb) bulb.textContent = spelling(app).before ? 'Light the fuse' : 'Light the sign';
+  }
+  label(apps.app);
+  apps.on(({ app }) => label(app));
+  apps.onFrame(({ app }) => {
+    world.display?.choose(app);
+    world.ads?.change();
+    if (world.still && world.display) world.run(0);
+  });
+  bulb?.addEventListener('click', () => {
     world.display?.light();
-    if (world.still) world.run(140);
+    if (world.still) world.run(1);
   });
   const drop = () => {
-    if (world.drop?.start()) say('Ten seconds.');
-    if (world.still) world.run(240);
+    if (!world.drop?.start()) return;
+    if (world.still) world.run(1);
+    else say('Ten seconds.');
   };
   document.querySelector('[data-drop]').addEventListener('click', drop);
   // at midnight on New Year's Eve, wherever you are, it goes by itself

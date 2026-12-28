@@ -2,6 +2,7 @@
 // The words are HTML. The page lays them on enamel plates that hang in the room, at their own size, wherever the camera goes.
 import * as T from '../kit/three.min.js';
 import { at, box, can, join, mesh, paint, painted, ring } from '../kit/geo.js';
+import { smooth } from '../kit/shape.js';
 import { BRAND } from '../kit/studio.js';
 import { BACK } from '../run/lay.js';
 import { BRASS, ICE, NAVY } from '../shared.js';
@@ -77,8 +78,15 @@ function place(w, s, f, z) {
   if (f.tall) {
     // the title of the posts stands on the first plank. The others hang under what they are about
     if (k === 4) return { x: 1, y: M.bars[0].y + M.bars[0].h / 2 + 1.2, z, ay: 0.5 };
-    const down = [0, 8.2, 7.6, 7.4, 0, 7.4][k];
-    return { x: k === 2 ? 0.55 : 0, y: c[1] - down, z, ay: -0.5 };
+    // On a narrow wall the rail returns behind the hanging signs.
+    // Keep the text plane clear of passing marbles as well as the wire.
+    if (k === 2) {
+      const front = 1.82;
+      const y = f.y + ((c[1] - 6.35 - f.y) * f.ppu(0)) / f.ppu(front);
+      return { x: 0, y, z: front, ay: -0.5 };
+    }
+    const down = k === 1 ? 8.2 : 7.4;
+    return { x: 0, y: c[1] - down, z, ay: -0.5 };
   }
   const side = c[0] > 0 ? -1 : 1;
   if (k === 2) return { x: side * 7.1, y: c[1] + 6.9, z, ay: -0.5 };
@@ -118,6 +126,7 @@ export function signs(w) {
     const top = [],
       lower = (w.lower = []),
       over = (w.over = []); // for each stop, how far the plates go on below the window
+    w.studioHeight = list.reduce((v, s) => (s.k === 2 ? v + s.el.offsetHeight : v), 0);
     list.forEach((s, i) => {
       const f = frameOf(w, s.k),
         p = place(w, s, f, BACK - 0.75),
@@ -130,7 +139,8 @@ export function signs(w) {
       s.W = s.w * s.s;
       s.H = s.h * s.s;
       if (up) p.y = up.y - up.H / 2 - (f.tall ? 0.75 : 1.05);
-      s.x = p.x + (p.ax ?? 0) * s.W;
+      s.x = s.origin = p.x + (p.ax ?? 0) * s.W;
+      s.slide = f.tall && s.k === 2;
       s.y = p.y + (p.ay ?? 0) * s.H;
       s.z = p.z;
       if (s.kind !== 'none') build(s, up);
@@ -142,7 +152,8 @@ export function signs(w) {
     });
     // A tall sign can use the space above it. Only pan to read what still will not fit.
     for (let i = 1; i < over.length; i++) {
-      lower[i] = Math.max(0, Math.min(top[i] || 0, over[i]));
+      const safe = i === 2 && w.W / w.H < 0.9 ? 1 : Infinity;
+      lower[i] = Math.max(0, Math.min(top[i] || 0, over[i], safe));
       over[i] -= lower[i];
     }
   };
@@ -202,6 +213,18 @@ export function signs(w) {
     }
     clip.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     for (const s of list) {
+      // Slide the linked enamel plates out of the way as the camera
+      // passes behind them to follow a ball down the return wire.
+      if (s.slide) {
+        const was = s.x;
+        const out = smooth(w.u < 2 ? 0.2 : 0.23, 0.39, Math.abs(w.u - 2));
+        s.x = s.origin + out * (s.W / 2 + 22);
+        if (was !== s.x) {
+          s.group.position.x = s.x;
+          s.box[0] += s.x - was;
+          s.box[3] += s.x - was;
+        }
+      }
       swing(s, Math.min(dt, 0.03));
       lay(s);
     }

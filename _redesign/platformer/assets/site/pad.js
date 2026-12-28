@@ -3,7 +3,6 @@
 import * as T from './kit/three.min.js';
 import { rng } from './kit/shape.js';
 import { mesh } from './kit/geo.js';
-import { apps } from './apps.js';
 import { reduced, still } from './page.js';
 import { Loose } from './loose.js';
 
@@ -38,11 +37,14 @@ export function pad({ D, scene, z, x, y, w, low, lift, roll }) {
   strip.position.set(mid[0], y - 0.14, 0.4);
   scene.add(strip);
 
+  let G = null,
+    ink = null;
   const loose = [];
   const sheetToGo = () => {
     const free = loose.find((l) => l.t < 0);
     if (free) return free;
-    if (loose.length >= SHEETS) return loose.reduce((a, b) => (a.t > b.t ? a : b));
+    if (loose.length >= (G?.tall ? 2 : SHEETS))
+      return loose.filter((l) => !l.after).reduce((a, b) => (!a || a.t < b.t ? b : a), null);
     const one = new Loose(D.look, scene, D, {
       x: mid[0],
       y: mid[1],
@@ -55,12 +57,14 @@ export function pad({ D, scene, z, x, y, w, low, lift, roll }) {
     loose.push(one);
     return one;
   };
-  let G = null,
-    ink = null;
+  // Let the common warm-up see the curling sheet's material too. It does
+  // not claim texture storage until someone tears a page off.
+  if (!still) sheetToGo();
   const tear = () => {
     if (!G || !ink || still || reduced || !(z.seen > 0)) return;
     const l = sheetToGo(),
       { A, dog } = G;
+    if (!l) return;
     l.leave(ink, roll.from, roll.to, roll.floor);
     dog.muzzle ??= [0, 0];
     // he goes after it, unless he already has one to fetch
@@ -69,8 +73,8 @@ export function pad({ D, scene, z, x, y, w, low, lift, roll }) {
       G.fetch(l);
     }
   };
-  apps.on(tear);
   return {
+    tear,
     // the words on the pad have been written: this is what the top sheet takes along
     written: (b, g) => {
       ink = b.m;

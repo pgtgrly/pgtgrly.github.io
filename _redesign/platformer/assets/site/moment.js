@@ -6,7 +6,7 @@ import { U, STYLES } from './pen.js';
 import { band, q, reduced, still, pinned } from './page.js';
 import { look, scene, ink, cam, D, L, Z, hero, dog, marks, G } from './stage.js';
 import { eye, inkRT, aim, frameAt } from './view.js';
-import { boxes, over } from './writing.js';
+import { boxes, over, turnPage } from './writing.js';
 import { where, goal } from './scrolling.js';
 import { A } from './runner.js';
 import { heroAuto } from './auto.js';
@@ -18,6 +18,7 @@ import { listen } from './listen.js';
 const { sin, cos, abs, max, min } = Math;
 
 export const tick = (dt, show = true) => {
+  if (show) turnPage();
   G.time += dt;
   D.t = still ? 3 : G.time;
   D.dt = dt;
@@ -43,8 +44,9 @@ export const tick = (dt, show = true) => {
     if (abs(z.i - state.fc) < 0.62 && z.seen < 0) z.seen = 0;
     if (z.seen >= 0) z.seen += dt;
     if (on) z.tick?.(dt, G);
+    if (show && abs(z.i - state.fc) < 1.05) z.picture?.();
     for (const d of z.art) {
-      d.m.visible = on;
+      d.m.visible = on && !d.covered;
       d.t = d.t0 != null ? d.t0 : still || (pinned.at != null && t > 2.2 && !q.has('early')) ? 1e6 : z.seen;
     }
   }
@@ -78,8 +80,10 @@ export const tick = (dt, show = true) => {
   net(dt);
   doing(dt);
   listen(dt);
-  marks.send();
-  if (show) draw(t);
+  if (show) {
+    marks.send();
+    draw(t);
+  }
 };
 const draw = (t) => {
   const e = frameAt(state.fc),
@@ -98,15 +102,16 @@ const draw = (t) => {
     f.place();
   }
   const r = look.r;
+  const need = !!(STYLES[state.style].a[3] > 0 || STYLES[state.style].b[0] > 0 || blast);
+  // Allocate the full chain on a fresh target. Pixel and wash styles also need it on the first frame of a change.
+  if (need) inkRT.texture.generateMipmaps = true;
   r.setRenderTarget(inkRT);
   r.setClearColor(0, 0);
   r.clear();
   r.render(ink, cam);
   r.setClearColor(0, 1);
   r.setRenderTarget(null);
-  const need = STYLES[state.style].a[3] > 0 || STYLES[state.style].b[0] > 0 || blast;
-  if (!need && inkRT.texture.generateMipmaps) inkRT.texture.generateMipmaps = false;
-  else if (need) inkRT.texture.generateMipmaps = true;
+  if (!need) inkRT.texture.generateMipmaps = false;
   look.render(scene, cam);
   if (!band) {
     const here = Math.round(state.fc);

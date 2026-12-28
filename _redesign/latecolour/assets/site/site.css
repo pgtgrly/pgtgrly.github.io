@@ -140,7 +140,7 @@ html:not(.js) .print {
   overflow: visible;
 }
 /* put away: the arrows between the apps let a press through as well */
-.lit .pin[style*='pointer-events: none'] .apps-nav button {
+.lit .pin[style*='pointer-events: none'] :is(button, a) {
   pointer-events: none;
 }
 .job h2 {
@@ -276,7 +276,7 @@ html:not(.js) .print {
   right: calc(max(1.6rem, 2.4vw) + 14.5rem);
 }
 html:not(.lit) :is(.hint, .catch, .sound),
-.still :is(.hint, .catch, .sound) {
+.still .hint {
   display: none !important;
 }
 .front .skip {
@@ -338,7 +338,12 @@ html:not(.lit) :is(.hint, .catch, .sound),
     padding: 0.6em 0.8em;
   }
   .lit[data-at='0'] .sound {
-    display: none;
+    top: 3.45rem;
+    left: 0.9rem;
+    right: auto;
+    bottom: auto;
+    background: #f7f0df;
+    padding-inline: 0.52rem;
   }
   .lit .catch {
     left: 0.9rem;
@@ -559,10 +564,14 @@ html:not(.lit) .stop ol {
 @media (max-aspect-ratio: 9/10) {
   .lit .side .app h3 {
     padding-right: 6rem;
-    min-height: 1.25em;
+    min-height: 44px;
+    margin: 0;
+    display: flex;
+    align-items: center;
   }
   .lit .side .app p {
-    padding-right: 6rem;
+    padding-right: 0;
+    text-wrap: pretty;
   }
   .lit .side .apps-nav {
     right: 0;
@@ -583,4 +592,125 @@ html:not(.lit) .stop ol {
   min-height: 44px;
   display: block;
   align-content: center;
+}
+.lit .side .app p,
+.lit .side .lede + p {
+  position: relative;
+  min-height: 44px;
+}
+.lit .side :is(.app p, .lede + p) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  margin-block: -0.48em;
+}
+.lit .side .apps-nav button {
+  min-width: 44px;
+  min-height: 45px;
+}
+@media (max-aspect-ratio: 9/10) {
+  .lit .side p {
+    line-height: 1.21;
+  }
+  .lit .side .lede {
+    font-size: 1.08em;
+    line-height: 1.13;
+    margin: 0.22em 0 0.2em;
+  }
+}
+@media (max-aspect-ratio: 9/10) and (max-height: 735px) {
+  .lit .side h2 {
+    font-size: 1.5em;
+  }
+  .lit .side p {
+    line-height: 1.16;
+  }
+  .lit .side .lede {
+    font-size: 1.09em;
+    margin: 0.16em 0;
+  }
+}
+/* A double impression on a millboard ticket when the type no longer fits the train. */
+.lit .pin.ticket {
+  left: clamp(13px, 4.4vw, 4.6rem);
+  top: calc(50svh - 1.25rem);
+  width: clamp(17.6rem, 44.1vw, 32rem);
+  padding: 1.4rem 1.1rem 1rem;
+  font-size: 1rem;
+  background:
+    linear-gradient(
+        to right,
+        #1298bb 0 65%,
+        transparent 65% 67%,
+        #e93d23 67% 88%,
+        transparent 88% 90%,
+        #ffba19 90%
+      )
+      center 0.4rem / calc(100% - 0.85rem) 0.55rem no-repeat,
+    var(--bg);
+  border: 2px solid var(--ink);
+  border-radius: 2px 8px 1px 5px;
+  box-shadow:
+    -3px 3px #e95338,
+    3px 3px 0 #279fc2,
+    6px 7px 0 #2416319e;
+}
+.lit .ticket h2 {
+  font-size: 1.68em;
+}
+.lit .ticket .lede {
+  margin: 0.2em 0 0.27em;
+  line-height: 1.12;
+}
+.lit .ticket .apps {
+  position: relative;
+  padding-top: 3px;
+  margin-top: 0.4em;
+  border-top: 2px dashed #651b1954;
+}
+.lit .ticket .apps-nav {
+  position: absolute;
+  right: -0.4rem;
+  top: 0;
+  margin: 0;
+}
+.lit .ticket .apps-nav .dot {
+  display: none;
+}
+.lit .pin.ticket .app p {
+  max-width: none;
+}
+.lit .ticket .app h3 {
+  padding-right: 5.5rem;
+  min-height: 44px;
+  align-content: center;
+  margin: 0;
+}
+.lit .ticket p {
+  line-height: 1.19;
+}
+@media (max-height: 495px) {
+  .lit .pin.ticket {
+    padding: 1.23rem 0.8rem 0.58rem;
+    font-size: clamp(0.9rem, 1.9vw, 1rem);
+  }
+  .lit .ticket .lede {
+    font-size: 1.07em;
+  }
+  .lit .ticket h2 {
+    font-size: 1.55em;
+  }
+  .lit .ticket .apps {
+    padding-top: 0;
+    margin-top: 0.21em;
+  }
+  .lit .ticket .apps-nav {
+    top: 0;
+  }
+  .lit .ticket .app p {
+    min-height: unset;
+  }
+}
+.lit .side p {
+  text-wrap: pretty;
 }

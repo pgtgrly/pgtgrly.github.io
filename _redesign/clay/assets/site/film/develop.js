@@ -74,6 +74,7 @@ export class Develop {
     this.w = w;
     this.h = h;
     for (const t of this.small ?? []) t.dispose();
+    for (const t of this.back ?? []) t.dispose();
     this.small = Array.from({ length: 6 }, (_, i) =>
       target(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))),
     );

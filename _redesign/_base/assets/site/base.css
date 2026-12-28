@@ -390,7 +390,11 @@ a {
     padding-block: 0.6em;
   }
 }
-[data-other-app] [data-featured] {
+:root:not(.js) :is(button[data-speller], [data-speller] button) {
+  display: none;
+}
+[data-other-app] [data-featured],
+:root.js:not([data-showing-speller]) [data-speller] {
   visibility: hidden;
 }
 

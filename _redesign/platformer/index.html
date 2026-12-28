@@ -27,7 +27,7 @@ layout: null
       <p class="lede">{{ game_line }}</p>
       {% if game.text %}<p>{{ game.text }}</p>{% endif %}
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      {% if game_now and game_now != "" %}<p data-featured class="pair"><button type="button" data-do="now">Take {{ game_now }}</button> <button type="button" data-do="later">Wait for {{ game_later }}</button></p>{% endif %}</div>{% endif %}
+      {% if spell_now and spell_now != "" %}<p data-speller class="pair"><button type="button" data-do="now">Take {{ spell_now }}</button> <button type="button" data-do="later">Wait for {{ spell_later }}</button></p>{% endif %}<p class="pair" hidden><button type="button" data-do="sketch"></button></p></div>{% endif %}
   </section>
   <section aria-labelledby="h-job">
     <div class="box b-job"><h2 id="h-job">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>

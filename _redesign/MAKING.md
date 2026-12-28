@@ -19,10 +19,13 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 ## The studio
 
-- **All the apps are there**, the featured one first, one at a time. `apps:` in `look.yml` names the way one gives way to the next. The scene changes too: `apps.on(…)` in `apps.js` tells it when, and `marks.js` gives each app's picture as an outline to build. Next year there will be other apps, so nothing may depend on which they are.
+- **Show the featured app first.** `apps:` in `look.yml` names the transition. Read the first selection from `apps.app` in `apps.js`. Draw a new picture when the selection changes, including when the visitor goes back. Leave room for the studio on its own when there are no apps.
+- **Keep a tap cheap.** Use `apps.on(({ app, was, d }) => …)` for a label or a change of state. For a texture or a mesh use `apps.onFrame(…)` to draw only the last choice before the next frame. Both return a function to unsubscribe. Retire the old picture and its handlers together.
+- **Make the app out of the things in the scene.** In `marks.js`, `draw` fills a canvas path, `loops` gives the outlines, `dots` fills them with points and `strips` cuts them into trapezoids. The last three work around the origin with y pointing up. Tomorrow the list can have different apps. Read its shape from the data.
 - **Nobody waits at an empty page.** On a slow phone a scene can take a while. Until it is up, the page shows the name, the first line and the links. If the scene is what draws the name, put `name_first: true` in `look.yml`.
 - **The way things move** can come from `app.motion`. The same material might jump, draw its neighbours close, circle a centre or pour. Keep a default for an app with no suggestion.
-- **The word game's letters** come from `tiles` in `words.js`: two to eight of them, or none. Every world has a pair of words of its own, `pair:` in `look.yml`. With a game that spells nothing, or no app at all, there must be no hole and no error.
+- **Letters go with the app that spells them.** Use `spelling(app)` and `tilesFor(app)` in `words.js`. Both use the world's `pair:`. There are two to eight letters, or none. Give another app its own picture and take away the letters, their controls and any guest.
+- If the scene makes a physical set of letters once, `speller.js` gives the first app with letters and its tiles. In Liquid use `speller`, `spell_now`, `spell_later` and `data-speller` on those controls. `game` in `words.js` and `game.html` is the first app in the list, which may be a different one.
 - **Botch and Fetch belong to the studio.** Botch is a small orange robot: a big round head that is mostly a dark screen, two tall pale eyes, one bent antenna. Fetch is his dog, ivory and dark teal: a small screen, one floppy ear, an orange collar, a tail of bent wire. Make them out of what your world is made of. They're big, they're busy with something that belongs there, and they answer when somebody presses. Their names come from `cast`.
 
 ## How it looks and sounds
@@ -51,6 +54,14 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - What every world needs is in `_base/`, what 3D worlds need is in `_kit/`. Change those only for all of them.
 - An illustrated scroll can borrow `journey` and the brushes in `paintbox.js`. Only the designs that import them load them. Koi is an example. Give a `canvas.world` a size in CSS. Mark sections with `data-stop` and reserve room for pictures with `data-view` inside them.
 - Pass `journey` a `draw(s)` function. It gets the context `s.c`, size `s.W` and `s.H`, seconds `s.t`, fractional stop `s.u`, `s.frame(i)` with the picture’s centre and size, and `s.app`. Supply `size(s)`, `tick(s, dt)`, `tap(s, x, y, i)` or `change(s, direction)` as needed. Use `s.act(fn)` for button actions. Set `pixels` to cap the drawing surface and `settle` to the number of steps a still needs.
+
+### Keeping a page light
+
+- Let the name and links appear before starting the graphics. `surface.js` can ask the scene's own canvas for a context. Match the renderer's options on that first call. `reader.js` can remember where a visitor has scrolled while the scene is being made.
+- For a scene that runs continuously, `whileVisible(step, { resume, target })` in `visible.js` stops calling `step` when the tab is hidden. Use `resume(time)` to reset the clock. An optional `target` lets a strip on a post rest off screen too. Call the returned function when the scene is finished.
+- When a scene has its own sounds alongside the tune, ask for `output()` in `sound/page.js` on the visitor's tap. The tune shares that context. Keep it for the next tap. Stop repeating sounds and timers when muted or hidden.
+- Reuse drawing surfaces and cap caches. Try going through the apps three times, turning the phone and coming back to the same one. Check that textures, buffers and listeners have stopped growing. Check the first visit too, including a tap before a slow import finishes.
+- From the top of the repo, `node _redesign/_tools/browser/selector.mjs` checks the transitions and the app order. `node _redesign/_tools/browser/audio.mjs` checks delayed scores, mute, restart and visibility. Both use the browser installed for `worlds check`.
 
 ## The way there
 

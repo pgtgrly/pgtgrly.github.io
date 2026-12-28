@@ -7,7 +7,9 @@ import { canvas, now, phone, pin, still, time } from './now.js';
 
 export const look = new Look(canvas, { still });
 export const scene = new T.Scene();
-export const cam = new T.PerspectiveCamera(22, 1, 4, 900);
+// A short screen can put the camera 900 studs from the model.
+// Keep room behind the little stage for the table and the sunlit wall.
+export const cam = new T.PerspectiveCamera(22, 1, 4, 1450);
 export const V = (x, y, z) => new T.Vector3(x, y, z);
 const gl = look.r.getContext(),
   card = gl.getExtension('WEBGL_debug_renderer_info'),
@@ -71,7 +73,7 @@ const wall = new T.Mesh(
     fragmentShader: `varying vec2 vP;uniform float uT;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1)),f.x),f.y);}
 float pane(vec2 p,vec2 a,vec2 b){vec2 q=smoothstep(a-3.,a+3.,p)*(1.-smoothstep(b-3.,b+3.,p));return q.x*q.y;}
 void main(){vec2 p=vP;vec3 c=mix(vec3(.17,.40,.50),vec3(.29,.55,.63),smoothstep(-120.,140.,p.y-p.x*.35));vec2 w=vec2(p.x+(p.y)*.42,p.y);float s=0.;for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec2 o=vec2(28.+float(i)*50.,-20.+float(j)*52.);s+=pane(w,o,o+vec2(44.,46.));}
-vec2 l1=vec2(w.x*.8+w.y*.6,(w.y*.8-w.x*.6)*2.6),l2=vec2(w.x*.7-w.y*.7,(w.y*.7+w.x*.7)*2.9);float leaf=smoothstep(.46,.68,n(l1*.062+vec2(sin(uT*.35)*.22,uT*.015)))*.8+smoothstep(.52,.74,n(l2*.075+vec2(sin(uT*.5+1.)*.25,3.)))*.7;s*=1.-.78*clamp(leaf*smoothstep(110.,-10.,w.x-w.y*.5),0.,1.);c+=vec3(.62,.50,.30)*s*.95;gl_FragColor=vec4(c,1.);}`,
+vec2 l1=vec2(w.x*.8+w.y*.6,(w.y*.8-w.x*.6)*2.6),l2=vec2(w.x*.7-w.y*.7,(w.y*.7+w.x*.7)*2.9);float leaf=smoothstep(.46,.68,n(l1*.062+vec2(sin(uT*.35)*.22,uT*.015)))*.8+smoothstep(.52,.74,n(l2*.075+vec2(sin(uT*.5+1.)*.25,3.)))*.7;s*=1.-.78*clamp(leaf*(1.-smoothstep(-10.,110.,w.x-w.y*.5)),0.,1.);c+=vec3(.62,.50,.30)*s*.95;gl_FragColor=vec4(c,1.);}`,
   }),
 );
 wall.position.set(0, 40, -150);

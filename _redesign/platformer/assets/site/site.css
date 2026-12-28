@@ -469,8 +469,8 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
 }
 @media (max-aspect-ratio: 92/100) {
   .js .box :is(a, button) {
-    padding-block: 0.9em;
-    margin-block: -0.74em;
+    padding-block: 1.085em;
+    margin-block: -0.925em;
   }
   .js .box .apps-nav button {
     margin: 0;
@@ -489,7 +489,7 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
     column-gap: 0.65rem;
     margin-top: 1.8rem;
   }
-  .js .b-pop .pair[data-featured] {
+  .js .b-pop .pair {
     margin-top: 1.7rem;
   }
   .js .b-studio .pair {
@@ -503,5 +503,30 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
   }
   .js .box .apps-nav button {
     min-height: 5.45rem;
+  }
+}
+.js:not([data-showing-speller]) .b-pop [data-speller] {
+  display: none;
+}
+.b-pop [hidden] {
+  display: none;
+}
+@media (max-aspect-ratio: 92/100) and ((max-width: 379px) or (max-height: 715px)) {
+  .js .b-pop .apps {
+    --app-size: 5.68rem;
+  }
+  .js .box .apps-nav {
+    column-gap: 0.53rem;
+    margin-top: 2.56rem;
+  }
+  .js .box .apps-nav button {
+    min-height: 6.1rem;
+  }
+  .js :is(.b-studio, .b-pop) :is(a, .pair button) {
+    padding-block: 1.38em;
+    margin-block: -1.22em;
+  }
+  .js .b-pop .pair {
+    margin-top: 1.94rem;
   }
 }

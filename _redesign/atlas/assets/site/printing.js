@@ -3,7 +3,7 @@
 import { state } from './state.js';
 import { CELL } from './atlas/stamps.js';
 import { clamp, TAU } from './kit/shape.js';
-import { before, mixed, tiles as LETTERS } from './words.js';
+import { before, mixed, tiles as LETTERS } from './speller.js';
 import { calm, cv, g, gl, pHeight, pPrint, pPaper, pLine, pStamp, pCalm, art, s, at } from './stage.js';
 import { seaAt } from './land.js';
 import { life } from './life.js';
@@ -65,7 +65,10 @@ const drawn = () => {
   };
 };
 // the letter islands, and the orders they come in: the short word, the long one, then mixed up
-export const ORDERS = [LETTERS.slice(0, before.length).map((l) => l.i), ...[0, 1, 2, 3].map(mixed)],
+export const ORDERS = [
+    LETTERS.slice(0, before.length).map((l) => l.i),
+    ...[0, 1, 2, 3].map((order) => mixed(order)),
+  ],
   TILT = [-0.05, 0.04, -0.03, 0.06];
 // the plan has five places in a row. Five letters fill them; more of them stand closer and are smaller
 export function row(P) {

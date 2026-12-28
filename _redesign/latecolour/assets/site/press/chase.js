@@ -2,6 +2,7 @@
 // The two who run. The cat is one unbroken line, drawn new twelve times a second while it moves and not at all while it sits.
 // The bomb is three wet colours and no line: it is only black when all three are in the same place.
 import { Pen, curve, ring, blot } from './pen.js';
+import { lineAt } from './springs.js';
 import { clamp, mix, smooth, TAU, rng } from '../kit/shape.js';
 
 const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
@@ -361,8 +362,8 @@ export class Chase {
     this.bits = [];
     this.C = { x: 0, y: 0, z: 0 };
     this.B = { x: 0, y: 0, z: 0 };
-    const p = new Pen(3);
-    this.set = press.load(p);
+    this.pen = new Pen(3);
+    this.set = press.load(this.pen);
     this.set.live = 1;
     this.redraw = true;
     this.stop = 0;
@@ -444,13 +445,18 @@ export class Chase {
       const l = this.town.lines[0],
         q = T ? [-4, -2, 0, 2, 4] : [-10.5, -7, -3.2, 0.8, 4.6, 8.4];
       return [
-        ...q.map((x, k) => [m + x, l.at(m + x) + 0.02, 1.05, ...(k === q.length - 1 ? ['rest', 3.4] : [])]),
+        ...q.map((x, k) => [
+          m + x,
+          lineAt(l, m + x) + 0.02,
+          1.05,
+          ...(k === q.length - 1 ? ['rest', 3.4] : []),
+        ]),
         ...q
           .slice(0, -1)
           .reverse()
           .map((x, k) => [
             m + x + 1,
-            l.at(m + x + 1) + 0.02,
+            lineAt(l, m + x + 1) + 0.02,
             1.05,
             ...(k === q.length - 2 ? ['rest', 4.2] : []),
           ]),
@@ -696,13 +702,15 @@ export class Chase {
     const act = moving || this.sit < 1 || this.pose || this.bits.length || !b.rest || B.awake;
     if ((fresh && (act || beat % 3 === 0)) || this.redraw) {
       this.redraw = false;
-      this.fresh = true;
-      this.draw();
+      // A held print can take hundreds of simulation steps. Only its
+      // last pose reaches paper, so pack and upload it at draw time.
+      this.dirty = this.fresh = true;
     }
     return act;
   }
   draw() {
-    const p = new Pen(1 + (this.moving ? this.beat % 997 : 5));
+    this.dirty = false;
+    const p = this.pen.reset(1 + (this.moving ? this.beat % 997 : 5));
     p.lead = -9;
     const { k, R } = this,
       C = this.cat,
@@ -779,76 +787,81 @@ export class Chase {
           });
       p.front(0);
       p.o = B.id;
-      const wob = this.t * 9,
-        body = ring(0, 0, 1, 1, 34).map(([x, y], i) => {
-          const w = 1 + 0.02 * Math.sin(i * 1.3 + wob);
-          return [x * w, y * w];
-        });
-      const all = [1, 1, 1, 1];
-      p.lit = 1;
-      p.fill(Q(body), all, { loose: 0.55, strings: 5 });
-      const c = [
-        [0.36, 0.8],
-        [0.8, 0.52],
-        [1.02, 0.86],
-        [0.58, 1.14],
-      ];
-      p.fill(Q(c), all, { z: 0.01, loose: 0.6 });
-      p.fill(
-        Q([
-          [0.72, 0.98],
-          [0.82, 0.92],
-          [0.98, 1.18],
-          [1.22, 1.3],
-          [1.2, 1.42],
-          [0.9, 1.3],
-        ]),
-        all,
-        { z: 0.01, loose: 0.8 },
-      );
-      p.fill(
-        Q([
-          [0.72, 0.57],
-          [0.58, 0.35],
-          [0.35, 0.36],
-          [0.2, 0.13],
-          [0.2, 0.13],
-          [0.37, 0.31],
-          [0.62, 0.26],
-          [0.82, 0.48],
-        ]),
-        [0, 0, 0, 0],
-        { z: 0.03, loose: 0.5 },
-      );
-      p.fill(
-        Q([
-          [-0.74, 0.26],
-          [-0.62, 0.54],
-          [-0.38, 0.72],
-          [-0.28, 0.62],
-          [-0.5, 0.46],
-          [-0.6, 0.24],
-        ]),
-        [0.15, 0.15, 0.35, 0],
-        { z: 0.03, loose: 0.5 },
-      );
-      const e = this.beat % 2 ? 0 : 0.5;
-      for (let i = 0; i < 3; i++) {
-        const a = (i * Math.PI) / 3 + e * 0.5,
-          l = this.fizz ? 0.52 + 0.12 * (this.beat % 3) : 0.42,
-          n = [Math.cos(a), Math.sin(a)],
-          m = [-n[1] * 0.1, n[0] * 0.1],
-          o = [1.3, 1.42];
+      if (this.block) {
+        p.lit = 1;
+        this.block.rubber(p, Q, R);
+      } else {
+        const wob = this.t * 9,
+          body = ring(0, 0, 1, 1, 34).map(([x, y], i) => {
+            const w = 1 + 0.02 * Math.sin(i * 1.3 + wob);
+            return [x * w, y * w];
+          });
+        const all = [1, 1, 1, 1];
+        p.lit = 1;
+        p.fill(Q(body), all, { loose: 0.55, strings: 5 });
+        const c = [
+          [0.36, 0.8],
+          [0.8, 0.52],
+          [1.02, 0.86],
+          [0.58, 1.14],
+        ];
+        p.fill(Q(c), all, { z: 0.01, loose: 0.6 });
         p.fill(
           Q([
-            [o[0] + n[0] * l + m[0], o[1] + n[1] * l + m[1]],
-            [o[0] - n[0] * l + m[0], o[1] - n[1] * l + m[1]],
-            [o[0] - n[0] * l - m[0], o[1] - n[1] * l - m[1]],
-            [o[0] + n[0] * l - m[0], o[1] + n[1] * l - m[1]],
+            [0.72, 0.98],
+            [0.82, 0.92],
+            [0.98, 1.18],
+            [1.22, 1.3],
+            [1.2, 1.42],
+            [0.9, 1.3],
           ]),
-          [1, 0.35, 0, 0],
-          { z: 0.04, loose: 0.9 },
+          all,
+          { z: 0.01, loose: 0.8 },
         );
+        p.fill(
+          Q([
+            [0.72, 0.57],
+            [0.58, 0.35],
+            [0.35, 0.36],
+            [0.2, 0.13],
+            [0.2, 0.13],
+            [0.37, 0.31],
+            [0.62, 0.26],
+            [0.82, 0.48],
+          ]),
+          [0, 0, 0, 0],
+          { z: 0.03, loose: 0.5 },
+        );
+        p.fill(
+          Q([
+            [-0.74, 0.26],
+            [-0.62, 0.54],
+            [-0.38, 0.72],
+            [-0.28, 0.62],
+            [-0.5, 0.46],
+            [-0.6, 0.24],
+          ]),
+          [0.15, 0.15, 0.35, 0],
+          { z: 0.03, loose: 0.5 },
+        );
+        const e = this.beat % 2 ? 0 : 0.5;
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI) / 3 + e * 0.5,
+            l = this.fizz ? 0.52 + 0.12 * (this.beat % 3) : 0.42,
+            n = [Math.cos(a), Math.sin(a)],
+            m = [-n[1] * 0.1, n[0] * 0.1],
+            o = [1.3, 1.42];
+          p.fill(
+            Q([
+              [o[0] + n[0] * l + m[0], o[1] + n[1] * l + m[1]],
+              [o[0] - n[0] * l + m[0], o[1] - n[1] * l + m[1]],
+              [o[0] - n[0] * l - m[0], o[1] - n[1] * l - m[1]],
+              [o[0] + n[0] * l - m[0], o[1] + n[1] * l - m[1]],
+            ]),
+            [1, 0.35, 0, 0],
+            { z: 0.04, loose: 0.9 },
+          );
+        }
       }
     }
     // what it leaves behind: spots of each colour that stay on the roofs
@@ -966,4 +979,5 @@ export function wordLine(town, at, k, face) {
   if (!q.length) return null; // nothing to spell
   return even(curve(q, 0.04), N);
 }
+export const printLine = (cut) => even(cut.trace, N);
 export { N as POINTS };

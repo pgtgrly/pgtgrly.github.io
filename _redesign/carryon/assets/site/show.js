@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every bag on the belt does while you watch it: things hop when they are touched, a glass wanders, bags go round, a fuse burns, books turn over.
-import { before, list as apps, tiles } from './words.js';
+import { list as apps } from './words.js';
 import { mix, place, TAU, times } from './forge.js';
 import { AT, clamp, ease, EXIT } from './belt.js';
 import { box, crew, first, last, reading, strips, TILE, travel, work } from './bags.js';
@@ -55,6 +55,9 @@ export class Show {
       bang: -99,
       fuse: -99,
       glad: { robot: -9, dog: -9 },
+      shown: 0,
+      wind: 0,
+      turned: -99,
       swap: null,
       lens: null,
       found: 0,
@@ -108,7 +111,7 @@ export class Show {
       });
     });
     this.crew = keep('crew', () => crew.map((c) => group(STUDIO, [13, 13], c.things, c)));
-    this.boxes = keep('boxes', () => apps.map((app, i) => group(STUDIO, [13, 13], box(app, !i), { app: i })));
+    this.boxes = keep('boxes', () => apps.map((app, i) => group(STUDIO, [13, 13], box(app), { app: i })));
     this.bits = keep('bits', () =>
       group(
         STUDIO,
@@ -179,7 +182,7 @@ export class Show {
       if (th.eaten) th.hop = this.t;
       return this.greet(on);
     }
-    if (on === 'bomb') return this.light();
+    if (on === 'bomb' || th.drives) return this.light();
     if (on.bag) {
       on.spun += TAU;
       return this.play('spin');
@@ -194,15 +197,34 @@ export class Show {
     this.glad[who] = this.t;
     this.play(who === 'dog' ? 'bark' : 'hello');
   }
+  get word() {
+    return !!apps[this.shown]?.spell?.[0];
+  }
   light() {
-    if (this.shown || this.t - this.fuse < BURN + 5) return;
+    if (!this.word) {
+      this.wind++;
+      this.turned = this.t;
+      if (!this.calm) this.glad.robot = this.glad.dog = this.t;
+      this.play('spin');
+      return;
+    }
+    if (this.calm) {
+      this.bang = this.bang < -50 ? this.t - 12 : -99;
+      this.play('letter', { step: 0 });
+      return;
+    }
+    if (this.t - this.fuse < BURN + 5) return;
     this.fuse = this.t;
     this.popped = false;
     this.play('fuse');
   }
-  // the next box comes along the belt, and pushes the last one out. Resolves when the new one is in sight
+  // the next box comes along the belt, and pushes the last one out.
   change(to, d) {
-    this.swap = { from: this.shown ?? 0, to, d, at: this.t };
+    if (this.shown === to) return;
+    this.swap = { from: this.shown, to, d, at: this.t, clock: performance.now() };
+    this.flying = [];
+    this.wind = 0;
+    this.turned = -99;
     this.shown = to;
     this.fuse = this.bang = -99;
     this.popped = true;
@@ -215,8 +237,10 @@ export class Show {
   }
 
   // ---- one moment. `at`: where on the belt we are, `hand`: where the pointer is, in the world, or null
-  step(dt, { go, hand }) {
-    this.t += dt;
+  step(dt, { go, hand, elapsed = dt }) {
+    // Follow the clock for the fuse and key even when the renderer has missed a frame.
+    // The smaller time step still governs the moving parts.
+    this.t += elapsed;
     const t = this.t,
       still = this.calm,
       quick = still ? 1e6 : 1, // with reduced motion things are where they are going at once
@@ -358,16 +382,17 @@ export class Show {
   studio(dt, hand, hop) {
     const t = this.t,
       still = this.calm,
-      burn = (t - this.fuse) / BURN,
-      since = t - this.bang;
+      burn = (t - this.fuse) / BURN;
+    let since = t - this.bang;
     if (abs(this.go - AT[STUDIO]) < 0.3) this.arrived ??= t;
     else if (abs(this.go - AT[STUDIO]) > 0.9) this.arrived = null;
     if (burn >= 1 && !this.popped) {
       this.popped = true;
-      this.bang = t;
+      since = max(0, t - this.fuse - BURN);
+      this.bang = t - since;
       this.play('bang');
       this.glad.robot = this.glad.dog = t + 0.5;
-      this.burst();
+      if (since < 0.45) this.burst();
     }
     // the belt stops, goes back a little, and looks again
     const here = t - (this.arrived ?? 1e9) - 0.4;
@@ -392,7 +417,7 @@ export class Show {
         const lit = burn >= 0 && burn < 1,
           p = WICK[round(clamp(1 - burn) * (WICK.length - 1))];
         Object.assign(part('spark'), {
-          fade: this.shown ? 0.4 : pop ? 0 : lit ? 1 : since > 0 && since < BACK + 0.5 ? 0 : 0.8,
+          fade: pop ? 0 : lit ? 1 : since > 0 && since < BACK + 0.5 ? 0 : 0.8,
         });
         part('spark').now = lit
           ? { x: p[0] - WICK.at(-1)[0], y: p[1] - WICK.at(-1)[1], rz: t * 9, s: 1.25 + 0.3 * sin(t * 31) }
@@ -427,9 +452,14 @@ export class Show {
     }
     // the box that is shown, and the one on its way out
     const s = this.swap,
-      f = s ? (still ? 9 : (t - s.at) / 0.9) : 9;
+      f = s && !still ? max((t - s.at) / 0.45, (performance.now() - s.clock) / 450) : 9;
+    const ago = t - this.turned,
+      wind = this.wind % 2,
+      drive = still ? wind : clamp(1 - ago / 2.35),
+      spun = this.wind ? this.wind - 1 + ease(clamp(ago / 0.92)) : 0,
+      pull = still ? wind : ease(clamp(ago * 2.9)) * ease(clamp(2.6 - ago));
     this.boxes.forEach((b, i) => {
-      const now = i === (this.shown ?? 0);
+      const now = i === this.shown;
       b.x =
         f < 1 && now
           ? s.d * 24 * (1 - ease(clamp(f)))
@@ -437,11 +467,40 @@ export class Show {
             ? -s.d * 24 * ease(clamp(f))
             : 0;
       b.away = !(now || (s && f < 1 && i === s.from));
+      if (b.away) return;
       b.fade = this.wide ? 1 - clamp((-b.x - 0.8) / 3.4) : 1; // the words are on the left, and nothing goes across them
       b.things.forEach((th) => {
         hop(th);
-        if (th.what === 'windkey') th.now.rx = still ? 0 : (t * 1.1) % TAU;
-        if (th.what === 'windup' && !still) th.now.rz += 0.045 * sin(t * 7) * (1 + sin(t * 0.9)) * 0.5;
+        if (th.what === 'windkey') th.now.rx = still ? wind * 1.21 : (t * 1.1 + spun * TAU * 2) % TAU;
+        if (th.what === 'windup' || th.what === 'clockwork') {
+          th.now.x = still ? wind * 0.54 : sin(ago * 6.2) * drive * 0.75;
+          if (!still)
+            th.now.rz += 0.045 * sin(t * 7) * (1 + sin(t * 0.9)) * 0.5 + 0.14 * drive * sin(ago * 11);
+        }
+        if (th.what === 'clips') {
+          th.now.x = th.side * (0.85 + 0.29 * th.i + 0.12 * (1 - pull));
+          th.now.y += -1.75 + pull * 0.6;
+          th.now.rz +=
+            th.side *
+            ((th.i ? 1 : -1) * (0.6 - 0.4 * pull) + (still ? 0 : 0.22 * drive * sin(ago * 26 + th.i)));
+        }
+        if (th.what === 'satellites') th.now.rz += still ? wind * 1.79 : 0.5 + t * 0.43 + spun * TAU * 1.25;
+        if (th.what === 'bottle' || th.what === 'sand') {
+          const turn = still ? this.wind : spun;
+          th.now.rz += turn * PI;
+          if (th.side) {
+            const top = th.side === (wind ? 1 : -1),
+              high = top ? 0.68 - drive * 0.48 : 0.2 + drive * 0.48;
+            th.now.sy = still ? (top ? (wind ? 0.24 : 0.67) : wind ? 0.67 : 0.24) : high;
+            th.now.y -= th.side * 1.22 * cos(th.now.rz);
+            th.now.x = th.side * 1.22 * sin(th.now.rz);
+            if (th.side < 0) th.now.rz += PI;
+          }
+        }
+        if (th.what === 'stream') {
+          th.fade = !still && ago < 0.92 ? 0 : 1;
+          th.now.y = still ? 0 : -((t * 1.9) % 0.064);
+        }
         if (th.what === 'penguin' && !still)
           th.now.rz += 0.09 * sin(t * 3.1) + (since > 0 && since < 3 ? 0.3 * sin(t * 15) : 0);
         if (th.tile) this.letter(th, since, still);
@@ -458,8 +517,8 @@ export class Show {
   }
   letter(th, since, still) {
     const { i, late } = th.tile,
-      n0 = max(1, before.length),
-      n1 = max(1, tiles.length),
+      n0 = max(1, th.n0),
+      n1 = max(1, th.n1),
       gap = TILE * 1.08,
       x0 = (i - (n0 - 1) / 2) * gap,
       x1 = (i - (n1 - 1) / 2) * gap,
@@ -591,7 +650,9 @@ export class Show {
           place({ x, y, s }),
           place({ x: this.again || 0, y: 0.55, rx: sway.rx * 0.6, ry: sway.ry * 0.7 }),
         );
-      for (const c of this.crew) this.laid(c, times(all, place({ ...c.at, rz: c.lean || 0 })), out, c.who);
+      for (const c of this.crew)
+        if (c.who !== 'bomb' || this.word)
+          this.laid(c, times(all, place({ ...c.at, rz: c.lean || 0 })), out, c.who);
       for (const b of this.boxes) if (!b.away) this.laid(b, times(all, place({ x: b.x || 0 })), out, 'box');
       const from = crew[2].at;
       for (const c of this.flying ?? []) {

@@ -36,7 +36,7 @@ export function tap(w, ray) {
   const here = Math.abs(w.A.y - w.M.C[2][1]) < 20; // at the studio
   if (ray.distanceToPoint(X.copy(w.gate.position).add(D.set(-1.4, 0.6, 0.3))) < 1.9) return toggleGate(w);
   if (here && w.crew?.touch(ray)) return;
-  if (here && w.bomb?.hit(ray)) return w.bomb.parked ? apps.go(0) : w.bomb.light();
+  if (here && w.bomb?.hit(ray)) return w.bomb.light();
   if (here && w.word?.hit(p)) return w.word.serve();
   if (here && w.board?.hit(p)) return apps.next();
   drop(w, p.x, p.y + 0.5, w.still ? 12 : 7);

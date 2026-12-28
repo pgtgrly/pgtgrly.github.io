@@ -2,6 +2,7 @@
 // The film. It runs on twelve poses a second and the scroll bar is its clock: while something moves there is one quick picture
 // for every pose, and as soon as it all holds still the exposure goes on until the picture is as good as it gets.
 import * as T from './kit/three.min.js';
+import { sampleLimit } from './surface.js';
 import { light, detail, dust, thumb } from './film/stuff.js';
 import { skin } from './film/skin.js';
 import { Lamps } from './film/lamps.js';
@@ -9,7 +10,7 @@ import { Film } from './film/exposure.js';
 import { Develop } from './film/develop.js';
 import { fit, widen } from './film/frame.js';
 import { Wipe } from './film/wipe.js';
-import { built, warm } from './film/warm.js';
+import { built } from './film/warm.js';
 import { workshop } from './film/workshop.js';
 import { scrap } from './film/unpack.js';
 import { Botch, Fetch } from './acts/puppets.js';
@@ -19,7 +20,6 @@ import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
 
 const BEAT = 1000 / 12; // one pose
-const ENOUGH = 60; // samples in a finished picture
 const COVER = 0.13; // how much of the way between two shots it takes to cover the glass
 const Q = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('still');
@@ -29,16 +29,23 @@ gl.outputColorSpace = T.LinearSRGBColorSpace;
 gl.debug.onShaderError = (c, p, v, f) =>
   console.error('shader', (c.getShaderInfoLog(f) || c.getShaderInfoLog(v)).slice(0, 900));
 
-const small = Math.min(innerWidth, innerHeight) < 600,
-  lite = small || (navigator.hardwareConcurrency ?? 8) < 4;
+const ctx = gl.getContext(),
+  device = ctx.getExtension('WEBGL_debug_renderer_info'),
+  soft = /swiftshader|llvmpipe|software|basic render/i.test(
+    ctx.getParameter(device ? device.UNMASKED_RENDERER_WEBGL : ctx.RENDERER),
+  ),
+  proof = Q.has('n') || Q.has('fine'),
+  small = Math.min(innerWidth, innerHeight) < 600,
+  lite = soft || small || navigator.deviceMemory <= 4 || (navigator.hardwareConcurrency ?? 8) < 4,
+  ENOUGH = soft && !proof ? 4 : lite ? 24 : 48;
 light.dust.value = dust();
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(30, 1, 0.5, 60),
-  lamps = new Lamps(gl, { unit: lite ? 512 : 768 }),
-  shutter = new Film(gl, lamps, { smooth: 4 }),
+  lamps = new Lamps(gl, { unit: soft && !proof ? 256 : lite ? 448 : 640 }),
+  shutter = new Film(gl, lamps, { smooth: soft ? 0 : sampleLimit(ctx)(lite ? 2 : 4) }),
   lab = new Develop(gl),
   wipe = new Wipe();
-workshop.start(small ? 1.75 : 1.35);
+workshop.start(soft && !proof ? 1.92 : small ? 1.75 : 1.35);
 
 const film = {
   gl,
@@ -104,8 +111,7 @@ let on = -1, // the shot in the picture
   picture = null;
 
 // a set is modelled when it is next. Somebody who is already there gets a rough one first
-let crew = null,
-  turns = 0; // how often the window has gone from wide to tall or back. The sets are laid out differently for the two
+let crew = null;
 const get = (k, now) => {
   const { Make, ready } = shots[k];
   if (ready) return ready;
@@ -115,28 +121,29 @@ const get = (k, now) => {
     film.botch = new Botch(b);
     film.fetch = new Fetch(f);
   });
-  const then = turns,
-    set = bring(Make.set, { small, stacked: film.phone, ...Make.data?.() });
-  return (shots[k].ready = Promise.all([set, crew]).then(async ([root]) => {
-    if (turns !== then) {
+  const set = bring(Make.set, { small, stacked: film.phone, ...Make.data?.() });
+  // A quick scroll can get past a whole set while the worker is
+  // shaping it. Release its pieces without bringing a stale set back.
+  const ticket = Promise.all([set, crew]).then(async ([root]) => {
+    if (shots[k].ready !== ticket) {
       scrap(root);
-      return get(k, now);
+      return;
     }
     const old = shots[k].made;
     shots[k].made = new Make(film, root);
     await Promise.all([root, film.botch.root, film.fetch.root].map((o) => built(gl, o, cam, scene)));
     if (old) {
-      if (on === k) show(k);
+      if (on === k && shots[k].ready === ticket) show(k);
       old.gone?.();
       scrap(old.root);
       film.redraw?.();
     }
     return shots[k].made;
-  }));
+  });
+  return (shots[k].ready = ticket);
 };
 // the window has changed its shape: every set has to be laid out again. The one in the picture stays until the new one is there
 function turn() {
-  turns++;
   shots.forEach((s, k) => {
     s.ready = null;
     if (k !== on) drop(s);
@@ -157,7 +164,7 @@ function sharper() {
 }
 // what is two sets away is taken down
 function tidy() {
-  shots.forEach((s, k) => s.made && Math.abs(k - on) > 1 && drop(s));
+  shots.forEach((s, k) => s.ready && Math.abs(k - on) > 1 && drop(s));
 }
 
 function show(k) {
@@ -173,6 +180,7 @@ function show(k) {
   ])
     if (made.constructor.cast.includes(uses)) scene.add(who.root);
   made.enter?.();
+  page.resume(k, made);
   made.act(page.where().t, true);
   scene.updateMatrixWorld(true);
   lamps.set(scene, made.rig(film.phone));
@@ -183,14 +191,20 @@ function show(k) {
   tidy();
   if (shots[k + way] && !Q.has('u')) get(k + way);
 }
-size.most = 1; // less for a machine that has no graphics chip at all
 function size() {
   const w = innerWidth,
     h = innerHeight;
   if (!w || !h) return false;
-  const d = Math.min(devicePixelRatio || 1, film.lite ? 1.6 : 1.75) * size.most,
-    W = Math.round(w * d),
-    H = Math.round(h * d);
+  const budget = soft && !proof ? 540000 : lite ? 1420000 : 2210000;
+  const d = Math.min(
+      devicePixelRatio || 1,
+      film.lite ? 1.6 : 1.75,
+      Math.sqrt(budget / (w * h)),
+      gl.capabilities.maxTextureSize / Math.max(w, h),
+    ),
+    W = Math.max(2, Math.round(w * d)),
+    H = Math.max(2, Math.round(h * d));
+  if (W === shutter.w && H === shutter.h && film.phone === w / h <= 0.8) return false;
   if (film.phone !== w / h <= 0.8) {
     film.phone = !film.phone;
     turn();
@@ -245,7 +259,6 @@ function pose(t, sure = false) {
   const shot = shots[on]?.made;
   film.beat++;
   if (!shot) {
-    build();
     develop(none);
     return;
   }
@@ -344,9 +357,9 @@ const recut = (n) => {
   if (!shutter.strip) shutter.strips = n;
 };
 function loop(now) {
-  requestAnimationFrame(loop);
-  page.fade();
   if (document.hidden) return;
+  pending = requestAnimationFrame(loop);
+  page.fade();
   if (!done()) return; // the last picture is still being taken: nothing waits for it, and scrolling least of all
   const took = asked ? now - asked : 0;
   asked = 0;
@@ -374,37 +387,55 @@ function loop(now) {
   }
 }
 
-/* for reduced motion, and for tests: a picture that is taken in one go */
+// Every still begins with one sharp frame. A new choice can replace
+// it at the next frame, even if the old exposure had samples to go.
+let revision = 0,
+  pending = 0;
+const nextFrame = () => new Promise(requestAnimationFrame);
+async function complete(ticket) {
+  const fence = ctx.fenceSync(ctx.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!fence) return false;
+  ctx.flush();
+  try {
+    while (ticket === revision && !document.hidden) {
+      await nextFrame();
+      const state = ctx.clientWaitSync(fence, 0, 0);
+      if (state !== ctx.TIMEOUT_EXPIRED) return state !== ctx.WAIT_FAILED && ticket === revision;
+    }
+    return false;
+  } finally {
+    ctx.deleteSync(fence);
+  }
+}
 async function still(samples, ms = 9000) {
-  const here = page.where();
+  const ticket = ++revision,
+    here = page.where();
   if (here.k !== on) {
     await get(here.k, true);
+    if (ticket !== revision || !shots[here.k].made) return;
     show(here.k);
   }
   shut = wipe.k = 0;
   pose(calm ? (shots[on].made.constructor.still ?? 0.5) : here.t, true);
   page.fade();
-  const from = performance.now(),
-    one = new Uint16Array(4);
+  if (soft && !proof) samples = Math.min(samples, 2);
+  if (!samples || !(await complete(ticket))) return;
+  const from = performance.now();
   for (let i = 0; i < samples && performance.now() - from < ms; i++) {
+    if (ticket !== revision || document.hidden) return;
     while (!shutter.expose(cam, film.lens));
-    gl.readRenderTargetPixels(shutter.was, 0, 0, 1, 1, one);
-    if (calm) await new Promise((r) => setTimeout(r));
+    if (!(await complete(ticket))) return;
   }
-  if (shutter.n) develop(shutter.was.texture); // or else the quick picture stays
+  if (ticket === revision && shutter.n) develop(shutter.was.texture);
 }
 
-// the first set is on its way while the prints grow. How long those take says what this machine can do
+// The figures and the tile of prints are made at the same time.
 get(page.where().k, !Q.has('u'));
-light.skin.value = skin(gl, (ms) => {
-  if (Q.has('u')) return ms > 400 && !Q.has('n') ? [1024, 7] : [2048, 15];
-  if (ms > 400) {
-    [size.most, scale, detail.taps] = [0.75, 0.7, 3];
-    shutter.smooth = 0;
-  } else if (ms > 150) scale = 0.75;
-  return [lite || ms > 400 ? 1024 : 2048, ms > 400 ? 7 : 15];
-});
-const build = warm(gl, shutter.smooth);
+if (soft && !proof) {
+  scale = Q.has('u') ? 1 : 0.86;
+  detail.taps = 3;
+}
+light.skin.value = skin(gl, proof ? [2048, 15] : soft ? [768, 7] : lite ? [1024, 12] : [1536, 15]);
 page.start(film, () => shots[on]?.made);
 size();
 document.documentElement.classList.add('lit');
@@ -437,6 +468,7 @@ window.photograph = async (u, warm = 30) => {
   page.jump(u);
   const here = page.where();
   await get(here.k);
+  if (!shots[here.k].made) return;
   if (here.k !== on) show(here.k);
   for (let i = 0; i < Math.round(warm / 5); i++) shots[on].made.act(here.t);
   await still(+(Q.get('n') ?? 14), +(Q.get('ms') ?? 9000));
@@ -446,21 +478,35 @@ addEventListener('resize', () => {
 });
 if (Q.has('u')) await window.photograph(+Q.get('u'), +(Q.get('warm') ?? 30));
 else if (calm) {
-  let k = -1,
-    busy = null;
-  const look = async () => {
-    if (busy || page.where().k === k) return;
-    k = page.where().k;
-    busy = still(ENOUGH, 4000);
-    await busy;
-    busy = null;
-    look();
+  let k = -1;
+  const redraw = () => {
+    if (pending || document.hidden) return;
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      k = page.where().k;
+      still(ENOUGH, 2500);
+    });
   };
+  addEventListener(
+    'scroll',
+    () => {
+      page.fade();
+      if (page.where().k !== k) redraw();
+    },
+    { passive: true },
+  );
+  film.redraw = redraw;
+  document.addEventListener('visibilitychange', redraw);
+  k = page.where().k;
   await still(8, 2500);
-  k = on;
-  addEventListener('scroll', () => (page.fade(), look()), { passive: true });
-  film.redraw = () => still(16, 2500);
 } else {
-  requestAnimationFrame(loop);
+  pending = requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', () => {
+    cancelAnimationFrame(pending);
+    if (!document.hidden) {
+      asked = 0;
+      pending = requestAnimationFrame(loop);
+    }
+  });
 }
 document.title += ' ready';

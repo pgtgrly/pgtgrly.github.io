@@ -2,6 +2,7 @@
 // Letting go: each brick falls by itself, bounces, and lies where there's room. Then somebody puts them back.
 import { clamp, mix, rng, smooth } from '../kit/shape.js';
 import { TYPES, mulq, qy } from './pieces.js';
+import { shown as catalogue } from './apps.js';
 import { $, STUDIO, arrived, now, state, time } from './now.js';
 import {
   N,
@@ -33,12 +34,13 @@ const PITCH = 2,
   GD = 110,
   qa = [0, 0, 0, 1],
   luck = () => rng((Math.random() * 1e6) | 0);
-let pile;
+const pile = new Float32Array(GW * GD);
+const axis = [0, 0, 0, 1];
 // kick says how each brick sets off. `only` is a list, when the rest stays standing
 function drop(kick, only) {
   const S = current(),
     picked = only && new Set(only);
-  pile = new Float32Array(GW * GD);
+  pile.fill(0);
   now.fall = { t: 0, S, only };
   rest.fill(0);
   for (let i = 0; i < N; i++) {
@@ -107,10 +109,11 @@ export function tumble(dt) {
       sl = Math.hypot(spin[j], spin[j + 1], spin[j + 2]);
     if (sl > 0.01) {
       const s = Math.sin((sl * dt) / 2) / sl;
-      Q.set(
-        mulq([spin[j] * s, spin[j + 1] * s, spin[j + 2] * s, Math.cos((sl * dt) / 2)], turnTo(Q, i, qa)),
-        k,
-      );
+      axis[0] = spin[j] * s;
+      axis[1] = spin[j + 1] * s;
+      axis[2] = spin[j + 2] * s;
+      axis[3] = Math.cos((sl * dt) / 2);
+      Q.set(mulq(axis, turnTo(Q, i, qa), qa), k);
     }
     const edge = z > 118 || z < -100 || Math.abs(x) > 140,
       at =
@@ -180,13 +183,17 @@ export function tip() {
 
 /* the bang, and what Botch makes of it */
 let shown = 0, // which app stands at his feet
-  wrong = false;
+  wrong = false,
+  rebuilding = 0;
 const swap = () => {
   studio(box.studios[shown][wrong ? 1 : 0]);
   state.swap = wrong;
   if (isStudio()) kinds(sets[STUDIO], true);
   const b = $('[data-bang]');
-  if (b) b.textContent = wrong ? 'Put it right' : 'Set it off';
+  const act = catalogue[shown]?.picture ? 'Shake it up' : 'Set it off';
+  if (b) b.textContent = wrong ? 'Put it right' : act;
+  const note = $('[data-instruction]');
+  if (note) note.textContent = act;
   now.moved = true;
 };
 export const isWrong = () => wrong;
@@ -236,7 +243,7 @@ export function headRises() {
   if (t >= 1) state.head = null;
 }
 export function bang() {
-  if (now.fall || now.trip || state.lit) return;
+  if (now.fall || now.trip || state.lit || rebuilding) return;
   if (!now.live) {
     sortAway();
     wrong = !wrong;
@@ -246,64 +253,75 @@ export function bang() {
   if (wrong) return putRight();
   state.lit = 1;
   state.dog.scared = true;
-  sound.fuse();
-  setTimeout(() => {
-    state.lit = 0;
-    state.dog.scared = false;
-    if (!isStudio() || now.fall) return;
-    sound.bang();
-    state.shock = 1;
-    sortAway();
-    const r = luck(),
-      at = [CX + 33, 18, -3];
-    now.turn = 0;
-    state.head = { p: [CX, BIG.head, 0], q: [0, 0, 0, 1] };
-    drop((i, x, y, z) => {
-      const v = [x - at[0], y - at[1] + 5, z - at[2] + 3],
-        d = Math.hypot(...v) + 0.1,
-        k = (95 * (0.45 + r())) / (1 + d * 0.045);
-      vel.set(
-        [
-          (v[0] / d) * k + (r() - 0.5) * 18,
-          Math.abs(v[1] / d) * k * 0.8 + 12 + r() * 26,
-          (v[2] / d) * k * 0.9 + r() * 16,
-        ],
-        i * 3,
-      );
-      spin.set(
-        [r() - 0.5, r() - 0.5, r() - 0.5].map((a) => a * 26),
-        i * 3,
-      );
-    });
-    now.fall.along = headFalls;
-    now.fall.after = () => {
-      wrong = true;
-      swap();
-      send(5);
-    };
-  }, 1150);
+  const toy = catalogue[shown]?.picture;
+  if (toy) sound.rattle(11);
+  else sound.fuse();
+  rebuilding = setTimeout(
+    () => {
+      rebuilding = 0;
+      state.lit = 0;
+      state.dog.scared = false;
+      if (!isStudio() || now.fall) return;
+      sound.bang(toy?.motion ? 0.45 : 1);
+      state.shock = 1;
+      sortAway();
+      const r = luck(),
+        at = [CX + 33, 18, -3];
+      now.turn = 0;
+      state.head = { p: [CX, BIG.head, 0], q: [0, 0, 0, 1] };
+      drop((i, x, y, z) => {
+        const v = [x - at[0], y - at[1] + 5, z - at[2] + 3],
+          d = Math.hypot(...v) + 0.1,
+          k = (95 * (0.45 + r())) / (1 + d * 0.045);
+        vel.set(
+          [
+            (v[0] / d) * k + (r() - 0.5) * 18,
+            Math.abs(v[1] / d) * k * 0.8 + 12 + r() * 26,
+            (v[2] / d) * k * 0.9 + r() * 16,
+          ],
+          i * 3,
+        );
+        spin.set(
+          [r() - 0.5, r() - 0.5, r() - 0.5].map((a) => a * 26),
+          i * 3,
+        );
+      });
+      now.fall.along = headFalls;
+      now.fall.after = () => {
+        wrong = true;
+        swap();
+        send(2.3);
+      };
+    },
+    toy ? 440 : 1150,
+  );
 }
 function putRight() {
   state.no = 1;
   sound.squeak();
   const from = time.value;
-  setTimeout(() => {
+  rebuilding = setTimeout(() => {
+    rebuilding = 0;
     if (!isStudio() || now.fall || now.trip || time.value < from) return;
     wrong = false;
     swap();
     state.head = { p: [CX, BIG.head, 0], q: Z180 };
-    send(3.4);
-  }, 900);
+    send(1.75);
+  }, 470);
 }
 // another app: its letters or its picture come together out of the same bricks
-export function showApp(i) {
-  if (!box.studios[i] || i === shown) return;
+export function showApp(i, repacked = false) {
+  if (!box.studios[i] || (i === shown && !repacked)) return;
+  // A fuse from an earlier choice must never blow up the new one.
+  clearTimeout(rebuilding);
+  rebuilding = state.lit = 0;
+  state.dog.scared = false;
+  if (i !== shown) wrong = false;
   shown = i;
-  wrong = false;
-  swap();
-  if (!isStudio() || now.fall) return;
-  if (now.live) {
-    if (!now.trip) state.head = null;
-    send(2, 0.6);
+  if (isStudio()) {
+    sortAway();
+    now.fall = state.head = null;
   }
+  swap();
+  if (!repacked && isStudio() && now.live) send(0.78, 0.48);
 }

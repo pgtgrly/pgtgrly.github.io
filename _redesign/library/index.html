@@ -26,7 +26,7 @@ layout: null
 <section class="stop" id="studio" data-stop="2" aria-labelledby="h-studio"><div class="shelf"><h2 id="h-studio">{{ s.name }}</h2>
   <p class="lede">{{ s.line | join: " <br>" }}</p>
   <p>{{ s.about }} {{ cast_line }}</p>
-  <p class="go"><button type="button" class="fuse moves"{% if game %} data-featured{% endif %}>Light the fuse</button> <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
+  <p class="go">{% if game %}<button type="button" class="fuse moves">Light the fuse</button>{% endif %} <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
   <p class="after aside look moves" role="status"></p>
 {% if game %}<div class="new">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="take">{{ game_line }}</p>

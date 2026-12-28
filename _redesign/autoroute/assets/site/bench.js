@@ -8,7 +8,7 @@ import { rng, TAU } from './kit/shape.js';
 import { U, LAMPS, NETS, ROOM, skin, board, glass, copperMesh, printMesh, oled, silicon } from './shade.js';
 import { MAKE, chip, package_, lid, screen, studio, tileBody, plate, socket, blob, fibre } from './parts.js';
 import { copper, print } from './board.js';
-import { before, tiles } from './words.js';
+import { before, tiles } from './speller.js';
 
 const C = new T.Color(),
   M4 = new T.Matrix4(),
@@ -66,7 +66,7 @@ export class Bench {
     l.lift = 0;
     l.low = [0.96, 1, 1.03];
     l.high = [1.02, 1, 0.96];
-    L.samples = 4;
+    L.samples = small ? 2 : 4;
     L.sky({ head: ROOM.replace('vec3 room', 'vec3 room'), extra: 'c=room(d,.12);' });
     sc.environment = L.envFor('room');
     sc.environmentIntensity = 0.8;
@@ -611,6 +611,7 @@ export class Bench {
   size(w, h, dpr) {
     this.look.size(w, h, dpr);
     const { W, H } = this.look;
+    if (this.tc?.width === W && this.tc?.height === H && this.w === w && this.h === h) return;
     this.tc?.dispose();
     this.ts?.dispose();
     this.tc = new T.WebGLRenderTarget(W, H, {

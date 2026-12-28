@@ -3,11 +3,12 @@
 import { dwell } from './dwell.js';
 import { state } from './state.js';
 import { Bench, SPEC } from './bench.js';
-import { Board, TEXT } from './board.js';
+import { Board, STOPS, TEXT } from './board.js';
 import { Circuit } from './route.js';
 import { U } from './shade.js';
 import { clamp, rng } from './kit/shape.js';
-import { after } from './words.js';
+import { tune } from './signal.js';
+import { after } from './speller.js';
 import { $, root, pin, calm, held, stops, LAST, blocks, mend, K } from './main.js';
 
 state.still = held || calm.matches;
@@ -95,6 +96,7 @@ function build() {
   E.v.fill(8);
   for (const n of B.nets) if (n.bus >= 0) E.ohm[n.bus] = 0.1 + n.len * 0.0011;
   S.letters(after);
+  tune(S);
   S.digits('0.0');
   S.tiles.forEach((t, i) => {
     t.in = !t.late || state.whole;
@@ -124,7 +126,13 @@ export function size() {
   if (!w || !h) return false;
   W = w;
   H = h;
+  // The board uses ten layout pixels per millimetre. Keep one physical
+  // tap target after the close-up lens foreshortens the projected board.
   const L = w / h > 1.02 ? 'wide' : 'tall';
+  const shop = STOPS[L][2];
+  const projected = Math.min(w / shop.w, h / shop.h) * (L === 'wide' ? 0.091 : 0.101);
+  root.style.setProperty('--hit', Math.ceil(49 / projected) + 'px');
+  root.style.setProperty('--copy', Math.ceil(14.1 / projected) + 'px');
   root.style.setProperty('--span', span() + 'px');
   if (L !== layout) {
     const first = !layout;
@@ -140,6 +148,16 @@ export function size() {
       hear();
     }
     build();
+  }
+  if (layout === 'wide') {
+    // A landscape phone needs a wide row of app buttons. Seat both
+    // figures beneath it, in the lower corner of the display.
+    const low = h < 521;
+    S.crew.forEach((o, i) => {
+      const [, z, scale] = B.big.crew[i];
+      o.at[2] = z + (low ? (i ? 6.3 : 3.5) : 0);
+      o.size = scale * (low ? 0.78 : 1);
+    });
   }
   S.size(
     w,

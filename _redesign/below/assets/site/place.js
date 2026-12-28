@@ -13,6 +13,9 @@ const GROWS = ['fern', 'grass', 'bellflower', 'reeds', 'railing', 'barrier'];
 const HANGS = { roots: [-1.3, 1.2], creeper: [-0.9, 0.9] }; // what grows down from somewhere: its top is lost in the dark, so that nobody sees it cut off
 
 const made = new Map();
+// The same object can be hung on several sheets of one town. A
+// freshly measured town owns a new set of recipes, shapes and sizes.
+export const newTown = () => made.clear();
 // the thing of a recipe: { key, recipe, box, colour, … }. The same recipe is always the same thing
 export const thing = (recipe) => {
   const key = recipe.length > 1 ? JSON.stringify(recipe) : recipe[0];

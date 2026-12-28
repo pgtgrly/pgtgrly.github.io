@@ -16,12 +16,21 @@ export class Film {
   // as large as the window, times `scale`. Says whether anything has changed
   size() {
     const { m, canvas } = this,
-      d = min(devicePixelRatio || 1, 2, 2600 / max(innerWidth, innerHeight, 1)) * this.scale,
+      area = max(1, innerWidth * innerHeight),
+      phone = min(innerWidth, innerHeight) < 640 || navigator.deviceMemory <= 4,
+      pixels = m.weak ? 600000 : phone ? 1500000 : 2450000,
+      d =
+        min(devicePixelRatio || 1, 2, 2600 / max(innerWidth, innerHeight, 1), Math.sqrt(pixels / area)) *
+        this.scale,
       w = max(2, round(innerWidth * d)),
       h = max(2, round(innerHeight * d));
     if (w === this.w && h === this.h) return false;
-    canvas.width = this.w = w;
-    canvas.height = this.h = h;
+    // Changing either dimension clears the drawing buffer. Change only
+    // what actually moved when the browser toolbar slides away.
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    this.w = w;
+    this.h = h;
     this.dots = d;
     if (this.raw) [this.raw, this.clear, ...this.small, ...this.big].forEach(m.kill);
     const at = (k) => m.target(m.tex(max(1, w >> k), max(1, h >> k), m.gl.RGBA16F));

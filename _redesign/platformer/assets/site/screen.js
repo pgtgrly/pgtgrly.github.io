@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The featured game on the phone: a summer sky over the ice, water in the gap, and Fizz up on the ledge with the letters.
+// The word game on the phone: a summer sky over the ice, water in the gap, and Fizz up on the ledge with the letters.
 import { TAU, rng } from './kit/shape.js';
 import { font } from './faces.js';
-import { guest } from './words.js';
+import { guest } from './speller.js';
 const { sin, abs } = Math;
 
 const r = rng(77),

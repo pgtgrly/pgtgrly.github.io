@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fuse is a cord in the cloth. It burns from the spark by Botch's hand to the bomb; then the picture comes apart, and has to be woven again.
 import { clamp, TAU } from './kit/shape.js';
-import { after } from './words.js';
+import { label } from './cloths/medallions.js';
+import { after } from './speller.js';
 
 const STRIKE = 0.5, // the match
   BURN = 3, // seconds along the cord
@@ -17,12 +18,35 @@ const SLIPS = [
 export class Fuse {
   constructor(w) {
     this.w = w;
+    this.dye = 0;
+    this.button = document.querySelector('[data-do="fuse"]');
+    this.caption();
     this.t = -1; // seconds since it was lit
     this.burn = 0; // how much of the cord has gone
     this.flash = 0;
     this.ember = { x: 0, y: 0, k: 0 };
-    this.times = w.calm ? 1 : 0; // how often it has gone off
+    this.times = 0; // how often it has gone off
     this.waited = 0;
+  }
+  get card() {
+    const { app } = this.w.apps;
+    return app && !app.spell?.length ? { app, dye: this.dye } : { times: this.times };
+  }
+  caption() {
+    if (this.button) this.button.textContent = label(this.card);
+  }
+  change(d) {
+    const { w, cloth: e } = this;
+    if (!e) return;
+    this.stop();
+    const seen = !w.calm && w.crew.seen;
+    if (seen) w.crew.change(d);
+    e.card = this.card;
+    e.weave(e.top, e.rows[1], e.card);
+    const end = seen ? e.rows[0] : e.rows[1];
+    w.figures.send(0, e.y0 + e.top, w.D.nx, end - e.top);
+    w.sound.play('change', { pan: d * 0.4 });
+    w.redraw();
   }
   get cloth() {
     return this.w.parts.find((p) => p.kind === 'studio');
@@ -38,13 +62,25 @@ export class Fuse {
   // and can the visitor see it?
   get seen() {
     const { w, cloth: e } = this;
-    return this.ready && w.Y < e.y0 * w.pitch + w.H * 0.3 && w.Y + w.H > (e.y0 + e.rows[1]) * w.pitch;
+    return this.ready && w.Y < (e.y0 + e.art.y) * w.pitch + 8 && w.Y + w.H > (e.y0 + e.rows[1]) * w.pitch;
   }
   light() {
     const { w, cloth: e } = this;
-    if (!e?.weave || this.lit || w.mend.on || (!w.calm && !this.ready)) return false;
+    if (!e?.weave || !w.apps.app) return false;
+    if (this.card.app) {
+      this.dye = (this.dye + 1) % 3;
+      this.caption();
+      this.change(1);
+      return true;
+    }
+    if (this.lit || w.mend.torn || (!w.calm && !this.ready)) return false;
+    // A fast return to the word card can beat Fetch to the last stitch.
+    if (w.mend.on) w.mend.end();
     if (!this.seen && !w.pinned)
-      scrollTo({ top: e.y0 * w.pitch - 24, behavior: w.calm ? 'instant' : 'smooth' });
+      scrollTo({
+        top: (e.y0 + (w.phone ? e.art.y : 0)) * w.pitch - 24,
+        behavior: w.calm ? 'instant' : 'smooth',
+      });
     if (w.calm) {
       this.times++;
       this.#letters();
@@ -61,19 +97,27 @@ export class Fuse {
   // puts everything back at once
   stop() {
     this.t = -1;
-    this.burn = this.ember.k = 0;
+    this.flash = this.burn = this.ember.k = 0;
     this.w.mend.end();
   }
   #letters() {
     const e = this.cloth;
-    e.card = this.w.apps.at > 0 ? { app: this.w.apps.app } : { times: this.times };
+    e.card = this.card;
     e.weave(...e.rows, e.card);
   }
   step(dt) {
     this.flash = Math.max(0, this.flash - dt * 2.6);
     if (!this.lit) {
       const { w } = this;
-      if (w.pinned || w.calm || this.waited > PATIENCE || !this.seen || w.mend.on || w.apps.at > 0) return;
+      if (
+        w.pinned ||
+        w.calm ||
+        this.waited > PATIENCE ||
+        !this.seen ||
+        w.mend.on ||
+        !w.apps.app?.spell?.length
+      )
+        return;
       this.waited += dt;
       if (this.waited > PATIENCE) this.light();
       return;
@@ -152,7 +196,7 @@ export class Fuse {
   }
   // for whoever listens to the page
   #tell() {
-    const fresh = this.times === 1 && after && !this.w.apps.at;
+    const fresh = this.times === 1 && after && this.w.apps.app?.spell?.length;
     document.querySelector('.told').textContent = fresh ? `Bang. ${after}.` : 'Bang.';
   }
   // it has all been woven again, the cord too

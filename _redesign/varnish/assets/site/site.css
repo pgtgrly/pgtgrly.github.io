@@ -785,3 +785,84 @@ html:not(.js) .hero h1 {
   align-content: center;
   box-sizing: border-box;
 }
+[data-stop='studio'] .label .lede {
+  max-width: none;
+  font-size: clamp(1.24rem, 2.1vw, 2rem);
+}
+.label .studio a,
+.label h3 a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration-thickness: 0.065em;
+  text-underline-offset: 0.126em;
+}
+[data-stop='studio'] .apps-nav {
+  gap: 0.5rem;
+  --app-size: 2.85rem;
+}
+[data-stop='studio'] .apps-nav button {
+  min-width: 44px;
+}
+@media (max-aspect-ratio: 9/10) {
+  .lit .front [data-stop='studio'] .label {
+    /* The lens comes to rest three tenths of the way into this stop. */
+    top: calc(30% + 50vh + max(0px, 50vh - var(--h, 50vh) - var(--shelf) - 12px));
+    padding-block: 0.6rem 0.18rem;
+    background: linear-gradient(#111913ef, #19201af9 80%);
+    border-top: 1px solid #ad8947;
+  }
+  [data-stop='studio'] .label .studio {
+    font-size: clamp(1.27rem, 6.2vw, 2.3rem);
+    margin: 0;
+  }
+  [data-stop='studio'] .label :is(p, h3 + p) {
+    font-size: 1.04rem;
+    line-height: 1.28;
+    margin-top: 0;
+  }
+  [data-stop='studio'] .label .lede {
+    font-size: 1.17rem;
+    line-height: 1.19;
+    margin-bottom: 0.18rem;
+  }
+  [data-stop='studio'] .label h3 {
+    font-size: 1.47rem;
+    margin: 0.45rem 0 0;
+    border-top: 1px solid #b7995852;
+  }
+  [data-stop='studio'] .apps-nav {
+    gap: clamp(0px, 1vw, 0.55rem);
+    margin: 0.21rem 0 0 -0.73rem;
+  }
+  [data-stop='studio'] .label .note {
+    font-size: 1rem;
+    line-height: 1.14;
+  }
+  [data-stop='studio'] .bang {
+    padding-inline: 0 0.3em;
+  }
+}
+@media (max-aspect-ratio: 9/10) and (max-height: 730px) {
+  .lit .front [data-stop='studio'] .label {
+    padding-block: 0.18rem 0;
+  }
+  [data-stop='studio'] .label :is(p, h3 + p) {
+    font-size: 1rem;
+    line-height: 1.19;
+  }
+  [data-stop='studio'] .label .lede,
+  [data-stop='studio'] .label .lede + p {
+    display: inline;
+  }
+}
+@media (max-aspect-ratio: 9/10) and (max-height: 730px) {
+  [data-stop='studio'] .label .lede::after {
+    content: ' ';
+  }
+}
+@media (min-aspect-ratio: 9/10) {
+  .lit .front [data-stop='studio'] .label {
+    top: calc(30% + 50vh - 0.6rem);
+  }
+}

@@ -15,7 +15,8 @@
 //
 //                                     and the scene can ask for one itself: document.dispatchEvent(new CustomEvent('noise', { detail: 'bark' }))
 //
-// Nothing is loaded until somebody asks for sound.
+// The score loads only after somebody asks for sound.
+import { output, pauseOutput, reachable } from './page.js';
 const CONTROL = 'a, button, input, textarea, select, summary, dialog, label';
 const own = document.querySelector('[data-tune]');
 const theirs = own ? null : document.querySelector('[data-sound], [data-do="sound"], button.sound');
@@ -46,9 +47,9 @@ const play = (what, more) => {
 const side = (e) => ({ pan: (e.clientX / innerWidth - 0.5) * 1.2 });
 
 /* the first time somebody asks for sound: fetch the tune, and start to follow what they do */
-async function start(options) {
+async function start() {
   const [{ plan }, { Sound }] = await Promise.all([import(file), import('./sound.js')]);
-  sound = new Sound({ ...plan, ...options });
+  sound = new Sound({ ...plan, follow: true });
   on = plan.on ?? {};
   let at = where();
   sound.mood(at);
@@ -88,35 +89,78 @@ async function start(options) {
     import('../apps.js').then(({ apps }) => apps.on(({ was }) => was && play(on.app))).catch(() => {});
   return sound;
 }
-const get = (options) => (started ??= start(options));
-
-if (window.AudioContext && own) {
-  own.hidden = false;
-  // the first press makes the music and starts it. After that the button and the music know each other
-  const first = async (e) => {
-    removeEventListener('click', first);
-    (await get({ button: '[data-tune]' })).set(true, { save: own.contains(e.target) });
-  };
-  let before = null;
+// The button responds immediately. A slow import may only honour the
+// latest request, including a second tap before the first note.
+let wanted = false;
+let turn = 0;
+async function ask(on, save = false) {
+  const id = ++turn;
+  wanted = on;
+  if (own) {
+    own.setAttribute('aria-pressed', on);
+    own.textContent = on ? 'Sound off' : 'Sound on';
+  }
   try {
-    before = sessionStorage.getItem('sound');
+    if (on && !document.hidden) output().resume();
+    if (!on && !sound) pauseOutput();
+    if (!on && !started) return;
+    const music = await (started ??= start());
+    if (turn !== id) return;
+    if (on && own && !reachable(own)) {
+      await ask(false);
+      pauseOutput();
+      return;
+    }
+    await music.set(on, { save });
+  } catch {
+    if (turn !== id) return;
+    if (!sound) started = null;
+    // The world's effects can still play if its score is unavailable.
+    if (own) {
+      wanted = false;
+      pauseOutput();
+      own.setAttribute('aria-pressed', 'false');
+      own.textContent = 'Sound on';
+    }
+  }
+}
+
+const available = window.AudioContext || window.webkitAudioContext;
+if (available && (own || theirs)) {
+  document.addEventListener('visibilitychange', () => {
+    // Sound takes over visibility as soon as its score arrives.
+    if (!sound?.on && document.hidden) pauseOutput();
+    else if (!sound && wanted && !document.hidden) output().resume();
+  });
+}
+if (available && own) {
+  own.hidden = false;
+  own.addEventListener('click', () => ask(!wanted, true));
+  try {
+    if (sessionStorage.getItem('sound') === 'on')
+      addEventListener(
+        'click',
+        (e) => {
+          if (!document.hidden && !own.contains(e.target) && reachable(own)) ask(true);
+        },
+        { once: true, capture: true },
+      );
   } catch {
     /* private window */
   }
-  if (before === 'on') {
-    // they had it on earlier in this tab, so it starts again as soon as they touch anything
-    addEventListener('click', first);
-  } else own.addEventListener('click', first, { once: true });
-} else if (window.AudioContext && theirs) {
+} else if (available && theirs) {
   const says = () =>
     theirs.hasAttribute('aria-pressed')
       ? theirs.getAttribute('aria-pressed') === 'true'
-      : /\boff\b/i.test(theirs.textContent); // a label that offers to turn it off: it is on
-  let was = false;
-  new MutationObserver(async () => {
-    const now = says();
-    if (now === was) return;
-    was = now;
-    if (now || started) (await get({ follow: true })).set(was, { save: false });
-  }).observe(theirs, { attributes: true, childList: true, characterData: true, subtree: true });
+      : /\boff\b/i.test(theirs.textContent);
+  new MutationObserver(() => {
+    const on = says();
+    if (on !== wanted) ask(on);
+  }).observe(theirs, {
+    attributes: true,
+    attributeFilter: ['aria-pressed'],
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
 } else if (own) own.hidden = true;

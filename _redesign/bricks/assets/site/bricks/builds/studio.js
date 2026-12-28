@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The studio: Botch as tall as a house, with a mug in one hand and the bomb in the other, and what the app being shown has to spell or to show at his feet.
+// The studio: Botch as tall as a house, with a mug in one hand and his build in the other, and what the app being shown has to spell or to show at his feet.
 // `wrong` is how it all goes back together after the bang: his own work, with his head on upside down.
 import { rng } from '../../kit/shape.js';
 import {
@@ -23,6 +23,7 @@ import {
   rbox,
 } from '../pieces.js';
 import { antenna, bigBotch, fizz } from '../crew.js';
+import { gift, face } from './gifts.js';
 import { block } from '../dots.js';
 
 export const CX = -13; // where he stands
@@ -32,15 +33,21 @@ export default function studio(o, { app, wrong = false }) {
   const odd = wrong ? rng(99) : null,
     { head, arm } = bigBotch(o, CX, { wrong });
   o.head = head;
-  bomb(o, arm, wrong, odd);
-  // the wrong way round, the wire from his head is on the bomb, and the star that was on the bomb is on him
-  const crown = [CX, 37.2, -1];
-  if (wrong) {
-    antenna(o, BOMB[0], BOMB[1] + 6.4, 0, arm);
-    star(o, [CX, 37.2, 0], [CX + 1.5, 44, 1.5], 0, true);
+  if (app?.picture) {
+    gift(o, arm, BOMB, app.picture.motion, wrong);
+    antenna(o, CX - 5, 37.2, -1, head);
+    if (wrong) star(o, [CX, 37.2, 0], [CX + 1.5, 44, 1.5], 0, true);
   } else {
-    antenna(o, crown[0] - 5, crown[1], crown[2], head);
-    star(o, [BOMB[0] + 3, BOMB[1] + 6, 0], [BOMB[0] + 6.6, BOMB[1] + 14.6, 1.5], arm, false);
+    bomb(o, arm, wrong, odd);
+    // the wrong way round, the wire from his head is on the bomb, and the star that was on the bomb is on him
+    const crown = [CX, 37.2, -1];
+    if (wrong) {
+      antenna(o, BOMB[0], BOMB[1] + 6.4, 0, arm);
+      star(o, [CX, 37.2, 0], [CX + 1.5, 44, 1.5], 0, true);
+    } else {
+      antenna(o, crown[0] - 5, crown[1], crown[2], head);
+      star(o, [BOMB[0] + 3, BOMB[1] + 6, 0], [BOMB[0] + 6.6, BOMB[1] + 14.6, 1.5], arm, false);
+    }
   }
   const end = app?.word ? tiles(o, app, wrong) : app?.picture ? sign(o, app.picture) : CX - 10;
   if (app?.fizz) o.fizz = fizz(o, Math.max(end + 3, -4), 13, { wrong });
@@ -148,7 +155,7 @@ function tiles(o, app, wrong) {
   return x0 + n * (w + 1);
 }
 // for an app without letters: its own picture, in relief, on a sign that stands in front of him
-function sign(o, { cols, rows, on }) {
+function sign(o, { cols, rows, on, motion }) {
   const x0 = CX - cols / 2,
     g = o.group([CX, 0, 13], (t, s, k) => (k.rz = Math.sin(t * 1.4) * 0.012));
   fill(
@@ -160,7 +167,13 @@ function sign(o, { cols, rows, on }) {
       const i = Math.floor(x - x0),
         j = rows - 1 - l;
       if (rbox(x - x0, y, 0, 0, cols, rows * H, 2) > 0) return 0;
-      return on[j * cols + i] ? BLUE : z < 14 ? (l % 5 < 2 ? YELLOW : WHITE) : 0;
+      return on[j * cols + i]
+        ? face(motion)
+        : z < 14
+          ? i === 0 || i === cols - 1 || !j || j === rows - 1
+            ? YELLOW
+            : IVORY
+          : 0;
     },
     { g, seed: 58 },
   );

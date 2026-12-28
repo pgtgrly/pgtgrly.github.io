@@ -3,14 +3,14 @@
 import { state } from './state.js';
 import { HUES } from './board.js';
 import { U } from './shade.js';
-import { after } from './words.js';
+import { after } from './speller.js';
 import { r, B, S, E, ptr, cam } from './stage.js';
 import { say, ODD, reads, modules } from './modules.js';
 import { jump } from './scene.js';
 
 export function bang() {
   state.over = null;
-  S.letters(after);
+  if (!S.radio) S.letters(after);
   const c = S.can.position;
   state.shake = 1;
   E.fuse = 0;
@@ -37,7 +37,8 @@ export function bang() {
     E.fuse = 1;
     for (const n of B.nets) if (n.bus >= 0) n.front = 0;
   }, 1300);
-  const o = ODD[state.turn++ % ODD.length];
+  let o = ODD[state.turn++ % ODD.length];
+  if (S.radio && o[0] === 'spell') o = ODD[state.turn++ % ODD.length];
   state.odd = o[0];
   state.oddT = 0;
   say(`Bang. ${reads()} ${o[1]}`.replace('  ', ' '));
@@ -83,7 +84,7 @@ export function strange(dt) {
         k = Math.floor((state.oddT - 1.6) / 0.75);
       S.letters([...after].map((c, i) => (i < k ? c : A[(r() * A.length) | 0])).join(''));
       if (k >= after.length) {
-        S.letters(after);
+        if (!S.radio) S.letters(after);
         state.odd = null;
       }
     }

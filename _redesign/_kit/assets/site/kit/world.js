@@ -540,7 +540,8 @@ export async function start(plan) {
   if (pinned) {
     while (!built && !(band && upTo >= 0 && ready)) {
       const r = slice(1e4);
-      if (r === 'open') {
+      if (r?.then) await r;
+      else if (r === 'open') {
         show();
         if (band) break;
       }
@@ -588,6 +589,12 @@ export async function start(plan) {
       return;
     }
     const r = slice(!ready ? 14 : waiting(u) ? 16 : 7);
+    // A painter can wait for a readback without blocking input, animation
+    // or the browser. Its next step still observes visibility and time limits.
+    if (r?.then) {
+      await r;
+      return make();
+    }
     if (r === 'open') {
       root.classList.add('developing');
       if (!still) canvas.style.opacity = '0';

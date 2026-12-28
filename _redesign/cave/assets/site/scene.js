@@ -4,6 +4,8 @@ import * as T from './kit/three.min.js';
 import { calm, canvas, clamp, pinned, root, smooth, stops, warm } from './page.js';
 import {
   prepare,
+  clear,
+  wake,
   also,
   away,
   best,
@@ -48,8 +50,8 @@ function build() {
   const r = room(canvas.clientWidth, canvas.clientHeight);
   L = plan(r, measure(r));
   lengthen(L);
-  paints.clear();
-  front.clear();
+  parts[STUDIO]?.dispose();
+  clear(land);
   const more = [];
   const on = (at) => ({ u, at, tall: L.tall, fine, bulge: (b) => more.push(...b) });
   parts = [
@@ -74,16 +76,37 @@ function build() {
   front.add(...columns(u, L));
 }
 // paints what is wanted now, and otherwise one thing at a time
-const near = (v) =>
-  todo.forEach((list, k) => {
-    if (k < stops.length ? Math.abs(v - k) < 1.05 : v > 0.05) while (list.length) list.shift()();
-  });
+const near = (v) => {
+  for (let i = 0; i < todo.length; i++) {
+    if (i < stops.length ? Math.abs(v - i) < 0.77 : v > 0.05) {
+      const jobs = todo[i];
+      while (jobs.length) jobs.shift()();
+    }
+  }
+};
+let scheduled = 0;
 function later() {
-  const list = todo.find((l) => l.length);
-  if (!list) return;
-  list.shift()();
-  setTimeout(later, 60);
+  scheduled = 0;
+  if (document.hidden) return;
+  const v = where();
+  let index = -1;
+  for (let i = 0; i < todo.length; i++) {
+    if (!todo[i].length || Math.abs(v - i) > 1.55) continue;
+    if (index < 0 || Math.abs(v - i) < Math.abs(v - index)) index = i;
+  }
+  if (index < 0) return;
+  todo[index].shift()();
+  scheduled = setTimeout(later, 60);
 }
+function queuePaint() {
+  if (!scheduled && !document.hidden) scheduled = setTimeout(later, 160);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    clearTimeout(scheduled);
+    scheduled = 0;
+  } else queuePaint();
+});
 
 /* ---- every moment ---- */
 const at = new T.Vector3();
@@ -101,11 +124,11 @@ function tick(dt) {
   near(v);
   hang(L, e);
   aim(L, e, land, time);
-  if (!was) at.copy(goal);
+  if (!was || calm) at.copy(goal);
   if (!was && !arrive) at.x = e.x - (L.W / e.s) * 0.56;
   arrive = clamp(arrive + dt / 0.8);
   const before = at.x - (was?.x ?? e.x);
-  if (was) at.x += e.x - was.x;
+  if (was && !calm) at.x += e.x - was.x;
   at.lerp(goal, 1 - Math.exp(-dt * (arrive < 1 ? 1.1 + arrive * 3 : look.at ? 4 : 9)));
   // only the lamp makes them run, and walking along the wall carries it
   carry(at.x - e.x - before, (scrollY - scrolled) / L.H);
@@ -125,7 +148,10 @@ function tick(dt) {
   light(v);
   listen(e.x, half);
   feet(pace.strides, FEET[Math.round(v)] ?? 0);
-  if (Math.round(v) !== heard) sound.mood((heard = Math.round(v)));
+  if (Math.round(v) !== heard) {
+    sound.mood((heard = Math.round(v)));
+    queuePaint();
+  }
 }
 // the two lights that are not the lamp
 function light(v) {
@@ -149,7 +175,8 @@ await document.fonts.ready;
 root.classList.add('developing', 'lit');
 build();
 tick(1 / 60);
-await prepare();
+await Promise.all([prepare(), land.ready, parts[STUDIO].ready()]);
+tick(0.001);
 draw();
 root.classList.remove('developing');
 root.classList.add('drawn');
@@ -163,7 +190,7 @@ fingers({
     else own.add(x, y);
   },
 });
-apps.on((change) => void parts[STUDIO].change(change)); // the words don't wait for the paint
+apps.onFrame((change) => void parts[STUDIO].change(change)); // the words don't wait for the paint
 // a link in focus: the lamp goes to its row in the clay, and the hands show another shadow for each talk
 const point = (ev) => {
   const a = ev.target.closest?.('.list a');
@@ -184,7 +211,10 @@ addEventListener('resize', () => {
     if (innerWidth === L.W && L.tall) return; // only the browser's own bars moved
     e = null;
     build();
-  }, 180);
+    land.ready.then(() => wake(900));
+    queuePaint();
+    wake();
+  }, 155);
 });
 window.world = {
   run(n) {
@@ -197,7 +227,9 @@ window.world = {
     return parts;
   },
 };
-window.photograph = (v, n = 20) => {
+window.photograph = async (v, n = 20) => {
+  near(v);
+  if (Math.abs(v - STUDIO) < 1) await parts[STUDIO].ready();
   pin.v = v;
   e = null;
   if (v > stops.length - 1.1) skip();
@@ -212,5 +244,5 @@ else {
     draw();
   });
 }
-setTimeout(later, 400);
+queuePaint();
 document.title += ' ready';

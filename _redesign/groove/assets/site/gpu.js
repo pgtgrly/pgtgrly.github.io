@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A small helper for drawing with the graphics card: programs, textures, and a triangle that covers everything.
+import { prepared } from './linking.js';
+
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 float grain(vec2 p, float k){ uvec3 v=uvec3(p, k)*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return float(v.x)*2.3283064e-10; }
@@ -15,9 +17,8 @@ export function gpu(canvas, keep) {
   if (!gl || (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')))
     throw new Error('no float pictures here');
   gl.getExtension('OES_texture_float_linear');
-  const par = gl.getExtension('KHR_parallel_shader_compile'),
-    VS =
-      '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
+  const VS =
+    '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
   const card = gl.getExtension('WEBGL_debug_renderer_info'),
     weak = /swiftshader|llvmpipe|software|basic render/i.test(
       card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : '',
@@ -41,19 +42,26 @@ export function gpu(canvas, keep) {
       return p;
     };
   const ready = async () => {
-    if (par)
-      while (all.some((p) => !p.u && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR)))
-        await new Promise((r) => setTimeout(r, 20));
+    await prepared(
+      gl,
+      all.filter((p) => !p.u),
+    );
     for (const p of all) {
       if (p.u) continue;
       if (!gl.getProgramParameter(p, gl.LINK_STATUS))
         throw new Error(
           p.name + ' ' + p.sh.map((s) => gl.getShaderInfoLog(s)).join(' ') + gl.getProgramInfoLog(p),
         );
+      for (const shader of p.sh) {
+        gl.detachShader(p, shader);
+        gl.deleteShader(shader);
+      }
+      p.sh = null;
       p.u = {};
       p.t = {};
       let n = 0;
-      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+      const count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < count; i++) {
         const a = gl.getActiveUniform(p, i),
           k = a.name.replace('[0]', '');
         p.u[k] = gl.getUniformLocation(p, a.name);
@@ -82,14 +90,6 @@ export function gpu(canvas, keep) {
     );
     gl.drawBuffers(ts.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
     return Object.assign(f, { w: ts[0].w, h: ts[0].h, t: ts });
-  };
-  const depth = (f) => {
-    const r = gl.createRenderbuffer();
-    gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, f.w, f.h);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r);
-    return f;
   };
   let cur = null;
   const use = (p, into, set = {}) => {
@@ -131,7 +131,6 @@ export function gpu(canvas, keep) {
     ready,
     tex,
     target,
-    depth,
     use,
     put,
     tri,

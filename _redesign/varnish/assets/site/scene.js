@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wall of a studio where old pictures are cleaned. The page is the wall: while there is something to read, a picture and its words move together.
 import * as T from './kit/three.min.js';
+import { Clock } from './clock.js';
+import { apps } from './apps.js';
 import { inscription } from './still.js';
 import { start } from './kit/world.js';
 import { clamp, mix, smooth, rng, noise, TAU } from './kit/shape.js';
@@ -21,7 +23,7 @@ const q = new URLSearchParams(location.search),
   TALL = innerWidth < innerHeight * 0.9,
   calm = matchMedia('(prefers-reduced-motion: reduce)').matches,
   PIN = q.has('u'),
-  FULL = PIN || q.has('fine'),
+  FULL = q.has('fine') || q.has('still'),
   RIM = 1.33,
   ease = (k) => k * k * k * (k * (k * 6 - 15) + 10);
 const P0 = TALL
@@ -50,16 +52,18 @@ function where(w) {
     };
   // The frame tracks its label. Pause both as the centre of the label
   // passes the middle of the viewport, then release them together.
-  const R = L.map((l) => {
+  // Reserve space for the restored detail above a phone label.
+  const dock = TALL ? Math.max(0, (H - L[2].offsetHeight) / 2 - bar - 12) : 0;
+  const R = L.map((l, i) => {
       if (!l) return null;
       const b = l.getBoundingClientRect();
-      const y = (H - b.height) / 2 - b.top + (l.shift || 0);
+      const y = (H - b.height) / 2 + (i === 2 ? dock : 0) - b.top + (l.shift || 0);
       const p = Math.abs(y) / H;
       const shift =
         calm || b.height > H * 0.78
           ? 0
           : Math.sign(y) * Math.min(Math.abs(y), H * 0.27) * (1 - smooth(0.3, 0.83, p));
-      b.y += shift - (l.shift || 0);
+      b.y += shift - (l.shift || 0) - (i === 2 ? dock : 0);
       if ((l.shift || 0) !== shift) {
         l.style.translate = '0 ' + shift + 'px';
         l.shift = shift;
@@ -108,6 +112,13 @@ function where(w) {
       const h = (p[2] * A + RIM * 2 + 0.24) / a;
       out[i + 1] = { x: p[0], y: p[1] + p[2] / 2 + RIM + h * (74 / H - 0.5), h };
     });
+  if (TALL && R[2]) {
+    const bottom = (H - R[2].height) / 2 + dock;
+    const avail = Math.max(75, bottom - 74);
+    // Keep the clock, or the blocks and fuse, midway between menu and label.
+    const h = Math.max(7.95 / a, ((avail < 126 ? 5.93 : 5.65) * H) / avail);
+    out[2] = { x: -1.4, y: -0.26 + h * ((bottom + 68) / 2 / H - 0.5), h };
+  }
   const s = R.map((r, i) => (r ? (H / 2 - r.top - r.height / 2) / H : scrollY / H)),
     e = R.map((r) => (r ? 0.5 + r.height / 2 / H + 0.03 : 0.08)),
     pose = (i, s) => ({ x: out[i].x, y: out[i].y - s * out[i].h, h: out[i].h });
@@ -194,6 +205,7 @@ function lamps(w, dt) {
 const gone = (S) =>
   S.traverse((o) => {
     o.geometry?.dispose();
+    o.shadow?.dispose();
     const m = o.material;
     if (m) {
       m.map?.dispose();
@@ -207,8 +219,8 @@ const see = (E, S, w, h, o = {}) => {
     H: h,
     sun: S.sun,
     from: S.from || [-0.62, 0.66, 0.52],
-    key: w.soft && !FULL ? 4 : 16,
-    dome: w.soft && !FULL ? 3 : 10,
+    key: w.soft && !FULL ? 3 : w.phone ? 8 : 16,
+    dome: w.soft && !FULL ? 2 : w.phone ? 5 : 10,
     lit: S.lit,
     ...(S.soft ? { soft: S.soft } : {}),
     ...(S.power ? { power: S.power } : {}),
@@ -219,12 +231,19 @@ const see = (E, S, w, h, o = {}) => {
 function* paintIt(w, p, S, { px, seed = 1, live = true, refH = 800, layers = HAND }) {
   const E = w.easel,
     view = [0, 0, S.A, 1],
-    ref = yield* see(E, S, w, w.soft && !FULL ? 480 : refH),
+    ref = yield* see(
+      E,
+      S,
+      w,
+      w.soft && !FULL ? Math.min(428, refH) : w.phone && !FULL ? Math.min(680, refH) : refH,
+    ),
     c = E.sheet(view, Math.round(px * S.A), px);
   p.u.uYears.value = live ? 0 : 1;
-  E.dry(c, 0, false);
-  p.wear(c);
-  if (live) p.on = true;
+  if (live) {
+    E.dry(c, 0, false);
+    p.wear(c);
+    p.on = true;
+  }
   let laid = 0;
   const strokes = yield* E.decide(ref, view, layers, seed, {
     each: function* (s) {
@@ -236,10 +255,19 @@ function* paintIt(w, p, S, { px, seed = 1, live = true, refH = 800, layers = HAN
       }
     },
   });
-  p.n = strokes.length / 16;
-  E.dry(c, live ? 0 : 1, !live);
-  if (live) p.ageing = { c, t: 0 };
+  p.n = c.n;
+  if (live) p.ageing = { c, t: 0, n: 0 };
+  else {
+    E.dry(c);
+    p.wear(c);
+  }
   p.on = true;
+  // Only the church and letter rack keep this sitting for the infrared sketch.
+  if (seed === 1) {
+    ref.tex.dispose();
+    ref.form.dispose();
+    return { strokes };
+  }
   return { ref, strokes };
 }
 function* closer(w, S, strokes, rect, px, seed) {
@@ -252,7 +280,7 @@ function* closer(w, S, strokes, rect, px, seed) {
     A = (rect[2] - rect[0]) / (rect[3] - rect[1]);
   S.cam.win = win;
   S.cam.updateProjectionMatrix();
-  const ref = yield* see(E, { ...S, A }, w, w.soft && !FULL ? 420 : 900);
+  const ref = yield* see(E, { ...S, A }, w, w.soft && !FULL ? 405 : w.phone && !FULL ? 720 : 900);
   S.cam.win = full;
   S.cam.updateProjectionMatrix();
   const c = E.sheet(rect, Math.round(px * A), px);
@@ -428,7 +456,7 @@ const plan = {
       look.lens.exposure = 1;
     });
     if (band) return yield* strip(w);
-    const big = w.soft && !FULL ? 0.6 : w.phone ? 0.8 : 1;
+    const big = w.soft && !FULL ? 0.61 : w.phone ? 0.76 : 1;
     const A = TALL ? 9.8 / 14.7 : 1.6,
       pan = (id, A, o = {}) => {
         const [x, y, H] = P0[id],
@@ -458,7 +486,11 @@ const plan = {
     hand.hide(true);
     life(w, a, b, c);
     chalk(w);
-    addEventListener('resize', () => setTimeout(chalk, 60, w));
+    let sizing;
+    addEventListener('resize', () => {
+      clearTimeout(sizing);
+      sizing = setTimeout(chalk, 60, w);
+    });
     yield -1;
     yield 'open';
 
@@ -522,6 +554,7 @@ const plan = {
             a.u.tN3.value = a.under.nor;
             a.u.uR3.value.copy(a.under.view);
             w.found = true;
+            if (w.reveal) a.u.uFl.value = 1;
           })(),
         },
         {
@@ -589,7 +622,11 @@ const plan = {
           late: true,
           g: (function* () {
             const F = yield* still(w, { tall: TALL, first: true }),
-              ref = yield* see(w.easel, F, w, 700, { key: 3, dome: 3 });
+              ref = yield* see(w.easel, F, w, w.soft && !FULL ? 440 : w.phone && !FULL ? 528 : 700, {
+                key: 3,
+                dome: 3,
+                read: false,
+              });
             a.u.tI.value = w.easel.sketch(ref);
             gone(F.scene);
           })(),
@@ -607,8 +644,9 @@ const plan = {
         jobs.splice(jobs.indexOf(j), 1);
         if (w.still && !PIN) w.run(1);
       }
-      yield;
+      yield r.value;
     }
+    w.easel.finish();
     gone(S.scene);
   },
 };
@@ -726,15 +764,36 @@ function life(w, a, b, c) {
       d += st;
     }
     q.d = q.l;
-    while (q.p.jobs.length) q.p.update(0);
+    q.p.update(0);
   };
   w.clean = (i) => paths[i] && rubAll(paths[i]);
+  const clock = new Clock(a, TALL);
+  const button = $('.bang'),
+    hint = $('[data-repair]');
+  const fuse = button?.textContent,
+    faded = hint?.textContent;
+  function change(app) {
+    boom = -1;
+    clock.put(app);
+    if (button) button.textContent = clock.present ? 'Wind the clock.' : fuse;
+    if (hint) hint.textContent = clock.present ? 'Look for the gold leaf.' : faded;
+  }
+  change(apps.app);
+  apps.onFrame(({ app }) => {
+    change(app);
+    if (w.still) w.run(0);
+  });
+  function wind() {
+    clock.wind();
+    if (w.still) w.run(0);
+  }
   const swing = (p) => {
       p.sw ||= { a: 0, v: 0 };
       return p.sw;
     },
     crack = () => {
       if (boom >= 0) return;
+      w.reveal = true;
       if (w.still) {
         if (w.found) a.u.uFl.value = 1;
         again();
@@ -773,12 +832,7 @@ function life(w, a, b, c) {
         recede = -1;
         for (const p of all) {
           p.est.fill(0);
-          for (const t of p.cover) {
-            w.look.r.setRenderTarget(t);
-            w.look.r.setClearColor(0, 1);
-            w.look.r.clear();
-          }
-          w.look.r.setRenderTarget(null);
+          p.reset();
           p.u.uOld.value = 0;
         }
         paths = make();
@@ -928,8 +982,10 @@ function life(w, a, b, c) {
     const p = on(SX.x, SX.y);
     if (p) {
       const [x, y] = p.toPaint(SX.x, SX.y);
+      if (p === a && clock.hit(x, y)) return wind();
       if (
         p === a &&
+        !clock.present &&
         w.spots &&
         Math.hypot(x - w.spots.bomb[0], y - w.spots.bomb[1]) < (TALL ? 0.1 : 0.13) &&
         boom < 0
@@ -947,7 +1003,7 @@ function life(w, a, b, c) {
           swing(p).v += (SX.x > p.x ? -1 : 1) * 0.7;
   };
   const again = () => {
-    if (w.still) for (let i = 0; i < 2; i++) w.run(1);
+    if (w.still) w.run(2);
   };
   $$('.lamps button').forEach((B, i) =>
     B.addEventListener('click', () => {
@@ -957,13 +1013,17 @@ function life(w, a, b, c) {
     }),
   );
   $('.brown')?.addEventListener('click', () => {
-    scrollTo({ top: 0, behavior: 'smooth' });
+    scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });
     setTimeout(() => {
       recede = 0;
     }, 700);
   });
-  $('.bang')?.addEventListener('click', () => {
-    if (!w.spots) return;
+  button?.addEventListener('click', () => {
+    if (clock.present) return wind();
+    if (!w.spots) {
+      w.reveal = true;
+      return;
+    }
     const y = w.H / 2 - ((a.toWall(...w.spots.bomb)[1] - at.y) / at.h) * w.H;
     if (y < 90) scrollBy({ top: y - w.H * 0.34, behavior: calm ? 'instant' : 'smooth' });
     crack();
@@ -1001,7 +1061,11 @@ function* strip(w) {
         }
       };
     chalked();
-    addEventListener('resize', () => setTimeout(chalked, 60));
+    let sizing;
+    addEventListener('resize', () => {
+      clearTimeout(sizing);
+      sizing = setTimeout(chalked, 60);
+    });
   }
   const p = new Panel(w, { A, H, x: 0, y: 0, z: 0.02 });
   w.scene.add(p.group);
@@ -1066,6 +1130,7 @@ function* strip(w) {
     p.update(dt);
   };
   gone(S.scene);
+  w.easel.finish();
   if (PIN) yield 'open';
   else if (w.still) w.run(1);
 }

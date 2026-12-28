@@ -11,15 +11,22 @@ export class Glass {
   constructor(canvas) {
     const gl = (this.gl = canvas.getContext('webgl2', {
       alpha: false,
+      depth: false,
       antialias: false,
       powerPreference: 'high-performance',
     }));
     if (!gl) throw new Error('no WebGL2');
     this.canvas = canvas;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    this.soft = /swiftshader|llvmpipe|software|basic render/i.test(
+      gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+    );
   }
   async start() {
     const { gl } = this;
-    const p = (this.p = gl.createProgram());
+    const p = (this.p = gl.createProgram()),
+      shaders = [];
+    this.tex = null;
     for (const [type, text] of [
       [gl.VERTEX_SHADER, vertex],
       [gl.FRAGMENT_SHADER, fragment],
@@ -28,11 +35,15 @@ export class Glass {
       gl.shaderSource(s, text);
       gl.compileShader(s);
       gl.attachShader(p, s);
-      gl.deleteShader(s);
+      shaders.push(s);
     }
     gl.linkProgram(p);
     await prepared(gl, [p]);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    for (const shader of shaders) {
+      gl.detachShader(p, shader);
+      gl.deleteShader(shader);
+    }
     gl.useProgram(p);
     this.u = {};
     for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
@@ -97,12 +108,15 @@ export class Glass {
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c);
     gl.generateMipmap(gl.TEXTURE_2D);
+    c.width = c.height = 1;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.activeTexture(gl.TEXTURE0);
   }
   // room for `many` pages of `size` by `size` dots, each with `levels` pictures of itself
   pages(size, many, levels) {
     const { gl } = this;
+    if (this.tex && this.size === size) return;
+    this.size = size;
     if (this.tex) gl.deleteTexture(this.tex);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, (this.tex = gl.createTexture()));
     gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, size, size, many);
@@ -131,12 +145,14 @@ export class Glass {
         gl.UNSIGNED_BYTE,
         c,
       );
-      c.close?.();
+      if (c.close) c.close();
+      else c.width = c.height = 1;
     });
   }
   // does a picture from a worker arrive with its colours already multiplied, as one from a canvas does?
   trusts() {
     const { gl } = this;
+    if (this.trusted !== undefined) return this.trusted;
     const c = new OffscreenCanvas(1, 1);
     const x = c.getContext('2d');
     if (!x || !c.transferToImageBitmap) return false;
@@ -144,14 +160,16 @@ export class Glass {
     x.fillRect(0, 0, 1, 1);
     const [t, f, dot] = [gl.createTexture(), gl.createFramebuffer(), new Uint8Array(4)];
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c.transferToImageBitmap());
+    const bitmap = c.transferToImageBitmap();
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+    bitmap.close();
     gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(f);
     gl.deleteTexture(t);
-    return Math.abs(dot[0] - 128) < 4;
+    return (this.trusted = Math.abs(dot[0] - 128) < 4);
   }
   // `many` things are in `list`, from the last to the first
   draw(many, set) {

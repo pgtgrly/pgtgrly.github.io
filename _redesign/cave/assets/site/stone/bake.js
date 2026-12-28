@@ -6,8 +6,12 @@ import { NOISE } from './noise.js';
 const quad = new T.PlaneGeometry(2, 2);
 const eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 export const HEAD = `precision highp float;precision highp int;precision highp sampler2D;`;
+// Queue the two skin programs and the four layout programs together. Only
+// the latter are needed again, when the size of the wall changes.
 let first = [];
+const layout = new Map();
 export async function stoneReady() {
+  if (!first) return;
   const surfaces = first;
   first = null;
   await Promise.all(surfaces.map((s) => s.ready));
@@ -31,14 +35,20 @@ export function bake(
     wrapT: wrap,
     anisotropy: mips ? 8 : 1,
   });
-  const m = new T.ShaderMaterial({
-    glslVersion: '300 es',
-    uniforms,
-    depthTest: false,
-    depthWrite: false,
-    vertexShader: 'out vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: `${HEAD}in vec2 uv0;out vec4 o;${NOISE}\n${body}`,
-  });
+  let m = layout.get(body);
+  if (m) {
+    for (const [key, source] of Object.entries(uniforms)) m.uniforms[key].value = source.value;
+  } else {
+    m = new T.ShaderMaterial({
+      glslVersion: '300 es',
+      uniforms: Object.fromEntries(Object.entries(uniforms).map(([key, u]) => [key, { value: u.value }])),
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'out vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `${HEAD}in vec2 uv0;out vec4 o;${NOISE}\n${body}`,
+    });
+    if (!mips) layout.set(body, m);
+  }
   const mesh = new T.Mesh(quad, m);
   mesh.frustumCulled = false;
   const s = new T.Scene().add(mesh);
@@ -47,7 +57,8 @@ export function bake(
     gl.setRenderTarget(t);
     gl.render(s, eye);
     gl.setRenderTarget(was);
-    m.dispose();
+    if (mips) m.dispose();
+    else for (const slot of Object.values(m.uniforms)) slot.value = null;
   };
   if (first && gl.getContext().getExtension('KHR_parallel_shader_compile')) {
     gl.setRenderTarget(t);

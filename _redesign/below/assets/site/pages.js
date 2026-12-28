@@ -5,17 +5,26 @@
 // Painting goes on in a few workers, what matters most first, and what comes back is put on its page a few pieces at a time.
 import { paintThing } from './painter.js';
 
-export const LEVELS = { small: 4, sharp: 6 }; // pictures of each thing, every one half as big as the last
-const PAD = { small: 8, sharp: 32 }; // empty dots round a thing: at the smallest picture that is still one
+export const LEVELS = { small: 4, sharp: 5 }; // pictures of each thing, every one half as big as the last
+const PAD = { small: 8, sharp: 16 }; // empty dots round a thing: at the smallest picture that is still one
 const SMALL = [30, 8]; // dots for a unit on the first page: at most, at least
 const BUDGET = 5; // milliseconds a frame for putting pictures on their pages
 // milliseconds: where a frame takes this long the picture is made without a graphics card. While there is painting to do, it waits a few turns after every frame
 const STARVED = { gap: 90, rest: 6 };
 const SHARE = 0.2; // or this share of the time a frame takes, where frames are slow
-const EASELS = 3; // that many workers, unless the machine has fewer hands to spare
-const AHEAD = 3; // jobs a worker has with it, so that it doesn't wait for a page that is busy drawing
+const EASELS = 2; // that many workers, unless the machine has fewer hands to spare
+const AHEAD = 2; // jobs a worker has with it, so that it doesn't wait for a page that is busy drawing
 
-// puts boxes on a square of `size` in rows: [{ w, h, … }] get their x and y, or the answer is false
+const release = (pictures) => {
+  for (const p of pictures ?? [])
+    if (p.close) p.close();
+    else p.width = p.height = 1;
+};
+// The completed pictures can otherwise grow to the size of an entire
+// street while the graphics card is busy. Limit how much waits to upload.
+const WAITING = 950000;
+
+// puts boxes on a square of size in rows, returning the last row or false
 const pack = (list, size, top = 0) => {
   const rows = [];
   let end = top;
@@ -53,7 +62,7 @@ const asked = ({ thing: { recipe }, dots, pad, w, h, levels, also }) => ({
 });
 
 export class Pages {
-  constructor(glass, size) {
+  constructor(glass, size, count = 3) {
     Object.assign(this, {
       glass,
       size,
@@ -66,44 +75,74 @@ export class Pages {
       focus: 0,
       rest: 0,
     });
-    glass.pages(size, 3, LEVELS.sharp);
-    if (typeof OffscreenCanvas === 'undefined' || !glass.trusts()) return;
+    glass.pages(size, count, LEVELS.sharp);
+    this.pending = 0;
+    this.workers = typeof OffscreenCanvas !== 'undefined' && typeof Worker !== 'undefined' && glass.trusts();
+  }
+  start() {
+    if (!this.workers || this.easels.length || this.closed) return;
     const many = Math.max(1, Math.min(EASELS, (navigator.hardwareConcurrency || 4) - 2));
-    for (let i = 0; i < many; i++) this.easels.push(this.easel());
+    try {
+      for (let i = 0; i < many; i++) this.easels.push(this.easel());
+    } catch {
+      this.workers = false;
+    }
   }
   easel() {
     const easel = new Worker(new URL('./easel.js', import.meta.url), { type: 'module' });
     easel.jobs = [];
     easel.onmessage = ({ data }) => this.back(easel, data);
     // no worker after all: go on in the page
-    easel.onerror = () => {
-      this.easels = this.easels.filter((e) => e !== easel);
+    easel.onerror = easel.onmessageerror = (event) => {
+      event.preventDefault();
+      if (!this.easels.includes(easel)) return;
+      this.workers = false;
+      easel.terminate();
+      this.easels = this.easels.filter((o) => o !== easel);
       this.queue.unshift(...easel.jobs.flatMap((j) => [j, j.also].filter(Boolean)));
       this.next();
     };
     return easel;
   }
+  restBrushes() {
+    clearTimeout(this.later);
+    for (const easel of this.easels) easel.terminate();
+    this.easels.length = 0;
+  }
   close() {
-    this.easels.forEach((e) => e.terminate());
+    this.closed = true;
+    this.restBrushes();
+    for (const { pictures } of this.done) release(pictures);
+    this.pending = 0;
     Object.assign(this, { easels: [], queue: [], done: [] });
   }
   // the first page: the crew's drawings in full size, and every other thing small. `crew`, `things`: [{ thing, base, z }, …], see `turn`
   keepSmall(crew, things, dots) {
     const fit = (list, d) => list.map((it) => ({ ...it, ...sized(it.thing, d, PAD.small, this.size) }));
-    const people = fit(crew, dots);
-    const top = pack(people, this.size);
-    let [a, b] = SMALL;
+    // First ensure even the entire cast and the farthest scenery
+    // fit together. Then spend the remainder on sharper details.
+    let scale = dots,
+      people,
+      top,
+      list;
     const others = (d) => fit(things, d);
-    let list = others(a);
-    if (!pack(list, this.size, top)) {
-      for (let i = 0; i < 6; i++) {
-        const d = (a + b) / 2;
-        list = others(d);
-        if (pack(list, this.size, top)) b = d;
-        else a = d;
-      }
+    let [a, b] = SMALL;
+    for (let pass = 0; pass < 14; pass++) {
+      people = fit(crew, scale);
+      top = pack(people, this.size);
       list = others(b);
-      pack(list, this.size, top);
+      if (top !== false && pack(list, this.size, top) !== false) break;
+      scale *= 0.82;
+      if (pass === 12) b = 2;
+    }
+    for (let i = 0; i < 7; i++) {
+      const d = i ? (a + b) / 2 : a,
+        test = others(d);
+      if (pack(test, this.size, top) !== false) {
+        list = test;
+        if (!i) break;
+        b = d;
+      } else a = d;
     }
     this.ask([...people, ...list], 0, this.small, LEVELS.small, PAD.small);
   }
@@ -113,7 +152,7 @@ export class Pages {
     if (this.slots[slot]?.n === n) return;
     const kept = new Map();
     this.queue = this.queue.filter((j) => j.page !== slot + 1);
-    let [a, b] = [0.12, 1];
+    let [a, b] = [0, 1];
     let list = [];
     for (let i = 0; i < 7; i++) {
       const f = i ? (a + b) / 2 : 1;
@@ -157,6 +196,17 @@ export class Pages {
     return job;
   }
   next() {
+    if (this.closed) return;
+    if (this.queue.length) {
+      if (document.hidden || this.pending >= WAITING) return;
+      clearTimeout(this.later);
+      this.start();
+    } else {
+      if (this.easels.length && this.easels.every((e) => !e.jobs.length) && !this.later)
+        this.later = setTimeout(() => this.restBrushes(), 12000);
+      return;
+    }
+    this.later = 0;
     for (let n = 0; n < AHEAD; n++)
       for (const easel of this.easels) {
         if (easel.jobs.length > n || !this.queue.length) continue;
@@ -166,11 +216,21 @@ export class Pages {
       }
   }
   back(easel, { pictures, small }) {
+    if (this.closed || !this.easels.includes(easel)) {
+      release(pictures);
+      release(small);
+      return;
+    }
     this.finished(easel.jobs.shift(), pictures, small);
     this.next();
   }
   finished(job, pictures, small) {
-    if (small) this.done.push({ job: job.also, pictures: small });
+    if (small) this.finished(job.also, small);
+    if (job.page && this.slots[job.page - 1]?.kept !== job.into) {
+      release(pictures);
+      return;
+    }
+    this.pending += job.w * job.h;
     this.done.push({ job, pictures });
   }
   // leave this turn out, so that the painters get on? `gap`: milliseconds since the last one
@@ -181,6 +241,7 @@ export class Pages {
   }
   // once a frame, `gap` seconds after the last. `all`: whatever it takes
   tick(time, gap = 0, all = false) {
+    if (this.queue.length) this.next();
     const from = performance.now();
     const budget = Math.max(BUDGET, gap * 1000 * SHARE);
     do {
@@ -193,7 +254,12 @@ export class Pages {
       if (!one) return;
       const { job, pictures } = one;
       // the page may have gone to another place in the meantime
-      if (job.page && this.slots[job.page - 1]?.kept !== job.into) continue;
+      this.pending -= job.w * job.h;
+      if (this.queue.length) this.next();
+      if (job.page && this.slots[job.page - 1]?.kept !== job.into) {
+        release(pictures);
+        continue;
+      }
       this.glass.put(job.page, job.x, job.y, pictures);
       const { size } = this;
       const { box, key } = job.thing;

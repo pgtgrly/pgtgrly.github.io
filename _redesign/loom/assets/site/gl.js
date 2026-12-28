@@ -5,6 +5,7 @@ export function open(canvas) {
     return canvas.getContext('webgl2', {
       antialias: false,
       alpha: false,
+      depth: false,
       powerPreference: 'high-performance',
     });
   } catch {
@@ -15,7 +16,6 @@ export function open(canvas) {
 export class Card {
   constructor(gl) {
     this.gl = gl;
-    this.par = gl.getExtension('KHR_parallel_shader_compile');
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     // no real card: everything is worked out by the processor, so it starts with half as many pixels
     this.soft = /swiftshader|llvmpipe|software|basic render/i.test(
@@ -46,10 +46,6 @@ export class Card {
     this.programs.push(it);
     return it;
   }
-  get ready() {
-    const { gl, par } = this;
-    return !par || this.programs.every((q) => gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR));
-  }
   check() {
     const { gl } = this;
     for (const { p, made, u } of this.programs) {
@@ -57,6 +53,11 @@ export class Card {
         throw new Error(
           [...made.map((h) => gl.getShaderInfoLog(h)), gl.getProgramInfoLog(p)].join('\n').slice(0, 900),
         );
+      for (const shader of made) {
+        gl.detachShader(p, shader);
+        gl.deleteShader(shader);
+      }
+      made.length = 0;
       const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
       for (let i = 0; i < n; i++) {
         const a = gl.getActiveUniform(p, i);

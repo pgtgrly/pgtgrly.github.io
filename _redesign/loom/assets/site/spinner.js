@@ -20,12 +20,15 @@ export class Spinner {
     this.have = [0, 0]; // the rows that are in the ring, in real pixels
     this.dirty = [];
     this.labels = [];
+    this.place = new Float32Array(LABELS * 4);
+    this.tint = new Float32Array(LABELS * 4);
     this.ring = 0;
     this.wide = 0;
   }
   // the screen has a new size
   size(wide, ring) {
     const { gl } = this.w;
+    if (this.wide === wide && this.ring === ring) return;
     Object.assign(this, { wide, ring, have: [0, 0] });
     for (const x of [this.colour, this.shape]) {
       gl.bindTexture(gl.TEXTURE_2D, x);
@@ -97,15 +100,21 @@ export class Spinner {
   }
   #sew(u, y0, y1) {
     const { gl } = this.w,
-      place = new Float32Array(LABELS * 4),
-      tint = new Float32Array(LABELS * 4);
-    this.labels
-      .filter((o) => o.y < y1 + 40 && o.y + o.h > y0 - 40)
-      .slice(0, LABELS)
-      .forEach((o, n) => {
-        place.set([o.x, o.y, o.w, o.h], n * 4);
-        tint.set([...o.c, o.k], n * 4);
-      });
+      { place, tint } = this;
+    let n = 0;
+    place.fill(0);
+    tint.fill(0);
+    for (const o of this.labels) {
+      if (o.y >= y1 + 40 || o.y + o.h <= y0 - 40) continue;
+      place[n] = o.x;
+      place[n + 1] = o.y;
+      place[n + 2] = o.w;
+      place[n + 3] = o.h;
+      tint.set(o.c, n);
+      tint[n + 3] = o.k;
+      n += 4;
+      if (n >= place.length) break;
+    }
     gl.uniform4fv(u.uLab, place);
     gl.uniform4fv(u.uTint, tint);
   }
@@ -131,6 +140,8 @@ export class Spinner {
       this.paint(0, a / dpr, W, c / dpr);
     }
     this.have = [Math.max(this.have[0], a), Math.min(this.have[1], b)];
-    for (const box of this.dirty.splice(0, 14)) this.paint(...box);
+    if (this.dirty.length > 14) this.paint(0, a / dpr, W, b / dpr);
+    else for (const box of this.dirty) this.paint(...box);
+    this.dirty.length = 0;
   }
 }

@@ -1,37 +1,15 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The sixth place: a street of shops under an arcade that has lost its glass. A shop for each app, one behind another,
-// and the eye goes from one to the next the way a camera does: what was sharp gets soft, what was soft gets sharp.
-import { FOCUS } from '../place.js';
-import { WINDOW } from '../things/shops.js';
+// Sixth stop, the open arcade. The window on show comes round under
+// the sign and the other shops move back into the lamplight.
+import { Row } from '../row.js';
 import { onTheWay, walls } from './shaft.js';
 
 const SEA = [0.72, 0.95, 0.9];
 const GROUND = { wide: -2.95, tall: -3.65 };
-// where each shop stands on the screen: across (in halves of the width), how high its step is, how deep, how large
-const PLOTS = {
-  wide: [
-    [0.13, -2.75, 0.9, 0.98],
-    [0.68, -2.35, 3.6, 1.12],
-    [0.4, 0.32, 7.4, 1.2],
-    [0.84, 0.75, 10.6, 1.3],
-    [0.12, 1.0, 13.6, 1.35],
-    [0.62, 2.1, 16.8, 1.5],
-  ],
-  tall: [
-    [-0.4, -2.5, 0.9, 0.58],
-    [0.56, -2.3, 3.4, 0.66],
-    [-0.2, -0.75, 6.6, 0.72],
-    [0.66, -0.5, 9.4, 0.8],
-    [0.12, 0.0, 12.4, 0.86],
-    [-0.55, 0.2, 15, 0.92],
-  ],
-};
-const on = (z) => (FOCUS + z) / FOCUS;
-
 export const shops = {
   plan: ({ v }) => ({ fall: 0, home: v.tall ? [-0.9, GROUND.tall, 0] : [-v.w * 0.24, GROUND.wide, 0] }),
 
-  build(place, { v, size, apps }) {
+  build(place, { v, size, apps, selected }) {
     const { tall, w } = v;
     const X = w / 2;
     const ground = tall ? GROUND.tall : GROUND.wide;
@@ -51,31 +29,27 @@ export const shops = {
     if (!tall) q.put(['lamppost'], X * 0.94, ground, { flip: true, s: 0.98 });
 
     if (tall)
-      s(1, 'and one a few steps up').put(['street', 9, 5.6, 3, 2], 0, PLOTS.tall[0][1] + 0.04, {
+      s(1, 'and one a few steps up').put(['street', 9, 5.6, 3, 2], 0, -2.46, {
         foot: [1, 1.6],
       });
 
-    // the shops, the featured one first and nearest. More than six stand where there is room
-    const plots = PLOTS[tall ? 'tall' : 'wide'];
-    place.windows = apps.slice(0, plots.length).map((app, i) => {
-      const [x, y, z, k] = plots[i];
-      q = s(z, `the shop of ${app.slug}`);
-      const word = i ? '' : app.word;
-      q.put(['shop', i, app.mark, word, app.guest], x * X, y, {
-        s: k,
-        foot: i ? [-0.3, 0.8] : null,
+    // Give each building enough paint for its turn at the front.
+    place.windows = apps.map((app, i) => {
+      const sheet = s(1.18, 'the shop of ' + app.slug);
+      const stall = sheet.put(['shop', i, app.mark, app.word, app.guest, app.motion], 0, ground, {
+        s: tall ? 1.06 : 1.28,
         most: 0.4,
         shop: i,
       });
-      const at = [x * X * on(z), y * on(z) + WINDOW.y * k];
-      const light = q.lamp(at[0], at[1], 4.2 * k, 0.5);
-      return { x: place.o[0] + at[0], y: place.o[1] + at[1], z: place.o[2] + z, light, k };
+      const blind = app.word || app.guest ? sheet.put(['blind', i], 0, ground, { s: stall.s }) : null;
+      const light = sheet.lamp(0, ground + 1, 4.2, 0.5);
+      return { stall, light, lamp: place.lamps.at(-1), blind };
     });
-
     const [bw, bh] = size.app;
     const spot = tall
-      ? { x: 0, y: v.top - 0.95 - bh / 2, z: 0.4 }
+      ? { x: 0, y: v.top - 0.68 - bh / 2, z: 0.4 }
       : { x: -X + bw / 2 + 0.75, y: 1.75, z: 0.5 };
+    place.row = new Row(place, v, spot.y - bh / 2 - 0.18, selected);
     q = s(spot.z, 'the board');
     q.put(['board', +(bw * q.on).toFixed(2), +(bh * q.on).toFixed(2), 0.9], spot.x, spot.y, { page: 2 });
     q.lamp(spot.x * q.on, spot.y * q.on, 3.6, 0.1);

@@ -15,7 +15,7 @@ try {
     if (m.type() === 'error') faults.push(m.text());
   });
   const files = new Map();
-  for (const file of ['apps.js', 'words.js', 'marks.js', 'changes.js', 'base.css']) {
+  for (const file of ['apps.js', 'words.js', 'speller.js', 'marks.js', 'changes.js', 'base.css']) {
     files.set(file, await readFile(new URL('../../_base/assets/site/' + file, import.meta.url), 'utf8'));
   }
   await p.route('**/*', async (route) => {
@@ -33,10 +33,14 @@ try {
     });
   });
 
-  async function start(count) {
-    await p.goto(origin);
+  async function start(count, reload = false) {
+    if (reload) await p.reload();
+    else await p.goto(origin);
     return p.evaluate(async (n) => {
+      document.documentElement.dataset.look = 'example';
+      document.documentElement.classList.add('js');
       const list = Array.from({ length: n }, (_, i) => ({ name: 'App ' + i, slug: 'app-' + i }));
+      if (list[1]) Object.assign(list[1], { spell: ['IN', 'INK'], guest: 'bird' });
       const words = document.createElement('script');
       words.type = 'application/json';
       words.id = 'site-words';
@@ -70,6 +74,7 @@ try {
         button('step', 1);
         document.body.append(box);
       }
+      document.body.insertAdjacentHTML('beforeend', '<p data-featured>First</p><p data-speller>Spell</p>');
       window.pick = (await import('./apps.js')).apps;
       window.consistent = () =>
         [...document.querySelectorAll('.apps')].every((box) => {
@@ -100,7 +105,16 @@ try {
       await p.evaluate(async () => {
         await window.pick.prev();
         await window.pick.next();
-        return window.pick.at === 0 && !document.querySelector('.one-by-one');
+        const tray = await import('./speller.js');
+        return (
+          window.pick.at === 0 &&
+          !document.querySelector('.one-by-one') &&
+          !tray.game &&
+          !tray.guest &&
+          tray.after === '' &&
+          tray.tiles.length === 0 &&
+          getComputedStyle(document.querySelector('[data-speller]')).visibility === 'hidden'
+        );
       }),
       true,
     );
@@ -196,6 +210,48 @@ try {
     true,
   );
 
+  // The physical tiles, mascot and actions belong to the word game even if
+  // the featured app has no letters. Both actions follow their own card.
+  assert.deepEqual(
+    await p.evaluate(async () => {
+      const tray = await import('./speller.js');
+      const words = await import('./words.js');
+      const shown = (key) =>
+        getComputedStyle(document.querySelector('[data-' + key + ']')).visibility === 'visible';
+      const states = [];
+      for (const i of [0, 1, 2, 0]) {
+        await window.pick.go(i);
+        states.push([shown('featured'), shown('speller')]);
+      }
+      return [
+        words.tiles.length,
+        tray.game === words.list[1],
+        tray.guest,
+        tray.before,
+        tray.read(tray.mixed(0)),
+        tray.tiles.map((x) => x.late),
+        [0, 1, 2, 3].map(tray.mixed).every((order) => new Set(order).size === 3),
+        states,
+        window.consistent(),
+      ];
+    }),
+    [
+      0,
+      true,
+      'bird',
+      'IN',
+      'INK',
+      [false, false, true],
+      true,
+      [
+        [true, false],
+        [false, true],
+        [false, false],
+        [true, false],
+      ],
+      true,
+    ],
+  );
   // A long resize history can evict an outline, but it must produce exactly the
   // same distribution when requested again, including holes in the artwork.
   assert.equal(
@@ -213,11 +269,59 @@ try {
     }),
     true,
   );
+  // A world restart restores the art as well as the card and link. It
+  // must never count as another visitor action or leak into a fresh visit.
+  await start(4);
+  const restart = () =>
+    p.evaluate(async () => {
+      await window.pick.go(2);
+      document.dispatchEvent(new Event('world-restarting'));
+    });
+  await restart();
+  await start(4, true);
+  assert.deepEqual(
+    await p.evaluate(async () => {
+      let shown = 0,
+        painted = '';
+      document.addEventListener('app-shown', () => shown++);
+      window.pick.onFrame(({ app }) => (painted = app.name));
+      document.documentElement.classList.add('lit');
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return [window.pick.at, window.consistent(), painted, shown];
+    }),
+    [2, true, 'App 2', 0],
+  );
+  await start(4, true);
+  assert.equal(await p.evaluate(() => window.pick.at), 0);
+  await restart();
+  await start(4, true);
+  assert.equal(
+    await p.evaluate(async () => {
+      await window.pick.next();
+      document.documentElement.classList.add('lit');
+      await new Promise(requestAnimationFrame);
+      return window.pick.at;
+    }),
+    1,
+  );
+  await restart();
+  await start(2, true);
+  assert.equal(
+    await p.evaluate(async () => {
+      document.documentElement.classList.add('lit');
+      await new Promise(requestAnimationFrame);
+      return window.pick.at;
+    }),
+    0,
+  );
+  await restart();
+  await start(4);
+  assert.equal(await p.evaluate(() => window.pick.at), 0);
   assert.deepEqual(faults, []);
   console.log(
     'Selector passed in ' +
       styles +
-      ' styles, with touch, keyboard, interruption, reduced motion and resize.',
+      ' styles, with touch, keyboard, interruption, reduced motion, resize and restart.',
   );
 } finally {
   await b.close();

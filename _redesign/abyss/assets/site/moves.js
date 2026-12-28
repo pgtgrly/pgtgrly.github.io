@@ -5,7 +5,7 @@ import { clamp, mix, smooth, TAU } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
 import { apps } from './apps.js';
 import { dots, loops } from './marks.js';
-import { game, before, tiles } from './words.js';
+import { game, before, tiles } from './speller.js';
 import { FIRST, WHOLE, still, PI, dot, unit, add, sub, spin, qm, ro, alongX, qv } from './abyss.js';
 import { FOV, W, gl, vw, vh, hw, R, T, cam, look, swim, mouse, lamp, shock, glow, glowC } from './stage.js';
 import { put1, mid } from './cast.js';

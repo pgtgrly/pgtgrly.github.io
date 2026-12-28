@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The square and its day. Scrolling is what time does; your pointer is a mirror.
 import { apps } from './apps.js';
+import { rhythm } from './sound/page.js';
 import { wares, word } from './wares.js';
 import { prepared } from './linking.js';
-import words, { before, after } from './words.js';
+import words, { before, after } from './speller.js';
 import { M, add, sub, unit, dot, clamp, mix, smooth, len, lerp } from './gl.js';
 import { Make } from './make.js';
 import { Draw } from './draw.js';
@@ -739,35 +740,44 @@ let loud = null,
   const b = $('[data-sound]');
   if (b && (window.AudioContext || window.webkitAudioContext)) {
     b.hidden = false;
-    b.addEventListener('click', async () => {
-      if (!loud) {
-        const { Sound } = await import('./sound.js');
-        loud = new Sound();
-        setInterval(() => {
-          if (document.hidden || !loud.on) return;
-          const lit = u < 2.7 ? (st.live && glow > 0.5 ? 1 : 0.4) : 0,
-            hand = Math.hypot(ptr.x - wasHand[0], ptr.y - wasHand[1]) / 90;
-          wasHand = [ptr.x, ptr.y];
-          const go = cast.burst > 0;
-          if (go && !burst) loud.boom();
-          burst = go;
-          loud.tick({
-            sun: lit,
-            shade: u < 2.7 ? 1 - lit : 0.3 * smooth(3.4, 3, u),
-            lamp: smooth(2.75, 3, u) * (1 - 0.6 * smooth(3.4, 3.9, u)),
-            moon: smooth(3.3, 3.8, u),
-            hand,
-            burn: cast.fuseT !== undefined && cast.fuseT < 1.5,
-          });
-        }, 60);
-      }
-      const on = !loud.on;
-      loud.set(on);
-      b.setAttribute('aria-pressed', on);
-      b.textContent = on ? 'Sound on' : 'Sound';
+    const sounds = rhythm(60, () => {
+      const lit = u < 2.7 ? (st.live && glow > 0.5 ? 1 : 0.4) : 0,
+        hand = Math.hypot(ptr.x - wasHand[0], ptr.y - wasHand[1]) / 90;
+      wasHand = [ptr.x, ptr.y];
+      const go = cast.burst > 0;
+      if (go && !burst) loud.boom();
+      burst = go;
+      loud.tick({
+        sun: lit,
+        shade: u < 2.7 ? 1 - lit : 0.3 * smooth(3.4, 3, u),
+        lamp: smooth(2.75, 3, u) * (1 - 0.6 * smooth(3.4, 3.9, u)),
+        moon: smooth(3.3, 3.8, u),
+        hand,
+        burn: cast.fuseT !== undefined && cast.fuseT < 1.5,
+      });
     });
-    document.addEventListener('visibilitychange', () => {
-      if (loud?.on) document.hidden ? loud.a.suspend() : loud.a.resume();
+    b.textContent = 'Sound on';
+    let wanted = false;
+    b.addEventListener('click', async () => {
+      wanted = !wanted;
+      b.setAttribute('aria-pressed', wanted);
+      b.textContent = wanted ? 'Sound off' : 'Sound on';
+      if (!loud && wanted) {
+        try {
+          const { Sound } = await import('./sound.js');
+          if (!wanted) return;
+          loud ??= new Sound();
+        } catch {
+          wanted = false;
+          b.hidden = true;
+          b.setAttribute('aria-pressed', 'false');
+          return;
+        }
+      }
+      if (loud && loud.on !== wanted) {
+        loud.set(wanted);
+        sounds(wanted);
+      }
     });
   }
 }

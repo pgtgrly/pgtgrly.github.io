@@ -3,7 +3,7 @@
 import { rng, clamp } from './kit/shape.js';
 import { Router } from './route.js';
 import { write } from './kit/strokes.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 
 /* where the camera stops: the middle of the view, how much of the board it must show, how far it leans */
 export const STOPS = {
@@ -40,8 +40,8 @@ export const TEXT = {
     bio: [-28.6, 38.4, 0, 57, 4.2],
     how: [-28.6, 54.6, 0, 57, 2.6],
     chip: [-22, 130, 4.4, 45, 3],
-    shop: [-28.6, 283, 0, 57.4, 2.6],
-    next: [-26.6, 325.4, 3.25, 54, 2.56],
+    shop: [-28.6, 279.6, 0, 57.4, 2.6],
+    next: [-26.6, 323.65, 3.25, 54, 2.56],
     talks: [-22.6, 424, 5.5, 46, 2.62],
     blog: [-19.5, 560.6, 3.2, 39, 2.56],
     links: [-28.6, 703, 0, 34, 7.2],
@@ -82,10 +82,12 @@ export const BIG = {
     studio: [-7.5, 259.5, 41],
     plate: [0, 340.5, 59, 58],
     tiles: row(0, 317.6, 11.2, 9.7),
-    loose: loose([21.5, 247, 0.25], [22.5, 260, -0.2]),
+    loose: tiles
+      .filter((t) => t.late)
+      .map((_, i) => [17.3 + (i % 2) * 8.2, 253.1 + Math.floor(i / 2) * FEW * 11.6, i % 2 ? -0.12 : 0.15]),
     crew: [
-      [11.4, 361.6, 0.4],
-      [21.6, 359.4, 0.47],
+      [17.3, 274.7, 0.307],
+      [26.4, 274.2, 0.34],
     ],
     glow: [0, 340],
   },

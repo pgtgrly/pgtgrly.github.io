@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { output } from '../sound/page.js';
 // Every sound is made here, and none of it starts until you ask.
 export class Noise {
   constructor(w) {
     this.w = w;
-    const c = (this.c = new (window.AudioContext || window.webkitAudioContext)()),
+    const c = (this.c = output()),
       out = (this.out = c.createGain()),
       lim = c.createDynamicsCompressor();
     out.gain.value = 0;
@@ -52,6 +53,7 @@ export class Noise {
     this.car = 3;
   }
   hit(f0, f1, t, g, type = 'sine', at = 0, to = this.out) {
+    if (!this.on || document.hidden) return;
     const { c } = this,
       o = c.createOscillator(),
       a = c.createGain(),
@@ -67,6 +69,7 @@ export class Noise {
     o.stop(s + t + 0.05);
   }
   puff(f, q, t, g, at = 0, f1 = f, to = this.out) {
+    if (!this.on || document.hidden) return;
     const { c } = this,
       s = c.createBufferSource(),
       k = c.createBiquadFilter(),
@@ -86,6 +89,7 @@ export class Noise {
   }
   tune() {
     const { c } = this;
+    this.next = Math.max(this.next, c.currentTime);
     while (this.next < c.currentTime + 0.4) {
       const at = this.next - c.currentTime,
         B = 0.52,
@@ -130,6 +134,7 @@ export class Noise {
     }
   }
   horn(g = 0.11, twice) {
+    if (!this.on || document.hidden) return;
     const f = 290 + Math.random() * 110;
     for (const s0 of twice ? [0, 0.3] : [0])
       for (const k of [1, 1.26]) {

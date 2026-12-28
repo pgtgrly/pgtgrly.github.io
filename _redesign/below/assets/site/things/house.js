@@ -493,3 +493,91 @@ export const puff = (seed) => ({
     }
   },
 });
+// A cut-glass roundel in a brass mount. Two smaller pieces catch the light
+// at its sides, stamped with the movement of the same app.
+export const pendant = (mark, motion, side) => ({
+  seed: 31,
+  box: [-0.8, -1.01, 0.8, 0.89],
+  draw(p) {
+    p.ink(
+      [
+        [0, -0.99],
+        [0, -0.63],
+      ],
+      0.046,
+      { from: 1, till: 1, lit: 0.74 },
+    );
+    const lip = { tone: 0.61, foot: 0.28, lit: 0.95, deep: 0.02, line: 0.033 };
+    p.solid(ring(0, -0.68, 0.12), lip);
+    p.dot(0, -0.68, 0.055);
+    p.solid(ring(0.024, 0.045, 0.664), lip);
+    p.solid(ring(0, 0, 0.65), { ...lip, tone: 0.9, foot: 0.4, glow: 0.22 });
+    p.solid(ring(0, 0, 0.556), {
+      tone: 0.95,
+      foot: 0.58,
+      lit: 1,
+      glow: 1,
+      shade: 0.28,
+      line: 0.03,
+      rim: 0.8,
+    });
+    for (let n = 0; n < 16; n++) {
+      const a = (n * PI) / 8;
+      p.dot(0.606 * Math.cos(a), 0.606 * Math.sin(a), 0.019, { tone: 1, lit: 0.91, glow: 0.82 });
+    }
+    if (mark && !side) {
+      p.at(
+        -0.423,
+        -0.423,
+        0,
+        () => {
+          p.c.fillStyle = p.paint(0.09, 0.24);
+          p.c.fill(new Path2D(mark), 'evenodd');
+        },
+        0.00846,
+      );
+    } else if (motion === 'orbit') {
+      p.at(0, 0, -0.64, () => {
+        p.ink(ring(0, 0, 0.433, 0.19), 0.05, { from: 1, till: 1 });
+        p.dot(0, 0, 0.215);
+        p.dot(-0.33, 0.12, 0.108);
+      });
+    } else if (motion === 'pour') {
+      p.solid(
+        trace(0, -0.424)
+          .to(0.205, -0.096)
+          .to(0.228, 0.033)
+          .to(0.154, 0.18)
+          .to(0, 0.23)
+          .to(-0.154, 0.18)
+          .to(-0.228, 0.033)
+          .to(-0.205, -0.096).p,
+        { tone: 0.085, foot: 0.2, line: 0.038 },
+      );
+      p.ink(
+        [
+          [-0.25, 0.32],
+          [0.25, 0.32],
+        ],
+        0.05,
+        { from: 1, till: 1 },
+      );
+    } else {
+      p.ink(
+        [
+          [-0.02, -0.42],
+          [-0.31, 0.055],
+          [0, 0.055],
+          [-0.025, 0.416],
+          [0.31, -0.1],
+          [0.032, -0.1],
+          [-0.02, -0.42],
+        ],
+        0.084,
+        { from: 1, till: 1 },
+      );
+    }
+    p.dot(-0.32, -0.288, 0.067, { tone: 1, lit: 1, glow: 1, a: 0.89 });
+    p.dot(0, 0.742, 0.081, { tone: 0.72, lit: 0.92, glow: 0.58 });
+  },
+});

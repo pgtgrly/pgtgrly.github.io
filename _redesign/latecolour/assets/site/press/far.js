@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The far town, in colour alone, and two rows of houses behind the street.
-import { X } from './town.js';
-import { tint, WALLS, ROOFS } from './inks.js';
+import { X, tint, WALLS, ROOFS } from './inks.js';
 
 export function farTown({ p, r, pick, chimney, tank, aerial, house }) {
   // --- the far town: colour alone, no line at all

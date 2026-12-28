@@ -3,3 +3,13 @@
    and `game_now` and `game_later` the two words its tiles spell. `cast_line` says who the studio's robot and dog are {%- endcomment -%}
 {%- assign cast = site.data.things.studio.cast -%}{%- assign cast_line = cast.line | replace: '{robot}', cast.robot | replace: '{dog}', cast.dog -%}
 {%- include apps.html -%}{%- assign game = apps | first -%}{%- include app.html -%}
+{%- comment -%} The first app with a set of letter tiles, wherever it comes in the list {%- endcomment -%}
+{%- assign speller = nil -%}{%- assign spell_now = nil -%}{%- assign spell_later = nil -%}
+{%- for candidate in apps -%}
+  {%- if candidate.spell.size > 0 -%}
+    {%- assign speller = candidate -%}
+    {%- assign pair = site.data.look.pair | default: 0 | modulo: candidate.spell.size -%}
+    {%- assign spell_now = candidate.spell[pair][0] -%}{%- assign spell_later = candidate.spell[pair][1] -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}

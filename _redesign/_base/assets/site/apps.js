@@ -11,7 +11,7 @@
 //   apps.words = async (from, to, d) => …   a design's own way to change the words, in place of a move from changes.js
 //
 // Reduced motion gets a plain change. With one app there is nothing to change to, and with none there is nothing here at all.
-import { list } from './words.js';
+import { list, speller } from './words.js';
 import { moves } from './changes.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -98,7 +98,8 @@ export const apps = {
       if (frame) cancelAnimationFrame(frame);
     };
   },
-  async go(to, d) {
+  async go(to, d, restoring = false) {
+    cancelRestore?.();
     const n = list.length;
     if (n < 2 || !Number.isInteger(to)) return;
     const i = ((to % n) + n) % n;
@@ -108,15 +109,16 @@ export const apps = {
     const from = this.at;
     this.at = i;
     for (const box of boxes) mark(box, i);
-    document.documentElement.toggleAttribute('data-other-app', i > 0);
-    document.dispatchEvent(new CustomEvent('app-shown', { detail: this.app })); // telemetry.js counts it
+    selection(i);
+    if (!restoring) document.dispatchEvent(new CustomEvent('app-shown', { detail: this.app })); // telemetry.js counts it
     const news = { app: this.app, was, d: way };
     // Make every listener independent. A broken scene must not strand the words halfway through a turn.
     const ready = Promise.all([...ears].map(async (fn) => fn(news))).catch(fault);
-    await Promise.all(boxes.map((box) => change(box, from, i, way, ready)));
+    await Promise.all(boxes.map((box) => change(box, from, i, way, ready, restoring)));
   },
 };
 
+let cancelRestore;
 const ears = new Set();
 const boxes = [...document.querySelectorAll('.apps')];
 const turning = new WeakMap();
@@ -137,14 +139,14 @@ const show = (cards, i) =>
 
 // The controls and the accessible selection change on the tap itself. At most one
 // transition owns a row, even if a scene is still loading when the visitor moves on.
-async function change(box, from, to, d, ready) {
+async function change(box, from, to, d, ready, restoring) {
   const cards = [...box.querySelectorAll('.app')];
   const [old, now] = [cards[from], cards[to]];
   if (!old || !now) return;
   const prior = turning.get(box);
   prior?.abort();
   show(cards, to);
-  if (!apps.words && (calm.matches || prior)) return;
+  if (!apps.words && (restoring || calm.matches || prior)) return;
 
   const switcher = new AbortController();
   const { signal } = switcher;
@@ -202,6 +204,12 @@ async function change(box, from, to, d, ready) {
   }
 }
 
+function selection(i) {
+  const root = document.documentElement;
+  root.toggleAttribute('data-other-app', i > 0);
+  root.toggleAttribute('data-showing-speller', !!speller && apps.app === speller);
+}
+if (boxes.length) selection(0);
 for (const box of boxes) {
   const cards = [...box.querySelectorAll('.app')];
   if (cards.length < 2) continue;
@@ -217,4 +225,56 @@ for (const box of boxes) {
     if (b.dataset.step) apps[b.dataset.step > 0 ? 'next' : 'prev']();
     else if (b.dataset.app) apps.go(Number(b.dataset.app));
   });
+}
+// A few worlds rebuild their geometry by starting over on rotation.
+// Pass the slug to that single reload only. A new visit starts at the front.
+const key = 'remix-restarting-app';
+const here = document.documentElement.dataset.look;
+if (here && boxes.length && list.length > 1) {
+  document.addEventListener('world-restarting', () => {
+    try {
+      if (apps.at > 0 && apps.app?.slug)
+        sessionStorage.setItem(key, JSON.stringify({ here, slug: apps.app.slug, time: Date.now() }));
+      else sessionStorage.removeItem(key);
+    } catch {
+      /* Storage is optional. */
+    }
+  });
+  restore();
+}
+function restore() {
+  let saved;
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return;
+    sessionStorage.removeItem(key);
+    saved = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (
+    saved?.here !== here ||
+    !(Date.now() - saved.time < 120000) ||
+    performance.getEntriesByType?.('navigation')[0]?.type !== 'reload'
+  )
+    return;
+  const i = list.findIndex((a) => a.slug === saved.slug);
+  if (i <= 0) return;
+  // The drawings subscribe as the scene starts. A visitor can always
+  // select a different app first, in which case the pending restore stops.
+  const root = document.documentElement;
+  const ready = () => {
+    if (!root.matches('.drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving'))
+      return;
+    if (cancelRestore) apps.go(i, 1, true);
+  };
+  const watch = new MutationObserver(ready);
+  const timer = setTimeout(() => cancelRestore?.(), 120000);
+  cancelRestore = () => {
+    clearTimeout(timer);
+    watch.disconnect();
+    cancelRestore = null;
+  };
+  watch.observe(root, { attributes: true, attributeFilter: ['class'] });
+  queueMicrotask(ready);
 }

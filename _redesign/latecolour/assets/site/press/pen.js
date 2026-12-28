@@ -3,6 +3,8 @@
 // strokes with a swelling line, and flat shapes for the four colour plates. A shape and its line share nothing but a place.
 import { clamp, mix, smooth, rng, TAU } from '../kit/shape.js';
 
+import { Plate } from './plates.js';
+
 const h1 = (n) => {
     const s = Math.sin(n * 127.1) * 43758.5453;
     return s - Math.floor(s);
@@ -642,18 +644,25 @@ const finer = (p, step) => {
 
 export class Pen {
   constructor(seed = 1) {
+    this.f = new Plate(6);
+    this.fi = new Plate(1);
+    this.s = new Plate(12);
+    this.si = new Plate(1);
+    this.t = new Plate(7);
+    this.reset(seed);
+  }
+  release() {
+    this.f = this.fi = this.s = this.si = this.t = null;
+  }
+  reset(seed) {
     this.r = rng(seed);
-    this.f = [];
-    this.fi = [];
-    this.s = [];
-    this.si = [];
-    this.t = [];
+    this.f.length = this.fi.length = this.s.length = this.si.length = this.t.length = 0;
     this.nf = 0;
     this.ns = 0;
     this.o = 0;
     this.lead = 0;
     this.lit = 0;
-    this.on([0, 0, 0], [1, 0, 0], [0, 1, 0]);
+    return this.on([0, 0, 0], [1, 0, 0], [0, 1, 0]);
   }
   on(o, a, b) {
     this.O = o;
@@ -708,11 +717,10 @@ export class Pen {
                     2),
             )
           : 0;
-      this.f.push([w[0], w[1], w[2], c[0], c[1], c[2], c[3] || 0, black, l, flag, only, o]);
-      if (strings && i % strings === 0)
-        this.t.push([w[0], w[1], w[2], c[0], c[1], c[2], c[3] || 0, l, o, h1(n + i)]);
+      this.f.fill(w, c, black, l, flag, only, o);
+      if (strings && i % strings === 0) this.t.string(w, c, l, o, h1(n + i));
     });
-    for (const i of out) this.fi.push(n + i);
+    for (const i of out) this.fi.point(n + i);
     this.nf += P.length;
     return this;
   }
@@ -779,11 +787,10 @@ export class Pen {
         dy = b1[1] - a1[1],
         dz = b1[2] - a1[2],
         m = Math.hypot(dx, dy, dz) || 1;
-      for (const s of [-1, 1])
-        this.s.push([q[0], q[1], q[2], dx / m, dy / m, dz / m, s * ww, len * t, len, sd, t0, o]);
+      for (const s of [-1, 1]) this.s.stroke(q, dx / m, dy / m, dz / m, s * ww, len * t, len, sd, t0, o);
       if (i < n) {
         const k = this.ns + i * 2;
-        this.si.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+        this.si.quad(k);
       }
     });
     this.ns += R.length * 2;

@@ -211,7 +211,7 @@ export function bigBotch(o, cx, { wrong = false } = {}) {
       },
       { g: head, seed: 15 },
     );
-  // the arm that holds the bomb up, and the arm with the mug
+  // the arm that holds his build up, and the arm with the mug
   const arm = o.group([cx + 10, 12, 0], (t, s, k) => {
       k.rz = Math.sin(t * 1.3) * 0.02 + s.lit * Math.sin(t * 37) * 0.012;
       k.y = s.jump * 1.4;

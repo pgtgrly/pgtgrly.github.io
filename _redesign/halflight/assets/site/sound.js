@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { output } from './sound/page.js';
 // What each way of making a picture sounds like: a pencil in the shade, birds in the sun, the café under the lamps, crickets in the moonlight. Made here, and only after a click.
 import { clamp } from './gl.js';
 export class Sound {
   constructor() {
-    const a = (this.a = new (window.AudioContext || window.webkitAudioContext)()),
+    const a = (this.a = output()),
       n = a.sampleRate * 3,
       b = (this.noise = a.createBuffer(1, n, a.sampleRate)),
       d = b.getChannelData(0);
@@ -40,12 +41,8 @@ export class Sound {
   }
   set(on) {
     this.on = on;
-    if (on) this.a.resume();
+    if (on && !document.hidden) this.a.resume();
     this.out.gain.setTargetAtTime(on ? 0.5 : 0, this.a.currentTime, 0.15);
-    if (!on)
-      setTimeout(() => {
-        if (!this.on) this.a.suspend();
-      }, 900);
   }
   note(f0, f1, at, len, v, type = 'sine') {
     const a = this.a,

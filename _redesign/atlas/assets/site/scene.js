@@ -4,9 +4,10 @@ import { state } from './state.js';
 import { setting } from './atlas/plan.js';
 import { Pen, soft } from './atlas/pen.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
-import { read } from './words.js';
+import { read } from './speller.js';
 import { apps } from './apps.js';
 import { islands } from './atoll.js';
+import { sound as makeSound } from './atlas/sound.js';
 import { root, $, $$, calm, pin, title, cv, map, table, g, s } from './stage.js';
 import { big, height, lay, reach, size, fail, drop } from './land.js';
 import { ORDERS, tiles, respell, sheetOf, draw } from './printing.js';
@@ -437,7 +438,10 @@ function boom() {
   say(`${turned} is a new island ${LEFT[kind]}.${extra}`);
 }
 const seed = pin !== null ? 0 : Math.floor(Math.random() * 6);
-let snd = null;
+let snd = null,
+  desk = null;
+const audioButton = $('[data-do=sound]');
+if (audioButton && !window.AudioContext) audioButton.hidden = true;
 const DO = {
   surprise() {
     let t;
@@ -462,12 +466,21 @@ const DO = {
   whole() {
     s.wholeTo ? closeIndex(true) : openIndex();
   },
-  async sound(b) {
+  sound(b) {
     if (snd) {
       snd.off();
       snd = null;
-    } else snd = (await import('./atlas/sound.js')).sound();
+    } else {
+      try {
+        desk ??= makeSound();
+        desk.start();
+        snd = desk;
+      } catch {
+        b.hidden = true;
+      }
+    }
     b.setAttribute('aria-pressed', !!snd);
+    b.textContent = snd ? 'Sound off' : 'Sound on';
   },
 };
 const index = $('#index');
@@ -675,6 +688,12 @@ export const wake = () => {
     raf = requestAnimationFrame(frame);
 };
 document.addEventListener('visibilitychange', () => {
+  desk?.visible(!document.hidden);
+  if (document.hidden) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    return;
+  }
   then = performance.now();
   wake();
 });

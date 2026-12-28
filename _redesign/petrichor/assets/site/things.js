@@ -7,7 +7,7 @@ const EYE = `
 uniform vec3 uEye, uX, uY, uZ; uniform float uTan, uAsp;
 vec4 seen(vec3 w){ vec3 d=w-uEye; return vec4(dot(d,uX)/(uTan*uAsp),dot(d,uY)/uTan,0.,max(dot(d,uZ),.001)); }
 `;
-export const KINDS = { bomb: 0, pebble: 1, leaf: 2, lizard: 3, snail: 4 };
+export const KINDS = { bomb: 0, pebble: 1, leaf: 2, lizard: 3, snail: 4, gauge: 5 };
 
 export const THING_V =
   `#version 300 es
@@ -20,7 +20,7 @@ export const THING_F =
   HEAD +
   SKY +
   `
-uniform vec3 uEye, uZ; uniform vec4 uAt; uniform float uReach, uKind, uWetness, uMove, uSize, uGround; in vec3 vW; out vec4 o;
+uniform vec3 uEye, uZ; uniform vec4 uAt; uniform sampler2D uFace; uniform float uReach, uKind, uWetness, uMove, uSize, uGround; in vec3 vW; out vec4 o;
 float egg(vec3 p,vec3 r){ float k=length(p/r); return k*(k-1.)/length(p/(r*r)); }
 float bone(vec3 p,vec3 a,vec3 b,float ra,float rb){ vec3 d=b-a,q=p-a; float t=clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*t)-mix(ra,rb,t); }
 float soft(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
@@ -36,6 +36,15 @@ float shape(vec3 p){
     for(int i=0;i<5;i++){ float t=float(i)/5.; vec3 b=a+vec3(-.20,sin(uMove-3.-t*3.)*.07,-.012); d=soft(d,bone(p,a,b,.078*(1.-t),.078*(.8-t)+.004),.04); a=b; }
     for(int i=0;i<4;i++){ float sx=i<2?1.:-1., sy=(i&1)==0?1.:-1., g=sin(uMove+(sx*sy)*1.57)*.10; vec3 h=vec3(sx>0.?.42:-.26,sy*.07,.12), k=vec3(h.x+.07*sx+g,sy*.25,.13), f=vec3(k.x+.10,sy*.33,.03); d=soft(d,min(bone(p,h,k,.040,.030),bone(p,k,f,.030,.020)),.03); for(int j=-1;j<=1;j++) d=min(d,bone(p,f,f+vec3(.07,sy*.02+float(j)*.045,-.01),.013,.008)); }
     float e=min(length(p-vec3(.80,sw*.9+.055,.225)),length(p-vec3(.80,sw*.9-.055,.225)))-.022; paint=step(e,d); return min(d,e); }
+  if(uKind>4.5){
+    // Rolled brass bezel and a curved glass held just above the paving.
+    float r=length(p.xy);
+    float back=max(r-.97,abs(p.z-.06)-.075);
+    float lip=length(vec2(r-.912,p.z-.144))-.065;
+    float rim=length(vec2(r-.86,p.z-.173))-.021;
+    float lens=max(r-.86,abs(p.z-.11)-(.11-.068*r*r));
+    return min(min(back,min(lip,rim)),lens);
+  }
   // a snail: a foot, two pairs of horns, and a shell wound round itself
   float foot=soft(bone(p,vec3(-.75,0,.05),vec3(.55,0,.07),.05,.11),bone(p,vec3(.55,0,.08),vec3(.86,0,.26),.10,.075),.12); foot=max(foot,-p.z+.0); float s2=sin(uMove)*.04;
   for(int i=0;i<2;i++){ float y=i==0?1.:-1.; foot=min(foot,min(bone(p,vec3(.88,y*.04,.30),vec3(1.06,y*.12+s2,.55),.020,.014),length(p-vec3(1.06,y*.12+s2,.56))-.026)); foot=min(foot,bone(p,vec3(.93,y*.04,.24),vec3(1.05,y*.08,.20),.014,.010)); }
@@ -51,9 +60,23 @@ void main(){
   else if(uKind<1.5) a=mix(vec3(.30,.26,.22),vec3(.50,.42,.33),n1)*(.6+.6*fract(uAt.x*7.3));
   else if(uKind<2.5){ float v=min(abs(p.y)*1.2,abs(fract(p.x*4.+abs(p.y)*2.2)-.5)*.35); a=mix(vec3(.36,.15,.025),vec3(.55,.30,.05),n1); a=mix(a,vec3(.62,.42,.14),smoothstep(.03,.005,v)*.6); if(part>.5) a=vec3(.26,.12,.03); shine=.5; }
   else if(uKind<3.5){ a=mix(vec3(.30,.25,.17),vec3(.12,.10,.07),smoothstep(.46,.58,textureLod(uSheets,p.xy*1.9,1.).a)*smoothstep(-.1,.2,L.z)); a*=.75+.5*fract(sin(dot(floor(p*48.),vec3(12.9,78.2,37.7)))*43758.5); if(part>.5) a=vec3(.01); shine=part>.5?2.:.3; }
+  else if(uKind>4.5) {
+    float r=length(p.xy); float angle=atan(p.y,p.x);
+    float rays=sin(angle*145.)*.042+sin(r*600.)*.032;
+    a=vec3(.8,.43,.118)*(.83+.48*n1+rays); shine=2.1;
+    if(r<.847&&p.z>.08) {
+      a=pow(textureLod(uFace,p.xy*.5+.5,.5).rgb,vec3(1.5));
+      a*=1.-.45*smoothstep(.73,.85,r);
+      float k=dot(p.xy,vec2(cos(uMove),sin(uMove)));
+      if(r>.688&&k>.68) a=mix(a,vec3(1.,.81,.32),1.-smoothstep(.009,.055,r-k));
+      shine=.72;
+    } else if(r>.959) a*=.46+.34*smoothstep(-.8,.7,cos(angle*64.));
+    wet=.4;
+  }
   else { a=part>.5?mix(vec3(.42,.26,.12),vec3(.16,.075,.03),smoothstep(.3,.7,fract(log(max(length(p.xz-vec2(-.12,.44)),.02)/.43)/.42*2.+atan(p.z-.44,p.x+.12)/3.14159))):vec3(.30,.25,.17)*(.8+.4*n2); shine=part>.5?.9:.7; wet=1.; }
   a=mix(a,pow(a,vec3(1.35))*.75,wet*.8*step(.5,uKind)); vec3 P=uAt.xyz+vec3(B*p.xy,p.z)*uSize, V=-rd, R=reflect(rd,N); float nl=max(dot(N,uSun),0.), ao=mix(.30,1.,smoothstep(0.,.35,p.z)); float g=mix(.22,.05,wet), fr=.028+.96*pow(1.-max(dot(N,V),0.),5.);
   vec3 col=a*(skylight(N)*ao+SUNLIGHT*nl*leaves(P.xy)*smoothstep(-.05,.2,N.z+.3)); col+=sky(vec3(R.xy,abs(R.z)+.02),g)*fr*mix(.35,1.,wet)*shine*mix(ao,1.,.4)+SUNLIGHT*pow(max(dot(N,normalize(V+uSun)),0.),mix(40.,500.,wet))*shine*mix(.12,1.,wet); if(uKind<.5) col+=sky(vec3(R.xy,abs(R.z)+.02),.3)*.012;
+  if(uKind>4.5) col+=a*(.41+smoothstep(.32,1.,dot(N,V))*.16)+vec3(.18,.215,.24)*pow(max(dot(N,normalize(V+uSun)),0.),10.);
   o=vec4(col,t*uSize); }`;
 
 // a falling drop, seen for the last moment before it lands. aDrop: where it lands, how big it is, when

@@ -386,7 +386,7 @@ html:not(.tall) .how {
 .line a {
   position: relative;
   width: 2.9rem;
-  height: 2.6rem;
+  height: max(44px, 2.6rem);
   color: transparent;
   font-size: 0.95rem;
   font-weight: 700;
@@ -670,31 +670,38 @@ html:not(.js) .ports li {
     align-items: center;
   }
 }
-.tall .next .apps {
-  --app-size: 4.5rem;
-  --app-dot: 1.1rem;
+.js .next .apps {
+  --app-size: var(--hit);
+  --app-dot: 1.19rem;
 }
 .tall .next .apps-nav {
-  margin: 0;
-  gap: 0.18rem;
+  justify-content: center;
+  gap: 0.2em;
+  margin: 0.4em -1.57em 0;
 }
 .tall .next .apps-nav button {
-  min-height: 72px;
-  min-width: 65px;
+  min-width: calc(var(--hit) * 0.9);
+  min-height: var(--hit);
 }
-.tall .shop .go {
-  margin-top: 0.28em;
+.tall .shop :is(.badge, button.over, button.plug),
+.tall .next h3 a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--hit);
 }
-.tall .shop :is(button.over, a),
-.tall .memory .all a,
-.tall .app .fall a {
+.tall .shop .badge {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.tall .memory .all a {
   display: inline-block;
-  min-height: 72px;
+  min-height: 77px;
   align-content: center;
 }
 .tall .app .fall:last-child {
   width: auto;
-  margin-top: 0;
 }
 .tall .memory .all {
   margin-top: 0.1em;
@@ -702,14 +709,149 @@ html:not(.js) .ports li {
 .tall .memory h2 {
   margin-bottom: 0.21em;
 }
-.tall .next p[data-featured] {
-  margin-top: 0;
+.tall .shop .go {
+  gap: 0.85em;
 }
-.tall .next button.plug {
-  min-height: 72px;
+.tall .shop button {
+  padding: 0.3em 0.58em;
 }
 .tall .outs a {
   display: inline-block;
   align-content: center;
   min-height: 2.7em;
+}
+.js .after:not(:empty) {
+  position: absolute;
+  bottom: calc(100% + 0.7em);
+  left: 0;
+  right: 0;
+  padding: 0.35em 0.64em;
+  border-radius: 0.34em;
+  line-height: 1.16;
+  color: #ffe397;
+  background: #08160ff2;
+}
+.tall .shop .go {
+  margin-top: 0.23em;
+}
+.tall .shop .lede {
+  line-height: 1.04;
+}
+.js .next .app {
+  color: #080d23;
+}
+.js.dim .next .app {
+  color: #fff;
+}
+.shop .badge {
+  color: inherit;
+  text-decoration: none;
+}
+.shop .badge h2,
+.js .next h3 a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.12em;
+}
+.shop .badge h2 {
+  text-decoration-color: #ff8e40;
+}
+.tall .shop > p:not(.after),
+.tall .app :is(.take, .fall) {
+  font-size: max(1em, var(--copy));
+}
+.js.tall :is(.shop, .next) {
+  line-height: 1.17;
+}
+.tall .shop h2 {
+  font-size: 1.68em;
+}
+.tall .app .take {
+  margin-top: 0;
+}
+.tall .app .fall {
+  margin-top: 0.22em;
+}
+.tall .next h3 {
+  font-size: 1.68em;
+  line-height: 1.09;
+}
+.js .shop .over,
+.js .shop .plug {
+  font-size: 1em;
+}
+html:not(.js) button.plug {
+  display: none;
+}
+@media (min-width: 40.01rem) {
+  .top a,
+  .top button {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+}
+.wide .next .apps-nav {
+  gap: 0.22em;
+  margin: 0.45em 0 0 -0.67em;
+}
+.wide .next .apps-nav button {
+  min-width: min(14%, var(--hit));
+  min-height: var(--hit);
+}
+.wide .shop :is(.over, .plug) {
+  min-height: var(--hit);
+  box-sizing: border-box;
+}
+.wide .shop .badge,
+.wide .next h3 a {
+  display: block;
+  min-height: var(--hit);
+  align-content: center;
+  width: fit-content;
+}
+.tall .shop .after:not(:empty) {
+  right: auto;
+  max-width: 72%;
+  font-size: 1.05em;
+}
+@media (max-height: 32.5rem) and (orientation: landscape) {
+  .wide .next .apps-nav {
+    gap: 0.72em;
+    flex-wrap: nowrap;
+    margin: 0.5em -2.12em 0;
+    background: #9cbbcbef;
+    padding-inline: 0.68em;
+    border-radius: 1.6em;
+  }
+  .wide .next .apps-nav > button {
+    min-width: 0;
+    width: auto;
+    flex: 1 1 0;
+  }
+  .wide .next .app .fall {
+    font-size: 1.21em;
+    line-height: 1.15;
+    width: auto;
+  }
+  .wide .next .app .take {
+    margin-top: 0;
+  }
+  .wide .next .app .fall {
+    margin-top: 0.12em;
+  }
+  .wide .shop {
+    translate: 0 -1.14em;
+  }
+  .wide .shop > p:not(.after, .go) {
+    font-size: 1.14em;
+    line-height: 1.1;
+  }
+  .wide .shop .go {
+    margin-top: 0.27em;
+  }
+  .wide .shop .go button {
+    font-size: 1.18em;
+  }
 }

@@ -17,9 +17,14 @@ export async function prepared(gl, programs) {
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   gl.flush();
   if (parallel) {
+    // Some drivers never report completion for a shader that failed to
+    // compile. In that case let the ordinary link checks report the error
+    // just as they do in browsers without the extension.
+    const deadline = performance.now() + 12000;
     const done = (p) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR);
     while (!pending.every(done)) {
       if (gl.isContextLost()) throw new Error('Lost WebGL context while preparing the scene');
+      if (performance.now() >= deadline) break;
       await new Promise(requestAnimationFrame);
     }
   }

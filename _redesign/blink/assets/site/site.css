@@ -745,6 +745,6 @@ html:not(.lit) .papers .all {
     line-height: 1.4;
   }
 }
-[data-other-app] .studio .say [data-boom] {
+html:not([data-showing-speller]) .studio .say [data-boom] {
   display: none;
 }

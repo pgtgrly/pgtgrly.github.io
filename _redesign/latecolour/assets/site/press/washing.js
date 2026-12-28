@@ -1,9 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The fourth stop: washing day, and the posts hung out to dry.
 import { ring, box } from './pen.js';
-import { clamp } from '../kit/shape.js';
-import { X } from './town.js';
-import { I } from './inks.js';
+import { lineAt } from './springs.js';
+import { X, I } from './inks.js';
 
 export function washing({
   things,
@@ -109,10 +108,6 @@ export function washing({
       b,
       y,
       sag,
-      at: (x) => {
-        const t = clamp((x - a) / (b - a));
-        return y - sag * 4 * t * (1 - t);
-      },
     };
   });
   plats.push([l3 - 13, l3 + 13, LINES[0] - (tall ? 0.1 : 0.3), 1]);
@@ -124,14 +119,14 @@ export function washing({
   };
   const sheet = (name, x, li, w, h, ink, em, stripe) => {
     const L = sets.lines[li],
-      y = L.at(x + w / 2),
+      y = lineAt(L, x + w / 2),
       t = things.add(x + w / 2, y, 1.02, { kind: 'sheet', w, h, soft: 0.8 });
     p.o = t.id;
     const y0 = y - h,
       edge = [],
       n = 8;
     for (let i = 0; i <= n; i++)
-      edge.push([x + (w * i) / n, L.at(x + (w * i) / n) - 0.02 - (i % 4 === 2 ? 0.06 : 0)]);
+      edge.push([x + (w * i) / n, lineAt(L, x + (w * i) / n) - 0.02 - (i % 4 === 2 ? 0.06 : 0)]);
     const bot = Array.from({ length: n + 1 }, (_, i) => [
         x + w * (1 - i / n) + (i === 0 ? 0.06 : i === n ? -0.05 : 0),
         y0 + 0.1 * Math.sin(i * 1.9 + x),
@@ -176,7 +171,7 @@ export function washing({
       ],
       0.03,
     );
-    for (const k of [0.06, 0.94]) peg(x + w * k, L.at(x + w * k));
+    for (const k of [0.06, 0.94]) peg(x + w * k, lineAt(L, x + w * k));
     p.o = 0;
     if (name)
       t.board = boards[name] = {
@@ -195,7 +190,7 @@ export function washing({
   };
   const cloth = (kind, x, li, c) => {
     const L = sets.lines[li],
-      y = L.at(x),
+      y = lineAt(L, x),
       t = things.add(x, y, 1.02, { kind: 'sheet', w: 1.6, h: 1.8, soft: 1 });
     p.o = t.id;
     const S = {
