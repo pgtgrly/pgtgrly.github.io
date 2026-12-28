@@ -324,3 +324,14 @@ body {
 .inner .year {
   color: #852720;
 }
+.paper {
+  --cover: url('/assets/site/marmara.svg');
+  --printed: #102c44;
+  --letter: 0.149;
+  --measure: 0.49;
+}
+.caption .app {
+  --pigment: #8f1531;
+  --ground: #fff4cf;
+  --stamp: 50% 50% 5%;
+}

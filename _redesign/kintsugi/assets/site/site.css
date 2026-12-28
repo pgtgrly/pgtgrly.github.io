@@ -220,7 +220,10 @@
   color: #ffdda1;
   font: inherit;
   font-size: 0.94em;
-  padding: 0.4em 1.1em;
+  /* Both lid labels share a line with the studio link on a small phone. */
+  inline-size: 8.25em;
+  max-width: 100%;
+  padding: 0.4em 0.58em;
   cursor: pointer;
 }
 .caption .apps {
@@ -359,6 +362,9 @@
   .caption .aside {
     --aside-size: 0.91rem;
   }
+  .box .actions {
+    column-gap: 0.76rem;
+  }
   .box .caption {
     padding-top: 1rem;
   }
@@ -433,4 +439,15 @@
 .front .caption > p.aside:has(> button[data-tap]) {
   --aside-gap: 0;
   margin-bottom: clamp(0.62rem, 1.9svh, 1.28rem);
+}
+.plate {
+  --cover: url('/assets/site/porcelain.svg');
+  --printed: #0e2b54;
+  --letter: 0.114;
+  --measure: 0.5;
+}
+.caption .app {
+  --pigment: #1c4677;
+  --ground: #ffefbe;
+  --stamp: 50%;
 }

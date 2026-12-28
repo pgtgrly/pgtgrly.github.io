@@ -189,3 +189,59 @@
     break-inside: avoid;
   }
 }
+/* A book with a drawn cover can show its real heading from the start.
+   Keep a slow-start notice near the edge of the picture, clear of the links. */
+.front [data-cover] .menu {
+  position: relative;
+}
+.front [data-cover] #first-view,
+.front [data-cover] #first-view .first-note {
+  top: 100%;
+}
+.front .app .imprint {
+  display: none;
+}
+@media screen {
+  html:not(.developing, .lit) .front header[data-cover] h1 {
+    --sheet: clamp(min(92vw, 10rem), min(97vw, 100svh - 15.6rem), 53rem);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    margin: 0;
+    min-height: var(--sheet);
+    border: 0;
+    background: var(--cover) center / var(--sheet) var(--sheet) no-repeat;
+    font-size: calc(var(--letter) * var(--sheet));
+    line-height: 1.1;
+    color: var(--printed);
+  }
+  html:not(.developing, .lit) .front header[data-cover] h1 span {
+    max-width: calc(var(--measure) * var(--sheet));
+  }
+  html:not(.developing, .lit) .front .app .imprint {
+    display: inline-block;
+    width: 1.19em;
+    height: 1.19em;
+    vertical-align: -0.21em;
+    margin-inline-end: 0.36em;
+    padding: 0.12em;
+    fill: var(--pigment);
+    background: var(--ground);
+    border: 1px solid currentColor;
+    border-radius: var(--stamp);
+  }
+}
+@media screen and (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+  html:not(.developing, .lit) .front header[data-cover] h1 {
+    --sheet: clamp(10rem, 100svh - 11rem, 22rem);
+  }
+}
+@media (forced-colors: active) {
+  html:not(.developing, .lit) .front header[data-cover] h1 {
+    background: none;
+    color: CanvasText;
+  }
+  .front .app .imprint {
+    fill: CanvasText;
+  }
+}
