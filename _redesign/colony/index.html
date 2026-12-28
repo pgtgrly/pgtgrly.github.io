@@ -24,7 +24,9 @@ layout: null
     <button type="button" data-detour aria-pressed="false">Visit five more colonies</button></div>
   </section>
   <section class="stop" data-stop="first" data-side="right" aria-labelledby="h-first">
-    <div class="label"><h2 id="h-first">Day one</h2><p class="aside look">A new queen digs a single room and closes the door behind her. She raises the first few workers alone.</p><p class="ant aside look">A nest grows downwards, so everything below here happened later.</p></div>
+    <div class="label"><h2 id="h-first">Day one</h2>
+      {% assign first_post = site.posts | last %}{% if first_post %}<p class="origin">{{ first_post.date | date: "%B %Y" }}<br><a href="{{ first_post.url }}">{{ first_post.title }}</a></p>{% endif %}
+      <p class="ant aside look">A new queen digs a single room and raises her first workers alone.</p></div>
   </section>
   <section class="stop extra" data-stop="nursery" data-side="left" aria-labelledby="h-nursery">
     <div class="label"><h2 id="h-nursery">The nursery</h2><p class="aside look">Eggs, grubs and pupae go in separate piles, and nurses keep sorting them. The big one is the queen. She laid everyone here.</p></div>

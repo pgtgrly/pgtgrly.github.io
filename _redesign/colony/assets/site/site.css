@@ -125,6 +125,7 @@
 }
 .label {
   position: sticky;
+  z-index: 1;
   top: calc(50svh - var(--h, 9rem));
   width: min(25rem, 100%);
   padding: 1.5rem 1.6rem 1.4rem;
@@ -327,7 +328,7 @@ html:not(.js) .ant {
   --band: clamp(12rem, 38vh, 22rem);
 }
 .inner.lost {
-  --band: 66vh;
+  --band: min(55svh, 34rem);
 }
 .inner .world {
   position: absolute;
@@ -373,18 +374,35 @@ html:not(.js) .ant {
 .inner h1 {
   letter-spacing: -0.02em;
 }
-.lit .index h1,
-.lit .lost h1 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+.lit :is(.index, .lost) h1 {
   clip-path: inset(50%);
-  white-space: nowrap;
 }
-.lit .index .meta,
-.lit .lost .meta {
-  margin-top: 0;
+/* Before the ants arrive, a printed procession. When the living
+   letters take over, the print takes the exact place of the heading.
+   The next line and all its links keep their reading positions. */
+.inner::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--band);
+  background:
+    url(./trail.svg) center 61% / min(80vw, 35rem) auto no-repeat,
+    radial-gradient(ellipse at center, #fff6dc, #e1c09a);
+  pointer-events: none;
+}
+.inner:is(.index, .lost) .mast-in {
+  position: relative;
+  padding-top: clamp(1.45rem, 3.8svh, 2rem);
+}
+.lit :is(.lost, .index) .mast-in::before {
+  content: '';
+  position: absolute;
+  top: clamp(1.45rem, 3.8svh, 2rem);
+  left: var(--gutter);
+  width: calc(100% - 2 * var(--gutter));
+  height: clamp(2.226rem, 5.724vw, 4.452rem);
+  background: url(./trail.svg) left center / contain no-repeat;
+  pointer-events: none;
 }
 .inner .posts li + li {
   border-top: 1px solid var(--line);
@@ -465,6 +483,9 @@ html:not(.js) .hero .hint {
     gap: 0.45rem;
   }
   .front .log {
+    max-width: calc(100vw - 2 * var(--gutter));
+    flex-wrap: wrap;
+    gap: 0.1rem 0.9rem;
     top: 0.65rem;
     bottom: auto;
   }
@@ -592,4 +613,17 @@ html:not(.js) [data-sugar] {
   [data-stop='forage'] .label p + p {
     margin-top: 0.45rem;
   }
+}
+/* The ordinary stop enters at 29% of its scroll distance. Preserve
+   room for the heading above long labels even on short screens. */
+@media (max-width: 48rem) {
+  .js .front .stop:is([data-stop='garden'], [data-stop='weave']) {
+    min-height: max(130svh, calc((var(--full, 20rem) + 4rem) / 0.71));
+  }
+  .front .log.covered {
+    visibility: hidden;
+  }
+}
+.origin a {
+  font-weight: 600;
 }

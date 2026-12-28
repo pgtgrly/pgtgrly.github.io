@@ -315,6 +315,7 @@ const fit = () => {
   look.size(W, H, Math.min(devicePixelRatio, phone ? 2 : 1.75));
   cam.aspect = W / H;
   measure();
+  watchLog();
 };
 const side = stops.map((s) => (s.dataset.side === 'left' ? 1 : s.dataset.side === 'right' ? -1 : 0));
 const pose = new Array(11).fill(0),
@@ -494,6 +495,36 @@ let last = 0,
 const log = document.querySelector('.log'),
   age = document.querySelector('[data-age]'),
   count = document.querySelector('[data-count]');
+// On narrow screens a label can pass behind the fixed count as it
+// leaves the page. Observe just that strip. No geometry reads in tick.
+let crossing,
+  boundary = -1;
+function watchLog() {
+  if (!log) return;
+  const edge =
+    matchMedia('(max-width: 48rem)').matches && log.offsetHeight
+      ? Math.max(0, innerHeight - Math.ceil(log.getBoundingClientRect().bottom) - 3)
+      : -1;
+  if (edge === boundary) return;
+  boundary = edge;
+  crossing?.disconnect();
+  log.classList.remove('covered');
+  if (edge < 0) return;
+  const inside = new Set();
+  crossing = new IntersectionObserver(
+    (entries) => {
+      if (edge !== boundary) return;
+      for (const item of entries) {
+        if (item.isIntersecting) inside.add(item.target);
+        else inside.delete(item.target);
+      }
+      log.classList.toggle('covered', inside.size > 0);
+    },
+    { rootMargin: '0px 0px -' + edge + 'px 0px' },
+  );
+  for (const label of document.querySelectorAll('.label, .hint')) crossing.observe(label);
+}
+if (log) new ResizeObserver(watchLog).observe(log);
 const AGES = [
   [0, 'Year five'],
   [1.72, 'Day one'],
