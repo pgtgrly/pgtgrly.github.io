@@ -29,7 +29,7 @@ import { STATE, NOW, mood } from './moods.js';
 import { VIEW, lean, aim } from './camera.js';
 import { eye, seen, gaze } from './gaze.js';
 import { curtains } from './curtains.js';
-import { bang, bangB, swap, boom } from './bang.js';
+import { resetTune, bang, bangB, swap, boom } from './bang.js';
 import { things } from './things.js';
 import { letters } from './letters.js';
 import { channel, company } from './crew/company.js';
@@ -45,7 +45,14 @@ plan.heard = () => {
     i = state.ring++ % 6;
   U.uRing.value[i].set(P.radio, P.shelf + 0.1, state.time, i);
 };
-apps.on(({ app, d }) => channel(app, d));
+export function tune(app = apps.app, d = 1) {
+  resetTune();
+  channel(app, d);
+  tr.clear();
+  state.tunedAt = state.time;
+  if (!state.live) tick(0);
+}
+apps.onFrame(({ app, d }) => tune(app, d));
 
 /* where the reader is */
 let pinned = pin || 0;
@@ -59,8 +66,11 @@ function measure() {
   for (const leaf of leaves) leaf.style.removeProperty('transform');
   cards = leaves.map((leaf) => {
     const b = leaf.getBoundingClientRect();
-    const extra = Math.max(0, Math.ceil(b.height - (bottom - top)));
-    const start = extra ? top - b.top : clamp(0, top - b.top, bottom - b.bottom);
+    // The shelf and Botch's screen stay in view when a short phone
+    // reaches the studio. Longer cards can still scroll to the last link.
+    const lip = leaf.classList.contains('four') && tall ? Math.max(top, 0.344 * innerHeight) : top;
+    const extra = Math.max(0, Math.ceil(b.height - (bottom - lip)));
+    const start = extra ? lip - b.top : clamp(0, lip - b.top, bottom - b.bottom);
     return { start, extra };
   });
   acts.forEach((a, i) => a.style.setProperty('--extra', cards[i].extra + 'px'));
@@ -197,6 +207,7 @@ addEventListener('focusin', (e) => {
   const target = e.target.getBoundingClientRect();
   const card = cards[i],
     top = l.getBoundingClientRect().top;
+  if (Math.abs(state.u - i) < 0.15 && target.top > 84 && target.bottom < innerHeight - 66) return;
   const inside = target.top - top + target.height / 2;
   const offset = clamp(inside - innerHeight / 2, 0, card?.extra || 0);
   scrollTo({ top: state.tops[i] + offset, behavior: 'instant' });
