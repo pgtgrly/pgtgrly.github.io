@@ -136,6 +136,14 @@ html:has(> .front) {
 html:not(.lit, .developing) .live {
   display: none;
 }
+/* The first frame occupies one screen. Keep the following section clear of it
+   even when the visitor starts reading before the illustrations arrive. */
+@media screen {
+  html.js:not(.lit, .developing) .front > header.stop {
+    min-height: 100svh;
+    align-content: center;
+  }
+}
 .stop {
   position: relative;
   isolation: isolate;
@@ -280,7 +288,7 @@ footer.stop {
   border: 1px solid #adfff6;
   border-radius: 58% 54% 43% 40%/68% 63% 42% 38%;
   padding: 0.37em 0.87em 0.24em;
-  min-width: 9.88em;
+  min-width: 10.24em;
   box-shadow:
     inset 0 2px 1px #fffac6cc,
     inset 0 -0.18em #218c95ad,
@@ -437,11 +445,23 @@ footer.stop {
   position: absolute;
   z-index: -1;
   inset: -29% -20%;
-  background: radial-gradient(ellipse, #03223be0 0 40%, #03223b98 54%, transparent 71%);
+  background: radial-gradient(ellipse closest-side, #03223be0 0 57%, #03223b98 76%, transparent);
+}
+/* At the lip of the reef, sunlight returns just behind the final link. */
+:is(.lit, .developing) .garden .copy > a {
+  position: relative;
+}
+:is(.lit, .developing) .garden .copy > a::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -2.5rem -3.5rem -1.8rem;
+  background: radial-gradient(ellipse closest-side, #03223be3 0 37%, #03223b9c 61%, transparent);
 }
 :is(.lit, .developing) .bio::before {
   inset: -50% -18% -132%;
-  background: radial-gradient(ellipse, #02273de0 0 36%, transparent 71%);
+  background: radial-gradient(ellipse closest-side, #02273de0 0 51%, transparent);
 }
 @media (min-width: 47rem) and (max-width: 60rem) {
   .front {
@@ -522,7 +542,7 @@ footer.stop {
   }
   :is(.lit, .developing) .bed .copy::before {
     inset: -14% -40%;
-    background: radial-gradient(ellipse, #031e35f2 0 42%, #03213fb3 55%, transparent 73%);
+    background: radial-gradient(ellipse closest-side, #031e35f2 0 59%, #03213fb3 78%, transparent);
   }
   .front h2 {
     font-size: clamp(2.52rem, 9.6vw, 4.1rem);
@@ -636,7 +656,7 @@ footer.stop {
     gap: 0 0.64rem;
   }
   .studio .actions [data-shell] {
-    min-width: 9.3em;
+    min-width: 9.82em;
     padding-inline: 0.56em;
     font-size: 0.925em;
     gap: 0.38em;
@@ -703,7 +723,9 @@ footer.stop {
     padding-bottom: 1.6rem;
   }
 }
-@media (max-width: 342px), (min-width: 560px) and (max-height: 544px) {
+@media (max-width: 342px),
+  (max-width: 375px) and (max-height: 624px),
+  (min-width: 560px) and (max-height: 544px) {
   .one-by-one .app {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, auto);
@@ -769,13 +791,17 @@ footer.stop {
     height: 78svh;
     min-height: 0;
   }
+  /* Leave the wash room to fade before the top of the last screen. */
+  :is(.lit, .developing) .open .copy::before {
+    top: -1.24rem;
+  }
   :is(.lit, .developing) .bed .copy::before {
     inset: -19% -14%;
-    background: radial-gradient(ellipse, #03223bf0 0 47%, #03223ba6 59%, transparent 71%);
+    background: radial-gradient(ellipse closest-side, #03223bf0 0 66%, #03223ba6 83%, transparent);
   }
   :is(.lit, .developing) .bio::before {
     inset: -51% -4% -128%;
-    background: radial-gradient(ellipse, #02273df0 0 40%, transparent 71%);
+    background: radial-gradient(ellipse closest-side, #02273df0 0 57%, transparent);
   }
   .studio {
     font-size: 1.025rem;
@@ -792,7 +818,7 @@ footer.stop {
     justify-content: center;
   }
   .studio [data-shell] {
-    min-width: 9.54em;
+    min-width: 9.98em;
     gap: 0.42em;
     padding-inline: 0.67em;
   }
