@@ -311,8 +311,7 @@ export function hatching() {
         );
       }
     });
-  const g = sheet(N, N),
-    im = g.createImageData(N, N),
+  const im = A.createImageData(N, N),
     n = Array.from({ length: 3 }, (_, o) => {
       const s = 16 << (o * 2),
         v = Array.from({ length: s * s }, r);
@@ -327,7 +326,11 @@ export function hatching() {
         return mix(mix(q(i, j), q(i + 1, j), f), mix(q(i, j + 1), q(i + 1, j + 1), f), h);
       };
     }),
-    [pa, pb, pc] = [A, B, C].map((x) => x.getImageData(0, 0, N, N).data);
+    [pa, pb, pc] = [A, B, C].map((x) => {
+      const pixels = x.getImageData(0, 0, N, N).data;
+      x.canvas.width = 0;
+      return pixels;
+    });
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
       const i = (y * N + x) * 4;
@@ -362,8 +365,10 @@ export class Patch {
     this.k = k;
     const w = Math.max(...rects.map((r) => r[2] - r[0])) * k,
       h = Math.max(...rects.map((r) => r[3] - r[1])) * k;
-    Object.assign(this.x.canvas, { width: Math.round(w), height: Math.round(h) * 2 });
+    const c = this.x.canvas;
     this.half = Math.round(h);
+    if (c.width !== Math.round(w)) c.width = Math.round(w);
+    if (c.height !== this.half * 2) c.height = this.half * 2;
   }
   // draw picture n; f gets a pen measured in squares, from its own top left corner
   put(n, f) {

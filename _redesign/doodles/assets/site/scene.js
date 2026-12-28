@@ -10,7 +10,7 @@ import { LIST, Page, Patch, hatching, block, bomb, bang, tile, margin } from './
 import { pens, portrait, eyes, nose, mouth, tip } from './doodles/cat.js';
 import { nameLines } from './kit/strokes.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
-import { before, cast, tiles } from './words.js';
+import { speller, before, cast, tiles } from './speller.js';
 
 const root = document.documentElement,
   $ = (s) => document.querySelector(s),
@@ -47,6 +47,7 @@ let W = 0,
   cat,
   soon = 0,
   total = null,
+  counted,
   away = null,
   cam = [0, 0, 100],
   calmed = [],
@@ -54,7 +55,15 @@ let W = 0,
 const pulse = { x: -9999, y: -9999, on: 0, time: -9 },
   boom = { t: -1, x: 0, y: 0, cats: 0, tiles: before.length, spark: 0, drawn: '' },
   pick = { x: -9, y: -9, on: 0, hop: 0, t: 0 };
-const guest = () => (apps.app && (apps.at || !tiles.length) ? apps.app : null);
+// An empty page gets its own pen nib. The ink can still change.
+const nib = {
+  motion: 'pour',
+  mark:
+    'M8 89L23 40 61 24 76 39 60 77 11 92 37 62A10 10 0 1 0 34 59Z' +
+    'M61 16L69 8 92 31 84 39Z' +
+    'M73 7Q94 -2 93 27Z',
+};
+const guest = () => (!apps.app ? nib : apps.app === speller ? null : apps.app);
 const ink = { pen: 0, start: -10, dir: 1, fit: 1 };
 const toons = ['robot', 'robot dog'].map((n) => LIST.findIndex((d) => d.name === n));
 function change(d, cycle = false) {
@@ -64,7 +73,6 @@ function change(d, cycle = false) {
   ink.pen = cycle ? (ink.pen + 1) % 3 : ({ attract: 0, orbit: 1, pour: 2 }[app?.motion] ?? apps.at % 3);
   Object.assign(boom, { t: -1, cats: 0, tiles: before.length, spark: 0 });
   const button = $('[data-light]');
-  button.hidden = !apps.app;
   button.textContent = app ? 'Change the ink' : 'Light the fuse';
   if (!patch) return;
   rub(0.35, 1700, 0.4);
@@ -135,7 +143,9 @@ function shape() {
     sh = (s * H) / W,
     sb = slim
       ? [B[0] - 27, B[1] - sh / 2 + 1, 54, 55]
-      : [B[0] - s * 0.5, B[1] - sh / 2 + 0.6, s * 0.65, sh * 0.98],
+      : // With the phone on its side the words occupy almost half
+        // the paper. Keep both spectators beside the drawing.
+        [B[0] - s * 0.5, B[1] - sh / 2 + 0.6, s * (W <= 1000 && H <= 550 ? 0.5 : 0.65), sh * 0.98],
     r = (b) => [Math.floor(b[0]), Math.floor(b[1]), Math.ceil(b[0] + b[2]), Math.ceil(b[1] + b[3])];
   const rects = [r(nb), r(sb)],
     key = rects.flat().join() + SW + SH;
@@ -152,11 +162,16 @@ function shape() {
       [Math.max(n, s) * 0.6, Math.max(h, sh) * 0.6].map((v, i) => Math.min(v, i ? 178 : 176)),
       !slim,
     );
-    total = null;
-    count().then((c) => {
-      total = c;
-      tell();
-    });
+    const size = SW + ':' + SH;
+    if (size !== counted) {
+      counted = size;
+      total = null;
+      count().then((c) => {
+        if (!c || size !== counted) return;
+        total = c;
+        tell();
+      });
+    }
   }
 }
 const tell = () => {
@@ -200,7 +215,6 @@ function pictures(all) {
       const size = Math.min(w, h) * 0.93;
       return margin(x, guest(), w * 0.46, h * 0.424, size, ink.pen);
     }
-    if (!apps.app) return;
     bomb(x, slim ? w * 0.5 : w * 0.43, B / 2, B, { spark: boom.spark, gone: boom.t > 1 && boom.t < 5 });
     const few = Math.min(1, 5 / Math.max(1, tiles.length)), // five at full size, or more of them smaller
       z = T * few,
@@ -735,11 +749,11 @@ document.addEventListener('focusin', (e) => {
   }
 });
 $('[data-light]').onclick = () => {
-  if (!patch || !apps.app) return;
+  if (!patch) return;
   const page = apps.app;
   if (guest()) {
     requestAnimationFrame(() => {
-      if (guest() === page) change(1, true);
+      if (apps.app === page) change(1, true);
     });
     return;
   }
