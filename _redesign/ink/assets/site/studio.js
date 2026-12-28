@@ -1,11 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The studio's sheet: its bomb in the night, and on the snow below it whatever app is on show. The featured one has its letters
+// The studio's sheet: its bomb in the night, and on the snow below it whatever app is on show. The word game has its letters
 // there, each on a tile of its own; any other has its picture, painted large. Botch and Fetch look after both, and when the
 // visitor waits for the longer word, Fetch writes the end of it with a wet tail.
 //
 // The words of the app are painted here too, on top of the sheet, so that they alone can come off the paper and be written anew.
 import { apps } from './apps.js';
-import { cast, guest, list, mixed, tiles } from './words.js';
+import { cast, game, guest, list, mixed, tiles } from './speller.js';
 import { loops } from './marks.js';
 import { botch, fetch, glance, tailTip } from './crew.js';
 import { GOLD, PINE, Sheet, TAU, clamp, ink, mix, span } from './paint.js';
@@ -16,8 +16,7 @@ import { runs, write } from './writing.js';
 
 const TILE = ink('#8fd0ee'),
   LETTER = ink('#16244f', 1.1);
-const LEAVE = 0.95, // seconds that an app's words float before the next are written
-  WRITE = 1.1; // and how long the writing takes
+const WRITE = 0.32; // let the brush finish the picture while the caption is already on the page
 const LEAD = 0.75, // Fetch: seconds to the first letter, between letters, after the last, and home
   EACH = 0.42,
   REST = 0.3,
@@ -28,13 +27,16 @@ const early = tiles.filter((tile) => !tile.late).length,
 
 export function makeStudio(water, picture, noise) {
   const letters = { open: false, since: 99, gold: 0, jumble: 0 }, // since: seconds since Fetch was asked
-    turn = { at: 0, since: 99 }, // the app on show, and for how long
+    turn = { at: apps.at, since: 99 }, // the app on show, and for how long
     walk = { botch: null, fetch: null, dir: -1 }, // where the two are, as parts of the width
     kept = new Map(); // written words, by app and ink
   let fuse = 0,
     cheer = 0;
   const say = (text) => ($('.s-studio [role=status]').textContent = text);
-  const spelling = () => turn.at === 0 && tiles.length > 0;
+  const spelling = () => list[turn.at] === game && tiles.length > 0;
+  const tune = () =>
+    $('.s-studio [data-do="bomb"]')?.toggleAttribute('data-pattern', !!list.length && !spelling());
+  tune();
 
   // ---- where things are
   const layout = () => {
@@ -46,12 +48,16 @@ export function makeStudio(water, picture, noise) {
     return {
       s,
       tile: (i) => [middle + (i - (tiles.length - 1) / 2) * s * 1.06, row + Math.sin(i * 2.1) * s * 0.05],
-      bomb: tall ? [W * 0.79, H * 0.364, Math.min(W * 0.145, H * 0.072)] : [W * 0.775, H * 0.3, H * 0.208],
-      picture: tall ? [W * 0.47, H * 0.845, Math.min(W * 0.44, H * 0.2)] : [middle, H * 0.745, H * 0.33],
+      bomb: tall
+        ? [W * 0.79, H * 0.364, Math.min(W * 0.145, H * 0.072)]
+        : [W * 0.775, H * 0.3, Math.min(W * 0.153, H * 0.208)],
+      picture: tall
+        ? [W * 0.47, H * 0.845, Math.min(W * 0.44, H * 0.2)]
+        : [W * 0.715, H * 0.745, Math.min(W * 0.207, H * 0.33)],
       floor: H * (tall ? 0.955 : 0.965),
-      crew: H * (tall ? 0.106 : 0.212),
+      crew: tall ? Math.min(H * 0.106, W * 0.243) : Math.min(H * 0.212, W * 0.13),
       // with the letters they stand below them, with a picture on either side of it
-      home: spelling() ? (tall ? [0.24, 0.72] : [0.565, 0.84]) : tall ? [0.15, 0.81] : [0.53, 0.915],
+      home: spelling() ? (tall ? [0.24, 0.72] : [0.565, 0.84]) : tall ? [0.15, 0.81] : [0.519, 0.904],
       guest: tall ? [W * 0.88, H * 0.5, H * 0.062] : [W * 0.545, H * 0.578, H * 0.1],
     };
   };
@@ -70,48 +76,78 @@ export function makeStudio(water, picture, noise) {
       for (let k = 1; k > 0.7 && e.getBoundingClientRect().bottom > max;)
         e.style.fontSize = Math.max(14.6, size * (k -= 0.03)) + 'px';
     }
+    for (const { sheet, set, mark } of kept.values()) {
+      sheet.release(water.gl);
+      mark?.release(water.gl);
+      for (const [cv] of set) cv.width = cv.height = 0;
+    }
     kept.clear();
+    if (water.kept) water.kept.canvas = null;
   };
 
   // ---- the words of the app on show, and its picture. Both are painted in the order a hand would, and then kept
   const cards = $$('.snow .app'),
-    extra = $$('.snow [data-featured]');
-  const isApps = (run) => run.closest('.snow .app, .snow [data-featured]');
+    extra = $$('.snow [data-speller]');
+  const isApps = (run) => run.closest('.snow .app, .snow [data-speller]');
   const script = (i, mood) => {
     const key = `${i}/${mood}`;
     if (!kept.has(key)) {
-      for (const old of kept.keys()) if (kept.size > 1) kept.delete(old);
-      const own = [cards[i], ...(i === 0 ? extra : [])].filter(Boolean).flatMap(runs),
-        sheet = new Sheet(),
+      let spare;
+      if (kept.size >= 2) {
+        const first = kept.keys().next().value;
+        spare = kept.get(first);
+        kept.delete(first);
+        if (water.kept && spare.set.some(([cv]) => cv === water.kept.canvas)) water.kept.canvas = null;
+      }
+      const own = [cards[i], ...(list[i] === game ? extra : [])].filter(Boolean).flatMap(runs),
+        sheet = spare?.sheet.clear() ?? new Sheet(),
         was = page.mood;
       page.mood = mood;
-      const set = own.length ? write(own, sheet, sheet, picture()) : [];
+      const recycle = spare?.set.map(([cv]) => cv) ?? [];
+      const set = own.length ? write(own, sheet, sheet, picture(), recycle) : [];
+      for (const cv of recycle) cv.width = cv.height = 0;
       page.mood = was;
-      kept.set(key, { sheet, set, mark: i || !tiles.length ? paintMark(list[i], i, MOODS[mood]) : null });
+      const mark = list[i] && list[i] !== game ? paintMark(list[i], i, MOODS[mood], spare?.mark) : null;
+      if (!mark) spare?.mark?.release(water.gl);
+      kept.set(key, { sheet, set, mark });
     }
     return kept.get(key);
   };
   // flat pulls of the brush, row by row, wherever the picture is solid. Then a dry line round it
-  function paintMark(what, i, M) {
-    const S = new Sheet();
+  function paintMark(what, i, M, reuse) {
+    const S = reuse?.clear() ?? new Sheet();
     if (!what) return S;
     const [cx, cy, size] = layout().picture,
       outline = loops(what, 1.5),
-      rows = 13,
+      rows = 22,
       h = 1 / rows,
-      c = [M.ACC, M.SEA, PINE][i % 3];
+      c = what.motion === 'attract' ? M.ACC : what.motion === 'pour' ? M.SEA : PINE;
+    // A constellation of untouched paper above. The same drawing settles
+    // into the snow below, one broad pull of the brush after another.
+    const [mx, my, mr] = layout().bomb;
+    for (const stroke of outline) {
+      const line = [...stroke, stroke[0]].map(([a, b], j) => [
+        mx + a * mr * 1.9,
+        my - b * mr * 1.9,
+        0.72 + 0.22 * Math.sin(j * 0.16),
+      ]);
+      S.stroke(line, { w: mr * 0.095, resist: 1, k: 1, dry: 0.26, at: 0, take: 0.17 });
+      for (let j = 0; j < line.length; j += 9)
+        P.disc(S, line[j][0], line[j][1], mr * 0.057, { resist: 1, k: 0.96, at: 0, take: 0.18 });
+    }
     let at = 0;
+    const cuts = [];
     for (let r = 0; r < rows; r++) {
-      const y = 0.5 - (r + 0.5) * h,
-        cuts = outline
-          .flatMap((loop) =>
-            loop.map((a, j) => {
-              const b = loop[(j + 1) % loop.length];
-              return a[1] > y === b[1] > y ? null : a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
-            }),
-          )
-          .filter((x) => x !== null)
-          .sort((a, b) => a - b);
+      const y = 0.5 - (r + 0.5) * h;
+      cuts.length = 0;
+      for (const loop of outline) {
+        let a = loop[loop.length - 1];
+        for (const b of loop) {
+          if (a[1] > y !== b[1] > y) cuts.push(a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1]));
+          a = b;
+        }
+      }
+      cuts.sort((a, b) => a - b);
       for (let j = 0; j + 1 < cuts.length; j += 2) {
         const inset = Math.min(h * 0.45, (cuts[j + 1] - cuts[j]) * 0.3),
           [a, b] = [cuts[j] + inset, cuts[j + 1] - inset],
@@ -273,13 +309,51 @@ export function makeStudio(water, picture, noise) {
   // the sparks of a fuse that has been lit
   const drawFuse = (S, e) => {
     const [x, y, r] = layout().bomb;
-    P.bomb(S, x, y, r, { t: fuse > 0 ? fuse : 0, at: -9 });
+    if (spelling() || !list.length) P.bomb(S, x, y, r, { t: fuse > 0 ? fuse : 0, at: -9 });
+    else {
+      const role = list[turn.at]?.motion,
+        beat = Math.min(1, turn.since / 0.4);
+      for (let i = 0; i < 9; i++) {
+        const k = (e.t * 0.45 + i / 9) % 1,
+          a = TAU * k,
+          side = i % 2 ? 1 : -1;
+        const ray =
+            role === 'attract'
+              ? side * (1.16 - 0.75 * k)
+              : role === 'pour'
+                ? side * 0.94
+                : Math.cos(a) * 0.99,
+          rise =
+            role === 'attract'
+              ? -0.41 - 0.48 * Math.sin(k * 2.9)
+              : role === 'pour'
+                ? 1.7 * k - 0.85
+                : Math.sin(a) * 0.99;
+        P.disc(
+          S,
+          x + ray * r,
+          y + rise * r,
+          Math.max(1.2, r * 0.046 * (1.35 - beat * 0.35) * (0.85 + 0.52 * Math.sin(Math.PI * k))),
+          {
+            k: 0.84,
+            soft: 0.06,
+            resist: 1,
+            at: -9,
+            take: 0,
+          },
+        );
+      }
+    }
     if (fuse <= 0) return;
+    const flare = spelling() || !list.length;
     for (let i = 0; i < 22; i++) {
       const die = rng(i * 13 + Math.floor(e.t * 22)),
         a = die() * TAU,
         l = r * (0.1 + 0.34 * die()),
-        [X, Y] = [x + r * 0.476, y - r * 0.524];
+        wind = (TAU * i) / 22 + fuse * 0.97,
+        far = r * (0.5 + 0.42 * Math.cos(fuse * 3.5)),
+        X = flare ? x + r * 0.476 : x + far * Math.cos(wind),
+        Y = flare ? y - r * 0.524 : y + far * Math.sin(wind);
       S.stroke(
         [
           [X + Math.cos(a) * l * 0.5, Y + Math.sin(a) * l * 0.5, 0.2],
@@ -323,7 +397,7 @@ export function makeStudio(water, picture, noise) {
     },
     live(S, e) {
       drawFuse(S, e);
-      const come = page.still ? 1 : clamp((turn.since - LEAVE) / WRITE);
+      const come = page.still ? 1 : clamp(turn.since / WRITE);
       if (spelling()) drawLetters(S, e, smooth(0, 0.5, come));
       if (guest && spelling()) {
         const [x, y, s] = layout().guest,
@@ -335,14 +409,18 @@ export function makeStudio(water, picture, noise) {
       }
       drawCrew(S, e);
       const { sheet: strokes, set, mark } = script(turn.at, e.m);
-      strokes.T = strokes.t * smooth(0, 0.85, come) + (come >= 1 ? 1e6 : 0);
-      if (mark) mark.T = mark.t * come + (come >= 1 ? 1e6 : 0);
-      return { sheets: mark ? [S, mark, strokes] : [S, strokes], set, soak: smooth(0.25, 1, come) };
+      strokes.T = 1e6;
+      if (mark) mark.T = come >= 1 ? 1e6 : mark.t * (0.16 + 0.84 * come);
+      return { sheets: mark ? [S, mark, strokes] : [S, strokes], set, soak: 1 };
     },
   };
 
   // ---- time
   const advance = (dt, here) => {
+    if (direction) {
+      if (turn.at !== apps.at) select(direction);
+      direction = 0;
+    }
     turn.since += dt;
     cheer = Math.max(0, cheer - dt);
     const before = letters.since;
@@ -367,31 +445,38 @@ export function makeStudio(water, picture, noise) {
     }
   };
 
-  // ---- another app: the words and the picture come off the paper, and drift away on what is left of the water
-  apps.words = async () => {}; // nothing to do on the page itself: its text is there, unseen
+  // Pull the water towards the new picture without lifting the words.
+  apps.words = () => {};
+  // The writing itself is painted. Make the final choice part of
+  // the very next sheet, even if a previous wash is already queued.
+  let direction = 0;
   apps.on(({ d }) => {
-    if (!page.still) {
-      const { sheet: strokes, set, mark } = script(turn.at, page.mood),
-        { W, H, tall } = page;
-      water.loosen([strokes, ...(mark ? [mark] : [])], set);
-      if (spelling()) {
-        const S = new Sheet();
-        drawLetters(S, { t: page.time, M: MOODS[page.mood] }, 1);
-        water.loosen([S], []);
-      }
-      for (let i = 0; i < 7; i++)
+    direction = d;
+    studio.request?.();
+  });
+  const select = (d) => {
+    fuse = 0;
+    Object.assign(letters, { open: false, since: 99, gold: 0, jumble: 0 });
+    say('');
+    if (!page.still && $('.s-studio').classList.contains('here')) {
+      const [x, y, size] = layout().picture;
+      for (let i = 0; i < 5; i++) {
+        const a = (TAU * i) / 5;
         water.poke(
-          W * (0.08 + 0.13 * i),
-          H * (tall ? 0.68 : 0.74 + 0.06 * Math.sin(i * 2)),
-          d * W * 0.3,
-          H * (i % 2 ? 0.12 : -0.05),
-          H * 0.12,
+          x + size * 0.45 * Math.cos(a),
+          y + size * 0.36 * Math.sin(a),
+          d * size * 0.68 * Math.sin(a),
+          -d * size * 0.37 * Math.cos(a),
+          size * 0.32,
         );
+      }
     }
     turn.at = apps.at;
+    tune();
     turn.since = page.still ? 99 : 0;
     cheer = 1.4;
-  });
+    studio.changed?.();
+  };
 
   const act = {
     bomb() {
@@ -422,25 +507,37 @@ export function makeStudio(water, picture, noise) {
       noise('bark');
     },
   };
-  // a press on one of the two
+  // A tap in the sky lights the chosen drawing. One in the snow sets the ink running.
   sheet.touch = (x, y) => {
     const { crew, floor } = layout(),
       on = (who) =>
         Math.abs(x - walk[who] * page.W) < crew * 0.45 && y > floor - crew * 1.15 && y < floor + 20,
       who = on('botch') ? 'botch' : on('fetch') ? 'fetch' : '';
-    if (!who) return false;
+    if (!who) {
+      const {
+        bomb: [bx, by, r],
+        picture: [px, py, size],
+      } = layout();
+      if (Math.hypot(x - bx, y - by) < r * 1.04) {
+        if (!fuse) noise(spelling() || !list.length ? 'burst' : 'wash');
+        act.bomb();
+      } else if (!spelling() && list.length && Math.hypot(x - px, y - py) < size * 0.5) {
+        water.ring(x, y, 0.85);
+        water.drop(x, y, size * 0.072, GOLD, 0.8, 0.7);
+        noise('dip');
+      } else return false;
+    }
     cheer = 1.6;
-    noise(who === 'botch' ? 'hello' : 'bark');
+    if (who) noise(who === 'botch' ? 'hello' : 'bark');
     return true;
   };
-  return {
+  const studio = {
     sheet,
     snug,
     advance,
     act,
-    // what has come off the paper must be gone before anything else can be read there
     get rinse() {
-      return 5 * smooth(0.4, LEAVE, turn.since) * (1 - smooth(LEAVE + 1, LEAVE + 2.5, turn.since));
+      return 5 * (1 - smooth(0.22, 0.65, turn.since));
     },
     get bomb() {
       return layout().bomb;
@@ -464,4 +561,5 @@ export function makeStudio(water, picture, noise) {
         : '';
     },
   };
+  return studio;
 }

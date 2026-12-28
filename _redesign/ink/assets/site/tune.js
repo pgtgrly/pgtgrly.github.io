@@ -69,7 +69,8 @@ export const plan = {
   }),
   // what the visitor does, and the noise it makes (see sound/along.js)
   on: {
-    '[data-do="bomb"]': 'burst',
+    '[data-do="bomb"][data-pattern]': 'wash',
+    '[data-do="bomb"]:not([data-pattern])': 'burst',
     '[data-do="now"]': 'stamp',
     scene: 'drop',
     stop: 'wash',
