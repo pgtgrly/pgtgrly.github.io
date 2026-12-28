@@ -33,13 +33,10 @@ export const px=(v)=>v/S.U;
 
 let renderer=null;
 try{
-if(!document.createElement('canvas').getContext('webgl2'))throw 0;
-renderer=new T.WebGLRenderer({
-canvas:cv,
-antialias:true,
-alpha:true,
-powerPreference:'high-performance',
-});
+const options={antialias:true,alpha:true,powerPreference:'high-performance'};
+const context=cv.getContext('webgl2',options);
+if(!context)throw 0;
+renderer=new T.WebGLRenderer({canvas:cv,context,...options});
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.02;
 renderer.shadowMap.enabled=true;

@@ -1,10 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whenIdle,whileVisible}from'/remix/parts/visible.js';
 import{sheets,fonts,wipe}from'./leaves.js';
 import{state}from'./state.js';
 import{look,lamps,wob,w,scene,cam,tight}from'./lamp.js';
 import{fit}from'./view.js';
-import{band,q,root,still}from'./page.js';
+import{band,canvas,q,root,still}from'./page.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import{ease,tick}from'./turning.js';
 import{hands,run}from'./hands.js';
@@ -32,13 +33,13 @@ const change=()=>{
 reprint();
 if(still||state.pin!=null){
 wipe.value=1;
-later(40);
+later(still?2:9);
 }
 };
-apps.words=async(old)=>{
-change();
-old.removeAttribute('data-going');
-};
+
+
+apps.words=(old)=>old.removeAttribute('data-going');
+apps.onFrame(change);
 w.sound=(what,o)=>sound.play(what,o);
 state.last=0;
 state.slow=0;
@@ -76,7 +77,6 @@ adapt(raw);
 hands(dt);
 tick(dt);
 }
-requestAnimationFrame(frame);
 };
 state.queued=0;
 export const later=(n=2)=>{
@@ -92,13 +92,14 @@ if(state.pin!=null){
 state.open=1;
 for(let i=0;i<N;i++)build(i);
 state.pos=state.pin;
+if(!band)scrollTo({top:step(state.pin),behavior:'instant'});
 const pre=+(q.get('pull')??0);
 run(+(q.get('warm')||40));
 root.classList.add('lit');
 window.world={run,w,pops,bang:()=>pops[1].bang()};
 window.photograph=(u,n=20)=>{
 state.pin=state.pos=u;
-scrollTo({top:u*step(),behavior:'instant'});
+scrollTo({top:step(u),behavior:'instant'});
 if(pops[Math.round(u)]?.finish)pops[Math.round(u)].finish();
 run(n);
 return[look.tris,look.calls];
@@ -118,6 +119,7 @@ if(still){
 run(band?6:24);
 root.classList.add('lit');
 window.world={run};
+if(!band)
 addEventListener(
 'scroll',
 ()=>{
@@ -136,16 +138,24 @@ run(first?24:1);
 tick(0.016);
 root.classList.add('lit');
 state.last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+target:band?canvas:null,
+resume(time){
+state.last=time;
+},
+});
 window.world={run};
 }
 const rest=(i)=>{
 if(i>=N)return;
-(window.requestIdleCallback||((f)=>setTimeout(f,30)))(()=>{
+whenIdle(
+()=>{
 build(i);
 if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))look.warm(scene,cam);
 rest(i+1);
-});
+},
+{fallback:30},
+);
 };
 if(!band)setTimeout(()=>rest(1),still?50:1900);
 };

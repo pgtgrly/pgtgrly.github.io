@@ -151,6 +151,7 @@ strike(p){
 strike(this,p);
 }
 light(){
+if(this.bomb.away)return ripple(this);
 light(this);
 }
 bang(){
@@ -186,8 +187,8 @@ birds(this,t,view);
 sea(this,t,dt,near);
 machines(this,dt,t,near);
 if(near(S.bomb[0],S.bomb[2],1.5)){
-works(this,dt,t);
 crest(this,dt,t);
+works(this,dt,t);
 this.duo.tick(dt,t);
 }
 fly(this,dt,t,view);

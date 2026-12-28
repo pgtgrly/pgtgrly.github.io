@@ -288,6 +288,10 @@ from(x+u,y+v-big,x+u,y+v+big,power);
 };
 
 return{
+rest(){
+stage.drop(now,old);
+now=old=null;
+},
 size(view){
 const[w,h]=[Math.round(view.W*stage.dpr),Math.round(view.H*stage.dpr)];
 stage.drop(now,old);

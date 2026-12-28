@@ -37,6 +37,7 @@ says.say(g,'pop',INK.gold,5);
 w.noise('block');
 },
 mark:(g)=>{
+w.hill.press();
 says.say(g,'ding',INK.gold,6);
 w.noise('letter');
 },

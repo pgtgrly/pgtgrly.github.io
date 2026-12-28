@@ -130,10 +130,10 @@ background: ButtonFace;
 }
 }
 
+
 .js main > section .apps-nav,
 .js main > section .aside.aside.aside::before {
 opacity: 0;
-transition: opacity 0.5s;
 }
 .js main > section.here .apps-nav,
 .js main > section.here .aside.aside.aside::before {
@@ -674,4 +674,24 @@ gap: 0.8rem;
 font-size: 0.8em;
 white-space: nowrap;
 }
+}
+
+.js main > section:not(.here) :is(.apps-nav, .apps-nav button) {
+pointer-events: none;
+}
+
+.app h3 .impression {
+display: none;
+}
+html:not(.js) .app h3:has(.impression) {
+display: flex;
+gap: 0.38em;
+align-items: center;
+}
+html:not(.js) .app h3 .impression {
+display: block;
+flex: none;
+width: 1.8em;
+height: 1.8em;
+transform: rotate(-10deg);
 }

@@ -108,6 +108,10 @@ for(let i=0;i<LEVELS;i++){
 gl.viewport(i*aw,0,aw,ah);
 shine(inAir,(i+0.15)*STOREY);
 }
+
+
+for(const t of heights)t.drop();
+for(const p of[high,onFloor,inAir,above,melt])gl.deleteProgram(p);
 return{lightMap:melted.t,airA:air.t,airB:air.second};
 }
 

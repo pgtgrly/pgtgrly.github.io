@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
 export function sounds(){
 let c,
 out,
@@ -15,7 +16,7 @@ return on;
 toggle(){
 on=!on;
 if(on&&!c){
-c=new(window.AudioContext||window.webkitAudioContext)();
+c=output();
 out=c.createGain();
 out.gain.value=0;
 out.connect(c.destination);
@@ -36,7 +37,7 @@ hum.connect(f).connect(g).connect(out);
 hum.start();
 hum.g=g;
 }
-c?.resume();
+if(on)c.resume();
 if(out)out.gain.linearRampToValueAtTime(on?0.5:0,c.currentTime+0.12);
 return on;
 },

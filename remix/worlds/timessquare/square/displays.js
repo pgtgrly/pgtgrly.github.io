@@ -11,7 +11,7 @@ const sh=(w.studio=narrow
 {
 const B=w.boards.lay('studio',narrow?350:500,narrow?16.4:14.8);
 if(narrow){
-sh.lo=B.h+4;
+sh.lo=B.h+(w.H<720?2.86:3.7);
 sh.hi=sh.lo+12.5;
 }
 const top=narrow?B.h+2.6:(sh.lo+sh.hi)/2+B.h/2;

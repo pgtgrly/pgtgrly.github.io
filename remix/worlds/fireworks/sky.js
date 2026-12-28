@@ -406,10 +406,13 @@ gl.NEAREST,
 }
 
 points(row,list){
-const gl=this.gl;
 this.pts.fill(0,row*4096,row*4096+Math.ceil(list.length/1024)*4096);
 list.forEach((p,i)=>this.pts.set(p,row*4096+i*4));
-const rows=Math.max(1,Math.ceil(list.length/1024));
+this.sendPoints(row,list.length);
+}
+sendPoints(row,count){
+const gl=this.gl;
+const rows=Math.max(1,Math.ceil(count/1024));
 gl.activeTexture(gl.TEXTURE0);
 gl.bindTexture(gl.TEXTURE_2D,this.ptsT);
 gl.texSubImage2D(gl.TEXTURE_2D,0,0,row,1024,rows,gl.RGBA,gl.FLOAT,this.pts,row*4096);
@@ -426,7 +429,8 @@ for(const t of[this.star,this.pic,this.mir,this.wisp,...(this.lo||[]),...(this.h
 if(t){
 gl.deleteFramebuffer(t.f);
 gl.deleteTexture(t.x);
-if(t.depth)gl.deleteTexture(t.depth);
+
+if(t.depth&&t!==this.star)gl.deleteTexture(t.depth);
 }
 const d=this.deep(w,h),
 a2=Math.round(w/2),

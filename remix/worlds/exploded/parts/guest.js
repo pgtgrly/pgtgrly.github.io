@@ -4,7 +4,7 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{smin}from'/remix/parts/kit/shape.js';
 import{plate,trace,disc,rod}from'../metal.js';
 import{M}from'../finish.js';
-import{guest}from'/remix/parts/words.js';
+import{guest}from'/remix/parts/speller.js';
 import{MOON}from'./where.js';
 import{HANG}from'./window.js';
 

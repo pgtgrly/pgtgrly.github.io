@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{output}from'/remix/parts/sound/page.js';
 
 export function sounds(){
 let c,
@@ -63,7 +64,7 @@ return on;
 toggle(){
 on=!on;
 if(on&&!c){
-c=new(window.AudioContext||window.webkitAudioContext)();
+c=output();
 out=c.createGain();
 out.gain.value=0;
 out.connect(c.destination);
@@ -76,7 +77,7 @@ air=loop('bandpass',900,0.6);
 simmer=loop('lowpass',240,2);
 }
 if(c){
-c.resume();
+if(on&&!document.hidden)c.resume();
 out.gain.setTargetAtTime(on?0.55:0,c.currentTime,0.08);
 }
 return on;

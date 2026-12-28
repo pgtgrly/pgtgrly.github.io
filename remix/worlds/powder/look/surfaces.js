@@ -32,6 +32,36 @@ vec3 back(vec2 p,int ch,vec3 A){
   vec3 c=mix(mix(T,M,smoothstep(.0,.5,y)),B,smoothstep(.45,1.05,y));
   if(uDisc.w>0.&&ch==1){ // the studio's orange disc and its rim
     float r=length(p-uDisc.xy)/uDisc.z+(h.y-.5)*.02;
+    // The sand is backlit through smoked glass. Fine iron filings, a
+    // pair of tumbling stars or rain running off the lower rim.
+    if(uDisc.w>1.5&&r<1.17){
+      vec2 e=(p-uDisc.xy)/uDisc.z;
+      float a=atan(e.y,e.x);
+      bool iron=uDisc.w<2.5, comet=uDisc.w<3.5;
+      vec3 ink=iron?vec3(.05,.054,.128):comet?vec3(.085,.032,.16):vec3(.008,.061,.116);
+      vec3 brass=iron?vec3(1.,.40,.048):comet?vec3(1.,.43,.20):vec3(.12,.64,.90);
+      vec3 rim=mix(brass,vec3(1.,.91,.57),.45+.42*sin(a-.92));
+      float grain=st*.42+h.z*.58;
+      float w=abs(r-.96);
+      float dots=smoothstep(.92,.997,sin(a*42.));
+      float mote=0.;
+      if(iron){
+        float bands=sin(63.*length(vec2(abs(e.x)-.38,e.y+.32)));
+        mote=smoothstep(.78,1.,bands)*smoothstep(.56,.93,r)*step(.36,h.z)*(.72+.28*sin(a*7.+2.*uTime));
+      } else if(comet){
+        float arc=mod(a-uTime*.77,3.141593);
+        mote=exp(-abs(r-.845)*56.)*exp(-arc*2.);
+        mote+=1.-smoothstep(.023,.077,length(vec2(r-.845,abs(arc-.05))));
+      } else {
+        float v=e.y+sin(e.x*8.-uTime*1.6)*.047;
+        mote=smoothstep(.16,.82,v)*(.68+.32*sin(v*37.));
+        mote+=smoothstep(.78,1.,sin(e.x*31.+h.x))*smoothstep(.62,.98,r)*step(.73,fract(e.y*.75-uTime*.86+h.z*.09));
+      }
+      vec3 pane=ink*(.44+.85*grain)+rim*(.34+grain)*mote;
+      if(w<.022||r>1.072||w<.074&&dots>.34) pane=rim*(.61+grain);
+      if(r>1.115)pane=ink*2.;
+      return pane*(.84+.22*grain+.18*min(A,vec3(1.6)));
+    }
     if(r<1.11){
       c=r<1.?mix(vec3(1.,.355,.12),vec3(.93,.22,.05),smoothstep(-.5,1.,(p.y-uDisc.y)/uDisc.z)+(st-.5)*.7):vec3(.93,.90,.80)*(.85+.3*st);
       return c*(.42+.22*st+min(A,vec3(1.6))*.38)*(1.+.25*(h.z-.5));
@@ -197,7 +227,8 @@ Skin skin(uvec4 so,vec2 p,int ch,vec3 A,vec3 hh,vec2 nn){
     s.c=grain(so.b,so.a,k,A,s.em)*(.70+.35*sp);
     s.em=s.em*.7+s.c*(A*.32+.030); s.gloss=.35; s.z=.36;
   }
-  else if(id==PICT){ s.c=sand(so.a,k)*(.62+.35*sp); s.em=s.c*.05; }
+  else if(id==PICT){ s.c=sand(so.a,k)*(.85+.52*sp);
+    s.em=s.c*(.28+.35*smoothstep(.84,.99,k)); }
   else if(id==DRIFT){ s.c=vec3(.90,.95,1.)*(.86+.2*sp); s.em=s.c*(A*.35+vec3(.016,.034,.085)); }
   else if(id==GLOW){ s.c=vec3(.5); s.em=vec3(1.05,1.40,1.12)*(.85+.3*k); }
   else if(id==BONE){ s.c=vec3(.96,.93,.83)*(.86+.2*sp)*(.9+.15*N(p*.01).r); s.em=s.c*vec3(1.,.93,.80)*(A*.45+(walks?.05:.24)); }

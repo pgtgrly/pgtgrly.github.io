@@ -10,7 +10,7 @@ import{XM,XT,XH,Y0,POOL}from'./court.js';
 import{slab}from'./plates.js';
 import{whole}from'./lots.js';
 import{CELL}from'./signs.js';
-import{tiles}from'/remix/parts/words.js';
+import{tiles}from'/remix/parts/speller.js';
 const u=(value)=>({value}),
 P=(g,c,ro=0.6,glow=0)=>{
 const n=g.attributes.position.count,

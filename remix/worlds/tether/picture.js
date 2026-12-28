@@ -22,7 +22,7 @@ const BODY=[0.72,0.5];
 const GUEST='fizz';
 const PERCH=[-1.62,0];
 const POST=[-1.05,0.5];
-const COMES=1.7;
+const COMES=0.56;
 const FLIES=1.2;
 const BACK=0.4;
 const ASKEW={size:0.84,turn:0.055,fade:0.8,wash:[0.8,0.62,0.55]};
@@ -65,6 +65,11 @@ this.blank=false;
 this.shake=0;
 }
 
+drop(){
+for(const cel of this.cels)cel.drop();
+this.guest.drop();
+}
+
 
 #to(name,to,dt,pace=6){
 const was=this.soft.get(name);
@@ -79,7 +84,7 @@ for(const n of list){
 const[x,y]=n.at;
 if(n.what==='mended'||n.what==='placed')this.puff(x,y+0.3,5,0.5);
 if(n.what==='dug')this.puff(x,y,4,0.45);
-if(n.what==='bang'){
+if(n.what==='bang'&&!this.blank){
 this.puff(x,y+0.8,26,1.7,3.2);
 this.shake=1;
 this.film.flash=0.9;
@@ -114,11 +119,20 @@ if(this.puffs.length>90)this.puffs.splice(0,this.puffs.length-90);
 
 show(now,was,d){
 this.app={now,was,d,k:was?0:1,at:null};
+this.stage.chosen=this.stage.app(now);
+this.turns=this.winding=0;
+this.puffs.length=0;
+this.shake=this.film.flash=0;
 }
 
 
 ready(name){
 return!!this.stage.get(name)?.pic?.pass||this.stage.get(name)?.pic?.left===0;
+}
+
+wind(calm){
+if(calm)this.turns+=Math.PI/3;
+else this.winding=1;
 }
 
 get towing(){
@@ -127,11 +141,12 @@ return!!this.app&&this.app.k<1;
 
 step(dt,{happy,rests}){
 this.time+=dt;
+if(this.winding>0)this.winding=Math.max(0,this.winding-dt*1.2);
 if(this.app)this.app.k=Math.min(1,this.app.k+dt/COMES);
 this.botch.tow=
 this.towing&&this.app.at?{at:[this.app.at[0]+POST[0],this.app.at[1]+POST[1]]}:null;
 this.botch.sits=this.fetch.sits=rests;
-this.fizz.step(dt);
+if(!this.blank)this.fizz.step(dt);
 const{world,botch,fetch}=this;
 this.lead.shapes=world.shapes;
 botch.busy=world.mending?1:0;
@@ -251,6 +266,11 @@ const g=this.#pic(`ground${q}`);
 if(!g)return;
 if(stop.bells)this.#bells(cam,stop,wash);
 film.lay(cam,g.pic.tex,g.box,{wash});
+if(stop.name==='studio'){
+const[x,y]=[stop.x0+1.55,stop.floor+2.95];
+if(!this.blank)this.#put(cam,'paintedSign',x,y,{wash});
+else if(this.app)this.#put(cam,this.stage.app(this.app.now).name,x,y,{wash,size:0.46});
+}
 for(const l of stop.lamps)
 film.light(cam,l[0],l[1],l[2],[...l[3].slice(0,3),l[3][3]*this.#flicker(l[0])]);
 for(const b of stop.broken??[]){
@@ -361,6 +381,11 @@ wheels.forEach(([x,y])=>this.#put(cam,'wheel',x,y,{wash,turn:state.k*6,about:[x,
 
 #bomb(cam,stop,state,wash){
 const{film}=this;
+if(this.blank){
+if(this.app)this.#windlass(cam,stop,wash);
+else this.#put(cam,'windlass',stop.bomb[0],stop.bomb[1]+0.45,{wash,size:1.2});
+return;
+}
 if(state.mended&&!state.burning)return;
 const[x,y]=[stop.bomb[0],stop.bomb[1]+BOMB*0.42];
 const swell=state.burning?1+0.05*Math.sin(this.time*30)*(1.3-state.burning):1;
@@ -370,6 +395,29 @@ const[sx,sy]=[x+SPARK[0],y+SPARK[1]];
 this.#put(cam,'piece:spark',sx,sy,{turn:Math.floor(this.time*24)*0.9,about:[sx,sy]});
 film.light(cam,sx,sy,1.6+0.5*Math.sin(this.time*41),[1,0.6,0.2,0.75]);
 if(Math.random()<0.3)this.puff(sx,sy+0.1,1,0.12,1);
+}
+
+
+
+#windlass(cam,stop,wash){
+const{now,at,k}=this.app;
+const[x,y]=[stop.bomb[0],stop.floor+0.83];
+const phase=this.time;
+const drum=
+this.turns+
+this.winding**2*Math.PI*4+
+(this.towing?(1-k)*7:Math.sin(phase*1.9)*0.22);
+if(at){
+const points=sag([x-0.24,y+0.61],[at[0]+POST[0],at[1]+POST[1]],18);
+this.film.cord(cam,points,CORD*0.76,LINES);
+const place=now.motion==='attract'?1-((phase*0.63)%1):(phase*0.51)%1;
+const[u,v]=points[Math.floor(place*(points.length-1))];
+this.film.light(cam,u,v,0.56,[1,0.75,0.28,0.7]);
+}
+this.#put(cam,'windlass',x,y,{wash,size:1.93,turn:drum,about:[x,y]});
+const plate=this.stage.app(now);
+this.#put(cam,plate.name,x,y,{size:0.51,turn:drum*0.31,about:[x,y],cel:true});
+this.film.light(cam,x,y,0.92,[1,0.68,0.28,0.32]);
 }
 
 #bells(cam,stop,wash){
@@ -408,13 +456,21 @@ this.stage.heap.boards.forEach((q,i)=>throwOne(q,i+0.5,BITS,q[2]/1.6,q[3]));
 #loose(cam,wash,dt){
 const{film,world}=this;
 const bomb=world.broken.find((b)=>b.id==='bomb');
-const over=bomb.mended&&!bomb.burning?1:0;
+const over=!this.blank&&bomb.mended&&!bomb.burning?1:0;
 const blown=this.#even('blown',over,dt,over?FLIES:BACK);
 const thrown=this.#even('thrown',over,dt,over?THROWS:BACK);
 if(blown<=0)this.#put(cam,'rubble',0,0,{wash});
 else if(blown<1)this.#burst(cam,bomb.at,blown,wash);
 const letters=this.blank?()=>'':(b)=>b.letter;
-for(const b of world.blocks)this.#put(cam,`block:${letters(b)}`,b.x,b.at[1],{wash,size:b.size});
+const cargo=this.blank&&this.app?this.stage.app(this.app.now):null;
+for(const b of world.blocks){
+this.#put(cam,`block:${letters(b)}`,b.x,b.at[1],{wash,size:b.size});
+if(cargo)
+this.#put(cam,cargo.name,b.x+0.5*b.size,b.at[1]+0.5*b.size,{
+size:b.size*0.37,
+wash:[0.35,0.2,0.19],
+});
+}
 for(const s of this.stage.stops){
 const late=s.late??[];
 const from=this.app?.at??s.app;
@@ -434,7 +490,7 @@ about:[x+t.size/2,y+t.size/2],
 });
 }
 for(const p of world.pieces){
-if(p.used||p.hidden||p.held||!this.#solid(p.at[0]))continue;
+if(p.used||p.hidden||p.held||(this.blank&&p.spark)||!this.#solid(p.at[0]))continue;
 const[x,y]=p.at;
 const bob=Math.sin(this.time*2+x)*0.05;
 film.light(cam,x,y+bob,0.95,[...LAMP,0.22+0.08*Math.sin(this.time*3+x)]);
@@ -462,7 +518,7 @@ CORD,
 if(this.towing&&this.app.at)
 film.cord(cam,sag(this.botch.grip,[this.app.at[0]+POST[0],this.app.at[1]+POST[1]]),CORD*0.8);
 const held=world.pieces.find((p)=>p.held);
-if(held){
+if(held&&!(this.blank&&held.spark)){
 const{b,pose}=this.fetch;
 const[x,y]=this.fetch.place([
 0.52+(pose?.head[0]??0),
@@ -489,15 +545,49 @@ const[x,y]=stop.app;
 const bob=Math.sin(this.time*0.9)*0.1;
 const lay=(app,dx,dy,fade)=>{
 const j=this.stage.app(app);
+const island=this.#pic('island');
+const lx=x+dx,
+ly=y+dy+bob;
+const alpha=fade*here;
+if(island)this.film.lay(cam,island.pic.tex,move(island.box,lx,ly),{wash,fade:alpha});
+const orbit=app.motion==='orbit';
+const drop=app.motion==='pour';
+const pull=app.motion==='attract';
+const hand=Math.sin(this.time*1.8);
+const turn=hand*(orbit?0.118:pull?0.047:0.012);
+const mx=lx+(orbit?Math.cos(this.time*1.8)*0.077:0);
+const my=ly+1.75+(drop?0.067*hand:0);
 if(j.pic)
-this.film.lay(cam,j.pic.tex,move(j.box,x+dx,y+dy+bob),{wash,fade:fade*here});
-this.film.light(cam,x+dx+1.6,y+dy+bob+1.75,1.2,[...LAMP,0.45*fade*here]);
+this.film.lay(cam,j.pic.tex,move(j.box,mx,my),{
+wash,
+fade:alpha,
+turn,
+about:[mx,my],
+cel:true,
+});
+const lamp=orbit?[0.59,0.6,1]:pull?[1,0.42,0.26]:drop?[0.31,0.91,1]:LAMP;
+this.film.light(cam,lx+1.62,ly+2.3,1.2,[...lamp,0.45*alpha]);
+if(this.blank&&j.pic){
+for(let i=0;i<4;i++){
+const u=(this.time*0.52+i/4)%1;
+const a=u*Math.PI*2;
+const ox=pull
+?(i%2?1:-1)*(1.4-u*0.92)
+:orbit
+?Math.cos(a)*1.02
+:Math.sin(i*4)*0.82;
+const oy=pull?0.3*Math.sin(a):orbit?Math.sin(a)*0.96:1-2*u;
+this.film.light(cam,mx+ox,my+oy,0.29,[...lamp,alpha*Math.sin(u*Math.PI)*0.73]);
+}
+}
 };
-if(was&&k<1)lay(was,-d*k*k*11,k*k*2.4,1-smooth(0.7,1,k));
-const come=smooth(0,1,k);
-lay(now,d*(1-come)*11,(1-come)*-1.2,smooth(0,0.15,k));
-this.app.at=[x+d*(1-come)*11,y+(1-come)*-1.2+bob];
-if(now.guest!==GUEST||here<1)return;
+if(was&&k<1)lay(was,-d*k*k*5.5,k*k*1.3,1-smooth(0.08,0.56,k));
+const come=1-(1-k)**3;
+const dx=d*(1-come)*5.5,
+dy=(come-1)*1.25;
+lay(now,dx,dy,smooth(0,0.18,k));
+this.app.at=[x+dx,y+dy+bob];
+if(this.blank||now.guest!==GUEST||here<1)return;
 Object.assign(this.fizz.b,{x:this.app.at[0]+PERCH[0],y:this.app.at[1]+PERCH[1]});
 this.guest.fresh(0);
 this.guest.lay(cam,wash,smooth(0,0.15,k));

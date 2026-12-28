@@ -537,6 +537,11 @@ top: 68px;
 .js .glass .apps-nav button {
 margin: 0;
 }
+@media (pointer: fine) {
+.js .glass .apps-nav > button.dot {
+width: var(--app-size);
+}
+}
 .js .c-studio.ch .glass,
 .js .c-studio.ch .glass .lede {
 font-size: max(var(--min), 33px);
@@ -579,5 +584,96 @@ font-size: max(var(--min), 45px);
 left: 48px;
 right: 48px;
 bottom: 55px;
+}
+}
+.spark {
+display: grid;
+justify-items: start;
+}
+.spark > * {
+grid-area: 1/1;
+}
+html[data-showing-speller] [data-speller] + [data-do='pulse'] {
+visibility: hidden;
+pointer-events: none;
+}
+
+
+@media (max-aspect-ratio: 112/100) and (max-height: 47rem) {
+.js .c-studio .glass .low {
+left: 40px;
+right: 40px;
+bottom: 35px;
+}
+.js .c-studio .glass .low,
+.js .c-studio .glass .low .lede {
+font-size: calc(var(--min) * 0.94);
+line-height: 1.18;
+}
+.js .c-studio .glass :is(h2, h3) {
+font-size: calc(var(--min) * 1.05);
+margin-bottom: 0;
+}
+.js .c-studio .glass p + p,
+.js .c-studio .two > * + *,
+.js .c-studio .apps-nav {
+margin-top: 0;
+}
+.js .c-studio .app {
+display: grid;
+grid-template-columns: 1fr 1fr;
+align-items: center;
+column-gap: 14px;
+}
+.js .c-studio .app p:first-of-type {
+grid-column: 1/-1;
+}
+.js .c-studio .app p:last-child {
+grid-area: 1/2;
+text-align: right;
+}
+}
+
+.js:not(.lit) .inner::before {
+content: '';
+position: absolute;
+inset: 0 0 auto;
+height: var(--band);
+background: url('/remix/worlds/scope/trace.svg') center/cover no-repeat;
+pointer-events: none;
+}
+
+@media (pointer: coarse) {
+.js .glass .apps-nav {
+--step-width: var(--tap);
+box-sizing: border-box;
+
+
+margin-inline: calc(-0.1 * var(--tap));
+justify-content: center;
+min-height: var(--step-width);
+padding-inline: max(var(--step-width), calc(50% - 2 * var(--step-width) - 1px));
+}
+.js .glass .apps-nav > [data-step] {
+position: absolute;
+inset-block: 0;
+margin-block: auto;
+}
+.js .glass .apps-nav > [data-step='-1'] {
+left: 0;
+}
+.js .glass .apps-nav > [data-step='1'] {
+right: 0;
+}
+.js .glass .apps-nav > button {
+width: var(--step-width);
+height: var(--step-width);
+min-width: var(--step-width);
+}
+}
+
+@media (min-aspect-ratio: 112/100) {
+.js .c-studio .glass .spark {
+margin-top: 14px;
 }
 }

@@ -1,17 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{whileVisible}from'/remix/parts/visible.js';
 
+import{surface}from'/remix/parts/surface.js';
 const body=document.body,
 root=document.documentElement,
-canvas=document.querySelector('.strip .view'),
-able=()=>{
-try{
-const g=document.createElement('canvas').getContext('webgl2');
-g?.getExtension('WEBGL_lose_context')?.loseContext();
-return!!g;
-}catch{
-return false;
-}
-};
+canvas=document.querySelector('.strip .view');
 const lost=body.classList.contains('lost'),
 index=body.classList.contains('index'),
 word=lost
@@ -20,7 +13,7 @@ word=lost
 ?document.querySelector('.nav a[href="/remix/blog/"]').textContent.trim().toUpperCase()
 :document.querySelector('.meta')?.textContent.match(/\b(19|20)\d\d\b/)?.[0]||'';
 const none=()=>body.style.setProperty('--band','5rem');
-if(word&&able())
+if(word&&(await surface(canvas,{antialias:true,stencil:true,colour:false})))
 Promise.all([
 import('./cut/gl.js'),
 import('./cut/paper.js'),
@@ -49,7 +42,6 @@ res=G.soft?0.4:1,
 pace=16,
 last=0,
 t=9,
-seen=true,
 n=0;
 const lean={x:0,y:0};
 const lay=()=>{
@@ -79,11 +71,6 @@ t,
 root.classList.add('wired');
 };
 const tick=(now)=>{
-if(!seen||document.hidden){
-last=0;
-return;
-}
-requestAnimationFrame(tick);
 const gone=last?Math.max(0,now-last):16;
 last=now;
 if(gone<200){
@@ -108,15 +95,12 @@ draw();
 lay();
 if(still)draw();
 else{
-new IntersectionObserver((e)=>{
-const was=seen;
-seen=e.at(-1).isIntersecting;
-if(seen&&!was)requestAnimationFrame(tick);
-}).observe(canvas);
-document.addEventListener('visibilitychange',()=>{
-if(!document.hidden&&seen)requestAnimationFrame(tick);
+whileVisible(tick,{
+target:canvas,
+resume(){
+last=0;
+},
 });
-requestAnimationFrame(tick);
 }
 let w=innerWidth,
 hold;

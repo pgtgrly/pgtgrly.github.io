@@ -3,7 +3,6 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{rng}from'/remix/parts/kit/shape.js';
 import{mesh}from'/remix/parts/kit/geo.js';
-import{apps}from'/remix/parts/apps.js';
 import{reduced,still}from'./page.js';
 import{Loose}from'./loose.js';
 
@@ -38,11 +37,14 @@ BLUE.map((c)=>c*1.02),
 strip.position.set(mid[0],y-0.14,0.4);
 scene.add(strip);
 
+let G=null,
+ink=null;
 const loose=[];
 const sheetToGo=()=>{
 const free=loose.find((l)=>l.t<0);
 if(free)return free;
-if(loose.length>=SHEETS)return loose.reduce((a,b)=>(a.t>b.t?a:b));
+if(loose.length>=(G?.tall?2:SHEETS))
+return loose.filter((l)=>!l.after).reduce((a,b)=>(!a||a.t<b.t?b:a),null);
 const one=new Loose(D.look,scene,D,{
 x:mid[0],
 y:mid[1],
@@ -55,12 +57,14 @@ r:roll.r,
 loose.push(one);
 return one;
 };
-let G=null,
-ink=null;
+
+
+if(!still)sheetToGo();
 const tear=()=>{
 if(!G||!ink||still||reduced||!(z.seen>0))return;
 const l=sheetToGo(),
 {A,dog}=G;
+if(!l)return;
 l.leave(ink,roll.from,roll.to,roll.floor);
 dog.muzzle??=[0,0];
 
@@ -69,8 +73,8 @@ l.after=true;
 G.fetch(l);
 }
 };
-apps.on(tear);
 return{
+tear,
 
 written:(b,g)=>{
 ink=b.m;

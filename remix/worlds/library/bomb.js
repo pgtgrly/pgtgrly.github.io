@@ -2,21 +2,31 @@
 
 import{state}from'./state.js';
 import{mix,smooth}from'/remix/parts/kit/shape.js';
-import{before,after}from'/remix/parts/words.js';
+import{spelling}from'/remix/parts/words.js';
+import{otherSide}from'./boards.js';
 import{place}from'./pics.js';
 import{U}from'./light.js';
 import{apps}from'/remix/parts/apps.js';
 import{sound,tick}from'./noises.js';
 import{$,still}from'./main.js';
-import{P,flock,stops}from'./room.js';
-import{measure}from'./panels.js';
-import{stand}from'./stand.js';
+import{P,flock,narrow}from'./room.js';
 
 
-const said=$('.after');
+const said=$('.after'),
+button=$('.fuse');
+function label({app}){
+if(!button||!app)return;
+button.textContent=app.spell?.length
+?'Light the fuse'
+:({attract:'Pull the pins',orbit:'Turn the sky',pour:'Bring rain'}[app.motion]??
+'Turn the page');
+}
+label(apps);
+apps.on(label);
 export let lit=null,
 more=0;
 export function light(){
+if(!apps.app?.spell?.length)return otherSide();
 if(lit!=null||state.bangAt>=0)return;
 lit=0;
 said.textContent='Shh.';
@@ -25,23 +35,21 @@ $('.fuse').disabled=true;
 if(still)bang();
 }
 export function bang(){
+const{before,after}=spelling(apps.app);
 lit=null;
 state.bangAt=state.time;
 sound.play('bang');
 state.scare=1;
 state.hop=1;
 more=more?0:1;
-said.innerHTML=
-'Nobody tell the librarian.<span class="vh"> '+
-(!after||after===before
-?''
-:more
-?`More letters came back with the rest: ${after}.`
-:`Back to ${before}.`)+
-'</span>';
-if(state.tall){
-measure(stops[2]);
-stand();
+
+
+said.textContent=narrow&&before?(more?after:before):'Nobody tell the librarian.';
+if(!narrow&&after&&after!==before){
+const extra=document.createElement('span');
+extra.className='vh';
+extra.textContent=more?` The books now spell ${after}.`:` Back to ${before}.`;
+said.append(extra);
 }
 const c=place('E',...P.pics[2].at);
 U.uBlast.value.set(c.x,c.y,c.z,0);
@@ -72,6 +80,11 @@ $('.fuse').disabled=false;
 }
 export function boom(dt){
 const w=P.pics[2].wave;
+if(!apps.app?.spell?.length){
+w.x=0.085;
+w.y=0.38;
+return;
+}
 w.x=lit!=null?0.05+lit*0.09:0.05;
 w.y=lit!=null?0.4+lit*1.6:0.3;
 if(lit!=null){

@@ -70,6 +70,7 @@ export class Figures{
 constructor(w){
 this.w=w;
 this.all=[];
+this.patch=new Uint8Array(0);
 }
 add(kind,k,top=false){
 const f=new Figure(kind,k,top);
@@ -78,6 +79,7 @@ return f;
 }
 clear(){
 this.all=[];
+this.patch=new Uint8Array(0);
 }
 
 pose(f,pose,i,j,now=this.w.calm){
@@ -108,12 +110,16 @@ a=Math.max(0,Math.floor(i)),
 b=Math.max(0,Math.floor(j)),
 w=Math.min(D.nx,Math.ceil(i+wide))-a,
 h=Math.min(D.ny,Math.ceil(j+high))-b;
-if(w>0&&h>0)spinner.change(a,b,w,h,this.compose(a,b,w,h));
+if(w<=0||h<=0)return;
+
+
+const n=w*h*4;
+if(this.patch.length<n)this.patch=new Uint8Array(n);
+spinner.change(a,b,w,h,this.compose(a,b,w,h,false,this.patch));
 }
 
-compose(i0,j0,w,h,plain=false){
+compose(i0,j0,w,h,plain=false,out=new Uint8Array(w*h*4)){
 const{D,mend}=this.w,
-out=new Uint8Array(w*h*4),
 lay=(top)=>this.all.forEach((f)=>(f.top||!mend.torn)===top&&f.lay(out,i0,j0,w,h,D.nx));
 for(let j=0;j<h;j++){
 const k=((j0+j)*D.nx+i0)*4;

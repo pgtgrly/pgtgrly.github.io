@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{whileVisible}from'/remix/parts/visible.js';
 
 import{gl,open,clear}from'./gpu.js';
 import{Stage}from'./stage.js';
@@ -170,10 +171,20 @@ else if(found)stage.crew.press(found);
 else return push(stone(e,touch?0.09:0.045));
 if(calm)settle();
 });
-for(const b of document.querySelectorAll('[data-do="bang"]'))
-b.addEventListener('click',()=>
-calm?(stage.board.turn(0,!stage.board.late),settle()):stage.crew.light(),
-);
+const button=document.querySelector('[data-do="bang"]');
+const mosaic=()=>!!apps.app&&!apps.app.spell?.[0];
+if(button&&mosaic())button.textContent='Tip the stones';
+button?.addEventListener('click',()=>{
+if(lost||rebuilding)return;
+if(mosaic()){
+stage.crew.ripple();
+quiet=0;
+if(calm)settle();
+}else if(calm){
+stage.board.turn(apps.at,!stage.board.late);
+settle();
+}else stage.crew.light();
+});
 for(const b of document.querySelectorAll('[data-do="again"]'))
 b.addEventListener('click',()=>{
 if(calm)return scrollTo({top:0,behavior:'instant'});
@@ -190,15 +201,14 @@ if(rewind&&Math.abs(scrollY-rewind.top)>1)rewind=null;
 },
 {passive:true},
 );
-apps.on(({app})=>{
-const i=list.indexOf(app);
-if(calm){
-stage.board.turn(i,false);
-settle();
-return null;
+function deal(){
+if(button)button.textContent=mosaic()?'Tip the stones':'Light the fuse';
+if(lost||rebuilding||apps.at===stage.board.i)return;
+stage.crew.change(apps.at);
+quiet=0;
+if(calm)settle();
 }
-return stage.crew.change(i);
-});
+apps.onFrame(deal);
 
 
 let shake=0;
@@ -309,8 +319,7 @@ size();
 slow=count=0;
 }
 function frame(now){
-if(document.hidden||lost)return;
-requestAnimationFrame(frame);
+if(lost)return false;
 if(rebuilding)return;
 
 const still=quiet>1&&before++%3;
@@ -358,6 +367,7 @@ rebuilding=false;
 }
 }
 size();
+if(apps.at!==stage.board.i)stage.crew.change(apps.at);
 calm?settle():draw();
 };
 addEventListener('resize',()=>{
@@ -366,10 +376,6 @@ soon=setTimeout(again,140);
 });
 new ResizeObserver(measure).observe(document.body);
 if(calm)addEventListener('scroll',()=>Math.round(where(scrollY))!==u&&settle(),{passive:true});
-document.addEventListener('visibilitychange',()=>{
-then=performance.now();
-if(!document.hidden&&!calm)requestAnimationFrame(frame);
-});
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 lost=true;
@@ -418,5 +424,10 @@ gl.finish();
 return stage.tiles.drawn;
 };
 if(pinned!==null)window.photograph(pinned,+(Q.get('warm')??20));
-if(!calm&&pinned===null)requestAnimationFrame(frame);
+if(!calm&&pinned===null)
+whileVisible(frame,{
+resume(time){
+then=time;
+},
+});
 document.title+=' ready';

@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{gpu}from'./gpu.js';
+import{painted}from'/remix/parts/surface.js';
 import{apps}from'/remix/parts/apps.js';
 import{Crate}from'./crate.js';
 import{Crew}from'./crew.js';
@@ -54,6 +55,7 @@ motes=null,
 card=null;
 const crew=new Crew({calm:CALM,play,sparks:(kind,at)=>CALM||motes?.throw(kind,at)}),
 crate=new Crate(CALM,play);
+const hasTiles=()=>!!apps.app?.spell?.length;
 
 
 
@@ -73,14 +75,12 @@ async function cutAll(){
 for(let track=1;track<TRACKS;track++){
 if(!ride.list.some((a)=>a.track===track))continue;
 const sides=await press(track),
-hear=sides.map((v)=>v.slice()),
 all=levels(await walls(sides));
-tape.add(track,hear);
+tape.add(track,sides);
 bends[track-1]=all[6];
 sights.bakery.wall(sights.T.uWave,track-1,all);
-wake(300);
+if(s.now&&!s.now.inRoom&&s.now.fall>0.6)wake(160);
 }
-tape.add(0,await press(0));
 }
 function build(){
 stand=new Stand(m,sights.bakery);
@@ -125,9 +125,9 @@ s.sway=sway;
 const drift=CALM?0:(tape.on?0:1.5)+s.motor*PACE;
 if(!deck)for(let j=1;j<STRETCHES;j++)sights.run[j]=(sights.run[j]+dt*drift)%(LONG*64);
 crew.near=now.inRoom?1:0;
+if(crate.moving)crate.step(dt);
 if(now.inRoom){
 crew.step(dt,s.turn);
-crate.step(dt);
 motes?.step(dt);
 }
 if(now.talk!==s.talk){
@@ -135,7 +135,7 @@ s.talk=now.talk;
 talks.forEach((li,i)=>li.classList.toggle('on',i===s.talk));
 }
 $('.speeds').hidden=!tape.on;
-if(dt)listen(dt,(s.turn+sway-was)/dt/FULL);
+if(dt||(CALM&&tape.on))listen(dt||1/60,CALM?s.speed:(s.turn+sway-was)/dt/FULL);
 }
 
 function listen(dt,round_){
@@ -152,6 +152,7 @@ s.place=place;
 s.under=j;
 s.goes=same?toward(s.goes??0,goes,28,dt):0;
 s.round=toward(s.round??0,clamp(round_,-7,7),28,dt);
+if(CALM)s.goes=s.round=s.speed;
 const off=now.inRoom?crew.lifted:0;
 
 const rounds=floor(s.turn/TAU);
@@ -183,7 +184,7 @@ if(now.inRoom&&s.room){
 s.view=stand.aim(now.room,tall);
 stand.draw(sights.film.raw,sights.T,s.view,{
 turn:s.turn,
-crew:crew.uniforms(s.turn,apps.at===0,now.room),
+crew:crew.uniforms(s.turn,hasTiles(),now.room),
 crate:crate.uniforms(),
 });
 motes.draw(sights.film.raw,s.view);
@@ -209,7 +210,7 @@ const[a,b,k]=screen(at);
 return hypot(x-a,y-b)<max(26,mm*k);
 };
 const things={
-bomb:()=>crew.bomb&&apps.at===0&&[[-96,0,26],27],
+bomb:()=>crew.bomb&&hasTiles()&&[[-96,0,26],27],
 dog:()=>[crew.dogPlace,24],
 robot:()=>[[crew.place.x,crew.place.y,16],30],
 crate:()=>[[404,-170,20],86],
@@ -228,7 +229,10 @@ else if(what)crew.touch(what);
 },
 });
 function light(){
-if(crew.light())wake(16000);
+if(hasTiles()&&crew.light()){
+if(CALM)crew.finish(s.turn);
+wake(16000);
+}
 }
 $('.fire')?.addEventListener('click',light);
 addEventListener('click',()=>wake(1500));
@@ -239,16 +243,23 @@ for(const o of document.querySelectorAll('[data-speed]'))
 o.setAttribute('aria-pressed',String(o===b));
 wake(1500);
 });
-apps.on(()=>{
-crate.go(apps.at);
-wake(3000);
-return new Promise((done)=>setTimeout(done,CALM?0:460));
+apps.onFrame(({app})=>{
+if(!hasTiles())crew.fuse=-1;
+if(app)crate.go(app,s.room?(c,x,y)=>stand.reprint(c,x,y):null);
+wake(560);
 });
 
 
-const wake=(ms)=>(s.awake=max(s.awake,performance.now()+ms)),
 
-rests=()=>CALM||(!tape.on&&pace.most<0.8);
+let frameId=0;
+function ask(){
+if(!frameId&&!document.hidden&&!PINNED&&paper)frameId=requestAnimationFrame(frame);
+}
+function wake(ms=0){
+if(!CALM)s.awake=max(s.awake,performance.now()+ms);
+ask();
+}
+const rests=()=>CALM||(!tape.on&&pace.most<0.8);
 function measure(){
 if(!innerWidth||!innerHeight)return;
 sights.film.scale=PINNED?1:pace.scale;
@@ -258,17 +269,17 @@ paper.measure();
 let last=0,
 sharp=false;
 function frame(t){
-requestAnimationFrame(frame);
+frameId=0;
 if(document.hidden||!innerWidth||!innerHeight)return(last=0);
 const moving=t<s.awake||abs(scrollY-s.y)>0.3||crate.moving||!rests();
 if(!moving){
 last=0;
-if(sharp)return;
 sharp=true;
 if(pace.rest())measure();
 step(0);
 return draw();
 }
+ask();
 const gap=last?t-last:16;
 if(sharp&&rests()&&pace.move())measure();
 sharp=false;
@@ -291,14 +302,29 @@ draw();
 page.classList.add('lit');
 addEventListener('resize',()=>{
 measure();
+card?.cancel();
 clearTimeout(s.later);
-s.later=setTimeout(()=>card?.p.u&&lay(),250);
+s.later=setTimeout(()=>s.pressed&&lay(),250);
 wake(400);
 });
 addEventListener('scroll',()=>wake(700),{passive:true});
-document.fonts?.ready.then(()=>paper.measure());
-if(!PINNED)requestAnimationFrame(frame);
+document.fonts?.ready.then(()=>{
+paper.measure();
+wake();
+});
+document.addEventListener('visibilitychange',()=>{
+cancelAnimationFrame(frameId);
+frameId=last=0;
+clearTimeout(s.later);
+if(document.hidden)card?.cancel();
+else{
+if(s.pressed)lay();
+wake();
+}
+});
+wake();
 
+await painted();
 sights.descend();
 build();
 await m.ready();
@@ -306,10 +332,9 @@ sights.deep=true;
 stand.paint(crate);
 s.room=true;
 wake(500);
-lay();
 await cutAll();
-card.at='';
-lay();
+s.pressed=true;
+await lay();
 window.world={
 s,
 m,

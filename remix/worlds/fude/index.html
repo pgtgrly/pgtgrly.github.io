@@ -18,6 +18,7 @@ look: {"name": "fude", "first_ink": "#000", "title": "Brush and ink", "says": "A
 <link rel="modulepreload" href="/remix/worlds/fude/brush.js">
 <link rel="modulepreload" href="/remix/worlds/fude/gpu.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/fude/wake.js">
 <link rel="modulepreload" href="/remix/worlds/fude/chance.js">
 <link rel="modulepreload" href="/remix/worlds/fude/boats.js">
@@ -32,6 +33,7 @@ look: {"name": "fude", "first_ink": "#000", "title": "Brush and ink", "says": "A
 <link rel="modulepreload" href="/remix/worlds/fude/wash.js">
 <link rel="modulepreload" href="/remix/worlds/fude/touch.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/fude/tune.js">
@@ -45,6 +47,7 @@ look: {"name": "fude", "first_ink": "#000", "title": "Brush and ink", "says": "A
 <link rel="modulepreload" href="/remix/worlds/fude/trees.js">
 <link rel="modulepreload" href="/remix/worlds/fude/yard.js">
 <link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/worlds/fude/view.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
@@ -96,7 +99,7 @@ look: {"name": "fude", "first_ink": "#000", "title": "Brush and ink", "says": "A
         <p>{{ t.studio.about }} {{ cast_line }}</p>
         <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
         {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-        {% if game_later %}<button class="fire" type="button" data-featured>Light the fuse</button>{% endif %}{% endif %}
+        {% if spell_later %}<button class="fire" type="button" data-speller>Light the fuse</button>{% endif %}{% endif %}
       </div>
     </div>
   </section>

@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{output,rhythm}from'/remix/parts/sound/page.js';
 
 let A,
 out,
@@ -77,9 +78,13 @@ s=t+i*(0.34+i*0.035);
 tone(s,f,1.2,0.07,'sine',0.003,-0.2);
 tone(s,f*3.01,0.5,0.018,'sine',0.002,-0.2);
 });
-export function toggle(){
+const clock=rhythm(4000,()=>{
+for(let i=0;i<4;i++)
+hiss(A.currentTime+0.05+i,0.025,'bandpass',i%2?2300:2900,9,0.045,0.001,-0.5);
+});
+export function set(active){
 if(!A){
-A=new(window.AudioContext||window.webkitAudioContext)();
+A=output();
 noise=A.createBuffer(1,A.sampleRate*2,A.sampleRate);
 const d=noise.getChannelData(0);
 for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -110,21 +115,21 @@ h.frequency.value=50;
 hg.gain.value=0.006;
 h.connect(hg).connect(out);
 h.start();
-setInterval(()=>{
-if(on&&!document.hidden)
-for(let i=0;i<4;i++)
-hiss(A.currentTime+0.05+i,0.025,'bandpass',i%2?2300:2900,9,0.045,0.001,-0.5);
-},4000);
-document.addEventListener('visibilitychange',()=>(document.hidden?A.suspend():on&&A.resume()));
 }
-on=!on;
-A.resume();
+on=active;
+clock(on);
+if(on&&!document.hidden)A.resume();
 out.gain.setTargetAtTime(on?0.9:0,A.currentTime,0.15);
 return on;
 }
 export function hear(k,n,what){
 if(!on)return;
 const t=A.currentTime+0.06;
+if(what==='watch'){
+for(let i=0;i<4;i++)tone(t+i*0.49,i%2?1120:980,0.065,0.06,'sine',0.002);
+if(n%2)for(const hz of[722,1449,2201])tone(t+0.11,hz,1.45,0.035,'sine',0.006);
+return;
+}
 if(what==='boom'){
 const o=tone(t,90,1.6,0.5,'sine',0.02);
 o.frequency.exponentialRampToValueAtTime(26,t+1.2);

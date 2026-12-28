@@ -8,7 +8,6 @@ import{Misted}from'./misted.js';
 import{Place}from'./place.js';
 import{Trolley}from'./trolley.js';
 import{apps}from'/remix/parts/apps.js';
-import{list}from'/remix/parts/words.js';
 import{car,shade,WIDE,HIGH,SILL,BAY}from'./car.js';
 
 const AISLE=1.5;
@@ -28,6 +27,7 @@ this.windows();
 this.front();
 this.lamps();
 this.trolley=new Trolley(this.stuff,{small:this.small,lamps:[...LAMPS,[0,2.35,2.2]]});
+this.trolley.serve(apps.app,true);
 this.trolley.onbang=()=>this.bang();
 this.bot=steward();
 this.dog=porter();
@@ -79,8 +79,17 @@ dog.group.position.set(tall?0.72:0.72,0,AISLE+0.12);
 dog.group.rotation.y=-0.28;
 
 const pane=this.panes[1];
-[pane.mark,pane.at]=tall?[0.44,[0.5,0.34]]:[0.7,[0.5,0.52]];
-if(pane.total)pane.paint(pane.done);
+const scale=tall?0.56:0.78;
+const changed=pane.mark!==scale;
+pane.mark=scale;
+pane.at=[0.5,tall?0.435:0.585];
+
+
+if(pane.app!==apps.app){
+pane.draw(apps.app,{now:true});
+trolley.serve(apps.app,true);
+this.wait=0;
+}else if(changed&&pane.total)pane.paint(pane.done);
 }
 
 
@@ -289,29 +298,32 @@ this.wait=1.6;
 this.swing=1;
 this.stage.sound('letter',{wait:1.1,i:4});
 }
-other({app}){
-this.panes[1].draw(app);
-this.wait=0.25;
-this.trolley.hide(app!==list[0]);
+other({app,d}){
+const calm=this.stage.calm();
+this.panes[1].draw(app,{now:calm});
+this.wait=0;
+this.trolley.serve(app,calm,d);
 this.stage.sound('squeak',{gap:0.2});
-if(this.stage.calm()){
-this.panes[1].draw(app,{now:true});
-this.stage.redraw();
-}
+if(calm)this.stage.redraw(1);
 }
 touch(x,y){
 if(x<0)return;
 const{ray}=this.ray(x,y);
 const t=(AISLE+1.2-ray.origin.z)/ray.direction.z;
 this.gaze=V().copy(ray.origin).addScaledVector(ray.direction,t);
-const hit=this.ray(x,y).intersectObjects([this.trolley.cake,this.bot.group,this.dog.group],true)[0]
-?.object;
+const hit=this.ray(x,y).intersectObjects(
+[this.trolley.away?this.trolley.dish:this.trolley.cake,this.bot.group,this.dog.group],
+true,
+)[0]?.object;
 if(!hit)return;
 const of=(g)=>{
 for(let o=hit;o;o=o.parent)if(o===g)return true;
 return false;
 };
-if(of(this.trolley.cake))this.lift();
+if(of(this.trolley.dish)){
+if(!this.stage.calm())this.trolley.roll(-1);
+this.stage.sound('rattle',{gain:0.5});
+}else if(of(this.trolley.cake))this.lift();
 else if(of(this.bot.group))(([this.glad,this.who]=[2.2,'bot']),this.stage.sound('hello'));
 else(([this.glad,this.who]=[2.6,'dog']),this.stage.sound('bark'));
 }

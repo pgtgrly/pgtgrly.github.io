@@ -256,7 +256,10 @@ this.#send(this.maps[side],all,list,gl.UNSIGNED_BYTE);
 }
 #send(texture,all,list,type){
 let[from,to]=[Infinity,0];
-for(const i of list)[from,to]=[Math.min(from,i),Math.max(to,i)];
+for(const i of list){
+from=Math.min(from,i);
+to=Math.max(to,i);
+}
 if(from>to)return;
 [from,to]=[Math.floor(from/ROW),Math.floor(to/ROW)+1];
 gl.bindTexture(gl.TEXTURE_2D,texture);

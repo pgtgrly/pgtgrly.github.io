@@ -23,9 +23,13 @@ form,
 )=>`uniform vec4 uFr;uniform vec3 uBc,uBh;uniform vec2 uSize;uniform sampler2D uFlat;uniform float uTall;${COMMON}${form}
 void main(){vec2 c=gl_FragCoord.xy-.5;vec3 p=vec3(uFr.x+c.x*uFr.z,uFr.y-c.y*uFr.z,uBc.z+uBh.z);float end=uBc.z-uBh.z;bool hit=false;for(int i=0;i<90;i++){float d=F(p);if(d<.002){hit=true;break;}p.z-=max(d*.9,.002);if(p.z<end)break;}
 if(!hit){o=vec4(0.,0.,-9.,0.);return;}vec2 k=vec2(1.,-1.);const float e=.012;vec3 n=normalize(k.xyy*F(p+k.xyy*e)+k.yyx*F(p+k.yyx*e)+k.yxy*F(p+k.yxy*e)+k.xxx*F(p+k.xxx*e));o=vec4(n.xy,p.z,K(p));}`;
+
+
+export const HALF=0.205,
+EDGE=0.032;
 export const MAIN=`
 uniform vec2 uRes;uniform vec3 uEye,uX,uY,uZ;uniform float uTan,uT,uOn,uPool,uLit,uFlash,uTall,uShift,uFocus,uTremble,uCover,uOff,uDim,uQTop;uniform vec4 uQuiet;uniform int uMoves;uniform vec3 uBc,uBh,uFlashAt;
-uniform sampler3D tVol;uniform sampler2D tFilm,tRow,tMap;uniform vec4 uFr,uWin;uniform vec4 uBlob[${BLOBS}];uniform vec4 uRing[10];uniform vec4 uMove[4],uMoveBox[4];
+uniform sampler3D tVol;uniform sampler2D tFilm,tRow,tMap,tCast;uniform vec4 uCast,uGlaze;uniform vec4 uFr,uWin;uniform vec4 uBlob[${BLOBS}];uniform vec4 uRing[10];uniform vec4 uMove[4],uMoveBox[4];
 ${COMMON}
 const float TH=${TH},DRY=${DRY};
 #define PI 3.14159265
@@ -35,7 +39,27 @@ float film(vec2 p){return texture(tFilm,fuv(p)).x;}
 float film3(vec2 p){vec2 s=vec2(textureSize(tFilm,0)),u=fuv(p)*s-.5,f=fract(u);u-=f;vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=2./3.-.5*f*f*(2.-f),w2=2./3.-.5*(1.-f)*(1.-f)*(1.+f),w3=f*f*f/6.,g0=w0+w1,g1=w2+w3,a=(u-.5+w1/g0)/s,b=(u+1.5+w3/g1)/s;return g0.y*(g0.x*texture(tFilm,a).x+g1.x*texture(tFilm,vec2(b.x,a.y)).x)+g1.y*(g0.x*texture(tFilm,vec2(a.x,b.y)).x+g1.x*texture(tFilm,b).x);}
 // some parts can be somewhere else than where they were measured: look them up where they were
 bool shifted(inout vec3 p,out float ex,out bool gone){ex=9.;gone=false;if(uMoves<1)return false;for(int i=0;i<4;i++){vec4 b=uMoveBox[i];if(b.z<=0.)continue;vec3 m=uMove[i].xyz;vec2 a=abs(p.xy-b.xy-m.xy)-b.zw;if(max(a.x,a.y)<0.){p-=m;return true;}ex=min(ex,length(max(a,0.))+.02);a=abs(p.xy-b.xy)-b.zw;if(max(a.x,a.y)<0.)gone=true;}return false;}
-vec4 vol(vec3 p){return texture(tVol,(p-uBc)/uBh*.5+.5);}
+// The two figures stay in the volume. The emblem is the extrusion of
+// a flat signed distance, rolled round the lip at the front and back.
+vec2 castingUV(vec2 p){return vec2(p.x-uCast.x,uCast.y-p.y)/uCast.zw;}
+vec2 rim(vec2 uv,float z){return vec2(texture(tCast,uv).x+${EDGE},abs(z)-${HALF}+${EDGE});}
+vec4 vol(vec3 p){
+ vec4 v=texture(tVol,(p-uBc)/uBh*.5+.5);
+ if(uCast.z>0.){
+   vec2 q=rim(castingUV(p.xy),p.z);
+   float d=min(max(q.x,q.y),0.)+length(max(q,0.))-${EDGE};
+   if(d<v.w)return vec4(0.,0.,0.,d);
+ }
+ return v;
+}
+vec3 rimNormal(vec3 p){
+ vec2 uv=castingUV(p.xy), e=1./vec2(textureSize(tCast,0));
+ vec2 slope=vec2(texture(tCast,uv+vec2(e.x,0.)).x-texture(tCast,uv-vec2(e.x,0.)).x,
+                 texture(tCast,uv-vec2(0.,e.y)).x-texture(tCast,uv+vec2(0.,e.y)).x);
+ vec2 d=rim(uv,p.z),h=max(d,0.);
+ if(max(h.x,h.y)<1e-6)h=d.x>d.y?vec2(1.,0.):vec2(0.,1.);
+ return normalize(vec3(normalize(slope+1e-6)*h.x,sign(p.z)*h.y)+1e-6);
+}
 float outside(vec3 p){return length(max(abs(p-uBc)-uBh,0.));}
 vec4 row(float id,float y){return texture(tRow,vec2((uWin.y-y)*uWin.w,(id+.5)/${ROWS}.));}
 float thread(float id,vec3 p){if(id>127.5){vec4 b=uBlob[int(id+.5)-128];return length(p-b.xyz)-b.w;}vec4 s=row(id,p.y);vec2 q=vec2(max(abs(p.x-s.y)-s.w,0.),p.z-s.z);float l=length(q);if(s.x>0.){float r=s.w>.001?mix(s.x*.42,s.x,smoothstep(.55,1.,abs(p.x-s.y)/s.w)):s.x;return (l-r)*.8;}return length(vec2(l,s.x));}
@@ -47,7 +71,7 @@ float map(vec3 p){float a=thing(p),b=threads(p);return a<.12&&b<.12&&gWet>.01?sm
 vec3 threadN(vec3 p){vec2 u=vec2((p.x-uWin.x)*uWin.z,(uWin.y-p.y)*uWin.w);vec4 m=texelFetch(tMap,ivec2(clamp(u,0.,.999)*vec2(${MW},${MH})),0);const float e=.0035;vec2 k=vec2(1.,-1.);vec3 n=vec3(0.);
 #define TT(q) smin(m.x>.998?.3:thread(m.x*255.,q),m.y>.998?.3:thread(m.y*255.,q),.022)
 n=k.xyy*TT(p+k.xyy*e)+k.yyx*TT(p+k.yyx*e)+k.yxy*TT(p+k.yxy*e)+k.xxx*TT(p+k.xxx*e);return n/max(length(n),1e-5);}
-vec3 coatN(vec3 p,out float h){float ex;bool gone;shifted(p,ex,gone);vec4 v=vol(p);vec3 n=normalize(v.xyz+1e-5);if(v.w<0.)n=-n;float e=1.35/float(textureSize(tFilm,0).x)/uFr.z;h=film3(p.xy);vec2 g=vec2(film3(p.xy+vec2(e,0.))-film3(p.xy-vec2(e,0.)),film3(p.xy+vec2(0.,e))-film3(p.xy-vec2(0.,e)))*TH/(2.*e);
+vec3 coatN(vec3 p,out float h){float ex;bool gone;shifted(p,ex,gone);vec4 v=vol(p);vec3 n=uCast.z>0.&&dot(v.xyz,v.xyz)==0.?rimNormal(p):normalize(v.xyz+1e-5);if(v.w<0.)n=-n;float e=1.35/float(textureSize(tFilm,0).x)/uFr.z;h=film3(p.xy);vec2 g=vec2(film3(p.xy+vec2(e,0.))-film3(p.xy-vec2(e,0.)),film3(p.xy+vec2(0.,e))-film3(p.xy-vec2(0.,e)))*TH/(2.*e);
 g+=uTremble*.17*vec2(cos(p.x*46.+uT*31.),cos(p.y*46.-uT*29.));g*=smoothstep(-.15,.5,abs(n.z));return normalize(n-vec3(g,0.)*1.9);}
 vec3 normal(vec3 p,out float h){float a=thing(p),b=threads(p);h=1.;if(a>.5)return threadN(p);if(b>.12)return coatN(p,h);float w=clamp(.5+.5*(a-b)/.035,0.,1.);float q;vec3 A=coatN(p,q),B=threadN(p);h=mix(q,1.,w);return normalize(mix(A,B,smoothstep(0.,1.,w)));}
 // a dark red room. Three long lamps, a red floor of light, and nothing else
@@ -87,7 +111,22 @@ void main(){vec2 s=(uv*2.-1.)*vec2(uRes.x/uRes.y,1.);vec3 fc;if(flood(s,fc)){o=v
 float t,near,zs=.92,tn=max((ro.z-zs)/-rd.z,0.),tf=(ro.z+zs)/-rd.z,tp=1e4;vec3 c;float dep=9.;
 if(uPool>-90.&&rd.y<-1e-4)tp=(uPool-ro.y)/rd.y;
 bool hit=march(ro,rd,tn,min(tf,tp),110,t,near);vec3 bg=back(ro,rd,s);
-if(hit){vec3 p=ro+rd*t;float h;vec3 n=normal(p,h);if(dot(n,rd)>0.)n=normalize(n-rd*dot(n,rd)*1.02);c=liquid(p,rd,n,h);dep=t;}
+if(hit){vec3 p=ro+rd*t;float h;vec3 n=normal(p,h);if(dot(n,rd)>0.)n=normalize(n-rd*dot(n,rd)*1.02);c=liquid(p,rd,n,h);
+ if(uCast.z>0.){
+   // The lights in the wet face follow the pour.
+   vec2 q=p.xy-uGlaze.xy;
+   float d=texture(tCast,castingUV(p.xy)).x;
+   float time=uGlaze.w, a=time*1.68, sweep=sin(a);
+   float path=q.x+.25*q.y-.65*sweep;
+   if(uGlaze.z==1.)path=abs(q.x)-.398-.19*cos(a*1.6)+.035*q.y;
+   if(uGlaze.z==2.)path=dot(q,vec2(cos(a),sin(a)));
+   if(uGlaze.z==3.)path=q.y+.064*sin(q.x*8.+a)-.8*cos(a);
+   float bright=1.-smoothstep(.006,.072,abs(path+.014*n.y));
+   float lacquer=(1.-smoothstep(-.012,.012,d))*max(n.z,0.);
+   float wet=.22+.42*exp(-1.8*time);
+   c+=vec3(1.,.54,.39)*wet*bright*lacquer*(.32+.68*abs(n.x));
+ }
+ dep=t;}
 else if(tp<60.){vec3 p=ro+rd*tp;float e=.004+.002*(tp-ro.z);float a=rings(p.xz);vec3 n=normalize(vec3(-(rings(p.xz+vec2(e,0.))-a)/e,1.,-(rings(p.xz+vec2(0.,e))-a)/e));vec3 r=reflect(rd,n);r.y=abs(r.y);float f=.05+.95*pow(1.-max(dot(n,-rd),0.),5.),t2,nr;gSide=0.;vec3 w=min(room(p,r),vec3(1.2,.2,.16));gSide=1.;w=mix(w,bg*1.6+vec3(.01,0.,0.),smoothstep(.30,.02,r.y));if(p.z>-1.1){float ta=max((p.z-zs)/max(-r.z,1e-3),.02),tb=min((p.z+zs)/max(-r.z,1e-3),4.);if(march(p,r,.02,tb,44,t2,nr)){vec3 q=p+r*t2;float h;vec3 m=normal(q,h);w=RED*(.25+.9*max(m.y*.6+.4,0.))*uLit+room(q,reflect(r,m))*.06;}}
 c=RED*.16*uLit*exp(-length(p.xz)*.35)+w*mix(.12,1.,f);c=mix(bg,c,smoothstep(8.5,2.,tp-ro.z));dep=tp;}
 else c=bg;

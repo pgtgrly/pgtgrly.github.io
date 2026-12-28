@@ -4,7 +4,7 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,mix,rng,smooth,TAU}from'/remix/parts/kit/shape.js';
 import{Many,ball,mesh}from'/remix/parts/kit/geo.js';
-import{mixed,read,tiles}from'/remix/parts/words.js';
+import{mixed,read,tiles}from'/remix/parts/speller.js';
 import{INK,gouache}from'./paint.js';
 import{whole}from'/remix/parts/kit/detail.js';
 import{dab}from'./town/build.js';
@@ -55,6 +55,22 @@ this.lean();
 lean(){
 for(const q of this.tiles)
 q.m.rotation.set(-0.07,q.turn||(q.turn=Math.sin(q.i*7.3+this.times)*0.09),0);
+}
+letters(on){
+this.fuse=0;
+this.t=-1;
+this.done=null;
+this.lid.position.set(...LID);
+this.lid.rotation.set(0,0,0);
+this.bomb.visible=on&&this.tiles.length>0;
+this.corn.clear().done();
+this.puffs.clear().done();
+for(const q of this.tiles){
+q.m.visible=on&&!q.late;
+q.m.position.set(...(q.late?MOUTH:this.slot(q.i)));
+q.turn=0;
+}
+this.lean();
 }
 get busy(){
 return this.fuse>0||(this.t>=0&&this.t<3.2);

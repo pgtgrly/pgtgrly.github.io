@@ -5,9 +5,10 @@ import{stuff}from'/remix/parts/kit/look.js';
 
 export function surfaces(w){
 const{look}=w,
-S=w.sand.u;
+S=w.sand.u,
+size=w.phone?512:768;
 const granite=look.tile({
-size:1024,
+size,
 bump:1,
 dark:0.9,
 height:
@@ -16,7 +17,7 @@ colour:
 'c=mix(vec3(.17,.165,.16),vec3(.40,.385,.36),smoothstep(.25,.75,id.y));c=mix(c,vec3(.60,.585,.55),step(.74,id.x)*.55);c=mix(c,vec3(.05,.05,.052),step(.77,id.z)*.65);rough=.86;',
 });
 const slate=look.tile({
-size:1024,
+size,
 bump:0.8,
 height:
 'h=.004*tf(p*vec2(1.,1.),4.)+.0016*tf(p+.3,24.)+.0007*tn(p*180.,180.);id=vec3(tf(p+.7,6.),tn(p*160.,160.),0.);',
@@ -24,7 +25,7 @@ colour:
 'c=mix(vec3(.040,.044,.048),vec3(.115,.118,.116),smoothstep(.3,.7,id.x));c+=.05*step(.86,id.y);rough=.80+.15*id.y;',
 });
 const wood=look.tile({
-size:1024,
+size,
 bump:0.9,
 height:
 'float g=tf(vec2(p.x*1.,p.y*.0)+vec2(tf(p*vec2(1.,1.),2.)*.05,0.),40.);h=.0016*g+.0012*tf(vec2(p.x,p.y*.03),128.);id=vec3(g,tf(vec2(p.x,p.y*.02),90.),tf(p,3.));',

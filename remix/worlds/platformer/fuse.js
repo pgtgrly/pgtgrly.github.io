@@ -43,6 +43,7 @@ const a=PI*0.8-k*TAU;
 return[B[0]+cos(a)*r,B[1]+sin(a)*r,a-PI/2];
 };
 G.around(at,DRAWN,(k)=>{
+if(phase!=='back')return;
 bomb.d.t0=k*bomb.d.clock;
 face.body.value=clamp(k*1.15-0.15);
 face.away.value=clamp(1-(k-0.72)/0.25);
@@ -124,5 +125,12 @@ m.line(
 );
 }
 };
-return{tick,draw,light};
+function reset(){
+go('whole');
+face.lit.value=face.away.value=0;
+face.body.value=1;
+bomb.d.t0=null;
+sparks.length=0;
+}
+return{tick,draw,light,reset};
 }

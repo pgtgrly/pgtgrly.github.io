@@ -21,6 +21,10 @@ span:Math.max(1,el.offsetHeight-extra),
 extra,
 };
 });
+
+
+const heading=document.querySelector('#studio h2');
+if(heading)heading.parentElement.style.setProperty('--caption',heading.offsetTop+'px');
 }
 export function reading(){
 const i=Math.max(

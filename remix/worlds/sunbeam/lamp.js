@@ -22,6 +22,10 @@ powerPreference:'high-performance',
 failIfMajorPerformanceCaveat:true,
 });
 if(!gl)return null;
+const card=gl.getExtension('WEBGL_debug_renderer_info');
+const basic=/swiftshader|llvmpipe|software|basic render/i.test(
+gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
+);
 const quad=gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER,quad);
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -88,10 +92,13 @@ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,round?gl.REPEAT:gl.CLAMP_TO_EDG
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
 return t;
 }
-function target(w,h,round){
-const t=sheet(round),
-f=gl.createFramebuffer();
+function target(w,h,round,reuse){
+if(reuse&&reuse.w===w&&reuse.h===h)return reuse;
+const t=reuse?.t??sheet(round);
+gl.bindTexture(gl.TEXTURE_2D,t);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+if(reuse)return Object.assign(reuse,{w,h});
+const f=gl.createFramebuffer();
 gl.bindFramebuffer(gl.FRAMEBUFFER,f);
 gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
 return{t,f,w,h};
@@ -119,12 +126,26 @@ sizes.set(t,size);
 }
 
 return{
+basic,
 size(w,h){
-[W,H]=[w,h];
+if(W===w&&H===h&&small)return;
+W=w;
+H=h;
+small=target(Math.ceil(w/FEW),Math.ceil(h/FEW),false,small);
+soft=[8,16,32,64].map((n,i)=>
+[0,1].map((j)=>target(Math.ceil(w/n)+1,Math.ceil(h/n)+1,false,soft[i]?.[j])),
+);
+},
+putAway(){
+if(gl.isContextLost())return;
+gl.useProgram(null);
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 free(small);
 soft.flat().forEach(free);
-small=target(Math.ceil(w/FEW),Math.ceil(h/FEW));
-soft=[8,16,32,64].map((n)=>[0,1].map(()=>target(Math.ceil(w/n)+1,Math.ceil(h/n)+1)));
+rolls.forEach(free);
+for(const t of[far,near,burn])gl.deleteTexture(t);
+gl.deleteBuffer(quad);
+for(const{p}of Object.values(P))gl.deleteProgram(p);
 },
 
 draw({back,front,glow},s,mood){

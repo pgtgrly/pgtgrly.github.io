@@ -917,3 +917,6 @@ opacity: 0;
 pointer-events: none;
 }
 }
+:root:not([data-showing-speller]) .slab .text .fuse {
+display: none;
+}

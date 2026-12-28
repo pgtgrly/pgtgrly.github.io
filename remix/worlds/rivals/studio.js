@@ -2,7 +2,6 @@
 
 import{Scene}from'./scene.js';
 import{Blocks}from'./blocks.js';
-import{apps}from'/remix/parts/apps.js';
 import{botch,fetch}from'./crew.js';
 import{poly}from'./props.js';
 import{wait,go,jump,all}from'./actor.js';
@@ -26,7 +25,7 @@ this.lit??=1;
 const long=!!this.bl?.long;
 this.bl=new Blocks(this,this.u,this.fy,w*(tall?0.64:0.5));
 this.bl.lay(long,this.cx);
-this.hears??=apps.on(()=>(this.other=true));
+
 if(this.on)this.pose();
 }
 paint(x){
@@ -157,11 +156,6 @@ this.show.sound('block');
 if(f.fall)this.main.kick(this.m,this.fy-30,240,4);
 }
 go(dt){
-
-if(this.other&&!this.up){
-this.other=false;
-this.bl.turn(this.cx);
-}
 this.bl.tick(dt);
 }
 *toss(A,Z,T){

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{Look}from'/remix/parts/kit/look.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
@@ -136,7 +137,15 @@ if(right>wide-EXITS[0])far.shift[1]+=Math.max(0,EXITS[1]-top);
 build(tall){
 this.tall=tall;
 this.shape=this.wide/this.high;
-this.screen?.dispose();
+
+
+this.events?.abort();
+this.events=new AbortController();
+if(this.screen){
+this.stops[4].release();
+this.room.dispose();
+this.screen.dispose();
+}
 const[w,h]=tall?[clamp(Math.round(this.wide),...DOTS.tall),0]:DOTS.wide;
 this.screen=new Screen(this.look.r,w,h||Math.round((w*this.high)/this.wide));
 this.screen.say(sayings);
@@ -154,6 +163,7 @@ icons(this.sheet);
 this.dog=new Actor(this.screen,'dog');
 this.bot=new Actor(this.screen,'bot');
 const shared={
+signal:this.events.signal,
 screen:this.screen,
 loose:this.loose,
 sheet:this.sheet,
@@ -498,7 +508,7 @@ world.run(warm);
 return`${world.look.tris},${world.look.calls}`;
 };
 
-apps.on(({app,d})=>(world.at===4?world.stops[4].change(app,d,still()||world.tidy):null));
+apps.onFrame(({app,d})=>(world.at===4?world.stops[4].change(app,d,still()||world.tidy):null));
 const cleaning=$('[data-clean]');
 cleaning.addEventListener('click',()=>world.clean());
 $('[data-out]')?.addEventListener('click',()=>world.letOut());
@@ -514,8 +524,6 @@ if(i>=0&&Math.abs(world.wanted()-i)>0.25&&e.target.matches(':focus-visible'))wor
 let last=0;
 let slow=0;
 function loop(now){
-requestAnimationFrame(loop);
-if(document.hidden)return(last=now);
 const gap=Math.max(0,now-last);
 last=now;
 if(gap>0&&gap<1500&&pinned===null){
@@ -536,7 +544,11 @@ world.draw();
 root.classList.add('lit');
 requestAnimationFrame((t)=>{
 last=t;
-requestAnimationFrame(loop);
+whileVisible(loop,{
+resume(time){
+last=time;
+},
+});
 document.title+=' ready';
 });
 }

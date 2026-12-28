@@ -1,12 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whenIdle}from'/remix/parts/visible.js';
 import{bookmark}from'/remix/parts/reader.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{Look}from'/remix/parts/kit/look.js';
 import{Detail,sharp}from'/remix/parts/kit/detail.js';
 import{V}from'/remix/parts/kit/geo.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
-import{list as studioApps}from'/remix/parts/words.js';
+import{speller,list as studioApps}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
@@ -116,6 +117,17 @@ mask:m,
 near:(on)=>attend(on?i:-1),
 hit:()=>(m.clack(),play('clack',{pitch:[0.86,1.2,1][i%3]})),
 });
+
+
+const action=$('[data-do="light"]');
+if(action){
+const label=()=>{
+action.textContent=apps.app!==speller?'Turn the fan':'Light the fuse';
+};
+label();
+apps.on(label);
+action.disabled=true;
+}
 const MAKE=[
 ()=>{
 const s=name(flame,{narrow:small()});
@@ -153,19 +165,29 @@ tick:(dt,t)=>s.list.forEach((h)=>h.tick(dt,t)),
 },
 async()=>{
 const s=await studio(flame,X[4],studioApps,{calm:still,air,leaf,play});
-apps.on(({app})=>{
+s.change(apps.app);
+apps.onFrame(({app})=>{
 s.change(app);
-wake();
+
+if(still&&ready&&s.on&&stops[4]===s){
+tick(0.034);
+draw();
+}
 });
 return s;
 },
 ()=>last(flame,X[5],{play}),
 ];
-const making=[];
+const making=[],
+finished=[];
 const make=(i)=>
 (making[i]??=Promise.resolve(MAKE[i]()).then(async(s)=>{
 put(i,s);
 if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
+if(stops[i]!==s)return;
+if(i===0&&arrive>=ARRIVE)s.laced(1e3);
+finished[i]=true;
+if(i===4&&action)action.disabled=false;
 }));
 
 
@@ -309,10 +331,12 @@ fov:32,
 {
 u:4,
 x:X[4],
-middle:[60,40,60],
+middle:[studioApps.length?60:30,40,60],
 need:[960,830],
-free:[1,0.36],
-at:[0.5,0.228],
+
+
+free:[1,studioApps.length?0.337:0.345],
+at:[0.5,studioApps.length?0.183:0.275],
 yaw:-2,
 pitch:2.4,
 fov:34,
@@ -519,6 +543,10 @@ house.visible=u>0.35;
 if(!stops[5]?.on)flame.uniforms.uDawn.value=0;
 air.tick(dt);
 leaf.tick(dt,FLOOR);
+captions();
+if(!still&&!pinned&&!making[shown])requestStop();
+}
+function captions(){
 const now=Math.round(u);
 if(now!==shown){
 shown=now;
@@ -571,6 +599,9 @@ look.scale=scale;
 look.size(W,H,dpr);
 walk.layout(W/H,narrow);
 labels();
+measureWords();
+}
+function measureWords(){
 
 root.classList.remove('low');
 const over=page.parts.map((p)=>
@@ -617,9 +648,17 @@ async function resize(){
 size();
 if(stops[0]&&stops[0].narrow!==narrow){
 scene.remove(stops[0].group);
-stops[0].group.traverse((m)=>m.geometry?.dispose());
+const yarn=new Set();
+stops[0].group.traverse((m)=>{
+if(!m.isMesh)return;
+m.release();
+yarn.add(m.material);
+});
+for(const material of yarn)material.dispose();
+finished[0]=false;
 stops[0]=making[0]=undefined;
 await make(0);
+if(arrive>=ARRIVE)stops[0]?.laced(1e3);
 stops[2]?.place(narrow);
 }
 wake();
@@ -657,10 +696,31 @@ size();
 draw();
 }
 }
+
+
+let pending=0;
+function requestStop(){
+if(pending)return;
+pending=requestAnimationFrame(async()=>{
+pending=0;
+const i=Math.round(page.at(scrollY).u);
+if(!finished[i])await make(i);
+if(still&&ready&&i===Math.round(page.at(scrollY).u))wake();
+});
+}
+
 function wake(){
 if(still){
 if(!pinned)({u,along}=page.at(scrollY));
-if(!pinned)u=Math.round(u);
+if(!pinned){
+u=Math.round(u);
+root.classList.toggle('waiting',!finished[u]);
+if(!finished[u]){
+captions();
+requestStop();
+return;
+}
+}
 for(let i=0;i<40;i++)tick(0.05);
 draw();
 }else if(asleep&&!pinned){
@@ -702,8 +762,36 @@ addEventListener('resize',()=>{
 if(innerWidth===W&&Math.abs(innerHeight-H)<90&&W<720)return;
 resize();
 });
-addEventListener('scroll',()=>still&&wake(),{passive:true});
-document.fonts?.ready.then(()=>page.measure());
+
+
+let queued=false;
+addEventListener(
+'scroll',
+()=>{
+if(!still||pinned||queued)return;
+queued=true;
+requestAnimationFrame(()=>{
+queued=false;
+const at=page.at(scrollY),
+n=Math.round(at.u);
+if(n!==Math.round(u))wake();
+else{
+const slide=n===3&&Math.abs(along-at.along)>0.001;
+along=at.along;
+if(slide){
+
+tick(0.001);
+draw();
+return;
+}
+page.parts.forEach((p,i)=>steady(p,i));
+}
+});
+},
+{passive:true},
+);
+
+document.fonts?.ready.then(measureWords);
 addEventListener('load',()=>page.measure());
 
 window.world={
@@ -761,14 +849,16 @@ done();
 ({u,along}=page.at(scrollY));
 if(still||u>0.02||query.has('quick'))arrive=ARRIVE;
 const first=Math.round(u);
+captions();
 await make(first);
-if(still)for(let i=0;i<MAKE.length;i++)await make(i);
 if(arrive>=ARRIVE)stops[0]?.laced(1e3);
 wake();
 if(still)done();
 
+
+if(!still)
 for(let i=0;i<MAKE.length;i++){
-await new Promise((go)=>(window.requestIdleCallback??setTimeout)(go,{timeout:900}));
+await new Promise((go)=>whenIdle(go,{timeout:900}));
 await make(i);
 }
 }

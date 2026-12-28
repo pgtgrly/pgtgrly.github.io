@@ -56,9 +56,11 @@ this.lamp=program(gl,PLANE,LAMP);
 this.rope=program(gl,ROPE,TWIST);
 this.last=program(gl,PLANE,FILM);
 this.none=gl.createVertexArray();
+this.ribbon=new Float32Array(64*8);
 this.line=gl.createVertexArray();
 gl.bindVertexArray(this.line);
 gl.bindBuffer(gl.ARRAY_BUFFER,(this.points=gl.createBuffer()));
+gl.bufferData(gl.ARRAY_BUFFER,this.ribbon.byteLength,gl.DYNAMIC_DRAW);
 gl.enableVertexAttribArray(0);
 gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
 this.frame=0;
@@ -199,7 +201,12 @@ w,
 const n=pts.length;
 if(n<2)return;
 const{gl,rope:f}=this;
-const data=new Float32Array(n*8);
+if(this.ribbon.length<n*8){
+this.ribbon=new Float32Array(n*16);
+gl.bindBuffer(gl.ARRAY_BUFFER,this.points);
+gl.bufferData(gl.ARRAY_BUFFER,this.ribbon.byteLength,gl.DYNAMIC_DRAW);
+}
+const data=this.ribbon;
 let run=0;
 for(let i=0;i<n;i++){
 const[x,y]=pts[i];
@@ -212,7 +219,7 @@ data.set([x+nx,y+ny,run,1,x-nx,y-ny,run,-1],i*8);
 }
 this.#use(f,this.line);
 gl.bindBuffer(gl.ARRAY_BUFFER,this.points);
-gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
+gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,n*8);
 gl.uniform4f(f.u('cam'),view.x,view.y,view.wide,view.tall);
 gl.uniform3f(f.u('body'),...body);
 gl.uniform3f(f.u('dark'),...dark);

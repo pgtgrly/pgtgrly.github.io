@@ -2,7 +2,7 @@
 
 import{stage}from'./stage.js';
 import{loaded}from'/remix/parts/faces.js';
-import{tiles}from'/remix/parts/words.js';
+import{tiles}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
 import{Sun}from'./sun.js';
 import{Space}from'./space.js';
@@ -24,8 +24,19 @@ edge:new Edge(),
 world=await stage({places,ways:WAYS,wide:WIDE});
 
 
-apps.on(({app,was})=>world.act(()=>places.leaf.show(app,was)));
-document.querySelector('[data-bang]').addEventListener('click',()=>world.act(()=>places.leaf.bang()));
+const lever=document.querySelector('[data-bang]');
+const label=()=>{
+if(!lever)return;
+lever.toggleAttribute('data-pattern',places.leaf.other);
+lever.textContent=places.leaf.other?'Pull the lever':'Light the fuse';
+};
+label();
+apps.onFrame(({app})=>{
+places.leaf.show(app);
+label();
+if(world.still)world.run(1);
+});
+lever?.addEventListener('click',()=>world.act(()=>places.leaf.bang()));
 
 
 const heed=(list,what)=>

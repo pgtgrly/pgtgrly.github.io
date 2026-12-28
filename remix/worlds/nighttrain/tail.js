@@ -254,7 +254,7 @@ this.print.uniforms.uDark.value=1-0.7*dark;
 this.stage.look.blit(this.print,null);
 }
 size(W,H,dpr){
-super.size(W,H,dpr);
-this.t.front=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:4});
+if(!super.size(W,H,dpr))return;
+this.t.front=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:W*H>1.8e6?0:4});
 }
 }

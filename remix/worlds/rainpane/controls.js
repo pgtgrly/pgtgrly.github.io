@@ -4,6 +4,18 @@ import{now,still,STUDIO,$}from'./page.js';
 
 export function controls(w,acts,place){
 const{water,dice,say,go}=w;
+let pending=0,
+warm=0;
+const redraw=(frames)=>{
+if(!still)return;
+warm=Math.max(warm,frames);
+if(pending)return;
+pending=requestAnimationFrame(()=>{
+pending=0;
+w.run(warm);
+warm=0;
+});
+};
 addEventListener('focusin',(e)=>{
 const part=e.target.closest?.('.part');
 if(!part||!e.target.closest('.note, .top'))return;
@@ -29,10 +41,10 @@ y=dice();
 if(!water.dry(x,y))water.bead(x,y,0.0008+dice()**3*0.002);
 }
 say('breath');
-if(still)w.run(12);
+redraw(12);
 });
 $('[data-boom]')?.addEventListener('click',()=>{
 acts[STUDIO].bang();
-if(still)w.run(4);
+redraw(4);
 });
 }

@@ -36,7 +36,10 @@ this.box=box;
 this.k=w/box[2];
 this.w=w;
 this.h=Math.round(box[3]*this.k);
-this.c=Object.assign(document.createElement('canvas'),{width:w,height:this.h});
+this.c=
+typeof document==='undefined'
+?new OffscreenCanvas(w,this.h)
+:Object.assign(document.createElement('canvas'),{width:w,height:this.h});
 this.x=this.c.getContext('2d',{willReadFrequently:true});
 this.x.fillStyle='#000';
 this.x.fillRect(0,0,w,this.h);

@@ -86,14 +86,23 @@ this.at=(name)=>gl.getUniformLocation(p,name);
 
 resize([width,height],m,halves=1){
 this.m=m;
+const changed=this.columns!==m.columns*halves;
 this.columns=m.columns*halves;
+if(changed){
 this.seen=new Float32Array(this.columns*LINES);
 this.bytes=new Uint8Array(this.columns*LINES);
+}
 const{gl,canvas}=this;
-canvas.width=gl?width:this.columns;
-canvas.height=gl?height:LINES;
-if(!gl)return void(this.picture=this.flat.createImageData(this.columns,LINES));
+const w=gl?width:this.columns,
+h=gl?height:LINES;
+if(canvas.width!==w)canvas.width=w;
+if(canvas.height!==h)canvas.height=h;
+if(!gl){
+if(changed)this.picture=this.flat.createImageData(this.columns,LINES);
+return;
+}
 gl.viewport(0,0,width,height);
+if(changed)
 gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,this.columns,LINES,0,gl.RED,gl.UNSIGNED_BYTE,null);
 const wide=this.columns*m.wide;
 gl.uniform2f(this.at('full'),width,height);

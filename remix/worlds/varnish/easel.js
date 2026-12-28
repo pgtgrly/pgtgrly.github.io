@@ -128,6 +128,7 @@ fill=0.42,
 fillC='#8fa0b4',
 lit=null,
 grade=[1.15,1.14],
+read=true,
 },
 ){
 const r=this.r,
@@ -193,14 +194,29 @@ r.render(scene,cam);
 scene.overrideMaterial=null;
 r.setClearColor(0,1);
 yield;
-const col=new Uint8Array(W*H*4),
-nn=new Uint8Array(W*H*4);
-r.readRenderTargetPixels(out,0,0,W,H,col);
-r.readRenderTargetPixels(nor,0,0,W,H,nn);
 r.setRenderTarget(null);
 tmp.dispose();
 acc.dispose();
-return{W,H,col,nn,tex:out,form:nor};
+const ref={W,H,tex:out,form:nor};
+
+
+if(read){
+ref.col=new Uint8Array(W*H*4);
+ref.nn=new Uint8Array(W*H*4);
+const copy=async(target,pixels)=>{
+if(r.readRenderTargetPixelsAsync){
+try{
+await r.readRenderTargetPixelsAsync(target,0,0,W,H,pixels);
+return;
+}catch{
+if(r.getContext().isContextLost())return;
+}
+}
+r.readRenderTargetPixels(target,0,0,W,H,pixels);
+};
+yield Promise.all([copy(out,ref.col),copy(nor,ref.nn)]);
+}
+return ref;
 }
 
 
@@ -208,27 +224,22 @@ return{W,H,col,nn,tex:out,form:nor};
 const{W,H,col,nn}=ref,
 R=rng(seed*7919),
 S=H/(view[3]-view[1]),
-lv=[];
-{
-const a=new Float32Array(W*H*3);
-for(let i=0,j=0;i<a.length;i+=3,j+=4){
-a[i]=col[j]/255;
-a[i+1]=col[j+1]/255;
-a[i+2]=col[j+2]/255;
-}
-lv.push({w:W,h:H,a});
-}
+
+
+lv=[{w:W,h:H,a:col,rgba:true}];
 const down=(q)=>{
 const w=q.w>>1,
 h=q.h>>1,
 a=new Float32Array(w*h*3),
 b=q.a,
-s=q.w*3;
+step=q.rgba?4:3,
+scale=q.rgba?0.25/255:0.25,
+s=q.w*step;
 for(let y=0,o=0;y<h;y++)
 for(let x=0;x<w;x++,o+=3){
-const i=(y*2*q.w+x*2)*3;
+const i=(y*2*q.w+x*2)*step;
 for(let c=0;c<3;c++)
-a[o+c]=(b[i+c]+b[i+3+c]+b[i+s+c]+b[i+s+3+c])*0.25;
+a[o+c]=(b[i+c]+b[i+step+c]+b[i+s+c]+b[i+s+step+c])*scale;
 }
 return{w,h,a};
 };
@@ -267,13 +278,16 @@ const i=x|0,
 j=y|0,
 u=x-i,
 v=y-j,
-k=(j*q.w+i)*3,
-w=q.w*3,
+step=q.rgba?4:3,
+scale=q.rgba?1/255:1,
+k=(j*q.w+i)*step,
+w=q.w*step,
 a=q.a;
 for(let c=0;c<3;c++)
 o[c]=
-(a[k+c]*(1-u)+a[k+3+c]*u)*(1-v)+
-(a[k+w+c]*(1-u)+a[k+w+3+c]*u)*v;
+((a[k+c]*(1-u)+a[k+step+c]*u)*(1-v)+
+(a[k+w+c]*(1-u)+a[k+w+step+c]*u)*v)*
+scale;
 return o;
 };
 const e=[0,0,0],
@@ -303,7 +317,7 @@ for(let j=0;j<ny;j++)
 for(let i=0;i<nx;i++){
 const x=(i+R())*g,
 y=(j+R())*g;
-if(++done%6000===0)yield;
+if(++done%1600===0)yield;
 if(x>=W||y>=H)continue;
 if(where&&!where(view[0]+x/S,view[1]+y/S))continue;
 tap(lv[l],x,y,c0);
@@ -364,7 +378,7 @@ v=1+(R()-0.5)*0.07,
 h=(R()-0.5)*0.03,
 wd=L.r*(0.75+0.5*R())*(1-0.25*smooth(0.5,0,m/L.len));
 list.push([
-lu,
+lu+(R()-0.5)*0.12,
 [
 ...at(0),
 ...at(1/3),
@@ -381,18 +395,16 @@ m*1.25,
 ],
 ]);
 }
-list.sort((a,b)=>a[0]-b[0]+(R()-0.5)*0.12);
-for(const s of list)all.push(s[1]);
-if(each){
-const o=new Float32Array(list.length*16);
-list.forEach((s,i)=>o.set(s[1],i*16));
-yield*each(o,li);
-}
+
+list.sort((a,b)=>a[0]-b[0]);
+const plate=new Float32Array(list.length*16);
+list.forEach((s,i)=>plate.set(s[1],i*16));
+list.length=0;
+if(seed===1||!each)all.push(plate);
+if(each)yield*each(plate,li);
 yield;
 }
-const out=new Float32Array(all.length*16);
-all.forEach((s,i)=>out.set(s,i*16));
-return out;
+return all;
 }
 
 
@@ -416,48 +428,70 @@ A=this.rt(W,H,mip),
 N=this.rt(W,H,mip);
 return{wet,A,N,W,H,view:new V4(...view),col:A.texture,nor:N.texture,n:0};
 }
-*put(c,strokes){
-const r=this.r,
-scene=(this.bench||=new T.Scene()),
-v=c.view,
-BATCH=5000;
-let s=strokes;
-{
-const keep=[],
-m=0.02;
-for(let i=0;i<s.length;i+=16){
-const x=(s[i]+s[i+6])/2,
-y=(s[i+1]+s[i+7])/2,
-l=Math.abs(s[i]-s[i+6])+Math.abs(s[i+1]-s[i+7])+s[i+11]+m;
-if(x+l>v.x&&x-l<v.z&&y+l>v.y&&y-l<v.w)keep.push(i);
-}
-if(keep.length*16<s.length){
-const o=new Float32Array(keep.length*16);
-keep.forEach((k,i)=>o.set(s.subarray(k,k+16),i*16));
-s=o;
-}
-}
-c.n+=s.length/16;
-for(let k=0;k<s.length/16;k+=BATCH){
-const n=Math.min(BATCH,s.length/16-k),
-g=new T.InstancedBufferGeometry();
+
+
+brushHead(){
+const limit=5000,
+g=new T.InstancedBufferGeometry(),
+scene=new T.Scene();
 g.setAttribute('position',new T.BufferAttribute(this.rib[0],2));
 g.setIndex(this.rib[1]);
-const b=new T.InstancedInterleavedBuffer(s.subarray(k*16,(k+n)*16),16);
-for(let i=0;i<4;i++)g.setAttribute('a'+i,new T.InterleavedBufferAttribute(b,4,i*4));
-g.instanceCount=n;
+
 g.boundingSphere=new T.Sphere();
+const data=new Float32Array(limit*16),
+b=new T.InstancedInterleavedBuffer(data,16);
+b.setUsage(T.DynamicDrawUsage);
+for(let i=0;i<4;i++)g.setAttribute('a'+i,new T.InterleavedBufferAttribute(b,4,i*4));
 const m=new T.Mesh(g,this.brush);
 m.frustumCulled=false;
 scene.add(m);
+return{data,b,g,limit,scene};
+}
+*put(c,strokes){
+if(Array.isArray(strokes)){
+for(const layer of strokes)yield*this.put(c,layer);
+return;
+}
+const{data,b,g,limit,scene}=(this.head??=this.brushHead()),
+v=c.view,
+m=0.02;
+const print=(n)=>{
+c.n+=n;
+g.instanceCount=n;
+b.clearUpdateRanges();
+b.addUpdateRange(0,n*16);
+b.needsUpdate=true;
 this.view.value.copy(v);
-r.setRenderTarget(c.wet);
-r.render(scene,this.flat);
-scene.remove(m);
-g.dispose();
-r.setRenderTarget(null);
+this.r.setRenderTarget(c.wet);
+this.r.render(scene,this.flat);
+this.r.setRenderTarget(null);
+};
+let n=0;
+for(let i=0;i<strokes.length;i+=16){
+const x=(strokes[i]+strokes[i+6])/2,
+y=(strokes[i+1]+strokes[i+7])/2,
+l=
+Math.abs(strokes[i]-strokes[i+6])+
+Math.abs(strokes[i+1]-strokes[i+7])+
+strokes[i+11]+
+m;
+if(x+l<=v.x||x-l>=v.z||y+l<=v.y||y-l>=v.w)continue;
+for(let j=0;j<16;j++)data[n*16+j]=strokes[i+j];
+if(++n===limit){
+print(n);
+n=0;
 yield;
 }
+}
+if(n){
+print(n);
+yield;
+}
+}
+finish(){
+this.head?.g.dispose();
+this.head=null;
+for(const mat of[this.mAdd,this.mTone,this.form,this.brush,this.mGround])mat?.dispose();
 }
 
 dry(c,age=1,done=true){
@@ -488,8 +522,7 @@ const d=new T.DataTexture(new Uint8Array(4),1,1);
 d.needsUpdate=true;
 return d;
 })();
-this.look.blit(
-this.look.mat(
+const mat=this.look.mat(
 `${GLSL.NOISE}uniform sampler2D tF,tC,tM;uniform vec2 uP;float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1)),f.x),f.y);}
 float edge(vec2 u,float w){vec2 e=uP*w;vec4 a=texture2D(tF,u+vec2(e.x,0.)),b=texture2D(tF,u-vec2(e.x,0.)),c=texture2D(tF,u+vec2(0.,e.y)),d=texture2D(tF,u-vec2(0.,e.y));float k=length(a.xyz-b.xyz)+length(c.xyz-d.xyz)+18.*(abs(a.w-b.w)+abs(c.w-d.w));vec3 q=texture2D(tC,u+e).rgb-texture2D(tC,u-e).rgb;return smoothstep(.22,.75,k+length(q)*.5);}
 void main(){vec2 p=vUv/uP,w=vec2(n(p*.021),n(p*.021+40.))-.5,w2=vec2(n(p*.012+9.),n(p*.012+70.))-.5;float a=edge(vUv+w*uP*4.,1.3)*(.55+.75*n(p*.03+5.)),b=edge(vUv+w2*uP*22.+uP*vec2(3.,-2.),1.1)*.55*n(p*.02+3.);float l=dot(texture2D(tC,vUv+w*uP*6.).rgb,vec3(.33));vec2 h=vec2(p.x+p.y,p.x-p.y)*.7071;float ha=smoothstep(.50,.10,l)*smoothstep(.42,.62,n(vec2(h.x*.055+n(p*.01)*6.,h.y*.42)))*.62;float tooth=n(p*1.1)*.6+n(p*2.6)*.4;float c=max(max(a,b),ha);c=max(c,texture2D(tM,vUv).r*.8);c*=smoothstep(.10,.62,tooth+c*.55);gl_FragColor=vec4(clamp(c,0.,1.),0.,0.,1.);}`,
@@ -499,10 +532,13 @@ tC:{value:ref.tex.texture},
 tM:{value:blank},
 uP:{value:new V2(1/W,1/H)},
 },
-),
-t,
 );
+this.look.blit(mat,t);
 this.r.setRenderTarget(null);
+mat.dispose();
+blank.dispose();
+ref.tex.dispose();
+ref.form.dispose();
 return t.texture;
 }
 }

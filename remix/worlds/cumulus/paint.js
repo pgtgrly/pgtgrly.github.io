@@ -47,9 +47,9 @@ const SHEETS={row:every('row'),storm:every('storm'),layer:every('layer')};
 
 
 class Painting{
-constructor(w,h,cam,{sky,cloud,near=cloud}){
+constructor(w,h,cam,{sky,cloud,near=cloud},easel){
 Object.assign(this,{w,h,eye:cam.eye,lens:cam.lens});
-this.easel=new Easel(w,h);
+this.easel=easel?.w===w&&easel.h===h?easel:new Easel(w,h);
 this.glows=[];
 this.line=h/2+(cam.lens[2]/cam.lens[1])*(h/2);
 const colours=sky.map(rgb);
@@ -154,15 +154,22 @@ this.glows.push({at:[x+at[0]*grow,y+at[1]*grow,z],wide:wide*grow,strong,glow});
 }
 
 
-export function paint(canvas,stops,stop,{where=[],sights=null,slim=false,place=stop}={}){
+export function paint(
+canvas,
+stops,
+stop,
+{where=[],sights=null,slim=false,place=stop,easel}={},
+){
 const wide=canvas.clientWidth;
 if(!wide||!canvas.clientHeight)return;
-const w=(canvas.width=Math.round(Math.min(FINE,wide)));
-const h=(canvas.height=Math.round((w*canvas.clientHeight)/wide));
+const w=Math.round(Math.min(FINE,wide));
+const h=Math.round((w*canvas.clientHeight)/wide);
+if(canvas.width!==w)canvas.width=w;
+if(canvas.height!==h)canvas.height=h;
 const flight=new Flight(stops,{});
 const u=stops.indexOf(place);
 const cam=flight.camera(u,w/h);
-const art=new Painting(w,h,cam,HOURS[stop]);
+const art=new Painting(w,h,cam,HOURS[stop],easel);
 const all=new Deck(flight,slim)
 .seen(cam.eye)
 .map((d)=>({z:d.z,draw:()=>art.sheet({kind:d.kind,i:d.k},d)}));
@@ -173,6 +180,7 @@ all.push(...sights.things(u,cam).map((t)=>({z:t.z+NEARER,draw:()=>t.draw(art.too
 all.sort((a,b)=>a.z-b.z).forEach((t)=>t.draw());
 
 const g=canvas.getContext('2d');
+g.save();
 g.putImageData(art.easel.image,0,0);
 if(HOURS[stop].sky[0]<'#3')stars(g,w,art.line);
 for(const{at,wide:far,strong,glow:colour}of art.glows){
@@ -182,6 +190,8 @@ const c=colour.map((v)=>Math.round((v/most)*255)).join(' ');
 glow(g,[x,y],far*one*1.4,`rgb(${c} / ${Math.min(0.85,strong)})`);
 }
 if(stop==='end'&&place==='end')glory(g,w,h,art.line);
+g.restore();
+return art.easel;
 }
 
 

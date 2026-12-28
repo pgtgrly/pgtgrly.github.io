@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{compileScene}from'/remix/parts/linking.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{all}from'./stuff.js';
 
@@ -25,7 +26,7 @@ return{
 u:uniforms,
 warm(gl,to){
 gl.setRenderTarget(to);
-return gl.compileAsync(scene,EYE);
+return compileScene(gl,scene,EYE);
 },
 run(gl,to){
 gl.setRenderTarget(to);
@@ -85,7 +86,8 @@ void main() {
 }`;
 
 export class Lens{
-constructor(gl,noise){
+constructor(gl,noise,samples){
+this.samples=samples;
 this.gl=gl;
 this.near=new T.Vector2();
 const depth={depth:box(),near:{value:this.near}};
@@ -113,7 +115,7 @@ hair:box(new T.Vector4()),
 }
 resize(w,h,unit){
 for(const t of[this.set,this.half,this.dirt,this.h1,this.h2])t?.dispose();
-this.set=target(w,h,{depthBuffer:true,samples:4});
+this.set=target(w,h,{depthBuffer:true,samples:this.samples});
 this.set.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);
 const a=w>>1,
 b=h>>1;

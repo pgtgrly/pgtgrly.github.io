@@ -199,7 +199,7 @@ inset 0 calc(var(--px) * -1) 0 #122c40;
 padding: 0.8em 1.1em;
 min-height: max(44px, 2.8em);
 }
-.copy button:hover {
+.copy button:where(:not(.apps-nav > *)):hover {
 background: #633542;
 box-shadow:
 0 calc(var(--px) * -1) 0 #633542,
@@ -387,4 +387,21 @@ background: #10172bf5;
 box-shadow:
 0 0 0 0.58rem #10172bf5,
 0 0 0 1rem #10172b88;
+}
+
+.tall #studio .apps.one-by-one {
+display: grid;
+gap: 0.55rem;
+}
+.tall #studio .apps-nav {
+grid-row: 1;
+margin-top: 0;
+}
+.tall #studio .line br {
+display: none;
+}
+
+.front [style*='pointer-events: none'] .apps-nav,
+.front [style*='pointer-events: none'] .apps-nav button {
+pointer-events: none;
 }

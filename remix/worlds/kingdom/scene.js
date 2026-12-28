@@ -1,12 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{home}from'./kingdom/works.js';
+import{compileScene}from'/remix/parts/linking.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{T,U,Eye,sea,measured,touched,hex,VIEW}from'./kingdom/engine.js';
 import{build}from'./kingdom/land.js';
 import{views,AT}from'./kingdom/map.js';
 import{Life}from'./kingdom/life.js';
 import{apps}from'/remix/parts/apps.js';
+import{onRestart}from'/remix/parts/reader.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
 
@@ -55,13 +56,12 @@ U.uNight.value=band?+(canvas.dataset.night||0):mix(a[5],b[5],k);
 
 const STAND=views(narrow);
 
-const eye=new Eye(canvas,phone),
-gl=eye.r.getContext(),
-card=gl.getExtension('WEBGL_debug_renderer_info');
-soft=/swiftshader|llvmpipe|software|basic render/i.test(
-gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
-);
-if(soft&&!still&&pin==null)scale=0.5;
+const eye=new Eye(canvas,phone);
+soft=eye.soft;
+if(soft&&pin==null&&!q.has('still')){
+if(!still)scale=0.56;
+eye.budget=650000;
+}
 canvas.addEventListener('webglcontextlost',()=>canvas.classList.add('wait'));
 const scene=new T.Scene(),
 talks=$('[data-ship]').map((l)=>l.textContent),
@@ -198,6 +198,7 @@ life.rebuild();
 
 
 const stops=$('.stop');
+const resumePlace=!band&&pin===null?onRestart(()=>u):null;
 let fits=[];
 const ROOM=[0.695,0.47,0.425,0.345,0.655];
 function measure(){
@@ -251,7 +252,7 @@ half/=room;
 view.x=m[0]+(1-room)*half*1.414;
 view.z=m[1]+(1-room)*half*1.414;
 if(!narrow&&!band){
-const side=[0,-1,1,-1,0],
+const side=[0,-0.5,1,-1,0],
 over=clamp(520/W-0.36,0,0.3),
 tight=over*mix(side[i],side[i+1],k),
 up=i?0:over*(1-k);
@@ -329,12 +330,6 @@ w.rung=true;
 life.light();
 }
 }
-if(still&&!w.rung){
-w.rung=true;
-const L=life.word;
-L.state='long';
-for(const c of L.cells)c.p.set(...home(life,c,true));
-}
 life.tick(dt,view);
 
 if(!band)carry();
@@ -360,7 +355,8 @@ const[bx,by,bz]=land.spots.bomb,
 unit=H/2/view.half;
 if(w.age(1)>2){
 if(life.duo.tapped(x,y,unit,eye))return;
-if(Math.hypot(x-X,y-Y)<2.8*unit)return life.bomb.away?life.ripple():life.light();
+if(Math.hypot(x-X,y-Y)<(life.bomb.away?4.3:2.8)*unit)
+return life.bomb.away?life.ripple():life.light();
 }
 if(!p)return;
 if(land.spots.king&&Math.hypot(p.x-land.spots.king[0],p.z-land.spots.king[2])<3&&p.y>4){
@@ -391,13 +387,14 @@ return;
 act(spotAt(e.clientX,e.clientY),e.clientX,e.clientY);
 after();
 });
-function after(n=34){
+function after(){
 if(!still)return;
-for(let i=life.bomb.lit?120:n;i--;)step(0.05);
-paint();
+redraw();
 }
 $('[data-light]').forEach((b)=>
 b.addEventListener('click',()=>{
+
+swap(apps);
 life.light();
 after();
 }),
@@ -413,11 +410,28 @@ if(v&&!w.want[i])w.say('ship');
 w.want[i]=v;
 });
 });
-const featured=apps.app;
-apps.on(({app})=>{
-life.show(app,app===featured);
-if(still)after(30);
-});
+life.crest.still=still;
+life.crest.live=pin===null&&!still;
+const action=document.querySelector('[data-light]');
+function rename({app}){
+if(!action||!app)return;
+action.textContent=app.spell?.length
+?'Light the bomb'
+:({attract:'Pull the carts',orbit:'Swing the moons',pour:'Make it rain'}[app.motion]??
+'Shake the blocks');
+}
+function swap({app}){
+const game=!!app?.spell?.length;
+if(!app||life.crest.app===(game?null:app))return;
+life.show(app,game);
+if(still||pin!==null)redraw();
+}
+if(apps.app){
+rename(apps);
+if(!apps.app.spell?.length)life.show(apps.app,false);
+}
+apps.on(rename);
+apps.onFrame(swap);
 }
 
 
@@ -429,11 +443,12 @@ function paint(){
 eye.draw(scene,still||!(frame++%(band?4:slow>0?2:1)));
 }
 function loop(t){
-requestAnimationFrame(loop);
+pending=0;
 if(!shown()){
 last=0;
 return;
 }
+schedule();
 const gap=last?t-last:16;
 last=t;
 u=where();
@@ -456,7 +471,32 @@ paint();
 }
 }
 }
+let pending=0,
+repaint=0;
+function redraw(){
+if(repaint||document.hidden)return;
+repaint=requestAnimationFrame(()=>{
+repaint=0;
+u=where();
+step(0.05);
+paint();
+});
+}
+function schedule(){
+if(!pending&&!document.hidden&&shown())pending=requestAnimationFrame(loop);
+}
+function resume(){
+if(!shown()){
+cancelAnimationFrame(pending);
+cancelAnimationFrame(repaint);
+pending=repaint=last=0;
+return;
+}
+if(still||pin!=null)redraw();
+else schedule();
+}
 function again(){
+if(!band&&pin==null&&narrow!==innerWidth<innerHeight*0.9)return startOver();
 measure();
 if(still||pin!=null){
 u=where();
@@ -464,11 +504,16 @@ step(0);
 }
 paint();
 }
-if(eye.r.getContext().getExtension('KHR_parallel_shader_compile'))await eye.r.compileAsync(scene,eye.cam);
+if(eye.r.getContext().getExtension('KHR_parallel_shader_compile'))await compileScene(eye.r,scene,eye.cam);
 addEventListener('resize',again);
 addEventListener('load',again);
 document.fonts?.ready.then(again);
 measure();
+resumePlace?.((at)=>{
+const page=clamp(at,0,tops.length-1),
+nearest=Math.round(page);
+show(Math.abs(page-nearest)<0.22?nearest:page);
+});
 u=where();
 if(still||pin!=null){
 const warm=still?1:+(q.get('warm')||60);
@@ -480,28 +525,15 @@ measured();
 touched();
 }
 paint();
-if(still&&pin==null&&!band){
-let was=-1;
-addEventListener(
-'scroll',
-()=>
-requestAnimationFrame(()=>{
-u=where();
-if(Math.abs(u-was)>0.002){
-was=u;
-step(0);
-paint();
-}
-}),
-{passive:true},
-);
-}
-}else requestAnimationFrame(loop);
+if(still&&pin==null&&!band)addEventListener('scroll',redraw,{passive:true});
+}else schedule();
+if(band)addEventListener('scroll',resume,{passive:true});
+document.addEventListener('visibilitychange',resume);
 root.classList.add('lit');
 if(pin!=null||still)document.title+=' ready';
 function show(v){
 const i=Math.min(tops.length-1,Math.floor(v));
-scrollTo(0,mix(tops[i],tops[Math.min(tops.length-1,i+1)],v-i));
+scrollTo({top:mix(tops[i],tops[Math.min(tops.length-1,i+1)],v-i),behavior:'instant'});
 }
 window.world={
 run(n){

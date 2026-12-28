@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{before,tiles}from'/remix/parts/words.js';
+import{before,tiles}from'/remix/parts/speller.js';
 import{single}from'../cast/things.js';
 import{near,rnd}from'./common.js';
 
@@ -48,6 +48,10 @@ step(w,dt,since,up){
 const n=this.many;
 this.cheer=near(this.cheer,this.long&&since>4.4?1:0,3,dt);
 this.all.forEach((p,i)=>{
+if(up||(i>=n&&!p.flight)){
+p.show=false;
+return;
+}
 const home=this.home(i),
 wob=Math.sin(w.t*1.5+i*1.1)*0.05;
 if(p.held){

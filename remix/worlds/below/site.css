@@ -151,7 +151,7 @@ overflow: hidden;
 height: 900svh;
 }
 .js .view > :not(.glass) {
-transition: opacity 0.5s;
+transition: opacity 0.16s;
 }
 .js:not(.lit) .view > :not(.glass) {
 opacity: 0;
@@ -174,7 +174,7 @@ text-shadow:
 0 0.04em 0 #111722,
 0 0 0.3em #111722;
 opacity: 0;
-transition: opacity 0.35s;
+transition: opacity 0.16s;
 }
 .tall.js .big {
 inset: 9% 0 auto;
@@ -574,5 +574,6 @@ display: inline-block;
 outline-offset: 1px;
 }
 .front .fire .knob {
+min-width: 7rem;
 min-height: 52px;
 }

@@ -413,7 +413,7 @@ r*(i%2?0.24:0.56)*sin((i/10)*TAU+PI/2),
 );
 }
 
-export function clip(f,l=0.6){
+export function clip(f,l=0.6,wire=0.016){
 const w=l*0.13,
 p=[
 [-w*0.6,l*0.1],
@@ -428,7 +428,7 @@ p=[
 [w*1.1,-l*0.42],
 [w*1.1,l*0.2],
 ];
-f.wire('steel',curve(p,5),0.016,5);
+f.wire('steel',curve(p,5),wire,5);
 }
 
 

@@ -323,6 +323,11 @@ visibility: hidden;
 .apps-nav {
 display: none;
 }
+
+:where(.one-by-one) > .apps-nav {
+position: relative;
+z-index: 1;
+}
 .one-by-one > .apps-nav {
 display: flex;
 align-items: center;
@@ -331,6 +336,7 @@ pointer-events: auto;
 }
 .apps > .apps-nav > button {
 all: unset;
+touch-action: manipulation;
 box-sizing: border-box;
 display: grid;
 place-items: center;
@@ -378,13 +384,28 @@ flex: none;
 min-width: max(44px, 2.75rem);
 min-height: max(44px, 2.75rem);
 }
+
+.inner :is(.nav a, .foot a, .posts li a) {
+min-width: 44px;
+min-height: 44px;
+align-content: center;
+}
+.inner .posts li a {
+display: inline-block;
+max-width: 100%;
+vertical-align: top;
+}
 :where(body:has(.exits) :is(nav, .top, li, .links, .outs) a, .foot a) {
 display: inline-block;
 min-height: 44px;
 padding-block: 0.6em;
 }
 }
-[data-other-app] [data-featured] {
+:root:not(.js) :is(button[data-speller], [data-speller] button) {
+display: none;
+}
+[data-other-app] [data-featured],
+:root.js:not([data-showing-speller]) [data-speller] {
 visibility: hidden;
 }
 
@@ -620,5 +641,19 @@ margin-right: 0.9rem;
 @media print {
 .exits.exits.exits {
 display: none;
+}
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+*,
+::before,
+::after {
+transition: none !important;
+animation-delay: 0s !important;
+animation-duration: 0s !important;
+animation-iteration-count: 1 !important;
+scroll-behavior: auto !important;
 }
 }

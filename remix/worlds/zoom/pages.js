@@ -3,7 +3,7 @@
 import{state}from'./state.js';
 import*as G from'./worlds.js';
 import{write,ink}from'/remix/parts/kit/strokes.js';
-import words,{tiles as letterTiles}from'/remix/parts/words.js';
+import words,{tiles as letterTiles}from'/remix/parts/speller.js';
 import{root,band,pinned0,still,TAN,canvas,stops}from'./zoom.js';
 import{gl,make,tex,frame}from'./gpu.js';
 import{place}from'./fall.js';
@@ -25,7 +25,10 @@ const px=x.getImageData(0,0,W,H).data,
 n=W*H,
 INF=1e9,
 A=new Float32Array(n),
-B=new Float32Array(n);
+
+
+
+B=new Float32Array(px.buffer,px.byteOffset,n);
 for(let i=0;i<n;i++){
 const a=px[i*4]/255;
 A[i]=a>=1?0:a<=0?INF:Math.max(0,0.5-a)**2;
@@ -63,13 +66,17 @@ for(const g of[A,B]){
 for(let i=0;i<W;i++)line(g,i,W,H);
 for(let i=0;i<H;i++)line(g,i*W,1,W);
 }
-const out=new Float32Array(n);
-for(let y=0;y<H;y++)
+
+for(let y=0;y<H/2;y++)
 for(let i=0;i<W;i++){
-const j=y*W+i;
-out[(H-1-y)*W+i]=(Math.sqrt(B[j])-Math.sqrt(A[j]))/k;
+const j=y*W+i,
+l=(H-y-1)*W+i;
+const d=Math.sqrt(B[j])-Math.sqrt(A[j]);
+A[j]=(Math.sqrt(B[l])-Math.sqrt(A[l]))/k;
+A[l]=d/k;
 }
-const t=tex(W,H,gl.R16F,gl.RED,gl.FLOAT,out);
+const t=tex(W,H,gl.R16F,gl.RED,gl.FLOAT,A);
+if(n>256*256)pad.width=pad.height=1;
 t.box=[box[0],box[1],0.5/box[2],0.5/box[3]];
 return t;
 };
@@ -140,6 +147,13 @@ g2=t2.box.w*sx,
 r0=tall?0.038:0.086,
 stop=[x0+g2+st/2+r0+(tall?0.035:0.07),y2-cap/2-st/2+r0,r0];
 const box=[left+wide/2,(y1+y2)/2,wide/2+0.08,(y1-y2)/2+cap/2+st/2+0.08];
+
+
+const stamp=wide.toFixed(4)+'/'+st;
+if(tName?.stamp===stamp){
+tName.box[0]=box[0];
+tName.box[1]=box[1];
+}else{
 if(tName)gl.deleteTexture(tName);
 tName=letters(
 (x,at,k)=>{
@@ -152,6 +166,8 @@ ink(x,t,...at(cx,y),sx*k,cap*k,st*k);
 box,
 tall?768:1024,
 );
+tName.stamp=stamp;
+}
 root.style.setProperty('--dot',vw/2+((stop[0]+r0)*vh)/2/roomy+'px');
 root.style.setProperty('--side',vw/2+((left+wide)*vh)/2/roomy+'px');
 root.style.setProperty('--foot',vh/2-((y2-cap/2-st/2)*vh)/2/roomy+'px');
@@ -215,12 +231,16 @@ top-((lines.length-1)*gapY)/2,
 lw/2+0.16,
 ((lines.length-1)*gapY)/2+lh/2+ls+0.12,
 ];
+const label=lw.toFixed(4)+'/'+tall;
+if(tWord?.stamp!==label){
 if(tWord)gl.deleteTexture(tWord);
 tWord=letters(
 (x,at,k)=>tw.forEach((t,i)=>ink(x,t,...at(0,top-i*gapY),lx*k,lh*k,ls*k)),
 wb,
 896,
 );
+tWord.stamp=label;
+}
 const slab=S(2)?.querySelector('.copy'),
 dome=tall?[0.36,-1.06,0.15]:[asp*roomy*0.56,-0.5,0.2];
 plan[2]={
@@ -330,15 +350,29 @@ place();
 build();
 };
 export const build=()=>{
-const w=Math.max(16,Math.round(vw*Math.min(devicePixelRatio||1,tall?2:1.6)*state.scale)),
+
+
+const budget=Math.sqrt((tall?2300000:3750000)/Math.max(1,vw*vh)),
+scale=Math.min(devicePixelRatio||1,tall?2:1.6,budget)*state.scale,
+w=Math.max(16,Math.round(vw*scale)),
 h=Math.max(16,Math.round((w*vh)/vw));
+if(B?.w===w&&B.h===h)return;
 canvas.width=w;
 canvas.height=h;
 if(B)for(const t of[B.c,B.k,...B.chain.map((x)=>x.t)])gl.deleteTexture(t);
 if(B)for(const f of[B.f,...B.chain.map((x)=>x.f)])gl.deleteFramebuffer(f);
 const c=tex(w,h,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT),
+
+red=!!gl.getExtension('EXT_color_buffer_float');
+let k=red?tex(w,h,gl.R16F,gl.RED,gl.HALF_FLOAT):tex(w,h,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT);
+let f=frame(c,k);
+if(red&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){
+gl.deleteFramebuffer(f);
+gl.deleteTexture(k);
 k=tex(w,h,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT);
-B={w,h,c,k,f:frame(c,k),chain:[]};
+f=frame(c,k);
+}
+B={w,h,c,k,f,chain:[]};
 let x=w,
 y=h;
 for(let i=0;i<7&&x>3&&y>3;i++){

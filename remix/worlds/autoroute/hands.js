@@ -44,7 +44,7 @@ export function listen(){
 cv.addEventListener('click',(e)=>{
 if(!S||!state.alive)return;
 see(e);
-ptr.wantT=pickTile(ptr.x,ptr.y);
+ptr.wantT=!S.radio&&pickTile(ptr.x,ptr.y);
 ptr.want=ptr.wantT?null:pickPart(ptr.x,ptr.y);
 tap();
 ptr.want=ptr.wantT=null;
@@ -64,6 +64,17 @@ return;
 }
 const[x,z]=S.ground(ptr.x,ptr.y,8),
 c=S.can.position;
+if(S.radio){
+const[sx,sz,w]=B.big.studio;
+const[px,pz,pw]=B.big.plate;
+if(
+Math.hypot(x-sx,z-sz)<w*0.54||
+(Math.abs(x-px)<pw/2&&Math.abs(z-(B.layout==='wide'?133:pz-22.9))<6)
+){
+overload();
+return;
+}
+}
 if(Math.hypot(x-c.x,z-c.z)<S.st.R+2){
 overload();
 return;

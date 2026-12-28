@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{Px,hex,clamp}from'./px/px.js';
 import{GRASS,EARTH,CREAM}from'./px/land.js';
 import{nap,pup,zed}from'./px/mini.js';
@@ -102,28 +103,26 @@ document.documentElement.style.setProperty('--px',`${k/dpr}px`);
 view.size(mast.clientWidth,mast.clientHeight,k);
 strip?.size(innerWidth,(BAR*k)/dpr,k);
 }
-let last=-FRAME;
-let place=-1;
-function frame(now){
-requestAnimationFrame(frame);
-if(document.hidden)return;
-if(strip&&(scrollY!==place||now-last>=FRAME))drawStrip(now/1000);
-place=scrollY;
-if(now-last<FRAME)return;
-last=now;
-if(scrollY<mast.offsetHeight)drawMap(now/1000);
-}
 function settle(){
-drawMap(4.2);
+drawMap(still?4.2:performance.now()/1000);
 if(strip)drawStrip(0);
 }
+function sizeAndPaint(){
 size();
-addEventListener('resize',()=>{
-size();
-if(still)settle();
-});
-document.documentElement.classList.add('lit');
-if(still){
 settle();
-addEventListener('scroll',()=>strip&&drawStrip(0),{passive:true});
-}else requestAnimationFrame(frame);
+}
+sizeAndPaint();
+addEventListener('resize',sizeAndPaint);
+document.documentElement.classList.add('lit');
+if(strip){
+addEventListener('scroll',()=>drawStrip(still?0:performance.now()/1000),{passive:true});
+
+if(!still)
+whileVisible(
+(now)=>{
+if(read()<=0.985)drawStrip(now/1000);
+},
+{interval:FRAME},
+);
+}
+if(!still)whileVisible((now)=>drawMap(now/1000),{interval:FRAME,target:mast});

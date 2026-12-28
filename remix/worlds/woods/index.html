@@ -43,7 +43,7 @@ look: {"name": "woods", "first_ink": "#fff", "title": "Woods", "says": "An autum
     <p class="line">{{ t.studio.line[0] }} {{ t.studio.line[1] }}</p>
     <p>{{ t.studio.about }} {{ cast_line }}</p>
     <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-    <button type="button" class="moves" data-puff>Tap the puffball</button></p>
+    {% if game %}<button type="button" class="moves" data-puff>Tap the puffball</button>{% endif %}</p>
     {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
   </div></section>

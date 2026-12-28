@@ -2,7 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{calm,canvas,clamp,pinned,root}from'./page.js';
-import{prepare,away,best,draw,fine,keep,lay,paints,resize,u}from'./stage.js';
+import{clear,wake,prepare,away,best,draw,fine,keep,lay,paints,resize,u}from'./stage.js';
 import{flicker}from'./lamp.js';
 import{beast}from'./beasts/herd.js';
 import{carry,pace,run}from'./pace.js';
@@ -37,7 +37,7 @@ const list=posts.length?Math.min(4,posts.length):1;
 const rows=wide?list:1;
 const size=Math.min((free[1]-free[0])/2.05,(view[1]*0.86)/rows/1.5,0.62);
 spot={x:(free[0]+free[1])/2,y:0};
-paints.clear();
+clear(land);
 herd=Array.from({length:rows},(_,i)=>
 beast(u,KINDS[(first+i)%4],{
 at:[
@@ -84,7 +84,7 @@ const k=1-goal.z/e.far;
 goal.x*=k;
 goal.y=goal.y*k-0.03;
 const before=at.x;
-if(new_)at.copy(goal);
+if(new_||calm)at.copy(goal);
 else at.lerp(goal,1-Math.exp(-dt*7));
 carry(new_?0:at.x-before,(scrollY-scrolled)/innerHeight);
 scrolled=scrollY;
@@ -95,7 +95,8 @@ root.classList.add('lit');
 await document.fonts.ready;
 build();
 tick(1/60);
-await prepare();
+await Promise.all([prepare(),land.ready]);
+tick(0.001);
 draw(e,at,1,time);
 addEventListener('click',(ev)=>{
 if(ev.target.closest?.('a,button'))return;
@@ -117,14 +118,18 @@ soon=setTimeout(()=>{
 if(innerWidth===L.W&&L.tall)return;
 e=null;
 build();
+land.ready.then(()=>wake());
+wake();
 },180);
 });
 const quick=keeper(Math.min(best,1.25),resize);
 if(pinned===null)
-keep((dt,ms)=>{
-if(L.tall&&scrollY>L.H)return;
+keep(
+(dt,ms)=>{
 quick(ms);
 tick(dt);
 draw(e,at,1,time);
-});
+},
+()=>!L.tall||scrollY<=L.H,
+);
 document.title+=' ready';

@@ -31,6 +31,10 @@ const at={};
 linked(gl,p,()=>{
 if(!gl.getProgramParameter(p,gl.LINK_STATUS))
 throw new Error(made.map((s)=>gl.getShaderInfoLog(s)).join('\n')||gl.getProgramInfoLog(p));
+for(const shader of made){
+gl.detachShader(p,shader);
+gl.deleteShader(shader);
+}
 for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i--;){
 const{name}=gl.getActiveUniform(p,i);
 at[name.replace('[0]','')]=gl.getUniformLocation(p,name);
@@ -44,7 +48,7 @@ export function mesh(gl,form){
 const vao=gl.createVertexArray();
 gl.bindVertexArray(vao);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(form.spots),gl.STATIC_DRAW);
+gl.bufferData(gl.ARRAY_BUFFER,form.spots.subarray(0,form.count*FLOATS),gl.STATIC_DRAW);
 let off=0;
 [3,3,1,2,4,2].forEach((n,k)=>{
 gl.enableVertexAttribArray(k);
@@ -52,15 +56,19 @@ gl.vertexAttribPointer(k,n,gl.FLOAT,false,FLOATS*4,off*4);
 off+=n;
 });
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(form.dyes),gl.STATIC_DRAW);
+gl.bufferData(gl.ARRAY_BUFFER,form.dyes.subarray(0,form.count*8),gl.STATIC_DRAW);
 for(const k of[0,1]){
 gl.enableVertexAttribArray(6+k);
 gl.vertexAttribPointer(6+k,4,gl.UNSIGNED_BYTE,true,8,k*4);
 }
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
-gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(form.corners),gl.STATIC_DRAW);
+gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,form.corners.subarray(0,form.indices),gl.STATIC_DRAW);
 gl.bindVertexArray(null);
-return{vao,many:form.corners.length};
+return{
+vao,
+many:form.indices,
+type:form.corners instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,
+};
 }
 
 

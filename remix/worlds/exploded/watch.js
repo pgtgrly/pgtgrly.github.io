@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
+import{surface}from'/remix/parts/surface.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,mix,rng,smooth as ease}from'/remix/parts/kit/shape.js';
 import{Sound}from'/remix/parts/sound/sound.js';
@@ -33,7 +35,7 @@ AFTER=[2.4,4.6,22,23.6];
 const upAndDown=([a,b,c,d],t)=>ease(a,b,t)*(1-ease(c,d,t));
 
 async function begin(){
-if(!document.createElement('canvas').getContext('webgl2'))throw'no WebGL 2';
+if(!(await surface(canvas,{depth:true,colour:'half'})))throw'no WebGL 2';
 const stage=new Stage(canvas,{still,keep:PIN}),
 {parts,group}=build(innerWidth<800?0.7:1),
 sound=new Sound(plan),
@@ -152,10 +154,15 @@ w.draw();
 };
 w.hand=new Hand(w,()=>w.run(20));
 w.notes=new Notes(w,stops);
-apps.on(({app,d})=>{
+apps.onFrame(({app,d})=>{
+if(w.pick)w.hand.shut();
 w.turntable.show(app,d);
+w.crew.cheer();
 w.say('ratchet');
-if(still)w.run(40);
+if(still){
+w.turntable.step(1);
+w.run(1);
+}
 });
 size();
 addEventListener('resize',()=>{
@@ -207,10 +214,9 @@ return;
 let last=performance.now(),
 slow=0;
 const loop=(now)=>{
-requestAnimationFrame(loop);
 const took=Math.max(0,now-last)/1000;
 last=now;
-if(document.hidden)return;
+
 if(took<1.5)slow=took>SLOW?slow+took:Math.max(0,slow-took*0.5);
 if(slow>1.4&&stage.coarser())slow=-1;
 
@@ -223,7 +229,11 @@ w.at=[stop,Math.min(1,f),Math.max(0,f-1)];
 step(clamp(took,0.001,LONGEST));
 w.draw();
 };
-requestAnimationFrame(loop);
+whileVisible(loop,{
+resume(time){
+last=time;
+},
+});
 }
 
 

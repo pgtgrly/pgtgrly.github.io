@@ -1120,7 +1120,7 @@ disc(g,x,y-0.38,0.08,0.08,'#4a3a42');
 
 
 
-export const paintAppPlace=(g,picture)=>{
+export const paintAppPlace=(g)=>{
 isle(g,{x0:-1.95,x1:1.95,y:0,seed:23,deep:1.1});
 for(const x of[-1.05,1.05])post(g,x,-0.1,0.9,0.17);
 const board=(y,h,seed)=>
@@ -1138,10 +1138,6 @@ seed,
 board(0.5,0.9,3);
 board(1.42,0.9,8);
 board(2.34,0.62,5);
-g.fillStyle='#4a2f36';
-picture(g,0.05,1.71,2.05);
-g.fillStyle='#f6ebcf';
-picture(g,0,1.76,2.05);
 for(const[x,y]of[
 [-1.28,0.62],
 [1.28,0.64],

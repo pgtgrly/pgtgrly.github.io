@@ -2,6 +2,8 @@
 
 import*as T from'./three.min.js';
 import{clamp}from'./shape.js';
+import{sampleLimit}from'../surface.js';
+import{warm}from'./warm.js';
 
 const QUAD='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const NOISE=`float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -37,7 +39,11 @@ this.quad.frustumCulled=false;
 this.qs=new T.Scene();
 this.qs.add(this.quad);
 this.qc=new T.OrthographicCamera(-1,1,1,-1,0,1);
+
+
+this.compact=Math.min(innerWidth,innerHeight)<700||navigator.deviceMemory<=4;
 this.scale=1;
+this.available=sampleLimit(r.getContext());
 this.samples=4;
 this.time=0;
 this.still=still;
@@ -82,7 +88,12 @@ this.r.render(this.qs,this.qc);
 }
 
 
-tile({size=1024,height,colour,bump=1,dark=1,head=''}){
+tile({size=this.compact?768:1024,height,colour,bump=1,dark=1,head=''}){
+const bake=(material,target)=>{
+this.blit(material,target);
+material.dispose();
+this.quad.material=null;
+};
 const RT=(type,mips)=>{
 const t=new T.WebGLRenderTarget(size,size,{
 type,
@@ -100,7 +111,7 @@ H=RT(T.HalfFloatType,false),
 C=RT(T.UnsignedByteType,true),
 N=RT(T.UnsignedByteType,true),
 t={value:H.texture};
-this.blit(
+bake(
 this.mat(
 TILE+
 head+
@@ -109,7 +120,7 @@ head+
 ),
 H,
 );
-this.blit(
+bake(
 this.mat(
 TILE+
 head+
@@ -118,7 +129,7 @@ head+
 ),
 C,
 );
-this.blit(
+bake(
 this.mat(
 `uniform sampler2D t;float H(vec2 o){return texture2D(t,vUv+o/${size}.).x;}void main(){float s=${size}./2.2*${bump.toFixed(3)},h=H(vec2(0));vec2 g=vec2(H(vec2(1,0))-H(vec2(-1,0)),H(vec2(0,1))-H(vec2(0,-1)))*s;vec3 n=normalize(vec3(-g,1.6));float o=0.;for(int i=0;i<16;i++){float a=float(i)*2.4,r=2.+float(i)*1.6;o+=clamp((H(vec2(cos(a),sin(a))*r)-h)*${size}./r*1.1,0.,1.);}gl_FragColor=vec4(n.xy*.5+.5,clamp(1.-o/16.*1.5*${dark.toFixed(3)},0.,1.),clamp(h*9.+.45,0.,1.));}`,
 {t},
@@ -127,7 +138,14 @@ N,
 );
 this.r.setRenderTarget(null);
 H.dispose();
-return{c:C.texture,n:N.texture};
+return{
+c:C.texture,
+n:N.texture,
+dispose(){
+C.dispose();
+N.dispose();
+},
+};
 }
 
 
@@ -191,16 +209,19 @@ return dome;
 }
 
 envFor(key){
-let e=this.envs.get(key);
-if(!e){
-e=this.pm.fromScene(this.es,0.02,0.1,100);
-this.envs.set(key,e);
-if(this.envs.size>14){
-const[k,old]=this.envs.entries().next().value;
+const cached=this.envs;
+let e=cached.get(key);
+if(e)cached.delete(key);
+else{
+const limit=this.compact?5:8;
+if(cached.size>=limit){
+const[k,old]=cached.entries().next().value;
+cached.delete(k);
 old.dispose();
-this.envs.delete(k);
 }
+e=this.pm.fromScene(this.es,0.02,0.1,100,{size:this.compact?128:256});
 }
+cached.set(key,e);
 return e.texture;
 }
 
@@ -299,11 +320,21 @@ size(w,h,dpr){
 this.w=w;
 this.h=h;
 this.dpr=dpr;
-const W=Math.max(2,Math.round(w*dpr*this.scale)),
-H=Math.max(2,Math.round(h*dpr*this.scale));
+
+
+const budget=this.pixels??(this.compact?2000000:3000000);
+const ratio=
+Math.min(
+dpr,
+Math.sqrt(budget/Math.max(1,w*h)),
+this.r.capabilities.maxTextureSize/Math.max(w,h),
+)*this.scale;
+const W=Math.max(2,Math.round(w*ratio)),
+H=Math.max(2,Math.round(h*ratio));
+const samples=this.available(W*H>1800000?Math.min(2,this.samples):this.samples);
+if(this.W===W&&this.H===H&&this.main?.samples===samples)return;
 this.W=W;
 this.H=H;
-this.r.setPixelRatio(1);
 this.r.setSize(W,H,false);
 for(const k of['main','half','blur','g1','g2','g3','g4','ao','ao2','lit','ray','ray2']){
 this[k]?.depthTexture?.dispose();
@@ -317,7 +348,7 @@ depthBuffer:false,
 });
 this.main=mk(1,{
 depthBuffer:true,
-samples:this.samples,
+samples,
 depthTexture:new T.DepthTexture(W,H,T.UnsignedIntType),
 });
 this.half=mk(2);
@@ -335,14 +366,34 @@ this.px.value.set(1/W,1/H);
 this.U.uAspect.value=W/H;
 }
 
-warm(scene,cam){
+warm(scene,cam,extra=[]){
 const r=this.r;
 const target=r.getRenderTarget();
+const before=this.quad.material;
 r.setRenderTarget(this.main);
 try{
+const tasks=[warm(r,scene,cam)];
 
-return r.compileAsync(scene,cam).catch(()=>{});
+
+
+if(!this.effectsReady){
+this.quad.material=[
+this.mAir,
+this.mDown,
+this.mBlur,
+this.mBright,
+this.mGauss,
+this.mFinal,
+...extra,
+];
+if(this.lens.ao[1]>0)this.quad.material.push(this.mAO,this.mSoft);
+if(this.lens.rays>0)this.quad.material.push(this.mRays);
+tasks.push(warm(r,this.qs,this.qc));
+this.effectsReady=true;
+}
+return Promise.all(tasks).catch(()=>{});
 }finally{
+this.quad.material=before;
 r.setRenderTarget(target);
 }
 }

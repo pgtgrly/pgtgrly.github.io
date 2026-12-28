@@ -10,6 +10,7 @@ look: {"name": "shadow", "first_ink": "#fff", "title": "Shadow theatre", "says":
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/shadow/play.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/worlds/shadow/light.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
@@ -33,6 +34,7 @@ look: {"name": "shadow", "first_ink": "#fff", "title": "Shadow theatre", "says":
 <link rel="modulepreload" href="/remix/worlds/shadow/cast/beasts.js">
 <link rel="modulepreload" href="/remix/worlds/shadow/acts/common.js">
 <link rel="modulepreload" href="/remix/worlds/shadow/acts/studio.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/worlds/shadow/cast/shield.js">
@@ -52,6 +54,7 @@ look: {"name": "shadow", "first_ink": "#fff", "title": "Shadow theatre", "says":
 <link rel="modulepreload" href="/remix/parts/sound/score.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
@@ -66,10 +69,10 @@ look: {"name": "shadow", "first_ink": "#fff", "title": "Shadow theatre", "says":
     <div class="board"><p class="lede">{{ t.bio }}</p><p class="moves aside">Tap the cloth to move the lamp.</p></div>
   </section>
   <section class="act right" data-act="studio" aria-labelledby="h-s">
-    <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a></p>
+    <div class="board"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: "<br> " }}</p><p>{{ t.studio.about }}</p><div class="cast"><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a></p></div>
     {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
-      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}<p class="aside moves">Tap the robot or the dog to make them jump.<span data-featured> Tap the bomb to light its fuse.</span></p></div>
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}<p class="aside moves">Tap the robot or dog to jump.{% if spell_later %}<span data-speller> Tap the bomb to light it.</span>{% endif %}</p></div>
   </section>
   <section class="act" data-act="herb" aria-labelledby="h-t">
     <div class="board"><h2 id="h-t">The day job</h2><p>{{ site.data.site.job }}</p><h3>Talks</h3><p>{{ site.data.site.talking }}</p><ul class="list">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}</span></li>{% endfor %}</ul><p class="aside look">He was sent for one herb, and he brought the mountain.</p></div>

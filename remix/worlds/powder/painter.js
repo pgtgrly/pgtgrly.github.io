@@ -60,12 +60,21 @@ this.size();
 size(){
 const{gpu,canvas,page}=this;
 const{gl}=gpu;
-const dpr=Math.min(devicePixelRatio||1,2);
+const budget=page.band?800000:page.tall?1840000:2640000;
+const dpr=Math.min(
+devicePixelRatio||1,
+2,
+Math.sqrt(budget/(page.vw*page.vh)),
+gpu.longest/Math.max(page.vw,page.vh),
+);
 const w=Math.max(1,Math.round(page.vw*dpr));
 const h=Math.max(1,Math.round(page.vh*dpr));
 if(canvas.width!==w||canvas.height!==h)Object.assign(canvas,{width:w,height:h});
-gpu.kill(this.wet,...(this.glow??[]));
 let[a,b]=[w,h].map((v)=>Math.max(8,Math.round(v*this.scale)));
+if(this.paintW===a&&this.paintH===b)return;
+this.paintW=a;
+this.paintH=b;
+gpu.kill(this.wet,...(this.glow??[]));
 this.wet=gpu.target(gpu.texture(a,b,gl.RGBA16F));
 this.glow=[2,1,1,1].map((by)=>{
 [a,b]=[a,b].map((v)=>Math.max(2,v>>by));

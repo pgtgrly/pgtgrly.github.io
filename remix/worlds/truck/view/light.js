@@ -11,8 +11,10 @@ const rainbow=(p)=>ease(3.0,3.35,p)*(1-ease(3.6,4,p));
 function sunLamp(scene,fine){
 const sun=new T.DirectionalLight('#fff',4);
 sun.castShadow=true;
-sun.shadow.mapSize.setScalar(fine?2048:1024);
-sun.shadow.radius=2;
+
+
+sun.shadow.mapSize.setScalar(fine?1536:960);
+sun.shadow.radius=fine?1.5:1.875;
 sun.shadow.bias=-0.0005;
 sun.shadow.normalBias=0.03;
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:90});

@@ -81,7 +81,7 @@ let jobs=[];
 const chan=new MessageChannel();
 chan.port1.onmessage=()=>{
 const t=performance.now();
-while(jobs.length&&performance.now()-t<9)if(jobs[0]())jobs.shift();
+while(jobs.length&&performance.now()-t<5)if(jobs[0]())jobs.shift();
 if(jobs.length)setTimeout(()=>chan.port2.postMessage(0),4);
 };
 const work=(f)=>{
@@ -93,13 +93,20 @@ jobs=[];
 };
 
 
+let run=0;
 export function count(){
+const ticket=++run;
 return new Promise((done)=>{
 const each=new Uint32Array(MAIN),
 rows=new Uint32Array(SH/4+1);
 let b=0,
 n=0;
 work(()=>{
+
+if(run!==ticket){
+done(null);
+return true;
+}
 rows[b/4]=n;
 band(b,(x,y,s)=>{
 n++;

@@ -290,10 +290,32 @@ e(0,-11.2,1.7,0.95,C.amber);
 }
 
 
-export function emblem(x,app,size){
-disc(x,0,-size/2,size/2,C.amber);
-clear(x,()=>disc(x,0,-size/2,size*0.44,'#000'));
-disc(x,0,-size/2,size*0.415,C.orange);
-x.fillStyle=C.cream;
-draw(x,app,0,-size/2,size*0.54);
+export function emblem(x,app,size,t=0,answer=false){
+const colour={attract:C.ember,orbit:C.blue,pour:C.deep}[app.motion]??C.orange;
+const r=size/2;
+disc(x,0,-r,r,C.amber);
+disc(x,0,-r,r*0.962,C.dark);
+disc(x,0,-r,r*0.84,C.pale);
+disc(x,0,-r,r*0.802,answer?C.cream:colour);
+for(let i=0;i<18;i++){
+const a=(Math.PI*i)/9+t*0.24;
+const px=Math.sin(a)*r*0.904,
+py=(Math.cos(a)*0.904-1)*r;
+if(i%3===0)disc(x,px,py,r*0.044,C.amber);
+else clear(x,()=>disc(x,px,py,r*0.037,'#000'));
+}
+x.save();
+x.translate(0,-r);
+const angle=
+app.motion==='orbit'
+?0.18*Math.sin(t*1.8)
+:app.motion==='attract'
+?0.075*Math.sin(t*3)
+:0.038*Math.sin(t*1.7);
+x.rotate(angle);
+x.fillStyle=C.dark;
+draw(x,app,r*0.026,r*0.052,size*0.72);
+x.fillStyle=answer?colour:C.cream;
+draw(x,app,0,0,size*0.72);
+x.restore();
 }

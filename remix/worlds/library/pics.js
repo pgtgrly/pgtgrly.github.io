@@ -6,7 +6,7 @@ import{drawMark}from'/remix/parts/kit/studio.js';
 import{clamp,rng}from'/remix/parts/kit/shape.js';
 import{BAY,Y0,RH,YT,XE,TX,TZ,TR,WIDE}from'./light.js';
 import{Name}from'./name.js';
-import{before,tiles}from'/remix/parts/words.js';
+import{list,tilesFor,spelling}from'/remix/parts/words.js';
 import{font,loaded}from'/remix/parts/faces.js';
 await loaded;
 
@@ -28,6 +28,9 @@ T3:frame(0,TX-TR,TZ-TR),
 for(const k in WALLS)WALLS[k].key=k;
 export const place=(f,x,y,z=0)=>new T.Vector3(x,y,z).applyMatrix4(WALLS[f].m);
 
+const game=list.find((app)=>app.spell?.length);
+const tiles=tilesFor(game),
+{before}=spelling(game);
 const row=(r)=>Y0+r*RH;
 export class Pic{
 constructor(id,on,x,y,w,h,k){
@@ -38,14 +41,15 @@ c.height=Math.round(h*k);
 this.g=c.getContext('2d',{willReadFrequently:true});
 this.map=new T.CanvasTexture(c);
 this.map.colorSpace=T.SRGBColorSpace;
-this.map.anisotropy=4;
+
+
 this.map.generateMipmaps=true;
 this.map.minFilter=T.LinearMipmapLinearFilter;
 this.map.premultiplyAlpha=false;
 this.box=new T.Vector4(x,y,1/w,1/h);
 }
 
-paint(f,raw){
+paint(f,raw,sample=true){
 const g=this.g,
 k=this.k;
 g.setTransform(1,0,0,1,0,0);
@@ -54,7 +58,7 @@ if(!raw)g.setTransform(k,0,0,-k,-this.x*k,(this.y+this.h)*k);
 g.lineCap=g.lineJoin='round';
 f(g);
 g.setTransform(1,0,0,1,0,0);
-this.px=g.getImageData(0,0,this.c.width,this.c.height);
+if(sample)this.px=g.getImageData(0,0,this.c.width,this.c.height);
 this.map.needsUpdate=true;
 return this;
 }
@@ -341,6 +345,11 @@ st.late=(X,Y)=>S.t&&X>late&&Y<S.t.y+S.t.h&&Y>S.t.y-0.1;
 st.at=[S.b.x,S.b.y];
 st.tiles=S.t;
 st.where=S;
+
+
+const cover=st.cover.bind(st);
+st.cover=(x,y,h)=>
+Math.hypot(x-S.b.x,y+h*0.5-S.b.y)<S.b.s*0.51+h*0.45?1:cover(x,y,h);
 const ri=new Pic(3,['T0','T1','T2','T3'],0,Y0,7.2,24*RH,24).paint((g)=>{
 RINGS.forEach((r,i)=>{
 g.fillStyle=['#fff2cf','#ffe9b8','#ffe2a6'][i%3];
@@ -361,6 +370,14 @@ const az=(o.askAt=narrow
 ask=[5,6].map((id)=>new Pic(id,['S'],narrow?4.4:0.5,Y0,narrow?5.6:13.4,YT-Y0,K));
 for(const a of ask)a.spell=(t)=>a.paint((g)=>spell(g,t,az));
 o.pics=[n,gl,st,ri,qu];
+
+
+for(const pic of o.pics){
+pic.map.onUpdate=()=>{
+pic.c.width=pic.c.height=1;
+pic.map.onUpdate=null;
+};
+}
 o.ask=ask;
 o.zones=narrow
 ?[

@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{bake}from'./prepare.js';
 import{GLSL}from'/remix/parts/kit/look.js';
 import{rng,mix}from'/remix/parts/kit/shape.js';
 
@@ -146,7 +147,8 @@ wrapT:T.RepeatWrapping,
 minFilter:T.LinearMipmapLinearFilter,
 generateMipmaps:true,
 }));
-look.blit(
+bake(
+look,
 look.mat(
 GLSL.TILE+
 'void main(){vec2 p=vUv;float a=tf(p,5.),b=0.,k=.5,n=4.;for(int i=0;i<5;i++){b+=k*abs(tn(p*n,n)*2.-1.);n*=2.;k*=.5;}float c=tf(p+vec2(.08*a,0.),9.);gl_FragColor=vec4(smoothstep(.12,.86,a),clamp(b*1.2,0.,1.),smoothstep(.2,.8,c),h21(gl_FragCoord.xy));}',
@@ -182,12 +184,14 @@ minFilter:T.LinearMipmapLinearFilter,
 generateMipmaps:true,
 });
 b.texture.anisotropy=4;
-look.blit(look.mat(LUNA,{tN}),a);
-look.blit(look.mat(LUNN(n),{t:{value:a.texture}}),b);
+bake(look,look.mat(LUNA,{tN}),a);
+bake(look,look.mat(LUNN(n),{t:{value:a.texture}}),b);
 look.r.setRenderTarget(null);
 a.dispose();
 U.tM.value=b.texture;
-this.size=few?[720,280]:w.phone?[1280,640]:[2048,800];
+
+
+this.size=few?[720,280]:w.phone?[1088,544]:[2048,800];
 }
 
 *make(i,dir){

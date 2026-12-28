@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{phone,look,scene,eye}from'./stage.js';
 import{layout}from'./line/layout.js';
 import{live}from'./live.js';
@@ -11,8 +12,7 @@ import{WAY,goTo,yOf,uOf}from'./way.js';
 import{pourLine,line}from'./line/line.js';
 
 function frame(t){
-requestAnimationFrame(frame);
-if(document.hidden||!live.W){
+if(!live.W){
 live.last=t;
 return;
 }
@@ -73,7 +73,11 @@ document.title+=' ready';
 },60);
 }else{
 live.last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+live.last=time;
+},
+});
 }
 };
 await begin();

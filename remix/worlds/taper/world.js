@@ -109,6 +109,7 @@ const seen=(come>SEEN[0]&&go<SEEN[1])||back||(!k&&home>HOME[0]);
 return{come,read:k<i?1:k===i?f:0,go,home,seen};
 }
 step(dt){
+this.foundry.dirty=false;
 this.time+=dt;
 const{time}=this;
 light.uTime.value=this.still?3:time;
@@ -175,6 +176,7 @@ close(){
 this.events.abort();
 for(const p of this.places)p.off?.();
 this.foundry.close();
+this.mirror.target.dispose();
 this.scene.traverse((o)=>{
 o.geometry?.dispose();
 o.material?.dispose?.();

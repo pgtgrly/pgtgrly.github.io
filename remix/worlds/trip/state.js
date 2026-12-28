@@ -1,9 +1,16 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{apps}from'/remix/parts/apps.js';
+import{game}from'/remix/parts/speller.js';
 export const state={
+
+get toy(){
+return!!apps.app&&apps.app!==game;
+},
 quality:null,
 dirty:true,
 word:0,
+tunedAt:-100,
 wk:0,
 u:0,
 time:0,

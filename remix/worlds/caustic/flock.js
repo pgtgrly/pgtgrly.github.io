@@ -67,6 +67,7 @@ uG:w.gather?[w.m.x,w.m.y,Math.max(b[3]*0.62,U*1.7),w.gather]:[0,0,1,0],
 uCrack:0,
 uHerd:0,
 uKeep:0,
+uFlow:0,
 ...w.more,
 });
 card.textures({tA:A.a,tB:B.a,cA:A.c,cB:B.c,tW:this.waves[0].t[0]});

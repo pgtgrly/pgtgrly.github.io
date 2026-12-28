@@ -3,10 +3,10 @@
 import{V}from'/remix/parts/kit/geo.js';
 import{Drawing,TEXT,GREY,RED}from'./pen.js';
 import{apps}from'/remix/parts/apps.js';
-import{still}from'./page.js';
+import{pinned,still}from'./page.js';
 import{tall,ink,cam,L,G}from'./stage.js';
 import{W,H}from'./view.js';
-import{settle}from'./clocks.js';
+import{later}from'./clocks.js';
 const{abs}=Math;
 
 
@@ -25,14 +25,52 @@ const shows=({parentElement:e})=>
 (e.checkVisibility?.({visibilityProperty:true})??true);
 export const write=(some=boxes)=>{
 for(const b of some){
+const app=
+b.sel==='.b-studio'
+?apps.app?.spell?.length
+?'letters'
+:'pin'
+:b.el.querySelector('.apps')
+?apps.app
+:null;
+if(app&&app===b.sheet)continue;
+b.sheet=app;
 b.el.style.transform='none';
 b.key='';
+
+
+const stored=app&&b.pages?.get(app);
+if(stored){
+b.el.style.setProperty('--fs',stored.size);
+b.w1=stored.w;
+b.h1=stored.h;
+b.words=stored.words;
+b.d.reuse(stored.lines);
+b.zone.onwords?.(b,G);
+continue;
+}
 if(b.h){
-let k=b.fs||(tall?37:26);
-while(b.el.offsetHeight>b.h*50&&k>(tall?25:17))b.el.style.setProperty('--fs',--k+'px');
+const least=tall?25:17,
+most=b.fs||(tall?37:26);
+const set=(v)=>b.el.style.setProperty('--fs',v+'px');
+
+set(most);
+if(b.el.offsetHeight>b.h*50){
+let lo=least,
+hi=most;
+while(hi-lo>1){
+const k=(hi+lo)>>1;
+set(k);
+if(b.el.offsetHeight>b.h*50)hi=k;
+else lo=k;
+}
+set(lo);
+}
 }
 if(!b.d){
-b.d=new Drawing({seed:40+boxes.indexOf(b),max:b.el.querySelector('.apps')?9000:0});
+
+const max=b.sel==='.b-studio'?6000:app?9000:0;
+b.d=new Drawing({seed:40+boxes.indexOf(b),max});
 b.d.boil=0;
 }
 const d=b.d.clear();
@@ -102,15 +140,41 @@ b.m.renderOrder=b.zone.i+0.5;
 ink.add(b.m);
 b.zone.art.push(d);
 }else d.send();
+if(app){
+b.pages??=new Map();
+const lines=d.snapshot();
+
+if(lines.byteLength<=(b.sel==='.b-studio'?352256:262144)){
+if(b.pages.size>=4)b.pages.delete(b.pages.keys().next().value);
+b.pages.set(app,{
+lines,
+words:b.words,
+size:b.el.style.getPropertyValue('--fs'),
+w:b.w1,
+h:b.h1,
+});
+}
+}
 b.zone.onwords?.(b,G);
 }
 };
 
-apps.words=async()=>{
-const some=boxes.filter((b)=>b.el.querySelector('.apps'));
-for(const b of some)b.from=-99;
-write(some);
-if(still)settle();
+
+
+const notes=boxes.filter((b)=>b.el.querySelector('.apps')||b.sel==='.b-studio');
+let dirty=false;
+apps.words=()=>{
+dirty=true;
+if(still||pinned.at!=null)later();
+};
+export const turnPage=()=>{
+if(!dirty)return;
+dirty=false;
+for(const b of notes){
+b.from=-99;
+if(b.sel!=='.b-studio')b.zone.turn?.();
+}
+write(notes);
 };
 
 const v3=V(),

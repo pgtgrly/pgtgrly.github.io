@@ -3,7 +3,9 @@
 import{state}from'./state.js';
 import{clamp,mix,smooth,TAU}from'/remix/parts/kit/shape.js';
 import{M4,norm}from'./see.js';
-import{before,after,tiles}from'/remix/parts/words.js';
+import{before,after,tiles,speller}from'/remix/parts/speller.js';
+import{COLS}from'./stuff.js';
+import{apps}from'/remix/parts/apps.js';
 import{high,EYE}from'./plant.js';
 import{$,root,band,Q,pin,calm,stops}from'./woods.js';
 import{gl,asp,tall,phone,L,V,P}from'./stage.js';
@@ -141,6 +143,8 @@ gl.disable(gl.BLEND);
 for(const[g,pr]of[
 [G.shrooms,P.solid],
 [G.tiles,P.solid],
+[G.puff,P.solid],
+[G.pod,P.solid],
 ]){
 if(!g.count)continue;
 gl.bindBuffer(gl.ARRAY_BUFFER,g.ib);
@@ -188,7 +192,61 @@ gl.depthMask(true);
 gl.bindVertexArray(null);
 gl.disable(gl.BLEND);
 }
+const poses={orbit:1,attract:2,pour:3};
+const steady=[0,0,0,1];
 function studio(T,O){
+const app=apps.app;
+if(!app)return;
+const game=app===speller&&tiles.length>0;
+const look=poses[app.motion]??0;
+const wind=calm?0:S.drift;
+const turn=wind*Math.sin(wind*Math.PI);
+const r=game?1:1.18;
+const swing=(1-0.1*turn+0.014*Math.sin(T*1.7)*O.swell)*r;
+put(
+game?G.puff:G.pod,
+PF.at[0],
+PF.at[1]+(r-1)*PF.r,
+PF.at[2],
+swing*O.vis,
+steady,
+T,
+0,
+COLS+apps.at,
+look,
+);
+if(!game){
+
+const{R,U,F}=V[2].fr;
+const tone=look===2?[1.5,0.45,0.18]:look===1?[0.45,1.38,1.6]:[0.68,1.45,0.29];
+for(let k=0;k<108;k++){
+const s=scatter[k],
+q=(s.m+T*(0.15+0.08*s.k))%1;
+const a=s.j*TAU+q*(look===1?TAU:1.1)+wind*1.2;
+const h=PF.r*(r+0.21+s.k*0.35+wind*0.9);
+let x=Math.cos(a)*h,
+y=Math.sin(a)*h;
+if(look===2){
+x=(s.j<0.5?-1:1)*h*(1.76-q*0.76);
+y=(s.k-0.5)*h*1.7;
+}
+if(look===3){
+x=(s.j-0.5)*h*2.2;
+y=h*(1.88-q*1.45);
+}
+const z=0.055*s.d[2],
+g=Math.sin(q*Math.PI);
+dot(
+PF.at[0]+R[0]*x+U[0]*y+F[0]*z,
+PF.at[1]+R[1]*x+U[1]*y+F[1]*z,
+PF.at[2]+R[2]*x+U[2]*y+F[2]*z,
+(0.004+0.007*s.k)*O.vis,
+...tone,
+0.8*g,
+);
+}
+return;
+}
 const b=S.bang,
 t=b?.t??99,
 tip=PF.tip,

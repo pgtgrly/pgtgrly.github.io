@@ -532,3 +532,12 @@ pointer-events: auto;
 margin-bottom: 0;
 }
 }
+
+.js:not(.drawn) .inner::before {
+content: '';
+position: absolute;
+inset: 0 0 auto;
+height: var(--band);
+background: url('/remix/worlds/rainpane/street.svg') center/cover no-repeat;
+pointer-events: none;
+}

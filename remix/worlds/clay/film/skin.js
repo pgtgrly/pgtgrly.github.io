@@ -122,21 +122,18 @@ void main() {
 }`;
 
 
-export function skin(gl,tell=()=>[2048,15],seed=4){
+
+export function skin(gl,[size,steps]=[1536,15],seed=4){
 const old=gl.getRenderTarget(),
-began=performance.now(),
 r=rng(seed);
 let a=target(PRINT*2,PRINT*2),
 b=target(PRINT*2,PRINT*2);
 const grow=pass(GROW,{was:{value:null},first:{value:1}});
-let size=0,
-steps=5;
 for(let i=0;i<steps;i++){
 grow.u.first.value=i?0:1;
 grow.u.was.value=b.texture;
 grow.run(gl,a);
 [a,b]=[b,a];
-if(i===3)[size,steps]=tell(pace(gl,began));
 }
 
 const place=[],
@@ -193,25 +190,25 @@ generateMipmaps:true,
 depthBuffer:false,
 anisotropy:4,
 });
-pass(RISE,{pressed:{value:pressed.texture}}).run(gl,rise);
-pass(FINISH,{
+const height=pass(RISE,{pressed:{value:pressed.texture}});
+height.run(gl,rise);
+const slopes=pass(FINISH,{
 pressed:{value:pressed.texture},
 rise:{value:rise.texture},
 px:{value:new T.Vector2(1/size,1/size)},
 world:{value:SPAN},
-}).run(gl,out);
+});
+slopes.run(gl,out);
+for(const pass of[grow,height,slopes])pass.m.dispose();
+stamps.material.dispose();
+
+g.setIndex(null);
+g.deleteAttribute('position');
+g.dispose();
 gl.setRenderTarget(old);
 pressed.dispose();
 rise.dispose();
 a.dispose();
 b.dispose();
 return out.texture;
-}
-
-
-function pace(gl,from){
-const x=gl.getContext();
-gl.setRenderTarget(null);
-x.readPixels(0,0,1,1,x.RGBA,x.UNSIGNED_BYTE,new Uint8Array(4));
-return performance.now()-from;
 }

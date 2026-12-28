@@ -1,13 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 const SHARP=[2,1.6,1.3,1.05,0.85,0.7];
-const MOST=4.4e6;
 const LAST=SHARP.length-1;
 
 
 export class Loop{
-constructor({size,picture,rests,rest,best=false}){
-Object.assign(this,{size,picture,rests,rest});
+constructor({size,picture,rests,rest,best=false,budget}){
+Object.assign(this,{size,picture,rests,rest,budget});
 this.level=best?0:1;
 this.tired=false;
 this.then=0;
@@ -16,7 +15,7 @@ this.slow=this.easy=this.late=0;
 document.addEventListener('visibilitychange',()=>!document.hidden&&this.wake());
 }
 fit(){
-const most=Math.sqrt(MOST/(innerWidth*innerHeight));
+const most=Math.sqrt(this.budget/(innerWidth*innerHeight));
 this.size(Math.min(devicePixelRatio||1,SHARP[this.level],most));
 }
 wake=()=>{

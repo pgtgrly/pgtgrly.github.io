@@ -98,9 +98,9 @@ sun:S({dir:[0.36,0.62,-0.5],pool:[-1.9,-1.2,2.1]},{pool:[-1.9,-1.2,2.1]}),
 },
 {
 puff:true,
-yaw:tall?-105:-112.5,
+yaw:tall?-103.8:-112.5,
 pitch:tall?-34:-27,
-fov:tall?50:34,
+fov:tall?53:34,
 centre:[-1.5,0.25,0.55],
 reach:2.0,
 focus:1.6,
@@ -187,7 +187,7 @@ f=u-i;
 return{a:i,b:i+1,t:smooth(0.27,0.73,f),f};
 };
 
-const begin=()=>(["/remix/worlds/woods/scene.js","/remix/worlds/woods/state.js","/remix/worlds/woods/stage.js","/remix/worlds/woods/light.js","/remix/worlds/woods/stuff.js","/remix/worlds/woods/mind.js","/remix/worlds/woods/plates.js","/remix/worlds/woods/things.js","/remix/worlds/woods/mood.js","/remix/worlds/woods/voice.js","/remix/worlds/woods/draw.js","/remix/worlds/woods/live.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
+const begin=()=>(["/remix/worlds/woods/scene.js","/remix/worlds/woods/state.js","/remix/parts/speller.js","/remix/worlds/woods/stage.js","/remix/worlds/woods/light.js","/remix/worlds/woods/stuff.js","/remix/worlds/woods/mind.js","/remix/worlds/woods/plates.js","/remix/worlds/woods/things.js","/remix/parts/marks.js","/remix/worlds/woods/mood.js","/remix/worlds/woods/voice.js","/remix/parts/sound/page.js","/remix/worlds/woods/draw.js","/remix/worlds/woods/live.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
 canvas?.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();

@@ -2,6 +2,7 @@
 
 import{clamp,mix,rng,smooth}from'/remix/parts/kit/shape.js';
 import{TYPES,mulq,qy}from'./pieces.js';
+import{shown as catalogue}from'./apps.js';
 import{$,STUDIO,arrived,now,state,time}from'./now.js';
 import{
 N,
@@ -33,12 +34,13 @@ GW=150,
 GD=110,
 qa=[0,0,0,1],
 luck=()=>rng((Math.random()*1e6)|0);
-let pile;
+const pile=new Float32Array(GW*GD);
+const axis=[0,0,0,1];
 
 function drop(kick,only){
 const S=current(),
 picked=only&&new Set(only);
-pile=new Float32Array(GW*GD);
+pile.fill(0);
 now.fall={t:0,S,only};
 rest.fill(0);
 for(let i=0;i<N;i++){
@@ -107,10 +109,11 @@ z=(P[k+2]+=vel[j+2]*dt),
 sl=Math.hypot(spin[j],spin[j+1],spin[j+2]);
 if(sl>0.01){
 const s=Math.sin((sl*dt)/2)/sl;
-Q.set(
-mulq([spin[j]*s,spin[j+1]*s,spin[j+2]*s,Math.cos((sl*dt)/2)],turnTo(Q,i,qa)),
-k,
-);
+axis[0]=spin[j]*s;
+axis[1]=spin[j+1]*s;
+axis[2]=spin[j+2]*s;
+axis[3]=Math.cos((sl*dt)/2);
+Q.set(mulq(axis,turnTo(Q,i,qa),qa),k);
 }
 const edge=z>118||z<-100||Math.abs(x)>140,
 at=
@@ -180,13 +183,17 @@ sound.creak();
 
 
 let shown=0,
-wrong=false;
+wrong=false,
+rebuilding=0;
 const swap=()=>{
 studio(box.studios[shown][wrong?1:0]);
 state.swap=wrong;
 if(isStudio())kinds(sets[STUDIO],true);
 const b=$('[data-bang]');
-if(b)b.textContent=wrong?'Put it right':'Set it off';
+const act=catalogue[shown]?.picture?'Shake it up':'Set it off';
+if(b)b.textContent=wrong?'Put it right':act;
+const note=$('[data-instruction]');
+if(note)note.textContent=act;
 now.moved=true;
 };
 export const isWrong=()=>wrong;
@@ -236,7 +243,7 @@ h.q=[0,0,Math.sin(a/2),Math.cos(a/2)];
 if(t>=1)state.head=null;
 }
 export function bang(){
-if(now.fall||now.trip||state.lit)return;
+if(now.fall||now.trip||state.lit||rebuilding)return;
 if(!now.live){
 sortAway();
 wrong=!wrong;
@@ -246,12 +253,16 @@ return;
 if(wrong)return putRight();
 state.lit=1;
 state.dog.scared=true;
-sound.fuse();
-setTimeout(()=>{
+const toy=catalogue[shown]?.picture;
+if(toy)sound.rattle(11);
+else sound.fuse();
+rebuilding=setTimeout(
+()=>{
+rebuilding=0;
 state.lit=0;
 state.dog.scared=false;
 if(!isStudio()||now.fall)return;
-sound.bang();
+sound.bang(toy?.motion?0.45:1);
 state.shock=1;
 sortAway();
 const r=luck(),
@@ -279,31 +290,38 @@ now.fall.along=headFalls;
 now.fall.after=()=>{
 wrong=true;
 swap();
-send(5);
+send(2.3);
 };
-},1150);
+},
+toy?440:1150,
+);
 }
 function putRight(){
 state.no=1;
 sound.squeak();
 const from=time.value;
-setTimeout(()=>{
+rebuilding=setTimeout(()=>{
+rebuilding=0;
 if(!isStudio()||now.fall||now.trip||time.value<from)return;
 wrong=false;
 swap();
 state.head={p:[CX,BIG.head,0],q:Z180};
-send(3.4);
-},900);
+send(1.75);
+},470);
 }
 
-export function showApp(i){
-if(!box.studios[i]||i===shown)return;
+export function showApp(i,repacked=false){
+if(!box.studios[i]||(i===shown&&!repacked))return;
+
+clearTimeout(rebuilding);
+rebuilding=state.lit=0;
+state.dog.scared=false;
+if(i!==shown)wrong=false;
 shown=i;
-wrong=false;
-swap();
-if(!isStudio()||now.fall)return;
-if(now.live){
-if(!now.trip)state.head=null;
-send(2,0.6);
+if(isStudio()){
+sortAway();
+now.fall=state.head=null;
 }
+swap();
+if(!repacked&&isStudio()&&now.live)send(0.78,0.48);
 }

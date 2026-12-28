@@ -154,7 +154,7 @@ border-radius: 3px;
 padding: 0.5em 0.7em 0.54em;
 white-space: nowrap;
 }
-.leaf button:hover {
+.leaf button:where(:not(.apps-nav > *)):hover {
 background: #210c06;
 color: #fbeccb;
 }
@@ -356,7 +356,7 @@ margin-top: 0.45rem;
 left: 0;
 right: 0;
 top: 0;
-height: 54.5vh;
+height: 54.5svh;
 display: grid;
 place-content: center;
 padding: 3.2rem 1rem 0.4rem;
@@ -553,6 +553,9 @@ outline-color: #6fc3ff;
 .js .keys {
 transition: opacity 0.3s;
 }
+.js.near:not(.over) .keys {
+visibility: hidden;
+}
 .js.near .keys {
 opacity: 0;
 pointer-events: none;
@@ -608,7 +611,7 @@ padding-bottom: 4.5rem;
 .js.over .keys {
 opacity: 1;
 pointer-events: auto;
-top: 54.5vh;
+top: var(--key-window, 54.5svh);
 }
 @media (min-width: 43.75rem) and (min-aspect-ratio: 41/50) {
 .js .writing .lk {
@@ -691,7 +694,7 @@ place-self: center end;
 }
 .js .cut.stage {
 grid-row: 4;
-height: calc(var(--pw) * 0.52);
+height: clamp(calc(var(--pw) * 0.41), calc(var(--wh) - 292px), calc(var(--pw) * 0.52));
 margin-inline: calc(var(--pw) * -0.055);
 }
 .js .say {
@@ -745,7 +748,7 @@ max-width: none;
 }
 .js .writing {
 height: auto;
-min-height: min(70svh, calc(100svh - 52px));
+min-height: min(70svh, calc(100svh - 104px));
 padding: 1.1rem 1.25rem 1.7rem;
 place-content: center stretch;
 font-size: 1.06rem;
@@ -762,9 +765,6 @@ font-size: 1.16rem;
 }
 .js .writing .lk {
 margin-top: 0;
-}
-.js.over .keys {
-top: 70vh;
 }
 .js .board {
 padding: 0 0 0 0.95rem;
@@ -840,8 +840,22 @@ line-height: 1.18;
 .js .writing li span {
 line-height: 1.2;
 }
+}
+
+@media (max-aspect-ratio: 41/50), (max-height: 40rem), (max-width: 43.7rem) {
+.js .writing > div {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: center;
+}
+.js .writing ul {
+grid-column: 1 / -1;
+}
 .js .writing .lk {
-margin-top: 0.3rem;
+grid-column: 2;
+grid-row: 1;
+position: static;
+margin: 0;
 }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1115,6 +1129,7 @@ max-height: calc(100svh - 52px);
 scrollbar-width: thin;
 }
 .js .writing {
+max-height: calc(100svh - 104px);
 background: linear-gradient(#120603cf, #120603c9 calc(100% - 1.5rem), transparent);
 z-index: 3;
 align-content: safe center;
@@ -1146,10 +1161,6 @@ padding: 0.4rem 1rem;
 .js .writing > div {
 max-width: 92vw;
 }
-.js .writing .lk {
-position: static;
-margin-top: 0;
-}
 .js .writing h2,
 .js .talks h2 {
 font-size: 1.5rem;
@@ -1163,9 +1174,6 @@ padding: 0.15rem 0;
 }
 .js .talks {
 padding-top: 1rem;
-}
-.js.over .keys {
-visibility: hidden;
 }
 .slip p {
 gap: 0.1rem 1em;
@@ -1197,4 +1205,74 @@ transition: none;
 }
 .js.through .roll * {
 pointer-events: none;
+}
+
+.record,
+html:not([data-showing-speller]) .bomb [data-speller],
+html[data-showing-speller] .bomb .play,
+html.js:not([data-showing-speller]) .playable .label img {
+display: none;
+}
+html.js:not([data-showing-speller]) .playable .record {
+width: 100%;
+height: 100%;
+display: block;
+}
+
+
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50) {
+.js .say .one-by-one {
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+}
+.js .say .apps-row {
+grid-row: 2;
+}
+.js .say .apps-nav {
+grid-row: 1;
+box-sizing: border-box;
+min-height: 44px;
+padding-inline: max(3rem, calc(50% - 6rem));
+justify-content: center;
+flex-wrap: wrap;
+margin: 0 0 0.55em;
+}
+.js .say .apps-nav > button {
+min-width: 44px;
+min-height: 44px;
+}
+.js .say .apps-nav > [data-step] {
+position: absolute;
+inset-block: 0;
+margin-block: auto;
+}
+.js .say .apps-nav > [data-step='-1'] {
+left: 0;
+}
+.js .say .apps-nav > [data-step='1'] {
+right: 0;
+}
+.js .cut.stage {
+height: clamp(calc(var(--pw) * 0.365), calc(var(--wh) - 236px), calc(var(--pw) * 0.52));
+}
+}
+
+@media (min-width: 43.75rem) and (min-aspect-ratio: 41/50) {
+.js .studio.duet {
+grid-template-columns: 6.7em 1fr;
+}
+}
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50) {
+.js .studio.duet [data-do='call'] {
+grid-area: 3 / 1 / 4 / 3;
+place-self: center end;
+padding-inline: 0.75em;
+}
+.js .studio.duet .hint {
+grid-area: 5 / 1 / 6 / 3;
+margin-block: 0;
+}
+.js .studio.duet .stage {
+height: clamp(calc(var(--pw) * 0.38), calc(var(--wh) - 337px), calc(var(--pw) * 0.5));
+}
 }

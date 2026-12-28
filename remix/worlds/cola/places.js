@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{nameRows}from'/remix/parts/words.js';
 import{state}from'./state.js';
 import{lay,away,mask}from'./letters.js';
 import{Flow}from'./flow.js';
@@ -8,7 +9,7 @@ import{gl,fizz}from'./stage.js';
 
 
 function plan(k){
-const m=state.phone,
+const m=k===2?state.close:state.phone,
 L2=1.37;
 if(band){
 const w=m?0.62:0.96,
@@ -226,27 +227,33 @@ state.W=band?canvas.clientWidth:innerWidth;
 state.H=canvas.clientHeight||innerHeight;
 if(!state.W||!state.H)return false;
 state.phone=state.W<700||state.W/state.H<0.82;
+state.close=state.phone&&!matchMedia('(max-height:33.7rem) and (min-aspect-ratio:6/5)').matches;
 root.classList.toggle('phone',state.phone);
 state.asp=state.H/state.W;
-state.dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(3.4e6/(state.W*state.H)))*state.scale;
+state.dpr=
+Math.min(devicePixelRatio||1,2,Math.sqrt((state.phone?2e6:3e6)/(state.W*state.H)))*
+state.scale;
 const w=Math.max(2,Math.round(state.W*state.dpr)),
 h=Math.max(2,Math.round(state.H*state.dpr));
-canvas.width=w;
-canvas.height=h;
-for(const k in state.T)state.T[k].drop();
+if(canvas.width!==w)canvas.width=w;
+if(canvas.height!==h)canvas.height=h;
 const k=Math.min(1,Math.sqrt(state.fine/(w*h))),
 a=Math.max(2,Math.round(w*k)),
 b=Math.max(2,Math.round(h*k));
-state.T={
-raw:G.target(a,b),
-one:G.target(a,b,{mip:true}),
-two:G.target(a,b,{mip:true}),
-hdr:G.target(w,h),
-b1:G.target((w>>2)+1,(h>>2)+1),
-b2:G.target((w>>2)+1,(h>>2)+1),
-c1:G.target((w>>4)+1,(h>>4)+1),
-c2:G.target((w>>4)+1,(h>>4)+1),
+
+
+const fitTarget=(name,x,y,mip=false)=>{
+const old=state.T[name];
+if(old?.w===x&&old.h===y)return;
+old?.drop();
+state.T[name]=G.target(x,y,{mip});
 };
+fitTarget('raw',a,b);
+fitTarget('one',a,b,true);
+fitTarget('two',a,b,true);
+fitTarget('hdr',w,h);
+for(const key of['b1','b2'])fitTarget(key,(w>>2)+1,(h>>2)+1);
+for(const key of['c1','c2'])fitTarget(key,(w>>4)+1,(h>>4)+1);
 state.fresh=true;
 state.last=null;
 const p0=plan(0),
@@ -277,7 +284,7 @@ top=p0.y-h*0.08+t/2;
 x0=-w/2;
 }else
 state.name=lay(
-['PRANAV','GARG'],
+nameRows,
 wide,
 pen*(state.phone?0.3:0.42),
 pen,
@@ -285,7 +292,7 @@ pen,
 state.phone?0.05:(0.045*tall)/0.4,
 );
 if(state.tName)gl.deleteTexture(state.tName);
-state.tName=G.picture(mask(state.name,state.phone?1024:2048,state.name.pen));
+state.tName=G.picture(mask(state.name,state.phone?1024:2048,state.name.pen),true);
 state.box=[
 0,
 top-state.name.h/2,

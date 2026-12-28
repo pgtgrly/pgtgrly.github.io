@@ -13,12 +13,16 @@ hw,
 R,
 herds,
 herd,
+prepare,
+clearFloor,
+missing,
 docY,
 measure,
 size,
 cam,
 mouse,
 lamp,
+shock,
 wake,
 }from'./stage.js';
 import{
@@ -33,9 +37,11 @@ angler,
 view2,
 rope,
 bottom,
+floorPlan,
 rest,
 }from'./cast.js';
-import{letters,step}from'./moves.js';
+import{apps}from'/remix/parts/apps.js';
+import{letters,step,spells,pulse}from'./moves.js';
 import{bang}from'./mine.js';
 import{proj,ray,render}from'./draw.js';
 import{words}from'./captions.js';
@@ -48,18 +54,24 @@ export let sound=null;
 
 measure();
 size();
-letters();
+if(!band)letters();
 if(band){
 state.Y=[0];
 state.stops=[];
 }
+let generation=0,
+loading;
 const wipe=()=>{
+generation++;
+loading?.abort();
+loading=new AbortController();
 for(const h of herds){
 gl.deleteVertexArray(h.a);
 gl.deleteBuffer(h.b);
 forget(h);
 }
 herds.length=0;
+clearFloor();
 state.L={};
 },
 pause=()=>new Promise((r)=>setTimeout(r,0));
@@ -67,23 +79,98 @@ const first=()=>{
 name();
 snow();
 },
-later=[jellies,shoal,rope,mine,octopods,word,angler,view2,bottom,rest];
-async function fill(all){
-wipe();
-if(band){
-bandSea();
-return;
+later=[mine,word,jellies,shoal,rope,octopods,rest,angler,view2,bottom];
+const parts=new Map([
+[mine,['mine','chain']],
+[word,['fetch','botch']],
+[angler,['angler']],
+[rest,['giant']],
+[bottom,['ground','bones','crab','pig']],
+]);
+
+
+function nearby(y,signal){
+if(!document.hidden&&scrollY>=y)return;
+return new Promise((resolve)=>{
+function check(){
+if(!signal.aborted&&(document.hidden||scrollY<y))return;
+removeEventListener('scroll',check);
+document.removeEventListener('visibilitychange',check);
+signal.removeEventListener('abort',check);
+resolve();
 }
-first();
+signal.addEventListener('abort',check);
+addEventListener('scroll',check,{passive:true});
+document.addEventListener('visibilitychange',check);
+});
+}
+
+
+function sculptor(signal){
+let hand,
+disabled=false;
+function stop(){
+hand?.terminate();
+hand=null;
+}
+async function shape(f){
+if(disabled||!parts.has(f)||signal.aborted)return;
+const keys=missing(parts.get(f));
+if(!keys.length)return;
+try{
+hand??=new Worker('/remix/worlds/abyss/sculpt.js',{type:'module'});
+const made=await new Promise((resolve,reject)=>{
+const cancel=()=>resolve(null);
+signal.addEventListener('abort',cancel,{once:true});
+hand.onmessage=({data})=>{
+signal.removeEventListener('abort',cancel);
+resolve(data);
+};
+hand.onerror=(e)=>{
+e.preventDefault();
+signal.removeEventListener('abort',cancel);
+reject(e);
+};
+hand.postMessage({keys,bed:floorPlan()});
+});
+if(made&&!signal.aborted)prepare(made);
+}catch{
+stop();
+disabled=true;
+}
+}
+return{shape,stop};
+}
+async function deeper(born,held){
+const{signal}=loading;
+const studio=sculptor(signal);
+try{
 for(const f of later){
-if(!all)await pause();
-f();
+if(!held){
+await pause();
+if(generation!==born)return;
+const y=f===bottom?Math.max(0,docY[2]-vh*1.35):0;
+if(scrollY<y||document.hidden){
+studio.stop();
+await nearby(y,signal);
 }
-herds.sort(
-(a,b)=>
-(({puff:1,zooid:2,comb:3,snow:4})[a.k]||0)-
-({puff:1,zooid:2,comb:3,snow:4}[b.k]||0),
-);
+}
+if(generation!==born)return;
+await studio.shape(f);
+if(generation!==born)return;
+const start=herds.length;
+f();
+if(held)continue;
+await wait(start);
+if(generation!==born)return;
+if((f===word&&Math.abs(scrollY-docY[1])<vh)||(f===view2&&scrollY>vh*0.5))repaint();
+}
+const order={puff:1,zooid:2,comb:3,snow:4};
+herds.sort((a,b)=>(order[a.k]||0)-(order[b.k]||0));
+if(!held&&scrollY>vh*0.25)repaint();
+}finally{
+studio.stop();
+}
 }
 function bandSea(){
 state.L.combs=[
@@ -115,46 +202,41 @@ for(let i=0;i<420;i++)
 state.L.zoo.put(i,[0,0,0],1,[0,0,0,1],[i/6,(i*0.382)%1,0.75+R()*0.6,0]);
 state.L.colony=state.L.snow;
 }
-const wait=async()=>{
-for(const h of herds){
-await W.ready([h.K.p,...(h.K.s?[h.K.s]:[])]);
+const wait=async(start=0)=>{
+const programs=new Set();
+for(let i=start;i<herds.length;i++){
+const h=herds[i];
+programs.add(h.K.p);
+if(h.K.s)programs.add(h.K.s);
 }
+await W.ready(programs);
 };
-await W.ready(W.first);
-const full=state.pinned!==null||still;
-if(full){
-await fill(true);
-await wait();
-}else{
+const held=state.pinned!==null,
+full=held||still;
+async function fill(){
 wipe();
+const born=generation;
 if(band)bandSea();
-else first();
-await wait();
+else{
+first();
+if(held)await deeper(born,true);
 }
+await wait();
+if(born!==generation)return;
 state.jump=state.jumpLamp=true;
-const loose=()=>{
 step(0.016);
-if(full){
+if(held){
 for(let i=0;i<60;i++)step(0.04);
 if(still)state.open=9;
 }
 words();
 render();
-};
-loose();
+if(!held&&!band)deeper(born,false).catch(fail);
+}
+if(!held)await pause();
+await W.ready(W.first);
+await fill();
 root.classList.add('lit');
-if(!full&&!band){
-(async()=>{
-for(const f of later){
-await pause();
-f();
-for(const h of herds)
-while(!W.done(h.K.p)||(h.K.s&&!W.done(h.K.s)))await new Promise((r)=>setTimeout(r,30));
-}
-const o={puff:1,zooid:2,comb:3,snow:4};
-herds.sort((a,b)=>(o[a.k]||0)-(o[b.k]||0));
-})().catch(fail);
-}
 
 let raf=0,
 last=0,
@@ -182,7 +264,7 @@ size();
 }else state.steps=9;
 }
 }
-step(dt);
+step(dt,Math.max(0.002,Math.min(0.55,gap/1000)));
 words();
 render((n*0.618)%1);
 raf=requestAnimationFrame(frame);
@@ -208,7 +290,13 @@ for(let i=0;i<3;i++){
 wake.set([...p,state.t+i*0.12],state.wakeN*4);
 state.wakeN=(state.wakeN+1)%12;
 }
-if(state.L.mine&&!state.L.mine.away&&!state.fuse&&hit(state.L.mine.p,state.L.mine.s*1.1))
+if(
+spells()&&
+state.L.mine&&
+!state.L.mine.away&&
+!state.fuse&&
+hit(state.L.mine.p,state.L.mine.s*1.1)
+)
 state.fuse=0.9;
 if(state.L.ang&&hit(state.L.ang.p,state.L.ang.s*1.2))state.L.ang.snap=1.7;
 });
@@ -230,7 +318,10 @@ flash([cam[0]+x*hw,cam[1]+(y*VH)/2]);
 const press=(s,f)=>$(s).forEach((b)=>b.addEventListener('click',()=>f(b)));
 const now3=()=>{
 if(still){
-for(let i=0;i<40;i++)step(0.05);
+state.jumpLamp=true;
+lamp.k=lamp.on;
+state.dark=lamp.on?0:1;
+step(0.001);
 words();
 render();
 }
@@ -246,11 +337,90 @@ root.classList.toggle('dark',!lamp.on);
 now3();
 };
 press('[data-lamp]',torch);
+const say=()=>{
+const label=spells()
+?'Set the mine off'
+:apps.app?.motion==='attract'
+?'Pull the shoal'
+:apps.app?.motion==='orbit'
+?'Spin the shoal'
+:'Scatter the shoal';
+for(const el of $('[data-blow]'))el.textContent=label;
+};
+let redraw=0,
+chime=0;
+function repaint(){
+if(still&&!redraw&&state.pinned===null&&!document.hidden)
+redraw=requestAnimationFrame(()=>{
+redraw=0;
+if(document.hidden)return;
+step(0.0001);
+words();
+render();
+});
+}
+if(!band){
+say();
+apps.on(()=>{
+clearTimeout(chime);
+state.fuse=0;
+state.turn=99;
+shock.k=shock.r=0;
+state.odd=state.odds=0;
+const L=state.L;
+if(L.leviathan)L.leviathan.t=99;
+for(const octopus of L.dumbos||[])octopus.s=0.001;
+if(L.dog){
+L.dog.off.fill(0);
+L.dog.v.fill(0);
+L.dog.spin=0;
+}
+if(L.mine)L.mine.away=L.mine.heat=L.mine.sway=0;
+if(L.word)
+Object.assign(L.word,{spell:FIRST,want:'',back:0,next:null,won:0,t:99,hold:false});
+for(const line of $('.news'))line.textContent='';
+say();
+pulse();
+repaint();
+});
+}
 press('[data-blow]',()=>{
+if(!spells()){
+pulse();
+sound?.tick();
+repaint();
+return;
+}
+if(!state.L.mine)return;
 if(still){
 state.L.mine.away=0;
+state.odd=state.odds=0;
+for(const b of state.L.dumbos)b.s=0.001;
+if(state.L.leviathan)state.L.leviathan.t=99;
 bang();
-for(let i=0;i<110;i++)step(0.05);
+
+
+const{mine,word,dog,dumbos,leviathan}=state.L;
+if(word){
+word.t=3;
+dog.v.fill(0);
+dog.spin=0;
+}
+if(leviathan?.t===0)leviathan.t=5.5;
+for(const b of dumbos)
+if(b.age===0){
+b.age=5.5;
+b.s=b.full;
+b.p=[...b.home];
+}
+mine.away=5.5;
+shock.k=0.29;
+shock.r=46;
+if(state.odds>0)state.odd=1;
+
+state.turn=99;
+step(0.001);
+words();
 render();
 return;
 }
@@ -259,7 +429,7 @@ if(!state.fuse&&state.L.mine&&!state.L.mine.away)state.fuse=0.02;
 press('[data-take]',(b)=>{
 const w=state.L.word,
 whole=b.dataset.take==='whole';
-if(!w)return;
+if(!w||!spells())return;
 w.want=whole?'whole':'';
 w.back=0;
 w.next=null;
@@ -269,23 +439,46 @@ if(!whole){
 w.spell=FIRST;
 w.hop=still?0:2;
 }
-setTimeout(()=>sound?.chime(whole?5:3),whole?3900:100);
+clearTimeout(chime);
+chime=setTimeout(()=>sound?.chime(whole?5:3),whole?3900:100);
 w.hold=still&&whole;
 now3();
 });
 press('[data-call]',()=>
 flash(proj(lamp.aim).map((v,i)=>(i?cam[1]+((v*2-1)*VH)/2:cam[0]+(v*2-1)*hw))),
 );
+let desk;
 press('[data-sound]',(b)=>{
-sound=sound?(sound.stop(),null):noises();
+if(sound){
+clearTimeout(chime);
+sound.stop();
+sound=null;
+}else{
+sound=desk??=noises();
+sound.start();
+}
 b.setAttribute('aria-pressed',!!sound);
 b.textContent=sound?'Sound off':'Sound on';
 });
-document.addEventListener('visibilitychange',wake2);
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden){
+cancelAnimationFrame(raf);
+raf=0;
+cancelAnimationFrame(redraw);
+redraw=0;
+clearTimeout(chime);
+}else{
+wake2();
+repaint();
+}
+});
 if(band)
 new IntersectionObserver(([e])=>{
 live=e.isIntersecting;
-wake2();
+if(!live){
+cancelAnimationFrame(raf);
+raf=0;
+}else wake2();
 }).observe(cv);
 let rt=0,
 w0=vw,
@@ -299,26 +492,17 @@ h0=cv.clientHeight;
 
 measure();
 size();
-await fill(true);
-await wait();
 state.open=9;
-state.jump=state.jumpLamp=true;
-full?loose():wake2();
+await fill().catch(fail);
+wake2();
 },160);
 });
 if(still&&state.pinned===null){
-let q=0;
 addEventListener(
 'scroll',
 ()=>{
-if(!q)
-q=requestAnimationFrame(()=>{
-q=0;
 state.jump=state.jumpLamp=true;
-step(0.0001);
-words();
-render();
-});
+repaint();
 },
 {passive:true},
 );
@@ -364,8 +548,6 @@ world.run(k);
 return u;
 };
 photograph(state.pinned,+(qs.get('warm')||20));
-}else{
-render();
 }
 document.title+=' ready';
 }else wake2();

@@ -20,7 +20,8 @@ V,
 import{BRAND,bomb}from'/remix/parts/kit/studio.js';
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
 import{font}from'/remix/parts/faces.js';
-import{mixed,tiles}from'/remix/parts/words.js';
+import{draw}from'/remix/parts/marks.js';
+import{mixed,tiles,game}from'/remix/parts/speller.js';
 import{china,TOP}from'./china.js';
 
 const LONG=1.04;
@@ -67,6 +68,7 @@ this.frame();
 china(this);
 this.secret();
 this.napkins();
+this.porcelain();
 this.puffs();
 }
 add(g,m,x=0,y=0,z=0,parent=this.group){
@@ -354,6 +356,66 @@ c.one.position.set(c.x,TOP+0.016+c.y-drop*0.3,DEEP/2-0.085);
 }
 
 
+porcelain(){
+const dish=new T.Group(),
+brass=this.stuff.brass;
+this.dish=dish;
+this.group.add(dish);
+this.design=drawn(384,384,()=>{});
+const front=new T.MeshPhysicalMaterial({
+map:this.design,
+clearcoat:0.8,
+clearcoatRoughness:0.19,
+roughness:0.33,
+emissiveMap:this.design,
+emissive:0x535156,
+});
+this.add(new T.CircleGeometry(0.219,72),front,0,0,0.008,dish);
+this.add(at(can(0.223,0.174,0.025,72),0,0,-0.006,Math.PI/2),this.stuff.china,0,0,0,dish);
+this.add(
+join([at(ring(0.221,0.0062,72,8),0,0,0.01),at(ring(0.193,0.002,72,6),0,0,0.01)]),
+brass,
+0,
+0,
+0,
+dish,
+);
+const base=new T.Group();
+this.cradle=base;
+this.group.add(base);
+const wire=[-1,1].map((i)=>
+pipe(
+[
+V(i*0.141,0.064,0.132),
+V(i*0.112,0.033,0.096),
+V(i*0.11,0.026,-0.017),
+V(i*0.081,0.214,-0.015),
+],
+0.007,
+8,
+12,
+),
+);
+this.add(join(wire),brass,0,TOP,0,base);
+this.roll(0);
+}
+roll(way){
+this.spin=way;
+this.timePlaced=performance.now();
+this.tilt(way);
+}
+tilt(a){
+const arc=this.motion==='orbit'?1:0;
+const drop=this.motion==='pour'?1:0;
+const slide=this.motion==='attract'?1:0;
+this.dish.rotation.set(-0.12+drop*0.48*a,a*1.58,a*(1.05+arc*1.6));
+this.dish.position.set(
+a*(0.05+0.16*slide),
+TOP+0.256+Math.abs(a)*(0.086+0.14*drop+0.11*arc),
+0.054,
+);
+}
+
 puffs(){
 const n=this.small?40:90;
 const a=new Float32Array(n*4);
@@ -393,19 +455,68 @@ this.group.add((this.cloud=m));
 
 
 light(){
-if(this.phase!=='rest')return false;
+if(this.away||this.phase!=='rest')return false;
 this.phase='lift';
 this.clock=0;
 return true;
 }
+serve(app,calm,way=1){
 
-hide(away){
-this.away=away;
+this.phase='rest';
+this.clock=0;
+this.cloud.visible=false;
+this.glow.intensity=0;
+this.lid.position.set(0,0.055,0);
+this.lid.rotation.z=0;
+this.bomb.position.y=0.142;
+this.bomb.scale.setScalar(0.088);
+for(const c of this.cloths){
+c.y=0;
+c.one.rotation.z=0;
+}
+this.away=!app||app!==game||!tiles.length;
+this.cake.visible=!this.away;
 this.line(true);
-if(this.fizz)this.fizz.visible=!away;
+this.dish.visible=this.cradle.visible=Boolean(this.away&&app);
+if(!this.dish.visible)return;
+this.motion=app.motion;
+const ink={attract:'#a42520',orbit:'#3b2f92',pour:'#006586'}[this.motion]??'#75382d';
+this.design.repaint((x,w,h)=>{
+x.save();
+x.fillStyle='#fff5e7';
+x.fillRect(0,0,w,h);
+x.translate(w/2,h/2);
+x.beginPath();
+x.strokeStyle=ink;
+x.lineWidth=4;
+for(let i=0;i<32;i++){
+x.moveTo(171,0);
+x.quadraticCurveTo(190,-17,182,0);
+x.quadraticCurveTo(188,15,171,0);
+x.rotate((2*Math.PI)/32);
+}
+x.stroke();
+x.fillStyle='#b88642';
+draw(x,app,0,2,367);
+x.fillStyle=ink;
+draw(x,app,0,-2,361);
+x.restore();
+});
+
+this.roll(calm?0:way*0.43);
 }
 step(dt,{rolled=0,sound,calm}){
 for(const w of this.wheels)w.rotation.z-=rolled/0.084;
+if(this.away){
+if(this.spin){
+const t=calm
+?1
+:clamp((performance.now()-this.timePlaced)/(Math.abs(this.spin)<1?460:720));
+this.tilt(this.spin*(1-t)**3*Math.cos(t*7));
+if(t===1)this.spin=0;
+}
+return;
+}
 this.clock+=dt;
 const t=this.clock;
 const{lid,bomb:b}=this;

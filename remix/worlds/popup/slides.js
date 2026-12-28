@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{phone}from'./lamp.js';
 import{drawn}from'/remix/parts/kit/geo.js';
 import{TAU}from'/remix/parts/kit/shape.js';
 import{PI,put,sp,spring}from'./pop.js';
@@ -63,8 +64,11 @@ const SLIDES=[
 ['#1f7a5c',braces],
 ['#d8402c',chart],
 ];
+const sheetSize=phone?512:1024;
 const disc=()=>
-drawn(1024,1024,(x,W)=>{
+drawn(sheetSize,sheetSize,(x)=>{
+const W=1024;
+x.scale(sheetSize/W,sheetSize/W);
 x.fillStyle='#e9e2cf';
 x.fillRect(0,0,W,W);
 x.translate(512,512);

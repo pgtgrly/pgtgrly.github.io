@@ -1,9 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{surface}from'/remix/parts/surface.js';
+import{whenIdle,whileVisible}from'/remix/parts/visible.js';
 import{Hall}from'./hall.js';
 import{FRAME,HALL}from'./picture.js';
 import{AFTER,OTHER,STUDIO,pose,tuckIn}from'./places.js';
-import{list,tiles}from'/remix/parts/words.js';
+import{game,list,tiles}from'/remix/parts/speller.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
 import{apps}from'/remix/parts/apps.js';
@@ -195,7 +197,7 @@ sound.steady?.reels?.tone(480+wind*620);
 
 let waited=0;
 function byItself(dt,near,there){
-if(near!==STUDIO||w.lit!=null||w.still||pin!=null||waited>14)return;
+if(near!==STUDIO||w.other||w.lit!=null||w.still||pin!=null||waited>14)return;
 waited+=dt;
 if(waited>14&&there)fuse.light();
 else waited=Math.min(waited,14);
@@ -205,7 +207,6 @@ w.hall.render();
 w.dirty=false;
 };
 function frame(now){
-requestAnimationFrame(frame);
 if(!alive||!w.W)return;
 const gone=Math.max(0,now-pace.last);
 pace.last=now;
@@ -283,8 +284,14 @@ root.classList.remove('js');
 root.classList.add('flat');
 alive=false;
 });
-apps.on(({app,d})=>{
-w.other=app!==list[0];
+apps.onFrame(({app,d})=>{
+label(app);
+w.reverse=false;
+w.lit=null;
+fuse.shake=0;
+w.hall.U.uBlast.value.w=0;
+if(fuse.said)fuse.said.textContent='';
+w.repaint(STUDIO);
 boards.show(app);
 if(w.still)swarm.put(w.place());
 else{
@@ -297,6 +304,12 @@ w.dirty=true;
 });
 }
 
+function label(app){
+w.other=!!app&&app!==game;
+const button=$('.fuse');
+if(button)button.textContent=w.other?'Turn them over':'Light the fuse';
+}
+
 async function start(){
 await D.fonts?.load('700 20px "Hanken Grotesk"');
 w.hall=new Hall($('.hall'),{still:w.still,small:w.small});
@@ -304,16 +317,17 @@ tuckIn(w.hall.half);
 paint=new Paint(w);
 boards=new Boards(w);
 boards.app=apps.app;
+label(apps.app);
 swarm=new Swarm(w,boards);
 crew=new Crew(w);
 fuse=new Fuse(w,swarm,boards,crew);
 hands=new Hands(w,swarm,crew,fuse);
 crew.hands=hands;
-w.repaint=()=>{
+w.repaint=(only)=>{
 const{layout,H}=w;
 
 
-for(const copy of copies){
+for(const copy of only==null?copies:[copies[only]]){
 const blocks=[...copy.children].filter((block)=>block.offsetHeight&&!block.matches('.five'));
 for(const block of blocks){
 block.style.removeProperty('--lift');
@@ -379,24 +393,22 @@ setTimeout(()=>(D.title=title+' ready'),60);
 return;
 }
 pace.last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+pace.last=time;
+},
+});
 
 const more=[1,2,3,4,5];
 const next=()=>{
 if(!more.length)return;
 w.hall.radFor(more.shift());
-(window.requestIdleCallback||setTimeout)(next,{timeout:900});
+whenIdle(next,{timeout:900});
 };
-setTimeout(next,700);
+setTimeout(()=>whenIdle(next,{timeout:900}),700);
 }
 
-let able=false;
-try{
-able=!!D.createElement('canvas').getContext('webgl2');
-}catch{
-
-}
-if(able)start();
+if(await surface($('.hall'),{depth:true,colour:'half'}))start();
 else{
 root.classList.remove('js');
 root.classList.add('flat');

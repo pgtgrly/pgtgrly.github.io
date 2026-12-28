@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{draw}from'/remix/parts/marks.js';
 import{write,ink}from'/remix/parts/kit/strokes.js';
 
 export const QUAD=
@@ -288,17 +289,38 @@ c.width=w;
 c.height=h;
 const x=c.getContext('2d',{willReadFrequently:true});
 x.strokeStyle='#fff';
-for(const l of this.lines)
-ink(x,l.t,(l.cx-b[0])*res,(l.cy-b[1])*res,l.sx*res,l.sy*res,l.W*res);
+for(const l of this.lines){
+const cx=(l.cx-b[0])*res,
+cy=(l.cy-b[1])*res;
+ink(x,l.t,cx,cy,l.sx*res,l.sy*res,l.W*res);
+}
 const px=x.getImageData(0,0,w,h).data,
 a=new Uint8Array(w*h);
 for(let i=0;i<w*h;i++)a[i]=px[i*4+3];
-const d=calm(calm(edges(a,w,h),w,h),w,h),
-o=new Float32Array(w*h*4);
-for(let i=0;i<w*h;i++)o[i*4]=d[i]/res;
+
+const o=calm(calm(edges(a,w,h),w,h),w,h);
+for(let i=0;i<o.length;i++)o[i]/=res;
+c.width=c.height=1;
 return{w,h,data:o,box:[b[0],b[1],w/res,h/res]};
 }
 get data(){
 return new Float32Array(this.list.flat());
 }
+}
+
+const PRINT=192;
+let stamp;
+const alpha=new Uint8Array(PRINT*PRINT);
+export function impression(app){
+const w=PRINT,
+x=(stamp??=Object.assign(document.createElement('canvas'),{width:w,height:w}).getContext('2d',{
+willReadFrequently:true,
+}));
+x.clearRect(0,0,w,w);
+draw(x,app,w/2,w/2,w);
+const px=x.getImageData(0,0,w,w).data;
+for(let i=0;i<alpha.length;i++)alpha[i]=px[i*4+3];
+const d=calm(edges(alpha,w,w),w,w);
+for(let i=0;i<d.length;i++)d[i]/=w;
+return d;
 }

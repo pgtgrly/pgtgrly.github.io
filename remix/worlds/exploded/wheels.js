@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{dog,robot}from'./sketch.js';
 
 const box=document.querySelector('.wheels'),
@@ -11,7 +12,6 @@ still=matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]still/.test(l
 let W=0,
 H=0,
 push=0,
-seen=true,
 last=0,
 spinV=0;
 const INK='#16181d',
@@ -178,9 +178,6 @@ if(c){
 size();
 addEventListener('resize',size);
 if(!still){
-new IntersectionObserver((e)=>{
-seen=e[0].isIntersecting;
-}).observe(box);
 let sy=scrollY;
 addEventListener(
 'scroll',
@@ -193,14 +190,20 @@ sy=scrollY;
 box.addEventListener('click',()=>{
 spinV+=2.5;
 });
-requestAnimationFrame(function loop(n){
-requestAnimationFrame(loop);
-if(!seen||document.hidden)return;
+whileVisible(
+(n)=>{
 const dt=Math.min(0.05,Math.max(0,n-last)/1000);
 last=n;
 push+=spinV*dt*3;
 spinV*=Math.exp(-dt*3);
 draw((Date.now()/1000)%3600);
-});
+},
+{
+target:box,
+resume(time){
+last=time;
+},
+},
+);
 }
 }

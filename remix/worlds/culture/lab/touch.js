@@ -20,7 +20,7 @@ this.lampB=$('[data-lamp]');
 this.lampB?.addEventListener('click',()=>this.lamp());
 $('[data-light]')?.addEventListener('click',()=>{
 w.studio.light();
-this.still(260);
+if(!w.studio.app)this.still(260);
 });
 const s=$('[data-sound]');
 s?.addEventListener('click',()=>{
@@ -74,6 +74,7 @@ const q=this.spot();
 if(q)this.put(q);
 }else if(Math.abs(u-1)<0.4){
 const q=this.spot();
+if(q&&w.studio.app)return w.studio.light();
 if(q&&Math.hypot(q.x,q.y)<1.6&&w.studio.bomb.g.visible)return w.studio.light();
 if(q){
 this.put(q);

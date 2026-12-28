@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{effectsButton}from'/remix/parts/sound/button.js';
 import{state}from'./state.js';
 import{PORTS}from'./board.js';
 import{U}from'./shade.js';
@@ -9,6 +10,10 @@ import{W,B,S,E,ptr,sway,lv,spots,B0,rest,size,span,wantU,onCanvas}from'./stage.j
 import{snip,say,overload,reads,label,modules}from'./modules.js';
 import{bang}from'./bang.js';
 import{go,listen}from'./hands.js';
+import{apps}from'/remix/parts/apps.js';
+import{tune}from'./signal.js';
+import{after}from'/remix/parts/speller.js';
+import{warm}from'/remix/parts/kit/warm.js';
 import{step}from'./step.js';
 
 plug?.addEventListener('click',()=>{
@@ -66,12 +71,7 @@ state.sound?.click();
 state.dirty=true;
 };
 for(const s of stops){
-s.addEventListener('pointerover',hotOn);
-s.addEventListener('focusin',hotOn);
-s.addEventListener('pointerleave',()=>{
-state.hot=null;
-state.dirty=true;
-});
+s.addEventListener('click',hotOn);
 s.addEventListener('focusout',()=>{
 state.hot=null;
 state.dirty=true;
@@ -99,13 +99,18 @@ h=state.hot.offsetHeight/K;
 v.set(x0+a+w/2,z0+b+h/2,w/2+1.2,h/2+0.7);
 }
 };
-$('.sound')?.addEventListener('click',async(e)=>{
-const b=e.currentTarget,
-q=b.getAttribute('aria-pressed')!=='true';
-b.setAttribute('aria-pressed',q);
-if(q)state.sound||=(await import('./sound.js')).make();
-state.sound?.on(q);
-});
+
+effectsButton(
+$('.sound'),
+()=>import('./sound.js'),
+({make})=>{
+const hum=make();
+return(on)=>{
+state.sound=on?hum:null;
+hum.on(on);
+};
+},
+);
 const draw=()=>{
 S.render();
 state.dirty=false;
@@ -114,9 +119,15 @@ calmly=()=>{
 U.uName.value.y=state.front=1e4;
 for(const n of B.nets)n.front=1e3;
 };
+let next=0,
+ready=false;
+function wake(){
+if(!ready||!state.alive||D.hidden||pin!=null||next)return;
+next=requestAnimationFrame(frame);
+}
 function frame(now){
-requestAnimationFrame(frame);
-if(!state.alive||!W)return;
+next=0;
+if(!state.alive||D.hidden||!W)return;
 const gap=Math.max(0,now-state.last);
 state.last=now;
 if(state.still){
@@ -130,6 +141,7 @@ state.dirty=false;
 }
 return;
 }
+wake();
 step(Math.min(0.05,gap/1000),gap/1000);
 draw();
 if(gap<1500){
@@ -144,9 +156,15 @@ draw();
 }
 }
 D.addEventListener('visibilitychange',()=>{
-state.alive=!D.hidden;
+state.alive=!D.hidden&&!root.classList.contains('flat');
+if(next)cancelAnimationFrame(next);
+next=0;
 state.last=performance.now();
+wake();
 });
+addEventListener('scroll',wake,{passive:true});
+D.addEventListener('click',wake);
+D.addEventListener('focusout',wake);
 addEventListener('resize',()=>{
 if(size()){
 step(0);
@@ -156,6 +174,7 @@ draw();
 calm.addEventListener('change',()=>{
 state.still=held||calm.matches;
 state.dirty=true;
+wake();
 });
 window.world={
 run(k=1){
@@ -199,14 +218,35 @@ return[S.tris,S.calls];
 onCanvas(listen);
 size();
 if(pin==null)state.u=state.still?Math.round(wantU()):wantU();
+apps.onFrame(()=>{
+if(!S)return;
+state.whole=false;
+state.over=null;
+if(state.odd==='spell')state.odd=null;
+E.kick[2]=0;
+say('');
+label();
+tune(S);
+if(!S.radio){
+S.letters(after);
+for(const t of S.tiles){
+t.in=!t.late;
+t.t=1;
+rest(t);
+}
+}
+state.dirty=true;
+wake();
+});
 if(S.look.r.getContext().getExtension('KHR_parallel_shader_compile')){
-await Promise.all([S.sCu,S.sSk,S.scene].map((scene)=>S.look.r.compileAsync(scene,S.cam)));
+await Promise.all([S.sCu,S.sSk,S.scene].map((scene)=>warm(S.look.r,scene,S.cam)));
 }
 for(let i=0;i<40;i++)E.step(0.03);
 for(let i=0;i<6;i++)lv[i]=smooth(1.2,7.4,E.v[i]);
 for(let i=0;i<3;i++)step(state.still?0.05:0.016);
 draw();
 root.classList.add('live');
+ready=true;
 if(pin!=null){
 const w=+(Qy.get('warm')||0);
 for(let i=0;i<Math.min(w,80);i++)step(0.05);
@@ -216,5 +256,5 @@ D.title=title+' ready';
 },60);
 }else{
 state.last=performance.now();
-requestAnimationFrame(frame);
+wake();
 }

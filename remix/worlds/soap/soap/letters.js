@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{nameRows}from'/remix/parts/words.js';
 import{it}from'./state.js';
 import{front,tall,soft,r,metal,steels,u,views,cam,any,say,still,drops}from'./stage.js';
 import{sign,shape,loops,wire}from'./wire.js';
@@ -13,16 +14,44 @@ import{ROOM,FILM,THREAD}from'./optics.js';
 
 it.N=null;
 const MAXL=12;
+
+
+function fitSign(S,small){
+const hh=Math.tan((31*Math.PI)/360)*3280*Math.max(1,1.5/cam.aspect);
+return(
+(small
+?1130
+:Math.min(1.82*hh*cam.aspect,((it.H<560?1.14:1.36)*hh*S.width)/S.height))/S.width
+);
+}
 export function name(){
+if(it.N?.small===tall()){
+it.N.k=fitSign(it.N.S,it.N.small);
+it.N.g.scale.setScalar(it.N.k);
+return;
+}
 if(it.N){
+it.N.flow.dispose();
+it.N.m.dispose();
 front.remove(it.N.g);
 it.N.g.traverse((o)=>o.geometry?.dispose());
 }
+
+const lines=nameRows.filter(Boolean);
+const rows=
+lines.join('').length<=MAXL
+?lines
+:lines.map((word)=>{
+const count=Math.min(MAXL/2,word.length);
+return Array.from({length:count},(_,i)=>
+word.slice(Math.round((i*word.length)/count),Math.round(((i+1)*word.length)/count)),
+);
+});
 const small=tall(),
 wide=small?380:900,
 S=small
-?sign(['PRANAV','GARG'],wide,[0.58,0.69],24,0.105)
-:sign(['PRANAV','GARG'],wide,[0.98,1],Math.max(20,wide*0.026)),
+?sign(rows,wide,[0.58,0.69],24,0.105)
+:sign(rows,wide,[0.98,1],Math.max(20,wide*0.026)),
 pad=16,
 fw=S.width+pad*2,
 fh=S.height+pad*2,
@@ -82,7 +111,9 @@ while(yy<l.y1&&l.d(x,yy)>0)yy+=1;
 return yy;
 },
 r1=top+(small?13:17),
-r2=S.letters.find((l)=>l.row).y1+(small?11:S.rows[1]&&Math.max(20,wide*0.026)/2),
+r2=S.rows[1]
+?S.letters.find((l)=>l.row).y1+(small?11:Math.max(20,wide*0.026)/2)
+:-top-15,
 half=S.width/2;
 for(const[yy,a]of[
 [r1,half+14],
@@ -180,14 +211,9 @@ f.renderOrder=3;
 f.frustumCulled=false;
 g.add(f);
 front.add(g);
-const hh=Math.tan((31*Math.PI)/360)*3280*Math.max(1,1.5/cam.aspect),
-k=
-(small
-?1130
-:Math.min(1.82*hh*cam.aspect,((it.H<560?1.14:1.36)*hh*S.width)/S.height))/S.width;
+const k=fitSign(S,small);
 g.scale.setScalar(k);
 it.N={
-asp:cam.aspect,
 S,
 L,
 g,
@@ -248,7 +274,7 @@ A=m.uniforms.uTilt.value,
 g=it.N.g;
 for(const[i,l]of L.entries()){
 const fr=flow.u.fresh.value;
-fr[i]=0;
+fr[i]=+flow.seeding;
 if(l.on){
 l.t+=dt;
 if(!still&&l.t>l.life&&l.hole[2]<0)popLetter(i);

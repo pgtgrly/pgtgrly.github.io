@@ -13,6 +13,8 @@ this.names=this.acts.map((a)=>a.dataset.stop);
 this.last=this.acts.length-1;
 this.pinned=pin;
 addEventListener('focusin',(e)=>{
+
+if(!e.target.matches?.(':focus-visible'))return;
 const i=this.panels.indexOf(e.target.closest?.('.edge'));
 if(i>=0&&Math.abs(this.where()-i)>0.3&&this.pinned==null)this.go(i);
 });

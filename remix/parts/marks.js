@@ -7,7 +7,26 @@
 
 const FALLBACK='M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z';
 const kept=new Map();
-const keep=(key,make)=>(kept.has(key)?kept.get(key):kept.set(key,make()).get(key));
+
+
+const POINTS=24000,
+VARIANTS=24;
+let points=0;
+function keep(key,make){
+const old=kept.get(key);
+if(old)return old.value;
+const value=make();
+const used=key.startsWith('loops ')?value.reduce((n,path)=>n+path.length,0):(value.length??0);
+if(used>POINTS)return value;
+while(kept.size>=VARIANTS||points+used>POINTS){
+const first=kept.keys().next().value;
+points-=kept.get(first).used;
+kept.delete(first);
+}
+points+=used;
+kept.set(key,{value,used});
+return value;
+}
 const outline=(app)=>app?.mark||FALLBACK;
 
 export const draw=(ctx,app,x,y,size)=>{
@@ -51,3 +70,40 @@ if(inside(u,v))out.push([u-0.5,0.5-v]);
 }
 return out;
 });
+
+
+export function strips(app,step,levels,emit){
+const cuts=[...levels],
+edges=[];
+for(const path of loops(app,step)){
+for(let i=0;i<path.length;i++){
+const[x,y]=path[i],
+[u,v]=path[(i+1)%path.length];
+if(Math.abs(v-y)<1e-7)continue;
+cuts.push(y,v);
+edges.push({lo:Math.min(y,v),hi:Math.max(y,v),at:(t)=>x+((u-x)*(t-y))/(v-y)});
+}
+}
+cuts.sort((a,b)=>a-b);
+for(let i=1;i<cuts.length;i++){
+const bottom=cuts[i-1],
+top=cuts[i],
+y=(bottom+top)*0.5;
+if(top-bottom<0.000001)continue;
+const row=edges.filter((e)=>e.lo<y&&e.hi>y).sort((a,b)=>a.at(y)-b.at(y));
+for(let j=1;j<row.length;j+=2){
+const a=row[j-1],
+b=row[j];
+emit(
+[
+[a.at(bottom),bottom],
+[b.at(bottom),bottom],
+[b.at(top),top],
+[a.at(top),top],
+],
+(a.at(y)+b.at(y))*0.5,
+y,
+);
+}
+}
+}

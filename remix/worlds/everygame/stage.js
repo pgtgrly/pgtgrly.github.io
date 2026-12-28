@@ -85,15 +85,39 @@ this.dpr=1;
 
 size(W,H,dpr){
 Object.assign(this,{W,H,dpr});
-this.canvas.width=Math.round(W*dpr);
-this.canvas.height=Math.round(H*dpr);
+const w=Math.round(W*dpr),
+h=Math.round(H*dpr);
+if(this.canvas.width!==w)this.canvas.width=w;
+if(this.canvas.height!==h)this.canvas.height=h;
 }
 
 
-finish(from=null){
+
+async time(draw){
 const{gl}=this;
-gl.bindFramebuffer(gl.FRAMEBUFFER,from?.fb??null);
-gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+const sample=async()=>{
+const began=performance.now();
+draw();
+const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+if(!fence)return Infinity;
+gl.flush();
+try{
+let pause=0;
+for(;;){
+await new Promise((done)=>setTimeout(done,pause));
+const status=gl.clientWaitSync(fence,0,0);
+const elapsed=performance.now()-began;
+if(status===gl.WAIT_FAILED||elapsed>600)return Infinity;
+if(status!==gl.TIMEOUT_EXPIRED)return elapsed;
+pause=Math.min(12,1+pause*2);
+}
+}finally{
+gl.deleteSync(fence);
+}
+};
+if(!Number.isFinite(await sample()))return Infinity;
+const first=await sample();
+return first>130?first:Math.min(first,await sample());
 }
 
 
@@ -110,7 +134,7 @@ const s=gl.createShader(type);
 gl.shaderSource(s,text);
 gl.compileShader(s);
 gl.attachShader(p,s);
-p[type]=s;
+gl.deleteShader(s);
 }
 attributes.forEach((n,i)=>gl.bindAttribLocation(p,i,n));
 gl.linkProgram(p);
@@ -131,6 +155,7 @@ if(!gl.getProgramParameter(prog.p,gl.LINK_STATUS)){
 const logs=gl.getAttachedShaders(prog.p).map((s)=>gl.getShaderInfoLog(s));
 throw new Error(`shader: ${logs.join('\n')} ${gl.getProgramInfoLog(prog.p)}`);
 }
+for(const s of gl.getAttachedShaders(prog.p))gl.detachShader(prog.p,s);
 prog.at={};
 const n=gl.getProgramParameter(prog.p,gl.ACTIVE_UNIFORMS);
 for(let i=0;i<n;i++){

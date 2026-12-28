@@ -2,7 +2,7 @@
 
 import{state}from'./state.js';
 import{clamp}from'/remix/parts/kit/shape.js';
-import{before,after}from'/remix/parts/words.js';
+import{before,after}from'/remix/parts/speller.js';
 import{said,mend,tidy,plug}from'./main.js';
 import{r,B,S,rest,live}from'./stage.js';
 import{jump}from'./scene.js';
@@ -64,6 +64,7 @@ export function overload(){
 if(state.over!=null)return;
 if(state.still){
 state.whole=!state.whole;
+if(!S.radio)
 S.tiles.forEach((t,i)=>{
 if(t.late){
 t.in=state.whole;
@@ -79,7 +80,16 @@ state.over=0;
 say('Charging.');
 state.sound?.charge(1.9);
 }
-export const reads=()=>(!after?'':state.whole?`It says ${after} now.`:`Back to ${before}.`);
+export const reads=()=>
+S.radio
+?state.whole
+?'The signal reversed.'
+:'The signal is back in phase.'
+:!after
+?''
+:state.whole
+?`It says ${after} now.`
+:`Back to ${before}.`;
 export const label=()=>{
 if(plug){
 plug.textContent=state.whole?'Unplug them':'Plug in the rest';
@@ -89,6 +99,7 @@ plug.setAttribute('aria-pressed',state.whole);
 export function modules(q){
 state.whole=q;
 label();
+if(S.radio)return;
 S.tiles.forEach((t,i)=>{
 if(t.late&&t.in!==q){
 t.in=q;

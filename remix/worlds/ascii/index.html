@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "ascii", "first_ink": "#000", "title": "Typed world", "says": "A seaside place you walk through, typed live from your own blog.", "theme_color": "#ffd8cb", "og_alt": "Pranav Garg in huge red letters standing in a meadow by the sea, the whole view typed out in small characters on pink paper.", "pair": 77, "apps": "scramble", "music": "alone", "type": ["ibm-plex-mono-400.woff2", "ibm-plex-mono-700.woff2"], "name_first": true}
+look: {"name": "ascii", "first_ink": "#000", "title": "Typed world", "says": "Take a walk by the sea. The sky and the waves are typed with words from my blog.", "theme_color": "#ffd8cb", "og_alt": "Pranav Garg in huge red letters standing in a meadow by the sea, the whole view typed out in small characters on pink paper.", "pair": 77, "apps": "scramble", "music": "alone", "type": ["ibm-plex-mono-400.woff2", "ibm-plex-mono-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,12 +10,15 @@ look: {"name": "ascii", "first_ink": "#000", "title": "Typed world", "says": "A 
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/ascii/walk.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/worlds/ascii/page.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/worlds/ascii/letters/type.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
 <link rel="modulepreload" href="/remix/parts/kit/three.min.js">
 <link rel="modulepreload" href="/remix/worlds/ascii/inks.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
@@ -45,6 +48,7 @@ look: {"name": "ascii", "first_ink": "#000", "title": "Typed world", "says": "A 
 <link rel="modulepreload" href="/remix/parts/kit/mascot-flat.js">
 <link rel="modulepreload" href="/remix/worlds/ascii/crew/props.js">
 <link rel="modulepreload" href="/remix/worlds/ascii/crew/crew.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/worlds/ascii/walk/stops.js">
 <link rel="modulepreload" href="/remix/worlds/ascii/crew/acts.js">
 <link rel="modulepreload" href="/remix/worlds/ascii/walk/eye.js">

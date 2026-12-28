@@ -11,6 +11,7 @@ look: {"name": "kaleido", "first_ink": "#fff", "title": "Kaleidoscope", "says": 
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/kaleido/scope.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/page.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/tools.js">
@@ -22,6 +23,7 @@ look: {"name": "kaleido", "first_ink": "#fff", "title": "Kaleidoscope", "says": 
 <link rel="modulepreload" href="/remix/worlds/kaleido/cap/fill.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/cap/letters.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/cap/stones.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/cap/recipes.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/studio/mark.js">
@@ -43,6 +45,7 @@ look: {"name": "kaleido", "first_ink": "#fff", "title": "Kaleidoscope", "says": 
 <link rel="modulepreload" href="/remix/worlds/kaleido/hands.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/tray.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/kaleido/tune.js">
@@ -55,7 +58,7 @@ look: {"name": "kaleido", "first_ink": "#fff", "title": "Kaleidoscope", "says": 
 <canvas class="tube" data-tube="front" aria-hidden="true"></canvas>
 <nav class="nav" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="stop first" data-mirrors="4"><div class="in">
-  <h1>Pranav Garg</h1>
+  <h1>{{ t.name }}</h1>
   <p class="bio">{{ t.bio }}</p>
 </div></header>
 <main>

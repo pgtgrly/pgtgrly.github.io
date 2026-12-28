@@ -2,13 +2,13 @@
 
 import{clamp,mix,rng,smooth}from'/remix/parts/kit/shape.js';
 import{apps}from'/remix/parts/apps.js';
-import{tiles,guest,list,mixed,before,after}from'/remix/parts/words.js';
+import{tiles,guest,speller,mixed,before,after}from'/remix/parts/speller.js';
 
 const DESK=-0.74,
 BURN=3.4,
 
 SLIP=[0.95,2.15,4.0,5.2],
-WIPE=1.05,
+WIPE=0.32,
 ease=(v)=>smooth(0,1,clamp(v));
 
 export class Show{
@@ -19,6 +19,14 @@ this.told=document.querySelector('.told');
 this.app=apps.app??null;
 this.was=this.app;
 this.wipe={at:1,kind:2,d:1};
+this.plate=new Float32Array(32);
+this.cord=new Float32Array(15);
+this.spin=0;
+this.tilt=1;
+this.action=document.querySelector('.toon [data-do="bang"]');
+this.remote=document.querySelector('.remote [data-do="bang"]');
+this.paper=document.querySelector('.toon');
+this.phoneView=[0,0,1.16];
 this.times=0;
 this.soot=0;
 this.stopFuse();
@@ -29,10 +37,15 @@ this.dog={bark:0,look:[0,0],lean:0,mouth:0,hop:0,blink:3,ear:0};
 this.tease=7;
 this.spark=[0,0];
 this.#set();
-apps.on(({app,was,d})=>this.change(app,was,d));
+this.labels();
+apps.onFrame(({app,was,d})=>this.change(app,was,d));
 }
-get featured(){
-return this.app===list[0]||!this.app;
+get hasBlocks(){
+return this.app===speller&&!!before;
+}
+labels(){
+if(this.action)this.action.textContent=this.hasBlocks?'Light the fuse':'Cue the cast';
+if(this.remote)this.remote.textContent=this.hasBlocks?'Bang':'Cue cast';
 }
 get busy(){
 return this.burn>0||this.boom<SLIP[3];
@@ -100,7 +113,18 @@ this.w.sound.play('block',{gain:0.5});
 }
 
 light(){
-if(this.busy||!this.featured)return;
+if(!this.hasBlocks){
+this.tilt*=-1;
+this.spin=this.w.calm?0:1.35;
+this.hello();
+this.bark(1);
+if(this.w.calm){
+this.robot.hello=this.tilt>0?0:1;
+this.dog.ear=this.tilt>0?0:0.8;
+}
+return;
+}
+if(this.busy)return;
 this.auto=99;
 if(this.w.calm){
 this.#later();
@@ -146,7 +170,7 @@ const word=this.order.map((i)=>after[i]).join('');
 if(this.told)this.told.textContent=word?`Bang. ${word}.`:'Bang.';
 }
 #fuse(dt){
-if((this.auto-=dt)<0&&this.featured&&!this.busy)this.light();
+if((this.auto-=dt)<0&&this.hasBlocks&&!this.busy)this.light();
 if(this.burn>0){
 this.burn+=dt/BURN;
 const count=Math.ceil((1-this.burn)*5);
@@ -176,7 +200,22 @@ change(app,was,d){
 this.app=app;
 this.was=was;
 this.stopFuse();
-if(this.boom<SLIP[3])this.boom=99;
+this.boom=99;
+this.soot=0;
+if(this.told)this.told.textContent='';
+this.spin=this.w.calm?0:0.78;
+this.tilt=d;
+this.labels();
+if(this.w.calm){
+this.robot.hop=this.dog.hop=0;
+this.robot.hello=0.9;
+this.dog.ear=this.hasBlocks?0:0.4;
+}
+if(!this.hasBlocks)this.robot.hop=this.w.calm?0:0.68;
+else if(was!==app){
+this.times=0;
+this.#set();
+}
 if(this.w.now?.kind!=='puppets')return;
 this.wipe={at:this.w.calm?1:0,kind:(this.wipe.kind+1)%3,d};
 this.auto=99;
@@ -254,6 +293,7 @@ advance(dt){
 const{robot,dog,w}=this;
 if(w.now.kind!=='puppets')return;
 this.wipe.at=Math.min(1,this.wipe.at+dt/WIPE);
+this.spin=Math.max(0,this.spin-dt);
 this.soot=Math.max(0,this.soot-dt/15);
 this.#fuse(dt);
 this.#drop(dt);
@@ -270,11 +310,19 @@ dog.ear+=((dog.bark>0?0.8:0.12*Math.sin(w.t*1.3))-dog.ear)*Math.min(1,dt*12);
 }
 
 
+frame([,y,,h]){
+
+
+if(!this.w.phone||!this.paper)return;
+const portion=clamp((this.paper.getBoundingClientRect().top-y-7)/h,0.4,1),
+scale=Math.max(1.16,1.04/portion);
+this.phoneView=[0,0.94-1.05/scale,scale];
+}
 get view(){
-return this.w.phone?[0,0.0,1.13]:[0.6,0.0,1.3];
+return this.w.phone?this.phoneView:[0.6,0.0,1.3];
 }
 get place(){
-const wide=this.w.phone?1.18:1;
+const wide=this.w.phone?1.56:1;
 return{
 robot:{x:-0.46*wide,y:0.13},
 dog:{x:0.52*wide,y:0.0},
@@ -283,7 +331,7 @@ dog:{x:0.52*wide,y:0.0},
 #rope(sign){
 const end=this.w.phone?[1.3,0.4]:[0.86,0.5],
 from=[sign[0]+0.217*sign[2],sign[1]+0.352*sign[2]],
-list=new Float32Array(15);
+list=this.cord;
 for(let i=0;i<5;i++){
 const k=i/4;
 list[i*3]=mix(from[0],end[0],k);
@@ -318,16 +366,16 @@ numbers(){
 const{robot,dog,w,view,wipe}=this,
 {t,calm,phone}=w,
 place=this.place,
-sign=phone?[0.06,0.62,0.5]:[0.03,0.72,0.5],
+sign=phone?[0.025,0.64,0.596]:[0.03,0.68,0.545],
 rope=this.#rope(sign),
 k=Math.min(3.999,(1-clamp(this.burn))*4),
 i=Math.floor(k),
 f=k-i,
-blk=new Float32Array(32),
+blk=this.plate,
 on=this.blocks.filter((b)=>b.on&&b.wait<=0),
 hop=(who)=>0.16*Math.sin(Math.min(1,who.hop)*Math.PI),
 shut=(who)=>(who.blink<0.13&&!calm?1:0),
-card=(app)=>(app&&app!==list[0]?1:0),
+card=(app)=>(app===speller&&before?0:1),
 roll=
 calm||this.boom>SLIP[3]
 ?0
@@ -363,6 +411,11 @@ uFf:[this.boom<9?-0.25:shut(dog),dog.look[0],dog.look[1],dog.mouth],
 uNod:[-robot.look[1]*0.28-robot.mouth*0.06,-dog.look[1]*0.34-dog.mouth*0.2],
 ...this.#hands(place),
 uSg:sign,
+uSwivel:
+this.tilt*
+(calm
+?0.075
+:Math.sin(t*1.4)*0.047+ease(this.spin)*(this.app?.motion==='orbit'?6.283:1.38)),
 uRope:{list:rope,size:3},
 uBurn:this.boom<SLIP[2]?1.2:clamp(this.burn),
 uWob:Math.sin(t*7)*0.25+hop(robot)*4,
@@ -373,12 +426,12 @@ uBlk:{list:blk,size:4},
 uMany:on.length,
 uBig:this.big,
 uPg:guest==='fizz'?this.#penguin(on):[0,0,0,0],
-uTile:[0,DESK+0.31,phone?0.5:0.48,0.3],
+uTile:[0,DESK+0.183,phone?0.648:0.55,phone?0.163:0.144],
 uSoot:this.boom<0.05?0:this.soot,
 uSpark:[
 ...this.spark,
 this.burn>0&&this.burn<1?1:0,
-this.featured&&!this.burn&&this.boom>90?1:0,
+this.hasBlocks&&!this.burn&&this.boom>90?1:0,
 ],
 uWipe:[wipe.at,wipe.kind,wipe.d,wipe.at<1?1:0],
 uKind:[card(this.app),card(this.was)],

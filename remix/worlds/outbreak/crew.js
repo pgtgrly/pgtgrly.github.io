@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{block,Sheet}from'./sheet.js';
+import{block}from'./sheet.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 
 const C={
@@ -265,7 +265,15 @@ constructor(screen,kind){
 this.kind=kind;
 this.size=kind==='dog'?DOG:BOT;
 this.paint=kind==='dog'?drawDog:drawBot;
-this.sheet=new Sheet(screen,1024);
+
+
+const{w,h,air=0}=this.size,
+canvas=document.createElement('canvas');
+canvas.width=Math.ceil((w+2*air)*1.3);
+canvas.height=Math.ceil(h*1.3);
+this.brush=canvas.getContext('2d');
+this.picture=screen.asPicture(canvas);
+this.screen=screen;
 this.scale=1;
 this.x=-200;
 this.y=0;
@@ -360,8 +368,10 @@ if(this.hidden)return;
 const{w,h,feet,air=0}=this.size;
 const s=this.scale;
 const frame=Math.floor(time*FRAMES);
-const name=`me ${s}`;
-if(frame!==this.old||!this.sheet.places.has(name)){
+const r=Math.ceil((w+air*2)*s),
+b=Math.ceil(h*s);
+if(frame!==this.old||this.drawn!==s){
+this.drawn=s;
 this.old=frame;
 const t=frame/FRAMES;
 const{pose}=this;
@@ -372,17 +382,19 @@ wag:Math.sin(t*(pose.glad?17:6))*(0.4+0.6*(pose.glad??0)),
 ear:Math.sin(this.go*12)*0.35*pose.run+Math.sin(t*2.3)*0.05,
 }
 :{};
-this.sheet.add(name,Math.ceil((w+air*2)*s),Math.ceil(h*s),(x)=>{
+const x=this.brush;
+x.clearRect(0,0,r,b);
+x.save();
 x.scale(s,s);
 x.translate(air,0);
 this.paint(x,{...pose,...quick,go:this.go,shut:this.blink<0?0.9:(pose.shut??0)});
-});
+x.restore();
+this.picture.needsUpdate=true;
 }
-const[l,t,r,b]=this.sheet.places.get(name);
-const more={w:r-l,h:b-t,dim,shine:0.25};
-this.sheet.screen.sprite(
-this.sheet.picture,
-this.face>0?[l,t,r,b]:[r,t,l,b],
+const more={w:r,h:b,dim,shine:0.25};
+this.screen.sprite(
+this.picture,
+this.face>0?[0,0,r,b]:[r,0,0,b],
 this.x,
 this.y-(this.up??0)+(h/2-feet)*s,
 more,

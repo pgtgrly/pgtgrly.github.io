@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{ask,band,canvas,pinned,root,still}from'./page.js';
 import{Card}from'./gl.js';
 import{loaded}from'/remix/parts/faces.js';
@@ -79,7 +80,6 @@ slow=0;
 const frame=(now)=>{
 const took=Math.max(0,now-before)/1000;
 before=now;
-requestAnimationFrame(frame);
 if(w.away)return;
 
 if(took<1.5)slow=took>1/34?slow+Math.min(took,0.5):Math.max(0,slow-took*0.5);
@@ -91,6 +91,10 @@ w.fit();
 w.advance(Math.min(0.05,took),false,Math.min(0.5,took));
 w.render();
 };
-requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>(before=performance.now()));
+whileVisible(frame,{
+target:band?canvas:null,
+resume(time){
+before=time;
+},
+});
 }

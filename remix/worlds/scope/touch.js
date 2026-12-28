@@ -9,8 +9,9 @@ import{run}from'./scene.js';
 import*as F from'./figures.js';
 import{stale}from'./writing.js';
 import{apps}from'/remix/parts/apps.js';
+import{speller}from'/remix/parts/words.js';
 import{sound}from'./noise.js';
-import{FALL,heights}from'./studio.js';
+import{FALL,heights,pulse}from'./studio.js';
 
 export const ring=(el)=>{
 const sh=el?.closest?.('.here');
@@ -67,17 +68,31 @@ wait.dataset.off??=word.textContent;
 word.textContent=settled?wait.dataset.on:wait.dataset.off;
 stale(1);
 };
-apps.on(()=>soon());
+apps.on(()=>{
+const s=S[1];
+s.state=null;
+s.fold=0;
+s.drawn=s.hit=1;
+s.jolt=0.05;
+s.when=state.boom=state.off=0;
+soon();
+});
 
 export const light=()=>{
+if(!speller||apps.app!==speller)return;
 const s=S[1];
 if(state.current!==1||!s.pieces)return go(1);
+if(still){
+F.shuffle(s);
+s.jolt=0.08;
+sound.play('bang');
+return soon();
+}
 if(!s.state){
 s.state='lit';
 s.when=0;
 sound.play('fuse',{path:heights(s,FALL),len:s.burn});
 }
-if(still)run(150);
 };
 const tap=(p)=>{
 state.buzz=0.7;
@@ -117,8 +132,12 @@ if(!b)return;
 const d=b.dataset.do;
 state.buzz=0.5;
 if(d==='light')light();
+if(d==='pulse'){
+pulse(S[1],w);
+soon();
+}
 if(d==='wait'){
 S[1].waited=!S[1].waited;
-if(still)run(40);
+soon();
 }
 });

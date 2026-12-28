@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{compileScene}from'/remix/parts/linking.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{CORNERS,FLAT,INK,LAY,PAPER,PAPER_CORNERS,PLACED,SAY,WINDOWS}from'./glsl.js';
 import{S}from'./pen.js';
@@ -118,7 +119,7 @@ this.said=over(this.W,PLACED,SAY,{transparent:true});
 async prepare(){
 
 this.quad.material=[this.stock,this.ink,this.laid,this.said,this.dark];
-await this.r.compileAsync(this.sheet,this.over);
+await compileScene(this.r,this.sheet,this.over);
 this.#blit(this.stock,this.paper);
 this.r.setRenderTarget(null);
 }

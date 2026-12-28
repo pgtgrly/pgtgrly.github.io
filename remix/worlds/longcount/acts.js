@@ -5,9 +5,11 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{smooth}from'/remix/parts/kit/shape.js';
 import{POOL,XM}from'./court.js';
 import{view}from'./air.js';
-import{tiles}from'/remix/parts/words.js';
+import{speller,tiles}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
+import{seal}from'./seal.js';
 import{V}from'./page.js';
-import{$,cx,wipe}from'./stage.js';
+import{$,cx,wipe,soft}from'./stage.js';
 import{C,A,tall}from'./built.js';
 import{T2}from'./machine.js';
 import{noise}from'./hands.js';
@@ -64,23 +66,54 @@ state.dirty=true;
 const TURN=[0.05,-0.04,0.03,-0.06,0.04],
 FIRST=tiles.filter((t)=>!t.late).length;
 const rowX=(i,k)=>XM+0.02+(i-(k-1)/2)*A.side*1.12;
-export function lay(){
+
+
+const sun={
+motion:'orbit',
+mark:
+'M40 4H60V16H69V31H84V40H96V60H84V69H69V84H60V96H40V84H31V69H16V60H4V40H16V31H31V16H40Z'+
+'M50 29A21 21 0 1 0 50 71A21 21 0 1 0 50 29Z'+
+'M50 38A12 12 0 1 1 50 62A12 12 0 1 1 50 38Z'+
+'M11 11H23V23H11ZM77 11H89V23H77ZM11 77H23V89H11ZM77 77H89V89H77Z',
+};
+const showingSeal=()=>!apps.app||apps.app!==speller;
+apps.onFrame(({d})=>{
+if(!A)return;
+if(broken)chipTooth(false);
+state.wild=state.spark=state.shake=0;
+lay(state.live?d:0);
+state.dirty=true;
+noise.stone();
+if(!state.live)tick(0.001);
+});
+
+export function lay(d=0){
 whole=null;
 broken=false;
 act=null;
+A.seal?.hide();
 row(FIRST);
-A.bomb.visible=true;
+A.bomb.visible=!!apps.app&&!showingSeal();
 A.star.value=0;
 crewTo(true);
 A.chips.visible=false;
-if(fuse)fuse.textContent='Light the bomb';
+if(showingSeal()){
+row(0);
+const stone=apps.app??sun;
+A.seal??=seal(C,tall,soft,stone);
+A.seal.show(stone,apps.at,d);
+crewTo(false);
+A.crew.position.set(XM+(tall?0.55:0.69),0.235,1.58);
+}
+if(fuse)fuse.textContent=showingSeal()?'Turn the stone':'Light the bomb';
 }
 
 function crewTo(waiting){
 const c=A.crew,
 k=(c.userData.k??=c.scale.x);
 c.scale.setScalar(waiting?k*0.76:k);
-if(waiting)c.position.set(rowX(FIRST-1,FIRST),0.235+A.side,1.48);
+if(waiting&&!FIRST)c.position.set(XM+(tall?0.55:0.69),0.235,1.58);
+else if(waiting)c.position.set(rowX(FIRST-1,FIRST),0.235+A.side,1.48);
 else c.position.set(XM+0.02,tall?0.645:0.65,1.1);
 c.rotation.y=-0.2;
 c.visible=true;
@@ -106,7 +139,14 @@ state.spark=0;
 state.shake=0;
 }
 fuse?.addEventListener('click',()=>{
-if(act)return;
+if(act||!A)return;
+if(showingSeal()){
+A.seal?.turn(state.live);
+noise.stone();
+state.dirty=true;
+if(!state.live)tick(0.001);
+return;
+}
 if(!state.live){
 const on=!A.bomb.visible;
 if(on){
@@ -131,6 +171,7 @@ M4=new T.Matrix4(),
 Q4=new T.Quaternion(),
 sway=V();
 export function acts4(dt){
+if(A.seal?.tick(dt))state.dirty=true;
 if(state.grow>0||state.live){
 state.grow+=dt;
 if(state.grow>1.6&&state.live){

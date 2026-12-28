@@ -63,11 +63,16 @@ if(near(botch.it,0.7,REACH.botch)){
 botch.do('lift',world.time,1.6);
 return world.sound('lamp',x);
 }
-const shop=
-world.shops&&world.at===world.shops.n
-?world.shops.windows.findIndex((w)=>seen(w)<(REACH.shop*w.k*FOCUS)/(w.z-world.eye[2]))
-:-1;
-if(shop>=0)return world.apps.go(shop);
+if(world.shops&&world.at===world.shops.n){
+let at=-1,
+near=Infinity;
+world.shops.windows.forEach((pane,i)=>{
+if(pane.z>=near||seen(pane)>(REACH.shop*pane.k*FOCUS)/(pane.z-world.eye[2]))return;
+near=pane.z;
+at=i;
+});
+if(at>=0)return at===world.apps.at?world.apps.next():world.apps.go(at);
+}
 walkers.send(x);
 return null;
 }

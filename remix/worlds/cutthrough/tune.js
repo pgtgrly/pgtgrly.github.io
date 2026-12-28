@@ -69,7 +69,8 @@ play:(band,when,n)=>band.hat(when,{gain:0.045*n.loud,len:0.05,cut:5600}),
 }),
 
 on:{
-'[data-light]':['fuse',['burst',{wait:2}]],
+'[data-light][data-pattern]':['snip',['sheet',{wait:0.08}]],
+'[data-light]:not([data-pattern])':['fuse',['burst',{wait:2}]],
 '[data-pour]':'pour',
 '[data-door]':'door',
 '[data-through], [data-together]':'snip',

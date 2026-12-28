@@ -222,11 +222,15 @@ if(!gl)throw new Error('no WebGL2');
 this.canvas=canvas;
 this.ways=['FLAT','LINE'].map((what)=>{
 const program=gl.createProgram();
-gl.attachShader(program,compile(gl,gl.VERTEX_SHADER,VERTEX));
-gl.attachShader(program,compile(gl,gl.FRAGMENT_SHADER,fragment(what)));
+const shaders=[
+compile(gl,gl.VERTEX_SHADER,VERTEX),
+compile(gl,gl.FRAGMENT_SHADER,fragment(what)),
+];
+for(const shader of shaders)gl.attachShader(program,shader);
 gl.linkProgram(program);
 return{
 program,
+shaders,
 at:new Proxy({},{get:(kept,k)=>(kept[k]??=gl.getUniformLocation(program,k))}),
 };
 });
@@ -244,9 +248,15 @@ await prepared(
 gl,
 this.ways.map(({program})=>program),
 );
-for(const{program}of this.ways)
+for(const{program,shaders}of this.ways){
 if(!gl.getProgramParameter(program,gl.LINK_STATUS))
 throw new Error(gl.getProgramInfoLog(program)||'The cloth could not be painted');
+for(const shader of shaders){
+gl.detachShader(program,shader);
+gl.deleteShader(shader);
+}
+shaders.length=0;
+}
 }
 #texture(unit,w,h,format,inner,type,data,{filter,wrap,mips}){
 const gl=this.gl;
@@ -383,7 +393,16 @@ gl.bindVertexArray(s.vao);
 gl.bindBuffer(gl.ARRAY_BUFFER,s.v);
 gl.bufferData(gl.ARRAY_BUFFER,b.bytes.subarray(0,b.nv*44),how);
 
-const all=new Uint32Array(b.ns+b.ni);
+
+
+const count=b.ns+b.ni;
+const short=b.nv<65536;
+const Index=short?Uint16Array:Uint32Array;
+const scratch=short?'smallIndices':'largeIndices';
+if(s.live&&(this[scratch]?.length??-1)<count)this[scratch]=new Index(Math.ceil(count*1.25));
+const all=s.live?this[scratch].subarray(0,count):new Index(count);
+s.type=short?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT;
+s.step=Index.BYTES_PER_ELEMENT;
 for(let i=0;i<b.ns;i++)all[i]=b.solid[b.ns-1-i];
 all.set(b.index.subarray(0,b.ni),b.ns);
 gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,all,how);
@@ -391,6 +410,7 @@ gl.bindVertexArray(null);
 Object.assign(s,{solid:b.ns,lines:b.ni,marks:b.mark+1});
 if(s.live)return;
 s.reach=reaches(all,b.f);
+b.release();
 s.brush=null;
 }
 
@@ -474,10 +494,10 @@ gl.uniform1f(at.uFlip,s.flip);
 gl.uniform1f(at.uBefore,under);
 gl.bindVertexArray(s.vao);
 const[from,to]=lines?[s.solid,s.solid+s.lines]:[0,s.solid];
-if(!s.reach)gl.drawElements(gl.TRIANGLES,to-from,gl.UNSIGNED_INT,from*4);
+if(!s.reach)gl.drawElements(gl.TRIANGLES,to-from,s.type,from*s.step);
 else
 for(const[a,b]of runs(s.reach,from,to,low-s.frame[1],high-s.frame[1]))
-gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_INT,a*4);
+gl.drawElements(gl.TRIANGLES,b-a,s.type,a*s.step);
 }
 };
 gl.depthMask(true);

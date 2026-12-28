@@ -11,6 +11,7 @@ look: {"name": "backstage", "first_ink": "#000", "title": "Backstage", "says": "
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/backstage/start.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -29,10 +30,21 @@ look: {"name": "backstage", "first_ink": "#000", "title": "Backstage", "says": "
 </header>
 <main>
   <section class="face studio" id="studio" data-act="studio" aria-labelledby="h-studio">
-    <div class="card flat"><h2 id="h-studio">{{ t.studio.name | replace: "CronJob ", "CronJob<br>" }}</h2><p class="lede">{{ t.studio.line | join: "<br>" }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    {% if game %}<div class="card pop">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    <div class="card flat"><h2 id="h-studio">{{ t.studio.name | replace: "CronJob ", "CronJob <br>" }}</h2><p class="lede">{{ t.studio.line | join: " <br>" }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
+    {% if game %}<div class="card pop">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="painted-flat" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><path d="{{ game.mark | escape }}" fill="#205da8" stroke="#123865" stroke-width="3"/><path d="M1 101H96 M9 106H90" fill="none" stroke="#b25d26" stroke-width="4"/><path d="M94 2q0 10 10 10q-10 0 -10 10q0 -10 -10 -10q10 0 10 -10Z" fill="#a44915"/></svg>{% endif %}{{ game.name }}</h3>
       <p>{{ game_line }}</p>
-      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}</div>{% else %}<div class="card pop bare" aria-hidden="true"></div>{% endif %}
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}</div>{% else %}<div class="card pop bare" aria-hidden="true">
+      <svg viewBox="0 0 388 76" fill="#386386" stroke="#345579" stroke-width="2" stroke-linejoin="round">
+        <path d="M6 31H121L139 42H25ZM41 47H133L126 53H52ZM381 31H267L249 42H362ZM347 47H255L262 53H336Z" fill="#699cb3" stroke="none"/>
+        <path d="M87 12L91 21L101 22L94 29L96 39L87 34L78 39L80 29L73 22L83 21ZM301 12L305 21L315 22L308 29L310 39L301 34L292 39L294 29L287 22L297 21Z" fill="#dc873d"/>
+        <path d="M170 53L219 9L228 19L179 63Z" fill="#df9048" stroke-width="3"/>
+        <path d="M199 8L211 3L235 18L241 27L230 35L224 24L212 14L196 12Z"/>
+        <path d="M158 26L166 17L216 58Q217 65 210 66Z" fill="#df9048" stroke-width="3"/>
+        <path d="M147 12L154 5L166 14L168 21L160 30L151 28L140 17Z"/>
+        <path d="M158 32L172 16L179 23L165 39Z" fill="#ffe596"/>
+        <path d="M194 15L201 32L220 33L206 45L211 64L194 54L177 64L182 45L168 33L187 32Z" fill="#ffcb57" stroke-width="4"/>
+      </svg>
+    </div>{% endif %}
   </section>
   <section class="face talks" id="talks" data-act="talks" aria-labelledby="h-talks">
     <div class="card job"><h2 id="h-talks">{{ t.job }}</h2><p>{{ t.talking }}</p></div>

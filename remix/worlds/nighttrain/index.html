@@ -10,6 +10,7 @@ look: {"name": "nighttrain", "first_ink": "#fff", "title": "Night train", "says"
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/nighttrain/main.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -50,7 +51,7 @@ look: {"name": "nighttrain", "first_ink": "#fff", "title": "Night train", "says"
     {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
     <p>{{ game_line }}</p>
     <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
-    <p class="aside" data-featured>There is something under the lid. <button class="wick" type="button">Lift it</button></p>
+    <p class="aside" data-speller>There is something under the lid. <button class="wick" type="button">Lift it</button></p>
   </div></section>
 </main>
 <footer class="stop" id="end" data-stop="end" aria-labelledby="h-e"><div class="words">

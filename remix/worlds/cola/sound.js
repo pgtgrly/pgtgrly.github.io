@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
 let ac=null,
 out=null,
 hiss=null,
@@ -45,7 +46,7 @@ return{g,l};
 };
 export function start(){
 if(!ac){
-ac=new(window.AudioContext||window.webkitAudioContext)();
+ac=output();
 out=ac.createGain();
 const c=ac.createDynamicsCompressor();
 out.connect(c);

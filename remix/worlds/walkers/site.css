@@ -91,7 +91,7 @@ border-radius: 0.3em;
 padding: 0.8em 1.1em;
 min-height: max(44px, 2.75em);
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
 background: #3a5058;
 }
 .front button[aria-pressed='true'] {

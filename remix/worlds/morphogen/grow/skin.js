@@ -100,11 +100,11 @@ return S;
 function links({P,I}){
 const N=P.length/3,
 deg=new Uint8Array(N),
-nb=new Int32Array(N*NEAR);
+nb=N<=65536?new Uint16Array(N*NEAR):new Uint32Array(N*NEAR);
 for(let i=0;i<N;i++)nb.fill(i,i*NEAR,(i+1)*NEAR);
 const link=(a,b)=>{
 for(let k=0;k<deg[a];k++)if(nb[a*NEAR+k]===b)return;
-if(deg[a]<NEAR)nb[a*NEAR+deg[a]++]=b;
+if(a!==b&&deg[a]<NEAR)nb[a*NEAR+deg[a]++]=b;
 };
 for(let t=0;t<I.length;t+=6){
 const[a,b,c,,e,g]=I.subarray(t,t+6),
@@ -227,7 +227,10 @@ seam=F.fine?sew(F,cell,M,L.deg,S):null,
 return{
 N:M.P.length/3,
 P:M.P,
-nn:S.nn,
+
+
+facing:Uint8Array.from({length:M.P.length/3},(_,i)=>+(S.nn[i*3+2]>=0.05)),
+degree:L.deg,
 nb:L.nb,
 cs:S.cs,
 most:S.most,

@@ -89,7 +89,7 @@ padding: 0.42em 1.05em 0.46em;
 min-height: max(2.5em, 44px);
 white-space: nowrap;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
 box-shadow:
 0 0 0 0.18em var(--paper),
 0 0 0 0.3em var(--ink);
@@ -361,8 +361,15 @@ grid-template-columns: 100%;
 gap: 1.6rem;
 align-content: center;
 }
+.deep .studio {
+row-gap: 1rem;
+padding-top: 1.25rem;
+}
+.deep .studio h3 {
+margin-top: 0.45em;
+}
 .side .spot {
-width: 74%;
+width: min(74%, max(13rem, 28svh));
 }
 .deep .links {
 padding: 0 0 5rem;
@@ -376,6 +383,7 @@ padding-inline: 1.35rem;
 }
 .deep .studio .tiles {
 width: 100%;
+margin-top: 0.7em;
 }
 .deep .work .spot {
 min-height: 46svh;

@@ -13,7 +13,7 @@ const LOOSE=1.9;
 
 export class Studio extends Sheet{
 
-constructor(box,plan,apps,sizes,say){
+constructor(box,plan,apps,sizes,say,initial){
 super(box,sizes,404);
 const{u,h}=this;
 this.say=say;
@@ -95,6 +95,32 @@ h:h*1.5,
 );
 }
 this.spark.push(this.round(sx,sy,R*0.05,{tight:true,a:'#fff2c0',h:h*1.8}));
+this.bombEnd=this.list.length;
+this.bombStrips=this.strips.slice();
+this.petal=[];
+for(let i=0;i<14;i++){
+const a=(TAU*i)/14,
+d=R*0.68;
+this.petal.push(
+this.drop(bx+d*cos(a),by+d*sin(a),R*0.43,a,0.43,{
+hidden:true,
+a:PARTY[i%PARTY.length],
+b:'#fff1d9',
+split:0.56,
+h:h*1.24,
+}),
+);
+}
+this.round(bx,by,R*0.3,{
+tight:true,
+hidden:true,
+a:'#ee8525',
+b:'#fff4a1',
+split:0.42,
+h:h*1.54,
+});
+this.flowerEnd=this.list.length;
+this.spinning=0;
 
 const[cx,cy,s,wide]=plan.crew;
 this.robot=botch(this,cx,cy,s);
@@ -129,6 +155,7 @@ this.ground=this.strip(
 this.done();
 const slot=new Map(this.coils.list.map((k,i)=>[k.mark,i]));
 this.sparks=this.spark.map((i)=>slot.get(i));
+this.petal=this.petal.map((i)=>slot.get(i));
 this.reeled=slot.get(this.roll);
 this.robot.ready();
 this.dog.ready();
@@ -139,7 +166,7 @@ this.loose=-1;
 this.run=0;
 this.jump=0;
 this.marks=apps.length?new Marks(box,plan.mark,apps,sizes):null;
-this.pose(0.55);
+this.select(initial,true);
 }
 
 #crack(x,y,R){
@@ -185,6 +212,45 @@ live.back=Math.max(0,at)*2.5;
 this.springs.place(this.reeled,0,0,-(k*9));
 this.springs.hold(this.reeled,1.08-0.3*k,0,0,-(k*9));
 }
+select(i,quick){
+if(!this.marks){
+this.pose(0.55);
+return;
+}
+this.lit=this.loose=-1;
+this.fuse.live.back=-1;
+this.flower=!this.marks.list[i]?.spell?.[0];
+for(const c of this.coils.list){
+if(c.mark<this.bombEnd)c.hidden=this.flower;
+else if(c.mark<this.flowerEnd)c.hidden=!this.flower;
+}
+for(const s of this.bombStrips)s.live.hidden=this.flower;
+this.springs.home();
+this.pose(0.55);
+this.marks.turn(i,false,quick);
+this.spinning=quick?0:0.6;
+if(this.flower)this.open(this.time);
+this.springs.tick(0);
+}
+open(t){
+const{x,y,r}=this.bomb;
+const role=this.marks.list[this.marks.i]?.motion;
+const angle=role==='attract'?0.16*sin(t*2):t*0.56;
+for(let i=0;i<this.petal.length;i++){
+const n=this.petal[i],
+c=this.coils.list[n];
+const a=(TAU*i)/this.petal.length+angle+this.spinning*1.86;
+const d=r*(0.68+this.spinning*0.11+0.06*sin(t*3+i));
+this.springs.place(n,x+d*cos(a)-c.x,y+d*sin(a)-c.y,angle+this.spinning*1.86);
+}
+}
+spin(quick){
+this.marks.turn(this.marks.i,!this.marks.late,quick);
+this.spinning=quick?(this.spinning?0.0:0.64):1;
+this.open(this.time);
+this.springs.tick(0);
+this.say('roll',{x:this.bomb.x});
+}
 light(){
 if(this.lit>=0||this.loose>=0)return false;
 this.lit=0;
@@ -218,6 +284,10 @@ this.step=(this.step??0)+(speed*dt)/TAU;
 this.jump*=exp(-dt*5);
 this.robot.by.head.y*=exp(-dt*9);
 if(this.loose<0)this.pose(k*0.9,this.step);
+if(this.flower){
+this.spinning=Math.max(0,this.spinning-dt*1.2);
+this.open(this.time);
+}
 }
 if(this.lit>=0){
 this.lit+=dt/BURN;
@@ -253,7 +323,15 @@ return moving;
 }
 hit(x,y){
 const on=(p,k=1)=>hypot(x-p.x,y-p.y)<p.r*k;
-if(on(this.bomb,1.1))return'bomb';
+if(on(this.bomb,1.18))return'bomb';
+
+const[mx,my,w,h]=this.plan.mark;
+if(
+this.marks&&
+Math.abs(y-my)<h*0.53&&
+Math.abs(x-mx)<(this.flower?Math.min(w,h):w)*0.51
+)
+return'bomb';
 const{dog,robot}=this;
 if(on({...dog.spot,x:dog.spot.x+dog.by.body.x}))return'dog';
 return on(robot.spot)?'robot':null;

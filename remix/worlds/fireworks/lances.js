@@ -2,6 +2,8 @@
 
 import{GLYPH}from'/remix/parts/kit/strokes.js';
 import{rng,clamp}from'/remix/parts/kit/shape.js';
+import{markPicture}from'./pictures.js';
+import{game,list,tiles}from'/remix/parts/speller.js';
 import{PLACE}from'./city.js';
 import{along,letter,wide,SMALL,len}from'./letters.js';
 
@@ -79,23 +81,53 @@ txt.push([x+px*h,y+py*h,0,clamp((x+px*h)/b.w+0.5+(r()-0.5)*0.1)]);
 x+=(cw+gap)*h;
 }
 });
-const pts=this.bomb.map(([x,y,c])=>[
-x*b.R*2,
-b.y+y*b.R*2,
-c,
-clamp(0.5+x*0.8+(r()-0.5)*0.1),
-]);
-this.sky.points(this.free+4,pts);
 this.sky.points(this.free+7,txt.slice(0,2048));
 this.board={
 ...b,
 row:this.free+4,
-n:pts.length,
+n:0,
 row2:this.free+7,
 n2:Math.min(2048,txt.length),
 low:b.text[0],
 lit:this.board?.lit,
 };
+this.lancesFor(this.shown===undefined?(list[0]??null):this.shown);
+},
+
+
+lancesFor(app){
+const b=this.board;
+if(!b||b.cut===app)return;
+b.cut=app;
+const word=app===game&&tiles.length,
+turn=this.r;
+
+
+const pts=this.sky.pts,
+first=b.row*4096;
+let n=0;
+const put=(x,y,c)=>{
+const j=first+n*4;
+pts[j]=x*b.R*2;
+pts[j+1]=b.y+y*b.R*2;
+pts[j+2]=c;
+pts[j+3]=clamp(0.5+x*0.8+(turn()-0.5)*0.1);
+n++;
+};
+for(const p of this.bomb)if(word||p[2]===5)put(p[0],p[1],p[2]);
+if(!word&&app)
+for(const p of markPicture(app,list.indexOf(app))){
+if(n>=3072)break;
+const c=p[2];
+put(p[0]*0.89,p[1]*0.89,c===3?6:c===6?1:c===4?3:2);
+}
+b.n=n;
+this.sky.sendPoints(b.row,n);
+for(const s of this.live){
+if(s.tag!=='sign'||s.u[24]!==b.row)continue;
+if(s.u[11]===7)s.u[20]=s.n=b.n;
+if(s.u[11]===8)s.u[25]=b.n;
+}
 },
 
 backs(up=1){
@@ -205,8 +237,33 @@ if(!b||b.lit)return;
 b.lit=this.now;
 const at=S.o,
 o={at,ax:S.r,up:S.u,k:b.R/26,burn:200,on:0.8};
-this.burning({...o,row:b.row,n:b.n,w:b.R*0.0125,gain:1.7,drip:0.3},'sign');
-this.burning({...o,row:b.row2,n:b.n2,w:b.h*0.036,gain:2.5,drip:0.3},'sign');
+
+
+
+const spread=clamp(((b.pitch*b.R)/88)**1.6,0.055,1);
+this.burning(
+{
+...o,
+row:b.row,
+n:b.n,
+w:b.R*0.0125,
+gain:1.68*spread,
+drip:0.06+0.16*spread,
+fall:0.58,
+},
+'sign',
+);
+this.burning(
+{
+...o,
+row:b.row2,
+n:b.n2,
+w:b.h*0.036,
+gain:clamp(b.pitch*b.h*0.056,1,2.5),
+drip:0.135+0.15*spread,
+},
+'sign',
+);
 this.rig(at,{
 x:0,
 half:Math.max(b.R,b.w/2)*1.0,

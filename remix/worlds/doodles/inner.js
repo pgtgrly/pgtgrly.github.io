@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{drawings,stamp}from'./doodles/kinds.js';
 import{rng}from'/remix/parts/kit/shape.js';
 const c=document.querySelector('.strip canvas'),
@@ -86,14 +87,17 @@ clearTimeout(timer);
 timer=setTimeout(lay,150);
 });
 if(!still)
-setInterval(()=>{
-if(document.hidden||scrollY>H||!all.length)return;
+whileVisible(
+()=>{
+if(!all.length)return;
 for(let i=0;i<7;i++){
 const o=all[Math.floor(Math.random()*all.length)];
 o.f^=1;
 one(o);
 }
-},260);
+},
+{interval:260,target:c},
+);
 c.parentElement.addEventListener('click',(e)=>{
 if(still||e.target.closest?.('a,button'))return;
 const b=c.getBoundingClientRect(),

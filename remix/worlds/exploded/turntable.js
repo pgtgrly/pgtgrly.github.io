@@ -3,15 +3,15 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{mix,smooth as ease,TAU}from'/remix/parts/kit/shape.js';
 import{drawn}from'/remix/parts/kit/geo.js';
-import{plate,round,spin}from'./metal.js';
+import{plate,round,spin,teeth}from'./metal.js';
 import{M,finish}from'./finish.js';
 import{loops}from'/remix/parts/marks.js';
-import{game,tiles}from'/remix/parts/words.js';
+import{game,tiles}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
 
-const LASTS=1.5,
+const LASTS=0.61,
 WIDE=9.6,
-MARK=5.6,
+MARK=6.24,
 ENAMEL=[
 ['#c33a1c','#5a0f0a'],
 ['#0f7a68','#04322f'],
@@ -56,6 +56,15 @@ c.beginPath();
 c.arc(0,0,r*k,0,TAU);
 c.stroke();
 }
+
+for(let i=0;i<60;i++){
+const a=(TAU*i)/60,
+r=3.72*k;
+c.beginPath();
+c.arc(r*Math.cos(a),r*Math.sin(a),k*(i%5?0.033:0.093),0,TAU);
+c.fillStyle=i%5?'#e8c173':'#fff4cf';
+c.fill();
+}
 c.beginPath();
 for(const L of loops(app,1.5)){
 L.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](x*MARK*k,-y*MARK*k));
@@ -67,7 +76,7 @@ pale.addColorStop(1,'#ead9b4');
 c.fillStyle=pale;
 c.fill('evenodd');
 c.lineJoin='round';
-c.lineWidth=0.13*k;
+c.lineWidth=0.085*k;
 c.strokeStyle=gold;
 c.stroke();
 });
@@ -90,7 +99,7 @@ color:[1,1,1],
 rough:0.24,
 metal:0,
 coat:1,
-map:this.picture(game??undefined),
+map:this.picture(apps.app),
 shade:0.5,
 }),
 );
@@ -113,10 +122,48 @@ m.castShadow=m.receiveShadow=true;
 m.userData.part=disc;
 disc.mesh.add(m);
 }
+
+const shell=w.fuse.bomb.mesh;
+this.black={geometry:shell.geometry,material:shell.material};
+this.gear={
+geometry:plate(
+teeth(22,0.12),
+[
+round(0.16,20),
+...Array.from({length:6},(_,i)=>{
+const a=(TAU*i)/6;
+return round(0.282,28,0.71*Math.cos(a),0.71*Math.sin(a));
+}),
+],
+-0.23,
+0.22,
+0.055,
+),
+material:M.gold(),
+};
+this.mount();
+}
+mount(){
+const{fuse}=this.w;
+const shell=fuse.bomb.mesh;
+fuse.out();
+Object.assign(shell,this.turned?this.gear:this.black);
+shell.children.forEach((c)=>(c.visible=!this.turned));
+if(!this.turned)fuse.fresh();
 }
 picture(app){
 const n=Math.max(0,apps.list.indexOf(app));
-if(!this.pictures.has(n))this.pictures.set(n,enamel(app,n));
+if(!this.pictures.has(n)){
+if(this.pictures.size>=5){
+for(const[j,t]of this.pictures)
+if(t!==this.other?.material.map){
+t.dispose();
+this.pictures.delete(j);
+break;
+}
+}
+this.pictures.set(n,enamel(app,n));
+}
 return this.pictures.get(n);
 }
 
@@ -129,6 +176,7 @@ return!!apps.app&&!(this.featured&&tiles.length);
 }
 
 show(app,d){
+this.mount();
 const other=this.turned,
 from=this.a;
 
@@ -163,7 +211,7 @@ carry(p,much){
 const o=p.mesh,
 {pivot}=this;
 if(p.kind==='letters')pivot.copy(o.position);
-const a=this.a*much;
+const a=this.a*(this.turned?1:much);
 if(!a)return;
 const x=o.position.x-pivot.x,
 z=o.position.z-pivot.z+0.25;

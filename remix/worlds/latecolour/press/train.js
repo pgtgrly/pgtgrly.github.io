@@ -3,8 +3,7 @@
 import{ring,box,letter}from'./pen.js';
 import{passengers}from'./crew.js';
 import{TAU}from'/remix/parts/kit/shape.js';
-import{X}from'./town.js';
-import{N,I}from'./inks.js';
+import{X,N,I}from'./inks.js';
 
 export function railway({things,tall,words,p,plats,boards,sets,quad,pane,bricks}){
 
@@ -69,7 +68,7 @@ p.line(
 {z:0.12},
 );
 p.top(vy).fill(box(t2-26,-0.5,t2+37,6),I.lilac);
-const C=tall?[-4.85,9.7,12.3]:[-11,22,7.5],
+const C=tall?[-4.85,9.7,13.52]:[-11,22,7.5],
 train=things.add(t2,vy,0,{kind:'train',cap:1.6,soft:0.8}),
 cy=vy+1.15;
 sets.train=train;
@@ -178,10 +177,10 @@ em:tall?20.5:28.6,
 t:train,
 c:tall
 ?[
-[t2-4.45,y1-1.16,0.1],
-[t2+4.5,y1-1.16,0.1],
-[t2+4.5,cy+4.91,0.1],
-[t2-4.45,cy+4.91,0.1],
+[t2-4.45,y1-1.34,0.1],
+[t2+4.5,y1-1.34,0.1],
+[t2+4.5,cy+4.82,0.1],
+[t2-4.45,cy+4.82,0.1],
 ]
 :[
 [x0+0.7,y1-1.3,0.1],

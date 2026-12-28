@@ -47,6 +47,7 @@ export class Foundry{
 constructor(){
 this.lumps=new Map();
 this.waiting=[];
+this.next=[];
 try{
 this.worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
 this.worker.onmessage=({data})=>this.take(data);
@@ -57,17 +58,23 @@ this.alone();
 }
 
 alone(){
+this.worker?.terminate();
 this.worker=null;
+for(const go of this.waiting.splice(0))go();
 this.own=new Map([...this.lumps.values()].map((l)=>[l.id,new KINDS[l.spec.kind](l.spec)]));
 for(const l of this.lumps.values())l.busy=false;
 }
-cast(id,spec){
-const l=new Lump(id,spec);
-l.drop=()=>{
-this.lumps.delete(id);
-l.geo.dispose();
-this.worker?.postMessage({id,drop:true});
-};
+
+
+cast(id,spec,again=null){
+const l=again||new Lump(id,spec);
+if(again){
+this.lumps.delete(l.id);
+this.worker?.postMessage({id:l.id,drop:true});
+this.own?.delete(l.id);
+Object.assign(l,{id,spec,has:null,busy:false,wicks:[],level:null});
+l.geo.setDrawRange(0,0);
+}
 this.lumps.set(id,l);
 if(this.worker)this.worker.postMessage({id,kind:spec.kind,spec});
 else this.own.set(id,new KINDS[spec.kind](spec));
@@ -78,9 +85,14 @@ return l.on&&!l.busy&&(l.has===null?9:Math.abs(l.want-l.has))>SMALL;
 }
 
 step(many=4){
-const list=[...this.lumps.values()];
-let busy=list.filter((l)=>l.busy).length;
-const next=list.filter((l)=>this.stale(l));
+const{next}=this;
+next.length=0;
+let busy=0;
+for(const l of this.lumps.values()){
+if(l.busy)busy++;
+else if(this.stale(l))next.push(l);
+}
+if(busy>=many||!next.length)return;
 next.sort(
 (a,b)=>
 (b.has===null?9:Math.abs(b.want-b.has))-(a.has===null?9:Math.abs(a.want-a.has)),
@@ -98,14 +110,20 @@ break;
 }
 take(data){
 this.lumps.get(data.id)?.fill(data);
-if([...this.lumps.values()].some((l)=>l.busy))return;
+this.dirty=true;
+for(const l of this.lumps.values())if(l.busy)return;
 for(const go of this.waiting.splice(0))go();
 }
 get settled(){
-return![...this.lumps.values()].some((l)=>l.busy||this.stale(l));
+for(const l of this.lumps.values())if(l.busy||this.stale(l))return false;
+return true;
 }
 close(){
 this.worker?.terminate();
+this.own?.clear();
+this.lumps.clear();
+this.next.length=0;
+for(const go of this.waiting.splice(0))go();
 }
 
 async rest(){

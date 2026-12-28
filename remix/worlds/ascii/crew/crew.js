@@ -2,7 +2,7 @@
 
 
 import{clamp,mix}from'/remix/parts/kit/shape.js';
-import{cast,game,spelling}from'/remix/parts/words.js';
+import{cast,game,spelling}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
 import{INK}from'../inks.js';
 import{ROW,JETTY,ground}from'../place/ground.js';
@@ -196,7 +196,7 @@ follow(dt);
 ACTS[where](bot.group,dt);
 bot.tick(dt);
 dog.tick(dt);
-if(carried)carried.visible=!(w.hill.since<16)&&(apps.at===0||w.at[0]!==HILLTOP);
+if(carried)carried.visible=!(w.hill.since<16)&&apps.app===game;
 },
 draw(){
 const g=dog.group;

@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{output,rhythm}from'/remix/parts/sound/page.js';
 
 export function band(){
 let ac,
@@ -69,10 +70,10 @@ o.stop(next+long+0.02);
 }
 next+=long;
 }
-setTimeout(tune,120);
 };
+const music=rhythm(120,tune);
 const make=()=>{
-ac=new(window.AudioContext||window.webkitAudioContext)();
+ac=output();
 const c=ac.createDynamicsCompressor();
 out=ac.createGain();
 out.gain.value=0;
@@ -158,7 +159,8 @@ pipe.g.gain.setTargetAtTime(v,now(),0.25);
 toggle(){
 on=!on;
 if(!ac)make();
-ac.resume();
+music(on);
+if(on&&!document.hidden)ac.resume();
 out.gain.setTargetAtTime(on?0.5:0,now(),0.08);
 if(on){
 next=now()+0.1;

@@ -12,10 +12,19 @@ yard:()=>import('./yard.js').then((m)=>m.yard),
 crew:()=>import('./crew.js').then((m)=>m.crew),
 garage:()=>import('./garage.js').then((m)=>m.garage),
 };
-onmessage=async({data:{name,k,more}})=>{
+export async function makeSet({name,k,more}){
+const make=await SETS[name]();
 fine.k=k;
-const make=await SETS[name](),
-t=performance.now(),
-{move,...set}=pack(make(more));
-postMessage({name,set,took:performance.now()-t},move);
+const{move,...set}=pack(make(more));
+return{move,set};
+}
+if(typeof document==='undefined'){
+onmessage=async({data})=>{
+try{
+const{move,set}=await makeSet(data);
+postMessage({set},move);
+}catch(error){
+postMessage({error:error.message});
+}
 };
+}

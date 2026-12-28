@@ -2,7 +2,7 @@
 
 import{TAU,rng}from'/remix/parts/kit/shape.js';
 import{font}from'/remix/parts/faces.js';
-import{guest}from'/remix/parts/words.js';
+import{guest}from'/remix/parts/speller.js';
 const{sin,abs}=Math;
 
 const r=rng(77),

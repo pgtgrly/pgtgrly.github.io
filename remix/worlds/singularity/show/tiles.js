@@ -5,7 +5,7 @@ import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{KIND}from'../glsl/things.js';
 import{CELLS}from'../space/letters.js';
 import{arc,orbit,polar,sized}from'../space/sight.js';
-import{tiles}from'/remix/parts/words.js';
+import{tiles}from'/remix/parts/speller.js';
 
 export const TAKEN=19;
 const EACH=0.8;

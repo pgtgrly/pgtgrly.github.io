@@ -14,6 +14,9 @@ const HANGS={roots:[-1.3,1.2],creeper:[-0.9,0.9]};
 
 const made=new Map();
 
+
+export const newTown=()=>made.clear();
+
 export const thing=(recipe)=>{
 const key=recipe.length>1?JSON.stringify(recipe):recipe[0];
 if(!made.has(key))made.set(key,{key,recipe,...make(recipe)});

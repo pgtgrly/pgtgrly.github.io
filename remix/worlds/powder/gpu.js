@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{prepared}from'/remix/parts/linking.js';
 import{rng,clamp}from'/remix/parts/kit/shape.js';
 
 const WHOLE=`#version 300 es
@@ -43,14 +44,20 @@ this.#programs[name]=p;
 async ready(){
 const{gl}=this;
 const all=Object.entries(this.#programs);
-const par=gl.getExtension('KHR_parallel_shader_compile');
-while(par&&all.some(([,p])=>!gl.getProgramParameter(p,par.COMPLETION_STATUS_KHR)))
-await new Promise((done)=>setTimeout(done,25));
+await prepared(
+gl,
+all.map(([,p])=>p),
+);
 for(const[name,p]of all){
 if(!gl.getProgramParameter(p,gl.LINK_STATUS))
 throw new Error(
 `${name} ${p.parts.map((s)=>gl.getShaderInfoLog(s)).join(' ')} ${gl.getProgramInfoLog(p)}`,
 );
+for(const shader of p.parts){
+gl.detachShader(p,shader);
+gl.deleteShader(shader);
+}
+delete p.parts;
 p.at={};
 p.unit={};
 let units=0;

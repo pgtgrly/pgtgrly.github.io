@@ -40,7 +40,7 @@ best=p;
 if(best)return best;
 nearest=NEAR;
 for(const p of w.parts){
-if(p.glass||p.r>=3.2)continue;
+if(p.glass||!p.mesh.visible||p.r>=3.2)continue;
 const[px,py]=w.stage.onWindow(w.v.copy(p.c).applyMatrix4(p.mesh.matrixWorld)),
 d=Math.hypot(px-x,py-y);
 if(d<nearest){
@@ -58,7 +58,7 @@ p.poke();
 if(w.still)this.settle();
 return;
 }
-if(p===w.fuse.bomb){
+if(p===w.fuse.bomb&&!w.turntable.turned){
 if(w.at[0]===STUDIO&&w.at[2]<0.5&&!w.turntable.featured)return w.say('clink');
 w.fuse.light();
 if(w.at[0]===STUDIO&&w.at[2]<0.5){
@@ -81,8 +81,15 @@ const{w}=this,
 p=w.pick;
 if(!p)return;
 const[name,line]=
-p===w.fuse.bomb
-?['Not a watch part','It came with the watch. The fuse looks like the asterisk from a cron job.']
+w.turntable.turned&&p===w.fuse.bomb
+?['Winding wheel','A seat for the watchmaker, with holes to save weight.']
+:w.turntable.turned&&p.flips
+?['Enamel disc','The picture sits between two fine gold wires.']
+:p===w.fuse.bomb
+?[
+'Not a watch part',
+'It came with the watch. The fuse looks like the asterisk from a cron job.',
+]
 :(SAY[p.kind]??['A part','']);
 $('[data-name]').textContent=p.swap?`The letter ${NAME[this.letters.indexOf(p)]}`:name;
 $('[data-say]').textContent=
@@ -101,7 +108,9 @@ go(d){
 const{w}=this,
 i=w.pick?w.parts.indexOf(w.pick):0;
 w.picked=0;
-this.take(w.parts.at((i+d)%w.parts.length));
+const choose=(n)=>w.parts.at((i+n*d)%w.parts.length);
+const p=choose(1);
+this.take(p.kind==='fizz'&&!p.mesh.visible?choose(2):p);
 }
 listen(){
 const{w}=this;

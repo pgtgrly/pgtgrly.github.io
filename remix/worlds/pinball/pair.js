@@ -16,6 +16,7 @@ this.joy=[0,0];
 this.hop=[0,0,0];
 this.speed=[0,0,0];
 this.look=null;
+this.watching=this.welcome=0;
 this.pull=0;
 this.wave=0;
 this.guest={at:1,by:0};
@@ -43,7 +44,10 @@ tick(dt,{ball,stop,fuse,guest}){
 const t=(this.time+=dt);
 const{pose,joy,hop,speed}=this;
 
-const meet=(stop===4||stop===5)&&!fuse&&joy[0]<=0&&t%7<4.6;
+this.welcome=max(0,this.welcome-dt);
+this.watching=max(0,this.watching-dt);
+if(!this.watching)this.look=null;
+const meet=(stop===4||stop===5)&&!fuse&&joy[0]<=0&&(this.welcome||t%7<5.95);
 const see=this.look??(meet?VISITOR:ball);
 for(const i of[0,1,2]){
 if(i<2){
@@ -63,7 +67,8 @@ const part=clamp(goal*0.3+face,-0.7,0.7);
 who.turn=near(who.turn,part,3,dt);
 who.look=near(who.look,clamp(goal-who.turn,-1.05,1.05),7,dt);
 const far=hypot(see[0]-x,see[2]-z);
-who.nod=near(who.nod,clamp(atan2(HEAD-see[1],max(2,far))*0.7,-0.25,0.45),6,dt);
+const sway=who===pose.dog&&joy[1]<=0?0.04*sin(t*1.7):0;
+who.nod=near(who.nod,clamp(atan2(HEAD-see[1],max(2,far))*0.7+sway,-0.25,0.45),6,dt);
 };
 const{robot:r,dog:d}=pose;
 turn(r,stand[0],0.12);
@@ -75,7 +80,6 @@ this.wave=near(this.wave,stop===0||joy[0]>0?1:0,4,dt);
 this.pull=near(this.pull,fuse?1:0,12,dt);
 r.arm=0.15+this.wave*(0.55+0.35*sin(t*8))-this.pull*1.5;
 d.tail=(0.12+(joy[1]>0||stop===4?0.5:0.1))*sin(t*(joy[1]>0?24:9));
-d.nod+=joy[1]>0?0:0.04*sin(t*1.7);
 this.bob.forEach((b,i)=>{
 const who=[r,d][i];
 who.up=clamp(spring(b.y,0,5.2,0.86,dt),-0.13,0.3);

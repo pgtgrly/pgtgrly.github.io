@@ -59,6 +59,9 @@ px[i]=(255<<24)|(ch(16,b)<<16)|(ch(8,g)<<8)|ch(0,r);
 
 export function layers(stage){
 let sign=null;
+const woodcuts=new Map();
+const block=Object.assign(document.createElement('canvas'),{width:SIGN,height:SIGN});
+const ink=block.getContext('2d',{willReadFrequently:true});
 let g,out,tex,floor,inlay,ground,rows,scenery,wall,raster,tone,group,hue,shots,last,names;
 const models={robot:mesh(PARTS.robot,2),dog:mesh(PARTS.dog,2)};
 
@@ -149,7 +152,7 @@ if(Math.abs(z)>1.2)continue;
 for(let x=0;x<w;x++){
 const mx=from+x*step;
 if(Math.hypot(mx,z)<1.2)
-inlay.push({i:y*w+x,x,y,u:mx/1.72+0.5,v:z/1.72+0.5,wood:whole[y*w+x]});
+inlay.push({i:y*w+x,x,y,u:mx/2.09+0.5,v:z/2.09+0.5,wood:whole[y*w+x]});
 }
 }
 
@@ -206,12 +209,13 @@ return ground;
 
 const inlaid=(k,t)=>{
 if(!sign?.now||k<=0)return;
-const turn=clamp((t-sign.t)/0.7);
-const bits=turn<0.5?(sign.was??sign.now):sign.now;
-const coarse=Math.max(1-Math.abs(turn*2-1),1-k);
+const turn=clamp((t-sign.t)/0.37);
+const bits=sign.now;
+const coarse=Math.max(1-turn,1-k);
 const square=1+Math.floor(coarse*5)*3;
-const on=(u,v)=>{
 const at=(q)=>clamp(Math.floor((Math.floor((q*SIGN)/square)+0.5)*square),0,SIGN-1);
+const phase=(t*0.55)%1;
+const on=(u,v)=>{
 return u>0&&v>0&&u<1&&v<1&&bits[at(v)*SIGN+at(u)]>100;
 };
 for(const{i,x,y,u,v,wood}of inlay){
@@ -219,7 +223,19 @@ if(GRAIN[(y&3)*4+(x&3)]>k)continue;
 out[i]=wood;
 if(on(u,v)){
 const c=wood&255;
-out[i]=fifteen(0.62+c/520,0.54+c/520,0.3+c/640,x,y);
+
+const g=c/600;
+const strip=
+sign.mode==='orbit'
+?Math.hypot(u-0.5,v-0.5)*2
+:sign.mode==='attract'
+?Math.abs(u-0.5)*2
+:sign.mode==='pour'
+?v
+:u;
+const glint=Math.abs(strip-phase)<0.048?0.21:0;
+const[r,b,a]=sign.ink;
+out[i]=fifteen(r+g+glint,b+g+glint,a+g+glint,x,y);
 }else if(on(u,v-0.022))blend(out,i,0.6,0.55,0.6);
 }
 };
@@ -415,13 +431,20 @@ const setModel=mesh(set,1);
 
 return{
 
-sign(app,draw,t){
-const c=Object.assign(document.createElement('canvas'),{width:SIGN,height:SIGN});
-const x=c.getContext('2d',{willReadFrequently:true});
-draw(x,app,SIGN/2,SIGN/2,SIGN);
-const{data}=x.getImageData(0,0,SIGN,SIGN);
-const now=Uint8Array.from({length:SIGN*SIGN},(_,i)=>data[i*4+3]);
-sign={now,was:sign?.now,t:sign?t:t-9};
+sign(app,draw,t,held){
+if(!woodcuts.has(app)){
+ink.clearRect(0,0,SIGN,SIGN);
+draw(ink,app,SIGN/2,SIGN/2,SIGN);
+const data=ink.getImageData(0,0,SIGN,SIGN).data;
+const bits=new Uint8Array(SIGN*SIGN);
+for(let i=0;i<bits.length;i++)bits[i]=data[i*4+3];
+if(woodcuts.size>=8)woodcuts.delete(woodcuts.keys().next().value);
+woodcuts.set(app,bits);
+}
+const tint={orbit:[0.21,0.58,0.79],attract:[0.76,0.18,0.27],pour:[0.24,0.69,0.55]}[
+app.motion
+]??[0.75,0.58,0.2];
+sign={now:woodcuts.get(app),mode:app.motion,ink:tint,t:sign&&!held?t:t-1};
 },
 size(view){
 g=grid(view,per(view,5,3));

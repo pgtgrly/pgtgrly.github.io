@@ -10,6 +10,7 @@ look: {"name": "torch", "first_ink": "#fff", "title": "By torchlight", "says": "
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/torch/main.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -49,7 +50,7 @@ look: {"name": "torch", "first_ink": "#fff", "title": "By torchlight", "says": "
     {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
     <p>{{ game_line }}</p>
     <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
-    <p class="aside" data-featured>The black ball has a wick. <button class="wick" type="button">Light it</button></p>
+    {% if spell_now %}<p class="aside" data-speller>The black ball has a wick. <button class="wick" type="button">Light it</button></p>{% endif %}
   </div></section>
   <section class="stop" id="last" data-stop="last"><div class="words">
     <p class="aside look">This room was never finished. The stairs are on the left.</p>

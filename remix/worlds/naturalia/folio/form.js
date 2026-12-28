@@ -36,16 +36,37 @@ return(2*u3-3*u2+1)*v+(u3-2*u2+u)*m1+(3*u2-2*u3)*p2[k]+(u3-u2)*m2;
 
 const hex=(c)=>[1,3,5].map((i)=>parseInt(c.slice(i,i+2),16));
 
+
+
+
+function room(a,n,Type=a.constructor){
+if(n<=a.length&&a.constructor===Type)return a;
+const size=Math.max(n,Math.ceil(a.length*1.5));
+
+
+if(a.constructor===Type&&a.buffer.transfer){
+return new Type(a.buffer.transfer(size*Type.BYTES_PER_ELEMENT));
+}
+const out=new Type(size);
+out.set(a);
+a.buffer.transfer?.(0);
+return out;
+}
+
 export class Form{
 constructor(){
-this.spots=[];
-this.dyes=[];
-this.corners=[];
+this.spots=new Float32Array(0);
+this.dyes=new Uint8Array(0);
+this.corners=new Uint16Array(0);
+this.count=this.indices=0;
 this.joints=[];
 this.names={};
 }
-get count(){
-return this.dyes.length/8;
+
+
+release(){
+for(const a of[this.spots,this.dyes,this.corners])a.buffer.transfer?.(0);
+this.spots=this.dyes=this.corners=null;
 }
 joint(name,at,from){
 const k=this.joints.length;
@@ -84,6 +105,19 @@ grows=0,
 along=0,
 }){
 const start=this.count;
+let p=start*FLOATS,
+hue=start*8,
+k=this.indices;
+this.count+=(us+1)*(vs+1);
+this.indices+=6*us*vs;
+const spots=(this.spots=room(this.spots,this.count*FLOATS));
+const dyes=(this.dyes=room(this.dyes,this.count*8));
+
+const corners=(this.corners=room(
+this.corners,
+this.indices,
+this.count<=65535?Uint16Array:Uint32Array,
+));
 const call=(f,u,v)=>(typeof f==='function'?f(u,v):f);
 const places=[];
 for(let j=0;j<=vs;j++)for(let i=0;i<=us;i++)places.push(at(i/us,j/vs));
@@ -105,33 +139,43 @@ if(dot(n,n)<1e-16)n=[0,0,1];
 n=norm(flip?times(n,-1):n);
 const[a,b]=skinAt?skinAt(u,v):[u*TURN,v*TURN];
 const way=call(run,u,v)??[0,1,0.5,1];
-this.spots.push(
-...place(i,j),
-...n,
-call(joint,u,v),
-a,
-b,
-...way,
-call(grows,u,v),
-call(along,u,v),
-);
+const xyz=place(i,j);
+spots[p++]=xyz[0];
+spots[p++]=xyz[1];
+spots[p++]=xyz[2];
+spots[p++]=n[0];
+spots[p++]=n[1];
+spots[p++]=n[2];
+spots[p++]=call(joint,u,v);
+spots[p++]=a;
+spots[p++]=b;
+spots[p++]=way[0];
+spots[p++]=way[1];
+spots[p++]=way[2];
+spots[p++]=way[3];
+spots[p++]=call(grows,u,v);
+spots[p++]=call(along,u,v);
 const c=call(dye,u,v);
 const rgb=typeof c==='string'?hex(c):c;
-this.dyes.push(
-...rgb.slice(0,3),
-clamp(call(gloss,u,v))*255,
-clamp(call(tone,u,v)/2)*255,
-call(kind,u,v)*16,
-clamp(call(open,u,v)/2)*255,
-clamp(call(deep,u,v))*255,
-);
+dyes[hue++]=rgb[0];
+dyes[hue++]=rgb[1];
+dyes[hue++]=rgb[2];
+dyes[hue++]=clamp(call(gloss,u,v))*255;
+dyes[hue++]=clamp(call(tone,u,v)/2)*255;
+dyes[hue++]=call(kind,u,v)*16;
+dyes[hue++]=clamp(call(open,u,v)/2)*255;
+dyes[hue++]=clamp(call(deep,u,v))*255;
 }
 for(let j=0;j<vs;j++)
 for(let i=0;i<us;i++){
 const a=start+j*(us+1)+i;
 const[b,c,d]=[a+1,a+us+1,a+us+2];
-if(flip)this.corners.push(a,c,b,b,c,d);
-else this.corners.push(a,b,c,b,d,c);
+corners[k++]=a;
+corners[k++]=flip?c:b;
+corners[k++]=flip?b:c;
+corners[k++]=b;
+corners[k++]=flip?c:d;
+corners[k++]=flip?d:c;
 }
 return this;
 }

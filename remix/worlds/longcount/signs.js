@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import words,{after}from'/remix/parts/words.js';
+import words,{after}from'/remix/parts/speller.js';
 
 
 

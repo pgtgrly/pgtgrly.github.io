@@ -161,10 +161,18 @@ el.style.cssText=`left:${x*cw}px;top:${y*rh}px;width:${n*cw+1}px;height:${rows*r
 
 
 if(this.grid.tall&&el.matches('a,button')){
-const spare=Math.max(0,47-rows*rh)/2;
+const spare=Math.max(0,47-rows*rh);
+const above=el.matches('.studio .app a')?spare:spare/2;
+el.style.top=y*rh-above+'px';
+el.style.height=rows*rh+spare+'px';
+el.style.paddingBlock=above+'px '+(spare-above)+'px';
+}else if(el.matches('.studio a,.studio button')&&matchMedia('(pointer: coarse)').matches){
+
+
+const spare=Math.max(0,52-rows*rh);
 el.style.top=y*rh-spare+'px';
-el.style.height=rows*rh+spare*2+'px';
-el.style.paddingBlock=spare+'px';
+el.style.height=rows*rh+spare+'px';
+el.style.paddingTop=spare+'px';
 }
 const safe=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 el.innerHTML=said.map(safe).join('<br>');
@@ -215,7 +223,7 @@ this.box(box,(x,y,n)=>(this.calm[n]=0));
 }
 
 
-hang(figure,i,x0,y0,{wave=false,ground=this.ground}={}){
+hang(figure,i,x0,y0,{wave=false,ground=this.ground,interval=0.022,direct=false}={}){
 const{cards}=this.wall;
 this.box({x:x0,y:y0,w:figure.w,h:figure.h},(x,y,n)=>{
 const[a,b]=[x-x0,y-y0];
@@ -226,12 +234,17 @@ this.f[n]=f;
 this.r[n]=figure.rise(i,a,b);
 this.calm[n]=0;
 if(!this.here)return;
-const later=wave?(a+(figure.h-b)*0.6)*0.022:(a*0.4+b)*0.006;
+const later=wave?(a+(figure.h-b)*0.6)*interval:(a*0.4+b)*0.006;
 cards.to[n]=this.r[n];
 if(same&&cards.want[n]===f)return;
 cards.want[n]=f;
 cards.due[n]=cards.time+later+Math.random()*0.05;
-if(wave)cards.spin[n]=1;
+
+
+if(direct){
+cards.quick[n]=1;
+cards.spin[n]=0;
+}else if(wave)cards.spin[n]=1;
 });
 }
 }

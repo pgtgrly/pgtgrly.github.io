@@ -5,7 +5,7 @@ import{LEVELS}from'./sizes.js';
 
 const{ceil,max,min,sqrt}=Math,
 MARGIN=70,
-MOST=3.2e6;
+MOST=1.65e6;
 export class Sleeve{
 constructor(m){
 this.m=m;
@@ -14,19 +14,28 @@ this.p=m.make(SLEEVE,undefined,'sleeve');
 this.canvas=Object.assign(document.createElement('canvas'),{className:'card',ariaHidden:'true'});
 this.at='';
 }
+cancel(){
+if(!this.ticket)return;
+const{frame,done}=this.ticket;
+cancelAnimationFrame(frame);
+this.ticket=null;
+this.at='';
+done?.();
+}
 
-lay(pictures,rows){
+async lay(pictures,rows){
 const{m,box,canvas}=this,
 {gl}=m,
 [w,h]=[box.offsetWidth,box.offsetHeight],
 [W,H]=[w+MARGIN*2,h+MARGIN*2],
-d=min(devicePixelRatio||1,2,sqrt(MOST/(W*H))),
+d=min(devicePixelRatio||1,2,sqrt((m.weak?580000:MOST)/(W*H))),
 size=`${w} ${h} ${d}`;
-if(!w||!this.p.u||size===this.at)return;
+if(!w||!this.p.u||size===this.at||document.hidden)return;
+this.cancel();
 this.at=size;
+const ticket=(this.ticket={});
 const[x,y]=[ceil(W*d),ceil(H*d)],
 into=m.target(m.tex(x,y,gl.RGBA8)),
-data=new ImageData(x,y),
 small=w<700,
 mm=(small?1.9:max(3,w/380))*d,
 edge=box.getBoundingClientRect(),
@@ -55,17 +64,46 @@ uEye:[0,0,400],
 uWords:pictures.uWords,
 });
 m.tri();
-gl.readPixels(0,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,data.data);
-m.kill(into);
 
-const row=x*4,
-px=data.data,
-keep=new Uint8ClampedArray(row);
-for(let a=0,b=y-1;a<b;a++,b--){
-keep.set(px.subarray(a*row,(a+1)*row));
-px.copyWithin(a*row,b*row,(b+1)*row);
-px.set(keep,b*row);
+
+const pixels=gl.createBuffer();
+gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pixels);
+gl.bufferData(gl.PIXEL_PACK_BUFFER,x*y*4,gl.STREAM_READ);
+gl.readPixels(0,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,0);
+gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+gl.flush();
+m.kill(into);
+let data;
+try{
+if(fence){
+while(ticket===this.ticket){
+await new Promise((done)=>{
+ticket.done=done;
+ticket.frame=requestAnimationFrame(done);
+});
+if(ticket!==this.ticket||document.hidden)return;
+const status=gl.clientWaitSync(fence,0,0);
+if(status===gl.WAIT_FAILED||gl.isContextLost())return;
+if(status!==gl.TIMEOUT_EXPIRED)break;
 }
+}
+if(ticket!==this.ticket)return;
+data=new ImageData(x,y);
+gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pixels);
+gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,data.data);
+}finally{
+gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+if(fence)gl.deleteSync(fence);
+gl.deleteBuffer(pixels);
+if(ticket===this.ticket){
+this.ticket=null;
+if(!data)this.at='';
+}
+}
+
+
+canvas.style.transform='scaleY(-1)';
 Object.assign(canvas,{width:x,height:y});
 canvas.getContext('2d').putImageData(data,0,0);
 if(!canvas.isConnected)box.prepend(canvas);

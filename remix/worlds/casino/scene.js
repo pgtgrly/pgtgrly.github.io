@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{effectsButton}from'/remix/parts/sound/button.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{dwell}from'/remix/parts/dwell.js';
 import{start}from'/remix/parts/kit/world.js';
@@ -561,19 +562,11 @@ b.setAttribute('aria-pressed',!!over.to);
 document.documentElement.classList.toggle('over',!!over.to);
 });
 addEventListener('pagehide',()=>w.play.remember());
-{
-const b=$('[data-sound]');
-let set=null;
-if(b){
-b.hidden=!(window.AudioContext||window.webkitAudioContext);
-b.addEventListener('click',async()=>{
-const on=b.getAttribute('aria-pressed')!=='true';
-b.setAttribute('aria-pressed',on);
-set||=(await import('./clatter.js')).clatter(w);
-set(on);
-});
-}
-}
+effectsButton(
+$('[data-sound]'),
+()=>import('./clatter.js'),
+({clatter})=>clatter(w),
+);
 
 {
 let t=0;

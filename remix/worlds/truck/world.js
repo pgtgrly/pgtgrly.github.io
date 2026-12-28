@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{surface}from'/remix/parts/surface.js';
 import{bookmark}from'/remix/parts/reader.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{Look}from'/remix/parts/kit/look.js';
@@ -14,6 +15,7 @@ import{crops}from'./land/crops.js';
 import{ground}from'./land/ground.js';
 import{props}from'./land/props.js';
 import{loads}from'./loads.js';
+import{sizeBoards}from'./paint/board.js';
 import{loop}from'./loop.js';
 import{noise}from'./noise.js';
 import{$,canvas,KINDS,PIN,POSTS,root,still,STUDIO}from'./page.js';
@@ -28,12 +30,24 @@ import{measure,shapes,software}from'./view/size.js';
 import{windscreen}from'./view/windscreen.js';
 
 export async function open(fail){
-if(!document.createElement('canvas').getContext('webgl2'))throw new Error('no WebGL 2');
+if(!(await surface(canvas,{depth:true,colour:'half'})))throw new Error('no WebGL 2');
 await loaded;
 const look=new Look(canvas,{still});
-const soft=software(look.r)&&!PIN&&!still;
-if(soft)look.scale=0.5;
+const soft=software(look.r)&&!PIN;
+const shortSide=Math.min(innerWidth,innerHeight);
+sizeBoards(shortSide);
+if(shortSide<610&&devicePixelRatio>1.3)look.samples=2;
+if(soft){
+
+
+look.scale=still?0.94:0.5;
+if(still)look.pixels=640000;
+look.samples=0;
+}
+const rideLife=new AbortController();
+const{signal}=rideLife;
 const w={
+signal,
 ...stateOf(),
 ...shapes(soft),
 look,
@@ -70,6 +84,7 @@ const crew=makeCrew(w);
 const text=loads(w);
 function told(i){
 trucks.studio?.odd.stop();
+if(i!==STUDIO)trucks.studio?.gate?.rest();
 crew.met();
 sound.at(i);
 root.dataset.truck=KINDS[i];
@@ -85,6 +100,11 @@ w.trucks=trucks.get;
 const parts={trucks,drive,eye,light,screen,cab,folk,air,flowers,crew,text,sound};
 const{step,draw,run}=frame(w,parts);
 
+let queued=0;
+function refresh(){
+cancelAnimationFrame(queued);
+queued=requestAnimationFrame(draw);
+}
 
 function honk(){
 w.hoot=0.8;
@@ -98,21 +118,47 @@ crew.bang();
 sound.bang();
 }
 }
-if(still)draw();
+if(still)refresh();
 }
 function tap(x,y){
 const who=crew.tap(x,y);
 if(!who)return honk();
 sound.met(who);
-if(still)draw();
+if(still)refresh();
 }
 w.blink=-9;
-apps.on(({app})=>{
+const unlisten=apps.onFrame(({app})=>{
 trucks.studio?.letters.show(app);
 crew.show();
 if(w.i===STUDIO)sound.plank();
-if(still)requestAnimationFrame(draw);
+if(still)refresh();
 });
+
+
+
+
+let later;
+function close(){
+if(signal.aborted)return;
+rideLife.abort();
+cancelAnimationFrame(queued);
+clearTimeout(later);
+unlisten();
+sound.stop();
+trucks.scrap();
+look.r.dispose();
+}
+canvas.addEventListener(
+'webglcontextlost',
+()=>{
+try{
+close();
+}finally{
+fail('the graphics card let go');
+}
+},
+{signal},
+);
 
 
 trucks.get(0);
@@ -121,6 +167,7 @@ if(look.r.getContext().getExtension('KHR_parallel_shader_compile')){
 look.size(2,2,1);
 await look.warm(w.scene,w.cam);
 }
+if(signal.aborted)throw new Error('lost the graphics card while getting ready');
 const restoreReading=bookmark('.load');
 root.classList.add('driving');
 $('.dash').hidden=$('.tools').hidden=false;
@@ -135,8 +182,9 @@ park(i);
 });
 drive.start(start);
 hands(w,drive,{tap,draw});
-canvas.addEventListener('webglcontextlost',()=>fail('the graphics card let go'));
-addEventListener('resize',()=>{
+addEventListener(
+'resize',
+()=>{
 if(!innerWidth||!innerHeight)return;
 const now=shapes(soft);
 if(now.tall!==w.tall){
@@ -149,7 +197,9 @@ measure(w);
 park(w.i);
 text.again();
 draw();
-});
+},
+{signal},
+);
 return{
 w,
 drive,
@@ -158,8 +208,8 @@ run,
 go(){
 if(still)return run(6);
 run(2);
-loop(look,{step,draw,resize:()=>measure(w)});
-setTimeout(trucks.rest,2500);
+loop(look,{step,draw,signal,resize:()=>measure(w)});
+later=setTimeout(trucks.rest,2500);
 },
 };
 }

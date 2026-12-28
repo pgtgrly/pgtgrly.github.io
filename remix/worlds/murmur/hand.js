@@ -30,7 +30,7 @@ const who=pair.under(x,y);
 if(who)return who;
 const near=Math.hypot(x-view.sun[0],y-view.sun[1])<Math.max(34,view.sun[2]*1.15);
 if(!near)return null;
-if(u>1.7&&u<2.3)return studio.featured?'fuse':null;
+if(u>1.7&&u<2.3)return studio.app?'fuse':null;
 if(u>CAUGHT&&u<3.4)return'sun';
 return u>3.6&&u<4.4?'moon':null;
 }

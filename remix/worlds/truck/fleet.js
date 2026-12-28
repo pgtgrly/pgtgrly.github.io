@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{apps}from'/remix/parts/apps.js';
+import{whenIdle}from'/remix/parts/visible.js';
 import{KINDS,POSTS,still,STUDIO}from'./page.js';
 import{Letters}from'./studio/letters.js';
 import{odd}from'./studio/odd.js';
@@ -8,7 +9,8 @@ import{ride}from'./studio/ride.js';
 import{tanker}from'./studio/tanker.js';
 import{Tailgate}from'./studio/tailgate.js';
 import{eyelids}from'./trucks/eyelids.js';
-import{truck}from'./trucks/truck.js';
+import{shared,truck}from'./trucks/truck.js';
+import{PAINT_LIMIT}from'./trucks/materials.js';
 
 
 function studio(w,flowers){
@@ -16,9 +18,9 @@ const{WD,HT,PX,tall}=w;
 const g=tanker(WD,HT*(tall?1.02:1.12),PX);
 const{planks,bh}=g.userData;
 const letters=new Letters(g,{
-wide:WD*0.66,
+wide:WD*(tall?0.535:0.66),
 most:WD*(tall?0.172:0.128),
-aside:-0.075*WD,
+aside:-(tall?0.018:0.075)*WD,
 list:apps.list,
 app:apps.app,
 });
@@ -47,13 +49,27 @@ return made[i];
 },
 
 scrap(){
+all.studio?.words?.dispose();
+all.studio?.letters.dispose();
+
+const seen=shared();
 for(const g of Object.values(made)){
 g.removeFromParent();
 g.traverse((o)=>{
-o.geometry?.dispose();
+if(o.isInstancedMesh)o.dispose();
+if(o.geometry&&!seen.has(o.geometry)){
+seen.add(o.geometry);
+o.geometry.dispose();
+}
 for(const m of[o.material].flat()){
-m?.map?.dispose();
-m?.dispose();
+if(!m||seen.has(m))continue;
+seen.add(m);
+for(const t of[m.map,m.roughnessMap,m.metalnessMap,m.bumpMap,m.emissiveMap]){
+if(!t||seen.has(t))continue;
+seen.add(t);
+t.dispose();
+}
+m.dispose();
 }
 });
 }
@@ -62,10 +78,20 @@ all.studio=all.lids=null;
 },
 
 rest(i=1){
-if(i<KINDS.length){
-all.get(i,false);
-setTimeout(all.rest,500,i+1);
-}else apps.list.forEach((_,k)=>setTimeout(()=>all.studio.gate?.ready(k),300*k));
+const k=i-KINDS.length;
+if(w.signal.aborted||k>=Math.min(apps.list.length,PAINT_LIMIT))return;
+whenIdle(
+()=>{
+if(w.signal.aborted)return;
+if(k<0)all.get(i,false);
+else{
+all.studio?.gate?.ready(k);
+all.studio?.letters.ready(k);
+}
+all.rest(i+1);
+},
+{timeout:900,fallback:80},
+);
 },
 };
 return all;

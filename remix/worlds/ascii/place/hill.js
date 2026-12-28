@@ -78,8 +78,10 @@ return g;
 
 export function mark(material,pages,app){
 const m=new Mould();
-const page=pages.room?pages.add(`${app.name} ${app.line??''} `.repeat(4)):PAGE.about;
-const ink=COATS[Math.max(0,list.indexOf(app))%COATS.length];
+const page=pages.studio[list.indexOf(app)]??PAGE.about;
+const ink=
+{attract:INK.red,orbit:INK.sea,pour:INK.teal}[app.motion]??
+COATS[Math.max(0,list.indexOf(app))%COATS.length];
 const big=loops(app,1.5).map((loop)=>loop.map(([x,y])=>[x*MARK,y*MARK]));
 for(const piece of pieces(big))
 solid(

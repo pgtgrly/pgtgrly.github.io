@@ -55,7 +55,15 @@ Math.round(mix(v,q[i],t))
 );
 };
 
+
+
+let density=1;
+export function sizeBoards(shortSide){
+density=clamp(shortSide/610,0.72,1);
+}
+
 export function board(w,h,px,base=RED,seed=1){
+if(density<1&&px>256)px=Math.max(256,Math.min(1248,2*Math.ceil(density*px*0.5)));
 const a=document.createElement('canvas'),
 b=document.createElement('canvas'),
 k=px/w;

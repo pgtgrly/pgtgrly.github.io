@@ -124,7 +124,15 @@ Math.max(b[3],c.y+c.r*1.3),
 );
 }
 set(i,wind,dx=0,dy=0,dz=0,spin=0,open=0,out=0){
-this.now.set([wind,dx,dy,dz,spin,open,out],i*NOW*4);
+const k=i*NOW*4,
+a=this.now;
+a[k]=wind;
+a[k+1]=dx;
+a[k+2]=dy;
+a[k+3]=dz;
+a[k+4]=spin;
+a[k+5]=open;
+a[k+6]=out;
 }
 
 dye(i,a,b=a){

@@ -28,6 +28,7 @@ end:0,
 warm:1,
 big:0,
 up:0,
+studio:0,
 };
 export const STATE=[
 Z0,
@@ -59,6 +60,7 @@ sea:0.0,
 {
 ...Z0,
 s:0.5,
+studio:1,
 ink:0.45,
 breath:0.045,
 swim:0.015,

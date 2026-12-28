@@ -205,7 +205,8 @@ stride:this.stride,
 draw(s){
 const{board}=this;
 const{gl}=board;
-const list=[];
+const list=(this.list??=[]);
+list.length=0;
 this.#wheel(list);
 this.#dog(list);
 this.#robot(list,s.eye);
@@ -213,7 +214,12 @@ const at=board.use(board.programs.crew,s);
 gl.uniform4f(at.uDeck,this.x,this.deck,this.z,this.r);
 gl.bindVertexArray(this.array);
 gl.bindBuffer(gl.ARRAY_BUFFER,this.parts);
-gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(list),gl.DYNAMIC_DRAW);
+if(!this.values||this.values.length<list.length){
+this.values=new Float32Array(2**Math.ceil(Math.log2(list.length)));
+gl.bufferData(gl.ARRAY_BUFFER,this.values.byteLength,gl.DYNAMIC_DRAW);
+}
+this.values.set(list);
+gl.bufferSubData(gl.ARRAY_BUFFER,0,this.values,0,list.length);
 gl.disable(gl.CULL_FACE);
 gl.drawArraysInstanced(gl.TRIANGLES,0,this.corners,list.length/SIZE);
 }

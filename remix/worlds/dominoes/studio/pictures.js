@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{INK,BIG,sheet,read}from'../course/ink.js';
-import{spelling,guest}from'/remix/parts/words.js';
+import{INK,BIG,sheet,near}from'../course/ink.js';
+import{spelling}from'/remix/parts/words.js';
 import{draw}from'/remix/parts/marks.js';
 
 const SQUAT=1.32;
@@ -104,14 +104,55 @@ c.restore();
 rim(c,W,H,loud?'red':'green');
 }
 function mark(c,W,H,app,i,late){
-const ground=GROUNDS[(i+1+(late?2:0))%GROUNDS.length];
-rays(c,W,H,ground,18+i*4,i);
+const role=app.motion,
+ground=
+{
+attract:late?['pink','ivory','red']:['yellow','orange','red'],
+orbit:late?['red','dark','yellow']:['navy','blue','white'],
+pour:late?['ivory','pale','green']:['navy','blue','mint'],
+}[role]||GROUNDS[(i+1+(late?2:0))%GROUNDS.length];
+rays(c,W,H,ground,role==='orbit'?12:16,i+(late?1:0));
+c.save();
+c.translate(W/2,H/2);
+if(role==='orbit'){
+c.rotate(-0.38);
+c.strokeStyle=INK.yellow;
+c.lineWidth=BIG*1.26;
+c.beginPath();
+c.ellipse(0,0,W*0.47,H*0.26,0,0,Math.PI*2);
+c.stroke();
+for(let k=0;k<8;k++){
+const a=(k*Math.PI)/4;
+c.fillStyle=INK[k%2?'orange':'yellow'];
+c.beginPath();
+c.arc(W*0.47*Math.cos(a),H*0.26*Math.sin(a),BIG*(k%2?1.2:2.5),0,Math.PI*2);
+c.fill();
+}
+}else if(role==='attract'||role==='pour'){
+for(const side of[-1,1])
+for(let k=0;k<11;k++){
+const x=side*(0.298+0.12*(0.5+0.5*Math.sin(k*8.31)))*W,
+y=H*(k/11-0.5);
+c.save();
+c.translate(x,y);
+c.fillStyle=INK[role==='pour'?'white':k%2?'dark':'navy'];
+c.rotate(role==='pour'?0.14*side:side*(0.45+k*0.22));
+round(c,-BIG*0.68,0,BIG*1.36,BIG*(role==='pour'?3.9:2.75),BIG*0.68);
+c.restore();
+}
+}
+c.restore();
 const s=H*0.78;
 c.save();
 c.translate(W/2,H/2);
 c.scale(1,SQUAT);
 c.fillStyle=INK[ground[0]==='navy'?'black':'navy'];
 for(let k=5;k>0;k--)draw(c,app,k*BIG*0.28,k*BIG*0.45,s*0.92);
+c.fillStyle=INK.white;
+for(const k of[-1,1]){
+draw(c,app,k*BIG*1.45,0,s*0.92);
+draw(c,app,0,k*BIG*0.88,s*0.92);
+}
 c.fillStyle=INK[ground[2]];
 draw(c,app,0,0,s*0.92);
 c.restore();
@@ -119,13 +160,50 @@ rim(c,W,H,ground[2]);
 }
 
 
+function doubles(c,W,H,late){
+rays(c,W,H,late?['yellow','orange']:['navy','blue'],13,0.25);
+for(const side of[-1,1]){
+c.save();
+c.translate(W*0.5+side*H*0.224,H*0.5);
+c.scale(H*0.165,H*0.165*SQUAT);
+c.rotate(side*(late?-0.26:0.24));
+c.fillStyle=INK.black;
+round(c,-1.12,-1.85,2.28,4.28,0.43);
+c.fillStyle=INK[side<0?'red':'white'];
+round(c,-1,-2,2,4,0.34);
+c.fillStyle=INK[side<0?'white':'navy'];
+c.fillRect(-0.93,-0.067,1.86,0.134);
+for(const half of[-1,1]){
+for(let j=-1;j<=1;j++)
+for(let i=-1;i<=1;i++){
+if(side<0?i!==j:!(i&&j)&&!(late&&i===0&&j===0))continue;
+c.beginPath();
+c.arc(i*0.5,j*0.51+half,0.234,0,Math.PI*2);
+c.fill();
+}
+}
+c.restore();
+}
+rim(c,W,H,late?'red':'yellow');
+}
+
+
 export function picture(app,i,late,cols,rows,font){
 const c=sheet(cols*BIG,rows*BIG);
 const[W,H]=[cols*BIG,rows*BIG];
 const{before,after}=spelling(app);
-if(before&&!late)word(c,W,H,before,0,font,false);
+if(!app)doubles(c,W,H,late);
+else if(before&&!late)word(c,W,H,before,0,font,false);
 else if(after)word(c,W,H,after,after.length-before.length,font,true);
 else mark(c,W,H,app,i,late);
-if(before&&i===0&&guest==='fizz')penguin(c,W-H*0.17,H*0.76,H*0.12);
-return read(c);
+if(before&&app.guest==='fizz')penguin(c,W-H*0.17,H*0.76,H*0.12);
+
+
+c.imageSmoothingQuality='medium';
+c.drawImage(c.canvas,0,0,W,H,0,0,cols,rows);
+const{data}=c.getImageData(0,0,cols,rows);
+const plate=new Uint8Array(cols*rows);
+for(let n=0;n<plate.length;n++)plate[n]=near(data[n*4],data[n*4+1],data[n*4+2]);
+c.canvas.width=c.canvas.height=1;
+return plate;
 }

@@ -3,7 +3,7 @@
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{still,small}from'../page.js';
 import{NEVER}from'../mould/grid.js';
-import{after}from'/remix/parts/words.js';
+import{after}from'/remix/parts/speller.js';
 import{plate}from'./plate.js';
 import{cells,since,WAVE}from'./comb.js';
 import{dog}from'./dog.js';

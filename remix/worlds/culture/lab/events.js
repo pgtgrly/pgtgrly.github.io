@@ -1,13 +1,28 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{apps}from'/remix/parts/apps.js';
+import{dots}from'/remix/parts/marks.js';
 import{rng,smooth,TAU}from'/remix/parts/kit/shape.js';
 import{V}from'/remix/parts/kit/geo.js';
 import{Sparks}from'/remix/parts/kit/nature.js';
 import{LAMP}from'./skin.js';
 import{TOP}from'./bench.js';
 import{word,strays}from'./plant.js';
-import{before,after,tiles}from'/remix/parts/words.js';
+import{speller,before,after,tiles}from'/remix/parts/speller.js';
+
+
+const sample={
+motion:'pour',
+mark:
+'M45 6Q67 3 69 23Q88 16 94 37Q99 50 84 60Q93 79 74 88Q65 94 52 85Q37 101 21 86Q11 78 16 63Q-2 55 6 37Q12 21 29 24Q27 9 45 6Z'+
+'M36 48A14 14 0 1 0 64 48A14 14 0 1 0 36 48Z'+
+'M42 22A6 6 0 1 0 54 22A6 6 0 1 0 42 22Z'+
+'M17 43A5 5 0 1 0 27 43A5 5 0 1 0 17 43Z'+
+'M25 71A7 7 0 1 0 39 71A7 7 0 1 0 25 71Z'+
+'M62 70A6 6 0 1 0 74 70A6 6 0 1 0 62 70Z'+
+'M69 42A6 6 0 1 0 81 42A6 6 0 1 0 69 42Z',
+};
 
 const KINDS=[
 ['mat','violet'],
@@ -33,7 +48,50 @@ this.pal.rotation.y=this.face;
 this.hop=0;
 this.sp=new Sparks(w,900,{gravity:-7,drag:1.1,stretch:0.05});
 w.bench.g.add(this.sp.mesh);
-this.lawn(true);
+this.action=document.querySelector('[data-light]');
+this.change();
+apps.onFrame(()=>this.change(true));
+}
+change(wake=false){
+const{w,c}=this;
+this.t=this.last=-1;
+this.wait=false;
+this.done=false;
+this.hop=wake?0.95:0;
+this.stroke=0;
+this.until=0;
+this.flip=0;
+this.bomb.g.visible=false;
+this.bomb.g.scale.setScalar(this.bomb.r);
+this.sp.mesh.visible=false;
+this.app=!apps.app?sample:apps.app===speller?null:apps.app;
+c.clean();
+if(this.app){
+this.seeds=dots(this.app,88);
+this.plant();
+}else{
+this.sp.mesh.visible=true;
+this.lawn(!wake||w.still);
+}
+if(this.action)this.action.textContent=this.app?'Change the dye':'Light the fuse';
+if(wake&&w.still)w.run(1);
+}
+plant(){
+this.c.stencil(this.app,this.flip);
+this.until=this.w.t+1.5;
+this.hop=1;
+this.w.noise?.grow(this.flip?[9,7,5]:[0,4,7]);
+}
+bloom(dt){
+const{w,c}=this;
+c.u.uWave.value.setY(w.still?0:w.t).setZ(smooth(0,1,this.until-w.t));
+if(w.t>this.stroke&&this.seeds.length){
+this.stroke=w.t+0.43;
+const[x,y]=this.seeds[Math.floor(w.rand()*this.seeds.length)];
+c.poke(x*7.1,y*7.1,0.25);
+}
+c.fresh=true;
+this.pals(dt);
 }
 lawn(now){
 const{c}=this;
@@ -45,6 +103,12 @@ this.bomb.g.visible=true;
 if(now)c.step(this.w.pre0);
 }
 light(){
+if(this.app){
+this.flip^=1;
+this.plant();
+if(this.w.still)this.w.run(1);
+return;
+}
 if(this.t>=0&&this.t<9)return;
 if(this.done){
 this.lawn();
@@ -54,6 +118,7 @@ this.w.noise?.fuse(Math.max(0,-this.t));
 this.wait=true;
 }
 update(dt){
+if(this.app)return this.bloom(dt);
 const{w,c,bomb:b,x}=this,
 e=V(b.end.x,b.end.y,b.end.z).applyMatrix4(b.g.matrixWorld),
 B=c.u.uBlast.value;
@@ -133,6 +198,10 @@ if(after)w.say?.(`${before} grew back first. Then the gold ones made it ${after}
 });
 this.last=t;
 if(t>14)this.t=-1;
+this.pals(dt);
+}
+pals(dt){
+const{w}=this;
 this.hop=Math.max(0,this.hop-dt*0.8);
 this.crew.tick(dt,this.hop);
 this.pal.position.y=Math.abs(Math.sin(w.t*7))*this.hop*0.8;

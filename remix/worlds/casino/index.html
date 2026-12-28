@@ -11,6 +11,7 @@ look: {"name": "casino", "first_ink": "#fff", "title": "Casino", "says": "One lo
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('slow')},1500)</script>
 <link rel="modulepreload" href="/remix/worlds/casino/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -28,10 +29,10 @@ look: {"name": "casino", "first_ink": "#fff", "title": "Casino", "says": "One lo
   <div class="print" data-print="bio"><p class="big">{{ t.bio }}</p><p class="moves hint aside">Tap a chip to send it flying. Scroll for the next deal.</p></div>
 </header>
 <main>
-  <section class="stop" data-stop="studio" id="studio" aria-labelledby="h-studio"><div class="print" data-print="studio"><h2 id="h-studio">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse>Light the fuse</button></p>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+  <section class="stop" data-stop="studio" id="studio" aria-labelledby="h-studio"><div class="print" data-print="studio"><h2 id="h-studio">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse>Light the fuse</button></p>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="foil" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="foil-{{ forloop.index }}" x1="0" y1="0" x2="15%" y2="100%"><stop offset="0%" stop-color="#fee79a"/><stop offset="50%" stop-color="#d79c4c"/><stop offset="100%" stop-color="#ffe798"/></linearGradient></defs><path d="{{ game.mark | escape }}" fill="url(#foil-{{ forloop.index }})" stroke="#ffebc4" stroke-width="2"/><path d="M95 -2q0 9 9 9q-9 0 -9 9q0 -9 -9 -9q9 0 9 -9Z" fill="#ffe9ca"/><path d="M3 78q0 6 6 6q-6 0 -6 6q0 -6 -6 -6q6 0 6 -6Z" fill="#efb963"/></svg>{% endif %}{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p class="moves" data-featured><button type="button" data-take>Take {{ game_now }}</button> <button type="button" data-wait>Wait</button></p>{% endif %}</div></section>
+      {% if speller %}<p class="moves" data-speller><button type="button" data-take>Take {{ spell_now }}</button> <button type="button" data-wait>Wait</button></p>{% endif %}{% endif %}</div></section>
   <section class="stop" data-stop="work" aria-labelledby="h-work"><div class="print" data-print="job"><h2 id="h-work">The day job</h2><p>{{ t.job }} {{ t.talking }}</p></div><ul class="talks">{% for k in talks %}<li class="print" data-print="talk{{ forloop.index0 }}"><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}</ul></section>
   <section class="stop" data-stop="writing" aria-labelledby="h-writing"><div class="print" data-print="writing"><h2 id="h-writing">Writing</h2><p><a href="/remix/blog/">{{ t.say.posts }}</a></p></div><ul class="hand">{% for q in remix_posts limit: 5 %}<li class="print card" data-post><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul></section>
 </main>

@@ -151,13 +151,15 @@ constructor(room){
 this.data=new Float32Array(room*SIZE);
 this.n=0;
 }
-next(){
-if((this.n+1)*SIZE>this.data.length){
-const more=new Float32Array(this.data.length*2);
+next(rows=1){
+const at=this.n*SIZE;
+this.n+=rows;
+if(this.n*SIZE>this.data.length){
+const more=new Float32Array(Math.max(this.data.length*2,this.n*SIZE));
 more.set(this.data);
 this.data=more;
 }
-return this.n++ *SIZE;
+return at;
 }
 }
 
@@ -172,6 +174,22 @@ for(const l of this.lists)l.n=0;
 this.count=0;
 this.low=[1e9,1e9,1e9];
 this.high=[-1e9,-1e9,-1e9];
+}
+
+
+append(other){
+for(let i=0;i<this.lists.length;i++){
+const list=this.lists[i],
+source=other.lists[i];
+if(!source.n)continue;
+const at=list.next(source.n);
+list.data.set(source.data.subarray(0,source.n*SIZE),at);
+}
+this.count+=other.count;
+for(let i=0;i<3;i++){
+this.low[i]=Math.min(this.low[i],other.low[i]);
+this.high[i]=Math.max(this.high[i],other.high[i]);
+}
 }
 
 put(places,o){

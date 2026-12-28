@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{loaded}from'/remix/parts/faces.js';
 import{distance,write}from'/remix/parts/kit/strokes.js';
 import{Pair}from'./strip/pair.js';
@@ -67,27 +68,32 @@ size();
 addEventListener('resize',size);
 if(calm)return;
 
-let seen=true;
 let last=performance.now();
 let owed=0;
-new IntersectionObserver(([e])=>(seen=e.isIntersecting)).observe(box);
 box.addEventListener('click',(e)=>{
 if(!sheet.cols||e.target.closest?.('a,button'))return;
 pair.come((e.clientX-box.getBoundingClientRect().left)/sheet.cw,sheet.cols);
 pair.hop(t);
 });
-requestAnimationFrame(function loop(now){
-requestAnimationFrame(loop);
+whileVisible(
+(now)=>{
 const dt=Math.min(0.1,Math.max(0,now-last)/1000);
 last=now;
-if(!seen||document.hidden)return;
+
 t+=dt;
 pair.tick(dt);
 owed+=dt;
 if(owed<PACE)return;
 owed=0;
 draw();
-});
+},
+{
+target:box,
+resume(time){
+last=time;
+},
+},
+);
 }
 
 await loaded;

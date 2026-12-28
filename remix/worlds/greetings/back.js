@@ -41,7 +41,7 @@ return out;
 export function back(s,dates){
 const group=new T.Group(),
 list=layout(dates.length,s),
-k=1600/Math.max(s.w,s.h),
+k=(Math.min(innerWidth,innerHeight)<600?1250:1600)/Math.max(s.w,s.h),
 r=rng(5),
 ink=drawn(Math.round(s.w*k),Math.round(s.h*k),(x,W,H)=>{
 x.fillStyle='#fff';
@@ -113,7 +113,7 @@ x.restore();
 });
 ink.colorSpace=T.NoColorSpace;
 
-const pictures=new T.WebGLRenderTarget(8,8),
+const pictures=new T.WebGLRenderTarget(8,8,{depthBuffer:false}),
 P=[],
 U=[],
 N=[],

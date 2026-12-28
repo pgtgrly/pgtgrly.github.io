@@ -79,7 +79,7 @@ color: var(--ink);
 font: 700 18px/1.2 var(--body);
 cursor: pointer;
 }
-.home :is(.sheet, .ticket) button:hover {
+.home :is(.sheet, .ticket) button:where(:not(.apps-nav > *)):hover {
 background: #fbe7ae;
 }
 

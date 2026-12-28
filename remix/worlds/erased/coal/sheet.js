@@ -33,7 +33,13 @@ float seg(vec2 p, vec4 s){ vec2 a = s.xy, b = s.zw - a; float h = clamp(dot(p - 
 vec4 at(vec2 px){ return textureLod(uS, vec2(px.x, uRes.y - px.y) / uRes, 0.); } vec4 fm(sampler2D s, vec2 px){ return textureLod(s, vec2(px.x, uRes.y - px.y) / uRes, 0.); }
 void main(){ vec2 px = vec2(vU.x, 1. - vU.y) * uRes, q = px / uPx; float h = tooth(q), lo = slow(q * .23 + uSeed * 7.); vec4 s = at(px); vec2 wob = (vec2(slow(q * .31 + uSeed * 90.), slow(q * .31 + 200. + uSeed * 70.)) - .5) * 9. * uPx;
   // the rag: long pushes that take most of it away and drag the rest along
-  if (uRagK.x > 0.) { float d = seg(px, uRag) / uRagK.x + (lo - .5) * .5, k = smoothstep(1., .55, d) * uRagK.y; if (k > 0.) { vec2 dir = normalize(uRag.zw - uRag.xy + 1e-4); vec4 b = (at(px - dir * uRagK.x * .22) + at(px - dir * uRagK.x * .50) + at(px - dir * uRagK.x * .85)) / 3.; float lines = .75 + .5 * streak(q, dir); float was = s.x; s.x = mix(s.x, b.x * .42, clamp(k * lines, 0., .96)); s.y = min(.62, s.y + max(was - s.x, 0.) * .20 + b.x * .05 * k); s.z = max(s.z * (1. - .55 * k), b.z * .55 * k); s.w *= 1. - k * .5; } }
+  // A change at the studio is one clean pass, saving a trace under the paper for the last stop.
+  if(uRagK.z > .5){
+    s.y=min(.32, .8*s.y+.10*s.x+.065*s.z);
+    s.x*=.012+.028*lo;
+    s.z*=.027;
+    s.w*=.4;
+  } else if (uRagK.x > 0.) { float d = seg(px, uRag) / uRagK.x + (lo - .5) * .5, k = smoothstep(1., .55, d) * uRagK.y; if (k > 0.) { vec2 dir = normalize(uRag.zw - uRag.xy + 1e-4); vec4 b = (at(px - dir * uRagK.x * .22) + at(px - dir * uRagK.x * .50) + at(px - dir * uRagK.x * .85)) / 3.; float lines = .75 + .5 * streak(q, dir); float was = s.x; s.x = mix(s.x, b.x * .42, clamp(k * lines, 0., .96)); s.y = min(.62, s.y + max(was - s.x, 0.) * .20 + b.x * .05 * k); s.z = max(s.z * (1. - .55 * k), b.z * .55 * k); s.w *= 1. - k * .5; } }
   // a figure: rub out where it was, leave some; clear the ground under it; draw it again
   if (uGone > 0.) { float m = fm(uA0, px + wob * .5).z; if (m > .5) { vec4 b = at(px - uMove * (.6 + .8 * lo)); float e = uGone * (.80 + .30 * h); float was = s.x; s.x = mix(s.x, b.x, .35) * (1. - clamp(e, 0., .97)); s.y = min(.62, s.y + was * .085 * uStay); } }
   if (uForm > 0.) { vec4 f = fm(uA, px + wob * .35), g = fm(uB, px + wob * .35); float an = f.y * 3.14159265; vec2 d = vec2(cos(an), -sin(an)); float st = streak(q, d), gr = .50 * h + .50 * st, d2 = smoothstep(gr - .16, gr + .24, f.x * 1.08) * (.30 + .72 * f.x) * step(.03, f.x); float ed = 0.; if (uLine > 0.) { float r = 1.5 * uPx; vec2 a = px + wob; float m0 = fm(uA, a + vec2(r, 0.)).z - fm(uA, a - vec2(r, 0.)).z, m1 = fm(uA, a + vec2(0., r)).z - fm(uA, a - vec2(0., r)).z, z0 = fm(uB, a + vec2(r, 0.)).z - fm(uB, a - vec2(r, 0.)).z, z1 = fm(uB, a + vec2(0., r)).z - fm(uB, a - vec2(0., r)).z; float pr = smoothstep(.30, .75, slow(q * .5 + uSeed * 40.)); ed = smoothstep(.35, .9, abs(m0) + abs(m1)) * (.45 + .75 * pr) + smoothstep(.05, .16, abs(z0) + abs(z1)) * (.35 + .6 * pr) * step(.5, f.z); ed *= smoothstep(h * .7 - .1, h * .7 + .2, .72) * uLine; }
@@ -214,6 +220,7 @@ move=[0,0],
 line=0,
 marks=null,
 rag=null,
+lift=false,
 palm=null,
 seed=0,
 }){
@@ -253,7 +260,7 @@ uLine:line,
 uMarks:marks?1:0,
 uSeed:seed,
 uRag:rag?rag.s.map((v)=>v*k):[0,0,0,0],
-uRagK:rag?[rag.r*k,rag.k,0]:[0,0,0],
+uRagK:rag?[rag.r*k,rag.k,0]:[0,0,lift?1:0],
 uPal:palm?palm.s.map((v)=>v*k):[0,0,0,0],
 uPalK:palm?[palm.r*k,palm.k,0]:[0,0,0],
 uMode:palm?palm.mode:[0,0,0],

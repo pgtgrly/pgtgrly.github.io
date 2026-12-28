@@ -117,21 +117,27 @@ sauce:()=>paint(tear(),'#8a2a06'),
 const WET={oil:true,sauce:true};
 
 export class Bits{
-constructor(eye){
+constructor(eye,repeat=false){
+this.refills=repeat?[]:null;
 this.group=new T.Group();
 this.eye=eye;
 this.u={uWhen:{value:0},uG:{value:0},uLoop:{value:0},uDrop:{value:0}};
 }
 
+scatter(){
+for(const fill of this.refills)fill();
+}
+
 add(kind,n,how,seed=3){
-const r=rng(seed+n),
-from=KINDS[kind](),
+const from=KINDS[kind](),
 g=new T.InstancedBufferGeometry(),
 a={aFrom:3,aGo:3,aTurn:4,aSize:4,aLife:2},
 data=Object.fromEntries(Object.entries(a).map(([k,w])=>[k,new Float32Array(n*w)])),
 wet=WET[kind];
 g.index=from.index;
 for(const k of['position','normal','color'])g.setAttribute(k,from.attributes[k]);
+const fill=()=>{
+const r=rng(seed+n);
 for(let i=0;i<n;i++){
 const one=how(r,i),
 s=one.size??1;
@@ -148,6 +154,15 @@ one.spin??(r()-0.5)*3,
 i*4,
 );
 data.aLife.set([one.land??-1e4,one.wait??0],i*2);
+}
+};
+fill();
+if(this.refills){
+const keys=Object.keys(a);
+this.refills.push(()=>{
+fill();
+for(const k of keys)g.attributes[k].needsUpdate=true;
+});
 }
 for(const[k,w]of Object.entries(a))g.setAttribute(k,new T.InstancedBufferAttribute(data[k],w));
 g.instanceCount=n;

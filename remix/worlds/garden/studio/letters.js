@@ -4,7 +4,7 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{TAU,clamp,smooth}from'/remix/parts/kit/shape.js';
 import{at,box,drawn,mesh}from'/remix/parts/kit/geo.js';
 import{font}from'/remix/parts/faces.js';
-import{tiles}from'/remix/parts/words.js';
+import{tiles}from'/remix/parts/speller.js';
 
 const GAP=1.13,
 LEAN=[0.03,-0.04,0.02,-0.02,0.035];

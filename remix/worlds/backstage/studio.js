@@ -11,7 +11,9 @@ import'./crew.js';
 import{Partners}from'./partners.js';
 import{sit,swing,lift,haul,idle,shove,wave,loop}from'./moves.js';
 import{Act,ease,out}from'./board.js';
-import{before,tiles}from'/remix/parts/words.js';
+import{game,before,tiles}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
+import{scenery}from'./scenery.js';
 const BK=Math.PI,
 HANDS=[6,3,0,10,4,1,11,8],
 TILE=0.86,
@@ -120,7 +122,7 @@ g,
 );
 g.scale.setScalar(s);
 this.g.add(g);
-return{g,ch,i,late,x:0,y:0,r:0};
+return{tile:g.children[0],g,ch,i,late,x:0,y:0,r:0};
 });
 const size=0.98*s,
 hold=(i,look)=>{
@@ -164,17 +166,24 @@ this.tiles.forEach((_,i)=>hold(i,HANDS[i%HANDS.length]));
 
 const K=(this.mark=new T.Group());
 this.g.add(K);
-const mx=thin?this.w*0.2:B.x+0.05,
+const tight=thin&&h*this.U<=768&&this.w<h,
+
+
+clearance=foot-this.deck-2.11*s,
+little=(this.little=tight&&clearance<1.04),
+mx=thin?this.w*(tight?0.269:0.2):B.x+0.05,
 free=h/2+this.cy-(this.deck+1.6),
-rr=(this.rr=thin?1.02:clamp(free*0.5,1.05,1.8)),
-my=thin
-?(F.y-F.h/2+0.4+this.deck+2.1)/2+0.1
+rr=(this.rr=thin?(little?0.739:tight?0.894:1.02):clamp(free*0.5,1.05,1.8)),
+my=little
+?foot+Math.min(1.11,(F.h-1.83)*0.64)
+:thin
+?Math.max(this.deck+2.07*s+rr,(foot+this.deck+2.5)/2+(tight?-0.07:0.12))
 :Math.max(this.deck+1.9+rr*0.62,this.cy+h/2-rr-0.62);
 this.mx=mx;
 this.my=my;
 const disc=(a,c,z)=>
 piece(at(can(a,a,0.06,64),0,0,z,Math.PI/2,0,0),{k:'paint',c,rough:0.75,dir:'x'});
-this.add(
+this.round=this.add(
 [
 disc(rr,BRAND.ivory,-0.75),
 disc(rr*0.83,BRAND.orange,-0.71),
@@ -205,7 +214,9 @@ N.add(this.hot);
 N.scale.setScalar(R);
 this.end=q.end;
 K.add(N);
-N.add(this.light);
+
+
+K.add(this.light);
 this.light.position.copy(q.end);
 const tag=new Mark(
 1.1,
@@ -231,12 +242,14 @@ gap=mx-rr-edge;
 this.pair=new Partners(
 this,
 thin
-?{x:-w*0.24,y:my-rr*0.98,z:0.1,size:0.41}
+?little
+?{x:w*0.047,y:foot-0.03,z:0.22,size:0.314}
+:{x:-w*0.24,y:my-rr*0.98,z:0.1,size:0.41}
 :{x:edge+gap*0.5,y:my-rr*0.5,z:0.25,size:clamp(gap/2.75,0.4,0.62)},
 );
 
 this.rider=this.one(9,{size:0.86*Math.min(1,R/0.95),job:(f,t)=>this.ride(f,t)});
-this.prop('match',this.rider,(m,f)=>{
+this.match=this.prop('match',this.rider,(m,f)=>{
 const p=this.local(f.R);
 m.position.set(p[0],p[1],p[2]);
 m.rotation.set(0,0,-0.5);
@@ -350,11 +363,52 @@ this.t1??=0;
 this.lay??=0;
 this.vx=0;
 this.last=null;
+this.flypieces=new Map();
+this.sign=null;
+this.choose(apps.app,1,-10);
+}
+choose(app,d,t){
+this.bang=this.fuse=-99;
+this.done=true;
+this.t1=t;
+this.cue=t;
+this.way=d;
+this.other=app!==game?app:null;
+if(this.sign){
+this.sign.panel.visible=false;
+for(const flag of this.sign.flags)flag.visible=false;
+this.sign=null;
+}
+this.round.visible=this.match.visible=!this.other;
+for(const m of this.tiles)m.tile.visible=!this.other;
+const action=document.querySelector('[data-do="fuse"]');
+action.textContent=this.other?'Raise the flags':'Light the fuse';
+if(!this.other)return;
+if(!this.flypieces.has(app)){
+
+if(this.flypieces.size>=3){
+const first=this.flypieces.keys().next().value;
+const{panel,flags}=this.flypieces.get(first);
+const pieces=[panel,...flags];
+for(const o of pieces)o.removeFromParent();
+for(const geometry of new Set(pieces.map((o)=>o.geometry)))geometry.dispose();
+this.flypieces.delete(first);
+}
+this.flypieces.set(app,scenery(this,app));
+}
+this.sign=this.flypieces.get(app);
+this.sign.panel.visible=true;
+for(const flag of this.sign.flags)flag.visible=true;
 }
 enter(t){
 this.t1=t;
 }
 light_the(t){
+if(this.other){
+this.way*=-1;
+this.cue=t;
+return;
+}
 if(t-this.fuse<9)return;
 this.fuse=t;
 this.bang=t+2.7;
@@ -363,9 +417,9 @@ this.done=false;
 ride(f,t){
 const a=t-this.bang,
 R=this.br,
-seat=this.my+(this.drop||0)+R*0.98;
+seat=this.my+(this.drop||0)+(this.other?this.rr:R)*0.98;
 f.x=this.mx-R*0.12;
-f.z=0.35;
+f.z=this.other?this.mark.position.z+0.08:0.35;
 f.yaw=0.15;
 f.y=seat-0.02;
 f.soot=a>0&&a<60?0.95*(1-smooth(20,40,a)):0;
@@ -490,12 +544,23 @@ back=s>0&&s<7?(s<5.2?1:1-out((s-5.2)/1.6)):0;
 this.drop=by+(s>5.2?back*(this.h*0.8):0);
 this.mark.position.set(this.mx,this.my+by,0);
 this.bomb.position.set(0.0,back*this.h*0.8,0.35);
-this.bomb.visible=!(s>0&&s<5.2);
+this.bomb.visible=!this.other&&!(s>0&&s<5.2);
+const age=this.ctx.still?4:t-this.cue;
+if(this.sign){
+const k=1-ease(age/0.78);
+const sway=this.ctx.still?0:wave(t,0.25)*0.072;
+const turn=this.way*k+sway;
+
+
+this.mark.position.z=0.26+this.rr*Math.abs(Math.sin(turn));
+this.sign.panel.rotation.y=turn;
+this.sign.panel.rotation.z=this.way*(0.26*k+(this.other.motion==='orbit'?sway*2:0));
+}
 this.pair.tick(dt,t,{
 lift:by,
-top:this.thin?F.y-F.h/2+0.06:this.cy+this.h,
+top:this.thin?F.y-F.h/2+(this.little?0.69:0.06):this.cy+this.h,
 push:s>0&&s<0.25?-1:0,
-glad:s>0&&s<6?1:0,
+glad:age<1.4||(s>0&&s<6)?1:0,
 });
 const lit=this.fuse>0&&t-this.fuse>0.55&&s<0,
 k=lit?1+0.05*Math.sin(t*38)*smooth(-1.2,0,s)+0.14*smooth(-0.5,0,s):1;
@@ -503,6 +568,11 @@ this.bomb.scale.setScalar(this.br*k);
 this.bomb.rotation.z=0.035*wave(t,0.17)+(lit?0.02*wave(t,9):0);
 this.hot.visible=lit;
 this.star.visible=!lit;
+this.light.position
+.copy(this.end)
+.multiplyScalar(this.bomb.scale.x)
+.applyQuaternion(this.bomb.quaternion)
+.add(this.bomb.position);
 this.light.intensity=lit
 ?14+8*Math.sin(t*50)*Math.sin(t*31)
 :s>0&&s<0.3
@@ -528,7 +598,21 @@ x=X,
 r=0,
 up=0;
 m.f.soot=s>0&&s<60?0.8*(1-smooth(14,30,s)):0;
-if(late){
+if(this.other){
+
+const j=this.way>0?i:this.tiles.length-1-i;
+const hop=Math.sin(Math.PI*clamp((age-j*0.074)/0.58));
+const v=this.ctx.still?0:wave(t,0.42,i*0.82);
+const motion=this.other.motion;
+const side=Math.sign(i-(this.tiles.length-1)/2);
+r=this.ctx.still
+?side*0.19*this.way
+:(motion==='attract'?-side*(0.15+0.12*v):0.13*v)+hop*0.3*this.way;
+m.sag=0.06*(1+v)-hop*0.19;
+m.fy+=hop*0.22;
+m.eyes=[this.mx,this.my,0.24];
+if(motion==='pour')m.sag+=0.12*(1+v);
+}else if(late){
 const n=i-before.length;
 let p=loop(wait-1.4-n*0.35,15);
 if(wait<1.4)p=99;
@@ -579,13 +663,14 @@ m=this.mark.position.y,
 h=this.holder,
 L=this.local(h.L),
 r=this.local(h.R),
-rr=this.rr;
+rr=this.rr,
+depth=this.other?this.mark.position.z-0.13:-0.8;
 this.pair.rig(R);
 for(const s of[-1,1])
 R.put(
 [
-[bx+s*rr*0.6,m+rr*0.75,-0.8],
-[bx+s*rr*0.6,Math.max(y,m+rr*0.76),-0.8],
+[bx+s*rr*0.6,m+rr*0.75,depth],
+[bx+s*rr*0.6,Math.max(y,m+rr*0.76),depth],
 ],
 0,
 0.02,

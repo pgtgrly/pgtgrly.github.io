@@ -31,6 +31,7 @@ const s=gl.createShader(type);
 gl.shaderSource(s,source.startsWith('#version')?source:HEAD+source);
 gl.compileShader(s);
 gl.attachShader(p,s);
+gl.deleteShader(s);
 }
 gl.linkProgram(p);
 linked(gl,p,()=>{
@@ -143,6 +144,11 @@ preserveDrawingBuffer:keep,
 });
 if(!gl||!gl.getExtension('EXT_color_buffer_float'))return null;
 gl.disable(gl.DITHER);
+const info=gl.getExtension('WEBGL_debug_renderer_info');
+const basic=
+/swiftshader|llvmpipe|software|basic render/i.test(
+gl.getParameter(info?.UNMASKED_RENDERER_WEBGL??gl.RENDERER),
+)&&!new URLSearchParams(location.search).has('still');
 
 const into=(it)=>{
 gl.bindFramebuffer(gl.FRAMEBUFFER,it?it.into:null);
@@ -172,6 +178,7 @@ gl.drawArrays(gl.TRIANGLES,0,3);
 const bound=(make)=>make.bind(null,gl);
 return{
 gl,
+basic,
 canvas,
 program:bound(link),
 texture:bound(texture),

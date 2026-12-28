@@ -4,7 +4,7 @@ import{it}from'./state.js';
 import{rip,soft,any,suds,still,H0,drops,P,tall,front,$$,foam,say,SPOT,cam}from'./stage.js';
 import{RIPS,TUB}from'./house.js';
 import*as T from'/remix/parts/kit/three.min.js';
-import{game,tiles as spelt}from'/remix/parts/words.js';
+import{game,guest as visitor,tiles as spelt}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
 import{Crew}from'./crew.js';
 import{Mark}from'./mark.js';
@@ -89,8 +89,9 @@ loose:0,
 for(let i=0;i<n;i++)wordBubble(i);
 }
 it.crew=new Crew();
-it.mark=new Mark(250);
-apps.on(({app,was})=>fetchApp(app,was));
+it.mark=new Mark(404);
+if(!game||!spelt.length||apps.app!==game)fetchApp(apps.app);
+apps.onFrame(({app,d})=>fetchApp(app,d));
 {
 const ls=$$('.raft a');
 it.raft={list:[],els:ls};
@@ -132,32 +133,29 @@ b.done=()=>setTimeout(()=>raftBubble(i),1500);
 it.raft.list[i]=b;
 }
 
-function fetchApp(app,was){
-const w=it.word,
-words=app===game&&spelt.length>0,
-turn=()=>{
-it.mark.bend(words||!app?null:app);
-if(words===!w.away)return;
-w.away=!words;
-if(words)
-P.tiles.forEach((o,i)=>{
-o.position.set(WORD[0]+(i-(spelt.length-1)/2)*w.R,TUB.water,WORD[2]);
-o.userData.v=null;
-later(0.25+i*0.12,()=>catchTile(i));
-});
-};
-if(!words)
-w.list.forEach((b)=>{
-if(!foam.list.includes(b))return;
-b.done=null;
-foam.pop(b,true);
-});
-if(!was||still||Math.abs(it.shown-2)>0.8)return turn();
-say.pop(0.4);
-say.splash(0.7);
 
-const soon=new Promise((done)=>setTimeout(done,700));
-return Promise.race([it.crew.duck(),soon]).then(()=>apps.app===app&&turn());
+function fetchApp(app,d=1){
+const w=it.word;
+w.away=!app||app!==game||!spelt.length;
+it.mark.bend(w.away?app:null,d);
+if(w.away){
+it.bom.t=-1;
+for(const b of foam.list)b.bomb=0;
+if(it.crew.kind==='brace')it.crew.do('stand',1);
+}else{
+P.tiles.forEach((o,i)=>{
+if(!foam.list.includes(w.list[i]))wordBubble(i);
+o.visible=true;
+o.userData.v=null;
+});
+}
+if(!it.live)return;
+if(!still){
+it.crew.wag=1.2;
+say.pop(0.4);
+ripple(1300,-700,0.28);
+}
+wake();
 }
 export const RAFT=2300;
 
@@ -174,7 +172,8 @@ el.style.transform=`translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
 }
 export function guest(dt){
 const px=(2*RAFT*Math.tan((cam.fov*Math.PI)/360))/it.H,
-on2=it.shown>1.2&&it.shown<2.8,
+lift=tall()?44:0,
+on2=it.shown>1.2&&it.shown<2.8&&!it.word.away,
 rise=smooth(1.2,1.75,it.shown),
 away=smooth(2.75,2.4,it.shown);
 for(const b of foam.list){
@@ -184,7 +183,7 @@ if(!e)continue;
 const p=reach(e.x,e.y,RAFT);
 p.y+=Math.sin(it.t*0.6+b.seed*3)*9;
 if(b.pin.was)b.p.add(A.copy(p).sub(b.pin.was));
-b.pin.was=p.clone();
+(b.pin.was??=V()).copy(p);
 Object.assign(b.pin,{x:p.x,y:p.y,z:p.z});
 b.R=e.r*px;
 if(b.fresh!==false){
@@ -198,11 +197,11 @@ const w=it.word,
 m=spelt.length,
 all=w.full,
 late=spelt[b.tile].late,
-j=spelt.filter((l)=>l.late&&l.i<b.tile).length,
+j=late?b.tile-spelt.findIndex((l)=>l.late):0,
 k=(all?w.order[b.tile]:b.tile)-(m-1)/2,
 gap=w.R*(b.square?1.7:1.02);
 let x=WORD[0],
-yy=WORD[1]+Math.sin(it.t*0.8+b.tile)*7;
+yy=WORD[1]+lift+Math.sin(it.t*0.8+b.tile)*7;
 b.pin.k=b.square?26:12;
 if(all)x+=k*Math.min(gap,660/m);
 else if(!late)x+=(k-0.1)*w.R-(m>5?24:0);
@@ -222,7 +221,7 @@ b.p.set(x,yy,WORD[2]);
 }
 if(b===it.bom.b){
 const was=b.pin.y;
-b.pin.y=BOMB[1]+Math.sin(it.t*0.5)*12-(1-rise*away)*1000;
+b.pin.y=BOMB[1]+lift+Math.sin(it.t*0.5)*12-(1-rise*away)*1000;
 if(b.fresh!==false){
 b.fresh=false;
 b.p.y=b.pin.y;
@@ -257,7 +256,8 @@ if(it.bom.t>1.9)bang(c);
 it.word.g.visible=on2;
 if(on2){
 letterTiles(dt);
-fizz(dt);
+if(visitor==='fizz')fizz(dt);
+else P.fizz.visible=false;
 }
 it.crew.tick(dt);
 it.mark.place(it.crew.nose,it.crew.fetch.group.visible);
@@ -421,6 +421,7 @@ f.rotation.set(
 );
 }
 export function setOff(){
+if(it.word.away)return;
 if(still){
 it.word.full=true;
 it.word.t=1;

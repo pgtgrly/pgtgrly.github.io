@@ -8,7 +8,7 @@ uniform sampler2D tA, tB, cA, cB, tW;
 uniform vec4 uA, uB, uG;
 uniform vec2 uH, uH0;
 uniform vec2 uM;
-uniform float uS, uT, uK, uCrack, uCalm, uRise, uWavy, uNet, uHerd, uKeep;
+uniform float uS, uT, uK, uCrack, uCalm, uRise, uWavy, uNet, uHerd, uKeep, uFlow;
 layout(location = 0) out vec4 o0;
 layout(location = 1) out vec4 o1;
 vec2 gr(sampler2D t, ivec2 i, float w) {
@@ -53,6 +53,14 @@ void main() {
   vec2 q = u * vec2(uB.z / uB.w, 1.);
   p += roll(q * 2.6, uT * .8) * uH.y * .30 * max(fly, uRise)
     + vec2(sin(q.y * 5. + uT), cos(q.x * 3. - uT * .7)) * uH.y * .05 * fly;
+  // The moving rays draw in, swing round or fall like rain. Keep the final image sharp.
+  if(uFlow>0.) {
+    vec2 z=(u-.5)*uB.zw;
+    if(uFlow<1.5) p+=vec2(-z.x*.72,z.y*.26)*fly;
+    else if(uFlow<2.5) p+=vec2(-z.y,z.x)*fly*.82*uHerd;
+    else if(uFlow<3.5) p.y+=uB.w*fly*(.12+.24*n);
+    else p+=z*fly*.55;
+  }
   p += roll(q * 8.5 + 3., uT * 1.15) * uCalm;
   vec4 w = texture(tW, u);
   p -= w.yz * uWavy;

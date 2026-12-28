@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{Actor,wait,go}from'./actor.js';
 import{Stage}from'./stage.js';
 import{Line}from'./line.js';
@@ -137,11 +138,11 @@ st.mouse=[e.clientX-r.x,e.clientY-r.y];
 clearTimeout(glance);
 glance=setTimeout(()=>(st.mouse=null),1600);
 });
-requestAnimationFrame(function f(t){
-requestAnimationFrame(f);
+whileVisible(
+(t)=>{
 const d=Math.min(0.1,Math.max(0,t-last)/1000);
 last=t;
-if(document.hidden||!st.w||el.getBoundingClientRect().bottom<0)return;
+if(!st.w)return;
 bank+=d;
 let go=0;
 while(bank>=1/24){
@@ -150,6 +151,13 @@ st.tick(1/24);
 go=1;
 }
 if(go)st.draw();
-});
+},
+{
+target:el,
+resume(time){
+last=time;
+},
+},
+);
 }
 }

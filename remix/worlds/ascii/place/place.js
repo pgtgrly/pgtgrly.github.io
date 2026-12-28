@@ -2,7 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{rng}from'/remix/parts/kit/shape.js';
-import{cast}from'/remix/parts/words.js';
+import{cast,list}from'/remix/parts/words.js';
 import{animals}from'./animals.js';
 import{beam,fleet,quay}from'./harbour.js';
 import{bang}from'./hill.js';
@@ -54,6 +54,11 @@ if(o.isMesh)o.userData.hot=[who,puppet.group];
 met(crew.bot,'bot');
 met(crew.dog,'dog');
 
+
+
+pages.studio=list.map((app)=>
+pages.room>0?pages.add(`${app.name} ${app.line??''} `.repeat(4)):null,
+);
 return{
 U:inks.U,
 stuff:inks.stuff,

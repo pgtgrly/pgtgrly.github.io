@@ -358,7 +358,7 @@ gap: 0 1.4em;
 .js #studio .apps-nav {
 margin-top: 0;
 }
-.js #studio [data-featured] {
+.js #studio [data-speller] {
 margin-top: 0;
 }
 .words h3 {
@@ -514,7 +514,7 @@ font-size: 1.45em;
 .js #studio .words p + p {
 margin-top: 0;
 }
-.js #studio [data-featured] {
+.js #studio [data-speller] {
 margin-top: 0;
 }
 }

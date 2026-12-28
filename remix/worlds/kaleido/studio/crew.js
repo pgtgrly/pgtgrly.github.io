@@ -2,6 +2,7 @@
 
 
 import{clamp,mix,rng,smooth,TAU}from'../tools.js';
+import{still}from'../page.js';
 import{rot}from'../cap/chamber.js';
 import{extent}from'../tube/mirrors.js';
 import{BOTCH,FETCH,HAND,MOUTH,POSES}from'./joints.js';
@@ -158,7 +159,7 @@ w.noise('set',{pan:botch.x/w.W});
 };
 const JOBS={
 rest(){
-if(since<2.4||w.cur!==2||w.fuse>0)return;
+if(still||since<2.4||w.cur!==2||w.fuse>0)return;
 prize=choose();
 go(prize?'chase':'rest');
 },
@@ -310,6 +311,15 @@ for(const c of both){
 Object.assign(c.thing,{x:c.x,y:c.y,grab:{x:c.x,y:c.y}});
 }
 if(prize?.grab)Object.assign(prize,prize.grab);
+},
+welcome(){
+
+
+letGo();
+go('rest');
+strike(botch,'cheer',1.3);
+strike(fetch,'proud',1.3);
+if(still)this.arrive();
 },
 arrive(){
 nests={};

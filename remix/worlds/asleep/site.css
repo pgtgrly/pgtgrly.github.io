@@ -96,7 +96,7 @@ border-radius: 2em;
 padding: 0.75em 1.25em 0.8em;
 min-height: 2.75em;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
 background: #fff;
 }
 .moves {
@@ -358,4 +358,9 @@ min-height: 44px;
 }
 .front .text :is(p:has(> a:only-child), .apps) {
 margin-top: 0.28rem;
+}
+
+.deep .text .apps-nav,
+.deep .text .apps-nav button {
+pointer-events: inherit;
 }

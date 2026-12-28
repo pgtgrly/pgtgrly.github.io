@@ -6,7 +6,8 @@ import{clamp,smooth}from'/remix/parts/kit/shape.js';
 const rows=[...document.querySelectorAll('[data-shot]')];
 const sheets=[...document.querySelectorAll('[data-sheet]')];
 const at=new T.Vector3();
-let film=null,
+let waiting=null,
+film=null,
 shot=()=>null;
 
 
@@ -31,6 +32,12 @@ const tops=[...rows[k].querySelectorAll('.copy, .act')].map((el)=>el.offsetTop);
 return Math.min(...tops.filter((y)=>y>innerHeight*0.25),innerHeight);
 },
 
+
+resume(k,model){
+const b=waiting;
+waiting=null;
+if(b&&rows[k].contains(b))model[b.dataset.do]?.(b);
+},
 jump(u){
 const k=clamp(Math.round(u),0,rows.length-1),
 t=u-k,
@@ -133,7 +140,9 @@ page.jump(k);
 document.addEventListener('click',(e)=>{
 const b=e.target.closest('[data-do]');
 if(!b)return;
-shot()?.[b.dataset.do]?.(b);
+const model=shot();
+if(model?.[b.dataset.do])model[b.dataset.do](b);
+else waiting=b;
 film.redraw?.();
 });
 },

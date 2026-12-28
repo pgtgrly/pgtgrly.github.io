@@ -12,7 +12,7 @@ export function size(){
 const w=canvas.clientWidth||innerWidth,
 h=canvas.clientHeight||innerHeight;
 if(!w||!h)return false;
-const d=S.dpr*S.q,
+const d=Math.min(S.dpr,Math.sqrt(2450000/(w*h)))*S.q,
 pw=Math.round(w*d),
 ph=Math.round(h*d);
 if(state.W===w&&state.H===h&&buf?.w===pw&&buf.h===ph)return true;
@@ -39,7 +39,7 @@ return true;
 }
 
 export const far=()=>Math.max(1,root.scrollHeight-innerHeight);
-export function step(dt){
+export function step(dt,elapsed=dt){
 S.T+=dt;
 S.dt=dt;
 if(pin===null&&LAST>0){
@@ -49,13 +49,13 @@ f=p-i;
 S.U=i+mix(f,smooth(0.04,0.96,f),0.8);
 if(calm)S.U=Math.round(p);
 }
-const k=calm||pin!==null?1:1-Math.exp(-dt*5),
+const k=calm||pin!==null?1:1-Math.exp(-elapsed*7.5),
 was=S.cam;
 S.u+=(S.U-S.u)*k;
 if(Math.abs(S.U-S.u)<1e-4)S.u=S.U;
 const i=Math.min(WAY.length-2,Math.floor(S.u));
 S.cam=mix(WAY[i],WAY[i+1],S.u-i);
-S.speed=Math.abs(S.cam-was)/dt;
+S.speed=elapsed>0?Math.abs(S.cam-was)/elapsed:0;
 S.grow=Math.min(9,S.grow+dt*0.62);
 for(const j of[0,1])
 S.tilt[j]+=
@@ -70,7 +70,7 @@ at=Math.round(S.u)===j?1:0,
 q=(S.show[j]=
 calm||pin!==null
 ?at
-:clamp(S.show[j]+Math.sign(at-S.show[j]||0)*dt*(at?2.6:4.4))),
+:clamp(S.show[j]+Math.sign(at-S.show[j]||0)*elapsed*(at?4.6:6.2))),
 v=at?smooth(0.35,1,q):smooth(0.4,1,q);
 if(d<0.3)S.stay[j]+=dt;
 else if(d>0.8)S.stay[j]=0;

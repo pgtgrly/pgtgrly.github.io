@@ -186,7 +186,7 @@ text-shadow: inherit;
 cursor: pointer;
 }
 .sign a:hover,
-.sign button:hover {
+.sign button:where(:not(.apps-nav > *)):hover {
 color: #fff1cf;
 }
 .sign p > :is(a, button) {
@@ -199,7 +199,7 @@ white-space: nowrap;
 pointer-events: auto;
 }
 
-.lit .stop:not(.on) .apps-nav button {
+.lit .stop:not(.on) :is(.apps-nav, .apps-nav button) {
 pointer-events: none;
 }
 @media (max-width: 560px) {
@@ -496,4 +496,19 @@ gap: 0 0.8em;
 .lit .sign .ways a {
 margin-right: 0;
 }
+}
+
+.app h3 .chased-gold {
+display: none;
+}
+html:not(.js) .app h3:has(.chased-gold) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .chased-gold {
+display: block;
+flex: none;
+width: 1.76em;
+height: 1.76em;
 }

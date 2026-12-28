@@ -17,6 +17,7 @@ go(marks()[i]);
 });
 
 D.addEventListener('focusin',(e)=>{
+if(!e.target.matches(':focus-visible'))return;
 const i=at(e.target);
 if(i>0&&!e.target.closest('.on')&&marks()[i]!=null)
 scrollTo({top:marks()[i],behavior:'instant'});

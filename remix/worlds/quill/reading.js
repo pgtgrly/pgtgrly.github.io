@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{open,clear,prepare}from'./gpu.js';
+import{open,clear,prepare,compact,resolution}from'./gpu.js';
 import{Stage,eye}from'./stage.js';
 import{Sheet}from'./pictures/sheet.js';
 import{trail}from'./pictures/path.js';
@@ -26,7 +26,14 @@ long=root.scrollHeight;
 wide=W;
 const u=narrow?0.7:1;
 const sizes={u,h:15*u};
-stage=new Stage({shadow:2048,samples:4,looks:5,over:4,fine:false,thick:1.1*u});
+stage=new Stage({
+shadow:compact?1024:2048,
+samples:compact?0:4,
+looks:5,
+over:4,
+fine:false,
+thick:1.1*u,
+});
 
 const at=narrow
 ?11
@@ -81,7 +88,7 @@ await prepare();
 building=false;
 }
 function size(){
-const ratio=Math.min(devicePixelRatio||1,2);
+const ratio=resolution(canvas);
 [canvas.width,canvas.height]=[
 Math.round(canvas.clientWidth*ratio),
 Math.round(canvas.clientHeight*ratio),
@@ -111,11 +118,12 @@ lamp:0.25,
 focus:[14,0.00005,0.5,0],
 });
 }
+let raf=0;
 let then=performance.now();
 let seen=-1;
 function frame(now){
 if(document.hidden)return;
-requestAnimationFrame(frame);
+raf=requestAnimationFrame(frame);
 const dt=clamp((now-then)/1000,0,0.05);
 then=now;
 const to=ahead();
@@ -134,19 +142,21 @@ draw();
 root.classList.add('lit');
 if(calm)addEventListener('scroll',draw,{passive:true});
 else{
-requestAnimationFrame(frame);
+raf=requestAnimationFrame(frame);
 addEventListener('click',(e)=>{
 if(!building&&!e.target.closest?.('a,button'))
 vine?.springs.tap(e.clientX,-(e.clientY+scrollY),22);
 });
 document.addEventListener('visibilitychange',()=>{
 then=performance.now();
-if(!document.hidden)requestAnimationFrame(frame);
+cancelAnimationFrame(raf);
+if(!document.hidden&&!lost)raf=requestAnimationFrame(frame);
 });
 }
 
 let soon;
 async function rebuild(){
+if(lost)return;
 if(building){
 soon=setTimeout(rebuild,200);
 return;
@@ -161,4 +171,10 @@ if(root.scrollHeight===long&&root.clientWidth===wide)return;
 clearTimeout(soon);
 soon=setTimeout(rebuild,200);
 }).observe(document.body);
-canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));
+let lost=false;
+canvas.addEventListener('webglcontextlost',()=>{
+lost=true;
+cancelAnimationFrame(raf);
+clearTimeout(soon);
+root.classList.remove('lit');
+});

@@ -73,7 +73,12 @@ c.held=(x,m)=>{
 const[K,L]=this.inBlack(...c.spot(m[0],m[1]))?['#fff','#000']:['#000','#fff'];
 x.save();
 x.scale(1,-1);
-bomb(x,m[0]+3,-(m[1]+4),13.5,K,L,{t:this.t,turn:-0.1,fuse:this.fuse,lit:this.lit});
+bomb(x,m[0]+3,-(m[1]+4),13.5,K,L,{
+t:this.t,
+turn:-0.1,
+fuse:this.fuse,
+lit:this.lit,
+});
 x.restore();
 };
 }

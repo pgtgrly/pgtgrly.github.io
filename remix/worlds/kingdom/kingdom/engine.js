@@ -405,7 +405,13 @@ this.r.outputColorSpace=T.LinearSRGBColorSpace;
 this.r.autoClear=false;
 this.cam=new T.OrthographicCamera(-1,1,1,-1,1,900);
 this.lit=new T.OrthographicCamera(-1,1,1,-1,1,700);
-this.SM=soft?1024:2048;
+const gl=this.r.getContext();
+const info=gl.getExtension('WEBGL_debug_renderer_info');
+this.soft=/llvmpipe|swiftshader|software|basic render/i.test(
+gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
+);
+this.SM=this.soft?768:soft?1024:1536;
+this.budget=soft?1550000:2450000;
 this.rt=new T.WebGLRenderTarget(this.SM,this.SM,{
 minFilter:T.NearestFilter,
 magFilter:T.NearestFilter,
@@ -418,12 +424,16 @@ this.half=20;
 this.off=[0,0];
 }
 size(w,h,s){
+s=Math.min(
+s,
+Math.sqrt(this.budget/Math.max(1,w*h)),
+this.r.capabilities.maxTextureSize/Math.max(w,h),
+);
 if(this.w===w&&this.h===h&&this.s===s)return;
 this.s=s;
 this.w=w;
 this.h=h;
-this.r.setPixelRatio(s);
-this.r.setSize(w,h,false);
+this.r.setDrawingBufferSize(w,h,s);
 }
 aim(){
 const c=this.cam,
@@ -513,10 +523,11 @@ for(const[s,k]of Object.entries(room)){
 const b=(this.bags[s]=new Bag(s,k,true));
 scene.add(b.mesh);
 }
+this.list=Object.values(this.bags);
 this.home();
 }
 wipe(){
-for(const b of Object.values(this.bags))b.n=0;
+for(const b of this.list)b.n=0;
 this.home();
 }
 home(){
@@ -553,9 +564,10 @@ b.look(i,c,kind,1000);
 return this;
 }
 sent(){
-for(const b of Object.values(this.bags)){
+for(const b of this.list){
 b.mesh.count=b.n;
 b.mesh.visible=b.n>0;
+if(!b.n)continue;
 for(const a of[b.mesh.instanceMatrix,b.t,b.x]){
 a.clearUpdateRanges?.();
 a.addUpdateRange?.(0,b.n*a.itemSize);

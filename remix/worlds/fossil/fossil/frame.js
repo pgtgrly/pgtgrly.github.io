@@ -32,7 +32,7 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{target,pass,NS,NT}from'./ground.js';
 import{todo,hopping}from'./moves.js';
 import{work}from'./hands.js';
-import{spelling}from'./letters.js';
+import{spelling,uncover}from'./letters.js';
 import{crewing}from'./crew.js';
 import{animals}from'./beasts.js';
 import{studio}from'./studio.js';
@@ -44,14 +44,17 @@ import{bake}from'./plan.js';
 export function size(){
 dig.CH=Math.min(dig.D,Math.ceil(dig.H*(lite?1.06:1.2)));
 dig.pr=clamp(Math.max(devicePixelRatio||1,dig.small?1:1.35),1,2)*dig.scale;
-if(pinned||(still&&!lite))dig.pr=Math.max(dig.pr,1.5);
-r.setPixelRatio(dig.pr);
-r.setSize(dig.W,dig.CH,false);
+if((pinned||still)&&!lite)dig.pr=Math.max(dig.pr,1.5);
+
+
+const area=dig.CH*dig.W;
+dig.pr=Math.min(dig.pr,Math.sqrt((lite?850000:3000000)/Math.max(1,area)));
+r.setDrawingBufferSize(dig.W,dig.CH,dig.pr);
 canvas.style.width=dig.W+'px';
 canvas.style.height=dig.CH+'px';
 const w=canvas.width,
 h=canvas.height;
-for(const x of[dig.G2,dig.Hm,dig.Rm,dig.mask])x?.dispose();
+if(!dig.G2){
 dig.G2=new T.WebGLRenderTarget(w,h,{
 count:2,
 type:T.HalfFloatType,
@@ -62,20 +65,32 @@ depthBuffer:true,
 generateMipmaps:false,
 });
 dig.G2.textures[1].type=T.UnsignedByteType;
-const cut=lite?3:2;
-dig.Hm=target(Math.round(dig.W/cut),Math.round(dig.CH/cut),{
+}else dig.G2.setSize(w,h);
+const cut=lite?3:2,
+a=Math.round(dig.W/cut),
+b=Math.round(dig.CH/cut);
+if(!dig.Hm){
+dig.Hm=target(a,b,{
 minFilter:T.LinearMipmapLinearFilter,
 generateMipmaps:true,
 });
-dig.mask=new T.WebGLRenderTarget(Math.round(dig.W*0.75),Math.round(dig.CH*0.75),{
+dig.Rm=target(a,b);
+}else{
+dig.Hm.setSize(a,b);
+dig.Rm.setSize(a,b);
+}
+const mw=Math.round(dig.W*0.75),
+mh=Math.round(dig.CH*0.75);
+if(!dig.mask)
+dig.mask=new T.WebGLRenderTarget(mw,mh,{
 depthBuffer:false,
 minFilter:T.LinearFilter,
 magFilter:T.LinearFilter,
 });
+else dig.mask.setSize(mw,mh);
 u.uG0.value=dig.G2.textures[0];
 u.uG1.value=dig.G2.textures[1];
 u.uH.value=dig.Hm.texture;
-dig.Rm=target(dig.Hm.width,dig.Hm.height);
 u.uReach.value=dig.Rm.texture;
 u.uMask.value=dig.mask.texture;
 u.uPix.value.setScalar(dig.pr);
@@ -144,6 +159,7 @@ beetle(dt);
 if(dig.lost){
 dig.lost=false;
 bake();
+uncover();
 }
 dig.y0=clamp(Math.round(dig.y-(dig.CH-dig.H)/2),0,Math.max(0,dig.D-dig.CH));
 dig.G.settle(real,dig.y0-60,dig.y0+dig.CH+60,soft?2:3);
@@ -215,5 +231,5 @@ u.uTags.value.set(lo,hi);
 u.uS.value=dig.G.S[0].texture;
 for(const k in parts)parts[k]();
 canvas.style.transform=`translate(${jx}px,${dig.y0+jx*0.6}px)`;
-if(still||pinned||soft)gl.finish();
+if(pinned)gl.finish();
 }

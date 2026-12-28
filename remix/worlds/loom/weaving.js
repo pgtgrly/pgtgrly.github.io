@@ -82,7 +82,7 @@ this.fell-Y+10,
 
 clip(){
 const{w,fell,cut}=this;
-if(w.band||w.reduced)return;
+if(w.band)return;
 for(const e of this.parts){
 if(e.className==='after')continue;
 const hidden=

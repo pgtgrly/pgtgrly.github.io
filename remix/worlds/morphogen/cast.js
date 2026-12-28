@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{compileScene}from'/remix/parts/linking.js';
+import{whenIdle}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{studio,V3}from'./coat.js';
 import{dial}from'./dial.js';
@@ -23,7 +25,13 @@ export const colourOf=(c)=>c.el.dataset.wall||getComputedStyle(c.el).getProperty
 
 export function relight(c,colour){
 if(!lights.has(colour))lights.set(colour,studio(r,colour));
-c.env=lights.get(colour);
+c.env=lights.get(colour).texture;
+
+for(const[key,target]of lights){
+if(acts.some((a)=>a.env===target.texture))continue;
+lights.delete(key);
+target.dispose();
+}
 c.a.group.traverse((o)=>{
 if(o.material&&'envMap'in o.material)o.material.envMap=c.env;
 });
@@ -43,7 +51,7 @@ scene.add(c.a.group);
 c.prepared=true;
 if(r.getContext().getExtension('KHR_parallel_shader_compile')){
 c.prepared=false;
-r.compileAsync(c.a.group,cam,scene)
+compileScene(r,c.a.group,cam,scene)
 .catch(()=>{})
 .then(()=>{
 c.prepared=true;
@@ -61,6 +69,9 @@ next();
 }
 function dress(c,{a,h}){
 c.a.b.skin(a,h);
+
+
+c.w.postMessage({t:'reuse',a,h},h?[a.buffer,h.buffer]:[a.buffer]);
 if(c.fresh==null&&c===acts[0]&&!held)c.w.postMessage({t:'resume',still:false});
 if(c.prepared)c.ready=2;
 c.fresh=performance.now();
@@ -87,8 +98,8 @@ mode:{...dial(c.v),small:S.small},
 
 function next(){
 if(pin!=null)return;
-const c=acts.find((o)=>!o.w);
-if(c)(window.requestIdleCallback||setTimeout)(()=>hire(c),{timeout:1500});
+const c=acts.find((o)=>!o.w&&o.top<scrollY+S.H*2.6&&o.top+o.high>scrollY-S.H);
+if(c)whenIdle(()=>hire(c),{timeout:1500});
 }
 
 export function move(c,dt){

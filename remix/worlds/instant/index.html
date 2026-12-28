@@ -10,6 +10,7 @@ look: {"name": "instant", "first_ink": "#fff", "title": "Instant", "says": "One 
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/instant/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -18,7 +19,7 @@ look: {"name": "instant", "first_ink": "#fff", "title": "Instant", "says": "One 
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include remix/exits.html %}
-<canvas class="world" aria-hidden="true"></canvas>
+<canvas data-gl="flat" class="world" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
 <header class="part name" id="front"><div class="copy here"><h1>{{ t.name }}</h1>
   <p class="big aside look">Everything on this page happens in the same second.</p>

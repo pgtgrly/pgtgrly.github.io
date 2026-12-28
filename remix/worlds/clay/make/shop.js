@@ -24,6 +24,7 @@ many,
 clay,
 stuff,
 }from'./model.js';
+import{toys}from'./toys.js';
 import{bombLamp}from'./lamp.js';
 
 export const TOP=1.16,
@@ -198,7 +199,7 @@ live,
 }
 }
 
-export function shop({stacked,tiles,marks,guest}){
+export function shop({stacked,tiles,marks,guest,motions}){
 const scene=G(null),
 r=rng(55),
 j=(a)=>(r()-0.5)*a,
@@ -351,7 +352,7 @@ frame(-0.42,H/2+0.02,0.78,0.5)
 put(
 house,
 box(1.62,1.06,0.04,0.01,1),
-stuff('glow','#fff',{glow:[1.7,1.12,0.52]}),
+stuff('glow','#fff',{glow:[1.25,0.84,0.43]}),
 -0.42,
 H/2+0.02,
 -0.42,
@@ -372,7 +373,11 @@ lump(
 0.0175,
 {seed:880+i,thumbs:13,deep:0.012,wide:0.1,lump:0.008},
 ),
-clay('#e25a1c',{name:`mark${i}`,tone2:'#f3a63c',marble:0.5}),
+clay({attract:'#c62519',orbit:'#45308a',pour:'#00779c'}[motions[i]]??'#e25a1c',{
+name:`mark${i}`,
+tone2:{attract:'#ec7241',orbit:'#9951b5',pour:'#00ada3'}[motions[i]]??'#f3a63c',
+marble:0.5,
+}),
 0,
 0,
 0,
@@ -660,6 +665,7 @@ lamp.traverse((o)=>o.isMesh&&(o.userData.live=!o.userData.ghost));
 turn.add(lamp);
 [...tiles].forEach((c,i)=>tile(turn,c,i,right-(tiles.length-i-0.5)*step,size));
 if(guest==='fizz')penguin(turn);
+toys(turn,TOP,stacked,motions);
 
 put(
 scene,

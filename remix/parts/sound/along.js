@@ -16,6 +16,7 @@
 
 
 
+import{armOutput,pauseOutput,reachable}from'./page.js';
 const CONTROL='a, button, input, textarea, select, summary, dialog, label';
 const own=document.querySelector('[data-tune]');
 const theirs=own?null:document.querySelector('[data-sound], [data-do="sound"], button.sound');
@@ -46,9 +47,9 @@ sound.play(name,{...options,...more});
 const side=(e)=>({pan:(e.clientX/innerWidth-0.5)*1.2});
 
 
-async function start(options){
+async function start(){
 const[{plan},{Sound}]=await Promise.all([import(file),import('./sound.js')]);
-sound=new Sound({...plan,...options});
+sound=new Sound({...plan,follow:true});
 on=plan.on??{};
 let at=where();
 sound.mood(at);
@@ -56,6 +57,7 @@ let asked=0;
 addEventListener(
 'scroll',
 ()=>{
+if(document.hidden)return;
 asked||=requestAnimationFrame(()=>{
 asked=0;
 const now=where();
@@ -75,16 +77,10 @@ addEventListener(
 (e)=>controls.forEach(([css,what])=>e.target.closest?.(css)&&play(what)),
 true,
 );
-addEventListener('pointerdown',(e)=>e.target.closest?.(CONTROL)||play(on.scene,side(e)),{
-passive:true,
-});
-if(on.stroke)
 addEventListener(
-'pointermove',
+'click',
 (e)=>{
-const quick=Math.hypot(e.movementX,e.movementY);
-if(quick>6&&!e.target.closest?.(CONTROL))
-play(on.stroke,{...side(e),gap:0.16,gain:Math.min(1,quick/60)});
+if(!e.target.closest?.(CONTROL))play(on.scene??on.stroke,side(e));
 },
 {passive:true},
 );
@@ -93,37 +89,78 @@ if(on.app)
 import('../apps.js').then(({apps})=>apps.on(({was})=>was&&play(on.app))).catch(()=>{});
 return sound;
 }
-const get=(options)=>(started??=start(options));
 
-if(window.AudioContext&&own){
-own.hidden=false;
 
-const first=async(e)=>{
-removeEventListener('click',first);
-removeEventListener('keydown',first);
-(await get({button:'[data-tune]'})).set(true,{save:own.contains(e.target)});
-};
-let before=null;
+let wanted=false;
+let turn=0;
+async function ask(on,save=false){
+const id=++turn;
+wanted=on;
+if(own){
+own.setAttribute('aria-pressed',on);
+own.textContent=on?'Sound off':'Sound on';
+}
 try{
-before=sessionStorage.getItem('sound');
+if(on)armOutput();
+if(!on&&!sound)pauseOutput();
+if(!on&&!started)return;
+const music=await(started??=start());
+if(turn!==id)return;
+if(on&&own&&!reachable(own)){
+await ask(false);
+pauseOutput();
+return;
+}
+await music.set(on,{save});
+}catch{
+if(turn!==id)return;
+if(!sound)started=null;
+
+if(own){
+wanted=false;
+pauseOutput();
+own.setAttribute('aria-pressed','false');
+own.textContent='Sound on';
+}
+}
+}
+
+const available=window.AudioContext||window.webkitAudioContext;
+if(available&&(own||theirs)){
+document.addEventListener('visibilitychange',()=>{
+
+if(!sound?.on&&document.hidden)pauseOutput();
+else if(!sound&&wanted&&!document.hidden)armOutput();
+});
+}
+if(available&&own){
+own.hidden=false;
+own.addEventListener('click',()=>ask(!wanted,true));
+try{
+if(sessionStorage.getItem('sound')==='on')
+addEventListener(
+'click',
+(e)=>{
+if(!document.hidden&&!own.contains(e.target)&&reachable(own))ask(true);
+},
+{once:true,capture:true},
+);
 }catch{
 
 }
-if(before==='on'){
-
-addEventListener('click',first);
-addEventListener('keydown',first);
-}else own.addEventListener('click',first,{once:true});
-}else if(window.AudioContext&&theirs){
+}else if(available&&theirs){
 const says=()=>
 theirs.hasAttribute('aria-pressed')
 ?theirs.getAttribute('aria-pressed')==='true'
 :/\boff\b/i.test(theirs.textContent);
-let was=false;
-new MutationObserver(async()=>{
-const now=says();
-if(now===was)return;
-was=now;
-if(now||started)(await get({follow:true})).set(was,{save:false});
-}).observe(theirs,{attributes:true,childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{
+const on=says();
+if(on!==wanted)ask(on);
+}).observe(theirs,{
+attributes:true,
+attributeFilter:['aria-pressed'],
+childList:true,
+characterData:true,
+subtree:true,
+});
 }else if(own)own.hidden=true;

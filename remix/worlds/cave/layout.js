@@ -25,7 +25,7 @@ const PHONE=[
 [-0.4,0.8,0.26],
 [0,0.56,0.42],
 ];
-const TALL=[1.12,0.92,1.4,1.12,0.94,1.48];
+const TALL=[1.12,0.845,1.4,1.12,0.94,1.48];
 const MID=1.25;
 
 
@@ -50,7 +50,10 @@ const w=(k?wide:first)/m;
 const h=high[k]/m;
 let pic,words;
 if(tall){
-const pw=Math.min(k?1.4:1.3,view[0]-(k?0.08:0.2));
+let pw=Math.min(k?1.4:1.3,view[0]-(k?0.08:0.2));
+
+
+if(k===STUDIO)pw=Math.min(pw,Math.max(0.92,(view[1]-h-65/m)/TALL[k]));
 
 const ph=Math.min(
 pw*TALL[k],
@@ -58,7 +61,7 @@ Math.max(view[1]*0.5,Math.min(view[1]*0.64,view[1]-h-0.42)),
 );
 const from=top-(k?34:104)/m;
 pic={x,y:from-ph,w:pw,h:ph};
-words={x:x-w/2,y:from-ph-26/m};
+words={x:x-w/2,y:from-ph-(k===STUDIO?14:26)/m};
 }else if(!k){
 pic={x,y:MID-0.43,w:2.78,h:1.22};
 words={x:x-1.39,y:MID-0.6};

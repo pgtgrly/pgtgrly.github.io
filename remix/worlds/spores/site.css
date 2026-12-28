@@ -697,3 +697,12 @@ margin-bottom: 0.12em;
 margin-top: 0.1em;
 }
 }
+
+.js:not(.lit) .inner::before {
+content: '';
+position: absolute;
+inset: 0 0 auto;
+height: var(--band);
+background: url('/remix/worlds/spores/tide.svg') center/cover no-repeat;
+pointer-events: none;
+}

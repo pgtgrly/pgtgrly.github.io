@@ -60,13 +60,13 @@ this.snow=0;
 this.airs=[];
 this.page=0;
 const sun=(this.sun=new T.DirectionalLight('#fff',5)),
-map=w.phone?1024:2048;
+map=w.phone?1024:1536;
 this.aim=new T.Object3D();
 sun.target=this.aim;
 sun.castShadow=true;
 sun.shadow.mapSize.set(map,map);
 sun.shadow.bias=-0.0004;
-sun.shadow.radius=2;
+sun.shadow.radius=w.phone?2:1.5;
 w.scene.add(sun,this.aim,w.look.sky());
 w.look.dome.visible=false;
 }

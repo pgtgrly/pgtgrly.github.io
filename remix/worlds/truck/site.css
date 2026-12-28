@@ -71,7 +71,7 @@ opacity: 1;
 pointer-events: auto;
 }
 
-.driving .load:not(.on) .apps-nav button {
+.driving .load:not(.on) :is(.apps-nav, .apps-nav > *) {
 pointer-events: none;
 }
 .driving .text {
@@ -436,8 +436,29 @@ list-style: none;
 padding: 0;
 }
 html:not(.driving) .load a {
+display: inline-grid;
+align-content: center;
+min-height: 44px;
+max-width: 100%;
 color: #ffe27a;
 font-weight: 700;
+}
+html:not(.driving) .load li span {
+display: block;
+font-size: 0.94em;
+font-weight: 400;
+color: #fff3d6;
+}
+html:not(.driving) .plates {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 0.1rem 1.25rem;
+}
+html:not(.driving) .plates a {
+min-width: 44px;
+margin: 0;
+justify-content: center;
 }
 html:not(.driving) .load p + p,
 html:not(.driving) .load ul,
@@ -874,5 +895,62 @@ gap: 0.64rem;
 }
 .driving .load.on.unfold .text li {
 margin-top: 0;
+}
+}
+
+@media (pointer: coarse) and (max-width: 31rem) {
+.driving .next .apps-nav:has(.dot:nth-child(6)) {
+--step-size: max(44px, 2.75rem);
+box-sizing: border-box;
+padding-inline: max(var(--step-size), calc(50% - 2 * var(--step-size)));
+}
+.driving .next .apps-nav:has(.dot:nth-child(6)) > [data-step] {
+position: absolute;
+inset-block: 0;
+margin-block: auto;
+}
+.driving .next .apps-nav > [data-step='-1'] {
+left: 0;
+}
+.driving .next .apps-nav > [data-step='1'] {
+right: 0;
+}
+}
+
+
+@media (max-aspect-ratio: 17/20) and (max-height: 45rem) {
+.driving .load.on.unfold[data-kind='studio'] {
+--dash: 7.98rem;
+width: 95vw;
+padding: 0.31rem 0.38rem;
+}
+.driving .load.on.unfold[data-kind='studio'] .text {
+font-size: max(14.25px, min(3.96vw, 2.24vh));
+line-height: 1.16;
+}
+.driving .unfold[data-kind='studio'] .shop {
+display: grid;
+grid-template-columns: minmax(0, 1fr) 6rem;
+align-items: center;
+gap: 0.08rem 0.32rem;
+padding-bottom: 0.24rem;
+}
+.driving .unfold[data-kind='studio'] .shop h2 {
+font-size: 1.09em;
+letter-spacing: 0;
+margin-bottom: 0;
+}
+.driving .unfold[data-kind='studio'] .shop p:not(.big) {
+grid-column: 1/-1;
+margin-top: 0.15rem;
+}
+.driving .unfold[data-kind='studio'] .shop p:last-child {
+grid-area: 1/2/3/3;
+border-left: 1px solid #fb9c52;
+padding-inline-start: 0.25rem;
+margin: 0;
+}
+.driving .unfold[data-kind='studio'] .next .app .big {
+margin-block: 0.08em;
 }
 }

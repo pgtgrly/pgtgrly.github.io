@@ -158,15 +158,25 @@ grid-template-columns: auto 1fr;
 column-gap: 0.8em;
 align-items: center;
 }
-.flap .leaf:first-child > :not(img, h2, .big) {
+.flap .leaf:first-child > :not(img, svg, h2, .big) {
 grid-column: 1 / 3;
 }
-.lit .flap img {
-grid-row: 1 / 3;
+.pocket {
+display: none;
+}
+.lit:not([data-showing-speller]) .pocket {
+display: block;
+}
+.lit .flap img,
+.lit .flap .pocket {
+grid-area: 1 / 1 / 3 / 2;
 margin: 0;
 width: 4em;
 height: 4em;
 max-width: none;
+}
+.lit .flap .leaf:only-child {
+grid-column: 1 / -1;
 }
 .flap .leaf:first-child h2 {
 align-self: end;
@@ -209,6 +219,9 @@ padding-top: 0.1em;
 }
 .tall.lit .flap :is(h2, h3) {
 font-size: 1.34em;
+}
+.tall.lit .flap .leaf:first-child h2 {
+font-size: min(1.34em, calc(var(--w) * 0.06));
 }
 .tall.lit .flap .big {
 font-size: 1.08em;

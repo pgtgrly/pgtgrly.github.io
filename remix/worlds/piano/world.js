@@ -77,7 +77,8 @@ this.advance(dt,true);
 this.keys.settle();
 Object.assign(this.fresh,{keys:true,act:true,paper:true});
 this.render();
-if(this.duo?.busy)setTimeout(()=>this.redraw(1),1000);
+clearTimeout(this.rest);
+if(this.duo?.busy)this.rest=setTimeout(()=>this.redraw(1),1000);
 });
 }
 }

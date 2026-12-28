@@ -8,7 +8,7 @@ import{B,cam,scene,soft}from'../stage.js';
 import{NOW}from'../moods.js';
 import{eye}from'../gaze.js';
 import{bang}from'../bang.js';
-import{before,tiles}from'/remix/parts/words.js';
+import{before,tiles}from'/remix/parts/speller.js';
 import{sound}from'../scene.js';
 import{TALL,telly}from'./telly.js';
 import{pouf}from'./pouf.js';
@@ -41,7 +41,6 @@ sound.play('click');
 sound.play('snow',{gain:0.7});
 const[x,z]=B.plan.botch;
 U.uRing.value[state.ring++%6].set(x,0.5-z*0.05,state.time,state.ring%6);
-return state.live?new Promise((done)=>setTimeout(done,480)):null;
 }
 
 
@@ -54,9 +53,9 @@ f=fetch.group;
 b.position.set(x,NOW.up*TALL*size,z);
 b.rotation.set(0,turn,Math.PI*NOW.up);
 b.scale.setScalar(size);
-f.position.set(mix(fx,cx,NOW.up),0,mix(fz,cz,NOW.up));
+f.position.set(mix(fx,cx,NOW.up)+0.054*NOW.studio,0,mix(fz,cz,NOW.up));
 f.rotation.y=mix(fturn,yaw,NOW.up);
-f.scale.setScalar(fsize*mix(1,2.05,NOW.up));
+f.scale.setScalar(fsize*mix(1,2.05,NOW.up)*(1+0.086*NOW.studio));
 }
 
 
@@ -72,7 +71,7 @@ return eye.on&&eye.name===name
 ?0
 :smooth(from,from+0.35,t)*(1-smooth(from+2.6,from+2.9,t));
 };
-const loaded=()=>tiles.length>before.length&&state.wk<0.5;
+const loaded=()=>!state.toy&&tiles.length>before.length&&state.wk<0.5;
 const during=()=>(bang?(bang.t>1&&bang.t<5.6?'stand':'cheer'):null);
 
 let arms=0,

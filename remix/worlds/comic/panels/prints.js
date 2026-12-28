@@ -19,15 +19,37 @@ const TURN=0.34;
 export class Prints extends T.Group{
 constructor(app,count){
 super();
+this.runner=mark(app,{out:1});
+this.add(this.runner);
+this.role=app.motion;
 this.toys=Array.from({length:count},(_,i)=>{
 const[a,b,side]=LOOKS[i%LOOKS.length];
-const g=mark(app,{a,b,side,id:20+i*2,line:1.4});
+const g=mark(app,{a,b,side});
 g.spin=sp();
 g.jump=0;
 g.up=0;
 this.add(g);
 return g;
 });
+}
+show(app){
+this.role=app.motion;
+this.runner.print(app);
+this.toys.forEach((g)=>{
+g.print(app);
+g.jump=g.up=g.spin.x=g.spin.v=0;
+});
+}
+follow(chase,t){
+const b=chase.bomb,
+o=this.runner;
+o.visible=b.visible;
+b.visible=false;
+if(!o.visible)return;
+o.position.copy(b.position);
+o.position.y+=b.scale.y*(chase.back?0.8:0.6+0.36*Math.abs(Math.sin(t*6)));
+o.scale.copy(b.scale);
+o.rotation.z=0.32*Math.sin(t*7);
 }
 get ready(){
 return true;
@@ -67,12 +89,18 @@ spring(g.spin,26,2.4,dt);
 g.jump-=9*dt;
 g.up=Math.max(0,g.up+g.jump*dt);
 const near=m?smooth(0.9,0.2,Math.abs(m.x-x))*clamp(m.x-x,-0.5,0.5):0;
-const float=0.05*Math.sin(t*1.7+i*0.9);
-g.position.set(x,0.62*this.size+0.22+float+g.up,0.1);
+const phase=t*2.6+i*0.74,
+hook=Math.sin(phase),
+orbit=this.role==='orbit',
+pour=this.role==='pour';
+const float=orbit?0.21*Math.cos(phase):pour?0.23*Math.abs(hook):0.08*hook;
+const pull=
+this.role==='attract'?(i%2?1:-1)*Math.sin(t*3)*0.065:orbit?0.08*hook:0;
+g.position.set(x+pull,0.64*this.size+0.35+float+g.up,0.1);
 g.rotation.set(
 0.05*Math.sin(t*1.1+i),
-(i-middle)*TURN+near+g.spin.x,
-0.04*Math.sin(t*1.3+i*2),
+clamp((i-middle)*TURN,-0.49,0.49)+near+g.spin.x,
+(orbit?0.29:pour?0.062:0.16)*hook,
 );
 });
 }

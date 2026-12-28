@@ -22,7 +22,7 @@ this.v=new Float32Array(n);
 this.u1=new Float32Array(n);
 this.v1=new Float32Array(n);
 this.ripe=new Float32Array(n).fill(1);
-this.wt=new Float32Array(n*NEAR);
+this.wt=null;
 this.dice=rng(11);
 this.s0=4*(form.wave/skin.cell/8.5)**2;
 this.pins=this.words();
@@ -53,7 +53,7 @@ if(to)out.push([i,to]);
 return out;
 }
 spell(o){
-const{N,P,nn}=this.skin,
+const{N,P,facing}=this.skin,
 sx=o.sx||1,
 t=write(o.lines,{height:1,gap:(o.gap??0.26)/sx,lead:o.lead||1.4}),
 d=distance(t.strokes.map((s)=>s.map((p)=>[p[0]*sx,p[1]]))),
@@ -63,7 +63,7 @@ long=o.lines.length+o.lines[0].length>3,
 clear=o.clear||0,
 out=[];
 for(let i=0;i<N;i++){
-if(P[i*3+2]<(o.z??-9)||nn[i*3+2]<0.05)continue;
+if(P[i*3+2]<(o.z??-9)||!facing[i])continue;
 if(o.from!=null&&(P[i*3]<o.from||P[i*3]>o.to))continue;
 const x=(P[i*3]-o.at[0])/H,
 y=(P[i*3+1]-o.at[1])/H;
@@ -82,10 +82,10 @@ return out;
 }
 
 drawn({loops,at,high,halo=0.075}){
-const{N,P,nn}=this.skin,
+const{N,P,facing}=this.skin,
 out=[];
 for(let i=0;i<N;i++){
-if(nn[i*3+2]<0.05)continue;
+if(!facing[i])continue;
 const x=(P[i*3]-at[0])/high,
 y=(P[i*3+1]-at[1])/high;
 if(abs(x)>0.6||abs(y)>0.6)continue;
@@ -108,17 +108,25 @@ return out;
 }
 
 weigh(){
-const{form:F,mode,wt}=this,
+const{form:F,mode}=this,
 {N,P,nb,most}=this.skin,
 g=mode.grain;
+if(!g){
+
+
+if(!this.uniform){
+const table=new Float32Array((NEAR+1)*NEAR);
+for(let d=1;d<=NEAR;d++)table.fill(1/d,d*NEAR,d*NEAR+d);
+this.uniform=table;
+}
+this.wt=this.uniform;
+}else{
+const wt=(this.wt=new Float32Array(N*NEAR));
 for(let i=0;i<N;i++){
 let s=0;
 for(let k=0;k<NEAR;k++){
 const j=nb[i*NEAR+k];
-if(j===i){
-wt[i*NEAR+k]=0;
-continue;
-}
+if(j===i)continue;
 const dx=P[j*3]-P[i*3],
 dy=P[j*3+1]-P[i*3+1],
 dz=P[j*3+2]-P[i*3+2],
@@ -129,6 +137,7 @@ wt[i*NEAR+k]=w;
 s+=w;
 }
 for(let k=0;k<NEAR;k++)wt[i*NEAR+k]/=s||1;
+}
 }
 
 this.dt=min(0.36,0.82/(this.s0*most*max(1,mode.size)));
@@ -161,6 +170,7 @@ v[i]=v[i]*0.35-s*0.7;
 step(n){
 const{wt,ripe,dt,mode,pins}=this,
 {N,nb,cs,seam}=this.skin,
+byCount=wt===this.uniform?this.skin.degree:null,
 C=mode.C,
 s0=this.s0*mode.size,
 hold=min(1,dt*0.35);
@@ -176,12 +186,13 @@ j2=nb[q+2],
 j3=nb[q+3],
 j4=nb[q+4],
 j5=nb[q+5],
-g0=wt[q],
-g1=wt[q+1],
-g2=wt[q+2],
-g3=wt[q+3],
-g4=wt[q+4],
-g5=wt[q+5];
+at=byCount?byCount[i]*NEAR:q,
+g0=wt[at],
+g1=wt[at+1],
+g2=wt[at+2],
+g3=wt[at+3],
+g4=wt[at+4],
+g5=wt[at+5];
 const a=u[j0]*g0+u[j1]*g1+u[j2]*g2+u[j3]*g3+u[j4]*g4+u[j5]*g5,
 c=v[j0]*g0+v[j1]*g1+v[j2]*g2+v[j3]*g3+v[j4]*g4+v[j5]*g5,
 x=C*p*w+p*w*w,
@@ -203,12 +214,14 @@ const g=1-Math.exp(-n*dt*0.035);
 for(let i=0;i<N;i++)ripe[i]+=(1-ripe[i])*g;
 }
 
-seen(){
+seen(reuse){
 const{u,ripe,mode}=this,
 {N,roots}=this.skin,
-a=new Uint8Array(N),
+a=reuse?.a??new Uint8Array(N),
+h=roots?(reuse?.h??new Uint8Array(roots.length)):null,
 k=mode.C>0.2?0.42:0.52;
 for(let i=0;i<N;i++)a[i]=clamp((u[i]*k+0.5)*ripe[i])*255;
-return{a,h:roots?Uint8Array.from(roots,(i)=>a[i]):null};
+if(h)for(let i=0;i<h.length;i++)h[i]=a[roots[i]];
+return{a,h};
 }
 }

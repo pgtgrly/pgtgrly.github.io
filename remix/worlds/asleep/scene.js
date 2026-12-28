@@ -30,7 +30,9 @@ import{Coat,Solid}from'./fur/coat.js';
 import{Place,eyes,HOUSE,I4}from'./fur/place.js';
 import{solid,SLAB,BOX,LID,fromHead}from'./fur/beast.js';
 import{write,nameLines}from'/remix/parts/kit/strokes.js';
-import{before,after,tiles as spelt}from'/remix/parts/words.js';
+import{spelling}from'/remix/parts/words.js';
+import{apps}from'/remix/parts/apps.js';
+import{toys}from'./fur/toys.js';
 const root=document.documentElement,
 $=(s)=>document.querySelector(s),
 $$=(s)=>[...document.querySelectorAll(s)],
@@ -45,19 +47,18 @@ open(canvas);
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('deep','lit'));
 root.classList.toggle('calm',still);
 const phone=Math.min(innerWidth,innerHeight)<560,
-coat=new Coat({seg:phone||(soft&&!pinned&&!still)?3:4}),
+coat=new Coat({seg:phone||(soft&&!pinned)?3:4}),
 long=new Coat({seg:12}),
-place=new Place(phone),
+place=new Place(),
 stops=$$('.stop'),
 texts=stops.map((s)=>s.querySelector('.text')),
 N=stops.length;
-place.letters(after);
 const AA=Math.min(most,4),
 view=new Sheet({deep:true}),
 small=new Sheet(),
 small2=new Sheet(),
-shade=new Shade(phone||(soft&&!pinned&&!still)?1024:2048),
-DENSITY=(phone?330:560)*(soft&&!pinned&&!still?0.5:1);
+shade=new Shade(phone||(soft&&!pinned)?1024:2048),
+DENSITY=(phone?330:560)*(soft&&!pinned?0.5:1);
 const CAM=q.get('cam')?.split(',').map(Number),
 BLUR=blur(),
 GRADE=grade(),
@@ -119,9 +120,11 @@ wait=[],
 doing=0,
 grown=new Set(),
 skins=new Map(),
-onDone=null;
+onGrowth=null,
+release=0;
 function ask(list){
-wait.push(...list);
+clearTimeout(release);
+for(const k of list)if(!wait.includes(k))wait.push(k);
 if(!hands.length){
 const n=clamp((navigator.hardwareConcurrency||2)-1,1,3);
 for(let i=0;i<n;i++){
@@ -129,15 +132,36 @@ const w=new Worker('/remix/worlds/asleep/fur/grow.js',{type:'module'});
 w.onmessage=({data})=>{
 doing--;
 w.free=true;
-if(data.skin)skins.set(data.k,new Solid(data.skin));
-(data.k==='whiskers'?long:coat).add(data.k,data.coat);
+if(data.meshes)place.receive(data);
+if(data.skin){
+skins.get(data.k)?.free();
+skins.set(data.k,new Solid(data.skin));
+}
+if(data.coat)(data.k==='whiskers'?long:coat).add(data.k,data.coat);
 grown.add(data.k);
+if(ready_&&still&&(data.meshes?(data.k==='hill'?pos>1.6:near(1)):show(data.k))){
 busy=true;
+wake();
+}
 feed();
-if(!wait.length&&!doing)onDone?.();
+onGrowth?.();
+if(!wait.length&&!doing){
+
+
+release=setTimeout(()=>{
+if(doing||wait.length)return;
+for(const worker of hands)worker.terminate();
+hands=[];
+},800);
+}
 };
 w.onerror=(e)=>{
 console.warn(e.message);
+onGrowth=null;
+ready_=false;
+wait.length=0;
+for(const worker of hands)worker.terminate();
+hands=[];
 root.classList.remove('deep','lit');
 };
 w.free=true;
@@ -150,19 +174,27 @@ function feed(){
 for(const w of hands){
 if(!w.free||!wait.length)continue;
 const c=views[Math.round(pos)]?.a[0]??16;
-wait.sort(
-(a,b)=>
-Math.abs((typeof a==='number'?a+1.5:a==='lids'||a==='whiskers'?42:c+9)-c)-
-Math.abs((typeof b==='number'?b+1.5:b==='lids'||b==='whiskers'?42:c+9)-c),
-);
+const distance=(k)=>{
+if(k==='meadow')return-1;
+if(k==='company')return near(1)?0:6;
+if(k==='hill')return pos>1.6?0:9;
+return Math.abs((typeof k==='number'?k+1.5:k==='turf'?c+9:42)-c);
+};
+wait.sort((a,b)=>distance(a)-distance(b));
 const k=wait.shift();
 w.free=false;
 doing++;
 w.postMessage({
 k,
 density:DENSITY,
-word:inWord(k)?word:null,
-thin:phone||(soft&&!pinned&&!still)?1.35:1,
+word:
+k==='company'
+?apps.list.map((a)=>spelling(a).after).find(Boolean)||''
+:inWord(k)
+?word
+:null,
+small:phone,
+thin:phone||(soft&&!pinned)?1.35:1,
 });
 }
 }
@@ -185,6 +217,9 @@ for(const s of[combA,combB])s.begin([0,0,0,0]);
 const rub={a:null,b:null,on:0,bang:null};
 function stroke(dt){
 const B=rub.bang;
+if(B||rub.b)rub.decay=23;
+else if(!(rub.decay>0))return;
+else rub.decay-=dt;
 combB.begin();
 RUB.use({
 uOld:combA,
@@ -252,8 +287,57 @@ birdsUp();
 }
 }
 const bomb={fuse:false,t:-1,burn:0,back:0},
-letters=spelt.map(({i,late})=>({i,late,on:late?0:1,y:0,v:0,r:(R()-0.5)*0.3})),
 puffs=[];
+let letters=[],
+before='',
+after='',
+shownApp=null,
+tossed=-100,
+phase=0;
+function choose(app){
+shownApp=app;
+({before,after}=spelling(app));
+letters=Array.from(after,(_,i)=>({
+i,
+late:i>=before.length,
+on:i<before.length?1:0,
+y:0,
+v:0,
+r:(R()-0.5)*0.3,
+}));
+puffs.length=0;
+phase=0;
+Object.assign(bomb,{fuse:false,t:-1,burn:0,back:1});
+const button=$('[data-light]');
+if(button)
+button.textContent=after
+?'Light the fuse'
+:app?.motion==='attract'
+?'Shake the beads'
+:app?.motion==='orbit'
+?'Spin the stars'
+:app?.motion==='pour'
+?'Scatter the rain'
+:'Bounce the toy';
+}
+choose(apps.app);
+apps.on(({app})=>{
+choose(app);
+tossed=t;
+busy=true;
+wake();
+});
+function bounce(){
+tossed=t;
+phase=(phase+0.35)%1;
+if(!still){
+const[x,y]=BOMB();
+rub.bang={x,y,r:0.12};
+stir(0.16,x);
+}
+busy=true;
+wake();
+}
 const flock=Array.from({length:11},(_,i)=>({
 x:(slimNow()?21.4:23.6)+i*0.92+(R()-0.5)*0.5,
 z:-0.6+(R()-0.5)*1.8,
@@ -805,7 +889,13 @@ const[x,y]=BOMB();
 bz||=skinZ(x,y);
 const s=bomb.t>=0?0:smooth(0,1,bomb.back??1),
 lift=breathAt(x,y);
-if(s>0.02){
+if(after)place.letters(after);
+if(shownApp&&!after){
+const age=Math.max(0,t-tossed),
+hop=still?0:Math.exp(-age*1.42)*Math.sin(7*age);
+toys(I,place.spark,shownApp,x,y,bz+lift,t,hop,phase);
+}
+if(after&&s>0.02){
 I(place.bomb,frame([x,y,bz+0.46+lift],0.92*s,-0.18,0.1,0.03*Math.sin(t*1.1)));
 const c=[1.42,1.8].map((v)=>v*0.92*s);
 I(
@@ -909,7 +999,8 @@ slim=slimNow();
 views=VIEWS();
 texts.forEach((x)=>x.style.setProperty('--h',x.offsetHeight+'px'));
 tops=stops.map((s)=>s.offsetTop).concat(root.scrollHeight);
-K=Math.min(devicePixelRatio||1,phone?2:1.75);
+K=Math.min(devicePixelRatio||1,phone?2:1.75,Math.sqrt(3200000/(W*H)));
+bz=0;
 if(was!==wordKey()){
 comb();
 if(was){
@@ -926,18 +1017,20 @@ if(canvas.width!==w||canvas.height!==h){
 canvas.width=w;
 canvas.height=h;
 }
-view.size(w,h,soft&&!pinned&&!still?0:q.has('aa')?+q.get('aa'):AA);
+view.size(w,h,soft&&!pinned?0:q.has('aa')?+q.get('aa'):AA);
 small.size(w/4,h/4);
 small2.size(w/4,h/4);
 }
 let lastY=0,
 quick=0;
-function tick(n){
-requestAnimationFrame(tick);
-if(document.hidden){
-last=n;
-return;
+let nextFrame=0;
+function wake(){
+if(ready_&&!pinned&&!document.hidden&&!nextFrame)nextFrame=requestAnimationFrame(tick);
 }
+function tick(n){
+nextFrame=0;
+if(document.hidden)return;
+if(!still)wake();
 const gone=Math.max(0,n-last);
 last=n;
 if(still){
@@ -983,8 +1076,18 @@ behavior:'instant',
 });
 };
 let ready_=false;
-res=soft?(pinned||still?+(q.get('res')||1):0.45):1;
-share=+(q.get('share')||(soft&&!pinned&&!still?0.3:1));
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden){
+cancelAnimationFrame(nextFrame);
+nextFrame=0;
+}else{
+last=performance.now();
+busy=true;
+wake();
+}
+});
+res=soft?(pinned?+(q.get('res')||1):still?0.8:0.55):1;
+share=+(q.get('share')||(soft&&!pinned?(still?0.54:0.32):1));
 lay();
 let hold;
 const again=()=>{
@@ -992,6 +1095,7 @@ clearTimeout(hold);
 hold=setTimeout(()=>{
 lay();
 busy=true;
+wake();
 },90);
 };
 addEventListener('resize',()=>{
@@ -1006,6 +1110,7 @@ addEventListener(
 'scroll',
 ()=>{
 busy=true;
+wake();
 },
 {passive:true},
 );
@@ -1018,11 +1123,12 @@ if(still||e.target.closest('a, button')||(e.target.closest('.text')&&String(getS
 const p=touch(e.clientX,e.clientY);
 if(!p)return;
 const[x,y]=BOMB();
-if(near(1)&&Math.hypot(p[0]-x,p[1]-y)<1.3)return light();
+if(near(1)&&Math.hypot(p[0]-x,p[1]-y)<1.3)return after?light():bounce();
 rub.bang={x:p[0],y:p[1],r:0.1};
 stir(0.24,p[0]);
 });
 $('[data-light]')?.addEventListener('click',()=>{
+if(!after)return bounce();
 if(still){
 if(bomb.t<0){
 step.force=1;
@@ -1037,6 +1143,7 @@ l.on=l.late?0:1;
 });
 }
 busy=true;
+wake();
 }else light();
 });
 const jump=(i)=>{
@@ -1096,7 +1203,7 @@ step(0);
 lensAt();
 }else step(0);
 pos=to;
-const all=[...slabs,'lids','whiskers','turf'];
+const all=[...slabs,'lids','whiskers','turf','meadow','hill','company'];
 const begin=()=>{
 ready_=true;
 if(still){
@@ -1115,30 +1222,22 @@ world.run(+(q.get('warm')||40));
 ready();
 }
 last=performance.now();
-if(!pinned)
-requestAnimationFrame((n)=>{
-last=n;
-tick(n);
-});
+wake();
 };
-if(pinned||still){
-onDone=()=>{
-onDone=null;
+
+
+const centre=views[Math.round(pos)].a[0];
+
+const needed=pinned?all:slabs.filter((k)=>Math.abs(k+1.5-centre)<(slim?6:8.5));
+if(!pinned){
+needed.push('meadow');
+if(near(1))needed.push('company');
+if(pos>1.6)needed.push('hill');
+if(centre>30)needed.push('lids','whiskers');
+}
+onGrowth=()=>{
+if(!needed.every((k)=>grown.has(k)))return;
+onGrowth=null;
 begin();
 };
-const c=views[Math.round(pos)].a[0];
-ask(
-still&&!pinned
-?all
-:all.filter((k)=>typeof k!=='number'||Math.abs(k+1.5-c)<(slim?13:15)),
-);
-}else{
 ask(all);
-const need=slabs.filter((k)=>Math.abs(k+1.5-views[Math.round(pos)].a[0])<(slim?6:8.5));
-const wait_=setInterval(()=>{
-if(need.every((k)=>grown.has(k))){
-clearInterval(wait_);
-begin();
-}
-},30);
-}

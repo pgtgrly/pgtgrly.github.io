@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{compileScene}from'/remix/parts/linking.js';
 import{it}from'./soap/state.js';
 import{
 u,
@@ -233,8 +234,12 @@ done();
 export function wake(){
 if(!it.live)return;
 if(still){
+if(!it.frame)
+it.frame=requestAnimationFrame(()=>{
+it.frame=0;
 for(let i=0;i<3;i++)tick(0.03);
 draw();
+});
 return;
 }
 if(it.asleep&&!pinned){
@@ -325,7 +330,8 @@ for(const material of Object.values(owner)){
 if(material?.isShaderMaterial)passes.add(new T.Mesh(plane,material));
 }
 }
-await Promise.all([back,front,passes].map((s)=>r.compileAsync(s,cam)));
+await Promise.all([back,front,passes].map((s)=>compileScene(r,s,cam)));
+passes.clear();
 plane.dispose();
 const reading=
 !pinned&&scrollY>0
@@ -339,8 +345,10 @@ if(reading>0)scrollTo({top:toY(reading),behavior:'instant'});
 it.live=true;
 it.shown=pinned?+q.get('u'):still?Math.round(toU(scrollY)):toU(scrollY);
 opening();
-for(let i=0;i<(still?90:soft?14:34);i++)it.N.flow.go(0.03);
-for(let i=0;i<24;i++)sheet.go(0.034);
+
+
+if(it.shown<0.95)for(let i=0;i<(soft?9:18);i++)it.N.flow.go(0.03);
+for(let i=0;i<12;i++)sheet.go(0.034);
 tick(0.016);
 draw();
 root.classList.remove('developing');

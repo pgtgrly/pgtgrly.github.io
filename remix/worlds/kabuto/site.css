@@ -693,3 +693,124 @@ display: inline;
 display: none;
 }
 }
+.lit .studio [data-do='light']:disabled {
+visibility: hidden;
+}
+.lit.waiting .world {
+opacity: 0;
+}
+.lit .stop:not(.here) :is(.apps-nav, .apps-nav > *) {
+pointer-events: none;
+}
+
+
+.lit .studio [data-do='light'] {
+justify-content: center;
+min-width: 8.75em;
+}
+@media (max-height: 620px) and (orientation: landscape) {
+.lit:not(.narrow) .studio .words {
+left: 59%;
+width: min(33rem, 38vw);
+line-height: 1.42;
+}
+.lit:not(.narrow) .studio h2 {
+font-size: min(1.91rem, 2.8vw);
+}
+.lit:not(.narrow) .studio .big {
+font-size: 1.18rem;
+}
+.lit:not(.narrow) .studio .go {
+gap: 0.6rem;
+}
+.lit:not(.narrow) .studio .go :is(a, button) {
+padding-inline: 0.76rem;
+min-height: 44px;
+}
+.lit:not(.narrow) .apps {
+--app-w: 0;
+margin-top: 0.87rem;
+}
+.lit:not(.narrow) .apps .app p {
+margin-top: 0.25rem;
+}
+.lit:not(.narrow) .apps .line {
+line-height: 1.23;
+}
+.lit:not(.narrow) .apps-nav {
+margin-top: 0;
+}
+.lit:not(.narrow) .apps-nav:has(.dot:nth-child(6)) .dot {
+display: none;
+}
+}
+@media (max-height: 620px) and (max-width: 683px) and (orientation: landscape) {
+.lit:not(.narrow) .apps-nav .dot {
+display: none;
+}
+}
+
+
+@media (max-height: 51rem) {
+.narrow .studio .copy {
+padding: 31svh 1rem 3.9rem;
+}
+.narrow .studio .words,
+.narrow .studio .app .line {
+font-size: 1rem;
+line-height: 1.34;
+}
+.narrow .studio .words::before {
+inset-inline: -1rem;
+}
+.narrow .studio .words p {
+margin-top: 0.32rem;
+}
+.narrow .studio .words .big {
+margin-top: 0.2rem;
+font-size: 1.02rem;
+line-height: 1.34;
+}
+.narrow .studio .words .go {
+gap: 0.42rem;
+margin-top: 0.6rem;
+}
+.narrow .studio .go :is(a, button) {
+min-height: 44px;
+font-size: 1rem;
+padding-inline: 0.46rem;
+}
+.narrow .studio .apps {
+--app-size: 44px;
+margin-top: 0.38rem;
+}
+.narrow .studio .apps .app {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: center;
+column-gap: 0.5rem;
+}
+.narrow .studio .app h3 {
+font-size: 1.2rem;
+min-width: 0;
+}
+.narrow .studio .app :is(.line, .more) {
+grid-column: 1 / -1;
+margin-top: 0.12rem;
+}
+.narrow .studio .app .when {
+max-width: 8.5rem;
+grid-column: 2;
+grid-row: 1;
+margin: 0;
+text-wrap: balance;
+text-align: right;
+}
+.narrow .studio .app .when a {
+line-height: 1.17;
+padding-block: 0.15rem;
+}
+.narrow .studio .apps-nav {
+margin-top: 0.22rem;
+}
+}

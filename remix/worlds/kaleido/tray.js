@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{$,canvas,still}from'./page.js';
-import{sideways}from'./tube/mirrors.js';
 
 const button=(what)=>$(`[data-do="${what}"]`)[0];
 
@@ -14,15 +13,6 @@ if(w.hint)w.hint.hidden=!!text;
 clearTimeout(quiet);
 if(text)quiet=setTimeout(()=>w.say(''),9000);
 };
-
-const now=(steps)=>{
-if(!still)return;
-w.open=w.openTo;
-sideways(w);
-w.settle(steps);
-w.redraw();
-};
-
 button('keep').addEventListener('click',()=>{
 w.render(false);
 canvas.toBlob((picture)=>{
@@ -35,12 +25,13 @@ w.say('Kept. It is in your downloads.');
 });
 });
 button('fuse')?.addEventListener('click',()=>{
+if(w.ring()||w.flip())return;
 if(!still){
 w.light();
 return;
 }
 w.blow();
 w.crack=w.flash=0;
-now(120);
+w.redraw?.(12);
 });
 }

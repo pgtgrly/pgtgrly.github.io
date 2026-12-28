@@ -24,6 +24,8 @@ const SH=new Target({mip:true});
 const LU=new Target();
 const LI=new Target({ms:4,depth:true});
 
+const spill=new Float32Array(24);
+const creases=new Float32Array(40);
 const text=document.createElement('canvas');
 const under=document.createElement('canvas');
 let textTex=null;
@@ -149,19 +151,19 @@ uM:pose.m,
 uT:note.t,
 uUp:[0,0],
 };
-const mark=(p.moth&&live(2))||null,
-spill=new Float32Array(24);
+const mark=(p.moth&&live(2))||null;
+spill.fill(0);
 note.spills
 .slice(-6)
 .forEach((b,j)=>spill.set([b.x,b.y,b.R*(1-Math.pow(1-clamp(b.t/1.7),3)),b.s],j*4));
-const cr=new Float32Array(40);
+const cr=creases.fill(0);
 note.creases.forEach((c,j)=>cr.set(c,j*4));
 let zoom=null;
 const lensOn=lens.seen>0.01&&!note.act;
 if(lensOn){
 const c=lens.calm?[lens.x*0.5,lens.y*0.5]:toNote(lens.x+note.W/2,note.H/2-lens.y),
 span=lens.R/lens.zoom,
-n=Math.min(1500,Math.round(lens.R*2*note.pr)),
+n=Math.min(960,Math.round(lens.R*2*note.pr)),
 R=[c[0],c[1],span,span];
 LU.size(n,n);
 LI.size(n,n);
@@ -176,6 +178,10 @@ lensTex=picture(under,{old:lensTex,mip:false});
 has=1;
 }
 zoom={uAt:c,uSpan:span,uHasX:has};
+}else if(LI.t&&Math.abs(note.uNow-4)>1.12){
+
+LU.free();
+LI.free();
 }
 const bent={
 uCr:buckle,

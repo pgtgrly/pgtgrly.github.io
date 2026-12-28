@@ -1,11 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{output}from'/remix/parts/sound/page.js';
 
 export function sound(){
-const c=new AudioContext(),
+const c=output(),
 out=c.createGain();
 out.gain.value=0;
 out.connect(c.destination);
-out.gain.linearRampToValueAtTime(0.5,c.currentTime+1.2);
+let pause=0,
+enabled=false;
 const n=c.sampleRate*3,
 b=c.createBuffer(1,n,c.sampleRate),
 d=b.getChannelData(0);
@@ -54,9 +56,26 @@ hit(120,28,1.6,0.9);
 hit(60,24,2.2,0.7,'triangle');
 },
 flap:()=>hit(240,160,0.08,0.1,'triangle'),
+start(){
+clearTimeout(pause);
+enabled=true;
+if(!document.hidden)c.resume();
+out.gain.cancelScheduledValues(c.currentTime);
+out.gain.setTargetAtTime(0.5,c.currentTime,0.22);
+},
+visible(shown){
+if(!shown){
+clearTimeout(pause);
+c.suspend();
+}else if(enabled)c.resume();
+},
 off(){
-out.gain.linearRampToValueAtTime(0,c.currentTime+0.3);
-setTimeout(()=>c.close(),500);
+enabled=false;
+out.gain.cancelScheduledValues(c.currentTime);
+out.gain.setTargetAtTime(0,c.currentTime,0.035);
+pause=setTimeout(()=>{
+if(!enabled)c.suspend();
+},240);
 },
 };
 }

@@ -106,7 +106,7 @@ padding: 0.36em 1em 0.42em;
 cursor: pointer;
 min-height: 44px;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
 background: rgb(92 58 24 / 0.62);
 }
 .front button[hidden] {
@@ -495,4 +495,9 @@ font-size: 1rem;
 }
 .js .words.shown {
 clip-path: none;
+}
+
+.front [style*='pointer-events: none'] .apps-nav,
+.front [style*='pointer-events: none'] .apps-nav button {
+pointer-events: none;
 }

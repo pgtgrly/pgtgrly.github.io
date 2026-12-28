@@ -45,8 +45,6 @@ hi=Math.max(hi,x);
 }
 for(let i=0;i<v.length;i++)o[i*4+c]=((v[i]-lo)/(hi-lo))*255;
 }
-const cv=document.createElement('canvas');
-cv.width=cv.height=n;
 const t=gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D,t);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,o);
@@ -61,7 +59,7 @@ const c=document.createElement('canvas'),
 s=72;
 c.width=s*3;
 c.height=s*2;
-const g=c.getContext('2d');
+const g=c.getContext('2d',{willReadFrequently:true});
 g.fillStyle='#000';
 g.fillRect(0,0,c.width,c.height);
 g.fillStyle=g.strokeStyle='#fff';

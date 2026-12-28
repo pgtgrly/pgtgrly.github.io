@@ -6,7 +6,7 @@ import{TAU}from'/remix/parts/kit/shape.js';
 import{find}from'./drawing/panes.js';
 import{known,say,still}from'./page.js';
 import{w}from'./world.js';
-import{before,after,game}from'/remix/parts/words.js';
+import{before,after,game}from'/remix/parts/speller.js';
 import{Chips}from'./window/chips.js';
 
 const BURN=0.9,
@@ -22,11 +22,8 @@ this.first=sheet.car.panes.length;
 this.phase=null;
 this.t=0;
 w.scene.add(this.chips.mesh);
-if(apps.app)
-apps.on(({app})=>{
-this.change(app);
-return still?undefined:new Promise((done)=>setTimeout(done,350));
-});
+this.prints=new Map();
+if(apps.app)apps.onFrame(({app})=>this.change(app));
 }
 #now(phase){
 this.phase=phase;
@@ -37,10 +34,32 @@ this.t=0;
 const{car}=this.sheet,
 o=w.pl.scene;
 for(const p of car.panes)if(p?.g==='studio')p.gone=true;
-if(car.panes.length>3600)car.panes.length=this.first;
+
+
+
+car.panes.length=this.first;
 car.draw(o);
+const{face,late,at}=car.show,
+key=[face?((face-1)%4)+1:0,+late,at].join('/');
+let print=this.prints.get(key);
+if(!print){
 const{made,rect}=find(car,o);
-this.sheet.read(rect);
+const[x,y,w,h]=rect,
+ids=new Uint16Array(w*h);
+for(let j=0;j<h;j++){
+const start=(y+j)*car.w+x;
+ids.set(car.ids.subarray(start,start+w),j*w);
+}
+print={rect,ids,panes:made.map((p)=>({...p}))};
+if(this.prints.size===4)this.prints.delete(this.prints.keys().next().value);
+this.prints.set(key,print);
+}else{
+const[x,y,w,h]=print.rect;
+for(let j=0;j<h;j++)car.ids.set(print.ids.subarray(j*w,j*w+w),(y+j)*car.w+x);
+for(const p of print.panes)car.panes.push({...p});
+}
+const made=car.panes.slice(this.first);
+this.sheet.read();
 for(const p of made)this.sheet.ink(p);
 return made;
 }
@@ -50,24 +69,26 @@ this.sheet.ink(p);
 if(i%3===0)w.sound.play('ping',{i:Math.round(p.y*6),gain:0.3,gap:0.03});
 };
 
-#settle(panes,from,last){
+#settle(panes,from,last,flight=FLIGHT){
 for(const p of panes){
 p.in=0;
 this.sheet.ink(p);
 }
 panes.sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y));
 this.arriving=panes;
-this.chips.gather(panes,last,FLIGHT,this.#land);
+this.end=last+flight+0.04;
+this.chips.gather(panes,last,flight,this.#land);
 this.#now('settle');
 }
 
 
 light(){
-if(this.phase)return;
+if(this.phase||apps.app!==game)return;
 known();
 this.#now('reach');
 say('The fuse is lit.');
 w.crew.light(()=>{
+if(this.phase!=='reach'||apps.app!==game)return;
 this.#now('burn');
 w.sound.play('fuse');
 });
@@ -159,20 +180,23 @@ late?`The bang turned ${before} into ${after}.`:`The bang turned ${after} back i
 change(app){
 const{car}=this.sheet;
 Object.assign(car.show,{app,at:apps.at});
-if(this.phase==='fall'||this.phase==='reach'||this.phase==='burn')return;
-const{stage}=car,
-theirs=(p)=>
-Math.hypot(p.x-stage.app.x,p.y-stage.app.y)<stage.app.r+0.01||
-p.y<stage.foot[1]+stage.foot[3],
-old=car.panes.filter((p)=>p&&!p.gone&&p.g==='studio'&&theirs(p));
-w.crew.shows();
+const old=car.panes.filter((p)=>p&&!p.gone&&p.g==='studio');
+if(this.phase&&this.phase!=='settle')w.crew.goHome();
+this.phase=null;
+this.banged=false;
+this.arriving=null;
+say('');
+this.chips.clear();
+const panes=this.#redraw();
 if(still){
-this.#redraw();
+w.draw();
 return;
 }
-this.chips.clear();
-this.chips.scatter(old,()=>V(0,0,0));
-this.#settle(this.#redraw().filter(theirs),stage.app,0.7);
+w.crew.shows();
+if(old.length&&panes.length){
+this.chips.scatter(old,()=>V());
+this.#settle(panes,car.stage.app,0.14,0.34);
+}
 w.sound.play('turn');
 }
 
@@ -184,7 +208,7 @@ else if(this.phase==='fall'&&this.t>FALL){
 this.#next();
 this.banged=true;
 this.#settle(this.#redraw(),w.car.stage.bomb,LAST);
-}else if(this.phase==='settle'&&this.t>LAST+FLIGHT+0.2)this.#done();
+}else if(this.phase==='settle'&&this.t>this.end)this.#done();
 this.chips.tick(dt);
 }
 }

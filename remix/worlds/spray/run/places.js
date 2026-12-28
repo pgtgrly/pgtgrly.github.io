@@ -2,8 +2,8 @@
 
 import{now}from'./now.js';
 import{soft,cover}from'../spray/gl.js';
-import{W,H,small,short,root,$,still,pinned,stops,signs,canvas,shape}from'./room.js';
-import{G,wall,dust,face,blank,known,made,drawn,hand}from'./sheets.js';
+import{W,H,small,short,root,$,stops,signs,canvas,shape}from'./room.js';
+import{G,wall,dust,face,blank,snap,under,mine,known,made,drawn,hand}from'./sheets.js';
 import{drop}from'./layers.js';
 import{PLACES}from'./posters.js';
 import{settle}from'./crew.js';
@@ -35,8 +35,8 @@ now.B.name=[
 [14+20*k,y+h0*0.515,W-36-52*k,h0*0.485],
 ];
 const dt=now.B.words[1][0][1]-14,
-R=Math.min(W*0.27,(dt-22)/2.28);
-now.B.disc=[W*0.5,18+(dt-18)/2,R];
+R=Math.max(18,Math.min(W*0.26,(dt-62)/2.16));
+now.B.disc=[W*0.5,(dt+62)/2,R];
 now.B.word=[16+12*k,y+8,W-40-42*k,room(2)-6-26*k];
 const th=Math.max(40,Math.min(room(3)-14-(short?0:W*0.22),W*0.62)),
 tw=Math.min(W-34-54*k,th*3);
@@ -106,11 +106,15 @@ now.B.lamp=small?[W*0.665,24]:[W*0.5,34];
 export function resize(){
 measure();
 const dpr=devicePixelRatio||1,
-most=soft?(pinned||still?2.2e6:0.9e6):small?1.5e6:2.4e6;
+most=soft?1e6:small?1.3e6:2.15e6;
 now.S=Math.min(dpr,Math.sqrt(most/(W*H)));
 fine();
-for(const s of[wall,dust,face,blank])s.size(W*now.S,H*now.S);
 made.forEach(drop);
+for(const s of[...under,...mine,snap])s.free();
+now.replay=null;
+
+blank.size(2,2);
+for(const s of[wall,dust,face])s.size(W*now.S,H*now.S);
 made.length=known.length=drawn.length=0;
 const u={
 uS:now.S,
@@ -134,8 +138,10 @@ now.dirty=true;
 }
 export const fine=()=>{
 now.V=Math.min(devicePixelRatio||1,now.S*1.0)*now.quality;
-canvas.width=Math.max(2,Math.round(W*now.V));
-canvas.height=Math.max(2,Math.round(H*now.V));
+const w=Math.max(2,Math.round(W*now.V)),
+h=Math.max(2,Math.round(H*now.V));
+if(canvas.width!==w)canvas.width=w;
+if(canvas.height!==h)canvas.height=h;
 };
 export function room(){
 const p=innerWidth>innerHeight&&innerHeight<480;

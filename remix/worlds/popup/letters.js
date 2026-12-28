@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{tiles,mixed}from'/remix/parts/words.js';
+import{tiles,mixed}from'/remix/parts/speller.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{V,join}from'/remix/parts/kit/geo.js';
 import{TAU,clamp,smooth}from'/remix/parts/kit/shape.js';

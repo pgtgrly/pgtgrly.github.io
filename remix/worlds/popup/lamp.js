@@ -64,7 +64,7 @@ export const lamps=[
 const l=new T.SpotLight('#ffd9a8',1,0,tight?0.6:0.56,1,0);
 l.position.set(LP.x+a,LP.y+b*0.4,LP.z+b);
 l.castShadow=true;
-l.shadow.mapSize.setScalar(phone?1024:1536);
+l.shadow.mapSize.setScalar(phone?768:1536);
 l.shadow.bias=-0.0006;
 l.shadow.normalBias=0.02;
 l.shadow.radius=2.4;

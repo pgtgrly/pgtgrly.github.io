@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{join}from'/remix/parts/kit/geo.js';
+import{still}from'./page.js';
 import{TAU,clamp,mix}from'/remix/parts/kit/shape.js';
 import{PI,put,sp,spring}from'./pop.js';
 import{card,circle}from'./paper.js';
@@ -26,50 +27,102 @@ const made=new Map(),
 R=high/2;
 const make=(app,i)=>{
 const[back,disc,mark,foot]=SETS[(i+SETS.length-1)%SETS.length],
-y=R*1.06,
+
+
 sheet=join([
-card(scallop(0,y,R*0.93,14,R*0.13),back,{z:-0.12,t:0.08}),
-card(circle(0,y,R*0.86,64),disc,{z:0.02,t:0.07}),
-picture(app,R*1.22,'#120d0a',{x:0.07,y:y-0.08,z:0.1,t:0.05,edge:'#120d0a'}),
-picture(app,R*1.22,mark,{y,z:0.2,t:0.2}),
-Array.from({length:9},(_,k)=>
-card(circle((k-4)*R*0.29,0,R*(0.3-Math.abs(k-4)*0.026),18),k%2?foot:back,{
-z:0.3+(k%2)*0.09,
-t:0.06,
-}),
-),
-]),
-m=p.mesh(sheet),
-o={m,down:sp(1),goal:1,wait:0};
-p.each((f,dt)=>{
-if(o.wait>0)o.wait-=dt;
-else spring(o.down,o.goal,dt,o.goal?120:62,o.goal?21:8.5);
-if(o.down.x>1)o.down.x=1;
-m.visible=o.down.x<0.99;
-
-const lie=mix(PI/2-0.02,lean,p.flat),
-low=o.down.x*high*1.2;
-m.matrix
-.copy(p.ground(x,z+(1-p.flat)*1.5))
-.multiply(
-put(0,0.02-low,0,-lie,0,clamp(o.down.v*-0.012,-0.12,0.12)+0.012*Math.sin(p.t*1.2)),
+card(scallop(0,0,R*0.93,16,R*0.13),back,{z:-0.12,t:0.08}),
+card(circle(0,0,R*0.86,72),disc,{z:0.02,t:0.07}),
+picture(app,R*1.52,'#120d0a',{x:0.06,y:-0.07,z:0.1,t:0.05,edge:'#120d0a'}),
+picture(app,R*1.52,mark,{z:0.2,t:0.2}),
+Array.from({length:16},(_,j)=>{
+const a=((j+0.5)*TAU)/16;
+return card(
+circle(R*0.948*Math.cos(a),R*0.948*Math.sin(a),R*0.039,9),
+j%2?disc:'#ffd465',
+{z:0.04,t:0.04},
 );
-});
-p.handle(m,{kind:'press',tile:'mark'});
-return o;
+}),
+]),
+feet=join(
+Array.from({length:9},(_,k)=>{
+const q=k-4,
+A=q*R*0.239,
+H=R*(0.32-Math.abs(q)*0.043);
+return card(
+[
+[A-0.44,0],
+[A-0.33,H*0.58],
+[A,H],
+[A+0.33,H*0.58],
+[A+0.44,0],
+].reverse(),
+k%2?foot:back,
+{z:0.31+(k%2)*0.09,t:0.09},
+);
+}),
+);
+return{sheet,feet};
 };
-return{
 
+
+
+let selected=null,
+wheel,
+stand,
+alternate=false;
+const down=sp(),
+twirl=sp();
+p.each((f,dt)=>{
+if(!selected)return;
+spring(down,0,dt,202,18);
+const lie=mix(PI/2-0.02,lean,p.flat),
+low=down.x*high*1.17,
+wobble=still?0:Math.sin(p.t*1.6),
+wind=selected.motion==='orbit'?0.17:selected.motion==='pour'?0.082:0.044,
+swivel=still?(alternate?-0.16:0):spring(twirl,0,dt,66,9)+wind*wobble;
+p.ground(x,z+(1-p.flat)*1.5,stand.matrix);
+stand.matrix.multiply(put(0,0.02-low,0,-lie,0,clamp(down.v*-0.012,-0.12,0.12)));
+wheel.matrix.copy(stand.matrix).multiply(put(0,R*1.06,0,0,wobble*0.066,swivel));
+});
+return{
 show(app,i){
-if(app&&!made.has(app))made.set(app,make(app,i));
-for(const[key,o]of made){
-const on=key===app;
-o.goal=on?0:1;
-o.wait=on?0.4:0;
+selected=app;
+if(!app){
+if(wheel)wheel.visible=stand.visible=false;
+return;
 }
+const pair=made.get(app)??make(app,i);
+made.delete(app);
+made.set(app,pair);
+if(!wheel){
+wheel=p.mesh(pair.sheet);
+stand=p.mesh(pair.feet);
+p.handle(wheel,{kind:'press',tile:'mark'});
+}else{
+wheel.geometry=pair.sheet;
+stand.geometry=pair.feet;
+}
+if(made.size>4){
+const[key,old]=made.entries().next().value;
+made.delete(key);
+old.sheet.dispose();
+old.feet.dispose();
+}
+wheel.visible=stand.visible=true;
+alternate=false;
+down.x=still?0:0.65;
+down.v=still?0:-2.1;
+twirl.x=0.78;
+twirl.v=-3.6;
 },
 nudge(){
-for(const o of made.values())if(!o.goal)o.down.v=1.6;
+if(!selected)return;
+alternate=!alternate;
+if(!still){
+twirl.x=(alternate?-1:1)*TAU;
+twirl.v=0;
+down.v=2.8;
+}
 },
 };
 }

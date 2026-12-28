@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{apps}from'/remix/parts/apps.js';
+import{speller}from'/remix/parts/words.js';
 import{draw as fillMark,loops,dots as dotsIn}from'/remix/parts/marks.js';
 import{Figure}from'../duo/figure.js';
 import{Sketch}from'../duo/sketch.js';
@@ -11,6 +12,7 @@ import{flour}from'../stage.js';
 import*as T from'/remix/parts/kit/three.min.js';
 
 const SHEEN=['#dfe9f5','#8fa3bd','#5a6b86','#48566f'].map(raw);
+const recipe={pop:0,attract:1,pour:2,orbit:3};
 const POWDERS=[
 ['yellow','orange','red'],
 ['sky','#5aa4ff','blue'],
@@ -19,30 +21,28 @@ const POWDERS=[
 ['white','yellow','orange'],
 ];
 export const bomb={x:0,z:0,r:1,unit:0.01};
+const plate={side:512};
+const colour=(app)=>POWDERS[recipe[app?.motion]??Math.max(0,apps.list.indexOf(app))%POWDERS.length];
 const IN=0.76;
 
 
 export function ring(p,box){
 Object.assign(bomb,{x:box.x,z:box.z,r:box.w/2});
-const n=26,
+const tones=colour(apps.app).map((k)=>raw(POWDER[k]||k)),
+n=26,
 f=new Figure(),
 a=0.885,
 r=((TAU*a)/n)*0.42;
-f.ring(
-'r',
-n,
-0,
-0,
-a,
-a,
-2,
-r,
-(k)=>SHEEN[Math.min(3,Math.floor(Math.abs(((k+0.12+0.5)%1)-0.5)*9))],
+f.ring('r',n,0,0,a,a,2,r,(k)=>
+!speller||apps.app!==speller
+?tones[Math.floor(k*n+0.5)%tones.length]
+:SHEEN[Math.min(3,Math.floor(Math.abs(((k+0.12+0.5)%1)-0.5)*9))],
 );
 const up=(d,side=0)=>{
 const t=Math.PI*0.75;
 return[Math.cos(t)*d-Math.sin(t)*side,Math.sin(t)*d+Math.cos(t)*side];
 };
+if(speller&&apps.app===speller){
 f.dot('c0',...up(1.05,-0.12),r*0.8,raw(POWDER.orange)).dot(
 'c1',
 ...up(1.05,0.12),
@@ -50,7 +50,9 @@ r*0.8,
 raw(POWDER.orange),
 );
 const k=Math.round(n*0.875);
-f.bond('r'+k,'c0','c1','r'+(k-1)).tie();
+f.bond('r'+k,'c0','c1','r'+(k-1));
+}
+f.tie();
 const s=new Sketch(),
 to=(x,y)=>[bomb.x+x*bomb.r,bomb.z-y*bomb.r];
 f.draw(s,to,bomb.r*0.016);
@@ -60,13 +62,14 @@ bomb.cap=to(...up(1.17));
 
 export function pictureOf(app){
 const{x,z,r}=bomb,
-size=r*1.26,
+size=r*1.42,
 side=r*IN*2,
-colours=POWDERS[Math.max(0,apps.list.indexOf(app))%POWDERS.length];
+colours=colour(app);
 return stencil(
 {x,z,w:side,h:side},
 (c)=>{
-const G=c.createLinearGradient(10,0,75,100);
+
+const G=c.createLinearGradient(x-0.38*size,z-0.42*size,x+0.27*size,z+0.44*size);
 colours.forEach((k,i)=>G.addColorStop(i/(colours.length-1),POWDER[k]||k));
 c.fillStyle=G;
 fillMark(c,app,x,z,size);
@@ -87,6 +90,7 @@ c.stroke();
 }
 },
 1,
+plate,
 );
 }
 
@@ -94,11 +98,16 @@ export function pourPicture(p,app,o){
 if(app)p.start(shake(pictureOf(app),{kind:'picture',time:1.4,loose:0.3,...o}));
 }
 
+const bands=14,
+strip=new T.BufferGeometry(),
+vertices=new T.BufferAttribute(new Float32Array(bands*12),2);
+strip.setAttribute('position',vertices.setUsage(T.DynamicDrawUsage));
+strip.boundingSphere=new T.Sphere();
 function slice(a,b){
 const R=bomb.r*IN,
-P=[],
-g=new T.BufferGeometry(),
-n=14;
+n=bands;
+let j=0;
+const at=(x,z)=>vertices.setXY(j++,bomb.x+x,bomb.z+z);
 a=Math.max(a,-R);
 b=Math.min(b,R);
 if(b-a<1e-5)return null;
@@ -107,14 +116,15 @@ const u=a+((b-a)*i)/n,
 v=a+((b-a)*(i+1))/n,
 s=Math.sqrt(Math.max(0,R*R-u*u)),
 t=Math.sqrt(Math.max(0,R*R-v*v));
-P.push(-s,u,s,u,t,v,-s,u,t,v,-t,v);
+at(-s,u);
+at(s,u);
+at(t,v);
+at(-s,u);
+at(t,v);
+at(-t,v);
 }
-g.setAttribute(
-'position',
-new T.BufferAttribute(new Float32Array(P.map((v,i)=>v+(i%2?bomb.z:bomb.x))),2),
-);
-g.boundingSphere=new T.Sphere();
-return g;
+vertices.needsUpdate=true;
+return strip;
 }
 const all=()=>[bomb.x-bomb.r,bomb.z-bomb.r,bomb.x+bomb.r,bomb.z+bomb.r];
 
@@ -122,11 +132,9 @@ export function sweep(a,b){
 const g=slice(a,b);
 if(!g)return;
 flour.clearShape(g,all());
-g.dispose();
 }
 export function pourSlice(a,b,pic,seed){
 const g=slice(a,b);
 if(!g)return;
-flour.pourShape(g,all(),pic,seed);
-g.dispose();
+for(let n=0;n<3;n++)flour.pourShape(g,all(),pic,seed+n);
 }

@@ -4,6 +4,8 @@ import{state}from'./state.js';
 import{mix,clamp,smooth}from'./pen.js';
 import{bay}from'./acts.js';
 import{S,stage}from'./desk.js';
+import{letters,court}from'./heraldry.js';
+import{apps}from'/remix/parts/apps.js';
 import{bombAt}from'./bomb.js';
 
 export function studio(v){
@@ -16,6 +18,9 @@ back=gone?smooth(4.9,5.6,S.boom):1,
 wob=S.fuse!==null?Math.sin(t*38)*0.05*smooth(0.4,2.2,S.fuse):Math.sin(t*1.4)*0.02,
 p=(n,x,y,kk,o,top)=>stage.page(n,x,y,kk,{py:0.5,...o},top);
 if(v<0.02)return;
+if(!letters()){
+if(apps.app)p('roundel',b.x,b.y,k*0.51,{rot:wob*1.3+(S.shine||0)});
+}else{
 p('mark',b.x,b.y,k,{rot:wob*0.3});
 if(back>0){
 const c=Math.cos(wob),
@@ -63,9 +68,10 @@ true,
 );
 }
 }
+}
 
-const fk=(state.L.bas.h/(state.L.tall?400:300))*v,
-fx=state.L.tall?b.x-r*1.75:b.x-r*1.72,
+const fk=(state.L.bas.h/(state.L.tall?480:300))*v,
+fx=state.L.tall?b.x-r*1.65:b.x-r*1.72,
 sc=S.scare;
 stage.walk('botch',fx,state.L.bas.y,fk,{
 id:'botch',
@@ -74,7 +80,7 @@ flipB:S.joy?2.2+0.4*Math.sin(t*13):1.05+0.06*Math.sin(t*1.7),
 flipF:S.joy?-2.2-0.4*Math.sin(t*13):undefined,
 seed:1,
 });
-stage.walk('fetch',state.L.tall?b.x+r*1.7:fx-175*fk,state.L.bas.y,fk*0.86,{
+stage.walk('fetch',state.L.tall?b.x+r*1.55:fx-175*fk,state.L.bas.y,fk*0.86,{
 id:'fetch',
 flip:state.L.tall?1:0,
 duck:sc,
@@ -96,10 +102,10 @@ fk*0.5*(1+0.12*Math.sin(t*21)),
 }
 if(!state.L.tall){
 stage.walk(
-'scribe',
+letters()?'scribe':court().kind,
 state.L.bas.x0+(state.L.bas.x1-state.L.bas.x0)*0.93,
 state.L.bas.y,
-fk*0.92,
+fk*0.92*(letters()?1:182/court().h),
 {
 id:'by',
 duck:sc,

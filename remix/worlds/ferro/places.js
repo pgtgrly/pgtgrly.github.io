@@ -120,37 +120,46 @@ export const fit=()=>{
 const cw=canvas.clientWidth,
 ch=canvas.clientHeight;
 if(!cw||!ch)return false;
-const d=Math.min(devicePixelRatio,state.tall?2:1.75);
+
+const tall=!band&&cw/ch<0.82;
+const d=Math.min(devicePixelRatio,tall?2:1.75,Math.sqrt((tall?1350000:2400000)/(cw*ch)));
 state.W=Math.round(cw*d);
 state.H=Math.round(ch*d);
-canvas.width=state.W;
-canvas.height=state.H;
+if(canvas.width!==state.W)canvas.width=state.W;
+if(canvas.height!==state.H)canvas.height=state.H;
 const wasTall=state.tall,
 was=state.asp;
 state.asp=state.W/state.H;
 state.tall=!band&&state.asp<0.82;
-state.w=Math.max(2,Math.round(state.W*state.scale));
-state.h=Math.max(2,Math.round(state.H*state.scale));
-for(const t of Object.values(T))t.drop?.();
+state.w=Math.max(16,Math.round(state.W*state.scale));
+state.h=Math.max(16,Math.round(state.H*state.scale));
+
+
+const target=(role,w,h,options)=>{
+const old=T[role];
+if(old?.w===w&&old.h===h)return old;
+old?.drop();
+return G.target(w,h,options);
+};
 const[a,b]=HX(),
 k=soft&&!pin&&!still?0.5:economical?0.75:1,
 hw=Math.round(a*k),
 hh=Math.round(b*k);
 T={
-splat:G.target(hw,hh),
-skin:G.target(hw,hh,{mip:true}),
-m0:G.target(hw>>3,hh>>3),
-m1:G.target(hw>>3,hh>>3),
-m2:G.target(hw>>5,hh>>5),
-stain:G.target(hw>>1,hh>>1),
-shade:G.target(192,192,{mip:true}),
-now:G.target(state.w,state.h,{depth:true}),
-a:G.target(state.w,state.h),
-b:G.target(state.w,state.h),
-b1:G.target(state.w>>2,state.h>>2),
-b2:G.target(state.w>>2,state.h>>2),
-c1:G.target(state.w>>4,state.h>>4),
-c2:G.target(state.w>>4,state.h>>4),
+splat:target('splat',hw,hh),
+skin:target('skin',hw,hh,{mip:true}),
+m0:target('m0',hw>>3,hh>>3),
+m1:target('m1',hw>>3,hh>>3),
+m2:target('m2',hw>>5,hh>>5),
+stain:target('stain',hw>>1,hh>>1),
+shade:target('shade',192,192,{mip:true}),
+now:target('now',state.w,state.h,{depth:true}),
+a:target('a',state.w,state.h),
+b:target('b',state.w,state.h),
+b1:target('b1',state.w>>2,state.h>>2),
+b2:target('b2',state.w>>2,state.h>>2),
+c1:target('c1',state.w>>4,state.h>>4),
+c2:target('c2',state.w>>4,state.h>>4),
 };
 state.fresh=1;
 for(const c of document.querySelectorAll('.copy'))c.style.setProperty('--h',c.offsetHeight+'px');

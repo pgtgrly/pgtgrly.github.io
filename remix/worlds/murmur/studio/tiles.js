@@ -9,11 +9,9 @@ const BOUNCE=0.34;
 const CARRIERS=3;
 const FAR=0.86;
 
-function paint(letter,late,size,dpr){
-const c=Object.assign(document.createElement('canvas'),{
-width:Math.ceil(size*dpr),
-height:Math.ceil(size*dpr),
-});
+function paint(c,letter,late,size,dpr){
+const side=Math.max(1,Math.ceil(size*dpr));
+c.width=c.height=side;
 const x=c.getContext('2d');
 x.scale((size*dpr)/100,(size*dpr)/100);
 const block=(left,top,w,h,r,colour)=>{
@@ -71,7 +69,7 @@ this.size=Math.min(view.step?view.step-4:view.duo*0.5,room/n);
 this.view=view;
 this.from=from+(view.step?0:Math.max(0,(room-this.size*n)/2));
 for(const t of this.list){
-t.sprite.canvas=paint(t.letter,t.late,this.size,view.dpr);
+t.sprite.canvas=paint(t.sprite.canvas,t.letter,t.late,this.size,view.dpr);
 this.sprites.update(t.sprite);
 Object.assign(t.sprite,{w:this.size,h:this.size,water:view.water});
 this.#home(t);

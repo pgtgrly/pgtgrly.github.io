@@ -5,7 +5,7 @@ import{noise,clamp}from'/remix/parts/kit/shape.js';
 import{badge,bomb,bombHigh}from'../pictures/bomb.js';
 import{painter}from'../pictures/painter.js';
 import{C,dot,face,solid}from'../wall/paint.js';
-import words,{game,tiles}from'/remix/parts/words.js';
+import words,{game,tiles}from'/remix/parts/speller.js';
 import{NOTE,Page}from'./page.js';
 import{Show}from'./show.js';
 
@@ -78,7 +78,8 @@ const{print}=this.wall;
 const n=Math.max(1,tiles.length);
 const rows=(el,w,size)=>(el?print.split(this.#text(el),w,size).length*2:0);
 const app=Math.max(0,...this.cards.map((el)=>4+rows(el.querySelector('.line'),32)));
-const need=4+rows(this.one('.about'),32)+3+app+(this.cards.length>1?4:1)+2;
+const need=
+4+rows(this.one('.about'),32)+3+app+(this.cards.length>1?3+this.#gap():1)+2;
 const y=Math.max(28,H-need-1);
 const s=Math.min(6,Math.floor(34/n),Math.round(6.4*ch));
 const high=Math.round(s/ch);
@@ -117,7 +118,7 @@ this.last.set(n,k?[face(3,this.wall.spare,this.ground,C.ivory),k]:[this.under[n]
 });
 }
 
-turnLine(after){
+turnLine(after,direct=false){
 const{cards}=this.wall;
 const{x,w}=this.plan.line;
 for(const[n,[f,r]]of after?this.last:this.first){
@@ -126,9 +127,12 @@ this.r[n]=r;
 if(!this.here)continue;
 cards.want[n]=f;
 cards.to[n]=r;
-cards.due[n]=cards.time+(((n%this.grid.TW)-this.grid.MX-x)/w)*0.7+Math.random()*0.1;
-cards.spin[n]=1;
-cards.bare[n]=Math.min(cards.bare[n],cards.time+0.5);
+cards.due[n]=direct
+?cards.time
+:cards.time+(((n%this.grid.TW)-this.grid.MX-x)/w)*0.7+Math.random()*0.1;
+cards.spin[n]=direct?0:1;
+cards.quick[n]=direct?1:0;
+cards.bare[n]=Math.min(cards.bare[n],cards.time+(direct?0:0.5));
 }
 }
 #text(el){
@@ -179,7 +183,7 @@ this.box({x:x-1,y,w:n+2,h:rows},(a,b,k)=>this.ours.push([k,this.f[k]]));
 #apps({x,y,w}){
 const on={on:'butter',ink:'navy',least:w,centre:false};
 let low=y;
-const lie={f:this.f.slice(),r:this.r.slice()};
+const rise=this.r.slice();
 this.layers=this.cards.map((el)=>{
 const into=[];
 const name=this.say(el.querySelector('h3'),{x,y,w,size:1.4,...on,into});
@@ -189,18 +193,35 @@ const when=this.say(link,{x,y:line.end,w,...on,ink:'deep',into});
 low=Math.max(low,when.end);
 return into;
 });
-this.r=lie.r;
+this.r=rise;
 const nav=this.one('.apps-nav');
 if(!nav)return low;
-this.#dots(nav,x,low+1);
-return low+3;
+const row=low+this.#gap();
+this.#dots(nav,x,row);
+return row+2;
+}
+
+#gap(){
+const{tall,rh}=this.grid;
+if(tall)return Math.max(1,Math.ceil(50/rh)-2);
+return matchMedia('(pointer: coarse)').matches?Math.max(1,Math.ceil(28/rh)-1):1;
 }
 
 #dots(nav,x,y){
 const{cw,rh,tall}=this.grid;
 const n=this.cards.length;
-const[arrow,step]=tall?[3.4,2.6]:[2.6,2];
-const wide=Math.ceil(arrow*2+step*n);
+
+
+const touch=matchMedia('(pointer: coarse)').matches;
+const room=tall||touch?32:27;
+const arrow=Math.min(room/4,Math.max(tall?3.4:2.6,(touch?(tall?50:54):30)/cw));
+const step=Math.min(
+(room-2*arrow)/n,
+Math.max(tall?2.6:2,(touch?(tall?50:54):28)/cw),
+);
+const width=arrow*2+step*n;
+const wide=Math.ceil(width);
+if(!tall)x=Math.min(x,58-wide);
 const draw=(at)=>(c)=>{
 c.beginPath();
 const size=Math.min(cw*0.5,rh*0.45);
@@ -226,7 +247,7 @@ this.navs.forEach((line,i)=>
 this.strip({x,n:wide,ground:this.ground,ink:C.ink},y,line,this.layers[i]),
 );
 nav.classList.add('said');
-nav.style.cssText=`left:${x*cw}px;top:${y*rh}px;height:${2*rh}px;--arrow:${arrow*cw}px;--dot:${step*cw}px`;
+nav.style.cssText=`left:${x*cw}px;top:${y*rh}px;width:${width*cw}px;height:${2*rh}px;--arrow:${arrow*cw}px;--dot:${step*cw}px`;
 }
 
 
@@ -242,21 +263,23 @@ turnApp(i){
 const{cards}=this.wall;
 const next=this.layers[i];
 if(!next||next===this.layer)return;
-const old=new Map(this.layer);
+const old=this.layer;
 for(const[n]of this.layer){
 this.f[n]=this.bare.f[n];
 this.r[n]=this.bare.r[n];
 this.calm[n]=this.bare.calm[n];
 }
 this.#wear(next);
-for(const[n]of next)old.set(n,0);
 this.layer=next;
 if(!this.here)return;
-for(const n of old.keys()){
+
+for(const layer of[old,next])
+for(const[n]of layer){
 cards.want[n]=this.f[n];
 cards.to[n]=this.r[n];
-cards.due[n]=cards.time+(n%this.grid.TW)*0.012;
-cards.spin[n]=2;
+cards.due[n]=cards.time+((n%this.grid.TW)/this.grid.TW)*0.088;
+cards.spin[n]=0;
+cards.quick[n]=1;
 }
 }
 
@@ -264,7 +287,7 @@ cards.spin[n]=2;
 quiet(on){
 for(const[k,f]of this.ours){
 this.f[k]=on?this.under[k]:f;
-if(this.here)this.wall.cards.rest(k,Math.random()*0.2);
+if(this.here)this.wall.cards.rest(k,Math.random()*0.055,true);
 }
 }
 
@@ -287,17 +310,19 @@ k.letter(letter,0,0.02,1.72,'navy');
 }),
 {rest:2},
 );
-this.hang(this.round,0,at.x,at.y);
+if(this.featured)this.hang(this.round,0,at.x,at.y);
+else this.clear(at);
 this.still(at);
 this.show.ready();
 }
 badge(app,i){
-if(!this.badges.has(app.slug)||this.badges.get(app.slug).gone){
+if(!this.badges.has(app)||this.badges.get(app).gone){
+for(const[key,frame]of this.badges)if(frame.gone)this.badges.delete(key);
 const{w,h}=this.plan.bomb;
 const{drawings,high}=badge(app,i);
-this.badges.set(app.slug,this.wall.reel.etch(w,h,this.grid.ch,drawings,high));
+this.badges.set(app,this.wall.reel.etch(w,h,this.grid.ch,drawings,high));
 }
-return this.badges.get(app.slug);
+return this.badges.get(app);
 }
 
 tileAt(i){
@@ -310,7 +335,11 @@ const{cards}=this.wall;
 this.box(box,(x,y,n)=>{
 this.f[n]=this.bare.f[n];
 this.r[n]=this.bare.r[n];
-if(this.here)cards.rest(n,Math.random()*0.3);
+if(this.here){
+cards.rest(n,Math.random()*0.075,true);
+cards.spin[n]=0;
+cards.bare[n]=0;
+}
 });
 }
 
@@ -324,6 +353,6 @@ press(x,y){
 return this.show.press(x,y);
 }
 get featured(){
-return!game||apps.app===game||!this.cards.length;
+return!this.cards.length||apps.app===game;
 }
 }

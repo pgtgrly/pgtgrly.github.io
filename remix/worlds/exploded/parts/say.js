@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{game}from'/remix/parts/words.js';
+import{game}from'/remix/parts/speller.js';
 export const SAY={
 crystal:['Crystal','The window. It keeps fingers off the hands.'],
 gasket:['Gasket','Keeps the rain out.'],

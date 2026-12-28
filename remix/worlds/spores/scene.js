@@ -11,10 +11,12 @@ import{Sky}from'./sky.js';
 import{light as lighter}from'./lite.js';
 import{Sprout,living,word}from'./vines.js';
 import{Ship,cloth}from'./ship.js';
+import{anchor}from'./signal.js';
 import{Answers,Runs,pod}from'./grow.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan as tune}from'./tune.js';
-import{tiles}from'/remix/parts/words.js';
+import{apps}from'/remix/parts/apps.js';
+import{speller,tiles}from'/remix/parts/speller.js';
 
 const F=Math.floor,
 $=(s)=>document.querySelector(s),
@@ -613,7 +615,9 @@ A.y+=up;
 },
 tap(w,ray,u){
 const s=w.ship,
-b=s.ball.getWorldPosition(V());
+b=(s.signal?.sail.visible?s.signal.sail:s.ball).getWorldPosition(V());
+if(Math.abs(u-2)<0.4&&s.signal?.sail.visible&&ray.distanceToPoint(b)<(w.narrow?2.1:3))
+return w.fire();
 if(Math.abs(u-2)<0.4&&ray.distanceToPoint(b)<1.5)return w.fire();
 if(u<0.3&&touch(w,ray)){
 w.swell=2.6;
@@ -700,7 +704,7 @@ if(u>0.6)sea.box.value.set(130,150);
 sea.u.uBig.value=sea.big;
 sea.u.uInner.value=[0.34,0.3,0.34,1.15,0.1][i]*(1-k)+[0.34,0.3,0.34,1.15,0.1][i+1]*k;
 sea.light(w.light);
-if(!w.band)fire(w,dt,u);
+if(!w.band&&!s.signal.sail.visible)fire(w,dt,u);
 sea.update(dt,s,u);
 s.update(dt,sea,u);
 {
@@ -994,8 +998,45 @@ R.set(0,0,0,0);
 }
 const C_=new T.Color();
 function controls(w){
+const ship=w.ship,
+button=$('.fire');
+const hoist=({app},starting=false)=>{
+const signal=!app?anchor:app!==speller?app:null;
+if(ship.bunting)ship.bunting.visible=!signal;
+
+if(w.cannon){
+w.cannon.t=-1;
+w.cannon.idle=0;
+w.cannon.wait=null;
+}
+w.hold=0;
+w.shake=0;
+ship.up=0;
+ship.shotAt=null;
+ship.more=ship.uMore.value=0;
+w.sea.u.uRing.value.set(0,0,0,0);
+w.shot.visible=false;
+ship.ball.visible=!signal;
+ship.ball.scale.setScalar(0.82);
+ship.signal.raise(signal);
+ship.uGust.value=0.76;
+if(signal)ship.two.bang();
+if(button)button.textContent=signal?'Catch a gust':'Light the fuse';
+if(!starting&&w.still)w.run(0);
+};
+apps.onFrame(hoist);
+if(!apps.app||apps.app!==speller)hoist({app:apps.app},true);
+
 w.fire=()=>{
-const c=w.cannon;
+if(ship.signal.sail.visible){
+ship.uGust.value=1;
+ship.signal.catchWind(w.still);
+ship.two.bang();
+sound.play('vine',{gain:0.92});
+if(w.still)requestAnimationFrame(()=>w.run(1));
+return;
+}
+const c=(w.cannon||={t:-1,n:0,idle:0});
 if(c.t>=0&&c.t<5)return;
 const still=w.still;
 w.ship.more=0;
@@ -1004,7 +1045,19 @@ w.ship.two.light();
 sound.play('fuse');
 w.ship.ball.visible=true;
 w.sea.u.uRing.value.set(0,0,0,0);
-if(still)w.run(110);
+if(still)
+requestAnimationFrame(()=>{
+if(!ship.signal.sail.visible){
+
+c.t=1.09;
+w.run(1);
+c.t=2.34;
+w.run(1);
+c.t=4.99;
+ship.uMore.value=ship.more;
+w.run(1);
+}
+});
 };
 $('.rain')?.addEventListener('click',()=>{
 rain(w);

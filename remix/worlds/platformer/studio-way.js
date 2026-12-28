@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{GREY}from'./pen.js';
-import{before,tiles}from'/remix/parts/words.js';
+import{before,tiles}from'/remix/parts/speller.js';
 const{hypot}=Math;
 
 const PAUSE=1.4;

@@ -21,13 +21,18 @@ scene.add(dome,water,...airy);
 export function build(){
 tall=innerWidth/innerHeight<0.9;
 if(C){
-scene.remove(C.scene);
-for(const f of A.airy)scene.remove(f);
-for(const m of C.all){
-m.geometry.dispose();
-m.lit.dispose();
-m.lit.dark.dispose();
+A.seal?.dispose();
+C.chisel.dispose();
+scene.remove(C.scene,...A.airy);
+const used=new Set();
+for(const m of A.airy){
+used.add(m.geometry).add(m.material);
 }
+for(const m of C.all){
+if(m.isInstancedMesh)m.dispose();
+used.add(m.geometry).add(m.lit).add(m.lit.dark);
+}
+for(const resource of used)resource.dispose();
 }
 C=court(r,{tall,fine:phone?0.72:1,soft});
 A=beasts(C,{tall,soft});

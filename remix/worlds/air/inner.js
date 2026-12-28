@@ -1,18 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
+import{surface}from'/remix/parts/surface.js';
 import{prepared}from'/remix/parts/linking.js';
 const c=document.querySelector('.strip canvas'),
 body=document.body,
 still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const able=()=>{
-try{
-const g=document.createElement('canvas').getContext('webgl2');
-g?.getExtension('WEBGL_lose_context')?.loseContext();
-return!!g;
-}catch{
-return false;
-}
-};
 async function begin(){
 const[G,{Air},{PLATE},T]=await Promise.all([
 import('./air/gl.js'),
@@ -50,7 +43,7 @@ const page=clamp(Math.sqrt((W*H)/1.3e6),0.5,1.4),
 k=page*(soft?1.7:1);
 air.skin=3*page;
 air.size(W,H,[3.6*k,1.75*k,3.4*k]);
-V=Math.min(devicePixelRatio||1,2,Math.sqrt((soft?9e5:5e6)/(W*H)));
+V=Math.min(devicePixelRatio||1,2,Math.sqrt((soft?9e5:2e6)/(W*H)));
 c.width=Math.round(W*V);
 c.height=Math.round(H*V);
 if(thing)gl.deleteTexture(thing);
@@ -126,21 +119,24 @@ if(e.target.closest('a,button'))return;
 const b=el.getBoundingClientRect();
 air.hits.push({x:e.clientX-b.left,y:e.clientY-b.top,r:9,a:3.2});
 });
-requestAnimationFrame(function frame(now){
-requestAnimationFrame(frame);
+whileVisible(
+(now)=>{
 const gap=Math.max(0,now-last);
-if(document.hidden||scrollY>H){
-last=now;
-return;
-}
 if(gap<DT*900)return;
 last=now;
 for(let i=0,n=Math.min(3,Math.max(1,Math.round(gap/1000/DT)));i<(soft?1:n);i++)
 step(DT);
 draw();
-});
+},
+{
+target:c,
+resume(time){
+last=time;
+},
+},
+);
 }
-if(able()){
+if(await surface(c,{depth:false,colour:'float'})){
 document.documentElement.classList.add('wired');
 begin().catch((e)=>{
 document.documentElement.classList.remove('wired');

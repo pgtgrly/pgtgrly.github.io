@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
 let A=null,
 out,
 noise,
@@ -9,7 +10,7 @@ beat=0,
 timer=0,
 note=0;
 const start=()=>{
-A=new AudioContext();
+A=output();
 const lim=A.createDynamicsCompressor();
 lim.threshold.value=-14;
 lim.ratio.value=8;
@@ -162,7 +163,8 @@ tone(t+i*0.09,'triangle',f,f,1.8,0.12,0.01),
 const ROOT=[55,55,73.42,55,82.41,73.42,55,82.41],
 STEP=[1,1.189,1.335,1.498,1.782,2];
 function band(){
-if(!on)return;
+clearTimeout(timer);
+if(!on||document.hidden)return;
 while(next<A.currentTime+0.3){
 const b=beat%4,
 bar=Math.floor(beat/4)%ROOT.length,
@@ -203,7 +205,7 @@ setTimeout(()=>on||A.suspend(),400);
 }
 return on;
 }
-addEventListener('visibilitychange',()=>{
+document.addEventListener('visibilitychange',()=>{
 if(A&&on){
 if(document.hidden){
 clearTimeout(timer);

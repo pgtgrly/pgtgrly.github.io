@@ -54,7 +54,9 @@ gl.linkProgram(p);
 return{p,h,u:null};
 }
 done(it){
-return!this.par||this.gl.getProgramParameter(it.p,this.par.COMPLETION_STATUS_KHR);
+
+
+return!!it.u||!this.par||this.gl.getProgramParameter(it.p,this.par.COMPLETION_STATUS_KHR);
 }
 
 use(it,numbers={},pictures={}){
@@ -84,6 +86,12 @@ if(!gl.getProgramParameter(it.p,gl.LINK_STATUS))
 throw new Error(
 (gl.getShaderInfoLog(it.h)||gl.getProgramInfoLog(it.p)||'no program').slice(0,900),
 );
+
+
+gl.detachShader(it.p,this.vertex);
+gl.detachShader(it.p,it.h);
+gl.deleteShader(it.h);
+it.h=null;
 it.u={};
 const n=gl.getProgramParameter(it.p,gl.ACTIVE_UNIFORMS);
 for(let i=0;i<n;i++){

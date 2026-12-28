@@ -30,8 +30,7 @@ if(!t)return;
 w.idle=0;
 tap(t);
 if(still){
-w.settle(9);
-w.redraw();
+w.redraw?.(9);
 }
 });
 goTo(w);
@@ -41,6 +40,8 @@ goTo(w);
 function goTo(w){
 const{secs}=w;
 document.addEventListener('focusin',(e)=>{
+
+if(!e.target.matches?.(':focus-visible'))return;
 const i=secs.indexOf(e.target.closest?.('.stop'));
 if(i>=0&&Math.abs(scrollY-i*w.stopH)>w.stopH*0.2)
 scrollTo({top:i*w.stopH,behavior:'instant'});

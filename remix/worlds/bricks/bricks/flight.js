@@ -8,9 +8,9 @@ import{N,P,Q,box,here,p0,q0,rest,sets,slotIn,trips,turnTo}from'./set.js';
 import{swing}from'./room.js';
 
 
-let ringA,ringY,ringR;
+let ringA,ringY,ringR,startAt,finishAt;
 export function rings(){
-[ringA,ringY,ringR]=[0,1,2].map(()=>new Float32Array(N));
+[ringA,ringY,ringR,startAt,finishAt]=[0,1,2,3,4].map(()=>new Float32Array(N));
 const n=new Array(32).fill(0),
 at=new Array(32).fill(0);
 for(const c of box.C)n[c]++;
@@ -51,15 +51,17 @@ return m;
 }
 
 
-export const spun=(q,v)=>{
-const tx=2*(q[1]*v[2]-q[2]*v[1]),
-ty=2*(q[2]*v[0]-q[0]*v[2]),
-tz=2*(q[0]*v[1]-q[1]*v[0]);
-return[
-v[0]+q[3]*tx+q[1]*tz-q[2]*ty,
-v[1]+q[3]*ty+q[2]*tx-q[0]*tz,
-v[2]+q[3]*tz+q[0]*ty-q[1]*tx,
-];
+export const spun=(q,v,out=[0,0,0])=>{
+const x=v[0],
+y=v[1],
+z=v[2],
+tx=2*(q[1]*z-q[2]*y),
+ty=2*(q[2]*x-q[0]*z),
+tz=2*(q[0]*y-q[1]*x);
+out[0]=x+q[3]*tx+q[1]*tz-q[2]*ty;
+out[1]=y+q[3]*ty+q[2]*tx-q[0]*tz;
+out[2]=z+q[3]*tz+q[0]*ty-q[1]*tx;
+return out;
 };
 export function groups(S){
 const g=S.groups,
@@ -103,11 +105,11 @@ p[2]=S.P[j+2];
 return;
 }
 const o=L[g],
-at=S.groups[g].at,
-v=spun(o.q,[S.P[j]-at[0],S.P[j+1]-at[1],S.P[j+2]-at[2]]),
-m=mulq(o.q,q);
-for(let n=0;n<3;n++)p[n]=o.p[n]+v[n];
-for(let n=0;n<4;n++)q[n]=m[n];
+at=S.groups[g].at;
+for(let n=0;n<3;n++)p[n]=S.P[j+n]-at[n];
+spun(o.q,p,p);
+mulq(o.q,q,q);
+for(let n=0;n<3;n++)p[n]+=o.p[n];
 }
 
 
@@ -157,22 +159,26 @@ o[2]=pa[2]*A+cz*B+pb[2]*D;
 tumbled(i,t,oq);
 }
 
+const spinAxis=[0,0,0,1];
 function tumbled(i,t,oq){
 const d=qa[0]*qb[0]+qa[1]*qb[1]+qa[2]*qb[2]+qa[3]*qb[3],
 s=d<0?-1:1,
 k=smooth(0.1,0.86,t),
-v=qa.map((a,n)=>a*(1-k)+qb[n]*k*s),
-l=Math.hypot(...v)||1,
 f=slotIn[i],
 n=(1+Math.floor(f*3))*(f>0.5?1:-1),
 h=Math.PI*n*smooth(0.12,0.84,t),
-ax=[Math.sin(f*40),Math.sin(f*70),Math.cos(f*40)],
-sh=Math.sin(h)/Math.hypot(...ax),
-m=mulq(
-[ax[0]*sh,ax[1]*sh,ax[2]*sh,Math.cos(h)],
-v.map((a)=>a/l),
-);
-for(let j=0;j<4;j++)oq[j]=m[j];
+x=Math.sin(f*40),
+y=Math.sin(f*70),
+z=Math.cos(f*40),
+sh=Math.sin(h)/Math.sqrt(1+y*y);
+spinAxis[0]=x*sh;
+spinAxis[1]=y*sh;
+spinAxis[2]=z*sh;
+spinAxis[3]=Math.cos(h);
+for(let j=0;j<4;j++)oq[j]=qa[j]*(1-k)+qb[j]*k*s;
+const l=Math.hypot(oq[0],oq[1],oq[2],oq[3])||1;
+for(let j=0;j<4;j++)oq[j]/=l;
+mulq(spinAxis,oq,oq);
 }
 
 
@@ -310,8 +316,8 @@ export function send(dur,order=1){
 for(let i=0;i<N;i++)for(let c=0;c<3;c++)p0[i*3+c]=P[i*4+c];
 q0.set(Q);
 const S=now.alt||sets[Math.round(now.u)],
-a=new Float32Array(N),
-b=new Float32Array(N),
+a=startAt,
+b=finishAt,
 top=Math.max(4,S.box[3]),
 r=rng(11),
 p=[0,0,0],
@@ -328,6 +334,7 @@ own?stand(dog,LD,i,p,q):stand(S,L,i,p,q);
 const whole=state.head&&S.whole[S.G[i]],
 near=Math.hypot(P[i*4]-p[0],P[i*4+1]-p[1],P[i*4+2]-p[2])<0.3;
 if(near||whole){
+a[i]=0;
 b[i]=1e-3;
 continue;
 }

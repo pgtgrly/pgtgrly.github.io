@@ -44,6 +44,12 @@ this.dirty=true;
 this.parts=[];
 this.t=0;
 }
+release(gl){
+if(this.vao)gl.deleteVertexArray(this.vao);
+if(this.buf)gl.deleteBuffer(this.buf);
+this.vao=this.buf=null;
+this.capacity=0;
+}
 clear(){
 this.n=0;
 this.parts.length=0;
@@ -507,7 +513,12 @@ sheet.dirty=true;
 gl.bindVertexArray(sheet.vao);
 if(sheet.dirty){
 gl.bindBuffer(gl.ARRAY_BUFFER,sheet.buf);
-gl.bufferData(gl.ARRAY_BUFFER,sheet.v.subarray(0,sheet.n*N),gl.DYNAMIC_DRAW);
+const used=sheet.n*N;
+if(!sheet.capacity||sheet.capacity<used){
+sheet.capacity=Math.ceil(used*1.16);
+gl.bufferData(gl.ARRAY_BUFFER,sheet.capacity*4,gl.DYNAMIC_DRAW);
+}
+gl.bufferSubData(gl.ARRAY_BUFFER,0,sheet.v,0,used);
 sheet.dirty=false;
 }
 G.set(P,{uSize:size,uK:k,uT:T,uPaper:paper});

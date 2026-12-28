@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{compileScene}from'/remix/parts/linking.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{DAY,NIGHT}from'../inks.js';
 import{body,loaded}from'/remix/parts/faces.js';
@@ -53,7 +54,6 @@ const ALL_OVER='precision highp float;in vec3 position;void main(){gl_Position=v
 
 export class Type{
 constructor(canvas,{keep}){
-if(!document.createElement('canvas').getContext('webgl2'))throw new Error('no WebGL 2');
 const r=new T.WebGLRenderer({
 canvas,
 antialias:false,
@@ -116,9 +116,9 @@ this.flat=new T.OrthographicCamera(-1,1,1,-1,0,1);
 prepare({scene,depth},camera){
 const shade=alone(this.quads,depth);
 return Promise.all([
-this.r.compileAsync(scene,camera),
-this.r.compileAsync(shade,camera),
-...[this.choose,this.paper,this.print].map((page)=>this.r.compileAsync(page,this.flat)),
+compileScene(this.r,scene,camera),
+compileScene(this.r,shade,camera),
+...[this.choose,this.paper,this.print].map((page)=>compileScene(this.r,page,this.flat)),
 ]);
 }
 get software(){

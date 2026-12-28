@@ -89,7 +89,7 @@ border-radius: 0.2em;
 padding: 0.75em 1.05em 0.8em;
 min-height: 2.75em;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
 background: #a81e0c;
 }
 .moves {
@@ -395,4 +395,45 @@ min-height: 44px;
 }
 .front .text :is(p:has(> a:only-child), .apps) {
 margin-top: 0.35rem;
+}
+.table {
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+gap: 0.2rem 1.2rem;
+}
+.table a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+}
+html:not(.deep) .table button {
+display: none;
+}
+.front .studio .table button {
+font-size: 0.94em;
+padding-inline: 0.95em;
+min-height: 44px;
+}
+@media (max-height: 730px) and (max-width: 759px) {
+.deep .studio .text {
+bottom: 0.45rem;
+}
+.front .studio h2 {
+font-size: 1.34em;
+}
+.front .studio .text > * + * {
+margin-top: 0.15em;
+}
+.deep .studio .line {
+font-size: 0.95em;
+}
+.deep .apps-nav {
+margin-top: 0;
+}
+}
+
+.deep .text .apps-nav,
+.deep .text .apps-nav button {
+pointer-events: inherit;
 }

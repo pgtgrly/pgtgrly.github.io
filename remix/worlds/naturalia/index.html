@@ -10,6 +10,7 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/naturalia/scene.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/gl.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/form.js">
@@ -28,6 +29,7 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/dyes.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/marble.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/tune.js">
@@ -38,9 +40,11 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/fruit.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/smoke.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/letter.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/plates/name.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/letters/sea.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/letters/land.js">
@@ -55,7 +59,6 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
 <link rel="modulepreload" href="/remix/worlds/naturalia/plates/shells.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/shell.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/coats.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/plates/twig.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/insects.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
@@ -100,7 +103,7 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
 {% if game %}<div class="plate" data-plate="shells"></div><div class="words shown">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
       <p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p data-featured class="moves lit-only"><button type="button" class="btn" data-bang>Burst the fruit</button></p></div>{% endif %}
+      <p class="moves lit-only"><button type="button" class="btn" data-bang>Burst the fruit</button></p></div>{% endif %}
   </section>
   <section class="stop last" aria-labelledby="h-links">
     <div class="label"><h2 id="h-links">Find me</h2>

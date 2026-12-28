@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{AGES}from'./ages.js';
 import{clamp,fit}from'./place.js';
 import{Plain}from'./plain.js';
@@ -35,13 +36,9 @@ if(what!=='hit'||++hits%5)return;
 at=(at+1)%old.length;
 show.ask(old[at]);
 });
-
-let seen=true;
-new IntersectionObserver(([e])=>(seen=e.isIntersecting)).observe(canvas);
 let last=0;
 function frame(now){
-requestAnimationFrame(frame);
-if(!seen||now-last<30)return;
+if(now-last<30)return;
 const dt=clamp((now-last)/1000,0,0.06);
 last=now;
 rally.step(dt);
@@ -56,7 +53,13 @@ for(let t=0;t<3.2;t+=0.03)rally.step(0.03);
 hits=0;
 show.draw({view,rally,t:rally.t},lift);
 canvas.classList.add('there');
-if(!calm)requestAnimationFrame(frame);
+if(!calm)
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+target:canvas,
+});
 }
 addEventListener('resize',()=>{
 if(canvas.clientWidth===W||!canvas.clientWidth)return;

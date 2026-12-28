@@ -185,7 +185,7 @@ cursor: pointer;
 margin-right: 0.8em;
 }
 .print a:hover,
-.print button:hover {
+.print button:where(:not(.apps-nav > *)):hover {
 color: #fff3d0;
 }
 .print.on {
@@ -679,4 +679,23 @@ margin: 0;
 .lit [data-print='studio'] .apps-nav button {
 min-width: var(--app-size);
 }
+}
+
+.lit .print:not(.on) :is(.apps-nav, .apps-nav button) {
+pointer-events: none;
+}
+
+.app h3 .foil {
+display: none;
+}
+html:not(.js) .app h3:has(.foil) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .foil {
+display: block;
+flex: none;
+width: 1.8em;
+height: 1.8em;
 }

@@ -3,7 +3,7 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{V,at,ball,join,paint,pipe}from'/remix/parts/kit/geo.js';
 import{draw,loops}from'/remix/parts/marks.js';
-import{back,front,H0,u,uSoap,views}from'./stage.js';
+import{back,front,still,H0,u,uSoap,views}from'./stage.js';
 import{FILM,ROOM,THREAD}from'./optics.js';
 import{NOISE}from'./noise.js';
 import{wire}from'./wire.js';
@@ -12,38 +12,40 @@ import{it}from'./state.js';
 const SIDE=128;
 const PAD=8;
 
-function distances(app){
-const c=Object.assign(document.createElement('canvas'),{width:SIDE,height:SIDE});
-const x=c.getContext('2d',{willReadFrequently:true});
+function distances(app,x){
+x.clearRect(0,0,SIDE,SIDE);
 draw(x,app,SIDE/2,SIDE/2,SIDE-PAD*2);
 const px=x.getImageData(0,0,SIDE,SIDE).data;
-const far=(inside)=>{
-const d=new Float32Array(SIDE*SIDE);
-for(let i=0;i<d.length;i++)d[i]=px[i*4+3]>127===inside?0:1e6;
-const line=new Float32Array(SIDE);
-for(const[step,row]of[
-[1,SIDE],
-[SIDE,1],
-])
-for(let j=0;j<SIDE;j++){
-for(let i=0;i<SIDE;i++)line[i]=d[j*row+i*step];
-for(let i=0;i<SIDE;i++){
-let best=1e6;
-for(let k=0;k<SIDE;k++)if(line[k]<1e6)best=Math.min(best,line[k]+(k-i)**2);
-d[j*row+i*step]=best;
+
+
+const mask=new Uint8Array(SIDE*SIDE);
+const field=new Float32Array(mask.length).fill(SIDE);
+for(let i=0;i<mask.length;i++)mask[i]=px[4*i+3]>127;
+for(const dir of[1,-1])
+for(let row=1;row<SIDE;row++)
+for(let column=1;column<SIDE-1;column++){
+const y=dir===1?row:SIDE-1-row;
+const x=dir===1?column:SIDE-1-column;
+const i=y*SIDE+x,
+side=i-dir,
+above=i-dir*SIDE;
+field[i]=Math.min(
+field[i],
+mask[side]!==mask[i]?0.5:field[side]+1,
+mask[above]!==mask[i]?0.5:field[above]+1,
+field[above-1]+Math.SQRT2,
+field[above+1]+Math.SQRT2,
+);
 }
-}
-return d;
-};
-const out=far(true);
-const inn=far(false);
-const a=new Float32Array(SIDE*SIDE*4);
+
+
+const data=new Uint8Array(mask.length);
 for(let j=0;j<SIDE;j++)
 for(let i=0;i<SIDE;i++){
-const s=(SIDE-1-j)*SIDE+i;
-a[(j*SIDE+i)*4]=(Math.sqrt(out[s])-Math.sqrt(inn[s]))/(SIDE-PAD*2);
+const at=(SIDE-1-j)*SIDE+i;
+data[j*SIDE+i]=Math.round(127.5+(mask[at]?-1:1)*Math.min(127.5,16*field[at]));
 }
-const t=new T.DataTexture(a,SIDE,SIDE,T.RGBAFormat,T.FloatType);
+const t=new T.DataTexture(data,SIDE,SIDE,T.RedFormat,T.UnsignedByteType);
 t.minFilter=t.magFilter=T.LinearFilter;
 t.needsUpdate=true;
 return t;
@@ -52,6 +54,12 @@ return t;
 export class Mark{
 constructor(size){
 this.size=size;
+this.bent=new Map();
+this.paper=Object.assign(document.createElement('canvas'),{width:SIDE,height:SIDE}).getContext(
+'2d',
+{willReadFrequently:true},
+);
+this.grip=V(-0.19,-0.89,0);
 this.app=null;
 this.steel=new T.Mesh(new T.BufferGeometry(),H0.m);
 this.film=new T.Mesh(
@@ -75,7 +83,7 @@ uTop:{value:1},
 vertexShader:
 'varying vec2 v;varying vec3 vN,vW;void main(){v=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',
 fragmentShader:`uniform sampler2D uSoap,uEdge;uniform float uTop;varying vec2 v;varying vec3 vN,vW;${NOISE}${ROOM}${FILM}${THREAD}
-void main(){float d=texture2D(uEdge,v).r;if(d>0.)discard;vec3 V=normalize(cameraPosition-vW),N=normalize(vN);vec2 w=vec2(fb(v*5.+uTime*.16),fb(v.yx*5.-uTime*.13+4.))-.47;float y=clamp((v.y-.5)*uTop+.5,0.,1.),nm=720.*(texture2D(uSoap,v*.42+.24).r*.55+.14)*mix(1.5,.3,y)+14.;vec4 c=film(vW,normalize(N+vec3(w*.10,0.)),V,nm,.03);float g=-d/max(fwidth(d)*2.6,.0001);if(g<1.)c=over(thread(g,N),c);gl_FragColor=c;}`,
+void main(){float d=texture2D(uEdge,v).r-.5;if(d>0.)discard;vec3 V=normalize(cameraPosition-vW),N=normalize(vN);vec2 w=vec2(fb(v*5.+uTime*.16),fb(v.yx*5.-uTime*.13+4.))-.47;float y=clamp((v.y-.5)*uTop+.5,0.,1.),nm=720.*(texture2D(uSoap,v*.42+.24).r*.55+.14)*mix(1.5,.3,y)+14.;vec4 c=film(vW,normalize(N+vec3(w*.10,0.)),V,nm,.03);float g=-d/max(fwidth(d)*2.6,.0001);if(g<1.)c=over(thread(g,N),c);gl_FragColor=c;}`,
 }),
 );
 this.film.renderOrder=4;
@@ -88,40 +96,61 @@ back.add(this.steel);
 front.add(this.film);
 }
 
-bend(app){
+bend(app,d){
 this.app=app;
 if(!app)return;
-this.steel.geometry.dispose();
+this.turnAt=performance.now();
+this.dir=d;
+const m=this.film.material.uniforms;
+if(!this.bent.has(app.mark)){
+if(this.bent.size===3){
+const[key,old]=this.bent.entries().next().value;
+this.bent.delete(key);
+old.steel.dispose();
+old.edge.dispose();
+}
+this.bent.set(app.mark,this.shape(app));
+}
+const{steel,edge}=this.bent.get(app.mark);
+this.steel.geometry=steel;
+m.uEdge.value=edge;
+m.uHue.value={attract:0.26,pour:0.74,orbit:1.17}[app.motion]??0.88;
+}
+shape(app){
 const all=loops(app,1.6);
 let foot=[0,9];
 for(const l of all)for(const p of l)if(p[1]<foot[1])foot=p;
 
 const stem=[
 V(foot[0],foot[1],0),
-V(foot[0],foot[1]-0.1,0),
-V(foot[0]*0.5+0.08,-0.72,0),
-V(0.22,-0.8,0),
+V(foot[0],foot[1]-0.065,0),
+
+V(foot[0]*0.42-0.08,-0.525,0),
+V(-0.29,-0.59,0),
+V(-0.33,-0.77,0),
+V(-0.24,-0.89,0),
 ];
-this.grip=V(0.15,-0.8,0);
-this.steel.geometry=join(
+const steel=join(
 [
 ...all.map((l)=>wire(l,0.013,true,8)),
 pipe(stem,0.014,8,26),
-at(ball(0.03,12,8),0.22,-0.8,0),
+at(ball(0.03,12,8),-0.24,-0.89,0),
 ].map((g)=>paint(g,'#c3ccd2',0.16,0.9,26)),
 );
-this.film.material.uniforms.uEdge.value?.dispose();
-this.film.material.uniforms.uEdge.value=distances(app);
+return{steel,edge:distances(app,this.paper)};
 }
 
 place(mouth,seen){
 const on=!!this.app&&seen;
 this.steel.visible=this.film.visible=on;
 if(!on)return;
-const turn=0.16*Math.sin(it.t*0.6);
-const lean=0.05*Math.sin(it.t*0.9+1);
+const a=still?0:Math.max(0,1-(performance.now()-this.turnAt)/610);
+const kick=this.dir*a*a;
+const turn=0.14*Math.sin(it.t*0.6)+kick*(this.app.motion==='attract'?0.93:0.26);
+const lean=0.052*Math.sin(it.t*0.9+1)+kick*(this.app.motion==='orbit'?0.64:0.14);
+const tip=this.app.motion==='pour'?0.63*kick:0;
 for(const o of[this.steel,this.film]){
-o.rotation.set(0,turn,lean,'YXZ');
+o.rotation.set(tip,turn,lean,'YXZ');
 o.position.copy(this.grip).multiplyScalar(-this.size).applyEuler(o.rotation).add(mouth);
 }
 this.film.material.uniforms.uTop.value=it.down;

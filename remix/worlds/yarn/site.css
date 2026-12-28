@@ -59,14 +59,15 @@ gap: 1.6svh 1.4vw;
 opacity: 1;
 }
 
-.lit .plot:not(.on) .apps-nav button {
+.lit .plot:not(.on) :is(.apps-nav, .apps-nav button),
+.lit .note[data-away] :is(.apps-nav, .apps-nav button) {
 pointer-events: none;
 }
 .lit [data-on],
 .lit .tag {
 transform-origin: 0 0;
 }
-.lit .on [data-on] {
+.lit .on [data-on]:not(.app) {
 pointer-events: auto;
 opacity: var(--o, 1);
 }
@@ -668,7 +669,7 @@ html:not(.lit) .says {
 display: grid;
 gap: 1.2rem;
 }
-html:not(.lit) :is(button, .put, .moth, .how, .back) {
+html:not(.lit) :is(button:where(:not(.apps-nav > *)), .put, .moth, .how, .back) {
 display: none;
 }
 html:not(.lit) .links {
@@ -778,4 +779,20 @@ gap: 0.6rem;
 .lit .top .far {
 margin-left: 0;
 }
+}
+
+.app h3 .chain-stitch {
+display: none;
+}
+html:not(.js) .app h3:has(.chain-stitch) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .chain-stitch {
+display: block;
+flex: none;
+width: 1.95em;
+height: 1.95em;
+transform: rotate(-7deg);
 }

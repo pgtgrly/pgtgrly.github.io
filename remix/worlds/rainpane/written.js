@@ -67,8 +67,10 @@ return this.head.concat(this.body);
 }
 resize(scale){
 this.scale=scale;
-this.sheet.width=Math.round(now.W*scale);
-this.sheet.height=Math.round(now.H*scale);
+const width=Math.round(now.W*scale),
+height=Math.round(now.H*scale);
+if(width!==this.sheet.width)this.sheet.width=width;
+if(height!==this.sheet.height)this.sheet.height=height;
 }
 
 open(stop,draw,first){
@@ -320,8 +322,10 @@ this.drip(1,true);
 }
 }
 #write(dt){
+if(this.long<this.total){
 this.long+=dt*this.speed*(still?99:1);
 this.draw();
+}
 if(this.long>=this.total){
 this.done=true;
 this.t=0;

@@ -338,8 +338,13 @@ margin: 0.2rem 0 0.7rem;
 text-wrap: balance;
 }
 
-.one-by-one > .apps-row > .app:not([data-on], [data-going]) {
-display: none;
+
+.js .apps-shot .app {
+display: flex;
+flex-direction: column;
+}
+.js .apps-shot .app > p:last-child {
+margin-top: auto;
 }
 
 
@@ -683,4 +688,24 @@ box-shadow:
 .js:not(.lit) .act,
 .js:not(.lit) .front .sound.sound.sound {
 visibility: hidden;
+}
+
+.js .copy[data-away] :is(.apps-nav, .apps-nav button) {
+pointer-events: none;
+}
+
+.app h3 .cel-print {
+display: none;
+}
+html:not(.js) .app h3:has(.cel-print) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .cel-print {
+display: block;
+flex: none;
+width: 1.6em;
+height: 1.6em;
+transform: rotate(-9deg);
 }

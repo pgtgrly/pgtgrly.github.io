@@ -76,7 +76,7 @@ press(){
 const{vw,rh,cw}=this.grid;
 if(!this.lines.length)this.lines.push([]);
 const k=Math.min(2048/vw,Math.max(1.6,devicePixelRatio||1),4096/(this.lines.length*2*rh));
-const row=Math.round(2*rh*k);
+const row=Math.max(1,Math.min(Math.round(2*rh*k),Math.floor(4096/this.lines.length)));
 const c=canvas(Math.round(vw*k),row*this.lines.length);
 const x=reading(c);
 x.scale(k,k);
@@ -130,7 +130,9 @@ const{W,H}=this.grid;
 const small=canvas(W*3,H*3);
 const x=reading(small);
 x.imageSmoothingQuality='high';
-x.drawImage(this.poster(words),0,0,W*3,H*3);
+const full=this.poster(words);
+x.drawImage(full,0,0,W*3,H*3);
+full.width=full.height=1;
 const d=x.getImageData(0,0,W*3,H*3).data;
 return(cx,cy)=>{
 let n=0;

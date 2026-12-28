@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{GLYPH}from'/remix/parts/kit/strokes.js';
 import{rng,clamp}from'./gl.js';
 import{WHERE,HIT,NAME,aim}from'./second.js';
 const ell=(cx,cy,rx,ry,a,b,n)=>
@@ -65,14 +66,16 @@ out=[],
 sizes=[0.285,0.235,0.185,0.14,0.1,0.068,0.042].map((v)=>(v*k)/0.52);
 for(const row of rows)
 [...row.text].forEach((ch,i)=>{
-const w=row.w*0.8*(WIDE[ch]/0.76),
+const[advance,strokes]=GLYPH[ch],
+dx=WIDE[ch]||advance,
+w=Math.max(k*2.3,row.w*0.8*(Math.min(dx,0.9)/0.76)),
 x0=row.x+i*row.w+(row.w*0.84-w)/2,
-segs=SHAPE[ch].flatMap((line)=>
+segs=(SHAPE[ch]||strokes).flatMap((line)=>
 line
 .slice(1)
 .map((b,j)=>
 [line[j],b].map(([x,y])=>[
-x0+k+(x/WIDE[ch])*(w-2*k),
+x0+k+(x/dx)*(w-2*k),
 row.y+k+y*(row.h-2*k),
 ]),
 ),
@@ -117,7 +120,7 @@ grid.has(g)?grid.get(g).push(q):grid.set(g,[q]);
 mine.push(q);
 }
 });
-const kind=row.spill[i];
+const kind=row.spill[i%row.spill.length];
 for(const[x,y,z]of mine)out.push(spill(kind,deep(x,y,z,r),r));
 });
 return out;

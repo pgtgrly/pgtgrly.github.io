@@ -11,6 +11,7 @@ look: {"name": "autoroute", "first_ink": "#fff", "title": "Circuit board", "says
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/autoroute/main.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/kit/three.min.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
@@ -35,16 +36,14 @@ look: {"name": "autoroute", "first_ink": "#fff", "title": "Circuit board", "says
     <p>{{ t.talking }}</p></div>
 </div></section>
 <section class="stop" id="studio" aria-labelledby="h-studio"><div class="copy">
-  <div class="shop" data-at="shop"><h2 id="h-studio">{{ s.name }}</h2>
-    <p class="lede">{{ s.line | join: " " }}</p>
+  <div class="shop" data-at="shop"><a class="badge" href="{{ s.url }}"><h2 id="h-studio">{{ s.name }}</h2>
+    <p class="lede">{{ s.line | join: " " }}</p></a>
     <p>{{ s.about }} {{ cast_line }}</p>
-    <p class="go"><button type="button" class="over moves">Overload it</button> <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
+    <p class="go"><button type="button" class="over moves">Overload it</button> {% if spell_later %}<button type="button" class="plug" data-speller aria-pressed="false">Plug in the rest</button>{% endif %}</p>
     <p class="after moves" role="status"></p></div>
-  {% if game %}{% if game_later %}{% assign spelt = game_later | split: "" %}<p class="five" aria-hidden="true">{% for c in spelt %}<b{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}<div class="next" data-at="next">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+  {% if game %}{% if spell_later %}{% assign spelt = spell_later | split: "" %}<p class="five" data-speller aria-hidden="true">{% for c in spelt %}<b{% if forloop.index > spell_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</p>{% endif %}<div class="next" data-at="next">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
       <p class="take">{{ game_line }}</p>
-      {% if game.text %}<p class="fall">{{ game.text }}</p>{% endif %}
-      <p class="fall">{{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p data-featured class="fall moves"><button type="button" class="plug" aria-pressed="false">Plug in the rest</button></p></div>{% endif %}
+      <p class="fall">{% if game.text %}{{ game.text }} {% endif %}{{ game.when }}.</p></div>{% endfor %}{% include remix/apps-end.html %}</div>{% endif %}
 </div></section>
 <section class="stop" id="talks" aria-labelledby="h-talks"><div class="copy">
   <div class="screen" data-at="talks"><h2 id="h-talks">Talks</h2>

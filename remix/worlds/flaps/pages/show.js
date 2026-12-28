@@ -4,7 +4,7 @@
 import{apps}from'/remix/parts/apps.js';
 import{film}from'../wall/blocks.js';
 import{C,dot,face,isLong}from'../wall/paint.js';
-import{game,tiles}from'/remix/parts/words.js';
+import{game,tiles}from'/remix/parts/speller.js';
 import{Dog,Robot}from'./crew.js';
 
 const FIRST=3.2;
@@ -26,8 +26,8 @@ this.page=page;
 this.wall=page.wall;
 this.robot=new Robot(this.wall);
 this.dog=new Dog(this.wall);
-if(game&&page.cards.length)
-apps.on(({app,d})=>{
+if(page.cards.length)
+apps.onFrame(({app,d})=>{
 page.turnApp(apps.at);
 this.wall.sound.play('leaf',{gain:0.6,pan:d*0.3});
 this.#other(app);
@@ -43,6 +43,8 @@ this.at={x:at.x+at.w/2,y:at.y+at.h/2};
 this.path=this.#rope();
 this.robot.place(robot.x,robot.y);
 this.dog.place(this.home.x,this.home.ground);
+this.badge=null;
+this.moment=0;
 if(this.page.featured){
 early.forEach((tile)=>this.#put(tile.i));
 if(this.wall.still)late.forEach((tile)=>this.#put(tile.i));
@@ -293,12 +295,13 @@ cards.ring(n,d*0.016,dot(4+Math.random()*11,this.page.ground,any(PARTY)),0.55+d*
 
 #other(app){
 const{page,wall}=this;
-if(!this.path)return;
+if(!this.path||!page.drawn)return;
 const{bomb:at,tile}=page.plan;
 const home=app===game;
 this.door=0;
 this.#star(null);
-page.turnLine(false);
+this.turned=false;
+page.turnLine(false,true);
 page.quiet(!home);
 const row={x:tile.x,y:tile.y,w:(tile.s+tile.gap)*tiles.length,h:tile.h};
 if(tiles.length)page.clear(row);
@@ -306,10 +309,11 @@ this.dog.carried=[];
 this.brought=false;
 this.path.forEach(([x,y])=>page.clear({x,y,w:1,h:1}));
 this.moment=0;
+page.clear(at);
 this.badge=home?null:page.badge(app,apps.at);
-page.hang(this.badge??page.round,0,at.x,at.y,{wave:!wall.still});
+page.hang(this.badge??page.round,0,at.x,at.y,{wave:!wall.still,interval:0.0027,direct:true});
 if(home){
-early.forEach((t)=>this.#put(t.i));
+(wall.still?tiles:early).forEach((t)=>this.#put(t.i));
 this.#burn(0);
 }
 this.state=home?'calm':'other';
@@ -323,7 +327,7 @@ else this.dog.bark();
 }
 
 _other(){
-const i=Math.floor(this.t/0.9)%4;
+const i=Math.floor(this.t/0.68)%4;
 if(!this.badge||i===this.moment)return;
 this.moment=i;
 const{x,y}=this.page.plan.bomb;

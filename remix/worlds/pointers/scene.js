@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{whileVisible}from'/remix/parts/visible.js';
 import{prepared}from'/remix/parts/linking.js';
 
 import{gl,open,soft,clamp,mix,smooth,rng,picture,Sheet,cover,TAU}from'./wild/gl.js';
@@ -7,7 +8,9 @@ import{Beasts,KIND}from'./wild/beasts.js';
 import{Flock,LEAN,SIDE,seats}from'./wild/flock.js';
 import{DAY,grade}from'./wild/day.js';
 import{write,nameLines}from'/remix/parts/kit/strokes.js';
-import{before,tiles as spelt}from'/remix/parts/words.js';
+import{before,game,tiles as spelt}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
+import{draw as emblem}from'/remix/parts/marks.js';
 import{font,loaded}from'/remix/parts/faces.js';
 await loaded;
 const root=document.documentElement,
@@ -54,7 +57,7 @@ tops=[],
 pos=0,
 t=0,
 last=0,
-busy=true,
+pending=0,
 pace=16,
 settle=0,
 now=-1;
@@ -188,6 +191,59 @@ open:0,
 t:0,
 })),
 bomb={fuse:1,lit:false,t:-1,tick:0,y:0};
+
+
+const clutch={on:false,age:9,turn:1,beat:0,high:false};
+let outline,shell;
+function choose(app,dir=1){
+clutch.on=!!app&&app!==game;
+bomb.t=-1;
+bomb.fuse=1;
+bomb.rise=1;
+bomb.lit=false;
+bomb.hop=0;
+drops.length=0;
+wake();
+const button=$('[data-light]');
+button?.toggleAttribute('data-pattern',clutch.on);
+if(button)button.textContent=clutch.on?'Startle the flock':'Light the fuse';
+if(!clutch.on){
+eggs.forEach((o)=>{
+o.open=o.t=o.crack=0;
+});
+return;
+}
+clutch.motion=app.motion;
+clutch.high=false;
+clutch.age=still?9:0;
+clutch.turn=dir;
+if(!outline){
+const tile=document.createElement('canvas');
+tile.width=tile.height=256;
+outline=tile.getContext('2d');
+}
+outline.clearRect(0,0,256,256);
+outline.fillStyle='#000';
+for(let n=0;n<12;n++){
+const a=(n*TAU)/12;
+emblem(outline,app,128+5*Math.cos(a),128+5*Math.sin(a),232);
+}
+outline.fillStyle='#fff';
+emblem(outline,app,128,128,232);
+if(!shell)shell=picture(outline.canvas,{mip:false});
+else{
+gl.bindTexture(gl.TEXTURE_2D,shell);
+gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,outline.canvas);
+}
+}
+function startle(){
+clutch.age=0;
+clutch.turn=-clutch.turn;
+clutch.high=!clutch.high;
+const b=BOMB();
+ring(FAR+b.x,b.z,1.9);
+wake();
+}
 const hands=scatter(38,rng(9),(i,r)=>{
 const z=6.4+58*(i/38)**1.7+r()*1.5,
 side=r();
@@ -299,7 +355,8 @@ o.down=0.02+d/1400;
 o.hide=1.6+R()*2;
 }
 }
-if(near(1)){
+if(near(1)&&clutch.on)startle();
+if(near(1)&&game&&!clutch.on){
 eggs.forEach((o)=>{
 const px=W/2+((o.x-cam.x)*cam.f)/o.z,
 py=cam.y+((cam.h-0.5)*cam.f)/o.z;
@@ -314,7 +371,34 @@ posts.forEach((o)=>{
 o.clock=R()*0.3;
 });
 }
-const BOMB=()=>(slim?{x:0.1,z:14.4,s:3}:{x:3.1,z:14.9,s:3.3}),
+
+
+
+const nest={};
+function pack(){
+const span=W/(views[1].f*H);
+const scale=Math.min(1.08,span/(slim?0.46:1.04));
+nest.z=slim?14.4:14.9;
+nest.x=span*nest.z*(slim?-0.157:0.18);
+nest.s=scale*(slim?2.93:3.26);
+nest.scale=scale;
+nest.bx=span*(slim?14.6*0.177:13.8*0.361);
+nest.fx=span*(slim?14.3*0.369:13.4*0.438);
+const z=slim?12.1:11.5;
+const gap=Math.min(slim?0.94:1.28,(span*z*(slim?0.959:0.427))/Math.max(1,eggs.length));
+nest.egg=gap*(slim?0.975:0.91);
+eggs.forEach((o,i)=>{
+o.hx=FAR+(slim?0:span*z*0.254)+(i-(eggs.length-1)/2)*gap;
+o.hz=z+0.12*Math.sin(i*2.4);
+if(still){
+o.at=1;
+o.x=o.hx;
+o.z=o.hz;
+o.roll=0;
+}
+});
+}
+const BOMB=()=>nest,
 light=()=>{
 if(!bomb.lit&&bomb.t<0)bomb.lit=true;
 };
@@ -418,6 +502,14 @@ if(rings[i*4+2]>5)rings[i*4+3]=0;
 }
 function pool(dt){
 const b=BOMB();
+if(clutch.on){
+clutch.age+=dt;
+clutch.beat+=dt;
+if(clutch.beat>1.34){
+clutch.beat-=1.34;
+ring(FAR+b.x,b.z,0.62);
+}
+}else if(game){
 bomb.tick+=dt;
 if(bomb.t<0&&bomb.tick>1){
 bomb.tick-=1;
@@ -439,9 +531,6 @@ bomb.rise=0;
 }
 bomb.rise=Math.min(1,(bomb.rise??1)+dt*0.8);
 eggs.forEach((o,i)=>{
-const gap=(slim?0.92:1.28)*Math.min(1,6/eggs.length);
-o.hx=FAR+(slim?-1.86:1.0)+i*gap;
-o.hz=(slim?12.1:11.5)+0.12*Math.sin(i*2.4);
 if(o.at<1){
 if(Math.abs(pos-1)<0.25)o.wait=(o.wait??(i-before.length)*0.9+1.3)-dt;
 if(o.wait<=0)o.at=Math.min(1,o.at+dt/2.6);
@@ -463,6 +552,7 @@ o.wait=0.2+i*0.3;
 }
 }
 });
+}
 for(const f of flies){
 f.c-=dt;
 if(f.c<=0){
@@ -595,6 +685,58 @@ const c=Math.cos(tilt),
 s=Math.sin(tilt);
 B.put(x,y,z,size,-s,c,0,0,c,s,0,kind,...r);
 };
+function shellDance(b){
+const magnet=clutch.motion==='attract',
+rain=clutch.motion==='pour',
+spin=clutch.motion==='orbit',
+kick=still?(clutch.high?0.65:0):Math.max(0,1-clutch.age/1.15)**2,
+pulse=still?0:Math.sin(t*2.5),
+x=FAR+b.x,
+y=b.s*((slim?0.552:0.593)+0.017*pulse+0.075*kick),
+turn=clutch.turn*(0.29*kick+(spin?0.16:0.055)*pulse),
+size=b.s*(slim?1.14:1.22);
+upright(
+x,
+y,
+b.z,
+size,
+KIND.shell,
+turn,
+t,
+magnet?1:spin?0.31:0.03,
+rain?0.79:spin?0.25:0.29,
+spin?1:rain?0.67:0.12,
+);
+for(let i=0;i<12;i++){
+const side=i%2?1:-1,
+p=(i>>1)/6,
+rate=(p+t*0.52)%1,
+a=(TAU*i)/12+clutch.turn*t*0.85,
+u=0.2*Math.sin(t*4+i*0.68),
+wing=0.68*Math.sin(11*t+i),
+dx=magnet?side*(0.52-0.31*rate):rain?side*(0.49+0.053*u):Math.cos(a)*0.48,
+dy=magnet?0.3*(1-rate)+0.025*u:rain?0.48-0.82*rate:Math.sin(a)*0.4,
+h=magnet?side*0.85:rain?side*0.29+Math.PI:a+(clutch.turn===1?0:Math.PI),
+c=Math.cos(h),
+s=Math.sin(h),
+rise=kick*(0.15+0.12*Math.cos(i*2.38)),
+length=size*(0.091+0.021*Math.sin(i*4.5)+kick*0.031);
+B.put(
+x+size*(dx+rise*side),
+Math.max(0.08,y+size*(dy+0.08*u+rise)),
+b.z-0.32+u,
+length,
+-s,
+c,
+0,
+wing,
+c,
+s,
+0,
+KIND.arrow,
+);
+}
+}
 function set(){
 B.clear();
 const half=W/2/cam.f;
@@ -623,6 +765,8 @@ KIND.wait,
 (t*0.75)%1,
 0.02*Math.sin(t*2.2),
 );
+if(clutch.on)shellDance(b);
+else if(game){
 if(bomb.t<0)
 upright(
 FAR+b.x,
@@ -637,7 +781,7 @@ t,
 );
 eggs.forEach((o,i)=>{
 if(o.at<=0)return;
-const s=(slim?0.92:1.12)*Math.min(1,6/eggs.length),
+const s=nest.egg,
 tilt=
 o.roll+(o.crack>0&&o.open<0.01?0.09*Math.sin(t*34):0.02*Math.sin(t*1.7+i));
 const cy=0.44*s,
@@ -690,17 +834,30 @@ o.crack,
 0,
 );
 }
-if(i>2&&o.at<1)upright(o.x+0.85,0,o.z+0.02,1.25,KIND.hand,0.12,-0.9,0,t*24,0.1);
+if(i>2&&o.at<1)
+upright(o.x+0.85,0,o.z+0.02,1.25,KIND.hand,0.12,-0.9,0,t*24,0.1);
 });
+}
 if(!slim){
-upright(FAR+0.02,0,12.0,1.55,KIND.hand,0.04,0.5*Math.sin(t*0.7),0,0,0);
+upright(FAR+0.02,0,12.0,1.55*nest.scale,KIND.hand,0.04,0.5*Math.sin(t*0.7),0,0,0);
 }
 
-const[bx,bz,fx,fz]=slim?[1.75,14.6,2.8,14.3]:[5.4,13.8,6.4,13.4],
+const{bx,fx,scale}=nest,
+bz=slim?14.6:13.8,
+fz=slim?14.3:13.4,
 wink=(k)=>(Math.sin(t*0.83+k)>0.985?0.12:1),
 jump=bomb.t>=0&&bomb.t<2.4?Math.abs(Math.sin(bomb.t*7))*0.28:0;
-upright(FAR+bx,jump,bz,1.35,KIND.robot,0.02*Math.sin(t*1.9),t*(jump?16:6),wink(0));
-upright(FAR+fx,jump*0.7,fz,1.2,KIND.dog,0,Math.sin(t*(jump?22:9)),wink(2));
+upright(
+FAR+bx,
+jump,
+bz,
+1.35*scale,
+KIND.robot,
+0.02*Math.sin(t*1.9),
+t*(jump?16:6),
+wink(0),
+);
+upright(FAR+fx,jump*0.7,fz,1.2*scale,KIND.dog,0,Math.sin(t*(jump?22:9)),wink(2));
 for(const f of flies)upright(f.x,f.y,f.z,0.55,KIND.cross,0);
 pulls.slice(0,2).forEach((o)=>{
 const L=0.62+0.32*Math.sin(t*1.6+o.t);
@@ -831,6 +988,7 @@ uSunDir:[...dir,0],
 uFocus:[cam.z,cam.b],
 uNoise:shore.noise,
 uGlyph:glyphs,
+uShell:shell||glyphs,
 uRing:rings,
 uPool:[FAR+bb.x+(slim?0:0.3),bb.z+0.6,slim?4.4:6.6,slim?3.0:3.4],
 };
@@ -883,6 +1041,7 @@ W=root.clientWidth;
 H=innerHeight;
 slim=W<760||W<H*0.85;
 views=VIEWS();
+pack();
 const head=Math.max(64,(document.querySelector('.exits')?.getBoundingClientRect().bottom||0)+12);
 texts.forEach((x,i)=>{
 x.style.top='';
@@ -893,7 +1052,7 @@ x._extra=Math.max(0,head+h+24-H);
 stops[i].style.setProperty('--spill',x._extra*1.5+'px');
 });
 tops=stops.map((s)=>s.offsetTop).concat(root.scrollHeight);
-K=Math.min(devicePixelRatio||1,2);
+K=Math.min(devicePixelRatio||1,2,Math.sqrt((slim?1500000:2450000)/(W*H)));
 lens();
 if(!flock.slot)shape();
 roost();
@@ -969,8 +1128,12 @@ sceneA.size(w,h);
 sceneB.size(w,h);
 B.size(w,h,soft?0.6:0.5);
 }
+
+function wake(){
+if(still&&!pinned&&!pending)pending=requestAnimationFrame(tick);
+}
 function tick(n){
-requestAnimationFrame(tick);
+pending=0;
 if(document.hidden){
 last=n;
 return;
@@ -978,8 +1141,6 @@ return;
 const gone=Math.max(0,n-last);
 last=n;
 if(still){
-if(!busy)return;
-busy=false;
 step(0);
 draw();
 return;
@@ -1018,7 +1179,7 @@ const again=()=>{
 clearTimeout(hold);
 hold=setTimeout(()=>{
 lay();
-busy=true;
+wake();
 },90);
 };
 addEventListener('resize',()=>{
@@ -1032,7 +1193,7 @@ if(Math.abs(root.scrollHeight-tops[N])>1)again();
 addEventListener(
 'scroll',
 ()=>{
-busy=true;
+wake();
 },
 {passive:true},
 );
@@ -1041,7 +1202,13 @@ if(still||e.target.closest('a, button'))return;
 if(e.target.closest('.text')&&String(getSelection()))return;
 click(e.clientX,e.clientY);
 });
+choose(apps.app);
+apps.onFrame(({app,d})=>choose(app,d));
 $('[data-light]')?.addEventListener('click',()=>{
+if(clutch.on){
+startle();
+return;
+}
 if(still){
 if(bomb.t<0){
 step.force=1;
@@ -1054,7 +1221,7 @@ bomb.fuse=1;
 bomb.rise=1;
 drops.length=0;
 }
-busy=true;
+wake();
 }else light();
 });
 for(const a of $$('a[href^="#"]'))
@@ -1125,7 +1292,15 @@ step(0);
 draw();
 ready();
 }
-requestAnimationFrame((n)=>{
-last=n;
-if(!pinned)tick(n);
+if(!pinned){
+if(still)
+document.addEventListener('visibilitychange',()=>{
+if(!document.hidden)wake();
 });
+else
+whileVisible(tick,{
+resume(time){
+last=time;
+},
+});
+}

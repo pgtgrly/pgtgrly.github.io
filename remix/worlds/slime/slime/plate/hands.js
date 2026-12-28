@@ -4,7 +4,7 @@ import{band,above,small,$,$$}from'../page.js';
 import{NEVER}from'../mould/grid.js';
 import{feed}from'../mould/food.js';
 import{block}from'../mould/ground.js';
-import{before,after}from'/remix/parts/words.js';
+import{before,after}from'/remix/parts/speller.js';
 import{plate}from'./plate.js';
 import{solid}from'./lay.js';
 import{fewer,more}from'./life.js';

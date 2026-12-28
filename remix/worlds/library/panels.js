@@ -17,7 +17,6 @@ state.W=w;
 state.H=h;
 state.tall=w/h<0.82;
 const max=Math.min(devicePixelRatio||1,state.tall?2:1.75);
-look.samples=4;
 look.size(w,h,held?Math.min(devicePixelRatio||1,2):max*state.dpr);
 motes.u.uPx.value=look.H;
 cam.aspect=w/h;

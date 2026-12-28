@@ -137,7 +137,7 @@ if(this.tall)swing=clamp(swing,Math.min(0,EDGE-w.x),Math.max(0,wide-EDGE-w.x-w.w
 w.dx=(files?0:swing)+w.push[0];
 w.dy=k*travel+w.push[1];
 const rests=
-w.el.hasAttribute('data-featured')&&document.documentElement.hasAttribute('data-other-app');
+w.el.hasAttribute('data-speller')&&!document.documentElement.hasAttribute('data-showing-speller');
 w.shown=Math.abs(e)<0.999&&!rests;
 if(rests!==w.rests){
 w.el.style.visibility=rests?'hidden':'';

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{Aside}from'./aside.js';
 import{Hands}from'./hands.js';
 import{$,calm,clamp,ease,pinned,root,still}from'./page.js';
@@ -34,10 +35,9 @@ run.style.height=`${(world.line.long+1)*world.h}px`;
 }
 
 function frame(now){
-requestAnimationFrame(frame);
 const ms=Math.min(200,now-last);
 last=now;
-if(document.hidden||!world||!world.ready)return;
+if(!world||!world.ready)return;
 const dt=Math.min(TICK,ms/1000);
 const where=scrollY/world.h;
 const want=calm()||now-moved>=IDLE?world.line.rest(where):where;
@@ -47,7 +47,7 @@ place();
 band.mood(world.here.i+(world.here.t>0.5?1:0));
 band.along=clamp(world.here.u/(world.places.length-1));
 
-if(calm()&&want===world.shown&&world.foundry.settled&&frames>4)return;
+if(calm()&&want===world.shown&&world.foundry.settled&&!world.foundry.dirty&&frames>4)return;
 if(want!==world.shown)frames=0;
 world.shown=want;
 world.step(dt);
@@ -145,8 +145,12 @@ new Hands($('.view'),()=>world);
 addEventListener('resize',resized);
 addEventListener('scroll',()=>(moved=performance.now()),{passive:true});
 document.addEventListener('focusin',follow);
-document.addEventListener('visibilitychange',()=>(last=performance.now()));
-if(pinned===null)requestAnimationFrame(frame);
+if(pinned===null)
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 }
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();

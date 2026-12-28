@@ -28,6 +28,13 @@ export const button=document.querySelector('.wash');
 let hands=read();
 export function mine({u,L,into}){
 const all=[];
+const discard=(both)=>{
+into.remove(...both);
+for(const m of both){
+m.own.map.value.dispose();
+m.material.dispose();
+}
+};
 let washed=false;
 const show=([k,dx,dy,seed],z)=>{
 const place=L.at[k];
@@ -68,11 +75,12 @@ k,
 +(y-L.at[k].y).toFixed(3),
 1+Math.floor(Math.random()*9999),
 ];
+if(washed)while(all.length)discard(all.pop());
 hands=[...hands,h].slice(-MOST);
 keep(hands);
 washed=false;
 show(h,calm?9:0.01);
-if(all.length>MOST)into.remove(...all.shift());
+if(all.length>MOST)discard(all.shift());
 if(button)button.hidden=false;
 say('blow',{x});
 },
@@ -85,7 +93,7 @@ if(from.value.z<9)from.value.z=from.value.z>0.5?9:from.value.z+dt*0.62;
 if(washed)wash.value+=dt*1.1;
 }
 if(both[0].own.wash.value<1)continue;
-into.remove(...both);
+discard(both);
 all.splice(all.indexOf(both),1);
 }
 },

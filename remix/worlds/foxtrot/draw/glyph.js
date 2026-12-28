@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{apps}from'/remix/parts/apps.js';
+import{loops}from'/remix/parts/marks.js';
 import{ABC}from'./alphabet.js';
 import{PAINT}from'./ink.js';
 
@@ -28,6 +30,7 @@ holes:holes.map((q)=>q.map(([a,b])=>[a-(wide-5)/2,50-b])),
 pen.pop();
 }
 
+
 export function tile(pen,char,x,y,s,turn=0,paint=PAINT.cream){
 const e=s/2;
 pen.push(x,y,turn);
@@ -49,6 +52,13 @@ pen.shape(
 ],
 {fill:paint,line:0.9,soft:false},
 );
-glyph(pen,char,0,0,s*0.66,{fill:PAINT.ink});
+const{app}=apps;
+if(app&&!app.spell?.[0]){
+const[out,...holes]=loops(app,3);
+pen.push(0,0,0,s*0.78,-s*0.78);
+if(out)
+pen.shape(out,{fill:app.motion==='pour'?PAINT.deep:PAINT.ink,line:0,holes,soft:false});
+pen.pop();
+}else glyph(pen,char,0,0,s*0.66,{fill:PAINT.ink});
 pen.pop();
 }

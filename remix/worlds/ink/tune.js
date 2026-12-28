@@ -69,7 +69,8 @@ band.drip(when,{hz:420+300*band.dice(),gain:0.16*n.loud,len:0.2}),
 }),
 
 on:{
-'[data-do="bomb"]':'burst',
+'[data-do="bomb"][data-pattern]':'wash',
+'[data-do="bomb"]:not([data-pattern])':'burst',
 '[data-do="now"]':'stamp',
 scene:'drop',
 stop:'wash',

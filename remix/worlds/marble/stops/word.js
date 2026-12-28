@@ -2,7 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{at,box,can,drawn,mesh}from'/remix/parts/kit/geo.js';
-import{before,tiles}from'/remix/parts/words.js';
+import{before,tiles}from'/remix/parts/speller.js';
 import{font}from'/remix/parts/faces.js';
 import{GOLD,NAVY}from'../shared.js';
 import{LANE}from'./shelf.js';
@@ -82,6 +82,15 @@ return{
 show(on,now){
 shown=on;
 since=now?9:0;
+if(!on)left=gone=0;
+for(const t of row){
+t.hinge.visible=on;
+if(!on){
+t.was=false;
+t.a=UP;
+t.v=0;
+}
+}
 if(now)for(const t of row)[t.a,t.v]=[on&&!t.late?0:UP,0];
 },
 

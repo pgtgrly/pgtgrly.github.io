@@ -21,11 +21,12 @@ Object.assign(this,{x:0,y:0,z:0,face:1,v:0,t:0,beat:0,spin:0,shown:1,lift:0});
 Object.assign(this,{pose:'idle',torn:0,tear:0});
 this.made=1;
 this.tip=[0,0];
-this.pen=new Drawing({max:1700,local:1,seed,cm:SIZE/512});
+const pixels=look.compact?320:512;
+this.pen=new Drawing({max:1700,local:1,seed,cm:SIZE/pixels});
 this.scene=new T.Scene();
 this.scene.add(this.pen.mesh());
 this.cam=new T.OrthographicCamera(-SIZE/2,SIZE/2,LOW+SIZE,LOW,-5,5);
-this.rt=new T.WebGLRenderTarget(512,512,{
+this.rt=new T.WebGLRenderTarget(pixels,pixels,{
 type:T.HalfFloatType,
 depthBuffer:false,
 generateMipmaps:true,

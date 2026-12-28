@@ -62,5 +62,11 @@ export const wipe=new T.CanvasTexture(cloth);
 wipe.generateMipmaps=false;
 wipe.minFilter=T.LinearFilter;
 S.uWipeT.value=wipe;
+
+
 export const SH=phone?1536:2048,
-sunT=new T.WebGLRenderTarget(SH,SH,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+sunT=new T.WebGLRenderTarget(SH,SH,{
+format:T.RedFormat,
+minFilter:T.NearestFilter,
+magFilter:T.NearestFilter,
+});

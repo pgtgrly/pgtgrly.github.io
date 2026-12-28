@@ -572,6 +572,11 @@ k+
 (gl.getShaderInfoLog(P.b)||'')+
 gl.getProgramInfoLog(P.p),
 );
+for(const shader of[P.a,P.b]){
+gl.detachShader(P.p,shader);
+gl.deleteShader(shader);
+}
+P.a=P.b=null;
 const n=gl.getProgramParameter(P.p,gl.ACTIVE_UNIFORMS);
 for(let i=0;i<n;i++){
 const a=gl.getActiveUniform(P.p,i),

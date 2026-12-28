@@ -157,7 +157,7 @@ text-underline-offset: 0.2em;
 cursor: pointer;
 text-shadow: inherit;
 }
-button:hover {
+button:where(:not(.apps-nav > *)):hover {
 color: #fff;
 }
 button[aria-pressed='true'] {
@@ -492,4 +492,24 @@ margin-top: 0.7em;
 --exits-top: 52px;
 --exits-side: 18px;
 }
+}
+
+
+.js .words:not(.here) :is(.apps-nav, .apps-nav button) {
+pointer-events: none;
+}
+
+.app h3 .star-fire {
+display: none;
+}
+html:not(.js) .app h3:has(.star-fire) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .star-fire {
+display: block;
+flex: none;
+width: 1.85em;
+height: 1.85em;
 }

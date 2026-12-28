@@ -155,18 +155,24 @@ panel.set(i,p.awake,p.depth,k,p.phase);
 const{cam}=panel;
 const seen=(it)=>
 it.show&&it.y+it.tall*it.size>cam.y-cam.h&&it.y-it.tall*it.size<cam.y+cam.h;
-for(const it of[...this.places.flatMap((p)=>p.live),...this.free]){
+const paint=(it)=>{
 it.sheet.show=seen(it);
-if(!it.sheet.show)continue;
+if(!it.sheet.show)return;
 if(!it.rest||it.stale){
 it.brush.clear().piece(it.id);
 it.draw(it.brush,this.time,it);
 panel.send(it.sheet);
 it.stale=false;
 }
-it.sheet.frame=[it.x,it.y,it.size,it.turn];
+const{frame}=it.sheet;
+frame[0]=it.x;
+frame[1]=it.y;
+frame[2]=it.size;
+frame[3]=it.turn;
 it.sheet.flip=it.flip;
-}
+};
+for(const p of this.places)for(const it of p.live)paint(it);
+for(const it of this.free)paint(it);
 panel.time=this.time;
 panel.lean=this.lean;
 panel.draw();

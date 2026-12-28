@@ -2,6 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import'./shape.js';
+import{warm}from'/remix/parts/kit/warm.js';
 
 const QUAD='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const NOISE=`float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -59,7 +60,7 @@ this.r.render(this.qs,this.qc);
 }
 
 
-bake(size=1024){
+async bake(size=1024){
 const RT=(type,mips)=>{
 const t=new T.WebGLRenderTarget(size,size,{
 type,
@@ -73,10 +74,18 @@ generateMipmaps:mips,
 t.texture.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());
 return t;
 };
+
+
+const passes=[];
+const bake=(mat,target)=>{
+this.quad.material=mat;
+const ready=this.warm(this.qs,this.qc,target);
+passes.push({mat,target,ready});
+};
 const H=RT(T.HalfFloatType,false),
 C=(this.soilC=RT(T.UnsignedByteType,true)),
 N=(this.soilN=RT(T.UnsignedByteType,true));
-this.blit(
+bake(
 this.mat(
 TILE+
 `void main(){vec2 p=vUv;float base=(tf(p,5.)-.5)*.05;float h=base;vec3 id=vec3(-1.);float fine=h+.004*tn(p*220.,220.);h=fine;
@@ -87,7 +96,7 @@ h+=.0016*tn(p*160.,160.);gl_FragColor=vec4(h,id);}`,
 H,
 );
 const t={value:H.texture};
-this.blit(
+bake(
 this.mat(
 TILE+
 `uniform sampler2D t;void main(){vec4 a=texture2D(t,vUv);float r=a.y,k=a.z;vec3 soil=mix(vec3(.105,.062,.036),vec3(.21,.135,.08),tf(vUv,9.)),c=soil*(.7+.5*tn(vUv*300.,300.));
@@ -97,20 +106,25 @@ gl_FragColor=vec4(sqrt(clamp(c,0.,1.)),r>.72&&r<.84?1.:0.);}`,
 ),
 C,
 );
-this.blit(
+bake(
 this.mat(
 `uniform sampler2D t;float H(vec2 o){return texture2D(t,vUv+o/${size}.).x;}void main(){float s=${size}./2.2,h=H(vec2(0));vec2 g=vec2(H(vec2(1,0))-H(vec2(-1,0)),H(vec2(0,1))-H(vec2(0,-1)))*s;vec3 n=normalize(vec3(-g,1.6));float o=0.;for(int i=0;i<16;i++){float a=float(i)*2.4,r=2.+float(i)*1.6;o+=clamp((H(vec2(cos(a),sin(a))*r)-h)*${size}./r*1.1,0.,1.);}gl_FragColor=vec4(n.xy*.5+.5,clamp(1.-o/16.*1.5,0.,1.),clamp(h*9.+.45,0.,1.));}`,
 {t},
 ),
 N,
 );
+for(const{mat,target,ready}of passes){
+await ready;
+this.blit(mat,target);
+mat.dispose();
+}
 this.r.setRenderTarget(null);
 H.dispose();
 return this;
 }
 
 
-sky(){
+sky(resolution){
 const u=(this.skyU={
 uSun:{value:new T.Vector3(0.5,0.6,-0.6).normalize()},
 uDay:{value:0},
@@ -158,7 +172,7 @@ const d=u.uDay.value,
 n=u.uUnder.value;
 u.uDay.value=day;
 u.uUnder.value=under;
-this.envs[k]=this.pm.fromScene(es,0.015,0.1,100).texture;
+this.envs[k]=this.pm.fromScene(es,0.015,0.1,100,{size:resolution}).texture;
 u.uDay.value=d;
 u.uUnder.value=n;
 }
@@ -223,11 +237,13 @@ size(w,h,dpr){
 this.w=w;
 this.h=h;
 this.dpr=dpr;
-const W=Math.max(2,Math.round(w*dpr*this.scale)),
-H=Math.max(2,Math.round(h*dpr*this.scale));
+const ratio=Math.min(dpr,Math.sqrt(2600000/Math.max(1,w*h)))*this.scale;
+const W=Math.max(2,Math.round(w*ratio)),
+H=Math.max(2,Math.round(h*ratio)),
+samples=W*H>1800000?Math.min(this.samples,2):this.samples;
+if(W===this.W&&H===this.H&&this.main?.samples===samples)return;
 this.W=W;
 this.H=H;
-this.r.setPixelRatio(1);
 this.r.setSize(W,H,false);
 for(const k of['main','half','blur','g1','g2','g3','g4']){
 this[k]?.depthTexture?.dispose();
@@ -241,7 +257,7 @@ depthBuffer:false,
 });
 this.main=mk(1,{
 depthBuffer:true,
-samples:this.samples,
+samples,
 depthTexture:new T.DepthTexture(W,H,T.UnsignedIntType),
 });
 this.half=mk(2);
@@ -254,12 +270,24 @@ this.px.value.set(1/W,1/H);
 this.U.uAspect.value=W/H;
 }
 
-warm(scene,cam){
-const r=this.r;
-r.setRenderTarget(this.main);
-if(r.extensions.has('KHR_parallel_shader_compile'))r.compileAsync(scene,cam).catch(()=>{});
-else r.compile(scene,cam);
-r.setRenderTarget(null);
+warm(scene,cam,to=this.main){
+const r=this.r,
+old=r.getRenderTarget();
+r.setRenderTarget(to);
+try{
+return warm(r,scene,cam).catch(()=>{});
+}finally{
+r.setRenderTarget(old);
+}
+}
+async begin(scene,cam){
+
+const list=[this.warm(scene,cam)];
+for(const mat of[this.mDown,this.mBlur,this.mBright,this.mGauss,this.mFinal]){
+this.quad.material=mat;
+list.push(this.warm(this.qs,this.qc,mat===this.mFinal?null:this.half));
+}
+await Promise.all(list);
 }
 render(scene,cam){
 const U=this.U,

@@ -344,3 +344,27 @@ align-content: center;
 #studio p:has(> a:only-child) {
 margin-block: 0;
 }
+
+
+.tall .s-studio .words h2 {
+font-size: clamp(1.42rem, 6.7vw, 2.1rem);
+margin-bottom: 0.28em;
+overflow-wrap: anywhere;
+}
+.tall .s-studio .words h3 {
+margin: 0.38em 0 0.15em;
+}
+.tall .s-studio .words p {
+margin-bottom: 0.3em;
+}
+.tall .s-studio .words .lede {
+font-size: 1.13em;
+}
+.tall .s-studio .words .apps-nav {
+margin-top: 0;
+}
+@media (max-height: 740px) {
+.tall .s-studio .words {
+line-height: 1.34;
+}
+}

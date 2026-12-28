@@ -18,16 +18,19 @@ const RUN=[
 [0.224,-0.402],
 [0.13,-0.28],
 ];
+const FLOW={attract:1,orbit:2,pour:3,pop:4};
 const inks=new Map();
 const ink=(app)=>{
 if(!inks.has(app.slug)){
 const c=Object.assign(document.createElement('canvas'),{width:INK,height:INK}),
 x=c.getContext('2d',{willReadFrequently:true});
 draw(x,app,INK/2,INK/2,INK);
-inks.set(
-app.slug,
-Uint8Array.from({length:INK*INK},(_,i)=>x.getImageData(0,0,INK,INK).data[i*4+3]),
-);
+
+const pixels=x.getImageData(0,0,INK,INK).data;
+const mask=new Uint8Array(INK*INK);
+for(let i=0;i<mask.length;i++)mask[i]=pixels[i*4+3];
+if(inks.size>=5)inks.delete(inks.keys().next().value);
+inks.set(app.slug,mask);
 }
 return inks.get(app.slug);
 };
@@ -43,11 +46,14 @@ this.next=null;
 this.itself=5;
 this.said=$('.said');
 this.button=$('[data-do="fuse"]');
-apps.on(({app,d})=>this.#change(app,d));
+apps.onFrame(({app,d})=>this.#change(app,d));
 }
 
 get says(){
 return this.#scene(this.app,this.burst);
+}
+get letters(){
+return!!this.app?.spell?.length;
 }
 
 get mark(){
@@ -64,7 +70,7 @@ if(!after)
 return{
 g,
 key:`app ${app.slug}`,
-what:{mark,emblem:{ink:ink(app),side:INK},emblemAt:[a/2,0.79,0.185]},
+what:{emblem:{ink:ink(app),side:INK},emblemAt:[a/2,0.6,Math.min(0.37,a*0.39)]},
 };
 return{
 g,
@@ -87,7 +93,7 @@ for(const burst of[false,true])wordOf.call(this.w,this.#scene(app,burst));
 
 light(){
 this.itself=0;
-if(this.fuse>0||this.later>0||apps.at>0)return;
+if(!this.letters||this.fuse>0||this.later>0||this.app!==apps.app)return;
 if(still){
 this.burst=!this.burst;
 this.#tell();
@@ -111,16 +117,22 @@ w.misspell();
 
 #change(app,d){
 const{w}=this;
-this.fuse=0;
-this.itself=0;
-if(still||!this.near){
+this.fuse=this.later=this.itself=this.crack=0;
+this.next=null;
+this.burst=false;
 this.app=app;
-return w.redraw();
+if(this.said)this.said.textContent='';
+if(this.button)this.button.disabled=false;
+w.stage.old=true;
+if(still||!this.near)return w.redraw();
+if(w.to?.g===this.spot){
+const start=w.from?.g===this.spot&&w.s<0.5?w.from:w.to;
+w.to=this.says;
+w.from=start;
+w.s=start.key===w.to.key?1:0.035;
 }
-this.later=0.42;
-this.next=()=>(this.app=app);
 w.sound.play('slosh');
-w.duo.herd(d,this.later);
+w.duo.leap(d);
 }
 #tell(){
 if(!this.said)return;
@@ -135,7 +147,7 @@ return!!spot&&spot.y-w.sy<w.place.H-60&&spot.y+spot.h-w.sy>60;
 advance(dt){
 const{w}=this,
 here=w.to?.g===this.spot;
-if(this.itself>0&&here&&w.s>=1&&!still&&!pinned&&apps.at===0&&this.app){
+if(this.itself>0&&here&&w.s>=1&&!still&&!pinned&&this.letters){
 this.itself-=dt;
 if(this.itself<=0)this.light();
 }
@@ -159,7 +171,8 @@ shiver=!this.crack&&this.later>0?0.12:0;
 return{
 uCrack:Math.max(shiver,this.crack*mix(1,0.8,this.later/BREAK)),
 uHerd:driven,
-uKeep:+inside,
+uKeep:+(inside&&this.letters&&!driven),
+uFlow:driven?(FLOW[apps.app?.motion]??0):0,
 };
 }
 

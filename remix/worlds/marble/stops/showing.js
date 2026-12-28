@@ -2,7 +2,7 @@
 
 
 import{apps}from'/remix/parts/apps.js';
-import{game,tiles}from'/remix/parts/words.js';
+import{game,tiles}from'/remix/parts/speller.js';
 
 export function showing(w){
 const spelled=(app)=>app===game&&tiles.length>0;
@@ -14,18 +14,19 @@ w.board.show(own?null:app,now);
 };
 if(!apps.app)return;
 set(apps.app,true);
-apps.on(({app})=>{
+apps.onFrame(({app})=>{
 set(app,w.still);
 w.noise('plate');
 if(w.still)w.run(2);
 });
 if(w.still)return;
 
+
 apps.words=async(old,now)=>{
-now.style.opacity='0';
-await w.flip(old.closest('.sign'),1.5,260);
+const plate=old.closest('.sign');
+await w.flip(plate,0.13,92);
 old.removeAttribute('data-going');
 now.style.opacity='';
-w.flip(old.closest('.sign'),0);
+w.flip(plate,0);
 };
 }

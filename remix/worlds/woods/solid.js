@@ -13,4 +13,5 @@ paint:8,
 twig:9,
 bed:10,
 tile:11,
+pod:12,
 };

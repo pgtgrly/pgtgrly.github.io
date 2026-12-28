@@ -2,7 +2,7 @@
 
 import{BOMB}from'./picture.js';
 import{STUDIO,point,pose}from'./places.js';
-import{after,before}from'/remix/parts/words.js';
+import{after,before}from'/remix/parts/speller.js';
 
 const REACH=0.7,
 BURN=1.5;
@@ -28,6 +28,18 @@ return!both||w.other?'Bang.':`Bang. ${w.five?after:before}.`;
 }
 light(){
 const{w}=this;
+if(w.other){
+w.reverse=!w.reverse;
+this.boards.show(this.boards.app);
+if(w.still)this.swarm.put(w.place());
+else{
+this.swarm.change(w.place(),w.reverse?-1:1);
+this.crew.change();
+w.sound.play('winch',{pan:0});
+}
+w.dirty=true;
+return;
+}
 if(w.lit!=null||this.swarm.busy)return;
 if(w.still){
 if(!w.other)w.five=both&&!w.five;

@@ -143,7 +143,7 @@ return W-x<s*1.6?[W+s*1.1,y]:[x+s*0.3,Math.max(y,top+H)+s*1.2];
 
 export const bring=()=>{
 const{bomb}=plate;
-if(!bomb||dog.carry)return;
+if(!plate.word||!bomb||dog.carry)return;
 if(still){
 Object.assign(bomb,{
 place:'down',

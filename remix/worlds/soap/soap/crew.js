@@ -4,7 +4,7 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{Puppet,ROBOT_POSES,FETCH_POSES,towards}from'/remix/parts/kit/mascot.js';
 import{V,at,ball,blob,box,can,join,paint,pipe,ring,turn}from'/remix/parts/kit/geo.js';
 import{TAU,clamp,mix,noise,smooth}from'/remix/parts/kit/shape.js';
-import{any,back,foam,front,H0,drops,pinned,say,still,u,uSoap,views}from'./stage.js';
+import{any,back,foam,front,H0,drops,pinned,say,still,tall,u,uSoap,views}from'./stage.js';
 import{it}from'./state.js';
 import{skinMaterial}from'./frames.js';
 
@@ -643,8 +643,10 @@ else if(this.kind==='brace')this.do('stand',1);
 else this.do('dip',1.4);
 }
 
+
 const down=this.kind==='dip'&&this.left>0.25;
-this.up+=((down?0:1)-this.up)*Math.min(1,dt*6);
+const pose=it.word?.away?-0.36:down?0:1;
+this.up+=(pose-this.up)*(still?1:Math.min(1,dt*(it.word?.away?13:6)));
 this.swell+=
 ((this.kind==='blow'?1.15:0.08+0.06*Math.sin(it.t*1.3))-this.swell)*
 Math.min(1,dt*2.6);
@@ -714,13 +716,23 @@ s<0
 :s<0.5
 ?smooth(0,0.42,s)
 :1-smooth(0.62,1.1,s)*(1+0.24*Math.sin((s-0.62)*7)*Math.exp(-(s-0.62)*4));
-fetch.group.position.set(DOG_AT.x,DOG_AT.y-under-d*470+Math.sin(it.t*1.3+1)*5,DOG_AT.z);
+
+
+const portrait=tall(),
+beside=portrait&&!it.word?.away,
+lift=beside?54:portrait?154:0,
+step=beside?Math.min(118,Math.max(0,(it.W/it.H-0.36)*1200)):0;
+fetch.group.position.set(
+DOG_AT.x+step,
+DOG_AT.y+lift-under-d*(470+lift)+Math.sin(it.t*1.3+1)*5,
+DOG_AT.z,
+);
 fetch.group.rotation.x=s<0?0:s<0.5?smooth(0,0.3,s)*0.5:-0.2*(1-smooth(0.7,1.3,s));
 botch.tick(dt);
 fetch.tick(dt);
 fetch.jaw.rotation.x=0.06+0.55*smooth(0,0.12,this.gape);
 const paws=fetch.paws;
-paws.position.set(-0.02,(912-DOG_AT.y)/DOG,(-560-DOG_AT.z)/DOG/Math.cos(0.55)-0.12);
+paws.position.set(-0.02,(912-DOG_AT.y-lift)/DOG,(-560-DOG_AT.z)/DOG/Math.cos(0.55)-0.12);
 
 const w=botch.needle.rotation;
 w.z+=

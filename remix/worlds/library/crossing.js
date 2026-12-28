@@ -29,13 +29,15 @@ const go=(f)=>clamp((f-0.07)/0.83);
 export let landed=0;
 export function fly(dt){
 if(!state.ready){
-if(flock.on==null)flock.leg(P.pics[0],null,null);
-flock.u.uP.value=0;
-flock.show(true);
+flock.park(P.pics[0]);
 return;
 }
-const next=[0,1,2,3].find((i)=>!flock.kept.has(between(P.pics[i],P.pics[i+1])));
-if(next!=null&&stack.tokens)flock.make(P.pics[next],P.pics[next+1],HOW[next]);
+if(still&&!ans.busy&&Math.abs(state.u-Math.round(state.u))<0.00001){
+shuffle(dt);
+flock.park(P.pics[Math.min(4,Math.round(state.u))]);
+landed=1;
+return;
+}
 if(ans.leg){
 ans.p=still?1:Math.min(1,ans.p+dt/2.7);
 flock.u.uP.value=ans.p*ans.p*(3-2*ans.p);
@@ -52,8 +54,33 @@ if(!ans.leg&&ans.want!=null&&ans.want!==ans.shown)send(ans.want);
 if(!shuffle(dt)&&!ans.busy){
 const v=Math.min(state.u,3.99999),
 i=Math.floor(v);
+const f=go(v-i>0.9999?1:v-i);
+if((f===0||f===1)&&state.bangAt<0){
+flock.park(P.pics[i+f]);
+
+if(!still&&stack.tokens&&!state.prefetch&&!document.hidden){
+const next=[i,i-1,i+1].find(
+(j)=>j>=0&&j<4&&!flock.kept.has(between(P.pics[j],P.pics[j+1])),
+);
+if(next!=null){
+const[a,b]=[P.pics[next],P.pics[next+1]];
+const schedule=window.requestIdleCallback??((fn)=>setTimeout(fn,50));
+state.prefetch=schedule(()=>{
+state.prefetch=null;
+if(document.hidden||ans.busy||a!==P.pics[next]||b!==P.pics[next+1])return;
+flock.make(a,b,HOW[next]);
+});
+}
+}
+landed=1;
+if(fly.m!==undefined){
+fly.m=undefined;
+wings(0);
+}
+return;
+}
 flock.leg(P.pics[i],P.pics[i+1],HOW[i]);
-flock.u.uP.value=go(v-i>0.9999?1:v-i);
+flock.u.uP.value=f;
 }
 const m=flock.u.uP.value;
 landed=m===0||m===1?1:0;
@@ -77,6 +104,7 @@ ans.leg=flock.leg(ans.pic,P.pics[ans.base],{...back(askHow(ans.base))},false);
 const to=P.ask[(send.n=1-(send.n||0))];
 to.spell(text);
 stack.slots(to);
+to.px=null;
 const t=state.lib&&stack.ids.get(state.lib.terms(text)[0]);
 to.word=t;
 ans.leg=flock.leg(from,to,ans.pic?SELF:askHow(ans.base),false);

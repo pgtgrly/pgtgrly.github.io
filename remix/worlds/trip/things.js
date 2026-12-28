@@ -9,7 +9,7 @@ import{tall,B,mis,real}from'./stage.js';
 import{NOW}from'./moods.js';
 import{eye}from'./gaze.js';
 import{bang}from'./bang.js';
-import{guest}from'/remix/parts/words.js';
+import{guest,tiles}from'/remix/parts/speller.js';
 
 export const show=(n,on)=>{
 for(const m of real[n]||[])m.visible=on;
@@ -37,8 +37,10 @@ U.uLit.value=1-k;
 U.uLamp.value.set(...P.lampAt,1);
 U.uFly.value=state.wk*(1-state.calmK);
 const b=!bang||bang.t<1.1||bang.t>6.6;
-show('bomb',b);
-show('star',b);
+show('bomb',!state.toy&&b);
+show('star',!state.toy&&b);
+for(const{i}of tiles)show('tile'+i,!state.toy);
+show('toy',!!state.toy);
 place('star',...P.spark);
 for(const n of['hour','min','sec'])place(n,...P.clock);
 state.dirty=true;
@@ -79,7 +81,12 @@ mis.chair.premultiply(M1.makeScale(s,s,s));
 }else mis.chair.premultiply(M1.makeRotationZ((Math.PI/2)*up));
 mis.chair.premultiply(M1.makeTranslation(mix(cx,to[0],up),mix(0,to[1],up),mix(cz,to[2],up)));
 }
-}else about(mis.chair,cx,0,cz,1-0.25*NOW.big,0.0);
+}else{
+
+
+const slide=(tall?0.231:0.117)*NOW.studio;
+about(mis.chair,cx,0,cz,1-0.25*NOW.big-0.046*NOW.studio,0,0,slide);
+}
 clockAt+=dt*(NOW.end>0.5?-1:1+90*NOW.s*NOW.s);
 const h=clockAt/3600;
 for(const[n,a]of[

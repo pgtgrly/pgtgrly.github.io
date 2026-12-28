@@ -38,6 +38,9 @@ talks:document.querySelectorAll('.talks li').length,
 
 let sights=makeSights();
 let sharp=1;
+let budget=2600000;
+let sketch;
+let repaint=0;
 let pace=20000;
 let world=null;
 let shown=null;
@@ -61,23 +64,44 @@ const stop=page.names[Math.round(page.u)];
 if(shown===stop)return;
 shown=stop;
 settle(page.names.indexOf(stop));
-paint(painted,page.names,stop,{where:WORDS[slim?'slim':'wide'],sights,slim});
+sketch=paint(painted,page.names,stop,{
+where:WORDS[slim?'slim':'wide'],
+sights,
+slim,
+easel:sketch,
+});
 root.classList.add('painted');
 }
 
 function size(){
-sharp=Math.min(sharp,SHARP[slim?'slim':'wide'],devicePixelRatio);
-canvas.width=Math.round(canvas.clientWidth*sharp);
-canvas.height=Math.round(canvas.clientHeight*sharp);
+const cw=canvas.clientWidth,
+ch=canvas.clientHeight;
+if(!cw||!ch)return;
+sharp=Math.min(sharp,SHARP[slim?'slim':'wide'],devicePixelRatio,Math.sqrt(budget/(cw*ch)));
+const w=Math.round(cw*sharp),
+h=Math.round(ch*sharp);
+if(w!==canvas.width)canvas.width=w;
+if(h!==canvas.height)canvas.height=h;
 world?.resize([canvas.width,canvas.height]);
 }
 
 async function begin(){
 world=World.open(canvas,page.names,slim);
 if(!world)return void root.classList.add('flat');
+const{gl}=world.g;
+const card=gl.getExtension('WEBGL_debug_renderer_info');
+
+
+const software=
+!query.has('still')&&
+!query.has('fine')&&
+/swiftshader|llvmpipe|software|basic render/i.test(
+gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
+);
+if(software)budget=790000;
 sharp=9;
 size();
-const asked=Number(query.get('fine'))||undefined;
+const asked=Number(query.get('fine'))||(software?19:undefined);
 await world.prepare(asked,()=>!pinned&&wakeUp());
 }
 
@@ -148,7 +172,10 @@ else{
 advance(Math.min(LONGEST,Math.max(0.001,real)));
 draw();
 }
-if(!root.classList.contains('lit'))root.classList.add('lit','ready');
+if(!root.classList.contains('lit')){
+sketch=null;
+root.classList.add('lit','ready');
+}
 if(!busy)measure(real);
 }
 if(calm&&!busy&&quiet.done===u)running=false;
@@ -198,23 +225,43 @@ if(calm){
 sights.crew.pose(who);
 quiet.done=null;
 }
-}else sound.play('puff',{gain:0.5});
+}else{
+if(stop==='apps'&&sights.show&&!sights.show.wants){
+sights.show.gust();
+if(unmoved())again();
+}
+sound.play('puff',{gain:0.5});
+}
 if(calm)wakeUp();
 });
 
-const unmoved=()=>calm||root.classList.contains('flat');
+const unmoved=()=>calm||!root.classList.contains('lit');
 function again(){
 sights.show.settle();
 quiet.done=shown=null;
 if(root.classList.contains('lit'))wakeUp();
-else painting();
+else if(!repaint)
+repaint=requestAnimationFrame(()=>{
+repaint=0;
+if(!root.classList.contains('lit'))painting();
+});
 }
 
 document.querySelectorAll('.talks li').forEach((li,i)=>{
 for(const what of['click','focusin'])li.addEventListener(what,()=>sights.storm.flicker(i));
 });
-document.querySelector('[data-light]')?.addEventListener('click',(e)=>{
+const light=document.querySelector('[data-light]');
+const labelLight=()=>{
+if(light&&sights.show)light.textContent=sights.show.wants?'Light the fuse':'Send a gust';
+};
+light?.addEventListener('click',(e)=>{
 if(!sights.show)return;
+if(!sights.show.wants){
+sights.show.gust();
+sound.play('puff');
+if(unmoved())again();
+return;
+}
 sights.show.light();
 if(unmoved()){
 sights.show.bang();
@@ -222,9 +269,10 @@ again();
 }
 e.currentTarget.textContent=e.currentTarget.dataset.again;
 });
-apps.on(({app})=>{
+apps.onFrame(({app})=>{
 if(!sights.show)return;
 sights.show.show(app);
+labelLight();
 sound.play('turn');
 if(unmoved())again();
 });
@@ -278,6 +326,7 @@ painting();
 
 root.classList.toggle('bare',query.has('bare'));
 if(apps.app)sights.show?.show(apps.app);
+labelLight();
 if(pinned)page.go(Number(query.get('u'))||0);
 painting();
 const prepared=begin();
@@ -319,6 +368,7 @@ await finish(at);
 u=was=page.u;
 canvas.style.transition='none';
 root.classList.add('lit');
+sketch=null;
 for(let i=0;i<(calm?1:WARM*20+steps);i++)advance(0.05);
 draw(true);
 world.g.wait();

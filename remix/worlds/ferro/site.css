@@ -54,7 +54,7 @@ margin-left: auto;
 }
 .front .top a:hover,
 .copy a:hover,
-.copy button:hover,
+.copy button:where(:not(.apps-nav > *)):hover,
 .prose a:hover,
 .posts a:hover {
 color: var(--bg);
@@ -458,4 +458,19 @@ margin: 0;
 .lit .inscription {
 mask-image: linear-gradient(to left, transparent, #000 var(--gutter));
 }
+}
+
+.app h3 .electroplate {
+display: none;
+}
+html:not(.js) .app h3:has(.electroplate) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .electroplate {
+display: block;
+flex: none;
+width: 1.6em;
+height: 1.6em;
 }

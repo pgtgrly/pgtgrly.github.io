@@ -105,6 +105,7 @@ this.full.frustumCulled=false;
 this.fullScene=new T.Scene();
 this.fullScene.add(this.full);
 
+this.prints=new Set();
 this.lines={value:null};
 const over={
 side:T.DoubleSide,
@@ -155,7 +156,6 @@ uSize:this.size,
 uLamp:this.lamp,
 uLevels:{value:LEVELS},
 });
-this.say(['...']);
 }
 store(){
 return new T.WebGLRenderTarget(this.w,this.h,{
@@ -166,6 +166,15 @@ magFilter:T.NearestFilter,
 });
 }
 dispose(){
+for(const tex of this.prints){
+tex.dispose();
+tex.image.width=tex.image.height=0;
+}
+this.prints.clear();
+this.full.geometry.dispose();
+for(const batch of[this.stamps,this.live,this.sprites])batch.sheet.dispose();
+for(const m of[this.ink,this.paper,this.copy,this.light,this.sprites.scene.children[0].material])
+m.dispose();
 for(const t of[this.kept,this.base,this.now,this.wreck,this.signal])t.dispose();
 }
 
@@ -187,7 +196,12 @@ c.height=lines.length*ROW;
 const x=c.getContext('2d');
 x.fillStyle='#fff';
 lines.forEach((line,i)=>print(x,line,0,i*ROW));
-this.lines.value?.dispose();
+const old=this.lines.value;
+if(old){
+old.dispose();
+old.image.width=old.image.height=0;
+this.prints.delete(old);
+}
 this.lines.value=this.asPicture(c);
 }
 
@@ -198,6 +212,7 @@ return shelf?shelf.first+(((n%shelf.count)+shelf.count)%shelf.count)*3:-1;
 }
 asPicture(canvas){
 const t=new T.CanvasTexture(canvas);
+this.prints.add(t);
 t.flipY=false;
 t.minFilter=t.magFilter=T.NearestFilter;
 t.generateMipmaps=false;

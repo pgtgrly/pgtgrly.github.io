@@ -56,8 +56,8 @@ return[
 ];
 return w.tall
 ?[
-w.clear(Math.min(title.x+title.w/2+0.75,w.span*0.36),title.z+0.7,0.4),
-w.clear(stone.x+stone.k*1.45,leaves.z+leaves.size*0.36,0.3*fetch.size),
+[Math.min(Math.max(title.x+title.w/2+1.16,w.span*0.2),w.span*0.255),title.z+1.02],
+w.clear(stone.x+stone.k*0.66,leaves.z+leaves.size*0.49,0.28*fetch.size),
 ]
 :[
 w.clear(edge-2.1,leaves.z+leaves.size*0.24,0.5),
@@ -95,6 +95,7 @@ const loud=stone.busy&&stone.t<1.7;
 botch.turn(botch.towards(stone.x,stone.z)*0.25,dt,4);
 botch.feel(loud?'shut':null).look(stone.busy?null:leaves.moving>0?leaves:null);
 if(stone.busy||leaves.moving>0)continue;
+if(w.still)continue;
 if(went!==at.went){
 went=at.went;
 ruined(this,at);
@@ -113,6 +114,24 @@ const{fetch,w}=this,
 [,seat]=places(this);
 let{turned,went}=at,
 dug=false;
+if(w.still){
+
+
+let facing=1;
+for(;;){
+if(this.called){
+this.called=false;
+facing*=-1;
+}
+const turn=(at.turned+at.went)%2;
+fetch.place(...seat,facing*(turn?0.61:0.16));
+fetch
+.pose(turn?'stand':'sit',true)
+.feel(turn?'happy':null)
+.look(null);
+yield;
+}
+}
 if(!fetch.within(0.4))fetch.place(w.span*0.41+1,seat[1],-1.5);
 yield*fetch.go(...seat,{pace:4,pose:'trot'});
 for(;;){
@@ -135,8 +154,11 @@ yield*round(this,at);
 }
 went=at.went;
 if(!letters.away&&letters.hidden.length){
-for(const l of letters.hidden)yield*dig(this,at,l);
-if(fizz)fizz.want=1;
+for(const l of letters.hidden){
+if(letters.away)break;
+yield*dig(this,at,l);
+}
+if(fizz&&!letters.away)fizz.want=1;
 }
 dug=true;
 yield*fetch.go(...seat,{pace:3.4,pose:'trot'});

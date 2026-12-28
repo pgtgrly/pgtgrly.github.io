@@ -4,25 +4,17 @@ import{STUDIO}from'./page.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
 
-
-const silenced=()=>{
-try{
-return sessionStorage.getItem('sound')==='off';
-}catch{
-return false;
-}
-};
-
 export function noise(w){
 const sound=new Sound(plan);
 let horns=0;
 let passing=false;
 return{
 at:(i)=>sound.mood(i),
+stop:()=>sound.set(false,{save:false}),
 horn(){
 const which=horns++;
-if(!sound.on&&!silenced())sound.set(true).then(()=>sound.play('horn',{which}));
-else sound.play('horn',{which});
+
+sound.play('horn',{which});
 sound.play('bark',{wait:0.7,gain:0.7,pan:-0.5});
 },
 bang(){

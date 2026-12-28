@@ -10,14 +10,19 @@ SAME+
 `
 in vec2 vU; out vec4 col;
 uniform ivec2 uC; uniform vec2 uF, uRes; uniform float uZ, uT, uCell, uBoil, uLife, uGrid, uFar, uDpr;
-uniform sampler2D uAtlas, uHatch, uTone, uPatch; uniform vec4 uRect[2]; // name and studio pictures, in squares
+uniform vec4 uMargin;uniform sampler2D uAtlas, uHatch, uTone, uPatch; uniform vec4 uRect[2]; // name and studio pictures, in squares
 uniform vec4 uCalm[12]; uniform float uQuiet[12]; uniform vec3 uTap; uniform vec4 uRing; uniform vec4 uPick; uniform float uCats; uniform float uSay[12]; uniform vec4 uWalk[6], uWalkTo[6];
 const vec3 PAPER = vec3(.984, .980, .957), BLUE = vec3(.098, .172, .588), BLACK = vec3(.086, .086, .125), RED = vec3(.785, .090, .128), GREEN = vec3(.020, .420, .255);
 float box(vec2 p, vec4 r, float e){ vec2 c = (r.xy + r.zw) * .5, h = (r.zw - r.xy) * .5; vec2 d = abs(p - c) - h + e; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - e; }
 // 0 where doodles may be, 1 where there are words
 float calm(vec2 px, float soft, float wild){ float k = 0.; for (int i = 0; i < 12; i++) { if (uQuiet[i] <= 0.) continue; float d = box(px, uCalm[i], 26. * uDpr) + wild; k = max(k, uQuiet[i] * (1. - smoothstep(0., uSay[i] > 0. ? min(soft, 9. * uDpr) : soft, d))); } return k; }
 // the picture the doodles add up to: how dark, how red, how green (both means black)
-vec3 tone(vec2 p, float lod){ vec3 t = textureLod(uTone, p / vec2(uSize), lod).rgb; for (int i = 0; i < 2; i++) { vec2 q = (p - uRect[i].xy) / (uRect[i].zw - uRect[i].xy); if (q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1.) { q.y = (q.y + float(i)) * .5; float s = float(textureSize(uPatch, 0).x) / (uRect[i].z - uRect[i].x) / uZ; vec4 c = textureLod(uPatch, q, max(0., log2(s))); vec2 e = min(q, 1. - q); return mix(t, c.rgb, c.a); } } return t; }
+vec3 tone(vec2 p, float lod){ vec3 t = textureLod(uTone, p / vec2(uSize), lod).rgb; for (int i = 0; i < 2; i++) { vec2 q = (p - uRect[i].xy) / (uRect[i].zw - uRect[i].xy); if (q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1.) { if(i==1){
+      float sn=sin(uMargin.z),cs=cos(uMargin.z);
+      q=mat2(cs,sn,-sn,cs)*(q-.5-uMargin.xy)/uMargin.w+.5;
+      if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))return t;
+    }
+    q.y = (q.y + float(i)) * .5; float s = float(textureSize(uPatch, 0).x) / (uRect[i].z - uRect[i].x) / uZ; vec4 c = textureLod(uPatch, q, max(0., log2(s))); vec2 e = min(q, 1. - q); return mix(t, c.rgb, c.a); } } return t; }
 // speech bubbles: how far a pixel is from the edge of the nearest one, with its tail
 float bubble(vec2 px, out float a){ float m = 1e5; a = 0.; for (int i = 0; i < 12; i++) if (uSay[i] > 0. && uQuiet[i] > 0.) { vec4 r = uCalm[i]; vec2 c = (r.xy + r.zw) * .5, h = (r.zw - r.xy) * .5, to = uRes * vec2(.5, .62) - c, n = normalize(to), e = c + n * min(h.x / max(abs(n.x), .01), h.y / max(abs(n.y), .01)) * .93; e.x = clamp(e.x, r.x + 50. * uDpr, r.z - 50. * uDpr); float L = 52. * uDpr; vec2 v = px - e, b = normalize(mix(n, vec2(0., sign(n.y)), .35)); float k = clamp(dot(v, b) / L, 0., 1.), tail = length(v - b * L * k) - mix(17., 0., k) * uDpr; float d = min(box(px, r, 30. * uDpr), tail); if (d < m) { m = d; a = uQuiet[i]; } } return m; }
 vec3 pen(vec3 t){ float k = min(t.g, t.b); return mix(mix(mix(BLUE, RED, clamp(t.g - k, 0., 1.)), GREEN, clamp(t.b - k, 0., 1.)), BLACK, k); }

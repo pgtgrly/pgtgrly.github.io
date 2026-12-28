@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{write}from'/remix/parts/kit/strokes.js';
 import{clamp,TAU}from'/remix/parts/kit/shape.js';
 import{geo}from'/remix/parts/kit/geo.js';
 
@@ -87,6 +88,12 @@ const h=Math.max(k-Math.abs(a-b),0)/k;
 return Math.min(a,b)-h*h*k*0.25;
 };
 
+function stroke(ch,w,h){
+if(LINE[ch])return LINE[ch](w,h);
+const text=write(ch,{gap:0.44}),
+k=Math.min(h,w/text.box.w);
+return text.strokes.map((s)=>s.map(([x,y])=>[x*k+w*0.5,(y+0.5)*h]));
+}
 
 export function sign(rows,width,tall,gap,half=0.112){
 const out=[];
@@ -95,21 +102,20 @@ const made=rows.map((word,i)=>{
 const n=word.length,
 a=tall[i],
 g=0.15,
-h=width/(n*a+(n-1)*g*Math.min(1,a*1.3)),
-w=h*a,
+h=Math.min(width*0.42,width/(n*a+(n-1)*g*Math.min(1,a*1.3))),
+w=n===1?width:h*a,
 hw=h*half*Math.min(1,0.55+a*0.56);
 return{word,h,w,hw,g:(width-n*w)/Math.max(1,n-1)};
 });
-const H=made.reduce((s,m)=>s+m.h,0)+gap*(rows.length-1);
+const H=made.length?made.reduce((s,m)=>s+m.h,0)+gap*(rows.length-1):width*0.2;
 y=H/2;
 made.forEach((m,row)=>{
 [...m.word].forEach((ch,i)=>{
-const x0=-width/2+i*(m.w+m.g),
+const hw=m.hw/ch.length,
+x0=-width/2+i*(m.w+m.g),
 y0=y-m.h,
-L=LINE[ch](m.w-2*m.hw,m.h-2*m.hw).map((s)=>
-s.map(([a,b])=>[a+x0+m.hw,b+y0+m.hw]),
-),
-k=m.hw*0.35;
+L=stroke(ch,m.w-2*hw,m.h-2*hw).map((s)=>s.map(([a,b])=>[a+x0+hw,b+y0+hw])),
+k=hw*0.35;
 out.push({
 ch,
 row,
@@ -117,7 +123,7 @@ x0,
 x1:x0+m.w,
 y0,
 y1:y,
-hw:m.hw,
+hw,
 d:(px,py)=>{
 let d=1e9;
 for(const s of L){
@@ -125,7 +131,7 @@ let e=1e9;
 for(let j=1;j<s.length;j++)e=Math.min(e,seg(px,py,s[j-1],s[j]));
 d=d>1e8?e:smin(d,e,k);
 }
-return d-m.hw;
+return d-hw;
 },
 });
 });

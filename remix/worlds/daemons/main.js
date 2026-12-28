@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{bookmark}from'/remix/parts/reader.js';
 import{cast as names}from'/remix/parts/words.js';
 import{loaded}from'/remix/parts/faces.js';
@@ -92,11 +93,20 @@ cast.put(j.name,im);
 byHand();
 });
 };
+
+
+
+let scheduled=0;
+function spool(){
+scheduled=0;
+develop();
+if(press&&(press.busy||press.jobs.length))scheduled=requestAnimationFrame(spool);
+}
 const cast=new Cast((j)=>{
 if(dark){
 dark.jobs.push(j);
 setTimeout(byHand);
-}else
+}else{
 press.order({
 rank:j.rank,
 make:()=>build(j),
@@ -104,8 +114,23 @@ shot:j.shot,
 done:(im)=>cast.put(j.name,im),
 job:j,
 });
+if(calm&&!scheduled)scheduled=requestAnimationFrame(spool);
+}
 });
 cast.slim=!!dark;
+function develop(){
+if(!press)return;
+press.step();
+if(!press.dead)return;
+
+const jobs=press.busy?.set.map(({J})=>J.job)||[];
+for(const{job}of press.jobs)jobs.push(job);
+press.release();
+press=null;
+cast.slim=true;
+dark={jobs,busy:false,ask:shop()};
+byHand();
+}
 
 let vw,
 vh,
@@ -697,32 +722,60 @@ async function album(){
 root.classList.add('calm');
 size();
 wants();
-const beat=setInterval(()=>press?.step(),16);
 L=unpack(await forge({what:'level'}));
 await loaded;
 crew=new Crew(L,cast,()=>{});
+let pending=false,
+studio=false;
 arena=new Arena(L,crew,{
-tell:(what)=>what==='lift'&&setTimeout(()=>print(4,paper.box.studio,VH)),
+tell:(what)=>{
+if(what!=='lift')return;
+if(!pending&&studio)requestAnimationFrame(()=>void refresh());
+pending=true;
+},
 });
 lay();
 chart=new Chart(L.map);
 s=0;
 meet();
-const print=async(u,box,rows)=>{
-await window.photograph(u,20);
-const c=
+const print=async(u,box,frames=20)=>{
+await window.photograph(u,frames);
+const rows=u===5?(VH*0.6)|0:VH,
+c=
 box.querySelector('.shot')||
 box.insertBefore(
 Object.assign(D.createElement('canvas'),{className:'shot',width:W,height:rows}),
 box.firstChild,
 );
+if(c.width!==W||c.height!==rows){
+c.width=W;
+c.height=rows;
+}
 c.setAttribute('aria-hidden',true);
 c.getContext('2d').drawImage(can,0,0);
 };
-await print(0,paper.top,VH);
-for(let i=0;i<ORDER.length;i++)await print(i+1,paper.box[ORDER[i]],VH);
-await print(5,paper.end,(VH*0.6)|0);
-clearInterval(beat);
+
+let printing=false;
+async function refresh(){
+if(printing)return;
+printing=true;
+try{
+while(pending){
+pending=false;
+
+
+arena.pose();
+await print(4,paper.box.studio,2);
+}
+}finally{
+printing=false;
+}
+}
+await print(0,paper.top);
+for(let i=0;i<ORDER.length;i++)await print(i+1,paper.box[ORDER[i]]);
+await print(5,paper.end);
+studio=true;
+if(pending)await refresh();
 D.title+=pin!=null?' ready':'';
 }
 let queue=null;
@@ -750,8 +803,7 @@ queue.forEach((n,i)=>cast.kind(n,100+i*60));
 
 const photo={u:pin??0};
 function frame(now){
-requestAnimationFrame(frame);
-press?.step();
+develop();
 if(pin!=null)return;
 const dt=min(0.05,(now-last)/1000||0.016);
 last=now;
@@ -764,7 +816,11 @@ async function begin(){
 const restoreReading=bookmark();
 size();
 wants();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 const[lv]=await Promise.all([forge({what:'level'}),loaded]);
 L=unpack(lv);
 note('built');
@@ -788,13 +844,15 @@ const settled=()=>
 press?!press.busy&&!press.jobs.some((j)=>j.rank<100):!dark.busy&&!dark.jobs.length;
 window.photograph=async(u,warm=20)=>{
 photo.u=u;
-$('.exits').style.visibility=u>0.3?'hidden':'';
+
+if(!calm)$('.exits').style.visibility=u>0.3?'hidden':'';
 while(!front.a||!deckArt||!arena)await new Promise((r)=>setTimeout(r,30));
 s=place(yOf(u));
 rest();
 for(let i=0;i<warm;i++)step(0.05,i*50);
 const t=performance.now();
-while(!settled()&&performance.now()-t<60000)await new Promise((r)=>setTimeout(r,12));
+while(!settled()&&performance.now()-t<60000)
+await new Promise((r)=>(calm?requestAnimationFrame(r):setTimeout(r,12)));
 rest();
 step(0.001,1000);
 draw(1000);
@@ -839,6 +897,9 @@ return stops;
 cam,
 cast,
 };
+
+
+if(!calm)
 hud({
 fuse:()=>arena?.light(),
 go:(y)=>scrollTo({top:y,behavior:'smooth'}),
@@ -872,6 +933,6 @@ rh=innerHeight;
 const at=s,
 y=scrollY>vh;
 size();
-if(path&&y)scrollTo({top:back(at),behavior:'instant'});
+if(!calm&&path&&y)scrollTo({top:back(at),behavior:'instant'});
 });
 (calm?album:begin)();

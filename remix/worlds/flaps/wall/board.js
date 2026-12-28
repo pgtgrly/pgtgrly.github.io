@@ -94,27 +94,37 @@ gl.generateMipmap(gl.TEXTURE_2D);
 
 shape(grid,sheets,sheet){
 const{gl}=this;
+const old=this.grid,
+previous=this.size;
 this.grid=grid;
 this.size=sheet;
 const{N,TW,TH,MX,MY,ch}=grid;
+if(this.faces?.length===N*5){
+this.faces.fill(0);
+this.heights.fill(0);
+}else{
 const store=new ArrayBuffer(N*20);
 this.faces=new Uint32Array(store);
 this.poses=new Float32Array(store);
 this.heights=new Float32Array(N*2);
 gl.bindBuffer(gl.ARRAY_BUFFER,this.modules);
 gl.bufferData(gl.ARRAY_BUFFER,N*20,gl.DYNAMIC_DRAW);
+}
 this.sunBox=[-MX-1,-MY*ch-1,TW+7,TH*ch+6];
 
+if(previous?.width!==sheet.width||previous?.height!==sheet.height||this.layers!==sheets){
+this.layers=sheets;
 gl.deleteTexture(this.sheets??null);
 const target=gl.TEXTURE_2D_ARRAY;
 this.sheets=texture(gl,UNIT.sheets,{target,edge:true});
 const levels=Math.floor(Math.log2(Math.max(sheet.width,sheet.height)))+1;
 gl.texStorage3D(target,levels,gl.R8,sheet.width,sheet.height,sheets);
-
+}
+if(old?.TW!==TW||old?.TH!==TH){
 gl.deleteTexture(this.heightMap??null);
 this.heightMap=texture(gl,UNIT.heights,{soft:gl.NEAREST,edge:true});
 gl.texStorage2D(gl.TEXTURE_2D,1,gl.RG32F,TW,TH);
-
+}
 if(!this.reel){
 this.reel=texture(gl,UNIT.reel,{soft:gl.LINEAR,edge:true});
 gl.texStorage2D(gl.TEXTURE_2D,1,gl.R8,REEL.cols*REEL.w,REEL.rows*REEL.h);
@@ -123,7 +133,9 @@ this.#shadeMap(TW>60?2048:1024);
 }
 #shadeMap(wide){
 const{gl}=this;
-this.shadeSize=[wide,Math.min(2048,Math.round((wide*this.sunBox[3])/this.sunBox[2]))];
+const h=Math.min(2048,Math.round((wide*this.sunBox[3])/this.sunBox[2]));
+if(this.shadeSize?.[0]===wide&&this.shadeSize[1]===h)return;
+this.shadeSize=[wide,h];
 gl.deleteTexture(this.shade??null);
 this.shade=texture(gl,UNIT.shade,{soft:gl.LINEAR,edge:true});
 gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,...this.shadeSize);

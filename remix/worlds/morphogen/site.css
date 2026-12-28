@@ -257,8 +257,8 @@ overflow: hidden;
 padding-bottom: 0;
 --rx: 71.5%;
 --ry: 34svh;
---r1: 28svh;
---r2: 31svh;
+--r1: min(28svh, 19vw);
+--r2: min(31svh, 21vw);
 background: radial-gradient(
 circle at var(--rx) var(--ry),
 #ff5a1f 0 var(--r1),
@@ -273,7 +273,7 @@ font-size: clamp(3.6rem, min(10.15vw, 17svh), 16rem);
 display: block;
 }
 .orange > .copy {
-max-width: 23rem;
+max-width: min(23rem, 41vw);
 margin-top: clamp(1.4rem, 4svh, 3rem);
 padding-bottom: 2rem;
 }
@@ -308,7 +308,7 @@ background: #bfe4ff;
 .pool .copy {
 position: absolute;
 left: 11%;
-right: 19rem;
+right: 11%;
 bottom: 1.8rem;
 max-width: 30rem;
 margin: 0;
@@ -323,6 +323,14 @@ font-size: clamp(1.15rem, 1.6vw, 1.7rem);
 margin-top: 0.7rem;
 letter-spacing: -0.03em;
 line-height: 1.1;
+}
+.js .pool .app a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+max-width: 100%;
+margin-block: -0.6rem;
+vertical-align: middle;
 }
 .pool .copy p + p {
 margin-top: 0.5rem;
@@ -358,9 +366,6 @@ padding: 1rem 1.3rem;
 margin-right: 1rem;
 }
 
-[data-other-app] .fuse {
-display: none;
-}
 .fuse:hover {
 background: #fff;
 color: #111215;
@@ -369,7 +374,7 @@ color: #111215;
 min-height: 2.8em;
 }
 .after:empty,
-[data-other-app] .after {
+:root:not([data-showing-speller]) .after {
 visibility: hidden;
 }
 .yellow h2 {
@@ -502,6 +507,29 @@ justify-items: start;
 left: 0;
 height: 20.2rem;
 min-height: 0;
+}
+.js .orange {
+display: flex;
+flex-direction: column;
+padding-bottom: 0;
+}
+.js .orange .go a {
+grid-row: 1;
+}
+.js .pool {
+position: relative;
+margin: auto calc(-1 * var(--gutter)) 0;
+height: auto;
+min-height: 23.5rem;
+box-sizing: border-box;
+padding: 9.6rem var(--gutter) 1.1rem;
+display: flex;
+align-items: flex-end;
+}
+.js .pool .copy {
+width: 100%;
+position: relative;
+inset: auto;
 }
 .pool::before {
 width: 190vw;

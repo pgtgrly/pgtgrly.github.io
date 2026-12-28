@@ -12,6 +12,7 @@ look: {"name": "popup", "first_ink": "#fff", "title": "Pop-up book", "says": "Fi
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 
 <link rel="modulepreload" href="/remix/worlds/popup/start.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -33,7 +34,8 @@ look: {"name": "popup", "first_ink": "#fff", "title": "Pop-up book", "says": "Fi
     {% if game %}<div class="r">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3 data-ink>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p data-featured><button type="button" data-do="pull">Light the fuse</button>{% if game_later != game_now %} <button type="button" data-do="wait" data-on="Put the last letters back">Wait for the last letters</button>{% endif %}</p></div>{% endif %}
+      {% if spell_now %}<p data-speller><button type="button" data-do="pull">Light the fuse</button>{% if spell_later != spell_now %} <button type="button" data-do="wait" data-on="Put the last letters back">Wait for the last letters</button>{% endif %}</p>
+      {% endif %}<p{% if spell_now %} class="crest-action"{% endif %}><button type="button" data-do="crest">Spin the paper wheel</button></p></div>{% endif %}
   </div></section>
   <section class="spread s-stage" aria-labelledby="h-stage"><div class="sheet-in dark">
     <div class="l"><h2 id="h-stage" data-ink>The day job</h2><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p><p><button type="button" data-do="pull" data-on="Close the curtains">Open the curtains</button> <button type="button" data-do="wheel">Next slide</button></p></div>
@@ -42,9 +44,9 @@ look: {"name": "popup", "first_ink": "#fff", "title": "Pop-up book", "says": "Fi
   <section class="spread s-type" aria-labelledby="h-type"><div class="sheet-in dark">
     <div class="l">
       <h2 id="h-type" data-ink>Writing</h2>
-      <ul class="list tight">{% for p in remix_posts limit: 2 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
+      <ul class="list tight">{% for p in remix_posts limit: 2 %}<li><a href="{{ p.url }}">{{ p.title }} <span>{{ p.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul>
     </div>
-    <ul class="r list tight">{% for p in remix_posts offset: 2 limit: 3 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span>{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="last"><a href="/remix/blog/">{{ t.say.posts }}</a></li></ul>
+    <ul class="r list tight">{% for p in remix_posts offset: 2 limit: 3 %}<li><a href="{{ p.url }}">{{ p.title }} <span>{{ p.date | date: "%B %Y" }}</span></a></li>{% endfor %}<li class="last"><a href="/remix/blog/">{{ t.say.posts }}</a></li></ul>
   </div></section>
   <section class="spread s-city" aria-labelledby="h-city"><div class="sheet-in ivory">
     <div class="l"><h2 id="h-city" data-ink>That’s the book</h2><p><button type="button" data-do="pull" data-on="Switch the lamp on">Switch the lamp off</button></p></div>

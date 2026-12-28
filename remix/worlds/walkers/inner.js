@@ -1,18 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{whileVisible}from'/remix/parts/visible.js';
 
+import{surface}from'/remix/parts/surface.js';
 import{prepared}from'/remix/parts/linking.js';
 const body=document.body,
 root=document.documentElement,
-canvas=document.querySelector('.strip .view'),
-able=()=>{
-try{
-const g=document.createElement('canvas').getContext('webgl2');
-g?.getExtension('WEBGL_lose_context')?.loseContext();
-return!!g;
-}catch{
-return false;
-}
-};
+canvas=document.querySelector('.strip .view');
 const lost=body.classList.contains('lost'),
 index=body.classList.contains('index'),
 word=lost
@@ -21,7 +14,7 @@ word=lost
 ?document.querySelector('.nav a[href="/remix/blog/"]').textContent.trim()
 :document.querySelector('.meta')?.textContent.match(/\b(19|20)\d\d\b/)?.[0]||'';
 const none=()=>body.style.setProperty('--band','5rem');
-if(word&&able())
+if(word&&(await surface(canvas,{colour:false})))
 Promise.all([
 import('./walk/gl.js'),
 import('./walk/hall.js'),
@@ -53,7 +46,6 @@ H,
 cam,
 t=0,
 last=0,
-seen=true,
 school=null,
 res=soft&&!still?0.5:1,
 pace=16,
@@ -100,11 +92,6 @@ h:canvas.height,
 root.classList.add('wired');
 }
 const tick=(now)=>{
-if(!seen||document.hidden){
-last=0;
-return;
-}
-requestAnimationFrame(tick);
 const gone=last?Math.max(0,now-last):16;
 last=now;
 if(gone<250){
@@ -146,17 +133,16 @@ console.warn(e);
 lay();
 draw();
 if(!still){
-new IntersectionObserver((e)=>{
-const was=seen;
-seen=e.at(-1).isIntersecting;
-school?.postMessage?.({on:seen&&!document.hidden});
-if(seen&&!was)requestAnimationFrame(tick);
-}).observe(canvas);
-document.addEventListener('visibilitychange',()=>{
-school?.postMessage?.({on:seen&&!document.hidden});
-if(!document.hidden&&seen)requestAnimationFrame(tick);
+whileVisible(tick,{
+target:canvas,
+resume(){
+last=0;
+school?.postMessage?.({on:true});
+},
+pause(){
+school?.postMessage?.({on:false});
+},
 });
-requestAnimationFrame(tick);
 }
 let was=innerWidth,
 hold;

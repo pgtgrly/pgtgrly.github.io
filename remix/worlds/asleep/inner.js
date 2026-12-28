@@ -1,26 +1,17 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{surface}from'/remix/parts/surface.js';
 import{prepared}from'/remix/parts/linking.js';
 
 const body=document.body,
 root=document.documentElement,
-canvas=document.querySelector('.strip .view'),
-able=()=>{
-try{
-const g=document.createElement('canvas').getContext('webgl2'),
-ok=!!g?.getExtension('EXT_color_buffer_float');
-g?.getExtension('WEBGL_lose_context')?.loseContext();
-return ok;
-}catch{
-return false;
-}
-};
+canvas=document.querySelector('.strip .view');
 const kind=body.classList.contains('lost')?'lost':body.classList.contains('index')?'index':'post',
 year=document.querySelector('.meta')?.textContent.match(/\b(19|20)\d\d\b/)?.[0]||'';
 const none=()=>{
 root.classList.remove('deep');
 body.style.setProperty('--band','4.5rem');
 };
-if(able())
+if(await surface(canvas))
 Promise.all([
 import('./fur/gl.js'),
 import('./fur/light.js'),
@@ -38,7 +29,7 @@ root.classList.add('deep');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,
 small=innerWidth<760,
 coat=new Coat({seg:soft||small?3:4}),
-place=new Place(true),
+place=new Place(),
 view=new Sheet({deep:true}),
 half=new Sheet(),
 half2=new Sheet(),
@@ -111,7 +102,7 @@ const size=()=>{
 const K=Math.min(devicePixelRatio||1,2)*res;
 canvas.width=Math.round(W*K);
 canvas.height=Math.round(H*K);
-view.size(canvas.width,canvas.height,soft&&!still?0:Math.min(G.most,4));
+view.size(canvas.width,canvas.height,soft?0:Math.min(G.most,4));
 half.size(canvas.width/4,canvas.height/4);
 half2.size(canvas.width/4,canvas.height/4);
 },
@@ -260,12 +251,17 @@ uFrom:[0,0],
 });
 cover();
 }
+let nextFrame=0;
+function wake(){
+if(!nextFrame&&seen&&!document.hidden)nextFrame=requestAnimationFrame(tick);
+}
 const tick=(now)=>{
+nextFrame=0;
 if(!seen||document.hidden){
 last=0;
 return;
 }
-requestAnimationFrame(tick);
+wake();
 const gone=last?Math.max(0,now-last):16;
 last=now;
 if(gone<900){
@@ -282,7 +278,7 @@ draw();
 };
 lay();
 const n=clamp((navigator.hardwareConcurrency||2)-1,1,3),
-left=[...NEED];
+left=['meadow',...(kind==='lost'?['sheep']:[]),...NEED];
 let doing=0;
 const begin=()=>{
 if(still)breath=0.6;
@@ -298,12 +294,16 @@ up=1;
 new IntersectionObserver((e)=>{
 const was=seen;
 seen=e.at(-1).isIntersecting;
-if(seen&&!was)requestAnimationFrame(tick);
+if(seen&&!was)wake();
 }).observe(canvas);
 document.addEventListener('visibilitychange',()=>{
-if(!document.hidden&&seen)requestAnimationFrame(tick);
+if(document.hidden){
+cancelAnimationFrame(nextFrame);
+nextFrame=0;
+last=0;
+}else wake();
 });
-requestAnimationFrame(tick);
+wake();
 };
 for(let i=0;i<n;i++){
 const w=new Worker('/remix/worlds/asleep/fur/grow.js',{type:'module'}),
@@ -317,19 +317,25 @@ const k=left.shift();
 doing++;
 w.postMessage({
 k,
-density:small?380:480,
+density:(small?380:480)*(soft?0.55:1),
+small:true,
 word:word&&typeof k==='number'&&k+SLAB>word.x&&k<word.x+word.w?word:null,
 thin:small?1.2:1,
 });
 };
 w.onmessage=({data})=>{
 doing--;
+if(data.meshes)place.receive(data);
+else{
 skins.set(data.k,new Solid(data.skin));
 coat.add(data.k,data.coat);
+}
 next();
 };
 w.onerror=(e)=>{
 console.warn(e.message);
+w.terminate();
+left.length=0;
 none();
 };
 next();

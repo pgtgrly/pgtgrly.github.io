@@ -7,14 +7,14 @@ import{dish}from'../dish/dish.js';
 import{plate,MARGIN}from'./plate.js';
 import{lay}from'./lay.js';
 import{live}from'./life.js';
-import{tell}from'./lines.js';
+import{coat,tell}from'./lines.js';
 import{bars}from'./crew.js';
 import{things}from'./things.js';
 import{drops}from'./drops.js';
 import{ring,flash}from'./comb.js';
 
 const BEAT=0.075,
-SOFT=3.2e6,
+SOFT=small?2e6:2.65e6,
 FAR=1e5;
 
 const gpu=dish(canvas,{small,band,full:calm}),
@@ -24,7 +24,7 @@ shift=[0,0];
 
 let O=[0,0],
 span=[1,1],
-told={rival:0,skin:[]},
+told={rival:0},
 lamp=[0,0],
 due=0;
 
@@ -69,21 +69,22 @@ const hint=()=>{
 told=tell(gpu.run,gpu.crowd,dot,table.most);
 gpu.run.hints(O,span,told.list,told.n);
 };
-export const crawl=(n)=>{
+export const crawl=(n,keep)=>{
 const h=ring();
-for(let i=0;i<n;i++){
-gpu.run.crawl({
-shift:i?[0,0]:shift.slice(),
+const step={
+shift,
+keep,
 rival:told.rival,
 hex:[(h[0]-O[0])/dot,(h[1]-O[1])/dot,h[2]/dot,h[3]/dot],
-});
+};
+for(let i=0;i<n;i++){
+gpu.run.crawl(step);
 shift[0]=shift[1]=0;
 }
 };
 
 const dress=()=>{
-const own=bars();
-gpu.run.dress(new Float32Array(told.skin.concat(own).flat()),told.skin.length,own.length);
+coat(gpu.run,bars());
 gpu.run.skin(O,span,dot,plate.t);
 };
 export const beats=(n,dt=0.1)=>{

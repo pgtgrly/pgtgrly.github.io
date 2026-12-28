@@ -122,9 +122,22 @@ html:not(.js) .live {
 display: none;
 }
 .act a:hover,
-.act button:hover,
+.act button:where(:not(.apps-nav > *)):hover,
 .top a:hover {
 color: #c3140f;
+}
+
+
+.js .town h1 {
+position: absolute;
+top: 34svh;
+left: var(--side);
+right: var(--side);
+text-align: center;
+font-size: clamp(2.5rem, 11vw, 8rem);
+line-height: 1;
+letter-spacing: -0.035em;
+text-wrap: balance;
 }
 .lit .front h1 {
 position: absolute;
@@ -300,7 +313,9 @@ margin-top: 1.1rem;
 --art: 86.4svh;
 }
 .studio {
---art: 51svh;
+--art: 48svh;
+font-size: 1rem;
+line-height: 1.32;
 min-height: 104svh;
 }
 .studio .both > * {
@@ -314,11 +329,15 @@ padding: 0;
 grid-column: 1;
 }
 .studio h2 {
-font-size: clamp(1.42rem, 6.95vw, 2.85rem);
+font-size: clamp(1.34rem, 6.1vw, 2.85rem);
 margin-bottom: 0.3em;
 }
+.studio .app h3 {
+font-size: 1.3rem;
+margin-bottom: 0.2rem;
+}
 .studio .copy.right {
-margin-top: 0.55rem;
+margin-top: 0.18rem;
 }
 .studio .copy p + p {
 margin-top: 0.25rem;
@@ -535,5 +554,63 @@ display: inline;
 }
 .front .top .long {
 display: none;
+}
+}
+
+@media (max-aspect-ratio: 95/100) and (max-height: 45rem) {
+.js .studio .one-by-one {
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+}
+.js .studio .one-by-one .app {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+column-gap: 0.5rem;
+align-items: center;
+}
+.js .studio .app h3 {
+font-size: 1.17rem;
+margin-bottom: 0;
+}
+.js .studio .app p:not(.both) {
+grid-column: 1/-1;
+}
+.js .studio .app p.both {
+grid-area: 1/2;
+max-width: 10.35rem;
+text-wrap: balance;
+text-align: right;
+margin-top: 0;
+}
+.js .studio .app p.both a {
+display: inline-flex;
+}
+.js .studio .apps-row {
+grid-row: 2;
+}
+.js .studio .apps-nav {
+grid-row: 1;
+margin-top: 0;
+margin-bottom: 0.36em;
+}
+}
+@media (pointer: coarse) {
+.js .studio .apps-nav:has(.dot:nth-child(6)) {
+--step-size: max(44px, 2.75rem);
+box-sizing: border-box;
+justify-content: center;
+margin-inline: 0;
+padding-inline: max(var(--step-size), calc(50% - 2 * var(--step-size)));
+}
+.js .studio .apps-nav:has(.dot:nth-child(6)) > [data-step] {
+position: absolute;
+inset-block: 0;
+margin-block: auto;
+}
+.js .studio .apps-nav > [data-step='-1'] {
+left: 0;
+}
+.js .studio .apps-nav > [data-step='1'] {
+right: 0;
 }
 }

@@ -58,6 +58,7 @@ return root;
 }
 
 export function scrap(root){
+root.userData.discarded=true;
 root.traverse((o)=>{
 if(!o.isMesh)return;
 o.geometry.dispose();

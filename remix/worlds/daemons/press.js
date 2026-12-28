@@ -81,8 +81,7 @@ this.batch=1;
 this.SS=4;
 this.made=0;
 this.spent=0;
-el.addEventListener('webglcontextlost',(e)=>{
-e.preventDefault();
+el.addEventListener('webglcontextlost',()=>{
 this.dead=true;
 });
 }
@@ -95,6 +94,13 @@ if(!this.dead)console.warn('press:',gl.getShaderInfoLog(this.fs)||gl.getProgramI
 this.dead=true;
 return false;
 }
+if(this.vs){
+for(const shader of[this.vs,this.fs]){
+gl.detachShader(this.prog,shader);
+gl.deleteShader(shader);
+}
+this.vs=this.fs=null;
+}
 this.sheet=gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D,this.sheet);
 gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,SHEET,SHEET);
@@ -102,6 +108,9 @@ this.fb=gl.createFramebuffer();
 gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);
 gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.sheet,0);
 this.data=gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D,this.data);
+for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])
+gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
 this.vb=gl.createBuffer();
 this.pb=gl.createBuffer();
 gl.useProgram(this.prog);
@@ -113,7 +122,20 @@ gl.enableVertexAttribArray(i);
 gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16);
 gl.vertexAttribDivisor(i,1);
 }
+this.scratch={D:[],tiles:[],ids:[],height:0,bytes:0,points:0};
 return(this.up=true);
+}
+
+release(){
+if(!this.up)return;
+const gl=this.gl;
+gl.deleteTexture(this.sheet);
+gl.deleteTexture(this.data);
+gl.deleteFramebuffer(this.fb);
+gl.deleteBuffer(this.vb);
+gl.deleteBuffer(this.pb);
+this.scratch=null;
+this.up=false;
 }
 
 order(job){
@@ -130,11 +152,13 @@ this.jobs.sort((a,b)=>a.rank-b.rank);
 this.sorted=true;
 }
 const gl=this.gl,
-D=[],
-tiles=[],
+work=this.scratch,
+{D,tiles,ids:l}=work,
 set=[];
+D.length=tiles.length=0;
 let x=0,
 y=0,
+wide=0,
 row=0;
 const at=()=>D.length/4;
 while(this.jobs.length&&set.length<this.batch){
@@ -209,16 +233,17 @@ s.oy-(c[0]*U[0]+c[1]*U[1]+c[2]*U[2])*s.size,
 });
 for(let v=0;v<h;v+=TILE)
 for(let u=0;u<w;u+=TILE){
-const l=[];
+l.length=0;
 let solid=false;
-Q.forEach((q,i)=>{
+for(let i=0;i<Q.length;i++){
+const q=Q[i];
 const dx=Math.max(u-q[0],0,q[0]-u-TILE),
 dy=Math.max(v-q[1],0,q[1]-v-TILE);
 if(dx*dx+dy*dy<q[2]*q[2]){
 l.push(i);
 if(!P[i].cut)solid=true;
 }
-});
+}
 if(!solid)continue;
 const o=at(),
 n=l.length;
@@ -228,21 +253,33 @@ tiles.push(x+u,y+v,u,v,o,n,s0,0);
 }
 set.push({J,s,x,y,w,mats});
 x+=w;
+wide=Math.max(x,wide);
 row=Math.max(row,h);
 }
-const n=D.length/4,
-H=Math.ceil(n/WIDE),
-A=new Float32Array(WIDE*H*4);
-A.set(D);
-const high=y+row;
+const H=Math.ceil(D.length/(4*WIDE)),
+high=y+row;
 gl.bindTexture(gl.TEXTURE_2D,this.data);
-gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,WIDE,H,0,gl.RGBA,gl.FLOAT,A);
-for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])
-gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
+if(H>work.height){
+work.height=H;
+work.A=new Float32Array(WIDE*H*4);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,WIDE,H,0,gl.RGBA,gl.FLOAT,null);
+}
+work.A.set(D);
+gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,WIDE,H,gl.RGBA,gl.FLOAT,work.A);
 gl.bindBuffer(gl.ARRAY_BUFFER,this.vb);
-gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(tiles),gl.STREAM_DRAW);
+if(tiles.length>work.points){
+work.points=tiles.length;
+work.V=new Float32Array(work.points);
+gl.bufferData(gl.ARRAY_BUFFER,work.V.byteLength,gl.STREAM_DRAW);
+}
+if(tiles.length){
+work.V.set(tiles);
+gl.bufferSubData(gl.ARRAY_BUFFER,0,work.V,0,tiles.length);
+}
 gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);
 gl.viewport(0,0,SHEET,SHEET);
+gl.enable(gl.SCISSOR_TEST);
+gl.scissor(0,0,wide,high);
 gl.disable(gl.BLEND);
 gl.clearColor(0,0,0,0);
 gl.clear(gl.COLOR_BUFFER_BIT);
@@ -251,34 +288,49 @@ gl.uniform1i(this.uSS,this.SS);
 gl.uniform2f(this.uSide,SHEET,SHEET);
 gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,tiles.length/8);
 gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pb);
-gl.bufferData(gl.PIXEL_PACK_BUFFER,SHEET*high*4,gl.STREAM_READ);
-gl.readPixels(0,0,SHEET,high,gl.RGBA,gl.UNSIGNED_BYTE,0);
+if(wide*high*4>work.bytes){
+work.bytes=wide*high*4;
+work.B=new Uint8Array(work.bytes);
+gl.bufferData(gl.PIXEL_PACK_BUFFER,work.bytes,gl.STREAM_READ);
+}
+gl.readPixels(0,0,wide,high,gl.RGBA,gl.UNSIGNED_BYTE,0);
 gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
-this.busy={set,high,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t:performance.now()};
+this.busy={
+set,
+wide,
+high,
+sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),
+t:performance.now(),
+};
 gl.flush();
 }
 collect(){
 const gl=this.gl,
-{set,high,sync,t}=this.busy,
-st=gl.clientWaitSync(sync,0,0);
+{set,wide,high,sync,t}=this.busy,
+st=sync?gl.clientWaitSync(sync,0,0):gl.WAIT_FAILED;
 if(st===gl.TIMEOUT_EXPIRED)return;
-gl.deleteSync(sync);
-this.busy=null;
+if(sync)gl.deleteSync(sync);
 if(st===gl.WAIT_FAILED){
 this.dead=true;
 return;
 }
-const B=new Uint8Array(SHEET*high*4);
+this.busy=null;
+const work=this.scratch,
+{B}=work;
 gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pb);
-gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,B);
+gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,B,0,wide*high*4);
 gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
 for(const{J,s,x,y,mats}of set){
-const n=s.w*s.h,
-M=new Array(n).fill(null),
-T=new Float32Array(n),
-Z=new Float32Array(n);
+const n=s.w*s.h;
+if(!work.M||work.M.length<n){
+work.M=new Array(n);
+work.T=new Float32Array(n);
+work.Z=new Float32Array(n);
+}
+const{M,T,Z}=work;
+M.fill(null,0,n);
 for(let v=0;v<s.h;v++)
-for(let u=0,i=v*s.w,j=((y+v)*SHEET+x)*4;u<s.w;u++,i++,j+=4){
+for(let u=0,i=v*s.w,j=((y+v)*wide+x)*4;u<s.w;u++,i++,j+=4){
 if(!B[j])continue;
 M[i]=mats[B[j]-1];
 T[i]=(B[j+1]/255)*2.5-0.5;
@@ -287,6 +339,7 @@ Z[i]=((B[j+2]+B[j+3]/255)/255)*320-160;
 J.done(clean(M,T,Z,s));
 this.made++;
 }
+if(!this.jobs.length)this.release();
 
 const ms=performance.now()-t;
 this.spent+=ms;

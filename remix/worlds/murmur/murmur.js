@@ -34,6 +34,12 @@ acts=[...document.querySelectorAll('.act')];
 constructor(scene){
 this.canvas=canvas;
 this.scene=scene;
+const{gl}=scene,
+card=gl.getExtension('WEBGL_debug_renderer_info');
+const soft=/swiftshader|llvmpipe|software|basic render/i.test(
+gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
+);
+this.limit=soft?760000:(navigator.deviceMemory??8)<=4?1900000:3400000;
 this.hand=new Hand(this);
 const list=document.querySelector('.wires');
 if(list?.children.length)this.wires=new Wires(list,still);
@@ -41,9 +47,14 @@ if(list?.children.length)this.wires=new Wires(list,still);
 size(){
 const{clientWidth:w,clientHeight:h}=canvas;
 const dpr=devicePixelRatio||1;
-this.d=Math.max(Math.min(dpr,0.6),Math.min(dpr,2)*this.#sharp);
-canvas.width=Math.round(w*this.d);
-canvas.height=Math.round(h*this.d);
+this.d=Math.min(
+Math.sqrt(this.limit/Math.max(1,w*h)),
+Math.max(Math.min(dpr,0.6),Math.min(dpr,2)*this.#sharp),
+);
+const width=Math.max(1,Math.round(w*this.d)),
+height=Math.max(1,Math.round(h*this.d));
+if(canvas.width!==width)canvas.width=width;
+if(canvas.height!==height)canvas.height=height;
 this.w=w;
 this.h=h;
 return[w,h,this.d];

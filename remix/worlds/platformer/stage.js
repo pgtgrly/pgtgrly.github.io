@@ -19,10 +19,12 @@ info=gl.getExtension('WEBGL_debug_renderer_info'),
 soft=/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
 ),
-quick=soft&&!still&&pinned.at==null;
+preview=soft&&!q.has('fine')&&!q.has('still'),
+quick=preview&&!still&&pinned.at==null;
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));
-if(quick)look.scale=0.55;
-look.samples=quick?2:4;
+if(preview&&!quick&&pinned.at==null)look.pixels=650000;
+if(quick)look.scale=0.535;
+look.samples=preview?0:look.compact?2:4;
 export const tall=!band&&innerWidth<innerHeight*0.92,
 scene=new T.Scene(),
 ink=new T.Scene(),
@@ -30,7 +32,7 @@ cam=new T.PerspectiveCamera(24,1,8,140);
 setStyle(0,clamp(+(q.get('style')??0),0,STYLES.length-1));
 setStyle(1,1);
 state.style=+(q.get('style')??0);
-export const D=makeDesk(look,scene,{tall,soft:quick||tall});
+export const D=makeDesk(look,scene,{tall,soft:preview||tall});
 D.ink=ink;
 D.t=0;
 D.dt=0.016;

@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{mixed,tiles}from'/remix/parts/words.js';
+import{mixed,tiles}from'/remix/parts/speller.js';
 import{clamp,ease,mix}from'./ride.js';
 
 const{abs,atan2,cos,exp,max,min,PI,round,sin,sqrt}=Math,
@@ -63,6 +63,18 @@ return-82+(i-(this.count-1)/2)*24.5;
 }
 get bomb(){
 return this.since<0||this.since>AGAIN;
+}
+
+finish(turn){
+if(this.fuse<0)return;
+this.#bang(turn);
+this.since=AGAIN+1;
+this.broken=this.taped=1;
+for(const t of this.tiles){
+t.x=this.seat(t.at);
+t.here=true;
+t.z=t.fall=t.wait=t.spin=t.turn=0;
+}
 }
 light(){
 if(this.fuse>=0||!this.bomb)return false;

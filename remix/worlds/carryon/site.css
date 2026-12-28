@@ -446,3 +446,76 @@ padding-inline: 0.54rem;
 font-size: 0.94rem;
 }
 }
+
+
+.js:not(.riding) .front .stop:not(.first) .hold {
+height: auto;
+min-height: 100svh;
+}
+.js:not(.riding) .front .words {
+flex-shrink: 0;
+}
+@media (max-aspect-ratio: 95/100) {
+.js .front .stop:not(.first) .hold {
+padding-top: clamp(12rem, 34svh, 20rem);
+}
+}
+@media (max-height: 750px) {
+.front [data-stop='studio'] .words {
+font-size: 1rem;
+line-height: 1.34;
+}
+.front [data-stop='studio'] h2 {
+font-size: 1.46rem;
+margin-bottom: 0.42rem;
+}
+.front [data-stop='studio'] h3 {
+font-size: 1.22rem;
+margin: 0.3rem 0 0.18rem;
+}
+.front [data-stop='studio'] .lede {
+font-size: 1.06rem;
+}
+.front [data-stop='studio'] p {
+margin-bottom: 0.24rem;
+}
+.front [data-stop='studio'] .apps-nav {
+margin-top: 0;
+}
+}
+@media (min-aspect-ratio: 95/100) and (max-height: 639px) {
+.front .hold {
+padding-block: 1rem;
+}
+.front .first .hold {
+padding-bottom: 0.55rem;
+}
+.front .words {
+font-size: 1rem;
+line-height: 1.34;
+width: min(26rem, 46vw);
+}
+.front .first .lede {
+font-size: 1.05rem;
+}
+.front .aside {
+--aside-w: 40vw;
+--aside-size: 0.8rem;
+bottom: 0.55rem;
+}
+.front .first .words {
+width: 46vw;
+}
+.front [data-stop='talks'] .list {
+gap: 0.2rem 0.75rem;
+}
+.front .layers {
+gap: 0.12rem;
+}
+.front .layers button {
+padding-inline: 0.3rem;
+}
+}
+.front .apps-nav {
+--app-size: 2.75rem;
+}

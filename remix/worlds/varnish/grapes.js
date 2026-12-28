@@ -19,7 +19,7 @@ can,
 }from'/remix/parts/kit/geo.js';
 import{noise,rng,TAU}from'/remix/parts/kit/shape.js';
 import{bomb}from'/remix/parts/kit/studio.js';
-import{tiles}from'/remix/parts/words.js';
+import{tiles}from'/remix/parts/speller.js';
 import{skull,block}from'./shapes.js';
 
 export function*grapes({tall,first,S,hit,plain,shiny,put}){

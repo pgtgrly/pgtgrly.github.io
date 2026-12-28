@@ -11,10 +11,12 @@ look: {"name": "powder", "first_ink": "#fff", "title": "Falling sand", "says": "
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/powder/powder.js">
-<link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/worlds/powder/gpu.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/worlds/powder/grains.js">
 <link rel="modulepreload" href="/remix/worlds/powder/look/chem.js">
@@ -29,6 +31,7 @@ look: {"name": "powder", "first_ink": "#fff", "title": "Falling sand", "says": "
 <link rel="modulepreload" href="/remix/worlds/powder/world/colours.js">
 <link rel="modulepreload" href="/remix/worlds/powder/show/bomb.js">
 <link rel="modulepreload" href="/remix/worlds/powder/show/crew.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/worlds/powder/show/actor.js">
 <link rel="modulepreload" href="/remix/worlds/powder/show/body.js">
 <link rel="modulepreload" href="/remix/worlds/powder/show/forms.js">
@@ -42,6 +45,7 @@ look: {"name": "powder", "first_ink": "#fff", "title": "Falling sand", "says": "
 <link rel="modulepreload" href="/remix/parts/kit/strokes.js">
 <link rel="modulepreload" href="/remix/worlds/powder/show/tiles.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/powder/tune.js">
@@ -74,11 +78,11 @@ look: {"name": "powder", "first_ink": "#fff", "title": "Falling sand", "says": "
 <main id="below">
   <section class="room studio" aria-labelledby="h-s">
     {%- assign g = t.studio.line[0] | remove: "." | split: " " %}
-    <div class="cave" data-shaft=".52"><p class="big"><span data-word="{{ g[0] | upcase }}" data-name="small" data-stuff="ice">{{ g[0] }}</span> <span data-word="{{ g | shift | join: ' ' | upcase }}" data-name="games" data-stuff="ice">{{ g | shift | join: " " }}.</span></p><div class="bomb" data-spot="bomb"></div>{% if game.spell %}<div class="tiles" data-spot="tiles"></div>{% endif %}{% if game.guest == 'fizz' %}<div class="fizz" data-spot="fizz"></div>{% endif %}</div>
-    <div class="copy"><div><h2 id="h-s">{{ t.studio.name }}</h2><p>{{ t.studio.about }} {{ t.studio.line[1] }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p><p class="moves aside">The robot and the dog turn into whatever lands on them.</p></div>
+    <div class="cave" data-shaft=".52"><p class="big"><span data-word="{{ g[0] | upcase }}" data-name="small" data-stuff="ice">{{ g[0] }}</span> <span data-word="{{ g | shift | join: ' ' | upcase }}" data-name="games" data-stuff="ice">{{ g | shift | join: " " }}.</span></p><div class="bomb" data-spot="bomb"></div>{% if speller %}<div class="tiles" data-spot="tiles"></div>{% endif %}{% if speller.guest == 'fizz' %}<div class="fizz" data-spot="fizz"></div>{% endif %}</div>
+    <div class="copy"><div><h2 id="h-s">{{ t.studio.name }}</h2><p>{{ t.studio.about }} {{ t.studio.line[1] }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
     {% if game %}<div>{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p class="go moves" data-featured><button type="button" data-fuse>Light the fuse</button>{% if game_now %}<button type="button" data-take="now">Take {{ game_now }} now</button><button type="button" data-take="later">Wait for {{ game_later }}</button>{% endif %}</p></div>{% endif %}</div>
+      <div class="actions moves"><p class="go" data-speller><button type="button" data-fuse>Light the fuse</button>{% if spell_now %}<button type="button" data-take="now">Take {{ spell_now }} now</button><button type="button" data-take="later">Wait for {{ spell_later }}</button>{% endif %}</p><p class="go"><button type="button" data-pour>Pour fresh sand</button></p></div></div>{% endif %}<p class="moves aside">The robot and the dog turn into whatever lands on them.</p></div>
   </section>
   <section class="room talks" aria-labelledby="h-t">
     <div class="cave" data-shaft=".80"><h2 id="h-t" class="big"><span data-word="TALKS" data-name="talks" data-stuff="wood">Talks</span></h2></div>

@@ -35,7 +35,10 @@ state.flow=new Flow(96,60);
 export const fizz=new Fizz(5200,5200),
 beads=G.many(11500),
 tN=G.cloud(48,noise3(48,R)),
-tWord=G.picture(frozen(words.project||'')),
+tWord=G.picture(
+frozen(words.project||'',Math.min(320,Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE)/8))),
+true,
+),
 tLime=G.picture(lime(R)),
 tMark=G.picture(sweet());
 

@@ -92,11 +92,24 @@ home(u){
 const{narrow}=this.w;
 const T=TABLE;
 const at=u>3.9?'last':u>2.5?'sill':u>1.5?'store':'table';
-if(this.stroll||(this.stay&&u>2.5)||at===this.at)return;
+const tall=this.w.W/this.w.H<0.9;
+if(this.stroll||(this.stay&&u>2.5)||(at===this.at&&(at!=='table'||tall===this.tall)))
+return;
+this.tall=tall;
+const size=at==='table'?(tall?0.88:1.32):this.scale;
+this.botch.group.scale.setScalar(size);
+this.fetch.group.scale.setScalar(size*0.92);
 this.stay=false;
 this.at=at;
 const bench=(x,z)=>[x,BENCH.y,z];
-const desk=narrow?bench(T.x+4.2,6.7):bench(T.x+4.9,T.z+0.6);
+const desk=
+at==='table'
+?tall
+?bench(T.x+1.63,8.12)
+:bench(T.x+4,6)
+:narrow
+?bench(T.x+1.63,8.12)
+:bench(T.x+4.9,T.z+0.6);
 if(at==='last'){
 this.put(this.botch,bench(LAST.x+3.2,LAST.z+0.7),-1.32);
 this.put(this.fetch,bench(LAST.x-3.6,LAST.z+(narrow?1.6:0.5)),1);
@@ -115,7 +128,7 @@ if(at==='store'){
 this.put(this.fetch,WAITS,1.35);
 this.fetch.pose('sit');
 }else{
-this.put(this.fetch,narrow?bench(T.x+6.6,7.4):bench(T.x+7.3,T.z+1.1),-0.9);
+this.put(this.fetch,tall?bench(T.x-1.55,8.17):bench(T.x-2.08,7.64),0.8);
 this.fetch.pose('sit');
 }
 }

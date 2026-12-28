@@ -6,9 +6,11 @@ import{at,box,join,paint,pipe,mesh}from'/remix/parts/kit/geo.js';
 import{stuff}from'/remix/parts/kit/look.js';
 import{letters}from'./letters.js';
 import{paintGame}from'./screen.js';
-import{paintSketch}from'./sketch.js';
-import{list,before,tiles}from'/remix/parts/words.js';
+import{paintSketch,strokes}from'./sketch.js';
+import{list,game,before,tiles}from'/remix/parts/speller.js';
 import{smooth}from'./page.js';
+import{hear}from'./noise.js';
+import{still}from'./page.js';
 import{apps}from'/remix/parts/apps.js';
 const{max,min}=Math;
 
@@ -65,7 +67,7 @@ export function phone({D,z,scene,soft,ledge,topOf,X,Y,H,s,ground,cable}){
 const[sw,sh]=[SCREEN[0]*s,SCREEN[1]*s],
 x0=X-sw/2,
 x1=X+sw/2,
-K=soft?60:84,
+K=soft?44:s<1?58:74,
 cv=Object.assign(document.createElement('canvas'),{width:SCREEN[0]*K,height:SCREEN[1]*K}),
 tex=new T.CanvasTexture(cv),
 on={value:0},
@@ -77,7 +79,7 @@ size:min(1.52*s,(sw-5.4*s)/max(1,tiles.length)),
 sky:Y+sh/2+0.8,
 }),
 screen={
-x:cv.getContext('2d'),
+x:cv.getContext('2d',{alpha:false,willReadFrequently:soft}),
 w:cv.width,
 h:cv.height,
 k:K,
@@ -86,7 +88,11 @@ px:(a)=>((a-x0)*K)/s,
 py:(b)=>((Y+sh/2-b)*K)/s,
 };
 tex.colorSpace=T.SRGBColorSpace;
-tex.anisotropy=8;
+tex.anisotropy=soft?1:4;
+if(soft){
+tex.generateMipmaps=false;
+tex.minFilter=T.LinearFilter;
+}
 device({D,scene,X,Y,H,s,cable,tex,on});
 
 let app=apps.app??list[0],
@@ -95,8 +101,13 @@ wake=0,
 flash=0,
 rest=null,
 walker=left,
-beat=0;
-const playing=()=>app===list[0]&&tiles.length>0;
+beat=0,
+dirty=true,
+changed=0,
+turns=0,
+start=0,
+charge=0;
+const playing=()=>app===game&&tiles.length>0;
 
 const o={z:H+0.01},
 near=ledge(z,topOf(x0-0.3,left-0.02,ground),{...o,ground:1}),
@@ -115,10 +126,53 @@ mid.x1=mid.p[1][0]=end;
 mid.on=end>left+0.1;
 near.on=far.on=true;
 };
+const label=document.querySelector('[data-do="sketch"]');
+const choose=()=>{
+if(!label)return;
+label.parentElement.hidden=playing();
+(label.querySelector('.pr')??label).textContent=
+{attract:'Pull the pins',orbit:'Spin the planets',pour:'Turn the glass'}[app?.motion]??
+'Draw it again';
+};
+choose();
+const action=()=>{
+if(!app||playing())return;
+start=performance.now();
+turns++;
+if(still)charge=turns%2;
+dirty=true;
+hear('letter',X,{n:(turns*2)%7});
+};
+
+
+let next=0;
+const trace=()=>{
+if(document.hidden||next>=list.length)return;
+const pick=list[next++];
+if(!pick?.spell?.length)strokes(pick);
+if(next<list.length)window.requestIdleCallback(trace);
+};
+if(window.requestIdleCallback)window.requestIdleCallback(trace);
 const picture=()=>{
+if(!dirty&&(still||beat>0))return;
+dirty=false;
+beat=1/22;
+const now=performance.now();
+if(!still&&changed)drawn=Math.min(1,(now-changed)/410);
+if(!still&&turns){
+const fraction=smooth(clamp((now-start)/660));
+charge=turns%2?fraction:1-fraction;
+}
 if(playing())paintGame(screen,{set,ground,edge:set.end,from:x0,to:x1,t:D.t,walker,flash});
 else
-paintSketch(screen,app,{ground,at:[X,Y+0.95*s],size:3.9*s,done:smooth(drawn),t:D.t});
+paintSketch(screen,app,{
+ground,
+at:[X,Y+0.95*s],
+size:3.9*s,
+done:smooth(drawn),
+t:D.t,
+charge,
+});
 tex.needsUpdate=true;
 };
 const first=()=>set.drop(before.length),
@@ -140,17 +194,30 @@ playing,
 spell,
 enter:()=>set.list.length||first(),
 flash:()=>(flash=1),
-tap:(x,y)=>playing()&&set.tap(x,y),
+action,
+picture,
+tap:(x,y)=>{
+if(x<x0||x>x1||Math.abs(y-Y)>sh/2)return;
+if(playing()){
+set.tap(x,y);
+dirty=true;
+}else action();
+},
 bang(){
-if(!playing())return;
+if(!playing())return action();
 flash=0.7;
 rest=null;
 set.bang();
+dirty=true;
+if(still)set.settle();
 },
-show(next,still){
+show(next){
 app=next;
+choose();
+changed=performance.now();
+turns=charge=beat=0;
+dirty=true;
 drawn=still?1:0;
-beat=0;
 },
 settle(){
 wake=on.value=drawn=1;
@@ -159,13 +226,17 @@ if(rest!=null)all();
 rest=null;
 set.settle();
 stand();
-picture();
+dirty=true;
 },
 tick(dt){
 wake=clamp(wake+(z.seen>0.15?dt*1.6:0));
 on.value=smooth(wake);
 flash=max(0,flash-dt*2);
-drawn=min(1,drawn+(wake>0.6?dt/1.7:0));
+beat-=dt;
+if(!playing()){
+stand();
+return;
+}
 if(rest!=null&&(rest-=dt)<=0){
 rest=null;
 all();
@@ -174,9 +245,6 @@ set.tick(dt);
 const next=set.next();
 if(next)walker+=(next.x-walker)*min(1,dt*(next.wait>0?9:14));
 stand();
-if((beat-=dt)>0)return;
-beat=0.055;
-picture();
 },
 };
 }

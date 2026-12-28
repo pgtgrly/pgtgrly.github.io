@@ -183,6 +183,8 @@ at(1)(line).map(([x,y])=>[x,y,0.31]),
 {closed:true},
 );
 }
+}
+export function clockwork(f,s=4){
 f.put({y:-s*0.02,z:-0.42},()=>{
 f.put({rx:PI/2},()=>
 f.pipe('brass',0.56,0.52,-0.14,0.14,40).rod('steel',0.06,-0.3,0.9,10),

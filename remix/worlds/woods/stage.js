@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{nameRows}from'/remix/parts/words.js';
 import{makeLight}from'./light.js';
 import{frame}from'./see.js';
 import*as SEEN from'./mind.js';
@@ -36,7 +37,7 @@ v.fov=Math.min(v.fov*1.15,2*Math.atan(Math.tan(42*RAD)/asp));
 v.pitch=[-14,-4,-27,-9,85,-25][band]*RAD;
 v.yaw=[0,-58,-106,-176,-215,-257][band]*RAD;
 }
-export const HOME={eye:EYE,yaw:V[0].yaw,pitch:V[0].pitch,fov:V[0].fov,asp};
+export const HOME={nameRows,eye:EYE,yaw:V[0].yaw,pitch:V[0].pitch,fov:V[0].fov,asp};
 for(const v of V){
 v.asp=asp;
 v.fr=frame(v.yaw,v.pitch);

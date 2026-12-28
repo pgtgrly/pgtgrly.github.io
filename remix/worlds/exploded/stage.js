@@ -78,9 +78,11 @@ coarser(){
 const{look,sweep,vw,vh,dpr}=this;
 if(look.scale<=COARSEST)return false;
 look.scale=Math.max(COARSEST,look.scale*0.8);
-sweep.size(vw*dpr*look.scale,vh*dpr*look.scale);
 if(look.scale<0.7)look.samples=2;
 look.size(vw,vh,dpr);
+
+
+sweep.size(look.W,look.H);
 return true;
 }
 

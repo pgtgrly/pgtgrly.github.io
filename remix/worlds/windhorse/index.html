@@ -11,6 +11,7 @@ look: {"name": "windhorse", "first_ink": "#fff", "title": "Wind horse", "says": 
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/windhorse/scene.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/windhorse/world.js">
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/worlds/windhorse/paint/brush.js">
@@ -27,6 +28,7 @@ look: {"name": "windhorse", "first_ink": "#fff", "title": "Wind horse", "says": 
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/windhorse/tune.js">
@@ -78,7 +80,7 @@ look: {"name": "windhorse", "first_ink": "#fff", "title": "Wind horse", "says": 
     <p class="more" data-bare><a href="/remix/blog/">{{ t.say.posts }}</a></p>
   </section>
   <section class="stop s-studio" data-stop="studio" aria-labelledby="h-s">
-    <div class="studio" data-bare><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="live" data-do="bang" data-featured>Light the fuse</button>{% endif %}</p></div>
+    <div class="studio" data-bare><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if speller %}<button type="button" class="live" data-do="bang" data-speller>Light the fuse</button>{% endif %}</p></div>
     {% if game %}<div class="easel"></div><div class="games" data-bare>{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}</div>{% endif %}
   </section>
 </main>

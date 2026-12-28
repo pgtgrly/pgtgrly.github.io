@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{nameRows}from'/remix/parts/words.js';
 import{Strokes}from'./brush.js';
 import{dice,mix}from'./chance.js';
 import{bridge,mill}from'./farm.js';
@@ -12,8 +13,8 @@ import{Yard}from'./yard.js';
 const WIDE={
 eye:{at:[0,22,78],to:[0,13.6,0],fov:28},
 rows:[
-{text:'PRANAV',x:-10.6,near:-12.2,far:-34,wide:49.5,gap:0.46},
-{text:'GARG',x:-12.2,near:11.5,far:-3.6,wide:26.5,gap:0.46},
+{text:nameRows[0],x:-10.6,near:-12.2,far:-34,wide:49.5,gap:0.46},
+{text:nameRows[1],x:-12.2,near:11.5,far:-3.6,wide:26.5,gap:0.46},
 ],
 bank:1.12,
 squash:2.4,
@@ -150,8 +151,8 @@ const TALL={
 ...WIDE,
 eye:{at:[0,25,86],to:[0,15.6,0],fov:40},
 rows:[
-{text:'PRANAV',x:-0.3,near:-12,far:-33,wide:31.2,gap:0.5},
-{text:'GARG',x:-2.4,near:8.5,far:-7.5,wide:21.8,gap:0.5},
+{text:nameRows[0],x:-0.3,near:-12,far:-33,wide:31.2,gap:0.5},
+{text:nameRows[1],x:-2.4,near:8.5,far:-7.5,wide:21.8,gap:0.5},
 ],
 bank:0.68,
 squash:2.5,

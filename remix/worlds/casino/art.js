@@ -2,7 +2,7 @@
 
 import{TAU,clamp}from'/remix/parts/kit/shape.js';
 import{drawMark,BRAND}from'/remix/parts/kit/studio.js';
-import words,{after}from'/remix/parts/words.js';
+import words,{after}from'/remix/parts/speller.js';
 import{font as face}from'/remix/parts/faces.js';
 const font=(size,weight=700)=>face(size,weight);
 const PI=Math.PI,

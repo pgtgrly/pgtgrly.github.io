@@ -9,6 +9,7 @@ scrollTo({top:(i/last)*span(),behavior:'instant'});
 }
 
 export function hands(w,drive,{tap,draw}){
+const{signal}=w;
 const read=()=>Math.max(0,Math.min(last,Math.round((scrollY/span())*last)));
 function choose(i,instant=false){
 if(w.i===i)return;
@@ -21,13 +22,19 @@ function go(i,instant=false){
 park(i);
 choose(i,instant);
 }
-canvas.addEventListener('click',(e)=>tap(e.clientX,e.clientY));
+canvas.addEventListener('click',(e)=>tap(e.clientX,e.clientY),{signal});
 for(const b of document.querySelectorAll('[data-go]'))
-b.addEventListener('click',()=>go(KINDS.indexOf(b.dataset.go)));
-$('[data-pass]').addEventListener('click',()=>go((w.i+1)%KINDS.length));
-document.addEventListener('focusin',(e)=>{
+b.addEventListener('click',()=>go(KINDS.indexOf(b.dataset.go)),{signal});
+$('[data-pass]').addEventListener('click',()=>go((w.i+1)%KINDS.length),{signal});
+document.addEventListener(
+'focusin',
+(e)=>{
+
+if(!e.target.matches?.(':focus-visible'))return;
 const kind=e.target.closest?.('.load')?.dataset.kind;
 if(kind&&e.target.matches('a,button'))go(KINDS.indexOf(kind),true);
-});
-if(!PIN)addEventListener('scroll',()=>choose(read()),{passive:true});
+},
+{signal},
+);
+if(!PIN)addEventListener('scroll',()=>choose(read()),{signal,passive:true});
 }

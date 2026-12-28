@@ -38,7 +38,8 @@ list=[],
 shown=[],
 cam=null;
 const m=machine(canvas,PINNED);
-let day=null,
+let warming=false,
+day=null,
 lit=false;
 const sound=new Sound(plan);
 const asides=[...document.querySelectorAll('[data-stop]')].map((el)=>el.querySelector('.aside .says'));
@@ -63,7 +64,11 @@ it.mesh.day=day.load(f);
 it.born=s.time;
 }
 let typed=false;
-loaded.then(()=>(typed=true));
+loaded.then(()=>{
+typed=true;
+s.making=true;
+wake(700);
+});
 const sunny=(g)=>g.day||g===show.curtain;
 function make(budget){
 const from=performance.now(),
@@ -71,8 +76,14 @@ late=typed?1e9:1;
 const line=show
 .all()
 .slice(0,late)
-.filter((g)=>!forged(g)&&(lit||!sunny(g)))
-.sort((a,b)=>abs(AT[a.stop]-s.go)-abs(AT[b.stop]-s.go));
+
+
+.filter((g)=>abs(g.stop-s.stop)<=1&&!forged(g)&&(lit||!sunny(g)))
+.sort(
+(a,b)=>
+abs(AT[a.stop]-s.go)-abs(AT[b.stop]-s.go)||
+Number(b.app===show.shown)-Number(a.app===show.shown),
+);
 for(const g of line)
 for(const t of g.things){
 if((t.of??t).mesh)continue;
@@ -94,12 +105,22 @@ spot.across=()=>belt.across;
 function measure(){
 if(!innerWidth||!innerHeight)return;
 belt.measure(canvas,!CALM);
-s.dpr=min(devicePixelRatio||1,belt.wide?1.75:2.25)*s.scale;
-canvas.width=round(belt.w*s.dpr);
-canvas.height=round(belt.tall*s.dpr);
+const allowance=m.weak&&!PINNED?620000:belt.wide?1800000:1300000;
+s.dpr=min(
+min(devicePixelRatio||1,belt.wide?1.75:2.25)*s.scale,
+Math.sqrt(allowance/(belt.w*belt.tall)),
+m.max/max(belt.w,belt.tall),
+);
+const w=round(belt.w*s.dpr),
+h=round(belt.tall*s.dpr);
+if(canvas.width!==w)canvas.width=w;
+if(canvas.height!==h)canvas.height=h;
 spot.span=belt.areas[2].w;
 spot.wide=belt.wide;
+if(show.wide!==belt.wide||!show.name){
 show.pack(belt.wide);
+s.making=true;
+}
 }
 
 
@@ -131,6 +152,8 @@ if(asides[s.stop])asides[s.stop].textContent=first[s.stop];
 if(s.stop===0)see('all');
 }
 s.stop=at;
+s.making=true;
+if(at>=2&&!warming)dawn().catch((e)=>console.info('No daylight today.',e));
 sound.mood(at);
 }
 
@@ -153,7 +176,7 @@ s.only=s.only.map((v,i)=>toward(v,layer==='all'||+layer===i?1:0.035,CALM?1e6:6,d
 const[bx,by,k]=spot(at,at===3?[13,13.4]:at===1?show.work.room:[13,13]),
 [wx,wy]=belt.world(cam.eye,hands.x,hands.y,1),
 can=hands.here;
-show.step(dt,{go:s.go,hand:can?[(wx-bx)/k,(wy-by)/k]:null});
+show.step(dt,{elapsed,go:s.go,hand:can?[(wx-bx)/k,(wy-by)/k]:null});
 }
 const born=(it)=>(CALM||PINNED?1:clamp((s.time-it.born)/0.35));
 
@@ -165,7 +188,7 @@ nx:s.tilt[0],
 ny:s.tilt[1]+(CALM?0:ease(clamp(s.turn*1.12))*TAU),
 };
 list=show.everything(spot,sway).filter(({th})=>(th.of??th).mesh);
-shown=show.outside(spot).filter(({th})=>th.mesh?.day);
+shown=[];
 const{eye,view}=cam,
 [w,h]=[canvas.width,canvas.height],
 [ex,ey]=belt.spot(EXIT),
@@ -186,12 +209,13 @@ eye,
 dpr:s.dpr,
 time:CALM?0:s.time,
 only:s.only,
-over:s.dpr<1.5?s.over:1,
+over:!m.weak&&w*h<=360000&&max(w,h)*2<=m.max&&s.dpr<1.42?s.over:1,
 lens,
 part:cut<dim?(belt.across?[0,0,cut,h]:[0,h-cut,w,cut]):null,
 },
 );
 if(cut<dim&&lit){
+shown=show.outside(spot).filter(({th})=>th.mesh?.day);
 day.draw(
 shown
 .map((it)=>({mesh:it.th.mesh,put:it.put,paint:it.th.paint}))
@@ -205,7 +229,7 @@ rush:s.rush,
 down:!belt.across,
 mid:[eye[0],eye[1]],
 reach:(max(belt.w,belt.tall)*belt.unit)/2+2.5,
-size:s.scale<0.6?1024:2048,
+size:s.scale<0.6||!belt.wide||m.weak?1024:1536,
 },
 );
 }
@@ -269,8 +293,12 @@ a*e-b*d,
 const hands=new Hands(canvas,{
 tap(x,y){
 wake(2500);
+if(!cam)return;
 const hit=under(x,y);
-if(hit)show.touch(hit);
+if(hit){
+show.touch(hit);
+label();
+}
 },
 });
 
@@ -288,9 +316,22 @@ sound.play('layer',{which:b.dataset.layer});
 wake(1500);
 }),
 );
-$('.fire')?.addEventListener('click',()=>{
+const fire=$('.fire');
+function label(){
+if(fire)
+fire.textContent=show.word
+?CALM
+?show.bang<-50
+?'Add the letters'
+:'Take them back'
+:'Light the fuse'
+:'Wind the key';
+}
+label();
+fire?.addEventListener('click',()=>{
 show.light();
-wake(9000);
+label();
+wake(show.word?9000:3000);
 });
 $('.halt')?.addEventListener('click',(e)=>{
 show.stopped=!show.stopped;
@@ -319,15 +360,22 @@ wakes(
 ()=>show.choose(-1),
 );
 apps.on(({d})=>{
-const to=apps.at;
-if(show.boxes[to])for(const t of show.boxes[to].things)forge(t);
-show.change(to,d);
+show.change(apps.at,d);
+label();
+s.making=true;
 wake(3000);
-return new Promise((done)=>setTimeout(done,CALM?0:420));
 });
 
 
-const wake=(ms)=>(s.awake=max(s.awake,performance.now()+ms));
+let pending=0,
+frame=null;
+function schedule(){
+if(frame&&!pending&&!document.hidden)pending=requestAnimationFrame(frame);
+}
+function wake(ms){
+s.awake=max(s.awake,performance.now()+ms);
+schedule();
+}
 
 const pace={slow:0,seen:0,last:0};
 function judge(gap,now){
@@ -344,9 +392,12 @@ measure();
 }
 
 async function dawn(){
+warming=true;
 day=daylight(m);
 await m.ready();
 lit=true;
+s.making=true;
+wake(650);
 }
 async function start(){
 await m.ready();
@@ -356,7 +407,8 @@ s.go=belt.read(scrollY).go;
 const now=belt.nearest(s.go),
 ahead=(stop)=>{
 for(const g of show.all())
-if(g.stop===stop&&(lit||!sunny(g)))for(const t of g.things)forge(t,sunny(g));
+if(g.stop===stop&&(g.app==null||g.app===show.shown)&&(lit||!sunny(g)))
+for(const t of g.things)forge(t,sunny(g));
 };
 if(now||PINNED)await loaded;
 if(now>3||PINNED)await dawn();
@@ -406,35 +458,43 @@ step(0.001);
 carry();
 draw();
 page.classList.add('lit');
-if(!lit)dawn().catch((e)=>console.info('No daylight today.',e));
 let last=0;
-const lazy=CALM||m.weak;
-for(const name of['scroll','resize','click'])
-addEventListener(name,()=>wake(1200),{passive:true});
-wake(1500);
-const frame=(t)=>{
-requestAnimationFrame(frame);
+for(const name of['scroll','click'])addEventListener(name,()=>wake(1200),{passive:true});
+document.addEventListener('visibilitychange',()=>{
 if(document.hidden){
+cancelAnimationFrame(pending);
+pending=0;
 last=0;
-return;
-}
+}else wake(850);
+});
+frame=(t)=>{
+pending=0;
+if(document.hidden)return;
 const gap=t-(last||t-16);
-last=t;
-s.making=make(gap>40?6:10);
-if(s.making)wake(300);
-if(lazy&&performance.now()>s.awake)return;
-judge(gap,t);
+if(s.measure){
+s.measure=false;
+measure();
+}
+if(!CALM&&last)judge(gap,t);
 step(clamp(gap/1000,0.001,0.1),gap/1000);
+if(s.making)s.making=make(gap>40?6:10);
 carry();
 draw();
+const more=s.making||(!CALM&&(!m.weak||performance.now()<s.awake));
+last=more?t:0;
+if(more)schedule();
 };
-requestAnimationFrame(frame);
+wake(1500);
 }
 const carry=()=>belt.carry(s.go);
-addEventListener('resize',()=>{
+function resized(){
 if(!innerWidth||!innerHeight)return;
-measure();
-wake(600);
-});
-document.fonts?.ready.then(()=>innerWidth&&belt.w&&measure());
+if(PINNED)measure();
+else{
+s.measure=true;
+wake(650);
+}
+}
+addEventListener('resize',resized);
+document.fonts?.ready.then(()=>belt.w&&resized());
 await start();

@@ -96,6 +96,26 @@ this.list.push({mesh,least,shape:this.shapes.get(g)});
 return mesh;
 }
 
+
+remove(mesh){
+const i=this.list.findIndex((entry)=>entry.mesh===mesh);
+if(i<0)return mesh;
+const{shape}=this.list[i];
+this.list.splice(i,1);
+const[{g:source},{g:dark}]=shape.from;
+mesh.geometry=source;
+if(!this.list.some((entry)=>entry.shape===shape)){
+this.shapes.delete(source);
+const variants=new Set();
+for(const{made}of shape.from){
+for(const g of made.values())if(g!==source&&g!==dark)variants.add(g);
+made.clear();
+}
+for(const g of variants)g.dispose();
+}
+return mesh;
+}
+
 look(cam,high,sun=cam.isOrthographicCamera){
 cam.updateMatrixWorld();
 sight.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));

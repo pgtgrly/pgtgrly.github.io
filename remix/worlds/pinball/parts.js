@@ -50,6 +50,7 @@ card:23,
 spark:24,
 glass:25,
 sign:26,
+medallion:28,
 line:27,
 };
 const S=STUFF;
@@ -71,8 +72,9 @@ export const PART={bat0:1,bat1:2,ring0:3,ring1:4,ring2:5,cap0:6,cap1:7,cap2:8};
 'target2',
 'target3',
 'target4',
+'medallion',
 ].forEach((name,i)=>(PART[name]=9+i));
-export const PARTS=24;
+export const PARTS=25;
 
 const line3=(pts,y)=>pts.map(([x,z])=>[x,y,z]);
 

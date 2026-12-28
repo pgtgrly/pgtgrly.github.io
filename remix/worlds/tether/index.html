@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "tether", "first_ink": "#fff", "title": "Hand-painted platformer", "says": "In this hand-painted film a robot and his dog on one lead put my name back together.", "early": "js", "gl": true, "theme_color": "#0d2734", "og_alt": "The name Pranav Garg as big wooden letters floating above a sea of cloud at dusk, with grass and lit windows in them. A small orange robot stands on the last letter and lets his robot dog down on a lead to the row below.", "pair": 84, "apps": "lift", "type": ["bellota-text-400.woff2", "bellota-text-700.woff2"], "name_first": true}
+look: {"name": "tether", "first_ink": "#fff", "title": "A lead in the clouds", "says": "In this hand-painted film a robot and his dog swing from island to island to put my name back together.", "early": "js", "gl": true, "theme_color": "#0d2734", "og_alt": "The name Pranav Garg as big wooden letters floating above a sea of cloud at dusk, with grass and lit windows in them. A small orange robot stands on the last letter and lets his robot dog down on a lead to the row below.", "pair": 84, "apps": "lift", "type": ["bellota-text-400.woff2", "bellota-text-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,6 +10,7 @@ look: {"name": "tether", "first_ink": "#fff", "title": "Hand-painted platformer"
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/tether/start.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -41,7 +42,7 @@ look: {"name": "tether", "first_ink": "#fff", "title": "Hand-painted platformer"
       <div class="words shown">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}</div>
-      <button class="fuse" type="button" data-featured data-again="Light it again">Light the fuse</button>
+      <button class="fuse" type="button" data-again="Light it again">Light the fuse</button>
     </div></div>{% endif %}
   </section>
 </main>

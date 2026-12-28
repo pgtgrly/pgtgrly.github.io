@@ -51,6 +51,7 @@ uHand:{value:new T.Vector4(0,0,0,0)},
 uBang:{value:new T.Vector4(0,0,9,0)},
 uSweep:{value:new T.Vector4(0,0,0,0)},
 };
+this.plane=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 this.blank=new T.DataTexture(new Uint8Array([255,255,255,0]),1,1);
 this.blank.needsUpdate=true;
 }
@@ -124,7 +125,7 @@ if(uBang.w>0.){float d=length(p-uBang.xy);lit+=vec3(1.,.55,.2)*uBang.w*exp(-d*3.
 gl_FragColor=vec4(lit,1.);}`,
 defines:{SHADE:this.shade||9},
 });
-const o=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),m);
+const o=new T.Mesh(this.plane,m);
 o.receiveShadow=true;
 o.frustumCulled=false;
 o.u=u;

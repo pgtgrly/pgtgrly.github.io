@@ -1,11 +1,34 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{apps}from'/remix/parts/apps.js';
+import{speller}from'/remix/parts/words.js';
+import{draw}from'/remix/parts/marks.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import{Page}from'./page.js';
 import{Scene}from'./scene.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
+
+
+
+const sign=document.querySelector('.studio .gleam');
+if(sign){
+const ink=sign.getContext('2d');
+const reflection=({app})=>{
+const show=!!ink&&!!app&&app!==speller;
+sign.parentElement.classList.toggle('reflecting',show);
+if(!show)return;
+ink.clearRect(0,0,144,144);
+const light=ink.createLinearGradient(0,8,52,139);
+light.addColorStop(0,'#ffefd0');
+light.addColorStop(0.48,'#fffdf5');
+light.addColorStop(1,{attract:'#ff8c55',orbit:'#bb94fa',pour:'#70f4ff'}[app.motion]??'#ffc375');
+ink.fillStyle=light;
+draw(ink,app,72,72,149);
+};
+apps.onFrame(reflection);
+reflection(apps);
+}
 
 const root=document.documentElement;
 const canvas=document.querySelector('.space');
@@ -195,10 +218,10 @@ document.querySelector('[data-drop]')?.addEventListener('click',()=>{
 scene.show.drop();
 this.again?.();
 });
-apps.on(({app})=>{
-scene.show.app(app,apps.at===0);
+if(!apps.app||apps.app!==speller)scene.show.app(apps.app,false);
+apps.onFrame(({app})=>{
+scene.show.app(app,!!app&&app===speller);
 this.again?.();
-if(!still)return new Promise((done)=>setTimeout(done,350));
 });
 
 addEventListener('focusin',(e)=>{
@@ -213,7 +236,7 @@ if(at<i||at>i+0.02)scrollTo({top:page.top(i),behavior:'instant'});
 const{scene,u}=this;
 const who=scene.who(sx,sy,u);
 if(who)scene.show.greet(who);
-else if(u>0.6&&u<1.6&&apps.at===0)scene.show.drop(sx,sy);
+else if(u>0.6&&u<1.6&&apps.app&&apps.app===speller)scene.show.drop(sx,sy);
 this.again?.();
 }
 }

@@ -11,6 +11,7 @@ look: {"name": "below", "first_ink": "#fff", "title": "The town below", "says": 
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/below/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -21,7 +22,7 @@ look: {"name": "below", "first_ink": "#fff", "title": "The town below", "says": 
 {% include remix/exits.html %}
 <div class="run">
 <div class="view">
-<canvas class="glass" aria-hidden="true"></canvas>
+<canvas data-gl="flat" class="glass" aria-hidden="true"></canvas>
 
 <header class="stop hello" data-stop="name">
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{% assign parts = t.name | split: ' ' %}{% for part in parts %}<b>{{ part }}</b> {% endfor %}</span></h1>
@@ -63,14 +64,14 @@ look: {"name": "below", "first_ink": "#fff", "title": "The town below", "says": 
     </div>
     <p class="fire" data-sign="fire"><button type="button" class="knob" data-bomb>Set it off</button></p>
     <button type="button" class="ring" data-bell aria-label="Ring the bell"></button>
-    <p class="aside look" data-float>That isn’t firewood in the stove.</p>
+    <p class="aside look" data-float data-hint>That isn’t firewood in the stove.</p>
 
   {% if game %}<div class="stop shops" data-stop="apps" role="group" aria-label="Apps">
     <div class="sign" data-sign="app">
       {% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
     </div>
     <button type="button" class="ring" data-bell aria-label="Ring the bell"></button>
-    <p class="aside" data-float>Every shop has its lights on. Tap a window to look closer.</p>
+    <p class="aside" data-float>Tap a shop window to turn the street.</p>
   </div>{% endif %}
   </section>
 </main>

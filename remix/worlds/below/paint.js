@@ -80,7 +80,7 @@ vec2 wave() {  // what the water does to a picture in it: more, the further down
 }
 vec4 look(vec2 p, float lod) { float in_ = exp2(lod) / page; return textureLod(pages, vec3(clamp(p, vRect.xy + in_, vRect.zw - in_), vWhat.x), lod); }
 vec4 seen() {
-  float most = vWhat.x < .5 ? 3. : 5.;      // the first page has fewer pictures of each thing
+  float most = vWhat.x < .5 ? 3. : 4.;      // the first page has fewer pictures of each thing
   vec2 uv = uv; if (twin()) uv += wave() * (vRect.zw - vRect.xy) * .5;
   float dots = per * page;                  // dots of the page under one of the screen
   float lod = clamp(log2(dots), 0., most);

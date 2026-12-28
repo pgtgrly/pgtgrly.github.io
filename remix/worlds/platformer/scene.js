@@ -4,14 +4,14 @@ import{state}from'./state.js';
 import{setStyle}from'./pen.js';
 import{root,band,q,still,pinned}from'./page.js';
 import{loaded}from'/remix/parts/faces.js';
-import{look,tall,Z,hero,plan,G,scene,cam,ink}from'./stage.js';
+import{look,tall,Z,hero,dog,D,plan,G,scene,cam,ink}from'./stage.js';
 import{W,fit}from'./view.js';
 import{write,wrap}from'./writing.js';
 import{where,glide}from'./scrolling.js';
 import{A}from'./runner.js';
 import{tick}from'./moment.js';
 import{pointer,page}from'./pointer.js';
-import{frame,run,later}from'./clocks.js';
+import{liveClock,run,later}from'./clocks.js';
 
 Object.assign(look.lens,{
 blur:0.95,
@@ -42,7 +42,12 @@ wrap();
 }
 plan();
 if(look.r.getContext().getExtension('KHR_parallel_shader_compile')){
-await Promise.all([look.warm(scene,cam),look.warm(ink,cam)]);
+await Promise.all([
+look.warm(scene,cam,[D.cookie]),
+look.warm(ink,cam),
+look.warm(hero.scene,hero.cam),
+look.warm(dog.scene,dog.cam),
+]);
 }
 if(still&&pinned.at==null)for(const z of Z)z.settle?.(G);
 
@@ -97,7 +102,7 @@ if(i)place(i);
 tick(0.016);
 lit();
 state.last=performance.now();
-requestAnimationFrame(frame);
+liveClock();
 };
 if(pinned.at!=null)pictures();
 else if(still)stills();
@@ -109,4 +114,3 @@ fit();
 if(still||pinned.at!=null)later();
 else if(W)tick(0.001);
 });
-document.addEventListener('visibilitychange',()=>(state.last=performance.now()));

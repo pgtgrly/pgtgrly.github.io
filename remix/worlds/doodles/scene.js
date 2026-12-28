@@ -1,15 +1,18 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
+import{whileVisible}from'/remix/parts/visible.js';
+import{apps}from'/remix/parts/apps.js';
 import{prepared}from'/remix/parts/linking.js';
 import{bookmark}from'/remix/parts/reader.js';
 import{open,gl,soft,Program,cover,WHOLE}from'./doodles/gl.js';
 import{SW,SH,MAIN,turn,at,count,number,flight}from'./doodles/sheet.js';
 import{VIEW}from'./doodles/shade.js';
-import{LIST,Page,Patch,hatching,block,bomb,bang,tile}from'./doodles/pictures.js';
+import{LIST,Page,Patch,hatching,block,bomb,bang,tile,margin}from'./doodles/pictures.js';
 import{pens,portrait,eyes,nose,mouth,tip}from'./doodles/cat.js';
 import{nameLines}from'/remix/parts/kit/strokes.js';
 import{clamp,mix,smooth,TAU}from'/remix/parts/kit/shape.js';
-import{before,cast,tiles}from'/remix/parts/words.js';
+import{speller,before,cast,tiles}from'/remix/parts/speller.js';
 
 const root=document.documentElement,
 $=(s)=>document.querySelector(s),
@@ -46,6 +49,7 @@ hatch,
 cat,
 soon=0,
 total=null,
+counted,
 away=null,
 cam=[0,0,100],
 calmed=[],
@@ -53,6 +57,50 @@ zoomed=0;
 const pulse={x:-9999,y:-9999,on:0,time:-9},
 boom={t:-1,x:0,y:0,cats:0,tiles:before.length,spark:0,drawn:''},
 pick={x:-9,y:-9,on:0,hop:0,t:0};
+
+const nib={
+motion:'pour',
+mark:
+'M8 89L23 40 61 24 76 39 60 77 11 92 37 62A10 10 0 1 0 34 59Z'+
+'M61 16L69 8 92 31 84 39Z'+
+'M73 7Q94 -2 93 27Z',
+};
+const guest=()=>(!apps.app?nib:apps.app===speller?null:apps.app);
+const ink={pen:0,start:-10,dir:1,fit:1};
+const toons=['robot','robot dog'].map((n)=>LIST.findIndex((d)=>d.name===n));
+function change(d,cycle=false){
+const app=guest();
+ink.start=t;
+ink.dir=d;
+ink.pen=cycle?(ink.pen+1)%3:({attract:0,orbit:1,pour:2}[app?.motion]??apps.at%3);
+Object.assign(boom,{t:-1,cats:0,tiles:before.length,spark:0});
+const button=$('[data-light]');
+button.textContent=app?'Change the ink':'Light the fuse';
+if(!patch)return;
+rub(0.35,1700,0.4);
+pictures();
+drawn='';
+if(cat)draw();
+}
+apps.onFrame(({d})=>change(d));
+
+function motion(){
+const app=guest();
+if(!app||still)return[0,0,0,1];
+const f=t-ink.start,
+recoil=Math.exp(-f*3.6)*Math.sin(f*10)*ink.dir,
+k=t*2;
+if(app.motion==='pour')
+return[
+0.006*Math.sin(k),
+0.011*Math.sin(k*2)-0.063*recoil,
+0.012*Math.sin(k),
+1-0.1*recoil,
+];
+if(app.motion==='attract')
+return[recoil*0.08,0,0.028*Math.sin(k*1.6)+recoil*0.12,1+0.008*Math.cos(k*4)];
+return[Math.cos(k)*0.012,Math.sin(k)*0.018,Math.cos(k)*0.06+0.28*recoil,1-0.09*recoil];
+}
 const STEP=1.18;
 let route=[];
 const spot=(i)=>route[i]?.top??i*STEP*H;
@@ -97,7 +145,9 @@ nb=slim
 sh=(s*H)/W,
 sb=slim
 ?[B[0]-27,B[1]-sh/2+1,54,55]
-:[B[0]-s*0.5,B[1]-sh/2+0.6,s*0.65,sh*0.98],
+:
+
+[B[0]-s*0.5,B[1]-sh/2+0.6,s*(W<=1000&&H<=550?0.5:0.65),sh*0.98],
 r=(b)=>[Math.floor(b[0]),Math.floor(b[1]),Math.ceil(b[0]+b[2]),Math.ceil(b[1]+b[3])];
 const rects=[r(nb),r(sb)],
 key=rects.flat().join()+SW+SH;
@@ -114,11 +164,16 @@ cat=portrait(
 [Math.max(n,s)*0.6,Math.max(h,sh)*0.6].map((v,i)=>Math.min(v,i?178:176)),
 !slim,
 );
+const size=SW+':'+SH;
+if(size!==counted){
+counted=size;
 total=null;
 count().then((c)=>{
+if(!c||size!==counted)return;
 total=c;
 tell();
 });
+}
 }
 }
 const tell=()=>{
@@ -153,7 +208,15 @@ h=r[3]-r[1]-oy-(slim?0:5),
 T=slim?w/5.6:w/5.7,
 B=Math.min(w*(slim?0.66:0.74),h-T*1.45),
 ty=h-T*0.66;
+if(ink.fit<1){
+x.translate((r[2]-r[0])*0.5*(1-ink.fit),0);
+x.scale(ink.fit,ink.fit);
+}
 x.translate(ox,oy);
+if(guest()){
+const size=Math.min(w,h)*0.93;
+return margin(x,guest(),w*0.46,h*0.424,size,ink.pen);
+}
 bomb(x,slim?w*0.5:w*0.43,B/2,B,{spark:boom.spark,gone:boom.t>1&&boom.t<5});
 const few=Math.min(1,5/Math.max(1,tiles.length)),
 z=T*few,
@@ -166,7 +229,7 @@ const kick=!late&&boom.t>1&&boom.t<1.8?Math.sin(((boom.t-1)/0.8)*Math.PI):0;
 tile(
 x,
 letter,
-z*(0.62+i*1.09),
+w*0.5+z*1.09*(i-0.5*(boom.tiles-1)),
 ty+y-kick*6*(1+(i%2)),
 z,
 [-0.05,0.06,-0.03,0.07][i%4]+kick*(i-1)*0.3+(1-f)*0.8,
@@ -176,10 +239,13 @@ late,
 if(boom.t>1&&boom.t<1.75)
 bang(x,slim?w*0.5:w*0.43,B*0.54,B*(slim?0.62:0.64),(boom.t-1)/0.75);
 });
-patch.look();
+patch.look(all);
 }
 function resize(){
+const fit=ink.fit,
+key=patch.key;
 shape();
+if(key===patch.key&&fit!==ink.fit)pictures();
 dpr=Math.min(devicePixelRatio||1,2.5);
 fine();
 measure();
@@ -219,10 +285,13 @@ route=quiet.map((list,i)=>{
 const rects=list.map((el)=>el.getBoundingClientRect());
 const a=Math.min(...rects.map((r)=>r.top));
 const b=Math.max(...rects.map((r)=>r.bottom));
-const head=i===0?58:24,
+const head=i===0?58:i===1&&slim?Math.min(H*0.23,W*0.67):24,
 foot=slim?82:74;
 const start=Math.max(head-a,Math.min(0,H-foot-b));
 const extra=Math.max(0,Math.ceil(b+start-H+foot));
+
+
+if(i===1)ink.fit=slim?clamp((a+start-24)/W,0.22,1):1;
 const mark={top,start,extra};
 top+=extra+STEP*H;
 return mark;
@@ -412,6 +481,21 @@ i*4,
 );
 walkTo.set([w.hx,w.hy,w.pen],i*4);
 });
+
+if(!away&&Math.abs(pos-1)<0.34){
+const box=patch.r[1],
+side=Math.min(box[2]-box[0],box[3]-box[1])*ink.fit;
+for(let j=0;j<2;++j){
+const who=toons[j];
+if(who<0)continue;
+const k=(4+j)*4,
+b=still?0:Math.sin(3.1*t+j),
+x=box[0]+(box[2]-box[0])*(j?0.84:0.14),
+y=box[1]+side*(guest()?0.71:0.61)-Math.abs(b)*side*0.023;
+walk.set([x-cx,y-cy,b*0.07,(j?1:-1)*(who*2+(b>0?1:0)+1)],k);
+walkTo.set([-10,-10,j?0:1,side*(j?0.222:0.238)],k);
+}
+}
 return walk;
 }
 
@@ -468,8 +552,9 @@ uDpr:V,
 uAtlas:page.t,
 uHatch:hatch.t,
 uTone:cat.t,
+uMargin:motion(),
 uPatch:patch.t,
-uRect:new Float32Array(patch.r.flat()),
+uRect:patch.rects,
 uCalm:calmList,
 uQuiet:calmHow,
 uSay:calmSay,
@@ -493,7 +578,7 @@ on=b.getAttribute('aria-pressed')!=='true';
 b.setAttribute('aria-pressed',on);
 b.textContent=on?'Sound off':'Sound on';
 if(on&&!ears){
-ears=new AudioContext();
+ears=output();
 const n=ears.createBuffer(1,ears.sampleRate,ears.sampleRate),
 d=n.getChannelData(0);
 for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -556,7 +641,7 @@ pulse.on=still?0:1-smooth(0.1,0.82,t-pulse.time);
 pick.t+=dt;
 pick.hop=
 pick.on&&!still?Math.abs(Math.sin(pick.t*5))*Math.exp(-(((pick.t%4.2)-0.8)**2)*1.4):0;
-if(boom.t>=0){
+if(!still&&boom.t>=0){
 const was=boom.t;
 boom.t+=dt;
 if(boom.t<1)boom.spark+=dt*14;
@@ -582,11 +667,6 @@ boom.cats=0;
 stroll(dt);
 }
 function frame(now){
-requestAnimationFrame(frame);
-if(document.hidden){
-last=now;
-return;
-}
 const gap=Math.max(0,now-last),
 busy=
 (away&&away.t<away.d)||
@@ -666,22 +746,41 @@ scrollTo({top:y,behavior:'instant'});
 }
 });
 $('[data-light]').onclick=()=>{
+if(!patch)return;
+const page=apps.app;
+if(guest()){
+requestAnimationFrame(()=>{
+if(apps.app===page)change(1,true);
+});
+return;
+}
+if(still){
+const open=boom.t<0;
+boom.t=open?5.5:-1;
+boom.tiles=open?tiles.length:before.length;
+boom.cats=open?4000:0;
+$('[data-light]').textContent=open?'Start again':'Light the fuse';
+pop(open?300:225);
+requestAnimationFrame(()=>{
+if(page===apps.app){
+pictures();
+drawn='';
+}
+});
+return;
+}
 if(boom.t>=0&&boom.t<16)return;
 const r=patch.r[1],
 k=W/views[1][2];
 boom.x=W/2+((r[0]+r[2])/2-views[1][0])*k;
-boom.y=H/2+(r[1]+(r[3]-r[1])*0.38-views[1][1])*k;
-boom.t=still?2.9:0;
-boom.tiles=still?tiles.length:before.length;
-if(still){
-boom.cats=4000;
-pictures();
-drawn='';
-}
+boom.y=H/2+(r[1]+(r[3]-r[1])*0.38*ink.fit-views[1][1])*k;
+boom.t=0;
+boom.tiles=before.length;
 };
 
 
 async function start(){
+change(1);
 pens();
 page=new Page(innerWidth<innerHeight*0.95?96:112);
 await Promise.all([prepared(gl),document.fonts.ready]);
@@ -708,15 +807,23 @@ begin();
 }else setTimeout(fill,0);
 };
 soon=1;
-page.more(all?1e9:60);
+const complete=page.more(all?1e9:60);
 page.look();
 draw();
 root.classList.add('lit');
-fill();
+if(complete){
+soon=0;
+begin();
+}else fill();
 }
 function begin(){
 last=performance.now();
-if(!pinned)requestAnimationFrame(frame);
+if(!pinned)
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 else done();
 }
 const done=()=>{
@@ -754,7 +861,9 @@ draw();
 });
 const observer=new ResizeObserver(()=>{
 if(!W||!H)return;
+const fit=ink.fit;
 layout();
+if(fit!==ink.fit)pictures();
 measure();
 drawn='';
 if(pinned)draw();

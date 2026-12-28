@@ -86,8 +86,14 @@ const lit=Math.max(0,w.hill.burning);
 star.rotation.z=w.t*(lit?9:0.7);
 star.scale.setScalar(1+0.1*Math.sin(w.t*9)+lit*0.5);
 g.scale.setScalar(lit?1+lit*0.06*(1+Math.sin(w.t*30)):1);
-star.getWorldPosition(spark);
-lamps[4].set(spark.x,spark.y,spark.z,9+2*Math.sin(w.t*17)+lit*1.6);
+if(g.visible)star.getWorldPosition(spark);
+else spark.set(g.position.x+9,g.position.y-5,g.position.z+7);
+lamps[4].set(
+spark.x,
+spark.y,
+spark.z,
+g.visible?9+2*Math.sin(w.t*17)+lit*1.6:5+0.7*Math.sin(w.t*2.2),
+);
 lamps[5].set(1,11,-72,0.55);
 lamps[6].set(1,11,-100,0.55);
 lamps[7].set(12,9,-136,1.1);

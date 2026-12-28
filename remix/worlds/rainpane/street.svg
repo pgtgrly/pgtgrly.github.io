@@ -1,0 +1,44 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 340">
+  <defs>
+    <linearGradient id="air" x2="0" y2="1">
+      <stop stop-color="#0d1325"/><stop offset=".69" stop-color="#714272"/><stop offset="1" stop-color="#142146"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#e16981"/><stop offset=".44" stop-color="#b399a1"/><stop offset="1" stop-color="#052346"/>
+    </linearGradient>
+    <radialGradient id="lamp"><stop stop-color="#fff9d5"/><stop offset=".22" stop-color="#ffd960"/><stop offset="1" stop-color="#f28649" stop-opacity="0"/></radialGradient>
+    <radialGradient id="water" cx=".54" cy=".1" r=".9">
+      <stop stop-color="#0a0f2f" stop-opacity=".7"/><stop offset=".62" stop-color="#d7eaff" stop-opacity=".08"/><stop offset=".96" stop-color="#d6e0ef" stop-opacity=".7"/><stop offset="1" stop-color="#dddaf6" stop-opacity=".1"/>
+    </radialGradient>
+    <g id="drop"><ellipse rx="7" ry="9" fill="url(#water)" stroke="#dfd8ff" stroke-opacity=".3"/><path d="M-5-3q1-4 5-4" stroke="#fff" stroke-opacity=".76" fill="none" stroke-width="1.5"/></g>
+    <pattern id="pane" width="171" height="151" patternUnits="userSpaceOnUse">
+      <path d="M73 0q-3 30 0 74M151 0q1 37 5 108" stroke="#c1e8ff" opacity=".18" fill="none"/>
+      <use href="#drop" x="73" y="74"/><use href="#drop" transform="translate(156 108) scale(.53)"/>
+      <use href="#drop" transform="translate(92 34) scale(.33)"/><use href="#drop" transform="translate(17 62) scale(.48)"/>
+      <use href="#drop" transform="translate(55 126) scale(.72)"/><use href="#drop" transform="translate(123 19) scale(.82)"/>
+      <use href="#drop" transform="translate(15 31) scale(.28)"/><use href="#drop" transform="translate(116 92) scale(.36)"/>
+      <use href="#drop" transform="translate(100 123) scale(.26)"/><use href="#drop" transform="translate(33 107) scale(.31)"/>
+    </pattern>
+    <pattern id="panels" width="73" height="65" patternUnits="userSpaceOnUse">
+      <path fill="#eaaf90" d="M0 0h13v10H0zM22 20h13v10H22zM40 0h13v10H40zM40 40h13v10H40z"/>
+      <path fill="#8acded" d="M3 43h12v9H3zM20 42h13v11H20z"/>
+    </pattern>
+    <path id="blocks" d="M0 115H71V93h55v34h77v-14h56V76h50v42h54v56h41v19h26v-22h37v-37h52v-34h74v17h41v35h61V99h97v20h48v140H0Z"/>
+  </defs>
+  <rect width="840" height="340" fill="url(#air)"/>
+  <use href="#blocks" fill="#20233b"/><use href="#blocks" fill="url(#panels)" opacity=".67"/>
+  <path fill="url(#road)" d="M0 268l426-40 414 40v72H0Z"/>
+  <path stroke="#25426b" stroke-width="4" d="M0 285h222m-40 10h203m165-35h178m-142 38h254m-422-11h24"/>
+  <path stroke="#ffdfc3" stroke-width="3" d="M380 245L165 340m313-93 220 93"/>
+  <path stroke="#eb5975" stroke-width="7" d="M173 191h145v32H173zm353-6h128" fill="none"/>
+  <path stroke="#74e4fc" stroke-width="5" d="M180 200h126m203-35h75v41h-75z" fill="none"/>
+  <path stroke="#101b35" stroke-width="6" fill="none" d="M328 247V127q0-21 20-21h12m156 140v-92q0-14-20-14h-10"/>
+  <g fill="url(#lamp)">
+    <circle cx="360" cy="109" r="64"/><circle cx="487" cy="141" r="45"/>
+    <circle cx="370" cy="226" r="25"/><circle cx="398" cy="226" r="25"/>
+    <ellipse cx="220" cy="287" rx="58" ry="102"/><ellipse cx="490" cy="268" rx="24" ry="72"/>
+  </g>
+  <rect width="840" height="340" fill="#4b4181" opacity=".23"/>
+  <rect width="840" height="340" fill="url(#pane)"/>
+</svg>

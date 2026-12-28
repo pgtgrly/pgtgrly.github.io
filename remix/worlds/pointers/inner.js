@@ -1,25 +1,18 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{whileVisible}from'/remix/parts/visible.js';
+import{surface}from'/remix/parts/surface.js';
 import{prepared}from'/remix/parts/linking.js';
 
 const body=document.body,
 root=document.documentElement,
-canvas=document.querySelector('.strip .view'),
-able=()=>{
-try{
-const g=document.createElement('canvas').getContext('webgl2');
-g?.getExtension('WEBGL_lose_context')?.loseContext();
-return!!g;
-}catch{
-return false;
-}
-};
+canvas=document.querySelector('.strip .view');
 const kind=body.classList.contains('lost')?'lost':body.classList.contains('index')?'index':'post',
 year=document.querySelector('.meta')?.textContent.match(/\b(19|20)\d\d\b/)?.[0]||'';
 const none=()=>{
 root.classList.remove('deep');
 body.style.setProperty('--band','4.5rem');
 };
-if(able())
+if(await surface(canvas,{colour:false}))
 Promise.all([
 import('./wild/gl.js'),
 import('./wild/shore.js'),
@@ -51,7 +44,6 @@ H,
 cam={},
 t=2,
 last=0,
-seen=true,
 slim,
 res=soft&&!still?0.55:1,
 pace=16,
@@ -228,11 +220,6 @@ cover();
 root.classList.add('lit');
 }
 const tick=(now)=>{
-if(!seen||document.hidden){
-last=0;
-return;
-}
-requestAnimationFrame(tick);
 const gone=last?Math.max(0,now-last):16;
 last=now;
 if(gone<250){
@@ -270,15 +257,12 @@ const b=canvas.getBoundingClientRect(),
 g=scare(e.clientX-b.left,e.clientY-b.top,2400);
 if(e.clientY-b.top>cam.y+6)ring(g[0],g[1],1);
 });
-new IntersectionObserver((e)=>{
-const was=seen;
-seen=e.at(-1).isIntersecting;
-if(seen&&!was)requestAnimationFrame(tick);
-}).observe(canvas);
-document.addEventListener('visibilitychange',()=>{
-if(!document.hidden&&seen)requestAnimationFrame(tick);
+whileVisible(tick,{
+target:canvas,
+resume(){
+last=0;
+},
 });
-requestAnimationFrame(tick);
 }
 let wide=innerWidth,
 hold;

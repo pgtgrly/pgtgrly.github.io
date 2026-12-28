@@ -1,11 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{clamp}from'/remix/parts/kit/shape.js';
-import{$,canvas,PIN,still}from'../page.js';
+import{$,canvas}from'../page.js';
 import{fov}from'./eye.js';
 
-const WIDE={wide:3.1,high:1.95,fine:640};
-const TALL={wide:2.5,high:3.3,fine:560};
+const WIDE={wide:3.1,high:1.95,fine:540};
+const TALL={wide:2.5,high:3.3,fine:400};
 
 
 export function software(gl){
@@ -21,9 +21,9 @@ return{
 tall,
 WD:wide,
 HT:high,
-PX:Math.min(2048,Math.round(wide*fine)),
+PX:Math.min(soft?1024:2048,Math.round(wide*fine)),
 FOV:fov(tall),
-low:tall||(soft&&!PIN&&!still),
+low:tall||soft,
 };
 }
 export function measure(w){

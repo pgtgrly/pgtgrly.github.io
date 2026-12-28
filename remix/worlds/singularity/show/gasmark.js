@@ -11,12 +11,14 @@ import{orbit}from'../space/sight.js';
 
 const SIDE=176;
 const REST=9;
-const COME=1.9;
-const GO=1.3;
+const COME=0.55;
+const GO=0.32;
+const motion={attract:1,orbit:2,pour:3};
 
 export class Gasmark{
 #pad=Object.assign(document.createElement('canvas'),{width:SIDE,height:SIDE});
 #cell=0;
+#stencils=new Map();
 #now=null;
 #old=null;
 constructor(card){
@@ -32,16 +34,22 @@ return!!(this.#now||this.#old);
 
 show(app,atOnce){
 if(this.#now)this.#old=atOnce?null:{...this.#now,t:0,from:this.#now.t/COME};
-this.#now=app?{cell:this.#ink(app),t:atOnce?COME:0}:null;
+this.#now=app?{cell:this.#ink(app),t:atOnce?COME:0,motion:motion[app.motion]??0}:null;
 }
 #ink(app){
 const{card}=this;
 const{gl,flat}=card;
+
+
+if(!this.#stencils.has(app.mark)){
 const x=this.#pad.getContext('2d',{willReadFrequently:true});
 x.fillStyle='#000';
 x.fillRect(0,0,SIDE,SIDE);
 x.fillStyle='#fff';
-draw(x,app,SIDE/2,SIDE/2,SIDE*0.8);
+draw(x,app,SIDE/2,SIDE/2,SIDE*0.92);
+if(this.#stencils.size===3)this.#stencils.delete(this.#stencils.keys().next().value);
+this.#stencils.set(app.mark,measured(x,SIDE,SIDE,14));
+}
 this.#cell=1-this.#cell;
 gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
 card.bind(AT.marks,this.sheet);
@@ -54,7 +62,7 @@ SIDE,
 SIDE,
 gl.RED,
 gl.FLOAT,
-measured(x,SIDE,SIDE,14),
+this.#stencils.get(app.mark),
 );
 return this.#cell;
 }
@@ -67,14 +75,15 @@ things(C,half,right){
 const size=(half*(C.r-REST))/C.foc;
 const out=[];
 if(this.#now){
+const{motion}=this.#now;
 const k=clamp(this.#now.t/COME);
-const e=smooth(0.1,1,k);
+const e=smooth(0,1,k);
 const X=orbit(C,{
 r:mix(30,REST,e),
 turn:mix(Math.PI,Math.PI*2,e),
-way:right?Math.PI:0.4,
+way:motion===3?Math.PI*0.53:motion===2?Math.PI*(0.32+e):right?Math.PI:0.32,
 });
-out.push(this.#thing(X,size,this.#now.cell,1,smooth(0,0.12,k)*mix(1.7,1,e)));
+out.push(this.#thing(X,size,this.#now.cell,1,smooth(0,0.12,k)*mix(1.7,1,e),1,motion));
 }
 if(this.#old){
 const z=this.#old.t/GO;
@@ -88,12 +97,13 @@ this.#old.cell,
 g,
 smooth(1,0.7,z)*smooth(0,0.4,this.#old.from),
 1+z,
+this.#old.motion,
 ),
 );
 }
 return out;
 }
-#thing(X,size,cell,red,light,long=1){
-return{X,size,is:[KIND.mark,cell,red,light],how:[0,0,long,0]};
+#thing(X,size,cell,red,light,long,kind){
+return{X,size,is:[KIND.mark,cell,red,light],how:[0,0,long,kind]};
 }
 }

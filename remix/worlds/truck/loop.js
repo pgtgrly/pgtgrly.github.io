@@ -1,12 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 
 const STEP=0.034;
 const SLOW=1/34;
 const COARSEST=0.42;
 
-export function loop(look,{step,draw,resize}){
+export function loop(look,{step,draw,resize,signal}){
 let last=performance.now();
 let late=0;
 function ease(took){
@@ -18,11 +19,11 @@ if(look.scale<0.7)look.samples=2;
 late=-1;
 resize();
 }
-requestAnimationFrame(function next(now){
-requestAnimationFrame(next);
+whileVisible(
+(now)=>{
 const took=Math.max(0,now-last)/1000;
 last=now;
-if(document.hidden)return;
+
 ease(took);
 let left=clamp(took,0.001,0.12);
 while(left>0){
@@ -30,5 +31,12 @@ step(Math.min(left,STEP));
 left-=STEP;
 }
 draw();
-});
+},
+{
+signal,
+resume(time){
+last=time;
+},
+},
+);
 }

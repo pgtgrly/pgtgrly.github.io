@@ -11,8 +11,10 @@ look: {"name": "goldleaf", "first_ink": "#000", "title": "Illuminated page", "sa
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('deep')</script>
 <link rel="modulepreload" href="/remix/worlds/goldleaf/goldleaf.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/worlds/goldleaf/pen.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
@@ -41,7 +43,7 @@ look: {"name": "goldleaf", "first_ink": "#000", "title": "Illuminated page", "sa
     {% if game %}<div class="next">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}</div>{% endif %}
-    <button type="button" class="moves bomb" aria-label="Light the fuse"></button>
+    {% if game %}<button type="button" class="moves bomb" aria-label="Light the fuse"></button>{% endif %}
   </section>
   <section class="stop talks" id="talks" tabindex="-1" aria-labelledby="h-t">
     <h2 id="h-t">Talks</h2>

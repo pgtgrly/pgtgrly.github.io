@@ -81,6 +81,10 @@ e+
 }
 throw new Error('GL_ link: '+gl.getProgramInfoLog(p));
 }
+for(const[s]of this.s){
+gl.detachShader(p,s);
+gl.deleteShader(s);
+}
 this.s=null;
 this.u={};
 let unit=0;
@@ -144,6 +148,9 @@ gl.drawArrays(gl.TRIANGLES,0,3);
 export const WHOLE=
 'out vec2 vU; void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vU = p; gl_Position = vec4(p * 2. - 1., 0., 1.); }';
 
+
+
+const ANTIALIAS=1.4e6;
 export class Sheet{
 
 constructor(o={}){
@@ -178,7 +185,10 @@ if(deep){
 this.d=tex(gl.DEPTH_COMPONENT24,gl.NEAREST);
 gl.framebufferTexture2D(F,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,this.d,0);
 }
-if(many&&samples>1){
+if(many){
+
+
+this.aa=!soft&&w*h<=ANTIALIAS&&samples>1?samples:0;
 this.m=gl.createFramebuffer();
 gl.bindFramebuffer(F,this.m);
 this.r=[
@@ -187,7 +197,8 @@ this.r=[
 ].map(([k,at])=>{
 const r=gl.createRenderbuffer();
 gl.bindRenderbuffer(R,r);
-gl.renderbufferStorageMultisample(R,samples,k,w,h);
+if(this.aa)gl.renderbufferStorageMultisample(R,this.aa,k,w,h);
+else gl.renderbufferStorage(R,k,w,h);
 gl.framebufferRenderbuffer(F,at,R,r);
 return r;
 });
@@ -222,7 +233,7 @@ if(this.m){
 gl.deleteFramebuffer(this.m);
 this.r.forEach((r)=>gl.deleteRenderbuffer(r));
 }
-this.d=this.m=null;
+this.r=this.d=this.m=null;
 this.w=this.h=0;
 }
 }

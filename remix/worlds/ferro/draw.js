@@ -7,7 +7,7 @@ import{K,cam,at,see,set_,T}from'./places.js';
 import{m,ptr,mag,pos,drops,bombAt}from'./hands.js';
 import{show}from'./pace.js';
 
-const REACH=[1.72,1.95,2.3,1.55,1.85,1.85,2.5];
+const REACH=[1.72,1.95,2.3,1.55,1.85,1.85,2.5,1.84];
 
 
 const LIGHT=(()=>{
@@ -98,7 +98,7 @@ const a=at(C,Q[0],Q[1]),
 b=at(C,Q[2],Q[3]),
 high=(Q[4]*K*see(C,a)[2])/Math.cos(Math.abs(C.pitch))/1.2,
 face=(p)=>Math.atan2((m.on>0?ptr[0]:C.eye[0])-p[0],2.6),
-since=state.t-state.bang0;
+since=state.t-(state.emblem?state.struck:state.bang0);
 return{
 uJit:jit,
 uBot:[a[0],0,a[2],high],
@@ -140,7 +140,9 @@ d.R*
 (state.shapes[0]===6?0.6:1)*
 (1+state.boom*2.4),
 ]),
-uCat:catTex,
+uCat:state.emblem||catTex,
+uMotion:state.motion||0,
+uRise:state.emblem?Math.max(0,1-(state.t-state.struck)/1.15):0,
 tSa:spots[0],
 tSb:spots[1],
 uSx:SX,

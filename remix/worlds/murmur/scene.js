@@ -263,7 +263,9 @@ this.#words();
 const wings=(view.wide||(u<0.5&&!this.#copy)?1:1.24)*Math.sqrt(flock.most/flock.count);
 this.wings+=(wings-this.wings)*(dt?Math.min(1,dt*2):1);
 this.studio?.step(dt,time,smooth(1.55,1.95,u)*(1-smooth(2.2,2.45,u)));
-flock.step(dt,this.falcon.step(dt));
+const falcon=this.falcon.step(dt);
+
+if(dt)flock.step(dt,falcon);
 }
 
 peek(){

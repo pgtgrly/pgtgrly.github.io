@@ -5,7 +5,7 @@ import{paint,at,join,ball,box,blob}from'/remix/parts/kit/geo.js';
 import{smin}from'/remix/parts/kit/shape.js';
 import{bomb,BRAND}from'/remix/parts/kit/studio.js';
 import{solid}from'./optics.js';
-import{tiles as spelt}from'/remix/parts/words.js';
+import{tiles as spelt}from'/remix/parts/speller.js';
 import{body as words,font,loaded}from'/remix/parts/faces.js';
 await loaded;
 

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
 let ac,
 out,
 on=false,
@@ -14,7 +15,7 @@ return buf;
 export const toggle=()=>{
 on=!on;
 if(on&&!ac){
-ac=new(window.AudioContext||window.webkitAudioContext)();
+ac=output();
 out=ac.createGain();
 out.gain.value=0.5;
 out.connect(ac.destination);

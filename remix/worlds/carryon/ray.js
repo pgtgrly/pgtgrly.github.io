@@ -51,7 +51,12 @@ takes.n=3;
 let film=null,
 sum=null,
 half=[];
-const most=Math.min(4,gl.getParameter(gl.MAX_SAMPLES));
+const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)??[];
+const count=(w,h,over)=>{
+if(g.weak||over>1||w*h>1350000)return 0;
+if(w*h<=810000&&samples.includes(4))return 4;
+return samples.includes(2)?2:0;
+};
 
 const glass=slot('glass');
 
@@ -77,10 +82,12 @@ gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);
 gl.enableVertexAttribArray(1);
 gl.vertexAttribPointer(1,1,gl.FLOAT,false,16,12);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
-gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(forge.faces),gl.STATIC_DRAW);
+const Index=n<=65535?Uint16Array:Uint32Array;
+gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Index(forge.faces),gl.STATIC_DRAW);
 gl.bindVertexArray(null);
 return{
 vao,
+type:Index===Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,
 glass:forge.stuff.includes(glass),
 count:forge.faces.length,
 mid:[0,1,2].map((k)=>(far[k]+near[k])/2),
@@ -91,28 +98,35 @@ size:[0,1,2].map((k)=>near[k]-far[k]),
 const resize=(w,h,samples)=>{
 if(film&&film.w===w&&film.h===h&&film.samples===samples)return;
 if(film){
+if(film!==sum){
 gl.deleteFramebuffer(film);
 gl.deleteRenderbuffer(film.r);
+}
 g.kill(sum);
 half.forEach(g.kill);
 }
+sum=g.target(g.tex(w,h));
+if(!samples)film=Object.assign(sum,{samples});
+else{
 const r=gl.createRenderbuffer();
 gl.bindRenderbuffer(gl.RENDERBUFFER,r);
-gl.renderbufferStorageMultisample(gl.RENDERBUFFER,Math.min(most,samples),gl.RGBA16F,w,h);
+gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,gl.RGBA16F,w,h);
 film=Object.assign(gl.createFramebuffer(),{w,h,r,samples});
 gl.bindFramebuffer(gl.FRAMEBUFFER,film);
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,r);
-sum=g.target(g.tex(w,h));
+}
 half=[0,1].map(()=>g.target(g.tex(Math.ceil(w/2),Math.ceil(h/2))));
 };
 
-const none=gl.createVertexArray();
+const none=gl.createVertexArray(),
+rows=new Float32Array(12),
+mid=new Float32Array(3);
 
 const draw=(
 things,
 {view,eye,dpr,time,only=[1,1,1],crisp=0.6,over=1,lens=[0,0,0,1],part=null},
 )=>{
-resize(canvas.width*over,canvas.height*over,over>1?2:4);
+resize(canvas.width*over,canvas.height*over,count(canvas.width,canvas.height,over));
 g.use(see,film,{uEye:eye,uTakes:takes});
 gl.uniformMatrix4fv(see.u.uView,false,view);
 gl.clearColor(0,0,0,0);
@@ -121,23 +135,28 @@ gl.enable(gl.BLEND);
 gl.blendFunc(gl.ONE,gl.ONE);
 for(const{mesh,put:m,fade=1,mark=0}of things){
 if(fade<0.002)continue;
-const[x,y,z]=mesh.mid,
-rows=[m[0],m[3],m[6],m[9],m[1],m[4],m[7],m[10],m[2],m[5],m[8],m[11]];
-rows.n=4;
-g.put({
-uPut:rows,
-uFade:fade,
-uMark:mark,
-uMid:[0,1,2].map((r)=>m[r]*x+m[3+r]*y+m[6+r]*z+m[9+r]),
-});
+const[x,y,z]=mesh.mid;
+for(let i=0;i<3;i++){
+rows[4*i]=m[i];
+rows[4*i+1]=m[i+3];
+rows[4*i+2]=m[i+6];
+rows[4*i+3]=m[i+9];
+mid[i]=m[i]*x+m[i+3]*y+m[i+6]*z+m[i+9];
+}
+gl.uniform4fv(see.u.uPut,rows);
+gl.uniform3fv(see.u.uMid,mid);
+gl.uniform1f(see.u.uFade,fade);
+if(see.u.uMark)gl.uniform1f(see.u.uMark,mark);
 gl.bindVertexArray(mesh.vao);
-gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0);
+gl.drawElements(gl.TRIANGLES,mesh.count,mesh.type,0);
 }
 gl.bindVertexArray(none);
 gl.disable(gl.BLEND);
+if(film!==sum){
 gl.bindFramebuffer(gl.READ_FRAMEBUFFER,film);
 gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,sum);
 gl.blitFramebuffer(0,0,film.w,film.h,0,0,film.w,film.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+}
 const r=1.1*dpr*over;
 g.use(soften,half[0],{uFrom:sum.t[0],uStep:[r/film.w,0]});
 g.tri();

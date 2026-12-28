@@ -4,13 +4,79 @@ import{state}from'./state.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{TAU,clamp,smooth}from'/remix/parts/kit/shape.js';
 import{V}from'/remix/parts/kit/geo.js';
-import{still,snd,r,tall,GROUND,w,lin,UP,A,B,G,ground}from'./stage.js';
+import{still,pinned,snd,r,tall,GROUND,w,lin,UP,A,B,G,ground}from'./stage.js';
 import{tq}from'./strand.js';
-import{later}from'./scene.js';
+import{later,showPattern}from'./scene.js';
+import{apps}from'/remix/parts/apps.js';
+import{game}from'/remix/parts/speller.js';
+import{Pattern}from'./pattern.js';
 
 
 export const BM={t:-1,kind:-1,n:0,er:0.5,erT:0,hatT:0,chicks:0,v:[],paint:0};
+export function patterns(scene){
+const knit=new Pattern(scene);
+BM.knit=knit;
+let turn=0;
+const change=({app})=>{
+const other=app&&app!==game;
+const mine=++turn;
+const cold=other&&!pinned&&state.built&&!knit.cache.has(app);
+BM.pending=cold;
+BM.dye=false;
+document.querySelector('[data-boom]').textContent=other?'Change the yarn':'Light the fuse';
+const weave=()=>{
+if(mine!==turn||app!==apps.app)return;
+knit.set(other?app:null,still);
+if(BM.dye)knit.dye(still);
+BM.pending=false;
+
+Object.assign(BM,{t:-1,done:false,chicks:0,er:still?0.86:0.77,wait:0});
+BM.v.length=0;
+G.beaks.count=G.poms.count=0;
+G.fhat.g.visible=false;
+G.crew.S.flap=0;
+G.crew.S.hop=0;
+G.crew.vy=0;
+Object.assign(G.bomb.S,{shake:0,squash:0,gone:0});
+if(!other){
+G.bomb.fuse(1);
+for(const t of G.tiles){
+t.fly=t.hop=0;
+t.g.position.copy(t.home);
+t.g.rotation.set(0,t.ry,0);
+}
+}
+if(still&&state.built)showPattern(cold);
+};
+
+
+if(cold)requestAnimationFrame(weave);
+else weave();
+};
+if(apps.app!==game)change({app:apps.app});
+apps.onFrame(change);
+}
+
+export function pattern(dt,near){
+const knit=BM.knit;
+if(!knit?.current)return;
+G.bomb.g.visible=G.hook.visible=false;
+for(const t of G.tiles)t.g.visible=false;
+knit.current.piece.visible=knit.band.g.visible=near;
+if(near)knit.lay(dt,still,G.bomb,G.tiles,tall);
+}
+
 export function boom(){
+if(BM.pending){
+BM.dye=!BM.dye;
+return;
+}
+if(BM.knit?.current){
+BM.knit.dye(still);
+if(still)later();
+else snd.boing();
+return;
+}
 if(BM.t>=0)return;
 BM.t=0;
 BM.kind=(BM.kind+1)%4;

@@ -11,6 +11,7 @@ look: {"name": "kinegram", "first_ink": "#000", "title": "Zoetropes", "says": "P
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/kinegram/kinegram.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/worlds/kinegram/page.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
@@ -49,7 +50,7 @@ look: {"name": "kinegram", "first_ink": "#000", "title": "Zoetropes", "says": "P
     {% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-    <p class="go live" data-featured>{% if game_now %}<button type="button" data-moment="before">Stop at {{ game_now }}</button> <button type="button" data-moment="after">Stop at {{ game_later }}</button> {% endif %}<button type="button" data-off>Set them all off</button></p>
+    <div class="tricks"><p class="go live" data-speller>{% if spell_now %}<button type="button" data-moment="before">Stop at {{ spell_now }}</button> <button type="button" data-moment="after">Stop at {{ spell_later }}</button> {% endif %}<button type="button" data-off>Set them all off</button></p><p class="go live coins"><button type="button" data-turn>Turn one notch</button> <button type="button" data-toss>Toss the coins</button></p></div>
   </div></div>{% endif %}
   </section>
 

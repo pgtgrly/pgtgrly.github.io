@@ -4,7 +4,8 @@ import{rng,clamp,smooth,mix,TAU}from'./pen.js';
 import{Stone,castle,gate,mill,bridge,works,desk,shelf}from'./places.js';
 import{PLANTS}from'./plants.js';
 import{notes}from'./margin.js';
-import{before,tiles}from'/remix/parts/words.js';
+import{letters,hang,court}from'./heraldry.js';
+import{before,tiles}from'/remix/parts/speller.js';
 const{sin,cos,abs,floor,min,PI}=Math,
 fr=(x)=>x-floor(x);
 export const WAY=[0,10,20,30,40,52],
@@ -645,6 +646,10 @@ k=L.room.k,
 tall=L.tall,
 scare=S.scare||0,
 joy=S.joy||0;
+const word=letters(),
+animal=court();
+if(!word)hang(G,S);
+else
 tiles.forEach(({letter:c,i,late:wait})=>{
 const q=bay(L,i),
 sw=0.02*sin(t*1.1+i)+(S.jolt||0)*0.1*sin(t*31+i),
@@ -658,7 +663,14 @@ G.put('tile'+c,q.x,q.y,q.s-0.001,q.k,{...o,a:clamp(S.gilt[i-before.length])});
 });
 
 const P=(kind,dx,h,o,ds=-0.1)=>
-G.beast(kind,L.room.x+dx*k,0,L.room.s+ds,(h*k)/240,o);
+G.beast(
+word?kind:animal.kind,
+L.room.x+dx*k,
+0,
+L.room.s+ds,
+(h*k)/(word?240:animal.h),
+word?o:{...o,flip:dx<0?1:0},
+);
 P('scribe',-6,122,{
 id:'painter',
 flipB:0.9+0.35*sin(t*2.6),
@@ -700,7 +712,14 @@ nod:g*(0.1+0.04*sin(t*1.3+i)),
 flipB:joy?2.1+0.4*sin(t*12+i):g?0.35+0.1*sin(t*5.5+i*2):undefined,
 flipF:joy?-2.1-0.4*sin(t*12+i):undefined,
 };
-G.beast('scribe',d.x+w*0.02,scare*-0.1*w,d.s+d.d+0.05,(w*0.92)/240,o);
+G.beast(
+word?'scribe':animal.kind,
+d.x+w*0.02,
+(word?0:d.h*0.66)-scare*0.1*w,
+d.s+d.d+0.05,
+word?(w*0.92)/240:(w*0.55)/animal.h,
+word?o:{...o,flip:i===0?1:0},
+);
 const X=d.x+w*(0.13+0.03*sin(t*5.5+i*2));
 if(g)
 G.put('quill',X,d.h,d.s+d.d*0.62,(w*0.36)/120,{

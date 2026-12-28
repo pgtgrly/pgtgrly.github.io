@@ -460,6 +460,14 @@ X+=(g[0]+gap)*k;
 }
 return X-x;
 }
+snapshot(){
+return this.d.slice(0,this.n*S);
+}
+reuse(strokes){
+this.n=strokes.length/S;
+this.d.set(strokes);
+this.send();
+}
 clear(){
 this.n=0;
 this.clock=0;

@@ -112,12 +112,11 @@ const k=smooth(0,1,this.reach),
 t=this.t,
 sway=Math.sin(t*1.7)*0.05-this.look.x*0.06,
 [x,y]=BOTCH.root,
-P=[
-V3(x,y,0),
-V3(x+0.1+sway*0.4,y+0.34,0),
-V3(x+0.34+sway,y+0.6,0.02),
-V3(x+0.42+sway*1.6,y+0.82,0.04),
-];
+P=this.feeler.points;
+P[0].set(x,y,0);
+P[1].set(x+0.1+sway*0.4,y+0.34,0);
+P[2].set(x+0.34+sway,y+0.6,0.02);
+P[3].set(x+0.42+sway*1.6,y+0.82,0.04);
 if(k>0&&(this.goal||this.last)){
 if(this.goal)this.last=this.goal;
 this.group.updateMatrixWorld(true);
@@ -132,7 +131,7 @@ mix(0,end.z,f)+Math.sin(f*3.14)*0.5,
 p.lerp(B,k);
 });
 }
-this.feeler.lay(P);
+this.feeler.lay();
 this.feeler.lamp.material.emissiveIntensity=0.55+0.25*Math.sin(t*2.6)+k*1.6;
 if(this.reach===1&&this.goal){
 this.goal=null;
@@ -184,7 +183,7 @@ S.position.set(FETCH.screen.at[0]+0.005,FETCH.screen.at[1]+0.03,0);
 S.rotation.y=Math.PI/2;
 S.add(this.eyes.group);
 this.inHead.add(S);
-this.feeler=feeler(0.032,0.14);
+this.feeler=feeler(0.032,0.14,3);
 this.inHead.add(this.feeler.group);
 const wet=new T.MeshPhysicalMaterial({color:'#16181b',roughness:0.25,clearcoat:1}),
 nose=new T.Mesh(new T.SphereGeometry(0.1,20,14),wet),
@@ -199,7 +198,7 @@ collar.position.set(0.2,0.2,0);
 collar.rotation.set(Math.PI/2,0.42,0,'YXZ');
 nose.castShadow=collar.castShadow=true;
 this.turn.add(collar);
-this.tail=feeler(0.045,0.13,'#c9f3c2');
+this.tail=feeler(0.045,0.13,4,'#c9f3c2');
 this.turn.add(this.tail.group);
 this.face=-0.62;
 this.shaking=0;
@@ -236,15 +235,19 @@ this.head.rotation.set(H.x,H.y,H.z,'YZX');
 this.eyes.set(Math.max(shut,s),!!happy&&!s,-this.look.x*0.03,this.look.y*0.03);
 const[x,y]=FETCH.root,
 w=Math.sin(t*2.4)*0.03;
-this.feeler.lay([V3(x,y,0),V3(x+0.01,y+0.12,w*0.5),V3(x-0.01,y+0.26,w)]);
+const P=this.feeler.points;
+P[0].set(x,y,0);
+P[1].set(x+0.01,y+0.12,w*0.5);
+P[2].set(x-0.01,y+0.26,w);
+this.feeler.lay();
 const wag=Math.sin(t*(happy?17:5))*(happy?0.42:0.16)*(1-duck),
 [tx,ty]=FETCH.tail,
 up=1-duck*0.7;
-this.tail.lay([
-V3(tx+0.12,ty,0),
-V3(tx-0.22,ty+0.1*up,wag*0.25),
-V3(tx-0.42,ty+0.42*up,wag*0.7),
-V3(tx-0.44,ty+0.78*up,wag*1.2),
-]);
+const tail=this.tail.points;
+tail[0].set(tx+0.12,ty,0);
+tail[1].set(tx-0.22,ty+0.1*up,wag*0.25);
+tail[2].set(tx-0.42,ty+0.42*up,wag*0.7);
+tail[3].set(tx-0.44,ty+0.78*up,wag*1.2);
+this.tail.lay();
 }
 }
