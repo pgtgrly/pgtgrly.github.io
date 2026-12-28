@@ -63,7 +63,7 @@ export class Look {
   }
 
   /* soil, baked once: height, then colour, then slope */
-  async bake(size = 1024) {
+  async bake(size = 1024, signal) {
     const RT = (type, mips) => {
       const t = new T.WebGLRenderTarget(size, size, {
         type,
@@ -118,6 +118,7 @@ gl_FragColor=vec4(sqrt(clamp(c,0.,1.)),r>.72&&r<.84?1.:0.);}`,
     );
     for (const { mat, target, ready } of passes) {
       await ready;
+      if (signal?.aborted) return;
       this.blit(mat, target);
       mat.dispose();
     }

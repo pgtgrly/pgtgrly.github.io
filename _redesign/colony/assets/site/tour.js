@@ -2,7 +2,7 @@
 // The tour. Scrolling moves one camera through one world. The animals live there whether or not you are looking.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './shape.js';
-import { whenIdle } from './visible.js';
+import { frameBudget, whenIdle } from './visible.js';
 import { Herd } from './insects.js';
 import { Look, wind } from './look.js';
 import { Land, PLACE, ROAD } from './land.js';
@@ -12,8 +12,8 @@ import { War, Trap, Forage } from './field.js';
 import { Plant, Pasture, Tailors } from './canopy.js';
 import { Raid } from './raid.js';
 import { apps } from './apps.js';
-import { fitLabels } from './reader.js';
-import { lowPower } from './surface.js';
+import { fitLabels, leaveScene } from './reader.js';
+import { lowPower, paced } from './surface.js';
 import { spelling } from './words.js';
 import { Flight } from './flight.js';
 
@@ -137,7 +137,8 @@ ROUTES.forEach((r) => (r.go = lane(r.keys)));
 
 /* ---------- the world ---------- */
 const look = new Look(canvas, { still });
-canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
+const controller = new AbortController(),
+  { signal } = controller;
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(30, 1, 0.06, 700),
   herd = new Herd(scene, {
@@ -158,7 +159,7 @@ if (software) {
   else look.scale = 0.42;
 }
 look.samples = software || lowPower ? 0 : phone ? 2 : 4;
-const soil = look.bake(lowPower ? 384 : phone || software ? 512 : 1024);
+const soil = look.bake(lowPower ? 384 : phone || software ? 512 : 1024, signal);
 scene.add(look.sky(phone || band || lowPower || software ? 128 : 256));
 const sun = new T.DirectionalLight('#ffe9c8', 4.2),
   aim = new T.Object3D();
@@ -324,6 +325,7 @@ let route = [],
   u = 0,
   seen = -9;
 const measure = () => {
+  if (signal.aborted) return;
   const y = scrollY;
   // Keep the original camera path, but let visitors choose how often to stop.
   route = stops.flatMap((s, i) => (s.offsetHeight ? [i] : []));
@@ -350,24 +352,32 @@ const place = () => {
 };
 // On a tall label the browser can focus the next link before its
 // sticky card has come on screen. Settle at the link in the same turn.
-document.addEventListener('focusin', ({ target }) => {
-  if (!target.closest('.label') || !target.matches(':focus-visible')) return;
-  const box = target.getBoundingClientRect();
-  if (box.top < 8 || box.bottom > innerHeight - 8)
-    target.scrollIntoView({ block: 'center', behavior: 'instant' });
-});
+document.addEventListener(
+  'focusin',
+  ({ target }) => {
+    if (!target.closest('.label') || !target.matches(':focus-visible')) return;
+    const box = target.getBoundingClientRect();
+    if (box.top < 8 || box.bottom > innerHeight - 8)
+      target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  },
+  { signal },
+);
 const detour = document.querySelector('[data-detour]');
-detour?.addEventListener('click', () => {
-  const full = document.body.classList.toggle('detour');
-  detour.setAttribute('aria-pressed', String(full));
-  detour.textContent = full ? 'Return to the short trail' : 'Visit five more colonies';
-  measure();
-  if (built && route.some(missing)) {
-    built = false;
-    resumeBuild?.();
-  }
-  dispatchEvent(new Event('scroll'));
-});
+detour?.addEventListener(
+  'click',
+  () => {
+    const full = document.body.classList.toggle('detour');
+    detour.setAttribute('aria-pressed', String(full));
+    detour.textContent = full ? 'Return to the short trail' : 'Visit five more colonies';
+    measure();
+    if (built && route.some(missing)) {
+      built = false;
+      resumeBuild?.();
+    }
+    dispatchEvent(new Event('scroll'));
+  },
+  { signal },
+);
 const fit = () => {
   W = canvas.clientWidth;
   H = canvas.clientHeight;
@@ -525,17 +535,21 @@ const ground = (r) => {
   }
   return hit;
 };
-addEventListener('click', (e) => {
-  if (e.target.closest?.('a, button, .label')) return;
-  mouse.x = e.clientX;
-  mouse.y = e.clientY + (band ? scrollY : 0);
-  mouse.px = (e.clientX / W) * 2 - 1;
-  mouse.py = clamp((mouse.y / H) * 2 - 1, -1, 1);
-  mouse.on = true;
-  idle = 0;
-  tap(e.clientX, e.clientY);
-  if (still && pin == null && ready) run(12);
-});
+addEventListener(
+  'click',
+  (e) => {
+    if (e.target.closest?.('a, button, .label')) return;
+    mouse.x = e.clientX;
+    mouse.y = e.clientY + (band ? scrollY : 0);
+    mouse.px = (e.clientX / W) * 2 - 1;
+    mouse.py = clamp((mouse.y / H) * 2 - 1, -1, 1);
+    mouse.on = true;
+    idle = 0;
+    tap(e.clientX, e.clientY);
+    if (still && pin == null && ready) run(12);
+  },
+  { signal },
+);
 const tap = (x, y) => {
   if (band) return;
   const r = cast(x, y);
@@ -584,7 +598,8 @@ function watchLog() {
   );
   for (const label of document.querySelectorAll('.label, .hint')) crossing.observe(label);
 }
-if (log) new ResizeObserver(watchLog).observe(log);
+const logSize = log && new ResizeObserver(watchLog);
+logSize?.observe(log);
 const AGES = [
   [0, 'Year five'],
   [1.72, 'Day one'],
@@ -596,21 +611,25 @@ const AGES = [
   [5.72, 'Year four'],
   [11.3, 'Year five'],
 ];
-let frameId = 0,
+let frameId = null,
   inView = true;
+const budget = !still && pin == null ? frameBudget() : null;
 function startFrame() {
-  if (!still && ready && !frameId && inView && !document.hidden) {
+  if (!still && ready && frameId === null && inView && !document.hidden) {
     last = performance.now();
-    frameId = requestAnimationFrame(frame);
+    frameId = requestAnimationFrame((now) => frame(now, true));
   }
 }
-function frame(now) {
-  frameId = 0;
-  if (document.hidden || !inView) return;
+const paint = paced(gl, (now) => {
   const raw = Math.max(0, now - last) / 1000;
   last = now;
   adapt(raw);
   tick(Math.min(0.05, raw), false, raw);
+});
+function frame(now, first = false) {
+  frameId = null;
+  if (document.hidden || !inView || signal.aborted) return;
+  if (!budget || budget.due(now, first || waiting(u) ? null : last)) paint(now);
   frameId = requestAnimationFrame(frame);
 }
 const waiting = (u) => {
@@ -694,7 +713,7 @@ function tick(dt, blind, elapsed = dt) {
 function adapt(raw) {
   if (still || document.hidden || (!built && raw < 0.12)) return;
   raw = Math.min(raw, 0.5);
-  if (raw > 1 / 38) {
+  if (raw > (lowPower ? 1 / 24 : 1 / 38)) {
     slow += raw;
   } else {
     slow = Math.max(0, slow - raw * 0.5);
@@ -709,7 +728,7 @@ function adapt(raw) {
 
 /* ---------- begin ---------- */
 fit();
-addEventListener('resize', fit);
+addEventListener('resize', fit, { signal });
 document.fonts?.ready.then(measure);
 if (still) canvas.style.transition = 'none';
 const show = () => {
@@ -753,7 +772,7 @@ function refine() {
       } while (performance.now() < until);
       refine();
     },
-    { timeout: 160, fallback: 24 },
+    { timeout: 160, fallback: 24, signal },
   );
 }
 const settled = new Set(),
@@ -783,15 +802,27 @@ function freshSugar() {
 }
 if (sugar) {
   label(apps.app);
-  apps.on(({ app }) => label(app));
-  apps.onFrame(({ app }) => {
+  const unlabel = apps.on(({ app }) => label(app));
+  const unpaint = apps.onFrame(({ app }) => {
     S.forage?.select(app);
     freshSugar();
   });
-  sugar.addEventListener('click', () => {
-    S.forage?.act();
-    freshSugar();
-  });
+  sugar.addEventListener(
+    'click',
+    () => {
+      S.forage?.act();
+      freshSugar();
+    },
+    { signal },
+  );
+  signal.addEventListener(
+    'abort',
+    () => {
+      unlabel();
+      unpaint();
+    },
+    { once: true },
+  );
 }
 if (pin != null) {
   await soil;
@@ -858,9 +889,12 @@ if (pin != null) {
       // The physical materials have a different program once the sky
       // lights them. Set that sky before asking for parallel compilation.
       await soil;
+      if (signal.aborted) return;
       shoot(place(), 0);
       await new Promise((resolve) => setTimeout(resolve, 0));
+      if (signal.aborted) return;
       await look.begin(scene, cam);
+      if (signal.aborted) return;
       warming = false;
       show();
       if (still) draw();
@@ -874,19 +908,25 @@ if (pin != null) {
   };
   resumeBuild = make;
   if (still) {
-    addEventListener('scroll', later, { passive: true });
-    addEventListener('resize', () => {
-      was = -9;
-      later();
-    });
+    addEventListener('scroll', later, { passive: true, signal });
+    addEventListener(
+      'resize',
+      () => {
+        was = -9;
+        later();
+      },
+      { signal },
+    );
   }
   function activity() {
     if (document.hidden || !inView) {
-      cancelAnimationFrame(frameId);
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      paint.cancel();
       cancelAnimationFrame(next);
       cancelAnimationFrame(tick.r);
       clearTimeout(timer);
-      frameId = next = timer = 0;
+      frameId = null;
+      next = timer = 0;
     } else {
       if (!next && !timer && !built) make();
       if (still) {
@@ -895,11 +935,34 @@ if (pin != null) {
       } else startFrame();
     }
   }
-  document.addEventListener('visibilitychange', activity);
-  if (band)
+  document.addEventListener('visibilitychange', activity, { signal });
+  const strip =
+    band &&
     new IntersectionObserver(([entry]) => {
+      if (signal.aborted) return;
       inView = entry.isIntersecting;
       activity();
-    }).observe(canvas);
+    });
+  if (strip) strip.observe(canvas);
+  canvas.addEventListener(
+    'webglcontextlost',
+    () => {
+      const back = !band ? leaveScene() : null;
+      inView = ready = false;
+      controller.abort();
+      activity();
+      budget?.release();
+      if (strip) strip.disconnect();
+      logSize?.disconnect();
+      crossing?.disconnect();
+      opening = workpiece = resumeBuild = null;
+      jobs.clear();
+      herd.wanted.clear();
+      root.removeAttribute('data-ant-letters');
+      root.classList.remove('lit', 'js');
+      back?.();
+    },
+    { once: true },
+  );
   make();
 }
