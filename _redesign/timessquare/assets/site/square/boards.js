@@ -114,16 +114,13 @@ export class Boards {
       if (!b.free) continue;
       b.el.style.transform = '';
     }
+    const top = Math.max(60, document.querySelector('.top a:last-child').getBoundingClientRect().bottom + 8);
     for (const { el, stop, free } of this.list) {
       if (!free) continue;
       const section = el.parentElement;
       const program = el.querySelector('.program');
       // Give the introduction a separate panel when the screen and
       // the complete studio sign can't share a frame. Both use page scroll.
-      const top =
-        stop === 1
-          ? Math.max(60, document.querySelector('.top a:last-child').getBoundingClientRect().bottom + 6)
-          : 0;
       const split = program && el.offsetHeight > H - top - (tall ? 250 : 11);
       if (split) section.classList.add('split');
       const h = (split ? program : el).offsetHeight;
@@ -140,6 +137,12 @@ export class Boards {
           y: top + above / 2,
           d: Math.min(54, (scale * H) / (2 * Math.tan((28 * Math.PI) / 180))),
         };
+      }
+      // Even the first line of a long talk should clear the fixed street signs.
+      // The rest of the list can continue below it with the native scroll.
+      if (!split) {
+        y = Math.max(top, y);
+        span = Math.max(span, (y + h + 0.1 * H) / 0.7);
       }
       if (split) {
         span = Math.max(span, (intro + H * 0.08) / 0.3);

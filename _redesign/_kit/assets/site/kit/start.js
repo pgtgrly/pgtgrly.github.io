@@ -1,12 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in. If this browser can't do 3D, the page keeps its labels on a plain background and never loads the rest.
-import { surface } from '../surface.js';
+import { lowPower, surface } from '../surface.js';
 const root = document.documentElement,
   plain = () => root.classList.remove('js', 'lit');
 // WebGL reads these options only on the first call. The usual Three scene
 // uses a depth buffer. Full-screen shaders often supply their own.
 async function able() {
   const canvas = document.querySelector('canvas[data-gl]') ?? document.querySelector('canvas');
+  // A decorative banner with its own print can skip the entire 3D graph.
+  if (lowPower && canvas?.hasAttribute('data-poster')) return false;
   const settings = new Set((canvas?.dataset.gl || '').split(' '));
   const q = new URLSearchParams(location.search);
   return surface(canvas, {

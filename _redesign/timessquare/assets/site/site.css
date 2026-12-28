@@ -342,18 +342,56 @@ html:not(.js) .sound {
 }
 /* the other pages get a strip of the square on top */
 .inner {
-  --band: clamp(15rem, 46vh, 28rem);
+  --band: clamp(14rem, 40svh, 28rem);
   min-height: 100vh;
 }
 .inner.lost {
-  --band: 66vh;
+  --band: clamp(16rem, 55svh, 38rem);
 }
-.inner .world {
+.inner .world,
+.inner .avenue {
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
   height: var(--band);
   z-index: 0;
+}
+/* Keep the article and its reading position still as the city comes
+   on. A low-power visit or missing GPU keeps the painted sign. */
+.inner .world {
+  transition: none;
+}
+.inner .avenue {
+  display: grid;
+  place-items: center;
+  padding-top: 3.2rem;
+  background: #110c1f url('/assets/site/street.svg') center bottom / auto 100% no-repeat;
+}
+.inner .avenue span {
+  display: grid;
+  place-items: center;
+  width: min(73vw, var(--band) * 0.93);
+  height: min(37vw, var(--band) * 0.4);
+  background: radial-gradient(ellipse at 50% 80%, #68162a, #290b22 78%);
+  border: 2px solid #ffdda3;
+  outline: min(1.5vw, 6px) dotted #fffaba;
+  outline-offset: 4px;
+  box-shadow:
+    0 0 0 14px #dd283f,
+    0 0 0 18px #380b26,
+    0 0 30px 12px #fa4a27;
+  color: #fffac1;
+  font-size: min(23vw, var(--band) * 0.26);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  text-shadow:
+    0 2px #ff9722,
+    0 5px #cd2336,
+    0 1px 12px #ff6278;
+}
+.lit.drawn .inner .avenue {
+  display: none;
 }
 .lit .inner .world.wait {
   opacity: 1;
@@ -364,11 +402,9 @@ html:not(.js) .sound {
 .inner .mast {
   position: relative;
   z-index: 1;
-}
-.lit .inner .mast {
   padding-top: var(--band);
 }
-.lit .inner .mast::before {
+.inner .mast::before {
   content: '';
   position: absolute;
   left: 0;
@@ -377,12 +413,12 @@ html:not(.js) .sound {
   height: 5rem;
   background: linear-gradient(rgb(8 7 13 / 0), var(--bg));
 }
-.lit .inner .nav {
+.inner .nav {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(rgb(4 3 9 / 0.88), rgb(4 3 9 / 0.6) 60%, rgb(4 3 9 / 0));
+  background: linear-gradient(#050512fc, #050512da calc(100% - 1.1rem), transparent);
   padding-block: 0.6rem 1.6rem;
   font-weight: 600;
 }
@@ -395,8 +431,8 @@ html:not(.js) .sound {
   position: relative;
   padding-block: clamp(1.4rem, 4vw, 2.6rem) 1rem;
 }
-.lit .inner.index h1,
-.lit .inner.lost h1 {
+.inner.index h1,
+.inner.lost h1 {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -739,5 +775,25 @@ html {
 @media (min-aspect-ratio: 9/10) and (max-height: 32rem) {
   .lit .front .upright .board.led {
     padding-block: 0.35rem;
+  }
+}
+@media (forced-colors: active), print {
+  .inner .world,
+  .inner .avenue,
+  .inner .mast::before {
+    display: none;
+  }
+  .inner .mast {
+    padding-top: 0;
+  }
+  .inner .nav {
+    position: static;
+  }
+  .inner.index h1,
+  .inner.lost h1 {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
   }
 }
