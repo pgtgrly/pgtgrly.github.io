@@ -21,11 +21,12 @@ export const KIND = {
   burst: 15,
   robot: 16,
   dog: 17,
+  shell: 18,
 };
 const SIZE = 20;
 const VS = `in vec4 aA, aB, aC, aD, aE; out vec2 vP; out vec3 vW; flat out vec4 vD, vE; flat out float vK, vPx; out float vLit; out vec2 vS; flat out vec2 vFace; ${VIEW}
 uniform vec4 uSunDir; uniform float uPass; uniform vec2 uFocus;
-const vec4 BOX[18] = vec4[18](vec4(0., .33, 0., 1.), vec4(-.52, .52, -.12, 1.06), vec4(-.20, .20, 0., 1.), vec4(-.5, .5, -.5, .5), vec4(-.5, .5, -.5, .5), vec4(-.5, .5, -.5, .5), vec4(-.40, .40, 0., 1.), vec4(-.12, .12, 0., 1.), vec4(-.5, .5, -.5, .5), vec4(-.40, .40, 0., 1.), vec4(-.50, .85, -.02, 1.45), vec4(-1., 1., -.3, .3), vec4(-.5, .5, -.5, .5), vec4(-.5, .5, -.5, .5), vec4(-.5, .5, 0., 1.), vec4(-.55, .55, -.55, .55), vec4(-.44, .52, 0., 1.22), vec4(-.40, .56, 0., 1.16));
+const vec4 BOX[19] = vec4[19](vec4(0., .33, 0., 1.), vec4(-.52, .52, -.12, 1.06), vec4(-.20, .20, 0., 1.), vec4(-.5, .5, -.5, .5), vec4(-.5, .5, -.5, .5), vec4(-.5, .5, -.5, .5), vec4(-.40, .40, 0., 1.), vec4(-.12, .12, 0., 1.), vec4(-.5, .5, -.5, .5), vec4(-.40, .40, 0., 1.), vec4(-.50, .85, -.02, 1.45), vec4(-1., 1., -.3, .3), vec4(-.5, .5, -.5, .5), vec4(-.5, .5, -.5, .5), vec4(-.5, .5, 0., 1.), vec4(-.55, .55, -.55, .55), vec4(-.44, .52, 0., 1.22), vec4(-.40, .56, 0., 1.16), vec4(-.5,.5,-.5,.5));
 void main(){ int v = gl_VertexID, half_ = v / 6; vec2 c = vec2[6](vec2(0, 0), vec2(1, 0), vec2(0, 1), vec2(0, 1), vec2(1, 0), vec2(1, 1))[v % 6]; float kind = floor(aC.w + .5); vK = kind; vD = aD; vE = aE; vec4 b = BOX[int(kind)]; bool bird = kind < .5;
   if (half_ == 1 && !bird) { gl_Position = vec4(9., 9., 9., 1.); return; }
   float z0 = aA.z, px = uCam.z * aA.w / max(z0, .5) * uK, coc = uFocus.y * abs(1. - uFocus.x / max(z0, .5)) * uRes.y / 900. * uK; vPx = max(.55, min(coc, px * .42)); float m = (vPx * 1.3 + 1.5) / px;
@@ -40,7 +41,7 @@ float tri(vec2 p, vec2 tip, vec2 dir, float l, float w){ vec2 q = tip - p; float
 const FS = (
   glass,
 ) => `in vec2 vP; in vec3 vW; flat in vec4 vD, vE; flat in float vK, vPx; in float vLit; in vec2 vS; flat in vec2 vFace; out vec4 oC; ${VIEW}${SHAPES}
-uniform vec3 uMid, uHor, uSun, uTop; uniform float uPass; uniform sampler2D uGlyph; uniform vec4 uInk; ${glass ? 'uniform sampler2D uSee;' : ''}
+uniform vec3 uMid, uHor, uSun, uTop; uniform float uPass; uniform sampler2D uGlyph, uShell; uniform vec4 uInk; ${glass ? 'uniform sampler2D uSee;' : ''}
 void main(){ if (vW.y < (vK == 10. && uPass < .5 ? -1.4 : -.012) && vK != 3. && vK != 13.) discard; if (uPass < .5 && vK == 6. && ${glass ? 'false' : 'true'}) discard; int k = int(vK + .5); vec2 p = vP; float fw = length(vec2(length(dFdx(p)), length(dFdy(p)))) * .7071, e = fw * vPx, t = max(.052, min(.076, fw * .9)), A = vE.x; vec3 col = vec3(0.); float cov = 0., white = 0., soft_ = 0.; vec3 base = vec3(.93, .935, .93); float inner = 0., eyes = 1e3;
   float d = 1e3;
   if (k == 0) d = arrow(p);
@@ -60,6 +61,11 @@ void main(){ if (vW.y < (vK == 10. && uPass < .5 ? -1.4 : -.012) && vK != 3. && 
   else if (k == 15) { float an = atan(p.y, p.x) + vD.x, sp = 13., f = abs(fract(an / 6.28319 * sp) - .5) * 2., n = .5 + .5 * sin(floor(an / 6.28319 * sp) * 2.4 + vD.x * 3.); d = (length(p) - mix(.27, .40 + .11 * n, f)) * .72; float in2 = (length(p) - mix(.15, .25 + .07 * n, f)) * .72; base = mix(vec3(1.25, .92, .22), vec3(1.5, 1.42, 1.15), 1. - smoothstep(-e, e, in2)); }
   else if (k == 16) { vec2 q = vec2(abs(p.x), p.y); d = min(bx(p, vec2(0., .80), vec2(.32, .215), .08), bx(p, vec2(0., .38), vec2(.225, .20), .08)); d = min(d, cap(q, vec2(.115, .07), vec2(.115, .24), .068)); d = min(d, cap(p, vec2(-.21, .46), vec2(-.34, .27), .058)); vec2 hand = vec2(.40 + .05 * sin(vD.x), .66 + .07 * cos(vD.x)); d = min(d, cap(p, vec2(.21, .46), hand, .058)); d = min(d, cap(p, vec2(0., 1.), vec2(0., 1.12), .030)); d = min(d, length(p - vec2(0., 1.13)) - .066); inner = bx(p, vec2(0., .80), vec2(.225, .118), .05); eyes = bx(q, vec2(.092, .80), vec2(.030, .058 * vD.y), .02); }
   else if (k == 17) { vec2 q = vec2(abs(p.x), p.y); d = smin(length((p - vec2(0., .25)) / vec2(1., 1.15)) - .20, cap(p, vec2(0., .3), vec2(0., .55), .12), .08); d = min(d, cap(q, vec2(.12, .065), vec2(.10, .30), .066)); d = min(d, bx(p, vec2(0., .76), vec2(.255, .20), .08)); d = min(d, bx(q, vec2(.285, .73), vec2(.055, .155), .04)); vec2 z = p - vec2(.17, .15); float g = -.62 + .22 * vD.x; z = vec2(z.x * cos(g) - z.y * sin(g), z.x * sin(g) + z.y * cos(g)); d = min(d, min(cap(z, vec2(0.), vec2(0., .24), .034), arrow((z - vec2(0., .20)) / .28) * .28)); d = min(d, cap(p, vec2(0., .95), vec2(0., 1.07), .030)); d = min(d, length(p - vec2(0., 1.08)) - .058); inner = bx(p, vec2(0., .79), vec2(.17, .095), .045); eyes = bx(q, vec2(.07, .79), vec2(.026, .048 * vD.y), .018); inner = min(inner, length((p - vec2(0., .645)) / vec2(1.4, 1.)) - .030); }
+  else if(k==18){
+    // A pearly shell. The ink outline and the nacre share one mask.
+    vec4 shell=texture(uShell,vec2(.5+p.x,.5-p.y));
+    A*=shell.a; d=-1.; white=-7.; inner=shell.r;
+  }
   else if (k == 13) { vec2 q = vec2(abs(p.x), p.y); d = min(cap(q, vec2(0., .4), vec2(.26, -.05), .05), cap(q, vec2(0., .4), vec2(0., -.3), .05)); white = -5.; }
   else if (k == 14) { float sway = vD.x * p.y * p.y; d = 1e3; for (int i = 0; i < 5; i++) { float fi = float(i) - 2.; vec2 r = vec2(fi * .05, 0.), t2 = vec2(fi * .16 + sway + vD.y * .1 * sin(fi * 3.), .98 - abs(fi) * .16); vec2 a = mix(r, t2, clamp(p.y / t2.y, 0., 1.)); float bow = fi * .06 * sin(clamp(p.y / t2.y, 0., 1.) * 3.1416); d = min(d, max(abs(p.x - a.x + bow) - .013 * (1. - p.y / t2.y * .85), p.y - t2.y)); } white = -6.; }
   cov = 1. - smoothstep(-e, e, d);
@@ -71,6 +77,16 @@ void main(){ if (vW.y < (vK == 10. && uPass < .5 ? -1.4 : -.012) && vK != 3. && 
   else if (white == -2.) { float x = p.x / .09; vec3 wood = vec3(.115, .095, .08) * (.7 + .6 * textureLod(uNoise, vec2(p.x * 1.4 + vD.x, p.y * .35), 0.).b); wood = mix(wood, vec3(.05, .07, .045), smoothstep(.42, .1, p.y + .1 * sin(p.x * 30.))); c = wood * (amb * 1.4 + uSun * vLit * (.3 + .7 * smoothstep(1., -1., x))) + uHor * .10 * smoothstep(.72, 1., abs(x)); }
   else if (white == -3.) { float w = 1. - smoothstep(-e, e, inner); vec2 q = p - vec2(-.13, .62); float hl = smoothstep(.10, .06, length(q * vec2(1., 1.35))) + .5 * smoothstep(.045, .02, abs(length(p - vec2(0., .47)) - .345)) * smoothstep(.2, .9, dot(normalize(p - vec2(0., .47)), vec2(.75, -.66))) * .35; c = mix(base * L, dark * 1.4 + base * L * hl, w); }
   else if (white == -4.) { float w = 1. - smoothstep(-e, e, d + max(.10, fw * 1.1)); c = mix(dark, vD.rgb * L * (.86 + .3 * smoothstep(.3, .0, length(p - vec2(-.14, .16)))), w); }
+  else if(white==-7.){
+    float tide=p.x*1.75+p.y-.74*sin(vD.x*1.45);
+    float r=length(p-vec2(.17,.42));
+    float vein=.5+.5*cos(146.*r+.6*sin(21.*p.x));
+    float pearl=.25+.18*sin(18.*r-.28*sin(vD.x))+.11*vein;
+    vec3 glint=mix(vD.yzw,vec3(1.,.95,.74),pearl)*L*.68
+      +vec3(.51,.54,.63)*exp(-170.*tide*tide);
+    glint+=vec3(.21,.19,.12)*smoothstep(.86,.99,vein)*smoothstep(.25,.9,r);
+    c=mix(dark,glint,inner);
+  }
   else if (white == -5.) { c = vec3(.02, .02, .02); A *= .55; }
   else { c = mix(vec3(.03, .035, .03), vec3(.16, .15, .09) * L, smoothstep(0., 1., p.y)); }
   float a = cov; c = c * a; if (k == 1) { a = max(a, soft_); } else if (k == 6 || k == 10) { c += col * soft_ * (1. - a); a += soft_ * (1. - a); }

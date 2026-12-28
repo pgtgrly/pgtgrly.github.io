@@ -91,7 +91,7 @@ main {
   padding: 0.8em 1.1em;
   min-height: 2.75em;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
   background: #ffe08a;
 }
 .moves {
@@ -137,6 +137,8 @@ main {
 }
 .deep .text {
   position: fixed;
+  /* The next section can reach the last buttons before this caption fades. */
+  z-index: 2;
   top: max(4.5rem, calc(50svh - var(--h, 20rem) / 2));
   left: clamp(1.2rem, 3.4vw, 3.4rem);
   width: min(34%, 29em);
@@ -149,7 +151,7 @@ main {
 .deep .text:not(.out) :is(a, button) {
   pointer-events: auto;
 }
-.deep .text.out :is(a, button) {
+.deep .text.out :is(a, button, .apps-nav) {
   pointer-events: none;
 }
 .deep .text::before {
@@ -382,4 +384,20 @@ html:not(.js) {
 }
 .front [data-light] {
   min-height: 44px;
+}
+/* The picture beside its title on the plain page. */
+.app h3 .shell-print {
+  display: none;
+}
+html:not(.deep) .app h3:has(.shell-print) {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+}
+html:not(.deep) .app h3 .shell-print {
+  display: block;
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  transform: rotate(-7deg);
 }
