@@ -843,6 +843,16 @@ html:not(.lit, .developing) .live {
   --aside-gap: 0;
   margin-block-end: 0.31rem;
 }
+/* On a folded phone the row can use the margins of the label. */
+@media (max-width: 310px) {
+  .apps > .apps-nav {
+    margin-inline: calc(50% - 48vw);
+    justify-content: center;
+  }
+  .apps .apps-nav button {
+    width: 44px;
+  }
+}
 @media print {
   .front {
     color: #152721;

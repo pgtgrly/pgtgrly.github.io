@@ -2,7 +2,7 @@
 // Raised faces on metal sorts. A single tray holds every character needed by the case and composing stick.
 import words, { list, spelling } from './words.js';
 import { draw as mark } from './marks.js';
-import { paper, wash, place, shadow, oval } from './paintbox.js';
+import { paper, wash, place, shadow, oval, brush, TAU } from './paintbox.js';
 import { screw, block, scratch, rod, nickel, black, NIGHT } from './iron.js';
 import { setType, sun } from './poster.js';
 
@@ -121,10 +121,20 @@ function base(c) {
   scratch(c, 9, 13, 310, 297, 1518, 65);
   for (const x of [29, 307]) for (const y of [27, 290]) screw(c, x, y, 8.73, (x + y) * 0.27, nickel);
 }
+const unsigned = list.filter((entry) => !entry.mark);
 // A rosette fills the blank plate if a printer has yet to cut a mark.
-function rosette(c, colour) {
+function rosette(c, colour, app) {
   for (const r of [92, 97, 107]) oval(c, 168, 153, r, r, null, 0, colour, r === 97 ? 1.8 : 4.1);
-  sun(c, 168, 153, 81, colour);
+  const leaves = [0, 4, 7, 11][Math.max(0, unsigned.indexOf(app)) % 4];
+  if (!leaves) return sun(c, 168, 153, 81, colour);
+  for (let k = 0; k < leaves; k++) {
+    place(c, 168, 153, (k * TAU) / leaves, 1, () => {
+      brush(c, 'M0 -12C-9 -35 -30 -44 0 -83C30 -44 9 -35 0 -12Z', colour);
+      oval(c, 0, -54, 3.9, 13, '#f8dc9c');
+    });
+  }
+  oval(c, 168, 153, 13, 13, colour);
+  oval(c, 168, 153, 7, 7, '#f8dc9c');
 }
 const EDGE = 336,
   SHARP = 1.25;
@@ -140,12 +150,14 @@ export function blockFace() {
   function cast(app) {
     if (shown === app) return;
     shown = app;
+    // A fresh round slug takes the cabinet's own rosette.
+    const shape = app?.mark ? app : null;
     c.clearRect(0, 0, 336, 336);
     c.drawImage(plate, 0, 0, 336, 336);
     c.save();
     shadow(c, 11, 6, 13, '#120f09d9');
     c.fillStyle = '#090d0b';
-    mark(c, app, 168, 163, 287);
+    mark(c, shape, 168, 163, 287);
     c.restore();
     const bevel = [
       '#0e1110',
@@ -161,7 +173,7 @@ export function blockFace() {
     ];
     for (let j = 0; j < bevel.length; j++) {
       c.fillStyle = bevel[j];
-      mark(c, app, 168, 166 - j * 1.3, 287);
+      mark(c, shape, 168, 166 - j * 1.3, 287);
     }
     c.fillStyle = wash(
       c,
@@ -176,12 +188,12 @@ export function blockFace() {
       '#f8e4ae',
       '#d4c39d',
     );
-    mark(c, app, 168, 153, 287);
-    if (!app?.mark) rosette(c, '#864726');
+    mark(c, shape, 168, 153, 287);
+    if (!app?.mark) rosette(c, '#864726', app);
     const [bright, deep] = proofing[app?.motion] ?? ['#c94716', '#773211'];
     ink.clearRect(0, 0, 336, 336);
     ink.fillStyle = wash(ink, 74, 32, 198, 284, bright, deep, bright, deep);
-    mark(ink, app, 168, 153, 287);
+    mark(ink, shape, 168, 153, 287);
     if (app?.mark) {
       // A narrow chamfer of bare metal survives around each raised edge.
       ink.save();
@@ -192,7 +204,7 @@ export function blockFace() {
       ink.lineWidth = 2.5;
       ink.stroke(new Path2D(app.mark));
       ink.restore();
-    } else rosette(ink, '#ffe9af');
+    } else rosette(ink, '#ffe9af', app);
     ink.save();
     ink.globalCompositeOperation = 'source-atop';
     ink.drawImage(scratches, 0, 0, EDGE, EDGE);
