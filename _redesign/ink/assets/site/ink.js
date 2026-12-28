@@ -34,7 +34,14 @@ export async function start(fonts) {
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
   const memory = navigator.deviceMemory ?? 8;
-  const base = soft || memory <= 2 ? 2 : memory <= 4 || matchMedia('(pointer:coarse)').matches ? 1 : 0;
+  const light = root.hasAttribute('data-low-power') || (soft && !pinned);
+  const base = light
+    ? CAPS.length - 1
+    : soft || memory <= 2
+      ? 2
+      : memory <= 4 || matchMedia('(pointer:coarse)').matches
+        ? 1
+        : 0;
   w.setQuick(query.has('quick') || base > 1);
   let level = base,
     blasts = 0,
@@ -90,7 +97,7 @@ export async function start(fonts) {
       };
       // Keep both sheets in the wash and two neighbours, independent
       // of how many colours of ink have been mixed.
-      if (cache.size >= 4)
+      if (cache.size >= (light ? 3 : 4))
         for (const old of cache.values()) {
           if (old === slots.A || old === slots.B) continue;
           cache.delete(old.key);
@@ -145,22 +152,13 @@ export async function start(fonts) {
       return clamp(i + Math.max(0, y - from) / Math.max(1, st[i + 1] - from), 0, N - 1);
     };
   let stopsNow = [0];
-  const fit = () => {
-    const cw = cv.clientWidth,
-      ch = cv.clientHeight;
-    if (!cw || !ch) return false;
+  // Set the type and the reading position before requesting new GPU storage.
+  const fitPaper = (cw, ch) => {
     page.W = cw;
     page.H = ch;
     VH = innerHeight;
     page.tall = cw / ch < 0.95;
     root.classList.toggle('tall', page.tall);
-    const k = Math.min(Math.min(devicePixelRatio || 1, 2.5), Math.sqrt(CAPS[level] / (cw * ch)));
-    w.setQuick(query.has('quick') || level > 1);
-    w.size(cw, ch, k);
-    root.classList.toggle('coarse', k < 0.85);
-    slots = { A: null, B: null };
-    for (const old of cache.values()) forget(old);
-    cache.clear();
     if (!band) {
       page.column = page.tall ? cw < 350 || VH < 728 : cw < 950 || VH < 768;
       root.classList.toggle('column', page.column);
@@ -168,9 +166,28 @@ export async function start(fonts) {
       paper.layout(page.column);
       stopsNow = stops();
       paper.update(stopsNow);
+    }
+  };
+  const fitWater = () => {
+    const { W: cw, H: ch } = page;
+    const k = Math.min(devicePixelRatio || 1, 2.5, Math.sqrt(CAPS[level] / (cw * ch)));
+    w.setQuick(query.has('quick') || level > 1);
+    w.size(cw, ch, k);
+    root.classList.toggle('coarse', k < 0.85);
+    slots = { A: null, B: null };
+    for (const old of cache.values()) forget(old);
+    cache.clear();
+    if (!band) {
       here.now = null;
       if (flight) land();
     }
+  };
+  const fit = () => {
+    const cw = cv.clientWidth,
+      ch = cv.clientHeight;
+    if (!cw || !ch) return false;
+    fitPaper(cw, ch);
+    fitWater();
     return true;
   };
   const protect = () =>
@@ -261,7 +278,7 @@ export async function start(fonts) {
       here(flight ? (flight.blast || k > 0.55 ? flight.to : -1) : Math.round(pos));
       w.gain = flight?.blast ? 1 + 0.55 * Math.exp(-flight.t * 7) : 1;
     } else {
-      if (Math.abs(want - pos) > 1.3 && pin === null) {
+      if (!page.still && Math.abs(want - pos) > 1.3 && pin === null) {
         const f = Math.round(pos),
           to = Math.round(want);
         put('A', spec(f));
@@ -430,7 +447,7 @@ export async function start(fonts) {
     if (!busy() || turn) return;
     const gap = Math.max(0, now - was);
     was = now;
-    if (gap < 1500 || soft) {
+    if (!page.still && (gap < 1500 || soft)) {
       if (gap > 34) slow += gap > 400 ? 9 : gap > 90 ? 3 : 1;
       else slow = Math.max(0, slow - 0.35);
     }
@@ -450,7 +467,7 @@ export async function start(fonts) {
       raf = requestAnimationFrame(loop);
     },
     wake = () => {
-      if (page.still) dirty = 14;
+      if (page.still) dirty = light ? 2 : 4;
       next();
     };
   document.addEventListener('visibilitychange', () => {
@@ -463,29 +480,20 @@ export async function start(fonts) {
       was = performance.now();
       next();
     }).observe(cv);
-  let turn;
-  if (!band && !pinned)
-    addEventListener('resize', () => {
-      if (cv.clientWidth === page.W) {
-        if (turn) {
-          turn = null;
-          next();
-        }
-        return;
-      }
-      turn ??= {
-        at: here.now >= 0 && here.now != null ? here.now : Math.round(pos),
-        control: readingApp(false) ?? document.activeElement,
-      };
-    });
-  // ResizeObserver already runs immediately before paint. Carry the
-  // existing sheet through in that frame, including its paper caption.
-  new ResizeObserver(() => {
-    const reading = turn;
-    turn = null;
-    const a = page.W,
-      b = page.H;
-    if (cv.clientWidth === a && Math.abs(cv.clientHeight - b) < 2) {
+  let turn = 0;
+  const paintTurn = () => {
+    turn = 0;
+    fitWater();
+    advance(0.001);
+    draw(0.001);
+    next();
+  };
+  const resize = () => {
+    const cw = cv.clientWidth,
+      ch = cv.clientHeight;
+    if (!cw || !ch || !page.W) return;
+    if (cw === page.W && Math.abs(ch - page.H) < 2) {
+      if (VH === innerHeight) return;
       VH = innerHeight;
       if (!band) {
         if (page.column) paper.layout(true);
@@ -494,20 +502,23 @@ export async function start(fonts) {
       }
       return;
     }
-    if (fit()) {
-      if (!band && !pinned) {
-        pos = reading?.at ?? Math.round(pos);
-        go(pos, reading?.control ?? readingApp(false) ?? document.activeElement);
-        if (page.column) paper.lift();
-      }
-      advance(0.001);
-      draw(0.001);
-      next();
-    }
-  }).observe(cv);
+    const i = here.now >= 0 && here.now != null ? here.now : Math.round(pos);
+    fitPaper(cw, ch);
+    if (band || pinned) return paintTurn();
+    // Browser chrome changes only the height. A turn changes the whole
+    // sheet. Keep its caption and selected control in place as it turns.
+    pos = i;
+    here(i);
+    go(i, readingApp(false) ?? document.activeElement);
+    if (page.column) paper.lift();
+    if (!turn) turn = requestAnimationFrame(paintTurn);
+  };
+  if (!band && !pinned) addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(cv);
   cv.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(turn);
     raf = 1;
     root.classList.remove('js', 'lit');
   });
@@ -515,7 +526,11 @@ export async function start(fonts) {
     'scroll',
     () => {
       if (page.column) paper.lift();
-      wake();
+      if (page.still) {
+        if (here.now === Math.round(scrollU())) return;
+        dirty = 1;
+        next();
+      } else wake();
     },
     { passive: true },
   );
@@ -578,7 +593,7 @@ export async function start(fonts) {
     advance(0.016);
     draw(0.016);
     if (page.still) {
-      dirty = 3;
+      dirty = light ? 0 : 1;
     }
     was = performance.now();
     next();
