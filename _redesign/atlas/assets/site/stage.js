@@ -6,7 +6,7 @@ import { HEIGHT, PRINT, PAPER } from './atlas/print.js';
 import { LINE_V, LINE_F } from './atlas/pen.js';
 import { CALM_V, CALM_F } from './atlas/calm.js';
 import { stamps, letterSoft, STAMP_V, STAMP_F } from './atlas/stamps.js';
-import { tiles as LETTERS } from './words.js';
+import { tiles as LETTERS } from './speller.js';
 
 export const root = document.documentElement,
   $ = (s) => document.querySelector(s),

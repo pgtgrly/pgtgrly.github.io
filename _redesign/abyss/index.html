@@ -31,8 +31,8 @@ layout: null
     <p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> {% if game %}<button type="button" class="moves" data-blow>Set the mine off</button>{% endif %}</p>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}<br><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured class="go moves"><button type="button" data-take="first">Take {{ game_now }} now</button> <button type="button" data-take="whole">Wait for {{ game_later }}</button></p>
-      <p data-featured class="news moves" role="status"></p>{% endif %}
+      <p data-speller class="go moves"><button type="button" data-take="first">Take {{ spell_now }} now</button> <button type="button" data-take="whole">Wait for {{ spell_later }}</button></p>
+      <p data-speller class="news moves" role="status"></p>{% endif %}
   </div></section>
   <section class="stop talks" aria-labelledby="h-t"><div class="words seen">
     <h2 id="h-t" class="big">Talks</h2>

@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { output, rhythm } from './sound/page.js';
 // Everything you hear is made here, and only after you ask for it. Nothing is ever sudden or loud.
 let A,
   out,
@@ -77,9 +78,13 @@ const box = (t) =>
     tone(s, f, 1.2, 0.07, 'sine', 0.003, -0.2);
     tone(s, f * 3.01, 0.5, 0.018, 'sine', 0.002, -0.2);
   });
+const clock = rhythm(4000, () => {
+  for (let i = 0; i < 4; i++)
+    hiss(A.currentTime + 0.05 + i, 0.025, 'bandpass', i % 2 ? 2300 : 2900, 9, 0.045, 0.001, -0.5);
+});
 export function toggle() {
   if (!A) {
-    A = new (window.AudioContext || window.webkitAudioContext)();
+    A = output();
     noise = A.createBuffer(1, A.sampleRate * 2, A.sampleRate);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -110,15 +115,10 @@ export function toggle() {
     hg.gain.value = 0.006;
     h.connect(hg).connect(out);
     h.start();
-    setInterval(() => {
-      if (on && !document.hidden)
-        for (let i = 0; i < 4; i++)
-          hiss(A.currentTime + 0.05 + i, 0.025, 'bandpass', i % 2 ? 2300 : 2900, 9, 0.045, 0.001, -0.5);
-    }, 4000);
-    document.addEventListener('visibilitychange', () => (document.hidden ? A.suspend() : on && A.resume()));
   }
   on = !on;
-  A.resume();
+  clock(on);
+  if (on && !document.hidden) A.resume();
   out.gain.setTargetAtTime(on ? 0.9 : 0, A.currentTime, 0.15);
   return on;
 }

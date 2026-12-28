@@ -2,7 +2,7 @@
 // The mine: bubbles, the fuse and what comes after it, which is never the same twice running.
 import { state } from './state.js';
 import { TAU } from './kit/shape.js';
-import { mixed, read, tiles } from './words.js';
+import { mixed, read, tiles } from './speller.js';
 import { add, sub } from './abyss.js';
 import { R, T, shock } from './stage.js';
 import { sound } from './scene.js';

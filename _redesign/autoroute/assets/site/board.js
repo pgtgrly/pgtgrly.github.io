@@ -3,7 +3,7 @@
 import { rng, clamp } from './kit/shape.js';
 import { Router } from './route.js';
 import { write } from './kit/strokes.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 
 /* where the camera stops: the middle of the view, how much of the board it must show, how far it leans */
 export const STOPS = {

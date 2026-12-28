@@ -8,7 +8,7 @@ import { Circuit } from './route.js';
 import { U } from './shade.js';
 import { clamp, rng } from './kit/shape.js';
 import { tune } from './signal.js';
-import { after } from './words.js';
+import { after } from './speller.js';
 import { $, root, pin, calm, held, stops, LAST, blocks, mend, K } from './main.js';
 
 state.still = held || calm.matches;
@@ -131,7 +131,7 @@ export function size() {
   const L = w / h > 1.02 ? 'wide' : 'tall';
   const shop = STOPS[L][2];
   const projected = Math.min(w / shop.w, h / shop.h) * (L === 'wide' ? 0.091 : 0.101);
-  root.style.setProperty('--hit', Math.ceil(46.6 / projected) + 'px');
+  root.style.setProperty('--hit', Math.ceil(49 / projected) + 'px');
   root.style.setProperty('--copy', Math.ceil(14.1 / projected) + 'px');
   root.style.setProperty('--span', span() + 'px');
   if (L !== layout) {

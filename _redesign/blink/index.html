@@ -31,7 +31,7 @@ layout: null
     <div class="say"><p class="big"><span>{{ t.studio.line | join: " " }}</span></p><p><span>{{ t.studio.about }} <span class="cast">{{ cast_line }}</span></span></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><span><a href="{{ game.link }}">{{ game.name }}</a></span></h3>
       <p class="after"><span><em>{{ game_line }}</em> {{ game.when }}.</span></p></div>{% endfor %}{% include apps-end.html %}
-      <p><span><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" data-boom data-featured>Let it go off</button></span></p>{% endif %}</div>
+      <p><span><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a> <button type="button" data-boom data-speller>Let it go off</button></span></p>{% endif %}</div>
   </div></section>
   <section class="part writing" id="writing" aria-labelledby="h3"><div class="plot">
     <h2 class="torn" id="h3" data-tear="WRITING">Writing</h2>

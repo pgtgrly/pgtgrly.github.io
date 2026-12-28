@@ -3,7 +3,7 @@
 import { state } from './state.js';
 import { HUES } from './board.js';
 import { U } from './shade.js';
-import { after } from './words.js';
+import { after } from './speller.js';
 import { r, B, S, E, ptr, cam } from './stage.js';
 import { say, ODD, reads, modules } from './modules.js';
 import { jump } from './scene.js';

@@ -2,7 +2,7 @@
 // The studio’s corner: mending a cut track, too much current, and the little screens with the apps.
 import { state } from './state.js';
 import { clamp } from './kit/shape.js';
-import { before, after } from './words.js';
+import { before, after } from './speller.js';
 import { said, mend, tidy, plug } from './main.js';
 import { r, B, S, rest, live } from './stage.js';
 import { jump } from './scene.js';

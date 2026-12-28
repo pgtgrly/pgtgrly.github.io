@@ -11,7 +11,7 @@ import { bang } from './bang.js';
 import { go, listen } from './hands.js';
 import { apps } from './apps.js';
 import { tune } from './signal.js';
-import { after } from './words.js';
+import { after } from './speller.js';
 import { warm } from './kit/warm.js';
 import { step } from './step.js';
 
@@ -98,12 +98,25 @@ export const heat = () => {
     v.set(x0 + a + w / 2, z0 + b + h / 2, w / 2 + 1.2, h / 2 + 0.7);
   }
 };
+// Reuse the hum generator, but leave no live effects on the silent board.
+let hum;
 $('.sound')?.addEventListener('click', async (e) => {
   const b = e.currentTarget,
     q = b.getAttribute('aria-pressed') !== 'true';
   b.setAttribute('aria-pressed', q);
-  if (q) state.sound ||= (await import('./sound.js')).make();
-  state.sound?.on(q);
+  if (!q) {
+    state.sound?.on(false);
+    state.sound = null;
+    return;
+  }
+  try {
+    const { make } = await import('./sound.js');
+    if (b.getAttribute('aria-pressed') !== 'true') return;
+    state.sound = hum ??= make();
+    state.sound.on(true);
+  } catch {
+    b.setAttribute('aria-pressed', 'false');
+  }
 });
 const draw = () => {
     S.render();

@@ -2,7 +2,7 @@
 // The deep sea, with your pointer for a lamp. Where everything is, what it wants, and what it does when the light finds it.
 
 import { painted } from './surface.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 export {
   FIRST,
   WHOLE,

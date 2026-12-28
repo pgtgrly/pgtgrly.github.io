@@ -6,7 +6,7 @@ import { write } from './kit/strokes.js';
 import * as crew from './crew.js';
 import * as flesh from './flesh.js';
 import { vista } from './vista.js';
-import words, { tiles } from './words.js';
+import words, { tiles } from './speller.js';
 import { FIRST, FEW, still, PI, add, ro, alongX, alongY, qv } from './abyss.js';
 import { VH, tall, hw, R, herd, T, cam, mouse } from './stage.js';
 import { near, light } from './moves.js';

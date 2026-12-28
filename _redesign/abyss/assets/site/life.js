@@ -2,7 +2,7 @@
 // How the animals move and what their skins do. Each one is folded out of a flat sheet by the graphics card, many times a second.
 import { HEAD, LIT } from './deep.js';
 import { sheets } from './flesh.js';
-import { tiles } from './words.js';
+import { tiles } from './speller.js';
 
 const MANY = Math.max(1, tiles.length); // letters, side by side in one picture
 

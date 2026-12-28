@@ -447,8 +447,16 @@ press('[data-take]', (b) => {
 press('[data-call]', () =>
   flash(proj(lamp.aim).map((v, i) => (i ? cam[1] + ((v * 2 - 1) * VH) / 2 : cam[0] + (v * 2 - 1) * hw))),
 );
+let desk;
 press('[data-sound]', (b) => {
-  sound = sound ? (sound.stop(), null) : noises();
+  if (sound) {
+    clearTimeout(chime);
+    sound.stop();
+    sound = null;
+  } else {
+    sound = desk ??= noises();
+    sound.start();
+  }
   b.setAttribute('aria-pressed', !!sound);
   b.textContent = sound ? 'Sound off' : 'Sound on';
 });

@@ -8,7 +8,7 @@ import { rng, TAU } from './kit/shape.js';
 import { U, LAMPS, NETS, ROOM, skin, board, glass, copperMesh, printMesh, oled, silicon } from './shade.js';
 import { MAKE, chip, package_, lid, screen, studio, tileBody, plate, socket, blob, fibre } from './parts.js';
 import { copper, print } from './board.js';
-import { before, tiles } from './words.js';
+import { before, tiles } from './speller.js';
 
 const C = new T.Color(),
   M4 = new T.Matrix4(),
