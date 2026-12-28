@@ -1,10 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The featured app's word on clay tiles. The first letters lie there; the others are under the sand until somebody digs them out.
+// A word stamped on clay tiles. Extra letters lie under the sand until somebody digs them out.
 import * as T from '../kit/three.min.js';
 import { TAU, clamp, smooth } from '../kit/shape.js';
 import { at, box, drawn, mesh } from '../kit/geo.js';
 import { font } from '../faces.js';
-import { tiles } from '../words.js';
+import { tiles } from '../speller.js';
 
 const GAP = 1.13, // from one tile to the next, in tiles
   LEAN = [0.03, -0.04, 0.02, -0.02, 0.035];

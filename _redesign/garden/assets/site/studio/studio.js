@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The studio's part of the garden: the stone, the picture in leaves of the app that is being shown, and the letters of the featured one.
+// The studio's part of the garden: the stone, the picture in leaves of the app that is being shown, and the tiles of the word game.
 import { apps } from '../apps.js';
-import { before, guest } from '../words.js';
+import { speller, before, guest } from '../speller.js';
 import { Fizz } from './fizz.js';
 import { Leaves } from './leaves.js';
 import { Letters } from './letters.js';
@@ -31,7 +31,7 @@ export class Studio {
       k = Math.max(0.01, Math.min(wide * 0.155, d * 0.28));
     stone.put(x - wide / 2 + k * 1.3, z - d / 2 + k * (w.tall ? 1.8 : 2.4), k);
     leaves.put(x + wide / 2 - size * 0.56, z + (w.tall ? 0 : d * 0.06), size);
-    this.first = !apps.app || (apps.at === 0 && !!before);
+    this.first = !apps.app || (apps.app === speller && !!before);
     stone.show(apps.app, this.first);
     letters.away = +!this.first;
     leaves.show(apps.app);
@@ -62,7 +62,7 @@ export class Studio {
   /* another app */
   change(app) {
     const { w, leaves, letters, fizz } = this,
-      first = !app || (app === apps.list[0] && !!before);
+      first = !app || (app === speller && !!before);
     this.first = first;
     this.ring = 0;
     this.stone.show(app, first);
