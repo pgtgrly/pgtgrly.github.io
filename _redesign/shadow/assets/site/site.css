@@ -592,3 +592,15 @@ html:not(.lit) .app .leather {
 html:not(.lit):not(.flat) .theatre [data-sound] {
   display: none;
 }
+
+/* The app's larger puppet can be beyond the edge on short screens. */
+@media (max-aspect-ratio: 1) and (max-height: 38rem) {
+  .app .leather {
+    display: block;
+    float: right;
+    width: min(22%, 5rem);
+    height: auto;
+    margin: 0.1rem 0 0.3rem 0.55rem;
+    pointer-events: none;
+  }
+}
