@@ -8,7 +8,6 @@ layout: null
 <head>
 {% include site-head.html %}
 {% include person.html %}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="home">
 <a class="skip" href="#job">Skip to the words</a>
@@ -44,7 +43,7 @@ layout: null
 <p class="aside look">The show starts while it is still light.</p></div></div>
 {% if game %}<div class="stop place" data-stop="apps"><div class="sheet">{% include apps-start.html %}
 {%- for game in apps %}{% include app.html %}
-<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }} {{ game.text }}</p><p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>
+<div class="app">{% include postage.html %}<h3>{{ game.name }}</h3><p>{{ game_line }} {{ game.text }}</p><p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>
 {%- endfor %}
 {% include apps-end.html %}
 {% if spell_now %}<p class="go" data-speller><button type="button" data-fuse>Play with the bomb</button><span class="vh" role="status" data-says></span></p>{% endif %}
