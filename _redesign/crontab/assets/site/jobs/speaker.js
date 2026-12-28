@@ -2,7 +2,8 @@
 // The talk: a speaker, a screen, and four heads who nod and clap.
 import { rooms } from '../clock/rooms.js';
 import { prop, pt } from './props.js';
-import { join, at, box, can, ball, drawn, mesh } from '../kit/geo.js';
+import { printed } from '../kit/press.js';
+import { join, at, box, can, ball, mesh } from '../kit/geo.js';
 import { TAU } from '../kit/shape.js';
 import * as T from '../kit/three.min.js';
 import { doll } from '../parts/dolls.js';
@@ -20,7 +21,7 @@ function speaker() {
       pt(at(ball(0.035, 10, 8), 0.25, 1.09, -0.63), '#222', 0.4, 0.3),
     ]),
   );
-  const board = drawn(256, 160, (x) => {
+  const board = printed(256, 160, (x) => {
     x.fillStyle = '#f7f2e6';
     x.fillRect(0, 0, 256, 160);
     x.strokeStyle = '#14233a';

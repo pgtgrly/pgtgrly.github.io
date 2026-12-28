@@ -2,8 +2,10 @@
 // Enamel: dials with their figures, plates that hang in a hall for years, and the blued hands that go over them.
 import * as T from '../kit/three.min.js';
 import { TAU, rng } from '../kit/shape.js';
-import { drawn } from '../kit/geo.js';
+import { printed } from '../kit/press.js';
 import { write, ink } from '../kit/strokes.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 export const enamel = (map, o = {}) =>
   new T.MeshPhysicalMaterial({
@@ -33,7 +35,8 @@ export const small = (x, s, cx, cy, h, { width = h * 0.16, wide = 1, color = NAV
   return t.box.w * h * wide;
 };
 export function dialFace({ n, first = 0, label, every = 1, name, minor = 0, size = 1024 }) {
-  return drawn(size, size, (x, W) => {
+  if (lowPower) size = Math.min(640, size);
+  return printed(size, size, (x, W) => {
     const c = W / 2,
       R = c * 0.985,
       g = x.createRadialGradient(c * 0.8, c * 0.7, c * 0.1, c, c, c);
@@ -135,8 +138,9 @@ export const pillow = (w, h, d = 0.022) => {
   return g;
 };
 export function kiln(w, h, seed, { size = 512, line = '#1c4b6e', chips = 5 } = {}) {
-  const r = rng(seed);
-  return drawn(size, Math.round((size * h) / w), (c, W, H) => {
+  if (lowPower) size = Math.min(384, size);
+  return printed(size, Math.round((size * h) / w), (c, W, H) => {
+    const r = rng(seed);
     const k = W / w;
     c.fillStyle = '#f8f1df';
     c.fillRect(0, 0, W, H);

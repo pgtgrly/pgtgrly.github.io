@@ -12,7 +12,7 @@ import { rooms } from './rooms.js';
 import { play, playAt } from './sound.js';
 import { step } from './step.js';
 import { clock, hm, tell } from './time.js';
-import { go, place } from './tour.js';
+import { go, place, stand } from './tour.js';
 import { cam } from './workshop.js';
 
 const ray = new T.Raycaster();
@@ -104,8 +104,7 @@ export function listen() {
     const leaf = e.target.closest?.('.leaf');
     if (k < 1 || !leaf || !e.target.matches(':focus-visible')) return;
     const { top } = e.target.getBoundingClientRect();
-    if (Math.abs(place() - k) > 0.3 || top < 60 || top > innerHeight - 90)
-      go(k, e.target.offsetTop > innerHeight * 0.3 ? 1e4 : 0);
+    if (Math.abs(place() - k) > 0.3 || top < 60 || top > innerHeight - 90) stand(k, e.target);
   });
   for (const a of $$('[data-rope], a[href="#top"], .skip'))
     a.addEventListener('click', (e) => {

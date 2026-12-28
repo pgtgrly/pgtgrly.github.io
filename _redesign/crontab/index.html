@@ -34,7 +34,7 @@ layout: null
         <path fill="#fff7db" fill-rule="evenodd" transform="translate(12 12)"/>
       </svg>
       <h2 id="h2">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    {% if game %}<div class="leaf">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="leaf">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include maker.html %}<h3>{{ game.name }}</h3>
       <p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p>
       <p><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
       <p data-speller class="due aside look" data-due="late">It has never once been on time.</p></div>{% endif %}

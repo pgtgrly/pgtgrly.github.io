@@ -3,7 +3,8 @@
 // A game without letters has no rack, and one without a penguin has none of him.
 import * as T from '../kit/three.min.js';
 import { TAU, clamp, mix, smooth } from '../kit/shape.js';
-import { V, at, ball, box, can, join, mesh, drawn } from '../kit/geo.js';
+import { printed } from '../kit/press.js';
+import { V, at, ball, box, can, join, mesh } from '../kit/geo.js';
 import { before, guest, tiles as letters } from '../speller.js';
 import { penguin } from '../parts/dolls.js';
 import { small } from '../parts/enamel.js';
@@ -45,7 +46,7 @@ if (letters.length)
     ),
   );
 const face = (letter, paper) =>
-  drawn(phone ? 128 : 256, phone ? 128 : 256, (x, W) => {
+  printed(phone ? 128 : 256, phone ? 128 : 256, (x, W) => {
     x.fillStyle = paper;
     x.fillRect(0, 0, W, W);
     small(x, letter, W / 2, W * 0.515, W * 0.56, { width: W * 0.117, color: '#17305f' });

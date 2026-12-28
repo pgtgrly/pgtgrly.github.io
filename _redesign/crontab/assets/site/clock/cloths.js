@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painted backs of the rooms. The studio’s are with its other scenery, in jobs/signs.js.
 import { TAU, rng } from '../kit/shape.js';
-import { drawn } from '../kit/geo.js';
+import { printed } from '../kit/press.js';
 
 export const WALLS = [
   ['#e0a43a', '#c07f22'],
@@ -98,7 +98,7 @@ const PAINTERS = [tools, null, curtain, study, clouds];
 export function cloth(i, w, h) {
   const paint = PAINTERS[i];
   if (!paint) return null;
-  return drawn(512, Math.round(h < 2.2 ? 430 : (512 * h) / w), (c, W, H) => {
+  return printed(512, Math.round(h < 2.2 ? 430 : (512 * h) / w), (c, W, H) => {
     const g = c.createLinearGradient(0, 0, 0, H);
     WALLS[i].forEach((colour, n) => g.addColorStop(n, colour));
     c.fillStyle = g;
