@@ -7,13 +7,13 @@ const HALF = `${WHERE} uniform vec4 focus; uniform vec2 size;
 vec3 behind(){ vec2 u=vec2(at.x,(at.y-1.)*size.y/size.x); vec3 far=vec3(.0060,.0038,.0026); for(int i=0;i<7;i++){ float f=float(i); vec2 o=vec2(fract(f*.618+.07),-fract(f*.381+.05)*.42); float r=.035+.03*fract(f*.77); float d=length(u-o); far+=mix(vec3(1.,.42,.12),vec3(.45,.6,.9),step(.8,fract(f*.29)))*.05*smoothstep(r,r*.9,d)*(.55+.45*smoothstep(r*.6,r,d)); } return far; }
 void main(){ vec4 s=vec4(0.); float near=1e9; for(int i=0;i<4;i++){ vec4 c=textureLod(t,at+dot1*(vec2(i&1,i>>1)-.5),0.); c=c.a<.01?vec4(behind(),120.):vec4(min(c.rgb,vec3(40.)),c.a); float w=1./(1.+max(c.r,max(c.g,c.b))*.15); s+=vec4(c.rgb*w,w); near=min(near,c.a); }
   float c=clamp((near-focus.x)/near*focus.y,-focus.z,focus.w); colour=vec4(s.rgb/s.w,c); }`;
-const BLUR = `${WHERE} uniform float most;
+const blur = (count) => `${WHERE} uniform float most;
 void main(){ vec4 mid=textureLod(t,at,0.); vec3 sum=mid.rgb; float w=1.; float own=abs(mid.a), step1=log2(max(1.,most*.22));
-  const float G=2.39996323;   for(int i=1;i<44;i++){ float r=sqrt(float(i)/43.)*most; float a=float(i)*G; vec4 s=textureLod(t,at+vec2(cos(a),sin(a))*r*dot1,step1); float c=s.a>0.?min(abs(s.a),own+1.5*step(s.a,mid.a+1.)):abs(s.a); float k=smoothstep(r-1.,r+1.,c); sum+=s.rgb*k; w+=k; }
+  const float G=2.39996323;   for(int i=1;i<${count};i++){ float r=sqrt(float(i)/${count - 1}.)*most; float a=float(i)*G; vec4 s=textureLod(t,at+vec2(cos(a),sin(a))*r*dot1,step1); float c=s.a>0.?min(abs(s.a),own+1.5*step(s.a,mid.a+1.)):abs(s.a); float k=smoothstep(r-1.,r+1.,c); sum+=s.rgb*k; w+=k; }
   colour=vec4(sum/w,own); }`;
 // the gaps between those few looks, filled in
-const FILL = `${WHERE}
-void main(){ vec4 mid=textureLod(t,at,0.); vec3 sum=mid.rgb; float w=1.; float r=mid.a*.24; if(r>.4) for(int i=1;i<14;i++){ float a=float(i)*2.39996323; vec4 s=textureLod(t,at+vec2(cos(a),sin(a))*r*sqrt(float(i)/13.)*dot1,0.); float k=clamp(s.a/mid.a*1.6-.6,0.,1.); sum+=s.rgb*k; w+=k; } colour=vec4(sum/w,mid.a); }`;
+const fill = (count) => `${WHERE}
+void main(){ vec4 mid=textureLod(t,at,0.); vec3 sum=mid.rgb; float w=1.; float r=mid.a*.24; if(r>.4) for(int i=1;i<${count};i++){ float a=float(i)*2.39996323; vec4 s=textureLod(t,at+vec2(cos(a),sin(a))*r*sqrt(float(i)/${count - 1}.)*dot1,0.); float k=clamp(s.a/mid.a*1.6-.6,0.,1.); sum+=s.rgb*k; w+=k; } colour=vec4(sum/w,mid.a); }`;
 const DOWN = `${WHERE} uniform float first;
 void main(){ vec3 s=vec3(0.); float w=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec3 c=textureLod(t,at+vec2(x,y)*dot1*1.4,0.).rgb; if(first>.5) c=max(c-vec3(.85),0.)*.8+c*.03; float k=(x==0?2.:1.)*(y==0?2.:1.); s+=c*k; w+=k; } colour=vec4(s/w,1.); }`;
 const UP = `${WHERE} uniform sampler2D wide; uniform float k;
@@ -32,8 +32,8 @@ export function lens(g) {
   const { gl } = g;
   const p = {
     half: g.program('half', HALF),
-    blur: g.program('blur', BLUR),
-    fill: g.program('fill', FILL),
+    blur: g.program('blur', blur(g.basic ? 19 : 44)),
+    fill: g.program('fill', fill(g.basic ? 7 : 14)),
     down: g.program('down', DOWN),
     up: g.program('up', UP),
     film: g.program('film', FILM),

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 import { linked } from './linking.js';
+import { lowPower } from './surface.js';
 // A small helper for drawing with the graphics card: programs, textures and the pictures it draws into.
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube;
@@ -70,13 +71,6 @@ function texture(gl, w, h, format, { levels = 1, wrap = 0, near = false } = {}) 
 // something to draw into. With `samples` its edges are smooth, and settle() moves the result into its texture; with `depth` near things hide far ones
 function target(gl, w, h, { format = 0, levels = 1, samples = 0, second = null, depth = false } = {}) {
   format ||= gl.RGBA16F;
-  const most = Math.min(
-    samples,
-    ...[format, ...(second ? [second] : [])].map(
-      (f) => gl.getInternalformatParameter(gl.RENDERBUFFER, f, gl.SAMPLES)?.[0] ?? 0,
-    ),
-  );
-  samples = most > 1 ? most : 0;
   const formats = second ? [format, second] : [format];
   const pictures = formats.map((f) => texture(gl, w, h, f, { levels }));
   const t = pictures[0];
@@ -139,16 +133,18 @@ export function gpu(canvas, keep) {
     antialias: false,
     alpha: false,
     depth: false,
-    powerPreference: 'high-performance',
+    powerPreference: lowPower ? 'low-power' : 'high-performance',
     preserveDrawingBuffer: keep,
   });
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null; // the page then stays a sheet of words
   gl.disable(gl.DITHER);
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const basic =
-    /swiftshader|llvmpipe|software|basic render/i.test(
+    lowPower ||
+    (/swiftshader|llvmpipe|software|basic render/i.test(
       gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
-    ) && !new URLSearchParams(location.search).has('still');
+    ) &&
+      !new URLSearchParams(location.search).has('still'));
 
   const into = (it) => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, it ? it.into : null);
