@@ -123,13 +123,15 @@ export function load(m) {
     },
   };
 }
-export function lay(m) {
+// A room's shadow uses a subset of its triangles. It can share the full
+// model's vertices as long as the model outlives that index buffer.
+export function lay(m, owner = null) {
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
-  const v = gl.createBuffer(),
+  const v = owner?.vertices ?? gl.createBuffer(),
     i = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, v);
-  gl.bufferData(gl.ARRAY_BUFFER, m.v, gl.STATIC_DRAW);
+  if (!owner) gl.bufferData(gl.ARRAY_BUFFER, m.v, gl.STATIC_DRAW);
   for (const [a, n, type, off, norm] of [
     [0, 3, gl.FLOAT, 0, false],
     [1, 4, gl.BYTE, 12, true],
@@ -146,12 +148,13 @@ export function lay(m) {
   gl.bindVertexArray(null);
   return {
     n: m.i.length,
+    vertices: v,
     draw() {
       gl.bindVertexArray(vao);
       gl.drawElements(gl.TRIANGLES, this.n, gl.UNSIGNED_INT, 0);
     },
     free() {
-      gl.deleteBuffer(v);
+      if (!owner) gl.deleteBuffer(v);
       gl.deleteBuffer(i);
       gl.deleteVertexArray(vao);
     },
