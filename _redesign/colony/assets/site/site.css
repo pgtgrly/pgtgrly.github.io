@@ -91,7 +91,7 @@
   color: #fff;
   text-shadow: 0 2px 24px #2a1a0ecc;
 }
-.lit .hero h1 {
+.lit[data-ant-letters] .hero h1 {
   width: 1px;
   height: 1px;
   overflow: hidden;

@@ -12,6 +12,8 @@ import { War, Trap, Forage } from './field.js';
 import { Plant, Pasture, Tailors } from './canopy.js';
 import { Raid } from './raid.js';
 import { apps } from './apps.js';
+import { fitLabels } from './reader.js';
+import { lowPower } from './surface.js';
 import { spelling } from './words.js';
 import { Flight } from './flight.js';
 
@@ -138,7 +140,11 @@ const look = new Look(canvas, { still });
 canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(30, 1, 0.06, 700),
-  herd = new Herd(scene, { hero: phone ? 2 : 3, close: phone ? 8 : 11, detail: pin == null ? 2 : 0 }),
+  herd = new Herd(scene, {
+    hero: phone || lowPower ? 2 : 3,
+    close: lowPower ? 5 : phone ? 8 : 11,
+    detail: pin == null ? 2 : 0,
+  }),
   bits = new Bits(scene),
   world = {};
 const gl = look.r.getContext(),
@@ -146,14 +152,18 @@ const gl = look.r.getContext(),
   soft = /swiftshader|llvmpipe|software|basic render/i.test(
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   ); // no graphics card: start small
-if (soft && !still && !query.has('u')) look.scale = 0.42;
-look.samples = soft && !still ? 0 : phone ? 2 : 4;
-const soil = look.bake(phone ? 512 : 1024);
-scene.add(look.sky(phone || band ? 128 : 256));
+const software = soft && !query.has('still') && !query.has('fine') && pin == null;
+if (software) {
+  if (still) look.pixels = 560000;
+  else look.scale = 0.42;
+}
+look.samples = software || lowPower ? 0 : phone ? 2 : 4;
+const soil = look.bake(lowPower ? 384 : phone || software ? 512 : 1024);
+scene.add(look.sky(phone || band || lowPower || software ? 128 : 256));
 const sun = new T.DirectionalLight('#ffe9c8', 4.2),
   aim = new T.Object3D();
 sun.castShadow = true;
-const SM = phone ? 1024 : 2048;
+const SM = lowPower ? 768 : phone || software ? 1024 : 2048;
 sun.shadow.mapSize.set(SM, SM);
 sun.shadow.bias = -0.0004;
 sun.target = aim;
@@ -177,81 +187,131 @@ function* build() {
   yield* land.dress(phone ? 0.55 : 1);
   yield* herd.ready('atta', 4, 3);
   const narrow = innerWidth < innerHeight * 0.9;
-  if (!band || word)
+  if (word || (!band && Name.canWrite())) {
+    root.setAttribute('data-ant-letters', '');
     world.name = new Name(
       land,
       word ? { lines: [word], height: 11 } : narrow ? { height: 8.6, stretch: 1.4, gap: 0.32 } : {},
     );
+  }
   yield;
   world.trail = new Trail(land, phone ? 80 : 120);
   yield* herd.ready('atta', 2, 2);
   yield 'open';
-  if (band) {
-    yield* herd.ready('major');
-    yield* herd.ready('atta', 1);
-    return;
-  }
   yield* herd.ready('major');
   yield* herd.ready('atta', 1);
-  yield* nest.dig();
-  yield* herd.ready('queen');
-  world.traffic = new Traffic(nest, phone ? 80 : 170);
-  S.first = new First(nest);
-  yield;
-  S.nursery = new Nursery(nest);
-  yield;
-  const g = new Garden(nest);
-  yield* g.grow(look);
-  S.garden = g;
-  yield* herd.ready('honey');
-  S.honey = new Larder(nest, LAMP);
-  yield 'nest';
-  yield* herd.ready('raider');
-  yield* herd.ready('dusky');
-  S.war = new War(land, land.group, phone ? 46 : 72);
-  yield;
-  yield* herd.ready('trapjaw');
-  S.trap = new Trap(land, land.group);
-  yield;
-  yield* herd.ready('lasius');
-  const f = new Forage(land, land.group, phone ? 110 : 190, still);
-  f.trails();
-  for (let i = 0; i < 84; i++) {
-    f.update(0.05, 0);
-    if (i % 6 === 5) yield;
-  }
-  land.trailOn.value = 0;
-  if (apps.app !== f.app) f.select(apps.app);
-  S.forage = f;
-  yield 'field'; // they've been at it for a while when you arrive
-  const plant = new Plant(land);
-  yield* plant.grow(phone);
-  yield* herd.ready('aphid');
-  yield* herd.ready('ladybird');
-  S.herd = new Pasture(plant, land.group);
-  yield 'plant';
-  yield* herd.ready('weaver');
-  S.weave = new Tailors(plant, land.group, phone);
-  yield;
-  yield* herd.ready('wasp');
-  S.wasps = new Raid(plant, land.group, phone);
-  yield;
-  yield* herd.ready('alate');
-  yield* herd.ready('drone');
-  S.flight = new Flight(plant, land, land.group, phone);
 }
-const work = build();
-let ready = false,
-  built = false;
+
+// A visitor can jump straight to the studio. Build the requested stop
+// first, then resume the others where they paused. Generators shared
+// between stops make one tunnel, stem or insect body, even mid-switch.
+const tunnels = nest.dig(),
+  queen = herd.ready('queen'),
+  raider = herd.ready('raider'),
+  black = herd.ready('lasius'),
+  weavers = herd.ready('weaver');
+let plant;
+const stalk = (function* () {
+  plant = new Plant(land);
+  yield* plant.grow(phone);
+})();
+function* prepare(key) {
+  if (['first', 'nursery', 'garden', 'honey'].includes(key)) {
+    yield* tunnels;
+    world.traffic ??= new Traffic(nest, phone ? 80 : 170);
+    yield;
+  }
+  if (['herd', 'weave', 'wasps', 'flight'].includes(key)) yield* stalk;
+  switch (key) {
+    case 'first':
+    case 'nursery':
+      yield* queen;
+      return key === 'first' ? new First(nest) : new Nursery(nest);
+    case 'garden': {
+      const garden = new Garden(nest);
+      yield* garden.grow(look);
+      return garden;
+    }
+    case 'honey':
+      yield* herd.ready('honey');
+      return new Larder(nest, LAMP);
+    case 'war':
+      yield* raider;
+      yield* herd.ready('dusky');
+      return new War(land, land.group, phone ? 46 : 72);
+    case 'trap':
+      yield* raider;
+      yield* herd.ready('trapjaw');
+      return new Trap(land, land.group);
+    case 'forage': {
+      yield* black;
+      const f = new Forage(land, land.group, phone ? 110 : 190, still);
+      f.trails();
+      for (let i = 0; i < 84; i++) {
+        f.update(0.05, 0);
+        if (i % 6 === 5) yield;
+      }
+      land.trailOn.value = 0;
+      if (apps.app !== f.app) f.select(apps.app);
+      return f;
+    }
+    case 'herd':
+      yield* black;
+      yield* herd.ready('aphid');
+      yield* herd.ready('ladybird');
+      return new Pasture(plant, land.group);
+    case 'weave':
+      yield* weavers;
+      return new Tailors(plant, land.group, phone);
+    case 'wasps':
+      yield* weavers;
+      yield* herd.ready('wasp');
+      return new Raid(plant, land.group, phone);
+    case 'flight':
+      yield* queen;
+      yield* herd.ready('alate');
+      yield* herd.ready('drone');
+      return new Flight(plant, land, land.group, phone);
+  }
+}
+
+let opening = build(),
+  ready = false,
+  built = false,
+  resumeBuild;
+const jobs = new Map();
+const missing = (i) => i > 1 && !S[stops[i].dataset.stop];
 const slice = (ms) => {
   const end = performance.now() + ms;
-  do {
-    const r = work.next();
-    if (r.done) {
-      built = true;
-      return;
-    }
+  while (opening) {
+    const r = opening.next();
+    if (r.done) opening = null;
     if (r.value) return r.value;
+    if (performance.now() >= end) return;
+  }
+  // The contact sheet can ask for any stop. A reader on the short trail
+  // need not spend time or memory on the five extra colonies.
+  const current = pin == null && !band ? Math.round(place()) : 0;
+  const index =
+    route.includes(current) && missing(current)
+      ? current
+      : pin != null
+        ? stops.findIndex((_, i) => missing(i))
+        : route.find(missing);
+  if (band || index == null || index < 0) {
+    built = true;
+    return;
+  }
+  const key = stops[index].dataset.stop;
+  if (!jobs.has(key)) jobs.set(key, prepare(key));
+  const task = jobs.get(key);
+  do {
+    const r = task.next();
+    if (r.done) {
+      jobs.delete(key);
+      S[key] = r.value;
+      return key;
+    }
   } while (performance.now() < end);
 };
 
@@ -267,11 +327,7 @@ const measure = () => {
   const y = scrollY;
   // Keep the original camera path, but let visitors choose how often to stop.
   route = stops.flatMap((s, i) => (s.offsetHeight ? [i] : []));
-  for (const l of document.querySelectorAll('.label')) {
-    l.style.setProperty('--h', l.offsetHeight / 2 + 'px');
-    l.style.setProperty('--full', l.offsetHeight + 'px');
-    l.closest('.stop').style.setProperty('--full', l.offsetHeight + 'px');
-  }
+  fitLabels(true);
   tops = route.map((i) => stops[i].getBoundingClientRect().top + y);
   if (route.length) tops.push(tops.at(-1) + stops[route.at(-1)].offsetHeight);
 };
@@ -306,6 +362,10 @@ detour?.addEventListener('click', () => {
   detour.setAttribute('aria-pressed', String(full));
   detour.textContent = full ? 'Return to the short trail' : 'Visit five more colonies';
   measure();
+  if (built && route.some(missing)) {
+    built = false;
+    resumeBuild?.();
+  }
   dispatchEvent(new Event('scroll'));
 });
 const fit = () => {
@@ -553,13 +613,22 @@ function frame(now) {
   tick(Math.min(0.05, raw), false, raw);
   frameId = requestAnimationFrame(frame);
 }
-const waiting = (u) =>
-  !built && !band && u > 1.6 && !S[stops[clamp(Math.round(u), 2, stops.length - 1)].dataset.stop]; // scrolled further than has been made
+const waiting = (u) => {
+  if (built || band || u <= 1.6) return false;
+  const i = clamp(Math.round(u), 2, stops.length - 1);
+  return route.includes(i) && missing(i);
+};
 function tick(dt, blind, elapsed = dt) {
   const target = place();
   u = seen < -1 || still ? target : u + (target - u) * (1 - Math.exp(-8 * elapsed));
   if (Math.abs(target - u) > 1.6) u = target;
   seen = u;
+  if (waiting(u)) {
+    // Keep the illustrated trail until there are animals to count.
+    canvas.classList.add('wait');
+    log?.classList.remove('on');
+    return;
+  }
   look.time += dt;
   wind.value += dt;
   idle += dt;
@@ -607,7 +676,7 @@ function tick(dt, blind, elapsed = dt) {
   herd.end();
   bits.end();
   if (blind) return;
-  canvas.classList.toggle('wait', waiting(u));
+  canvas.classList.remove('wait');
   look.render(scene, cam);
   if (herd.wanted.size) refine();
   if (log && (still || look.time - (tick.at || -1) > 0.4)) {
@@ -764,6 +833,10 @@ if (pin != null) {
       k = Math.round(at),
       fresh = !settled.has(k) && !waiting(at);
     if (at === was && !fresh) return;
+    if (at === 0 && was !== 0) {
+      mouse.on = false;
+      world.name?.regroup();
+    }
     was = at;
     if (fresh) settled.add(k);
     run(fresh && k !== 8 ? 12 : reduced ? 0 : 4);
@@ -779,7 +852,7 @@ if (pin != null) {
   const make = async () => {
     next = timer = 0;
     if (document.hidden || !inView || built || warming) return;
-    const r = slice(!ready ? 14 : waiting(u) ? 14 : 6);
+    const r = slice(!ready || waiting(u) ? (lowPower ? 8 : 14) : lowPower ? 4 : 6);
     if (r === 'open') {
       warming = true;
       // The physical materials have a different program once the sky
@@ -799,6 +872,7 @@ if (pin != null) {
       else next = requestAnimationFrame(make);
     }
   };
+  resumeBuild = make;
   if (still) {
     addEventListener('scroll', later, { passive: true });
     addEventListener('resize', () => {
