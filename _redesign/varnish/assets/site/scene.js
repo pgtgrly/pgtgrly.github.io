@@ -456,7 +456,6 @@ const plan = {
       look.lens.exposure = 1;
     });
     if (band) return yield* strip(w);
-    const big = w.soft && !FULL ? 0.61 : w.phone ? 0.76 : 1;
     const A = TALL ? 9.8 / 14.7 : 1.6,
       pan = (id, A, o = {}) => {
         const [x, y, H] = P0[id],
@@ -494,162 +493,173 @@ const plan = {
     yield -1;
     yield 'open';
 
-    /* the first one comes first; after that, whichever is nearest to where you are looking */
-    const S = yield* still(w, { tall: TALL }),
-      one = yield* paintIt(w, a, S, {
-        px: w.soft && !FULL ? 760 : w.phone ? 1000 : 1200,
-        live: !w.still && !PIN,
-      }),
-      proj = ([x, y, z]) => {
-        const [ex, ey, ez] = S.cam.position.toArray(),
-          f = ez / (ez - z);
-        return [(ex + (x - ex) * f - S.win[0]) / S.H, (ey + (y - ey) * f - S.win[1]) / S.H];
-      };
-    w.spots = {
-      bomb: proj([S.hit.bomb[0], S.hit.bomb[1], S.hit.bomb[2]]),
-      spark: proj(S.hit.spark),
-      phone: proj(TALL ? [3.35, 1.8, -7] : [4.3, 1.8, -3.2]),
-      late: S.hit.late.map(proj), // the letters that were painted out
-    };
-    for (const p of w.spots.late) p[1] += 0.02;
-    a.u.tM.value = mends(
-      A,
-      5,
-      TALL ? [[0.06, 0.3, 0.6, 0.92, 9, 0.034]] : [[0.3, 0.1, 1.52, 0.86, 12, 0.04]],
-      w.spots.late.map((p) => [...p, 0.062 * S.hit.block, 0.062 * S.hit.block]),
-    );
-    w.done = true;
-    document.documentElement.classList.add('painted', ...(PIN || w.still ? ['now'] : []));
-    yield 99;
-    fly.land(...a.toWall(TALL ? 0.5 : 1.2, TALL ? 0.335 : 0.82));
-    const near = TALL
-        ? [
-            [0.225, 0.23, 0.667, 0.83],
-            [0, 0.22, 0.47, 0.66],
-          ]
-        : [
-            [0, 0.0, 0.66, 0.8],
-            [0.88, 0.02, 1.6, 0.88],
-          ],
-      jobs = [
-        {
-          u: 1,
-          g: (function* () {
-            a.near1 = yield* closer(w, S, one.strokes, near[0], Math.round((TALL ? 1300 : 1500) * big), 11);
-          })(),
-        },
-        {
-          u: 2,
-          g: (function* () {
-            a.near2 = yield* closer(w, S, one.strokes, near[1], Math.round((TALL ? 1300 : 1500) * big), 12);
-            const late = w.spots.late;
-            if (!late.length) return;
-            S.er.visible = true;
-            const m = 0.085,
-              [x0, y0] = late[0],
-              rect = [x0 - m, y0 - m, late.at(-1)[0] + m, y0 + m];
-            a.under = yield* closer(w, S, one.strokes, rect, 420, 13);
-            S.er.visible = false;
-            a.u.tA3.value = a.under.col;
-            a.u.tN3.value = a.under.nor;
-            a.u.uR3.value.copy(a.under.view);
-            w.found = true;
-            if (w.reveal) a.u.uFl.value = 1;
-          })(),
-        },
-        {
-          u: 3,
-          g: (function* () {
-            const C = church(w);
-            yield;
-            const o = yield* paintIt(w, b, C, {
-              px: Math.round(1300 * big),
-              seed: 2,
-              live: false,
-              refH: 1000,
-            });
-            b.u.tI.value = w.easel.sketch(
-              o.ref,
-              sheetOf(700, 895, (x, W, H) => {
-                x.strokeStyle = '#a00';
-                x.lineWidth = 1.6;
-                const vx = 0.39 * W,
-                  vy = H * 0.8;
-                for (let i = 0; i < 26; i++) {
-                  const t = (i / 26) * TAU;
-                  x.beginPath();
-                  x.moveTo(vx, vy);
-                  x.lineTo(vx + Math.cos(t) * 1500, vy + Math.sin(t) * 1500);
-                  x.stroke();
-                }
-                x.beginPath();
-                x.moveTo(0, vy);
-                x.lineTo(W, vy);
-                x.stroke();
-              }),
-            );
-            b.u.tM.value = mends(0.782, 8, [[0.1, 0.06, 0.7, 0.2, 6, 0.03]]);
-            gone(C.scene);
-          })(),
-        },
-        {
-          u: 4,
-          g: (function* () {
-            const C = rack(w);
-            yield;
-            const o = yield* paintIt(w, c, C, { px: Math.round(1150 * big), seed: 3, live: false });
-            c.u.tI.value = w.easel.sketch(
-              o.ref,
-              sheetOf(900, 714, (x, W, H) => {
-                x.strokeStyle = '#900';
-                x.lineWidth = 1.5;
-                for (let i = 0; i < 13; i++) {
-                  x.beginPath();
-                  x.moveTo((i / 12) * W, 0);
-                  x.lineTo((i / 12) * W, H);
-                  x.moveTo(0, (i / 12) * W);
-                  x.lineTo(W, (i / 12) * W);
-                  x.stroke();
-                }
-              }),
-            );
-            c.u.tM.value = mends(1.261, 9, [[1.18, 0.92, 0.1, 0.3, 9, 0.042]]);
-            gone(C.scene);
-          })(),
-        },
-        {
-          u: 0,
-          late: true,
-          g: (function* () {
-            const F = yield* still(w, { tall: TALL, first: true }),
-              ref = yield* see(w.easel, F, w, w.soft && !FULL ? 440 : w.phone && !FULL ? 528 : 700, {
-                key: 3,
-                dome: 3,
-                read: false,
-              });
-            a.u.tI.value = w.easel.sketch(ref);
-            gone(F.scene);
-          })(),
-        },
-      ];
-    if (q.has('make'))
-      for (let i = jobs.length; i--;) if (!q.get('make').includes(jobs[i].u)) jobs.splice(i, 1);
-    while (jobs.length) {
-      const i = at.k > 0.4 ? at.i + 1 : at.i,
-        cost = (j) => (j.late && mode !== 3 ? 9 : 0) + Math.abs(j.u - i) - (j.late && mode === 3 ? 9 : 0);
-      let j = jobs[0];
-      for (const o of jobs) if (cost(o) < cost(j)) j = o;
-      const r = j.g.next();
-      if (r.done) {
-        jobs.splice(jobs.indexOf(j), 1);
-        if (w.still && !PIN) w.run(1);
-      }
-      yield r.value;
-    }
-    w.easel.finish();
-    gone(S.scene);
+    yield* paintGallery(w, A);
   },
 };
+
+// Keep the models and brush marks out of the camera and resize callbacks.
+// They are only needed until the last close-up has been painted.
+function* paintGallery(w, A) {
+  const {
+    panels: [a, b, c],
+    fly,
+  } = w;
+  const big = w.soft && !FULL ? 0.61 : w.phone ? 0.76 : 1;
+  /* the first one comes first; after that, whichever is nearest to where you are looking */
+  const S = yield* still(w, { tall: TALL }),
+    one = yield* paintIt(w, a, S, {
+      px: w.soft && !FULL ? 760 : w.phone ? 1000 : 1200,
+      live: !w.still && !PIN,
+    }),
+    proj = ([x, y, z]) => {
+      const [ex, ey, ez] = S.cam.position.toArray(),
+        f = ez / (ez - z);
+      return [(ex + (x - ex) * f - S.win[0]) / S.H, (ey + (y - ey) * f - S.win[1]) / S.H];
+    };
+  w.spots = {
+    bomb: proj([S.hit.bomb[0], S.hit.bomb[1], S.hit.bomb[2]]),
+    spark: proj(S.hit.spark),
+    phone: proj(TALL ? [3.35, 1.8, -7] : [4.3, 1.8, -3.2]),
+    late: S.hit.late.map(proj), // the letters that were painted out
+  };
+  for (const p of w.spots.late) p[1] += 0.02;
+  a.u.tM.value = mends(
+    A,
+    5,
+    TALL ? [[0.06, 0.3, 0.6, 0.92, 9, 0.034]] : [[0.3, 0.1, 1.52, 0.86, 12, 0.04]],
+    w.spots.late.map((p) => [...p, 0.062 * S.hit.block, 0.062 * S.hit.block]),
+  );
+  w.done = true;
+  document.documentElement.classList.add('painted', ...(PIN || w.still ? ['now'] : []));
+  yield 99;
+  fly.land(...a.toWall(TALL ? 0.5 : 1.2, TALL ? 0.335 : 0.82));
+  const near = TALL
+      ? [
+          [0.225, 0.23, 0.667, 0.83],
+          [0, 0.22, 0.47, 0.66],
+        ]
+      : [
+          [0, 0.0, 0.66, 0.8],
+          [0.88, 0.02, 1.6, 0.88],
+        ],
+    jobs = [
+      {
+        u: 1,
+        g: (function* () {
+          a.near1 = yield* closer(w, S, one.strokes, near[0], Math.round((TALL ? 1300 : 1500) * big), 11);
+        })(),
+      },
+      {
+        u: 2,
+        g: (function* () {
+          a.near2 = yield* closer(w, S, one.strokes, near[1], Math.round((TALL ? 1300 : 1500) * big), 12);
+          const late = w.spots.late;
+          if (!late.length) return;
+          S.er.visible = true;
+          const m = 0.085,
+            [x0, y0] = late[0],
+            rect = [x0 - m, y0 - m, late.at(-1)[0] + m, y0 + m];
+          a.under = yield* closer(w, S, one.strokes, rect, 420, 13);
+          S.er.visible = false;
+          a.u.tA3.value = a.under.col;
+          a.u.tN3.value = a.under.nor;
+          a.u.uR3.value.copy(a.under.view);
+          w.found = true;
+          if (w.reveal) a.u.uFl.value = 1;
+        })(),
+      },
+      {
+        u: 3,
+        g: (function* () {
+          const C = church(w);
+          yield;
+          const o = yield* paintIt(w, b, C, {
+            px: Math.round(1300 * big),
+            seed: 2,
+            live: false,
+            refH: 1000,
+          });
+          b.u.tI.value = w.easel.sketch(
+            o.ref,
+            sheetOf(700, 895, (x, W, H) => {
+              x.strokeStyle = '#a00';
+              x.lineWidth = 1.6;
+              const vx = 0.39 * W,
+                vy = H * 0.8;
+              for (let i = 0; i < 26; i++) {
+                const t = (i / 26) * TAU;
+                x.beginPath();
+                x.moveTo(vx, vy);
+                x.lineTo(vx + Math.cos(t) * 1500, vy + Math.sin(t) * 1500);
+                x.stroke();
+              }
+              x.beginPath();
+              x.moveTo(0, vy);
+              x.lineTo(W, vy);
+              x.stroke();
+            }),
+          );
+          b.u.tM.value = mends(0.782, 8, [[0.1, 0.06, 0.7, 0.2, 6, 0.03]]);
+          gone(C.scene);
+        })(),
+      },
+      {
+        u: 4,
+        g: (function* () {
+          const C = rack(w);
+          yield;
+          const o = yield* paintIt(w, c, C, { px: Math.round(1150 * big), seed: 3, live: false });
+          c.u.tI.value = w.easel.sketch(
+            o.ref,
+            sheetOf(900, 714, (x, W, H) => {
+              x.strokeStyle = '#900';
+              x.lineWidth = 1.5;
+              for (let i = 0; i < 13; i++) {
+                x.beginPath();
+                x.moveTo((i / 12) * W, 0);
+                x.lineTo((i / 12) * W, H);
+                x.moveTo(0, (i / 12) * W);
+                x.lineTo(W, (i / 12) * W);
+                x.stroke();
+              }
+            }),
+          );
+          c.u.tM.value = mends(1.261, 9, [[1.18, 0.92, 0.1, 0.3, 9, 0.042]]);
+          gone(C.scene);
+        })(),
+      },
+      {
+        u: 0,
+        late: true,
+        g: (function* () {
+          const F = yield* still(w, { tall: TALL, first: true }),
+            ref = yield* see(w.easel, F, w, w.soft && !FULL ? 440 : w.phone && !FULL ? 528 : 700, {
+              key: 3,
+              dome: 3,
+              read: false,
+            });
+          a.u.tI.value = w.easel.sketch(ref);
+          gone(F.scene);
+        })(),
+      },
+    ];
+  if (q.has('make'))
+    for (let i = jobs.length; i--;) if (!q.get('make').includes(jobs[i].u)) jobs.splice(i, 1);
+  while (jobs.length) {
+    const i = at.k > 0.4 ? at.i + 1 : at.i,
+      cost = (j) => (j.late && mode !== 3 ? 9 : 0) + Math.abs(j.u - i) - (j.late && mode === 3 ? 9 : 0);
+    let j = jobs[0];
+    for (const o of jobs) if (cost(o) < cost(j)) j = o;
+    const r = j.g.next();
+    if (r.done) {
+      jobs.splice(jobs.indexOf(j), 1);
+      if (w.still && !PIN) w.run(1);
+    }
+    yield r.value;
+  }
+  w.easel.finish();
+  gone(S.scene);
+}
 // the written name sits where the carved one is going to be
 function chalk(w) {
   const h = $('.hero h1'),
