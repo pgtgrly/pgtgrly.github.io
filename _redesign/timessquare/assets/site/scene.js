@@ -547,44 +547,71 @@ const plan = {
 };
 await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1800))]); // the boards are cut to fit their words
 const world = await start(plan);
-if (!world.band) {
+if (!world.band && !world.signal.aborted) {
+  const { signal } = world;
   const say = (s) => world.touch?.tell(s);
   const bulb = document.querySelector('[data-light]');
   function label(app) {
     if (bulb) bulb.textContent = spelling(app).before ? 'Light the fuse' : 'Light the sign';
   }
   label(apps.app);
-  apps.on(({ app }) => label(app));
-  apps.onFrame(({ app }) => {
+  const unlabel = apps.on(({ app }) => label(app));
+  const unpaint = apps.onFrame(({ app }) => {
     world.display?.choose(app);
     world.ads?.change();
     if (world.still && world.display) world.run(0);
   });
-  bulb?.addEventListener('click', () => {
-    world.display?.light();
-    if (world.still) world.run(1);
-  });
+  bulb?.addEventListener(
+    'click',
+    () => {
+      world.display?.light();
+      if (world.still) world.run(1);
+    },
+    { signal },
+  );
   const drop = () => {
     if (!world.drop?.start()) return;
     if (world.still) world.run(1);
     else say('Ten seconds.');
   };
-  document.querySelector('[data-drop]').addEventListener('click', drop);
+  document.querySelector('[data-drop]').addEventListener('click', drop, { signal });
   // at midnight on New Year's Eve, wherever you are, it goes by itself
   {
     const d = new Date(),
       y1 = new Date(d.getFullYear() + 1, 0, 1),
       left = y1 - d - 1e4;
-    if (left > 0 && left < 864e5) setTimeout(drop, left);
+    if (left > 0 && left < 864e5) {
+      const midnight = setTimeout(drop, left);
+      signal.addEventListener('abort', () => clearTimeout(midnight), { once: true });
+    }
   }
   const b = document.querySelector('[data-sound]');
-  b.addEventListener('click', () => {
-    const on = world.noise ? world.noise.toggle() : (world.noise = new Noise(world)).on;
-    b.textContent = on ? 'Sound off' : 'Sound on';
-    b.setAttribute('aria-pressed', on);
-  });
-  document.addEventListener('visibilitychange', () => {
-    const c = world.noise?.c;
-    if (c && world.noise.on) document.hidden ? c.suspend() : c.resume();
-  });
+  b.addEventListener(
+    'click',
+    () => {
+      const on = world.noise ? world.noise.toggle() : (world.noise = new Noise(world)).on;
+      b.textContent = on ? 'Sound off' : 'Sound on';
+      b.setAttribute('aria-pressed', on);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      const c = world.noise?.c;
+      if (c && world.noise.on) document.hidden ? c.suspend() : c.resume();
+    },
+    { signal },
+  );
+  signal.addEventListener(
+    'abort',
+    () => {
+      unlabel();
+      unpaint();
+      if (marquee) marquee.hidden = true;
+      world.noise?.stop();
+      world.noise = null;
+    },
+    { once: true },
+  );
 }

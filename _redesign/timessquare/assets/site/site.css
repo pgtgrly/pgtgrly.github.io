@@ -372,7 +372,7 @@ html:not(.js) .sound {
   place-items: center;
   width: min(73vw, var(--band) * 0.93);
   height: min(37vw, var(--band) * 0.4);
-  background: radial-gradient(ellipse at 50% 80%, #68162a, #290b22 78%);
+  background: radial-gradient(ellipse at 50% 90%, #56132e, #200b23 78%);
   border: 2px solid #ffdda3;
   outline: min(1.5vw, 6px) dotted #fffaba;
   outline-offset: 4px;
@@ -380,15 +380,15 @@ html:not(.js) .sound {
     0 0 0 14px #dd283f,
     0 0 0 18px #380b26,
     0 0 30px 12px #fa4a27;
-  color: #fffac1;
+  color: #fffacb;
   font-size: min(23vw, var(--band) * 0.26);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.055em;
   text-shadow:
-    0 2px #ff9722,
-    0 5px #cd2336,
-    0 1px 12px #ff6278;
+    0 2px #b93a27,
+    0 5px #8a112e,
+    0 1px 15px #b62e50;
 }
 .lit.drawn .inner .avenue {
   display: none;

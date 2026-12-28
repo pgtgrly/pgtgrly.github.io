@@ -18,11 +18,32 @@ export class Boards {
   constructor(w) {
     this.w = w;
     this.list = [];
-    document.addEventListener('focusin', (e) => {
-      const b = this.list.find((b) => b.el.contains(e.target));
-      if (b && !b.near && b.el.matches(':focus-within'))
-        scrollTo({ top: w.scrollFor(b.stop), behavior: 'instant' });
-    });
+    document.addEventListener(
+      'focusin',
+      (e) => {
+        const b = this.list.find((b) => b.el.contains(e.target));
+        if (b && !b.near && b.el.matches(':focus-within'))
+          scrollTo({ top: w.scrollFor(b.stop), behavior: 'instant' });
+      },
+      { signal: w.signal },
+    );
+    w.signal.addEventListener(
+      'abort',
+      () => {
+        // The same signs become ordinary paragraphs in the plain layout.
+        for (const { el } of this.list) {
+          el.style.transform = '';
+          el.classList.remove('near');
+          const section = el.parentElement;
+          section.classList.remove('upright', 'split');
+          section.style.removeProperty('--before');
+          section.style.removeProperty('--after');
+          const program = el.querySelector('.program');
+          if (program) program.style.marginTop = '';
+        }
+      },
+      { once: true },
+    );
   }
   // px: how wide the block is laid out, m: how wide that is in the city. Its height comes from the words, so longer copy makes a taller board
   lay(name, px, m) {
@@ -109,6 +130,8 @@ export class Boards {
       if (!b.stop) continue;
       const section = b.el.parentElement;
       section.classList.remove('split');
+      const program = b.el.querySelector('.program');
+      if (program) program.style.marginTop = '';
       b.free = tight || b.h / b.s > H - 154;
       section.classList.toggle('upright', b.free);
       if (!b.free) continue;
