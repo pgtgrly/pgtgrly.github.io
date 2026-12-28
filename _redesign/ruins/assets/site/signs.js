@@ -16,7 +16,7 @@ export function spot([, P, A, fov], d, sx, sy, w, h, o = {}) {
       .normalize(),
     u = r.clone().cross(f),
     t = Math.tan((fov * Math.PI) / 360),
-    asp = innerWidth / innerHeight,
+    asp = o.aspect ?? innerWidth / innerHeight,
     tall = asp < 0.9,
     k = tall ? 1.7 : 1;
   const hh = d * t * k,
