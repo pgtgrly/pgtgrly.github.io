@@ -166,7 +166,10 @@ export class Sound {
     this.on = on;
     this.#show();
     if (on) {
-      if (!this.desk) this.#open(new AudioContext({ latencyHint: 'interactive' }));
+      if (!this.desk)
+        this.#open(
+          this.#plan.output ? this.#plan.output() : new AudioContext({ latencyHint: 'interactive' }),
+        );
       if (document.hidden) {
         this.#rest(true);
         return;
@@ -232,7 +235,7 @@ export class Sound {
     out.gain.cancelScheduledValues(ctx.currentTime);
     out.gain.setTargetAtTime(this.#plan.level ?? 0.8, ctx.currentTime, 0.25);
     clearInterval(this.#timer);
-    this.#timer = setInterval(() => this.#write(ctx.currentTime + LOOK), 40);
+    if (this.#plan.music) this.#timer = setInterval(() => this.#write(ctx.currentTime + LOOK), 40);
   }
   #hello() {
     const { play, wait = 1 } = this.#plan.opens ?? {};
