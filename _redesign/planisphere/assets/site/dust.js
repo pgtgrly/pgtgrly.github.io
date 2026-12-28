@@ -3,7 +3,7 @@
 // Before it is there it is only a cloud, and it can go back to being one.
 import { TAU } from './kit/shape.js';
 import { ribbon, lay } from './letters.js';
-import { after } from './words.js';
+import { after } from './speller.js';
 import { draw } from './marks.js';
 const INK = '#111215',
   IVORY = '#f4f0e6',

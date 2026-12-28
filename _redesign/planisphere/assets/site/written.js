@@ -8,7 +8,7 @@ import { gl, make, use, buf, vao, show, smoothTex } from './gl.js';
 import { HEAD } from './light.js';
 import { DUST_V, DUST_F, letters, picture, PICTURES, SPARK, markOf } from './dust.js';
 import { lay, fill, joints } from './letters.js';
-import { game, before, after } from './words.js';
+import { game, before, after } from './speller.js';
 import { apps } from './apps.js';
 import { dots } from './marks.js';
 import { canvas, pic, tall, fovAt, still, pinned, query } from './stage.js';
@@ -16,6 +16,7 @@ import { FREE, aim, aimed } from './stars.js';
 import { S } from './views.js';
 import { live } from './moment.js';
 
+const tray = apps.list.indexOf(game);
 const NET = 16, // pieces of dust across each picture
   MARK = 1.72, // half the studio's mark, for a ball of size 1
   BANG = 4, // seconds from the spark until everything stands again
@@ -30,7 +31,7 @@ export const sign = {
   more: query.has('two') ? 1 : 0, // whether the long word stands there
   app: 0,
   get bomb() {
-    return !this.app && !!game && !!before;
+    return this.app === tray && !!before;
   },
   turning: 1, // how far one app's mark has become the next one's
   here: [1], // how much of each app's mark is there
@@ -46,7 +47,7 @@ let grains; // where the stars go: [before, after] the bang
 let textures = {};
 
 // The dog leaves a print among the stars when there are no apps to show.
-const marks = game
+const marks = apps.list.length
   ? apps.list
   : [
       {
@@ -80,7 +81,7 @@ export function begin() {
     if (note)
       note.textContent = sign.bomb
         ? 'the bomb for a shower.'
-        : game
+        : apps.list.length
           ? 'the crest for a flare.'
           : 'the paw for a flare.';
   };
@@ -137,7 +138,7 @@ function studio(K, n, chance, stop) {
     hw = K * pic.asp,
     lo = up && q ? q[1] + q[3] / 0.8 + 0.035 : 0.24,
     // Leave the heading a clear half of the sky on a square display.
-    fit = up ? clamp((0.955 - lo) / 0.7, 0.5, 1) : Math.min(1, pic.asp / 1.37),
+    fit = up ? clamp((0.955 - lo) / 0.7, 0.32, 1) : Math.min(1, pic.asp / 1.37),
     b = (K * fit * (up ? 0.275 : 0.37)) / MARK,
     x = up ? -hw * 0.14 : hw * 0.4,
     y = K * (up ? lo + 0.42 * fit : 0.4),
@@ -152,7 +153,7 @@ function studio(K, n, chance, stop) {
     px = pic.H / 2 / K;
   const all = [...after].map((c, i) => ({
     id: c,
-    app: 0,
+    app: tray,
     tile: i,
     late: i >= had,
     half: PICTURES[c].slice(0, 2).map((v) => v * tile),
@@ -162,17 +163,18 @@ function studio(K, n, chance, stop) {
   if (before && game?.guest === 'fizz')
     all.push({
       id: 'fizz',
-      app: 0,
+      app: tray,
       at: [up ? hw * 0.66 : x + MARK * b + fizz * 0.72, rowY + tile * 1.06 + fizz * 1.02],
       half: PICTURES.fizz.slice(0, 2).map((v) => v * fizz),
     });
-  if (before) all.push({ id: 'bomb', app: 0, at: [x, y], half: PICTURES.bomb.slice(0, 2).map((v) => v * b) });
+  if (before)
+    all.push({ id: 'bomb', app: tray, at: [x, y], half: PICTURES.bomb.slice(0, 2).map((v) => v * b) });
   for (const s of all)
     textures[s.id] ||= toTexture(picture(s.id, sized((px * s.half[1]) / PICTURES[s.id][1])));
   const big = MARK * b * (up ? 1.17 : 1.26),
     mid = [x, y - tile];
   marks.forEach((app, i) => {
-    if (!i && before) return;
+    if (i === tray && before) return;
     const id = 'app ' + i;
     all.push({
       id,
@@ -282,7 +284,7 @@ function sendOn(to) {
 let ofApp = null;
 function turnTo(i) {
   if (sign.shape === 'studio') {
-    sendOn(i || !before ? ofApp(i) : grains[0]);
+    sendOn(i !== tray || !before ? ofApp(i) : grains[0]);
     sign.turning = 0;
   }
   sign.app = i;
