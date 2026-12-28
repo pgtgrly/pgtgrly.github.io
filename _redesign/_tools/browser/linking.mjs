@@ -2,7 +2,7 @@
 // Exercise driver behaviour without waiting for a real graphics card.
 // Run with node _redesign/_tools/browser/linking.mjs.
 import { strict as assert } from 'node:assert';
-import { sampleLimit } from '../../_base/assets/site/surface.js';
+import { paced, sampleLimit } from '../../_base/assets/site/surface.js';
 import { compileScene, linked, prepared } from '../../_base/assets/site/linking.js';
 
 let frame = 0;
@@ -10,6 +10,53 @@ const previous = { performance, requestAnimationFrame: globalThis.requestAnimati
 try {
   globalThis.performance = { now: () => frame * 1000 };
   globalThis.requestAnimationFrame = (callback) => queueMicrotask(() => callback(++frame * 1000));
+  // The next tick skips a busy GPU without blocking input. A final still
+  // must replace the moving frame, even with no more ticks to follow it.
+  const draws = [],
+    fences = new Set();
+  let busy = false;
+  const gpu = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1,
+    TIMEOUT_EXPIRED: 2,
+    ALREADY_SIGNALED: 3,
+    fenceSync(condition, flags) {
+      assert.equal(condition, 1);
+      assert.equal(flags, 0);
+      assert.equal(fences.size, 0);
+      const fence = {};
+      fences.add(fence);
+      return fence;
+    },
+    clientWaitSync(fence, flags, timeout) {
+      assert(fences.has(fence));
+      assert.equal(flags, 0);
+      assert.equal(timeout, 0);
+      return busy ? this.TIMEOUT_EXPIRED : this.ALREADY_SIGNALED;
+    },
+    deleteSync(fence) {
+      assert(fences.delete(fence));
+    },
+  };
+  const paint = paced(gpu, (value) => draws.push(value));
+  paint(1);
+  busy = true;
+  paint(2);
+  paint(3);
+  assert.deepEqual(draws, [1]);
+  busy = false;
+  paint(4);
+  busy = true;
+  paint(5, true);
+  assert.equal(fences.size, 0);
+  paint(6);
+  frame++;
+  paint(7);
+  paint.cancel();
+  paint.cancel();
+  assert.deepEqual(draws, [1, 4, 5, 6, 7]);
+  assert.equal(fences.size, 0);
+  frame = 0;
+  console.log('Verified nonblocking frame pacing, stills, stalled fences and cleanup.');
   const seen = [];
   const gl = {
     flushes: 0,

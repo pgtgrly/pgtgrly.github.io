@@ -3,6 +3,7 @@
 import * as T from './three.min.js';
 import { clamp, mix, smooth, rng } from './shape.js';
 import { Look } from './look.js';
+import { paced } from '../surface.js';
 
 const BASE = {
   sun: [215, 38],
@@ -492,21 +493,25 @@ export async function start(plan) {
   const wake = () => {
     if (!visible()) {
       if (active) cancelAnimationFrame(active);
+      paint.cancel();
       active = 0;
     } else if (ready && !still && !active) {
       last = performance.now();
       active = requestAnimationFrame(frame);
     }
   };
-  function frame(now) {
-    active = 0;
-    if (!visible()) return;
+  const paint = paced(gl, (now) => {
     const raw = Math.max(0, now - last) / 1000;
     last = now;
     adapt(raw);
     tick(Math.min(0.05, raw), false, raw);
     if (canvas.style.opacity) canvas.style.opacity = '';
     if (root.classList.contains('developing')) root.classList.replace('developing', 'drawn');
+  });
+  function frame(now) {
+    active = 0;
+    if (!visible()) return;
+    paint(now);
     active = requestAnimationFrame(frame);
   }
 

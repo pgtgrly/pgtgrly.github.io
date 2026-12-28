@@ -132,7 +132,7 @@ export function journey(plan) {
   }
   function paint() {
     if (lost) return;
-    if (plan.gl) return plan.draw(s);
+    if (plan.gl) return plan.draw(s, held || s.calm);
     c.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
     c.save();
     plan.draw(s);
@@ -253,6 +253,7 @@ export function journey(plan) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       cancel();
+      plan.draw.cancel?.();
       cancelAnimationFrame(animation);
       animation = 0;
     } else {
@@ -272,6 +273,7 @@ export function journey(plan) {
       () => {
         lost = true;
         cancel();
+        plan.draw.cancel?.();
         cancelAnimationFrame(animation);
         observer.disconnect();
         root.classList.remove('lit', 'drawn');

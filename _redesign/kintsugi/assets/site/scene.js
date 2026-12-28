@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The same light falls on a sequence of objects in the lacquer workshop.
 import { journey } from './journey.js';
+import { paced } from './surface.js';
 import { kiln } from './kiln.js';
 import { tea } from './tea.js';
 import { dish } from './dish.js';
@@ -32,7 +33,7 @@ async function exhibit() {
     prepare(s, next) {
       stops[next]?.open();
     },
-    draw(s) {
+    draw: paced(d.gl, (s) => {
       d.begin(s);
       for (let i = 0; i < stops.length; i++) {
         if (abs(s.u - i) >= 1) continue;
@@ -41,7 +42,7 @@ async function exhibit() {
         const y = !i || s.narrow ? f.top + f.y - s.scroll : s.H * (0.5 + (i - s.u) * 0.99);
         open().draw(s, f.x, y, min(f.w * w, f.h * h), ease(s.u));
       }
-    },
+    }),
     tap(s, x, y, i) {
       if (i === 0) plate.mend(s, x, y);
       else if (i === 2) studio().lift(s);

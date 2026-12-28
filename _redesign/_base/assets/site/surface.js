@@ -62,3 +62,28 @@ export function sampleLimit(gl, colour = gl.RGBA16F, depth = gl.DEPTH_COMPONENT2
     .sort((a, b) => b - a);
   return (limit) => choices.find((n) => n <= limit) ?? 0;
 }
+// Keep at most one moving frame ahead of the reader. A zero timeout
+// checks the previous frame without waiting for it. While it is in flight
+// the browser can handle taps and scrolling. The next draw reads the
+// current state. Never skip a still image or wait forever on a lost fence.
+export function paced(gl, draw) {
+  let pending, sent;
+  const cancel = () => {
+    if (pending) gl.deleteSync(pending);
+    pending = null;
+  };
+  function frame(value, once = false) {
+    if (pending) {
+      if (!once && performance.now() - sent < 1000 && gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED)
+        return;
+      cancel();
+    }
+    draw(value);
+    if (!once) {
+      pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      sent = performance.now();
+    }
+  }
+  frame.cancel = cancel;
+  return frame;
+}

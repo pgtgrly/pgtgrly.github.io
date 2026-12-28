@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Each leaf of the book rests on the same water.
 import { journey } from './journey.js';
+import { paced } from './surface.js';
 import { rosette } from './rosette.js';
 import { studio } from './marblers.js';
 import { garden, bud } from './garden.js';
@@ -57,7 +58,7 @@ async function book() {
     prepare(s, i) {
       d.use(s, i, sheets[i]);
     },
-    draw(s) {
+    draw: paced(d.gl, (s) => {
       for (let n = 0; n < spills.length; n++) {
         const p = spills[n],
           t = s.calm ? 1 : clip((s.t - p.since) / 1.08);
@@ -77,7 +78,7 @@ async function book() {
         a.value = s.calm ? a.goal : a.start + (a.goal - a.start) * ease((s.t - a.time) / 0.92);
         d.sheet(s, i, y, sheets[i], a.value);
       }
-    },
+    }),
     tap(s, x, y, i) {
       if (!i) spread(s, x, y);
       else {
