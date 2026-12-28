@@ -840,7 +840,8 @@ const settled = () =>
   press ? !press.busy && !press.jobs.some((j) => j.rank < 100) : !dark.busy && !dark.jobs.length;
 window.photograph = async (u, warm = 20) => {
   photo.u = u;
-  $('.exits').style.visibility = u > 0.3 ? 'hidden' : ''; // on the real page they have scrolled away by then
+  // In the album the page itself stays put while this camera travels.
+  if (!calm) $('.exits').style.visibility = u > 0.3 ? 'hidden' : '';
   while (!front.a || !deckArt || !arena) await new Promise((r) => setTimeout(r, 30));
   s = place(yOf(u));
   rest();
