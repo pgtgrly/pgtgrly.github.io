@@ -4,7 +4,7 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{TAU,clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{V,at,ball,box,can,join,mesh,drawn}from'/remix/parts/kit/geo.js';
-import{before,guest,tiles as letters}from'/remix/parts/words.js';
+import{before,guest,tiles as letters}from'/remix/parts/speller.js';
 import{penguin}from'../parts/dolls.js';
 import{small}from'../parts/enamel.js';
 import{W0}from'../clock/stuffs.js';

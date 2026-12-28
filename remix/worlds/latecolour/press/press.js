@@ -1,8 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{clamp,mix,rng}from'/remix/parts/kit/shape.js';
-
 const HEAD=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 `,
@@ -48,9 +46,10 @@ x+=(vec2(g.b,g2.g)-.5)*S.w;vec2 uv=x/uRes;float v=texture(tC,uv)[k];vec4 G=uGo[k
 float rim=box(x,uBox)+(g2.b-.5)*5.*uPx+(g.g-.5)*2.2*uPx;v*=clamp(rim/uPx+.5,0.,1.);float m=textureLod(tC,uv,3.2)[k],pool=clamp(v-m,0.,1.);float D=v*(.86+.42*pool+.16*(g2.r-.5)+.10*(g.b-.5));D*=1.-.30*smoothstep(.74,.96,g.g+.16*(g2.r-.4))*(1.-.45*v);v=max(D,max(marks(x),bars(x,k))*uMark*.9);col*=exp(log(uInk[k])*v);}
 float L=texture(tL,f/uRes).r*clamp((box(f,uBox)+(g2.b-.5)*3.*uPx)/uPx,0.,1.),e=abs(box(f,uBox)+(g2.r-.5)*3.2*uPx);L=max(L,clamp((1.05+.7*(g2.g-.3))*uPx-e+.5,0.,1.));L=max(L,marks(f)*uMark);L*=1.-.28*smoothstep(.80,.95,g.g);col=mix(col,uKey,L*.96);o=vec4(col,1.);}`;
 
+import{sampleLimit}from'/remix/parts/surface.js';
 import{linked}from'/remix/parts/linking.js';
 export class Press{
-constructor(canvas,{soft=false}={}){
+constructor(canvas){
 const gl=(this.gl=canvas.getContext('webgl2',{
 antialias:false,
 alpha:false,
@@ -59,14 +58,20 @@ powerPreference:'high-performance',
 }));
 if(!gl)throw Error('no WebGL 2');
 this.cv=canvas;
-this.soft=soft;
-this.samples=soft?0:4;
+const info=gl.getExtension('WEBGL_debug_renderer_info');
+this.soft=/swiftshader|llvmpipe|software|basic render/i.test(
+gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
+);
+this.samples=this.soft?0:Math.min(innerWidth,innerHeight)<600?2:4;
+this.limit=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+this.available=sampleLimit(gl,gl.RGBA8);
 this.scale=1;
 this.W=this.H=0;
 this.tris=0;
 this.calls=0;
 const prog=(v,f)=>{
-const p=gl.createProgram();
+const p=gl.createProgram(),
+stages=[];
 for(const[t,s]of[
 [gl.VERTEX_SHADER,v],
 [gl.FRAGMENT_SHADER,f],
@@ -74,11 +79,14 @@ for(const[t,s]of[
 const h=gl.createShader(t);
 gl.shaderSource(h,s);
 gl.compileShader(h);
+stages.push(h);
 gl.attachShader(p,h);
+gl.deleteShader(h);
 }
 gl.linkProgram(p);
 const u={};
 linked(gl,p,()=>{
+for(const h of stages)gl.detachShader(p,h);
 if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
 for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)-1;i>=0;i--){
 const a=gl.getActiveUniform(p,i),
@@ -95,7 +103,6 @@ tie:prog(TIE_V,TIE_F),
 pull:prog(FULL_V,PULL_F),
 };
 this.none=gl.createVertexArray();
-this.noise();
 this.tT=gl.createTexture();
 this.sets=[];
 this.ink=[
@@ -108,41 +115,9 @@ this.key=[0.075,0.065,0.16];
 this.sheet=[0.962,0.93,0.862];
 this.dusk=[0,0,0,0];
 }
-noise(){
+noise(d){
 const gl=this.gl,
-n=256,
-d=new Uint8Array(n*n*4),
-r=rng(5),
-lay=(c)=>{
-const g=Float32Array.from({length:c*c},r);
-return(x,y)=>{
-x*=c/n;
-y*=c/n;
-const i=Math.floor(x),
-j=Math.floor(y),
-u=x-i,
-v=y-j,
-a=u*u*(3-2*u),
-b=v*v*(3-2*v),
-q=(p,o)=>g[(o%c)*c+(p%c)];
-return mix(mix(q(i,j),q(i+1,j),a),mix(q(i,j+1),q(i+1,j+1),a),b);
-};
-},
-A=[8,17,37,90].map(lay),
-B=[64,128,200].map(lay),
-C=[11,29,70].map(lay),
-F=lay(120);
-for(let y=0,k=0;y<n;y++)
-for(let x=0;x<n;x++,k+=4){
-d[k]=
-255*
-clamp(
-(A[0](x,y)*0.4+A[1](x,y)*0.3+A[2](x,y)*0.2+A[3](x,y)*0.1-0.5)*2.1+0.5,
-);
-d[k+1]=255*clamp((B[0](x,y)*0.4+B[1](x,y)*0.35+B[2](x,y)*0.25-0.5)*1.7+0.5);
-d[k+2]=255*clamp((C[0](x,y)*0.5+C[1](x,y)*0.3+C[2](x,y)*0.2-0.5)*2+0.5);
-d[k+3]=255*F(x,y);
-}
+n=256;
 this.tN=gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D,this.tN);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,d);
@@ -150,6 +125,10 @@ gl.generateMipmap(gl.TEXTURE_2D);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
 }
 size(W,H,dpr){
+
+
+const budget=this.soft?750000:Math.min(W,H)<600?1810000:2600000;
+dpr=Math.min(dpr,Math.sqrt(budget/Math.max(1,W*H)),this.limit/Math.max(W,H));
 const gl=this.gl,
 w=Math.max(2,Math.round(W*dpr*this.scale)),
 h=Math.max(2,Math.round(H*dpr*this.scale));
@@ -176,7 +155,7 @@ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,lod>1?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
 return t;
 },
-S=Math.min(this.samples,gl.getParameter(gl.MAX_SAMPLES)),
+S=this.available(this.samples),
 rb=(f)=>{
 const r=gl.createRenderbuffer();
 gl.bindRenderbuffer(gl.RENDERBUFFER,r);
@@ -204,13 +183,17 @@ this.rC=null;
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,this.rD);
 this.fL=fb();
 gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.tL,0);
+
+this.rE=null;
+if(S){
 this.rE=gl.createRenderbuffer();
 gl.bindRenderbuffer(gl.RENDERBUFFER,this.rE);
 gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
-gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,this.rE);
+}
+gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,this.rE||this.rD);
 }
 
-load(pen,set={},cut=false){
+load(pen,set={},cuts=null){
 const gl=this.gl,
 live=set.fv!=null,
 use=live?gl.DYNAMIC_DRAW:gl.STATIC_DRAW;
@@ -222,80 +205,32 @@ set.si=gl.createBuffer();
 set.tv=gl.createBuffer();
 set.F=gl.createVertexArray();
 set.S=gl.createVertexArray();
-set.T=gl.createVertexArray();
+if(!cuts)set.T=gl.createVertexArray();
 this.sets.push(set);
 }
-if(cut){
-const M=new Map(),
-at=(v,w=[v])=>{
-const k=(v[2]>-10?0:v[2]>-50?1:2)*64+Math.floor((v[0]+80)/24);
-let c=M.get(k);
-if(!c)M.set(k,(c={f:[],s:[],t:[],lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9]}));
-for(const q of w)
-for(let i=0;i<3;i++){
-if(q[i]<c.lo[i])c.lo[i]=q[i];
-if(q[i]>c.hi[i])c.hi[i]=q[i];
+if(cuts)set.cuts=cuts;
+
+
+function send(target,name,{words,length,stride}){
+const n=length*stride;
+if(!live){
+if(n)gl.bufferData(target,words,use,0,n);
+else gl.bufferData(target,0,use);
+set[name]=n;
+return;
 }
-return c;
-};
-for(const[n,v,ix]of[
-['f',pen.f,pen.fi],
-['s',pen.s,pen.si],
-])
-for(let i=0;i<ix.length;i+=3)
-at(v[ix[i]],[v[ix[i]],v[ix[i+1]],v[ix[i+2]]])[n].push(ix[i],ix[i+1],ix[i+2]);
-for(const v of pen.t)at(v).t.push(v);
-pen.fi=[];
-pen.si=[];
-pen.t=[];
-set.cuts=[...M.values()].map((c)=>{
-const r={
-lo:c.lo.map((v)=>v-4),
-hi:c.hi.map((v)=>v+4),
-f0:pen.fi.length,
-fn:c.f.length,
-s0:pen.si.length,
-sn:c.s.length,
-t0:pen.t.length,
-tn:c.t.length,
-};
-for(const i of c.f)pen.fi.push(i);
-for(const i of c.s)pen.si.push(i);
-for(const i of c.t)pen.t.push(i);
-return r;
-});
+if(!n)return;
+if(set[name]<n){
+gl.bufferData(target,words.byteLength,use);
+set[name]=words.length;
 }
-const F=new DataView(new ArrayBuffer(pen.f.length*24));
-pen.f.forEach((v,i)=>{
-const k=i*24;
-F.setFloat32(k,v[0],true);
-F.setFloat32(k+4,v[1],true);
-F.setFloat32(k+8,v[2],true);
-for(let j=0;j<4;j++)F.setUint8(k+12+j,clamp(v[3+j])*255);
-F.setUint8(k+16,clamp(v[7])*255);
-F.setUint8(k+17,v[8]*255);
-F.setUint8(k+18,v[9]);
-F.setUint8(k+19,v[10]);
-F.setFloat32(k+20,v[11],true);
-});
-const S=new Float32Array(pen.s.length*12);
-pen.s.forEach((v,i)=>S.set(v,i*12));
-const T=new DataView(new ArrayBuffer(pen.t.length*28));
-pen.t.forEach((v,i)=>{
-const k=i*28;
-T.setFloat32(k,v[0],true);
-T.setFloat32(k+4,v[1],true);
-T.setFloat32(k+8,v[2],true);
-for(let j=0;j<4;j++)T.setUint8(k+12+j,clamp(v[3+j])*255);
-T.setFloat32(k+16,v[7],true);
-T.setFloat32(k+20,v[8],true);
-T.setFloat32(k+24,v[9],true);
-});
+gl.bufferSubData(target,0,words,0,n);
+}
 gl.bindVertexArray(set.F);
 gl.bindBuffer(gl.ARRAY_BUFFER,set.fv);
-gl.bufferData(gl.ARRAY_BUFFER,F,use);
+send(gl.ARRAY_BUFFER,'fvCapacity',pen.f);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,set.fi);
-gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(pen.fi),use);
+send(gl.ELEMENT_ARRAY_BUFFER,'fiCapacity',pen.fi);
 if(!live){
 [
 [0,3,gl.FLOAT,false,0],
@@ -309,9 +244,9 @@ gl.vertexAttribPointer(l,n,t,m,24,o);
 }
 gl.bindVertexArray(set.S);
 gl.bindBuffer(gl.ARRAY_BUFFER,set.sv);
-gl.bufferData(gl.ARRAY_BUFFER,S,use);
+send(gl.ARRAY_BUFFER,'svCapacity',pen.s);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,set.si);
-gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(pen.si),use);
+send(gl.ELEMENT_ARRAY_BUFFER,'siCapacity',pen.si);
 if(!live){
 [
 [0,3,0],
@@ -325,7 +260,7 @@ gl.vertexAttribPointer(l,n,gl.FLOAT,false,48,o);
 });
 }
 gl.bindBuffer(gl.ARRAY_BUFFER,set.tv);
-gl.bufferData(gl.ARRAY_BUFFER,T,use);
+send(gl.ARRAY_BUFFER,'tvCapacity',pen.t);
 if(!live){
 const all=set.cuts||[{t0:0}];
 for(const c of all){
@@ -514,165 +449,6 @@ this.calls=calls+1;
 }
 }
 
-
-const HZ=[2.1,1.55,1.12,0.82],
-DAMP=[0.3,0.26,0.24,0.3];
-export class Things{
-constructor(max=128){
-this.max=max;
-this.data=new Float32Array(12*4*max);
-this.n=1;
-this.list=[null];
-for(let i=0;i<max;i++)this.data[(i*12+9)*4+3]=1;
-}
-add(x,y,z,extra={}){
-const id=this.n++,
-t={
-id,
-x,
-y,
-z,
-dx:0,
-dy:0,
-dz:0,
-a:0,
-k:1,
-px:0,
-py:0,
-pz:0,
-pa:0,
-o:new Float64Array(32),
-v:new Float64Array(32),
-boil:0,
-shake:0,
-awake:false,
-soft:1,
-...extra,
-};
-this.list.push(t);
-const d=this.data,
-k=(id*12+9)*4;
-d[k]=x;
-d[k+1]=y;
-d[k+2]=z;
-d[k+3]=1;
-return t;
-}
-kick(t,vx,vy,va=0,rand=Math.random){
-for(let i=0;i<8;i++){
-const p=i>>1,
-l=i&1?1.45:0.8,
-j=0.7+0.6*rand();
-t.v[i*4]+=vx*l*j;
-t.v[i*4+1]+=vy*l*j;
-t.v[i*4+3]+=va*l*j*(1+0.2*p);
-}
-t.awake=true;
-t.shake=Math.min(1,t.shake+0.5);
-}
-update(dt,beat,onHome){
-let busy=0;
-const n=Math.max(1,Math.ceil(dt/0.009)),
-h=dt/n,
-D=this.data;
-for(let q=1;q<this.n;q++){
-const t=this.list[q],
-mx=t.dx-t.px,
-my=t.dy-t.py,
-mz=t.dz-t.pz,
-ma=t.a-t.pa;
-t.px=t.dx;
-t.py=t.dy;
-t.pz=t.dz;
-t.pa=t.a;
-if(mx||my||mz||ma){
-for(let i=0;i<32;i+=4){
-t.o[i]-=mx;
-t.o[i+1]-=my;
-t.o[i+2]-=mz;
-t.o[i+3]-=ma;
-}
-t.awake=true;
-t.shake=Math.max(
-t.shake,
-Math.min(1,((Math.abs(mx)+Math.abs(my)+Math.abs(ma)*2)/Math.max(dt,0.001))*0.12),
-);
-}
-const k=q*48;
-if(t.awake){
-let big=0;
-for(let i=0;i<8;i++){
-const p=i>>1,
-w=6.283*HZ[p]*(i&1?0.66:1)*t.soft,
-c=2*DAMP[p]*w,
-e=i*4;
-for(let s=0;s<n;s++)
-for(let j=0;j<4;j++){
-t.v[e+j]+=(-w*w*t.o[e+j]-c*t.v[e+j])*h;
-t.o[e+j]+=t.v[e+j]*h;
-}
-for(let j=0;j<4;j++)big=Math.max(big,Math.abs(t.o[e+j])+Math.abs(t.v[e+j])*0.08);
-}
-if(big<0.012&&!(mx||my||ma)){
-t.o.fill(0);
-t.v.fill(0);
-t.awake=false;
-onHome?.(t);
-}
-for(let i=0;i<8;i++){
-const e=i*4,
-l=Math.hypot(t.o[e],t.o[e+1],t.o[e+2]),
-cap=t.cap||2.6,
-f=l>1e-6?(Math.tanh(l/cap)*cap)/l:1;
-D[k+e]=t.o[e]*f;
-D[k+e+1]=t.o[e+1]*f;
-D[k+e+2]=t.o[e+2]*f;
-D[k+e+3]=Math.tanh(t.o[e+3]);
-}
-}
-D[k+32]=t.dx;
-D[k+33]=t.dy;
-D[k+34]=t.dz;
-D[k+35]=t.a;
-D[k+39]=t.k;
-if(t.shake>0.02){
-if(beat)t.boil=1+Math.floor(Math.random()*900);
-t.shake*=Math.exp(-dt*3.2);
-}else t.shake=0;
-D[k+40]=t.boil;
-D[k+41]=t.boil?0.55+0.6*t.shake:0;
-if(t.kind!=='sky'&&(t.awake||t.shake))busy++;
-}
-return busy;
-}
-
-hold(t,x,y,a=0){
-for(let i=0;i<8;i++){
-const p=i>>1,
-l=[0.35,0.8,1.35,1.0][p]*(i&1?1.35:0.85);
-t.o[i*4]=x*l;
-t.o[i*4+1]=y*l*(p===2?-0.6:1);
-t.o[i*4+3]=a*l;
-}
-const k=t.id*48;
-for(let i=0;i<32;i++)this.data[k+i]=t.o[i];
-}
-}
-export const spring=(s,dt,hz,damp,to=0)=>{
-const n=Math.max(1,Math.ceil(dt/0.009)),
-h=dt/n,
-w=6.283*hz;
-for(let i=0;i<n;i++){
-s.v+=(-w*w*(s.x-to)-2*damp*w*s.v)*h;
-s.x+=s.v*h;
-}
-if(Math.abs(s.x-to)+Math.abs(s.v)*0.05<(s.e||1e-4)){
-s.x=to;
-s.v=0;
-}
-return s.x;
-};
-export{HZ,DAMP};
 export function look(P,A,roll,fov,asp,near=3,far=420){
 
 let zx=P[0]-A[0],

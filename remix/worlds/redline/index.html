@@ -30,6 +30,7 @@ look: {"name": "redline", "first_ink": "#fff", "title": "One red line", "says": 
 <link rel="modulepreload" href="/remix/worlds/redline/places/end.js">
 <link rel="modulepreload" href="/remix/worlds/redline/mirror.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/redline/visor.js">
 <link rel="modulepreload" href="/remix/worlds/redline/shade.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -39,6 +40,7 @@ look: {"name": "redline", "first_ink": "#fff", "title": "One red line", "says": 
 <link rel="modulepreload" href="/remix/worlds/redline/hands.js">
 <link rel="modulepreload" href="/remix/worlds/redline/ride.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/redline/tune.js">
@@ -72,7 +74,7 @@ look: {"name": "redline", "first_ink": "#fff", "title": "One red line", "says": 
       <div class="words shown">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      {% if game_now %}<p class="fuse" data-featured><button type="button" data-light data-again="Light it again">Light the fuse</button></p>{% endif %}</div>
+      <p class="fuse"><button type="button" data-light data-again="Light it again">Light the fuse</button></p></div>
     </div></div>{% endif %}
   </section>
 </main>

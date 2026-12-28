@@ -21,7 +21,8 @@ import {
 import { Limbs, person } from './kit/life.js';
 import { BRAND, bomb } from './kit/studio.js';
 import { write, ink } from './kit/strokes.js';
-import { before, after, guest } from './words.js';
+import { before, after, guest } from './speller.js';
+import { Signal } from './signal.js';
 import { Crew } from './crew.js';
 
 const L = 8.4,
@@ -229,10 +230,23 @@ export class Ship {
           ),
         );
     const nm = w.narrow;
-    this.line = nm ? [V(-3.6, 1.98, 2.62), V(1.95, 1.9, 2.72)] : [V(1.5, 16.6, 0), V(L + 5.0, 4.95, 0)];
+    this.line = nm
+      ? [V(-3.06, 13.74, 1.75), V(1.57, 13.56, 1.75)]
+      : [V(3.28, 12.24, 0.61), V(9.8, 11.18, 0.61)];
+    this.row = nm ? 1.07 : 1.88;
+    this.first = after.length > 5 ? clamp(before.length, 3, after.length - 3) : after.length;
     rope(V(1.5, 16.6, 0), V(L + 5.0, 4.95, 0), 0.35, 0.035);
-    if (nm) {
-      rope(...this.line, 0.05, 0.03);
+    // A single yard for the signal sail or a pair of lines of short
+    // pennants. Both leave the writing and the controls on deck clear.
+    const [yard, tip] = this.line;
+    rope(yard, tip, 0.05, 0.03);
+    rope(yard, nm ? V(-3.7, 15.6, 0) : V(2.7, 11.7, 0), 0.08, 0.023);
+    rope(tip, V(1.5, 16.6, 0), 0.08, 0.023);
+    if (!nm) rope(tip, V(L + 5, 4.95, 0), 0.1, 0.023);
+    if (this.first < after.length) {
+      const lower = this.line.map((p) => p.clone().add(V(0, -this.row, 0)));
+      rope(...lower, 0.05, 0.022);
+      this.line.forEach((p, i) => rope(p, lower[i], 0, 0.02));
     }
     const mx = nm ? 0.55 : 6.5,
       mz = nm ? 1.0 : 0;
@@ -423,6 +437,7 @@ export class Ship {
     g.add(this.hull);
     this.sail();
     this.flags();
+    if (!w.band) this.signal = new Signal(this, cloth);
     this.shot();
     this.crew();
     this.chart();
@@ -527,15 +542,22 @@ export class Ship {
       N = [],
       [a, b] = this.line,
       nm = w.narrow,
-      s0 = nm ? 0.015 : 0.1,
-      step = nm ? 0.196 : 1 / 7.1,
-      ds = Math.min(step, (nm ? 0.98 : 0.88) / n), // a long word gets smaller flags
-      size = (nm ? 1.14 : 2.15) * (ds / step);
-    for (let k = 0; k < n; k++)
+      split = this.first,
+      rows = n > split ? 2 : 1,
+      span = Math.min(nm ? 0.249 : 0.28, 0.985 / Math.max(split, n - split)),
+      height = Math.min(this.row * (rows > 1 ? 0.86 : 1.24), (b.x - a.x) * span * 0.96);
+    for (let k = 0; k < n; k++) {
+      const lower = k >= split,
+        count = lower ? n - split : split,
+        start = 0.5 - (count * span) / 2 + (lower ? k - split : k) * span + span * 0.043,
+        p = a.clone().lerp(b, start),
+        q = a.clone().lerp(b, start + span * 0.916);
+      if (lower) {
+        p.y -= this.row;
+        q.y -= this.row;
+      }
       for (let j = 0, o = P.length / 3; j <= 8; j++)
         for (let i = 0; i <= 8; i++) {
-          const p = a.clone().lerp(b, s0 + k * ds),
-            q = a.clone().lerp(b, s0 + k * ds + ds * (nm ? 0.857 : 0.838));
           P.push(p.x, p.y, q.y);
           U.push(i / 8, 1 - j / 8);
           N.push(k, q.x - p.x, 0);
@@ -544,14 +566,27 @@ export class Ship {
             I.push(c, c + 9, c + 1, c + 1, c + 9, c + 10);
           }
         }
+    }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
     g.setAttribute('uv', new T.BufferAttribute(new Float32Array(U), 2));
     g.setAttribute('aF', new T.BufferAttribute(new Float32Array(N), 3));
     g.setAttribute('normal', new T.BufferAttribute(new Float32Array(P.length), 3));
     g.setIndex(I);
-    const own = before.length;
-    const vert = `vec3 cloth(vec2 q){float k=aF.x,late=step(${own}.-.5,k),on=mix(1.,smoothstep(0.,1.,uMore*1.6-(k-${own}.)*.5),late),d=1.-q.y;float x=position.x+aF.y*q.x*1.12,y=mix(position.y,position.z,q.x)-.12-(${size.toFixed(2)}*d+.0)*on;float a=uTime*4.2*uFill+k*1.7;float z=(.05+.30*d)*sin(a+q.x*4.2-d*2.6)*mix(.35,1.,uFill)+uFill*.35*d*d;x+=uFill*d*.22-uGust*d*.4;return vec3(x,y,z*${nm ? '.35' : '.8'}+${(nm ? 2.74 : 0.05).toFixed(2)});}`;
+    const own = before.length,
+      delay = 0.72 / Math.max(1, n - own - 1);
+    const vert = `vec3 cloth(vec2 q) {
+      float k = aF.x;
+      // Even a six-letter extension unfurls all the way to the last letter.
+      float on = k < ${own}. ? 1. : smoothstep(0.,.36,uMore * 1.16 - (k-${own}.)*${delay.toFixed(4)});
+      float d = (1.-q.y)*on;
+      float a = uTime*4.2*uFill+k*1.7;
+      float x = position.x+aF.y*q.x;
+      float y = mix(position.y,position.z,q.x) - .045 - ${height.toFixed(3)}*d;
+      float z = (.03+.26*d)*sin(a+q.x*4.2-d*2.6)*mix(.35,1.,uFill)+uFill*.27*d*d;
+      x += d*(uFill*.095-uGust*.24+.048*sin(a));
+      return vec3(x,y,z*${nm ? '.35' : '.72'} + ${(nm ? 1.88 : 0.74).toFixed(2)});
+    }`;
     const c = cloth(w, {
       map: tex,
       vert,
@@ -580,7 +615,11 @@ export class Ship {
       n = 1100,
       m = Math.round((n * D) / W),
       r = rng(8),
-      tex = drawn(n, m, (c) => {
+      // The chart is just the parchment and its border. Its
+      // lettering is separate HTML at the full display resolution.
+      px = this.w.phone ? 800 : n,
+      tex = drawn(px, Math.round((m * px) / n), (c, xres, yres) => {
+        c.scale(xres / n, yres / m);
         c.fillStyle = '#e9d6a8';
         c.fillRect(0, 0, n, m);
         for (let i = 0; i < 900; i++) {
@@ -752,6 +791,7 @@ export class Ship {
       g = this.group,
       a = sea.air;
     this.fill += (a - this.fill) * Math.min(1, dt * (a < this.fill ? 3.2 : 1.6));
+    this.signal?.tick(dt);
     this.uFill.value = this.fill;
     this.uMore.value += (this.more - this.uMore.value) * Math.min(1, dt * 2.4);
     this.uGust.value *= Math.exp(-dt * 1.8);
@@ -796,7 +836,7 @@ export class Ship {
         arms: [V(-7.1, 3.85, -0.35), V(-7.05, 3.85, 0.45)],
       });
     }
-    if (guest === 'fizz')
+    if (!this.signal?.sail.visible && guest === 'fizz')
       this.fizz(
         V(2.35, 11.95, 0.1), // on the yard, hoisting his flags
         t,

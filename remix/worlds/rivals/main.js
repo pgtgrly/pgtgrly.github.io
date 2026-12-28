@@ -1,8 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{Actor}from'./actor.js';
 import{Hero}from'./hero.js';
 import{Studio}from'./studio.js';
+import{carved}from'./props.js';
 import{Talks}from'./talks.js';
 import{Writing}from'./writing.js';
 import{End}from'./end.js';
@@ -51,8 +53,13 @@ for(const s of show.stages)s.scored?.();
 const KIND=[Hero,Studio,Talks,Writing,End],
 els=[...document.querySelectorAll('.stage')];
 show.stages=els.slice(0,KIND.length).map((el,i)=>new KIND[i](el,show));
-const sharp=()=>
-Math.min(devicePixelRatio||1,still?1.5:innerWidth<760?2.5:2)*(show.thin||1);
+
+const sharp=(area)=>
+Math.min(
+Math.sqrt(2260000/Math.max(1,area)),
+devicePixelRatio||1,
+still?1.5:innerWidth<760?2.5:2,
+)*(show.thin||1);
 let W=0,
 H=0;
 const seen=(s)=>{
@@ -65,13 +72,14 @@ const nw=innerWidth!==W;
 W=innerWidth;
 H=innerHeight;
 for(const s of show.stages){
-if(!still&&!seen(s)){
+if(!seen(s)){
 if(s.w)s.drop();
 continue;
 }
 const r=s.el.getBoundingClientRect();
-if(force||nw||!s.w||Math.abs(r.height-s.h)>1||s.D!==sharp()){
-s.size(sharp());
+const d=sharp(r.width*r.height);
+if(force||nw||!s.w||Math.abs(r.height-s.h)>1||s.D!==d){
+s.size(d);
 if(still){
 fresh();
 s.still();
@@ -160,8 +168,7 @@ let slow=0;
 function frame(now){
 const raw=Math.max(0,now-last)/1000;
 last=now;
-requestAnimationFrame(frame);
-if(document.hidden)return;
+
 fit();
 cue(pick());
 if(raw>0.055&&raw<1.5){
@@ -265,11 +272,37 @@ return run(warm);
 const start=()=>{
 if(!innerWidth||!innerHeight)return false;
 root.classList.add('live');
+if(still)root.classList.add('still');
 fit(true);
 if(!show.stages.some((s)=>s.w))return false;
+const studio=show.stages.find((s)=>s instanceof Studio);
+const fuse=studio?.el.querySelector('[data-do="fuse"]');
+const label=()=>{
+if(fuse)fuse.textContent=carved()?'Flip the blocks':'Let it go off';
+};
+label();
+apps.onFrame(()=>{
+label();
+if(!studio?.w)return;
+
+const hero=show.stages[0];
+if(hero?.w){
 if(still){
-root.classList.add('still');
-apps.on(()=>requestAnimationFrame(()=>fit(true)));
+fresh();
+hero.still();
+}
+hero.draw();
+}
+
+const reset=studio.up&&studio.on;
+if(still||reset)fresh();
+studio.bl.turn(studio.cx,still||show.held||!studio.on);
+if(still)studio.still();
+else if(reset)studio.enter(0);
+studio.draw();
+});
+if(still){
+if(pin!==null)goto(pin);
 addEventListener('scroll',()=>fit(),{passive:true});
 addEventListener('resize',()=>fit(true));
 }else if(pin!=null){
@@ -279,7 +312,11 @@ run(+(q.get('warm')||20));
 cue(pick());
 paint(true);
 last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 }
 document.title+=' ready'.repeat(pin!=null||(still&&q.has('still'))?1:0);
 return true;

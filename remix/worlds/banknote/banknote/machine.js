@@ -2,7 +2,7 @@
 
 
 import{M4,TAU,clamp}from'./gl.js';
-import{after,before,mixed,tiles}from'/remix/parts/words.js';
+import{after,before,mixed,tiles}from'/remix/parts/speller.js';
 import*as F from'./wheels.js';
 import{any}from'./note.js';
 import{say}from'./sound.js';
@@ -100,11 +100,12 @@ say.win();
 
 leave(away,now){
 this.away=away||!after;
+if(this.away)for(const w of this.wheels)w.form.face.fill(code(STAR));
 for(const q of this.loose)q.off=q.form.off=true;
 this.state=this.away?'away':'first';
 this.order=home;
 this.wait=0;
-this.set(this.away?[]:home.slice(0,before.length),now?{now}:{spins:2,slow:2.6});
+this.set(this.away?[]:home.slice(0,before.length),now?{now}:{spins:1,slow:9});
 }
 
 scatter(b,still){

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{World,STEP}from'./world.js';
 const c=document.querySelector('canvas.pour'),
 root=document.documentElement,
@@ -28,10 +29,9 @@ return 2;
 return 1;
 };
 function frame(now){
-requestAnimationFrame(frame);
 const ms=Math.max(0,now-last);
 last=now;
-if(document.hidden||scrollY>c.clientHeight||!size())return;
+if(scrollY>c.clientHeight||!size())return;
 if(!st.ready){
 st.measure(8);
 if(st.ready)for(let i=0;i<100;i++)st.step(STEP);
@@ -80,7 +80,12 @@ y=e.clientY-r.top;
 if(x>=0&&x<r.width&&y>=0&&y<r.height)w.pour(x,y);
 });
 last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+target:c,
+});
 }
 window.world={w};
 }catch(e){

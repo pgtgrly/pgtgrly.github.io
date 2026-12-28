@@ -189,7 +189,7 @@ button {
   mask: linear-gradient(#0000 14px, #000 30px calc(100% - 30px), #0000 calc(100% - 14px));
 }
 .lit .away,
-.lit .away .apps-nav button {
+.lit .away :is(.apps-nav, .apps-nav button) {
   pointer-events: none;
 }
 .lit .away {
@@ -369,4 +369,20 @@ html:not(.lit) .tools {
 }
 html:not(.lit) .front {
   padding-bottom: 2rem;
+}
+/* The picture beside its title on the plain page. */
+.app h3 .reel {
+  display: none;
+}
+html:is(.plain, :not(.js)) .app h3:has(.reel) {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+}
+html:is(.plain, :not(.js)) .app h3 .reel {
+  display: block;
+  flex: none;
+  width: 1.85em;
+  height: 1.85em;
+  transform: rotate(-4deg);
 }

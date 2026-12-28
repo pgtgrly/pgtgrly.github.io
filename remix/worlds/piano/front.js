@@ -30,14 +30,23 @@ this.stage=new Stage(this,$('[data-cut="stage"]'));
 open(){
 if(!this.fit())return false;
 this.tiles.spell(apps.app);
+if(this.bang.tune)this.bang.change(apps.app,1);
 
+let reel,end;
 apps.words=(from,to,d)=>{
+clearTimeout(end);
+reel?.cancel();
 from.removeAttribute('data-going');
 if(this.calm)return;
-to.animate([{transform:'translateY('+d*0.55+'em)'},{transform:'none'}],{
+reel=to.animate([{transform:'translateY('+d*0.55+'em)'},{transform:'none'}],{
 duration:280,
 easing:'cubic-bezier(.18,.8,.24,1)',
 });
+
+end=setTimeout(()=>{
+reel.cancel();
+reel=null;
+},440);
 };
 this.places=new Places(this);
 this.hands=new Hands(this);
@@ -62,6 +71,12 @@ if(this.way)this.way.measure();
 else this.way=new Way(this);
 this.bang.measure();
 this.stage.fit(this.roll.at(this.stage.el),p.pit);
+const order=$('.say');
+const sheet=order&&this.roll.at(order);
+if(sheet){
+this.tiles.from=Math.min(sheet.y,this.stage.top);
+this.tiles.end=Math.max(sheet.y+sheet.h,this.stage.end);
+}
 this.high=paper.offsetHeight;
 style.height=`${Math.ceil(this.way.end+p.H+p.deep)}px`;
 }

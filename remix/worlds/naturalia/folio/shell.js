@@ -144,5 +144,7 @@ put(y,p.a+k,Math.min(1,k*0.5+0.2,(far-k)*0.5+0.2)*0.94);
 }
 }
 }
-return{data:Uint8Array.from(out,(v)=>v*255),wide,tall};
+const data=new Uint8Array(out.length);
+for(let i=0;i<out.length;i++)data[i]=out[i]*255;
+return{data,wide,tall};
 }

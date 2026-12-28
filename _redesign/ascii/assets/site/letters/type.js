@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A camera that sees in letters. The place is drawn small and never shown; each cell of the page looks at its own bit of it
 // and picks a sign.
+import { compileScene } from '../linking.js';
 import * as T from '../kit/three.min.js';
 import { DAY, NIGHT } from '../inks.js';
 import { body, loaded } from '../faces.js';
@@ -53,7 +54,6 @@ const ALL_OVER = 'precision highp float;in vec3 position;void main(){gl_Position
 
 export class Type {
   constructor(canvas, { keep }) {
-    if (!document.createElement('canvas').getContext('webgl2')) throw new Error('no WebGL 2');
     const r = new T.WebGLRenderer({
       canvas,
       antialias: false,
@@ -116,9 +116,9 @@ export class Type {
   prepare({ scene, depth }, camera) {
     const shade = alone(this.quads, depth);
     return Promise.all([
-      this.r.compileAsync(scene, camera),
-      this.r.compileAsync(shade, camera),
-      ...[this.choose, this.paper, this.print].map((page) => this.r.compileAsync(page, this.flat)),
+      compileScene(this.r, scene, camera),
+      compileScene(this.r, shade, camera),
+      ...[this.choose, this.paper, this.print].map((page) => compileScene(this.r, page, this.flat)),
     ]);
   }
   get software() {

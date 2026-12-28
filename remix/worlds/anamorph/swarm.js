@@ -10,7 +10,7 @@ const HANGING=0,
 LOOSE=1,
 HAULED=2;
 const LATE=18;
-const FLIP=0.9;
+const FLIP=0.46;
 const r=rng(4);
 
 const lates=()=>
@@ -48,6 +48,7 @@ this.idle=new Float32Array(N).fill(9);
 this.flip=new Float32Array(N).fill(9);
 this.knot=new Float32Array(N*2);
 this.taut=new Float32Array(N).fill(1);
+this.quick=new Uint8Array(N);
 this.place=boards.place;
 this.late=lates();
 this.gap=new Float32Array(N).fill(1);
@@ -66,6 +67,9 @@ return this.mode.some((m)=>m);
 put(place){
 this.mode.fill(HANGING);
 this.taut.fill(1);
+this.quick.fill(0);
+this.twist.fill(0);
+this.tv.fill(0);
 this.flip.fill(9);
 this.place.fill(place);
 this.boards.dab();
@@ -104,28 +108,46 @@ this.twist[i]=((this.twist[i]+Math.PI)%TAU)-Math.PI;
 change(place,d){
 const{layout}=this.w,
 now=homes[layout][place],
-eye=this.boards.eye;
+eye=this.boards.eye,
+motion=this.boards.app?.motion;
 for(let i=0;i<N;i++){
 if(!this.hall.K[i]||this.mode[i]===LOOSE)continue;
 const was=homes[layout][this.place[i]],
 go=
-was!==now&&
-Math.hypot(...[0,1,2].map((k)=>was.P[i*3+k]-now.P[i*3+k]))+
+(this.w.other&&this.boards.rig[i])||
+(was!==now&&
+Math.hypot(
+was.P[i*3]-now.P[i*3],
+was.P[i*3+1]-now.P[i*3+1],
+was.P[i*3+2]-now.P[i*3+2],
+)+
 Math.abs(was.K[i]-now.K[i])>
-0.02;
+0.02);
 if(!go&&!this.boards.has(i)){
 this.place[i]=place;
 continue;
 }
-const[X]=seen(eye,was.P[i*3],was.P[i*3+1],was.P[i*3+2]),
+const[X,Y]=seen(eye,was.P[i*3],was.P[i*3+1],was.P[i*3+2]),
 x=clamp((X-this.boards.x0)/this.boards.wide);
-this.flip[i]=-(d<0?1-x:x)*0.5-this.seed[i][0]*0.12;
+const y=clamp(Y/eye.fh);
+const delay=
+motion==='attract'
+?1-Math.abs(x*2-1)
+:motion==='pour'
+?y
+:motion==='orbit'
+?Math.atan2(y-0.5,x-0.5)/TAU+0.5
+:d<0
+?1-x
+:x;
+this.flip[i]=-delay*0.18-this.seed[i][0]*0.05;
 this.flipping=true;
 if(!go)this.place[i]=place;
-else this.haul(i,place,this.flip[i]);
+else this.haul(i,place,this.flip[i],true);
 }
 }
-haul(i,place,clock=0){
+haul(i,place,clock=0,quick=false){
+this.quick[i]=+quick;
 const{P,Q}=this.hall;
 this.mode[i]=HAULED;
 this.clock[i]=clock;
@@ -301,13 +323,17 @@ this.haul(i,place);
 back(i,dt,p,q){
 const o=i*7,
 {from}=this;
-this.clock[i]+=dt/1.9;
+this.clock[i]+=dt/(this.quick[i]?0.52:1.9);
 const k=clamp(this.clock[i]),
 c=1-(1-k)**3,
 up=Math.sin(k*Math.PI)*0.6;
 if(this.taut[i]<1)this.taut[i]=Math.min(1,k*2.5);
 p[0]=mix(from[o],p[0],c);
 p[1]=Math.max(0.1,mix(from[o+1],p[1],c)+up);
+if(this.quick[i]){
+if(this.boards.app?.motion==='orbit')p[0]+=up*this.seed[i][4];
+if(this.boards.app?.motion==='pour')p[1]-=up*0.75;
+}
 p[2]=mix(from[o+2],p[2],c);
 if(k>=1){
 this.mode[i]=HANGING;

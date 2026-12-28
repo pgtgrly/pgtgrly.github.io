@@ -25,15 +25,17 @@ export const runs=(el)=>$$('.pr:not(.big1)',el);
 
 
 
-export const write=(pieces,S,bareS,{width,height,k})=>{
+export const write=(pieces,S,bareS,{width,height,k},reuse=[])=>{
 const M=MOODS[page.mood],
 cvs={},
 get=(b)=>
 (cvs[b]||=(()=>{
-const c=document.createElement('canvas');
-c.width=width;
-c.height=height;
+const c=reuse.pop()||document.createElement('canvas');
+if(c.width!==width)c.width=width;
+if(c.height!==height)c.height=height;
 const g=c.getContext('2d');
+g.resetTransform();
+g.clearRect(0,0,width,height);
 g.scale(k,k);
 return g;
 })()),

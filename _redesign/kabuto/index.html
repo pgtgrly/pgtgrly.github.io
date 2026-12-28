@@ -43,7 +43,7 @@ layout: null
       <h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " " }}</p>
       <p>{{ t.studio.about }} <span class="cast">{{ cast_line }}</span></p>
-      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="js-only" data-featured data-do="light">Light the fuse</button>{% endif %}</p>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="light">Light the fuse</button></p>
 {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
       {% if game.text %}<p class="more">{{ game.text }}</p>

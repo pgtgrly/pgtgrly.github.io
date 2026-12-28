@@ -2,7 +2,6 @@
 // The studio. Nobody wants the bomb. The blocks spell the short word; the bang makes them the long one, and turns each cat into the other colour.
 import { Scene } from './scene.js';
 import { Blocks } from './blocks.js';
-import { apps } from './apps.js';
 import { botch, fetch } from './crew.js';
 import { poly } from './props.js';
 import { wait, go, jump, all } from './actor.js';
@@ -26,7 +25,7 @@ export class Studio extends Scene {
     const long = !!this.bl?.long;
     this.bl = new Blocks(this, this.u, this.fy, w * (tall ? 0.64 : 0.5));
     this.bl.lay(long, this.cx);
-    this.hears ??= apps.on(() => (this.other = true));
+
     if (this.on) this.pose();
   }
   paint(x) {
@@ -157,11 +156,6 @@ export class Studio extends Scene {
     if (f.fall) this.main.kick(this.m, this.fy - 30, 240, 4);
   }
   go(dt) {
-    // another app was asked for: not while the cats stand on the blocks
-    if (this.other && !this.up) {
-      this.other = false;
-      this.bl.turn(this.cx);
-    }
     this.bl.tick(dt);
   }
   *toss(A, Z, T) {

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{dwell}from'/remix/parts/dwell.js';
 import{bookmark}from'/remix/parts/reader.js';
 import{state}from'./state.js';
@@ -52,7 +53,7 @@ ground,
 }from'./stage.js';
 import{make,lay}from'./knits.js';
 import{RN,rope,tag,lastAt,pullOn,ballOff,ballP}from'./strand.js';
-import{BM,boom,studio,MO,darnIt,eatOne,mothy}from'./studio.js';
+import{BM,boom,studio,patterns,pattern,MO,darnIt,eatOne,mothy}from'./studio.js';
 import{needles,hatty,things,rolling,K9,cat}from'./kitten.js';
 
 
@@ -228,7 +229,12 @@ m.g.visible=o>0.01;
 if(Math.abs(o-m.o)>0.004||o<0.01!==m.o<0.01){
 m.o=o;
 m.e.style.setProperty('--o',o.toFixed(3));
-m.e.style.pointerEvents=o<0.5||Math.abs(state.u-m.i)>0.4?'none':'';
+}
+const away=o<0.5||Math.abs(state.u-m.i)>0.4;
+if(away!==m.away){
+m.away=away;
+m.e.style.pointerEvents=away?'none':'';
+m.e.toggleAttribute('data-away',away);
 }
 if(o>0.01){
 const t=m3(m.e,m.qd,m.w0,m.h0);
@@ -284,7 +290,8 @@ state.word.g.visible=G.hat.g.visible=rope.strand.mesh.visible=state.u<0.95;
 pullOn(dt);
 hatty(dt);
 }
-if(Math.abs(state.u-2)<0.75)studio(dt,1-smooth(0.5,0.7,Math.abs(state.u-2)));
+if(BM.knit?.current)pattern(dt,Math.abs(state.u-2)<0.75);
+else if(Math.abs(state.u-2)<0.75)studio(dt,1-smooth(0.5,0.7,Math.abs(state.u-2)));
 else{
 G.hook.visible=false;
 if(Math.abs(state.u-2)>0.9){
@@ -383,7 +390,7 @@ if(Math.abs(state.u-2)<0.4){
 A.copy(G.bomb.home);
 A.y+=3*G.bomb.s;
 if(near(x,y,A,4.4*G.bomb.s*px))return'bomb';
-for(const t of G.tiles)if(near(x,y,t.home,2.2*t.s*px))return t;
+for(const t of G.tiles)if(near(x,y,t.home,2.2*t.s*px))return BM.knit?.current?'bomb':t;
 A.copy(G.crew.home);
 A.y+=2*G.crew.s;
 if(near(x,y,A,2.2*G.crew.s*px))return'crew';
@@ -561,8 +568,7 @@ gl.deleteSync(fences.shift());
 return fences.length<2;
 };
 const frame=(now)=>{
-requestAnimationFrame(frame);
-if(document.hidden||!state.W||(band&&scrollY>state.H+30)){
+if(!state.W||(band&&scrollY>state.H+30)){
 last=now;
 return;
 }
@@ -576,6 +582,15 @@ gl.flush();
 };
 let queued=0,
 settle=0;
+
+
+
+export function showPattern(painted){
+cancelAnimationFrame(queued);
+clearTimeout(settle);
+if(soft&&!pinned&&!painted)queued=requestAnimationFrame(()=>tick(0.016));
+else tick(0.016);
+}
 export const later=()=>{
 cancelAnimationFrame(queued);
 queued=requestAnimationFrame(()=>tick(0.016));
@@ -587,6 +602,7 @@ if(!mouse.hold)run(12);
 const done=()=>{
 lay();
 homeOf();
+if(!band)patterns(scene);
 state.built=true;
 state.ready=true;
 if(!band){
@@ -621,7 +637,7 @@ scrollTo({top:state.tops[Math.round(at)]??0,behavior:'instant'});
 run(warm);
 return[look.tris,look.calls];
 };
-if(!pinned)addEventListener('scroll',later,{passive:true});
+if(!pinned)if(!band)addEventListener('scroll',later,{passive:true});
 addEventListener('resize',()=>{
 fit();
 homeOf();
@@ -644,7 +660,12 @@ rope.rest=0.2;
 state.word.show(N.value);
 }
 last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+target:band?cv:null,
+resume(time){
+last=time;
+},
+});
 addEventListener('resize',()=>{
 fit();
 homeOf();

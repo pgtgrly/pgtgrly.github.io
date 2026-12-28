@@ -3,24 +3,22 @@
 
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{write}from'/remix/parts/kit/strokes.js';
-import{draw as stamp}from'/remix/parts/marks.js';
+import{spelling}from'/remix/parts/words.js';
+import{enamel}from'./gauge.js';
 
 const WAX='#f00',
 ORANGE='#0f0',
 TEAL='#00f',
 BLUE='#005aff',
 STONE='#000';
-const WIDE=1280;
+const WIDE=Math.min(innerWidth,innerHeight)<600?640:960;
 const TILE=0.58,
 TILE_GAP=0.08;
-const PICTURE=1.38;
 
 export class Drawings{
-
-constructor(den,{tiles,app,first}){
+constructor(den,app){
 this.den=den;
-this.letterTiles=tiles;
-this.turnTo(app,first);
+this.turnTo(app);
 this.canvas=Object.assign(document.createElement('canvas'),{
 width:WIDE,
 height:Math.round((WIDE*den.h)/den.w),
@@ -39,10 +37,20 @@ this.joy=0;
 this.sit=1;
 this.last=-1;
 }
-turnTo(app,first){
+turnTo(app){
+const{before,after}=spelling(app);
 this.app=app;
-this.tiles=first?this.letterTiles:[];
-this.guest=first?app?.guest:'';
+this.before=before.length;
+this.tiles=[...after].map((letter)=>({letter}));
+this.guest=app?.guest;
+this.gauge=!!app&&!this.tiles.length;
+if(this.gauge)this.fill(false);
+this.last=-1;
+}
+fill(full){
+this.full=full;
+this.badge=enamel(this.app,full,this.badge);
+this.fired=true;
 this.last=-1;
 }
 
@@ -60,12 +68,12 @@ x.setTransform(k,0,0,-k,0,this.canvas.height);
 x.lineCap=x.lineJoin='round';
 const p=this.places[this.at%this.places.length],
 t=beat/12;
-this.cup();
+if(!this.gauge)this.cup();
 this.robot(...p.robot,t);
 this.dog(...p.dog,t);
 if(this.tiles.length)this.word(letters);
-else if(this.app)this.picture();
-this.spark(t);
+else if(this.gauge)this.picture(t);
+if(!this.gauge)this.spark(t);
 if(this.guest==='fizz')this.fizz(t);
 return true;
 }
@@ -230,14 +238,43 @@ this.line(ORANGE,0.055,[bx-c,by-s],[bx+c,by+s]);
 }
 }
 
-picture(){
-const{x,den}=this;
-x.save();
-x.translate(den.word[0]-den.x,den.word[1]-den.y);
-x.scale(1,-1);
-x.fillStyle=WAX;
-stamp(x,this.app,0,0,PICTURE);
-x.restore();
+picture(t){
+const{den,app,full}=this;
+const x=den.word[0]-den.x,
+y=den.word[1]-den.y;
+const n=full?3:1;
+if(app.motion==='attract'){
+for(const sign of[-1,1])
+for(let i=0;i<n+2;i++){
+const h=y+0.08*i,
+reach=1.3-0.13*i;
+this.line(
+i===0?ORANGE:WAX,
+0.043,
+[x+0.28*sign,h],
+[x+reach*sign,h-0.21],
+[x+(reach+0.15)*sign,h-0.08],
+);
+this.disc(TEAL,x+(0.37+0.56*(0.5+0.5*Math.sin(t*4+i)))*sign,h-0.1,0.052);
+}
+}else if(app.motion==='orbit'){
+for(let j=0;j<n;j++){
+const path=[];
+for(let i=0;i<=52;i++){
+const a=(i*Math.PI)/26;
+path.push([x+1.15*Math.cos(a),y+0.27*Math.sin(a)+0.14*(j-1)*Math.cos(a)]);
+}
+this.line(j?BLUE:WAX,0.045,...path);
+this.disc(ORANGE,...path[Math.floor(t*12+j*15)%52],0.11);
+}
+}else{
+for(let i=0;i<=n;i++){
+const path=[];
+for(let j=-22;j<=22;j++)
+path.push([x+j*0.061,y+0.18*i-0.39+0.075*Math.sin(t*3+j*0.44+i)]);
+this.line(i%2?TEAL:WAX,0.062,...path);
+}
+}
 }
 
 word(shown){

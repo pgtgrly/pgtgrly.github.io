@@ -44,7 +44,18 @@ IN+
   for (int i = 0; i < 4; i++) { ivec2 d = i == 0 ? ivec2(1, 0) : i == 1 ? ivec2(-1, 0) : i == 2 ? ivec2(0, 1) : ivec2(0, -1), q = c + d; vec4 k = texture(uK, vU + vec2(d) * px); vec2 w = max(k.r, k.g) > .5 ? o : q.x < 0 || q.y < 0 || q.x > m.x || q.y > m.y ? o * .3 : texelFetch(uS, q, 0).rg; s += w.r; z += w.r - w.g; }
   float n = 2. * me - o.g + uC * (s - 4. * me) + .06 * (z - 4. * was), add = 0.; n = min(40., max(-40., n * uKeep)); for (int i = 0; i < 4; i++) if (uHit[i].z > 0.) { vec2 e = vU * uR - uHit[i].xy; float d = dot(e, e) / (uHit[i].z * uHit[i].z); add += uHit[i].w * (1. - d) * exp(-d); } vec4 k = texture(uK, vU); col = max(k.r, k.g) > .5 ? vec4(0) : vec4(n + add, me * uKeep + add, 0., 1.); }`;
 const THING_V=`uniform vec4 uBox; uniform vec2 uR; out vec2 vU; void main(){ vU = vec2(gl_VertexID & 1, gl_VertexID >> 1); vec2 p = mix(uBox.xy, uBox.zw, vU) / uR * 2. - 1.; gl_Position = vec4(p, 0., 1.); }`,
-THING_F=`in vec2 vU; uniform sampler2D uP; uniform vec4 uHow; out vec4 col; void main(){ vec4 c = texture(uP, vU); col = vec4(c.r * uHow.x + c.b * uHow.z, c.g * uHow.y, uHow.w * max(c.r, c.g), 1.); }`;
+THING_F=`in vec2 vU; uniform sampler2D uP; uniform vec2 uHow; out vec4 col; void main(){col=vec4(texture(uP,vU).rg*uHow,0.,1.);}`;
+
+function same(last,list){
+if(last.length!==list.length)return false;
+for(let i=0;i<list.length;i++){
+const a=last[i],
+b=list[i];
+if(a[0]!==b[0]||a[2]!==b[2]||a[3]!==b[3])return false;
+for(let j=0;j<4;j++)if(a[1][j]!==b[1][j])return false;
+}
+return true;
+}
 
 export class Air{
 constructor(){
@@ -61,11 +72,11 @@ soft:P(SOFT),
 thing:new Program(THING_V,THING_F),
 };
 const S=(k)=>new Sheet(k);
-this.v=[S('four'),S('four')];
-this.t=[S('four'),S('four')];
+this.v=[S('two'),S('two')];
+this.t=[S('one'),S('one')];
 this.skin=3.1;
 this.a=[S('one'),S('one')];
-this.s=[S('four'),S('four')];
+this.s=[S('two'),S('two')];
 this.w=S('one');
 this.d=S('one');
 this.k=S('col');
@@ -81,11 +92,12 @@ this.shift=[0,0];
 size(W,H,[cv,ct,cs]){
 const same=this.R&&this.R[0]===W&&this.R[1]===H;
 this.R=[W,H];
+this.last=null;
 for(const[l,c,kind]of[
-[this.v,cv,'four'],
+[this.v,cv,'two'],
 [this.a,cv,'one'],
-[this.t,ct,'four'],
-[this.s,cs,'four'],
+[this.t,ct,'one'],
+[this.s,cs,'two'],
 ]){
 const w=Math.max(2,Math.round(W/c)),
 h=Math.max(2,Math.round(H/c));
@@ -106,13 +118,17 @@ for(const h of this.h)h.size(W/ct/1.5,H/ct/1.5);
 this.cell=[cv,ct,cs];
 }
 
+
+
 things(list){
+if(this.last&&same(this.last,list))return;
+this.last=list;
 this.k.begin([0,0,0,0]);
 gl.enable(gl.BLEND);
 gl.blendEquation(gl.MAX);
 gl.blendFunc(gl.ONE,gl.ONE);
-for(const[p,box,a=1,b=1,c=0,h=0]of list){
-this.g.thing.use({uP:{t:p},uBox:box,uR:this.R,uHow:[a,b,c,h]});
+for(const[p,box,a=1,b=1]of list){
+this.g.thing.use({uP:{t:p},uBox:box,uR:this.R,uHow:[a,b]});
 square();
 }
 gl.blendEquation(gl.FUNC_ADD);
@@ -125,18 +141,30 @@ this.h[0].begin();
 this.g.soft.set({uK:this.h[1].t[0],uWay:[0,e]});
 cover();
 }
+inject=new Float32Array(32);
+drift=new Float32Array(32);
+hitsNow=new Float32Array(16);
+quiet=new Float32Array(16);
 step(dt,rounds=22){
 this.time+=dt;
 const g=this.g,
 R=this.R,
 sw=(l)=>l.reverse(),
 base={uR:R,uDt:dt},
-P=new Float32Array(32),
-Q=new Float32Array(32);
-this.points.slice(0,8).forEach((p,i)=>{
-P.set([p.x,p.y,p.r,p.t],i*4);
-Q.set([p.vx||0,p.vy||0,p.push??0,p.heat??1],i*4);
-});
+P=this.inject.fill(0),
+Q=this.drift.fill(0);
+for(let i=0;i<Math.min(8,this.points.length);i++){
+const p=this.points[i],
+j=i*4;
+P[j]=p.x;
+P[j+1]=p.y;
+P[j+2]=p.r;
+P[j+3]=p.t;
+Q[j]=p.vx||0;
+Q[j+1]=p.vy||0;
+Q[j+2]=p.push??0;
+Q[j+3]=p.heat??1;
+}
 this.w.begin();
 g.curl.use(base,{uV:this.v[0]});
 cover();
@@ -190,8 +218,15 @@ this.loud-=dt;
 const c=640,
 n=Math.max(1,Math.ceil((c*dt)/this.cell[2]/0.56)),
 k=((c*dt)/n/this.cell[2])**2,
-h=new Float32Array(16);
-this.hits.slice(0,4).forEach((q,i)=>h.set([q.x,q.y,q.r,q.a],i*4));
+h=this.hitsNow.fill(0);
+for(let i=0;i<Math.min(4,this.hits.length);i++){
+const q=this.hits[i],
+j=i*4;
+h[j]=q.x;
+h[j+1]=q.y;
+h[j+2]=q.r;
+h[j+3]=q.a;
+}
 for(let i=0;i<n;i++){
 this.s[1].begin();
 g.ring.use(base,{
@@ -200,14 +235,14 @@ uK:this.k.t[0],
 uShift:i?[0,0]:this.shift,
 uC:k,
 uKeep:Math.exp((-1.3*dt)/n),
-uHit:i?new Float32Array(16):h,
+uHit:i?this.quiet:h,
 });
 cover();
 sw(this.s);
 }
 if(this.loud<=0)for(const s of this.s)s.begin([0,0,0,0]);
 }
-this.hits=[];
+this.hits.length=0;
 this.shift=[0,0];
 }
 }

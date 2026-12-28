@@ -12,3 +12,6 @@ const root = document.documentElement,
   PI = Math.PI;
 
 export { root, canvas, band, q, reduced, still, PI };
+// A phone on its side has room for a narrow page beside the illustration.
+const sideways = matchMedia('(max-height: 519px) and (min-aspect-ratio: 19/20)');
+export const beside = () => !band && sideways.matches;

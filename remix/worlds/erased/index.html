@@ -9,6 +9,7 @@ look: {"name": "erased", "first_ink": "#000", "title": "Erased", "says": "One sh
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/erased/main.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -32,7 +33,7 @@ look: {"name": "erased", "first_ink": "#000", "title": "Erased", "says": "One sh
     {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p data-featured class="moves"><button type="button" data-light>Light it</button></p>{% endif %}
+      <p class="moves"><button type="button" data-light>Light it</button></p>{% endif %}
   </div></section>
   <section class="stop work" id="work" aria-labelledby="h-w"><div class="text"><h2 id="h-w">{{ t.job }}</h2></div></section>
   <section class="stop talks" id="talks" aria-labelledby="h-t"><div class="text">

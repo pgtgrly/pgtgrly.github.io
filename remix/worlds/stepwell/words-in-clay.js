@@ -6,7 +6,30 @@ import{box,mesh}from'/remix/parts/kit/geo.js';
 import{solid}from'/remix/parts/kit/letters.js';
 import{afloat}from'./crew.js';
 import{U}from'./well.js';
-import{before,tiles as letters}from'/remix/parts/words.js';
+import{before,tiles as letters,spelling}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
+import{garland}from'./garland.js';
+
+const clay=document.querySelector('[data-stop="clay"]');
+const title=clay?.querySelector('h2'),
+hint=clay?.querySelector('.aside');
+const heading=title?.textContent,
+tip=hint?.textContent;
+let words;
+function cue({app}){
+words=!!spelling(app).before;
+if(title)title.textContent=words?heading:app?'A garland for '+app.name:'Flowers on the water';
+if(hint)
+hint.textContent=words
+?tip
+:app
+?matchMedia('(prefers-reduced-motion: reduce)').matches
+?'Tap to scatter or gather the flowers.'
+:'Tap the flowers to scatter them. Watch the current bring them back together.'
+:'Tap the water to send out ripples.';
+}
+cue(apps);
+apps.on(cue);
 
 export function*clayWord({w,r,letterMat,water,tiles}){
 const last=letters.length-1,
@@ -24,12 +47,24 @@ g.scale.setScalar(0.8*size);
 return Object.assign(g,{face:f.material,roll:0,tip:0,hop:0,a:0,b:0,c:0,dye:0});
 }),
 );
+let flowers;
 const clayRed=new T.Color('#7e2a12'),
 wp=w.part({
 from:6.5,
 to:7.45,
 update(dt,u,t){
+if(!words&&!flowers&&apps.app){
+flowers=garland(w,water);
+wp.group.add(flowers.bunch);
+}
+if(flowers)flowers.bunch.visible=!words;
+if(!words){
+for(const g of tiles)g.visible=false;
+flowers?.tick(apps.app,dt);
+return;
+}
 tiles.forEach((g,i)=>{
+g.visible=true;
 for(const[v,q,k]of[
 ['roll','a',9],
 ['tip','b',12],
@@ -63,6 +98,7 @@ if(late&&rise>0.05&&rise<0.95)water.drop(x+(r()-0.5)*2,-8.2+r(),0.5,0.016);
 });
 },
 tap(ray){
+if(!words)flowers?.scatter();
 const p=w.floor(ray,U.uLevel.value);
 if(p)
 for(let i=0;i<5;i++)water.drop(p.x+(r()-0.5)*0.6,p.z+(r()-0.5)*0.6,1.1,0.02);

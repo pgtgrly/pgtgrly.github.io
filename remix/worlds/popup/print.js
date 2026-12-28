@@ -1,6 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{drawMark}from'/remix/parts/kit/studio.js';
+import{speller}from'/remix/parts/words.js';
+import{apps}from'/remix/parts/apps.js';
+import{draw}from'/remix/parts/marks.js';
+import{still,beside}from'./page.js';
 import{write,ink}from'/remix/parts/kit/strokes.js';
 import{state}from'./state.js';
 import{TS,pool,sheets,wipe}from'./leaves.js';
@@ -12,7 +16,8 @@ import{share,unfold}from'./more.js';
 
 const away=(el)=>
 el.closest('.one-by-one .app:not([data-on])')||
-(document.documentElement.hasAttribute('data-other-app')&&el.closest('[data-featured]'));
+(apps.app!==speller&&el.closest('[data-speller]'))||
+(apps.app===speller&&el.closest('.crest-action'));
 
 
 function arrows(x,el,base){
@@ -75,7 +80,10 @@ cut=T1.lastIndexOf(' '),
 L=cut>0?[T1.slice(0,cut),T1.slice(cut+1)]:[T1],
 x0=X+H*1.14,
 wide=b.width-H*1.14;
-drawMark(x,X+H/2,Y+H/2,H);
+if(apps.app&&apps.app!==speller){
+x.fillStyle='#ffd465';
+draw(x,apps.app,X+H/2,Y+H/2,H);
+}else drawMark(x,X+H/2,Y+H/2,H);
 let y=Y+H*(cut>0?0.33:0.5),
 cap=H*0.46;
 L.forEach((s,i)=>{
@@ -122,7 +130,7 @@ const out=()=>{
 if(!line.trim())return;
 x.fillText(line,L-base.left,top-base.top+as);
 if(dark)x.strokeText(line,L-base.left,top-base.top+as);
-if(P.closest('a,button')){
+if(P.closest('a,button')&&!P.closest('.s-type .list span')){
 x.fillRect(
 L-base.left,
 top-base.top+as+parseFloat(cs.fontSize)*0.13,
@@ -149,10 +157,42 @@ out();
 }
 }
 
+
+function ornament(c,i,side){
+c.save();
+c.translate(side*5,4.42);
+c.fillStyle=c.strokeStyle=i===2||i===3?'#6d341c':'#f6cc79';
+c.lineWidth=0.038;
+for(const turn of[-1,1]){
+c.save();
+c.scale(turn,1);
+c.beginPath();
+c.moveTo(0.98,0);
+c.lineTo(3.74,0);
+c.moveTo(1.8,0.17);
+c.lineTo(3.23,0.17);
+c.moveTo(1.8,-0.17);
+c.lineTo(3.23,-0.17);
+c.stroke();
+c.restore();
+}
+if(i===1&&apps.app)draw(c,apps.app,0,0,1.43);
+else{
+for(let j=0;j<8;j++){
+c.rotate(Math.PI/4);
+c.beginPath();
+c.ellipse(0,0.39,0.131,0.378,0,0,Math.PI*2);
+c.stroke();
+}
+}
+c.restore();
+}
+
 export function print(i,side,P){
 const key=i+':'+side+':'+state.version;
 if(P.key===key)return;
 P.key=key;
+P.ensure();
 const x=P.x,
 k=TS;
 x.setTransform(1,0,0,1,0,0);
@@ -160,7 +200,8 @@ x.clearRect(0,0,P.c.width,P.c.height);
 x.setTransform(k,0,0,k,side<0?PW*k:0,(PH/2)*k);
 pops[i].print(x,PW,PH/2);
 const el=sheets[i];
-if(el){
+if(el&&beside())ornament(x,i,side);
+else if(el){
 const t=el.style.transform;
 el.style.transform='none';
 x.setTransform(k/100,0,0,k/100,side<0?0:-PW*k,0);
@@ -168,21 +209,29 @@ words(x,el);
 el.style.transform=t;
 }
 P.t.needsUpdate=true;
-P.m.uniforms;
 }
 
 export const reprint=()=>{
-for(const P of pool.slice(0,2))P.keep();
+if(!still&&state.pin==null){
+for(let i=0;i<2;i++)pool[i].keep();
 wipe.value=0;
+}
 state.version++;
 };
 
 
 export const snug=(turned)=>{
 unfold();
+
+
+for(const el of sheets)el.toggleAttribute('data-painted',!beside());
+if(beside())return;
 for(const el of document.querySelectorAll('.sheet-in')){
 const parts=[...el.children],
-dot=unit(el.closest('.s-name'));
+dot=unit();
+
+
+if(!tight)el.style.setProperty('--hit',Math.ceil(43/dot)+'px');
 
 if(tight)
 shrink(el,parts,el.closest('.s-studio')?1520:el.closest('.s-type')?1810:1816,dot,turned);

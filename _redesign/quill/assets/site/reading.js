@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog: the strip runs down the side of the page and the roll is where you are reading. On a wide window a vine grows beside the words, with a flower for each post.
-import { open, clear, prepare } from './gpu.js';
+import { open, clear, prepare, compact, resolution } from './gpu.js';
 import { Stage, eye } from './stage.js';
 import { Sheet } from './pictures/sheet.js';
 import { trail } from './pictures/path.js';
@@ -26,7 +26,14 @@ async function build() {
   wide = W;
   const u = narrow ? 0.7 : 1;
   const sizes = { u, h: 15 * u };
-  stage = new Stage({ shadow: 2048, samples: 4, looks: 5, over: 4, fine: false, thick: 1.1 * u });
+  stage = new Stage({
+    shadow: compact ? 1024 : 2048,
+    samples: compact ? 0 : 4,
+    looks: 5,
+    over: 4,
+    fine: false,
+    thick: 1.1 * u,
+  });
   // it swings from side to side in the margin, a little
   const at = narrow
     ? 11
@@ -81,7 +88,7 @@ async function build() {
   building = false;
 }
 function size() {
-  const ratio = Math.min(devicePixelRatio || 1, 2);
+  const ratio = resolution(canvas);
   [canvas.width, canvas.height] = [
     Math.round(canvas.clientWidth * ratio),
     Math.round(canvas.clientHeight * ratio),
@@ -111,11 +118,12 @@ function draw() {
     focus: [14, 0.00005, 0.5, 0],
   });
 }
+let raf = 0;
 let then = performance.now();
 let seen = -1;
 function frame(now) {
   if (document.hidden) return;
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
   const dt = clamp((now - then) / 1000, 0, 0.05);
   then = now;
   const to = ahead();
@@ -134,19 +142,21 @@ draw();
 root.classList.add('lit');
 if (calm) addEventListener('scroll', draw, { passive: true });
 else {
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
   addEventListener('click', (e) => {
     if (!building && !e.target.closest?.('a,button'))
       vine?.springs.tap(e.clientX, -(e.clientY + scrollY), 22);
   });
   document.addEventListener('visibilitychange', () => {
     then = performance.now();
-    if (!document.hidden) requestAnimationFrame(frame);
+    cancelAnimationFrame(raf);
+    if (!document.hidden && !lost) raf = requestAnimationFrame(frame);
   });
 }
 // the page grows while pictures in it arrive, and changes with the window
 let soon;
 async function rebuild() {
+  if (lost) return;
   if (building) {
     soon = setTimeout(rebuild, 200);
     return;
@@ -161,4 +171,10 @@ new ResizeObserver(() => {
   clearTimeout(soon);
   soon = setTimeout(rebuild, 200);
 }).observe(document.body);
-canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
+let lost = false;
+canvas.addEventListener('webglcontextlost', () => {
+  lost = true;
+  cancelAnimationFrame(raf);
+  clearTimeout(soon);
+  root.classList.remove('lit');
+});

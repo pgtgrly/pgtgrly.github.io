@@ -1,0 +1,233 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+import{apps}from'./apps.js';
+import{bookmark}from'./reader.js';
+
+const DENSITY=2,
+MAX_PIXELS=3400000,
+DT=1/30;
+const smooth=(x)=>x*x*(3-2*x);
+const clamp=(x,m=1)=>Math.min(m,Math.max(0,x));
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const query=new URLSearchParams(location.search);
+
+export function journey(plan){
+const canvas=document.querySelector('canvas.world');
+const stops=[...document.querySelectorAll('[data-stop]')];
+if(!canvas||!stops.length)return;
+const c=canvas.getContext('2d',{alpha:false});
+if(!c)return;
+const steps=plan.settle??20;
+const held=query.has('u');
+const root=document.documentElement;
+const restore=bookmark('[data-stop]');
+const s={
+c,
+held,
+t:0,
+u:0,
+i:0,
+get scroll(){
+return scrollY;
+},
+get calm(){
+return motion.matches||query.has('still');
+},
+get app(){
+return apps.app;
+},
+
+frame(k){
+return s.frames[k]||s.frames[0];
+},
+at(k){
+return Math.max(0,1-Math.abs(k-s.u));
+},
+act(fn){
+fn?.(s);
+if(held)settle(steps);
+else if(s.calm){
+pending=steps;
+wake();
+}
+},
+};
+let last,
+animation=0,
+pending=null,
+needsLayout=false;
+
+function layout(){
+const bottom=Math.max(0,root.scrollHeight-innerHeight);
+const tops=stops.map((el)=>Math.max(0,el.getBoundingClientRect().top+scrollY));
+s.frames=stops.map((el,i)=>{
+const view=el.querySelector('[data-view]')||el;
+const r=view.getBoundingClientRect();
+const top=clamp(tops[i],bottom);
+const end=clamp((tops[i+1]??bottom+innerHeight)-innerHeight,bottom);
+return{
+top,
+end:Math.max(top,end),
+name:el.dataset.stop,
+x:r.left+r.width/2,
+y:r.top+scrollY-top+r.height/2,
+w:r.width,
+h:r.height,
+};
+});
+}
+function where(){
+const y=scrollY;
+for(let i=0;i<s.frames.length-1;i++){
+const start=s.frames[i].end;
+const span=s.frames[i+1].top-start;
+if(y<=start)return i;
+if(y<start+span){
+const k=(y-start)/span;
+return i+(s.calm?Math.round(k):smooth(clamp((k-0.16)/0.68)));
+}
+}
+return s.frames.length-1;
+}
+function position(u){
+s.u=clamp(u,stops.length-1);
+s.i=Math.round(s.u);
+s.name=s.frame(s.i).name;
+}
+function paint(){
+c.setTransform(s.sharp,0,0,s.sharp,0,0);
+c.save();
+plan.draw(s);
+c.restore();
+}
+function step(dt){
+s.t+=dt;
+plan.tick?.(s,dt);
+}
+function settle(n){
+for(let i=0;i<n;i++)step(DT);
+plan.still?.(s);
+paint();
+}
+function measure(first=false){
+if(!first&&document.hidden){
+needsLayout=true;
+return;
+}
+needsLayout=false;
+const W=canvas.clientWidth,
+H=canvas.clientHeight;
+if(!W||!H)return false;
+s.narrow=W<760||H>W*1.22;
+const previous=s.frames;
+layout();
+if(first)restore();
+if(!held)position(where());
+const sharp=Math.min(
+plan.density??DENSITY,
+devicePixelRatio||1,
+Math.sqrt((plan.pixels??MAX_PIXELS)/(W*H)),
+);
+if(W!==s.W||H!==s.H||s.sharp!==sharp){
+Object.assign(s,{W,H,sharp});
+canvas.width=Math.ceil(W*sharp);
+canvas.height=Math.ceil(H*sharp);
+plan.size?.(s);
+}else if(
+s.frames.every((r,i)=>{
+const q=previous[i];
+return r.top===q.top&&r.end===q.end&&r.w===q.w&&r.h===q.h&&r.x===q.x&&r.y===q.y;
+})
+)
+return true;
+if(!first)paint();
+return true;
+}
+function photo(u,warm=4){
+if(!(u>=0&&u<=s.frames.length-1))return;
+const i=Math.floor(u);
+const here=s.frames[i].top;
+const top=here+(u-i)*((s.frames[i+1]?.top??here)-here);
+scrollTo({top,behavior:'instant'});
+position(u);
+settle(warm);
+}
+function animate(now){
+animation=0;
+if(document.hidden||held)return;
+position(where());
+if(pending!=null){
+const count=pending;
+pending=null;
+if(s.calm)return settle(count);
+}
+if(!s.calm){
+step(last?Math.min(0.05,(now-last)/1000):1/60);
+last=now;
+animation=requestAnimationFrame(animate);
+}
+paint();
+}
+function wake(){
+last=0;
+if(!held&&!animation&&!document.hidden)animation=requestAnimationFrame(animate);
+}
+
+
+root.classList.add('developing');
+try{
+if(!measure(true))return;
+if(held)photo(clamp(+query.get('u')||0,stops.length-1),+(query.get('warm')??4));
+else if(s.calm)settle(steps);
+else paint();
+root.classList.add('lit','drawn');
+}finally{
+root.classList.remove('developing');
+}
+if(held){
+window.photograph=photo;
+document.title+=' ready';
+}else{
+if(!s.calm)wake();
+addEventListener(
+'scroll',
+()=>{
+if(s.calm)wake();
+},
+{passive:true},
+);
+motion.addEventListener('change',()=>{
+if(s.calm)pending=steps;
+wake();
+});
+}
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden){
+cancelAnimationFrame(animation);
+animation=0;
+}else{
+if(needsLayout)measure();
+wake();
+}
+});
+const observer=new ResizeObserver(()=>measure());
+for(const el of[canvas,...stops])observer.observe(el);
+addEventListener('resize',()=>measure());
+if(plan.tap)
+addEventListener('click',(e)=>{
+if(
+e.defaultPrevented||
+e.target.closest('a,button,summary,input,select,textarea,label')||
+getSelection()?.toString()
+)
+return;
+const index=stops.indexOf(e.target.closest('[data-stop]'));
+s.act(()=>plan.tap(s,e.clientX,e.clientY,index<0?s.i:index));
+});
+apps.on(({was,d})=>{
+if(!was)return;
+s.act(()=>plan.change?.(s,d));
+});
+return s;
+}

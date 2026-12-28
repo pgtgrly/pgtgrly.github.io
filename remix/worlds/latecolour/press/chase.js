@@ -2,6 +2,7 @@
 
 
 import{Pen,curve,ring,blot}from'./pen.js';
+import{lineAt}from'./springs.js';
 import{clamp,mix,smooth,TAU,rng}from'/remix/parts/kit/shape.js';
 
 const rot=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
@@ -361,8 +362,8 @@ this.mode='loop';
 this.bits=[];
 this.C={x:0,y:0,z:0};
 this.B={x:0,y:0,z:0};
-const p=new Pen(3);
-this.set=press.load(p);
+this.pen=new Pen(3);
+this.set=press.load(this.pen);
 this.set.live=1;
 this.redraw=true;
 this.stop=0;
@@ -444,13 +445,18 @@ if(i===3){
 const l=this.town.lines[0],
 q=T?[-4,-2,0,2,4]:[-10.5,-7,-3.2,0.8,4.6,8.4];
 return[
-...q.map((x,k)=>[m+x,l.at(m+x)+0.02,1.05,...(k===q.length-1?['rest',3.4]:[])]),
+...q.map((x,k)=>[
+m+x,
+lineAt(l,m+x)+0.02,
+1.05,
+...(k===q.length-1?['rest',3.4]:[]),
+]),
 ...q
 .slice(0,-1)
 .reverse()
 .map((x,k)=>[
 m+x+1,
-l.at(m+x+1)+0.02,
+lineAt(l,m+x+1)+0.02,
 1.05,
 ...(k===q.length-2?['rest',4.2]:[]),
 ]),
@@ -696,13 +702,15 @@ this.air=k.air;
 const act=moving||this.sit<1||this.pose||this.bits.length||!b.rest||B.awake;
 if((fresh&&(act||beat%3===0))||this.redraw){
 this.redraw=false;
-this.fresh=true;
-this.draw();
+
+
+this.dirty=this.fresh=true;
 }
 return act;
 }
 draw(){
-const p=new Pen(1+(this.moving?this.beat%997:5));
+this.dirty=false;
+const p=this.pen.reset(1+(this.moving?this.beat%997:5));
 p.lead=-9;
 const{k,R}=this,
 C=this.cat,
@@ -779,6 +787,10 @@ return rot(u,v,-(this.roll||0));
 });
 p.front(0);
 p.o=B.id;
+if(this.block){
+p.lit=1;
+this.block.rubber(p,Q,R);
+}else{
 const wob=this.t*9,
 body=ring(0,0,1,1,34).map(([x,y],i)=>{
 const w=1+0.02*Math.sin(i*1.3+wob);
@@ -849,6 +861,7 @@ Q([
 [1,0.35,0,0],
 {z:0.04,loose:0.9},
 );
+}
 }
 }
 
@@ -966,4 +979,5 @@ q.push([
 if(!q.length)return null;
 return even(curve(q,0.04),N);
 }
+export const printLine=(cut)=>even(cut.trace,N);
 export{N as POINTS};

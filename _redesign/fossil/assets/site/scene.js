@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A dig as long as the page, seen from straight above. One pixel of the page is one unit; the ground, the finds and the paper tags all share it.
+import { compileScene } from './linking.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix } from './kit/shape.js';
 import { loaded } from './faces.js';
@@ -36,11 +37,12 @@ for (const b of $$('[data-do]'))
   b.addEventListener('click', () => {
     if (!dig.ready) return;
     DO[b.dataset.do]?.();
-    wake();
-    if (still) {
+    // The enamel find is already posed. A full simulation here used to
+    // run sixty extra sand passes before the button could be painted.
+    if (still && !(b.dataset.do === 'bomb' && dig.word?.mark)) {
       for (let i = 0; i < 60; i++) tick(0.03);
       draw();
-    }
+    } else wake();
   });
 /* ---- running ---- */
 dig.last = 0;
@@ -117,7 +119,7 @@ addEventListener('resize', again);
 addEventListener(
   'scroll',
   () => {
-    if (still) wake();
+    if (still && !pinned) wake();
   },
   { passive: true },
 );
@@ -191,7 +193,7 @@ window.photograph = (v, warm = 40) => {
       return e === stops[0] ? 0 : c.top + scrollY + c.height / 2 - dig.H / 2;
     };
   scrollTo({ top: mix(m(a), m(b), v - i), behavior: 'instant' });
-  window.world.run(warm);
+  window.world.step(warm);
   r.info.autoReset = false;
   r.info.reset();
   draw();
@@ -206,8 +208,8 @@ layout(true);
 const { mBed, mInit, mSettle, mHand, mCopy } = dig.G;
 const [texture] = await Promise.all([
   noisePicture(r, [mBed, mInit, mSettle, mHand, mCopy, mTall, mCast, mHeights, mReach, mLight]),
-  r.compileAsync(scene, cam),
-  r.compileAsync(air, cam),
+  compileScene(r, scene, cam),
+  compileScene(r, air, cam),
 ]);
 land.uNz.value = texture;
 bake();

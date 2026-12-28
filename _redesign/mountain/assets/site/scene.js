@@ -80,7 +80,8 @@ const parts = $$('.stop');
 const page = new Stops(parts);
 const climb = new Climb();
 const figures = new Figures({ still });
-const prints = new Prints();
+const prints = new Prints(still);
+figures.camp.choose();
 const look = { figures: painting(gl, 5, figures.canvas), prints: painting(gl, 6, prints.canvas) };
 let world = null;
 let table = null;
@@ -426,11 +427,20 @@ function loop(when) {
     draw(); // a new size empties the canvas
   }
 }
+let requested;
+function refresh() {
+  if (requested) return;
+  requested = requestAnimationFrame(() => {
+    requested = 0;
+    wake();
+  });
+}
 function wake() {
   if (still) {
     if (!pinned) ({ u: now.u } = page.at(scrollY));
     if (!pinned) now.u = Math.min(6, Math.round(now.u));
-    for (let i = 0; i < 30; i++) tick(0.05);
+    const steps = ready ? 3 : 18;
+    for (let i = 0; i < steps; i++) tick(0.05);
     draw();
     if (!ready) done();
   } else if (asleep && !pinned) {
@@ -467,13 +477,21 @@ hands({
   play,
   sound,
   still,
-  wake,
+  wake: still ? refresh : wake,
   page,
   size: () => [W, H],
 });
 prints.on((d) => {
+  figures.camp.choose();
+  figures.stain = 0;
+  figures.stained = false;
+  figures.puffs.length = 0;
+  figures.drawn = -9;
   play('fold', { pitch: d > 0 ? 1 : 0.92 });
-  if (still) wake();
+  if (still || pinned) {
+    tick(0.016);
+    draw();
+  }
 });
 addEventListener('resize', () => {
   if (innerWidth === W && Math.abs(innerHeight - H) < 90 && W < 720) return; // a phone's address bar coming and going
@@ -483,7 +501,7 @@ addEventListener('resize', () => {
 });
 addEventListener('load', () => page.measure());
 document.addEventListener('visibilitychange', () => !document.hidden && wake());
-addEventListener('scroll', () => still && wake(), { passive: true });
+addEventListener('scroll', () => still && refresh(), { passive: true });
 if (pinned) {
   if (query.has('open')) now.opened = Number(query.get('open'));
   const warm = Number(query.get('warm') ?? 20);

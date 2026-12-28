@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{mesh,numbers}from'./gl.js';
+import{FLOATS}from'./form.js';
 import{clamp,dot,join,move,same,turn}from'./sums.js';
 
 export class Body{
@@ -11,9 +12,8 @@ const n=form.joints.length+1;
 this.n=n;
 this.data=new Float32Array(n*16);
 this.tex=numbers(gl,3,{data:this.data,wide:n*4,tall:1,round:false});
-this.measure(form.spots);
-
-form.spots=form.dyes=form.corners=null;
+this.measure(form.spots.subarray(0,form.count*FLOATS));
+form.release();
 this.at(0,0);
 }
 measure(spots){
@@ -21,7 +21,7 @@ const[lo,hi]=[
 [9,9,9],
 [-9,-9,-9],
 ];
-for(let i=0;i<spots.length;i+=15)
+for(let i=0;i<spots.length;i+=FLOATS)
 for(let k=0;k<3;k++){
 lo[k]=Math.min(lo[k],spots[i+k]);
 hi[k]=Math.max(hi[k],spots[i+k]);

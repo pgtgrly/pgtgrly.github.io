@@ -25,3 +25,5 @@ shade=(c,k=0.42)=>[c[0],c[1],Math.min(1,c[2]+0.1),Math.min(1,(c[3]||0)+k)],
 tint=(c,k)=>c.map((v)=>v*k);
 export const WALLS=[I.cream,I.blush,I.sand,I.ice,I.amber,I.coral,I.mint,I.paper,I.sun,I.rose],
 ROOFS=[I.red,I.blue,I.coral,I.violet,I.leaf,I.amber];
+
+export const X=[0,62,128,196,262];

@@ -148,7 +148,7 @@ gone=p.state==='gone',
 s=gone?smooth(0,0.07,p.when)*(1-smooth(0.22,0.5,p.when)):0,
 mid=bomb.DISC*bomb.K,
 Y=V();
-for(const m of bomb.all)m.visible=!gone;
+for(const m of bomb.all)m.visible=!gone&&p.home();
 bits.mesh.visible=gone;
 for(const m of bomb.flash){
 m.visible=s>0.01;

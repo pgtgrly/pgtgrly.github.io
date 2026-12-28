@@ -11,6 +11,7 @@ look: {"name": "outbreak", "first_ink": "#fff", "title": "Window trouble", "says
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/outbreak/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -68,7 +69,7 @@ look: {"name": "outbreak", "first_ink": "#fff", "title": "Window trouble", "says
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
     </div>{% endif %}
-    {% if game %}<p class="win fire" data-tint="orange" data-stays data-featured><button class="btn" type="button" data-bomb>Set it off</button></p>{% endif %}
+    {% if speller %}<p class="win fire" data-tint="orange" data-stays data-speller><button class="btn" type="button" data-bomb>Set it off</button></p>{% endif %}
   </section>
 </main>
 

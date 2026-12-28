@@ -23,7 +23,8 @@ time,
 import{cam,look,scene,turnPlate}from'./room.js';
 import{N,P,box,current,kinds,sets,touch,unpack}from'./set.js';
 import{errands,pose,poseDog,rings,send,hops,carried}from'./flight.js';
-import{bang,headRises,tip,tumble}from'./falling.js';
+import{apps}from'/remix/parts/apps.js';
+import{bang,showApp,headRises,tip,tumble}from'./falling.js';
 import{sortAway,sortOut}from'./sorting.js';
 import{fit,pinTo,shoot,sway,topOf,where}from'./view.js';
 import{layPages,pages}from'./booklet.js';
@@ -139,8 +140,13 @@ tick(0.016);
 
 let last=0,
 slow=0;
+let pending=0;
+function schedule(){
+if(!pending&&!document.hidden&&pin==null&&now.live)pending=requestAnimationFrame(frame);
+}
 function frame(t){
-requestAnimationFrame(frame);
+pending=0;
+schedule();
 const raw=Math.max(0,t-last)/1000;
 last=t;
 if(document.hidden)return;
@@ -161,10 +167,22 @@ now.moved=true;
 tick(0.05,n-i<2);
 }
 };
-const measure=()=>{
+let measured=false;
+const measure=(fonts=false)=>{
 if(!canvas.clientWidth||!canvas.clientHeight)return;
+if(
+!fonts&&
+measured&&
+box&&
+canvas.clientWidth===now.W&&
+canvas.clientHeight===now.H&&
+innerWidth/innerHeight<0.9===now.tall
+)
+return;
+measured=true;
 if(innerWidth/innerHeight<0.9!==now.tall||!box){
 unpack();
+showApp(apps.at,true);
 rings();
 }
 if(fit())pages();
@@ -196,12 +214,19 @@ addEventListener('resize',()=>{
 measure();
 if(!now.live)redraw();
 });
-document.fonts?.ready.then(()=>{
+if(document.fonts?.status==='loading')
+document.fonts.ready.then(()=>{
 if(!now.W)return;
-measure();
+measure(true);
 if(!now.live)redraw();
 });
-document.addEventListener('visibilitychange',()=>(last=performance.now()));
+document.addEventListener('visibilitychange',()=>{
+last=performance.now();
+if(document.hidden){
+cancelAnimationFrame(pending);
+pending=0;
+}else schedule();
+});
 if(still)
 paper(
 calm
@@ -221,9 +246,8 @@ redraw();
 root.classList.add('lit');
 if(now.live){
 last=performance.now();
-requestAnimationFrame(frame);
+schedule();
 }else{
-redraw();
 let asked=0;
 addEventListener(
 'scroll',

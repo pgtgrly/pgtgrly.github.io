@@ -12,12 +12,22 @@ import{railway}from'./train.js';
 import{washing}from'./washing.js';
 import{lastRoof}from'./last-roof.js';
 import{nearest}from'./near.js';
-import{I}from'./inks.js';
+import{streets}from'./plates.js';
+import{Things}from'./springs.js';
+import{grain}from'./grain.js';
 
-export const X=[0,62,128,196,262];
 
-export function town(things,{tall=false,words,band=null}){
-const p=new Pen(11),
+
+async function breathe(){
+if(typeof document==='undefined')return;
+if(document.hidden)
+await new Promise((done)=>document.addEventListener('visibilitychange',done,{once:true}));
+if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+else await new Promise((done)=>setTimeout(done,0));
+}
+export async function town({tall=false,words,band=null}){
+const things=new Things(128),
+p=new Pen(11),
 r=p.r,
 plats=[],
 boards={},
@@ -35,13 +45,37 @@ block,
 });
 farTown({p,r,pick,chimney,tank,aerial,house});
 const{roof,S0}=roofs({tall,plats,chimney,tank,aerial,pot,house});
+await breathe();
 nameStop({things,tall,words,band,p,sets,inside,seg,quad,chimney,aerial,pot,S0});
+await breathe();
 const{m}=market({things,tall,p,r,boards,sets,shadow,seg,quad,block,wire,roof});
+await breathe();
 people({things,tall,p,sets,chimney,tank,aerial,pot,roof,m});
+await breathe();
 railway({things,tall,words,p,plats,boards,sets,quad,pane,bricks});
+await breathe();
 washing({things,tall,p,r,plats,boards,sets,seg,chimney,tank,aerial,wire,pot,roof});
+await breathe();
 lastRoof({tall,p,boards,sets,pane,chimney,aerial,pot,roof});
+await breathe();
 nearest({things,tall,p,r,birds,sets,pick,wire,m});
-return{pen:p,plats:plats.sort((a,b)=>a[0]-b[0]),boards,birds,...sets,I};
+await breathe();
+const cuts=streets(p);
+const pen={};
+for(const key of['f','fi','s','si','t']){
+const{words,length,stride}=p[key];
+pen[key]={words,length,stride};
 }
-export{I as INKS};
+p.release();
+await breathe();
+return{
+pen,
+cuts,
+things,
+noise:grain(),
+plats:plats.sort((a,b)=>a[0]-b[0]),
+boards,
+birds,
+...sets,
+};
+}

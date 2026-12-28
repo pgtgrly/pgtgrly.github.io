@@ -122,10 +122,12 @@ const big=Math.min(h/860,w/1400);
 return big>1.12?Math.min(1.7,big/1.1):clamp(h/660,0.8,1);
 }
 function size(){
-note.pr=Math.min(devicePixelRatio||1,2)*note.scale;
+note.pr=Math.min(devicePixelRatio||1,2,Math.sqrt(3.4e6/(note.W*note.H)))*note.scale;
 canvas.width=Math.round(note.W*note.pr);
 canvas.height=Math.round(note.H*note.pr);
-const k=note.pr*1.18;
+
+
+const k=Math.min(note.pr*1.18,Math.sqrt(2.5e6/(note.NW*note.NH)));
 U.size(note.NW*k,note.NH*k);
 I.size(note.NW*k,note.NH*k);
 note.stale=-1;
@@ -311,10 +313,10 @@ run.last=performance.now();
 requestAnimationFrame(loop);
 }
 }
-note.again=()=>{
+note.again=(frames=12)=>{
 if(!still||!note.ready)return;
 note.stale=-1;
-for(let i=0;i<12;i++)tick(0.05);
+for(let i=0;i<frames;i++)tick(0.05);
 draw();
 };
 function done(){
@@ -335,7 +337,11 @@ was=requestAnimationFrame(wake);
 );
 addEventListener('resize',()=>{
 if(!room()||!cx.print)return;
-if(root.clientWidth===note.W&&note.tiny&&Math.abs(innerHeight-note.H)<130)return;
+if(
+root.clientWidth===note.W&&
+(innerHeight===note.H||(note.tiny&&Math.abs(innerHeight-note.H)<130))
+)
+return;
 const i=Math.round(note.uAim);
 if(!layout())return;
 if(!pinned)scrollTo({top:note.path[i].top,behavior:'instant'});
@@ -358,11 +364,12 @@ return r;
 }
 
 
-apps.on(({app})=>{
+apps.onFrame(({app})=>{
 if(!note.ready)return;
-live(STUDIO).show(app,still);
-note.again();
-return still?null:new Promise((go)=>setTimeout(go,420));
+const studio=live(STUDIO);
+studio.show(app,still);
+note.textOf='';
+note.again(1);
 });
 
 

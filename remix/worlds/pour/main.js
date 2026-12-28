@@ -1,9 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{effectsButton}from'/remix/parts/sound/button.js';
+import{whileVisible}from'/remix/parts/visible.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
+import{apps}from'/remix/parts/apps.js';
 import{ORDER}from'./forms.js';
 import{World,STEP}from'./world.js';
-import{before as now,after as later,cast}from'/remix/parts/words.js';
+import{before as now,after as later,cast}from'/remix/parts/speller.js';
 const D=document,
 root=D.documentElement,
 $=(q,e=D)=>e.querySelector(q),
@@ -24,6 +27,7 @@ w,
 live=false,
 last=0,
 dirty=true,
+reveal=0,
 holdFlood=0,
 seen=new WeakSet(),
 any=false,
@@ -95,12 +99,23 @@ if(c===0&&any&&!seen.has(st))c=2-Math.max(0,holdFlood);
 }
 w.cover=c>=2?0:c;
 slide(i);
-if(st.ready&&!seen.has(st)){
+if(st.ready&&(!seen.has(st)||st.fresh)){
+st.fresh=false;
 seen.add(st);
 any=true;
 arrive(st);
 }
-root.dataset.at=k;
+
+if(k!=='studio')reveal=0;
+else if(reveal&&st.ready&&c===0){
+const t=performance.now();
+if(reveal<0)reveal=t;
+
+const a=clamp((t-reveal)/350);
+w.cover=a>=1?0:2-0.39*(1-a)**2;
+if(a>=1)reveal=0;
+}
+if(root.dataset.at!==k)root.dataset.at=k;
 return st;
 }
 
@@ -125,6 +140,7 @@ q.style.setProperty('--slide',r>0?`${-(r*k).toFixed(1)}px`:'0px');
 }
 }
 D.addEventListener('focusin',(e)=>{
+if(!e.target.matches(':focus-visible'))return;
 const p=e.target.closest?.('.say');
 if(!p||!root.classList.contains('lit'))return;
 const i=stops.indexOf(p.closest('.stop')),
@@ -141,12 +157,17 @@ scrollTo({top:t+(h-vh)*(over?0.33+k*0.6:0.3),behavior:'instant'});
 });
 function arrive(st){
 if(st.key==='studio')setup(st);
-const n=STILL?0:st.key==='name'?120:75;
+
+
+const n=STILL||st.emblem||(st.spelling&&st.age>0)?0:st.key==='name'?120:75;
 for(let i=0;i<n;i++)st.step(STEP);
 if(STILL)settle(st);
 }
 function settle(st){
-for(let i=0;i<560;i++)st.step(STEP);
+if(st.settled)return;
+st.settled=true;
+const n=st.emblem?8:560;
+for(let i=0;i<n;i++)st.step(STEP);
 }
 
 
@@ -155,10 +176,20 @@ const tell=(m)=>{
 if(after)after.textContent=m;
 };
 function setup(st){
+if(!st.spelling)return;
 const F=st.F,
 [rx,ry]=F.row;
-st.er={kind:[5,6],b:[rx+0.645,ry+0.335,0.43,0.56],d:[0,F.fly,0],on:true};
-st.now={kind:[4],b:[rx-0.43,ry,0.645,0.218],d:[0,0,0],on:false};
+const[n,m,pitch]=st.vals.uRack,
+split=rx+(m-n*0.5)*pitch;
+const right=rx+1.12,
+left=rx-n*pitch*0.5;
+st.er={
+kind:[5,6],
+b:[(right+split)/2,ry+0.365,(right-split)/2,0.59],
+d:[0,F.fly,0],
+on:true,
+};
+st.now={kind:[4],b:[(left+split)/2,ry,(split-left)/2,0.218],d:[0,0,0],on:false};
 st.moves=[st.er,st.now];
 st.spark=[F.at[0]+0.47,F.at[1]+0.44,0.2];
 G.mode='idle';
@@ -167,7 +198,16 @@ $$('.go button').forEach((b)=>(b.disabled=false));
 }
 const act=(m)=>{
 const st=w?.at;
-if(!st||st.key!=='studio'||G.mode!=='idle')return;
+if(!st?.spelling||st.app!==apps.app||G.mode!=='idle')return;
+if(STILL){
+st.er.on=m==='take';
+st.now.on=m==='take';
+st.now.d[1]=m==='take'?-0.62:0;
+dirty=true;
+tell(m==='take'?`You took ${now}.`:`${later}.`);
+if(PIN)w.draw();
+return;
+}
 G.mode=m;
 G.t=0;
 G.v=0;
@@ -316,13 +356,13 @@ if(!STILL&&w.at?.ready&&a.closest('.stop').id===w.at.key)w.at.wash(+a.dataset.wa
 });
 $('.go .take')?.addEventListener('click',()=>act('take'));
 $('.wait')?.addEventListener('click',()=>act('wait'));
-const b=$('.sound');
-b?.addEventListener('click',async()=>{
-const on=b.getAttribute('aria-pressed')!=='true';
-b.setAttribute('aria-pressed',on);
-const m=await import('./sound.js');
+effectsButton(
+$('.sound'),
+()=>import('./sound.js'),
+(m)=>(on)=>{
 w.hear=on?m.start():(m.stop(),null);
-});
+},
+);
 }
 function step(dt){
 w.tick(dt);
@@ -373,9 +413,8 @@ w.size(W,H,LEVELS[level]);
 }
 let ahead=0;
 function frame(now){
-if(!live)return;
-requestAnimationFrame(frame);
-if(D.hidden||!size()){
+if(!live)return false;
+if(!size()){
 last=now;
 return;
 }
@@ -385,6 +424,13 @@ last=now;
 const st=place();
 if(!st.ready)st.measure(tall?7:9);
 const wet=st.ready&&seen.has(st);
+const next=apps.list.length>1?apps.list[(apps.at+1)%apps.list.length]:null;
+if(wet&&st.spelling&&next&&ms<45&&now>ahead&&!w.ready('studio',next)){
+
+
+if(!frame.since)frame.since=now;
+if(now-frame.since>410)w.stage('studio',next).measure(2);
+}
 if(STILL){
 if(wet&&(stillAt!==st.key||dirty)){
 stillAt=st.key;
@@ -410,7 +456,7 @@ pace(ms);
 
 if(st.ready&&ms<60&&now>ahead){
 const i=ORDER.indexOf(st.key),
-n=[ORDER[i+1],ORDER[i-1]].find((k)=>k&&!w.stages.get(k)?.ready);
+n=(st.key==='studio'?[ORDER[i+1]]:[ORDER[i+1],ORDER[i-1]]).find((k)=>k&&!w.ready(k));
 if(n){
 const p=w.programs(n);
 if(w.g.ready(p.bake)&&w.g.ready(p.front)){
@@ -466,6 +512,23 @@ addEventListener('resize',f);
 size();
 }
 w=new World(canvas,{tall,still:STILL});
+w.app=apps.app;
+apps.onFrame(({app})=>{
+w.app=app;
+G.mode='idle';
+G.hit=w.tremble=w.flash=0;
+tell('');
+dirty=true;
+if(w.at?.key!=='studio')return;
+reveal=STILL||PIN?0:-1;
+if(PIN){
+const st=w.go('studio');
+st.measure(1e6);
+place();
+if(STILL)w.draw();
+else run(12);
+}
+});
 w.svh=stops[0].firstElementChild.clientHeight;
 w.play=null;
 w.size(W,H,PIN||STILL?1:LEVELS[level]);
@@ -502,7 +565,11 @@ D.title=title+' ready';
 }else{
 live=true;
 last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 const h=location.hash&&D.getElementById(location.hash.slice(1));
 if(h){
 measure();

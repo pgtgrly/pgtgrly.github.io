@@ -1,12 +1,15 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
+import{whileVisible}from'/remix/parts/visible.js';
 import{open,gl,soft,Program,WHOLE,cover,clamp,mix,smooth}from'./air/gl.js';
 import{prepared}from'/remix/parts/linking.js';
 import{Air}from'./air/flow.js';
 import{PLATE}from'./air/lens.js';
 import*as T from'./air/things.js';
 import{nameLines}from'/remix/parts/kit/strokes.js';
-import{before,tiles}from'/remix/parts/words.js';
+import{before,tiles,speller}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
 
 const root=document.documentElement,
 $=(s)=>document.querySelector(s),
@@ -45,7 +48,20 @@ slow=16,
 calmed=[],
 rest=0;
 await prepared(gl);
-const boom={t:-1},
+const signs=new Map();
+function sign(app){
+if(signs.has(app))return signs.get(app);
+if(signs.size>=4){
+const[first,old]=signs.entries().next().value;
+gl.deleteTexture(old);
+signs.delete(first);
+}
+const texture=T.load(T.sign(app));
+signs.set(app,texture);
+return texture;
+}
+let changed=false;
+const boom={t:-1,ripple:0},
 wick={lit:1,back:0},
 talk={loud:0,beat:0,next:0,push:0,who:0};
 const CREW=4;
@@ -87,15 +103,23 @@ if(pics[k])gl.deleteTexture(pics[k].t);
 const z=Math.min(2,1600/Math.max(w,h));
 pics[k]={key,t:T.load(f(w*z,h*z))};
 };
-for(const k in PICS)put(k,PICS[k](),box[k],slim);
+for(const k in PICS)if(k!=='bomb'||tiles.length)put(k,PICS[k](),box[k],slim);
 tiles.forEach(({letter,i,late})=>put('l'+i,T.letter(letter,late),box.letters[i]));
 
 const[bx,by,bw,bh]=box.bomb;
 box.crew=slim
 ?[bx+bw*0.98,by+bh*0.42,W*0.44,W*0.33]
 :[bx+bw*0.78,by+bh*0.68,bw*0.5,bh*0.36];
-for(let i=0;i<CREW;i++)
-for(const glad of[0,1])put('crew'+glad+i,T.crew(i/4,glad),box.crew);
+if(!apps.app){
+
+
+const width=slim?Math.min(W*0.76,bh*1.45):bw;
+box.crew=[(slim?W/2:bx+bw/2)-width/2,by+bh*0.6-width*0.375,width,width*0.75];
+}
+for(let i=0;i<CREW;i++){
+if(still&&i!==1)continue;
+for(const glad of tiles.length?[0,1]:[0])put('crew'+glad+i,T.crew(i/4,glad),box.crew);
+}
 const c=box.candle;
 wick.f=[c[2]*0.32,c[2]*0.32*2.2];
 put('flame',T.flame,[0,0,...wick.f]);
@@ -110,7 +134,8 @@ page=Math.sqrt((W*H)/1.3e6),
 k=c*Math.max(0.6,page);
 air.skin=clamp(3.1*page,1.35,5);
 air.size(W,H,[3.6*k,1.75*k,3.4*k]);
-V=Math.min(devicePixelRatio||1,2,Math.sqrt((soft?(pinned||still?4e6:1.3e6):6e6)/(W*H)));
+const limit=soft&&!pinned&&!still?1.3e6:Math.min(W,H)<700?2e6:3e6;
+V=Math.min(devicePixelRatio||1,2,Math.sqrt(limit/(W*H)));
 const w=Math.round(W*V),
 h=Math.round(H*V);
 if(canvas.width!==w||canvas.height!==h){
@@ -124,6 +149,11 @@ whole=()=>document.documentElement.scrollHeight-H;
 
 function step(dt){
 t+=dt;
+if(changed){
+changed=false;
+clear();
+air.blow=[0,0,1,0];
+}
 const y=scrollY,
 d=at<0?0:y-at;
 at=y;
@@ -145,9 +175,10 @@ put('ice',box.ice,1,1);
 put('head',box.head,1,1);
 
 const b=box.bomb;
-if(boom.t>=0){
+const word=apps.app===speller&&tiles.length>0;
+if(word&&boom.t>=0){
 const was=boom.t;
-boom.t+=dt;
+if(!still)boom.t+=dt;
 if(boom.t>11)boom.t=-1;
 const s=Math.min(b[2]/48,b[3]/50),
 tip=[b[0]+(b[2]-48*s)/2+39.5*s,b[1]+b[3]-50*s+10.5*s-y],
@@ -174,8 +205,44 @@ const k=boom.t-BANG;
 air.blow=k>=0&&k<0.16?[mid[0],mid[1],b[2]*0.19,34*(1-k/0.2)]:[0,0,1,0];
 }
 const gone=boom.t>=BANG&&boom.t<9.4;
-if(!gone)put('bomb',b,0.82,1);
+if(word&&!gone)put('bomb',b,0.93,1);
+if(!word&&apps.app&&on(b)){
+
+const m=apps.app.motion,
+side=Math.min(b[2],b[3])*(slim?1:0.93),
+cx=b[0]+b[2]*(slim?0.5:0.4),
+cy=b[1]+b[3]*(slim?0.5:0.46)-y;
+const drift=still?0:Math.sin(t*1.7)*side*0.025;
+const k=side*(1+(still?0:0.05*boom.ripple));
+list.push([sign(apps.app),[cx-k/2,cy-k/2+drift,cx+k/2,cy+k/2+drift],1,1]);
+if(still&&boom.ripple>0)
+P.push({x:cx,y:cy+side*0.45,r:side*0.16,t:0.95,heat:0.55,vx:0,vy:-80,push:0.5});
+if(!still){
+const wind=side*(0.42+boom.ripple*1.25);
+for(let i=0;i<4;i++){
+const angle=i*Math.PI*0.5+t*0.9,
+dx=Math.cos(angle),
+dy=Math.sin(angle);
+const x=cx+side*0.43*dx,
+y0=cy+side*0.43*dy;
+const pull=m==='attract',
+rain=m==='pour';
+P.push({
+x,
+y:y0,
+r:side*(0.032+boom.ripple*0.022),
+t:i%2?0.9:-0.85,
+heat:0.24,
+vx:wind*(pull?-dx:rain?dx*0.2:-dy),
+vy:wind*(pull?-dy:rain?1:dx),
+push:0.42+boom.ripple*0.38,
+});
+}
+boom.ripple=Math.max(0,boom.ripple-dt*1.6);
+}
+}
 put('crew'+(gone?1:0)+(still?1:Math.floor(t*5)%CREW),box.crew,0.9,1);
+if(word)
 box.letters.forEach((r,i)=>{
 if(!tiles[i].late)return put('l'+i,r,1,1);
 const k=
@@ -183,7 +250,11 @@ still&&boom.t<0
 ?0
 :boom.t<0
 ?0
-:smooth(BANG+0.5+(i-before.length)*0.35,BANG+1.5+(i-before.length)*0.35,boom.t)*
+:smooth(
+BANG+0.5+(i-before.length)*0.35,
+BANG+1.5+(i-before.length)*0.35,
+boom.t,
+)*
 (1-smooth(10,11,boom.t));
 if(k>0.001)put('l'+i,[r[0],r[1]+(1-k)*r[3]*1.6,r[2],r[3]],k,1);
 });
@@ -315,7 +386,7 @@ hum.on=b.getAttribute('aria-pressed')!=='true';
 b.setAttribute('aria-pressed',hum.on);
 b.textContent=hum.on?'Sound off':'Sound on';
 if(hum.on&&!ears){
-ears=new AudioContext();
+ears=output();
 const n=(hush=ears.createBuffer(1,ears.sampleRate*2,ears.sampleRate)),
 d=n.getChannelData(0);
 for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -399,8 +470,30 @@ wick.puff=0.35;
 wick.side=side;
 blow(0.5,700,300,0.5);
 }
-$('[data-light]').onclick=()=>{
-if(boom.t<0||boom.t>8)boom.t=0;
+const trigger=$('[data-light]');
+function labelPulse(){
+if(trigger)trigger.textContent=apps.app===speller&&tiles.length?'Set it off':'Pulse it';
+}
+labelPulse();
+apps.on(()=>{
+labelPulse();
+boom.t=-1;
+boom.ripple=still?0:0.6;
+changed=true;
+wake();
+});
+if(trigger)
+trigger.onclick=()=>{
+if(apps.app!==speller||!tiles.length){
+const b=box.bomb;
+boom.ripple=still?1-boom.ripple:1;
+if(!still)air.hits.push({x:b[0]+b[2]/2,y:b[1]+b[3]/2-scrollY,r:b[2]*0.11,a:5});
+else changed=true;
+thump();
+}else if(still){
+boom.t=boom.t<0?BANG+4:-1;
+changed=true;
+}else if(boom.t<0||boom.t>8)boom.t=0;
 wake();
 };
 $('[data-blow]').onclick=()=>{
@@ -429,27 +522,27 @@ s.focus({preventScroll:true});
 });
 
 
-let owed=0;
+let owed=0,
+settleAt=0,
+remaining=0;
 const wake=()=>{
-if(still)settle();
+if(still)rest=soft?6:12;
 };
-function settle(){
-for(let i=0;i<6;i++)step(DT);
-rest=soft?6:16;
-}
 function frame(now){
-requestAnimationFrame(frame);
-if(document.hidden){
-last=now;
-return;
-}
 const gap=Math.max(0,now-last);
 last=now;
 if(still){
-if(scrollY!==at){
 
-clear();
-rest=soft?6:16;
+
+if(scrollY!==at||changed){
+if(!changed)clear();
+at=scrollY;
+settleAt=now+140;
+rest=soft?2:3;
+remaining=soft?4:9;
+}else if(remaining&&now>=settleAt){
+rest+=remaining;
+remaining=0;
 }
 if(rest<=0)return;
 for(;rest>0;rest--)step(1/30);
@@ -470,7 +563,8 @@ while(owed>=DT*0.98&&n++<3){
 step(DT);
 owed-=DT;
 }
-draw();
+
+if(n)draw();
 }
 function run(n){
 const count=Math.round((n*0.05)/DT);
@@ -505,7 +599,12 @@ run(+(q.get('warm')||60));
 root.classList.add('lit');
 if(pinned||still)document.title=title+' ready';
 last=performance.now();
-if(!pinned)requestAnimationFrame(frame);
+if(!pinned)
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 let timer;
 const again=()=>{
 if(innerWidth<2)return;
@@ -513,11 +612,12 @@ clearTimeout(timer);
 timer=setTimeout(()=>{
 const was=W+'x'+H+pics.name.key;
 shape();
+if(was===W+'x'+H+pics.name.key)return;
 fine();
 clear();
 at=scrollY;
 rest=soft?6:16;
-if(was===W+'x'+H+pics.name.key)return;
+
 if(pinned){
 show(+q.get('u')||0);
 run(+(q.get('warm')||60));

@@ -105,6 +105,7 @@ float bead(vec2 q,float r){return sqrt(max(0.,1.-dot(q,q)/(r*r)));}`;
 export class Chisel{
 constructor(r,{cell=224}={}){
 this.r=r;
+this.plates=new Set();
 this.quad=new T.Mesh(new T.PlaneGeometry(2,2));
 this.quad.frustumCulled=false;
 this.s=new T.Scene();
@@ -121,6 +122,7 @@ depthTest:false,
 }),
 raw,
 );
+this.quad.material.dispose();
 const cut=new T.Mesh(
 pieces(),
 new T.ShaderMaterial({
@@ -143,6 +145,8 @@ const s=new T.Scene();
 s.add(cut);
 r.setRenderTarget(raw);
 r.render(s,this.c);
+cut.geometry.dispose();
+cut.material.dispose();
 const lets=Object.values(CELL.letter),
 lo=Math.min(...lets),
 hi=Math.max(...lets);
@@ -166,8 +170,17 @@ else{h=.50*dome(r.x,.028,.16);float q=min(r.y,r.x+.03);h+=.50*dome(q,.020,.075);
 }),
 this.atlas,
 );
+this.quad.material.dispose();
 raw.dispose();
 r.setRenderTarget(null);
+}
+
+
+dispose(){
+for(const p of this.plates)p.dispose();
+this.plates.clear();
+this.atlas.dispose();
+this.quad.geometry.dispose();
 }
 blit(m,to){
 this.quad.material=m;
@@ -199,7 +212,7 @@ this.blit(m,t);
 this.r.setRenderTarget(null);
 };
 again();
-return{
+const plate={
 t:t.texture,
 again,
 u:m.uniforms,
@@ -208,6 +221,8 @@ t.dispose();
 m.dispose();
 },
 };
+this.plates.add(plate);
+return plate;
 }
 }
 

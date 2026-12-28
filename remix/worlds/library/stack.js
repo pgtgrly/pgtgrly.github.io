@@ -74,19 +74,8 @@ this.plan=plan;
 this.scene=scene;
 this.bays=[];
 this.total=0;
-this.canvas=document.createElement('canvas');
-this.canvas.width=AW;
-this.canvas.height=AH;
-const t=(this.tex=new T.CanvasTexture(this.canvas));
-t.format=T.RedFormat;
-t.colorSpace=T.NoColorSpace;
-t.generateMipmaps=true;
-t.minFilter=T.LinearMipmapLinearFilter;
-t.anisotropy=8;
-const x=this.canvas.getContext('2d');
-x.fillStyle='#000';
-x.fillRect(0,0,AW,AH);
-words.tW.value=t;
+
+
 this.u={uAct:{value:new T.Vector2(0,-9)}};
 const mat=(mode)=>
 hall({
@@ -365,11 +354,17 @@ return bay;
 }
 
 speak(tokens){
-const x=this.canvas.getContext('2d'),
-ids=new Map(),
+const ids=new Map(),
 many=new Set(tokens.map((t)=>t.k)).size,
-CH=Math.min(24,Math.floor(AH/Math.ceil(many/COLS)));
-words.uCell.value=CH/AH;
+rows=Math.max(1,Math.ceil(many/COLS)),
+CH=Math.max(1,Math.min(24,Math.floor(AH/rows))),
+height=Math.min(AH,rows*CH),
+canvas=document.createElement('canvas');
+if(!tokens.length)return;
+canvas.width=AW;
+canvas.height=height;
+const x=canvas.getContext('2d',{alpha:false});
+words.uCell.value=CH/height;
 x.fillStyle='#fff';
 x.textBaseline='middle';
 const F=body;
@@ -399,7 +394,19 @@ x.restore();
 t.a=i;
 }
 this.ids=ids;
-this.tex.needsUpdate=true;
+const t=new T.CanvasTexture(canvas);
+t.format=T.RedFormat;
+t.colorSpace=T.NoColorSpace;
+t.generateMipmaps=true;
+t.minFilter=T.LinearMipmapLinearFilter;
+
+
+t.onUpdate=()=>{
+canvas.width=canvas.height=1;
+t.onUpdate=null;
+};
+words.tW.value?.dispose();
+words.tW.value=t;
 for(const b of this.bays)this.title(b);
 words.uInk.value=1;
 }

@@ -113,6 +113,7 @@ export function sign(
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(t, 0, 0);
+    t.width = 0;
     c.restore();
   };
   if (!plain) {

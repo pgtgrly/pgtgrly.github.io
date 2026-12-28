@@ -1,12 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One long dark room, walked from end to end with a single flame: the name laced in silk, the masks, the helmets, the workshop, the suit.
+import { whenIdle } from './visible.js';
 import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { Detail, sharp } from './kit/detail.js';
 import { V } from './kit/geo.js';
 import { clamp, mix, smooth } from './kit/shape.js';
-import { list as studioApps } from './words.js';
+import { speller, list as studioApps } from './speller.js';
 import { apps } from './apps.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
@@ -116,6 +117,17 @@ const talker = (m, i) => ({
   near: (on) => attend(on ? i : -1),
   hit: () => (m.clack(), play('clack', { pitch: [0.86, 1.2, 1][i % 3] })),
 });
+// The words and selector work as soon as you arrive, even if the
+// workshop hasn't finished loading its two characters.
+const action = $('[data-do="light"]');
+if (action) {
+  const label = () => {
+    action.textContent = apps.app !== speller ? 'Turn the fan' : 'Light the fuse';
+  };
+  label();
+  apps.on(label);
+  action.disabled = true;
+}
 const MAKE = [
   () => {
     const s = name(flame, { narrow: small() });
@@ -153,19 +165,29 @@ const MAKE = [
   },
   async () => {
     const s = await studio(flame, X[4], studioApps, { calm: still, air, leaf, play });
-    apps.on(({ app }) => {
+    s.change(apps.app);
+    apps.onFrame(({ app }) => {
       s.change(app);
-      wake();
+      // The crest, guard and rail snap to their positions in still mode.
+      if (still && ready && s.on && stops[4] === s) {
+        tick(0.034);
+        draw();
+      }
     });
     return s;
   },
   () => last(flame, X[5], { play }),
 ];
-const making = [];
+const making = [],
+  finished = [];
 const make = (i) =>
   (making[i] ??= Promise.resolve(MAKE[i]()).then(async (s) => {
     put(i, s);
     if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+    if (stops[i] !== s) return;
+    if (i === 0 && arrive >= ARRIVE) s.laced(1e3);
+    finished[i] = true;
+    if (i === 4 && action) action.disabled = false;
   }));
 
 /* ---- where the camera stands ---- */
@@ -309,10 +331,12 @@ const tall = () => [
   {
     u: 4,
     x: X[4],
-    middle: [60, 40, 60],
+    middle: [studioApps.length ? 60 : 30, 40, 60],
     need: [960, 830],
-    free: [1, 0.36],
-    at: [0.5, 0.228],
+    // With just the studio and its link, centre the players in the
+    // extra room formerly occupied by the fan and its caption.
+    free: [1, studioApps.length ? 0.337 : 0.345],
+    at: [0.5, studioApps.length ? 0.183 : 0.275],
     yaw: -2,
     pitch: 2.4,
     fov: 34,
@@ -519,6 +543,10 @@ function tick(dt) {
   if (!stops[5]?.on) flame.uniforms.uDawn.value = 0;
   air.tick(dt);
   leaf.tick(dt, FLOOR);
+  captions();
+  if (!still && !pinned && !making[shown]) requestStop();
+}
+function captions() {
   const now = Math.round(u);
   if (now !== shown) {
     shown = now;
@@ -571,6 +599,9 @@ function size() {
   look.size(W, H, dpr);
   walk.layout(W / H, narrow);
   labels();
+  measureWords();
+}
+function measureWords() {
   // where the words of a stop are longer than the window, the page is as much longer, and they go by
   root.classList.remove('low');
   const over = page.parts.map((p) =>
@@ -617,9 +648,17 @@ async function resize() {
   size();
   if (stops[0] && stops[0].narrow !== narrow) {
     scene.remove(stops[0].group);
-    stops[0].group.traverse((m) => m.geometry?.dispose());
+    const yarn = new Set();
+    stops[0].group.traverse((m) => {
+      if (!m.isMesh) return;
+      m.release();
+      yarn.add(m.material);
+    });
+    for (const material of yarn) material.dispose();
+    finished[0] = false;
     stops[0] = making[0] = undefined;
     await make(0);
+    if (arrive >= ARRIVE) stops[0]?.laced(1e3);
     stops[2]?.place(narrow);
   }
   wake();
@@ -657,10 +696,31 @@ function loop(now) {
     draw(); // a new size empties the canvas
   }
 }
+// Give a stop we skipped to precedence over the idle queue. In a still
+// picture only the stops that were actually visited need to be made.
+let pending = 0;
+function requestStop() {
+  if (pending) return;
+  pending = requestAnimationFrame(async () => {
+    pending = 0;
+    const i = Math.round(page.at(scrollY).u);
+    if (!finished[i]) await make(i);
+    if (still && ready && i === Math.round(page.at(scrollY).u)) wake();
+  });
+}
+
 function wake() {
   if (still) {
     if (!pinned) ({ u, along } = page.at(scrollY));
-    if (!pinned) u = Math.round(u);
+    if (!pinned) {
+      u = Math.round(u);
+      root.classList.toggle('waiting', !finished[u]);
+      if (!finished[u]) {
+        captions();
+        requestStop();
+        return;
+      }
+    }
     for (let i = 0; i < 40; i++) tick(0.05);
     draw();
   } else if (asleep && !pinned) {
@@ -702,8 +762,36 @@ addEventListener('resize', () => {
   if (innerWidth === W && Math.abs(innerHeight - H) < 90 && W < 720) return; // a phone's address bar coming and going
   resize();
 });
-addEventListener('scroll', () => still && wake(), { passive: true });
-document.fonts?.ready.then(() => page.measure());
+// One reduced-motion pose per stop. Scrolling within a long caption
+// only changes its position, so it needn't settle the whole room again.
+let queued = false;
+addEventListener(
+  'scroll',
+  () => {
+    if (!still || pinned || queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const at = page.at(scrollY),
+        n = Math.round(at.u);
+      if (n !== Math.round(u)) wake();
+      else {
+        const slide = n === 3 && Math.abs(along - at.along) > 0.001;
+        along = at.along;
+        if (slide) {
+          // The narrow writing stop follows the row of helmets.
+          tick(0.001);
+          draw();
+          return;
+        }
+        page.parts.forEach((p, i) => steady(p, i));
+      }
+    });
+  },
+  { passive: true },
+);
+// The last loaded face can push a button onto its own line on a short phone.
+document.fonts?.ready.then(measureWords);
 addEventListener('load', () => page.measure());
 
 window.world = {
@@ -761,14 +849,16 @@ if (pinned) {
   ({ u, along } = page.at(scrollY));
   if (still || u > 0.02 || query.has('quick')) arrive = ARRIVE;
   const first = Math.round(u);
+  captions();
   await make(first);
-  if (still) for (let i = 0; i < MAKE.length; i++) await make(i);
   if (arrive >= ARRIVE) stops[0]?.laced(1e3);
   wake();
   if (still) done();
-  // the rest of the room is made while the visitor is busy with the beginning
-  for (let i = 0; i < MAKE.length; i++) {
-    await new Promise((go) => (window.requestIdleCallback ?? setTimeout)(go, { timeout: 900 }));
-    await make(i);
-  }
+  // A moving camera can show two stops at once. Prepare the rest of the
+  // gallery between frames. Reduced motion uses a single stand at a time.
+  if (!still)
+    for (let i = 0; i < MAKE.length; i++) {
+      await new Promise((go) => whenIdle(go, { timeout: 900 }));
+      await make(i);
+    }
 }

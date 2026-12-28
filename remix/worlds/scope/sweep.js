@@ -7,7 +7,7 @@ import{sound}from'./noise.js';
 import{still}from'./page.js';
 import{even}from'./curves.js';
 
-const LONG=1.35;
+const LONG=0.38;
 
 export const swept=(strokes,at,old,flat,near=1.1)=>{
 const out=[];
@@ -26,21 +26,29 @@ end();
 return out;
 };
 
-let done=null;
-
+let finish=null;
 apps.words=(old,now)=>{
-const from=[...now.parentElement.children].indexOf(old);
-done?.();
+finish?.();
 if(still)return;
+const from=[...now.parentElement.querySelectorAll('.app')].indexOf(old);
 state.sweep={from,p:0};
 sound.play('sweep');
-return new Promise((ok)=>(done=ok));
+return new Promise((done)=>{
+
+finish=()=>{
+clearTimeout(timer);
+finish=null;
+state.sweep=null;
+
+
+state.freshSignal=true;
+done();
+};
+const timer=setTimeout(finish,440);
+});
 };
 export const advance=(dt)=>{
 if(!state.sweep)return;
 state.sweep.p+=dt/LONG;
-if(state.sweep.p<1)return;
-state.sweep=null;
-done?.();
-done=null;
+if(state.sweep.p>=1)finish();
 };

@@ -187,7 +187,7 @@ await start({
       Q = new URLSearchParams(location.search),
       now = (w.fixed = w.still || Q.has('u')),
       weak = (w.weak = w.soft && !Q.has('u') && !Q.has('still')),
-      n = +Q.get('n') || (weak ? 400 : w.phone ? 640 : w.still && !Q.has('still') ? 900 : 1152);
+      n = +Q.get('n') || (weak ? 400 : w.phone ? 640 : w.still && !Q.has('still') ? 900 : 1024);
     w.dishes = [];
     yield;
     const A = new Culture(w, { n });
@@ -224,7 +224,7 @@ await start({
     }
     yield 'open';
     if (band) return;
-    const m = +Q.get('n') || (weak ? 352 : w.phone ? 512 : w.still && !Q.has('still') ? 720 : 896);
+    const m = +Q.get('n') || (weak ? 352 : w.phone ? 512 : w.still && !Q.has('still') ? 720 : 832);
     w.pre0 = 40;
     const L = new Culture(w, { n: m });
     b.dish(L, X[1]);

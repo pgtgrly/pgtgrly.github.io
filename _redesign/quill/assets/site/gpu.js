@@ -26,19 +26,34 @@ export function open(canvas) {
     const create = gl[`create${kind}`].bind(gl);
     gl[`create${kind}`] = () => {
       const o = create();
-      made.push([kind, o]);
+      if (o) made.set(o, kind);
       return o;
     };
   }
   return gl;
 }
-const made = [];
+const made = new Map();
+export function release(resource) {
+  const kind = made.get(resource);
+  if (!kind) return;
+  made.delete(resource);
+  gl['delete' + kind](resource);
+}
+
+// The card has depth, high-dynamic-range colour and a second image for
+// the lens. Limit their combined footprint on large and dense screens.
+export const compact = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory ?? 8) <= 4;
+export function resolution(canvas) {
+  const pixels = compact ? 1.5e6 : 3e6;
+  const { clientWidth: w, clientHeight: h } = canvas;
+  return Math.min(devicePixelRatio || 1, 2, Math.sqrt(pixels / Math.max(1, w * h)), 4096 / Math.max(w, h, 1));
+}
 let empty = null;
 export let halls = 0; // how many have been thrown away so far
 /* throws away all that one hall was made of, before another one is built */
 export function clear() {
   gl.bindVertexArray(null);
-  for (const [kind, o] of made.splice(0)) gl[`delete${kind}`](o);
+  for (const resource of made.keys()) release(resource);
   empty = null;
   halls++;
 }
@@ -193,9 +208,11 @@ export class Target {
     return this;
   }
   free() {
-    for (const t of [this.texture, this.map]) if (t) gl.deleteTexture(t);
-    for (const f of [this.frame, this.many]) if (f) gl.deleteFramebuffer(f);
-    for (const b of this.buffers ?? []) gl.deleteRenderbuffer(b);
+    release(this.texture);
+    release(this.map);
+    release(this.frame);
+    release(this.many);
+    for (const buffer of this.buffers ?? []) release(buffer);
   }
 }
 

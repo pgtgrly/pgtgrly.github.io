@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{apps}from'/remix/parts/apps.js';
+import{casting,pearl,show}from'./enamel.js';
 import{Mason,M}from'./mason.js';
 import{lin,CORNICE,RIM}from'./halls.js';
 import{TAU,mix,unit,clamp,smooth}from'./clay.js';
@@ -7,7 +9,7 @@ import{picture}from'./props.js';
 import{Q,mat}from'./players.js';
 import{botch,fetch}from'./crew.js';
 import{font}from'/remix/parts/faces.js';
-import{before,tiles}from'/remix/parts/words.js';
+import{speller,before,tiles}from'/remix/parts/speller.js';
 import{bead,curve}from'./trim.js';
 import{walk}from'./glasshouse.js';
 
@@ -16,7 +18,12 @@ export const BANG=6.2,
 ROUND=16,
 MANY=Math.max(1,tiles.length),
 FEW=Math.min(1,5/MANY),
-SLOT=(i)=>[0.42+(i+0.5)*0.475*FEW,1.35,-3.1],
+
+
+SHELF=1.735,
+
+
+SLOT=(i)=>[1.608+(i-0.5*(MANY-1))*0.475*FEW,SHELF,-2.75-0.075*FEW],
 TILE=0.43;
 const tilePaint=()=>
 picture(256*MANY,256,(c,W,H)=>{
@@ -385,21 +392,25 @@ b.as(M.stone,lin('#e6d8b8'),0.3).lathe(
 {x:mx,z:mz,seg:40},
 );
 
+
+const F0=[3.18,2.02,-3.62],
+B0=[-0.025,1.67,-3.84];
 const a=0.32,
 z=2.9;
-b.as(M.plain,lin('#8fc7ea'),0.85).box(a,0,-3.42,z,1.2,-2.8);
-b.as(M.plain,lin('#cdeaf9'),0.9).box(a-0.05,1.2,-3.47,z+0.05,1.35,-2.75);
+b.as(M.plain,lin('#8fc7ea'),0.85).box(a,0,-3.42,z,SHELF-0.15,-2.8);
+b.as(M.plain,lin('#cdeaf9'),0.9).box(a-0.05,SHELF-0.15,-3.47,z+0.05,SHELF,-2.75);
+for(const[x,y,z]of[F0,B0])
 b.as(M.plain,lin('#a9d8f2'),0.85).lathe(
 [
 [0.4,0],
 [0.4,0.1],
 [0.31,0.2],
-[0.3,1.8],
-[0.38,1.9],
-[0.38,2.02],
-[0.001,2.02],
+[0.3,y-0.22],
+[0.38,y-0.12],
+[0.38,y],
+[0.001,y],
 ],
-{x:3.18,z:-3.62,seg:30},
+{x,z,seg:30},
 );
 
 b.as(M.gilt,gold,0.9);
@@ -444,13 +455,24 @@ return[Math.max(0.001,Math.sin(t)),-Math.cos(t)];
 }),
 {seg:26},
 );
-const T5={};
+const T5={pearl:pearl()};
+
+const compass={
+motion:'orbit',
+mark:
+'M50 3L61 32 80 19 68 39 97 50 68 61 81 81 61 68 50 97 39 68 19 81 32 61 3 50 32 39 19 19 39 32Z'+
+'M50 25L56 44 75 50 56 56 50 75 44 56 25 50 44 44Z'+
+'M50 45A5 5 0 1 0 50 55A5 5 0 1 0 50 45Z',
+};
+const current=()=>(!apps.app?compass:apps.app===speller?null:apps.app);
+if(!apps.app)T5.enamel0=casting(compass);
+apps.list.forEach((app,i)=>{
+if(app!==speller)T5['enamel'+i]=casting(app);
+});
 tiles.forEach((_,i)=>(T5['t'+i]=tile(i)));
 const jump=(t,d,h)=>(t<0||t>d?0:4*h*(t/d)*(1-t/d)),
 bump=(t,d,h)=>
-jump(t,d,h)+jump(t-d,d*0.5,h*0.22)+jump(t-d*1.5,d*0.28,h*0.06),
-F0=[3.18,2.02,-3.62],
-B0=[0.04,0.05,-2.8];
+jump(t,d,h)+jump(t-d,d*0.5,h*0.22)+jump(t-d*1.5,d*0.28,h*0.06);
 return{
 mesh:b.done(),
 kit:{bomb:bombMesh(),star:starMesh(),botch:botch(),fetch:fetch(),puff:puff.done(),...T5},
@@ -458,7 +480,8 @@ paint:tilePaint,
 live:true,
 yaw:0,
 at:[0.1,0,0],
-phone:[1.7,-1.6,1.9],
+phone:[1.52,-2.42,2.72],
+closeUp:[7.74,0.0019],
 sun:[-0.2,0.94,-0.02],
 see:[[1.2,3.5,-4],9,26],
 map:1536,
@@ -480,8 +503,11 @@ uFogC:[0.09,0.07,0.046],
 uFog:[0.012,0.4,0.036,0],
 },
 clock:(T,c)=>{
+if(current())return 0;
 const s=(c.show||={from:T-1.5,n:0});
-let t=c.fixed?9.4+(T%1)*0.2:(T-s.from)%ROUND;
+
+
+const t=c.fixed?(c.answer?BANG+0.247:9.4):(T-s.from)%ROUND;
 if(!c.fixed&&t>BANG&&t<BANG+0.5&&s.last!==Math.floor((T-s.from)/ROUND)){
 s.last=Math.floor((T-s.from)/ROUND);
 c.knock(true);
@@ -489,6 +515,13 @@ c.knock(true);
 return t;
 },
 points:function(T,c){
+if(current())
+return[
+{p:[mx-1.1,my+1.3,mz+1.1],c:[1.35,1.15,0.93],r:0.52},
+{p:[mx+1.45,my+0.5,mz+0.8],c:[0.58,0.64,0.91],r:0.46},
+{p:[2.2,2.9,-1.9],c:[1,0.92,0.8],r:0.8},
+{p:[-0.72,3.05,-2.38],c:[1.25,0.75,0.42],r:0.77},
+];
 const t=this.clock(T,c),
 f=0.8+0.2*Math.sin(T*23)*Math.sin(T*7),
 g=t>BANG&&t<BANG+0.9?1+3*Math.exp(-(t-BANG)*5):1,
@@ -497,10 +530,12 @@ return[
 {p:[S[0],S[1],S[2]+0.25],c:[1.5*f*g,0.95*f*g,0.45*f*g],r:0.12},
 {p:[mx-1.6,3.9,-2.4],c:[2.4,2.05,1.5],r:1},
 {p:[2.2,2.9,-1.9],c:[1.0,0.92,0.8],r:0.8},
-{p:[-3,3,-5],c:[2,1.2,0.7],r:1},
+{p:[-0.72,3.05,-2.38],c:[1.25,0.75,0.42],r:0.77},
 ];
 },
 movers:function(T,c){
+const app=current();
+if(app)return show(ROUNDEL,app,apps.at,T,c,F0,B0);
 const t=this.clock(T,c),
 sw=smooth(4.2,BANG,t)*(t<BANG?1:0),
 after=t>BANG?Math.exp(-(t-BANG)*3.5)*Math.sin((t-BANG)*19):0,
@@ -586,10 +621,7 @@ FEW,
 ),
 });
 }
-const hop=
-bump(dt,0.45,0.2)+
-(t>14.8||t<BANG-2.2?0:0)+
-jump((T%3.1)-0.2,0.3,dt>1&&dt<6?0.1:0);
+const hop=bump(dt,0.45,0.2)+jump((T%3.1)-0.2,0.3,dt>1&&dt<6?0.1:0);
 o.push(
 
 {
@@ -603,7 +635,7 @@ m:mat(
 t:[B0[0],B0[1]+bump(dt-0.1,0.4,0.12),B0[2]],
 q:Q.xyz(0,0.32,0.035*Math.sin(ph*0.7+1)),
 },
-1.25,
+0.96,
 ),
 },
 );

@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{sampleLimit}from'/remix/parts/surface.js';
+import{prepared}from'/remix/parts/linking.js';
 export const HEAD=`#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow; precision highp sampler3D;
 uniform mat4 uVP, uSM; uniform vec3 uCam, uAim, uLampC, uShockC; uniform vec4 uLamp, uShock; uniform float uT, uHalf, uDark; uniform vec4 uGlow[8]; uniform vec3 uGlowC[8]; uniform vec4 uWake[12]; uniform sampler3D uN; uniform sampler2DShadow uSh; uniform sampler2D uInk;
@@ -62,12 +64,11 @@ if(!gl)throw new Error('No WebGL2.');
 if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))
 throw new Error('No deep colour.');
 gl.getExtension('OES_texture_float_linear');
-const wait=gl.getExtension('KHR_parallel_shader_compile'),
-progs=[];
+const wait=gl.getExtension('KHR_parallel_shader_compile');
+const available=sampleLimit(gl);
 const make=(name,v,f)=>{
 const p=gl.createProgram();
 p.name=name;
-p.src=[v,f];
 p.sh=[
 [gl.VERTEX_SHADER,v],
 [gl.FRAGMENT_SHADER,f],
@@ -79,7 +80,6 @@ gl.attachShader(p,o);
 return o;
 });
 gl.linkProgram(p);
-progs.push(p);
 return p;
 };
 const done=(p)=>!wait||gl.getProgramParameter(p,wait.COMPLETION_STATUS_KHR);
@@ -89,6 +89,11 @@ if(!gl.getProgramParameter(p,gl.LINK_STATUS))
 throw new Error(
 p.name+' '+p.sh.map((s)=>gl.getShaderInfoLog(s)).join(' ')+gl.getProgramInfoLog(p),
 );
+for(const shader of p.sh){
+gl.detachShader(p,shader);
+gl.deleteShader(shader);
+}
+p.sh=null;
 p.u={};
 for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){
 const a=gl.getActiveUniform(p,i);
@@ -97,10 +102,8 @@ p.u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);
 return p;
 };
 const ready=async(list)=>{
-for(const p of list){
-while(!done(p))await new Promise((r)=>setTimeout(r,16));
-check(p);
-}
+await prepared(gl,list);
+for(const p of list)check(p);
 };
 const post={
 beam:make('beam',FULL,BEAM),
@@ -135,29 +138,43 @@ for(let c=0;c<4;c++){
 const f=new Float32Array(n*n*n);
 let a=0.62;
 for(const m of[4,8,16]){
-const v=Float32Array.from({length:m*m*m},R),
-k=n/m,
-g=(x,y,z)=>v[(x%m)+(y%m)*m+(z%m)*m*m];
-for(let z=0;z<n;z++)
-for(let y=0;y<n;y++)
+
+
+const grid=new Float32Array(m*m*m),
+row=new Float64Array(n*m*m),
+plane=new Float64Array(n*n*m),
+weight=new Float64Array(n),
+step=n/m,
+mask=m-1;
+for(let i=0;i<grid.length;i++)grid[i]=R();
+for(let i=0;i<n;i++){
+const f=(i%step)/step;
+weight[i]=f*f*(3-2*f);
+}
+for(let base=0;base<m*m;base++){
 for(let x=0;x<n;x++){
-const X=x/k,
-Y=y/k,
-Z=z/k,
-i=X|0,
-j=Y|0,
-l=Z|0;
-let u=X-i,
-w=Y-j,
-q=Z-l;
-u=u*u*(3-2*u);
-w=w*w*(3-2*w);
-q=q*q*(3-2*q);
-const e=(p,q2)=>g(i,p,q2)*(1-u)+g(i+1,p,q2)*u;
-f[x+y*n+z*n*n]+=
-a*
-((e(j,l)*(1-w)+e(j+1,l)*w)*(1-q)+
-(e(j,l+1)*(1-w)+e(j+1,l+1)*w)*q);
+const i=(x/step)|0,
+u=weight[x];
+row[base*n+x]=grid[base*m+i]*(1-u)+grid[base*m+((i+1)&mask)]*u;
+}
+}
+for(let z=0;z<m;z++){
+for(let y=0;y<n;y++){
+const j=(y/step)|0,
+w=weight[y],
+at=(z*n+y)*n,
+from=(z*m+j)*n,
+to=(z*m+((j+1)&mask))*n;
+for(let x=0;x<n;x++)plane[at+x]=row[from+x]*(1-w)+row[to+x]*w;
+}
+}
+for(let z=0;z<n;z++){
+const l=(z/step)|0,
+q=weight[z],
+at=z*n*n,
+from=l*n*n,
+to=((l+1)&mask)*n*n;
+for(let i=0;i<n*n;i++)f[at+i]+=a*(plane[from+i]*(1-q)+plane[to+i]*q);
 }
 a*=0.42;
 }
@@ -196,7 +213,9 @@ gl.deleteTexture(o.t);
 gl.deleteFramebuffer(o.f);
 };
 function size(w,h,samples=4){
-if(w===W&&h===H)return;
+const s=available(samples);
+if(w===W&&h===H&&s===size.samples)return;
+size.samples=s;
 W=cv.width=w;
 H=cv.height=h;
 free(scene);
@@ -206,28 +225,32 @@ if(depth)gl.deleteTexture(depth);
 if(msc){
 gl.deleteRenderbuffer(msc);
 gl.deleteRenderbuffer(msd);
+gl.deleteFramebuffer(msf);
+gl.deleteFramebuffer(depf);
+msf=msc=msd=depf=null;
 }
 scene=target(w,h);
 depth=tex(w,h,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.NEAREST);
-depf=depf||gl.createFramebuffer();
+if(!s){
+gl.bindFramebuffer(gl.FRAMEBUFFER,scene.f);
+gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+}else{
+depf=gl.createFramebuffer();
 gl.bindFramebuffer(gl.FRAMEBUFFER,depf);
 gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
 gl.drawBuffers([gl.NONE]);
 gl.readBuffer(gl.NONE);
-const s=Math.min(
-samples,
-gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)[0]||0,
-);
 msc=gl.createRenderbuffer();
 gl.bindRenderbuffer(gl.RENDERBUFFER,msc);
 gl.renderbufferStorageMultisample(gl.RENDERBUFFER,s,gl.RGBA16F,w,h);
 msd=gl.createRenderbuffer();
 gl.bindRenderbuffer(gl.RENDERBUFFER,msd);
 gl.renderbufferStorageMultisample(gl.RENDERBUFFER,s,gl.DEPTH_COMPONENT24,w,h);
-msf=msf||gl.createFramebuffer();
+msf=gl.createFramebuffer();
 gl.bindFramebuffer(gl.FRAMEBUFFER,msf);
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,msc);
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,msd);
+}
 beam=target(Math.max(1,w>>1),Math.max(1,h>>1));
 chain=[];
 for(let i=0,a=w,b=h;i<6;i++){
@@ -305,7 +328,7 @@ draw('shade');
 gl.disable(gl.POLYGON_OFFSET_FILL);
 }
 at(1,sh);
-gl.bindFramebuffer(gl.FRAMEBUFFER,msf);
+gl.bindFramebuffer(gl.FRAMEBUFFER,msf||scene.f);
 gl.viewport(0,0,W,H);
 gl.clearColor(0,0,0,1);
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -317,11 +340,13 @@ draw('glass');
 gl.depthMask(true);
 gl.disable(gl.BLEND);
 gl.disable(gl.DEPTH_TEST);
+if(msf){
 gl.bindFramebuffer(gl.READ_FRAMEBUFFER,msf);
 gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,scene.f);
 gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
 gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,depf);
 gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+}
 gl.bindVertexArray(empty);
 let p=post.beam;
 gl.bindFramebuffer(gl.FRAMEBUFFER,beam.f);

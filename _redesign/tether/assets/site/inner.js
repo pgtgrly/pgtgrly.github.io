@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { whileVisible } from './visible.js';
 // The head of a page from the blog: a strip of painted night with a path along its lower edge.
 // Fetch is as far along the path as you are in the text, and Botch comes after him on the lead. The path stays in view while you read.
 import { prepared } from './linking.js';
@@ -138,8 +139,6 @@ let last = 0;
 let late = 0;
 let drawn = null;
 function tick(now) {
-  if (document.hidden) return;
-  requestAnimationFrame(tick);
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
   last = now;
   const next = layers.find((l) => l.pic.left);
@@ -156,11 +155,6 @@ function tick(now) {
   drawn = looks;
   draw();
 }
-const go = () => {
-  last = performance.now();
-  requestAnimationFrame(tick);
-};
-
 /** For whoever wants no motion: the finished painting, once. */
 function still() {
   for (const l of layers) painter.more(l.pic);
@@ -180,9 +174,14 @@ try {
   mast.prepend(canvas);
   build();
   root.classList.add('film');
-  const show = calm ? still : go;
-  show();
-  if (!calm) document.addEventListener('visibilitychange', () => document.hidden || go());
+  if (calm) still();
+  else
+    whileVisible(tick, {
+      target: canvas,
+      resume(time) {
+        last = time;
+      },
+    });
   let later = 0;
   new ResizeObserver(() => {
     if (mast.clientWidth === size[0] && mast.clientHeight === size[1]) return;

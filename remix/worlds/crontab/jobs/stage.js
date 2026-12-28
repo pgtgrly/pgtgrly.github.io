@@ -4,6 +4,7 @@
 import{mix,smooth}from'/remix/parts/kit/shape.js';
 import{V}from'/remix/parts/kit/geo.js';
 import{apps}from'/remix/parts/apps.js';
+import{speller}from'/remix/parts/words.js';
 import{Botch}from'../crew/botch.js';
 import{Fetch}from'../crew/fetch.js';
 import{it}from'../clock/it.js';
@@ -14,7 +15,7 @@ import{play,playAt}from'../clock/sound.js';
 import{tellLate}from'../clock/time.js';
 import{AT,R,Z,body,burst,cart,charge,drum,fizzle,ropes,star,winch}from'./set.js';
 import{blow,busy,loaded,restart,right,sort,swap,tray,tug,watch}from'./letters.js';
-import{hangs,lower,nudge,unroll,wind,winding}from'./signs.js';
+import{hangs,lower,nudge,unroll,wind,sign as prepare}from'./signs.js';
 
 const calm=still||pinned;
 const botch=new Botch(0.94);
@@ -23,7 +24,15 @@ R.g.add(botch.g,fetch.g);
 
 
 
-const now={phase:'in',t:0,fuse:3.6,away:0,other:null,dog:9,face:0};
+const now={
+phase:'in',
+t:0,
+fuse:3.6,
+away:apps.app&&apps.app!==speller?1:0,
+other:apps.app===speller?null:apps.app,
+dog:9,
+face:0,
+};
 it.chaos=0;
 
 export function bang(quiet){
@@ -68,7 +77,7 @@ const hot=now.phase==='in'?smooth(1.6,now.fuse,now.t):0;
 const gone=now.phase==='gone';
 const leave=Math.max(gone?smooth(0.9,2.3,now.t):0,smooth(0,0.5,now.away));
 const x=mix(gone?AT.bomb:mix(AT.from,AT.bomb,lean),AT.from+0.4,leave);
-charge.visible=!gone&&x<R.w/2+0.4;
+charge.visible=!now.other&&!gone&&x<R.w/2+0.4;
 charge.position.set(
 x+(hot>0&&!calm?Math.sin(now.t*60)*0.012*hot:0),
 AT.ty+0.32+AT.S*0.98,
@@ -105,7 +114,7 @@ wind:inn?2:1,
 }
 
 function follows(t,dt){
-const spot=now.other?(tall?-1.05:AT.sign[0]+1.18):AT.fetch;
+const spot=now.other?(tall?-1.05:AT.sign[0]+1.56):AT.fetch;
 const was=now.dog;
 now.dog=still||(calm&&now.dog>8)?spot:walkTo(now.dog,spot,now.other?1.7:1.9,dt);
 const going=Math.abs(now.dog-was)>1e-4;
@@ -174,14 +183,15 @@ now.t+=dt;
 const t=w.t;
 const other=now.other;
 
-now.away=still?(other?1:0):Math.max(0,Math.min(1,now.away+(other?dt:-dt)*1.25));
+now.away=still?(other?1:0):Math.max(0,Math.min(1,now.away+(other?dt:-dt)*3.8));
 if(!other&&!calm){
 if(now.phase==='in'&&now.t>now.fuse)bang();
 else if(now.phase==='gone'&&now.t>4.6&&!busy())
 Object.assign(now,{phase:'in',t:0,fuse:3.4+r()*7});
 }
 unroll(dt);
-const sign=lower(other,now.away>0.85&&!winding(),dt);
+const sign=lower(other,now.away>0.34,dt);
+if(!band&&!now.primed)primeNeighbour(1);
 const seen=train(t,dt);
 follows(t,dt);
 if(now.away<0.5)pushes(t,dt,seen);
@@ -190,7 +200,9 @@ hang(sign);
 
 botch.g.visible=fetch.g.visible=band||it.u>0.5;
 tray.position.x=-smooth(0,0.6,now.away)*(R.w+1.2);
-tray.visible=now.away<0.62;
+tray.visible=!other&&now.away<0.62;
+
+fetch.key.visible=!tray.visible||!loaded();
 
 if(!fetch.g.visible)back.y=fetch.g.position.y;
 sort(dt,back,fetch.step,still);
@@ -217,14 +229,29 @@ else bang();
 };
 
 
-apps.on(({app,d})=>{
-const first=apps.at===0;
+
+
+let job=0;
+function primeNeighbour(d){
+now.primed=true;
+if(!window.requestIdleCallback||apps.list.length<2)return;
+if(job)cancelIdleCallback(job);
+const count=apps.list.length;
+const i=(apps.at+(d<0?-1:1)+count)%count;
+if(apps.list[i]!==speller)
+job=window.requestIdleCallback(()=>{
+job=0;
+if(!document.hidden)prepare(apps.list[i]);
+});
+}
+apps.onFrame(({app,d})=>{
+const first=app===speller;
 now.other=first?null:app;
+primeNeighbour(d);
 wind(app,d,first);
 if(!still){
 play('cloth');
-if(!first)play('crank',{wait:0.75});
+if(!first)play('crank',{wait:0.16});
 }
 if(first)R.enter();
-return new Promise((done)=>setTimeout(done,still?0:420));
 });

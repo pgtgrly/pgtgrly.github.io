@@ -11,6 +11,7 @@ look: {"name": "cave", "first_ink": "#fff", "title": "Cave", "says": "Animals pa
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/cave/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -19,7 +20,7 @@ look: {"name": "cave", "first_ink": "#fff", "title": "Cave", "says": "Animals pa
 <body class="front" id="top">
 <a class="skip" href="#studio">Skip to the words</a>
 {% include remix/exits.html %}
-<canvas class="wall" aria-hidden="true"></canvas>
+<canvas data-gl="photo" class="wall" aria-hidden="true"></canvas>
 <header class="stop s-name" data-stop="name">
   <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
   <h1>{{ t.name }}</h1>

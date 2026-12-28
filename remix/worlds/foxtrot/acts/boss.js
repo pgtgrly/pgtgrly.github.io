@@ -2,7 +2,7 @@
 
 
 
-import{tiles}from'/remix/parts/words.js';
+import{list,tiles as letters}from'/remix/parts/speller.js';
 import{Clock,TEMPER}from'../cast/clock.js';
 import{Fetch}from'../cast/fetch.js';
 import{cheering,squirting}from'../cast/poses.js';
@@ -14,6 +14,11 @@ import{leap}from'./letters.js';
 
 const TAU=Math.PI*2,
 EX=6,
+
+tiles=
+letters.length||!list.length
+?letters
+:Array.from({length:6},(_,i)=>({letter:'',late:i>=3})),
 early=tiles.filter((q)=>!q.late),
 late=tiles.filter((q)=>q.late),
 THROWS=Math.max(3,early.length),
@@ -458,7 +463,7 @@ film.sound.play('head',{pitch:1+0.1*q.slot});
 film.bits.shout(head[0],head[1],1,5,-2.6,-0.5);
 }
 }else{
-if(q.letter)c.word[q.slot]=q.letter;
+if(q.letter!=null)c.word[q.slot]=q.letter;
 film.bits.add('star',to[0],to[1],{size:2,life:9,spin:0.2});
 film.sound.play('stick',{pitch:1+0.1*q.slot});
 q.done=true;
@@ -487,7 +492,7 @@ pen.shade(c.x+10,c.y+2,128*c.size);
 c.draw(pen);
 for(const q of this.flying){
 if(!q.at)continue;
-if(q.letter)tile(pen,q.letter,q.at[0],q.at[1],q.at[2],q.at[3]);
+if(q.letter!=null)tile(pen,q.letter,q.at[0],q.at[1],q.at[2],q.at[3]);
 else{
 pen.push(q.at[0],q.at[1],q.at[3],q.at[2]/24);
 pen.shape(

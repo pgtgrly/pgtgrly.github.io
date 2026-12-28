@@ -100,6 +100,9 @@ export class Hands {
       const el = e.target,
         { way } = w,
         shot = el.closest('.shot');
+      // A tap already reached the label. Recentering it under a finger
+      // would wind the selector out of view before the next tap.
+      if (!el.matches(':focus-visible')) return;
       roll.scrollTop = 0;
       if (shot) {
         if (!shot.classList.contains('here')) go(way.stops[shot.dataset.shot === 'in' ? 3 : 4]);

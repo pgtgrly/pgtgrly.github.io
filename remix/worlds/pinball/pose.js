@@ -28,7 +28,16 @@ put('ring'+i,0,-0.62*d,0);
 put('cap'+i,0,-0.05*d,0);
 });
 const{nod,lean,jump}=pose.bomb;
-put('bomb',BOMB.x,BOMB.y+jump,BOMB.z,0,nod,lean);
+put('bomb',BOMB.x,pose.medallion?-20:BOMB.y+jump,BOMB.z,0,nod,lean);
+put(
+'medallion',
+BOMB.x,
+pose.medallion?BOMB.y+0.08+jump:-20,
+BOMB.z,
+pose.swivel||0,
+0.87+nod*0.45,
+(lean+0.42)*0.52,
+);
 put('lantern',LANTERN.x,LANTERN.y,LANTERN.z,pose.lantern);
 const[[rx,rz],[dx,dz]]=stand;
 const{robot:r,dog:d}=pose;

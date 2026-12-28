@@ -65,6 +65,11 @@ const ring = () => {
   pulse[1] = f[2];
 };
 export const bang = () => {
+  if (state.emblem) {
+    state.struck = state.t;
+    if (still) again();
+    return;
+  }
   if (still) {
     state.cat = 1 - state.cat;
     again(true);

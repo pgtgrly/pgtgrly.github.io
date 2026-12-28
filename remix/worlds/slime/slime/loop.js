@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whenVisible,whileVisible}from'/remix/parts/visible.js';
 import{prepared}from'/remix/parts/linking.js';
 import{mix}from'/remix/parts/kit/shape.js';
-import{after,before}from'/remix/parts/words.js';
+import{after,before}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
 import{asked,band,above,calm,canvas,pinned,scroll,still,$}from'./page.js';
 import{plate}from'./plate/plate.js';
@@ -41,6 +42,7 @@ let coming=null,
 fetchWalk;
 const setOut=()=>
 (coming??=fetchWalk().then(async(w)=>{
+if(document.hidden)await whenVisible();
 w.open(table.gpu.gl,table.gpu.soft);
 await prepared(table.gpu.gl);
 walk=w;
@@ -55,7 +57,7 @@ const stop=scroll()>plate.H*0.5?1:0,
 seen=stop&&tilt()<0.05;
 dogLives(dt,stop);
 robotLives(dt,seen);
-here=seen&&apps.at===0?here+dt:0;
+here=seen&&plate.word?here+dt:0;
 if(here>FIRST&&dog.mode==='home'&&!still&&!tick.done){
 tick.done=true;
 bring();
@@ -75,18 +77,32 @@ if(past()>0)walk.settle(scroll(),60);
 both(0);
 };
 
+let replanted=false;
 const redo=()=>{
 const v=past();
 tick(0.4);
 if(v<1){
 const jump=move();
-beats(24);
+
+
+const swap=replanted&&!jump;
+beats(swap?6:24);
 if(jump)flood();
-crawl(jump?60:14);
+crawl(jump?60:swap?6:14,swap?0.835:undefined);
 }
+replanted=false;
 if(v>0)walk.settle(scroll(),40);
 clear();
 both(0);
+};
+
+let queued=0;
+const soon=()=>{
+if(queued)return;
+queued=requestAnimationFrame(()=>{
+queued=0;
+redo();
+});
 };
 const stopped=async()=>{
 flood();
@@ -94,11 +110,6 @@ crawl(130);
 show(0);
 if(!band)await setOut();
 redo();
-let q=0;
-const soon=()=>{
-cancelAnimationFrame(q);
-q=requestAnimationFrame(redo);
-};
 addEventListener('scroll',soon,{passive:true});
 listen(walking);
 addEventListener('click',soon);
@@ -176,18 +187,20 @@ go(real,table.gpu.soft?Math.min(n,1):n);
 both(dt);
 };
 const roll=()=>{
-let seen=true;
-new IntersectionObserver((e)=>(seen=e.at(-1).isIntersecting)).observe(canvas);
 const next=(now)=>{
-requestAnimationFrame(next);
 const gap=Math.max(0,now-last);
-if(document.hidden||!seen||gap>1500)last=now;
+if(gap>1500)last=now;
 else if(!band||gap>=30){
 last=now;
 frame(gap);
 }
 };
-requestAnimationFrame(next);
+whileVisible(next,{
+resume(time){
+last=time;
+},
+target:canvas,
+});
 };
 export const begin=async(load)=>{
 fetchWalk=load;
@@ -199,10 +212,14 @@ addEventListener('resize',()=>{
 clearTimeout(q);
 q=setTimeout(again,120);
 });
-apps.on(({app})=>{
+apps.onFrame(({app})=>{
 here=0;
+tick.done=false;
 change(app);
-if(still)requestAnimationFrame(redo);
+if(still){
+replanted=true;
+soon();
+}
 });
 Object.assign(window,{
 photograph,
@@ -227,7 +244,7 @@ show(0);
 listen(walking);
 if(!band){
 if(scroll()>plate.H)setOut();
-else setTimeout(setOut,900);
+else setTimeout(()=>whenVisible().then(setOut),900);
 
 document.fonts.ready.then(()=>{
 lay();

@@ -7,13 +7,13 @@ import { clamp, mix, smooth as ease } from '../kit/shape.js';
 import * as A from '../paint.js';
 import { draw } from '../marks.js';
 import { plank } from '../boards/plank.js';
-import { chromeM, dark, enamel } from '../trucks/materials.js';
+import { chromeM, dark, enamel, PAINT_LIMIT, strip } from '../trucks/materials.js';
 import { plane } from '../trucks/shapes.js';
 
 const LINKS = 15;
 const OUT = 0.04; // how far it stands out from the board
 const BEHIND = 0.026; // and the next one behind it
-const TIME = 1.5; // seconds for the whole of it
+const TIME = 0.48; // seconds for the whole of it
 // light, so the dark blue words read the same on all of them
 const COATS = [
   ['#eaf8ff', A.COB, '#bfe2f5'],
@@ -54,6 +54,10 @@ export class Tailgate {
     const [x, y, w, h] = rect;
     Object.assign(this, { list, px, w: w / 100, h: h / 100, planks: new Map(), at: app, t: TIME });
     this.hinge = new T.Group();
+    this.surface = plane(this.w, this.h);
+    this.wood = box(this.w, this.h, 0.036);
+    this.link = new T.Matrix4();
+    this.twist = new T.Matrix4();
     this.hinge.position.set(x / 100 + this.w / 2 - wide / 2, truck.userData.y0 + high - (y + h) / 100, OUT);
     truck.add(this.hinge);
     this.links = new T.InstancedMesh(new T.TorusGeometry(0.017, 0.0055, 6, 10), chromeM, LINKS * 2);
@@ -66,11 +70,11 @@ export class Tailgate {
   #plank(app) {
     if (!this.planks.has(app)) {
       const i = this.list.indexOf(app);
-      const [w, h, px] = [this.w, this.h, Math.round(this.px * (this.w / 2.5))];
+      const [w, h, px] = [this.w, this.h, Math.min(640, Math.round(this.px * (this.w / 2.5)))];
       const g = new T.Group();
-      const front = new T.Mesh(plane(w, h), enamel(paper(app, i, w * 100, h * 100, px, false)));
-      const back = new T.Mesh(plane(w, h), enamel(paper(app, i, w * 100, h * 100, px >> 1, true)));
-      const wood = new T.Mesh(box(w, h, 0.036), dark);
+      const front = new T.Mesh(this.surface, enamel(paper(app, i, w * 100, h * 100, px, false)));
+      const back = new T.Mesh(this.surface, enamel(paper(app, i, w * 100, h * 100, px >> 1, true)));
+      const wood = new T.Mesh(this.wood, dark);
       back.rotation.y = Math.PI;
       back.position.z = -0.039;
       wood.position.z = -0.0195;
@@ -82,22 +86,35 @@ export class Tailgate {
       g.visible = false;
       this.hinge.add(g);
       this.planks.set(app, g);
+      if (this.planks.size > PAINT_LIMIT) {
+        for (const [key, old] of this.planks) {
+          if (key === this.at || key === this.old || key === app) continue;
+          old.removeFromParent();
+          this.planks.delete(key);
+          // Their wooden cores and the geometry on both faces are shared.
+          for (const mesh of old.children) if (mesh.material !== dark) strip(mesh.material);
+          break;
+        }
+      }
     }
     return this.planks.get(app);
   }
-  // makes them all before anyone asks, one at a time
+  // Warm the first few before anyone asks, one at a time.
   ready(i) {
     if (this.list[i]) this.#plank(this.list[i]);
+  }
+  rest() {
+    this.#finish();
   }
   // a promise that is kept when the new plank can be read
   to(app, { still = false } = {}) {
     this.#finish();
+    if (app === this.at) return;
     [this.old, this.at] = [this.at, app];
     const next = this.#plank(app);
     next.visible = true;
     next.position.z = -BEHIND;
     this.t = 0;
-    if (still) this.#finish();
     return new Promise((done) => {
       this.done = done;
       if (still) this.#finish();
@@ -106,7 +123,7 @@ export class Tailgate {
   #finish() {
     this.t = TIME;
     if (this.old) this.#rest(this.#plank(this.old), false);
-    this.#rest(this.#plank(this.at), true);
+    if (this.at) this.#rest(this.#plank(this.at), true);
     this.old = null;
     this.links.visible = false;
     this.done?.();
@@ -131,22 +148,22 @@ export class Tailgate {
     const k = this.t / TIME;
     const g = this.#plank(this.old);
     // a knock, the drop, a bounce on the chains, then in under the floor
-    const fall = clamp((k - 0.1) / 0.38);
-    const bounce = k > 0.48 ? Math.abs(Math.sin((k - 0.48) * 30)) * 0.16 * Math.exp(-(k - 0.48) * 14) : 0;
-    const angle = fall ** 2.2 * 1.62 - bounce + (k < 0.1 ? Math.sin(k * 90) * 0.02 : 0);
+    const fall = clamp((k - 0.05) / 0.37);
+    const bounce = k > 0.42 ? Math.abs(Math.sin((k - 0.42) * 30)) * 0.16 * Math.exp(-(k - 0.42) * 14) : 0;
+    const angle = fall ** 2.2 * 1.62 - bounce + (k < 0.05 ? Math.sin(k * 90) * 0.02 : 0);
     const slide = ease(0.66, 0.98, k);
     g.rotation.x = angle;
     g.position.set(0, -0.02 * fall, 0.03 - slide * (this.h + 0.08));
     this.#plank(this.at).position.z = -BEHIND * (1 - slide);
-    if (k > 0.6) {
+    if (k > 0.51) {
       this.done?.();
       this.done = null;
     }
     this.#chains(g, angle, slide);
   }
   #chains(g, angle, slide) {
-    const m = new T.Matrix4();
-    const turn = new T.Matrix4();
+    const m = this.link,
+      turn = this.twist;
     this.links.visible = slide < 0.2;
     if (!this.links.visible) return;
     const y = Math.cos(angle) * this.h * 0.86;

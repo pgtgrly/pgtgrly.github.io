@@ -2,6 +2,7 @@
 
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{loaded}from'/remix/parts/faces.js';
 import{$,band,canvas,pinned,reduced,root,still,stop0,warm,word}from'./page.js';
 import{clamp,mix,rng,smooth}from'./tools.js';
@@ -21,7 +22,7 @@ import{clockwork,stopOf}from'./time.js';
 import{drawing,programs}from'./draw.js';
 import{hands}from'./hands.js';
 import{buttons}from'./tray.js';
-import{tiles}from'/remix/parts/words.js';
+import{tiles}from'/remix/parts/speller.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
 
@@ -197,16 +198,18 @@ for(const t of w.T){
 t.s=t.size;
 if(t.home)Object.assign(t,{x:t.home.x,y:t.home.y,a:t.home.a||0});
 }
-w.settle(pinned||still?100:60);
+w.settle(still?34:pinned?100:60);
 w.render();
 root.classList.add('on');
 if(!band)hands(w);
-const more=()=>{
-if(!w.atlas.left)return;
+if(w.atlas.left)
+whileVisible(
+()=>{
 w.atlas.bake(1);
-setTimeout(more,g.soft?60:16);
-};
-setTimeout(more,60);
+return w.atlas.left>0;
+},
+{interval:g.soft?60:16,target:band?canvas:null},
+);
 document.fonts?.ready.then(()=>!band&&w.words.read(w.cur));
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit','on','js'));
 addEventListener('resize',()=>resized(w,advance));
@@ -221,7 +224,7 @@ const u=scrollY/w.stopH;
 fit(w);
 if(!band)scrollTo({top:u*w.stopH,behavior:'instant'});
 advance(0);
-if(still)w.settle(80);
+if(still)w.settle(17);
 w.render();
 }
 
@@ -233,19 +236,26 @@ else window.photograph(stop0,warm);
 document.title+=' ready';
 return;
 }
-let waiting=0;
-w.redraw=()=>{
-cancelAnimationFrame(waiting);
+let waiting=0,
+posed=0;
+w.redraw=(steps)=>{
+if(typeof steps==='number')posed=Math.max(steps,posed);
+if(waiting)return;
 waiting=requestAnimationFrame(()=>{
+waiting=0;
 const there=Math.round(stopOf(w))===w.cur;
 advance(there?0.02:0);
-if(!there)w.settle(90);
+
+
+if(!there)posed=17;
+if(posed)w.settle(posed);
+posed=0;
 w.render();
 w.render();
 });
 };
 if(still){
-addEventListener('scroll',w.redraw,{passive:true});
+if(!band)addEventListener('scroll',w.redraw,{passive:true});
 w.redraw();
 return;
 }
@@ -264,14 +274,16 @@ advance(0);
 const frame=(now)=>{
 const secs=Math.max(0,now-before)/1000;
 before=now;
-requestAnimationFrame(frame);
-if(document.hidden||(band&&scrollY>w.H+40))return;
 keepUp(secs);
 advance(clamp(secs,0,0.05));
 w.render();
 };
-requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>(before=performance.now()));
+whileVisible(frame,{
+target:band?canvas:null,
+resume(time){
+before=time;
+},
+});
 }
 
 

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
-import{guest as whose}from'/remix/parts/words.js';
+import{list}from'/remix/parts/words.js';
 import{build}from'./hall.js';
 import{botch,fetch as fetchDog}from'./crew.js';
 import{plan as draw}from'./pics.js';
@@ -11,7 +11,7 @@ import{dust,penguin,moths,mic,lift,Beside}from'./life.js';
 import{$,$$,root,look}from'./main.js';
 
 
-export const guest=whose==='fizz';
+export const guest=list.some((app)=>app.guest==='fizz');
 
 export const scene=new T.Scene(),
 cam=new T.PerspectiveCamera(50,1,0.06,90),

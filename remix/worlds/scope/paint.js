@@ -78,10 +78,11 @@ s.fragmentShader=s.fragmentShader
 const key=(tube.key=new T.SpotLight('#a9bfe0',620,0,0.5,1,2));
 key.position.set(-7,15,19);
 key.castShadow=true;
-key.shadow.mapSize.setScalar(phone?1024:2048);
+
+key.shadow.mapSize.setScalar(phone?1024:1536);
 key.shadow.bias=-0.0005;
 key.shadow.normalBias=0.02;
-key.shadow.radius=5;
+key.shadow.radius=phone?5:3.75;
 key.shadow.camera.near=6;
 key.shadow.camera.far=50;
 key.target.position.set(1,0,0);

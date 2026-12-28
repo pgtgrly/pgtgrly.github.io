@@ -102,25 +102,22 @@ hall.paint(pad,null,null,k);
 return;
 }
 this.on[pad]=i;
-paintWords(this.pads[pad],copies[i],W,H,small?2:1.5);
+const pixels=hall.basic?1.35e6:2.1e6;
+paintWords(this.pads[pad],copies[i],W,H,Math.min(small?2:1.5,Math.sqrt(pixels/(W*H))));
 hall.eye(pose(layout,i,i,0),this.lens);
 hall.paint(pad,this.pads[pad],this.lens,k);
 }
 
 hold(){
-const{w}=this,
-still=()=>![...document.querySelectorAll('.app')].some((a)=>a.getAnimations().length);
-this.changing=true;
+const{w}=this;
 clearTimeout(this.timer);
-const look=()=>{
-if(!still()){
-this.timer=setTimeout(look,90);
-return;
-}
+this.changing=!w.still;
+if(!this.changing)return;
+
+this.timer=setTimeout(()=>{
 this.changing=false;
 this.again();
 w.dirty=true;
-};
-this.timer=setTimeout(look,400);
+},460);
 }
 }

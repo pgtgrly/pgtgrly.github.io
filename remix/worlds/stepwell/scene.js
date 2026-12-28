@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import copy from'/remix/parts/words.js';
+import{kite}from'./kite.js';
 import{start}from'/remix/parts/kit/world.js';
 import{mix,smooth,rng}from'/remix/parts/kit/shape.js';
 import{Water}from'/remix/parts/kit/nature.js';
@@ -26,6 +27,12 @@ offset:(w,u,tall)=>
 tall?[0,0]:[mix(0.13*smooth(0.45,0.95,u),0.175,smooth(8.6,8.95,u)),0],
 title:(w)=>
 w.word?{w:names()[0].width+2,h:8}:w.W<w.H*0.9?{w:1,h:1}:{w:38,h:13},
+focus(w,u,d){
+if(!w.kite||Math.abs(2-u)>0.56)return d;
+const z=-X.copy(w.kite.position).applyMatrix4(w.cam.matrixWorldInverse).z;
+if(z<0.1)return d;
+return mix(d,z,smooth(0.56,0.26,Math.abs(2-u)));
+},
 camera(w,P,A,u){
 day(w,u);
 if(!w.band&&w.W>=w.H*0.9&&w.W<w.H*1.55&&u>6.4&&u<7.42){
@@ -145,6 +152,7 @@ extra:
 scene.add(water.mesh);
 mirrored(w,water,()=>half(Math.floor(-water.y/DH))+6);
 yield'open';
+kite(w);
 const{lampsIn}=yield*gallery({w,scene,mat});
 const{skin,women}=yield*folk({w,scene,r,flights});
 const{tiles}=yield*bombs({w,r,water});

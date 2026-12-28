@@ -116,13 +116,19 @@ card=gl.getExtension('WEBGL_debug_renderer_info'),
 soft=/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
 );
-if(soft&&!still&&!pinned)look.scale=0.42;
-look.samples=soft&&!still?0:phone?2:4;
+
+
+const software=soft&&!q.has('still')&&!q.has('fine');
+if(software&&!pinned){
+if(reduced)look.pixels=560000;
+else look.scale=0.42;
+}
+look.samples=software?0:phone?2:4;
 if(plan.sky!==false)scene.add(look.sky(plan.sky||{}));
 else look.sky({});
 const sun=new T.DirectionalLight('#fff',4),
 aim=new T.Object3D(),
-SM=phone?1024:plan.shadow||2048;
+SM=Math.min(software?1024:Infinity,phone?1024:plan.shadow||2048);
 sun.castShadow=plan.shadows!==false;
 sun.shadow.mapSize.set(SM,SM);
 sun.shadow.bias=-0.0004;
@@ -419,9 +425,11 @@ const log=document.querySelector('.log'),
 a1=document.querySelector('[data-age]'),
 a2=document.querySelector('[data-count]'),
 waiting=(u)=>!built&&!band&&u>upTo+0.55;
-function tick(dt,blind){
+function tick(dt,blind,elapsed=dt){
 const target=place();
-u=seen<-1||still?target:u+(target-u)*Math.min(1,dt*7);
+
+
+u=seen<-1||still?target:u+(target-u)*(1-Math.exp(-7.5*elapsed));
 if(Math.abs(target-u)>1.6)u=target;
 w.u=u;
 look.time+=dt;
@@ -466,16 +474,27 @@ if(look.scale<0.7)look.samples=Math.min(look.samples,2);
 fit();
 }
 }
+let active=0;
+const visible=()=>!document.hidden&&!(band&&scrollY>H+40);
+const wake=()=>{
+if(!visible()){
+if(active)cancelAnimationFrame(active);
+active=0;
+}else if(ready&&!still&&!active){
+last=performance.now();
+active=requestAnimationFrame(frame);
+}
+};
 function frame(now){
+active=0;
+if(!visible())return;
 const raw=Math.max(0,now-last)/1000;
 last=now;
-if(!(band&&scrollY>H+40)){
 adapt(raw);
-tick(Math.min(0.05,raw));
-canvas.style.opacity='';
+tick(Math.min(0.05,raw),false,raw);
+if(canvas.style.opacity)canvas.style.opacity='';
 if(root.classList.contains('developing'))root.classList.replace('developing','drawn');
-}
-requestAnimationFrame(frame);
+active=requestAnimationFrame(frame);
 }
 
 
@@ -521,13 +540,15 @@ window.world=w;
 if(pinned){
 while(!built&&!(band&&upTo>=0&&ready)){
 const r=slice(1e4);
-if(r==='open'){
+if(r?.then)await r;
+else if(r==='open'){
 show();
 if(band)break;
 }
 }
 if(!ready)show();
 u=pin;
+if(!band&&!q.has('bare'))scrollTo({top:w.scrollFor(pin),behavior:'instant'});
 run(+(q.get('warm')||40));
 console.info('tris',look.tris,'calls',look.calls,'made in',Math.round(performance.now()));
 document.title+=' ready';
@@ -548,7 +569,7 @@ return w;
 
 let was=-9;
 const draw=()=>{
-if(!ready)return;
+if(!ready||!visible())return;
 const at=place(),
 k=Math.round(at),
 fresh=!settled.has(k)&&!waiting(at);
@@ -563,18 +584,29 @@ cancelAnimationFrame(queued);
 queued=requestAnimationFrame(draw);
 };
 const make=async()=>{
-const r=slice(!ready?24:waiting(u)?40:7);
+if(document.hidden){
+document.addEventListener('visibilitychange',make,{once:true});
+return;
+}
+const r=slice(!ready?14:waiting(u)?16:7);
+
+
+if(r?.then){
+await r;
+return make();
+}
 if(r==='open'){
 root.classList.add('developing');
 if(!still)canvas.style.opacity='0';
+
+hour(place());
 await look.warm(scene,cam);
 show();
 if(still){
 draw();
 root.classList.replace('developing','drawn');
 }else{
-last=performance.now();
-requestAnimationFrame(frame);
+wake();
 }
 if(band&&!plan.band?.all)return;
 }else if(still&&(r!=null||built))later();
@@ -588,7 +620,11 @@ was=-9;
 later();
 });
 }
+document.addEventListener('visibilitychange',still?later:wake);
+if(band&&!still){
+addEventListener('scroll',wake,{passive:true});
+addEventListener('resize',wake);
+}
 make();
-document.addEventListener('visibilitychange',()=>(last=performance.now()));
 return w;
 }

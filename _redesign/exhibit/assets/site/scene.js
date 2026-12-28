@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A display case on a trolley, seen from the inside. The page scrolls as usual; the case is wheeled along.
+import { whileVisible } from './visible.js';
 import {
   open,
   gl,
@@ -43,6 +44,7 @@ import { HALL_V, PROP_V, HALL_F, AIR_F, LENS_F } from './exhibit/hallpaint.js';
 import { gild, frame_, PANE_V, PANE_F, FOG_F, CASE_F } from './exhibit/glass.js';
 import { M } from './exhibit/mason.js';
 import { gate, passer } from './exhibit/halls.js';
+import { apps } from './apps.js';
 import { ROOMS, planks } from './exhibit/rooms.js';
 import { stick, sign, book, pencil, signPaint, vaultPaint } from './exhibit/props.js';
 import { Company } from './exhibit/company.js';
@@ -109,7 +111,10 @@ const main = new Sheet({ deep: true, many: true }),
 const dark = (n) => {
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, n, n);
+  // Only the sun sees these maps. Orthographic depth has fixed
+  // precision, with over 50 steps inside even the smallest bias. Keep
+  // the viewer's perspective buffers at their full precision.
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT16, n, n);
   for (const [k, v] of [
     [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE],
     [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL],
@@ -135,7 +140,8 @@ const dark = (n) => {
   };
 };
 await frame();
-const shadow = dark(2048),
+const compact = Math.min(innerWidth, innerHeight) < 630;
+const shadow = dark(compact ? 1024 : 2048),
   signT = signPaint(words.name),
   paintT = vaultPaint(),
   prop = { stick: lay(stick()), sign: lay(sign()), book: lay(book()), pencil: lay(pencil()) },
@@ -179,20 +185,31 @@ function room(i) {
   const r = ROOMS[Math.min(i, ROOMS.length - 1)](),
     m = r.mesh,
     C = new Uint8Array(m.v),
-    keep = [];
+    keep = new Uint32Array(m.i.length);
+  let count = 0;
   for (let k = 0; k < m.i.length; k += 3)
-    if (C[m.i[k] * 32 + 28] !== M.sky && C[m.i[k] * 32 + 28] !== M.dusk)
-      keep.push(m.i[k], m.i[k + 1], m.i[k + 2]);
+    if (C[m.i[k] * 32 + 28] !== M.sky && C[m.i[k] * 32 + 28] !== M.dusk) {
+      keep[count++] = m.i[k];
+      keep[count++] = m.i[k + 1];
+      keep[count++] = m.i[k + 2];
+    }
   r.stone = lay(m);
-  const solid = lay({ v: m.v, i: new Uint32Array(keep) });
+  // The upload owns the buffers now. The room has no use for the CPU copy.
+  r.mesh = null;
+  const solid = lay({ i: keep.subarray(0, count) }, r.stone);
   r.sun = vec.unit(r.sun);
-  r.far = dark(r.map || 1536);
+  r.far = dark(compact ? 1024 : r.map || 1536);
   r.SF = from(r.sun, r.see[0], r.see[1], r.see[1], r.see[2]);
   r.i = i;
   r.solid = solid;
   r.tP = r.paint ? r.paint() : paintT;
   if (r.kit) for (const k in r.kit) r.kit[k] = lay(r.kit[k]);
   shade(r);
+  if (!r.live) {
+    // Nobody in this room can change its shadows.
+    r.solid.free();
+    r.solid = null;
+  }
   return (rooms[i] = r);
 }
 const moving = (r) => (r.movers ? r.movers(T, company) : []);
@@ -293,7 +310,10 @@ function layout() {
   company.phone = phone;
 }
 function sheets() {
-  const q = now().q,
+  // A still only redraws on a turn or a tap. Keep the lettering
+  // legible even when a software renderer starts at its coarsest level.
+  const fixed = still && soft && pin === null;
+  const q = fixed ? Math.min(0.73, Math.sqrt(360000 / (W * H * dpr * dpr))) : now().q,
     w = Math.round(W * dpr * q),
     h = Math.round(H * dpr * q);
   canvas.width = w;
@@ -616,18 +636,14 @@ function render() {
   P.blur.use({ tC: air2.t, uR: [air.w, air.h], uD: [0, 1] });
   cover();
   sharp.on();
+  const focus = phone && R.closeUp ? R.closeUp : R.focus;
   P.lens.use({
     tC: main.t,
     tD: main.d,
     tA: air.t,
     uR: [main.w, main.h],
     uNF: nf,
-    uF: [
-      R.focus?.[0] ?? 1.95,
-      (R.focus?.[1] ?? 0.0052) * main.h,
-      (R.focus?.[1] ?? 0.0052) * 0.85 * main.h,
-      0,
-    ],
+    uF: [focus?.[0] ?? 1.95, (focus?.[1] ?? 0.0052) * main.h, (focus?.[1] ?? 0.0052) * 0.85 * main.h, 0],
   });
   cover();
   flow.on();
@@ -769,11 +785,12 @@ function put(u) {
         : [mix(text.x, -half[0] * 0.925, m), mix(text.y, text.lo + 0.022, m), text.w * s, text.h * s];
   }
   shut = smooth(3.8, 3.97, at);
+  const plinth = smooth(2.7, 2.97, at) * smooth(3.3, 3.04, at);
   flag = [
     phone ? 0 : smooth(0.25, 0.6, at),
     phone ? smooth(0.25, 0.6, at) : 0,
-    phone ? 0.78 : Math.max(0.62, 0.2 + parts[1].copy.offsetWidth / W + 0.06),
-    phone ? 0.12 : slim ? 0.17 : 0.21,
+    phone ? 0.78 - 0.052 * plinth : Math.max(0.62, 0.2 + parts[1].copy.offsetWidth / W + 0.06),
+    phone ? 0.12 - 0.082 * plinth : slim ? 0.17 : 0.21,
   ];
   document.body.classList.toggle('away', at >= 0.445);
   say(at);
@@ -948,6 +965,8 @@ canvas.addEventListener('webglcontextlost', () => {
   root.classList.remove('js', 'lit');
 }); // the words stay
 document.addEventListener('focusin', (e) => {
+  // Follow Tab to a new part of the page. Keep a tapped selector under the thumb.
+  if (!e.target.matches?.(':focus-visible')) return;
   const i = parts.findIndex((p) => p.copy.contains(e.target));
   if (i <= 0) return;
   const p = parts[i],
@@ -963,19 +982,34 @@ const status = (t) => {
   if (e) e.textContent = t;
 };
 company.onKnock = () => sound.knock(2);
+apps.onFrame(({ d }) => {
+  company.opened = T;
+  company.dir = d;
+  company.show = null;
+  company.answer = false;
+  if (!still) company.knock();
+  dirty = 3;
+  if (still || pin !== null) render();
+});
+let response;
 const DO = {
   knock(x = 0, y = 0.1) {
     mouse.x = x;
     mouse.y = y;
     mouse.moved = 1;
     company.knock();
+    company.opened = T;
     sound.knock(3);
     answer = 0.9;
     status('You knock. Everybody jumps, and the small one knocks back.');
     dirty = 3;
     if (still) {
-      act(0.4);
-      render();
+      company.answer = !company.answer;
+      cancelAnimationFrame(response);
+      response = requestAnimationFrame(() => {
+        act(0.4);
+        render();
+      });
     }
   },
   sound(b) {
@@ -995,8 +1029,7 @@ if (pin === null) {
     slow = 0,
     quick = 0;
   const tick = (now_) => {
-    requestAnimationFrame(tick);
-    if (document.hidden || gone || world.hold) {
+    if (gone || world.hold) {
       then = now_;
       return;
     }
@@ -1051,5 +1084,9 @@ if (pin === null) {
       quick = 0;
     }
   };
-  requestAnimationFrame(tick);
+  whileVisible(tick, {
+    resume(time) {
+      then = time;
+    },
+  });
 }

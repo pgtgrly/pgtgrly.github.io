@@ -5,25 +5,54 @@ import{bent,flat}from'../bent.js';
 
 export function ride(gate,{still}){
 let now=null;
-const tidy=()=>{
+
+const tidy=(error)=>{
 if(!now)return;
+clearTimeout(now.timer);
+cancelAnimationFrame(now.frame);
 for(const card of[now.from,now.to])
 Object.assign(card.style,{transform:'',transformOrigin:'',clipPath:'',visibility:''});
+if(error)now.fail(error);
+else now.done();
 now=null;
 };
-apps.words=async(from,to)=>{
+const words=(from,to)=>{
 tidy();
-const mine=(now={from,to,sheet:from.closest('.text')});
-to.style.clipPath='inset(0 0 100% 0)';
-await gate.to(apps.app,{
-still:still||!mine.sheet.style.transform||!!mine.sheet.closest('.unfold'),
-});
-if(now===mine)tidy();
+const sheet=from.closest('.text');
+const plain=still||!sheet.closest('.load.on')||!sheet.style.transform||!!sheet.closest('.unfold');
+if(plain)from.style.visibility='hidden';
+const app=apps.app;
+return new Promise((done,fail)=>{
+const mine=(now={from,to,sheet,done,fail});
+
+
+const settle=(error)=>{
+if(now===mine)tidy(error);
 };
+const open=async(snap)=>{
+try{
+mine.started=true;
+if(!snap)to.style.clipPath='inset(0 0 100% 0)';
+await gate.to(app,{still:snap});
+settle();
+}catch(error){
+settle(error);
+}
+};
+mine.frame=requestAnimationFrame(()=>open(plain));
+mine.timer=setTimeout(()=>open(true),440);
+});
+};
+apps.words=words;
 return{
+dispose(){
+tidy();
+gate.rest();
+if(apps.words===words)apps.words=null;
+},
 
 tick(plank,falling){
-if(!now||!falling)return;
+if(!now?.started||!falling)return;
 const{from,to,sheet}=now;
 const[W,H]=[sheet.offsetWidth,sheet.offsetHeight];
 const at=falling.map((p)=>flat(plank,W,H,p));

@@ -15,7 +15,15 @@ try {
     if (m.type() === 'error') faults.push(m.text());
   });
   const files = new Map();
-  for (const file of ['apps.js', 'words.js', 'speller.js', 'marks.js', 'changes.js', 'base.css']) {
+  for (const file of [
+    'apps.js',
+    'words.js',
+    'speller.js',
+    'marks.js',
+    'changes.js',
+    'reader.js',
+    'base.css',
+  ]) {
     files.set(file, await readFile(new URL('../../_base/assets/site/' + file, import.meta.url), 'utf8'));
   }
   await p.route('**/*', async (route) => {
@@ -59,6 +67,7 @@ try {
         const button = (kind, i) => {
           const b = document.createElement('button');
           b.setAttribute('data-' + kind, i);
+          if (kind === 'app') b.className = 'dot';
           b.textContent = i;
           nav.append(b);
         };
@@ -195,6 +204,9 @@ try {
 
   // A pending frame is cancelled on unsubscribe. Reduced motion updates in the input task.
   await p.emulateMedia({ reducedMotion: 'reduce' });
+  // The browser may apply an emulated preference on its next refresh.
+  await p.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await p.evaluate(() => new Promise(requestAnimationFrame));
   assert.equal(
     await p.evaluate(async () => {
       const { pick } = window;
@@ -252,6 +264,29 @@ try {
       true,
     ],
   );
+  // Apps without artwork should still have a picture of their own.
+  // Keep it when their order or translated display names change.
+  assert.equal(
+    await p.evaluate(async () => {
+      const { loops, dots, outline } = await import('./marks.js');
+      const list = Array.from({ length: 12 }, (_, i) => ({ slug: 'sample-' + i }));
+      const paths = list.map(outline);
+      const mark = 'M10 10H90V90H10Z';
+      return (
+        new Set(paths).size === list.length &&
+        outline({ ...list[0], mark }) === mark &&
+        list.every(
+          (app, i) =>
+            paths[i] === outline({ ...app, name: 'Translated' }) &&
+            dots(app, 240).length === 240 &&
+            loops(app)
+              .flat()
+              .every(([x, y]) => Math.abs(x) <= 0.5 && Math.abs(y) <= 0.5),
+        )
+      );
+    }),
+    true,
+  );
   // A long resize history can evict an outline, but it must produce exactly the
   // same distribution when requested again, including holes in the artwork.
   assert.equal(
@@ -269,6 +304,44 @@ try {
     }),
     true,
   );
+  // The selector works before the scene is ready. If a short plain
+  // studio grows around it, the arrow and its link should stay together.
+  await p.setViewportSize({ width: 568, height: 320 });
+  for (const keyboard of [false, true]) {
+    await start(3);
+    assert.deepEqual(
+      await p.evaluate(async (focus) => {
+        const { bookmark } = await import('./reader.js');
+        const box = document.querySelector('.apps');
+        document.documentElement.style.overflowAnchor = 'none';
+        box.style.marginTop = '1200px';
+        const next = box.querySelector('[data-step="1"]');
+        box.scrollIntoView({ block: 'center' });
+        await window.pick.next();
+        if (focus) {
+          await window.pick.prev();
+          next.focus();
+        }
+        const restore = bookmark('.apps');
+        box.style.paddingTop = '1370px';
+        restore();
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          return r.top >= 7 && r.bottom <= innerHeight - 7;
+        };
+        const reached = [visible(next), visible(box.querySelector('.app[data-on] a'))];
+        const again = bookmark('.apps');
+        dispatchEvent(new Event('wheel'));
+        const y = scrollY;
+        box.style.paddingTop = '1840px';
+        again();
+        return [...reached, scrollY === y];
+      }, keyboard),
+      [true, true, true],
+      'Keep an early choice in view while respecting a later scroll',
+    );
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
   // A world restart restores the art as well as the card and link. It
   // must never count as another visitor action or leak into a fresh visit.
   await start(4);
@@ -317,11 +390,65 @@ try {
   await restart();
   await start(4);
   assert.equal(await p.evaluate(() => window.pick.at), 0);
+  // Windows high contrast can erase background fills. The active marker
+  // must remain distinct from every empty one after a change of app.
+  await p.addStyleTag({
+    content: `
+      .js .apps > .apps-nav > .dot::before {
+        border: 0;
+        opacity: 0;
+        background: linear-gradient(red, blue);
+      }
+      .js .apps > .apps-nav > .dot[aria-current]::before {
+        background: gold;
+      }
+    `,
+  });
+  let contrast = 0;
+  for (const colorScheme of ['light', 'dark']) {
+    await p.emulateMedia({ forcedColors: 'active', colorScheme });
+    const active = await p.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => resolve(matchMedia('(forced-colors: active)').matches)),
+        ),
+    );
+    if (!active) continue;
+    contrast++;
+    assert.equal(
+      await p.evaluate(async () => {
+        await window.pick.next();
+        return [...document.querySelectorAll('.apps')].every((box) => {
+          const current = box.querySelector('.dot[aria-current]');
+          const marker = getComputedStyle(current, '::before');
+          return (
+            marker.opacity === '1' &&
+            marker.backgroundImage === 'none' &&
+            marker.borderTopWidth !== '0px' &&
+            marker.backgroundColor === marker.borderTopColor &&
+            [...box.querySelectorAll('.dot:not([aria-current])')].every((dot) => {
+              const other = getComputedStyle(dot, '::before');
+              return (
+                other.opacity === '1' &&
+                other.backgroundImage === 'none' &&
+                other.backgroundColor !== marker.backgroundColor
+              );
+            })
+          );
+        });
+      }),
+      true,
+      'The current app stays visible in ' + colorScheme + ' high contrast',
+    );
+  }
+  if (b.browserType().name() === 'chromium') assert.equal(contrast, 2);
   assert.deepEqual(faults, []);
   console.log(
     'Selector passed in ' +
       styles +
-      ' styles, with touch, keyboard, interruption, reduced motion, resize and restart.',
+      ' styles, with touch, keyboard, interruption, reduced motion, resize and restart. High-contrast modes tested: ' +
+      contrast +
+      '.',
   );
 } finally {
   await b.close();

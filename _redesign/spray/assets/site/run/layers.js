@@ -3,9 +3,10 @@
 import { now } from './now.js';
 import { gl, soft, Sheet, picture, cover, clamp, mix, hex } from '../spray/gl.js';
 import { PIECES, PAST } from '../pieces/pieces.js';
-import { W, H, pinned, N } from './room.js';
+import { W, H, N } from './room.js';
 import { G, dabs, wall, dust, blank, under, known, made, mine, drawn } from './sheets.js';
 import { bomb } from './alive.js';
+import { stencil, printing } from './stencil.js';
 import { fill } from './stuck.js';
 
 export const splat = (list, prog, extra) => {
@@ -19,13 +20,24 @@ export const splat = (list, prog, extra) => {
     p.when.free();
     p.rolls.free();
   };
+// Keep the wet coat and one neighbour in each direction. The flattened
+// colour/relief sheets below remember the paint once it dries.
+export function prune(n) {
+  for (let i = 0; i < made.length; i++) {
+    if (made[i] && Math.abs(i - 1 - n) > 1) {
+      drop(made[i]);
+      made[i] = null;
+    }
+  }
+}
 export function get(n) {
   // the pictures of one piece, made when they are needed; n -1 is what was there before
   if (made[n + 1]) return made[n + 1];
-  const s = Math.min(now.S, soft && !pinned ? 1 : 1.5),
+  const s = Math.min(now.S, soft ? 1 : 1.5),
     p = (n < 0 ? PAST : PIECES[n])(W, H, s, now.B),
     A = p.A;
   p.big = Math.log2(s);
+  p.colours = new Float32Array(p.ink.flatMap((c) => hex(c)));
   p.calm = new Float32Array(32);
   [...(now.B.words[n] || []).slice(0, 7), now.B.nav].forEach((r, i) =>
     p.calm.set([(r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (r[2] - r[0]) / 2 + 10, (r[3] - r[1]) / 2 + 8], i * 4),
@@ -89,13 +101,16 @@ export function lay(to, from, n, at, box = null) {
       clamp(Math.ceil(box[3] * now.S), 0, to.h) - y0,
     );
   }
+  const print = n === 1 && printing() ? stencil() : null;
+  const [cx, cy, r] = now.B.disc;
   G.lay.use({
+    uCard: print ? [cx, cy, 2 * r] : [0, 0, 0],
     uC: from.t[0],
     uM: from.t[1],
     uWall: wall.t[1],
     uDust: dust.t[0],
     uFill: p.fill,
-    uLine: p.line,
+    uLine: print ? print.texture : p.line,
     uTA: p.when.t[0],
     uTB: p.when.t[1],
     uRoll: p.rolls.t[0],
@@ -104,7 +119,7 @@ export function lay(to, from, n, at, box = null) {
     uRaw: wall.t[0],
     uOldC: (known[0] ? under[0] : from).t[0],
     uOldM: (known[0] ? under[0] : from).t[1],
-    uS: now.S,
+    uS: [to.w / W, to.h / H],
     uQ: at,
     uMetal: p.metal,
     uFluo: p.fluo,
@@ -114,7 +129,7 @@ export function lay(to, from, n, at, box = null) {
     uBig: p.big,
     uSize: [W, H],
     uShift: shift(n + 2),
-    uInk: new Float32Array(p.ink.flatMap((c) => hex(c))),
+    uInk: print ? print.ink : p.colours,
     uBlast: blastOf(n),
     uCalm: p.calm,
   });
@@ -124,17 +139,24 @@ export function lay(to, from, n, at, box = null) {
 export function base(n) {
   // what the wall looked like before piece n
   if (known[n]) return under[n];
-  const u = under[n];
+  // The next coat softens the old paint. Keep the original wall and
+  // lights sharp, and store old pigment at most once per CSS pixel.
+  const u = under[n],
+    density = Math.min(now.S, 1, Math.sqrt(1.2e6 / (W * H)));
   if (!n) {
-    u.size(W * now.S, H * now.S);
+    u.size(W * density, H * density);
     lay(u, { t: [wall.t[0], blank.t[1]] }, -1, 1.3);
     drop(made[0]);
     made[0] = null;
   } else {
     const b = base(n - 1);
     fill(n - 1);
-    u.size(W * now.S, H * now.S);
+    u.size(W * density, H * density);
     lay(u, b, n - 1, 1.3);
+    if (n < now.piece) {
+      drop(made[n]);
+      made[n] = null;
+    }
   }
   known[n] = 1;
   return u;

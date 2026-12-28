@@ -1,6 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{printed}from'../story.js';
 import*as T from'/remix/parts/kit/three.min.js';
+import{apps}from'/remix/parts/apps.js';
+import{mark}from'../panels/lettering.js';
 import{at,ball,box,can,ring,V}from'/remix/parts/kit/geo.js';
 import{clamp,TAU}from'/remix/parts/kit/shape.js';
 import{merge,P,pen,tint}from'../pen.js';
@@ -9,8 +12,9 @@ import{boot}from'./gloves.js';
 import{Limb}from'./limb.js';
 
 export class Bomb extends T.Group{
-constructor(){
+constructor(dress=true){
 super();
+this.dress=dress;
 const I=INKS;
 this.core=new T.Group();
 this.add(this.core);
@@ -69,6 +73,7 @@ m.scale.setScalar(0.82);
 return m;
 });
 this.add(...this.legs.map((l)=>l.mesh),...this.boots);
+this.parts=[...this.core.children];
 this.run(0);
 }
 
@@ -92,6 +97,25 @@ this.core.position.set(0,legs?y:0.3+hop,0);
 this.core.rotation.set(0,0,roll+tilt+walk*0.13*Math.sin(t*Math.PI));
 this.u.uGrin.value=grin;
 this.u.uHot.value=hot;
+const chosen=this.dress&&printed()?apps.app:null;
+if(chosen!==this.chosen){
+this.chosen=chosen;
+if(chosen){
+if(!this.die){
+this.die=mark(chosen,{a:tint(0,5,85),b:tint(0,76,100),side:tint(100,65,0)});
+this.core.add(this.die);
+}else this.die.print(chosen);
+}
+if(this.die)this.die.visible=!!chosen;
+for(const piece of this.parts)piece.visible=!chosen;
+}
+if(chosen){
+this.star.position.set(0.16,0.3,0.06);
+this.die.scale.setScalar(0.88);
+this.die.position.set(0,0.04+0.022*Math.sin(spin*1.7),0);
+this.die.rotation.y=-this.rotation.y*0.62;
+this.die.rotation.z=chosen.motion==='orbit'?0.14*Math.sin(spin*1.45):0;
+}else{
 const f=clamp(burn,0.05,1),
 A=V(0.15,0.33,0),
 E=V(0.15+0.17*f,0.36+0.2*f,0.03),
@@ -105,6 +129,7 @@ this.rays.position.copy(E);
 this.rays.visible=lit>0.5;
 this.rays.rotation.z=Math.floor(spin*2)*1.1;
 this.rays.scale.setScalar(0.75+0.35*((Math.floor(spin*2.7)*0.618)%1));
+}
 for(let i=0;i<2;i++){
 const s=i?1:-1,
 ph=t*Math.PI+i*Math.PI,

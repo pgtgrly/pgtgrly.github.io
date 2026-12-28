@@ -66,13 +66,13 @@ put(ln,tube.mWhite);
 function lamp(tube,o){
 const jewel=new T.Mesh(
 new T.SphereGeometry(0.18,24,14,0,TAU,0,Math.PI/2),
-new T.ShaderMaterial({
+(tube.lampGlass??=new T.ShaderMaterial({
 uniforms:tube.u,
 vertexShader:
 'varying vec3 n,W;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
 fragmentShader:
 'uniform vec3 uHue;uniform float uLamp;varying vec3 n,W;void main(){vec3 I=normalize(W-cameraPosition);float f=max(dot(-I,n),0.),k=.5+.5*sin(atan(n.y,n.x)*10.)*sin(f*9.);gl_FragColor=vec4(uHue*(.02+uLamp*(1.2+5.*pow(f,4.))*(.6+.7*k))+pow(max(dot(reflect(I,n),normalize(vec3(-.4,.7,.6))),0.),60.)*.3,1.);}',
-}),
+})),
 );
 jewel.rotation.x=Math.PI/2;
 jewel.position.set(0.85,0,0.06);

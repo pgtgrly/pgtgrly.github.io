@@ -20,9 +20,9 @@ w.say('It has knocked another mirror in.');
 
 export function fuse(w){
 let times=0;
-w.light=async(secs=2.6)=>{
+w.light=(secs=2.6)=>{
 if(w.fuse>0)return;
-await w.ready?.();
+if(w.ring()||w.flip())return;
 w.fuse=secs;
 w.noise('fuse');
 w.crew?.brace();

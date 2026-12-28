@@ -240,8 +240,24 @@ this.set.set(name(pic),o);
 o.geometry=g;
 o.userData.of=pic.slots;
 }
+if(pic.id===2){
+const{tA,tB,uBA,uBB}=o.material.uniforms;
+tA.value=tB.value=pic.map;
+uBA.value=uBB.value=pic.box;
+}
 o.userData.wave.value=pic.wave||none;
 return o;
+}
+
+
+park(pic){
+if(this.on?.a!==pic||this.on?.g){
+if(this.on?.g&&!this.kept.has(this.key))this.on.g.dispose();
+this.key=null;
+this.on={a:pic};
+}
+this.u.uP.value=0;
+this.show(true);
 }
 
 show(standing){
@@ -281,8 +297,10 @@ ph:phase(pic,X,Y),
 leg(a,b,how,keep=true){
 const L=this.make(a,b,how,keep),
 key=L.key;
-if(this.on!==L){
-if(this.on&&!this.kept.has(this.key))this.on.g.dispose();
+if(this.on!==L||L.a!==a||L.b!==b){
+L.a=a;
+L.b=b;
+if(this.on?.g&&!this.kept.has(this.key))this.on.g.dispose();
 this.on=L;
 this.key=keep?key:null;
 this.mesh.geometry=L.g;
@@ -402,7 +420,7 @@ return L;
 }
 forget(){
 for(const L of this.kept.values())if(L!==this.on)L.g.dispose();
-if(this.on)this.on.g.dispose();
+this.on?.g?.dispose();
 this.kept.clear();
 this.on=null;
 for(const o of this.set.values())o.userData.of=null;

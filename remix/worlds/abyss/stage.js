@@ -51,6 +51,22 @@ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_
 return b;
 })();
 
+
+export function clearFloor(){
+const g=geos.get('ground');
+if(g){
+gl.deleteBuffer(g.v);
+gl.deleteBuffer(g.i);
+geos.delete('ground');
+}
+}
+export function missing(keys){
+return keys.filter((k)=>!geos.has(k));
+}
+export function prepare(entries){
+for(const[key,mesh]of entries)geoOf(key,()=>mesh);
+}
+
 function rig(g,b){
 const a=gl.createVertexArray();
 gl.bindVertexArray(a);
@@ -130,6 +146,7 @@ u.uOpen&&gl.uniform1f(u.uOpen,state.open);
 u.uLens&&gl.uniform4fv(u.uLens,lens);
 u.uFall&&gl.uniform1f(u.uFall,state.fall);
 u.uRope&&gl.uniform4fv(u.uRope,state.line);
+if(u.uBerth)gl.uniform2f(u.uBerth,(state.Y[1]??1e5)+T(0.38,2.34),T(1.42,2.4));
 u.uOdd&&gl.uniform1f(u.uOdd,state.odd);
 const f=state.L.far;
 if(f){
@@ -161,8 +178,11 @@ lens[1]=1/Math.tan(FOV/2);
 lens[3]=vw/vh;
 };
 export const size=()=>{
-dpr=Math.min(devicePixelRatio||1,tall?2:1.6)*state.scale;
-W.size(Math.max(2,Math.round(vw*dpr)),Math.max(2,Math.round(vh*dpr)));
+dpr=
+Math.min(devicePixelRatio||1,tall?2:1.6,Math.sqrt(2600000/Math.max(1,vw*vh)))*state.scale;
+const w=Math.max(2,Math.round(vw*dpr)),
+h=Math.max(2,Math.round(vh*dpr));
+W.size(w,h,w*h>1800000?2:4);
 };
 export const T=(a,b)=>(tall?b:a);
 

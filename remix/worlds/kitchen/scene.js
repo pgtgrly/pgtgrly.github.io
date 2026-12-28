@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import words,{after}from'/remix/parts/words.js';
+import words from'/remix/parts/words.js';
+import{whileVisible}from'/remix/parts/visible.js';
+import{apps}from'/remix/parts/apps.js';
 import{
 open,
 gl,
@@ -103,7 +105,7 @@ wind=0,
 night=0;
 const slips=$$('.slip'),
 pan=new Pan(soft&&pin===null?320:512),
-soup=new Soup(),
+soup=new Soup(apps.app),
 pass=new Pass(words),
 board=new Board(),
 last=new Last();
@@ -222,8 +224,10 @@ soup.deep=p.h/K;
 p.cloth=phone
 ?[W/K/2-1.2,p.keep[0][3]/2-2,W/K/2,p.keep[0][3]/2+3]
 :[(W/K)*0.15,(p.h/K)*0.5,(W/K)*0.212,(p.h/K)*0.5-0.9];
+
 const n=p.keep[1];
-p.rag=phone
+p.rag=
+phone&&n
 ?[W/K/2+0.3,(n[1]+n[3])/2+0.2,W/K/2-0.8,(n[3]-n[1])/2+0.7]
 :[0,0,0,0];
 }
@@ -653,7 +657,14 @@ soup:near(so),
 },
 dt,
 );
-if(sound.on&&so.on&&soup.left>0&&!soup.blown&&Math.floor(time)!==Math.floor(time-dt))
+if(
+sound.on&&
+so.on&&
+!soup.flavour&&
+soup.left>0&&
+!soup.blown&&
+Math.floor(time)!==Math.floor(time-dt)
+)
 sound.tick();
 breathe(dt);
 }
@@ -803,8 +814,14 @@ const on=sound.toggle();
 b.setAttribute('aria-pressed',on);
 },
 bomb:()=>{
+if(soup.flavour){
+soup.stir();
+sound.plop();
+return;
+}
 if(still){
-soup.word===after.length?(soup.reset(),few(soup,60)):caterer();
+soup.plate(soup.word!==soup.after.length);
+soup.ripple(0,0,0.5,0.12);
 return;
 }
 if(!soup.light())tell('It has gone off. Give it a moment.');
@@ -864,6 +881,7 @@ d=(q,r)=>Math.hypot(a-q[0],b-q[1])<r;
 if(d(soup.at,8.6)){
 const x=a-soup.at[0],
 y=b-soup.at[1];
+if(soup.flavour)soup.stir();
 Object.assign(stir,{on:true,x,y,vx:-y*4,vy:x*4,t:time});
 }
 if(d(soup.timer,3.4)){
@@ -926,7 +944,7 @@ fuse:()=>sound.fuse(),
 ring:()=>sound.ring(),
 bang:()=>{
 sound.bang();
-tell(after?`${after}. And popcorn.`:'Popcorn.');
+tell(soup.after?`${soup.after}. And popcorn.`:'Popcorn.');
 },
 land:(b,s)=>{
 if(s>60)Math.random()<0.5?sound.pop():sound.drop();
@@ -975,12 +993,6 @@ return true;
 
 const few=(o,n,...more)=>{
 for(let i=0;i<n;i++)o.run(0.05,...more);
-},
-caterer=()=>{
-if(soup.blown||soup.word===after.length)soup.reset();
-few(soup,50);
-soup.light();
-few(soup,150);
 };
 let due=0;
 const nudge=(n)=>{
@@ -997,6 +1009,16 @@ settle(n);
 draw();
 });
 };
+const menu=()=>{
+$('[data-do="bomb"]').textContent=soup.flavour?'Stir the soup':'Light the chive';
+};
+menu();
+apps.on(({app})=>{
+soup.serve(app);
+menu();
+if(live&&soup.flavour)soup.stir();
+if(!live)nudge(2);
+});
 measure();
 let begun=false;
 const again=()=>{
@@ -1025,13 +1047,9 @@ begun=true;
 root.classList.add('lit');
 document.title=title+' ready';
 }else if(still){
-for(let i=0;i<43;i++){
-few(pan,10);
-await frame();
-}
-pan.look();
-report();
-caterer();
+pan.serve();
+soup.plate(true);
+soup.run(1/30);
 await frame();
 pass.seen=true;
 few(pass,70);
@@ -1079,7 +1097,7 @@ return(
 t-moved<700||
 t-(tap.t||0)<900||
 (hob.on&&(pan.jug||pan.fly||loose.list.some((b)=>!b.down)))||
-(so.on&&(soup.lit||soup.ring>0||(soup.blown&&soup.blown<5)))||
+(so.on&&(soup.swirl>0.05||soup.lit||soup.ring>0||(soup.blown&&soup.blown<5)))||
 (pa.on&&(pass.slide||pass.wind>0.05||pass.out.some((o)=>o>0&&o<1)))||
 (bo.on&&(board.plan.length||board.fall.length||board.knife.on))||
 (si.on&&(last.way?.length||night))
@@ -1088,12 +1106,7 @@ t-(tap.t||0)<900||
 let rest=false;
 compiled(frame).then(()=>(rest=true));
 const loop=(t)=>{
-if(dead)return;
-requestAnimationFrame(loop);
-if(document.hidden){
-then=last_=t;
-return;
-}
+if(dead)return false;
 const gap=t-last_;
 last_=t;
 if(gap<1500){
@@ -1120,5 +1133,9 @@ for(let i=Math.min(3,Math.ceil(real/0.1)),d=Math.min(0.1,real/i);i>0;i--)run(d);
 if(rest)ahead();
 draw();
 };
-requestAnimationFrame(loop);
+whileVisible(loop,{
+resume(t){
+then=last_=t;
+},
+});
 }

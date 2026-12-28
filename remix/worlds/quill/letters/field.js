@@ -41,6 +41,64 @@ if(d>at[q])at[q]=d;
 }
 }
 
+
+static inside(shapes,size,step){
+const f=new Field([],size,size,step,4);
+const edges=[],
+cuts=[];
+for(const loop of shapes)
+for(let i=0,j=loop.length-1;i<loop.length;j=i++){
+const[x,y]=loop[j],
+[xx,yy]=loop[i];
+const dx=xx-x,
+dy=yy-y;
+edges.push({
+x,
+y,
+dx,
+dy,
+left:Math.min(x,xx),
+right:Math.max(x,xx),
+lo:Math.min(y,yy),
+hi:Math.max(y,yy),
+near:0,
+inv:1/(dx*dx+dy*dy||1),
+});
+}
+for(let j=0;j<f.ny;j++){
+const y=f.y0+j*step;
+cuts.length=0;
+for(const e of edges){
+const d=Math.max(0,e.lo-y,y-e.hi);
+e.near=d*d;
+if(y>=e.lo&&y<e.hi)cuts.push(e.x+((y-e.y)*e.dx)/e.dy);
+}
+edges.sort((a,b)=>a.near-b.near);
+cuts.sort((a,b)=>a-b);
+let k=0,
+near=Infinity;
+for(let i=0;i<f.nx;i++){
+const x=f.x0+i*step;
+while(k<cuts.length&&cuts[k]<=x)k++;
+let d=(near+step*1.000001)**2;
+for(const e of edges){
+if(e.near>=d)break;
+const gap=Math.max(0,e.left-x,x-e.right);
+if(gap*gap+e.near>=d)continue;
+const ax=x-e.x,
+ay=y-e.y;
+const t=clamp((ax*e.dx+ay*e.dy)*e.inv);
+const dx=ax-t*e.dx,
+dy=ay-t*e.dy;
+d=Math.min(d,dx*dx+dy*dy);
+}
+near=Math.sqrt(d);
+f.at[j*f.nx+i]=k%2?near:-near;
+}
+}
+return f;
+}
+
 static of(w,h,step,deep){
 const f=new Field([],w,h,step,4);
 for(let q=0;q<f.at.length;q++){
@@ -69,9 +127,13 @@ const[i0,i1]=[cx-far,cx+far].map((v)=>clamp(Math.round((v-x0)/step),0,nx-1));
 const[j0,j1]=[cy-far,cy+far].map((v)=>clamp(Math.round((v-y0)/step),0,ny-1));
 for(let j=j0;j<=j1;j++)
 for(let i=i0;i<=i1;i++){
-const d=Math.hypot(x0+i*step-cx,y0+j*step-cy)-r;
-const q=j*nx+i;
-if(d<at[q])at[q]=d;
+const q=j*nx+i,
+must=at[q]+r;
+if(must<=0)continue;
+const dx=x0+i*step-cx,
+dy=y0+j*step-cy,
+d=dx*dx+dy*dy;
+if(d<must*must)at[q]=Math.sqrt(d)-r;
 }
 }
 

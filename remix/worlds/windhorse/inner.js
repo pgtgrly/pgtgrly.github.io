@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{whileVisible}from'/remix/parts/visible.js';
 
 import{World}from'./world.js';
 import{Steed}from'./steed.js';
@@ -41,8 +42,6 @@ Object.assign(wind,{x:(e.clientX-innerWidth/2)/unit,y:(e.clientY+scrollY)/unit,l
 });
 let then=0;
 function frame(now){
-if(document.hidden||calm)return;
-requestAnimationFrame(frame);
 if(scrollY>unit*HIGH)return;
 const dt=Math.min(0.05,Math.max(0,now-then)/1000||0.016);
 then=now;
@@ -62,8 +61,10 @@ width=innerWidth;
 clearTimeout(soon);
 soon=setTimeout(build,140);
 });
-document.addEventListener('visibilitychange',()=>{
-then=performance.now();
-requestAnimationFrame(frame);
+if(!calm)
+whileVisible(frame,{
+target:canvas,
+resume(time){
+then=time;
+},
 });
-requestAnimationFrame(frame);

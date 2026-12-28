@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output,rhythm}from'/remix/parts/sound/page.js';
 export class Noise{
 constructor(w){
 this.w=w;
-const c=(this.c=new(window.AudioContext||window.webkitAudioContext)()),
+const c=(this.c=output()),
 out=(this.out=c.createGain()),
 lim=c.createDynamicsCompressor();
 out.gain.value=0;
@@ -46,11 +47,7 @@ k.Q.value=3;
 o.connect(k).connect(this.tube).connect(out);
 o.start();
 this.next=0;
-this.loop();
-}
-loop(){
-setInterval(()=>{
-if(!this.on)return;
+this.repeat=rhythm(160,()=>{
 const{c,w}=this,
 t=c.currentTime,
 deep=Math.max(0,1-Math.abs(w.u-2)*2.2);
@@ -61,9 +58,11 @@ if(w.dark>0.5&&w.t>this.next){
 this.next=w.t+1.2+Math.random();
 this.tone([392,494,587,740,880][Math.floor(Math.random()*5)],2.6,0.05);
 }
-},160);
+});
+this.repeat(true);
 }
 tone(f,t,g,at=0,type='sine',f1=f){
+if(!this.on||document.hidden)return;
 const{c}=this,
 o=c.createOscillator(),
 a=c.createGain(),
@@ -79,6 +78,7 @@ o.start(s);
 o.stop(s+t+0.05);
 }
 puff(f,q,t,g,at=0,f1=f){
+if(!this.on||document.hidden)return;
 const{c}=this,
 s=c.createBufferSource(),
 k=c.createBiquadFilter(),
@@ -100,6 +100,7 @@ toggle(){
 this.on=!this.on;
 this.out.gain.cancelScheduledValues(0);
 this.out.gain.setTargetAtTime(this.on?0.8:0,this.c.currentTime,0.12);
+this.repeat(this.on);
 if(this.on)this.c.resume();
 return this.on;
 }

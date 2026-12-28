@@ -3,10 +3,10 @@
 import{ndc,ray}from'./view.js';
 import{state}from'./state.js';
 import{cam,phone,PW,PH}from'./lamp.js';
-import{pops,N,step,where}from'./place.js';
+import{pops,N,step,where,build}from'./place.js';
 import{V}from'/remix/parts/kit/geo.js';
 import{clamp}from'/remix/parts/kit/shape.js';
-import{reduced,still,canvas,band}from'./page.js';
+import{reduced,still,canvas,band,beside}from'./page.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{sheets}from'./leaves.js';
 import{later}from'./scene.js';
@@ -35,7 +35,7 @@ best={...h,at:i.point,p};
 }
 if(!best)
 for(const g of p.grab)
-if(g.size||g.kind==='pull'){
+if(g.m.visible&&(g.size||g.kind==='pull')){
 const h={...g,p};
 const c=V().setFromMatrixPosition(h.m.matrixWorld);
 if(h.kind==='pull'&&!h.size)c.z+=2.4*h.p.S;
@@ -48,7 +48,7 @@ return best;
 };
 const go=(i)=>{
 i=clamp(i,0,N-1);
-const y=i*step();
+const y=step(i);
 scrollTo({top:y,behavior:reduced?'instant':'smooth'});
 };
 const busy=()=>{
@@ -63,6 +63,7 @@ const p=h.p;
 p.used=true;
 if(h.kind==='pull'){
 const k=h.key||'pull';
+if(k==='wait'&&p.home&&!p.home())p.hop('mark');
 animate(p,p[k]>0.5?0:1,k);
 }
 if(h.kind==='wheel')spin(p);
@@ -94,8 +95,8 @@ busy();
 });
 document.addEventListener('focusin',(e)=>{
 const i=sheets.findIndex((s)=>s.contains(e.target));
-if(i>=0&&i!==Math.round(where())){
-scrollTo({top:i*step(),behavior:'instant'});
+if(!beside()&&i>=0&&i!==Math.round(where())){
+scrollTo({top:step(i),behavior:'instant'});
 if(still)later();
 }
 });
@@ -107,16 +108,21 @@ e.preventDefault();
 go(0);
 }
 if(!b)return;
-const p=pops[state.current];
+
+
+const index=sheets.indexOf(b.closest('.sheet-in'));
+if(index<0)return;
+const p=build(index);
 p.used=true;
 if(b.dataset.do==='pull'||b.dataset.do==='wait')
 animate(p,p[b.dataset.do]>0.5?0:1,b.dataset.do);
+if(b.dataset.do==='crest')p.hop('mark');
 if(b.dataset.do==='wheel')spin(p);
 if(b.dataset.do==='next')go(state.current+1);
 busy();
 });
 export const hands=(dt)=>{
-for(const b of document.querySelectorAll('.here [data-on]')){
+for(const b of document.querySelectorAll('.here [data-do][data-on]')){
 const up=pops[state.current]?.[b.dataset.do]>0.5,
 t=up?b.dataset.on:(b.dataset.off??=b.textContent);
 if(b.textContent!==t){

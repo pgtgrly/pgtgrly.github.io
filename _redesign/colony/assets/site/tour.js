@@ -2,6 +2,7 @@
 // The tour. Scrolling moves one camera through one world. The animals live there whether or not you are looking.
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './shape.js';
+import { whenIdle } from './visible.js';
 import { Herd } from './insects.js';
 import { Look, wind } from './look.js';
 import { Land, PLACE, ROAD } from './land.js';
@@ -137,7 +138,7 @@ const look = new Look(canvas, { still });
 canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(30, 1, 0.06, 700),
-  herd = new Herd(scene, phone ? { hero: 2, close: 8 } : {}),
+  herd = new Herd(scene, { hero: phone ? 2 : 3, close: phone ? 8 : 11, detail: pin == null ? 2 : 0 }),
   bits = new Bits(scene),
   world = {};
 const gl = look.r.getContext(),
@@ -577,6 +578,7 @@ function tick(dt, blind, elapsed = dt) {
   if (blind) return;
   canvas.classList.toggle('wait', waiting(u));
   look.render(scene, cam);
+  if (herd.wanted.size) refine();
   if (log && (still || look.time - (tick.at || -1) > 0.4)) {
     tick.at = look.time;
     let a = '';
@@ -618,6 +620,42 @@ const show = () => {
   }
   ready = true;
 };
+// The same generator builds the full models for a photograph and
+// close-ups for a moving camera. Give the nearer subject priority when
+// the reader moves on, and leave the previous detail in place meanwhile.
+let scheduled = false,
+  subject,
+  workpiece;
+function refine() {
+  if (scheduled || !inView || !ready || !herd.wanted.size) return;
+  scheduled = true;
+  whenIdle(
+    () => {
+      scheduled = false;
+      const requests = herd.wanted;
+      if (!inView || !requests.size) {
+        workpiece = null;
+        return;
+      }
+      if (!workpiece || !requests.has(subject)) {
+        const [name, level] = requests.entries().next().value;
+        subject = name;
+        workpiece = herd.ready(name, 1, level);
+      }
+      const until = performance.now() + 4;
+      do {
+        if (workpiece.next().done) {
+          workpiece = null;
+          requests.delete(subject);
+          if (still) tick(0);
+          break;
+        }
+      } while (performance.now() < until);
+      refine();
+    },
+    { timeout: 160, fallback: 24 },
+  );
+}
 const settled = new Set(),
   run = (n) => {
     for (let i = 0; i < n; i++) tick(0.05, true);

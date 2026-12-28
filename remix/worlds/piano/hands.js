@@ -100,6 +100,9 @@ addEventListener('focusin',(e)=>{
 const el=e.target,
 {way}=w,
 shot=el.closest('.shot');
+
+
+if(!el.matches(':focus-visible'))return;
 roll.scrollTop=0;
 if(shot){
 if(!shot.classList.contains('here'))go(way.stops[shot.dataset.shot==='in'?3:4]);

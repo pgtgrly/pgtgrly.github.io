@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other pages: a pack spread along the edge of the table. Tap it to turn it over in a wave.
+import { whileVisible } from './visible.js';
 import { loaded } from './faces.js';
 import { number, back } from './art.js';
 import { rng } from './kit/shape.js';
@@ -11,8 +12,7 @@ let W = 0,
   k = 1,
   n = 0,
   last = 0,
-  seen = true,
-  busy = true,
+  busy = false,
   ang = [],
   back1,
   face = [],
@@ -114,7 +114,7 @@ function fit() {
 const move = (e) => {
     const r = c.getBoundingClientRect();
     at = Math.min(1, Math.max(0, (e.clientX - r.left - (W - n * step) / 2) / (n * step)));
-    busy = true;
+
     if (still) {
       ang = ang.map((_, i) => want(i));
       draw();
@@ -123,7 +123,7 @@ const move = (e) => {
   leave = () => {
     if (at != null) turned = at > 0.5 ? 1 : 0;
     at = null;
-    busy = true;
+
     if (still) {
       ang = ang.map(() => turned * Math.PI);
       draw();
@@ -135,18 +135,20 @@ c.parentNode.classList.add('on');
 addEventListener('resize', fit);
 addEventListener('scroll', read, { passive: true });
 read();
-new IntersectionObserver((e) => {
-  seen = e[0].isIntersecting;
-}).observe(c);
 c.addEventListener('click', (e) => {
   move(e);
   leave();
+  wake();
 });
-if (!still)
-  requestAnimationFrame(function f(now) {
-    const d = Math.min(0.05, Math.max(0, now - last) / 1000);
-    last = now;
-    if (seen && !document.hidden && busy) {
+wake();
+function wake() {
+  if (still || busy) return;
+  busy = true;
+  whileVisible(
+    (now) => {
+      const d = Math.min(0.05, Math.max(0, now - last) / 1000);
+      last = now;
+
       let go = false;
       if (dealt < 1) {
         dealt = Math.min(1, dealt + d / 0.9);
@@ -160,7 +162,15 @@ if (!still)
         }
       }
       draw();
-      busy = go;
-    }
-    requestAnimationFrame(f);
-  });
+      if (go) return;
+      busy = false;
+      return false;
+    },
+    {
+      target: c,
+      resume(time) {
+        last = time;
+      },
+    },
+  );
+}

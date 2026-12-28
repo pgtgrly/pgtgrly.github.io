@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{whileVisible}from'/remix/parts/visible.js';
 
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
 import{gpu}from'./gpu.js';
@@ -15,10 +16,11 @@ import{Hunt}from'./hunt.js';
 import{prepared}from'/remix/parts/linking.js';
 import{Roof}from'./roof.js';
 import{Wall}from'./wall.js';
+import{apps}from'/remix/parts/apps.js';
 import{Corner}from'./corner.js';
 import{Hands}from'./hands.js';
 import{Room,SHAPE}from'./room.js';
-import person,{list,tiles}from'/remix/parts/words.js';
+import person,{list,tiles}from'/remix/parts/speller.js';
 import{lay,spot}from'./pin.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan as tune}from'./tune.js';
@@ -35,7 +37,7 @@ const FIRST=2;
 const SHUTTER=1/14;
 const POOLS=4;
 const DIVE={wait:0.35,secs:2.1};
-const STILL=130;
+const STILL=24;
 
 
 function ceiling(eye,rows,two){
@@ -91,6 +93,8 @@ const set={ride,at,model,play,two:tall};
 const roof=new Roof({...set,count:document.querySelectorAll('[data-dish]').length});
 const wall=new Wall(set);
 const corner=new Corner(set);
+corner.go(apps.at,true,true);
+corner.snap=calm.matches;
 const room=new Room(set);
 const tube=target(1024,768,{format:gl.RGBA8});
 
@@ -323,7 +327,10 @@ addEventListener('resize',()=>{
 if(!canvas.clientWidth||!canvas.clientHeight)return;
 size();
 measure();
-if(pinned||calm.matches)draw(0);
+if(pinned||calm.matches){
+move(0.05);
+draw(0);
+}
 });
 document.fonts.ready.then(measure);
 
@@ -359,6 +366,15 @@ blocks:shown.length,
 triangles:blocks.count()+actors.flatMap((a)=>a.models??[]).reduce((s,m)=>s+m.group.size,0),
 };
 };
+apps.onFrame(()=>{
+const snap=calm.matches||pinned;
+corner.go(apps.at,snap);
+if(snap){
+ride.shift=-corner.along*corner.spacing*smooth(0.55,0.12,Math.abs(ride.u-4));
+move(0.05);
+draw(0);
+}
+});
 ride.jump(Number(asked.get('u')??0));
 if(pinned){
 window.photograph(ride.u);
@@ -368,7 +384,8 @@ return;
 
 
 let ready=false;
-let waiting=0;
+let waiting=0,
+change=false;
 let stop=-1;
 let raised=0;
 function still(fresh){
@@ -381,15 +398,26 @@ raised=ride.lifted;
 for(let i=0;i<steps;i++)move(0.05);
 draw(0);
 }
-const again=(fresh)=>()=>{
+const again=(fresh)=>(event)=>{
+if(event?.target?.closest?.('.apps'))return;
 if(!calm.matches||!ready)return;
-clearTimeout(waiting);
-waiting=setTimeout(()=>still(fresh),90);
+change||=fresh;
+if(waiting)return;
+waiting=requestAnimationFrame(()=>{
+waiting=0;
+if(calm.matches)still(change);
+change=false;
+});
 };
 addEventListener('scroll',again(false),{passive:true});
 for(const name of['click','focusin'])addEventListener(name,again(true));
-document.addEventListener('app-shown',again(true));
-calm.addEventListener('change',()=>((stop=-1),requestAnimationFrame(turn)));
+calm.addEventListener('change',()=>{
+
+corner.go(apps.at,true,true);
+corner.snap=calm.matches;
+stop=-1;
+scheduleScene();
+});
 
 
 let then=0;
@@ -401,12 +429,11 @@ ready=true;
 document.title+=' ready';
 }
 function turn(now){
-if(document.hidden)return(then=0);
 if(calm.matches){
 still();
-return began();
+began();
+return false;
 }
-requestAnimationFrame(turn);
 const gap=then?now-then:16;
 then=now;
 if(gap<1500){
@@ -428,8 +455,16 @@ draw(dt);
 began();
 }
 if(!calm.matches&&scrollY<innerHeight/2)desk=DIVE.secs+DIVE.wait;
-document.addEventListener('visibilitychange',()=>!document.hidden&&requestAnimationFrame(turn));
-requestAnimationFrame(turn);
+let cancel;
+function scheduleScene(){
+cancel?.();
+cancel=whileVisible(turn,{
+resume(){
+then=0;
+},
+});
+}
+scheduleScene();
 }
 
 start().catch((e)=>{

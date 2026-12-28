@@ -5,11 +5,13 @@ import{state}from'./state.js';
 import{wide,line,need,Loop}from'./signal.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{FIGS}from'./page.js';
+import{speller}from'/remix/parts/words.js';
 import{apps}from'/remix/parts/apps.js';
 import{swept}from'./sweep.js';
 import{ring}from'./signal.js';
 
 const STUDIO=1;
+const tray=apps.list.indexOf(speller);
 
 
 const text=sheets.map(()=>null);
@@ -36,7 +38,13 @@ link=P.closest('a,button'),
 b=+(cs.getPropertyValue('--b')||1),
 card=P.closest('.app'),
 lean=cs.fontStyle==='italic'?0.2:0,
-app=card?cards(card).indexOf(card):P.closest('[data-featured]')?0:null;
+app=card
+?cards(card).indexOf(card)
+:P.closest('[data-speller]')
+?tray
+:P.closest('[data-do=pulse]')
+?-1
+:null;
 let L1=null;
 const lines=[];
 for(const m of n.data.matchAll(/\S+/g)){
@@ -106,28 +114,50 @@ p:[
 ],
 b:1.5,
 });
-}else out.push({p:ring(x,y,k*0.11,0,6.284,14),b:0.9,dot:+b.dataset.app,at:[x,y,k]});
+}else{
+
+
+const r=k*0.11;
+const lamp=[0.75,0.45,0.15].map((f)=>({
+p:ring(x,y,r*f,0,6.284,10),
+b:0.82,
+control:true,
+}));
+out.push({p:ring(x,y,r,0,6.284,14),b:0.9,dot:+b.dataset.app,lamp});
+}
 }
 }
 
 let still={};
+
+function limits(source,sweep,now){
+const from=[],
+to=[];
+let a=Infinity,
+z=-Infinity,
+lo=Infinity,
+hi=-Infinity;
+for(const stroke of source){
+if(stroke.app!==sweep.from&&stroke.app!==now)continue;
+(stroke.app===now?to:from).push(stroke);
+for(const[x,y]of stroke.p){
+a=Math.min(a,x);
+z=Math.max(z,x);
+lo=Math.min(lo,y);
+hi=Math.max(hi,y);
+}
+}
+return(sweep.bounds={from,to,a,z,flat:(lo+hi)*0.5,source});
+}
 function shown(all){
 const{sweep,L}=state,
 now=apps.at;
 if(!sweep&&still.src===all&&still.now===now)return still.S;
-const S=all.filter((s)=>s.app==null||(!sweep&&s.app===now));
-for(const s of all)
-if(s.dot===now)
-for(const f of[0.75,0.45,0.15])
-S.push({p:ring(s.at[0],s.at[1],s.at[2]*0.11*f,0,6.284,10),b:1.6});
+const S=all.filter((s)=>s.app==null||(!sweep&&s.app===now)||(s.app===-1&&now!==tray));
+for(const s of all)if(s.dot===now)S.push(...s.lamp);
 if(sweep){
 const at=mix(-L.TW-0.6,L.TW+0.6,sweep.p),
-from=all.filter((s)=>s.app===sweep.from),
-to=all.filter((s)=>s.app===now),
-ys=[...from,...to].flatMap((s)=>s.p.map((p)=>p[1])),
-xs=[...from,...to].flatMap((s)=>s.p.map((p)=>p[0])),
-flat=(Math.min(...ys)+Math.max(...ys))/2,
-[a,z]=[Math.min(...xs),Math.max(...xs)];
+{from,to,flat,a,z}=sweep.bounds?.source===all?sweep.bounds:limits(all,sweep,now);
 S.push(...swept(from,at,true,flat),...swept(to,at,false,flat));
 if(at>a-1&&at<z+1)
 S.push(

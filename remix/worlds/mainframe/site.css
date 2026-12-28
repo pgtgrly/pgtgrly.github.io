@@ -130,7 +130,7 @@ color: #ffcf9e;
 font: 500 1rem var(--body);
 cursor: pointer;
 }
-.words button:hover,
+.words button:where(:not(.apps-nav > *)):hover,
 .tools button:hover {
 background: #ffb26b;
 color: #0b0616;
@@ -549,5 +549,33 @@ grid-column: span 2;
 --exits-side: 16px;
 --exits-ink: rgb(255, 250, 240);
 --exits-halo: 0 0 0.3em rgb(0 0 0 / 0.9), 0 0 0.8em rgb(0 0 0 / 0.7);
+}
+}
+
+
+@media (max-width: 760px) {
+.js:not(.plain) .studio {
+padding-top: 40svh;
+}
+.js:not(.plain) .studio.stop .words {
+line-height: 1.36;
+padding: 0.8rem 1rem;
+}
+.js:not(.plain) .studio h2 {
+margin-bottom: 0.3rem;
+}
+.js:not(.plain) .studio .lede {
+font-size: 1rem;
+font-weight: 600;
+}
+.js:not(.plain) .studio .words p + p {
+margin-top: 0.25rem;
+}
+.js:not(.plain) .studio .apps {
+padding-top: 0.5rem;
+margin-top: 0.4rem;
+}
+.js:not(.plain) .studio .apps-nav {
+margin-top: 0;
 }
 }

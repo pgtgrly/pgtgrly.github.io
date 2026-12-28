@@ -475,10 +475,12 @@ w.hint?.classList.toggle('off',u>0.16);
 };
 const world=await start(plan);
 if(!world.band){
-document.querySelector('[data-light]')?.addEventListener('click',()=>{
+for(const button of document.querySelectorAll('[data-light]')){
+button.addEventListener('click',()=>{
 world.win?.light();
-if(world.still)world.run(60);
+if(world.still)world.run(world.win?.sign?.base.visible?1:60);
 });
+}
 document.querySelector('[data-cab]').addEventListener('click',(e)=>{
 e.preventDefault();
 world.touch?.ride();

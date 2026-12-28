@@ -114,7 +114,7 @@ void main(){
   // colour
   vec3 al=stone(f); float low=clamp((HF(p,4.5)-z)*60.,0.,1.); vec3 sand=mix(vec3(.62,.485,.325),vec3(.50,.375,.235),g2.b)*(.80+.40*g1.b); vec4 dn4=isSand?dent(p):vec4(0,-99,0,0); al=mix(al,sand*1.08,bed); al=mix(al,sand,clamp(gap*.85+low*.25,0.,.9)*(1.-bed));
   float dust=(1.-w.b)*(.10+.45*low)*(1.-soak); al=mix(al,vec3(.62,.49,.345)*(.8+.4*g1.b),dust*.6); al*=1.-.45*mark;
-  float shown=smoothstep(.10,.60,w.b); al=mix(al,mix(al,vec3(.72,.625,.48)*(.80+.40*g1.b),.66),wax*(.10+.90*shown)); if(glaze>0.){ vec3 gc=dr.b>.5?mix(vec3(.018,.17,.165),vec3(.018,.10,.36),smoothstep(.25,.42,dr.g)):vec3(.80,.155,.022); al=mix(al,gc*(.85+.3*s2.a),glaze); }
+  float shown=max(.92*dr.r,smoothstep(.10,.60,w.b)); al=mix(al,mix(al,vec3(.84,.765,.61)*(.80+.40*g1.b),.66+.20*dr.r),wax*(.10+.90*shown)); if(glaze>0.){ vec3 gc=dr.b>.5?mix(vec3(.018,.17,.165),vec3(.018,.10,.36),smoothstep(.25,.42,dr.g)):vec3(.80,.155,.022); al=mix(al,gc*(.85+.3*s2.a),glaze); }
   vec3 c=mix(al,wetter(al,smoothstep(.55,1.15,w.r)),soak*(1.-glaze)*(1.-bed)); c*=1.-bed*.45*exp(-max(uTime-dn4.g,0.)*.22)*smoothstep(.0,-.004,dn4.r); c*=1.-.14*smoothstep(.30,.5,w.r+n)*(1.-soak)*(1.-wax);
   // the surface: a film of water fills the small hollows first
   float film=clamp(w.g*soak*.95+soak*.25*smoothstep(.8,1.3,w.r),0.,1.)*(1.-wax)*(1.-bed*.92); film=max(film,glaze); vec3 N=normalize(vec3(-(sl+rive*(1.-.35*film)+fine*(1.-.74*film)),1.));

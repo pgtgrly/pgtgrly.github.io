@@ -12,6 +12,7 @@ look: {"name": "piano", "first_ink": "#fff", "title": "Player piano", "says": "A
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/piano/main.js">
 <link rel="modulepreload" href="/remix/worlds/piano/start.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/piano/page.js">
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/worlds/piano/gl.js">
@@ -53,10 +54,12 @@ look: {"name": "piano", "first_ink": "#fff", "title": "Player piano", "says": "A
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/worlds/piano/tiles.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/worlds/piano/run.js">
 <link rel="modulepreload" href="/remix/worlds/piano/bang.js">
 <link rel="modulepreload" href="/remix/worlds/piano/hands.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
@@ -76,8 +79,8 @@ look: {"name": "piano", "first_ink": "#fff", "title": "Player piano", "says": "A
     <div><h2>Day job</h2><p>{{ t.job }}</p></div>
     <div class="cut cloud" data-cut="cloud"></div>
   </section>
-  <section class="leaf studio">
-    <div class="bomb"><div class="label" data-state="whole" aria-hidden="true"><img src="/remix/parts/studio-mark.svg" width="120" height="120" alt=""></div>{% if game_later %}<button type="button" data-do="fuse" data-featured>Light the fuse</button>{% endif %}</div>
+  <section class="leaf studio{% unless game %} duet{% endunless %}">
+    <div class="bomb{% if game %} playable{% endif %}"><div class="label" data-state="whole" aria-hidden="true"><img src="/remix/parts/studio-mark.svg" width="120" height="120" alt=""><canvas class="record" width="240" height="240"></canvas></div>{% if game %}<button type="button" data-do="fuse"><span data-speller>Light the fuse</span><span class="play">Play the tune</span></button>{% endif %}</div>
     <div class="maker">
       <h2>{{ t.studio.name }}</h2>
       <p class="about">{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>

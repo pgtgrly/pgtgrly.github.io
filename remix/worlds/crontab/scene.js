@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{bang}from'./jobs/stage.js';
 import'./clock/case.js';
 import{D}from'./clock/dials.js';
@@ -12,6 +13,7 @@ import{weld}from'./clock/stuffs.js';
 import{tell}from'./clock/time.js';
 import{stand}from'./clock/tour.js';
 import{sizes}from'./clock/words.js';
+import{apps}from'/remix/parts/apps.js';
 import{cam,look,scene,soft}from'./clock/workshop.js';
 
 weld();
@@ -49,7 +51,6 @@ if(!(band&&scrollY>it.H+40)){
 adapt(raw);
 step(Math.min(0.05,raw),false,raw);
 }
-requestAnimationFrame(frame);
 }
 const run=(n)=>{
 for(let i=1;i<n;i++)step(0.05,true);
@@ -57,6 +58,15 @@ step(0.016);
 };
 
 if(!band){
+const stamp=document.querySelector('.pocket path');
+if(stamp){
+function enamel({app}){
+
+stamp.setAttribute('d',app?.mark||'M17 31L22 24 50 44 79 19 84 24 57 49 61 54 55 61 49 55Z');
+}
+enamel(apps);
+apps.on(enamel);
+}
 tell();
 listen();
 }
@@ -102,22 +112,26 @@ root.classList.add('lit');
 fit();
 run(30);
 let soon=0;
-addEventListener(
-'scroll',
-()=>{
-cancelAnimationFrame(soon);
-soon=requestAnimationFrame(()=>run(2));
-},
-{passive:true},
-);
+const update=()=>{
+soon||=requestAnimationFrame(()=>{
+soon=0;
+run(2);
+});
+};
+if(!band)addEventListener('scroll',update,{passive:true});
+apps.onFrame(()=>run(2));
 }
 function go(){
 step(0.016);
 root.classList.add('lit');
 words();
 last=performance.now();
-requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>(last=performance.now()));
+whileVisible(frame,{
+target:band?canvas:null,
+resume(time){
+last=time;
+},
+});
 }
 if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
 if(pinned)pose();

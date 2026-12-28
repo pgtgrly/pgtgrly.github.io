@@ -11,7 +11,7 @@ import { table } from './table.js';
 import { shelf } from './shelf.js';
 import { fuse } from './fuse.js';
 import { tiles } from './tiles.js';
-import { tiles as word } from '../words.js';
+import { tiles as word } from '../speller.js';
 import { plant } from './plant.js';
 import { solids } from './solids.js';
 import './blocks.js';

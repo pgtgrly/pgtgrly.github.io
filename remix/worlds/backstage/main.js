@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{House}from'./house.js';
@@ -9,6 +10,7 @@ import{caught,poked,lounging}from'./cast.js';
 import{Room}from'./room.js';
 import{Bits,ease}from'./board.js';
 import{Studio}from'./studio.js';
+import{apps}from'/remix/parts/apps.js';
 import{Talks}from'./talks.js';
 import{Tower}from'./tower.js';
 import{Bow}from'./bow.js';
@@ -24,7 +26,7 @@ $=(s)=>document.querySelector(s),
 FOV=34,
 PI=Math.PI;
 const canvas=$('.set canvas'),
-house=new House(canvas,{still}),
+house=new House(canvas,{still,fine:q.has('still')||q.has('fine'),pinned:pin!=null}),
 scene=house.scene,
 cam=new T.PerspectiveCamera(FOV,1,0.3,160),
 crew=new Crew(120);
@@ -530,8 +532,7 @@ function frame(now){
 const raw=Math.max(0,now-last)/1000,
 dt=Math.min(0.1,raw);
 last=now;
-requestAnimationFrame(frame);
-if(document.hidden||!dt||world.hold)return;
+if(!dt||world.hold)return;
 if((room_.clientWidth!==W||room_.clientHeight!==H)&&now-sized>160){
 sized=now;
 fit();
@@ -617,7 +618,10 @@ const DO={
 turn:()=>goTo(1),
 front:()=>goTo(0),
 tug:()=>tug(hero.reeve?.[(DO.n=((DO.n??-1)+1)%(hero.reeve.length||1))]?.s),
-fuse:()=>acts[0].light_the(t),
+fuse:()=>{
+acts[0].light_the(t);
+if(still&&acts[0].other)requestAnimationFrame(()=>world.run(1));
+},
 drop:()=>{
 DO.i=((DO.i??-1)+1)%3;
 acts[1].drop(DO.i);
@@ -657,7 +661,7 @@ S.night=((h)=>h>=22||h<6)(new Date().getHours());
 room.tell();
 };
 clock();
-setInterval(clock,20000);
+whileVisible(clock,{interval:20000});
 
 
 const jump=(u)=>{
@@ -697,6 +701,17 @@ window.photograph=(u,warm=20)=>{
 jump(u);
 return world.run(warm);
 };
+let pending=0;
+apps.onFrame(({app,d})=>{
+acts[0].choose(app,d,t);
+if(!still&&pin==null)return;
+if(!house.soft||!still)return world.run(1);
+
+cancelAnimationFrame(pending);
+pending=requestAnimationFrame(()=>{
+if(app===apps.app)world.run(1);
+});
+});
 root.classList.add('developing');
 fit();
 if(house.r.getContext().getExtension('KHR_parallel_shader_compile'))await house.warm(scene,cam);
@@ -744,6 +759,10 @@ place(0);
 paint();
 requestAnimationFrame((n)=>{
 last=n;
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 });
 }

@@ -1,10 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{sampleLimit}from'/remix/parts/surface.js';
 import{HEAD}from'./gpu.js';
 import{looks,NAMES,painted,shine,slot}from'./matter.js';
 
 const N=NAMES.length,
-{hypot,min,sqrt}=Math;
+{hypot,sqrt}=Math;
 
 const SUN=[-0.62,0.42,0.9].map((v)=>v/hypot(0.62,0.42,0.9));
 
@@ -158,25 +159,29 @@ gl.bindFramebuffer(gl.FRAMEBUFFER,f);
 gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);
 return f;
 };
+const choose=sampleLimit(gl,gl.RGBA8);
 const resize=(w,h)=>{
 if(film&&film.w===w&&film.h===h)return;
 if(film){
 film.r.forEach((r)=>gl.deleteRenderbuffer(r));
-gl.deleteFramebuffer(film);
+if(film!==film.out)gl.deleteFramebuffer(film);
 m.kill(film.out);
 }
-const n=min(4,gl.getParameter(gl.MAX_SAMPLES)),
-r=[gl.RGBA8,gl.DEPTH_COMPONENT24].map((kind)=>{
+const n=choose(m.weak?0:w*h<725000?4:2);
+const out=m.target(m.tex(w,h,gl.RGBA8));
+film=n?gl.createFramebuffer():out;
+const r=[];
+Object.assign(film,{w,h,r,out});
+gl.bindFramebuffer(gl.FRAMEBUFFER,film);
+function buffer(kind,attachment){
 const b=gl.createRenderbuffer();
+r.push(b);
 gl.bindRenderbuffer(gl.RENDERBUFFER,b);
 gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,kind,w,h);
-return b;
-});
-film=Object.assign(gl.createFramebuffer(),{w,h,r});
-gl.bindFramebuffer(gl.FRAMEBUFFER,film);
-gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,r[0]);
-gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,r[1]);
-film.out=m.target(m.tex(w,h,gl.RGBA8));
+gl.framebufferRenderbuffer(gl.FRAMEBUFFER,attachment,gl.RENDERBUFFER,b);
+}
+if(n)buffer(gl.RGBA8,gl.COLOR_ATTACHMENT0);
+buffer(gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT);
 };
 
 const from=(d,[x,y],r)=>{
@@ -271,9 +276,11 @@ gl.depthMask(true);
 gl.disable(gl.BLEND);
 gl.disable(gl.DEPTH_TEST);
 gl.bindVertexArray(none);
+if(film!==film.out){
 gl.bindFramebuffer(gl.READ_FRAMEBUFFER,film);
 gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,film.out);
 gl.blitFramebuffer(0,0,film.w,film.h,0,0,film.w,film.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+}
 m.use(lay,null,{uFrom:film.out.t[0]});
 m.tri();
 gl.disable(gl.SCISSOR_TEST);

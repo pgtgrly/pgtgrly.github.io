@@ -3,7 +3,7 @@
 import{V}from'/remix/parts/kit/geo.js';
 import{smooth as ease,TAU}from'/remix/parts/kit/shape.js';
 import{say}from'../page.js';
-import{after,before}from'/remix/parts/words.js';
+import{spelling}from'/remix/parts/words.js';
 
 const LONG=7;
 const[FLOATS,TURNS,GOES_OFF]=[0,1,2];
@@ -29,11 +29,21 @@ get busy(){
 return it.up>0.03||(it.over>0.04&&it.over<TAU-0.04);
 },
 start(){
+const{before,after}=spelling(letters.now);
+if(w.calm){
+letters.bang(w.t-2);
+say(
+before
+?`The roof spells ${letters.more?after:before}.`
+:'The lights on the roof change places.',
+);
+return true;
+}
 if(it.now)return false;
 it.now={kind:++times%3,t:0};
 letters.bang(w.t+0.35);
 const spelt=letters.more?[before,after]:[after,before];
-const word=before&&letters.now?.spell?` The bang turned ${spelt[0]} into ${spelt[1]}.`:'';
+const word=before?` The bang turned ${spelt[0]} into ${spelt[1]}.`:'';
 say(SAID[it.now.kind]+word);
 if(it.now.kind===GOES_OFF){
 const p=w.cur.position;

@@ -151,6 +151,13 @@ if(!gl.getProgramParameter(p,gl.LINK_STATUS))
 throw new Error(
 k+': '+p.sh.map((s)=>gl.getShaderInfoLog(s)).join(' ')+gl.getProgramInfoLog(p),
 );
+for(const p of Object.values(this.p)){
+for(const shader of p.sh){
+gl.detachShader(p,shader);
+gl.deleteShader(shader);
+}
+p.sh=null;
+}
 this.shape(
 this.page,
 new Float32Array(
@@ -202,7 +209,14 @@ t=(this[name]||=gl.createTexture());
 gl.bindTexture(gl.TEXTURE_2D,t);
 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
 gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+this.sizes??={};
+const size=this.sizes[name];
+if(size&&size[0]===canvas.width&&size[1]===canvas.height)
+gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+else{
 gl.texImage2D(gl.TEXTURE_2D,0,wrap?gl.RGBA8:gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+this.sizes[name]=[canvas.width,canvas.height];
+}
 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
 gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
 gl.generateMipmap(gl.TEXTURE_2D);
@@ -359,14 +373,25 @@ draw('shade');
 gl.disable(gl.SCISSOR_TEST);
 gl.disable(gl.POLYGON_OFFSET_FILL);
 const out=s.add?(this.keep||=this.store(W,H)):null;
-gl.bindFramebuffer(gl.FRAMEBUFFER,out?out.ms:null);
+gl.bindFramebuffer(gl.FRAMEBUFFER,out?out.one:null);
 gl.viewport(0,0,W,H);
 gl.clearColor(0,0,0,0);
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 gl.useProgram(this.p.main);
 this.base('main',s);
 const L=(n)=>this.loc('main',n);
-gl.uniformMatrix4fv(L('uV'),false,s.V);
+
+
+V.set(s.V);
+if(out&&this.seen){
+const x=(2*((0.5+0.754877666*this.seen)%1)-1)/W,
+y=(2*((0.5+0.56984029*this.seen)%1)-1)/H;
+for(let k=0;k<16;k+=4){
+V[k]+=x*V[k+3];
+V[k+1]+=y*V[k+3];
+}
+}
+gl.uniformMatrix4fv(L('uV'),false,V);
 gl.uniform3fv(L('uX'),this.X);
 gl.uniform3fv(L('uY'),this.Y);
 gl.uniform3fv(L('uD'),this.D);
@@ -410,9 +435,6 @@ gl.uniform1f(L('uGround'),0);
 draw('main');
 gl.bindVertexArray(null);
 if(out){
-gl.bindFramebuffer(gl.READ_FRAMEBUFFER,out.ms);
-gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,out.one);
-gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
 gl.useProgram(this.p.copy);
 gl.bindVertexArray(this.none);
 gl.disable(gl.DEPTH_TEST);
@@ -451,27 +473,20 @@ t1=t(gl.RGBA8,gl.UNSIGNED_BYTE),
 t2=t(gl.RGBA16F,gl.HALF_FLOAT),
 one=this.fb(t1),
 sum=this.fb(t2),
-ms=gl.createFramebuffer(),
-c=gl.createRenderbuffer(),
-d=gl.createRenderbuffer(),
-n=Math.min(4,gl.getParameter(gl.MAX_SAMPLES));
-gl.bindFramebuffer(gl.FRAMEBUFFER,ms);
-gl.bindRenderbuffer(gl.RENDERBUFFER,c);
-gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA8,w,h);
-gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,c);
+d=gl.createRenderbuffer();
+gl.bindFramebuffer(gl.FRAMEBUFFER,one);
 gl.bindRenderbuffer(gl.RENDERBUFFER,d);
-gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);
+gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
 return{
-ms,
 one,
 sum,
 t1,
 t2,
 free:()=>{
 [t1,t2].forEach((x)=>gl.deleteTexture(x));
-[c,d].forEach((x)=>gl.deleteRenderbuffer(x));
-[ms,one,sum].forEach((x)=>gl.deleteFramebuffer(x));
+gl.deleteRenderbuffer(d);
+[one,sum].forEach((x)=>gl.deleteFramebuffer(x));
 },
 };
 }

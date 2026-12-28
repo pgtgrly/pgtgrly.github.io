@@ -21,6 +21,7 @@
 
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{GLOW,lamp}from'./lamp.js';
 import{LIT}from'./moods.js';
 import{ruler,width}from'./ruler.js';
@@ -28,7 +29,7 @@ import{ruler,width}from'./ruler.js';
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const upright=matchMedia('(max-width: 46rem), (max-aspect-ratio: 5/6)');
 const ask=new URLSearchParams(location.search);
-const MOST=4.2e6;
+const MOST=(navigator.deviceMemory??8)<=4?1.85e6:3.15e6;
 const SETTLED=66;
 const SAID=0.76;
 const SOON=70;
@@ -93,6 +94,8 @@ canvas.addEventListener('webglcontextlost',flat,{once:true});
 function flat(){
 const other=canvas.cloneNode();
 canvas.replaceWith(other);
+light?.putAway();
+for(const q of[canvas,c?.canvas,s.near?.canvas])if(q)q.width=q.height=1;
 canvas=other;
 canvas.addEventListener('click',tapped);
 light=null;
@@ -136,10 +139,13 @@ const x=words.left>s.W/2?0:words.right+gap;
 return{x,y:0,w:(x?s.W:words.left-gap)-x,h:s.H};
 }
 function pixels(){
-s.sharp=Math.min(devicePixelRatio||1,2,Math.sqrt(MOST/(s.W*s.H)))*cut;
+s.sharp=
+Math.min(devicePixelRatio||1,2,Math.sqrt((light?.basic?870000:MOST)/(s.W*s.H)))*cut;
 for(const q of new Set([canvas,c.canvas,s.near.canvas])){
-q.width=Math.round(s.W*s.sharp);
-q.height=Math.round(s.H*s.sharp);
+const width=Math.round(s.W*s.sharp),
+height=Math.round(s.H*s.sharp);
+if(q.width!==width)q.width=width;
+if(q.height!==height)q.height=height;
 }
 s.fire.canvas.width=Math.ceil(s.W/GLOW);
 s.fire.canvas.height=Math.ceil(s.H/GLOW);
@@ -262,7 +268,6 @@ pixels();
 }else flat();
 show();
 }
-requestAnimationFrame(frame);
 }
 
 await sheets();
@@ -286,8 +291,6 @@ if(Math.abs(s.u-i)<0.02)s.act(()=>all[i].tap?.(e.clientX,e.clientY+all[i].lift))
 canvas.addEventListener('click',tapped);
 
 if(held){
-s.run(+(ask.get('warm')??20));
-document.title+=' ready';
 window.photograph=(u,warm=20)=>{
 if(u>=stops.length)return;
 const i=Math.floor(u);
@@ -298,6 +301,8 @@ behavior:'instant',
 });
 s.run(warm);
 };
+window.photograph(s.u,+(ask.get('warm')??20));
+document.title+=' ready';
 }else if(calm){
 
 s.run(SETTLED);
@@ -310,7 +315,12 @@ else s.run(SETTLED);
 },
 {passive:true},
 );
-}else requestAnimationFrame(frame);
+}else
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 window.world=s;
 return s;
 }

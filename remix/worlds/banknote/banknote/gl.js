@@ -135,6 +135,11 @@ put(v){
 gl.bindBuffer(gl.ARRAY_BUFFER,this.vb);
 gl.bufferSubData(gl.ARRAY_BUFFER,0,v);
 }
+free(){
+gl.deleteVertexArray(this.vao);
+gl.deleteBuffer(this.vb);
+gl.deleteBuffer(this.ib);
+}
 draw(){
 gl.bindVertexArray(this.vao);
 gl.drawElements(gl.TRIANGLES,this.n,gl.UNSIGNED_INT,0);

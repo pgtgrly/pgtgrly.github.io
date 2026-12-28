@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{compileScene}from'/remix/parts/linking.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{calm,canvas,pinned,root,still}from'./page.js';
-import{skin,stoneReady}from'./stone/bake.js';
+import{skin}from'./stone/bake.js';
 import{shapes}from'./stone/wall.js';
 import{surface}from'./stone/surface.js';
 import{film}from'./film.js';
@@ -17,13 +18,18 @@ powerPreference:'high-performance',
 gl.outputColorSpace=T.LinearSRGBColorSpace;
 gl.autoClear=false;
 export const small=Math.min(innerWidth,innerHeight)<600;
-export const fine=small?0.8:1;
-export const best=Math.min(devicePixelRatio||1,small?2:1.5);
+const context=gl.getContext(),
+detail=context.getExtension('WEBGL_debug_renderer_info');
+const cpu=/llvmpipe|swiftshader|software|basic render/i.test(
+context.getParameter(detail?detail.UNMASKED_RENDERER_WEBGL:context.RENDERER),
+);
+const soft=cpu&&!still&&pinned===null;
+export const fine=small?0.72:0.94;
+export const best=Math.min(devicePixelRatio||1,soft?0.83:small?2:1.5);
 const PER=1.7;
 const CELLS=small?40:54;
 const cam=new T.PerspectiveCamera(36,1,0.05,30);
-const{high,lean}=skin(gl,small?1024:1536,CELLS);
-await stoneReady();
+const{high,lean}=skin(gl,soft?640:small?960:1280,CELLS);
 const v3=(...a)=>({value:new T.Vector3(...a)});
 const v4=()=>({value:new T.Vector4()});
 const none=new T.DataTexture(new Uint8Array(4),1,1);
@@ -44,7 +50,7 @@ hands:{value:none},
 handsBox:v4(),
 day:v4(),
 };
-const screen=film(gl);
+const screen=film(gl,cpu);
 const wall=surface(u,screen.paint.texture);
 export const front=new T.Group();
 export const paints=new T.Scene();
@@ -52,9 +58,9 @@ const scene=new T.Scene().add(wall,front,lamp);
 export async function prepare(){
 if(!gl.getContext().getExtension('KHR_parallel_shader_compile'))return;
 gl.setRenderTarget(screen.paint);
-const paint=gl.compileAsync(paints,cam);
+const paint=compileScene(gl,paints,cam);
 gl.setRenderTarget(screen.main);
-const rock=gl.compileAsync(scene,cam);
+const rock=compileScene(gl,scene,cam);
 gl.setRenderTarget(null);
 await Promise.all([paint,rock,...screen.warming]);
 }
@@ -66,7 +72,11 @@ export function lay(plan,on){
 L=plan;
 u.bigBox.value.set(...L.box);
 const[,,w,h]=L.box;
-const px=Math.min(4096,Math.round(w/0.006));
+const px=Math.min(
+soft?1536:small?2560:3584,
+Math.round(w/(soft?0.009:0.006)),
+Math.round(Math.sqrt(((soft?820000:small?2000000:3200000)*w)/h)),
+);
 const land=shapes(gl,{...L,...on},[px,Math.round((px*h)/w)]);
 u.big.value=land.big.texture;
 u.stain.value=land.stain.texture;
@@ -80,8 +90,13 @@ resize();
 return land;
 }
 export function resize(sharp=best){
-const[w,h]=[L.W*sharp,L.H*sharp].map(Math.round);
-gl.setPixelRatio(1);
+const cap=soft?510000:small?1450000:2300000;
+const d=Math.min(
+sharp,
+Math.sqrt(cap/(L.W*L.H)),
+gl.capabilities.maxTextureSize/Math.max(L.W,L.H),
+);
+const[w,h]=[L.W*d,L.H*d].map((x)=>Math.max(1,Math.round(x)));
 gl.setSize(w,h,false);
 screen.size(w,h);
 wall.material.uniforms.size.value.set(w,h);
@@ -109,23 +124,68 @@ gl.clear();
 gl.render(scene,cam);
 screen.show(time);
 }
-let on=true;
+let on=true,
+pending=0,
+awake=0,
+schedule=()=>{};
+export function wake(ms=1200){
+awake=Math.max(awake,performance.now()+ms);
+schedule();
+}
 
-export function keep(frame){
-let then=performance.now();
-const next=(t)=>{
-if(document.hidden||!on)return;
-requestAnimationFrame(next);
-frame(Math.min(0.05,Math.max(0.001,(t-then)/1000)),t-then);
-then=t;
+
+export function keep(frame,visible=()=>true){
+let then=0;
+schedule=()=>{
+if(!pending&&!document.hidden&&on&&visible())pending=requestAnimationFrame(next);
 };
+function next(t){
+pending=0;
+if(document.hidden||!on||!visible()){
+then=0;
+return;
+}
+const gap=then?t-then:16;
+frame(Math.min(0.067,Math.max(0.001,gap/1000)),gap);
+then=t;
+if(!calm||performance.now()<awake)schedule();
+else then=0;
+}
 document.addEventListener('visibilitychange',()=>{
-then=performance.now();
-if(!document.hidden)requestAnimationFrame(next);
+then=0;
+if(document.hidden){
+cancelAnimationFrame(pending);
+pending=0;
+}else wake();
 });
-requestAnimationFrame(next);
+for(const name of['scroll','resize','focusin','focusout','click'])
+addEventListener(name,()=>wake(name==='click'?1700:800),{passive:true});
+wake();
+}
+
+
+
+export function clear(land){
+if(!land)return;
+land.big.dispose();
+land.stain.dispose();
+const discard=new Set();
+for(const group of[paints,front]){
+group.traverse((node)=>{
+if(!node.material)return;
+discard.add(node.material);
+if(group===front||node.material.uniforms?.relief)discard.add(node.geometry);
+for(const k of['map','relief']){
+const sheet=node.material.uniforms?.[k]?.value;
+if(sheet?.isTexture)discard.add(sheet);
+}
+});
+group.clear();
+}
+for(const resource of discard)resource.dispose();
 }
 canvas.addEventListener('webglcontextlost',()=>{
 on=false;
+cancelAnimationFrame(pending);
 root.classList.remove('lit');
 });

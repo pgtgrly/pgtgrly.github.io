@@ -14,6 +14,7 @@ look: {"name": "mountain", "first_ink": "#fff", "title": "Mountain of cloth", "s
 <link rel="modulepreload" href="/remix/worlds/mountain/climb.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/gl.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/day.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/hands.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
@@ -27,12 +28,14 @@ look: {"name": "mountain", "first_ink": "#fff", "title": "Mountain of cloth", "s
 <link rel="modulepreload" href="/remix/worlds/mountain/letters.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/figures.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/camp.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/sewn.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/prints.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
 <link rel="modulepreload" href="/remix/worlds/mountain/valley.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
@@ -72,7 +75,7 @@ look: {"name": "mountain", "first_ink": "#fff", "title": "Mountain of cloth", "s
 {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
       <p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
-      <p class="aside lit-only">The kettle is on a bomb. <button type="button" data-do="bang">Light the fuse</button></p></div></div>
+      <p class="aside lit-only"><span data-flame>The kettle is on a bomb.</span> <button type="button" data-do="bang">Light the fuse</button></p></div></div>
   </section>
   <section class="stop last" aria-labelledby="h-links">
     <div class="copy"><div class="words"><h2 id="h-links">Find me</h2>

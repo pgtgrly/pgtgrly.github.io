@@ -37,6 +37,7 @@ tall?y+s*1.18:y+s*0.9,
 s*(tall?1.05:0.98),
 {c:M.INK,dry:[0.5,0.55,0.42,0.4,0.45,0.4],pace:0.085},
 );
+this.baseline=y+s*(tall?1.72:1.4);
 this.leak=[
 [x+s*0.035,y+s*0.11,0,s*0.026],
 [x+s*2.8,y+s*0.09,2,s*0.028],
@@ -49,15 +50,17 @@ const{W,H,tall}=page;
 const T=(e.t+1.2)%21,
 k=T/13;
 if(k<1){
-const s=tall?W*0.3:Math.min(W*0.115,H*0.19);
-P.crane(
-S,
-mix(-s*1.1,W+s*1.2,k),
-H*mix(tall?0.72:0.72,tall?0.12:0.13,Math.pow(k,1.25))+Math.sin(k*9)*H*0.012,
-s,
-Math.sin(e.t*3.1)*0.75+0.15,
-{c:e.M.INK,red:e.M.sun},
-);
+const air=Math.max(H*0.05,H*0.863-this.baseline);
+const s=tall?Math.min(W*0.28,air*0.42):Math.min(W*0.115,H*0.19);
+const x=mix(-s*1.1,W+s*1.2,k);
+const y=tall
+?this.baseline+air*(0.6-0.19*k+0.033*Math.sin(k*9))
+:H*(mix(0.72,0.13,Math.pow(k,1.25))+0.012*Math.sin(k*9));
+const depth=tall?1:0.06+0.94*Math.exp(-Math.pow(Math.max(0,k-0.13)*7,2));
+P.crane(S,x,y,s,Math.sin(e.t*3.1)*0.75+0.15,{
+c:P.dim(e.M.INK,depth),
+red:P.dim(e.M.sun,depth),
+});
 }
 },
 };

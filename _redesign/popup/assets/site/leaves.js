@@ -15,7 +15,11 @@ const pageGeo = (side) => {
   g.translate((side * PW) / 2, 0, 0);
   return g;
 };
-export const TS = phone ? 70 : soft && state.pin == null && !still ? 90 : 150;
+export const TS = phone
+  ? 70
+  : soft && state.pin == null && !still
+    ? 90
+    : Math.min(144, Math.round(Math.sqrt(2.4e6 / PW / PH)));
 export const cut = new T.MeshStandardMaterial({ color: '#efe6d2', roughness: 0.9 });
 const slab = join([box(PW, 0.046, PH)]);
 export const inkOn = { value: 0 };
@@ -25,18 +29,12 @@ const SLATS = PH / 0.55;
 class Page {
   constructor() {
     this.c = document.createElement('canvas');
-    this.c.width = Math.round(PW * TS);
-    this.c.height = Math.round(PH * TS);
+    this.c.width = this.c.height = 1;
     this.x = this.c.getContext('2d');
-    this.t = new T.CanvasTexture(this.c);
-    this.t.colorSpace = T.SRGBColorSpace;
-    this.t.anisotropy = 8;
+    this.t = this.texture(this.c);
     this.key = '';
-    // what was printed before, while the one gives way to the other, slat by slat
-    this.old = document.createElement('canvas');
-    this.was = new T.CanvasTexture(this.old);
-    this.was.colorSpace = T.SRGBColorSpace;
-    this.was.anisotropy = 8;
+    this.ink = { value: this.t };
+    this.previous = { value: this.t };
     this.m = stuff(grain, {
       map: 'flat',
       scale: 0.45,
@@ -50,23 +48,36 @@ class Page {
         PW.toFixed(1) +
         ';c*=pc*(1.-.42*exp(-gut*5.))*(1.-.18*exp(-gut*1.1));glow=pow(max(pc-.13,0.),vec3(1.5))*vec3(.55,1.,.72)*1.5*uInk;',
       uniforms: {
-        uPrint: { value: this.t },
+        uPrint: this.ink,
         uInk: inkOn,
         uHalf: { value: 0 },
-        uWas: { value: this.was },
+        uWas: this.previous,
         uWipe: wipe,
       },
       key: 'page',
     });
   }
-  // keep what is on it now, to change away from
+  ensure() {
+    const W = Math.round(PW * TS),
+      H = Math.round(PH * TS);
+    if (this.c.width !== W) this.c.width = W;
+    if (this.c.height !== H) this.c.height = H;
+  }
+  texture(c) {
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+  // Swap the two surfaces. The old page stays on the card through the wipe,
+  // without a second copy or a second texture upload. Still pages need only one.
   keep() {
-    const { c, old } = this;
-    old.width = c.width;
-    old.height = c.height;
-    old.getContext('2d').drawImage(c, 0, 0);
-    this.was.dispose();
-    this.was.needsUpdate = true;
+    if (!this.was) this.was = this.texture(document.createElement('canvas'));
+    [this.was, this.t] = [this.t, this.was];
+    this.c = this.t.image;
+    this.x = this.c.getContext('2d');
+    this.ink.value = this.t;
+    this.previous.value = this.was;
   }
 }
 export const pool = Array.from({ length: 4 }, () => new Page());

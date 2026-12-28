@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whenIdle,whileVisible}from'/remix/parts/visible.js';
 import{World}from'./world.js';
 import{Steed}from'./steed.js';
 import{Plain}from'./paint/plain.js';
@@ -42,6 +43,17 @@ let bares=[];
 let here=0;
 let dirty=true;
 let restoring=false;
+
+
+let waiting=null;
+function invalidate(){
+dirty=true;
+if(!calm||pinned!==null||restoring||waiting!==null||document.hidden)return;
+waiting=requestAnimationFrame(()=>{
+waiting=null;
+if(!restoring&&!document.hidden&&dirty)draw();
+});
+}
 let flat=false;
 const middle=()=>world.panel.cam.y;
 const page=(el)=>{
@@ -57,8 +69,8 @@ let fold=1;
 let fine=1;
 function size(){
 const{panel}=world;
-const dpr=Math.min(devicePixelRatio||1,2)*fine;
 const[w,h]=[innerWidth,canvas.clientHeight||innerHeight];
+const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(4e6/(w*h)))*fine;
 narrow=w/innerHeight<PHONE;
 unit=narrow?w/SLIM:Math.min(innerHeight/TALL,w/WIDE);
 root.style.setProperty('--unit',`${unit}px`);
@@ -123,18 +135,17 @@ all[i]=make(i);
 if(i===now||i===nearest||done.get(i)>0.5)
 for(const v of world.pieces)if(v.place===all[i])v.done=1;
 if(calm)all[i].still?.();
-dirty=true;
+invalidate();
 };
 one();
 if(calm||pinned!==null||done.size)while(queue.length)one();
 else{
-const later=window.requestIdleCallback??((f)=>setTimeout(f,60));
 const next=()=>{
 if(!queue.length||at!==all)return;
 one();
-later(next,{timeout:700});
+whenIdle(next,{timeout:700});
 };
-later(next,{timeout:700});
+whenIdle(next,{timeout:700});
 }
 at=all;
 measure();
@@ -189,7 +200,7 @@ blocks=[...document.querySelectorAll('[data-bare], .leaves')]
 .map(page)
 .filter((b)=>b.w)
 .map((b)=>[b.x-b.w/2,b.y,b.x+b.w/2,b.y+b.h]);
-dirty=true;
+invalidate();
 }
 let kept=null;
 function look(){
@@ -226,22 +237,24 @@ steed.vy=-5;
 }else say('gust',{x});
 }
 if(calm)place()?.still?.();
-dirty=true;
+invalidate();
 });
 for(const b of document.querySelectorAll('[data-do="bang"]'))
 b.addEventListener('click',()=>{
 at.find((p)=>p?.light)?.light();
-dirty=true;
+invalidate();
 });
-apps.on(({app})=>{
-dirty=!flat;
+let refresh;
+apps.onFrame(({app})=>{
+clearTimeout(refresh);
+if(!flat)invalidate();
 if(flat){
 at.find((p)=>p?.turn)?.turn(app,apps.at);
-setTimeout(()=>(measure(),(dirty=false),strips([at.findIndex((p)=>p?.turn)])),300);
+refresh=setTimeout(()=>(measure(),(dirty=false),strips([at.findIndex((p)=>p?.turn)])),50);
 return null;
 }
 requestAnimationFrame(measure);
-setTimeout(measure,900);
+refresh=setTimeout(measure,460);
 return at.find((p)=>p?.turn)?.turn(app,apps.at);
 });
 
@@ -343,13 +356,7 @@ size();
 slow=count=0;
 }
 function frame(now){
-if(document.hidden)return;
-requestAnimationFrame(frame);
 if(restoring)return;
-if(calm){
-if(dirty)draw();
-return;
-}
 const took=now-then;
 const dt=Math.min(0.05,took/1000||STEP);
 then=now;
@@ -387,7 +394,7 @@ soon=setTimeout(again,140);
 addEventListener('resize',wait);
 new ResizeObserver(wait).observe(document.body);
 document.fonts?.ready.then(again);
-addEventListener('scroll',()=>(dirty=!flat||dirty),{passive:true});
+if(calm&&!flat)addEventListener('scroll',invalidate,{passive:true});
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 restoring=true;
@@ -398,10 +405,11 @@ world.renew(canvas);
 await world.panel.ready();
 build();
 restoring=false;
+invalidate();
 });
+if(calm&&pinned===null)
 document.addEventListener('visibilitychange',()=>{
-then=performance.now();
-if(!document.hidden)requestAnimationFrame(frame);
+if(!document.hidden&&dirty)invalidate();
 });
 root.classList.toggle('calm',calm);
 if(pinned===null)draw();
@@ -432,7 +440,12 @@ again();
 window.photograph(pinned,+(q.get('warm')||30));
 requestAnimationFrame(()=>(document.title+=' ready'));
 });
-else requestAnimationFrame(frame);
+else if(!calm)
+whileVisible(frame,{
+resume(time){
+then=time;
+},
+});
 }
 try{
 await start();

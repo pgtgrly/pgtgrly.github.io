@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{compileScene}from'/remix/parts/linking.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{town}from'../town/land.js';
 import{rig}from'../town/rig.js';
@@ -11,7 +12,6 @@ import{Pen}from'../draw/ink.js';
 
 export const GLASS=9.4;
 export const DRAWN=200;
-const SHADE=2048;
 
 export class Stage{
 constructor(canvas){
@@ -42,6 +42,14 @@ this.rig=mesh(rig());
 this.rig.visible=false;
 this.scene.add(sky);
 this.tris=0;
+const context=gl.getContext(),
+ext=context.getExtension('WEBGL_debug_renderer_info');
+const basic=/swiftshader|llvmpipe|software|basic render/i.test(
+context.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:context.RENDERER),
+);
+const small=basic||(navigator.deviceMemory??8)<=4||matchMedia('(pointer:coarse)').matches;
+const SHADE=small?1024:2048;
+this.pixels=basic?870000:small?1650000:2650000;
 this.shade=new T.WebGLRenderTarget(SHADE,SHADE,{depthBuffer:true});
 this.shade.depthTexture=new T.DepthTexture(SHADE,SHADE,T.UnsignedIntType);
 this.shade.depthTexture.compareFunction=515;
@@ -57,15 +65,16 @@ l.updateProjectionMatrix();
 all.lamp.value.multiplyMatrices(l.projectionMatrix,l.matrixWorldInverse);
 this.cam=new T.PerspectiveCamera(26,1,2,60);
 this.cam.matrixWorldAutoUpdate=true;
-this.lens=new Lens(gl,all.noise.value);
+this.lens=new Lens(gl,all.noise.value,small?0:4);
 this.glass=document.createElement('canvas');
 this.pen=new Pen(this.glass.getContext('2d'));
 this.cel=null;
 }
 resize(w,h,dpr){
 const{gl}=this;
+dpr=Math.min(dpr,Math.sqrt(this.pixels/Math.max(1,w*h)));
+if(this.w===w&&this.h===h&&this.dpr===dpr)return;
 Object.assign(this,{w,h,dpr});
-gl.setPixelRatio(1);
 gl.setSize(w*dpr,h*dpr,false);
 this.glass.width=Math.round(w*dpr);
 this.glass.height=Math.round(h*dpr);
@@ -130,11 +139,11 @@ const shadow=new T.Scene();
 shadow.add(new T.Mesh(this.clock.geometry,cast));
 try{
 gl.setRenderTarget(shade);
-const lamp=gl.compileAsync(shadow,this.lamp);
+const lamp=compileScene(gl,shadow,this.lamp);
 gl.setRenderTarget(lens.set);
 await Promise.allSettled([
 lamp,
-gl.compileAsync(this.scene,this.cam),
+compileScene(gl,this.scene,this.cam),
 lens.corner.warm(gl,lens.dirt),
 lens.small.warm(gl,lens.half),
 lens.soft.warm(gl,lens.h1),

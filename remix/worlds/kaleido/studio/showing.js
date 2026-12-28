@@ -2,91 +2,178 @@
 
 
 import{apps}from'/remix/parts/apps.js';
-import{game,tiles}from'/remix/parts/words.js';
-import{notch}from'../tube/mirrors.js';
-import{lay}from'./mosaic.js';
+import{speller,tiles}from'/remix/parts/speller.js';
+import{still,$}from'../page.js';
+import{enamel}from'./mosaic.js';
 
 const STOP=2;
 export const studio=(w)=>w.cur===STOP;
-
 export function showing(w){
-const pick=(what)=>w.T.filter(what),
-mark=w.T.find((t)=>t.pic==='mark'),
-letters=pick((t)=>t.set==='tile'),
-stones=pick((t)=>(t.set==='gem'&&t.gem!==6)||t.set==='bead').slice(0,72);
-const spelled=()=>!apps.app||(apps.app===game&&tiles.length>0);
-
-const hang=(at,size)=>{
-mark.home={x:at.x,y:at.y};
-mark.size=size;
-mark.keep=true;
-};
-
-const spell=(row)=>{
-const shown=tiles.filter((t)=>!t.late||w.er>0).length,
-wide=Math.min(row.w/shown,row.h);
+const mark=w.T.find((t)=>t.pic==='mark'),
+letters=w.T.filter((t)=>t.set==='tile'),
+pieces=w.T.filter((t)=>t.set==='tile'||t.pic==='bomb'),
+chain=w.T.filter((t)=>t.set==='gem'&&t.gem!==6).slice(0,13),
+button=$('[data-do="fuse"]')[0],
+short=tiles.filter((t)=>!t.late).length;
+w.enamel=enamel(
+w.g,
+apps.list.filter((app)=>app!==speller),
+);
+let phase=0,
+turned=0,
+which=-1;
+function label(){
+if(!button)return;
+const next=which
+?'Ring the gems'
+:still&&w.er
+?tiles.length
+?'Set them back'
+:'Start again'
+:'Light the fuse';
+if(button.textContent!==next)button.textContent=next;
+}
+function point(t,x,y,size){
+const at=(t.home??={});
+at.x=x;
+at.y=y;
+t.size=size;
+if(still){
+t.x=x;
+t.y=y;
+t.vx=t.vy=0;
+t.s=size;
+t.k=1;
+}
+}
+function place(row){
+const n=w.er>0?tiles.length:short;
+const wide=Math.min(row.w/Math.max(1,n),row.h);
 for(const t of letters){
-if(t.slot>=shown){
+if(t.slot>=n){
 t.home=null;
+if(still){
+t.in=false;
+t.k=t.s=0;
+}
 continue;
 }
-t.size=wide*0.565;
-t.home={x:row.x+(t.slot-(shown-1)/2)*wide,y:row.y};
+
+
+if(still)t.a=t.w=0;
+t.in=true;
+point(t,row.x+(t.slot-(n-1)/2)*wide,row.y,wide*0.565);
 }
+}
+function chainAt(row,app,t){
+const gap=row.w/(chain.length+1),
+s=Math.min(gap*0.52,row.h*0.29);
+for(let i=0;i<chain.length;i++){
+const stone=chain[i];
+if(stone.grab)continue;
+const d=i-(chain.length-1)/2,
+orbit=app.motion==='orbit',
+mag=app.motion==='attract',
+a=(mag?Math.abs(d):d)*0.69-t*3,
+k=Math.cos(a);
+const x=row.x+gap*(d+(orbit?0.34*k:mag?-0.13*d*k:0)),
+y=row.y+row.h*(orbit?0.26:0.19)*Math.sin(a);
+point(stone,x,y,s*(1+0.15*k));
+stone.lit=1.07+0.42*(1+k);
+}
+}
+function select(){
+which=!!apps.app&&apps.app!==speller;
+if(which)w.enamel.choose(apps.app);
+mark.pic=which?'app':'mark';
+mark.a=mark.w=0;
+for(const t of pieces){
+t.in=!which;
+t.k=which?0:1;
+t.s=which?0:t.base*w.U;
+t.home=null;
+t.loose=0;
+}
+for(const t of chain){
+t.home=null;
+t.size=t.base*w.U;
+t.lit=1;
+t.loose=0;
+}
+w.er=w.flash=w.fuse=w.updown=w.extra=w.crack=0;
+label();
+if(studio(w)){
+w.say('');
+w.words.read(STOP);
+w.crew.welcome();
+}
+}
+
+
+w.flip=()=>{
+if(!still||which||!studio(w))return false;
+w.er=w.er?0:16;
+
+
+if(!tiles.length){
+w.extra=w.er?7:0;
+w.say(w.er?'One more mirror.':'');
+}
+w.noise(w.er?'bang':'turn');
+w.settleStudio();
+w.redraw?.(4);
+return true;
 };
-
-
 w.settleStudio=()=>{
 const{mark:big,tiles:row}=w.homes;
 if(!big)return;
-if(spelled()||!row){
-const gap=innerWidth<=640?Math.min(16,big.h*0.13):0;
-hang({...big,y:big.y-gap*0.5},(Math.min(big.w,big.h)-gap)/2);
-if(row)spell(row);
+if(still)label();
+const gap=innerWidth<=640?Math.min(16,big.h*0.13):0,
+size=(Math.min(big.w,big.h)-gap)/2,
+t=phase+(still?0:w.t),
+wave=still?0:Math.sin(t*1.7);
+mark.keep=true;
+point(mark,big.x,big.y-gap*0.5,size*(which?1.15+wave*0.036:1));
+if(!row)return;
+if(!which){
+place(row);
 return;
 }
-hang(row,Math.min(row.h*1.1,row.w)/2);
-for(const t of letters)if(t.home)Object.assign(t,{home:null,size:t.base*w.U});
-lay(
-stones.filter((t)=>t.in&&!t.grab),
-apps.app,
-{x:big.x,y:big.y,size:Math.min(big.w,big.h)*1.12},
-);
+mark.a=wave*(apps.app.motion==='orbit'?0.13:0.054);
+chainAt(row,apps.app,t);
 };
-const freed=()=>{
-for(const t of stones)Object.assign(t,{home:null,size:t.base*w.U});
+const ring=()=>{
+if(!which)return false;
+phase+=1.05;
+w.noise('chime',{gain:0.85});
+if(still){
+w.settleStudio();
+w.redraw?.();
+return true;
+}
+for(let i=0;i<chain.length;i++){
+const stone=chain[i];
+stone.vy=-225+70*Math.sin(phase+i*0.75);
+stone.w+=5;
+stone.loose=0.12;
+}
+mark.vy=-105;
+return true;
 };
-
-const gone=()=>
-new Promise((done)=>{
-const from=performance.now(),
-look=()=>
-w.shown<0.05||performance.now()-from>900?done():requestAnimationFrame(look);
-look();
-});
-apps.on(()=>{
-w.er=0;
+w.ring=ring;
+select();
+apps.onFrame(({d})=>{
+select();
 if(!studio(w))return;
-freed();
+turned+=d;
+phase=turned*0.8;
 w.noise('turn');
+w.settleStudio();
+if(still){
+w.redraw?.();
+return;
+}
+mark.w=d*2.5;
+mark.s*=0.57;
 });
-apps.words=async(old,now,d)=>{
-if(!w.still&&studio(w)){
-now.style.opacity='0';
-w.turn(d*notch(w));
-await gone();
-}
-old.removeAttribute('data-going');
-now.style.opacity='';
-if(!studio(w))return;
-w.words.read(STOP);
-if(w.still){
-w.settle(90);
-w.redraw();
-}
-};
-
-w.ready=async()=>{
-if(!spelled())await apps.go(0);
-};
 }

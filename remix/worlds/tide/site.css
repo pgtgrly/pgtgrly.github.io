@@ -375,7 +375,7 @@ background: #7d8c4f;
 }
 html:not(.js) .world,
 html:not(.js) .hero .aside,
-html:not(.js) [data-featured].aside {
+html:not(.js) [data-square].aside {
 display: none;
 }
 html:not(.js) .stop {

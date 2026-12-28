@@ -11,6 +11,7 @@ look: {"name": "newyork", "first_ink": "#fff", "title": "New York walk", "says":
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/newyork/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -34,9 +35,9 @@ look: {"name": "newyork", "first_ink": "#fff", "title": "New York walk", "says":
       <p class="lede">{{ t.studio.line | join: " " }}</p>
       <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="shop-brass" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="shop_brass-{{ forloop.index }}" x1="0" y1="0" x2="15%" y2="100%"><stop offset="0%" stop-color="#fff3c7"/><stop offset="25%" stop-color="#ffa258"/><stop offset="50%" stop-color="#a1491f"/><stop offset="75%" stop-color="#ffd983"/><stop offset="100%" stop-color="#ee7140"/></linearGradient></defs><path d="{{ game.mark | escape }}" fill="url(#shop_brass-{{ forloop.index }})" stroke="#ffcc79" stroke-width="3"/><path d="M96 4q0 10 10 10q-10 0 -10 10q0 -10 -10 -10q10 0 10 -10Z" fill="#fff0c5"/><path d="M84 -3q0 5 5 5q-5 0 -5 5q0 -5 -5 -5q5 0 5 -5Z" fill="#ff9160"/></svg>{% endif %}{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
-      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a>{% if forloop.first %} <button type="button" data-featured data-light class="live">Light the fuse</button>{% endif %}</p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
+      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a> <button type="button" data-light class="live">{% if speller and game.slug == speller.slug %}Light the fuse{% else %}Switch lights{% endif %}</button></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
     </div>
   </section>
   <section class="stop" data-stop="talks" aria-labelledby="h-talks">

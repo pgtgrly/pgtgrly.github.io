@@ -1,12 +1,15 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The wall and what it is drawn with: the graphics card’s programs, the size of the window, where the words and the tiles lie.
 import { state } from './state.js';
-import words from './words.js';
+import { apps } from './apps.js';
+import words, { speller } from './speller.js';
 import { open } from './gpu.js';
 import { QUAD, CASTV, CASTIN, CAST, SKIN, NAMES } from './plaster.js';
 import { GRAIN, DROPV, DROPIN, DROP, SURF, SHADE, LIGHT, BLUR, FINISH } from './light.js';
 import { chart } from './pigment.js';
 import { Ledger, N } from './ledger.js';
+import { parts } from './places.js';
+import { impression } from './plaster.js';
 import { PLACES } from './places.js';
 import { canvas, $, pin, still, inner, acts, sum } from './onelitre.js';
 import { measure } from './measure.js';
@@ -51,8 +54,61 @@ export let W = 0,
 state.scale = still || pin ? 1 : soft ? 0.5 : 1;
 
 /* the wall: cast every stretch, and find out what each thing on it measures */
-export const build = (i) => {
-  if (places[i]) return;
+const isTray = () => !!apps.app && apps.app !== speller;
+const marks = new Map();
+function emblem(app) {
+  let texture = marks.get(app);
+  if (texture) marks.delete(app);
+  else {
+    if (marks.size === 4) {
+      const [key, old] = marks.entries().next().value;
+      old.drop();
+      marks.delete(key);
+    }
+    texture = G.image(192, 192, impression(app), 'height');
+  }
+  marks.set(app, texture);
+  return texture;
+}
+const studio = acts.findIndex((a) => a.dataset.place === 'studio');
+const attach = (p, i, active) => {
+  for (const t of p.things) {
+    t.place = active ? i : -1;
+    t.seen = t.measured && active;
+  }
+};
+function load(p) {
+  const [x, y, r, id] = p.insert;
+  const colour =
+    { attract: 'red', orbit: 'violet', pour: 'blue' }[apps.app.motion] ??
+    ['red', 'violet', 'blue', 'green'][Math.max(0, apps.at - 1) % 4];
+  led.things[p.off + id].want = parts(colour, 312);
+  p.print = emblem(apps.app);
+  p.plate = [x, y + p.y0, r, id + p.off];
+}
+// Neither an app change nor a new wash of colour rebuilds the wall.
+export function switchTray() {
+  const old = places[studio];
+  if (!old) return;
+  wake();
+  if (!!old.insert !== isTray()) {
+    if (!old.reverse) build(studio, true);
+    const next = old.reverse;
+    attach(old, studio, false);
+    attach(next, studio, true);
+    places[studio] = next;
+  }
+  if (places[studio].insert) load(places[studio]);
+  state.fresh = true;
+}
+export function warmTray() {
+  const p = places[studio];
+  if (!p || !speller || apps.list.length < 2 || p.reverse) return;
+  build(studio, true);
+}
+export const build = (i, reverse = false) => {
+  const original = places[i];
+  if (original && !reverse) return;
   const a = acts[i],
     box = a.getBoundingClientRect(),
     el = inner
@@ -63,23 +119,34 @@ export const build = (i) => {
             return [r.left / U, r.right / U, (r.bottom - box.top) / U];
           }),
         },
-    p = (places[i] = PLACES[inner ? 'band' : a.dataset.place](A, tallness[i], tall, words, el));
+    tray = i === studio && (reverse ? !original.insert : isTray()),
+    p = PLACES[inner ? 'band' : a.dataset.place](A, tallness[i], tall, words, { ...el, tray });
+  if (reverse) {
+    original.reverse = p;
+    p.reverse = original;
+  } else places[i] = p;
   p.y0 = tops[i];
   p.off = led.things.length - 1;
-  for (const g of p.gutters) led.gutters.push({ ...g, y: g.y + p.y0 });
+  if (!reverse) for (const g of p.gutters) led.gutters.push({ ...g, y: g.y + p.y0 });
   for (const o of p.holds) led.add({ ...o, place: i, y0: p.y0, after: o.after ? o.after + p.off : 0 });
   p.pic = p.drawing(Math.min(1100, 1500 / A));
   measure(p, i);
+  p.things = led.things.slice(p.off + 1);
+  for (const t of p.things) t.measured = t.seen;
   // what it has to be able to hold, so that a full thing is really full
   const was = led.things.slice(1).map((t) => t.aim.slice());
   for (const f of [2, 1, 0]) {
-    led.aims((o) => (o.place === i ? (f === 2 ? (o.lit ?? o.want) : f ? o.want : o.own) : null));
+    led.aims((o) =>
+      o.place === i && o.id > p.off ? (f === 2 ? (o.lit ?? o.want) : f ? o.want : o.own) : null,
+    );
     for (const o of led.things)
-      if (o?.place === i && (f || !o.spare || !sum(o.own)))
+      if (o?.place === i && o.id > p.off && (f || !o.spare || !sum(o.own)))
         o.cap = !f && sum(o.own) && !sum(o.want) ? sum(o.aim) || o.cap : Math.max(o.cap, sum(o.aim));
   }
   p.done?.((n) => led.things[p.off + n]);
   led.things.slice(1).forEach((t, n) => (t.aim = was[n]));
+  if (reverse) attach(p, i, false);
+  else if (p.insert) load(p);
 };
 export const pressed = (p, rx) => {
     const cw = Math.round(A * rx),
@@ -87,7 +154,10 @@ export const pressed = (p, rx) => {
       a = G.target(cw, ch, { sharp: true }),
       d = p.data;
     for (let i = 14; i < d.length; i += 28) if (d[i] > 0) d[i] += p.off;
-    if (p.pic && !p.sdf) p.sdf = G.image(p.pic.w, p.pic.h, p.pic.data);
+    if (p.pic && !p.sdf) {
+      p.sdf = G.image(p.pic.w, p.pic.h, p.pic.data, 'height');
+      p.pic.data = null;
+    }
     onto(a);
     set(P.cast, { uSize: [A, p.H], tG: p.sdf || tC, uGa: p.pic?.box || [0, 0, 1, 1], uPlain: 1 });
     cast(d, d.length / 28);
@@ -177,6 +247,9 @@ export const fit = () => {
       p?.tex?.drop();
       p?.fine?.drop();
       p?.sdf?.drop();
+      p?.reverse?.fine?.drop();
+      p?.reverse?.tex?.drop();
+      p?.reverse?.sdf?.drop();
     }
     places = [];
     led.things.length = 1;
@@ -192,6 +265,10 @@ export const fit = () => {
     places.forEach((p) => {
       p?.tex?.drop();
       if (p) p.tex = null;
+      if (p?.reverse?.tex) {
+        p.reverse.tex.drop();
+        p.reverse.tex = null;
+      }
     });
     res = rx;
   }

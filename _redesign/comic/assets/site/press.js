@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The press. Scenes are modelled in the round, but nothing is shaded: each panel is drawn as an inker would, with swelling contour lines, solid blacks that
 // feather out into strokes, and three flat colours laid down as dots, each plate a little out of place, on cheap paper.
+import { compileScene } from './linking.js';
 import * as T from './kit/three.min.js';
 import { CORNERS, FLAT, INK, LAY, PAPER, PAPER_CORNERS, PLACED, SAY, WINDOWS } from './glsl.js';
 import { S } from './pen.js';
@@ -118,7 +119,7 @@ export class Press {
   async prepare() {
     // Start the paper, ink, shadow and speech programs together, before the first print.
     this.quad.material = [this.stock, this.ink, this.laid, this.said, this.dark];
-    await this.r.compileAsync(this.sheet, this.over);
+    await compileScene(this.r, this.sheet, this.over);
     this.#blit(this.stock, this.paper);
     this.r.setRenderTarget(null);
   }

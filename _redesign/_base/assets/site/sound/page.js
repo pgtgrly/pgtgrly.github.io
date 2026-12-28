@@ -1,15 +1,39 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A scene and its score use the same live output. Ask for it inside
 // the gesture that starts sound, even when the score is still loading.
-let context;
+let context,
+  requested = false;
 export function output() {
   if (!context || context.state === 'closed') {
     const Audio = window.AudioContext || window.webkitAudioContext;
     context = new Audio({ latencyHint: 'interactive' });
+    // Effects may also resume the shared output directly. Catch a driver
+    // completing that operation after the page has already gone away.
+    const live = context;
+    live.addEventListener('statechange', () => {
+      if (document.hidden && live.state === 'running') live.suspend();
+    });
   }
   return context;
 }
+// Suspending an already suspended output can succeed immediately even
+// when a previous resume is still in flight. Check again when it resolves.
+export function resumeOutput() {
+  if (document.hidden) return Promise.resolve(pauseOutput());
+  const live = output();
+  requested = true;
+  return live.resume().then(() => {
+    if ((!requested || document.hidden || live !== context) && live.state === 'running')
+      return live.suspend();
+  });
+}
+// Keep the user gesture while the music downloads. The score will
+// await its own attempt, even if this first request was declined.
+export function armOutput() {
+  if (!document.hidden) resumeOutput().catch(() => {});
+}
 export function pauseOutput() {
+  requested = false;
   if (context && context.state !== 'closed') context.suspend();
 }
 

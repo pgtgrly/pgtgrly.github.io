@@ -18,8 +18,11 @@ G=30;
 export class Loose{
 constructor(look,scene,D,{x,y,w,h,z,colour,r}){
 Object.assign(this,{look,home:[x,y,z],w,h,r,t:-1,still:false,taken:false});
-this.rt=new T.WebGLRenderTarget(1024,Math.round((1024*h)/w),{
-type:T.HalfFloatType,
+
+
+const wide=Math.min(look.W||512,innerWidth<700?512:768);
+this.rt=new T.WebGLRenderTarget(wide,Math.round((wide*h)/w),{
+type:T.UnsignedByteType,
 depthBuffer:false,
 generateMipmaps:true,
 minFilter:T.LinearMipmapLinearFilter,

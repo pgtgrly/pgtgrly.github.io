@@ -372,6 +372,28 @@ a {
 .apps > .apps-nav > .dot[aria-current]::before {
   background: currentColor;
 }
+/* A world may weave its dots out of gradients or print them directly
+   on the scene under transparent buttons. In high contrast the reader's
+   colours take precedence over those rules, which load after this file. */
+@media (forced-colors: active) {
+  .apps > .apps-nav > button {
+    color: ButtonText !important;
+    background: ButtonFace !important;
+  }
+  .apps > .apps-nav > .dot::before,
+  .apps > .apps-nav svg {
+    opacity: 1 !important;
+  }
+  .apps > .apps-nav > .dot::before {
+    forced-color-adjust: none;
+    border: 2px solid ButtonText !important;
+    box-shadow: none !important;
+    background: ButtonFace !important;
+  }
+  .apps > .apps-nav > .dot[aria-current]::before {
+    background: ButtonText !important;
+  }
+}
 @media (pointer: coarse) {
   .apps {
     --app-size: 2.75rem;

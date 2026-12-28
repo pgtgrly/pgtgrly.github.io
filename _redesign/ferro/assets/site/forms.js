@@ -2,7 +2,7 @@
 // The drop. Its shapes are distance functions, so it can turn from a ball into a bomb into letters without a seam.
 import { HEAD } from './light.js';
 export const SHAPE = `${HEAD}
-uniform float uPow,uReach,uLoose,uT,uPress,uPulse,uBoom,uLong,uK,uNeck,uTilt;uniform int uFa,uFb;uniform vec3 uMag,uFoot;uniform vec2 uYaw;uniform vec4 uB[12];uniform sampler2D uCat,tSa,tSb;
+uniform float uMotion,uRise,uPow,uReach,uLoose,uT,uPress,uPulse,uBoom,uLong,uK,uNeck,uTilt;uniform int uFa,uFb;uniform vec3 uMag,uFoot;uniform vec2 uYaw;uniform vec4 uB[12];uniform sampler2D uCat,tSa,tSb;
 #define PHI 1.61803399
 float uLow=0.;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
@@ -24,8 +24,42 @@ float nib(vec3 p){p.xy=rot(-.42)*p.xy;p.xz=rot(.34*sin(uT*.5)+.25)*p.xz;float y=
 float f=fract(uT*.42);vec3 tip=vec3(0.,-1.47,.10);d=smin(d,length((p-tip)*vec3(1.,.8,1.))-.13*smoothstep(0.,.72,f)*step(f,.76),.07);return d;}
 // a looking glass: a ring of spikes on a handle
 float lens(vec3 p){p.xy=rot(.80)*p.xy;p.xz=rot(.22*sin(uT*.6))*p.xz;float a=atan(p.x,p.y),r=length(p.xy);float n=44.,c=a*n/(2.*PI),i=round(c),m=clamp(dot(vec3(sin(i*2.*PI/n),cos(i*2.*PI/n),0.),uMag)*.5+.5,0.,1.);float d=length(vec2(r-.98,p.z))-.105,k=length(vec2((c-i)*2.*PI/n*r,p.z*1.2));d-=uPow*(.10+.34*pow(m,5.)*(1.+uPress*.6))*exp(-k*17.)*smoothstep(.90,1.06,r)*(1.+.2*sin(uT*2.+i));float y=-p.y-1.1;float h=max(length(p.xz)-mix(.085,.15,smoothstep(0.,1.05,y))-.018*pow(.5+.5*cos(y*22.),3.),abs(y-.55)-.62)-.02;return smin(d*.55,h*.85,.10);}
-float pool(vec3 p){p.yz=rot(-uTilt)*p.yz;float r=length(p.xz);if(uLow>.5){vec2 z=vec2(r-1.55,abs(p.y)-.06);return min(max(z.x,z.y),0.)+length(max(z,0.));}float a=atan(p.z,p.x),R=1.62+.10*sin(a*3.+uT*.4)+.07*sin(a*5.-uT*.6);if(abs(p.y)>1.2)return abs(p.y)-1.;vec2 m=uMag.xz*1.25,g=(p.xz-m)*4.4,i1=vec2(1.,1.732),a1=mod(g,i1)-i1*.5,b1=mod(g-i1*.5,i1)-i1*.5,h=dot(a1,a1)<dot(b1,b1)?a1:b1,id=g-h;float in1=smoothstep(R,R*.55,length(id/4.4+m)),k=length(h),grow=uPow*in1*(.10+(.42+.3*uPress)*exp(-dot(id,id)*.05)),s=grow*exp(-k*3.6)+.14*exp(-pow((length(p.xz-m)-uPulse*4.)*4.,2.))*step(.001,uPulse);float e=clamp(1.-r/R,0.,1.),th=.13*pow(e,.42);float sl=grow*15.*exp(-3.6*max(k-.2,0.));float d=p.y>0.?(p.y-th-s)*inversesqrt(1.+sl*sl):-p.y-th*1.2;return max(d,(r-R)*.8)*.72;}
-float form(int i,vec3 p){return i==0?spiky(p,1.,320.,1.,.02):i==1?bomb(p):i==2?cat(p):i==3?wave(p):i==4?nib(p):i==5?pool(p):lens(p);}
+float pool(vec3 p){p.yz=rot(-uTilt)*p.yz;float r=length(p.xz);if(uLow>.5){vec2 z=vec2(r-1.55,abs(p.y)-.06);return min(max(z.x,z.y),0.)+length(max(z,0.));}float a=atan(p.z,p.x),R=1.62+.10*sin(a*3.+uT*.4)+.07*sin(a*5.-uT*.6);if(abs(p.y)>1.2)return abs(p.y)-1.;vec2 m=uMag.xz*1.25,g=(p.xz-m)*4.4,i1=vec2(1.,1.732),a1=mod(g,i1)-i1*.5,b1=mod(g-i1*.5,i1)-i1*.5,h=dot(a1,a1)<dot(b1,b1)?a1:b1,id=g-h;float in1=smoothstep(R,R*.55,length(id/4.4+m)),k=length(h),grow=uPow*in1*(.10+(.42+.3*uPress)*exp(-dot(id,id)*.05)),s=grow*exp(-k*3.6)+.14*exp(-pow(abs(length(p.xz-m)-uPulse*4.)*4.,2.))*step(.001,uPulse);float e=clamp(1.-r/R,0.,1.),th=.13*pow(e,.42);float sl=grow*15.*exp(-3.6*max(k-.2,0.));float d=p.y>0.?(p.y-th-s)*inversesqrt(1.+sl*sl):-p.y-th*1.2;return max(d,(r-R)*.8)*.72;}
+// A cross-section through the corrugated metal follows the selected outline.
+float emblem(vec3 p){
+  float f=fract(uT*.54);
+  float bump=uRise*uRise;
+  p.xy=rot(.13*sin(uT*2.)*bump)*p.xy;
+  p.z+=.054*sin(p.y*3.+uT*2.1)+.12*bump*sin(p.x*6.+uT*9.);
+  float bead=9.;
+  if(uMotion==1.){
+    vec3 a=vec3(abs(p.x),p.yz);
+    // From the gap to the pole caps.
+    a.xy-=mix(vec2(.135,.06),vec2(.73,.92),f*f);
+    bead=length(a)-.113*sin(PI*f);
+  }else if(uMotion==2.){
+    vec3 q=p;
+    q.xy=rot(uT*1.87)*q.xy;
+    bead=length(q-vec3(1.33,0.,.19))-.124;
+  }else if(uMotion==3.){
+    vec3 q=p-vec3(.6,-.18-.96*f*f,.08);
+    bead=length(q*vec3(1.,.9,1.))-.112*sin(PI*f);
+  }
+  float bound=max(max(abs(p.x),abs(p.y))-1.29,abs(p.z)-.34);
+  if(bound>.22)return min(bound,bead)*.8;
+  vec2 uv=p.xy*vec2(1.,-1.)/2.6+.5;
+  float distToEdge=(textureLod(uCat,clamp(uv,.001,.999),0.).r*255.-128.)/180.;
+  vec2 w=vec2(distToEdge+.04,abs(p.z)-.17);
+  float b=min(max(w.x,w.y),0.)+length(max(w,0.))-.051;
+  if(uLow<.5){
+    vec2 lattice=p.xy*6.;
+    lattice.x+=.5*floor(mod(lattice.y,2.));
+    float pulse=exp(-5.1*length(fract(lattice)-.5));
+    b-=.124*pulse*uPow*(.43+uPress+bump)*smoothstep(.01,.11,-distToEdge);
+  }
+  return smin(b,bead,.086)*.66;
+}
+float form(int i,vec3 p){if(i==7)return emblem(p);return i==0?spiky(p,1.,320.,1.,.02):i==1?bomb(p):i==2?cat(p):i==3?wave(p):i==4?nib(p):i==5?pool(p):lens(p);}
 vec3 local(vec3 w){vec3 p=(w-uAt.xyz)/uAt.w;p.yz=rot(uTilt)*p.yz;return p;}
 float map(vec3 w){vec3 p=local(w),q=p;q.xz=rot(uYaw.x)*q.xz;float k=uK,d=k<.999?form(uFa,q):9.;if(k>.001){float e=form(uFb,q),s=smoothstep(.12,.88,k);d=mix(d,e,s)-.13*sin(PI*k)*(n3(q*2.4+uT*.4)-.3);d*=.8;}d+=uBoom*1.05;if(uLoose>.5)for(int j=0;j<12;j++){vec4 b=uB[j];if(b.w>.004)d=smin(d,length(p-b.xyz)-b.w,.16);}d*=uAt.w;
  // what it drinks and what it pours: a rope of liquid down to the sheet

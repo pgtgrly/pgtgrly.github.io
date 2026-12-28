@@ -1,8 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{ring,box}from'./pen.js';
-import{X}from'./town.js';
-import{N,I}from'./inks.js';
+import{X,N,I}from'./inks.js';
 
 export function lastRoof({tall,p,boards,sets,pane,chimney,aerial,pot,roof}){
 

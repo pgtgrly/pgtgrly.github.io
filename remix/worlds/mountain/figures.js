@@ -27,7 +27,7 @@ constructor({still}){
 this.still=still;
 this.canvas=Object.assign(document.createElement('canvas'),{width:64,height:64});
 this.ctx=this.canvas.getContext('2d');
-this.camp=new Camp();
+this.camp=new Camp(still);
 this.puffs=[];
 this.stain=0;
 this.lights=[];
@@ -42,7 +42,7 @@ this.narrow=narrow;
 
 const k=Math.min(1,fits);
 this.place=narrow
-?{x:-0.141,y:0.022,k:0.088,z:5.2}
+?{x:-0.141,y:0.039,k:0.088,z:5.2}
 :{x:0,y:-0.285,k:0.176*k,z:5.2};
 if(!app)return null;
 return narrow?[0,0.32,0.128,0.06]:[0.3*k,0.185,0.17*k,0.105*k];
@@ -75,7 +75,7 @@ if(stop!==CAMP)this.stain=0;
 }
 if(near<0.35&&now.opened>3)this.since+=dt;
 if(apps.app!==this.app)this.app=apps.app;
-if(this.camp.tick(stop===CAMP?dt:0,this.look,apps.at===0)==='bang')this.bang(play);
+if(this.camp.tick(stop===CAMP?dt:0,this.look)==='bang')this.bang(play);
 for(const p of this.puffs)p.age+=dt;
 this.puffs=this.puffs.filter((p)=>p.age<p.life);
 if(this.stained)this.stain=Math.min(1,this.stain+dt*0.45);
@@ -108,7 +108,7 @@ seed:0.37,
 
 const{boom,t}=this.camp;
 const after=boom-1.7;
-let much=1+Math.max(0,boom)*0.5;
+let much=1+Math.max(0,boom)*0.5+this.camp.blaze*1.72;
 if(after>0)much=7*Math.exp(-after*5)+smooth(3.9,4.7,after);
 much*=(1+0.05*Math.sin(t*11)+0.04*Math.sin(t*17.3))*this.sheet.seen;
 const[lx,ly]=[e[0]+(x+1.52*k)*z,e[1]+(y+0.45*k)*z];

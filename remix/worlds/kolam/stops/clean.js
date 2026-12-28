@@ -33,14 +33,14 @@ const g=(yard.shape=cells(taken,w,h,a,b,k));
 yard.clear=()=>flour.clearShape(g,box);
 }
 
-export function takeUp(box){
+export function takeUp(box,previous){
 const[a,b,c,d]=box,
 k=FINE/live.U,
 w=Math.ceil((c-a)*k),
 h=Math.ceil((d-b)*k),
-g=cells(line(box,k,w,h,0.22),w,h,a,b,k);
+g=previous??cells(line(box,k,w,h,0.22),w,h,a,b,k);
 flour.clearShape(g,box);
-g.dispose();
+return g;
 }
 
 function line([a,b,c,d],k,w,h,wide=0.46){
@@ -65,7 +65,9 @@ for(const q of poly)loop.lineTo(q[0]*U,q[1]*U);
 x.fill(loop);
 }
 }
-return x.getImageData(0,0,w,h).data;
+const pixels=x.getImageData(0,0,w,h).data;
+x.canvas.width=x.canvas.height=0;
+return pixels;
 }
 
 function cells(taken,w,h,a,b,k){

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{rng,mix}from'/remix/parts/kit/shape.js';
 
 const strip=document.querySelector('.wet');
@@ -153,7 +154,12 @@ last=now;
 for(let i=0;i<1+(fallen/most)*9;i++)rain();
 show();
 }
-requestAnimationFrame(frame);
 };
-if(!calm)requestAnimationFrame(frame);
+if(!calm)
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+target:front.c,
+});
 }

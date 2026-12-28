@@ -40,7 +40,7 @@ const{S,R}=grid;
 const end=x1+5*S;
 grid.each(0,r.y1,end,r.y1+6*S,(x,y)=>grid.put(x,y,M.ice));
 for(let x=8*S;x<end-6*S;x+=(7+R()*16)*S)
-icicle(grid,x,r.y1+5*S,(5+R()*13)*S,6*S);
+icicle(grid,x,r.y1+5*S,(3+R()*8)*S,6*S);
 }
 
 

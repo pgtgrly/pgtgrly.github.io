@@ -1,23 +1,33 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One step of time: the day, the running colour, what is spent and what comes back.
+import { whileVisible } from './visible.js';
 import { state } from './state.js';
 import { clamp, mix } from './kit/shape.js';
 import { mixed } from './pigment.js';
 import { canvas, q, pin, still, inner, acts, sum } from './onelitre.js';
-import { led, U, A, tops, tallness, places, build } from './stage.js';
+import { led, U, A, tops, tallness, places, build, warmTray } from './stage.js';
 import { label } from './doings.js';
 
-export let wait = 0;
-export const later = () => {
-  clearTimeout(wait);
-  wait = setTimeout(() => {
-    const i = acts.findIndex((_, i) => !places[i]);
-    if (i >= 0) {
-      build(i);
-      later();
-    }
-  }, 90);
-};
+let stopBuilding;
+export function cancelBuild() {
+  stopBuilding?.();
+  stopBuilding = null;
+}
+export function later() {
+  cancelBuild();
+  stopBuilding = whileVisible(
+    () => {
+      const i = acts.findIndex((_, i) => !places[i]);
+      if (i >= 0) build(i);
+      else {
+        warmTray();
+        stopBuilding = null;
+        return false;
+      }
+    },
+    { interval: 90, target: inner ? canvas : null },
+  );
+}
 
 /* what the page is asking for */
 export let stop = -1,

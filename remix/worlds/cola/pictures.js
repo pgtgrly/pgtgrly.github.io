@@ -2,7 +2,8 @@
 
 import{MARK}from'./mark.js';
 import{font,loaded}from'/remix/parts/faces.js';
-import{before,after}from'/remix/parts/words.js';
+import{before,after,list}from'/remix/parts/speller.js';
+import{draw}from'/remix/parts/marks.js';
 await loaded;
 const face=(s,w=400)=>font(s,w);
 const sheet=(w,h)=>{
@@ -19,10 +20,15 @@ return s.length>9?[s.slice(0,Math.ceil(s.length/2)),s.slice(Math.ceil(s.length/2
 const k=Math.ceil(p.length/2);
 return[p.slice(0,k).join(' '),p.slice(k).join(' ')];
 };
-export function frozen(project,z=512){
-const[c,x]=sheet(z*8,z);
+
+
+
+export const PICTURES=1+3+5;
+export const rows=Math.ceil((PICTURES+list.length)/8);
+export function frozen(project,z=320){
+const[c,x]=sheet(z*8,z*rows);
 x.fillStyle='#000';
-x.fillRect(0,0,c.width,z);
+x.fillRect(0,0,c.width,c.height);
 x.fillStyle=x.strokeStyle='#fff';
 x.textAlign='center';
 x.textBaseline='alphabetic';
@@ -40,14 +46,26 @@ x.fillText(l,z/2,y);
 x.lineWidth=s*0.03;
 x.strokeText(l,z/2,y);
 });
-
-[...(after.length>5?before:after)].slice(0,5).forEach((l,i)=>{
+const word=(text,first,n)=>{
+for(let i=0;i<n;i++){
+const l=text.slice(Math.ceil((i*text.length)/n),Math.ceil(((i+1)*text.length)/n));
+if(!l)continue;
+const cell=first+i;
 x.font=face(z*0.74,900);
 const m=x.measureText(l),
 cap=m.actualBoundingBoxAscent-m.actualBoundingBoxDescent||z*0.52;
-x.fillText(l,z*(i+1.5),z/2+cap/2);
+const cx=z*((cell%8)+0.5),
+cy=z*(Math.floor(cell/8)+0.5)+cap/2;
+x.fillText(l,cx,cy,z*0.88);
 x.lineWidth=z*0.028;
-x.strokeText(l,z*(i+1.5),z/2+cap/2);
+x.strokeText(l,cx,cy,z*0.88);
+}
+};
+word(before,1,3);
+word(after,4,5);
+list.forEach((app,i)=>{
+const slot=i+PICTURES;
+draw(x,app,z*((slot%8)+0.5),z*(Math.floor(slot/8)+0.5),z*0.94);
 });
 return c;
 }
@@ -110,7 +128,7 @@ x.arc(h,h,r*0.075,0,7);
 x.fill();
 return c;
 }
-export function sweet(z=512){
+export function sweet(z=256){
 const[c,x]=sheet(z,z);
 x.fillStyle='#F4F0E6';
 x.fillRect(0,0,z,z);

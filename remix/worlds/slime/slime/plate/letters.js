@@ -12,10 +12,14 @@ const NARROW=420;
 
 
 export function spell(text,r,many=text.length){
-const w=write([text],{height:1,gap:r.w<NARROW?0.24:0.36}),
-line=Math.min(r.h*0.105,r.w*0.034),
+
+
+const narrow=r.w<NARROW,
+w=write([text],{height:1,gap:narrow&&text.length<5?0.24:0.36}),
+width=narrow?Math.min(0.034,0.15/w.box.w):0.034,
+line=Math.min(r.h*0.105,r.w*width),
 sx=(r.w-line*2)/w.box.w,
-sy=Math.min(r.h-line*2,sx*(r.w<NARROW?2.05:1.22)),
+sy=Math.min(r.h-line*2,sx*(narrow?2.15:1.22)),
 cx=r.x+r.w/2,
 cy=r.y+r.h/2,
 shape={text,bars:[],homes:[],many,on:true,rect:r};

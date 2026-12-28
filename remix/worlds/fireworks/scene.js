@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{state}from'./state.js';
 import{pieces,gather}from'./crowd.js';
 import{root,canvas,band,q,still,fixed,sky,show,words}from'./page.js';
@@ -9,6 +10,7 @@ import{tick}from'./moment.js';
 import{run,still0}from'./stills.js';
 import{tap}from'./hands.js';
 import{apps}from'/remix/parts/apps.js';
+import{game,tiles}from'/remix/parts/speller.js';
 
 show.band=band;
 
@@ -21,15 +23,28 @@ return((names.length?names:all).sort((p,q)=>q.length-p.length)[0]||'NEW').toUppe
 show.titles=[...document.querySelectorAll('[data-title]')].map(skyWord);
 show.talks=[...document.querySelectorAll('[data-talk]')].map(skyWord);
 
-apps.on(({app})=>{
-if(band)return;
+if(!band){
+const cue=document.querySelector('[data-do="light"]');
+const label=(app)=>{
+if(cue)cue.textContent=app===game&&tiles.length?'Light the fuse':'Encore';
+};
+show.shown=apps.app;
+label(apps.app);
+let relight=0;
+apps.onFrame(({app})=>{
+label(app);
+show.turnTo(app,true);
+
+
 if(still){
-show.clear();
-show.shown=app;
-return still0(where());
-}
-show.turnTo(app);
+cancelAnimationFrame(relight);
+if(show.cue===1)
+relight=requestAnimationFrame(()=>{
+if(show.cue===1)tick(0);
 });
+}
+});
+}
 let last=0,
 slow=0;
 document.addEventListener('focusin',(e)=>{
@@ -63,9 +78,8 @@ show.step(0.05);
 state.clock+=0.05;
 }
 adapt(raw);
-tick(Math.min(0.05,raw));
+tick(Math.min(0.05,raw),false,Math.min(0.16,raw));
 }
-requestAnimationFrame(frame);
 };
 fit();
 if(!band){
@@ -93,6 +107,7 @@ return[Math.round(sky.tris),sky.calls];
 still0(where());
 wake();
 let was=state.cur;
+if(!band)
 addEventListener(
 'scroll',
 ()=>{
@@ -113,7 +128,12 @@ for(let i=0;i<23;i++)tick(0.05,true);
 tick(0.016);
 wake();
 last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+target:band?canvas:null,
+resume(time){
+last=time;
+},
+});
 }
 
 if(!band){

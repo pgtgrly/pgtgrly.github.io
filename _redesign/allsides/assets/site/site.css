@@ -139,6 +139,8 @@ main {
   height: 145svh;
 }
 .deep .text {
+  opacity: var(--caption, 1);
+  pointer-events: var(--hits, auto);
   position: fixed;
   top: calc(50svh - var(--h, 20rem) / 2);
   left: clamp(1.8rem, 4.4vw, 4.6rem);
@@ -206,7 +208,7 @@ main {
   transition: opacity 0.5s;
   pointer-events: none;
 }
-.deep.shown .intro h1 {
+.deep.lit.shown .intro h1 {
   opacity: 0;
 }
 .calm .intro h1 {
@@ -214,7 +216,7 @@ main {
 }
 @media (max-width: 759px), (max-aspect-ratio: 17/20) {
   .stop {
-    font-size: clamp(1rem, 4.1vw, 1.45rem);
+    font-size: clamp(1rem, min(4.1vw, 2.73svh), 1.45rem);
     padding-inline: 1.1rem;
   }
   .front h2 {
@@ -436,4 +438,142 @@ html:not(.deep) .table button {
 .deep .text .apps-nav,
 .deep .text .apps-nav button {
   pointer-events: inherit;
+}
+/* Let the paper show through while the card backs are still being cut. */
+.deep:not(.lit) .front {
+  background: linear-gradient(123deg, #fbefd0, #dfc699 60%, #f4e9cc);
+}
+.deep:not(.lit) .front .stop {
+  color: #1d1712;
+}
+.deep:not(.lit) .front :is(.moves, .table button, .note) {
+  visibility: hidden;
+}
+/* Turn the cards side by side with their captions on a sideways phone. */
+@media (min-width: 520px) and (max-height: 600px) and (min-aspect-ratio: 6/5) {
+  .deep .front .stop {
+    padding: 0;
+    font-size: clamp(0.895rem, 1.88vw, 1.05rem);
+    line-height: 1.21;
+  }
+  .deep .front h2 {
+    font-size: 1.38em;
+  }
+  .deep .front .studio h2 {
+    font-size: 1.28em;
+  }
+  .deep .front h3 {
+    font-size: 1.18em;
+    margin-top: 0.28em;
+  }
+  .deep .front .stop .text {
+    top: calc(50svh - var(--h, 13rem) / 2);
+    left: clamp(0.78rem, 2.4vw, 1.62rem);
+    right: auto;
+    bottom: auto;
+    width: clamp(18.3rem, 45vw, 27rem);
+  }
+  .deep .front :is(.writing, .talks).stop .text {
+    right: clamp(0.78rem, 2.4vw, 1.62rem);
+    left: auto;
+  }
+  .deep .front .text > * + *,
+  .deep .front .text p + p,
+  .deep .front .text .apps-nav {
+    margin-top: 0.19em;
+  }
+  .deep .front li + li {
+    margin-top: 0.24em;
+  }
+  .deep .front .text > ul {
+    margin-top: 0.25em;
+  }
+  .deep .front .writing .text {
+    display: grid;
+    width: clamp(20.5rem, 47vw, 27rem);
+    line-height: 1.135;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .deep .front .writing ul {
+    grid-column: 1/-1;
+  }
+  .deep .front .writing .text > p {
+    grid-area: 1/2;
+    margin: 0;
+  }
+  .deep .front .writing li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.57em;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .deep .front .writing li span {
+    text-align: right;
+  }
+  .deep .front :is(.writing, .talks) li a {
+    min-height: 44px;
+    display: grid;
+    align-items: center;
+  }
+  .deep .front .writing li + li {
+    margin-top: 0.122em;
+  }
+  .deep .front .talks li span {
+    display: inline;
+  }
+
+  .deep .front .intro .text {
+    width: auto;
+    display: grid;
+    bottom: clamp(0.53rem, 3svh, 1.4rem);
+    top: auto;
+    right: 2.4vw;
+    column-gap: 2.6vw;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+    align-items: center;
+  }
+  .deep .front .intro .text .lede {
+    grid-area: 1/1;
+  }
+  .deep .front .intro .text .note {
+    grid-area: 2/1;
+  }
+  .deep .front .intro .text .moves {
+    grid-area: 2/2;
+    justify-self: end;
+  }
+  .deep .front .intro .text nav {
+    justify-content: end;
+  }
+  .deep .front .intro :is(.moves, .note, nav) {
+    margin-top: 0;
+  }
+  .deep .front .intro .note {
+    font-size: 0.93em;
+    line-height: 1.2;
+    --aside-size: 0.93em;
+  }
+  .deep .front .intro nav {
+    column-gap: 0.57rem;
+  }
+  .deep .front button {
+    padding-inline: 0.75em;
+    min-height: 44px;
+  }
+  .deep .front .apps-nav button {
+    padding: 0;
+  }
+  .deep .front .table {
+    column-gap: 0.51rem;
+  }
+  .deep .front .intro h1 {
+    top: 40px;
+    word-spacing: normal;
+    font-size: min(13vw, 24svh);
+    height: calc(100svh - var(--h, 6rem) - 3.28rem);
+  }
+  .deep .front .intro .lede {
+    font-size: 1.08em;
+  }
 }

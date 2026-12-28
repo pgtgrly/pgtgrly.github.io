@@ -2,7 +2,7 @@
 
 
 import{TAU,clamp}from'/remix/parts/kit/shape.js';
-import{tiles as word,before,mixed}from'/remix/parts/words.js';
+import{tiles as word,before,mixed}from'/remix/parts/speller.js';
 import{smooth}from'./page.js';
 import{hear}from'./noise.js';
 const{sin,abs,max,floor}=Math;

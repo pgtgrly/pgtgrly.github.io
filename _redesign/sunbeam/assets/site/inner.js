@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: Botch at the typewriter, or the end of everything. Both are the places of the
 // front page, in a strip at the top.
+import { whileVisible } from './visible.js';
 import { clamp } from './draw.js';
 import { PAGE } from './colours.js';
 import { loaded } from './faces.js';
@@ -14,8 +15,7 @@ const canvas = document.querySelector('.strip'),
   place = lost ? new Edge() : new Mind(),
   // a strip is painted flat: there is only the one sheet, and nobody looks at what burns
   s = { c, near: c, fire: document.createElement('canvas').getContext('2d'), time: 0, u: 0, pointer: null };
-let last = 0,
-  seen = true;
+let last = 0;
 
 function fit() {
   const top = document.querySelector('.nav').offsetHeight, // the links have the top to themselves
@@ -52,12 +52,9 @@ function draw() {
 function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
   last = t;
-  if (seen) {
-    s.time += dt;
-    place.tick(s, dt);
-    draw();
-  }
-  requestAnimationFrame(frame);
+  s.time += dt;
+  place.tick(s, dt);
+  draw();
 }
 
 await loaded;
@@ -82,6 +79,10 @@ canvas.addEventListener('click', (e) => {
   }
 });
 if (!calm) {
-  new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(canvas);
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    resume(time) {
+      last = time;
+    },
+    target: canvas,
+  });
 }

@@ -1,13 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How the pictures follow one another. The loop rests while the page is hidden, and draws fewer dots on a slow machine.
 const SHARP = [2, 1.6, 1.3, 1.05, 0.85, 0.7]; // dots to a point of the page, from the best picture to the quickest
-const MOST = 4.4e6; // dots in a picture at the most
 const LAST = SHARP.length - 1;
 
 // size(dots to a point): make the picture that large; picture(seconds): move everything and draw; rests(): true when there is nothing to move, and then rest() is called once
 export class Loop {
-  constructor({ size, picture, rests, rest, best = false }) {
-    Object.assign(this, { size, picture, rests, rest });
+  constructor({ size, picture, rests, rest, best = false, budget }) {
+    Object.assign(this, { size, picture, rests, rest, budget });
     this.level = best ? 0 : 1;
     this.tired = false; // a machine that cannot keep up even with the fewest dots gets one picture for every stop
     this.then = 0;
@@ -16,7 +15,7 @@ export class Loop {
     document.addEventListener('visibilitychange', () => !document.hidden && this.wake());
   }
   fit() {
-    const most = Math.sqrt(MOST / (innerWidth * innerHeight));
+    const most = Math.sqrt(this.budget / (innerWidth * innerHeight));
     this.size(Math.min(devicePixelRatio || 1, SHARP[this.level], most));
   }
   wake = () => {

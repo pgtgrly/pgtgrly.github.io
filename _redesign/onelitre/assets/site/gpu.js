@@ -143,7 +143,9 @@ export function open(canvas, keep) {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     kind === 'grey'
       ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data)
-      : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, data);
+      : kind === 'height'
+        ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, data)
+        : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, data);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     edge(gl.LINEAR, gl.LINEAR);
     return {

@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{bake}from'./prepare.js';
 import{GLSL}from'/remix/parts/kit/look.js';
 import{clamp,mix,rng,smooth}from'/remix/parts/kit/shape.js';
 
@@ -98,7 +99,8 @@ wrapT:T.RepeatWrapping,
 S.texture.anisotropy=lite?2:8;
 {
 const H=RT(512,{wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping});
-look.blit(
+bake(
+look,
 look.mat(
 GLSL.TILE+
 `float pf(vec2 p,float n){float b=0.,k=.5;for(int i=0;i<4;i++){b+=k*abs(tn(p*n,n)*2.-1.);n*=2.;k*=.5;}return b;}void main(){vec2 p=vUv;float a=tf(p,4.),q=6.28318*(9.*p.x+1.6*a+.7*tn(p*7.,7.)),r=.5+.5*sin(q+.5*sin(q)),on=smoothstep(.36,.60,tf(p+.37,3.));float g=h21(gl_FragCoord.xy),l=0.;vec3 id=vec3(0.);grains(p,64.,.75,.62,.3,l,id);gl_FragColor=vec4(r*r*.030*on+pf(p,6.)*.045+l*.85+(g-.5)*.0016,id.x*.7+.3*g,g,1.);}`,
@@ -106,7 +108,8 @@ GLSL.TILE+
 ),
 H,
 );
-look.blit(
+bake(
+look,
 look.mat(
 `uniform sampler2D t;float H(vec2 o){return texture2D(t,vUv+o/512.).x;}void main(){vec4 a=texture2D(t,vUv);vec2 g=vec2(H(vec2(1,0))-H(vec2(-1,0)),H(vec2(0,1))-H(vec2(0,-1)))*512./12.8*3.2;gl_FragColor=vec4(clamp(g*.5+.5,0.,1.),clamp(a.x*9.,0.,1.),a.y);}`,
 {t:{value:H.texture}},

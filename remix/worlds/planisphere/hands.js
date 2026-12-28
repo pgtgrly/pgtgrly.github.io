@@ -47,12 +47,17 @@ mine.set(o);
 export const drawMine=()=>mine.draw();
 
 
-function onBomb(x,y){
-if(sign.shape!=='studio'||sign.app||sign.mixed<0.8)return false;
+function onMark(x,y){
+if(sign.shape!=='studio'||sign.mixed<0.8)return false;
 const[p,c]=[sign.spark,sign.middle].map((d)=>project(live.last,turned(live.last.hand,d)));
 if(!p||!c)return false;
+const scale=Math.hypot(p[0]-c[0],p[1]-c[1]);
+if(!sign.bomb){
+const mid=project(live.last,turned(live.last.hand,sign.crest));
+return mid&&Math.hypot(x-mid[0],y-mid[1])<scale*1.64;
+}
 const far=Math.hypot(x-(p[0]+c[0])/2,y-(p[1]+c[1])/2);
-return far<Math.hypot(p[0]-c[0],p[1]-c[1])*1.05;
+return far<scale*1.05;
 }
 function starNear(x,y){
 let best=null,
@@ -74,8 +79,10 @@ if(from===star)from=null;
 else{
 if(from!=null){
 const at=joined.findIndex((l)=>l.includes(from)&&l.includes(star));
-if(at<0)joined.push([from,star]);
-else joined.splice(at,1);
+if(at<0){
+if(joined.length>=MOST)joined.shift();
+joined.push([from,star]);
+}else joined.splice(at,1);
 keep();
 }
 from=star;
@@ -96,7 +103,13 @@ crew().call(who);
 sound.play(who==='fetch'?'bark':'hello');
 return wake();
 }
-if(onBomb(x,y))return bang();
+if(onMark(x,y)){
+if(sign.bomb)return bang();
+sign.blaze=live.t;
+sound.play('star');
+crew()?.glance();
+return wake();
+}
 const star=starNear(x,y);
 if(star!=null)join(star);
 else{

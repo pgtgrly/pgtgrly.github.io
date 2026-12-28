@@ -34,8 +34,8 @@ layout: null
   </div></section>
   <section class="stop s-studio" data-stop="studio" aria-labelledby="h-s"><div class="hold">
     <div class="sheet"><h2 id="h-s">{{ t.studio.name }}</h2><p class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }} {{ cast_line }}</p>
-    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="live" data-do="bang" data-featured>Light the fuse</button>{% endif %}</p>
-    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
+    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="live" data-do="bang">Light the fuse</button>{% endif %}</p>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="inlaid-pips" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><defs><pattern id="inlaid_pips-{{ forloop.index }}" width="21" height="30" patternUnits="userSpaceOnUse"><rect width="21" height="30" fill="#fcdf9c"/><rect x="1" y="1" width="19" height="28" rx="4" fill="#21234b"/><g fill="#fff6dd"><circle cx="7" cy="10" r="2.6"/><circle cx="13" cy="20" r="2.6"/></g></pattern></defs><path d="{{ game.mark | escape }}" fill="url(#inlaid_pips-{{ forloop.index }})" stroke="#16213e" stroke-width="4"/><g fill="#ce302d"><circle cx="0" cy="10" r="6"/><circle cx="11" cy="-1" r="6"/></g></svg>{% endif %}{{ game.name }}</h3><p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
   </div></section>
 </main>
 <footer class="stop s-end" data-stop="end"><div class="hold mid">

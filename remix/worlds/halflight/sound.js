@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{output}from'/remix/parts/sound/page.js';
 
 import{clamp}from'./gl.js';
 export class Sound{
 constructor(){
-const a=(this.a=new(window.AudioContext||window.webkitAudioContext)()),
+const a=(this.a=output()),
 n=a.sampleRate*3,
 b=(this.noise=a.createBuffer(1,n,a.sampleRate)),
 d=b.getChannelData(0);
@@ -40,12 +41,8 @@ this.on=false;
 }
 set(on){
 this.on=on;
-if(on)this.a.resume();
+if(on&&!document.hidden)this.a.resume();
 this.out.gain.setTargetAtTime(on?0.5:0,this.a.currentTime,0.15);
-if(!on)
-setTimeout(()=>{
-if(!this.on)this.a.suspend();
-},900);
 }
 note(f0,f1,at,len,v,type='sine'){
 const a=this.a,

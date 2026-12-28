@@ -16,20 +16,20 @@ const seen = () => {
   return null;
 };
 
-export function tick(dt, blind) {
+export function tick(dt, blind, elapsed = dt) {
   state.clock += dt;
   const pos = where();
   if (fixed) state.shown = pos;
   else {
-    state.speed +=
-      (clamp(
-        (pos - state.shown) * 3.4,
-        -1.1 - Math.max(0, state.shown - pos - 1),
-        1.1 + Math.max(0, pos - state.shown - 1),
-      ) -
-        state.speed) *
-      Math.min(1, dt * 7);
-    state.shown += state.speed * dt;
+    // A critically damped spring. Integrate the camera in real time, even
+    // when the shells need a shorter step. The studio must be in view by
+    // the time the visitor has picked a new app.
+    const rate = 11,
+      lag = state.shown - pos,
+      velocity = state.speed + rate * lag,
+      decay = Math.exp(-rate * elapsed);
+    state.shown = pos + (lag + velocity * elapsed) * decay;
+    state.speed = (state.speed - rate * velocity * elapsed) * decay;
     if (Math.abs(pos - state.shown) < 0.0015 && Math.abs(state.speed) < 0.01) {
       state.shown = pos;
       state.speed = 0;

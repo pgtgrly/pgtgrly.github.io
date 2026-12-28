@@ -685,3 +685,22 @@ font-weight: 400;
 --exits-side: calc(100vw - 246px);
 }
 }
+html:not(.lit) [data-find-note] {
+display: none;
+}
+
+.app h3 .inlay {
+display: none;
+}
+html:not(.js) .app h3:has(.inlay) {
+display: flex;
+gap: 0.38em;
+align-items: center;
+}
+html:not(.js) .app h3 .inlay {
+display: block;
+flex: none;
+width: 1.8em;
+height: 1.8em;
+transform: rotate(7deg);
+}

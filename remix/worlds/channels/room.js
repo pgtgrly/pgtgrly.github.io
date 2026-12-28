@@ -10,7 +10,7 @@ const JITTER=[
 [0.3,0.3],
 [-0.3,-0.3],
 ],
-MOST=1.9e6;
+MOST=1.32e6;
 
 export class Room{
 constructor(w){
@@ -25,7 +25,7 @@ t=[0,1,2,3].map(()=>card.texture(wide,high,{float:true}));
 return Object.assign(card.target(...t),{w:wide,h:high});
 }
 fit(places){
-const{card,canvas,W,H}=this.w,
+const{card,canvas}=this.w,
 m=Math.min(1,Math.sqrt(MOST/(canvas.width*canvas.height)));
 for(const s of this.sets){
 card.drop(s.rough);
@@ -34,7 +34,7 @@ card.drop(s.fine);
 this.sets=places.map((place)=>{
 const s={
 place,
-rough:this.#store(Math.ceil(W/3.2),Math.ceil(H/3.2)),
+rough:null,
 fine:null,
 size:[Math.round(canvas.width*m),Math.round(canvas.height*m)],
 shown:null,
@@ -48,6 +48,8 @@ return s;
 from(n){
 const s=this.sets[n];
 if(!s.shown){
+const{W,H}=this.w;
+s.rough=this.#store(Math.ceil(W/3.2),Math.ceil(H/3.2));
 this.#trace(s,s.rough,FULL,0,0,0);
 s.shown=s.rough;
 }
@@ -78,13 +80,17 @@ gl.disable(gl.BLEND);
 const{w}=this,
 nx=6,
 ny=Math.max(3,Math.round((6*w.H)/w.W)),
-passes=w.card.soft&&!w.pinned&&!w.still?2:4;
+passes=w.card.soft?2:4;
 s.fine=this.#store(...s.size);
 for(let k=0;k<passes;k++)
 for(let j=0;j<ny;j++)
 for(let i=0;i<nx;i++){
 this.#trace(s,s.fine,[i/nx,j/ny,(i+1)/nx,(j+1)/ny],...JITTER[k],k);
-if(k===0&&i===nx-1&&j===ny-1)s.shown=s.fine;
+if(k===0&&i===nx-1&&j===ny-1){
+s.shown=s.fine;
+w.card.drop(s.rough);
+s.rough=null;
+}
 yield k;
 }
 }

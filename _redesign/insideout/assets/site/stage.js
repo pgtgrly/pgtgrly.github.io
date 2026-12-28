@@ -101,13 +101,13 @@ export const sub = (a, b) => a.map((v, i) => v - b[i]),
     return a.map((v) => v / l);
   };
 export const LAMP = unit([-0.52, 0.66, 0.62]);
-export function stage(gl, soft) {
+export function stage(gl, soft, compact) {
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float'))
     throw Error('no soft light here');
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic'),
-    COLS = soft ? 132 : 300,
-    ACROSS = soft ? 40 : 88,
-    SH = soft ? 1024 : 2048;
+    COLS = soft ? 108 : compact ? 198 : 300,
+    ACROSS = soft ? 32 : compact ? 58 : 88,
+    SH = soft ? 768 : compact ? 1024 : 2048;
   const jobs = [],
     prog = (v, f) => {
       const p = gl.createProgram();
@@ -293,7 +293,7 @@ export function stage(gl, soft) {
   let B = null,
     W = 0,
     H = 0,
-    MS = min(4, gl.getParameter(gl.MAX_SAMPLES));
+    MS = soft ? 0 : min(compact ? 2 : 4, gl.getParameter(gl.MAX_SAMPLES));
   const size = (w, h) => {
     if (w === W && h === H) return;
     W = w;
@@ -325,11 +325,18 @@ export function stage(gl, soft) {
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
       throw Error('no soft light here');
   };
+  const plates = new WeakMap();
   const picture = (c, old, mip = true) => {
     const t = old || gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    const size = plates.get(t);
+    if (size?.w === c.width && size?.h === c.height)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      plates.set(t, { w: c.width, h: c.height });
+    }
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     if (mip) gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
@@ -470,6 +477,7 @@ export function stage(gl, soft) {
       uPages: s.pages,
       uArts: s.arts,
       uRaise: s.raise,
+      uStitch: s.stitch,
       uLoose: s.loose,
       uMid: s.mid,
       uSew: s.sew,

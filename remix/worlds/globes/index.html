@@ -12,6 +12,7 @@ look: {"name": "globes", "first_ink": "#fff", "title": "Snow globes", "says": "A
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/json" id="worlds">[{% for l in site.data.looks %}{% assign one = l.name | default: l %}{% capture at %}/remix/worlds/{{ one }}/{% endcapture %}{% assign p = site.pages | where: "url", at | first %}{% assign it = p.look | default: l %}{"name":{{ one | jsonify }},"title":{{ it.title | jsonify }},"says":{{ it.says | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
 <link rel="modulepreload" href="/remix/worlds/globes/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -30,7 +31,7 @@ look: {"name": "globes", "first_ink": "#fff", "title": "Snow globes", "says": "A
 <main id="work">
   <section class="stop s-studio" data-stop="studio" data-side="left" aria-labelledby="h-s"><div class="text"><h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p>
-    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="live" data-do="bang" data-featured>Light the fuse</button>{% endif %}</p>
+    <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="live" data-do="bang">Light the fuse</button>{% endif %}</p>
     {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
   <section class="stop s-job" data-stop="job" data-side="left" aria-labelledby="h-j"><div class="text"><h2 id="h-j">Day job</h2><p class="lede">{{ t.job }}</p>
     <div class="own live"><p class="aside">The rest are down here. {{ cast.dog }} knows where everything is.</p><button type="button" data-do="find">Send {{ cast.dog }}</button></div></div></section>

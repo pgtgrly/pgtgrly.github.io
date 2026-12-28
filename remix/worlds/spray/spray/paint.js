@@ -14,7 +14,7 @@ export const ROLL=`${NOISE} in vec2 vP; flat in vec4 vA,vB,vC; out vec4 o; void 
 
 export const DUST=`${NOISE} out vec4 o; uniform float uS; void main(){ vec2 p=gl_FragCoord.xy/uS; vec2 f=flake(p/6.5+fb(p*.05)*2.5); float a=fb(p*.0105)+.13*(f.y-.5)+.05*(vn(p*.7)-.5)-.05*smoothstep(.16,.0,f.x); o=vec4(h1(gl_FragCoord.xy+.5),fb(p*.06+20.),vn(p*.8)*.6+vn(p*.33)*.4,a); }`;
 
-export const LAY=`layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2; uniform sampler2D uC,uM,uWall,uDust,uFill,uLine,uTA,uTB,uRoll,uVC,uVM,uRaw,uOldC,uOldM; uniform float uS,uQ,uMetal,uFluo,uPeel,uHasV,uBig,uAfter; uniform vec2 uSize; uniform vec4 uShift; uniform vec3 uInk[3]; uniform vec4 uBlast,uCalm[8];
+export const LAY=`layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2; uniform sampler2D uC,uM,uWall,uDust,uFill,uLine,uTA,uTB,uRoll,uVC,uVM,uRaw,uOldC,uOldM; uniform vec2 uS; uniform float uQ,uMetal,uFluo,uPeel,uHasV,uBig,uAfter; uniform vec2 uSize; uniform vec4 uShift; uniform vec3 uInk[3]; uniform vec3 uCard; uniform vec4 uBlast,uCalm[8];
 vec3 c; vec4 m; void put(vec3 k,float a,float gl,float me,float fl,float th){ c=mix(c,k,a); m.xyz=mix(m.xyz,vec3(gl,me,fl),a); m.w=min(1.,m.w*(1.-.22*a)+a*th); }
 void mine(vec2 uv){ vec4 V=texture(uVC,uv),N=texture(uVM,uv); c=V.rgb+c*(1.-V.a); float f=clamp(N.b/max(N.a,.01),0.,1.); vec3 mm=vec3(N.g/max(N.a,.01),smoothstep(.75,.95,f),smoothstep(.25,.45,f)*(1.-smoothstep(.55,.75,f))); m.xyz=mix(m.xyz,mm,N.a); m.w=min(1.,m.w*(1.-N.a*.3)+N.r); }
 float seen(float t,float a,float n){ float g=a+n*t; return smoothstep(g,g+.012,uQ); }
@@ -28,7 +28,8 @@ void main(){ vec2 p=gl_FragCoord.xy/uS,uv=p/uSize; vec4 W=texture(uWall,uv),D=te
   float n=(g-.5); vec4 F0=texture(uFill,uv),F3=textureLod(uFill,uv,2.6+uBig),F5=textureLod(uFill,uv,5.4+uBig); vec2 z=vec2(D.r,D2.r)-.5; vec4 Fj=textureLod(uFill,uv+z*13./uSize,uBig+.4); if(F5.a>.004){ float s1=seen(min(A.z,1.),.33,.27); float a=smoothstep(.32,.68,mix(F0.a,F3.a,.42)+n*.42); vec3 k=mix(F0.rgb/max(F0.a,.02),Fj.rgb/max(Fj.a,.02),step(.5,Fj.a)*step(.5,F0.a)); if(F0.a<.05) k=F3.rgb/max(F3.a,.02); float thin=mo*smoothstep(.44,.62,D.g)*.55; float lum=dot(k,vec3(.3,.6,.1)),sat=max(k.r,max(k.g,k.b))-min(k.r,min(k.g,k.b)); float me=uMetal*smoothstep(.40,.55,lum)*(1.-smoothstep(.07,.15,sat)),fl=uFluo*smoothstep(.45,.75,sat);
    float o=(1.-a)*step(D2.r,F5.a*F5.a*.55); put(F5.rgb/max(F5.a,.02),o*s1*.72,.3,0.,fl*.6,.02); put(k,a*(1.-thin)*s1,.44,me,fl,.10+.05*D.b); }
   // rim, outline, light touches
-  vec3 L0=texture(uLine,uv).rgb,L3=textureLod(uLine,uv,2.2+uBig).rgb,L5=textureLod(uLine,uv,4.4+uBig).rgb; float s2=seen(min(B.x,1.),.56,.27),s3=seen(min(B.z,.55),.80,.20); vec3 e=smoothstep(.27,.62,mix(L0,L3,.36)+n*.30),v=vec3(1.)-e; vec3 fog=step(vec3(D2.r),L5*L5*.30+L5*.05)*v*.75; e*=1.-mo*.22*smoothstep(.45,.62,D.g);
+  vec2 card=uCard.z>0.? .5+(p-uCard.xy)/uCard.z : uv;
+  vec3 L0=texture(uLine,card).rgb,L3=textureLod(uLine,card,2.2+uBig).rgb,L5=textureLod(uLine,card,4.4+uBig).rgb; float s2=seen(min(B.x,1.),.56,.27),s3=seen(min(B.z,.55),.80,.20); vec3 e=smoothstep(.27,.62,mix(L0,L3,.36)+n*.30),v=vec3(1.)-e; vec3 fog=step(vec3(D2.r),L5*L5*.30+L5*.05)*v*.75; e*=1.-mo*.22*smoothstep(.45,.62,D.g);
   put(uInk[2],max(e.b,fog.b*.8)*s2,.40,0.,uFluo*.7,.10); put(uInk[0],max(e.r,fog.r)*s2,.58,0.,0.,.26*e.r); put(uInk[1],max(e.g,fog.g*.7)*s3,.62,0.,uFluo,.24*e.g);
   // where it has let go of the wall
   float lp=D.a+.045*mo-.5*still,ke=1.-smoothstep(uPeel,uPeel+.004,lp); float did=step(.004,abs(c.r-c0.r)+abs(c.g-c0.g)+abs(c.b-c0.b)+m.w-m0.w); c=mix(c0,c,ke); m=mix(m0,m,ke); m.w=min(1.,m.w+did*.34*smoothstep(uPeel-.018,uPeel-.003,lp)*ke); }

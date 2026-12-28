@@ -12,12 +12,17 @@ export const M = new T.Matrix4();
 export const N4 = new T.Matrix4();
 const Q = new T.Quaternion();
 export const E = new T.Euler();
-const ONE = V(1, 1, 1);
+// These vectors only feed matrix setters. The matrices copy all three values.
+const point = V(),
+  size = V(),
+  along = V(),
+  up = V(),
+  forward = V(0, 0, 1);
 export const put = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) =>
   N4.compose(
-    V(x, y, z),
+    point.set(x, y, z),
     Q.setFromEuler(E.set(rx, ry, rz)),
-    typeof s === 'number' ? ONE.clone().multiplyScalar(s) : V(...s),
+    typeof s === 'number' ? size.setScalar(s) : size.set(...s),
   );
 export const spring = (o, to, dt, k = 90, c = 9) => {
   const n = Math.max(1, Math.ceil(dt / 0.012));
@@ -55,6 +60,7 @@ export class Pop {
     this.Z0 = Z;
     Object.assign(w, w.stock());
     this.cut = w.cut;
+    this.paper = w.paper;
     this.flat = 1;
     this.group = new T.Group();
     this.steps = [];
@@ -65,7 +71,7 @@ export class Pop {
     this.angle = PI;
     this.shake = sp();
   }
-  mesh(g, mat = this.w.paper) {
+  mesh(g, mat = this.paper) {
     const m = new T.Mesh(g, mat);
     m.castShadow = m.receiveShadow = true;
     m.matrixAutoUpdate = false;
@@ -81,7 +87,7 @@ export class Pop {
     const a = x < 0 ? this.right + this.angle - PI : this.right,
       c = Math.cos(a),
       s = Math.sin(a);
-    return out.makeBasis(V(c, s, 0), V(-s, c, 0), V(0, 0, 1)).setPosition(x * c, x * s, z);
+    return out.makeBasis(along.set(c, s, 0), up.set(-s, c, 0), forward).setPosition(x * c, x * s, z);
   }
   v(at, al, art, be) {
     const [l, r] = Array.isArray(art) && !Array.isArray(art[0]) ? art : both(art),
@@ -163,14 +169,11 @@ export class Pop {
       );
       m.matrix.setPosition(x * Math.cos(this.right), x * Math.sin(this.right) + 0.012, 0);
       m.matrix.multiply(put(0, z - 2.35 + (this[key] + hint) * far, -0.075, 0, 0, 0, 1));
-      slit.matrix.copy(m.matrix).multiply(N4.makeTranslation(0, 0, 0));
+      const c = Math.cos(this.right),
+        s = Math.sin(this.right);
       slit.matrix
-        .makeBasis(
-          V(Math.cos(this.right), Math.sin(this.right), 0),
-          V(0, 0, 1),
-          V(Math.sin(this.right), -Math.cos(this.right), 0),
-        )
-        .setPosition(x * Math.cos(this.right), x * Math.sin(this.right) + 0.01, z);
+        .makeBasis(along.set(c, s, 0), forward, up.set(s, -c, 0))
+        .setPosition(x * c, x * s + 0.01, z);
     });
     this.handle(m, { kind: 'pull', key, axis: () => V(0, 0, 1), length: far, label });
     m.renderOrder = 1;

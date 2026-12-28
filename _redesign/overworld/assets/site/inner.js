@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the missing page: a piece of the map behind the title, and at the foot of the window
 // Fetch, who has come as far as the visitor has read. At the end he reaches Botch.
+import { whileVisible } from './visible.js';
 import { Px, hex, clamp } from './px/px.js';
 import { GRASS, EARTH, CREAM } from './px/land.js';
 import { nap, pup, zed } from './px/mini.js';
@@ -102,28 +103,26 @@ function size() {
   view.size(mast.clientWidth, mast.clientHeight, k);
   strip?.size(innerWidth, (BAR * k) / dpr, k);
 }
-let last = -FRAME;
-let place = -1;
-function frame(now) {
-  requestAnimationFrame(frame);
-  if (document.hidden) return;
-  if (strip && (scrollY !== place || now - last >= FRAME)) drawStrip(now / 1000);
-  place = scrollY;
-  if (now - last < FRAME) return;
-  last = now;
-  if (scrollY < mast.offsetHeight) drawMap(now / 1000);
-}
 function settle() {
-  drawMap(4.2);
+  drawMap(still ? 4.2 : performance.now() / 1000);
   if (strip) drawStrip(0);
 }
-size();
-addEventListener('resize', () => {
+function sizeAndPaint() {
   size();
-  if (still) settle();
-});
-document.documentElement.classList.add('lit');
-if (still) {
   settle();
-  addEventListener('scroll', () => strip && drawStrip(0), { passive: true });
-} else requestAnimationFrame(frame);
+}
+sizeAndPaint();
+addEventListener('resize', sizeAndPaint);
+document.documentElement.classList.add('lit');
+if (strip) {
+  addEventListener('scroll', () => drawStrip(still ? 0 : performance.now() / 1000), { passive: true });
+  // The little reader stays fixed along the foot. At the last line the dog has arrived.
+  if (!still)
+    whileVisible(
+      (now) => {
+        if (read() <= 0.985) drawStrip(now / 1000);
+      },
+      { interval: FRAME },
+    );
+}
+if (!still) whileVisible((now) => drawMap(now / 1000), { interval: FRAME, target: mast });

@@ -16,7 +16,11 @@ const GATE=0.5;
 
 const kept={};
 const once=(key,make)=>(kept[key]??=make());
-export const flank=(v)=>once(`side${v}`,()=>enamel(side(620,200,2048,v)));
+
+const length=Math.round(Math.min(1216,Math.max(864,Math.max(innerWidth,innerHeight))));
+export const flank=(v)=>once(`side${v}`,()=>enamel(side(620,200,length,v)));
+export const shared=()=>
+new Set([...wheel,...Object.values(kept),amberM,...bulbs,chromeM,dark,lampM,rubber,solidM]);
 
 
 class Build{
@@ -164,7 +168,7 @@ g.userData.wheels.push(q);
 function sides(b,v){
 const{w,h,W,top,chrome,tint}=b;
 const long=(y,s)=>at(can(0.03,0.03,LONG,10),s*(W+0.01),y,-LONG/2,Math.PI/2);
-const doors=once('door',()=>enamel(door(170,190,640)));
+const doors=once('door',()=>enamel(door(170,190,512)));
 for(const s of[-1,1]){
 b.add(plane(LONG,h),flank(v),s*(W+0.005),FLOOR+h/2,-LONG/2-0.02).rotation.y=
 (s*Math.PI)/2;

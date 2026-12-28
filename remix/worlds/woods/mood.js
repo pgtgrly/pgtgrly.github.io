@@ -3,7 +3,8 @@
 import{clamp,mix,smooth,rng,TAU}from'/remix/parts/kit/shape.js';
 import{frame}from'./see.js';
 import{COLS}from'./stuff.js';
-import{before}from'/remix/parts/words.js';
+import{before,tiles,speller}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
 import{puffAt}from'./plant.js';
 import{band,pin,calm,memo,SELF,DAY}from'./woods.js';
 import{tall,V}from'./stage.js';
@@ -29,6 +30,7 @@ dev:0,
 born:0,
 since:0,
 bang:null,
+drift:0,
 spelt:before.length,
 found:false,
 dyaw:0,
@@ -71,6 +73,11 @@ s:(tall?0.115:0.092)*few,
 return out;
 })();
 export const bang=()=>{
+if(apps.app!==speller||!tiles.length){
+S.drift=1;
+wake();
+return;
+}
 if(S.bang&&S.bang.t<7)return;
 S.bang={t:0,from:S.spelt};
 S.pop=1;
@@ -160,12 +167,23 @@ hand(q);
 }
 }
 }
+S.drift=Math.max(0,S.drift-dt*1.4);
 S.pop=Math.max(0,(S.pop||0)-dt*0.8);
 if(S.bang){
 S.bang.t+=dt;
 if(S.bang.t>14)S.bang=null;
 }
-if(i===2&&!S.bang&&!S.auto&&S.since>3.2&&!S.plain&&pin==null&&!calm){
+if(
+i===2&&
+apps.app===speller&&
+tiles.length&&
+!S.bang&&
+!S.auto&&
+S.since>3.2&&
+!S.plain&&
+pin==null&&
+!calm
+){
 S.auto=true;
 bang();
 }

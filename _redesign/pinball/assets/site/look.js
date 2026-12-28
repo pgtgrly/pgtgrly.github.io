@@ -7,7 +7,7 @@ import { lens } from './lens.js';
 import { LAMPS } from './shade.js';
 import { glass } from './glass.js';
 import { parts, rest, setParts } from './pose.js';
-import { prints } from './prints.js';
+import { prints, panel } from './prints.js';
 import { picture, surround, upload } from './stock.js';
 import { BALL_F, BALL_V, SEEN_F, SOLID_F, SOLID_V, WOOD_F, WOOD_V } from './stuff.js';
 import { BALL, bumpers } from './table.js';
@@ -39,6 +39,7 @@ const fresh = () => ({
   cityLit: [1, 1, 1, 0, 0, 0, 0, 0],
   drum: [5, 11, 14, 22, 26, 26], // which letter is up
   drumsLit: 1,
+  token: 0,
   glassLit: 1, // the lamps behind the painted glass
   disc: 0.5, // the lamps under the orange disc that the bomb stands on
   focusAt: 0, // for the signs: they are always sharp
@@ -58,7 +59,7 @@ const fresh = () => ({
 // cities: names for the ramps; apps: for the lantern; sides: how many it has
 export async function look(g, { fine = true, words = true, cities = [], apps = [], sides = 3 } = {}) {
   const { gl } = g;
-  const much = fine ? FINE : SMALL;
+  const much = fine && !g.basic ? FINE : SMALL;
   const solid = upload(gl, build(sides), true);
   const round = upload(gl, sphere(), false);
   const state = fresh();
@@ -86,6 +87,8 @@ export async function look(g, { fine = true, words = true, cities = [], apps = [
   const lamp = new Float32Array(LAMPS * 4);
   const lampTint = new Float32Array(LAMPS * 4);
   lamps.forEach((l, i) => lampTint.set([...TINT[l.tint], l.big], i * 4));
+  const hung = apps.slice(0, sides);
+  let spare;
   let main;
   let mirror;
 
@@ -135,8 +138,14 @@ export async function look(g, { fine = true, words = true, cities = [], apps = [
 
   return {
     state,
+    hang(app, slot) {
+      if (!app || hung[slot] === app) return;
+      hung[slot] = app;
+      spare = panel(gl, pictures.prints, slot, app, spare);
+    },
     size: { solid: solid.triangles, ball: round.triangles, lamps: strings.length },
     fit(w, h, samples = 4) {
+      if (main?.w === w && main.h === h) return;
       main?.drop();
       mirror?.drop();
       main = g.target(w, h, { samples, depth: true });

@@ -21,6 +21,7 @@ this.y=c.z*live.U;
 this.w=c.w*live.U;
 this.h=c.h*live.U;
 this.S=live.W/this.w;
+for(const job of this.jobs)if(!job.over)job.drop?.();
 this.jobs=[];
 this.seen=false;
 }
@@ -40,7 +41,7 @@ return job;
 }
 
 drop(kind){
-for(const j of this.jobs)if(j.kind===kind)j.drop();
+for(const j of this.jobs)if(j.kind===kind&&!j.over)j.drop?.();
 this.jobs=this.jobs.filter((j)=>j.kind!==kind);
 }
 run(dt,all){

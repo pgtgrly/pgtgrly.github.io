@@ -11,6 +11,7 @@ look: {"name": "kingdom", "first_ink": "#fff", "title": "Island kingdom", "says"
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/kingdom/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -19,7 +20,7 @@ look: {"name": "kingdom", "first_ink": "#fff", "title": "Island kingdom", "says"
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
 {% include remix/exits.html %}
-<canvas class="realm" data-realm="tour" aria-hidden="true"></canvas>
+<canvas data-gl="smooth" class="realm" data-realm="tour" aria-hidden="true"></canvas>
 <nav class="top" data-cloud aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop hero" data-stop="city">
   <h1 class="name">{{ t.name }}</h1>
@@ -31,7 +32,7 @@ look: {"name": "kingdom", "first_ink": "#fff", "title": "Island kingdom", "says"
       {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
-      <p class="go moves"><button type="button" data-light data-featured>Light the bomb</button></p></div>
+      <p class="go moves"><button type="button" data-light>Light the bomb</button></p></div>
   </section>
   <section class="stop" data-stop="harbour" aria-labelledby="h-harbour">
     <div class="copy right" data-cloud><h2 id="h-harbour" class="vh">Talks</h2><p class="lede">{{ site.data.site.job }}</p><p>{{ site.data.site.talking }}</p>

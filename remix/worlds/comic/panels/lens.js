@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{printed}from'../story.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{at,can,ring,V}from'/remix/parts/kit/geo.js';
 import{smooth}from'/remix/parts/kit/shape.js';
@@ -41,7 +42,7 @@ c.position.set(0,1.25,d);
 c.lookAt(0.16,1.3,0);
 };
 v.tap=(r,S)=>{
-S.sound('fuse');
+S.sound(printed()?'pop':'fuse');
 v.go=1;
 return true;
 };
@@ -64,7 +65,8 @@ a=glass.position;
 beam.position.copy(a).add(e).multiplyScalar(0.5);
 beam.scale.set(1,a.distanceTo(e),1);
 beam.quaternion.setFromUnitVectors(V(0,1,0),a.clone().sub(e).normalize());
-beam.visible=fs.visible=!out;
+beam.visible=!!printed()||!out;
+fs.visible=!printed()&&!out;
 fs.position.set(0.52,0.5,0.75);
 fs.rotation.z=0.3+0.05*Math.sin(t*13);
 fs.scale.setScalar(1+0.08*Math.sin(t*17));

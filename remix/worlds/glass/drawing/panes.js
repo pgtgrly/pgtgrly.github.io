@@ -71,27 +71,30 @@ const winner=(votes)=>[...votes].reduce((a,b)=>(b[1]>a[1]?b:a))[0];
 
 
 function spread(ids,lab,info,[x0,y0,rw,rh],w,reach){
-const row=(y)=>(y0+y)*w+x0;
-const run=(n,at,far)=>{
+
+
+const palette=[];
+for(const[label,f]of info)palette[label]=f.id??0;
+const run=(at,n,step,far)=>{
 let last=0,
 d=99;
-for(let j=0;j<n;j++){
-const i=at(j);
+for(let j=0,i=at;j<n;j++,i+=step){
 if(ids[i]){
 last=ids[i];
 d=0;
 }else if(++d<far&&last)ids[i]=last;
 }
 };
-for(let y=0;y<rh;y++)
-for(let x=0;x<rw;x++)ids[row(y)+x]=info.get(lab[y*rw+x])?.id??0;
+const start=y0*w+x0;
 for(let y=0;y<rh;y++){
-run(rw,(x)=>row(y)+x,reach);
-run(rw,(x)=>row(y)+rw-1-x,reach*0.5);
+const row=start+y*w;
+for(let x=0;x<rw;x++)ids[row+x]=palette[lab[y*rw+x]]??0;
+run(row,rw,1,reach);
+run(row+rw-1,rw,-1,reach*0.5);
 }
 for(let x=0;x<rw;x++){
-run(rh,(y)=>row(y)+x,reach);
-run(rh,(y)=>row(rh-1-y)+x,reach);
+run(start+x,rh,w,reach);
+run(start+(rh-1)*w+x,rh,-w,reach);
 }
 }
 
@@ -101,7 +104,8 @@ const{w,h,k,plan:p}=car,
 rect=region(car,o),
 [x0,y0,rw,rh]=rect,
 art=car.A.getImageData(...rect).data,
-tint=car.C.getImageData(...rect).data,
+[left,top]=car.tracing??[0,0],
+tint=car.C.getImageData(x0-left,y0-top,rw,rh).data,
 lab=patches(art,tint,rw,rh),
 info=survey(lab,tint,rw,rh),
 made=[];
@@ -129,6 +133,7 @@ car.panes.push(pane);
 made.push(pane);
 }
 spread(car.ids,lab,info,rect,w,Math.ceil(k*0.035));
+if(!o)car.keepTint(p.scene?region(car,p.scene):[0,0,0,0]);
 return{made,rect};
 }
 

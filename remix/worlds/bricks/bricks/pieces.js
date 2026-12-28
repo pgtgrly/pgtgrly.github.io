@@ -86,12 +86,23 @@ export const qy=(a)=>[0,Math.sin(a/2),0,Math.cos(a/2)];
 
 export const FRONT=[HALF,0,0,HALF];
 export const SIDE=[0,0,HALF,HALF];
-export const mulq=(a,b)=>[
-a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],
-a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],
-a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],
-a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2],
-];
+
+
+export function mulq(a,b,out=[0,0,0,1]){
+const x=a[0],
+y=a[1],
+z=a[2],
+w=a[3],
+X=b[0],
+Y=b[1],
+Z=b[2],
+W=b[3];
+out[0]=w*X+x*W+y*Z-z*Y;
+out[1]=w*Y-x*Z+y*W+z*X;
+out[2]=w*Z+x*Y-y*X+z*W;
+out[3]=w*W-x*X-y*Y-z*Z;
+return out;
+}
 
 
 export class Build{

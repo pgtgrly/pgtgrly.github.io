@@ -11,7 +11,7 @@ import { robot, fetch, frozen } from './kit/mascot.js';
 import { WHEN } from './time.js';
 import { plots } from './plots.js';
 import { font, loaded } from './faces.js';
-import words, { tiles } from './words.js';
+import words, { tiles } from './speller.js';
 await loaded;
 // foam: torn lace, thick where there is a lot of it and threads where there is little
 const LACE =
@@ -50,7 +50,7 @@ export function build(w, time) {
     S = w.scene,
     out = {};
   const soil = look.tile({
-    size: 1024,
+    size: w.phone ? 512 : 1024,
     bump: 1.1,
     height: `h=.012*tf(p,6.)+.004*tn(p*90.,90.);grains(p,46.,.5,.36,.25,h,id);vec3 c=cells(p,9.);id.x=smoothstep(.0,.05,c.x);id.y=tf(p,4.);`,
     colour: `c=vec3(.62+.5*id.y)*(.86+.2*id.z);rough=.92;`,
@@ -510,9 +510,10 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
   });
 
   /* a time bomb */
+  out.claim = uni.uClaim = { value: 0 };
   const upTo = (e) => ({
-      vhead: WHEN,
-      vert: `vec3 ip=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;float ia=when(ip.xz).r;float s=${e};transformed*=max(s,.0001);`,
+      vhead: WHEN + '\nuniform float uClaim;',
+      vert: `vec3 ip=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;float ia=when(ip.xz).r;float s=mix(${e},1.,uClaim);transformed*=max(s,.0001);`,
       uniforms: uni,
     }),
     dress = (m, e) => {
@@ -555,8 +556,9 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
         x.textAlign = 'center';
         x.fillText(ch, w_ / 2, 192);
       });
-  out.blocks = tiles.map(({ letter, i, late }) => {
-    const e = late ? 'smoothstep(3.08,3.34,ia)*smoothstep(4.9,4.6,ia)' : 'smoothstep(1.7,2.1,ia)',
+  out.apart = apart;
+  out.blocks = tiles.map(({ letter, i }) => {
+    const e = 'smoothstep(1.7,2.1,ia)',
       q = upTo(e),
       g = box(4.4, 4.4, 4.4, 0.4, 3),
       A = g.attributes;
@@ -589,6 +591,7 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
     m.customProgramCacheKey = () => 'block' + e;
     const o = dress(mesh(g, m), e);
     o.position.set(SPOT.blocks[0] + (i - (tiles.length - 1) / 2) * apart, (2.2 * apart) / 5, SPOT.blocks[1]);
+    o.userData.anchor = o.position.x;
     o.scale.setScalar(apart / 5);
     o.rotation.y = [0.1, -0.07, 0.05, -0.1, 0.08][i % 5];
     S.add(o);
@@ -596,12 +599,24 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
   });
   /* the studio's two, up on the blocks for the view, or on the square when there are none */
   const e = 'smoothstep(1.7,2.1,ia)';
+  // Small ferries with striped bows take the pair out to see the lights.
+  const ferry = join([
+    paint(box(4.38, 0.48, 3.2), '#24355b', 0.24, 0.21),
+    paint(at(box(4.48, 0.095, 3.29), 0, 0.115, 0), '#fcc358', 0.13, 0.28, 1.85),
+    paint(at(box(4.15, 0.15, 2.95), 0, 0.305, 0), '#ab6036', 0.4, 0.1),
+    ...[-1, 1].map((s) => paint(at(box(0.14, 0.33, 0.14), s * 2.01, 0.455, 1.39), '#fcf9c7', 0.12, 0.1, 2.3)),
+  ]);
+  const enamel = painted({ ...upTo(e), key: 'ferry' });
+  out.crew = [];
   [
     [robot({ mug: false }).pose('wave', { snap: true }), 1, 2.2, 0.3],
     [fetch().look(0.5, 0.2).pose('sit', { snap: true }), 0, 2.6, 0.7],
   ].forEach(([who, block, size, turn]) => {
     const on = out.blocks[block],
-      m = dress(mesh(frozen(who), painted({ ...upTo(e), key: 'crew' })), e);
+      m = dress(
+        mesh(frozen(who), painted({ ...upTo(e), key: 'crew', frag: 'glowC+=diffuseColor.rgb*.50;' })),
+        e,
+      );
     m.scale.setScalar((size * apart) / 5);
     m.position.set(
       on ? on.position.x : SPOT.blocks[0] - 2 + block * 4,
@@ -609,7 +624,11 @@ float fo=lace(W.xz*.62,uT,t4.g)*(.6+.4*t4.g);glow+=vec3(1.,.95,.85)*fo*mix(.3,1.
       SPOT.blocks[1],
     );
     m.rotation.y = turn;
-    S.add(m);
+    const raft = dress(mesh(ferry, enamel), e);
+    raft.position.set(SPOT.blocks[0] + (block ? 5.3 : -5.3), 1.7, SPOT.blocks[1]);
+    raft.rotation.y = turn * 0.68;
+    out.crew.push({ m, high: m.position.clone(), size: m.scale.x, block, raft });
+    S.add(m, raft);
   });
   return out;
 }

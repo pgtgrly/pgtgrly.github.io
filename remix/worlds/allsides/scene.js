@@ -2,7 +2,9 @@
 import{prepared}from'/remix/parts/linking.js';
 
 import{bookmark}from'/remix/parts/reader.js';
-import{after,before}from'/remix/parts/words.js';
+import{spelling}from'/remix/parts/words.js';
+import{apps}from'/remix/parts/apps.js';
+import{mobile}from'./room/mobile.js';
 import{nameLines}from'/remix/parts/kit/strokes.js';
 import{clamp,mix,smooth,rng,open,Sheet,Shade,cover,vec,mul,lens,look}from'./room/gl.js';
 import*as G from'./room/gl.js';
@@ -132,7 +134,7 @@ fit(
 slim
 ?[
 {e:[0,15.4,17.6],a:[0,14.6,-21],f:59,o:[0,0.27]},
-{e:[-3.0,15.8,8.6],a:[-20.4,9.2,3.0],f:60,o:[0,0.42]},
+{e:[-3.0,15.8,8.6],a:[-20.4,9.2,3.0],f:60,o:[0,H<730?0.56:0.42]},
 {e:[-1,12.6,0.5],a:[16.6,9.4,-2],f:50,o:[0,0.34]},
 {e:[7,15.6,3],a:[9.2,9.0,21.5],f:46,o:[0,0.34]},
 {e:[8,14,9],a:[26.8,9.6,14.8],f:53,o:[0,0.46]},
@@ -202,6 +204,12 @@ shades=SUN.map(()=>null),
 shadeN=soft||phone?1024:2048,
 cardShade=new Shade(soft?1024:2048),
 meshes=[];
+const paperBuffers=[];
+const buffer=()=>{
+const b=gl.createBuffer();
+paperBuffers.push(b);
+return b;
+};
 let state=null,
 stateT=null,
 vao=null,
@@ -384,13 +392,15 @@ put(a[0]-n[0],a[1]-n[1],0,0,0,6),
 I.push(v[0],v[1],v[2],v[0],v[2],v[3]);
 }
 if(vao){
+for(const b of paperBuffers)gl.deleteBuffer(b);
+paperBuffers.length=0;
 gl.deleteVertexArray(vao);
 gl.deleteVertexArray(maskVao);
 gl.deleteTexture(stateT);
 }
 vao=gl.createVertexArray();
 gl.bindVertexArray(vao);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bindBuffer(gl.ARRAY_BUFFER,buffer());
 const f=new Float32Array(V);
 for(let i=0;i<f.length;i+=8){
 f[i+2]/=deal.aw;
@@ -405,12 +415,12 @@ gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);
 gl.enableVertexAttribArray(i);
 gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,o);
 });
-gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffer());
 gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),gl.STATIC_DRAW);
 idxN=I.length;
 maskVao=gl.createVertexArray();
 gl.bindVertexArray(maskVao);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bindBuffer(gl.ARRAY_BUFFER,buffer());
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(F),gl.STATIC_DRAW);
 gl.enableVertexAttribArray(0);
 gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -438,6 +448,7 @@ return[...v.e,...vec.norm([0,1,2].map((k)=>Z[k]+X[k]*x+Y[k]*y))];
 });
 });
 let onWhole=null,
+park=0,
 hands=[],
 list=null,
 left=[],
@@ -446,6 +457,18 @@ const have=new Set(),
 ORDER=inner
 ?{index:[4,-1,2,5],post:[0,-1,1,2],lost:[5,-1,4,3]}[kind]
 :[...new Set([Math.max(0,Math.round(pos)),-1,0,1,2,3,4,5])];
+
+
+const letterApp=apps.list.find((app)=>spelling(app).after);
+const{before,after}=spelling(letterApp);
+function rest(){
+if(!list||Object.values(owed).some(Boolean))return;
+clearTimeout(park);
+park=setTimeout(()=>{
+for(const w of hands)w.terminate();
+hands=[];
+},800);
+}
 function heard(w,d){
 if(d.aims){
 if(d.key===key){
@@ -472,7 +495,8 @@ h.name,
 );
 });
 });
-busy=true;
+redraw();
+rest();
 }
 return;
 }
@@ -486,28 +510,46 @@ left=list
 for(const i of left)owed[list[i][0]]=(owed[list[i][0]]||0)+1;
 }
 }else{
-meshes.push(new Mesh(d.one));
+const mesh=new Mesh(d.one);
+meshes.push(mesh);
+if(mesh.stop===1){
+if(mesh.name==='tile')tiles.push(mesh);
+else if(mesh.name==='crew')crew.push(mesh);
+else if(mesh.name==='bomb')charge=mesh;
+}
 const s=list[d.i][0];
 if(!--owed[s]){
 have.add(s);
 if(have.has(-1)&&have.has(Math.round(pos)))root.classList.add('shown');
 for(const o of shades)if(o)o.old=99;
 for(const c of C)c.age+=50;
-busy=true;
+if(s===1){
+tiles.sort((a,b)=>b.mid[2]-a.mid[2]);
+props();
+}
+redraw();
 if(Object.values(owed).every((n)=>!n)){
+rest();
 onWhole?.();
+onWhole=null;
 }
 }
 }
 if(left.length)w.postMessage({i:left.shift()});
-else if(hands.length>1&&w!==hands[0])w.terminate();
+else if(w!==hands[0]){
+w.terminate();
+hands=hands.filter((worker)=>worker!==w);
+}
 }
 function hire(){
-const n=clamp((navigator.hardwareConcurrency||2)-1,1,3);
+const n=list?1:clamp((navigator.hardwareConcurrency||2)-1,1,3);
 for(let i=0;i<n;i++){
 const w=new Worker('/remix/worlds/allsides/room/grow.js',{type:'module'});
 w.onerror=(e)=>{
 console.warn(e.message);
+for(const worker of hands)worker.terminate();
+hands=[];
+active=false;
 root.classList.remove('deep','lit');
 };
 w.onmessage=({data})=>heard(w,data);
@@ -516,6 +558,7 @@ hands.push(w);
 }
 }
 function aimAll(){
+clearTimeout(park);
 key++;
 const R=rays();
 C.forEach((c,i)=>{
@@ -726,11 +769,40 @@ bomb.fuse=true;
 bomb.burn=0;
 }
 };
-const by=(n)=>meshes.filter((m)=>m.name===n);
+const tiles=[],
+crew=[];
+let changed=false,
+charge=null,
+sculpture=null,
+selected=null,
+wind=-100,
+shift=0;
+function display(app){
+selected=app;
+later=false;
+shift=0;
+wind=t;
+Object.assign(bomb,{fuse:false,t:-1,burn:0});
+changed=true;
+const button=$('[data-light]');
+if(button)button.textContent=app&&app!==letterApp?'Turn the sculpture':'Light the fuse';
+for(const c of C){
+c.fly=null;
+if(c.want===1)c.age+=80;
+}
+if(shades[1])shades[1].old=99;
+redraw();
+}
 function props(){
-const B=by('bomb')[0],
-F=by('crew'),
-T=by('tile'),
+if(changed){
+changed=false;
+if(sculpture)meshes.splice(meshes.indexOf(sculpture),1);
+sculpture=selected&&selected!==letterApp?mobile(selected,narrow0):null;
+if(sculpture)meshes.push(sculpture);
+}
+const B=charge,
+F=crew,
+T=tiles,
 b=bomb.t;
 if(B){
 const s=b>=0?smooth(6.4,7.4,b):1;
@@ -765,12 +837,29 @@ m.loose=m.do.some((v,i)=>Math.abs(v-d[i])>0.02);
 };
 if(B){
 at(B,[1,B.do[1],0,0]);
-B.away=B.do[0]<0.01;
+B.away=selected!==letterApp||!selected||B.do[0]<0.01;
+}
+if(sculpture){
+const age=Math.max(0,t-wind),
+k=still?0:Math.exp(-age*2.4);
+const angle=1.26+shift+(still?0:0.12*Math.sin(t*1.7)-k*2.14);
+const M=sculpture.M,
+s=Math.sin(angle),
+c=Math.cos(angle);
+M[0]=c;
+M[2]=-s;
+M[4]=-0.1*s;
+M[5]=0.995;
+M[6]=-0.1*c;
+M[8]=s*0.995;
+M[9]=0.1;
+M[10]=c*0.995;
+sculpture.do[0]=0.33*k*Math.abs(Math.sin(age*7));
 }
 for(const m of F)at(m,[0,0,0,0]);
 for(const m of T){
 at(m,[0,0,1,0]);
-m.away=m.do[2]<0.01;
+m.away=selected!==letterApp||!selected||m.do[2]<0.01;
 }
 }
 let later=false;
@@ -854,6 +943,12 @@ c.want=stop;
 c.wantBehind=pk>0.5&&!plain;
 c.isPlain=plain;
 c.openNow=c.open*(plain?0.5:1);
+if(stop===1&&!plain){
+const dx=c.c[0]-(slim?0.52:0.68)*W,
+dy=c.c[1]-(slim?0.26:0.49)*H;
+
+c.openNow*=mix(0.07,1,smooth(0.43,0.87,(Math.hypot(dx,dy)-c.r*0.5)/(slim?W:H)));
+}
 c.turn=turn+(pk<0.5?pk:pk-1)*Math.PI;
 if(!plain&&c.has!==stop){
 c.blank=Math.min(1,(c.blank??1)+0);
@@ -1029,6 +1124,7 @@ pos=pinned?to:still?Math.round(to):mix(pos,to,1-Math.exp(-real*10));
 if(Math.abs(pos-to)<4e-4)pos=to;
 }
 if(!still||step.force)move(dt);
+else props();
 for(const c of C)
 if((c.reveal??0)<1&&c.has>=0)c.reveal=Math.min(1,(c.reveal??0)+dt*1.5);
 }
@@ -1057,6 +1153,7 @@ rects[only]=[
 tops=stops.map((s)=>s.offsetTop).concat(root.scrollHeight);
 K=Math.min(devicePixelRatio||1,phone?2:1.75);
 if(K<1.25&&!soft)K=1.4;
+K=Math.min(K,Math.sqrt(3000000/Math.max(1,W*H)));
 deal();
 size();
 }
@@ -1069,13 +1166,14 @@ if(canvas.width!==w||canvas.height!==h){
 canvas.width=w;
 canvas.height=h;
 }
-view.size(w,h,soft&&!pinned&&!still?0:Math.min(G.most,4));
+view.size(w,h,soft&&!pinned?0:Math.min(G.most,4));
 flat.size(w,h);
 {
 const w0=atlas.w,
 h0=atlas.h,
 o=atlas.t;
-atlas.size(Math.min(big,deal.aw*K*ares),Math.min(big,deal.ah*K*ares));
+const scale=Math.min(K*ares,Math.sqrt(5000000/(deal.aw*deal.ah)),big/deal.aw,big/deal.ah);
+atlas.size(deal.aw*scale,deal.ah*scale);
 if(atlas.t!==o||atlas.w!==w0||atlas.h!==h0||size.cut!==C){
 size.cut=C;
 gl.bindFramebuffer(gl.FRAMEBUFFER,atlas.f);
@@ -1091,12 +1189,28 @@ small2.size(w/4,h/4);
 }
 let seen=true,
 drew=0;
-function tick(n){
-requestAnimationFrame(tick);
-if(document.hidden||!seen){
-last=n;
-return;
+let nextFrame=0,
+active=false;
+function wake(){
+if(active&&seen&&!document.hidden&&!nextFrame&&!pinned)nextFrame=requestAnimationFrame(tick);
 }
+function redraw(){
+busy=true;
+wake();
+}
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden){
+cancelAnimationFrame(nextFrame);
+nextFrame=0;
+}else{
+last=performance.now();
+redraw();
+}
+});
+function tick(n){
+nextFrame=0;
+if(document.hidden||!seen)return;
+if(!still)wake();
 const gone=Math.max(0,n-last);
 last=n;
 if(still){
@@ -1145,13 +1259,14 @@ scrollTo({
 top:i?tops[i]-H*0.5+(tops[i+1]-tops[i])*0.5:0,
 behavior:smoothly?'smooth':'instant',
 });
-res=soft?(pinned||still?+(q.get('res')||1):0.6):1;
+res=soft?(pinned?+(q.get('res')||1):still?0.86:0.6):1;
 ares=res;
 if(soft)budget=14;
 if(inner){
 pos=to=only;
 new IntersectionObserver((e)=>{
 seen=e.at(-1).isIntersecting;
+if(seen)redraw();
 }).observe(canvas);
 }
 lay();
@@ -1160,7 +1275,7 @@ const again=()=>{
 clearTimeout(hold);
 hold=setTimeout(()=>{
 lay();
-busy=true;
+redraw();
 },120);
 };
 addEventListener('resize',()=>{
@@ -1175,7 +1290,7 @@ again();
 addEventListener(
 'scroll',
 ()=>{
-busy=true;
+if(!inner)redraw();
 },
 {passive:true},
 );
@@ -1216,11 +1331,20 @@ me.seen=1.25;
 turn(me.x,me.y);
 });
 if(!inner){
+display(apps.app);
+apps.on(({app})=>display(app));
 $('[data-light]')?.addEventListener('click',()=>{
+if(selected&&selected!==letterApp){
+wind=t;
+shift=shift>0?-0.48:0.64;
+if(shades[1])shades[1].old=99;
+redraw();
+return;
+}
 if(still){
 later=!later;
 props();
-busy=true;
+redraw();
 }else light();
 });
 const eyeB=$('[data-agree]'),
@@ -1231,7 +1355,7 @@ eyeB.textContent=says[+wide];
 eyeB.setAttribute('aria-pressed',wide);
 if(still){
 for(const c of C)c.open=wide?0:1;
-busy=true;
+redraw();
 }
 };
 for(const a of $$('main a[href^="#"]'))
@@ -1307,7 +1431,8 @@ step.force=0;
 draw(true);
 ready();
 last=performance.now();
-requestAnimationFrame(tick);
+busy=false;
+active=true;
 }else{
 world.run(+(q.get('warm')||40));
 ready();
@@ -1317,8 +1442,6 @@ else{
 last=performance.now();
 draw();
 root.classList.add('lit');
-requestAnimationFrame((n)=>{
-last=n;
-tick(n);
-});
+active=true;
+wake();
 }

@@ -93,7 +93,14 @@ void main() {
   if (kind == 11.) { // a picture laid in scales, one colour to a scale, row over row
     vec2 g = vec2(92., 124.), q = vMore * g; q.x += .5 * mod(floor(q.y), 2.); vec2 cell = floor(q), f = fract(q) - vec2(.5, 0.); vec4 one = texture(uCoat, (cell + vec2(.5 - .5 * mod(cell.y, 2.), .5)) / g); float own = grain(cell * vec2(.137, .211));
     dye = mix(dye * (.88 + .22 * own), uMark, one.r * (.8 + .2 * own)); dye = mix(dye, uGold, one.g); cut = cut * (1. - one.g) + one.r * .3; float px = fwidth(q.y); cut += .3 * smoothstep(.8, 1., f.y + abs(f.x) * .5) * smoothstep(.3, .1, px); }
-  if (kind == 13.) { float d = texture(uCoat, vMore).r, px = max(fwidth(d), .02); hard = smoothstep(.5 - px, .5 + px, d); cut *= 1. - hard; cut -= 1.7 * smoothstep(.03, .3, textureLod(uCoat, vMore, 3.4).r); } // no shading close to the letter, or an E would be read as an F
+  if (kind == 13.) {
+    if (uCoatWay.w > .5) {
+      float ring = length((vMore - vec2(.5,.515)) * vec2(1.,.89));
+      float wash = .22 + .78 * smoothstep(.25, .46, ring + .017 * wob);
+      dye = mix(dye,uMark,wash * .86);
+      cut += (1. - smoothstep(.003,.012,abs(ring-.374))) * .66;
+    }
+    float d = texture(uCoat, vMore).r, px = max(fwidth(d), .02); hard = smoothstep(.5 - px, .5 + px, d); cut *= 1. - hard; cut -= 1.7 * smoothstep(.03, .3, textureLod(uCoat, vMore, 3.4).r); } // no shading close to the letter, or an E would be read as an F
   float glow = uGlow.z * exp(-pow((vMore.y - uGlow.x) / uGlow.y, 2.)); lum += glow * .8; cut *= 1. - glow; dye = mix(dye, uGold, clamp(glow, 0., 1.) * .85);
   float c = clamp(1.02 - lum * tone, 0., 1.) + cut * .55; c = clamp(c, 0., .96); c = mix(c, c * c * (3. - 2. * c), .5);
   float p1 = (s.x * vRun.x + s.y * vRun.y) / open + wob * .9, p2 = (s.x * vRun.z + s.y * vRun.w) / open - wob * .7;

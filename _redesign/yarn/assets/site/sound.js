@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Soft sounds, all made here: wool, wood, a purr. Nothing plays until the button is pressed.
+import { output } from './sound/page.js';
 export function sounds() {
   let ac = null,
     out = null,
@@ -7,7 +8,7 @@ export function sounds() {
     purrG = null;
   const go = () => {
       if (ac) return;
-      ac = new (window.AudioContext || window.webkitAudioContext)();
+      ac = output();
       out = ac.createDynamicsCompressor();
       const g = ac.createGain();
       g.gain.value = 0.8;

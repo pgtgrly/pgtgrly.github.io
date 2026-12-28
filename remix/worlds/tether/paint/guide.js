@@ -37,8 +37,7 @@ Math.round(a*255)
 .padStart(2,'0');
 
 
-export const sheet=([x0,y0,x1,y1],scale)=>{
-const c=document.createElement('canvas');
+export const sheet=([x0,y0,x1,y1],scale,c=document.createElement('canvas'))=>{
 c.width=Math.ceil((x1-x0)*scale);
 c.height=Math.ceil((y1-y0)*scale);
 const g=c.getContext('2d');

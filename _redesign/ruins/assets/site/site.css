@@ -186,7 +186,7 @@ html:not(.js) .world {
   cursor: pointer;
 }
 .sign a:hover,
-.sign button:hover {
+.sign button:where(:not(.apps-nav > *)):hover {
   color: #fff1cf;
 }
 .sign p > :is(a, button) {
@@ -199,7 +199,7 @@ html:not(.js) .world {
   pointer-events: auto;
 }
 /* put away: the arrows between the apps let a press through as well */
-.lit .stop:not(.on) .apps-nav button {
+.lit .stop:not(.on) :is(.apps-nav, .apps-nav button) {
   pointer-events: none;
 }
 @media (max-width: 560px) {
@@ -496,4 +496,19 @@ html:not(.lit) .front .top {
   .lit .sign .ways a {
     margin-right: 0;
   }
+}
+/* The picture beside its title on the plain page. */
+.app h3 .chased-gold {
+  display: none;
+}
+html:not(.js) .app h3:has(.chased-gold) {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+}
+html:not(.js) .app h3 .chased-gold {
+  display: block;
+  flex: none;
+  width: 1.76em;
+  height: 1.76em;
 }

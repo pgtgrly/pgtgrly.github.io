@@ -32,8 +32,23 @@ void main(){ vec2 q = vP - uAt.xy; float w = uAt.z * .5, px = 1.2 / uCam.z; vec3
 const ROLL=`in vec2 vP; out vec4 oC; ${LIB}${SUN} uniform vec4 uAt; uniform float uRoll; void main(){ vec2 q = vP - uAt.xy, hw = uAt.zw * .5; float px = 1. / uCam.z, X = q.x + uRoll; float curl = smoothstep(.30, .0, hw.x - abs(q.x)); vec3 c = vec3(.965, .945, .885) * (.97 + .05 * ns(vP * vec2(9., 60.))); float ln = abs(fract(q.y / .125 + .5) - .5) * .125; c = mix(c, vec3(.58, .72, .86), smoothstep(px * 1.2, 0., ln) * .55); float m = abs(fract(X * 2. + .5) - .5) * .5; c = mix(c, vec3(.92, .60, .56), smoothstep(px * 1.2, 0., m) * .5); float s = sun(vP); c *= mix(vec3(.74, .79, .86), vec3(1.13, 1.06, .93), s); c *= 1. - .45 * curl * curl; float e = min(hw.x - abs(q.x), hw.y - abs(q.y)); oC = vec4(c, 1.) * smoothstep(0., px, e); }`;
 const FIELD=`const int N = 44, MU = 12; uniform int uN, uM; uniform vec4 uS[N], uF[MU]; uniform vec2 uFk[MU]; uniform float uR;
 uniform float uG[N];
+uniform bool uMould;
+// Distance to the skin of a filled shape. Alternating crossings keep the holes clear.
+vec3 jellySkin(vec2 p){
+  float best=1e9,sign_=1.;
+  vec2 g=vec2(0.);
+  for(int i=0;i<uN;i++){
+    vec2 a=uS[i].xy-p,b=uS[i].zw-p,ab=b-a;
+    vec2 o=a-ab*clamp(dot(a,ab)/max(dot(ab,ab),1.e-8),-1.,0.);
+    float d=dot(o,o);
+    if(d<best){ best=d; g=-o; }
+    if((a.y>0.)!=(b.y>0.) && a.x*ab.y*ab.y>a.y*ab.x*ab.y)sign_=-sign_;
+  }
+  float d=sqrt(best);
+  return vec3(uR+sign_*d-.023,sign_*g/max(1e-5,d));
+}
 // the nearest point of each stroke counts once, and strokes melt into each other where they meet
-vec3 field(vec2 p, float k){ float s = 0., best = 1e9, run = uG[0]; vec2 g = vec2(0.), bg = vec2(0.); for (int i = 0; i <= uN; i++) { if (i == uN || uG[i] != run) { float d = sqrt(best), w = exp(-d / k); s += w; g += w * bg / max(d, 1e-4); if (i == uN) break; best = 1e9; run = uG[i]; } vec2 a = uS[i].xy, b = uS[i].zw - a, e = p - a; e -= b * clamp(dot(e, b) / max(dot(b, b), 1e-6), 0., 1.); float d = dot(e, e); if (d < best) { best = d; bg = e; } } return vec3(-k * log(max(s, 1e-30)), g / max(s, 1e-30)); }`;
+vec3 field(vec2 p, float k){ if(uMould)return jellySkin(p); float s = 0., best = 1e9, run = uG[0]; vec2 g = vec2(0.), bg = vec2(0.); for (int i = 0; i <= uN; i++) { if (i == uN || uG[i] != run) { float d = sqrt(best), w = exp(-d / k); s += w; g += w * bg / max(d, 1e-4); if (i == uN) break; best = 1e9; run = uG[i]; } vec2 a = uS[i].xy, b = uS[i].zw - a, e = p - a; e -= b * clamp(dot(e, b) / max(dot(b, b), 1e-6), 0., 1.); float d = dot(e, e); if (d < best) { best = d; bg = e; } } return vec3(-k * log(max(s, 1e-30)), g / max(s, 1e-30)); }`;
 const SHADE=()=>
 `in vec2 vP; out vec4 oC; ${FIELD}${DISC} uniform vec3 uTint; uniform float uSoft; uniform vec2 uOff; void main(){ float d = field(vP - uOff, .04).x; if (uHub.w > .5) { vec2 e; d = min(d, uR + (disc(vP - uOff, e) - 1.) * .6); } float k = smoothstep(uR + uSoft, uR - uSoft, d), core = smoothstep(uR * .8, 0., d); vec3 m = mix(vec3(1.), mix(vec3(.50, .52, .58), uTint * .55 + .42, .72) + core * uTint * .16, k); oC = vec4(m, 1.); }`;
 
@@ -278,6 +293,7 @@ uG:R,
 uF:F,
 uFk:K,
 uR:o.r||0.115,
+uMould:p.mould?1:0,
 uHub:hub,
 uDisc:D,
 },

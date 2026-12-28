@@ -6,12 +6,11 @@ import { Tube } from './tube.js';
 
 state.pin = q.has('u') ? +q.get('u') : null;
 if (still || state.pin != null) canvas.style.transition = 'none';
-const probe = document.createElement('canvas').getContext('webgl2');
+const probe = canvas.getContext('webgl2');
 const info = probe.getExtension('WEBGL_debug_renderer_info');
 const soft = /swiftshader|llvmpipe|software|basic render/i.test(
   probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER),
 );
-probe.getExtension('WEBGL_lose_context')?.loseContext();
 export const phone = Math.min(innerWidth, innerHeight) < 560;
 const live = !still && state.pin == null;
 export const NN = band ? 9000 : phone ? 12000 : soft && live ? 13000 : 18000;

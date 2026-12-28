@@ -4,7 +4,10 @@ import{state}from'./state.js';
 import{setting}from'./atlas/plan.js';
 import{Pen,soft}from'./atlas/pen.js';
 import{clamp,mix,smooth,TAU}from'/remix/parts/kit/shape.js';
-import{read}from'/remix/parts/words.js';
+import{read}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
+import{islands}from'./atoll.js';
+import{sound as makeSound}from'./atlas/sound.js';
 import{root,$,$$,calm,pin,title,cv,map,table,g,s}from'./stage.js';
 import{big,height,lay,reach,size,fail,drop}from'./land.js';
 import{ORDERS,tiles,respell,sheetOf,draw}from'./printing.js';
@@ -89,7 +92,7 @@ on=1;
 }else if(s.dip===i)s.dip=-1;
 if(on)state.dirty.push(sheetOf());
 }
-const fz=s.spell||s.slid?1:0;
+const fz=(!s.atoll&&s.spell)||s.slid?1:0;
 s.ran=calm?fz:fz?Math.min(1,s.ran+dt*0.7):Math.max(0,s.ran-dt*0.7);
 if(!calm){
 ship.t+=dt*0.022;
@@ -393,14 +396,14 @@ s.booms++;
 const n=s.booms,
 [x,y,R]=state.L.P.vol,
 kind=(n-1+seed)%6,
-was=read(ORDERS[s.spell]),
+was=!s.atoll&&read(ORDERS[s.spell]),
 next=(s.spell+1)%ORDERS.length;
 s.brokeTo=1;
 s.flash=calm?0:0.75;
 s.shake=calm?0:1;
 s.ring=calm?[0,0,0,0]:[x,y,R*0.3,1.2];
 s.glee=5;
-respell(next);
+if(!s.atoll)respell(next);
 state.work.postMessage({
 do:'isle',
 kind,
@@ -435,7 +438,10 @@ const turned=was?`${was} is ${read(ORDERS[next])} now, and there`:'There';
 say(`${turned} is a new island ${LEFT[kind]}.${extra}`);
 }
 const seed=pin!==null?0:Math.floor(Math.random()*6);
-let snd=null;
+let snd=null,
+desk=null;
+const audioButton=$('[data-do=sound]');
+if(audioButton&&!window.AudioContext)audioButton.hidden=true;
 const DO={
 surprise(){
 let t;
@@ -460,12 +466,21 @@ if(s.heal===0)state.all=true;
 whole(){
 s.wholeTo?closeIndex(true):openIndex();
 },
-async sound(b){
+sound(b){
 if(snd){
 snd.off();
 snd=null;
-}else snd=(await import('./atlas/sound.js')).sound();
+}else{
+try{
+desk??=makeSound();
+desk.start();
+snd=desk;
+}catch{
+b.hidden=true;
+}
+}
 b.setAttribute('aria-pressed',!!snd);
+b.textContent=snd?'Sound off':'Sound on';
 },
 };
 const index=$('#index');
@@ -519,6 +534,7 @@ state.all=true;
 addEventListener('click',(e)=>{
 const b=e.target.closest?.('[data-do]');
 if(b)DO[b.dataset.do]?.(b);
+if(calm)wake();
 });
 
 function touch(x,y){
@@ -535,10 +551,22 @@ snd?.flap();
 return;
 }
 if(Math.hypot(x-vx,y-vy)<R*0.9)return DO.bomb();
+if(s.atoll){
+const[cx,cy]=P.floe;
+if(Math.abs(y-cy)<P.half*1.26&&Math.abs(x-cx)<P.half*5.75)return DO.bomb();
+return pour(x,y);
+}
 const i=tiles().findIndex(
-(t,i)=>s.up[i]>0.5&&Math.max(Math.abs(x-t.x),Math.abs(y-t.y))<P.half,
+(t,i)=>s.up[i]>(calm?0.3:0.5)&&Math.max(Math.abs(x-t.x),Math.abs(y-t.y))<P.half,
 );
 if(i>=0){
+
+if(calm){
+s.upTo[i]=s.up[i]=s.up[i]===1?0.31:1;
+state.dirty.push(sheetOf());
+snd?.flap();
+return;
+}
 s.dip=i;
 s.ring=[x,y,4,0.7];
 snd?.flap();
@@ -606,6 +634,7 @@ if(!e.target.closest('a,button,.note,li'))touch(...spot(e));
 table.addEventListener('click',spill);
 document.addEventListener('focusin',(e)=>{
 if(!map.contains(e.target))return;
+if(calm)wake();
 const r=e.target.getBoundingClientRect();
 if(s.z===1&&(r.right>state.W-8||r.left<8)&&r.width<state.W){
 s.x=clamp(s.x+(r.right>state.W-8?r.right-state.W+30:r.left-30)/state.L.k,...reach());
@@ -629,7 +658,7 @@ if(state.dead)return;
 const gap=Math.max(0,now-then);
 then=now;
 const dt=clamp(gap/1000,0.001,0.05);
-if(gap>4&&gap<1500){
+if(!calm&&gap>4&&gap<1500){
 slows.push(gap);
 if(slows.length>24){
 const m=[...slows].sort((a,b)=>a-b)[12];
@@ -645,7 +674,7 @@ move(dt);
 flying(dt);
 tick(dt);
 draw();
-wake();
+if(!calm)wake();
 }
 function move(dt){
 if(s.push){
@@ -654,11 +683,17 @@ s.push*=Math.exp(-4*dt);
 if(Math.abs(s.push)<10)s.push=0;
 }
 }
-const wake=()=>{
+export const wake=()=>{
 if(!raf&&!document.hidden&&!state.dead&&!(pin!==null&&s.held))
 raf=requestAnimationFrame(frame);
 };
 document.addEventListener('visibilitychange',()=>{
+desk?.visible(!document.hidden);
+if(document.hidden){
+cancelAnimationFrame(raf);
+raf=0;
+return;
+}
 then=performance.now();
 wake();
 });
@@ -736,6 +771,21 @@ world.step(warm);
 view();
 draw();
 };
+islands();
+apps.onFrame(()=>{
+if(state.dead)return;
+islands();
+s.broke=s.brokeTo=s.burn=s.heal=0;
+s.dip=-1;
+s.inv=s.invTo=s.slip=s.slipTo=s.ice=s.iceTo=s.slid=0;
+vents.length=0;
+if(!s.atoll)respell(0);
+const[x,y,r]=state.L.P.vol;
+s.ring=calm?[0,0,0,0]:[x,y,r*0.55,1.2];
+state.all=true;
+if(s.held)draw();
+else wake();
+});
 root.classList.add('lit','developing');
 lay();
 tick(0.001);

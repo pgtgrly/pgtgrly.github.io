@@ -14,6 +14,10 @@ look: {"name": "library", "first_ink": "#fff", "title": "Night library", "says":
 <link rel="modulepreload" href="/remix/parts/kit/three.min.js">
 <link rel="modulepreload" href="/remix/parts/kit/look.js">
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/kit/warm.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/worlds/library/hall.js">
 <link rel="modulepreload" href="/remix/parts/kit/geo.js">
@@ -50,7 +54,7 @@ look: {"name": "library", "first_ink": "#fff", "title": "Night library", "says":
 <section class="stop" id="studio" data-stop="2" aria-labelledby="h-studio"><div class="shelf"><h2 id="h-studio">{{ s.name }}</h2>
   <p class="lede">{{ s.line | join: " <br>" }}</p>
   <p>{{ s.about }} {{ cast_line }}</p>
-  <p class="go"><button type="button" class="fuse moves"{% if game %} data-featured{% endif %}>Light the fuse</button> <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
+  <p class="go">{% if game %}<button type="button" class="fuse moves">Light the fuse</button>{% endif %} <a href="{{ s.url }}">{{ t.say.studio }}</a></p>
   <p class="after aside look moves" role="status"></p>
 {% if game %}<div class="new">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p class="take">{{ game_line }}</p>

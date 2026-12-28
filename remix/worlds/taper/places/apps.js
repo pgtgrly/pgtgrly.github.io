@@ -36,7 +36,7 @@ const Z=1.2;
 const EDGE=0.36;
 const DEEP=0.24;
 const THICK=0.4;
-const[SHUT,POUR,SET,OPEN]=[0.55,1.0,0.25,0.75];
+const[SHUT,POUR,SET,OPEN]=[0.14,0.23,0.04,0.33];
 
 export class Apps extends Place{
 constructor(world){
@@ -46,6 +46,7 @@ this.frame=this.set.frame;
 this.key=14;
 this.gate=1;
 this.t=null;
+this.cuts=new Map();
 }
 plan(){
 this.rise=this.set.rise;
@@ -82,7 +83,7 @@ group.add(this.stream);
 this.cast(apps.app);
 this.stub(set.small);
 this.off?.();
-this.off=apps.on(({app})=>this.change(app));
+this.off=apps.onFrame(({app})=>this.change(app));
 }
 
 stub({x,z,r,tall}){
@@ -99,16 +100,13 @@ this.small=this.candle(
 cast(app){
 if(!app)return;
 const{set,world}=this;
-const map=mapOf(app,set.size);
-this.back.cut(map);
-this.lid.cut(map,true);
-const old=this.picture;
-if(old){
-this.group.remove(old.mesh);
-old.lump.drop();
-for(const f of old.burning)f.size=f.light=0;
-this.candles.splice(this.candles.indexOf(old),1);
+if(this.app===app)return;
+if(!this.cuts.has(app)){
+if(this.cuts.size>=4)this.cuts.delete(this.cuts.keys().next().value);
+this.cuts.set(app,mapOf(app,set.size));
 }
+const map=this.cuts.get(app);
+this.back.cut(map,this.lid);
 this.count=(this.count??0)+1;
 const spec={
 shape:'map',
@@ -122,23 +120,37 @@ low:0.5,
 fresh:0.05,
 runs:15,
 };
-this.picture=this.candle(`picture ${this.count}`,spec,[set.x,0.02,Z+0.04],{
-give:1.25,
-from:old?null:0.93,
-});
+if(!this.picture){
+this.picture=this.candle('picture',spec,[set.x,0.02,Z+0.04],{give:1.25,from:0.93});
+}else{
+const c=this.picture;
+world.foundry.cast('apps pour '+this.count,{kind:'candle',...spec},c.lump);
+for(const f of c.burning)Object.assign(f,{size:0,light:0,put:false,lit:1});
+for(const print of c.mat.own.uPrint.value)print.w=0;
+c.from=null;
+}
+const dye=
+app.motion==='attract'
+?[0.89,0.16,0.095]
+:app.motion==='orbit'
+?[0.34,0.29,0.95]
+:app.motion==='pour'
+?[0.13,0.67,0.81]
+:[0.88,0.7,0.44];
+for(const m of[this.picture.mat,this.stream.material]){
+m.own.uTint.value.set(...dye);
+m.own.uGlow.value=app.motion==='pour'?1.6:1.2;
+}
+this.stream.scale.x=this.stream.scale.z=app.motion==='pour'?1.55:1;
+world.place('studio')?.take(this.picture,dye,app);
 this.app=app;
 }
 
 change(app){
 this.world.shown=null;
-this.goal1=app;
-if(calm()||!this.near){
 this.cast(app);
-this.goal1=null;
-return;
-}
-if(this.t===null||this.t>SHUT+POUR+SET)this.t=SHUT*(1-this.gate);
-else if(this.t>SHUT)this.t=SHUT;
+this.t=calm()||!this.near?null:SHUT*(1-this.gate);
+if(this.t===SHUT)this.world.sound('pour',this.world.side(this.set.x));
 }
 goal(){
 const f=this.picture?.burning.find((b)=>b.size>0);
@@ -173,7 +185,7 @@ this.hinge.rotation.y=set.open*this.gate;
 const pouring=
 this.t===null
 ?0
-:smooth(SHUT,SHUT+0.2,this.t)*(1-smooth(SHUT+POUR-0.15,SHUT+POUR,this.t));
+:smooth(SHUT,SHUT+0.08,this.t)*(1-smooth(SHUT+POUR-0.08,SHUT+POUR,this.t));
 stream.visible=pouring>0;
 if(stream.visible){
 const from=this.top+3.2;
@@ -191,11 +203,15 @@ this.o.z+Z+0.1,
 this.small.lump.want=clamp(0.04+0.3*part.read+0.3*part.go);
 this.tend(this.small,part,time);
 if(!picture)return;
-picture.mesh.visible=this.gate>0.02;
+picture.mesh.visible=this.gate>0.02&&picture.lump.has!==null;
+picture.mesh.position.z=Z+0.04+smooth(0.3,1,this.gate)*0.21;
 
 picture.ready=this.t===null?1:smooth(0.75,0.95,this.gate);
 picture.lump.want=clamp(0.02+0.3*part.read+0.25*part.go);
 this.tend(picture,part,time);
+
+const shelf=this.world.place('studio');
+picture.lump.on=part.seen||!!(shelf?.stamp&&shelf.group.visible&&shelf.stamp.mesh.visible);
 }
 move(dt){
 const before=this.t;
@@ -204,8 +220,6 @@ const past=(at)=>before<at&&this.t>=at;
 const side=this.world.side(this.set.x);
 if(past(SHUT)){
 this.world.sound('shut',side);
-if(this.goal1)this.cast(this.goal1);
-this.goal1=null;
 this.world.sound('pour',side);
 }
 if(past(SHUT+POUR+SET))this.world.sound('open',side);

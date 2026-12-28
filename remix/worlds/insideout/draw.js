@@ -30,6 +30,7 @@ SHOW,
 tipAt,
 }from'./insideout.js';
 import{
+sewn,
 canvas,
 band,
 S,
@@ -57,7 +58,13 @@ import{curve,stir,spinM,fuseTip,act}from'./step.js';
 import{den}from'./scene.js';
 
 const artOf=(k)=>
-k===0&&!band?[art.name,0.55]:k===2?[art.bomb,0.35]:k==='boom'?[art.boom,0]:null,
+k===0&&!band
+?[art.name,0.55]
+:k===2
+?[art.bomb,0.35]
+:k==='boom'
+?[art.boom,sewn()?0.36:0]
+:null,
 pageOf=(k)=>(k==='boom'?boomPage[0]:typeof k==='number'?pages[k]:null);
 export function show(){
 let{a,b,t}=act();
@@ -155,7 +162,7 @@ disc=mix(A.disc??0,B.disc??0,step(0.3,0.8,t)),
 blowing=a===2&&b==='boom',
 solids=[];
 
-if((a===2&&!band&&t<0.2)||(b===2&&t>0.86)){
+if(!sewn()&&((a===2&&!band&&t<0.2)||(b===2&&t>0.86))){
 const grow=b===2&&t>0?step(0.86,1,t):blowing?0:step(0.14,0,t);
 if(grow>0.01){
 const sm=spinM(),
@@ -262,6 +269,12 @@ pages:[pa&&!flat&&!short?1:0,pb&&t>0&&!short?1:0],
 art:[aa?.[0]||blank,ab?.[0]||blank],
 arts:[aa?1:0,ab?1:0],
 raise:[aa?.[1]||0,ab?.[1]||0],
+stitch:[a,b].map((k)=>{
+const app=sewn();
+if(!app||(k!==2&&k!=='boom'))return 0;
+if(!live)return-1;
+return{attract:1,orbit:2,pour:3}[app.motion]??4;
+}),
 print:[printOf(a),printOf(b)],
 hush:[step(0.14,0,t),a===b&&t<0.5?step(0.14,0,t):step(0.86,1,t)],
 kind:[A.kind,B.kind],

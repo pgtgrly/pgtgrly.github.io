@@ -8,7 +8,7 @@ import{write}from'/remix/parts/kit/strokes.js';
 import{name,blanket,woolBall,chain,label,needle,hook,poms}from'./make.js';
 import{crew}from'./crew.js';
 import{kitten,sheep,moth,puppet,jumper,bomb,granny,hat,swatch}from'./toys.js';
-import words,{tiles as LETTERS}from'/remix/parts/words.js';
+import words,{tiles as LETTERS}from'/remix/parts/speller.js';
 import{
 band,
 phone,

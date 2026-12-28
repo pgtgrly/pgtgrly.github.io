@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{bookmark}from'/remix/parts/reader.js';
 import{Look}from'/remix/parts/kit/look.js';
@@ -50,8 +51,12 @@ soft=/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
 );
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('js','lit'));
-if(soft&&!still&&!pinned)look.scale=0.42;
-look.samples=soft&&!still?0:4;
+const software=soft&&!q.has('still')&&!q.has('fine');
+if(software&&!pinned){
+if(still)look.pixels=560000;
+else look.scale=0.42;
+}
+look.samples=software?0:small?2:4;
 look.sky({});
 
 look.U.uDead={value:0.012};
@@ -473,7 +478,6 @@ if(!document.hidden){
 adapt(raw);
 tick(clamp(raw,0.001,0.05),false,raw);
 }
-requestAnimationFrame(frame);
 };
 
 
@@ -574,7 +578,11 @@ run(40);
 }else{
 tick(0.001);
 last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 }
 }
 window.photograph=(v,warm=20)=>{
@@ -590,7 +598,6 @@ if(ready&&still)later();
 else if(ready)tick(0.001);
 });
 if(still)addEventListener('scroll',later,{passive:true});
-document.addEventListener('visibilitychange',()=>(last=performance.now()));
 document.fonts?.ready.then(()=>ready&&survey());
 
 town.taps.unshift((r,x,y)=>{

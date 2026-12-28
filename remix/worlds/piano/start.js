@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{ask,band,canvas,paper,pinned,root,still}from'./page.js';
+import{whileVisible}from'/remix/parts/visible.js';
+import{$,ask,band,canvas,paper,pinned,root,still}from'./page.js';
 import{rng}from'/remix/parts/kit/shape.js';
 import{Card}from'./gl.js';
 import{loaded}from'/remix/parts/faces.js';
@@ -34,7 +35,7 @@ follow(w);
 if(!band)windowed(w);
 if(pinned)return void(document.title+=' ready');
 if(still){
-addEventListener('scroll',()=>w.redraw(),{passive:true});
+if(!band)addEventListener('scroll',()=>w.redraw(),{passive:true});
 return w.redraw();
 }
 go(w);
@@ -61,10 +62,14 @@ w.render();
 addEventListener('resize',()=>{
 if(canvas.clientWidth!==w.p.W||Math.abs(canvas.clientHeight-w.p.H)>130)again();
 });
-if(!band)
-new ResizeObserver(()=>{
+if(!band){
+const size=new ResizeObserver(()=>{
 if(Math.abs(paper.offsetHeight-w.high)>2)again();
-}).observe(paper);
+else if(w.way.board()&&w.calm)w.redraw();
+});
+size.observe(paper);
+size.observe($('.writing'));
+}
 }
 
 function go(w){
@@ -73,8 +78,7 @@ slow=0;
 const frame=(now)=>{
 const dt=Math.max(0,now-before)/1000;
 before=now;
-requestAnimationFrame(frame);
-if(document.hidden||(band&&scrollY>w.p.H+40))return;
+if(band&&scrollY>w.p.H+40)return;
 
 if(dt<1.5)slow=dt>1/34?slow+Math.min(dt,0.5):Math.max(0,slow-dt*0.5);
 if(slow>1.6&&w.scale>0.5){
@@ -85,6 +89,10 @@ w.fit();
 w.advance(Math.min(0.05,dt));
 w.render();
 };
-requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>(before=performance.now()));
+whileVisible(frame,{
+target:band?canvas:null,
+resume(time){
+before=time;
+},
+});
 }

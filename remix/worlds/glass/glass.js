@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
+import{surface}from'/remix/parts/surface.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{Look}from'/remix/parts/kit/look.js';
 import{Sparks}from'/remix/parts/kit/nature.js';
@@ -134,10 +136,9 @@ function live(){
 let last=performance.now(),
 slow=0;
 const frame=(t)=>{
-requestAnimationFrame(frame);
 const passed=Math.max(0,t-last)/1000;
 last=t;
-if(document.hidden)return;
+
 
 if(passed<1.5)slow=passed>1/34?slow+passed:Math.max(0,slow-passed*0.5);
 if(slow>1.4&&w.look.scale>0.42){
@@ -149,11 +150,15 @@ size();
 for(let dt=clamp(passed,0.001,0.12);dt>0;dt-=0.034)advance(Math.min(dt,0.034));
 w.draw();
 };
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 }
 
 async function begin(){
-if(!document.createElement('canvas').getContext('webgl2'))throw new Error('no WebGL here');
+if(!(await surface(canvas,{depth:true,colour:'half'})))throw new Error('no WebGL here');
 await loaded;
 build();
 measure();

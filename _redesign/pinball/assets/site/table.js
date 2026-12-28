@@ -2,7 +2,7 @@
 // Where everything on the table is, in inches. x: left to right, z: from the far end to the player, y: up from the wood.
 // The paint, the lamps, the solid pieces and the ball all read this, so they always agree.
 import { arc } from './mesh.js';
-import words, { after } from './words.js';
+import words, { list, spelling } from './words.js';
 
 export const WIDE = 10.1; // half the width of the field
 export const FAR = -21;
@@ -188,7 +188,7 @@ export const grid = Array.from({ length: 21 }, (_, i) => [
 ]);
 
 // drums with letters, seen through a window in the wood: as many as the longest word needs
-const n = Math.max(6, after.length);
+const n = Math.max(6, ...list.map((app) => spelling(app).after.length));
 export const REELS = { x: -0.7, z: 10.85, wide: 5.4 / n, high: 1.15, n };
 // the dark panel round the lamps in rows: x, z, wide, deep
 export const SEARCH = [-4.6, 6.1, 7.8, 3.44];

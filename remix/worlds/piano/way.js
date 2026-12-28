@@ -46,6 +46,7 @@ const M=of('mic'),
 Q=of('quill'),
 h=Math.max(520,H),
 a=(this.a=h*0.08);
+this.board();
 this.zm=Math.max(W/2/(pit*0.36),H/2/(pit*0.8))*1.35;
 this.z1=phone?1.06:1.2;
 this.Q=Q;
@@ -57,11 +58,19 @@ for(const leg of[a+h*0.24,h*1.75,h*0.15,h*0.04,h*0.15,h*1.75,h*0.24])
 this.s.push(this.s.at(-1)+leg);
 const{s}=this,
 top=(e)=>clamp(roll.at($(e)).y-OFF-p.base-(phone?6:10),0,s[0]);
+
+
+let studio='.studio';
+if(phone){
+const short=by-yr<430;
+if($('.say'))studio=short?'.studio .cut.stage':'.studio .maker .lk a';
+else if(short)studio='.studio .about';
+}
 this.end=s[7]+h*0.08;
 this.stops=[
 0,
 top('.day'),
-top('.studio'),
+top(studio),
 mix(s[1],s[2],0.5),
 mix(s[5],s[6],0.42),
 this.end,
@@ -160,9 +169,14 @@ c,
 };
 }
 
-get keysAt(){
-const{phone,H}=this.w.p;
-return{n:phone?8.8:21,y:phone?H*0.7:H*0.545};
+
+board(){
+const y=Math.ceil($('.writing').getBoundingClientRect().bottom);
+const n=this.w.p.phone?8.8:21;
+if(this.keysAt?.y===y&&this.keysAt.n===n)return false;
+this.keysAt={n,y};
+root.style.setProperty('--key-window',y+'px');
+return true;
 }
 
 above(){

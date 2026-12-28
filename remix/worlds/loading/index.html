@@ -11,6 +11,7 @@ look: {"name": "loading", "first_ink": "#000", "title": "Loading", "says": "The 
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/loading/start.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -43,7 +44,7 @@ look: {"name": "loading", "first_ink": "#000", "title": "Loading", "says": "The 
     {% if game %}<div>{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p class="links"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p data-featured class="links live"><button type="button" data-do="light">Light the fuse</button></p></div>{% endif %}
+      {% if speller %}<p data-speller class="links live"><button type="button" data-do="light">Light the fuse</button></p>{% endif %}</div>{% endif %}
   </div></section>
   <section class="stop" id="done" style="--p:1" aria-labelledby="h-done"><div class="words">
     <div><h2 id="h-done" data-ledge>Find me</h2><p class="live lede aside look">They seem to like it out here.</p></div>

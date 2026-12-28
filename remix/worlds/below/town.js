@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{Place}from'./place.js';
+import{newTown}from'./place.js';
 import{DEEP}from'./places/shaft.js';
 import{rim}from'./places/rim.js';
 import{exchange}from'./places/exchange.js';
@@ -45,6 +46,7 @@ constructor(stops,view,facts){
 const v0=view(0);
 const steps=STEP[v0.tall?'tall':'wide'];
 let o=[0,0,0];
+newTown();
 this.places=stops.map((name,i)=>{
 const v=view(i);
 const place=new Place(i,v,o);
@@ -123,13 +125,13 @@ const list=this.places[n].sheets.flatMap((s)=>s.list);
 for(const c of this.cars.list)
 if(Math.abs(c.part.from[2]-o[2]-2)<DEEP/2+2)
 list.push(...c.items.map((it)=>({...it,s:it.page?1:c.car.s,z:o[2]})));
-for(const{thing,z,s,page}of list){
+for(const{thing,z,s,page,shop}of list){
 if(!thing)continue;
 const words=page||thing.recipe[0]==='signLetter';
 if(!need.has(thing))
 need.set(thing,{thing,dots:0,sharp:false,base:words?RANK.words:0,z:[]});
 const it=need.get(thing);
-const near=Math.abs(z-o[2])<SHARP;
+const near=shop!==undefined||Math.abs(z-o[2])<SHARP;
 it.dots=Math.max(it.dots,dots*s*(near?1:LESS));
 it.sharp||=near;
 it.z.push(z);

@@ -54,7 +54,17 @@ Math.sin(a)*Math.cos(e)*s,
 );
 }
 };
+town.resetSign=()=>{
+if(act)town.crew.brave();
+act=null;
+town.word.busy=false;
+sign.visible=true;
+sign.position.copy(home);
+sign.rotation.set(0,yaw0,0);
+sign.scale.setScalar(town.signBig);
+};
 town.bomb=()=>{
+if(town.wheel.visible)return town.word.spin();
 if(act)return;
 if(still){
 town.word.bang();
@@ -67,6 +77,7 @@ town.crew.brace();
 town.heard('fuse');
 };
 const signTick=(dt)=>{
+if(town.wheel.visible)return;
 const sp=town.spark;
 if(!act){
 if(town.sees(home.x,home.z,6)&&any()<dt*14){

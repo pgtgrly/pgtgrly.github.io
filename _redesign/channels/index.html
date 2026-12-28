@@ -28,7 +28,7 @@ layout: null
     <h2 id="h3"><span>{{ t.studio.name }}</span></h2>
     <p><span>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</span></p>
     <div class="out"><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game_now %}<button type="button" class="light" data-do="bang" data-featured>Light the fuse</button>{% endif %}</div>
+      {% if game %}<button type="button" class="light" data-do="bang">Light the fuse</button>{% endif %}</div>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><span>{{ game.name }}</span></h3>
       <p><span>{{ game_line }} {{ game.when }}.</span></p>
       <p><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
@@ -52,7 +52,7 @@ layout: null
 <nav class="remote" aria-label="Remote control">
   <a href="#ch1"><b>1</b> Home</a><a href="#ch2"><b>2</b> Job</a><a href="#ch3"><b>3</b> Studio</a><a href="#ch4"><b>4</b> Talks</a><a href="#ch5"><b>5</b> Writing</a><a href="#ch6"><b>6</b> Links</a>
   <button type="button" data-do="back">Back</button><button type="button" data-do="next">Next</button>
-  <button type="button" data-do="bang" data-featured>Bang</button><button type="button" data-do="thump">Thump</button><button type="button" data-do="degauss">Degauss</button><button type="button" data-do="lamp" aria-pressed="true">Lamp</button><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+  <button type="button" data-do="bang">Bang</button><button type="button" data-do="thump">Thump</button><button type="button" data-do="degauss">Degauss</button><button type="button" data-do="lamp" aria-pressed="true">Lamp</button><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <p class="meet"><button type="button" data-do="hello">Say hello to {{ t.studio.cast.robot }}</button><button type="button" data-do="bark">Let {{ t.studio.cast.dog }} bark</button><button type="button" data-do="pet">Stroke the dog on the television</button></p>
 <script type="module" src="/assets/site/main.js"></script>
 </body>

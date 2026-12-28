@@ -45,6 +45,7 @@ this.state=panels.map(()=>'');
 
 lay(top){
 this.top=top;
+this.compact=matchMedia('(max-height: 620px) and (orientation: landscape)').matches;
 const{views}=this,
 at=(f,y)=>views.px(wall(f,y),top);
 this.panels.forEach((el,i)=>{
@@ -76,7 +77,8 @@ this.state[i]='';
 slide(card,by,there){
 if(by)this.slides.set(card,by);
 else this.slides.delete(card);
-card.style.opacity=there===1?'':there;
+if(there===1)card.style.removeProperty('--edge-ink');
+else card.style.setProperty('--edge-ink',there);
 }
 draw(u){
 this.at=u;
@@ -86,7 +88,7 @@ this.#switch(el,i,off<GONE);
 if(off>=GONE)return;
 el.style.opacity=1-smooth(0.3,0.6,off);
 
-if(el.closest('#writing,#end,#talks'))return;
+if(el.closest('#writing,#end,#talks')||(this.compact&&el.closest('#apps')))return;
 for(const w of this.words[i])this.#put(w,(i-u)*this.turn);
 });
 }
@@ -111,25 +113,36 @@ w.el.style.transform=`matrix(${n((e.x-a.x)/wide)},${n((e.y-a.y)/wide)},${n((g.x-
 }
 
 
-export function round(edge,{far=0.5,long=900,calm}){
-let run=0;
-return async(from,to,d)=>{
-const mine=++run;
-for(const card of[...edge.slides.keys()])edge.slide(card,0,1);
+export function round(edge,{far=0.34,long=340,calm}){
+let finish=null;
+return(from,to,d)=>{
+finish?.(true);
 if(calm)return;
 const t0=performance.now();
-for(let t=0;t<1&&mine===run;){
-t=clamp((performance.now()-t0)/long);
+edge.slide(to,d*far,0);
+return new Promise((done)=>{
+
+finish=(interrupted=false)=>{
+cancelAnimationFrame(frame);
+clearTimeout(timer);
+edge.slide(from,0,1);
+edge.slide(to,0,1);
+if(!interrupted)edge.draw(edge.at);
+finish=null;
+done();
+};
+const turn=()=>{
+const t=clamp((performance.now()-t0)/long);
+if(t===1)return finish();
 const gone=smooth(0,0.55,t),
 come=1-(1-smooth(0.3,1,t))**2;
 edge.slide(from,-d*far*gone,1-gone);
 edge.slide(to,d*far*(1-come),smooth(0.35,0.8,t));
 edge.draw(edge.at);
-await new Promise(requestAnimationFrame);
-}
-if(mine!==run)return;
-edge.slide(from,0,1);
-edge.slide(to,0,1);
-edge.draw(edge.at);
+frame=requestAnimationFrame(turn);
+};
+let frame=requestAnimationFrame(turn);
+const timer=setTimeout(finish,440);
+});
 };
 }

@@ -15,6 +15,7 @@ constructor(stage,rally,view){
 Object.assign(this,{stage,rally,view});
 this.made=[];
 this.asked=[];
+this.strips=[];
 this.finer=AGES.map(()=>1);
 this.poor=99;
 this.age=this.want=0;
@@ -46,50 +47,81 @@ const m=await AGES[i].make(stage.plain?null:stage);
 const mine=stage.programs.slice(before);
 
 while(!mine.every((p)=>stage.built(p)))await new Promise((r)=>setTimeout(r,40));
-m.size(this.view,this.finer[i]);
-if(AGES[i].least&&!this.patient)this.judge(m,i);
+const trial=AGES[i].least&&!this.patient;
+m.size(this.view,trial?AGES[i].least:this.finer[i]);
+if(trial)await this.judge(m,i);
 this.made[i]=m;
+if(i>=this.poor)this.rest(i,m);
+
+else if(this.placed&&!this.fans)this.trim();
 this.done?.(i);
 }
 
-judge(m,i){
+async judge(m,i){
 const{view,rally,stage}=this;
 const{least}=AGES[i];
 const scene={view,rally,t:0};
-const time=()=>{
-const began=performance.now();
-m.draw(scene);
-stage.finish();
-return performance.now()-began;
-};
-let ms;
-if(m.trial)ms=(m.trial(scene)*view.W*view.H*(stage.dpr*least)**2)/1e6;
-else{
-m.size(view,least);
-time();
-ms=Math.min(time(),time());
-}
+const ms=m.trial
+?((await m.trial(scene))*view.W*view.H*(stage.dpr*least)**2)/1e6
+:await stage.time(()=>m.draw(scene));
+if(i>=this.poor)return;
 if(ms>LIMIT)return this.give(i);
-this.finer[i]=clamp(least*Math.sqrt(14/ms),least,1);
-m.size(view,this.finer[i]);
+this.finer[i]=clamp(least*Math.sqrt(14/Math.max(ms,0.1)),least,1);
+
+if(this.view!==view||this.finer[i]!==least)m.size(this.view,this.finer[i]);
 }
 give(i){
 this.poor=Math.min(this.poor,i);
-this.halves=null;
+this.fold(this.view);
+this.trim();
+}
+
+
+
+rest(i,m){
+if(!m?.rest||m.asleep)return;
+m.rest();
+m.asleep=true;
+this.seen[i]=null;
+}
+trim(){
+const gathering=this.fan||this.age>=LAST-1||this.want>=LAST-1;
+const current=this.who(this.age),
+next=this.who(this.want);
+this.made.forEach((m,i)=>{
+if(
+i>=this.poor||
+(!gathering&&i!==current&&i!==next&&i!==this.ring?.to&&Math.abs(i-this.want)>1)
+)
+this.rest(i,m);
+});
+if(!gathering&&this.fans)this.fold(this.view);
+}
+machine(i){
+const m=this.made[i];
+if(m.asleep){
+m.size(this.view,this.finer[i]);
+m.asleep=false;
+}
+return m;
 }
 resize(view){
 this.view=view;
 this.seen=[];
-this.made.forEach((m,i)=>m?.size(view,this.finer[i]));
+this.made.forEach((m,i)=>{
+if(m&&!m.asleep)m.size(view,this.finer[i]);
+});
 this.fold(view);
 }
 
 
 ask(i,now=false){
+this.placed=true;
 this.want=i;
 this.prepare(i);
 this.prepare(i+1);
 if(now)this.jump(i);
+this.trim();
 }
 jump(i){
 this.age=this.want=i;
@@ -128,7 +160,7 @@ ring.r=ring.far*ring.t**1.7+14*smooth(0,0.08,ring.t);
 if(ring.t>=1){
 this.age=ring.to;
 this.ring=null;
-this.landed?.(this.age);
+this.trim();
 }
 }else if(this.want!==this.age&&!this.fan){
 this.waited+=dt;
@@ -144,7 +176,8 @@ return!this.ring&&!this.fan&&this.made[this.who(this.age)].laid<64;
 
 watch(dt){
 const i=this.who(this.age);
-if(this.ring||this.fan||document.hidden||!AGES[i].card)return(this.pace=0);
+if(this.ring||this.fan||document.hidden||this.made[i]?.asleep||!AGES[i].card)
+return(this.pace=0);
 this.pace=this.pace?mix(this.pace,dt,0.06):0.016;
 this.since=(this.since??0)+1;
 if(this.since<45||this.pace<SLOW)return;
@@ -168,7 +201,7 @@ const jump=this.fresh;
 this.fresh=false;
 if(!ring){
 stage.show(
-this.made[old].draw({...scene,lift:lift[this.age],jump:scene.jump??jump}),
+this.machine(old).draw({...scene,lift:lift[this.age],jump:scene.jump??jump}),
 {},
 rally.t,
 );
@@ -178,7 +211,7 @@ const next=this.who(ring.to);
 const k=smooth(0,0.75,ring.t);
 if(next===old)
 return stage.show(
-this.made[old].draw({...scene,lift:mix(lift[this.age],lift[ring.to],k)}),
+this.machine(old).draw({...scene,lift:mix(lift[this.age],lift[ring.to],k)}),
 {},
 rally.t,
 );
@@ -187,12 +220,12 @@ const[a,b]=[this.spot(old),this.spot(next)];
 const off=[b[0]-a[0],b[1]-a[1]];
 const near=1-k;
 stage.show(
-this.made[old].draw({...scene,lift:lift[this.age]}),
+this.machine(old).draw({...scene,lift:lift[this.age]}),
 {shift:off.map((v)=>-v*k)},
 rally.t,
 );
 stage.show(
-this.made[next].draw({...scene,lift:lift[ring.to],jump}),
+this.machine(next).draw({...scene,lift:lift[ring.to],jump}),
 {
 ring:[ring.x,ring.y,ring.r],
 rim:[...AGES[next].rim,1-smooth(0.7,1,ring.t)],
@@ -206,32 +239,44 @@ rally.t,
 fanOut(open,close){
 this.fan=open>0?{open,close}:null;
 if(this.fan)this.prepareFan();
+else this.trim();
 }
 
 
 prepareFan(){
+const halves=this.halves;
+const frame=this.folded;
 return(this.fans??=(async()=>{
-for(let i=0;i<=LAST;i++)await this.prepare(i);
-while(this.halves){
-const i=this.halves.made.findIndex((m,k)=>!m&&this.can(k));
-if(i<0)break;
-this.halves.made[i]=this.half(i,await AGES[i].make(this.stage.plain?null:this.stage));
+for(let i=0;i<=LAST;i++){
+if(frame!==this.folded)return;
+await this.prepare(i);
+}
+if(!halves)return;
+for(let i=0;i<=LAST;i++){
+if(halves!==this.halves)return;
+if(!this.can(i))continue;
+
+
+const m=await(this.strips[i]??=AGES[i].make(this.stage));
+if(halves!==this.halves)return;
+m.size(halves.views[+(i>5)],this.finer[i]);
+halves.made[i]=m;
+this.seen[i]=null;
+this.done?.(i);
 await new Promise((r)=>setTimeout(r,30));
 }
 })());
 }
-half(i,m){
-m.size(this.halves.views[+(i>5)],this.finer[i]);
-return m;
-}
 fold(view){
+this.folded=(this.folded??0)+1;
+this.halves?.made.forEach((m)=>m?.rest?.());
 const views=
 view.tall>0.5&&!this.stage.plain&&this.poor>LAST
 ?[0,1].map((word)=>fit(view.W,view.H/2,{strips:true,word}))
 :null;
-this.halves=views&&{views,made:this.halves?.made??AGES.map(()=>null)};
-this.halves?.made.forEach((m,i)=>m&&this.half(i,m));
-if(views)this.fans=null;
+this.halves=views&&{views,made:AGES.map(()=>null)};
+this.fans=null;
+this.seen=[];
 }
 get whole(){
 return this.halves
@@ -247,8 +292,8 @@ const jump=this.fresh;
 this.fresh=false;
 if(halves){
 const base=fan.close>0?0:LAST;
-if(fan.open<1||fan.close>0)
-stage.show(this.made[this.who(base)].draw({...scene,lift:lift[base],jump}),{},rally.t);
+if(fan.open<1||fan.close>0||!this.whole)
+stage.show(this.machine(this.who(base)).draw({...scene,lift:lift[base],jump}),{},rally.t);
 const same=rally.as(halves.views[0]);
 const late=(k,i)=>smooth(0,1,clamp(k*1.9-i*0.1));
 for(let i=0;i<count;i++){
@@ -284,7 +329,7 @@ for(let i=0;i<count;i++){
 const[from,to]=[cuts[i],cuts[i+1]];
 if(to-from<0.5)continue;
 const k=this.who(i);
-const m=this.made[k];
+const m=this.machine(k);
 
 const slow=!AGES[k].card&&k>0;
 if(!slow||!this.seen[k]||jump||this.turnOf%4===k%4||to-from>W*0.5)

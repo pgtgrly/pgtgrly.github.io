@@ -36,7 +36,7 @@ time:0,
 hand:page.hand,
 calm:()=>reduce.matches,
 sound:(name,o)=>page.sound(name,o),
-redraw:()=>running||world.run(30),
+redraw:(steps=30)=>running||world.run(steps),
 };
 const places=[];
 const place=(i)=>{
@@ -55,8 +55,9 @@ function enter(i){
 if(i===now)return;
 places[now]?.drop?.();
 now=i;
+idle=0;
 const p=place(i);
-p.size(look.W,look.H,look.dpr*look.scale);
+p.size(look.W,look.H,look.W/innerWidth);
 page.enter(i,p);
 }
 function step(dt){
@@ -89,7 +90,7 @@ if(!innerWidth||!innerHeight)return false;
 spacing=Math.max(1,page.stops[0].getBoundingClientRect().height);
 look.scale=scale;
 look.size(innerWidth,innerHeight,Math.min(devicePixelRatio,small?2:1.75));
-places[now]?.size(look.W,look.H,look.dpr*scale);
+places[now]?.size(look.W,look.H,look.W/innerWidth);
 return true;
 }
 let slow=0;
@@ -105,16 +106,27 @@ slow=quick=0;
 size();
 }
 
-let idle=0;
+let idle=0,
+waiting=false;
 function ahead(dt){
-if((idle+=dt)<1.2||rush>1)return;
+if(waiting||rush>1||(idle+=dt)<1.2)return;
 idle=0;
-const next=[now+1,now-1,...STOPS.keys()].find((k)=>k>=0&&k<=LAST&&!places[k]);
-if(next===undefined)idle=-1e9;
-else{
+
+
+const next=[now+1,now-1].find((k)=>k>=0&&k<=LAST&&!places[k]);
+if(next===undefined){
+idle=-Infinity;
+return;
+}
+const prepare=()=>{
+waiting=false;
+if(document.hidden||Math.abs(now-next)!==1||places[next]||rush>1)return;
 const p=place(next);
 if(p.scene)look.warm(p.scene,p.cam);
-}
+};
+waiting=true;
+if(window.requestIdleCallback)window.requestIdleCallback(prepare,{timeout:950});
+else requestAnimationFrame(prepare);
 }
 let last=0;
 let running=0;

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
 const NOTE=[0,2,4,7,9,12,14,16,19,21];
 export class Bell{
 constructor(){
@@ -8,7 +9,7 @@ this.on=false;
 turn(){
 this.on=!this.on;
 if(this.on){
-this.c||=new(window.AudioContext||window.webkitAudioContext)();
+this.c||=output();
 this.c.resume();
 this.out||=(()=>{
 const g=this.c.createGain();
@@ -21,7 +22,7 @@ this.ring(4,0.3,0);
 return this.on;
 }
 ring(k,full,pan){
-if(!this.on)return;
+if(!this.on||document.hidden)return;
 const c=this.c,
 t=c.currentTime,
 f=523.25*2**((NOTE[k]-full*5)/12),
@@ -64,14 +65,14 @@ s.connect(f).connect(g).connect(this.out);
 s.start(t);
 }
 fuse(){
-if(!this.on)return;
+if(!this.on||document.hidden)return;
 const t=this.c.currentTime;
 this.hiss(t,2.2,0.12,5200,3800);
 this.hiss(t+2.2,0.5,0.5,700,180);
 [0,4,7,12].forEach((n,i)=>setTimeout(()=>this.ring(4+i,0,0),2350+i*90));
 }
 cork(){
-if(!this.on)return;
+if(!this.on||document.hidden)return;
 const t=this.c.currentTime,
 o=this.c.createOscillator(),
 g=this.c.createGain();

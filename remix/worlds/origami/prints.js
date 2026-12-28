@@ -251,11 +251,40 @@ frame(m,C,{app}){
 stamp(m,C,[-0.7,-0.7,0.7,0.7],(c)=>{
 c.save();
 c.scale(1,-1);
-c.fillStyle=IVORY;
-picture(c,app,0,0,0.62);
+
+const tone={attract:'#ffb244',orbit:'#ffd7f1',pour:'#8df8ff'}[app.motion]??IVORY;
+c.fillStyle=AMBER;
+picture(c,app,0,0.012,0.78);
+const fill=c.createLinearGradient(0,-0.27,0.12,0.29);
+fill.addColorStop(0,IVORY);
+fill.addColorStop(0.33,tone);
+fill.addColorStop(0.68,IVORY);
+fill.addColorStop(1,tone);
+c.fillStyle=fill;
+picture(c,app,0,-0.008,0.77);
 c.restore();
 for(let i=0;i<4;i++){
 c.rotate(Math.PI/2);
+for(const q of[-1,1]){
+const x=q*0.24;
+if(app.motion==='orbit'){
+dot(c,x,0.377,0.033,GOLD);
+dot(c,x*0.75,0.4,0.013,IVORY);
+}else if(app.motion==='attract'){
+line(
+c,
+[
+[x,0.35],
+[x*0.87,0.385],
+[x*0.76,0.35],
+],
+0.015,
+GOLD,
+);
+}else{
+dot(c,x,0.377,0.014,IVORY,0.036,q*0.4);
+}
+}
 for(const d of[0.44,0.52,0.6])
 line(
 c,

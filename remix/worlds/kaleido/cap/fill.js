@@ -3,7 +3,7 @@
 import{rng}from'../tools.js';
 import{NAME}from'./letters.js';
 import{TINT}from'./stones.js';
-import{cast,tiles}from'/remix/parts/words.js';
+import{cast,tiles}from'/remix/parts/speller.js';
 
 const r=rng(11),
 tints=Object.values(TINT);

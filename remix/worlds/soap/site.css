@@ -484,6 +484,22 @@ padding: 3.4rem var(--gutter) 3.2rem;
 border-radius: 0;
 background: linear-gradient(#09101100, rgb(9 16 17 / 0.84) 3.2rem calc(100% - 2.6rem), #09101100);
 }
+
+.lit.low .studio .copy:has(.one-by-one),
+.lit.low .studio .one-by-one {
+display: flex;
+flex-direction: column;
+}
+.lit.low .studio .copy > .about {
+order: 1;
+}
+.lit.low .studio .one-by-one > .apps-nav {
+order: -1;
+margin-top: 0.85rem;
+}
+.lit.low .studio .one-by-one h3 {
+margin-top: 0.4rem;
+}
 .lit.low .stop.last .copy:not(.hint) {
 width: calc(2.84 * var(--d));
 margin: 0 auto;

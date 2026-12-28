@@ -91,6 +91,7 @@ export function plans(){
 SIDES.forEach((s,i)=>{
 s.p=lay(s,note.seed+i*31);
 s.p.sets||=[s.p.lace,...[1,2,3].map((n)=>lay(s,note.seed+i*31+n*101).lace)];
+s.live?.free();
 s.live=null;
 });
 const f=SIDES[0].p;

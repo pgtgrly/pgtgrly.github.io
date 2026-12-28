@@ -13,16 +13,17 @@ look: {"name": "unseen", "first_ink": "#000", "title": "Unseen", "says": "Six fl
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/name.js">
 <link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/bomb.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
 <link rel="modulepreload" href="/remix/parts/kit/mascot-flat.js">
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/greys.js">
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/wheels.js">
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/grid.js">
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/colour.js">
-<link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
-<link rel="modulepreload" href="/remix/parts/apps.js">
-<link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -48,7 +49,7 @@ look: {"name": "unseen", "first_ink": "#000", "title": "Unseen", "says": "Six fl
       {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <div data-featured class="tiles" aria-hidden="true"></div>{% endif %}
+      <div class="tiles" aria-hidden="true"></div>{% endif %}
     </div>
     <div class="side"><div class="spot" aria-hidden="true"></div><p class="moves odd"><button type="button" data-light>Light the fuse</button> <button type="button" data-prove="bomb" aria-pressed="false">Measure it</button></p><p class="moves say" role="status" data-say></p></div>
   </section>

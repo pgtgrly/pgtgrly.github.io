@@ -5,17 +5,17 @@ import{coat}from'./shell.js';
 import{dice}from'./sums.js';
 import{seedOf}from'./skyline.js';
 
-const[WIDE,TALL]=[512,1024];
+const[WIDE,TALL]=[384,768];
 const TURNS=2;
 export const WAY=[1/64,1/(40*TURNS),0,0];
 const EACH=2;
-const BIG=[0.27,0.27];
+const BIG=[0.33,0.33];
 const AT=0.55;
 
 export function wear(app){
 const r=dice(seedOf(app.slug??app.name));
 const own=coat({
-wide:256,
+wide:WIDE>>1,
 tall:TALL,
 seed:Math.floor(r()*1e6),
 often:0.06+0.12*r(),
@@ -41,15 +41,14 @@ x.fill();
 }
 x.setTransform(1,0,0,1,0,0);
 const px=x.getImageData(0,0,WIDE,TALL).data;
-return Uint8Array.from({length:WIDE*TALL},(_,i)=>px[i*4+3]);
+return px;
 };
 const[room,on]=[mark(true),mark(false)];
+c.width=c.height=0;
 const data=new Uint8Array(WIDE*TALL);
-for(let y=0;y<TALL;y++)
-for(let i=0;i<WIDE;i++)
-data[y*WIDE+i]=Math.max(
-on[y*WIDE+i],
-own.data[y*256+(i>>1)]*(1-room[y*WIDE+i]/255),
-);
+for(let j=0;j<data.length;j++){
+const a=j*4+3;
+data[j]=Math.max(on[a],own.data[j>>1]*(1-room[a]/255));
+}
 return{data,wide:WIDE,tall:TALL};
 }

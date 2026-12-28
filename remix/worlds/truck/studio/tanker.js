@@ -11,6 +11,53 @@ const gloss=(color,roughness,more)=>
 new T.MeshPhysicalMaterial({color,roughness,clearcoat:1,...more});
 
 
+
+function garland(width,high){
+const geometry=new T.IcosahedronGeometry(1,0),
+paint=new T.MeshStandardMaterial({roughness:0.66,emissive:'#421505',emissiveIntensity:0.24}),
+chain=new T.InstancedMesh(geometry,paint,124),
+shape=new T.Object3D(),
+shade=new T.Color();
+const gold='#ffc01b',
+orange='#fc6411',
+red='#d10c20',
+green='#279368';
+let n=0;
+function bead(x,y,z,r,colour,angle=0,stretch=1){
+shape.position.set(x,y,z);
+shape.scale.set(r,r*stretch,r);
+shape.rotation.set(0,0,angle);
+shape.updateMatrix();
+chain.setMatrixAt(n,shape.matrix);
+chain.setColorAt(n++,shade.set(colour));
+}
+const w=width*0.41;
+for(const s of[-1,1]){
+for(let i=0;i<21;i++){
+const u=i/21,
+x=s*w*u,
+y=-0.245*4*u*(1-u)-0.042*(1-u),
+c=i%7<3?gold:i%7<6?orange:red;
+bead(x,y,0.018,0.037,c,i*1.1,1.2);
+if(i%3===1)bead(x,y-0.045,0.014,0.022,green,s*(2*u-1),1.9);
+bead(x,y,0.049,0.021,i%2?red:gold,i*1.1,1.15);
+}
+}
+for(const i of[-1,0,1]){
+const x=i*w;
+bead(x,0,0.036,0.072,red);
+bead(x,-0.014,0.081,0.046,gold);
+bead(x,-0.105,0.061,0.021,gold);
+for(let k=-2;k<=2;k++)
+bead(x+k*0.016,-0.167,0.045,0.015,k%2?red:orange,k*0.18,3.2);
+}
+chain.count=n;
+chain.position.set(0,high-0.25,0.077);
+chain.receiveShadow=true;
+return chain;
+}
+
+
 function face(ivory){
 const eyes=[-1,1].map((s)=>{
 const[side,up]=[s*0.33,0.12];
@@ -75,6 +122,11 @@ export function tanker(w,h,px){
 const tall=h>w;
 const board=h*(tall?0.8:0.74);
 const g=truck('studio',w,board,px,2);
+if(board>w*0.8){
+const chain=garland(w,g.userData.y0+board);
+g.userData.chain=chain;
+g.add(chain);
+}
 const top=1.5+board;
 const R=w*(tall?0.22:0.16);
 const mid=top+R*0.96+w*(tall?0.075:0.06);

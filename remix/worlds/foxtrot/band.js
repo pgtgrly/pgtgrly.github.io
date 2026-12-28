@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{Stage,GLASS,DRAWN}from'./film/stage.js';
 import{all}from'./film/stuff.js';
 import{Botch}from'./cast/botch.js';
@@ -25,7 +26,6 @@ sheet=new Sheet({kind:'news',paint:PAINT.orange,me:0.3});
 stage.pen.face=head;
 let frame=0,
 turn=0.35,
-seen=true,
 phone=false,
 quality=1;
 const size=()=>{
@@ -96,7 +96,6 @@ if(!size())return;
 tick();
 picture();
 });
-new IntersectionObserver(([e])=>(seen=e.isIntersecting)).observe(canvas);
 for(let i=0;i<24;i++)tick();
 picture();
 document.documentElement.classList.add('lit');
@@ -108,10 +107,9 @@ due=0,
 slow=0,
 fence=null;
 const loop=(now)=>{
-requestAnimationFrame(loop);
 const dt=Math.max(0,Math.min(0.25,(now-last)/1000));
 last=now;
-if(document.hidden||!seen)return;
+
 due+=dt*FPS;
 if(fence){
 if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
@@ -132,7 +130,12 @@ picture();
 fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
 gl.flush();
 };
-requestAnimationFrame(loop);
+whileVisible(loop,{
+resume(time){
+last=time;
+},
+target:canvas,
+});
 }
 const canvas=document.querySelector('canvas.band');
 if(canvas)start(canvas).catch(()=>document.documentElement.classList.remove('js'));

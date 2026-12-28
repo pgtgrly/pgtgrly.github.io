@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{effectsButton}from'/remix/parts/sound/button.js';
 import{dwell}from'/remix/parts/dwell.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{start}from'/remix/parts/kit/world.js';
@@ -451,7 +452,12 @@ w.aloft=birds(w,rng(44));
 yield'open';
 
 const St=w.part({from:0.1});
-w.signs=[];
+
+
+w.signs=Object.entries(SIGN).map(([k,s])=>{
+const i=w.stop(k);
+return new Sign($(`[data-sign=${k}]`),{...s,from:i-0.34,to:i+0.42,pad:tall?0.22:0.3});
+});
 const ground0={about:0.3,job:-0.6,writing:-0.3,studio:0.4,star:-0.4,end:44};
 for(const[k,kind]of[
 ['about','step'],
@@ -617,10 +623,6 @@ yield 4;
 terrace(bag.in(-44,45,-64,0.46),r);
 bag.all(M,scene);
 yield 6;
-w.signs=Object.entries(SIGN).map(([k,s])=>{
-const i=w.stop(k);
-return new Sign($(`[data-sign=${k}]`),{...s,from:i-0.34,to:i+0.42,pad:tall?0.22:0.3});
-});
 S.lamp.shadow.camera.far=330;
 S.lamp.shadow.needsUpdate=true;
 w.flies=motes(w,{
@@ -747,17 +749,11 @@ w.beasts?.startle(true);
 for(let i=0;i<6;i++)
 w.water.drop(w.P.x+(Math.random()-0.5)*30,w.P.z-12+(Math.random()-0.5)*24,1,0.03);
 });
-{
-const b=$('[data-sound]');
-let set=null;
-b.hidden=!(window.AudioContext||window.webkitAudioContext);
-b.addEventListener('click',async()=>{
-const on=b.getAttribute('aria-pressed')!=='true';
-b.setAttribute('aria-pressed',on);
-set||=(await import('./hum.js')).hum(w);
-set(on);
-});
-}
+effectsButton(
+$('[data-sound]'),
+()=>import('./hum.js'),
+({hum})=>hum(w),
+);
 
 addEventListener('focusin',(e)=>{
 const s=e.target.closest?.('.stop'),

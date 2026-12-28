@@ -2,7 +2,9 @@
 // The ball: the cloths printed on it, how large it is in this window, and how it hangs, dents and turns.
 import { state } from './state.js';
 import { stage, m4 } from './stage.js';
-import { pagePrint, nameArt, bombArt, boomArt } from './prints.js';
+import { releasePaper, pagePrint, nameArt, bombArt, boomArt, stitchedArt } from './prints.js';
+import { apps } from './apps.js';
+import { game } from './speller.js';
 import { rustle } from './rustle.js';
 import { min, max, round, sqrt, root, $, calm, still, pin, clamp, CLOTHS, FAR } from './insideout.js';
 
@@ -17,10 +19,11 @@ const gl = canvas.getContext('webgl2', {
 });
 if (!gl) throw new Error('no 3D here');
 export const who = gl.getExtension('WEBGL_debug_renderer_info'),
-  soft =
-    /swiftshader|llvmpipe|software/i.test(who ? gl.getParameter(who.UNMASKED_RENDERER_WEBGL) : '') &&
-    pin == null;
-export const S = stage(gl, soft || band);
+  soft = /swiftshader|llvmpipe|software/i.test(
+    gl.getParameter(who ? who.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+  );
+const compact = band || soft || matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory ?? 8) <= 4;
+export const S = stage(gl, soft || band, compact);
 export const leaves = [...document.querySelectorAll('.leaf')],
   acts = [...document.querySelectorAll('.act')],
   live = !calm && !still,
@@ -33,33 +36,46 @@ export let W = 1,
   tall = false,
   short = false,
   tops = [0];
-state.scale = soft ? 0.5 : 1;
+state.scale = soft ? (live ? 0.58 : 0.84) : 1;
+// Every leaf has a print. Limit the sum of their mipmaps independently
+// of the multisample framebuffer and the ambient occlusion passes.
+const density = (pixels) => min(devicePixelRatio || 1, 2, sqrt(pixels / max(1, W * H)), 4096 / max(1, W, H));
 /* prints */
 export const blank = S.none,
   pages = CLOTHS.map(() => null),
   boomPage = [null],
   art = { name: null, bomb: null, boom: null };
+export const sewn = () => (!band && apps.app !== game ? apps.app : null);
 let stale = true;
+let newStitch = true;
+export function stitch() {
+  newStitch = true;
+}
 export const paint = () => {
-  if (!stale || band) return;
-  stale = false;
+  if (band || (!stale && !newStitch)) return;
+  const all = stale;
+  stale = newStitch = false;
   const box = canvas.getBoundingClientRect();
-  art.name = S.picture(
-    nameArt(
-      '#f6ead6',
-      tall ? clamp((1.02 / 0.628) * Math.asin(min(1, (0.94 * W) / 2 / R)) - 1.02, 0, 0.8) : 1,
-    ),
-    art.name,
-  );
-  art.bomb = S.picture(bombArt(tall), art.bomb);
-  art.boom = S.picture(boomArt(tall), art.boom);
-  const d = min(2, devicePixelRatio || 1) * (soft ? 0.8 : 1);
+  if (all)
+    art.name = S.picture(
+      nameArt(
+        '#f6ead6',
+        tall ? clamp((1.02 / 0.628) * Math.asin(min(1, (0.94 * W) / 2 / R)) - 1.02, 0, 0.8) : 1,
+      ),
+      art.name,
+    );
+  const app = sewn();
+  art.bomb = S.picture(app ? stitchedArt(tall, app, false) : bombArt(tall), art.bomb);
+  art.boom = S.picture(app ? stitchedArt(tall, app, true) : boomArt(tall), art.boom);
+  const d = density(compact ? 1.04e6 : 1.9e6) * (soft ? 0.88 : 1);
   leaves.forEach((l, i) => {
+    if (!all && i !== 2) return;
     l.classList.remove('blown');
     pages[i] = S.picture(pagePrint(l, W, H, d, box), pages[i]);
   });
   leaves[2].classList.add('blown');
   boomPage[0] = S.picture(pagePrint(leaves[2], W, H, d, box), boomPage[0]);
+  releasePaper();
   leaves[2].classList.toggle('blown', state.blown);
 };
 /* the window on to it */
@@ -81,7 +97,7 @@ export const fit = () => {
         ? min(W * 0.24, H * 0.41)
         : min(H * 0.47, W * 0.43);
   root.style.setProperty('--ball', R + 'px');
-  dpr = min(devicePixelRatio || 1, 2) * state.scale;
+  dpr = density(compact ? 1.45e6 : 2.8e6) * state.scale;
   const cw = max(2, round(W * dpr)),
     ch = max(2, round(H * dpr));
   if (canvas.width !== cw || canvas.height !== ch) {
@@ -102,7 +118,7 @@ export const viewOf = (k) => {
     const bomb = k === 2 || k === 'boom',
       side = short ? 0.47 : 0;
     return bomb
-      ? { r: R * 0.84, up: short ? -0.17 : tall ? -0.03 : -0.135, side }
+      ? { r: R * (tall && H <= 752 ? 0.98 : 0.84), up: short ? -0.17 : tall ? -0.03 : -0.135, side }
       : { r: R, up: band ? -0.1 : short ? -0.08 : 0, side };
   },
   printOf = (k) => {

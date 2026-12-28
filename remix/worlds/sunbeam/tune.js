@@ -164,5 +164,10 @@ vibrato:0,
 },
 },
 
-on:{app:'pop','[data-bang]':['fuse',['bang',{wait:1.5}]],'[data-throw]':'throw'},
+on:{
+app:'pop',
+'[data-bang][data-pattern]':['pop',['pop',{wait:0.1}],['pop',{wait:0.2}]],
+'[data-bang]:not([data-pattern])':['fuse',['bang',{wait:1.5}]],
+'[data-throw]':'throw',
+},
 };

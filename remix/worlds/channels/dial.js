@@ -68,6 +68,7 @@ place=w.now?.near?(w.places[1]??w.places[0]):w.places[0],
 {style,dataset}=document.documentElement;
 screen(place).forEach((v,i)=>style.setProperty(`--s${'xywh'[i]}`,`${v.toFixed(1)}px`));
 dataset.on=w.now?.kind??'';
+if(w.now?.kind==='puppets')w.show?.frame(screen(place));
 this.keys.forEach((key,i)=>{
 const[x,y,wide,high]=place.at[i]??[];
 if(!wide)key.removeAttribute('style');

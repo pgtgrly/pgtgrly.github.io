@@ -150,5 +150,5 @@ foam.list.forEach((b)=>{
 if(b.hide)b.r=b.rr;
 });
 it.n++;
-if(still||pinned||soft)gl.finish();
+if(pinned)gl.finish();
 }

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{clamp,mix,smooth as ease}from'/remix/parts/kit/shape.js';
-import{game,guest}from'/remix/parts/words.js';
+import{game,guest,tiles}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
 import{Botch,STANDS}from'../cast/botch.js';
 import{Fetch}from'../cast/fetch.js';
@@ -15,7 +15,7 @@ import{Burst}from'./burst.js';
 import{Errand}from'./errand.js';
 
 const HOIST=3.2;
-const featured=()=>!apps.app||apps.app===game;
+const featured=()=>apps.app===game&&Boolean(tiles.length);
 
 
 function stepGuest(w,m,dt){
@@ -38,16 +38,26 @@ function stepShields(w,m,dt){
 for(const s of m.shields.values()){
 const here=apps.app===s.app,
 P=s.puppet;
-s.on=near(s.on,here?1:0,here?3.2:5,dt);
-s.v+=(-s.swing*14-s.v*1.5)*dt;
+if(!here){
+s.on=0;
+P.show=false;
+continue;
+}
+const motion=s.app.motion,
+fall=motion==='pour',
+arc=motion==='orbit',
+pull=motion==='attract';
+s.on=w.still?1:near(s.on,1,10,dt);
+s.v+=(-s.swing*26-s.v*4.3)*dt;
 s.swing+=s.v*dt;
-P.show=s.on>0.01;
-P.lift=(1-s.on)*HOIST;
-P.fade=ease(0,0.6,s.on);
-P.scale=m.shieldAt.k;
-P.x=m.shieldAt.x+s.swing*0.5;
-P.y=m.shieldAt.y+(1-s.on)*2.4;
-P.a=s.swing*0.22;
+P.show=true;
+const a=1-s.on;
+P.lift=a*0.35;
+P.fade=ease(0,0.5,s.on);
+P.scale=m.shieldAt.k*(1-a*0.22);
+P.x=m.shieldAt.x+s.swing*0.39+(pull?s.dir*a*0.7:0);
+P.y=m.shieldAt.y+a*(fall?1.4:0.6);
+P.a=s.swing*(arc?0.62:0.27)-s.dir*a*(arc?1.28:0.35);
 }
 }
 
@@ -83,7 +93,14 @@ x=S.x0+u*(m.fizz?5.98:6.5),
 b=m.botch,
 f=m.fetch;
 m.bomb.lay(S,k,floor,x);
-m.letters.lay(S,S.k*(phone?1:1.06),phone?Math.min(S.top-0.55,m.bomb.y+4.3*k):2.85);
+
+
+const rack=phone?{...S,cx:S.cx-S.w*0.12,w:S.w*0.76}:S;
+m.letters.lay(
+rack,
+S.k*(phone?1:1.06),
+phone?Math.min(S.top-(S.top<-1.5?0.66:0.5),m.bomb.y+4.3*k):2.85,
+);
 m.burst.lay(S.k);
 b.scale=f.scale=size*0.8;
 m.bx=S.x0+u*1.4;
@@ -105,7 +122,7 @@ m.fy=floor+0.32*m.fizz.scale;
 const high=(phone?S.top-0.1:3.95)-floor;
 m.shieldAt={
 x:S.x0+u*6.65,
-y:floor+high*0.5+0.1,
+y:floor+high*0.5+(phone&&S.top<-1.5?-0.23:0.1),
 k:Math.min(high/2/(SHIELD+0.12),(u*2.95)/SHIELD),
 };
 if(m.set)return;
@@ -118,18 +135,41 @@ m.letters.all.forEach((p,i)=>(p.x=m.letters.home(i)));
 },
 enter(w,m){
 m.bomb.mend(w);
-if(apps.app)this.show(w,m);
+this.show(w,m);
 },
 
-show(w,m){
+show(w,m,{d=1}={}){
 const{app}=apps;
-if(!featured()&&!m.shields.has(app)){
+if(app&&!featured()&&!m.shields.has(app)){
+
+
+if(m.shields.size===5){
+const[key,entry]=m.shields.entries().next().value;
+for(const n of entry.puppet.list)w.light.drop(n.piece);
+m.all.splice(m.all.indexOf(entry.puppet),1);
+m.shields.delete(key);
+}
 const puppet=w.need(shield(app,apps.at));
 m.shields.set(app,{app,puppet,on:0,swing:0,v:0});
 m.all.splice(m.all.indexOf(m.botch),0,puppet);
 }
 const s=m.shields.get(app);
-if(s)s.v=2.2;
+if(s){
+m.shields.delete(app);
+m.shields.set(app,s);
+Object.assign(s,{dir:d,v:w.still?0:2.2*d,swing:0,on:w.still?1:0.38});
+}
+m.on=featured()?1:0;
+if(!m.on){
+for(const p of m.burst.out)p.show=false;
+for(const p of m.burst.puffs)p.show=false;
+}
+m.letters.all.forEach((p,i)=>{
+p.flight=null;
+p.x=m.letters.home(i);
+p.y=m.letters.y+(w.still?0:0.32);
+p.show=Boolean(m.on&&i<m.letters.many);
+});
 m.botch.roll=1;
 w.say('hoist',m.shieldAt?.x);
 },
@@ -165,7 +205,7 @@ m.burst.step(w,dt);
 if(m.fizz)stepGuest(w,m,dt);
 stepShields(w,m,dt);
 for(const P of[bomb.puppet,...(m.fizz?[m.fizz]:[])]){
-P.show=m.on>0.01;
+P.show=here&&m.on>0.01;
 P.lift=(1-m.on)*HOIST;
 P.fade=ease(0,0.6,m.on);
 }

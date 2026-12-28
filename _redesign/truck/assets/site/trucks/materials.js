@@ -3,12 +3,33 @@
 import * as T from '../kit/three.min.js';
 import { painted } from '../kit/geo.js';
 
-const tex = (cv, srgb) => {
+// Every board has a single owner and is painted only once. On a
+// rotating phone a board can retire before it has ever come into view.
+// Either way, release the 2D copy once the driver has its own copy.
+// A lost context retires the renderer and reverts to the HTML boards.
+function dry(t) {
+  t.onUpdate = null;
+  t.removeEventListener('dispose', unused);
+  t.image.width = t.image.height = 1;
+}
+function unused({ target }) {
+  dry(target);
+}
+export const tex = (cv, srgb) => {
   const t = new T.CanvasTexture(cv);
   t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
   t.anisotropy = 8;
+  t.onUpdate = dry;
+  t.addEventListener('dispose', unused);
   return t;
 };
+// Keep only a short run of tailgates and roof signs already painted.
+export const PAINT_LIMIT = 4;
+export function strip(enamel) {
+  // The three surface channels use the same mask.
+  for (const t of [enamel.map, enamel.roughnessMap]) t.dispose();
+  enamel.dispose();
+}
 // a lamp close by must not burn a hole in the paint
 export const calm = (sh) => {
   sh.fragmentShader = sh.fragmentShader.replace(

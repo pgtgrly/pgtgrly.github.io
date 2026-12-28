@@ -317,6 +317,8 @@ glass.draw();
 
 size(W,H,dpr){
 const{t}=this;
+const seat=`${innerWidth} ${innerHeight}`;
+if(this.seat===seat&&t.water?.width===W&&t.water?.height===H)return false;
 this.drop();
 const{small}=this.stage;
 const make=(d,more={})=>
@@ -332,7 +334,7 @@ t.glow2=make(half*7);
 t.haze=make(half*26);
 t.haze2=make(half*26);
 if(this.room){
-t.raw=make(half,{depthBuffer:true,samples:4});
+t.raw=make(half,{depthBuffer:true,samples:W*H>1.8e6*half*half?0:4});
 t.raw.depthTexture=new T.DepthTexture(t.raw.width,t.raw.height,T.UnsignedIntType);
 }
 t.room=make(this.room?half:1e4);
@@ -343,10 +345,10 @@ depthBuffer:false,
 generateMipmaps:true,
 minFilter:T.LinearMipmapLinearFilter,
 });
-const seat=`${innerWidth} ${innerHeight}`;
 if(this.seat!==seat)this.sit();
 this.seat=seat;
 if(this.room)this.room.fresh=true;
+return true;
 }
 
 drop(){

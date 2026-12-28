@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{Stage,GLASS,DRAWN}from'./film/stage.js';
 import{all}from'./film/stuff.js';
 import{Dirt}from'./film/dirt.js';
@@ -269,10 +270,8 @@ more+=clamp(off*0.08,-0.5*more,0.5*more);
 return more;
 }
 function loop(now){
-requestAnimationFrame(loop);
 const dt=Math.max(0,Math.min(0.25,(now-last)/1000));
 last=now;
-if(document.hidden)return;
 const want=page.follow(dt);
 due+=beat(dt);
 if(due<1||!ready())return;
@@ -355,9 +354,11 @@ see();
 film.u=page.where();
 tick(film.u);
 picture();
-requestAnimationFrame((now)=>{
-last=now;
-loop(now);
+whileVisible(loop,{
+resume(time){
+last=time;
+asked=0;
+},
 });
 }
 document.documentElement.classList.add('lit');

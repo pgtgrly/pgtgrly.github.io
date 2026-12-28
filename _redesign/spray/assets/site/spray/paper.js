@@ -3,7 +3,7 @@
 import { TAU, mix } from './gl.js';
 import { MARK } from './mark.js';
 import { GLYPH } from '../kit/strokes.js';
-import { list, tiles } from '../words.js';
+import { game, list, tiles } from '../speller.js';
 import { draw } from '../marks.js';
 import { x, o, cell, grad, path } from './press.js';
 
@@ -118,10 +118,11 @@ const poster =
     draw(x, app, w / 2, h / 2, w * 0.78);
     end();
   };
-export const HOW_MANY = Math.min(4, Math.floor(16 / Math.max(1, list.length - 1))); // of each poster
+const posters = list.filter((app) => app !== game);
+export const HOW_MANY = Math.min(4, Math.floor(16 / Math.max(1, posters.length))); // of each poster
 export function papers() {
   tiles.forEach(({ letter, i, late }) => cell('t' + i, i * 256, 410, 252, 252, tile(letter, !late)));
-  list.slice(1, 17).forEach((app, i) => {
+  posters.slice(0, 16).forEach((app, i) => {
     for (let j = 0; j < HOW_MANY; j++) {
       const k = i * HOW_MANY + j;
       cell(

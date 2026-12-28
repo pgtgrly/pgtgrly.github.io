@@ -1,9 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Walking round the cloud. Hundreds of things hang on threads in one place, and from a few spots on the ring round them they add up to something.
+import { surface } from './surface.js';
+import { whenIdle, whileVisible } from './visible.js';
 import { Hall } from './hall.js';
 import { FRAME, HALL } from './picture.js';
 import { AFTER, OTHER, STUDIO, pose, tuckIn } from './places.js';
-import { list, tiles } from './words.js';
+import { game, list, tiles } from './speller.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
 import { apps } from './apps.js';
@@ -52,7 +54,7 @@ const w = {
   time: 0,
   idle: 0,
   five: false, // the bomb has gone off, so there are more letters
-  other: false, // another app than the featured one is being shown
+  other: false, // the picture hangs in place of letter tiles
   lit: null, // seconds since the fuse was lit
   dirty: true,
   sound: new Sound(plan),
@@ -195,7 +197,7 @@ function hear(near, wind) {
 /* somebody who only looks on sees the bomb go off once */
 let waited = 0;
 function byItself(dt, near, there) {
-  if (near !== STUDIO || w.lit != null || w.still || pin != null || waited > 14) return;
+  if (near !== STUDIO || w.other || w.lit != null || w.still || pin != null || waited > 14) return;
   waited += dt;
   if (waited > 14 && there) fuse.light();
   else waited = Math.min(waited, 14);
@@ -205,7 +207,6 @@ const draw = () => {
   w.dirty = false;
 };
 function frame(now) {
-  requestAnimationFrame(frame);
   if (!alive || !w.W) return;
   const gone = Math.max(0, now - pace.last);
   pace.last = now;
@@ -283,8 +284,14 @@ function news() {
     root.classList.add('flat');
     alive = false;
   });
-  apps.on(({ app, d }) => {
-    w.other = app !== list[0];
+  apps.onFrame(({ app, d }) => {
+    label(app);
+    w.reverse = false;
+    w.lit = null;
+    fuse.shake = 0;
+    w.hall.U.uBlast.value.w = 0;
+    if (fuse.said) fuse.said.textContent = '';
+    w.repaint(STUDIO);
     boards.show(app);
     if (w.still) swarm.put(w.place());
     else {
@@ -297,6 +304,12 @@ function news() {
   });
 }
 
+function label(app) {
+  w.other = !!app && app !== game;
+  const button = $('.fuse');
+  if (button) button.textContent = w.other ? 'Turn them over' : 'Light the fuse';
+}
+
 async function start() {
   await D.fonts?.load('700 20px "Hanken Grotesk"');
   w.hall = new Hall($('.hall'), { still: w.still, small: w.small });
@@ -304,16 +317,17 @@ async function start() {
   paint = new Paint(w);
   boards = new Boards(w);
   boards.app = apps.app;
+  label(apps.app);
   swarm = new Swarm(w, boards);
   crew = new Crew(w);
   fuse = new Fuse(w, swarm, boards, crew);
   hands = new Hands(w, swarm, crew, fuse);
   crew.hands = hands;
-  w.repaint = () => {
+  w.repaint = (only) => {
     const { layout, H } = w;
     // Allow for a wrapped title and for changes to the size of the actual app.
     // The paint pass below must see the same positions as the links.
-    for (const copy of copies) {
+    for (const copy of only == null ? copies : [copies[only]]) {
       const blocks = [...copy.children].filter((block) => block.offsetHeight && !block.matches('.five'));
       for (const block of blocks) {
         block.style.removeProperty('--lift');
@@ -379,24 +393,22 @@ async function start() {
     return;
   }
   pace.last = performance.now();
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    resume(time) {
+      pace.last = time;
+    },
+  });
   // the light that comes back from the walls, for the places you have not been to yet
   const more = [1, 2, 3, 4, 5];
   const next = () => {
     if (!more.length) return;
     w.hall.radFor(more.shift());
-    (window.requestIdleCallback || setTimeout)(next, { timeout: 900 });
+    whenIdle(next, { timeout: 900 });
   };
-  setTimeout(next, 700);
+  setTimeout(() => whenIdle(next, { timeout: 900 }), 700);
 }
 
-let able = false;
-try {
-  able = !!D.createElement('canvas').getContext('webgl2');
-} catch {
-  /* no graphics card, so the page stays as it was sent */
-}
-if (able) start();
+if (await surface($('.hall'), { depth: true, colour: 'half' })) start();
 else {
   root.classList.remove('js');
   root.classList.add('flat');

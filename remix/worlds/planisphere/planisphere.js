@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whenVisible,whileVisible}from'/remix/parts/visible.js';
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
 import{rad,unit}from'./sky.js';
 import{mul,turned,flip,unitv,local,turnBy,EPS}from'./turns.js';
@@ -67,7 +68,7 @@ kind=m.land[m.swap<0.5?0:1],
 here=soil.places[kind],
 night=Math.max(m.veil,1-smooth(-0.3,-0.06,m.sun[2])),
 px=pic.dpr*(phone?0.8:clamp(canvas.clientHeight/820,0.8,1.5)),
-studio=sign.shape==='studio'&&!sign.app,
+studio=sign.shape==='studio'&&sign.bomb,
 spark=sign.spark&&studio?unitv(turned(m.cam,turned(m.hand,sign.spark))):[0,0,-1],
 all={
 uRes:[W,H],
@@ -223,7 +224,7 @@ if((told+=dt)>TELLS){
 told=0;
 tell();
 }
-if(!document.hidden&&dt<1.5){
+if(dt<1.5){
 late=dt>SLOW?late+Math.min(dt,0.4):Math.max(0,late-dt*0.5);
 if(late>1.2&&pic.scale>SMALLEST){
 pic.scale=Math.max(SMALLEST,pic.scale*0.8);
@@ -232,7 +233,6 @@ fit();
 draw();
 }
 }
-requestAnimationFrame(frame);
 }
 const again=()=>{
 step(0.05);
@@ -240,7 +240,14 @@ draw();
 tell();
 };
 
-const wake=()=>still&&!pinned&&requestAnimationFrame(again);
+let wakeFrame=0;
+const wake=()=>{
+if(!still||pinned||wakeFrame)return;
+wakeFrame=requestAnimationFrame(()=>{
+wakeFrame=0;
+again();
+});
+};
 
 async function engrave(){
 const todo=await figs.engrave();
@@ -249,14 +256,15 @@ const f=todo.shift();
 if(!f)return;
 figs.inkOf(f);
 if(still&&!pinned)draw();
-if(!pinned)setTimeout(next,120);
+if(!pinned&&todo.length)setTimeout(()=>whenVisible().then(next),120);
 };
 if(pinned)while(todo.length)next();
-else setTimeout(next,900);
+else setTimeout(()=>whenVisible().then(next),900);
 }
 
 async function build(){
 for(const kind of new Set(S.map((s)=>s.land))){
+if(document.hidden)await whenVisible();
 await soil.want(kind,kind==='hill'&&!band?seats():{});
 if(kind==='hill'&&!band)crew=new Crew(soil.places.hill);
 if(still||band){
@@ -336,7 +344,7 @@ e.preventDefault();
 root.classList.remove('lit');
 });
 if(!band)hands.listen();
-apps.on(()=>{
+apps.onFrame(()=>{
 sound.play('join');
 crew?.glance();
 wake();
@@ -344,14 +352,19 @@ wake();
 if(pinned)return forTests(Promise.all(done));
 if(still)return addEventListener('scroll',wake,{passive:true});
 if(band)
-return setInterval(()=>{
-if(document.hidden||scrollY>canvas.clientHeight)return;
+return whileVisible(
+()=>{
 step(0.05);
 draw();
-},1000);
+},
+{interval:1000,target:canvas},
+);
 last=performance.now();
-requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>(last=performance.now()));
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 }
 const go=async()=>{
 if(!innerWidth||!innerHeight||!canvas.clientHeight)

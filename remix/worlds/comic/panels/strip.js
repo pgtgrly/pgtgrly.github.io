@@ -3,20 +3,17 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{at,box}from'/remix/parts/kit/geo.js';
-import{clamp}from'/remix/parts/kit/shape.js';
+import{apps}from'/remix/parts/apps.js';
 import{solid}from'../cast/gear.js';
 import{P,tint}from'../pen.js';
-import{game,spelling}from'/remix/parts/words.js';
+import{game,spelling}from'/remix/parts/speller.js';
 import{Chase}from'./chase.js';
-import{Letters}from'./letters.js';
+import{Letters,shelf}from'./letters.js';
 import{Prints}from'./prints.js';
 import{cam,flat,half}from'./props.js';
 
 const FOV=22;
 const TALL=4.15;
-const RUB=0.32;
-const NEXT=0.05;
-
 const nobody={
 ready:true,
 fit(){},
@@ -31,6 +28,8 @@ export function strip(v){
 const scene=new T.Scene();
 const c=cam(FOV,[0,1.6,9],[0,1.6,0]);
 const chase=new Chase(scene);
+const ledge=shelf();
+scene.add(ledge);
 scene.add(
 solid(P(at(box(40,0.5,4),0,-0.25,0),tint(10,0,0),{id:11})),
 flat(
@@ -51,24 +50,26 @@ line:2.3,
 anchor:{},
 });
 
-const kept=new Map();
-const count=()=>v.mids?.length||5;
-const build=(app)=>{
-if(!app)return nobody;
-if(!kept.has(app)){
-const set=app===game&&spelling(app).before?new Letters():new Prints(app,count());
+
+
+
+const count=()=>v.mids?.length||v.el.querySelectorAll('.win').length||5;
+const first=apps.list.find((app)=>app!==game);
+const print=first?new Prints(first,count()):null;
+const word=game&&spelling(game).before?new Letters():null;
+for(const set of[print,word]){
+if(!set)continue;
 set.panel=v;
-kept.set(app,set);
+set.visible=false;
+scene.add(set);
 }
-return kept.get(app);
-};
 let room=null;
 let play=nobody;
-let coming=null;
 const enter=(app)=>{
-if(play!==nobody)scene.remove(play);
-play=build(app);
-if(play!==nobody)scene.add(play);
+if(play!==nobody)play.visible=false;
+play=!app?nobody:app===game&&word?word:(print??nobody);
+if(play===print)print.show(app);
+if(play!==nobody)play.visible=true;
 if(room)play.fit(room);
 };
 
@@ -81,21 +82,14 @@ c.lookAt(0,H-0.35,0);
 const across=(k)=>(k-0.5)*2*H*wide;
 const lift=2*H-TALL;
 room={half:H*wide,lift,top:lift+2.6,xs:v.mids.map(across),cuts:v.gut.map(across)};
+ledge.position.y=lift;
 room.size=0.92*Math.min(1,((H*wide*2)/count()/1.02)*1+0.1);
-if(play===nobody)enter(game);
+if(play===nobody)enter(apps.app);
 else play.fit(room);
 };
-
 v.turn=(app,S)=>{
-if(!room||S.still){
 enter(app);
-return null;
-}
-S.sound('rub');
-return new Promise((done)=>{
-coming?.done();
-coming={app,left:0,done};
-});
+if(!S.still)S.sound('rub');
 };
 v.tap=(ray,S)=>{
 play.hitBy(ray);
@@ -108,19 +102,23 @@ play.settle(S);
 chase.show(room.half*0.62,S.still?0:steps);
 };
 v.step=(dt,S,t)=>{
-if(coming){
-coming.left+=dt;
-if(coming.left>RUB+NEXT*count()){
-enter(coming.app);
-v.age=0;
-coming.done();
-coming=null;
-}
-}
 play.step(dt,S,t,S.point(v));
 chase.step(dt,S,t,{...room,ready:play.ready,passed:(a,b)=>play.passed(a,b,S)});
+ledge.visible=play===word||S.still;
+
+
+if(S.still&&chase.x!==null){
+const spare=
+play===word&&word.fizz?Math.min(3,Math.max(0,Math.floor(2+(2*word.at)/room.half))):3;
+const size=Math.min(0.57,room.half*0.36);
+chase.all.forEach((piece,i)=>{
+const k=2-i;
+piece.position.set(((k>=spare?k+1:k)*0.5-0.75)*room.half,room.top+0.06,0.14);
+piece.scale.multiplyScalar(size/room.size);
+});
+}
+if(play===print)print.follow(chase,t);
 };
-v.printed=(i,q)=>
-coming?Math.min(q,clamp(1-(coming.left-i*NEXT)/RUB)):play.printed(i,q);
+v.printed=(i,q)=>play.printed(i,q);
 return v;
 }

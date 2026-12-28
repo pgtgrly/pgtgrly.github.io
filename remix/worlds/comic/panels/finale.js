@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{printed}from'../story.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{at,box,V}from'/remix/parts/kit/geo.js';
 import{clamp,smooth,TAU}from'/remix/parts/kit/shape.js';
@@ -9,8 +10,9 @@ import{solid}from'../cast/gear.js';
 import{Hero}from'../cast/hero.js';
 import{Robot}from'../cast/robot.js';
 import{merge,P,pen,tint}from'../pen.js';
-import{before,tiles}from'/remix/parts/words.js';
-import{tile,word}from'./lettering.js';
+import{before,tiles}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
+import{mark,tile,word}from'./lettering.js';
 import{back,blink,cam,flat,half,pin,puffs}from'./props.js';
 
 const FOV=24;
@@ -81,6 +83,18 @@ const c=cam(FOV,[0,1.6,9.5],[0,1.6,0]);
 const[hero,robot,dog,bomb,boom]=[new Hero(),new Robot(),new Dog(),new Bomb(),new Boom()];
 const u={uBoom:{value:0},uSunY:{value:1.5}};
 const seats=tiles.map((one)=>tile(one,0.56,0.32));
+let stamps;
+v.turn=(app)=>{
+if(printed()){
+if(!stamps){
+stamps=Array.from({length:5},()=>mark(app));
+scene.add(...stamps);
+}else for(const m of stamps)m.print(app);
+}
+if(stamps)for(const m of stamps)m.visible=!!printed();
+for(const m of seats)m.visible=!printed();
+};
+v.turn(apps.app);
 const clouds=puffs(SMOKE,[0,0,0],9,{line:1.2});
 const needle=pin();
 needle.position.set(-0.3,0.34,0.02);
@@ -139,7 +153,10 @@ look:S.gaze(v,hero,1),
 size:v.size,
 };
 u.uBoom.value=S.boom?smooth(1.6,0.5,now):0;
-const top=row(seats,S.late?tiles.length:before.length,v,at);
+const top=
+printed()&&stamps
+?row(stamps,stamps.length,v,at,true)
+:row(seats,S.late?tiles.length:before.length,v,at);
 needle.visible=S.needle;
 v.breathless=now>=0&&now<FLY+0.4;
 sit(hero,v.mid,top,at);
@@ -153,13 +170,13 @@ return v;
 }
 
 
-function row(seats,n,v,{now,size}){
+function row(seats,n,v,{now,size},marks=false){
 if(!n)return{y:WALL,half:0};
 const step=Math.min(0.6*size,v.room/n);
 const k=step/0.6;
 seats.forEach((g,i)=>{
 g.visible=i<n;
-g.scale.setScalar(k);
+g.scale.setScalar(marks?0.56*k:k);
 g.position.set(
 v.mid+(i-(n-1)/2)*step,
 WALL+0.28*k+thrown(now,1+((i*7)%3)*0.4,1.2),

@@ -15,7 +15,7 @@
 //
 // Nothing is made, and nothing is heard, until the visitor presses the button (`[data-sound]` in the page).
 // The choice lasts for this tab. In another world in the same tab a tap starts it again. It stops when the tab is hidden.
-import { output, reachable } from './page.js';
+import { output, reachable, resumeOutput, pauseOutput } from './page.js';
 import * as voices from './voices.js';
 import { dice } from './theory.js';
 
@@ -141,7 +141,7 @@ export class Sound {
       if (document.hidden) {
         this.#rest(true);
       } else
-        this.desk.ctx.resume().then(() => {
+        resumeOutput().then(() => {
           if (this.#generation === generation && this.on && !document.hidden) this.#run();
         });
     });
@@ -172,7 +172,7 @@ export class Sound {
         this.#rest(true);
         return;
       }
-      await this.desk.ctx.resume();
+      await resumeOutput();
       if (generation !== this.#generation || document.hidden || !this.on) return;
       this.#hello();
       this.#run();
@@ -252,11 +252,8 @@ export class Sound {
     out.gain.cancelScheduledValues(ctx.currentTime);
     out.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
     clearTimeout(this.#tail);
-    const pause = () => {
-      if (ctx.state !== 'closed') ctx.suspend();
-    };
-    if (immediate) pause();
-    else this.#tail = setTimeout(() => !this.on && pause(), 450);
+    if (immediate) pauseOutput();
+    else this.#tail = setTimeout(() => !this.on && pauseOutput(), 450);
   }
   #show() {
     for (const b of this.buttons) {

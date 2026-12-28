@@ -58,8 +58,11 @@ else this.jolt(w[it.kind].globes[it.i]);
 
 app(){
 const{table}=this.w;
-if(apps.at===0)table.light();
-else this.jolt(table.front.g);
+if(table.fuse)table.light();
+else if(table.front){
+this.jolt(table.front.g);
+if(this.w.still)table.rock();
+}
 }
 jolt(globe){
 globe.shake(1.3);
@@ -97,8 +100,15 @@ press(e){
 const what=e.target.closest?.('[data-do]')?.dataset.do;
 const{w}=this;
 const keys=e.detail===0;
-if(what==='bang')w.table.light();
-else if(what==='other')w.hand.other(keys);
+if(what==='bang'){
+if(this.appFrame)return;
+this.appFrame=requestAnimationFrame(()=>{
+this.appFrame=0;
+this.app();
+if(w.still)w.run(0);
+});
+return;
+}else if(what==='other')w.hand.other(keys);
 else if(what==='back')w.hand.back();
 else if(what==='find')this.send();
 else if(what==='in')w.way.start();

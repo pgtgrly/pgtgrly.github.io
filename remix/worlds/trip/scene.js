@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{state}from'./state.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{U}from'./skin.js';
@@ -29,7 +30,7 @@ import{STATE,NOW,mood}from'./moods.js';
 import{VIEW,lean,aim}from'./camera.js';
 import{eye,seen,gaze}from'./gaze.js';
 import{curtains}from'./curtains.js';
-import{bang,bangB,swap,boom}from'./bang.js';
+import{resetTune,bang,bangB,swap,boom}from'./bang.js';
 import{things}from'./things.js';
 import{letters}from'./letters.js';
 import{channel,company}from'./crew/company.js';
@@ -45,7 +46,14 @@ const P=B.plan,
 i=state.ring++%6;
 U.uRing.value[i].set(P.radio,P.shelf+0.1,state.time,i);
 };
-apps.on(({app,d})=>channel(app,d));
+export function tune(app=apps.app,d=1){
+resetTune();
+channel(app,d);
+tr.clear();
+state.tunedAt=state.time;
+if(!state.live)tick(0);
+}
+apps.onFrame(({app,d})=>tune(app,d));
 
 
 let pinned=pin||0;
@@ -59,8 +67,11 @@ const bottom=(knobs.top>innerHeight/2?knobs.top:innerHeight)-18;
 for(const leaf of leaves)leaf.style.removeProperty('transform');
 cards=leaves.map((leaf)=>{
 const b=leaf.getBoundingClientRect();
-const extra=Math.max(0,Math.ceil(b.height-(bottom-top)));
-const start=extra?top-b.top:clamp(0,top-b.top,bottom-b.bottom);
+
+
+const lip=leaf.classList.contains('four')&&tall?Math.max(top,0.344*innerHeight):top;
+const extra=Math.max(0,Math.ceil(b.height-(bottom-lip)));
+const start=extra?lip-b.top:clamp(0,lip-b.top,bottom-b.bottom);
 return{start,extra};
 });
 acts.forEach((a,i)=>a.style.setProperty('--extra',cards[i].extra+'px'));
@@ -181,9 +192,9 @@ localStorage.setItem(KEEP,state.calm?'1':'0');
 if(slow){
 state.live=!state.calm;
 if(state.live){
-last=performance.now();
-requestAnimationFrame(frame);
+runScene();
 }else{
+stopScene?.();
 state.calmK=1;
 draw();
 }
@@ -197,6 +208,7 @@ if(i<0)return;
 const target=e.target.getBoundingClientRect();
 const card=cards[i],
 top=l.getBoundingClientRect().top;
+if(Math.abs(state.u-i)<0.15&&target.top>84&&target.bottom<innerHeight-66)return;
 const inside=target.top-top+target.height/2;
 const offset=clamp(inside-innerHeight/2,0,card?.extra||0);
 scrollTo({top:state.tops[i]+offset,behavior:'instant'});
@@ -215,17 +227,22 @@ f.focus({preventScroll:true});
 }
 });
 
+let stopScene;
+function runScene(){
+stopScene?.();
+stopScene=whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
+}
 let last=0,
 lag=0,
 good=0;
 function frame(now){
-if(!state.live)return;
+if(!state.live)return false;
 const raw=Math.max(0,now-last)/1000;
 last=now;
-if(document.hidden){
-requestAnimationFrame(frame);
-return;
-}
 let left=Math.min(raw,0.25);
 while(left>0.05){
 tick(0.05,false);
@@ -252,7 +269,6 @@ fit();
 tick(0.001);
 }
 }
-requestAnimationFrame(frame);
 }
 build();
 fit();
@@ -347,8 +363,5 @@ document.title+=' ready';
 if(pin!=null)posed();
 else{
 tick(0.016);
-if(state.live){
-last=performance.now();
-requestAnimationFrame(frame);
-}
+if(state.live)runScene();
 }

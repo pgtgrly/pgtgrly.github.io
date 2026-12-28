@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{clamp,mix,smooth,rng}from'/remix/parts/kit/shape.js';
 import{dwell}from'/remix/parts/dwell.js';
 import{prepared}from'/remix/parts/linking.js';
@@ -285,7 +286,6 @@ fit();
 const onTheWay=[];
 let last=0;
 function frame(time){
-requestAnimationFrame(frame);
 while(onTheWay.length&&gl.getSyncParameter(onTheWay[0],gl.SYNC_STATUS)===gl.SIGNALED)
 gl.deleteSync(onTheWay.shift());
 if(onTheWay.length>1&&time-last<3000)return;
@@ -350,6 +350,7 @@ document.title+=' ready';
 await sign.ready;
 run(slowCard?30:130);
 let asked=0;
+if(!band)
 addEventListener(
 'scroll',
 ()=>{
@@ -361,6 +362,10 @@ asked=requestAnimationFrame(()=>run(written?.stop===Math.round(place())?2:26));
 }else{
 run(12);
 last=performance.now();
-requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>(last=performance.now()));
+whileVisible(frame,{
+target:band?canvas:null,
+resume(time){
+last=time;
+},
+});
 }

@@ -175,10 +175,13 @@ export class Water {
   // Reserve the paper under the words. Drips and ripples are free to move
   // around them. The small mask only changes when a different page is read.
   protect(lines) {
-    const mask = document.createElement('canvas');
-    mask.width = Math.max(1, Math.ceil((this.w || 1) / 4));
-    mask.height = Math.max(1, Math.ceil((this.h || 1) / 4));
+    const mask = (this.mask ??= document.createElement('canvas'));
+    const W = Math.max(1, Math.ceil((this.w || 1) / 4)),
+      H = Math.max(1, Math.ceil((this.h || 1) / 4));
+    if (mask.width !== W) mask.width = W;
+    if (mask.height !== H) mask.height = H;
     const g = mask.getContext('2d');
+    g.clearRect(0, 0, W, H);
     g.fillStyle = g.shadowColor = '#fff';
     g.shadowBlur = 5;
     for (const b of lines) g.fillRect(b.left / 4 - 1, b.top / 4 - 1, b.width / 4 + 2, b.height / 4 + 2);
@@ -260,22 +263,6 @@ export class Water {
     if (had.canvas !== canvas) Object.assign(had, { canvas, picture: this.picture(canvas, had.picture) });
     return had.picture;
   }
-  // writing that lets go of the paper all at once: from now on it is ink in the water
-  loosen(sheets, words) {
-    const { G, gl } = this,
-      t = this.D.a;
-    G.onto(t);
-    for (const s of sheets) this.paint.draw(s, [this.w, this.h], t.w / this.w, 1e6, this.paper);
-    if (this.wp && words.length) {
-      gl.enable(gl.BLEND);
-      gl.blendEquation(gl.MAX);
-      for (const [cv] of words)
-        G.pass(this.wp, { uW: this.lettered(cv, 'dye'), uPaper: this.paper, uIn: 1 }, t);
-      gl.blendEquation(gl.FUNC_ADD);
-      gl.disable(gl.BLEND);
-    }
-    G.mip(t);
-  }
   trade() {
     [this.A, this.B, this.LA, this.LB, this.hasA, this.hasB, this.liveA, this.liveB] = [
       this.B,
@@ -304,6 +291,13 @@ export class Water {
     ])
       gl.texParameteri(gl.TEXTURE_2D, a, b);
     return t;
+  }
+  // Blot a burst before changing the picture. Retain the moving water
+  // and the paper, lifting only the pigment on the two current surfaces.
+  blot() {
+    this.drops.length = this.rings.length = 0;
+    if (this.D) this.G.clear(this.D.a);
+    if (this.Pd) this.G.clear(this.Pd.a);
   }
   // x, y in px from the top left; r in px
   drop(x, y, r, c, k = 1, force = 1) {

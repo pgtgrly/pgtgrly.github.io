@@ -2,7 +2,8 @@
 
 import{state}from'./state.js';
 import{rng,clamp,smooth}from'./pen.js';
-import{before}from'/remix/parts/words.js';
+import{letters}from'./heraldry.js';
+import{before}from'/remix/parts/speller.js';
 import{pin,calm,later}from'./goldleaf.js';
 import{S,snd}from'./desk.js';
 import{draw}from'./draw.js';
@@ -10,14 +11,21 @@ import{draw}from'./draw.js';
 
 export const bombAt=()=>{
 const B=state.L.bas,
-r=state.L.tall?clamp(B.h*0.23,23,45):B.h*0.47;
+r=state.L.tall?clamp(B.h*0.2,22,35):B.h*0.47;
 return{
-x:state.L.tall?B.x1-r*1.05:B.x0+(B.x1-B.x0)*0.6,
+x:state.L.tall?B.x1-r*2.18:B.x0+(B.x1-B.x0)*0.6,
 y:B.y-r-(state.L.tall?0:2),
 r,
 };
 };
 export function light(){
+if(!letters()){
+S.shone=S.T;
+S.shine=((S.shine||0)+0.125)%1;
+snd.play('botch');
+if(calm)draw();
+return;
+}
 if(S.fuse!==null||S.boom!==null)return;
 if(calm){
 S.gilt=later.map(()=>1);
@@ -98,7 +106,7 @@ f.on-=dt*0.22;
 }
 }
 S.bits=S.bits.filter((f)=>f.on>0);
-if(pin===null&&!calm&&S.stay[2]>2.2&&!S.once&&S.gilt[0]<1){
+if(letters()&&pin===null&&!calm&&S.stay[2]>2.2&&!S.once&&S.gilt[0]<1){
 S.once=1;
 light();
 }

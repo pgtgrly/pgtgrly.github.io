@@ -5,7 +5,7 @@ import{still,lying,u,soft,any,grain,lin,layers,dust,over,loose}from'./stage.js';
 import{dig}from'./state.js';
 import{strike,puff,inTag}from'./hands.js';
 import{TAU}from'/remix/parts/kit/shape.js';
-import{scatter}from'./letters.js';
+import{liftFind,scatter}from'./letters.js';
 import{treat}from'./crew.js';
 import{later,hop}from'./moves.js';
 import{hatch,rise}from'./beasts.js';
@@ -16,6 +16,8 @@ import{long,vertebra,K}from'./bones.js';
 
 
 export function setOff(){
+dig.reveal?.();
+if(dig.word?.mark)return liftFind();
 if(still){
 if(dig.bom.gone)dig.bom.gone=0.01;
 else bang();
@@ -135,8 +137,8 @@ u.uBoom.value.set(dig.bom.x,dig.bom.y,200,dig.wobble>6?(dig.wobble=0):dig.wobble
 const b=dig.bom,
 s=b.star,
 seen=Math.abs(b.y-dig.y-dig.H/2)<dig.H;
-s.visible=seen&&!b.gone;
-if(seen&&!b.gone){
+s.visible=seen&&!b.gone&&b.body.visible;
+if(s.visible){
 s.rotation.z=-dig.t*0.5-(b.t>0?b.t*b.t*9:0);
 const lit=b.t>=0;
 s.scale.setScalar(1+(lit?0.3*any():0.06*Math.sin(dig.t*4)));

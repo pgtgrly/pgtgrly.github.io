@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{clamp}from'./draw.js';
 import{PAGE}from'./colours.js';
 import{loaded}from'/remix/parts/faces.js';
@@ -14,8 +15,7 @@ lost=document.body.classList.contains('lost'),
 place=lost?new Edge():new Mind(),
 
 s={c,near:c,fire:document.createElement('canvas').getContext('2d'),time:0,u:0,pointer:null};
-let last=0,
-seen=true;
+let last=0;
 
 function fit(){
 const top=document.querySelector('.nav').offsetHeight,
@@ -52,12 +52,9 @@ c.fill();
 function frame(t){
 const dt=Math.min(0.05,(t-last)/1000||0.016);
 last=t;
-if(seen){
 s.time+=dt;
 place.tick(s,dt);
 draw();
-}
-requestAnimationFrame(frame);
 }
 
 await loaded;
@@ -82,6 +79,10 @@ draw();
 }
 });
 if(!calm){
-new IntersectionObserver(([e])=>(seen=e.isIntersecting)).observe(canvas);
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+target:canvas,
+});
 }

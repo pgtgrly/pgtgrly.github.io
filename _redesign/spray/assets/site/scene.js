@@ -9,7 +9,7 @@ import { W, H, root, q, still, pinned, signs, touch, N } from './run/room.js';
 import { known, made, hand } from './run/sheets.js';
 import { bomb, mouse, bits, papers } from './run/alive.js';
 import { resize, fine, room } from './run/places.js';
-import { drop, get, base } from './run/layers.js';
+import { get, base } from './run/layers.js';
 import { mixAir } from './run/air.js';
 import { goal, place, step } from './run/time.js';
 
@@ -39,15 +39,8 @@ function frame(clock) {
   if (!calm || (beat = !beat)) render();
   if (now.idle > 0.5 && now.idle < 9 && !mouse.down) {
     const n = Math.min(N - 1, now.piece + 1);
-    if (!made[n + 1]) {
-      get(n);
-      made.forEach((p, i) => {
-        if (Math.abs(i - 1 - now.piece) > 1) {
-          drop(p);
-          made[i] = null;
-        }
-      });
-    } else if (!known[n] && !hand.runs.length) base(n);
+    if (!made[n + 1]) get(n);
+    else if (!known[n] && !hand.runs.length) base(n);
   }
   if (gap > 55 && gap < 1500) slow++;
   else slow = Math.max(0, slow - 0.5);

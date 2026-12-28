@@ -1,10 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the two of them sit down to rest: a bomb with its fuse alight, a kettle hung over the spark, and a line of letters behind.
 // The bang throws every dye they have into the air. Lengths are in robots.
+import { apps } from './apps.js';
+import { draw as mark } from './marks.js';
 import { font, loaded } from './faces.js';
 import { clamp, mix, smooth } from './gl.js';
 import { bomb, COLOUR, dog, kettle, line, mug, patch, penguin, robot, round, spark, thread } from './sewn.js';
-import { after, before, guest, mixed, tiles } from './words.js';
+import { speller, after, before, guest, mixed, tiles } from './speller.js';
 
 await loaded;
 const WIDE = 3.2; // the line with the letters
@@ -18,7 +20,9 @@ const PATCHES = ['#e9b545', '#df7f6a', '#e8912f', '#c9c4d6'];
 const SIZE = 0.3;
 
 export class Camp {
-  constructor() {
+  constructor(still = false) {
+    this.still = still;
+    this.stoked = false;
     this.t = 0;
     this.boom = -1; // seconds since the fuse was lit
     this.times = 0; // how often it has gone off
@@ -35,17 +39,44 @@ export class Camp {
   get there() {
     return this.times > 0 || this.boom > BURN;
   }
+  choose() {
+    this.banner = apps.app === speller ? null : apps.app;
+    this.out = this.banner || !apps.app ? 0 : 1;
+    this.boom = -1;
+    this.stoked = false;
+    this.steam = this.still ? -9 : this.t;
+    this.hello = this.t;
+    this.times = 0;
+    this.order = tiles.map((t) => t.i);
+    this.turned = {};
+    const action = document.querySelector('[data-do="bang"]');
+    const hint = document.querySelector('[data-flame]');
+    if (action) action.textContent = this.out ? 'Light the fuse' : 'Stoke the fire';
+    if (hint) hint.textContent = this.out ? 'The kettle is on a bomb.' : 'The kettle is singing.';
+  }
   light(play) {
+    if (!this.out) {
+      this.stoked = !this.stoked;
+      this.steam = this.hello = this.still && !this.stoked ? -9 : this.t;
+      play('kettle');
+      return true;
+    }
+    if (this.still) {
+      this.times++;
+      this.was = this.shownOrder();
+      this.order = this.times === 1 ? tiles.map((t) => t.i) : mixed(this.times - 1);
+      play('bang');
+      return true;
+    }
     if (this.lit) return false;
     this.boom = 0;
     this.noise = play;
     play('fuse');
     return true;
   }
-  tick(dt, look, featured) {
+  tick(dt, look) {
     this.t += dt;
     this.look = look;
-    this.out += ((featured ? 1 : 0) - this.out) * (1 - Math.exp(-dt * 6));
     if (this.boom < 0) return null;
     const b = this.boom;
     this.boom += dt;
@@ -90,6 +121,7 @@ export class Camp {
       this.bark = this.t;
       play('bark');
     } else if (hit.what === 'kettle') {
+      if (!this.out) return this.light(play);
       this.steam = this.t;
       play('kettle');
     } else this.light(play);
@@ -121,7 +153,8 @@ export class Camp {
       );
     const rolling = b > 4.7 && b < 6.4 ? 1 - smooth(4.7, 6.3, b) : 0;
     const gone = b >= 0 && b < 4.7;
-    if (!gone) {
+    if (!this.out) this.fire(ctx, w);
+    else if (!gone) {
       const x = FIRE + rolling * 1.75;
       bomb(ctx, x, 0.2, 0.185, w, -rolling * 9);
       if (!rolling) {
@@ -213,6 +246,37 @@ export class Camp {
     });
     ctx.restore();
   }
+  get blaze() {
+    if (this.out) return 0;
+    return this.still ? +this.stoked : 1 - smooth(0.1, 1.45, this.t - this.steam);
+  }
+  // A small fire of overlapping felt leaves under the kettle.
+  fire(ctx, w) {
+    const more = this.blaze;
+    if (more > 0.08) {
+      // The hottest flecks rise on both sides of the kettle.
+      for (let i = 0; i < 7; i++) {
+        const u = (i * 0.61 + this.t * 0.73) % 1;
+        spark(
+          ctx,
+          FIRE + (i % 2 ? 1 : -1) * (0.21 + u * 0.17),
+          0.35 + 0.69 * u,
+          0.047 * more * (1 - 0.27 * u),
+          this.t + i,
+        );
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = FIRE + (i - 1) * 0.102,
+        dx = 0.043 * Math.sin(this.t * (7 + i) + i),
+        height = 0.28 + 0.14 * (i === 1) + 0.037 * Math.sin(this.t * 12 + i) + more * 0.14;
+      const p = new Path2D();
+      p.moveTo(x, 0.048);
+      p.quadraticCurveTo(x - 0.16, 0.084, x + dx, height);
+      p.quadraticCurveTo(x + 0.17, 0.128, x, 0.048);
+      patch(ctx, p, [COLOUR.madder, COLOUR.gold, COLOUR.orange][i], { w: w * 0.67, box: [0, 0.46] });
+    }
+  }
   // steam: a few wisps of muslin
   vapour(ctx, x, y, much) {
     ctx.lineCap = 'round';
@@ -245,6 +309,40 @@ export class Camp {
         ),
         w,
       );
+    }
+    if (this.banner) {
+      // Five pennants on the drying line, each stamped from the same block as the larger cloth.
+      const app = this.banner;
+      const phase = this.t * 2;
+      for (let i = 0; i < 5; i++) {
+        const x = 0.41 + 0.59 * i,
+          up = i === 2,
+          r = up ? 0.445 : 0.34;
+        ctx.save();
+        ctx.translate(x, sag(x));
+        const sway =
+          app.motion === 'attract'
+            ? 0.13 * (2 - i) * (0.65 + 0.35 * Math.sin(phase))
+            : 0.088 * Math.sin(phase + i * 0.85) + 0.05 * Math.sin(phase * 1.7 + i);
+        ctx.rotate(sway + this.blaze * (i - 2) * 0.095);
+        const p = line(
+          [-r * 0.49, -0.015],
+          [r * 0.49, -0.015],
+          [r * 0.47, -r * 0.82],
+          [0, -r * 1.03],
+          [-r * 0.47, -r * 0.82],
+        );
+        p.closePath();
+        patch(ctx, p, [COLOUR.teal, COLOUR.madder, COLOUR.indigo, COLOUR.madder, COLOUR.teal][i], {
+          w: w * 0.85,
+          box: [-r, 0],
+        });
+        ctx.scale(1, -1);
+        ctx.fillStyle = COLOUR.ivory;
+        mark(ctx, app, 0, r * 0.455, r * 0.74);
+        ctx.restore();
+      }
+      return;
     }
     if (guest === 'fizz' && this.out > 0.02) {
       const drop = b > 0.2 && b < 2.4;

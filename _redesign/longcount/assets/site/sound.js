@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The court by ear: stone on stone, birds, rain, water, and the night. Nothing plays until the button is pressed.
+import { output } from './sound/page.js';
 export function noises(button) {
   let ac,
     out,
@@ -16,7 +17,7 @@ export function noises(button) {
     return s;
   };
   const start = () => {
-    ac = new AudioContext();
+    ac = output();
     out = ac.createGain();
     out.gain.value = 0.55;
     const c = ac.createDynamicsCompressor();
@@ -141,6 +142,9 @@ export function noises(button) {
             hit(1100, 6, 0.08, 0.05, 'bandpass', i * 0.3);
           }
       }
+    },
+    stone() {
+      if (on) knock(0.6, 0.72);
     },
     fuse() {
       if (!on) return;

@@ -2,7 +2,7 @@
 
 import{K,place,V,at,ball,can,pipe,paint,join,TAU,T}from'./make.js';
 import{bomb,BRAND}from'/remix/parts/kit/studio.js';
-import{list,tiles}from'/remix/parts/words.js';
+import{list,tiles}from'/remix/parts/speller.js';
 import{F}from'./plan.js';
 import{shadowInSight}from'./spare.js';
 
@@ -79,9 +79,17 @@ h.add(ast,place(x0+a,y+(rx<-1?0.2:1.05),z0+b,0.2,k,rx,rz),c,K.shine);
 for(let i=0;i<4;i++){
 const X=x0+7.2+i*1.25,
 Z=z0+9.2;
-h.put(st.body,X,y+0.46,Z,i,0.46,'#15171c',K.shine);
-h.add(st.fuse,place(X,y+0.46,Z,i*1.3,0.46),'#2a2a2c',K.shine);
-h.add(st.cap,place(X,y+0.46,Z,i*1.3,0.46),'#1b1d22',K.shine);
+h.put(
+cyl,
+X,
+y+0.38,
+Z,
+i,
+[0.47,0.74,0.47],
+['#c8541c','#f0b31a','#4ba681','#4798dd'][i],
+K.shine,
+);
+h.put(cyl,X,y+0.78,Z,i,[0.5,0.08,0.5],'#d0d5da',K.shine);
 }
 for(let i=L.narrow?3:0;i<3;i++){
 const X=x0+2.2+i*1.7,
@@ -187,6 +195,22 @@ at(ball(0.09,8,6),Math.cos(q)*(D+0.16),Math.sin(q)*(D+0.16),0.06),
 }
 g.add(shadowInSight(new T.Mesh(join(P),glossy)));
 g.children[0].castShadow=g.children[0].receiveShadow=true;
+
+const blades=[paint(at(ball(0.36,14,10),0,0,0.35),'#ee8a23',0.23)];
+for(let i=0;i<8;i++){
+const a=(i*TAU)/8;
+const spoke=pipe([V(),V(0,2.46,0)],0.07,5,1).rotateZ(a);
+const blade=at(new T.BoxGeometry(1.06,1.46,0.1),0,2.08,0,0,-0.54,0).rotateZ(a);
+const tip=at(new T.BoxGeometry(1.1,0.14,0.14),0,2.71,0,0,-0.54,0).rotateZ(a);
+blades.push(
+paint(spoke,'#5e4026',0.4),
+paint(blade,i%2?'#f9eac6':'#d54a1d',0.24),
+paint(tip,'#f9cc47',0.25,0,0.46),
+);
+}
+const wheel=(town.wheel=show(join(blades)));
+wheel.visible=false;
+g.add(wheel);
 scene.add(g);
 const big=L.narrow?1:1.32;
 g.scale.setScalar(big);

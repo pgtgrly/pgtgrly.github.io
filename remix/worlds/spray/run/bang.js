@@ -2,14 +2,15 @@
 
 import{now}from'./now.js';
 import{apps}from'/remix/parts/apps.js';
-import{after}from'/remix/parts/words.js';
+import{game,after}from'/remix/parts/speller.js';
 import{soft,TAU,hex}from'../spray/gl.js';
 import{W,H,small,$,still,any,say}from'./room.js';
 import{snap,under,known,drawn,hand}from'./sheets.js';
 import{bomb,bits}from'./alive.js';
-import{lay,base}from'./layers.js';
+import{lay,base,forget}from'./layers.js';
 import{blankSheet,fill}from'./stuck.js';
 import{waiting}from'./time.js';
+import{squeeze,printing}from'./stencil.js';
 import{tear,pasteUp}from'./posters.js';
 import{crew}from'./crew.js';
 import{note,chip,dust1}from'./strokes.js';
@@ -81,13 +82,21 @@ hex(C[Math.floor(any()*C.length)]),
 for(let i=0;i<16;i++)
 dust1(x+(any()-0.5)*r,y+(any()-0.5)*r,r*0.35,260,[0.62,0.55,0.48],0.34,1.8);
 pasteUp(1.5,0.24,3);
-note('The wall is back to brick'+(after&&apps.at===0?`, and the letters spell ${after}.`:'.'));
+note(
+'The wall is back to brick'+(after&&apps.app===game?`, and the letters spell ${after}.`:'.'),
+);
 }
 known[2]=0;
 now.dirty=true;
 }
 export function bombs(){
 if(now.piece!==1||now.Q<1)return;
+if(printing()){
+squeeze(true);
+now.dirty=true;
+forget(1);
+return;
+}
 if(bomb.on===1)return;
 if(bomb.on===2){
 if(waiting('paste'))return;

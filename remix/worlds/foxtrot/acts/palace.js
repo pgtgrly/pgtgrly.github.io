@@ -102,8 +102,10 @@ this.casts=new Map();
 this.app=apps.app;
 this.hole=1;
 this.speed=1;
+const encore=document.querySelector('[data-do="encore"]');
+if(film.calm&&encore)encore.textContent='Another take';
 this.s=0;
-apps.on(({app})=>this.change(app));
+apps.onFrame(({app})=>this.change(app));
 }
 get perch(){
 return 0.9;
@@ -136,9 +138,10 @@ mouth:hop?'bark':'smile',
 
 troupe(app){
 if(!this.casts.has(app)){
+if(this.casts.size===4)this.casts.delete(this.casts.keys().next().value);
 const n=Math.max(0,apps.list.indexOf(app)),
 {before,after}=spelling(app),
-[paint,shade]=PAIRS[(n*2)%PAIRS.length];
+[paint,shade]=PAIRS[{attract:0,orbit:2,pour:1}[app.motion]??(n*2)%PAIRS.length];
 this.casts.set(app,{
 n,
 paint,
@@ -154,17 +157,20 @@ late:i>=before.length,
 return this.casts.get(app);
 }
 change(app){
-if(this.film.calm||!this.here){
 this.app=app;
-this.s=this.film.calm?CARD+3:0;
+this.otherTake=false;
+this.fast=0;
+this.s=0;
+this.hole=this.here&&!this.film.calm?0.69:1;
+this.nose=[0,-H*0.6];
+if(this.here)this.film.sound.play('iris');
 this.film.redraw();
-return null;
-}
-this.next=app;
-this.film.sound.play('iris');
-return new Promise((done)=>(this.told=done));
 }
 encore(){
+if(this.film.calm){
+this.otherTake=!this.otherTake;
+return;
+}
 this.fast=14;
 this.s=Math.max(this.s,CARD);
 this.film.sound.play('reel');
@@ -178,7 +184,12 @@ else this.encore();
 return true;
 }
 still(){
-this.s=LATE+5;
+this.hole=1;
+this.s=spelling(this.app).after
+?LATE+5
+:CARD+({attract:2.6,orbit:2.2,pour:2.7}[this.app?.motion]??3);
+if(this.otherTake)this.s=spelling(this.app).after?CARD+3.8:2;
+if(this.app)this.play();
 }
 step(){
 const{film,box}=this,
@@ -212,19 +223,13 @@ m[1]-14,
 size,
 );
 
-const ends=!this.next&&this.s>END;
-if(this.next||ends){
-this.hole-=0.09;
-if(this.hole<=0){
-this.hole=0;
-this.app=this.next??this.app;
-this.next=null;
+if(this.s>END){
+this.hole=Math.max(0,this.hole-0.11);
+if(!this.hole){
 this.s=0;
-this.told?.();
-this.told=null;
 film.sound.play('pop');
 }
-}else this.hole=Math.min(1,this.hole+0.07);
+}else this.hole=Math.min(1,this.hole+0.12);
 this.play();
 }
 
@@ -235,14 +240,16 @@ beat=this.s;
 this.nose=[0,-H*0.5];
 if(t<-0.6)return;
 if(!letters.length){
-const[p,[x,up,spin,size]]=GAGS[n%GAGS.length](Math.max(0,t),beat),
+const role=this.app.motion;
+const gag={attract:2,orbit:1,pour:0}[role]??n%GAGS.length;
+const[p,[x,up,spin,size]]=GAGS[gag](Math.max(0,t),beat),
 w=wait(beat,0.3),
-s=1.05*size,
+s=Math.min(1.34,1.16*size),
 come=mix(-W*0.75,0,ease(t/1.6+0.4));
 star.step(
 {...w,...p,hands:p.hands??w.hands,spin,look:[0.3*Math.sin(beat),0]},
 x+come,
-FLOOR-up,
+FLOOR-Math.min(53,up),
 1,
 s,
 );
@@ -370,7 +377,7 @@ look:[0,0.6],
 0,
 -H*0.35,
 1,
-0.76,
+0.86,
 );
 star.draw(pen);
 const pop=clamp(b/0.8);
@@ -461,8 +468,60 @@ pen.shade(l.x,l.y+2,l.w*0.5*l.size);
 l.draw(pen);
 }
 }else if(star.pose){
+this.props(pen,star);
 pen.shade(star.x,FLOOR+2,46);
 star.draw(pen);
+}
+}
+
+
+props(pen,star){
+const role=this.app.motion;
+const t=this.s-CARD;
+if(role==='attract'){
+for(const side of[-1,1])
+for(let i=0;i<5;i++){
+const q=wrap(t*0.46+i*0.2),
+u=ease(q);
+const x=mix(side*228,star.x+side*57,u);
+const y=mix(-73-i*16,star.y-105,u)-Math.sin(q*Math.PI)*38;
+pen.push(x,y,side*(0.8+q*TAU));
+pen.shape(
+[
+[-7,-3],
+[5,-3],
+[9,0],
+[5,3],
+[-7,3],
+],
+{fill:PAINT.cream,line:1,soft:false},
+);
+pen.shape(oval(-7,0,2.4,6,0,8),{fill:PAINT.teal,line:0.8});
+pen.pop();
+}
+}else if(role==='orbit'){
+for(let i=0;i<5;i++){
+const a=t*1.38+(i*TAU)/5,
+r=i%2?8:12;
+const x=star.x+116*Math.cos(a);
+const y=star.y-92+50*Math.sin(a)-26*Math.cos(a);
+pen.shape(oval(x,y,r,r,0,12),{fill:i%2?PAINT.teal:PAINT.salmon,line:1});
+pen.shape(oval(x-r*0.26,y-r*0.26,r*0.22,r*0.22,0,8),{fill:PAINT.cream,line:0});
+pen.shape(oval(x,y,r*1.56,r*0.45,-0.43,14),{line:0.82});
+}
+}else if(role==='pour'){
+const q=wrap(t*0.5);
+pen.shape(oval(star.x,FLOOR+1,83+16*Math.cos(q*TAU),12,0,22),{
+fill:PAINT.sea,
+line:1,
+});
+for(let i=0;i<6;i++){
+const k=wrap(q+i*0.093),
+side=i%2?1:-1;
+const x=star.x+side*(30+115*k);
+const y=FLOOR-((i%3)*18+46)*4*k*(1-k);
+pen.shape(oval(x,y,4+3*(i%2),10,side*(k*2-1),11),{fill:PAINT.sea,line:0.9});
+}
 }
 }
 iris(pen){

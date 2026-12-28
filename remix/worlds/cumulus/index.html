@@ -44,6 +44,7 @@ look: {"name": "cumulus", "first_ink": "#fff", "title": "Above the clouds", "say
 <link rel="modulepreload" href="/remix/worlds/cumulus/paint.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/easel.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/tune.js">
@@ -85,7 +86,7 @@ look: {"name": "cumulus", "first_ink": "#fff", "title": "Above the clouds", "say
       <div class="words shown">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      {% if game_now %}<p class="fuse" data-featured><button type="button" data-light data-again="Light it again">Light the fuse</button></p>{% endif %}</div>
+      <p class="fuse"><button type="button" data-light data-again="Light it again">Light the fuse</button></p></div>
     </div></div>{% endif %}
   </section>
 </main>

@@ -3,7 +3,7 @@
 import{state}from'./state.js';
 import{clamp,rng}from'/remix/parts/kit/shape.js';
 import{write}from'/remix/parts/kit/strokes.js';
-import{before as now,after as later}from'/remix/parts/words.js';
+import{before as now,after as later}from'/remix/parts/speller.js';
 import{open}from'./gpu.js';
 import{QUAD,SPLATV,SPLAT,SKIN,TALL,STAIN,SHEET,BLENDIN,BLUR,FINISH}from'./light.js';
 import{DROP,SHADE,SEEDS}from'./forms.js';
@@ -53,21 +53,36 @@ for(let i=1;i<st.length;i++)
 out.push([...st[i-1],st[i][0]-st[i-1][0],st[i][1]-st[i-1][1]]);
 return out;
 });
-for(let n=0;n<2;n++)
-for(let j=0;j<H/2;j++)
-for(let i=0;i<W;i++){
-const x=(i+0.5)/s-2.6,
-y=((j+0.5)/(H/2)-0.5)*1.3;
-let m=1e9;
+
+
+
+const span=0.6*s,
+hh=H/2,
+distances=new Float32Array(W*hh);
+for(let n=0;n<2;n++){
+distances.fill(span*span);
 for(const[ax,ay,dx,dy]of seg[n]){
-const l=dx*dx+dy*dy||1e-9,
-k=clamp(((x-ax)*dx+(y-ay)*dy)/l),
-ex=x-ax-dx*k,
-ey=y-ay-dy*k,
-d=ex*ex+ey*ey;
-if(d<m)m=d;
+const x=(ax+2.6)*s-0.5,
+y=(ay+0.65)*s-0.5;
+const vx=dx*s,
+vy=dy*s,
+inv=1/(vx*vx+vy*vy||1e-9);
+const start=Math.max(0,Math.floor(Math.min(y,y+vy)-span));
+const stop=Math.min(hh-1,Math.ceil(Math.max(y,y+vy)+span));
+const left=Math.max(0,Math.floor(Math.min(x,x+vx)-span));
+const right=Math.min(W-1,Math.ceil(Math.max(x,x+vx)+span));
+for(let row=start;row<=stop;row++){
+for(let col=left;col<=right;col++){
+const i=row*W+col;
+const f=clamp(((col-x)*vx+(row-y)*vy)*inv);
+const u=col-x-f*vx,
+v=row-y-f*vy;
+distances[i]=Math.min(distances[i],u*u+v*v);
 }
-a[i+(j+(n*H)/2)*W]=clamp(Math.sqrt(m)/1.2+0.5)*255;
+}
+}
+for(let i=0;i<distances.length;i++)
+a[n*W*hh+i]=clamp(Math.sqrt(distances[i])/(s*1.2)+0.5)*255;
 }
 return G.grey(W,H,a);
 })();

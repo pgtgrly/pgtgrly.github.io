@@ -80,6 +80,12 @@ if(!gl.getProgramParameter(p.program,gl.LINK_STATUS)){
 const why=gl.getShaderInfoLog(p.shader)||gl.getShaderInfoLog(p.first);
 throw new Error((why||gl.getProgramInfoLog(p.program)||'').slice(0,900));
 }
+for(const shader of[p.shader,p.first]){
+gl.detachShader(p.program,shader);
+
+if(shader!==this.vertex)gl.deleteShader(shader);
+}
+p.shader=p.first=null;
 p.at={};
 const n=gl.getProgramParameter(p.program,gl.ACTIVE_UNIFORMS);
 for(let i=0;i<n;i++){

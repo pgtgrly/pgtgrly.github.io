@@ -10,6 +10,7 @@ look: {"name": "garden", "first_ink": "#000", "title": "Sand garden", "says": "A
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/garden/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -43,7 +44,7 @@ look: {"name": "garden", "first_ink": "#000", "title": "Sand garden", "says": "A
     <div class="bomb" data-mark></div>
     <div class="tiles" data-tiles></div>
     <div class="note" data-lies="sand"><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" data-boom>Knock on the stone</button></p><p class="aside look">{{ cast_line }}</p>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
-      <p>{{ game_line }} {{ game.when }}. <a href="{{ game.link }}">See the game</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div>
+      <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div>
   </div></section>
   <section class="part writing" data-part="4" id="writing" aria-labelledby="h4"><div class="plot">
     <h2 class="raked" id="h4" data-rake="WRITING">Writing</h2>

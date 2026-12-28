@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import{Sparks,motes}from'/remix/parts/kit/nature.js';
@@ -271,6 +272,7 @@ on('[data-year]',()=>(g.w.still?g.year.next():g.year.pass(),g.crew?.call()));
 function still(g){
 const{w}=g;
 let wait=0;
+let settling=0;
 let requested=0;
 w.redraw=()=>{
 if(requested)return;
@@ -285,7 +287,26 @@ addEventListener(
 ()=>{
 w.redraw();
 clearTimeout(wait);
-wait=setTimeout(()=>g.run(60),220);
+cancelAnimationFrame(settling);
+
+
+wait=setTimeout(()=>{
+let left=60;
+const smooth=()=>{
+const end=performance.now()+4;
+for(let i=0;i<8&&left;i++){
+g.tick(0.05,true);
+left--;
+if(performance.now()>=end)break;
+}
+if(left)settling=requestAnimationFrame(smooth);
+else{
+settling=0;
+g.tick(0.016);
+}
+};
+settling=requestAnimationFrame(smooth);
+},220);
 },
 {passive:true},
 );
@@ -298,21 +319,49 @@ let last=performance.now();
 const frame=(now)=>{
 const raw=Math.max(0,now-last)/1000;
 last=now;
-if(!document.hidden&&w.W&&!(w.band&&scrollY>w.H+30)){
+if(w.W){
 pace.step(raw);
 
 
 g.tick(clamp(raw,0.001,0.05),false,clamp(raw,0.001,0.28));
 }
-requestAnimationFrame(frame);
 };
-requestAnimationFrame(frame);
+whileVisible(frame,{
+target:w.band?w.canvas:null,
+resume(time){
+last=time;
+},
+});
 addEventListener('resize',()=>g.fit());
+}
+
+
+
+function proof(){
+const plots=$$('.plot');
+if(!plots.length)return()=>{};
+let at=-1;
+const page=()=>{
+const step=Math.max(1,plots[0].parentElement.offsetHeight);
+const stop=clamp(Math.round(scrollY/step),0,plots.length-1);
+if(stop===at)return;
+plots[at]?.classList.remove('on');
+plots[stop].classList.add('on');
+at=stop;
+};
+addEventListener('scroll',page,{passive:true});
+page();
+return()=>{
+removeEventListener('scroll',page);
+plots[at]?.classList.remove('on');
+};
 }
 
 const pause=()=>new Promise((go)=>requestAnimationFrame(go));
 async function go(canvas){
 root.classList.add('developing','lit');
+const unpin=proof();
+try{
 await Promise.all([400,700].map((weight)=>document.fonts?.load(weight+' 1rem "Shippori Mincho"')));
 await pause();
 const g=new Garden(canvas),
@@ -322,7 +371,15 @@ buttons(g);
 window.world=Object.assign(w,{garden:g,run:(n)=>g.run(n)});
 while(!job.next().done)await pause();
 await w.look.warm(w.scene,g.view.cam);
+
+
+if(!w.band){
+if(w.pinned)g.page.go(w.pin);
+w.u=g.page.rest(w.pin??g.page.where());
+g.start();
+}
 w.ready=true;
+unpin();
 if(!w.pinned&&!w.still){
 g.tick(0.016);
 root.classList.remove('developing');
@@ -345,6 +402,10 @@ g.crew.sled.put(g.goal());
 g.run(warm);
 return[w.look.tris,w.look.calls];
 };
+}catch(e){
+unpin();
+throw e;
+}
 }
 
 const canvas=document.querySelector('.sand');

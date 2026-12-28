@@ -12,7 +12,7 @@ const SHOTS={
 name:{pitch:12,fov:26,w:4.6,wp:4.6,z:3.3,top:3.02,tz:2.9},
 job:{pitch:17,fov:20,w:6.4,wp:4.0,z:3.4,top:2.3,tz:2},
 studio:{pitch:15,fov:20,w:5.5,wp:3.9,z:3.4,top:3.0,tz:0},
-apps:{pitch:17,fov:20,w:6.0,wp:4.2,z:3.3,top:3.75,tz:0},
+apps:{pitch:17,fov:20,w:6.0,wp:4.2,z:3.3,top:4.15,tz:0},
 talks:{pitch:16,fov:20,w:6.4,wp:4.0,z:3.4,top:2.55,tz:2.6},
 writing:{pitch:33,fov:22,w:7.6,wp:5.4,z:2,top:2.0,tz:-2.4},
 end:{pitch:37,steep:54,fov:26,w:33,wp:27.5,z:-RC,top:2.6,tz:-RC-10},

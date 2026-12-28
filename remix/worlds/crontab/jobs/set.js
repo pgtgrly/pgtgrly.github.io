@@ -43,7 +43,7 @@ botch:0.86,
 fetch:0.64,
 fetchZ:-0.42,
 winch:1.12,
-sign:[-0.75,1.06,1.5],
+sign:[-1.13,1.06,1.5],
 };
 export const Z=-0.78;
 export const floor=R.y-R.h/2;

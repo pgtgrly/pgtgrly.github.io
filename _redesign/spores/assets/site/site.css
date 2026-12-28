@@ -697,3 +697,12 @@ html:not(.lit) .pin span {
     margin-top: 0.1em;
   }
 }
+/* The little ship at dawn as the full sea is assembled. */
+.js:not(.lit) .inner::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--band);
+  background: url('/assets/site/tide.svg') center/cover no-repeat;
+  pointer-events: none;
+}

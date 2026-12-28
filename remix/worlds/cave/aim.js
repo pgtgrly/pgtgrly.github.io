@@ -3,6 +3,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,mix}from'./page.js';
+import{apps}from'/remix/parts/apps.js';
 import{where}from'./tour.js';
 import{boxes}from'./writing.js';
 
@@ -14,6 +15,11 @@ export function aim(L,e,land,t){
 const v=clamp(where(),0,L.at.length-1);
 const[a,b,f]=[L.at[Math.floor(v)].lamp,L.at[Math.ceil(v)].lamp,v%1];
 for(const k of['x','y','z'])rest[k]=mix(a[k],b[k],f*f*(3-2*f));
+if(apps.app&&!apps.app.spell?.length){
+const studio=clamp(1-2*Math.abs(v-1));
+rest.x+=0.14*L.at[1].pic.w*studio;
+rest.y-=0.048*studio;
+}
 const to=look.at??rest;
 const free=!look.at&&hand.on;
 let[x,y]=free

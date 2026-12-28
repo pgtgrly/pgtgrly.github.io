@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{compileScene}from'/remix/parts/linking.js';
+import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{U,Shade}from'./wok/light.js';
 import{Strands}from'./wok/strands.js';
@@ -131,11 +133,14 @@ function size(){
 const w=innerWidth,
 h=innerHeight;
 if(!w||!h)return false;
-const dpr=Math.min(devicePixelRatio||1,2)*scale;
+
+
+const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt((lite?2e6:2304000)/(w*h)))*scale;
 phone=w/h<=0.8;
-gl.setPixelRatio(1);
-gl.setSize(Math.round(w*dpr),Math.round(h*dpr),false);
-lens.size(Math.round(w*dpr),Math.round(h*dpr));
+const rw=Math.round(w*dpr),
+rh=Math.round(h*dpr);
+if(canvas.width!==rw||canvas.height!==rh)gl.setSize(rw,rh,false);
+lens.size(rw,rh);
 cam.aspect=w/h;
 if(on>=0){
 const shot=make(on);
@@ -170,6 +175,7 @@ pan:Math.random()*1.4-0.7,
 pitch:0.6+Math.random(),
 });
 }
+const lightAt=new T.Vector3();
 function draw(){
 const shot=shots[on].made,
 v=shot.frame(cam,phone,t),
@@ -182,10 +188,11 @@ lens.whip=swing?(1-Math.abs(swing))*0.42*way:0;
 cam.updateProjectionMatrix();
 if(s)cam.rotateY(-s*way*0.22);
 cam.updateMatrixWorld();
+page.pin(cam,shot,phone);
 U.uSoftCol.value.setRGB(1,0.88,0.74).multiplyScalar(l.soft??0.42);
 if(shot.set)noodles.send(cam.position,odd++%3===0||swing);
 else if(odd)noodles.clear();
-shade.aim(new T.Vector3(...l.at),l.wide);
+shade.aim(lightAt.set(...l.at),l.wide);
 shade.draw(gl,scene);
 gl.info.reset();
 lens.shoot(scene,cam,time);
@@ -195,9 +202,12 @@ tris=gl.info.render.triangles;
 
 function follow(){
 const here=page.where();
+const focused=stall.focused===here.k;
+stall.focused=null;
+if(focused)swing=0;
 if(here.k!==on&&!swing){
 way=here.k>on?1:-1;
-if(calm.matches||Q.has('still'))show(here.k);
+if(focused||calm.matches||Q.has('still'))show(here.k);
 else swing=-1e-4;
 }
 t=here.k===on?here.t:here.k>on?0.5:-0.5;
@@ -217,16 +227,14 @@ follow();
 
 let last=0;
 function loop(now){
-requestAnimationFrame(loop);
 const dt=Math.min(Math.max(0,now-last)/1000,0.05);
 last=now;
-if(document.hidden||!dt)return;
+if(!dt)return;
 follow();
 move(dt);
 tick(dt);
 sizzle(dt);
 draw();
-page.pin(cam,shots[on].made,phone);
 
 slow=slow*0.95+(dt>SLOW?0.05:0);
 if(slow>0.75&&scale>0.5){
@@ -237,18 +245,22 @@ draw();
 }
 }
 
+let repaint=0;
 function still(){
+if(repaint){
+cancelAnimationFrame(repaint);
+repaint=0;
+}
 follow();
 tick(1/60,24);
 draw();
-page.pin(cam,shots[on].made,phone);
 }
 
 page.start(stall,()=>shots[on]?.made);
 size();
 const initial=page.where().k;
 make(initial);
-if(gl.getContext().getExtension('KHR_parallel_shader_compile'))await gl.compileAsync(scene,cam);
+if(gl.getContext().getExtension('KHR_parallel_shader_compile'))await compileScene(gl,scene,cam);
 show(page.where().k);
 follow();
 
@@ -256,7 +268,6 @@ const world={
 run(n=1){
 for(let i=0;i<n;i++)tick(1/60);
 draw();
-page.pin(cam,shots[on].made,phone);
 },
 go(k){
 swing=0;
@@ -298,12 +309,19 @@ still();
 },
 {passive:true},
 );
-stall.redraw=still;
+stall.paintNow=still;
+stall.redraw=()=>{
+if(!repaint)repaint=requestAnimationFrame(still);
+};
 }else{
 tick(1/60,30);
 draw();
 last=performance.now();
-requestAnimationFrame(loop);
+whileVisible(loop,{
+resume(time){
+last=time;
+},
+});
 }
 document.documentElement.classList.add('lit');
 document.title+=' ready';

@@ -97,6 +97,10 @@ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 };
 
 return{
+rest(){
+stage.drop(pic,out);
+pic=out=null;
+},
 size(view){
 const k=Math.min(1,Math.sqrt(DOTS/(view.W*view.H)));
 stage.drop(pic,out);

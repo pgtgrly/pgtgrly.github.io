@@ -525,6 +525,9 @@ font-size: 1.05rem;
 display: block;
 padding-block: 52svh 1.1rem;
 }
+.js .leaf {
+padding-top: clamp(17rem, 43svh, 30rem);
+}
 .js .mind {
 padding-top: 50svh;
 }
@@ -532,14 +535,20 @@ padding-top: 50svh;
 padding-top: 60svh;
 }
 .leaf .words {
+font-size: 1rem;
+line-height: 1.4;
 width: auto;
 min-width: 0;
 max-width: 36rem;
 margin-inline: calc(0.9rem - var(--gutter));
 }
 .leaf .apps {
-margin-top: 0.8rem;
-padding-top: 0.8rem;
+margin-top: 0.4rem;
+padding-top: 0.4rem;
+--app-size: 2.75rem;
+}
+.leaf .words p {
+margin-top: 0.36rem;
 }
 .words :is(p, ul, ol) {
 margin-top: 0.5rem;

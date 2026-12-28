@@ -137,7 +137,11 @@ G.bind(1,state.tex[0].a);
 G.bind(2,state.tex[0].m);
 G.bind(3,state.tex[1].a);
 G.bind(4,state.tex[1].m);
-const spr={...u,tA:1,tM:2,tA2:3,tM2:4};
+if(state.coat){
+G.bind(5,state.coat.a);
+G.bind(6,state.coat.m);
+}
+const spr={...u,tA:1,tM:2,tA2:3,tM2:4,tA3:state.coat?5:1,tM3:state.coat?6:2};
 const some=(a,b)=>{
 if(b<=a)return;
 G.set(pI,spr);

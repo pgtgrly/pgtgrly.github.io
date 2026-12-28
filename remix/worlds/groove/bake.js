@@ -30,6 +30,7 @@ gl.bindTexture(gl.TEXTURE_2D,t);
 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
 gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,c);
 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+c.width=c.height=1;
 return this.#mips(t);
 }
 
@@ -94,11 +95,15 @@ return this.canvas(c);
 etchings(){
 const wide=256,
 {ctx,c}=paper(wide*7,512);
-for(let i=0;i<14;i++){
 const one=paper(wide,256);
+const tones=new Float32Array(wide*256);
+for(let i=0;i<14;i++){
+one.ctx.clearRect(0,0,wide,256);
 figure(one.ctx,'fetch',{x:128,y:236,height:176,pose:'run',time:i/14});
-ctx.drawImage(outline(one.c),(i%7)*wide,i<7?256:0);
+
+ctx.putImageData(outline(one,tones),(i%7)*wide,i<7?256:0);
 }
+one.c.width=one.c.height=1;
 return this.canvas(c);
 }
 
@@ -110,17 +115,7 @@ gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,table.wide,table.tall,gl.RGBA,gl.FLOAT,tabl
 const n=LONG*FINE,
 wave=m.tex(n,rows*LEVELS,gl.RGBA16F);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
-gl.texSubImage2D(
-gl.TEXTURE_2D,
-0,
-0,
-0,
-n,
-rows*LEVELS,
-gl.RGBA,
-gl.FLOAT,
-new Float32Array(n*rows*LEVELS*4),
-);
+
 return{stretch:t,wave};
 }
 wall(wave,row,all){
@@ -139,35 +134,40 @@ ctx.lineCap=ctx.lineJoin='round';
 return{c,ctx};
 }
 
-function outline(c){
+function outline({c,ctx},tone){
 const{width:w,height:h}=c,
-from=c.getContext('2d').getImageData(0,0,w,h).data,
-to=paper(w,h),
-out=to.ctx.createImageData(w,h),
-tone=(x,y)=>{
-const k=(clampTo(y,h)*w+clampTo(x,w))*4;
-return[from[k+3],(from[k]+from[k+1]+from[k+2])*(from[k+3]/765)];
-};
-for(let y=0;y<h;y++)
-for(let x=0;x<w;x++){
-const[a,b]=tone(x,y);
+from=ctx.getImageData(0,0,w,h).data,
+out=ctx.createImageData(w,h),
+rgb=out.data;
+for(let i=0;i<tone.length;++i){
+const a=i*4;
+tone[i]=(from[a]+from[a+1]+from[a+2])*(from[a+3]/765);
+}
+
+
+const ix=new Uint32Array(6);
+for(let y=0;y<h;++y){
+const row=y*w,
+up=w*Math.max(0,y-2),
+down=w*Math.min(h-1,y+2),
+next=w*Math.min(h-1,y+1);
+for(let x=0;x<w;++x){
+const i=row+x,
+k=i*4;
+ix[0]=row+Math.min(w-1,x+2);
+ix[1]=down+x;
+ix[2]=row+Math.max(0,x-2);
+ix[3]=up+x;
+ix[4]=next+Math.min(w-1,x+1);
+ix[5]=next+Math.max(0,x-1);
 let most=0;
-for(const[i,j]of[
-[2,0],
-[0,2],
-[-2,0],
-[0,-2],
-[1,1],
-[-1,1],
-]){
-const[p,q]=tone(x+i,y+j);
-most=Math.max(most,Math.abs(p-a),Math.abs(q-b)*0.9);
+for(let j=0;j<6;++j){
+const b=ix[j];
+most=Math.max(most,Math.abs(from[b*4+3]-from[k+3]),Math.abs(tone[i]-tone[b])*0.9);
 }
-const k=(y*w+x)*4;
-out.data[k]=out.data[k+1]=out.data[k+2]=Math.min(255,most*1.6);
-out.data[k+3]=255;
+rgb[k]=rgb[k+1]=rgb[k+2]=most*1.6;
+rgb[k+3]=255;
 }
-to.ctx.putImageData(out,0,0);
-return to.c;
 }
-const clampTo=(v,n)=>Math.max(0,Math.min(n-1,v));
+return out;
+}

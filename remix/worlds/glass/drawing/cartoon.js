@@ -37,6 +37,19 @@ if(plan.scene)this.draw(plan.scene);
 }
 
 
+
+keepTint([x,y,w,h]){
+this.tracing=[x,y];
+const colour=w&&h?this.C.getImageData(x,y,w,h):null;
+this.tint.width=w;
+this.tint.height=h;
+if(!colour)return;
+this.C.putImageData(colour,0,0);
+this.C.setTransform(this.k,0,0,-this.k,this.plan.half*this.k-x,this.h-y);
+this.C.lineJoin=this.C.lineCap='round';
+}
+
+
 draw(o){
 o.path=this.poly(o.pts);
 if(o.kind==='part'){

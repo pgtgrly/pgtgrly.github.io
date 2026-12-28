@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{surface}from'/remix/parts/surface.js';
 const root=document.documentElement;
 const plain=(e)=>{
 if(e)console.info('The glass could not start, so the page is showing its words alone.',e);
@@ -39,22 +40,10 @@ addEventListener('scroll',soon,{passive:true});
 addEventListener('resize',soon);
 show();
 }
-const able=()=>{
-try{
-const gl=document.createElement('canvas').getContext('webgl2');
-if(!gl)return false;
-const ok=
-!!gl.getExtension('EXT_color_buffer_float')||!!gl.getExtension('EXT_color_buffer_half_float');
-gl.getExtension('WEBGL_lose_context')?.loseContext();
-return ok;
-}catch{
-return false;
-}
-};
 const go=()=>{
 if(!innerWidth||!innerHeight)return addEventListener('resize',go,{once:true});
-(["/remix/worlds/loading/scene.js","/remix/parts/dwell.js","/remix/worlds/loading/state.js","/remix/worlds/loading/tube.js","/remix/worlds/loading/loading.js","/remix/worlds/loading/stage.js","/remix/worlds/loading/glass.js","/remix/parts/linking.js","/remix/worlds/loading/layout.js","/remix/worlds/loading/things.js","/remix/worlds/loading/cells.js","/remix/worlds/loading/ages.js","/remix/worlds/loading/folk.js","/remix/worlds/loading/show.js","/remix/worlds/loading/out.js","/remix/worlds/loading/bell.js","/remix/worlds/loading/draw.js","/remix/worlds/loading/places.js","/remix/worlds/loading/text.js","/remix/worlds/loading/hands.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js')).catch(plain);
+(["/remix/worlds/loading/scene.js","/remix/parts/dwell.js","/remix/worlds/loading/state.js","/remix/worlds/loading/tube.js","/remix/worlds/loading/loading.js","/remix/worlds/loading/stage.js","/remix/worlds/loading/glass.js","/remix/parts/linking.js","/remix/parts/visible.js","/remix/worlds/loading/layout.js","/remix/worlds/loading/things.js","/remix/worlds/loading/cells.js","/remix/worlds/loading/ages.js","/remix/worlds/loading/folk.js","/remix/worlds/loading/show.js","/remix/worlds/loading/stamp.js","/remix/parts/marks.js","/remix/worlds/loading/out.js","/remix/worlds/loading/bell.js","/remix/parts/sound/page.js","/remix/worlds/loading/draw.js","/remix/worlds/loading/places.js","/remix/worlds/loading/text.js","/remix/worlds/loading/hands.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js')).catch(plain);
 };
 if(!document.querySelector('.front'))fill();
-else if(able())go();
+else if(await surface(document.querySelector('.glass'),{depth:true,colour:'half'}))go();
 else plain();

@@ -17,6 +17,7 @@ down:g.make(DOWN),
 look:g.make(LOOK),
 });
 
+const facets=GEMS.map((planes)=>new Float32Array(planes.flat()));
 export function drawing(w,P){
 const{g,atlas}=w,
 {gl}=g,
@@ -33,7 +34,7 @@ gem(o,base){
 const u=g.use(P.gem),
 planes=GEMS[o.gem];
 g.set(u,{...base,uCol:o.col,uIor:1.72});
-gl.uniform4fv(u.uP,new Float32Array(planes.flat()));
+gl.uniform4fv(u.uP,facets[o.gem]);
 gl.uniform1i(u.uN,planes.length);
 gl.uniform1i(u.uDeep,quick?3:5);
 gl.uniformMatrix3fv(u.uR,false,o.m);
@@ -47,17 +48,18 @@ g.bind(u,{tBack:w.half.t});
 },
 baked(o,base){
 const u=g.use(P.baked),
+source=o.pic==='app'?w.enamel:atlas,
 lean=o.set==='foil'?0.9:o.home||o.pic==='arrow'?0:0.42;
 g.set(u,{
 ...base,
-uUV:[...atlas.at[o.pic],1/SIDE,o.pic==='mark'?2:1],
+uUV:source===w.enamel?[0,0,1,1]:[...atlas.at[o.pic],1/SIDE,o.pic==='mark'?2:1],
 uTurn:[Math.cos(-o.a),Math.sin(-o.a),Math.sin(o.tx||0)*lean,Math.sin(o.ty||0)*lean],
 uCol:o.col||[1,1,1],
 uHot:w.fuse>0&&o.set==='bomb'?0.7+0.5*Math.sin(w.t*47):0,
 uTall:o.stretch||1,
 uFlip:o.flip||1,
 });
-g.bind(u,{tA:atlas.shape,tB:atlas.coat,tBack:w.half.t});
+g.bind(u,{tA:source.shape,tB:source.coat,tBack:w.half.t});
 },
 };
 
@@ -67,7 +69,7 @@ for(const p of w.crew.parts(o))thing({...p,s:p.s*o.k},k);
 return;
 }
 const tall=o.kind==='baked'&&o.stretch>1?o.stretch:1;
-if(o.s*tall<0.6||(o.kind==='baked'&&!atlas.at[o.pic]))return;
+if(o.s*tall<0.6||(o.kind==='baked'&&o.pic!=='app'&&!atlas.at[o.pic]))return;
 KIND[o.kind](o,{
 ...common(),
 uO:[o.x,o.y,o.s,0],

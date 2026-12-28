@@ -2,10 +2,11 @@
 
 import{state}from'./state.js';
 import{clamp,TAU}from'/remix/parts/kit/shape.js';
-import{before,after}from'/remix/parts/words.js';
+import{before,after,speller}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
 import{EYES,TR,logAt,stoneAt}from'./plant.js';
 import{$,root,canvas,band,Q,pin,still,calm,stops,LAST,memo,fail,turnOf}from'./woods.js';
-import{gl,soft,weak,vw,vh,tall,phone,L,V,WANT,P}from'./stage.js';
+import{gl,soft,weak,vw,vh,tall,L,V,WANT,P}from'./stage.js';
 import{FACES,room,slot,clear,need,finish,photo,dirty,cube}from'./plates.js';
 import{onto,meet}from'./things.js';
 import{S,mouse,bang,advance}from'./mood.js';
@@ -157,15 +158,26 @@ if(!weak)order.push(V[(id+5)%6]);
 }
 return order;
 };
+
+
+function nearby(v){
+const id=Math.round(S.u)%6;
+return(
+v.face!=null||
+v===V[id]||
+v===V[(id+1)%6]||
+((!weak||S.u<Math.round(S.u))&&v===V[(id+5)%6])
+);
+}
 function work(n=1){
 if(!shown&&!L.done(P.see))return true;
 for(const v of jobs()){
 const s=slot(v);
 if(s.over||s.plate?.done)continue;
 if(!s.things){
-need(s);
-if(v===V[Math.round(S.u)%6])return true;
-continue;
+
+need(s,nearby);
+return!calm;
 }
 const want=v.face!=null?(weak?2:8):WANT;
 for(let k=0;k<n&&s.plate.k<want;k++)L.expose(s.plate,s.v,s.things);
@@ -177,18 +189,12 @@ return true;
 return false;
 }
 const tidy=()=>{
-const keep=phone?3:4,
-P_=[...room.values()].filter((s)=>s.v.face==null&&s.plate);
-if(P_.length>keep){
-const old=P_.filter((s)=>s.v!==S.main).sort((a,b)=>a.used-b.used)[0];
-if(old){
-old.plate.drop();
-clear(old);
-room.delete(old.v.id);
-photo.forEach((p)=>{
-if(p.of===old.v.id)p.of=null;
-});
-}
+for(const s of room.values()){
+if(!s.plate||nearby(s.v))continue;
+s.plate.drop();
+clear(s);
+room.delete(s.v.id);
+for(const p of photo)if(p.of===s.v.id)p.of=null;
 }
 };
 const show=()=>{
@@ -204,22 +210,26 @@ run=0;
 const raw=Math.max(0,now-last)/1000;
 last=now;
 if(!seen()||!ready)return;
-const u=band??clamp(scrollY/step,0,LAST),
+
+
+const target=band??clamp(scrollY/step,0,LAST),
+u=calm?Math.round(target):target,
 moving=Math.abs(u-S.u)>0.0005;
 if(moving){
 S.rush=Math.min(1,S.rush+Math.abs(u-S.u)*1.2);
 S.still=0;
 }
 S.u=calm
-?Math.round(u)
+?u
 :Math.abs(u-S.u)<0.0004
 ?u
 :S.u+(u-S.u)*(1-Math.exp(-Math.min(raw,0.1)/0.11));
 if(mouse.on&&S.T>mouse.until)mouse.on=false;
 advance(clamp(raw,0,0.05));
-S.dev=Math.min(1,S.dev+clamp(raw-0.05,0,0.6)/2.4);
+S.dev=calm?1:Math.min(1,S.dev+clamp(raw-0.05,0,0.6)/2.4);
 for(const s of room.values())
-if(s.plate?.k>=Math.min(3,WANT))s.fade=Math.min(1,(s.fade||0)+clamp(raw,0,0.25)/0.55);
+if(s.plate?.k>=Math.min(3,WANT))
+s.fade=calm?1:Math.min(1,(s.fade||0)+clamp(raw,0,0.25)/0.55);
 tick++;
 const cur=slot(V[Math.round(S.u)%6]),
 busy=
@@ -256,6 +266,7 @@ wake();
 });
 for(const s of stops)
 s.addEventListener('focusin',(e)=>{
+if(!e.target.matches(':focus-visible'))return;
 if(e.target===s)return;
 const i=+s.dataset.stop;
 if(Math.abs(S.u-i)>0.15)visit(i);
@@ -270,10 +281,18 @@ s.focus({preventScroll:true});
 }
 });
 }
+apps.on(()=>{
+S.bang=null;
+S.spelt=before.length;
+S.pop=0;
+S.drift=calm?0:1;
+wake();
+});
 $('[data-puff]')?.addEventListener('click',()=>{
 if(calm){
-S.spelt=S.spelt===after.length?before.length:after.length;
-draw();
+if(apps.app===speller&&before)S.spelt=S.spelt===after.length?before.length:after.length;
+else S.drift=1-S.drift;
+wake();
 }else bang();
 });
 document.addEventListener('visibilitychange',()=>{

@@ -2,7 +2,7 @@
 // The faces of the cards, drawn the way old packs were: a black line, a few flat colours, and shading made of cut lines that swell and thin.
 import { TAU, clamp } from './kit/shape.js';
 import { drawMark, BRAND } from './kit/studio.js';
-import words, { after } from './words.js';
+import words, { after } from './speller.js';
 import { font as face } from './faces.js';
 const font = (size, weight = 700) => face(size, weight);
 const PI = Math.PI,

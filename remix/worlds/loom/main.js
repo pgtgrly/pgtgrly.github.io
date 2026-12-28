@@ -2,7 +2,8 @@
 
 import{clamp}from'/remix/parts/kit/shape.js';
 import{loaded}from'/remix/parts/faces.js';
-import{list}from'/remix/parts/words.js';
+import{prepared}from'/remix/parts/linking.js';
+import{painted}from'/remix/parts/surface.js';
 import{apps}from'/remix/parts/apps.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
@@ -22,8 +23,9 @@ import{read}from'./page.js';
 const root=document.documentElement,
 canvas=document.querySelector('.loom'),
 asked=new URLSearchParams(location.search),
-reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,
-gl=open(canvas);
+reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+await painted();
+const gl=open(canvas);
 
 
 const w={
@@ -61,9 +63,12 @@ const W=canvas.clientWidth,
 H=canvas.clientHeight;
 if(!W||!H)return false;
 const phone=W<640,
-dpr=Math.min(devicePixelRatio,2)*pace.scale;
-canvas.width=Math.round(W*dpr);
-canvas.height=Math.round(H*dpr);
+cap=w.card.soft?640000:phone||navigator.deviceMemory<=4?1600000:2400000,
+dpr=Math.min(devicePixelRatio,2,Math.sqrt(cap/(W*H)),4096/Math.max(W,H+80))*pace.scale,
+width=Math.max(1,Math.round(W*dpr)),
+height=Math.max(1,Math.round(H*dpr));
+if(canvas.width!==width)canvas.width=width;
+if(canvas.height!==height)canvas.height=height;
 Object.assign(w,{
 ...{W,H,phone,dpr:canvas.width/W},
 pitch:w.band?(phone?2.2:3):phone?2.1:W>1700?3.6:3,
@@ -119,8 +124,13 @@ const at=(w.Y+w.H*0.5)/w.pitch,
 k=w.parts.findIndex((p)=>at<p.y0+p.n);
 if(k!==heard)w.sound.mood((heard=k));
 }
+let pending=0;
+function ask(){
+if(!pending&&!document.hidden&&!(w.band&&scrollY>w.H+40))pending=requestAnimationFrame(frame);
+}
 function frame(now){
-requestAnimationFrame(frame);
+pending=0;
+ask();
 const raw=Math.max(0,now-pace.last)/1000;
 pace.last=now;
 if(document.hidden||(w.band&&scrollY>w.H+40))return;
@@ -139,13 +149,20 @@ draw();
 
 function show(){
 const top=(e)=>e.getBoundingClientRect().top+scrollY,
-stops=[...document.querySelectorAll(w.phone?'.cloth, .studio .game, .after':'.cloth, .after')];
+stops=[
+...document.querySelectorAll(
+w.phone?'.cloth, .studio:has(.game) .picture, .after':'.cloth, .after',
+),
+];
 
 const go=(u)=>{
 const a=clamp(Math.floor(u),0,stops.length-1),
 y=top(stops[a]),
 next=stops[a+1]?top(stops[a+1]):root.scrollHeight;
-scrollTo({top:y-(a?24:0)+(next-y)*(u-a),behavior:'instant'});
+scrollTo({
+top:y-(stops[a].classList.contains('picture')?9:a?24:0)+(next-y)*(u-a),
+behavior:'instant',
+});
 };
 window.world={
 w,
@@ -197,19 +214,17 @@ clearTimeout(timer);
 timer=setTimeout(()=>built!==measure()&&again(),60);
 }).observe(document.body);
 canvas.addEventListener('webglcontextlost',()=>plainPage('The graphics card went away.'));
-document.addEventListener('visibilitychange',()=>(pace.last=performance.now()));
-apps.on(({app,d})=>{
-const e=w.fuse.cloth;
-if(!e)return;
-w.fuse.stop();
-const seen=!w.calm&&w.crew.seen;
-if(seen)w.crew.change(d);
-e.card=app===list[0]?{times:w.fuse.times}:{app};
-e.weave(...e.rows,e.card);
-if(!seen)w.figures.send(0,e.y0+e.rows[0],w.D.nx,e.rows[1]-e.rows[0]);
-w.sound.play('change',{pan:d*0.4});
-w.redraw();
+document.addEventListener('visibilitychange',()=>{
+pace.last=performance.now();
+cancelAnimationFrame(pending);
+pending=0;
+if(!document.hidden)w.redraw();
 });
+apps.on(()=>{
+w.fuse.dye=0;
+w.fuse.caption();
+});
+apps.onFrame(({d})=>w.fuse.change(d));
 }
 function begin(){
 try{
@@ -234,10 +249,10 @@ document.title+=' ready';
 return;
 }
 if(w.calm){
-let next=0;
 w.redraw=()=>{
-cancelAnimationFrame(next);
-next=requestAnimationFrame(()=>{
+if(pending||document.hidden)return;
+pending=requestAnimationFrame(()=>{
+pending=0;
 advance(0);
 draw();
 });
@@ -246,11 +261,13 @@ addEventListener('scroll',w.redraw,{passive:true});
 return;
 }
 pace.last=performance.now();
-requestAnimationFrame(frame);
+w.redraw=ask;
+if(w.band)addEventListener('scroll',ask,{passive:true});
+ask();
 }
 function start(){
 w.card=new Card(gl);
-if(w.card.soft&&!w.calm&&!w.pinned)pace.scale=0.5;
+if(w.card.soft&&!w.calm&&!w.pinned)pace.scale=0.8;
 w.sound=new Sound(plan);
 w.spinner=new Spinner(w);
 w.hanging=new Hanging(w);
@@ -263,8 +280,15 @@ w.fuse=new Fuse(w);
 w.crew=new Crew(w);
 w.hands=new Hands(w);
 
-const wait=()=>(w.card.ready||w.pinned?loaded.then(begin):setTimeout(wait,30));
-wait();
+Promise.all([
+prepared(
+gl,
+w.card.programs.map((q)=>q.p),
+),
+loaded,
+])
+.then(begin)
+.catch((e)=>plainPage(e.message));
 }
 if(gl)start();
 else plainPage('There is no 3D here.');

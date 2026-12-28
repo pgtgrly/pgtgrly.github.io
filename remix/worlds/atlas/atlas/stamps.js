@@ -2,7 +2,7 @@
 
 import{TAU}from'/remix/parts/kit/shape.js';
 import{ink,write}from'/remix/parts/kit/strokes.js';
-import{tiles}from'/remix/parts/words.js';
+import{tiles}from'/remix/parts/speller.js';
 import{crew}from'./crew.js';
 export const CELL={
 rose:[0,0,512],

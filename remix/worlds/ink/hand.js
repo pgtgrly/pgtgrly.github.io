@@ -5,6 +5,7 @@ import{disc}from'./pictures.js';
 import{INKS,page,pt}from'./page.js';
 
 export function makeHand(canvas,{water,sky,wake,touch}){
+const spark=new Sheet(256);
 document.addEventListener('click',(e)=>{
 if(e.target!==canvas&&(!e.target.closest?.('section.here .pr')||e.target.closest('a, button')))
 return;
@@ -18,7 +19,7 @@ pt.used=true;
 pt.c=(pt.c+1)%INKS.length;
 water.ring(x,y,1);
 if(sky()&&y<page.H*(page.tall?0.47:0.53)){
-const S=new Sheet();
+const S=spark.clear();
 disc(S,x,y,small*0.018,{soft:0.45,resist:1,k:0.75});
 S.T=1e6;
 water.mark(S,1);

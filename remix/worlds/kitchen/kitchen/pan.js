@@ -8,13 +8,21 @@ FLOOR=12.25;
 const COVER=`${NOISE} in vec2 vU; uniform float uDt; `;
 const GRAIN=`${NOISE} in vec2 vU; out vec4 o; void main(){ vec2 p=vU*${SIDE}; float a=fb(p*1.15),b=fb(p*3.4+5.),v=abs(vn(p*2.1+9.)-.5)*2.,d=vn(p*7.5); vec4 c=cell(p*1.55+vn(p*2.)*.6); o=vec4(smoothstep(.22,.72,a*.62+b*.38),smoothstep(0.,.35,v)*.7+.3*d,smoothstep(.02,.30,c.y-c.x),fb(p*.55+3.)); }`;
 const HEAT=`${COVER} out float o; uniform sampler2D uH,uN; uniform float uAim; void main(){ vec2 e=1./vec2(textureSize(uH,0)); float t=texture(uH,vU).r,l=texture(uH,vU+vec2(e.x,0.)).r+texture(uH,vU-vec2(e.x,0.)).r+texture(uH,vU+vec2(0.,e.y)).r+texture(uH,vU-vec2(0.,e.y)).r-4.*t; float r=length(vU-.5)*${SIDE}; float ring=.38+.52*exp(-pow((r-7.4)/5.6,2.))+.12*exp(-r*r/50.); float g=texture(uN,vU).g; o=clamp(t+uDt*(.42*(24.+(uAim-24.)*ring-t)-g*52.)+.12*l,20.,420.); }`;
-const STEP=`${COVER} layout(location=0) out vec4 a; layout(location=1) out vec4 b; uniform sampler2D uA,uB,uH,uG; uniform float uFlow,uBoost,uPress;
+const STEP=`${COVER} layout(location=0) out vec4 a; layout(location=1) out vec4 b; uniform sampler2D uA,uB,uH,uG; uniform float uFlow,uBoost,uPress,uBaked;
 void main(){ ivec2 i=ivec2(gl_FragCoord.xy); vec4 A=texelFetch(uA,i,0),B=texelFetch(uB,i,0); vec2 q=(vU-.5)*${SIDE}; float H=A.x,W=A.y,S=A.z,r=length(q); float dh=0.,dw=0.,ds=0.,gain=0.; float w0=H>.001?W/H:0.;
  for(int k=0;k<4;k++){ ivec2 d=k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1); vec4 N=texelFetch(uA,i+d,0); float hi=max(H,N.x); float s=max(S*step(.02,H),N.z*step(.02,N.x)); float m=hi*hi*uFlow*(1.-s)*(1.-s); if(min(H,N.x)<.015&&hi<.255) m=0.; m=min(m,.21); float f=m*(N.x-H); dh+=f; dw+=f*(f>0.?N.y/max(N.x,.001):w0); if(f>0.){ gain+=f; ds+=f*N.z; } }
  if(r>${FLOOR}) dh=dw=0.; S=(S*H+ds)/max(.0005,H+gain); H=max(0.,H+dh); W=clamp(W+dw,0.,H); float on=step(.02,H); vec4 G=texelFetch(uG,i,0); float T=texture(uH,vU).r; float w=W/max(H,.01);
  float ev=on*uDt*.16*clamp((T-92.)/90.,0.,1.8)*smoothstep(.22,.62,w); W-=ev*W; S=clamp(S+on*uDt*.23*smoothstep(80.,170.,T)*(1.-.15*w),0.,1.); 
  float edge=smoothstep(.10,.27,H); float con=mix(.62+.38*G.x+.14*G.y,.44+.52*G.x*(.55+.45*G.z)+.10*G.y,uPress)*(.55+.55*smoothstep(.22,.40,H)); float dry=1.-smoothstep(.45,.92,w); B.y=min(12.,B.y+on*uDt*.105*uBoost*mix(1.,smoothstep(222.,275.,T),smoothstep(.62,1.25,B.y))*mix(1.,.24,smoothstep(.9,1.5,B.y))*exp(clamp((T-172.)/27.,-3.,4.))*con*edge*(.22+.78*dry)); 
  float char_=max(0.,T-255.)/90.; B.z=max(0.,B.z-uDt*(.0012+.05*char_)); if(H<.02){ S*=.9; B.x*=.8; B.y*=.8; A.w*=.8; B.w*=.8; }
+ if(uBaked>.5 && H>.012){
+   // Crumb, moisture and browning on both sides of a settled first serving.
+   float crust=.46+.61*G.r+.33*G.b+.25*smoothstep(.16,.38,H);
+   B.xy=vec2(crust,.76*crust);
+   W=H*.29;
+   S=.98;
+   A.w=max(A.w,smoothstep(.82,.98,G.g)*.65);
+ }
  a=vec4(H,W,S,A.w); b=B; }`;
 
 const NEAR=`in vec2 vU; out vec4 o; uniform sampler2D uA,uB,uH; void main(){ vec4 s=vec4(0.); float T=texture(uH,vU).r; for(int y=0;y<3;y++) for(int x=0;x<3;x++){ vec2 u=vU+(vec2(x,y)-1.)*.0062; vec4 a=texture(uA,u),b=texture(uB,u); float m=smoothstep(.03,.12,a.x),w=a.y/max(a.x,.02); s+=vec4(m,m*smoothstep(.24,.75,w)*clamp((T-92.)/110.,0.,1.5),m*smoothstep(2.6,7.,b.y)*smoothstep(150.,230.,T)+b.z*smoothstep(235.,300.,T)*.5,m*max(b.x,b.y)); } o=s/9.; }`;
@@ -335,7 +343,22 @@ uMirror:1,
 });
 square();
 }
-run(dt,fine=1){
+
+
+serve(){
+for(const[x,y,on]of this.path)if(on)this.pour(x,y,0.122,0.66);
+this.at=this.path.length;
+this.done=this.t=12;
+this.auto=false;
+this.ready=true;
+this.turns=2;
+this.fire=this.flame=0.3;
+this.seeds.length=0;
+this.butter(-4.8,-7.35);
+this.butter(6.1,7.2);
+this.run(1/30,1,true);
+}
+run(dt,fine=1,baked=false){
 dt=Math.min(dt,0.1);
 this.t+=dt;
 this.flame+=(this.fire-this.flame)*(1-Math.exp(-dt*5));
@@ -428,6 +451,7 @@ uB:this.a.t[1],
 uH:this.heat[0].t[0],
 uG:this.grain.t[0],
 uDt:dt/n,
+uBaked:+baked,
 uFlow:1.7*(this.n/512)**2,
 uBoost:this.auto?(this.turns?2.3:1.7):1,
 uPress:this.turns%2,
@@ -513,8 +537,8 @@ else if(this.turns===2&&this.landed&&this.t-this.landed>0.2){
 this.auto=false;
 this.fire=Math.min(this.fire,0.3);
 this.ready=true;
-this.butter();
-this.butter(-8.2,3.3);
+this.butter(-4.8,-7.35);
+this.butter(6.1,7.2);
 }
 }
 }

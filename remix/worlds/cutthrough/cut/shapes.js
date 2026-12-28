@@ -144,7 +144,12 @@ u*=s*flip;
 v*=sy;
 return[x+u*c-v*n,y+u*n+v*c];
 });
-if(p.gap)q.gap=true;
+if(p.gap){
+
+
+if(s*sy*flip<0)q.reverse();
+q.gap=true;
+}
 return q;
 });
 };

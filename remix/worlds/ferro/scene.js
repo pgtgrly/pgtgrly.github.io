@@ -1,5 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
+import{apps}from'/remix/parts/apps.js';
+import{reshape}from'./field.js';
 import{state}from'./state.js';
 import{root,canvas,band,q,pin,still,acts,world}from'./drop.js';
 import{G,P,liquid,spread,economical}from'./stage.js';
@@ -29,13 +32,23 @@ n=Math.max(1,Math.ceil(dt/0.022));
 for(let i=0;i<n;i++)advance(dt/n);
 render(dt);
 }
-requestAnimationFrame(frame);
 };
 const start=()=>{
 if(!pin&&G.busy(P))return setTimeout(start,40);
 if(!fit())return addEventListener('resize',start,{once:true});
 spread();
 if(!band){
+reshape(G,apps.app,still);
+apps.onFrame(({app})=>{
+reshape(G,app,still);
+if(pin)world.run?.(1,economical?1:3);
+else if(still){
+
+
+advance(0.016);
+render(0.016,economical?1:3);
+}
+});
 acts.forEach((act,i)=>{
 const group=document.createElement('div');
 group.className='inscription';
@@ -118,7 +131,7 @@ settle();
 render(0.016,economical?2:8);
 root.classList.add('lit');
 state.more=2;
-addEventListener('scroll',()=>again(),{passive:true});
+if(!band)addEventListener('scroll',()=>again(),{passive:true});
 again();
 return;
 }
@@ -129,7 +142,11 @@ last=performance.now();
 advance(0.016);
 render(0.016);
 root.classList.add('lit');
-requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>(last=performance.now()));
+whileVisible(frame,{
+target:band?canvas:null,
+resume(time){
+last=time;
+},
+});
 };
 start();

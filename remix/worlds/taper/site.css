@@ -365,3 +365,25 @@ height: 14rem;
 padding-right: 7rem;
 }
 }
+
+.lit .apps-stop:not(.here) :is(.apps-nav, .apps-nav button) {
+pointer-events: none;
+}
+.lit .apps-stop.here .pin {
+pointer-events: auto;
+}
+
+.app h3 .wax-stamp {
+display: none;
+}
+html:not(.js) .app h3:has(.wax-stamp) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .wax-stamp {
+display: block;
+flex: none;
+width: 1.75em;
+height: 1.75em;
+}

@@ -592,3 +592,22 @@ grid-column: 1 / -1;
 top: max(12lvh, 6.65rem);
 }
 }
+
+.lit .act:not(.on) :is(.apps-nav, .apps-nav button) {
+pointer-events: none;
+}
+
+.app h3 .wing-print {
+display: none;
+}
+html:is(.plain, :not(.js)) .app h3:has(.wing-print) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:is(.plain, :not(.js)) .app h3 .wing-print {
+display: block;
+flex: none;
+width: 1.8em;
+height: 1.8em;
+}

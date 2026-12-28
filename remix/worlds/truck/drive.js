@@ -11,7 +11,7 @@ console.info(
 'The road would not open, so the page shows its boards alone.',
 String(why?.stack??why).slice(0,1500),
 );
-root.classList.remove('driving');
+root.classList.remove('driving','now');
 $('.dash').hidden=$('.tools').hidden=true;
 for(const t of document.querySelectorAll('.text'))t.removeAttribute('style');
 };

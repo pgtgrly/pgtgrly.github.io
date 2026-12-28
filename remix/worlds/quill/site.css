@@ -322,8 +322,35 @@ left: 0;
 .js .s-name {
 min-height: max(100svh, 38rem);
 }
+.s-studio {
+row-gap: 1.15rem;
+}
+.s-studio .text {
+font-size: 1rem;
+line-height: 1.4;
+}
+.s-studio .line span {
+display: inline;
+}
+.s-studio h2 {
+font-size: clamp(1.3rem, 5.8vw, 1.58rem);
+}
+.s-studio p {
+margin-block-end: 0.42rem;
+}
+.s-studio .go {
+gap: 0.32rem 0.73rem;
+}
+.s-studio .go button {
+font-size: 0.94rem;
+padding-inline: 0.52rem;
+min-inline-size: 8.36rem;
+}
+.s-studio .app .go {
+margin-block-end: 0.1rem;
+}
 .s-studio .room {
-min-height: 60svh;
+min-height: clamp(21rem, 106vw, 64svh);
 }
 .s-end {
 padding-bottom: 11svh;
@@ -459,4 +486,20 @@ box-shadow: 5px 3px 6px rgb(60 40 70 / 0.3);
 .lit .edge,
 .js .front .edge {
 display: none;
+}
+
+.app h3 .curl {
+display: none;
+}
+html:not(.js) .app h3:has(.curl) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .curl {
+display: block;
+flex: none;
+width: 1.85em;
+height: 1.85em;
+transform: rotate(6deg);
 }

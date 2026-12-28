@@ -19,7 +19,7 @@ const tools=bench(gl),
 {make,use,on,buf,vao}=tools,
 light=soft&&!full;
 const maps=heights(gl,tools,{small,n:light?512:small?640:1024}),
-pic=screen(gl,tools,light?1:4),
+pic=screen(gl,tools,soft?0:small?2:4),
 nx=light?180:small?200:360,
 ny=light?260:small?460:720;
 make('land',LAND_V,LAND_F);
@@ -117,6 +117,7 @@ veins:maps.veins,
 bake:maps.bake,
 
 show(all){
+pic.prepare();
 const{cam,time,light:uL,dim,row,slide,dust,dpr}=all,
 C={
 uE:cam.E,

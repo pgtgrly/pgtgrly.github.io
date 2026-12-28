@@ -3,8 +3,9 @@
 import{state}from'./state.js';
 import{rng}from'/remix/parts/kit/shape.js';
 import{frame,norm}from'./see.js';
-import{COLS}from'./stuff.js';
-import{tiles}from'/remix/parts/words.js';
+import{COLS,WIDE,ROWS}from'./stuff.js';
+import{tiles,list}from'/remix/parts/speller.js';
+import{draw}from'/remix/parts/marks.js';
 import{nameField,project,high,EYE,RAD,TR,CREW,puffAt,logAt}from'./plant.js';
 import{font}from'/remix/parts/faces.js';
 import{gl,vw,vh,asp,tall,L,M,HOME}from'./stage.js';
@@ -51,8 +52,10 @@ const s=(-b-Math.sqrt(q))/a;
 if(s>0&&EYE[1]+d[1]*s>high(t.x,t.z)-0.1)near.push([s,{tree:t}]);
 }
 }
+if(list.length){
 const p=puffAt();
 ball(p.at,p.r*1.12,{puff:true});
+}
 const l=logAt();
 ball(l.at,l.r*0.9,{log:true});
 for(const o of CREW){
@@ -77,6 +80,8 @@ G={
 shrooms:dyn('solid','shroom',60),
 leaves:dyn('leaf','leaf',120),
 tiles:dyn('solid','tile',40),
+puff:dyn('solid','puff',1),
+pod:dyn('solid','pod',1),
 },
 put=(g,x,y,z,s,q,a=0,b=0,c=0,e=0)=>{
 const o=g.count++ *12;
@@ -94,7 +99,7 @@ a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],
 a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2],
 ];
 export const caps=(()=>{
-const f=nameField(asp,tall),
+const f=nameField(asp,tall,HOME.nameRows),
 r=rng(23),
 out=[];
 aim(HOME.yaw,HOME.pitch,HOME.fov);
@@ -146,25 +151,36 @@ gl.bindVertexArray(null);
 
 export const dot=(x,y,z,s,r,g,b,a)=>{
 if(state.nd>=ND)return;
-dA.set([x,y,z,s],state.nd*4);
-dB.set([r,g,b,a],state.nd*4);
+const i=state.nd*4;
+dA[i]=x;
+dA[i+1]=y;
+dA[i+2]=z;
+dA[i+3]=s;
+dB[i]=r;
+dB[i+1]=g;
+dB[i+2]=b;
+dB[i+3]=a;
 state.nd++;
 };
 export const glyphs=(()=>{
 const c=document.createElement('canvas');
-c.width=128*COLS;
-c.height=128;
+c.width=128*WIDE;
+c.height=128*ROWS;
 const x=c.getContext('2d');
 x.fillStyle='#000';
-x.fillRect(0,0,c.width,128);
+x.fillRect(0,0,c.width,c.height);
 x.fillStyle='#fff';
 x.font=font(100,700);
 x.textAlign='center';
 x.textBaseline='middle';
-tiles.forEach(({letter,i})=>x.fillText(letter,i*128+64,70));
+const cx=(i)=>(i%WIDE)*128+64,
+cy=(i)=>Math.floor(i/WIDE)*128+64;
+tiles.forEach(({letter,i})=>x.fillText(letter,cx(i),cy(i)+6));
+list.forEach((app,i)=>draw(x,app,cx(i+COLS),cy(i+COLS),126));
 const t=L.tex(1,1,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,{mip:true});
 L.bind(15,t);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
 gl.generateMipmap(gl.TEXTURE_2D);
+c.width=c.height=1;
 return t;
 })();

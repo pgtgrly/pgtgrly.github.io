@@ -3,7 +3,7 @@
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{BODIES}from'../look/chem.js';
 import{M}from'../look/stuff.js';
-import{guest}from'/remix/parts/words.js';
+import{guest}from'/remix/parts/speller.js';
 import{Actor}from'./actor.js';
 import*as botch from'./botch.js';
 import*as fetch from'./fetch.js';
@@ -62,7 +62,7 @@ add(4,'fetch',fetch,{x:x+33*S,unit:small*0.92,ground,flip:true}).job=this.#gaze;
 }
 #studio(add,page,cave,ground,spot){
 const{W,tall,vh,C}=page;
-const unit=Math.min(1,((vh/C)*(tall?0.118:0.235))/botch.TALL);
+const unit=Math.min(1,(tall?(cave.y1-cave.y0)*0.155:(vh/C)*0.23)/botch.TALL);
 this.botch=add(1,'botch',botch,{x:W*(tall?0.8:0.905),unit,ground,flip:true});
 this.botch.job=this.#host;
 this.fetch=add(1,'fetch',fetch,{x:W*(tall?0.36:0.68),unit:unit*0.98,ground});
@@ -114,8 +114,16 @@ const a=this.fetch;
 if(!a||a.heap)return found();
 this.errand={x,found,t:0};
 }
-shy(gone){
+shy(gone,atOnce){
+this.errand=null;
+this.flame=null;
+if(this.botch?.busy?.play==='throw')this.botch.busy=null;
 const a=this.fizz;
+if(a&&atOnce){
+a.away=gone;
+a.body.heap=null;
+return;
+}
 if(!a||gone===(a.away||!!a.heap?.goes))return;
 if(gone){
 a.crumble();

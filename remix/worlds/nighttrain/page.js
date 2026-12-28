@@ -31,6 +31,7 @@ li.addEventListener('focusin',()=>this.#say('point',i,name));
 li.addEventListener('focusout',()=>this.#say('point',-1,name));
 });
 document.addEventListener('focusin',(e)=>{
+if(!e.target.matches(':focus-visible'))return;
 const stop=e.target.closest('.stop');
 if(stop&&this.stops[this.i]!==stop)stop.scrollIntoView({behavior:'instant'});
 });
@@ -41,7 +42,7 @@ Object.assign(this.hand,{x,y,over:true,left:1.2});
 this.#say('touch',x,y);
 this.place?.stage?.redraw();
 });
-apps.on((change)=>this.#say('other',change));
+apps.onFrame((change)=>this.#say('other',change));
 }
 
 #say(what,...more){

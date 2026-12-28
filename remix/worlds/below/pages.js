@@ -5,15 +5,24 @@
 
 import{paintThing}from'./painter.js';
 
-export const LEVELS={small:4,sharp:6};
-const PAD={small:8,sharp:32};
+export const LEVELS={small:4,sharp:5};
+const PAD={small:8,sharp:16};
 const SMALL=[30,8];
 const BUDGET=5;
 
 const STARVED={gap:90,rest:6};
 const SHARE=0.2;
-const EASELS=3;
-const AHEAD=3;
+const EASELS=2;
+const AHEAD=2;
+
+const release=(pictures)=>{
+for(const p of pictures??[])
+if(p.close)p.close();
+else p.width=p.height=1;
+};
+
+
+const WAITING=950000;
 
 
 const pack=(list,size,top=0)=>{
@@ -53,7 +62,7 @@ also:also&&asked(also),
 });
 
 export class Pages{
-constructor(glass,size){
+constructor(glass,size,count=3){
 Object.assign(this,{
 glass,
 size,
@@ -66,44 +75,74 @@ easels:[],
 focus:0,
 rest:0,
 });
-glass.pages(size,3,LEVELS.sharp);
-if(typeof OffscreenCanvas==='undefined'||!glass.trusts())return;
+glass.pages(size,count,LEVELS.sharp);
+this.pending=0;
+this.workers=typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'&&glass.trusts();
+}
+start(){
+if(!this.workers||this.easels.length||this.closed)return;
 const many=Math.max(1,Math.min(EASELS,(navigator.hardwareConcurrency||4)-2));
+try{
 for(let i=0;i<many;i++)this.easels.push(this.easel());
+}catch{
+this.workers=false;
+}
 }
 easel(){
 const easel=new Worker(new URL('./easel.js',import.meta.url),{type:'module'});
 easel.jobs=[];
 easel.onmessage=({data})=>this.back(easel,data);
 
-easel.onerror=()=>{
-this.easels=this.easels.filter((e)=>e!==easel);
+easel.onerror=easel.onmessageerror=(event)=>{
+event.preventDefault();
+if(!this.easels.includes(easel))return;
+this.workers=false;
+easel.terminate();
+this.easels=this.easels.filter((o)=>o!==easel);
 this.queue.unshift(...easel.jobs.flatMap((j)=>[j,j.also].filter(Boolean)));
 this.next();
 };
 return easel;
 }
+restBrushes(){
+clearTimeout(this.later);
+for(const easel of this.easels)easel.terminate();
+this.easels.length=0;
+}
 close(){
-this.easels.forEach((e)=>e.terminate());
+this.closed=true;
+this.restBrushes();
+for(const{pictures}of this.done)release(pictures);
+this.pending=0;
 Object.assign(this,{easels:[],queue:[],done:[]});
 }
 
 keepSmall(crew,things,dots){
 const fit=(list,d)=>list.map((it)=>({...it,...sized(it.thing,d,PAD.small,this.size)}));
-const people=fit(crew,dots);
-const top=pack(people,this.size);
-let[a,b]=SMALL;
+
+
+let scale=dots,
+people,
+top,
+list;
 const others=(d)=>fit(things,d);
-let list=others(a);
-if(!pack(list,this.size,top)){
-for(let i=0;i<6;i++){
-const d=(a+b)/2;
-list=others(d);
-if(pack(list,this.size,top))b=d;
-else a=d;
-}
+let[a,b]=SMALL;
+for(let pass=0;pass<14;pass++){
+people=fit(crew,scale);
+top=pack(people,this.size);
 list=others(b);
-pack(list,this.size,top);
+if(top!==false&&pack(list,this.size,top)!==false)break;
+scale*=0.82;
+if(pass===12)b=2;
+}
+for(let i=0;i<7;i++){
+const d=i?(a+b)/2:a,
+test=others(d);
+if(pack(test,this.size,top)!==false){
+list=test;
+if(!i)break;
+b=d;
+}else a=d;
 }
 this.ask([...people,...list],0,this.small,LEVELS.small,PAD.small);
 }
@@ -113,7 +152,7 @@ const slot=n%2;
 if(this.slots[slot]?.n===n)return;
 const kept=new Map();
 this.queue=this.queue.filter((j)=>j.page!==slot+1);
-let[a,b]=[0.12,1];
+let[a,b]=[0,1];
 let list=[];
 for(let i=0;i<7;i++){
 const f=i?(a+b)/2:1;
@@ -157,6 +196,17 @@ if(i>=0)[job.also]=this.queue.splice(i,1);
 return job;
 }
 next(){
+if(this.closed)return;
+if(this.queue.length){
+if(document.hidden||this.pending>=WAITING)return;
+clearTimeout(this.later);
+this.start();
+}else{
+if(this.easels.length&&this.easels.every((e)=>!e.jobs.length)&&!this.later)
+this.later=setTimeout(()=>this.restBrushes(),12000);
+return;
+}
+this.later=0;
 for(let n=0;n<AHEAD;n++)
 for(const easel of this.easels){
 if(easel.jobs.length>n||!this.queue.length)continue;
@@ -166,11 +216,21 @@ easel.postMessage(asked(job));
 }
 }
 back(easel,{pictures,small}){
+if(this.closed||!this.easels.includes(easel)){
+release(pictures);
+release(small);
+return;
+}
 this.finished(easel.jobs.shift(),pictures,small);
 this.next();
 }
 finished(job,pictures,small){
-if(small)this.done.push({job:job.also,pictures:small});
+if(small)this.finished(job.also,small);
+if(job.page&&this.slots[job.page-1]?.kept!==job.into){
+release(pictures);
+return;
+}
+this.pending+=job.w*job.h;
 this.done.push({job,pictures});
 }
 
@@ -181,6 +241,7 @@ return false;
 }
 
 tick(time,gap=0,all=false){
+if(this.queue.length)this.next();
 const from=performance.now();
 const budget=Math.max(BUDGET,gap*1000*SHARE);
 do{
@@ -193,7 +254,12 @@ const one=this.done.shift();
 if(!one)return;
 const{job,pictures}=one;
 
-if(job.page&&this.slots[job.page-1]?.kept!==job.into)continue;
+this.pending-=job.w*job.h;
+if(this.queue.length)this.next();
+if(job.page&&this.slots[job.page-1]?.kept!==job.into){
+release(pictures);
+continue;
+}
 this.glass.put(job.page,job.x,job.y,pictures);
 const{size}=this;
 const{box,key}=job.thing;

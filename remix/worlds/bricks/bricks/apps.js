@@ -4,7 +4,7 @@ import{list,spelling}from'/remix/parts/words.js';
 import{draw}from'/remix/parts/marks.js';
 
 const picture=(app,cols=18,rows=13)=>{
-const s=16,
+const s=8,
 c=Object.assign(document.createElement('canvas'),{width:cols*s,height:rows*s}),
 x=c.getContext('2d',{willReadFrequently:true});
 
@@ -20,7 +20,8 @@ for(let b=0;b<s;b++)
 for(let a=0;a<s;a++)n+=px[((j*s+b)*c.width+i*s+a)*4+3]>127;
 on.push(n>s*s*0.46?1:0);
 }
-return{cols,rows,on};
+c.width=c.height=1;
+return{cols,rows,on,motion:app.motion};
 };
 export const shown=list.map((app)=>{
 const{before,after}=spelling(app);

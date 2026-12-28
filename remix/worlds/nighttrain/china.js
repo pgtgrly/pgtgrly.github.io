@@ -2,7 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{at,ball,can,join,pipe,ring,turn,V}from'/remix/parts/kit/geo.js';
-import{guest}from'/remix/parts/words.js';
+import{guest}from'/remix/parts/speller.js';
 import{penguin}from'./crew.js';
 
 export const TOP=0.8;

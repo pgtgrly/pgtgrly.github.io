@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { whileVisible } from './visible.js';
 // The top of the inner pages: a strip of the same wallpaper, with its lines running round the name. A tap sets a patch of wallpaper moving.
 import { prepared } from './linking.js';
 import { field, half } from './type.js';
@@ -53,8 +54,7 @@ float a=fwidth(d);vec3 L=mix(vec3(.085,.022,.012),vec3(.66,.155,.022),smoothstep
     k = 0,
     until = 0,
     t = 0,
-    last = 0,
-    going = false;
+    last = 0;
   const letters = () => {
     const two = c.clientWidth / c.clientHeight < 2.4;
     if (two === tall) return;
@@ -102,31 +102,26 @@ float a=fwidth(d);vec3 L=mix(vec3(.085,.022,.012),vec3(.66,.155,.022),smoothstep
     draw();
   };
   const frame = (n) => {
-      const dt = Math.min(0.05, Math.max(0, n - last) / 1000);
-      last = n;
-      t += dt;
-      const on = t < until;
-      k += ((on ? (calm ? 0.15 : 1) : 0) - k) * (1 - Math.exp(-dt * (on ? 1.4 : 0.8)));
-      draw();
-      if (!document.hidden && scrollY < c.clientHeight && !slow) requestAnimationFrame(frame);
-      else going = false;
-    },
-    go = () => {
-      if (going || slow) return;
-      going = true;
-      last = performance.now();
-      requestAnimationFrame(frame);
-    };
+    const dt = Math.min(0.05, Math.max(0, n - last) / 1000);
+    last = n;
+    t += dt;
+    const on = t < until;
+    k += ((on ? (calm ? 0.15 : 1) : 0) - k) * (1 - Math.exp(-dt * (on ? 1.4 : 0.8)));
+    draw();
+  };
   c.addEventListener('click', (event) => {
     const r = c.getBoundingClientRect();
     hx = ((event.clientX - r.left - r.width / 2) / r.height) * zoom();
     hy = (0.5 - (event.clientY - r.top) / r.height) * zoom();
     until = t + 1.6;
-    go();
   });
-  addEventListener('scroll', go, { passive: true });
-  addEventListener('visibilitychange', go);
   addEventListener('resize', fit);
   fit();
-  go();
+  if (!slow)
+    whileVisible(frame, {
+      target: c,
+      resume(time) {
+        last = time;
+      },
+    });
 }

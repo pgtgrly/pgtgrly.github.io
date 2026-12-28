@@ -3,12 +3,33 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{painted}from'/remix/parts/kit/geo.js';
 
-const tex=(cv,srgb)=>{
+
+
+
+
+function dry(t){
+t.onUpdate=null;
+t.removeEventListener('dispose',unused);
+t.image.width=t.image.height=1;
+}
+function unused({target}){
+dry(target);
+}
+export const tex=(cv,srgb)=>{
 const t=new T.CanvasTexture(cv);
 t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;
 t.anisotropy=8;
+t.onUpdate=dry;
+t.addEventListener('dispose',unused);
 return t;
 };
+
+export const PAINT_LIMIT=4;
+export function strip(enamel){
+
+for(const t of[enamel.map,enamel.roughnessMap])t.dispose();
+enamel.dispose();
+}
 
 export const calm=(sh)=>{
 sh.fragmentShader=sh.fragmentShader.replace(

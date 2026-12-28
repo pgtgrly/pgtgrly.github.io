@@ -12,8 +12,8 @@ import{plan}from'./tune.js';
 
 const MODELS=['crane','fox','boat','botch','bomb','penguin','frame'],
 PIECES=['tummy','pad','strip','cup','fetch','coat','ear'],
-MANY=40,
-MOST=3.6e6,
+MANY=still?40:16,
+MOST=matchMedia('(pointer: coarse)').matches?1.9e6:2.8e6,
 SLOW=26,
 LEAST=0.45,
 LONGEST=0.05;
@@ -61,7 +61,7 @@ const w=innerWidth,
 h=canvas.clientHeight||innerHeight;
 if(!w||!h)return;
 const most=Math.min(devicePixelRatio||1,2)*this.scale,
-d=Math.max(0.6,Math.min(most,Math.sqrt(MOST/(w*h))));
+d=Math.min(Math.max(0.6,most),Math.sqrt(MOST/(w*h)));
 this.light.size(Math.round(w*d),Math.round(h*d));
 this.scene.size(w,h);
 }
@@ -69,7 +69,7 @@ this.scene.size(w,h);
 fresh(){
 if(!this.shown)return;
 this.light.restart();
-this.left=still||calm?MANY:0;
+this.left=still||calm?(this.light.float?MANY:1):0;
 this.wake();
 }
 wake(){
@@ -104,6 +104,7 @@ this.size();
 run(n=1,pictures=still?24:3){
 for(let i=0;i<n;i++)this.scene.tick(LONGEST);
 this.light.restart();
+if(!this.light.float)return this.scene.draw();
 for(let i=0;i<pictures;i++)this.scene.draw(true);
 }
 listen(){

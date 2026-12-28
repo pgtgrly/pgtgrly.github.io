@@ -25,8 +25,8 @@ layout: null
     <div><h2>Day job</h2><p>{{ t.job }}</p></div>
     <div class="cut cloud" data-cut="cloud"></div>
   </section>
-  <section class="leaf studio">
-    <div class="bomb"><div class="label" data-state="whole" aria-hidden="true"><img src="/assets/site/studio-mark.svg" width="120" height="120" alt=""></div>{% if game_later %}<button type="button" data-do="fuse" data-featured>Light the fuse</button>{% endif %}</div>
+  <section class="leaf studio{% unless game %} duet{% endunless %}">
+    <div class="bomb{% if game %} playable{% endif %}"><div class="label" data-state="whole" aria-hidden="true"><img src="/assets/site/studio-mark.svg" width="120" height="120" alt=""><canvas class="record" width="240" height="240"></canvas></div>{% if game %}<button type="button" data-do="fuse"><span data-speller>Light the fuse</span><span class="play">Play the tune</span></button>{% endif %}</div>
     <div class="maker">
       <h2>{{ t.studio.name }}</h2>
       <p class="about">{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>

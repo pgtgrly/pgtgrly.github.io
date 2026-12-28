@@ -14,7 +14,7 @@ import words from'/remix/parts/words.js';
 
 
 const wood=look.tile({
-size:1024,
+size:phone?512:1024,
 bump:0.5,
 head:'',
 height:
@@ -193,7 +193,13 @@ ribbon.position.set(0.05,-1.27,PH/2-1);
 ribbon.castShadow=ribbon.receiveShadow=true;
 scene.add(ribbon);
 
-const coverT=drawn(1000,Math.round((1000*PH)/PW),(x,W,H)=>{
+let front;
+function makeCover(){
+const W=1000,
+H=Math.round((W*PH)/PW),
+scale=phone?0.5:1;
+const coverT=drawn(W*scale,Math.round(H*scale),(x)=>{
+x.scale(scale,scale);
 x.fillStyle='#8a1f1f';
 x.fillRect(0,0,W,H);
 x.translate(W/2,H*0.5);
@@ -204,7 +210,7 @@ x.moveTo(0,0);
 x.arc(0,0,1600,(i/40)*TAU,((i+1)/40)*TAU);
 x.fill();
 }
-x.setTransform(1,0,0,1,0,0);
+x.setTransform(scale,0,0,scale,0,0);
 x.strokeStyle='#f2c14e';
 x.lineWidth=10;
 x.strokeRect(50,50,W-100,H-100);
@@ -220,8 +226,7 @@ k=Math.min(160,(W*0.68)/t.box.w);
 ink(x,t,W/2,H*(0.38+i*0.17),k,k*1.17,k*0.195);
 });
 });
-export const cv=new T.Group();
-{
+const cv=new T.Group();
 const m=new T.Mesh(box(PW+0.45,0.16,PH+0.6,0.06),cover),
 f=new T.Mesh(
 new T.PlaneGeometry(PW+0.3,PH+0.4),
@@ -233,6 +238,27 @@ f.position.set((PW+0.45)/2,0.185,0);
 m.castShadow=m.receiveShadow=f.receiveShadow=true;
 cv.add(m,f);
 scene.add(cv);
+return{
+cv,
+release(){
+scene.remove(cv);
+coverT.dispose();
+coverT.image.width=coverT.image.height=1;
+m.geometry.dispose();
+f.geometry.dispose();
+f.material.dispose();
+},
+};
+}
+
+export function frontCover(angle){
+if(angle!=null){
+front??=makeCover();
+front.cv.rotation.z=angle;
+}else if(front){
+front.release();
+front=null;
+}
 }
 
 const DN=phone?90:220;

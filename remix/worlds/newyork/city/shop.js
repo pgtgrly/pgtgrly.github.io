@@ -9,7 +9,9 @@ import{robot,fetch}from'/remix/parts/kit/mascot.js';
 import{Sparks}from'/remix/parts/kit/nature.js';
 import{smooth,rng}from'/remix/parts/kit/shape.js';
 import{font,loaded}from'/remix/parts/faces.js';
-import{tiles}from'/remix/parts/words.js';
+import{game,tiles}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
+import{Marquee}from'./marquee.js';
 await loaded;
 
 const X=-15,
@@ -181,7 +183,9 @@ const mat=(this.mat=painted({coat:0.5}));
 w.stuff.people(mat,uL);
 const mid=(a+e)/2;
 const q=bomb(),
-r=(this.r=narrow?0.5:0.62);
+
+
+r=(this.r=narrow?0.315:0.62);
 this.bomb=new T.Group();
 const p=(g,c,k,m=0,glow=0)=>paint(g,c,k,m,glow),
 M=new T.Mesh(
@@ -199,13 +203,14 @@ this.star=new T.Mesh(sg,new T.MeshBasicMaterial({color:new T.Color(2.4,2.1,1.5)}
 this.star.position.copy(q.end);
 this.bomb.add(M,this.star);
 this.bomb.scale.setScalar(r);
-this.home=V(narrow?mid-0.3:a+1.35,lo+r+(narrow?0.75:0.12),-0.95);
+this.home=V(narrow?mid-0.17:a+1.35,lo+r+(narrow?0.4:0.12),-0.95);
 this.bomb.position.copy(this.home);
 this.end=q.end;
 G.add(this.bomb);
 const ring=new T.Mesh(paint(new T.TorusGeometry(r*1.55,0.045,8,60),BRAND.ivory,0.5),mat);
 ring.position.copy(this.home).setZ(-1.7);
 G.add(ring);
+this.ring=ring;
 const s=(this.s=(narrow?0.46:0.5)*Math.min(1,5/Math.max(1,tiles.length))),
 B=box(s,s,s,0.05);
 this.tiles=tiles.map(({letter:c,i,late})=>{
@@ -250,11 +255,58 @@ group.add(this.sp.mesh);
 this.t=-1;
 this.hop=0;
 this.r1=rng(9);
+if(!w.band){
+this.sign=new Marquee(mat,w.shop,narrow);
+G.add(this.sign.base);
+this.select(apps.app);
+let pending=0;
+apps.onFrame(({app,d})=>{
+this.select(app,d);
+if(!w.still||!w.run)return;
+if(!w.soft)return w.run(1);
+
+cancelAnimationFrame(pending);
+pending=requestAnimationFrame(()=>{
+if(app===apps.app)w.run(1);
+});
+});
+}
+}
+
+select(app,d){
+const{w}=this;
+if(this.t>=0)w.noise?.back();
+this.t=-1;
+this.banged=false;
+const other=!!app&&app!==game;
+
+this.sign.show(other?app:null,d||1,w.still||!d);
+this.hop=d&&other&&!w.still?0.67:0;
+this.sp.mesh.visible=this.ring.visible=this.bomb.visible=!other;
+this.bomb.position.copy(this.home);
+this.star.position.copy(this.end);
+this.tiles.forEach((o)=>{
+o.visible=!other&&!o.userData.late;
+o.position.copy(o.userData.at);
+o.rotation.set(0,0,0);
+});
+const D=w.stuff.u;
+D.uDark.value.set(0,0,-1,-1);
+D.uSwap.value=0;
+D.uDynC.value[0].set(0,0,0,0);
+D.uDyn.value[0].w=0;
+w.dark=0;
 }
 world(x,y,z,o=V()){
 return o.set(X-z,y,Z+x);
 }
 light(){
+if(this.sign?.base.visible){
+this.sign.switch(this.w.still);
+this.hop=this.w.still?0:1;
+this.w.noise?.hop();
+return true;
+}
 if(this.t>=0)return false;
 this.t=0;
 this.banged=false;
@@ -273,6 +325,10 @@ p.y=this.palAt.y+Math.abs(Math.sin(this.hop*9))*0.16*Math.min(1,this.hop);
 this.crew[0].pose(this.hop>0?'cheer':'wave');
 this.crew[1].pose(this.hop>0?'bow':'sit');
 for(const c of this.crew)c.tick(dt);
+if(this.sign?.base.visible){
+this.sign.draw(dt,w.still);
+return;
+}
 let glow=0;
 if(this.t>=0){
 const was=this.t;

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An old television in a dark room, and what is on tonight. This file puts the parts together and keeps time.
+import { whileVisible } from './visible.js';
 import { loaded } from './faces.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
@@ -82,6 +83,12 @@ const back = (p) => {
   return [p.cx - w.cam.cx * s, p.cy - w.cam.cy * s, s];
 };
 function draw(force) {
+  // There are two careful pictures of the whole room on a wide screen.
+  // A still camera needs only the seat that's actually in use.
+  if (w.calm || w.pinned) {
+    w.room.finish(w.seat);
+    if (w.both > 0) w.room.finish(1);
+  }
   w.programmes.draw(force);
   const { cam, places, seat, both, t, calm } = w,
     A = w.room.from(seat).t,
@@ -120,8 +127,7 @@ function advance(dt) {
 function frame(now) {
   const raw = Math.max(0, now - pace.last) / 1000;
   pace.last = now;
-  requestAnimationFrame(frame);
-  if (document.hidden || (band && scrollY > w.H + 40)) return;
+  if (band && scrollY > w.H + 40) return;
   if (w.room.busy) w.room.step(raw, w.seat);
   w.dial.read();
   w.dial.time();
@@ -165,12 +171,10 @@ function listen() {
     if (canvas.clientWidth === w.W && Math.abs(canvas.clientHeight - w.H) <= 130) return;
     const n = w.dial.at;
     fit();
-    if (w.calm || w.pinned) w.places.forEach((_, i) => w.room.finish(i));
     if (!band) w.dial.go(n);
     w.redraw();
   });
   canvas.addEventListener('webglcontextlost', () => plainPage('The graphics card went away.'));
-  document.addEventListener('visibilitychange', () => (pace.last = performance.now()));
 }
 let look = null;
 function begin() {
@@ -187,7 +191,6 @@ function begin() {
     show();
     if (w.pinned || w.calm) {
       canvas.style.transition = 'none';
-      w.places.forEach((_, i) => w.room.finish(i));
       w.power = 1;
     } else w.power = 0.3;
     advance(0);
@@ -204,26 +207,39 @@ function begin() {
     return;
   }
   if (w.calm) {
-    let next = 0;
-    w.redraw = () => {
-      cancelAnimationFrame(next);
+    let next = 0,
+      drawn = w.dial.at,
+      force = false;
+    w.redraw = (event) => {
+      // The dial only has six positions. Scrolling within one of them
+      // shouldn't trace a new picture for every pixel.
+      force ||= event?.type !== 'scroll';
+      if (next) return;
       next = requestAnimationFrame(() => {
+        next = 0;
         w.dial.read();
+        if (!force && w.dial.at === drawn) return;
+        force = false;
+        drawn = w.dial.at;
         advance(0);
         draw(true);
       });
     };
-    addEventListener('scroll', w.redraw, { passive: true });
-    addEventListener('focusin', w.redraw);
+    if (!band) addEventListener('scroll', w.redraw, { passive: true });
     return;
   }
   pace.last = performance.now();
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    target: band ? canvas : null,
+    resume(time) {
+      pace.last = time;
+    },
+  });
   setTimeout(() => w.tonight.forEach((p) => w.tube.get(p.kind)), 900);
 }
 function start() {
   w.card = new Card(gl);
-  if (w.card.soft && !w.calm && !w.pinned) pace.scale = 0.5;
+  if (w.card.soft && !w.pinned) pace.scale = w.calm ? 0.82 : 0.5;
   look = w.card.program(LOOK);
   w.sound = new Sound(plan);
   w.room = new Room(w);

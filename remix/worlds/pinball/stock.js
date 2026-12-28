@@ -46,6 +46,7 @@ const{width:w,height:h}=canvas;
 const levels=exact?1:1+Math.floor(Math.log2(Math.max(w,h)));
 const t=g.texture(w,h,exact?gl.R8:gl.RGBA8,{levels,near:exact});
 gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,exact?gl.RED:gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+canvas.width=canvas.height=1;
 if(exact)return t;
 gl.generateMipmap(gl.TEXTURE_2D);
 const more=gl.getExtension('EXT_texture_filter_anisotropic');

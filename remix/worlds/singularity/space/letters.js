@@ -3,7 +3,7 @@
 
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{write,ink}from'/remix/parts/kit/strokes.js';
-import facts,{tiles}from'/remix/parts/words.js';
+import facts,{tiles}from'/remix/parts/speller.js';
 import{ANGLES,angleAt,paths}from'./light.js';
 import{AT}from'./gl.js';
 import{measured}from'./measure.js';

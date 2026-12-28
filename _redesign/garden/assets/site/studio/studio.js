@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The studio's part of the garden: the stone, the picture in leaves of the app that is being shown, and the letters of the featured one.
+// The studio's part of the garden: the stone, the picture in leaves of the app that is being shown, and the tiles of the word game.
 import { apps } from '../apps.js';
-import { guest } from '../words.js';
+import { speller, before, guest } from '../speller.js';
 import { Fizz } from './fizz.js';
 import { Leaves } from './leaves.js';
 import { Letters } from './letters.js';
@@ -18,10 +18,10 @@ export class Studio {
     this.leaves = new Leaves(w, w.phone ? 260 : 420);
     this.letters = new Letters(w);
     w.scene.add(this.stone.group, this.leaves.mesh, this.letters.group);
-    if (guest === 'fizz') w.scene.add((this.fizz = new Fizz(w)).group);
+    if (guest === 'fizz' && before) w.scene.add((this.fizz = new Fizz(w)).group);
     this.turned = 0; // how often another app was asked for, for Fetch
     this.went = 0; // and how often the stone went off
-    apps.on(({ app, d }) => this.change(app, d));
+    apps.onFrame(({ app }) => this.change(app));
   }
   /* mark: the place for the stone and the leaves. row: the place for the letters */
   lay(mark, row, plan) {
@@ -31,6 +31,9 @@ export class Studio {
       k = Math.max(0.01, Math.min(wide * 0.155, d * 0.28));
     stone.put(x - wide / 2 + k * 1.3, z - d / 2 + k * (w.tall ? 1.8 : 2.4), k);
     leaves.put(x + wide / 2 - size * 0.56, z + (w.tall ? 0 : d * 0.06), size);
+    this.first = !apps.app || (apps.app === speller && !!before);
+    stone.show(apps.app, this.first);
+    letters.away = +!this.first;
     leaves.show(apps.app);
     plan.shape(stone.x, stone.z, k * 0.95, k * 0.8, STONE);
     plan.block(stone.x, stone.z, k, k * 0.85);
@@ -47,7 +50,7 @@ export class Studio {
         letters.z + letters.size * 0.35,
         letters.size * 0.9,
       );
-      if (w.still || w.pinned) fizz.want = 1;
+      if (w.still || w.pinned) fizz.want = +this.first;
     }
     this.z = z;
     this.half = d;
@@ -59,7 +62,10 @@ export class Studio {
   /* another app */
   change(app) {
     const { w, leaves, letters, fizz } = this,
-      first = app === apps.list[0];
+      first = !app || (app === speller && !!before);
+    this.first = first;
+    this.ring = 0;
+    this.stone.show(app, first);
     letters.away = +!first;
     if (fizz) fizz.want = +(first && !letters.hidden.length);
     if (!this.near) return leaves.show(app);
@@ -68,18 +74,31 @@ export class Studio {
       leaves.show(app);
       return w.redraw?.();
     }
-    leaves.show(app, 1, 0.9, 0.12);
+    leaves.show(app, 1, 0.9);
     w.sound.play('gust', { pan: leaves.x / w.span });
-    return new Promise((done) => setTimeout(done, 420));
   }
   // a knock on the stone
   knock() {
     const { w, stone } = this;
+    if (!this.first) {
+      stone.lean *= -1;
+      if (w.still) stone.tile.rotation.y = stone.lean * 0.14;
+      else {
+        stone.knock();
+        this.leaves.blow(stone.x, stone.z, 0.38);
+      }
+      this.turned++;
+      w.sound.play('chime', { pan: stone.x / w.span, pitch: 1.2 });
+      return w.redraw?.();
+    }
+    if (w.still) {
+      this.went++;
+      stone.body.rotation.y += 0.66;
+      w.sound.play('knock', { pan: stone.x / w.span });
+      return w.redraw?.();
+    }
     if (!stone.knock()) return;
     w.sound.play('knock', { pan: stone.x / w.span });
-    if (!w.still) return;
-    this.went++;
-    w.redraw?.();
   }
   bang() {
     const { w, stone, leaves, letters } = this,
@@ -103,20 +122,24 @@ export class Studio {
     const { stone, letters } = this,
       l = letters.under(p);
     if (l) letters.hop(l);
-    else if (stone.is(p)) this.knock();
+    else if (stone.is(p) || Math.hypot(p.x - this.leaves.x, p.z - this.leaves.z) < this.size * 0.5)
+      this.knock();
     else return false;
     return true;
   }
   /* one moment */
   step(dt) {
     const { w, stone, leaves, letters, fizz, near } = this;
-    for (const o of [stone.group, leaves.mesh, letters.group]) o.visible = near;
-    if (fizz) fizz.group.visible = near;
+    stone.group.visible = leaves.mesh.visible = near;
+    letters.group.visible = near && this.first;
+    if (fizz) fizz.group.visible = near && this.first;
     if (!near) return;
     stone.step(dt, w.t);
     leaves.step(dt);
-    letters.step(dt);
-    fizz?.step(dt);
+    if (this.first) {
+      letters.step(dt);
+      fizz?.step(dt);
+    }
     if (this.ring > this.size * 1.3) this.ring = 0;
     if (!this.ring) return;
     this.ring += dt * this.size * 0.9;

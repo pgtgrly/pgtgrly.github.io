@@ -45,9 +45,8 @@ export class Stage {
       this.layout();
       if (this.on && this.script) this.enter(0);
     }
-    this.back = null;
     if (this.paint) {
-      const o = document.createElement('canvas');
+      const o = this.back ?? document.createElement('canvas');
       o.width = a;
       o.height = b;
       const x = o.getContext('2d');
@@ -95,7 +94,7 @@ export class Stage {
   drop() {
     this.el.classList.remove('drawn');
     this.cv.width = this.cv.height = 1;
-    this.back = null;
+    if (this.back) this.back.width = this.back.height = 1;
     this.w = this.lw = 0;
   } // give the memory back
   black() {

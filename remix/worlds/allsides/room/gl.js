@@ -15,6 +15,7 @@ let t=Math.imul(s^(s>>>15),1|s);
 t=(t+Math.imul(t^(t>>>7),61|t))^t;
 return((t^(t>>>14))>>>0)/4294967296;
 };
+import{sampleLimit}from'/remix/parts/surface.js';
 export let gl,
 soft=false,
 most=0;
@@ -32,7 +33,9 @@ const card=gl.getExtension('WEBGL_debug_renderer_info');
 soft=/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'',
 );
-most=Math.max(0,...gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES));
+most=sampleLimit(gl)(4);
+fine=soft?null:gl.getExtension('EXT_texture_filter_anisotropic');
+limit=fine?Math.min(8,gl.getParameter(fine.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;
 gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
 return gl;
 }
@@ -57,8 +60,8 @@ const SET={
 export class Program{
 constructor(vs,fs,names=[]){
 const p=(this.p=gl.createProgram());
-gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));
-gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs));
+const shaders=[shader(gl.VERTEX_SHADER,vs),shader(gl.FRAGMENT_SHADER,fs)];
+for(const shader of shaders)gl.attachShader(p,shader);
 names.forEach((n,i)=>gl.bindAttribLocation(p,i,n));
 gl.linkProgram(p);
 linked(gl,p,()=>{
@@ -71,6 +74,10 @@ gl
 .map((s)=>gl.getShaderInfoLog(s))
 .join(' '),
 );
+for(const shader of shaders){
+gl.detachShader(p,shader);
+gl.deleteShader(shader);
+}
 this.u={};
 let unit=0;
 gl.useProgram(p);
@@ -219,15 +226,9 @@ gl.depthMask(true);
 gl.clearBufferfv(gl.DEPTH,0,[1]);
 }
 }
-let fine;
+let fine,limit;
 export const sharp=()=>{
-fine??=gl.getExtension('EXT_texture_filter_anisotropic');
-if(fine)
-gl.texParameterf(
-gl.TEXTURE_2D,
-fine.TEXTURE_MAX_ANISOTROPY_EXT,
-Math.min(8,gl.getParameter(fine.MAX_TEXTURE_MAX_ANISOTROPY_EXT)),
-);
+if(fine)gl.texParameterf(gl.TEXTURE_2D,fine.TEXTURE_MAX_ANISOTROPY_EXT,limit);
 };
 export function picture(src,{wrap='CLAMP_TO_EDGE',mip=true}={}){
 const t=gl.createTexture();

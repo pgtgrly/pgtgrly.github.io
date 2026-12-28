@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{ink}from'./hues.js';
 import{block}from'./sheet.js';
 import{drawDog,DOG}from'./crew.js';
@@ -83,17 +84,16 @@ pet.width=DOG.w*dense;
 pet.height=DOG.h*dense;
 const y=pet.getContext('2d');
 const lost=document.body.classList.contains('lost');
-let seen=true;
 let last=-1;
 let turn=0;
 pet.addEventListener('click',()=>{
 turn=turn<0?1:-1;
+if(calm.matches)sync();
 });
-new IntersectionObserver(([e])=>(seen=e.isIntersecting)).observe(pet);
 function dog(now){
 const t=now/1000;
 const frame=Math.floor(t*FRAMES);
-if(seen&&frame!==last&&!document.hidden){
+if(frame!==last){
 last=frame;
 y.setTransform(dense,0,0,dense,0,0);
 y.clearRect(0,0,DOG.w,DOG.h);
@@ -111,9 +111,16 @@ shut:!quiet&&t%4.3<0.13?0.9:0,
 },
 );
 }
-if(!calm.matches)requestAnimationFrame(dog);
 }
-requestAnimationFrame(dog);
+let stop;
+function sync(){
+stop?.();
+last=-1;
+dog(performance.now());
+stop=calm.matches?null:whileVisible(dog,{interval:1000/FRAMES,target:pet});
+}
+calm.addEventListener('change',sync);
+sync();
 
 ribbon();
 let was=canvas.clientWidth;

@@ -100,23 +100,20 @@ this.send(b,x,0.7,high*0.5,-1,t-0.15);
 this.long=!this.long;
 }
 
-turn(mid){
-const of=faces();
-if(of.before.join()===this.of.before.join()&&of.before[0]===this.of.before[0])return;
-this.of=of;
-this.long=false;
+turn(mid,quiet=false){
+this.of=faces();
 this.fit();
-const next=of.before,
-n=next.length;
-next.forEach((c,i)=>{
-const x=this.at(i,n,mid),
-b=this.a[i]??this.drop(c,x,0,-this.u);
-this.send(b,x,0.6,this.u*1.5,i%2?-1:1,i*0.09);
-b.f.face=c;
-});
-this.a.slice(n).forEach((b)=>{
-this.send(b,b.x+this.sc.w*0.55,0.8,this.u*3,2);
-b.f.gone=1;
+this.lay(false,mid);
+if(quiet)return;
+const role=apps.app?.motion;
+const n=this.a.length;
+this.a.forEach((b,i)=>{
+const x=b.x;
+const p=i-(n-1)*0.5;
+const t=role==='orbit'?0.47:role==='attract'?0.32:0.41;
+const up=role==='pour'?1.42:role==='orbit'?1:0.69;
+if(role==='attract')b.x+=this.u*0.47*p;
+this.send(b,x,t,up*this.u,i%2?-1:1,(role==='attract'?Math.abs(p):i)*0.042);
 });
 }
 tick(dt){
@@ -129,10 +126,6 @@ const k=Math.min(1,f.t/f.T);
 b.x=mix(f.x0,f.x1,k);
 b.y=f.fall?mix(f.y0,this.y,k*k):mix(f.y0,this.y,k)-4*f.up*k*(1-k);
 b.a=f.a0+f.turns*k*TAU;
-if(f.face&&k>0.4){
-b.c=f.face;
-b.p=null;
-}
 if(k>=1){
 b.f=null;
 b.a=0;
@@ -146,7 +139,7 @@ if(f.gone)b.seen=0;
 b.sv+=(1-b.sq)*620*dt-b.sv*13*dt;
 b.sq=clamp(b.sq+b.sv*dt,0.55,1.4);
 }
-this.a=this.a.filter((b)=>b.seen);
+if(this.a.some((b)=>!b.seen))this.a=this.a.filter((b)=>b.seen);
 }
 hit(px,py){
 return this.a.find(
@@ -212,7 +205,7 @@ face(q,b){
 const u=this.u,
 w=u*0.58,
 h=u*0.7;
-if(typeof b.c!=='string')return picture(q,b.c,0,0,u*0.74);
+if(typeof b.c!=='string')return picture(q,b.c,0,0,u*0.85);
 if(CUT.includes(b.c)){
 q.translate(-w/2,-h/2);
 return q.fill((b.p||=glyph(b.c,w,h,u*0.2,u*0.155)));

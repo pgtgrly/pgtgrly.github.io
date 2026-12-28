@@ -3,13 +3,13 @@
 
 import{TAU}from'/remix/parts/kit/shape.js';
 import{ribbon,lay}from'./letters.js';
-import{after}from'/remix/parts/words.js';
+import{after}from'/remix/parts/speller.js';
 import{draw}from'/remix/parts/marks.js';
 const INK='#111215',
 IVORY='#f4f0e6',
 ORANGE='#ff5a1f';
 export const DUST_V=`in vec2 q;uniform vec2 uAt,uHalf;uniform mat3 uTo;out vec2 l;void main(){l=(q*2.-1.)*1.35;vec3 c=uTo*dirAt(uAt+l*uHalf);vec2 p=plane(c)/uK;gl_Position=c.z<-.5?vec4(2.):vec4(p.x*uRes.y/uRes.x,p.y,0.,1.);}`;
-export const DUST_F=`in vec2 l;out vec4 o;uniform sampler2D uArt;uniform vec2 uHalf;uniform float uM,uOut,uSeed,uPxU,uPx,uWave,uName,uHot;
+export const DUST_F=`in vec2 l;out vec4 o;uniform sampler2D uArt;uniform vec2 uHalf;uniform float uM,uOut,uSeed,uPxU,uPx,uWave,uName,uHot,uCrest,uPulse;
 float gr(vec2 p,float c,float s,float k){vec2 i=floor(p/c),f=p/c-i,j=.3+.4*vec2(h1(i+k),h1(i+k+19.));float r=length((f-j)*c),b=h1(i+k+7.);return pow(b,6.)*exp(-r*r/(s*s))*(.85+.15*sin(uT*(1.+b)+b*90.));}
 void main(){vec2 P=l*uHalf/uHalf.y;float m=clamp(uM*(1.+uWave)-uWave*clamp(l.x*.5+.5+(l.y<0.?.12:0.),0.,1.),0.,1.),n=1.-m;vec2 dr=vec2(fb(P*1.6+uSeed),fb(P*1.6+uSeed+40.))-.5;vec2 d2=vec2(fb(P*5.+uSeed),fb(P*5.+uSeed+20.))-.5;
 vec2 s=P/(1.+uOut*1.9)+dr*(n*n*1.7+uOut*1.5)+d2*(n*.30*n+uOut*.3);s+=vec2(-s.y,s.x)*n*n*.25;vec2 uv=s*uHalf.y/uHalf*.5+.5;uv.y=1.-uv.y;vec2 wn=smoothstep(1.,.80,abs(uv*2.-1.));float win=wn.x*wn.y;float blur=5.*n*n+uOut*3.;
@@ -18,6 +18,19 @@ if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){a=vec4(0.);g2=vec4(0.);g5=vec4(0.);}
 float cloud=fb(s*vec2(1.7,2.1)+uSeed+3.),fine=fb(s*9.+uSeed);vec2 G=s*uPxU/uPx;float st=1.6*gr(G,2.6,.75,1.)+1.7*gr(G,5.3,.95,2.)+2.6*gr(G,13.,1.35,3.);
 vec3 c;if(uName>.5){vec3 t=mix(vec3(.52,.68,1.),vec3(1.,.90,.74),smoothstep(.34,.62,cloud+.10*l.y*-1.));t=mix(t,vec3(1.,.60,.30),smoothstep(.62,.82,fb(s*1.1+uSeed+60.))*.6);c=t*a.a*(.50+.42*fine+.34*cloud);c+=a.a*st*mix(vec3(1.),t,.35)*1.25;c+=t*clamp(a.a-g2.a,0.,1.)*.62*a.a;c+=t*g5.a*(1.-a.a)*.20*win;}
 else{c=a.rgb*(.80+.34*fine+.16*cloud);c+=st*mix(vec3(.55),a.rgb,.45)*(.30+.5*a.a)*a.a+a.rgb*clamp(a.a-g2.a,0.,1.)*.22;c+=g5.rgb*(1.-a.a)*uHot*win;}
+if(uCrest>.5) {
+  // Bright rims of interstellar gas and a moving line of hot stars.
+  vec3 tint=vec3(1.,.72,.38);
+  float phase=s.x+s.y;
+  if(uCrest<1.5){tint=vec3(1.,.36,.18);phase=abs(s.x)+.26*s.y;}
+  else if(uCrest<2.5){tint=vec3(1.,.68,.25);phase=atan(s.y,s.x)*.42;}
+  else if(uCrest<3.5){tint=vec3(.11,.76,1.);phase=-s.y+.14*sin(s.x*5.);}
+  float run=pow(max(0.,.5+.5*cos(phase*9.-uT*2.55)),5.);
+  float edge=abs(a.a-g2.a);
+  c*=mix(tint,vec3(1.),.26+.38*run);
+  c+=tint*(.75*edge+.43*g5.a*win);
+  c+=(.36*run+.9*uPulse)*(a.a+st*g5.a);
+}
 o=vec4(c*here,a.a*here*(uName>.5?.90:.97));}`;
 const sheet=(hw,hh,px,paint)=>{
 const c=document.createElement('canvas');

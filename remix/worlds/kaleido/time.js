@@ -37,6 +37,11 @@ w.words.read(c);
 if(studio(w))w.settleStudio();
 w.M0=mirrors(w,c);
 w.crew.arrive();
+if(still)
+for(const t of w.T){
+t.s=t.k*t.size;
+if(t.home)Object.assign(t,{x:t.home.x,y:t.home.y,a:t.home.a||0,vx:0,vy:0,w:0});
+}
 w.sound?.mood(c);
 }
 
@@ -89,7 +94,7 @@ w.flash=Math.max(0,w.flash-dt*2.6);
 w.crack=Math.max(0,w.crack-dt*0.13*(w.crack>0.85?0.5:1.6));
 w.updown=Math.max(0,w.updown-dt);
 w.extra=Math.max(0,w.extra-dt);
-w.er=Math.max(0,w.er-dt);
+if(!still)w.er=Math.max(0,w.er-dt);
 if(w.fuse>0&&(w.fuse-=dt)<=0)w.blow();
 }
 function inTheCap(dt,stir){

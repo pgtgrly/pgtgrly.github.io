@@ -32,7 +32,7 @@ layout: null
     <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
   </div><div class="act"><button type="button" data-do="squirt">Squirt it</button><p class="aside look">{{ cast_line }}</p></div></div></div>
   {% if game %}<div class="row apps-shot" data-shot="apps"><div class="hold"><div class="copy">
-    {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>{% if game_line %}<p>{{ game_line }}</p>{% endif %}<p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
+    {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="cel-print" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><path d="{{ game.mark | escape }}" fill="#ce4a2d" stroke="#21110b" stroke-width="4"/><path d="M-4 31L-8 15M15 8L9 -4M31 2L31 -5" fill="none" stroke="#16110c" stroke-width="4"/></svg>{% endif %}{{ game.name }}</h3>{% if game_line %}<p>{{ game_line }}</p>{% endif %}<p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
     <button type="button" data-do="encore">Once more, faster</button>
   </div></div></div>{% endif %}</section>
   <section class="row writing" data-shot="writing" aria-labelledby="h-writing"><div class="hold"><div class="copy"><h2 id="h-writing">Writing</h2>

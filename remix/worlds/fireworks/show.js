@@ -149,7 +149,9 @@ if(always||id===this.cue)f();
 
 every(first,gap,f){
 let n=0;
+const run=this.run;
 const go=()=>{
+if(this.run!==run)return;
 f(n++);
 this.later(typeof gap==='function'?gap(n):gap,go);
 };
@@ -372,6 +374,7 @@ this.out('sign');
 this.board.lit=0;
 }
 this.cue=i;
+this.run=(this.run||0)+1;
 this.sound?.mood(i);
 this.waiting=null;
 this.setStage?.(i);

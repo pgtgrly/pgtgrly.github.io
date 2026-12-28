@@ -88,17 +88,30 @@ vec4 block(vec2 l, vec3 to, vec2 turned, float cell, bool late, float aw) {
   return vec4(mix(col, vec3(.010, .014, .05), cut), al);
 }
 // an app's own picture, out of the same hot gas as the disc
-vec4 gasmark(vec2 l, float cell, float aw) {
+vec4 gasmark(vec2 l,float cell,float kind) {
   vec2 t = l * .5 + .5;
   if (min(t.x, t.y) < .01 || max(t.x, t.y) > .99) return vec4(0.);
   float d = texture(uMarks, vec2((t.x + cell) * .5, t.y)).r * 2. - 1., in_ = smoothstep(-.06, .10, d);
   vec2 flow = l * vec2(.35, 1.1) + vec2(uT * .02, d * .25);
+  vec3 gas=vec3(1.,.8,.52);
+  if(kind==1.){
+    flow.x=abs(l.x)*.54+uT*.062;
+    gas=vec3(1.46,.31,.16);
+  }else if(kind==2.){
+    flow=vec2(atan(l.y,l.x)*.21-uT*.048,length(l)*.84+d*.12);
+    gas=vec3(.69,.48,1.57);
+  }else if(kind==3.){
+    flow.y+=uT*.077;
+    gas=vec3(.21,1.02,1.42);
+  }
   vec4 a = textureLod(uN, flow * .5, 1.), b = textureLod(uN, flow * 1.9 + a.xz * .2, 1.);
   float thread = pow(clamp(b.y * 1.5 - .3, 0., 1.), 2.);
   vec3 c = heat(4300. + 2600. * thread) * (.34 + 1.7 * thread + .5 * a.x) * in_;
-  c += vec3(1., .80, .52) * exp(-pow((d - .06) * 9., 2.)) * 1.3;
+  c*=mix(gas,vec3(1.),thread*.65);
+  float edge=(d-.06)*8.;
+  c+=mix(gas,vec3(1.),.58)*exp(-edge*edge)*1.68;
   float halo = smoothstep(-1., 0., d) * .16 * (1. - in_);
-  return vec4(c + vec3(1., .5, .2) * halo * .9, max(in_ * .94, halo));
+  return vec4(c+gas*halo*.96, max(in_ * .94, halo));
 }
 vec4 crew(vec2 l, float cell) {
   vec2 t = l * .5 + .5;
@@ -136,7 +149,7 @@ void fly(float first, out vec4 held[3]) {
     vec4 c;
     if (B.x < .5) c = bomb(l, to, B.y, F.w, aw);
     else if (B.x < 2.5) c = block(l, to, F.xy, B.y, B.x > 1.5, aw);
-    else if (B.x < 3.5) c = gasmark(l, B.y, aw);
+    else if (B.x < 3.5) c = gasmark(l,B.y,F.w);
     else c = crew(l, B.y);
     if (c.a < .003) continue;
     c.rgb *= vec3(pow(B.z, 1.4), pow(B.z, 3.), pow(B.z, 4.6)) * B.w;

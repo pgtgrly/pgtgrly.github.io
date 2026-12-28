@@ -63,6 +63,7 @@
 <noscript><link rel="stylesheet" href="/remix/parts/base.css"><link rel="stylesheet" href="/remix/parts/plain.css"></noscript>
 {% endif %}{%- if page.look.music %}{% unless page.layout or page.url contains '/blog/' or page.url contains '404' %}
 <link rel="modulepreload" href="/remix/parts/sound/along.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <script type="module" src="/remix/parts/sound/along.js" data-music="/remix/worlds/{{ page.look.name }}/tune.js"></script>
 {%- endunless %}{% endif %}
 {% unless here_is_front and page.look == nil and page.plain == nil %}{% include remix/telemetry.html %}{% endunless %}

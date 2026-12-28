@@ -1,0 +1,23 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340">
+  <defs>
+    <radialGradient id="well"><stop stop-color="#132748"/><stop offset="1" stop-color="#050709"/></radialGradient>
+    <pattern id="paper" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" stroke="#588bb0" stroke-opacity=".46" fill="none"/>
+      <circle r="1.7" fill="#4b99b8"/>
+    </pattern>
+    <path id="line" d="M0 170H163q14 0 20 7s12 8 18-2l7-12q6-10 12 0l7 12q6 10 12-1l10-17q7-12 14 6l8 22q6 17 13-2l10-28q7-19 13 4l8 30q10 37 18 0l12-56q9-42 18 0l13 70q13 72 24-18l8-67q13-101 23 3l13 120q10 92 20-1l10-100q8-72 16-8l10 74q8 53 16 0l8-54q8-56 18 0l7 35q6 30 13 0l6-22q6-23 13-1l5 15q6 16 13-3l2-6q5-15 14 0t18 4q4-4 18-4H800"/>
+  </defs>
+  <rect width="800" height="340" fill="url(#well)"/>
+  <rect y="10" width="800" height="320" fill="url(#paper)"/>
+  <g stroke="#4385a4" opacity=".65">
+    <path d="M0 170h800M400 0v340"/>
+    <path d="M0 170h800M400 0v340" stroke-width="6" stroke-dasharray="1 7"/>
+  </g>
+  <g fill="none" stroke-linejoin="round">
+    <use href="#line" stroke="#0578ed" stroke-width="16" opacity=".1"/>
+    <use href="#line" stroke="#0085ff" stroke-width="7" opacity=".4"/>
+    <use href="#line" stroke="#85deff" stroke-width="3"/>
+    <use href="#line" stroke="#fff"/>
+  </g>
+</svg>

@@ -174,7 +174,10 @@ state.L.at[0]={x:0,y,k,waves:{wide:full,high,at:[low+free*0.74,low+free*0.32]}};
 }
 return;
 }
-const[fw,fh,mid]=i===1?frame(state.tall):FRAME[i],
+
+
+if(i===1)w.stackStudio=state.tall&&TH-nav-top-0.34>full*0.58;
+const[fw,fh,mid]=i===1?frame(w.stackStudio):FRAME[i],
 W1=fw||TW*2-1.6;
 if(side){
 const k=Math.min((TW*0.94)/W1,(TH*1.72)/fh);
@@ -184,13 +187,33 @@ return;
 const a=TH-nav,
 b=top+0.34,
 k=Math.max(0.3,Math.min(full/W1,(a-b)/fh));
+if(i===1&&!state.tall){
+
+
+
+let left=-TH;
+for(const s of S1){
+if(s.app!=null||s.control)continue;
+for(const p of s.p)left=Math.max(left,p[1]);
+}
+left+=0.36;
+const across=Math.min((TW-1)/W1,(a-left)/fh);
+if(across>k*1.15){
+state.L.at[i]={x:-TW*0.48,y:(a+left)/2-mid*across,k:across};
+return;
+}
+}
 state.L.at[i]={x:0,y:(a+b)/2-mid*k,k};
 }
 const GL=(c)=>wide(c.toUpperCase(),1)||0.34;
 export const fit=()=>{
-state.W=canvas.clientWidth;
-state.H=canvas.clientHeight;
-if(!state.W||!state.H)return false;
+const W=canvas.clientWidth,
+H=canvas.clientHeight;
+if(!W||!H)return false;
+if(state.W===W&&state.H===H&&state.dpr===devicePixelRatio)return false;
+state.W=W;
+state.H=H;
+state.dpr=devicePixelRatio;
 
 if(band&&!w.word)
 w.word=

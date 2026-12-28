@@ -35,20 +35,32 @@ const n=b-a>0.9?Math.round((o.much||4.5)*1.6):1;
 for(let i=0;i<n;i++)
 flour.shake(pic,n>1?0.6:clamp((b-a)*(o.much||4.5)),seed++,o.loose||1);
 },
-drop:()=>pic.tex.dispose(),
+drop:()=>release(pic),
 end(){
-pic.tex.dispose();
+release(pic);
 o.end?.();
 },
 };
 };
 
-export function stencil(r,f,k=0.75){
+export function release(pic){
+if(pic.keep||!pic.tex.image.width)return;
+pic.tex.dispose();
+pic.tex.image.width=pic.tex.image.height=0;
+}
+export function stencil(r,f,k=0.75,keep){
 const s=Math.min(flour.fineAt(r.x,r.z)*620*k,1900/Math.max(r.w,r.h)),
-c=document.createElement('canvas');
-c.width=Math.max(2,Math.ceil(r.w*s));
-c.height=Math.max(2,Math.ceil(r.h*s));
+c=keep?.tex?.image??document.createElement('canvas');
+if(!keep?.tex){
+c.width=keep?.side??Math.max(2,Math.ceil(r.w*s));
+c.height=keep?.side??Math.max(2,Math.ceil(r.h*s));
+}
 const x=c.getContext('2d');
+if(keep){
+x.resetTransform();
+x.clearRect(0,0,c.width,c.height);
+x.save();
+}
 x.setTransform(
 c.width/r.w,
 0,
@@ -58,12 +70,17 @@ c.height/r.h,
 ((r.h/2-r.z)*c.height)/r.h,
 );
 f(x);
-const t=new T.CanvasTexture(c);
+const t=keep?.tex??new T.CanvasTexture(c);
+if(keep){
+x.restore();
+keep.tex=t;
+t.needsUpdate=true;
+}
 t.colorSpace=T.NoColorSpace;
 t.premultiplyAlpha=true;
 t.generateMipmaps=false;
 t.minFilter=T.LinearFilter;
-return{tex:t,x:r.x,z:r.z,w:r.w,h:r.h};
+return{keep,tex:t,x:r.x,z:r.z,w:r.w,h:r.h};
 }
 
 export function figure(

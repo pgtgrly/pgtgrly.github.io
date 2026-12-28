@@ -7,7 +7,7 @@ import{stepOf,where,glide}from'./scrolling.js';
 import{A,hop}from'./runner.js';
 import{E}from'./eraser.js';
 import{flat}from'./pencil.js';
-import{settle,later}from'./clocks.js';
+import{later}from'./clocks.js';
 import{joy}from'./errands.js';
 const{hypot}=Math;
 
@@ -21,6 +21,7 @@ if(!A.gone&&!still)G.ask(()=>joy(0.7));
 }else if(z.i===0&&hypot(x-E.x,y-E.y)<1.8){
 if(E.state==='rest')E.next=-1;
 }else z.tap?.(x,y,G);
+if(still)later();
 };
 export const pointer=()=>canvas.addEventListener('click',tap);
 export const page=()=>{
@@ -38,6 +39,6 @@ glide(0);
 }
 if(!b)return;
 for(const z of Z)z.act?.(b.dataset.do,G);
-if(still)settle();
+if(still)later();
 });
 };

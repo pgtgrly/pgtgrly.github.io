@@ -1,10 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{dots}from'/remix/parts/marks.js';
 import hung from'./hang.js';
 import{stock}from'./things.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{BOMB,EYES,FRAME,GUEST,HALL,PENGUIN,TILES,put3}from'./picture.js';
-import{guest,tiles}from'/remix/parts/words.js';
+import{guest,tiles}from'/remix/parts/speller.js';
 import{between,turned}from'./turns.js';
 
 export const ITEMS=stock(),
@@ -196,4 +197,51 @@ P[i*3+1]-=((to(Y,y,h,b)-Y)*d)/e.F;
 P[i*3+2]+=right[2]*go;
 offTheFloor(home,i,e);
 }
+}
+
+
+
+const rigging={};
+export function sign(layout){
+const{at,to}=BOMB[layout],
+[x,y]=to||at;
+return[layout==='wide'?x-24:x,y,at[2]*(to?.[2]??1)*0.985];
+}
+export function fly(layout,app){
+let rig=rigging[layout];
+if(!rig){
+const{at,to}=BOMB[layout],
+[cx,cy]=to||at,
+side=at[2]*(to?.[2]??1);
+const e=pose(layout,STUDIO,STUDIO,0),
+home=homes[layout][OTHER],
+{P,K}=home;
+const pieces=[],
+mask=new Uint8Array(N),
+area=about(cx,cy,side);
+for(let i=0;i<N;i++){
+if(layout==='tall'&&i%4===3)continue;
+const[X,Y,d]=seen(e,P[3*i],P[3*i+1],P[3*i+2]);
+if(!inside(X,Y,area,4)||d<=0)continue;
+pieces.push({i,Y,d,k:K[i]});
+mask[i]=1;
+}
+pieces.sort((a,b)=>a.Y-b.Y);
+rig=rigging[layout]={pieces,mask,e,home};
+}
+if(!app||rig.app===app)return rig.mask;
+rig.app=app;
+const{e,home,pieces}=rig,
+[cx,cy,side]=sign(layout);
+const points=dots(app,pieces.length)
+.slice()
+.sort((a,b)=>b[1]-a[1]);
+if(points.length)
+pieces.forEach(({i,d,k},n)=>{
+const[x,y]=points[n%points.length];
+home.P.set(point(e,cx+x*side,cy-y*side,d),i*3);
+home.K[i]=k*0.88;
+offTheFloor(home,i,e);
+});
+return rig.mask;
 }

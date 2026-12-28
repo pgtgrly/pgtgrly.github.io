@@ -70,7 +70,8 @@ band.tap(when+late(band,n),{what:'wood',size:0.7,gain:0.26*n.loud}),
 }),
 
 on:{
-'[data-light]':['fuse',['burst',{wait:2}]],
+'[data-bounce]':'boing',
+'[data-light]:not([data-bounce])':['fuse',['burst',{wait:2}]],
 '[data-run]':'whistle',
 '[data-forget]':'wobble',
 '[data-how]':'wobble',

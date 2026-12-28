@@ -19,7 +19,25 @@ void main(){vec3 O=transpose(uR)*vec3(q,3.),D=transpose(uR)*vec3(0,0,-1);float t
  float al=hit?1.:smoothstep(uPxT*1.3,0.,near);if(al<=0.)discard;vec3 P=O+D*t;if(!hit){t=3.;float bt=1.4,bd=9.;t=1.4;for(int i=0;i<30;i++){float m=map(O+D*t).x;if(m<bd){bd=m;bt=t;}t+=max(m*.92,.004);if(t>4.6)break;}t=bt;P=O+D*t;w=map(P).y;}
  vec2 e=vec2(1,-1)*.002;vec3 n=normalize(e.xyy*map(P+e.xyy).x+e.yyx*map(P+e.yyx).x+e.yxy*map(P+e.yxy).x+e.xxx*map(P+e.xxx).x);vec3 N=uR*n,V=vec3(0,0,1);vec3 c;float shine=.045,rough=0.;
  if(uKind!=1){vec3 eyes=vec3(uAct.zw,uAct.y);vec4 k=uKind==2?dogSkin(w,dogged(P),eyes):botSkin(w,P+vec3(0,.56,0),eyes);c=k.rgb*(1.+k.a);
- }else{vec2 m=P.xy/.97*.5+.5;vec3 im=texture(tMark,vec2(P.z>0.?m.x:1.-m.x,1.-m.y)).rgb;im*=im;float face=smoothstep(.10,.16,abs(P.z))*step(length(P.xy),.965);c=mix(vec3(.90,.86,.77),im,face);shine=.05;}
+ }else{
+   vec2 m=P.xy/.97*.5+.5;
+   vec2 uv=vec2(P.z>0.?m.x:1.-m.x,1.-m.y);
+   float face=smoothstep(.10,.16,abs(P.z))*step(length(P.xy),.965);
+   vec3 im;
+   if(uAct.x<0.){im=texture(tMark,uv).rgb;im*=im;}
+   else{
+     vec2 cell=vec2(mod(uAct.x,8.),floor(uAct.x/8.));
+     vec2 stepUV=vec2(.125,1./uAct.y);
+     vec2 s=(cell+uv)*stepUV;
+     float mark=texture(tMark,s).r;
+     float cut=texture(tMark,s+vec2(.012,-.012)*stepUV).r;
+     vec3 sugar=uAct.z<.5?vec3(1.,.33,.032):uAct.z<1.5?vec3(.08,.41,.84):uAct.z<2.5?vec3(.89,.042,.039):vec3(.06,.64,.44);
+     float band=sin(38.*length(P.xy)+.8*sin(9.*P.x));
+     im=mix(sugar*(.93+.08*band),vec3(1.,.95,.74),mark)*(1.-.52*max(cut-mark,0.));
+     im+=sugar*.18*pow(.5+.5*band,7.);
+   }
+   c=mix(vec3(.90,.86,.77),im,face);shine=.08;
+ }
  float key=sat(dot(N,normalize(vec3(-.50,.62,.62)))),back=pow(1.-sat(N.z),2.4),sky=.5+.5*N.y;vec3 li=vec3(.98,.98,1.)*key*.78+vec3(.80,.90,1.)*sky*.30+vec3(1.,.93,.84)*back*.62;c*=li*uSun.z*.52;if(uKind==1)c+=vec3(1.,.38,.10)*pow(1.-sat(N.z),1.5)*.10*uSun.z;
  vec3 r=reflect(-V,N);c+=room(r)*vec3(fres(N.z,shine))*(r.z<0.?.30:.62);c*=uVeil;o=vec4(c*al,al);}`;
 

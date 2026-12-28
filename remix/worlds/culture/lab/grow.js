@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{draw}from'/remix/parts/marks.js';
 import{GLSL}from'/remix/parts/kit/look.js';
 export const SIDE=9.4,
 KIND={dome:1,beads:2,rings:3,branch:4,fan:5,mat:6,lawn:7};
@@ -81,6 +82,33 @@ vec4 a=F(vec2(1,0)),b=F(vec2(-1,0)),c=F(vec2(0,1)),d=F(vec2(0,-1));float near=0.
 f.x*=.994;if(f.y>.35&&s.y>.5)f.x=min(1.,f.x+.05);f.y=mix(f.y,(a.y+b.y+c.y+d.y)*.25,.5)*.982;float l=length(P-uBlast.xy);if(uBlast.w>0.)f.y=max(f.y,smoothstep(uBlast.z,uBlast.z-.25,l+.35*(fb(P*2.4)-.5))*uBlast.w);
 if(s.y>.5){float U=f.z,V=f.w,lap=(a.z+b.z+c.z+d.z)*.5+(g.z+h.z+i.z+j.z)*.5-4.*U;U+=.045*U*(1.-U)*(U-(V+.035)/.72)/.02+lap*.1;V+=.045*(f.z-V)*.34;f.z=clamp(U,0.,1.);f.w=clamp(V,0.,1.);if(uPoke.w>0.&&length(P-uPoke.xy)<uPoke.z)f.z=1.;}else{f.z*=.8;f.w*=.97;}
 gl_FragColor=f;}`;
+
+
+const STENCIL=
+HEAD+
+`
+uniform sampler2D tInk;
+uniform vec3 uDye;
+float ink(vec2 p){return texture2D(tInk,p).a;}
+void main(){
+ vec2 P=(vUv-.5)*SIDE;
+ float l=length(P),q=fb(P*3.4);
+ vec2 J=vUv+.003*(vec2(q,fb(P*4.1+8.))-.5);
+ vec3 h=h23(floor(P*9.+.75*vn(P*6.)));
+ if(inside(P)<.08){gl_FragColor=vec4(0.);return;}
+ if(ink(J)>.45){
+   vec2 D=vec2(.012,0.);
+   float m=min(min(ink(J+D),ink(J-D)),min(ink(J+D.yx),ink(J-D.yx)));
+   bool lip=m<.45;
+   float shade=P.y*.24+q+.18*h.x;
+   float dye=lip ? uDye.z : shade>.55 ? uDye.x : uDye.y;
+   float family=floor(12.*h.y)/16.;
+   gl_FragColor=vec4(.36+.19*q,lip?2.:6.,(lip?.07:.12)*uG,dye+family);
+ }else{
+   float d=abs(l-4.17);
+   gl_FragColor=(d<.12 && h.z>.68)?vec4(.24,2.,(.065+.06*h.x)*uG,uDye.z+h.y*.8):vec4(0.);
+ }
+}`;
 const SOW=
 HEAD+
 `uniform vec4 uSeg[80];uniform int uN;uniform float uKind,uInk,uLin,uRad,uReach;void main(){vec4 s=A(vec2(0.));vec2 P=(vUv-.5)*SIDE;if(uKind<.5){gl_FragColor=length(P-uSeg[0].xy)<uRad?vec4(0.):s;return;}if(s.y>.5||inside(P)<.04){gl_FragColor=s;return;}
@@ -100,11 +128,20 @@ const SOFT=
 'uniform sampler2D tG;uniform vec2 uDir;void main(){vec4 c=texture2D(tG,vUv);float w=1.;for(int i=1;i<7;i++){float g=exp(-float(i*i)*.085);c+=(texture2D(tG,vUv+uDir*float(i))+texture2D(tG,vUv-uDir*float(i)))*g;w+=2.*g;}gl_FragColor=c/w;}';
 const COAT=
 HEAD+
-`uniform sampler2D tW,tN,tH;void main(){vec2 P=(vUv-.5)*SIDE;vec4 w=texture2D(tW,vUv),t=texture2D(tN,vUv),f=texture2D(tH,vUv);float o=max(f.a,.001),h=f.x/o,e=f.y/o,mat=f.z/o;
+`uniform vec3 uWave;uniform sampler2D tW,tN,tH;void main(){vec2 P=(vUv-.5)*SIDE;vec4 w=texture2D(tW,vUv),t=texture2D(tN,vUv),f=texture2D(tH,vUv);float o=max(f.a,.001),h=f.x/o,e=f.y/o,mat=f.z/o;
 float m=smoothstep(.40,.56,w.a),dome=sqrt(clamp((w.a-.40)/.56,0.,1.)),H=dome*(.16+h*1.02);vec3 c=w.rgb/max(w.a,.001);
 if(mat>.3){float q=fb(P*2.1+7.)*1.5+.4*fb(P*4.3),r=abs(sin(q*17.+fb(P*5.)*2.6)),k=mat*smoothstep(.0,.16,e);H*=1.-.5*k*pow(1.-r,1.6);H+=k*.1*r;}
 // pigment is uneven: deeper in the middle, in faint bands
 c*=.7+.55*smoothstep(0.,.22,e)+.05*sin(e*64.)+.3*(fb(P*3.1)-.5)+.1*(vn(P*27.)-.5);H*=1.+.05*(vn(P*9.)-.5);
+// A pulse in the colour travels to the poles, round the dish, or from top to bottom.
+if(uWave.x>0. && m>.1){
+ float phase=uWave.x<1.5 ? length(vec2(abs(P.x)-1.8,P.y-2.3)) :
+    uWave.x<2.5 ? atan(P.y,P.x+.0001)*(-1.25) : P.y;
+ float band=.5+.5*cos(phase*3.2+uWave.y*4.2+.5*vn(P*4.));
+ float ridge=pow(band,8.)*(.3+.7*uWave.z);
+ H*=1.+.24*ridge;
+ c*=1.-.36*ridge;
+}
 float mb=smoothstep(.10,.42,t.a),Hb=mb*(.1+.3*h);vec3 cb=t.rgb/max(t.a,.001);float O=max(m,mb);gl_FragColor=vec4(mix(cb,c,m/max(m+mb*(1.-m),.001))*O,max(H*m,Hb));}`;
 const SHINE=
 HEAD+
@@ -127,12 +164,23 @@ minFilter:mips?T.LinearMipmapLinearFilter:filter,
 magFilter:filter,
 generateMipmaps:!!mips,
 });
-this.S=[RT(T.NearestFilter),RT(T.NearestFilter)];
-this.F=[RT(T.LinearFilter),RT(T.LinearFilter)];
+this.S=RT(T.NearestFilter);
+this.F=RT(T.LinearFilter);
 this.A=RT(T.LinearFilter,1);
 this.B=RT(T.LinearFilter,1);
-this.V=[0,1,2,3].map(()=>RT(T.LinearFilter));
-for(const t of[...this.S,...this.F,...this.V,this.A,this.B]){
+
+
+
+const shared=(w.scratchJelly??=new Map());
+if(!shared.has(n)){
+shared.set(n,{
+S:RT(T.NearestFilter),
+F:RT(T.LinearFilter),
+blur:Array.from({length:3},()=>RT(T.LinearFilter)),
+});
+}
+this.pool=shared.get(n);
+for(const t of[this.S,this.F,this.A,this.B]){
 look.r.setRenderTarget(t);
 look.r.setClearColor(0,0);
 look.r.clear();
@@ -150,6 +198,7 @@ uT:{value:0},
 uWall:{value:W},
 uWalls:{value:walls.length},
 uTough:{value:tough},
+uWave:{value:new T.Vector3()},
 uBlast:{value:new T.Vector4(0,0,0,0)},
 uPoke:{value:new T.Vector4(0,0,0.12,0)},
 uSeg:{value:Array.from({length:80},()=>new T.Vector4())},
@@ -170,13 +219,52 @@ this.mG=look.mat(SOFT,{tG:{value:null},uDir:{value:new T.Vector2()}});
 this.mA=mk(COAT,{tW:{value:null},tN:{value:null},tH:{value:null}});
 this.mB=mk(SHINE,{uGlow:{value:0}});
 }
-pass(m,pair){
+pass(m,field){
 const{u,w}=this;
-u.tS.value=this.S[0].texture;
-u.tF.value=this.F[0].texture;
+u.tS.value=this.S.texture;
+u.tF.value=this.F.texture;
 u.uSeed.value=this.seed=(this.seed+1)%509;
-w.look.blit(m,pair[1]);
-pair.reverse();
+const next=this.pool[field];
+w.look.blit(m,next);
+this.pool[field]=this[field];
+this[field]=next;
+}
+
+clean(){
+const r=this.w.look.r;
+r.setRenderTarget(this.F);
+r.setClearColor(0,0);
+r.clear();
+r.setClearColor(0,1);
+r.setRenderTarget(null);
+this.u.uWave.value.set(0,0,0);
+this.u.uBlast.value.w=this.u.uPoke.value.w=0;
+this.wipe();
+}
+stencil(app,turn=0){
+if(!this.stencilPass){
+const c=Object.assign(document.createElement('canvas'),{width:512,height:512});
+this.ink=c.getContext('2d');
+this.stencilPass=this.w.look.mat(STENCIL,{
+...this.u,
+tInk:{value:new T.CanvasTexture(c)},
+uDye:{value:new T.Vector3()},
+});
+}
+const{uDye,tInk}=this.stencilPass.uniforms;
+this.ink.clearRect(0,0,512,512);
+draw(this.ink,app,256,256,386);
+tInk.value.needsUpdate=true;
+const[mode,a,b,edge]={
+attract:[1,'red','coral','indigo'],
+orbit:[2,'violet','indigo','pink'],
+pour:[3,'teal','sky','gold'],
+}[app.motion]??[2,'pink','violet','teal'];
+uDye.value.set(INK[turn?edge:a],INK[turn?a:b],INK[turn?b:edge]);
+this.u.uWave.value.set(mode,0,1);
+this.pass(this.stencilPass,'S');
+this.fresh=true;
+this.quiet=0;
 }
 
 sow(segs,{kind='dome',ink='red',family=0,rad=0.05,reach=0.15}={}){
@@ -191,7 +279,7 @@ for(let i=0;i<segs.length;i+=80){
 const part=segs.slice(i,i+80);
 part.forEach((s,j)=>u.uSeg.value[j].set(...s));
 u.uN.value=part.length;
-this.pass(this.mW,this.S);
+this.pass(this.mW,'S');
 }
 this.fresh=true;
 }
@@ -200,7 +288,7 @@ this.quiet=0;
 this.u.uKind.value=0;
 this.u.uSeg.value[0].set(x,y,x,y);
 this.u.uRad.value=r;
-this.pass(this.mW,this.S);
+this.pass(this.mW,'S');
 this.fresh=true;
 }
 poke(x,y,r=0.14){
@@ -216,8 +304,8 @@ this.quiet+=k;
 for(let i=0;i<k;i++){
 this.t+=dt;
 u.uT.value=this.t;
-this.pass(this.mS,this.S);
-this.pass(this.mF,this.F);
+this.pass(this.mS,'S');
+this.pass(this.mF,'F');
 u.uPoke.value.w=0;
 }
 this.fresh=true;
@@ -229,9 +317,10 @@ if(!this.fresh&&glow===this.mB.uniforms.uGlow.value)return;
 this.fresh=false;
 this.mB.uniforms.uGlow.value=glow;
 const{u,w}=this;
-u.tS.value=this.S[0].texture;
-u.tF.value=this.F[0].texture;
-const[a,b,c,d]=this.V,
+u.tS.value=this.S.texture;
+u.tF.value=this.F.texture;
+const[a,b,c]=this.pool.blur,
+d=this.pool.F,
 G=this.mG,
 k=this.n/1152/this.n,
 blur=(from,to,x,y)=>{

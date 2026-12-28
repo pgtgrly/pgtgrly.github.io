@@ -12,6 +12,7 @@ look: {"name": "daemons", "first_ink": "#fff", "title": "First-person level", "s
 {% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/daemons/main.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
@@ -35,10 +36,12 @@ look: {"name": "daemons", "first_ink": "#fff", "title": "First-person level", "s
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/worlds/daemons/chart.js">
 <link rel="modulepreload" href="/remix/worlds/daemons/paper.js">
 <link rel="modulepreload" href="/remix/worlds/daemons/press.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/daemons/tune.js">
@@ -86,7 +89,7 @@ look: {"name": "daemons", "first_ink": "#fff", "title": "First-person level", "s
 <div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p>{% if game.text %}<p class="more">{{ game.text }}</p>{% endif %}<p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>
 {%- endfor %}
 {% include remix/apps-end.html %}{% endif %}
-<p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" data-fuse data-featured>Light the fuse</button></p>
+<p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" data-fuse data-speller>Light the fuse</button></p>
 </section>
 <section class="stop" data-stop="end" id="end" aria-labelledby="h-end">
 <h2 id="h-end">Find me</h2>

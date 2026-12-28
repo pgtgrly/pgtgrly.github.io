@@ -45,6 +45,8 @@ export class Stage {
     Object.assign(this, { shows, stops, scale, shape, slim, mark });
     this.painter = painter;
     this.jobs = new Map();
+    this.paper = document.createElement('canvas');
+    this.plates = new Map();
     this.at = 0;
     this.pace = 9000; // strokes in one go
     shows.forEach((s, i) => this.#hour(s, i));
@@ -66,7 +68,7 @@ export class Stage {
       box: sheetBox,
       hand,
       draw,
-      scale: Math.min(scale, FULL / w),
+      scale: Math.min(scale, FULL / w, FULL / (sheetBox[3] - sheetBox[1])),
       seed,
       pic: null,
     });
@@ -254,10 +256,14 @@ export class Stage {
         [stop.x0 - 0.5, y - 3.6, stop.x1 + 0.4, y + 5.6],
         (s) => {
           places.paintStudioPlace(s.g, stop);
-          if (this.mark) paintSign(s.g, this.mark, stop.x0 + 1.55, y + 2.95, 1.15);
         },
         9,
       );
+      // Reuse the same planks and footings. Only the little enamel relief changes.
+      prop('island', [-2.6, -2.9, 2.6, 3.5], (s) => places.paintAppPlace(s.g), 40);
+      prop('windlass', [-0.56, -0.56, 0.56, 0.56], (s) => places.paintWheel(s.g, 0, 0, 0.4));
+      if (this.mark)
+        prop('paintedSign', [-0.96, -0.96, 0.96, 0.96], (s) => paintSign(s.g, this.mark, 0, 0, 1.15));
       const [a, b, high] = stop.rubble;
       this.heap = places.heap(a, b, y, high - y);
       prop('rubble', [a - 0.7, y - 0.3, b + 0.7, high + 0.6], (s) => places.paintRubble(s.g, this.heap, y));
@@ -325,7 +331,7 @@ export class Stage {
           [0.98, 0.98],
           [0.02, 0.98],
         ],
-        5 + letter.charCodeAt(0),
+        5 + (letter.charCodeAt(0) || 0),
         { tins: ['#e3b26a', '#d9a35c', '#ecc07c'] },
       );
       const g = s.g;
@@ -449,28 +455,47 @@ export class Stage {
     }
   }
 
-  /** The island an app comes on, with its picture on a boarded sign; made when it is first asked for. */
+  /** A separate impression can go on both the island and its cargo. */
   app(app) {
-    const name = `app:${app.slug}`;
-    if (this.jobs.has(name)) return this.get(name);
+    const old = this.plates.get(app);
+    if (old) return old;
+    if (this.plates.size >= 5) {
+      // Keep the island still on its way out until the two have passed.
+      const first = [...this.plates.keys()].find((k) => this.plates.get(k) !== this.chosen);
+      const plate = this.plates.get(first);
+      if (plate.pic) this.painter.drop(plate.pic);
+      this.jobs.delete(plate.name);
+      this.plates.delete(first);
+    }
+    const name = `app:${app.slug || app.name}`;
     this.add(
       name,
       [this.shows.length - 2],
-      2,
-      [-2.6, -2.9, 2.6, 3.5],
+      -2,
+      [-1.3, -1.3, 1.3, 1.3],
       'work',
-      (s) =>
-        places.paintAppPlace(s.g, (g, x, y, size) => {
-          g.save();
-          g.translate(x, y);
-          g.scale(1, -1);
-          drawApp(g, app, 0, 0, size);
-          g.restore();
-        }),
-      this.scale,
+      ({ g }) => {
+        g.scale(1, -1);
+        const ink = { attract: '#d13d38', orbit: '#263377', pour: '#257684' }[app.motion] ?? '#503039';
+        g.fillStyle = '#412937';
+        drawApp(g, app, 0.07, 0.08, 2.45);
+        g.fillStyle = '#ffdf9e';
+        drawApp(g, app, 0.03, 0.03, 2.4);
+        g.fillStyle = '#fff0d8';
+        drawApp(g, app, 0, 0, 2.35);
+        if (app.motion !== 'pop') {
+          g.fillStyle = ink;
+          drawApp(g, app, 0, 0, 2.05);
+          g.fillStyle = '#ffefd8';
+          drawApp(g, app, -0.015, -0.022, 1.88);
+        }
+      },
+      Math.max(52, Math.min(this.scale * 1.2, 148)),
       40,
     );
-    return this.get(name);
+    const plate = this.get(name);
+    this.plates.set(app, plate);
+    return plate;
   }
 
   #letters(g, stop) {
@@ -501,7 +526,9 @@ export class Stage {
   }
 
   #far(j) {
-    return Math.min(...j.near.map((k) => Math.abs(k - this.at)));
+    let far = Infinity;
+    for (const k of j.near) far = Math.min(far, Math.abs(k - this.at));
+    return far;
   }
 
   #next() {
@@ -509,9 +536,12 @@ export class Stage {
     for (const j of this.jobs.values()) {
       if (j.pic && !j.pic.left) continue;
       const far = this.#far(j);
+      if (far > 1.6) continue;
+      if (j === this.chosen && !j.pic) return j;
       // first the broad strokes of everything that shows, then what comes next, and the finest ones last
       const pass = j.pic?.pass ?? 0;
-      const cost = far * 10 + Math.min(far, 0.6) * 8 + j.rank * 0.5 + pass * 2 + (pass > 2 ? 9 : 0);
+      const base = !j.pic && j.name === 'island' ? -0.5 : !j.pic && j.name === 'lump0' ? -0.3 : 0;
+      const cost = base + far * 10 + Math.min(far, 0.6) * 8 + j.rank * 0.5 + pass * 2 + (pass > 2 ? 9 : 0);
       if (!best || cost < best.cost) best = { cost, j };
     }
     return best?.j ?? null;
@@ -526,7 +556,7 @@ export class Stage {
 
   /** The rough drawing, and the thin paint under everything. */
   begin(j) {
-    const s = sheet(j.box, j.scale);
+    const s = sheet(j.box, j.scale, this.paper);
     j.draw(s);
     j.pic = this.painter.begin({
       guide: s.c,
@@ -534,6 +564,31 @@ export class Stage {
       passes: strokes(j.hand, j.scale, (j.box[2] - j.box[0]) * (j.box[3] - j.box[1])),
       seed: j.seed,
     });
+    s.c.width = s.c.height = 0;
+    this.trim();
+  }
+
+  // Account for the guide and the finished picture while both exist.
+  // Leave the view and its neighbours alone, even on an unusually wide
+  // screen. Never repaint a distant island just to throw it away again.
+  trim() {
+    const limit = this.slim ? 18e6 : 30e6;
+    let area = 0;
+    const far = [];
+    for (const j of this.jobs.values()) {
+      if (!j.pic) continue;
+      const q = j.pic.w * j.pic.h * (j.pic.src ? 2 : 1);
+      area += q;
+      if (j.rank >= 0 && this.#far(j) > 1.8) far.push(j);
+    }
+    if (area <= limit) return;
+    far.sort((a, b) => this.#far(b) - this.#far(a));
+    for (const j of far) {
+      area -= j.pic.w * j.pic.h * (j.pic.src ? 2 : 1);
+      this.painter.drop(j.pic);
+      j.pic = null;
+      if (area <= limit) break;
+    }
   }
 
   /** Do a little. True while there is more to do. */
@@ -558,6 +613,7 @@ export class Stage {
   drop() {
     for (const j of this.jobs.values()) if (j.pic) this.painter.drop(j.pic);
     this.jobs.clear();
+    this.plates.clear();
   }
 }
 

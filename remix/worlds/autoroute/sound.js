@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{output}from'/remix/parts/sound/page.js';
 
 export function make(){
-const A=new(window.AudioContext||window.webkitAudioContext)(),
+const A=output(),
 out=A.createGain(),
 R=A.sampleRate;
 out.gain.value=0;
@@ -44,7 +45,7 @@ s.stop(A.currentTime+a+d+0.1);
 };
 return{
 on(q){
-A.resume();
+if(q&&!document.hidden)A.resume();
 out.gain.setTargetAtTime(q?0.5:0,A.currentTime,0.08);
 if(q&&!hum){
 hum=A.createGain();

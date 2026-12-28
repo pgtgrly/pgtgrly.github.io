@@ -154,6 +154,30 @@ export class Painter {
     this.under = make(gl, UNDER_V, UNDER_F);
     this.hair = bristles(gl);
     this.none = gl.createVertexArray();
+    this.fields = new Map();
+  }
+
+  // One small direction field for each of the four kinds of brush, shared
+  // by all the pictures. Only the red and green channels carry a direction.
+  field(flow) {
+    if (this.fields.has(flow)) return this.fields.get(flow);
+    const { gl } = this,
+      fw = 96,
+      fh = 64;
+    const dirs = new Uint8Array(fw * fh * 2);
+    for (let y = 0, at = 0; y < fh; y++) {
+      for (let x = 0; x < fw; x++) {
+        const a = flow(x / (fw - 1), y / (fh - 1));
+        dirs[at++] = 128 + 127 * Math.cos(a);
+        dirs[at++] = 128 + 127 * Math.sin(a);
+      }
+    }
+    const dir = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, dir);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, fw, fh, 0, gl.RG, gl.UNSIGNED_BYTE, dirs);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    this.fields.set(flow, dir);
+    return dir;
   }
 
   /**
@@ -165,20 +189,7 @@ export class Painter {
     const { gl } = this;
     const [w, h] = [guide.width, guide.height];
     const src = texture(gl, guide);
-    const [fw, fh] = [96, 64];
-    const dirs = new Uint8Array(fw * fh * 4);
-    for (let y = 0; y < fh; y++)
-      for (let x = 0; x < fw; x++) {
-        const a = flow(x / (fw - 1), y / (fh - 1));
-        dirs.set([128 + 127 * Math.cos(a), 128 + 127 * Math.sin(a), 0, 255], (y * fw + x) * 4);
-      }
-    const dir = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, dir);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, dirs);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-      gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-
+    const dir = this.field(flow);
     const out = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, out);
     gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.floor(Math.log2(Math.max(w, h))), gl.RGBA8, w, h);
@@ -260,13 +271,12 @@ export class Painter {
     if (job.left) return;
     gl.deleteFramebuffer(job.fb);
     gl.deleteTexture(job.src);
-    gl.deleteTexture(job.dir);
     job.src = job.dir = job.fb = null;
   }
 
   drop(job) {
     const { gl } = this;
-    for (const t of [job.tex, job.src, job.dir]) if (t) gl.deleteTexture(t);
+    for (const t of [job.tex, job.src]) if (t) gl.deleteTexture(t);
     if (job.fb) gl.deleteFramebuffer(job.fb);
   }
 }

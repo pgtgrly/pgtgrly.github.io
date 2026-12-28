@@ -65,7 +65,8 @@ else dog.tick(dt);
 }
 
 function penguin(dt){
-fizz.visible=guest&&state.u>1.1&&state.u<2.9&&!narrow&&!P.pics[2].key&&!apps.at;
+fizz.visible=
+guest&&state.u>1.1&&state.u<2.9&&!narrow&&!P.pics[2].key&&apps.app?.guest==='fizz';
 if(!fizz.visible)return;
 state.hop=Math.max(0,state.hop-dt*0.8);
 const t=P.pics[2].tiles,

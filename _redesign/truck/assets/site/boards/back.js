@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is painted on the back of each truck. A board is measured in centimetres, so the same painting fits a wide truck and a tall one.
 import * as A from '../paint.js';
-import words from '../words.js';
+import words, { list } from '../words.js';
 import { corners, plank } from './plank.js';
 const { RED, VERM, ORG, YEL, GRN, TUR, NAVY, MAG, W, K } = A;
 
@@ -96,6 +96,40 @@ const PICTURES = {
   },
 };
 
+// In the empty slot the sign painter flies a pair of kites over the lake.
+function kites(x, y, w, h) {
+  const wide = Math.min(w * 0.72, h * 1.18),
+    high = Math.min(h * 0.86, wide * 1.1),
+    cx = x + w * 0.5,
+    cy = y + h * 0.5;
+  A.clip(A.rp(x, y, w, h, 4), () => {
+    A.rays(cx, cy, w + h, 18, '#3f0e61', '#721673');
+    A.view(cx - wide / 2, cy - high * 0.46, wide, high, 2);
+    for (const d of [-1, 1]) {
+      const wing = d < 0 ? RED : MAG;
+      A.at(cx + wide * 0.31 * d, cy - high * (d < 0 ? 0.03 : 0.17), (-d * wide) / 100, d * 0.44, () => {
+        A.line('M0 14 C13 28 0 29 4 39', K, 1.55);
+        A.line('M0 14 C13 28 0 29 4 39', W, 0.7);
+        const panel = 'M0 -16L15 -1 0 14 -15 -1Z';
+        A.fill(panel, wing);
+        A.solid(A.P(panel), 218, 75, 130);
+        A.fill('M0 -16L15 -1Q6 -5 0 -5ZM0 -5Q-6 -5 -15 -1L0 14Z', YEL);
+        A.line(panel, K, 1.5);
+        A.line(panel, W, 0.65);
+        A.line('M-14 -1Q0 -9 14 -1M0 -15V13', NAVY, 0.85);
+        A.disc(0, -5, 2.5, K);
+        A.disc(0, -5, 1.6, W);
+        for (let i = 0; i < 3; i++)
+          A.at([4, 6, 4][i], 20 + i * 6, 0.95, 0.3 - i * 0.4, () =>
+            A.fill('M-4 -2L4 2 4 -2 -4 2Z', [TUR, YEL, wing][i]),
+          );
+      });
+      const r = Math.min(w * 0.083, h * 0.19);
+      for (const s of [-1, 1]) A.rose(cx + d * (w * 0.5 - r), cy + s * (h * 0.5 - r), r, wing);
+    }
+  });
+}
+
 // the studio has two: its own, and a dark opening where an app's plank stands (studio/tailgate.js)
 function twoPlanks([x, y, w, h], tall, col) {
   const [g, k] = [7, 0.54];
@@ -107,6 +141,10 @@ function twoPlanks([x, y, w, h], tall, col) {
   corners(...shop, tall ? 12 : 11, ORG);
   A.fill(A.rp(app[0] - 2.4, app[1] - 2.4, app[2] + 4.8, app[3] + 4.8, 7), K);
   A.fill(A.rp(app[0] - 1.7, app[1] - 1.7, app[2] + 3.4, app[3] + 3.4, 6.4), W);
+  if (!list.length) {
+    kites(...app);
+    return { shop };
+  }
   A.solid(A.rp(...app, 4), 40, 240, 0);
   A.fill(A.rp(...app, 4), '#0a0908');
   return { shop, app };

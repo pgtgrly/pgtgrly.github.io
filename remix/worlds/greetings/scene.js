@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{compileScene}from'/remix/parts/linking.js';
+import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{mix,smooth}from'/remix/parts/kit/shape.js';
 import{air}from'./paint.js';
@@ -80,9 +82,13 @@ this.walk.aspect=w/h;
 this.dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(PIXELS/(w*h)))*this.fine;
 this.W=Math.round(w*this.dpr);
 this.H=Math.round(h*this.dpr);
-this.renderer.setSize(this.W,this.H,false);
-this.art.setSize(this.W,this.H);
-this.live.setSize(this.W,this.H);
+const canvas=this.renderer.domElement;
+if(canvas.width!==this.W||canvas.height!==this.H)this.renderer.setSize(this.W,this.H,false);
+for(const t of[this.art,this.live]){
+if(t.width===this.W&&t.height===this.H)continue;
+t.samples=this.W*this.H>1.72e6?2:4;
+t.setSize(this.W,this.H);
+}
 this.ink.uniforms.uRes.value.set(this.W,this.H);
 this.desk.size(w,h,this.dpr);
 }
@@ -247,9 +253,9 @@ const world=(window.world=new World());
 const{renderer,desk,ink,paintings}=world;
 if(renderer.getContext().getExtension('KHR_parallel_shader_compile'))
 await Promise.all([
-renderer.compileAsync(paintings.scene,paintings.cam),
-renderer.compileAsync(desk.scene,desk.lens),
-renderer.compileAsync(ink.scene,ink.eye),
+compileScene(renderer,paintings.scene,paintings.cam),
+compileScene(renderer,desk.scene,desk.lens),
+compileScene(renderer,ink.scene,ink.eye),
 ]);
 let later=0;
 addEventListener('resize',()=>{
@@ -268,9 +274,8 @@ let painted=false;
 let last=performance.now(),
 time=0;
 const loop=(t)=>{
-if(lost)return;
-requestAnimationFrame(loop);
-if(document.hidden)return;
+if(lost)return false;
+
 world.pace(t-last);
 const dt=Math.min(0.05,Math.max(0,t-last)/1000);
 last=t;
@@ -281,7 +286,11 @@ painted=true;
 document.documentElement.classList.add('lit','ready');
 }
 };
-requestAnimationFrame(loop);
+whileVisible(loop,{
+resume(time){
+last=time;
+},
+});
 }
 
 async function still(world,u){
@@ -304,6 +313,7 @@ document.title+=' ready';
 }
 function sit(world,u){
 const{page,heads,paintings}=world;
+world.show.film.tick(1,3);
 if(u>page.list.length-1)return'none';
 scrollTo({top:u?page.y(u):0,behavior:'instant'});
 world.frame(u,3,true);

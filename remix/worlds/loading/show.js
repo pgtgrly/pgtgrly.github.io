@@ -2,11 +2,15 @@
 
 import{TAU,clamp,mix,rng,smooth}from'./tube.js';
 import'./things.js';
-import{tiles}from'/remix/parts/words.js';
+import{list,tilesFor}from'/remix/parts/words.js';
+import{apps}from'/remix/parts/apps.js';
+import{stamp}from'./stamp.js';
+const trays=new Map(list.map((app)=>[app,tilesFor(app)]));
 export const INK='#111215',
 IVORY='#f4f0e6',
 ORANGE='#ff5a1f',
-NAVY='#17285e';
+NAVY='#17285e',
+TURN_GOLD='#ffd465';
 
 const GLYPH=Object.fromEntries(
 Object.entries({
@@ -121,6 +125,8 @@ const out=(u)=>1-(1-clamp(u))**3;
 export class Show{
 constructor(W){
 this.W=W;
+this.changed=-1e3;
+this.way=1;
 this.t0=-1e3;
 this.s=1e3;
 const r=rng(3);
@@ -142,7 +148,14 @@ r:0.3+r()*0.5,
 s:0.14+r()*0.2,
 }));
 }
+change(t,d,still){
+this.s=1e3;
+this.t0=-1e3;
+this.way=d;
+this.changed=still?-1e3:t;
+}
 light(t){
+if(!trays.get(apps.app)?.length)return false;
 if(t-this.t0<22)return false;
 this.t0=t;
 return true;
@@ -167,7 +180,69 @@ if(s<7.6)return POSE.shade(t,q);
 if(word)return s<10.5||m.r<0.3?POSE.cheer(t,q):POSE.eat(t,q);
 return s<10&&m.r<0.7?POSE[m.r<0.35?'clap':'laugh'](t,q):null;
 }
+
+exhibit(y,t,app){
+const{word:w,bomb:b}=this.W;
+const age=t-this.changed;
+const u=smooth(0,0.68,age);
+const turn=this.way*(u-1);
+const sway=0.17*Math.sin(t*1.3);
+
+y.cyl(0,0.65,-0.37,1.08,0.05,null,TURN_GOLD,{rx:1.57,gl:0.67}).cyl(
+0,
+0.65,
+-0.328,
+0.97,
+0.06,
+null,
+NAVY,
+{rx:1.57,gl:0.26},
+);
+y.at(-0.64,0.035,0.22,0.36,1.06,(q)=>{
+const hop=(1-u)*0.11;
+for(const s of[-1,1]){
+q.box(s*0.076,0.03,0,0.101,0.064,0.14,NAVY,{gl:0.54});
+q.box(s*0.076,0.09,0,0.056,0.091+hop,0.06,IVORY);
+}
+q.cyl(0,0.15+hop,0,0.15,0.19,null,ORANGE,{gl:0.59});
+q.box(0,0.34+hop,0,0.35,0.24,0.241,ORANGE,{gl:0.72});
+q.box(0,0.389+hop,0.12,0.281,0.14,0.034,NAVY,{gl:0.88});
+for(const s of[-1,1])q.box(s*0.053,0.432+hop,0.142,0.021,0.062,0.01,IVORY,{em:0.62});
+q.cyl(0,0.58+hop,0,0.014,0.096,null,NAVY);
+q.ball(0,0.68+hop,0,0.078,TURN_GOLD,{em:0.82});
+const hand=0.267+hop+0.087*Math.sin(t*2.8+(1-u)*7);
+seg(q,[0.141,0.29+hop,0],[0.282,hand,0.08],0.052,IVORY);
+q.ball(0.287,hand,0.08,0.11,TURN_GOLD,{gl:0.61});
+});
+y.at(0,0.16,-0.06,turn*2.4+sway,1,(q)=>{
+q.cyl(0,0,0,0.55,0.065,null,ORANGE,{gl:0.62});
+q.cyl(0,0.065,0,0.15,0.08,null,'#bf8032',{gl:0.72});
+if(app)stamp(q,app,0.49,0.86,TURN_GOLD,age);
+else star(q,0,0.48,0,0.3,t*0.28,IVORY,0.15);
+});
+if(!w)return;
+const x=w.x-b.x,
+h=w.y-b.c.y;
+
+y.box(x-0.25,h-0.06,-0.42,2.97,1.11,0.09,NAVY,{gl:0.2});
+for(const side of[-1,1]){
+const p=x-0.25+side*0.96;
+y.box(p,h-0.03,-0.32,0.053,1.04,0.055,'#e8bd5f',{gl:0.6});
+for(let k=0;k<3;k++){
+const z=h+0.15+k*0.32;
+y.box(p+side*0.22,z,-0.29,0.31,0.075,0.056,IVORY,{em:0.09});
+y.ball(p,z-0.043,-0.23,0.14,k===1?'#ef7b3c':'#ffcc49',{em:0.32});
+}
+}
+y.at(x-0.25,h,0,turn*-1.5,1,(q)=>{
+if(app)stamp(q,app,0.48,1.18,IVORY,age);
+else star(q,0,0.48,0,0.37,t*0.2,'#ffcc49',0.26);
+});
+fetch(y,x+1.61-0.38*(1-u),h-0.34,0.34,0.58,0.55+0.12*Math.sin(t),t,1-u);
+}
 paint(y,t,p){
+const tiles=trays.get(apps.app);
+if(!tiles?.length)return this.exhibit(y,t,apps.app);
 const W=this.W,
 s=(this.s=t-this.t0),
 on=s>=0&&s<22,
@@ -195,20 +270,7 @@ ORANGE,
 {rx:1.57,em:0.08},
 );
 y.ball(bx,by,z,R*2,INK,{gl:0.55});
-const cr=[
-[0.7,0.6],
-[0.6,0.36],
-[0.38,0.37],
-[0.23,0.13],
-[0.4,0.26],
-[0.44,0.1],
-];
-for(const[a,b,w]of[
-[0,1,1],
-[1,2,1.1],
-[2,3,0.8],
-])
-seg(y,face(...cr[a]),face(...cr[b]),0.036*w,IVORY,{em:0.25});
+y.at(bx,cy,z+R,0,1,(q)=>stamp(q,apps.app,-0.015,0.38,IVORY,t-this.changed));
 const hl=[
 [-0.74,0.26],
 [-0.66,0.44],

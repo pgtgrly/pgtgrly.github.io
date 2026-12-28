@@ -10,8 +10,8 @@ const TURN=2*Math.PI;
 const RADIUS=3.3;
 const MIDDLE=8.3;
 const FLOOR=-1.45;
-const FLOWS=0.95;
-const DIMS=0.68;
+const FLOWS=5;
+const DIMS=0.24;
 const FUSE=2.1;
 const FLIES=1.7;
 const COMES=1.5;
@@ -19,8 +19,8 @@ const WAITS=1.35;
 const GLOWS=3.2;
 const SHARDS=26;
 
-const WIDE={room:4.1,tall:1.35,mark:2.2,at:[0.35,0],push:0.15,lift:0};
-const SLIM={room:1.95,tall:0.95,mark:1.55,at:[0,-0.2],push:0,lift:-0.04};
+const WIDE={room:4.1,tall:1.35,mark:2.42,at:[0.35,0],push:0.15,lift:0};
+const SLIM={room:1.95,tall:0.95,mark:1.76,at:[0,-0.2],push:0,lift:-0.04};
 
 const clamp=(v)=>Math.min(1,Math.max(0,v));
 const mix=(a,b,k)=>a+(b-a)*k;
@@ -32,8 +32,10 @@ constructor(slim,{apps}){
 this.p=slim?SLIM:WIDE;
 this.slim=slim;
 const chance=dice(21);
-this.things=apps.map(({shape,before,after})=>
-after?{words:[before,after].map((w)=>this.word(w))}:{mark:solid(shape,this.p.mark)},
+this.things=apps.map(({shape,before,after,motion})=>
+after
+?{words:[before,after].map((w)=>this.word(w))}
+:{motion,mark:solid(shape,this.p.mark)},
 );
 this.shards=Array.from({length:SHARDS},()=>{
 const[a,b]=[chance()*TURN,Math.acos(chance()*2-1)];
@@ -47,6 +49,10 @@ late:chance()*0.25,
 });
 this.shown=0;
 this.goal=0;
+this.active=0;
+this.spark=0;
+this.charge=0;
+this.long=false;
 this.glow=1;
 this.lit=null;
 this.since=null;
@@ -80,13 +86,25 @@ const n=this.things.length;
 const now=Math.round(this.goal);
 const on=(((i-now)%n)+n)%n;
 this.goal=now+(d<0&&on?on-n:on);
+this.active=i;
+this.long=false;
+this.spark=0.82;
+this.charge=0;
+
+if(Math.abs(this.shown-this.goal)>n/2)this.shown+=Math.round((this.goal-this.shown)/n)*n;
 if(on)this.news.push('turn');
 this.lit=this.since=null;
 }
 
 
 stand(i){
-this.goal=this.shown=i;
+this.active=this.goal=this.shown=i;
+}
+
+pulse(){
+this.spark=1;
+this.charge=1-this.charge;
+this.news.push('turn');
 }
 
 light(){
@@ -98,10 +116,11 @@ this.news.push('fuse');
 
 step(dt){
 const left=this.goal-this.shown;
-const most=Math.min(FLOWS,0.12+Math.abs(left)*1.6)*dt;
+this.spark=Math.max(0,this.spark-dt*1.45);
+const most=Math.min(FLOWS+0.5*Math.abs(left),0.48+Math.abs(left)*11)*dt;
 this.shown+=Math.max(-most,Math.min(most,left));
 const moves=Math.abs(left)>0.03;
-this.glow+=((moves?1-DIMS:1)-this.glow)*(1-Math.exp(-dt*(moves?5:1.4)));
+this.glow+=((moves?1-DIMS:1)-this.glow)*(1-Math.exp(-dt*(moves?6:8)));
 if(this.lit!==null){
 this.lit+=dt;
 if(this.lit>=FUSE){
@@ -115,6 +134,7 @@ this.news.push('bang');
 settle(){
 this.shown=this.goal;
 this.glow=1;
+this.spark=0;
 if(this.since!==null)this.since=99;
 }
 
@@ -126,7 +146,7 @@ yaw:lean[0]*-0.12,
 pitch:-0.05-lean[1]*0.07,
 lens:0.5,
 push:this.p.push,
-lift:this.p.lift,
+lift:this.p.lift+(this.drop||0),
 glass:11.2,
 unit:0.133,
 };
@@ -140,19 +160,93 @@ const{since}=this;
 for(let i=0;i<n;i++){
 const a=((i-this.shown)/n)*TURN;
 const back=(1-Math.cos(a))/2;
+
+
+if(i!==this.active&&back>0.83)continue;
 const[x,y]=this.p.at;
 const spot={
 at:[x+Math.sin(a)*RADIUS,FLOOR+0.35+y,MIDDLE-Math.cos(a)*RADIUS],
 way:turned(-a+(0.16+0.14*back)*Math.sin(time*0.6+i)),
 };
-const{mark,words}=this.things[i];
-if(words)this.spell(tube,words,spot,time,back);
-else{
+const{mark,words,motion}=this.things[i];
+if(words){
+
+
+if(i===this.active)this.spell(tube,words,spot,time,back);
+}else{
 const f=flown(since,i,spot,true);
-if(f)this.picture(tube,mark,f,back);
+if(f){
+if(i===this.active){
+f.at[1]+=0.075+0.055*Math.sin(time*2)+this.spark*0.11;
+this.coil(tube,f,motion,time);
+}
+this.picture(tube,mark,f,back);
+}
 }
 }
 if(since!==null&&since<FLIES+0.4)this.burst(tube,since);
+}
+
+
+
+sun(tube,{at,r,turn},time,act){
+const stamp=this.things[this.active];
+if(!stamp?.mark)return false;
+const grow=(r*2.32)/this.p.mark,
+spin=act?.who==='botch'?(act.t*TURN)/1.9:0,
+kick=act?.who==='fetch'?Math.sin((Math.PI*act.t)/4.2):0;
+const p={
+at:[
+at[0]-(this.slim?-0.12:0.5)*r,
+at[1]+r*((this.slim?0.7:-0.36)+0.28*kick+0.04*Math.cos(time)),
+at[2],
+],
+way:turned(turn+spin+0.17*Math.sin(time*0.88)),
+on:0.91,
+edge:3.7,
+grow,
+};
+this.coil(tube,p,stamp.motion,time);
+this.picture(tube,stamp.mark,p,0);
+return true;
+}
+
+
+
+coil(tube,f,motion,t){
+const see=seenBy(tube.eye,f),
+r=this.p.mark,
+reverse=this.charge?1:-1;
+const force=this.spark*0.12+this.charge*0.09;
+for(let i=0;i<16;i++){
+const a=(TURN*i)/16,
+k=(i*0.314159+t*0.79)%1;
+const end=(v)=>{
+if(motion==='attract'){
+const u=1-k-v*0.14;
+return[
+(i%2?1:-1)*(0.33+u*(0.42+force))*r,
+r*(0.27+(0.49*((i*7)%16))/16+0.057*Math.sin(t*3+a)),
+-0.14,
+];
+}
+if(motion==='pour')
+return[
+r*(0.53+force+0.07*Math.sin(t*2+a))*(i%2?1:-1),
+r*(1-k-v*0.12),
+0.12*Math.cos(a),
+];
+const p=a+reverse*(t*1.36+v*0.13);
+return[
+r*(0.51+force)*Math.cos(p),
+r*(0.46+0.22*Math.cos(p)+0.16*Math.sin(p)),
+0.16+r*0.5*Math.sin(p),
+];
+};
+tube.wire(see(end(0)),see(end(1)),(2.0+1.6*this.spark+0.45*this.charge)*(1-0.48*k),{
+lit:true,
+});
+}
 }
 
 picture(tube,mark,f,back){

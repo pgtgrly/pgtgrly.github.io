@@ -3,7 +3,7 @@
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{ink,write}from'/remix/parts/kit/strokes.js';
 import{M}from'../look/stuff.js';
-import{mixed,tiles as letters}from'/remix/parts/words.js';
+import{mixed,tiles as letters}from'/remix/parts/speller.js';
 
 const GAP=1.09;
 const early=letters.filter((l)=>!l.late).map((l)=>l.i);
@@ -21,6 +21,7 @@ load(page){
 const r=page.spot.tiles;
 const n=letters.length;
 this.S=page.S;
+this.away=false;
 this.list=[];
 this.wait=[];
 this.order=early;
@@ -121,12 +122,27 @@ for(const t of this.list)this.#crumble(t,M.gold,long?5.5:3.2);
 early.forEach((_,i)=>this.#later(3+i*0.28,()=>this.spell(early.slice(0,i+1))));
 }
 
-rest(away){
+rest(away,atOnce){
+if(atOnce){
+this.away=away;
+this.wait=[];
+this.order=early;
+for(const t of this.list)
+Object.assign(t,{
+on:!away&&!t.late,
+x:this.#slot(t.i),
+y:this.floor-this.size,
+v:0,
+fly:null,
+});
+this.step(0);
+return;
+}
 if(away===!!this.away)return;
 this.away=away;
 this.wait=[];
 if(away)for(const t of this.list)this.#crumble(t,M.sand);
-else early.forEach((_,i)=>this.#later(0.9+i*0.16,()=>this.spell(early.slice(0,i+1))));
+else early.forEach((_,i)=>this.#later(0.18+i*0.065,()=>this.spell(early.slice(0,i+1))));
 }
 step(dt){
 for(const w of this.wait)if((w.t-=dt)<=0)(w.what(),(w.done=true));

@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The film: one table, one street, seven scenes, and a beat that everybody keeps. The scroll bar turns the table. Drawings are
 // made on twos, twelve a second, and on ones while the street goes by.
+import { whileVisible } from './visible.js';
 import { Stage, GLASS, DRAWN } from './film/stage.js';
 import { all } from './film/stuff.js';
 import { Dirt } from './film/dirt.js';
@@ -269,10 +270,8 @@ function beat(dt) {
   return more;
 }
 function loop(now) {
-  requestAnimationFrame(loop);
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
   last = now;
-  if (document.hidden) return;
   const want = page.follow(dt);
   due += beat(dt);
   if (due < 1 || !ready()) return;
@@ -355,9 +354,11 @@ else if (calm) {
   film.u = page.where();
   tick(film.u);
   picture();
-  requestAnimationFrame((now) => {
-    last = now;
-    loop(now);
+  whileVisible(loop, {
+    resume(time) {
+      last = time;
+      asked = 0;
+    },
   });
 }
 document.documentElement.classList.add('lit');

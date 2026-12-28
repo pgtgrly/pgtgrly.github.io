@@ -3,25 +3,11 @@
 import{state}from'./state.js';
 import{CELL}from'./atlas/stamps.js';
 import{clamp,TAU}from'/remix/parts/kit/shape.js';
-import{before,mixed,tiles as LETTERS}from'/remix/parts/words.js';
-import{
-calm,
-cv,
-g,
-gl,
-pHeight,
-pPrint,
-pPaper,
-pLine,
-pStamp,
-pCalm,
-art,
-soft5,
-s,
-at,
-}from'./stage.js';
+import{before,mixed,tiles as LETTERS}from'/remix/parts/speller.js';
+import{calm,cv,g,gl,pHeight,pPrint,pPaper,pLine,pStamp,pCalm,art,s,at}from'./stage.js';
 import{seaAt}from'./land.js';
 import{life}from'./life.js';
+import{plate}from'./atoll.js';
 
 
 const sunDir=()=>{
@@ -74,12 +60,15 @@ uTurn:r,
 uUp:new Float32Array(s.up),
 uBurn:s.burn>0?1:0,
 uBroke:s.broke,
-uSdf:soft5,
+...plate(state.L.P),
 uFloe:state.L.P.floe,
 };
 };
 
-export const ORDERS=[LETTERS.slice(0,before.length).map((l)=>l.i),...[0,1,2,3].map(mixed)],
+export const ORDERS=[
+LETTERS.slice(0,before.length).map((l)=>l.i),
+...[0,1,2,3].map((order)=>mixed(order)),
+],
 TILT=[-0.05,0.04,-0.03,0.06];
 
 export function row(P){

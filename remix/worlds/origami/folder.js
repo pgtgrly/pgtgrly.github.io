@@ -4,4 +4,5 @@ import{make}from'./models.js';
 
 onmessage=({data})=>{
 for(const name of data)postMessage(make(name));
+self.close();
 };

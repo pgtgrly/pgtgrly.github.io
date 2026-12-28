@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: which place the visitor is at, what is drawn, and what their hands do.
+import { whenIdle, whileVisible } from './visible.js';
 import { Px, hex, clamp, smooth, mix } from './px/px.js';
 import * as name from './levels/name.js';
 import * as library from './levels/library.js';
@@ -12,6 +13,7 @@ import { Dog } from './play.js';
 import { Sound } from './sound/sound.js';
 import { plan, hero } from './tune.js';
 import { apps } from './apps.js';
+import { speller } from './words.js';
 
 const LEVELS = [name, library, workshop, ship, reef, last],
   WORKSHOP = 2;
@@ -53,6 +55,9 @@ walk.speak(say);
 
 /* one pixel of the picture is a whole number of the screen's own */
 function size() {
+  // Read the current phone's long viewport after a turn, before
+  // snapping its canvas back to whole multiples of the pixel grid.
+  canvas.style.height = '100lvh';
   const dpr = devicePixelRatio || 1,
     w = innerWidth,
     h = canvas.clientHeight || innerHeight,
@@ -61,7 +66,10 @@ function size() {
     n = Math.max(1, Math.round(want * dpr)),
     gw = Math.ceil((w * dpr) / n),
     gh = Math.ceil((h * dpr) / n);
-  if (grid && grid.w === gw && k === n && (Math.abs(grid.h - gh) < 24 || (narrow && gh < grid.h))) return; // the address bar of a phone comes and goes
+  if (grid && grid.w === gw && k === n && grid.h === gh) {
+    canvas.style.height = (gh * n) / dpr + 'px';
+    return;
+  }
   k = n;
   grid = new Px(gw, gh);
   canvas.width = gw;
@@ -75,12 +83,20 @@ function size() {
   seen = -1;
   dirty = true;
 }
+// A tool from the workshop drawer if there's no app for the board.
+const spanner = {
+  mark: 'M61 8C43 12 42 28 46 39L10 75A11 11 0 0 0 26 91L62 55C84 60 99 41 91 22L76 37L63 35L60 22L75 7Q68 5 61 8ZM14 83A4 4 0 1 0 22 83A4 4 0 1 0 14 83Z',
+};
 const level = (n) => {
   if (made[n]) return made[n];
   const code = LEVELS[n],
-    S = Object.assign(code.make(grid.w, grid.h), { says: say, next: () => apps.next() });
+    S = Object.assign(code.make(grid.w, grid.h), {
+      says: say,
+      next: () => apps.list.length > 1 && apps.next(),
+    });
   made[n] = { S, code };
-  if (n === WORKSHOP && apps.at) code.show(S, { app: apps.app, i: apps.at, now: true });
+  if (n === WORKSHOP && (!apps.app || apps.app !== speller))
+    code.show(S, { app: apps.app ?? spanner, i: apps.at, now: true });
   return made[n];
 };
 
@@ -128,7 +144,10 @@ function enter(i) {
     walk.leave();
     dog.enter(S);
     code.start?.(S, dog);
-    if (still) code.finish?.(S, dog);
+    if (still) {
+      code.finish?.(S, dog);
+      if (i === WORKSHOP) nameAction();
+    }
     sound.mood(i);
   }
   return { S, code };
@@ -179,11 +198,6 @@ function tick(dt) {
 let owed = 0,
   high = 0;
 function frame(now) {
-  requestAnimationFrame(frame);
-  if (document.hidden) {
-    then = now;
-    return;
-  }
   const dt = Math.min(0.1, Math.max(0, now - then) / 1000),
     y = scrollY,
     moved = Math.abs(y - high);
@@ -198,7 +212,7 @@ function frame(now) {
   show();
 }
 
-/* a link that is pointed at moves its own sail or bottle */
+/* Keyboard focus lights the matching sail or bottle. */
 for (const [key, n] of [
   ['talk', 3],
   ['post', 4],
@@ -206,7 +220,6 @@ for (const [key, n] of [
   for (const a of document.querySelectorAll(`[data-${key}]`))
     for (const [on, v] of [
       ['focus', 1],
-
       ['blur', 0],
     ])
       a.addEventListener(on, () => {
@@ -227,7 +240,8 @@ addEventListener('click', (e) => {
   }
   const { S, code } = level(seen);
   if (Math.abs(x - dog.x) < 20 && y > dog.y - 34 && y < dog.y + 4) dog.bark();
-  else code.press?.(S, x, y, dog);
+  else code.press?.(S, x, y, dog, still);
+  if (still && seen === WORKSHOP) nameAction();
   if (still) code.settle?.(S);
   dirty = true;
 });
@@ -235,13 +249,31 @@ addEventListener('click', (e) => {
 for (const b of document.querySelectorAll('[data-do="bang"]'))
   b.addEventListener('click', () => {
     const { S } = level(WORKSHOP);
-    workshop.light(S, still);
-    if (!still) say('fuse', { pan: 0 });
+    if (S.rest) {
+      workshop.tug(S, still);
+      dirty = true;
+      return;
+    }
+    workshop.light(S, still, seen === WORKSHOP ? dog : null);
+    nameAction();
+    say('fuse', { pan: 0 });
     dirty = true;
   });
 
+const button = document.querySelector('[data-do="bang"]');
+const nameAction = () => {
+  if (button)
+    button.textContent =
+      !apps.app || apps.app !== speller
+        ? 'Tug the chain'
+        : still && made[WORKSHOP]?.S.done
+          ? 'Rebuild the wall'
+          : 'Light the fuse';
+};
+nameAction();
 // the studio's other apps: the words change by themselves (apps.js), and the workshop changes with them
-apps.on(({ app }) => {
+apps.onFrame(({ app }) => {
+  nameAction();
   const { S } = level(WORKSHOP),
     here = seen === WORKSHOP;
   workshop.show(S, { app, i: apps.at, now: still, dog: here ? dog : null });
@@ -251,19 +283,18 @@ apps.on(({ app }) => {
 
 // what comes later is made while nothing else is going on: first the map, then every level in turn
 function prepare() {
-  const later = window.requestIdleCallback ?? ((f) => setTimeout(f, 60)),
-    next = () => {
-      if (!walk.warm()) {
-        later(next);
-        return;
-      }
-      const n = LEVELS.findIndex((_, i) => !made[i]);
-      if (n >= 0) {
-        level(n);
-        later(next);
-      }
-    };
-  later(next);
+  const next = () => {
+    if (!walk.warm()) {
+      whenIdle(next);
+      return;
+    }
+    const n = LEVELS.findIndex((_, i) => !made[i]);
+    if (n >= 0) {
+      level(n);
+      whenIdle(next);
+    }
+  };
+  whenIdle(next);
 }
 function start() {
   size();
@@ -321,7 +352,11 @@ function start() {
   } else {
     then = performance.now();
     high = scrollY;
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      resume(time) {
+        then = time;
+      },
+    });
     if (!still) prepare();
   }
 }

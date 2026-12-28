@@ -5,7 +5,7 @@ import{smooth}from'./gl.js';
 import{draw as mark}from'/remix/parts/marks.js';
 
 const SIZE=512;
-const LONG=1.15;
+const LONG=0.51;
 
 const BATHS=[
 ['#e8a53a','#4a0f2c','#a62a18'],
@@ -17,7 +17,9 @@ const BATHS=[
 ];
 
 export class Prints{
-constructor(){
+constructor(still){
+this.slots=[];
+this.grain=Array.from({length:4},()=>new Path2D());
 this.canvas=Object.assign(document.createElement('canvas'),{width:SIZE*2,height:SIZE});
 this.ctx=this.canvas.getContext('2d');
 this.app=apps.app;
@@ -26,14 +28,28 @@ this.t=0;
 this.fold=[1,0,0,0];
 this.fresh=true;
 this.told=()=>{};
-apps.on(({app,d})=>{
+for(let i=0;i<900;i++){
+const x=((i*0.7548776)%1)*SIZE*1.62,
+y=((i*0.5698403)%1)*SIZE,
+r=1+((i*0.618)%1)*3.4;
+const fleck=this.grain[i%4];
+fleck.moveTo(x+r,y);
+fleck.arc(x,y,r,0,Math.PI*2);
+}
+apps.onFrame(({app,d})=>{
+if(still){
+this.app=app;
+this.under=null;
+this.fresh=true;
+this.told(d);
+return;
+}
 if(this.under)this.app=this.under;
 this.under=app;
 this.d=d;
 this.t=0;
 this.fresh=true;
 this.told(d);
-return new Promise((done)=>setTimeout(done,260));
 });
 }
 on(fn){
@@ -51,21 +67,23 @@ this.fresh=true;
 return;
 }
 
-const[x,y]=[this.d>0?-0.86:0.86,0.51];
+const angle={pour:1.36,orbit:0.77,attract:0.19}[this.under.motion]??0.55;
+const[x,y]=[-this.d*Math.cos(angle),Math.sin(angle)];
 this.fold=[x,y,smooth(0,1,k*0.96+0.02),1-smooth(0.72,1,k)];
 }
 draw(){
 if(!this.fresh)return false;
 this.fresh=false;
 this.print(0,this.app);
-this.print(1,this.under??this.app);
+if(this.under)this.print(1,this.under);
 return true;
 }
 print(side,app){
-if(!app)return;
+if(!app||this.slots[side]===app)return;
+this.slots[side]=app;
 const{ctx}=this;
 const n=Math.max(0,apps.list.indexOf(app));
-const[ground,ink,border]=BATHS[n%BATHS.length];
+const[ground,ink,border]=BATHS[{attract:2,orbit:5,pour:3}[app.motion]??n%BATHS.length];
 const S=SIZE;
 ctx.save();
 ctx.translate(side*S,0);
@@ -98,21 +116,32 @@ ctx.fill();
 ctx.fillRect(0,84,W,6);
 ctx.fillRect(0,S-90,W,6);
 
+ctx.fillStyle=border;
+mark(ctx,app,W/2+8,S/2+8,323);
+
 ctx.fillStyle=ink;
-mark(ctx,app,W/2,S/2,300);
+mark(ctx,app,W/2,S/2,323);
+ctx.save();
+ctx.strokeStyle=ink;
+ctx.lineWidth=2;
+ctx.setLineDash([4,6]);
+for(const x of[W*0.25,W*0.75]){
+ctx.beginPath();
+ctx.moveTo(x,98);
+ctx.lineTo(x,S-98);
+ctx.stroke();
+}
+ctx.restore();
 ctx.globalAlpha=0.8;
 for(const s of[-1,1])for(const y of[0.31,0.69])mark(ctx,app,W/2+s*W*0.33,S*y,82);
 ctx.globalAlpha=1;
 
 ctx.globalCompositeOperation='source-atop';
 ctx.fillStyle=ground;
-for(let i=0;i<900;i++){
-const[x,y]=[((i*0.7548776)%1)*W,((i*0.5698403)%1)*S];
-ctx.globalAlpha=0.1+((i*0.37)%1)*0.28;
-ctx.beginPath();
-ctx.arc(x,y,1+((i*0.618)%1)*3.4,0,7);
-ctx.fill();
-}
+this.grain.forEach((p,i)=>{
+ctx.globalAlpha=0.1+i*0.08;
+ctx.fill(p);
+});
 ctx.restore();
 ctx.restore();
 }

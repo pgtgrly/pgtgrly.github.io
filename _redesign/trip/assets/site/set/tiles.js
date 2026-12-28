@@ -3,7 +3,7 @@
 import * as T from '../kit/three.min.js';
 import { clamp } from '../kit/shape.js';
 import { at, ball, paint } from '../kit/geo.js';
-import { guest, tiles as word } from '../words.js';
+import { guest, tiles as word } from '../speller.js';
 import { brick } from './blocks.js';
 
 export function tiles({ plan, things, SH, SZ }) {
@@ -27,6 +27,13 @@ export function tiles({ plan, things, SH, SZ }) {
     });
     plan.tileAt = (i) => [from + (i + 0.5) * pitch, SH + w / 2, SZ + 0.02, i % 2 ? 0.06 : -0.05];
   }
+  // A single enamel toy whose screen print changes with the channel.
+  const toy = brick(0.235, 0.235, 0.128, 0.034, 0.048);
+  const { position: p, normal: n, uv: t } = toy.attributes;
+  for (let i = 0; i < p.count; i++)
+    t.setXY(i, n.getZ(i) > 0.55 ? p.getX(i) / 0.235 + 0.5 : -9, p.getY(i) / 0.235 + 0.5);
+  things.toy = { tile: [toy], solo: true };
+  plan.toy = [(plan.letters[0] + plan.letters[1]) * 0.5, SH + 0.118, SZ + 0.038];
   if (guest === 'fizz') {
     // the game's own penguin, who comes and goes with it
     const E = (r, x, y, z, s, c, ro = 0.45, rx = 0, rz = 0) =>

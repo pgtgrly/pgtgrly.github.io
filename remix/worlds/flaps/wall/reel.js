@@ -7,17 +7,17 @@ import{NAME,PAL,piece,solid}from'./paint.js';
 const NOTHING=PAL.length;
 const RGB=PAL.map((hex)=>[1,3,5].map((k)=>parseInt(hex.slice(k,k+2),16)));
 
-const near=new Map();
+const near=new Uint8Array(1<<18).fill(255);
 const paintOf=(r,g,b)=>{
 const key=((r>>2)<<12)|((g>>2)<<6)|(b>>2);
-let best=near.get(key);
-if(best===undefined){
+let best=near[key];
+if(best===255){
 let least=Infinity;
 RGB.forEach((q,i)=>{
 const e=(q[0]-r)**2+(q[1]-g)**2+(q[2]-b)**2;
 if(e<least)[least,best]=[e,i];
 });
-near.set(key,best);
+near[key]=best;
 }
 return best;
 };
@@ -51,12 +51,16 @@ return paint===NOTHING?0:(this.high[NAME[paint]]??this.high.rest??0);
 
 export class Reel{
 #next=0;
+#film=new Uint8Array(0);
+#sheet=document.createElement('canvas');
 #there=[];
 constructor(board){
 this.board=board;
 }
 clear(){
+for(const[figure]of this.#there)figure.gone=true;
 this.#next=this.#there.length=0;
+this.#sheet.width=this.#sheet.height=1;
 }
 
 
@@ -68,10 +72,19 @@ const[top,low]=[this.#next,this.#next+rows];
 const first=top*REEL.cols;
 this.#next=low;
 this.#there=this.#there.filter(([figure,a,b])=>!(figure.gone=a<low&&b>top));
-const film=new Uint8Array(REEL.cols*REEL.w*rows*REEL.h);
+
+
+const bytes=REEL.cols*REEL.w*rows*REEL.h;
+let film=this.#film;
+if(film.length<bytes){
+film=new Uint8Array(bytes);
+if(bytes<=1024*1024)this.#film=film;
+}else film.fill(0,0,bytes);
 const pairs=new Uint8Array(cells*2);
 const most=new Uint8Array(cells);
-drawings.forEach((draw,i)=>cut(sheetOf(w,h,ch,draw),w,h,i*w*h,film,pairs,most));
+drawings.forEach((draw,i)=>
+cut(sheetOf(this.#sheet,w,h,ch,draw),w,h,i*w*h,film,pairs,most),
+);
 this.board.drawn(first,rows,film);
 const figure=new Figure({w,h,first,pairs,most,high});
 this.#there.push([figure,top,low]);
@@ -79,15 +92,18 @@ return figure;
 }
 }
 
-function sheetOf(w,h,ch,draw){
-const c=document.createElement('canvas');
-c.width=w*REEL.w;
-c.height=h*REEL.h;
+function sheetOf(c,w,h,ch,draw){
+if(c.width!==w*REEL.w)c.width=w*REEL.w;
+if(c.height!==h*REEL.h)c.height=h*REEL.h;
 const x=c.getContext('2d',{willReadFrequently:true});
+x.save();
+x.clearRect(0,0,c.width,c.height);
+x.beginPath();
 const half=Math.min(w,h*ch)/2;
 x.translate(c.width/2,c.height/2);
 x.scale(half*REEL.w,(half*REEL.h)/ch);
 draw(x,w/2/half,(h*ch)/2/half);
+x.restore();
 return x.getImageData(0,0,c.width,c.height).data;
 }
 
@@ -104,8 +120,9 @@ const o=start+(x+y*wide)*4;
 count[d[o+3]<128?NOTHING:paintOf(d[o],d[o+1],d[o+2])]++;
 }
 let[a,b]=[0,-1];
-count.forEach((n,q)=>n>count[a]&&(a=q));
-count.forEach((n,q)=>q!==a&&n>1&&(b<0||n>count[b])&&(b=q));
+for(let q=1;q<count.length;q++)if(count[q]>count[a])a=q;
+for(let q=0;q<count.length;q++)
+if(q!==a&&count[q]>1&&(b<0||count[q]>count[b]))b=q;
 const k=from+i+j*w;
 most[k]=b>=0&&b<a?1:0;
 if(b<0)b=a;

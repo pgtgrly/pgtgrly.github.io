@@ -28,16 +28,12 @@ width: 100vw;
 height: calc(100lvh - var(--bar));
 display: block;
 z-index: 0;
-touch-action: pan-y;
-cursor: grab;
+cursor: pointer;
 opacity: 0;
 transition: opacity 0.4s;
 }
 .lit .stage {
 opacity: 1;
-}
-.stage.grab {
-cursor: grabbing;
 }
 
 
@@ -217,6 +213,7 @@ justify-content: center;
 margin: 0.2rem 0 0;
 }
 .apps .app {
+opacity: var(--edge-ink, 1);
 display: grid;
 gap: 0.4rem;
 justify-items: center;
@@ -479,7 +476,6 @@ inset: 0 0 auto;
 width: 100%;
 height: var(--band);
 display: block;
-touch-action: pan-y;
 }
 .inner .mast {
 position: relative;
@@ -648,5 +644,124 @@ min-height: 46px;
 @media (max-width: 359px) {
 .front .apps > .apps-nav {
 gap: 1px;
+}
+}
+.tricks {
+display: grid;
+}
+.tricks > p {
+grid-area: 1/1;
+align-content: start;
+}
+html[data-showing-speller] .tricks .coins {
+visibility: hidden;
+}
+
+
+.js #apps .edge {
+--at: min(70%, calc(100svh - 259px));
+}
+@media (max-width: 53rem) and (orientation: portrait) {
+.js #apps .edge {
+--at: min(60%, calc(100svh - 311px));
+}
+}
+@media (max-height: 620px) and (orientation: landscape) {
+.js #apps .edge {
+--at: min(66%, calc(100svh - 175px));
+--app-w: 0;
+bottom: 0;
+align-content: center;
+gap: 0;
+padding: 4px max(11px, 3.2vw);
+line-height: 1.25;
+font-size: 0.931rem;
+background: linear-gradient(#392574f2, #271554 48%);
+}
+.js #apps .one-by-one {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: center;
+gap: 0 0.92rem;
+width: min(100%, 67rem);
+}
+.js #apps .apps-row {
+min-width: 0;
+}
+.js #apps .app {
+gap: 2px;
+}
+.js #apps .app h3 {
+font-size: 1.33rem;
+}
+.js #apps .apps-nav {
+margin: 0;
+gap: 1.8px;
+}
+.js #apps .go {
+gap: 0 1.08rem;
+}
+.js #apps .tricks p {
+align-items: center;
+}
+.js #apps [data-speller] button {
+font-size: 0.91rem;
+}
+}
+@media (max-height: 620px) and (max-width: 657px) and (orientation: landscape) {
+.js #apps .edge {
+--at: max(34%, calc(100svh - 187px));
+padding-inline: 1rem;
+}
+.js #apps .one-by-one {
+grid-template-columns: 100%;
+}
+.js #apps .app {
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: center;
+column-gap: 0.52rem;
+}
+.js #apps .app h3 {
+font-size: 1.11rem;
+}
+.js #apps .app p:not(.go) {
+grid-column: 1/-1;
+grid-row: 2;
+}
+.js #apps .apps-nav {
+margin-top: 1px;
+}
+}
+
+
+@media (max-width: 31rem) and (orientation: portrait) {
+.js #apps .edge {
+gap: 0.92rem;
+}
+.js #apps .edge:has(.dot:nth-child(6)) {
+--at: min(60%, calc(100svh - 345px));
+padding-top: 0.83rem;
+padding-inline: max(0.87rem, 5vw);
+}
+.js #apps .one-by-one:has(.dot:nth-child(6)) .app {
+gap: 2px;
+}
+.js #apps .apps-nav:has(.dot:nth-child(6)) {
+--size: max(46px, 2.75rem);
+box-sizing: border-box;
+gap: 2px;
+flex-wrap: wrap;
+padding-inline: max(var(--size), calc(50% - 2 * var(--size) - 3px));
+}
+.js #apps .apps-nav:has(.dot:nth-child(6)) > [data-step] {
+position: absolute;
+inset-block: 0;
+margin-block: auto;
+}
+.js #apps .apps-nav > [data-step='-1'] {
+left: 0;
+}
+.js #apps .apps-nav > [data-step='1'] {
+right: 0;
 }
 }

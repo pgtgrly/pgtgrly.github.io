@@ -24,7 +24,7 @@ this.own=new Float32Array(count*4);
 this.late=new Float32Array(count);
 const r=rng(9);
 for(let i=0;i<count;i++){
-this.own.set([r(),r(),r(),r()],i*4);
+for(let k=0;k<4;k++)this.own[4*i+k]=r();
 this.go[i*4+3]=r()*6.28;
 this.look[i*2]=1;
 }

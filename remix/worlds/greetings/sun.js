@@ -11,12 +11,16 @@ vertexShader:`void main() { vec4 p = vec4(position, 1.);
     gl_Position = projectionMatrix * modelViewMatrix * p; }`,
 fragmentShader:'void main() { gl_FragColor = vec4(1.); }',
 side:T.DoubleSide,
+colorWrite:false,
 });
 
 export class Shade{
 constructor(size){
 this.size=size;
 this.map=new T.WebGLRenderTarget(size,size,{
+
+
+format:T.RedFormat,
 depthTexture:new T.DepthTexture(size,size,T.UnsignedIntType),
 });
 this.map.depthTexture.minFilter=this.map.depthTexture.magFilter=T.NearestFilter;

@@ -71,7 +71,8 @@ play:(band,when,n)=>band.tap(when,{what:'metal',size:3,gain:0.12*n.loud}),
 }),
 
 on:{
-'[data-do="bang"]':[
+'[data-do="bang"][data-pattern]':['pull',['spike',{wait:0.22}]],
+'[data-do="bang"]:not([data-pattern])':[
 ['pull',{}],
 ['burst',{wait:0.5}],
 ],

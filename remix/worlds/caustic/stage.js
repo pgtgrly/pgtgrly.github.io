@@ -62,7 +62,7 @@ x.setTransform(g.h*this.k,0,0,g.h*this.k,g.w*PAST[0]*this.k,g.h*PAST[1]*this.k);
 
 const[mx,my,mr]=studio.mark;
 x.globalAlpha=clamp((w.to.g===g?w.s:0)+(w.from.g===g?1-w.s:0)-studio.crack*2);
-put(mx/a,my,mr,1,()=>crack(x));
+if(studio.letters||!studio.app)put(mx/a,my,mr,1,()=>crack(x));
 x.globalAlpha=1;
 put(duo.stands,0.475,tall,1,()=>robot(x,duo.robot));
 if(apps.app?.guest==='fizz'&&!studio.later){

@@ -51,8 +51,14 @@ export class Easel {
   fill(go, solid = 255) {
     const { w, h, image } = this;
     for (let y = 0, at = 0; y < h; y++) {
-      const c = go(y);
-      for (let x = 0; x < w; x++, at += 4) image.data.set([...c, solid], at);
+      const [red, green, blue] = go(y);
+      const pixels = image.data;
+      for (let x = 0; x < w; x++) {
+        pixels[at++] = red;
+        pixels[at++] = green;
+        pixels[at++] = blue;
+        pixels[at++] = solid;
+      }
     }
   }
 
@@ -63,7 +69,10 @@ export class Easel {
     const [y0, y1] = [Math.max(0, Math.ceil(y - r)), Math.min(h - 1, Math.floor(y + r))];
     if (r < LEAST || x0 > x1 || y0 > y1) return;
     const b = (this.box ??= [w, h, 0, 0]);
-    this.box = [Math.min(b[0], x0), Math.min(b[1], y0), Math.max(b[2], x1), Math.max(b[3], y1)];
+    b[0] = Math.min(b[0], x0);
+    b[1] = Math.min(b[1], y0);
+    b[2] = Math.max(b[2], x1);
+    b[3] = Math.max(b[3], y1);
     for (let j = y0; j <= y1; j++)
       for (let i = x0, at = j * w + x0; i <= x1; i++, at++) {
         const l = 1 - ((i - x) ** 2 + (j - y) ** 2) / (r * r);

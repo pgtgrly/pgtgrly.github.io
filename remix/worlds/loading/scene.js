@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{dwell}from'/remix/parts/dwell.js';
+import{apps}from'/remix/parts/apps.js';
 import{state}from'./state.js';
 import{mix}from'./tube.js';
 import{root,$,$$,Q,STOPS,STUCK}from'./loading.js';
@@ -104,6 +105,7 @@ a.addEventListener('blur',off);
 });
 
 $('main').addEventListener('focusin',(e)=>{
+if(!e.target.matches(':focus-visible'))return;
 const i=stops.findIndex((s)=>s.contains(e.target));
 if(i>=0&&Math.abs(raw()-i)>0.35)goTo(i,false);
 });
@@ -128,6 +130,10 @@ draw(0.6);
 text();
 return[Math.round(G.tris),G.calls];
 };
+apps.onFrame(({d})=>{
+show.change(state.now,d,fixed||still);
+if(fixed||still)run(1);
+});
 addEventListener('resize',()=>{
 if(canvas.clientWidth!==state.w||canvas.clientHeight!==state.h){
 if(fit()){

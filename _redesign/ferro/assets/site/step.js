@@ -2,7 +2,7 @@
 // One step of time.
 import { state } from './state.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
-import { after as later } from './words.js';
+import { after as later } from './speller.js';
 import { acts, pin, still, FORM, scenes, world } from './drop.js';
 import { N, liquid } from './stage.js';
 import { cam, aim, at, see, set_, extra } from './places.js';
@@ -62,7 +62,12 @@ export function advance(dt) {
     state.stay = 0;
   }
   state.stay += dt;
-  if (near === bombAt) {
+  if (near === bombAt && state.emblem) {
+    if (liquid.word !== S.word) {
+      liquid.become(S.word, true);
+      liquid.fill = 1;
+    }
+  } else if (near === bombAt) {
     const s = state.t - state.bang0,
       alt = s > 0.05 && s < 11.6;
     if (!still) {
@@ -102,6 +107,16 @@ export function advance(dt) {
           ? smooth(0, 0.6, state.cat) * (1 - smooth(0.1, 0.5, off))
           : 0;
     for (let b = 0; b < 4; b++) d[b] = mix(d[b], c[b], a);
+  }
+  if (state.emblem && state.tall && near === bombAt) {
+    // Float the whole mark above the type, and leave space for the
+    // two small spectators on its right.
+    d[0] -= 0.088 * full_;
+    d[1] += 0.063 * full_;
+    d[3] += 0.37 * full_;
+  } else if (!state.tall && near === bombAt) {
+    // The audience stands under the suspended metal on a wide screen.
+    d[1] += (state.emblem ? 0.222 : 0.137) * full_ * (1 - state.cat);
   }
   let goal = at(C, d[0], d[1], d[3] + Math.sin(state.t * 0.9) * 0.05),
     up = liquid.flow * 0.45,
@@ -220,8 +235,8 @@ export function advance(dt) {
   state.shapes = (() => {
     const a = set_[i].s.form,
       b = set_[j].s.form,
-      x = i === bombAt ? (state.cat > 0.5 ? 'cat' : 'bomb') : a,
-      y = j === bombAt ? (state.cat > 0.5 ? 'cat' : 'bomb') : b;
+      x = i === bombAt ? (state.emblem ? 'emblem' : state.cat > 0.5 ? 'cat' : 'bomb') : a,
+      y = j === bombAt ? (state.emblem ? 'emblem' : state.cat > 0.5 ? 'cat' : 'bomb') : b;
     if (
       (near === bombAt && state.cat > 0 && state.cat < 1) ||
       (near === bombAt && state.t - state.bang0 < 1.4)

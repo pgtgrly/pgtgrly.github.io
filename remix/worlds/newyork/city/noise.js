@@ -1,11 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 const midi=(n)=>440*2**((n-69)/12);
 export class Noise{
 constructor(w){
 this.w=w;
-const c=(this.c=new(window.AudioContext||window.webkitAudioContext)()),
+const c=(this.c=output()),
 out=(this.out=c.createGain()),
 lim=c.createDynamicsCompressor();
 out.gain.value=0;
@@ -120,6 +121,7 @@ a.connect(this.keys);
 }
 tune(){
 const{c}=this;
+if(this.next<c.currentTime-0.5)this.next=c.currentTime+0.02;
 while(this.next<c.currentTime+0.5){
 const B=[
 [50,65,69,72,76],
@@ -181,6 +183,7 @@ this.keys.gain.setTargetAtTime(dark>0.3?0:under?0.1:0.2,t,0.4);
 this.tune();
 }
 horn(low=0){
+if(!this.on||document.hidden)return;
 const f=low?296:372;
 for(const k of[1,1.26]){
 const{c}=this,
@@ -202,6 +205,7 @@ o.stop(s+0.4);
 }
 }
 zap(){
+if(!this.on||document.hidden)return;
 this.puff(3200,2,0.16,0.3);
 this.hit(120,60,0.18,0.16,'square');
 }
@@ -209,6 +213,7 @@ fuse(){
 this.puff(5200,0.8,2.3,0.28,0,7600);
 }
 bang(){
+if(!this.on||document.hidden)return;
 this.puff(220,0.4,1.9,1.7,0,60);
 this.hit(130,28,1.3,0.9);
 this.puff(3600,1.4,0.7,0.24,0.1,1500);
@@ -233,6 +238,7 @@ wings(){
 for(let i=0;i<12;i++)this.puff(900+Math.random()*500,1.2,0.07,0.2,i*0.055);
 }
 click(){
+if(!this.on||document.hidden)return;
 this.puff(2300,3,0.04,0.4);
 }
 splash(){

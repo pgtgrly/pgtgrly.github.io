@@ -10,6 +10,7 @@ look: {"name": "kitchen", "first_ink": "#fff", "title": "Kitchen", "says": "A ph
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/kitchen/start-kit.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -18,7 +19,7 @@ look: {"name": "kitchen", "first_ink": "#fff", "title": "Kitchen", "says": "A ph
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include remix/exits.html %}
-<div class="table" aria-hidden="true"><canvas class="world"></canvas></div>
+<div class="table" aria-hidden="true"><canvas data-gl="flat" class="world"></canvas></div>
 <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
 <header class="part hob" id="front">
   <div class="spot pan" aria-hidden="true"></div><div class="spot berries" aria-hidden="true"></div><div class="spot knob" aria-hidden="true"></div>

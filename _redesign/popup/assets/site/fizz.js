@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The penguin, who comes with the featured app and goes with it.
+// The penguin, who comes with the word game and goes with it.
 import * as T from './kit/three.min.js';
 import { join } from './kit/geo.js';
 import { TAU, clamp, mix } from './kit/shape.js';

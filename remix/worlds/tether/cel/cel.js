@@ -32,6 +32,12 @@ this.draw(g,this.pose);
 this.tex=this.film.cel(this.c,this.tex);
 }
 
+drop(){
+if(this.tex)this.film.gl.deleteTexture(this.tex.tex);
+this.tex=null;
+this.c.width=this.c.height=0;
+}
+
 lay(view,wash,fade){
 if(!this.tex)return;
 const{b}=this.actor;

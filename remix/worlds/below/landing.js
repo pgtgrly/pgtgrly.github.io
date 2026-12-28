@@ -4,7 +4,7 @@
 import{Glass}from'./glass.js';
 import{Mood}from'./mood.js';
 import{Pages}from'./pages.js';
-import{FOCUS,HIGH,Place,thing}from'./place.js';
+import{FOCUS,HIGH,newTown,Place,thing}from'./place.js';
 import{landing}from'./places/landing.js';
 import{IRIS,Stack}from'./stack.js';
 import{Actor,SIZE}from'./walkers.js';
@@ -15,7 +15,7 @@ const LIGHT={wide:[0.62,-0.1,0.62],tall:[0.05,-0.42,0.5]};
 const SWAY=0.4;
 const SINK=1.6;
 const LAMP=[1,0.6,0.24];
-const PAGE=2048;
+const PAGE=1536;
 
 const canvas=document.querySelector('.strip');
 const root=document.documentElement;
@@ -31,7 +31,12 @@ Object.assign(this,{time:0,head:[0,0],want:[0,0],wide:0,u:0});
 build(){
 const[wide,high]=[canvas.clientWidth,canvas.clientHeight];
 if(!wide||!high||(wide===this.wide&&high===this.high))return;
-const dpr=Math.min(devicePixelRatio||1,2);
+newTown();
+const dpr=Math.min(
+devicePixelRatio||1,
+2,
+Math.sqrt((this.glass.soft?520000:1320000)/(wide*high)),
+);
 Object.assign(this,{wide,high,dpr});
 canvas.width=Math.round(wide*dpr);
 canvas.height=Math.round(high*dpr);
@@ -47,7 +52,7 @@ const{ground,stand}=landing(place,v,{x,lost,size:tall?0.54:0.68});
 this.stand={x:stand,y:ground};
 this.actors=['botch','fetch'].map((name)=>new Actor(name));
 this.pages?.close();
-this.pages=new Pages(this.glass,PAGE);
+this.pages=new Pages(this.glass,tall?1024:PAGE,2);
 this.mood=new Mood([GARDEN,GARDEN+1]);
 const items=place.sheets.flatMap((s)=>s.list);
 this.stack=new Stack(this.glass,this.pages,this.mood,items,place.lamps);
@@ -120,24 +125,40 @@ await strip.glass.start();
 strip.build();
 let seen=true;
 let last=0;
-new IntersectionObserver(([e])=>(seen=e.isIntersecting)).observe(canvas);
+let pending=0;
+function schedule(){
+if(!seen||document.hidden){
+cancelAnimationFrame(pending);
+pending=last=0;
+}else if(!pending)pending=requestAnimationFrame(loop);
+}
+new IntersectionObserver(([e])=>{
+seen=e.isIntersecting;
+schedule();
+}).observe(canvas);
+document.addEventListener('visibilitychange',schedule);
+calm.addEventListener('change',schedule);
 addEventListener(
 'click',
 (e)=>(strip.want=[(e.clientX/innerWidth)*2-1,1-(e.clientY/innerHeight)*2]),
 {passive:true},
 );
-addEventListener('resize',()=>strip.build());
+addEventListener('resize',()=>{
+strip.build();
+schedule();
+});
 const loop=(now)=>{
-requestAnimationFrame(loop);
+pending=0;
 const gap=Math.max(0,now-last);
 last=now;
-if(!seen||document.hidden||(calm.matches&&strip.pages.idle&&strip.time>1))return;
-if(strip.pages.waits(gap))return;
+if(!seen||document.hidden)return;
+if(strip.pages.waits(gap))return schedule();
 const dt=Math.min(0.05,gap/1000);
 strip.step(dt);
 strip.draw();
+if(!calm.matches||!strip.pages.idle||strip.time<1)schedule();
 };
-requestAnimationFrame(loop);
+schedule();
 root.classList.add('lit');
 }catch(e){
 console.info('The strip could not start, so the page goes without it.',e);

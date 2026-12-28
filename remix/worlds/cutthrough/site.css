@@ -93,7 +93,7 @@ border-radius: 99em;
 padding: 0.8em 1.25em;
 min-height: 2.8em;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
 box-shadow:
 0 0 0 0.18em var(--paper),
 0 0 0 0.32em var(--ink);
@@ -346,19 +346,56 @@ font-size: 1.3em;
 .intro .copy > div {
 margin-top: 0.7em;
 }
-.deep :is(.studio, .work, .writing, .links) {
+.deep :is(.work, .writing, .links) {
 display: block;
 }
+
+
+.deep .studio {
+grid-template: auto minmax(clamp(9rem, 19svh, 12rem), 1fr) auto / minmax(0, 1fr) clamp(7rem, 37vw, 11rem);
+column-gap: 0.65rem;
+row-gap: 0.4rem;
+padding-block: 1.1rem;
+}
+.deep .studio .copy {
+grid-area: 1/1/2/-1;
+line-height: 1.37;
+}
+.deep .studio .copy > * + * {
+margin-top: 0.42em;
+}
+.deep .studio h2 {
+font-size: clamp(1.28rem, 6.85vw, 2.25rem);
+text-wrap: wrap;
+}
+.deep .studio .line {
+font-size: 1.06em;
+}
+.deep .studio h3 {
+margin-top: 0.48em;
+}
+.deep .studio .apps {
+border-top: 1px solid #e7d9af44;
+}
 .studio [data-spot='bomb'] {
-height: 46svh;
+grid-area: 2/1/3/-1;
 min-height: 0;
-margin-top: 1rem;
+max-height: 28rem;
 }
 .studio [data-spot='tiles'] {
-height: 4.6em;
+grid-area: 3/1;
+height: 4.45em;
+margin: 0;
 }
 .deep .studio .light {
-margin: 0.6rem auto 0;
+grid-area: 3/2;
+place-self: center;
+margin: 0;
+}
+.deep .studio .light button {
+max-width: 100%;
+padding: 0.8em 0.72em;
+line-height: 1.18;
 }
 .deep .work {
 padding-top: 1.8rem;
@@ -489,4 +526,20 @@ clip-path: inset(50%);
 --exits-top: 3px;
 --exits-side: 16px;
 }
+}
+
+
+.app h3 .paper-cut {
+display: none;
+}
+html:not(.deep) .app h3:has(.paper-cut) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.deep) .app h3 .paper-cut {
+display: block;
+flex: none;
+width: 1.75em;
+height: 1.75em;
 }

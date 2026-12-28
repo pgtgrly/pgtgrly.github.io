@@ -3,7 +3,6 @@
 
 import{clamp,mix,rng,smooth}from'/remix/parts/kit/shape.js';
 import{still}from'./page.js';
-import{apps}from'/remix/parts/apps.js';
 
 const r=rng(11),
 FLOOR=0.475,
@@ -63,6 +62,12 @@ this.herd(1,wait);
 herd(d,wait){
 this.way=d;
 this.run={kind:'herd',t:0,wait,from:{...this.at},start:d>0?-0.1:1.1};
+}
+
+leap(d){
+this.way=d;
+this.run={kind:'leap',t:0,from:{...this.at}};
+Object.assign(this.left,{hop:0.4,robot:1,dog:1});
 }
 #flare(name){
 const o=this.w.glasses.get(name);
@@ -131,7 +136,13 @@ const{run,at,w}=this;
 if(!run)return void(at.x=this.home);
 run.t+=dt;
 const was=at.x;
-if(run.kind==='lap'){
+if(run.kind==='leap'){
+const k=clamp(run.t/0.72),
+up=4*k*(1-k);
+at.x=mix(run.from.x,this.home,k)-(0.044+0.02*this.way)*up;
+at.y=mix(run.from.y,FLOOR,k)-0.107*up;
+if(k>=1)this.#home();
+}else if(run.kind==='lap'){
 const k=run.t/LAP,
 a=smooth(0,1,k)*0.25+k*0.75;
 at.x=0.5+(this.home-0.5)*Math.cos(a*2*Math.PI);
@@ -170,6 +181,6 @@ Object.assign(this.at,{x:this.home,y:FLOOR,face:1});
 this.run=null;
 this.way=0;
 this.left.dog=2.4;
-if(apps.at===0&&this.w.studio.burst)this.w.sound.play('happy',{gain:0.6});
+if(this.w.studio.burst)this.w.sound.play('happy',{gain:0.6});
 }
 }

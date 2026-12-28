@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The studio: Botch and Fetch, large and near, on a platform; behind them the bomb hangs like a red star, so heavy that the grid bends under it.
+// The studio: Botch and Fetch, large and near, on a platform; behind them the app hangs like a red star, so heavy that the grid bends under it.
 import { block, show } from '../solid.js';
 import { turned, seenBy } from '../eye.js';
 import { net } from '../ground.js';
@@ -115,7 +115,7 @@ export class Studio {
     show(tube, this.stage, {}, { body: (lit) => 0.35 + lit * 1.5 });
     const see = seenBy(tube.eye);
     this.edge.map(see).reduce((a, b) => (tube.wire(a, b, 3, { thick: 2 }), b));
-    bomb(tube, { ...this.p.bomb, time });
+    if (!this.table?.sun(tube, this.p.bomb, time, this.act)) bomb(tube, { ...this.p.bomb, time });
     const { slim, act } = this;
     const spin = act?.who === 'botch' ? smooth(0, 1, act.t / SPINS) * 2 * Math.PI : 0;
     const leap = act?.who === 'fetch' ? Math.sin(Math.PI * smooth(0, 1, act.t / LEAPS)) ** 0.8 : 0;

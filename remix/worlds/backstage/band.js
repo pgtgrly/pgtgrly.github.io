@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{surface}from'/remix/parts/surface.js';
+import{whileVisible}from'/remix/parts/visible.js';
 const cv=document.querySelector('.crew'),
 calm=matchMedia('(prefers-reduced-motion: reduce)').matches,
 say=cv.dataset.say;
@@ -55,7 +57,6 @@ w=0,
 t=1.2,
 x0=0,
 mouse=null,
-seen=true,
 props=[],
 shelf;
 const mesh=(l,to=g)=>{
@@ -255,15 +256,13 @@ cv.classList.add('up');
 }
 };
 ready();
-new IntersectionObserver((e)=>{
-seen=e[0].isIntersecting;
-}).observe(cv);
 addEventListener(
 'click',
 (e)=>{
-if(e.target.closest('a,button'))return;
+if(e.target.closest?.('a, button')||calm)return;
 const b=cv.getBoundingClientRect(),
 k=b.height/2.35||1;
+if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)return;
 mouse=[(e.clientX-b.left-b.width/2)/k,1-(e.clientY-b.top-b.height/2)/k,5];
 },
 {passive:true},
@@ -274,16 +273,29 @@ if(size())draw(calm?0:0.02);
 }
 });
 if(!calm)
-requestAnimationFrame(function f(now){
-requestAnimationFrame(f);
+whileVisible(
+(now)=>{
 if(now-last<30)return;
 const dt=Math.min(0.1,Math.max(0,now-last)/1000);
 last=now;
-if(seen&&!document.hidden&&W)draw(dt);
-});
+if(W)draw(dt);
+},
+{
+target:cv,
+resume(time){
+last=time;
+},
+},
+);
 };
-const gl=document.createElement('canvas').getContext('webgl2');
-if(gl){
-gl.getExtension('WEBGL_lose_context')?.loseContext();
-setTimeout(()=>go().catch((e)=>console.info('The crew have the day off.',e)),60);
+if(
+await surface(cv,{
+alpha:true,
+depth:true,
+antialias:true,
+powerPreference:'low-power',
+colour:false,
+})
+){
+go().catch((e)=>console.info('The crew have the day off.',e));
 }

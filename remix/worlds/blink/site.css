@@ -726,3 +726,25 @@ padding-right: 0.4rem;
 white-space: nowrap;
 }
 }
+.tall .studio .torn {
+height: clamp(6rem, 18svh, 11rem) !important;
+top: 4.9rem;
+left: calc(0.17 * var(--m));
+right: calc(0.17 * var(--m));
+}
+.lit .studio .apps-nav {
+justify-content: center;
+}
+@media (max-height: 740px) and (max-aspect-ratio: 9/10) {
+.tall .studio .torn {
+height: 13.2svh !important;
+top: 4.3rem;
+}
+.tall .studio .say {
+font-size: 0.92rem;
+line-height: 1.4;
+}
+}
+html:not([data-showing-speller]) .studio .say [data-boom] {
+display: none;
+}

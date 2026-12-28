@@ -18,12 +18,11 @@ COC=`uniform vec3 uF;float coc(float z){float a=uF.y*(z-uF.x)/z;return clamp(abs
 
 export class Lens{
 constructor(r,u,{soft=false,samples=4}={}){
-Object.assign(this,{r,soft});
+Object.assign(this,{r,soft,samples});
 this.A=new T.WebGLRenderTarget(4,4,{
 ...HF,
 minFilter:T.LinearMipmapLinearFilter,
 generateMipmaps:true,
-samples:soft?0:samples,
 depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType),
 });
 this.B=new T.WebGLRenderTarget(4,4,{...HF,samples});
@@ -107,6 +106,9 @@ this.h=h;
 const{u}=this;
 this.A.setSize(w,h);
 this.B.setSize(w,h);
+
+
+this.B.samples=!this.soft&&w*h<=1.4e6?this.samples:0;
 this.D.setSize(w>>1,h>>1);
 this.G.setSize(w>>2,h>>2);
 this.G2.setSize(w>>2,h>>2);

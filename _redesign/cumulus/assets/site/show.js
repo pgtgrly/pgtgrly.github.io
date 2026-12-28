@@ -7,7 +7,7 @@ import { Crowd } from './crowd.js';
 import { fill, word } from './shapes.js';
 
 const MOST = 420;
-const TALL = 2.5; // units: an outline
+const TALL = 2.73; // units: an outline
 const LETTERS = 1.35; // units: a letter, at most
 const FUSE = 1.25; // seconds until the bang
 const RING = 52; // puffs in the ring cloud
@@ -24,6 +24,9 @@ export class Show {
     this.bomb = { list: new Float32Array(80 * NUMBERS), count: 0 };
     this.ring = { list: new Float32Array(RING * NUMBERS), count: 0 };
     this.t = 0;
+    this.whirl = 0;
+    this.ink = new Map();
+    this.twist = false;
     this.lit = null; // seconds since the fuse was lit
     this.since = 99; // and since the bang
     this.spelt = false;
@@ -36,22 +39,57 @@ export class Show {
 
   /** Turn into this app. */
   show(app) {
+    if (app === this.app) return;
+    const first = !this.app;
     this.app = app;
+    this.news.length = 0;
+    this.since = 99;
+    this.whirl = 0;
     this.lit = null;
     this.spelt = false;
     const { before, after } = spelling(app);
     this.after = after;
     if (after) {
-      const free = word(after, 1);
-      this.tall = Math.min(LETTERS, this.wide / free.wide);
-      this.word = word(after, this.tall);
+      if (!this.word || this.wordFor !== after) {
+        this.tall = Math.min(LETTERS, this.wide / word(after, 1).wide);
+        this.word = word(after, this.tall);
+        this.wordFor = after;
+      }
       this.spell(before.length);
       const late = this.word.letters.slice(before.length);
       const x = late.length ? late.reduce((n, l) => n + l.x, 0) / late.length : this.word.wide / 2 + 0.6;
       this.spot = [Math.min(x, this.wide / 2 - 0.35), 0];
       this.size = Math.min(0.62, this.tall * 0.5);
-    } else this.crowd.become(fill(loops(app, 3)).map(([x, y, r]) => [x * TALL, y * TALL, r * TALL]));
+    } else {
+      if (!this.ink.has(app)) {
+        if (this.ink.size === 3) this.ink.delete(this.ink.keys().next().value);
+        const shapes = fill(loops(app, 2.5), 225).map(([x, y, r]) => [x * TALL, y * TALL, r * TALL]);
+        this.ink.set(app, shapes);
+      }
+      this.crowd.become(this.ink.get(app));
+      this.whirl = !this.calm ? 0.54 : 0;
+      this.twist = false;
+    }
     this.wants = !!after;
+    this.there = this.wants ? 1 : 0;
+    // A selection is legible straight away. Wind only catches the rim.
+    this.crowd.settle();
+    if (!first && !this.calm)
+      for (let i = 0; i < this.crowd.most; i++) {
+        const f = this.crowd.free[i];
+        if (!f.seen) continue;
+        f.vx = -0.64 * f.y;
+        f.vy = 0.52 * f.x;
+      }
+    this.write();
+  }
+
+  gust() {
+    this.twist = !this.twist;
+    if (!this.calm) {
+      this.whirl = 1;
+      this.crowd.burst(this.twist ? -0.52 : 0.52, -0.6, 1.7);
+    }
   }
 
   spell(many) {
@@ -86,6 +124,7 @@ export class Show {
   step(dt) {
     this.t += dt;
     this.since += dt;
+    this.whirl = Math.max(0, this.whirl - dt * 0.72);
     if (this.lit !== null) {
       this.lit += dt;
       if (this.lit >= FUSE) this.bang();
@@ -113,6 +152,49 @@ export class Show {
     this.bomb.count = this.ring.count = 0;
     if (this.there > 0.01) this.cross();
     if (this.since < ROLLS) this.roll();
+    else if (!this.wants && this.app) this.satellites();
+  }
+
+  // Flecks of sunlit vapour wrap the cloud, sink under it like rain
+  // or stream towards the ends of a horseshoe.
+  satellites() {
+    const role = this.app.motion;
+    const t = this.calm ? 0 : this.t;
+    const flip = this.twist ? -1 : 1;
+    const p = this.ring.list;
+    for (let i = 0; i < 32; i++) {
+      const k = i * NUMBERS,
+        s = i % 2 ? -1 : 1,
+        n = (Math.floor(i / 2) / 16 + t * 0.42 + this.whirl * 0.22) % 1;
+      let x, y, z, a;
+      if (role === 'attract') {
+        x = s * (0.6 + (1 - n) * 1.27);
+        y = 0.64 + sin(n * PI) * (0.64 + 0.14 * sin(i * 3.3)) + this.whirl * 0.2;
+        z = 0.36 * cos(n * PI);
+        a = sin(n * PI);
+      } else if (role === 'pour') {
+        x = s * (0.28 + 1.13 * Math.abs(sin(i * 1.7)) + 0.12 * sin(t + i));
+        y = 0.96 - n * 2.58;
+        z = 0.42 * sin(i * 0.47);
+        a = sin(n * PI);
+      } else {
+        const angle = flip * ((i * PI) / 16 + t * 0.98 + this.whirl * 3);
+        const rad = 1.64 + 0.18 * cos(i * 4.9) + this.whirl * 0.23;
+        x = rad * cos(angle);
+        y = rad * 0.58 * sin(angle) + 0.24 * x;
+        z = 0.56 * sin(angle);
+        a = 0.64 + 0.34 * cos(i * 3.6);
+      }
+      p[k] = x * flip;
+      p[k + 1] = y;
+      p[k + 2] = (0.045 + 0.026 * cos(i * 4.77) + this.whirl * 0.031) * a;
+      p[k + 3] = z;
+      p[k + 4] = a;
+      p[k + 5] = 0.85 + this.whirl * 0.55;
+      p[k + 6] = 0;
+      p[k + 7] = role === 'pour' ? 1.7 : 1;
+    }
+    this.ring.count = 32;
   }
 
   /** Round, and in a bad mood. */
@@ -183,7 +265,9 @@ export class Show {
 
   /** What there is to draw, at a place in the sky. */
   groups(at, grow) {
-    const warm = [0.62, 0.23, 0.05];
+    const role = this.app?.motion;
+    const warm =
+      role === 'pour' ? [0.14, 0.51, 0.83] : role === 'orbit' ? [0.97, 0.46, 0.18] : [0.62, 0.23, 0.05];
     const flash = this.flash;
     return [
       { puffs: { list: this.crowd.list, count: MOST }, at, grow, seed: 0.31, lumps: 1, lit: LIT, flash },

@@ -96,6 +96,7 @@ export class Solid{
 
 constructor({pos,ex,col,prt,idx}){
 this.n=idx.length;
+this.buffers=[];
 this.vao=gl.createVertexArray();
 gl.bindVertexArray(this.vao);
 [
@@ -105,15 +106,22 @@ gl.bindVertexArray(this.vao);
 [prt,4,gl.UNSIGNED_BYTE,true],
 ].forEach(([d,s,t,z],i)=>{
 const b=gl.createBuffer();
+this.buffers.push(b);
 gl.bindBuffer(gl.ARRAY_BUFFER,b);
 gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
 gl.enableVertexAttribArray(i);
 gl.vertexAttribPointer(i,s,t,z,0,0);
 });
 const i=gl.createBuffer();
+this.buffers.push(i);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);
 gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
 gl.bindVertexArray(null);
+}
+free(){
+gl.deleteVertexArray(this.vao);
+for(const b of this.buffers)gl.deleteBuffer(b);
+this.buffers.length=0;
 }
 draw(){
 gl.bindVertexArray(this.vao);

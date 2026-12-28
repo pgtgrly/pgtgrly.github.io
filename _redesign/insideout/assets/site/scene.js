@@ -1,10 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A cloth ball that turns inside out as you read: the bomb’s stitches, the clock, and how the page keeps up with it.
+import { whileVisible } from './visible.js';
 import { state } from './state.js';
 import { point, shapeAt } from './turn.js';
 import { min, max, floor, round, root, $, q, still, pin, clamp, LAST, tipAt } from './insideout.js';
 import {
   canvas,
+  sewn,
+  stitch,
   band,
   soft,
   S,
@@ -24,7 +27,8 @@ import {
   lean,
   drive,
 } from './ball.js';
-import { setBlown, clothOf } from './blast.js';
+import { setBlown, clothOf, sparks } from './blast.js';
+import { apps } from './apps.js';
 import { step_, act } from './step.js';
 import { show } from './draw.js';
 import { say } from './hands.js';
@@ -88,6 +92,11 @@ if (!band) {
       drive('boom', 2, 0.001, 1, 3, () => setBlown(false));
       return;
     }
+    if (sewn()) {
+      hand.ease = null;
+      drive(2, 'boom', 0.001, 1, 2.45, () => setBlown(true));
+      return;
+    }
     state.bang = { t: 0 };
     sound.fuse();
   });
@@ -105,10 +114,9 @@ const tick = (dt, see = true) => {
   }
 };
 const frame = (now) => {
-  requestAnimationFrame(frame);
   const raw = max(0, now - last) / 1000;
   last = now;
-  if (document.hidden || (band && scrollY > canvas.offsetTop + H + 60) || !W) return;
+  if ((band && scrollY > canvas.offsetTop + H + 60) || !W) return;
   tick(clamp(raw, 0.001, soft ? 0.2 : 0.06));
   if (raw < 1.5) {
     if (raw > 0.028) {
@@ -155,12 +163,30 @@ if (!live)
     },
     { passive: true },
   );
+if (!band) {
+  setBlown(false);
+  apps.onFrame(({ d }) => {
+    state.bang = null;
+    sparks.length = 0;
+    setBlown(false);
+    if (live) state.dwob = 5 * d;
+    // The new words go to the page in this turn of the event loop.
+    // Reprint just this leaf, including the words it shows in a fold.
+    stitch();
+    if (!live || pin != null) tick(0);
+  });
+}
 root.classList.add('lit');
 tick(0.001);
 if (pin == null) {
   if (live) {
     last = performance.now();
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      target: band ? canvas : null,
+      resume(time) {
+        last = time;
+      },
+    });
   }
   if (still) document.title += ' ready';
 } else {

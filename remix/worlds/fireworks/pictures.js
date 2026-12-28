@@ -189,13 +189,25 @@ GOLD,
 },
 };
 
+const portraits=new Map();
 export const markPicture=(app,i)=>{
+if(portraits.has(app))return portraits.get(app);
 const r=rng(3),
-fill=FILL[i%FILL.length];
-return[
+fill=
+app.motion==='attract'
+?6
+:app.motion==='orbit'
+?9
+:app.motion==='pour'
+?4
+:FILL[i%FILL.length];
+const picture=[
 ...loops(app,1.3).flatMap((l)=>l.map(([x,y])=>[x,y,WHITE,r()])),
-...dots(app,1000).map(([x,y])=>[x,y,fill,0.4+0.6*r()]),
-].slice(0,4096);
+...dots(app,1060).map(([x,y])=>[x,y,fill,0.22+0.78*r()]),
+].slice(0,2530);
+if(portraits.size>=3)portraits.delete(portraits.keys().next().value);
+portraits.set(app,picture);
+return picture;
 };
 
 export const pictures={

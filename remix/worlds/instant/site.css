@@ -357,7 +357,7 @@ min-height: 2.75rem;
 padding: 0 0.95rem;
 cursor: pointer;
 }
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
 background: #17262d;
 }
 .front button[aria-pressed='true'] {

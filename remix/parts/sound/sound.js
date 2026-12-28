@@ -15,6 +15,7 @@
 
 
 
+import{output,reachable,resumeOutput,pauseOutput}from'./page.js';
 import*as voices from'./voices.js';
 import{dice}from'./theory.js';
 
@@ -123,6 +124,8 @@ return f(this.ctx,this.bus,when,options);
 export class Sound{
 #plan;
 #timer=0;
+#generation=0;
+#tail=0;
 #last=new Map();
 constructor(plan){
 this.#plan=plan;
@@ -134,14 +137,19 @@ if(plan.offline)return;
 if(!plan.follow)this.#wire(document.querySelectorAll(plan.button??'[data-sound]'));
 document.addEventListener('visibilitychange',()=>{
 if(!this.on)return;
-if(document.hidden)(this.#rest(),this.desk.ctx.suspend());
-else this.desk.ctx.resume().then(()=>this.#run());
+const generation=++this.#generation;
+if(document.hidden){
+this.#rest(true);
+}else
+resumeOutput().then(()=>{
+if(this.#generation===generation&&this.on&&!document.hidden)this.#run();
+});
 });
 }
 
 
 play(name,{gain=1,pan=0,pitch=1,gap=0.04,wait=0,...rest}={}){
-if(!this.on)return;
+if(!this.on||document.hidden)return;
 const now=this.desk.ctx.currentTime;
 if(now-(this.#last.get(name)??-9)<gap)return;
 this.#last.set(name,now);
@@ -154,11 +162,18 @@ if(this.on)this.#plan.moved?.(this.steady,at,this.desk.ctx.currentTime);
 async set(on,{save=true}={}){
 if(save)remember(on);
 if(on===this.on)return;
+const generation=++this.#generation;
+clearTimeout(this.#tail);
 this.on=on;
 this.#show();
 if(on){
-if(!this.desk)this.#open(new AudioContext({latencyHint:'interactive'}));
-await this.desk.ctx.resume();
+if(!this.desk)this.#open(output());
+if(document.hidden){
+this.#rest(true);
+return;
+}
+await resumeOutput();
+if(generation!==this.#generation||document.hidden||!this.on)return;
 this.#hello();
 this.#run();
 }else this.#rest();
@@ -218,7 +233,7 @@ if(this.next<ctx.currentTime)this.next=ctx.currentTime+0.08;
 out.gain.cancelScheduledValues(ctx.currentTime);
 out.gain.setTargetAtTime(this.#plan.level??0.8,ctx.currentTime,0.25);
 clearInterval(this.#timer);
-this.#timer=setInterval(()=>this.#write(ctx.currentTime+LOOK),40);
+if(this.#plan.music)this.#timer=setInterval(()=>this.#write(ctx.currentTime+LOOK),40);
 }
 #hello(){
 const{play,wait=1}=this.#plan.opens??{};
@@ -230,13 +245,15 @@ out.gain.setValueAtTime(this.#plan.level??0.8,now);
 this.#effect(play,now+0.03,{gain:1,pan:0,pitch:1});
 this.next=Math.max(this.next,now+wait);
 }
-#rest(){
+#rest(immediate=false){
 clearInterval(this.#timer);
 if(!this.desk)return;
 const{ctx,out}=this.desk;
 out.gain.cancelScheduledValues(ctx.currentTime);
 out.gain.setTargetAtTime(0,ctx.currentTime,0.08);
-setTimeout(()=>!this.on&&ctx.suspend(),450);
+clearTimeout(this.#tail);
+if(immediate)pauseOutput();
+else this.#tail=setTimeout(()=>!this.on&&pauseOutput(),450);
 }
 #show(){
 for(const b of this.buttons){
@@ -246,20 +263,18 @@ b.textContent=this.on?'Sound off':'Sound on';
 }
 #wire(buttons){
 this.buttons=[...buttons];
-if(!window.AudioContext)return this.buttons.forEach((b)=>(b.hidden=true));
+if(!window.AudioContext&&!window.webkitAudioContext)
+return this.buttons.forEach((b)=>(b.hidden=true));
 for(const b of this.buttons){
 b.hidden=false;
 b.addEventListener('click',()=>this.set(!this.on));
 }
-if(recall()){
+if(this.buttons.length&&recall()){
 const start=(e)=>{
-if(e.target?.closest?.('[data-sound]'))return;
-removeEventListener('pointerdown',start);
-removeEventListener('keydown',start);
-this.set(true,{save:false});
+if(document.hidden||this.buttons.some((b)=>b.contains(e.target)))return;
+if(this.buttons.some(reachable))this.set(true,{save:false});
 };
-addEventListener('pointerdown',start);
-addEventListener('keydown',start);
+addEventListener('click',start,{once:true,capture:true});
 }
 }
 }

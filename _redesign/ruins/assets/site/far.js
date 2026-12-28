@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other pages: the city from a long way off, in one drawing. Reading sends light down the line; at the end of a page the star has had enough to wake.
+import { whileVisible } from './visible.js';
 import './faces.js';
 const c = document.querySelector('.city'),
   x = c.getContext('2d'),
@@ -11,7 +12,6 @@ let W = 0,
   wake = 0,
   want = 0,
   last = 0,
-  seen = true,
   t = 0;
 const rnd = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647,
   mix = (a, b, t) => a + (b - a) * t;
@@ -240,9 +240,6 @@ fit();
 addEventListener('resize', fit);
 addEventListener('scroll', read, { passive: true });
 read();
-new IntersectionObserver((e) => {
-  seen = e[0].isIntersecting;
-}).observe(c);
 c.addEventListener('click', () => {
   want = want ? 0 : 1;
   if (still) {
@@ -251,13 +248,18 @@ c.addEventListener('click', () => {
   }
 });
 if (!still)
-  requestAnimationFrame(function f(now) {
-    const d = Math.min(0.1, Math.max(0, now - last) / 1000);
-    last = now;
-    wake += (want - wake) * Math.min(1, d * 1.6);
-    if (seen && !document.hidden) {
+  whileVisible(
+    (now) => {
+      const d = Math.min(0.1, Math.max(0, now - last) / 1000);
+      last = now;
+      wake += (want - wake) * Math.min(1, d * 1.6);
       t += d;
       draw();
-    }
-    requestAnimationFrame(f);
-  });
+    },
+    {
+      target: c,
+      resume(time) {
+        last = time;
+      },
+    },
+  );

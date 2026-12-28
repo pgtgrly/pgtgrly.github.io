@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: one card under one lamp. Scrolling moves along it, a hand makes the coils shiver, and a single strip runs ahead from picture to picture.
 import { bookmark } from './reader.js';
-import { gl, open, clear, prepare } from './gpu.js';
+import { gl, open, clear, prepare, compact, resolution } from './gpu.js';
 import { Stage, eye } from './stage.js';
 import { measure, lettering, ribbon } from './layout.js';
 import { Sheet } from './pictures/sheet.js';
@@ -32,6 +32,7 @@ const soft = /swiftshader|llvmpipe|software|basic render/i.test(
 const good = calm || pinned !== null || !soft;
 const TIERS = {
   best: { shadow: 4096, samples: 4, looks: 8, over: 4, fine: true },
+  still: { shadow: 2048, samples: 0, looks: 5, over: 4, fine: false },
   hand: { shadow: 2048, samples: 4, looks: 5, over: 4, fine: false },
   poor: { shadow: 1024, samples: 0, looks: 3, over: 6, fine: false },
 };
@@ -47,6 +48,7 @@ let fine = 1;
 let dirty = true;
 let time = 0;
 let building = false;
+let lost = false;
 let front = 0; // how far the strip has been laid
 let at = 0;
 const say = (what, { x, ...o } = {}) => {
@@ -143,13 +145,13 @@ const MAKE = {
     let plan_;
     if (narrow) {
       // close together under the words: the letters, the bomb over the dog, and the robot beside it
-      const q = Math.min(w, h / 1.38);
-      const [s, R, ground] = [q * 0.4, q * 0.19, t - q * 1.36];
+      const q = Math.min(w, h / 1.17);
+      const [s, R, ground] = [q * 0.356, q * 0.17, t - q * 1.166];
       plan_ = {
-        crew: [l + s * 0.52, ground, s, s * 1.26],
-        mark: [l + w * 0.5, t - q * 0.25, w, q * 0.5],
+        crew: [l + s * 0.62, ground, s, s * 1.37],
+        mark: [l + w * 0.5, t - q * 0.211, w, q * 0.427],
         bomb: [r - R * 2, ground + s * 0.8 + R * 1.2, R],
-        fuse: [0.16 * Math.PI, 0.85],
+        fuse: [0.13 * Math.PI, 0.76],
       };
     } else {
       const s = Math.min(h * 0.36, w * 0.28);
@@ -162,7 +164,7 @@ const MAKE = {
         fuse: [0.3 * Math.PI, 1.25],
       };
     }
-    return new Studio([0, all[1], place.W, all[3]], { ...plan_, right: r }, list, sizes, say);
+    return new Studio([0, all[1], place.W, all[3]], { ...plan_, right: r }, list, sizes, say, apps.at);
   },
   end({ W, H, narrow, parts, sizes }) {
     const { all, room } = parts.end;
@@ -198,8 +200,9 @@ async function build() {
   root.style.setProperty('--high', `${innerHeight}px`);
   place = measure(stops);
   const { thick } = place.sizes;
-  const tier = good ? (touch && !calm ? TIERS.hand : TIERS.best) : TIERS.poor;
+  const tier = !good ? TIERS.poor : soft ? TIERS.still : compact ? TIERS.hand : TIERS.best;
   stage = new Stage({ ...tier, thick });
+  loose = null;
   pictures = {};
   make('name');
   make('run');
@@ -208,12 +211,14 @@ async function build() {
   building = false;
 }
 // what is not in the window yet is made while nobody waits for it
+let prefetch;
 function later() {
-  const next = NAMES.find((n) => !pictures[n]);
+  if (building || lost || document.hidden) return;
+  const next = NAMES.find((n, i) => !pictures[n] && (!compact || Math.abs(i - at) < 1.5));
   if (!next) return;
   make(next);
   dirty = true;
-  setTimeout(later, 40);
+  prefetch = setTimeout(later, 90);
 }
 function need([low, high]) {
   for (const n of NAMES) {
@@ -222,7 +227,7 @@ function need([low, high]) {
   }
 }
 function size() {
-  ratio = Math.min(devicePixelRatio || 1, 2) * (good ? fine : 0.4);
+  ratio = resolution(canvas) * (good ? fine : 0.4);
   [canvas.width, canvas.height] = [
     Math.round(canvas.clientWidth * ratio),
     Math.round(canvas.clientHeight * ratio),
@@ -296,8 +301,14 @@ function act({ what, to }) {
   } else if (!calm) pictures.studio.press(what);
 }
 function light() {
+  roll?.();
   const { studio } = pictures;
   if (!studio) return;
+  if (studio.flower) {
+    studio.spin(calm);
+    if (calm) draw();
+    return;
+  }
   if (!calm) return void studio.light();
   studio.marks?.turn(studio.marks.i, !studio.marks.late, true);
   draw();
@@ -318,18 +329,43 @@ for (const b of document.querySelectorAll('[data-do="again"]'))
     say('wind');
     scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });
   });
-apps.on(({ app }) => {
-  const i = list.indexOf(app);
+const dress = () => {
+  const button = document.querySelector('[data-do="bang"]');
+  if (button) button.textContent = apps.app && !apps.app.spell?.[0] ? 'Spin petals' : 'Light the fuse';
+};
+dress();
+let pending = 0,
+  roll = null;
+apps.onFrame(({ app }) => {
+  dress();
   const { studio } = pictures;
-  if (!studio?.marks) return null;
-  if (calm) {
-    studio.marks.turn(i, false, true);
-    if (!building) draw();
-    return null;
-  }
-  say('roll', { x: studio.plan.mark[0] });
-  // his words do not wait for the last coil, however slow the machine is
-  return Promise.race([studio.marks.turn(i, false), new Promise((done) => setTimeout(done, 600))]);
+  if (!studio?.marks || lost) return;
+  // The caption and the button are ready now. Leave a paint for
+  // them before packing the paper into an unfamiliar shape.
+  const cold = pinned === null && !studio.marks.ready(apps.at);
+  const coil = () => {
+    if (roll !== coil) return;
+    roll = null;
+    if (app !== apps.app || studio !== pictures.studio || lost) return;
+    if (loose) {
+      for (const s of loose.strips) [s.live.pose, s.live.pivot] = s.was;
+      for (const s of loose.all) s.springs.home();
+      loose = null;
+    }
+    studio.select(apps.at, calm);
+    if (!calm) say('roll', { x: studio.plan.mark[0] });
+    dirty = true;
+    if (!calm || building) return;
+    if (!soft || cold) return draw();
+    // Give the caption its own paint before casting the coils' shadows.
+    pending = requestAnimationFrame(() => {
+      if (app === apps.app && !building && !lost && dirty) draw();
+    });
+  };
+  roll = coil;
+  cancelAnimationFrame(pending);
+  if (cold) pending = requestAnimationFrame(coil);
+  else coil();
 });
 
 /* ---- the bang: the glue gives everywhere at once, and later everything rolls itself up again ---- */
@@ -482,7 +518,7 @@ if (!calm && pinned === null && scrollY < 10) {
   const { first, springs } = pictures.name;
   springs.shiver(first.x, first.y, Math.max(900, place.W * 1.5), 0.46);
 }
-if (!calm || pinned === null) setTimeout(later, 200);
+if (pinned === null) prefetch = setTimeout(later, 200);
 const studio_ = () => {
   const { studio } = pictures;
   if (!studio || studio.bang) return;
@@ -500,11 +536,12 @@ function speed(ms) {
   }
   slow = count = 0;
 }
+let raf = 0;
 let then = performance.now();
 let busy = false;
 function frame(now) {
   if (document.hidden || lost) return;
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
   if (building) return;
   const took = Math.max(0, now - then);
   then = now;
@@ -514,10 +551,10 @@ function frame(now) {
   busy = dirty;
   if (dirty) draw();
 }
-let lost = false;
 let soon;
 let shape = [innerWidth, innerHeight];
 async function again() {
+  if (lost) return;
   if (building) {
     soon = setTimeout(again, 160);
     return;
@@ -526,24 +563,42 @@ async function again() {
   shape = [innerWidth, innerHeight];
   // on a phone the bars come and go, and that changes nothing here
   if (innerWidth === w && touch && Math.abs(innerHeight - h) < 160) return;
+  clearTimeout(prefetch);
   clear();
   await build();
   rule();
   settle();
-  if (!calm) setTimeout(later, 200);
+  if (pinned === null) prefetch = setTimeout(later, 200);
 }
 addEventListener('resize', () => {
   clearTimeout(soon);
   soon = setTimeout(again, 160);
 });
 if (calm) addEventListener('scroll', settle, { passive: true });
+if (compact && pinned === null)
+  addEventListener(
+    'scroll',
+    () => {
+      clearTimeout(prefetch);
+      prefetch = setTimeout(later, 180);
+    },
+    { passive: true },
+  );
 document.addEventListener('visibilitychange', () => {
   then = performance.now();
-  if (!document.hidden && !calm) requestAnimationFrame(frame);
+  cancelAnimationFrame(raf);
+  clearTimeout(prefetch);
+  if (!document.hidden && !lost && pinned === null) {
+    if (!calm) raf = requestAnimationFrame(frame);
+    prefetch = setTimeout(later, 200);
+  }
 });
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   lost = true;
+  cancelAnimationFrame(raf);
+  clearTimeout(soon);
+  clearTimeout(prefetch);
   root.classList.remove('lit', 'js');
 });
 
@@ -586,5 +641,5 @@ window.photograph = (v, warm = 20) => {
   return sheets(...view()).reduce((n, s) => n + s.list.length, 0);
 };
 if (pinned !== null) window.photograph(pinned, +(Q.get('warm') ?? 20));
-if (!calm && pinned === null) requestAnimationFrame(frame);
+if (!calm && pinned === null) raf = requestAnimationFrame(frame);
 document.title += ' ready';

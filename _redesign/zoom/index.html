@@ -25,7 +25,7 @@ layout: null
     <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-blow>Set off the bomb</button></p>
     {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p><a href="{{ game.link }}">{{ game.when }}</a></div>{% endfor %}{% include apps-end.html %}
-      <p data-featured class="news moves" role="status"></p>{% endif %}
+      <p data-speller class="news moves" role="status"></p>{% endif %}
   </div></section>
   <section class="stop job" id="work" data-stop="2" aria-labelledby="h-w"><div class="copy">
     <h2 id="h-w" class="vh">{{ t.project }}</h2>

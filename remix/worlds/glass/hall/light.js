@@ -52,6 +52,7 @@ minFilter:T.LinearMipmapLinearFilter,
 magFilter:T.LinearFilter,
 });
 this.sh=new T.WebGLRenderTarget(1024,1024,{
+format:T.RedFormat,
 depthTexture:new T.DepthTexture(1024,1024,T.UnsignedIntType),
 });
 this.sh.depthTexture.minFilter=this.sh.depthTexture.magFilter=T.NearestFilter;

@@ -7,7 +7,7 @@ import{live}from'../live.js';
 import{strip,pinch}from'../floor/flour.js';
 import{T,rng}from'../floor/things.js';
 import{flour,slowCard}from'../stage.js';
-import{stencil}from'./pour.js';
+import{stencil,release}from'./pour.js';
 import{noises}from'../voice.js';
 
 
@@ -144,7 +144,7 @@ if(p.pic){
 flour.brush(p.geo.g,i0,i1,box,p.pic,live.U*0.98,seed);
 if(last){
 for(const s of[1,2])flour.shake(p.pic,0.5,seed+s,0.8);
-p.pic.tex.dispose();
+release(p.pic);
 p.pic=null;
 }
 }

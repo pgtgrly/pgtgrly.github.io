@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{before,after,tiles}from'/remix/parts/words.js';
+import{before,after,tiles}from'/remix/parts/speller.js';
 
 const FULL=(27/180)*Math.PI,
 ROOM=(150/180)*Math.PI;

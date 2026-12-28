@@ -9,7 +9,9 @@
 
 
 
-import{list}from'./words.js';
+
+
+import{list,speller}from'./words.js';
 import{moves}from'./changes.js';
 
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,14 +24,23 @@ return out;
 };
 
 
-async function spell(el,how,ms){
+async function spell(el,how,ms,signal){
 const nodes=texts(el).map((node)=>({node,said:node.data}));
 const all=nodes.reduce((n,t)=>n+t.said.length,0);
 const jumble='abcdefghijklmnopqrstuvwxyz0123456789';
 const from=performance.now();
+let next,resume;
+
+const reset=()=>{
+cancelAnimationFrame(next);
+resume?.();
+for(const{node,said}of nodes)node.data=said;
+el.removeAttribute('aria-hidden');
+};
+signal.addEventListener('abort',reset,{once:true});
 el.setAttribute('aria-hidden','true');
 try{
-for(;;){
+while(!signal.aborted){
 const done=Math.floor(((performance.now()-from)/ms)*all);
 if(done>=all)break;
 let at=0;
@@ -43,16 +54,16 @@ said.slice(0,have)+
 ?rest.replace(/\S/g,'\u2007')
 :rest.replace(/[^\s]/g,()=>jumble[Math.floor(Math.random()*36)]));
 }
-await new Promise(requestAnimationFrame);
+await new Promise((resolve)=>{
+resume=resolve;
+next=requestAnimationFrame(resolve);
+});
 }
 }finally{
-for(const{node,said}of nodes)node.data=said;
-el.removeAttribute('aria-hidden');
+signal.removeEventListener('abort',reset);
+if(!signal.aborted)reset();
 }
 }
-
-const play=(el,frames,ms,ease,delay=0)=>
-el.animate(frames,{duration:ms,easing:ease,delay,fill:'both'});
 
 export const apps={
 list,
@@ -71,27 +82,47 @@ on(fn){
 ears.add(fn);
 return()=>ears.delete(fn);
 },
-async go(to,d){
+onFrame(fn){
+let frame=0;
+let before;
+const stop=this.on(({app,was,d})=>{
+if(!frame)before=was;
+else cancelAnimationFrame(frame);
+frame=requestAnimationFrame(()=>{
+frame=0;
+if(app!==before)fn({app,was:before,d});
+});
+});
+return()=>{
+stop();
+if(frame)cancelAnimationFrame(frame);
+};
+},
+async go(to,d,restoring=false){
+cancelRestore?.();
 const n=list.length;
-if(n<2)return;
+if(n<2||!Number.isInteger(to))return;
 const i=((to%n)+n)%n;
 if(i===this.at)return;
 const was=this.app;
 const way=d??(i>this.at?1:-1);
 const from=this.at;
 this.at=i;
-const turn=++turns;
 for(const box of boxes)mark(box,i);
-document.documentElement.toggleAttribute('data-other-app',i>0);
-document.dispatchEvent(new CustomEvent('app-shown',{detail:this.app}));
-const ready=Promise.all([...ears].map((fn)=>fn({app:this.app,was,d:way})));
-await Promise.all(boxes.map((box)=>change(box,from,i,way,turn,ready)));
+selection(i);
+if(!restoring)document.dispatchEvent(new CustomEvent('app-shown',{detail:this.app}));
+const news={app:this.app,was,d:way};
+
+const ready=Promise.all([...ears].map(async(fn)=>fn(news))).catch(fault);
+await Promise.all(boxes.map((box)=>change(box,from,i,way,ready,restoring)));
 },
 };
 
+let cancelRestore;
 const ears=new Set();
 const boxes=[...document.querySelectorAll('.apps')];
-let turns=0;
+const turning=new WeakMap();
+const fault=(error)=>console.error('The studio could not finish the app change.',error);
 
 function mark(box,i){
 box
@@ -106,51 +137,86 @@ card.toggleAttribute('data-on',k===i);
 card.inert=k!==i;
 });
 
-async function change(box,from,to,d,turn,ready){
+
+
+async function change(box,from,to,d,ready,restoring){
 const cards=[...box.querySelectorAll('.app')];
 const[old,now]=[cards[from],cards[to]];
-for(const card of cards)card.getAnimations().forEach((a)=>a.cancel());
+if(!old||!now)return;
+const prior=turning.get(box);
+prior?.abort();
+show(cards,to);
+if(!apps.words&&(restoring||calm.matches||prior))return;
+
+const switcher=new AbortController();
+const{signal}=switcher;
+turning.set(box,switcher);
+const row=box.querySelector('.apps-row');
+const ink=now.style.opacity;
+const start=performance.now();
+
+
+const limit=apps.words?null:setTimeout(()=>switcher.abort(),460);
+const playing=[];
+const play=(card,frames,ms,easing)=>{
+const a=card.animate(frames,{duration:ms,easing,fill:'both'});
+playing.push(a);
+return a.finished.catch(()=>{});
+};
+const clean=()=>{
+clearTimeout(limit);
+old.removeAttribute('data-going');
+now.style.opacity=ink;
+row.removeAttribute('aria-busy');
+for(const a of playing)a.cancel();
+turning.delete(box);
+};
+signal.addEventListener('abort',clean,{once:true});
+row.setAttribute('aria-busy','true');
+old.setAttribute('data-going','');
+try{
 if(apps.words){
-show(cards,to);
-old.setAttribute('data-going','');
 await apps.words(old,now,d);
-old.removeAttribute('data-going');
 return;
 }
-const move=calm.matches
-?{
-leave:()=>[{opacity:1},{opacity:0}],
-arrive:()=>[{opacity:0},{opacity:1}],
-ms:160,
-after:1,
-}
-:(moves[box.dataset.apps]??moves.slide);
-show(cards,to);
-old.setAttribute('data-going','');
+const move=moves[box.dataset.apps]??moves.slide;
+const out=Math.min(145,move.out??move.ms);
+const ease=move.ease??'ease';
 now.style.opacity='0';
-const out=move.out??move.ms;
-const gone=play(old,move.leave(d),out,move.ease??'ease').finished.catch(()=>{});
-await Promise.all([ready,wait(out*move.after)]);
-if(turn!==turns){
-old.removeAttribute('data-going');
-now.style.opacity='';
-return;
-}
-now.style.opacity='';
+const gone=play(old,move.leave(d),out,ease);
+
+
+const delay=Math.min(90,move.after*out);
+await Promise.race([Promise.all([ready,wait(delay)]),wait(105)]);
+if(signal.aborted||performance.now()-start>175)return;
+now.style.opacity=ink;
 const come=move.letters
-?spell(now,move.letters,move.ms)
-:play(now,move.arrive(d),move.ms,move.ease??'ease').finished.catch(()=>{});
+?spell(now,move.letters,Math.min(360,move.ms),signal)
+:play(now,move.arrive(d),Math.min(255,move.ms),ease);
 await gone;
+if(signal.aborted)return;
 old.removeAttribute('data-going');
 await come;
-if(turn===turns)for(const card of[old,now])card.getAnimations().forEach((a)=>a.cancel());
+}catch(error){
+if(!signal.aborted)fault(error);
+}finally{
+if(!signal.aborted)switcher.abort();
+}
 }
 
+function selection(i){
+const root=document.documentElement;
+root.toggleAttribute('data-other-app',i>0);
+root.toggleAttribute('data-showing-speller',!!speller&&apps.app===speller);
+}
+if(boxes.length)selection(0);
 for(const box of boxes){
 const cards=[...box.querySelectorAll('.app')];
 if(cards.length<2)continue;
 box.classList.add('one-by-one');
-box.querySelector('.apps-row').setAttribute('aria-live','polite');
+const row=box.querySelector('.apps-row');
+row.setAttribute('aria-live','polite');
+row.setAttribute('aria-atomic','true');
 show(cards,0);
 mark(box,0);
 box.addEventListener('click',(e)=>{
@@ -159,4 +225,56 @@ if(!b)return;
 if(b.dataset.step)apps[b.dataset.step>0?'next':'prev']();
 else if(b.dataset.app)apps.go(Number(b.dataset.app));
 });
+}
+
+
+const key='remix-restarting-app';
+const here=document.documentElement.dataset.look;
+if(here&&boxes.length&&list.length>1){
+document.addEventListener('world-restarting',()=>{
+try{
+if(apps.at>0&&apps.app?.slug)
+sessionStorage.setItem(key,JSON.stringify({here,slug:apps.app.slug,time:Date.now()}));
+else sessionStorage.removeItem(key);
+}catch{
+
+}
+});
+restore();
+}
+function restore(){
+let saved;
+try{
+const raw=sessionStorage.getItem(key);
+if(!raw)return;
+sessionStorage.removeItem(key);
+saved=JSON.parse(raw);
+}catch{
+return;
+}
+if(
+saved?.here!==here||
+!(Date.now()-saved.time<120000)||
+performance.getEntriesByType?.('navigation')[0]?.type!=='reload'
+)
+return;
+const i=list.findIndex((a)=>a.slug===saved.slug);
+if(i<=0)return;
+
+
+const root=document.documentElement;
+const ready=()=>{
+if(!root.matches('.drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving'))
+return;
+if(cancelRestore)apps.go(i,1,true);
+};
+const watch=new MutationObserver(ready);
+const timer=setTimeout(()=>cancelRestore?.(),120000);
+cancelRestore=()=>{
+clearTimeout(timer);
+watch.disconnect();
+cancelRestore=null;
+};
+watch.observe(root,{attributes:true,attributeFilter:['class']});
+queueMicrotask(ready);
 }

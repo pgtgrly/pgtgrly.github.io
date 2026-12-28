@@ -90,10 +90,8 @@ t+=Math.max(0.05,d*0.9);
 }
 return{t,name:who?who.name:'',mid:who?who.mid:null};
 }
-const send=(o,i)=>
-self.postMessage({
-i,
-one:{
+const send=(o,i)=>{
+const one={
 name:o.name,
 stop:o.stop,
 move:o.move,
@@ -105,8 +103,17 @@ prt:new Uint8Array(o.prt),
 M:o.matrix(),
 mid:o.mid,
 rad:o.rad,
-},
-});
+};
+self.postMessage({i,one},[
+one.pos.buffer,
+one.nor.buffer,
+one.col.buffer,
+one.prt.buffer,
+one.idx.buffer,
+]);
+
+for(const a of[o.pos,o.col,o.prt,o.idx,o.nor,o.todo])a.length=0;
+};
 self.onmessage=({data:d})=>{
 if(d.rows){
 L=[...furnish(d.rows,d.word,d.narrow),shell()].map(measure);

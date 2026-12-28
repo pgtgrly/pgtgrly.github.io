@@ -4,7 +4,7 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{PAINT,T11,TYPES}from'./pieces.js';
-import{LAST,leaves,now,phone}from'./now.js';
+import{LAST,leaves,now}from'./now.js';
 import{N,box,sets}from'./set.js';
 import{V,cam,scene}from'./room.js';
 import{viewOf}from'./view.js';
@@ -127,23 +127,40 @@ new T.Color(PAINT[c])
 );
 return tints.get(k);
 };
-function pageArt(i){
+
+
+function pageArt(i,old){
 const e=leaves[i],
-R=Math.min(2,Math.max(1.5,devicePixelRatio))*(phone?0.9:1),
-w=Math.round(e.w*R),
-h=Math.round(e.h*R),
-S=sets[i],
-ink=document.createElement('canvas'),
-x=ink.getContext('2d');
-ink.width=w;
-ink.height=h;
-ink.className='art';
-ink.setAttribute('aria-hidden','true');
-x.scale(R,R);
+S=sets[i];
 const W1=e.w,
 H1=e.h;
 let low=0;
 for(const c of e.children)if(c.className!=='art')low=Math.max(low,c.offsetTop+c.offsetHeight);
+const bh=now.tall?56:62,
+Y=H1-16-bh;
+const printed=Y>low+8;
+const R=printed
+?Math.min(2,Math.max(1.35,devicePixelRatio),Math.sqrt(950000/(W1*H1)))
+:Math.min(128/W1,174/H1);
+const w=Math.max(1,Math.round(W1*R)),
+h=Math.max(1,Math.round(H1*R));
+const previous=old?.userData.print;
+if(
+previous?.w===w&&
+previous.h===h&&
+previous.low===low&&
+previous.tall===now.tall&&
+(!printed||previous.build===S)
+)
+return old;
+const ink=e.querySelector('.art')??document.createElement('canvas'),
+x=ink.getContext('2d');
+ink.width=printed?w:1;
+ink.height=printed?h:1;
+ink.className='art';
+ink.setAttribute('aria-hidden','true');
+x.scale(R,R);
+if(printed){
 const tally=new Map();
 for(let b=0;b<N;b++)
 if(!S.spare[b]&&box.T[b]!==T11){
@@ -152,11 +169,9 @@ tally.set(k,(tally.get(k)||0)+1);
 }
 const X=W1*0.055,
 bw=W1*0.89,
-bh=now.tall?56:62,
-Y=H1-16-bh,
 n=Math.floor(bw/72),
 L=[...tally].sort((a,b)=>b[1]-a[1]).slice(0,n);
-if(Y>low+8){
+
 x.fillStyle='rgba(255,255,255,.6)';
 x.strokeStyle='#3f6478';
 x.lineWidth=1.5;
@@ -259,12 +274,14 @@ x.fill();
 });
 }
 }
-e.querySelector('.art')?.remove();
-e.prepend(ink);
-const c=document.createElement('canvas'),
-y=c.getContext('2d');
+if(!ink.parentElement)e.prepend(ink);
+const c=old?.image??document.createElement('canvas'),
+y=c.getContext('2d',{alpha:false});
+if(c.width!==w||c.height!==h){
+old?.dispose();
 c.width=w;
 c.height=h;
+}
 y.fillStyle=BLUEP[i-1];
 y.fillRect(0,0,w,h);
 const g=y.createLinearGradient(0,0,w,0);
@@ -276,29 +293,31 @@ y.fillStyle=g;
 y.fillRect(0,0,w,h);
 y.fillStyle=['','#0c5bc4','#2f9c44','#cf1f14','#ff6a1c','#0c5bc4'][i];
 y.fillRect(0,h-6*R,w,6*R);
-y.drawImage(ink,0,0);
-const t=new T.CanvasTexture(c);
+if(printed)y.drawImage(ink,0,0);
+const t=old??new T.CanvasTexture(c);
 t.colorSpace=T.SRGBColorSpace;
-t.anisotropy=8;
+t.anisotropy=4;
+t.userData.print={w,h,low,tall:now.tall,build:printed?S:null};
+t.needsUpdate=true;
 return t;
 }
 export function pages(){
-for(const p of paper){
-scene.remove(p);
-p.material.map.dispose();
-p.material.dispose();
-p.geometry.dispose();
-}
-paper.length=0;
 for(let i=1;i<=LAST;i++){
-const m=new T.Mesh(
+const m=paper[i-1],
+map=pageArt(i,m?.material.map);
+if(m){
+m.build=sets[i];
+continue;
+}
+const leaf=new T.Mesh(
 sheetGeo(),
-new T.MeshStandardMaterial({map:pageArt(i),roughness:0.42,side:T.DoubleSide}),
+new T.MeshStandardMaterial({map,roughness:0.42,side:T.DoubleSide}),
 );
-m.receiveShadow=m.castShadow=true;
-m.frustumCulled=false;
-paper.push(m);
-scene.add(m);
+leaf.receiveShadow=leaf.castShadow=true;
+leaf.frustumCulled=false;
+leaf.build=sets[i];
+paper.push(leaf);
+scene.add(leaf);
 }
 }
 
@@ -339,6 +358,10 @@ const i=n+1,
 t=i===LAST?0:turned(i,u);
 m.visible=off<0.999&&t<1&&i<=Math.ceil(u+0.05)+1;
 if(!m.visible)return;
+if(m.build!==sets[i]){
+pageArt(i,m.material.map);
+m.build=sets[i];
+}
 const pos=m.geometry.attributes.position,
 nor=m.geometry.attributes.normal,
 S=24,

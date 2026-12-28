@@ -11,6 +11,7 @@ look: {"name": "mainframe", "first_ink": "#fff", "title": "A 1990s film computer
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/mainframe/mainframe.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/worlds/mainframe/gpu.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
@@ -30,15 +31,17 @@ look: {"name": "mainframe", "first_ink": "#fff", "title": "A 1990s film computer
 <link rel="modulepreload" href="/remix/worlds/mainframe/roof.js">
 <link rel="modulepreload" href="/remix/worlds/mainframe/build.js">
 <link rel="modulepreload" href="/remix/worlds/mainframe/wall.js">
-<link rel="modulepreload" href="/remix/worlds/mainframe/corner.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/worlds/mainframe/corner.js">
 <link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/worlds/mainframe/pin.js">
 <link rel="modulepreload" href="/remix/worlds/mainframe/hands.js">
 <link rel="modulepreload" href="/remix/worlds/mainframe/room.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/mainframe/tune.js">
@@ -87,7 +90,7 @@ look: {"name": "mainframe", "first_ink": "#fff", "title": "A 1990s film computer
       <p>{{ t.studio.about }} {{ cast_line }}</p>
       <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      {% if game_later %}<button class="fire" type="button" data-featured>Light the fuse</button>{% endif %}{% endif %}
+      <button class="fire" type="button">{% if game_later %}Light the fuse{% else %}Pulse the sign{% endif %}</button>{% endif %}
     </div>
   </section>
 </main>

@@ -76,7 +76,9 @@ export const page = {
       el.was = css;
       el.style.transform = `translate3d(${Math.round(clamp(x, -innerWidth * 1.4, innerWidth * 1.4))}px, 0, 0)`;
       el.style.opacity = far ? 0 : seen;
-      el.style.pointerEvents = far || seen < 0.5 ? 'none' : '';
+      const away = far || seen < 0.5;
+      el.style.pointerEvents = away ? 'none' : '';
+      el.toggleAttribute('data-away', away);
     }
   },
   // film: whoever wants to know about the hand. act: the scene at stop k

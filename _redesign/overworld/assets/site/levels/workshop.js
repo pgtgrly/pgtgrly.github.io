@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third level: the studio's workshop. Fetch steps on the switches, the tiles come up, and the round one does the rest its own way.
-// All that belongs to the featured app. While another one is shown it rests, and a board comes down with that app's picture.
+// All that belongs to the word game. While another one is shown it rests, and a board comes down with that app's picture.
 import { Px, ramp, hex, rng, clamp, sprite } from '../px/px.js';
 import { land, EARTH, CREAM } from '../px/land.js';
 import { rows, stops } from '../px/sky.js';
@@ -10,7 +10,7 @@ import { boss } from '../px/boss.js';
 import { nap, zed } from '../px/mini.js';
 import * as T from '../px/things.js';
 import { SIZE, picture, squash, drawBoard } from '../px/board.js';
-import { tiles as words, guest } from '../words.js';
+import { speller, tiles as words, guest } from '../speller.js';
 
 const BRICK = ramp('341434 6c2c48 a04850 d07858 f8b070'),
   RUST = ramp('4c1838 8c3040 d06438 f09848 ffc868 ffe898'),
@@ -252,7 +252,7 @@ export function make(w, h) {
   const bx = wide ? Math.round((x0 + x1) / 2) : w - 9 - SIZE / 2;
   S.board = { x: Math.round(bx - SIZE / 2), y: -SIZE - 60, v: 0, t: 9, now: null, was: null };
   S.hangs = floor - SIZE - (wide ? 27 : 30); // high enough for Fetch to stand under it
-  S.rest = false; // true while another app than the featured one is shown
+  S.rest = false; // true while a different app is shown
   S.low = 0; // how far the wall has gone down into the floor, 0 to 1
   S.turn = 9; // seconds since the letters began to turn over
   S.under = Math.min(x1 - s / 2, bx);
@@ -302,28 +302,43 @@ export function finish(S, dog) {
     dog.place(S.route[1][0], S.under);
     return;
   }
-  light(S, true);
-  dog.place('tile' + Math.floor(S.tiles.length / 2), S.tiles[Math.floor(S.tiles.length / 2)].x + S.size / 2);
+  pictureBridge(S, dog, S.done);
 }
-// the visitor lights the fuse: the wall is mended first if it is already down
-export function light(S, now = false) {
+// In a still picture the visitor sees each step of the workshop. The
+// short bridge ends just before the wall. A tap completes the crossing.
+function pictureBridge(S, dog, complete = false) {
+  S.done = S.gone = complete;
+  S.bang = complete ? 9 : -1;
+  S.bits.length = 0;
+  S.boss = { x: Math.max(17, S.x0 - 23), turn: 0, on: !complete };
+  for (const q of S.tiles) {
+    q.in = complete || !q.late;
+    q.out = false;
+    q.y = q.v = 0;
+  }
+  for (const q of S.pads) q.down = 1;
+  const i = Math.floor(((complete ? S.tiles.length : S.need) - 1) * 0.5);
+  dog?.place('tile' + i, S.tiles[i].x + S.size * 0.5);
+}
+export function tug(S, still) {
+  const b = S.board;
+  if (still) b.y = b.y === S.hangs ? S.hangs - 10 : S.hangs;
+  else {
+    b.v = -235;
+    b.was = b.now;
+    b.t = 0;
+  }
+  S.calls = 3.5;
+  S.says?.('chain', { pan: 0 });
+}
+export function light(S, now = false, dog) {
   if (S.rest) return;
+  if (now) return pictureBridge(S, dog, !S.done);
   S.tiles.forEach((q, i) => {
     if (!q.late) {
       if (!q.in) raise(S, i);
-      if (now) q.y = 0;
     } else q.in = false;
   });
-  if (now) {
-    S.gone = true;
-    S.bang = 9;
-    S.bits = [];
-    for (const q of S.tiles) {
-      q.in = true;
-      q.y = 0;
-    }
-    return;
-  }
   S.gone = false;
   S.bang = -1;
   S.bits = [];
@@ -403,11 +418,11 @@ function burst(S) {
       q.v = 0;
     }
 }
-export function press(S, x, y) {
+export function press(S, x, y, dog, still) {
   const [a, b] = S.screen,
     c = S.board;
   if (S.rest && x > c.x && x < c.x + SIZE && y > c.y && y < c.y + SIZE) {
-    S.next?.();
+    if (!S.next?.()) tug(S, still);
     return 'next';
   }
   if (x > a - 4 && x < a + 80 && y > b - 4 && y < b + 62) {
@@ -416,7 +431,7 @@ export function press(S, x, y) {
     return 'hello';
   }
   if (!S.rest && x > S.x0 - 60 && y < S.floor + 30 && y > S.floor - 50 && x < S.x1 + 60) {
-    light(S);
+    light(S, still, dog);
     S.says?.('fuse');
     return 'fuse';
   }
@@ -427,17 +442,19 @@ export function press(S, x, y) {
 export function show(S, { app, i, now = false, dog }) {
   const B = S.board,
     was = S.rest;
-  S.rest = i > 0;
+  S.rest = app !== speller || !words.length;
   if (S.rest) {
-    const pic = picture(app, i - 1);
+    const pic = picture(app, Math.max(0, i - 1));
     B.was = was && !now ? B.now : null;
     B.now = pic;
+    B.motion = app.motion;
     B.t = 0;
+    if (!was) B.v = 480;
     S.says?.(was ? 'flip' : 'chain', { pan: 0 });
-    if (was) S.says?.('flip', { pan: 0 });
   }
   if (was !== S.rest) {
     S.turn = 0;
+    S.bits.length = 0;
     S.boss = { x: -30, turn: 0, on: false };
     for (const [k, q] of S.tiles.entries()) {
       if (S.rest) {
@@ -482,9 +499,9 @@ function swing(S, dt) {
   const B = S.board;
   B.t += dt;
   S.turn += dt;
-  S.low = clamp(S.low + (S.rest ? 1.6 : -1.6) * dt);
+  S.low = clamp(S.low + (S.rest ? 4.9 : -4.2) * dt);
   if (S.rest) {
-    B.v += 520 * dt;
+    B.v += 1660 * dt;
     B.y += B.v * dt;
     if (B.y > S.hangs) {
       if (B.v > 90) {
@@ -492,16 +509,16 @@ function swing(S, dt) {
         S.shake = Math.max(S.shake, 0.12);
       }
       B.y = S.hangs;
-      B.v = B.v > 40 ? B.v * -0.28 : 0;
+      B.v = B.v > 120 ? Math.max(-128, B.v * -0.18) : 0;
     }
   } else {
     B.v = 0;
-    B.y = Math.max(-SIZE - 60, B.y - 230 * dt);
+    B.y = Math.max(-SIZE - 60, B.y - 880 * dt);
   }
 }
 // a tile in the way over: its letter, or the plain side while the board has the word
 function face(p, S, q) {
-  const k = clamp((S.turn - q.i * 0.07) / 0.3),
+  const k = clamp((S.turn - q.i * 0.021) / 0.17),
     back = k < 0.5 !== S.rest,
     y = S.floor + 1 + Math.round(q.y);
   if (k >= 1) p.blit(back ? S.plank : q.pic, q.x, y);
@@ -626,7 +643,7 @@ export function draw(p, S, t, dog) {
       );
   }
   S.floor -= gone;
-  drawBoard(p, S.board);
+  drawBoard(p, S.board, t);
   for (const q of S.tiles) if (q.in) face(p, S, q);
   for (const [pic, x, y] of S.ground) p.blit(pic, x, y);
   S.pads.forEach((q, i) => {

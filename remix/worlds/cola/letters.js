@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{GLYPH}from'/remix/parts/kit/strokes.js';
 const A=(cx,cy,rx,ry,a,b,n=26)=>
 Array.from({length:n+1},(_,i)=>{
 const g=((a+((b-a)*i)/n)*Math.PI)/180;
@@ -76,7 +77,12 @@ O:[0.8,[...A(0.4,0.5,0.4,0.5,0,360,44)]],
 });
 G.G[1]=[...A(0.4,0.5,0.4,0.5,44,330,44),[0.755,0.545],[0.46,0.545]];
 
+for(const[key,[w,paths]]of Object.entries(GLYPH)){
+if(!G[key])G[key]=[w,...paths.map((path)=>path.map(([x,y])=>[x,1-y]))];
+}
+
 export function lay(lines,wide,gap,w,talls,leads){
+w=Math.min(w,wide/(2.8*Math.max(...lines.map((s)=>s.length))));
 const segs=[],
 boxes=[];
 let y=0;

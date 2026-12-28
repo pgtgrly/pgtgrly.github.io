@@ -3,6 +3,8 @@
 import{write}from'/remix/parts/kit/strokes.js';
 import{draw}from'/remix/parts/kit/mascot-flat.js';
 import{picture}from'./gl.js';
+import{draw as stamp}from'/remix/parts/marks.js';
+import{game}from'/remix/parts/speller.js';
 const sheet=(w,h,f)=>{
 const c=document.createElement('canvas');
 c.width=Math.max(4,Math.round(w));
@@ -73,6 +75,10 @@ x.arc(28.5,36,12.3,Math.PI*1.02,Math.PI*1.36);
 x.stroke();
 x.fillStyle=hot(1);
 x.fill(new Path2D(SPARK));
+if(game){
+x.fillStyle=cold(0.87);
+stamp(x,game,28,36.7,23);
+}
 });
 export const letter=(c,warm)=>(w,h)=>
 sheet(w,h,(x)=>{
@@ -289,7 +295,20 @@ x.bezierCurveTo(6,43,2,39,1.6,31);
 x.bezierCurveTo(1.4,21,7,12,10,1);
 x.fill();
 });
-export const load=(c)=>picture(c,{flat:true});
+export const load=(c)=>{
+const t=picture(c,{flat:true});
+c.width=c.height=1;
+return t;
+};
+
+export const sign=(app)=>
+sheet(320,320,(x)=>{
+const ice=app.motion==='pour'||app.motion==='orbit';
+x.fillStyle=(ice?hot:cold)(0.85);
+stamp(x,app,157,167,319);
+x.fillStyle=(ice?cold:hot)(1);
+stamp(x,app,160,155,302);
+});
 export function grain(){
 const c=document.createElement('canvas');
 c.width=c.height=256;
@@ -301,5 +320,7 @@ d.data[i]=d.data[i+1]=d.data[i+2]=v;
 d.data[i+3]=255;
 }
 x.putImageData(d,0,0);
-return picture(c,{wrap:'REPEAT',mip:false,flat:true});
+const t=picture(c,{wrap:'REPEAT',mip:false,flat:true,mono:true});
+c.width=c.height=1;
+return t;
 }

@@ -9,6 +9,7 @@ look: {"name": "asleep", "first_ink": "#fff", "title": "Asleep", "says": "The pa
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/asleep/main.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -33,7 +34,7 @@ look: {"name": "asleep", "first_ink": "#fff", "title": "Asleep", "says": "The pa
     {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p data-featured class="moves"><button type="button" data-light>Light the fuse</button></p>{% endif %}
+      <p class="moves"><button type="button" data-light>Light the fuse</button></p>{% endif %}
   </div></section>
   <section class="stop talks" id="talks" aria-labelledby="h-t"><div class="text">
     <h2 id="h-t">Talks</h2>

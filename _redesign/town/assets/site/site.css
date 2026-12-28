@@ -822,3 +822,27 @@ html[data-starting] .front > header {
   }
 }
 /* end */
+.tin canvas.mark:not([hidden]) + img.mark,
+.tin canvas[hidden] {
+  display: none;
+}
+/* When a card is put away, its arrows must let taps through as well. */
+.lit .board:is(.far, .gone) :is(.apps-nav, .apps-nav button) {
+  pointer-events: none;
+}
+/* On plain paper each title still carries its own picture. */
+.app h3 .transfer {
+  display: none;
+}
+html:not(.js) .app h3:has(.transfer) {
+  display: flex;
+  gap: 0.38em;
+  align-items: center;
+}
+html:not(.js) .app h3 .transfer {
+  display: block;
+  flex: none;
+  width: 1.8em;
+  height: 1.8em;
+  transform: rotate(-4deg);
+}

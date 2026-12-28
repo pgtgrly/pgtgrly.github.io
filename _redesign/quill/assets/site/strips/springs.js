@@ -162,7 +162,7 @@ export class Springs {
     this.coils.send();
   }
   #show(i) {
-    const gone = this.list[i].spare && this.wind[i] < 0.06;
+    const gone = this.list[i].hidden || (this.list[i].spare && this.wind[i] < 0.06);
     this.coils.set(
       i,
       gone ? -1 : this.wind[i],

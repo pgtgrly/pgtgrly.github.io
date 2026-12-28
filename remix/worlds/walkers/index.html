@@ -9,6 +9,7 @@ look: {"name": "walkers", "first_ink": "#000", "title": "Walkers", "says": "Jell
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/walkers/main.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -33,8 +34,8 @@ look: {"name": "walkers", "first_ink": "#000", "title": "Walkers", "says": "Jell
     <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
     {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
-      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p data-featured class="moves"><button type="button" data-light>Light it</button></p>{% endif %}
+      <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
+      <p class="moves"><button type="button" data-light>{% if game %}Light it{% else %}Bounce it{% endif %}</button></p>
   </div></section>
   <section class="stop work" id="work" aria-labelledby="h-w"><div class="text">
     <h2 id="h-w">{{ t.job }}</h2>

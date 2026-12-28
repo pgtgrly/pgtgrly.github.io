@@ -67,7 +67,7 @@ if(state.over>=1)bang();
 S.can.scale.lerp(ONE,1-Math.exp(-dt*8));
 S.crack.scale.copy(S.can.scale);
 if(!state.still)S.star.rotation.y-=dt*0.25;
-if(!state.still&&Math.random()<dt*1.6&&Math.abs(state.u-2)<0.4){
+if(!state.still&&!S.radio&&Math.random()<dt*1.6&&Math.abs(state.u-2)<0.4){
 const s=S.star.position;
 S.spark(s.x,s.y+1,s.z,2,26);
 }
@@ -81,7 +81,8 @@ lv[i]+=(q-lv[i])*(1-Math.exp(-dt*14));
 strange(dt);
 move(dt);
 for(const o of S.crew)drawCrew(o,dt);
-tiles(dt);
+if(S.radio)S.signal.tick(dt,state);
+else tiles(dt);
 if(state.list.length){
 for(const n of state.list)B.route(n);
 state.wires=true;

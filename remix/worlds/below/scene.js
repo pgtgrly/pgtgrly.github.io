@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import words,{list as games,tiles}from'/remix/parts/words.js';
+import words,{list as games,spelling}from'/remix/parts/words.js';
 import{apps}from'/remix/parts/apps.js';
 import{loaded}from'/remix/parts/faces.js';
 import{Glass}from'./glass.js';
@@ -15,18 +15,18 @@ import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
 
 const TALL=0.8;
-const FOLLOW=7.5;
+const FOLLOW=13;
 const SWAY={wide:[0.62,0.34],tall:[0.34,0.2]};
 const IDLE=0.12;
-const PAGES={tall:2048,wide:3072,dense:4096};
+const PAGES={tall:1536,wide:2048,dense:2560};
 const DENSE=1500;
 const LAMP=[1,0.6,0.24];
 const HIS_LAMP=3.3;
 const HOLE=1.7;
 const HOLD=[0.72,0.6];
 const STEADY={wide:[3.2,1.6],tall:[2.4,1.75]};
-const PEEK=[0.3,2.2];
-const REFOCUS=3.4;
+const PEEK=[0.19,1.2];
+const REFOCUS=9;
 const ROOM=[
 [0.45,1.45],
 [0.55,0.9],
@@ -60,7 +60,7 @@ Object.assign(this,{
 time:0,
 y:0,
 pin:pinned,
-scale:1,
+scale:glass.soft&&pinned===null&&!still()?0.8:1,
 sharp:FOCUS,
 peek:[0,0],
 lean:[0,0],
@@ -74,6 +74,7 @@ this.build();
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 this.restoring=true;
+this.pages.close();
 });
 canvas.addEventListener('webglcontextrestored',async(e)=>{
 e.preventDefault();
@@ -81,6 +82,7 @@ await this.glass.start();
 this.restoring=false;
 this.wide=0;
 this.build();
+wake();
 });
 }
 
@@ -110,9 +112,9 @@ const top=HIGH/2-exits/this.unit;
 const facts={
 words,
 size,
-tiles,
 sizes:(what,i)=>m[what]?.[i]??[1,1],
-apps:games.map((a,i)=>({...a,word:i?'':tiles.map((t)=>t.letter).join('')})),
+apps:games.map((a)=>({...a,word:spelling(a).after})),
+selected:apps.at,
 };
 this.town=new Town(
 names,
@@ -124,14 +126,22 @@ this.signs.hang(places,stops,this);
 this.rings();
 run.style.height=`${Math.round((timeline.long+1)*high)}px`;
 const workshop=places[names.indexOf('studio')];
+const hot=this.bang?.hot;
 this.bang=new Bang(workshop,places.at(-1));
+this.bang.select(apps.at,hot);
 this.shops=places[names.indexOf('apps')]??null;
 this.exchange=places[names.indexOf('job')];
 this.steps=items.filter((it)=>it.step!==undefined).map((it)=>({it,y:it.y,t:9}));
 this.pages?.close();
 this.pages=new Pages(
 this.glass,
-PAGES[this.tall?'tall':high*this.dpr>DENSE?'dense':'wide'],
+PAGES[
+this.tall||navigator.deviceMemory<=4
+?'tall'
+:!this.glass.soft&&high*this.dpr>DENSE
+?'dense'
+:'wide'
+],
 );
 this.stack=new Stack(this.glass,this.pages,mood,items,lamps);
 this.first=null;
@@ -143,9 +153,12 @@ this.pages.keepSmall(this.town.crew(),this.town.things(this.bang.puffs),this.uni
 return true;
 }
 dots(){
-this.dpr=Math.min(devicePixelRatio||1,2);
-canvas.width=Math.round(this.wide*this.dpr*this.scale);
-canvas.height=Math.round(this.high*this.dpr*this.scale);
+const maxPixels=this.glass.soft?620000:this.tall?1500000:2470000;
+this.dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(maxPixels/(this.wide*this.high)));
+const width=Math.max(1,Math.round(this.wide*this.dpr*this.scale)),
+height=Math.max(1,Math.round(this.high*this.dpr*this.scale));
+if(canvas.width!==width)canvas.width=width;
+if(canvas.height!==height)canvas.height=height;
 }
 rings(){
 this.bells=this.town.items
@@ -263,16 +276,12 @@ refocus(dt,calmly){
 let[sharp,x,y]=[FOCUS,0,0];
 const n=this.shops?.n;
 const near=this.shops?clamp(1-Math.abs(this.spot.way-n)*3):0;
-if(near){
-const win=this.shops.windows[Math.min(apps.at,this.shops.windows.length-1)];
+this.shops?.row.step(calmly?1:dt);
+if(near&&this.shops.windows.length){
+const win=this.shops.windows[apps.at]??this.shops.windows[0];
 const[ex,ey,ez]=this.town.timeline.eye({i:n,f:0,t:0});
-sharp=mix(FOCUS,apps.at?win.z-ez:FOCUS+0.4,near);
-if(apps.at)[x,y]=[win.x-ex,win.y-ey].map((v)=>clamp(v*PEEK[0],-PEEK[1],PEEK[1])*near);
-this.shops.windows.forEach((w)=>{
-w.light.base??=w.light.much;
-const to=w.light.base*(w===win?1.5:0.5);
-w.light.much=calmly?to:mix(w.light.much,to,1-Math.exp(-dt*REFOCUS));
-});
+sharp=mix(FOCUS,win.z-ez,near);
+[x,y]=[win.x-ex,win.y-ey].map((v)=>clamp(v*PEEK[0],-PEEK[1],PEEK[1])*near);
 }
 const e=calmly||this.pin!==null?1:1-Math.exp(-dt*REFOCUS);
 this.sharp=mix(this.sharp,sharp,e);
@@ -350,10 +359,17 @@ if(s)s.t=0;
 this.sound('key',s?.it.x,{note});
 }
 explode(){
-if(!this.bang.go())return;
+if(!this.bang.go(still()))return;
+wake();
+if(!this.bang.letters){
+this.sound('lamp',this.bang.place.bomb.x);
+this.town.walkers.fetch.do('wag',this.time,1.5);
+return;
+}
 const{bomb}=this.bang.place;
 this.sound('bang',bomb.x);
 const{botch,fetch}=this.town.walkers;
+if(still())return;
 botch.do('duck',this.time,1.3);
 fetch.do('duck',this.time,1.1);
 setTimeout(()=>{
@@ -395,7 +411,10 @@ world.run(Math.max(1,warm));
 return`${world.stack.seen} things`;
 };
 
-apps.on(({d})=>{
+apps.onFrame(({d})=>{
+world.shops?.row.turn(apps.at,d,still());
+world.bang.select(apps.at);
+wake();
 const{walkers}=world.town;
 world.sound('focus',world.eye[0]+d*3,{pitch:d>0?1:0.84});
 walkers.fetch.do('wag',world.time,1.2);
@@ -426,8 +445,19 @@ let begun=null;
 let stepped=0;
 let slow=0;
 let resized=0;
+let pending=0;
+function ask(){
+if(!pending&&!document.hidden&&!world.restoring&&pinned===null)
+pending=requestAnimationFrame(loop);
+}
+function wake(){
+if(pinned!==null)return;
+world.was=null;
+world.pages.rest=0;
+ask();
+}
 function loop(now){
-requestAnimationFrame(loop);
+pending=0;
 if(document.hidden||world.restoring)return(last=now);
 const gap=Math.max(0,now-last);
 last=now;
@@ -444,12 +474,13 @@ slow=0;
 world.dots();
 }
 }
-if(world.pages.waits(gap))return;
+if(world.pages.waits(gap))return ask();
 if(still()&&world.pages.idle&&!world.busy())return;
 const real=Math.max(0,now-stepped)/1000||0.016;
 stepped=now;
 world.step(Math.min(0.05,real),Math.min(0.5,real));
 world.draw();
+ask();
 }
 if(pinned!==null){
 console.log(await window.photograph(pinned,Number(query.get('warm')??2)));
@@ -457,15 +488,25 @@ root.classList.add('lit');
 document.title+=' ready';
 }else{
 world.run(1);
-requestAnimationFrame((t)=>{
-last=begun=stepped=t;
-requestAnimationFrame(loop);
+last=begun=stepped=performance.now();
+ask();
+addEventListener('scroll',wake,{passive:true});
+addEventListener('click',wake);
+calm.addEventListener('change',wake);
+document.addEventListener('visibilitychange',()=>{
+cancelAnimationFrame(pending);
+pending=0;
+if(!document.hidden){
+last=stepped=performance.now();
+wake();
+}
 });
 }
 addEventListener('resize',()=>{
 clearTimeout(resized);
 resized=setTimeout(()=>{
 if(!world.build())return;
+wake();
 if(world.pin!==null)world.painted().then(()=>world.run(1));
 },160);
 });

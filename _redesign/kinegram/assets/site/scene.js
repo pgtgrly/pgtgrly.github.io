@@ -1,13 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole table: what is on it, one step of time, and one picture of it. Nothing on the page flickers: the light stays the same, and a
 // disc is simply seen anew only when its strobe flashes.
+import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { mesh } from './kit/geo.js';
 import { clamp, mix, smooth, TAU } from './kit/shape.js';
 import { Sound } from './sound/sound.js';
 import { DISCS } from './discs/index.js';
-import { $, calm, canvas, phone, pin, query, root, still } from './page.js';
+import { $, calm, canvas, phone, pin, root, still } from './page.js';
 import { Change } from './change.js';
 
 import { Disc } from './disc.js';
@@ -78,6 +79,23 @@ export class Scene {
     for (const b of document.querySelectorAll('[data-moment]'))
       b.addEventListener('click', () => this.#holdAt(apps, b));
     $('[data-off]')?.addEventListener('click', () => this.throwOff(apps));
+    const coins = (toss) => {
+      if (!apps || !this.change) return;
+      if (toss && this.live) {
+        apps.hold = null;
+        return this.jump(apps);
+      }
+      const steps = toss ? 3 : 1;
+      apps.hold = apps.ang - steps * apps.step;
+      this.sound.play(toss ? 'coins' : 'switch');
+      if (!this.live) {
+        apps.show((apps.ang = apps.hold));
+        apps.pose(null);
+        this.#print();
+      }
+    };
+    $('[data-toss]')?.addEventListener('click', () => coins(true));
+    $('[data-turn]')?.addEventListener('click', () => coins(false));
     $('[data-jump]')?.addEventListener('click', () => this.jump(this.disc('studio')));
   }
   // press once to stop the disc at a moment, and again to let it go
@@ -89,15 +107,24 @@ export class Scene {
     if (this.live || same) return;
     disc.ang = disc.hold;
     disc.show(disc.ang);
-    this.redraw();
+    disc.pose(null);
+    this.#print();
+  }
+  #print() {
+    this.fresh = true;
+    if (!this.live && !this.queued)
+      this.queued = requestAnimationFrame(() => {
+        this.queued = 0;
+        this.redraw();
+      });
   }
   jump(disc) {
-    this.wake();
-    if (disc?.jump()) this.sound.play(disc.def.voice, { gain: 0.8 });
+    this.#print();
+    if (this.live ? disc?.jump() : disc?.pose('jump')) this.sound.play(disc.def.voice, { gain: 0.8 });
   }
   throwOff(disc) {
-    this.wake();
-    if (disc.throwOff()) this.sound.play('bang');
+    this.#print();
+    if (this.live ? disc.throwOff() : disc.pose('burst')) this.sound.play('bang');
   }
   // the end of the page shows every disc at once
   get all() {
@@ -241,13 +268,27 @@ export class Scene {
     this.fit();
     addEventListener('resize', () => this.fit());
     document.fonts?.ready.then(() => this.fit());
-    if (still)
-      addEventListener('scroll', () => requestAnimationFrame(() => this.redraw()), { passive: true });
+    if (still) {
+      let queued = 0;
+      addEventListener(
+        'scroll',
+        () => {
+          if (!queued)
+            queued = requestAnimationFrame(() => {
+              queued = 0;
+              this.redraw();
+            });
+        },
+        { passive: true },
+      );
+    }
     this.u = this.stops.where();
     if (pin != null) return this.#make([...this.discs]);
     const first = this.discs[Math.round(this.u) % this.discs.length],
       rest = this.discs.filter((d) => d !== first);
-    await this.#make([first]);
+    // The front disc is prepared by the sculptor. In the gaps,
+    // fit the outer ring of the apps disc so its stops work at once.
+    await Promise.all([this.#make([first]), this.change?.disc.early()]);
     this.#greet();
     await Promise.all(BENCHES.map(() => this.#make(rest)));
   }
@@ -279,16 +320,12 @@ export class Scene {
     const frame = (now) => {
       const took = Math.max(0, now - last) / 1000;
       last = now;
-      if (!document.hidden) this.pace.saw(took, this.tick(Math.min(took, 0.05)));
-      requestAnimationFrame(frame);
+      this.pace.saw(took, this.tick(Math.min(took, 0.05)));
     };
-    requestAnimationFrame(frame);
-  }
-  // somebody who asked for less motion can still set a disc going
-  wake() {
-    this.fresh = true;
-    if (this.live || pin != null || query.has('still')) return;
-    this.live = true;
-    this.#run();
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   }
 }

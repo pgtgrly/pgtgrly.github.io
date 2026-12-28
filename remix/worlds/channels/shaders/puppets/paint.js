@@ -149,7 +149,7 @@ vec3 paint(vec3 p,inout vec3 N,out float nap,out float shine,out vec3 glow) {
     vec2 u=(p.xy-uTile.xy)/uTile.zw*.5+.5;
     a=IVORY*.8;
     if(N.z>.5) {
-      vec2 v=vec2(u.x,1.-u.y);
+      vec2 v=vec2(u.x,1.-u.y*.2);
       a=pow((wasOther?texture(tM,v):texture(tN,v)).rgb,vec3(2.2));
     }
     nap=.05;
@@ -166,7 +166,17 @@ vec3 paint(vec3 p,inout vec3 N,out float nap,out float shine,out vec3 glow) {
     nap=.1;
     shine=.05;
   } else if(g==SIGN) {
-    a=N.z>.5?mark((p.xy-uSg.xy)/uSg.z):IVORY*.6;
+    vec2 q=(p.xy-uSg.xy)/uSg.z;
+    if(N.z<=.5)a=IVORY*.6;
+    else if(other) {
+      // A little flywheel on the painted plywood. The brush strokes turn
+      // under the fixed studio light, with a moving glint on the gilt trim.
+      q=rot(uSwivel)*q;
+      vec2 uv=(q*vec2(.5,-.5)+.5)*vec2(1.,.8);
+      a=pow((wasOther?texture(tM,uv):texture(tN,uv)).rgb,vec3(2.2));
+      float h=sin(uSwivel*4.+q.x*2.8+q.y*.64);
+      glow+=a*(.13+.38*pow(max(h,0.),9.)*smoothstep(.68,.98,length(q)));
+    } else a=mark(q);
     nap=.08;
     shine=.18;
   } else if(g==ROPE) {

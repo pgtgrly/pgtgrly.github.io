@@ -45,10 +45,12 @@ look: {"name": "murmur", "first_ink": "#000", "title": "Starlings", "says": "Sta
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/worlds/murmur/flock/bomb.js">
 <link rel="modulepreload" href="/remix/worlds/murmur/studio/letters.js">
 <link rel="modulepreload" href="/remix/worlds/murmur/studio/tiles.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/murmur/tune.js">
@@ -81,8 +83,8 @@ look: {"name": "murmur", "first_ink": "#000", "title": "Starlings", "says": "Sta
       <h2 id="h-s">{{ t.studio.name }}</h2>
       <p class="lede">{% for x in t.studio.line %}<span>{{ x }}</span> {% endfor %}</p>
       <p>{{ t.studio.about }} {{ cast_line }}</p>
-      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="live" data-bang data-featured>Light the fuse</button></p>
-      {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> {% if game %}<button type="button" class="live" data-bang>Light the fuse</button>{% endif %}</p>
+      {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="wing-print" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><path d="{{ game.mark | escape }}" fill="#262442" stroke="#3a294c" stroke-width="2"/><g fill="none" stroke="#9d3d22" stroke-width="3.6"><path d="M-4 7q13 -1 17 10Q15 6 26 3M77 97q9 -1 13 7q3 -5 12 -6"/></g></svg>{% endif %}{{ game.name }}</h3>
         <p>{{ game_line }}</p>
         <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
     </div>

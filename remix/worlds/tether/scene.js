@@ -2,7 +2,7 @@
 
 import{Painter}from'./paint/brush.js';
 import{prepared}from'/remix/parts/linking.js';
-import words,{tiles,list}from'/remix/parts/words.js';
+import words,{speller,tiles,list}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
 import{buildWorld}from'./levels/index.js';
 import{Film}from'./film.js';
@@ -56,7 +56,7 @@ const[w,h]=[canvas.clientWidth,canvas.clientHeight];
 const was=slim;
 slim=w<=NARROW;
 shape=w/h;
-sharp=Math.min(devicePixelRatio,SHARP[slim?'slim':'wide']);
+sharp=Math.min(devicePixelRatio,SHARP[slim?'slim':'wide'],Math.sqrt(2.55e6/(w*h)));
 film.size(Math.round(w*sharp),Math.round(h*sharp));
 const made=buildWorld({name:words.name,...count,tiles,apps:list.length>0},slim,shape);
 if(was===slim){
@@ -67,12 +67,13 @@ const at=game?.film.t??0;
 game=new Game(made);
 game.film.t=at;
 }
+picture?.drop();
 stage?.drop();
-const scale=(h*sharp)/made.shows[0].home.tall;
+const scale=Math.min(116,(h*sharp)/made.shows[0].home.tall);
 stage=new Stage(painter,{shows:made.shows,stops:made.stops,scale,shape,slim,mark});
-const app=picture?.app;
 picture=new Picture(film,stage,game.world,scale);
-if(apps.app)picture.show(app?.now??apps.app);
+if(apps.app)picture.show(apps.app);
+picture.blank=!tiles.length||picture.app?.now!==speller;
 settle();
 }
 
@@ -119,7 +120,7 @@ picture.step(dt,{happy:game.glad>0,rests:game.rests});
 
 
 function hush(){
-picture.blank=root.hasAttribute('data-other-app');
+picture.blank=!tiles.length||picture.app?.now!==speller;
 const{film:tape,shows}=game;
 const i=Math.floor(u);
 const from=shows[i].stop===shows[i-1]?.stop?tape.span(i)[0]:null;
@@ -144,7 +145,11 @@ for(const{stop}of game.shows){
 );
 if(stop.bomb){
 const bomb=world.broken.find((b)=>b.id==='bomb');
-out.bomb={at:[stop.bomb[0],stop.bomb[1]-0.3],on:bomb.mended&&!bomb.burning};
+out.bomb={
+wind:picture.blank,
+at:[stop.bomb[0],stop.bomb[1]-0.3],
+on:bomb.mended&&!bomb.burning,
+};
 }
 }
 return out;
@@ -164,6 +169,7 @@ mending:'tape',
 };
 function tell(news){
 for(const n of news){
+if(picture.blank&&n.what==='bang')continue;
 const pan=Math.max(
 -1,
 Math.min(1,((n.at[0]-(picture.cam?.x??0))/(picture.cam?.wide??20))*2),
@@ -197,7 +203,7 @@ const real=(now-last)/1000;
 last=now;
 const dt=Math.min(LONGEST,Math.max(0.001,real));
 game.tape.record(Infinity,5);
-stage.near(u);
+stage.near(page.u);
 const painting=stage.work(pace);
 pace=Math.max(PACE[0],Math.min(PACE[1],pace*(real>0.034?0.8:1.15)));
 measure(real,painting);
@@ -266,6 +272,12 @@ game.film.t=game.film.last=Math.min(game.film.span(i)[0],game.tape.long);
 film.tear=1;
 }
 document.querySelector('.fuse')?.addEventListener('click',()=>{
+if(picture.blank){
+picture.wind(calm);
+sound.play('haul');
+if(calm)wakeUp();
+return;
+}
 rewind();
 sound.play('fuse');
 if(calm){
@@ -280,13 +292,17 @@ if(!el||!picture.swings[i]||Math.abs(picture.swings[i].v)>1)return;
 picture.swings[i].v+=4;
 sound.play('bell',{pitch:i,gain:0.7});
 }
-apps.on(({app,was,d})=>{
+apps.onFrame(({app,was,d})=>{
 picture.show(app,was,d);
-if(was===apps.list[0])rewind();
-stage.app(app);
+if(!calm&&tiles.length&&was===speller)rewind();
+if(app===speller)lit=false;
+hush();
 sound.play('haul');
-if(calm||pinned)return void(picture.app.k=1);
-return new Promise((done)=>setTimeout(done,500));
+if(calm||pinned)picture.app.k=1;
+if(calm){
+still.of=-1;
+wakeUp();
+}
 });
 
 let later=0;

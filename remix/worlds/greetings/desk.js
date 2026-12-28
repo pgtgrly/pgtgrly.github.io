@@ -9,7 +9,7 @@ import{neighbours,rack}from'./rack.js';
 import{STEPS,stamp}from'./views.js';
 
 const LENS=30;
-const picture=()=>new T.WebGLRenderTarget(8,8);
+const picture=()=>new T.WebGLRenderTarget(8,8,{depthBuffer:false});
 
 export class Desk{
 constructor(renderer,paintings,dates){
@@ -28,10 +28,21 @@ this.next=0;
 
 build(s){
 const{scene}=this;
+const resources=new Set();
 scene.traverse((o)=>{
-o.geometry?.dispose();
-o.material?.dispose();
+if(o.geometry)resources.add(o.geometry);
+const m=o.material;
+if(!m)return;
+resources.add(m);
+
+
+for(const t of[m.uniforms?.tInk?.value,m.uniforms?.t?.value])
+if(t?.isCanvasTexture)resources.add(t);
 });
+for(const item of resources){
+item.dispose();
+if(item.isCanvasTexture)item.image.width=item.image.height=1;
+}
 this.back?.pictures.dispose();
 scene.clear();
 this.shape=s;
@@ -111,7 +122,8 @@ stamps(all=false){
 const{n,w,h,pictures}=this.back;
 while(this.stamped<n){
 const i=this.stamped++;
-if(!this.mark||this.mark.width!==w)this.mark=new T.WebGLRenderTarget(w,h,{samples:4});
+this.mark??=new T.WebGLRenderTarget(w,h,{samples:4});
+this.mark.setSize(w,h);
 this.paintings.draw(stamp(nearer(i,n)),this.mark,w,h,{small:true});
 this.copy(this.renderer,this.mark.texture,pictures,i*w,0,w,h);
 if(!all)return;

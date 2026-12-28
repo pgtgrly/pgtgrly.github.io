@@ -4,6 +4,7 @@
 import{clamp,mix,rng}from'/remix/parts/kit/shape.js';
 import{emblem,dog,penguin,robot}from'./figures.js';
 import{apps}from'/remix/parts/apps.js';
+import{speller}from'/remix/parts/words.js';
 
 const r=rng(11),
 HIGH=34.4,
@@ -45,7 +46,7 @@ this.away=0;
 this.out=false;
 this.quiet=0;
 this.feed={app:apps.app,was:null,t:1,d:1};
-apps.on(({app,was,d})=>this.change(app,was,d));
+apps.onFrame(({app,was,d})=>this.change(app,was,d));
 }
 
 
@@ -70,7 +71,11 @@ this.quiet=0;
 call(){
 if(this.out)return;
 this.bark();
-if(this.w.calm)return this.pet();
+if(this.w.calm){
+this.pet();
+this.w.redraw();
+return;
+}
 this.out=true;
 this.w.run.start();
 }
@@ -91,11 +96,25 @@ this.left.hello=this.left.sip=0;
 this.quiet=0;
 this.bird.hop=1;
 }
+chorus(){
+
+
+if(this.w.calm){
+this.feed.answer=!this.feed.answer;
+this.w.redraw();
+}else{
+this.left.sip=0;
+this.left.hello=this.left.robot=this.left.howl=0.84;
+this.left.dog=this.left.stand=1.2;
+this.quiet=0;
+}
+}
 
 change(app,was,d){
 const{w,feed}=this;
-Object.assign(feed,{app,was:feed.t<1?feed.was:was,t:w.calm?1:0,d});
+Object.assign(feed,{app,answer:false,was:feed.t<0.45?feed.was:was,t:w.calm?1:0,d});
 this.quiet=0;
+w.bang.change(app,d);
 w.sound.play('feed');
 w.tiles.change(app);
 w.redraw();
@@ -147,8 +166,12 @@ bird.flap=bird.hop?Math.abs(Math.sin(this.t*20)):0.12+0.1*Math.sin(this.t*2);
 bird.blink=f.blink;
 bird.look=b.look.map((v)=>v*0.5);
 const{feed}=this;
+if(feed.answer&&w.calm){
+b.wave=b.happy=1;
+f.howl=f.happy=1;
+}
 if(feed.t<1){
-feed.t=Math.min(1,feed.t+dt/1.25);
+feed.t=Math.min(1,feed.t+dt/0.36);
 this.#ring();
 }
 }
@@ -240,9 +263,15 @@ far=(high+3)*feed.d,
 show=(app,dy)=>{
 if(!app)return;
 const hop=this.bird.hop?Math.abs(Math.sin(this.bird.hop*9))*5:0;
-if(app.guest==='fizz')
+if(app===speller&&app?.guest==='fizz')
 put(at.middle,dy-hop*at.k,()=>penguin(w.stage.x,this.bird),at.mid/17.6);
-else put(at.middle,dy,()=>emblem(w.stage.x,app,17.6),at.mid/17.6);
+else
+put(
+at.middle,
+dy,
+()=>emblem(w.stage.x,app,17.6,w.calm?0:this.t,feed.answer),
+at.mid/17.6,
+);
 };
 if(feed.t<1)show(feed.was,-far*go);
 show(feed.app,far*(1-go));

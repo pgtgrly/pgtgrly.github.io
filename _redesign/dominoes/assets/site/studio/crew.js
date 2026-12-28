@@ -6,7 +6,6 @@ import { botch, POSES as ROBOT } from '../crew/botch.js';
 import { fetch, POSES as DOG, SWEEP, TAIL_LONG } from '../crew/fetch.js';
 import { COLUMN } from '../course/course.js';
 import { PITCH } from '../topple.js';
-import { spelling } from '../words.js';
 
 const SIZE = 1.22; // they are as large as they need to be to be seen
 const PATIENCE = 13; // seconds until the tail gets there
@@ -65,16 +64,18 @@ export class Crew {
         { sides: 6 },
       );
     });
-    this.size = 1;
+    this.size = this.featured ? 1 : 0;
+    // This shadow moves with the bomb. Baking it into the floor leaves
+    // a dark patch beside the board in every other app.
+    this.shade = [this.bomb[0], this.bomb[2], this.size];
     this.feet = [
       [this.botch.at[0], this.botch.at[2], 0.44, 0.36, 0],
       [this.fetch.at[0], this.fetch.at[2], 0.36, 0.6, turn],
-      [this.bomb[0], this.bomb[2], 0.13, 0.13, 0],
     ];
     this.pose(Infinity);
   }
   get featured() {
-    return this.board.i === 0;
+    return !!this.board.list[this.board.i]?.spell?.[0];
   }
   #go(state) {
     this.state = state;
@@ -106,7 +107,7 @@ export class Crew {
       });
     }
     this.hop = 0;
-    this.board.turn(0, !this.board.late, [x, z]);
+    this.board.turn(this.board.i, !this.board.late, [x, z]);
     this.#go('oops');
   }
   /* another app: everything goes over, or stands up again, and shows that one */
@@ -114,7 +115,13 @@ export class Crew {
     this.fuse = 0;
     this.#go('busy');
     this.say(this.board.down ? 'setup' : 'rush', { x: this.board.x });
-    return this.board.turn(i, false);
+    this.board.turn(i, false);
+    this.size = this.featured ? 1 : 0;
+  }
+  ripple() {
+    this.#go('oops');
+    this.say('rush', { x: this.board.x });
+    this.board.turn(this.board.i, !this.board.late, this.board.touch);
   }
   press(who) {
     if (who === 'botch') {
@@ -130,8 +137,7 @@ export class Crew {
     this.t += dt;
     this.since += dt;
     const { board } = this;
-    const word = !!spelling(board.list[0]).before;
-    const want = this.featured && word ? 1 : 0;
+    const want = this.featured ? 1 : 0;
     this.size += (want - this.size) * (1 - Math.exp(-dt * 9));
     this.hop = Math.min(1, this.hop + dt / 0.7);
     if (this.fuse > 0) {
@@ -179,6 +185,7 @@ export class Crew {
     const dog = this.barking > 0 ? 'bark' : { oops: 'startled', sulking: 'sorry' }[state];
     this.fetch.move(dt, dog ? DOG[dog](t) : DOG.glad(t, this.more, -1), dog ? 12 : 16);
     const up = 0.35 * 4 * this.hop * (1 - this.hop);
+    this.shade[2] = this.size / (1 + up * 9);
     this.ball.model = place(
       [this.bomb[0], up, this.bomb[2]],
       [0, this.hop * 6.283, 0],

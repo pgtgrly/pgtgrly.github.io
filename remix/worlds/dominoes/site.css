@@ -575,3 +575,19 @@ padding: 1.3rem 1.1rem 1.6rem;
 padding: 0.6rem 0.5rem;
 }
 }
+
+.app h3 .inlaid-pips {
+display: none;
+}
+html:not(.js) .app h3:has(.inlaid-pips) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .inlaid-pips {
+display: block;
+flex: none;
+width: 1.87em;
+height: 1.87em;
+transform: rotate(-6deg);
+}

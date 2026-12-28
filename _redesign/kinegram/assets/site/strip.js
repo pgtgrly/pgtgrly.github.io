@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { whileVisible } from './visible.js';
 // The zoetrope card at the top of the inner pages: twelve little runners on a painted disc. Scrolling turns it, a strobe samples it.
 const c = document.querySelector('.strip'),
   x = c?.getContext('2d'),
@@ -139,13 +140,15 @@ if (x) {
         }
       }
       y0 = s;
-      requestAnimationFrame(frame);
     };
   fit();
   addEventListener('resize', fit);
   if (!calm)
-    requestAnimationFrame((t) => {
-      last = t;
-      frame(t);
+    whileVisible(frame, {
+      target: c,
+      resume(now) {
+        last = now;
+        y0 = scrollY;
+      },
     });
 }

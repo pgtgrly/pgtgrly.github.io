@@ -1,6 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words, printed on the pages where the browser puts them.
 import { drawMark } from './kit/studio.js';
+import { speller } from './words.js';
+import { apps } from './apps.js';
+import { draw } from './marks.js';
+import { still, beside } from './page.js';
 import { write, ink } from './kit/strokes.js';
 import { state } from './state.js';
 import { TS, pool, sheets, wipe } from './leaves.js';
@@ -9,10 +13,11 @@ import { pops } from './place.js';
 import { unit } from './view.js';
 import { share, unfold } from './more.js';
 
-// words that are not to be seen now: those of the other apps, and what belongs to the featured one alone
+// words that are not to be seen now: those of the other apps, and what belongs to the word game alone
 const away = (el) =>
   el.closest('.one-by-one .app:not([data-on])') ||
-  (document.documentElement.hasAttribute('data-other-app') && el.closest('[data-featured]'));
+  (apps.app !== speller && el.closest('[data-speller]')) ||
+  (apps.app === speller && el.closest('.crest-action'));
 
 // the way from one app to the next: two arrows, and a dot for each
 function arrows(x, el, base) {
@@ -75,7 +80,10 @@ function words(x, el) {
         L = cut > 0 ? [T1.slice(0, cut), T1.slice(cut + 1)] : [T1],
         x0 = X + H * 1.14,
         wide = b.width - H * 1.14;
-      drawMark(x, X + H / 2, Y + H / 2, H);
+      if (apps.app && apps.app !== speller) {
+        x.fillStyle = '#ffd465';
+        draw(x, apps.app, X + H / 2, Y + H / 2, H);
+      } else drawMark(x, X + H / 2, Y + H / 2, H);
       let y = Y + H * (cut > 0 ? 0.33 : 0.5),
         cap = H * 0.46;
       L.forEach((s, i) => {
@@ -122,7 +130,7 @@ function words(x, el) {
       if (!line.trim()) return;
       x.fillText(line, L - base.left, top - base.top + as);
       if (dark) x.strokeText(line, L - base.left, top - base.top + as);
-      if (P.closest('a,button')) {
+      if (P.closest('a,button') && !P.closest('.s-type .list span')) {
         x.fillRect(
           L - base.left,
           top - base.top + as + parseFloat(cs.fontSize) * 0.13,
@@ -148,11 +156,43 @@ function words(x, el) {
     out();
   }
 }
+// With the words beside the book, finish each leaf with a little
+// printer's ornament. The studio carries the selected app on the page.
+function ornament(c, i, side) {
+  c.save();
+  c.translate(side * 5, 4.42);
+  c.fillStyle = c.strokeStyle = i === 2 || i === 3 ? '#6d341c' : '#f6cc79';
+  c.lineWidth = 0.038;
+  for (const turn of [-1, 1]) {
+    c.save();
+    c.scale(turn, 1);
+    c.beginPath();
+    c.moveTo(0.98, 0);
+    c.lineTo(3.74, 0);
+    c.moveTo(1.8, 0.17);
+    c.lineTo(3.23, 0.17);
+    c.moveTo(1.8, -0.17);
+    c.lineTo(3.23, -0.17);
+    c.stroke();
+    c.restore();
+  }
+  if (i === 1 && apps.app) draw(c, apps.app, 0, 0, 1.43);
+  else {
+    for (let j = 0; j < 8; j++) {
+      c.rotate(Math.PI / 4);
+      c.beginPath();
+      c.ellipse(0, 0.39, 0.131, 0.378, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
 // each spread is printed once, on one wide sheet, then cut in two
 export function print(i, side, P) {
   const key = i + ':' + side + ':' + state.version;
   if (P.key === key) return;
   P.key = key;
+  P.ensure();
   const x = P.x,
     k = TS;
   x.setTransform(1, 0, 0, 1, 0, 0);
@@ -160,7 +200,8 @@ export function print(i, side, P) {
   x.setTransform(k, 0, 0, k, side < 0 ? PW * k : 0, (PH / 2) * k);
   pops[i].print(x, PW, PH / 2);
   const el = sheets[i];
-  if (el) {
+  if (el && beside()) ornament(x, i, side);
+  else if (el) {
     const t = el.style.transform;
     el.style.transform = 'none';
     x.setTransform(k / 100, 0, 0, k / 100, side < 0 ? 0 : -PW * k, 0);
@@ -168,21 +209,29 @@ export function print(i, side, P) {
     el.style.transform = t;
   }
   P.t.needsUpdate = true;
-  P.m.uniforms;
 }
 // The studio's spread is printed anew for another app. Tell this first, while the old print is still there
 export const reprint = () => {
-  for (const P of pool.slice(0, 2)) P.keep();
-  wipe.value = 0;
+  if (!still && state.pin == null) {
+    for (let i = 0; i < 2; i++) pool[i].keep();
+    wipe.value = 0;
+  }
   state.version++;
 };
 // Longer words, or more of them, get smaller rather than run up under what stands on the page. A list never gets smaller than 15 pixels: what doesn't fit then waits its turn.
 // turned: what to do once a list shows its next talks
 export const snug = (turned) => {
   unfold();
+  // As on a real page, the printed ink is at the selectable line's
+  // exact position. Sideways, the facing page uses its own text colour.
+  for (const el of sheets) el.toggleAttribute('data-painted', !beside());
+  if (beside()) return;
   for (const el of document.querySelectorAll('.sheet-in')) {
     const parts = [...el.children],
-      dot = unit(el.closest('.s-name'));
+      dot = unit();
+    // The type scales with the text. The real buttons must also account
+    // for the scale of the paper and its angle to the camera.
+    if (!tight) el.style.setProperty('--hit', Math.ceil(43 / dot) + 'px');
     // on a phone the parts stand under one another and share the page, else each has a side of its own
     if (tight)
       shrink(el, parts, el.closest('.s-studio') ? 1520 : el.closest('.s-type') ? 1810 : 1816, dot, turned);

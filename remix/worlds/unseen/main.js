@@ -2,12 +2,13 @@
 
 import{plates,run,wake,pinned,still}from'./unseen/bench.js';
 import{name}from'./unseen/name.js';
+import{apps}from'/remix/parts/apps.js';
 import{bomb}from'./unseen/bomb.js';
 import{greys}from'./unseen/greys.js';
 import{wheels}from'./unseen/wheels.js';
 import{grid}from'./unseen/grid.js';
 import{colour}from'./unseen/colour.js';
-import words,{tiles}from'/remix/parts/words.js';
+import words from'/remix/parts/words.js';
 const root=document.documentElement,
 $=(s)=>document.querySelector(s),
 $$=(s)=>[...document.querySelectorAll(s)],
@@ -16,7 +17,7 @@ q=new URLSearchParams(location.search);
 root.classList.add('deep');
 const all={
 name:name($('.intro')),
-bomb:bomb($('.studio'),tiles),
+bomb:bomb($('.studio')),
 greys:greys($('.work'),words.project),
 wheels:wheels($('.talks')),
 grid:grid($('.writing')),
@@ -81,6 +82,7 @@ for(const n of['wheels','grid'])press($(`[data-prove=${n}]`),off);
 calm.onclick=()=>setCalm(!stopped());
 
 if(still)setCalm(true);
+apps.onFrame(({app,d})=>all.bomb.change(app,d,stopped()));
 for(const a of $$('a[href^="#"]'))
 a.addEventListener('click',(e)=>{
 const s=$(a.getAttribute('href'));

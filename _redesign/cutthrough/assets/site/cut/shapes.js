@@ -144,7 +144,12 @@ export const put = (shape, x, y, s = 1, a = 0, flip = 1, sy = s) => {
       v *= sy;
       return [x + u * c - v * n, y + u * n + v * c];
     });
-    if (p.gap) q.gap = true;
+    if (p.gap) {
+      // The paper stencil expects negative winding on every opening’s
+      // inner cut. Turning Fetch to face left must preserve his features.
+      if (s * sy * flip < 0) q.reverse();
+      q.gap = true;
+    }
     return q;
   });
 };

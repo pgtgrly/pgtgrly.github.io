@@ -256,6 +256,9 @@ opacity: 0;
 pointer-events: none;
 box-shadow: 0.1rem 0.25rem 0.7rem rgb(20 26 30 / 0.3);
 }
+.lit .board:not(.near) :is(.apps-nav, .apps-nav > *) {
+pointer-events: none;
+}
 .lit .board.near {
 opacity: 1;
 pointer-events: auto;

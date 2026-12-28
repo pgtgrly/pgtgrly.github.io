@@ -1,6 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Things the cats use. K is the ink and L the paper, whichever side of the line they are on.
 import { TAU, mix, shape, limb, stroke, dab, feather, wet } from './ink.js';
+import { apps } from './apps.js';
+import { draw } from './marks.js';
+export const carved = () => !!apps.app && !apps.app.spell?.[0];
 export const GREY = '#808080';
 const both = (x, K, L, w, ...ps) => {
   x.lineJoin = 'round';
@@ -11,8 +14,39 @@ const both = (x, K, L, w, ...ps) => {
   for (const p of ps) x.fill(p);
 };
 
+// The same object passes from one act to another.
+function toss(q, x, y, r, K, pose) {
+  const role = apps.app.motion;
+  q.save();
+  q.translate(x, y);
+  q.scale(pose.scale[0], pose.scale[1]);
+  q.rotate(0.34 * Math.sin(pose.turn * 1.4));
+  q.fillStyle = K;
+  draw(q, apps.app, 0, 0, r * 2.52);
+  // Streaks form an orbit, rain, or short bars at the poles.
+  for (let i = 0; i < 6 * pose.lit; i++) {
+    const a = (i * TAU) / 6 + pose.t * 2.8;
+    const side = i % 2 ? 1 : -1;
+    q.save();
+    if (role === 'pour') {
+      q.translate(side * (1.28 + 0.2 * Math.sin(i)) * r, (((pose.t * 1.8 + i / 6) % 1) - 0.5) * 2.5 * r);
+    } else if (role === 'attract') {
+      q.translate(side * (1.34 + 0.14 * Math.cos(a)) * r, r * (0.1 - Math.floor(i / 2) * 0.52));
+      q.rotate(side * (0.56 + 0.43 * Math.sin(a)));
+    } else {
+      q.translate(Math.cos(a) * 1.66 * r, Math.sin(a) * 1.33 * r);
+      q.rotate(a);
+    }
+    q.beginPath();
+    q.ellipse(0, 0, r * 0.078, r * 0.205, 0, 0, TAU);
+    q.fill();
+    q.restore();
+  }
+  q.restore();
+}
 // the studio's bomb: a ball with a crack, a cap, a fuse, and an asterisk for a spark. r is the radius of the ball
 export function bomb(x, cx, cy, r, K, L, { turn = 0, lit = 1, t = 0, fuse = 1, scale = [1, 1] } = {}) {
+  if (carved()) return toss(x, cx, cy, r, K, { turn, t, lit, scale });
   x.save();
   x.translate(cx, cy);
   x.scale(r * scale[0], r * scale[1]);

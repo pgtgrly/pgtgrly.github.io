@@ -4,11 +4,13 @@
 import{NOISE,OUTSIDE,LIGHT,LIT}from'../hall/light.js';
 
 
+const order=new Uint8Array(Uint16Array.of(1).buffer)[0]?'rg':'gr';
 const PANE=`
 uniform sampler2D uArt,uId,uPal;uniform vec2 uOwn;
-float numb(vec4 i){return floor(i.r*255.+.5)+256.*floor(i.g*255.+.5);}
-float idOf(vec2 u){return numb(texture2D(uId,u));}
-float idAt(ivec2 q){return numb(texelFetch(uId,clamp(q,ivec2(0),textureSize(uId,0)-1),0));}
+float numb(vec4 i){return dot(floor(i.${order}*255.+.5),vec2(1.,256.));}
+vec2 row(vec2 u){return vec2(u.x,1.-u.y);}
+float idOf(vec2 u){return numb(texture2D(uId,row(u)));}
+float idAt(ivec2 q){ivec2 top=textureSize(uId,0)-1;q.y=top.y-q.y;return numb(texelFetch(uId,clamp(q,ivec2(0),top),0));}
 vec4 palOf(float i){int k=int(i);return texelFetch(uPal,ivec2(k%64,k/64),0);}
 vec4 palMix(vec2 u){vec2 q=u*vec2(textureSize(uId,0))-.5,f=smoothstep(0.,1.,fract(q));ivec2 b=ivec2(floor(q));
   return mix(mix(palOf(idAt(b)),palOf(idAt(b+ivec2(1,0))),f.x),mix(palOf(idAt(b+ivec2(0,1))),palOf(idAt(b+ivec2(1,1))),f.x),f.y);}`;
@@ -47,7 +49,7 @@ vertexShader:`uniform vec4 uWR;varying vec2 vU,vW;
 void main(){vU=uv;vW=vec2(position.x/uWR.x*.5+.5,(position.y-uWR.z)/uWR.y);gl_Position=vec4(vW*2.-1.,0.,1.);}`,
 fragmentShader:`${PANE}
 uniform sampler2D uStone;varying vec2 vU,vW;
-void main(){vec4 a=textureLod(uArt,vU,1.);vec4 p=palOf(idOf(vU));vec4 s=texture2D(uStone,vW);
+void main(){vec4 a=textureLod(uArt,vU,1.);vec4 p=palOf(idOf(vU));vec4 s=texture2D(uStone,row(vW));
   float here=smoothstep(.35,.65,a.b)*step(.5,numb(s));if(here<.01)discard;
   gl_FragColor=vec4(p.rgb*p.a*(1.-smoothstep(.2,.7,a.r)),here);}`,
 };

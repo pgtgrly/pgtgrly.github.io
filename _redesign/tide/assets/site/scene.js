@@ -1,18 +1,42 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One valley in every year at once. The page is a tide of time: scrolling brings the next age in, and a tap drops a stone into it.
 
+import { apps } from './apps.js';
+import { windows } from './windows.js';
+import { speller, tiles } from './speller.js';
 import { start } from './kit/world.js';
 import { smooth, rng, TAU } from './kit/shape.js';
 
 import { Time } from './time.js';
 import { build, SPOT } from './land.js';
 
-const TALL = innerWidth < innerHeight * 0.9,
-  away = (k) => {
-    const f = TALL ? { 1: 1.2, 2: 1.36, 3: 1.15, 4: 1.35, 5: 2.12 }[Math.round(k[0])] || 1 : 1;
+// Both camera paths are small. Switch paths, not scenery, when the screen turns.
+const keys = (tall) =>
+  [
+    [-0.2, [0, 74, 52], [0, 0, 3], 32, 0.12, 1.02, 58],
+    [0, [0, 72, 50], [0, 0, 3], 32, 0.12, 1.02, 58],
+    [0.45, [-20, 40, 50], [-8, 0, 0], 33, 0.2, 1.02, 50],
+    [1, [-46, 21, 42], [-17, 4, -4], 34, 0.3, 1.02, 44],
+    [1.4, [-10, 17, 46], [12, 5, -4], 34, 0.3, 1.02, 44],
+    [2, [39, 19, 56], [52.6, 3.6, 11.5], 34, 0.35, 1.12, 36],
+    [2.35, [58, 16.5, 53], [53, 3.6, 11.5], 34, 0.35, 1.12, 36],
+    [3, [34, 34, 45], [4, 0, -3], 35, 0.2, 0.96, 56],
+    [3.45, [14, 24, 47], [2, 2, 0], 35, 0.25, 0.96, 50],
+    [4, [-27, 16, 43], [-6, 5, -2], 35, 0.32, 1.06, 42],
+    [4.45, [-12, 34, 50], [0, 1, 0], 34, 0.2, 1.06, 54],
+    [5, tall ? [0, 72, 47] : [0, 89, 58], [0, 0, 3], 32, 0.12, 1.1, 58],
+  ].map((k) => {
+    if (!tall) return k;
+    const f = { 1: 1.2, 2: 1.36, 3: 1.15, 4: 1.35, 5: 2.12 }[Math.round(k[0])] || 1;
     k[1] = k[1].map((v, i) => k[2][i] + (v - k[2][i]) * f);
     return k;
-  }; // a tall screen stands further back
+  });
+const routes = [{ keys: keys(true) }, { keys: keys(false) }];
+function frame() {
+  routes[0].to = innerWidth < innerHeight * 0.9 ? Infinity : -Infinity;
+}
+frame();
+addEventListener('resize', frame);
 const WAYS = [
     [-0.5, 1],
     [1, 0.3],
@@ -31,15 +55,80 @@ let time,
   kind = 0,
   boomAt = -9;
 const drop = (x, z, a, rad) => time.drop(x, z, a, rad);
+const note = document.querySelector('[data-square]');
+const hint = note?.textContent;
+// A pair of crests for an empty app list.
+const crests = {
+  motion: 'pour',
+  mark: 'M5 36Q21 14 50 30T95 28V43Q77 61 50 46T5 54ZM5 66Q21 44 50 60T95 58V73Q77 91 50 76T5 84Z',
+};
+const late = tiles.filter((tile) => tile.late).length;
+let echo,
+  delivery,
+  allHere = false;
+// Waves are sampled at individual blocks. Keep a whole word together
+// even while the water below advances one side of the square first.
+function arrive(k) {
+  if (k === delivery) return;
+  delivery = k;
+  // The line of blocks stands nearer the camera than the bomb.
+  // Leave room for the last letter at the right edge of a tall screen.
+  const shift = (1 - k) * land.apart * late * 0.5 - 1.72;
+  for (let i = 0; i < tiles.length; i++) {
+    const block = land.blocks[i];
+    const extra = tiles[i].late;
+    block.visible = land.bomb.visible && (!extra || k > 0.01);
+    block.position.x = block.userData.anchor + shift;
+    if (extra) {
+      block.scale.setScalar((Math.max(0.0001, k) * land.apart) / 5);
+      block.position.y = (2.2 * land.apart) / 5 + Math.sin(k * Math.PI) * 1.3;
+    }
+  }
+  // Jump over the sliding line and come down on a pair of blocks near
+  // the middle. The two passengers stay in focus as the word grows.
+  if (land.bomb.visible) {
+    const across = shift + land.apart * Math.round(late / 2) * k;
+    const lift = land.apart * 2.2 * k * (1 - k);
+    for (const { m, high } of land.crew) {
+      m.position.x = high.x + across;
+      m.position.y = high.y + lift;
+    }
+  }
+}
+function choose(d = 1) {
+  const show = !apps.app || apps.app !== speller;
+  if (note)
+    note.textContent = show ? 'Tap the windows to send a second wave of light through the city.' : hint;
+  clearTimeout(echo);
+  land.bomb.visible = !show;
+  allHere = false;
+  delivery = null;
+  boomAt = -20;
+  for (const { m, high, size, raft } of land.crew) {
+    raft.visible = !!show;
+    if (show) {
+      m.position.copy(raft.position);
+      m.position.y += 0.38;
+    } else m.position.copy(high);
+    m.scale.setScalar(size * (show ? 1.28 : 1.12));
+  }
+  arrive(0);
+  fuse = 3.6;
+  land.windows.call(show ? (apps.app ?? crests) : null, apps.at, d);
+}
 function boom(w) {
+  if (!land.bomb.visible) return;
   boomAt = w.t;
+  allHere = !allHere;
+  clearTimeout(echo);
   fuse = 16;
   drop(SPOT.bomb[0], SPOT.bomb[1], 1.9, 9);
   w.shake = Math.min(1, w.shake + 0.7);
   odd = [0, 0, 0];
   const k = kind++ % 3;
+  if (w.still) return;
   if (k === 0)
-    setTimeout(() => {
+    echo = setTimeout(() => {
       for (let i = 0; i < 9; i++)
         drop(
           SPOT.bomb[0] + Math.cos((i / 9) * TAU) * 24,
@@ -68,24 +157,7 @@ start({
   sway: 0.7,
   at: tide,
   page: (u) => (u <= 4 ? u : 4 + (u - 4) * end()),
-  routes: [
-    {
-      keys: [
-        [-0.2, [0, 74, 52], [0, 0, 3], 32, 0.12, 1.02, 58],
-        [0, [0, 72, 50], [0, 0, 3], 32, 0.12, 1.02, 58],
-        [0.45, [-20, 40, 50], [-8, 0, 0], 33, 0.2, 1.02, 50],
-        [1, [-46, 21, 42], [-17, 4, -4], 34, 0.3, 1.02, 44],
-        [1.4, [-10, 17, 46], [12, 5, -4], 34, 0.3, 1.02, 44],
-        [2, [39, 19, 56], [52.6, 3.6, 11.5], 34, 0.35, 1.12, 36],
-        [2.35, [58, 16.5, 53], [53, 3.6, 11.5], 34, 0.35, 1.12, 36],
-        [3, [34, 34, 45], [4, 0, -3], 35, 0.2, 0.96, 56],
-        [3.45, [14, 24, 47], [2, 2, 0], 35, 0.25, 0.96, 50],
-        [4, [-27, 16, 43], [-6, 5, -2], 35, 0.32, 1.06, 42],
-        [4.45, [-12, 34, 50], [0, 1, 0], 34, 0.2, 1.06, 54],
-        [5, TALL ? [0, 72, 47] : [0, 89, 58], [0, 0, 3], 32, 0.12, 1.1, 58],
-      ].map(away),
-    },
-  ],
+  routes,
   light: [
     [
       0,
@@ -202,10 +274,17 @@ start({
     land = build(w, time);
     w.time_ = time;
     w.land = land;
+    land.windows = windows(w, SPOT.bomb);
+    choose();
+    apps.onFrame(({ d }) => {
+      choose(d);
+      if (w.still) w.run(0);
+      else drop(SPOT.blocks[0] + (d < 0 ? -16 : 16), SPOT.blocks[1], 0.35, 6);
+    });
     w.boom = () => boom(w);
     time.set(0, WAYS);
     yield;
-    for (const [x, z, a, s] of TALL
+    for (const [x, z, a, s] of w.narrow
       ? [
           [14, -34, 1.35, 7],
           [-13, 34, 1.3, 7],
@@ -225,8 +304,8 @@ start({
     if (dt) time.step(dt);
     time.set(u, WAYS);
     land.size.value = w.H * w.look.scale * 1.5;
-    for (let i = 0; i < 3; i++) odd[i] *= Math.exp(-dt * 0.16);
-    if (t - boomAt > 9) odd = odd.map((v) => v * Math.exp(-dt * 2));
+    const fade = Math.exp(-dt * (t - boomAt > 9 ? 2.16 : 0.16));
+    for (let i = 0; i < 3; i++) odd[i] *= fade;
     time.uni.uOdd.value.set(odd[0], odd[1], odd[2], 0);
     // stones that nobody threw
     next -= dt;
@@ -240,7 +319,13 @@ start({
         5.5 + r() * 2.5,
       );
     }
-    if (Math.abs(u - 2) < 0.4) {
+    land.claim.value = smooth(1.68, 1.97, u) * smooth(2.44, 2.1, u);
+    if (land.bomb.visible && late) {
+      const age = t - boomAt;
+      arrive(w.still ? +allHere : smooth(0.32, 1.07, age) * smooth(14.32, 13.61, age));
+    }
+    land.windows.step(u, t);
+    if (!w.still && land.bomb.visible && Math.abs(u - 2) < 0.4) {
       fuse -= dt;
       if (fuse < 0) boom(w);
     }
@@ -262,26 +347,50 @@ start({
     });
     // the words come and go like water
     const k = Math.round(Math.min(4, u));
-    intro?.style.setProperty('--up', smooth(0.48, 0.16, u).toFixed(3));
+    const title = smooth(0.48, 0.16, u);
+    if (intro && title !== intro._up) {
+      intro._up = title;
+      intro.style.setProperty('--up', title.toFixed(3));
+    }
     labels.forEach((l, i) => {
       // The camera already eases into place. The water must be level as soon as it stops.
       const v = i + 1 === k ? smooth(0.5, 0.21, Math.abs(Math.min(4, u) - k)) : 0;
-      const up = (l._up = w.still ? (v > 0.4 ? 1 : 0) : v);
-      l.style.setProperty('--up', up.toFixed(3));
-      l.classList.toggle('in', up > 0.02);
+      const up = w.still ? (v > 0.4 ? 1 : 0) : v;
+      if (up !== l._up) {
+        l._up = up;
+        l.style.setProperty('--up', up.toFixed(3));
+        l.classList.toggle('in', up > 0.02);
+      }
       if (up > 0.02) {
         const overflow = Math.max(0, l._h + 106 - innerHeight);
         // The upper edge of a long list comes first. It rises with the page until
         // even the last line reaches the window, without a second scroll area.
-        const gap = w.scrollFor(i + 1) - scrollY;
-        l.style.setProperty('--lift', Math.min(overflow, Math.max(0, overflow / 2 + gap)) + 'px');
+        const lift = overflow
+          ? Math.min(overflow, Math.max(0, overflow / 2 + w.scrollFor(i + 1) - scrollY))
+          : 0;
+        if (lift !== l._lift) {
+          l._lift = lift;
+          l.style.setProperty('--lift', lift + 'px');
+        }
       }
     });
   },
   tap(w, ray, u) {
+    if (land.windows.hit(ray)) {
+      if (!w.still) drop(SPOT.bomb[0], SPOT.bomb[1], 0.58, 6);
+      return;
+    }
+    // A ray through the fuse meets the water far behind the bomb.
+    // Test its actual sphere and the letters, even at a shallow angle.
+    if (land.bomb.visible && Math.abs(u - 2) < 0.5) {
+      if (
+        ray.distanceToPoint(land.bomb.position) < land.bomb.scale.x * 1.24 ||
+        land.blocks.some((b) => b.visible && ray.distanceToPoint(b.position) < land.apart * 0.85)
+      )
+        return boom(w);
+    }
     const p = w.floor(ray, 0);
     if (!p) return;
-    if (Math.abs(u - 2) < 0.5 && Math.hypot(p.x - SPOT.bomb[0], p.z - SPOT.bomb[1] + 3) < 9) return boom(w);
     drop(p.x, p.z, 1.45, 7.5);
     w.shake = Math.min(1, w.shake + 0.12);
   },

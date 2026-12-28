@@ -2,6 +2,7 @@
 // Botch and Fetch live in the cap. They float in the oil among the stones, one of each, and the mirrors make a crowd of them.
 // At the studio's stop Fetch dives for a stone and brings it back, and Botch wears it: his light goes through it, and colours the whole tube.
 import { clamp, mix, rng, smooth, TAU } from '../tools.js';
+import { still } from '../page.js';
 import { rot } from '../cap/chamber.js';
 import { extent } from '../tube/mirrors.js';
 import { BOTCH, FETCH, HAND, MOUTH, POSES } from './joints.js';
@@ -158,7 +159,7 @@ export function crew(w) {
   };
   const JOBS = {
     rest() {
-      if (since < 2.4 || w.cur !== 2 || w.fuse > 0) return;
+      if (still || since < 2.4 || w.cur !== 2 || w.fuse > 0) return;
       prize = choose();
       go(prize ? 'chase' : 'rest');
     },
@@ -310,6 +311,15 @@ export function crew(w) {
         Object.assign(c.thing, { x: c.x, y: c.y, grab: { x: c.x, y: c.y } });
       }
       if (prize?.grab) Object.assign(prize, prize.grab);
+    },
+    welcome() {
+      // Fetch may be carrying a gem across the glass. Make room for a
+      // new centrepiece and let them both admire it before the next run.
+      letGo();
+      go('rest');
+      strike(botch, 'cheer', 1.3);
+      strike(fetch, 'proud', 1.3);
+      if (still) this.arrive();
     },
     arrive() {
       nests = {};

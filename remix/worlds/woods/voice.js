@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
 import{state}from'./state.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{$}from'./woods.js';
@@ -101,7 +102,7 @@ o.stop(t+i*0.28+3.1);
 export const loud=()=>{
 const on=say.getAttribute('aria-pressed')!=='true';
 if(on&&!state.au){
-const c=new(window.AudioContext||window.webkitAudioContext)(),
+const c=output(),
 out=c.createGain(),
 n=c.sampleRate*4,
 buf=c.createBuffer(1,n,c.sampleRate),

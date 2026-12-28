@@ -1,7 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{scenery}from'./scenery.js';
 import{skin,coat,lids,turf,whiskers,SLAB}from'./beast.js';
-self.onmessage=({data:{k,density,word,thin}})=>{
+self.onmessage=({data:{k,density,word,thin,small}})=>{
+if(k==='sheep'||k==='meadow'||k==='hill'||k==='company'){
+const meshes=scenery(k,small,word);
+const transfer=Object.values(meshes).flatMap((m)=>Object.values(m).map((a)=>a.buffer));
+return self.postMessage({k,meshes,word},transfer);
+}
+
 if(k==='whiskers'){
 const c=whiskers();
 return self.postMessage({k,coat:c},[c.buf]);

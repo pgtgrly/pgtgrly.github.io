@@ -110,15 +110,23 @@ this.lie=this.set.goal.slice();
 this.throwBits();
 }
 throwBits(){
-this.bits?.group.removeFromParent();
-const bits=(this.bits=new Bits(this.stall.eye)),
+this.loose=16+10*Math.max(0,this.power-1)*4;
+this.total=this.caught=0;
+if(this.bits){
+this.bits.scatter();
+this.wet.scatter();
+return;
+}
+const bits=(this.bits=new Bits(this.stall.eye,true)),
 k=this.stall.lite?0.55:1,
-any=(loose)=>(r)=>{
+any=
+(factor=1)=>
+(r)=>{
 const a=r()*6.28,
 d=2+r()*10,
 from=[Math.cos(a)*d,floorAt(d)+1.5+r()*2.4,Math.sin(a)*d],
 b=r()*6.28,
-w=r()**0.7*loose,
+w=r()**0.7*this.loose*factor,
 go=[Math.cos(b)*w,(0.7+r()*0.5)*75*this.power,Math.sin(b)*w*0.8+1],
 air=(2*go[1])/G,
 far=Math.hypot(from[0]+go[0]*air,from[2]+go[2]*air);
@@ -131,27 +139,26 @@ land:far<WOK.rim?floorAt(Math.min(far,17))+2.2:-90,
 spin:(r()-0.5)*14,
 };
 },
-loose=16+10*Math.max(0,this.power-1)*4;
-this.total=this.caught=0;
+oil=any(1.6),
+sauce=any(1.4);
 bits
-.add('sprout',Math.round(46*k),any(loose))
-.add('pepper',Math.round(26*k),any(loose),4)
-.add('tofu',Math.round(16*k),any(loose*0.8),5)
-.add('onion',Math.round(60*k),any(loose*1.3),6)
-.add('chilli',Math.round(24*k),any(loose*1.3),7)
-.add('sesame',Math.round(90*k),any(loose*1.5),8);
+.add('sprout',Math.round(46*k),any())
+.add('pepper',Math.round(26*k),any(),4)
+.add('tofu',Math.round(16*k),any(0.8),5)
+.add('onion',Math.round(60*k),any(1.3),6)
+.add('chilli',Math.round(24*k),any(1.3),7)
+.add('sesame',Math.round(90*k),any(1.5),8);
 this.group.add(bits.group);
-this.wet?.group.removeFromParent();
-this.wet=new Bits(this.stall.eye).add(
+this.wet=new Bits(this.stall.eye,true).add(
 'oil',
 Math.round(150*k),
-(r)=>({...any(loose*1.6)(r),size:0.05+0.24*r()**2.2}),
+(r)=>({...oil(r),size:0.05+0.24*r()**2.2}),
 9,
 );
 this.wet.add(
 'sauce',
 Math.round(90*k),
-(r)=>({...any(loose*1.4)(r),size:0.08+0.3*r()**2,spin:0,turn:[0,0,1,0]}),
+(r)=>({...sauce(r),size:0.08+0.3*r()**2,spin:0,turn:[0,0,1,0]}),
 10,
 );
 this.group.add(this.wet.group);

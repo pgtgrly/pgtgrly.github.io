@@ -1,11 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{rng,TAU,clamp,PIG}from'./pen.js';
+import{rng,TAU,clamp,PIG,Sheet}from'./pen.js';
 import{PLANTS,IVY,WOUND,tree,coil}from'./plants.js';
 import{RIGS}from'./beasts.js';
 import{PROPS,tile}from'./props.js';
 import{versal}from'./hand.js';
-import{before,after}from'/remix/parts/words.js';
+import{before,after}from'/remix/parts/speller.js';
 const hex=(h)=>[1,3,5].map((i)=>parseInt(h.slice(i,i+2),16)/255);
 
 export class Atlas{
@@ -27,6 +27,7 @@ this.y+=this.row;
 this.row=0;
 }
 if(this.y+H>this.s.h){
+if(this.n===0&&this.all.length===1)this.all.push(new Sheet(this.s.w,this.s.h));
 if(++this.n>=this.all.length){
 this.n--;
 return(this.at[name]={u:[0,0,0,0],w,h,p:0});

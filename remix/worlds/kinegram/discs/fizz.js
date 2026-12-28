@@ -3,7 +3,7 @@
 
 import{at}from'/remix/parts/kit/geo.js';
 import{TAU}from'/remix/parts/kit/shape.js';
-import{guest}from'/remix/parts/words.js';
+import{guest}from'/remix/parts/speller.js';
 import{PLASTER,dress,put}from'../parts.js';
 
 const RING=2.72,
@@ -11,9 +11,8 @@ SIZE=0.62,
 BETWEEN=TAU/20,
 UP=[0,0,0,0,0,0.22,0.42,0.2,0,0.06],
 COAT=[['#2f7fe6',0.5],PLASTER,['#ff9a1f',0.5],'#101a30','#ffffff'];
-const made={};
 
-export function*fizz(f,sculpt,fine,floor){
+export function*fizz(f,sculpt,fine,floor,made){
 if(guest!=='fizz')return[];
 const flap=f>4&&f<8?1:f===8?0.5:0.15,
 lean=f<5?0.5:0,

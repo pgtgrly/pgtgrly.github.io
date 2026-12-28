@@ -2,6 +2,7 @@
 
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{layers}from'../hand/layers.js';
 import{NOISE}from'./noise.js';
 import{HEAD}from'./bake.js';
 import{LIGHT}from'./light.js';
@@ -10,20 +11,24 @@ const ONE_LESS=203;
 const grid=new T.PlaneGeometry(1,1,48,32);
 grid.translate(0.5,0.5,0);
 
-export function pack(sheets,at=sheets.map((_,i)=>i)){
-const g=sheets.map((s)=>s?.grey());
-const{w,h}=sheets.find(Boolean);
-const d=new Uint8Array(w*h*4);
-g.forEach((a,k)=>a?.forEach((v,i)=>(d[i*4+at[k]]=v)));
-return texture(d,w,h);
+export function pack(sheets,at){
+const{pixels,w,h}=layers(sheets,at);
+return texture(pixels,w,h);
 }
-export function texture(d,w,h){
+export function texture(d,w,h,dynamic=false){
 const t=new T.DataTexture(d,w,h);
 t.flipY=true;
 t.generateMipmaps=true;
 t.minFilter=T.LinearMipmapLinearFilter;
 t.magFilter=T.LinearFilter;
-t.anisotropy=8;
+t.anisotropy=4;
+
+
+if(!dynamic)
+t.onUpdate=()=>{
+t.image.data=null;
+t.onUpdate=null;
+};
 t.needsUpdate=true;
 return t;
 }

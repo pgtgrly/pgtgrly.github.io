@@ -2,7 +2,6 @@
 
 import{clamp}from'./gl.js';
 import{nets}from'/remix/parts/kit/shape.js';
-import{Solid}from'./coat.js';
 
 
 export const block=(x,y,z,cx,cy,cz,a,b,c,r=0)=>{
@@ -68,12 +67,12 @@ for(const i of o.idx)this.idx.push(i+b);
 return this;
 }
 done(){
-return new Solid({
+return{
 pos:new Float32Array(this.pos),
 ex:new Int8Array(this.ex),
 col:new Uint8Array(this.col),
 prt:new Uint8Array(this.prt),
 idx:new Uint32Array(this.idx),
-});
+};
 }
 }

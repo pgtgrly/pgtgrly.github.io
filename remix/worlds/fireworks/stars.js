@@ -52,7 +52,19 @@ vec3 salt(int k){ return k==0?vec3(1.,.50,.12):k==1?vec3(1.,.76,.44):k==2?vec3(1
 // the raft keeps its rows of points in a ring: one for now, then one for each moment just past
 vec4 was(int j,int back){ int P=int(V.z),c=int(X.y)-back; return texelFetch(uPts,ivec2(j,int(X.x)+(back<0?0:1+((c%P)+P)%P)),0); }
 vec3 way(float s){
-  if(KIND==16){ vec3 p=mix(O,a0,1.-exp(-4.4*s)); p+=RIGHT*sin(s*.63+a0.y*.05)*X.y*.006; float d=max(0.,s-hold); p.y-=.5*G*d*d; p.x+=uAir.x*.3*d; return p; }
+  if(KIND==16){
+    vec3 p=mix(O,a0,1.-exp(-4.4*s));
+    // Different bursts for different emblems: two poles pulling sparks
+    // together, a pinwheel and a waterfall. All end at their plotted stars.
+    if(SPEED>.5){
+      float k=exp(-9.*s),x=dot(a0-V,RIGHT),y=dot(a0-V,UP);
+      p=a0;
+      if(SPEED<1.5)p+=RIGHT*sign(x)*X.y*(.46*k-.05*sin(19.*s)*exp(-4.*s));
+      else if(SPEED<2.5){
+        float a=2.1*k+.032*sin(1.8*s),cs=cos(a),sn=sin(a);
+        p+=RIGHT*((cs-1.)*x-sn*y)+UP*(sn*x+(cs-1.)*y);
+      }else p+=UP*X.y*(.66*k-.048*sin(22.*s)*exp(-4.*s));
+    } p+=RIGHT*sin(s*.63+a0.y*.05)*X.y*.006; float d=max(0.,s-hold); p.y-=.5*G*d*d; p.x+=uAir.x*.3*d; return p; }
   if(KIND==5){ vec3 p=a0+v0*(X.w>0.?1.+X.w*exp(-DRAG*s):1.-exp(-DRAG*s)); float d=max(0.,s-hold); p.y-=G*(.35*s+d*d*1.7); p.x+=uAir.x*s*.22*u[8].w; return p; }
   if(KIND==2&&child>0&&s>X.x){ float a=6.2831853*float(child)/X.z+X.w; vec3 q=fly(a0,v0,X.x),e=vec3(cos(a),sin(a),.25*sin(a*3.)); return fly(q,e*X.y,s-X.x); }
   return fly(a0,v0,s); }

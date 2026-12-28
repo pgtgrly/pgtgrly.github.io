@@ -115,7 +115,7 @@ fine:1,
 show(tube,this.stage,{},{body:(lit)=>0.35+lit*1.5});
 const see=seenBy(tube.eye);
 this.edge.map(see).reduce((a,b)=>(tube.wire(a,b,3,{thick:2}),b));
-bomb(tube,{...this.p.bomb,time});
+if(!this.table?.sun(tube,this.p.bomb,time,this.act))bomb(tube,{...this.p.bomb,time});
 const{slim,act}=this;
 const spin=act?.who==='botch'?smooth(0,1,act.t/SPINS)*2*Math.PI:0;
 const leap=act?.who==='fetch'?Math.sin(Math.PI*smooth(0,1,act.t/LEAPS))**0.8:0;

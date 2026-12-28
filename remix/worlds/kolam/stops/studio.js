@@ -2,7 +2,7 @@
 
 
 import{apps}from'/remix/parts/apps.js';
-import{tiles}from'/remix/parts/words.js';
+import{speller,tiles}from'/remix/parts/speller.js';
 import{$,$$,still,raw,POWDER,WHITE,mix}from'../page.js';
 import{every,flour,F,air,puff,time,phone}from'../stage.js';
 import{live}from'../live.js';
@@ -17,12 +17,12 @@ import{sound}from'../voice.js';
 import{poke}from'../tick.js';
 import{bomb,ring,pourPicture,sweep}from'./picture.js';
 import{mark,yard}from'./clean.js';
-import{board,boardBox,clearBoard}from'./board.js';
+import{layBoard,board,boardBox,clearBoard}from'./board.js';
 import{beams}from'../floor/pools.js';
-import{gather}from'../duo/crew.js';
+import{crew,gather}from'../duo/crew.js';
 import{work}from'../duo/work.js';
 import{lengthen,scatter,say}from'../duo/stand.js';
-import{jumpTo}from'../duo/leap.js';
+import{jumpTo,land}from'../duo/leap.js';
 
 const BURN=1.9,
 WAVE=0.42;
@@ -59,15 +59,17 @@ r,
 if(!o.tall)beams.add({x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0-U,h:z1-z0-U,el:'yard'});
 fire.state='ready';
 yard.clear=null;
+layBoard(p);
 setOut(p,box);
 }
 function setOut(p,box={x:bomb.x,z:bomb.z,w:bomb.r*2}){
+land();
 ring(p,box);
 gather(p);
 work.job=null;
 pourPicture(p,apps.app,{wait:0.3});
-fuse(p);
-row=apps.at?null:boardBox(p);
+if(speller&&apps.app===speller)fuse(p);
+row=apps.app===speller&&speller?boardBox():null;
 if(row)board(p,false,{wait:0.2});
 if(button)button.textContent='Light the fuse';
 }
@@ -93,14 +95,14 @@ const v=C.getPointAt(i/160);
 q.push(v.x,v.z);
 }
 fire.fuse=new Line(q,{closed:false,w:live.U*0.15,c:raw(POWDER.yellow),seed:6});
-p.start(line1(fire.fuse,{wait:0.8,time:1}));
+p.start(line1(fire.fuse,{kind:'fuse',wait:0.48,time:0.73}));
 }
 
 
 function light(){
 if(fire.state==='burning'||fire.state==='blast')return;
 if(fire.state!=='ready')return again();
-if(apps.at)apps.go(0);
+if(!speller||apps.app!==speller)return;
 fire.state='burning';
 fire.s=fire.fuse.len;
 fire.t=0;
@@ -112,6 +114,7 @@ function again(){
 const{p}=fire;
 yard.clear();
 clearBoard(p,row);
+for(const job of p.jobs)if(!job.over)job.drop?.();
 p.jobs=[];
 for(const l of fire.lamps)l.want=1;
 fire.state='ready';
@@ -228,7 +231,7 @@ if(fire.wave>=1)after(1);
 }
 
 function after(slow){
-if(apps.at)return again();
+if(!speller||apps.app!==speller)return again();
 const p=fire.p,
 k=[5,6,7,8,9,10,12][fire.n%7],
 g=K.wheel(k,k>8?4:5,fire.n*5+1),
@@ -239,6 +242,7 @@ colours=[
 ['yellow','green','blue'],
 ['yellow','pink','violet'],
 ][fire.n%4];
+for(const job of p.jobs)if(!job.over)job.drop?.();
 p.jobs=[];
 yard.clear();
 clearBoard(p,row);
@@ -288,25 +292,35 @@ b.addEventListener('click',()=>{
 say(b.dataset.who);
 poke();
 });
-apps.on(({app,d})=>{
+apps.onFrame(({app,d})=>{
 const p=on('studio');
-if(!fire.p||!p.seen)return;
-if(fire.state==='blast')return;
-if(fire.state==='after'||fire.state==='gone')return again();
-clearBoard(p,row);
-p.drop('picture');
-row=null;
+if(!fire.p||!live.after)return;
+if(!yard.clear)mark(p);
 
-if(!apps.at)
-setTimeout(()=>{
-row=boardBox(p);
-board(p,false);
+
+if(fire.state!=='ready'){
+F.uBang.value.w=0;
+again();
 poke();
-});
-if(still){
-sweep(-bomb.r,bomb.r);
-pourPicture(p,app,{time:0.1});
 return;
 }
-return jumpTo(app,d);
+clearBoard(p,row);
+p.drop('picture');
+p.drop('fuse');
+row=null;
+yard.clear();
+ring(p,{x:bomb.x,z:bomb.z,w:bomb.r*2});
+flour.copy(crew.sheet,crew.copy);
+crew.robot.sketch.box=crew.dog.sketch.box=null;
+if(speller&&apps.app===speller){
+fuse(p);
+row=boardBox();
+board(p,false);
+}
+if(still||Math.abs(live.us-4)>0.45){
+land();
+sweep(-bomb.r,bomb.r);
+pourPicture(p,app,{time:0.1});
+}else jumpTo(app,d);
+poke();
 });

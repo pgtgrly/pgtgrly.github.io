@@ -40,7 +40,8 @@ export async function comic(box, asked, lost) {
   });
   const sharp = Math.min(devicePixelRatio || 1, small ? 2 : 1.6);
   book = new Book({ box, canvas, press, story, hand: new Hand(box), sharp });
-  page = controls(book, story, press);
+  const pinned = asked.has('u');
+  page = controls(book, story, press, pinned);
   const go = photo(book, story);
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
@@ -48,7 +49,6 @@ export async function comic(box, asked, lost) {
     lost();
   });
 
-  const pinned = asked.has('u');
   const first = book.views.find((v) => v.el.getBoundingClientRect().bottom > 0) || book.views[0];
   await Promise.all([press.prepare(), book.prepare(first), document.fonts.ready]);
   if (book.closed) return;

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One pane, one night. Scrolling turns the hours from nine in the evening to sunrise; a finger, yours or nobody's, writes in the mist; the rain does the rest.
+import { whileVisible } from './visible.js';
 import { clamp, mix, smooth, rng } from './kit/shape.js';
 import { dwell } from './dwell.js';
 import { prepared } from './linking.js';
@@ -285,7 +286,6 @@ function adapt(raw) {
 const onTheWay = [];
 let last = 0;
 function frame(time) {
-  requestAnimationFrame(frame);
   while (onTheWay.length && gl.getSyncParameter(onTheWay[0], gl.SYNC_STATUS) === gl.SIGNALED)
     gl.deleteSync(onTheWay.shift());
   if (onTheWay.length > 1 && time - last < 3000) return;
@@ -350,17 +350,22 @@ if (pinned) {
   await sign.ready;
   run(slowCard ? 30 : 130);
   let asked = 0;
-  addEventListener(
-    'scroll',
-    () => {
-      cancelAnimationFrame(asked);
-      asked = requestAnimationFrame(() => run(written?.stop === Math.round(place()) ? 2 : 26));
-    },
-    { passive: true },
-  );
+  if (!band)
+    addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(asked);
+        asked = requestAnimationFrame(() => run(written?.stop === Math.round(place()) ? 2 : 26));
+      },
+      { passive: true },
+    );
 } else {
   run(12);
   last = performance.now();
-  requestAnimationFrame(frame);
-  document.addEventListener('visibilitychange', () => (last = performance.now()));
+  whileVisible(frame, {
+    target: band ? canvas : null,
+    resume(time) {
+      last = time;
+    },
+  });
 }

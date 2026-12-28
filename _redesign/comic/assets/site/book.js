@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book: which panels there are, when each is drawn, and one canvas that follows the page and has them all on it.
+import { compileScene } from './linking.js';
+import { whenVisible, whileVisible } from './visible.js';
 import { clamp } from './kit/shape.js';
 import { speak } from './balloons.js';
 import { balloons, panels } from './measure.js';
@@ -84,7 +86,7 @@ export class Book {
   async prepare(v) {
     if (v.ready) return;
     this.make(v);
-    v.warming ??= this.press.r.compileAsync(v.scene, v.cam);
+    v.warming ??= compileScene(this.press.r, v.scene, v.cam);
     await v.warming;
     v.ready = true;
     v.fresh = false;
@@ -158,14 +160,15 @@ export class Book {
     for (const v of [...this.views].sort((a, b) => away(a) - away(b))) {
       if (v.ready) continue;
       await wait(breath);
+      if (document.hidden) await whenVisible();
+      if (this.closed) return;
       await this.prepare(v);
     }
   }
   run() {
     const frame = (now) => {
-      if (this.closed) return;
-      requestAnimationFrame(frame);
-      if (document.hidden) return;
+      if (this.closed) return false;
+
       const gap = Math.max(0, now - this.was);
       this.was = now;
       if (gap < 1500) this.gap = this.gap * 0.95 + gap * 0.05;
@@ -174,7 +177,11 @@ export class Book {
       else if (now - this.beat >= BEAT) this.#beat(now);
       if (this.dirty) this.compose();
     };
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      resume: (time) => {
+        this.was = time;
+      },
+    });
   }
   #hold() {
     for (const v of this.views)

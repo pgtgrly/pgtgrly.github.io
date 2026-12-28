@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog and the posts: a strip of the same sheet along the top, with a few doodles that will not sit still.
+import { whileVisible } from './visible.js';
 import { drawings, stamp } from './doodles/kinds.js';
 import { rng } from './kit/shape.js';
 const c = document.querySelector('.strip canvas'),
@@ -86,14 +87,17 @@ addEventListener('resize', () => {
   timer = setTimeout(lay, 150);
 });
 if (!still)
-  setInterval(() => {
-    if (document.hidden || scrollY > H || !all.length) return;
-    for (let i = 0; i < 7; i++) {
-      const o = all[Math.floor(Math.random() * all.length)];
-      o.f ^= 1;
-      one(o);
-    }
-  }, 260);
+  whileVisible(
+    () => {
+      if (!all.length) return;
+      for (let i = 0; i < 7; i++) {
+        const o = all[Math.floor(Math.random() * all.length)];
+        o.f ^= 1;
+        one(o);
+      }
+    },
+    { interval: 260, target: c },
+  );
 c.parentElement.addEventListener('click', (e) => {
   if (still || e.target.closest?.('a,button')) return;
   const b = c.getBoundingClientRect(),

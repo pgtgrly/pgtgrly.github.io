@@ -36,6 +36,8 @@ steam({x:-6,y:-4,z:-6,w:56,h:40,thick:0.8,seed:21,lean:0.5,scale:0.7,glow:1.6}),
 build(phone){
 if(this.phone===phone)return;
 this.phone=phone;
+
+this.boards?.traverse((m)=>m.geometry?.dispose());
 this.boards?.removeFromParent();
 this.boards=new T.Group();
 this.group.add(this.boards);

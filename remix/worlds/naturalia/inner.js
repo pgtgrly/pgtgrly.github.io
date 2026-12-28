@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{whenIdle}from'/remix/parts/visible.js';
 import{open}from'./folio/gl.js';
 import{Press}from'./folio/press.js';
 import{Sheet}from'./folio/sheet.js';
@@ -111,6 +112,4 @@ wake();
 window.world={sheets,book,newt};
 }
 
-document.fonts.ready.then(()=>
-(window.requestIdleCallback??setTimeout)(()=>start().catch(()=>root.classList.remove('js'))),
-);
+document.fonts.ready.then(()=>whenIdle(()=>start().catch(()=>root.classList.remove('js'))));

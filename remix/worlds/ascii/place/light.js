@@ -31,7 +31,7 @@ const IN=`in vec3 vP,vN,vQ;in vec4 vA;flat in vec4 vB;`;
 
 const STUFF=`${OUT}
 ${IN}
-uniform vec4 uShown;
+uniform vec4 uShown; uniform float uStamp, uOverprint;
 void main(){
  vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
  float d=distance(vP,uEye),kind=floor(vA.z+.5),x=vB.w,ink=vA.x,page=vA.w;vec2 l=light(vP,n,vA.y,d);
@@ -39,7 +39,15 @@ void main(){
  if(kind==${K.beam}.){if(h2(floor(gl_FragCoord.xy/vec2(4.,6.))+floor(uT*9.))>.42*exp(-length(vP-uBeam.xyz)*.006))discard;put(.5,.9,ink,kind,page,250.,d,0.);return;}
  if(kind==${K.rune}.){l=vB.y>1.5?vec2(.22,h1(floor(vB.x*7.))>.32?.95:.10):vec2(.0,1.);put(l.x,l.y,ink,kind,0.,vB.x,d,x/255.);return;}
  // an app's mark is typed in from the top, line by line
- if(vB.y>3.5){float line=mix(uShown.y,uShown.x,uShown.z)-vQ.y;if(line>0.){if(line>uShown.w)discard;put(.1,.9,3.,${K.words}.,page,vB.x,d,x);return;}}
+ if(vB.y>3.5){
+   float line=mix(uShown.y,uShown.x,uShown.z)-vQ.y;
+   if(line>0.){if(line>uShown.w)discard;put(.1,.9,3.,${K.words}.,page,vB.x,d,x);return;}
+   // A chase of gold type through the columns. It bends round the arcade,
+   // falls like rain, or rushes towards the two magnetic poles.
+   float a=uStamp==1.?abs(vQ.x)*.18+uT*.46:uStamp==2.?atan(vQ.y,vQ.x)/6.283-uT*.28:
+           uStamp==3.?vQ.y*.13+uT*.54+.18*sin(vQ.x*2.7):vQ.y*.12-uT*.6;
+   if(kind==${K.block}.&&fract(a+uOverprint*.5)<.086+uOverprint*.27)ink=3.;
+ }
  if(kind==${K.leaf}.||kind==${K.grass}.){
   float s=exp2(floor(log2(max(d,2.)*.011)));x=h2(floor(vP.xz/s+vP.y/s*.7)+3.7);
   if(kind==${K.leaf}.)l*=.72+.5*h2(floor(vP.xz/s*.5+vP.y/s)+9.);}
@@ -105,6 +113,8 @@ uBeam:{value:new T.Vector4()},
 uCover:{value:0.5},
 uDark:{value:0},
 uRip:{value:new T.Vector4(0,0,9,0)},
+uStamp:{value:0},
+uOverprint:{value:0},
 uShown:{value:new T.Vector4(0,1,1,0.7)},
 });
 

@@ -2,7 +2,7 @@
 // The bomb over the studio: a fuse that can be lit, and what happens to four hundred things on threads when it has burnt down.
 import { BOMB } from './picture.js';
 import { STUDIO, point, pose } from './places.js';
-import { after, before } from './words.js';
+import { after, before } from './speller.js';
 
 const REACH = 0.7, // seconds before the match gets there
   BURN = 1.5;
@@ -28,6 +28,18 @@ export class Fuse {
   }
   light() {
     const { w } = this;
+    if (w.other) {
+      w.reverse = !w.reverse;
+      this.boards.show(this.boards.app);
+      if (w.still) this.swarm.put(w.place());
+      else {
+        this.swarm.change(w.place(), w.reverse ? -1 : 1);
+        this.crew.change();
+        w.sound.play('winch', { pan: 0 });
+      }
+      w.dirty = true;
+      return;
+    }
     if (w.lit != null || this.swarm.busy) return;
     if (w.still) {
       if (!w.other) w.five = both && !w.five;

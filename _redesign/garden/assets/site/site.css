@@ -26,6 +26,9 @@
   user-select: none;
   -webkit-user-select: none;
 }
+html:not(.drawn) .sand {
+  pointer-events: none;
+}
 .drawn .sand {
   opacity: 1;
 }
@@ -67,15 +70,15 @@
 .lit .plot.on {
   opacity: 1;
 }
-.lit .plot > *,
-.lit [data-lies] {
+.lit .plot.on > *,
+.lit .on [data-lies] {
   will-change: transform;
 }
 .lit .on [data-lies] {
   pointer-events: auto;
 }
 /* the arrows between the apps take a press wherever they are: not from another stop */
-.lit .plot:not(.on) .apps-nav :is(button, a) {
+.lit .plot:not(.on) :is(.apps-nav, .apps-nav > *) {
   pointer-events: none;
 }
 .lit .on .rock,
@@ -766,8 +769,26 @@ html:not(.lit) .exits.exits.exits {
   left: auto;
   right: var(--side);
 }
+/* While the sand is being prepared, the visible words still belong
+   to the open stop. The lamps and pebbles have not been drawn yet. */
+.lit:not(.drawn) .slabs :is(li, summary),
+.lit:not(.drawn) .talking {
+  color: var(--ink);
+  text-shadow: none;
+}
+.lit:not(.drawn) .slabs details li {
+  color: var(--bg);
+}
+.lit:not(.drawn) .plot button:not(.apps-nav button) {
+  visibility: hidden;
+}
 .lit:not(.drawn) .hero .plot {
-  opacity: 1;
+  background:
+    radial-gradient(ellipse at 77% 51%, #524739 0 3.2svh, transparent 3.3svh),
+    radial-gradient(ellipse at 68% 56%, #73634f 0 2.1svh, transparent 2.18svh),
+    radial-gradient(ellipse at 82% 57%, #718051 0 1.5svh, transparent 1.58svh),
+    radial-gradient(ellipse at 76% 52%, transparent 0 10svh, var(--bg) 27svh),
+    repeating-radial-gradient(ellipse at 76% 52%, #c8b498 0 1px, #eadcc7 3px, transparent 5px 1.05svh);
 }
 .lit .plot {
   padding-bottom: max(4.3rem, env(safe-area-inset-bottom) + 3.8rem);

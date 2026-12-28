@@ -18,6 +18,7 @@ export function controls({ $$, cam, attend, tug, play, wake, blow, stop, points,
     let best = null,
       far = Infinity;
     for (const p of points()) {
+      if (p.active && !p.active()) continue;
       c.copy(p.where());
       const d = ray.ray.distanceToPoint(c),
         way = c.distanceTo(cam.position);

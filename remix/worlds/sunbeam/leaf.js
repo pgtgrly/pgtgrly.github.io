@@ -34,6 +34,7 @@ wheel,
 worker,
 air,
 }from'./plant.js';
+import{game}from'/remix/parts/speller.js';
 import{draw as mark}from'/remix/parts/marks.js';
 import{font}from'/remix/parts/faces.js';
 import{botch,hat}from'./botch.js';
@@ -43,7 +44,7 @@ import{LIT}from'./moods.js';
 
 const FUSE=1.5,
 AFTER=6.5,
-BUILD=1.9;
+BUILD=0.53;
 const CELL=5.4;
 
 
@@ -65,6 +66,7 @@ for(let a=0;a<7&&!on;a++)
 on=ink(x+Math.cos(a)*CELL*0.45*(a?1:0),y+Math.sin(a)*CELL*0.45*(a?1:0));
 if(on)out.push([x-50,y-50,dice(row*31+i*7)]);
 }
+sheet.width=sheet.height=1;
 return out.sort((a,b)=>b[1]-a[1]+(b[2]-a[2])*14);
 }
 
@@ -76,18 +78,63 @@ run=0;
 turn=0;
 
 constructor(app,tiles){
-this.show(app);
+this.recipes=new Map();
 this.tiles=tiles;
-this.out=tiles.map((t)=>(t.late?0:1));
+this.out=new Float32Array(tiles.length);
+this.show(app);
+this.built=BUILD;
 }
-show(app,was){
-this.was=was?this.sugar:null;
+show(app){
+if(!this.recipes.has(app)){
+if(this.recipes.size===4)this.recipes.delete(this.recipes.keys().next().value);
+const sugar=sugars(app),
+seams=new Path2D();
+for(const[x,y]of sugar)
+for(let k=0;k<4;k++){
+const a=(k*TAU)/6+TAU/12;
+seams[k?'lineTo':'moveTo'](
+x+50+Math.cos(a)*CELL*0.577,
+y+50+Math.sin(a)*CELL*0.577,
+);
+}
+const shape=new Path2D(app?.mark||'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z');
+this.recipes.set(app,{sugar,seams,shape});
+}
+Object.assign(this,this.recipes.get(app));
 this.app=app;
-this.sugar=sugars(app);
-this.shape=new Path2D(app?.mark||'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z');
+this.other=!!app&&app!==game;
+this.flavour={
+attract:['#fff4db','#ffaf64','#fd594e','#b52c45'],
+orbit:['#fffadc','#ffe26b','#ff9b27','#c74e24'],
+pour:['#f2fffc','#6bf7ee','#41adf5','#1869c5'],
+}[app?.motion]||['#fff6fb','#ffb4da','#ff6fb8','#c04f97'];
+this.since=Infinity;
 this.built=0;
+this.speed=0;
+this.hot=false;
+this.tiles.forEach(({late},i)=>(this.out[i]=late?0:1));
+}
+
+
+get rise(){
+return Math.min(this.lift,Math.max(0,this.place.board[1]-this.place.r*1.2));
+}
+tap(x,y){
+y+=this.rise-this.lift;
+if(!this.other)return;
+const{
+board:[cx,cy],
+r,
+}=this.place;
+if(Math.hypot(x-cx,y-cy)<r*1.25)this.bang();
 }
 bang(){
+if(this.other){
+this.hot=!this.hot;
+this.speed=1;
+this.built=0;
+return;
+}
 if(this.since>AFTER)this.since=0;
 }
 get lit(){
@@ -156,18 +203,21 @@ this.roof=(x)=>f.y+(s.phone?40:62)*z+Math.sin(x*0.006+1)*14*z;
 
 tick(s,dt){
 this.since+=dt;
-this.built+=dt;
-const wild=this.boom>=0?1+7*Math.exp(-this.boom*0.7):1;
-this.run-=dt*95*this.z*(this.boom>=0?wild:1);
+this.built=s.still?BUILD:this.built+dt;
+this.speed=Math.max(0,this.speed-dt*0.4);
+const wild=this.boom>=0?1+7*Math.exp(-this.boom*0.7):1+3*this.speed;
+this.run-=dt*95*this.z*wild;
 this.turn+=dt*1.7*wild;
-this.out=this.out.map(
-(o,i)=>o+((this.boom>=0.25||!this.tiles[i].late?1:0)-o)*(1-Math.exp(-dt*7)),
-);
+if(!this.other){
+const k=1-Math.exp(-dt*7);
+for(let i=0;i<this.out.length;i++)
+this.out[i]+=((this.boom>=0.25||!this.tiles[i].late?1:0)-this.out[i])*k;
+}
 
 const p=this.place,
 wish=
-s.pointer&&s.pointer[1]<p.belt
-?s.pointer
+s.pointer&&s.pointer[1]+this.rise-this.lift<p.belt
+?[s.pointer[0],s.pointer[1]+this.rise-this.lift]
 :[
 p.board[0]+Math.sin(s.time*0.5)*p.r*2.1,
 this.roof(p.board[0])+95*this.z+Math.sin(s.time*1.1)*26*this.z,
@@ -191,7 +241,7 @@ shake=this.boom>=0?Math.exp(-this.boom*3.2)*16*z:0;
 const{near,fire}=s,
 sheets=new Set([c,near,fire]),
 p=this.place,
-up=this.lift;
+up=this.rise;
 c.fillStyle=wash(c,0,s.H);
 c.fillRect(0,0,s.W,s.H);
 for(const q of sheets){
@@ -357,22 +407,16 @@ c.clip();
 disc(c,x,y,r*0.8,'#0e2550');
 disc(c,x,y,r*0.56,'#13306a');
 
-if(this.was&&k<0.6)
-for(const[i,[a,b,d]]of this.was.entries()){
-const f=clamp(k*3.2-d*0.7);
-if(f<1&&i%2===0)
-hexagon(
-c,
-x+(a/100)*size,
-y+(b/100)*size+f*f*r*2.2,
-(CELL/100)*size*0.55,
-K.sugar,
-f*3,
-);
-}
+
+const colour=this.flavour;
+c.fillStyle=colour[3];
+mark(c,this.app,x,y,size);
+c.fillStyle=thin(colour[1],0.4);
+mark(c,this.app,x,y-4*z,size);
 const count=this.sugar.length,
 come=(i)=>clamp((k-0.16-(i/count)*0.62)/0.2);
 c.save();
+if(k<1){
 c.beginPath();
 this.sugar.forEach(([a,b],i)=>{
 if(come(i)<1)return;
@@ -385,28 +429,23 @@ hy+Math.sin((v/6)*TAU+TAU/12)*hr,
 c.closePath();
 });
 c.clip();
+}
 c.translate(0,5*z);
-c.fillStyle='#c04f97';
+c.fillStyle=colour[3];
 mark(c,this.app,x,y,size);
 c.translate(0,-5*z);
-c.fillStyle=down(c,0,100,'#fff6fb','#ffb4da','#ff6fb8');
+c.fillStyle=down(c,0,100,colour[0],colour[1],colour[2]);
 mark(c,this.app,x,y,size);
 
 c.translate(x-size/2,y-size/2);
 c.scale(size/100,size/100);
 c.clip(this.shape,'evenodd');
-c.strokeStyle=thin('#c8508f',0.4);
-c.lineWidth=0.5;
-c.beginPath();
-for(const[a,b]of this.sugar)
-for(let v=0;v<4;v++)
-c[v?'lineTo':'moveTo'](
-a+50+Math.cos((v/6)*TAU+TAU/12)*CELL*0.577,
-b+50+Math.sin((v/6)*TAU+TAU/12)*CELL*0.577,
-);
-c.stroke();
+c.strokeStyle=thin(colour[3],0.52);
+c.lineWidth=0.48;
+c.stroke(this.seams);
 c.restore();
 let busy=[x,y-r*0.2];
+if(k<1)
 this.sugar.forEach(([a,b],i)=>{
 const f=come(i);
 if(f<=0||f>=1)return;
@@ -471,13 +510,43 @@ p.belt-17*z,
 0,
 );
 }
+if(this.other)this.candy(c,t);
+else{
 this.crates(c,t);
 this.bomb(c,t);
+}
 const d=p.dog,
 sway=Math.sin(t*0.8)*26*z;
 fetch(c,{x:d[0]+sway,y:p.belt,size:p.dh,pose:'run',time:t,glad:true});
 }
 
+candy(c,t){
+const{z,place:p,flavour:a}=this;
+const role=this.app.motion;
+const x0=p.bomb[0]-12*z,
+x1=p.crates[0]+p.wide*0.48;
+const w=Math.min((x1-x0)/3.7,88*z);
+for(let i=0;i<4;i++){
+const k=this.run/(w*4.1)+i*0.25,
+u=k-Math.floor(k);
+const v=TAU*u;
+const x=mix(x0,x1,u);
+const hop=
+role==='pour'
+?Math.abs(Math.sin(v*2))*0.34
+:role==='orbit'
+?0.26*(1+Math.sin(v))
+:0.08;
+c.save();
+c.translate(x,p.belt-w*(0.5+hop));
+c.rotate(role==='attract'?0.24*Math.cos(v*3):role==='orbit'?v:0.12*Math.sin(v*2));
+const skin=this.hot?[a[1],a[2],a[3]]:a;
+hexagon(c,0,w*0.065,w*0.56,skin,0);
+c.fillStyle=this.hot?a[0]:'#231349';
+mark(c,this.app,0,0,w*0.74);
+c.restore();
+}
+}
 crates(c,t){
 const{z,place:p}=this,
 many=this.out.reduce((a,b)=>a+b,0);
@@ -546,7 +615,7 @@ c.restore();
 top(c,s){
 const{z,place:p}=this,
 t=s.time,
-up=this.lit?1:this.boom>=0&&this.boom<3?0.4:0;
+up=this.other?Number(this.hot):this.lit?1:this.boom>=0&&this.boom<3?0.4:0;
 
 const[x,y]=p.botch,
 h=p.bh,

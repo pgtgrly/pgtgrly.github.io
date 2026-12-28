@@ -11,6 +11,7 @@ look: {"name": "kolam", "first_ink": "#fff", "title": "Kolam", "says": "One unbr
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/kolam/start.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -39,9 +40,9 @@ look: {"name": "kolam", "first_ink": "#fff", "title": "Kolam", "says": "One unbr
   </div></section>
   <section class="stop talks" id="talks" data-at="talks" aria-labelledby="h-t"><div class="frame"><h2 id="h-t">{{ t.talking }}</h2>
     <ul class="plates">{% for k in talks limit: 6 %}<li class="plate"><div><a href="{{ k.link }}">{{ k.short }}</a><p>{{ k.event }}, {{ k.place }}</p></div></li>{% endfor %}</ul></div></section>
-  <section class="stop studio" id="studio" data-at="studio" aria-labelledby="h-s"><div class="frame"><div class="stage"><div class="mark"><span class="plain">{% include remix/worlds/kolam/bomb.svg %}</span></div><div class="duo plain">{% include remix/worlds/kolam/duo.svg %}</div><button type="button" class="who live" data-who="robot" aria-label="{{ cast.robot }}"></button><button type="button" class="who live" data-who="dog" aria-label="{{ cast.dog }}"></button></div>
-    <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-do="bang"{% if game %} data-featured{% endif %}>Light the fuse</button></p>
-{% if game %}{% if game_later %}{% assign spelt = game_later | split: "" %}      <div data-featured class="tiles" aria-hidden="true" style="--l: {{ spelt.size }}">{% for c in spelt %}<i{% if forloop.index > game_now.size %} class="late"{% endif %}>{{ c }}</i>{% endfor %}<b></b></div>
+  <section class="stop studio" id="studio" data-at="studio" aria-labelledby="h-s"><div class="frame"><div class="stage"><div class="mark"><span class="plain" data-speller>{% include remix/worlds/kolam/bomb.svg %}</span></div><div class="duo plain">{% include remix/worlds/kolam/duo.svg %}</div><button type="button" class="who live" data-who="robot" aria-label="{{ cast.robot }}"></button><button type="button" class="who live" data-who="dog" aria-label="{{ cast.dog }}"></button></div>
+    <div class="say"><h2 id="h-s">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="live" data-do="bang" data-speller>Light the fuse</button></p>
+{% if game %}{% if spell_later %}{% assign spelt = spell_later | split: "" %}      <div data-speller class="tiles" aria-hidden="true" style="--l: {{ spelt.size }}">{% for c in spelt %}<i{% if forloop.index > spell_now.size %} class="late"{% endif %}>{{ c }}</i>{% endfor %}<b></b></div>
 {% endif %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">{{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}    </div></div></section>

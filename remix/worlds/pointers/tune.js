@@ -81,7 +81,13 @@ vibrato:0,
 }),
 moved:(places,mood,when)=>places.tide.level([1.5,0.8,0.6,0.6,0.8,1][Math.min(5,mood)],when,3),
 
-on:{'[data-light]':['fuse',['burst',{wait:2}]],scene:'click',stop:'flock',app:'flock'},
+on:{
+'[data-light][data-pattern]':['click',['flock',{wait:0.065}]],
+'[data-light]:not([data-pattern])':['fuse',['burst',{wait:2}]],
+scene:'click',
+stop:'flock',
+app:'flock',
+},
 effects:{
 click:(band,when,o)=>{
 band.tap(when,{what:'plastic',size:0.55,gain:0.36*o.gain});

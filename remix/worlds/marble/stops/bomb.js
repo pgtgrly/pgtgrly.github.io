@@ -136,7 +136,7 @@ return 1e-3;
 acts.push((dt)=>{
 const p=group.position,
 near=Math.abs(w.A.y-L.y)<26;
-put=clamp(put+(parked?dt:-dt)/0.75);
+put=clamp(put+(parked?dt:-dt)/0.28);
 if(put>0)c=0.5;
 else if(near||c>LANDS)c+=dt;
 if(w.float>0&&(w.float-=dt)<=0)w.loose.pull=-26;
@@ -186,7 +186,12 @@ else if(!put&&c<SWELLS)c=SWELLS;
 park(on,now){
 if(on===parked)return;
 parked=on;
-if(now)put=on?1:0;
+group.visible=!on;
+if(on){
+fire.intensity=0;
+flash=0;
+}
+if(now||on)put=on?1:0;
 if(!on)return void from.copy(home);
 if(c>BANG)(group.position.copy(home),(done=false));
 from.copy(put>0&&put<1?home:group.position);
@@ -195,6 +200,6 @@ jam.on=false;
 get parked(){
 return parked;
 },
-hit:(ray)=>c<BANG&&ray.distanceToPoint(group.position)<(parked?0.9:1.6),
+hit:(ray)=>!parked&&c<BANG&&ray.distanceToPoint(group.position)<1.6,
 };
 }

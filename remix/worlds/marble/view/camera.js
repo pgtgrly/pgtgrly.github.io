@@ -36,6 +36,14 @@ half=Math.max(M.W/2+(tall?2:2.6),((M.H*2+6)/2)*(tall?0:a)*1.02);
 }else{
 c=[0,M.C[k][1]+(tall?-5.4:k===4?0.6:0)];
 half=tall?7.9:Math.max(14.4,8.7*a);
+if(tall&&k===2){
+
+
+const room=w.H-(w.studioHeight||0)-147;
+const pixels=clamp(room/16.9,w.W/35,w.W/15.8);
+half=w.W/(2*pixels);
+c[1]=M.loop.y+3.58+(71-w.H/2)/pixels;
+}
 if(tall&&k===5)c[1]-=2.2;
 
 if(tall&&k===4)c[1]=M.bars[0].y+9.35-half/a;
@@ -55,17 +63,19 @@ tau=tauOf(w,u),
 far=Math.min(f,1-f);
 
 const more=w.over?.[i]??0,
-hold=more?0.1+PAGE:0.1;
+hold=more?0.1+PAGE:tall&&i===2?0.23:0.1;
+const arrive=tall&&i===1?0.2:0.1;
 a.y-=(w.lower?.[i]??0)+more*clamp(f/PAGE);
 b.y-=w.lower?.[i+1]??0;
 b.y-=u>5?(w.over?.[5]??0)*clamp((u-5)/PAGE):0;
-const ride=u>=5?0:smooth(f<0.5?hold:0.1,f<0.5?Math.max(0.36,hold+0.18):0.36,far);
+const ride=
+u>=5?0:smooth(f<0.5?hold:arrive,f<0.5?Math.max(0.36,hold+0.18):0.36,far);
 M.track.at(tau,O);
 const lag=(w.eye||=V(O.x,O.y,O.z));
 X.set(O.x,O.y,O.z);
 if(w.still||lag.distanceTo(X)>30)lag.copy(X);
 else lag.lerp(X,1-Math.exp(-dt*9));
-const g=smooth(hold,0.9,f),
+const g=smooth(hold,1-arrive,f),
 sx=mix(a.x,b.x,g),
 sy=mix(a.y,b.y,g),
 sd=mix(a.d,b.d,g),

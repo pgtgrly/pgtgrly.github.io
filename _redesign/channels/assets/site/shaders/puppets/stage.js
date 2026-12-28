@@ -72,7 +72,6 @@ vec3 stage(vec2 p) {
     map(P);
     float g=gI,n=gN;
     N=nor(P,.004);
-    map(P);
     gI=g;
     gN=n;
     a=paint(P,N,nap,shine,glow);

@@ -28,6 +28,11 @@ if(!gl.getProgramParameter(p,gl.LINK_STATUS))
 throw new Error(
 `${name}: ${p.parts.map((s)=>gl.getShaderInfoLog(s)).join(' ')} ${gl.getProgramInfoLog(p)}`,
 );
+for(const part of p.parts){
+gl.detachShader(p,part);
+gl.deleteShader(part);
+}
+p.parts=null;
 p.at={};
 for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
 const uniform=gl.getActiveUniform(p,i).name.replace('[0]','');
@@ -54,6 +59,7 @@ return t;
 export const cover=(canvas)=>{
 const{width,height}=canvas;
 const d=canvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,width,height).data;
+canvas.width=canvas.height=1;
 const out=new Uint8Array(width*height);
 for(let k=0;k<out.length;k++)out[k]=d[k*4+3];
 return out;

@@ -12,6 +12,7 @@ look: {"name": "caustic", "first_ink": "#fff", "title": "Bent light", "says": "W
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/caustic/main.js">
 <link rel="modulepreload" href="/remix/worlds/caustic/start.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/caustic/page.js">
 <link rel="modulepreload" href="/remix/worlds/caustic/gl.js">
 <link rel="modulepreload" href="/remix/worlds/caustic/shaders/common.js">
@@ -45,6 +46,7 @@ look: {"name": "caustic", "first_ink": "#fff", "title": "Bent light", "says": "W
 <link rel="modulepreload" href="/remix/worlds/caustic/shaders/drawn.js">
 <link rel="modulepreload" href="/remix/worlds/caustic/hands.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
+<link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
 <link rel="modulepreload" href="/remix/worlds/caustic/tune.js">
@@ -72,16 +74,16 @@ look: {"name": "caustic", "first_ink": "#fff", "title": "Bent light", "says": "W
       <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
       <p>{{ cast_line }}</p>
       <p class="lk"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      <p class="do"><button type="button" data-do="call">Call {{ cast.dog }}</button>{% if game_later %}<button type="button" data-do="fuse" data-featured>Light the fuse</button>{% endif %}</p>
+      <p class="do"><button type="button" data-do="call">Call {{ cast.dog }}</button>{% if spell_later %}<button type="button" data-do="fuse" data-speller>Light the fuse</button>{% endif %}</p>
       <p class="said" role="status"></p>
-      <p class="aside">Tap the figures to greet them, or tap the fuse to light it.</p>
+      <p class="aside">Tap the figures to greet them.{% if spell_later %}<span data-speller> Tap the fuse to light it.</span>{% endif %}</p>
     </div>
     <div class="view">
       <i class="pool" data-cloth="2"></i>
       <i class="stand" data-glass="robot"></i><i class="stand" data-glass="tumbler" data-gain="1.5"></i><i class="stand" data-glass="dog"></i>
       <i class="glow" data-word="studio" data-gain=".40"></i>
       <button type="button" data-who="robot" aria-label="Say hello to {{ cast.robot }}"></button><button type="button" data-who="dog" aria-label="Call {{ cast.dog }}"></button>
-      <img class="mark" src="/remix/parts/studio-mark.svg" width="120" height="120" alt="">{% include remix/worlds/caustic/pair.html %}{% if game_later %}<p class="letters" aria-hidden="true" data-featured>{{ game_later }}</p>{% endif %}
+      <img class="mark" data-speller src="/remix/parts/studio-mark.svg" width="120" height="120" alt="">{% include remix/worlds/caustic/pair.html %}{% if spell_later %}<p class="letters" aria-hidden="true" data-speller>{{ spell_later }}</p>{% endif %}
     </div>
     {% if game %}<div class="say game">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }} {{ game.when }}.</p>

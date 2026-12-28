@@ -45,7 +45,7 @@ new T.LatheGeometry(
 );
 
 
-function marigold(){
+export function marigold(){
 const g=new T.SphereGeometry(1,10,6),
 p=g.attributes.position;
 for(let i=0;i<p.count;i++){

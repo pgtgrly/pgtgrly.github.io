@@ -61,7 +61,7 @@ stamp(
 sl?'slide':s.glee>0?'cheer':s.t%3<1.5?'stand':'step',
 mix(f[0],f[2],smooth(0,1,s.ran)),
 mix(f[1],f[3],smooth(0,1,s.ran))-(hop?Math.sin(((s.t%5)/0.5)*Math.PI)*12:0),
-state.L.small?178:118,
+state.L.small?151:118,
 {flip:f[2]>f[0]&&sl?1:sl?-1:1},
 );
 

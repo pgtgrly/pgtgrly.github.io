@@ -64,13 +64,10 @@ const{k}=b.closest('.slab').dataset;
 b.onclick=()=>go(w.near===k?null:k);
 }
 document.addEventListener('focusin',(e)=>{
+if(!e.target.matches(':focus-visible'))return;
 const text=e.target.closest?.('.slab .text');
 if(text&&text.parentElement.dataset.k!==w.near)go(text.parentElement.dataset.k,true);
-else if(
-e.target.matches('.slab h2 button:focus-visible')&&
-w.near&&
-w.near!==e.target.closest('.slab').dataset.k
-)
+else if(e.target.matches('.slab h2 button')&&w.near&&w.near!==e.target.closest('.slab').dataset.k)
 go(null,true);
 });
 }

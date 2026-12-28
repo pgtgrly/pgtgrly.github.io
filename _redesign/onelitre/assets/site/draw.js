@@ -216,6 +216,8 @@ export function render(part = 255, spots) {
   if (part & SHAPE) {
     onto(state.T.surf);
     set(P.surf, com, state.cold && part < 128 ? state.cold.live : alive(v), {
+      tPrint: places[i].print || places[j].print || tC,
+      uPrint: places[i].plate || places[j].plate || [0, 0, 0, 0],
       tA: places[i][state.tex],
       tB: places[j][state.tex],
       tT: table,

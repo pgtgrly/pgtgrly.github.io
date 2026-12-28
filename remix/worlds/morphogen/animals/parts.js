@@ -117,10 +117,76 @@ wavy,
 34,
 );
 
-export function feeler(r,tip,color='#ff8a2b'){
+
+const SPANS=22,
+SIDES=7;
+const ring=Array.from({length:SIDES},(_,i)=>{
+const a=(i*Math.PI*2)/SIDES;
+return[-Math.cos(a),Math.sin(a)];
+});
+function filament(r,joints){
+const points=Array.from({length:joints},()=>V3());
+const curve=new T.CatmullRomCurve3(points);
+const geometry=new T.BufferGeometry();
+const data=()=>
+new T.BufferAttribute(new Float32Array((SPANS+1)*SIDES*3),3).setUsage(T.DynamicDrawUsage);
+const position=data(),
+normal=data(),
+index=[];
+for(let i=0;i<SPANS;i++){
+for(let j=0;j<SIDES;j++){
+const a=i*SIDES+j,
+b=i*SIDES+((j+1)%SIDES);
+index.push(a,a+SIDES,b,a+SIDES,b+SIDES,b);
+}
+}
+geometry.setIndex(index);
+geometry.setAttribute('position',position);
+geometry.setAttribute('normal',normal);
+const sphere=(geometry.boundingSphere=new T.Sphere());
+const path=Array.from({length:SPANS+1},()=>V3());
+const T0=V3(),
+N=V3(),
+B=V3(),
+O=V3();
+function bend(lamp){
+let reach=0;
+sphere.center.copy(points[0]);
+for(let i=0;i<=SPANS;i++){
+curve.getPoint(i/SPANS,path[i]);
+reach=Math.max(reach,path[i].distanceToSquared(sphere.center));
+}
+sphere.radius=Math.sqrt(reach)+r;
+
+
+N.set(0,0,1);
+for(let i=0;i<=SPANS;i++){
+const at=path[i];
+T0.subVectors(path[i+1]??at,path[i-1]??at);
+if(T0.lengthSq()<1e-10)T0.copy(UP);
+T0.normalize();
+if(Math.abs(N.dot(T0))>0.9999)N.set(Math.abs(T0.x)<0.9?1:0,0,Math.abs(T0.x)<0.9?0:1);
+B.crossVectors(T0,N).normalize();
+N.crossVectors(B,T0);
+for(let j=0;j<SIDES;j++){
+const k=i*SIDES+j;
+O.copy(N).multiplyScalar(ring[j][0]).addScaledVector(B,ring[j][1]);
+normal.setXYZ(k,O.x,O.y,O.z);
+position.setXYZ(k,at.x+O.x*r,at.y+O.y*r,at.z+O.z*r);
+}
+}
+position.needsUpdate=normal.needsUpdate=true;
+lamp.position.copy(path[SPANS]);
+lamp.quaternion.setFromUnitVectors(UP,T0);
+}
+return{geometry,points,bend};
+}
+
+export function feeler(r,tip,joints=4,color='#ff8a2b'){
 const G=new T.Group(),
+line=filament(r,joints),
 wire=new T.Mesh(
-new T.BufferGeometry(),
+line.geometry,
 new T.MeshPhysicalMaterial({color:'#7d8f86',roughness:0.35,clearcoat:0.5}),
 ),
 lamp=new T.Mesh(
@@ -138,13 +204,8 @@ G.add(wire,lamp);
 return{
 group:G,
 lamp,
-lay(points){
-const c=new T.CatmullRomCurve3(points);
-wire.geometry.dispose();
-wire.geometry=new T.TubeGeometry(c,22,r,7);
-lamp.position.copy(c.getPoint(1));
-lamp.quaternion.setFromUnitVectors(UP,c.getTangent(1));
-},
+points:line.points,
+lay:()=>line.bend(lamp),
 };
 }
 const UP=V3(0,1,0);

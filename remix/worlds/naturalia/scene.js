@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whenIdle,whileVisible}from'/remix/parts/visible.js';
 import{open}from'./folio/gl.js';
 import{Press}from'./folio/press.js';
 import{Sheet}from'./folio/sheet.js';
@@ -143,29 +144,21 @@ return true;
 }
 
 
-let[before,asleep]=[0,true];
+let before=0;
 function loop(when){
-if(document.hidden)return void(asleep=true);
 const dt=Math.min(soft?0.2:0.05,Math.max(0.001,(when-before)/1000));
 before=when;
 tick(dt);
 draw();
-if(soft)setTimeout(()=>requestAnimationFrame(loop),30);
-else requestAnimationFrame(loop);
 }
 function wake(){
 changed=true;
-if(still){
-const until=performance.now()+24;
+if(!still||document.hidden)return;
+const until=performance.now()+6;
 let more;
 while((more=tick(0.02))&&performance.now()<until);
-if(more)setTimeout(wake);
+if(more)reprint();
 draw();
-}else if(asleep&&!pinned){
-asleep=false;
-before=performance.now();
-requestAnimationFrame(loop);
-}
 }
 function pose(u,warm){
 scrollTo({top:book.scroll(u),behavior:'instant'});
@@ -178,7 +171,17 @@ for(let i=0;i<warm;i++)tick(0.034,true);
 changed=true;
 draw();
 }
-for(const s of sheets)Object.assign(s,{still,wake:()=>wake(),play:(...a)=>play(...a)});
+
+let pending=false;
+function reprint(){
+if(pending||!still||document.hidden)return;
+pending=true;
+requestAnimationFrame(()=>{
+pending=false;
+wake();
+});
+}
+for(const s of sheets)Object.assign(s,{still,reprint,wake:()=>wake(),play:(...a)=>play(...a)});
 fit();
 hands({book,sheets,lens,rag,newt,play,wake,heard});
 addEventListener('resize',()=>{
@@ -188,21 +191,30 @@ wake();
 });
 addEventListener('load',fit);
 document.addEventListener('visibilitychange',()=>!document.hidden&&wake());
-addEventListener('scroll',()=>still&&wake(),{passive:true});
+addEventListener('scroll',reprint,{passive:true});
 if(pinned)pose(Number(query.get('u')),Number(query.get('warm')??20));
 else{
-if(still)sheets.forEach((s)=>s.finish());
+if(still){
+sheets.forEach((s)=>s.finish());
 wake();
+}else
+whileVisible(loop,{
+interval:soft?34:0,
+resume(time){
+before=time;
+},
+});
 
-const idle=window.requestIdleCallback??((fn)=>setTimeout(fn,200));
+const idle=()=>whenIdle(next,{fallback:200});
 const next=()=>{
 const s=sheets.find((one)=>one.due);
 if(!s)return;
 s.ready();
-wake();
-setTimeout(()=>idle(next),60);
+const[,top,,height]=s.rect;
+if(top<scrollY+book.H&&top+height>scrollY)wake();
+setTimeout(idle,60);
 };
-setTimeout(()=>idle(next),1200);
+setTimeout(idle,1200);
 }
 window.world={
 run:(n)=>{

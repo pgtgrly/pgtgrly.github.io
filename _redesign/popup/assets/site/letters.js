@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The app's letters, on tiles that stand on a fold. The late ones lie flat on the ice until somebody pulls the strip.
-import { tiles, mixed } from './words.js';
+import { tiles, mixed } from './speller.js';
 import * as T from './kit/three.min.js';
 import { V, join } from './kit/geo.js';
 import { TAU, clamp, smooth } from './kit/shape.js';

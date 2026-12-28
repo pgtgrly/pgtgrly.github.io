@@ -107,7 +107,7 @@ w.mend.begin({
 from:e.y0+e.rows[0],
 to:e.y0+e.rows[1],
 high:e.rows[1]-e.rows[0],
-pace:w.D.nx/0.95,
+pace:w.D.nx/0.43,
 dir:d>0?-1:1,
 });
 this.feel('dog','runs');

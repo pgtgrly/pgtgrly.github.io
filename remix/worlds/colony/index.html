@@ -11,6 +11,7 @@ look: {"name": "colony", "first_ink": "#fff", "title": "Ant colony", "says": "A 
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/colony/colony.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -51,11 +52,11 @@ look: {"name": "colony", "first_ink": "#fff", "title": "Ant colony", "says": "A 
     <div class="label"><h2 id="h-trap">The jumpers</h2><p class="aside look">Trap-jaw ants bite the ground so hard that it throws them. It’s how they get out of trouble.</p><p class="ant moves aside">Tap one.</p></div>
   </section>
   <section class="stop" data-stop="forage" data-side="left" aria-labelledby="h-studio">
-    <div class="label"><img class="mark" src="/remix/parts/studio-mark.svg" width="72" height="72" alt=""><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
-      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
-      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p class="go"><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a></p>
-      <p data-featured class="ant aside">The word is sugar, and the ants are taking it home. <span class="moves">Tap the bomb.</span></p>{% endif %}</div>
+    <div class="label"><img class="mark" src="/remix/parts/studio-mark.svg" width="72" height="72" alt=""><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
+      <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p></div>{% endfor %}{% include remix/apps-end.html %}
+      {% endif %}<p class="go"><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a>{% if game %}<button type="button" data-sugar>Scatter sugar</button>{% endif %}</p>
+      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      {% if game %}<p class="ant aside">The ants carry the sugar home. Tap the ground to leave more.</p>{% endif %}</div>
   </section>
   <section class="stop extra" data-stop="herd" data-side="right" aria-labelledby="h-herd">
     <div class="label"><h2 id="h-herd">Cattle</h2><p class="aside">Black garden ants keep aphids. They stroke them for honeydew, and they see off anything that comes to eat the herd.</p><p class="ant aside">Tap an aphid to milk it.</p></div>

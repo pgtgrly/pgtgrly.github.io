@@ -30,8 +30,8 @@ layout: null
     <div class="put bang" data-put="bomb"></div>
     <div class="put tiles" data-put="tiles"></div>
     <div class="put crew" data-put="crew"></div>
-    <div class="note" data-on="label"><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" data-boom>Light the fuse</button></p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
-      <p>{{ game_line }} {{ game.when }}. <a href="{{ game.link }}">See the game</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
+    <div class="note" data-on="label"><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" data-boom>Light the fuse</button></p>{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="chain-stitch" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><path d="{{ game.mark | escape }}" fill="#116470" stroke="#efac55" stroke-width="4" stroke-dasharray="5 4"/><path d="M0 98Q10 111 25 97T57 99" fill="none" stroke="#8a2816" stroke-width="4" stroke-dasharray="4 6"/></svg>{% endif %}{{ game.name }}</h3>
+      <p>{{ game_line }} {{ game.when }}. <a href="{{ game.link }}" aria-label="See the app {{ game.name | escape }}">See the app</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div>
   </div></section>
   <section class="part talks" data-part="3" id="talks" aria-labelledby="h3"><div class="plot">
     <h2 class="sewn" id="h3" data-chain>Talks</h2>

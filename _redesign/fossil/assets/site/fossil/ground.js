@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The trench. A height map of loose sand over packed earth over rock, as long as the page. Sand is never lost while you work: a brush carries it, a trowel loosens earth into it, and it runs downhill when it is too steep.
+import { compileScene } from '../linking.js';
 import * as T from '../kit/three.min.js';
 
 export const NS = 8,
@@ -46,7 +47,7 @@ export async function noisePicture(r, materials) {
   // Compile the ground, depth and light passes in the same batch as the noise.
   const passes = new T.Scene();
   for (const mat of [m, ...materials]) passes.add(new T.Mesh(quad.geometry, mat));
-  await r.compileAsync(passes, eye);
+  await compileScene(r, passes, eye);
   pass(r, m, t);
   r.setRenderTarget(null);
   m.dispose();
@@ -121,7 +122,8 @@ if(uMode==3){vec2 f=vec2(dot(d,vec2(-uDir.y,uDir.x)),dot(d,uDir))/uR;float m=0.;
 return exp(-r*r*2.4)*uF*(uMode==4?1.:.55+.8*vn(q*.05+uSeed));}
 void main(){vec4 s=texture2D(uS,v);vec2 q=pg(v),o=q;float J=1.;if(uMode==0||uMode==1){o=uP.xy+(q-uDir*uR*(uMode==1?1.25:.95)-uP.xy)/1.32;J=.574;}else if(uMode==3){o=uP.xy+(q-uP.xy)/1.7;J=.346;}else{o=uP.xy+(q-uP.xy)/1.5;J=.444;}
 float m=mask(q);vec2 ov=vec2(o.x,uPage.y-o.y)/uPage;vec4 s2=texture2D(uS,ov);float m2=mask(o);
-if(uMode==6){vec4 b=texture2D(uB,v);float left=1.-uF*smoothstep(1.,.62,length(q-uP.xy)/uR);s.r*=left;if(b.r>b.g+.3)s.g*=left;}else if(uMode==5){s.r+=uF*uP.z*exp(-dot(q-uP.xy,q-uP.xy)/(uR*uR));}else{float keep=uMode==3?.72:1.;float take=min(s.r,s.r*m*keep),give=s2.r*m2*keep*J;if(uMode==1||uMode==4){float dg=min(s.g,uP.z*m),dg2=min(s2.g,uP.z*m2);s.g-=dg;give+=dg2*J*1.15;s.b=max(s.b,min(1.,m*1.4)*step(.02,dg));}if(uMode==3){s.g=max(0.,s.g-1.2*m);}s.r+=give-take;s.a*=1.-min(1.,max(m,m2*.8)*1.1);}
+if(uMode==6){vec4 b=texture2D(uB,v);float left=1.-uF*smoothstep(1.,.62,length(q-uP.xy)/uR);s.r*=left;if(b.r>b.g+.3)s.g*=left;
+else if(uP.z>0.)s.g=mix(b.a,s.g,left);}else if(uMode==5){s.r+=uF*uP.z*exp(-dot(q-uP.xy,q-uP.xy)/(uR*uR));}else{float keep=uMode==3?.72:1.;float take=min(s.r,s.r*m*keep),give=s2.r*m2*keep*J;if(uMode==1||uMode==4){float dg=min(s.g,uP.z*m),dg2=min(s2.g,uP.z*m2);s.g-=dg;give+=dg2*J*1.15;s.b=max(s.b,min(1.,m*1.4)*step(.02,dg));}if(uMode==3){s.g=max(0.,s.g-1.2*m);}s.r+=give-take;s.a*=1.-min(1.,max(m,m2*.8)*1.1);}
 gl_FragColor=vec4(max(0.,s.r),s.gba);}`,
       u,
     );
@@ -156,7 +158,8 @@ gl_FragColor=vec4(max(0.,s.r),s.gba);}`,
   touch(mode, x, y, dx, dy, R, f, dig = 0) {
     const u = this.u,
       c = this.cell,
-      e = R * (mode === 1 || mode === 0 ? 2.7 : 2.9),
+      // The clearing brush has no displacement or blur beyond its rim.
+      e = mode === 6 ? R + c : R * (mode === 1 || mode === 0 ? 2.7 : 2.9),
       l = Math.hypot(dx, dy) || 1,
       x0 = Math.max(0, Math.floor((x - e) / c)),
       x1 = Math.min(this.w, Math.ceil((x + e) / c)),

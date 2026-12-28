@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{output}from'/remix/parts/sound/page.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 export function clatter(w){
-const A=new(window.AudioContext||window.webkitAudioContext)(),
+const A=output(),
 out=A.createGain(),
 lim=A.createDynamicsCompressor();
 out.gain.value=0;

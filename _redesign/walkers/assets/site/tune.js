@@ -70,7 +70,8 @@ export const plan = {
   }),
   // what the visitor does, and the noise it makes (see sound/along.js)
   on: {
-    '[data-light]': ['fuse', ['burst', { wait: 2 }]],
+    '[data-bounce]': 'boing',
+    '[data-light]:not([data-bounce])': ['fuse', ['burst', { wait: 2 }]],
     '[data-run]': 'whistle',
     '[data-forget]': 'wobble',
     '[data-how]': 'wobble',

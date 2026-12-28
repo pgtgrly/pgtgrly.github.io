@@ -21,7 +21,7 @@ const acts = [...document.querySelectorAll('.act')],
       .trim()
       .split(/[\s|]+/)
       .filter(Boolean);
-const FORM = { ball: 0, bomb: 1, cat: 2, wave: 3, nib: 4, pool: 5, lens: 6 },
+const FORM = { ball: 0, bomb: 1, cat: 2, wave: 3, nib: 4, pool: 5, lens: 6, emblem: 7 },
   scenes = band
     ? [{ form: 'ball', rows: canvas.dataset.wall ? [canvas.dataset.wall] : [] }]
     : acts.map((a) => ({

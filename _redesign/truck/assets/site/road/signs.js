@@ -3,7 +3,7 @@
 import * as T from '../kit/three.min.js';
 import { body, font } from '../faces.js';
 import * as A from '../paint.js';
-import { enamel } from '../trucks/materials.js';
+import { enamel, tex } from '../trucks/materials.js';
 
 const NEXT = ['Tea', 'Blog', 'Studio', 'Tea', 'Games', 'Talks', 'Home'];
 
@@ -18,9 +18,8 @@ export const signs = {
     c.fillText(NEXT[i % NEXT.length], 29, 38);
     c.font = font(22, 700, body);
     c.fillText(String((i % 5) + 1), 29, 64);
-    const map = new T.CanvasTexture(b.paint);
-    map.colorSpace = T.SRGBColorSpace;
-    map.anisotropy = 8;
+    b.mask.width = 0;
+    const map = tex(b.paint, true);
     return new T.MeshStandardMaterial({ map, transparent: true, roughness: 0.6 });
   },
   shops: () =>

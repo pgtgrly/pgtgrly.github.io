@@ -302,7 +302,7 @@
   transform: scaleX(-1);
 }
 .front .apps-nav .dot {
-  width: calc(12 * var(--px));
+  width: max(44px, calc(12 * var(--px)));
   background: none;
   box-shadow: none;
 }
@@ -683,5 +683,102 @@ html:not(.js) [data-sound] {
   }
   .front .s-name {
     padding-bottom: 66px;
+  }
+}
+/* The bridge carries real letters below the workshop floor. Reserve
+   the whole row before the caption, even on a short phone. */
+.js .s-studio {
+  padding-top: calc(44lvh + 28 * var(--px));
+}
+@media (max-width: 700px) {
+  .js .s-studio {
+    padding-top: calc(34lvh + 28 * var(--px));
+    font-size: clamp(16px, 4.6vw, calc(10 * var(--px)));
+    line-height: 1.29;
+  }
+  .js .front .s-studio h2 {
+    font-size: min(6.9vw, calc(17 * var(--px)));
+    line-height: 1.1;
+    letter-spacing: -0.032em;
+    margin-right: 0;
+  }
+  .js .s-studio h3 {
+    font-size: 1em;
+    line-height: inherit;
+  }
+  .js .s-studio :is(a, button) {
+    min-height: 44px;
+  }
+  .js .s-studio .go {
+    gap: 12px;
+  }
+  .js .s-studio .box {
+    padding: 12px;
+  }
+}
+/* Keep the bottom row on a short screen. Leave the full blocks
+   for each tap and take the space from between the lines. */
+@media (max-width: 700px) and (max-height: 44rem) {
+  .js .s-studio .box > * + *,
+  .js .s-studio .cols > * > * + *,
+  .js .s-studio .app > * + * {
+    margin-top: 4px;
+  }
+  .js .s-studio {
+    line-height: 1.24;
+    font-size: 1rem;
+    padding-top: calc(34lvh + 30 * var(--px));
+  }
+  .js .s-studio .one-by-one .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+  .js .s-studio .app > p:not(.go) {
+    grid-column: 1/-1;
+  }
+  .js .s-studio .app > p.go {
+    grid-area: 1/2;
+    max-width: 10.8rem;
+    justify-content: flex-end;
+  }
+}
+@media (pointer: coarse) {
+  .js .s-studio .apps-nav:has(.dot:nth-child(6)) {
+    --step-size: max(44px, 2.75rem, 16 * var(--px));
+    box-sizing: border-box;
+    padding-inline: max(var(--step-size), calc(50% - 2 * var(--step-size) - 3 * var(--px)));
+  }
+  .js .s-studio .apps-nav:has(.dot:nth-child(6)) > [data-step] {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+  }
+  .js .s-studio .apps-nav > [data-step='-1'] {
+    left: 0;
+  }
+  .js .s-studio .apps-nav > [data-step='1'] {
+    right: 0;
+  }
+}
+@media (max-height: 44rem) and (max-width: 700px) {
+  /* The camera centres on the entire stop. Counter the second
+     row of controls with equal space for the bridge above. */
+  .js .s-studio:has(.dot:nth-child(6)) {
+    padding-top: calc(34lvh + 30 * var(--px) + 3rem);
+  }
+  .js .front .s-studio:has(.dot:nth-child(6)) h2 {
+    font-size: min(5.95vw, 1.45rem);
+  }
+  .js .s-studio .one-by-one:has(.dot:nth-child(6)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .js .s-studio .one-by-one:has(.dot:nth-child(6)) .apps-row {
+    grid-row: 2;
+  }
+  .js .s-studio .one-by-one:has(.dot:nth-child(6)) .apps-nav {
+    grid-row: 1;
   }
 }

@@ -63,7 +63,7 @@ color: var(--link);
 }
 
 
-.front [style*='pointer-events: none'] .apps-nav button {
+.front [style*='pointer-events: none'] :is(.apps-nav, .apps-nav > *) {
 pointer-events: none;
 }
 
@@ -143,7 +143,7 @@ color: #ffe6b4;
 line-height: 1.2;
 }
 @media (hover: hover) {
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
 background: #ffd58c;
 color: var(--night);
 }
@@ -514,4 +514,15 @@ grid-template-columns: repeat(2, 1fr);
 .js .job {
 width: 80vw;
 }
+}
+
+.js .words.shown::before {
+content: '';
+position: absolute;
+inset: -1.5rem -1.6rem;
+border-radius: 32%;
+background: rgb(15 31 53 / 0.7);
+filter: blur(16px);
+pointer-events: none;
+z-index: -1;
 }

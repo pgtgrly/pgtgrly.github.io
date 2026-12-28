@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{nameRows}from'/remix/parts/words.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{TAU,mix,clamp,smax}from'/remix/parts/kit/shape.js';
 import{at}from'/remix/parts/kit/geo.js';
@@ -164,20 +165,23 @@ M.gold(),
 }
 
 for(const[word,y]of[
-['PRANAV',6.0],
-['GARG',-4.55],
+[nameRows[0],6.0],
+[nameRows[1],-4.55],
 ]){
-const h=4.05,
-W=0.6,
+const h=Math.min(4.05,28/write(word,{gap:0.3}).box.w),
+W=(h*0.6)/4.05,
 t=write(word,{height:h,gap:0.3});
 t.letters.forEach((l,i)=>{
 const S=t.strokes.filter((_,k)=>t.of[k]===i).map((s)=>s.map(([a,b])=>[a-l.x,b-l.y])),
 D=distance(S),
 cut='GCS'.includes(l.c),
 f=(a,b)=>smax(D(a,b)-W/2,cut?-9:Math.abs(b)-h/2,0.02),
-q=trace(f,-h*0.62,-h*0.66,h*0.62,h*0.66,0.05),
-g=plate(q.outer[0],q.holes,0,0.34,0.085,0.8);
+left=Math.max(h*0.62,l.w*0.5+W*0.75),
+q=trace(f,-left,-h*0.66,left,h*0.66,(0.05*h)/4.05);
+for(const outer of q.outer){
+const g=plate(outer,q.holes,0,0.34,Math.min(0.085,W*0.22),0.8);
 add('letter',g,M.letter(),[l.x,y+l.y,4.96],74,{more:{c:l.c,swap:true}});
+}
 });
 }
 

@@ -374,8 +374,12 @@ box(3,11,10,2,3,'#eef4ff',5*rim);
 box(8,2.4,1.5,11,-5,'#ffffff',7*rim);
 box(5,5,3,0,13,'#ffffff',1.1*fill);
 const p=new T.PMREMGenerator(r),
-t=p.fromScene(s,0.025,0.1,100).texture;
+t=p.fromScene(s,0.025,0.1,100,{size:128});
 p.dispose();
+for(const box of s.children){
+box.geometry.dispose();
+box.material.dispose();
+}
 return t;
 }
 export function paper(w,h,z,dark=0.42){

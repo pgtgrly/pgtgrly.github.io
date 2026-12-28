@@ -24,7 +24,10 @@ line=curve.getPoints(smooth).map((p)=>new T.Vector2(Math.max(0,p.x),p.y));
 return new T.LatheGeometry(line,round);
 }
 
-export function matter(look,tube){
+
+
+const surfaces=new WeakMap();
+function finish(look){
 const plastic=look.tile({
 size:512,
 bump:0.004,
@@ -53,6 +56,11 @@ dark:0,
 height:'h=.5+tf(p,24.)*.25+tn(p*90.,90.)*.1;',
 colour:'c=vec3(.92+.08*tf(p,5.));rough=.93;',
 });
+return{plastic,wall,wood};
+}
+export function matter(look,tube){
+if(!surfaces.has(look))surfaces.set(look,finish(look));
+const{plastic,wall,wood}=surfaces.get(look);
 const lit=(m)=>tube.light(m);
 return{
 beige:lit(stuff(plastic,{scale:0.8,tint:BEIGE,vary:0.05,key:'beige'})),

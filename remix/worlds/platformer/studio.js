@@ -122,7 +122,19 @@ crown,
 crownAt:b.crown,
 cap:b.cap,
 });
-apps.on(({app})=>ph.show(app,z.still));
+const handle=document.querySelector('[data-do="bomb"]');
+const isPin=()=>!!apps.app&&!ph.playing();
+function select(app,first=false){
+if(!first)ph.show(app);
+fire.reset();
+face.select(app,first);
+if(handle)
+(handle.querySelector('.pr')??handle).textContent=isPin()?'Flip badge':'Light the fuse';
+}
+select(apps.app,true);
+apps.on(({app})=>select(app));
+z.turn=()=>notes?.tear();
+z.picture=ph.picture;
 
 
 const{H,s,ground}=at.phone;
@@ -135,12 +147,14 @@ return x>card.x[0]-0.3&&x<card.x[1]+0.2?CARD+0.07:0.07;
 z.onwords=(box,G)=>box.sel==='.b-pop'&&notes?.written(box,G);
 z.clockOf=(d)=>(d===b.d?b.d.t0:undefined);
 z.act=(what,G)=>{
+if(what==='sketch')return ph.action();
 if(what!=='bomb')return way.act(what,G);
+if(isPin())return face.flip();
 if(!G.still)return fire.light();
 G.setStyle((G.style()+1)%6);
 ph.bang();
 };
-z.cue=(what,G)=>(what==='lit'?fire.light():ph.playing()&&way.cue(what,G));
+z.cue=(what,G)=>ph.playing()&&(what==='lit'?fire.light():way.cue(what,G));
 z.enter=()=>ph.enter();
 z.settle=(G)=>{
 z.still=G?.still;
@@ -153,9 +167,10 @@ notes?.tick(dt);
 const{hero,A}=G;
 if(A.mode==='play'&&D.t-landed<1&&hypot(hero.x-b.cap[0],hero.y-b.cap[1])<0.8){
 landed=-9;
-fire.light();
+if(!isPin())fire.light();
 }
-fire.tick(dt,G);
+b.d.covered=face.pose();
+if(!isPin())fire.tick(dt,G);
 };
-z.marks2=(m)=>fire.draw(m);
+z.marks2=(m)=>!isPin()&&fire.draw(m);
 }

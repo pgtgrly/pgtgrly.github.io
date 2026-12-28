@@ -245,6 +245,11 @@ padding-bottom: calc(6.9 * var(--unit));
 .s-studio > * {
 min-width: 0;
 }
+@media (min-aspect-ratio: 86/100) {
+.js .s-studio > .studio {
+padding-top: calc(0.3 * var(--unit));
+}
+}
 .studio h2 {
 margin-bottom: 1rem;
 }

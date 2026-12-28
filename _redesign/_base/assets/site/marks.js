@@ -5,7 +5,7 @@
 //   draw(ctx, app, x, y, size)          fill it on a canvas, centred on x, y
 //   loops(app, step)                    the outlines as lists of points around 0, 0 (y up, 1 high): for ribbons, stitches, shapes to extrude
 //   dots(app, count)                    points spread evenly over the filled part, for grains, stars, ants (same space as loops)
-const FALLBACK = 'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z'; // an app without a picture is a disc
+const FALLBACK = 'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z'; // an empty catalogue
 const kept = new Map();
 // Counts can depend on the viewport. A long series of resizes should not keep
 // every density of the same outline. Drawing a hot path does not churn the cache.
@@ -27,7 +27,34 @@ function keep(key, make) {
   kept.set(key, { value, used });
   return value;
 }
-const outline = (app) => app?.mark || FALLBACK;
+// Before an app gets its own artwork, give it a small scalloped seal.
+// The slug follows the app through translations and changes in list order.
+// Even scenes made of thread or cut strips can follow a single closed edge.
+function seal(key) {
+  let seed = 23;
+  for (const c of key) seed = (Math.imul(seed, 31) + c.codePointAt(0)) >>> 0;
+  const lobes = 4 + (seed % 7);
+  const step = (2 * Math.PI) / lobes;
+  const offset = ((seed >> 5) % 173) * (step / 173);
+  const waist = 19 + ((seed >>> 12) % 12);
+  const point = (i, r) => {
+    const a = offset - step * i;
+    return Math.round(50 + r * Math.cos(a)) + ' ' + Math.round(50 + r * Math.sin(a));
+  };
+  let path = 'M' + point(0, waist);
+  for (let i = 0; i < lobes; i++) {
+    const peak = 39 + ((seed >>> ((i * 3) % 29)) & 7);
+    const reach = 2 * peak - waist * Math.cos(step / 2);
+    path += 'Q' + point(i + 0.5, reach) + ' ' + point(i + 1, waist);
+  }
+  return path + 'Z';
+}
+
+export function outline(app) {
+  if (app?.mark) return app.mark;
+  const key = app?.slug || app?.name;
+  return key ? keep('seal ' + key, () => seal(key)) : FALLBACK;
+}
 
 export const draw = (ctx, app, x, y, size) => {
   const path = keep(`path ${outline(app)}`, () => new Path2D(outline(app)));

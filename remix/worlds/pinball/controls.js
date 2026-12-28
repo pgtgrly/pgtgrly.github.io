@@ -8,7 +8,7 @@ export class Controls{
 constructor(o){
 Object.assign(this,o);
 this.view=null;
-document.querySelector('[data-featured]')?.addEventListener('click',()=>{
+document.querySelector('.strike')?.addEventListener('click',()=>{
 this.machine.hit();
 this.redraw();
 });
@@ -16,7 +16,10 @@ addEventListener('click',(e)=>{
 if(!this.view||e.target.closest?.(CONTROL))return;
 const tap=[e.clientX/innerWidth,e.clientY/innerHeight];
 const gaze=wood(this.view,...tap,1);
-if(gaze)this.machine.pair.look=gaze;
+if(gaze){
+this.machine.pair.look=gaze;
+this.machine.pair.watching=1.6;
+}
 if(Math.abs(this.ride.stay(1)-0.5)<0.56){
 const p=wood(this.view,...tap);
 if(p)this.machine.search.lead(p[0],p[2]);
@@ -33,7 +36,7 @@ press({what,i}){
 const{machine,play}=this;
 const{show,pair}=machine;
 if(what==='bomb')machine.hit();
-else if(what==='lantern')apps.next();
+else if(what==='lantern')return apps.next();
 else if(what==='pair'){
 pair.poke(i);
 play(['beep','bark','peep'][i]);

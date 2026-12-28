@@ -347,13 +347,21 @@ padding: 0.5rem 1rem;
 background: #0c0c0e;
 color: #fff;
 font-weight: 600;
-transition: opacity 0.4s;
+transition: opacity 0.24s;
+pointer-events: none;
 width: max-content;
 max-width: calc(100vw - 2rem);
 text-align: center;
 }
 .lit .hint.off {
+
 opacity: 0;
+visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+.lit .hint {
+transition: none;
+}
 }
 .lit .marquee {
 text-align: center;
@@ -602,5 +610,101 @@ background: #efe7d5;
 @media (min-width: 725px) {
 html:not(.js) {
 --exits-ink: var(--ink);
+}
+}
+
+
+.lit .board:not(.near) :is(.apps-nav, .apps-nav button) {
+pointer-events: none;
+}
+
+.app h3 .shop-brass {
+display: none;
+}
+html:not(.js) .app h3:has(.shop-brass) {
+display: flex;
+align-items: center;
+gap: 0.32em;
+}
+html:not(.js) .app h3 .shop-brass {
+display: block;
+flex: none;
+width: 1.7em;
+height: 1.7em;
+}
+
+
+
+@media (max-aspect-ratio: 9/10) and (max-height: 49rem) {
+.js .top {
+padding-block: 0;
+}
+.js .top a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+padding-block: 0.18rem;
+}
+.js .board.shop {
+padding: 0.63rem 0.77rem;
+font-size: clamp(0.9375rem, 2.6svh, 1rem);
+line-height: 1.28;
+}
+.js .shop h2 {
+font-size: 1.21rem;
+}
+.js .shop h3 {
+font-size: 1.09rem;
+margin-top: 0.41rem;
+}
+.js .shop p {
+margin-top: 0.16rem;
+}
+.js .shop .go {
+flex-wrap: nowrap;
+column-gap: 0.45rem;
+font-size: 0.93rem;
+}
+.js .shop .go a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+padding-block: 0.13rem;
+overflow-wrap: anywhere;
+}
+.js .shop .go button {
+min-height: 44px;
+max-width: 50%;
+padding: 0.33rem 0.6rem;
+}
+.js .shop .apps-nav {
+margin-top: 0.15rem;
+}
+}
+
+@media (max-width: 369px) and (max-height: 623px) and (orientation: portrait) {
+.js .board.shop {
+padding: 0.44rem 0.58rem;
+font-size: 0.886rem;
+line-height: 1.19;
+}
+.js .shop h2 {
+font-size: 1.12rem;
+}
+.js .shop h3 {
+font-size: 1rem;
+margin-top: 0.23rem;
+}
+.js .shop p {
+margin-top: 0.11rem;
+}
+.js .shop > .go {
+margin-block: -0.19rem -0.33rem;
+}
+.js .shop .go button {
+padding-inline: 0.37rem;
+}
+.js .shop .apps-nav {
+margin-top: 0.036rem;
 }
 }

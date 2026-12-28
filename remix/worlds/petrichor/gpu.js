@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{prepared}from'/remix/parts/linking.js';
+
 export const HEAD=`#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 uvec3 pcg(uvec3 v){ v=v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return v; }
@@ -16,8 +18,7 @@ preserveDrawingBuffer:keep,
 if(!gl||(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float')))
 throw new Error('no float pictures here');
 gl.getExtension('OES_texture_float_linear');
-const par=gl.getExtension('KHR_parallel_shader_compile'),
-VS=
+const VS=
 '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
 const card=gl.getExtension('WEBGL_debug_renderer_info'),
 weak=/swiftshader|llvmpipe|software|basic render/i.test(
@@ -42,15 +43,21 @@ all.push(p);
 return p;
 };
 const ready=async()=>{
-if(par)
-while(all.some((p)=>!p.u&&!gl.getProgramParameter(p,par.COMPLETION_STATUS_KHR)))
-await new Promise((r)=>setTimeout(r,20));
+await prepared(
+gl,
+all.filter((p)=>!p.u),
+);
 for(const p of all){
 if(p.u)continue;
 if(!gl.getProgramParameter(p,gl.LINK_STATUS))
 throw new Error(
 p.name+' '+p.sh.map((s)=>gl.getShaderInfoLog(s)).join(' ')+gl.getProgramInfoLog(p),
 );
+for(const shader of p.sh){
+gl.detachShader(p,shader);
+gl.deleteShader(shader);
+}
+p.sh=null;
 p.u={};
 p.t={};
 let n=0;
@@ -90,6 +97,8 @@ gl.bindRenderbuffer(gl.RENDERBUFFER,r);
 gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,f.w,f.h);
 gl.bindFramebuffer(gl.FRAMEBUFFER,f);
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,r);
+
+f.depth=r;
 return f;
 };
 let cur=null;
@@ -121,6 +130,7 @@ const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3),
 kill=(f)=>{
 if(f){
 f.t.forEach((t)=>gl.deleteTexture(t));
+if(f.depth)gl.deleteRenderbuffer(f.depth);
 gl.deleteFramebuffer(f);
 }
 };

@@ -36,7 +36,8 @@ function sheet(canvas) {
 function crowd(sets, feet) {
   const k = 40; // cells to a metre
   const [w, h] = [(ROOM.x1 - ROOM.x0) * k, (ROOM.z1 - ROOM.z0) * k];
-  let a = new Float32Array(w * h);
+  let a = new Float32Array(w * h),
+    b = new Float32Array(w * h);
   const put = (x, z, v) => {
     const [i, j] = [Math.floor((x - ROOM.x0) * k), Math.floor((z - ROOM.z0) * k)];
     if (i >= 0 && j >= 0 && i < w && j < h) a[j * w + i] += v;
@@ -53,7 +54,6 @@ function crowd(sets, feet) {
       [1, w, w, h],
       [w, h, 1, w],
     ]) {
-      const b = new Float32Array(w * h);
       for (let l = 0; l < lines; l++) {
         let sum = 0;
         for (let i = -R; i < count + R; i++) {
@@ -62,7 +62,7 @@ function crowd(sets, feet) {
           if (i >= 0 && i < count) b[l * line + i * step] = sum / (2 * R + 1);
         }
       }
-      a = b;
+      [a, b] = [b, a];
     }
   const out = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) out[i] = 255 * (1 - Math.exp(-a[i] * 1.5));
@@ -122,8 +122,8 @@ export class Stage {
     return low;
   }
   size(w, h) {
-    this.canvas.width = w;
-    this.canvas.height = h;
+    if (this.canvas.width !== w) this.canvas.width = w;
+    if (this.canvas.height !== h) this.canvas.height = h;
     this.film.size(w, h, this.quality);
   }
   #sunlight(focus, R) {
@@ -202,7 +202,7 @@ export class Stage {
     film.sharp.into();
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     stones({ ...light, uAll: cam.all, uToward: [x, y, z, 1], uPlain: 0 }, gl.BACK, shot.close);
-    floor.draw({ ...light, uAll: cam.all, uMirror: film.mirror, uSize: [w, h] });
+    floor.draw({ ...light, uAll: cam.all, uBomb: this.crew.shade, uMirror: film.mirror, uSize: [w, h] });
     hall.draw({
       ...eye,
       uSize: [w, h],

@@ -82,7 +82,6 @@ void main(){
  lum/=max(nn,1.);
  int ik=int(a.b*255.+.5),ink=ik>>4,kind=ik&15,page=int(a.a*255.+.5);
  float am=night?lum:1.-lum;int g=0;float tint=0.;float r1=b.a;
- // your pointer is a lamp
  if(kind==${K.words}){g=words(page,col,row);am=max(am,.24);tint=.03*am+.42*am*am*am;}
  else if(kind==${K.block}){g=words(page,col,row);tint=.96;am=.62;}
  else if(kind==${K.water}){

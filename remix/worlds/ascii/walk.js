@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{surface}from'/remix/parts/surface.js';
+import{whileVisible}from'/remix/parts/visible.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import{$,PIN,START,WARM,acts,calm,canvas,root,words}from'./page.js';
 import{apps}from'/remix/parts/apps.js';
@@ -39,6 +41,7 @@ let fine=1;
 const tops=(w.tops=[]);
 let ripple=null;
 room(w);
+if(!(await surface(canvas,{colour:false,preserveDrawingBuffer:PIN})))throw new Error('no WebGL 2');
 w.type=new Type(canvas,{keep:PIN});
 w.place=place(words());
 w.type.texts(w.place.pages.list.map((page)=>page.text));
@@ -53,7 +56,10 @@ w.ripple=(x,z)=>(ripple={x,z,t:w.t});
 w.light=()=>{
 if(!w.hill.light())return;
 w.noise('fuse');
-if(calm)w.hill.boom();
+if(calm){
+w.hill.boom();
+button();
+}
 };
 const holes=notes(w);
 
@@ -153,13 +159,31 @@ if(!calm)return;
 w.weather.settle();
 w.run(1);
 });
+const button=()=>{
+fuse.textContent=w.place.bang.g.visible
+?calm&&w.hill.grown
+?'Start again'
+:'Light the fuse'
+:'Print it again';
+};
+button();
 fuse.addEventListener('click',()=>{
+if(w.place.bang.g.visible){
 w.light();
-if(calm)redraw(100);
+if(calm)redraw(1);
+}else{
+w.hill.press();
+w.noise('key');
+if(calm)redraw(1);
+}
 });
-apps.on(({app})=>{
+apps.onFrame(({app})=>{
 w.hill.show(app);
-if(calm)redraw(60);
+button();
+if(calm){
+w.crew.place();
+redraw(1);
+}
 });
 
 let asked=0;
@@ -261,10 +285,9 @@ let slow=0;
 let along=null;
 const number=([i,held,x])=>i*2+held+x;
 const frame=(now)=>{
-requestAnimationFrame(frame);
 const passed=Math.max(0,now-last)/1000;
 last=now;
-if(document.hidden)return;
+
 slow=passed>1.5?slow:passed>1/34?slow+passed:Math.max(0,slow-passed*0.5);
 if(slow>1.6){
 slow=-1;
@@ -279,7 +302,11 @@ step(clamp(passed,0.001,0.1));
 draw();
 label();
 };
-requestAnimationFrame(frame);
+whileVisible(frame,{
+resume(time){
+last=time;
+},
+});
 }
 
 async function start(){

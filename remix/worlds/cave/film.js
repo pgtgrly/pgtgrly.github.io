@@ -1,13 +1,16 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{compileScene}from'/remix/parts/linking.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{NOISE}from'./stone/noise.js';
+import{sampleLimit}from'/remix/parts/surface.js';
 import{HEAD}from'./stone/bake.js';
 
-export function film(gl){
+export function film(gl,soft){
 const warming=[];
 const type=T.HalfFloatType;
-const main=new T.WebGLRenderTarget(4,4,{type,samples:2});
+const choose=sampleLimit(gl.getContext());
+const main=new T.WebGLRenderTarget(4,4,{type,samples:soft?0:choose(2)});
 const paint=new T.WebGLRenderTarget(4,4,{depthBuffer:false});
 const small=[0,1,2,3,4].map(()=>new T.WebGLRenderTarget(2,2,{type,depthBuffer:false}));
 const eye=new T.OrthographicCamera(-1,1,1,-1,0,1);
@@ -25,7 +28,7 @@ fragmentShader:`${HEAD}in vec2 q;out vec4 o;${NOISE}${fragment}`,
 );
 m.frustumCulled=false;
 const s=new T.Scene().add(m);
-if(gl.getContext().getExtension('KHR_parallel_shader_compile'))warming.push(gl.compileAsync(s,eye));
+if(gl.getContext().getExtension('KHR_parallel_shader_compile'))warming.push(compileScene(gl,s,eye));
 return(to)=>{
 gl.setRenderTarget(to);
 gl.render(s,eye);

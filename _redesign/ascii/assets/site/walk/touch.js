@@ -37,6 +37,7 @@ export function touch(w, redraw) {
       w.noise('block');
     },
     mark: (g) => {
+      w.hill.press();
       says.say(g, 'ding', INK.gold, 6);
       w.noise('letter');
     },

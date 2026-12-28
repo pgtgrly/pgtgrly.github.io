@@ -2,7 +2,7 @@
 // The studio's side: its bomb as a badge, a numbering machine, and the two who work here. The robot is in botch.js, the dog in
 // dog.js, the wheels in machine.js and the other apps' medals in coin.js. Here is the bomb, and who is told what.
 import { M4, TAU, clamp, gl, mix, smooth } from './gl.js';
-import { after, game, guest } from '../words.js';
+import { after, game, guest } from '../speller.js';
 import { apps } from '../apps.js';
 import * as B from './bomb.js';
 import { Botch } from './botch.js';
@@ -17,6 +17,15 @@ import { say } from './sound.js';
 const FUSE = 2.1;
 const GONE = 5.2; // seconds until there is another bomb
 const PUFFS = 15;
+// Without an app, the mint still has a die and a working press.
+// The little rosette echoes the lace on the note.
+const rosette = {
+  motion: 'orbit',
+  mark:
+    'M50 2L60 20 80 14 78 34 98 40 84 54 93 73 73 72 68 92 50 81 32 92 27 72 7 73 16 54 2 40 22 34 20 14 40 20Z' +
+    'M50 21L58 32 72 30 69 44 78 54 65 60 62 74 50 67 38 74 35 60 22 54 31 44 28 30 42 32Z' +
+    'M50 34L62 48 50 61 38 48Z',
+};
 
 export class Studio extends Side {
   constructor(cx, plan) {
@@ -66,13 +75,35 @@ export class Studio extends Side {
     }));
   }
 
-  // the featured app has the wheels to itself. Any other one, or one with nothing to spell, is a medal
+  // the word game has the wheels to itself. Any other one, or one with nothing to spell, is a medal
   show(app, now) {
     const own = app === game;
     const spells = own && !!after;
+    this.spells = spells;
+    this.star.off = !spells;
+    for (const form of this.bombs) form.off = !spells;
+    if (!spells) {
+      Object.assign(this.b, { t: -1, gone: 0, drop: 0, v: 0, spin: 0 });
+      this.flash = 0;
+      for (const p of this.puffs) {
+        p.form.off = true;
+        p.t = 9;
+      }
+    }
     this.machine.leave(!spells, now);
-    this.coin.show(spells ? null : app, now);
-    this.guest?.show(own, now);
+    this.coin.show(spells ? null : (app ?? rosette), now);
+    this.guest?.show(own, now || !own);
+    const advice = document.querySelector('[data-die]');
+    if (advice) {
+      this.dieNote ??= advice.textContent;
+      advice.textContent = spells
+        ? this.dieNote
+        : 'Strike the medal and the fine lines around it weave a new pattern.';
+    }
+    const button = document.querySelector('[data-do="bomb"]');
+    if (button) {
+      button.textContent = spells ? 'Light the fuse' : 'Strike the medal';
+    }
   }
   // the lace finds another shape, from here outwards
   recut([x, y]) {
@@ -82,6 +113,13 @@ export class Studio extends Side {
 
   /* ---- the bomb ---- */
   light(still) {
+    if (!this.spells) {
+      if (!this.coin.want) return false;
+      this.coin.flip(still);
+      if (still) this.set = (this.set + 1) % this.plan.sets.length;
+      else this.recut(this.plan.mark);
+      return true;
+    }
     const { b } = this;
     if (still) {
       const over = this.slip[0];
@@ -194,7 +232,7 @@ export class Studio extends Side {
     return machine.near(x, y) && dog.jump();
   }
   step(t, dt, hand) {
-    this.burn(t, dt, hand);
+    if (this.spells) this.burn(t, dt, hand);
     this.machine.step(dt, hand.here);
     this.dog.step(t, dt, hand);
     this.botch.step(t, dt, hand);

@@ -8,7 +8,10 @@ import{PLACE,rock,pebbleMaterial}from'./land.js';
 import{Ant,Near}from'./ants.js';
 import{Lots}from'./nest.js';
 import{write}from'/remix/parts/kit/strokes.js';
-import{before,after}from'/remix/parts/words.js';
+import{spelling}from'/remix/parts/words.js';
+import{apps}from'/remix/parts/apps.js';
+import{crystals}from'./sugar.js';
+const sugarWhite=[1,1,1];
 
 const Q=[0,0,0,1],
 rnd=(a,b)=>a+Math.random()*(b-a);
@@ -770,7 +773,7 @@ this.dust.step(1/60,herd.k);
 const N=128,
 SPAN=52;
 export class Forage{
-constructor(land,scene,n=190){
+constructor(land,scene,n=190,still=false){
 this.land=land;
 [this.x,this.z]=PLACE.forage;
 this.t=0;
@@ -801,9 +804,12 @@ this.bomb=slim
 ?new Bomb(land,this.x+5.2,this.z-14.6,1.7)
 :new Bomb(land,this.x+10.5,this.z+2.2,2.1);
 this.toys=slim
-?new Toys(land,[this.x-0.4,this.z-13],[this.x-4.2,this.z-13.8],1.35)
+?new Toys(land,[this.x-3.15,this.z-14.1],[this.x-7.5,this.z-13.4],1.82)
 :new Toys(land,[this.x+9.6,this.z+9.2],[this.x+13.4,this.z+7.6],1.75);
-this.spell();
+this.cx=this.x+(slim?1.4:3.4);
+this.cz=this.z-(slim?8.5:6.1);
+this.still=still;
+this.select(apps.app);
 this.drop(this.x+(slim?-5:3),this.z+(slim?6:10),60);
 this.ants=Array.from({length:n},()=>{
 const a=new Ant('lasius',rnd(0.78,1.02),Math.random()*10),
@@ -818,6 +824,21 @@ land.snap(a.p,a.n);
 return a;
 });
 this.stock=0;
+}
+
+
+trails(){
+for(const g of this.food){
+const dx=g.x-this.x,
+dz=g.z-this.z;
+const steps=Math.ceil((Math.hypot(dx,dz)*N)/SPAN);
+for(let k=1;k<=steps;k++){
+const f=k/steps,
+wave=Math.sin(f*TAU)*0.084;
+const c=this.cell(this.x+dx*f+dz*wave,this.z+dz*f-dx*wave);
+if(c>0)this.a[c]=1.35;
+}
+}
 }
 drop(x,z,n){
 const l=[];
@@ -837,21 +858,50 @@ this.food.push({x,z,l,r:0.17*Math.sqrt(n)+0.35});
 const own=this.food.filter((f)=>!f.word);
 if(own.length>5)this.food.splice(this.food.indexOf(own.find((f)=>!f.l.length)||own[0]),1);
 }
+select(app){
+this.app=app;
+this.here=this.long=this.blown=this.gilded=false;
+this.words=spelling(app);
+const b=this.bomb;
+b.g.visible=b.fire.o.visible=b.smoke.o.visible=!!this.words.before;
+b.lit=b.v=b.w=b.h=0;
+b.g.scale.setScalar(b.R);
+for(const bits of[b.fire,b.smoke]){
+bits.a.fill(0);
+for(const v of bits.v)v[3]=0;
+}
+this.spell();
+}
+act(){
+this.here=0;
+if(this.words.before&&!this.still)return this.bomb.light();
+this.blown=!this.still;
+if(!this.still)this.toys.bang();
+this.gilded=!this.gilded;
+this.spell();
+}
 
 spell(){
-const word=this.long?after:before,
+this.food=this.food.filter((f)=>!f.word);
+this.full=0;
+this.sent=this.blown?this.t:-9;
+this.blown=false;
+if(!this.app)return;
+if(!this.words.before){
+for(const g of crystals(this.app,this.cx,this.cz,this.wide?11.8:16.4,this.gilded)){
+this.full+=g.l.length;
+this.food.push(g);
+}
+return;
+}
+const word=this.long?this.words.after:this.words.before,
 size=write(word,{gap:0.3}).box.w,
-h=Math.min(this.long?5.1:6.8,26/Math.max(1,size)),
+h=Math.min(this.long?5.1:6.8,(this.wide?21:26)/Math.max(1,size)),
 text=write(word,{height:h,gap:0.3}),
 step=this.long?0.24:0.25,
 x0=this.x+(this.wide??3.4),
 z0=this.z-4.6-h/2;
-this.food=this.food.filter((f)=>!f.word);
 this.long=!this.long;
-this.full=0;
-this.sent=this.blown?this.t:-9;
-this.blown=false;
-
 text.letters.forEach((letter,k)=>{
 const l=[];
 for(const s of text.strokes.filter((_,i)=>text.of[i]===k))
@@ -893,7 +943,8 @@ if(!a.hide&&Math.hypot(a.p.x-b.x,a.p.z-b.z)<17)a.fear=rnd(1.2,2.6);
 }
 tap(x,z){
 const b=this.bomb;
-if(Math.hypot(x-b.x,z-b.z+1)<4.2)return b.light();
+if(this.words.before&&Math.hypot(x-b.x,z-b.z+1)<4.2)return this.act();
+if(this.app&&!this.words.before&&Math.hypot(x-this.cx,z-this.cz)<6.6)return this.act();
 if(Math.abs(x-this.x)<25&&Math.abs(z-this.z)<25)this.drop(x,z,60);
 }
 cell(x,z){
@@ -908,17 +959,16 @@ return c<0?-0.2:this.a[c];
 update(dt,u){
 this.t+=dt;
 const bm=this.bomb;
-bm.step(dt,()=>this.bang());
+if(this.words.before)bm.step(dt,()=>this.bang());
 this.toys.step(dt);
 this.here=Math.abs(u)<0.45&&dt<0.05?(this.here||0)+dt:0;
-if(this.here>14){
+if(this.words.before&&!this.still&&this.here>14){
 this.here=0;
 bm.light();
 }
 this.land.trailOn.value=smooth(-0.75,-0.2,u)*smooth(0.75,0.5,u);
 this.near.fill(this.ants);
-const fade=Math.exp(-dt/17),
-A=this.a,
+const A=this.a,
 B=this.b,
 W=this.w;
 for(const a of this.ants){
@@ -983,12 +1033,13 @@ for(const g of this.food){
 if(!g.l.length)continue;
 const x=g.x-p.x,
 z=g.z-p.z,
-m=Math.hypot(x,z);
-if(m<g.r+1.4){
-wx=x/m;
-wz=z/m;
-if(m<g.r&&a.wait<=0){
-g.l.pop();
+m=x*x+z*z;
+if(m<(g.r+1.4)**2){
+const dist=Math.sqrt(m)||0.001;
+wx=x/dist;
+wz=z/dist;
+if(dist<g.r&&a.wait<=0){
+a.syrup=g.l.pop()[5];
 a.load=rnd(0.16,0.24);
 a.age=0;
 a.wait=0.5;
@@ -1025,7 +1076,7 @@ wx=x/m+d.x*0.3;
 wz=z/m+d.z*0.3;
 v*=2.1;
 }
-if(m<bm.R+1.1){
+if(this.words.before&&m<bm.R+1.1){
 wx+=(x/m)*5;
 wz+=(z/m)*5;
 }
@@ -1048,18 +1099,16 @@ a.o.pitch=a.load?0.15:-0.05;
 a.step(dt,this.land,wx,0,wz,v*(meet?0.55:1),6.5);
 }
 this.lag+=dt;
-for(let i=0;i<N*N;i++){
-A[i]*=fade;
-B[i]*=fade;
-}
 if(this.lag>0.09){
+const fade=Math.exp(-this.lag/17);
 this.lag=0;
 W.set(A);
 for(let k=1;k<N-1;k++)
 for(let i=1;i<N-1;i++){
 const c=i+k*N,
 v=W[c]*0.82+(W[c-1]+W[c+1]+W[c-N]+W[c+N])*0.045;
-A[c]=v;
+A[c]=v*fade;
+B[c]*=fade;
 this.px[c*4]=Math.min(255,v*150);
 this.px[c*4+1]=Math.min(255,B[c]*110);
 }
@@ -1076,8 +1125,29 @@ this.sugar.begin();
 const fly=this.t-this.sent<2.2?this.t-this.sent:0,
 b=this.bomb;
 for(const f of this.food)
-for(let[x,z,s,r,h]of f.l){
-if(fly&&f.word){
+for(let[x,z,s,r,h,syrup]of f.l){
+if(fly&&syrup){
+
+
+const a=clamp((fly-r*0.047)/1.24),
+k=4*a*(1-a);
+h+=k*(1.8+s*5);
+if(this.app.motion==='attract'){
+x+=(this.cx+(x<this.cx?-3:3)-x)*k;
+z+=(this.cz-4-z)*k;
+}else if(this.app.motion==='orbit'){
+const dx=x-this.cx,
+dz=z-this.cz,
+th=TAU*(1-(1-a)**2);
+x=this.cx+dx*Math.cos(th)-dz*Math.sin(th);
+z=this.cz+dz*Math.cos(th)+dx*Math.sin(th);
+}else{
+z-=3*k;
+h+=4*k;
+x+=Math.sin(r*4)*k*1.6;
+}
+r+=k*4;
+}else if(fly&&f.word){
 const k=clamp((fly-r*0.09)/1.45),
 e=1-(1-k)**1.7;
 if(k<=0)continue;
@@ -1086,12 +1156,13 @@ x=b.x+(x-b.x)*e;
 z=b.z+(z-b.z)*e;
 r+=fly*9*(1-k);
 }
-this.sugar.add(x,this.land.y(x,z)+s*0.4+h,z,s,s,s,[
+const i=this.sugar.add(x,this.land.y(x,z)+s*0.4+h,z,s,s,s,[
 Math.sin(r)*0.3,
 Math.sin(r/2)*0.9,
 0,
 Math.cos(r/2)*0.9,
 ]);
+this.sugar.tint(i,...(syrup||sugarWhite));
 }
 for(const a of this.ants){
 if(a.hide)continue;
@@ -1099,15 +1170,17 @@ a.draw(herd);
 if(a.load){
 const{p,d,n}=a,
 s=a.size;
-this.sugar.add(
+const i=this.sugar.add(
 p.x+d.x*0.52*s+n.x*0.17,
 p.y+d.y*0.5*s+0.17*s,
 p.z+d.z*0.52*s,
 a.load,
 );
+this.sugar.tint(i,...(a.syrup||sugarWhite));
 }
 }
 this.sugar.end();
+if(!this.words.before)return;
 b.fire.step(1/60,herd.k);
 b.smoke.step(1/60,herd.k);
 }

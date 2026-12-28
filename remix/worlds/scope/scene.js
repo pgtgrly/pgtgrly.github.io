@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whileVisible}from'/remix/parts/visible.js';
 import{tick}from'./moment.js';
 import{sheets,tube,phone,S,w,knob}from'./box.js';
 import{state}from'./state.js';
-import{band,still,q,root,canvas}from'./page.js';
+import{band,canvas,still,q,root}from'./page.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import{fit}from'./plan.js';
 import{where}from'./tuner.js';
@@ -47,7 +48,6 @@ if(state.warmup<1)state.warmup=Math.min(1,state.warmup+clamp(raw-0.05,0,0.4)/0.9
 adapt(raw);
 tick(Math.min(0.08,raw),false,Math.min(0.4,raw));
 }
-requestAnimationFrame(frame);
 };
 
 await loaded;
@@ -70,8 +70,11 @@ return[tube.look.tris,tube.look.calls];
 document.title+=' ready';
 }else if(still){
 state.shown=where();
-run(30);
+
+if(band)tick(1.5);
+else run(30);
 root.classList.add('lit');
+if(!band)
 addEventListener(
 'scroll',
 ()=>{
@@ -85,14 +88,18 @@ state.shown=where();
 tick(0.016);
 root.classList.add('lit');
 state.last=performance.now();
-requestAnimationFrame(frame);
+whileVisible(frame,{
+target:band?canvas:null,
+resume(time){
+state.last=time;
+},
+});
 }
 window.world={run,S,w,knob,set,light,tube,sound};
 root.classList.add('ready');
 addEventListener('resize',()=>{
-if(!canvas.clientWidth)return;
-fit();
-if(still||state.pin!=null)run(12);
+if(!fit())return;
+if(still||state.pin!=null)run(band?1:12);
 else tick(0.001);
 });
 document.addEventListener('visibilitychange',()=>{

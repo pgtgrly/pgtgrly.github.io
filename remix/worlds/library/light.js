@@ -76,7 +76,7 @@ d+=vec3(.052,.026,.012)*uDim;for(int i=0;i<5;i++){vec3 q=abs(W-uZc[i].xyz)-uZh[i
 
 export const NOISE=LIGHT.split('\n').slice(1,4).join('\n');
 
-export const MIRROR=`vec3 seen(vec3 W,vec3 R,float r){float tz=R.z<0.?-W.z/R.z:(${f(WIDE)}-W.z)/R.z;tz=clamp(tz,0.,90.);vec3 P=W+R*tz;if(P.y>${f(TOP)}||R.y>.96)return vec3(.006,.011,.024)*(1.+uFlash*18.);float bx=fract(P.x/${f(BAY)})-.5,wash=exp(-bx*bx*(5.+6.*r))*exp(-max(${f(Y1)}-P.y,0.)*.42)*step(P.y,${f(Y1+0.2)});vec3 c=vec3(.16,.066,.024)*(wash*1.6+.16)*uDim;float bl=exp(-(bx*bx*${f(BAY*BAY)}+pow(P.y-${f(Y1-0.06)},2.))*mix(42.,6.,r));c+=WARM*2.6*bl*uDim;float gx=(fract(P.x/9.6)-.5)*9.6;vec3 Q=W+R*(${f(WIDE/2)}-W.z)/(abs(R.z)<1e-3?1e-3:R.z);float tx=(fract(Q.x/9.6)-.5)*9.6;if((${f(WIDE/2)}-W.z)*R.z>0.)c+=PEARL*3.*exp(-(tx*tx+pow(Q.y-8.7,2.))*mix(9.,2.,r))*uDim;return c*exp(-tz*.018);}`;
+export const MIRROR=`vec3 seen(vec3 W,vec3 R,float r){float tz=R.z<0.?-W.z/R.z:(${f(WIDE)}-W.z)/R.z;tz=clamp(tz,0.,90.);vec3 P=W+R*tz;if(P.y>${f(TOP)}||R.y>.96)return vec3(.006,.011,.024)*(1.+uFlash*18.);float bx=fract(P.x/${f(BAY)})-.5,wash=exp(-bx*bx*(5.+6.*r))*exp(-max(${f(Y1)}-P.y,0.)*.42)*step(P.y,${f(Y1+0.2)});vec3 c=vec3(.16,.066,.024)*(wash*1.6+.16)*uDim;float bl=exp(-(bx*bx*${f(BAY*BAY)}+pow(abs(P.y-${f(Y1-0.06)}),2.))*mix(42.,6.,r));c+=WARM*2.6*bl*uDim;float gx=(fract(P.x/9.6)-.5)*9.6;vec3 Q=W+R*(${f(WIDE/2)}-W.z)/(abs(R.z)<1e-3?1e-3:R.z);float tx=(fract(Q.x/9.6)-.5)*9.6;if((${f(WIDE/2)}-W.z)*R.z>0.)c+=PEARL*3.*exp(-(tx*tx+pow(abs(Q.y-8.7),2.))*mix(9.,2.,r))*uDim;return c*exp(-tz*.018);}`;
 export const FOG=`vec3 air(vec3 c,vec3 W,vec3 E){float d=length(W-E);vec3 a=mix(vec3(.026,.0135,.0085),vec3(.012,.016,.03),smoothstep(4.,13.,W.y))*(.35+.65*uDim)*(1.+uFlash*3.);return mix(c,a,1.-exp(-d*.021));}`;
 
 
@@ -127,7 +127,7 @@ void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 W=vW,V=normalize(c
 c=vC;
 #endif
 {${frag}}
-N=normalize(N);vec3 d,s;lamps(W,N,V,r,lip,d,s);${after}float fr=pow(clamp(1.-dot(N,V),0.,1.),5.);vec3 F=mix(vec3(.04),c,m)+(1.-r)*(1.-m)*fr*.5;vec3 col=c*(1.-m)*d*o+s*mix(vec3(sp),c*9.,m)*pow(1.-r,1.2)*1.6*o;col+=seen(W,reflect(-V,N),r)*F*(1.-r)*(1.-r)*2.2*o*rf*zk*zk;col+=e;col=air(col,W,cameraPosition);gl_FragColor=vec4(col,A);}`,
+N=normalize(N);vec3 d,s;lamps(W,N,V,r,lip,d,s);${after}float fr=pow(clamp(1.-dot(N,V),0.,1.),5.);vec3 F=mix(vec3(.04),c,m)+(1.-r)*(1.-m)*fr*.5;vec3 col=c*(1.-m)*d*o+s*mix(vec3(sp),c*9.,m)*pow(max(1.-r,0.),1.2)*1.6*o;col+=seen(W,reflect(-V,N),r)*F*(1.-r)*(1.-r)*2.2*o*rf*zk*zk;col+=e;col=air(col,W,cameraPosition);gl_FragColor=vec4(col,A);}`,
 });
 if(blend)m.blending=blend;
 m.customProgramCacheKey=()=>key+mode+vert.length+frag.length;

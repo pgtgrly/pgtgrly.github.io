@@ -5,12 +5,21 @@ import{smooth}from'/remix/parts/kit/shape.js';
 import{U}from'./skin.js';
 import{tall}from'./stage.js';
 import{show,setWord}from'./things.js';
-import{sound,draw}from'./scene.js';
+import{sound,draw,tune}from'./scene.js';
 
 
 export let bang=null;
 export const bangB=document.querySelector('[data-bang]');
+if(bangB&&state.toy)bangB.textContent='Tune it in';
+export function resetTune(){
+bang=null;
+state.word=state.wk=0;
+U.uOut.value=0;
+setWord();
+if(bangB)bangB.textContent=state.toy?'Tune it in':'Light the bomb';
+}
 bangB?.addEventListener('click',()=>{
+if(state.toy)return tune();
 if(bang)return;
 bang={t:0};
 sound.play('fuse');
@@ -22,6 +31,7 @@ draw();
 }
 });
 export const swap=()=>{
+if(state.toy)return tune();
 state.word=state.word?0:1;
 if(!state.live)state.wk=state.word;
 setWord();

@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The signs, drawn as cutting instructions on a block 100 across (y goes down). They are my own simplified versions of the well known forms.
-import words, { after } from './words.js';
+import words, { after } from './speller.js';
 // Each instruction is a letter for what the chisel does, a letter for the shape, then numbers:
 //   what: + the block itself, o a part left standing proud, - a groove, x cut right away
 //   shape: b box (middle, half sizes, corner, turn), e oval (middle, radii, turn), l line (from, to, half width), a arc (middle, radius, from, to in degrees, half width), c ring, f frame (box outline), s spiral (middle, radius from, to, degrees from, to, half width)

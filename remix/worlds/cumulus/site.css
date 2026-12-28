@@ -213,7 +213,7 @@ color: #fff1e0;
 line-height: 1.2;
 }
 @media (hover: hover) {
-.front button:hover {
+.front button:where(:not(.apps-nav > *)):hover {
 background: #ffe9d2;
 color: var(--day);
 }

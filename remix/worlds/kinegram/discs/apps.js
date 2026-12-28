@@ -5,29 +5,30 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{at,can,join,paint}from'/remix/parts/kit/geo.js';
 import{TAU}from'/remix/parts/kit/shape.js';
 import{BRAND}from'/remix/parts/kit/studio.js';
-import{game,tiles}from'/remix/parts/words.js';
+import{game,tiles}from'/remix/parts/speller.js';
+import{plaster}from'../plaster.js';
 import{PLASTER,drum}from'../parts.js';
-import{relief}from'../signs.js';
 import{HIGH}from'../turntable.js';
 import{bang}from'./bang.js';
 import{fizz}from'./fizz.js';
-import{BEFORE,AFTER,word}from'./letters.js';
+import{BEFORE,AFTER,ring}from'./letters.js';
 
 const K=10,
 STEP=0.98;
 const COINS=[
 
-[3.84,HIGH,0.4,0.95,0],
-[2.55,STEP,0.56,1.0,5],
+[3.84,HIGH,0.38,0.82,0],
+[2.55,STEP,0.46,0.59,5],
 ];
 
-const coin=(app,r)=>{
-const raised=()=>relief(app,r*1.25,0.05);
+const coin=(app,sign,r=0.5)=>{
+const colour={attract:'#c82914',orbit:'#381b9d',pour:'#006778'}[app?.motion]??'#e8391f';
+const face=paint(sign.stamp(app,r*1.56,0.06).translate(0,0,0.055),PLASTER,0.4);
 return join([
 paint(at(can(r,r,0.1,48),0,0,0,Math.PI/2),PLASTER,0.5),
-paint(at(can(r*0.86,r*0.86,0.115,48),0,0,0,Math.PI/2),'#e8391f',0.5),
-paint(raised().translate(0,0,0.055),PLASTER,0.55),
-paint(raised().translate(0,0,0.055).rotateX(Math.PI),PLASTER,0.55),
+paint(at(can(r*0.86,r*0.86,0.115,48),0,0,0,Math.PI/2),colour,0.4),
+face,
+face.clone().rotateX(Math.PI),
 ]);
 };
 
@@ -52,31 +53,53 @@ lean:[3.2,HIGH],
 foot:1.2,
 poses:{before:BEFORE,after:AFTER},
 
-wears:(app)=>(app&&app===game&&tiles.length?'word':`coins ${app?.slug??''}`),
+wears:(app)=>(app&&app===game&&tiles.length?'word':'coins'),
+coin,
+early:(use)=>ring(K,use),
 *slots(use,sculpt,fine){
 if(!tiles.length)return;
+const moulds={};
 for(let f=0;f<K;f++){
 yield;
 use(
 f,
-[...(yield*bang(f,sculpt,fine,STEP)),...(yield*fizz(f,sculpt,fine,STEP)),...word(f,K)],
+[...(yield*bang(f,sculpt,fine,STEP)),...(yield*fizz(f,sculpt,fine,STEP,moulds))],
 null,
 'word',
 );
 }
 },
 
-coins(app,hang){
+
+coins(app,g,places,hang){
+let j=0;
+const action=app?.motion;
 for(const[R,ground,r,high,late]of COINS){
-const g=coin(app,r);
 for(let f=0;f<K;f++){
 const t=((f+late)%K)/K,
 flat=t?1:0.9,
-m=new T.Mesh(g);
-m.scale.set(1/Math.sqrt(flat),flat,1);
-m.rotation.x=TAU*t;
-m.position.set(0,ground+r*flat+4*high*t*(1-t),R);
-hang(f,m,this.wears(app));
+wave=Math.sin(TAU*t),
+jump=4*high*t*(1-t),
+m=(places[j]??=hang(f,new T.Mesh(g,plaster),'coins'));
+j++;
+m.geometry=g;
+m.scale.set((r*2)/Math.sqrt(flat),flat*r*2,1);
+m.rotation.set(TAU*t,0,wave*0.18);
+let side=0,
+reach=0,
+rise=jump;
+if(action==='orbit'){
+m.rotation.y=TAU*t;
+side=0.21*wave;
+reach=0.24*Math.cos(TAU*t);
+}else if(action==='attract'){
+reach=(late?0.4:-0.4)*jump;
+m.rotation.z+=0.26*wave;
+}else if(action==='pour'){
+rise=t?high*(1-t*t):0;
+side=-0.24*wave;
+}
+m.position.set(side,ground+r*flat+rise,R+reach);
 }
 }
 },

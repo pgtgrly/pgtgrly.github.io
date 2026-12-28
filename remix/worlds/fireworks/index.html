@@ -11,6 +11,7 @@ look: {"name": "fireworks", "first_ink": "#fff", "title": "Fireworks", "says": "
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/fireworks/start.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -29,9 +30,9 @@ look: {"name": "fireworks", "first_ink": "#fff", "title": "Fireworks", "says": "
   </div></section>
   <section class="cue" id="studio" aria-labelledby="h-studio"><div class="words">
     <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="links"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    <div>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    <div>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="star-fire" aria-hidden="true" viewBox="-9 -9 118 118" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="star_fire-{{ forloop.index }}" x1="0" y1="0" x2="15%" y2="100%"><stop offset="0%" stop-color="#fff3be"/><stop offset="50%" stop-color="#ffba50"/><stop offset="100%" stop-color="#fb6133"/></linearGradient></defs><path d="{{ game.mark | escape }}" fill="url(#star_fire-{{ forloop.index }})" stroke="#fff4ab" stroke-width="5" stroke-dasharray="1 7"/><path d="M6 3q0 11 11 11q-11 0 -11 11q0 -11 -11 -11q11 0 11 -11Z" fill="#ffdf8c"/><path d="M92 78q0 10 10 10q-10 0 -10 10q0 -10 -10 -10q10 0 10 -10Z" fill="#fff4bd"/><path d="M103 63q0 5 5 5q-5 0 -5 5q0 -5 -5 -5q5 0 5 -5Z" fill="#ffb44f"/></svg>{% endif %}{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
-      <p class="links"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}<p class="links live" data-featured><button type="button" data-do="light">Light the fuse</button>{% if game_now %} <button type="button" data-do="take">Take {{ game_now }}</button> <button type="button" data-do="wait">Wait</button>{% endif %}</p></div>
+      <p class="links"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}{% if game %}<p class="links live"><button type="button" data-do="light">Light the fuse</button>{% if speller %} <button type="button" data-speller data-do="take">Take {{ spell_now }}</button> <button type="button" data-speller data-do="wait">Wait</button>{% endif %}</p>{% endif %}</div>
   </div></section>
   <section class="cue" id="talks" aria-labelledby="h-talks"><div class="words">
     <div><h2 id="h-talks">The day job</h2><p>{{ site.data.site.job }}</p></div>

@@ -18,7 +18,14 @@ export class Hall {
     const look = (this.look = new Look(canvas, { still })),
       r = (this.r = look.r);
     this.small = small;
-    look.samples = 4;
+    const gl = r.getContext(),
+      info = gl.getExtension('WEBGL_debug_renderer_info'),
+      basic = (this.basic =
+        /swiftshader|llvmpipe|software|basic render/i.test(
+          gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
+        ) && !new URLSearchParams(location.search).has('still'));
+    look.samples = basic ? 0 : look.compact ? 2 : 4;
+    look.pixels = basic ? 0.95e6 : look.compact ? 1.4e6 : 2.65e6;
     r.shadowMap.enabled = false;
     r.setClearColor(0, 1);
     Object.assign(look.lens, {
@@ -47,8 +54,9 @@ export class Hall {
     };
     this.rads = [];
     this.radFor = (i) => (this.rads[i] ||= tex(bounce(i)));
-    const S = (this.shadow = new T.WebGLRenderTarget(small ? 1536 : 2560, small ? 768 : 1280, {
-      depthTexture: new T.DepthTexture(small ? 1536 : 2560, small ? 768 : 1280, T.UnsignedIntType),
+    const edge = basic ? 1024 : look.compact ? 1536 : 2304;
+    const S = (this.shadow = new T.WebGLRenderTarget(edge, edge / 2, {
+      depthTexture: new T.DepthTexture(edge, edge / 2, T.UnsignedIntType),
     }));
     S.depthTexture.minFilter = S.depthTexture.magFilter = T.NearestFilter;
     const one = new T.DataTexture(new Uint8Array(4), 1, 1);
@@ -77,6 +85,8 @@ export class Hall {
       uPx: { value: 1 },
       uLine: { value: 1 },
       uTP: { value: one },
+      uCoat: { value: one },
+      uSign: { value: V(0, 0, 1) },
       uTK: { value: 0 },
       uTE: { value: new T.Vector4() },
       uTF: { value: V() },
@@ -100,7 +110,7 @@ export class Hall {
     this.sunScene = new T.Scene();
     this.mirScene = new T.Scene();
     room(this, sh);
-    things(this, this.mats, small);
+    things(this, this.mats, small || basic);
     about(this, this.mats);
     this.spare = [];
     threads(this, sh, SPARE);
@@ -125,13 +135,16 @@ export class Hall {
     this.w = w;
     this.h = h;
     this.look.size(w, h, dpr);
-    this.mir?.dispose();
-    this.mir = new T.WebGLRenderTarget(Math.max(1, this.look.W >> 1), Math.max(1, this.look.H >> 1), {
-      type: T.HalfFloatType,
-      generateMipmaps: true,
-      minFilter: T.LinearMipmapLinearFilter,
-      magFilter: T.LinearFilter,
-    });
+    const mw = Math.max(1, this.look.W >> 1),
+      mh = Math.max(1, this.look.H >> 1);
+    if (this.mir) this.mir.setSize(mw, mh);
+    else
+      this.mir = new T.WebGLRenderTarget(mw, mh, {
+        type: T.HalfFloatType,
+        generateMipmaps: true,
+        minFilter: T.LinearMipmapLinearFilter,
+        magFilter: T.LinearFilter,
+      });
     this.U.uMir.value = this.mir.texture;
     this.U.uScr.value.set(1 / this.look.W, 1 / this.look.H);
   }
@@ -210,17 +223,38 @@ export class Hall {
     U.uShM.value.multiplyMatrices(l.projectionMatrix, m);
     U.uShK.value.set(1 / (hi.x - lo.x), 1 / (hi.y - lo.y), l.far - l.near);
   }
+  colour(key, canvas) {
+    const u = this.U[key],
+      old = u.value,
+      { width, height } = canvas;
+    if (
+      old.isCanvasTexture &&
+      old.image === canvas &&
+      old.userData.w === width &&
+      old.userData.h === height
+    ) {
+      old.needsUpdate = true;
+      return old;
+    }
+    if (old.isCanvasTexture) old.dispose();
+    const tex = (u.value = new T.CanvasTexture(canvas));
+    tex.userData.w = width;
+    tex.userData.h = height;
+    return tex;
+  }
+  enamel(canvas, centre) {
+    this.colour('uCoat', canvas);
+    this.U.uSign.value.set(...centre);
+  }
   paint(slot, canvas, m, k) {
     const U = this.U,
       n = slot ? 'uPB' : 'uPA';
     if (canvas) {
-      const t = new T.CanvasTexture(canvas);
+      const t = this.colour(n, canvas);
       t.format = T.RGBAFormat;
       t.generateMipmaps = true;
       t.minFilter = T.LinearMipmapLinearFilter;
       t.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy());
-      if (U[n].value.isCanvasTexture) U[n].value.dispose();
-      U[n].value = t;
     }
     if (m) U[n + 'm'].value.copy(m);
     U.uPk.value[slot ? 'y' : 'x'] = k;
@@ -229,13 +263,12 @@ export class Hall {
   thrift() {
     for (const [q, lo] of this.fine) q.geometry = lo;
     this.fine = [];
-    this.look.samples = 2;
+    this.look.samples = Math.min(2, this.look.samples);
   }
   // something painted across the things themselves, from the place o where you will stand. rects: the boards, in the picture's own units; paint: all of them, one under the other. T holds how each thing hung when it was painted, and on which board
   board(paint, o, rects, w, h) {
     const U = this.U;
-    if (U.uTP.value.isCanvasTexture) U.uTP.value.dispose();
-    const t = (U.uTP.value = new T.CanvasTexture(paint));
+    const t = this.colour('uTP', paint);
     t.format = T.RGBAFormat;
     t.premultiplyAlpha = true;
     t.generateMipmaps = true;

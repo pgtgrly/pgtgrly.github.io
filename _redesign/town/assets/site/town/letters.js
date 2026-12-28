@@ -1,15 +1,20 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What stands on the studio's shelf: the featured game's letters, the crane that brings the missing ones, its penguin,
+// What stands on the studio's shelf: the word game's letters, the crane that brings the missing ones, its penguin,
 // and for every other app its sign, cut from tin and set with bulbs.
 import { V, at, ball, box, can, clamp, join, lampLit, mix, paint, pipe, T, TAU } from './make.js';
 import { drawn } from '../kit/geo.js';
 import { smooth } from '../kit/shape.js';
 import { apps } from '../apps.js';
 import { font, loaded } from '../faces.js';
-import { loops } from '../marks.js';
-import { game, guest, mixed, tiles as word } from '../words.js';
+import { draw, loops } from '../marks.js';
+import { game, guest, mixed, tiles as word } from '../speller.js';
 
-const HIGH = 4.9; // of an app's sign
+const HIGH = 5.9;
+const tins = {
+  attract: ['#a72f22', '#ffd587'],
+  orbit: ['#2f31a7', '#ffeea6'],
+  pour: ['#036576', '#90fff1'],
+}; // of an app's sign
 const NAVY = '#13294b';
 const LOUD = 5; // hops higher than this shake the roof
 const WAITS = 4.5; // seconds until the missing letters are sent for without being asked
@@ -147,8 +152,45 @@ const within = (p, l) => {
   }
   return odd;
 };
+// Cut a straight edge once. Keep all the original samples for setting
+// out the bulbs at an even pitch, including on the curves.
+function corners(path) {
+  const cut = path.filter(([x, y], i) => {
+    const [ax, ay] = path[(i + path.length - 1) % path.length];
+    const [bx, by] = path[(i + 1) % path.length];
+    return Math.abs((x - ax) * (by - y) - (y - ay) * (bx - x)) > 0.000022;
+  });
+  return cut.length < 3 ? path : cut;
+}
+// One glass dome repeated directly into a single strip of vertices.
+function lamps(points) {
+  const dome = ball(0.1, 7, 5),
+    g = new T.BufferGeometry();
+  const count = dome.attributes.position.count;
+  const face = dome.index.array;
+  const index = new Uint32Array(face.length * points.length);
+  const positions = new Float32Array(3 * count * points.length);
+  const normals = new Float32Array(positions.length);
+  const source = dome.attributes.position.array;
+  points.forEach(([x, y], i) => {
+    const off = i * count;
+    for (let j = 0; j < face.length; j++) index[i * face.length + j] = off + face[j];
+    normals.set(dome.attributes.normal.array, 3 * off);
+    for (let j = 0; j < source.length; j += 3) {
+      positions[3 * off + j] = x + source[j];
+      positions[3 * off + j + 1] = y + source[j + 1];
+      positions[3 * off + j + 2] = 0.24 + source[j + 2];
+    }
+  });
+  dome.dispose();
+  g.setAttribute('position', new T.BufferAttribute(positions, 3));
+  g.setAttribute('normal', new T.BufferAttribute(normals, 3));
+  g.setIndex(new T.BufferAttribute(index, 1));
+  return paint(g, '#ffd9a0', 0.3, 0, 1.1);
+}
 function signOf(app) {
-  const all = loops(app, 1.4).map((l) => l.map(([x, y]) => [x * HIGH, y * HIGH + HIGH / 2 + 0.75]));
+  const rims = loops(app, 1.85).map((l) => l.map(([x, y]) => [x * HIGH, y * HIGH + HIGH / 2 + 0.75]));
+  const all = rims.map(corners);
   const depth = all.map((l, i) => all.filter((o, j) => j !== i && within(l[0], o)).length);
   const to = (l) => l.map(([x, y]) => new T.Vector2(x, y));
   const cut = (d, grow) =>
@@ -170,11 +212,13 @@ function signOf(app) {
       return [g];
     });
   const low = Math.min(...all.flat().map((p) => p[1]));
+  const [edge, face] = tins[app.motion] || ['#c8541c', '#f6eeda'];
   const P = [
-    ...cut(0.16, 0.2).map((g) => paint(at(g, 0, 0, -0.2), '#c8541c', 0.35)),
-    ...cut(0.14, 0.02).map((g) => paint(g, '#f6eeda', 0.4, 0, 0.12)),
+    ...cut(0.16, 0.2).map((g) => paint(at(g, 0, 0, -0.2), edge, 0.35)),
+    ...cut(0.14, 0.02).map((g) => paint(g, face, 0.26, 0, 0.22)),
   ];
-  for (const l of all) {
+  const lights = [];
+  for (const l of rims) {
     const long = l.reduce(
       (n, p, i) => n + Math.hypot(p[0] - l[(i + 1) % l.length][0], p[1] - l[(i + 1) % l.length][1]),
       0,
@@ -182,9 +226,10 @@ function signOf(app) {
     const n = Math.max(5, Math.round(long / 0.44));
     for (let i = 0; i < n; i++) {
       const [x, y] = l[Math.floor((i / n) * l.length)];
-      P.push(paint(at(ball(0.1, 8, 6), x, y, 0.24), '#ffd9a0', 0.3, 0, 1.1));
+      lights.push([x, y]);
     }
   }
+  P.push(lamps(lights));
   // it stands on a hinge, with two struts behind
   P.push(paint(at(new T.BoxGeometry(3.4, 0.16, 0.5), 0, 0.08, 0), '#2a2a2c', 0.5));
   for (const x of [-1.2, 1.2])
@@ -320,7 +365,7 @@ export function letters(town) {
   // the blast throws every letter over the roof. They come down in some other order, and Fetch puts that right
   const bang = () => {
     busy = false;
-    if (!shown) return board.kick();
+    if (!shown) return;
     if (!tiles.length) return;
     lift = null;
     order = mixed(++bangs).map((i) => tiles[i]);
@@ -341,50 +386,77 @@ export function letters(town) {
   };
 
   /* the sign of another app folds up from behind the shelf */
+  const cache = new Map();
+  const sign = (app) => {
+    if (!cache.has(app)) {
+      if (cache.size === 3) {
+        const oldest = cache.keys().next().value;
+        cache.get(oldest).dispose();
+        cache.delete(oldest);
+      }
+      cache.set(app, signOf(app));
+    }
+    return cache.get(app);
+  };
+  const wheel = town.wheel;
+  const stamps = document.querySelectorAll('.studio canvas.mark');
+  // The distant, non-interactive copy of the billboard must carry
+  // exactly the same print as the one close enough to read.
+  const small = document.querySelector('.studio.far');
+  const pocket = small?.querySelectorAll('.app');
+  const drawing = small?.querySelector('.tin .was-button');
+  const button = document.querySelector('[data-do="bomb"]');
+  let wind = 0;
   const board = {
     app: null,
     mesh: null,
     up: 0,
-    to: 0,
     v: 0,
     set(app) {
-      this.next = app;
-      this.to = 0;
-      if (still || !this.mesh) this.swap();
-    },
-    swap() {
-      if (this.next !== this.app) {
-        if (this.mesh) this.mesh.geometry.dispose();
-        this.app = this.next;
-        if (this.app) {
-          const g = signOf(this.app);
-          if (this.mesh) this.mesh.geometry = g;
-          else {
-            this.mesh = town.show(g);
-            this.mesh.position.copy(stage.sign);
-          }
+      this.app = app;
+      this.up = app ? (still ? 1 : 0.79) : 0;
+      this.v = app && !still ? 1.5 : 0;
+      if (app) {
+        const g = sign(app);
+        if (this.mesh) this.mesh.geometry = g;
+        else {
+          this.mesh = town.show(g);
+          this.mesh.position.copy(stage.sign);
         }
       }
-      this.to = this.app ? 1 : 0;
-      this.v = 0;
-      if (still) this.up = this.to;
-    },
-    kick() {
-      this.to = 0;
-      this.v = -4;
-      this.next = this.app;
-      this.rest = 2.6;
+      if (this.mesh) this.mesh.visible = !!app;
+      for (const stamp of stamps) {
+        stamp.hidden = !app;
+        if (app) {
+          const x = stamp.getContext('2d');
+          x.clearRect(0, 0, 144, 144);
+          x.fillStyle = (tins[app.motion] || [])[1] || '#ffd68a';
+          draw(x, app, 72, 72, 141);
+        }
+      }
+      const action = app ? 'Spin the wheel' : 'Hit the big sign';
+      if (button) button.textContent = action;
+      if (drawing) drawing.textContent = action;
+      pocket?.forEach((el, i) => {
+        el.toggleAttribute('data-on', apps.at === i);
+        el.inert = i !== apps.at;
+      });
+      town.sign.children[0].visible = !app;
+      wheel.visible = !!app;
+      wind = app && !still ? 3 : 0;
+      for (const tile of tiles) tile.visible = shown;
     },
     tick(dt) {
-      if (!this.mesh) return;
-      if (this.rest > 0) {
-        this.rest -= dt;
-        if (this.rest <= 0) this.swap();
-      }
+      if (!this.app || still) return;
+      const role = this.app.motion;
+      const breeze = role === 'attract' ? 1.24 * Math.sin(town.t * 2.6) : role === 'pour' ? -0.92 : 1.17;
+      wind = Math.max(0, wind - 3.3 * dt);
+      wheel.rotation.z += dt * (breeze + wind);
+      this.mesh.rotation.y = Math.sin(town.t * 1.7) * (0.065 + wind * 0.055);
       const was = this.up;
-      this.v += ((this.to ? 34 : -22) - this.v * 1.2) * dt;
+      this.v += (34 - this.v * 1.2) * dt;
       this.up += this.v * dt;
-      if (this.up >= 1 && this.to) {
+      if (this.up >= 1) {
         this.up = 1;
         if (this.v > 1.2) {
           this.v *= -0.24;
@@ -395,30 +467,33 @@ export function letters(town) {
           }
         } else this.v = 0;
       }
-      if (this.up <= 0 && !this.to) {
-        this.up = this.v = 0;
-        if (this.next !== this.app || !(this.rest > 0)) this.swap();
-      }
-      this.mesh.visible = this.up > 0.02;
       this.mesh.rotation.x = (clamp(this.up, 0, 1.04) - 1) * 1.62;
     },
   };
   const other = (app) => (spells(app) || !app ? null : app);
   board.set(other(apps.app));
   if (board.mesh) board.up = 1;
-  apps.on(({ app }) => {
+  apps.onFrame(({ app }) => {
+    town.resetSign();
     shown = spells(app);
     lift = null;
     sort = whole = 0;
     dwell = -2;
     order = tiles.slice(0, first);
-    settle(2.6, 0.05);
+    if (shown) settle(2.6, 0.05);
+    else {
+      perch = null;
+      jump = null;
+      tiles.forEach((o, i) => {
+        o.position.copy(lying(i));
+        o.rotation.set(-Math.PI / 2, 0, 0);
+        Object.assign(o.userData, { lie: true, hop: null });
+      });
+    }
     board.set(other(app));
     town.heard('lever');
     town.crew?.turn();
     town.wake();
-    // the words change when the sign has come down
-    return still ? null : new Promise((done) => setTimeout(done, 320));
   });
 
   const craneTick = (dt) => {
@@ -528,7 +603,7 @@ export function letters(town) {
     const gone = shown ? 0 : 1;
     fz.userData.gone = still ? gone : mix(fz.userData.gone ?? gone, gone, 1 - Math.exp(-dt * 6));
     fz.scale.setScalar(1.05 * (1 - fz.userData.gone));
-    fz.visible = fz.userData.gone < 0.98;
+    fz.visible = shown && fz.userData.gone < 0.98;
   };
   town.every((dt) => {
     joy = Math.max(0, joy - dt);
@@ -555,7 +630,7 @@ export function letters(town) {
     }
     board.tick(dt);
     const hold = craneTick(dt);
-    tileTick(dt, hold);
+    if (shown) tileTick(dt, hold);
     if (fz) fizzTick(dt);
   });
 
@@ -578,11 +653,6 @@ export function letters(town) {
         (o) => !o.userData.lie && !o.userData.hop && o.position.x < x && x - o.position.x < reachX,
       );
       for (const o of hit) hop(o, o.position, 9, 1.7, { turns: 1, side: (any() - 0.5) * 1.6, lie });
-      if (board.up > 0.5 && board.to && x - stage.sign.x < reachX) {
-        board.kick();
-        board.rest = 9;
-        return true;
-      }
       return hit.length > 0;
     },
     nudge(o) {
@@ -592,7 +662,14 @@ export function letters(town) {
     },
     sign: () => (board.up > 0.5 ? stage.sign : null),
     spin() {
-      if (board.up >= 1) board.v = -2.4;
+      if (!board.app) return;
+      if (still) wheel.rotation.z += TAU / 16;
+      else {
+        wind = 9;
+        board.v = -2.4;
+        sparkle(A.copy(stage.sign).setY(stage.sign.y + HIGH / 2), 24);
+      }
+      town.crew.cheer();
       town.heard('clank');
     },
   };

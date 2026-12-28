@@ -21,6 +21,7 @@
 //
 // It keeps the promises that `worlds check` and `worlds time` rely on: "lit" on the page once there is a picture, and with
 // ?u=2&warm=20 in the address the world holds still at the third stop and says "ready" in its title.
+import { whileVisible } from './visible.js';
 import { GLOW, lamp } from './lamp.js';
 import { LIT } from './moods.js';
 import { ruler, width } from './ruler.js';
@@ -28,7 +29,7 @@ import { ruler, width } from './ruler.js';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const upright = matchMedia('(max-width: 46rem), (max-aspect-ratio: 5/6)'); // the same as in site.css
 const ask = new URLSearchParams(location.search);
-const MOST = 4.2e6; // more pixels than this cost time and show nothing
+const MOST = (navigator.deviceMemory ?? 8) <= 4 ? 1.85e6 : 3.15e6; // more pixels than this cost time and show nothing
 const SETTLED = 66; // frames after which whatever was begun is there to see
 const SAID = 0.76; // how far down the window the scene says something, as in site.css
 const SOON = 70; // px of the page in which that comes and goes
@@ -93,6 +94,8 @@ export async function stage({ places, ways, wide }) {
   function flat() {
     const other = canvas.cloneNode();
     canvas.replaceWith(other);
+    light?.putAway();
+    for (const q of [canvas, c?.canvas, s.near?.canvas]) if (q) q.width = q.height = 1;
     canvas = other;
     canvas.addEventListener('click', tapped);
     light = null;
@@ -136,10 +139,13 @@ export async function stage({ places, ways, wide }) {
     return { x, y: 0, w: (x ? s.W : words.left - gap) - x, h: s.H };
   }
   function pixels() {
-    s.sharp = Math.min(devicePixelRatio || 1, 2, Math.sqrt(MOST / (s.W * s.H))) * cut;
+    s.sharp =
+      Math.min(devicePixelRatio || 1, 2, Math.sqrt((light?.basic ? 870000 : MOST) / (s.W * s.H))) * cut;
     for (const q of new Set([canvas, c.canvas, s.near.canvas])) {
-      q.width = Math.round(s.W * s.sharp);
-      q.height = Math.round(s.H * s.sharp);
+      const width = Math.round(s.W * s.sharp),
+        height = Math.round(s.H * s.sharp);
+      if (q.width !== width) q.width = width;
+      if (q.height !== height) q.height = height;
     }
     s.fire.canvas.width = Math.ceil(s.W / GLOW);
     s.fire.canvas.height = Math.ceil(s.H / GLOW);
@@ -262,7 +268,6 @@ export async function stage({ places, ways, wide }) {
       } else flat();
       show();
     }
-    requestAnimationFrame(frame);
   }
 
   await sheets();
@@ -286,8 +291,6 @@ export async function stage({ places, ways, wide }) {
   canvas.addEventListener('click', tapped);
 
   if (held) {
-    s.run(+(ask.get('warm') ?? 20));
-    document.title += ' ready';
     window.photograph = (u, warm = 20) => {
       if (u >= stops.length) return;
       const i = Math.floor(u);
@@ -298,6 +301,8 @@ export async function stage({ places, ways, wide }) {
       });
       s.run(warm);
     };
+    window.photograph(s.u, +(ask.get('warm') ?? 20));
+    document.title += ' ready';
   } else if (calm) {
     // still pictures: each place is run on until it has settled, and then only goes along with the page
     s.run(SETTLED);
@@ -310,7 +315,12 @@ export async function stage({ places, ways, wide }) {
       },
       { passive: true },
     );
-  } else requestAnimationFrame(frame);
+  } else
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   window.world = s;
   return s;
 }

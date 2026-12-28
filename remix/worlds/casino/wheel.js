@@ -7,11 +7,13 @@ import{bomb}from'/remix/parts/kit/studio.js';
 import{robot,fetch}from'/remix/parts/kit/mascot.js';
 import{Sparks}from'/remix/parts/kit/nature.js';
 import{write}from'/remix/parts/kit/strokes.js';
-import words,{before,after,tiles}from'/remix/parts/words.js';
+import words,{game,before,after,tiles}from'/remix/parts/speller.js';
+import{apps}from'/remix/parts/apps.js';
 import{U,strips}from'./mats.js';
 import{BOX,REST}from'./body.js';
 import{
 as,
+ticket,
 brass,
 wood,
 enamel,
@@ -229,7 +231,10 @@ as(b.cap,'#33363d',0.4),
 as(b.fuse,'#b99a68',0.8),
 as(b.crack,IVORY,0.5),
 ]);
-o.add(mesh(body,w.M.stuff));
+this.body=mesh(body,w.M.stuff);
+this.pearl=mesh(enamel(ball(1,20,12),'#fff4bf',0.13),w.M.stuff);
+this.pearl.visible=false;
+o.add(this.body,this.pearl);
 this.star=mesh(as(b.star,'#ffd9a0',0.55,GLOW),w.M.stuff,{cast:false});
 o.add(this.star);
 this.end=b.end;
@@ -618,6 +623,70 @@ mesh(strips(rays,[0.45,1,0.35],-1),w.M.felt,{cast:false}),
 mesh(strips(foot,[0.25,0.7,1],-1),w.M.felt,{cast:false}),
 );
 }
+this.dial=mesh(
+join([
+brass(at(can(3.23,3.17,0.24,64),0,1.55,0),'#dcad51',0.16),
+as(cut(at(new T.CircleGeometry(3.02,64),0,1.68,0,-PI/2),...MARKED),'#fff',0.17,PRINT),
+]),
+w.M.stuff,
+);
+this.dial.visible=false;
+A.add(this.dial);
+if(apps.app!==game)this.change({app:apps.app,d:1});
+apps.onFrame((selection)=>{
+this.change(selection);
+if(w.still)w.run?.(1);
+});
+}
+change({app,d}){
+this.other=app!==game?app:null;
+this.direction=d;
+ticket(this.other);
+this.boom=this.dark=0;
+this.fuse=-1;
+U.uDim.value=1;
+U.uUV.value=0;
+this.queue.length=0;
+this.busy=false;
+this.reset();
+this.ball.settle();
+this.ball.lit=+!this.other;
+this.ball.body.visible=!this.other;
+this.ball.pearl.visible=this.dial.visible=!!this.other;
+this.dial.rotation.y=0;
+this.kickback=0;
+this.next=2.5;
+for(let i=0;i<this.ang.length;i++)this.ang[i]=i*1.4*+LATE.includes(i);
+document.querySelector('[data-fuse]').textContent=this.other?'Spin the wheel':'Light the fuse';
+if(this.other)this.spin(false);
+else this.aimReels();
+}
+spin(manual=true){
+this.elapsed=this.w.still?2:0;
+this.pull=1;
+this.jump=this.w.still?0:1;
+if(manual)this.w.click?.('lever');
+if(!this.w.still)this.ball.throw();
+else if(manual){
+this.ball.spin=(this.ball.spin+FRET*7)%TAU;
+this.dial.rotation.y=this.dial.rotation.y?0:0.23;
+}
+}
+spinReels(dt){
+const t=(this.elapsed+=dt);
+const role=this.other.motion;
+if(!this.w.still){
+const k=1-clamp(t/0.84);
+this.dial.rotation.y=this.direction*k**3*TAU+0.095*Math.sin(t*2.3);
+this.dial.position.y=0.13*Math.sin((1-k)*PI);
+}
+this.reels.forEach((o,i)=>{
+const dist=Math.abs((this.reels.length-1)*0.5-i);
+const wave=role==='attract'?dist:role==='pour'?2-dist:i;
+const k=1-clamp((t-wave*0.045)/0.66);
+o.rotation.x=
+this.zero+this.direction*TAU*k*k*(role==='attract'&&i<this.reels.length/2?-1:1);
+});
 }
 aimReels(){
 this.reels.forEach((o,i)=>{
@@ -635,6 +704,7 @@ halts(first,each){
 LATE.forEach((i,k)=>(this.w.still?this.halt(i):(this.due[i]=first+k*each)));
 }
 wait(){
+if(this.other)return this.spin();
 if(!LATE.length||this.due.some(Boolean))return;
 if(this.done){
 this.reset();
@@ -701,6 +771,7 @@ else B.toss(t.id,x,0.13*k,z,0.5,{yaw:(Math.random()-0.5)*0.16,flips:0});
 this.w.click?.('tile');
 }
 light(){
+if(this.other)return this.spin();
 if(this.w.still&&this.dark>0){
 this.dark=0;
 this.ball.lit=1;
@@ -830,6 +901,8 @@ Math.sin(a)*s,
 );
 }
 }
+if(this.other)this.spinReels(dt);
+else
 for(const i of LATE){
 if(this.stop[i]){
 this.ang[i]=this.kickback*Math.sin(this.kickback*90)*0.5;
@@ -846,7 +919,8 @@ this.halt(i);
 }
 }
 }
-this.aimReels();
+if(!this.other)this.aimReels();
+if(this.queue.length)
 this.queue=this.queue.filter((q)=>{
 q[0]-=dt;
 if(q[0]>0)return true;
