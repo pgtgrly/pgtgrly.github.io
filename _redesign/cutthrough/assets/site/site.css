@@ -584,3 +584,36 @@ html:not(.deep) .app h3 .paper-cut {
     min-height: 44px;
   }
 }
+/* The app's cutout stands next to the selector on a short phone.
+   Give the words above them the full sheet. The uncut part of the
+   paper still has one rectangle to mask when the fuse goes off. */
+@media (min-width: 31rem) and (max-width: 47.99rem) and (max-height: 32rem) {
+  .deep .studio {
+    grid-template: auto auto / minmax(17rem, 54%) minmax(0, 1fr);
+    gap: 0.84rem 0.62rem;
+    font-size: 1.07rem;
+    padding-inline: min(3.5vw, 1.2rem);
+  }
+  .deep .studio .copy {
+    grid-area: 1/1/2/-1;
+  }
+  .deep .studio h2 {
+    font-size: 1.84rem;
+  }
+  .deep .studio .apps {
+    width: max(17rem, 54%);
+    min-width: 0;
+    min-height: 12.8rem;
+  }
+  .deep .studio [data-spot='bomb'] {
+    grid-area: 1/2;
+    height: 12.8rem;
+    align-self: end;
+  }
+  .deep .studio [data-spot='tiles'] {
+    grid-area: 2/1;
+  }
+  .deep .studio .light {
+    grid-area: 2/2;
+  }
+}
