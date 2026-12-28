@@ -120,15 +120,33 @@ export function whenVisible() {
 }
 // One optional piece of work, such as painting the next plate in a book.
 // A tab can have plenty of idle time while nobody is reading it.
-export function whenIdle(work, { timeout, fallback = 60 } = {}) {
+export function whenIdle(work, { timeout, fallback = 60, signal } = {}) {
+  if (signal?.aborted) return;
+  let idle, timer;
+  function cancel() {
+    document.removeEventListener('visibilitychange', resume);
+    if (idle !== undefined) window.cancelIdleCallback(idle);
+    if (timer !== undefined) clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
+  }
+  function resume() {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', resume);
+    request();
+  }
   function request() {
-    if (document.hidden) return whenVisible().then(request);
-    if (window.requestIdleCallback) window.requestIdleCallback(ready, timeout ? { timeout } : undefined);
-    else setTimeout(ready, fallback);
+    if (document.hidden) document.addEventListener('visibilitychange', resume);
+    else if (window.requestIdleCallback)
+      idle = window.requestIdleCallback(ready, timeout ? { timeout } : undefined);
+    else timer = setTimeout(ready, fallback);
   }
   function ready() {
-    if (document.hidden) request();
-    else work();
+    timer = idle = undefined;
+    if (signal?.aborted) return;
+    if (document.hidden) return request();
+    signal?.removeEventListener('abort', cancel);
+    work();
   }
+  signal?.addEventListener('abort', cancel, { once: true });
   request();
 }

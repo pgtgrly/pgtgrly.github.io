@@ -147,8 +147,9 @@ try {
   window.requestIdleCallback = function (ready, options) {
     assert.equal(this, window);
     assert.equal(options.timeout, 700);
-    schedule(ready);
+    return schedule(ready);
   };
+  window.cancelIdleCallback = (id) => jobs.delete(id);
   show(false);
   whenIdle(() => done.push('idle'), { timeout: 700 });
   assert.equal(jobs.size, 0);
@@ -158,6 +159,30 @@ try {
   assert.deepEqual(done, ['timer', 'idle']);
   assert.equal(listeners(), 0);
   assert.equal(jobs.size, 0);
+  // A lost scene can cancel a queued upgrade even while the tab is away.
+  const pending = new AbortController();
+  whenIdle(assert.fail, { timeout: 700, signal: pending.signal });
+  assert.equal(jobs.size, 1);
+  pending.abort();
+  assert.equal(jobs.size, 0);
+  const away = new AbortController();
+  show(false);
+  whenIdle(assert.fail, { signal: away.signal });
+  assert.equal(listeners(), 1);
+  away.abort();
+  assert.equal(listeners(), 0);
+  show(true);
+  delete window.requestIdleCallback;
+  const fallback = new AbortController();
+  whenIdle(assert.fail, { signal: fallback.signal });
+  fallback.abort();
+  assert.equal(jobs.size, 0);
+  const finished = new AbortController();
+  whenIdle(() => done.push('complete'), { signal: finished.signal });
+  advance(87000, 60);
+  assert.equal(getEventListeners(finished.signal, 'abort').length, 0);
+  assert.equal(done.at(-1), 'complete');
+
   // A low-power page still gets the next refresh on every input. A second
   // layer shares the listeners and can consume the same input independently.
   assert.equal(frameBudget(), undefined);
