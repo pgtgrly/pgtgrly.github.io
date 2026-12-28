@@ -61,6 +61,38 @@ export function journey(plan) {
     needsLayout = false,
     lost = false;
 
+  // Opt in only for artwork whose next plate is also in the normal cache.
+  // Give the visitor the first frame and wait for scrolling to settle.
+  // Never queue a line of idle jobs, even when several stops fly past.
+  let idle,
+    delay,
+    prepared = -1;
+  const anticipate =
+    plan.prepare && !held && !navigator.connection?.saveData && !(navigator.deviceMemory <= 2);
+  function cancel() {
+    clearTimeout(delay);
+    if (idle !== undefined) {
+      cancelIdleCallback(idle);
+      idle = undefined;
+    }
+  }
+  function ahead() {
+    if (!anticipate) return;
+    cancel();
+    if (lost || document.hidden) return;
+    delay = setTimeout(() => {
+      const i = s.i;
+      if (s.u !== i || prepared === i || i + 1 >= stops.length || document.hidden || lost) return;
+      const prepare = () => {
+        idle = undefined;
+        if (document.hidden || lost || s.u !== i || where() !== i) return;
+        prepared = i;
+        plan.prepare(s, i + 1);
+      };
+      if (window.requestIdleCallback) idle = requestIdleCallback(prepare);
+      else prepare();
+    }, 420);
+  }
   function layout() {
     const bottom = Math.max(0, root.scrollHeight - innerHeight);
     const tops = stops.map((el) => Math.max(0, el.getBoundingClientRect().top + scrollY));
@@ -147,7 +179,11 @@ export function journey(plan) {
       })
     )
       return true;
-    if (!first) paint();
+    prepared = -1;
+    if (!first) {
+      paint();
+      ahead();
+    }
     return true;
   }
   function photo(u, warm = 4) {
@@ -162,7 +198,11 @@ export function journey(plan) {
   function animate(now) {
     animation = 0;
     if (lost || document.hidden || held) return;
+    const before = s.u;
     position(where());
+    // A fixed illustration depends on the stop, never the raw scroll offset.
+    // Its taps, size changes and arrival at another stop still get a frame.
+    if (s.calm && plan.fixed && pending == null && before === s.u) return;
     if (pending != null) {
       const count = pending;
       pending = null;
@@ -196,10 +236,12 @@ export function journey(plan) {
     document.title += ' ready';
   } else {
     if (!s.calm) wake();
+    ahead();
     addEventListener(
       'scroll',
       () => {
         if (s.calm) wake();
+        ahead();
       },
       { passive: true },
     );
@@ -210,11 +252,13 @@ export function journey(plan) {
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      cancel();
       cancelAnimationFrame(animation);
       animation = 0;
     } else {
       if (needsLayout) measure();
       wake();
+      ahead();
     }
   });
   const observer = new ResizeObserver(() => measure());
@@ -227,6 +271,7 @@ export function journey(plan) {
       'webglcontextlost',
       () => {
         lost = true;
+        cancel();
         cancelAnimationFrame(animation);
         observer.disconnect();
         root.classList.remove('lit', 'drawn');
