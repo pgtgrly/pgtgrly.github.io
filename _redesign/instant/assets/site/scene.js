@@ -51,9 +51,12 @@ import {
 } from './instant/second.js';
 import { cut, tiles } from './instant/tiles.js';
 import { dwell } from './dwell.js';
+import { bookmark } from './reader.js';
 import { apps } from './apps.js';
 import { loaded } from './faces.js';
 import { sound } from './instant/sound.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 const root = document.documentElement,
   $ = (s, e = document) => e.querySelector(s),
@@ -90,13 +93,13 @@ const P = {
 };
 await compiled(frame, Object.values(P));
 Object.assign(P, {
-  soft: new Program(WHOLE, `#define TAPS ${soft ? 26 : 44}\n` + SOFT),
+  soft: new Program(WHOLE, `#define TAPS ${lowPower || soft ? 26 : 44}\n` + SOFT),
   slug: box(SLUG),
-  fire: box(`#define FSTEPS ${soft ? 26 : 46}\n` + FIRE),
+  fire: box(`#define FSTEPS ${lowPower || soft ? 26 : 46}\n` + FIRE),
   front: box(FRONT),
   spark: new Program(SPARK_V, SPARK_F),
 });
-const MAX_PIXELS = matchMedia('(pointer: coarse)').matches ? 1.9e6 : 2.65e6;
+const MAX_PIXELS = lowPower ? 8.5e5 : matchMedia('(pointer: coarse)').matches ? 1.9e6 : 2.65e6;
 const main = new Sheet({ deep: true, many: true, mip: true }),
   under = new Sheet({ deep: true, mip: true }),
   sharp = new Sheet(),
@@ -278,7 +281,7 @@ function layout() {
     ...spray('loop', 26, r, 32, 0.22, 0.5),
     ...spray('juice', 200, r, 30, 0.12, 0.2),
     ...spray('crumb', 220, r, 32, 0.1, 0.5),
-    ...pour(soft ? 420 : 900, r, jar),
+    ...pour(lowPower || soft ? 420 : 900, r, jar),
     ...burst('shard', 90, r, [WHERE.bulb[0], WHERE.bulb[1] - 1.02, WHERE.bulb[2]], HIT.bulb, 26, 0.3, -2),
     ...burst('spark', 420, r, B0, HIT.bomb, 120, 0.035, 8),
     ...burst('iron', 34, r, B0, HIT.bomb, 44, 0.3, 6),
@@ -730,7 +733,7 @@ function size() {
     had = !!crowd;
   W = w;
   H = h;
-  dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (W * H)));
+  dpr = Math.min(devicePixelRatio || 1, lowPower ? 1 : 2, Math.sqrt(MAX_PIXELS / (W * H)));
   if (!had || wasP !== W / H < 0.82) layout();
   sheets();
   measure();
@@ -865,9 +868,31 @@ window.photograph = (u, warm = 1) => {
   return true;
 };
 
+// another app: a flash goes off, and the tiles in mid-air say something else
+apps.onFrame(({ app, d }) => {
+  signs = cut(app);
+  if (!still) {
+    flash = 0.38;
+    signs.start = performance.now();
+    signs.way = d;
+  }
+  dirty = 2;
+});
+
 if (!size()) await new Promise((go) => addEventListener('resize', () => size() && go(), { once: true }));
+const restore = bookmark('.part');
 root.classList.add('lit');
 measure();
+restore((i, _, control) => {
+  scrollTo({ top: toY(i), behavior: 'instant' });
+  if (control) {
+    const copy = parts[i].copy;
+    copy.scrollTop = Math.max(
+      0,
+      control.getBoundingClientRect().bottom - copy.getBoundingClientRect().bottom + 8,
+    );
+  }
+});
 shown = pin ?? (still ? Math.round(toU(scrollY)) : toU(scrollY));
 put(shown);
 say(shown);
@@ -919,16 +944,6 @@ if (!still) {
     dirty = 2;
   });
 }
-// another app: a flash goes off, and the tiles in mid-air say something else
-apps.onFrame(({ app, d }) => {
-  signs = cut(app);
-  if (!still) {
-    flash = 0.38;
-    signs.start = performance.now();
-    signs.way = d;
-  }
-  dirty = 2;
-});
 if (pin === null) {
   let then = performance.now(),
     slowOnes = 0,
