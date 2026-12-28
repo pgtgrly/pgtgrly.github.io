@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the table sounds like: clay on clay, a card on felt, the ball in its track. Everything is struck on the spot, and only once you ask.
+import { output } from './sound/page.js';
 import { clamp } from './kit/shape.js';
 export function clatter(w) {
-  const A = new (window.AudioContext || window.webkitAudioContext)(),
+  const A = output(),
     out = A.createGain(),
     lim = A.createDynamicsCompressor();
   out.gain.value = 0;

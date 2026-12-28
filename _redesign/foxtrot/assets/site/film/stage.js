@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stage: the table that turns, the lamp, the camera, the sheet of glass with the drawings, and the clock they all keep.
 // Lengths on the glass are in units; 200 of a drawing's own units make one.
+import { compileScene } from '../linking.js';
 import * as T from '../kit/three.min.js';
 import { town } from '../town/land.js';
 import { rig } from '../town/rig.js';
@@ -138,11 +139,11 @@ export class Stage {
     shadow.add(new T.Mesh(this.clock.geometry, cast));
     try {
       gl.setRenderTarget(shade);
-      const lamp = gl.compileAsync(shadow, this.lamp);
+      const lamp = compileScene(gl, shadow, this.lamp);
       gl.setRenderTarget(lens.set);
       await Promise.allSettled([
         lamp,
-        gl.compileAsync(this.scene, this.cam),
+        compileScene(gl, this.scene, this.cam),
         lens.corner.warm(gl, lens.dirt),
         lens.small.warm(gl, lens.half),
         lens.soft.warm(gl, lens.h1),

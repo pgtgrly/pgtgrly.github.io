@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An old television in a dark room, and what is on tonight. This file puts the parts together and keeps time.
+import { whileVisible } from './visible.js';
 import { loaded } from './faces.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
@@ -126,8 +127,7 @@ function advance(dt) {
 function frame(now) {
   const raw = Math.max(0, now - pace.last) / 1000;
   pace.last = now;
-  requestAnimationFrame(frame);
-  if (document.hidden || (band && scrollY > w.H + 40)) return;
+  if (band && scrollY > w.H + 40) return;
   if (w.room.busy) w.room.step(raw, w.seat);
   w.dial.read();
   w.dial.time();
@@ -175,7 +175,6 @@ function listen() {
     w.redraw();
   });
   canvas.addEventListener('webglcontextlost', () => plainPage('The graphics card went away.'));
-  document.addEventListener('visibilitychange', () => (pace.last = performance.now()));
 }
 let look = null;
 function begin() {
@@ -226,11 +225,16 @@ function begin() {
         draw(true);
       });
     };
-    addEventListener('scroll', w.redraw, { passive: true });
+    if (!band) addEventListener('scroll', w.redraw, { passive: true });
     return;
   }
   pace.last = performance.now();
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    target: band ? canvas : null,
+    resume(time) {
+      pace.last = time;
+    },
+  });
   setTimeout(() => w.tonight.forEach((p) => w.tube.get(p.kind)), 900);
 }
 function start() {

@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The long count, as a stone machine set to today: the clock, and how the page keeps up with it.
+import { compileScene } from './linking.js';
+import { whileVisible } from './visible.js';
 import { state } from './state.js';
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';
@@ -76,13 +78,9 @@ let last = 0,
   lag = 0,
   good = 0;
 function frame(t) {
-  if (!state.live) return;
+  if (!state.live) return false;
   const raw = Math.max(0, t - last) / 1000;
   last = t;
-  if (document.hidden) {
-    requestAnimationFrame(frame);
-    return;
-  }
   tick(clamp(raw, 0.001, soft ? 0.25 : 0.1), true, raw);
   if (raw < 1.5) {
     if (raw > 0.03) {
@@ -104,14 +102,12 @@ function frame(t) {
       tick(0.001);
     }
   }
-  requestAnimationFrame(frame);
 }
 build();
 fit();
 hour();
 aim();
-if (gl.getExtension('KHR_parallel_shader_compile'))
-  await Promise.race([r.compileAsync(scene, cam), new Promise((go) => setTimeout(go, 15000))]);
+if (gl.getExtension('KHR_parallel_shader_compile')) await compileScene(r, scene, cam);
 fit();
 state.u = where();
 if (state.live && pin == null && state.u < 0.5) state.n = TODAY - 17;
@@ -130,10 +126,12 @@ root.classList.add('lit');
 if (slow) root.classList.add('slow');
 if (pin == null) {
   tick(0.016);
-  if (state.live) {
-    last = performance.now();
-    requestAnimationFrame(frame);
-  }
+  if (state.live)
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
 } else {
   const run = (k) => {
     for (let i = 0; i < k; i++) tick(0.05, i === k - 1);

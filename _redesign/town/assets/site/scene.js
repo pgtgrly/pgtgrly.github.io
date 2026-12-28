@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A town on a table, photographed with a tilted lens. The page is the map: scrolling flies between districts, a tap lifts a roof.
+import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { bookmark } from './reader.js';
 import { Look } from './kit/look.js';
@@ -477,7 +478,6 @@ const frame = (now) => {
     adapt(raw); // before the picture: a new size empties the canvas
     tick(clamp(raw, 0.001, 0.05), false, raw);
   }
-  requestAnimationFrame(frame);
 };
 
 /* ---- making it ---- */
@@ -578,7 +578,11 @@ async function build() {
   } else {
     tick(0.001);
     last = performance.now();
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   }
 }
 window.photograph = (v, warm = 20) => {
@@ -594,7 +598,6 @@ addEventListener('resize', () => {
   else if (ready) tick(0.001);
 });
 if (still) addEventListener('scroll', later, { passive: true });
-document.addEventListener('visibilitychange', () => (last = performance.now()));
 document.fonts?.ready.then(() => ready && survey());
 // a link inside a board that is somewhere else on the map brings the map to it
 town.taps.unshift((r, x, y) => {

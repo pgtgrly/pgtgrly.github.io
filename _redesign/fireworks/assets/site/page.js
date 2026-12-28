@@ -20,12 +20,11 @@ export const BEST = [2.6, 5.5, 3.6, 4.4, 3.2, 6.2],
   RAD = Math.PI / 180;
 
 if (still || state.pin != null) root.classList.add('fixed');
-const probe = document.createElement('canvas').getContext('webgl2'),
+const probe = canvas.getContext('webgl2'),
   info = probe.getExtension('WEBGL_debug_renderer_info'),
   soft = /swiftshader|llvmpipe|software|basic render/i.test(
     probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER),
   );
-probe.getExtension('WEBGL_lose_context')?.loseContext();
 export const fixed = still || state.pin != null,
   phone = Math.min(innerWidth, innerHeight) < 560,
   sound = new Sound(plan),

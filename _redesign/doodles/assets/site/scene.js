@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One sheet of squared paper, millions of doodles. The page scrolls; the scroll carries you over the sheet, down among the doodles, and out again.
+import { output } from './sound/page.js';
+import { whileVisible } from './visible.js';
 import { apps } from './apps.js';
 import { prepared } from './linking.js';
 import { bookmark } from './reader.js';
@@ -576,7 +578,7 @@ $('[data-sound]').onclick = (e) => {
   b.setAttribute('aria-pressed', on);
   b.textContent = on ? 'Sound off' : 'Sound on';
   if (on && !ears) {
-    ears = new AudioContext();
+    ears = output();
     const n = ears.createBuffer(1, ears.sampleRate, ears.sampleRate),
       d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -665,11 +667,6 @@ function step(dt, real = dt) {
   stroll(dt);
 }
 function frame(now) {
-  requestAnimationFrame(frame);
-  if (document.hidden) {
-    last = now;
-    return;
-  }
   const gap = Math.max(0, now - last),
     busy =
       (away && away.t < away.d) ||
@@ -821,7 +818,12 @@ async function start() {
 }
 function begin() {
   last = performance.now();
-  if (!pinned) requestAnimationFrame(frame);
+  if (!pinned)
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   else done();
 }
 const done = () => {

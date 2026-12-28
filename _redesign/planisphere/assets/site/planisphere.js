@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lie on your back on a hill and look up. Every star is a real one, where it really is.
 // This file starts the picture and keeps it going: moment.js says what the sky is just now, and every part of the picture has a file of its own.
+import { whenVisible, whileVisible } from './visible.js';
 import { clamp, smooth } from './kit/shape.js';
 import { rad, unit } from './sky.js';
 import { mul, turned, flip, unitv, local, turnBy, EPS } from './turns.js';
@@ -223,7 +224,7 @@ function frame(now) {
     told = 0;
     tell();
   }
-  if (!document.hidden && dt < 1.5) {
+  if (dt < 1.5) {
     late = dt > SLOW ? late + Math.min(dt, 0.4) : Math.max(0, late - dt * 0.5);
     if (late > 1.2 && pic.scale > SMALLEST) {
       pic.scale = Math.max(SMALLEST, pic.scale * 0.8);
@@ -232,7 +233,6 @@ function frame(now) {
       draw();
     }
   }
-  requestAnimationFrame(frame);
 }
 const again = () => {
   step(0.05);
@@ -256,14 +256,15 @@ async function engrave() {
     if (!f) return;
     figs.inkOf(f);
     if (still && !pinned) draw();
-    if (!pinned) setTimeout(next, 120);
+    if (!pinned && todo.length) setTimeout(() => whenVisible().then(next), 120);
   };
   if (pinned) while (todo.length) next();
-  else setTimeout(next, 900);
+  else setTimeout(() => whenVisible().then(next), 900);
 }
 // the places are built one after another, the first one first
 async function build() {
   for (const kind of new Set(S.map((s) => s.land))) {
+    if (document.hidden) await whenVisible();
     await soil.want(kind, kind === 'hill' && !band ? seats() : {});
     if (kind === 'hill' && !band) crew = new Crew(soil.places.hill);
     if (still || band) {
@@ -351,14 +352,19 @@ async function begin() {
   if (pinned) return forTests(Promise.all(done));
   if (still) return addEventListener('scroll', wake, { passive: true });
   if (band)
-    return setInterval(() => {
-      if (document.hidden || scrollY > canvas.clientHeight) return;
-      step(0.05);
-      draw();
-    }, 1000);
+    return whileVisible(
+      () => {
+        step(0.05);
+        draw();
+      },
+      { interval: 1000, target: canvas },
+    );
   last = performance.now();
-  requestAnimationFrame(frame);
-  document.addEventListener('visibilitychange', () => (last = performance.now()));
+  whileVisible(frame, {
+    resume(time) {
+      last = time;
+    },
+  });
 }
 const go = async () => {
   if (!innerWidth || !innerHeight || !canvas.clientHeight)

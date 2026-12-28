@@ -1,17 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The Maya calendar as a working stone machine, set to today. Scrolling turns it on through the days until, fifty-two years on, both wheels stand as they stood.
+import { surface } from './surface.js';
 import { pin, root } from './page.js';
 
-const able = () => {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2'),
-      ok = gl && gl.getExtension('EXT_color_buffer_float');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!ok;
-  } catch {
-    return false;
-  }
-};
 const plain = (e) => {
   if (e) reportError(e); // the site’s telemetry listens for it
   root.classList.remove('js', 'lit');
@@ -28,14 +19,8 @@ const sized = () =>
     addEventListener('resize', f);
     f();
   });
-const breath = () =>
-  new Promise((go) => {
-    requestAnimationFrame(() => setTimeout(go));
-    setTimeout(go, 250);
-  });
-if (able()) {
+if (await surface(document.querySelector('.stage'), { depth: true })) {
   await sized();
-  await breath();
   try {
     await import('./scene.js');
   } catch (e) {

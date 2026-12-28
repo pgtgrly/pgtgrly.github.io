@@ -185,6 +185,17 @@ ol {
   align-items: center;
   min-height: 44px;
 }
+.studio-link span + span {
+  display: none;
+}
+@media (max-width: 26rem) {
+  .studio-link span:first-child {
+    display: none;
+  }
+  .studio-link span + span {
+    display: inline;
+  }
+}
 .top a:hover,
 .sound:hover {
   text-decoration: underline;
@@ -708,7 +719,7 @@ html:not(.inked) .splash h1 {
   margin: 0;
   padding: 0 0 3rem;
   font:
-    900 clamp(5rem, 21vw, 17rem)/0.84 Inkhand,
+    900 clamp(3rem, min(18.9vw, 24svh), 17rem)/0.9 Inkhand,
     Impact,
     'Arial Black',
     sans-serif;
@@ -1084,6 +1095,12 @@ html:not(.inked) .splash h1 {
   :root {
     --exits-top: 26px;
     --exits-side: 393px;
+  }
+}
+@media (min-width: 40.01rem) and (max-width: 64rem) {
+  html:not(.inked) {
+    --exits-top: 4px;
+    --exits-side: 1rem;
   }
 }
 @media (max-width: 40rem) {

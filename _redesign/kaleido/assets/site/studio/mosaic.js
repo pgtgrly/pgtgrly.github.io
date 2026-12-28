@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The selected emblem is cut from coloured glass, with a gold edge. Its two maps
 // share the stones' shader and lighting, so every mirror sees the same bevel.
+import { whenIdle } from '../visible.js';
 import { draw } from '../marks.js';
 import { Bench, CELL, M } from '../cap/bench.js';
 import { GOLD, round } from '../cap/shapes.js';
@@ -50,8 +51,7 @@ export function enamel(g, list) {
     cut(list[next++]);
     later(prepare);
   };
-  const later = (fn) =>
-    window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 900 }) : setTimeout(fn, 80);
+  const later = (fn) => whenIdle(fn, { timeout: 900, fallback: 80 });
   later(prepare);
   return {
     shape,

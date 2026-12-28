@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole table: what is on it, one step of time, and one picture of it. Nothing on the page flickers: the light stays the same, and a
 // disc is simply seen anew only when its strobe flashes.
+import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { mesh } from './kit/geo.js';
@@ -319,9 +320,12 @@ export class Scene {
     const frame = (now) => {
       const took = Math.max(0, now - last) / 1000;
       last = now;
-      if (!document.hidden) this.pace.saw(took, this.tick(Math.min(took, 0.05)));
-      requestAnimationFrame(frame);
+      this.pace.saw(took, this.tick(Math.min(took, 0.05)));
     };
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   }
 }

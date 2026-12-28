@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { whileVisible } from './visible.js';
 // Starts the city, films it, and keeps it at a speed the machine can manage.
 import { clamp, smooth } from './kit/shape.js';
 import { gpu } from './gpu.js';
@@ -415,7 +416,7 @@ async function start() {
     corner.go(apps.at, true, true);
     corner.snap = calm.matches;
     stop = -1;
-    requestAnimationFrame(turn);
+    scheduleScene();
   });
 
   // the loop: when pictures come too slowly the picture gets smaller, when there is time to spare it gets sharper again
@@ -428,12 +429,11 @@ async function start() {
     document.title += ' ready';
   }
   function turn(now) {
-    if (document.hidden) return (then = 0);
     if (calm.matches) {
       still();
-      return began();
+      began();
+      return false;
     }
-    requestAnimationFrame(turn);
     const gap = then ? now - then : 16;
     then = now;
     if (gap < 1500) {
@@ -455,8 +455,16 @@ async function start() {
     began();
   }
   if (!calm.matches && scrollY < innerHeight / 2) desk = DIVE.secs + DIVE.wait;
-  document.addEventListener('visibilitychange', () => !document.hidden && requestAnimationFrame(turn));
-  requestAnimationFrame(turn);
+  let cancel;
+  function scheduleScene() {
+    cancel?.();
+    cancel = whileVisible(turn, {
+      resume() {
+        then = 0;
+      },
+    });
+  }
+  scheduleScene();
 }
 
 start().catch((e) => {

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The start: paper for the page, then the comic if this browser can draw it. Without it the same words stand on a page printed flat.
+import { surface } from './surface.js';
 import { loaded } from './faces.js';
 import { paper } from './paper.js';
 import { apps } from './apps.js';
@@ -7,16 +8,6 @@ import { apps } from './apps.js';
 const root = document.documentElement;
 const asked = new URLSearchParams(location.search);
 
-const able = () => {
-  if (asked.has('nogl')) return false;
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(gl);
-  } catch {
-    return false;
-  }
-};
 // If the reader can't run the ink press, each window is still a print.
 function proofs() {
   const svg = (name) => document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -46,7 +37,15 @@ const ready = () => {
 };
 async function start() {
   paper();
-  if (!able()) {
+  if (
+    asked.has('nogl') ||
+    !(await surface(document.querySelector('.press'), {
+      alpha: true,
+      premultipliedAlpha: true,
+      depth: true,
+      colour: false,
+    }))
+  ) {
     flat();
     await loaded;
     return ready();

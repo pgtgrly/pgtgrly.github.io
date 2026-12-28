@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One strand of wool. It is knitted into everything here, from the name to the last sheep, and it can be pulled out again.
+import { whileVisible } from './visible.js';
 import { dwell } from './dwell.js';
 import { bookmark } from './reader.js';
 import { state } from './state.js';
@@ -567,8 +568,7 @@ const clear = () => {
   return fences.length < 2;
 };
 const frame = (now) => {
-  requestAnimationFrame(frame);
-  if (document.hidden || !state.W || (band && scrollY > state.H + 30)) {
+  if (!state.W || (band && scrollY > state.H + 30)) {
     last = now;
     return;
   }
@@ -637,7 +637,7 @@ const go = async () => {
       run(warm);
       return [look.tris, look.calls];
     };
-    if (!pinned) addEventListener('scroll', later, { passive: true });
+    if (!pinned) if (!band) addEventListener('scroll', later, { passive: true });
     addEventListener('resize', () => {
       fit();
       homeOf();
@@ -660,7 +660,12 @@ const go = async () => {
       state.word.show(N.value);
     }
     last = performance.now();
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      target: band ? cv : null,
+      resume(time) {
+        last = time;
+      },
+    });
     addEventListener('resize', () => {
       fit();
       homeOf();

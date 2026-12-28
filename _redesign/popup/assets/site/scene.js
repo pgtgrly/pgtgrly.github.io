@@ -1,10 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book lies on the desk and opens.
+import { whenIdle, whileVisible } from './visible.js';
 import { sheets, fonts, wipe } from './leaves.js';
 import { state } from './state.js';
 import { look, lamps, wob, w, scene, cam, tight } from './lamp.js';
 import { fit } from './view.js';
-import { band, q, root, still } from './page.js';
+import { band, canvas, q, root, still } from './page.js';
 import { clamp } from './kit/shape.js';
 import { ease, tick } from './turning.js';
 import { hands, run } from './hands.js';
@@ -76,7 +77,6 @@ const frame = (now) => {
     hands(dt);
     tick(dt);
   }
-  requestAnimationFrame(frame);
 };
 state.queued = 0;
 export const later = (n = 2) => {
@@ -118,34 +118,43 @@ const begin = () => {
     run(band ? 6 : 24);
     root.classList.add('lit');
     window.world = { run };
-    addEventListener(
-      'scroll',
-      () => {
-        cancelAnimationFrame(state.queued);
-        state.queued = requestAnimationFrame(() => {
-          const i = Math.round(where()),
-            first = !pops[i]?.seen;
-          build(i).seen = true;
-          pops[i].finish?.();
-          run(first ? 24 : 1);
-        });
-      },
-      { passive: true },
-    );
+    if (!band)
+      addEventListener(
+        'scroll',
+        () => {
+          cancelAnimationFrame(state.queued);
+          state.queued = requestAnimationFrame(() => {
+            const i = Math.round(where()),
+              first = !pops[i]?.seen;
+            build(i).seen = true;
+            pops[i].finish?.();
+            run(first ? 24 : 1);
+          });
+        },
+        { passive: true },
+      );
   } else {
     tick(0.016);
     root.classList.add('lit');
     state.last = performance.now();
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      target: band ? canvas : null,
+      resume(time) {
+        state.last = time;
+      },
+    });
     window.world = { run };
   }
   const rest = (i) => {
     if (i >= N) return;
-    (window.requestIdleCallback || ((f) => setTimeout(f, 30)))(() => {
-      build(i);
-      if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) look.warm(scene, cam);
-      rest(i + 1);
-    });
+    whenIdle(
+      () => {
+        build(i);
+        if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) look.warm(scene, cam);
+        rest(i + 1);
+      },
+      { fallback: 30 },
+    );
   };
   if (!band) setTimeout(() => rest(1), still ? 50 : 1900);
 };

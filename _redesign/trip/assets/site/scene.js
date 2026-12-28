@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room at work: what is in it, what gives way, who is looking at what.
+import { whileVisible } from './visible.js';
 import { state } from './state.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { U } from './skin.js';
@@ -191,9 +192,9 @@ calmB.addEventListener('click', () => {
   if (slow) {
     state.live = !state.calm;
     if (state.live) {
-      last = performance.now();
-      requestAnimationFrame(frame);
+      runScene();
     } else {
+      stopScene?.();
       state.calmK = 1;
       draw();
     }
@@ -226,17 +227,22 @@ document.addEventListener('click', (e) => {
   }
 });
 
+let stopScene;
+function runScene() {
+  stopScene?.();
+  stopScene = whileVisible(frame, {
+    resume(time) {
+      last = time;
+    },
+  });
+}
 let last = 0,
   lag = 0,
   good = 0;
 function frame(now) {
-  if (!state.live) return;
+  if (!state.live) return false;
   const raw = Math.max(0, now - last) / 1000;
   last = now;
-  if (document.hidden) {
-    requestAnimationFrame(frame);
-    return;
-  }
   let left = Math.min(raw, 0.25);
   while (left > 0.05) {
     tick(0.05, false);
@@ -263,7 +269,6 @@ function frame(now) {
       tick(0.001);
     }
   }
-  requestAnimationFrame(frame);
 }
 build();
 fit();
@@ -358,8 +363,5 @@ function posed() {
 if (pin != null) posed();
 else {
   tick(0.016);
-  if (state.live) {
-    last = performance.now();
-    requestAnimationFrame(frame);
-  }
+  if (state.live) runScene();
 }

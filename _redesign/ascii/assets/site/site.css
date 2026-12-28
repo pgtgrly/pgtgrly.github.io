@@ -428,6 +428,8 @@ html:not(.lit) .page {
   :root {
     --exits-top: 2.75rem;
   }
+}
+@media (max-width: 52rem) {
   html:not(.lit) main {
     padding-top: 7rem;
   }

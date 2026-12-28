@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { whileVisible } from './visible.js';
 import { prepared } from './linking.js';
 // A tidal flat and one day on it. Scrolling walks you along the shore from a storm to the next sunrise.
 import { gl, open, soft, clamp, mix, smooth, rng, picture, Sheet, cover, TAU } from './wild/gl.js';
@@ -1133,7 +1134,6 @@ function wake() {
 }
 function tick(n) {
   pending = 0;
-  if (!still) requestAnimationFrame(tick);
   if (document.hidden) {
     last = n;
     return;
@@ -1292,10 +1292,15 @@ if (pinned) {
   draw();
   ready();
 }
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) wake();
-});
-requestAnimationFrame((n) => {
-  last = n;
-  if (!pinned && !still) tick(n);
-});
+if (!pinned) {
+  if (still)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) wake();
+    });
+  else
+    whileVisible(tick, {
+      resume(time) {
+        last = time;
+      },
+    });
+}

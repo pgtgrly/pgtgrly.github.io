@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The clock. It hands out small steps, and draws less finely when the machine can't keep up.
+import { whileVisible } from './visible.js';
 import { clamp } from './kit/shape.js';
 
 const STEP = 0.034;
@@ -18,18 +19,24 @@ export function loop(look, { step, draw, resize, signal }) {
     late = -1;
     resize();
   }
-  requestAnimationFrame(function next(now) {
-    if (signal.aborted) return;
-    requestAnimationFrame(next);
-    const took = Math.max(0, now - last) / 1000;
-    last = now;
-    if (document.hidden) return;
-    ease(took); // before the picture: a new size empties the canvas
-    let left = clamp(took, 0.001, 0.12);
-    while (left > 0) {
-      step(Math.min(left, STEP));
-      left -= STEP;
-    }
-    draw();
-  });
+  whileVisible(
+    (now) => {
+      const took = Math.max(0, now - last) / 1000;
+      last = now;
+
+      ease(took); // before the picture: a new size empties the canvas
+      let left = clamp(took, 0.001, 0.12);
+      while (left > 0) {
+        step(Math.min(left, STEP));
+        left -= STEP;
+      }
+      draw();
+    },
+    {
+      signal,
+      resume(time) {
+        last = time;
+      },
+    },
+  );
 }

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Tonight's display, put together: the sky, the show, where we stand and your hands on the board.
+import { whileVisible } from './visible.js';
 import { state } from './state.js';
 import { pieces, gather } from './crowd.js';
 import { root, canvas, band, q, still, fixed, sky, show, words } from './page.js';
@@ -79,7 +80,6 @@ const frame = (now) => {
     adapt(raw);
     tick(Math.min(0.05, raw), false, Math.min(0.16, raw));
   }
-  requestAnimationFrame(frame);
 };
 fit();
 if (!band) {
@@ -107,27 +107,33 @@ if (state.pin != null) {
   still0(where());
   wake();
   let was = state.cur;
-  addEventListener(
-    'scroll',
-    () => {
-      cancelAnimationFrame(state.queued);
-      state.queued = requestAnimationFrame(() => {
-        const i = Math.round(where());
-        if (i !== was) {
-          was = i;
-          still0(i);
-        }
-      });
-    },
-    { passive: true },
-  );
+  if (!band)
+    addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(state.queued);
+        state.queued = requestAnimationFrame(() => {
+          const i = Math.round(where());
+          if (i !== was) {
+            was = i;
+            still0(i);
+          }
+        });
+      },
+      { passive: true },
+    );
 } else {
   state.shown = where();
   for (let i = 0; i < 23; i++) tick(0.05, true);
   tick(0.016);
   wake();
   last = performance.now();
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    target: band ? canvas : null,
+    resume(time) {
+      last = time;
+    },
+  });
 }
 // the people we stand among at the end are cut to shape while you are still at the first stop
 if (!band) {

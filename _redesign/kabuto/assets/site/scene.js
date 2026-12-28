@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One long dark room, walked from end to end with a single flame: the name laced in silk, the masks, the helmets, the workshop, the suit.
+import { whenIdle } from './visible.js';
 import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
@@ -857,7 +858,7 @@ if (pinned) {
   // gallery between frames. Reduced motion uses a single stand at a time.
   if (!still)
     for (let i = 0; i < MAKE.length; i++) {
-      await new Promise((go) => (window.requestIdleCallback ?? setTimeout)(go, { timeout: 900 }));
+      await new Promise((go) => whenIdle(go, { timeout: 900 }));
       await make(i);
     }
 }

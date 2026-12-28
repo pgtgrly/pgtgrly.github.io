@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Scrolling follows the path. A tap wakes things along it.
+import { surface } from './surface.js';
+import { whileVisible } from './visible.js';
 import { clamp } from './kit/shape.js';
 import { $, PIN, START, WARM, acts, calm, canvas, root, words } from './page.js';
 import { apps } from './apps.js';
@@ -39,6 +41,7 @@ async function begin() {
   const tops = (w.tops = []);
   let ripple = null;
   room(w);
+  if (!(await surface(canvas, { colour: false, preserveDrawingBuffer: PIN }))) throw new Error('no WebGL 2');
   w.type = new Type(canvas, { keep: PIN });
   w.place = place(words());
   w.type.texts(w.place.pages.list.map((page) => page.text));
@@ -282,10 +285,9 @@ function live(w, { scrolled, step, draw, label, coarser }) {
   let along = null; // where you are, as one number: two for every stop
   const number = ([i, held, x]) => i * 2 + held + x;
   const frame = (now) => {
-    requestAnimationFrame(frame);
     const passed = Math.max(0, now - last) / 1000;
     last = now;
-    if (document.hidden) return;
+
     slow = passed > 1.5 ? slow : passed > 1 / 34 ? slow + passed : Math.max(0, slow - passed * 0.5);
     if (slow > 1.6) {
       slow = -1;
@@ -300,7 +302,11 @@ function live(w, { scrolled, step, draw, label, coarser }) {
     draw();
     label();
   };
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    resume(time) {
+      last = time;
+    },
+  });
 }
 
 async function start() {

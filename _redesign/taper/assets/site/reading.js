@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog and its posts: one candle beside the page, which burns down as one reads. Drawn on a flat canvas, so that the page stays light.
+import { whileVisible } from './visible.js';
 import { noise, rng } from './kit/shape.js';
 import { calm, clamp, mix, smooth } from './page.js';
 
@@ -156,14 +157,33 @@ function draw(read, t) {
   flame(cx, top + h * 0.004, Math.min(cw * 1.25, h * 0.14), t);
 }
 function frame(now) {
-  requestAnimationFrame(frame);
-  if (document.hidden || !w) return;
+  if (!w) return;
   const long = document.documentElement.scrollHeight - innerHeight;
   const read = long > 40 ? clamp(scrollY / long) : 0;
   if (calm() && read === shown) return;
   shown = read;
   draw(read, now / 1000);
 }
+let stop;
+function sync() {
+  stop?.();
+  stop = null;
+  if (calm()) {
+    shown = -1;
+    frame(performance.now());
+  } else stop = whileVisible(frame, { target: canvas });
+}
 size();
-addEventListener('resize', size);
-requestAnimationFrame(frame);
+addEventListener('resize', () => {
+  size();
+  if (calm()) frame(performance.now());
+});
+addEventListener(
+  'scroll',
+  () => {
+    if (calm()) frame(performance.now());
+  },
+  { passive: true },
+);
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', sync);
+sync();

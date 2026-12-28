@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A display case on a trolley, seen from the inside. The page scrolls as usual; the case is wheeled along.
+import { whileVisible } from './visible.js';
 import {
   open,
   gl,
@@ -1028,8 +1029,7 @@ if (pin === null) {
     slow = 0,
     quick = 0;
   const tick = (now_) => {
-    requestAnimationFrame(tick);
-    if (document.hidden || gone || world.hold) {
+    if (gone || world.hold) {
       then = now_;
       return;
     }
@@ -1084,5 +1084,9 @@ if (pin === null) {
       quick = 0;
     }
   };
-  requestAnimationFrame(tick);
+  whileVisible(tick, {
+    resume(time) {
+      then = time;
+    },
+  });
 }

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book is opened here: the plates are found on the page, put on the press, and drawn whenever something about them has changed.
+import { whenIdle, whileVisible } from './visible.js';
 import { open } from './folio/gl.js';
 import { Press } from './folio/press.js';
 import { Sheet } from './folio/sheet.js';
@@ -143,29 +144,21 @@ function draw() {
 }
 
 /* ---- running ---- */
-let [before, asleep] = [0, true];
+let before = 0;
 function loop(when) {
-  if (document.hidden) return void (asleep = true);
   const dt = Math.min(soft ? 0.2 : 0.05, Math.max(0.001, (when - before) / 1000));
   before = when;
   tick(dt);
   draw();
-  if (soft) setTimeout(() => requestAnimationFrame(loop), 30);
-  else requestAnimationFrame(loop);
 }
 function wake() {
   changed = true;
-  if (still) {
-    const until = performance.now() + 24;
-    let more;
-    while ((more = tick(0.02)) && performance.now() < until);
-    if (more) setTimeout(wake);
-    draw();
-  } else if (asleep && !pinned) {
-    asleep = false;
-    before = performance.now();
-    requestAnimationFrame(loop);
-  }
+  if (!still || document.hidden) return;
+  const until = performance.now() + 6;
+  let more;
+  while ((more = tick(0.02)) && performance.now() < until);
+  if (more) reprint();
+  draw();
 }
 function pose(u, warm) {
   scrollTo({ top: book.scroll(u), behavior: 'instant' });
@@ -181,7 +174,7 @@ function pose(u, warm) {
 // Both studio plates change together. A reduced-motion visit only needs one pull of the press.
 let pending = false;
 function reprint() {
-  if (pending || !still) return;
+  if (pending || !still || document.hidden) return;
   pending = true;
   requestAnimationFrame(() => {
     pending = false;
@@ -198,21 +191,30 @@ addEventListener('resize', () => {
 });
 addEventListener('load', fit);
 document.addEventListener('visibilitychange', () => !document.hidden && wake());
-addEventListener('scroll', () => still && wake(), { passive: true });
+addEventListener('scroll', reprint, { passive: true });
 if (pinned) pose(Number(query.get('u')), Number(query.get('warm') ?? 20));
 else {
-  if (still) sheets.forEach((s) => s.finish());
-  wake();
+  if (still) {
+    sheets.forEach((s) => s.finish());
+    wake();
+  } else
+    whileVisible(loop, {
+      interval: soft ? 34 : 0,
+      resume(time) {
+        before = time;
+      },
+    });
   // the rest of the plates are got ready while nobody is waiting for them, one at a time
-  const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
+  const idle = () => whenIdle(next, { fallback: 200 });
   const next = () => {
     const s = sheets.find((one) => one.due);
     if (!s) return;
     s.ready();
-    wake();
-    setTimeout(() => idle(next), 60);
+    const [, top, , height] = s.rect;
+    if (top < scrollY + book.H && top + height > scrollY) wake();
+    setTimeout(idle, 60);
   };
-  setTimeout(() => idle(next), 1200);
+  setTimeout(idle, 1200);
 }
 window.world = {
   run: (n) => {

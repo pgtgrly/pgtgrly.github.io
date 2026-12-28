@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the city sounds like: water, a few birds, and the star, which hums louder the nearer you are and the more you feed it. Made on the spot, and only once you ask.
+import { output } from './sound/page.js';
 import { U, STAR } from './stone.js';
 import { clamp, mix } from './kit/shape.js';
 export function hum(w) {
-  const A = new (window.AudioContext || window.webkitAudioContext)(),
+  const A = output(),
     out = A.createGain();
   out.gain.value = 0;
   const lim = A.createDynamicsCompressor();
@@ -119,7 +120,7 @@ export function hum(w) {
   w.star2.ears.push((a) => {
     if (on && a) {
       boom(90, 4.5, 0.9);
-      setTimeout(() => boom(60, 5, 0.5), 180);
+      setTimeout(() => on && !document.hidden && boom(60, 5, 0.5), 180);
     }
   });
   w.boomed = () => {

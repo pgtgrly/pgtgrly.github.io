@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A garden of raked sand and the two who look after it. Scrolling walks down it from spring to the next spring; the last stop is a seat on the boards.
+import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { clamp } from './kit/shape.js';
 import { Sparks, motes } from './kit/nature.js';
@@ -318,15 +319,19 @@ function moving(g) {
   const frame = (now) => {
     const raw = Math.max(0, now - last) / 1000;
     last = now;
-    if (!document.hidden && w.W && !(w.band && scrollY > w.H + 30)) {
+    if (w.W) {
       pace.step(raw); // before the picture: a new size empties the canvas
       // The camera and sled keep up with the scroll even on a slow painter.
       // The water and the animals take a smaller step to stay stable.
       g.tick(clamp(raw, 0.001, 0.05), false, clamp(raw, 0.001, 0.28));
     }
-    requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    target: w.band ? w.canvas : null,
+    resume(time) {
+      last = time;
+    },
+  });
   addEventListener('resize', () => g.fit());
 }
 

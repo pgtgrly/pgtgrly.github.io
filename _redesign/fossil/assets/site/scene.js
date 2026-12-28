@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A dig as long as the page, seen from straight above. One pixel of the page is one unit; the ground, the finds and the paper tags all share it.
+import { compileScene } from './linking.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix } from './kit/shape.js';
 import { loaded } from './faces.js';
@@ -207,8 +208,8 @@ layout(true);
 const { mBed, mInit, mSettle, mHand, mCopy } = dig.G;
 const [texture] = await Promise.all([
   noisePicture(r, [mBed, mInit, mSettle, mHand, mCopy, mTall, mCast, mHeights, mReach, mLight]),
-  r.compileAsync(scene, cam),
-  r.compileAsync(air, cam),
+  compileScene(r, scene, cam),
+  compileScene(r, air, cam),
 ]);
 land.uNz.value = texture;
 bake();

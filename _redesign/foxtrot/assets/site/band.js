@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog's pages: the street goes by across the top. The title is on a sheet of newspaper that has found its legs, and Botch
 // and Fetch walk along in front of it.
+import { whileVisible } from './visible.js';
 import { Stage, GLASS, DRAWN } from './film/stage.js';
 import { all } from './film/stuff.js';
 import { Botch } from './cast/botch.js';
@@ -25,7 +26,6 @@ async function start(canvas) {
   stage.pen.face = head;
   let frame = 0,
     turn = 0.35,
-    seen = true,
     phone = false,
     quality = 1;
   const size = () => {
@@ -96,7 +96,6 @@ async function start(canvas) {
     tick();
     picture();
   });
-  new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(canvas);
   for (let i = 0; i < 24; i++) tick();
   picture();
   document.documentElement.classList.add('lit');
@@ -108,10 +107,9 @@ async function start(canvas) {
     slow = 0,
     fence = null;
   const loop = (now) => {
-    requestAnimationFrame(loop);
     const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
     last = now;
-    if (document.hidden || !seen) return;
+
     due += dt * FPS;
     if (fence) {
       if (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return;
@@ -132,7 +130,12 @@ async function start(canvas) {
     fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
   };
-  requestAnimationFrame(loop);
+  whileVisible(loop, {
+    resume(time) {
+      last = time;
+    },
+    target: canvas,
+  });
 }
 const canvas = document.querySelector('canvas.band');
 if (canvas) start(canvas).catch(() => document.documentElement.classList.remove('js')); // no street: then no room is kept for it

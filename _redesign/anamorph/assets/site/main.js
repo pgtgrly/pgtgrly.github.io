@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Walking round the cloud. Hundreds of things hang on threads in one place, and from a few spots on the ring round them they add up to something.
+import { surface } from './surface.js';
+import { whenIdle, whileVisible } from './visible.js';
 import { Hall } from './hall.js';
 import { FRAME, HALL } from './picture.js';
 import { AFTER, OTHER, STUDIO, pose, tuckIn } from './places.js';
@@ -205,7 +207,6 @@ const draw = () => {
   w.dirty = false;
 };
 function frame(now) {
-  requestAnimationFrame(frame);
   if (!alive || !w.W) return;
   const gone = Math.max(0, now - pace.last);
   pace.last = now;
@@ -392,24 +393,22 @@ async function start() {
     return;
   }
   pace.last = performance.now();
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    resume(time) {
+      pace.last = time;
+    },
+  });
   // the light that comes back from the walls, for the places you have not been to yet
   const more = [1, 2, 3, 4, 5];
   const next = () => {
     if (!more.length) return;
     w.hall.radFor(more.shift());
-    (window.requestIdleCallback || setTimeout)(next, { timeout: 900 });
+    whenIdle(next, { timeout: 900 });
   };
-  setTimeout(next, 700);
+  setTimeout(() => whenIdle(next, { timeout: 900 }), 700);
 }
 
-let able = false;
-try {
-  able = !!D.createElement('canvas').getContext('webgl2');
-} catch {
-  /* no graphics card, so the page stays as it was sent */
-}
-if (able) start();
+if (await surface($('.hall'), { depth: true, colour: 'half' })) start();
 else {
   root.classList.remove('js');
   root.classList.add('flat');

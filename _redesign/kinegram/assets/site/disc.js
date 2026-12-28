@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One disc: the same thing standing k times round it, each copy one step further on. Turn it by exactly m places between two flashes
 // and it moves on the spot. The plaster never changes, only the disc turns. What stands on it is described in discs/.
+import { whenVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { join, mesh } from './kit/geo.js';
 import { TAU, clamp, rng, smooth } from './kit/shape.js';
@@ -283,6 +284,7 @@ async function slowly(maker) {
   let t = performance.now(),
     got;
   for (;;) {
+    if (document.hidden) await whenVisible();
     const { done, value } = maker.next(got);
     if (done) return;
     got = value?.then ? await value : undefined;

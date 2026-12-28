@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Nothing here has a surface. Every thing is a flat opening cut in the page, and behind each opening there is a place. The places hold still; only the openings move.
+import { whileVisible } from './visible.js';
 import { apps } from './apps.js';
 import { Opening } from './cut/emblem.js';
 import { bookmark } from './reader.js';
@@ -49,8 +50,7 @@ let W = 0,
   card = [],
   font,
   tiles,
-  opening,
-  busy = true;
+  opening;
 const lean = { x: 0, y: 0, tx: 0, ty: 0 },
   hand = { x: -1, y: -1, live: false },
   // Open every letter on the first frame. The last paper scraps are still falling.
@@ -522,20 +522,17 @@ const quality = () => {
   res = soft ? (pinned || still ? +q.get('res') || 0.62 : 0.34) : Math.min(K, 1);
 };
 let settle = 0;
+let pending = 0;
+function wake() {
+  if (!still || pinned || pending || document.hidden) return;
+  pending = requestAnimationFrame(() => {
+    pending = 0;
+    if (!document.hidden) draw();
+  });
+}
 function tick(now) {
-  requestAnimationFrame(tick);
-  if (document.hidden) {
-    last = now;
-    return;
-  }
   const gone = Math.max(0, now - last);
   last = now;
-  if (still) {
-    if (!busy) return;
-    busy = false;
-    draw();
-    return;
-  }
   if (gone < 200) {
     pace = mix(pace, gone, 0.06);
     if (++settle > 50) {
@@ -569,7 +566,7 @@ const again = () => {
   clearTimeout(hold);
   hold = setTimeout(() => {
     lay();
-    busy = true;
+    wake();
     if (pinned) draw();
   }, 80);
 };
@@ -584,7 +581,7 @@ new ResizeObserver(() => {
 addEventListener(
   'scroll',
   () => {
-    busy = true;
+    wake();
   },
   { passive: true },
 );
@@ -609,7 +606,7 @@ const flip = (sel, f, on, off) => {
     b.setAttribute('aria-pressed', v);
     b.textContent = v ? on : off;
     f(v);
-    busy = true;
+    wake();
   };
 };
 flip(
@@ -649,24 +646,20 @@ function select({ app, d }) {
   opening = app && app !== game ? new Opening(app, apps.at, t, d) : null;
   light.toggleAttribute('data-pattern', !!opening);
   light.textContent = opening ? 'Change the view' : fuse;
-  busy = true;
-  if ((pinned || still) && d) {
-    busy = false;
-    draw();
-  }
+  if ((pinned || still) && d) draw();
 }
 apps.onFrame(select);
 select({ app: apps.app });
 light.onclick = () => {
   if (opening) {
     opening.turn(t);
-    busy = true;
+    wake();
     if (pinned) draw();
     return;
   }
   if (still) {
     blast.t = blast.t < 0 ? 3 : -1;
-    busy = true;
+    wake();
     return;
   }
   if (blast.fuse < 0 && blast.t < 0) blast.fuse = 0;
@@ -674,7 +667,7 @@ light.onclick = () => {
 $('[data-pour]').onclick = () => {
   if (still) {
     tea.t = tea.t < 0 ? 3 : -1;
-    busy = true;
+    wake();
     return;
   }
   if (tea.t < 0) tea.t = 0;
@@ -701,14 +694,14 @@ if (pinned) {
   show(+q.get('u') || 0);
   run(+(q.get('warm') || 40));
   ready();
-} else {
-  if (still) {
-    t = 4;
-    draw();
-    ready();
-  }
-  requestAnimationFrame((n) => {
-    last = n;
-    tick(n);
+} else if (still) {
+  t = 4;
+  draw();
+  ready();
+  document.addEventListener('visibilitychange', wake);
+} else
+  whileVisible(tick, {
+    resume(time) {
+      last = time;
+    },
   });
-}

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: starts the world, follows the scrolling, keeps it as sharp as the machine can bear, and hands on what the visitor does.
+import { whileVisible } from './visible.js';
 import { Aside } from './aside.js';
 import { Hands } from './hands.js';
 import { $, calm, clamp, ease, pinned, root, still } from './page.js';
@@ -34,10 +35,9 @@ function long() {
 }
 
 function frame(now) {
-  requestAnimationFrame(frame);
   const ms = Math.min(200, now - last);
   last = now;
-  if (document.hidden || !world || !world.ready) return;
+  if (!world || !world.ready) return;
   const dt = Math.min(TICK, ms / 1000);
   const where = scrollY / world.h;
   const want = calm() || now - moved >= IDLE ? world.line.rest(where) : where;
@@ -145,8 +145,12 @@ async function begin() {
   addEventListener('resize', resized);
   addEventListener('scroll', () => (moved = performance.now()), { passive: true });
   document.addEventListener('focusin', follow);
-  document.addEventListener('visibilitychange', () => (last = performance.now()));
-  if (pinned === null) requestAnimationFrame(frame);
+  if (pinned === null)
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
 }
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();

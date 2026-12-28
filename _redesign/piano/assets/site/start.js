@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Starts the piano, keeps it going, and steps aside for the plain page when there is no 3D.
+import { whileVisible } from './visible.js';
 import { $, ask, band, canvas, paper, pinned, root, still } from './page.js';
 import { rng } from './kit/shape.js';
 import { Card } from './gl.js';
@@ -34,7 +35,7 @@ async function run(w) {
   if (!band) windowed(w);
   if (pinned) return void (document.title += ' ready');
   if (still) {
-    addEventListener('scroll', () => w.redraw(), { passive: true });
+    if (!band) addEventListener('scroll', () => w.redraw(), { passive: true });
     return w.redraw();
   }
   go(w);
@@ -77,8 +78,7 @@ function go(w) {
   const frame = (now) => {
     const dt = Math.max(0, now - before) / 1000;
     before = now;
-    requestAnimationFrame(frame);
-    if (document.hidden || (band && scrollY > w.p.H + 40)) return;
+    if (band && scrollY > w.p.H + 40) return;
     // too slow for a while: fewer pixels. Before the picture: a new size empties the canvas
     if (dt < 1.5) slow = dt > 1 / 34 ? slow + Math.min(dt, 0.5) : Math.max(0, slow - dt * 0.5);
     if (slow > 1.6 && w.scale > 0.5) {
@@ -89,6 +89,10 @@ function go(w) {
     w.advance(Math.min(0.05, dt));
     w.render();
   };
-  requestAnimationFrame(frame);
-  document.addEventListener('visibilitychange', () => (before = performance.now()));
+  whileVisible(frame, {
+    target: band ? canvas : null,
+    resume(time) {
+      before = time;
+    },
+  });
 }

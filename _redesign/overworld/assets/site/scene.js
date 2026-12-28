@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: which place the visitor is at, what is drawn, and what their hands do.
+import { whenIdle, whileVisible } from './visible.js';
 import { Px, hex, clamp, smooth, mix } from './px/px.js';
 import * as name from './levels/name.js';
 import * as library from './levels/library.js';
@@ -197,11 +198,6 @@ function tick(dt) {
 let owed = 0,
   high = 0;
 function frame(now) {
-  requestAnimationFrame(frame);
-  if (document.hidden) {
-    then = now;
-    return;
-  }
   const dt = Math.min(0.1, Math.max(0, now - then) / 1000),
     y = scrollY,
     moved = Math.abs(y - high);
@@ -287,19 +283,18 @@ apps.onFrame(({ app }) => {
 
 // what comes later is made while nothing else is going on: first the map, then every level in turn
 function prepare() {
-  const later = window.requestIdleCallback ?? ((f) => setTimeout(f, 60)),
-    next = () => {
-      if (!walk.warm()) {
-        later(next);
-        return;
-      }
-      const n = LEVELS.findIndex((_, i) => !made[i]);
-      if (n >= 0) {
-        level(n);
-        later(next);
-      }
-    };
-  later(next);
+  const next = () => {
+    if (!walk.warm()) {
+      whenIdle(next);
+      return;
+    }
+    const n = LEVELS.findIndex((_, i) => !made[i]);
+    if (n >= 0) {
+      level(n);
+      whenIdle(next);
+    }
+  };
+  whenIdle(next);
 }
 function start() {
   size();
@@ -357,7 +352,11 @@ function start() {
   } else {
     then = performance.now();
     high = scrollY;
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      resume(time) {
+        then = time;
+      },
+    });
     if (!still) prepare();
   }
 }

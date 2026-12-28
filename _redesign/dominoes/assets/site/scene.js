@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { whileVisible } from './visible.js';
 // The page: scrolling is the push. How far down somebody is says how many stones have gone, and going back stands them up again.
 import { gl, open, clear } from './gpu.js';
 import { Stage } from './stage.js';
@@ -318,8 +319,7 @@ function pace(ms) {
   slow = count = 0;
 }
 function frame(now) {
-  if (document.hidden || lost) return;
-  requestAnimationFrame(frame);
+  if (lost) return false;
   if (rebuilding) return;
   // nothing but dust moves: a third of the frames are enough
   const still = quiet > 1 && before++ % 3;
@@ -376,10 +376,6 @@ addEventListener('resize', () => {
 });
 new ResizeObserver(measure).observe(document.body);
 if (calm) addEventListener('scroll', () => Math.round(where(scrollY)) !== u && settle(), { passive: true });
-document.addEventListener('visibilitychange', () => {
-  then = performance.now();
-  if (!document.hidden && !calm) requestAnimationFrame(frame);
-});
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   lost = true;
@@ -428,5 +424,10 @@ window.photograph = (v, warm = 20) => {
   return stage.tiles.drawn;
 };
 if (pinned !== null) window.photograph(pinned, +(Q.get('warm') ?? 20));
-if (!calm && pinned === null) requestAnimationFrame(frame);
+if (!calm && pinned === null)
+  whileVisible(frame, {
+    resume(time) {
+      then = time;
+    },
+  });
 document.title += ' ready';

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stage manager. Reads the page you see, builds what holds it up, and turns it round when you scroll.
+import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { House } from './house.js';
@@ -531,8 +532,7 @@ function frame(now) {
   const raw = Math.max(0, now - last) / 1000,
     dt = Math.min(0.1, raw);
   last = now;
-  requestAnimationFrame(frame);
-  if (document.hidden || !dt || world.hold) return;
+  if (!dt || world.hold) return;
   if ((room_.clientWidth !== W || room_.clientHeight !== H) && now - sized > 160) {
     sized = now;
     fit();
@@ -661,7 +661,7 @@ const clock = () => {
   room.tell();
 };
 clock();
-setInterval(clock, 20000);
+whileVisible(clock, { interval: 20000 });
 
 // ---- begin
 const jump = (u) => {
@@ -759,6 +759,10 @@ if (pin != null) {
   paint();
   requestAnimationFrame((n) => {
     last = n;
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   });
 }

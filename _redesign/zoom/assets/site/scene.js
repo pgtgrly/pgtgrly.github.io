@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Seven worlds, each inside the one before: getting them ready, and what the visitor can do to them.
+import { output } from './sound/page.js';
 import { state } from './state.js';
 import { clamp } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
@@ -19,7 +20,7 @@ export let au = null;
 listen?.addEventListener('click', () => {
   const on = listen.getAttribute('aria-pressed') !== 'true';
   if (on && !au) {
-    const c = new (window.AudioContext || window.webkitAudioContext)(),
+    const c = output(),
       o = c.createGain(),
       f = c.createBiquadFilter();
     o.gain.value = 0;

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Heard from inside a glass box: a hall full of murmurs, wheels on marble, knuckles on the pane. All made here, and only after you ask.
+import { output } from '../sound/page.js';
 export class Sound {
   set(on) {
     if (on && !this.a) this.make();
@@ -9,7 +10,7 @@ export class Sound {
     this.out.gain.setTargetAtTime(on ? 0.8 : 0, this.a.currentTime, 0.15);
   }
   make() {
-    const a = (this.a = new (window.AudioContext || window.webkitAudioContext)()),
+    const a = (this.a = output()),
       n = a.sampleRate * 3,
       b = (this.noise = a.createBuffer(1, n, a.sampleRate)),
       d = b.getChannelData(0);

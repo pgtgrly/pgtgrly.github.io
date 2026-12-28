@@ -21,6 +21,7 @@
 //
 // It keeps the promises that `worlds check` and `worlds time` rely on: "lit" on the page once there is a picture, and with
 // ?u=2&warm=20 in the address the world holds still at the third stop and says "ready" in its title.
+import { whileVisible } from './visible.js';
 import { GLOW, lamp } from './lamp.js';
 import { LIT } from './moods.js';
 import { ruler, width } from './ruler.js';
@@ -267,7 +268,6 @@ export async function stage({ places, ways, wide }) {
       } else flat();
       show();
     }
-    requestAnimationFrame(frame);
   }
 
   await sheets();
@@ -315,7 +315,12 @@ export async function stage({ places, ways, wide }) {
       },
       { passive: true },
     );
-  } else requestAnimationFrame(frame);
+  } else
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   window.world = s;
   return s;
 }

@@ -1,18 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A sunlit room that slowly stops behaving. Scrolling is how far in you are; a tap sets the wallpaper rippling.
+import { surface } from './surface.js';
 import { root, pin } from './page.js';
 
-const able = () => {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2'),
-      ok =
-        gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!ok;
-  } catch {
-    return false;
-  }
-};
 const plain = (e) => {
   if (e) console.error(e);
   root.classList.remove('js', 'lit');
@@ -29,7 +19,7 @@ const sized = () =>
     addEventListener('resize', f);
     f();
   });
-if (able()) {
+if (await surface(document.querySelector('.stage'), { depth: true, colour: 'half' })) {
   await sized();
   try {
     await import('./scene.js');

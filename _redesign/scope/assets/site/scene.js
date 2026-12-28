@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The scope as a whole: it starts, it runs, and every frame it asks the beam for one more trip.
+import { whileVisible } from './visible.js';
 import { tick } from './moment.js';
 import { sheets, tube, phone, S, w, knob } from './box.js';
 import { state } from './state.js';
-import { band, still, q, root } from './page.js';
+import { band, canvas, still, q, root } from './page.js';
 import { clamp } from './kit/shape.js';
 import { fit } from './plan.js';
 import { where } from './tuner.js';
@@ -47,7 +48,6 @@ const frame = (now) => {
     adapt(raw); // before the picture: a new size empties the canvas
     tick(Math.min(0.08, raw), false, Math.min(0.4, raw));
   }
-  requestAnimationFrame(frame);
 };
 
 await loaded; // the words are laid out in the beam's own letters
@@ -70,28 +70,36 @@ if (state.pin != null) {
   document.title += ' ready';
 } else if (still) {
   state.shown = where();
-  run(30);
+  // An article has one steady trace and no channel change to animate.
+  if (band) tick(1.5);
+  else run(30);
   root.classList.add('lit');
-  addEventListener(
-    'scroll',
-    () => {
-      cancelAnimationFrame(state.queued);
-      state.queued = requestAnimationFrame(() => run(12));
-    },
-    { passive: true },
-  );
+  if (!band)
+    addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(state.queued);
+        state.queued = requestAnimationFrame(() => run(12));
+      },
+      { passive: true },
+    );
 } else {
   state.shown = where();
   tick(0.016);
   root.classList.add('lit');
   state.last = performance.now();
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    target: band ? canvas : null,
+    resume(time) {
+      state.last = time;
+    },
+  });
 }
 window.world = { run, S, w, knob, set, light, tube, sound };
 root.classList.add('ready');
 addEventListener('resize', () => {
   if (!fit()) return;
-  if (still || state.pin != null) run(12);
+  if (still || state.pin != null) run(band ? 1 : 12);
   else tick(0.001);
 });
 document.addEventListener('visibilitychange', () => {

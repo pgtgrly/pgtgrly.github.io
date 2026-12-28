@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A dead city that ran on a small star, at the last light.
+import { effectsButton } from './sound/button.js';
 import { dwell } from './dwell.js';
 import * as T from './kit/three.min.js';
 import { start } from './kit/world.js';
@@ -748,17 +749,11 @@ if (!Q.has('lab')) {
     for (let i = 0; i < 6; i++)
       w.water.drop(w.P.x + (Math.random() - 0.5) * 30, w.P.z - 12 + (Math.random() - 0.5) * 24, 1, 0.03);
   });
-  {
-    const b = $('[data-sound]');
-    let set = null;
-    b.hidden = !(window.AudioContext || window.webkitAudioContext);
-    b.addEventListener('click', async () => {
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', on);
-      set ||= (await import('./hum.js')).hum(w);
-      set(on);
-    });
-  }
+  effectsButton(
+    $('[data-sound]'),
+    () => import('./hum.js'),
+    ({ hum }) => hum(w),
+  );
   // reaching a link by keyboard walks you to where it is
   addEventListener('focusin', (e) => {
     const s = e.target.closest?.('.stop'),

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The director. One pair of cats, five stages; the cats are always on the stage you are looking at.
+import { whileVisible } from './visible.js';
 import { Actor } from './actor.js';
 import { Hero } from './hero.js';
 import { Studio } from './studio.js';
@@ -167,8 +168,7 @@ let slow = 0;
 function frame(now) {
   const raw = Math.max(0, now - last) / 1000;
   last = now;
-  requestAnimationFrame(frame);
-  if (document.hidden) return;
+
   fit();
   cue(pick());
   if (raw > 0.055 && raw < 1.5) {
@@ -312,7 +312,11 @@ const start = () => {
     cue(pick());
     paint(true);
     last = performance.now();
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   }
   document.title += ' ready'.repeat(pin != null || (still && q.has('still')) ? 1 : 0);
   return true;

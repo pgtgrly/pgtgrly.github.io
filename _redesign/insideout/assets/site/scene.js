@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A cloth ball that turns inside out as you read: the bomb’s stitches, the clock, and how the page keeps up with it.
+import { whileVisible } from './visible.js';
 import { state } from './state.js';
 import { point, shapeAt } from './turn.js';
 import { min, max, floor, round, root, $, q, still, pin, clamp, LAST, tipAt } from './insideout.js';
@@ -113,10 +114,9 @@ const tick = (dt, see = true) => {
   }
 };
 const frame = (now) => {
-  requestAnimationFrame(frame);
   const raw = max(0, now - last) / 1000;
   last = now;
-  if (document.hidden || (band && scrollY > canvas.offsetTop + H + 60) || !W) return;
+  if ((band && scrollY > canvas.offsetTop + H + 60) || !W) return;
   tick(clamp(raw, 0.001, soft ? 0.2 : 0.06));
   if (raw < 1.5) {
     if (raw > 0.028) {
@@ -181,7 +181,12 @@ tick(0.001);
 if (pin == null) {
   if (live) {
     last = performance.now();
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      target: band ? canvas : null,
+      resume(time) {
+        last = time;
+      },
+    });
   }
   if (still) document.title += ' ready';
 } else {

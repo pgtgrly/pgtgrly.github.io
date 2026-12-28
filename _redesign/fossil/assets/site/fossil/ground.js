@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The trench. A height map of loose sand over packed earth over rock, as long as the page. Sand is never lost while you work: a brush carries it, a trowel loosens earth into it, and it runs downhill when it is too steep.
+import { compileScene } from '../linking.js';
 import * as T from '../kit/three.min.js';
 
 export const NS = 8,
@@ -46,7 +47,7 @@ export async function noisePicture(r, materials) {
   // Compile the ground, depth and light passes in the same batch as the noise.
   const passes = new T.Scene();
   for (const mat of [m, ...materials]) passes.add(new T.Mesh(quad.geometry, mat));
-  await r.compileAsync(passes, eye);
+  await compileScene(r, passes, eye);
   pass(r, m, t);
   r.setRenderTarget(null);
   m.dispose();

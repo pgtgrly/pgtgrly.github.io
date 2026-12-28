@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts the road together: the land, the trucks, your cab, Botch and Fetch, the words and the sound, and what your hands do to them.
+import { surface } from './surface.js';
 import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
@@ -29,9 +30,7 @@ import { measure, shapes, software } from './view/size.js';
 import { windscreen } from './view/windscreen.js';
 
 export async function open(fail) {
-  const probe = document.createElement('canvas').getContext('webgl2');
-  if (!probe) throw new Error('no WebGL 2');
-  probe.getExtension('WEBGL_lose_context')?.loseContext();
+  if (!(await surface(canvas, { depth: true, colour: 'half' }))) throw new Error('no WebGL 2');
   await loaded;
   const look = new Look(canvas, { still });
   const soft = software(look.r) && !PIN;
