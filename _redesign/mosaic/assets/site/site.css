@@ -1,0 +1,931 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+/* Inscriptions in warm travertine, dark blue and the red of the pottery. */
+:root {
+  --ink: #193440;
+  --bg: #fff3d7;
+  --link: #873013;
+  --tint: #f0d9b1;
+  --line: #c4a57e;
+  --focus: #0b6172;
+  --body: 'EB Garamond', Georgia, serif;
+  --head: Marcellus, Georgia, serif;
+  --head-w: 400;
+  --code-bg: #102d36;
+  --code-ink: #ffefc2;
+  --aside-size: 1rem;
+  --aside-gap: 0.8rem;
+  --aside-face: var(--head);
+  --aside-ink: #144854;
+  --aside-mark: #164959;
+  --aside-pad-y: 0.59rem;
+  --exits-ink: #fff5ce;
+  --exits-side: 4vw;
+  --exits-top: 0.06rem;
+  --exits-weight: 600;
+  --exits-size: 1.16rem;
+  --exits-gap: clamp(1.28rem, 2vw, 2.3rem);
+  --exits-halo: 0 1px 4px #031727;
+  --border: repeating-conic-gradient(from 45deg, #9e3f20 0 25%, #f2bf62 0 50%) 0 0/14px 14px;
+  --marble:
+    linear-gradient(
+      121deg,
+      #805b2108,
+      transparent 29%,
+      #fff9dc42 42%,
+      transparent 65%,
+      #7255290a 84%,
+      transparent 95%
+    ),
+    repeating-linear-gradient(123deg, #e7c18b12, transparent 8px, #f2bd6823 9px, transparent 13px), #fff1cd;
+}
+html {
+  scroll-padding-top: 0;
+}
+.front {
+  overflow-wrap: anywhere;
+  --aside-w: min(36ch, 100%);
+  isolation: isolate;
+  background: #09505a;
+  font-size: clamp(1.21rem, 1.34vw, 1.42rem);
+  line-height: 1.34;
+  font-weight: 500;
+}
+.front .aside button,
+.front .exits [data-tune] {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.front :is(nav, footer) a {
+  min-width: 44px;
+  text-align: center;
+}
+.world {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  visibility: hidden;
+}
+.lit .world {
+  visibility: visible;
+}
+.front .skip {
+  color: var(--ink);
+  background: var(--bg);
+}
+.front a {
+  min-height: 44px;
+  display: inline-block;
+  align-content: center;
+  font-weight: 670;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.front a:hover {
+  color: #a31e13;
+  text-decoration-thickness: 2px;
+}
+.stop {
+  position: relative;
+  min-height: 100svh;
+}
+.pool {
+  container: poster / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: stretch;
+  color: #fff4c8;
+  --focus: #ffdc73;
+}
+.pool nav,
+.front .exits.exits.exits {
+  font-size: var(--exits-size);
+  font-weight: var(--exits-weight);
+  text-shadow: var(--exits-halo);
+  line-height: 1.15;
+}
+.pool nav {
+  display: flex;
+  gap: var(--exits-gap);
+  align-items: center;
+  padding: calc(0.6rem + var(--exits-top)) var(--exits-side) 1.25rem;
+  background: linear-gradient(#031d2cef, #063344bd 68%, transparent);
+}
+.pool nav a,
+.front .exits.exits :is(a, [data-tune]) {
+  color: #fff5cc;
+  text-decoration-color: #f8d889;
+  min-height: 44px;
+  align-content: center;
+  padding: 0 0.08em;
+}
+.pool nav a:hover,
+.front .exits.exits :is(a, [data-tune]):hover {
+  color: white;
+  text-decoration-color: white;
+}
+.pool h1 {
+  text-align: center;
+  align-content: center;
+  margin: 0;
+  min-height: 13rem;
+  font: 400 clamp(2.8rem, 8vw, 7rem)/1.1 var(--head);
+  text-transform: uppercase;
+}
+/* Gold and tile below a sheet of water. */
+@media screen {
+  html[data-starting] #first-view,
+  html:not(.lit, .developing) .pool {
+    --fret: conic-gradient(from 45deg at center, #ffc963 25%, #763120 0 50%, #efa650 0 75%, #763120 0);
+    background:
+      var(--fret) left 0.85vw center / 0.54rem 1.24rem repeat-y,
+      var(--fret) right 0.85vw center / 0.54rem 1.24rem repeat-y,
+      repeating-linear-gradient(35deg, transparent 0 12px, #94d5cc10 12px 13px),
+      repeating-linear-gradient(125deg, transparent 0 12px, #94d5cc10 12px 13px),
+      radial-gradient(ellipse at center, #104752, #065760 61%, #082938);
+  }
+  html[data-starting] #first-view strong,
+  html:not(.lit, .developing) .pool h1 {
+    text-shadow:
+      0 0.04em #713622,
+      0 0.05em #162632;
+  }
+}
+@media screen and (min-height: 630px) {
+  html[data-starting] #first-view .first-mark,
+  html:not(.lit, .developing) .pool h1::before {
+    width: 4rem;
+    height: 4rem;
+    margin: 0 auto 3svh;
+  }
+  html:not(.lit, .developing) .pool h1::before {
+    content: '';
+    display: block;
+    background: url('icon.svg') center / contain no-repeat;
+  }
+}
+@media screen and (scripting: none) {
+  .pool {
+    min-height: min(89svh, 44rem);
+  }
+}
+.lit .pool h1 {
+  color: transparent;
+  text-shadow: none;
+}
+.inscription {
+  position: relative;
+  padding: 2rem min(9vw, 4rem) 1.12rem;
+  isolation: isolate;
+  color: #fff4d1;
+  text-shadow: 0 2px 4px #07323d;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(1.29rem, 1.7vw, 1.63rem);
+  line-height: 1.29;
+  --aside-side: auto;
+  --aside-gap: 0.48rem;
+  --aside-ink: #fff2ce;
+  --aside-mark: #ffe393;
+}
+.inscription::before {
+  content: '';
+  position: absolute;
+  inset: -0.74rem 0 -1rem;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(transparent, #092b34de 1.74rem, #062634ea calc(100% - 1.73rem), transparent);
+}
+@media (min-width: 950px) {
+  .inscription::before {
+    inset: -1.27rem 0 -1.85rem;
+    max-width: 66rem;
+    margin-inline: auto;
+    background: radial-gradient(ellipse 53% 64% at 50% 55%, #052732f5 47%, #082632c9 66%, transparent 98%);
+  }
+}
+.inscription > p:first-child {
+  margin: 0 auto;
+  max-width: 47ch;
+}
+[data-water] {
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  min-height: 44px;
+  padding: 0.45rem 0.16rem;
+  text-shadow: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
+}
+[data-water]:hover {
+  color: var(--link);
+  text-decoration-thickness: 2px;
+}
+.inscription [data-water]:hover {
+  color: #ffdd61;
+}
+[data-water]:active {
+  transform: translateY(2px);
+}
+.court {
+  display: grid;
+  grid-template-columns: clamp(min(23rem, 63vw), 39vw, 38rem) minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  padding: clamp(1.58rem, 5svh, 4rem) 5vw;
+  gap: 2vw;
+}
+.tesserae {
+  grid-column: 2;
+  grid-row: 1;
+  height: min(85svh, 58vw);
+}
+.stele {
+  position: relative;
+  grid-area: 1/1;
+  min-width: 0;
+  padding: clamp(1.78rem, 2.45vw, 3.25rem);
+  background: var(--marble);
+  box-shadow:
+    inset 0 0 0 4px #e8bc78,
+    inset 0 0 0 7px #ab4f2f,
+    inset 0 0 0 11px #f9dc9c,
+    0 7px 0 #ae6137,
+    0 11px 0 #753b2d,
+    4px 22px 31px #003236a6;
+  border: 2px solid #7c3d29;
+  outline: 2px solid #f7bc62;
+  font-variant-numeric: lining-nums;
+  overflow-wrap: break-word;
+}
+.stele::before,
+.stele::after {
+  position: absolute;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 12px;
+  content: '';
+  background: var(--border);
+  box-shadow: 0 0 0 2px #87371f;
+}
+.stele::before {
+  top: -2px;
+}
+.stele::after {
+  bottom: -2px;
+}
+.stele h2,
+.stele h3 {
+  margin: 0 0 0.47em;
+  font-family: var(--head);
+  font-weight: 400;
+  line-height: 1.09;
+  text-wrap: balance;
+}
+.stele h2 {
+  font-size: clamp(2.44rem, 3.9vw, 4.15rem);
+  letter-spacing: -0.031em;
+}
+.stele #studio {
+  font-size: clamp(1.64rem, 2.23vw, 2.36rem);
+  letter-spacing: -0.022em;
+}
+.stele h3 {
+  font-size: 1.31em;
+}
+.stele a,
+.inner a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.17em;
+}
+.stele p:not(.aside),
+.stele ul,
+.stele ol {
+  margin: 0;
+}
+.stele ul,
+.stele ol {
+  padding: 0;
+  list-style: none;
+}
+.stele .records {
+  margin-top: 0.77rem;
+}
+.records li {
+  border-top: 1px solid var(--line);
+}
+.records a {
+  display: block;
+  line-height: 1.17;
+  padding: 0.63rem 0.05rem;
+}
+.records a span {
+  display: block;
+  margin-top: 0.33rem;
+  color: #315056;
+  font-size: 0.92em;
+  font-weight: 500;
+  text-decoration: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.32rem 1.4rem;
+  --aside-gap: 0;
+}
+.stele .row {
+  margin-top: 0.58rem;
+}
+.stele .row.links {
+  font-size: 1.15em;
+}
+.stele .row.doors {
+  padding-top: 0.89rem;
+  border-top: 1px solid var(--line);
+}
+.apps {
+  margin-top: 0.66rem;
+  padding-top: 1.11rem;
+  border-top: 1px solid var(--line);
+  --app-w: 0px;
+  --app-size: 44px;
+}
+.app p {
+  margin: 0;
+}
+/* Keep both arrows beside the dots, even with enough apps for two rows. */
+.front .apps-nav {
+  width: fit-content;
+  position: relative;
+  padding-inline: var(--app-size);
+  justify-content: center;
+  color: #15495b;
+  flex-wrap: wrap;
+}
+.apps .apps-nav [data-step] {
+  position: absolute;
+  inset-block: 0;
+  margin-block: auto;
+}
+.apps .apps-nav [data-step='-1'] {
+  left: 0;
+}
+.apps .apps-nav [data-step='1'] {
+  right: 0;
+}
+.apps .apps-nav button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.front .apps-nav button:hover {
+  color: #9a321c;
+}
+.intaglio {
+  width: 1.45em;
+  height: 1.45em;
+  vertical-align: -0.34em;
+  margin-right: 0.33em;
+}
+:is(.lit, .developing) .intaglio {
+  display: none;
+}
+html:not(.lit, .developing) :is(.tesserae, .live) {
+  display: none;
+}
+html:not(.lit, .developing) .court {
+  display: block;
+  width: min(48rem, 100%);
+  min-height: 0;
+  margin: auto;
+  padding: 1.7rem 5vw 2.3rem;
+}
+html:not(.lit, .developing) .pool {
+  min-height: min(94svh, 45rem);
+}
+.inner {
+  --gutter: max(5vw, (100vw - 49rem)/2);
+  --measure: 68ch;
+  font-size: 1.24rem;
+  font-weight: 500;
+  background: var(--marble);
+}
+.inner .nav {
+  align-items: center;
+  color: #fff3cd;
+  font-family: var(--head);
+  font-size: 1.15rem;
+  padding-block: 0.52rem;
+  background: #123f48;
+  border-bottom: 5px solid #efbc5e;
+  box-shadow: inset 0 -3px #772f22;
+}
+.inner .nav a {
+  color: inherit;
+  min-height: 44px;
+}
+.inner .mast {
+  background:
+    radial-gradient(ellipse at 82% 130%, #1d837580, transparent 73%),
+    linear-gradient(90deg, #001c2a7a, #093f4840),
+    repeating-linear-gradient(90deg, #082f3f50 0 1px, #b5f5cb1b 1px 2px, transparent 2px 11px),
+    repeating-linear-gradient(0deg, #02283a6b 0 1px, #e5db7921 1px 2px, transparent 2px 11px), #175464;
+  color: var(--bg);
+  box-shadow:
+    inset 0 -5px #103e44,
+    inset 0 -10px #da9842;
+}
+.inner .mast a {
+  color: #ffdf9d;
+}
+.inner .mast-in {
+  padding-top: clamp(2rem, 5vw, 4.1rem);
+  padding-bottom: clamp(2.5rem, 5.6vw, 4.6rem);
+}
+.inner .mast h1 {
+  font-size: clamp(2.06rem, 4.9vw, 4.15rem);
+  max-width: 23ch;
+  line-height: 1.13;
+}
+.inner .mast .meta {
+  color: #ffebc2;
+  font-size: 1.12rem;
+}
+.inner .prose {
+  font-size: clamp(1.21rem, 1.61vw, 1.39rem);
+  line-height: 1.6;
+}
+.inner .prose h2 {
+  color: #843324;
+  font-family: var(--head);
+  font-weight: 400;
+}
+.inner .prose blockquote {
+  border-left: 4px solid #b44523;
+  background: #edd29c42;
+  padding: 0.82rem 1.45rem;
+}
+.inner .foot {
+  border-color: #a24523;
+}
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.44rem 0.88rem;
+  --aside-gap: 0;
+}
+.headline {
+  margin-bottom: 1.05rem;
+}
+.headline h2 {
+  margin-bottom: 0;
+}
+.stele [data-apps] ~ p:last-child {
+  text-wrap: balance;
+  margin-top: 0.58rem;
+  padding-top: 0.77rem;
+  border-top: 1px solid var(--line);
+}
+.stele > .row + p:last-child {
+  margin-top: 0.74rem;
+}
+@media (max-width: 559px), (max-width: 759px) and (max-aspect-ratio: 6/5), (max-aspect-ratio: 50/61) {
+  /* Keep an imprint beside the title as the artwork scrolls away. */
+  :is(.lit, .developing) .intaglio {
+    display: inline-block;
+    width: 1.35em;
+    height: 1.35em;
+    vertical-align: -0.28em;
+  }
+  :root {
+    --exits-top: -0.37rem;
+    --exits-size: 1.07rem;
+    --exits-gap: 1.35rem;
+  }
+  .front .exits.exits.exits {
+    gap: min(var(--exits-gap), max(0.18rem, 8vw - 0.62rem));
+    text-align: center;
+    left: 0;
+    right: 0;
+    justify-content: center;
+  }
+  .front .exits.exits.exits :is(a, [data-tune]) {
+    padding-inline: min(0.08em, max(0px, 12vw - 1.28rem));
+    overflow-wrap: break-word;
+  }
+  .pool nav {
+    justify-content: center;
+    padding: calc(44px + 0.48rem) 0.3rem 0.76rem;
+  }
+  .inscription {
+    font-size: 1.3rem;
+    line-height: 1.32;
+    padding: 2.63rem 7vw 1.14rem;
+  }
+  .front {
+    font-size: 1.18rem;
+    line-height: 1.31;
+  }
+  .court {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 1.06rem;
+    padding: 1.3rem 0 2.7rem;
+  }
+  .tesserae {
+    flex: none;
+    height: min(74vw, 40svh);
+  }
+  .court[data-stop='studio'] {
+    gap: 0.77rem;
+    padding-top: 0.8rem;
+  }
+  [data-stop='studio'] .stele {
+    padding-top: 1.31rem;
+  }
+  .stele [data-apps] ~ p:last-child {
+    font-size: 0.97em;
+    line-height: 1.29;
+  }
+  [data-stop='studio'] .tesserae {
+    height: min(73vw, 35svh);
+  }
+  .stele {
+    width: min(calc(100% - 1.84rem), 38rem);
+    margin-inline: auto;
+    padding: 1.64rem 1.6rem 1.29rem;
+  }
+  .stele h2 {
+    font-size: 2.23rem;
+  }
+  .stele #studio {
+    font-size: 1.64rem;
+  }
+  .stele .row {
+    gap: 0.13rem 1rem;
+  }
+  .records a {
+    padding: 0.52rem 0.04rem;
+  }
+  .apps {
+    padding-top: 0.86rem;
+  }
+}
+@media (max-width: 359px) {
+  .front {
+    font-size: 1.09rem;
+  }
+  .stele {
+    width: calc(100% - 1.32rem);
+    padding-inline: 1.31rem;
+  }
+  .stele #studio {
+    font-size: 1.35rem;
+  }
+  .front .apps-nav {
+    margin-right: -0.5rem;
+  }
+}
+@media (max-height: 666px) {
+  .pool h1 {
+    min-height: 10rem;
+  }
+  .inscription {
+    padding: 1.6rem 5vw 0.81rem;
+    font-size: 1.16rem;
+  }
+  .court {
+    padding-block: 1rem 2.24rem;
+  }
+}
+
+@media (min-width: 560px) and (max-width: 910px) and (min-aspect-ratio: 6/5) {
+  :root {
+    --exits-side: 2vw;
+    --exits-gap: clamp(0.47rem, 1.5vw, 1.14rem);
+  }
+  .front .exits.exits.exits :is(a, [data-tune]),
+  .front nav a {
+    padding-inline: 0.16em;
+  }
+}
+@media (min-width: 560px) and (max-width: 759px) and (min-aspect-ratio: 6/5) {
+  :root {
+    --exits-size: 1.02rem;
+  }
+
+  .court {
+    grid-template-columns: min(20.26rem, 63vw) minmax(0, 1fr);
+    padding-inline: 2.84vw;
+  }
+  .stele {
+    padding-inline: 1.69rem;
+  }
+}
+@media (max-height: 466px) {
+  :is(.lit, .developing) .pool {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  :is(.lit, .developing) .pool h1 {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+  .inscription {
+    padding-block: 0.94rem 0.72rem;
+    font-size: 1.13rem;
+    --aside-gap: 0.19rem;
+  }
+  .pool nav {
+    padding-bottom: 0;
+  }
+}
+@media (min-width: 560px) and (max-height: 466px) {
+  .inscription {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.39rem;
+    --aside-side: 0;
+    --aside-gap: 0;
+    padding-inline: 3.6vw;
+  }
+  .inscription p {
+    margin-inline: 0;
+  }
+  .inscription .aside {
+    flex: none;
+  }
+}
+@media (max-width: 911px) {
+  .headline {
+    column-gap: 0.6rem;
+    margin-bottom: 0.7rem;
+  }
+  .headline h2 {
+    font-size: 2.1rem;
+  }
+
+  .stele .row {
+    column-gap: 0.68rem;
+  }
+  .stele [data-water] {
+    padding-inline: 0;
+  }
+}
+@media (max-width: 359px), (min-width: 560px) and (max-width: 759px) and (min-aspect-ratio: 6/5) {
+  .stele #studio {
+    font-size: 1.28rem;
+  }
+  [data-stop='studio'] .stele .row {
+    font-size: 1rem;
+    --aside-size: 0.94rem;
+    column-gap: 0.55rem;
+  }
+  [data-stop='studio'] .stele > p:first-of-type {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 559px) and (max-height: 687px) {
+  [data-stop='studio'] .apps {
+    margin-top: 0.51rem;
+    padding-top: 0.61rem;
+  }
+  .apps .apps-nav {
+    margin-top: 0.08rem;
+  }
+  .headline {
+    margin-bottom: 0.56rem;
+  }
+}
+
+/* Leave a separate row for the exits when the visitor increases type. */
+@container poster (max-width: 33rem) {
+  .front .pool nav {
+    justify-content: center;
+    padding-top: max(calc(44px + 0.48rem), 3rem);
+  }
+  @media screen and (max-height: 466px) {
+    :is(.lit, .developing) .pool h1 {
+      min-height: 43svh;
+    }
+  }
+}
+@container poster (max-width: 19rem) {
+  .front .pool nav {
+    gap: 0.3rem;
+    padding-inline: 0.12rem;
+  }
+  .front .pool nav a {
+    padding-inline: 0;
+    overflow-wrap: break-word;
+  }
+  .inscription {
+    display: block;
+    width: 100%;
+    text-align: center;
+    --aside-side: auto;
+    --aside-gap: 0.56rem;
+  }
+  .inscription p {
+    margin-inline: auto;
+  }
+}
+
+/* The canvas already bears the name. Keep system colours for all text
+   and controls laid over the scene. */
+@media screen and (forced-colors: active) {
+  .lit .pool h1 {
+    forced-color-adjust: none;
+  }
+  html[data-starting] #first-view,
+  .stele,
+  .inscription {
+    background: Canvas;
+  }
+  .front .aside.aside::before {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  .front .aside button {
+    text-decoration: underline;
+  }
+}
+@media print {
+  .world,
+  .live,
+  .tesserae,
+  .front .apps > .apps-nav,
+  .stele::before,
+  .stele::after,
+  .inscription::before {
+    display: none;
+  }
+  .front,
+  .stele,
+  .inscription,
+  .pool nav {
+    background: #fff;
+    color: #142441;
+    box-shadow: none;
+    filter: none;
+  }
+  .pool,
+  .court,
+  .stele,
+  .front .apps > .apps-row {
+    display: block;
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 1rem auto;
+  }
+  .front .stop :is(h1, h2, h3, p, a, li, span) {
+    color: #142441;
+    text-shadow: none;
+  }
+  .front .stop h1 {
+    font-size: 3rem;
+    min-height: 0;
+  }
+  .front .apps > .apps-row > .app {
+    visibility: visible;
+    break-inside: avoid;
+    margin-block: 0.72rem;
+  }
+}
+
+/* Inside the mosaic. */
+/* An illustrated portico leads into a quiet marble reading room. */
+.inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  --gutter: max(5.4vw, (100% - 47rem)/2);
+}
+.inner .mast {
+  order: -1;
+  --focus: #ffe59d;
+}
+.inner .coast {
+  display: block;
+  width: 100%;
+  height: clamp(6.5rem, 12.75vw, 14.5rem);
+  object-fit: cover;
+  background:
+    linear-gradient(#87ceae 1px, transparent 1px) center / 0.39rem 0.39rem,
+    linear-gradient(90deg, #87ceae 1px, transparent 1px) center / 0.39rem 0.39rem,
+    repeating-conic-gradient(from 45deg, #ffe494 0 12.5%, #b74023 0 25%, #0d5157 0 37.5%, #207474 0 50%)
+      center / 2.7rem 2.7rem;
+  box-shadow: 0 0.38rem 1rem #5d2e131c;
+}
+@media (scripting: none) {
+  .inner .coast {
+    height: 2.7rem;
+  }
+}
+.inner .nav .me {
+  font-weight: 400;
+}
+.inner .nav a,
+.inner .foot a,
+.inner .posts a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+.inner .year {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #882b1a;
+  font-size: 1.74rem;
+  letter-spacing: 0.061em;
+}
+.inner .year::after {
+  content: '';
+  height: 7px;
+  width: 4.375rem;
+  margin-inline: 0.4rem;
+  background: var(--border);
+}
+.inner .posts li {
+  align-items: start;
+  border-top: 1px solid #9e58294f;
+  padding: 1.08rem 0 1.21rem;
+}
+.inner .posts li a {
+  font-size: 1.28rem;
+  line-height: 1.37;
+  color: #7a2314;
+  text-decoration-thickness: 1px;
+}
+.inner .posts time {
+  color: #1a5450;
+  font-size: 1.11rem;
+  padding-top: 0.44rem;
+}
+.inner .posts p {
+  margin-top: 0.26rem;
+  line-height: 1.47;
+}
+.inner .sheet a:hover {
+  color: #662007;
+  text-decoration-thickness: 2px;
+}
+.inner .foot {
+  border-top: 3px double #9e5829ac;
+  margin-top: 2.23rem;
+  padding-top: 1.35rem;
+  color: var(--link);
+  font: 400 1.08rem/1.4 var(--head);
+}
+.inner.lost .foot {
+  border: 0;
+  padding-top: 0;
+}
+@media (max-width: 36rem) {
+  .inner {
+    font-size: 1.18rem;
+  }
+  .inner .nav {
+    font-size: 1.03rem;
+    gap: 0.17rem 1rem;
+  }
+  .inner .posts li {
+    grid-template-columns: 1fr;
+  }
+  .inner .posts time {
+    font-size: 1.03rem;
+    padding-top: 0;
+  }
+  .inner .posts li a {
+    font-size: 1.18rem;
+  }
+}
+@media print {
+  .inner,
+  .inner .mast,
+  .inner .nav {
+    background: #fff;
+    color: #142441;
+    box-shadow: none;
+  }
+  .inner .mast :is(a, p) {
+    color: #142441;
+  }
+  .inner .coast {
+    display: none;
+  }
+}
