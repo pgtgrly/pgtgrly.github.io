@@ -88,6 +88,14 @@ function lining(c, w, h) {
   c.strokeRect(m, m, w - 2 * m, h - 2 * m);
   c.lineWidth = 0.6;
   c.strokeRect(m - 3, m - 3, w + 6 - m * 2, h + 6 - m * 2);
+  // Burnished gold on the corners, tarnish across the two fine lines
+  // that run behind the lettering as the drawers slide past.
+  const tarnish = c.createLinearGradient(0, 0, w, 0);
+  for (const t of [0.021, 0.055, 0.945, 0.979])
+    tarnish.addColorStop(t, t < 0.05 || t > 0.95 ? '#1f0d2200' : '#1f0d2296');
+  c.fillStyle = tarnish;
+  c.fillRect(0, m - 4, w, 5);
+  c.fillRect(0, h - m - 1, w, 5);
 }
 export function velvet() {
   const tissue = paper(ROLL, ROLL, weave);
