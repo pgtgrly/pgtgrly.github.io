@@ -34,7 +34,7 @@ function paint(w, kind) {
 function draw() {
   const [W, H] = [box.clientWidth, box.clientHeight];
   if (!W || !H) return;
-  const k = Math.min(devicePixelRatio || 1, 2);
+  const k = Math.min(devicePixelRatio || 1, document.documentElement.hasAttribute('data-low-power') ? 1 : 2);
   const w = new Wall((HIGH * W) / H, HIGH, (H / HIGH) * k);
   paint(w, canvas.dataset.wall);
   w.figure(dog({ pose: 'sit' }), w.w - 0.3, 0.02, 0.15, { flip: true }); // Fetch, looking the way home

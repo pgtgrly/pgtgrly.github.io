@@ -15,7 +15,7 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <main>
   <section class="stop" id="name" data-stop="name"><div class="words">
-    <h1>{{ t.name }}</h1>
+    <h1><span>{{ t.name }}</span><img class="tomb-print" src="/assets/site/og.jpg" alt="{{ t.name | escape }}" loading="lazy" width="1200" height="630"></h1>
     <p class="big">{{ t.bio }}</p>
     <p class="aside">Tap the wall to bring the light closer.</p>
   </div></section>
@@ -39,7 +39,7 @@ layout: null
     <p class="lede">{{ t.studio.line | join: ' ' }}</p>
     <p>{{ t.studio.about }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
     <p class="cast">{{ cast_line }}</p>
-    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include tablet.html %}<h3>{{ game.name }}</h3>
     <p>{{ game_line }}</p>
     <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
     {% if spell_now %}<p class="aside" data-speller>The black ball has a wick. <button class="wick" type="button">Light it</button></p>{% endif %}
