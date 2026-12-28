@@ -810,6 +810,24 @@ html:not(.lit, .developing) .live {
     margin-top: 0.41rem;
   }
 }
+/* The caption is the keyboard route to the same gesture. */
+.front .aside [data-tap] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.front .aside [data-tap]:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
+}
+.front .aside [data-tap]:active {
+  filter: brightness(1.14);
+}
+.front .aside.live {
+  --aside-gap: 0.26rem;
+}
+.front header .aside.live {
+  --aside-gap: 0.07rem;
+}
 @media print {
   .front {
     color: #152721;

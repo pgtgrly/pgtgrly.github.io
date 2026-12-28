@@ -22,7 +22,7 @@ layout: null
   <div class="impression" data-view>
     <h1>{{ t.name }}</h1>
     <p class="bio">{{ t.bio }}</p>
-    <p class="aside live">Tap to pull another print.</p>
+    <p class="aside live"><button type="button" data-tap>Tap to pull another print.</button></p>
   </div>
 </header>
 <main id="shop">
@@ -53,7 +53,7 @@ layout: null
       <ul class="ledger">
         {% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }} <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}
       </ul>
-      <p class="aside live">Tap to shake the type case.</p>
+      <p class="aside live"><button type="button" data-tap>Tap to shake the type case.</button></p>
     </div>
   </section>
   <section class="stop" data-stop="writing" aria-labelledby="h-w">
@@ -64,7 +64,7 @@ layout: null
         {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}
       </ol>
       <a href="/blog/">{{ t.say.posts }}</a>
-      <p class="aside live">Tap to wind the composing wheel.</p>
+      <p class="aside live"><button type="button" data-tap>Tap to wind the composing wheel.</button></p>
     </div>
   </section>
 </main>
@@ -77,7 +77,7 @@ layout: null
       <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li>
     </ul>
     <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Back to the press</a></p>
-    <p class="aside live">Tap to stamp another calling card.</p>
+    <p class="aside live"><button type="button" data-tap>Tap to stamp another calling card.</button></p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>
