@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One second of breakfast. The page scrolls as usual and time goes with it, both ways.
+import { whileVisible } from './visible.js';
 import { nameRows } from './words.js';
 import {
   open,
@@ -762,9 +763,9 @@ const DO = {
     b.setAttribute('aria-pressed', trail);
     dirty = 3;
   },
-  async sound(b) {
+  sound(b) {
     if (sound.on) sound.stop();
-    else await sound.start();
+    else sound.start();
     b.setAttribute('aria-pressed', sound.on);
   },
 };
@@ -936,8 +937,7 @@ if (pin === null) {
     lastPaint = 0,
     cost = 16;
   const tick = (now) => {
-    requestAnimationFrame(tick);
-    if (document.hidden || gone) {
+    if (gone) {
       then = now;
       return;
     }
@@ -973,5 +973,9 @@ if (pin === null) {
       sheets();
     }
   }
-  requestAnimationFrame(tick);
+  whileVisible(tick, {
+    resume(time) {
+      then = time;
+    },
+  });
 }

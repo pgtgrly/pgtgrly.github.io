@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A wristwatch that tells your time, and comes apart into all of its parts as you scroll. This file starts it and keeps the pictures coming.
+import { whileVisible } from './visible.js';
 import { surface } from './surface.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, smooth as ease } from './kit/shape.js';
@@ -213,10 +214,9 @@ async function begin() {
   let last = performance.now(),
     slow = 0;
   const loop = (now) => {
-    requestAnimationFrame(loop);
     const took = Math.max(0, now - last) / 1000;
     last = now;
-    if (document.hidden) return;
+
     if (took < 1.5) slow = took > SLOW ? slow + took : Math.max(0, slow - took * 0.5); // else the tab was away
     if (slow > 1.4 && stage.coarser()) slow = -1; // before the picture: a new size empties the canvas
     // the watch follows the scrolling a little later, so that a wheel's jumps don't show
@@ -229,7 +229,11 @@ async function begin() {
     step(clamp(took, 0.001, LONGEST));
     w.draw();
   };
-  requestAnimationFrame(loop);
+  whileVisible(loop, {
+    resume(time) {
+      last = time;
+    },
+  });
 }
 
 /** For tests: ?u=2.5 is half way through the third stop, and nothing moves by itself. */

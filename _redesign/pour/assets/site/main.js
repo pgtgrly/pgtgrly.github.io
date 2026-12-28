@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: scroll moves between the stops, a tap pours, and the picture gets coarser on a slow machine.
+import { effectsButton } from './sound/button.js';
+import { whileVisible } from './visible.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { apps } from './apps.js';
 import { ORDER } from './forms.js';
@@ -354,13 +356,13 @@ function input() {
     });
   $('.go .take')?.addEventListener('click', () => act('take'));
   $('.wait')?.addEventListener('click', () => act('wait'));
-  const b = $('.sound');
-  b?.addEventListener('click', async () => {
-    const on = b.getAttribute('aria-pressed') !== 'true';
-    b.setAttribute('aria-pressed', on);
-    const m = await import('./sound.js');
-    w.hear = on ? m.start() : (m.stop(), null);
-  });
+  effectsButton(
+    $('.sound'),
+    () => import('./sound.js'),
+    (m) => (on) => {
+      w.hear = on ? m.start() : (m.stop(), null);
+    },
+  );
 }
 function step(dt) {
   w.tick(dt);
@@ -411,9 +413,8 @@ function pace(ms) {
 }
 let ahead = 0;
 function frame(now) {
-  if (!live) return;
-  requestAnimationFrame(frame);
-  if (D.hidden || !size()) {
+  if (!live) return false;
+  if (!size()) {
     last = now;
     return;
   }
@@ -564,7 +565,11 @@ async function begin() {
   } else {
     live = true;
     last = performance.now();
-    requestAnimationFrame(frame);
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
     const h = location.hash && D.getElementById(location.hash.slice(1));
     if (h) {
       measure();

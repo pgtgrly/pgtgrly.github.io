@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The strip over a post: a rope bridge in the night, and the two of them crossing it as far as you have read.
+import { whileVisible } from './visible.js';
 import { botch } from './crew/botch.js';
 import { fetch } from './crew/fetch.js';
 import { Lamps } from './art/lamps.js';
@@ -100,15 +101,16 @@ if (calm) {
   draw(1, 0);
   addEventListener('scroll', () => draw(1, 0), { passive: true });
 } else {
-  let seen = true;
-  new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(canvas);
   const loop = (now) => {
-    requestAnimationFrame(loop);
-    if (!seen || document.hidden) return;
     const t = now / 1000;
     if (t - last < 1 / 24) return;
     draw(t, Math.min(0.1, t - last));
     last = t;
   };
-  requestAnimationFrame(loop);
+  whileVisible(loop, {
+    resume(time) {
+      last = time;
+    },
+    target: canvas,
+  });
 }

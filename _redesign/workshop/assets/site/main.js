@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A night village on floating islands, where the houses are the letters of a name. This starts it and keeps it going.
+import { whileVisible } from './visible.js';
 import { apps } from './apps.js';
 import { painter } from './run/gl.js';
 import { PIN, START, WARM, calm, canvas, root, $ } from './run/page.js';
@@ -117,7 +118,6 @@ if (PIN) {
   scene.s.awake = 0;
   scene.sleep(false, { x: scene.cam });
   const loop = (now) => {
-    requestAnimationFrame(loop);
     if (now - last < every || document.hidden) return;
     const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
     last = now;
@@ -127,6 +127,10 @@ if (PIN) {
   };
   redraw();
   root.classList.remove('developing');
-  requestAnimationFrame(loop);
+  whileVisible(loop, {
+    resume(time) {
+      last = time;
+    },
+  });
   root.classList.add('ready');
 }

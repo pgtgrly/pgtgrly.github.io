@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: a strip of the same cloth, with the company on its way somewhere.
+import { whileVisible } from './visible.js';
 import { clamp } from './kit/shape.js';
 import { Light } from './light.js';
 import { setRes } from './hide.js';
@@ -22,8 +23,7 @@ async function begin() {
     vh,
     val,
     crowd,
-    bw = 0,
-    seen = true;
+    bw = 0;
   const put = (p) => {
     if (p && !p.tex && p.cv) L.upload(p);
     return p;
@@ -176,17 +176,13 @@ async function begin() {
     }
   });
   if (still) return;
-  new IntersectionObserver((e) => {
-    seen = e[0].isIntersecting;
-  }).observe(cv);
   let last = 0,
     slow = 0;
   const loop = (t) => {
-    requestAnimationFrame(loop);
     const raw = Math.max(0, t - last) / 1000;
     if (raw < 0.03) return;
     last = t;
-    if (!seen || document.hidden) return;
+
     if (raw < 1.5) slow = raw > 0.09 ? slow + raw : Math.max(0, slow - raw);
     if (slow > 3) {
       slow = 3;
@@ -195,8 +191,16 @@ async function begin() {
     step(Math.min(raw, 0.05));
     paint();
   };
-  requestAnimationFrame(loop);
-  cv.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
+  const stop = whileVisible(loop, {
+    resume(time) {
+      last = time;
+    },
+    target: cv,
+  });
+  cv.addEventListener('webglcontextlost', () => {
+    stop();
+    root.classList.remove('lit');
+  });
 }
 const go = async () => {
   if (!cv.clientWidth || !cv.clientHeight) return addEventListener('resize', go, { once: true });

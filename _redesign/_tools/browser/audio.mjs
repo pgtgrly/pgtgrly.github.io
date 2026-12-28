@@ -7,7 +7,7 @@ import { browser } from './open.mjs';
 
 const origin = 'https://score.invalid/';
 const files = new Map();
-for (const name of ['along', 'page', 'sound', 'theory', 'voices']) {
+for (const name of ['along', 'page', 'button', 'sound', 'theory', 'voices']) {
   files.set(
     name + '.js',
     await readFile(new URL('../../_base/assets/site/sound/' + name + '.js', import.meta.url), 'utf8'),
@@ -23,6 +23,10 @@ files.set(
     'export const plan = { room: { size: .05 }, music: { bpm: 140, play() { window.notes++ } },',
     '  effects: { tap() { window.hits++ } }, on: { "[data-hit]": "tap" } };',
   ].join('\n'),
+);
+files.set(
+  'visible.js',
+  await readFile(new URL('../../_base/assets/site/visible.js', import.meta.url), 'utf8'),
 );
 files.set('absent.js', 'throw new Error("score unavailable")');
 const b = await browser();
@@ -50,19 +54,29 @@ try {
       direct
         ? '<script type="module">import {Sound} from "/sound.js";new Sound({room:{size:.05}});</script>'
         : '<script type="module" src="/along.js" data-music="/' + file + '.js"></script>',
-      own || direct
-        ? ''
-        : [
+      u.searchParams.has('effects')
+        ? [
             '<script type="module">',
-            'import {output,rhythm} from "./page.js";',
+            'import {effectsButton} from "./button.js";',
             'const button = document.querySelector("#toggle");',
-            'const start = rhythm(17, () => window.beats++);',
-            'button.onclick = () => {',
-            ' const on = button.getAttribute("aria-pressed") !== "true";',
-            ' button.setAttribute("aria-pressed", on); start(on);',
-            ' if(on) output().resume();',
-            '};</script>',
-          ].join('\n'),
+            'const file = new Promise(resolve=> window.readyEffects = resolve);',
+            'window.made = 0; window.flips = [];',
+            'effectsButton(button,()=>file,()=>{ window.made++; return on=>window.flips.push(on); },true);',
+            '</script>',
+          ].join('\n')
+        : own || direct
+          ? ''
+          : [
+              '<script type="module">',
+              'import {output,rhythm} from "./page.js";',
+              'const button = document.querySelector("#toggle");',
+              'const start = rhythm(17, () => window.beats++);',
+              'button.onclick = () => {',
+              ' const on = button.getAttribute("aria-pressed") !== "true";',
+              ' button.setAttribute("aria-pressed", on); start(on);',
+              ' if(on) output().resume();',
+              '};</script>',
+            ].join('\n'),
     ].join('\n');
     return r.fulfill({ contentType: 'text/html', body: html });
   });
@@ -165,6 +179,38 @@ try {
   await freeze(2);
   await tap();
   await check(false, 0);
+  // The score and the effects may arrive in either order. A stale request
+  // must not build a graph, start a second clock or undo a mute.
+  await p.goto(origin + '?button=scene&effects');
+  await tap();
+  assert.equal(await p.locator('#toggle').textContent(), 'Sound off');
+  await tap();
+  await p.evaluate(() => {
+    window.readyEffects();
+    window.startScore();
+  });
+  await check(false, 0);
+  assert.deepEqual(await p.evaluate(() => [window.made, window.flips]), [0, []]);
+  await p.goto(origin + '?button=scene&effects');
+  await tap();
+  await tap();
+  await tap();
+  await p.evaluate(() => {
+    window.show(false);
+    window.readyEffects();
+    window.startScore();
+  });
+  await check(true, 0);
+  assert.equal(await p.evaluate(() => window.made), 0);
+  await p.evaluate(() => window.show(true));
+  await check(true, 1);
+  await tap();
+  await check(false, 0);
+  await tap();
+  await check(true, 1);
+  await tap();
+  await check(false, 0);
+  assert.deepEqual(await p.evaluate(() => [window.made, window.flips]), [1, [true, false, true, false]]);
   await p.goto(origin + '?direct');
   await tap();
   await p.waitForFunction(() => window.outputs[0]?.state === 'running');
@@ -177,7 +223,7 @@ try {
   await check(false, 0);
   assert.deepEqual(faults, []);
   console.log(
-    'Audio passed delayed score, interruption, recall, visibility, shared output and missing music.',
+    'Audio passed delayed score and effects, interruption, recall, visibility, shared output and missing music.',
   );
 } finally {
   await b.close();

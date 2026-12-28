@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole of it: it keeps the time, follows the scroll, moves the camera and gives every part its turn.
+import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { clamp, mix } from './kit/shape.js';
@@ -523,8 +524,6 @@ view.addEventListener('focusin', (e) => {
 let last = 0;
 let slow = 0;
 function loop(now) {
-  requestAnimationFrame(loop);
-  if (document.hidden) return (last = now);
   const gap = Math.max(0, now - last);
   last = now;
   if (gap > 0 && gap < 1500 && pinned === null) {
@@ -545,7 +544,11 @@ if (pinned !== null) {
   root.classList.add('lit');
   requestAnimationFrame((t) => {
     last = t;
-    requestAnimationFrame(loop);
+    whileVisible(loop, {
+      resume(time) {
+        last = time;
+      },
+    });
     document.title += ' ready';
   });
 }

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every page of the cave needs to be seen: the rock, the lamp, the camera, and the way from paint to picture.
+import { compileScene } from './linking.js';
 import * as T from './kit/three.min.js';
 import { calm, canvas, pinned, root, still } from './page.js';
 import { skin } from './stone/bake.js';
@@ -57,9 +58,9 @@ const scene = new T.Scene().add(wall, front, lamp);
 export async function prepare() {
   if (!gl.getContext().getExtension('KHR_parallel_shader_compile')) return;
   gl.setRenderTarget(screen.paint);
-  const paint = gl.compileAsync(paints, cam);
+  const paint = compileScene(gl, paints, cam);
   gl.setRenderTarget(screen.main);
-  const rock = gl.compileAsync(scene, cam);
+  const rock = compileScene(gl, scene, cam);
   gl.setRenderTarget(null);
   await Promise.all([paint, rock, ...screen.warming]);
 }

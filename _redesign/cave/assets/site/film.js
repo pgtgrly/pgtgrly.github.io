@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From light to picture: a glow round the flame, the way film takes bright and dark, a little grain.
+import { compileScene } from './linking.js';
 import * as T from './kit/three.min.js';
 import { NOISE } from './stone/noise.js';
 import { sampleLimit } from './surface.js';
@@ -27,7 +28,7 @@ export function film(gl, soft) {
     );
     m.frustumCulled = false;
     const s = new T.Scene().add(m);
-    if (gl.getContext().getExtension('KHR_parallel_shader_compile')) warming.push(gl.compileAsync(s, eye));
+    if (gl.getContext().getExtension('KHR_parallel_shader_compile')) warming.push(compileScene(gl, s, eye));
     return (to) => {
       gl.setRenderTarget(to);
       gl.render(s, eye);

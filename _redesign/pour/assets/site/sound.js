@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Every sound is made here: drops, a thick stream, a fuse and a thud.
+import { output } from './sound/page.js';
 let A,
   out,
   noise,
@@ -90,7 +91,7 @@ const hear = (k, x = 0, v = 1) => {
 };
 export function start() {
   if (!A) {
-    A = new (window.AudioContext || window.webkitAudioContext)();
+    A = output();
     out = A.createGain();
     const c = A.createDynamicsCompressor();
     out.connect(c).connect(A.destination);

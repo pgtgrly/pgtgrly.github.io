@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stone's skin, worked out once on the graphics card: one sheet that comes round again after a metre or two.
+import { compileScene } from '../linking.js';
 import * as T from '../kit/three.min.js';
 import { NOISE } from './noise.js';
 
@@ -62,7 +63,7 @@ export function bake(
   };
   if (first && gl.getContext().getExtension('KHR_parallel_shader_compile')) {
     gl.setRenderTarget(t);
-    first.push({ ready: gl.compileAsync(s, eye), draw });
+    first.push({ ready: compileScene(gl, s, eye), draw });
     gl.setRenderTarget(null);
   } else draw();
   return t;

@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { whileVisible } from './visible.js';
 // The top of the inner pages: bricks on a green plate, seen from the side. They drop in when the page opens; press anywhere to drop another.
 const c = document.querySelector('.shelf'),
   x = c.getContext('2d'),
@@ -232,15 +233,19 @@ function frame(t) {
     go = true;
   }
   draw();
-  if (go && !document.hidden) requestAnimationFrame(frame);
-  else busy = false;
+  if (go) return;
+  busy = false;
+  return false;
 }
 const kick = () => {
-  if (!busy) {
-    busy = true;
-    last = performance.now();
-    requestAnimationFrame(frame);
-  }
+  if (busy) return;
+  busy = true;
+  whileVisible(frame, {
+    target: c,
+    resume(time) {
+      last = time;
+    },
+  });
 };
 c.addEventListener('click', (e) => {
   const b = c.getBoundingClientRect();
@@ -254,11 +259,12 @@ c.addEventListener('click', (e) => {
   kick();
 });
 if (!calm)
-  setInterval(() => {
-    if (!document.hidden && scrollY < H) {
+  whileVisible(
+    () => {
       blink = 0.13;
       kick();
-    }
-  }, 4200);
+    },
+    { interval: 4200, target: c },
+  );
 addEventListener('resize', lay);
 lay();

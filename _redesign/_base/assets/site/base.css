@@ -384,6 +384,17 @@ a {
     min-width: max(44px, 2.75rem);
     min-height: max(44px, 2.75rem);
   }
+  /* The blog, articles and missing page have no row of exits. */
+  .inner :is(.nav a, .foot a, .posts li a) {
+    min-width: 44px;
+    min-height: 44px;
+    align-content: center;
+  }
+  .inner .posts li a {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+  }
   :where(body:has(.exits) :is(nav, .top, li, .links, .outs) a, .foot a) {
     display: inline-block;
     min-height: 44px;

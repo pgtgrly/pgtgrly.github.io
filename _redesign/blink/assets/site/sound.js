@@ -82,7 +82,7 @@ const clock = rhythm(4000, () => {
   for (let i = 0; i < 4; i++)
     hiss(A.currentTime + 0.05 + i, 0.025, 'bandpass', i % 2 ? 2300 : 2900, 9, 0.045, 0.001, -0.5);
 });
-export function toggle() {
+export function set(active) {
   if (!A) {
     A = output();
     noise = A.createBuffer(1, A.sampleRate * 2, A.sampleRate);
@@ -116,7 +116,7 @@ export function toggle() {
     h.connect(hg).connect(out);
     h.start();
   }
-  on = !on;
+  on = active;
   clock(on);
   if (on && !document.hidden) A.resume();
   out.gain.setTargetAtTime(on ? 0.9 : 0, A.currentTime, 0.15);

@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A page of still air, photographed so that the air itself shows. Everything on it is invisible: you see only what its warmth does to the air.
+import { output } from './sound/page.js';
+import { whileVisible } from './visible.js';
 import { open, gl, soft, Program, WHOLE, cover, clamp, mix, smooth } from './air/gl.js';
 import { prepared } from './linking.js';
 import { Air } from './air/flow.js';
@@ -384,7 +386,7 @@ $('[data-sound]').onclick = (e) => {
   b.setAttribute('aria-pressed', hum.on);
   b.textContent = hum.on ? 'Sound off' : 'Sound on';
   if (hum.on && !ears) {
-    ears = new AudioContext();
+    ears = output();
     const n = (hush = ears.createBuffer(1, ears.sampleRate * 2, ears.sampleRate)),
       d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -527,11 +529,6 @@ const wake = () => {
   if (still) rest = soft ? 6 : 12;
 };
 function frame(now) {
-  requestAnimationFrame(frame);
-  if (document.hidden) {
-    last = now;
-    return;
-  }
   const gap = Math.max(0, now - last);
   last = now;
   if (still) {
@@ -602,7 +599,12 @@ const start = () => {
   root.classList.add('lit');
   if (pinned || still) document.title = title + ' ready';
   last = performance.now();
-  if (!pinned) requestAnimationFrame(frame);
+  if (!pinned)
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   let timer;
   const again = () => {
     if (innerWidth < 2) return;

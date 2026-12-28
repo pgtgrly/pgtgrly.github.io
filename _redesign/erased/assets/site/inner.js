@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { whileVisible } from './visible.js';
 import { surface } from './surface.js';
 // The blog, the posts and the lost page: one word in charcoal, and someone who walks in front of it. On the lost page the word is what gets rubbed out.
 const body = document.body,
@@ -39,8 +40,7 @@ if (word && (await surface(canvas, { colour: false })))
         a,
         t = 0,
         last = 0,
-        wait = 0,
-        seen = true;
+        wait = 0;
       const put = (P, at, secs, width, how) =>
           script.push({ P, at, secs, width, how, seed: 1 + r() * 999, u: 0 }),
         wob = (P, k) => P.map(([x, y]) => [x + (r() - 0.5) * k, y + (r() - 0.5) * k]);
@@ -163,11 +163,6 @@ if (word && (await surface(canvas, { colour: false })))
         root.classList.add('wired');
       };
       const tick = (now) => {
-        if (!seen || document.hidden) {
-          last = 0;
-          return;
-        }
-        requestAnimationFrame(tick);
         const dt = Math.min(0.1, last ? Math.max(0, now - last) / 1000 : 0.016);
         last = now;
         t += dt;
@@ -191,15 +186,12 @@ if (word && (await surface(canvas, { colour: false })))
       else {
         lay();
         show();
-        new IntersectionObserver((e) => {
-          const was = seen;
-          seen = e.at(-1).isIntersecting;
-          if (seen && !was) requestAnimationFrame(tick);
-        }).observe(canvas);
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden && seen) requestAnimationFrame(tick);
+        whileVisible(tick, {
+          target: canvas,
+          resume() {
+            last = 0;
+          },
         });
-        requestAnimationFrame(tick);
       }
       let w = innerWidth,
         hold;

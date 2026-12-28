@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painted clock: where it starts, how it fits the window, and how fast it can go.
+import { whileVisible } from './visible.js';
 import { bang } from './jobs/stage.js';
 import './clock/case.js';
 import { D } from './clock/dials.js';
@@ -50,7 +51,6 @@ function frame(now) {
     adapt(raw); // before the picture: a new size empties the canvas
     step(Math.min(0.05, raw), false, raw);
   }
-  requestAnimationFrame(frame);
 }
 const run = (n) => {
   for (let i = 1; i < n; i++) step(0.05, true);
@@ -118,7 +118,7 @@ function rest() {
       run(2);
     });
   };
-  addEventListener('scroll', update, { passive: true });
+  if (!band) addEventListener('scroll', update, { passive: true });
   apps.onFrame(() => run(2));
 }
 function go() {
@@ -126,8 +126,12 @@ function go() {
   root.classList.add('lit');
   words();
   last = performance.now();
-  requestAnimationFrame(frame);
-  document.addEventListener('visibilitychange', () => (last = performance.now()));
+  whileVisible(frame, {
+    target: band ? canvas : null,
+    resume(time) {
+      last = time;
+    },
+  });
 }
 if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
 if (pinned) pose();

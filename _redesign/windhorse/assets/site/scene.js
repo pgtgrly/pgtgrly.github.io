@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: where the visitor is, where the wind is, and what is drawn.
+import { whenIdle, whileVisible } from './visible.js';
 import { World } from './world.js';
 import { Steed } from './steed.js';
 import { Plain } from './paint/plain.js';
@@ -42,6 +43,17 @@ let bares = [];
 let here = 0;
 let dirty = true;
 let restoring = false;
+// A still painting only needs a new frame after a change to the paper,
+// the visitor's position or the app. Painting once can satisfy all three.
+let waiting = null;
+function invalidate() {
+  dirty = true;
+  if (!calm || pinned !== null || restoring || waiting !== null || document.hidden) return;
+  waiting = requestAnimationFrame(() => {
+    waiting = null;
+    if (!restoring && !document.hidden && dirty) draw();
+  });
+}
 let flat = false; // no graphics card: the whole length of the painting is made once, and nothing moves
 const middle = () => world.panel.cam.y;
 const page = (el) => {
@@ -123,18 +135,17 @@ function build() {
     if (i === now || i === nearest || done.get(i) > 0.5)
       for (const v of world.pieces) if (v.place === all[i]) v.done = 1;
     if (calm) all[i].still?.();
-    dirty = true;
+    invalidate();
   };
   one();
   if (calm || pinned !== null || done.size) while (queue.length) one();
   else {
-    const later = window.requestIdleCallback ?? ((f) => setTimeout(f, 60));
     const next = () => {
       if (!queue.length || at !== all) return;
       one();
-      later(next, { timeout: 700 });
+      whenIdle(next, { timeout: 700 });
     };
-    later(next, { timeout: 700 });
+    whenIdle(next, { timeout: 700 });
   }
   at = all;
   measure();
@@ -189,7 +200,7 @@ function measure() {
     .map(page)
     .filter((b) => b.w)
     .map((b) => [b.x - b.w / 2, b.y, b.x + b.w / 2, b.y + b.h]);
-  dirty = true;
+  invalidate();
 }
 let kept = null; // where the page stood when the words were last looked at
 function look() {
@@ -226,17 +237,17 @@ addEventListener('click', (e) => {
     } else say('gust', { x });
   }
   if (calm) place()?.still?.();
-  dirty = true;
+  invalidate();
 });
 for (const b of document.querySelectorAll('[data-do="bang"]'))
   b.addEventListener('click', () => {
     at.find((p) => p?.light)?.light();
-    dirty = true;
+    invalidate();
   });
 let refresh;
 apps.onFrame(({ app }) => {
   clearTimeout(refresh);
-  dirty = !flat;
+  if (!flat) invalidate();
   if (flat) {
     at.find((p) => p?.turn)?.turn(app, apps.at);
     refresh = setTimeout(() => (measure(), (dirty = false), strips([at.findIndex((p) => p?.turn)])), 50);
@@ -345,13 +356,7 @@ function pace(ms) {
   slow = count = 0;
 }
 function frame(now) {
-  if (document.hidden) return;
-  requestAnimationFrame(frame);
   if (restoring) return;
-  if (calm) {
-    if (dirty) draw();
-    return;
-  }
   const took = now - then;
   const dt = Math.min(0.05, took / 1000 || STEP);
   then = now;
@@ -389,7 +394,7 @@ async function start() {
   addEventListener('resize', wait);
   new ResizeObserver(wait).observe(document.body);
   document.fonts?.ready.then(again);
-  addEventListener('scroll', () => (dirty = !flat || dirty), { passive: true });
+  if (calm && !flat) addEventListener('scroll', invalidate, { passive: true });
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     restoring = true;
@@ -400,11 +405,12 @@ async function start() {
     await world.panel.ready();
     build();
     restoring = false;
+    invalidate();
   });
-  document.addEventListener('visibilitychange', () => {
-    then = performance.now();
-    if (!document.hidden) requestAnimationFrame(frame);
-  });
+  if (calm && pinned === null)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && dirty) invalidate();
+    });
   root.classList.toggle('calm', calm);
   if (pinned === null) draw();
   root.classList.add('lit');
@@ -434,7 +440,12 @@ async function start() {
       window.photograph(pinned, +(q.get('warm') || 30));
       requestAnimationFrame(() => (document.title += ' ready'));
     });
-  else requestAnimationFrame(frame);
+  else if (!calm)
+    whileVisible(frame, {
+      resume(time) {
+        then = time;
+      },
+    });
 }
 try {
   await start();

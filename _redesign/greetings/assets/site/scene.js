@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts it all together: a card on a rack, ten windows in it, and a way through each of them.
+import { compileScene } from './linking.js';
+import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { mix, smooth } from './kit/shape.js';
 import { air } from './paint.js';
@@ -251,9 +253,9 @@ export async function begin(flat) {
   const { renderer, desk, ink, paintings } = world;
   if (renderer.getContext().getExtension('KHR_parallel_shader_compile'))
     await Promise.all([
-      renderer.compileAsync(paintings.scene, paintings.cam),
-      renderer.compileAsync(desk.scene, desk.lens),
-      renderer.compileAsync(ink.scene, ink.eye),
+      compileScene(renderer, paintings.scene, paintings.cam),
+      compileScene(renderer, desk.scene, desk.lens),
+      compileScene(renderer, ink.scene, ink.eye),
     ]);
   let later = 0;
   addEventListener('resize', () => {
@@ -272,9 +274,8 @@ export async function begin(flat) {
   let last = performance.now(),
     time = 0;
   const loop = (t) => {
-    if (lost) return;
-    requestAnimationFrame(loop);
-    if (document.hidden) return;
+    if (lost) return false;
+
     world.pace(t - last);
     const dt = Math.min(0.05, Math.max(0, t - last) / 1000);
     last = t;
@@ -285,7 +286,11 @@ export async function begin(flat) {
       document.documentElement.classList.add('lit', 'ready');
     }
   };
-  requestAnimationFrame(loop);
+  whileVisible(loop, {
+    resume(time) {
+      last = time;
+    },
+  });
 }
 // for whoever takes photographs: ?u=2 is the third stop, and nothing moves. window.photograph(3) goes on to the fourth
 async function still(world, u) {

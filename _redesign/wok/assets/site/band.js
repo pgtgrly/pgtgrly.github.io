@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog's pages: one bowl of noodles at the top, beside the title, lifted now and then. Drawn only while it can be seen.
+import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { Talks } from './shots/talks.js';
 import { back, bulbs } from './wok/air.js';
@@ -42,7 +43,6 @@ function start(canvas) {
   );
   let time = 0,
     odd = 0,
-    seen = true,
     last = 0;
   const size = () => {
     const w = canvas.clientWidth,
@@ -75,20 +75,24 @@ function start(canvas) {
     lens.shoot(scene, cam, time);
   };
   const loop = (now) => {
-    requestAnimationFrame(loop);
     const dt = Math.min(Math.max(0, now - last) / 1000, 0.05);
     last = now;
-    if (document.hidden || !seen || !dt) return;
+    if (!dt) return;
     tick(dt);
     draw();
   };
-  new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(canvas);
   addEventListener('resize', () => size() && draw());
   if (!size()) return;
   tick(1 / 60, 60);
   draw();
   document.documentElement.classList.add('lit');
-  if (!calm) requestAnimationFrame(loop);
+  if (!calm)
+    whileVisible(loop, {
+      resume(time) {
+        last = time;
+      },
+      target: canvas,
+    });
 }
 
 const canvas = document.querySelector('canvas.band');

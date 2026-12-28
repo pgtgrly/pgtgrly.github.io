@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sounds of a cold drink, all made here: a hiss of thousands of tiny pings, ice against glass, a pour, a slurp, a rush.
+import { output } from './sound/page.js';
 let ac = null,
   out = null,
   hiss = null,
@@ -45,7 +46,7 @@ const loop = (buf, type, f, q = 0.7) => {
 };
 export function start() {
   if (!ac) {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
+    ac = output();
     out = ac.createGain();
     const c = ac.createDynamicsCompressor();
     out.connect(c);

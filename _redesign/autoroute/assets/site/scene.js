@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The board at work: how the page keeps up with it, what warms up under a pointer, and the clock.
+import { effectsButton } from './sound/button.js';
 import { state } from './state.js';
 import { PORTS } from './board.js';
 import { U } from './shade.js';
@@ -99,25 +100,17 @@ export const heat = () => {
   }
 };
 // Reuse the hum generator, but leave no live effects on the silent board.
-let hum;
-$('.sound')?.addEventListener('click', async (e) => {
-  const b = e.currentTarget,
-    q = b.getAttribute('aria-pressed') !== 'true';
-  b.setAttribute('aria-pressed', q);
-  if (!q) {
-    state.sound?.on(false);
-    state.sound = null;
-    return;
-  }
-  try {
-    const { make } = await import('./sound.js');
-    if (b.getAttribute('aria-pressed') !== 'true') return;
-    state.sound = hum ??= make();
-    state.sound.on(true);
-  } catch {
-    b.setAttribute('aria-pressed', 'false');
-  }
-});
+effectsButton(
+  $('.sound'),
+  () => import('./sound.js'),
+  ({ make }) => {
+    const hum = make();
+    return (on) => {
+      state.sound = on ? hum : null;
+      hum.on(on);
+    };
+  },
+);
 const draw = () => {
     S.render();
     state.dirty = false;

@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the missing page: a small telly beside the title, on which the rally goes on. Every few hits an older or a newer machine takes over,
 // and which one begins depends on the title. No graphics card is asked for.
+import { whileVisible } from './visible.js';
 import { AGES } from './ages.js';
 import { clamp, fit } from './place.js';
 import { Plain } from './plain.js';
@@ -35,13 +36,9 @@ rally.on((what) => {
   at = (at + 1) % old.length;
   show.ask(old[at]);
 });
-
-let seen = true;
-new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(canvas);
 let last = 0;
 function frame(now) {
-  requestAnimationFrame(frame);
-  if (!seen || now - last < 30) return;
+  if (now - last < 30) return;
   const dt = clamp((now - last) / 1000, 0, 0.06);
   last = now;
   rally.step(dt);
@@ -56,7 +53,13 @@ async function begin() {
   hits = 0;
   show.draw({ view, rally, t: rally.t }, lift);
   canvas.classList.add('there');
-  if (!calm) requestAnimationFrame(frame);
+  if (!calm)
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+      target: canvas,
+    });
 }
 addEventListener('resize', () => {
   if (canvas.clientWidth === W || !canvas.clientWidth) return;

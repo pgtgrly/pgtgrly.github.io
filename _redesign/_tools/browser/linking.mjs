@@ -3,7 +3,7 @@
 // Run with node _redesign/_tools/browser/linking.mjs.
 import { strict as assert } from 'node:assert';
 import { sampleLimit } from '../../_base/assets/site/surface.js';
-import { linked, prepared } from '../../_base/assets/site/linking.js';
+import { compileScene, linked, prepared } from '../../_base/assets/site/linking.js';
 
 let frame = 0;
 const previous = { performance, requestAnimationFrame: globalThis.requestAnimationFrame };
@@ -38,6 +38,51 @@ try {
   gl.isContextLost = () => true;
   await assert.rejects(prepared(gl, [stuck]), /Lost WebGL context/);
   gl.isContextLost = () => false;
+  const page = new EventTarget();
+  globalThis.document = page;
+  try {
+    const scene = {},
+      camera = {},
+      lights = {};
+    let start = frame;
+    const program = { program: {}, isReady: () => frame >= start + 3 };
+    const renderer = {
+      getContext: () => gl,
+      compile(s, c, l) {
+        assert.equal(s, scene);
+        assert.equal(c, camera);
+        assert.equal(l, lights);
+        return new Set([{}, {}, { gone: true }]);
+      },
+      properties: { get: (material) => ({ currentProgram: material.gone ? undefined : program }) },
+    };
+    const compile = () => compileScene(renderer, scene, camera, lights);
+    // Two passes can use the same program. They share one frame request.
+    const [a, b] = await Promise.all([compile(), compile()]);
+    assert.equal(a, scene);
+    assert.equal(a, b);
+    assert.equal(frame - start, 3);
+
+    page.hidden = true;
+    start = frame;
+    const pending = compile();
+    await Promise.resolve();
+    assert.equal(frame, start);
+    frame += 90;
+    start = frame;
+    page.hidden = false;
+    page.dispatchEvent(new Event('visibilitychange'));
+    await pending;
+    assert.equal(frame - start, 3);
+
+    start = frame;
+    const disposed = compile();
+    program.program = null;
+    await disposed;
+    assert.equal(frame - start, 1);
+  } finally {
+    delete globalThis.document;
+  }
   gl.getExtension = () => null;
   const before = frame;
   linked(gl, stuck, () => seen.push('checked'));

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Soap films on wire frames, in an old wash house early in the morning. One unit of the world is one millimetre.
+import { compileScene } from './linking.js';
 import { it } from './soap/state.js';
 import {
   u,
@@ -329,7 +330,7 @@ for (const owner of [V0, lens, sheet, it.N.flow]) {
     if (material?.isShaderMaterial) passes.add(new T.Mesh(plane, material));
   }
 }
-await Promise.all([back, front, passes].map((s) => r.compileAsync(s, cam)));
+await Promise.all([back, front, passes].map((s) => compileScene(r, s, cam)));
 passes.clear();
 plane.dispose();
 const reading =

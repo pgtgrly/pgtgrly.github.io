@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the lost page: a strip of the same air along the top, with one warm thing in it.
+import { whileVisible } from './visible.js';
 import { surface } from './surface.js';
 import { prepared } from './linking.js';
 const c = document.querySelector('.strip canvas'),
@@ -118,19 +119,22 @@ async function begin() {
     const b = el.getBoundingClientRect();
     air.hits.push({ x: e.clientX - b.left, y: e.clientY - b.top, r: 9, a: 3.2 });
   });
-  requestAnimationFrame(function frame(now) {
-    requestAnimationFrame(frame);
-    const gap = Math.max(0, now - last);
-    if (document.hidden || scrollY > H) {
+  whileVisible(
+    (now) => {
+      const gap = Math.max(0, now - last);
+      if (gap < DT * 900) return;
       last = now;
-      return;
-    }
-    if (gap < DT * 900) return;
-    last = now;
-    for (let i = 0, n = Math.min(3, Math.max(1, Math.round(gap / 1000 / DT))); i < (soft ? 1 : n); i++)
-      step(DT);
-    draw();
-  });
+      for (let i = 0, n = Math.min(3, Math.max(1, Math.round(gap / 1000 / DT))); i < (soft ? 1 : n); i++)
+        step(DT);
+      draw();
+    },
+    {
+      target: c,
+      resume(time) {
+        last = time;
+      },
+    },
+  );
 }
 if (await surface(c, { depth: false, colour: 'float' })) {
   document.documentElement.classList.add('wired');

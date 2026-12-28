@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The rest of the site gets the drawing instead of the watch: a real gear train in thin lines, turning. The lost page gets a watch that has stopped.
+import { whileVisible } from './visible.js';
 import { dog, robot } from './sketch.js';
 
 const box = document.querySelector('.wheels'),
@@ -11,7 +12,6 @@ const box = document.querySelector('.wheels'),
 let W = 0,
   H = 0,
   push = 0,
-  seen = true,
   last = 0,
   spinV = 0;
 const INK = '#16181d',
@@ -178,9 +178,6 @@ if (c) {
   size();
   addEventListener('resize', size);
   if (!still) {
-    new IntersectionObserver((e) => {
-      seen = e[0].isIntersecting;
-    }).observe(box);
     let sy = scrollY;
     addEventListener(
       'scroll',
@@ -193,14 +190,20 @@ if (c) {
     box.addEventListener('click', () => {
       spinV += 2.5;
     });
-    requestAnimationFrame(function loop(n) {
-      requestAnimationFrame(loop);
-      if (!seen || document.hidden) return;
-      const dt = Math.min(0.05, Math.max(0, n - last) / 1000);
-      last = n;
-      push += spinV * dt * 3;
-      spinV *= Math.exp(-dt * 3);
-      draw((Date.now() / 1000) % 3600);
-    });
+    whileVisible(
+      (n) => {
+        const dt = Math.min(0.05, Math.max(0, n - last) / 1000);
+        last = n;
+        push += spinV * dt * 3;
+        spinV *= Math.exp(-dt * 3);
+        draw((Date.now() / 1000) % 3600);
+      },
+      {
+        target: box,
+        resume(time) {
+          last = time;
+        },
+      },
+    );
   }
 }

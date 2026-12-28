@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One room, one still camera, and a rule: nothing moves while your eyes are open. Scrolling closes them.
+import { whenIdle } from './visible.js';
+import { effectsButton } from './sound/button.js';
 import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
 import { Look, stuff } from './kit/look.js';
@@ -950,15 +952,15 @@ apps.onFrame(() => {
     set(2);
   }, 0.05);
 });
-$$('[data-sound]').forEach((b) =>
-  b.addEventListener('click', async () => {
-    const s = await import('./sound.js'),
-      o = s.toggle();
-    b.setAttribute('aria-pressed', o);
-    b.textContent = o ? 'Sound off' : 'Sound on';
-    hears = o ? s.hear : null;
-    if (o) s.hear(shown, times[shown], '');
-  }),
+effectsButton(
+  $('[data-sound]'),
+  () => import('./sound.js'),
+  (s) => (on) => {
+    s.set(on);
+    hears = on ? s.hear : null;
+    if (on) s.hear(shown, times[shown], '');
+  },
+  true,
 );
 addEventListener('focusin', (e) => {
   const p = e.target.closest?.('.part');
@@ -1113,8 +1115,7 @@ const reveal = () => {
   root.classList.remove('developing');
   root.classList.add('drawn');
   if (pin == null) {
-    const later = (fn) =>
-      window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 90);
+    const later = (fn) => whenIdle(fn, { timeout: 1200, fallback: 90 });
     later(() => {
       furniture(1);
       later(() => furniture(2));
@@ -1210,8 +1211,12 @@ if (pin != null) {
     before = performance.now();
     running = true;
     if (!document.hidden) raf = requestAnimationFrame(frame);
-    (window.requestIdleCallback || setTimeout)(() => {
-      for (let i = 1; i < N; i++) setTimeout(() => torn(i), i * 350);
-    });
+    let next = 1;
+    function rip() {
+      if (next >= N) return;
+      torn(next++);
+      if (next < N) setTimeout(() => whenIdle(rip), 350);
+    }
+    setTimeout(() => whenIdle(rip), 350);
   }
 }

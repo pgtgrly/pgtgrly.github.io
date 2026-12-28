@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A glass of cola: what the visitor can press, how the page keeps up with it, and the clock.
+import { whileVisible } from './visible.js';
 import { state } from './state.js';
 import * as S from './sound.js';
 import { band, root, $, q, canvas, still, pinned, clamp, mix, smooth, G, turned } from './cola.js';
@@ -236,37 +237,44 @@ function go() {
   advance(0.001, true);
   if (state.U > 0.6) state.pour = 9;
   if (band) fizz.full();
-  requestAnimationFrame(function loop(t) {
-    requestAnimationFrame(loop);
-    const raw = Math.max(0, t - before) / 1000;
-    before = t;
-    if (document.hidden || (band && scrollY > state.H + 40)) return;
-    const target = place(scrollY);
-    state.U += (target - state.U) * Math.min(1, raw * 9);
-    if (Math.abs(target - state.U) < 0.0005) state.U = target;
-    const dt = Math.min(0.1, raw);
-    for (let left = dt; left > 1e-4; left -= 0.034) advance(Math.min(0.034, left));
-    dress();
-    state.blur = clamp(1 - Math.exp(-dt / 0.11), 0.12, 0.5);
-    render(1);
-    if (raw < 1.5) {
-      if (raw > 1 / 38) {
-        slow += Math.min(raw, 0.5);
-      } else {
-        slow = Math.max(0, slow - raw * 0.5);
-      }
-      if (slow > 1.6) {
-        slow = -1.5;
-        if (state.fine > 1.4e5) {
-          state.fine *= 0.6;
-          fit();
-          render(1); // a new size empties the canvas
-        } else if (state.dpr > (state.phone ? 0.95 : 0.66)) {
-          state.scale *= 0.82;
-          fit();
-          render(1);
+  whileVisible(
+    (t) => {
+      const raw = Math.max(0, t - before) / 1000;
+      before = t;
+
+      const target = place(scrollY);
+      state.U += (target - state.U) * Math.min(1, raw * 9);
+      if (Math.abs(target - state.U) < 0.0005) state.U = target;
+      const dt = Math.min(0.1, raw);
+      for (let left = dt; left > 1e-4; left -= 0.034) advance(Math.min(0.034, left));
+      dress();
+      state.blur = clamp(1 - Math.exp(-dt / 0.11), 0.12, 0.5);
+      render(1);
+      if (raw < 1.5) {
+        if (raw > 1 / 38) {
+          slow += Math.min(raw, 0.5);
+        } else {
+          slow = Math.max(0, slow - raw * 0.5);
+        }
+        if (slow > 1.6) {
+          slow = -1.5;
+          if (state.fine > 1.4e5) {
+            state.fine *= 0.6;
+            fit();
+            render(1); // a new size empties the canvas
+          } else if (state.dpr > (state.phone ? 0.95 : 0.66)) {
+            state.scale *= 0.82;
+            fit();
+            render(1);
+          }
         }
       }
-    }
-  });
+    },
+    {
+      target: band ? canvas : null,
+      resume(time) {
+        before = time;
+      },
+    },
+  );
 }

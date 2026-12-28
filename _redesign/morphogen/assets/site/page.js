@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page while it is open: one frame after another, only as sharp as this machine can keep up with.
+import { whileVisible } from './visible.js';
 import { $, S, r, root, cv, px, pin, warm, still, held } from './set.js';
 import { size, lay, stand, draw } from './layout.js';
 import { acts, hire, move } from './cast.js';
@@ -77,11 +78,10 @@ function pace(gap) {
 let last = 0,
   scrolled = null;
 function loop(ms) {
-  if (!alive) return;
-  requestAnimationFrame(loop);
+  if (!alive) return false;
   const gap = Math.max(0, ms - last);
   last = ms;
-  if (document.hidden || (!S.W && !size())) return;
+  if (!S.W && !size()) return;
   if (!still) {
     pace(gap);
     frame(Math.min(0.05, gap / 1000));
@@ -127,7 +127,11 @@ const shown = () => {
   document.title += ' ready';
 };
 if (pin == null) {
-  requestAnimationFrame(loop);
+  whileVisible(loop, {
+    resume(time) {
+      last = time;
+    },
+  });
   if (still)
     dressed().then(() => {
       for (const c of acts) act(c, 0.05);

@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { whileVisible } from './visible.js';
 // The blog, a post, and a page that is not there: a strip of the painting over the words, with the horse in it.
 import { World } from './world.js';
 import { Steed } from './steed.js';
@@ -41,8 +42,6 @@ addEventListener('click', (e) => {
 });
 let then = 0;
 function frame(now) {
-  if (document.hidden || calm) return;
-  requestAnimationFrame(frame);
   if (scrollY > unit * HIGH) return;
   const dt = Math.min(0.05, Math.max(0, now - then) / 1000 || 0.016);
   then = now;
@@ -62,8 +61,10 @@ addEventListener('resize', () => {
   clearTimeout(soon);
   soon = setTimeout(build, 140);
 });
-document.addEventListener('visibilitychange', () => {
-  then = performance.now();
-  requestAnimationFrame(frame);
-});
-requestAnimationFrame(frame);
+if (!calm)
+  whileVisible(frame, {
+    target: canvas,
+    resume(time) {
+      then = time;
+    },
+  });

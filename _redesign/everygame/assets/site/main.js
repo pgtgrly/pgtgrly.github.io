@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page. Scrolling is time: each stop belongs to one kind of machine, and the rally goes on through all of them.
+import { whenVisible, whileVisible } from './visible.js';
 import { AGES } from './ages.js';
 import { apps } from './apps.js';
 import { speller } from './words.js';
@@ -182,10 +183,9 @@ function draw(more = {}) {
   if (instead !== draw.instead) D.body.classList.toggle('instead', (draw.instead = instead));
 }
 function frame(now) {
-  requestAnimationFrame(frame);
   const dt = clamp((now - last) / 1000, 0, 0.1);
   last = now;
-  if (still || D.hidden) return;
+  if (still) return;
   // nothing moves for somebody who asked for that, until they scroll
   if (held && scrollY === frame.y && show.made.length === frame.made)
     return show.rough && draw({ quiet: true, passes: 2 });
@@ -302,12 +302,18 @@ async function begin() {
     const { i } = placed();
     await show.prepare(sheets.stops[i].age);
   }
-  requestAnimationFrame(frame);
+  if (!still)
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+    });
   D.documentElement.classList.add('ready');
   // Prepare the earlier machines between frames. The late 3D ages load
   // as the rally comes within one stop, before the final ten strips.
   for (let i = 1; i <= APPS + 1 && pin === null; i++) {
     await new Promise((r) => setTimeout(r, i < 3 ? 60 : 500));
+    if (document.hidden) await whenVisible();
     await show.prepare(i);
   }
 }

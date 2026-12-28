@@ -241,7 +241,7 @@ function primeNeighbour(d) {
   if (apps.list[i] !== speller)
     job = window.requestIdleCallback(() => {
       job = 0;
-      prepare(apps.list[i]);
+      if (!document.hidden) prepare(apps.list[i]);
     });
 }
 apps.onFrame(({ app, d }) => {

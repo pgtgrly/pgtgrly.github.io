@@ -58,10 +58,10 @@ A world is the whole site in one look: the same words, somewhere else. These are
 ### Keeping a page light
 
 - Let the name and links appear before starting the graphics. `surface.js` can ask the scene's own canvas for a context. Match the renderer's options on that first call. `reader.js` can remember where a visitor has scrolled while the scene is being made.
-- For a scene that runs continuously, `whileVisible(step, { resume, target })` in `visible.js` stops calling `step` when the tab is hidden. Use `resume(time)` to reset the clock. An optional `target` lets a strip on a post rest off screen too. Call the returned function when the scene is finished.
+- For a scene that runs continuously, `whileVisible(step, { resume, pause, target, interval, signal })` in `visible.js` stops calling `step` when the tab is hidden. Use `resume(time)` to reset the clock and `pause()` to rest any workers. An optional `target` lets a strip on a post rest off screen too. Set an interval in milliseconds for something slower than a frame. To finish, return `false` from the step, call the returned function or abort the signal. Use `whenIdle(work, { timeout })` for optional work that can wait while the tab is hidden.
 - When a scene has its own sounds alongside the tune, ask for `output()` in `sound/page.js` on the visitor's tap. The tune shares that context. Keep it for the next tap. Stop repeating sounds and timers when muted or hidden.
 - Reuse drawing surfaces and cap caches. Try going through the apps three times, turning the phone and coming back to the same one. Check that textures, buffers and listeners have stopped growing. Check the first visit too, including a tap before a slow import finishes.
-- From the top of the repo, `node _redesign/_tools/browser/selector.mjs` checks the transitions and the app order. `node _redesign/_tools/browser/audio.mjs` checks delayed scores, mute, restart and visibility. Both use the browser installed for `worlds check`.
+- From the top of the repo, `node _redesign/_tools/browser/selector.mjs` checks the transitions and the app order. `node _redesign/_tools/browser/audio.mjs` checks delayed scores, mute, restart and visibility. Both use the browser installed for `worlds check`. Run `node _redesign/_tools/browser/visible.mjs` for clocks, off-screen strips and idle work, and `node _redesign/_tools/browser/linking.mjs` for graphics startup and sample counts.
 
 ## The way there
 

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The blog, the posts and the 404: a page of dry paving, and the first rain along its top edge. Where the dog has walked with waxed paws the stone stays pale. A touch there adds a drop.
+import { whileVisible } from './visible.js';
 import { rng, mix } from './kit/shape.js';
 
 const strip = document.querySelector('.wet');
@@ -153,7 +154,12 @@ if (strip) {
       for (let i = 0; i < 1 + (fallen / most) * 9; i++) rain();
       show();
     }
-    requestAnimationFrame(frame);
   };
-  if (!calm) requestAnimationFrame(frame);
+  if (!calm)
+    whileVisible(frame, {
+      resume(time) {
+        last = time;
+      },
+      target: front.c,
+    });
 }

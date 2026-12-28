@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One frame after another. First the plate, seen from above; then it tips up, and the walk through it begins.
+import { whenVisible, whileVisible } from '../visible.js';
 import { prepared } from '../linking.js';
 import { mix } from '../kit/shape.js';
 import { after, before } from '../speller.js';
@@ -41,6 +42,7 @@ let coming = null,
   fetchWalk;
 const setOut = () =>
   (coming ??= fetchWalk().then(async (w) => {
+    if (document.hidden) await whenVisible();
     w.open(table.gpu.gl, table.gpu.soft);
     await prepared(table.gpu.gl);
     walk = w;
@@ -185,18 +187,20 @@ const frame = (gap) => {
   both(dt);
 };
 const roll = () => {
-  let seen = true;
-  new IntersectionObserver((e) => (seen = e.at(-1).isIntersecting)).observe(canvas);
   const next = (now) => {
-    requestAnimationFrame(next);
     const gap = Math.max(0, now - last);
-    if (document.hidden || !seen || gap > 1500) last = now;
+    if (gap > 1500) last = now;
     else if (!band || gap >= 30) {
       last = now;
       frame(gap);
     }
   };
-  requestAnimationFrame(next);
+  whileVisible(next, {
+    resume(time) {
+      last = time;
+    },
+    target: canvas,
+  });
 };
 export const begin = async (load) => {
   fetchWalk = load;
@@ -240,7 +244,7 @@ export const begin = async (load) => {
   listen(walking);
   if (!band) {
     if (scroll() > plate.H) setOut();
-    else setTimeout(setOut, 900);
+    else setTimeout(() => whenVisible().then(setOut), 900);
     // the words have their final size once their typeface is there
     document.fonts.ready.then(() => {
       lay();

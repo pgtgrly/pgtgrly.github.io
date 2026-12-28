@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A great window in a dark hall. This file puts the parts together and keeps them going.
+import { whileVisible } from './visible.js';
 import { surface } from './surface.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
@@ -135,10 +136,9 @@ function live() {
   let last = performance.now(),
     slow = 0;
   const frame = (t) => {
-    requestAnimationFrame(frame);
     const passed = Math.max(0, t - last) / 1000;
     last = t;
-    if (document.hidden) return;
+
     // a computer that cannot keep up gets a smaller picture. Before it is drawn: a new size empties the canvas
     if (passed < 1.5) slow = passed > 1 / 34 ? slow + passed : Math.max(0, slow - passed * 0.5);
     if (slow > 1.4 && w.look.scale > 0.42) {
@@ -150,7 +150,11 @@ function live() {
     for (let dt = clamp(passed, 0.001, 0.12); dt > 0; dt -= 0.034) advance(Math.min(dt, 0.034));
     w.draw();
   };
-  requestAnimationFrame(frame);
+  whileVisible(frame, {
+    resume(time) {
+      last = time;
+    },
+  });
 }
 
 async function begin() {

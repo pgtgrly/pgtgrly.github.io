@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The play. A tap moves the lamp; the company does the rest. This file raises the cloth, changes the acts and keeps the pictures coming.
+import { whileVisible } from './visible.js';
 import { clamp, smooth as ease } from './kit/shape.js';
 import { Light } from './light.js';
 import { setRes } from './hide.js';
@@ -263,10 +264,9 @@ function perform() {
   let last = performance.now(),
     late = 0; // how long the pictures have been too slow
   const next = (t) => {
-    requestAnimationFrame(next);
     const took = Math.max(0, t - last) / 1000;
     last = t;
-    if (document.hidden) return;
+
     go(where());
     paint(clamp(took, 0.001, LONGEST));
     // Cut only the next cast during a quiet moment at this act.
@@ -283,7 +283,11 @@ function perform() {
       paint(0); // a new size empties the canvas
     }
   };
-  requestAnimationFrame(next);
+  whileVisible(next, {
+    resume(time) {
+      last = time;
+    },
+  });
 }
 
 async function begin() {

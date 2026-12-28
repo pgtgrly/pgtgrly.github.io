@@ -1,21 +1,20 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the scene asks to be heard. The tune and the noises themselves are in tune.js, and nothing sounds until somebody asks for it.
+import { rhythm } from '../sound/page.js';
 import { Sound } from '../sound/sound.js';
 import { plan } from '../tune.js';
 
 export function sounds() {
   const sound = new Sound(plan);
-  let breath = 0;
+  const puff = () => sound.play('breath');
+  const breath = rhythm(150, puff);
   return {
     sound,
-    hush: () => clearInterval(breath),
+    hush: () => breath(false),
     // breath through a ring, for as long as it lasts
     blow(on) {
-      clearInterval(breath);
-      if (!on) return;
-      const puff = () => sound.play('breath');
-      puff();
-      breath = setInterval(puff, 150);
+      if (on) puff();
+      breath(on && sound.on);
     },
     pop: (size = 0.5) => sound.play('pop', { size, gain: 0.5 + size * 0.5, gap: 0.03 }),
     free: (r) => sound.play('free', { size: r, gap: 0.05 }),

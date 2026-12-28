@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stall. Puts the shots in order, runs the cooking clock from the scroll bar, swings the camera from one shot to the next, and draws.
+import { compileScene } from './linking.js';
+import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { U, Shade } from './wok/light.js';
 import { Strands } from './wok/strands.js';
@@ -225,10 +227,9 @@ function move(dt) {
 
 let last = 0;
 function loop(now) {
-  requestAnimationFrame(loop);
   const dt = Math.min(Math.max(0, now - last) / 1000, 0.05);
   last = now;
-  if (document.hidden || !dt) return;
+  if (!dt) return;
   follow();
   move(dt);
   tick(dt);
@@ -259,7 +260,7 @@ page.start(stall, () => shots[on]?.made);
 size();
 const initial = page.where().k;
 make(initial);
-if (gl.getContext().getExtension('KHR_parallel_shader_compile')) await gl.compileAsync(scene, cam);
+if (gl.getContext().getExtension('KHR_parallel_shader_compile')) await compileScene(gl, scene, cam);
 show(page.where().k);
 follow();
 
@@ -316,7 +317,11 @@ else if (calm.matches || Q.has('still')) {
   tick(1 / 60, 30);
   draw();
   last = performance.now();
-  requestAnimationFrame(loop);
+  whileVisible(loop, {
+    resume(time) {
+      last = time;
+    },
+  });
 }
 document.documentElement.classList.add('lit');
 document.title += ' ready';

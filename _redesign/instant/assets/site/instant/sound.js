@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sound of the second, worked out once, then played back at whatever speed the page is scrolled, in either direction.
+import { output } from '../sound/page.js';
 import { HIT } from './second.js';
 let ctx,
   out,
@@ -70,8 +71,10 @@ const bake = (rate) => {
 export const sound = {
   on: false,
   async start() {
-    ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+    ctx ||= output();
+    this.on = true;
     await ctx.resume();
+    if (!this.on) return;
     if (!fore) {
       out = ctx.createGain();
       out.gain.value = 0.55;
@@ -85,14 +88,13 @@ export const sound = {
       fore = make(d);
       aft = make(d.slice().reverse());
     }
-    this.on = true;
   },
   stop() {
     this.on = false;
     ctx?.suspend();
   },
   whole() {
-    if (!this.on) return;
+    if (!this.on || !fore) return;
     const s = ctx.createBufferSource();
     s.buffer = fore;
     s.connect(out);
@@ -105,7 +107,7 @@ export const sound = {
   },
   rub(t, dt, real) {
     // a short piece of the second from where the page is now
-    if (!this.on || Math.abs(dt) < 2e-5 || ctx.currentTime - last < 0.028) return;
+    if (!this.on || !fore || Math.abs(dt) < 2e-5 || ctx.currentTime - last < 0.028) return;
     last = ctx.currentTime;
     const back = dt < 0,
       s = ctx.createBufferSource(),

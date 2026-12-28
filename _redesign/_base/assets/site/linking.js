@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Send the whole scene to the driver before reading back status, attributes or uniforms.
+import { whenVisible } from './visible.js';
 const batches = new WeakMap();
 
 export function linked(gl, program, inspect) {
@@ -8,25 +9,62 @@ export function linked(gl, program, inspect) {
   batch.push({ program, inspect });
 }
 
+// Several passes may be linking at once. Share one check per display
+// frame and leave a hidden tab alone until it comes back.
+let pendingFrame;
+function nextFrame() {
+  return (pendingFrame ??= new Promise((resolve) =>
+    requestAnimationFrame(() => {
+      pendingFrame = null;
+      resolve();
+    }),
+  ));
+}
+
+async function waitFor(gl, pending, done) {
+  // Some drivers never report completion for a shader that failed to
+  // compile. Leave the usual link checks to report the error in that case.
+  let deadline = performance.now() + 12000;
+  while (pending.size) {
+    const start = performance.now();
+    if (globalThis.document?.hidden) {
+      await whenVisible();
+      deadline += performance.now() - start;
+      continue;
+    }
+    if (gl.isContextLost()) throw new Error('Lost WebGL context while preparing the scene');
+    for (const p of pending) if (done(p)) pending.delete(p);
+    if (!pending.size || performance.now() >= deadline) return;
+    await nextFrame();
+  }
+}
+
 // The caller owns the context, and can use its usual fallback if it is lost.
 export async function prepared(gl, programs) {
   const batch = batches.get(gl) || [];
   batches.delete(gl);
-  const pending = [...new Set([...(programs || []), ...batch.map(({ program }) => program)])];
-  if (!pending.length) return;
+  const pending = new Set([...(programs || []), ...batch.map(({ program }) => program)]);
+  if (!pending.size) return;
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   gl.flush();
-  if (parallel) {
-    // Some drivers never report completion for a shader that failed to
-    // compile. In that case let the ordinary link checks report the error
-    // just as they do in browsers without the extension.
-    const deadline = performance.now() + 12000;
-    const done = (p) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR);
-    while (!pending.every(done)) {
-      if (gl.isContextLost()) throw new Error('Lost WebGL context while preparing the scene');
-      if (performance.now() >= deadline) break;
-      await new Promise(requestAnimationFrame);
-    }
-  }
+  if (parallel) await waitFor(gl, pending, (p) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR));
   for (const { program, inspect } of batch) inspect(program);
+}
+
+// The Three version in the kit checks each call to compileAsync on a
+// separate 10 ms timer. Submit the same materials while the renderer still
+// has the right lighting and render target. Wait for the programs it chose
+// for this pass, even if the next pass will use the same material again.
+export async function compileScene(renderer, scene, camera, lights = null) {
+  const materials = renderer.compile(scene, camera, lights);
+  const gl = renderer.getContext();
+  if (gl.getExtension('KHR_parallel_shader_compile')) {
+    const pending = new Set();
+    for (const material of materials) {
+      const program = renderer.properties.get(material).currentProgram;
+      if (program?.program) pending.add(program);
+    }
+    if (pending.size) await waitFor(gl, pending, (p) => !p.program || p.isReady());
+  }
+  return scene;
 }

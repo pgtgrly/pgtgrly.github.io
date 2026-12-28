@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The animals on this page: each is hired when the visitor comes near its wall, grown by a worker of its own, and put in the light.
+import { compileScene } from './linking.js';
+import { whenIdle } from './visible.js';
 import * as T from './kit/three.min.js';
 import { studio, V3 } from './coat.js';
 import { dial } from './dial.js';
@@ -49,7 +51,7 @@ function arrive(c, body) {
   c.prepared = true;
   if (r.getContext().getExtension('KHR_parallel_shader_compile')) {
     c.prepared = false;
-    r.compileAsync(c.a.group, cam, scene)
+    compileScene(r, c.a.group, cam, scene)
       .catch(() => {})
       .then(() => {
         c.prepared = true;
@@ -97,7 +99,7 @@ export function hire(c) {
 function next() {
   if (pin != null) return;
   const c = acts.find((o) => !o.w && o.top < scrollY + S.H * 2.6 && o.top + o.high > scrollY - S.H);
-  if (c) (window.requestIdleCallback || setTimeout)(() => hire(c), { timeout: 1500 });
+  if (c) whenIdle(() => hire(c), { timeout: 1500 });
 }
 // one frame of one animal. Some have more to do than look and breathe: `step`
 export function move(c, dt) {
