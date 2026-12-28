@@ -1,0 +1,16 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+ <defs>
+   <radialGradient id="peel" cx="37%" cy="27%" r="75%">
+     <stop stop-color="#ffdd69"/><stop offset=".75" stop-color="#ff9b17"/><stop offset="1" stop-color="#eb6414"/>
+   </radialGradient>
+ </defs>
+ <rect x=".4" y=".4" width="47.2" height="47.2" rx="11" fill="#123c2b"/>
+ <path d="M9 13 Q23 6 38 13 Q47 17 45 32 Q42 45 24 46 Q7 45 3 32 Q0 19 9 13Z" fill="url(#peel)"/>
+ <path d="M21 11 Q10 12 7 4 Q16 1 21 11 M23 11 Q30 1 41 3 Q38 10 23 11" fill="#bbdb69"/>
+ <path d="M23 10 L20 3" stroke="#ffe07b" stroke-width="3" stroke-linecap="round"/>
+ <g id="pg" fill="none" stroke="#132f24" stroke-width="4.55">
+   <path d="M10 39 V18 H16 Q22 18 22 24 Q22 30 16 30 H10"/>
+   <path d="M39 23 Q38 18 33 18 Q26 18 26 28 Q26 38 33 38 Q37 38 39 35 V29 H33"/>
+ </g>
+</svg>

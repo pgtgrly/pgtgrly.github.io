@@ -1,0 +1,35 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 160" fill="none" stroke="#ffcc75" stroke-linejoin="round">
+  <defs>
+    <path id="spark" d="M0 -8L2 -2L6 0L2 2L0 8L-2 2L-6 0L-2 -2Z" fill="#fff2bf"/>
+    <path id="ray" d="M0 0L-9 -12L0 -72L8 -12Z" fill="#fff4b8" stroke-width="2.1"/>
+    <g id="needle">
+      <use href="#ray"/>
+      <path d="M0 0L0 -70L8 -12Z" fill="#ca792d"/>
+    </g>
+  </defs>
+  <g stroke-width="1.5">
+    <circle cx="113" cy="80" r="48"/>
+    <circle cx="113" cy="80" r="55" stroke-dasharray="2 4"/>
+    <path d="M40 48L63 101L38 137L23 81L40 48L91 37L74 16" stroke="#70b4bf"/>
+    <path d="M138 45L183 40L202 86L161 103L189 126" stroke="#71a9ad"/>
+  </g>
+  <g transform="translate(113 80) rotate(17)">
+    <path d="M-40 -40L0 -12L40 -40L12 0L40 40L0 12L-40 40L-12 0Z" fill="#7cb8be" stroke-width="2"/>
+    <use href="#needle"/>
+    <use href="#needle" transform="rotate(90)"/>
+    <use href="#needle" transform="rotate(180)"/>
+    <use href="#needle" transform="rotate(270)"/>
+    <circle r="9" fill="#233a50" stroke-width="3"/>
+    <circle r="4" fill="#ca7829"/>
+  </g>
+  <use href="#spark" x="40" y="48"/>
+  <use href="#spark" x="63" y="101"/>
+  <use href="#spark" x="38" y="137"/>
+  <use href="#spark" x="23" y="81"/>
+  <use href="#spark" x="74" y="16"/>
+  <use href="#spark" x="183" y="40"/>
+  <use href="#spark" x="202" y="86"/>
+  <use href="#spark" x="161" y="103"/>
+  <use href="#spark" x="189" y="126"/>
+</svg>

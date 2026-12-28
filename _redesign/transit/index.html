@@ -1,0 +1,95 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#platforms">Skip to the platforms</a>
+{% include exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="entrance stop" data-stop="name">
+  <nav class="signs" aria-label="Site">
+    <span aria-hidden="true" class="roundel"></span>
+    <a href="/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="desk">
+    <p>{{ t.bio }}</p>
+    <p class="live aside"><button type="button" data-tap>Tap the ticket to punch a hole.</button></p>
+  </div>
+</header>
+<main id="platforms">
+  <section class="station map stop" data-stop="talks" aria-labelledby="talks">
+    <div data-view></div>
+    <div class="board">
+      <h2 id="talks"><span class="number" aria-hidden="true">1</span>Talks</h2>
+      <p class="live aside"><button type="button" data-tap>Tap the map to change lines.</button></p>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ol class="line">
+        {% for k in t.talks %}<li data-platform="{{ k.place | escape }}"><a href="{{ k.url }}">{{ k.short }}<span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      </ol>
+      <span class="call" id="call-platform" aria-live="polite" aria-atomic="true"></span>
+    </div>
+  </section>
+
+  <section class="station works stop" data-stop="studio" aria-labelledby="studio">
+    <div data-view></div>
+    <div class="board">
+      <h2 id="studio"><span class="number" aria-hidden="true">2</span>{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+      <p>{{ cast_line }}</p>
+      <div class="cab">
+        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <button class="live" type="button" data-doors>Ring the bell</button>
+      </div>
+      {% if game %}{% include apps-start.html %}
+      {% for game in apps %}{% include app.html %}
+      <div class="app" data-track="{{ game.motion | escape }}">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include apps-end.html %}{% endif %}
+    </div>
+  </section>
+
+  <section class="station gate stop" data-stop="writing" aria-labelledby="writing">
+    <div data-view></div>
+    <div class="board">
+      <h2 id="writing"><span class="number" aria-hidden="true">3</span>Writing</h2>
+      <p class="live aside"><button type="button" data-tap>Tap the turnstile to drop a token.</button></p>
+      <ul class="line">
+        {% for p in site.posts limit: 5 %}<li data-day="{{ p.date | date: '%d %b %Y' }}"><a href="{{ p.url }}">{{ p.title }}<span>{{ p.date | date: "%d %B %Y" }}</span></a></li>{% endfor %}
+      </ul>
+      <a class="all" href="/blog/">{{ t.say.posts }}</a>
+      <span class="call" id="call-day" aria-live="polite" aria-atomic="true"></span>
+    </div>
+  </section>
+</main>
+<footer class="station exit stop" data-stop="end" aria-labelledby="end">
+  <div data-view></div>
+  <div class="board">
+    <h2 id="end"><span class="number" aria-hidden="true">4</span>Find me</h2>
+    <p class="live aside"><button type="button" data-tap>Tap the train to send it across the city.</button></p>
+    <ul class="line">
+      {% for link in t.links %}<li><a href="{{ link.url }}">{{ link.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <div class="connections">
+      {% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
+      <a href="#top">Back to the ticket</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>
