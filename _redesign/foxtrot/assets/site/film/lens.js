@@ -85,7 +85,8 @@ void main() {
 }`;
 
 export class Lens {
-  constructor(gl, noise) {
+  constructor(gl, noise, samples) {
+    this.samples = samples;
     this.gl = gl;
     this.near = new T.Vector2();
     const depth = { depth: box(), near: { value: this.near } };
@@ -113,7 +114,7 @@ export class Lens {
   }
   resize(w, h, unit) {
     for (const t of [this.set, this.half, this.dirt, this.h1, this.h2]) t?.dispose();
-    this.set = target(w, h, { depthBuffer: true, samples: 4 });
+    this.set = target(w, h, { depthBuffer: true, samples: this.samples });
     this.set.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType);
     const a = w >> 1,
       b = h >> 1;

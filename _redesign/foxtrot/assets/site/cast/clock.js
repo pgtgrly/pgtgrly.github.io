@@ -156,7 +156,7 @@ export class Clock extends Body {
     this.hat(pen, W, s, ring);
     this.dial(pen);
     this.word.forEach((c, i) => {
-      if (!c) return;
+      if (c == null) return;
       const [x, y, w] = this.slot(i);
       tile(
         pen,
