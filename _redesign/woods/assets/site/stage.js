@@ -30,6 +30,13 @@ export const phone = Math.min(vw, vh) < 700;
 export const L = makeLight(gl, { big: lowPower ? 768 : weak ? 1024 : phone ? 1536 : 2048 }),
   M = shapes(L),
   V = views(tall);
+// Turn a few extra degrees beside a narrow landscape caption. Keep
+// the puffball, the five tiles and both friends clear of the bark.
+export const shortBank = band == null && vw < 730 && vh < 470 && asp >= 1.26;
+if (shortBank) {
+  V[2].yaw -= 7.5 * RAD;
+  V[2].fov = 36 * RAD;
+}
 if (tall) V[5].fov = 2 * Math.atan(Math.tan(28 * RAD) * Math.min(1, 0.462 / asp));
 if (band != null) {
   const v = V[band];

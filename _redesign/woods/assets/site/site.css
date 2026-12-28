@@ -821,3 +821,15 @@ html:not(.deep) .studio h2 {
   font-size: clamp(1.5rem, 8.8vw, 2.2em);
   text-wrap: balance;
 }
+
+/* The app's larger puffball can be beyond the edge on short screens. */
+@media (max-aspect-ratio: 1) and (max-height: 43rem) {
+  .app .leaflet {
+    display: block;
+    float: right;
+    width: min(21%, 5rem);
+    height: auto;
+    margin: 0.1rem 0 0.3rem 0.55rem;
+    pointer-events: none;
+  }
+}
