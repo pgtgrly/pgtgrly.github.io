@@ -65,6 +65,8 @@ html {
   text-decoration: underline;
 }
 .stop {
+  /* Keep the glow behind the words inside the page during startup. */
+  overflow-x: clip;
   position: relative;
   min-height: 100vh;
   min-height: 100svh;

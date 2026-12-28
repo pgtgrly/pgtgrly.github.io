@@ -1,0 +1,10 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs><radialGradient id="ink" cx=".58" cy=".22" r=".86"><stop stop-color="#135fa1"/><stop offset="1" stop-color="#052556"/></radialGradient></defs>
+  <path fill="url(#ink)" d="M2 0H31L32 1V30L30 32H1L0 31V2Z"/>
+  <path fill="#b1eaed" d="M3 5Q8 1 12 3Q8 8 3 5M12 4Q16 0 21 2Q18 6 12 4M20 4Q26 1 30 5Q25 7 20 4M2 27Q9 25 13 30Q5 31 2 27M12 27Q17 25 23 30Q17 31 12 27M21 27Q28 24 30 27Q28 31 21 27"/>
+  <g id="pg" fill="#fffdeb" fill-rule="evenodd">
+    <path d="M2 7H10C18 7 18 18 10 18H7V23H9V25H2V23H3V9H2ZM7 10V15H10C13 15 13 10 10 10Z"/>
+    <path d="M29 8V13H27C24 6 19 10 20 16C20 21 22 23 26 22V18H23V15H31V18H30V24C22 28 16 24 16 16C16 8 22 5 29 8Z"/>
+  </g>
+</svg>

@@ -1,0 +1,110 @@
+---
+layout: null
+sitemap: false
+look: {"name": "reef", "first_ink": "#fff8cf", "title": "Reef", "says": "Grow a garden of branching coral, open a giant clam and swim beneath a manta ray.", "theme_color": "#032d42", "name_first": true, "og_alt": "Pranav Garg in pink branching coral beneath sunlit blue water, with striped reef fish, sea fans and bright yellow staghorns.", "pair": 112, "type": ["baloo-bhai-2.woff2"], "apps": "through", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/reef/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/reef/lagoon.js">
+<link rel="modulepreload" href="/remix/worlds/reef/tide.js">
+<link rel="modulepreload" href="/remix/worlds/reef/reef-title.js">
+<link rel="modulepreload" href="/remix/worlds/reef/staghorn.js">
+<link rel="modulepreload" href="/remix/worlds/reef/nursery.js">
+<link rel="modulepreload" href="/remix/worlds/reef/fish.js">
+<link rel="modulepreload" href="/remix/worlds/reef/clam.js">
+<link rel="modulepreload" href="/remix/worlds/reef/shell.js">
+<link rel="modulepreload" href="/remix/worlds/reef/nacre.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/reef/divers.js">
+<link rel="modulepreload" href="/remix/worlds/reef/shelf.js">
+<link rel="modulepreload" href="/remix/worlds/reef/eels.js">
+<link rel="modulepreload" href="/remix/worlds/reef/sand.js">
+<link rel="modulepreload" href="/remix/worlds/reef/anemone.js">
+<link rel="modulepreload" href="/remix/worlds/reef/manta.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#shelf">Skip to the words</a>
+{% include remix/exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop lagoon" data-stop="shallow">
+  <nav class="top" aria-label="Site">
+    <a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <div data-view><h1>{{ t.name }}</h1></div>
+  <p class="bio">{{ t.bio }}</p>
+  <p class="aside live"><button type="button" data-tap>Tap to grow a new branch of coral.</button></p>
+</header>
+<main id="shelf">
+  <section class="stop bed" data-stop="clam" aria-labelledby="h-s">
+    <div data-view></div>
+    <div class="copy studio">
+      <h2 id="h-s">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
+      <div class="actions">
+        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <button class="live" data-tap type="button" data-shell>Lift the shell</button>
+      </div>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop bed shoal" data-stop="eels" aria-labelledby="h-t">
+    <div data-view></div>
+    <div class="copy">
+      <p class="aside live"><button type="button" data-tap>Tap to startle the garden eels.</button></p>
+      <h2 id="h-t">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="list">
+        {% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }} <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop bed garden" data-stop="anemone" aria-labelledby="h-w">
+    <div data-view></div>
+    <div class="copy">
+      <p class="aside live"><button type="button" data-tap>Tap to send the fish into hiding.</button></p>
+      <h2 id="h-w">Writing</h2>
+      <ol class="list">
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}
+      </ol>
+      <a href="/remix/blog/">{{ t.say.posts }}</a>
+    </div>
+  </section>
+</main>
+<footer class="stop open" data-stop="blue">
+  <div data-view></div>
+  <div class="copy">
+    <h2>Find me</h2>
+    <ul class="places">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="places">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Back to the shallows</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap to make the manta bank.</button></p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/reef/scene.js"></script>
+</body>
+</html>

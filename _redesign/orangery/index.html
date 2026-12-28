@@ -1,0 +1,97 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#tree">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world light" aria-hidden="true"></canvas>
+<header class="arbour stop" data-stop="name">
+  <nav aria-label="Site" class="ledge">
+    <span aria-hidden="true"></span>
+    <a href="/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="welcome">
+    <p class="leading">{{ t.bio }}</p>
+    <p class="live aside"><button type="button" data-tap>Tap the branches to wake the bees.</button></p>
+  </div>
+</header>
+<main>
+  <section id="tree" class="bay tree stop" data-stop="talks" aria-labelledby="talks">
+    <div class="picture" data-view></div>
+    <div class="label">
+      <h2 id="talks">Talks</h2>
+      <p class="live aside"><button type="button" data-tap>Tap the espalier to trim a shoot.</button></p>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ol class="cuttings">{% for k in t.talks %}
+        <li><a href="{{ k.url }}">{{ k.short }}<span>{{ k.event }}, {{ k.place }}</span></a></li>
+      {% endfor %}</ol>
+    </div>
+  </section>
+
+  <section class="bay nursery stop" data-stop="studio" aria-labelledby="studio">
+    <div class="picture" data-view></div>
+    <div class="label">
+      <div class="potting">
+        <h2 id="studio">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <div class="tools">
+          <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+          <button type="button" data-water class="live">Water the tree</button>
+        </div>
+      </div>
+      {% if game %}{% include apps-start.html %}
+      {% for game in apps %}{% include app.html %}
+      <div class="app" data-petal="{{ game.motion | escape }}">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include apps-end.html %}{% endif %}
+    </div>
+  </section>
+
+  <section class="bay harvest stop" data-stop="writing" aria-labelledby="writing">
+    <div class="picture" data-view></div>
+    <div class="label">
+      <div class="folio">
+        <h2 id="writing">Writing</h2>
+        <a class="more" href="/blog/">{{ t.say.posts }}</a>
+      </div>
+      <p class="live aside"><button type="button" data-tap>Tap an orange to send it rolling.</button></p>
+      <ol class="cuttings">{% for p in site.posts limit: 5 %}
+        <li><a href="{{ p.url }}">{{ p.title }}<span>{{ p.date | date: "%d %B %Y" }}</span></a></li>
+      {% endfor %}</ol>
+    </div>
+  </section>
+</main>
+<footer class="bay rain stop" data-stop="end" aria-labelledby="find">
+  <div class="picture" data-view></div>
+  <div class="label">
+    <h2 id="find">Find me</h2>
+    <p class="live aside"><button type="button" data-tap>Tap to clear the wet glass.</button></p>
+    <ul class="ways">
+      {% for k in t.links %}<li><a href="{{ k.url }}">{{ k.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <div class="ways">
+      {% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
+      <a href="#top">Back to the bees</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>

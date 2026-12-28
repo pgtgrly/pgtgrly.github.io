@@ -19,10 +19,6 @@
   --wall: #161c17;
   --shelf: 3.6rem;
 }
-html {
-  scroll-behavior: smooth;
-  scroll-padding: 2rem 0 6rem;
-}
 .front {
   background: var(--wall);
   color: var(--cream);
@@ -864,5 +860,123 @@ html:not(.js) .hero h1 {
 @media (min-aspect-ratio: 9/10) {
   .lit .front [data-stop='studio'] .label {
     top: calc(30% + 50vh - 0.6rem);
+  }
+}
+/* A focused link cannot sit behind the frame or on the shelf. */
+html {
+  scroll-padding: 4.1rem 0 calc(var(--shelf) + 0.8rem);
+}
+.front .label {
+  overflow-wrap: anywhere;
+  --app-w: 0px;
+}
+.front .label :is(a, button) {
+  max-width: 100%;
+}
+.front .shelf .lamps {
+  min-width: 0;
+}
+.front .shelf .lamps button {
+  min-width: 0;
+}
+.lit .front .hero h1 {
+  overflow: clip;
+}
+/* Centre the long lists where the camera comes to rest. They may
+   lengthen their own room, without spilling into the next painting. */
+.js .front .stop:is([data-stop='writing'], [data-stop='job']) {
+  padding-block: 32vh 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+.js .front .stop:is([data-stop='writing'], [data-stop='job']) .label {
+  position: relative;
+  top: auto;
+  transform: none;
+  /* On a low screen or at a larger type size, let the first line
+     enter below the rail. Extra space belongs to this section. */
+  margin-block-start: max(0px, var(--full, 0px) + 8.5rem - 100svh);
+}
+.js .front .stop.right:is([data-stop='writing'], [data-stop='job']) .label {
+  justify-self: end;
+}
+@media (max-width: 48rem) {
+  .front .shelf .top {
+    padding-inline: clamp(0.4rem, 3vw, 1.2rem);
+    gap: clamp(0.6rem, 3.6vw, 1rem);
+  }
+  .front .shelf .lamps {
+    gap: 0;
+    margin: 0;
+    padding-inline: 0.35rem;
+    justify-content: space-evenly;
+  }
+  .front .shelf .lamps button {
+    font-size: 0.92rem;
+    line-height: 1;
+    padding: 0.15rem 0.24rem;
+    gap: 0.28rem;
+    justify-content: center;
+  }
+  .front .shelf .lamps button::before {
+    flex: none;
+  }
+}
+@media (max-width: 23rem) {
+  .front .shelf .lamps button {
+    flex-direction: column;
+    font-size: 0.88rem;
+    padding-inline: 0.08rem;
+  }
+  .front .shelf .lamps button::before {
+    width: 0.56rem;
+    height: 0.56rem;
+  }
+}
+@media (max-height: 32rem) and (min-aspect-ratio: 9/10) {
+  .front .shelf {
+    --shelf: 3.05rem;
+  }
+  .front .label {
+    width: min(53vw, 26rem);
+    padding-inline: 0.85rem;
+  }
+  .front [data-stop='studio'] .label :is(h2, h3, p, .note) {
+    font-size: 1rem;
+    line-height: 1.16;
+    margin: 0;
+  }
+  .front [data-stop='studio'] .label :is(h3, .studio) {
+    font-size: 1.18rem;
+  }
+  .front [data-stop='studio'] .label .lede {
+    font-size: 1.08rem;
+  }
+  .lit .front [data-stop='studio'] .label {
+    top: calc(30% + 50vh - 0.35rem);
+  }
+  .front [data-stop='studio'] .apps-nav {
+    margin-block-start: 0;
+    gap: 0;
+    justify-content: space-between;
+    --app-size: 44px;
+  }
+  .front .shelf .top {
+    font-size: 1rem;
+  }
+  .front .list {
+    margin: 0;
+  }
+  .front .list a {
+    font-size: 1.03rem;
+    line-height: 1.2;
+  }
+  .front .list span {
+    font-size: 1rem;
+    line-height: 1.14;
+  }
+  .front .list li + li {
+    margin-top: 0.2rem;
   }
 }

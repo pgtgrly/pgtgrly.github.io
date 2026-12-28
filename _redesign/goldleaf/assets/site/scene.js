@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A painted page of a very old book: what the visitor does to it, and the clock.
+import { bookmark } from './reader.js';
 import { state } from './state.js';
-import { $, root, Q, pin, calm, stops, LAST, restoreReading } from './goldleaf.js';
+import { $, root, Q, pin, calm, stops, LAST } from './goldleaf.js';
 import { gl, S, stage, snd } from './desk.js';
 import { book, bombB, hand } from './sheet.js';
 import { apps } from './apps.js';
@@ -10,6 +11,11 @@ import { light } from './bomb.js';
 import { draw } from './draw.js';
 import { prepared } from './linking.js';
 import { size, far, step } from './step.js';
+
+// Let the page keep its place in the book while the inks are being made.
+await prepared(gl);
+const restoreReading = bookmark();
+root.classList.add('deep');
 
 // ---- your side of it
 const go = (j, quick) =>
@@ -79,8 +85,6 @@ if (LAST > 0) {
     setTimeout(() => go(at, true), 0);
   }
 }
-// keys reach what is hidden, so nothing is ever only for a mouse
-await prepared(gl);
 if (!size())
   await new Promise((r) => {
     const t = setInterval(() => {

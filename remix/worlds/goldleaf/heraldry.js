@@ -2,6 +2,7 @@
 
 
 import{apps}from'/remix/parts/apps.js';
+import{outline}from'/remix/parts/marks.js';
 import{spelling}from'/remix/parts/words.js';
 import{Sheet,TAU}from'./pen.js';
 import{state}from'./state.js';
@@ -56,7 +57,7 @@ s.dot(0,0,2.1,'red');
 }
 }
 
-const shield=app.mark||'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z';
+const shield=outline(app);
 s.at(52,52,1.52,0,()=>{
 s.line(shield,'ink',6);
 s.line(shield,'white',2.5);

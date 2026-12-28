@@ -1,0 +1,97 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a href="#telescope" class="skip">Skip to the words</a>
+{% include exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="sun stop" data-stop="name">
+  <nav class="arm" aria-label="Site">
+    <a href="/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="dial">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap the sun for an eclipse.</button></p>
+  </div>
+</header>
+<main id="telescope">
+  <section class="stop earth" data-stop="talks" aria-labelledby="talks">
+    <div class="machine" data-view></div>
+    <div class="script">
+      <h2 id="talks">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <p class="aside live"><button type="button" data-tap>Tap the globe to turn it.</button></p>
+      <ol class="lines">
+        {% for k in t.talks %}
+        <li><a href="{{ k.url }}"><b>{{ k.short }}</b><span>{{ k.event }}, {{ k.place }}</span></a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+  <section class="stop works" data-stop="studio" aria-labelledby="workshop">
+    <div class="machine" data-view></div>
+    <div class="script">
+      <div class="maker">
+        <h2 id="workshop">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} <span class="crew">{{ cast_line }}</span></p>
+        <div class="spring">
+          <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+          <button class="live" type="button" data-wind>Wind the key</button>
+        </div>
+      </div>
+      {% if game %}{% include apps-start.html %}
+      {% for game in apps %}{% include app.html %}
+      <div class="app" data-metal="{{ game.motion }}">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop atlas" data-stop="writing" aria-labelledby="writing">
+    <div class="machine" data-view></div>
+    <div class="script">
+      <h2 id="writing">Writing</h2>
+      <div class="further">
+        <a class="more" href="/blog/">{{ t.say.posts }}</a>
+        <p class="aside live"><button type="button" data-tap>Tap the stars to trace a constellation.</button></p>
+      </div>
+      <ol class="lines">
+        {% for q in site.posts limit: 5 %}
+        <li><a href="{{ q.url }}"><b>{{ q.title }}</b><span>{{ q.date | date: "%d %B %Y" }}</span></a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="stop heavens" data-stop="end" aria-labelledby="find">
+  <div class="machine" data-view></div>
+  <div class="script">
+    <p class="aside live"><button type="button" data-tap>Tap the shutters to see the night sky.</button></p>
+    <h2 id="find">Find me</h2>
+    <ul class="corona">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <div class="corona">
+      {% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}
+      <a href="#top">Back to the sun</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>

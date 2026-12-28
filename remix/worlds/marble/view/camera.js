@@ -5,7 +5,7 @@ import{V}from'/remix/parts/kit/geo.js';
 
 const O={},
 X=V();
-const PAGE=0.14;
+export const PAGE=0.14;
 
 const tallFov=(f,u)=>
 Math.min(
@@ -36,9 +36,20 @@ half=Math.max(M.W/2+(tall?2:2.6),((M.H*2+6)/2)*(tall?0:a)*1.02);
 }else{
 c=[0,M.C[k][1]+(tall?-5.4:k===4?0.6:0)];
 half=tall?7.9:Math.max(14.4,8.7*a);
+
+
+if(!tall&&k===2){
+
+
+const rise=M.loop.y+3.9-(M.tiles.y-1.3);
+half=Math.max(half,w.W<615?15.7:14.4,(w.W*rise)/(2*Math.max(165,w.H-121)));
+c[0]=M.tiles.x-half*(w.W<615?0.54:0.49);
+c[1]=Math.max(c[1],M.loop.y+3.9+((58-w.H/2)*2*half)/w.W);
+}
 if(tall&&k===2){
 
 
+c[0]=M.tiles.x;
 const room=w.H-(w.studioHeight||0)-147;
 const pixels=clamp(room/16.9,w.W/35,w.W/15.8);
 half=w.W/(2*pixels);
@@ -65,7 +76,11 @@ far=Math.min(f,1-f);
 const more=w.over?.[i]??0,
 hold=more?0.1+PAGE:tall&&i===2?0.23:0.1;
 const arrive=tall&&i===1?0.2:0.1;
-a.y-=(w.lower?.[i]??0)+more*clamp(f/PAGE);
+
+
+const lift=i===2&&!tall;
+w.lift=lift?more*clamp(f/PAGE):0;
+a.y-=(w.lower?.[i]??0)+(lift?0:more*clamp(f/PAGE));
 b.y-=w.lower?.[i+1]??0;
 b.y-=u>5?(w.over?.[5]??0)*clamp((u-5)/PAGE):0;
 const ride=

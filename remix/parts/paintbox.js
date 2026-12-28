@@ -48,13 +48,30 @@ c.strokeStyle=edge;
 c.stroke();
 }
 }
+
+
+
+
+const paths=new Map();
+const OUTLINES=96;
+function outline(shape){
+if(typeof shape!=='string')return shape;
+if(shape.length>256)return new Path2D(shape);
+let path=paths.get(shape);
+if(!path){
+path=new Path2D(shape);
+if(paths.size>=OUTLINES)paths.delete(paths.keys().next().value);
+paths.set(shape,path);
+}
+return path;
+}
 export function line(c,shape,ink,w=1){
 c.strokeStyle=ink;
 c.lineWidth=w;
-c.stroke(typeof shape==='string'?new Path2D(shape):shape);
+c.stroke(outline(shape));
 }
 export function brush(c,shape,ink,edge,thick=1){
-const path=typeof shape==='string'?new Path2D(shape):shape;
+const path=outline(shape);
 c.fillStyle=ink;
 c.fill(path);
 if(edge)line(c,path,edge,thick);
@@ -74,6 +91,12 @@ yy=y+h*r(),
 q=r()*radius;
 c.moveTo(xx,yy);
 c.arc(xx,yy,q,0,TAU);
+
+
+if((i&127)===127){
+c.fill();
+c.beginPath();
+}
 }
 c.fill();
 }

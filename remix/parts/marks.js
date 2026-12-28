@@ -27,7 +27,34 @@ points+=used;
 kept.set(key,{value,used});
 return value;
 }
-const outline=(app)=>app?.mark||FALLBACK;
+
+
+
+function seal(key){
+let seed=23;
+for(const c of key)seed=(Math.imul(seed,31)+c.codePointAt(0))>>>0;
+const lobes=4+(seed%7);
+const step=(2*Math.PI)/lobes;
+const offset=((seed>>5)%173)*(step/173);
+const waist=19+((seed>>>12)%12);
+const point=(i,r)=>{
+const a=offset-step*i;
+return Math.round(50+r*Math.cos(a))+' '+Math.round(50+r*Math.sin(a));
+};
+let path='M'+point(0,waist);
+for(let i=0;i<lobes;i++){
+const peak=39+((seed>>>((i*3)%29))&7);
+const reach=2*peak-waist*Math.cos(step/2);
+path+='Q'+point(i+0.5,reach)+' '+point(i+1,waist);
+}
+return path+'Z';
+}
+
+export function outline(app){
+if(app?.mark)return app.mark;
+const key=app?.slug||app?.name;
+return key?keep('seal '+key,()=>seal(key)):FALLBACK;
+}
 
 export const draw=(ctx,app,x,y,size)=>{
 const path=keep(`path ${outline(app)}`,()=>new Path2D(outline(app)));
@@ -38,6 +65,90 @@ ctx.fill(path,'evenodd');
 ctx.restore();
 };
 
+
+
+
+
+function trace(d,n){
+if(!/^M[\d.\s,MLHVQAZ-]+$/.test(d))return;
+const points=[];
+let x,
+y,
+length=0;
+const to=(a,b)=>{
+const span=Math.hypot(a-x,b-y);
+if(span){
+length+=span;
+points.push([a,b,length]);
+}
+x=a;
+y=b;
+};
+for(const part of d.match(/[MLHVQAZ][^MLHVQAZ]*/g)){
+const op=part[0];
+const args=part.slice(1).trim();
+const data=args?args.split(/[\s,]+/).map(Number):[];
+if(
+data.some((a)=>!Number.isFinite(a))||
+data.length!=={M:2,L:2,H:1,V:1,Q:4,A:7,Z:0}[op]
+)
+return;
+const[a,b,c,e]=data;
+if(op==='M'){
+x=a;
+y=b;
+points.push([x,y,0]);
+}else if(op==='L')to(a,b);
+else if(op==='H')to(a,y);
+else if(op==='V')to(x,a);
+else if(op==='Z')to(points[0][0],points[0][1]);
+else if(op==='Q'){
+const u=x,
+v=y;
+
+const steps=Math.ceil(Math.sqrt(64*Math.hypot(u-2*a+c,v-2*b+e)));
+if(steps>256)return;
+for(let j=1;j<steps;j++){
+const t=j/steps,
+r=1-t;
+to(r*r*u+2*t*r*a+t*t*c,r*r*v+2*t*r*b+t*t*e);
+}
+to(c,e);
+}else{
+
+const[,,,large,sweep,u,v]=data;
+const dx=u-x,
+dy=v-y,
+chord=Math.hypot(dx,dy);
+if(a!==b||a<=0||!chord||a>200||![0,1].includes(large)||![0,1].includes(sweep))
+return;
+const r=Math.max(a,chord/2);
+const k=((large===sweep?-1:1)*Math.sqrt(Math.max(0,r*r-(chord*chord)/4)))/chord;
+const cx=(u+x)/2-k*dy,
+cy=(v+y)/2+k*dx;
+const start=Math.atan2(y-cy,x-cx);
+const small=2*Math.asin(chord/(2*r));
+const angle=(large?2*Math.PI-small:small)*(sweep?1:-1);
+const steps=Math.ceil(Math.abs(angle)*Math.sqrt(32*r));
+for(let j=1;j<steps;j++){
+const t=start+(angle*j)/steps;
+to(cx+r*Math.cos(t),cy+r*Math.sin(t));
+}
+to(u,v);
+}
+}
+if(!length||!Number.isFinite(length))return;
+let j=1;
+return Array.from({length:n},(_,i)=>{
+const along=(length*i)/n;
+while(points[j][2]<along)j++;
+const[u,v,lo]=points[j-1],
+[a,b,hi]=points[j];
+const t=(along-lo)/(hi-lo);
+return[(u+(a-u)*t-50)/100,(50-v-(b-v)*t)/100];
+});
+}
+
 export const loops=(app,step=2)=>
 keep(`loops ${step} ${outline(app)}`,()=>
 outline(app)
@@ -47,10 +158,13 @@ const path=document.createElementNS('http://www.w3.org/2000/svg','path');
 path.setAttribute('d',d);
 const long=path.getTotalLength();
 const n=Math.max(3,Math.round(long/step));
-return Array.from({length:n},(_,i)=>{
+return(
+trace(d,n)??
+Array.from({length:n},(_,i)=>{
 const p=path.getPointAtLength((i/n)*long);
 return[(p.x-50)/100,(50-p.y)/100];
-});
+})
+);
 }),
 );
 

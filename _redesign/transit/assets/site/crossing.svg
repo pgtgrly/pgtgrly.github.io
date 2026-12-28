@@ -1,0 +1,47 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 170" fill="#141932">
+  <defs>
+    <g id="station">
+      <circle r="10"/><circle r="5.8" fill="#fff1d0"/>
+    </g>
+    <g id="window">
+      <rect height="28" width="29" rx="3" fill="#151932"/>
+      <path fill="#fff1d0" d="M3 7h23v15H3Z"/>
+      <path fill="#efad3e" d="M3 18h9l1-7h5v7h8v4H3Z"/>
+    </g>
+    <g id="door">
+      <rect x="0" y="-5" width="34" height="53" rx="3" fill="#ebc37e" stroke="#131932" stroke-width="2"/>
+      <path d="M3 2h11v24H3Zm17 0h11v24H20Zm-4-6h2v51h-2Z"/>
+      <path fill="#fff1d0" d="M5 6h7v18H5Zm17 0h7v18h-7Z"/>
+    </g>
+    <g id="wheel">
+      <circle r="8.4"/><circle r="4" fill="#555965"/><circle r="2" fill="#f5dbc2"/>
+    </g>
+  </defs>
+  <g fill="none" stroke-width="9">
+    <path stroke="#007553" d="M24 16h129l50 50h136l62-47h61"/>
+    <path stroke="#004497" d="m22 154 57-55h99l61-62h161l54 55"/>
+  </g>
+  <use href="#station" x="82" y="16"/><use href="#station" x="429" y="19"/><use href="#station" x="251" y="37"/>
+  <use href="#station" x="18" y="155"/><use href="#station" x="455" y="94"/>
+  <path d="M51 135h411v6H51Z"/>
+  <path fill="#cc103e" d="M64 145h394v4H64Z"/>
+  <g transform="translate(100 109)">
+    <path stroke="#151932" stroke-width="4" fill="none" d="m40-49 39-24-30-8m-21 0h46"/>
+    <rect x="50" y="-65" width="65" height="12"/>
+    <rect x="132" y="-64" width="89" height="12"/>
+    <path d="M-30-35q0-21 21-21h281q31 0 47 33l10 23v16H-30Z"/>
+    <path d="M-26-35q0-17 17-17h279q30 0 45 30l10 21v13H-26Z" fill="#fff8e5"/>
+    <path d="M-26-38h320l6 5H-26Zm0 29h318l32 9v12H-26Z" fill="#cb123e"/>
+    <path d="M-26 4h351v3H-26Z" fill="#fff8e5"/>
+    <use href="#door" x="-15" y="-35"/>
+    <use href="#window" x="31" y="-35"/><use href="#window" x="68" y="-35"/><use href="#door" x="110" y="-35"/>
+    <use href="#window" x="157" y="-35"/><use href="#window" x="194" y="-35"/><use href="#door" x="234" y="-35"/>
+    <path d="M282-35h25l18 30-35-7Z"/>
+    <path fill="#f7ab3b" d="M288-31h17l9 19-20-4Z"/>
+    <circle cx="313" cy="-1" r="4.1" fill="#fff8e5"/>
+    <use href="#wheel" x="0" y="18"/><use href="#wheel" x="22" y="18"/><use href="#wheel" x="242" y="18"/><use href="#wheel" x="264" y="18"/>
+  </g>
+  <path d="M27 77h36v4H27ZM9 90h54v4H9ZM40 103h23v4H40Z" fill="#cb123e"/>
+  <rect x="430" y="105" width="19" height="10" rx="5" fill="#efa133"/>
+</svg>

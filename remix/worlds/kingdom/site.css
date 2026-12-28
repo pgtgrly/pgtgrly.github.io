@@ -65,6 +65,8 @@ cursor: pointer;
 text-decoration: underline;
 }
 .stop {
+
+overflow-x: clip;
 position: relative;
 min-height: 100vh;
 min-height: 100svh;

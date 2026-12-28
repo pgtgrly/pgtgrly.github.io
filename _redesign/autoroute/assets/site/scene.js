@@ -10,6 +10,7 @@ import { W, B, S, E, ptr, sway, lv, spots, B0, rest, size, span, wantU, onCanvas
 import { snip, say, overload, reads, label, modules } from './modules.js';
 import { bang } from './bang.js';
 import { go, listen } from './hands.js';
+import { bookmark } from './reader.js';
 import { apps } from './apps.js';
 import { tune } from './signal.js';
 import { after } from './speller.js';
@@ -46,6 +47,7 @@ $$('a[href^="#"]').forEach((a) =>
   }),
 );
 D.addEventListener('focusin', (e) => {
+  if (!ready) return;
   const i = stops.findIndex((c) => c.contains(e.target));
   if (i >= 0 && Math.abs(wantU() - i) > 0.1 && pin == null)
     scrollTo({ top: i * span(), behavior: 'instant' });
@@ -166,7 +168,9 @@ addEventListener('scroll', wake, { passive: true });
 D.addEventListener('click', wake);
 D.addEventListener('focusout', wake);
 addEventListener('resize', () => {
-  if (size()) {
+  const at = state.u;
+  if (ready && size()) {
+    if (pin == null && at > 0) scrollTo({ top: at * span(), behavior: 'instant' });
     step(0);
     draw();
   }
@@ -216,8 +220,6 @@ window.photograph = (v, warm = 20) => {
   return [S.tris, S.calls];
 };
 onCanvas(listen);
-size();
-if (pin == null) state.u = state.still ? Math.round(wantU()) : wantU();
 apps.onFrame(() => {
   if (!S) return;
   state.whole = false;
@@ -238,9 +240,19 @@ apps.onFrame(() => {
   state.dirty = true;
   wake();
 });
+// Layout the copper once to make the board, then leave the loose
+// pages readable until the browser finishes compiling the shaders.
+root.classList.add('js');
+size();
 if (S.look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+  root.classList.remove('js');
   await Promise.all([S.sCu, S.sSk, S.scene].map((scene) => warm(S.look.r, scene, S.cam)));
-}
+} else root.classList.remove('js');
+const restore = bookmark();
+root.classList.add('js');
+size();
+restore((i) => scrollTo({ top: i * span(), behavior: 'instant' }));
+if (pin == null) state.u = state.still ? Math.round(wantU()) : wantU();
 for (let i = 0; i < 40; i++) E.step(0.03);
 for (let i = 0; i < 6; i++) lv[i] = smooth(1.2, 7.4, E.v[i]);
 for (let i = 0; i < 3; i++) step(state.still ? 0.05 : 0.016);

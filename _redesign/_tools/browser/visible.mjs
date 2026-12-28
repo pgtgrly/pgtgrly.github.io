@@ -3,7 +3,7 @@
 // advance by hand makes a minute in another tab just one test step.
 import { strict as assert } from 'node:assert';
 import { getEventListeners } from 'node:events';
-import { whenIdle, whenVisible, whileVisible } from '../../_base/assets/site/visible.js';
+import { frameBudget, whenIdle, whenVisible, whileVisible } from '../../_base/assets/site/visible.js';
 
 const page = new EventTarget();
 function show(visible) {
@@ -147,8 +147,9 @@ try {
   window.requestIdleCallback = function (ready, options) {
     assert.equal(this, window);
     assert.equal(options.timeout, 700);
-    schedule(ready);
+    return schedule(ready);
   };
+  window.cancelIdleCallback = (id) => jobs.delete(id);
   show(false);
   whenIdle(() => done.push('idle'), { timeout: 700 });
   assert.equal(jobs.size, 0);
@@ -158,7 +159,96 @@ try {
   assert.deepEqual(done, ['timer', 'idle']);
   assert.equal(listeners(), 0);
   assert.equal(jobs.size, 0);
-  console.log('Passed tab, strip, timer, clock, cancellation and cleanup checks.');
+  // A lost scene can cancel a queued upgrade even while the tab is away.
+  const pending = new AbortController();
+  whenIdle(assert.fail, { timeout: 700, signal: pending.signal });
+  assert.equal(jobs.size, 1);
+  pending.abort();
+  assert.equal(jobs.size, 0);
+  const away = new AbortController();
+  show(false);
+  whenIdle(assert.fail, { signal: away.signal });
+  assert.equal(listeners(), 1);
+  away.abort();
+  assert.equal(listeners(), 0);
+  show(true);
+  delete window.requestIdleCallback;
+  const fallback = new AbortController();
+  whenIdle(assert.fail, { signal: fallback.signal });
+  fallback.abort();
+  assert.equal(jobs.size, 0);
+  const finished = new AbortController();
+  whenIdle(() => done.push('complete'), { signal: finished.signal });
+  advance(87000, 60);
+  assert.equal(getEventListeners(finished.signal, 'abort').length, 0);
+  assert.equal(done.at(-1), 'complete');
+
+  // A low-power page still gets the next refresh on every input. A second
+  // layer shares the listeners and can consume the same input independently.
+  assert.equal(frameBudget(), undefined);
+  page.documentElement = { hasAttribute: (name) => name === 'data-low-power' };
+  const events = ['scroll', 'pointerdown', 'pointerup', 'click', 'keydown', 'focusin', 'app-shown'];
+  const watching = (n) => {
+    for (const name of events) assert.equal(getEventListeners(page, name).length, n);
+  };
+  for (const hz of [60, 90, 120, 144]) {
+    const cost = frameBudget();
+    let last,
+      frames = 0;
+    for (let i = 0; i < hz; i++) {
+      const now = (i * 1000) / hz;
+      if (!cost.due(now, last)) continue;
+      last = now;
+      frames++;
+    }
+    assert.ok(frames >= 29 && frames <= 30);
+    cost.release();
+    watching(0);
+  }
+  const idle = [];
+  const close = whileVisible((time) => idle.push(time));
+  advance(90000);
+  advance(90016);
+  advance(90033);
+  advance(90049);
+  assert.deepEqual(idle, [90000, 90033]);
+  const other = frameBudget();
+  assert.equal(other.due(90033), true);
+  assert.equal(other.due(90047, 90033), false);
+  watching(1);
+  let now = 90049;
+  for (const name of events) {
+    page.dispatchEvent(new Event(name));
+    advance(++now);
+    assert.equal(idle.at(-1), now);
+    assert.equal(other.due(now, now - 1), true);
+    assert.equal(other.due(now + 1, now), false);
+  }
+  advance(now + 1);
+  assert.equal(idle.at(-1), now);
+  show(false);
+  assert.equal(jobs.size, 0);
+  show(true);
+  advance(now + 2);
+  assert.equal(idle.at(-1), now + 2);
+  advance(5);
+  assert.equal(idle.at(-1), 5);
+  close();
+  close();
+  watching(1);
+  other.release();
+  other.release();
+  watching(0);
+  const fire = new AbortController();
+  whileVisible(() => {}, { signal: fire.signal });
+  fire.abort();
+  watching(0);
+  whileVisible(() => false, { interval: 16 });
+  watching(0);
+  advance(93000, 16);
+  assert.equal(jobs.size, 0);
+  assert.equal(listeners(), 0);
+  console.log('Passed tab, strip, timer, clock, input, idle-rate, cancellation and cleanup checks.');
 } finally {
   for (const key of Object.keys(replacements)) {
     if (original[key]) Object.defineProperty(globalThis, key, original[key]);

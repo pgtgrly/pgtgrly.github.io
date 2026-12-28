@@ -1,0 +1,31 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 192" fill="none" stroke="#7d331f" stroke-linejoin="round" stroke-width="2">
+  <defs>
+    <path id="wave" d="M5 85c17 4 33-9 50-9s32 11 51 11 36-11 55-11 31 9 51 9" stroke-width="3.25"/>
+    <pattern id="shading" patternUnits="userSpaceOnUse" width="4" height="6" patternTransform="rotate(16)">
+      <path d="M0 0v6" stroke-width="2.25"/>
+    </pattern>
+    <path id="rivet" d="m0-5 1.5 3.5L5 0 1.5 1.5 0 5l-1.5-3.5L-5 0l3.5-1.5Z" fill="#7d331f" stroke="none"/>
+  </defs>
+  <g transform="translate(246 96) rotate(-13)">
+    <circle r="87" stroke-width="4"/>
+    <circle r="81"/>
+    <circle r="65"/>
+    <circle r="61" stroke-dasharray="1 2"/>
+    <circle r="73" stroke-width="7" stroke-dasharray="1 4.1"/>
+    <g transform="translate(0 -44)">
+      <use href="#rivet"/><use href="#rivet" x="18" y="4"/><use href="#rivet" x="-18" y="4"/>
+    </g>
+    <path d="M-39 34q14-11 25-8 16-15 29-5 18-3 26 10m-65 9q9-8 18-5c7-9 20-9 29-2m-30 9h18"/>
+    <g transform="rotate(6)">
+      <path d="m-42-13-14-14-27 2 14 14-14 12 25 3 19-10" fill="#fff1cc"/>
+      <path d="M-49-12c18-21 59-22 79-15 13 4 20 12 20 18 0 16-48 37-99-3Z" fill="#fff1cc" stroke-width="3"/>
+      <path d="M-47-11C-16-5 29 7 50-9c-2 18-52 36-97-2Z" fill="url(#shading)" stroke-width="1.25"/>
+      <path d="M-69-11 49-9m-94-3c25-10 72-18 94 2M-45-13C-8-1 35 2 49-9m-96-3L-76-22m26 11-24 8M-16 6l3 9 23 1 7-6m-36 9h36M-55-20v23" stroke-width="1.6"/>
+      <path d="M-11-28q-12 17 2 36m19-38C-1-19 0 3 9 10" stroke-width="5.5"/>
+    </g>
+  </g>
+  <g transform="translate(2 -14) rotate(4 90 94)" stroke="#233349" opacity=".95">
+    <use href="#wave" y="3"/><use href="#wave" y="16"/><use href="#wave" y="29"/><use href="#wave" y="42"/><use href="#wave" y="55"/>
+  </g>
+</svg>

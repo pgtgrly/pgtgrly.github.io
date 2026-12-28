@@ -1,0 +1,115 @@
+---
+layout: null
+sitemap: false
+look: {"name": "dirigible", "first_ink": "#1f3042", "title": "The airship", "says": "Ride out of a cloud port, work the cargo winch and send the post up to the stars.", "theme_color": "#fbe5b7", "name_first": true, "og_alt": "A striped red and gold airship bearing Pranav Garg’s name lifts away from a busy port in the clouds.", "pair": 104, "type": ["rye-400.woff2", "lora.woff2"], "apps": "lift", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/dirigible/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/lines.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/foundry.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/sky.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/clouds.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/port.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/vessel.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/hull.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/cargo.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/crew.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/freight.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/fittings.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/wheelhouse.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/post.js">
+<link rel="modulepreload" href="/remix/worlds/dirigible/beacon.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+{% include remix/exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop dock" data-stop="name">
+  <nav class="top" aria-label="Site">
+    <a href="/remix/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="boarding">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap the hull to speed up.</button></p>
+  </div>
+</header>
+<main id="more">
+  <section class="stop wheelhouse" data-stop="talks" aria-labelledby="h-t">
+    <div class="bay" data-view></div>
+    <div class="manifest">
+      <h2 id="h-t">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <p class="aside live"><button type="button" data-tap>Tap the horn to send a signal.</button></p>
+      <ul class="calls">
+        {% for k in talks %}<li><a href="{{ k.link }}"><strong>{{ k.short }}</strong><span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop cargo" data-stop="studio" aria-labelledby="h-s">
+    <div class="bay" data-view></div>
+    <div class="manifest">
+      <h2 id="h-s">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} <span class="cast">{{ cast_line }}</span></p>
+      <div class="handle">
+        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <button class="live" type="button" data-haul>Work the winch</button>
+      </div>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app" data-coat="{{ game.motion }}">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop post" data-stop="writing" aria-labelledby="h-w">
+    <div class="bay" data-view></div>
+    <div class="manifest">
+      <h2 id="h-w">Writing</h2>
+      <p class="aside live"><button type="button" data-tap>Tap the chute to send the mail.</button></p>
+      <ol class="letters">
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><strong>{{ q.title }}</strong><span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+      </ol>
+      <a href="/remix/blog/">{{ t.say.posts }}</a>
+    </div>
+  </section>
+</main>
+<footer class="stop lantern" data-stop="end">
+  <div class="bay" data-view></div>
+  <div class="manifest">
+    <h2>Find me</h2>
+    <ul class="ports">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="ports">
+      {% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}
+      <a href="#top">Back to the port</a>
+    </p>
+    <p class="aside live"><button type="button" data-tap>Tap the beacon for a reply.</button></p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/dirigible/scene.js"></script>
+</body>
+</html>

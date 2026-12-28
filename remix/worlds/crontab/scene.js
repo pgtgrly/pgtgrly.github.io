@@ -14,6 +14,7 @@ import{tell}from'./clock/time.js';
 import{stand}from'./clock/tour.js';
 import{sizes}from'./clock/words.js';
 import{apps}from'/remix/parts/apps.js';
+import{outline}from'/remix/parts/marks.js';
 import{cam,look,scene,soft}from'./clock/workshop.js';
 
 weld();
@@ -62,7 +63,7 @@ const stamp=document.querySelector('.pocket path');
 if(stamp){
 function enamel({app}){
 
-stamp.setAttribute('d',app?.mark||'M17 31L22 24 50 44 79 19 84 24 57 49 61 54 55 61 49 55Z');
+stamp.setAttribute('d',app?outline(app):'M17 31L22 24 50 44 79 19 84 24 57 49 61 54 55 61 49 55Z');
 }
 enamel(apps);
 apps.on(enamel);

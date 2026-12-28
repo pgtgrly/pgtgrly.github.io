@@ -4,12 +4,12 @@ import { state } from './state.js';
 import { clamp, smooth } from './kit/shape.js';
 import { place } from './pics.js';
 import { lay } from './life.js';
-import { root, held, look } from './main.js';
+import { root, held, look, pin } from './main.js';
 import { cam, P, motes, stops, ans } from './room.js';
 import { poses, plot, pose } from './stand.js';
 
 /* ---------- sizes ---------- */
-export function size() {
+export function size(letters = true) {
   const w = root.clientWidth,
     h = window.innerHeight;
   if (!w || !h) return false;
@@ -21,8 +21,10 @@ export function size() {
   motes.u.uPx.value = look.H;
   cam.aspect = w / h;
   plot();
-  for (const s of [...stops, ans]) if (s.box) measure(s);
-  places();
+  if (letters) {
+    for (const s of [...stops, ans]) if (s.box) measure(s);
+    places();
+  }
   state.dirty = true;
   return true;
 }
@@ -59,12 +61,15 @@ export function measure(s) {
   s.h = Math.round(h);
   el.style.width = s.w + 'px';
   el.style.height = s.h + 'px';
+  // Once the type falls below our reading size this shelf comes
+  // forward anyway. Stop measuring there.
+  const min = s.i === 1 && !state.tall ? 17 : 15;
   let f = Math.min(state.tall ? 19 : 34, s.w / (state.tall ? 15 : s.i === 6 ? 30 : 15));
   el.style.fontSize = f + 'px';
-  for (let i = 0; i < 30 && (el.scrollHeight > s.h + 1 || el.scrollWidth > s.w + 1); i++)
+  while (f >= min && (el.scrollHeight > s.h + 1 || el.scrollWidth > s.w + 1))
     el.style.fontSize = (f *= 0.96) + 'px';
   s.f = f;
-  if (f < (s.i === 1 && !state.tall ? 17 : 15)) flat(s);
+  if (f < min) flat(s);
 }
 // words that would get too small to read on their shelf come forward and stand flat
 function flat(s) {
@@ -87,8 +92,26 @@ function flat(s) {
     el.style.fontSize = (f = Math.max(15, f * 0.96)) + 'px';
 }
 let tops = [];
+// The camera pauses at each shelf. A long page moves with the reader
+// during the pause, so a finger can start a turn anywhere on the paper.
+function unroll() {
+  if (pin !== null) return;
+  const y = scrollY;
+  for (const s of stops)
+    if (s.rise) {
+      const [a, b] = tops[s.i];
+      const at = Math.round(s.rise * clamp(((y - a) / (b - a) - 0.2) / 0.6));
+      if (at === s.shift) continue;
+      s.shift = at;
+      s.box.scrollTop = at;
+    }
+}
+addEventListener('scroll', unroll, { passive: true });
 export function places() {
   tops = stops.map((s) => {
+    s.shift = -1;
+    s.rise = s.flat && s.box ? Math.max(0, s.box.scrollHeight - s.box.clientHeight) : 0;
+    if (!s.rise && s.box?.scrollTop) s.box.scrollTop = 0;
     const r = s.el.getBoundingClientRect(),
       a = r.top + scrollY,
       k = (r.height - state.H) / 2;
@@ -98,6 +121,7 @@ export function places() {
         ? [a + r.height - state.H - state.H * 0.35, 1e9]
         : [a + k - r.height * 0.3, a + k + r.height * 0.3];
   });
+  unroll();
 }
 export const along = (y) => {
     for (let i = 0; i < tops.length; i++) {
@@ -110,12 +134,18 @@ export const along = (y) => {
     }
     return tops.length - 1;
   },
-  spot = (i) =>
-    i === 0
-      ? 0
-      : i === stops.length - 1
-        ? document.documentElement.scrollHeight
-        : (tops[i][0] + tops[i][1]) / 2;
+  spot = (i, target) => {
+    if (!i) return 0;
+    if (i === stops.length - 1) return document.documentElement.scrollHeight;
+    const s = stops[i],
+      [a, b] = tops[i];
+    if (!s.rise) return (a + b) / 2;
+    if (!target || !s.box.contains(target)) return a + (b - a) * 0.15;
+    if (target.closest('.apps')) return a + (b - a) * 0.85;
+    let y = target.offsetHeight / 2;
+    for (let el = target; el && el !== s.box; el = el.offsetParent) y += el.offsetTop;
+    return a + (b - a) * (0.2 + 0.6 * clamp((y - s.box.clientHeight / 2) / s.rise));
+  };
 
 /* ---------- the words on the shelves ---------- */
 function put(s, a) {

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{PAGE}from'./view/camera.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{mix}from'/remix/parts/kit/shape.js';
 import{V}from'/remix/parts/kit/geo.js';
@@ -42,6 +43,9 @@ if(here&&w.board?.hit(p))return apps.next();
 drop(w,p.x,p.y+0.5,w.still?12:7);
 }
 
+export function platePosition(w,at,hung){
+return w.scrollFor(at+(hung&&w.over?.[at]?PAGE:0));
+}
 export function controls(w){
 const q=(s)=>document.querySelector(s);
 w.loose.hit=(x,y,v)=>{
@@ -55,9 +59,7 @@ if(w.still)w.run(20);
 document.addEventListener('focusin',(e)=>{
 const s=e.target.closest?.('.sign');
 if(!s)return;
-const at=+s.dataset.at,
-low=s.dataset.spot==='hung'&&w.over?.[at]?0.14:0,
-top=w.scrollFor(at+low);
+const top=platePosition(w,+s.dataset.at,s.dataset.spot==='hung');
 if(w.still)scrollTo({top});
 else if(e.target.matches(':focus-visible')){
 scrollTo({top,behavior:'smooth'});

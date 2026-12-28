@@ -35,7 +35,7 @@ worker,
 air,
 }from'./plant.js';
 import{game}from'/remix/parts/speller.js';
-import{draw as mark}from'/remix/parts/marks.js';
+import{draw as mark,outline}from'/remix/parts/marks.js';
 import{font}from'/remix/parts/faces.js';
 import{botch,hat}from'./botch.js';
 import{fetch}from'./fetch.js';
@@ -97,7 +97,7 @@ x+50+Math.cos(a)*CELL*0.577,
 y+50+Math.sin(a)*CELL*0.577,
 );
 }
-const shape=new Path2D(app?.mark||'M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z');
+const shape=new Path2D(outline(app));
 this.recipes.set(app,{sugar,seams,shape});
 }
 Object.assign(this,this.recipes.get(app));

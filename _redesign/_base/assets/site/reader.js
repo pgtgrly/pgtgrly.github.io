@@ -44,25 +44,82 @@ function inReach(target, control, link, bounds) {
   return target;
 }
 
+// Read every sign before changing the sticky offsets. Interleaving these
+// would force a fresh layout for each stop on a long tour.
+export function fitLabels(includeStop = false) {
+  const panels = Array.from(document.querySelectorAll('.label'), (element) => ({
+    element,
+    height: element.offsetHeight,
+  }));
+  for (const { element, height } of panels) {
+    const full = height + 'px';
+    if (element.style.getPropertyValue('--full') !== full) {
+      element.style.setProperty('--h', height / 2 + 'px');
+      element.style.setProperty('--full', full);
+    }
+    if (includeStop) element.closest('.stop')?.style.setProperty('--full', full);
+  }
+}
+
+// A queued tap uses the coordinates the reader saw before the first
+// frame. Keep a visible Next button at that same height during handover.
+// Fixed signs and sticky panels position themselves with the camera.
+export function holdApp() {
+  if (scrollY < 2) return;
+  const button = document.querySelector('.apps-nav [data-step="1"]');
+  if (!button) return;
+  const r = button.getBoundingClientRect();
+  const y = r.top + r.height / 2;
+  if (
+    !r.width ||
+    !r.height ||
+    y < 0 ||
+    y >= innerHeight ||
+    !button.contains(document.elementFromPoint(r.left + r.width / 2, y))
+  )
+    return;
+  return () => {
+    if (!button.isConnected || !travels(button)) return;
+    const now = button.getBoundingClientRect();
+    if (!now.height || !now.width) return;
+    return scrollY + now.top + now.height / 2 - y;
+  };
+}
+
+function travels(group) {
+  for (let node = group; node && node !== document.body; node = node.parentElement) {
+    const { position } = getComputedStyle(node);
+    if (position === 'fixed' || position === 'sticky') return false;
+  }
+  return true;
+}
+
 // Turning a phone can double the number of lines in a section. Keep the
 // selected app and its link together where the ordinary page has room.
 // Scenes with fixed signs position their controls with their camera.
-export function afterTurn(target, section, frame) {
+export function afterTurn(target, section, frame, bounds) {
   const control = section && readingApp(false, section);
   if (!control) return target;
   // Prefer the part of the stop where its artwork is fully in view.
   if (frame) target = Math.max(frame.top, Math.min(frame.end, target));
   const group = control.closest('.apps');
-  for (let node = group; node && node !== document.body; node = node.parentElement) {
-    const { position } = getComputedStyle(node);
-    if (position === 'fixed' || position === 'sticky') return target;
-  }
-  return inReach(target, control, group.querySelector('.app[data-on] a'), () => ({ group }));
+  if (!travels(group)) return target;
+  return inReach(target, control, group.querySelector('.app[data-on] a'), () => ({
+    group,
+    ...bounds?.(control),
+  }));
+}
+
+// A graphics failure can replace a fixed studio sign with its place in
+// the document. Keep a reachable arrow under the reader's finger.
+export function leaveScene(selector = '.stop') {
+  const stay = holdApp();
+  return bookmark(selector, undefined, stay);
 }
 
 // Before a flat page becomes a scene, remember the section nearest the upper third of the window.
 // Restore once after measuring the new layout. A scene with fixed labels supplies its own scroll map.
-export function bookmark(selector = '.stop', bounds) {
+export function bookmark(selector = '.stop', bounds, stay) {
   if (scrollY < 2 || new URLSearchParams(location.search).has('u')) return () => {};
   const stops = [...document.querySelectorAll(selector)];
   const line = innerHeight / 3;
@@ -92,7 +149,7 @@ export function bookmark(selector = '.stop', bounds) {
     const y = box.top + scrollY;
     // A travelling section has extra space before its words settle into reading position.
     const lead = Math.max(0, box.height - innerHeight) * 0.5;
-    let target = y + (lead || -top);
+    let target = stay?.() ?? y + (lead || -top);
     if (studio && control.isConnected) target = inReach(target, control, includeLink && link, bounds);
     scrollTo({ top: target, behavior: 'instant' });
   };

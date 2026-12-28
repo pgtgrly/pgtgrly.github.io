@@ -29,8 +29,35 @@
     view.hidden = true;
     root.removeAttribute('data-starting');
     document.removeEventListener('focusin', focus);
+    removeEventListener('scroll', read);
+    removeEventListener('error', failed, true);
+    removeEventListener('load', loaded);
   }
   function focus(e) { if (!view.contains(e.target) && !e.target.closest('.exits, .skip')) done(); }
+  // Some plain opening sections are shorter than the picture that will
+  // replace them. Once the visitor reads on, uncover their links. A large
+  // text size can put the stand-in's own links below the fold.
+  function read() {
+    if (scrollY <= 8) return;
+    var edge = view.getBoundingClientRect().bottom;
+    if (edge >= innerHeight - 8) return;
+    removeEventListener('scroll', read);
+    var links = document.querySelectorAll('main a[href], .app a[href], footer a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var link = links[i], r = link.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || r.top >= edge || r.bottom < 0) continue;
+      // Some scenes hold unseen labels in a fixed stack. They have no text
+      // to read yet. Leave the opening in place until the picture arrives.
+      if (link.closest('[hidden], [inert], [aria-hidden="true"]')) continue;
+      for (var node = link; node && node !== document.body; node = node.parentElement) {
+        var style = getComputedStyle(node);
+        if (style.position === 'fixed' || style.visibility !== 'visible' || !+style.opacity) break;
+      }
+      if (node === document.body) return done();
+    }
+  }
+  function failed(e) { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') done(); }
+  function loaded() { if (!root.matches('.js, .deep, .developing')) done(); }
   function check() {
     if (root.matches('.flat, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving')) done();
   }
@@ -38,10 +65,9 @@
   if (view.firstElementChild.classList.contains('name-first')) root.setAttribute('data-starting', '');
   watching.observe(root, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('focusin', focus);
-  addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') done(); }, true);
-  addEventListener('load', function () {
-    if (!root.matches('.js, .deep, .developing')) done();
-  }, { once: true });
+  if (root.hasAttribute('data-starting')) addEventListener('scroll', read, { passive: true });
+  addEventListener('error', failed, true);
+  addEventListener('load', loaded, { once: true });
   timer = setTimeout(done, 12000);
   check();
 })(document.documentElement, document.getElementById('first-view'));

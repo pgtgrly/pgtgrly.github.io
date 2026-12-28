@@ -3,6 +3,7 @@
 import * as T from './kit/three.min.js';
 import { clamp, mix, rng, TAU } from './shape.js';
 import { CYCLE } from './species.js';
+import { nameRows } from './words.js';
 import { stand } from './insects.js';
 import { leafy } from './look.js';
 import { biteGeo, ROAD } from './land.js';
@@ -302,9 +303,13 @@ const GLYPH = {
   G: [0.78, [[...arc(0.42, 0.5, 0.42, 0.5, 48 * D, 318 * D, 26), [0.78, 0.42], [0.48, 0.42]]]],
 };
 export class Name {
+  static canWrite() {
+    const letters = nameRows.join('');
+    return letters.length > 0 && [...letters].every((c) => GLYPH[c]);
+  }
   constructor(
     land,
-    { height = 10.5, cx = 0, cz = 33, lines = ['PRANAV', 'GARG'], stretch = 1.12, gap = 0.36 } = {},
+    { height = 10.5, cx = 0, cz = 33, lines = nameRows.filter(Boolean), stretch = 1.12, gap = 0.36 } = {},
   ) {
     this.land = land;
     this.ants = [];
@@ -333,13 +338,6 @@ export class Name {
             const side = R() * TAU;
             a.away =
               R() < 0.58 ? { x: cx + 44 * Math.cos(side), z: cz + 8 + 26 * Math.abs(Math.sin(side)) } : null;
-            this.at(a, a.s);
-            a.p.x = P2.x;
-            a.p.z = P2.z;
-            a.d.x = P2.dx;
-            a.d.z = P2.dz;
-            a.mode = 'spell';
-            land.snap(a.p, a.n);
             this.ants.push(a);
           }
         }
@@ -347,6 +345,24 @@ export class Name {
       });
     });
     this.box.h = H * stretch * (1.42 * (lines.length - 1) + 1);
+    this.regroup();
+  }
+  // In a still view the ants cannot spend several seconds walking
+  // back from the tunnel. Place each one on its own part of a letter.
+  regroup() {
+    this.gone = 0;
+    for (const a of this.ants) {
+      const spot = this.at(a, a.s);
+      a.p.x = spot.x;
+      a.p.z = spot.z;
+      a.d.x = spot.dx;
+      a.d.y = 0;
+      a.d.z = spot.dz;
+      a.mode = 'spell';
+      a.off = false;
+      a.wait = a.v = a.go = 0;
+      this.land.snap(a.p, a.n);
+    }
   }
   loop(line, off = 0.52) {
     // out along one side of the stroke and back along the other

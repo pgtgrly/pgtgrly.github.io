@@ -1,0 +1,29 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80">
+  <defs>
+    <linearGradient id="g" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#f7e8a7"/><stop offset=".37" stop-color="#dcb968"/>
+      <stop offset=".79" stop-color="#ffd886"/><stop offset="1" stop-color="#c38338"/>
+    </linearGradient>
+    <linearGradient id="s">
+      <stop stop-color="#557b47"/><stop offset="1" stop-color="#8dbb73"/>
+    </linearGradient>
+    <g id="frond" fill="none" stroke="url(#g)" stroke-width="2.5" stroke-linecap="round">
+      <path d="M156 72C135 50 127 26 81 28C25 31 32 77 67 69C95 62 78 36 58 53C56 55 56 62 64 59"/>
+      <path d="M144 60Q93 71 76 43C66 27 52 31 37 44C23 55 17 59 8 59"/>
+      <path d="M144 53Q132 21 109 8M126 29C147 8 153 36 142 35"/>
+      <path d="M41 39Q30 39 18 20Q37 19 41 39ZM110 28Q73 4 53 13Q76 27 110 28Z" fill="url(#s)"/>
+      <path d="M89 51Q100 45 114 52L128 59Q103 68 89 51Z" fill="url(#s)"/>
+      <path d="M93 37Q112 35 124 52Q103 48 93 37Z" fill="url(#s)"/>
+      <circle cx="7" cy="59" r="4" fill="url(#g)"/>
+      <circle cx="64" cy="58" r="4" fill="url(#g)"/>
+      <circle cx="108" cy="8" r="3.5" fill="#fff5bb"/>
+      <circle cx="32" cy="63" r="2.7" fill="#fff5bb"/>
+    </g>
+  </defs>
+  <use href="#frond"/><use href="#frond" transform="translate(320) scale(-1 1)"/>
+  <path d="M160 3C178 27 174 48 160 73C146 48 142 27 160 3Z" fill="url(#s)" stroke="url(#g)" stroke-width="3.5"/>
+  <path d="M160 9V65" stroke="#ffdb88" stroke-width="3"/>
+  <circle cx="160" cy="70" r="7" fill="url(#g)" stroke="#e7c07a" stroke-width="2"/>
+  <circle cx="158" cy="66" r="2.6" fill="#fff2c5"/>
+</svg>

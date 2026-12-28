@@ -1,4 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// Set before scripts start, so a context never has to be replaced to
+// change its initial options. Also works if a WebGL world uses a worker.
+export const lowPower = !!globalThis.document?.documentElement?.hasAttribute('data-low-power');
+
 // Let the browser present the name and links before it negotiates a graphics
 // context. The frame may be later in a background tab. Let it wait there.
 export async function painted() {
@@ -33,10 +37,10 @@ export async function surface(canvas, { depth = false, colour = 'float', ...opti
   try {
     const gl = canvas.getContext('webgl2', {
       alpha: false,
-      antialias: false,
       depth,
-      powerPreference: 'high-performance',
       ...options,
+      antialias: !lowPower && !!options.antialias,
+      powerPreference: lowPower ? 'low-power' : (options.powerPreference ?? 'high-performance'),
     });
     if (!gl) return false;
     if (
@@ -51,10 +55,19 @@ export async function surface(canvas, { depth = false, colour = 'float', ...opti
   }
   return false;
 }
+// A frame can have several full-size colour and depth buffers. Limit
+// the finished image without multiplying two independent quality cuts.
+export function sceneRatio(w, h, dpr, scale, pixels, side) {
+  const area = Math.max(1, w * h);
+  const normal = Math.min(dpr, Math.sqrt(pixels / area), side / Math.max(w, h)) * scale;
+  return lowPower ? Math.min(1.25, Math.sqrt(690000 / area), normal) : normal;
+}
+
 // WebGL can round a request up to the next supported sample count.
 // Pick an exact value both attachments can use. Query once while creating
 // the renderer, never in the resize or animation paths.
 export function sampleLimit(gl, colour = gl.RGBA16F, depth = gl.DEPTH_COMPONENT24) {
+  if (lowPower) return () => 0;
   const counts = (format) => gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES) ?? [];
   const shared = counts(depth);
   const choices = Array.from(counts(colour))

@@ -1,0 +1,101 @@
+---
+layout: null
+sitemap: false
+look: {"name": "cyanotype", "first_ink": "#fffbed", "title": "Cyanotype", "says": "Sunlight fixes a garden on blue paper. Wash out the print and blow the seeds away.", "theme_color": "#092d65", "name_first": true, "og_alt": "Pranav Garg in a botanical sunprint of pale fern fronds, silver seed pods and lace flowers on deep blue paper.", "pair": 105, "type": ["bodoni-moda.woff2", "figtree.woff2"], "apps": "soak", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/cyanotype/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/stock.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/herbarium.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/pressings.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/cover.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/specimens.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/clocks.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/lunaria.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/press.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/hands.js">
+<link rel="modulepreload" href="/remix/worlds/cyanotype/water.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#garden">Skip to the words</a>
+{% include remix/exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop cover" data-stop="cover">
+  <nav class="top" aria-label="Site">
+    <a href="/remix/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="signature">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to wash a fresh print.</button></p>
+  </div>
+</header>
+<main id="garden">
+  <section class="stop reverse" data-stop="studio" aria-labelledby="h-studio">
+    <div data-view></div>
+    <div class="slip">
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+      <p>{{ cast_line }}</p>
+      <div class="binding">
+        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <button class="live" data-tap type="button" data-print>Make a print</button>
+      </div>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop" data-stop="talks" aria-labelledby="h-talks">
+    <div data-view></div>
+    <div class="slip">
+      <p class="aside live"><button type="button" data-tap>Tap to shake the silver pods.</button></p>
+      <h2 id="h-talks">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="notes">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }} <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}</ul>
+    </div>
+  </section>
+  <section class="stop reverse" data-stop="writing" aria-labelledby="h-writing">
+    <div data-view></div>
+    <div class="slip">
+      <p class="aside live"><button type="button" data-tap>Tap to open the flower.</button></p>
+      <h2 id="h-writing">Writing</h2>
+      <ol class="notes">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}</ol>
+      <a href="/remix/blog/">{{ t.say.posts }}</a>
+    </div>
+  </section>
+</main>
+<footer class="stop" data-stop="end">
+  <div data-view></div>
+  <div class="slip">
+    <h2>Find me</h2>
+    <ul class="contacts">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+    <p class="contacts">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the cover</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap to scatter the seeds.</button></p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/cyanotype/scene.js"></script>
+</body>
+</html>

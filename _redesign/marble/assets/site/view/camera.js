@@ -39,7 +39,10 @@ export function frameOf(w, k) {
     // The rails stay where they were built when a phone turns. Follow
     // the shelf itself, keeping the glass loop below the menu.
     if (!tall && k === 2) {
-      half = Math.max(half, w.W < 615 ? 15.7 : 14.4);
+      // Reserve the bottom corner for Sound on short screens. Allow the
+      // full row of tiles to clear it, even on a tall track turned sideways.
+      const rise = M.loop.y + 3.9 - (M.tiles.y - 1.3);
+      half = Math.max(half, w.W < 615 ? 15.7 : 14.4, (w.W * rise) / (2 * Math.max(165, w.H - 121)));
       c[0] = M.tiles.x - half * (w.W < 615 ? 0.54 : 0.49);
       c[1] = Math.max(c[1], M.loop.y + 3.9 + ((58 - w.H / 2) * 2 * half) / w.W);
     }

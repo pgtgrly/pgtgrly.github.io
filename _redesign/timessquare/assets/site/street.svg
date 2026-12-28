@@ -1,0 +1,85 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-930 0 1860 440">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#070517"/>
+      <stop offset=".7" stop-color="#39224f"/>
+      <stop offset="1" stop-color="#fa5160"/>
+    </linearGradient>
+    <linearGradient id="wet" x2="0" y2="1">
+      <stop stop-color="#122837"/>
+      <stop offset=".23" stop-color="#311533"/>
+      <stop offset="1" stop-color="#090918"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".14" y2="1">
+      <stop stop-color="#6b1842"/>
+      <stop offset=".48" stop-color="#f33355"/>
+      <stop offset=".59" stop-color="#ff5c44"/>
+      <stop offset="1" stop-color="#bb123b"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".15" y2="1">
+      <stop stop-color="#25148e"/>
+      <stop offset=".6" stop-color="#1f9ee3"/>
+      <stop offset="1" stop-color="#70eafa"/>
+    </linearGradient>
+    <pattern id="office" width="29" height="32" patternUnits="userSpaceOnUse">
+      <rect x="4" y="2" width="8" height="9" fill="#4b4973"/>
+      <rect x="17" y="2" width="8" height="9" fill="#f9c290"/>
+      <rect x="4" y="18" width="8" height="9" fill="#86aecf"/>
+    </pattern>
+    <pattern id="ripple" width="33" height="16" patternUnits="userSpaceOnUse">
+      <path stroke="#0b071c" stroke-width="3" d="M1 1H26M10 7H35M0 13H13M17 13H31"/>
+    </pattern>
+    <g id="tower">
+      <path d="M0 360V39H25V17H61V0H92V46H113V360Z" fill="#100c21" stroke="#98566d" stroke-width="1"/>
+      <path d="M6 348V48H47V27H88V52H104V348Z" fill="url(#office)"/>
+      <path d="M4 65V350M111 97V348" stroke="#e5767a" stroke-width="2"/>
+    </g>
+    <g id="lamp">
+      <path fill="#181528" d="M0 1L5 0 39 6 41 104H36V10L0 5Z"/>
+      <circle r="18" fill="#ff6d37" opacity=".48"/>
+      <circle r="10" fill="#ffb035"/>
+      <circle r="7" fill="#fff4bc"/>
+      <path d="M0-27L2-2 27 0 2 3 0 28-2 2-29 0-2-2Z" fill="#fffee5"/>
+    </g>
+    <g id="marquee">
+      <rect width="114" height="156" fill="#140721" stroke="#bc2b33" stroke-width="4"/>
+      <rect x="3" y="3" width="108" height="150" fill="url(#red)" stroke="#ffeabb" stroke-width="3"/>
+      <path d="M24 131L64 39M40 132L80 40M56 134L96 42" stroke="#ffe17d" stroke-width="8"/>
+    </g>
+    <g id="avenue">
+      <use href="#tower" transform="translate(61 47) scale(.91 .89)"/>
+      <use href="#tower" x="178" y="17"/>
+      <use href="#tower" transform="translate(302 47) scale(1.2 .9)"/>
+      <use href="#tower" transform="translate(421 -59) scale(1.1 1.3)"/>
+      <use href="#tower" transform="translate(548 12) scale(1.6 1.13)"/>
+      <use href="#tower" transform="translate(731 -44) scale(1.5)"/>
+      <use href="#marquee" transform="matrix(.85 -.25 0 1 151 156)"/>
+      <use href="#marquee" transform="matrix(1.73 -.22 0 1.02 605 87)"/>
+      <path d="M277 112L380 78V289L277 304Z" fill="url(#blue)" stroke="#91e5ff" stroke-width="5"/>
+      <ellipse cx="329" cy="190" rx="32" ry="41" fill="none" stroke="#c4ffff" stroke-width="10"/>
+      <path d="M345 180L377 135M352 199L380 166" stroke="#c4ffff" stroke-width="5"/>
+      <path d="M410 297V126L571 80V277Z" fill="url(#red)" stroke="#ffe098" stroke-width="7"/>
+      <path d="M416 161L562 122M416 232L561 206" stroke="#f9be3b" stroke-width="12"/>
+      <path d="M80 354L930 320" stroke="#ffce83" stroke-width="14" stroke-dasharray="13 6 9 7 15 17"/>
+      <path d="M120 363L655 337" stroke="#ff525d" stroke-width="3"/>
+      <use href="#lamp" transform="translate(184 280) scale(.8)"/>
+      <use href="#lamp" transform="translate(427 235)"/>
+      <use href="#lamp" transform="translate(754 187) scale(1.48)"/>
+    </g>
+    <g id="trace" opacity=".82">
+      <path d="M134 368L230 364 415 440H279ZM451 357L525 355 796 439H657Z" fill="#fb384d"/>
+      <path d="M256 365L352 363 595 440H465Z" fill="#35b7e8"/>
+      <path d="M103 379L202 440H166ZM416 367L632 425 546 416Z" fill="#ffc68c"/>
+    </g>
+  </defs>
+  <rect x="-930" width="1860" height="375" fill="url(#sky)"/>
+  <use href="#tower" transform="translate(-40 4) scale(.72 1.12)"/>
+  <use href="#avenue"/>
+  <use href="#avenue" transform="matrix(-.98 0 0 1.16 0 -60)"/>
+  <path d="M-930 341L0 370 930 341V440H-930Z" fill="url(#wet)"/>
+  <use href="#trace"/>
+  <use href="#trace" transform="scale(-1 1)"/>
+  <path d="M-72 368H72L141 440H-135Z" fill="#fc5876"/>
+  <rect x="-930" y="365" width="1860" height="75" fill="url(#ripple)"/>
+</svg>

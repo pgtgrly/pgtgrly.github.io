@@ -13,6 +13,7 @@ import { robot, fetch } from './kit/mascot.js';
 import { Cars, Crowd, steam, Birds, Flock } from './square/life.js';
 import { Touch } from './square/touch.js';
 import { Noise } from './square/noise.js';
+import { bookmark } from './reader.js';
 import { dwell } from './dwell.js';
 import { apps } from './apps.js';
 import { spelling } from './words.js';
@@ -357,12 +358,18 @@ const plan = {
     [4, { fog: [0.1, 0.06, 0.1, 0.0024] }],
   ],
   band: strip(),
-  offset: (w, u, tall) => {
+  fov: (w, fov) => (w.cue ? mix(fov, 56, w.cue) : fov),
+  offset: (w, u, tall, shift, lift) => {
     if (w.band) return [0, 0];
     const R = w.rise || 0,
       X = -(w.slide || 0),
       b = w.boards?.list.find((b) => b.stop && Math.abs(b.stop - u) < 0.5);
     if (!b) return [X, -R];
+    if (w.cue) {
+      const { x, y } = w.boards.screen;
+      return [mix(X, x / w.W - 0.5 - shift, w.cue), mix(-R, 0.5 - y / w.H - lift, w.cue)];
+    }
+    if (b.free) return [X, -R];
     if (!tall) {
       const near = smooth(0.3, 0.06, Math.abs(b.stop - u)),
         t = Math.tan((w.cam.fov * Math.PI) / 360) * w.dist0,
@@ -422,6 +429,23 @@ const plan = {
     }
     yield 4;
   },
+  bounds(control) {
+    const program = control.closest('.split .program');
+    return {
+      top: document.querySelector('.top a:last-child').getBoundingClientRect().bottom + 4,
+      bottom: innerHeight - (innerWidth / innerHeight < 0.9 ? 68 : 10),
+      group: program || control.closest('.apps'),
+    };
+  },
+  unfold(w) {
+    if (w.band) return;
+    const restore = bookmark();
+    return () => {
+      w.onSize = () => w.boards.fit(narrow);
+      w.onSize();
+      restore((index) => scrollTo({ top: w.scrollFor(index), behavior: 'instant' }));
+    };
+  },
   opened(w) {
     w.pre.push((dt) => {
       w.ads.update(dt, w.still);
@@ -436,7 +460,7 @@ const plan = {
   camera(w, P, A, u, dt, pose) {
     if (w.boards && !w.band) {
       const b = w.boards.list.find((b) => b.stop && Math.abs(b.stop - u) < 0.5);
-      if (b) {
+      if (b && !b.free) {
         const near = smooth(0.34, 0.06, Math.abs(b.stop - u)),
           D = Math.abs((P.x - b.o[0]) * b.n[0] + (P.z - b.o[2]) * b.n[2]),
           t = Math.tan(((narrow ? 62 : w.route.keys.find((k) => k[0] === b.stop)[3]) * Math.PI) / 360),
@@ -451,6 +475,7 @@ const plan = {
         b.reach = Math.abs((P.x - b.o[0]) * b.x[0] + (P.z - b.o[2]) * b.x[2] - b.m);
       }
     }
+    w.cue = 0;
     // Shift the lens instead of tilting the buildings.
     if (!w.band) {
       const near = (k) => smooth(0.5, 0.1, Math.abs(u - k)),
@@ -491,6 +516,17 @@ const plan = {
           ]
         : [0, 0];
       A.copy(P).addScaledVector(f, D.length());
+      // The screen keeps its place on the wall. If we turn the phone,
+      // turn to face the cast where there is room beside the words.
+      const screen = w.boards?.screen;
+      if (screen && Math.abs(u - 1) < 0.4) {
+        const { lo, hi, z } = w.studio;
+        const k = (w.cue = smooth(0.4, 0.07, Math.abs(u - 1)));
+        const x = WALL - 5,
+          y = (lo + hi) / 2;
+        P.lerp(V(x - screen.d, y, z), k);
+        A.lerp(V(x, y, z), k);
+      }
     }
   },
   tick(w, dt, u) {

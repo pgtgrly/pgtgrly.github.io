@@ -3,6 +3,8 @@
 import*as T from'./three.min.js';
 import{clamp,mix,smooth,rng}from'./shape.js';
 import{Look}from'./look.js';
+import{paced}from'../surface.js';
+import{afterTurn}from'../reader.js';
 
 const BASE={
 sun:[215,38],
@@ -206,6 +208,9 @@ l.style.setProperty('--h',l.offsetHeight/2+'px');
 l.style.setProperty('--full',l.offsetHeight+'px');
 }
 };
+
+
+w.measure=measure;
 const where=()=>{
 const y=scrollY;
 if(!stops.length)return clamp(y/Math.max(1,root.scrollHeight-innerHeight));
@@ -215,33 +220,51 @@ return i+clamp((y-tops[i])/(tops[i+1]-tops[i]||1));
 },
 TURN=0.3,
 along=(p)=>(p<1?p*(1-TURN):p-TURN);
-w.scrollFor=(v)=>{
-if(plan.page)v=plan.page(v);
+const pageY=(v)=>{
 if(!stops.length)return plan.scrollFor?plan.scrollFor(v):v*(root.scrollHeight-innerHeight);
 const p=v<1-TURN?v/(1-TURN):v+TURN,
 i=Math.min(stops.length-1,Math.floor(p));
 return tops[i]+(tops[i+1]-tops[i])*(p-i);
 };
+w.scrollFor=(v)=>pageY(plan.page?plan.page(v):v);
+let reading;
 const place=()=>{
 if(band)return plan.band?.u??0;
 const v=pin??(plan.place?plan.place(w):stops.length?along(where()):where());
+if(pin==null)reading=plan.place?along(where()):v;
 const s=
 reduced&&pin==null
 ?plan.place||!stops.length
 ?v
 :Math.min(Math.round(v),stops.length-1)
 :v;
-return pin==null&&plan.at?plan.at(s):s;
+
+return pin==null&&plan.at?plan.at(s,v):s;
 };
 const fit=()=>{
 W=canvas.clientWidth;
 H=canvas.clientHeight;
 if(!W||!H)return;
+
+
+const turning=ready&&!pinned&&!band&&stops.length&&w.W!==W;
+const changed=w.W!==W||w.H!==H;
 w.W=W;
 w.H=H;
 look.size(W,H,Math.min(devicePixelRatio,phone?2:1.75));
 cam.aspect=W/H;
 measure();
+
+
+if(changed){
+const next=w.onSize?.(turning?reading:undefined);
+if(turning&&reading!=null){
+const target=pageY(next??reading);
+const section=stops[Math.round(reading)];
+const top=next==null?afterTurn(target,section):target;
+scrollTo({top,behavior:'instant'});
+}
+}
 };
 for(const r of plan.routes)
 r.go=lane(
@@ -479,21 +502,25 @@ const visible=()=>!document.hidden&&!(band&&scrollY>H+40);
 const wake=()=>{
 if(!visible()){
 if(active)cancelAnimationFrame(active);
+paint.cancel();
 active=0;
 }else if(ready&&!still&&!active){
 last=performance.now();
 active=requestAnimationFrame(frame);
 }
 };
-function frame(now){
-active=0;
-if(!visible())return;
+const paint=paced(gl,(now)=>{
 const raw=Math.max(0,now-last)/1000;
 last=now;
 adapt(raw);
 tick(Math.min(0.05,raw),false,raw);
 if(canvas.style.opacity)canvas.style.opacity='';
 if(root.classList.contains('developing'))root.classList.replace('developing','drawn');
+});
+function frame(now){
+active=0;
+if(!visible())return;
+paint(now);
 active=requestAnimationFrame(frame);
 }
 
@@ -513,8 +540,12 @@ if(r.value!=null)return r.value;
 }while(performance.now()<end);
 };
 const show=()=>{
+
+
+const restore=plan.unfold?.(w);
 root.classList.add('lit');
 measure();
+restore?.();
 plan.opened?.(w);
 ready=true;
 },

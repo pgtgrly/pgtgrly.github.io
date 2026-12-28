@@ -394,7 +394,7 @@ html:not(.js) .stop :is(h2, .heading) {
 html:not(.js) .stop > :is(h2, .heading) {
   margin-bottom: 2.4rem;
 }
-html:not(.js) .apps-row {
+html:not(.js) .apps:not(.one-by-one) .apps-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: 1.6rem 2rem;
@@ -576,4 +576,18 @@ html:not(.js) :is(.job, .studio, .shops, .end) .sign {
 .front .fire .knob {
   min-width: 7rem;
   min-height: 52px;
+}
+.js .front .shops .apps-nav {
+  gap: 0;
+}
+.js .front .shops .apps-nav button {
+  min-width: 48px;
+}
+html:not(.js) .shops .apps {
+  --app-w: 0;
+}
+@media (max-width: 24rem) {
+  html:not(.js) .front .shops .sign {
+    padding-inline: clamp(0.52rem, 50vw - 151px, 1.4rem);
+  }
 }

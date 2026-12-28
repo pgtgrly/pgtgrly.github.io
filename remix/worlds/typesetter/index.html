@@ -1,0 +1,109 @@
+---
+layout: null
+sitemap: false
+look: {"name": "typesetter", "first_ink": "#fff4d8", "title": "Typesetter", "says": "Ink the rollers, set the type and pull a two-colour print on an old iron press.", "theme_color": "#102521", "name_first": true, "og_alt": "Pranav Garg in vermilion and black letterpress type on cream newsprint, locked between polished rollers in a bottle-green iron press.", "pair": 107, "type": ["alfa-slab-one-400.woff2", "news-cycle-400.woff2", "news-cycle-700.woff2"], "apps": "stamp", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/typesetter/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/iron.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/shop.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/poster.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/proof.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/cycle.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/casting.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/foundry.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/apprentices.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/escapements.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/case.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/wheel.js">
+<link rel="modulepreload" href="/remix/worlds/typesetter/cards.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#shop">Skip to the words</a>
+{% include remix/exits.html %}
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop proof" data-stop="proof">
+  <nav class="top" aria-label="Site">
+    <a href="/remix/blog/">{{ t.say.blog }}</a>
+    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+    <a href="{{ t.studio.url }}">Studio</a>
+  </nav>
+  <div class="impression" data-view>
+    <h1>{{ t.name }}</h1>
+    <p class="bio">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to pull another print.</button></p>
+  </div>
+</header>
+<main id="shop">
+  <section class="stop" data-stop="foundry" aria-labelledby="h-s">
+    <div data-view></div>
+    <div class="copy">
+      <h2 id="h-s">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
+      <div class="orders">
+        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <button class="live" data-tap data-lock type="button" aria-pressed="false">Ink the plate</button>
+      </div>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop port" data-stop="sorts" aria-labelledby="h-t">
+    <div data-view></div>
+    <div class="copy">
+      <p class="aside live"><button type="button" data-tap>Tap to shake the type case.</button></p>
+      <h2 id="h-t">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="ledger">
+        {% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }} <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop" data-stop="writing" aria-labelledby="h-w">
+    <div data-view></div>
+    <div class="copy gazette">
+      <p class="aside live"><button type="button" data-tap>Tap to wind the composing wheel.</button></p>
+      <h2 id="h-w">Writing</h2>
+      <ol class="ledger">
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}
+      </ol>
+      <a href="/remix/blog/">{{ t.say.posts }}</a>
+    </div>
+  </section>
+</main>
+<footer class="stop port" data-stop="end">
+  <div data-view></div>
+  <div class="copy">
+    <h2>Find me</h2>
+    <ul class="ways">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Back to the press</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap to stamp another calling card.</button></p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/typesetter/scene.js"></script>
+</body>
+</html>

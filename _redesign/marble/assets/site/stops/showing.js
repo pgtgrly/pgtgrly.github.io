@@ -14,11 +14,19 @@ export function showing(w) {
   };
   if (!apps.app) return;
   set(apps.app, true);
-  apps.onFrame(({ app }) => {
+  const unpaint = apps.onFrame(({ app }) => {
     set(app, w.still);
     w.noise('plate');
     if (w.still) w.run(2);
   });
+  w.signal.addEventListener(
+    'abort',
+    () => {
+      unpaint();
+      if (!w.still) apps.words = null;
+    },
+    { once: true },
+  );
   if (w.still) return;
   // Give the sign a short nudge without rotating its words out of view.
   // Native links and the arrows stay usable while the marbles land.

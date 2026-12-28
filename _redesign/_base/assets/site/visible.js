@@ -1,4 +1,34 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// On small machines leave time between idle draws. Never defer the first
+// frame after an input, even if several layers share the same page.
+const inputs = ['scroll', 'pointerdown', 'pointerup', 'click', 'keydown', 'focusin', 'app-shown'];
+const capture = { passive: true, capture: true };
+let layers = 0,
+  input = 0;
+function wake() {
+  input++;
+}
+export function frameBudget() {
+  if (!document.documentElement?.hasAttribute('data-low-power')) return;
+  layers++;
+  if (layers === 1) for (const name of inputs) document.addEventListener(name, wake, capture);
+  let seen = -1,
+    released = false;
+  return {
+    due(now, last) {
+      if (seen === input && last != null && now >= last && now - last < 30) return false;
+      seen = input;
+      return true;
+    },
+    release() {
+      if (released) return;
+      released = true;
+      layers--;
+      if (layers === 0) for (const name of inputs) document.removeEventListener(name, wake, capture);
+    },
+  };
+}
+
 // A running scene owns one animation frame or timer. Cancel it when leaving the
 // tab, then reset the scene's clock before the first frame back. A narrow
 // strip on an article can also rest while it is outside the viewport.
@@ -6,7 +36,7 @@ export function whileVisible(step, { resume, pause, target, interval = 0, signal
   let pending = null;
   let stopped = false,
     running = false;
-  let watching;
+  let watching, budget, last;
   let inView = true;
   function stop() {
     if (stopped) return;
@@ -14,6 +44,7 @@ export function whileVisible(step, { resume, pause, target, interval = 0, signal
     signal?.removeEventListener('abort', stop);
     document.removeEventListener('visibilitychange', change);
     watching?.disconnect();
+    budget?.release();
     cancel();
   }
   function cancel() {
@@ -48,7 +79,10 @@ export function whileVisible(step, { resume, pause, target, interval = 0, signal
         running = true;
         resume?.(time);
       }
-      if (!stopped && step(time) === false) return stop();
+      if (!stopped && (!budget || budget.due(time, starting ? null : last))) {
+        last = time;
+        if (step(time) === false) return stop();
+      }
     } catch (error) {
       stop();
       throw error;
@@ -56,6 +90,7 @@ export function whileVisible(step, { resume, pause, target, interval = 0, signal
     queue(frame);
   }
   if (signal?.aborted) return stop;
+  if (!interval) budget = frameBudget();
   signal?.addEventListener('abort', stop, { once: true });
   document.addEventListener('visibilitychange', change);
   if (target && 'IntersectionObserver' in window) {
@@ -85,15 +120,33 @@ export function whenVisible() {
 }
 // One optional piece of work, such as painting the next plate in a book.
 // A tab can have plenty of idle time while nobody is reading it.
-export function whenIdle(work, { timeout, fallback = 60 } = {}) {
+export function whenIdle(work, { timeout, fallback = 60, signal } = {}) {
+  if (signal?.aborted) return;
+  let idle, timer;
+  function cancel() {
+    document.removeEventListener('visibilitychange', resume);
+    if (idle !== undefined) window.cancelIdleCallback(idle);
+    if (timer !== undefined) clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
+  }
+  function resume() {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', resume);
+    request();
+  }
   function request() {
-    if (document.hidden) return whenVisible().then(request);
-    if (window.requestIdleCallback) window.requestIdleCallback(ready, timeout ? { timeout } : undefined);
-    else setTimeout(ready, fallback);
+    if (document.hidden) document.addEventListener('visibilitychange', resume);
+    else if (window.requestIdleCallback)
+      idle = window.requestIdleCallback(ready, timeout ? { timeout } : undefined);
+    else timer = setTimeout(ready, fallback);
   }
   function ready() {
-    if (document.hidden) request();
-    else work();
+    timer = idle = undefined;
+    if (signal?.aborted) return;
+    if (document.hidden) return request();
+    signal?.removeEventListener('abort', cancel);
+    work();
   }
+  signal?.addEventListener('abort', cancel, { once: true });
   request();
 }

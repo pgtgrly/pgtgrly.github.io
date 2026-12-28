@@ -20,10 +20,15 @@ export function box(d, h) {
   const label = document.querySelector('[data-lid]');
   const initial = label.textContent;
   let then = -10,
-    open = false,
+    // The reader can switch apps before the kiln or even this stop exists.
+    open = document.documentElement.hasAttribute('data-other-app'),
     from = 0,
     stamp = -10,
     direction = 1;
+  function describe() {
+    label.textContent = open ? 'Close the lid' : initial;
+  }
+  if (open) describe();
   function height(s) {
     const u = s.calm ? 1 : ease((s.t - then) / 0.63);
     return from * (1 - u) + (open ? u : 0);
@@ -32,7 +37,7 @@ export function box(d, h) {
     from = height(s);
     then = s.t;
     open = !open;
-    label.textContent = open ? 'Close the lid' : initial;
+    describe();
     document.dispatchEvent(new CustomEvent('noise', { detail: 'jar' }));
   }
   function change(s, sign) {
