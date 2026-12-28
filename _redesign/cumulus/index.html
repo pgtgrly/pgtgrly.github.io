@@ -44,7 +44,7 @@ layout: null
       <div class="words shown">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      {% if game_now %}<p class="fuse" data-featured><button type="button" data-light data-again="Light it again">Light the fuse</button></p>{% endif %}</div>
+      <p class="fuse"><button type="button" data-light data-again="Light it again">Light the fuse</button></p></div>
     </div></div>{% endif %}
   </section>
 </main>

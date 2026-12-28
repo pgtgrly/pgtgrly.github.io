@@ -63,7 +63,9 @@ export class Crowd {
   step(dt) {
     this.t += dt;
     for (let i = 0; i < this.most; i++) {
-      const [f, w, o] = [this.free[i], this.want[i], this.own[i]];
+      const f = this.free[i],
+        w = this.want[i],
+        o = this.own[i];
       f.wait = Math.max(0, f.wait - dt);
       const slow = Math.exp(-dt * (f.wait ? 1.6 : 4));
       f.vx *= slow;
@@ -99,22 +101,21 @@ export class Crowd {
   write() {
     const { t } = this;
     for (let i = 0; i < this.most; i++) {
-      const [f, w, o] = [this.free[i], this.want[i], this.own[i]];
+      const f = this.free[i],
+        w = this.want[i],
+        o = this.own[i];
       // nothing in a cloud is ever quite still
       const sway = 0.05 * f.r;
-      this.list.set(
-        [
-          f.x + sway * Math.sin(t * o.turns + o.way),
-          f.y + sway * Math.cos(t * o.turns * 0.8 + o.way),
-          f.r,
-          o.up * 0.5,
-          f.seen,
-          w?.heat ?? 0,
-          w?.dark ?? 0,
-          w?.flat ?? 1,
-        ],
-        i * NUMBERS,
-      );
+      const p = this.list,
+        k = i * NUMBERS;
+      p[k] = f.x + sway * Math.sin(t * o.turns + o.way);
+      p[k + 1] = f.y + sway * Math.cos(t * o.turns * 0.8 + o.way);
+      p[k + 2] = f.r;
+      p[k + 3] = o.up * 0.5;
+      p[k + 4] = f.seen;
+      p[k + 5] = w?.heat ?? 0;
+      p[k + 6] = w?.dark ?? 0;
+      p[k + 7] = w?.flat ?? 1;
     }
   }
 }
