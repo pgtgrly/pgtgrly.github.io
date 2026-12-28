@@ -706,3 +706,127 @@ html:not(.lit) .pin span {
   background: url('/assets/site/tide.svg') center/cover no-repeat;
   pointer-events: none;
 }
+/* Keep the early, unlit print navigable even on the smallest leaf.
+   Its engraving disappears when the moving scene takes over. */
+.lit .impression {
+  display: none;
+}
+html:not(.lit) .impression {
+  display: block;
+  float: right;
+  margin: 0.1rem 0 0.3rem 0.8rem;
+  width: min(28%, 8rem);
+  pointer-events: none;
+}
+html:not(.lit) .app {
+  display: flow-root;
+}
+html:not(.lit) .front :is(.stop a, .top a) {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.lit) .front .apps {
+  --app-size: 44px;
+  --app-w: 0px;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+html:not(.lit) .front .apps > .apps-nav {
+  gap: 0;
+  justify-content: space-evenly;
+  clear: both;
+}
+html:not(.lit) .front .apps > .apps-nav > button {
+  height: 44px;
+  width: 44px;
+  margin: 0;
+}
+@container (width < 450px) {
+  html:not(.lit) .front .apps > .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+@container (width < 277px) {
+  html:not(.lit) .front .apps > .apps-nav .dot {
+    display: none;
+  }
+  html:not(.lit) .front .apps > .apps-nav {
+    justify-content: space-between;
+  }
+}
+
+html:not(.lit) .hail h1 {
+  font-size: clamp(3.6rem, min(15vw, 14svh), 11rem);
+  margin-top: max(3.2rem, 7svh);
+  text-align: center;
+}
+html:not(.lit) .hail .crossing {
+  float: none;
+  margin: 1rem auto 0;
+  width: min(100%, 55rem, 77svh);
+}
+html:not(.lit) .hail {
+  padding-bottom: 2rem;
+  background: linear-gradient(#1c2c52 4%, #568f93 44%, #0e614a 70%, #053323 95%);
+}
+html:not(.lit) .bio {
+  position: static;
+  transform: none;
+  margin: 0.9rem auto 0;
+  color: #fff8d7;
+  text-shadow: 0 0.1em 0.35em #11281c;
+  padding: 0.6em 1em;
+  border-radius: 1em;
+  background: #092d2b85;
+  max-width: 35rem;
+}
+html:not(.lit) .studio .impression {
+  margin-top: 0.9rem;
+}
+html:not(.lit) .studio .apps {
+  margin-top: 0.8rem;
+}
+html:not(.lit) .front {
+  background: #053323;
+}
+html:not(.lit) .top {
+  padding-top: 0.33rem;
+}
+html:not(.lit) .front .exits.exits.exits {
+  --exits-top: 3.55rem;
+}
+html:not(.lit) .hail {
+  display: flex;
+  flex-direction: column;
+}
+html:not(.lit) .hail .crossing {
+  margin-block: auto;
+  max-height: 44svh;
+}
+html:not(.lit) .bio {
+  margin-bottom: 4svh;
+}
+@media (max-height: 27rem) {
+  html:not(.lit) .hail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.3rem;
+  }
+  html:not(.lit) .top {
+    grid-column: 1/-1;
+  }
+  html:not(.lit) .hail h1 {
+    text-align: left;
+    font-size: clamp(3rem, 10vw, 5.6rem);
+  }
+  html:not(.lit) .hail .crossing {
+    grid-area: 2/2/4/3;
+    max-height: 50svh;
+  }
+  html:not(.lit) .bio {
+    font-size: 1.08rem;
+  }
+}

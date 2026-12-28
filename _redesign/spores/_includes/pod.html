@@ -1,0 +1,17 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign die = game.mark | default: "M50 6L61 35 95 37 69 58 77 92 50 74 23 92 31 58 5 37 39 35Z" %}
+
+<svg class="impression" viewBox="0 0 153 170" aria-hidden="true" focusable="false">
+  <g transform="rotate(17 78 75)">
+    <g fill="none" stroke-linecap="round" stroke="#9bdd9b" stroke-width="2.4">
+      <path d="M32 77C22 122 73 108 42 159M63 87C83 118 54 144 83 164M74 90Q91 130 119 132T142 154M73 91Q79 137 113 157M112 63C145 88 114 111 147 115"/>
+      <path d="M43 51Q26 39 25 16M58 55Q51 36 53 9M79 54Q80 30 94 12M96 71Q119 48 126 21"/>
+    </g>
+    <g fill="#ffdf92"><circle cx="25" cy="16" r="4"/><circle cx="52" cy="9" r="3"/><circle cx="94" cy="12" r="4"/><circle cx="126" cy="21" r="3"/></g>
+    <path d="M11 72Q30 11 89 30Q129 44 132 76Q130 93 117 87Q105 103 91 94Q78 108 60 93Q46 102 36 91Q21 96 11 72Z" fill="#8ac998" stroke="#c8eea9" stroke-width="2.5"/>
+    <path d="M20 73Q34 20 91 41Q126 58 125 79Q101 73 90 86Q68 69 55 88Q37 73 25 82Z" fill="#358965"/>
+    <ellipse cx="72" cy="68" rx="40" ry="38" fill="#133f41" stroke="#8ac998" stroke-width="4"/>
+    <g fill="#eafbb0"><circle cx="22" cy="67" r="2.4"/><circle cx="117" cy="62" r="3"/><circle cx="29" cy="52" r="3"/><circle cx="112" cy="77" r="2.8"/></g>
+    <path d="{{ die | escape }}" transform="translate(46 41)scale(.53)" fill="#ffde8f" stroke="#fff1b6" stroke-width="1.6" fill-rule="evenodd"/>
+  </g>
+</svg>
