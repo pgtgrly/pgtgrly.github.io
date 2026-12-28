@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Starlings that copy what they see: starts the picture, keeps it going, and moves the evening on as the visitor scrolls.
-import { bookmark } from './reader.js';
+import { bookmark, readingApp } from './reader.js';
 import { loaded } from './faces.js';
 import { Hand } from './hand.js';
 import { clamp, smooth } from './kit/shape.js';
@@ -60,21 +60,26 @@ class Show {
     return [w, h, this.d];
   }
   // where each act starts, and how much of its words don't fit in the window
-  measure() {
-    const tops = this.acts.map((el) => el.getBoundingClientRect().top + scrollY);
-    this.stops = this.acts.map((el, i) => {
+  refresh() {
+    // The labels are fixed. Measure them once, then give each long label
+    // the extra scroll distance it needs before reading the stops.
+    this.screen = innerHeight;
+    this.stops = this.acts.map((el) => {
       const say = el.querySelector('.say');
-      const over = Math.max(0, say.offsetTop + say.offsetHeight + 24 - innerHeight);
-      if (el.dataset.act === 'studio') {
-        this.studio = { x: say.offsetLeft, y: say.offsetTop, w: say.offsetWidth, h: say.offsetHeight };
-      }
-      return {
-        el,
-        say,
-        over,
-        top: tops[i],
-        long: (tops[i + 1] ?? document.documentElement.scrollHeight) - tops[i],
-      };
+      const w = say.offsetWidth,
+        h = say.offsetHeight,
+        y = say.offsetTop;
+      const over = Math.max(0, y + h + 24 - this.screen);
+      const reserve =
+        el.dataset.act === 'studio' ||
+        (el.dataset.act === 'name' && this.screen <= 520 && innerWidth > this.screen * 1.02);
+      return { el, say, x: say.offsetLeft, y, w, h, over, reserve };
+    });
+    for (const { el, over } of this.stops) el.style.setProperty('--more', over ? `${over}px` : '');
+    const tops = this.acts.map((el) => el.getBoundingClientRect().top + scrollY);
+    this.stops.forEach((stop, i) => {
+      stop.top = tops[i];
+      stop.long = (tops[i + 1] ?? document.documentElement.scrollHeight) - tops[i];
     });
   }
   layout() {
@@ -83,12 +88,6 @@ class Show {
     root.classList.toggle('short', this.scene.view.short);
     this.wires?.layout();
     this.refresh();
-  }
-  refresh() {
-    this.acts.forEach((el) => el.style.removeProperty('--more'));
-    this.measure();
-    this.stops.forEach(({ el, over }) => over && el.style.setProperty('--more', `${over}px`));
-    this.measure();
   }
 
   /* how far on the evening is, counted in stops */
@@ -126,13 +125,12 @@ class Show {
     const here = Math.abs(this.scene.u - on) < 0.3;
     const { flock, view, u } = this.scene;
     flock.clear = null;
-    this.stops.forEach(({ el, say, over, top }, i) => {
+    this.stops.forEach(({ el, say, over, top, x, y, w, h, reserve }, i) => {
       el.classList.toggle('on', here && i === on);
       if (i !== on) return;
       const shift = Math.round(clamp(scrollY - top, 0, over));
       say.style.translate = shift ? `0 ${-shift}px` : '';
-      if (el.dataset.act === 'studio') {
-        const { x, y, w, h } = this.studio;
+      if (reserve) {
         // Before the words arrive, steer the birds into the remaining sky.
         const strength = 1 - smooth(0.3, 0.49, Math.abs(u - i));
         const r = view.bird * 1.6 + 4;
@@ -210,9 +208,14 @@ class Show {
     this.mark();
     this.scene.settle();
   }
-  go(stop) {
-    const { top } = this.stops[clamp(Math.round(stop), 0, this.stops.length - 1)];
-    scrollTo({ top: top + 2, behavior: 'instant' });
+  go(stop, control) {
+    const { top, over, say } = this.stops[clamp(Math.round(stop), 0, this.stops.length - 1)];
+    let lift = 0;
+    if (control && say.contains(control)) {
+      const shift = parseFloat(say.style.translate.split(' ')[1]) || 0;
+      lift = clamp(control.getBoundingClientRect().bottom - shift + 20 - innerHeight, 0, over);
+    }
+    scrollTo({ top: top + lift + 2, behavior: 'instant' });
   }
 }
 
@@ -235,8 +238,9 @@ function quiet(show) {
         if (scene.band) return;
         if (Math.round(show.where()) !== scene.u) at();
         else {
+          const before = scene.flock.clear?.top;
           show.mark();
-          if (scene.flock.clear) scene.draw();
+          if (scene.flock.clear?.top !== before) scene.draw();
         }
       });
     },
@@ -276,11 +280,20 @@ function resizing(show) {
     if (stay === null && !show.scene.band) stay = Math.round(show.scene.u);
     timer = setTimeout(() => {
       if (Math.abs(canvas.clientWidth - show.w) < 2 && Math.abs(canvas.clientHeight - show.h) < 2) {
+        // Browser bars can change the reading height without resizing the sky.
+        if (!show.scene.band && show.screen !== innerHeight) {
+          show.refresh();
+          show.mark();
+        }
         stay = null;
         return;
       }
       show.layout();
-      if (!show.scene.band && !pinned && stay && Math.round(show.where()) !== stay) show.go(stay);
+      if (!show.scene.band && !pinned && stay) {
+        const target = readingApp(false);
+        if (show.stops[stay]?.say.contains(target) || Math.round(show.where()) !== stay)
+          show.go(stay, target);
+      }
       stay = null;
       show.mark();
       show.scene.settle();
@@ -311,13 +324,14 @@ async function start() {
   root.classList.add('lit'); // the words' own styles count for the layout
   show.layout();
   canvas.addEventListener('webglcontextlost', () => root.classList.replace('lit', 'plain'));
-  restoreReading((i) => show.go(i));
+  restoreReading((i, _act, control) => show.go(i, control));
   resizing(show);
   if (pinned) return posed(show);
   if (!band) {
     // App names and descriptions need not have the same number of lines.
     const observer = new ResizeObserver(() => {
       if (!root.classList.contains('lit')) return;
+      if (show.stops.every(({ say, w, h }) => say.offsetWidth === w && say.offsetHeight === h)) return;
       show.refresh();
       show.mark();
       if (still) show.scene.draw();
@@ -325,13 +339,14 @@ async function start() {
     for (const { say } of show.stops) observer.observe(say);
     document.addEventListener('focusin', (e) => {
       const stop = show.acts.indexOf(e.target.closest('.act'));
-      if (stop < 0) return;
-      const { top, over, say } = show.stops[stop];
+      if (stop < 0 || !root.classList.contains('lit')) return;
       const box = e.target.getBoundingClientRect();
-      const offset = parseFloat(say.style.translate.split(' ')[1]) || 0;
-      const adjust = Math.max(0, box.bottom - offset + 20 - innerHeight);
       if (Math.round(show.where()) !== stop || box.top < 4 || box.bottom > innerHeight - 4)
-        scrollTo({ top: top + clamp(adjust, 0, over), behavior: 'instant' });
+        show.go(stop, e.target);
+      if (!still && !show.acts[stop].classList.contains('on') && e.target.matches(':focus-visible')) {
+        show.jump(stop);
+        show.wake();
+      }
     });
   }
   if (still) return quiet(show);
