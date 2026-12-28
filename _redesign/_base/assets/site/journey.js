@@ -16,7 +16,9 @@ export function journey(plan) {
   const canvas = document.querySelector('canvas.world');
   const stops = [...document.querySelectorAll('[data-stop]')];
   if (!canvas || !stops.length) return;
-  const c = canvas.getContext('2d', { alpha: false });
+  // A 3D journey brings the context it already prepared. No second canvas
+  // or scene clock is needed for the stop and interaction bookkeeping.
+  const c = plan.gl ?? canvas.getContext('2d', { alpha: false });
   if (!c) return;
   const steps = plan.settle ?? 20;
   const held = query.has('u');
@@ -56,7 +58,8 @@ export function journey(plan) {
   let last,
     animation = 0,
     pending = null,
-    needsLayout = false;
+    needsLayout = false,
+    lost = false;
 
   function layout() {
     const bottom = Math.max(0, root.scrollHeight - innerHeight);
@@ -96,6 +99,8 @@ export function journey(plan) {
     s.name = s.frame(s.i).name;
   }
   function paint() {
+    if (lost) return;
+    if (plan.gl) return plan.draw(s);
     c.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
     c.save();
     plan.draw(s);
@@ -111,6 +116,7 @@ export function journey(plan) {
     paint();
   }
   function measure(first = false) {
+    if (lost) return false;
     if (!first && document.hidden) {
       needsLayout = true;
       return;
@@ -155,7 +161,7 @@ export function journey(plan) {
   }
   function animate(now) {
     animation = 0;
-    if (document.hidden || held) return;
+    if (lost || document.hidden || held) return;
     position(where());
     if (pending != null) {
       const count = pending;
@@ -171,7 +177,7 @@ export function journey(plan) {
   }
   function wake() {
     last = 0;
-    if (!held && !animation && !document.hidden) animation = requestAnimationFrame(animate);
+    if (!lost && !held && !animation && !document.hidden) animation = requestAnimationFrame(animate);
   }
   // Fit the artwork before hiding its plain title. Body links remain in the same order throughout.
   // Reveal the live controls for measurement without changing what the reader sees mid-frame.
@@ -214,9 +220,24 @@ export function journey(plan) {
   const observer = new ResizeObserver(() => measure());
   for (const el of [canvas, ...stops]) observer.observe(el);
   addEventListener('resize', () => measure());
+  if (plan.gl) {
+    // A discarded context leaves the same ordinary page as unavailable
+    // graphics. Don't keep asking for frames the browser cannot present.
+    canvas.addEventListener(
+      'webglcontextlost',
+      () => {
+        lost = true;
+        cancelAnimationFrame(animation);
+        observer.disconnect();
+        root.classList.remove('lit', 'drawn');
+      },
+      { once: true },
+    );
+  }
   if (plan.tap)
     addEventListener('click', (e) => {
       if (
+        lost ||
         e.defaultPrevented ||
         e.target.closest('a,button,summary,input,select,textarea,label') ||
         getSelection()?.toString()
@@ -226,7 +247,7 @@ export function journey(plan) {
       s.act(() => plan.tap(s, e.clientX, e.clientY, index < 0 ? s.i : index));
     });
   apps.on(({ was, d }) => {
-    if (!was) return;
+    if (!was || lost) return;
     s.act(() => plan.change?.(s, d));
   });
   return s;

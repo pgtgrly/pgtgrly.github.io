@@ -55,6 +55,8 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - An illustrated scroll can borrow `journey` and the brushes in `paintbox.js`. Only the designs that import them load them. Koi is an example. Give a `canvas.world` a size in CSS. Mark sections with `data-stop` and reserve room for pictures with `data-view` inside them.
 - Pass `journey` a `draw(s)` function. It gets the context `s.c`, size `s.W` and `s.H`, seconds `s.t`, fractional stop `s.u`, `s.frame(i)` with the picture’s centre and size, and `s.app`. Supply `size(s)`, `tick(s, dt)`, `tap(s, x, y, i)` or `change(s, direction)` as needed. Use `s.act(fn)` for button actions. Set `pixels` to cap the drawing surface and `settle` to the number of steps a still needs.
 
+- A WebGL journey can pass its prepared context as `gl`. Set it up on `canvas.world` with `surface`, then call `journey`. Use `size(s)` to set its viewport and `draw(s)` to paint. Keep the heading readable without the `lit` class in case the browser drops the context.
+
 ### Keeping a page light
 
 - Let the name and links appear before starting the graphics. `surface.js` can ask the scene's own canvas for a context. Match the renderer's options on that first call. `reader.js` can remember where a visitor has scrolled while the scene is being made.
