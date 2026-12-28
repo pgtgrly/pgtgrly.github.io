@@ -50,7 +50,7 @@ const calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches,
   };
 const fail = (e) => {
   console.info(
-    'The picture could not start, so the page is showing its words alone.',
+    'The picture could not start, so the page is showing the wood in print.',
     String(e?.stack || e).slice(0, 1500),
   );
   root.classList.remove('deep', 'lit');

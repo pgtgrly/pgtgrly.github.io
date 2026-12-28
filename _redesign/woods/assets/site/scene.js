@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day in the wood: what the visitor can do, what is grown and lit first, and the clock.
+import { bookmark, onRestart } from './reader.js';
 import { state } from './state.js';
 import { clamp, TAU } from './kit/shape.js';
 import { before, after, speller } from './speller.js';
@@ -269,7 +270,7 @@ if (pin == null) {
       if (!e.target.matches(':focus-visible')) return;
       if (e.target === s) return;
       const i = +s.dataset.stop;
-      if (Math.abs(S.u - i) > 0.15) visit(i);
+      if (Math.abs(S.u - i) > 0.15) scrollTo({ top: step * i, behavior: 'instant' });
     });
   for (const a of document.querySelectorAll('a[href^="#"]'))
     a.addEventListener('click', (e) => {
@@ -308,8 +309,24 @@ addEventListener('resize', () => {
   clearTimeout(S.rz);
   S.rz = setTimeout(() => (band == null || w !== vw ? startOver() : 0), 350);
 });
+const restore = band == null ? bookmark() : null;
+const restart = band == null ? onRestart(() => S.u) : null;
 root.classList.add('deep');
 layout();
+const resume = (i) => {
+  S.u = clamp(i, 0, LAST);
+  scrollTo({ top: step * S.u, behavior: 'instant' });
+};
+restore?.((_, stop, control) => {
+  resume(+stop.dataset.stop);
+  const box = control?.closest('.copy');
+  if (box) box.scrollTop = box.scrollHeight;
+});
+restart?.((i) => {
+  resume(Math.round(i));
+  const studio = $('.studio .copy');
+  if (S.u === 2 && root.hasAttribute('data-other-app')) studio.scrollTop = studio.scrollHeight;
+});
 words_();
 document.fonts?.ready.then(layout);
 const takeAll = async (u) => {
