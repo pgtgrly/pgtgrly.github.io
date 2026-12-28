@@ -625,3 +625,23 @@ html:not(.lit) .app .maker {
   margin: 0.12rem 0 0.34rem 0.7rem;
   pointer-events: none;
 }
+
+/* The app's larger pendulum can be beyond the edge on short screens. */
+@media (max-aspect-ratio: 1) and (max-height: 38rem), (max-height: 30rem) {
+  .app .maker {
+    display: block;
+    float: right;
+    width: min(24%, 5rem);
+    height: auto;
+    margin: 0.1rem 0 0.3rem 0.55rem;
+    pointer-events: none;
+  }
+}
+
+/* Center the six 44px buttons in the border of the page. */
+@media (pointer: coarse) and (max-width: 23rem) {
+  .lit.tall .flap .leaf .apps-nav {
+    width: 16.5rem;
+    margin-inline: calc((100% - 16.5rem) / 2);
+  }
+}
