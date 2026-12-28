@@ -188,10 +188,16 @@ body.front {
 }
 .next {
   justify-self: start;
+  width: min(100%, 26rem);
+  min-width: 0;
+}
+.next .apps {
+  min-width: 0;
 }
 .next .apps-nav {
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 2px;
+  margin-inline: -1rem -0.72rem;
 }
 .next .big {
   margin-top: 0.4rem;
@@ -703,4 +709,37 @@ html:not(.js) .app h3 .inlay {
   width: 1.8em;
   height: 1.8em;
   transform: rotate(7deg);
+}
+/* Short screens can keep the specimen alongside its slip, at the
+   scale of the crew. Free the lower edge beside the brass eyelet. */
+@media (max-width: 23rem) {
+  .studio .next .apps-nav {
+    gap: 0;
+    margin-inline: -1.61rem -0.72rem;
+  }
+}
+@media (min-width: 31rem) and (max-width: 60rem) and (max-height: 32rem) {
+  .lit .studio {
+    grid-template-columns: minmax(0, 1fr) minmax(19.6rem, 48%);
+    gap: 1rem;
+    padding-block: 3.6rem;
+  }
+  .lit .studio .spot,
+  .lit .studio .spot[data-find='word'] {
+    height: min(60svh, 38vw);
+  }
+  .lit .studio .tag {
+    width: 100%;
+    padding: 0.9rem 0.88rem 0.94rem 2.5rem;
+  }
+  .lit .studio .tag h2 {
+    font-size: 1.46rem;
+  }
+  .lit .studio .next .apps-nav {
+    margin-inline: -1.22rem -0.7rem;
+    margin-top: 0.14rem;
+  }
+  .lit .studio .next p {
+    margin-top: 0.36rem;
+  }
 }
