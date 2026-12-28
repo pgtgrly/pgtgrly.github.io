@@ -782,3 +782,88 @@ html:not(.js) [data-sound] {
     grid-row: 1;
   }
 }
+/* Keep the early, unlit print navigable even on the smallest leaf.
+   Its engraving disappears when the moving scene takes over. */
+.js .impression {
+  display: none;
+}
+html:not(.js) .impression {
+  display: block;
+  float: right;
+  margin: 0.1rem 0 0.3rem 0.8rem;
+  width: min(28%, 8rem);
+  pointer-events: none;
+}
+html:not(.js) .app {
+  display: flow-root;
+}
+html:not(.js) .front :is(.stop a, .top a) {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.js) .front .apps {
+  --app-size: 44px;
+  --app-w: 0px;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+html:not(.js) .front .apps > .apps-nav {
+  gap: 0;
+  justify-content: space-evenly;
+  clear: both;
+}
+html:not(.js) .front .apps > .apps-nav > button {
+  height: 44px;
+  width: 44px;
+  margin: 0;
+}
+@container (width < 450px) {
+  html:not(.js) .front .apps > .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+@container (width < 277px) {
+  html:not(.js) .front .apps > .apps-nav .dot {
+    display: none;
+  }
+  html:not(.js) .front .apps > .apps-nav {
+    justify-content: space-between;
+  }
+}
+
+html:not(.js) .s-name .skyline {
+  float: none;
+  margin: 0 auto 1rem;
+  width: min(100%, 50rem);
+}
+html:not(.js) .s-name {
+  padding-top: 6.8rem;
+}
+html:not(.js) .front .exits.exits.exits {
+  top: 3.6rem;
+  right: max(0.8rem, env(safe-area-inset-right));
+}
+html:not(.js) .s-studio .impression {
+  width: min(24%, 6rem);
+}
+html:not(.js) .front .top [data-sound] {
+  display: none;
+}
+.js .front .s-studio .apps {
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
+}
+@container (width < 303px) {
+  .js .front .s-studio .apps-nav button.dot {
+    display: none;
+  }
+  .js .front .s-studio .apps-nav {
+    justify-content: space-between;
+    gap: 0;
+    padding: 0 0.35rem;
+  }
+}

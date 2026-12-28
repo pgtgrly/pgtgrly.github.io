@@ -15,7 +15,7 @@ layout: null
 <canvas class="screen" data-screen="tour" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop s-name" data-stop="name">
-  <h1 class="vh">{{ t.name }}</h1>
+  <h1 class="vh">{{ t.name }}</h1>{% include skyline.html %}
   <div class="box"><p>{{ t.bio }}</p></div>
   <p class="aside live">Scroll to travel with {{ cast.dog }}. Tap for a bark.</p>
 </header>
@@ -28,7 +28,7 @@ layout: null
     <div class="box"><h2 id="h-s">{{ t.studio.name }}</h2>
       <div class="cols">
         <div><p><span class="line">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</span>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="live" data-do="bang">Light the fuse</button></p></div>
-        {% if game %}<div class="game">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
+        {% if game %}<div class="game">{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include prize.html %}<h3>{{ game.name }}</h3><p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}</div>{% endif %}
       </div>
     </div>
   </section>
