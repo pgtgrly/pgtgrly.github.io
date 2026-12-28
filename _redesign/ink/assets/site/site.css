@@ -600,7 +600,7 @@ html:not(.js) .links li {
   margin: 0 !important;
 }
 html:not(.js) .links a {
-  display: inline-block;
+  display: inline-flex;
   min-width: 1.6rem;
 }
 html:not(.js) .s-studio {
@@ -853,11 +853,51 @@ html:not(.js) .snow {
   display: none;
 }
 html:not(.js) .front :is(.top, .links, .snow, .night) a {
+  display: inline-flex;
   min-height: 44px;
-  align-content: center;
+  align-items: center;
 }
 html:not(.js) .front .links a {
   min-width: 44px;
+}
+html:not(.js) .front main {
+  overflow-wrap: anywhere;
+}
+html:not(.js) .snow .apps {
+  min-width: 0;
+}
+@media (max-width: 29rem) {
+  html:not(.js) .front .top {
+    padding-block: 0;
+  }
+  html:not(.js) .front .top a:last-child span:first-child {
+    display: none;
+  }
+  html:not(.js) .front .top a:last-child .brief {
+    display: inline;
+  }
+  html:not(.js) .night {
+    padding-inline: 1rem;
+  }
+  html:not(.js) .flat.mark {
+    display: block;
+    float: none;
+    margin: 0 auto 0.85rem;
+    width: 5.8rem;
+  }
+  html:not(.js) .snow {
+    padding-inline: 0;
+  }
+  html:not(.js) .snow .apps-nav {
+    justify-content: center;
+    margin-inline: 0;
+  }
+  html:not(.js) .front h3 {
+    font-size: clamp(1.55rem, 7.9vw, 2rem);
+  }
+  html:not(.js) .front h2 {
+    font-size: clamp(1.4rem, 6.95vw, 1.8rem);
+  }
 }
 
 /* On plain paper each title still carries its own picture. */
