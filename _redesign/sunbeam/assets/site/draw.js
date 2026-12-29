@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The brush: flat shapes with soft shading, and glow in steps. Every picture is painted with these and nothing else.
+import { lowPower } from './surface.js';
+
 export const TAU = Math.PI * 2;
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const mix = (a, b, t) => a + (b - a) * t;
@@ -15,18 +17,29 @@ export const dice = (n) => {
 export const between = (n, a, b) => a + dice(n) * (b - a);
 
 const hex = (colour) => [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
-const blends = new Map();
+const blends = new Map(),
+  rgba = new Map();
+function channels(colour) {
+  let rgb = rgba.get(colour);
+  if (!rgb) {
+    rgb = hex(colour).join();
+    if (rgba.size >= 512) rgba.delete(rgba.keys().next().value);
+    rgba.set(colour, rgb);
+  }
+  return rgb;
+}
 // a colour between two others, written as #rrggbb
 export const blend = (a, b, t) => {
   const key = `${a}${b}${Math.round(t * 48)}`;
   if (!blends.has(key)) {
     const [p, q] = [hex(a), hex(b)];
     const say = (v) => Math.round(v).toString(16).padStart(2, '0');
+    if (blends.size >= 4096) blends.delete(blends.keys().next().value);
     blends.set(key, `#${p.map((v, i) => say(mix(v, q[i], Math.round(t * 48) / 48))).join('')}`);
   }
   return blends.get(key);
 };
-export const thin = (colour, alpha) => `rgba(${hex(colour).join()},${clamp(alpha).toFixed(3)})`;
+export const thin = (colour, alpha) => `rgba(${channels(colour)},${clamp(alpha).toFixed(3)})`;
 
 /* ---- colour that runs from one shade to another ---- */
 export function down(c, y0, y1, ...colours) {
@@ -166,17 +179,31 @@ export function eyes(c, x, y, r, gap, colour, time = 0, { look = [0, 0], shut = 
 }
 
 /* ---- things there are hundreds of are painted once and then stamped ---- */
+// Quantise before caching. The zoom changes every frame and the
+// backing resolution changes during a turn, but the source art only
+// needs a few sizes. Return storage to the browser on eviction.
 const stamps = new Map();
+const limit = lowPower ? 1140000 : 2880000;
+let pixels = 0;
 export function stamp(key, size, sharp, paint) {
-  const full = `${key} ${Math.round(size)} ${sharp}`;
-  if (!stamps.has(full)) {
-    const px = Math.ceil(size * sharp),
-      sheet = Object.assign(document.createElement('canvas'), { width: px, height: px }),
-      c = sheet.getContext('2d');
-    c.scale(px / size, px / size);
-    c.translate(size / 2, size / 2);
-    paint(c);
-    stamps.set(full, sheet);
+  const px = Math.min(1024, Math.ceil(size * sharp));
+  const full = key + ' ' + px;
+  let sheet = stamps.get(full);
+  if (sheet) return sheet;
+  while (stamps.size && (pixels + px * px > limit || stamps.size >= 162)) {
+    const old = stamps.keys().next().value;
+    const spent = stamps.get(old);
+    pixels -= spent.width * spent.height;
+    spent.width = spent.height = 1;
+    stamps.delete(old);
   }
-  return stamps.get(full);
+  sheet = document.createElement('canvas');
+  sheet.width = sheet.height = px;
+  const c = sheet.getContext('2d');
+  c.scale(px / size, px / size);
+  c.translate(size / 2, size / 2);
+  paint(c);
+  stamps.set(full, sheet);
+  pixels += px * px;
+  return sheet;
 }

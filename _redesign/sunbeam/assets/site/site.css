@@ -31,6 +31,7 @@ body {
   font-size: clamp(100%, 62% + 0.42vw, 135%);
 }
 .front {
+  --app-w: 0px;
   overflow-x: clip;
   background: var(--bg);
 }
@@ -223,6 +224,9 @@ body {
   padding-top: 1.15rem;
   pointer-events: none;
 }
+.top .brief {
+  display: none;
+}
 .top a {
   min-height: 44px;
   pointer-events: auto;
@@ -406,23 +410,27 @@ body {
   gap: 0.5rem 1.3rem;
 }
 .ends a {
+  min-width: 46px;
+  text-align: center;
   font-size: 1.25rem;
 }
 .words .outs {
   margin-top: 0.9rem;
 }
 
-/* ---- without the picture it is a plain page ---- */
-html:not(.js) :is(.live, .spot) {
+/* A flowing page until the lamp is ready. There are no empty journeys between stops. */
+html:not(.lit) :is(.live, .spot) {
   display: none;
 }
-html:not(.js) .front > .stop,
-html:not(.js) main .stop {
+html:not(.lit) .front > .stop:not(.sun),
+html:not(.js) .front > .sun,
+html:not(.lit) main .stop {
   display: block;
   min-height: 0;
   padding-block: 1.2rem;
 }
-html:not(.js) .words {
+html:not(.lit) .stop:not(.sun) .words,
+html:not(.js) .sun .words {
   position: static;
   width: auto;
   max-width: 42rem;
@@ -435,20 +443,20 @@ html:not(.js) .words {
 html:not(.js) .front h1 {
   margin-top: 1.4rem;
 }
-html:not(.js) .aside {
+html:not(.lit) .aside {
   display: none; /* there is nothing to touch */
 }
-html:not(.js) .talks {
+html:not(.lit) .talks {
   display: block;
   margin: 1rem 0 0;
 }
-html:not(.js) .talks li {
+html:not(.lit) .talks li {
   display: block;
   max-width: 42rem;
   padding: 0 0 0.9rem;
   text-align: left;
 }
-html:not(.js) :is(.posts-here li, .mind .all) {
+html:not(.lit) :is(.posts-here li, .mind .all) {
   padding-left: 0;
 }
 html:not(.lit) :is([data-bang], [data-throw]) {
@@ -456,7 +464,7 @@ html:not(.lit) :is([data-bang], [data-throw]) {
 }
 
 /* ---- upright: the picture above, the words below it, and the page carries both ---- */
-@media (max-width: 46rem), (max-aspect-ratio: 5/6) {
+@media (max-width: 30rem), (max-width: 46rem) and (max-aspect-ratio: 6/5), (max-aspect-ratio: 5/6) {
   .way.longer {
     height: 150svh;
   }
@@ -519,19 +527,19 @@ html:not(.lit) :is([data-bang], [data-throw]) {
   .talks a {
     font-size: 1.05rem;
   }
-  .js .leaf,
-  .js .mind,
-  .js .edge {
+  .lit .leaf,
+  .lit .mind,
+  .lit .edge {
     display: block;
     padding-block: 52svh 1.1rem;
   }
-  .js .leaf {
+  .lit .leaf {
     padding-top: clamp(17rem, 43svh, 30rem);
   }
-  .js .mind {
+  .lit .mind {
     padding-top: 50svh;
   }
-  .js .edge {
+  .lit .edge {
     padding-top: 60svh;
   }
   .leaf .words {
@@ -558,7 +566,7 @@ html:not(.lit) :is([data-bang], [data-throw]) {
     width: auto;
     min-width: 0;
   }
-  .js .mind .words {
+  .lit .mind .words {
     margin-inline: calc(1.7rem - var(--gutter)) calc(0.9rem - var(--gutter));
   }
   .posts-here a {
@@ -657,5 +665,204 @@ html:not(.lit) :is([data-bang], [data-throw]) {
   }
   .size.size.size.aside {
     font-size: 0.96rem;
+  }
+}
+/* On a short screen keep the name below the navigation. The press,
+   the nerve endings and the rock take the other side of the window. */
+.front {
+  overflow-anchor: none;
+}
+html:not(.lit) .stop:not(.sun) .words {
+  min-width: 0;
+}
+html:not(.lit) .front .talks li {
+  display: block;
+  width: 100%;
+  padding: 0 0 1.12rem;
+}
+html:not(.lit) .front .talks p {
+  padding: 0.85rem 1rem;
+}
+@media (min-width: 30.01rem) and (max-width: 46rem) and (min-aspect-ratio: 6/5),
+  (min-width: 46.01rem) and (max-height: 37rem) {
+  :root {
+    --exits-top: 0.065rem;
+    --exits-size: 0.872rem;
+    --exits-side: max(0.9rem, env(safe-area-inset-right));
+    --exits-gap: 0.8rem;
+    --exits-pad: 0.035rem;
+  }
+  .front .top {
+    position: relative;
+    left: auto;
+    right: auto;
+    justify-content: flex-start;
+    padding-top: 0.4rem;
+    gap: 1rem;
+    font-size: 1rem;
+  }
+  .front .sun {
+    padding-inline: max(0.85rem, env(safe-area-inset-left));
+  }
+  .front .sun .words {
+    left: var(--gutter);
+    max-width: 36rem;
+    width: calc(100% - 2 * var(--gutter));
+    padding: 0 0 0.3rem;
+    bottom: 0.6rem;
+  }
+  .sun .lead {
+    font-size: clamp(1.09rem, 2.4vw, 1.42rem);
+    line-height: 1.25;
+  }
+  .leaf .words,
+  .mind .words,
+  .edge .words {
+    min-width: 0;
+    width: clamp(17rem, 47vw, 23rem);
+    line-height: 1.36;
+  }
+  .lit .leaf,
+  .lit .mind,
+  .lit .edge {
+    display: flex;
+    align-items: center;
+    padding-block: 1rem;
+    padding-inline: max(1rem, env(safe-area-inset-left));
+  }
+  .lit .leaf {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+  }
+  .leaf .words {
+    width: clamp(18.75rem, 47vw, 23rem);
+    padding: 1.2rem 0.92rem;
+    border-radius: 1.2rem;
+    font-size: 1rem;
+  }
+  .leaf .words .apps {
+    margin-top: 0.42rem;
+    padding-top: 0.52rem;
+    --app-size: 2.75rem;
+  }
+  .words :is(p, ul, ol) {
+    margin-top: 0.48rem;
+  }
+  .words h2 {
+    font-size: 1.35rem;
+  }
+  .words h3 {
+    font-size: 1.18rem;
+  }
+  .space {
+    padding-top: 1.45rem;
+  }
+  .space .words {
+    margin-left: min(28vw, 42svh);
+    max-width: 28rem;
+  }
+  .front .talks {
+    --globe: clamp(5.4rem, 15vw, 8rem);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem 0.72rem;
+    margin-top: 0.52rem;
+  }
+  .talks li,
+  .talks li:nth-child(3n + 2) {
+    display: block;
+    width: 100%;
+    padding-top: 0;
+    text-align: center;
+  }
+  .talks .spot {
+    margin: 1.6rem auto 0.6rem;
+  }
+  .talks p {
+    padding: 0.42rem 0.65rem 0.9rem;
+    overflow-wrap: anywhere;
+  }
+  .talks a {
+    font-size: 1rem;
+  }
+  .talks .when {
+    font-size: 0.91rem;
+  }
+  .lit .mind .words {
+    width: clamp(17.75rem, 48vw, 22rem);
+    margin-inline: 0;
+    padding: 1.28rem 0.92rem 1.4rem 1.25rem;
+    border-radius: 2rem;
+  }
+  .posts-here .spot {
+    left: -1.25rem;
+  }
+  .posts-here a {
+    font-size: 1rem;
+  }
+  .ends {
+    gap: 0.2rem 0.85rem;
+  }
+  .ends a {
+    font-size: 1.08rem;
+  }
+  .edge .words .outs {
+    margin-top: 0.3rem;
+  }
+}
+@media (max-width: 43rem) {
+  .front .top a:last-child span:first-child {
+    display: none;
+  }
+  .front .top .brief {
+    display: inline;
+  }
+}
+@media (max-width: 34rem) and (min-aspect-ratio: 6/5) {
+  .front .top {
+    gap: 0.7rem;
+    font-size: 0.9rem;
+  }
+  :root {
+    --exits-size: 0.8rem;
+    --exits-gap: 0.57rem;
+  }
+}
+@media (max-width: 30rem) {
+  .front .leaf .words h2 {
+    font-size: clamp(1.15rem, 5.1vw, 1.45rem);
+    overflow-wrap: anywhere;
+  }
+  .front .edge .words {
+    margin-inline: calc(0.82rem - var(--gutter));
+  }
+  .front .ends {
+    column-gap: 0.85rem;
+  }
+  .front .ends a {
+    font-size: 1rem;
+  }
+}
+/* Four stops and both arrows fit side by side even in the
+   pocket-sized press. Leave the corner rivets above the heading. */
+@media (max-width: 22.5rem) {
+  .lit .leaf .words {
+    margin-inline: calc(0.625rem - var(--gutter));
+    padding-inline: 0.98rem;
+    padding-top: 1.7rem;
+  }
+  .lit .leaf h2 {
+    font-size: 1.3rem;
+  }
+}
+@media (forced-colors: active) {
+  .lit .front .sun h1 {
+    width: 100%;
+    height: auto;
+    clip-path: none;
+    left: 0;
+    top: 38svh;
+    text-align: center;
+    color: CanvasText;
+    background: Canvas;
   }
 }

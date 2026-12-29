@@ -22,12 +22,16 @@
 // It keeps the promises that `worlds check` and `worlds time` rely on: "lit" on the page once there is a picture, and with
 // ?u=2&warm=20 in the address the world holds still at the third stop and says "ready" in its title.
 import { whileVisible } from './visible.js';
+import { sceneRatio } from './surface.js';
+import { afterTurn, bookmark, holdApp } from './reader.js';
 import { GLOW, lamp } from './lamp.js';
 import { LIT } from './moods.js';
 import { ruler, width } from './ruler.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const upright = matchMedia('(max-width: 46rem), (max-aspect-ratio: 5/6)'); // the same as in site.css
+const upright = matchMedia(
+  '(max-width: 30rem), (max-width: 46rem) and (max-aspect-ratio: 6/5), (max-aspect-ratio: 5/6)',
+); // the same as in site.css
 const ask = new URLSearchParams(location.search);
 const MOST = (navigator.deviceMemory ?? 8) <= 4 ? 1.85e6 : 3.15e6; // more pixels than this cost time and show nothing
 const SETTLED = 66; // frames after which whatever was begun is there to see
@@ -100,7 +104,10 @@ export async function stage({ places, ways, wide }) {
     canvas.addEventListener('click', tapped);
     light = null;
     s.near = c = canvas.getContext('2d', { alpha: false });
-    if (s.W) pixels();
+    if (s.W) {
+      pixels();
+      if (calm || held) show();
+    }
     return c;
   }
 
@@ -121,6 +128,8 @@ export async function stage({ places, ways, wide }) {
           r: Math.min(r.width, r.height) / 2,
         };
       });
+      place.spots = place.marks.map(({ x, y, r }) => ({ x, y, r }));
+      place.scroll = undefined;
       place.tall = s.H + (s.phone ? until[i] - from[i] : 0);
       place.free = room(e);
       const w = e.querySelector('.words').getBoundingClientRect();
@@ -139,31 +148,66 @@ export async function stage({ places, ways, wide }) {
     return { x, y: 0, w: (x ? s.W : words.left - gap) - x, h: s.H };
   }
   function pixels() {
-    s.sharp =
-      Math.min(devicePixelRatio || 1, 2, Math.sqrt((light?.basic ? 870000 : MOST) / (s.W * s.H))) * cut;
+    // With software lighting only, pay for extra detail when the
+    // picture is still. Coarse uploads keep moving scenes responsive.
+    const moving = light?.basic && !s.still;
+    const ratio = Math.min(moving ? 1.2 : 2, devicePixelRatio || 1);
+    const area = moving ? 450000 : light?.basic ? 870000 : MOST;
+    s.sharp = sceneRatio(s.W, s.H, ratio, 1, area, 4096) * cut;
     for (const q of new Set([canvas, c.canvas, s.near.canvas])) {
       const width = Math.round(s.W * s.sharp),
         height = Math.round(s.H * s.sharp);
       if (q.width !== width) q.width = width;
       if (q.height !== height) q.height = height;
     }
-    s.fire.canvas.width = Math.ceil(s.W / GLOW);
-    s.fire.canvas.height = Math.ceil(s.H / GLOW);
+    s.fire.canvas.width = light ? Math.ceil(s.W / GLOW) : 1;
+    s.fire.canvas.height = light ? Math.ceil(s.H / GLOW) : 1;
     light?.size(s.W, s.H);
+  }
+  // Remember which paragraph or passage was under the centre of the
+  // window. Measure it again after turning, without rebuilding the
+  // whole picture when only the browser chrome moves.
+  let reading;
+  function remember(force = false) {
+    if (held) return;
+    const center = scrollY + innerHeight * 0.5;
+    if (!force && reading?.center === center) return;
+    let i = 0;
+    while (i + 1 < from.length && center >= from[i + 1]) i++;
+    const foot = until[i] + s.H;
+    const gap = i + 1 < from.length && center > foot;
+    const start = gap ? foot : from[i];
+    const end = gap ? from[i + 1] : foot;
+    reading = { i, gap, center, fraction: (center - start) / Math.max(1, end - start) };
   }
   function fit() {
     const [W, H] = [innerWidth, canvas.clientHeight || innerHeight];
-    // a phone says "resize" each time its address bar comes or goes. The canvas is as tall as without one, so nothing changes
-    if (s.W === W && s.H === H) return measure();
+    if (!W || !H || (s.W === W && s.H === H)) return;
+    const ready = !!s.W;
+    const turn = reading && W !== s.W;
     s.W = W;
     s.H = H;
     s.phone = upright.matches;
-    s.e = s.phone ? Math.min(s.W / 390, s.H / 700, 1.9) : Math.max(0.5, Math.min(s.W / 1440, s.H / 900));
+    s.e = s.phone ? Math.min(W / 390, H / 700, 1.9) : Math.max(0.5, Math.min(W / 1440, H / 900));
     pixels();
     measure();
+    if (turn) {
+      const { i, gap, fraction } = reading;
+      const foot = until[i] + s.H;
+      const start = gap ? foot : from[i];
+      const end = gap ? from[i + 1] : foot;
+      const y = start + fraction * (end - start) - innerHeight * 0.5;
+      const top = gap ? y : afterTurn(y, stops[i]);
+      scrollTo({ top, behavior: 'instant' });
+      stops.forEach((_, j) => settle(j));
+    }
     all.forEach((p) => p.size(s));
-    if (calm || held) s.run(1);
-    else show();
+    if (!held) s.u = where();
+    remember(true);
+    if (ready) {
+      if (calm || held) s.run(1);
+      else show();
+    }
   }
 
   /* ---- how far the visitor is ---- */
@@ -176,9 +220,11 @@ export async function stage({ places, ways, wide }) {
   }
   function settle(i) {
     const place = all[i];
+    if (place.scroll === scrollY) return place;
+    place.scroll = scrollY;
     place.lift = s.phone ? Math.max(0, Math.min(until[i] - from[i], scrollY - from[i])) : 0;
     place.below = Math.max(0, from[i] - scrollY);
-    place.spots = place.marks.map(({ x, y, r }) => ({ x, y: y - scrollY, r }));
+    for (let n = 0; n < place.spots.length; n++) place.spots[n].y = place.marks[n].y - scrollY;
     return place;
   }
 
@@ -191,7 +237,7 @@ export async function stage({ places, ways, wide }) {
     for (const j of k > 0.001 ? [k < 0.55 && i, k > 0.4 && i + 1] : [i]) {
       if (j === false || !all[j]) continue;
       const place = settle(j);
-      s.pointer = point && k <= 0.001 ? [point.x, point.y + place.lift] : null;
+      s.pointer = point && k <= 0.001 ? [point.x, point.y + (place === places.space ? 0 : place.lift)] : null;
       place.tick(s, dt);
     }
   }
@@ -225,7 +271,8 @@ export async function stage({ places, ways, wide }) {
   }
   function show() {
     drawn = s.u;
-    for (const q of [c, s.near]) q.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
+    c.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
+    if (light) s.near.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
     s.fire.setTransform(1 / GLOW, 0, 0, 1 / GLOW, 0, 0);
     s.fire.fillStyle = '#000000';
     s.fire.fillRect(0, 0, s.W, s.H);
@@ -250,6 +297,7 @@ export async function stage({ places, ways, wide }) {
     const real = (t - last) / 1000 || 0.016,
       dt = Math.min(0.05, real);
     last = t;
+    remember();
     const to = where();
     s.u =
       Math.abs(to - s.u) < 0.0015 || Math.abs(to - s.u) > 1.6
@@ -258,8 +306,14 @@ export async function stage({ places, ways, wide }) {
     move(dt);
     show();
     // a tired machine gets fewer pixels, twice at most, and then no lamp. One that can't do it at all gets none at once
-    if (real < 0.7 && ++frames > 12) late += (real - late) * (frames < 40 ? 0.12 : 0.05);
-    if ((frames > 40 && late > HOPELESS && light) || (frames > 120 && late > SLOW && (cut > 0.55 || light))) {
+    // Count long-running frames, too. Ignore a single loading hitch,
+    // but do not leave a software renderer stuck at one frame a second.
+    if (++frames > (light?.basic ? 5 : 12))
+      late += (Math.min(real, 0.32) - late) * (frames < 40 ? 0.12 : 0.05);
+    if (
+      (frames > (light?.basic ? 18 : 40) && late > HOPELESS && light) ||
+      (frames > 120 && late > SLOW && (cut > 0.55 || light))
+    ) {
       const less = !light || (late < HOPELESS && cut > 0.55);
       frames = late = 0;
       if (less) {
@@ -271,22 +325,42 @@ export async function stage({ places, ways, wide }) {
   }
 
   await sheets();
-  fit();
+  const restore = bookmark('.stop', undefined, holdApp());
   document.documentElement.classList.add('lit');
-  measure();
+  restore();
+  fit();
   addEventListener('resize', fit);
-  let long = 0;
+  let long = document.body.offsetHeight;
   new ResizeObserver(() => {
-    if (long === document.body.offsetHeight) return;
-    long = document.body.offsetHeight;
+    const height = document.body.offsetHeight;
+    if (long === height || !s.W) return;
+    long = height;
     measure();
+    remember(true);
+    if (calm) stillFrame();
   }).observe(document.body);
+
+  let queued = false;
+  function stillFrame() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      remember();
+      s.u = where();
+      if (s.u === drawn) show();
+      else s.run(SETTLED);
+    });
+  }
 
   // on the canvas itself: an iPhone sends no click to the window for a tap on a picture
   function tapped(e) {
     point = { x: e.clientX, y: e.clientY, left: POINTED };
     const i = Math.round(s.u);
-    if (Math.abs(s.u - i) < 0.02) s.act(() => all[i].tap?.(e.clientX, e.clientY + all[i].lift));
+    if (Math.abs(s.u - i) < 0.02) {
+      const place = settle(i);
+      s.act(() => place.tap?.(e.clientX, e.clientY + (place === places.space ? 0 : place.lift)));
+    }
   }
   canvas.addEventListener('click', tapped);
 
@@ -304,23 +378,31 @@ export async function stage({ places, ways, wide }) {
     window.photograph(s.u, +(ask.get('warm') ?? 20));
     document.title += ' ready';
   } else if (calm) {
-    // still pictures: each place is run on until it has settled, and then only goes along with the page
     s.run(SETTLED);
-    addEventListener(
-      'scroll',
-      () => {
-        s.u = where();
-        if (s.u === drawn) show();
-        else s.run(SETTLED);
+    addEventListener('scroll', stillFrame, { passive: true });
+  } else {
+    // Allow only one moving picture in flight. A slower lamp must
+    // never leave canvas uploads blocking the next tap or scroll.
+    let spin = light?.pace(frame);
+    show();
+    whileVisible(
+      (time) => {
+        if (!light && spin) {
+          spin.cancel();
+          spin = null;
+        }
+        (spin ?? frame)(time);
       },
-      { passive: true },
+      {
+        resume(time) {
+          last = time;
+        },
+        pause() {
+          spin?.cancel();
+        },
+      },
     );
-  } else
-    whileVisible(frame, {
-      resume(time) {
-        last = time;
-      },
-    });
+  }
   window.world = s;
   return s;
 }
