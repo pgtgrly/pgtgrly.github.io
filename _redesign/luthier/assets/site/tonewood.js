@@ -184,7 +184,7 @@ export function bench(instrument, d, low) {
     d,
     show,
     release() {
-      for (const q of sheets) q.width = q.height = 1;
+      for (const q of sheets) q.width = q.height = 0;
       sheets.length = 0;
     },
   };
