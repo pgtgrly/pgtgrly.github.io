@@ -116,7 +116,12 @@ html:not(.js) .stop {
 }
 html:not(.js) .frame {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.4rem;
+}
+html:not(.js) .plate {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .js .way {
   height: 1500vh;
@@ -150,12 +155,6 @@ html:not(.js) .frame {
 }
 .js {
   scroll-padding-top: 0;
-}
-.js:not(.lit) .top .frame {
-  opacity: 1;
-}
-.js:not(.lit) .top .frame * {
-  pointer-events: auto !important;
 }
 .say {
   display: grid;
@@ -345,6 +344,10 @@ html:not(.js) .mark {
   right: 6%;
   top: 0;
   width: 48%;
+}
+html:not(.js) .mark .print:not(:first-child),
+html[data-other-app]:not(.js) .mark .print:first-child {
+  display: none;
 }
 html:not(.js) .duo {
   position: absolute;
@@ -960,4 +963,77 @@ html:not(.js) .front::before,
     gap: 0 1rem;
     font-size: 1.25rem;
   }
+}
+
+/* A row of letters made of flour must stay in register with the drawing.
+   On a short stone keep it and the title still while the text moves. */
+.studio .lines {
+  display: contents;
+}
+.studio .tiles {
+  grid-row: 5;
+}
+html:not(.js) .studio .say,
+html:not(.js) .studio .frame {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+html:not(.js) .studio h2 {
+  font-size: clamp(1.5rem, 7.4vw, 4rem);
+  overflow-wrap: anywhere;
+}
+html:not(.js) .studio .apps {
+  width: 100%;
+}
+html:not(.js) .studio .apps-nav {
+  margin-right: -0.4rem;
+}
+.js .studio .lines .apps-nav {
+  margin-inline: 0;
+}
+.js:is(.flat, .short) .studio .say {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.38rem;
+  max-height: calc(100svh - 2.1rem);
+}
+.js:is(.flat, .short) .studio .say:has(.tiles) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.js:is(.flat, .short) .studio .tiles {
+  grid-row: auto;
+}
+.js:is(.flat, .short) .studio .lines {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 0.2rem 0.35rem;
+  scroll-padding-block: 0.36rem;
+}
+.js.tall.short .studio .say {
+  max-height: calc(100svh - clamp(12.5rem, 32svh, 19rem));
+}
+.js:is(.short, .flat) .studio .go {
+  gap: 0.15rem 0.9rem;
+  align-items: center;
+}
+.js:is(.short, .flat) .studio .apps-nav {
+  justify-content: space-between;
+  margin-top: 0.15rem;
+}
+.js.flat .studio h2 {
+  font-size: clamp(1.14rem, 3.65vw, 1.5rem);
+}
+.js.flat .studio .say {
+  font-size: 1rem;
+  line-height: 1.32;
+}
+.js.flat .leaf {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  max-height: calc(100svh - 4.5rem);
 }

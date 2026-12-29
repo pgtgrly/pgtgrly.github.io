@@ -59,10 +59,14 @@ export class Desk {
     lens.aspect = w / h;
     lens.updateProjectionMatrix();
     // a phone's address bar comes and goes: the card stays the shape it was
-    const fresh = !this.built || Math.abs(Math.log(w / h / this.built)) > 0.17;
+    const card = shape(w / h);
+    // Even on the shortest rack the greeting gets two lines in the margin.
+    if (!card.tall && h <= 530) card.foot = 18;
+    const fresh =
+      !this.built || this.shape.foot !== card.foot || Math.abs(Math.log(w / h / this.built)) > 0.17;
     if (fresh) {
       this.built = w / h;
-      this.build(shape(w / h));
+      this.build(card);
     }
     const s = this.shape;
     // the board with the links is over the card, so the card sits a little lower

@@ -27,12 +27,19 @@ export class Paper {
     let z = tall ? (big ? 24 : 17) : big ? min(34, max(20, w / 25)) : min(22, max(16, w / 41));
     if (cell != null) z = tall ? 17 : min(20, max(15, w / 21));
     el.hidden = false;
+    el.classList.remove('long');
     el.style.width = w + 'px';
     el.style.height = '';
     el.style.setProperty('--edge', edge * k + 'px');
     for (; ; z -= 0.5) {
       el.style.fontSize = z + 'px';
       if (el.offsetHeight <= most * k || z <= (low ? 14 : 15)) break; // low: there is little height
+    }
+    // If the sign holds more than a screen, let the lettering scroll on
+    // the board. Making every target ever smaller defeats its purpose.
+    if (cell == null && el.offsetHeight > most * k) {
+      el.classList.add('long');
+      el.style.height = Math.floor(most * k) + 'px';
     }
     el._w = w;
     el._h = el.offsetHeight;

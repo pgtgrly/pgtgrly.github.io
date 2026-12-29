@@ -224,27 +224,30 @@ export class Studio extends Page {
     if (!tall) x = Math.min(x, 58 - wide);
     const draw = (at) => (c) => {
       c.beginPath();
-      const size = Math.min(cw * 0.5, rh * 0.45);
+      const size = Math.min(cw * 0.68, rh * 0.56);
       for (const [mid, d] of [
         [arrow / 2, -1],
         [arrow * 1.5 + step * n, 1],
       ]) {
         c.moveTo(mid * cw + d * size, 0);
-        c.lineTo(mid * cw - d * size * 0.7, -size * 1.15);
-        c.lineTo(mid * cw - d * size * 0.7, size * 1.15);
+        c.lineTo(mid * cw - d * size * 0.25, -size * 1.15);
+        c.lineTo(mid * cw - d * size * 0.95, -size * 1.15);
+        c.lineTo(mid * cw + d * size * 0.22, 0);
+        c.lineTo(mid * cw - d * size * 0.95, size * 1.15);
+        c.lineTo(mid * cw - d * size * 0.25, size * 1.15);
         c.closePath();
       }
       for (let i = 0; i < n; i++) {
         const mid = (arrow + step * (i + 0.5)) * cw;
-        c.moveTo(mid + 99, 0);
-        c.moveTo(mid + size, 0);
-        c.arc(mid, 0, i === at ? size : size * 0.42, 0, 7);
+        const radius = i === at ? size : size * 0.43;
+        c.moveTo(mid + radius, 0);
+        c.arc(mid, 0, radius, 0, Math.PI * 2);
       }
       c.fill();
     };
     this.navs = this.cards.map((_, i) => this.wall.print.line({ x, wide, draw: draw(i) }));
     this.navs.forEach((line, i) =>
-      this.strip({ x, n: wide, ground: this.ground, ink: C.ink }, y, line, this.layers[i]),
+      this.strip({ x, n: wide, ground: C.navy, ink: C.ivory }, y, line, this.layers[i]),
     );
     nav.classList.add('said');
     nav.style.cssText = `left:${x * cw}px;top:${y * rh}px;width:${width * cw}px;height:${2 * rh}px;--arrow:${arrow * cw}px;--dot:${step * cw}px`;

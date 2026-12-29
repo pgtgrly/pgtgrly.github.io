@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One square of paper. Scrolling folds it and unfolds it; between two models it always goes back to being a flat sheet, with one more set of creases in it.
 // This is where it starts. If the browser cannot draw it, the page keeps its words and its printed pictures.
+import { bookmark } from './reader.js';
 import { calm, canvas, pinned, query, root, still } from './page.js';
 import { Sound } from './sound/sound.js';
 import { loaded } from './faces.js';
@@ -10,10 +11,12 @@ import { Stops } from './stops.js';
 import { fibre } from './fibre.js';
 import { plan } from './tune.js';
 
+const lowPower = document.documentElement.hasAttribute('data-low-power');
+
 const MODELS = ['crane', 'fox', 'boat', 'botch', 'bomb', 'penguin', 'frame'],
   PIECES = ['tummy', 'pad', 'strip', 'cup', 'fetch', 'coat', 'ear'], // Botch and Fetch
-  MANY = still ? 40 : 16, // sixteen lights per exposure of a still
-  MOST = matchMedia('(pointer: coarse)').matches ? 1.9e6 : 2.8e6, // dots on the canvas
+  MANY = lowPower ? 8 : still ? 40 : 16, // successive samples of a still sheet
+  MOST = lowPower ? 8.5e5 : matchMedia('(pointer: coarse)').matches ? 1.9e6 : 2.8e6, // dots on the canvas
   SLOW = 26, // milliseconds a picture: slower than this and it is drawn smaller
   LEAST = 0.45,
   LONGEST = 0.05; // seconds between two pictures
@@ -60,7 +63,7 @@ class Page {
     const w = innerWidth,
       h = canvas.clientHeight || innerHeight;
     if (!w || !h) return;
-    const most = Math.min(devicePixelRatio || 1, 2) * this.scale,
+    const most = Math.min(devicePixelRatio || 1, lowPower ? 1 : 2) * this.scale,
       d = Math.min(Math.max(0.6, most), Math.sqrt(MOST / (w * h)));
     this.light.size(Math.round(w * d), Math.round(h * d));
     this.scene.size(w, h);
@@ -73,7 +76,7 @@ class Page {
     this.wake();
   }
   wake() {
-    if (!this.raf && !pinned) this.raf = requestAnimationFrame((t) => this.#frame(t));
+    if (!this.raf && !pinned && !document.hidden) this.raf = requestAnimationFrame((t) => this.#frame(t));
   }
   #frame(t) {
     this.raf = 0;
@@ -118,7 +121,10 @@ class Page {
     });
     document.addEventListener('visibilitychange', () => {
       this.last = 0;
-      if (!document.hidden) this.wake();
+      if (document.hidden) {
+        cancelAnimationFrame(this.raf);
+        this.raf = 0;
+      } else this.wake();
     });
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
@@ -149,7 +155,7 @@ function pose(page) {
 }
 
 async function begin() {
-  const light = new Light(canvas, { small: innerWidth < 700 });
+  const light = new Light(canvas, { small: lowPower || innerWidth < 700 });
   light.picture('tFibre', fibre(), true);
   await loaded;
   const page = new Page(light),
@@ -159,10 +165,16 @@ async function begin() {
   light.check();
   const all = foldAll(models, () => page.wake()).then(() => scene.duo.open(models));
   if (pinned || still || calm) await all;
+  // The unrolled page stays readable while the models fold. Now the
+  // captions take their places on the table, including the one in use.
+  const restore = bookmark('.act');
+  root.classList.add('js', 'lit');
+  page.size();
+  restore((i, _, control) => scene.stops.read(i, control));
+  scene.u = scene.stops.where();
   scene.tick(0);
   scene.draw();
   page.shown = true;
-  root.classList.add('lit');
   page.listen();
   pose(page);
   if (pinned) {

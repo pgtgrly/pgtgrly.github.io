@@ -807,3 +807,87 @@ html:not(.js) .inner .mast {
   }
 }
 /* end */
+
+/* Keep the app and the tap row on the same side of the pouring mould.
+   Prevent native keyboard focus from also scrolling a masked inner box. */
+@media (min-aspect-ratio: 82/100) {
+  .js #studio .say {
+    width: max(16.6rem, 39% - var(--gutter));
+  }
+}
+@media (max-aspect-ratio: 82/100) {
+  .js .text {
+    overflow: clip;
+  }
+}
+html:not(.js) :is(.shop, .next) {
+  min-width: 0;
+  width: 100%;
+}
+html:not(.js) #studio .say {
+  column-gap: 3rem;
+}
+@media (max-height: 34rem) and (min-aspect-ratio: 82/100) {
+  .js #studio .say {
+    width: max(16.6rem, 40% - var(--gutter));
+    line-height: 1.35;
+  }
+  .js #studio h2 {
+    font-size: 1.44rem;
+  }
+  .js #studio .shop {
+    padding-bottom: 0.65rem;
+  }
+  .js #studio .next h3 {
+    font-size: 1.23rem;
+    margin-bottom: 0.26rem;
+  }
+  .js #studio .next .take {
+    font-size: 1rem;
+  }
+  .js #studio .go {
+    display: flex;
+    gap: 0.42rem;
+  }
+  .js #studio .go button {
+    font-size: 1rem;
+    padding: 0.2rem 0.65rem;
+  }
+  .js #studio .next p + p {
+    margin-top: 0.3rem;
+  }
+  .js #talks .say,
+  .js #blog .say {
+    top: 4.3rem;
+  }
+}
+@media (forced-colors: active) {
+  html:not(.js) .copy h2 {
+    color: CanvasText;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+.app .puddle {
+  display: none;
+}
+html:not(.js) .app .puddle {
+  display: block;
+  float: right;
+  width: min(25%, 6rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}
+
+/* On a shallow still portrait the top-right drip used to meet the exits. */
+@media (max-height: 35rem) and (min-aspect-ratio: 82/100) {
+  html:not(.js) #name .big.w {
+    top: 5.55rem;
+    bottom: auto;
+    width: min(80vw, max(14rem, (100svh - 9.4rem) * 1.9));
+  }
+  html:not(.js) #name .copy {
+    min-height: max(18rem, 100svh);
+  }
+}

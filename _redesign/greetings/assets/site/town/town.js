@@ -3,7 +3,8 @@
 import * as T from '../kit/three.min.js';
 import { rng, TAU } from '../kit/shape.js';
 import { at, join, mesh, Many, V } from '../kit/geo.js';
-import { Detail, whole } from '../kit/detail.js';
+import { PostcardDetail } from './compact.js';
+import { whole } from '../kit/detail.js';
 import { INK, gouache } from '../paint.js';
 import { height, land, PADS, road, shore, woods } from './land.js';
 import { bandstand, church, house, lamp, parasol, shop, towel } from './build.js';
@@ -46,7 +47,7 @@ export function town() {
       group,
       pool,
       floor,
-      detail: new Detail(),
+      detail: new PostcardDetail(),
       people: [],
       tick: [],
       places: {},

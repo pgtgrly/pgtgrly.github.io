@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One line of flour. Scrolling lets it run on: it leaves the last G of the name, goes round everything there is to read, and by
 // morning it has gone round all of it. The window is the eye of whoever is looking; words lie still on the stone when it holds still.
+import { bookmark } from './reader.js';
 import { whileVisible } from './visible.js';
 import { phone, look, scene, eye } from './stage.js';
 import { layout } from './line/layout.js';
@@ -33,12 +34,26 @@ document.addEventListener('focusin', (e) => {
   }
 });
 const begin = async () => {
+  const restore = bookmark();
+  root.classList.add('js');
   layout(true);
   if (!live.W || !live.H) return addEventListener('resize', begin, { once: true });
   if (pin != null) {
     live.held = pin;
     scrollTo(0, yOf(pin) * live.H);
   }
+  restore((_, stop, control) => {
+    const n = WAY.find((n) => n.id === stop.dataset.at);
+    if (n) goTo(n.u);
+    if (control) {
+      const lines = control.closest('.lines');
+      if (lines.clientHeight && lines.scrollHeight > lines.clientHeight)
+        lines.scrollTop = Math.max(
+          0,
+          control.getBoundingClientRect().bottom - lines.getBoundingClientRect().bottom + 8,
+        );
+    }
+  });
   live.us = live.u = uOf(scrollY / live.H);
   if (!quiet) pourLine(line.len * 0.42);
   tick(0.05);

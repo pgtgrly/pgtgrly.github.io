@@ -7,7 +7,6 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -15,6 +14,7 @@ layout: null
 <canvas class="space" data-space="fall" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="act">
+  {% include eclipse.html %}
   <h1>{{ t.name }}</h1>
   <div class="copy"><p class="lede">{{ t.bio }}</p></div>
 </header>
@@ -48,6 +48,6 @@ layout: null
   <p class="aside look" data-at="mark">{% if apps.size > 1 %}Each sign comes round from behind the hole and pushes the last one in.{% else %}Light bends around the hole. You can see the far side of the disc.{% endif %}</p>
   <p class="aside look" data-at="rate">One second here is <span data-rate>1.00</span> seconds back home.</p></div>
   <button type="button" data-sound aria-pressed="false">Sound on</button></div>
-<script type="module" src="/assets/site/fall.js"></script>
+<script type="module" src="/assets/site/start.js"></script>
 </body>
 </html>

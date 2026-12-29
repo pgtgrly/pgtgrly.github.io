@@ -3,9 +3,12 @@
 import { dwell } from './dwell.js';
 import { Look } from './kit/look.js';
 import { clamp } from './kit/shape.js';
+import { bookmark } from './reader.js';
 import { Page } from './page.js';
 import { Tunnel } from './tunnel.js';
 import { STOPS } from './stops.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 const query = new URLSearchParams(location.search);
 const html = document.documentElement;
@@ -28,7 +31,7 @@ const tunnel = new Tunnel(look);
 /* what every stop is given */
 const stage = {
   look,
-  small,
+  small: small || lowPower,
   query,
   frozen,
   speed: SPEED,
@@ -141,7 +144,15 @@ function frame(t) {
   ahead(dt);
 }
 function start() {
-  if (running || document.hidden || frozen || pinned !== null || reduce.matches) return;
+  if (
+    !html.classList.contains('ready') ||
+    running ||
+    document.hidden ||
+    frozen ||
+    pinned !== null ||
+    reduce.matches
+  )
+    return;
   last = performance.now();
   running = requestAnimationFrame(frame);
 }
@@ -152,7 +163,7 @@ function stop() {
 /* for somebody who asked for less movement: one picture for each stop */
 let asked = 0;
 function still() {
-  if (!reduce.matches || asked || pinned !== null) return;
+  if (!html.classList.contains('ready') || !reduce.matches || asked || pinned !== null) return;
   asked = requestAnimationFrame(() => {
     asked = 0;
     const before = now;
@@ -164,7 +175,7 @@ document.addEventListener('visibilitychange', () => (document.hidden ? stop() : 
 reduce.addEventListener('change', () => (reduce.matches ? (stop(), still()) : start()));
 addEventListener('scroll', still, { passive: true });
 addEventListener('resize', () => {
-  if (!size()) return;
+  if (!html.classList.contains('ready') || !size()) return;
   step(0.001);
   draw();
 });
@@ -196,9 +207,10 @@ const world = (window.world = {
 window.photograph = (u, warm = 40) => world.go(u, Math.min(warm, 60));
 async function go() {
   if (!size()) return addEventListener('resize', go, { once: true });
-  if (pinned !== null) scrollTo({ top: spot(pinned), behavior: 'instant' });
-  step(0.001);
-  const startAt = places[now];
+  // Keep the windows and their links in normal reading order while the
+  // shaders warm up. A reader may already be in the dining car.
+  const nearest = page.stops.findIndex((s) => s.getBoundingClientRect().bottom > innerHeight / 3);
+  const startAt = place(clamp(Math.round(pinned ?? nearest), 0, LAST));
   // The view through the first window has a separate camera for each side of the glass.
   const views = [
     [startAt.scene, startAt.cam],
@@ -208,9 +220,22 @@ async function go() {
     [startAt.near, startAt.camera],
   ];
   await Promise.all(views.filter(([s, c]) => s?.isScene && c?.isCamera).map(([s, c]) => look.warm(s, c)));
+  const restore = bookmark();
+  html.classList.add('js', 'ready');
+  size();
+  if (pinned !== null) scrollTo({ top: spot(pinned), behavior: 'instant' });
+  restore((i, _, control) => {
+    scrollTo({ top: spot(i), behavior: 'instant' });
+    if (!control) return;
+    const words = page.words[i];
+    words.scrollTop = Math.max(
+      0,
+      control.getBoundingClientRect().bottom - words.getBoundingClientRect().bottom + 12,
+    );
+  });
+  step(0.001);
   if (pinned !== null || frozen || reduce.matches) for (let k = 0; k < 40; k++) step(0.05);
   draw();
-  html.classList.add('ready');
   start();
   document.title += ' ready';
 }

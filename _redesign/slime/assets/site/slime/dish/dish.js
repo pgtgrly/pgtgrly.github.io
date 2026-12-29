@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plate, on the graphics chip: the crowd that makes the tissue, what lies on the plate, and the light that shows both.
+import { options, lowPower } from '../page.js';
 import { FLAT } from '../glsl.js';
 import { bench } from '../bench.js';
 import { trail } from './trail.js';
@@ -15,19 +16,16 @@ const CROWD = {
 };
 
 const chip = (canvas) => {
-  const gl = canvas.getContext('webgl2', {
-    antialias: true,
-    alpha: false,
-    depth: true,
-    powerPreference: 'high-performance',
-  });
+  const gl = canvas.getContext('webgl2', options);
   if (!gl) throw new Error('no 3D here');
   if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('no pictures of exact numbers here');
   gl.getExtension('EXT_float_blend');
   const card = gl.getExtension('WEBGL_debug_renderer_info'),
-    soft = /swiftshader|llvmpipe|software|basic render/i.test(
-      gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
-    );
+    soft =
+      lowPower ||
+      /swiftshader|llvmpipe|software|basic render/i.test(
+        gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+      );
   return { gl, soft };
 };
 

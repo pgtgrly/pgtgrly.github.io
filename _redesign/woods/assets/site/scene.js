@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The day in the wood: what the visitor can do, what is grown and lit first, and the clock.
+import { bookmark, onRestart } from './reader.js';
 import { state } from './state.js';
 import { clamp, TAU } from './kit/shape.js';
 import { before, after, speller } from './speller.js';
@@ -269,7 +270,7 @@ if (pin == null) {
       if (!e.target.matches(':focus-visible')) return;
       if (e.target === s) return;
       const i = +s.dataset.stop;
-      if (Math.abs(S.u - i) > 0.15) visit(i);
+      if (Math.abs(S.u - i) > 0.15) scrollTo({ top: step * i, behavior: 'instant' });
     });
   for (const a of document.querySelectorAll('a[href^="#"]'))
     a.addEventListener('click', (e) => {
@@ -306,10 +307,33 @@ addEventListener('resize', () => {
     h = canvas.clientHeight || innerHeight;
   if (!w || !h || (w === vw && Math.abs(h - vh) < 2)) return;
   clearTimeout(S.rz);
+  // On a phone, keep the visible selector before its old caption leaves
+  // the window. A continuous desktop resize still waits until it stops.
+  if (band == null && w !== vw && w < h !== vw < vh && matchMedia('(pointer: coarse)').matches)
+    return startOver();
   S.rz = setTimeout(() => (band == null || w !== vw ? startOver() : 0), 350);
 });
+const restore = band == null ? bookmark() : null;
+const restart = band == null ? onRestart(() => S.u) : null;
 root.classList.add('deep');
 layout();
+const resume = (i) => {
+  S.u = clamp(i, 0, LAST);
+  scrollTo({ top: step * S.u, behavior: 'instant' });
+};
+let reading = false;
+restore?.((_, stop, control) => {
+  reading = !!control;
+  resume(+stop.dataset.stop);
+  const box = control?.closest('.copy');
+  if (box) box.scrollTop = box.scrollHeight;
+});
+restart?.((i) => {
+  if (reading) return;
+  resume(Math.round(i));
+  const studio = $('.studio .copy');
+  if (S.u === 2 && root.hasAttribute('data-other-app')) studio.scrollTop = studio.scrollHeight;
+});
 words_();
 document.fonts?.ready.then(layout);
 const takeAll = async (u) => {

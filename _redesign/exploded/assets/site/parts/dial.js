@@ -1,13 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The dial: enamel, with a window at six where a moon would be.
+import { printed } from '../kit/press.js';
 import { TAU } from '../kit/shape.js';
-import { drawn } from '../kit/geo.js';
+
 import { plate, round, spin } from '../metal.js';
 import { M, finish } from '../finish.js';
 import { P2, MOON, sector, shift } from './where.js';
 export function dial(add, S) {
   /* the dial: enamel, a printed track, and a window at six */
-  const print = drawn(S, S, (c, w) => {
+  const print = printed(S, S, (c, w) => {
     const k = w / 40,
       X = (v) => (v + 20) * k,
       Y = (v) => (20 - v) * k,

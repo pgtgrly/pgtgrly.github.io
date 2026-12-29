@@ -47,7 +47,10 @@ function start(canvas) {
   const size = () => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight,
-      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      dpr = Math.min(
+        devicePixelRatio || 1,
+        document.documentElement.hasAttribute('data-low-power') ? 1 : 1.5,
+      );
     if (!w || !h) return false;
     gl.setSize(Math.round(w * dpr), Math.round(h * dpr), false);
     lens.size(Math.round(w * dpr), Math.round(h * dpr));

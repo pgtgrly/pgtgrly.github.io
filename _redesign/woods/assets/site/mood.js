@@ -7,7 +7,7 @@ import { before, tiles, speller } from './speller.js';
 import { apps } from './apps.js';
 import { puffAt } from './plant.js';
 import { band, pin, calm, memo, SELF, DAY } from './woods.js';
-import { tall, V } from './stage.js';
+import { shortBank, tall, V } from './stage.js';
 import { aim, ray, ground, turnq, mulq } from './things.js';
 import { voice, puffSound } from './voice.js';
 import { hand, wake } from './scene.js';
@@ -58,7 +58,7 @@ export const PF = puffAt(),
       part = (i) => (COLS > 1 ? i / (COLS - 1) : 0.5);
     for (let i = 0; i < COLS; i++) {
       aim(v.yaw, v.pitch, v.fov);
-      const nx = tall ? mix(-0.74, 0.74, part(i)) : mix(0.03, 0.86, part(i)),
+      const nx = tall ? mix(-0.74, 0.74, part(i)) : mix(shortBank ? 0.2 : 0.03, 0.86, part(i)),
         ny = tall ? 0.57 + 0.03 * Math.sin(i * 2) : -0.5 + 0.03 * Math.sin(i * 2.1),
         p = ground(ray(nx, ny)) || [0, 0, 0];
       out.push({

@@ -7,6 +7,8 @@ import { Flow } from './flow.js';
 import { band, root, $, canvas, clamp, mix, smooth, G } from './cola.js';
 import { gl, fizz } from './stage.js';
 
+const lowPower = document.documentElement.hasAttribute('data-low-power');
+
 // where everything is at each of the six stops: camera, level, lamp, then the cubes [x, y, z, turn x, y, z, size]
 function plan(k) {
   const m = k === 2 ? state.close : state.phone,
@@ -231,8 +233,11 @@ export function fit() {
   root.classList.toggle('phone', state.phone);
   state.asp = state.H / state.W;
   state.dpr =
-    Math.min(devicePixelRatio || 1, 2, Math.sqrt((state.phone ? 2e6 : 3e6) / (state.W * state.H))) *
-    state.scale;
+    Math.min(
+      devicePixelRatio || 1,
+      lowPower ? 1 : 2,
+      Math.sqrt((lowPower ? 8.6e5 : state.phone ? 2e6 : 3e6) / (state.W * state.H)),
+    ) * state.scale;
   const w = Math.max(2, Math.round(state.W * state.dpr)),
     h = Math.max(2, Math.round(state.H * state.dpr));
   if (canvas.width !== w) canvas.width = w;
@@ -260,7 +265,7 @@ export function fit() {
     seen = `${state.W} ${state.H}`;
   if (fit.seen !== seen) {
     fit.seen = seen;
-    const nx = state.phone ? 44 : 96,
+    const nx = lowPower || state.phone ? 44 : 96,
       ny = clamp(Math.round(nx * state.asp), 24, 110);
     if (state.flow.nx !== nx || state.flow.ny !== ny) {
       state.flow = new Flow(nx, ny);
@@ -292,7 +297,7 @@ export function fit() {
         state.phone ? 0.05 : (0.045 * tall) / 0.4,
       );
     if (state.tName) gl.deleteTexture(state.tName);
-    state.tName = G.picture(mask(state.name, state.phone ? 1024 : 2048, state.name.pen), true);
+    state.tName = G.picture(mask(state.name, lowPower || state.phone ? 1024 : 2048, state.name.pen), true);
     state.box = [
       0,
       top - state.name.h / 2,

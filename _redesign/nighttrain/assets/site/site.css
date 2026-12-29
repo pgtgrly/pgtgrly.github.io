@@ -40,13 +40,6 @@ body.front {
 .ready .window {
   opacity: 1;
 }
-/* The controls belong to the carriage. Keep them off the first page until it arrives. */
-.js:not(.ready) .front :is(.aside, .tools) {
-  visibility: hidden;
-}
-.js:not(.ready) .front {
-  background: #0a0f16 url('/assets/site/og.jpg') center / cover fixed no-repeat;
-}
 .top {
   position: fixed;
   z-index: 3;
@@ -376,7 +369,11 @@ html:not(.js) .top {
   right: auto;
   left: var(--edge);
 }
+html:not(.js) .top::before {
+  content: none;
+}
 /* nothing here can be drawn on, touched or watched */
+html:not(.js) #studio .aside,
 html:not(.js) .front .aside,
 html:not(.js) .tools {
   display: none;
@@ -500,4 +497,162 @@ body.inner {
 .front [style*='pointer-events: none'] .apps-nav,
 .front [style*='pointer-events: none'] .apps-nav button {
   pointer-events: none;
+}
+
+/* Reading while the carriage is being prepared. */
+html:not(.ready) .window {
+  pointer-events: none;
+}
+html:not(.js) .front :is(.frame, p, li, h2, .apps) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 24rem) {
+  html:not(.js) .front .stop {
+    padding-inline: 1rem;
+  }
+  html:not(.js) .apps-nav {
+    margin-inline: calc(50% - 44vw);
+    justify-content: center;
+  }
+  html:not(.js) h1 {
+    font-size: min(3.4rem, 14vw);
+  }
+  .front .top {
+    gap: 0.7rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.94rem;
+  }
+  .front .top :is(a, button) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .front .tools {
+    gap: 0.42rem;
+    left: 0.75rem;
+    right: 0.75rem;
+  }
+  .tools button {
+    padding-inline: 0.6rem;
+  }
+}
+.js .words {
+  scroll-padding-block: 0.8rem;
+}
+@media (max-height: 42rem) {
+  .js :is(#writing, #talks, #studio, #end) .words {
+    bottom: 4.5rem;
+    max-height: calc(100svh - 8rem);
+    padding-block: 0.6rem;
+    background: linear-gradient(#04070cbf, #04070c90);
+  }
+  .js :is(#writing, #talks, #studio) .words::before {
+    display: none;
+  }
+  .js #studio .words {
+    font-size: 1.02rem;
+    line-height: 1.34;
+  }
+  .js #studio h3 {
+    font-size: 1.32rem;
+  }
+  .js #studio .apps {
+    margin-top: 0.65rem;
+  }
+  .js #studio .app p {
+    margin-top: 0.24rem;
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 35rem) {
+  .js :is(#studio, #talks) .words {
+    width: clamp(19rem, 54vw, 30rem);
+    max-width: 100%;
+    right: 0;
+    left: auto;
+    padding-inline: 1.1rem;
+    bottom: 0.45rem;
+    max-height: calc(100svh - 3.8rem);
+    border-radius: 1.2rem 0 0 1.2rem;
+    background: linear-gradient(90deg, #04070cd4, #04070c98);
+  }
+  .js:is([data-at='studio'], [data-at='talks']) .tools {
+    right: auto;
+    left: 1.2rem;
+    bottom: 0.55rem;
+  }
+  .js #studio h2 {
+    font-size: clamp(1.32rem, 3.7vw, 1.72rem);
+  }
+  .js #studio .aside {
+    margin-top: 0.45rem;
+  }
+  .js #studio .apps-nav {
+    margin-top: 0;
+    margin-left: -0.65rem;
+  }
+}
+
+.platform {
+  display: none;
+}
+html:not(.js) .platform {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: clamp(1rem, 3vw, 2rem);
+}
+html:not(.js) #name {
+  background: linear-gradient(129deg, #5b6b82, #28344c 50%, #121a26);
+}
+html:not(.js) #name h1 {
+  color: #eef4fc;
+  text-shadow: 0 0.03em 0.07em #0009;
+}
+html:not(.js) #studio h2 {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.3rem, 7.2vw, 2.4rem);
+}
+html:not(.js) #studio .app a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+.app .lantern {
+  display: none;
+}
+html:not(.js) .app .lantern {
+  display: block;
+  float: right;
+  width: min(29%, 5.7rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}
+
+/* The app's larger window can be beyond the edge on short screens. */
+@media (max-aspect-ratio: 1) and (max-height: 43rem) {
+  .app .lantern {
+    display: block;
+    float: right;
+    width: min(22%, 5rem);
+    height: auto;
+    margin: 0.1rem 0 0.3rem 0.55rem;
+    pointer-events: none;
+  }
+}
+
+@media (max-aspect-ratio: 1) and (max-height: 43rem) {
+  .js #studio .words {
+    bottom: 4.35rem;
+    max-height: calc(100svh - 8.3rem);
+    padding-top: 0.72rem;
+    background: linear-gradient(#04070cbf, #04070c90);
+  }
+  .js #studio h2 {
+    font-size: clamp(1.32rem, 6.3vw, 1.7rem);
+  }
+  .js #studio .aside,
+  .js #studio .apps-nav {
+    margin-block: 0;
+  }
 }

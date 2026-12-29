@@ -719,3 +719,38 @@ html:not(.js) .letters {
     --exits-gap: 0.65rem;
   }
 }
+
+.prism {
+  display: none;
+}
+html:not(.js) .prism {
+  display: block;
+  width: min(96%, 49rem, 126svh);
+  height: auto;
+  margin: 2rem auto 0.5rem;
+}
+html:not(.js) .first h1 {
+  padding-block: 0.8rem;
+}
+html:not(.js) .app a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.js) .front .studio .view {
+  position: relative;
+}
+html:not(.js)[data-apps-ready]:not([data-showing-speller]) .studio .view {
+  background: radial-gradient(ellipse at 16% 29%, #ff973440, #ffbc5b00 31%);
+}
+.app .refracted {
+  display: none;
+}
+html:not(.js) .app .refracted {
+  display: block;
+  float: right;
+  width: min(27%, 7rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}

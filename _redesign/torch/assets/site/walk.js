@@ -43,6 +43,19 @@ export function spot(u) {
   return top + (u - i + REST) * span + extra;
 }
 
+// The first part of a long room belongs to reading, before the light
+// moves on. A link or an app arrow can be halfway up that column.
+export function findWord(i, target) {
+  const { top, extra } = marks[i];
+  let y = spot(i);
+  if (extra && target) {
+    const words = stops[i].querySelector('.words');
+    const over = target.getBoundingClientRect().bottom - words.getBoundingClientRect().top - innerHeight;
+    y = top + Math.max(0, Math.min(extra, over + 16));
+  }
+  scrollTo({ top: y, behavior: 'instant' });
+}
+
 /* path: [[v, { p, yaw, tilt, fov }], …], v from -0.5 (coming in) to 0.5 (going out) */
 export function pose(path, v) {
   let i = 1;

@@ -125,6 +125,6 @@ addEventListener('click', (e) => {
 });
 export const goTo = (i, smooth_ = true) =>
   scrollTo({
-    top: (i / (STOPS.length - 1)) * (root.scrollHeight - innerHeight),
+    top: state.pages?.[i]?.start ?? (i / (STOPS.length - 1)) * (root.scrollHeight - innerHeight),
     behavior: still || !smooth_ ? 'instant' : 'smooth',
   });

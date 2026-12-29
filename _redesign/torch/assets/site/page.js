@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words on the page: when they are there, what they start, and everything that can be heard.
 import { Sound } from './sound/sound.js';
-import { spot } from './walk.js';
+import { findWord } from './walk.js';
 import { ROOMS } from './rooms.js';
 import { plan } from './tune.js';
 
@@ -26,7 +26,9 @@ export class Page {
     addEventListener('focusin', (e) => {
       const i = this.stops.indexOf(e.target.closest?.('.stop'));
       if (i < 0 || !e.target.matches(':focus-visible')) return;
-      if (i !== this.i || this.k < 0.9) scrollTo({ top: spot(i), behavior: 'instant' });
+      if (!html.classList.contains('lit')) return;
+      const { top, bottom } = e.target.getBoundingClientRect();
+      if (i !== this.i || this.k < 0.9 || top < 0 || bottom > innerHeight) findWord(i, e.target);
     });
     this.wick = document.querySelector('.wick');
     this.wick?.addEventListener('click', () => this.room?.light?.());

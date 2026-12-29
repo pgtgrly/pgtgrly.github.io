@@ -17,7 +17,7 @@ export const REEL = { cols: 256, rows: 160, w: 16, h: 20 }; // the drawn figures
 export class Board {
   constructor(canvas, keep) {
     const gl = canvas.getContext('webgl2', {
-      antialias: true,
+      antialias: !document.documentElement.hasAttribute('data-low-power'),
       alpha: false,
       powerPreference: 'high-performance',
       preserveDrawingBuffer: keep,

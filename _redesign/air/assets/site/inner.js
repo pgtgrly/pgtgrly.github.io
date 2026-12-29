@@ -3,6 +3,8 @@
 import { whileVisible } from './visible.js';
 import { surface } from './surface.js';
 import { prepared } from './linking.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 const c = document.querySelector('.strip canvas'),
   body = document.body,
   still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,7 +45,11 @@ async function begin() {
       k = page * (soft ? 1.7 : 1);
     air.skin = 3 * page;
     air.size(W, H, [3.6 * k, 1.75 * k, 3.4 * k]);
-    V = Math.min(devicePixelRatio || 1, 2, Math.sqrt((soft ? 9e5 : 2e6) / (W * H)));
+    V = Math.min(
+      devicePixelRatio || 1,
+      lowPower ? 1 : 2,
+      Math.sqrt((lowPower ? 5e5 : soft ? 9e5 : 2e6) / (W * H)),
+    );
     c.width = Math.round(W * V);
     c.height = Math.round(H * V);
     if (thing) gl.deleteTexture(thing);

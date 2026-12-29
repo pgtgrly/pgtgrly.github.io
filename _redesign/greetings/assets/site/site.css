@@ -374,3 +374,56 @@ html:is(:not(.js), .flat) {
 html.js:has(.home) {
   scroll-padding-top: 0;
 }
+
+.js .margin {
+  pointer-events: none;
+}
+.js #writing .sheet {
+  max-height: calc(var(--card-h) - var(--mm) * 12);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scroll-padding-block: 0.55rem;
+}
+@media (max-width: 43.75rem) and (max-aspect-ratio: 92/100) {
+  .js #writing .sheet {
+    max-height: calc(var(--card-h) - var(--mm) * 34);
+  }
+}
+@media (max-height: 39rem) {
+  .js .margin .aside {
+    display: none;
+  }
+  .js .bio {
+    font-size: clamp(1rem, calc(var(--mm) * 4.7), 1.2rem);
+  }
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 34rem) and (max-width: 45rem) {
+  .js .place .sheet {
+    max-width: 20rem;
+    border-radius: 0 1.35rem 0 0;
+  }
+}
+@media (min-aspect-ratio: 92/100) and (max-height: 36rem) {
+  /* A loose note has room for full-size type where a stamp would not. */
+  .js #writing .sheet {
+    max-height: calc(100svh - 4.75rem);
+    width: min(58vw, 28rem);
+    top: 3.55rem;
+    left: 4vw;
+    padding: 1.1rem 1.35rem;
+    background: var(--paper);
+    box-shadow: 0 0.2rem 0.9rem #45200c40;
+    font-size: 1rem;
+  }
+}
+.app .postage {
+  display: none;
+}
+html:not(.js) .app .postage {
+  display: block;
+  float: right;
+  width: min(26%, 6rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}

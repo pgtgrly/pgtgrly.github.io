@@ -7,6 +7,8 @@ import { fwd, right, over, A } from './blow.js';
 import { RAFT } from './studio.js';
 import { name } from './letters.js';
 
+const lowPower = document.documentElement.hasAttribute('data-low-power');
+
 /* ---- the walk: one place for each part of the page, and the way between them ---- */
 // where the camera stands, which way it looks (degrees, turning left counts up), how wide it sees, and what is sharp
 export const WIDE = [
@@ -105,7 +107,10 @@ export function put(v) {
     b = S[i + 1],
     p = a.map((x, j) => mix(x, b[j], k)),
     lift = Math.sin(k * Math.PI);
-  cam.position.set(p[0], p[1] + lift * 60, p[2]);
+  // Keep the wire in Fetch’s mouth clear of the reading column on a
+  // sideways phone. The field of view still includes the whole basin.
+  const side = !tall() && it.flowing ? smooth(1.55, 2, v) * (1 - smooth(2, 2.45, v)) * 200 : 0;
+  cam.position.set(p[0] + side, p[1] + lift * 60, p[2]);
   const sway = still ? 0 : 1;
   cam.position.x += Math.sin(it.t * 0.21) * 9 * sway;
   cam.position.y += Math.sin(it.t * 0.27) * 6 * sway;
@@ -160,8 +165,8 @@ export function size() {
   it.W = innerWidth;
   it.H = innerHeight;
   if (!it.W || !it.H) return false;
-  let k = Math.min(devicePixelRatio || 1, it.W < 720 ? 2 : 1.6);
-  const area = it.W < 720 || matchMedia('(pointer: coarse)').matches ? 1.9e6 : 2.55e6;
+  let k = Math.min(devicePixelRatio || 1, lowPower ? 1 : it.W < 720 ? 2 : 1.6);
+  const area = lowPower ? 8.4e5 : it.W < 720 || matchMedia('(pointer: coarse)').matches ? 1.9e6 : 2.55e6;
   if (it.W * it.H * k * k > area) k = Math.sqrt(area / it.W / it.H);
   k *= it.scale;
   const w = Math.round(it.W * k),

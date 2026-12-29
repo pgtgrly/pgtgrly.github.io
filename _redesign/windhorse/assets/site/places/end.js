@@ -36,7 +36,7 @@ function pole(B, x, y0, y1) {
   B.disc(x, y0 - 0.06, 0.12, P.orpiment, { n: 14 });
 }
 
-export function end({ B, F, narrow, w, h, top, el, page, live, says }) {
+export function end({ B, F, narrow, w, h, top, flags, live, says }) {
   const W = w + 2;
   const r = rng(77);
   const foot = h - (narrow ? 1.0 : 1.05); // where the silk begins again
@@ -60,7 +60,7 @@ export function end({ B, F, narrow, w, h, top, el, page, live, says }) {
     ],
     (_, y) => mix(mix(P.minium, P.straw, 0.42), P.blush, y > foot ? 1 : 0),
   );
-  const own = page(el.querySelector('.own'));
+  const own = flags.find((l) => l.mine);
   B.next(own.x, own.y - top, { depth: -0.6, late: 0.9 });
   sun(B, narrow ? 1.7 : own.x - 0.2, own.y - top + own.h * 0.45, narrow ? 1.7 : 1.65);
   // ranges, one behind another
@@ -103,7 +103,7 @@ export function end({ B, F, narrow, w, h, top, el, page, live, says }) {
   );
 
   /* the strings: one for every row of links, and small ones that run down to the ground */
-  const links = [...el.querySelectorAll('.flags li')].map((li, i) => ({ li, i, ...page(li) }));
+  const links = flags;
   const rows = [];
   for (const l of links) (rows.find((k) => Math.abs(k[0].y - l.y) < 0.2) ?? rows[rows.push([]) - 1]).push(l);
   const [x0, x1] = [
@@ -142,7 +142,7 @@ export function end({ B, F, narrow, w, h, top, el, page, live, says }) {
     B.ink(line, 0.022, P.lac);
     B.ink(line, 0.012, P.straw);
     for (const l of row) {
-      const mine = l.li.classList.contains('own');
+      const mine = l.mine;
       const me = { l, mine, pull: 0, want: 0, w: l.w * 0.94, h: l.h };
       me.it = live({
         x: l.x,
@@ -164,8 +164,10 @@ export function end({ B, F, narrow, w, h, top, el, page, live, says }) {
         if (!me.want) says('flag', { i: l.i });
         me.want = 1;
       };
-      l.li.onfocusin = on;
-      l.li.onfocusout = () => (me.want = 0);
+      if (l.li) {
+        l.li.onfocusin = on;
+        l.li.onfocusout = () => (me.want = 0);
+      }
       me.it.piece.least = 2.7; // its word is written in white: the flag has its colour from the start
       big.push(me);
     }

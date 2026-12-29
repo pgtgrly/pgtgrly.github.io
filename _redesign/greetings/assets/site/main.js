@@ -3,7 +3,8 @@
 import { surface } from './surface.js';
 // one printed card and the words under it; the studio's apps still take turns
 const flat = () => {
-  document.documentElement.classList.replace('js', 'flat');
+  document.documentElement.classList.remove('js', 'lit', 'ready', 'scoped');
+  document.documentElement.classList.add('flat');
   import('./apps.js');
 };
 if (

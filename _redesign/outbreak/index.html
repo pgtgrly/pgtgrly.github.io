@@ -7,7 +7,6 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -57,7 +56,7 @@ layout: null
     </div>
     <div class="picture" aria-hidden="true"></div>
     {% if game %}<div class="win games" data-tint="plum">
-      {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include diskette.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
     </div>{% endif %}

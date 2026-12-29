@@ -5,11 +5,21 @@ import { R, LT } from './pal.js';
 import { seeded, vn } from './tex.js';
 const { min, max, abs, round, hypot, sin, PI } = Math;
 export class Fire {
-  constructor(w, h, seed = 5) {
+  // The worker warms the first flame. Hand its pixels and the precise
+  // place in its random stream to the picture, ready for the next tick.
+  static warm(w, h) {
+    const flame = new Fire(w, h);
+    flame.step(170);
+    return { w, h, d: flame.d, t: flame.t, seed: flame.r.state() };
+  }
+  static from({ w, h, d, t, seed }) {
+    return new Fire(w, h, seed, d, t);
+  }
+  constructor(w, h, seed = 5, pixels = new Uint8Array(w * h), t = 0) {
     this.w = w;
     this.h = h;
-    this.r = seeded(seed);
-    this.d = new Uint8Array(w * h);
+    this.r = seeded(seed, true);
+    this.d = pixels;
     this.ramp = Uint8Array.from({ length: 48 }, (_, i) =>
       i < 1
         ? 0
@@ -21,8 +31,7 @@ export class Fire {
               ? (R.gold + 9 + (i - 30) * 0.5) | 0
               : LT.cream,
     );
-    this.feed = new Float32Array(w).fill(1);
-    this.t = 0;
+    this.t = t;
   }
   step(n = 1) {
     const { w, h, d, r } = this;
@@ -31,9 +40,13 @@ export class Fire {
       for (let x = 0; x < w; x++)
         d[(h - 1) * w + x] = min(
           47,
-          max(0, ((30 + 17 * vn(x * 0.045, this.t * 0.05, 99, 999, 3) + r() * 6) * this.feed[x]) | 0),
+          max(0, (30 + 17 * vn(x * 0.045, this.t * 0.05, 99, 999, 3) + r() * 6) | 0),
         );
-      for (let y = 0; y < h - 1; y++)
+      // In the first moments the flame cannot yet have reached the top.
+      // Skip the empty rows, advancing exactly one wind sample per cell.
+      const first = max(0, h - 1 - this.t);
+      if (first) r.skip(first * w);
+      for (let y = first; y < h - 1; y++)
         for (let x = 0; x < w; x++) {
           const q = r(),
             v = d[(y + 1) * w + x],

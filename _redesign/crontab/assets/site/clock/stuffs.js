@@ -8,8 +8,20 @@ import { wood } from '../parts/dolls.js';
 import { enamel } from '../parts/enamel.js';
 import { mesh, join } from '../kit/geo.js';
 
-/* stuffs */
-const metal = look.tile({
+/* The finishes live entirely in the renderer. Keep the recipes with
+   their surface references so each material sees its new maps when
+   Three recompiles it after a context loss. */
+const recipes = new Map();
+function finish(recipe) {
+  const tile = look.tile(recipe);
+  recipes.set(tile, recipe);
+  return tile;
+}
+export function refire() {
+  for (const [tile, recipe] of recipes) Object.assign(tile, look.tile(recipe));
+}
+
+const metal = finish({
   size: phone ? 512 : 1024,
   bump: 0.5,
   dark: 0.6,
@@ -18,7 +30,7 @@ const metal = look.tile({
   colour:
     'c=vec3(.92+.08*id.y);float s=smoothstep(.52,.78,id.x);c*=mix(vec3(1.),vec3(.60,.52,.40),s*.75);rough=.30+.16*id.y+.26*s;',
 });
-const lacquer = look.tile({
+const lacquer = finish({
   size: phone ? 512 : 1024,
   bump: 0.35,
   dark: 0.5,
@@ -26,7 +38,7 @@ const lacquer = look.tile({
     'h=tf(p,10.)*.003+tn(p*120.,120.)*.0004;float k=smoothstep(.70,.73,tf(p+.17,12.)*.6+tn(p*46.,46.)*.4);h-=k*.004;id.x=k;id.y=tf(p+.5,4.);',
   colour: 'c=mix(vec3(1.)*(.82+.32*id.y),vec3(.55,.42,.30),id.x);rough=mix(.30,.75,id.x);',
 });
-const plaster = look.tile({
+const plaster = finish({
   size: 512,
   bump: 0.8,
   height: 'h=tf(p,4.)*.02+tf(p+.3,24.)*.004;id.x=tf(p+.5,3.);',

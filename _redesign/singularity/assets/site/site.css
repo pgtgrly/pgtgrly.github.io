@@ -304,27 +304,20 @@ header.act {
 .front [style*='pointer-events: none'] .apps-nav button {
   pointer-events: none;
 }
-/* without 3D or scripts: a black hole drawn with gradients, and all the words in order */
+/* Without 3D, a still view of the lensed disc and the icy moon. */
 html:not(.js) .space {
   display: none;
 }
-html:not(.js) .front::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: min(100%, 58rem);
-  aspect-ratio: 1;
-  background: radial-gradient(
-    circle at 60% 45%,
-    #040509 0 17%,
-    #fff2dd 17.3%,
-    #ffb35c 18.4%,
-    #c2491266 24%,
-    #3a120a55 34%,
-    #0000 52%
-  );
-  z-index: 0;
+.eclipse {
+  display: none;
+}
+html:not(.js) .front .eclipse {
+  display: block;
+  justify-self: center;
+  width: min(124vw, 72rem);
+  max-width: none;
+  height: clamp(10rem, 96svh - 23rem, 40rem);
+  pointer-events: none;
 }
 html:not(.js) .act {
   height: auto;
@@ -337,12 +330,16 @@ html:not(.js) .copy {
   text-align: left;
 }
 html:not(.js) header.act {
+  overflow: clip; /* the redshifted tail extends past the wall */
   min-height: 96svh;
+  padding-block: 6.2rem 2rem;
   display: grid;
-  align-content: end;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
 }
 html:not(.js) .front h1 {
   position: static;
+  font-size: clamp(3.1rem, min(16vw, 11svh), 9.2rem);
 }
 html:not(.js) .big {
   font: 600 clamp(2.2rem, 6vw, 4rem)/1.05 var(--head);
@@ -648,6 +645,12 @@ html:not(.js) .inner .mast {
 @media (max-width: 46rem) {
   .front .top {
     font-size: 1rem;
+    white-space: normal;
+  }
+  .front .top a:last-child {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
 }
 .studio .lede .gleam {
@@ -658,4 +661,100 @@ html:not(.js) .inner .mast {
 }
 .studio .lede.reflecting img {
   display: none;
+}
+
+/* A long act scrolls into the frame from below before it settles. */
+.js .act:is(.studio, .talks, .writing) {
+  height: calc(var(--span, 230svh) + var(--extra, 0px));
+}
+.js .act.talks {
+  --span: 300svh;
+}
+.js .act.writing {
+  --span: 250svh;
+}
+.js .act:is(.studio, .talks, .writing) .copy {
+  margin-top: max(var(--sky, 0px), 100svh - var(--h, 17rem) - 4.75rem);
+}
+.front .studio .copy .big {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 46rem) {
+  .js .act.studio {
+    --span: 240svh;
+  }
+  .js .act:is(.studio, .talks, .writing) .copy {
+    margin-top: max(var(--sky, 0px), 100svh - var(--h, 17rem) - 6rem);
+  }
+}
+@media (max-height: 34rem) {
+  html:not(.js) .front header.act {
+    padding-top: 7rem;
+  }
+  .studio .copy {
+    max-width: min(29rem, max(18rem, 52vw));
+  }
+  .studio .lede :is(img, .gleam) {
+    width: 44px;
+    height: 44px;
+  }
+  .studio .copy > * + * {
+    margin-top: 0.45rem;
+  }
+  .studio .lede {
+    font-size: 1.1rem;
+  }
+  .studio .copy {
+    font-size: 1rem;
+    line-height: 1.38;
+  }
+  .studio h3 {
+    font-size: 1.24rem;
+    margin-top: 0.24rem;
+  }
+  .studio .go {
+    gap: 0 1rem;
+  }
+  .sill.sill {
+    --aside-w: 30ch;
+  }
+}
+
+@media (min-aspect-ratio: 6/5) {
+  html:not(.js) .front header.act {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    padding-block: 5rem 1.4rem;
+  }
+  html:not(.js) .front header .eclipse {
+    grid-column: 2;
+    grid-row: 1/-1;
+    width: 70vw;
+    height: min(70svh, 45vw);
+    justify-self: start;
+    margin-left: -9vw;
+    align-self: center;
+  }
+  html:not(.js) .front header h1 {
+    grid-row: 2;
+    font-size: clamp(2.5rem, min(8vw, 14svh), 9.1rem);
+  }
+  html:not(.js) .front header .copy {
+    grid-row: 3;
+  }
+}
+
+@media (max-height: 45rem) {
+  .js .studio .copy {
+    isolation: isolate;
+  }
+  .js .studio .copy::before {
+    content: '';
+    position: absolute;
+    inset: -0.4rem -1.1rem 25%;
+    background: linear-gradient(#0808119f 10%, #08081198 66%, transparent);
+    box-shadow: 0 -1.8rem 2.2rem -1.2rem #0808119f;
+    z-index: -1;
+    pointer-events: none;
+  }
 }

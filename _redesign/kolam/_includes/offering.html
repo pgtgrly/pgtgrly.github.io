@@ -1,0 +1,16 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment -%} A waiting place for each print before the floor has been laid. {%- endcomment -%}
+{% for a in apps %}<span class="plain print" id="offering-{{ forloop.index0 }}"{% if a.slug == speller.slug %} data-speller{% endif %}>
+  {% if a.slug == speller.slug %}{% include bomb.svg %}{% else %}
+  <svg aria-hidden="true" viewBox="-14 -14 128 128">
+    <circle cx="50" cy="50" r="61" stroke="#f4f0e6" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray=".01 5.979"/>
+    <circle cx="50" cy="50" r="56" stroke="#edb837" stroke-width="1.6" fill="none"/>
+    <path d="{{ a.mark | default: 'M50 7L61 32L88 27L73 50L88 73L61 68L50 93L39 68L12 73L27 50L12 27L39 32Z' | escape }}" fill="#f4f0e6" fill-rule="evenodd" stroke="#f5dea7" stroke-width="1" stroke-linejoin="round"/>
+  </svg>
+  {% endif %}
+</span>{% endfor %}
+{% if apps.size > 1 %}<style>
+  {% for a in apps %}{% unless forloop.first %}
+  html:not(.js) .studio:has([data-app="{{ forloop.index0 }}"][aria-current]) #offering-{{ forloop.index0 }} {display:block}
+  {% endunless %}{% endfor %}
+</style>{% endif %}

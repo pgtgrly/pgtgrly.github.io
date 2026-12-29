@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A great window in a dark hall. This file puts the parts together and keeps them going.
 import { whileVisible } from './visible.js';
-import { surface } from './surface.js';
+import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { Sparks } from './kit/nature.js';
@@ -11,7 +11,7 @@ import { loaded } from './faces.js';
 import words from './words.js';
 import { Sound } from './sound/sound.js';
 import { plan as tune } from './tune.js';
-import { $, $$, ask, canvas, posed, root, still } from './page.js';
+import { ask, canvas, posed, root, still } from './page.js';
 import { w } from './world.js';
 import { Cartoon } from './drawing/cartoon.js';
 import { find } from './drawing/panes.js';
@@ -34,6 +34,8 @@ import { hands, read, go } from './hands.js';
 import { keys } from './keys.js';
 import { bench, tellTime } from './bench.js';
 import { forCameras } from './stops.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 const LENS = {
   focus: 15,
@@ -60,15 +62,17 @@ function build() {
     scene = new T.Scene();
   pl.show = { face: 0, late: false, app: apps.app, at: apps.at };
   Object.assign(w, { still, pl, look, scene, cam: new T.PerspectiveCamera(30, 1, 0.3, 60) });
-  w.car = new Cartoon(pl, tall ? 1180 : 2400, PICTURES);
+  // Match the full-size tracing to the resolution at which it can be seen.
+  const dots = tall ? (lowPower ? 960 : 1180) : lowPower ? 1664 : 2400;
+  w.car = new Cartoon(pl, dots, PICTURES);
   find(w.car);
-  w.light = new Light(look, pl);
+  w.light = new Light(look, pl, lowPower);
   Object.assign(look.lens, LENS);
   look.U.uSunD.value.set(0, 0.015, -0.3);
   w.sound = new Sound(tune);
   w.ring = (p) => w.sound.play('ping', { i: Math.round(p.y * 3), pan: clamp(p.x / 6, -1, 1), gain: 0.8 });
-  w.sparks = new Sparks(w, 900, { gravity: -5, drag: 0.8, stretch: 0.02 });
-  w.drops = new Sparks(w, 300, { gravity: -9, drag: 0.05, stretch: 0.012 });
+  w.sparks = new Sparks(w, lowPower ? 420 : 900, { gravity: -5, drag: 0.8, stretch: 0.02 });
+  w.drops = new Sparks(w, lowPower ? 160 : 300, { gravity: -9, drag: 0.05, stretch: 0.012 });
   w.hall = hall(w.light, look, pl);
   pane = glaze(w.car);
   w.sheet = pane.sheet;
@@ -157,22 +161,14 @@ function live() {
   });
 }
 
-async function begin() {
-  if (!(await surface(canvas, { depth: true, colour: 'half' }))) throw new Error('no WebGL here');
+export async function begin() {
   await loaded;
   build();
   measure();
   jump();
   place();
   if (w.look.r.getContext().getExtension('KHR_parallel_shader_compile')) await w.look.warm(w.scene, w.cam);
-  // A reader may already be on a plain slab when the window lights up.
-  const k =
-    scrollY > 32
-      ? $$('.slab').find((s) => {
-          const box = s.getBoundingClientRect();
-          return box.top < innerHeight * 0.6 && box.bottom > innerHeight * 0.25;
-        })?.dataset.k
-      : null;
+  const restore = bookmark('.slab');
   hands();
   keys();
   bench();
@@ -180,17 +176,23 @@ async function begin() {
     size();
     w.draw();
   });
-  canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
+  canvas.addEventListener('webglcontextlost', () => root.classList.remove('js', 'lit'));
   if (posed || still) root.classList.add('now');
-  root.classList.add('lit');
+  root.classList.add('js', 'lit');
   root.classList.remove('developing');
   size();
   jump();
   weather('clear', true);
   forCameras();
   if (posed) return;
-  if (k) go(k, true);
-  else read();
+  restore((_, slab, control) => {
+    go(slab.dataset.k, true);
+    // A short glass panel has a scroll of its own. The app row rests at
+    // the foot of it and the words can be read by scrolling back up.
+    const text = control?.closest('.text');
+    if (text) text.scrollTop = text.scrollHeight;
+  });
+  read();
   w.run(still ? 6 : 1);
   if (!still) live();
   else {
@@ -198,27 +200,3 @@ async function begin() {
     if (ask('still') !== null) document.title += ' ready';
   }
 }
-// without the light the page is the same window laid flat, in plain HTML
-function fail(e) {
-  console.info(
-    'The window could not be lit, so the page is showing its plain panes.',
-    String(e?.stack || e).slice(0, 1500),
-  );
-  if (posed) document.title += ' ready';
-  root.classList.remove('lit', 'near', 'now', 'developing', 'tools-open');
-  root.classList.add('flat');
-  $('.tip').hidden = $('[data-bench]').hidden = true;
-  $('.bench').hidden = true;
-  $('[data-fuse]').hidden = true;
-  canvas.setAttribute('aria-hidden', 'true');
-  canvas.removeAttribute('tabindex');
-  for (const el of $$('.slab, .slab h2, .slab .text')) el.removeAttribute('style');
-}
-const start = () => {
-  if (!innerWidth || !innerHeight) addEventListener('resize', start, { once: true });
-  else {
-    root.classList.add('developing');
-    begin().catch(fail);
-  }
-};
-start();

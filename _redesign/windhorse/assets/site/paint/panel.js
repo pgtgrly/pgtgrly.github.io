@@ -2,6 +2,8 @@
 // The cloth and what is on it. Shows the marks of brush.js through six stages of a painting: bare primed cloth and its grid, charcoal,
 // flat colour, dry dots, ink, gold. Also holds the light that finds the gold, and the wind that lifts one piece off another.
 import { prepared } from '../linking.js';
+
+const lowPower = globalThis.document?.documentElement.hasAttribute('data-low-power');
 const VERTEX = `#version 300 es
 precision highp float;
 precision highp int;
@@ -216,7 +218,7 @@ export class Panel {
     const gl = (this.gl = canvas.getContext('webgl2', {
       antialias: devicePixelRatio < 1.5, // finer screens do not need it
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: lowPower ? 'low-power' : 'high-performance',
     }));
     if (!gl) throw new Error('no WebGL2');
     this.canvas = canvas;

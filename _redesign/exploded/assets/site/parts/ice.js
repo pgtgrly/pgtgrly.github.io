@@ -1,10 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What is painted on the letter disc: a cold sea, icebergs with a wire of gold round them, and stars.
+import { printed } from '../kit/press.js';
 import { TAU, rng } from '../kit/shape.js';
-import { drawn } from '../kit/geo.js';
 
 export const ice = () =>
-  drawn(1024, 1024, (c, w) => {
+  printed(1024, 1024, (c, w) => {
     const k = w / 9.6,
       q = rng(11),
       g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, 4.8 * k);

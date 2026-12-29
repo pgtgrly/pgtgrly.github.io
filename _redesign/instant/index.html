@@ -13,7 +13,7 @@ layout: null
 {% include exits.html %}
 <canvas data-gl="flat" class="world" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
-<header class="part name" id="front"><div class="copy here"><h1>{{ t.name }}</h1>
+<header class="part name" id="front"><div class="copy here"><h1><span>{{ t.name }}</span><img class="afterimage" src="/assets/site/og.jpg" alt="{{ t.name | escape }}" loading="lazy" width="1200" height="630"></h1>
   <p class="big aside look">Everything on this page happens in the same second.</p>
   <p class="js-only aside">Scroll, and it all goes back in.</p></div></header>
 <main id="words" tabindex="-1">
@@ -27,7 +27,7 @@ layout: null
     <p class="go"><a href="/blog/">{{ t.say.posts }}</a></p></div></section>
   <section class="part studio" aria-labelledby="h-studio"><div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include burst.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}</div></section>
   <section class="part end" aria-labelledby="h-links"><div class="copy"><h2 id="h-links">That was one second</h2>

@@ -3,6 +3,7 @@
 // studio's, and all of them on a phone, fall forward like a stage front.
 import * as T from '../kit/three.min.js';
 import { TAU, rng } from '../kit/shape.js';
+import { printed } from '../kit/press.js';
 import { at, box, can, drawn, join, mesh } from '../kit/geo.js';
 import { lathe as turn, bezel } from '../parts/shapes.js';
 import { enamel, kiln, pillow, small } from '../parts/enamel.js';
@@ -12,6 +13,8 @@ import { draw } from '../marks.js';
 import { star } from './dials.js';
 import { phone, tall } from './page.js';
 import { gold } from './stuffs.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 const GOLD = '#e2b45a';
 const LINES = ['#8a5a17', '#d2461c', '#8f1d2c', '#2f6b4a', '#2f5f9e'];
@@ -98,8 +101,10 @@ const tile = (c, letter) => {
   small(c, letter, 0, 2, 82, { width: 15, color: GOLD });
 };
 const front = (i, w, h, big) => {
-  const W0 = big ? 1024 : phone ? 256 : 384;
-  const map = drawn(W0, Math.round((W0 * h) / w), (c, W, H) => {
+  const W0 = big ? (lowPower ? 640 : 1024) : lowPower || phone ? 256 : 384;
+  // Only the studio door changes its paint when the visitor turns the dial.
+  const coat = i === 1 ? drawn : printed;
+  const map = coat(W0, Math.round((W0 * h) / w), (c, W, H) => {
     const k = W / w;
     c.fillStyle = '#1c4b4c';
     c.fillRect(0, 0, W, H);

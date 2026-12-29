@@ -2,37 +2,17 @@
 // The way in: starts the picture, runs its clock, and follows the visitor's taps and scrolls.
 import { apps } from './apps.js';
 import { speller } from './words.js';
-import { draw } from './marks.js';
+import { bookmark } from './reader.js';
 import { clamp } from './kit/shape.js';
 import { Page } from './page.js';
 import { Scene } from './scene.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
 
-// The little reflection beside the studio stays the same size when
-// the view through the hole changes, so the arrow stays under a thumb.
-const sign = document.querySelector('.studio .gleam');
-if (sign) {
-  const ink = sign.getContext('2d');
-  const reflection = ({ app }) => {
-    const show = !!ink && !!app && app !== speller;
-    sign.parentElement.classList.toggle('reflecting', show);
-    if (!show) return;
-    ink.clearRect(0, 0, 144, 144);
-    const light = ink.createLinearGradient(0, 8, 52, 139);
-    light.addColorStop(0, '#ffefd0');
-    light.addColorStop(0.48, '#fffdf5');
-    light.addColorStop(1, { attract: '#ff8c55', orbit: '#bb94fa', pour: '#70f4ff' }[app.motion] ?? '#ffc375');
-    ink.fillStyle = light;
-    draw(ink, app, 72, 72, 149);
-  };
-  apps.onFrame(reflection);
-  reflection(apps);
-}
-
 const root = document.documentElement;
 const canvas = document.querySelector('.space');
 const band = canvas.dataset.space === 'band';
+const blank = new Float32Array(8);
 const query = new URLSearchParams(location.search);
 const pinned = query.has('u') ? +query.get('u') : null; // a photograph is wanted: one place, and no clock
 const still = query.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,12 +57,14 @@ class Fall {
     const { scene } = this;
     while (!scene.done) await soon();
     scene.ready();
+    const restore = band ? null : bookmark('.act');
+    root.classList.add('js', 'lit');
     if (!this.size()) return;
+    restore?.((i, _, control) => this.page.read(i, control));
     this.advance(0.02);
     if (still) scene.t = 21;
     this.draw();
     if (pinned !== null) root.classList.add('posed');
-    root.classList.add('lit');
     addEventListener('resize', () => this.size() && this.draw());
     document.fonts?.ready.then(() => this.size() && this.draw());
     if (!band) this.#listen();
@@ -138,7 +120,7 @@ class Fall {
   draw() {
     const { scene, page, u } = this;
     if (!scene.w) return;
-    scene.draw(u, band ? new Float32Array(8) : page.quiet(u));
+    scene.draw(u, band ? blank : page.quiet(u));
     if (band) return;
     page.tell(u, scene.rate, scene.show.note, scene.moon);
     this.sound.mood(Math.round(clamp(u, 0, 6)));
@@ -228,7 +210,8 @@ class Fall {
       const i = page.acts.indexOf(e.target.closest?.('.act'));
       if (this.at !== null || i < 0 || !e.target.matches(':focus-visible')) return;
       const at = page.place;
-      if (at < i || at > i + 0.02) scrollTo({ top: page.top(i), behavior: 'instant' });
+      const { top, bottom } = e.target.getBoundingClientRect();
+      if (at < i || at > i + 0.02 || top < 0 || bottom > innerHeight - 52) page.read(i, e.target);
     });
   }
   /* a press on the picture: somebody says hello, or another bomb goes in from there */

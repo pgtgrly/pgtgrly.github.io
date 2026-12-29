@@ -9,21 +9,29 @@ import { it } from './clock/it.js';
 import { band, canvas, phone, pinned, q, root, still, tall } from './clock/page.js';
 import { rooms } from './clock/rooms.js';
 import { step } from './clock/step.js';
-import { weld } from './clock/stuffs.js';
+import { refire, weld } from './clock/stuffs.js';
 import { tell } from './clock/time.js';
 import { stand } from './clock/tour.js';
 import { sizes } from './clock/words.js';
+import { bookmark, onRestart } from './reader.js';
+import { reprint, unprint } from './kit/press.js';
+import { releaseSigns } from './jobs/signs.js';
 import { apps } from './apps.js';
 import { outline } from './marks.js';
 import { cam, look, scene, soft } from './clock/workshop.js';
 
+let lost = false;
+// A quarter turn can clamp the scroll offset before the resize event.
+// Save the room the visitor saw, measured against the previous dial.
+const restart = !band && !pinned && onRestart(() => it.u);
 weld();
 const words = () => {
-  if (band) return;
+  if (band || lost) return;
   sizes();
   if (pinned) stand(it.pin);
 };
 function fit() {
+  if (lost) return;
   it.W = canvas.clientWidth;
   it.H = canvas.clientHeight;
   if (!it.W || !it.H) return;
@@ -46,6 +54,7 @@ function adapt(raw) {
 }
 let last = 0;
 function frame(now) {
+  if (lost) return;
   const raw = Math.max(0, now - last) / 1000;
   last = now;
   if (!(band && scrollY > it.H + 40)) {
@@ -54,6 +63,7 @@ function frame(now) {
   }
 }
 const run = (n) => {
+  if (lost) return;
   for (let i = 1; i < n; i++) step(0.05, true);
   step(0.016);
 };
@@ -69,7 +79,6 @@ if (!band) {
     apps.on(enamel);
   }
   tell();
-  listen();
 }
 fit();
 addEventListener('resize', () => {
@@ -91,6 +100,33 @@ window.world = {
   look,
 };
 if (pinned || still) canvas.style.transition = 'none';
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  const back = bookmark('.job');
+  lost = true;
+  unprint();
+  releaseSigns();
+  root.classList.remove('lit', 'away', 'night');
+  back();
+});
+canvas.addEventListener('webglcontextrestored', (event) => {
+  // The clock still knows its time. Only its enamel and reflections
+  // were in the graphics context and must be made again.
+  reprint(look.r);
+  refire();
+  look.envs.clear();
+  it.envKey = '';
+  it.night = null;
+  it.seen = -9;
+  const back = bookmark('.job');
+  root.classList.add('lit');
+  lost = false;
+  fit();
+  back((i, _, control) => stand(i, control));
+  last = performance.now();
+  run(2);
+  event.preventDefault(); // The page is whole again. Keep its controls and camera in place.
+});
 
 /* held at one place, for photographs */
 function pose() {
@@ -107,10 +143,26 @@ function pose() {
   console.info('tris', look.tris, 'calls', look.calls);
   document.title += ' ready';
 }
+function unfold() {
+  const restore = !band && bookmark('.job');
+  root.classList.add('lit');
+  if (band) return;
+  words();
+  let reading = false;
+  restore((i, _, control) => {
+    reading = !!control;
+    stand(i, control);
+  });
+  // The selector on the plain page may have been used before the clock
+  // module arrived. In that case the new reading position already wins.
+  restart?.((i) => {
+    if (!reading) stand(i, Math.round(i) === 2 ? document.querySelector('[data-step="1"]') : null);
+  });
+  listen();
+}
 // for a visitor who wants nothing to move: a new picture whenever the page has been scrolled
 function rest() {
-  root.classList.add('lit');
-  fit();
+  unfold();
   run(30);
   let soon = 0;
   const update = () => {
@@ -123,9 +175,8 @@ function rest() {
   apps.onFrame(() => run(2));
 }
 function go() {
+  unfold();
   step(0.016);
-  root.classList.add('lit');
-  words();
   last = performance.now();
   whileVisible(frame, {
     target: band ? canvas : null,

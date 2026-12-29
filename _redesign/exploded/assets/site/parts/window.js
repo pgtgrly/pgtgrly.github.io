@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What turns behind the window: a disc with the featured app's word on it, and under it a second one with the letters that come late.
 import * as T from '../kit/three.min.js';
+import { printed } from '../kit/press.js';
 import { TAU, mix, smin } from '../kit/shape.js';
-import { drawn } from '../kit/geo.js';
+
 import { write } from '../kit/strokes.js';
 import { plate, round, spin, trace, disc, rod, teeth } from '../metal.js';
 import { M, finish } from '../finish.js';
@@ -15,7 +16,7 @@ export const HANG = { out: [0, -19], more: { hang: true, flips: true } }; // the
 
 /** A letter on a tile. gold: one of the late ones. */
 const tile = (ch, gold) => {
-  const t = drawn(128, 128, (c, w) => {
+  const t = printed(128, 128, (c, w) => {
     c.fillStyle = gold ? '#ffc43d' : '#fffdf5';
     c.fillRect(0, 0, w, w);
     const g = write(ch, { height: 1 }),

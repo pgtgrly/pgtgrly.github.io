@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plate on the screen: which part of the page the trail covers, how many steps the crowd takes, how sharp it is, and the lamp.
 import { mix, smooth } from '../../kit/shape.js';
-import { band, calm, canvas, pinned, above, small, still } from '../page.js';
+import { band, calm, canvas, pinned, above, small, still, lowPower } from '../page.js';
 import { NEVER } from '../mould/grid.js';
 import { dish } from '../dish/dish.js';
 import { plate, MARGIN } from './plate.js';
@@ -14,11 +14,11 @@ import { drops } from './drops.js';
 import { ring, flash } from './comb.js';
 
 const BEAT = 0.075,
-  SOFT = small ? 2e6 : 2.65e6, // no more pixels than this
+  SOFT = lowPower ? 8e5 : small ? 2e6 : 2.65e6, // no more pixels than this
   FAR = 1e5;
 
 const gpu = dish(canvas, { small, band, full: calm }),
-  dot = gpu.soft ? (small ? 1.3 : 1.7) : small ? 1.1 : 1.25, // how big a dot of the trail is on the page
+  dot = lowPower ? (small ? 1.5 : 2) : gpu.soft ? (small ? 1.3 : 1.7) : small ? 1.1 : 1.25, // how big a dot of the trail is on the page
   born = performance.now(),
   shift = [0, 0]; // how far the page has moved since the last step
 
@@ -48,7 +48,7 @@ export const fit = () => {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
   if (!w || !h) return false;
-  const max = Math.min(devicePixelRatio || 1, small ? 2 : 1.75);
+  const max = Math.min(devicePixelRatio || 1, lowPower ? 1 : small ? 2 : 1.75);
   table.dpr = max * Math.min(1, Math.sqrt(SOFT / (w * h * max * max))) * (calm ? 1 : table.scale);
   const again = w !== plate.W || Math.abs(h - plate.H) > 130 || !plate.net;
   if (again || !small) plate.H = h;

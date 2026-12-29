@@ -8,6 +8,8 @@ import { Plain } from './plain.js';
 import { Rally } from './rally.js';
 import { Show } from './show.js';
 
+const lowPower = document.documentElement.hasAttribute('data-low-power');
+
 const mast = document.querySelector('.mast');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const old = AGES.flatMap((age, i) => (age.card ? [] : [i])); // those that paint by themselves
@@ -21,9 +23,9 @@ mast.append(canvas);
 const lift = AGES.map(() => 0);
 let [W, H] = [canvas.clientWidth, canvas.clientHeight];
 const stage = new Plain(canvas);
-const scale = 1.6; // it is painted larger than it is shown, so that its dots stay small
+const scale = lowPower ? 1.15 : 1.6; // it is painted larger than it is shown, so that its dots stay small
 const measure = () => {
-  stage.size(W * scale, H * scale, Math.min(devicePixelRatio || 1, 2) / scale);
+  stage.size(W * scale, H * scale, Math.min(devicePixelRatio || 1, lowPower ? 1 : 2) / scale);
   return fit(W * scale, H * scale);
 };
 const view = measure();

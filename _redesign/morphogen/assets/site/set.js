@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every part of the page shares: the canvas that rides along with the scroll, one camera, one lamp, and where things stand.
 // The canvas is a little taller than the window, so the animals never slip against the words.
+import { options, lowPower } from './window.js';
 import * as T from './kit/three.min.js';
 import { paper, lamp } from './coat.js';
 
@@ -17,6 +18,7 @@ export const pin = q.has('u') ? +q.get('u') : null, // one fixed place on the pa
 export const VIEW = 7, // how many units fit in the height of the window
   FAR = 18, // from the camera to the animals
   OVER = 0.14; // how much taller the canvas is, at the top and at the foot
+let dirty = true;
 export const S = {
   W: 0,
   H: 0,
@@ -26,14 +28,19 @@ export const S = {
   t: 0,
   shake: 0,
   moved: true, // the canvas has to be put in its place again
-  dirty: true, // something changed while nothing moves
+  get dirty() {
+    return dirty;
+  },
+  set dirty(pending) {
+    dirty = pending;
+    if (pending) S.request?.();
+  },
   now: null, // the animal in the middle of the window
 };
 export const px = (v) => v / S.U; // screen lengths to the units the animals are measured in
 
 let renderer = null;
 try {
-  const options = { antialias: true, alpha: true, powerPreference: 'high-performance' };
   const context = cv.getContext('webgl2', options);
   if (!context) throw 0;
   renderer = new T.WebGLRenderer({ canvas: cv, context, ...options });
@@ -52,7 +59,7 @@ try {
 export const r = renderer,
   scene = new T.Scene(),
   cam = new T.PerspectiveCamera(22, 1, 1, 60),
-  key = lamp(-5, 7.5, 10, 2.5, 7, 1024, 6),
+  key = lamp(-5, 7.5, 10, 2.5, 7, lowPower ? 640 : 1024, 6),
   wall = paper(1, 1, -2.6, 0.38);
 cam.position.z = FAR;
 scene.add(key, key.target, wall);

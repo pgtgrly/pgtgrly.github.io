@@ -1,4 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 // What every plate on this page shares: a canvas that fits its section, and a loop that sleeps when nothing moves or nobody can see it.
 export { clamp, mix, smooth, rng, TAU } from '../kit/shape.js';
 const q = new URLSearchParams(location.search);
@@ -31,15 +33,18 @@ const paper = new IntersectionObserver(
       if (isIntersecting) {
         if (!p.w) p.fit();
       } else if (p.w) {
-        p.timer = setTimeout(() => {
-          if (p.seen) return;
-          p.w = p.h = 0;
-          p.c.width = p.c.height = 0;
-        }, 1200);
+        p.timer = setTimeout(
+          () => {
+            if (p.seen) return;
+            p.w = p.h = 0;
+            p.c.width = p.c.height = 0;
+          },
+          lowPower ? 500 : 1200,
+        );
       }
     }
   },
-  { rootMargin: '72% 0px' },
+  { rootMargin: lowPower ? '44% 0px' : '72% 0px' },
 );
 export class Plate {
   constructor(section, { lay, draw, busy = () => false }) {
@@ -69,7 +74,7 @@ export class Plate {
     const w = this.section.clientWidth,
       h = this.section.clientHeight;
     if (w < 2 || h < 2) return;
-    this.k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5e6 / (w * h)));
+    this.k = Math.min(devicePixelRatio || 1, lowPower ? 1 : 2, Math.sqrt((lowPower ? 1e6 : 5e6) / (w * h)));
     this.w = w;
     this.h = h;
     const width = Math.round(w * this.k),

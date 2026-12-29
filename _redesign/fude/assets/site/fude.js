@@ -11,6 +11,7 @@ import { gate, wheel } from './farm.js';
 import { gpu } from './gpu.js';
 import { Hand } from './hand.js';
 import { lay } from './pin.js';
+import { bookmark } from './reader.js';
 import { Ride } from './ride.js';
 import { makeStage } from './stage.js';
 import { finder } from './touch.js';
@@ -19,6 +20,8 @@ import { plan as tune } from './tune.js';
 import { valley } from './valley.js';
 import { look } from './view.js';
 import { LATER } from './wake.js';
+
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 
 const root = document.documentElement;
 const canvas = document.getElementById('sheet');
@@ -29,7 +32,7 @@ const sound = new Sound(tune);
 const play = (name, o) => sound.play(name, o);
 
 const SHARP = [2, 1.7, 1.45, 1.2, 1, 0.8]; // dots to a point of the page, from the best picture to the quickest
-const MOST = 5.4e6; // dots in a picture at the most
+const MOST = lowPower ? 9e5 : 5.4e6; // dots in a picture at the most
 const TICK = 1 / 12; // people, water and grass are drawn anew twelve times a second, as in a drawn film
 const CONTROL = 'a, button, input, select, textarea, summary';
 // Where the page's own brush goes, for whoever only scrolls. way: from where to where on the road (see ride.js). rest: it starts by itself when the visitor has stood at this stop for so many seconds.
@@ -287,7 +290,7 @@ async function start() {
 
   let view = null;
   let unit = 1;
-  let level = pinned ? 0 : 1;
+  let level = lowPower ? 4 : pinned ? 0 : 1;
   let tired = false; // a machine that cannot keep up even so: it shows one still picture at every stop, as for whoever wants no movement
   const quiet = () => calm.matches || tired;
   let time = 20; // seconds, in steps of a twelfth
@@ -518,9 +521,12 @@ async function start() {
   }
 
   size();
+  const restore = bookmark();
   root.classList.add('painted');
   measure();
-  view = camera(0);
+  restore();
+  ride.jump(ride.wanted());
+  view = camera(ride.u);
   document.fonts.ready.then(measure);
   addEventListener('resize', () => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;

@@ -438,7 +438,7 @@
 /* without scripts or a graphics card: the same drink, poured by the style sheet */
 html:not(.js) .drink,
 html:not(.js) .bar,
-html:not(.js) .front button {
+html:not(.js) .front button:where(:not(.apps-nav button)) {
   display: none;
 }
 html:not(.js) {
@@ -468,7 +468,7 @@ html:not(.js) .front .first .in {
   padding: 0;
 }
 html:not(.js) .front h1 {
-  font-size: clamp(5rem, 21vw, 17rem);
+  font-size: clamp(3.1rem, 20.2vw, 17rem);
   padding-bottom: 0.16em;
   margin-bottom: 1rem;
   color: #f3cd97;
@@ -828,4 +828,67 @@ html:not(.js) .inner .mast::before {
     font-size: clamp(13px, 1.65vw, 16px);
     padding: 0.6em 1.12vw;
   }
+}
+
+.js .in.off :is(.apps-nav, .apps-nav button) {
+  pointer-events: none;
+}
+.instudio .nav .wide:focus-visible {
+  opacity: 1;
+}
+@media (forced-colors: active) {
+  html:not(.js) .front h1 {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+/* On a shallow glass the label can be taller than its side. Let the
+   label travel past in full rather than holding it under the rim. */
+@media (max-height: 33.7rem) and (min-aspect-ratio: 6/5) {
+  .js .studio .in {
+    position: relative;
+    width: max(46.2vw, 18rem);
+    min-height: 135svh;
+  }
+  .js .studio .game {
+    padding-bottom: 1.1rem;
+  }
+  .js .studio .apps-nav {
+    margin-inline: -0.5rem;
+  }
+  .js .stop:is(.talks, .writing, .end) {
+    height: auto;
+    min-height: 148svh;
+  }
+  .js :is(.talks, .writing, .end) .in {
+    position: relative;
+    height: auto;
+    min-height: 128svh;
+    align-content: center;
+    padding: 4.6rem 6vw 5.8rem;
+  }
+  .js :is(.talks, .writing, .end) .say {
+    position: relative;
+    inset: auto;
+    width: min(100%, 44rem);
+    margin-inline: auto;
+    transform: none;
+  }
+  .js .writing li a {
+    font-size: 1rem;
+  }
+  .js .writing li span {
+    font-size: 0.92rem;
+  }
+}
+.app .crown {
+  display: none;
+}
+html:not(.js) .app .crown {
+  display: block;
+  float: right;
+  width: min(28%, 6.2rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
 }

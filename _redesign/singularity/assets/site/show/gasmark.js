@@ -4,7 +4,7 @@
 // The one before it falls in: smaller, slower, redder.
 import { clamp, mix, smooth } from '../kit/shape.js';
 import { KIND } from '../glsl/things.js';
-import { draw } from '../marks.js';
+import { draw, outline } from '../marks.js';
 import { AT } from '../space/gl.js';
 import { measured } from '../space/measure.js';
 import { orbit } from '../space/sight.js';
@@ -41,29 +41,20 @@ export class Gasmark {
     const { gl, flat } = card;
     // One stencil per hot outline. Keep only enough to cycle through
     // the current games. The two GL slots carry the incoming and outgoing gas.
-    if (!this.#stencils.has(app.mark)) {
+    const shape = outline(app);
+    if (!this.#stencils.has(shape)) {
       const x = this.#pad.getContext('2d', { willReadFrequently: true });
       x.fillStyle = '#000';
       x.fillRect(0, 0, SIDE, SIDE);
       x.fillStyle = '#fff';
       draw(x, app, SIDE / 2, SIDE / 2, SIDE * 0.92);
       if (this.#stencils.size === 3) this.#stencils.delete(this.#stencils.keys().next().value);
-      this.#stencils.set(app.mark, measured(x, SIDE, SIDE, 14));
+      this.#stencils.set(shape, measured(x, SIDE, SIDE, 14));
     }
     this.#cell = 1 - this.#cell;
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     card.bind(AT.marks, this.sheet);
-    gl.texSubImage2D(
-      flat,
-      0,
-      this.#cell * SIDE,
-      0,
-      SIDE,
-      SIDE,
-      gl.RED,
-      gl.FLOAT,
-      this.#stencils.get(app.mark),
-    );
+    gl.texSubImage2D(flat, 0, this.#cell * SIDE, 0, SIDE, SIDE, gl.RED, gl.FLOAT, this.#stencils.get(shape));
     return this.#cell;
   }
   move(dt) {

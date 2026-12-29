@@ -36,7 +36,7 @@ layout: null
     <h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="about">{{ t.studio.about }} {{ cast_line }}</p>
     <p class="go"><a class="visit" href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse{% if game %} data-speller{% endif %}>Light the fuse</button></p>
-    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include split.html %}<h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
       <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
     <p class="aside look moves"{% if game %} data-speller{% endif %}>{{ cast.robot }} counts down on his own face.</p>
@@ -52,6 +52,6 @@ layout: null
 
   <p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}  <a href="#top">Back to the top</a></p>
 </div></footer>
-<script type="module" src="/assets/site/flaps.js"></script>
+<script type="module" src="/assets/site/start.js"></script>
 </body>
 </html>

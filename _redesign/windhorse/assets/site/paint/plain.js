@@ -11,13 +11,16 @@ const [GOLD_LOW, GOLD_HIGH] = [
   [250, 206, 96],
 ];
 const CLOTH = [243, 233, 212];
+const BATCH = 96 * 3; // a run of triangles drawn in the same neighbourhood
 const LEAST = 0.62; // no line is thinner than this many pixels: it gets paler instead
 
 export class Plain {
   constructor(canvas) {
     this.canvas = canvas;
-    this.g = canvas.getContext('2d');
-    if (!this.g) {
+    // A detached printer can return an ImageData directly. No extra
+    // offscreen 2D canvas or graphics context required.
+    this.g = canvas.getContext?.('2d');
+    if (canvas.getContext && !this.g) {
       // something else has been begun on it
       this.canvas = canvas.cloneNode();
       canvas.replaceWith(this.canvas);
@@ -40,9 +43,18 @@ export class Plain {
   }
   empty() {
     this.sheets = [];
+    this.image = null;
+    this.scratch = null;
   }
   sheet(brush, { frame = [0, 0, 1, 0], live = false, order = 0, span = null } = {}) {
     const s = { brush, frame, live, order, span, flip: 1, show: true };
+    // Width and placement are fixed for the lifetime of a still sheet.
+    // Keep just the rasterizer's inputs, not a second GPU-sized buffer.
+    if (!live) {
+      s.print = this.#prepare(s);
+      brush.release();
+      s.brush = null;
+    }
     this.sheets.push(s);
     this.sheets.sort((a, b) => a.order - b.order);
     return s;
@@ -65,12 +77,14 @@ export class Plain {
     const { cam, words, soft } = this;
     const k = W / (2 * cam.w);
     const H = Math.round(2 * cam.h * k);
-    const image = this.g.createImageData(W, H);
+    if (this.image?.width !== W || this.image.height !== H)
+      this.image = this.g?.createImageData(W, H) ?? new ImageData(W, H);
+    const { image } = this;
     const out = image.data;
     new Uint32Array(out.buffer).fill(BLUE);
     for (const s of this.sheets) {
       if (!s.show || (s.span && (s.span[0] > cam.y + cam.h || s.span[1] < cam.y - cam.h))) continue;
-      this.#lay(s, out, W, H, k, W / 2 - cam.x * k, (cam.h - cam.y) * k);
+      this.#lay(s.print ?? this.#prepare(s), out, W, H, k, (cam.h - cam.y) * k);
     }
     // the cloth round the words was left bare
     for (const [x0, y0, x1, y1] of words) {
@@ -93,17 +107,35 @@ export class Plain {
           for (let c = 0; c < 3; c++) out[o + c] += (CLOTH[c] * g - out[o + c]) * a;
         }
     }
-    this.g.putImageData(image, 0, this.at);
+    this.g?.putImageData(image, 0, this.at);
   }
-  #lay({ brush: B, frame, flip }, out, W, H, k, ox, oy) {
+  #prepare({ brush: B, frame, flip, live }) {
+    const W = this.canvas.width,
+      k = W / (2 * this.cam.w),
+      ox = W / 2 - this.cam.x * k;
     const [fx, fy, size, turn] = frame;
     const [cs, sn] = [Math.cos(turn), Math.sin(turn)];
-    const { f, s, us, bytes } = B;
-    if (!this.xy || this.xy.X.length < B.nv) {
-      this.xy = { X: new Float32Array(B.nv), Y: new Float32Array(B.nv), wide: new Float32Array(B.nv) };
+    const { f, s, us, bytes, nv } = B;
+    // One reusable set for moving figures, and exact-length arrays for
+    // still ones. Keep Y in double precision until the camera offset is
+    // applied so adjacent strips meet on the very same pixel.
+    let a = live && this.scratch;
+    if (!a || a.X.length < nv) {
+      const colours = new Uint32Array(nv);
+      a = {
+        X: new Float32Array(nv),
+        Y: new Float64Array(nv),
+        wide: new Float32Array(nv),
+        across: new Int16Array(nv),
+        strong: new Float32Array(nv),
+        colours,
+        bytes: new Uint8Array(colours.buffer),
+      };
+      if (live) this.scratch = a;
     }
-    const { X, Y, wide } = this.xy;
-    for (let i = 0; i < B.nv; i++) {
+    const { X, Y, wide, colours } = a,
+      raw = new Uint32Array(B.buffer);
+    for (let i = 0; i < nv; i++) {
       const o = i * 11;
       const kind = bytes[o * 4 + 23];
       let w = f[o + 7];
@@ -113,29 +145,76 @@ export class Plain {
       const x = (f[o] + (s[o * 2 + 8] / 32767) * 2 * w * across) * size * flip;
       const y = (f[o + 1] + (s[o * 2 + 9] / 32767) * 2 * w * across) * size;
       X[i] = (x * cs - y * sn + fx) * k + ox;
-      Y[i] = (x * sn + y * cs + fy) * k + oy;
+      Y[i] = (x * sn + y * cs + fy) * k;
+      a.strong[i] = f[o + 8];
+      a.across[i] = s[o * 2 + 13];
+      colours[i] = raw[o + 5];
     }
+    // Merge the solid and line lists once in painting order. Mark which
+    // rows each run of triangles can touch, so repainting one app does
+    // not walk every mountain in the neighbouring strips.
+    const count = B.ni + B.ns;
+    if (!a.index || a.index.length < count) {
+      a.index = !live && nv <= 65536 ? new Uint16Array(count) : new Uint32Array(count);
+      a.bounds = new Float32Array(2 * Math.ceil(count / BATCH));
+    }
+    const { index, bounds } = a;
     const mark = (i) => us[i * 22 + 19];
-    const one = (a, b, c) => this.#triangle(out, W, H, X, Y, wide, f, s, bytes, a, b, c, k);
-    // what is flat and what is line, in the order in which they were painted
-    let [p, q] = [0, 0];
-    while (p < B.ns || q < B.ni) {
-      if (q >= B.ni || (p < B.ns && mark(B.solid[p]) <= mark(B.index[q]))) {
-        one(B.solid[p], B.solid[p + 1], B.solid[p + 2]);
-        p += 3;
-      } else {
-        one(B.index[q], B.index[q + 1], B.index[q + 2]);
-        q += 3;
+    let p = 0,
+      q = 0;
+    for (let i = 0, block = 0; i < count; i += BATCH, block += 2) {
+      let low = Infinity,
+        high = -Infinity;
+      const end = Math.min(i + BATCH, count);
+      for (let j = i; j < end; j += 3) {
+        const solid = q >= B.ni || (p < B.ns && mark(B.solid[p]) <= mark(B.index[q]));
+        const source = solid ? B.solid : B.index,
+          at = solid ? p : q;
+        for (let m = 0; m < 3; m++) {
+          const v = source[at + m];
+          index[j + m] = v;
+          low = Math.min(low, Y[v]);
+          high = Math.max(high, Y[v]);
+        }
+        if (solid) p += 3;
+        else q += 3;
       }
+      bounds[block] = low;
+      bounds[block + 1] = high;
+    }
+    a.count = count;
+    return a;
+  }
+  #lay({ X, Y, wide, strong, across, bytes, index, count, bounds }, out, W, H, k, oy) {
+    for (let i = 0, b = 0; i < count; i += BATCH, b += 2) {
+      if (bounds[b] + oy > H + 1 || bounds[b + 1] + oy < -1) continue;
+      const end = Math.min(count, i + BATCH);
+      for (let j = i; j < end; j += 3)
+        this.#triangle(
+          out,
+          W,
+          H,
+          X,
+          Y,
+          wide,
+          strong,
+          across,
+          bytes,
+          index[j],
+          index[j + 1],
+          index[j + 2],
+          k,
+          oy,
+        );
     }
   }
-  #triangle(out, W, H, X, Y, wide, f, s, bytes, a, b, c, k) {
+  #triangle(out, W, H, X, Y, wide, f, s, bytes, a, b, c, k, oy) {
     const x0 = X[a],
-      y0 = Y[a],
+      y0 = Math.fround(Y[a] + oy),
       x1 = X[b],
-      y1 = Y[b],
+      y1 = Math.fround(Y[b] + oy),
       x2 = X[c],
-      y2 = Y[c];
+      y2 = Math.fround(Y[c] + oy);
     const top = Math.max(0, Math.ceil(Math.min(y0, y1, y2) - 0.5));
     const foot = Math.min(H - 1, Math.floor(Math.max(y0, y1, y2) - 0.5));
     const left = Math.max(0, Math.ceil(Math.min(x0, x1, x2) - 0.5));
@@ -143,11 +222,11 @@ export class Plain {
     if (top > foot || left > right) return;
     const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
     if (Math.abs(area) < 1e-6) return;
-    const kind = bytes[a * 44 + 23];
+    const kind = bytes[a * 4 + 3];
     const solid = kind === KIND.flat || kind === KIND.leaf || kind === KIND.water || kind === KIND.silk;
-    const A = a * 44 + 20,
-      B = b * 44 + 20,
-      C = c * 44 + 20;
+    const A = a * 4,
+      B = b * 4,
+      C = c * 4;
     const ra = bytes[A],
       ga = bytes[A + 1],
       ba = bytes[A + 2];
@@ -157,12 +236,12 @@ export class Plain {
     const rc = bytes[C],
       gc = bytes[C + 1],
       bc = bytes[C + 2];
-    const ua = s[a * 22 + 13] / 32767,
-      ub = s[b * 22 + 13] / 32767,
-      uc = s[c * 22 + 13] / 32767;
-    const sa = f[a * 11 + 8],
-      sb = f[b * 11 + 8],
-      sc = f[c * 11 + 8];
+    const ua = s[a] / 32767,
+      ub = s[b] / 32767,
+      uc = s[c] / 32767;
+    const sa = f[a],
+      sb = f[b],
+      sc = f[c];
     const { grain } = this;
     for (let y = top; y <= foot; y++)
       for (let x = left; x <= right; x++) {

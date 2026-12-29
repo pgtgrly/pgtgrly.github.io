@@ -32,6 +32,17 @@ export function stops() {
       if (!b || y <= a.to) return i;
       return i + Math.min(1, (y - a.to) / Math.max(1, b.from - a.to));
     },
+    read(i, target) {
+      const { sheet, name, from } = list[i];
+      let y = i ? this.y(i) : 0;
+      if (target && sheet && name !== 'writing') {
+        const { top } = sheet.getBoundingClientRect();
+        const r = target.getBoundingClientRect();
+        const base = from + innerHeight * 0.04 - top;
+        y = Math.min(base + r.top - 6, Math.max(y, base + r.bottom - innerHeight + 8));
+      }
+      scrollTo({ top: y, behavior: 'instant' });
+    },
     // the scroll that shows this number
     y(u) {
       const i = Math.min(list.length - 1, Math.floor(u)),

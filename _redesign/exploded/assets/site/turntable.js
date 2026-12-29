@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The letter disc has two sides. The front spells the word game's tiles; the other side is enamelled with the picture of whichever app is being shown.
 import * as T from './kit/three.min.js';
+import { printed } from './kit/press.js';
 import { mix, smooth as ease, TAU } from './kit/shape.js';
-import { drawn } from './kit/geo.js';
+
 import { plate, round, spin, teeth } from './metal.js';
 import { M, finish } from './finish.js';
 import { loops } from './marks.js';
@@ -24,7 +25,7 @@ const up = new T.Vector3(0, 1, 0),
 
 /** An app's mark in pale enamel, with a gold wire round every shape. n picks the colour of the ground. */
 export const enamel = (app, n) =>
-  drawn(1024, 1024, (c, w) => {
+  printed(1024, 1024, (c, w) => {
     const k = w / WIDE,
       [light, dark] = ENAMEL[n % ENAMEL.length],
       ground = c.createRadialGradient(0, 0, 0, 0, 0, 4.8 * k);

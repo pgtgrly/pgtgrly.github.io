@@ -558,3 +558,71 @@ html:not(.deep) .three {
   }
 }
 /* end */
+
+/* A landscape phone still has room for both halves of the optical test.
+   Align their bases so the mark and its controls can be seen together. */
+@media (min-width: 34rem) and (max-height: 34rem) and (orientation: landscape) {
+  .front .stop {
+    font-size: 1rem;
+    padding-inline: 1rem;
+  }
+  .deep .studio {
+    grid-template-columns: max(16.5rem, 49%) minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: end;
+    padding-block: 1rem;
+  }
+  .studio h3,
+  .deep .studio .tiles {
+    margin-top: 0.55em;
+  }
+  .deep .studio h2 {
+    font-size: 2em;
+  }
+  .side .spot {
+    width: min(87%, 56svh);
+    margin-bottom: 0.3rem;
+  }
+  .deep .side .odd {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .deep .side .odd button {
+    padding-inline: 0.6em;
+    margin: 0;
+  }
+}
+@media (forced-colors: active) {
+  .deep .intro h1 {
+    opacity: 0;
+  }
+}
+
+/* Reserve a line on which no dots are cut from the letters. */
+.front {
+  --exits-top: 0.24rem;
+}
+.deep .intro h1 {
+  margin-top: max(4vh, 3.25rem);
+}
+html:not(.deep) .intro {
+  align-content: center;
+  grid-template-rows: auto auto;
+}
+/* A triangle the eye completes between three discs. */
+@media (min-height: 30rem) and (forced-colors: none) {
+  html:not(.deep) .intro h1::before {
+    content: '';
+    display: block;
+    width: min(100%, 30rem);
+    aspect-ratio: 2.3;
+    margin-bottom: 0.38em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 209'%3E%3Cpath fill='%23191436' d='M250 44l-19 32.91a38 38 0 1 1 38 0ZM180 165h38a38 38 0 1 1-19-32.91ZM320 165l-19-32.91a38 38 0 1 1-19 32.91Z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  html:not(.deep) .intro {
+    padding-top: 4.6rem;
+  }
+}

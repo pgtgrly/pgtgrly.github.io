@@ -162,9 +162,23 @@ export class Cast {
     this.asked.add(name);
     this.order({ name, fig, pose, shot, rank, hold });
   }
+  // A resized heading needs a fresh set of portraits. Keep one size,
+  // and discard any earlier batch still crossing from the press.
+  title(tag) {
+    if (this.heading === tag) return;
+    if (this.heading) {
+      for (const name of this.asked) {
+        if (!name.startsWith(this.heading)) continue;
+        this.asked.delete(name);
+        if (this.got.delete(name)) this.count--;
+      }
+    }
+    this.heading = tag;
+  }
   put(name, img) {
+    if (!this.asked.has(name)) return;
+    if (!this.got.has(name)) this.count++;
     this.got.set(name, img);
-    this.count++;
   }
   one(name) {
     return this.got.get(name) || null;

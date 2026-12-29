@@ -1,6 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first part of the painting: the name in the evening sky, the sun, and the snow peaks where the river begins.
-import words from '../words.js';
 import { P, mix } from '../paint/pigments.js';
 import { bank } from '../draw/cloud.js';
 import { cloudWord, span } from '../draw/letters.js';
@@ -8,7 +7,7 @@ import { BLUE, GREEN, SNOW, cones, hill, mountain, stream, tree } from '../draw/
 import { rainbow, sun } from '../draw/fire.js';
 import { mount } from '../draw/mount.js';
 
-export function name({ B, F, narrow, w, h }) {
+export function name({ B, F, narrow, w, h, owner }) {
   const W = w + 2;
   const sky = h - (narrow ? 5.6 : 3.2);
   B.next(0, 0, { late: 0 });
@@ -35,7 +34,7 @@ export function name({ B, F, narrow, w, h }) {
   sun(B, at[0] + 0.1, at[1] - 0.2, narrow ? 1.8 : 1.38);
 
   // the name, a word to a line, as wide as there is room
-  const lines = words.name.split(/\s+/);
+  const lines = owner.split(/\s+/);
   let letter = 0;
   const put = (word, x, y, high) => {
     cloudWord(B, word, {

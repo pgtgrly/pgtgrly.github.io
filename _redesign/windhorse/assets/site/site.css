@@ -679,3 +679,228 @@ html.flat .flags li.own:last-child a {
 html:not(.js) .front .top {
   background: #142052;
 }
+
+/* Let the silk carry its navigation without stretching the cloth sideways. */
+@media (max-width: 370px) {
+  .front .top {
+    right: 1rem;
+  }
+  .front .top a:last-of-type {
+    min-width: 0;
+    white-space: normal;
+  }
+  .studio h2 {
+    font-size: min(1.7rem, 7.15vw);
+  }
+}
+@media (min-aspect-ratio: 86/100) and (max-width: 64rem), (min-aspect-ratio: 86/100) and (max-height: 38rem) {
+  .front .top {
+    top: 0;
+  }
+  .front {
+    --exits-top: 0.1rem;
+  }
+  .job {
+    width: 45%;
+    padding-right: 0.4rem;
+  }
+  .head {
+    right: var(--side);
+    width: 42%;
+  }
+  .talks li div {
+    min-width: min(43vw, 17rem);
+    overflow-wrap: anywhere;
+  }
+  .leaves li {
+    gap: 0.75rem;
+  }
+  .leaves a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .flags {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .flags a {
+    min-height: 44px;
+    height: auto;
+    padding-top: 0.4rem;
+  }
+  /* Two lines of cloth instead of squeezing the app behind its easel. */
+  .s-studio {
+    grid-template-columns: minmax(0, 1fr) minmax(16.5rem, 1fr);
+    gap: calc(0.7 * var(--unit));
+    padding-inline: max(var(--side), calc(50vw - 29rem));
+    align-items: center;
+  }
+  .s-studio .studio {
+    grid-column: 1/-1;
+  }
+  .s-studio .easel {
+    height: clamp(10rem, calc(5.1 * var(--unit)), 19rem);
+    width: 100%;
+  }
+  .games {
+    padding-top: 0;
+  }
+  .games .apps-nav {
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  .games .app h3 {
+    font-size: 1.22rem;
+  }
+}
+@media (min-aspect-ratio: 86/100) and (max-width: 44rem) {
+  .front .top {
+    left: var(--side);
+    right: var(--side);
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    padding-right: 11rem;
+    font-size: 0.93rem;
+  }
+  .front .top :is(a, button) {
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .front .top button {
+    position: absolute;
+    top: 2.6rem;
+    right: 0;
+    background: rgb(23 36 92 / 0.88);
+    padding: 0.2em 0.5em;
+  }
+  .s-studio {
+    column-gap: 0.55rem;
+  }
+}
+
+/* Keep both rows of links in the blue binding above the cloud letters. */
+.front .top .short {
+  display: none;
+}
+@media (max-aspect-ratio: 85/100) {
+  .front .top {
+    top: 2.65rem;
+  }
+  .front .top button {
+    top: -2.65rem;
+  }
+  .front .top .long {
+    display: none;
+  }
+  .front .top .short {
+    display: inline;
+  }
+}
+
+/* The worker prints from the visitor's position outwards. Leave every
+   heading, link and sign readable while the cotton is still unpainted. */
+.easel svg {
+  display: none;
+}
+html.flat .easel {
+  position: relative;
+}
+html.flat .easel svg {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  max-width: 100%;
+  fill: #ffdc7f;
+  stroke: #fdf1c8;
+  stroke-width: 1.15;
+  outline: 1px dashed #fbe4a5;
+  outline-offset: -6px;
+  border: 4px ridge #d09a45;
+  background: radial-gradient(ellipse at 40% 65%, #2a67a0, #1b2b69);
+}
+html.flat .s-name:not(.printed) {
+  background:
+    url(/assets/site/silk.svg) 50% 50% / auto min(37vh, 49vw) no-repeat,
+    linear-gradient(#17245c 0 15%, #22569b 42%, #88b4cd 55%, #f1e8d4 67%);
+}
+html.flat .s-name:not(.printed) h1 {
+  top: 18%;
+  left: var(--side);
+  right: var(--side);
+  width: auto;
+  height: auto;
+  margin: 0;
+  color: #fff6e3;
+  clip-path: none;
+  white-space: normal;
+  text-align: center;
+  font: 700 min(10vw, 7.5vh)/1.25 var(--head);
+  text-shadow: 0 2px #142052;
+}
+html.flat .s-name:not(.printed) .lede {
+  background: #f1e8d4;
+  box-shadow: 0 0 0 0.55rem #f1e8d4;
+}
+html.flat .s-end:not(.printed) .flags li a {
+  color: #141f50;
+  outline: 2px dashed #9d5825;
+  outline-offset: -4px;
+}
+@media (max-height: 31rem) and (min-aspect-ratio: 86/100) {
+  html.flat .s-name:not(.printed) {
+    background-position:
+      calc(77vw - min(74vh, 98vw)) 66%,
+      center;
+  }
+  html.flat .s-name:not(.printed) h1 {
+    text-align: left;
+  }
+}
+
+/* Fit the two rows into the blue hem, including their full tap areas.
+   The cloud letters begin immediately below it on narrow screens. */
+@media (max-aspect-ratio: 85/100) {
+  .front {
+    --exits-top: -0.6rem;
+    --exits-side: 0.9rem;
+    --exits-gap: 0.75rem;
+  }
+  .front .exits.exits a {
+    padding-block: 0.65rem 0.5rem;
+  }
+  .front .top {
+    top: max(46px, 2.88rem);
+  }
+  .front .top button {
+    top: min(-46px, -2.88rem);
+  }
+  .front .top a {
+    padding-block: 0.03rem 0.7rem;
+  }
+}
+@media (max-width: 44rem) {
+  .front .top .long {
+    display: none;
+  }
+  .front .top .short {
+    display: inline;
+  }
+}
+@media (min-aspect-ratio: 86/100) and (max-height: 34rem) {
+  .front {
+    --exits-chip: #17245c;
+  }
+  .front .top {
+    background: #17245c;
+    box-shadow: 0 0 0 0.3rem #17245c;
+  }
+}
+
+@media (max-height: 31rem) and (min-aspect-ratio: 86/100) {
+  html.flat .s-name:not(.printed) .lede {
+    max-width: min(25ch, 49vw);
+    bottom: 1.6rem;
+  }
+}

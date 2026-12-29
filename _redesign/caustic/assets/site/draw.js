@@ -5,6 +5,8 @@ import { still } from './page.js';
 import { BURN, TABLE } from './shaders/table.js';
 import { GLOW, LOOK, SMALL } from './shaders/show.js';
 
+const lowPower = document.documentElement.hasAttribute('data-low-power');
+
 export class Draw {
   constructor(w) {
     this.w = w;
@@ -27,8 +29,9 @@ export class Draw {
           Math.ceil(h / 4),
           card.texture(Math.ceil(w / 4), Math.ceil(h / 4), small),
         ),
-      bw = Math.ceil(place.W / 2),
-      bh = Math.min(4096, Math.ceil(place.page / 2));
+      tiles = lowPower ? 3.5 : 2,
+      bw = Math.ceil(place.W / tiles),
+      bh = Math.min(lowPower ? 2048 : 4096, Math.ceil(place.page / tiles));
     for (const t of [this.lit, this.stood, this.light, this.wide, this.halo, this.burns]) card.drop(t);
     this.light = full(); // what the words throw
     this.lit = full(); // the table under it

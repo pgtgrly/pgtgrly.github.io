@@ -422,16 +422,35 @@ html:not(.lit) .leaves {
   gap: 1.4rem;
   max-width: 64rem;
 }
-.js:not(.lit) .front > :not(.clock, .skip) {
-  animation: soon 0s 1.4s both;
+/* Until the clock starts it must not catch a tap meant for a link. */
+html:not(.lit) .clock {
+  pointer-events: none;
 }
-@keyframes soon {
-  from {
-    visibility: hidden;
+html:not(.lit) .leaf a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.lit) .front .leaf {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html:not(.lit) .leaf .apps {
+  --app-w: 0;
+}
+@media (max-width: 24rem) {
+  html:not(.lit) .front .leaf {
+    padding-inline: 1rem;
   }
-  to {
-    visibility: visible;
+  html:not(.lit) .leaf .apps-nav {
+    margin-inline: calc(50% - 43vw);
+    justify-content: center;
   }
+}
+/* No live arrows floating over an unopened door. */
+.lit .leaves:not(.on) .apps-nav,
+.lit .leaves:not(.on) .apps-nav button {
+  pointer-events: none;
 }
 /* blog, posts, 404 */
 .inner {
@@ -573,4 +592,56 @@ html:not(.lit) .leaves {
 }
 .lit.tall .leaf p + p {
   margin-top: 0.48em;
+}
+
+/* Narrow, landscape clocks use a longer downward-opening flap. */
+@media (max-width: 48rem) {
+  .lit:not(.tall) #studio .flap {
+    display: block;
+  }
+  .lit:not(.tall) #studio .leaf + .leaf {
+    border-left: 0;
+    border-top: 2px solid #c79a4577;
+    padding: 0.75em 0 0;
+    margin-top: 0.75em;
+  }
+}
+
+/* Let the ordinary labels keep working during a graphics-context loss.
+   Their 3D transforms belong only to the illuminated clock. */
+html:not(.lit) .front :is(.plate, .leaves, .leaf) {
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.app .maker {
+  display: none;
+}
+html:not(.lit) .app .maker {
+  display: block;
+  float: right;
+  width: min(27%, 5.7rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}
+
+/* The app's larger pendulum can be beyond the edge on short screens. */
+@media (max-aspect-ratio: 1) and (max-height: 38rem), (max-height: 30rem) {
+  .app .maker {
+    display: block;
+    float: right;
+    width: min(24%, 5rem);
+    height: auto;
+    margin: 0.1rem 0 0.3rem 0.55rem;
+    pointer-events: none;
+  }
+}
+
+/* Center the six 44px buttons in the border of the page. */
+@media (pointer: coarse) and (max-width: 23rem) {
+  .lit.tall .flap .leaf .apps-nav {
+    width: 16.5rem;
+    margin-inline: calc((100% - 16.5rem) / 2);
+  }
 }

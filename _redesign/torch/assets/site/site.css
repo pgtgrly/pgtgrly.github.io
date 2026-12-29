@@ -343,21 +343,13 @@ html:not(.js) .top {
 html:not(.js) #name {
   padding: 0;
 }
-html:not(.js) #name::before {
-  content: '';
-  display: block;
-  height: min(52vw, 72vh);
-  background:
-    linear-gradient(transparent 70%, #1b0f07),
-    url(og.jpg) center / cover;
-}
 html:not(.js) .words {
   max-width: 44rem;
   margin: 0 auto;
 }
 html:not(.js) #name .words {
   width: min(44rem, 100% - 2 * var(--edge));
-  padding-top: 1.6rem;
+  padding-top: 6rem;
 }
 html:not(.js) h1 {
   font-size: clamp(2.6rem, 7vw, 4.6rem);
@@ -656,8 +648,112 @@ html[data-starting] #first-view .first-mark {
 .js:not(.day) .top::before {
   content: '';
   position: absolute;
-  inset: -1.5rem -6rem -1rem;
+  /* The header becomes absolutely positioned on a low screen.
+  Keep the painted edge flush with the viewport on the right. */
+  inset: -1.5rem calc(-1 * var(--edge)) -1rem -6rem;
   background: linear-gradient(#100804db, #13090590 56%, transparent);
   z-index: -1;
   pointer-events: none;
+}
+
+/* The top line leaves with the first room on a low screen. Leave the
+   column beside the fire open all the way down to the stairs. */
+@media (max-height: 38rem) {
+  .js .front .top {
+    position: absolute;
+  }
+}
+@media (max-height: 38rem) and (min-aspect-ratio: 11/10) {
+  .js .words {
+    width: clamp(19rem, 47vw, 29rem);
+    padding: 1.6rem var(--edge) 1.3rem 1rem;
+    font-size: 1.13rem;
+  }
+  .js .words h2,
+  .js #studio h2 {
+    font-size: 1.74rem;
+    overflow-wrap: anywhere;
+  }
+  .js .words h3 {
+    font-size: 1.55rem;
+  }
+  .js .words .big {
+    font-size: 1.42rem;
+  }
+  .js #name .words {
+    padding-top: 5rem;
+  }
+  .js #studio .words::before,
+  .js #talks .words::before,
+  .js #writing .words::before,
+  .js .words::before {
+    inset: 0 -1rem 0 -2.3rem;
+    background: linear-gradient(90deg, transparent, rgb(6 3 2 / 0.66) 2.7rem, rgb(6 3 2 / 0.82));
+  }
+  .js .words .apps {
+    margin-top: 1rem;
+  }
+  .js #studio p {
+    margin-top: 0.24rem;
+    line-height: 1.32;
+  }
+  .js #end .words {
+    padding-block: 1.5rem;
+    justify-content: center;
+  }
+  .js #end .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.24rem 1.35rem;
+  }
+}
+html:not(.js) .words a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+html:not(.js) #studio h2 {
+  overflow-wrap: anywhere;
+}
+.app .tablet {
+  display: none;
+}
+html:not(.js) .app .tablet {
+  display: block;
+  float: right;
+  width: min(26%, 5.8rem);
+  height: auto;
+  margin: 0.12rem 0 0.34rem 0.7rem;
+  pointer-events: none;
+}
+
+/* The name is printed on the picture itself. Its alt still names the
+   heading when images are blocked. Keep live type in high contrast. */
+.front h1 .tomb-print {
+  display: none;
+}
+@media (forced-colors: none) {
+  html:not(.js) .front h1 span {
+    display: none;
+  }
+  html:not(.js) .front h1 .tomb-print {
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+}
+@media (forced-colors: none) {
+  html:not(.js) #name .words {
+    max-width: none;
+    width: 100%;
+  }
+  html:not(.js) #name .big {
+    width: min(44rem, 100% - 2 * var(--edge));
+    margin: 1.4rem auto 0;
+  }
+  html:not(.js) #name h1 {
+    max-width: max(76vw, 120svh);
+    margin: 0 auto;
+    mask: linear-gradient(#000 87%, transparent);
+  }
 }

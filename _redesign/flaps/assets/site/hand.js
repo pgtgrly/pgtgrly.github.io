@@ -18,8 +18,8 @@ export class Hand {
 
   /* where the pointer is over the picture, -1 to 1, and where it meets the wall, from whichever side */
   #where(e) {
-    const { canvas, grid, band } = this.stage;
-    const r = band ? canvas.getBoundingClientRect() : { left: 0, top: 0 };
+    const { canvas, grid } = this.stage;
+    const r = canvas.getBoundingClientRect();
     return [((e.clientX - r.left) / grid.vw) * 2 - 1, 1 - ((e.clientY - r.top) / grid.vh) * 2];
   }
   #hit(e) {
