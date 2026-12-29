@@ -370,14 +370,30 @@ html:not(.lit) .js-only {
     0.06em 0.06em 0 #9a2f1c,
     0.11em 0.13em 0.16em rgb(40 20 0 / 0.45);
 }
-html:not(.js) .front > header {
-  min-height: min(56vw, 78vh);
-  background: url(og.jpg) center 42% / cover;
-  display: flex;
-  align-items: flex-end;
+/* The afternoon bus comes in just below the skyline. */
+.street {
+  display: block;
+  width: 100%;
+  height: max(12.8rem, 27.742vw);
+  background: #8fd1e0;
+}
+.js .front .street {
+  display: none;
 }
 html:not(.js) .front > header {
-  padding: 0 var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: 0;
+}
+@media (max-width: 32rem) {
+  html:not(.lit) .front .top {
+    padding-top: 3rem;
+  }
+  html:not(.lit) .front {
+    --exits-side: var(--gutter);
+    --exits-top: 0.36rem;
+  }
 }
 html:not(.js) .front h1 {
   font: 400 clamp(2.4rem, 5vw, 3.4rem)/1 var(--head);
@@ -387,7 +403,8 @@ html:not(.js) .front h1 {
   color: #fff;
   background: #123f7c;
   padding: 0.8rem 1.4rem 0.85rem;
-  margin-bottom: -1.2rem;
+  margin: -1.2rem var(--gutter) -0.4rem;
+  max-width: calc(100% - 2 * var(--gutter));
   box-shadow:
     inset 0 0 0 4px #123f7c,
     inset 0 0 0 6px #e8eef6,
@@ -680,7 +697,7 @@ html[data-starting] .front > header {
   }
 }
 
-/* ---- blog, posts, 404: a photograph of the town, and a painted board under it ---- */
+/* ---- blog, posts, 404: one street in the town, and a painted board under it ---- */
 /* the white line needs room: smaller headings go without it */
 .inner :is(h2, h3, h4, .year, .posts li a) {
   font-family: var(--body);
@@ -688,13 +705,11 @@ html[data-starting] .front > header {
 }
 .inner {
   position: relative;
-  --ph: clamp(225px, 27vw, 330px);
+  --ph: max(12.8rem, 27.742vw);
 }
 .photo {
   position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--ph) + 5rem);
-  background: #6a5a45 url(og.jpg) center 45% / cover;
+  inset: 4.8rem 0 auto;
 }
 .inner {
   background: var(--bg);
@@ -714,7 +729,7 @@ html[data-starting] .front > header {
 }
 .inner .mast-in {
   position: relative;
-  margin: calc(var(--ph) - 5rem) var(--gutter) 0;
+  margin: calc(var(--ph) - 1.6rem) var(--gutter) 0;
   width: min(58rem, 100% - 2 * var(--gutter));
   padding: clamp(1.4rem, 3.4vw, 2.4rem) clamp(1.4rem, 3.6vw, 2.6rem);
   background: #f3bf16;
