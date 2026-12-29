@@ -703,6 +703,14 @@ html:not(.js) .ports li {
 .tall .app .fall:last-child {
   width: auto;
 }
+.tall .memory li a {
+  /* Keep All posts inside the lower brass edge. The measured target
+     already has space around the ink on a short title. */
+  padding-block: 0.16em;
+}
+.tall .memory li + li {
+  margin-top: 0.2em;
+}
 .tall .memory .all {
   margin-top: 0.1em;
 }
@@ -715,10 +723,14 @@ html:not(.js) .ports li {
 .tall .shop button {
   padding: 0.3em 0.58em;
 }
+/* Short titles and the links at the top edge are further from the
+   lens. Give their single lines a full target after projection. */
+.tall .memory li a,
 .tall .outs a {
+  box-sizing: border-box;
   display: inline-block;
   align-content: center;
-  min-height: 2.7em;
+  min-height: max(2.7em, var(--hit));
 }
 .js .after:not(:empty) {
   position: absolute;

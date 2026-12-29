@@ -157,7 +157,9 @@ function words(lk) {
     const d = Math.abs(state.u - s.stop),
       near = d < 0.24;
     let m = near ? S.lay(s.x, s.y, s.z, K) : null;
-    const o = !m ? 0 : s.k === 'blog' ? smooth(0.8, 1, lk) : s.k === 'talks' ? 0.25 + 0.75 * lv[3] : 1;
+    // The talk list is printed on the display. Dim the lamps with the
+    // circuit and leave the letters readable, even on a cut wire.
+    const o = !m ? 0 : s.k === 'blog' ? smooth(0.8, 1, lk) : 1;
     if (m !== s.m) {
       s.m = m;
       if (m) e.style.transform = m;
