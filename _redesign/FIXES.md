@@ -1804,7 +1804,7 @@ Nothing here is a fault. Do not start any of it without PG's answer.
 - **C7. The speed test on the Mac.** PG asked for one command to run the two M1 passes locally. The Mac needs the Chromium window in front, then a phone on its Wi-Fi.
 - **C8. The studio's pages.** `/studio/`, `/apps/` and the pages of the apps say nearly the same as damagedcronjob.com, and nothing new links to them. Keep, or send people on.
 - **C9. The list of worlds.** Groups or favourites at the top, and whether `/remix/` starts a first visit with a hand-picked world instead of any.
-- **C10. The plain page is bright orange.** It is where people go who want to read in peace.
+- [x] **C10. A quieter plain page.** Ivory background, charcoal type and underlined teal links. Text has 13.4 to 1 contrast and links have 7.45 to 1.
 
 ## 9. Not checked, and leads that went nowhere
 

@@ -1,12 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* /remix/ as plain words: for search engines, link previews and browsers without scripts. */
 :root {
-  --bg: #ff5a1f;
-  --ink: #14100d;
-  --link: #14100d;
-  --tint: #ffb08c;
-  --code-bg: #14100d;
-  --code-ink: #ffe9dd;
+  --bg: #faf7ef;
+  --ink: #252b2e;
+  --link: #175a55;
+  --tint: #e6ebe2;
+  --code-bg: #252b2e;
+  --code-ink: #faf7ef;
   --measure: 44rem;
 }
 .plain main {
@@ -54,8 +54,11 @@
   gap: 0.4rem 1.4rem;
   margin-top: 2rem;
 }
+.plain:not(.worlds) a {
+  color: var(--link);
+}
 .plain :focus-visible {
-  outline-color: #14100d;
+  outline-color: var(--ink);
 }
 .plain main > .out:first-child {
   margin: 0 0 1.6rem;
