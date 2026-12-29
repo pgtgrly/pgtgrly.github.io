@@ -447,3 +447,43 @@ html:not(.js) .stop:not(.spring) {
   --aside-gap: 0;
   margin-bottom: clamp(0.62rem, 1.9svh, 1.28rem);
 }
+
+/* Let the rollers reach the sides of the pond on a narrow screen. */
+.scroll .index-heading + .leaves {
+  margin-top: 0.48rem;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  .front main .stop.near {
+    padding: 3.55rem clamp(1.1rem, 4.9vw, 2.3rem) 2.15rem;
+  }
+  .near .pool {
+    height: clamp(11.25rem, min(70vw, 29svh), 26rem);
+  }
+  .near .scroll {
+    padding: 1.35rem clamp(1.05rem, 5vw, 2.6rem) 1.58rem;
+    outline-offset: -0.57rem;
+    line-height: 1.4;
+  }
+  .near .scroll p {
+    text-wrap: pretty;
+  }
+  .near .scroll .aside {
+    --aside-gap: 0;
+  }
+  .front .near .scroll > p.aside:has(> button[data-tap]) {
+    margin-bottom: 0.25rem;
+  }
+  .scroll #h-t {
+    margin-bottom: 0.42rem;
+  }
+  .near .scroll .leaves {
+    margin-top: 0.53rem;
+  }
+  .near .leaves a {
+    padding-block: 0.47rem;
+    line-height: 1.25;
+  }
+  .near .leaves a span {
+    margin-top: 0.15rem;
+  }
+}

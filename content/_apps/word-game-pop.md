@@ -118,7 +118,7 @@ spell:
   - [CAVE, CAVERN]
   - [SNOW, SNOWMAN]
   - [WALK, WALKER]
-  - [RIP, RIPPLE]
+  - [PAD, PADDLE]
   - [MOUNT, MOUNTAIN]
   - [TEA, TEAPOT]
   - [AIR, AIRSHIP]

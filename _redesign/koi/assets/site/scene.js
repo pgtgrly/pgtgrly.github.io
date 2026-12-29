@@ -39,6 +39,7 @@ const view = (s, i, make) => {
   s.c.restore();
 };
 const tour = journey({
+  topInset: 56,
   size(s) {
     water.size(s);
     fish.size(s);
