@@ -1,6 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Seven worlds, each inside the one before: getting them ready, and what the visitor can do to them.
 import { output } from './sound/page.js';
+import { bookmark, readingApp, leaveScene } from './reader.js';
+import { lowPower } from './surface.js';
+import { words_ } from './captions.js';
 import { state } from './state.js';
 import { clamp } from './kit/shape.js';
 import { write, ink } from './kit/strokes.js';
@@ -11,7 +14,7 @@ import { root, qs, band, still, calm, N, TAN, canvas, stops, $, mod, fail } from
 import { gl, par, done, bake } from './gpu.js';
 import { letters, P, W, want, vw, vh, asp, B, plan, cpu, layout, build } from './pages.js';
 import { into, cam, draw } from './draw.js';
-import { tiles, bug, clap, glint, send, deal, come, blow, live } from './board.js';
+import { tiles, bug, clap, glint, send, deal, rack, come, blow, live } from './board.js';
 import { yFor, q, visit, spin, advance } from './fall.js';
 import { listen } from './noises.js';
 
@@ -51,13 +54,14 @@ listen?.addEventListener('click', () => {
   listen.textContent = on ? 'Sound off' : 'Sound on';
 });
 
-let run = 0;
+let run = 0,
+  release;
 export const seenNow = () => !document.hidden && !(band && scrollY > canvas.clientHeight),
   loop = (now) => {
     run = 0;
     const raw = Math.max(0, now - state.last) / 1000;
     state.last = now;
-    if (!seenNow()) return;
+    if (!state.ready || !seenNow()) return;
     advance(clamp(raw, 0, 0.05), raw);
     draw();
     if (raw < 1.5 && raw > 0 && !calm) {
@@ -78,7 +82,8 @@ if (!band) {
   addEventListener(
     'scroll',
     () => {
-      if (state.pin != null) return;
+      if (!state.ready || state.pin != null || canvas.clientWidth !== vw || canvas.clientHeight !== vh)
+        return;
       const down = scrollY > state.lastY;
       if (down) spin();
       state.lastY = scrollY;
@@ -96,7 +101,7 @@ if (!band) {
     return [i, k.x + X, k.y + Y];
   };
   const tap = (e) => {
-    if (Math.abs(state.z - Math.round(state.z)) > 0.2) return;
+    if (!state.ready || Math.abs(state.z - Math.round(state.z)) > 0.2) return;
     const [i, x, y] = world(e);
     glint.on = true;
     glint.until = state.t + 1.5;
@@ -128,18 +133,21 @@ if (!band) {
   $('[data-blow]')?.addEventListener('click', blow);
   for (const s of stops)
     s.addEventListener('focusin', (event) => {
+      if (!state.ready) return;
       const i = +s.dataset.stop;
       if (
         mod(Math.round(state.z)) !== i ||
         Math.abs(state.z - Math.round(state.z)) > 0.12 ||
         (state.rows[i]?.more && event.target.matches(':focus-visible'))
-      )
+      ) {
         visit(i, event.target);
+        words_();
+      }
     });
   for (const a of document.querySelectorAll('a[href^="#"]'))
     a.addEventListener('click', (e) => {
       const s = $(a.getAttribute('href'));
-      if (s?.dataset.stop) {
+      if (state.ready && s?.dataset.stop) {
         e.preventDefault();
         visit(+s.dataset.stop);
         s.querySelector('a, button')?.focus({ preventScroll: true });
@@ -148,7 +156,10 @@ if (!band) {
 }
 if (!band)
   $('.return').addEventListener('focusin', () => {
-    if (mod(Math.round(state.z)) < 5) visit(6);
+    if (state.ready && mod(Math.round(state.z)) < 5) {
+      visit(6);
+      words_();
+    }
   });
 document.addEventListener('visibilitychange', () => {
   state.last = performance.now();
@@ -203,7 +214,20 @@ function makeCharm(d) {
     charms.delete(first);
   }
 }
+function plain(error) {
+  const restore = !band && state.ready && leaveScene();
+  state.ready = false;
+  cancelAnimationFrame(run);
+  release?.();
+  if (au?.on) {
+    au.on = false;
+    au.c.suspend();
+  }
+  fail(error);
+  if (restore) restore();
+}
 const start = () => {
+  if (gl.isContextLost()) return;
   try {
     if (state.pin == null && par && ![P.noise, P.fibres, P.lens, P.down, P.up, P.film, W[first]].every(done))
       return setTimeout(start, 30);
@@ -219,10 +243,11 @@ const start = () => {
     );
     state.tGlyph.box = 0;
     if (!band) makeCharm(0);
+    const restore = !band && bookmark();
     if (!band) root.classList.add('deep');
     layout();
     const u = plan[1].u,
-      big = band || (cpu && state.pin == null) ? 1024 : asp < 0.95 ? 1344 : 1792;
+      big = band || ((cpu || lowPower) && state.pin == null) ? 1024 : asp < 0.95 ? 1344 : 1792;
     state.fibre =
       band && first !== 1 && first !== 0
         ? state.noise
@@ -247,7 +272,7 @@ const start = () => {
       state.t = 7;
     }
     if (!band)
-      apps.onFrame(({ d }) => {
+      release = apps.onFrame(({ d }) => {
         makeCharm(d);
         deal();
         if (calm || state.pin != null) draw();
@@ -255,15 +280,51 @@ const start = () => {
     state.z = band ? first : (state.pin ?? 0);
     const i = stops.findIndex((s) => '#' + s.id === location.hash);
     state.ready = true;
-    if (i > 0 && !band && state.pin == null) {
-      visit(+stops[i].dataset.stop);
+    if (restore) {
+      let placed = false;
+      restore((_, el, control) => {
+        placed = true;
+        visit(+el.dataset.stop, control);
+      });
+      if (!placed && i > 0) visit(+stops[i].dataset.stop);
     }
     state.lastY = scrollY;
     advance(0.001);
     draw();
     root.classList.add('lit');
   } catch (e) {
-    return fail(e);
+    return plain(e);
+  }
+  // Remember the app key and the running line before remeasuring the
+  // page. A 90-degree turn may already have shortened the scroll area.
+  function refit() {
+    if (!state.ready) return;
+    const oldRack = plan[1].tiles;
+    if (band || state.pin != null) {
+      layout();
+      rack(oldRack);
+      draw();
+      return;
+    }
+    const f = q(state.lastY) - state.off;
+    const i = mod(Math.round(f));
+    const row = state.rows[i];
+    const target =
+      i === 1 &&
+      readingApp(
+        false,
+        stops.find((s) => +s.dataset.stop === i),
+      );
+    const along = row.more ? clamp((state.lastY - row.y) / row.more) : 0;
+    layout();
+    rack(oldRack);
+    if (target) visit(i, target);
+    else {
+      const y = yFor(f) + (!Number.isInteger(f) ? 0 : along * state.rows[i].more);
+      scrollTo({ top: y, behavior: 'instant' });
+      state.lastY = scrollY;
+    }
+    draw();
   }
   let rz = 0;
   addEventListener('resize', () => {
@@ -276,16 +337,10 @@ const start = () => {
         (canvas.clientWidth === vw && canvas.clientHeight === vh)
       )
         return;
-      const f = band ? 0 : q();
-      layout();
-      if (!band && state.pin == null) scrollTo({ top: yFor(f - state.off), behavior: 'instant' });
-      draw();
+      refit();
     });
   });
-  document.fonts?.ready.then(() => {
-    layout();
-    draw();
-  });
+  if (document.fonts?.status === 'loading') document.fonts.ready.then(refit);
   if (state.pin != null) {
     window.world = {
       run: (n) => {
@@ -319,7 +374,7 @@ const start = () => {
   if (!band && !calm) {
     let i = first + 1;
     const more = () => {
-      if (i > first + 6) return;
+      if (!state.ready || i > first + 6) return;
       if (done(want(mod(i)))) i++;
       setTimeout(more, 60);
     };
@@ -328,6 +383,6 @@ const start = () => {
 };
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
-  fail('lost');
+  plain('lost');
 });
 setTimeout(start, 0);
