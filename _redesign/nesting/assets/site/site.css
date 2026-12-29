@@ -465,11 +465,6 @@ html:not(.developing, .lit) :is(.view, .live),
     line-height: 1.36;
     border-radius: 2.35rem 2.35rem 47% 47% / 2.35rem 2.35rem 1.44rem 1.44rem;
   }
-  .page::before,
-  .page::after {
-    width: 1.76rem;
-    height: 1.76rem;
-  }
   .page h2 {
     margin-top: 0.05em;
     font-size: clamp(1.32rem, 5.63vw, 1.68rem);
@@ -498,7 +493,30 @@ html:not(.developing, .lit) :is(.view, .live),
     font-size: 1.11rem;
   }
 }
-@media screen and (max-width: 47.5rem) and (min-height: 45rem) and (orientation: portrait) {
+/* Leave room beside the initial letter and the pointing hand for the
+   corner flowers, including a short phone held sideways. */
+@media screen and (max-width: 47.5rem),
+  screen and (max-aspect-ratio: 82/100),
+  screen and (max-height: 32rem) {
+  .page::before,
+  .page::after {
+    width: 1.42rem;
+    height: 1.42rem;
+    top: -0.53rem;
+  }
+  footer .page h2 {
+    margin-block: 0.29em 0.11em;
+  }
+}
+@media screen and (max-width: 23rem) and (max-height: 41rem) and (orientation: portrait) {
+  :is(.lit, .developing) footer.shelf {
+    padding-bottom: 1.33rem;
+  }
+  footer.shelf .view {
+    height: min(27.2svh, 75vw);
+  }
+}
+@media screen and (max-width: 47.5rem) and (orientation: portrait) {
   :is(.lit, .developing) ol.listings {
     margin-top: 0.49rem;
   }
