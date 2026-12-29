@@ -247,7 +247,7 @@ export const snug = (turned) => {
     if (!tight) el.style.setProperty('--hit', Math.ceil(43 / dot) + 'px');
     // on a phone the parts stand under one another and share the page, else each has a side of its own
     if (tight)
-      shrink(el, parts, el.closest('.s-studio') ? 1520 : el.closest('.s-type') ? 1810 : 1816, dot, turned);
+      shrink(el, parts, el.closest('.s-studio') ? 1560 : el.closest('.s-type') ? 1810 : 1816, dot, turned);
     else
       for (const part of parts)
         shrink(part, [part], el.closest('.s-type') ? 470 : part.matches('.list') ? 501 : 432, dot, turned);
