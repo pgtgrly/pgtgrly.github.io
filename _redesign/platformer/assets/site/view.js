@@ -36,6 +36,15 @@ export const fit = () => {
   cam.aspect = a;
   for (const [i, z] of Z.entries()) {
     const e = band ? 1 : 1.04;
+    if (!band && tall && i === 0) {
+      // Leave the two rows of tape above the rooftops. Fit the whole
+      // jump and the eraser in the part of the page below them.
+      const visible = min(H, innerHeight || H);
+      const tapeHeight = min(104, visible * 0.3);
+      frames[i].w = max(z.bw, (z.bh * W) / (visible - tapeHeight)) * e;
+      frames[i].y = z.cy + ((tapeHeight + visible - H) * frames[i].w) / (2 * W);
+      continue;
+    }
     // The desk is 100lvh. Fit the playable card and its tape in the
     // visible window even while the browser's address bar is out.
     const studio = !band && i === 2;
