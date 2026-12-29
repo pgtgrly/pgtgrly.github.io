@@ -2,6 +2,7 @@
 // The opening poster and the race. The white lines are cut in
 // perspective. A turn takes the athlete from one edge to the other.
 import {
+  backedBy,
   min,
   max,
   PI,
@@ -168,7 +169,7 @@ export function downhill(s) {
   const tile = paper(w, h, (c) => piste(c, w, h, tall, s.low), d);
   const k = min(w * 0.001573, h * (tall ? 0.001296 : 0.001563));
   const E = tall ? 0.145 : 0.177;
-  return (c, t, age, count) => {
+  function draw(c, t, age, count) {
     const target = count % 2 ? 1 : -1;
     const progress = ease(age * 0.784);
     const bend = sin(PI * progress);
@@ -198,5 +199,6 @@ export function downhill(s) {
     });
     place(c, x, Y, 0, shaft, () => racer(c, t, lean, bend));
     c.restore();
-  };
+  }
+  return backedBy(draw, tile);
 }

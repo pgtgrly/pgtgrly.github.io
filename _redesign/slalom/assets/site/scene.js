@@ -4,7 +4,7 @@
 import { journey } from './journey.js';
 import { loaded } from './faces.js';
 import { painted } from './surface.js';
-import { min, clip, ease, place } from './paintbox.js';
+import { releasePaper, min, clip, ease, place } from './paintbox.js';
 import { downhill } from './piste.js';
 import { frame, scenery } from './card.js';
 import { lift } from './lift.js';
@@ -69,9 +69,18 @@ function draw(s) {
       s.piste ??= downhill(s);
       s.piste(c, t, age(s, 0), stops[0].count);
     });
-  } else if (s.u > 1.65) s.piste = null;
-  if (s.u < 2) s.map = null;
-  if (s.u < 3) s.dial = null;
+  } else if (s.u > 1.65 && s.piste) {
+    s.piste.release();
+    s.piste = null;
+  }
+  if (s.u < 2 && s.map) {
+    releasePaper(s.map);
+    s.map = null;
+  }
+  if (s.u < 3 && s.dial) {
+    releasePaper(s.dial);
+    s.dial = null;
+  }
   for (let i = 1; i < 5; i++) view(s, i);
 }
 await Promise.all([painted(), loaded]);
@@ -85,6 +94,10 @@ journey({
     s.t = 2.48;
   },
   size(s) {
+    releasePaper(s.map);
+    releasePaper(s.dial);
+    s.piste?.release();
+    s.print?.release();
     s.map = s.dial = s.piste = null;
     s.print = scenery(s);
   },

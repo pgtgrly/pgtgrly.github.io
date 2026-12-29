@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Die-cut passes. All the scenery and registration stripes are
 // printed together. Only the people and machinery move over the ink.
-import { place, brush, line, oval, random, sin, min, max, paper, PI } from './paintbox.js';
+import { paperPair, place, brush, line, oval, random, sin, min, max, paper, PI } from './paintbox.js';
 import { range, grain, fir } from './ridge.js';
 import { snow, ink, blue, fire, aqua, lemon, ice, sun } from './racer.js';
 const shape = 'M-335-257H226L366-119V220L327 260H-228L-366 122V-225Z';
@@ -116,17 +116,9 @@ function plate(c, i) {
 }
 export const frame = () => new Path2D(shape);
 export function scenery(s) {
-  const rack = new Map();
-  return (i) => {
-    if (!rack.has(i)) {
-      const f = s.frame(i);
-      if (rack.size > 1) rack.delete(rack.keys().next().value);
-      const d = max(0.42, min(s.low ? 0.84 : 1.57, min(f.w / 820, f.h / 608) * s.sharp));
-      rack.set(
-        i,
-        paper(820, 608, (c) => plate(c, i), d),
-      );
-    }
-    return rack.get(i);
-  };
+  return paperPair((i) => {
+    const f = s.frame(i);
+    const d = max(0.42, min(s.low ? 0.84 : 1.57, min(f.w / 820, f.h / 608) * s.sharp));
+    return paper(820, 608, (c) => plate(c, i), d);
+  });
 }
