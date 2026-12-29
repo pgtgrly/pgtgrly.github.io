@@ -1885,6 +1885,10 @@ I read the opening, studio, work, writing and last links of Caldera, Gantry, Loc
 - [ ] **falconry-1** (minor, small, seen, layout). The menu hides the lower right jewel and part of the gold frame on the last three sheets. *At:* 390 × 844, Studio, Writing and Find me. *File:* `assets/site/site.css`. *Fix:* Leave the border intact when reading in either direction.
 - [ ] **falconry-2** (minor, small, seen, type). The studio story leaves Fetch alone on its last line. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Keep enough of the sentence together to make the last line worth reading.
 
+### illusion
+
+- [ ] **illusion-1** (minor, small, seen, layout). The shortcuts sit on the gold rule and the lower right corner of three red cards. The last line below the app selector leaves Fetch by itself. *At:* 390 × 844, Studio, Writing and Find me. *File:* `assets/site/site.css`. *Fix:* Leave the rule and corner visible on both approaches and keep the end of the studio paragraph together.
+
 ## 8. Waits for PG
 
 Nothing here is a fault. Do not start any of it without PG's answer.
