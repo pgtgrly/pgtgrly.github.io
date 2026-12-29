@@ -2,7 +2,8 @@
 // What more than one act needs: going home gently, sparks, scenery that drifts past, a bird.
 import { TAU, rng } from '../kit/shape.js';
 
-export const near = (a, b, k, dt) => a + (b - a) * Math.min(1, k * dt);
+// A zero-time call places the cast on a newly sized still stage.
+export const near = (a, b, k, dt) => (dt === 0 ? b : a + (b - a) * Math.min(1, k * dt));
 export const rnd = rng(91);
 // go home gently after a visitor has let go
 export const settle = (P, x, y, dt, k = 2.4) => {
