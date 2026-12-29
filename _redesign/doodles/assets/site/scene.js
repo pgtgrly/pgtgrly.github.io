@@ -4,7 +4,8 @@ import { output } from './sound/page.js';
 import { whileVisible } from './visible.js';
 import { apps } from './apps.js';
 import { prepared } from './linking.js';
-import { bookmark } from './reader.js';
+import { bookmark, readingApp, leaveScene } from './reader.js';
+import { lowPower } from './surface.js';
 import { open, gl, soft, Program, cover, WHOLE } from './doodles/gl.js';
 import { SW, SH, MAIN, turn, at, count, number, flight } from './doodles/sheet.js';
 import { VIEW } from './doodles/shade.js';
@@ -24,7 +25,26 @@ const root = document.documentElement,
   title = document.title;
 const canvas = $('.view');
 open(canvas);
-canvas.addEventListener('webglcontextlost', () => root.classList.remove('deep', 'lit'));
+const drawing = new AbortController();
+const { signal } = drawing;
+canvas.addEventListener(
+  'webglcontextlost',
+  () => {
+    const restore = leaveScene();
+    drawing.abort();
+    release();
+    ears?.suspend();
+    for (const stop of stops) {
+      stop.removeAttribute('style');
+      stop.classList.remove('on');
+    }
+    $('.tail').style.height = '';
+    root.classList.remove('deep', 'lit', 'slim');
+    root.style.removeProperty('--h');
+    restore();
+  },
+  { once: true },
+);
 const stops = $$('.stop'),
   N = stops.length,
   quiet = stops.map((s) => [...s.querySelectorAll('[data-calm]')]),
@@ -67,6 +87,10 @@ const nib = {
 };
 const guest = () => (!apps.app ? nib : apps.app === speller ? null : apps.app);
 const ink = { pen: 0, start: -10, dir: 1, fit: 1 };
+// Keep even the smallest portrait sketch below the line of links.
+const shelf = () => (slim && W <= 384 && H <= 672 ? 45 : 0);
+const pocket = () => 1 - smooth(0.36, 0.56, ink.fit);
+const inset = () => (0.5 + 0.34 * pocket()) * (1 - ink.fit);
 const toons = ['robot', 'robot dog'].map((n) => LIST.findIndex((d) => d.name === n));
 function change(d, cycle = false) {
   const app = guest();
@@ -82,7 +106,7 @@ function change(d, cycle = false) {
   drawn = '';
   if (cat) draw();
 }
-apps.onFrame(({ d }) => change(d));
+const release = apps.onFrame(({ d }) => change(d));
 // The line rocks, swings or drops a little, with one larger movement on the first stroke.
 function motion() {
   const app = guest();
@@ -209,13 +233,15 @@ function pictures(all) {
       B = Math.min(w * (slim ? 0.66 : 0.74), h - T * 1.45),
       ty = h - T * 0.66;
     if (ink.fit < 1) {
-      x.translate((r[2] - r[0]) * 0.5 * (1 - ink.fit), 0);
+      // A short phone still has room to the right of the navigation.
+      x.translate((r[2] - r[0]) * inset(), (shelf() * 54) / W);
       x.scale(ink.fit, ink.fit);
     }
     x.translate(ox, oy);
     if (guest()) {
-      const size = Math.min(w, h) * 0.93;
-      return margin(x, guest(), w * 0.46, h * 0.424, size, ink.pen);
+      const short = !slim && H <= 550;
+      const size = Math.min(w, h) * (short ? 0.79 : 0.93);
+      return margin(x, guest(), w * 0.46, h * (short ? 0.46 : 0.424), size, ink.pen);
     }
     bomb(x, slim ? w * 0.5 : w * 0.43, B / 2, B, { spark: boom.spark, gone: boom.t > 1 && boom.t < 5 });
     const few = Math.min(1, 5 / Math.max(1, tiles.length)), // five at full size, or more of them smaller
@@ -251,7 +277,7 @@ function resize() {
   measure();
 }
 function fine() {
-  const most = soft ? (pinned || still ? 4e6 : 1e6) : slim ? 2.6e6 : 5e6;
+  const most = lowPower && !pinned ? 960000 : soft ? (pinned || still ? 4e6 : 1e6) : slim ? 2.6e6 : 5e6;
   V = Math.min(dpr, Math.sqrt(most / (W * H))) * quality;
   const w = Math.max(2, Math.round(W * V)),
     h = Math.max(2, Math.round(H * V));
@@ -280,18 +306,18 @@ function layout() {
       ),
   );
   talks.classList.toggle('stack', crowd);
-  for (const s of stops) s.style.translate = 'none';
+  for (const s of stops) s.style.top = '';
   route = quiet.map((list, i) => {
     const rects = list.map((el) => el.getBoundingClientRect());
     const a = Math.min(...rects.map((r) => r.top));
     const b = Math.max(...rects.map((r) => r.bottom));
-    const head = i === 0 ? 58 : i === 1 && slim ? Math.min(H * 0.23, W * 0.67) : 24,
-      foot = slim ? 82 : 74;
+    const head = i === 1 && slim ? Math.max(58, Math.min(H * 0.23, W * 0.67)) : 58,
+      foot = slim ? (shelf() ? 68 : 82) : 74;
     const start = Math.max(head - a, Math.min(0, H - foot - b));
     const extra = Math.max(0, Math.ceil(b + start - H + foot));
     // The drawing and its two spectators fit in the gap above the copy.
     // On short phones the rest of the sheet then slides up over it.
-    if (i === 1) ink.fit = slim ? clamp((a + start - 24) / W, 0.22, 1) : 1;
+    if (i === 1) ink.fit = slim ? clamp((a + start - 24 - shelf()) / W, 0.2, 1) : 1;
     const mark = { top, start, extra };
     top += extra + STEP * H;
     return mark;
@@ -303,9 +329,9 @@ function travel() {
   let place = 0;
   for (const [i, m] of route.entries()) {
     const y = scrollY - m.top;
-    const lift = m.start - clamp(y, 0, m.extra);
+    const lift = Math.round(m.start - clamp(y, 0, m.extra));
     if (lift !== m.lift) {
-      stops[i].style.translate = '0 ' + lift + 'px';
+      stops[i].style.top = lift + 'px';
       m.lift = lift;
     }
     if (y >= 0) place = i + clamp((y - m.extra) / (STEP * H));
@@ -490,10 +516,15 @@ function walkers(cx, cy) {
       if (who < 0) continue;
       const k = (4 + j) * 4,
         b = still ? 0 : Math.sin(3.1 * t + j),
-        x = box[0] + (box[2] - box[0]) * (j ? 0.84 : 0.14),
-        y = box[1] + side * (guest() ? 0.71 : 0.61) - Math.abs(b) * side * 0.023;
+        x = box[0] + (box[2] - box[0]) * (j ? 0.84 - pocket() * 0.5 : 0.14),
+        y = box[1] + (shelf() * 54) / W + side * (guest() ? 0.71 : 0.61) - Math.abs(b) * side * 0.023;
       walk.set([x - cx, y - cy, b * 0.07, (j ? 1 : -1) * (who * 2 + (b > 0 ? 1 : 0) + 1)], k);
-      walkTo.set([-10, -10, j ? 0 : 1, side * (j ? 0.222 : 0.238)], k);
+      // The page can slide over the drawing on a short portrait screen.
+      // Keep both spectators on the paper and out of the lines of type.
+      const baseline = calmed[1]?.[0]?.[1] ?? H;
+      const top = H / 2 + ((y - cam[1]) * W) / cam[2];
+      const scale = slim ? smooth(0, (side * W * 0.14) / cam[2], baseline - top) : 1;
+      walkTo.set([-10, -10, j ? 0 : 1, side * (j ? 0.222 : 0.238) * scale], k);
     }
   }
   return walk;
@@ -692,7 +723,28 @@ let slow = 16,
   drawn = '';
 
 /* ---- hands ---- */
+// Keep the control nearest the reader while the drawing is prepared
+// and after a change of orientation, even if the old page has shrunk.
+let priorY = 0;
+function show(i, control, along = 0) {
+  const mark = route[i];
+  let lift = along * mark.extra;
+  if (control && mark.extra) {
+    const box = control.getBoundingClientRect();
+    const app = control.closest('.apps');
+    const link = app?.querySelector('.app[data-on] a')?.getBoundingClientRect();
+    const start = Math.min(box.top, link?.top ?? box.top);
+    const end = Math.max(box.bottom, link?.bottom ?? box.bottom);
+    const centre = end - start <= H - 148 ? (end + start) / 2 : box.top + box.height / 2;
+    lift = clamp(centre + mark.start - mark.lift - H * 0.48, 0, mark.extra);
+  }
+  scrollTo({ top: mark.top + lift, behavior: 'instant' });
+  aim = pos = i;
+  scrolled();
+}
 const scrolled = () => {
+  if (!route.length || innerWidth !== W) return;
+  priorY = scrollY;
   const v = travel();
   if (route.some((m) => m.extra)) {
     measure();
@@ -701,7 +753,7 @@ const scrolled = () => {
   if (!pinned) aim = clamp(v, 0, N - 1);
   if (away && !away.home && Math.abs(scrollY - away.at) > 30) home();
 };
-addEventListener('scroll', scrolled, { passive: true });
+addEventListener('scroll', scrolled, { passive: true, signal });
 canvas.addEventListener('click', (e) => {
   if (!page || !cat) return;
   Object.assign(pulse, { x: e.clientX, y: e.clientY, time: t });
@@ -727,24 +779,31 @@ $('[data-back]').onclick = home;
 for (const a of $$('a[href^="#"]'))
   a.addEventListener('click', (e) => {
     const i = stops.findIndex((s) => '#' + s.id === a.getAttribute('href'));
-    if (i < 0) return;
+    if (i < 0 || signal.aborted || !route.length) return;
     e.preventDefault();
     home();
     scrollTo({ top: spot(i), behavior: still ? 'instant' : 'smooth' });
     stops[i].tabIndex = -1;
     stops[i].focus({ preventScroll: true });
   });
-document.addEventListener('focusin', (e) => {
-  const i = stops.findIndex((s) => s.contains(e.target));
-  if (i < 0 || pinned || !e.target.matches(':focus-visible')) return;
-  home();
-  const mark = route[i];
-  const r = e.target.getBoundingClientRect();
-  if (Math.abs(aim - i) > 0.3 || r.top < 8 || r.bottom > H - 70) {
-    const y = mark.top + clamp(r.top + mark.start - mark.lift - H * 0.4, 0, mark.extra);
-    scrollTo({ top: y, behavior: 'instant' });
-  }
-});
+document.addEventListener(
+  'focusin',
+  (e) => {
+    const i = stops.findIndex((s) => s.contains(e.target));
+    if (i < 0 || !route.length || pinned || !e.target.matches(':focus-visible')) return;
+    home();
+    away = null;
+    show(i, e.target);
+    // A Tab must expose the ink even before its illustration is ready.
+    stops.forEach((s, k) => {
+      s.b = Number(i === k);
+      s.style.opacity = String(s.b);
+      s.classList.toggle('on', i === k);
+    });
+    drawn = '';
+  },
+  { signal },
+);
 $('[data-light]').onclick = () => {
   if (!patch) return;
   const page = apps.app;
@@ -772,8 +831,8 @@ $('[data-light]').onclick = () => {
   if (boom.t >= 0 && boom.t < 16) return;
   const r = patch.r[1],
     k = W / views[1][2];
-  boom.x = W / 2 + ((r[0] + r[2]) / 2 - views[1][0]) * k;
-  boom.y = H / 2 + (r[1] + (r[3] - r[1]) * 0.38 * ink.fit - views[1][1]) * k;
+  boom.x = W / 2 + (r[0] + (r[2] - r[0]) * (inset() + ink.fit * 0.5) - views[1][0]) * k;
+  boom.y = H / 2 + shelf() + (r[1] + (r[3] - r[1]) * 0.38 * ink.fit - views[1][1]) * k;
   boom.t = 0;
   boom.tiles = before.length;
 };
@@ -784,10 +843,11 @@ async function start() {
   pens();
   page = new Page(innerWidth < innerHeight * 0.95 ? 96 : 112);
   await Promise.all([prepared(gl), document.fonts.ready]);
+  if (signal.aborted) return;
   const restoreReading = bookmark();
   root.classList.add('deep');
   shape();
-  restoreReading((i) => scrollTo({ top: spot(i), behavior: 'instant' }));
+  restoreReading((i, part, control) => show(i, control));
   hatch = hatching();
   patch = new Patch();
   resize();
@@ -799,6 +859,7 @@ async function start() {
   }
   const all = pinned || still,
     fill = () => {
+      if (signal.aborted) return;
       const end = page.more(all ? 1e9 : 14);
       if (end || !(page.n = ((page.n || 0) + 1) & 7)) page.look();
       if (end) {
@@ -820,6 +881,7 @@ function begin() {
   last = performance.now();
   if (!pinned)
     whileVisible(frame, {
+      signal,
       resume(time) {
         last = time;
       },
@@ -844,21 +906,31 @@ window.photograph = (u, warm = 0) => {
 async function wait() {
   while (innerWidth < 2 || innerHeight < 2) await new Promise(requestAnimationFrame);
   await start();
+  if (signal.aborted) return;
   let timer;
-  addEventListener('resize', () => {
-    if (innerWidth < 2) return;
-    const w = W,
-      h = H;
-    if (innerWidth === w && Math.abs(innerHeight - h) < 130 && touch) return;
-    resize();
-    drawn = '';
-    draw();
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      measure();
+  addEventListener(
+    'resize',
+    () => {
+      if (innerWidth < 2) return;
+      const w = W,
+        h = H;
+      if (innerWidth === w && Math.abs(innerHeight - h) < 130 && touch) return;
+      const i = clamp(Math.round(aim), 0, N - 1),
+        mark = route[i];
+      const along = mark.extra ? clamp((priorY - mark.top) / mark.extra) : 0;
+      const control = readingApp(false, stops[i]);
+      resize();
+      if (!pinned) show(i, control, along);
+      drawn = '';
       draw();
-    }, 200);
-  });
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        measure();
+        draw();
+      }, 200);
+    },
+    { signal },
+  );
   const observer = new ResizeObserver(() => {
     if (!W || !H) return;
     const fit = ink.fit;
@@ -869,6 +941,14 @@ async function wait() {
     if (pinned) draw();
   });
   for (const el of quiet.flat()) observer.observe(el);
+  signal.addEventListener(
+    'abort',
+    () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    },
+    { once: true },
+  );
   if (still && !pinned) done();
 }
 await wait();
