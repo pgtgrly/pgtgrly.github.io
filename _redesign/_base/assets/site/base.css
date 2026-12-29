@@ -9,6 +9,9 @@
 :root {
   --bg: #fff;
   --ink: #111;
+  /* Keep the pair together. A scene can swap just the ink over dark art. */
+  --menu-paper: var(--bg);
+  --menu-ink: var(--ink);
   --link: #0645ad;
   --tint: #f1f1f1;
   --line: currentColor;
@@ -767,8 +770,8 @@ html[data-starting] .exits.exits.exits button {
   width: max-content;
   max-width: 100%;
   min-height: 44px;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--menu-paper);
+  color: var(--menu-ink);
   border-radius: 0.38rem;
   box-shadow:
     0 0 0 1px currentColor,

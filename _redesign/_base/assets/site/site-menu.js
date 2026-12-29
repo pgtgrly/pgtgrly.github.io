@@ -39,7 +39,7 @@ function obstacles(menu, queue) {
       if (word) targets.get(el).push(word);
     } else {
       targets.set(el, word ? [word] : []);
-      watch.observe(el);
+      if (word) watch.observe(el);
       visible.add(el);
     }
   }
@@ -224,8 +224,12 @@ export function keepMenu(template) {
   addEventListener('scroll', moved, { passive: true });
   addEventListener('pageshow', queue);
   document.addEventListener('visibilitychange', queue);
-  const root = new MutationObserver(queue);
-  root.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-starting'] });
+  // The scene can move a fixed control after a scroll has finished.
+  // Clay, for instance, puts Sound at the top while reading its posts.
+  const root = new MutationObserver((changes) => {
+    if (changes.some((c) => c.attributeName !== 'style')) queue();
+  });
+  root.observe(document.documentElement, { attributes: true });
   document.fonts.ready.then(queue);
   queue();
 }
