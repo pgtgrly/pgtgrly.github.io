@@ -613,6 +613,15 @@ html:not(.lit) .pin span {
 .lit .sail h3 {
   margin: 0.15em 0;
 }
+/* The signal flags are text too. They hang over the sail in the tall rig. */
+@media (max-width: 50rem), (max-aspect-ratio: 9/10) {
+  .lit[data-at='2'] .studio [data-menu-clear] {
+    position: fixed;
+    inset: 0 0 auto;
+    height: min(17svh, 9rem);
+    pointer-events: none;
+  }
+}
 .lit .sail {
   line-height: 1.21;
 }

@@ -24,6 +24,7 @@ layout: null
     <ul>{% for k in t.talks %}<li class="pin" data-pin="lamp{{ forloop.index0 }}"><a href="{{ k.url }}"><b>{{ k.short }}</b><span>{{ k.event }}<i>, {{ k.place }}</i></span></a></li>{% endfor %}</ul></div>
   </section>
   <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <span data-menu-clear="signal flags" aria-hidden="true"></span>
     <div class="pin sail" data-pin="sail"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{% for l in t.studio.line %}<span>{{ l }}</span> {% endfor %}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include pod.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
