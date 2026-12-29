@@ -5,7 +5,7 @@ import{Drawing,TEXT,GREY,RED}from'./pen.js';
 import{apps}from'/remix/parts/apps.js';
 import{root,pinned,still}from'./page.js';
 import{tall,ink,cam,L,G}from'./stage.js';
-import{W,H}from'./view.js';
+import{W,H,tape}from'./view.js';
 import{later}from'./clocks.js';
 const{abs}=Math;
 
@@ -214,10 +214,20 @@ c=spot(x1,y0-b.h,b.z),
 kx=(c[0]-a[0])/w,
 ky=(a[1]-p[0][1])/(b.h*50);
 if(kx>0&&ky>0){
-const size=Math.max(45,Math.min(54,(c[0]-a[0])/7));
-const scale=size/(44*Math.min(kx,ky));
-const end=b.h*50+(tall?13:19)/ky;
-const x=!tall&&(W<780||H<460)?(b.zone.cx-x0)*50:w/2;
+const n=b.strip.childElementCount;
+const unit=44*Math.min(kx,ky);
+
+const span=((44*n+tape.gap*(n-1))*kx)/unit;
+const room=(W-22)/span;
+
+
+b.strip.classList.toggle('arrows-only',room<45);
+const size=Math.max(45,Math.min(54,(c[0]-a[0])/7,room));
+const scale=size/unit;
+
+const end=b.h*50+tape.drop/ky;
+const centre=!tall&&(tape.centre||span*size>W*0.42);
+const x=centre?(b.zone.cx-x0)*50:w/2;
 b.strip.style.transform=`translate(${x}px,${end}px) scale(${scale}) translate(-50%,-50%)`;
 }
 }
@@ -235,6 +245,8 @@ el.style.transform=`matrix3d(${[(bx-ax+g*bx)/w,(by-ay+g*by)/w,0,g/w,(dx-ax+k*dx)
 };
 export const wrap=()=>{
 for(const b of boxes){
+
+if(b.sel==='.b-studio')b.el.setAttribute('data-menu-clear','');
 const w=document.createTreeWalker(b.el,NodeFilter.SHOW_TEXT),
 T0=[];
 while(w.nextNode())if(w.currentNode.data.trim())T0.push(w.currentNode);

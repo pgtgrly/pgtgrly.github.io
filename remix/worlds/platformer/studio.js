@@ -9,6 +9,7 @@ import{phone}from'./phone.js';
 import{pad}from'./pad.js';
 import{apps}from'/remix/parts/apps.js';
 import{list}from'/remix/parts/words.js';
+import{pinned}from'./page.js';
 import{through}from'./studio-way.js';
 const{hypot}=Math;
 
@@ -125,15 +126,19 @@ cap:b.cap,
 const handle=document.querySelector('[data-do="bomb"]');
 const isPin=()=>!!apps.app&&!ph.playing();
 function select(app,first=false){
-if(!first)ph.show(app);
+const held=pinned.at!=null;
+if(!first)ph.show(app,held);
 fire.reset();
-face.select(app,first);
+face.select(app,first||held);
 if(handle)
 (handle.querySelector('.pr')??handle).textContent=isPin()?'Flip badge':'Light the fuse';
 }
 select(apps.app,true);
 apps.on(({app})=>select(app));
-z.turn=()=>notes?.tear();
+z.turn=()=>{
+
+if(pinned.at==null)notes?.tear();
+};
 z.picture=ph.picture;
 
 

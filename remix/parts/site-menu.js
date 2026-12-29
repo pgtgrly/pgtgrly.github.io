@@ -28,8 +28,10 @@ bottom=Math.min(bottom,r.bottom);
 if(
 !r.width||
 bottom<=top||
-r.top<0||
-r.left<0||
+
+
+r.top<-1||
+r.left<-1||
 r.right>w+1||
 r.bottom>h+1||
 !showing(el)
