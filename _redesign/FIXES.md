@@ -1825,27 +1825,43 @@ The plate gives the name a clean blue centre. The tea, the lidded jar and the bl
 
 I read the opening, studio, work, writing and last links of Caldera, Gantry, Locks, Nesting and Patang at 390 × 844 and 1440 × 900. I also checked the end of Writing on a shorter phone. Each world has its own margins for the picture and for the list.
 
+### caldera
+
+- [ ] **caldera-1** (minor, small, seen, reading). The first talk ends on a line with just “reload”. At Find me, Blog sits on a line of its own below the other four links. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Balance the two lines of the talk and keep Résumé beside Blog.
+
 ### gantry
 
 - [x] **gantry-1** (minor, small, seen, layout). The end of the writing card runs off the phone under the railway. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The last date, the bottom rail and a strip of water now fit. The desktop still has the full train.
+- [ ] **gantry-2** (minor, small, seen, layout). Blog sits alone under the rest of the contacts. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Group the three profiles and the two site links.
 
 ### locks
 
 - [x] **locks-1** (clear, small, seen, reading). The songbird and the gaps below it push entry V off the writing card’s first screen. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* All five titles, dates and the brass corners now show under the bird. The app arrows fit below the tumblers.
+- [ ] **locks-2** (minor, small, seen, reading). The studio paragraph ends with “iPad.” on its own line. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Keep the two devices together.
 
 ### nesting
 
 - [x] **nesting-1** (minor, small, seen, layout). The last date fits but the curl of the page falls below the screen. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The full curve appears below April 2018.
 - [x] **nesting-2** (clear, small, seen, tapping). When the last link comes into view the shortcuts meet the flower button. A painted corner crowds the F in Find me on a short landscape phone. *At:* 320 × 568 and 844 × 390. *File:* `assets/site/site.css`. *Fix:* Give the button and the heading room inside the painted border. *Checked:* The flower prompt clears the menu at 320 × 568. Find me clears both corner flowers at 390 × 844 and 844 × 390.
+- [ ] **nesting-3** (minor, small, seen, layout). Résumé hangs below the other four links in the last card. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Let Blog and Résumé share the second line.
 
 ### patang
 
 - [x] **patang-1** (clear, small, seen, reading). The last story ends at the bottom of the screen and its date is out of view. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The title, April 2018 and the edge of the paper all fit below the parrot.
 - [x] **patang-2** (clear, small, seen, overlap). Scrolling the last story into view leaves only the end of “Tap to send the letter” beside the menu. *At:* 320 × 568. *File:* `assets/site/site.css`. *Fix:* Leave room for the cue and the menu at both ends of the list. *Checked:* The cue is fully visible above all five titles and dates after scrolling the last link into view at 320 × 568.
+- [ ] **patang-3** (minor, small, seen, reading). San Jose breaks after San. Ruby sits on its own line in the last talk. Résumé sits alone below four contacts. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Balance the venue and title lines. Keep Blog and Résumé together.
 
 ### peloton
 
 - [x] **peloton-1** (clear, small, seen, tapping). At 568 × 320 the app controls end below the bottom edge of the screen. A short last line of the introduction can also sit alone beside the studio link. *File:* `assets/site/site.css`. *Fix:* Give the link its own line and keep the full 44 px controls on screen with the studio card. *Checked:* The controls end 21 px above the edge at 568 × 320. All six landscape views keep the whole card in frame.
+
+### apiary
+
+- [ ] **apiary-1** (minor, small, seen, layout). The shortcuts sit over the lower rail of the honey-coloured frame. Its right peg disappears and the last row touches the edge of the phone. *At:* 390 × 844, writing. *File:* `assets/site/site.css`. *Fix:* Reserve room below the frame while keeping the dates and All posts together.
+
+### calico
+
+- [ ] **calico-1** (minor, small, seen, layout). The shortcuts cover part of the stitched border below the studio, the list of articles and Find me. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Keep the complete band of diamonds above the three links.
 
 ## 8. Waits for PG
 
