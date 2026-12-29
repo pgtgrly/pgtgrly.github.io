@@ -8,10 +8,7 @@ const body = document.body,
   canvas = document.querySelector('.strip .view');
 const kind = body.classList.contains('lost') ? 'lost' : body.classList.contains('index') ? 'index' : 'post',
   year = document.querySelector('.meta')?.textContent.match(/\b(19|20)\d\d\b/)?.[0] || '';
-const none = () => {
-  root.classList.remove('deep');
-  body.style.setProperty('--band', '4.5rem');
-};
+const none = () => root.classList.remove('deep');
 if (await surface(canvas, { colour: 'half' }))
   Promise.all([
     import('./wild/gl.js'),

@@ -1,0 +1,69 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<svg class="tideline" viewBox="0 0 1080 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="squall" x2="0" y2="1">
+      <stop stop-color="#121e2f"/><stop offset=".55" stop-color="#42536a"/>
+      <stop offset=".86" stop-color="#93b1b9"/><stop offset="1" stop-color="#ffe2a4"/>
+    </linearGradient>
+    <linearGradient id="shallows" x2="0" y2="1">
+      <stop stop-color="#8dabb4"/><stop offset=".39" stop-color="#335065"/><stop offset="1" stop-color="#27303a"/>
+    </linearGradient>
+    <linearGradient id="tide-light">
+      <stop stop-color="#fed591" stop-opacity="0"/><stop offset=".54" stop-color="#fee699"/>
+      <stop offset="1" stop-color="#ffdf9b" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="ripples" width="162" height="18" patternUnits="userSpaceOnUse">
+      <path fill="#afdfef" d="M0 6Q47 3 58 6ZM55 12Q97 11 137 14ZM129 3H161L146 5Z"/>
+    </pattern>
+    <g id="flight">
+      <path fill="#f9f9f3" stroke="#151d29" stroke-width="3" stroke-linejoin="round" d="M-26-88 25-32 5-36 18-6 6-2-7-33-21-15Z"/>
+      <path fill="#cadbe2" d="M-23-80 20-36 2-39 14-7 8-5Z"/>
+    </g>
+    <g id="wader">
+      <use href="#flight" transform="scale(1 -.48)" opacity=".33"/>
+      <path fill="none" stroke="#c1e2e4" stroke-width="1.3" d="M-2-2Q-42-3-28 0M30 0Q34 3 18 4M20 9Q-13 12-40 5"/>
+      <use href="#flight"/>
+    </g>
+    <g id="gather">
+      <use href="#wader" transform="translate(-85 6) scale(-.73 .73)"/>
+      <use href="#wader" transform="translate(-37 -8) scale(.67) rotate(9)"/>
+      <use href="#wader" transform="rotate(7)"/>
+      <use href="#wader" transform="translate(53 -2) scale(-.86 .86) rotate(-8)"/>
+      <use href="#wader" transform="translate(84 14) scale(.52)"/>
+    </g>
+  </defs>
+  <path fill="url(#squall)" d="M0 0H1080V195H0Z"/>
+  <path fill="#1c3043" d="M0 0H1080V45Q976 103 869 76L701 95Q763 108 785 132L481 100 294 136 126 169 0 167Z"/>
+  <path fill="#395267" d="M0 80 212 113 422 93 307 131 70 175H0ZM959 94 1080 71V143L793 132Z"/>
+  <g fill="none" stroke-width="5" opacity=".78">
+    <path d="M387 190Q575-17 831 160" stroke="#f17c66"/>
+    <path d="M394 190Q575-8 826 163" stroke="#ffc354"/>
+    <path d="M401 190Q575 1 821 166" stroke="#b8d675"/>
+    <path d="M408 190Q575 10 816 169" stroke="#67cfd1"/>
+    <path d="M415 190Q575 19 811 172" stroke="#9683cf"/>
+  </g>
+  <path fill="#152734" d="M0 137 96 127 135 135 190 129 220 137 288 133 318 152 364 149 438 178 572 186 711 165 842 176 975 129 1080 100V200H0Z"/>
+  <circle cx="627" cy="172" r="15" fill="#fff6d3"/>
+  <path fill="url(#shallows)" d="M0 186H1080V340H0Z"/>
+  <path fill="url(#tide-light)" d="M560 186H681L730 309H492Z"/>
+  <path fill="#273b4b" d="M0 231Q153 205 318 226T704 211Q806 188 1080 203V223Q847 203 674 236T333 252Q110 229 0 248Z"/>
+  <path fill="#222d38" d="M0 309 356 277 524 286 849 247 1080 258V318H0Z"/>
+  <path fill="url(#ripples)" opacity=".39" d="M0 187H1080V312H0Z"/>
+  <path stroke="url(#tide-light)" stroke-width="3" d="M391 193H801M369 209H817M299 219H881M359 247H862"/>
+  <use href="#gather" transform="translate(448 201) scale(.31)"/>
+  <use href="#gather" transform="translate(366 208) scale(.35)"/>
+  <use href="#gather" transform="translate(687 209) scale(-.35 .35)"/>
+  <use href="#gather" transform="translate(822 217) scale(.46)"/>
+  <use href="#gather" transform="translate(227 227) scale(-.58 .58)"/>
+  <use href="#gather" transform="translate(585 235) scale(-.55 .55)"/>
+  <use href="#flight" transform="translate(434 140) rotate(-38) scale(.29)"/>
+  <use href="#flight" transform="translate(467 163) rotate(-42) scale(.42)"/>
+  <use href="#flight" transform="translate(491 117) rotate(-28) scale(.22)"/>
+  <use href="#flight" transform="translate(552 154) rotate(-55) scale(.34)"/>
+  <use href="#wader" transform="translate(333 261) scale(-.84 .84)"/>
+  <use href="#wader" transform="translate(476 276) scale(1.17)"/>
+  <use href="#wader" transform="translate(538 263) scale(-.8 .8) rotate(-5)"/>
+  <use href="#wader" transform="translate(712 253) scale(.84) rotate(-23)"/>
+  <use href="#gather" transform="translate(916 277) scale(.94)"/>
+  <use href="#gather" transform="translate(104 284) scale(.88)"/>
+</svg>

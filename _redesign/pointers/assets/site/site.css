@@ -249,8 +249,34 @@ html:not(.deep) .stop {
 html:not(.deep) .note {
   display: none;
 }
+/* When the flats cannot move, keep a cut of the same tide at the
+   waterline. The arrows and their reflections stay clear of the words. */
+.tideline {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.deep .tideline {
+  display: none;
+}
 html:not(.deep) .intro {
-  padding-top: 14vh;
+  max-width: none;
+  padding: 0;
+}
+html:not(.deep) .intro .text {
+  margin: 1.2rem clamp(1.2rem, 3.4vw, 3.4rem) 2.4rem;
+  max-width: 58rem;
+}
+.intro .tideline {
+  height: clamp(14.5rem, 29vw, 33rem);
+}
+html:not(.deep) .inner {
+  --band: clamp(14.5rem, 29vw, 29rem);
+}
+html:not(.deep) .inner .nav {
+  color: #fff;
+  text-shadow: none;
+  background: linear-gradient(#141f2fe0, #141f2fbf 65%, transparent);
 }
 html:not(.deep) .intro h1 {
   font: 600 clamp(3.4rem, 13vw, 11rem)/0.9 var(--head);
@@ -354,9 +380,9 @@ html:not(.deep) .intro h1 {
     --exits-top: 13px;
   }
 }
-/* without a script there is no storm, only paper */
-html:not(.js) {
-  --exits-ink: var(--ink);
+/* The sky above the stationary tide is dark. */
+html:not(.deep) {
+  --exits-ink: #f4f3ee;
   --exits-halo: none;
   --exits-chip: none;
 }
