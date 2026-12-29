@@ -82,7 +82,7 @@ layout: null
       </g>
     </svg>
     <p class="lede">{{ t.bio }}</p>
-    <p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p>
+    <p class="links">{% include site-links.html %}</p>
   </div></div>
   <p class="aside" data-tape="0">Scroll to send the ball down the table.</p>
 </header>
