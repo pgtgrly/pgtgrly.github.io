@@ -22,7 +22,13 @@ def put(p, s):
 STILL = ('.jpg', '.jpeg', '.png', '.gif', '.webp', '.ico', '.pdf', '.mp4', '.mp3', '.woff', '.woff2', '.ttf', '.otf') # nothing on the way changes these
 def bring(a, b):
     os.makedirs(os.path.dirname(b), exist_ok=True); os.symlink(a, b) if LINK and a.endswith(STILL) else shutil.copy2(a, b)
-def yml(p): return json.loads(subprocess.run(['ruby', '-ryaml', '-rjson', '-e', 'puts JSON.generate(YAML.load(File.read(ARGV[0])))', p], capture_output=True, text=True, check=True).stdout) # Ruby is here for Jekyll already
+# Jekyll already provides Ruby. Read each world's settings with the same
+# YAML parser, paying the interpreter and library startup cost only once.
+def read_looks(names):
+    paths = [f'{SRC}/{n}/_data/look.yml' for n in names]
+    code = 'puts JSON.generate(ARGV.map { |path| YAML.load(File.read(path)) })'
+    data = subprocess.run(['ruby', '-ryaml', '-rjson', '-e', code, *paths], capture_output=True, text=True, check=True)
+    return json.loads(data.stdout)
 
 # --- words: the designs are written against _data/things.yml; on the site the same words live in content/
 def words(s):
@@ -117,8 +123,8 @@ def small(a, b): # the picture of a design on the page with all of them
 
 # --- the designs
 listed, asks = [], {}
-for n in names:
-    D = f'{SRC}/{n}'; look = yml(f'{D}/_data/look.yml'); kit = look.pop('kit', False); extra = [f[:-4] for f in os.listdir(f'{D}/_data') if f != 'look.yml' and f.endswith('.yml')]
+for n, look in zip(names, read_looks(names)):
+    D = f'{SRC}/{n}'; kit = look.pop('kit', False); extra = [f[:-4] for f in os.listdir(f'{D}/_data') if f != 'look.yml' and f.endswith('.yml')]
     def path(s, js=False, at=''):
         # Only the books use this layout. Inline the shared import so a title
         # never waits on a second, sequential stylesheet request.
