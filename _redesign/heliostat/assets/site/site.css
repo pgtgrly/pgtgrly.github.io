@@ -346,3 +346,32 @@ p.aside:has(button[data-tap]) {
   --ground: #ffdf91;
   --stamp: 15% 0;
 }
+
+.front .actions button[data-tap] {
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  padding: 0 0.8em;
+  text-decoration: none;
+}
+.front .actions button[data-tap]:is(:focus-visible, :hover) {
+  background: #ffe3ae;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  :is(.signal, .flight) .picture {
+    height: clamp(15rem, min(84vw, 35svh), 35rem);
+  }
+  :is(.signal, .flight) .caption {
+    padding-block: 1.34rem 1.55rem;
+  }
+  .front .flight .catalogue,
+  .front .signal .catalogue {
+    margin-block: 0.47rem;
+  }
+  .catalogue a {
+    padding-block: 0.49em;
+    line-height: 1.28;
+  }
+  .catalogue span {
+    margin-top: 0.12em;
+  }
+}

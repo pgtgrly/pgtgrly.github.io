@@ -20,6 +20,7 @@ async function sunrise() {
   const last = observatory(d);
   const stations = [name, heliograph(d), workshop(d), flight(d), last];
   journey({
+    topInset: 56,
     gl: d.gl,
     size: d.size,
     pixels: 1730000,
