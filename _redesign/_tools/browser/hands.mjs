@@ -231,6 +231,27 @@ export function taps() {
   return [...faults];
 }
 
+// The page can have moved before the last touchMove is acknowledged.
+// Check its current offset, then give it 600 ms to move. A slow round
+// trip to the test runner must not turn a real scroll into a failure.
+function scrolled([from, direction]) {
+  const moved = () => (scrollY - from) * direction < -3;
+  if (moved()) return true;
+  return new Promise((resolve) => {
+    const until = performance.now() + 600;
+    function finish(ok) {
+      clearTimeout(timer);
+      removeEventListener('scroll', check);
+      resolve(ok);
+    }
+    function check() {
+      if (moved()) finish(performance.now() <= until);
+    }
+    const timer = setTimeout(() => finish(false), 600);
+    addEventListener('scroll', check, { passive: true });
+  });
+}
+
 // A real touch, not dispatchEvent: Chromium must decide who gets the gesture. Cancel after moving
 // so momentum from one check cannot answer the next. Swipe towards the top except near the end.
 export async function swipes(page, session) {
@@ -253,13 +274,7 @@ export async function swipes(page, session) {
       await finger('touchStart', x, y);
       try {
         for (const by of [24, 55, 84]) await finger('touchMove', x, y + direction * by);
-        const moved = await page
-          .waitForFunction(([from, d]) => (scrollY - from) * d < -3, [start, direction], { timeout: 600 })
-          .then(
-            () => true,
-            () => false,
-          );
-        if (!moved) blocked.push(`(${x},${y})`);
+        if (!(await page.evaluate(scrolled, [start, direction]))) blocked.push(`(${x},${y})`);
       } finally {
         await finger('touchCancel');
         await page.evaluate(
