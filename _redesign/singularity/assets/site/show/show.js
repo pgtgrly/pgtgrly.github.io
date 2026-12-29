@@ -34,7 +34,7 @@ export class Show {
   }
 
   /* where things belong on the screen at the studio's stop. low: how far up its words reach */
-  layout(stand, low) {
+  layout(stand, low, height) {
     const C = stand.at(1);
     const L = paths(C.r, C.hover);
     const { asp, tall } = stand;
@@ -42,6 +42,9 @@ export class Show {
     const k = clamp(asp / 1.6, 0.68, 1.1);
     const hx = stand.stops[1][3] * asp;
     const hy = stand.stops[1][4];
+    // In short landscapes the sound control and persistent links share
+    // the lower edge. Keep the whole word and Fetch above that strip.
+    const rail = Math.min(0.8, 154 / height) - 1;
     const spots = tall
       ? {
           botch: [-asp + 0.15, Math.min(hy + 0.3, 0.6), 0.23],
@@ -54,10 +57,10 @@ export class Show {
         }
       : {
           botch: [hx - 1.13 * k, 0.46, 0.37 * k],
-          fetch: [asp - 0.1 - 0.24 * k, -0.64, 0.25 * k],
+          fetch: [asp - 0.1 - 0.24 * k, Math.max(-0.64, rail + 0.05), 0.25 * k],
           bomb: [hx - 0.8 * k, 0.52],
           wide: 0.14 * k,
-          y: -0.685,
+          y: Math.max(-0.685, rail),
           x: [hx - 0.98 * k, asp - 0.24 - 0.48 * k],
           mark: 0.355,
         };
@@ -81,8 +84,8 @@ export class Show {
     this.first = first;
     const [a, b] = tall
       ? [
-          [-0.2, -0.12, 0.2],
-          [0.22, -0.2, 0.17],
+          [-0.3, 0.15, 0.2],
+          [0.31, 0.08, 0.17],
         ]
       : [
           [hx - 0.94 * k, 0.05, 0.27 * k],
