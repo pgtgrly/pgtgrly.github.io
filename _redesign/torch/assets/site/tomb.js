@@ -2,6 +2,7 @@
 // The walk down. This file starts everything, keeps the clock, and draws one room at a time.
 import * as T from './kit/three.min.js';
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { apps } from './apps.js';
 import { Look } from './kit/look.js';
 import { sharpen, releaseSheets, keepRooms } from './carve.js';
@@ -12,7 +13,7 @@ import { silhouettes } from './party.js';
 import { Shade } from './shade.js';
 import { stock } from './stock.js';
 import { Story } from './story.js';
-import { Hand, pose, reading, spot, measure, findWord } from './walk.js';
+import { Hand, pose, reading, spot, measure, findWord, headroom, studioEdge } from './walk.js';
 import { Page } from './page.js';
 import { ROOMS } from './rooms.js';
 
@@ -131,10 +132,29 @@ function step(dt) {
   const live = calm() ? 0 : 1; // you breathe, and so does the picture
   // a squarer screen steps back, and moves over if the room asks for it, so nothing goes behind the words
   const narrow = tall ? 0 : Math.min(0.36, Math.max(0, 1.78 / cam.aspect - 1));
-  const wide = r.last ? 1 : 1 + narrow * (r.over ? 2 : 1);
-  cam.fov = (Math.atan(Math.tan((at.fov * Math.PI) / 360) * wide) * 360) / Math.PI;
+  let wide = r.last ? 1 : 1 + narrow * (r.over ? 2 : 1);
+  let across = narrow * (r.over ?? 0);
+  const opening = Math.tan((at.fov * Math.PI) / 360);
+  // Hold the capitals clear of the exit links on a short phone and
+  // fit both outer cuts on a very tall one. Return to the original
+  // lens before the walk crosses the threshold.
+  if (r.tablet && v < 0.36) {
+    const { across, rise, depth } = r.tablet;
+    const span = 2 * depth * opening;
+    const needed = Math.max(across / (0.9 * cam.aspect), rise / (0.5 - headroom));
+    wide += Math.max(0, needed / span - wide) * (1 - smooth(0.22, 0.36, v));
+  }
+  const art = r.frieze;
+  // A short phone can have a very wide lens but only half a wall free.
+  // Fit both pictures in the clear part, away from the edge of the shade.
+  if (art && studioEdge > 0.3) {
+    const span = 2 * art.depth * opening * cam.aspect;
+    wide = Math.max(wide, (art.right - art.left) / (span * (studioEdge - 0.13)));
+    across = Math.max(across, art.right + (0.565 - studioEdge) * span * wide);
+  }
+  cam.fov = (Math.atan(opening * wide) * 360) / Math.PI;
   cam.position.set(
-    at.p[0] + narrow * (r.over ?? 0) + live * 0.006 * Math.sin(time * 0.7),
+    at.p[0] + across + live * 0.006 * Math.sin(time * 0.7),
     at.p[1] + live * 0.008 * Math.sin(time * 1.1),
     at.p[2],
   );
@@ -329,8 +349,10 @@ const changed = () => {
 addEventListener('scroll', changed, { passive: true });
 addEventListener('click', changed);
 apps.on(changed);
+let turns;
 addEventListener('resize', () => {
   if (!html.classList.contains('ready') || !size()) return;
+  turns?.fit();
   step(0);
   draw();
 });
@@ -340,11 +362,14 @@ async function go() {
   const restore = bookmark();
   html.classList.add('js', 'lit', 'developing');
   size();
-  restore((i, _, control) => findWord(i, control));
+  const reveal = (i, _, control) => findWord(i, control);
+  restore(reveal);
+  turns = pageTurns('.stop', { reveal });
   if (pinned !== null) scrollTo({ top: spot(pinned), behavior: 'instant' });
   step(0.001);
   await look.warm(scene, cam);
   measure();
+  turns.fit();
   step(0.001);
   if (pinned !== null || frozen) {
     while (sharpen(now, true));

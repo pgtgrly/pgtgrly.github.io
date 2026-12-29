@@ -14,10 +14,14 @@ import { BOTCH, FETCH } from './forms/index.js';
 import { list } from './words.js';
 import { S, px, still } from './set.js';
 
+// When the page lies on its side, keep the fish and its name on the
+// same line of sight as the arrows in a short pool.
+const beside = matchMedia('(max-height: 31rem) and (min-width: 32rem) and (min-aspect-ratio: 6/5)');
+const shoal = (b, s) => ({ s, x: -0.3 * b.w, y: 0.47 * b.h });
 // the pool is a big disc, so its edge falls away to both sides. How far down it is at x (see .pool in site.css)
 const rim = (b, x) => {
-  const R = b.w * (S.small ? 0.95 : 0.43),
-    d = x - (S.small ? 0 : b.w * 0.18);
+  const R = b.w * (beside.matches ? 1.05 : S.small ? 0.95 : 0.43),
+    d = x - (beside.matches || S.small ? 0 : b.w * 0.18);
   return R - Math.sqrt(Math.max(0, R * R - d * d));
 };
 const onRim = (b, x, s, foot) => ({ s, x, y: b.h - rim(b, x) - foot * s });
@@ -47,6 +51,12 @@ export const PLACES = {
     dark: 0.2,
     behind: [2.6, 0.8],
     place(b) {
+      if (beside.matches) {
+        // The hoop sits beside the first line of the story. A fixed
+        // offset from the heading puts the bomb over the pool on turn.
+        const s = Math.min(px(63), b.w * 0.076);
+        return { s, x: b.w * 0.26, y: b.words - 1.5 * s };
+      }
       const s = S.small ? b.w * 0.118 : Math.min(1.03, b.w * 0.112);
       return { s, x: b.w * (S.small ? 0.278 : 0.205), y: S.small ? b.h - px(334) : b.h - 2.47 };
     },
@@ -62,7 +72,8 @@ export const PLACES = {
       const s = S.small ? b.w / 12.1 : Math.min(b.w * 0.047, 0.84);
       a.half = b.w / 2 / s;
       a.high = b.h / 2 / s;
-      a.room = (b.w * (S.small ? 0.95 : 0.53)) / s; // what the whole word has to fit in
+      a.room = (b.w * (beside.matches ? 0.363 : S.small ? 0.95 : 0.53)) / s; // what the whole word has to fit in
+      if (beside.matches) return shoal(b, s);
       return {
         s,
         x: S.small ? 0 : b.w * 0.145,
@@ -78,6 +89,7 @@ export const PLACES = {
     low: 3.4,
     behind: [1.5, 0.8],
     place(b) {
+      if (beside.matches) return shoal(b, Math.min(b.w * 0.081, px(66), b.h * 0.155));
       const s = S.small ? Math.min(px(52), b.w / 7.6) : Math.min(b.w * 0.066, 0.735);
       return {
         s,
@@ -95,8 +107,8 @@ export const PLACES = {
     place: (b) =>
       onRim(
         b,
-        b.w * (S.small ? 0.365 : 0.393),
-        S.small ? b.w * 0.084 : Math.min(b.w * 0.064, 0.84),
+        b.w * (beside.matches ? 0.294 : S.small ? 0.365 : 0.393),
+        beside.matches ? Math.min(px(42), b.w * 0.067) : S.small ? b.w * 0.084 : Math.min(b.w * 0.064, 0.84),
         BOTCH.foot,
       ),
   },
@@ -109,8 +121,8 @@ export const PLACES = {
     place: (b) =>
       onRim(
         b,
-        b.w * (S.small ? 0.11 : -0.02),
-        S.small ? b.w * 0.078 : Math.min(b.w * 0.056, 0.74),
+        b.w * (beside.matches ? 0.09 : S.small ? 0.11 : -0.02),
+        beside.matches ? Math.min(px(38), b.w * 0.061) : S.small ? b.w * 0.078 : Math.min(b.w * 0.056, 0.74),
         FETCH.foot,
       ),
   },

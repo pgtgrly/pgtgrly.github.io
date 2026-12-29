@@ -213,6 +213,7 @@ export function room(look, stock, { small, tall }) {
     ]);
     hound = compass({ origin: [2.1, 0.05, 0.006] });
     const eye = { p: [2.3, 1.55, 3.2], yaw: 0, tilt: 0, fov: 99 };
+    out.tablet = { across: TALL.across, rise: 4.43 - eye.p[1], depth: eye.p[2] };
     out.path = [
       [-0.5, eye],
       [0.22, eye],
