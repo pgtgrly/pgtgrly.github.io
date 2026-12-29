@@ -15,6 +15,7 @@
   --head-w: 400;
   --side: clamp(1.2rem, 4.4vw, 5rem);
   --cream: #f6ecd8;
+  --menu-paper: var(--cream);
 }
 .wool {
   position: fixed;
