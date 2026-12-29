@@ -15,9 +15,7 @@ layout: null
 <header class="stop landing" data-stop="name">
   <div class="menu">
     <nav aria-label="Site">
-      <a href="/blog/">{{ t.say.blog }}</a>
-      <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-      <a href="{{ t.studio.url }}">Studio</a>
+      {% include site-links.html %}
     </nav>
     {% include exits.html %}
   </div>

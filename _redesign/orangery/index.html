@@ -16,9 +16,7 @@ layout: null
 <header class="arbour stop" data-stop="name">
   <nav aria-label="Site" class="ledge">
     <span aria-hidden="true"></span>
-    <a href="/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
+    {% include site-links.html %}
   </nav>
   <h1 data-view>{{ t.name }}</h1>
   <div class="welcome">
