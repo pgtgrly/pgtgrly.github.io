@@ -15,7 +15,7 @@ layout: null
 <div class="name0" aria-hidden="true">{% include tube.html %}</div>
 <main id="page" tabindex="-1">
   <section class="stop" id="name" style="--p:0" aria-label="{{ t.name }}"><div class="words">
-    <div><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p><p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p></div>
+    <div><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p><p class="links">{% include site-links.html %}</p></div>
     <div class="live"><p class="aside">Scroll to get the glass filling again. It’s stuck at 97%.</p></div>
   </div></section>
   <section class="stop" id="somebody" style="--p:.2" aria-labelledby="h-somebody"><div class="words">
