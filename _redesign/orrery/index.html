@@ -34,7 +34,7 @@ layout: null
       <p class="aside live"><button type="button" data-tap>Tap the globe to turn it.</button></p>
       <ol class="lines">
         {% for k in t.talks %}
-        <li><a href="{{ k.url }}"><b>{{ k.short }}</b><span>{{ k.event }}, {{ k.place }}</span></a></li>
+        <li><a href="{{ k.url }}"><b>{{ k.short }}</b><span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>
         {% endfor %}
       </ol>
     </div>

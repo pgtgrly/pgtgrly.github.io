@@ -1145,3 +1145,55 @@ html:not(.js) .sun {
     min-height: min(68vw, 58svh);
   }
 }
+/* A short place name stays together, a long one can still wrap. */
+.front li bdi {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+@media (max-width: max(554px, 34.625rem)) {
+  /* Group profiles, then ways out, in balanced rows at phone width. */
+  .heavens .corona {
+    max-width: 16.625rem;
+    margin-inline: auto;
+    justify-content: center;
+    column-gap: 1rem;
+  }
+  .heavens div.corona {
+    max-width: 15.125rem;
+  }
+  .atlas .script {
+    padding-block: 1rem 1.22rem;
+  }
+  .atlas .further + .lines {
+    margin-top: 0.18rem;
+  }
+  .atlas .lines a {
+    padding-block: 0.33rem;
+    line-height: 1.22;
+  }
+  .atlas .lines li::before {
+    top: 0.7rem;
+  }
+  .atlas .lines span {
+    margin-top: 0.14rem;
+  }
+  @media (min-width: 20rem) {
+    .atlas .script {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 0.45rem;
+    }
+    .atlas h2 {
+      margin: 0;
+    }
+    .atlas .further {
+      display: contents;
+    }
+    .atlas .further .aside,
+    .atlas .lines {
+      grid-column: 1/-1;
+    }
+  }
+}

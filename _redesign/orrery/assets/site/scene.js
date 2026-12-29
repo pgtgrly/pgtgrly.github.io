@@ -29,13 +29,13 @@ function stop(i) {
 }
 // Allow a little more room for the corner cranks and the diagonal
 // satellite wheels on a narrow case. Keep every gear clear of the rail.
-const span = [1018, 956, 1111, 1153, 1050];
+const span = [1018, 1008, 1111, 1153, 1050];
 function scale(s, i) {
   const f = s.frame(i);
   const one = abs(f.x - s.W * 0.5) < s.W * 0.1;
   return min(
     f.w / (one ? span[i] : i === 1 ? 956 : 1050),
-    (one ? f.h : min(f.h, s.H)) / (i === 0 ? 993 : 841),
+    (one ? f.h : min(f.h, s.H)) / (i === 0 ? 993 : one && i === 1 ? 887 : 841),
   );
 }
 const voices = ['moon', 'meridian', 'key', 'stars', 'bars'];
@@ -43,7 +43,13 @@ function stage(s, i) {
   const f = s.frame(i);
   const one = abs(f.x - s.W * 0.5) < s.W * 0.1;
   const position = one ? f.top : min(f.end, max(f.top, s.scroll));
-  const y = f.y + position - s.scroll - (one ? 0 : (f.end - f.top) * 0.5);
+  const y =
+    f.y +
+    position -
+    s.scroll -
+    (one ? 0 : (f.end - f.top) * 0.5) +
+    // Centre the watch faces between the shortcut row and the chapter rule.
+    (one && (i === 1 || i === 3) ? min(6, f.h * 0.025) : 0);
   const k = scale(s, i);
   const r = (i === 0 ? 523 : 426) * k;
   if (y + r < 0 || y - r > s.H) return;
