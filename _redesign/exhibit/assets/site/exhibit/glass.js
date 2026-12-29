@@ -181,11 +181,13 @@ export function gild(lines, w, h, px = 2048) {
         }
       }
     };
+  // Both washes use the same two planes. Read the paint in texture order
+  // so the last upload doesn't need another full-size, upside-down copy.
+  const W = cv.width,
+    H = cv.height,
+    a = new Float32Array(W * H),
+    b = new Float32Array(W * H);
   const spread = (o, k, r, from = k) => {
-    const W = cv.width,
-      H = cv.height,
-      a = new Float32Array(W * H),
-      b = new Float32Array(W * H);
     for (let i = 0; i < a.length; i++) a[i] = o[i * 4 + from];
     for (let n = 0; n < 2; n++) {
       for (let y = 0; y < H; y++) {
@@ -209,7 +211,12 @@ export function gild(lines, w, h, px = 2048) {
   };
   const grab = (k) => {
       const d = c.getImageData(0, 0, cv.width, cv.height).data;
-      for (let i = 0; i < d.length; i += 4) out[i + k] = d[i];
+      const stride = W * 4;
+      for (let y = 0; y < H; y++) {
+        const from = y * stride,
+          to = (H - y - 1) * stride + k;
+        for (let x = 0; x < stride; x += 4) out[to + x] = d[from + x];
+      }
     },
     clear = () => {
       c.fillStyle = '#000';
@@ -229,10 +236,8 @@ export function gild(lines, w, h, px = 2048) {
   spread(out, 3, Math.round(unit * 5));
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
-  const row = cv.width * 4,
-    up = new Uint8Array(out.length);
-  for (let y = 0; y < cv.height; y++) up.set(out.subarray(y * row, y * row + row), (cv.height - 1 - y) * row);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cv.width, cv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, up);
+  cv.width = cv.height = 1;
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, out);
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);

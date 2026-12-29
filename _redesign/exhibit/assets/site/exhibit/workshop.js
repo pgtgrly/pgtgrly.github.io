@@ -59,32 +59,44 @@ const unpack = (a) => {
     hands: h.hands && u(h.hands),
   };
 };
-export async function visitors(names, each, pause) {
+export async function visitors(names, each, pause, { compact, signal }) {
   let store = null;
   try {
     store = await caches.open(STORE);
   } catch {
     /* no memory here, then */
   }
-  const url = (n) => `/exhibit-visitor/${n}-${hash(CAST[n].toString() + RECIPE + thin)}`,
-    todo = [];
+  // Reuse the generated visitors, keeping at most two cuts for each
+  // name: full-detail and the one sculpted for small machines.
+  const recipe = hash(RECIPE + thin + model);
+  const keys = new Map(names.map((n) => [n, `/exhibit-visitor/${n}-${recipe}-${hash(CAST[n].toString())}`]));
+  const url = (n) => keys.get(n) + (compact ? '-s' : '');
+  const todo = [];
   const dress = (m) => {
     const spec = CAST[m.name]();
     if (spec.buttons) spec.buttons.at = m.buttons;
-    each(new Player({ ...m, spec }));
+    each(new Player({ ...m, spec }, compact));
   };
-  await Promise.all(
-    names.map(async (n) => {
-      try {
-        const r = await store?.match(url(n));
-        if (r) return dress(unpack(await r.arrayBuffer()));
-      } catch {
-        /* made again below */
+  const stillHere = async () => {
+    if (document.hidden && !signal.aborted) await pause();
+    return !signal.aborted;
+  };
+  // Decode one entry at a time. A full cast in cache can exceed 40 MB.
+  for (const n of names) {
+    if (signal.aborted) return;
+    try {
+      const r = await store?.match(url(n));
+      if (r) {
+        const data = await r.arrayBuffer();
+        if (!(await stillHere())) return;
+        dress(unpack(data));
+        continue;
       }
-      todo.push(n);
-    }),
-  );
-  todo.sort((a, b) => names.indexOf(a) - names.indexOf(b));
+    } catch {
+      // A partial or expired one is made again below.
+    }
+    todo.push(n);
+  }
   if (!todo.length) return;
   const keep = (m) => {
     try {
@@ -94,55 +106,73 @@ export async function visitors(names, each, pause) {
     }
   };
   try {
-    for (const k of await store.keys())
-      if (!names.some((n) => k.url.endsWith(url(n))) && names.some((n) => k.url.includes(`/${n}-`)))
+    for (const k of await store.keys()) {
+      const path = new URL(k.url).pathname;
+      if (
+        names.some(
+          (n) =>
+            path.startsWith(`/exhibit-visitor/${n}-`) && path !== keys.get(n) && path !== keys.get(n) + '-s',
+        )
+      )
         store.delete(k);
+    }
   } catch {
-    /* fine */
+    // Caches are optional.
   }
-  const left = [...todo],
-    team = Math.min(4, left.length, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
-  await Promise.all(
-    Array.from(
-      { length: team },
-      () =>
-        new Promise((done) => {
-          let w, name;
-          const next = () => {
-              name = left.shift();
-              if (!name) {
-                w?.terminate();
-                return done();
-              }
-              w.postMessage(name);
-            },
-            self_ = async () => {
-              for (; name; name = left.shift()) {
-                let r;
-                const it = model(name);
-                while (!(r = it.next()).done) await pause();
-                each(new Player(r.value));
-              }
-              done();
-            };
-          try {
-            w = new Worker(new URL('./maker.js', import.meta.url), { type: 'module' });
-            w.onmessage = (e) => {
-              const m = e.data;
-              keep(m);
-              dress(m);
-              next();
-            };
-            w.onerror = () => {
-              w.terminate();
-              self_();
-            };
-            next();
-          } catch {
-            name = left.shift();
-            self_();
+
+  const team = Math.min(compact ? 2 : 4, todo.length, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
+  async function work() {
+    let w;
+    try {
+      w = new Worker(new URL('./maker.js', import.meta.url), { type: 'module' });
+    } catch {
+      // The same sequence of jobs is available beside the drawing loop.
+    }
+    let settle;
+    function stop() {
+      w?.terminate();
+      w = null;
+      settle?.(null);
+    }
+    if (w) {
+      w.onmessage = (e) => settle(e.data);
+      w.onerror = (e) => {
+        e.preventDefault();
+        stop();
+      };
+      signal.addEventListener('abort', stop, { once: true });
+    }
+    try {
+      while (todo.length && (await stillHere())) {
+        const name = todo.shift();
+        if (!name) return;
+        if (w) {
+          const visitor = await new Promise((done) => {
+            settle = done;
+            w.postMessage({ name, compact });
+          });
+          settle = null;
+          if (!(await stillHere())) return;
+          if (visitor) {
+            keep(visitor);
+            dress(visitor);
+            continue;
           }
-        }),
-    ),
-  );
+        }
+        // If the worker could not start, yield between parts. No packing,
+        // unpacking or cache writes on the drawing thread.
+        const it = model(name, compact);
+        let r;
+        while (!(r = it.next()).done) {
+          await pause();
+          if (signal.aborted) return;
+        }
+        each(new Player(r.value, compact));
+      }
+    } finally {
+      signal.removeEventListener('abort', stop);
+      stop();
+    }
+  }
+  await Promise.all(Array.from({ length: team }, work));
 }
