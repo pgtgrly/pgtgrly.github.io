@@ -106,9 +106,11 @@ function instrument(s, i, k) {
   const current = retained.get(i);
   if (current && current.res === res) return current.part;
   if (current) retire(i);
-  // Adjacent instruments may share a frame. On a small device keep just
-  // those two, retiring the farthest stop first when the traveller moves on.
-  if (retained.size >= (s.low ? 2 : 3)) {
+  // Adjacent instruments may share a frame. A high-resolution desktop
+  // also benefits from keeping just two sets of large prints. A resize
+  // can lower the limit, so retire as many old sets as necessary.
+  const dense = s.W * s.H * s.sharp * s.sharp > 1750000;
+  while (retained.size >= (s.low || dense ? 2 : 3)) {
     let far = i;
     for (const key of retained.keys()) if (abs(i - key) > abs(i - far)) far = key;
     retire(far);
@@ -165,7 +167,12 @@ journey({
   pixels: 2460000,
   topInset: 56,
   settle: 0,
-  size() {
+  size(s) {
+    // The sky is screen-sized. The instruments only change at the
+    // boundary between two print sizes, even if the URL bar moves.
+    for (const [i, item] of retained) {
+      if (item.res !== band(s.sharp, scale(s, i), s.low)) retire(i);
+    }
     home?.release();
     nightfall?.release();
     home = nightfall = undefined;

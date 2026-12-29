@@ -128,7 +128,27 @@ function glove(c, f, ink) {
 }
 export function crew(stamp, k) {
   const bot = stamp(330, 277, k, helmet);
-  const body = stamp(285, 231, k, suit);
+  // Only the hand on the scanner moves. The other arm, both of its
+  // joints and the glove all belong to the same print as the suit.
+  const body = stamp(314, 241, k, (c) => {
+    c.translate(0, -8);
+    suit(c);
+    c.translate(0, -45);
+    beam(c, -85, 4, -126, 68, 35);
+    drum(c, -119, 73, 22, 7);
+    beam(c, -126, 72, -96, 102, 32);
+    glove(c, { x: -92, y: 112, a: -0.19 }, brass);
+  });
+  const aerial = stamp(102, 168, k, (c) => {
+    c.translate(0, 72);
+    pipe(c, 'M0 0L-27-51L0-109', 6);
+    lamp(c, 0, -110, 16, '#ff962b');
+  });
+  const tail = stamp(140, 172, k, (c) => {
+    c.translate(-54, 56);
+    pipe(c, 'M0 21Q87 20 73-49Q52-91 91-105', 7);
+    lamp(c, 91, -105, 11, brass);
+  });
   const mutt = stamp(309, 241, k, dog);
   const ear = stamp(160, 260, k, flap);
   const jacket = stamp(262, 176, k, coat);
@@ -137,21 +157,16 @@ export function crew(stamp, k) {
     const bounce = 5 * sin(t * 2.8);
     const xo = -338;
     place(c, xo, 18, 0, 1, () => {
-      body(c, 0, 45);
+      body(c, 0, 53);
       const elbow = 73 + sin(t * 2) * 7 - work * 49;
       const hand = { x: 151 + 24 * work, y: 97 - 113 * work + 4 * cos(t * 2.33), a: -0.36 - 0.53 * work };
-      beam(c, -85, 4, -126, 68, 35);
-      drum(c, -119, 73, 22, 7);
-      beam(c, -126, 72, -96, 102, 32);
-      glove(c, { x: -92, y: 112, a: -0.19 }, brass);
       beam(c, 69, 17, 132, elbow, 35);
       beam(c, 132, elbow, hand.x, hand.y, 32);
       drum(c, 130, elbow, 20, 7);
       place(c, -15, -128 + bounce + work * 21, 0.068 + 0.036 * sin(t * 2) - 0.079 * work, 1, () => {
         // The antenna is fixed to the helmet, not to the laboratory.
         place(c, -77, -71, -0.44 + 0.08 * sin(4 * t), 1, () => {
-          pipe(c, 'M0 0L-27-51L0-109', 6);
-          lamp(c, 0, -110, 16, '#ff962b');
+          aerial(c, 0, -72);
         });
         bot(c);
         for (const i of [-1, 1]) eye(c, i * 42 + 20 + 17 * work, 5 + 11 * work, 1, 64, blink);
@@ -160,8 +175,7 @@ export function crew(stamp, k) {
     });
     place(c, 353, 27, 0, 1, () => {
       place(c, 72, 26, 0.18 * sin(t * 6) - 0.52 * work, 1, () => {
-        pipe(c, 'M0 21Q87 20 73-49Q52-91 91-105', 7);
-        lamp(c, 91, -105, 11, brass);
+        tail(c, 54, -56);
       });
       jacket(c, 12, 35);
       place(

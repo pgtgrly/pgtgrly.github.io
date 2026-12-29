@@ -109,7 +109,7 @@ function tile(c, letter, late) {
   c.fillStyle = night;
   c.fillText(letter, 0, 6, 81);
 }
-function shine(c, t, scan) {
+function shine(c, t, scan, lampHead) {
   const beam = 125 * sin(1.7 * t + scan * 3.5);
   const r = 12 + 23 * scan;
   c.fillStyle = wash(c, 0, beam - r, 0, beam + r, '#8affef00', '#c5ffda7a', '#8affef00');
@@ -117,8 +117,7 @@ function shine(c, t, scan) {
   c.fillStyle = '#ecffcebd';
   c.fillRect(-170, beam - 1.25, 340, 2.5);
   for (const side of [-1, 1]) {
-    box(c, side * 208 - 19, beam - 19, 38, 38, 9, steel(c, 0, beam - 19, 0, beam + 19), night, 4);
-    lamp(c, side * 208, beam, 8, scan > 0.5 ? butter : aqua);
+    place(c, side * 208, beam, 0, 1, () => lampHead(c));
   }
 }
 function shimmer(c, t, style) {
@@ -166,10 +165,20 @@ export function assay({ stamp, layer }, k) {
     return (c) => c.drawImage(sheet, x * k, y * k, w * k, h * k, -w / 2, -h / 2, w, h);
   }
   const sample = (c) => c.drawImage(sheet, 81 * k, 0, 366 * k, 364 * k, -183, -182, 366, 364);
+  // Neither refractor overlaps the gemstone. They stay in the two
+  // margins of its sheet when a new sample goes under the lens.
+  const heads = [aqua, butter].map((colour, i) =>
+    slot(12 + 448 * i, 26, 56, 56, (c) => {
+      box(c, -19, -19, 38, 38, 9, steel(c, 0, -19, 0, 19), night, 4);
+      lamp(c, 0, 0, 8, colour);
+    }),
+  );
+  let seal;
   function cut(app, t) {
     owner = app;
     changed = t;
-    ink.clearRect(0, 0, 529, 671);
+    ink.clearRect(76, 0, 376, 366);
+    ink.clearRect(0, 365, 529, 306);
     place(ink, 264, 182, 0, 1, () => gemstone(ink, app));
     tiles = tilesFor(app).map((item, i) => ({
       ...item,
@@ -177,6 +186,10 @@ export function assay({ stamp, layer }, k) {
         tile(c, item.letter, item.late),
       ),
     }));
+    if (!tiles.length) {
+      const shade = inks[app?.motion] || inks.pour;
+      seal = slot(4, 367, 124, 148, (c) => cartridge(c, app, shade));
+    }
   }
   return function analyse(c, t, app, stampTime, expanded, d, still) {
     if (!tiles || owner !== app) cut(app, tiles ? t : -10);
@@ -203,7 +216,7 @@ export function assay({ stamp, layer }, k) {
         () => sample(c),
       );
       shimmer(c, t, app?.motion);
-      shine(c, t, scan);
+      shine(c, t, scan, heads[scan > 0.5 ? 1 : 0]);
     });
     explorers(c, t, scan, still);
     table(c);
@@ -228,7 +241,7 @@ export function assay({ stamp, layer }, k) {
       }
     } else {
       const shades = inks[app?.motion] || inks.pour;
-      place(c, 0, 215, 0, 0.92, () => cartridge(c, app, shades));
+      place(c, 0, 215, 0, 0.92, () => seal(c));
       for (const side of [-1, 1]) {
         c.save();
         c.scale(side, 1);
