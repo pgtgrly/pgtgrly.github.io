@@ -70,9 +70,12 @@ export const views = () => {
           ? LAST.two
           : LAST.one,
     at = (i, x, y) => {
-      const space = band(i);
+      // Angle the lens below the shared links. Keep the bottom edge where
+      // it was so a long title never gives up space to the glass.
+      const inset = Math.min(56 / state.h, 0.3 * band(i));
+      const space = band(i) - inset;
       const h = Math.max(10.7 / space, (tall ? 8.6 : state.side ? 11.5 : 15) / a);
-      return { x, y: y + 4, tall: h, ay: 1 - space - 0.012, flat: 0 };
+      return { x, y: y + 4, tall: h, ay: 1 - space - 2 * inset - 0.012, flat: 0 };
     },
     inside = [
       at(1, tall ? mid(1) - 0.2 : (L[0].x + L[1].x + L[1].w) / 2 + 1.5, 0),
