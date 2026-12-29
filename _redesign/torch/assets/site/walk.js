@@ -11,10 +11,14 @@ const mix = (a, b, t) => a + (b - a) * t;
 const stops = [...document.querySelectorAll('.stop')];
 // A tall list gets its own stretch of the page. The unfinished room takes just one screen.
 let marks = [];
+// The usable fraction of a wide wall stops where the studio caption starts.
+export let studioEdge = 0;
+export let headroom = 0;
 export function measure() {
-  for (const el of stops) el.style.setProperty('--h', el.querySelector('.words').offsetHeight + 'px');
-  marks = stops.map((el) => {
-    const extra = Math.max(0, el.querySelector('.words').offsetHeight - innerHeight);
+  const heights = stops.map((el) => el.querySelector('.words').offsetHeight);
+  stops.forEach((el, i) => el.style.setProperty('--h', heights[i] + 'px'));
+  marks = stops.map((el, i) => {
+    const extra = Math.max(0, heights[i] - innerHeight);
     return {
       top: el.getBoundingClientRect().top + scrollY,
       span: Math.max(1, el.offsetHeight - extra),
@@ -23,8 +27,13 @@ export function measure() {
   });
   // Keep the pigment and the carved letters in the light. On a phone
   // the dark backing should start just before the first line of type.
+  const exits = document.querySelector('.exits');
+  headroom = Math.min(0.2, exits ? (exits.offsetTop + exits.offsetHeight - 10) / innerHeight : 0);
   const heading = document.querySelector('#studio h2');
-  if (heading) heading.parentElement.style.setProperty('--caption', heading.offsetTop + 'px');
+  if (heading) {
+    studioEdge = heading.getBoundingClientRect().left / innerWidth;
+    heading.parentElement.style.setProperty('--caption', heading.offsetTop + 'px');
+  }
 }
 export function reading() {
   const i = Math.max(

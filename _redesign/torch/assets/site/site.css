@@ -305,6 +305,15 @@ body.front {
 .day.js .words {
   text-shadow: 0 0 0.6em rgb(255 226 178 / 0.55);
 }
+/* On short screens the goodbye crosses the dark mouth of the
+   passage. Carry a little of the warm facade behind the ink. */
+.day.js #end .bye {
+  width: fit-content;
+  max-width: 100%;
+  background: rgb(254 217 167 / 0.81);
+  box-shadow: 0 0 0.65rem 0.35rem rgb(254 217 167 / 0.81);
+  text-shadow: none;
+}
 .day.js .words::before {
   display: none;
 }
