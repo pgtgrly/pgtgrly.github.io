@@ -3,7 +3,7 @@
 // the velodrome. Distances on the road are expressed in wheel radii.
 import { journey } from './journey.js';
 import { whenVisible } from './visible.js';
-import { min, max, abs } from './paintbox.js';
+import { min, max, abs, ease } from './paintbox.js';
 import { press, rect } from './paint.js';
 import { sprint } from './sprint.js';
 import { summit } from './summit.js';
@@ -25,11 +25,43 @@ const extents = [
   [1081, 985],
 ];
 const noise = ['jump', 'rail', 'shift', 'gun', 'win'];
+const pursuit = document.querySelector?.('.track [data-tap]');
 const raise = document.querySelector?.('.podium [data-tap]');
 const sprintTap = document.querySelector?.('.sprint [data-tap]');
 const gears = { attract: 'pull', pop: 'spoke', pour: 'slip', orbit: 'free' };
-const n = [0, 0, 0, 0, 0],
-  dates = [-1, -1, -1, -1, -1];
+// Keep the race clock separate from the last tap. A quick second tap
+// reverses the cable cars, rider or medal from the position already on
+// screen. Pedals and wheels continue forwards from their current angle.
+const moves = [1.27, 2.409, 0.79, 1.06, 0.71].map((duration) => ({
+  duration,
+  count: 0,
+  start: 0,
+  at: 0,
+  base: 0,
+  launch: 0,
+}));
+function lap(s, m) {
+  return m.count === 0 ? 0 : s.calm ? 1 : ease((s.t - m.at) / m.duration);
+}
+function mark(s, i) {
+  const m = moves[i];
+  const back = m.count && !s.calm ? max(0, m.duration - (s.t - m.start)) : 0;
+  m.base += lap(s, m);
+  m.start = s.t - back;
+  m.at = s.t;
+  m.count++;
+  if (m.count === 1 || (i === 4 && m.count % 2)) m.launch = s.t;
+  return m.count;
+}
+function pose(s, i) {
+  const m = moves[i];
+  m.age = m.count ? s.t - m.at : -1;
+  m.flight = m.count ? s.t - m.launch : -1;
+  const u = !m.count || s.calm ? 1 : ease((s.t - m.start) / m.duration);
+  m.position = m.count % 2 ? u : 1 - u;
+  m.phase = m.base + lap(s, m);
+  return m;
+}
 const say = (detail) => document.dispatchEvent(new CustomEvent('noise', { detail }));
 const cache = new Map();
 let direction = 0;
@@ -118,8 +150,7 @@ function draw(s, i) {
   if (y + rest + extents[i][1] * 0.67 * q.k > 0 && y + rest - extents[i][1] * 0.67 * q.k < H) {
     c.translate(q.x, y);
     c.scale(q.k, q.k);
-    const age = dates[i] >= 0 ? s.t - dates[i] : -1;
-    q.play.live(c, t, age, n[i], calm, s.app, direction);
+    q.play.live(c, t, pose(s, i), calm, s.app, direction);
   }
   c.restore();
 }
@@ -134,18 +165,18 @@ journey({
     print(s, i);
   },
   tap(s, x, y, i) {
-    dates[i] = s.t;
-    n[i]++;
+    const n = mark(s, i);
     if (i === 0 && sprintTap)
-      sprintTap.textContent = n[i] % 2 ? 'Tap to rejoin the pack.' : 'Tap to break away.';
-    if (i === 4 && raise)
-      raise.textContent = n[i] % 2 ? 'Tap to lower the medal.' : 'Tap to raise the medal.';
+      sprintTap.textContent = n % 2 ? 'Tap to rejoin the pack.' : 'Tap to break away.';
+    if (i === 3 && pursuit && n === 1) pursuit.textContent = 'Tap for a burst of speed.';
+    if (i === 4 && raise) raise.textContent = n % 2 ? 'Tap to lower the medal.' : 'Tap to raise the medal.';
     say(noise[i]);
   },
   change(s, d) {
     direction = d;
-    n[2] = 0;
-    dates[2] = -1;
+    const m = moves[2];
+    m.base += lap(s, m);
+    m.count = 0;
     say(gears[s.app?.motion] || 'spoke');
   },
   draw(s) {

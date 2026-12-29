@@ -287,16 +287,15 @@ export function wind(stock, d, low, v) {
   return {
     back,
     floor: ink,
-    live(c, t, age, count, calm, app, direction) {
+    live(c, t, motion, calm, app, direction) {
       if (!state || state.app !== app) {
         began = state ? t : -1;
         state = choose(app);
       }
-      const u = age < 0 || calm ? 1 : ease(age / 0.79);
-      const on = count % 2 === 1;
-      const gear = on ? u : 1 - u;
+      const gear = motion.position;
+      const on = motion.count % 2 === 1;
       const pulse = sin(gear * PI);
-      const phase = t * 1.44 + (count - 1 + u) * 1.89;
+      const phase = t * 1.44 + motion.phase * 1.89;
       const lift = calm ? 0 : 1 - ease((t - began) / 0.381);
       if (!low) jet(c, t, state, gear);
       frame(c);

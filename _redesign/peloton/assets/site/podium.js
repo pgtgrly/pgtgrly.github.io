@@ -1,22 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Last across the line. Pennants and paper streamers rise from the
 // crowd, and the afternoon sun catches a moving stripe on the medal.
-import {
-  PI,
-  TAU,
-  abs,
-  sin,
-  cos,
-  min,
-  ease,
-  clip,
-  random,
-  place,
-  line,
-  brush,
-  wash,
-  oval,
-} from './paintbox.js';
+import { PI, TAU, abs, sin, cos, min, clip, random, place, line, brush, wash, oval } from './paintbox.js';
 import {
   rect,
   dot,
@@ -216,11 +201,9 @@ export function podium(stock, d, low, v) {
   return {
     back: camp,
     floor: night,
-    live(c, t, age, n, calm) {
-      const up = n % 2 === 1;
-      const progress = calm || age < 0 ? 1 : ease(age / 0.71);
-      const lift = up ? progress : 1 - progress;
-      const wave = up && !calm && age >= 0 ? sin(PI * clip(age / 0.57)) : 0;
+    live(c, t, { count, position: lift, flight }, calm) {
+      const up = count % 2 === 1;
+      const wave = !calm && flight >= 0 ? sin(PI * clip(flight / 0.57)) : 0;
       const a = 0.106 * sin(t * 1.61) + wave * 0.28;
       const k = 0.978 + 0.14 * lift + 0.076 * wave;
       const x = 22 * sin(t * 1.61),
@@ -234,7 +217,7 @@ export function podium(stock, d, low, v) {
         glint(c, 224, 104, -0.09, 0.28 + 0.13 * cos(t * 4));
         if (wave > 0.01) glint(c, 71, 12, 0.71, wave * 0.86);
       });
-      if (up) confetti(c, bits, calm ? 0.76 : age);
+      if (up || (!calm && count)) confetti(c, bits, calm ? 0.76 : flight);
     },
   };
 }

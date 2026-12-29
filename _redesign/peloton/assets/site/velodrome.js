@@ -265,18 +265,19 @@ export function velodrome(stock, d, low, v) {
   return {
     back,
     floor: navy,
-    live(c, t, age, n, calm) {
+    live(c, t, { age, count: n, phase, flight, duration }, calm) {
       const u = t * 0.136 + 0.036;
       c.save();
       c.rotate(turn);
-      const lap = 1 + ((Math.floor(u) + n) % 99);
+      const lap = 1 + (Math.floor(u + phase * 0.127) % 99);
       number(c, 10, Math.floor(lap / 10));
       number(c, 60, lap % 10);
-      const s = age < 0 || calm ? 1 : ease(age / 1.06);
+      const s = age < 0 || calm ? 1 : ease(age / duration);
       if (n) {
         const chaser = 3;
         const r = 324 + 2 * (1 - s);
-        const [x, y, a] = run((age <= 0 || calm ? 0 : age * 0.249) + n * 0.237 - 0.13, r);
+        // After release, another push accelerates the same rider past the pack.
+        const [x, y, a] = run((calm ? 0 : flight * 0.249) + phase * 0.127 + 0.036, r);
         const zone = calm ? 0.16 : 0.73 * (1 - s);
         if (zone > 0)
           shine(

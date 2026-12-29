@@ -8,7 +8,6 @@ import {
   abs,
   sin,
   cos,
-  ease,
   clip,
   random,
   place,
@@ -214,9 +213,11 @@ function animate(c, t, wave, sweep, ribbons, camera, low) {
   const d = wave === 0 ? 0 : sin(PI * wave);
   if (d > 0.001) {
     for (const [x, y, a, colour] of ribbons) {
-      const f = clip(wave * 1.35 - a * 0.23);
-      const px = x * (1 - f * 0.9) + 0.34 * y * f;
-      const py = -275 + (y + 276) * f + 512 * f * f - 1033 * f * (1 - f);
+      const delay = (a / TAU) * 0.17;
+      const f = (wave - delay) / (1 - delay);
+      if (f <= 0) continue;
+      const px = x * (1 - f * 1.24) + 0.47 * y * f;
+      const py = -263 - (348 + y) * f + (1517 + y) * f * f;
       if (py < -523 || py > 503) continue;
       place(c, px, py, t * 11 + a, 1, () => {
         rect(c, -9, -14, 18 * abs(cos(t * 5.58 + a)), 27, colour);
@@ -249,17 +250,16 @@ export function sprint(stock, d, low, v) {
   const depth = clip((v.height - 1056) / 360);
   return {
     back,
-    live(c, t, age, n, calm) {
-      const elapsed = age < 0 || calm ? 1 : ease(age / 1.27);
-      const chases = n % 2 === 1;
-      const ahead = chases ? elapsed : 1 - elapsed;
-      const chase = n && !calm ? sin(elapsed * PI) : 0;
-      const wheel = 4.75 * t + 0.411 + TAU * 0.21 * (n - 1 + elapsed);
+    live(c, t, motion, calm) {
+      const { age, count, duration, phase, position: ahead } = motion;
+      const elapsed = age < 0 || calm ? 1 : clip(age / duration);
+      const chase = count && !calm ? sin(ahead * PI) : 0;
+      const wheel = 4.75 * t + 0.411 + TAU * 0.21 * phase;
       const road = wheel * 2.46 * R * 0.936;
+      animate(c, t, elapsed, ahead, ribbons, camera, low);
       show(c);
       flags(c, t);
       fast(c, v.right - v.left, v.left, road);
-      animate(c, t, elapsed, ahead, ribbons, camera, low);
       if (flame) {
         place(c, 429 - 271 * ahead + 45 * cos(0.89 * t), 217 + 32 * depth, 0, 0.659, () =>
           flame(c, wheel * 1.1 + 1.83, 0.14),

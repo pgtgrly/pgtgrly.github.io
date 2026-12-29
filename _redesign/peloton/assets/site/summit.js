@@ -10,7 +10,6 @@ import {
   min,
   max,
   mix,
-  ease,
   abs,
   clip,
   random,
@@ -385,9 +384,7 @@ export function summit(stock, d, low, v) {
   return {
     back,
     floor: ink,
-    live(c, t, age, n, calm) {
-      const f = age < 0 || calm ? 1 : ease(age / 2.409);
-      const high = n % 2 ? f : 1 - f;
+    live(c, t, { position: high }) {
       const step = 0.17 + 0.655 * high;
       race(c, t, high);
       spanLayer(c, -v.x / v.k, -v.y / v.k, 0, 1 / v.k);
