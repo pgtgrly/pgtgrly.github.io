@@ -104,11 +104,14 @@ export function sheets({ D, scene, tall, ledge, boxed, P, topOf, cx, z }) {
           },
         },
       );
-      boxed(z, `.b-post${i + 1}`, X - w / 2 + P(0.85, 0.85), top - P(0.95, 0.42), w - P(1.5, 1.4), {
+      // Start the ink below the pin. On the shorter sheets, bring the
+      // lines a little closer so three full-size lines and the date fit.
+      const inset = P(0.95, 0.8);
+      boxed(z, `.b-post${i + 1}`, X - w / 2 + 0.85, top - inset, w - P(1.5, 1.4), {
         z: zz + 0.006,
         fs: P(26, 35),
-        ...(tall ? { lh: 0.81 } : {}),
-        h: h - P(1.2, 0.6),
+        ...(tall ? { lh: 0.73 } : {}),
+        h: h - inset - P(0.25, 0.1),
         wait: 0.1 + i * 0.1,
       });
       return o;
