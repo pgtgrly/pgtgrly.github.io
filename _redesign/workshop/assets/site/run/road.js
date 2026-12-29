@@ -53,12 +53,14 @@ export function read(i, el, target) {
   let y = top;
   if (target) {
     const view = el.querySelector('.view').getBoundingClientRect();
+    const app = target.closest('.apps');
+    const group = app?.getBoundingClientRect();
+    const link = app?.querySelector('.app[data-on] a')?.getBoundingClientRect();
     const r = target.getBoundingClientRect();
-    const link = target.closest('.apps')?.querySelector('.app[data-on] a')?.getBoundingClientRect();
-    const bottom =
-      link && Math.max(r.bottom, link.bottom) - Math.min(r.top, link.top) < innerHeight - 16
-        ? Math.max(r.bottom, link.bottom)
-        : r.bottom;
+    let bottom = r.bottom;
+    if (group && group.height <= innerHeight - 16) bottom = group.bottom;
+    else if (link && Math.max(r.bottom, link.bottom) - Math.min(r.top, link.top) < innerHeight - 16)
+      bottom = Math.max(r.bottom, link.bottom);
     const extra = bottom - view.top + 8 - innerHeight;
     if (extra > 0) y = Math.min(end, top + el.offsetHeight - view.height + extra);
   }
