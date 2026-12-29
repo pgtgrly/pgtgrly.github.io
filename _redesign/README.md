@@ -29,7 +29,16 @@ Everything is one command, and none of it needs an assistant. From the top of th
 
 `worlds help check` says more about any of them. Leave out the names and it does all worlds.
 
-To check the studio controls in isolation, run `node _redesign/_tools/browser/selector.mjs` from the repo root. It tries every change of words in Chromium, interrupts the change, checks the result and repeats with reduced motion. The scenes have their own checks in `worlds check`.
+For a quick check of the shared controls, run these from the top of the repo with Chromium installed. The first three use tiny test pages. The last command needs a site built by `worlds check` or `worlds check --read`.
+
+| Check | Command |
+|---|---|
+| Studio choices, including interrupted changes and reduced motion | `node _redesign/_tools/browser/selector.mjs` |
+| Blog, Résumé and Studio as the opening row moves away and returns, including keyboard focus | `node _redesign/_tools/browser/menu-test.mjs` |
+| Swipes in both directions, with and without a map blocking the centre | `node _redesign/_tools/browser/swipe-test.mjs` |
+| Phone text shadows in each built world, the blog and a post | `node _redesign/_tools/browser/lettering.mjs` |
+
+Use `worlds check` for the scenes themselves. For timing on a Mac and a phone on the same Wi-Fi, the [Mac launcher](_tools/mac/start.sh) gives the full Terminal command. Its `--time` mode runs both passes and keeps the results on that Mac.
 
 What it needs: Python 3, Ruby and Bundler for all of it. For anything that opens a browser, also [Node](https://nodejs.org) and, once, `cd _redesign/_tools && npm install && npx playwright install chromium`. For cutting typefaces, `pip3 install fonttools brotli`. When something is missing, the command says so and how to get it.
 
