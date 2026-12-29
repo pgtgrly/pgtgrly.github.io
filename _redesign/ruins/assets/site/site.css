@@ -29,6 +29,7 @@ body {
   position: fixed;
   inset: 0;
   width: 100vw;
+  min-height: 100svh;
   height: 100lvh;
   display: block;
   z-index: 0;
@@ -665,5 +666,163 @@ html:not(.lit) .sign {
   }
   html:not(.lit) .stop:not(.hero) {
     padding: 1.75rem 0.8rem;
+  }
+}
+/* The engraved edition keeps its tablets in the flow of the page.
+   The sky can move behind a sign. The inscription moves with the reader. */
+@media screen {
+  html.etched .front .stop {
+    display: grid;
+    box-sizing: border-box;
+    min-height: 100svh;
+    place-items: center end;
+    padding: max(5.5rem, 12svh) 5.2vw 8svh;
+  }
+  html.etched .front .hero {
+    padding: 0;
+  }
+  html.etched .tablet {
+    position: relative;
+    display: block;
+    min-width: 0;
+    width: min(45vw, 38rem);
+    opacity: 1;
+    border-radius: 3px;
+    background: #100c16;
+    box-shadow:
+      0 0 0 3px #2b1719,
+      0 0 0 4px #ecc17b,
+      0 0 0 8px #643426,
+      0 0 0 9px #170e18,
+      0 0.8rem 3rem #1209188a;
+  }
+  html.etched .tablet::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    pointer-events: none;
+    border: 1px dashed #fcc46a88;
+  }
+  html.etched .tablet .sign {
+    pointer-events: auto;
+    font-size: clamp(1rem, 1.46vw, 1.18rem);
+    line-height: 1.4;
+    padding: clamp(1.1rem, 2vw, 2rem) clamp(1rem, 2.6vw, 2.4rem);
+    background:
+      radial-gradient(ellipse at 2% 0%, #47302796, transparent 80%),
+      linear-gradient(142deg, #21151b, #17101a 56%, #161421);
+    border: 1px solid #b58248;
+    box-shadow: inset 0 0 1.7rem #120d17;
+    --aside-size: max(0.94em, 14px);
+    --app-w: 0px;
+    overflow-wrap: anywhere;
+  }
+  html.etched .sign .apps-nav,
+  html.etched .sign .apps-nav button {
+    pointer-events: auto;
+  }
+  html.etched .sign :is(h2, h3) {
+    line-height: 1.16;
+  }
+  html.etched .sign h2 {
+    font-size: 1.68em;
+  }
+  html.etched .sign .big {
+    font-size: 1.16em;
+  }
+  html.etched .sign li span {
+    display: block;
+    font-size: 0.94em;
+  }
+  html.etched .sign li + li {
+    margin-top: 0.6em;
+  }
+  html.etched {
+    scroll-padding-block-start: max(3.8rem, env(safe-area-inset-top));
+  }
+  /* Keep six 44px controls on one line, including a 320px screen. */
+  html.etched .tablet .sign[data-sign='studio'] {
+    padding-inline: clamp(6px, (100% - 268px) / 2, clamp(1rem, 2.6vw, 2.4rem));
+  }
+  html.etched .sign .apps-nav {
+    gap: 0;
+    margin-inline: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  html.etched .sign .apps > .apps-nav > button {
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+  }
+  html.etched .sign li a,
+  html.etched .sign p > :is(a, button),
+  html.etched .sign .apps > .apps-nav > button {
+    min-height: 44px;
+  }
+  html.etched .sign .ways {
+    display: flex;
+    gap: 0 0.8em;
+    flex-wrap: wrap;
+  }
+  html.etched .sign .ways a {
+    margin-right: 0;
+  }
+  html.etched .app h3:has(.chased-gold) {
+    display: flex;
+    align-items: center;
+    gap: 0.44em;
+  }
+  html.etched .app h3 .chased-gold {
+    display: block;
+    flex: 0 0 auto;
+    width: 1.55em;
+    height: 1.55em;
+  }
+  html.etched .hint {
+    font-size: 1rem;
+    top: auto;
+    bottom: 5svh;
+    max-width: min(94vw, 36rem);
+    box-sizing: border-box;
+  }
+  @media (max-aspect-ratio: 1/1), (max-width: 660px) and (max-aspect-ratio: 5/4) {
+    html.etched .front .stop:not(.hero) {
+      justify-items: center;
+      padding: 44svh max(16px, 5.5vw) 6svh;
+    }
+    html.etched .tablet {
+      width: min(100%, 38rem);
+    }
+    html.etched .tablet .sign {
+      line-height: 1.32;
+    }
+    html.etched .tablet .sign h2 {
+      font-size: 1.46em;
+    }
+    html.etched .sign > * + *,
+    html.etched .sign .big + p {
+      margin-top: 0.38em;
+    }
+    html.etched .sign p > :is(a, button) {
+      margin-right: 0.38em;
+    }
+    html.etched .sign li + li {
+      margin-top: 0.42em;
+    }
+  }
+  @media (max-height: 30rem) and (min-aspect-ratio: 5/4) {
+    html.etched .front .stop:not(.hero) {
+      padding: 4.5rem 3.2vw 2.5rem;
+    }
+    html.etched .tablet {
+      width: 50vw;
+    }
+    html.etched .hint {
+      bottom: 1.5svh;
+      font-size: 0.94rem;
+      padding-block: 0.33rem;
+    }
   }
 }

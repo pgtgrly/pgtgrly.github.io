@@ -154,7 +154,11 @@ let current = [];
 let lastRead = 0;
 function fitSigns(w, reading) {
   tall = w.W / w.H < 0.9;
-  w.viewHeight = Math.min(w.H, innerHeight);
+  // On Android the tools can slide back over the bottom of a canvas
+  // without resizing it. Reserve their room once, including a visit
+  // restored while the address bar is hidden.
+  const small = parseFloat(getComputedStyle(w.canvas).minHeight);
+  w.viewHeight = Math.min(w.H, small || innerHeight);
   const compact = tall || w.W < 1060 || w.H < 628;
   document.documentElement.classList.toggle('cut-stone', compact);
   // Choose between the two original splines. Both were sampled when the
