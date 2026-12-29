@@ -307,6 +307,10 @@ addEventListener('resize', () => {
     h = canvas.clientHeight || innerHeight;
   if (!w || !h || (w === vw && Math.abs(h - vh) < 2)) return;
   clearTimeout(S.rz);
+  // On a phone, keep the visible selector before its old caption leaves
+  // the window. A continuous desktop resize still waits until it stops.
+  if (band == null && w !== vw && w < h !== vw < vh && matchMedia('(pointer: coarse)').matches)
+    return startOver();
   S.rz = setTimeout(() => (band == null || w !== vw ? startOver() : 0), 350);
 });
 const restore = band == null ? bookmark() : null;
@@ -317,12 +321,15 @@ const resume = (i) => {
   S.u = clamp(i, 0, LAST);
   scrollTo({ top: step * S.u, behavior: 'instant' });
 };
+let reading = false;
 restore?.((_, stop, control) => {
+  reading = !!control;
   resume(+stop.dataset.stop);
   const box = control?.closest('.copy');
   if (box) box.scrollTop = box.scrollHeight;
 });
 restart?.((i) => {
+  if (reading) return;
   resume(Math.round(i));
   const studio = $('.studio .copy');
   if (S.u === 2 && root.hasAttribute('data-other-app')) studio.scrollTop = studio.scrollHeight;
