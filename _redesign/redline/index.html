@@ -15,7 +15,7 @@ layout: null
 {% include exits.html %}
 <header class="stop" data-stop="name"><div class="view">
   <h1>{{ t.name }}</h1>
-  <div class="words bio"><p>{{ t.bio }}</p><nav class="destinations" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav></div>
+  <div class="words bio"><p>{{ t.bio }}</p><nav class="destinations" aria-label="Site">{% include site-links.html %}</nav></div>
 </div></header>
 <main id="more">
   <section class="stop" data-stop="job" aria-labelledby="h-j"><div class="view">

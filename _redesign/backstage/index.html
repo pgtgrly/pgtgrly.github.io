@@ -15,7 +15,7 @@ layout: null
 <div class="set" aria-hidden="true"><canvas></canvas></div>
 <header class="face hero" data-act="hero">
   <div class="card page">
-    <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+    <nav class="top" aria-label="Site">{% include site-links.html %}</nav>
     <div class="say"><p class="bio">{{ t.bio }}</p></div>
     <h1 class="name">{% assign w = t.name | split: " " %}{% for x in w %}<span>{{ x }}</span>{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}</h1>
   </div>

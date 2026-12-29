@@ -13,7 +13,7 @@ layout: null
 {% include exits.html %}
 <div class="table"><canvas data-gl="flat keep" class="world" aria-hidden="true"></canvas>
 <div class="map">
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <header class="first">
   <h1>{{ t.name }}</h1>
   <div class="note hello" data-at="hello"><p class="big">{{ t.bio }}</p>

@@ -13,7 +13,7 @@ layout: null
 <a class="skip" href="#work">Skip to the work</a>
 {% include exits.html %}
 <canvas data-gl="smooth" class="realm" data-realm="tour" aria-hidden="true"></canvas>
-<nav class="top" data-cloud aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<nav class="top" data-cloud aria-label="Site">{% include site-links.html %}<button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop hero" data-stop="city">
   <h1 class="name">{{ t.name }}</h1>
   <div class="copy left" data-cloud><p class="signature" aria-hidden="true">{{ t.name }}</p><p class="lede">{{ t.bio }}</p></div>

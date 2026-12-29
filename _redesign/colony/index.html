@@ -13,7 +13,7 @@ layout: null
 <a class="skip" href="#work">Skip to the work</a>
 {% include exits.html %}
 <canvas class="world" data-colony="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
   <div class="hint"><p class="lede">{{ t.bio }}</p><p class="aside">Tap a letter to scatter the leafcutters.</p></div>

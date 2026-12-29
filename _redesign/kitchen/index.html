@@ -12,7 +12,7 @@ layout: null
 <a class="skip" href="#words">Skip to the words</a>
 {% include exits.html %}
 <div class="table" aria-hidden="true"><canvas data-gl="flat" class="world"></canvas></div>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <header class="part hob" id="front">
   <div class="spot pan" aria-hidden="true"></div><div class="spot berries" aria-hidden="true"></div><div class="spot knob" aria-hidden="true"></div>
   <div class="copy"><h1>Pranav Garg</h1>

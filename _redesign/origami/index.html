@@ -13,7 +13,7 @@ layout: null
 {% include exits.html %}
 <canvas class="table" aria-hidden="true"></canvas>
 <header class="act at-name" id="top" data-stop="name"><div class="still">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button type="button" data-sound aria-pressed="false" hidden>Sound on</button></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html %}<button type="button" data-sound aria-pressed="false" hidden>Sound on</button></nav>
   <div class="flat">{% include sheet.svg %}</div>
   <div class="say">
     <h1>{{ t.name }}</h1>

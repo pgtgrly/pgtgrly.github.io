@@ -15,7 +15,7 @@ layout: null
 <canvas class="tube" data-tube="all" aria-hidden="true"></canvas>
 <main id="screen" tabindex="-1">
   <section class="ch c-name" aria-label="{{ t.name }}"><div class="glass">
-    <nav class="nav" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+    <nav class="nav" aria-label="Site">{% include site-links.html %}</nav>
     <h1 class="vh">{{ t.name }}</h1>{% include sweep.html %}
     <div class="low"><p class="lede">{{ t.bio }}</p><p class="live aside">Tap a letter to hear its signal. Tap Channel for the next picture.</p></div>
   </div></section>

@@ -14,7 +14,7 @@ layout: null
 {% include exits.html %}
 <canvas class="pane" data-pane="page" data-gl="flat" aria-hidden="true"></canvas>
 <header class="part" data-part="0"><div class="glass">
-  <nav class="top" data-text aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+  <nav class="top" data-text aria-label="Site">{% include site-links.html %}</nav>
   <h1 class="write name" data-write="{{ t.name | upcase | replace: ' ', '|' }}">{{ t.name }}</h1>
   <div class="note" data-text><p class="big">{{ t.bio }}</p><p class="tools aside">Tap to fog the glass. Scroll through the night. <button type="button" data-breathe>Breathe on it</button> <button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
 </div></header>

@@ -13,7 +13,7 @@ layout: null
 <a class="skip" href="#talks">Skip to the words</a>
 {% include exits.html %}
 <canvas class="room" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <div class="hands" role="group" aria-label="The room"><button type="button" data-lights aria-pressed="false">Lights on</button><button type="button" data-blink>Blink</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <header class="part hero"><div class="plot">
   <h1 class="torn" data-tear="{{ t.name | upcase | replace: " ", "|" }}">{{ t.name }}</h1>

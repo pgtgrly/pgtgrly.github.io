@@ -13,7 +13,7 @@ layout: null
 {% include exits.html %}
 <div class="rail" aria-hidden="true"><canvas class="set"></canvas></div>
 <header class="wall pink" data-cast="leopard">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ s.url }}">Studio</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html %}<button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
   {% include rosettes.html %}
   <h1>{{ t.name }}</h1>
   <p class="bio">{{ t.bio }}</p>

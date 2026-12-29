@@ -13,7 +13,7 @@ layout: null
 <a class="skip" href="#below">Skip to the words</a>
 {% include exits.html %}
 <canvas class="grains" data-grains="front" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button data-sound type="button" aria-pressed="false" hidden>Sound on</button></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}<button data-sound type="button" aria-pressed="false" hidden>Sound on</button></nav>
 {%- assign who = t.name | upcase | split: " " -%}
 <header class="room first">
   <div class="cave">
