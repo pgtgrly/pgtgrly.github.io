@@ -1,0 +1,94 @@
+---
+layout: null
+sitemap: false
+look: {"name": "caldera", "first_ink": "#ffddb3", "title": "Caldera", "says": "An island after dark. Split open the black rock, cast hot glass and stir the sea at sunrise.", "theme_color": "#180f15", "name_first": true, "og_alt": "An erupting volcano over a black island. Pranav Garg appears in broken basalt with molten seams.", "pair": 125, "type": ["anton-400.woff2", "chivo.woff2"], "apps": "melt", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/caldera/scene.js">
+<link rel="modulepreload" href="/remix/worlds/caldera/storm.js">
+<link rel="modulepreload" href="/remix/worlds/caldera/island.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/caldera/foundry.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/caldera/glass.js">
+<link rel="modulepreload" href="/remix/worlds/caldera/geode.js">
+<link rel="modulepreload" href="/remix/worlds/caldera/rollers.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/worlds/caldera/basalt.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#island">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop summit" data-stop="cover">
+  <div class="menu">
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
+    {% include remix/exits.html %}
+  </div>
+  <div class="still">{% include remix/worlds/caldera/inner-top.html %}</div>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="beach">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to wake the volcano.</button></p>
+  </div>
+</header>
+<main id="island">
+  <section class="stop east" data-stop="talks" aria-labelledby="h-talks">
+    <div class="vista" data-view></div>
+    <div class="wall">
+      <p class="aside live"><button type="button" data-tap>Tap the ash cloud for lightning.</button></p>
+      <h2 id="h-talks">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="layers">{% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}</ul>
+    </div>
+  </section>
+  <section class="stop west" data-stop="studio" aria-labelledby="h-studio">
+    <div class="vista" data-view></div>
+    <div class="wall">
+      <p class="aside live"><button type="button" data-tap>Tap to pour molten glass.</button></p>
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{% include remix/worlds/caldera/contact.html %}{{ game_line }}</p>
+        <a class="go" href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+      <p>{{ cast_line }}</p>
+      <a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+    </div>
+  </section>
+  <section class="stop east" data-stop="writing" aria-labelledby="h-writing">
+    <div class="vista" data-view></div>
+    <div class="wall">
+      <p class="aside live"><button type="button" data-tap>Tap to split a geode.</button></p>
+      <div class="vein"><h2 id="h-writing">Writing</h2><a class="go" href="/remix/blog/">{{ t.say.posts }}</a></div>
+      <ol class="layers">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}</ol>
+    </div>
+  </section>
+</main>
+<footer class="stop west" data-stop="end">
+  <div class="vista" data-view></div>
+  <div class="wall">
+    <h2>Find me</h2>
+    <ul class="tide">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/remix/blog/">{{ t.say.blog }}</a></li></ul>
+    <p class="tide">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the summit</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap to send a wave ashore.</button></p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/caldera/scene.js"></script>
+</body>
+</html>

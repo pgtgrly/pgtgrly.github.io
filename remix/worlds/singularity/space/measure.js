@@ -7,26 +7,35 @@ const INF=1e9;
 
 export function measured(x,W,H,deep){
 const mask=x.getImageData(0,0,W,H).data;
-const a=distances(mask,W,H,true);
-const b=distances(mask,W,H,false);
+
+
 const out=new Float32Array(W*H);
-for(let y=0;y<H;y++)
-for(let i=0;i<W;i++){
-const n=y*W+i;
-out[(H-1-y)*W+i]=clamp(((b[n]-a[n])/deep)*0.5+0.5);
+const ink=new Int32Array(W);
+const bare=new Int32Array(W);
+
+for(const up of[true,false]){
+ink.fill(-1);
+bare.fill(-1);
+for(let y=0;y<H;y++){
+const row=(up?y:H-1-y)*W;
+const from=(H-1)*W-row;
+for(let x=0;x<W;x++){
+const n=row+x;
+const inside=up?mask[(from+x)*4]>127:out[n]>0;
+const at=(inside?bare:ink)[x];
+const dist=at<0?INF:(y-at)**2;
+if(up||dist<Math.abs(out[n]))out[n]=inside?dist:-dist;
+(inside?ink:bare)[x]=y;
 }
-return out;
+}
 }
 
 
-function distances(mask,W,H,inked){
-const long=Math.max(W,H);
-const g=new Float32Array(W*H);
-const f=new Float32Array(long);
-const d=new Float32Array(long);
-const v=new Int32Array(long);
-const z=new Float32Array(long+1);
-for(let i=0;i<W*H;i++)g[i]=mask[i*4]>127===inked?0:INF;
+
+const f=new Float32Array(W);
+const d=new Float32Array(W);
+const v=new Int32Array(W);
+const z=new Float32Array(W+1);
 const line=(n)=>{
 let k=0;
 v[0]=0;
@@ -50,15 +59,15 @@ const r=q-v[k];
 d[q]=r*r+f[v[k]];
 }
 };
-for(let x=0;x<W;x++){
-for(let y=0;y<H;y++)f[y]=g[y*W+x];
-line(H);
-for(let y=0;y<H;y++)g[y*W+x]=d[y];
-}
-for(let y=0;y<H;y++){
-for(let x=0;x<W;x++)f[x]=g[y*W+x];
+for(let row=0;row<out.length;row+=W){
+for(let side=1;side>=-1;side-=2){
+for(let x=0;x<W;x++)f[x]=Math.max(0,side*out[row+x]);
 line(W);
-for(let x=0;x<W;x++)g[y*W+x]=Math.sqrt(d[x]);
+for(let x=0;x<W;x++){
+if(f[x])out[row+x]=side*Math.sqrt(d[x]);
 }
-return g;
+}
+for(let x=0;x<W;x++)out[row+x]=clamp((out[row+x]/deep)*0.5+0.5);
+}
+return out;
 }

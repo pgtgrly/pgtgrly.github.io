@@ -35,7 +35,8 @@ vec3 film(vec3 x) {
 }
 void main() {
   vec2 c = (uv - .5), ca = c * dot(c, c) * .004;
-  vec3 m = vec3(texture(t, uv - ca).r, texture(t, uv).g, texture(t, uv + ca).b);
+  vec4 base = texture(t, uv);
+  vec3 m = vec3(texture(t, uv - ca).r, base.g, texture(t, uv + ca).b);
   vec3 near = texture(t, uv + px * vec2(.8, .3)).rgb + texture(t, uv - px * vec2(.8, .3)).rgb + texture(t, uv + px * vec2(-.3, .8)).rgb + texture(t, uv + px * vec2(.3, -.8)).rgb;
   m = max(m + (m - near * .25) * .22, 0.);
   vec3 g = texture(b, uv).rgb;
@@ -43,6 +44,10 @@ void main() {
   m *= 1. - .30 * dot(c * vec2(uAsp, 1.), c * vec2(uAsp, 1.)) / (.25 * (1. + uAsp * uAsp));
   m = film(m * .78);
   m = pow(m, vec3(1. / 2.2));
+  // Limit even the hottest white after the film curve. On the other
+  // side of the hole this becomes a pale place for dark writing.
+  float peak = max(.36, max(max(m.r, m.g), m.b));
+  m *= mix(.28 / peak, 1., smoothstep(.22, .49, base.a));
   if (uNeg > 0.) {
     float l = dot(m, vec3(.3, .59, .11));
     vec3 ng = vec3(1.) - l * vec3(.93, .97, 1.) ;

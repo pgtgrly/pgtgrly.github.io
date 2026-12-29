@@ -1,0 +1,113 @@
+---
+layout: null
+sitemap: false
+look: {"name": "nesting", "first_ink": "#661c26", "title": "Nesting", "says": "Open one painted wooden doll and meet the smaller family inside her.", "theme_color": "#f5c996", "name_first": true, "og_alt": "Pranav Garg painted between gilded flowers on a scarlet wooden nesting doll.", "pair": 135, "type": ["yeseva-one-400.woff2", "pt-sans-400.woff2"], "apps": "pop", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/nesting/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/shelf.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/petals.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/stems.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/home.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/turning.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/portraits.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/companions.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/workshop.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/duet.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/stagecraft.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/folio.js">
+<link rel="modulepreload" href="/remix/worlds/nesting/winter.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#family">Skip to the work</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop landing" data-stop="home">
+  <div class="menu">
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
+    {% include remix/exits.html %}
+  </div>
+  <div class="print">{% include remix/worlds/nesting/inner-top.html %}</div>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="lip">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to open the doll.</button></p>
+  </div>
+</header>
+<main id="family">
+  <section class="stop shelf" data-stop="studio" aria-labelledby="family-title">
+    <div class="view" data-view></div>
+    <div class="page">
+      <p class="aside live"><button type="button" data-tap>Tap to rock the toys.</button></p>
+      <h2 id="family-title">{{ t.studio.name }}</h2>
+      {% if game %}{% include remix/apps-start.html %}
+        {% for game in apps %}{% include remix/app.html %}
+        <div class="app">
+          {% include remix/worlds/nesting/apron.html %}
+          <h3>{{ game.name }}</h3>
+          <p>{{ game_line }}</p>
+          <a class="go" href="{{ game.link }}">{{ game.when }}</a>
+        </div>
+        {% endfor %}
+      {% include remix/apps-end.html %}{% endif %}
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+      <p>{{ cast_line }}</p>
+      <a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+    </div>
+  </section>
+  <section class="stop shelf verso" data-stop="duet" aria-labelledby="duet-title">
+    <div class="view" data-view></div>
+    <div class="page">
+      <p class="aside live"><button type="button" data-tap>Tap to play a duet.</button></p>
+      <h2 id="duet-title">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="listings">
+        {% for k in talks %}
+        <li><a href="{{ k.link }}"><span>{{ k.short }}</span><small>{{ k.event }}, {{ k.place }}</small></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop shelf" data-stop="folio" aria-labelledby="folio-title">
+    <div class="view" data-view></div>
+    <div class="page">
+      <p class="aside live"><button type="button" data-tap>Tap to draw a flower.</button></p>
+      <div class="line"><h2 id="folio-title">Writing</h2><a href="/remix/blog/" class="go">{{ t.say.posts }}</a></div>
+      <ol class="listings">
+        {% for q in remix_posts limit: 5 %}
+        <li><a href="{{ q.url }}"><span>{{ q.title }}</span><small>{{ q.date | date: "%B %Y" }}</small></a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="stop shelf verso" data-stop="winter">
+  <div class="view" data-view></div>
+  <div class="page">
+    <h2>Find me</h2>
+    <ul class="find">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+    </ul>
+    <p class="find">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the dolls</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap to light the cottage.</button></p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/nesting/scene.js"></script>
+</body>
+</html>

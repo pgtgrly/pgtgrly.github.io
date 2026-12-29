@@ -35,7 +35,7 @@ const card=(this.card=open(canvas,keep));
 this.stand=new Stand(band);
 this.programs=[SCENE,NOISE,SKY].map((code)=>card.make(code));
 this.film=new Film(card);
-this.letters=new Letters(card);
+this.letters=new Letters(card,band);
 if(band)return;
 this.crew=new Crew(card,keep||still);
 this.show=new Show(card,say,still);
@@ -125,6 +125,7 @@ return true;
 #room(page){
 const{stand,letters,show,canvas}=this;
 const{tall}=stand;
+letters.below(page.headroom/canvas.clientHeight);
 const low=clamp(page.studioTop,-0.3,0.44);
 if(tall?this.low!==low:letters.above(clamp(page.studioTop+0.09,-0.4,0.7)))letters.forget();
 this.low=low;
@@ -134,7 +135,7 @@ if(this.moon){
 this.moon.dip=dip;
 this.moon.measure(stand,canvas.clientWidth,canvas.clientHeight);
 }
-show.layout(stand,low);
+show.layout(stand,low,canvas.clientHeight);
 }
 move(dt,u){
 this.t+=dt;

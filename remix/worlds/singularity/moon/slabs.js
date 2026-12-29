@@ -8,6 +8,7 @@ import{plank}from'./rocks.js';
 
 
 const WIDE=[0.35,0.315,0.315,0.315,0.315,0.3,0.12];
+const SHORT=[0.32,0.406,0.406,0.406,0.406,0.406,0.27];
 const TALL=[0.6,0.84,0.84,0.84,0.84,0.84,0.42];
 const LEAVE=[0,0.06,0.16,0.3,0.42,0.54,0.66];
 const corners=[
@@ -77,6 +78,13 @@ el.style.transform=`matrix3d(${m.map((v)=>v.toFixed(7)).join()})`;
 export class Slabs{
 #sizes=[];
 #boxes=[];
+#resting=new Map();
+#travel=[];
+#rim=0;
+#short=false;
+#inset=0;
+travel=0;
+lift=0;
 constructor(items){
 this.items=items;
 }
@@ -85,29 +93,59 @@ measure(tall,sign,w,h){
 this.tall=tall;
 this.h=h;
 this.w=w;
-this.#sizes=(tall?TALL:WIDE).map((wide,i)=>{
+this.#short=!tall&&(w<1000||h<660);
+
+
+this.#inset=tall||this.#short?58:0;
+
+
+this.#rim=tall||this.#short?clamp(36/h,0.05,0.115):0.078;
+const widths=tall?TALL:this.#short?SHORT:WIDE;
+this.items.forEach((el,i)=>{
+el.style.width=`${widths[i+1]*w}px`;
+});
+this.#sizes=widths.map((wide,i)=>{
 const px=wide*w;
 const half=px/h;
 if(!i)
 return{w:half,h:(half*sign.cap)/sign.used,sheet:[WIDTH/sign.used,HEIGHT/sign.cap]};
 const el=this.items[i-1];
 if(!el)return null;
-el.style.width=`${px}px`;
-return{w:half,h:el.offsetHeight/h,px,high:el.offsetHeight};
+const high=el.offsetHeight;
+return{w:half,h:high/h,px,high};
 });
+this.travel=0;
+this.#resting=this.#rest(w/h);
+}
+
+
+read(item){
+const i=this.items.indexOf(item)+1;
+const pose=this.#resting.get(i);
+if(!pose)return 0;
+const center=((1-pose[1])*this.h)/2;
+return clamp(center-(innerHeight-82+this.#inset)/2,0,this.#travel[i]);
 }
 
 
 #rest(asp){
 const{tall}=this;
 const size=this.#sizes;
-const foot=-1+152/this.h;
-const high=(i)=>(size[i]?.h||0)+(tall?0.046:i?0.078:0.08);
+const foot=1-(2*(Math.min(this.h,innerHeight)-82))/this.h;
+const ceiling=1-(2*this.#inset)/this.h;
+const high=(i)=>size[i].h+this.#rim;
 const stack=(list,top,low)=>{
 const used=list.reduce((a,i)=>a+2*high(i),0);
-const gap=clamp((top-low-used)/Math.max(1,list.length-1),-0.02,tall?0.06:0.09);
+const spaces=Math.max(0,list.length-1);
+const margin=tall||this.#short?clamp(32/this.h,0.032,0.072):0.036;
+const gap=clamp((top-low-used)/Math.max(1,spaces),margin,tall?0.075:0.09);
+
+
+const travel=Math.max(0,Math.ceil(((used+spaces*gap-(top-low))*this.h)/2));
+this.travel=Math.max(this.travel,travel);
 let y=top;
 return list.map((i)=>{
+this.#travel[i]=travel;
 const middle=y-high(i);
 y=middle-high(i)-gap;
 return middle;
@@ -116,7 +154,7 @@ return middle;
 const there=(list)=>list.filter((i)=>size[i]);
 if(tall){
 const order=there([0,1,2,3,4,5,6]);
-const y=stack(order,0.92,foot);
+const y=stack(order,Math.min(0.93,ceiling),foot);
 const how=[
 [1,0,8,1.5],
 [1,6,13,-1.2],
@@ -127,6 +165,19 @@ const how=[
 [0.9,4,10,2],
 ];
 return new Map(order.map((i,k)=>[i,[i===0?-0.02:i===6?-0.18:0,y[k],...how[i]]]));
+}
+if(this.#short){
+const rows=new Map();
+const order=there([0,1,2,3,4,5,6]);
+const half=Math.ceil(order.length/2);
+for(const side of[-1,1]){
+const column=side<0?order.slice(0,half):order.slice(half);
+const y=stack(column,Math.min(0.91,ceiling),foot);
+column.forEach((i,k)=>{
+rows.set(i,[side*0.48*asp,y[k],1+k*0.04,-side*5,8,i%2?1.2:-1.2]);
+});
+}
+return rows;
 }
 const a=asp/1.6;
 const from=(i)=>(size[i]?.w||0)*(1+0.16*asp)+0.07-asp;
@@ -148,17 +199,18 @@ const rows=[...left.map((i,k)=>[i,L[k]]),...right.map((i,k)=>[i,R[k]])];
 return new Map(rows.map(([i,y])=>[i,[how[i][0],y,...how[i].slice(1)]]));
 }
 
-put(table,g,C,asp){
+put(table,g,C){
 this.#boxes=[];
 const out=Math.max(0,g.u-3.02)/0.6;
 if(g.u<=2.2||out>=1||!this.#sizes.length)return;
-for(const[i,rest]of this.#rest(asp))this.#one(table,g,C,i,rest,out);
+for(const[i,rest]of this.#resting)this.#one(table,g,C,i,rest,out);
 }
 #one(table,g,C,i,[sx,sy,far,ty,tx,rz],out){
 const{u,t,tall}=g;
 const come=smooth(2.3+i*0.035,2.86+i*0.02,u);
 if(come<=0)return;
 const size=this.#sizes[i];
+sy+=(2*Math.min(this.lift,this.#travel[i]))/this.h;
 const hold=[(sx*far)/C.foc,(sy*far)/C.foc,-far];
 const start=[Math.sin(i*2.1)*0.3,0.35-i*0.04,-0.25+Math.cos(i*1.7)*0.25];
 let p=add(mul(back(g.view,g.world(start)),1-come),hold,come);
@@ -183,7 +235,7 @@ const w=(size.w*far)/C.foc;
 const h=(size.h*far)/C.foc;
 const thick=(0.046+0.014*(i%3))*(tall?0.7:1);
 const a=w+(((i?0.058:0.07)*far)/C.foc)*1.4;
-const b=h+((tall?0.05:i?0.078:0.08)*far)/C.foc;
+const b=h+(this.#rim*far)/C.foc;
 table.put({
 at,
 far:Math.hypot(a,b,thick)*1.02,

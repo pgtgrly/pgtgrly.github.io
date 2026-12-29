@@ -36,15 +36,20 @@ void hold(vec4 c, inout vec3 L, inout float T) {
   T *= 1. - c.a;
 }
 void main() {
+  // Keep this mask with the HDR picture in the spare alpha channel.
+  // The final pass can then control glare after the whole sky blooms.
+  s0 = (gl_FragCoord.xy - .5 * uRes) / (.5 * uRes.y);
+  dark = quiet();
   vec4 moon = uMoonOn > .5 ? texelFetch(uMoon, ivec2(gl_FragCoord.xy), 0) : vec4(0.);
   if (moon.a > .996) {
-    o = vec4(moon.rgb, 1.);
+    o = vec4(moon.rgb, dark);
     return;
   }
   aim();
-  dark = quiet();
   vec3 behind = hole > 0. ? far_sky() : vec3(0.);
-  if (hole > .5) behind = words(behind);
+  // The secondary image around the rim can cross the first sentence
+  // on a short screen. Fade the ice where the reader's copy stands.
+  if (hole > .5 && dark > .22) behind = mix(behind, words(behind), smoothstep(.22, .52, dark));
 
   // from the eye outwards: T is the light that still gets through, L what has been gathered
   float tilt = length(vec2(uE.y, n.y)), first = mod(atan(-uE.y, n.y), PI), T = 1.;
@@ -61,7 +66,7 @@ void main() {
   }
   vec3 col = behind * hole * T + L * mix(1., dark, .85) + jets(tilt) * dark;
   if (uInside > 0.) col += sparks();
-  o = vec4(min(max(col, 0.), vec3(60.)) * (1. - moon.a) + moon.rgb, 1.);
+  o = vec4(min(max(col, 0.), vec3(60.)) * (1. - moon.a) + moon.rgb, dark);
 }`;
 
 export const SCENE=RAY+ICE+GAS+FLY+SPARKS+MAIN;

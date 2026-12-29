@@ -26,11 +26,16 @@ slabs=all('.slabs li');
 #inside=one('.inside .copy');
 #first=one('header .copy');
 #clear=true;
+#sill=one('.sill');
 #notes=all('.sill [data-at]');
 #rate=one('.sill [data-rate]');
 #tops=[];
 #extra=[];
 #rise=0;
+#menu=one('.top');
+#exits=one('.exits');
+#writing=this.acts.indexOf(one('.act.writing'));
+#ice;
 constructor(canvas,still){
 this.canvas=canvas;
 this.still=still;
@@ -41,14 +46,25 @@ rest(){
 
 const foot=this.#foot;
 const heights=this.#copies.map((el)=>el.offsetHeight);
-const available=this.acts.at(-1)?.clientHeight||innerHeight;
+
+const available=parseFloat(getComputedStyle(this.acts.at(-1)).minHeight)||innerHeight;
+
+
+this.headroom=
+Math.max(
+this.#menu.offsetTop+this.#menu.offsetHeight,
+this.#exits?this.#exits.offsetTop+this.#exits.offsetHeight-10:0,
+)+24;
 
 
 this.#rise=innerWidth<available?Math.round(available*0.34):0;
 this.#studio?.style.setProperty('--sky',`${this.#rise}px`);
 this.#extra=this.#copies.map((el,i)=>{
 const clear=el===this.#studio?this.#rise:0;
-const extra=el.closest('.studio,.talks,.writing')
+const extra=
+i===this.#writing&&this.#ice
+?this.#ice.travel
+:el.closest('.studio,.talks,.writing')
 ?Math.max(0,heights[i]+foot+clear-available)
 :0;
 el.style.setProperty('--h',`${heights[i]}px`);
@@ -56,7 +72,14 @@ el.parentElement.style.setProperty('--extra',`${extra}px`);
 return extra;
 });
 }
-measure(){
+measure(ice){
+
+
+this.#ice=ice;
+if(ice&&ice.travel!==this.#extra[this.#writing]){
+this.#extra[this.#writing]=ice.travel;
+this.acts[this.#writing].style.setProperty('--extra',`${ice.travel}px`);
+}
 this.#tops=this.acts.map((el)=>el.getBoundingClientRect().top+scrollY);
 }
 top(i){
@@ -64,7 +87,12 @@ return this.#tops[i]+(i?2:0);
 }
 read(i,target){
 let advance=0;
-if(target&&this.#extra[i]){
+if(target&&i===this.acts.length-1){
+const end=this.acts[i].getBoundingClientRect();
+advance=Math.max(0,target.getBoundingClientRect().bottom-end.top-innerHeight+66);
+}else if(target&&i===this.#writing&&this.#ice){
+advance=this.#ice.read(target.closest('li'));
+}else if(target&&this.#extra[i]){
 const r=target.getBoundingClientRect();
 advance=clamp(
 r.bottom-
@@ -112,6 +140,9 @@ scrollTo({top:this.#tops[i]+(v-i)*this.acts[i].offsetHeight*0.3,behavior:'instan
 }
 
 quiet(u){
+if(this.#ice){
+this.#ice.lift=clamp(scrollY-this.#tops[this.#writing],0,this.#ice.travel);
+}
 const out=new Float32Array(8);
 const s=2/innerHeight;
 const put=(at,el,room)=>{
@@ -122,7 +153,17 @@ out.set([middle[0]*s,middle[1]*s,(b.width/2)*s,room??(b.height/2)*s],at);
 };
 const words=this.acts[Math.round(clamp(u,0,this.acts.length-1))]?.querySelector('.copy:not(.free)');
 put(0,words);
-this.#clear=!words||words.getBoundingClientRect().bottom<innerHeight-this.#foot+4;
+const r=words?.getBoundingClientRect();
+this.#clear=r
+?r.bottom<innerHeight-this.#foot+4
+:!this.#ice||this.#ice.lift>=this.#ice.travel;
+
+
+
+this.#sill?.classList.toggle(
+'above',
+words===this.#studio&&r?.top>=60&&r.bottom>innerHeight-64&&innerWidth<innerHeight,
+);
 put(
 4,
 this.#notes.find((el)=>el.classList.contains('here')),

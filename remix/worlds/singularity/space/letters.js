@@ -8,10 +8,12 @@ import{ANGLES,angleAt,paths}from'./light.js';
 import{AT}from'./gl.js';
 import{measured}from'./measure.js';
 
-export const WIDTH=1536;
-export const HEIGHT=384;
-export const LAYER={talks:2,writing:3,tiles:8};
-const LAYERS=9;
+export const WIDTH=document.documentElement.hasAttribute('data-low-power')?1024:1536;
+export const HEIGHT=WIDTH/4;
+
+
+export const LAYER={talks:2,writing:3,tiles:4,hello:5};
+const LAYERS=6;
 const TURNS=256;
 export const CELLS=8;
 
@@ -26,24 +28,48 @@ const name=facts.name.toUpperCase();
 const WORDS={
 0:{w:[name],t:name.split(' '),at:[0,0.6,0.93],tall:[0,0.54,0.9]},
 1:{w:studio,at:[-0.54,0.56,0.33],tall:null,low:0.2},
-6:{w:['HELLO'],at:[-0.44,0.54,0.38],tall:[0,0.72,0.82]},
+6:{layer:LAYER.hello,w:['HELLO'],at:[-0.44,0.54,0.38],tall:[0,0.59,0.82]},
 };
 
 export class Letters{
 #made={};
+#ceiling=0.77;
 #pad=document.createElement('canvas');
-constructor(card){
+#ink=[];
+#drying=false;
+constructor(card,band){
 this.card=card;
 const{gl}=card;
-this.crooked=card.table(AT.crooked,TURNS,LAYERS);
+
+
+const depth=band?1:LAYERS;
+this.crooked=card.table(AT.crooked,band?1:TURNS,depth);
 this.sheet=card.bind(AT.words,gl.createTexture(),gl.TEXTURE_2D_ARRAY);
-gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.R16F,WIDTH,HEIGHT,LAYERS,0,gl.RED,gl.FLOAT,null);
+gl.texImage3D(
+gl.TEXTURE_2D_ARRAY,
+0,
+gl.R16F,
+band?1:WIDTH,
+band?1:HEIGHT,
+depth,
+0,
+gl.RED,
+gl.FLOAT,
+null,
+);
 card.finish(gl.TEXTURE_2D_ARRAY,'LINEAR');
 }
 #blank(){
 const x=this.#pad.getContext('2d',{willReadFrequently:true});
+if(!this.#drying){
 this.#pad.width=WIDTH;
 this.#pad.height=HEIGHT;
+this.#drying=true;
+queueMicrotask(()=>{
+this.#pad.width=this.#pad.height=1;
+this.#drying=false;
+});
+}
 x.fillStyle='#000';
 x.fillRect(0,0,WIDTH,HEIGHT);
 x.strokeStyle='#fff';
@@ -59,6 +85,10 @@ gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,layer,WIDTH,HEIGHT,1,gl.RED,gl.FLOAT,
 }
 
 draw(layer,lines){
+
+
+const key=lines.join('\n');
+if(this.#ink[layer]?.key===key)return this.#ink[layer];
 const n=lines.length;
 const rows=n+(n-1)*0.22;
 const words=lines.map((s)=>write(s,{height:1,gap:0.42}));
@@ -69,7 +99,8 @@ words.forEach((word,i)=>
 ink(x,word,WIDTH/2,HEIGHT/2+(i-(n-1)/2)*h*1.22,h*0.68,h*0.97,h*0.19),
 );
 this.#keep(layer,x,h*0.22);
-return{used:wide*h,cap:rows*h};
+this.#ink[layer]={key,used:wide*h,cap:rows*h};
+return this.#ink[layer];
 }
 
 drawTiles(){
@@ -84,6 +115,12 @@ this.#keep(LAYER.tiles,x,cell*0.1);
 }
 forget(){
 this.#made={};
+}
+below(fraction){
+const ceiling=clamp(1-fraction*2,0.26,0.77);
+if(Math.abs(ceiling-this.#ceiling)<0.002)return;
+this.#ceiling=ceiling;
+delete this.#made[0];
 }
 
 above(low){
@@ -107,7 +144,8 @@ return list;
 const{gl,flat}=this.card;
 const{tall,asp}=stand;
 const word=WORDS[i];
-const box=this.draw(i,(tall&&word.t)||word.w);
+const layer=word.layer??i;
+const box=this.draw(layer,(tall&&word.t)||word.w);
 const C=stand.at(i);
 const L=paths(C.r,C.hover);
 const arrives=[];
@@ -122,18 +160,22 @@ const[b,to]=arrives[k+1];
 row[j]=mix(from,to,clamp((turn-a)/(b-a||1)));
 }
 this.card.bind(AT.crooked,this.crooked);
-gl.texSubImage2D(flat,0,0,i,TURNS,1,gl.RED,gl.FLOAT,row);
+gl.texSubImage2D(flat,0,0,layer,TURNS,1,gl.RED,gl.FLOAT,row);
 
 const[cx,cy,wd]=tall?word.tall:word.at;
 const studio=i===1;
-const room=studio?Math.max(0.12,(0.93-word.low)/2):9;
+const room=studio
+?Math.max(0.12,(0.93-word.low)/2)
+:i
+?9
+:Math.max(0.09,(this.#ceiling-(tall?0.2:0.06))/2);
 const half=Math.min(asp*wd,(room*box.used)/box.cap);
 const high=(half*box.cap)/box.used;
-const y=studio?0.93-high:i?cy:Math.min(cy,0.77-high);
+const y=studio?0.93-high:i?cy:Math.min(cy,this.#ceiling-high);
 const hw=(half*WIDTH)/box.used;
 const rect=[studio?half+0.1-asp:cx*asp,y,hw,(hw*HEIGHT)/WIDTH].map((v)=>v/C.foc);
 const base=[0,1,2].flatMap((n)=>[C.R1[n],C.U1[n],C.E[n]]);
-return{rect,base,yaw:C.yaw,pit:C.pit};
+return{layer,rect,base,yaw:C.yaw,pit:C.pit};
 }
 
 tell(u,stand){
@@ -143,7 +185,7 @@ const base=new Float32Array(18);
 this.near(u,stand).forEach((i,k)=>{
 const l=this.#made[i];
 rect.set(l.rect,k*4);
-word.set([i,1-smooth(0.42,0.78,Math.abs(u-i)),l.yaw,l.pit],k*4);
+word.set([l.layer,1-smooth(0.42,0.78,Math.abs(u-i)),l.yaw,l.pit],k*4);
 base.set(l.base,k*9);
 });
 return{uRect:rect,uWord:word,uBase:base};

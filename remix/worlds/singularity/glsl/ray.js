@@ -43,7 +43,6 @@ float uAt(float p) {
   return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
 }
 void aim() {
-  s0 = (gl_FragCoord.xy - .5 * uRes) / (.5 * uRes.y);
   px = 2. / (uRes.y * uFoc);
   vec3 h = -uE, d = normalize(uR * s0.x + uU * s0.y + uF * uFoc);
   float ct = dot(d, h);

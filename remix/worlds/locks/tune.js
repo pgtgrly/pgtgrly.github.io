@@ -1,0 +1,122 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+import{song}from'/remix/parts/sound/score.js';
+const cylinder=[
+'4 2 0 - . | . 1 2 6 - | 7 - - 5 4 | 3 - 2 - .',
+'4 2 0 - 7 | 9 - 8 7 5 | 6 - 5 4 3 | 2 - - - .',
+'4 2 0 - . | . 1 2 6 - | 7 - 9 7 - | 8 - 6 4 -',
+'5 . 3 2 0 | 1 - 3 2 1 | 0 - - - . | . 2 4 6 -',
+'0 2 4 - . | . 3 2 -2 - | -3 - - -1 0 | 1 - 2 - .',
+'0 2 4 - -3 | -5 - -4 -3 -1 | -2 - -1 0 1 | 2 - - - .',
+'4 2 0 - . | . 1 2 6 - | 7 - - 5 4 | 3 - 2 - .',
+'4 . 2 0 - | -3 1 0 -1 - | 0 - - - - | - . . . .',
+].join(' | ');
+function pluck(b,t,hz,weight){
+b.keys(t,{hz,gain:0.102*weight,bite:1.96,ratio:2.8,len:1.24});
+b.tap(t,{what:'metal',size:0.57,hard:0.3,gain:0.053*weight});
+}
+function spring(b,t,pitch){
+for(let i=0;i<4;i++){
+b.tap(t+0.058*i,{what:'metal',hard:0.74,size:0.86-0.07*i,gain:0.13-0.025*i});
+b.keys(t+0.036*i,{hz:pitch+i*41,bite:3,ratio:3.5,len:0.167,gain:0.089-0.017*i});
+}
+}
+export const plan={
+room:{size:1.05,wet:0.16},
+music:song({
+bpm:86,
+steps:8,
+bar:5,
+mode:'harmonic',
+root:'E4',
+chords:'0 4 0 2 | 0 3 4 0 | 0 4 5 4 | 3 4 0 4 | 0 3 5 2 | 0 5 1 4 | 0 4 0 2 | 0 4 0 0',
+parts:[
+{tune:cylinder,pan:-0.08,loose:0.008,play:(b,t,n)=>pluck(b,t,n.hz,1)},
+{
+hand:'0 - 2 . 1 | 0 . 2 3 . | . 1 0 - 2 | . . 2 . 1',
+near:'A3',
+pan:0.31,
+play:(b,t,n)=>b.pluck(t,{hz:n.hz,len:0.64,bright:0.33,gain:0.086}),
+},
+{
+bass:'x - . 4 . | x . 4 - . | x - 2 - . | x - . . .',
+root:'E2',
+play:(b,t,n)=>b.bass(t,{hz:n.hz,len:n.len,cut:534,gain:0.16}),
+},
+{
+hold:'x . . . . | . . x . .',
+near:'E3',
+in:[1,3],
+pan:-0.29,
+play:(b,t,n)=>
+n.notes.forEach((hz,i)=>
+b.keys(t+i*0.033,{hz,len:1.51,bite:0.7,ratio:1,gain:0.035}),
+),
+},
+{
+hits:'X . x . . | X . x . o',
+play:(b,t,n)=>
+b.tap(t,{what:'wood',size:n.loud>0.8?1.61:0.72,gain:0.103*n.loud,hard:0.61}),
+},
+{
+hits:'. o . . x | . o . x .',
+in:[0,2,3],
+pan:0.22,
+play:(b,t,n)=>b.tap(t,{what:'metal',size:0.76,gain:0.066*n.loud,hard:0.59}),
+},
+{
+tune:'0 - - - . | . 1 2 - . | 4 - 3 - - | 2 - . . .',
+root:'E5',
+pan:0.12,
+in:[3],
+play:(b,t,n)=>
+b.blown(t,{hz:n.hz,breath:0.08,attack:0.059,release:0.126,len:n.len,gain:0.046}),
+},
+],
+}),
+effects:{
+turn(b,t){
+spring(b,t,161);
+b.whoosh(t+0.102,{from:178,to:690,q:3.1,len:0.43,gain:0.1});
+b.tap(t+0.59,{what:'metal',size:1.91,hard:0.92,gain:0.29});
+},
+toll(b,t){
+b.tap(t,{what:'wood',hard:0.69,size:1.1,gain:0.27});
+b.struck(t+0.18,{kind:'bell',hz:493.88,len:2.48,gain:0.29});
+b.struck(t+0.185,{kind:'bell',hz:246.94,len:1.64,gain:0.139});
+},
+pins(b,t){
+spring(b,t,367);
+for(let i=0;i<6;i++)
+b.tap(t+0.25+0.037*i,{what:'metal',hard:0.85,size:0.59+0.11*i,gain:0.116});
+},
+sing(b,t){
+spring(b,t,924);
+for(const[i,hz]of[987.7,1318.51,1108.7,1479.98,1318.51].entries())
+b.blown(t+0.16+0.153*i,{
+hz,
+breath:0.22,
+attack:0.019,
+release:0.05,
+len:i===4?0.34:0.105,
+gain:0.103,
+});
+},
+vault(b,t){
+b.tap(t,{what:'metal',hard:0.91,size:1.58,gain:0.21});
+b.whoosh(t+0.141,{from:83,to:699,len:0.56,q:1.8,gain:0.16});
+for(const[i,hz]of[329.63,493.88,659.25,987.77].entries())
+pluck(b,t+0.464+i*0.085,hz,1.13);
+},
+insert(b,t){
+b.tap(t,{what:'metal',hard:0.75,size:1.23,gain:0.17});
+b.tap(t+0.129,{what:'wood',hard:0.94,size:1.61,gain:0.14});
+},
+ratchet(b,t){
+b.tap(t,{what:'wood',size:1.32,gain:0.13});
+b.tap(t+0.088,{what:'metal',hard:0.36,size:0.94,gain:0.11});
+},
+},
+on:{app:'insert',stop:'ratchet'},
+};

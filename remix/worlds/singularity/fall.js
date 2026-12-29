@@ -3,6 +3,7 @@
 import{apps}from'/remix/parts/apps.js';
 import{speller}from'/remix/parts/words.js';
 import{bookmark}from'/remix/parts/reader.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import{Page}from'./page.js';
 import{Scene}from'./scene.js';
@@ -60,7 +61,11 @@ scene.ready();
 const restore=band?null:bookmark('.act');
 root.classList.add('js','lit');
 if(!this.size())return;
-restore?.((i,_,control)=>this.page.read(i,control));
+if(restore){
+const reveal=(i,_,control)=>this.page.read(i,control);
+restore(reveal);
+this.turns=pageTurns('.act',{reveal});
+}
 this.advance(0.02);
 if(still)scene.t=21;
 this.draw();
@@ -86,6 +91,11 @@ moon.ready();
 scene.moon=moon;
 root.classList.add('landed');
 this.size();
+
+
+const focus=document.activeElement;
+if(focus?.matches('.slabs a:focus-visible'))
+page.read(page.acts.indexOf(focus.closest('.act')),focus);
 this.draw();
 }catch(e){
 console.info('The moon could not be made.',String(e).slice(0,1500));
@@ -94,7 +104,10 @@ console.info('The moon could not be made.',String(e).slice(0,1500));
 size(){
 if(!band)this.page.rest();
 const ok=this.scene.size(this.sharp,this.page);
-if(ok)this.page.measure();
+if(ok){
+this.page.measure(this.scene.moon?.slabs);
+this.turns?.fit();
+}
 return ok;
 }
 get place(){
@@ -210,8 +223,10 @@ addEventListener('focusin',(e)=>{
 const i=page.acts.indexOf(e.target.closest?.('.act'));
 if(this.at!==null||i<0||!e.target.matches(':focus-visible'))return;
 const at=page.place;
-const{top,bottom}=e.target.getBoundingClientRect();
-if(at<i||at>i+0.02||top<0||bottom>innerHeight-52)page.read(i,e.target);
+const slab=e.target.closest('.slabs li');
+const{top,bottom}=(slab||e.target).getBoundingClientRect();
+if(at<i||at>i+0.02||top<0||bottom>innerHeight-(slab?82:52))
+page.read(i,e.target);
 });
 }
 

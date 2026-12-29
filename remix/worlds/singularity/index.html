@@ -22,7 +22,7 @@ look: {"name": "singularity", "first_ink": "#fff", "title": "Black hole", "says"
 <a class="skip" href="#more">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="space" data-space="fall" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <header class="act">
   {% include remix/worlds/singularity/eclipse.html %}
   <h1>{{ t.name }}</h1>
