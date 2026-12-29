@@ -27,6 +27,7 @@ export const backX = -246,
   hubX = -56,
   hubY = 35,
   R = 169,
+  gearRatio = 2.46,
   throwLength = 82;
 function spokes(c, lightweight) {
   const n = lightweight ? 10 : 14;
@@ -185,8 +186,8 @@ export function fittings(stock, d, lightweight) {
 }
 export function bicycle(part, k, { wheel, ring, cassetteWheel, links, pedal }) {
   const body = part(0, 0, 625, 429, 307, 371, (c) => frame(c, k));
-  return (c, phase, gear = 2.46) => {
-    const travel = phase * gear;
+  return (c, phase) => {
+    const travel = phase * gearRatio;
     wheel(c, backX, 0, travel);
     wheel(c, frontX, 0, travel + 0.71);
     pedal(c, hubX, hubY, phase + PI);

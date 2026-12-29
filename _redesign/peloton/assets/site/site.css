@@ -934,6 +934,19 @@
     padding-inline: 0.715rem;
   }
 }
+/* A single line for the team name keeps the arrows with the timing
+   board on a short phone. The image and the touch targets retain their size. */
+@media (max-width: 22rem) and (max-height: 38rem) and (orientation: portrait) {
+  .front .tunnel .kit {
+    font-size: 1.025rem;
+  }
+  .front .tunnel .kit h2 {
+    font-size: clamp(1.26rem, 6.4vw, 1.41rem);
+  }
+  .front .kit .apps .app h3 {
+    font-size: 1.22rem;
+  }
+}
 @media (min-width: 33rem) and (max-height: 31.25rem) {
   .front .menu {
     justify-content: space-between;
@@ -1088,7 +1101,8 @@
     padding-block: 0.21rem 0.39rem;
   }
   :root:is(.lit, .developing) .front .kit {
-    padding: 0.86rem 0.73rem 0.59rem;
+    font-size: clamp(1rem, 2.83vw, 1.104rem);
+    padding: 0.86rem 0.54rem 0.59rem;
     line-height: 1.21;
     border-top-width: 0;
   }
@@ -1098,6 +1112,7 @@
     line-height: 1.21;
   }
   .front .kit h2 {
+    font-size: clamp(1.43rem, 4.23vw, 1.82rem);
     margin-bottom: 0.31rem;
   }
   .front .kit .visit {

@@ -43,7 +43,7 @@ import {
   racing,
 } from './paint.js';
 import { peak, cloud, fir, chalet, sun, crowd } from './alps.js';
-import { fittings, R } from './cycles.js';
+import { fittings, R, gearRatio } from './cycles.js';
 import { runner } from './riders.js';
 
 function hills(c, v) {
@@ -246,7 +246,13 @@ export function sprint(stock, d, low, v) {
     TAU * r(),
     [sky, flag, butter, chalk][Math.floor(4 * r())],
   ]);
-  const variation = 0.77;
+  // Keep the lane scales fixed as the yellow jersey crosses the line.
+  const near = 0.936,
+    middle = 0.77,
+    far = 0.659;
+  const travel = gearRatio * R;
+  // Leave the far helmet inside the frame even on a narrow race card.
+  const start = min(429, max(348, v.right - 219));
   const depth = clip((v.height - 1056) / 360);
   return {
     back,
@@ -254,23 +260,28 @@ export function sprint(stock, d, low, v) {
       const { age, count, duration, phase, position: ahead } = motion;
       const elapsed = age < 0 || calm ? 1 : clip(age / duration);
       const chase = count && !calm ? sin(ahead * PI) : 0;
+      // Subtract the camera's advance from the road, then add the
+      // projected travel of each rider. The red jersey drops back far
+      // enough to be seen between the other two after the overtake.
       const wheel = 4.75 * t + 0.411 + TAU * 0.21 * phase;
-      const road = wheel * 2.46 * R * 0.936;
+      const lead = 101 * ahead + 8 * cos(0.77 * t);
+      const blue = -101 * ahead + 38 * sin(1.12 * t);
+      const red = -(start + 194) * ahead + 45 * cos(0.89 * t);
+      const track = wheel - lead / (travel * near);
+      const road = track * travel * near;
       animate(c, t, elapsed, ahead, ribbons, camera, low);
       show(c);
       flags(c, t);
       fast(c, v.right - v.left, v.left, road);
       if (flame) {
-        place(c, 429 - 271 * ahead + 45 * cos(0.89 * t), 217 + 32 * depth, 0, 0.659, () =>
-          flame(c, wheel * 1.1 + 1.83, 0.14),
+        place(c, start + red, 217 + 32 * depth, 0, far, () =>
+          flame(c, track + red / (travel * far) + 1.83, 0.14),
         );
       }
-      place(c, -437 - 130 * ahead + 44 * sin(1.12 * t), 259 + 48 * depth, 0, variation, () =>
-        aqua(c, wheel * 0.941 + 2.7, 0.069),
+      place(c, -437 + blue, 259 + 48 * depth, 0, middle, () =>
+        aqua(c, track + blue / (travel * middle) + 2.7, 0.069),
       );
-      place(c, 27 + 101 * ahead + 8 * cos(0.77 * t), 324 + 69 * depth, 0, 0.936, () =>
-        player(c, wheel, 0.58 * chase + 0.207 * ahead),
-      );
+      place(c, 27 + lead, 324 + 69 * depth, 0, near, () => player(c, wheel, 0.58 * chase + 0.207 * ahead));
     },
   };
 }
