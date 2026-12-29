@@ -49,7 +49,7 @@ layout: null
 <section class="stop facets" data-stop="writing" data-age="5" id="writing" aria-labelledby="h-writing">
 <div class="sheet"><h2 id="h-writing">Writing</h2>
 <ul class="menu">
-{%- for q in site.posts limit: 5 %}
+{%- for q in site.posts limit: 2 %}
 <li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: '%Y-%m-%d' }}">{{ q.date | date: "%B %Y" }}</time></li>
 {%- endfor %}
 <li class="all"><a href="/blog/">{{ t.say.posts }}</a></li>
@@ -57,12 +57,30 @@ layout: null
 <p class="aside look">Mid 1990s: a few hundred triangles that won’t sit still.</p>
 </section>
 <div class="stop gloss" data-stop="gloss" data-age="6">
+{%- for q in site.posts limit: 1 offset: 2 %}
+<article class="sheet column">
+  <time datetime="{{ q.date | date: '%Y-%m-%d' }}">{{ q.date | date: "%B %Y" }}</time>
+  <h3><a href="{{ q.url }}">{{ q.title }}</a></h3>
+</article>
+{%- endfor %}
 <p class="aside look">Around 2000: everything shines, and the sun gets into the lens.</p>
 </div>
 <div class="stop bump" data-stop="bump" data-age="7">
+{%- for q in site.posts limit: 1 offset: 3 %}
+<article class="sheet column">
+  <time datetime="{{ q.date | date: '%Y-%m-%d' }}">{{ q.date | date: "%B %Y" }}</time>
+  <h3><a href="{{ q.url }}">{{ q.title }}</a></h3>
+</article>
+{%- endfor %}
 <p class="aside look">Mid 2000s: every scratch has a shadow, and all of it is brown.</p>
 </div>
 <div class="stop field" data-stop="field" data-age="8">
+{%- for q in site.posts limit: 1 offset: 4 %}
+<article class="sheet column">
+  <time datetime="{{ q.date | date: '%Y-%m-%d' }}">{{ q.date | date: "%B %Y" }}</time>
+  <h3><a href="{{ q.url }}">{{ q.title }}</a></h3>
+</article>
+{%- endfor %}
 <p class="aside look">2010s: grass, and wind in it.</p>
 </div>
 <section class="stop light" data-stop="end" data-age="9" id="end" aria-labelledby="h-end">

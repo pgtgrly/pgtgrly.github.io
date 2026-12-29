@@ -531,6 +531,55 @@ html:not(.js) h1.vh {
   }
 }
 
+/* 7 to 9. Keep the title and the month together. Leave the rest of
+   the court free for the changing light and texture of each machine. */
+.js .home .column {
+  --wide: min(42rem, max(18rem, var(--between, 36rem)));
+  padding: 0.86rem 1.18rem 0.59rem;
+  color: var(--say);
+  background: var(--plate);
+  border-top: 3px solid var(--stripe);
+}
+.js .column time {
+  display: block;
+  margin-block-end: 0.2rem;
+  font-size: max(15px, 0.94rem);
+  color: var(--stripe);
+}
+.home .column h3 {
+  margin: 0;
+  font-size: clamp(1.24rem, 1.86vw, 1.63rem);
+  line-height: 1.22;
+}
+.home .column a {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+.js .gloss {
+  --stripe: #95e4ff;
+}
+.js .gloss .column {
+  background: linear-gradient(#22538a, #0e2d62 45%, #071d46 46%);
+  border-radius: 0.44rem;
+}
+.js .bump {
+  --stripe: #f2b966;
+}
+.js .bump .column {
+  border-inline: 2px solid #815429;
+  box-shadow: inset 0 0 1rem #1a1003;
+}
+.js .field {
+  --stripe: #c9ee95;
+}
+.js .field .column {
+  border-radius: 0.15em;
+  border-inline-start: 0.42rem solid #629252;
+}
+
 /* 10. Now */
 .js .light .sheet {
   --wide: 46rem;

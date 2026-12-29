@@ -10,7 +10,7 @@ export class Sheets {
       age: +el.dataset.age,
       sheet: el.querySelector('.sheet'),
       aside: el.querySelector('.aside'),
-      words: !!el.querySelector('.sheet h2'), // the name makes room for these
+      words: !!el.querySelector('.sheet :is(h2, h3)'), // the name makes room for these
     }));
     this.now = 0; // the stop whose words are to be read
   }
@@ -63,10 +63,12 @@ const SPAN = {
   cells: 0.5,
   talks: 1.4,
   studio: 1.6,
-  writing: 1.4,
-  gloss: 0.5,
-  bump: 0.5,
-  field: 0.5,
+  // The same five posts now run across four machines. The first has
+  // the index and two titles. Give each of the next three a short read.
+  writing: 1,
+  gloss: 0.77,
+  bump: 0.77,
+  field: 0.77,
   end: 1.4,
   fan: 0.5,
   dark: 0,
