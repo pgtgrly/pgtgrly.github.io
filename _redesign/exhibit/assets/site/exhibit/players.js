@@ -161,6 +161,7 @@ export function lay(m, owner = null) {
   };
 }
 export function plant(h) {
+  const count = h.n;
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   const v = gl.createBuffer();
@@ -183,22 +184,22 @@ export function plant(h) {
   }
   gl.bindVertexArray(null);
   return {
-    n: h.n,
+    n: count,
     draw(k = 1) {
       gl.bindVertexArray(vao);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 7, Math.floor(h.n * k));
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 7, Math.floor(count * k));
     },
   };
 }
 
 // the same skin with fewer corners, for shadows and for slower machines: corners that share a small cube become one
-export const thin = (m) => {
+export const thin = (m, compact = false) => {
   const F = new Float32Array(m.v),
     n = F.length / 8,
     full = m.i,
-    out = [full],
-    cuts = [full.length];
-  for (const s of [0.0135, 0.026]) {
+    out = compact ? [] : [full],
+    cuts = compact ? [] : [full.length];
+  for (const s of compact ? [0.0225, 0.048] : [0.0135, 0.026]) {
     const seen = new Map(),
       to = new Uint32Array(n),
       list = [];
@@ -223,7 +224,7 @@ export const thin = (m) => {
     out.push(new Uint32Array(list));
     cuts.push(list.length);
   }
-  const i = new Uint32Array(cuts[0] + cuts[1] + cuts[2]);
+  const i = new Uint32Array(cuts.reduce((sum, n) => sum + n, 0));
   let o = 0;
   for (const a of out) {
     i.set(a, o);
@@ -232,25 +233,29 @@ export const thin = (m) => {
   return { ...m, i, cuts };
 };
 // everything slow, in small bites: a list of jobs for one visitor
-export function* model(name) {
+export function* model(name, compact = false) {
+  // On a small machine sculpt directly at the intended scale. A visitor
+  // has two cuts of this skin, one for the coat and one for its shadow.
   const c = CAST[name](),
     out = { name, spec: c, parts: [], fur: [], hands: null };
   for (const p of c.parts) {
-    const m = skin(p.body, p.box, p.cell, p.paint, { soft: p.soft, reach: p.reach, shade: p.shade });
+    const cell = compact ? Math.min(0.032, p.cell * 2) : p.cell;
+    const m = skin(p.body, p.box, cell, p.paint, { soft: p.soft, reach: p.reach, shade: p.shade });
     out.parts.push(m);
     yield;
   }
   if (c.hands) {
-    out.hands = hand(c.hands);
+    out.hands = hand(c.hands, compact ? 1.5 : 1);
     yield;
   }
   for (const [i, f] of (c.fur || []).entries()) {
-    out.fur.push(fur(f.on === 'hand' ? out.hands : out.parts[f.on], f.count, 31 + i * 7, f.grow));
+    const count = compact ? Math.ceil(f.count * 0.55) : f.count;
+    out.fur.push(fur(f.on === 'hand' ? out.hands : out.parts[f.on], count, 31 + i * 7, f.grow));
     yield;
   }
-  out.parts = out.parts.map(thin);
+  out.parts = out.parts.map((part) => thin(part, compact));
   yield;
-  if (out.hands) out.hands = thin(out.hands);
+  if (out.hands) out.hands = thin(out.hands, compact);
   yield;
   if (c.buttons) {
     const b = c.parts[0].body,
@@ -277,13 +282,19 @@ export function* model(name) {
   return out;
 }
 export class Player {
-  constructor(m) {
-    this.m = m;
-    this.spec = m.spec;
+  constructor(m, compact = false) {
+    // After upload the joints, eyes and buttons are all the pose needs.
+    // Keeping the model would retain every vertex, triangle and hair.
+    const { joints, eyes, buttons } = m.spec;
+    this.handJoints = m.hands?.joints;
+    this.spec = { joints, eyes, buttons };
     this.name = m.name;
     this.parts = m.parts.map(load);
     this.fur = m.fur.map((f, i) =>
-      Object.assign(plant(f), { on: m.spec.fur[i].on, wide: m.spec.fur[i].wide || 1 }),
+      Object.assign(plant(f), {
+        on: m.spec.fur[i].on,
+        wide: (m.spec.fur[i].wide || 1) * (compact ? 1.3 : 1),
+      }),
     );
     this.hand = m.hands && load(m.hands);
     this.B = new Float32Array(14 * 12);
@@ -366,7 +377,7 @@ export class Player {
         hq = h.q || Q.mul(Q.arc([0, 1, 0], along), Q.of([0, 1, 0], (h.twist ?? 1.2) * m));
       T[i + 2] = { q: hq, t: W, m };
       if (this.hand) {
-        const J = this.m.hands.joints,
+        const J = this.handJoints,
           F = [];
         F[0] = { q: Q.one, t: [0, 0, 0] };
         const c = h.curl || [0.25, 0.3, 0.35, 0.4],

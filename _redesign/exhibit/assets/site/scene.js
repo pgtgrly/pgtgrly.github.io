@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A display case on a trolley, seen from the inside. The page scrolls as usual; the case is wheeled along.
 import { whileVisible } from './visible.js';
+import { lowPower } from './surface.js';
+import { bookmark, leaveScene, readingApp } from './reader.js';
 import {
   open,
   gl,
@@ -60,7 +62,8 @@ const root = document.documentElement,
   still = ask.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('.world'),
   title = document.title;
-open(canvas);
+const low = lowPower && pin === null;
+open(canvas, low);
 const frame = () => new Promise((go) => requestAnimationFrame(go));
 if (pin !== null && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
 await frame();
@@ -80,11 +83,11 @@ const P = {
   dim: flatOf(1),
   hall: new Program(HALL_V, HALL_F),
   prop: new Program(PROP_V, CASE_F),
-  air: new Program(WHOLE, `#define STEPS ${soft ? 16 : 26}\n` + AIR_F),
-  lens: new Program(WHOLE, `#define TAPS ${soft ? 24 : 36}\n` + LENS_F),
+  air: new Program(WHOLE, `#define STEPS ${soft || low ? 16 : 26}\n` + AIR_F),
+  lens: new Program(WHOLE, `#define TAPS ${soft || low ? 24 : 36}\n` + LENS_F),
   flow: new Program(WHOLE, FLOW),
   blur: new Program(WHOLE, BLUR),
-  brush: taps(soft ? 44 : 60),
+  brush: taps(soft || low ? 44 : 60),
   dab: taps(24),
   pane: new Program(PANE_V, PANE_F),
   fog: new Program(WHOLE, FOG_F),
@@ -107,7 +110,8 @@ const main = new Sheet({ deep: true, many: true }),
   glow = new Sheet({ mip: true }),
   noise = grain(),
   weaves = cloths(),
-  fog = [new Sheet(), new Sheet()].map((s) => s.size(512, 512));
+  mist = low ? 320 : 512,
+  fog = [new Sheet(), new Sheet()].map((s) => s.size(mist, mist));
 const dark = (n) => {
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
@@ -141,7 +145,7 @@ const dark = (n) => {
 };
 await frame();
 const compact = Math.min(innerWidth, innerHeight) < 630;
-const shadow = dark(compact ? 1024 : 2048),
+const shadow = dark(low ? 768 : compact ? 1024 : 2048),
   signT = signPaint(words.name),
   paintT = vaultPaint(),
   prop = { stick: lay(stick()), sign: lay(sign()), book: lay(book()), pencil: lay(pencil()) },
@@ -198,7 +202,7 @@ function room(i) {
   r.mesh = null;
   const solid = lay({ i: keep.subarray(0, count) }, r.stone);
   r.sun = vec.unit(r.sun);
-  r.far = dark(compact ? 1024 : r.map || 1536);
+  r.far = dark(low ? 640 : compact ? 1024 : r.map || 1536);
   r.SF = from(r.sun, r.see[0], r.see[1], r.see[1], r.see[2]);
   r.i = i;
   r.solid = solid;
@@ -239,12 +243,13 @@ let W = 0,
   half = [1, 0.5],
   text,
   letters,
+  stamp,
   brass,
   lid,
   gap,
   seed = 1,
   T = 0,
-  level = soft ? 5 : matchMedia('(pointer: coarse)').matches ? 1 : 0,
+  level = soft ? 5 : low ? 2 : matchMedia('(pointer: coarse)').matches ? 1 : 0,
   wish = level,
   at = pin ?? 0,
   caseX = 0,
@@ -293,6 +298,11 @@ function layout() {
   company.gap = gap;
   company.half = half;
   text = { lo, x: -w / 2, y: lo + (phone ? 0.035 : 0.04), w, h: phone ? cap * 2.42 : cap * 1.22 };
+  company.phone = phone;
+  // If only the browser chrome has moved, reuse the existing gold leaf.
+  const key = [phone, Math.round(w * 1000), Math.round(cap * 1000)].join('/');
+  if (key === stamp) return;
+  stamp = key;
   if (letters) gl.deleteTexture(letters);
   const inscription = words.name.toUpperCase().trim(),
     [first, ...last] = inscription.split(/\s+/);
@@ -305,15 +315,14 @@ function layout() {
       : [{ text: inscription, x: 0.016, y: cap * 0.1, wide: w - 0.05, cap }],
     w,
     text.h,
-    phone ? 1280 : 1920,
+    low ? (phone ? 768 : 1024) : phone ? 1280 : 1920,
   );
-  company.phone = phone;
 }
 function sheets() {
   // A still only redraws on a turn or a tap. Keep the lettering
   // legible even when a software renderer starts at its coarsest level.
   const fixed = still && soft && pin === null;
-  const q = fixed ? Math.min(0.73, Math.sqrt(360000 / (W * H * dpr * dpr))) : now().q,
+  const q = fixed ? Math.min(0.85, Math.sqrt(360000 / (W * H * dpr * dpr))) : now().q,
     w = Math.round(W * dpr * q),
     h = Math.round(H * dpr * q);
   canvas.width = w;
@@ -342,14 +351,24 @@ try {
   /* a clean glass */
 }
 const who = (ask.get('who') || ORDER.join()).split(',');
+const gallery = new AbortController();
+const { signal } = gallery;
+// Pip and Loden stand straight in front of the glass. The rest can arrive
+// a little later without holding up the name or the first knock.
+let openDoor;
+const frontRow = new Promise((done) => {
+  openDoor = done;
+});
 const arriving = visitors(
   who,
   (p) => {
     A[p.name] = p;
     company.add(p, ORDER.indexOf(p.name));
+    if (A.pip && A.loden) openDoor();
     dirty = 3;
   },
   frame,
+  { compact: low, signal },
 );
 
 const lerp3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k)),
@@ -542,7 +561,10 @@ function render() {
           [other, gx > 0 ? 1 : -1],
         ]
       : [[R, 0]];
+  // A handful of visitors pass far behind the front row. Beyond the
+  // reach of the lamp, draw their coats with the lighter silhouette.
   const seen = company.all.filter((s) => s.v[1] > -10).map((s) => s.p),
+    nearGlass = low ? seen.filter((p) => p.at[2] > -6) : seen,
     Lv = now();
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
@@ -551,7 +573,7 @@ function render() {
   gl.enable(gl.POLYGON_OFFSET_FILL);
   gl.polygonOffset(2, 3);
   P.shade.use({ uVP: SV });
-  for (const p of seen) p.bodies(P.shade, 2);
+  for (const p of nearGlass) p.bodies(P.shade, 2);
   P.dim.use({ uVP: SV });
   held(P.dim);
   gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -604,9 +626,9 @@ function render() {
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   stones({ uFlip: 0, tM: flip.t });
   P.body.use(base);
-  for (const p of seen) p.bodies(P.body, Lv.mesh);
+  for (const p of seen) p.bodies(P.body, low ? Number(p.at[2] <= -6) : Lv.mesh);
   P.hair.use(base);
-  for (const p of seen) p.hairs(P.hair, Lv.fur);
+  for (const p of nearGlass) p.hairs(P.hair, low ? Math.min(0.35, Lv.fur) : Lv.fur);
   for (const p of seen) p.eyes(P, base);
   P.prop.use(base, { tK: signT });
   held(P.prop);
@@ -712,22 +734,28 @@ const parts = $$('.part').map((el) => ({
   copy: $('.copy', el),
   here: $('.copy', el).classList.contains('here'),
 }));
-let marksY = [];
+let marksY = [],
+  labelWidth = 0;
 // The case comes to rest for the whole length of a label, even at a larger type size.
 // A long list rides up the glass in the same page scroll, between the brass rails.
 function measure() {
+  if (signal.aborted) return;
   const b = $('.top').getBoundingClientRect();
+  // Read the new catalogue before moving any labels.
+  const heights = parts.map(({ copy }) => copy.offsetHeight);
+  labelWidth = parts[1].copy.offsetWidth;
   nav = [b.left / W, 1 - b.bottom / H];
   let door = 0;
   marksY = parts.map((p, i) => {
     p.door = door;
     p.extra = 0;
     if (i) {
-      const roof = Math.max(b.bottom + 10, H * (phone ? (i === LAST ? 0.39 : 0.31) : 0.075));
+      const roof = Math.max(58, b.bottom + 10, H * (phone ? (i === LAST ? 0.39 : 0.31) : 0.075));
       // Keep the last link and the app keys clear of the rail, including a thumb's height.
-      const floor = H - Math.max(70, H * (phone ? 0.161 : 0.191));
-      const room = floor - roof - p.copy.offsetHeight;
-      p.copy.style.top = Math.round(roof + Math.max(0, room) * 0.49) + 'px';
+      const rail = slim ? 62 : 70;
+      const floor = H - Math.max(rail, H * (phone ? 0.161 : 0.191));
+      const room = floor - roof - heights[i];
+      p.top = Math.round(roof + Math.max(0, room) * 0.49);
       p.extra = Math.max(0, Math.ceil(-room));
       p.copy.classList.toggle('tall', p.extra > 0);
       p.lift = null;
@@ -744,8 +772,12 @@ function slide() {
     const lift = Math.round(clamp(scrollY - p.door, 0, p.extra));
     if (lift === p.lift) continue;
     p.lift = lift;
-    p.copy.style.translate = lift ? '0 -' + lift + 'px' : '';
-    p.copy.style.setProperty('--trim', 'inset(' + lift + 'px 0 ' + (p.extra - lift) + 'px)');
+    // Move the native type by whole pixels. A translated and masked texture
+    // can cut off the descenders on a high-density Android display.
+    p.copy.style.top = p.top - lift + 'px';
+    // The first arrow has an optical overhang. Leave room on either
+    // side for the complete button and its keyboard focus outline.
+    p.copy.style.setProperty('--trim', 'inset(' + lift + 'px -16px ' + (p.extra - lift) + 'px)');
   }
 }
 const toU = (y) => {
@@ -789,7 +821,7 @@ function put(u) {
   flag = [
     phone ? 0 : smooth(0.25, 0.6, at),
     phone ? smooth(0.25, 0.6, at) : 0,
-    phone ? 0.78 - 0.052 * plinth : Math.max(0.62, 0.2 + parts[1].copy.offsetWidth / W + 0.06),
+    phone ? 0.78 - 0.052 * plinth : Math.max(0.62, 0.2 + labelWidth / W + 0.06),
     phone ? 0.12 - 0.082 * plinth : slim ? 0.17 : 0.21,
   ];
   document.body.classList.toggle('away', at >= 0.445);
@@ -882,13 +914,15 @@ const settle = (u, n = 26) => {
 
 function size() {
   const w = innerWidth,
-    h = innerHeight;
+    h = root.clientHeight || innerHeight;
   if (!w || !h) return false;
   if (w === W && h === H && text) return true;
   W = w;
   H = canvas.clientHeight || h;
-  dpr = Math.min(devicePixelRatio || 1, 2);
-  if (!soft && W * H * dpr * dpr > 3.1e6) dpr = Math.sqrt(3.1e6 / W / H);
+  // Bound the complete set of half-float buffers. The software path
+  // already scales the final image, so let the two caps meet at that size.
+  const cap = low ? (soft ? 1.6e6 : 690000) : 3.1e6;
+  dpr = Math.min(devicePixelRatio || 1, low && !soft ? 1.35 : 2, Math.sqrt(cap / (W * H)));
   layout();
   sheets();
   measure();
@@ -930,66 +964,122 @@ window.photograph = (u, warm = 0) => {
   return true;
 };
 
+function place(i, control, along = 0) {
+  const p = parts[i];
+  let lift = along * p.extra;
+  if (control && p.extra) {
+    const b = control.getBoundingClientRect(),
+      box = p.copy.getBoundingClientRect();
+    const room = box.height - p.extra;
+    // Keep the active button and the app link together whenever they fit.
+    const link = control.closest('.apps')?.querySelector('.app[data-on] a')?.getBoundingClientRect();
+    const start = Math.min(b.top, link?.top ?? b.top),
+      end = Math.max(b.bottom, link?.bottom ?? b.bottom);
+    const middle = end - start <= room ? (start + end) / 2 : b.top + b.height / 2;
+    // Prefer an intact header when the whole first entry already fits.
+    lift = end - box.top <= room + 0.5 ? 0 : clamp(middle - box.top - room / 2, 0, p.extra);
+  }
+  scrollTo({ top: p.door + lift, behavior: 'instant' });
+  slide();
+}
+
 await document.fonts?.load('600 1rem Baskervville');
 await frame();
-if (!size()) await new Promise((go) => addEventListener('resize', () => size() && go(), { once: true }));
-await Promise.all([arriving, compiled(frame, Object.values(P))]);
+const ready = pin === null ? Promise.race([arriving, frontRow]) : arriving;
+await Promise.all([ready, compiled(frame, Object.values(P))]);
+while (!innerWidth || !innerHeight) await new Promise((go) => addEventListener('resize', go, { once: true }));
+if (gl.isContextLost()) throw new Error('The case is unavailable');
+// Keep the printed catalogue fully usable throughout shader compilation.
+const restore = bookmark('.part');
+root.classList.add('lit');
+size();
 for (const m of marks) newNoses.push(m);
-measure();
+restore((i, el, control) => place(i, control));
 shown = pin ?? (still ? Math.round(toU(scrollY)) : toU(scrollY));
 if (pin !== null) scrollTo(0, toY(pin));
 settle(shown);
 render();
-root.classList.add('lit');
+dirty = 0;
 document.title = title + ' ready';
 
-addEventListener('resize', () => {
-  if (size()) {
-    put(shown);
-    dirty = 3;
-    if (still || pin !== null) {
-      settle(shown);
-      render();
+addEventListener(
+  'resize',
+  () => {
+    const i = clamp(Math.round(toU(scrollY)), 0, LAST);
+    const p = parts[i];
+    const along = p.extra ? clamp((scrollY - p.door) / p.extra) : 0;
+    const control = readingApp(false, p.el);
+    if (size()) {
+      if (pin === null) {
+        place(i, control, along);
+        shown = i;
+      }
+      put(shown);
+      dirty = 3;
+      if (still || pin !== null) {
+        settle(shown);
+        render();
+        dirty = 0;
+      }
     }
-  }
-});
+  },
+  { signal },
+);
 document.fonts?.ready.then(measure);
 if ('ResizeObserver' in window) {
   const observer = new ResizeObserver(measure);
   for (const p of parts) observer.observe(p.copy);
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
 }
-addEventListener('scroll', slide, { passive: true });
-let gone = false;
-canvas.addEventListener('webglcontextlost', () => {
-  gone = true;
-  root.classList.remove('js', 'lit');
-}); // the words stay
-document.addEventListener('focusin', (e) => {
-  // Follow Tab to a new part of the page. Keep a tapped selector under the thumb.
-  if (!e.target.matches?.(':focus-visible')) return;
-  const i = parts.findIndex((p) => p.copy.contains(e.target));
-  if (i <= 0) return;
-  const p = parts[i],
-    b = e.target.getBoundingClientRect(),
-    target = b.top + b.height / 2 - p.copy.getBoundingClientRect().top;
-  if (!p.here || p.extra) {
-    const available = p.copy.offsetHeight - p.extra;
-    scrollTo({ top: p.door + clamp(target - available / 2, 0, p.extra), behavior: 'instant' });
-  }
-});
+addEventListener('scroll', slide, { passive: true, signal });
+canvas.addEventListener(
+  'webglcontextlost',
+  () => {
+    const paper = leaveScene('.part');
+    gallery.abort();
+    cancelAnimationFrame(response);
+    release();
+    sound.set(false);
+    $('[data-do="sound"]').setAttribute('aria-pressed', 'false');
+    for (const p of parts) {
+      p.el.style.removeProperty('height');
+      p.copy.style.removeProperty('top');
+      p.copy.style.removeProperty('--trim');
+    }
+    root.classList.remove('js', 'lit');
+    paper();
+  },
+  { once: true },
+);
+document.addEventListener(
+  'focusin',
+  (e) => {
+    if (!e.target.matches?.(':focus-visible')) return;
+    const i = parts.findIndex((p) => p.copy.contains(e.target));
+    if (i < 1 || pin !== null) return;
+    if (!parts[i].here || parts[i].extra) place(i, e.target);
+    // Tab changes the label in the same turn, even on a slow machine.
+    if (i !== shown) {
+      shown = i;
+      put(i);
+      dirty = 3;
+    }
+  },
+  { signal },
+);
 const status = (t) => {
   const e = $('#say');
   if (e) e.textContent = t;
 };
 company.onKnock = () => sound.knock(2);
-apps.onFrame(({ d }) => {
+const release = apps.onFrame(({ d }) => {
   company.opened = T;
   company.dir = d;
   company.show = null;
   company.answer = false;
   if (!still) company.knock();
   dirty = 3;
-  if (still || pin !== null) render();
+  if (pin !== null) render();
 });
 let response;
 const DO = {
@@ -1018,18 +1108,25 @@ const DO = {
     sound.set(on);
   },
 };
-document.addEventListener('visibilitychange', () =>
-  sound.set(!document.hidden && $('[data-do="sound"]')?.getAttribute('aria-pressed') === 'true'),
+document.addEventListener(
+  'visibilitychange',
+  () => {
+    if (document.hidden) cancelAnimationFrame(response);
+    sound.set(!document.hidden && $('[data-do="sound"]')?.getAttribute('aria-pressed') === 'true');
+  },
+  { signal },
 );
-$('[data-do="knock"]').addEventListener('click', () => DO.knock());
-$('[data-do="sound"]').addEventListener('click', (e) => DO.sound(e.currentTarget));
-canvas.addEventListener('click', (e) => DO.knock((2 * e.clientX) / W - 1, 1 - (2 * e.clientY) / H));
+$('[data-do="knock"]').addEventListener('click', () => DO.knock(), { signal });
+$('[data-do="sound"]').addEventListener('click', (e) => DO.sound(e.currentTarget), { signal });
+canvas.addEventListener('click', (e) => DO.knock((2 * e.clientX) / W - 1, 1 - (2 * e.clientY) / H), {
+  signal,
+});
 if (pin === null) {
   let then = performance.now(),
     slow = 0,
     quick = 0;
   const tick = (now_) => {
-    if (gone || world.hold) {
+    if (world.hold) {
       then = now_;
       return;
     }
@@ -1079,12 +1176,13 @@ if (pin === null) {
     if (slow > 14 && level < 5) {
       wish = level + 1;
       slow = 0;
-    } else if (quick > 700 && level > 0 && real < 0.0125) {
+    } else if (quick > 700 && level > (low ? 2 : 0) && real < 0.0125) {
       wish = level - 1;
       quick = 0;
     }
   };
   whileVisible(tick, {
+    signal,
     resume(time) {
       then = time;
     },

@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What they carry, and what is painted on things: the guide's stick and sign, the ceiling.
-import { gl } from './gl.js';
+import { gl, paperLimit } from './gl.js';
 import { Mason, M } from './mason.js';
 import { rng, noise } from './clay.js';
 import { font, loaded } from '../faces.js';
@@ -80,16 +80,20 @@ export const pencil = () => {
   );
   return b.done();
 };
-export function picture(w, h, draw, o = {}) {
+export function picture(w, h, draw) {
   const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  draw(c.getContext('2d'), w, h);
+  const scale = Math.min(1, paperLimit / Math.max(w, h));
+  c.width = Math.max(1, Math.round(w * scale));
+  c.height = Math.max(1, Math.round(h * scale));
+  const brush = c.getContext('2d');
+  brush.scale(c.width / w, c.height / h);
+  draw(brush, w, h);
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  c.width = c.height = 1;
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   return t;

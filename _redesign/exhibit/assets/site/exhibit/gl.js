@@ -14,9 +14,10 @@ export const rng = (s) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 export let gl,
+  paperLimit = 2048,
   soft = false,
   samples = 4;
-export function open(canvas) {
+export function open(canvas, low = false) {
   gl = canvas.getContext('webgl2', {
     alpha: false,
     antialias: false,
@@ -30,10 +31,10 @@ export function open(canvas) {
   soft = /swiftshader|llvmpipe|software|basic render/i.test(
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '',
   );
-  samples = Math.min(
-    4,
-    Math.max(0, ...gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES)),
-  );
+  paperLimit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), low ? 800 : 4096);
+  samples = low
+    ? 1
+    : Math.min(4, Math.max(0, ...gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES)));
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   return gl;
 }
