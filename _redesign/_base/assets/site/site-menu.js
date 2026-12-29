@@ -16,11 +16,17 @@ function showing(el) {
   return css.opacity !== '0' && css.visibility === 'visible';
 }
 
-function available(el, w, h) {
+function available(el, w, h, menu) {
   const r = el.getBoundingClientRect();
   if (!r.width || !r.height || r.top < 0 || r.left < 0 || r.right > w + 1 || r.bottom > h + 1 || !showing(el))
     return false;
-  const under = document.elementFromPoint((r.left + r.right) * 0.5, (r.top + r.bottom) * 0.5);
+  const x = (r.left + r.right) * 0.5,
+    y = (r.top + r.bottom) * 0.5;
+  const under = document.elementFromPoint(x, y);
+  // The original links can fade in where we are sitting. See what
+  // would be tappable there if we got out of the way.
+  if (menu.contains(under))
+    return el.contains(document.elementsFromPoint(x, y).find((item) => !menu.contains(item)) ?? null);
   return el.contains(under);
 }
 
@@ -201,7 +207,7 @@ export function keepMenu(template) {
       h = innerHeight;
     if (
       document.documentElement.hasAttribute('data-starting') ||
-      destinations.every((group) => group.some((el) => available(el, w, h)))
+      destinations.every((group) => group.some((el) => available(el, w, h, menu)))
     ) {
       if (!menu.hidden) menu.hidden = true;
       where = null;
@@ -251,8 +257,10 @@ export function keepMenu(template) {
   document.addEventListener('visibilitychange', queue);
   // The scene can move a fixed control after a scroll has finished.
   // Clay, for instance, puts Sound at the top while reading its posts.
+  // The opening sign in Below fades in after 'lit'. A check in the
+  // first animation frame still sees the links at zero opacity.
   const root = new MutationObserver((changes) => {
-    if (changes.some((c) => c.attributeName !== 'style')) queue();
+    if (changes.some((c) => c.attributeName !== 'style')) moved();
   });
   root.observe(document.documentElement, { attributes: true });
   document.fonts.ready.then(queue);
