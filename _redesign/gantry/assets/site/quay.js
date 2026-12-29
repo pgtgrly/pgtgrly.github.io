@@ -88,7 +88,7 @@ function print(c, row, x, y, w, h, d, active) {
   }
   return { x: start, y, width: dx - 2, h, d, col: paintJob, text: row.txt.at(-1) };
 }
-function build(kind, low) {
+function build(kind, low, density) {
   const tall = kind === 'tower',
     one = kind === 'line';
   const H = tall ? 256 : one ? 124 : 147;
@@ -122,7 +122,7 @@ function build(kind, low) {
       face(c, [-534, hook.y - H + 7, -484, hook.y - H + 7, -343, hook.y - 4, -388, hook.y - 4], '#40193523');
       face(c, [-492, hook.y - H + 7, -478, hook.y - H + 7, -336, hook.y - 4, -343, hook.y - 4], '#4019351b');
     },
-    low ? 0.72 : 1.05,
+    density,
   );
   const { width, h, d, col, text } = hook;
   const load = paper(
@@ -136,7 +136,7 @@ function build(kind, low) {
     },
     low ? 0.89 : 1.32,
   );
-  return { dock, load, hook, kind, span, top, end, floor, y };
+  return { dock, load, hook, kind, span, top, end, floor, y, density };
 }
 function cargo(s, k) {
   const { c, t } = s;
@@ -186,11 +186,15 @@ function draw(s, x, y, b) {
   const { c, W, H, t } = s;
   const ratio = b.w / b.h;
   const kind = ratio < 1.26 ? 'tower' : ratio > 2.56 ? 'line' : 'train';
-  if (!rack || rack.kind !== kind) {
-    drop();
-    rack = build(kind, s.low);
-  }
   const k = min(b.w / 1130, b.h / (kind === 'line' ? 289 : kind === 'tower' ? 1050 : 607));
+  // On a small phone the dock can cost 5 MiB at the default
+  // density. Leave enough samples to shear the ribs of the freight,
+  // and reuse the denser copy if the browser bars come back.
+  const density = s.low ? (k * s.sharp < 0.48 ? 0.56 : 0.72) : 1.05;
+  if (!rack || rack.kind !== kind || rack.density < density) {
+    drop();
+    rack = build(kind, s.low, density);
+  }
   c.save();
   c.translate(x + 27 * k, y + 11 * k);
   c.scale(k, k);
