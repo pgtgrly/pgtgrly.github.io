@@ -34,7 +34,7 @@ layout: null
       </div>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ul class="credits">
-        {% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}<span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        {% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
       </ul>
     </div>
   </section>
@@ -65,7 +65,7 @@ layout: null
         <p class="aside live"><button type="button" data-cue="writing">Cut the film</button></p>
       </div>
       <ol class="credits">
-        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}<span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
       </ol>
       <div class="double">
         <a href="/blog/">{{ t.say.posts }}</a>
@@ -80,14 +80,18 @@ layout: null
       <h2>Find me</h2>
       <p class="aside live"><button type="button" data-cue="end">Start the car</button></p>
     </div>
-    <ul class="double names">
-      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      <li><a href="/blog/">{{ t.say.blog }}</a></li>
-      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-    </ul>
+    <div class="double names">
+      <ul class="routes">
+        {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      </ul>
+      <ul class="routes">
+        <li><a href="/blog/">{{ t.say.blog }}</a></li>
+        <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      </ul>
+    </div>
     <p class="double onward">
-      <a href="#top">Run it again</a>
-      {% for e in ways_out %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}
+      <span class="routes"><a href="#top">Run it again</a>{% for e in ways_out limit: 1 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}</span>
+      <span class="routes">{% for e in ways_out offset: 1 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}</span>
     </p>
   </div>
 </footer>
