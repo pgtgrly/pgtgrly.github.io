@@ -145,21 +145,30 @@ html:not(.js) .world {
   clip-path: polygon(0.7rem 0, calc(100% - 1.1rem) 0, 100% 38%, calc(100% - 0.4rem) 100%, 1.3rem 96%, 0 62%);
   font-size: 1.08rem;
 }
-/* the words are let into stone, and drawn exactly where that stone is */
-.lit .sign {
+/* Only the frame moves through the city. The inscription is ordinary
+   type on an unscaled plane when a phone is facing the stone. */
+.tablet {
+  display: contents;
+}
+.lit .tablet {
+  display: block;
   position: fixed;
   left: 0;
   top: 0;
   transform-origin: 0 0;
-  will-change: transform, opacity;
+  opacity: 0;
+}
+.lit .tablet.lengthy {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+.lit .sign {
+  position: relative;
   box-sizing: border-box;
   color: var(--ink);
-  opacity: 0;
+  text-shadow: none;
   font-size: calc(var(--u, 1) * 30px);
   line-height: 1.34;
-  text-shadow:
-    0 -0.03em 0.02em #000,
-    0 0.03em 0.02em #ffffff26;
 }
 :where(.sign p, .sign ul) {
   margin: 0;
@@ -219,7 +228,7 @@ html:not(.js) .world {
 .ways a {
   white-space: nowrap;
 }
-.on > .sign {
+.on .sign {
   pointer-events: auto;
 }
 /* put away: the arrows between the apps let a press through as well */
@@ -358,6 +367,9 @@ html:not(.lit) .front .top {
   }
   .stop {
     min-height: 0 !important;
+  }
+  .lit .tablet {
+    display: contents;
   }
   .sign,
   .lit .sign {
@@ -571,6 +583,9 @@ html:not(.lit) .app h3 .chased-gold {
   min-height: calc(158svh + var(--extra, 0px));
 }
 .lit.cut-stone .sign {
+  --app-w: 0px;
+  --aside-size: max(0.94em, 14px);
+  overflow-wrap: anywhere;
   font-size: clamp(1rem, 1.95vw, 1.2rem);
   line-height: 1.28;
 }
@@ -590,7 +605,15 @@ html:not(.lit) .app h3 .chased-gold {
   margin-top: 0.37em;
 }
 .lit.cut-stone .sign li + li {
-  margin-top: 0.21em;
+  margin-top: 0.4em;
+}
+.lit.cut-stone .sign li span {
+  display: block;
+  color: #f6e9d4;
+  font-size: max(0.92em, 15px);
+}
+.lit.cut-stone .sign li a {
+  text-wrap: pretty;
 }
 .lit.cut-stone .sign p > :is(a, button) {
   margin-right: 0.47em;
@@ -599,6 +622,11 @@ html:not(.lit) .app h3 .chased-gold {
 .lit.cut-stone .sign p > :is(a, button),
 .lit.cut-stone .sign .apps > .apps-nav > button {
   min-height: 45px;
+}
+.lit.cut-stone .sign .apps > .apps-nav > button {
+  min-width: 44px;
+  width: 44px;
+  flex: 0 0 44px;
 }
 .lit.cut-stone .sign .apps-nav {
   margin: 0;

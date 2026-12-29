@@ -673,7 +673,7 @@ export function studio(w, r, M, say, tall, compact) {
   if (apps.app !== game) select({ app: apps.app });
   else casting.group.visible = false;
   let pending = 0;
-  apps.onFrame((change) => {
+  const unbind = apps.onFrame((change) => {
     select(change);
     if (!w.still) return;
     if (!w.soft) return w.redraw();
@@ -683,6 +683,14 @@ export function studio(w, r, M, say, tall, compact) {
       if (change.app === apps.app) w.redraw();
     });
   });
+  w.signal.addEventListener(
+    'abort',
+    () => {
+      unbind();
+      if (pending) cancelAnimationFrame(pending);
+    },
+    { once: true },
+  );
   w.every((dt, u) => {
     if (u < 3.3 || u > 4.8) {
       flash.intensity = 0;

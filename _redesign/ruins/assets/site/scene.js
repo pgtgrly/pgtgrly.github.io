@@ -121,9 +121,11 @@ function inscription(frame, d, side, w) {
   const t = Math.tan((lens * PI) / 360) * (tall ? 1.7 : view / ratio);
   const height = 2 * d * t;
   const px = w.H / height;
-  const width = tall ? w.W * 0.908 : Math.min(w.W * 0.518, 560);
-  const room = tall ? Math.min(w.H * 0.588, 530) : w.H - Math.max(73, w.H * 0.215);
-  const y = tall ? -0.29 : -0.13;
+  const width = tall ? Math.min(w.W * 0.908, 680) : Math.min(w.W * 0.518, 560);
+  // The canvas spans the large viewport. Centre the stone in the space
+  // actually clear of the browser controls when the reader arrives.
+  const room = tall ? Math.min(w.viewHeight * 0.588, 530) : w.viewHeight - Math.max(73, w.viewHeight * 0.215);
+  const y = 1 - ((tall ? 1.29 : 1.13) * w.viewHeight) / w.H;
   const x = tall ? 0 : side * (0.925 - width / w.W);
   const p = spot(
     frame,
@@ -134,7 +136,15 @@ function inscription(frame, d, side, w) {
     room / px,
     { aspect: ratio },
   );
-  return { ...p, ry: Math.atan2(-f.x, -f.z), rx: Math.asin(f.y), px, pad: 11 / px };
+  return {
+    ...p,
+    ry: Math.atan2(-f.x, -f.z),
+    rx: Math.asin(f.y),
+    px,
+    pad: 11 / px,
+    centreX: ((1 + x) * w.W) / 2,
+    centreY: ((1 - y) * w.H) / 2,
+  };
 }
 
 // Reframe the inscriptions and move the existing stonework with them.
@@ -144,7 +154,8 @@ let current = [];
 let lastRead = 0;
 function fitSigns(w, reading) {
   tall = w.W / w.H < 0.9;
-  const compact = tall ? w.W < 462 || w.H < 730 : w.W < 1060 || w.H < 628;
+  w.viewHeight = Math.min(w.H, innerHeight);
+  const compact = tall || w.W < 1060 || w.H < 628;
   document.documentElement.classList.toggle('cut-stone', compact);
   // Choose between the two original splines. Both were sampled when the
   // camera was made, so turning the phone needs no new geometry.
@@ -156,8 +167,8 @@ function fitSigns(w, reading) {
     const s = signs[q.name];
     Object.assign(q, s, { u: s.u ?? 1, pad: s.pad ?? (tall ? 0.22 : 0.3), compact });
     q.size();
-    q.el.parentElement.toggleAttribute('data-extra', q.travel > 0);
-    q.el.parentElement.style.setProperty('--extra', q.travel ? Math.round(q.travel * 1.65) + 'px' : '');
+    q.host.toggleAttribute('data-extra', q.travel > 0);
+    q.host.style.setProperty('--extra', q.travel ? Math.round(q.travel * 1.65) + 'px' : '');
     q.move?.();
     q.slide(lastRead);
   }
@@ -191,6 +202,7 @@ function openSigns(w) {
       if (w.still) w.run?.(0);
     });
     for (const sheet of current) watch.observe(sheet.el);
+    w.signal.addEventListener('abort', () => watch.disconnect(), { once: true });
     restore((i, _section, target) => {
       const at = current.find((q) => q.i === i)?.read(target) ?? i;
       scrollTo({ top: w.scrollFor(at), behavior: 'instant' });
@@ -838,9 +850,10 @@ if (Q.has('wake')) {
   U.uWave.value = 900 * U.uWake.value;
 }
 const w = await start(plan);
-if (!Q.has('lab')) {
-  $('[data-wake]').addEventListener('click', () => w.star2.toggle());
-  $('[data-fuse]').addEventListener('click', () => w.studio?.light());
+if (!Q.has('lab') && !w.signal.aborted) {
+  const bound = { signal: w.signal };
+  $('[data-wake]').addEventListener('click', () => w.star2.toggle(), bound);
+  $('[data-fuse]').addEventListener('click', () => w.studio?.light(), bound);
   w.star2.words();
   w.star2.ears.push((on) => {
     if (!on) return;
@@ -853,26 +866,40 @@ if (!Q.has('lab')) {
     $('[data-sound]'),
     () => import('./hum.js'),
     ({ hum }) => hum(w),
+    false,
+    w.signal,
   );
   // reaching a link by keyboard walks you to where it is
-  addEventListener('focusin', (e) => {
-    const s = e.target.closest?.('.stop'),
-      i = s ? w.stop(s.dataset.stop) : -1;
-    if (i < 0 || !e.target.matches(':focus-visible')) return;
-    const sheet = current.find((plate) => plate.i === i);
-    if (!sheet) return;
-    if (s.classList.contains('on') && !sheet.travel) return;
-    scrollTo({ top: w.scrollFor(sheet.read(e.target)), behavior: 'instant' });
-  });
-  $('.skip').addEventListener('click', (e) => {
-    e.preventDefault();
-    scrollTo({ top: w.scrollFor(1), behavior: 'instant' });
-    $('#about').tabIndex = -1;
-    $('#about').focus({ preventScroll: true });
-  });
-  for (const a of $$('a[href="#top"]'))
-    a.addEventListener('click', (e) => {
+  addEventListener(
+    'focusin',
+    (e) => {
+      const s = e.target.closest?.('.stop'),
+        i = s ? w.stop(s.dataset.stop) : -1;
+      if (i < 0 || !e.target.matches(':focus-visible')) return;
+      const sheet = current.find((plate) => plate.i === i);
+      if (!sheet) return;
+      if (s.classList.contains('on') && !sheet.travel) return;
+      w.jump?.(sheet.read(e.target));
+    },
+    bound,
+  );
+  $('.skip').addEventListener(
+    'click',
+    (e) => {
       e.preventDefault();
-      scrollTo({ top: 0, behavior: w.still ? 'instant' : 'smooth' });
-    });
+      scrollTo({ top: w.scrollFor(1), behavior: 'instant' });
+      $('#about').tabIndex = -1;
+      $('#about').focus({ preventScroll: true });
+    },
+    bound,
+  );
+  for (const a of $$('a[href="#top"]'))
+    a.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        scrollTo({ top: 0, behavior: w.still ? 'instant' : 'smooth' });
+      },
+      bound,
+    );
 }
