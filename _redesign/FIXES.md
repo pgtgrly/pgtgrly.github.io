@@ -1838,8 +1838,8 @@ I read the opening, studio, work, writing and last links of Caldera, Gantry, Loc
 
 ### bonbon
 
-- [ ] **bonbon-1** (clear, small, seen, layout). Scrolling while the scene is held back leaves no gap for the shortcuts between Talks and Writing. They land on top of a talk or its date at seven positions. *At:* 390 × 844, while the page is still flat. *File:* `assets/site/site.css`. *Fix:* Keep a clear strip between the sweets and the receipt before the illustrations arrive.
-- [ ] **bonbon-2** (clear, small, seen, layout). With the first gap restored, shorter phones still have a stretch of Writing and Find me with no room for the shortcuts. *At:* 360 × 640, loading view. *Fix:* Leave the same space below the last date on the receipt.
+- [x] **bonbon-1** (clear, small, seen, layout). Scrolling while the scene is held back leaves no gap for the shortcuts between Talks and Writing. They land on top of a talk or its date at seven positions. *At:* 390 × 844, while the page is still flat. *File:* `assets/site/site.css`. *Fix:* Keep a clear strip between the sweets and the receipt before the illustrations arrive. *Checked:* The menu stayed clear across 47 scroll positions each at 390 × 844 and 1440 × 900 with the scene script held back.
+- [x] **bonbon-2** (clear, small, seen, layout). With the first gap restored, shorter phones still have a stretch of Writing and Find me with no room for the shortcuts. *At:* 360 × 640, loading view. *Fix:* Leave the same space below the last date on the receipt. *Checked:* Checked the same 47 positions at 320 × 568, 360 × 640, 393 × 702, 393 × 773 and 430 × 932, including the ends of links.
 
 ### gantry
 
