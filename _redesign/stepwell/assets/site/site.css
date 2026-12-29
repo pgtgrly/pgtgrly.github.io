@@ -602,8 +602,9 @@ html:not(.lit) .label {
   .lit .stop.end {
     padding: 64svh 0 0;
   }
+  /* Leave room for the last link before the next flight of stairs. */
   .lit .stop.season {
-    padding-block: 45svh 0;
+    padding-block: 31svh 0;
   }
   .front .list li + li {
     margin-top: 0.35rem;

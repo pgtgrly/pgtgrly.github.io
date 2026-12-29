@@ -24,7 +24,7 @@ layout: null
     <div class="label">{% if p.kind == 'studio' %}<img class="mark" src="/assets/site/studio-mark.svg" width="84" height="84" alt="">{% endif %}{% if title %}<h2 id="h-{{ p.id }}"{% if p.kind == 'studio' %} class="studio"{% endif %}>{% if p.id == 'clay' %}<span data-clay>{{ title }}</span><span class="print">{{ p.plain }}</span>{% else %}{{ title }}{% endif %}</h2>{% endif %}{% if p.text %}<p class="aside{% if p.touch %} action{% else %} look{% endif %}">{{ p.text }}</p>{% endif %}
 {% if p.id == 'mob' %}      <p class="print">{{ p.plain }}</p>{% endif %}
 {% if p.id == 'sand' and site.posts.size > 5 %}{% assign earliest = site.posts | last %}
-      <p class="aside">From the archive</p>
+      <p class="aside look">From the archive</p>
       <p class="landing"><a href="{{ earliest.url }}">{{ earliest.title }}</a></p>{% endif %}
 {% if p.id == 'clay' %}{% assign first_game = apps | first %}
       <p class="landing">{% if first_game %}<a data-store href="{{ first_game.link }}">{{ first_game.name }}</a>{% else %}<a href="{{ t.studio.url }}">{{ t.studio.name }}</a>{% endif %}</p>{% endif %}
