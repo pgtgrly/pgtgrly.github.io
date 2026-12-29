@@ -2,7 +2,14 @@
 // Small reusable pieces of the shallows. Each tile has a home in its own drawing coordinates.
 import { paper, oval, bloom, wash, sin, cos, TAU, PI, place } from './paintbox.js';
 
+export const low = document.documentElement.hasAttribute('data-low-power');
 export function tile(x, y, w, h, paint, density = 1) {
+  // A ledge can span the entire drawing. On the smaller display budget
+  // thin out its backing first, keeping bubbles and fish scales crisp.
+  if (low) {
+    const side = Math.max(w, h);
+    density = Math.min(density, side > 625 ? 0.68 : side > 264 ? 0.89 : 1.35);
+  }
   let image;
   function draw(c) {
     if (!image) draw.prepare();

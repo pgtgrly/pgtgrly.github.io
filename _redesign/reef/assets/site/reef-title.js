@@ -4,7 +4,7 @@
 import words from './words.js';
 import { max, min, clip, mix, sin, cos, wash, paper, place, random, oval } from './paintbox.js';
 import { colony } from './staghorn.js';
-import { bubbles, glint } from './tide.js';
+import { bubbles, glint, low } from './tide.js';
 
 const TYPE = '800 268px "Baloo Bhai 2",sans-serif';
 const MAX = 1e4;
@@ -121,7 +121,8 @@ export function nameplate() {
       const width = max(m.width, m.actualBoundingBoxRight + m.actualBoundingBoxLeft);
       return { m, text, width };
     });
-    const k = min(1.33, (split ? 1044 : 1766) / max(...sizes.map(({ width }) => width)));
+    // Bound the distance field and its colour pass along with the final plate.
+    const k = (low ? 0.74 : 1) * min(1.33, (split ? 1044 : 1766) / max(...sizes.map(({ width }) => width)));
     const rows = sizes.map((row) => build(row, k));
     return { rows, ratio: max(...rows.map(({ w, h }) => w / h)) };
   }

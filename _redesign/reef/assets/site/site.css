@@ -180,6 +180,7 @@ footer.stop {
   gap: clamp(1.18rem, 1.86vw, 2rem);
 }
 .top a {
+  min-width: 44px;
   justify-content: center;
   font-size: 1.1rem;
   font-weight: 600;
@@ -245,8 +246,37 @@ footer.stop {
   text-wrap: pretty;
   text-decoration: none;
 }
-.list a:hover {
+/* Distinguish the linked title from its date, even without colour.
+   A city generally stays together, but very long names can wrap. */
+.list a > span {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.13em;
+  text-decoration-color: color-mix(in srgb, currentColor 74%, transparent);
+}
+.list a:is(:hover, :focus-visible) > span {
+  text-decoration-thickness: 0.1em;
+  text-decoration-color: currentColor;
+}
+.list small span {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+.shelf {
+  display: flex;
+  gap: 0.1rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.shelf h2 {
+  margin: 0;
+}
+.shelf > a {
+  white-space: nowrap;
 }
 .list small {
   display: block;
@@ -914,4 +944,41 @@ footer.stop {
     display: block;
     min-height: auto;
   }
+}
+
+.shelf + .list {
+  margin-top: 0.48em;
+}
+/* Close the water between the anemone and its list without making
+   the coral or the lettering any smaller. */
+@media (max-width: 37rem) and (orientation: portrait) {
+  :is(.lit, .developing) .bed.garden {
+    gap: 0.72rem;
+    padding-block: 3.72svh;
+  }
+  :is(.lit, .developing) .garden [data-view] {
+    height: min(42svh, 75vw);
+  }
+  .garden .list a {
+    /* Leave room above the hint for the site links when the last
+       entry scrolls into view on a short phone. */
+    padding-block: clamp(0.3em, calc(0.4em + 1svh - 7.5px), 0.4em);
+  }
+}
+
+/* The small engraving belongs to the printed page. It leaves as
+   soon as the larger illustration takes its place. */
+.app svg.treasure {
+  display: none;
+}
+html:not(.lit, .developing) .app p {
+  display: flow-root;
+}
+html:not(.lit, .developing) .app svg.treasure {
+  display: block;
+  float: right;
+  width: min(29%, 6rem);
+  height: auto;
+  margin: 0 0 0.22em 0.6em;
+  pointer-events: none;
 }
