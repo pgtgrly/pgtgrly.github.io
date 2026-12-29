@@ -1696,7 +1696,7 @@ The name remains distinct among the branches, the pruning hint sits near the tre
 
 The ticket reads at both angles. The map and three destinations agree with Talks. The flip board and the app picker can be read together. The first printed date matches the machine. In both endings the five stations line up with five links below the train.
 
-- [ ] **transit-1** (minor, small, seen, layout). On a phone the first station leaves Jose on a line by itself. The fifth ticket is partly through the bottom edge while there is space above the turnstile. *File:* `assets/site/site.css`. *Fix:* Keep the city together and bring the last ticket farther into view.
+- [ ] **transit-1** (minor, small, seen, layout). On a phone the first station leaves Jose on a line by itself. The fifth ticket is partly through the bottom edge while there is space above the turnstile. *File:* `assets/site/site.css`. *Fix:* Keep the city together and bring the last ticket farther into view. *Second look:* The fifth ticket now fits, but All posts still falls below it. Put the index beside Writing and leave sky between the route map and the menu.
 
 ### cyanotype (reads 4 of 5)
 
