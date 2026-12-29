@@ -48,7 +48,12 @@ const fail = (e) => {
     String(e).slice(0, 1500),
   );
   root.classList.remove('deep', 'lit');
-  for (const s of stops) s.removeAttribute('style');
+  delete root.dataset.at;
+  for (const s of [...stops, $('.return')]) {
+    s?.removeAttribute('style');
+    s?.removeAttribute('data-far');
+    s?.classList.remove('on');
+  }
 };
 const go = () => {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });

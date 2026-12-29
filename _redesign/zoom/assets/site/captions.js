@@ -9,7 +9,7 @@ import { out, into, cam } from './draw.js';
 // the words go with the picture they stand in
 let openAt = -2;
 export const words_ = () => {
-  const v = cam(state.z);
+  const v = cam(state.z, true);
   let c = out(v.c, mod(v.g)),
     g = v.g - 1;
   const got = new Set();
@@ -29,10 +29,13 @@ export const words_ = () => {
     if (m < 0.05 || m > 6.5) continue;
     got.add(s);
     // The ink lifts first when the camera dives. The reader never sees half a line at the edge.
-    s.style.transform =
-      Math.abs(m - 1) < 0.0008 && Math.abs(x) < 0.3 && Math.abs(y) < 0.3
-        ? 'none'
-        : `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${c.r.toFixed(4)}rad) scale(${m.toFixed(4)})`;
+    // Let the browser typeset the resting label at whole pixels. The
+    // camera transform belongs only to the dive between two pictures.
+    const reading = Math.abs(m - 1) < 0.0008 && Math.abs(x) < 0.3 && Math.abs(c.r) < 0.0008;
+    s.style.top = reading ? Math.round(y) + 'px' : '';
+    s.style.transform = reading
+      ? 'none'
+      : `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${c.r.toFixed(4)}rad) scale(${m.toFixed(4)})`;
     const show = smooth(0.7, 0.99, m) * (1 - smooth(1.001, 1.065, m));
     s.style.opacity = show.toFixed(3);
     s.classList.toggle('on', show > 0.88);
@@ -42,6 +45,7 @@ export const words_ = () => {
     if (!got.has(s)) {
       s.style.opacity = '0';
       s.style.transform = 'none';
+      s.style.top = '';
       s.setAttribute('data-far', '');
       s.classList.remove('on');
     }
