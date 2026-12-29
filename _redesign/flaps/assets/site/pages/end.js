@@ -38,13 +38,22 @@ export class End extends Page {
   get links() {
     return this.all('.find a');
   }
+  // A short label like X is still a full button. Reserve whole cards
+  // for its tap area and the perspective of this end of the wall.
+  get minimum() {
+    return Math.ceil((this.grid.tall ? 50 : 53) / this.grid.cw);
+  }
+  get pitch() {
+    const { tall, rh } = this.grid;
+    return Math.max(tall ? 4 : 3, Math.ceil((tall ? 51 : 55) / rh));
+  }
   /* the links flow like chips, as many to a row as fit */
   #flow(w) {
     const { print } = this.wall;
     let [x, row] = [0, 0];
     return this.links.map((el) => {
       const text = (el.dataset.text ??= el.textContent.trim());
-      const wide = Math.ceil(print.width(text)) + 1;
+      const wide = Math.max(this.minimum, Math.ceil(print.width(text))) + 1;
       if (x && x + wide > w) [x, row] = [0, row + 1];
       const at = [x, row];
       x += wide + 2;
@@ -52,7 +61,7 @@ export class End extends Page {
     });
   }
   #rows(w) {
-    return ((this.#flow(w).at(-1)?.[1] ?? -1) + 1) * (this.grid.tall ? 4 : 3);
+    return ((this.#flow(w).at(-1)?.[1] ?? -1) + 1) * this.pitch;
   }
   place() {
     const { tall } = this.grid;
@@ -65,7 +74,8 @@ export class End extends Page {
       const back = el.hash === '#top';
       this.say(el, {
         x: x + 1 + dx,
-        y: y + row * (tall ? 4 : 3),
+        y: y + row * this.pitch,
+        least: this.minimum,
         w: w,
         on: back ? 'coral' : 'cream',
         ink: back ? 'night' : 'navy',
