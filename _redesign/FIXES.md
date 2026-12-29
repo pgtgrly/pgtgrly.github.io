@@ -1662,6 +1662,42 @@ Fix the place of the menu before the picture comes, so that it doesn't jump on p
 - [x] **foxtrot-2** (minor, small, seen, motion). In the first seconds the letters of PRANAV walk in one by one among the letters of GARG, so the name cannot be read 2.5 seconds after the picture came. *At:* phone and desktop, first screen. *File:* `assets/site/acts/title.js`. *Fix:* Start with all letters in place and let them dance from there.
 - [x] **foxtrot-3** (minor, small, code, reading). On a phone the posts other than the first are set in two narrow columns at 14 px. *At:* phone, writing. *File:* `assets/site/site.css:413`. *Fix:* One column at 1rem for tall windows.
 
+## Batch D: 20 worlds added after the first 112
+
+The scores describe the original pictures, before the fixes below. Each review covers the opening, talks, studio, writing and last links at 390 × 844 and 1440 × 900. In a long list the reader can always scroll on. An item below calls out a broken line or awkward stopping place even where the browser found no clipping. Keep the text size and the whole list.
+
+### dirigible (reads 5 of 5)
+
+Both names fit the hull. The captain's horn points out of the talk list, the winch clears the app controls and the seal leaves the airmail address legible. On the desktop the entire letter fits. The beacon stays above or beside the links.
+
+- [ ] **dirigible-1** (minor, small, seen, layout). On the phone the last title starts at the foot of Writing. The first conference leaves Jose on its own line. *File:* `assets/site/site.css`. *Fix:* Keep San Jose together and let the letter use more of the screen.
+- [ ] **dirigible-2** (minor, small, seen, finding the way). Blog sits by itself under four links on the phone, with a second group just beneath it. *File:* `assets/site/site.css`. *Fix:* Balance the rows around the beacon.
+
+### regatta (reads 4 of 5)
+
+The two boats frame the name even on the phone. Both the lighthouse and the crewmates leave their actions in view. The chart numbers match the posts. On the desktop the fifth pin, article and date all fit. The sunset makes a clear break before Find me.
+
+- [ ] **regatta-1** (clear, small, seen, layout). On the phone the heading, index link and chart hint take three rows, and the fourth date straddles the lower edge. *File:* `assets/site/site.css`. *Fix:* Put All posts beside Writing where there is room and give the numbered rows the space back.
+- [ ] **regatta-2** (minor, small, seen, reading). San and Jose split at the lighthouse and Blog floats alone under the other links at sunset. *File:* `assets/site/site.css`. *Fix:* Keep the place together and balance the final links.
+
+### orrery (reads 5 of 5)
+
+The disc carries the name well at both sizes. The globe leaves room for the talks, and the hanging moons explain the word on the studio card. The constellation and the posts each have their own space on desktop. The shutters open clear of the last links.
+
+- [ ] **orrery-1** (minor, small, seen, layout). On the phone a whole row goes to All posts. The fourth date touches the bottom and there is no sign of the fifth title. At the end Blog is alone in the second row. *File:* `assets/site/site.css`. *Fix:* Pair the heading and index, rebalance the exit rows and keep San Jose together under Talks.
+
+### orangery (reads 4 of 5)
+
+The name remains distinct among the branches, the pruning hint sits near the tree and the seed selector stays inside the green frame. The notebook and steamed glass are easy to recognise in both layouts. The wide spread leaves a clear margin beside the binding.
+
+- [ ] **orangery-1** (clear, small, seen, reading). Dates and venues have their own underlines, so each talk and post looks like two links. At phone width Jose is stranded and the fourth notebook date meets the edge. *File:* `assets/site/site.css`. *Fix:* Underline titles only, let the whole row stay tappable, keep the city together and give the list more room.
+
+### transit (reads 5 of 5)
+
+The ticket reads at both angles. The map and three destinations agree with Talks. The flip board and the app picker can be read together. The first printed date matches the machine. In both endings the five stations line up with five links below the train.
+
+- [ ] **transit-1** (minor, small, seen, layout). On a phone the first station leaves Jose on a line by itself. The fifth ticket is partly through the bottom edge while there is space above the turnstile. *File:* `assets/site/site.css`. *Fix:* Keep the city together and bring the last ticket farther into view.
+
 ## 8. Waits for PG
 
 Nothing here is a fault. Do not start any of it without PG's answer.
