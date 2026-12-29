@@ -44,7 +44,10 @@ const noise = (detail) => document.dispatchEvent(new CustomEvent('noise', { deta
 function visit(s, i) {
   const { H, c } = s;
   const f = s.frame(i);
-  const y = middle(s, f);
+  // Let the upper bar and crate clear the links. The planter and book both
+  // have a strip of floor before the paper starts.
+  const room = i === 1 ? min(16, 0.049 * f.h) : i === 3 ? min(40, 0.124 * f.h) : 0;
+  const y = middle(s, f) + (portrait(s) ? room : 0);
   const k = ratio(s, i);
   const reach = i ? 464 * k : f.h * 0.58 + 71;
   if (y + reach < 0 || y - reach > H) return;
