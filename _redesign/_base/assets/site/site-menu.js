@@ -16,18 +16,34 @@ function showing(el) {
   return css.opacity !== '0' && css.visibility === 'visible';
 }
 
-function available(el, w, h, menu) {
-  const r = el.getBoundingClientRect();
-  if (!r.width || !r.height || r.top < 0 || r.left < 0 || r.right > w + 1 || r.bottom > h + 1 || !showing(el))
-    return false;
-  const x = (r.left + r.right) * 0.5,
-    y = (r.top + r.bottom) * 0.5;
-  const under = document.elementFromPoint(x, y);
-  // The original links can fade in where we are sitting. See what
-  // would be tappable there if we got out of the way.
-  if (menu.contains(under))
-    return el.contains(document.elementsFromPoint(x, y).find((item) => !menu.contains(item)) ?? null);
-  return el.contains(under);
+function available(group, w, h, menu) {
+  // The three links must share a line. A slanted strip can have slightly
+  // different baselines, so check that their vertical extents intersect.
+  let top = 0,
+    bottom = h;
+  for (const el of group) {
+    const r = el.getBoundingClientRect();
+    top = Math.max(top, r.top);
+    bottom = Math.min(bottom, r.bottom);
+    if (
+      !r.width ||
+      bottom <= top ||
+      r.top < 0 ||
+      r.left < 0 ||
+      r.right > w + 1 ||
+      r.bottom > h + 1 ||
+      !showing(el)
+    )
+      return false;
+    const x = (r.left + r.right) * 0.5,
+      y = (r.top + r.bottom) * 0.5;
+    let under = document.elementFromPoint(x, y);
+    // The original links can fade in where we are sitting. Look just
+    // beneath the menu to see what would be tappable if it moved.
+    if (menu.contains(under)) under = document.elementsFromPoint(x, y).find((item) => !menu.contains(item));
+    if (!el.contains(under ?? null)) return false;
+  }
+  return true;
 }
 
 // Each writing surface can be much larger than its text. Watch the
@@ -192,15 +208,14 @@ export function keepMenu(template) {
   // Resolve relative hrefs here, not in the inert template document.
   // A post link, a footer and Visit the studio can all be visible at
   // once. Only a group of links together can replace the menu.
-  const originals = [...document.links].filter((el) => !el.closest('#first-view'));
   document.body.append(menu);
   const urls = [...menu.querySelectorAll('a')].map((a) => a.href);
-  const groups = originals
-    .filter((el) => el.href === urls[0])
-    .map((first) =>
-      urls.map((url) => originals.find((el) => el.parentElement === first.parentElement && el.href === url)),
-    )
-    .filter((group) => group.every(Boolean));
+  // Colony and Stepwell also offer all three destinations among eight
+  // footer buttons. Keep the row above the buttons in those scenes.
+  const groups = [...document.links]
+    .filter((el) => el.href === urls[0] && !el.closest('#first-view,#site-links'))
+    .map((first) => [first, first.nextElementSibling, first.nextElementSibling?.nextElementSibling])
+    .filter((group) => group.every((el, i) => el?.href === urls[i]));
   let frame,
     quiet,
     where,
@@ -213,7 +228,7 @@ export function keepMenu(template) {
       h = innerHeight;
     if (
       document.documentElement.hasAttribute('data-starting') ||
-      groups.some((group) => group.every((el) => available(el, w, h, menu)))
+      groups.some((group) => available(group, w, h, menu))
     ) {
       if (!menu.hidden) menu.hidden = true;
       where = null;

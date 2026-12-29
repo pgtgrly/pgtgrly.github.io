@@ -32,15 +32,19 @@ export function menu() {
     if (!list.some((el) => el.href === a.href && reachable(el))) faults.add('cannot reach ' + a.textContent);
   }
   const native = [...document.links].filter((a) => !a.closest('#site-links,#first-view'));
-  const together = native.some(
-    (first) =>
-      first.href === links[0].href &&
-      links.every((a) =>
-        native.some(
-          (other) => first.parentElement === other.parentElement && a.href === other.href && reachable(other),
-        ),
-      ),
-  );
+  const together = native.some((first) => {
+    let el = first,
+      top = 0,
+      bottom = h;
+    for (const link of links) {
+      if (el?.href !== link.href || !reachable(el)) return false;
+      const b = el.getBoundingClientRect();
+      top = Math.max(top, b.top);
+      bottom = Math.min(bottom, b.bottom);
+      el = el.nextElementSibling;
+    }
+    return bottom > top;
+  });
   if (row.hidden) {
     if (!together) faults.add('site links are scattered');
     return [...faults];
