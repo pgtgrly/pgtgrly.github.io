@@ -1,10 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A night village on floating islands, where the houses are the letters of a name. This starts it and keeps it going.
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { whileVisible } from './visible.js';
 import { apps } from './apps.js';
 import { painter } from './run/gl.js';
-import { PIN, START, WARM, calm, canvas, root, stops, $ } from './run/page.js';
+import { PIN, START, WARM, calm, canvas, root, $ } from './run/page.js';
 import { plainPainter } from './run/plain.js';
 import { fade, mark, measure, read, where } from './run/road.js';
 import { Scene } from './run/scene.js';
@@ -82,26 +83,16 @@ window.photograph = async (u, warm = WARM) => {
 
 // The small-screen island travels with the words. A wide one stands still
 // while its caption scrolls. Keep the same switch in hand across the turn.
-const row = $('#studio .apps-nav');
-let resizing,
-  turning = false,
-  atStudio = false;
-if (row && !PIN)
-  new IntersectionObserver(([entry]) => {
-    if (!turning) atStudio = entry.isIntersecting;
-  }).observe(row);
+const turns = pageTurns('.stop', { reveal: read });
+let resizing;
 addEventListener('resize', () => {
-  turning = true;
   clearTimeout(resizing);
   resizing = setTimeout(() => {
     const turned = scene.f.vw !== canvas.clientWidth;
     if (!scene.f.same({ vw: canvas.clientWidth, vh: canvas.clientHeight })) scene.build();
     settle();
-    if (turned && atStudio) {
-      read(1, stops[1], row);
-      scene.jump(1);
-    }
-    turning = false;
+    turns.fit();
+    if (turned && !PIN) scene.jump(where());
     redraw();
   }, 140);
 });

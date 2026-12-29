@@ -27,7 +27,9 @@ layout: null
     <p class="aside">Every window works. Put one out, and somebody will notice.</p>
     <p class="do"><button type="button" data-lights data-wake="Wake them up" hidden>Put them all to bed</button></p>
   </div></div></header>
-  <section class="stop left" id="studio" aria-labelledby="h-s"><div class="view"><div class="copy">
+  <section class="stop left" id="studio" aria-labelledby="h-s"><div class="view">
+    <span class="skyline" aria-hidden="true" data-menu-clear></span>
+    <div class="copy">
     <h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="line">{{ t.studio.line | join: " <br>" }}</p>
     <p>{{ t.studio.about }} {{ cast_line }}</p>

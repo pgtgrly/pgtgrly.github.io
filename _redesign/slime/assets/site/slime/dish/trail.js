@@ -20,14 +20,17 @@ export function trail(gl, tools, crowd) {
     hintB = buf(),
     hintV = vao(box, 2, hintB),
     skin = coat(gl, tools, box),
-    agents = [0, 1].map(() => {
-      const d = new Float32Array(crowd[0] * crowd[1] * 4);
-      for (let i = 0; i < d.length; i += 4) {
-        d[i] = d[i + 1] = NOWHERE;
-        d[i + 2] = Math.random() * 6.28;
-      }
-      return fbo(tex(gl.RGBA32F, ...crowd, gl.RGBA, gl.FLOAT, gl.NEAREST, d));
-    });
+    agents = seed();
+  // Inactive rows may wake in either texture. Start each at the
+  // same angle and release the single sheet of seed data on return.
+  function seed() {
+    const d = new Float32Array(crowd[0] * crowd[1] * 4);
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = d[i + 1] = NOWHERE;
+      d[i + 2] = Math.random() * 6.28;
+    }
+    return [0, 1].map(() => fbo(tex(gl.RGBA32F, ...crowd, gl.RGBA, gl.FLOAT, gl.NEAREST, d)));
+  }
   let N = [0, 0],
     two = null, // the trail now, and the one before
     seen = null, // the trail with the skin on it: what the light falls on

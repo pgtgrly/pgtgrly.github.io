@@ -12,13 +12,14 @@ import { gpu } from './gpu.js';
 import { Hand } from './hand.js';
 import { lay } from './pin.js';
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { Ride } from './ride.js';
 import { makeStage } from './stage.js';
 import { finder } from './touch.js';
 import { Sound } from './sound/sound.js';
 import { plan as tune } from './tune.js';
 import { valley } from './valley.js';
-import { look } from './view.js';
+import { hang, look } from './view.js';
 import { LATER } from './wake.js';
 
 const lowPower = document.documentElement.hasAttribute('data-low-power');
@@ -308,10 +309,17 @@ async function start() {
   let dirty = true;
 
   // the pictures were composed for a certain shape of window; a narrower one steps back until everything fits
+  let sheet;
   const camera = (u) => {
     const aspect = canvas.width / canvas.height;
     const pose = ride.pose(u);
-    const fit = Math.max(1, (wide ? 1.5 : 0.46) / aspect);
+    let fit = Math.max(1, (wide ? 1.5 : 0.46) / aspect);
+    if (sheet && Math.abs(u - 4) < 0.47) {
+      const k = 1 - smooth(0, 0.47, Math.abs(u - 4));
+      fit /= 1 + k * (sheet.zoom - 1);
+      pose.shift = k * sheet.shift;
+      pose.lift += k * sheet.lift;
+    }
     const fov = (Math.atan(Math.tan((pose.fov * Math.PI) / 360) * fit) * 360) / Math.PI;
     return look({ ...pose, fov, aspect, high: canvas.height });
   };
@@ -367,19 +375,41 @@ async function start() {
     }
   });
 
+  let turns,
+    sized = false;
   function size() {
-    unit = Math.min(devicePixelRatio, SHARP[level], Math.sqrt(MOST / (innerWidth * innerHeight)));
-    canvas.width = Math.max(2, Math.round(canvas.clientWidth * unit));
-    canvas.height = Math.max(2, Math.round(canvas.clientHeight * unit));
-    unit = canvas.width / canvas.clientWidth;
-    stage.size(canvas.width, canvas.height);
+    const density = Math.min(devicePixelRatio, SHARP[level], Math.sqrt(MOST / (innerWidth * innerHeight)));
+    const w = Math.max(2, Math.round(canvas.clientWidth * density));
+    const h = Math.max(2, Math.round(canvas.clientHeight * density));
+    unit = w / canvas.clientWidth;
+    if (sized && canvas.width === w && canvas.height === h) return;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    stage.size(w, h);
+    sized = true;
     lined = null;
     dirty = true;
   }
   function measure() {
     // a part of the page that is taller than the window scrolls as usual; the others stand still while the camera does
-    for (const h of holds) h.parentElement.classList.toggle('long', h.scrollHeight > innerHeight + 2);
+    // Test the unrolled page at its natural height first. Clearing the
+    // previous long class also releases its extra foot after a turn.
+    for (const h of holds) h.parentElement.classList.remove('long');
+    const long = holds.filter((h) => h.scrollHeight > innerHeight + 2);
+    for (const h of long) h.parentElement.classList.add('long');
     ride.measure();
+    // Measure the margins once, not each time the camera moves.
+    sheet = null;
+    const w = innerWidth;
+    const h = innerHeight;
+    if (w > h * 0.9 || wide) {
+      const { right } = holds[4].querySelector('.words').getBoundingClientRect();
+      sheet =
+        w > h * 0.9
+          ? hang(camera(4), yard, (right + 25) * unit, 60 * unit, (w - 18) * unit, (h - 18) * unit)
+          : hang(camera(4), yard, 12 * unit, h * 0.54 * unit, (w - 12) * unit, (h - 50) * unit);
+    }
+    turns?.fit();
     float();
     dirty = true;
   }
@@ -525,6 +555,13 @@ async function start() {
   root.classList.add('painted');
   measure();
   restore();
+  turns = pageTurns('.stop', {
+    reveal(i, _, control) {
+      const bottom = control.getBoundingClientRect().bottom - holds[i].getBoundingClientRect().top;
+      const extra = clamp(bottom + 58 - innerHeight, 0, ride.spare[i]);
+      scrollTo({ top: ride.tops[i] + extra, behavior: 'instant' });
+    },
+  });
   ride.jump(ride.wanted());
   view = camera(ride.u);
   document.fonts.ready.then(measure);

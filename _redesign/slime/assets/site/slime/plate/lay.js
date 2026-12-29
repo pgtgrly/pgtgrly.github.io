@@ -4,7 +4,7 @@
 import { clamp, rng } from '../../kit/shape.js';
 import { before, after, guest, speller } from '../../speller.js';
 import { apps } from '../../apps.js';
-import { band, canvas, small, still, $, $$, noise, above } from '../page.js';
+import { band, canvas, small, still, TOOL_SPACE, $, $$, noise, above } from '../page.js';
 import { grid, NEVER } from '../mould/grid.js';
 import { feed } from '../mould/food.js';
 import { block, sow } from '../mould/ground.js';
@@ -77,6 +77,17 @@ export const signFor = (app) => {
   if (!el || !app) return null;
   const r = at(el);
   if (!r.w || !r.h) return null;
+  // On its side a short plate travels with the text. The sign must
+  // still be in sight below the links when a thumb reaches the arrows.
+  if (plate.H <= 480 && plate.W > plate.H) {
+    const bar = $('.studio .apps-nav');
+    if (bar) {
+      const row = at(bar);
+      r.h = Math.min(r.h, plate.H * 0.2);
+      const head = 66 + r.h * 0.2;
+      r.y = Math.max(r.y, row.y + row.h + TOOL_SPACE - plate.H + head);
+    }
+  }
   return app === speller && after ? spell(after, r, before.length) : { ...mark(app, r), born: plate.net.t };
 };
 const studio = () => {

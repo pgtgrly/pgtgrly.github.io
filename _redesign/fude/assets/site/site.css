@@ -135,10 +135,14 @@ h3 {
 }
 .links a {
   display: inline-block;
+  min-width: 44px;
   min-height: 44px;
   padding-block: 0.6em;
   margin-right: 1.1rem;
   font-size: 1.05rem;
+}
+.links a:last-child {
+  margin-right: 0;
 }
 .painted .first .aside.aside.aside {
   left: 58vw;
@@ -434,6 +438,11 @@ html:not(.painted) :is(.hold > .aside, .fire, .tools) {
   }
 }
 @media (min-aspect-ratio: 9/10) and (max-height: 35rem) {
+  /* The long sheets pass through this corner in landscape. The slip
+     travels away with the first sheet, leaving the whole line readable. */
+  .painted .tools {
+    position: absolute;
+  }
   .painted .stop .words {
     top: 3.4rem;
   }
@@ -510,6 +519,21 @@ html:not(.painted) .app .chop {
   }
 }
 
+@media (max-aspect-ratio: 9/10) and (min-height: 43.01rem) {
+  /* Botch and Fetch stand by the easel. Leave the strip above the
+     words clear for the links so both figures stay in view. */
+  .painted .studio .words {
+    top: 3.75rem;
+  }
+  .painted .studio .painters {
+    position: absolute;
+    pointer-events: none;
+    right: 0;
+    bottom: 0;
+    width: 62vw;
+    height: 22svh;
+  }
+}
 /* The app's larger target can be beyond the edge on short screens. */
 @media (max-aspect-ratio: 1) and (max-height: 43rem) {
   .app .chop {
