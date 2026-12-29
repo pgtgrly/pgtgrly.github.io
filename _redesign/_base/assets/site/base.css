@@ -806,6 +806,9 @@ html[data-starting] #site-links {
   touch-action: manipulation;
   pointer-events: auto;
 }
+#site-links[data-compact] a {
+  padding-inline: 4px;
+}
 #site-links a + a::before {
   all: unset;
   content: '';

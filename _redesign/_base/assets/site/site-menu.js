@@ -131,34 +131,48 @@ function obstacles(menu, queue) {
 function seat(menu, boxes, w, h, previous) {
   const width = menu.offsetWidth,
     height = menu.offsetHeight;
-  const right = w - width - 10,
-    bottom = h - height - gap;
-  const x0 = Math.max(0, Math.min(10, right)),
-    y0 = gap;
-  const fits = (x, y) =>
+  const right = w - width,
+    bottom = h - height;
+  const fits = (x, y, pad = gap) =>
     boxes.every(
       (r) =>
-        x >= r.right + gap || x + width <= r.left - gap || y >= r.bottom + gap || y + height <= r.top - gap,
+        x >= r.right + pad || x + width <= r.left - pad || y >= r.bottom + pad || y + height <= r.top - pad,
     );
-  // Keep a clear seat. Never shuttle between sides just because the
-  // reader reached the space between two lines.
+  // A reader already knows where the links sit. Keep a clear edge
+  // through small changes in the page, including a collapsing toolbar.
   if (
     previous &&
     previous[0] <= right &&
     previous[1] <= bottom &&
-    (previous[1] <= gap + 5 || previous[1] >= bottom - 5) &&
+    (previous[1] <= 10 || previous[1] >= bottom - 10) &&
     fits(...previous)
   )
     return previous;
-  const cols = [right, x0, Math.round((w - width) / 2)];
-  const rows = [y0, bottom, y0 + height + 8, bottom - height - 8];
-  for (const y of rows)
-    for (const x of cols) if (y >= 0 && x >= 0 && y <= bottom && fits(x, y)) return [x, y];
-  // A projecting caption or a column of controls can break that grid.
-  // Try the exact gaps along the edges, closest to the top first.
-  const edges = boxes.map((r) => Math.ceil(r.bottom + gap)).filter((y) => y > gap && y <= bottom);
-  for (const y of edges.sort((a, b) => a - b)) for (const x of cols) if (x >= 0 && fits(x, y)) return [x, y];
-  return [x0, y0];
+  const cols = [right - 10, 10, Math.round(right / 2)];
+  for (const y of [gap, bottom - gap, height + 13, bottom - height - 13]) {
+    for (const x of cols) if (x >= 0 && x <= right && y >= 0 && y <= bottom && fits(x, y)) return [x, y];
+  }
+
+  // A single short line can leave room beside it, even in the middle
+  // of a dense list. Move along the obstructions, not pixel by pixel.
+  const sorted = boxes.slice().sort((a, b) => b.right - a.right);
+  for (const pad of [gap, 1]) {
+    const rows = [0, ...boxes.map((r) => Math.ceil(r.bottom + pad)), bottom].filter(
+      (y) => y >= 0 && y <= bottom,
+    );
+    rows.sort((a, b) => Math.min(a, bottom - a) - Math.min(b, bottom - b));
+    for (const y of rows) {
+      let x = right - pad;
+      for (const r of sorted) {
+        if (y >= r.bottom + pad || y + height <= r.top - pad) continue;
+        if (x >= r.right + pad) break;
+        if (x + width > r.left - pad) x = Math.floor(r.left - width - pad);
+        if (x < 0) break;
+      }
+      if (x >= 0) return [x, y];
+    }
+  }
+  return null;
 }
 
 export function keepMenu(template) {
@@ -191,7 +205,12 @@ export function keepMenu(template) {
     scan ??= obstacles(menu, queue);
     const boxes = scan(w, h);
     if (menu.hidden) menu.hidden = false;
-    const next = seat(menu, boxes, w, h, where);
+    let next = seat(menu, boxes, w, h, where);
+    if (!next && !menu.hasAttribute('data-compact')) {
+      menu.setAttribute('data-compact', '');
+      next = seat(menu, boxes, w, h, null);
+    }
+    if (!next) next = [gap, gap];
     if (where && next[0] === where[0] && next[1] === where[1]) return;
     where = next;
     menu.style.left = where[0] + 'px';
@@ -219,6 +238,7 @@ export function keepMenu(template) {
   menu.addEventListener('focusout', queue);
   addEventListener('resize', () => {
     where = null;
+    menu.removeAttribute('data-compact');
     moved();
   });
   addEventListener('scroll', moved, { passive: true });
