@@ -751,6 +751,7 @@ Bring the words up first when the wall turns; they are unreadable for a second o
 - [x] **flaps-3** (minor, small, seen, words). Two of the seven phone frames below the first are the back of the wall, which has none of Pranav’s words. *At:* phone and desktop, the back of the wall. *File:* `assets/site/site.css:51`. *Fix:* 190svh in place of 270svh for .back.
 - [x] **flaps-4** (minor, medium, seen, reading). The cracks between the cards run through the words, and the wall is tilted, so the bio and the notes look scratched at their real size of about 17 px. *At:* phone, first screen and the end. *File:* `assets/site/wall/print.js:21`. *Fix:* Let the words lie on one long card without the crack, or print them a fifth larger on phones.
 - [ ] **flaps-5** (clear, small, code, reading). On a slow renderer the camera can stay partway through several turns after a swipe. Neither the title nor the next board has a complete line in view. *At:* 390 × 844, samples 2–3, 6–7 and 10–11. *File:* `assets/site/flaps.js`. *Fix:* Let the camera catch up to the reached board after a long frame and settle its lettering together.
+- [ ] **flaps-6** (clear, small, seen, reading). The back plate describes Fetch, but it is possible to stop twice in a row on this side without a line about the studio he belongs to. *At:* 390 × 844, back of the wall. *File:* `index.html`. *Fix:* Put the studio’s name on the metal plate above the wheel control.
 
 ### timessquare (reads 4 of 5)
 
@@ -892,6 +893,8 @@ Take the game buttons off the phone screen and use the room for larger handwriti
 - [x] **platformer-7** (minor, small, seen, layout). When the page opens straight on the studio, the Sound tab and exits sit on the top edge of the heading until you touch the pad. *At:* 390 × 844, `?u=2`. *File:* `assets/site/scene.js`. *Fix:* Move the document to the same stop as the camera when holding a view. *Checked:* At 390 × 844 the direct link and a return visit both leave clear space above the heading. I checked the menu at all six stops and through the four app changes.
 - [ ] **platformer-8** (clear, small, seen, overlap). The red pin touches “source” on the top sheet and the blue pin obscures the punctuation on the next one. *At:* 390 × 844, Writing. *File:* `assets/site/sheets.js`. *Fix:* Keep the pins and the runner’s ledges together, just outside the first line.
 - [ ] **platformer-9** (minor, small, seen, type). When the camera returns to the first sheet after a short held view, the pencil has written only part of the surname. *At:* 390 × 844, held photos with two warm steps. *File:* `assets/site/moment.js`. *Fix:* Complete the name in a still photo unless the shot explicitly asks for the drawing in progress.
+- [ ] **platformer-10** (clear, small, seen, reading). Plain page and All worlds run across PRANAV on a short screen. At the usual phone height the edge of Sound sits over the runner. *At:* 320 × 568 and 390 × 844, opening. *File:* `assets/site/site.css`. *Fix:* Keep the whole name and the runner clear of the opening controls.
+- [ ] **platformer-11** (minor, small, code, tapping). The two lines of the first article measure 41.5 and 41.8 px high and the second article measures 42.9 px. *At:* 320 × 568, Writing. *File:* `assets/site/site.css`. *Fix:* Increase the tap height within each sheet after the projection.
 
 ### powder (reads 4 of 5)
 
