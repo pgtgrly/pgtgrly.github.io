@@ -614,3 +614,57 @@ html:not(.js) .front .top {
     right: 0;
   }
 }
+.front .studio :is(.app h3, h2) {
+  overflow-wrap: anywhere;
+}
+@media (min-aspect-ratio: 95/100) and (max-width: 59rem) {
+  .js .studio {
+    grid-template-columns: min(30vw, 47svh) minmax(0, 1fr) minmax(0, 1.32fr);
+    font-size: max(0.94rem, min(1.12rem, 1.6svh + 0.36rem));
+    line-height: 1.28;
+  }
+  .js .studio .copy {
+    padding-right: 1rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .js .studio .copy.right {
+    padding-right: 0;
+    container-type: inline-size;
+  }
+  .js .studio .apps {
+    --app-w: 0px;
+    --app-size: max(44px, 2.75rem);
+  }
+  .js .studio .apps-nav {
+    flex-wrap: wrap;
+  }
+}
+@container (max-width:16.5rem) {
+  .js .studio .apps-nav {
+    --step-size: max(44px, 2.75rem);
+    position: relative;
+    justify-content: center;
+    margin-inline: 0;
+    padding-inline: max(var(--step-size), calc(50% - var(--step-size)));
+  }
+  .js .studio .apps-nav > [data-step] {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+  }
+  .js .studio .apps-nav > [data-step='-1'] {
+    left: 0;
+  }
+  .js .studio .apps-nav > [data-step='1'] {
+    right: 0;
+  }
+}
+@container (max-width:8.4rem) {
+  .js .studio .apps-nav > .dot {
+    display: none;
+  }
+  .js .studio .apps-nav {
+    min-height: var(--step-size);
+  }
+}
