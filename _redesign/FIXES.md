@@ -1,9 +1,9 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # What to fix on pranavgarg.in
 
-**How far this list is:** complete, 27 December 2026. Made from master at 0c1b145d by reading the code and looking at phone and desktop pictures of all 112 worlds. Nothing on it is fixed yet. Whoever fixes an item ticks its box here, in the same commit.
+**Review history.** The first survey on 27 December 2026 covered all 112 worlds at `0c1b145d`, with a phone and desktop picture of every stop. Batch D adds 20 worlds and records the second look after the fixes. The boxes below track individual results. Tick a box in the same commit as its fix.
 
-**What is on it:** 8 shared fixes, 5 recipes, 1 round of measuring, 14 items for pages that are not worlds, and 541 items in 112 worlds (24 serious, 307 clear, 210 minor), of which 116 may be settled by the shared fixes and 32 wait for PG. 105 worlds also have a "scroll and tap only" item. 10 choices are PG’s.
+**Original scope.** The first survey listed 8 shared fixes, 5 recipes, 1 round of measurements, 14 items for other pages and 541 items in the worlds (24 serious, 307 clear, 210 minor). It also listed the scroll and tap rule for 105 worlds. Part 8 keeps PG's decisions separate.
 
 ## 1. How to use this file
 
@@ -90,7 +90,8 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
   - Wrong today: `check` looks at each stop, exactly at the stop. So it says a world is clean while the words are gone or cut off everywhere else.
   - Where: `_tools/browser/look.mjs` and `hands.mjs`, `_tools/lib/check.py`.
   - Fix: add four tests at 390 by 844 with touch on. (a) **Words:** at 12 evenly spaced places from top to end, is at least one line from `content/` whole on the screen, at full strength and 13.5 px or more? Two places in a row without one is a fault. (b) **Taps:** links and buttons are 44 px high or more, and no two of their boxes overlap. (c) **Swipe:** a swipe that starts at any of nine points on the screen, at every stop, moves the page. (d) **Start:** the name, the first line and the menu are on the screen one second after the first paint, with the scripts held back for four seconds.
-  - Fixed when: `worlds check casino spray quill` reports the faults listed for them in part 7. Until the worlds are fixed, let these tests warn, not fail.
+  - Fixed when: `worlds check casino spray quill` reports the faults listed for them in part 7.
+  - [ ] Make words, taps, swipe and first paint fail the command once all 132 worlds pass. Test each failure on its own and check that a clean run succeeds.
 
 - [x] **S2. Ask for every script at once.** Medium. PG named the load time. Chromium requested all 90, 69, 58 and 56 startup modules with hints in the four examples, just five each without WebGL. Real-device speed not measured.
   - Wrong today: the download is small (138 kB for the middle world, 385 kB at most), but it comes in many files (42 for the middle world, 97 at most), and the browser finds many of them only after reading the ones before, in chains up to eight deep. 52 worlds have ten or more start scripts that no `modulepreload` names. Ten have a list of their scripts in `look.yml` that their page never uses: anamorph, caustic, channels, fireworks, garden, loom, piano, platformer, popup, scope.
@@ -1817,6 +1818,7 @@ Nothing here is a fault. Do not start any of it without PG's answer.
 
 ## 9. Not checked, and leads that went nowhere
 
-- Not checked: real phones, Safari, Firefox, screen readers, sound, how scrolling feels, and load times beyond the six in M1. The pictures were taken in Chromium.
+- The original pictures were taken in Chromium. Follow-up tests in Linux Firefox and WebKit cover selected regressions, including text and menu layout. Automated audio checks cover the controls and the audio context.
+- Still to check on hardware are Safari, real phones including Android Firefox, screen readers, sound by ear, how scrolling feels and both M1 runs.
 - Looked at and fine: no world fetches anything from another site before Analytics; no world hides Pranav's words behind a gesture; the fonts arrive; a lost graphics card is given back; the pages for people without a script have all the words; the four faults that an earlier review found in `apply.sh`, `llms.txt`, the removed worlds and `startOver` are fixed.
 - Don't chase: `size-adjust` and other font overrides in Safari (supported; only windhorse uses the newer ones), and the 40 seconds that crontab and greetings once showed (the test waited for a sign that never came).
