@@ -132,12 +132,14 @@ function mould(s) {
   const path = new Path2D(outline(app));
   const spell = spelling(app);
 
+  return { path, dyes, spell, app };
+}
+const beads = (() => {
   const r = random(544);
-  const beads = Array.from({ length: 37 }, (_, i) => {
+  return Array.from({ length: 37 }, (_, i) => {
     return { t: i / 37, reach: r(), size: 1.75 + r() * 4.6 };
   });
-  return { path, dyes, spell, beads, app };
-}
+})();
 let stage,
   melt,
   pourAt = -100,
@@ -147,7 +149,7 @@ function prepare(s) {
   stage ??= table(s.low);
   melt ??= crucible(s.low);
   workersReady(s.low);
-  if (state?.app !== s.app) state = mould(s);
+  if (!state || state.app !== s.app) state = mould(s);
 }
 function burn(c, rush) {
   const { dyes: ink, path } = state;
@@ -236,7 +238,7 @@ function cast(s, rush) {
 }
 function scatter(s, rush) {
   const { c, t } = s;
-  const { app, dyes, beads } = state;
+  const { app, dyes } = state;
   c.fillStyle = dyes[4];
   for (const bead of beads) {
     const u = (t * 0.46 + bead.t) % 1;

@@ -39,7 +39,10 @@ function terrace(c, r) {
     p.lineTo(x - 10, y + height * 0.94);
     p.closePath();
     brush(c, p, wash(c, x, y - 20, x + 26, y + 13, '#c14522', '#84211d', '#411622', '#23111d'));
-    brush(c, 'M' + x + ' ' + y + 'l14 11 3 74 -26 2Z', q > 0.5 ? '#16111b' : '#211626');
+    c.save();
+    c.translate(x, y);
+    brush(c, 'M0 0l14 11 3 74 -26 2Z', q > 0.5 ? '#16111b' : '#211626');
+    c.restore();
   }
   brush(
     c,

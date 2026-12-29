@@ -5,7 +5,7 @@ import { brush, line, oval, wash, bloom, random, abs, min, sin, cos, PI, paper }
 function halo(c, x, y, r, ...colours) {
   oval(c, x, y, r, r, bloom(c, x, y, r, ...colours));
 }
-function smoke(c, r, X, Y, S) {
+function smoke(c, r, X, Y, S, width) {
   // Pile tapered columns of lobes along a wind-sheared axis. Incandescent
   // ash lights the lower surfaces of the column from inside the crater.
   const stops = 16;
@@ -21,6 +21,12 @@ function smoke(c, r, X, Y, S) {
       const t = w * (0.62 - 0.29 * r());
       const cx = x + w * a,
         cy = y + (r() - 0.48) * w;
+      // In a wide view the neck continues above the screen. Advance
+      // the same seed so the visible terrain keeps its shape.
+      if (cy + t * 1.6 < 0 || cx + t * 1.6 < 0 || cx - t * 1.6 > width) {
+        for (let k = 0; k < 39; k++) r();
+        continue;
+      }
       const g = c.createRadialGradient(cx - t * 0.24, cy - t * 0.31, 0, cx, cy, t);
       g.addColorStop(0, hot ? '#21141e' : '#191323');
       g.addColorStop(0.74, hot ? '#411c23' : '#271626');
@@ -94,7 +100,7 @@ function sky(c, r, w, h, x, y, s, base) {
     const a = r() * 0.77 + 0.4;
     c.fillRect(w * r(), y * r(), a, a);
   }
-  smoke(c, r, x, y, s);
+  smoke(c, r, x, y, s, w);
   for (let i = 0; i < 95; i++) {
     const a = (0.16 + r() * 0.64) * PI,
       b = (0.2 + r() * 0.28) * s;
@@ -228,12 +234,12 @@ function cone(c, r, w, h, X, Y, base, s) {
   }
   return mouths;
 }
-function sea(c, r, w, h, base, x, S, mouths) {
+function sea(c, r, w, h, base, x, S, mouths, low) {
   const D = h - base;
   c.fillStyle = wash(c, 0, base, 0, h, '#501627', '#261020', '#120e17', '#100c12', '#100c12');
   c.fillRect(0, base, w, D);
   mouths.push({ x, width: 10 });
-  for (let i = 0; i < 245; i++) {
+  for (let i = 0; i < (low ? 124 : 245); i++) {
     const u = r(),
       z = 2 + u * u * 23;
     oval(c, r() * w, base + r() * D * 0.49, z, 0.33 + r() * 0.69, i % 2 ? '#be5e562c' : '#0b09199e', 0.005);
@@ -241,7 +247,7 @@ function sea(c, r, w, h, base, x, S, mouths) {
   for (const m of mouths) {
     const len = 0.15 + r() * 0.34;
     const cx = m.x;
-    for (let i = 0; i < 64; i++) {
+    for (let i = 0; i < (low ? 39 : 64); i++) {
       const t = r();
       const y = base + (t * t * 0.9 + 0.01) * D * len;
       const x = cx + (r() - 0.5) * (1.4 + t * 2.5) * m.width;
@@ -268,6 +274,7 @@ function shore(c, r, w, h, S, base) {
     const x = (0.5 + u * (0.5 - 0.4 * q)) * w;
     const y = base + S * (0.106 + q * 0.09 + r() * 0.19);
     const size = S * (0.02 + r() * 0.07);
+    if (y - size > h) continue;
     const p = new Path2D();
     for (let j = 0; j < 8; j++) {
       const a = j * PI * 0.25;
@@ -297,7 +304,7 @@ export function island(s, apex, seaLevel) {
       const r = random(9942);
       sky(c, r, W, H, X, Y, S, seaLevel);
       const glow = cone(c, r, W, H, X, Y, seaLevel, S);
-      sea(c, r, W, H, seaLevel, X, S, glow);
+      sea(c, r, W, H, seaLevel, X, S, glow, s.low);
       shore(c, r, W, H, S, seaLevel);
       const T = seaLevel - Y;
       c.fillStyle = wash(
@@ -313,8 +320,10 @@ export function island(s, apex, seaLevel) {
         '#46141a00',
       );
       c.fillRect(0, Y - T * 0.22, W, T * 1.22);
-      for (let i = 0; i < 2100; i++) {
-        c.fillStyle = i % 4 ? '#25091524' : '#ffc27a28';
+      const specks = s.low ? 620 : 1840;
+      c.fillStyle = '#25091524';
+      for (let i = 0; i < specks; i++) {
+        if (i === specks * 0.75) c.fillStyle = '#ffc27a28';
         const x = r() * W,
           y = r() * H;
         const z = 0.71 + r() * 1.35;

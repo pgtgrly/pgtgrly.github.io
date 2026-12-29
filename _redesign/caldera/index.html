@@ -1,0 +1,75 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#island">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop summit" data-stop="cover">
+  <div class="menu">
+    <nav aria-label="Site">{% include site-links.html %}</nav>
+    {% include exits.html %}
+  </div>
+  <div class="still">{% include inner-top.html %}</div>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="beach">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to wake the volcano.</button></p>
+  </div>
+</header>
+<main id="island">
+  <section class="stop east" data-stop="talks" aria-labelledby="h-talks">
+    <div class="vista" data-view></div>
+    <div class="wall">
+      <p class="aside live"><button type="button" data-tap>Tap the ash cloud for lightning.</button></p>
+      <h2 id="h-talks">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="layers">{% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}</ul>
+    </div>
+  </section>
+  <section class="stop west" data-stop="studio" aria-labelledby="h-studio">
+    <div class="vista" data-view></div>
+    <div class="wall">
+      <p class="aside live"><button type="button" data-tap>Tap to pour molten glass.</button></p>
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
+      {% if game %}{% include apps-start.html %}
+      {% for game in apps %}{% include app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{% include contact.html %}{{ game_line }}</p>
+        <a class="go" href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include apps-end.html %}{% endif %}
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+      <p>{{ cast_line }}</p>
+      <a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+    </div>
+  </section>
+  <section class="stop east" data-stop="writing" aria-labelledby="h-writing">
+    <div class="vista" data-view></div>
+    <div class="wall">
+      <p class="aside live"><button type="button" data-tap>Tap to split a geode.</button></p>
+      <div class="vein"><h2 id="h-writing">Writing</h2><a class="go" href="/blog/">{{ t.say.posts }}</a></div>
+      <ol class="layers">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}</ol>
+    </div>
+  </section>
+</main>
+<footer class="stop west" data-stop="end">
+  <div class="vista" data-view></div>
+  <div class="wall">
+    <h2>Find me</h2>
+    <ul class="tide">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
+    <p class="tide">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the summit</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap to send a wave ashore.</button></p>
+  </div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>
