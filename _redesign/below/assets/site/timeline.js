@@ -3,8 +3,8 @@
 import { FOCUS } from './place.js';
 import { pushes, sinks } from './places/shaft.js';
 
-const STAY = 0.42; // screens of scrolling at a stop
-const GO = 1.75; // and from one to the next
+const STAY = 0.86; // screens of scrolling at a stop
+const GO = 1; // and from one to the next
 const SINK = 0.115; // screens for every unit a stop goes down
 const SHARE = 0.25; // the share of a whole number of `u` that is spent at the stop
 
