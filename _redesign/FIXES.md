@@ -1757,7 +1757,7 @@ Both dolphins clear the lettering. The horn and the studio shield stay above the
 
 The projector leaves just enough room for the bio. The clapperboard, reel and film cutter line up with their ticket buttons. All five posts are visible on both screens. The neon sign and its reflection stay clear of Find me.
 
-- [ ] **cinema-1** (clear, small, seen, reading). The thin, compressed dates and conference lines sit directly over their own underlines. At phone width both Résumé and Front page end up on lines of their own. *File:* `assets/site/site.css`. *Fix:* Let the secondary text breathe, underline titles alone and give the short rows more even breaks.
+- [x] **cinema-1** (clear, small, seen, reading). The thin, compressed dates and conference lines sit directly over their own underlines. At phone width both Résumé and Front page end up on lines of their own. *File:* `assets/site/site.css`. *Fix:* Let the secondary text breathe, underline titles alone and give the short rows more even breaks. *Checked:* The three venues and five dates have room below the underlines at both sizes. The last phone panel pairs Blog with Résumé and Plain page with Front page. The first five posts and All posts fit together.
 
 ### funicular (reads 4 of 5)
 
