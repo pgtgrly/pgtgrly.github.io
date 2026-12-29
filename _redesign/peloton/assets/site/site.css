@@ -1101,22 +1101,26 @@
     padding-block: 0.21rem 0.39rem;
   }
   :root:is(.lit, .developing) .front .kit {
-    font-size: clamp(1rem, 2.83vw, 1.104rem);
-    padding: 0.86rem 0.54rem 0.59rem;
-    line-height: 1.21;
+    font-size: clamp(0.924rem, 2.6vw, 1rem);
+    padding: 0.69rem 0.54rem 0.42rem;
+    margin-top: 0;
+    line-height: 1.18;
     border-top-width: 0;
   }
   .front .kit .about {
-    display: inline;
-    vertical-align: middle;
-    line-height: 1.21;
+    margin-block: 0;
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+  .front .kit .crew {
+    display: block;
   }
   .front .kit h2 {
-    font-size: clamp(1.43rem, 4.23vw, 1.82rem);
-    margin-bottom: 0.31rem;
+    font-size: clamp(1.37rem, 4.04vw, 1.8rem);
+    margin-bottom: 0.19rem;
   }
   .front .kit .visit {
-    margin: 0.06rem 0 0.33rem 0.47rem;
+    margin: 0.08rem auto 0.38rem;
     vertical-align: middle;
     padding-inline: 0.52rem;
   }

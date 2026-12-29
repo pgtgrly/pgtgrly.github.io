@@ -1812,7 +1812,7 @@ The plate gives the name a clean blue centre. The tea, the lidded jar and the bl
 
 ### peloton
 
-- [ ] **peloton-1** (clear, small, seen, tapping). At 568 × 320 the app controls end below the bottom edge of the screen. A short last line of the introduction can also sit alone beside the studio link. *File:* `assets/site/site.css`. *Fix:* Give the link its own line and keep the full 44 px controls on screen with the studio card.
+- [x] **peloton-1** (clear, small, seen, tapping). At 568 × 320 the app controls end below the bottom edge of the screen. A short last line of the introduction can also sit alone beside the studio link. *File:* `assets/site/site.css`. *Fix:* Give the link its own line and keep the full 44 px controls on screen with the studio card. *Checked:* The controls end 21 px above the edge at 568 × 320. All six landscape views keep the whole card in frame.
 
 ## 8. Waits for PG
 
