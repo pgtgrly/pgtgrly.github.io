@@ -94,6 +94,7 @@ async function open() {
   const s = journey({
     pixels: 2160000,
     fixed: true,
+    topInset: 56,
     prepare: (_q, next) => inlay(b, next),
     settle: 3,
     size: (q) => install(q, b),
