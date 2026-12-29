@@ -2,6 +2,7 @@
 // One line of flour. Scrolling lets it run on: it leaves the last G of the name, goes round everything there is to read, and by
 // morning it has gone round all of it. The window is the eye of whoever is looking; words lie still on the stone when it holds still.
 import { bookmark } from './reader.js';
+import { apps } from './apps.js';
 import { whileVisible } from './visible.js';
 import { phone, look, scene, eye } from './stage.js';
 import { layout } from './line/layout.js';
@@ -33,6 +34,12 @@ document.addEventListener('focusin', (e) => {
     poke();
   }
 });
+function showApp(control) {
+  const lines = control?.closest('.lines');
+  if (!lines?.clientHeight || lines.scrollHeight <= lines.clientHeight) return;
+  const over = control.getBoundingClientRect().bottom - lines.getBoundingClientRect().bottom + 8;
+  if (over > 0) lines.scrollTop += over;
+}
 const begin = async () => {
   const restore = bookmark();
   root.classList.add('js');
@@ -45,14 +52,7 @@ const begin = async () => {
   restore((_, stop, control) => {
     const n = WAY.find((n) => n.id === stop.dataset.at);
     if (n) goTo(n.u);
-    if (control) {
-      const lines = control.closest('.lines');
-      if (lines.clientHeight && lines.scrollHeight > lines.clientHeight)
-        lines.scrollTop = Math.max(
-          0,
-          control.getBoundingClientRect().bottom - lines.getBoundingClientRect().bottom + 8,
-        );
-    }
+    showApp(control);
   });
   live.us = live.u = uOf(scrollY / live.H);
   if (!quiet) pourLine(line.len * 0.42);
@@ -60,27 +60,47 @@ const begin = async () => {
   if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, eye.cam);
   draw();
   root.classList.add('lit');
-  let to = 0;
+  let timer = 0,
+    turn = 0,
+    selected;
+  const reflow = () =>
+    root.clientWidth !== live.W ||
+    Math.abs(innerHeight - live.H) >= 130 ||
+    root.clientWidth < innerHeight * 0.85 !== phone();
+  const refit = () => {
+    turn = timer = 0;
+    const control = selected;
+    selected = null;
+    if (phone() && !reflow()) return;
+    const at = live.u;
+    layout(false);
+    if (at) goTo(at);
+    tick(0);
+    if (control && Math.abs(at - 4) < 0.1) showApp(control);
+    draw();
+  };
   addEventListener('resize', () => {
-    clearTimeout(to);
-    to = setTimeout(() => {
-      if (root.clientWidth === live.W && Math.abs(innerHeight - live.H) < 130 && phone()) return;
-      const at = live.u;
-      layout(false);
-      if (at) scrollTo(0, yOf(at) * live.H);
-      tick(0);
-      draw();
-    }, 140);
+    const changed = reflow();
+    if (!turn && pin == null && Math.abs(live.u - 4) < 0.1 && changed) selected = apps.visibleArrow;
+    clearTimeout(timer);
+    // A quarter turn or a split screen can move the words outside the new
+    // screen. Refit before painting it, without waiting for the timer
+    // that absorbs small changes to the browser bars.
+    if (turn || changed) turn ||= requestAnimationFrame(refit);
+    else timer = setTimeout(refit, 140);
   });
   if (quiet) {
     if (still)
       addEventListener(
         'scroll',
-        () =>
+        () => {
+          if (turn) return;
           requestAnimationFrame(() => {
+            if (turn) return;
             tick(0);
             draw();
-          }),
+          });
+        },
         { passive: true },
       );
     setTimeout(() => {

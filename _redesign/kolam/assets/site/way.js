@@ -5,9 +5,11 @@ import { live } from './live.js';
 
 // Keep the long connecting curves in the drawing. Only places with something to read get a rest.
 export const WAY = [
-  ['name', 0, 0.45, 0.29],
-  ['work', 1, 0.75, 0.27],
-  ['draw', 2, 0.65, 0.29],
+  ['name', 0, 0.45, 0.25],
+  // Linger over the sentence in the glass. Cross the pattern table
+  // in one shorter sweep before coming to rest on the talks.
+  ['work', 1, 0.82, 0.2],
+  ['draw', 2, 0.42, 0.2],
   ['talks', 3, 0.88, 0.34],
   ['studio', 4, 0.92, 0.34],
   ['writing', 5, 0.88, 0.34],
