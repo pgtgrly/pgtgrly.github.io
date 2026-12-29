@@ -204,7 +204,7 @@ export function make(builder, d, low) {
     d,
     paint,
     close() {
-      for (const c of sheets) c.width = c.height = 1;
+      for (const c of sheets) c.width = c.height = 0;
       sheets.length = 0;
     },
   };

@@ -2,7 +2,7 @@
 // A saddle tank engine on the exchange siding. The piston crosshead,
 // the common coupling rod and the sleepers all take their position from
 // the same wheel angle. A second tap applies the brake.
-import { sin, cos, max, clip, place, line, brush, oval, wash, bloom, random } from './paintbox.js';
+import { sin, cos, clip, place, line, brush, oval, wash, bloom, random } from './paintbox.js';
 import {
   coal,
   slab,
@@ -33,10 +33,16 @@ const red = (c, x, y, w, h) =>
   wash(c, x, y, x + w, y + h, '#fc8b47', '#bc3321', '#76172b', '#481528', '#932529');
 const emerald = (c, x, y, w, h) =>
   wash(c, x, y, x + w, y + h, '#8eb393', '#36705e', '#074852', '#171b2d', '#075259');
+const pitch = 79;
+const panel = 12 * pitch;
 function rails(c) {
+  for (let j = 0; j < 12; j++) {
+    const x = j * pitch + 18;
+    returnLip(c, x, 292, 43, 111, iron(c, x, 0, 41, 0));
+  }
   for (const y of [317, 348]) {
-    returnLip(c, -860, y, 1720, 31, iron(c, 0, y, 0, 30));
-    band(c, -860, y + 4, 1720, 6, y === 317 ? orange : cold);
+    returnLip(c, -6, y, panel + 14, 31, iron(c, 0, y, 0, 30));
+    band(c, -6, y + 4, panel + 14, 6, y === 317 ? orange : cold);
   }
 }
 function station(c) {
@@ -196,41 +202,56 @@ function plume(stock, low) {
   };
 }
 export function train(stock, low) {
-  const bed = stock(1731, 88, rails, 865, -306);
+  const bed = stock(panel + 8, 126, rails, 4, -285);
   const post = stock(129, 683, station, 64, 322);
   const arm = stock(245, 91, semaphore, 42, 46);
   const tender = stock(1170, 615, engine, 592, 300);
   const man = stock(89, 112, engineer, 45, 91);
   const disc = stock(194, 194, bogie);
+  // All three driving wheels turn in phase. Their coupling rod moves
+  // on one circle without turning, so its pins can be engraved just once.
+  const rod = stock(
+    454,
+    58,
+    (c) => {
+      strut(c, 0, 0, 402, 0, 13);
+      for (let i = 0; i < 3; i++) joint(c, 201 * i, 0, 19);
+    },
+    26,
+    29,
+  );
   const cylinder = stock(186, 98, cylinders);
   const cloud = plume(stock, low);
   const sparks = sparker(low, 991, 29);
   let roll = 0,
     start = 0,
+    speed = 0,
+    first = 0,
     prior = 0;
-  return (c, t, age, count, calm) => {
+  return (c, t, age, count, calm, _app, _direction, span = 2050) => {
     const active = count % 2 === 1;
     if (prior !== count) {
       start = roll;
+      first = speed;
       prior = count;
     }
-    const u = calm ? 1 : clip(age / 0.65);
-    const speed = count ? (active ? u : 1 - u) : 0;
-    if (calm) roll = active ? 3.1 : 0;
-    else if (count) {
-      const elapsed = Math.min(age, 0.65);
-      const ramp = ((elapsed * elapsed) / 0.65) * 0.5;
-      roll = start + (active ? ramp + max(0, age - 0.65) : elapsed - ramp) * 8.73;
+    if (calm) {
+      roll = active ? 3.1 : 0;
+      speed = active ? 1 : 0;
+    } else if (count) {
+      // Integrate the speed ramp. The brake can be applied at any point
+      // while accelerating, including halfway between two sleepers.
+      const ramp = 0.65;
+      const elapsed = Math.min(age, (active ? 1 - first : first) * ramp);
+      speed = clip(first + (active ? elapsed : -elapsed) / ramp);
+      roll = start + ((first + speed) * elapsed * 0.5 + speed * (age - elapsed)) * 8.73;
     }
     // The track continues into each margin as the engine gathers speed.
     c.save();
     c.transform(1, -0.027, 0, 1, 0, -10);
     const track = roll * 89 * 0.954;
-    for (let j = 0; j < 23; j++) {
-      const x = j * 79 - (track % 79) - 824;
-      returnLip(c, x, 292, 43, 111, iron(c, x, 0, 41, 0));
-    }
-    bed(c);
+    const extent = Math.min(span, 16000);
+    for (let x = -Math.ceil(extent / panel) * panel - (track % pitch); x < extent; x += panel) bed(c, x);
     post(c, -521, 0);
     arm(c, -521, -177, -speed * 0.9);
     lamp(c, -521, -236, 31, speed > 0.54 ? '#63ed91' : orange);
@@ -244,9 +265,8 @@ export function train(stock, low) {
       const x = -163 + 42 * sin(roll),
         Y = y - 42 * cos(roll);
       const s = x + 402 + Math.sqrt(119 ** 2 - (y - Y) ** 2);
-      strut(c, x, Y, x + 402, Y, 13);
       strut(c, x + 402, Y, s, y, 14);
-      for (let i = 0; i < 3; i++) joint(c, x + 201 * i, Y, 19);
+      rod(c, x, Y);
       cylinder(c, 409, y);
       place(c, -70, -58, 0, 1, () => man(c));
       brush(c, 'M483-39L913-123V98L482-13Z', wash(c, 479, 0, 795, 0, '#ffdf8394', '#ffffd300'));
