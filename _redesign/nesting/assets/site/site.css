@@ -498,6 +498,14 @@ html:not(.developing, .lit) :is(.view, .live),
     font-size: 1.11rem;
   }
 }
+@media screen and (max-width: 47.5rem) and (min-height: 45rem) and (orientation: portrait) {
+  :is(.lit, .developing) ol.listings {
+    margin-top: 0.49rem;
+  }
+  :is(.lit, .developing) ol.listings li a {
+    padding-block: 0.33rem 0.39rem;
+  }
+}
 @media screen and (max-height: 32rem) and (min-aspect-ratio: 6/5) {
   .lip {
     font-size: 1rem;
