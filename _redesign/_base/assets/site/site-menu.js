@@ -4,6 +4,9 @@
 const control = 'a[href],button,summary,select,input,textarea,[role=button]';
 const ignore = 'script,style,svg,template,noscript,.vh,.skip,#site-links';
 const gap = 5;
+// Display type can extend well beyond its line box (Morphogen, Cinema).
+// Let Range measure those glyphs even when their parent is just off screen.
+const bleed = 96;
 
 function showing(el) {
   if (el.checkVisibility) return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
@@ -32,7 +35,7 @@ function obstacles(menu, queue) {
       }
       queue();
     },
-    { rootMargin: '96px 0px' },
+    { rootMargin: bleed + 'px' },
   );
   function track(el, word) {
     if (targets.has(el)) {
@@ -107,10 +110,10 @@ function obstacles(menu, queue) {
     for (const el of visible) {
       const rect = el.getBoundingClientRect();
       if (
-        rect.bottom < 0 ||
-        rect.top > h ||
-        rect.right < 0 ||
-        rect.left > w ||
+        rect.bottom < -bleed ||
+        rect.top > h + bleed ||
+        rect.right < -bleed ||
+        rect.left > w + bleed ||
         !rect.width ||
         !rect.height ||
         !showing(el)
