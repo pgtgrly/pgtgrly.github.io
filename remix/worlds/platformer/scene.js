@@ -46,6 +46,7 @@ look.warm(hero.scene,hero.cam),
 look.warm(dog.scene,dog.cam),
 ]);
 }
+const scrollDesk=(i)=>scrollTo({top:i*stepOf(),behavior:'instant'});
 
 
 if(!band){
@@ -55,9 +56,8 @@ fit();
 measureBoxes();
 write();
 wrap();
-const go=(i)=>scrollTo({top:i*stepOf(),behavior:'instant'});
-restore(go);
-restoreTurn(go);
+restore(scrollDesk);
+restoreTurn(scrollDesk);
 for(const listen of[pointer,page])listen();
 }
 
@@ -81,6 +81,8 @@ const pictures=()=>{
 const go=(u,n)=>{
 pinned.at=state.fc=state.f=u;
 place(Math.round(u));
+
+if(!band)scrollDesk(u);
 if(q.has('early'))A.t=0;
 for(const z of Z)if(Math.abs(z.i-u)<1.1)z.settle?.(G);
 run(n);
