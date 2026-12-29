@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Thin bands of twilight on the horizon, with the smallest stars
 // baked into the sky. The nearer pinpoints scintillate independently.
-import { paper, brush, wash, bloom, oval, TAU, random, sin, cos, min, max } from './paintbox.js';
+import { paper, brush, wash, bloom, oval, TAU, random, sin, cos, min, max, mix, ease } from './paintbox.js';
 
 const width = 1350,
   height = 745;
@@ -102,9 +102,12 @@ export function sky(c, b, W, H, u, t) {
   }
   c.restore();
 }
-export function moonrise(c, b, W, H, u) {
+export function moonrise(c, b, W, H, u, narrow) {
+  // Leave a clear lane of sky by the lantern and the fox's ears.
+  // Cross to the left at the first inlet, clear of the phone menu.
+  const cross = narrow ? ease(u) : 0;
   const r = max(35, min(H * 0.174, W * 0.092));
-  const x = W * (0.804 - 0.092 * u),
-    y = H * (0.31 - 0.053 * sin(u * 1.74));
+  const x = W * mix(0.804 - 0.092 * u, 0.31 - 0.047 * u, cross);
+  const y = H * mix(0.31 - 0.053 * sin(u * 1.74), 0.22 - 0.056 * ease(1 - Math.abs(u - 3)), cross);
   c.drawImage(b.full, x - r, y - r, 2 * r, 2 * r);
 }
