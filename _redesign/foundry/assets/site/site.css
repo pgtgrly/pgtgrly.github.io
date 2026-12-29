@@ -1,0 +1,1304 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+/* The firebrick opening, painter's stencil and fresh impressions are
+   mounted directly on steelwork. Each operator has a separate ledger. */
+:root {
+  --ink: #f8f4dd;
+  --link: #ffdb83;
+  --focus: #abffff;
+  --bg: #151827;
+  --body: 'Saira Semi Condensed', 'Arial Narrow', sans-serif;
+  --head: 'Black Ops One', Impact, var(--body);
+  --head-w: 400;
+  --line: #6f8191;
+  --round: 0.23rem;
+  --measure: 66ch;
+  --gutter: clamp(1.02rem, 3.84vw, 5rem);
+  --tint: #273b4c;
+  --code-bg: #0c1925;
+  --code-ink: #abeac3;
+  --menu-paper: #171c27;
+  --menu-ink: #ffe898;
+  --exits-weight: 700;
+  --exits-gap: clamp(0.73rem, 2.4vw, 3rem);
+  --exits-ink: #fff0c7;
+  --exits-size: 1.125rem;
+  --aside-mark: var(--link);
+  --aside-ink: var(--link);
+  --aside-size: max(1.02rem, 0.94em);
+  --aside-gap: 0;
+  --aside-w: 100%;
+  --app-size: 44px;
+  --app-dot: 0.96rem;
+  --coal: #11151d;
+  --steel: #576578;
+  --tin: #b5c9d7;
+  --cold: #8ee9e6;
+  --steam: #fff8dc;
+  --amber: #ffb844;
+  --red: #b23d22;
+  --rust: #8e291e;
+  --green: #163031;
+  --nickel: linear-gradient(#808696, #cbdedd 28%, #69757e 42%, #485465 73%, #ac9785);
+  --rack:
+    repeating-linear-gradient(133deg, #121721 0 0.71rem, transparent 0.735rem 1.52rem),
+    linear-gradient(#f99c28, #ffce3d, #d95120);
+  --web: repeating-linear-gradient(95deg, #c1d6e405 0 0.18rem, transparent 0.21rem 0.37rem);
+  --lip: linear-gradient(103deg, #495663, #2a3644 19%, #1a2430 46%, #111822 83%, #353e44);
+  --rivet: radial-gradient(
+    circle at 46% 43%,
+    #a2afb6 0 14%,
+    #556267 16% 25%,
+    #425669 27% 34%,
+    #e9bd75 35% 40%,
+    var(--coal) 42% 51%,
+    transparent 55%
+  );
+  --r1: var(--rivet) 0.29rem 0.28rem/1.16rem 1.16rem no-repeat;
+  --r2: var(--rivet) right 0.29rem top 0.28rem/1.16rem 1.16rem no-repeat;
+  --r3: var(--rivet) left 0.29rem bottom 0.28rem/1.16rem 1.16rem no-repeat;
+  --r4: var(--rivet) right 0.29rem bottom 0.28rem/1.16rem 1.16rem no-repeat;
+}
+.world {
+  position: fixed;
+  inset: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.lit .world {
+  opacity: 1;
+}
+.front {
+  font-size: clamp(1.095rem, 0.966rem + 0.328vw, 1.35rem);
+  line-height: 1.315;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.front .stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+}
+:where(.lit, .developing) .front .stop {
+  min-height: 100svh;
+}
+.front h1,
+.front h2,
+.front h3 {
+  font-family: var(--head);
+  font-weight: 400;
+  line-height: 1.06;
+}
+.front h2 {
+  font-size: clamp(2.21rem, 3.36vw, 4.69rem);
+  text-wrap: balance;
+}
+.front a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--link);
+  padding: 0.147rem 0.07rem;
+  font-weight: 700;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.154em;
+}
+.front a:hover,
+.front :is(.events, .stories) a:hover strong {
+  text-decoration-thickness: 0.159em;
+}
+.front .skip {
+  padding-inline: 0.68rem;
+  color: #122029;
+}
+.front .aside {
+  align-self: center;
+  line-height: 1.13;
+}
+.front .aside > button[data-tap] {
+  font-weight: 700;
+  line-height: 1.16;
+}
+.front .aside > button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+:root:not(.lit, .developing) .front :is(.live, .window, .die, .rollers) {
+  display: none;
+}
+/* Opening crane terminal */
+.front .furnace {
+  min-height: 100svh;
+  grid-template-rows: auto minmax(auto, 1fr) auto;
+}
+.front .menu {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--exits-gap);
+  padding: 0.23rem var(--gutter) 0.24rem;
+  border-bottom: 4px solid #0b101d;
+  background: var(--web), var(--lip);
+  box-shadow:
+    0 0.17rem #ffb542,
+    inset 0 -0.186rem #7e6b54;
+}
+.front .menu nav,
+.front .menu .exits.exits.exits {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--exits-gap);
+  font-weight: 700;
+  font-size: var(--exits-size);
+  color: var(--exits-ink);
+  line-height: 1.1;
+}
+.front .menu nav::before {
+  content: '';
+  height: 2.21rem;
+  width: 2.21rem;
+  background: url(./icon.svg) center / contain no-repeat;
+}
+.front .menu .exits.exits.exits :is(a, [data-tune]),
+.front .menu nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.22rem 0.04rem;
+}
+.front .menu .exits.exits.exits [data-tune][hidden] {
+  display: none;
+}
+.front .menu :is(a, button):hover {
+  color: var(--amber);
+}
+.front .gate {
+  position: relative;
+  display: flex;
+  gap: 0 clamp(1.8rem, 3vw, 4.85rem);
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  border-block: 0.36rem solid var(--coal);
+  padding: 0.58rem var(--gutter);
+  background:
+    var(--r1), var(--r2), var(--r3), var(--r4), var(--web),
+    linear-gradient(97deg, #48515c, #211f27 36%, #1e2129 67%, #1e3441);
+  box-shadow:
+    0 -0.31rem #ad4024,
+    0 -0.44rem #ffc951,
+    inset 0 0.153rem #a7947a;
+}
+.front .gate::before,
+.front .gate::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: min(5vw, 8rem);
+  background: var(--rack);
+  border-inline: 0.23rem solid var(--coal);
+}
+.front .gate::before {
+  left: 2%;
+}
+.front .gate::after {
+  right: 2%;
+}
+.gate .lead {
+  font-size: clamp(1.24rem, 1.48vw, 1.81rem);
+  font-weight: 700;
+  line-height: 1.18;
+  max-width: min(64ch, 67vw);
+  color: var(--steam);
+  text-align: center;
+  text-wrap: balance;
+}
+:where(.lit, .developing) .front .furnace h1 {
+  min-height: min(37svh, 72vw);
+  font-size: 0;
+}
+:where(.lit, .developing) .front .furnace h1 span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root:not(.lit, .developing) .front .furnace {
+  background:
+    radial-gradient(ellipse at 39% 42%, #ffcf55, transparent 34%),
+    linear-gradient(180deg, #101928 0%, #962920 42%, #ec6a20 51%, #942917 62%, #241d23 89%), #471e1d;
+}
+:root:not(.lit, .developing) .front .furnace h1 {
+  width: min(91vw, 94svh, 68rem);
+  margin: 1.43rem auto 1.85rem;
+  text-align: center;
+  display: grid;
+  align-content: center;
+  text-transform: uppercase;
+  font: 400 min(17.1vw, 16.4svh, 12.1rem)/0.976 var(--head);
+  color: #ffc140;
+}
+:root:not(.lit, .developing) .front .furnace h1::before {
+  content: '';
+  width: 100%;
+  aspect-ratio: 1000/310;
+  background: url(./heater.svg) center bottom / contain no-repeat;
+}
+:root:not(.lit, .developing) .front .furnace h1 span {
+  overflow-wrap: break-word;
+  padding: 0.173em 0.14em 0.125em;
+  border: 0.04em solid var(--coal);
+  background:
+    var(--r1), var(--r2), var(--r3), var(--r4), var(--web),
+    linear-gradient(141deg, #374151, #13191f 62%, #272831);
+  box-shadow:
+    inset 0 0 0 3px #ae6930,
+    inset 0 0 0 6px #151b25,
+    0 0.065em 0 #51616a,
+    0 0.104em 0 var(--coal);
+}
+:root:not(.lit, .developing) .front .furnace h1::after {
+  display: block;
+  content: '';
+  height: min(4.5vw, 4svh);
+  width: 91%;
+  margin: 0.101em auto 0;
+  background: var(--rack);
+  border: 0.034em solid var(--coal);
+}
+/* The machining department. No painted lettering under the notices. */
+:where(.lit, .developing) .front :is(.hammer, .quench, .moulds, .yard) {
+  grid-template-rows: minmax(auto, 1fr) auto;
+}
+.front :is(.rollers, .die) {
+  display: grid;
+  position: relative;
+  grid-template-rows: minmax(auto, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+}
+:where(.lit, .developing) .front .window {
+  min-height: clamp(11.7rem, 53vw, 36svh);
+}
+.front :is(.rollers, .die) .aside {
+  --aside-mark: var(--rust);
+  --aside-ink: var(--rust);
+  --aside-side: auto;
+  --aside-pad-x: 0.67rem;
+  align-self: end;
+  background: var(--steam);
+  padding-right: 0.76rem;
+  box-shadow:
+    inset 0 0.19rem #fff7c4,
+    inset 0 -0.23rem #ce8831,
+    0 0.19rem #462011;
+  border: 0.16rem solid var(--coal);
+  margin-bottom: 0.76rem;
+}
+.front .sill,
+.front .panel,
+.front .carbon,
+.front .dispatch {
+  padding: 1.53rem var(--gutter);
+  position: relative;
+}
+.front .sill {
+  color: #fff7dd;
+  background:
+    var(--r1), var(--r2), var(--r3), var(--r4), var(--web),
+    linear-gradient(139deg, #275148, #1b3839 73%, #162835);
+  border-block: 0.3rem solid #10272e;
+  box-shadow:
+    inset 0 0.247rem #9bb6a9,
+    inset 0 -0.32rem #385b5b,
+    0 -0.17rem #ffbc61;
+}
+.front .cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.41rem;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 0.18rem solid var(--amber);
+}
+.front .sill h2 {
+  color: #fff4c7;
+}
+.front .work {
+  max-width: 52ch;
+  line-height: 1.33;
+  margin: 0.79rem 0 0.62rem;
+}
+.front .events {
+  display: grid;
+  gap: 0.21rem;
+}
+.front .events li + li {
+  border-top: 1px solid #78a597;
+}
+.front .events li {
+  display: grid;
+}
+.front .events li a,
+.front .stories li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  line-height: 1.19;
+  justify-content: start;
+  align-content: center;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 400;
+}
+.front .events li a {
+  padding: 0.48rem 0 0.46rem 1.57rem;
+  background: linear-gradient(150deg, var(--steam), #e3a442) 0 0.718rem/0.82rem 0.82rem no-repeat;
+}
+.front .events li strong,
+.front .stories li strong {
+  text-decoration-line: underline;
+  font-size: 1.088em;
+  text-underline-offset: 0.116em;
+}
+.front .events li strong {
+  color: var(--link);
+}
+.front .events li span,
+.front .stories li span {
+  margin-top: 0.195rem;
+  font-size: max(0.94em, 0.977rem);
+}
+.front .events li bdi {
+  display: inline-block;
+}
+/* The dipping tank. The release papers clip into the cool blue box. */
+.front .panel {
+  color: #eff9ef;
+  --link: var(--cold);
+  --focus: #fff398;
+  background: var(--r1), var(--r2), var(--web), linear-gradient(153deg, #274659, #1d3949 42%, #122637);
+  border-block: 0.28rem solid var(--coal);
+  box-shadow:
+    inset 0 0.15rem #77b9be,
+    0 -0.26rem #80e0da;
+}
+.front .panel h2 {
+  font-size: clamp(1.51rem, 2.15vw, 2.32rem);
+  color: #fff0b0;
+  text-wrap: balance;
+}
+.panel .about {
+  margin: 0.65rem 0 0.38rem;
+  max-width: 49ch;
+  line-height: 1.34;
+}
+.front .visit {
+  font-size: 1.062em;
+}
+.front .apps {
+  margin-top: 0.56rem;
+  padding: 0.51rem min(4%, 1.32rem) 0.93rem;
+  border: 0.161rem solid var(--coal);
+  background:
+    repeating-linear-gradient(transparent 0 1.42rem, #0a1e340c 1.42rem 1.491rem),
+    linear-gradient(160deg, #fff8da 13%, #e2dbb9);
+  color: #14222e;
+  box-shadow:
+    inset 0 0.27rem #9a6634,
+    0 0.33rem var(--coal);
+  --link: #812613;
+  --focus: #92220a;
+}
+.front .app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7.1rem, 38%);
+  align-items: center;
+  align-content: start;
+  column-gap: 0.49rem;
+  row-gap: 0.21rem;
+}
+.front .app h3 {
+  font: 700 max(1.19em, 1.31rem)/1.07 var(--body);
+  color: #1a3043;
+}
+.front .app p {
+  grid-column: 1/-1;
+  line-height: 1.29;
+}
+.front .app a {
+  grid-row: 1;
+  grid-column: 2;
+  text-align: right;
+  justify-self: end;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.front .apps-nav {
+  margin: 0.52rem auto 0;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.front .apps .apps-nav > button {
+  --app-size: 44px;
+  min-width: 44px;
+  position: relative;
+}
+.front .apps-nav > button[data-step] {
+  background: linear-gradient(110deg, #263940, #131e2b);
+  border: 0.164rem solid #121e2d;
+  color: var(--amber);
+  border-radius: 0.34rem;
+  box-shadow:
+    0 0.19rem #6a4430,
+    inset 0 0.17rem #365057;
+}
+.front .apps-nav > button[data-step]:focus-visible {
+  outline-offset: 0.15rem;
+}
+.front .apps-nav > button.dot::before {
+  border-radius: 0.21rem;
+  transform: rotate(45deg);
+  border-color: #263949;
+}
+.front .apps-nav > button.dot[aria-current]::before {
+  background: #9c260e;
+  box-shadow: inset 0 0 0 3px #ffe492;
+  width: 1.44rem;
+  height: 1.44rem;
+}
+.front .apps-nav > button[data-step]:active {
+  box-shadow: inset 0 0.21rem #b44f2d;
+  color: #fffdf2;
+}
+.front .apps-nav > button[data-step]:hover {
+  background: #423437;
+  color: #fff4cb;
+}
+/* Carbon duplicates of the order slips. Only the title is underlined. */
+.front .carbon {
+  background: linear-gradient(152deg, #fffae2, #feefc3);
+  color: #322227;
+  --link: var(--rust);
+  --focus: #ad3310;
+  border-top: 0.14rem solid var(--rust);
+  box-shadow:
+    0 -0.33rem #ffe2aa,
+    0 -0.43rem #42192a;
+}
+.front .carbon::before {
+  position: absolute;
+  content: '';
+  inset: -0.82rem 0 auto;
+  height: 0.6rem;
+  background:
+    linear-gradient(135deg, transparent 30%, #ffe2aa 31% 62%, transparent 63%) -0.71rem 0/1.42rem 1.42rem
+      repeat-x,
+    linear-gradient(226deg, transparent 30%, #ffe2aa 31% 62%, transparent 63%) 0 0/1.42rem 1.42rem repeat-x;
+}
+.front .rail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-bottom: 0.34rem;
+}
+.front .rail h2 {
+  color: var(--rust);
+}
+.front .stories {
+  border-top: 0.24rem double var(--rust);
+  counter-reset: order;
+}
+.front .stories li {
+  border-bottom: 1px solid #bb7e58;
+  counter-increment: order;
+}
+.front .stories li a {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.05rem 0.68rem;
+  padding: 0.56rem 0;
+}
+.front .stories li a::before {
+  content: counter(order, decimal-leading-zero);
+  grid-column: 1;
+  grid-row: 1/3;
+  align-self: start;
+  margin-top: 0.13rem;
+  border: 0.13rem solid #92472b;
+  border-radius: 0.12rem;
+  display: grid;
+  place-items: center;
+  color: #882a1a;
+  font: 400 1.01rem/1.32 var(--head);
+  white-space: nowrap;
+  padding: 0.13rem 0.26rem 0.08rem;
+}
+.front .stories li span {
+  grid-column: 2;
+  color: #733221;
+  font-weight: 700;
+}
+.front .events li a:focus-visible,
+.front .stories li a:focus-visible {
+  outline-offset: 1px;
+}
+/* The ticket office at the end of the gantry. */
+.front .dispatch {
+  --link: #fff7c0;
+  --focus: #bff9ff;
+  --aside-side: auto;
+  --aside-gap: 0.36rem;
+  --aside-mark: var(--cold);
+  --aside-ink: var(--cold);
+  color: #ffdf82;
+  background:
+    var(--r1), var(--r2), var(--r3), var(--r4), var(--web),
+    linear-gradient(163deg, #413446, #1e1c32 69%, #151928);
+  border-block: 0.24rem solid var(--coal);
+  box-shadow:
+    inset 0 0 0 0.11rem #995d42,
+    inset 0 0 0 0.48rem #171928,
+    0 -0.226rem #ffac58;
+  text-align: center;
+  padding-block: 2.17rem max(2.45rem, env(safe-area-inset-bottom));
+}
+.front .contact-rows {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.73rem auto 0;
+  flex-wrap: wrap;
+  gap: 0.143rem 0.43rem;
+  width: min(100%, 21.93rem);
+}
+.front .contact-rows li {
+  flex: 0 1 30%;
+}
+.front .contact-rows a {
+  font-size: 1.092em;
+}
+.front .return-rows {
+  --link: var(--cold);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 0.46rem;
+  padding-top: 0.42rem;
+  margin: 0.68rem auto 0;
+  border-top: 1px solid #d6954d;
+  width: min(100%, 23rem);
+}
+.front .dispatch a {
+  text-align: center;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+:root:not(.lit, .developing) .front :is(.sill, .carbon, .panel, .dispatch) {
+  padding-inline: max(var(--gutter), calc(50% - 23rem));
+  padding-block: 2.86rem;
+}
+:root:not(.lit, .developing) .front .app + .app {
+  padding-top: 0.47rem;
+  margin-top: 0.43rem;
+  border-top: 1px dotted #84311b;
+}
+/* On a wide shop floor the walkway crosses to the opposite side after
+   each process. Long lists beside it can scroll without losing the tool. */
+@media (min-width: 50rem) and (min-aspect-ratio: 21/20),
+  (min-width: 34rem) and (orientation: landscape) and (max-height: 32rem) {
+  :where(.lit, .developing) .front :is(.hammer, .moulds, .quench, .yard) {
+    --rail: min(42%, 40.89rem);
+    --gap: clamp(1rem, 4.56vw, 6rem);
+    grid-template-rows: minmax(auto, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(23rem, var(--rail));
+    align-items: center;
+    padding-right: var(--gap);
+    gap: 0 1.25vw;
+  }
+  :where(.lit, .developing) .front :is(.quench, .yard) {
+    grid-template-columns: minmax(23rem, var(--rail)) minmax(0, 1fr);
+    padding-inline: var(--gap) 0;
+  }
+  :where(.lit, .developing) .front :is(.sill, .panel, .carbon, .dispatch) {
+    --gutter: clamp(1.61rem, 2.23vw, 2.96rem);
+    margin: 4.25rem 0 2rem;
+    padding-block: clamp(1.63rem, 2.67vw, 3.3rem);
+  }
+  :where(.lit, .developing) .front .sill {
+    border: 0.28rem solid #142421;
+    border-radius: 1.19rem 0.337rem;
+    box-shadow:
+      0 0.76rem #152328,
+      inset 0 0 0 0.15rem #6a9186,
+      inset 0 0 0 0.46rem #152c31;
+  }
+  :where(.lit, .developing) .front .panel {
+    border: 0.28rem solid var(--coal);
+    box-shadow:
+      0 0.56rem #0c161c,
+      inset 0 0 0 0.171rem #6f9eae,
+      inset 0 0 0 0.45rem #13272c;
+    border-radius: 0.53rem;
+  }
+  :where(.lit, .developing) .front .carbon {
+    box-shadow:
+      0 -0.32rem #ffe2aa,
+      0 0.46rem #be6742,
+      -0.71rem 0.89rem #59211b;
+  }
+  :where(.lit, .developing) .front .dispatch {
+    --gutter: clamp(1.32rem, 1.74vw, 2.31rem);
+    border: 0.23rem solid #110f18;
+    border-radius: 0.68rem;
+  }
+  :where(.lit, .developing) .front :is(.panel, .dispatch) {
+    grid-area: 1 / 1;
+    margin-top: 2.11rem;
+  }
+  :where(.lit, .developing) .front :is(.rollers, .yard > .window) {
+    grid-area: 1 / 2;
+  }
+  :where(.lit, .developing) .front :is(.window, .rollers, .die) {
+    min-height: 47svh;
+    align-self: stretch;
+  }
+  :where(.lit, .developing) .front :is(.rollers, .die) .window {
+    grid-area: 1/1;
+    min-height: 28svh;
+  }
+  :where(.lit, .developing) .front :is(.rollers, .die) .aside {
+    grid-area: 1/1/3/2;
+    align-self: end;
+    position: sticky;
+    bottom: 1.14rem;
+    margin: 0 auto 1.14rem;
+  }
+  :where(.lit, .developing) .front :is(.rollers, .die)::after {
+    content: '';
+    grid-area: 2/1;
+    height: 4.55rem;
+    pointer-events: none;
+  }
+  .front .dispatch h2 {
+    margin-top: 1.21rem;
+  }
+  .front .dispatch::before {
+    content: '';
+    display: block;
+    height: 0.74rem;
+    background: var(--rack);
+    width: 70%;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 49.99rem), (max-aspect-ratio: 21/20) {
+  .front .gate::before,
+  .front .gate::after {
+    display: none;
+  }
+  .front .gate {
+    padding-inline: max(var(--gutter), 1.61rem);
+  }
+  .gate .lead {
+    max-width: 31ch;
+  }
+  .front :is(.sill, .carbon, .panel, .dispatch) {
+    padding-inline: max(var(--gutter), calc(50% - 21rem));
+    padding-block: 1.29rem 1.62rem;
+  }
+  .front .dispatch {
+    padding-bottom: max(1.93rem, env(safe-area-inset-bottom));
+  }
+  .front .sill .work {
+    margin: 0.51rem 0;
+  }
+  .front .stories li a {
+    padding: 0.39rem 0.02rem;
+    gap: 0.15rem 0.57rem;
+  }
+  .front .panel h2 {
+    font-size: clamp(1.38rem, 4.67vw, 2rem);
+  }
+}
+@media (max-width: 43rem) {
+  .front .menu {
+    justify-content: center;
+    --exits-gap: clamp(0.92rem, 5.3vw, 1.8rem);
+    --exits-size: 1.093rem;
+    gap: 0 1.12rem;
+    padding: 0.08rem 0.41rem 0.16rem;
+  }
+  .front .menu nav {
+    width: 100%;
+  }
+  .front .menu nav::before {
+    width: 1.71rem;
+    height: 1.71rem;
+  }
+  .front .gate {
+    text-align: center;
+    flex-direction: column;
+    padding-block: 0.64rem 0.24rem;
+  }
+  .front .gate .aside {
+    margin-top: 0.12rem;
+  }
+  .front .sill,
+  .front .panel,
+  .front .carbon {
+    padding: 1.16rem 1.08rem 1.36rem;
+  }
+  .front .events li a {
+    padding: 0.35rem 0 0.33rem 1.36rem;
+    background-size: 0.68rem 0.68rem;
+  }
+  .front :is(.events, .stories) li strong {
+    font-size: 1.016em;
+  }
+  .front :is(.events, .stories) li span {
+    margin-top: 0.075rem;
+  }
+  .front .events li a,
+  .front .stories li a {
+    line-height: 1.14;
+  }
+  .front .rail {
+    margin-bottom: 0.175rem;
+  }
+  .front .sill h2,
+  .front .carbon h2 {
+    font-size: 2.04rem;
+  }
+  .front .cast {
+    gap: 0.13rem 0.61rem;
+  }
+  .front .stories li a::before {
+    font-size: 0.967rem;
+    padding: 0.11rem 0.16rem 0.065rem;
+  }
+  .front .panel h2 {
+    text-align: center;
+  }
+  .front .panel .about {
+    line-height: 1.23;
+    margin: 0.37rem auto 0.13rem;
+  }
+  .front .panel .visit {
+    justify-content: center;
+    display: flex;
+    width: fit-content;
+    margin: auto;
+  }
+  .front .apps {
+    margin: 0.31rem -0.36rem 0;
+    padding: 0.43rem 0.72rem 0.74rem;
+  }
+  .front .apps .app {
+    gap: 0.14rem 0.41rem;
+  }
+  .front .apps .app h3 {
+    font-size: 1.24rem;
+  }
+  .front .apps .app p {
+    line-height: 1.18;
+  }
+  .front .apps-nav {
+    margin-top: 0.34rem;
+  }
+}
+@media (max-width: 24rem), (max-height: 43.75rem) and (orientation: portrait) {
+  .front .gate .lead {
+    font-size: 1.17rem;
+  }
+  .front .sill,
+  .front .carbon {
+    padding: 0.89rem 1rem 1.09rem;
+  }
+  .front .events li a {
+    line-height: 1.12;
+  }
+  .front .sill .work {
+    line-height: 1.21;
+  }
+  .front .panel {
+    padding: 1.21rem 0.89rem 0.93rem;
+  }
+  .front .panel h2 {
+    font-size: 1.257rem;
+  }
+  .front .panel .about {
+    line-height: 1.202;
+  }
+  .front .apps {
+    padding: 0.28rem 0.47rem 0.55rem;
+    margin: 0 -0.23rem;
+  }
+  .front .apps-nav {
+    margin-top: 0.19rem;
+  }
+  .front .apps .app p {
+    line-height: 1.12;
+  }
+  .front .dispatch h2 {
+    font-size: 1.97rem;
+  }
+  .front .dispatch {
+    padding: 1.48rem 1rem 1.24rem;
+  }
+  .front .dispatch .aside,
+  .front .contact-rows,
+  .front .return-rows {
+    margin-top: 0.16rem;
+  }
+  .front .return-rows {
+    padding-top: 0.18rem;
+  }
+}
+/* An offset gesture makes room for the whole selector on a short phone. */
+@media (max-width: 23rem) and (orientation: portrait), (orientation: portrait) and (max-height: 39rem) {
+  :where(.lit, .developing) .front .rollers {
+    grid-template-columns: minmax(0, 1fr) min(33%, 7rem);
+    grid-template-rows: minmax(auto, 1fr);
+    align-items: center;
+    padding-right: 0.37rem;
+    gap: 0.21rem;
+  }
+  :where(.lit, .developing) .front .rollers .window {
+    min-height: 11rem;
+    align-self: stretch;
+  }
+  .front .rollers .aside {
+    --aside-pad-x: 0.21rem;
+    --aside-size: 1rem;
+    --aside-gap: 3.04rem;
+    max-width: 100%;
+    padding-right: 0.2rem;
+    line-height: 1.11;
+  }
+  .front .rollers .aside button[data-tap] {
+    min-height: 4.86rem;
+  }
+  .front .panel .about {
+    font-size: 1.04rem;
+    margin-top: 0.26rem;
+  }
+}
+@media (min-width: 34rem) and (orientation: landscape) and (max-height: 32rem) {
+  .front .menu nav {
+    width: auto;
+  }
+  .front .menu nav::before,
+  .front .gate::before,
+  .front .gate::after {
+    display: none;
+  }
+  .front .menu nav,
+  .front .menu .exits.exits.exits {
+    gap: 0 0.67rem;
+  }
+  .front .menu {
+    gap: 0 0.71rem;
+  }
+  .front .furnace {
+    padding-bottom: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(12.54rem, 34%);
+    grid-template-rows: auto minmax(auto, 1fr);
+  }
+  .front .furnace .menu {
+    grid-column: 1/-1;
+  }
+  .front .furnace .gate {
+    padding: 0.72rem 1.01rem;
+    align-self: center;
+    margin-right: 0.56rem;
+    gap: 0.32rem;
+  }
+  .front .furnace .gate .lead {
+    font-size: 1.09rem;
+  }
+  :root:not(.lit, .developing) .front .furnace h1 {
+    width: min(90%, 80svh);
+    font-size: min(9.86vw, 13.4svh);
+    margin: 0.51rem auto;
+  }
+  :where(.lit, .developing) .front :is(.hammer, .moulds, .quench, .yard) {
+    --rail: min(53%, 27.72rem);
+    --gap: 0.55rem;
+    grid-template-columns: minmax(19.69rem, var(--rail)) minmax(0, 1fr);
+    column-gap: 0.44rem;
+    padding-inline: 0 0.25rem;
+  }
+  :where(.lit, .developing) .front :is(.hammer, .moulds) > :first-child {
+    grid-area: 1/2;
+  }
+  :where(.lit, .developing) .front :is(.sill, .panel, .carbon, .dispatch) {
+    grid-area: 1/1;
+    border-radius: 0 0.53rem 0.53rem 0;
+    margin: 0;
+    padding: 0.93rem 1rem 1rem;
+  }
+  .front .sill .work {
+    line-height: 1.24;
+    margin-block: 0.31rem;
+  }
+  .front .panel h2 {
+    font-size: 1.303rem;
+  }
+  .front .panel .about {
+    margin: 0.27rem 0 0;
+    line-height: 1.166;
+  }
+  .front .apps {
+    padding: 0.27rem 0.56rem 0.74rem;
+    margin: 0 -0.28rem;
+  }
+  .front .apps .app p {
+    line-height: 1.19;
+  }
+  .front .apps-nav {
+    margin-top: 0.32rem;
+  }
+  .front .dispatch::before {
+    display: none;
+  }
+  .front .dispatch h2 {
+    margin-top: 0.51rem;
+  }
+  .front .contact-rows,
+  .front .return-rows {
+    margin-top: 0.24rem;
+  }
+  :where(.lit, .developing) .front .die .aside,
+  :where(.lit, .developing) .front .rollers .aside {
+    --aside-pad-x: 0.49rem;
+    padding-right: 0.59rem;
+  }
+}
+@media (min-width: 34rem) and (max-width: 40rem) and (orientation: landscape) and (max-height: 24rem) {
+  :where(.lit, .developing) .front .quench {
+    grid-template-columns: minmax(20.47rem, 60.7%) minmax(0, 1fr);
+  }
+  :where(.lit, .developing) .front .quench .panel {
+    padding: 0.54rem 0.68rem 0.67rem;
+  }
+  .front .quench .panel {
+    line-height: 1.17;
+  }
+  .front .quench .panel h2 {
+    margin-bottom: 0.31rem;
+  }
+  .front .quench .panel .visit {
+    display: inline-flex;
+    margin: 0 0 0 0.52rem;
+    vertical-align: middle;
+  }
+  .front .quench .panel .about {
+    display: inline;
+    vertical-align: middle;
+    font-size: 1.052rem;
+  }
+  .front .quench .panel,
+  .front .gate {
+    --r1: none;
+    --r2: none;
+    --r3: none;
+    --r4: none;
+  }
+  .front .quench .panel .apps .app p {
+    line-height: 1.18;
+  }
+  .front .quench .panel .apps-nav {
+    margin-top: 0.163rem;
+  }
+  .front .apps {
+    padding: 0.27rem 0.44rem 0.47rem;
+  }
+}
+@media (forced-colors: active) {
+  .lit .furnace h1 span {
+    forced-color-adjust: none;
+  }
+  .front .apps-nav > button {
+    forced-color-adjust: auto;
+  }
+  .front .events li a {
+    padding-left: 0;
+  }
+}
+@media print {
+  .world,
+  .front .live,
+  .front .window,
+  .front .rollers,
+  .front .die {
+    display: none !important;
+  }
+  .front .stop {
+    display: block !important;
+    min-height: auto !important;
+  }
+  .front .furnace h1 span {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    clip-path: none !important;
+    font-size: 2rem !important;
+  }
+}
+/* Section drawings blueprinted above a duplicate on tractor feed stock.
+   The left margin remains punched through on the long articles. */
+.inner {
+  --ink: #152532;
+  --link: #802923;
+  --focus: #8d2e20;
+  --line: #bda584;
+  --tint: #eadbb8;
+  --bg: #fff6d9;
+  --measure: 69ch;
+  --grid:
+    linear-gradient(#c4faf811 1px, transparent 1px) 0 0/1.37rem 1.37rem,
+    linear-gradient(90deg, #c4faf811 1px, transparent 1px) 0 0/1.37rem 1.37rem;
+  background: var(--grid), #142f43;
+  font-size: clamp(1.136rem, 0.91rem + 0.37vw, 1.394rem);
+}
+.inner .nav {
+  color: #fbf4d8;
+  --focus: #89e4df;
+  background: var(--web), var(--lip);
+  border-bottom: 0.17rem solid #151822;
+  box-shadow: 0 0.18rem #de9c44;
+  padding: 0.47rem max(var(--gutter), calc(50% - 36rem));
+  align-items: center;
+  gap: 0.66rem 2.11rem;
+  font-weight: 700;
+}
+.inner .nav a,
+.inner .foot a {
+  min-height: 44px;
+  min-width: 44px;
+  align-content: center;
+}
+.inner .nav .me {
+  font: 400 1.34rem/1.13 var(--head);
+  display: inline-flex;
+  gap: 0.86rem;
+  align-items: center;
+}
+.inner .nav .me::before {
+  content: '';
+  width: 2.46rem;
+  height: 2.44rem;
+  background: url(./icon.svg) center/contain no-repeat;
+}
+.inner .mast-in {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.83rem 1.38rem;
+  max-width: 78.94rem;
+  margin: 0 auto;
+  padding: clamp(2.34rem, 5.31vw, 6.11rem) var(--gutter) clamp(2.31rem, 4.51vw, 4.12rem);
+  color: #bce8e3;
+  --focus: #a5fff8;
+}
+.inner .mast-in::after {
+  content: '';
+  aspect-ratio: 592/342;
+  display: block;
+  background: url(./draught.svg) center / contain no-repeat;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 18.1rem);
+}
+.inner h1 {
+  font-size: clamp(2.05rem, 4.16vw, 4.11rem);
+  color: #fff6ce;
+  line-height: 1.116;
+  max-width: 24ch;
+  letter-spacing: 0.003em;
+  text-wrap: balance;
+}
+.inner .mast-in .meta {
+  margin: 0;
+  max-width: 54ch;
+  line-height: 1.37;
+}
+.inner .sheet {
+  max-width: 78.94rem;
+  margin: 0 auto;
+  position: relative;
+  --holes: radial-gradient(circle at center, #173347 0 0.18rem, #ab9376 0.2rem 0.24rem, transparent 0.27rem);
+  background:
+    var(--holes) 0.31rem 0/0.92rem 1.93rem repeat-y,
+    linear-gradient(90deg, transparent 0 1.62rem, #93643c7e 1.63rem 1.71rem, transparent 1.72rem),
+    var(--bg);
+  border-top: 0.21rem solid #ae3922;
+  box-shadow:
+    0.22rem -0.34rem #cc9f6b,
+    0.33rem -0.5rem #1c2426;
+  padding: 3.55rem max(var(--gutter), 2.8rem) 5.86rem;
+  min-height: 62svh;
+}
+.inner .posts li {
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+  gap: 0.34rem 1.15rem;
+  padding: 1.39rem 0;
+}
+.inner .posts li a {
+  display: inline-block;
+  align-content: center;
+  min-height: 44px;
+  color: #732015;
+  font: 700 clamp(1.35rem, 1.77vw, 1.93rem)/1.16 var(--body);
+}
+.inner .posts li p {
+  max-width: 62ch;
+  margin: 0.17rem 0 0;
+}
+.inner .posts time {
+  line-height: 1.31;
+  font-weight: 700;
+  color: #245356;
+}
+.inner .year {
+  font-size: clamp(1.68rem, 2.06vw, 2.46rem);
+  color: #7b291b;
+  margin: 2.49rem 0 0;
+}
+.inner .year:first-child {
+  margin-top: 0;
+}
+.inner .prose {
+  font-size: clamp(1.215rem, 1.11rem + 0.278vw, 1.49rem);
+  line-height: 1.566;
+  max-width: 69ch;
+}
+.inner .prose h2,
+.inner .prose h3,
+.inner .prose h4 {
+  color: #223c49;
+  letter-spacing: 0.012em;
+}
+.inner .prose h2 {
+  font-size: 1.46em;
+}
+.inner .prose h3 {
+  font-size: 1.22em;
+}
+.inner .prose blockquote {
+  border-left: 0.29rem solid #973524;
+}
+.inner .foot {
+  border-top: 0.29rem double var(--rust);
+  font-size: 1.18rem;
+  font-weight: 700;
+}
+.inner .foot a,
+.inner .prose a {
+  color: #80271b;
+}
+.inner .prose a:hover,
+.inner .sheet a:hover {
+  text-decoration-thickness: 0.13em;
+}
+@media (min-width: 53rem) {
+  .inner .mast-in {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 40%);
+    align-items: end;
+  }
+  .inner .mast-in .meta {
+    align-self: start;
+  }
+  .inner .mast-in::after {
+    grid-area: 1/2/3/3;
+    width: min(100%, 30rem);
+  }
+}
+@media (max-width: 48rem) {
+  .inner .nav {
+    gap: 0 1.16rem;
+  }
+  .inner .nav .me {
+    gap: 0.38rem;
+    font-size: 1.18rem;
+  }
+  .inner .nav .me::before {
+    width: 1.94rem;
+    height: 1.94rem;
+  }
+  .inner .sheet {
+    padding-inline: 2.45rem 1.18rem;
+    background-position:
+      -0.06rem 0,
+      -0.43rem 0,
+      0 0;
+  }
+  .inner .posts li {
+    grid-template-columns: 3.36rem minmax(0, 1fr);
+    gap: 0 0.71rem;
+  }
+}
+@media (max-width: 24.21rem) {
+  .inner .nav .me::before {
+    display: none;
+  }
+  .inner .posts li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.52rem;
+  }
+  .inner .sheet {
+    padding-inline: 1.71rem 1.04rem;
+    background-position:
+      -0.13rem 0,
+      -0.66rem 0,
+      0 0;
+  }
+  .inner .nav {
+    gap: 0 0.63rem;
+  }
+  .inner .mast-in::after {
+    max-width: 13rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    :root:not([data-low-power]) .inner .sheet::after {
+      content: '';
+      position: fixed;
+      z-index: 2;
+      inset: 0 auto auto 0;
+      height: 0.35rem;
+      width: 100%;
+      background: var(--rack);
+      transform-origin: left;
+      animation: stock-feed linear both;
+      animation-timeline: scroll(root block);
+      pointer-events: none;
+    }
+    @keyframes stock-feed {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+}

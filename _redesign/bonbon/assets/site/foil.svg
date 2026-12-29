@@ -1,0 +1,48 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="694" viewBox="0 0 1280 694">
+  <defs>
+    <linearGradient id="ribbon" x2="0" y2="1">
+      <stop stop-color="#bc1a4d"/><stop offset=".08" stop-color="#f95173"/>
+      <stop offset=".24" stop-color="#b30743"/><stop offset=".76" stop-color="#9e0940"/>
+      <stop offset=".96" stop-color="#e43354"/><stop offset="1" stop-color="#660d38"/>
+    </linearGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#a84332"/><stop offset=".32" stop-color="#ffe58e"/>
+      <stop offset=".5" stop-color="#fff5b8"/><stop offset="1" stop-color="#cf6b39"/>
+    </linearGradient>
+    <radialGradient id="jam" cx=".38" cy=".23" r=".88">
+      <stop stop-color="#fff8b3"/><stop offset=".33" stop-color="#ff8293"/>
+      <stop offset=".84" stop-color="#e3255f"/><stop offset="1" stop-color="#771239"/>
+    </radialGradient>
+    <g id="paper" stroke-linejoin="round">
+      <path fill="url(#gold)" d="M234 284Q159 128 75 160L83 211L16 237L58 299L7 358L58 415L25 482L101 485L112 530Q183 521 251 402Z"/>
+      <path fill="#fa6488" stroke-width="3" d="M27 241L77 221L237 339ZM32 477L57 418L214 350ZM12 358L57 305L241 347Z"/>
+      <path fill="#fff0cc" stroke-width="3" d="M86 209L87 172L207 300ZM113 513L107 472L239 373Z"/>
+      <path fill="url(#ribbon)" d="M167 323Q131 230 215 211C248 216 258 264 238 322C306 237 378 258 341 316Q326 334 282 337Q369 368 335 413Q286 439 224 371Q221 450 176 428Q145 404 167 358Z"/>
+      <path fill="none" stroke="#ffebb3" d="M183 316Q146 237 208 223M243 354Q330 400 315 357"/>
+      <circle fill="url(#gold)" cx="206" cy="337" r="44"/>
+      <circle fill="url(#jam)" cx="206" cy="337" r="26"/>
+      <circle fill="#fff" stroke="none" cx="198" cy="329" r="8"/>
+    </g>
+    <g id="puff">
+      <circle cx="0" cy="0" r="52" fill="#ffefb5"/>
+      <circle cx="0" cy="0" r="29" fill="url(#jam)" stroke-width="4"/>
+      <ellipse cx="-12" cy="-16" rx="10" ry="6" fill="#fff9d7" stroke="none"/>
+    </g>
+  </defs>
+  <ellipse cx="640" cy="654" rx="479" ry="31" fill="#6e255537"/>
+  <g stroke="#591735" stroke-width="9" stroke-linejoin="round">
+    <use xlink:href="#paper"/>
+    <use xlink:href="#paper" transform="translate(1280) scale(-1 1)"/>
+    <ellipse cx="640" cy="348" rx="422" ry="284" fill="url(#jam)"/>
+    <use xlink:href="#puff" x="413" y="119"/><use xlink:href="#puff" x="521" y="86"/>
+    <use xlink:href="#puff" x="640" y="68"/><use xlink:href="#puff" x="759" y="86"/>
+    <use xlink:href="#puff" x="867" y="119"/>
+    <use xlink:href="#puff" x="413" y="569"/><use xlink:href="#puff" x="521" y="609"/>
+    <use xlink:href="#puff" x="640" y="623"/><use xlink:href="#puff" x="759" y="609"/>
+    <use xlink:href="#puff" x="867" y="569"/>
+    <path d="M232 185Q623 53 1048 185Q1116 318 1048 509Q627 632 232 509Q171 325 232 185Z" fill="url(#ribbon)"/>
+    <path d="M236 221Q630 78 1046 221M236 473Q640 596 1046 473" fill="none" stroke="url(#gold)" stroke-width="10"/>
+    <path d="M289 269Q292 328 330 347Q294 354 289 422Q282 345 248 347Q283 325 289 269ZM991 269Q994 328 1032 347Q996 354 991 422Q984 345 950 347Q985 325 991 269Z" stroke="none" fill="#ffe18c"/>
+  </g>
+</svg>

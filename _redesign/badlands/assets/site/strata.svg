@@ -1,0 +1,39 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" preserveAspectRatio="xMidYMax slice">
+ <defs>
+  <linearGradient id="sand" x2=".19" y2="1">
+   <stop stop-color="#95e6d7"/>
+   <stop offset=".72" stop-color="#ffebbe"/>
+   <stop offset="1" stop-color="#ffc763"/>
+  </linearGradient>
+  <pattern id="grid" patternUnits="userSpaceOnUse" width="50" height="50">
+   <path fill="none" stroke="#803622" opacity=".22" d="M0 50V0H50M21 25H29M25 21V29"/>
+  </pattern>
+  <path id="basalt" d="M0 412H56V434L76 445V498L82 515V572H112L124 618H169L191 677H235L256 712L341 723L376 815L578 900H0Z"/>
+  <path id="bed" d="M-5 463L85 464L166 540L249 549L333 694M-5 547L198 568L242 685L327 707M-5 584L140 613L238 739L415 731M-5 638L128 669L139 738L261 793L384 810M-5 702L94 705L216 800L299 847L500 877M-5 761L94 778L147 853L238 880M-5 832L228 900"/>
+  <clipPath id="edge"><use href="#basalt"/></clipPath>
+  <g id="hill">
+   <use href="#basalt" fill="#f9a755" stroke="#bb3b24" stroke-width="6"/>
+   <g clip-path="url(#edge)">
+    <use href="#bed" fill="none" stroke="#ac4126" stroke-width="39"/>
+    <use href="#bed" fill="none" stroke="#da5024" stroke-width="18"/>
+    <use href="#bed" fill="none" stroke="#ffdd8d" stroke-width="3"/>
+    <path d="M61 410L31 635L129 900H560V401Z" fill="#c83f19" opacity=".28"/>
+   </g>
+  </g>
+ </defs>
+ <path fill="url(#sand)" d="M0 0H1280V900H0Z"/>
+ <g transform="translate(1134 429)">
+  <circle r="83" fill="#ffd581" stroke="#fff2cc" stroke-width="12"/>
+  <circle r="111" fill="none" stroke="#fffaac" stroke-width="3"/>
+  <ellipse rx="133" ry="14" fill="none" stroke="#a44826" stroke-width="2" transform="rotate(-27)"/>
+ </g>
+ <use href="#hill"/>
+ <use href="#hill" transform="translate(1280 95) scale(-1.1 .9375)"/>
+ <path fill="#923528" d="M0 744L51 726L106 699L132 713L212 826L402 862L759 806L971 827L1280 709V900H0Z"/>
+ <path fill="#e16227" d="M0 820L237 882L447 843H835L960 839L1280 798V900H0Z"/>
+ <path fill="url(#grid)" d="M0 0H1280V900H0Z"/>
+ <g fill="none" stroke="#1b3246" stroke-width="2" stroke-dasharray="13 11">
+  <path d="M19 342C188 290 28 103 47 217C106 479 272 268 202 329S391 600 513 584L1097 662L1243 586"/>
+ </g>
+</svg>
