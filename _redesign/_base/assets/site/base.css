@@ -459,7 +459,7 @@ a {
   letter-spacing: normal;
   text-wrap: balance;
   font-family: var(--aside-face, inherit);
-  font-size: var(--aside-size, max(0.84em, 0.84rem));
+  font-size: var(--aside-size, max(0.84em, 0.85rem, 13.5px));
   font-weight: 400;
   line-height: 1.4;
 }
@@ -713,5 +713,43 @@ html[data-starting] .exits.exits.exits button {
     animation-duration: 0s !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+  }
+}
+/* A perspective or clipped layer can paint a second, displaced mask
+   over the letters on a phone. Paint reading text once at every level,
+   including links and dates with their own rules. Keep the illuminated
+   mastheads and navigation separate. */
+@media (any-pointer: coarse), (max-width: 66rem), (max-height: 40rem) {
+  :is(
+    p:not(.exits, .top, .nav, .menu),
+    li,
+    dd,
+    dt,
+    h2,
+    h3,
+    h4,
+    figcaption,
+    blockquote,
+    .apps,
+    .prose,
+    .inner h1
+  ),
+  :is(
+      p:not(.exits, .top, .nav, .menu),
+      li,
+      dd,
+      dt,
+      h2,
+      h3,
+      h4,
+      figcaption,
+      blockquote,
+      .apps,
+      .prose,
+      .inner h1
+    )
+    *,
+  :is(main, footer) :is(a, button, time, small) {
+    text-shadow: none !important;
   }
 }
