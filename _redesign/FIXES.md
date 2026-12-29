@@ -1838,6 +1838,7 @@ I read the opening, studio, work, writing and last links of Caldera, Gantry, Loc
 ### bonbon
 
 - [ ] **bonbon-1** (clear, small, seen, layout). Scrolling while the scene is held back leaves no gap for the shortcuts between Talks and Writing. They land on top of a talk or its date at seven positions. *At:* 390 × 844, while the page is still flat. *File:* `assets/site/site.css`. *Fix:* Keep a clear strip between the sweets and the receipt before the illustrations arrive.
+- [ ] **bonbon-2** (clear, small, seen, layout). With the first gap restored, shorter phones still have a stretch of Writing and Find me with no room for the shortcuts. *At:* 360 × 640, loading view. *Fix:* Leave the same space below the last date on the receipt.
 
 ### gantry
 
@@ -1873,6 +1874,7 @@ I read the opening, studio, work, writing and last links of Caldera, Gantry, Loc
 ### calico
 
 - [ ] **calico-1** (minor, small, seen, layout). The shortcuts cover part of the stitched border below the studio, the list of articles and Find me. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Keep the complete band of diamonds above the three links.
+- [ ] **calico-2** (clear, small, seen, motion). The printer crosses the lower part of Garg during a print and jumps when tapped again partway through. *At:* opening on a phone, repeated taps. *Fix:* Route the printer clear of the letters and let the next print start from where the block is.
 
 ### falconry
 
