@@ -18,7 +18,7 @@ layout: null
     <div class="words" data-blank=".5">
       <h1><span>{{ t.name }}</span><img class="proof" src="/assets/site/og.jpg" alt="{{ t.name | escape }}" loading="lazy" width="1200" height="630"></h1>
       <p class="lede">{{ t.bio }}</p>
-      <p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p>
+      <p class="links">{% include site-links.html %}</p>
     </div>
     <p class="aside">Tap the valley. A drop of ink wakes it up.</p>
   </div>
