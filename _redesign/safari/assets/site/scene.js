@@ -62,6 +62,8 @@ journey({
   topInset: 56,
   draw,
   size(s) {
+    s.title?.release();
+    s.eye?.release();
     s.title = migration(s);
     s.eye = plates(s);
   },

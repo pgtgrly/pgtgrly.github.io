@@ -1,7 +1,21 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The three hours of dusk and the night sky. Only prepare the next
 // print when idle. Keep at most the two views entering or leaving the eye.
-import { place, oval, random, bloom, cos, sin, PI, TAU, min, max, wash, paper } from './paintbox.js';
+import {
+  paperPair,
+  place,
+  oval,
+  random,
+  bloom,
+  cos,
+  sin,
+  PI,
+  TAU,
+  min,
+  max,
+  wash,
+  paper,
+} from './paintbox.js';
 import { acacia, grasses, moon, night, jade, print, dark } from './reserve.js';
 
 export function star(c, x, y, r, fill) {
@@ -167,15 +181,9 @@ function disk(i, density, low) {
   );
 }
 export function plates(s) {
-  const stored = new Map();
-  function use(i) {
+  return paperPair((i) => {
     const v = s.frame(i);
-    if (!stored.has(i)) {
-      if (stored.size > 1) stored.delete(stored.keys().next().value);
-      const d = (min(v.w, v.h) * s.sharp) / 650;
-      stored.set(i, disk(i, min(s.low ? 0.78 : 1.44, max(0.47, d)), s.low));
-    }
-    return stored.get(i);
-  }
-  return use;
+    const d = (min(v.w, v.h) * s.sharp) / 650;
+    return disk(i, min(s.low ? 0.78 : 1.44, max(0.47, d)), s.low);
+  });
 }

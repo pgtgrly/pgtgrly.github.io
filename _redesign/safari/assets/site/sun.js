@@ -3,7 +3,7 @@
 // two more distant blue hills through a mask cut from its lower half.
 import words from './words.js';
 import { font } from './faces.js';
-import { place, wash, cos, sin, min, max, TAU, paper, ease } from './paintbox.js';
+import { backedBy, place, wash, cos, sin, min, max, TAU, paper, ease } from './paintbox.js';
 import { night, peat, acacia, grassland, grasses, flocks } from './reserve.js';
 import { elephant, dust } from './herd.js';
 
@@ -92,7 +92,7 @@ export function migration(s) {
   const k = min(h * 0.00143, w * 0.001176);
   const scale = max(0.035, k);
   const centre = upright ? min(h * 0.359, sunY * 0.995) : h * 0.222;
-  return function (c, t, age, turn) {
+  function draw(c, t, age, turn) {
     c.save();
     c.translate(0, y - h * 0.5);
     c.beginPath();
@@ -137,5 +137,6 @@ export function migration(s) {
       dust(c, t, px, py, scale * n, age - 0.21 * i, s.low);
     }
     c.restore();
-  };
+  }
+  return backedBy(draw, plate, name.press);
 }
