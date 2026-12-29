@@ -57,6 +57,9 @@ html:not(.lit) .wall {
   min-height: 100svh;
 }
 .lit .board {
+  /* Clip the previous turn's numbered cards before measuring the next
+     wall. On mobile, a single wide label can otherwise zoom out the page. */
+  overflow: clip;
   position: fixed;
   inset: 0;
   height: 100vh;
@@ -95,6 +98,11 @@ html:not(.lit) .wall {
 }
 .lit .front :is(a, button).said.said.said.said {
   cursor: pointer;
+}
+/* The date can share the last row of a wrapped title. Its transparent
+   span must leave the middle of that title available for a tap. */
+.lit :is(.talks, .writing) li > span.said {
+  pointer-events: none;
 }
 .lit .said::selection {
   background: #fff7;
