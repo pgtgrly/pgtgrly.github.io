@@ -12,7 +12,7 @@ layout: null
 <a class="skip" href="#words">Skip to the words</a>
 {% include exits.html %}
 <canvas data-gl="flat" class="world" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <header class="part name" id="front"><div class="copy here"><h1>{{ t.name | escape }}</h1>
   <p class="big">{{ t.bio }}</p>
   <p class="js-only hint aside look">They came to see you. Knock and they gather. Keep still and they wander off.</p></div></header>

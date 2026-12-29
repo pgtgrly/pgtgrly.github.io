@@ -15,7 +15,7 @@ layout: null
 <canvas data-gl="flat" class="screen world" aria-hidden="true"></canvas>
 <span data-menu-clear="scoreboard" aria-hidden="true"></span>
 <header class="stop s-name" data-stop="name">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}" aria-label="{{ t.studio.name | escape }}"><span class="long">{{ t.studio.name }}</span><span class="brief">Studio</span></a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html %}<button type="button" data-sound aria-pressed="false">Sound on</button></nav>
   <div class="floor"><h1>{{ t.name }}</h1>
   <svg class="chain" viewBox="0 0 648 214" aria-hidden="true">
     <defs>

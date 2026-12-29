@@ -13,7 +13,7 @@ layout: null
 <a class="skip" href="#work">Skip to the words</a>
 {% include exits.html %}
 <canvas class="panel" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}<button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop s-name" data-stop="name">
   <h1 class="vh">{{ t.name }}</h1>
   <p class="lede" data-bare>{{ t.bio }}</p>

@@ -13,7 +13,7 @@ layout: null
 <a class="skip" href="#walk">Skip to the first shop</a>
 {% include exits.html %}
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span>{{ t.studio.name }}</span><span class="brief">Studio</span></a><button class="sound" type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}<button class="sound" type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop hero" data-stop="name">
   {% include theatre.html %}
   <h1>{% assign parts = t.name | split: " " %}{% for part in parts %}<span>{{ part }}</span> {% endfor %}</h1>

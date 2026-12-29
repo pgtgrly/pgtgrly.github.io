@@ -14,7 +14,7 @@ layout: null
 {% include exits.html %}
 <header class="stage hero">
   <canvas aria-hidden="true"></canvas>
-  <nav class="top flip" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span>{{ t.studio.name }}</span><span class="brief">Studio</span></a></nav>
+  <nav class="top flip" aria-label="Site">{% include site-links.html %}</nav>
   <h1 class="name flip">{{ t.name }}</h1>
   <div class="say flip"><p class="bio">{{ t.bio }}</p><p class="hint aside">Tap the line. The cats feel it.</p></div>
   <div class="keys flip" role="group" aria-label="The cartoon"><button type="button" data-hold aria-pressed="false">Hold still</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>

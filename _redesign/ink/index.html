@@ -12,7 +12,7 @@ layout: null
 <a class="skip" href="#words">Skip to the words</a>
 {% include exits.html %}
 <canvas class="water" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}"><span>{{ t.studio.name }}</span><span class="brief">Studio</span></a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <main id="words" tabindex="-1">
   <section class="s-name" aria-label="{{ t.name }}"><h1><span class="n1">{{ t.name | split: ' ' | first }}</span> <span class="n2">{{ t.name | split: ' ' | last }}</span></h1>
     <p class="how aside">Scroll to wash the page. Tap to drip ink.</p>

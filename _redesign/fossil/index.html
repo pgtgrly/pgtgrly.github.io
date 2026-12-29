@@ -11,7 +11,7 @@ layout: null
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include exits.html %}
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <header class="stop first">
   <h1>{{ t.name }}</h1>
   <div class="spot" data-find="name">{% include ammonite.html %}</div>
