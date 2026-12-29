@@ -5,7 +5,9 @@ import { clamp, mix } from './kit/shape.js';
 // single painted flat. Let the audience read all the way down the set
 // before the change of scene. Move boards, actors and print together,
 // reusing the same frame as the reader scrolls in reduced motion.
-const AT = [0, 1.7, 3.2, 4.6, 6, 7.4];
+// Show the back of the page long enough to tug on the ropes, then
+// roll it away within the next swipe. The later acts carry full lists.
+const AT = [0, 1.22, 1.82, 3.22, 4.62, 6.02];
 const REST = 0.315;
 const front = document.body;
 const points = AT.slice();
@@ -28,7 +30,12 @@ export function measure(height, visible, compact) {
   spill = Math.max(0, height - view);
   // In landscape the title and the links fit on the first page.
   // Travel down the back of the set only after the page has turned.
-  for (let i = 1; i < AT.length; i++) points[i] = AT[i] * view + (i - Number(short)) * spill;
+  // Count any scrolling needed to read the title towards its approach
+  // to the turn. Keep room to see the turn itself on very short screens.
+  const approach = Math.min(reading(0), view * 0.4);
+  for (let i = 1; i < AT.length; i++) {
+    points[i] = AT[i] * view + (i - Number(short)) * spill - approach;
+  }
   front.style.setProperty('--track', Math.ceil(points.at(-1) + spill + view) + 'px');
 }
 export const onStage = (y) => y + pan;
@@ -39,7 +46,7 @@ export function position(u, board) {
     if (!spill || !board) return points[u];
     const edge = board.y0 + board.ph;
     // Keep the chosen card together, just above the controls.
-    const pad = short && front.closest('.still') ? 24 : 68;
+    const pad = front.closest('.still') ? 12 : 68;
     return points[u] + clamp((edge + pad - view) / spill) * spill;
   }
   return mix(points[i] + reading(i), points[i + 1], REST + f * (1 - 2 * REST));
