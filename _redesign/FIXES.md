@@ -1835,6 +1835,10 @@ I read the opening, studio, work, writing and last links of Caldera, Gantry, Loc
 - [ ] **caldera-1** (minor, small, seen, reading). The first talk ends on a line with just “reload”. At Find me, Blog sits on a line of its own below the other four links. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Balance the two lines of the talk and keep Résumé beside Blog.
 - [ ] **caldera-2** (minor, small, seen, type). The title about the one constant leaves “Life” to fill a whole line. *At:* 1440 × 900, Writing. *File:* `assets/site/site.css`. *Fix:* Balance the lines of the longer titles.
 
+### bonbon
+
+- [ ] **bonbon-1** (clear, small, seen, layout). Scrolling while the scene is held back leaves no gap for the shortcuts between Talks and Writing. They land on top of a talk or its date at seven positions. *At:* 390 × 844, while the page is still flat. *File:* `assets/site/site.css`. *Fix:* Keep a clear strip between the sweets and the receipt before the illustrations arrive.
+
 ### gantry
 
 - [x] **gantry-1** (minor, small, seen, layout). The end of the writing card runs off the phone under the railway. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The last date, the bottom rail and a strip of water now fit. The desktop still has the full train.
