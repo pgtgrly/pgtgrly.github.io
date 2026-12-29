@@ -6,9 +6,7 @@ Colour and place: --exits-ink, --exits-top, --exits-side in a design's site.css.
 <p class="exits" style="--opening-ink:{{ site.data.look.first_ink }}">{% for w in site.data.things.ways reversed %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}{% if site.data.look.music == 'alone' %}<button type="button" data-tune aria-pressed="false" hidden>Sound on</button>{% endif %}</p>{% include name-first.html %}
 <template id="site-menu">
   <nav id="site-links" aria-label="Site shortcuts" hidden>
-    <a href="/blog/">{{ site.data.things.say.blog }}</a>
-    <a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a>
-    <a href="{{ site.data.things.studio.url }}">Studio</a>
+    {% include site-links.html %}
   </nav>
 </template>
 <script type="module" src="/assets/site/exits.js"></script>
