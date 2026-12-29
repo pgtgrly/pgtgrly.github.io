@@ -200,7 +200,7 @@ export class Sheet {
         return;
       }
       const over = i ? 0 : this.over;
-      if (top - over > to || top + each < from || !this.stale[i]) return;
+      if (this.due || top - over > to || top + each < from || !this.stale[i]) return;
       const area = this.stale[i] === 'all' ? null : this.stale[i];
       this.press.cut(print, this.items, {
         wide: w,
