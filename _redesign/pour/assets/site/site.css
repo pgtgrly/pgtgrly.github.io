@@ -62,7 +62,7 @@
   gap: 0.3rem 1.9rem;
   align-items: baseline;
   padding: 0.34rem var(--gutter);
-  background: #0b0102f7;
+  background: #0b0102;
   box-shadow: 0 0 1rem #0b0102dc;
   font-size: 1rem;
 }
@@ -412,7 +412,7 @@ html:not(.js) #name h1 {
     top: calc(57.6svh - 1.1277 * var(--w));
   }
   .front .top {
-    background: #0b0102f7;
+    background: #0b0102;
     pointer-events: none;
   }
   .front .top > * {
@@ -890,4 +890,20 @@ html:not(.js) .app .puddle {
   html:not(.js) #name .copy {
     min-height: max(18rem, 100svh);
   }
+}
+
+/* Reuse the small casting while the vessel turns and the fresh mould sets. */
+.front > .puddle {
+  position: fixed;
+  width: min(35vw, 58svh);
+  height: auto;
+  top: 52svh;
+  left: 75vw;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.tall .front > .puddle {
+  width: min(69vw, max(7rem, 47svh - 5rem));
+  top: calc(25svh + 1.66rem);
+  left: 50vw;
 }
