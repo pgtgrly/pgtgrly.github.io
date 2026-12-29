@@ -190,7 +190,70 @@ button {
     font-size: 1.04em;
   }
   .js .b-studio .pair {
-    margin: 0.75em 0 0 44px;
+    margin: 0.48em 0 0 44px;
+  }
+}
+/* The text and its hit area travel through the same lens. Keep each
+   button centred on its own line even as the camera changes scale. */
+.js .b-studio .pair,
+.js .b-pop .pair:where(:not([hidden])) {
+  display: flex;
+  align-items: center;
+  height: 1.5em;
+  gap: 0.95em;
+}
+.js .b-pop .pair:where(:not([hidden])) {
+  height: 1.9em;
+  gap: 1.25em;
+  margin-top: 0.29em;
+}
+.js :is(.b-studio, .b-pop) :is(a, .pair button) {
+  display: inline-block;
+  align-content: center;
+  min-height: var(--studio-hit);
+  min-width: max(6em, var(--studio-hit));
+  padding: 0;
+  margin: 0;
+}
+.js :is(.b-studio, .b-pop) .pair button {
+  text-align: left;
+}
+/* Set the store link beside the title. The last line of the notepad
+   is for playing, with a clear margin above the strip of tape. */
+.js .b-pop {
+  line-height: 1.22;
+  padding-bottom: 1.45em;
+}
+.js .b-pop .app {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+}
+.js .b-pop .app h3 {
+  margin: 0;
+  text-wrap: balance;
+}
+.js .b-pop .app p {
+  grid-column: 1 / -1;
+  text-wrap: pretty;
+}
+.js .b-pop .app p:last-child {
+  grid-area: 1 / 2;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center end;
+  height: 2.46em;
+  text-align: right;
+  text-wrap: balance;
+  margin: 0;
+}
+.js .b-pop p + p {
+  margin-top: 0.22em;
+}
+@media (min-aspect-ratio: 92/100) {
+  .js .b-pop .lede {
+    font-size: 1.11em;
   }
 }
 .b-pop .apps {
@@ -207,6 +270,7 @@ button {
   width: max-content;
   max-width: none;
   flex-wrap: nowrap;
+  column-gap: var(--studio-gap);
   color: #211d1a;
   background: var(--tape);
   box-shadow: 0 2px 3px #241b122b;
@@ -248,17 +312,8 @@ button {
   outline: 2px solid var(--link);
   outline-offset: -3px;
 }
-.js .b-pop .pair {
-  margin-top: 0.48em;
-}
-.js .b-pop .app p {
-  text-wrap: pretty;
-}
-.js .b-pop {
-  line-height: 1.22;
-}
-.js .b-pop p + p {
-  margin-top: 0.22em;
+.js .b-pop .apps-nav.arrows-only .dot {
+  display: none;
 }
 .taps {
   display: none;
@@ -525,13 +580,9 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
   }
 }
 @media (max-aspect-ratio: 92/100) {
-  .js .box :is(a, button) {
+  .js .box:where(:not(.b-studio, .b-pop)) :is(a, button) {
     padding-block: 1.085em;
     margin-block: -0.925em;
-  }
-  .js .box .apps-nav button {
-    margin: 0;
-    padding: 0;
   }
   .js .box.note a {
     padding-block: 0.42em;
@@ -541,28 +592,11 @@ html:not(.js) :is([class*='b-talk'], [class*='b-post']) {
     min-height: 46px;
   }
 }
-@media (max-aspect-ratio: 92/100) {
-  .js .b-studio .pair {
-    margin-top: 0.48em;
-  }
-  .js .b-studio .pair button {
-    display: inline-block;
-  }
-  .js .b-pop .pair button {
-    padding-block: 0.91em;
-  }
-}
 .js:not([data-showing-speller]) .b-pop [data-speller] {
   display: none;
 }
 .b-pop [hidden] {
   display: none;
-}
-@media (max-aspect-ratio: 92/100) and ((max-width: 379px) or (max-height: 715px)) {
-  .js :is(.b-studio, .b-pop) :is(a, .pair button) {
-    padding-block: 1.38em;
-    margin-block: -1.22em;
-  }
 }
 @media (max-width: 390px) {
   html:not(.js) .b-pop {
