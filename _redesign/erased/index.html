@@ -15,7 +15,7 @@ layout: null
   <header class="stop intro" id="me" tabindex="-1"><div class="text">
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+    <nav aria-label="Site">{% include site-links.html %}</nav>
   </div></header>
   <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="text">
     <h2 id="h-s">{{ t.studio.name }}</h2>
