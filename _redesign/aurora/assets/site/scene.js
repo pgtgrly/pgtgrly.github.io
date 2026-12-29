@@ -89,6 +89,7 @@ async function open() {
   const s = journey({
     pixels: 2140000,
     fixed: true,
+    topInset: 56,
     prepare: (q, next) => detail(stops[next], site(q, next).k * q.sharp, b.stars),
     settle: 2,
     size: (q) => fit(q, b),
