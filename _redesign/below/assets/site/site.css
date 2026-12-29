@@ -388,6 +388,13 @@ html:not(.js) .hello .sign {
   max-width: min(25rem, 100% - 2rem);
   margin-top: 1.5rem;
 }
+/* Let the bio board hang into the mist on shallow screens. The still
+   is 1200 × 630 and the three links need room below it. */
+@media (min-width: 50rem) and (min-height: 35rem) {
+  html:not(.js) .hello .sign {
+    margin-top: clamp(-4.5rem, 100svh - 52.5vw - 11rem, 1.5rem);
+  }
+}
 html:not(.js) .stop :is(h2, .heading) {
   margin-bottom: 0.8rem;
 }

@@ -19,7 +19,7 @@ layout: null
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{% assign parts = t.name | split: ' ' %}{% for part in parts %}<b>{{ part }}</b> {% endfor %}</span></h1>
   <div class="sign" data-sign="bio">
     <p class="lede">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+    <nav aria-label="Site">{% include site-links.html %}</nav>
   </div>
   <button type="button" class="ring" data-bell aria-label="Ring the bell"></button>
   <p class="aside look" data-float>The same name stands at the bottom, much bigger.</p>
