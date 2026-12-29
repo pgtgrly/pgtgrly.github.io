@@ -50,6 +50,22 @@ html:not(.js) .world {
   display: none;
 }
 
+/* The score is drawn on the right wall of the wide hall. */
+[data-menu-clear='scoreboard'] {
+  display: none;
+}
+@media (min-aspect-ratio: 17/20) {
+  .lit [data-menu-clear='scoreboard'] {
+    display: block;
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 35vw;
+    height: 12vh;
+    pointer-events: none;
+  }
+}
+
 /* ---- the menu, and the name's own words, painted on the floor ---- */
 .stop {
   position: relative;

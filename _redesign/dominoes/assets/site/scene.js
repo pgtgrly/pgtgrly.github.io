@@ -99,7 +99,13 @@ function free(el, i) {
   }
   const s = el.querySelector('.sheet');
   const [l, t, r] = [s.offsetLeft, s.offsetTop, s.offsetLeft + s.offsetWidth];
-  if (s.offsetWidth > W * 0.6) return to(pad, H * 0.07, W - pad, Math.max(t - 16, H * 0.3));
+  if (s.offsetWidth > W * 0.6) {
+    // Keep the painted titles between the menu and the paper. At Talks
+    // tilt past the last distant row so the rings get the whole floor.
+    if (el.dataset.stop === 'writing')
+      return to(pad, Math.max(58, H * 0.07), W - pad, Math.max(t - 16, H * 0.25));
+    return to(pad, i === 1 ? 0 : H * 0.07, W - pad, Math.max(t - 16, H * 0.3));
+  }
   if (el.dataset.stop === 'writing') return to(pad, H * 0.24, l - pad, H * 0.97); // under the board that counts
   return l > W - r ? to(pad, H * 0.1, l - pad, H * 0.94) : to(r + pad, H * 0.1, W - pad, H * 0.94);
 }
