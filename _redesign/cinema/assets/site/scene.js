@@ -135,6 +135,7 @@ async function open() {
   const s = journey({
     pixels: 2060000,
     fixed: true,
+    topInset: 56,
     prepare,
     settle: 2,
     tick: (q, dt) => advanceTime(b, q, dt),
