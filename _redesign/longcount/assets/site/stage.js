@@ -5,7 +5,7 @@ import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { S } from './stone.js';
 import { canopy } from './air.js';
-import { still, pin } from './page.js';
+import { low, still, pin, slow } from './page.js';
 
 export const canvas = document.querySelector('.stage'),
   $ = (s) => document.querySelector(s),
@@ -24,9 +24,9 @@ export const gl = r.getContext(),
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '',
   ),
   phone = Math.min(innerWidth, innerHeight) < 560;
-look.samples = soft && !still && pin == null ? 0 : 4;
+look.samples = low || (soft && !still && pin == null) ? 0 : 4;
 look.lens.fogSky = 9;
-state.quality = pin != null || still ? 1 : soft ? 0.4 : 1;
+state.quality = pin != null || still ? 1 : soft ? (slow && phone ? 0.79 : 0.48) : low ? 0.86 : 1;
 Object.assign(look.lens, {
   exposure: 1.0,
   blur: 0.3,
@@ -64,7 +64,7 @@ wipe.minFilter = T.LinearFilter;
 S.uWipeT.value = wipe;
 // Nothing reads colour from the solar pass. Use one channel for the
 // renderer's colour attachment, keeping the original shadow resolution.
-export const SH = phone ? 1536 : 2048,
+export const SH = low ? 1024 : phone ? 1536 : 2048,
   sunT = new T.WebGLRenderTarget(SH, SH, {
     format: T.RedFormat,
     minFilter: T.NearestFilter,
