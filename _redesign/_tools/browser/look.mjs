@@ -42,10 +42,9 @@ const rounds = {
     await visit(
       b,
       `${now}/remix/worlds/${name}/`,
-      { size: 'phone', holdScripts: 4000 },
+      { size: 'phone', holdScripts: 4000, beforeScripts: (page) => opening(page, job.copy, fault) },
       fault,
       async (page) => {
-        await opening(page, job.copy, fault);
         await page.waitForLoadState('load', { timeout: 60000 });
         await page.waitForFunction((s) => new RegExp(s).test(document.documentElement.className), UP.source, {
           timeout: 60000,

@@ -51,7 +51,7 @@ export const GONE = /crashed|has been closed|Failed to find context|Target close
 export async function visit(
   b,
   url,
-  { size = 'desktop', script = true, still = false, flat = false, dense = 1, holdScripts = 0 },
+  { size = 'desktop', script = true, still = false, flat = false, dense = 1, holdScripts = 0, beforeScripts },
   fault,
   use,
 ) {
@@ -83,9 +83,16 @@ export async function visit(
     },
   );
   if (flat) await context.addInitScript(without3d);
+  let release;
   try {
     if (holdScripts) {
-      const gate = new Promise((resolve) => setTimeout(resolve, holdScripts));
+      // A slow renderer may take most of the delay to get to first paint.
+      // Keep the scripts queued until the reader has seen the opening too.
+      const delay = new Promise((resolve) => setTimeout(resolve, holdScripts));
+      const checked = new Promise((resolve) => {
+        release = resolve;
+      });
+      const gate = Promise.all([delay, checked]);
       await page.route(
         (u) => u.origin === home && /\.m?js$/.test(u.pathname),
         async (route) => {
@@ -95,11 +102,14 @@ export async function visit(
       );
     }
     await page.goto(url, { waitUntil: holdScripts ? 'commit' : 'load', timeout: 60000 });
+    if (beforeScripts) await beforeScripts(page);
+    release?.();
     return await use(page);
   } catch (e) {
     if (GONE.test(e.message)) throw e; // that's the browser, not the page: whoever called may try again
     fault('error', e.message.split('\n')[0].slice(0, 200));
   } finally {
+    release?.();
     await context.close().catch(() => {});
   }
 }

@@ -17,7 +17,9 @@ export async function opening(page, copy, fault) {
       return paint && performance.now() - paint.startTime >= 1000;
     },
     null,
-    { timeout: 10000 },
+    // The opening can be a still page. Its clock does not depend on the
+    // next animation frame, especially on a software renderer.
+    { timeout: 10000, polling: 50 },
   );
   const visible = (await page.evaluate(lines)).filter(strong);
   const name = await page.evaluate(() => JSON.parse(document.getElementById('site-words').textContent).name);
