@@ -1670,21 +1670,21 @@ The scores describe the original pictures, before the fixes below. Each review c
 
 Both names fit the hull. The captain's horn points out of the talk list, the winch clears the app controls and the seal leaves the airmail address legible. On the desktop the entire letter fits. The beacon stays above or beside the links.
 
-- [ ] **dirigible-1** (minor, small, seen, layout). On the phone the last title starts at the foot of Writing. The first conference leaves Jose on its own line. *File:* `assets/site/site.css`. *Fix:* Keep San Jose together and let the letter use more of the screen.
-- [ ] **dirigible-2** (minor, small, seen, finding the way). Blog sits by itself under four links on the phone, with a second group just beneath it. *File:* `assets/site/site.css`. *Fix:* Balance the rows around the beacon.
+- [x] **dirigible-1** (minor, small, seen, layout). On the phone the last title starts at the foot of Writing. The first conference leaves Jose on its own line. *File:* `assets/site/site.css`. *Fix:* Keep San Jose together and let the letter use more of the screen. *Checked:* San Jose holds together. The fifth date and All posts sit above the lower stripe.
+- [x] **dirigible-2** (minor, small, seen, finding the way). Blog sits by itself under four links on the phone, with a second group just beneath it. *File:* `assets/site/site.css`. *Fix:* Balance the rows around the beacon. *Checked:* Résumé and Blog share the second row, above two pairs of exits.
 
 ### regatta (reads 4 of 5)
 
 The two boats frame the name even on the phone. Both the lighthouse and the crewmates leave their actions in view. The chart numbers match the posts. On the desktop the fifth pin, article and date all fit. The sunset makes a clear break before Find me.
 
-- [ ] **regatta-1** (clear, small, seen, layout). On the phone the heading, index link and chart hint take three rows, and the fourth date straddles the lower edge. *File:* `assets/site/site.css`. *Fix:* Put All posts beside Writing where there is room and give the numbered rows the space back.
-- [ ] **regatta-2** (minor, small, seen, reading). San and Jose split at the lighthouse and Blog floats alone under the other links at sunset. *File:* `assets/site/site.css`. *Fix:* Keep the place together and balance the final links.
+- [x] **regatta-1** (clear, small, seen, layout). On the phone the heading, index link and chart hint take three rows, and the fourth date straddles the lower edge. *File:* `assets/site/site.css`. *Fix:* Put All posts beside Writing where there is room and give the numbered rows the space back. *Checked:* All posts now fits on the heading line. The dates for all five entries sit inside the chart.
+- [x] **regatta-2** (minor, small, seen, reading). San and Jose split at the lighthouse and Blog floats alone under the other links at sunset. *File:* `assets/site/site.css`. *Fix:* Keep the place together and balance the final links. *Checked:* San Jose stays together. Résumé and Blog occupy the second row and the exits form two short pairs.
 
 ### orrery (reads 5 of 5)
 
 The disc carries the name well at both sizes. The globe leaves room for the talks, and the hanging moons explain the word on the studio card. The constellation and the posts each have their own space on desktop. The shutters open clear of the last links.
 
-- [ ] **orrery-1** (minor, small, seen, layout). On the phone a whole row goes to All posts. The fourth date touches the bottom and there is no sign of the fifth title. At the end Blog is alone in the second row. *File:* `assets/site/site.css`. *Fix:* Pair the heading and index, rebalance the exit rows and keep San Jose together under Talks.
+- [x] **orrery-1** (minor, small, seen, layout). On the phone a whole row goes to All posts. The fourth date touches the bottom and there is no sign of the fifth title. At the end Blog is alone in the second row. *File:* `assets/site/site.css`. *Fix:* Pair the heading and index, rebalance the exit rows and keep San Jose together under Talks. *Checked:* The globe clears the menu. San Jose is intact, the fifth date sits above the rule, and the short links are paired.
 
 ### orangery (reads 4 of 5)
 
