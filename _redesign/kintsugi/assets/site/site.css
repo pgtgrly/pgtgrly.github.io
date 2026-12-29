@@ -451,3 +451,34 @@
   --ground: #ffefbe;
   --stamp: 50%;
 }
+
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  .front .kiln:is(.tea, .vase) {
+    padding-block: 3.45rem 1.7rem;
+  }
+  .front .kiln:is(.tea, .vase) .ware {
+    height: clamp(11.5rem, min(76vw, 29svh), 29rem);
+  }
+  .front .kiln:is(.tea, .vase) .caption {
+    padding-top: 0.52rem;
+  }
+  .front .kiln:is(.tea, .vase) .caption .aside {
+    margin-bottom: 0.4rem;
+  }
+  .front .kiln:is(.tea, .vase) .caption h2 {
+    padding-bottom: 0.15em;
+  }
+  .front .kiln .catalogue {
+    margin-top: 0.51em;
+  }
+  .catalogue a {
+    padding-block: 0.45em;
+    line-height: 1.29;
+  }
+  .catalogue a span {
+    margin-top: 0.2em;
+  }
+  .front .kiln .caption > p.aside:has(> button[data-tap]) {
+    max-width: 100%;
+  }
+}
