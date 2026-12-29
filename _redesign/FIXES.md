@@ -27,7 +27,7 @@ How an item reads:
 
 - pranavgarg.in is a Jekyll site on GitHub Pages. **What reaches `master` is live.**
 - `/` is the front page with the Game of Life: `index.html`, `assets/site/site.css`, `_includes/site-head.html`, and `_src/life.js`, which becomes `assets/site/life.js`. `/blog/` belongs to it.
-- `/remix/` shows a different one of 112 "worlds" on each visit. A world is the whole site in one look. `/remix/worlds/` lists them, `/remix/worlds/<name>/` is one of them, `/remix/plain/` has the words alone, `/remix/about/` answers questions about Pranav.
+- `/remix/` picks a world on each visit. A world is the whole site in one look. `/remix/worlds/` lists them, `/remix/worlds/<name>/` is one of them, `/remix/plain/` has the words alone, `/remix/about/` answers questions about Pranav.
 - **The sources of the worlds are in `_redesign/`**: one folder for each, laid over `_base/` (what all share) and `_kit/` (3D tools). `_live/` holds the pages around them, `_tools/` the command.
 - **Generated, never edit by hand:** `remix/`, `_includes/remix/`, `_layouts/remix-post.html`, `robots.txt`, `llms.txt`, `llms-full.txt`. `worlds put` writes them from `_redesign/`.
 - **The words** are in `content/` and nowhere else. Only the front page has its own, in `index.html`.
@@ -51,7 +51,7 @@ Add `?still` to a world's address to see it at rest, and `?look=casino` to `/rem
 
 Building, `check` and pictures work on any machine. These need a real screen and graphics card, best a Mac, and a real phone: load times and smoothness (`worlds time`, `worlds time --phone`), how scrolling feels, and everything in Safari. If you have neither, finish the change, run `check`, and write "speed not measured" beside the box.
 
-There is a script for a Mac, `_tools/mac/start.sh`. It tests whatever is pushed to the branch `claude/finish-redesign` and puts its findings on the branch `mac-results`. Only PG can start it.
+To run the two M1 checks on a Mac, use the command at the top of `_tools/mac/start.sh`. It checks out `codex/remix-151`. Keep Chromium in front, then follow the instructions on a phone on the same Wi-Fi. With `--time` the numbers stay in `~/worlds-151/repo/_redesign/_tools/times.json` for review. Only the separate worker without `--time` uses `mac-results`.
 
 ## 3. PG's rules
 
