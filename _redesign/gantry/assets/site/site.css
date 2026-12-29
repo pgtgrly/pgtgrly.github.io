@@ -1,5 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 @import url('/assets/site/folio.css');
+html:has(> .front) {
+  scroll-padding-top: 0;
+}
 :root {
   --bg: #fffae9;
   --ink: #132f42;
@@ -41,15 +44,15 @@
   font: 400 1.36rem/1.24 var(--head);
   text-transform: uppercase;
 }
-.inner .mast-in {
+.inner .mast > .nav {
   background: #113246;
   border-bottom: 0.31rem solid #fc8f2d;
 }
-.inner .mast-in .nav :is(a, a.me) {
+.inner .nav :is(a, a.me) {
   color: #fff3cf;
   font-weight: 700;
 }
-.inner .mast-in .nav .me {
+.inner .nav .me {
   font-weight: 400;
 }
 .inner :is(.nav a, .foot a, .posts li a) {
@@ -332,6 +335,7 @@ html:not(.developing, .lit) :is(.live, .view) {
   border-block: 0.123rem solid #ae9271;
   padding-block: 0.57rem;
   margin: 0.98rem 0;
+  --app-size: 2.75rem;
   --app-dot: 0.66rem;
 }
 .bill .apps.one-by-one > .apps-nav {
@@ -464,6 +468,9 @@ html:not(.developing, .lit) :is(.live, .view) {
   }
 }
 @container (width < 17.8rem) {
+  .bill .apps.one-by-one > .apps-nav {
+    gap: 0.65rem;
+  }
   .bill .apps-nav .dot {
     display: none;
   }
