@@ -211,13 +211,13 @@ export function phone({ D, z, scene, soft, ledge, topOf, X, Y, H, s, ground, cab
       dirty = true;
       if (still) set.settle();
     },
-    show(next) {
+    show(next, held) {
       app = next;
       choose();
-      changed = performance.now();
+      changed = still || held ? 0 : performance.now();
       turns = charge = beat = 0;
       dirty = true;
-      drawn = still ? 1 : 0;
+      drawn = changed ? 0 : 1;
     },
     settle() {
       wake = on.value = drawn = 1;

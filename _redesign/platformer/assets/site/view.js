@@ -12,7 +12,8 @@ export let W = 0,
   H = 0,
   vw = 20,
   dist = 40;
-export const frames = Z.map((z) => ({ x: z.cx, y: z.cy, w: 1 })),
+export const tape = { gap: 3, drop: 20, centre: false },
+  frames = Z.map((z) => ({ x: z.cx, y: z.cy, w: 1 })),
   eye = { x: 0, y: 0, w: 20 },
   inkRT = new T.WebGLRenderTarget(4, 4, {
     type: T.HalfFloatType,
@@ -35,9 +36,29 @@ export const fit = () => {
   cam.aspect = a;
   for (const [i, z] of Z.entries()) {
     const e = band ? 1 : 1.04;
-    frames[i].w = max(z.bw, z.bh * a) * e;
-    // Leave space for the studio's strip at the bottom on a short phone.
-    if (!band && !tall && i === 2) frames[i].y = z.cy - max(0, min(1.45, (43 * frames[i].w) / W - 1.43));
+    // The desk is 100lvh. Fit the playable card and its tape in the
+    // visible window even while the browser's address bar is out.
+    const studio = !band && i === 2;
+    const height = studio ? min(H, innerHeight || H) : H;
+    // In a short portrait the menu would otherwise retreat over the
+    // game. The desk already leaves about a tenth of its height above
+    // the title. Allow for the rest of the row, and the tape below.
+    const top = studio && tall ? max(0, 55 - height * 0.1) : 0;
+    const extra = studio ? max(0, 460 - (tall ? height : W)) * 0.08 : 0;
+    const room = studio && tall ? max(height * 0.8, height - top - 3 * extra) : height;
+    frames[i].w = max(z.bw, (z.bh * W) / room) * e;
+    if (studio) {
+      const cm = frames[i].w / W;
+      const lift = tall ? (extra - top * 0.5) * cm : clamp(43 * cm - 1.43, 0, 1.45);
+      frames[i].y = z.cy - (H - height) * 0.5 * cm - lift;
+      tape.drop = 20 + extra;
+      tape.gap = tall || W < 460 ? 3 : 5.5;
+      tape.centre = W < 780 || height < 460;
+      // The writing is measured at 50 px/cm. Allow for the far edge of
+      // the tilted card so that a 44 px finger still fits there.
+      root.style.setProperty('--studio-hit', Math.ceil(49 * 50 * cm) + 'px');
+      root.style.setProperty('--studio-gap', tape.gap + 'px');
+    }
   }
   if (band) {
     frames[0].w = clamp(8.3 * a, 15, 46);
