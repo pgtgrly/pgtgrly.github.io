@@ -59,6 +59,8 @@ journey({
   topInset: 56,
   draw,
   size(s) {
+    s.court?.release();
+    s.title?.release();
     s.court = precinct(s);
     s.title = pennon(s);
   },

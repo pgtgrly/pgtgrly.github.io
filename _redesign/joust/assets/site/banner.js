@@ -3,7 +3,22 @@
 // including its fine gold keyline, is stamped once after the type loads.
 import words from './words.js';
 import { font } from './faces.js';
-import { paper, place, oval, brush, line, min, max, wash, sin, cos, PI, random, ease } from './paintbox.js';
+import {
+  backedBy,
+  paper,
+  place,
+  oval,
+  brush,
+  line,
+  min,
+  max,
+  wash,
+  sin,
+  cos,
+  PI,
+  random,
+  ease,
+} from './paintbox.js';
 import { ink, night, claret, ruby, pearl, gold, gilt, cobalt, bronze, rosette, fleur } from './court.js';
 import { knight } from './knight.js';
 
@@ -158,7 +173,7 @@ export function pennon(s) {
     tie.quadraticCurveTo(peg + 12 * k * side, knots - 26 * k, peg + 26 * k * side, cordTop);
     return { side, peg, knots, tie };
   });
-  return function (c, t, elapsed, turn) {
+  function draw(c, t, elapsed, turn) {
     const start = ease(elapsed * 1.35),
       finish = ease((elapsed - 0.76) / 0.8);
     const motion = start - finish;
@@ -233,5 +248,6 @@ export function pennon(s) {
       }
       c.drawImage(standard, -half * k, -height * k, 2 * half * k, 2 * height * k);
     });
-  };
+  }
+  return backedBy(draw, standard);
 }

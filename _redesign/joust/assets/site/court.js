@@ -1,7 +1,22 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The battlements, grandstands and every spectator are drawn once at the
 // size of the stage. The evening sky doubles as the ground for the seals.
-import { paper, place, random, brush, line, wash, bloom, oval, sin, min, max, PI, TAU } from './paintbox.js';
+import {
+  backedBy,
+  paper,
+  place,
+  random,
+  brush,
+  line,
+  wash,
+  bloom,
+  oval,
+  sin,
+  min,
+  max,
+  PI,
+  TAU,
+} from './paintbox.js';
 export const ink = '#241d34',
   claret = '#7f2034',
   ruby = '#c12e3d',
@@ -218,7 +233,7 @@ export function precinct(s) {
     },
     q,
   );
-  return (c, u, offset) => {
+  function draw(c, u, offset) {
     c.drawImage(stage, 0, 0, w, h);
     // Pull the far crowd into shadow behind each close-up.
     if (u > 0) {
@@ -233,5 +248,6 @@ export function precinct(s) {
       const v = min(h, bottom);
       c.drawImage(stage, 0, 0, stage.width, (stage.height * v) / h, 0, offset, w, v);
     }
-  };
+  }
+  return backedBy(draw, stage);
 }
