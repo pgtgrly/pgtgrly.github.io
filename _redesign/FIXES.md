@@ -1745,7 +1745,7 @@ The depot sign and brass horns read clearly. The stamp and the word on the carri
 
 The reflected name fades before the bio. Both whales leave the talk links in dark water, the ice tiles point to the app and all five entries fit beside the book. The lighthouse beam stays above the final links on the phone and beside them on desktop.
 
-- [ ] **aurora-1** (minor, small, seen, layout). On the phone the moon appears to sit on the fox's head, right between its ears. Résumé is on a line of its own. The many underlines compete with the pale dates and venues. *File:* `assets/site/`. *Fix:* Leave a visible gap between the moon and the fox, group the last links and underline just the list titles.
+- [x] **aurora-1** (minor, small, seen, layout). On the phone the moon appears to sit on the fox's head, right between its ears. Résumé is on a line of its own. The many underlines compete with the pale dates and venues. *File:* `assets/site/`. *Fix:* Leave a visible gap between the moon and the fox, group the last links and underline just the list titles. *Checked:* The moon sits in clear sky left of the fox. Venue and date lines have no underlines. Blog and Résumé share the second row.
 
 ### mosaic (reads 4 of 5)
 
