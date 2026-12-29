@@ -10,7 +10,7 @@ import { clamp } from './kit/shape.js';
 import { fit } from './plan.js';
 import { where } from './tuner.js';
 import { set } from './dials.js';
-import { light } from './touch.js';
+import { light, ring } from './touch.js';
 import { loaded } from './faces.js';
 import { sound } from './noise.js';
 
@@ -129,6 +129,9 @@ addEventListener(
       state.pin == null && !band && state.W !== canvas.clientWidth && sheets[state.current]?.parentElement;
     if (!fit()) return;
     if (keep) scrollTo({ top: keep.offsetTop, behavior: 'instant' });
+    // A ring laid out in the previous orientation can end up off
+    // the tube. Keyboard focus belongs to the new reading position.
+    ring(document.activeElement?.matches(':focus-visible') ? document.activeElement : null);
     if (still || state.pin != null) run(band ? 1 : 12);
     else tick(0.001);
   },

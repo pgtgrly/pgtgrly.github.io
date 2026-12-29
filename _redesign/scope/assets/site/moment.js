@@ -7,7 +7,7 @@ import { w, sheets, S, knob, rest, u, seen, tube } from './box.js';
 import { ring, told } from './touch.js';
 import { set, hands, place } from './dials.js';
 import * as F from './figures.js';
-import { magnet, mouse, compose, out } from './beam.js';
+import { magnet, compose, out } from './beam.js';
 import { mix } from './kit/shape.js';
 import { listen } from './heard.js';
 import { sound } from './noise.js';
@@ -30,7 +30,7 @@ export function tick(dt, blind, real = dt, traceOnly = false) {
     sound.mood(c);
     sheets.forEach((e, i) => e.classList.toggle('here', i === c));
     state.hover = null;
-    if (document.activeElement?.closest?.('.here')) ring(document.activeElement);
+    if (document.activeElement?.matches('.here :focus-visible')) ring(document.activeElement);
     w.pick = null;
 
     for (const k of ['turn', 'sweep', 'width', 'height']) if (knob[k] !== rest[k]) set(k, rest[k]);
@@ -77,10 +77,6 @@ export function tick(dt, blind, real = dt, traceOnly = false) {
   knob.channel = pos;
   for (const k in seen) seen[k] += (knob[k] - seen[k]) * Math.min(1, dt * (still ? 60 : 14));
   if (knob.turn === 0 && Math.abs(seen.turn) < 0.002) seen.turn = 0;
-  for (const k of ['x', 'y']) {
-    const d = mouse[k] - mouse['s' + k];
-    mouse['s' + k] = Math.abs(d) < 0.002 ? mouse[k] : mouse['s' + k] + d * Math.min(1, dt * 2.5);
-  }
   compose(state.shown, traceOnly);
   // The beam has no afterimage to build in a still picture. Keep its
   // clock and geometry in step, then expose only the last frame.

@@ -144,4 +144,3 @@ export function compose(pos, traceOnly = false) {
   }
 }
 export const magnet = { x: 0, y: 0, k: 0, on: 0 };
-export const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
