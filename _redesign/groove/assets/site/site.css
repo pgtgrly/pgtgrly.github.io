@@ -159,9 +159,12 @@ a {
 /* ---- the fall, and the name on the walls */
 .front .fall {
   position: relative;
-  height: 142svh;
+  /* The fall and the speaker note share one screen. Bring the first
+     job line into the following swipe, even when it sits at the foot. */
+  height: 78svh;
 }
 .front .fall .hold {
+  min-height: 0;
   position: absolute;
   left: 0;
   top: 0;
