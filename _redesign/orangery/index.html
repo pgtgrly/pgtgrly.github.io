@@ -34,7 +34,7 @@ layout: null
       <p class="live aside"><button type="button" data-tap>Tap the espalier to trim a shoot.</button></p>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ol class="cuttings">{% for k in t.talks %}
-        <li><a href="{{ k.url }}">{{ k.short }}<span>{{ k.event }}, {{ k.place }}</span></a></li>
+        <li><a href="{{ k.url }}"><b>{{ k.short }}</b><span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>
       {% endfor %}</ol>
     </div>
   </section>
@@ -71,7 +71,7 @@ layout: null
       </div>
       <p class="live aside"><button type="button" data-tap>Tap an orange to send it rolling.</button></p>
       <ol class="cuttings">{% for p in site.posts limit: 5 %}
-        <li><a href="{{ p.url }}">{{ p.title }}<span>{{ p.date | date: "%d %B %Y" }}</span></a></li>
+        <li><a href="{{ p.url }}"><b>{{ p.title }}</b><span>{{ p.date | date: "%d %B %Y" }}</span></a></li>
       {% endfor %}</ol>
     </div>
   </section>

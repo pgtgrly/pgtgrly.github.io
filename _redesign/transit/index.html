@@ -34,7 +34,7 @@ layout: null
       <p class="live aside"><button type="button" data-tap>Tap the map to change lines.</button></p>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ol class="line">
-        {% for k in t.talks %}<li data-platform="{{ k.place | escape }}"><a href="{{ k.url }}">{{ k.short }}<span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        {% for k in t.talks %}<li data-platform="{{ k.place | escape }}"><a href="{{ k.url }}">{{ k.short }}<span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>{% endfor %}
       </ol>
       <span class="call" id="call-platform" aria-live="polite" aria-atomic="true"></span>
     </div>
@@ -64,12 +64,14 @@ layout: null
   <section class="station gate stop" data-stop="writing" aria-labelledby="writing">
     <div data-view></div>
     <div class="board">
-      <h2 id="writing"><span class="number" aria-hidden="true">3</span>Writing</h2>
+      <div class="directory">
+        <h2 id="writing"><span class="number" aria-hidden="true">3</span>Writing</h2>
+        <a class="all" href="/blog/">{{ t.say.posts }}</a>
+      </div>
       <p class="live aside"><button type="button" data-tap>Tap the turnstile to drop a token.</button></p>
       <ul class="line">
         {% for p in site.posts limit: 5 %}<li data-day="{{ p.date | date: '%d %b %Y' }}"><a href="{{ p.url }}">{{ p.title }}<span>{{ p.date | date: "%d %B %Y" }}</span></a></li>{% endfor %}
       </ul>
-      <a class="all" href="/blog/">{{ t.say.posts }}</a>
       <span class="call" id="call-day" aria-live="polite" aria-atomic="true"></span>
     </div>
   </section>

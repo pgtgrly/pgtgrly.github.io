@@ -376,7 +376,7 @@ export function ticketSize(w, h) {
   // very short phones the latter sets the lower edge of the ticket.
   const turnout = thin ? 0.092 : 0.047;
   const air = h - 264 * trackScale(w, h) - 2 * max(8, min(0.032 * w, 0.032 * h, 21));
-  return min(w / (item.w * (thin ? 1.123 : 1.138)), air / (item.h + turnout * item.w));
+  return min(w / (item.w * (thin ? 1.165 : 1.138)), air / (item.h + turnout * item.w));
 }
 export function ticket() {
   let open;
@@ -401,7 +401,7 @@ export function ticket() {
       open = thin;
       const item = (types[+thin] ??= prepare(thin));
       const k = ticketSize(w, h);
-      const x = thin ? -0.012 * w : -0.024 * w,
+      const x = thin ? -0.006 * w : -0.024 * w,
         y = -132 * trackScale(w, h);
       const angle = (thin ? -0.068 : -0.028) + sin(t * 0.91) * 0.014;
       const press = sin(PI * ease(dt / 0.395));
