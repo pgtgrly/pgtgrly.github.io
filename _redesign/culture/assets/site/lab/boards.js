@@ -1,6 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words are ordinary HTML, lying on the bench as printed labels. Each is pinned to its place, so it turns and shrinks with everything round it.
 import * as T from '../kit/three.min.js';
+export const labels = matchMedia(
+  '(max-width:1079px), (max-height:699px), (max-aspect-ratio: 9/10), (pointer:coarse)',
+);
 const M = new T.Matrix4();
 const lit = (f) => {
   const c = document.documentElement.classList,
@@ -21,13 +24,21 @@ export class Boards {
         target.classList.toggle('large', !!extra);
       }
       w.vw = null;
+      if (document.documentElement.classList.contains('lit')) w.measure();
     });
     for (const label of document.querySelectorAll('[data-board]')) this.watch.observe(label);
-    document.addEventListener('focusin', (e) => {
-      const b = this.list.find((b) => b.el.contains(e.target));
-      if (b && b.el.matches(':focus-within') && Math.abs(w.u - b.stop) > 0.3)
-        scrollTo({ top: w.scrollFor(b.stop), behavior: 'instant' });
-    });
+    w.signal.addEventListener('abort', () => this.watch.disconnect());
+    document.addEventListener(
+      'focusin',
+      (e) => {
+        if (labels.matches || !e.target.matches(':focus-visible')) return;
+        const el = e.target.closest('[data-board]');
+        if (!el) return;
+        const stop = this.list.find((b) => b.el === el)?.stop ?? 2;
+        if (Math.abs(w.u - stop) > 0.3) w.jump(stop);
+      },
+      { signal: w.signal },
+    );
   }
   add(name, stop, from, to) {
     const el = document.querySelector(`[data-board="${name}"]`);
@@ -59,6 +70,7 @@ export class Boards {
   update(u) {
     const { w } = this,
       { cam, W, H } = w;
+    if (labels.matches) return;
     let vp = null;
     for (const b of this.list) {
       let on = u > b.from && u < b.to;
