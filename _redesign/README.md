@@ -76,7 +76,7 @@ The big letters of your name are part of each picture, so they don't come from t
 
 ## Changing between worlds
 
-Nothing is fixed on the screen. Every world has the same two links in two places: small, at the top of its first screen, where they scroll away with it, and among the links at its end.
+Blog, Résumé and Studio stay within reach. When a world's own links leave the screen, `_base/_includes/exits.html` supplies one small line in that world's type. Leave a clear strip for it near an edge. Check the links at every stop on both a phone and a desktop. The two ways out of a world still appear on the first screen and among the links at the end.
 
 - **All worlds** opens `/remix/worlds/`: a picture of each world with a line about it, **Surprise me** for another one, how many you've seen so far, a mark on each of those, and a button that hides them.
 - **Plain page** opens `/remix/plain/`: all the words on one orange page, with no pictures and nothing moving.

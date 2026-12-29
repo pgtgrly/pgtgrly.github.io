@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Leave a clear row for the exits when the menu above them wraps or grows with the type.
+import { keepMenu } from './site-menu.js';
+
 const exits = document.querySelector('.exits');
 const opening = document.getElementById('first-view');
 const GAP = 2;
@@ -11,7 +13,8 @@ function fit() {
   if (!row.height) return;
   const boxes = [];
   for (const e of document.querySelectorAll('a[href], button')) {
-    if (e.closest('.exits, .skip, .vh, [inert]') || getComputedStyle(e).pointerEvents === 'none') continue;
+    if (e.closest('.exits, .skip, .vh, [inert], #site-links') || getComputedStyle(e).pointerEvents === 'none')
+      continue;
     if (e.checkVisibility && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
       continue;
     for (const r of e.getClientRects()) {
@@ -58,3 +61,4 @@ if (exits) {
     for (const menu of document.querySelectorAll('nav, .top, .exits')) observer.observe(menu);
   }
 }
+keepMenu(document.getElementById('site-menu'));

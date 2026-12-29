@@ -753,3 +753,83 @@ html[data-starting] .exits.exits.exits button {
     text-shadow: none !important;
   }
 }
+
+/* One line, in the world's own type. It appears when the original
+   links go out of reach. Use pixel positions, never a scaled layer. */
+#site-links {
+  all: unset;
+  box-sizing: border-box;
+  position: fixed;
+  display: flex;
+  z-index: 10000;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 100%;
+  min-height: 44px;
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 0.38rem;
+  box-shadow:
+    0 0 0 1px currentColor,
+    0 2px 5px #08091b38;
+  font: var(--exits-weight, 500) clamp(14px, 0.94rem, 5.3vw)/1.12 var(--exits-face, var(--body));
+  text-align: center;
+  text-shadow: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  touch-action: pan-y pinch-zoom;
+  isolation: isolate;
+}
+#site-links[hidden],
+html[data-starting] #site-links {
+  display: none;
+}
+#site-links a {
+  all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 clamp(7px, 2.4vw, 14px);
+  cursor: pointer;
+  text-shadow: none;
+  text-decoration: none;
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  pointer-events: auto;
+}
+#site-links a + a::before {
+  all: unset;
+  content: '';
+  position: absolute;
+  inset: 32% auto 32% 0;
+  border-left: 1px solid currentColor;
+  opacity: 0.42;
+}
+#site-links a:first-child::before,
+#site-links a::after {
+  content: none;
+}
+#site-links a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+#site-links a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+@media (forced-colors: active) {
+  #site-links {
+    outline: 1px solid CanvasText;
+  }
+}
+@media print {
+  #site-links {
+    display: none;
+  }
+}
