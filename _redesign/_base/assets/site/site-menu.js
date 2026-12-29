@@ -1,7 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Supplement the opening links only when they have left the page.
 // This also works on a page waiting for a slow scene or without WebGL.
-const control = 'a[href],button,summary,select,input,textarea,[role=button]';
+// A canvas can paint words outside the text tree. A world can mark
+// their small layout box, even when the canvas is as tall as the page.
+const control = 'a[href],button,summary,select,input,textarea,[role=button],[data-menu-clear]';
 const ignore = 'script,style,svg,template,noscript,.vh,.skip,#site-links';
 const gap = 5;
 // Display type can extend well beyond its line box (Morphogen, Cinema).

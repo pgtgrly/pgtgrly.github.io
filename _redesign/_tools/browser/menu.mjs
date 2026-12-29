@@ -57,10 +57,15 @@ export function menu() {
     }
     faults.add('site menu covers “' + label.trim().replace(/\s+/g, ' ').slice(0, 40) + '”');
   }
-  const control = 'a[href],button,select,textarea,input,summary,[role=button]';
+  const control = 'a[href],button,select,textarea,input,summary,[role=button],[data-menu-clear]';
   const ignore = '#site-links,.skip,.vh,script,style,svg,noscript,template';
   for (const el of document.querySelectorAll(control)) {
-    if (!el.closest(ignore)) covered(el, el.getClientRects(), el.ariaLabel || el.textContent || el.localName);
+    if (!el.closest(ignore))
+      covered(
+        el,
+        el.getClientRects(),
+        el.ariaLabel || el.dataset.menuClear || el.textContent || el.localName,
+      );
   }
   const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
