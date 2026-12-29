@@ -2,7 +2,7 @@
 // Tap a street to light its towers and send colour through the city.
 import { rng } from './kit/shape.js';
 import { HUES } from './air.js';
-import { spot, street } from './pin.js';
+import { pane, spot, street } from './pin.js';
 
 const PAINT = 190; // how fast new paint runs, metres a second
 const DONE = 1500;
@@ -28,19 +28,29 @@ const PAIRS = [
 ];
 
 export class Hands {
-  constructor({ play, towers, same, view, busy, touch }) {
+  constructor({ play, towers, same, view, busy, touch, signal }) {
     Object.assign(this, { play, towers, same, view, busy });
     this.paint = [0, 0, -100, 0];
     this.pair = 0;
     this.dice = rng(8);
     this.uniforms = { uPaint: this.paint };
-    addEventListener('click', (e) => {
-      if (!this.view() || e.target.closest('a, button') || String(getSelection())) return;
-      const on = (p) => spot(this.view(), p);
-      if (touch(e.clientX, e.clientY, on)) return;
-      this.flash();
-      this.pour(e.clientX, e.clientY);
-    });
+    addEventListener(
+      'click',
+      (e) => {
+        if (
+          !this.view() ||
+          e.clientX > pane.width ||
+          e.target.closest('a,button,.words,.tools') ||
+          String(getSelection())
+        )
+          return;
+        const on = (p) => spot(this.view(), p);
+        if (touch(e.clientX, e.clientY, on)) return;
+        this.flash();
+        this.pour(e.clientX, e.clientY);
+      },
+      { signal },
+    );
   }
   // a dozen towers in sight flash up, and the ride gets faster
   flash() {

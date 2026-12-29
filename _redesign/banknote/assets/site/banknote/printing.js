@@ -7,7 +7,7 @@ import * as P from './plates.js';
 import { FO, NOLINE } from './folding.js';
 import { SIDES, cx, live } from './scenes.js';
 import { ink, setting } from './type.js';
-import { HAND, PI, lamp, lens, mode, note, pose, prints, tilt, toNote } from './note.js';
+import { HAND, PI, lamp, lens, mode, note, pose, prints, sparse, tilt, toNote } from './note.js';
 
 const { lin } = P;
 export const canvas = document.querySelector('.world');
@@ -16,13 +16,13 @@ const creased = cut.crumple();
 const buckle = raw(creased.data, creased.N, creased.N);
 const moth = cut.moth();
 const blank = raw(new Uint8Array(4), 1, 1);
-const paper = new Mesh(sheet.grid(200, 128));
+const paper = new Mesh(sparse ? sheet.grid(120, 84) : sheet.grid(200, 128));
 // what is worked out for every picture: the lace, the engraving, the sheet's shadow, and the first two again under the loupe
 export const U = new Target({ mip: true });
-export const I = new Target({ ms: 4, mip: true, depth: true });
+export const I = new Target({ ms: sparse ? 0 : 4, mip: true, depth: true });
 const SH = new Target({ mip: true });
 const LU = new Target();
-const LI = new Target({ ms: 4, depth: true });
+const LI = new Target({ ms: sparse ? 0 : 4, depth: true });
 
 const spill = new Float32Array(24);
 const creases = new Float32Array(40);
@@ -48,20 +48,25 @@ const common = (px) => ({
   uT: note.t,
   uLean: [tilt[0] * 0.9, tilt[1] * 0.9],
 });
-const two = (a, b) => {
-  const o = new Float32Array(a.length * 2);
+// The six uniforms go straight to GL on this thread. Reuse their
+// packing storage for the next face and again under the loupe.
+const pairs = [];
+const quiet = new Float32Array(16);
+const emptyMoth = new Float32Array(28);
+const two = (slot, a, b) => {
+  const o = (pairs[slot] ??= new Float32Array(a.length * 2));
   o.set(a);
   o.set(b, a.length);
   return o;
 };
 function ground(target, R, px, i) {
   const s = SIDES[i],
-    p = s.p,
     v = live(i),
+    p = s.p,
     A = P.bands(p.sets[v.set % p.sets.length]),
     sh = v.shock,
     B = sh ? P.bands(p.sets[sh.next % p.sets.length]) : A,
-    Q = new Float32Array(16);
+    Q = quiet.fill(0);
   p.quiet.forEach((r, j) => Q.set(r, j * 4));
   target.begin(1, 1, 1, 1);
   gl.disable(gl.DEPTH_TEST);
@@ -70,9 +75,9 @@ function ground(target, R, px, i) {
     uHalf: [note.NW / 2, note.NH / 2],
     uFrame: [note.tiny ? 9 : 13, note.tiny ? 20 : 30, 0, 0],
     uShock: sh ? [sh.x, sh.y, sh.r, (sh.amp || 46) * Math.max(0.25, 1 - sh.r / cx.far)] : [0, 0, 0, 0],
-    uA: two(A.A, B.A),
-    uB: two(A.B, B.B),
-    uC: two(A.C, B.C),
+    uA: two(0, A.A, B.A),
+    uB: two(1, A.B, B.B),
+    uC: two(2, A.C, B.C),
     uQ: Q,
     uI0: lin(s.iris[(v.swap || 0) % 3]),
     uI1: lin(s.iris[(1 + (v.swap || 0)) % 3]),
@@ -83,7 +88,9 @@ function ground(target, R, px, i) {
     uIris: [s.dir[0] / note.NW, s.dir[1] / note.NH],
     uPrint: cx.print.tex,
     uRows: cx.print.n,
-    uType: cx.name.tex,
+    // Before the title has been cut, the inactive watermark still
+    // needs a valid sampler. The first visible side can be any one.
+    uType: cx.name?.tex ?? cx.print.tex,
     uGhost: [0, 0, 1, 0],
   });
   cover();
@@ -118,7 +125,7 @@ const which = (i) =>
 export function inkText(i) {
   if (note.textOf === which(i)) return;
   note.textOf = which(i);
-  const k = Math.min(2, Math.max(1.3, note.pr * 1.3));
+  const k = Math.min(sparse ? 1.25 : 2, Math.max(1.2, note.pr * 1.3));
   text.width = note.NW * k;
   text.height = note.NH * k;
   ink(text, lines(i), 0, 0, k);
@@ -129,8 +136,8 @@ export function draw() {
   const px = U.w / note.NW,
     whole = [0, 0, note.NW / 2, note.NH / 2],
     i = note.shown,
-    s = SIDES[i],
-    p = s.p;
+    v = live(i),
+    p = SIDES[i].p;
   if (note.stale !== i) {
     ground(U, whole, px, i);
     note.stale = i;
@@ -163,7 +170,7 @@ export function draw() {
   if (lensOn) {
     const c = lens.calm ? [lens.x * 0.5, lens.y * 0.5] : toNote(lens.x + note.W / 2, note.H / 2 - lens.y),
       span = lens.R / lens.zoom,
-      n = Math.min(960, Math.round(lens.R * 2 * note.pr)),
+      n = Math.min(sparse ? 448 : 960, Math.round(lens.R * 2 * note.pr)),
       R = [c[0], c[1], span, span];
     LU.size(n, n);
     LI.size(n, n);
@@ -190,10 +197,13 @@ export function draw() {
     uBend: [pose.bend[0], pose.bend[1], 11, note.t],
     uF: FO.F,
     uK: FO.K,
-    uLine: note.act?.lines ? new Float32Array(note.act.lines.flat().concat([0, 0, 0, 0])) : NOLINE,
+    uLine: note.act?.lines
+      ? (note.act.bundle ??= new Float32Array(note.act.lines.flat().concat([0, 0, 0, 0])))
+      : NOLINE,
     uSnap: note.act?.lines ? Math.max(note.NW / 200, note.NH / 128) * 0.62 : 0,
   };
-  SH.size(360, Math.round((360 * note.H) / note.W)).begin();
+  const edge = sparse ? 208 : 360;
+  SH.size(edge, Math.round((edge * note.H) / note.W)).begin();
   gl.disable(gl.DEPTH_TEST);
   cx.shade.use(light, bent);
   paper.draw();
@@ -203,7 +213,7 @@ export function draw() {
   gl.clearColor(0, 0, 0, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
-  const slip = live(i).slip || [0, 0];
+  const slip = v.slip || [0, 0];
   cx.face.use(light, inks(i), bent, {
     uSlip: [slip[0] / note.NW, slip[1] / note.NH],
     uU: U,
@@ -223,8 +233,8 @@ export function draw() {
     uRows: cx.print.n,
     uTx: note.inked && textTex ? textTex : blank,
     uMark: moth,
-    uMoth: mark ? mark.at : new Float32Array(28),
-    uMothK: mark ? mark.k : new Float32Array(28),
+    uMoth: mark ? mark.at : emptyMoth,
+    uMothK: mark ? mark.k : emptyMoth,
     uHush: p.quiet[0] || [0, 0, -99, -99],
   });
   paper.draw();
@@ -250,8 +260,8 @@ export function draw() {
       uPrint: cx.print.tex,
       uRows: cx.print.n,
       uMark: moth,
-      uMoth: mark ? mark.at : NOLINE.subarray(0, 28),
-      uMothK: mark ? mark.k : NOLINE.subarray(0, 28),
+      uMoth: mark ? mark.at : emptyMoth,
+      uMothK: mark ? mark.k : emptyMoth,
       uSpill: spill,
       uWorn: 0,
       uCr: buckle,
@@ -259,6 +269,17 @@ export function draw() {
     });
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disable(gl.BLEND);
+  }
+  if (note.ledger) return;
+  // An ordinary plane at rest on touch devices, without perspective
+  // text rasterisation or an off-pixel translation. Turning, folding
+  // and crumpling carry the same ink on the mesh instead.
+  if (note.stillInk) {
+    if (note.under !== i) {
+      prints.forEach((el, j) => el.classList.toggle('on', j === i));
+      note.under = i;
+    }
+    return;
   }
   const f = (v) => +v.toFixed(5),
     css = `perspective(${note.D}px) matrix3d(${[...pose.m].map((v, j) => f((j % 4 === 1) !== (j >> 2 === 1) ? -v : v)).join()})`;

@@ -412,7 +412,7 @@ function island() {
 }
 
 export class Corner {
-  constructor({ model, play, two }) {
+  constructor({ model, play, two, signal }) {
     Object.assign(this, { play, two });
     // Only the island at the head of the avenue has a bench and fuse.
     // Put the letter game there without reordering the visitor's menu.
@@ -438,7 +438,7 @@ export class Corner {
     this.t = 0;
     this.snap = false;
     this.action = document.querySelector('.fire');
-    this.action?.addEventListener('click', () => this.light());
+    this.action?.addEventListener('click', () => this.light(), { signal });
   }
   get bench() {
     return !this.app && !!speller;

@@ -19,7 +19,7 @@ const EACH = 20; // how many moving parts a dish has, with its beam
 const HOUSE = { low: 9.2, high: 30, at: -0.21, step: 0.05 }; // the little house: its height in metres, where its edge is in the window when it is low, and how much one metre more is
 
 export class Roof {
-  constructor({ model, play, at, count }) {
+  constructor({ model, play, at, count, signal }) {
     this.play = play;
     this.talks = at.filter((p) => p.of.kind === 'talk');
     this.items = [...document.querySelectorAll('[data-dish]')];
@@ -39,8 +39,8 @@ export class Roof {
     this.dog.face = Math.PI * 0.8;
     this.pack = model(70, lights(this.lamps(), []));
     this.items.forEach((li, i) => {
-      li.addEventListener('focusin', () => this.tune(i));
-      li.addEventListener('focusout', () => this.tune(-1));
+      li.addEventListener('focusin', () => this.tune(i), { signal });
+      li.addEventListener('focusout', () => this.tune(-1), { signal });
     });
   }
   tune(i) {

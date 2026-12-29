@@ -973,26 +973,29 @@ html:not([data-showing-speller]) .s-studio [data-speller] {
   .js .s-studio .apps-nav > button {
     height: 238px;
   }
-  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l {
+  /* Keep the visit link beside the title. Its tap target can use
+     the entire title block, leaving more paper for legible type. */
+  .js .s-studio .sheet-in:has(.app) .l {
     display: grid;
-    grid-template-columns: 1fr minmax(0, 485px);
-    column-gap: 22px;
+    grid-template-columns: minmax(0, 1fr) 396px;
+    column-gap: 21px;
     align-items: center;
   }
-  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l h2 {
+  .js .s-studio .sheet-in:has(.app) .l h2 {
     grid-area: 1/1;
     margin: 0;
-    height: 136px;
+    height: 146px;
     min-width: 0;
   }
-  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l p {
+  .js .s-studio .sheet-in:has(.app) .l p {
     grid-column: 1/-1;
     margin: 0;
   }
-  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l .lede {
+  .js .s-studio .sheet-in:has(.app) .l .lede {
     grid-area: 2 / 1;
+    line-height: 1.11;
   }
-  .js .s-studio .sheet-in:has(.dot:nth-child(6)) .l p:last-child {
+  .js .s-studio .sheet-in:has(.app) .l p:last-child {
     grid-area: 1 / 2 / 3 / 3;
     text-align: right;
     text-wrap: balance;

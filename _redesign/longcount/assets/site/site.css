@@ -43,7 +43,10 @@
 .lit .stage {
   opacity: 1;
 }
-html:not(.js) .stage,
+html:not(.js) .stage {
+  pointer-events: none;
+  visibility: hidden;
+}
 html:not(.js) .live {
   display: none !important;
 }
@@ -422,45 +425,6 @@ footer.act {
     gap: 0.2rem 0.85rem;
   }
 }
-/* before the court is ready */
-.js:not(.lit) .front {
-  background: #39382a radial-gradient(ellipse 90vw 60vh at 30% 20vh, #7d7454, #4a4734 55%, #26261b) fixed;
-}
-.js:not(.lit) .front h1 {
-  position: fixed;
-  left: 50%;
-  top: 9.5vh;
-  translate: -50% 0;
-  width: min(82vw, 118vh);
-  margin: 0;
-}
-.front h1 img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.js:not(.lit) .leaf.one {
-  visibility: visible;
-  opacity: 1;
-  filter: none;
-}
-.js:not(.lit) .leaf.one h1 {
-  filter: drop-shadow(0.4em 0.7em 0.9em #0009);
-}
-.js:not(.lit) .how,
-.js:not(.lit) .knobs,
-.js:not(.lit) .date {
-  display: none;
-}
-@media (max-aspect-ratio: 9/10) {
-  .js:not(.lit) .front h1 {
-    width: 94vw;
-    top: 11vh;
-  }
-  .js:not(.lit) .front h1 img {
-    height: 40vh;
-  }
-}
 /* no scripts, or no 3D: the same words on the same plaster, down a wall of blocks */
 html:not(.js) .front {
   background: #a39878
@@ -615,5 +579,157 @@ html:not(.js) .inner .paper,
   }
   .js .leaf.four .apps-nav {
     margin-top: 0.15rem;
+  }
+}
+.front .top a {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+.jade {
+  float: right;
+  width: min(33%, 9rem);
+  margin: 0.25rem 0 0.45rem 0.65rem;
+}
+.lit .jade {
+  display: none;
+}
+.front .leaf {
+  overflow-wrap: anywhere;
+}
+.front .leaf .apps {
+  --app-w: 0;
+  --app-size: max(44px, 2.75rem);
+  container-type: inline-size;
+}
+.front .leaf .apps-nav {
+  margin-inline: 0;
+  gap: 0;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  max-width: 24rem;
+}
+.front .leaf .apps-nav > button {
+  min-width: 44px;
+  flex: none;
+}
+@container (width<400px) {
+  .front .leaf .apps-nav:has(:nth-child(7)) > .dot {
+    display: none;
+  }
+}
+@container (width<265px) {
+  .front .leaf .apps-nav > .dot {
+    display: none;
+  }
+}
+@media (max-width: 1079px), (max-height: 699px), (pointer: coarse) {
+  .js .front .leaf {
+    filter: none;
+  }
+  html:not(.js) .front .top {
+    margin-bottom: 3.5rem;
+  }
+  html:not(.js) .front .exits.exits.exits {
+    right: 1rem;
+    left: auto;
+    top: 6rem;
+  }
+}
+@media (max-width: 710px), (max-height: 700px) {
+  .js .front .leaf.four {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    font-size: 1rem;
+    line-height: 1.26;
+    border-width: 1.1rem;
+    border-image-width: 1.55rem;
+    padding: 0.2rem 0.54rem;
+  }
+  .js .front .leaf.four > .go {
+    gap: 0 0.9rem;
+  }
+  .js .front .leaf.four > * {
+    margin: 0;
+  }
+  .js .front .leaf.four > p:not(.go) {
+    order: 1;
+  }
+  .js .front .leaf.four > p.big {
+    font-size: 1.08rem;
+  }
+  .js .front .leaf.four > h2 {
+    font-size: 1.32rem;
+    overflow-wrap: normal;
+  }
+  .js .front .leaf.four .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.3rem;
+    align-items: center;
+  }
+  .js .front .leaf.four h3 {
+    font-size: 1.13rem;
+    line-height: 1.15;
+    margin: 0;
+  }
+  .js .front .leaf.four .app > p:first-of-type {
+    grid-column: 1/-1;
+  }
+  .js .front .leaf.four .app .go {
+    grid-area: 1/2;
+    max-width: 7.25rem;
+  }
+  .js .front .leaf.four .apps {
+    border-block: 1px solid #ba824e;
+    padding: 0.12rem 0;
+  }
+  .js .front .leaf.four .apps-nav {
+    margin: 0;
+  }
+  .js .front .leaf.four .app .go a {
+    text-align: right;
+    justify-content: flex-end;
+  }
+}
+@media (max-height: 580px) and (min-aspect-ratio: 9/10) {
+  .js .front .leaf:not(.one, .six) {
+    width: min(30rem, 56vw);
+  }
+  .js .front .leaf.four {
+    left: 0.55rem;
+  }
+  .js .front .leaf.long {
+    translate: none;
+    top: calc(10px + var(--rise, 0px));
+  }
+  .js .front .leaf.two {
+    left: 0.6rem;
+  }
+  .js .front .leaf:is(.three, .five) {
+    right: 0.6rem;
+  }
+  .js .front .leaf.four > p:not(.go) {
+    margin-top: 0.12rem;
+  }
+}
+@media (max-aspect-ratio: 9/10) and (max-height: 710px) {
+  .js .front .leaf.four {
+    right: 0.65rem;
+    left: 0.65rem;
+  }
+  .js .front .leaf.four .apps {
+    margin-bottom: 0.25rem;
+  }
+}
+.front .leaf .go a {
+  min-width: 44px;
+  justify-content: center;
+}
+@media (max-aspect-ratio: 9/10) {
+  .js .front .leaf.four.long {
+    translate: none;
+    top: calc(0.75rem + var(--north, 0px) + var(--rise, 0px));
   }
 }

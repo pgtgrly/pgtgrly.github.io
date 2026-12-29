@@ -15,7 +15,7 @@ const TRAIL = 26; // how many pieces of light he leaves behind him
 const NEXT = 1; // the stop he belongs to
 
 export class Hunt {
-  constructor({ ride, shelves, at, model, pictures, two, play }) {
+  constructor({ ride, shelves, at, model, pictures, two, play, signal }) {
     Object.assign(this, { ride, shelves, two, play, wear: pictures.wear });
     this.word = [0, pictures.spare, 1, 0]; // where the word he wears is written, and how long it is
     this.dog = new Fetch(SIZE, this.word);
@@ -47,12 +47,16 @@ export class Hunt {
     label.append(link);
     show();
     follow.hidden = choices.length < 2;
-    follow.addEventListener('click', () => {
-      stop = (stop + 1) % choices.length;
-      show();
-      const shelf = choices[stop];
-      this.seek({ shelf, from: 0, to: Math.min(COLUMN.signs, at[shelf].lines[0].length) });
-    });
+    follow.addEventListener(
+      'click',
+      () => {
+        stop = (stop + 1) % choices.length;
+        show();
+        const shelf = choices[stop];
+        this.seek({ shelf, from: 0, to: Math.min(COLUMN.signs, at[shelf].lines[0].length) });
+      },
+      { signal },
+    );
   }
   // which line is level with the eyes while a tower shows its text from the top
   rest(t) {

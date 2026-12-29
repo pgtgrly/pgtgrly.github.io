@@ -7,7 +7,7 @@ import { read, dateOf } from './count.js';
 import { POOL, XM } from './court.js';
 import { S } from './stone.js';
 import { view } from './air.js';
-import { root, pin, V } from './page.js';
+import { root, pin, V, low, signal } from './page.js';
 import { canvas, $, acts, leaves, LAST, look, r, scene, cam, eye2, gl, phone } from './stage.js';
 import { C, A, tall, beam, motes, water, dome, fly, airy, build } from './built.js';
 import { NOW } from './hour.js';
@@ -172,10 +172,31 @@ export function reflect() {
 // The page also carries a tall slab past the reader. That part of the scroll is separate
 // from the camera journey, so the last lines never have to compete with a change of scene.
 const travel = [];
+const aside = matchMedia('(max-height: 580px) and (min-aspect-ratio:9/10)');
+// On a short phone the top half of the studio tablet must clear
+// the chosen app's carved glyph. Slide the copy up as it is read.
+const space = (i) =>
+  i === 3 && innerWidth / innerHeight < 0.9
+    ? Math.round(Math.min(innerHeight * 0.34, Math.max(0, innerHeight - 333)))
+    : 0;
+const room = (i) => innerHeight - (aside.matches ? 22 : 92) - space(i);
+export function arrive(index, sign, control) {
+  if (pin != null) return;
+  const leaf = leaves[index];
+  let top = state.tops[index];
+  if (control && travel[index]) {
+    const offset = control.getBoundingClientRect().bottom - leaf.getBoundingClientRect().top;
+    top += clamp(offset - room(index) + 5, 0, travel[index]);
+  }
+  scrollTo({ top, behavior: 'instant' });
+  state.u = state.reading = index;
+  words(index);
+}
 function signs() {
-  const room = innerHeight - 92;
+  if (signal.aborted || !root.classList.contains('lit')) return;
+  leaves[3]?.style.setProperty('--north', space(3) + 'px');
   for (const [i, leaf] of leaves.entries()) {
-    const extra = Math.max(0, leaf.offsetHeight - room);
+    const extra = Math.max(0, leaf.offsetHeight - room(i));
     if (travel[i] === extra) continue;
     travel[i] = extra;
     acts[i].style.setProperty('--travel', extra + 'px');
@@ -185,6 +206,7 @@ function signs() {
   state.tops[LAST] = Math.min(state.tops[LAST], root.scrollHeight - innerHeight - travel[LAST]);
 }
 const resize = new ResizeObserver(signs);
+signal.addEventListener('abort', () => resize.disconnect());
 for (const l of leaves) resize.observe(l);
 
 export const where = () => {
@@ -206,13 +228,18 @@ export function fit() {
   look.size(
     state.W,
     state.H,
-    Math.min(devicePixelRatio, phone ? 1.75 : 1.6, Math.sqrt(2.6e6 / (state.W * state.H))),
+    Math.min(
+      devicePixelRatio,
+      phone ? 1.75 : 1.6,
+      Math.sqrt((low ? 1000000 : 2060000) / (state.W * state.H)),
+    ),
   );
   beam.fit(look.W, look.H);
-  state.mirror?.dispose();
-  state.mirror = new T.WebGLRenderTarget(Math.ceil(look.W * 0.45), Math.ceil(look.H * 0.45), {
-    type: T.HalfFloatType,
-  });
+  const scale = low ? 0.32 : 0.45;
+  const mw = Math.ceil(look.W * scale),
+    mh = Math.ceil(look.H * scale);
+  if (!state.mirror) state.mirror = new T.WebGLRenderTarget(mw, mh, { type: T.HalfFloatType });
+  else state.mirror.setSize(mw, mh);
   motes.material.uniforms.uPx.value = fly.material.uniforms.uPx.value = look.H;
   signs();
 }
@@ -223,22 +250,28 @@ export function words(at) {
     const o = k === i ? 1 - smooth(0.45, 0.485, d) : 0;
     if (k === i && travel[k]) {
       const rise = clamp(scrollY - state.tops[k], 0, travel[k]);
-      l.style.setProperty('--rise', -rise + 'px');
+      if (l.style.getPropertyValue('--rise') !== -rise + 'px') l.style.setProperty('--rise', -rise + 'px');
     }
     l.classList.toggle('on', o > 0.02);
-    l.style.opacity = o.toFixed(3);
+    if (l.style.opacity !== String(o)) l.style.opacity = String(o);
   });
 }
 // Let native Tab move between slabs and bring even the last link of a long list into view.
-document.addEventListener('focusin', (e) => {
-  const leaf = e.target.closest('.leaf');
-  const i = leaves.indexOf(leaf);
-  if (i < 0 || pin != null || !e.target.matches(':focus-visible')) return;
-  const link = e.target.getBoundingClientRect();
-  const y = (link.top + link.bottom) / 2 - leaf.getBoundingClientRect().top;
-  const offset = clamp(y - (innerHeight - 92) / 2, 0, travel[i]);
-  if (i !== Math.round(where()) || link.top < 8 || link.bottom > innerHeight - 72) {
-    scrollTo({ top: state.tops[i] + offset, behavior: 'instant' });
-    words(where());
-  }
-});
+document.addEventListener(
+  'focusin',
+  (e) => {
+    const leaf = e.target.closest('.leaf');
+    const i = leaves.indexOf(leaf);
+    if (!root.classList.contains('lit') || i < 0 || pin != null || !e.target.matches(':focus-visible'))
+      return;
+    const link = e.target.getBoundingClientRect();
+    const y = (link.top + link.bottom) / 2 - leaf.getBoundingClientRect().top;
+    const offset = clamp(y - room(i) / 2, 0, travel[i]);
+    if (i !== Math.round(where()) || link.top < 8 || link.bottom > room(i) + space(i) + 12) {
+      scrollTo({ top: state.tops[i] + offset, behavior: 'instant' });
+      state.u = where();
+      words(state.u);
+    }
+  },
+  { signal },
+);

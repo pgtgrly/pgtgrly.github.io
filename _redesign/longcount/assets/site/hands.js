@@ -3,7 +3,7 @@
 import { state } from './state.js';
 import * as T from './kit/three.min.js';
 import { noises } from './sound.js';
-import { V } from './page.js';
+import { V, signal } from './page.js';
 import { canvas, $, cam, cx, wipe } from './stage.js';
 import { tall } from './built.js';
 import { tick } from './scene.js';
@@ -34,10 +34,14 @@ export function wipeAt(x, y) {
   wipe.needsUpdate = true;
 }
 
-canvas.addEventListener('click', (e) => {
-  wipeAt(e.clientX, e.clientY);
-  const p = point(e.clientX, e.clientY, 1.05);
-  state.touch3 = p?.clone();
-  state.touched = state.time;
-  if (!state.live) tick(0.001);
-});
+canvas.addEventListener(
+  'click',
+  (e) => {
+    wipeAt(e.clientX, e.clientY);
+    const p = point(e.clientX, e.clientY, 1.05);
+    state.touch3 = p?.clone();
+    state.touched = state.time;
+    if (!state.live) tick(0.001);
+  },
+  { signal },
+);

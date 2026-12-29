@@ -12,17 +12,20 @@ import { ACROSS, heights, score } from './ridges.js';
 import { music, plan } from './tune.js';
 import { lampAt, valley } from './valley.js';
 import { Sound } from './sound/sound.js';
+import { bookmark, leaveScene, readingApp } from './reader.js';
+import { whileVisible } from './visible.js';
 
 const root = document.documentElement;
 const $$ = (s) => [...document.querySelectorAll(s)];
 const canvas = document.querySelector('canvas.world');
 const query = new URLSearchParams(location.search);
 const pinned = query.has('u');
+const low = !pinned && root.hasAttribute('data-low-power');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches || query.has('still');
 const WORDS = document.querySelector('h1').textContent.toUpperCase().trim().split(' ');
 const BREATH = 24 / (music.bpm / 60); // seconds from one breath of the drone to the next, four bars of it
 const OPENING = 5.4; // seconds from the dark to first light
-const tall = () => innerWidth < innerHeight * 0.9;
+const tall = () => innerWidth < (root.clientHeight || innerHeight) * 0.9;
 
 /* ---- the graphics card, and the pictures the cloth is worked out from ---- */
 const gl = open(canvas);
@@ -84,9 +87,11 @@ const prints = new Prints(still);
 figures.camp.choose();
 const look = { figures: painting(gl, 5, figures.canvas), prints: painting(gl, 6, prints.canvas) };
 let world = null;
-let table = null;
+let table = null,
+  lettering;
 let [W, H] = [0, 0];
-let scale = soft && !pinned && !query.has('fine') ? 0.5 : 1;
+let scale = soft && !pinned && !query.has('fine') ? (still ? 0.78 : 0.55) : 1;
+let density = 1;
 
 // where something among the words of a stop is, on a cloth that hangs `z` in front of the eye
 function box(what, stop, z) {
@@ -113,10 +118,11 @@ function build() {
   const peak = clamp((0.335 - 107 / H) / 0.21, 0.5, 1);
   const rise = narrow ? [(1.92 * peak) / size, 1.35 / size] : [1.62, 1.62];
   const letters = name(WORDS, heights(WORDS, rise, 0.026));
-  picture(gl, 4, { data: letters.data, wide: letters.wide, tall: letters.tall });
+  lettering = picture(gl, 4, { data: letters.data, wide: letters.wide, tall: letters.tall }, lettering);
   gl.uniform3f(at.strip, ...letters.size, letters.words);
   climb.layout(narrow, [0.3, 1.6]);
   const shop = figures.layout(narrow, prints.app, fits);
+  if (shop && !narrow) shop[1] -= clamp((590 - H) / 320) * 0.079;
   world = valley({
     narrow,
     fits,
@@ -131,14 +137,19 @@ function build() {
   world.letters = letters.cuts.flatMap((c, n) => c.letters.map((l) => [n, l.from + 0.3, l.to + 0.3]));
   figures.settle(world);
   const { list } = world.cloth;
-  table = picture(gl, 0, {
-    data: new Float32Array(list.length * TEXELS * 4),
-    wide: TEXELS,
-    tall: list.length,
-    per: 4,
-    soft: false,
-    deep: true,
-  });
+  table = picture(
+    gl,
+    0,
+    {
+      data: null,
+      wide: TEXELS,
+      tall: list.length,
+      per: 4,
+      soft: false,
+      deep: true,
+    },
+    table,
+  );
   // the first screen comes up one cloth after another
   list
     .filter((s) => s.home === 0 && !s.word)
@@ -148,16 +159,18 @@ function build() {
 function fit() {
   // first the right layout: a wide one on a phone would make the phone zoom out, and then every measure is wrong
   root.classList.toggle('narrow', tall());
-  [W, H] = [innerWidth, innerHeight];
+  [W, H] = [innerWidth, root.clientHeight || innerHeight];
   if (!W || !H) return;
-  for (const part of parts) {
-    const copy = part.querySelector('.copy');
-    part.style.setProperty('--over', '0px');
-    part.style.setProperty('--over', `${Math.max(0, copy.scrollHeight - H)}px`);
-  }
+  // Measure the sheets together, before applying their extra travel.
+  for (const part of parts) part.style.setProperty('--over', '0px');
+  const extra = parts.map((part) => Math.max(0, part.querySelector('.copy').scrollHeight - H));
+  parts.forEach((part, i) => part.style.setProperty('--over', extra[i] + 'px'));
   page.measure();
-  let k = Math.min(devicePixelRatio || 1, 2);
-  if (W * H * k * k > 3.4e6) k = Math.sqrt(3.4e6 / W / H);
+  density = Math.min(devicePixelRatio || 1, low ? 1.5 : 2, Math.sqrt((low ? 960000 : 3.4e6) / (W * H)));
+  resolution();
+}
+function resolution() {
+  const k = density;
   const size = [Math.round(W * k * scale), Math.round(H * k * scale)];
   if (canvas.width !== size[0] || canvas.height !== size[1]) {
     [canvas.width, canvas.height] = size;
@@ -328,12 +341,15 @@ function draw() {
   lamps.slice(0, LAMPS).forEach((l, i) => lampRow.set(l, i * 4));
   gl.uniform1i(at.lamps, Math.min(LAMPS, lamps.length));
   gl.uniform4fv(at.lamp, lampRow);
-  if (figures.draw(view, H * Math.min(2, devicePixelRatio || 1) * scale)) look.figures.fill();
+  if (figures.draw(view, H * density * scale)) look.figures.fill();
   if (prints.draw()) look.prints.fill();
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
 /* ---- one moment ---- */
+// When svh changes the browser can clamp scrollY to the shorter page
+// before resize arrives. Anchor the view to the last sheet we painted.
+let displayedY = 0;
 let from = 0; // the step of the music that was last looked at
 function tune(dt) {
   // whoever hears it or not, the flute goes on, and each of its notes lights the next letter of the name
@@ -364,7 +380,11 @@ function tick(dt, elapsed = dt) {
     now.view.eye[0] += Math.sin(now.t * 0.21) * 0.014;
     now.view.eye[1] += Math.sin(now.t * 0.27) * 0.008;
   }
-  now.view.shift[1] -= page.slide(u, scrollY) / H;
+  displayedY = scrollY;
+  const by = page.slide(u, displayedY) / H;
+  // On short landscape screens let the studio words pass the hanging print.
+  // Both the block and the camp stay in sight while choosing an app.
+  now.view.shift[1] -= !world.narrow && Math.round(u) === 4 ? Math.min(by, 0.045) : by;
   now.day = dawn(hour(u), u < 0.5 ? smooth(1.7, 4.9, now.opened) : 1);
   now.spin = u > 4.55 && u < 5.6 ? (still ? 9 : now.spin + dt) : 0;
   gust.age += dt;
@@ -403,39 +423,46 @@ function search(dt) {
 }
 
 /* ---- running ---- */
-let [before, asleep, slow, fast, ready] = [0, true, 0, 0, false];
+const scene = new AbortController();
+const { signal } = scene;
+let before = 0,
+  nextFrame = 0,
+  slow = 0,
+  fast = 0,
+  ready = false;
 function loop(when) {
-  if (document.hidden) return void (asleep = true);
+  // A slow rasteriser gets a breath between pictures, never between scroll steps.
+  if (soft && when < nextFrame && now.u === page.at(scrollY).u) return;
   const gap = Math.max(0, when - before);
   before = when;
   tick(clamp(gap / 1000, 0.001, soft ? 0.25 : 0.05), gap / 1000);
   draw();
   if (!ready) done();
   if (soft) {
-    // no graphics card: leave the page as much time as the picture takes
-    const spent = performance.now() - when;
-    return void setTimeout(() => requestAnimationFrame(loop), Math.max(30, spent * 0.7));
+    nextFrame = when + Math.max(45, (performance.now() - when) * 1.7);
+    return;
   }
-  requestAnimationFrame(loop);
   if (gap > 1500) return;
   if (gap > 30) (slow++, (fast = 0));
   else if (++fast > 90) slow = Math.max(0, slow - 1);
   if (slow > 26 && scale > 0.42) {
     scale *= 0.82;
     slow = 0;
-    fit();
+    resolution();
     draw(); // a new size empties the canvas
   }
 }
 let requested;
 function refresh() {
-  if (requested) return;
+  if (requested || signal.aborted || document.hidden) return;
   requested = requestAnimationFrame(() => {
     requested = 0;
     wake();
   });
 }
 function wake() {
+  if (signal.aborted || document.hidden) return;
+  nextFrame = 0;
   if (still) {
     if (!pinned) ({ u: now.u } = page.at(scrollY));
     if (!pinned) now.u = Math.min(6, Math.round(now.u));
@@ -443,10 +470,6 @@ function wake() {
     for (let i = 0; i < steps; i++) tick(0.05);
     draw();
     if (!ready) done();
-  } else if (asleep && !pinned) {
-    asleep = false;
-    before = performance.now();
-    requestAnimationFrame(loop);
   }
 }
 function done() {
@@ -462,13 +485,21 @@ const pose = (u, warm) => {
   for (let i = 0; i < warm; i++) tick(0.034);
 };
 
+await document.fonts?.ready;
+const restore = bookmark();
 root.classList.toggle('narrow', tall());
 root.classList.add('lit', 'developing');
-await document.fonts?.ready;
+for (const b of $$('[data-sound]')) b.hidden = false;
 fit();
 build();
-for (const b of $$('[data-sound]')) b.hidden = false;
+function place(i, control, along = 0) {
+  const stop = page.slides[i];
+  const top = control ? page.showing(control) : stop ? stop[0] + stop[1] * along : page.end;
+  scrollTo({ top, behavior: 'instant' });
+}
+restore((i, part, control) => place(i, control));
 hands({
+  signal,
   now,
   world: () => world,
   view: () => now.view,
@@ -478,6 +509,18 @@ hands({
   sound,
   still,
   wake: still ? refresh : wake,
+  show(y) {
+    if (pinned) return;
+    scrollTo({ top: y, behavior: 'instant' });
+    // Expose the native line immediately, even with a slow renderer.
+    // The next frame brings the backing cloth to the same position.
+    displayedY = scrollY;
+    const i = Math.round(page.at(displayedY).u);
+    page.slide(i, displayedY);
+    see(i);
+    if (still) refresh();
+    else wake();
+  },
   page,
   size: () => [W, H],
 });
@@ -493,15 +536,42 @@ prints.on((d) => {
     draw();
   }
 });
-addEventListener('resize', () => {
-  if (innerWidth === W && Math.abs(innerHeight - H) < 90 && W < 720) return; // a phone's address bar coming and going
-  fit();
-  build();
-  wake();
-});
-addEventListener('load', () => page.measure());
-document.addEventListener('visibilitychange', () => !document.hidden && wake());
-addEventListener('scroll', () => still && refresh(), { passive: true });
+addEventListener(
+  'resize',
+  () => {
+    if (!innerWidth || !innerHeight || gl.isContextLost()) return;
+    if (innerWidth === W && (root.clientHeight || innerHeight) === H) return;
+    const at = page.at(displayedY);
+    const i = Math.round(at.u),
+      stop = page.slides[i];
+    const along = stop?.[1] ? clamp((displayedY - stop[0]) / stop[1]) : 0;
+    const control = parts[i]?.querySelector('.apps') && readingApp(false, parts[i]);
+    fit();
+    build();
+    if (!pinned) place(i, control, along);
+    wake();
+  },
+  { signal },
+);
+addEventListener('load', () => page.measure(), { signal });
+if (still) {
+  document.addEventListener('visibilitychange', refresh, { signal });
+  addEventListener('scroll', refresh, { passive: true, signal });
+}
+// On a lost context, the valley stays open as a continuous printed page.
+canvas.addEventListener(
+  'webglcontextlost',
+  () => {
+    const restorePaper = leaveScene();
+    scene.abort();
+    prints.release();
+    cancelAnimationFrame(requested);
+    root.classList.remove('lit', 'developing', 'ready', 'js', 'narrow');
+    root.classList.add('flat');
+    restorePaper();
+  },
+  { once: true },
+);
 if (pinned) {
   if (query.has('open')) now.opened = Number(query.get('open'));
   const warm = Number(query.get('warm') ?? 20);
@@ -510,7 +580,15 @@ if (pinned) {
   tick(0.001);
   draw();
   done();
-} else wake();
+} else if (still) wake();
+else
+  whileVisible(loop, {
+    signal,
+    resume(time) {
+      before = time;
+      nextFrame = 0;
+    },
+  });
 
 window.world = {
   now,

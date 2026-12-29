@@ -2,6 +2,8 @@
 // Between the city and the page: where a point of the city is in the window, and a piece of the page laid on a surface in the city.
 
 // a point in dots of the page, or null when it is behind us
+// Only the city pane of a short windscreen receives paint.
+export const pane = { width: innerWidth, height: innerHeight, split: false };
 export function spot(view, [x, y, z]) {
   const { uEye: e, uAxes: a, uLens: l } = view;
   const [dx, dy, dz] = [x - e[0], y - e[1], z - e[2]];
@@ -9,7 +11,7 @@ export function spot(view, [x, y, z]) {
   if (far < 0.3) return null;
   const u = ((a[0] * dx + a[1] * dy + a[2] * dz) / far) * l[0] + l[2];
   const v = ((a[3] * dx + a[4] * dy + a[5] * dz) / far) * l[1] + l[3];
-  return [(u * 0.5 + 0.5) * innerWidth, (0.5 - v * 0.5) * innerHeight, far];
+  return [(u * 0.5 + 0.5) * pane.width, (0.5 - v * 0.5) * pane.height, far];
 }
 
 // whether a dot of the page lies on a ball of size r round the point p. `on` says where a point is in the window
@@ -22,7 +24,7 @@ export function touches(on, x, y, p, r) {
 // where a line of sight through a dot of the page meets the street, or null
 export function street(view, px, py) {
   const { uEye: e, uAxes: a, uLens: l } = view;
-  const [u, v] = [((px / innerWidth) * 2 - 1 - l[2]) / l[0], (1 - (py / innerHeight) * 2 - l[3]) / l[1]];
+  const [u, v] = [((px / pane.width) * 2 - 1 - l[2]) / l[0], (1 - (py / pane.height) * 2 - l[3]) / l[1]];
   const way = [0, 1, 2].map((i) => a[i] * u + a[3 + i] * v + a[6 + i]);
   if (way[1] > -0.01) return null;
   const k = -e[1] / way[1];

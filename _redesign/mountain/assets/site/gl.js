@@ -49,28 +49,39 @@ export async function program(gl, fragment) {
   return { p, at };
 }
 // a picture on texture unit `unit`. data: numbers, `per` of them to a texel
-export function picture(gl, unit, { data, wide, tall, per = 1, soft = true, round = false, deep = false }) {
+export function picture(
+  gl,
+  unit,
+  { data, wide, tall, per = 1, soft = true, round = false, deep = false },
+  previous,
+) {
   const bytes = data instanceof Uint8Array;
   const [inner, outer] = {
     1: [bytes ? gl.R8 : deep ? gl.R32F : gl.R16F, gl.RED],
     2: [gl.RG16F, gl.RG],
     4: [bytes ? gl.RGBA8 : deep ? gl.RGBA32F : gl.RGBA16F, gl.RGBA],
   }[per];
-  const t = gl.createTexture();
-  const fill = (from) => {
+  const texture = previous?.texture ?? gl.createTexture();
+  const type = bytes ? gl.UNSIGNED_BYTE : gl.FLOAT;
+  const bind = () => {
     gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, inner, wide, tall, 0, outer, bytes ? gl.UNSIGNED_BYTE : gl.FLOAT, from);
   };
-  fill(data);
+  // The per-frame table changes its entries, not the shape of the loom.
+  const fill = (from) => {
+    bind();
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, wide, tall, outer, type, from);
+  };
+  bind();
+  gl.texImage2D(gl.TEXTURE_2D, 0, inner, wide, tall, 0, outer, type, data);
   const set = (k, v) => gl.texParameteri(gl.TEXTURE_2D, k, v);
   set(gl.TEXTURE_MAG_FILTER, soft ? gl.LINEAR : gl.NEAREST);
   set(gl.TEXTURE_MIN_FILTER, bytes ? gl.LINEAR_MIPMAP_LINEAR : soft ? gl.LINEAR : gl.NEAREST);
   set(gl.TEXTURE_WRAP_S, round ? gl.REPEAT : gl.CLAMP_TO_EDGE);
   set(gl.TEXTURE_WRAP_T, round ? gl.REPEAT : gl.CLAMP_TO_EDGE);
   if (bytes) gl.generateMipmap(gl.TEXTURE_2D);
-  return { fill };
+  return { fill, texture };
 }
 
 // a picture that is drawn on a canvas and may change from one frame to the next

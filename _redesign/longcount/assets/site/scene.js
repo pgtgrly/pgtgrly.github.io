@@ -8,14 +8,15 @@ import { clamp } from './kit/shape.js';
 
 import { S } from './stone.js';
 import { view } from './air.js';
-import { root, q, slow, pin } from './page.js';
+import { bookmark, readingApp } from './reader.js';
+import { root, q, slow, pin, low, signal } from './page.js';
 import { LAST, look, r, scene, cam, gl, soft, SH, sunT } from './stage.js';
 import { C, A, beam, build } from './built.js';
 import { HOUR, NOW, hour, shade } from './hour.js';
 import { TODAY, machine } from './machine.js';
 import { noise, wipeAt } from './hands.js';
 import { fuse, after, acts4 } from './acts.js';
-import { settle, VIEW, aim, reflect, where, fit, words, lit } from './view.js';
+import { arrive, settle, VIEW, aim, reflect, where, fit, words, lit } from './view.js';
 import { see, unsee } from './lots.js';
 import { strayed } from './sight.js';
 
@@ -49,7 +50,7 @@ function draw() {
 }
 export function tick(dt, shown = true, elapsed = dt) {
   state.time += dt;
-  const go = where();
+  const go = (state.reading = where());
   if (pin != null || !state.live) state.u = go;
   else {
     state.u += (go - state.u) * (1 - Math.exp(-8 * elapsed));
@@ -95,7 +96,7 @@ function frame(t) {
       lag = 0;
       fit();
       tick(0.001); // a new size empties the canvas
-    } else if (good > 600 && state.quality < 1 && !soft) {
+    } else if (!low && good > 600 && state.quality < 1 && !soft) {
       state.quality = Math.min(1, state.quality * 1.12);
       good = 0;
       fit();
@@ -108,26 +109,46 @@ fit();
 hour();
 aim();
 if (gl.getExtension('KHR_parallel_shader_compile')) await compileScene(r, scene, cam);
+if (signal.aborted) throw signal.reason;
+const restore = bookmark('.act');
+root.classList.add('js', 'lit');
+if (slow) root.classList.add('slow');
 fit();
+restore(arrive);
 state.u = where();
 if (state.live && pin == null && state.u < 0.5) state.n = TODAY - 17;
-addEventListener('resize', () => {
-  fit();
-  if (!state.live) tick(0.001);
-});
+let waiting = 0;
+const redraw = () => {
+  if (state.live || pin != null || document.hidden || waiting) return;
+  waiting = requestAnimationFrame(() => {
+    waiting = 0;
+    tick(0.001);
+  });
+};
 addEventListener(
-  'scroll',
+  'resize',
   () => {
-    if (!state.live && pin == null) requestAnimationFrame(() => tick(0.001));
+    const turned = state.W !== document.querySelector('.stage').clientWidth;
+    const i = Math.round(state.reading ?? state.u);
+    fit();
+    if (turned && pin == null) arrive(i, null, i === 3 && readingApp(false));
+    redraw();
   },
-  { passive: true },
+  { signal },
 );
-root.classList.add('lit');
-if (slow) root.classList.add('slow');
+addEventListener('scroll', redraw, { passive: true, signal });
+document.addEventListener('visibilitychange', redraw, { signal });
+signal.addEventListener('abort', () => {
+  cancelAnimationFrame(waiting);
+  state.mirror?.dispose();
+  sunT.dispose();
+  r.dispose();
+});
 if (pin == null) {
   tick(0.016);
   if (state.live)
     whileVisible(frame, {
+      signal,
       resume(time) {
         last = time;
       },

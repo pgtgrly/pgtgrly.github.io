@@ -21,7 +21,8 @@ import { Corner } from './corner.js';
 import { Hands } from './hands.js';
 import { Room, SHAPE } from './room.js';
 import person, { list, tiles } from './speller.js';
-import { lay, spot } from './pin.js';
+import { afterTurn, bookmark, leaveScene } from './reader.js';
+import { pane, lay, spot } from './pin.js';
 import { Sound } from './sound/sound.js';
 import { plan as tune } from './tune.js';
 
@@ -31,6 +32,28 @@ const OPEN = [0, -9, 0.1, 0.1]; // no words to keep the picture quiet for
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = document.querySelector('.city');
 const root = document.documentElement;
+const low = root.hasAttribute('data-low-power');
+const exit = new AbortController();
+const { signal } = exit;
+
+function upright() {
+  for (const e of document.querySelectorAll('[data-tube],[data-note]')) {
+    e.style.transform = '';
+    e.querySelector('a').style.fontSize = '';
+  }
+}
+function measurePane() {
+  const screen = root.clientWidth,
+    height = root.clientHeight || innerHeight;
+  const split = height < 580 && screen >= height * 0.95;
+  const width = split ? Math.min(Math.round(screen * 0.45), Math.round(height * 0.89)) : screen;
+  const native = screen < 1080 || height < 700 || matchMedia('(pointer: coarse)').matches;
+  Object.assign(pane, { split, native, width, height, screen });
+  root.classList.toggle('console', split);
+  root.classList.toggle('labels', native);
+  root.style.setProperty('--skyline', width + 'px');
+  if (native) upright();
+}
 
 const SHARP = [1.5, 1.25, 1, 0.82, 0.68, 0.55]; // dots of the picture to one dot of the page, best first
 const FIRST = 2; // where to start: most screens are fine with this
@@ -66,17 +89,27 @@ async function writing() {
   return sheet(texts);
 }
 function plain() {
+  if (signal.aborted) return;
+  const stay = leaveScene();
+  exit.abort();
+  sound.set(false, { save: false });
+  window.world = window.photograph = undefined;
+  upright();
   canvas.hidden = true;
-  root.classList.remove('filmed', 'inside', 'on-glass', 'on-notes');
+  root.classList.remove('js', 'labels', 'console', 'filmed', 'inside', 'on-glass', 'on-notes');
   root.classList.add('plain', 'flat');
+  stay();
 }
 async function start() {
+  canvas.addEventListener('webglcontextlost', plain, { signal });
   const g = gpu(canvas, pinned);
   const { gl, target, into } = g;
   const written = await writing();
   const { at } = written;
   const pictures = engraving(g, written);
-  const tall = () => canvas.clientWidth < canvas.clientHeight * 0.8;
+  if (signal.aborted) return;
+  measurePane();
+  const tall = () => pane.split || pane.width < pane.height * 0.8;
   const two = tall(); // the name stands in two rows for a tall window. Turning the phone moves the camera, not the city
   const name = letters(two, ...person.name.toUpperCase().split(/\s+/));
   const first = two ? [0, 330, 520] : [2, 74, 560];
@@ -87,16 +120,17 @@ async function start() {
   const stock = film(g);
   const model = solids(g);
   await prepared(gl);
-  const ride = new Ride([...document.querySelectorAll('.stop')], shelves[0]);
-  const hunt = new Hunt({ ride, shelves, at, model, pictures, two: tall, play });
-  const set = { ride, at, model, play, two: tall };
+  if (signal.aborted) return;
+  const ride = new Ride([...document.querySelectorAll('.stop')], shelves[0], two);
+  const hunt = new Hunt({ ride, shelves, at, model, pictures, two: tall, play, signal });
+  const set = { ride, at, model, play, two: tall, signal };
   const roof = new Roof({ ...set, count: document.querySelectorAll('[data-dish]').length });
   const wall = new Wall(set);
   const corner = new Corner(set);
   corner.go(apps.at, true, true);
   corner.snap = calm.matches;
   const room = new Room(set);
-  const tube = target(1024, 768, { format: gl.RGBA8 }); // the picture on the monitor in the room
+  const tube = target(low ? 640 : 1024, low ? 480 : 768, { format: gl.RGBA8 }); // the picture on the monitor in the room
 
   const late = tiles.filter((t) => t.late).map((t) => t.letter.charCodeAt(0));
   const same = {
@@ -118,6 +152,7 @@ async function start() {
   };
   let view = null;
   const hands = new Hands({
+    signal,
     play,
     towers,
     same,
@@ -141,18 +176,23 @@ async function start() {
   let desk = 0; // above 0 while the visit starts at the desk, 0 as soon as we are in the city
 
   function size() {
-    const most = Math.min(devicePixelRatio, SHARP[level]);
-    [W, H] = [
-      Math.max(2, Math.round(canvas.clientWidth * most)),
-      Math.max(2, Math.round(canvas.clientHeight * most)),
-    ];
+    const most = Math.min(
+      devicePixelRatio,
+      SHARP[level],
+      Math.sqrt((low ? 720000 : 1700000) / (pane.width * pane.height)),
+    );
+    const width = Math.max(2, Math.round(pane.width * most)),
+      height = Math.max(2, Math.round(pane.height * most));
+    if (width === W && height === H) return;
+    W = width;
+    H = height;
     canvas.width = W;
     canvas.height = H;
     picture?.drop();
     mirror?.drop();
     picture = target(W, H, {
       format: gl.R11F_G11F_B10F,
-      samples: level > 3 ? 2 : 4,
+      samples: low ? 0 : level > 3 ? 2 : 4,
       second: gl.R16F,
       depth: true,
     });
@@ -194,7 +234,6 @@ async function start() {
     dived = between;
     same.uBusy += (Math.min(1, Math.abs(ride.speed) * 1.6) - same.uBusy) * (1 - Math.exp(-dt * 4));
     clock += dt * (1 + same.uBusy * 1.5);
-    quiet = words();
     for (const t of towers) {
       t.quiet += ((t.hush ? 0.13 : 1 - 0.86 * ride.hush) - t.quiet) * (1 - Math.exp(-dt * 9));
       t.lit += ((t.glow ?? 1) - t.lit) * (1 - Math.exp(-dt * (t.glow > t.lit ? 14 : 2.4)));
@@ -287,6 +326,7 @@ async function start() {
   }
 
   function draw(dt) {
+    quiet = pane.split ? null : words();
     if (room.out > 0.001) {
       // from the desk nobody can tell whether the small picture is new every time
       if (room.out < 0.5 || dt === 0 || shots++ % 3 === 0) city(dt, tube);
@@ -305,37 +345,73 @@ async function start() {
         if (corners.every(Boolean)) lay(q.el, corners, q.wide, q.high);
       }
     };
-    flat('on-glass', !tall() && Math.abs(ride.u - 3) < 0.3, wall.quads, view);
-    flat('on-notes', !tall() && room.out > 0.8 && !desk, room.quads, seat);
+    flat('on-glass', !pane.native && !tall() && Math.abs(ride.u - 3) < 0.3, wall.quads, view);
+    flat('on-notes', !pane.native && !tall() && room.out > 0.8 && !desk, room.quads, seat);
   }
 
-  size();
-  const measure = () => {
+  function measure() {
+    root.classList.add('inside');
     ride.measure(tall());
-    wall.measure(tall());
-    roof.measure(tall());
-  };
-  root.classList.add('filmed');
+    root.classList.toggle('inside', !desk);
+    wall.measure(pane.native || tall());
+    roof.measure(pane.native || tall());
+  }
+  function land(i, element, button) {
+    const top = afterTurn(ride.tops[i], element, null, () => ({ top: 8, bottom: innerHeight - 8 }), button);
+    scrollTo({ top, behavior: 'instant' });
+    ride.jump(i);
+  }
+
+  const restore = bookmark();
+  measurePane();
+  root.classList.add('js', 'filmed');
+  size();
   measure();
-  // titles and notes lie in the picture, where the browser can't scroll to them when Tab reaches one: go to their stop
-  addEventListener('focusin', (e) => {
-    const n = ride.stops.indexOf(e.target.closest('.stop'));
-    if (!tall() && e.target.closest('[data-tube], [data-note]') && Math.abs(ride.wanted() - n) > 0.2)
-      scrollTo(0, ride.tops[n]);
+  restore(land);
+
+  // At full size titles are attached to the glass, beyond the reach of native scrolling.
+  // Tab must bring the whole display into view before the browser paints focus.
+  addEventListener(
+    'focusin',
+    (e) => {
+      if (pinned || pane.native || tall() || !e.target.closest('[data-tube],[data-note]')) return;
+      const part = e.target.closest('.stop');
+      const n = ride.stops.indexOf(part);
+      if (n < 0) return;
+      land(n, part);
+      if (!calm.matches) {
+        move(0);
+        draw(0);
+      }
+    },
+    { signal },
+  );
+  addEventListener(
+    'resize',
+    () => {
+      if (!root.clientWidth || !root.clientHeight) return;
+      const turn = pane.screen !== root.clientWidth;
+      const i = Math.round(ride.u);
+      measurePane();
+      size();
+      measure();
+      if (turn && !pinned) land(i, ride.stops[i]);
+      if (pinned) {
+        move(0.05);
+        draw(0);
+      } else if (calm.matches) still(true);
+    },
+    { signal },
+  );
+  document.fonts.ready.then(() => {
+    if (!signal.aborted) measure();
   });
-  addEventListener('resize', () => {
-    if (!canvas.clientWidth || !canvas.clientHeight) return;
-    size();
-    measure();
-    if (pinned || calm.matches) {
-      move(0.05);
-      draw(0);
-    }
+  // Changed lines or a longer app name can move every stop below it.
+  const observe = new ResizeObserver(() => {
+    if (!desk) ride.measure(tall());
   });
-  document.fonts.ready.then(measure);
-  // The app, the title of the next tower or a wrapped line can move every stop below it.
-  const observe = new ResizeObserver(() => ride.measure(tall()));
   for (const stop of ride.stops) observe.observe(stop);
+  signal.addEventListener('abort', () => observe.disconnect());
 
   window.world = {
     towers,
@@ -366,7 +442,7 @@ async function start() {
       triangles: blocks.count() + actors.flatMap((a) => a.models ?? []).reduce((s, m) => s + m.group.size, 0),
     };
   };
-  apps.onFrame(() => {
+  const off = apps.onFrame(() => {
     const snap = calm.matches || pinned;
     corner.go(apps.at, snap);
     if (snap) {
@@ -375,7 +451,8 @@ async function start() {
       draw(0);
     }
   });
-  ride.jump(Number(asked.get('u') ?? 0));
+  signal.addEventListener('abort', off);
+  ride.jump(Number(asked.get('u') ?? Math.round(ride.wanted())));
   if (pinned) {
     window.photograph(ride.u);
     document.title += ' ready';
@@ -409,15 +486,20 @@ async function start() {
       change = false;
     });
   };
-  addEventListener('scroll', again(false), { passive: true });
-  for (const name of ['click', 'focusin']) addEventListener(name, again(true));
-  calm.addEventListener('change', () => {
-    // A paused flight must never leave its destination round the corner.
-    corner.go(apps.at, true, true);
-    corner.snap = calm.matches;
-    stop = -1;
-    scheduleScene();
-  });
+  signal.addEventListener('abort', () => cancelAnimationFrame(waiting));
+  addEventListener('scroll', again(false), { passive: true, signal });
+  for (const name of ['click', 'focusin']) addEventListener(name, again(true), { signal });
+  calm.addEventListener(
+    'change',
+    () => {
+      // A paused flight must never leave its destination round the corner.
+      corner.go(apps.at, true, true);
+      corner.snap = calm.matches;
+      stop = -1;
+      scheduleScene();
+    },
+    { signal },
+  );
 
   // the loop: when pictures come too slowly the picture gets smaller, when there is time to spare it gets sharper again
   let then = 0;
@@ -454,11 +536,12 @@ async function start() {
     draw(dt);
     began();
   }
-  if (!calm.matches && scrollY < innerHeight / 2) desk = DIVE.secs + DIVE.wait;
+  if (!low && !calm.matches && scrollY < innerHeight / 2) desk = DIVE.secs + DIVE.wait;
   let cancel;
   function scheduleScene() {
     cancel?.();
     cancel = whileVisible(turn, {
+      signal,
       resume() {
         then = 0;
       },
