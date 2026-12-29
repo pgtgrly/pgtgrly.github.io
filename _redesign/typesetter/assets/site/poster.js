@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Wood type bites into paper. The flecks come from dry areas high on the blocks.
 import words from './words.js';
-import { paper, random, sin, cos, wash, bloom, brush, line, oval, place, TAU } from './paintbox.js';
-import { scratch } from './iron.js';
+import { random, sin, cos, wash, bloom, brush, line, oval, place, TAU } from './paintbox.js';
+import { impression, scratch } from './iron.js';
 
 const name = words.name.trim().toUpperCase().split(/\s+/);
 export const initials = name
@@ -151,7 +151,9 @@ function ornamental(c, edition, word, x, y, w, h, a, b) {
   setType(c, word, x, y, w, h, '#0000', a, 5.2);
   c.restore();
 }
-function pinholes(c, seed, w, h, n) {
+function pinholes(c, seed) {
+  const { width: w, height: h } = c.canvas;
+  const n = Math.round((w * h * 8800) / (1050 * 520));
   const r = random(seed);
   // Break up the ink once in the offscreen type, without thousands of path intersections.
   const mask = c.getImageData(0, 0, w, h);
@@ -169,7 +171,7 @@ function pinholes(c, seed, w, h, n) {
 }
 export function poster(edition) {
   const [a, b] = ink[edition];
-  return paper(1050, 520, (c) => {
+  return impression(1050, 520, (c) => {
     const one = name.length === 1;
     ornamental(c, edition, name[0], 525, one ? 260 : 143, 1012, one ? 378 : 204, a, b);
     if (!one) {
@@ -184,7 +186,7 @@ export function poster(edition) {
       }
     }
     rules(c, a, b, edition, one ? 477 : 260);
-    pinholes(c, 238 + edition, 1050, 520, 8800);
+    pinholes(c, 238 + edition);
     c.globalCompositeOperation = 'source-atop';
     scratch(c, 0, 0, 1050, 520, 2050);
     c.fillStyle = wash(c, 40, 12, 870, 409, '#e6954f18', '#ba3a1400', '#011a1d0f', '#b4350a00');
@@ -193,7 +195,7 @@ export function poster(edition) {
 }
 export function news() {
   const r = random(2217);
-  return paper(736, 582, (c) => {
+  return impression(736, 582, (c) => {
     c.fillStyle = wash(c, 0, 20, 738, 15, '#cfb487', '#f0dfb2', '#faeec7', '#f3e6c1', '#f4e5bd', '#dbc092');
     c.fillRect(0, 0, 736, 582);
     c.fillStyle = bloom(c, 371, 200, 411, '#fffbea8e', '#f6ebd11b', '#9139110c');

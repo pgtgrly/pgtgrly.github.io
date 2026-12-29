@@ -54,6 +54,7 @@ function draw(s) {
   shop.finish(s);
 }
 journey({
+  topInset: 56,
   draw,
   size: shop.fit,
   // Cast one tool ahead. Delay the alternate print until the reader settles.

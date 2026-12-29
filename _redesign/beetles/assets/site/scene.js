@@ -50,6 +50,7 @@ function draw(s) {
   }
 }
 journey({
+  topInset: 56,
   size: backing.fit,
   draw,
   pixels: 2240000,

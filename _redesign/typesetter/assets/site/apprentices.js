@@ -1,7 +1,20 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A sprung arm closes the composing stick. The dog has a pressure needle and a crank of its own.
-import { paper, oval, place, shadow, brush, line, bloom, wash, PI, sin, cos, max } from './paintbox.js';
-import { rod, screw, nut, block, scratch, black, gold, nickel, red, NIGHT, SILK } from './iron.js';
+import { oval, place, shadow, brush, line, bloom, wash, PI, sin, cos, max } from './paintbox.js';
+import {
+  impression,
+  rod,
+  screw,
+  nut,
+  block,
+  scratch,
+  black,
+  gold,
+  nickel,
+  red,
+  NIGHT,
+  SILK,
+} from './iron.js';
 
 const enamel = ['#531a09', '#d75113', '#ff9b29', '#da6012', '#83300d', '#ffa23d', '#551d0d'];
 const teal = ['#061c1a', '#176560', '#3e9684', '#195c56', '#0d3a30', '#31735c', '#041916'];
@@ -80,7 +93,7 @@ function shoe(c, x, y, d) {
   });
 }
 function robot() {
-  return paper(
+  return impression(
     284,
     354,
     (c) => {
@@ -139,7 +152,7 @@ function robot() {
   );
 }
 function hound() {
-  return paper(
+  return impression(
     280,
     302,
     (c) => {
@@ -250,7 +263,7 @@ export function pair() {
 
 // A small enameled paperweight looks over the top of the completed word.
 export function paperweight() {
-  return paper(
+  return impression(
     144,
     107,
     (c) => {

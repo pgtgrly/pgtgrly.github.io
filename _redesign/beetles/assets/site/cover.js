@@ -3,7 +3,7 @@
 import words from './words.js';
 import { wash, paper, place, sin, cos, min, max, ease } from './paintbox.js';
 import { insect, pin } from './beetle.js';
-import { gold } from './chitin.js';
+import { gold, low } from './chitin.js';
 import { measureAt, sparkle, spray, sides } from './cabinet.js';
 
 const FONT = 180,
@@ -78,7 +78,7 @@ function relief(text) {
       c.translate(0, -1.25);
       edge('#fffbd09e', 1.7);
     },
-    min(1.23, 1940 / w),
+    low ? min(1, 1220 / w) : min(1.23, 1940 / w),
   );
   return { row, w, h };
 }

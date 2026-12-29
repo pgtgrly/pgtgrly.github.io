@@ -1,21 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lacquered strakes and couplings. The suspended nameplates swing at a different rate from the hull.
-import {
-  paper,
-  brush,
-  line,
-  oval,
-  wash,
-  bloom,
-  place,
-  sin,
-  cos,
-  random,
-  spray,
-  ease,
-  min,
-} from './paintbox.js';
-import { hang, tassel, light } from './silk.js';
+import { brush, line, oval, wash, bloom, place, sin, cos, random, spray, ease, min } from './paintbox.js';
+import { panel, hang, tassel, light } from './silk.js';
 import { spelling } from './words.js';
 const deep = '#411431',
   red = '#bd172e',
@@ -94,7 +80,7 @@ function hull(c) {
   }
 }
 let boat;
-export const prepareBoat = () => (boat ??= paper(969, 382, hull, 1.03));
+export const prepareBoat = () => (boat ??= panel(969, 382, hull, 1.03));
 export function deck(c, t) {
   for (const d of [-1, 1]) {
     const x = d * 350;

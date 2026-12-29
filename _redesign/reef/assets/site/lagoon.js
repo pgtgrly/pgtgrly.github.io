@@ -16,7 +16,7 @@ import {
   clip,
   TAU,
 } from './paintbox.js';
-import { tile, bubble } from './tide.js';
+import { tile, bubble, low } from './tide.js';
 
 const wrap = (x, p = 1) => ((x % p) + p) % p;
 const SKY_W = 1520,
@@ -56,7 +56,7 @@ function surface() {
       }
       c.globalAlpha = 1;
     },
-    0.72,
+    low ? 0.55 : 0.72,
   );
 }
 function ridge(seed, fill) {
@@ -171,7 +171,7 @@ export function channel() {
   const skyward = document.createElement('canvas');
   const under = skyward.getContext('2d', { alpha: false, willReadFrequently: true });
   function light(c, W, H, wide, deep) {
-    const res = min(1, Math.sqrt(198000 / (W * H)));
+    const res = min(1, Math.sqrt((low ? 118000 : 198000) / (W * H)));
     const w = 48 * Math.ceil((W * res) / 48),
       h = 48 * Math.ceil((H * res) / 48);
     if (skyward.width === w && skyward.height === h) return;

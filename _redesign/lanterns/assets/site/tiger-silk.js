@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A bright cut-paper coat. The dark stripes end in points of bare silk.
-import { paper, place, brush, line, oval, wash, bloom, random, spray, cos } from './paintbox.js';
+import { place, brush, line, oval, wash, bloom, random, spray, cos } from './paintbox.js';
+import { panel } from './silk.js';
 const fur = '#ff7620',
   milk = '#fffbbf',
   deep = '#2b1432',
@@ -114,9 +115,9 @@ function ring(c) {
 }
 export function stripes() {
   return {
-    body: paper(438, 281, trunk, 1.29),
-    head: paper(321, 303, skull, 1.53),
-    gold: paper(58, 54, wand, 1.4),
-    black: paper(58, 54, ring, 1.4),
+    body: panel(438, 281, trunk, 1.29),
+    head: panel(321, 303, skull, 1.53),
+    gold: panel(58, 54, wand, 1.4),
+    black: panel(58, 54, ring, 1.4),
   };
 }

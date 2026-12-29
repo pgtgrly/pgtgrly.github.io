@@ -4,7 +4,7 @@
 import { draw as mark } from './marks.js';
 import { list, spelling } from './words.js';
 import { place, sin, cos, min, wash, bloom, oval, clip, paper, ease, mix } from './paintbox.js';
-import { bead, glint, pulse } from './tide.js';
+import { bead, glint, pulse, low } from './tide.js';
 
 const hues = {
   pop: ['#ffc859', '#fffbb6', '#e38f87'],
@@ -59,7 +59,7 @@ function carve(c, app, t, swing) {
   c.fillRect(-260, -244, 512, 488);
   // Store only the cut edge of the active emblem. Keep the same sheet
   // while the apps change, and paint the reflection afresh above it.
-  edge ??= paper(384, 384, (ctx) => ctx.translate(192, 192), 1.25);
+  edge ??= paper(384, 384, (ctx) => ctx.translate(192, 192), low ? 1 : 1.25);
   if (pressed !== app) {
     const ctx = edge.getContext('2d');
     ctx.clearRect(-192, -192, 384, 384);

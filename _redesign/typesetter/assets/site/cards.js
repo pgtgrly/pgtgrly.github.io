@@ -1,8 +1,21 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A hand stamp with two return springs. The next calling card turns out of the stack under the die.
 import words from './words.js';
-import { paper, place, shadow, wash, bloom, line, oval, brush, sin, cos, PI, TAU, ease } from './paintbox.js';
-import { seat, rod, block, screw, nut, scratch, gold, red, nickel, black, NIGHT } from './iron.js';
+import { place, shadow, wash, bloom, line, oval, brush, sin, cos, PI, TAU, ease } from './paintbox.js';
+import {
+  impression,
+  seat,
+  rod,
+  block,
+  screw,
+  nut,
+  scratch,
+  gold,
+  red,
+  nickel,
+  black,
+  NIGHT,
+} from './iron.js';
 import { initials, sun, setType, badge, acanthus, ink as inks } from './poster.js';
 import { cycle } from './cycle.js';
 
@@ -14,7 +27,7 @@ function emblem(c, i, x, y, size, a, b) {
 function card(stock, edition) {
   const [ink, lineInk] = inks[edition];
   const lobes = [19, 10, 34][edition];
-  return paper(554, 332, (c) => {
+  return impression(554, 332, (c) => {
     c.translate(18, 16);
     shadow(c, 11, 5, 8, '#0b04036c');
     c.fillStyle = '#815832';
@@ -52,7 +65,7 @@ function card(stock, edition) {
   });
 }
 function stamp() {
-  return paper(456, 288, (c) => {
+  return impression(456, 288, (c) => {
     c.translate(228, 255);
     rod(c, -181, -18, 362, 27, black);
     block(c, -200, -43, 400, 36, 7, wash(c, 0, -42, 0, -7, ...gold), NIGHT, 3);
@@ -86,7 +99,7 @@ function stamp() {
   });
 }
 function spring() {
-  return paper(56, 164, (c) => {
+  return impression(56, 164, (c) => {
     rod(c, 19, 8, 18, 146, nickel, true);
     for (let i = 0; i < 8; i++) {
       const y = 9 + i * 18.25;
@@ -103,7 +116,7 @@ function feed(c, stock, proofs, die, age) {
   const settle = ease((age - 0.27) / 0.56) * (1 - ease((age - 0.76) / 0.47));
   if (reveal < 1)
     place(c, 4 + 21 * settle, 142 + 4 * settle, -0.099 + 0.23 * settle, 1, () => {
-      c.drawImage(proofs[die.previous], -273, -156);
+      c.drawImage(proofs[die.previous], -273, -156, 554, 332);
     });
   if (age <= 0) return;
   const swing = sin(reveal * PI);
@@ -112,7 +125,7 @@ function feed(c, stock, proofs, die, age) {
   place(c, x, y, 0.18 * swing - 0.099 * reveal, 1, () => {
     c.scale(0.72 + 0.28 * reveal, 0.03 + 0.18 * inking + 0.79 * reveal);
     if (age < 0.31) c.drawImage(stock, -255, -140, 510, 281);
-    else c.drawImage(proofs[die.current], -273, -156);
+    else c.drawImage(proofs[die.current], -273, -156, 554, 332);
   });
 }
 export function cards(stock, wheel) {
@@ -137,14 +150,14 @@ export function cards(stock, wheel) {
     }
     for (let i = 0; i < 3; i++) {
       place(c, sin(i * 1.76) * 35, 129 + i * 4, 0.113 * cos(i * 4.4), 1, () =>
-        c.drawImage(proofs[i], -273, -156),
+        c.drawImage(proofs[i], -273, -156, 554, 332),
       );
     }
     feed(c, stock, proofs, die, age);
     place(c, 0, -61 + 80 * press, -0.02 * sin(t * 1.17), 1, () => {
       c.save();
       shadow(c, 15, 4, 12);
-      c.drawImage(handle, -228, -255);
+      c.drawImage(handle, -228, -255, 456, 288);
       c.restore();
     });
   }

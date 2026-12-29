@@ -171,6 +171,8 @@ html:not(.lit, .developing) .live {
   left: max(3.8vw, 1.15rem);
 }
 .top a {
+  min-width: 44px;
+  justify-content: center;
   font-size: 1rem;
   text-shadow: var(--exits-halo);
   font-weight: 650;
@@ -276,15 +278,13 @@ html:not(.lit, .developing) .live {
 .slip p + p:not(.aside) {
   margin-top: 0.33em;
 }
-.slip a,
-.binding button {
+.slip a {
   color: var(--link);
   font-weight: 720;
   text-decoration: underline;
   text-underline-offset: 0.23em;
 }
-.slip a:hover,
-.binding button:hover {
+.slip a:hover {
   color: #9c360e;
 }
 .binding,
@@ -297,10 +297,45 @@ html:not(.lit, .developing) .live {
 .binding {
   margin-top: 0.4rem;
 }
+/* A small block of Prussian blue like the corners of the print. */
 .binding button {
-  border: 0;
-  padding: 0;
-  background: none;
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid #0c3353;
+  color: #fff7d9;
+  font-weight: 720;
+  padding: 0.37rem 0.9rem;
+  border-radius: 0.13rem;
+  background: linear-gradient(140deg, #14638a, #103261);
+  box-shadow:
+    inset 0 0 0 2px #0d3364,
+    inset 0 0 0 3px #bfdece,
+    0 2px 1px #051e338c;
+  touch-action: manipulation;
+}
+.binding button:is(:hover, :focus-visible) {
+  background: #104e73;
+}
+.binding button:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px #092b4c;
+}
+footer .contacts a {
+  justify-content: center;
+  min-width: 44px;
+}
+/* A narrow slip also occurs beside the print on a landscape phone.
+   Keep the five names in two groups and the four exits in pairs. */
+footer .slip {
+  container: links / inline-size;
+}
+@container links (max-width: 23rem) {
+  footer ul.contacts {
+    max-width: 15.6rem;
+  }
+  footer p.contacts {
+    max-width: 16.25rem;
+  }
 }
 .apps,
 .notes,
@@ -366,8 +401,37 @@ html:not(.lit, .developing) .live {
   font-size: max(0.93rem, 0.89em);
   margin-top: 0.22rem;
 }
-.notes a:hover {
+/* Distinguish the linked title from its date, even without colour.
+   A city generally stays together, but very long names can wrap. */
+.notes a > span {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.13em;
+  text-decoration-color: color-mix(in srgb, currentColor 74%, transparent);
+}
+.notes a:is(:hover, :focus-visible) > span {
+  text-decoration-thickness: 0.1em;
+  text-decoration-color: currentColor;
+}
+.notes small span {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+.proofs {
+  display: flex;
+  gap: 0.1rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.proofs h2 {
+  margin: 0;
+}
+.proofs > a {
+  white-space: nowrap;
 }
 :is(.lit, .developing) .stop {
   min-height: 100svh;
@@ -753,4 +817,83 @@ html:not(.lit, .developing) .live {
     height: auto;
     min-height: 0;
   }
+}
+
+/* Keep the specimen at full scale. Reclaim the margins between the
+   sheet, the heading and the lines under it. */
+@media (max-width: 37rem) and (orientation: portrait) {
+  :is(.lit, .developing) .stop[data-stop='writing'] {
+    gap: 0.37rem;
+    padding-block: 1.1rem 1.5rem;
+  }
+  :is(.lit, .developing) [data-stop='writing'] > [data-view] {
+    height: min(37svh, 79vw);
+  }
+  [data-stop='writing'] .slip {
+    padding-block: 1.22rem 1.1rem;
+  }
+  .proofs + .notes {
+    padding-top: 0.14rem;
+    margin-top: 0.35rem;
+  }
+  .proofs + .notes a {
+    padding-block: 0.29rem;
+  }
+  .notes small {
+    text-wrap: pretty;
+  }
+  [data-stop='talks'] .notes {
+    padding-top: 0.32rem;
+  }
+  [data-stop='talks'] .notes a {
+    padding-block: 0.53rem;
+  }
+  .binding {
+    column-gap: 0.72rem;
+  }
+  footer .contacts {
+    margin-inline: auto;
+    justify-content: center;
+    align-items: center;
+    width: min(100%, 16rem);
+  }
+  footer h2,
+  footer .aside {
+    text-align: center;
+  }
+  footer .aside {
+    --aside-side: auto;
+  }
+  footer p.contacts {
+    column-gap: 0.76rem;
+    width: min(100%, 16.6rem);
+  }
+}
+@media (max-width: 37rem) and (min-height: 50.4rem) {
+  :is(.lit, .developing) .stop[data-stop='studio'] {
+    padding-block: 3.32rem 1.78rem;
+    gap: 0.52rem;
+  }
+}
+@media (max-width: 22.5rem) {
+  .binding button {
+    padding-inline: 0.6rem;
+  }
+}
+
+/* The small engraving belongs to the printed page. It leaves as
+   soon as the larger illustration takes its place. */
+.app svg.impression {
+  display: none;
+}
+html:not(.lit, .developing) .app p {
+  display: flow-root;
+}
+html:not(.lit, .developing) .app svg.impression {
+  display: block;
+  float: right;
+  width: min(29%, 6rem);
+  height: auto;
+  margin: 0 0 0.22em 0.6em;
+  pointer-events: none;
 }

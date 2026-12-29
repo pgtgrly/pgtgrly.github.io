@@ -94,6 +94,7 @@ function tap(s, x, y, i) {
   document.dispatchEvent(new CustomEvent('noise', { detail: names[i] }));
 }
 journey({
+  topInset: 56,
   draw,
   tap,
   pixels: 2030000,

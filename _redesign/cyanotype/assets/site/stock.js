@@ -2,7 +2,11 @@
 // A brushed coat of ferric salts on rough cotton paper. The grain is fixed to the fibres.
 import { paper, random, sin, PI, TAU, cos, oval, min, max } from './paintbox.js';
 
-const SIZE = 576;
+// The compact sheet carries fewer individual fibres, but keeps the
+// swells in the pigment and the width of the deckle at the same scale.
+export const compact = document.documentElement.hasAttribute('data-low-power');
+const SIZE = compact ? 384 : 576,
+  pitchScale = 576 / SIZE;
 // Interpolate a whole row of salt crystals at a time. Within each short
 // horizontal run the slope is constant, even on the finest pitch.
 function cloud(random) {
@@ -10,7 +14,7 @@ function cloud(random) {
   for (let pitch = SIZE >> 2; pitch >= 2; pitch >>= 1) {
     const n = Math.ceil(SIZE / pitch) + 1;
     const values = new Float32Array(n * n);
-    const strength = Math.sqrt(pitch) * 1.7;
+    const strength = Math.sqrt(pitch * pitchScale) * 1.7;
     for (let i = 0; i < values.length; i++) values[i] = (random() - 0.5) * strength;
     for (let y = 0; y < SIZE; y++) {
       const row = Math.floor(y / pitch),
@@ -46,21 +50,21 @@ function salts(seed) {
     for (let i = 0; i < SIZE; i++) {
       u2[i] = (i / SIZE - 0.51) ** 2;
       colEdge[i] = min(i, SIZE - 1 - i);
-      sx[i] = sin(i * 0.003);
-      cx[i] = cos(i * 0.003);
+      sx[i] = sin(i * pitchScale * 0.003);
+      cx[i] = cos(i * pitchScale * 0.003);
     }
     for (let j = 0, q = 0; j < SIZE; j++) {
       const brush = (r() - 0.5) * 2;
       const v2 = (j / SIZE - 0.46) ** 2,
         edgeY = colEdge[j];
-      const sy = sin(j * 0.037) * 1.3,
-        cy = cos(j * 0.037) * 1.3;
+      const sy = sin(j * pitchScale * 0.037) * 1.3,
+        cy = cos(j * pitchScale * 0.037) * 1.3;
       for (let i = 0; i < SIZE; i++, q++) {
         const edge = min(edgeY, colEdge[i]);
         const grain = (r() + r() - 1) * 13;
         const brushLine = sy * cx[i] + cy * sx[i] + brush;
         const pigment = (u2[i] + v2) * 47 + field[q] + brushLine + grain;
-        const contact = max(0, 1 - edge / 23) * (0.5 + r() * 0.6);
+        const contact = max(0, 1 - (edge * pitchScale) / 23) * (0.5 + r() * 0.6);
         const t = max(0, 1 - contact * contact * 0.62);
         const at = q * 4;
         a[at] = 211 + (pigment * 0.37 + grain * 0.23 - 207) * t;
@@ -73,7 +77,7 @@ function salts(seed) {
     // Group loose fibres by tone and thickness rather than drawing each stroke separately.
     for (let pass = 0; pass < 8; pass++) {
       c.beginPath();
-      for (let i = 0; i < 2110; i++) {
+      for (let i = 0; i < (compact ? 944 : 2110); i++) {
         const x = r() * SIZE,
           y = r() * SIZE;
         c.moveTo(x, y);
@@ -126,7 +130,7 @@ export function stock() {
   let speck;
   function fit(s) {
     const { W, H } = s;
-    const density = min(s.sharp, 1.2, Math.sqrt(1320000 / (W * H)));
+    const density = min(s.sharp, 1.2, Math.sqrt((compact ? 540000 : 1320000) / (W * H)));
     const width = Math.ceil(W * density),
       height = Math.ceil(H * density);
     if (frame.width !== width) frame.width = width;

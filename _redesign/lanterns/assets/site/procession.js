@@ -1,23 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Overlapping silk sections carried on flexible rods. A travelling wave reaches the head last.
-import {
-  paper,
-  oval,
-  line,
-  brush,
-  bloom,
-  wash,
-  atan2,
-  hypot,
-  sin,
-  cos,
-  place,
-  min,
-  max,
-  ease,
-} from './paintbox.js';
+import { oval, line, brush, bloom, wash, atan2, hypot, sin, cos, place, min, max, ease } from './paintbox.js';
 import { head } from './dragon-face.js';
-import { light } from './silk.js';
+import { panel, light } from './silk.js';
 const shade = '#78133a',
   gold = '#ffcf49',
   warm = '#fff8a1';
@@ -90,9 +75,9 @@ function arm(c) {
   oval(c, 94, 77, 23, 22, bloom(c, 89, 74, 30, '#ffeda2', '#ff8123', '#ed2830'), 0, shade, 2);
   line(c, 'M89 83Q76 79 87 68Q100 63 104 78', shade, 2.4);
 }
-const rib = paper(112, 180, body, 1.42);
-const streamers = paper(254, 224, tail, 1.25);
-const paw = paper(242, 194, arm, 1.33);
+const rib = panel(112, 180, body, 1.42);
+const streamers = panel(254, 224, tail, 1.25);
+const paw = panel(242, 194, arm, 1.33);
 const wide = [
   [-449, -21],
   [-347, -143, -287, 133, -153, 82],

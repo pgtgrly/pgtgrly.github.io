@@ -1,11 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A brass stick clamps a line of movable type beneath the block. A sliding tray changes the relief.
 import { spelling } from './words.js';
-import { paper, random, clip, ease, mix, sin, PI, max, min } from './paintbox.js';
+import { random, clip, ease, mix, sin, PI, max, min } from './paintbox.js';
 import { pair, paperweight } from './apprentices.js';
 import { blockFace } from './casting.js';
 import { mechanisms } from './escapements.js';
 import {
+  impression,
   screw,
   nut,
   seat,
@@ -22,7 +23,7 @@ import {
 } from './iron.js';
 
 function frame() {
-  return paper(
+  return impression(
     800,
     568,
     (c) => {
