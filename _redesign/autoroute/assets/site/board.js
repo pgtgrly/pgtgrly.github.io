@@ -21,7 +21,8 @@ export const STOPS = {
     { x: 0, z: 301, w: 64, h: 137, tilt: 14, yaw: 0, blur: 2 },
     { x: 0, z: 450, w: 62.5, h: 126, tilt: 19, yaw: 0 },
     { x: 0, z: 600, w: 62.5, h: 128, tilt: 17, yaw: 0 },
-    { x: 0, z: 750, w: 62.5, h: 126, tilt: 21, yaw: 0 },
+    // Split the spare space between the top row and the last socket on shorter screens.
+    { x: -2, z: 758, w: 62.5, h: 126, tilt: 21, yaw: 0 },
   ],
 };
 /* the words: left, top, height above the board, width, size of the letters. Real text, laid on the board by the browser. */

@@ -133,6 +133,15 @@ export function size() {
   const projected = Math.min(w / shop.w, h / shop.h) * (L === 'wide' ? 0.091 : 0.101);
   root.style.setProperty('--hit', Math.ceil(49 / projected) + 'px');
   root.style.setProperty('--copy', Math.ceil(14.1 / projected) + 'px');
+  if (L === 'tall') {
+    // Measure the last panel with its own frame and tilt. Using the shop
+    // zoom here crowds the sockets on short phones and shrinks the far row
+    // on tall ones.
+    const last = STOPS.tall[STOPS.tall.length - 1];
+    const height = last.h * Math.cos((last.tilt * Math.PI) / 180);
+    const scale = Math.min(w / last.w, h / height) / K;
+    root.style.setProperty('--link-hit', Math.ceil(55 / scale) + 'px');
+  }
   root.style.setProperty('--span', span() + 'px');
   if (L !== layout) {
     const first = !layout;

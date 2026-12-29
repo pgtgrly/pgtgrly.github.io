@@ -345,8 +345,23 @@ html.js {
   line-height: 1.1;
   text-align: center;
 }
+/* Centre the larger targets on the sockets without moving the printed names. */
+.js.tall [data-at='links'] .outs {
+  display: flex;
+  gap: 0.68em;
+  margin-top: 0.32em;
+}
 .tall [data-port] {
+  display: flex;
+  align-items: center;
+  height: 1.7em;
   text-align: left;
+}
+.tall [data-port] a {
+  box-sizing: border-box;
+  min-width: var(--hit);
+  min-height: var(--link-hit);
+  align-content: center;
 }
 .js [data-port] a {
   display: inline-block;
@@ -730,7 +745,7 @@ html:not(.js) .ports li {
   box-sizing: border-box;
   display: inline-block;
   align-content: center;
-  min-height: max(2.7em, var(--hit));
+  min-height: max(2.7em, var(--link-hit, var(--hit)));
 }
 .js .after:not(:empty) {
   position: absolute;
