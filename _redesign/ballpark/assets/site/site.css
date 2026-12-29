@@ -1,0 +1,416 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+@import url('/assets/site/folio.css');
+
+/* Cream jersey, chain stitch, scarlet ink. */
+:root {
+  --body: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --head: 'Graduate', Georgia, serif;
+  --head-w: 400;
+  --bg: #fff8e6;
+  --ink: #0a2545;
+  --link: #972035;
+  --tint: #faeace;
+  --pigment: #fdf8df;
+  --ground: #921937;
+  --stamp: 0.29em;
+  --line: #a89a87;
+  --focus: #ea402d;
+  --code-bg: #071d32;
+  --code-ink: #fbf5dd;
+}
+.front {
+  isolation: isolate;
+  background: #081b37;
+  color: #fff6df;
+  font: 400 clamp(1.14rem, 1.42vw, 1.52rem)/1.42 var(--body);
+  --exits-size: 1.07rem;
+  --exits-weight: 700;
+  --exits-gap: clamp(1.2rem, 3.4vw, 3rem);
+  --exits-side: 5vw;
+  --exits-ink: #fff8e6;
+  --app-size: 46px;
+  --aside-gap: 0;
+  --aside-mark: currentColor;
+  --aside-face: var(--head);
+  --aside-size: 1rem;
+  --aside-w: 100%;
+  --menu-top: clamp(0.28rem, 1svh, 1rem);
+  --menu-foot: 0.35rem;
+}
+.front::before {
+  content: '';
+  position: fixed;
+  pointer-events: none;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(ellipse at 50% 39%, #215079, #081b37 73%), #081b37;
+}
+.front .world {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+}
+.lit .front .world {
+  visibility: visible;
+}
+.front a {
+  color: var(--link);
+  text-decoration: underline 0.06em;
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: auto;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+}
+.front :is(a, button):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.front a:hover {
+  text-decoration-thickness: 0.115em;
+}
+.front :where(h1, h2, h3, p, ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.front li,
+.front p {
+  text-wrap: pretty;
+}
+.front .live,
+.drawing {
+  display: none;
+}
+:is(.lit, .developing) .front :is(.live, .drawing) {
+  display: block;
+}
+.front .opening {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(9rem, 1fr) auto;
+  --aside-ink: #ffd98b;
+  --aside-side: auto;
+  --letter: 0.127;
+  --printed: #fff6df;
+  --measure: 0.825;
+  --cover: url('/assets/site/stitch.svg');
+}
+.opening .menu {
+  background: linear-gradient(#061733 28%, #071933f7 70%, #071932cf);
+  border-block-start: 5px solid #e6333d;
+  border-block-end: 1px solid #f4ae5c;
+  box-shadow: 0 3px #071932;
+}
+.opening .menu :is(a, button) {
+  letter-spacing: 0.025em;
+  text-decoration: none;
+}
+.opening .menu :is(a, button):is(:focus-visible, :hover) {
+  color: #ffdf88;
+  text-decoration: underline;
+}
+.opening h1 {
+  display: grid;
+  place-items: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  text-align: center;
+  font: 400 clamp(2.3rem, min(16vw, 13svh), 11rem)/1.1 var(--head);
+}
+.lit .opening h1 {
+  color: transparent;
+}
+:is(.lit, .developing) .opening h1 span {
+  position: absolute;
+  clip-path: inset(50%);
+  max-width: 100%;
+}
+.introduction {
+  padding: 1.7rem 5vw max(1.2rem, 3.4svh);
+  background: linear-gradient(transparent, #04152de8 1.58rem, #061833 96%);
+  text-align: center;
+}
+.introduction p:first-child {
+  max-width: 62ch;
+  margin: auto;
+  font-size: clamp(1.22rem, 1.67vw, 1.9rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.introduction .aside {
+  --aside-gap: 0.42rem;
+}
+.chapter {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  padding: max(2rem, 5svh) max(4vw, (100vw - 113rem)/2);
+  grid-template-columns: minmax(0, 41rem);
+  gap: 3vw;
+}
+:is(.lit, .developing) .chapter {
+  min-height: 100svh;
+  grid-template-columns: minmax(0, 1.24fr) minmax(20rem, 1fr);
+}
+:is(.lit, .developing) :is(.club, .last) {
+  grid-template-columns: minmax(20rem, 1fr) minmax(0, 1.24fr);
+}
+:is(.club, .last) .drawing {
+  order: 2;
+}
+.drawing {
+  height: min(83svh, 63vw);
+}
+.caption {
+  position: relative;
+  --aside-size: clamp(0.89rem, 1.06vw, 1.06rem);
+  --aside-ink: #842139;
+  --aside-mark: #a5222d;
+  --app-ink: #132e4f;
+  color: #0c2442;
+  background: repeating-linear-gradient(90deg, #2348890b 0 1px, transparent 1px 1.55rem), #fff6dc;
+  padding: clamp(1.1rem, 2.5vw, 3rem) clamp(1.18rem, 3.4vw, 4.25rem) clamp(1.5rem, 2.75vw, 3.1rem);
+  border-block: 7px solid #a91f35;
+  box-shadow:
+    0 0 0 1px #061932,
+    0 0 0.24rem #06193242,
+    0 0.41rem #061932,
+    0 1rem 2.48rem #0513235f;
+}
+.caption::before,
+.caption::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+}
+.caption::before {
+  border-block: 3px solid #0c2442;
+}
+.caption::after {
+  border-inline: 1px dashed #b84945;
+}
+.caption h2 {
+  font: 400 clamp(2.35rem, 4.25vw, 5rem)/0.99 var(--head);
+  color: #102846;
+  text-wrap: balance;
+  text-transform: uppercase;
+  margin: 0.32em 0 0.4em;
+}
+.club h2 {
+  font-size: clamp(1.32rem, 2.52vw, 3.25rem);
+  line-height: 1.17;
+}
+.caption :is(p + p, .actions) {
+  margin-top: 0.44em;
+}
+.caption .catalogue {
+  border-block: 1.5px solid currentColor;
+  margin-block: 0.79em 0.4em;
+}
+.catalogue li + li {
+  border-top: 1px solid #71473455;
+}
+.catalogue li a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-decoration: none;
+  padding: 0.52em 0;
+  line-height: 1.23;
+}
+.catalogue li a b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
+}
+.catalogue li a span {
+  color: #173c5e;
+  font: 400 max(0.93em, 1rem)/1.3 var(--body);
+  margin-top: 0.15em;
+}
+.catalogue li a:hover b {
+  text-decoration-thickness: 2px;
+}
+.caption .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.3em;
+}
+.caption .more {
+  border-top: 1px dashed #854b4b;
+  padding-top: 0.75em;
+  margin-top: 0.75em;
+}
+.caption .apps {
+  margin-top: 0.5rem;
+  padding: 0.92em 0 0.25rem;
+  border-top: 2px solid #092241;
+  --app-ink: #092241;
+}
+.front .app h3 {
+  display: flex;
+  align-items: center;
+  font: 400 1.16em/1.15 var(--head);
+  color: #102846;
+  margin-bottom: 0.37em;
+}
+.front .caption .app .imprint {
+  display: inline-block;
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  margin-inline-end: 0.52em;
+  color: #fff9e8;
+  background: #9d2034;
+  fill: currentColor;
+  padding: 0.3em;
+  border-radius: 50%;
+  border: 1px solid #fff9e8;
+  box-shadow: 0 0 0 1px #9d2034;
+}
+.caption .apps .apps-nav {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0;
+  margin: 0.18rem auto 0;
+}
+.caption .apps .apps-nav button {
+  color: #0a2344;
+  min-width: 44px;
+  min-height: 44px;
+}
+.caption .apps .apps-nav .dot[aria-current] {
+  color: #a11831;
+}
+.caption .apps .app > a {
+  font-size: max(0.95em, 1rem);
+}
+.inner .banner {
+  display: block;
+  width: 100%;
+  height: clamp(9.5rem, 25vw, 18rem);
+}
+.inner {
+  font-size: 1.235rem;
+}
+.inner :is(h1, h2, h3) {
+  line-height: 1.19;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  .front {
+    font-size: 1.13rem;
+    --exits-size: 1.05rem;
+  }
+  .front .chapter {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    justify-content: center;
+    padding: 3.55rem max(4.6vw, 15px) 1.5rem;
+  }
+  .front .drawing {
+    height: clamp(11.5rem, min(80vw, 31.25svh), 32rem);
+    width: 100%;
+    order: 0;
+  }
+  .caption {
+    width: min(100%, 37rem);
+    padding: 1rem clamp(1.24rem, 5.2vw, 2.1rem) 1.46rem;
+  }
+  .caption h2 {
+    font-size: clamp(2rem, 9.8vw, 3.6rem);
+  }
+  .club h2 {
+    font-size: clamp(1.28rem, 5.1vw, 2.14rem);
+  }
+  .opening + main .caption > .aside {
+    --aside-gap: 0;
+  }
+  .caption .index-heading + .catalogue {
+    margin-top: 0.2rem;
+  }
+  .front .caption .catalogue li a {
+    padding-block: 0.33em;
+    min-height: 44px;
+  }
+  .caption .actions {
+    gap: 0;
+    justify-content: space-evenly;
+  }
+  .last .caption ul.actions {
+    max-width: 23rem;
+  }
+  .last .caption ul.actions li {
+    text-align: center;
+    flex: 0 0 33.333%;
+  }
+  .last .caption .more a {
+    text-align: center;
+    flex: 0 0 50%;
+  }
+  .front .caption .apps .apps-nav {
+    margin-inline: -0.67rem;
+  }
+  .front .one-by-one .apps-nav:has(.dot:nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(5, 44px);
+  }
+  .front .one-by-one .apps-nav:has(.dot:nth-child(6)) button[data-step] {
+    grid-row: 1 / 3;
+  }
+  .front .one-by-one .apps-nav:has(.dot:nth-child(6)) button:last-child {
+    grid-column: 5;
+  }
+  .introduction {
+    padding: 1.43rem 1.3rem max(1rem, 4.8svh);
+  }
+  .introduction p:first-child {
+    max-width: 32ch;
+  }
+  .opening .aside {
+    --aside-size: 0.9rem;
+  }
+}
+@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+  .front .menu {
+    --exits-size: 1rem;
+    padding-block: 0.08rem;
+  }
+  .front .chapter {
+    min-height: 100svh;
+  }
+  .front .opening {
+    grid-template-rows: auto minmax(7rem, 1fr) auto;
+  }
+  .introduction {
+    padding: 0.95rem 2vw 0.34rem;
+  }
+  .introduction p:first-child {
+    font-size: 1.08rem;
+    line-height: 1.12;
+  }
+  .opening .aside {
+    --aside-size: 0.9rem;
+    --aside-gap: 0;
+  }
+}
+@media (forced-colors: active) {
+  .caption {
+    border: 2px solid CanvasText;
+  }
+  .front .app .imprint {
+    forced-color-adjust: none;
+  }
+}
