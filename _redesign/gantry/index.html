@@ -1,0 +1,83 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#cargo">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop landing" data-stop="quay">
+  <div class="menu">
+    <nav aria-label="Site">{% include site-links.html %}</nav>
+    {% include exits.html %}
+  </div>
+  <div class="print">{% include inner-top.html %}</div>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="berth">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to work the crane.</button></p>
+  </div>
+</header>
+<main id="cargo">
+  <section class="stop" data-stop="studio" aria-labelledby="h-studio">
+    <div class="view" data-view></div>
+    <div class="bill">
+      <p class="aside live"><button type="button" data-tap>Tap to lift the cargo.</button></p>
+      <h2 id="h-studio">{{ t.studio.name }}</h2>
+      {% if game %}{% include apps-start.html %}
+      {% for game in apps %}{% include app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{% include box.html %}{{ game_line }}</p>
+        <a class="ticket" href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include apps-end.html %}{% endif %}
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+      <p>{{ cast_line }}</p>
+      <a class="stencil" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+    </div>
+  </section>
+  <section class="stop left" data-stop="talks" aria-labelledby="h-talks">
+    <div class="view" data-view></div>
+    <div class="bill">
+      <p class="aside live"><button type="button" data-tap>Tap to sound the tug’s horn.</button></p>
+      <h2 id="h-talks">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="manifest">
+        {% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop" data-stop="writing" aria-labelledby="h-writing">
+    <div class="view" data-view></div>
+    <div class="bill">
+      <p class="aside live"><button type="button" data-tap>Tap to move the mail train.</button></p>
+      <div class="line"><h2 id="h-writing">Writing</h2><a class="ticket" href="/blog/">{{ t.say.posts }}</a></div>
+      <ol class="manifest">
+        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="stop left" data-stop="beacon">
+  <div class="view" data-view></div>
+  <div class="bill">
+    <h2>Find me</h2>
+    <ul class="contacts">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="contacts">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %} <a href="#top">Back to the quay</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap to turn the light.</button></p>
+  </div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>
