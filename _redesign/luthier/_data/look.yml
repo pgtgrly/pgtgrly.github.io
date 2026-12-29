@@ -1,0 +1,11 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+title: "The luthier"
+says: "Pluck six strings, plane a curl of maple and set a little brass metronome going."
+theme_color: "#f7e8bd"
+first_ink: "#331d14"
+name_first: true
+og_alt: "An inlaid guitar catches window light across its ebony bridge and rippled maple soundboard."
+pair: 134
+type: ["oranienbaum-400.woff2", "martel-400.woff2", "martel-700.woff2"]
+apps: "unroll"
+music: "alone"
