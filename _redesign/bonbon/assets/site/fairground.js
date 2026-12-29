@@ -33,6 +33,7 @@ import {
   glint,
   drop,
   boiled,
+  layer,
   print,
   blossom,
   spiral,
@@ -175,11 +176,24 @@ export function turntable(d) {
     deep: 0,
     x: 0,
   }));
+  // All twelve lamps share the same soft pool of light.
+  const glow = layer(166, 166, (c) => drop(c, 83, 83, 82, bloom(c, 83, 83, 82, '#fff4baaf', '#fff4ba00')), d);
+  let last = -1,
+    previous = 0,
+    progress = 0,
+    from = 0,
+    show = 0;
   return (c, t, age, lit, still, number) => {
     const gain = age < 0 ? 0 : still ? 1 : ease(age / 1.63);
-    const old = number ? number - 1 : 0;
-    const phase = t * 0.214 + (TAU * (old + gain)) / count;
-    const show = age < 0 ? 0 : still ? Number(lit) : lit ? ease(age / 0.51) : 1 - ease(age / 0.628);
+    if (last !== number) {
+      previous = last < 0 ? max(0, number - 1) : progress;
+      from = last < 0 && number && !lit ? 1 : show;
+      last = number;
+    }
+    progress = previous + gain;
+    const phase = t * 0.214 + (TAU * progress) / count;
+    const intensity = still ? 1 : ease(age / (lit ? 0.51 : 0.628));
+    show = from + (Number(lit) - from) * intensity;
     const pace = still ? 0 : sin(PI * gain);
     counter(c, 0, 280);
     const gilt = gold(c, 0, -99, 9, 81);
@@ -217,7 +231,9 @@ export function turntable(d) {
       drop(c, x, y, r * 0.72, f > 0.7 ? milk : i % 2 ? mint : pink);
       if (show > 0.05) {
         const light = 46 + 34 * f;
-        drop(c, x, y, light, bloom(c, x, y, light, '#fff4baaf', '#fff4ba00'));
+        c.globalAlpha = show;
+        c.drawImage(glow, x - light, y - light, 2 * light, 2 * light);
+        c.globalAlpha = 1;
         glint(c, x, y, 21 * f, milk);
       }
     }

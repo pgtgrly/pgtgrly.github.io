@@ -91,6 +91,11 @@ export const plan = {
       for (let j = 0; j < 4; j++)
         b.tap(t + 0.158 + j * 0.126, { what: 'stone', gain: 0.071, size: 0.81 + j * 0.14 });
     },
+    serve(b, t) {
+      b.tap(t, { what: 'metal', size: 1.71, gain: 0.054 });
+      for (let j = 0; j < 6; j++)
+        b.tap(t + 0.597 + j * 0.124, { what: 'glass', size: 0.71 + j * 0.083, gain: 0.048 });
+    },
     glow(b, t) {
       [311.13, 392, 466.16, 622.25].forEach((hz, i) => clasp(b, t + i * 0.057, hz, 0.073));
     },

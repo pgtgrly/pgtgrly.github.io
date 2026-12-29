@@ -158,6 +158,24 @@ function chains(c, front) {
     }
   }
 }
+function saucer(c) {
+  oval(c, 0, 34, 153, 23, '#25343155');
+  oval(c, 0, 4, 143, 39, gold(c, -145, 0, 131, -13), 0, plum, 6);
+  oval(c, 0, 1, 133, 32, silk(c, -95, 9, 151, 17), 0, plum, 4);
+  oval(c, 0, 1, 117, 26, '#853748');
+}
+function arch(c) {
+  brush(c, 'M-143 3Q-78 72 136 14Q123 53 0 52Q-118 53-143 3Z', satin(c, -129, 18, 138, 45), plum, 5);
+  line(c, 'M-142 5Q-27 65 139 10', vanilla, 6);
+  for (let i = -4; i <= 4; i++) drop(c, i * 23, 40 - i * i * 0.79, 2.7, vanilla);
+}
+function valve(c) {
+  gasket(c, 0, 51);
+  brush(c, 'M-38 9L-19 27H19L38 9Z', gold(c, -35, 22, 28, 16), plum, 4);
+  oval(c, 0, 25, 21, 7, plum);
+}
+const spacing = 0.124;
+const outlet = 0.19;
 export function balance(d) {
   const base = print(972, 875, d, pedestal);
   const beamPlate = print(737, 228, d, beam);
@@ -168,6 +186,17 @@ export function balance(d) {
   const cube = print(82, 86, d, sugar);
   const back = print(359, 518, d, (c) => chains(c, false));
   const front = print(359, 518, d, (c) => chains(c, true));
+  const arm = print(432, 380, d, (c) => {
+    c.translate(142, 165);
+    rod(c, 'M0-70L-120-310L-301-337', 17, gold(c, -301, -330, -59, -189));
+  });
+  const zero = print(34, 34, d, (c) => pearl(c, 0, 0, 12, mint));
+  const pin = (shade) => print(47, 48, d, (c) => boiled(c, 0, 0, 19, shade));
+  const ruby = pin(pink),
+    aqua = pin(mint);
+  const saucerBack = print(323, 129, d, saucer);
+  const saucerLip = print(312, 126, d, arch);
+  const gate = print(121, 76, d, valve);
   const pieces = [
     [-75, 22, -0.35],
     [64, 26, 0.18],
@@ -176,21 +205,89 @@ export function balance(d) {
     [34, -15, 0.17],
     [1, -67, 0.36],
   ];
-  return function weigh(c, t, age, on, still) {
+  // On a second tap the valve in the underside of the pan opens.
+  // Each cube passes behind its rim before dropping into the saucer.
+  function deliver(c, age, on, still, n, x, y) {
+    const cx = -337,
+      cy = 389;
+    saucerBack(c, cx, cy);
+    if (n && (!on || (!still && n > 2 && age < 0.32))) {
+      const remaining = on ? 1 - ease(age / 0.32) : 1;
+      for (let i = 0; i < pieces.length; i++) {
+        const step = on || still ? 3 : age - outlet - i * spacing;
+        if (step < 0) continue;
+        const u = min(1, step / 0.432);
+        const rest = max(0, step - 0.432);
+        const arc = sin(PI * u);
+        const bounce = rest < 0.19 ? sin((PI * rest) / 0.19) * 12 : 0;
+        const left = cx + (i - 2.5) * 39;
+        const top = cy - 13 + (i % 2) * 9;
+        const tilt = pieces[i][2] + (u - 1) * 2.8;
+        const k = (0.56 + 0.09 * arc) * remaining;
+        place(c, mix(x, left, u) + arc * 12 * sin(i), mix(y, top, u * u) - bounce, tilt, k, () => cube(c));
+      }
+    }
+    saucerLip(c, cx, cy);
+  }
+  // A second request while a cube is in flight lets the last part of
+  // the drop finish briskly. A further tap can cancel the release.
+  const end = 1.67;
+  let last = 0,
+    phase = end,
+    initial = 0,
+    delay = 0,
+    on = false,
+    served = false;
+  return function weigh(c, t, elapsed, requested, still, n) {
+    if (n !== last) {
+      if (!last || phase >= end || still) {
+        on = requested;
+        served = n > 2;
+        phase = 0;
+      }
+      initial = phase;
+      delay = on === requested ? 0 : min(0.226, end - phase);
+      last = n;
+    }
+    if (n) {
+      if (elapsed < delay) phase = mix(initial, end, elapsed / delay);
+      else {
+        if (on !== requested) {
+          served = !on;
+          on = requested;
+          initial = 0;
+        }
+        phase = still ? end : initial + elapsed - delay;
+      }
+    }
+    const age = n ? phase : -1;
     const rise = age < 0 ? 0 : still ? 1 : ease((age - 0.27) / 0.96);
     const load = age < 0 ? 0 : on ? rise : 1 - rise;
     const spring =
-      still || age < 0 ? 0 : sin((age - 0.7) * 14) * Math.exp(-max(0, age - 0.72) * 3.2) * 0.09 * rise;
+      still || age < 0 || age > 2.1
+        ? 0
+        : sin((age - 0.7) * 14) * Math.exp(-max(0, age - 0.72) * 3.2) * 0.09 * rise;
     const a = 0.191 - load * 0.349 + spring + 0.019 * sin(t * 1.4);
     const y = -91,
       h = 238;
     const rocking = 0.021 * sin(t * 2.7) + spring * 0.65;
     base(c);
+    const emptying = !still && !on && n > 0;
+    const gateAngle = emptying ? ease(age / 0.19) * (1 - ease((age - 1.01) / 0.27)) : 0;
+    deliver(
+      c,
+      age,
+      on,
+      still,
+      served ? 3 : n ? 1 : 0,
+      -313 * cos(a) + 7 * sin(a) + 364 * sin(rocking),
+      y - 313 * sin(a) - 7 * cos(a) + h + 132,
+    );
     // The tap opens the sugar funnel. A little linkage carries its weight.
     const angle = -0.196 - 0.173 * load;
     const startX = -345,
       startY = -374;
-    rod(c, 'M0-70L-120-310L-301-337', 17, gold(c, -301, -330, -59, -189));
+    arm(c, -142, -165);
     place(c, startX, startY, angle, 0.88, () => hopper(c));
     place(c, 0, y, a, 1, () => beamPlate(c));
     for (let sign = -1; sign <= 1; sign += 2) {
@@ -203,34 +300,47 @@ export function balance(d) {
         plate(c);
         if (sign === 1) flask(c);
         if (sign === -1) {
-          for (let i = 0; i < pieces.length; i++) {
-            const [X, Y, theta] = pieces[i];
-            const d = age - 0.156 * i;
-            if (age < 0 || (!on && still)) continue;
-            const u = still ? 1 : on ? min(1, max(0, d * 1.39)) : 1 - ease(d * 1.39);
-            if (!u) continue;
-            const dx = startX + 86 * sin(-angle) - x;
-            const dy = startY + 86 * cos(angle) - top - h;
-            const reach = sin(PI * u);
-            const puff = 1 - reach * 0.31;
-            place(
-              c,
-              mix(dx, X, u) + reach * (i % 2 ? -76 : 94),
-              mix(dy, Y, u * u),
-              theta + (1 - u) * 3.4,
-              puff * 0.89,
-              () => cube(c),
-            );
+          if (on || emptying) {
+            c.save();
+            c.beginPath();
+            c.rect(-208, -699, 416, 762);
+            c.clip();
+            for (let i = 0; i < pieces.length; i++) {
+              const [X, Y, theta] = pieces[i];
+              if (emptying) {
+                const out = ease((age - i * spacing) / outlet);
+                if (out < 1)
+                  place(c, X * (1 - out), mix(Y, 104, out * out), theta + 0.43 * out, 0.89, () => cube(c));
+                continue;
+              }
+              const u = still ? 1 : min(1, max(0, (age - 0.156 * i) * 1.39));
+              if (!u) continue;
+              const dx = startX + 86 * sin(-angle) - x;
+              const dy = startY + 86 * cos(angle) - top - h;
+              const reach = sin(PI * u);
+              const puff = 1 - reach * 0.31;
+              place(
+                c,
+                mix(dx, X, u) + reach * (i % 2 ? -76 : 94),
+                mix(dy, Y, u * u),
+                theta + (1 - u) * 3.4,
+                puff * 0.89,
+                () => cube(c),
+              );
+            }
+            c.restore();
           }
+          gate(c, 0, 111);
+          drop(c, 43 + gateAngle * 17, 109 - gateAngle * 11, 10, candy, plum, 4);
         }
         front(c);
       });
-      boiled(c, x, top, 19, sign > 0 ? pink : mint);
+      (sign > 0 ? ruby : aqua)(c, x, top);
     }
     reading(c, 0, y);
     place(c, 0, y, a * 7.1, 1, () => {
       brush(c, 'M-9 27L0-73L11 27Z', candy, plum, 4);
-      pearl(c, 0, 0, 12, mint);
+      zero(c);
     });
     glint(c, 87, y - 67, 12 + 6 * cos(t * 3.1));
     if (load > 0.5) glint(c, -340, 107, load * 23);

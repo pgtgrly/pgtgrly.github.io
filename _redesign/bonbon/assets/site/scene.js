@@ -24,6 +24,8 @@ const bounds = [
   [1077, 981, 21],
   [1083, 928, 8],
 ];
+const weigh = document.querySelector?.('.scales button[data-tap]');
+const lights = document.querySelector?.('.carousel button[data-tap]');
 const prompts = ['twist', 'piping', 'wheel', 'weigh', 'glow'];
 const flavours = { pop: 'vanilla', attract: 'cherry', pour: 'mint', orbit: 'violet' };
 const times = [-1, -1, -1, -1, -1],
@@ -115,7 +117,11 @@ journey({
   tap(s, x, y, i) {
     counts[i]++;
     times[i] = s.t;
-    sound(prompts[i]);
+    if (i === 3 && weigh)
+      weigh.textContent = counts[3] % 2 ? 'Tap to fill the tray.' : 'Tap to weigh the sugar.';
+    if (i === 4 && lights)
+      lights.textContent = counts[4] % 2 ? 'Tap to dim the shop.' : 'Tap to light the shop.';
+    sound(i === 3 && counts[3] % 2 === 0 ? 'serve' : prompts[i]);
   },
   change(s, d) {
     direction = d;
