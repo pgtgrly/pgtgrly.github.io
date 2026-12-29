@@ -752,6 +752,7 @@ Bring the words up first when the wall turns; they are unreadable for a second o
 - [x] **flaps-4** (minor, medium, seen, reading). The cracks between the cards run through the words, and the wall is tilted, so the bio and the notes look scratched at their real size of about 17 px. *At:* phone, first screen and the end. *File:* `assets/site/wall/print.js:21`. *Fix:* Let the words lie on one long card without the crack, or print them a fifth larger on phones.
 - [ ] **flaps-5** (clear, small, code, reading). On a slow renderer the camera can stay partway through several turns after a swipe. Neither the title nor the next board has a complete line in view. *At:* 390 × 844, samples 2–3, 6–7 and 10–11. *File:* `assets/site/flaps.js`. *Fix:* Let the camera catch up to the reached board after a long frame and settle its lettering together.
 - [ ] **flaps-6** (clear, small, seen, reading). The back plate describes Fetch, but it is possible to stop twice in a row on this side without a line about the studio he belongs to. *At:* 390 × 844, back of the wall. *File:* `index.html`. *Fix:* Put the studio’s name on the metal plate above the wheel control.
+- [ ] **flaps-7** (clear, small, seen, tapping). The new plate is legible on the short sheet but the first view of the wheel leaves just 10 px of Faster above the bottom edge. *At:* 320 × 568, back of the wall. *File:* `assets/site/flaps.js`. *Fix:* Bring the wheel and the whole button into view on arrival and keep the remaining scroll travel.
 
 ### timessquare (reads 4 of 5)
 
