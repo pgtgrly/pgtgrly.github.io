@@ -1,21 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A puppet assembled around one pin. Behind the jaw the flame belongs to the throat.
-import {
-  paper,
-  oval,
-  line,
-  brush,
-  wash,
-  bloom,
-  place,
-  cos,
-  sin,
-  ease,
-  abs,
-  random,
-  spray,
-} from './paintbox.js';
-import { light, tassel } from './silk.js';
+import { oval, line, brush, wash, bloom, place, cos, sin, ease, abs, random, spray } from './paintbox.js';
+import { panel, light, tassel } from './silk.js';
 const wine = '#711439',
   shadow = '#3e112c',
   gold = '#ffcf54',
@@ -169,8 +155,8 @@ function lower(c) {
   plume(c, 42, 21, -0.91, 0.56, true);
   plume(c, 54, 21, -1.31, 0.54);
 }
-const skull = paper(385, 310, upper, 1.44);
-const mandible = paper(225, 162, lower, 1.4);
+const skull = panel(385, 310, upper, 1.44);
+const mandible = panel(225, 162, lower, 1.4);
 function breath(c, heat, t) {
   const k = 0.37 + heat * 0.8;
   light(c, 143, 43, 156 * k, 0, 0.77);

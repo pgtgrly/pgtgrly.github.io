@@ -1,22 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Petals surround a small wick. When the envelope fills with warm air, another lantern rises from the flower.
-import {
-  paper,
-  place,
-  brush,
-  line,
-  bloom,
-  wash,
-  oval,
-  sin,
-  cos,
-  ease,
-  TAU,
-  random,
-  spray,
-} from './paintbox.js';
+import { place, brush, line, bloom, wash, oval, sin, cos, ease, TAU, random, spray } from './paintbox.js';
 import { fly } from './sky.js';
-import { light, tassel } from './silk.js';
+import { panel, light, tassel } from './silk.js';
 const gold = '#ffcc56',
   deep = '#591635',
   pale = '#fffed4';
@@ -24,7 +10,7 @@ function petal(side) {
   const inks = side
     ? ['#fffead', '#ffb878', '#ff4961', '#b11854', '#65123f']
     : ['#fff995', '#ffd879', '#ff9842', '#fa353a', '#b20e47'];
-  return paper(
+  return panel(
     236,
     348,
     (c) => {
@@ -58,7 +44,7 @@ function petal(side) {
   );
 }
 function balloon() {
-  return paper(
+  return panel(
     304,
     315,
     (c) => {

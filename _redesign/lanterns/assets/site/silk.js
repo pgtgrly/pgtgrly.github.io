@@ -1,6 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Pleated paper globes. Stamped letters and wooden collars move with the silk, tassels lag behind.
 import { paper, oval, line, brush, wash, bloom, spray, random, sin, cos, place } from './paintbox.js';
+// Even at the widest stop a puppet's frame is less than a screen wide.
+// The smaller display budget can sample these panels directly. Keep text,
+// medallions and the small hanging lamps on their own sharper stamps.
+export const low = document.documentElement.hasAttribute('data-low-power');
+export function panel(w, h, paint, detail) {
+  return paper(w, h, paint, low ? 0.78 : detail);
+}
 const tones = [
   ['#fffad2', '#ffdb65', '#ff8335', '#eb3224', '#8f103a'],
   ['#fffde9', '#ffeb94', '#ffb32e', '#fc5e20', '#952437'],

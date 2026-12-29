@@ -15,7 +15,7 @@ import {
   mix,
   ease,
 } from './paintbox.js';
-import { light } from './silk.js';
+import { light, low } from './silk.js';
 const WIDTH = 1696;
 function house(c, r, levels, near) {
   const dark = near ? '#15132f' : '#402043';
@@ -68,31 +68,37 @@ function house(c, r, levels, near) {
     oval(c, 0, y - 41, 1.65, 2.8, '#ffb431');
   }
 }
+const BANK = low ? 0.69 : 1;
 function town() {
-  return paper(WIDTH, 267, (c) => {
-    const r = random(83);
-    c.translate(0, 260);
-    for (let side = 0; side < 2; side++) {
-      for (let i = 0; i < 26; i++) {
-        const building = (i + (side ? 5 : 0)) % 8 === 1;
-        const x = ((i + 0.44) * WIDTH) / 26;
-        const k = side ? 0.71 + r() * 0.57 : 0.46 + r() * 0.61;
-        const roof = building ? 5 + Math.floor(r() * 2) : 1 + (r() > 0.61 ? 1 : 0);
-        place(c, x, side ? 0 : -20 * r(), 0, k, () => house(c, r, roof, side));
+  return paper(
+    WIDTH,
+    267,
+    (c) => {
+      const r = random(83);
+      c.translate(0, 260);
+      for (let side = 0; side < 2; side++) {
+        for (let i = 0; i < 26; i++) {
+          const building = (i + (side ? 5 : 0)) % 8 === 1;
+          const x = ((i + 0.44) * WIDTH) / 26;
+          const k = side ? 0.71 + r() * 0.57 : 0.46 + r() * 0.61;
+          const roof = building ? 5 + Math.floor(r() * 2) : 1 + (r() > 0.61 ? 1 : 0);
+          place(c, x, side ? 0 : -20 * r(), 0, k, () => house(c, r, roof, side));
+        }
       }
-    }
-    c.fillStyle = '#15122b';
-    c.fillRect(0, -13, WIDTH, 22);
-    for (let i = 0; i < 220; i++) {
-      const x = (i * WIDTH) / 220;
-      if (r() < 0.14) continue;
-      oval(c, x, -11, 1 + r() * 1.8, 1.2 + r() * 1.1, r() > 0.42 ? '#f57230' : '#ffbf50');
-      if (r() > 0.64) light(c, x, -11, 19, 0, 0.78);
-    }
-  });
+      c.fillStyle = '#15122b';
+      c.fillRect(0, -13, WIDTH, 22);
+      for (let i = 0; i < 220; i++) {
+        const x = (i * WIDTH) / 220;
+        if (r() < 0.14) continue;
+        oval(c, x, -11, 1 + r() * 1.8, 1.2 + r() * 1.1, r() > 0.42 ? '#f57230' : '#ffbf50');
+        if (r() > 0.64) light(c, x, -11, 19, 0, 0.78);
+      }
+    },
+    BANK,
+  );
 }
 // The far ridges have no texture. A smaller silhouette keeps their edge soft.
-const DISTANCE = 0.55;
+const DISTANCE = low ? 0.42 : 0.55;
 function range(seed, ink) {
   return paper(
     WIDTH,
@@ -146,22 +152,27 @@ const stars = paper(517, 547, (c) => {
   }
 });
 function clouds() {
-  return paper(951, 282, (c) => {
-    const r = random(525);
-    for (let i = 0; i < 22; i++) {
-      const x = r() * 901,
-        y = 37 + r() * 206,
-        k = 0.17 + r() * 0.74;
-      place(c, x, y, 0, k, () => {
-        brush(
-          c,
-          'M0 0Q83 -4 88 -10Q108 -22 120 -17Q135 -39 160 -27Q173 -26 173 -19Q193 -34 201 -17Q230 -24 240 -8L354 -6Q324 -6 292 -4L133 -1Z',
-          '#ffac981d',
-        );
-        line(c, 'M76 5Q292 3 315 6 M41 8H65 M97 11H200', '#ffbe7a49', 1.5);
-      });
-    }
-  });
+  return paper(
+    951,
+    282,
+    (c) => {
+      const r = random(525);
+      for (let i = 0; i < 22; i++) {
+        const x = r() * 901,
+          y = 37 + r() * 206,
+          k = 0.17 + r() * 0.74;
+        place(c, x, y, 0, k, () => {
+          brush(
+            c,
+            'M0 0Q83 -4 88 -10Q108 -22 120 -17Q135 -39 160 -27Q173 -26 173 -19Q193 -34 201 -17Q230 -24 240 -8L354 -6Q324 -6 292 -4L133 -1Z',
+            '#ffac981d',
+          );
+          line(c, 'M76 5Q292 3 315 6 M41 8H65 M97 11H200', '#ffbe7a49', 1.5);
+        });
+      }
+    },
+    BANK,
+  );
 }
 // The moon passes over the far bank as the procession snakes across the river.
 // Its path keeps the bright disc clear of the mast, the dragon and the headings.
@@ -185,18 +196,27 @@ export function banks() {
     const start = j === 0 && H > W * 1.18 ? 0.844 : phases[j];
     const x = W * mix(start, phases[j + 1] ?? phases[j], ease(u - j));
     const r = scale * 58;
-    const y = max(r * 1.3, water * 0.22 + scale * 13, (r + 16 + (H > W * 1.18 ? 92 : 44)) * ease(1 - u));
+    // High over the phoenix's wing in portrait, low under the links
+    // when the moon comes round the other side of the bridge.
+    const rise = 55 * ease(1 - Math.abs(u - 3)) * ease(H / W - 1);
+    const bridge = (r + 57) * ease(1 - Math.abs(u - 2));
+    const y = max(
+      r * 1.3,
+      water * 0.22 + scale * (13 - rise),
+      bridge,
+      (r + 16 + (H > W * 1.18 ? 92 : 44)) * ease(1 - u),
+    );
 
     light(c, x, y, r * 3.62, 2, 0.32);
     light(c, x, y, r * 2.7, 1, 0.51);
     c.drawImage(moon, x - r, y - r, r * 2, r * 2);
     const drift = -u * 125;
-    roll(c, haze, (drift - t * 5.02) * scale, scale * 1.4, W, y + 117 * scale);
+    roll(c, haze, (drift - t * 5.02) * scale, (scale * 1.4) / BANK, W, y + 117 * scale);
     roll(c, distant, drift * 1.41 * scale, (scale * 1.33) / DISTANCE, W, water);
     roll(c, near, drift * 1.75 * scale, (scale * 0.94) / DISTANCE, W, water);
     const mist = wash(c, 0, water - 149 * scale, 0, water, '#ec5e6f00', '#f2816c43');
     c.fillStyle = mist;
     c.fillRect(0, water - 149 * scale, W, 151 * scale);
-    roll(c, roofs, drift * 2.51 * scale, scale, W, water + 1);
+    roll(c, roofs, drift * 2.51 * scale, scale / BANK, W, water + 1);
   };
 }
