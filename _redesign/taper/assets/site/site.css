@@ -53,6 +53,10 @@ html {
   gap: 0 1.5rem;
   margin-top: 0.45rem;
 }
+/* The back edge of a board is a few percent smaller than its type. */
+.hello nav a {
+  min-width: 46px;
+}
 .hello nav a,
 .studio .about a,
 .app p a {
@@ -74,6 +78,7 @@ html {
 }
 .stop :is(.sheet, .packet) a {
   display: block;
+  min-height: 48px;
   padding-block: 0.1rem; /* room for a fingertip, also where it lies further away */
   font-weight: 700;
   line-height: 1.24;
@@ -104,7 +109,7 @@ html {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  min-width: 1.8rem;
+  min-width: 46px;
   padding: 0.35rem 0;
 }
 /* nothing is lit yet: only the name, see base.css */
@@ -121,8 +126,17 @@ html {
 }
 .studio .apps {
   --app-size: 3rem;
+  container-type: inline-size;
+}
+.studio .apps > .apps-nav {
+  flex-wrap: wrap;
+  /* The buttons share the shelf’s slant. Leave their projected edges
+     clear, using the bare wood beyond the text on a narrow board. */
+  column-gap: max(0.15rem, 0.75cqw);
+  margin-inline-end: -0.875rem;
 }
 .studio .apps > .apps-nav > button {
+  min-width: max(46px, 2.75rem);
   min-height: 48px;
 }
 .knob {
@@ -161,7 +175,7 @@ html {
   --aside-size: 1rem;
   font-style: italic;
 }
-.front :is(.end, .hello) .aside {
+.front :is(.end, .hello, .apps-stop) .aside {
   --aside-gap: 0; /* what comes after it is counted from its last line */
 }
 
@@ -208,12 +222,15 @@ html {
     bottom: auto;
   }
   .js .sheet span {
-    max-width: 76%; /* the seal is beside it */
+    max-width: 70%; /* the seal is beside it */
   }
   .hello nav {
     gap: 0 0.9rem;
     margin-top: 0.1rem;
     font-size: clamp(0.95rem, 4vw, 1.08rem);
+  }
+  .ends ul {
+    gap: 0 1rem;
   }
   .studio .about > p:nth-last-child(-n + 2) {
     display: inline-block;
@@ -223,17 +240,78 @@ html {
     font-size: min(1.6rem, 5.9vw);
   }
 }
-/* a short telephone: under the two links at the top, and the link beside the button */
-@media (max-aspect-ratio: 8/10) and (max-height: 43rem) {
+/* Fetch, the fuse and the iron mould are all tap targets. */
+[data-menu-clear='cast'] {
+  display: none;
+}
+@media (max-aspect-ratio: 8/10) {
+  .lit .studio.here > [data-menu-clear='cast'],
+  .lit .apps-stop.here + [data-menu-clear='cast'] {
+    display: block;
+    position: absolute;
+    inset: 69% 0 0;
+    pointer-events: none;
+  }
+  .js .lid h2 {
+    font-size: clamp(1.26rem, min(7.4vw, 4.2svh), 2rem);
+  }
+  .js .apps-stop h3 {
+    font-size: clamp(1.33rem, 6.6vw, 1.75rem);
+  }
+}
+@media (min-aspect-ratio: 8/10) {
+  .js .talks .sheet span {
+    max-width: 64%;
+  }
+}
+/* Keep the sound key clear of the exits on a very narrow screen. */
+@media (max-aspect-ratio: 8/10) and (max-width: 23rem) {
+  .sound {
+    top: max(0.25rem, env(safe-area-inset-top));
+    left: max(0.5rem, env(safe-area-inset-left));
+    padding-inline: 0.5rem;
+  }
+}
+/* A short telephone: keep the studio line together above the flames. */
+@media (max-aspect-ratio: 8/10) and (max-height: 39rem) and (max-width: 23rem) {
+  .js .studio .about .lede {
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+}
+/* Under the two links at the top, and the link beside the button. */
+@media (max-aspect-ratio: 8/10) and (max-height: 49rem) {
   .js .studio .about {
-    padding-top: 1.7rem;
+    font-size: clamp(1rem, 2.4svh, 1.13rem);
+    line-height: 1.24;
   }
   .js .studio .about > * + * {
-    margin-top: 0.35rem;
+    margin-top: 0.31rem;
+  }
+  .js .studio .about > p:nth-last-child(-n + 2) {
+    margin-right: 0.42rem;
+  }
+  .js .studio .about .knob {
+    padding: 0.36rem 0.76rem;
+    font-size: 1rem;
+  }
+  .js .studio .about h2 {
+    font-size: clamp(1.11rem, 5.8vw, 1.36rem);
+  }
+  .js :is(.studio .about, .bio) .lede {
+    font-size: clamp(1.04rem, 2.6svh, 1.23rem);
+    line-height: 1.21;
   }
   .end .knob {
     padding-inline: 0.8rem;
     font-size: 1rem;
+  }
+  .js .end .ends h2 {
+    font-size: 1.42rem;
+  }
+  .js .end .ends a,
+  .js .end .knob {
+    min-height: 44px;
   }
 }
 
@@ -400,9 +478,6 @@ html:not(.js) .apps.one-by-one .apps-row {
 html:not(.js) .pin[data-pin='bio'] {
   margin-inline: auto;
 }
-.short-name {
-  display: none;
-}
 
 /* A shallow table. Put the two switches above the flames, and keep
    space under the name for the entire first line of links. */
@@ -415,10 +490,6 @@ html:not(.js) .pin[data-pin='bio'] {
   inset: max(2px, env(safe-area-inset-top)) auto auto max(0.6rem, env(safe-area-inset-left));
   min-height: 44px;
   padding: 0.3rem 0.67rem;
-}
-.js.short-table .sound.back {
-  pointer-events: auto;
-  opacity: 1;
 }
 .short-table .front {
   font-size: clamp(1rem, 1.8vw, 1.1rem);
@@ -435,14 +506,9 @@ html:not(.js) .pin[data-pin='bio'] {
   font-size: clamp(1.27rem, 2.6vw, 1.7rem);
 }
 .short-table .front .aside {
+  --aside-gap: 0;
   --aside-size: 1rem;
   line-height: 1.26;
-}
-.short-table .hello .full-name {
-  display: none;
-}
-.short-table .hello .short-name {
-  display: initial;
 }
 .short-table .hello nav {
   gap: 0 1.2rem;
@@ -461,13 +527,27 @@ html:not(.js) .pin[data-pin='bio'] {
 }
 .short-table .stop .packet a {
   display: flex;
-  min-height: 44px;
+  min-height: 50px;
   align-items: center;
 }
-.short-table .studio .about {
-  text-shadow:
-    0 1px 3px #090400,
-    0 0 5px #160600;
+.short-table .studio .aside {
+  --aside-pad-x: 0.39em;
+  --aside-pad-y: 0.16em;
+  padding-block: 0.16em;
+  padding-right: 0.2em;
+  background: linear-gradient(90deg, #1c0b04dc 75%, #1c0b04b8);
+}
+/* A narrow board still has room for the two arrows. Both must fit
+   on the same line, even with the longer list of apps. */
+@container (width < 16.75rem) {
+  .studio .panel .apps-nav > .dot {
+    display: none;
+  }
+}
+@container (width < 26rem) {
+  .studio .panel .apps-nav:has(> :nth-child(7)) > .dot {
+    display: none;
+  }
 }
 .short-table .studio .about h2 {
   font-size: clamp(1.15rem, 2.6vw, 1.7rem);
@@ -497,6 +577,7 @@ html:not(.js) .pin[data-pin='bio'] {
   margin-top: 0.1rem;
 }
 .short-table .front .apps {
+  --app-w: 0;
   --app-size: 2.8rem;
 }
 .short-table .front .apps-nav {
@@ -504,14 +585,6 @@ html:not(.js) .pin[data-pin='bio'] {
 }
 .short-table .front .apps-nav button {
   min-height: 48px;
-}
-@media (max-height: 28rem) and (min-aspect-ratio: 8/10) {
-  html:not(.js) .short-name {
-    display: initial;
-  }
-  html:not(.js) .full-name {
-    display: none;
-  }
 }
 @media (forced-colors: active) {
   .js .front .big {

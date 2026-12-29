@@ -19,7 +19,7 @@ export class Pins {
     return 0;
   }
   draw(here) {
-    const { cam, places, w, h } = this.world;
+    const { cam, places, w, port: h } = this.world;
     m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     places.forEach((place, k) => {
       const there = this.there(k, here);

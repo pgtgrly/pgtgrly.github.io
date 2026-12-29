@@ -19,7 +19,7 @@ layout: null
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{% assign parts = t.name | split: ' ' %}{% for part in parts %}<b>{{ part }}</b> {% endfor %}</span></h1>
   <div class="bio" data-pin="bio">
     <p class="lede">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="full-name">{{ t.studio.name }}</span><span class="short-name">Studio</span></a></nav>
+    <nav aria-label="Site">{% include site-links.html %}</nav>
   </div>
   <p class="aside">Tap a flame.</p>
 </header>
@@ -58,6 +58,7 @@ layout: null
     </div>
     <p class="aside look">Every app comes out of the same mould.</p>
   </div>{% endif %}
+    <span data-menu-clear="cast" aria-hidden="true"></span>
   </section>
 </main>
 

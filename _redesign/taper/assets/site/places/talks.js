@@ -50,8 +50,15 @@ export class Talks extends Place {
   constructor(world) {
     super(world, 'talks');
     this.set = world.low
-      ? { ...KINDS.wide, cols: 2, w: 4.05, d: 2.7, top: 2.05, head: [-4.13, 0.82] }
-      : KINDS[this.kind];
+      ? {
+          ...KINDS.wide,
+          cols: 2,
+          w: 4.05,
+          d: 2.7,
+          top: 2.05 + Math.max(0, 432 - world.h) * 0.006,
+          head: [-4.13, 0.82],
+        }
+      : { ...KINDS[this.kind] };
     this.items = $$('.sheet', this.el);
     this.frame = { ...this.set.frame, at: [0, 0, 0] };
     this.key = 115;
@@ -63,11 +70,20 @@ export class Talks extends Place {
     const w = cols === 1 && !this.world.tall ? 3.8 : set.w;
     const rows = Math.ceil(items.length / cols);
     this.grid = { cols, rows, w };
-    if (this.world.low) {
-      const px = this.ppu * 0.9;
-      for (const el of items) el.style.width = Math.round((w - 0.34) * px) + 'px';
-      // Allow room for each wax seal under the longest wrapped talk.
-      set.d = Math.max(set.d, ...items.map((el) => el.offsetHeight / (px * 0.866) + 0.74));
+    // Cut the paper to the typeset title and address. The far edge is
+    // about nine per cent smaller. Measure there so even the back row
+    // clears its own wax seal. Batch the writes before measuring.
+    const px = this.ppu * 0.9;
+    const heading = $('.heading', this.el);
+    const headWidth = this.world.tall ? 2.5 : 4.4;
+    heading.style.width = Math.round(headWidth * px) + 'px';
+    for (const el of items) el.style.width = Math.round((w - 0.34) * px) + 'px';
+    const dots = px * Math.sin((this.frame.pitch * Math.PI) / 180);
+    if (!this.world.low) set.top = Math.max(set.top, set.head[1] + heading.offsetHeight / dots + 0.29);
+    for (const el of items) {
+      const title = el.querySelector('a').offsetHeight / dots;
+      const address = el.offsetHeight / dots;
+      set.d = Math.max(set.d, address + 0.36, (title + SEAL + 0.25) / FOLD);
     }
     const deep = set.top + rows * (set.d + set.gap);
     this.front = deep + (this.world.tall ? 1.15 : 0.55);
@@ -79,7 +95,7 @@ export class Talks extends Place {
   build() {
     const { set, grid, group, world } = this;
     const [hx, hz] = set.head;
-    this.pin($('.heading', this.el), world.tall ? 2.5 : 4.4, [hx, 0.005, hz], 0, true);
+    const heading = this.pin($('.heading', this.el), world.tall ? 2.5 : 4.4, [hx, 0.005, hz], 0, true);
     const [sheets, folds] = [paper(), paper([0.8, 0.66, 0.45])];
     this.letters = this.items.map((el, i) => {
       const row = Math.floor(i / grid.cols);
@@ -101,11 +117,7 @@ export class Talks extends Place {
       );
       fold.position.z = -set.d * (1 - FOLD) * 0.5;
       const wax = seal(el.textContent, SEAL, { own: i === 1 });
-      const at = [
-        grid.w * (world.tall ? 0.33 : 0.3) * (i % 2 && !world.tall ? 0.6 : 1),
-        0.03,
-        set.d * (FOLD - 0.5) + 0.02,
-      ];
+      const at = [grid.w * (world.tall ? 0.33 : 0.3), 0.03, set.d * (FOLD - 0.5) + 0.02];
       wax.position.set(...at);
       wax.rotation.y = i * 1.3;
       g.add(under, fold, wax);
@@ -113,7 +125,11 @@ export class Talks extends Place {
       g.updateMatrixWorld();
       const spot = new T.Vector3(...at).applyMatrix4(g.matrixWorld).add(this.o);
       const corner = new T.Vector3(-grid.w / 2 + 0.17, 0.05, -set.d / 2 + 0.15).applyMatrix4(g.matrix);
-      this.pin(el, grid.w - 0.34, corner.toArray(), turn, true);
+      // The reader travels down the table. Set the later rows for
+      // the distance at which they are read, not the opening view.
+      const z = corner.z - (this.fall[2] * row) / Math.max(1, grid.rows - 1);
+      const density = this.ppu * this.nearer([corner.x, corner.y, z]);
+      this.pin(el, grid.w - 0.34, corner.toArray(), turn, true, density);
       const l = { el, g, wax, fold, mat, spot, open: 0, asked: false };
       const { signal } = world.events;
       el.addEventListener('focusin', () => this.ask(l, true), { signal });
@@ -121,13 +137,17 @@ export class Talks extends Place {
       return l;
     });
     const aside = $('.aside', this.el);
-    this.pin(
+    const detail = this.pin(
       aside,
       world.tall ? 2.2 : 3.4,
       world.tall ? [hx, 0.005, this.front - 0.98] : [1.2, 0.005, hz + 0.2],
       0,
       true,
     );
+    if (world.low) {
+      this.fit(heading, world.w * 0.059, Math.max(52, world.h * 0.12), world.w * 0.43);
+      this.fit(detail, world.w * 0.513, Math.max(46, world.h * 0.12), world.w * 0.419);
+    }
     this.lights();
     this.stamp = this.stampOf();
     group.add(this.stamp);

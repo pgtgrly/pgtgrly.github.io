@@ -167,12 +167,14 @@ export class Candle {
   at(burnt) {
     const { v } = this;
     const { y, wicks, tops } = this.top(burnt);
-    v.run.fill(CLEAR);
+    v.run.fill(CLEAR, 0, v.length);
     for (const r of this.lips) this.pour(r, burnt, y);
     const { nx, ny, nz, base, run, g, cell, min } = v;
     const { lift } = this.outline;
-    for (let k = 0, n = 0; k < nz; k++)
-      for (let j = 0; j < ny; j++) {
+    const edge = Math.ceil((y + 0.36 - min[1]) / cell);
+    const stop = Math.min(ny, edge + 2); // one more neighbour for the surface normal
+    for (let k = 0; k < nz; k++)
+      for (let j = 0, n = k * nx * ny; j < stop; j++) {
         const h = min[1] + j * cell;
         for (let i = 0; i < nx; i++, n++) {
           let d = base[n];
@@ -182,7 +184,7 @@ export class Candle {
           g[n] = d;
         }
       }
-    return { ...skin(v, Math.ceil((y + 0.36 - min[1]) / cell)), y, wicks };
+    return { ...skin(v, edge), y, wicks };
   }
   pour({ born, path, fat, lasts, seed, edge }, burnt, level) {
     const t = (burnt - born) / lasts;

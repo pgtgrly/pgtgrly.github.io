@@ -8,16 +8,16 @@ const BACK = -7; // how far the first one goes back
 const WIDE = 60;
 
 // a long box with a rounded front edge, its top at y = 0
-function plank(back, front, high) {
+function plank(back, front, high, wide = WIDE) {
   const s = new T.Shape();
   s.moveTo(-back, 0);
   s.lineTo(-front + LIP, 0);
   s.absarc(-front + LIP, -LIP, LIP, Math.PI / 2, Math.PI, false);
   s.lineTo(-front, -high);
   s.lineTo(-back, -high);
-  const g = new T.ExtrudeGeometry(s, { depth: WIDE, bevelEnabled: false, curveSegments: 5 });
+  const g = new T.ExtrudeGeometry(s, { depth: wide, bevelEnabled: false, curveSegments: 5 });
   g.rotateY(Math.PI / 2);
-  g.translate(-WIDE / 2, 0, 0);
+  g.translate(-wide / 2, 0, 0);
   return T.toCreasedNormals(g, 0.9);
 }
 
@@ -25,7 +25,8 @@ export class Steps {
   constructor(world) {
     this.world = world;
     this.group = new T.Group();
-    this.tile = bake(world.look);
+    // All tiers and both orientations see the grain of the same board.
+    this.tile = world.grain ??= bake(world.look);
     this.solid = [this.group];
   }
   // puts every place where the one before ends
@@ -42,6 +43,14 @@ export class Steps {
       z += p.front;
     });
     this.places = places;
+  }
+  // At the return, a pull-out writing board can extend beyond the
+  // original step. It uses the same stock. A dull finish keeps
+  // reflections off links, particularly after relighting the candles.
+  ledger(group, back, front, wide) {
+    const slab = new T.Mesh(plank(back, front, 0.18, wide), this.wood(7, DULL));
+    slab.position.y = 0.2;
+    group.add(slab);
   }
   // the same boards, sawn from another place
   wood(i, mirror = this.world.mirror) {
