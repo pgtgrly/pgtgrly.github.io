@@ -103,7 +103,7 @@ export class Moon {
     table.clear();
     layMoon(table, g);
     layRocks(table, g);
-    this.slabs.put(table, g, C0, stand.asp);
+    this.slabs.put(table, g, C0);
     this.slabs.words(C);
     this.pup = pupAt(g, show.fetch.pose.hop);
     if (!table.count && !lander.uLand[3]) return null;

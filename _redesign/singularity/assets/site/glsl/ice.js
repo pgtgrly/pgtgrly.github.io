@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The big words, on a shell round the hole, cut more than twenty layers deep out of ice.
+import { LAYER } from '../space/letters.js';
 export const ICE = `
 uniform sampler2DArray uWords; // every word as a distance from the edge of its ink
 uniform sampler2D uTab;
@@ -57,7 +58,7 @@ vec3 ice(int j, vec2 p, float t, float dd, float gone, float aa, vec3 behind) {
   c += vec3(.8, .92, 1.) * gone * exp(-abs(dd) * 9.) * 1.2;
   c *= 1.3 * mix(1., dark, .35);
   // On the far side the film is negative. A luminous blue core reads as dark ice.
-  if (uWord[j].x > 5.5) c += vec3(.84, 1.12, 1.55) * (1. + .25 * n1.x) * (1. - .65 * side);
+  if (uWord[j].x == ${LAYER.hello}.) c += vec3(.84, 1.12, 1.55) * (1. + .25 * n1.x) * (1. - .65 * side);
   return side < .5 ? mix(behind * .5 + cold * .04, c, smoothstep(0., min(aa, .5) * 1.4, dd)) : c;
 }
 // motes between you and a word, drifting towards the hole

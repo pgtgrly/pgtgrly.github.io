@@ -26,11 +26,16 @@ export class Page {
   #inside = one('.inside .copy');
   #first = one('header .copy');
   #clear = true; // whether the words have come to rest, so that a note under them has room
+  #sill = one('.sill');
   #notes = all('.sill [data-at]');
   #rate = one('.sill [data-rate]');
   #tops = [];
   #extra = [];
   #rise = 0;
+  #menu = one('.top');
+  #exits = one('.exits');
+  #writing = this.acts.indexOf(one('.act.writing'));
+  #ice;
   constructor(canvas, still) {
     this.canvas = canvas;
     this.still = still;
@@ -41,22 +46,40 @@ export class Page {
     // reading before the words stick. Hold the picture until then, too.
     const foot = this.#foot;
     const heights = this.#copies.map((el) => el.offsetHeight);
-    const available = this.acts.at(-1)?.clientHeight || innerHeight;
+    // The last caption can be taller than the viewport with larger text.
+    const available = parseFloat(getComputedStyle(this.acts.at(-1)).minHeight) || innerHeight;
+    // On a phone the small links can wrap onto a second row.
+    // Their hit areas extend below the last line of visible lettering.
+    this.headroom =
+      Math.max(
+        this.#menu.offsetTop + this.#menu.offsetHeight,
+        this.#exits ? this.#exits.offsetTop + this.#exits.offsetHeight - 10 : 0,
+      ) + 24;
     // At the head of the studio leave a slice of the sky for the two
     // travellers. The rest of the card then rolls across it as usual.
     this.#rise = innerWidth < available ? Math.round(available * 0.34) : 0;
     this.#studio?.style.setProperty('--sky', `${this.#rise}px`);
     this.#extra = this.#copies.map((el, i) => {
       const clear = el === this.#studio ? this.#rise : 0;
-      const extra = el.closest('.studio,.talks,.writing')
-        ? Math.max(0, heights[i] + foot + clear - available)
-        : 0;
+      const extra =
+        i === this.#writing && this.#ice
+          ? this.#ice.travel
+          : el.closest('.studio,.talks,.writing')
+            ? Math.max(0, heights[i] + foot + clear - available)
+            : 0;
       el.style.setProperty('--h', `${heights[i]}px`);
       el.parentElement.style.setProperty('--extra', `${extra}px`);
       return extra;
     });
   }
-  measure() {
+  measure(ice) {
+    // The floating list has no height in the flow of the page. Give
+    // its excess the same scroll room as an ordinary long section.
+    this.#ice = ice;
+    if (ice && ice.travel !== this.#extra[this.#writing]) {
+      this.#extra[this.#writing] = ice.travel;
+      this.acts[this.#writing].style.setProperty('--extra', `${ice.travel}px`);
+    }
     this.#tops = this.acts.map((el) => el.getBoundingClientRect().top + scrollY);
   }
   top(i) {
@@ -64,7 +87,12 @@ export class Page {
   }
   read(i, target) {
     let advance = 0;
-    if (target && this.#extra[i]) {
+    if (target && i === this.acts.length - 1) {
+      const end = this.acts[i].getBoundingClientRect();
+      advance = Math.max(0, target.getBoundingClientRect().bottom - end.top - innerHeight + 66);
+    } else if (target && i === this.#writing && this.#ice) {
+      advance = this.#ice.read(target.closest('li'));
+    } else if (target && this.#extra[i]) {
       const r = target.getBoundingClientRect();
       advance = clamp(
         r.bottom -
@@ -112,6 +140,9 @@ export class Page {
   }
   /* two places on the screen where words stand: their middle and half their size */
   quiet(u) {
+    if (this.#ice) {
+      this.#ice.lift = clamp(scrollY - this.#tops[this.#writing], 0, this.#ice.travel);
+    }
     const out = new Float32Array(8);
     const s = 2 / innerHeight;
     const put = (at, el, room) => {
@@ -122,7 +153,17 @@ export class Page {
     };
     const words = this.acts[Math.round(clamp(u, 0, this.acts.length - 1))]?.querySelector('.copy:not(.free)');
     put(0, words);
-    this.#clear = !words || words.getBoundingClientRect().bottom < innerHeight - this.#foot + 4;
+    const r = words?.getBoundingClientRect();
+    this.#clear = r
+      ? r.bottom < innerHeight - this.#foot + 4
+      : !this.#ice || this.#ice.lift >= this.#ice.travel;
+    // On a small phone, the app link and its arrows can pass through
+    // the sound button on their way into view. Give it the opposite
+    // corner of the sky until the whole card clears the bottom edge.
+    this.#sill?.classList.toggle(
+      'above',
+      words === this.#studio && r?.top >= 60 && r.bottom > innerHeight - 64 && innerWidth < innerHeight,
+    );
     put(
       4,
       this.#notes.find((el) => el.classList.contains('here')),
