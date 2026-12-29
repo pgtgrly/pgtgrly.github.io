@@ -62,7 +62,9 @@ export function name(flame, { narrow = false } = {}) {
     sheet: bent({ radius: BEND }),
     dye(c, r, part) {
       const hit = found(c, r, part);
-      return hit ? fade((hit.line + hit.down) / LINES.length) : INDIGO;
+      // Keep a copper glint in the bottom row even when only the
+      // moon is behind it.
+      return hit ? fade((0.854 * (hit.line + hit.down)) / LINES.length) : INDIGO;
     },
     // each letter is laced from the top, and starts a little after the one before it
     when(c, r, part) {
