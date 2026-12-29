@@ -1666,6 +1666,8 @@ Fix the place of the menu before the picture comes, so that it doesn't jump on p
 
 The scores describe the original pictures, before the fixes below. Each review covers the opening, talks, studio, writing and last links at 390 × 844 and 1440 × 900. In a long list the reader can always scroll on. An item below calls out a broken line or awkward stopping place even where the browser found no clipping. Keep the text size and the whole list.
 
+- [x] Reviewed 200 original views and revisited every stop after the changes. The first 25 findings and one more from the new station map are checked below. The two screen sizes were browser windows. Physical phones and Safari still need a visit.
+
 ### dirigible (reads 5 of 5)
 
 Both names fit the hull. The captain's horn points out of the talk list, the winch clears the app controls and the seal leaves the airmail address legible. On the desktop the entire letter fits. The beacon stays above or beside the links.
@@ -1698,7 +1700,7 @@ The ticket reads at both angles. The map and three destinations agree with Talks
 
 - [x] **transit-1** (minor, small, seen, layout). On a phone the first station leaves Jose on a line by itself. The fifth ticket is partly through the bottom edge while there is space above the turnstile. *File:* `assets/site/site.css`. *Fix:* Keep the city together and bring the last ticket farther into view. *Second look:* The fifth ticket now fits, but All posts still falls below it. Put the index beside Writing and leave sky between the route map and the menu. *Checked:* The map, station names and menu are separated. All posts is beside Writing and the fifth date is above the bottom edge in both sizes.
 
-- [ ] **transit-2** (minor, small, seen, reading). On both route maps the selected conference is underlined but the three talk titles are not. On the phone the underline stops before San Jose. *File:* `assets/site/site.css`. *Fix:* Underline the three titles. The filled dot and coloured band can show which route is active.
+- [x] **transit-2** (minor, small, seen, reading). On both route maps the selected conference is underlined but the three talk titles are not. On the phone the underline stops before San Jose. *File:* `assets/site/site.css`. *Fix:* Underline the three titles. The filled dot and coloured band can show which route is active. *Checked:* All three talk titles now read as links. At both widths the active station has its own marker and the conference line is plain.
 
 ### cyanotype (reads 4 of 5)
 

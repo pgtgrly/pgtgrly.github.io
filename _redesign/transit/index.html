@@ -34,7 +34,7 @@ layout: null
       <p class="live aside"><button type="button" data-tap>Tap the map to change lines.</button></p>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ol class="line">
-        {% for k in t.talks %}<li data-platform="{{ k.place | escape }}"><a href="{{ k.url }}">{{ k.short }}<span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>{% endfor %}
+        {% for k in t.talks %}<li data-platform="{{ k.place | escape }}"><a href="{{ k.url }}"><b>{{ k.short }}</b><span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>{% endfor %}
       </ol>
       <span class="call" id="call-platform" aria-live="polite" aria-atomic="true"></span>
     </div>

@@ -333,16 +333,16 @@ html:not(.lit, .developing) .live {
   background: var(--rail);
   color: var(--rail);
 }
-.lit .map .line li[data-here] span {
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
+.map .line b {
+  font: inherit;
+  text-decoration: underline 0.053em;
+  text-underline-offset: 0.14em;
 }
 .map .line span {
   color: var(--navy);
 }
-.map .line a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 0.074em;
+.map .line a:hover b {
+  text-decoration-thickness: 0.092em;
 }
 
 /* A reading width independent of the window at large desk sizes. */
