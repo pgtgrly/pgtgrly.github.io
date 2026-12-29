@@ -89,7 +89,8 @@ const byHand = () => {
   dark.jobs.sort((a, b) => a.rank - b.rank);
   const j = dark.jobs.shift();
   dark.busy = true;
-  dark.ask({ what: 'photo', job: j }).then((im) => {
+  const job = lowPower ? { ...j, shot: { ...j.shot, compact: true } } : j;
+  dark.ask({ what: 'photo', job }).then((im) => {
     dark.busy = false;
     cast.put(j.name, im);
     byHand();
@@ -183,7 +184,12 @@ function size() {
   k = max(1, round(k * dpr)) / dpr;
   W = (calm ? floor : ceil)(vw / k);
   low = !calm && vh < (tall ? 760 : 430); // most phones once the browser's own bars are there, and a phone on its side
-  BAR = tall ? (low ? 52 : 72) : 42;
+  // On a phone keep all three links together, with the controls
+  // underneath. A short landscape can use the same well in one row.
+  const side = tall || (!calm && W < 274);
+  BAR = tall ? (low ? 52 : 72) : side && vw < 500 ? 52 : 42;
+  if (side) BAR = max(BAR, ceil((tall || vw < 500 ? 98 : 52) / k));
+  root.classList.toggle('one-well', side);
   H = ceil(vh / k) + (calm ? BAR : 0);
   VH = H - BAR;
   F = min(tall ? W * 0.9 : W * 0.5625, VH * (tall ? 9 : 1.55));
@@ -205,13 +211,17 @@ function size() {
   root.classList.toggle('low', low);
   deckArt = null;
   front.a = null;
-  const q = tall ? (0.435 * W) / 195 : min(W / 480, (VH - lip - 34) / 198),
-    at = tall ? 40 : W >> 1;
+  // Leave a dark band above the actors for the exits and the opening
+  // instruction. On a short phone the cast can be taller than its name.
+  const q = tall
+      ? min((0.435 * W) / 195, max(0.18, (VH - lip - 79 / k) / (low ? 451 : 480)))
+      : min(W / 480, (VH - lip - 34) / 198),
+    at = side ? 34 : W >> 1;
   titleReady = forge({
     what: 'title',
     w: W,
     h: flame,
-    a: round(80 * q),
+    a: round((tall && low ? 84 : 80) * q),
     b: round((tall ? 118 : 92) * q),
     oa: { seed: 3, bend: round(9 * q), th: 0.27, gap: 0.05, dp: max(5, round(13 * q)) },
     ob: { seed: 8, dp: max(6, round(15 * q)), th: 0.27, gap: 0.08 },
@@ -416,7 +426,7 @@ const toss = (a, up) => {
   sound.play('throw');
 };
 /* ---- one moment ---- */
-function step(dt, now) {
+function step(dt, now, elapsed = dt) {
   clock += dt;
   const y = posed ? yOf(photo.u) : scrollY;
   melt = clamp(y / (vh * INTRO));
@@ -448,9 +458,11 @@ function step(dt, now) {
       cut();
       s = to - Math.sign(d) * 420;
     }
-    s += (to - s) * (posed ? 1 : 1 - exp(-dt * 7));
+    // The simulation takes small steps, but the camera follows the
+    // reader in real time even on a device drawing a handful of frames.
+    s += (to - s) * (posed ? 1 : 1 - exp(-elapsed * 10.5));
     if (abs(to - s) < 0.05) s = to;
-    speed += (abs(s - was) / max(dt, 0.001) - speed) * min(1, dt * 8);
+    speed += (abs(s - was) / max(elapsed, 0.001) - speed) * min(1, elapsed * 8);
     still = speed < 3;
     const p = path.at(s),
       base = VH * 0.47;
@@ -463,7 +475,7 @@ function step(dt, now) {
       near: p.near,
       f: F,
       hz: base,
-      still: posed,
+      ink: posed ? 1 : 1 - exp(-elapsed * 17),
     });
     for (const n of ORDER) if (abs(s - path.stops[n]) < 330) cam.hz += (signs[n].hz - base) * p.near;
   }
@@ -488,7 +500,8 @@ function step(dt, now) {
     pace += (min(1400, hypot(cam.x - trod[0], cam.y - trod[1]) / dt) - pace) * min(1, dt * 12);
   else pace = 0;
   trod = [cam.x, cam.y];
-  crew.clear = here && cam.near > 0.4 ? signs[here].d * 1.02 : 44;
+  cam.reading = cam.near > 0.4 ? here : undefined;
+  crew.clear = cam.reading ? signs[here].d * 1.02 : 44;
   crew.step(dt, cam, {
     calm: cam.near > 0.3 || melt < 1,
 
@@ -528,7 +541,7 @@ function step(dt, now) {
   mood[1] -= dt;
   hurt = max(0, hurt - dt * 1.6);
   cracks = max(0, cracks - dt * 0.07);
-  wipe = max(0, wipe - dt * 1.25);
+  wipe = max(0, wipe - elapsed * 1.25);
   showMap += ((mapOn ? 1 : 0) - showMap) * min(1, dt * 9);
   if (showMap < 0.01) showMap = 0;
   const at =
@@ -697,8 +710,20 @@ function deck(now) {
 }
 function words() {
   if (calm) return;
-  paper.see(paper.top, melt > 0 ? 0 : 1);
+  // The title melts into a long walk before the first sign. Carry its
+  // one-line introduction on the phone's lower panel until the camera
+  // turns towards the sign. Leave the map and the sign itself unobstructed.
+  const walking = tall && melt > 0 && !mapOn;
+  const approaching = cam.near < 1;
+  const crossing = walking && !out && (melt < 1 || !path || (s < path.stops.job && approaching));
+  paper.top.classList.toggle('crossing', crossing);
+  paper.see(paper.top, melt === 0 || crossing ? 1 : 0);
   if (!L) return;
+  // While the camera is turning in a corridor, borrow the first
+  // line from the next room. At a sign run.js locks the gaze on
+  // the board (near === 1). Keep the entire board clear then.
+  const ahead = walking && melt === 1 && !crossing && approaching && out < 0.7;
+  paper.destination(ahead ? ORDER.find((room) => s < path.stops[room]) || 'end' : undefined);
   const veil = melt < 1 ? 1 : max(showMap, wipe, ease(out * 3));
   paper.lay(boards, cam, {
     W,
@@ -845,10 +870,10 @@ const photo = { u: pin ?? 0 };
 function frame(now) {
   develop();
   if (pin != null || !root.classList.contains('ready')) return;
-  const dt = min(0.05, (now - last) / 1000 || 0.016);
+  const elapsed = max(0, (now - last) / 1000) || 0.016;
   last = now;
   rest();
-  step(dt, now);
+  step(min(0.05, elapsed), now, elapsed);
   draw(now);
   words();
 }

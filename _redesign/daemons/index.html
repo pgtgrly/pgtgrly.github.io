@@ -62,7 +62,10 @@ layout: null
 </section>
 </main>
 <div class="deck">
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-map aria-pressed="false">Map</button><button type="button" data-sound aria-pressed="false">Sound on</button><a class="studio" href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site">
+  <span class="pages">{% include site-links.html %}</span>
+  <span class="tools"><button type="button" data-map aria-pressed="false">Map</button><button type="button" data-sound aria-pressed="false">Sound on</button></span>
+</nav>
 </div>
 <div class="news"><p class="aside note" role="status">Scroll to walk through.</p></div>
 <div class="walk" aria-hidden="true"></div>

@@ -16,6 +16,28 @@ export class Paper {
     this.box = Object.fromEntries(order.map((n) => [n, get(`[data-stop="${n}"]`)]));
     this.cells = [...document.querySelectorAll('.posts li')];
   }
+  destination(name) {
+    if (name === this.next) return;
+    this.next = name;
+    if (!name) {
+      this.link.hidden = true;
+      return;
+    }
+    if (!this.link) {
+      this.link = document.createElement('a');
+      this.link.className = 'destination';
+      this.heading = document.createElement('strong');
+      this.caption = document.createElement('span');
+      this.link.append(this.heading, this.caption);
+      this.top.after(this.link);
+    }
+    const room = this.box[name] || this.end;
+    const preview = room.querySelector(name === 'studio' ? '.motto' : 'li a');
+    this.link.href = '#' + name;
+    this.heading.textContent = room.querySelector('h2').textContent;
+    this.caption.textContent = preview?.textContent || '';
+    this.link.hidden = false;
+  }
   el(b) {
     return b.cell == null ? this.box[b.sign] : this.cells[b.cell];
   }
@@ -89,7 +111,7 @@ export class Paper {
           (1 - dim);
         if (a > 0.02 && !sight(b)) a = 0;
       }
-      b.a = (b.a ?? 0) + (a - (b.a ?? 0)) * (cam.still ? 1 : 0.22);
+      b.a = (b.a ?? 0) + (a - (b.a ?? 0)) * cam.ink;
       a = b.a;
       if (b.cell != null) some[b.sign] = max(some[b.sign] || 0, a);
       this.see(el, a);

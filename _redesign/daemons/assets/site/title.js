@@ -129,7 +129,10 @@ export function plate(word, h, { th = 0.2, gap = 0.13, dp = 14, seed = 1, bend =
     L.forEach((q) => segs.push([X + q[0], q[1], X + q[2], q[3]]));
     X += w + th + gap;
   }
-  const S = h / (1 + th),
+  // On a short screen a fixed bevel can swallow a whole stroke.
+  // Scale both the tooling marks and the corner rivets to the plate.
+  const wear = min(1, h / 56),
+    S = h / (1 + th),
     W = Math.ceil((X - gap) * S) + 16,
     H = h + dp + 16 + bend,
     d = new Uint8Array(W * H),
@@ -154,8 +157,9 @@ export function plate(word, h, { th = 0.2, gap = 0.13, dp = 14, seed = 1, bend =
       }
       m = (m - t2) * S;
       m +=
-        (vn(x * 0.11, y * 0.11, 99, 99, seed) - 0.5) * 2.6 +
-        max(0, vn(x * 0.045, y * 0.045, 40, 40, seed + 4) - 0.72) * 16;
+        wear *
+        ((vn(x * 0.11, y * 0.11, 99, 99, seed) - 0.5) * 2.6 +
+          max(0, vn(x * 0.045, y * 0.045, 40, 40, seed + 4) - 0.72) * 16);
       D[y * W + x] = m;
     }
   const top = new Int16Array(W).fill(H),
@@ -176,7 +180,7 @@ export function plate(word, h, { th = 0.2, gap = 0.13, dp = 14, seed = 1, bend =
           break;
         }
     }
-  const E = 5.4;
+  const E = max(1.1, 5.4 * wear ** 1.67);
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const i = y * W + x,
@@ -189,7 +193,9 @@ export function plate(word, h, { th = 0.2, gap = 0.13, dp = 14, seed = 1, bend =
         f = vn(x * 0.5, y * 0.5, 99, 99, 5),
         v = (y - 8) / h;
       let q,
-        ramp = 'teal';
+        // Firelight catches the top row on a narrow plate. This
+        // keeps the name distinct from the blue hands over its rim.
+        ramp = bend && h < 48 ? 'gold' : 'teal';
       const chip = n + (m > -E - 2 ? 0.1 : 0) + (f - 0.5) * 0.16;
       if (m > -E) {
         q = 9.4 - gy * 3.2 - gx * 1.9;
@@ -197,16 +203,16 @@ export function plate(word, h, { th = 0.2, gap = 0.13, dp = 14, seed = 1, bend =
         if (m > -1.1) q -= 3;
       } else {
         q = 14.6 - v * 8.6 + (f - 0.5) * 1.6;
-        if (m > -E - 1.2) q -= 3;
+        if (m > -E - 1.2) q -= 3 * wear;
       }
-      if (chip > 0.61) {
+      if (chip > 0.61 + (1 - wear) * 0.25) {
         ramp = chip > 0.69 ? 'rust' : 'steel';
         q = (m > -E ? q : q * 0.8 + 1) + (f - 0.5) * 3 - (chip > 0.69 ? 1 : -1);
-      } else if (chip > 0.585) {
+      } else if (chip > 0.585 + (1 - wear) * 0.25) {
         ramp = 'bone';
         q = min(15, q + 3);
       }
-      d[x * H + y] = R[ramp] + max(1, min(15, round(q)));
+      d[x * H + y] = R[ramp] + max(1, min(15, round(q + (1 - wear) * 3)));
     }
   for (const [a, b, g, l, s] of scr)
     for (let k = 0; k < l; k++) {
@@ -227,8 +233,9 @@ export function plate(word, h, { th = 0.2, gap = 0.13, dp = 14, seed = 1, bend =
       for (let i = -3; i <= 3; i++)
         for (let j = -3; j <= 3; j++) {
           const q = hypot(i, j);
-          if (q > 3.2 || !inn(x + i, y + j)) continue;
-          d[(x + i) * H + y + j] = R.steel + max(1, min(15, round(q > 2.4 ? 3 : 9 - i * 1.6 - j * 2)));
+          if (q > min(3.2, h * 0.057) || !inn(x + i, y + j)) continue;
+          d[(x + i) * H + y + j] =
+            R.steel + max(1, min(15, round(q > min(2.4, h * 0.043) ? 3 : 9 - i * 1.6 - j * 2)));
         }
     }
   return { w: W, h: H, ox: W / 2, oy: H, d, top };

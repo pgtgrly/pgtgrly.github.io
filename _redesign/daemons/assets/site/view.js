@@ -277,7 +277,10 @@ export class View {
         tall = o.tall || im.h,
         v0 = im.h / tall,
         s = map.at(o.x1 + X / 2, o.y1 + Y / 2),
-        L0 = s ? s.light : 14;
+        L0 = s ? s.light : 14,
+        // A close sprite can brush a sign before it steps aside. During
+        // reading, keep that board's opaque pixels in front of the cast.
+        reading = o.sign && o.sign === cam.reading;
       if (!D) continue;
       for (let x = 0; x < W; x++) {
         const k = (x + 0.5 - W / 2) / F,
@@ -304,7 +307,7 @@ export class View {
           const c = im.d[O + Math.min(im.h - 1, v | 0)];
           if (c && Z[i] > t) {
             px[i] = tm[L | c];
-            Z[i] = t;
+            Z[i] = reading ? 0 : t;
           }
         }
       }

@@ -311,6 +311,45 @@ html.calm {
     0 2px 0 #12081a,
     0 0 6px #12081a;
 }
+.tall.ready .home .title.crossing,
+.ready .destination {
+  background: #170d20ed;
+  border-top: var(--cell) solid #93472c;
+  pointer-events: none;
+}
+.ready .destination:not([hidden]) {
+  position: absolute;
+  inset: auto 0 var(--bar);
+  padding: 0.5rem 1rem;
+  display: grid;
+  gap: 0.2rem;
+  min-height: 44px;
+  max-height: 37svh;
+  overflow-y: auto;
+  text-align: center;
+  font: 600 1rem/1.24 var(--body);
+  pointer-events: auto;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.ready .destination strong {
+  font-family: var(--head);
+  font-weight: 400;
+}
+.ready .destination strong::after {
+  display: inline-block;
+  margin-inline-start: 0.55em;
+  border-block: 0.38em solid transparent;
+  border-inline-start: 0.65em solid;
+  content: '';
+}
+.ready .destination span {
+  color: #ffe9b8;
+}
+.tall.ready .home .title.crossing .bio {
+  text-shadow: none;
+}
 .ready .home h2 {
   font-size: calc(var(--cell) * 10);
   margin: 0 0 0.35em;
@@ -399,10 +438,7 @@ html.calm {
 }
 .tall.ready #studio .motto {
   margin: 0;
-  font-size: 0.9em;
-}
-.low.tall.ready .top .studio {
-  display: none;
+  font-size: max(14px, 0.9em);
 }
 [data-fuse] {
   font: 20px/1 var(--head);
@@ -453,64 +489,88 @@ html.calm {
   height: var(--bar);
   pointer-events: none;
 }
+/* A matching cluster in each well of the ironwork. The tools can
+   share one well with the links when Botch moves to the far left. */
+.top > span {
+  display: contents;
+}
+.home .top :is(a, button) {
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+  white-space: nowrap;
+}
 .ready .top {
   position: absolute;
   left: var(--lx);
   width: var(--lw);
-  top: 0;
-  bottom: 0;
-  padding: 0;
-  justify-content: space-evenly;
+  inset-block: 0;
   align-items: center;
-  flex-wrap: nowrap;
+  padding: 0;
   gap: 0;
 }
-.ready .top > * {
+.ready .top > span {
+  display: flex;
+  width: 100%;
+  justify-content: space-evenly;
+  align-items: center;
+}
+.ready .top :is(a, button) {
+  display: grid;
+  place-items: center;
+  padding: 0;
   pointer-events: auto;
-  white-space: nowrap;
-  padding: 0.7rem 0.1rem;
   text-shadow: 2px 2px 0 #12081a;
 }
-.ready .top .studio {
+.ready:not(.one-well) .top .tools {
   position: fixed;
   left: var(--rx);
   width: var(--rw);
   bottom: 0;
   height: var(--bar);
-  display: grid;
-  place-items: center;
 }
-.tall.ready .top {
-  left: var(--rx);
-  width: var(--rw);
-  display: flex;
-  flex-wrap: wrap;
+.one-well.ready .top {
+  left: auto;
+  right: calc(8 * var(--cell));
+  width: max(148px, var(--rw));
   align-content: center;
-  justify-content: space-evenly;
-  gap: 0 0.25rem;
-  font-size: min(17px, 4.4vw);
+  font-size: clamp(14px, calc(var(--rw) * 0.096), 17px);
 }
-.tall.ready .top > * {
-  padding: 0;
-  display: grid;
-  place-items: center;
-  min-height: 44px;
+@media (max-width: 760px) {
+  .ready .top .pages {
+    font: 600 clamp(14px, calc(var(--lw) * 0.086), 17px) / 1 var(--body);
+    letter-spacing: -0.032em;
+  }
+  .one-well.ready .top .pages {
+    font-size: clamp(14px, calc(var(--rw) * 0.086), 16px);
+  }
 }
-.tall.ready .top .studio {
-  position: static;
-  width: 100%;
-  height: auto;
-  font: 600 14.5px/1 var(--body);
-  letter-spacing: -0.02em;
+@media (max-width: 22rem) {
+  .one-well.ready .top .pages {
+    display: grid;
+    grid-template-columns: 44px 1fr 1fr;
+  }
+}
+@media (min-width: 500px) {
+  .one-well.ready:not(.tall) .top {
+    flex-wrap: nowrap;
+  }
+  .one-well.ready:not(.tall) .top .pages {
+    width: 55%;
+    flex-shrink: 0;
+  }
+  .one-well.ready:not(.tall) .top .tools {
+    width: 45%;
+  }
 }
 .tall.ready #studio h2 {
   font-size: min(20px, 5vw);
 }
 .tall.ready #studio .go {
-  font-size: min(1em, 4.1vw);
-  flex-wrap: nowrap;
+  font-size: max(14px, min(1em, 4.1vw));
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.5em;
+  gap: 0 0.5em;
   white-space: nowrap;
 }
 .tall.ready [data-fuse] {
@@ -552,6 +612,10 @@ html.calm {
 }
 .ready .note.on {
   opacity: 1;
+}
+.low.ready .note.on {
+  background: #160921ed;
+  box-shadow: 0 0 0 5px #160921ed;
 }
 .ready:not(.tall) .note.tip {
   --aside-w: var(--tip);
@@ -631,17 +695,6 @@ html.calm {
 [data-starting]:not(.ready):not(.calm) .deck {
   visibility: hidden;
 }
-.tall.ready .top {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-}
-.tall.ready .top .studio {
-  grid-column: span 2;
-}
-.ready .top > * {
-  min-height: 44px;
-}
 .tall.ready #studio :is(.when a, .go a, [data-fuse]) {
   display: inline-flex;
   align-items: center;
@@ -675,9 +728,6 @@ html:not(.ready) .home .stop .apps {
   --app-w: 0px;
 }
 .home [data-fuse] {
-  min-height: 44px;
-}
-html:not(.ready) .top > * {
   min-height: 44px;
 }
 @media (max-width: 24rem) {
@@ -741,10 +791,23 @@ html:not(.ready) .top > * {
 .ready .home .stop:not(.on) :is(.apps-nav, .apps-nav button) {
   pointer-events: none;
 }
+/* Scroll inside the bevel. Long links would otherwise slide over the
+   metal lip when the phone is turned onto its side. */
 .ready .home .stop.long {
+  border-block: var(--edge) solid transparent;
+  padding-block: 0.5em;
+  scroll-padding-block: 0.5em;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #faa751 #1b0d28;
+}
+@media (max-width: 40rem) and (max-height: 25rem) {
+  .ready .home #talks.long h2 {
+    margin-bottom: 0.2em;
+  }
+  .ready .home #talks.long p {
+    margin-bottom: 0.32em;
+  }
 }
 .ready #studio .apps {
   --app-w: 0px;
