@@ -249,7 +249,7 @@ body {
   font-size: 0.95rem;
   line-height: 1.2;
 }
-.dash :is(button, a) {
+.dash button {
   pointer-events: auto;
   font: 700 1rem/1 var(--body);
   color: #1c0f0a;
@@ -263,17 +263,17 @@ body {
   padding: 0.62rem 0.8rem 0.5rem;
   cursor: pointer;
 }
-.dash :is(button, a):hover {
+.dash button:hover {
   background: #ffe27a;
 }
-.dash :is(button, a):active {
+.dash button:active {
   transform: translateY(2px);
 }
-.dash :is(button, a)[aria-current] {
+.dash button[aria-current] {
   background: #fff3d6;
   color: #a30f1c;
 }
-.dash :is(button, a):focus-visible {
+.dash button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 5px;
 }
@@ -604,7 +604,7 @@ html:not(.driving) [data-kind='studio'] a {
   }
 }
 /* end */
-.dash :is(a, button),
+.dash button,
 .tools button {
   min-height: 44px;
   box-sizing: border-box;
@@ -659,7 +659,7 @@ html:not(.driving) [data-kind='studio'] a {
   .pedals {
     gap: 0.65rem;
   }
-  .dash :is(button, a) {
+  .dash button {
     font-size: 0.91rem;
     padding: 0.55rem 0.46rem 0.45rem;
   }
@@ -674,7 +674,7 @@ html:not(.driving) [data-kind='studio'] a {
   .dash nav {
     gap: 0.54rem;
   }
-  .dash :is(button, a) {
+  .dash button {
     font-size: 0.88rem;
     padding: 0.55rem 0.32rem 0.45rem;
   }
@@ -689,8 +689,7 @@ html:not(.driving) [data-kind='studio'] a {
     justify-content: space-between;
     gap: 0.62rem;
   }
-  .dash nav button,
-  .pedals a {
+  .dash nav button {
     flex: 1 1 auto;
     text-align: center;
     font-size: 0.9rem;
