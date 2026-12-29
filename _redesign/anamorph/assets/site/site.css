@@ -643,7 +643,7 @@ html:not(.installed) .shop h2 {
   .top,
   .tall .top {
     padding-inline: 0.7rem;
-    font-size: min(0.86rem, 3.5vw);
+    font-size: 0.875rem;
     column-gap: min(0.3rem, 1vw);
   }
 }

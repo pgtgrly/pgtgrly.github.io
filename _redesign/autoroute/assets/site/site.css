@@ -898,7 +898,7 @@ html:not(.js) .next a {
   .front .top {
     gap: 0.2rem clamp(0.32rem, 1.82vw, 0.68rem);
     padding-inline: 0.65rem;
-    font-size: min(0.92rem, 3.96vw);
+    font-size: clamp(14px, 3.96vw, 0.92rem);
   }
 }
 @media (max-height: 46rem) {

@@ -476,7 +476,7 @@ html:not(.lit) :is([data-bang], [data-throw]) {
     padding-top: 2.7rem; /* under the small links */
     justify-content: space-between;
     gap: 0.6rem;
-    font-size: min(1rem, 4.1vw);
+    font-size: clamp(14px, 4.1vw, 1rem);
   }
   .sun .words {
     left: 0.9rem;

@@ -272,7 +272,7 @@ html:not(.js) .live {
   .front .top,
   .bench {
     gap: 0.3rem 1.1rem;
-    font-size: min(0.98rem, 4vw);
+    font-size: clamp(14px, 4vw, 0.98rem);
     white-space: nowrap;
     padding-top: 0.9rem;
     padding-bottom: 0.2rem;

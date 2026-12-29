@@ -286,7 +286,7 @@ Make the talk titles look like links and say that they are talks; then halve the
 - [x] **planisphere-4** (clear, small, seen, layout). On a phone only three posts are listed, without dates. *At:* phone, Writing. *File:* `assets/site/site.css:366`. *Fix:* Show all five with their dates; the sky above has the room.
 - [x] **planisphere-5** (clear, small, seen, reading). A fixed strip of 86 px says where the Moon is, in thin letters of 14 px, and sometimes runs to a third line that pushes against the slider. *At:* phone, whole page. *File:* `assets/site/site.css:380`. *Fix:* One short line, or none on a phone.
 - [x] **planisphere-6** (clear, small, seen, reading). On a desktop "All posts" stands on the light of the camp fire and can hardly be read, and the hint below it is cut off by the strip. *At:* desktop, Writing. *File:* `assets/site/site.css:167`. *Fix:* Raise the list, or put a dark ground behind it.
-- [ ] **planisphere-7** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line.
+- [x] **planisphere-7** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line. *Checked:* The row fits at 320 × 568 and at 11 more sizes through 1440 × 900.
 
 ### spores (reads 4 of 5)
 
@@ -342,7 +342,7 @@ Stop the words of all stops from piling up on the first screen; it is one line i
 - [x] **kinegram-4** (clear, medium, seen, tapping). On the last screen the seven links are small, tilted and close together on a narrow wedge of the table. *At:* phone, end. *File:* `assets/site/site.css:402`. *Fix:* Come closer with the camera or lay the last links flat, in one column.
 - [x] **kinegram-5** (minor, small, seen, layout). On a desktop the post titles fan out in tilted columns, "All posts" hangs under the third one, and single words ("library", "Preface") stand alone on a line. *At:* desktop, writing. *File:* `assets/site/site.css (.five li)`. *Fix:* Wider columns with text-wrap: balance.
 - [x] **kinegram-6** (minor, medium, seen, motion). For more than a second after a stop is reached the figures and the lettering on the rim ("Talks", "Twelve horses") are a double, blurred image. *At:* phone and desktop, horses, studio, talks. *File:* `assets/site/scene.js (#smear)`. *Fix:* Let the disc come to its right speed before the stop is reached. Checked all seven stops on phone and desktop. Speed not measured.
-- [ ] **kinegram-7** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line.
+- [x] **kinegram-7** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line. *Checked:* The later portrait rule already sets the links at 14.88 px on a 320 × 568 phone. Checked the computed size and the layout. No change needed.
 
 ### overworld (reads 4 of 5)
 
@@ -411,7 +411,7 @@ Stop the automatic sway while somebody reads: it blurs the words and switches of
 - [x] **anamorph-3** (clear, small, seen, reading). Brown shadow bars and light patches cross the last links; Blog and the end of All worlds nearly vanish in the light on a desktop while they are painted. *At:* desktop, Find me. *File:* `assets/site/site.css:273`. *Fix:* Move the block out of the window's light, or paint it in full ink.
 - [x] **anamorph-4** (clear, medium, seen, finding the way). Words are sharp and their links work only within about a quarter of a screen of the exact spot; the sections are two to three screens apart, so a thumb often stops where they are slanted, faded or gone. *At:* phone and desktop, whole page. *File:* `assets/site/main.js:147`. *Fix:* Hold the camera at each stop for part of the scroll (a flat piece in wantU), or let the page come to rest on stops.
 - [x] **anamorph-5** (minor, small, code, tapping). Menu chips are 33 px high with 5 px between them. *At:* phone, top. *File:* `assets/site/site.css:489`. *Fix:* Raise the padding to 0.7rem. S5 may have settled it: look again after that. Reviewed all six stops on a phone and desktop in Chromium, including the studio and the final wall. On this software renderer, speed not measured.
-- [ ] **anamorph-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line.
+- [x] **anamorph-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line. *Checked:* The row fits at 320 × 568 and at 11 more sizes through 1440 × 900.
 
 ### backstage (reads 4 of 5)
 
@@ -699,7 +699,7 @@ Let the words stay on their shelves for most of each stop, so that nobody scroll
 - [x] **library-3** (clear, small, seen, reading). On a phone the studio's words shrink until they fit their shelf: running text of about 13 px in a slender old face. *At:* phone, studio. *File:* `assets/site/panels.js:65`. *Fix:* Leave out the second paragraph about the app on a phone, and never go below 15 px.
 - [x] **library-4** (minor, small, seen, layout). The search box is always there and takes the lowest 80 px of the phone, on top of the fixed menu. *At:* phone, all stops. *File:* `assets/site/site.css:274`. *Fix:* A small button with a glass that opens the box.
 - [x] **library-5** (minor, small, seen, reading). On a desktop the words about the job are small (about 14 px) and stand aslant inside the magnifying glass. *At:* desktop, job. *File:* `assets/site/panels.js:63`. *Fix:* Larger letters for this stop, and the wall straight to the eye.
-- [ ] **library-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line.
+- [x] **library-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line. *Checked:* The row fits at 320 × 568 and at 11 more sizes through 1440 × 900.
 
 ### air (reads 3 of 5)
 
@@ -975,7 +975,7 @@ Let each section stand still and whole for a stretch of the scroll, so that no l
 - [x] **autoroute-3** (clear, medium, seen, overlap). Words lie on a tilted board and slide with the camera, so between two sections their ends are cut off at the edge of the screen (studio and app on a phone, studio and talks on a desktop). *At:* phone and desktop, studio, Word Game Pop, talks. *File:* `assets/site/stage.js:152`. *Fix:* Hold the camera at each section for part of the scroll, or let the page come to rest on sections.
 - [x] **autoroute-4** (minor, small, seen, layout). The last line of the hint falls off the bottom of the first screen, even with no browser bar. *At:* phone, first screen. *File:* `assets/site/board.js:41`. *Fix:* Shorten the hint to its first sentence or move it up.
 - [x] **autoroute-5** (minor, small, seen, tapping). Menu and exits stand in two rows of thin type close together, the second out of line with the first. *At:* phone, top. *File:* `assets/site/site.css:633`. *Fix:* Set the exits flush left under the menu with 10 px more space. S5 may have settled it: look again after that.
-- [ ] **autoroute-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line.
+- [x] **autoroute-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line. *Checked:* The row fits at 320 × 568 and at 11 more sizes through 1440 × 900.
 
 ### bricks (reads 4 of 5)
 
@@ -990,7 +990,7 @@ Keep the words on the booklet longer: a visitor who stops at random meets blank 
 - [x] **bricks-3** (clear, medium, seen, words). The booklet that carries the words is blank or turning its page for a large part of the way: two of six screens on the way down, and the talks were never caught readable. *At:* phone and desktop, between job, talks and writing. *File:* `assets/site/site.css:120`. *Fix:* Shorten each act from 230svh to about 150svh and turn the page faster. Speed not measured.
 - [x] **bricks-4** (minor, small, seen, layout). Three rows of links and buttons at the top, the third out of line with the others. *At:* phone, top. *File:* `assets/site/site.css:562`. *Fix:* Move the brick buttons to the bottom edge, exits flush left.
 - [x] **bricks-5** (minor, small, seen, letters). In the stud typeface a capital W looks like a square U with a stroke, so "Writing", "Word" and "AWS" are puzzling at first. *At:* phone and desktop, headings. *File:* `assets/site/type/type.css:4`. *Fix:* Redraw W with slanted or lower middle strokes.
-- [ ] **bricks-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line.
+- [x] **bricks-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line. *Checked:* The row fits at 320 × 568 and at 11 more sizes through 1440 × 900.
 
 ### carryon (reads 5 of 5)
 
@@ -1661,7 +1661,7 @@ Shorten the two longest ways between the places, and keep Blog and Résumé in r
 - [x] **sunbeam-1** (clear, small, seen, words). More than eight of the 14 phone screens lie between the places and hold only the picture and one caption each: fields, potatoes, the house. *At:* phone and desktop, between talks, studio, Writing and Find me. *File:* `assets/site/site.css:73`. *Fix:* Cut the two longest ways from 250svh to about 150svh on phones.
 - [x] **sunbeam-2** (clear, small, seen, finding the way). The menu goes with the first screen; the way to the résumé or the blog comes back only at the very end. *At:* phone and desktop, whole page. *File:* `assets/site/site.css:216`. *Fix:* Let a small Blog / Résumé pair stay in the corner opposite the ruler. *C1 checked:* Checked five stops at both sizes. On the phone the links sit between the two lower talks, clear of the dates, and move above the writing panel.
 - [x] **sunbeam-3** (minor, small, seen, other). The hint tells a phone visitor that the light goes where they point. *At:* phone, first screen. *File:* `index.html:25`. *Fix:* A second wording for touch: 'Tap, and the light goes there'.
-- [ ] **sunbeam-4** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line.
+- [x] **sunbeam-4** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line. *Checked:* The row fits at 320 × 568 and at 11 more sizes through 1440 × 900.
 
 ### taper (reads 5 of 5)
 

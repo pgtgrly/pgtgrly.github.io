@@ -751,7 +751,7 @@ html:not(.js) .five {
 /* a small phone: the whole menu stays on one line */
 @media (max-width: 26.5rem) {
   .top {
-    font-size: min(0.94rem, 3.7vw);
+    font-size: clamp(14px, 3.7vw, 0.94rem);
     column-gap: min(1rem, 2.6vw);
   }
 }
