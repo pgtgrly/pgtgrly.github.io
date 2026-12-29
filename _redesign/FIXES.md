@@ -1729,6 +1729,36 @@ The lantern letters are legible in both arrangements. The crew and app mark stay
 
 - [ ] **lanterns-1** (clear, small, seen, reading). On the phone the reflections behind the boat compete with the studio paragraph. Writing shows four entries and no sign of the index. At the end Blog sits by itself. *File:* `index.html`, `assets/site/site.css`. *Fix:* Shade the water behind type, bring All posts into the heading row, make titles easier to spot as links and balance the final rows.
 
+### midway (reads 5 of 5)
+
+The carousel sign and the organ titles fit in a glance. The winch leaves the studio controls clear, the ticket press sits alongside or above all five titles and the wheel has its own space at the end. Both screens show the action close to its subject.
+
+- [ ] **midway-1** (minor, small, seen, reading). Underlining venues and dates like the titles makes the ticket look full of separate links. On the phone Blog sits alone in a row of the last ticket. *File:* `assets/site/site.css`. *Fix:* Reserve underlines for titles, keep each whole ticket entry tappable and even out the last rows.
+
+### pneumatic (reads 4 of 5)
+
+The depot sign and brass horns read clearly. The stamp and the word on the carriage both agree with the app. The drawing machine clears the list in both layouts. The envelope on the weather vane stays above the last card.
+
+- [ ] **pneumatic-1** (clear, small, seen, layout). On the phone San Jose splits after San. There is a lot of blank paper between the app link and arrows, All posts brushes the foot of its card and Résumé sits alone. *File:* `assets/site/site.css`. *Fix:* Bring related controls together, keep the venue together, give the index some space and balance the contact rows. Underline titles only in both lists.
+
+### aurora (reads 5 of 5)
+
+The reflected name fades before the bio. Both whales leave the talk links in dark water, the ice tiles point to the app and all five entries fit beside the book. The lighthouse beam stays above the final links on the phone and beside them on desktop.
+
+- [ ] **aurora-1** (minor, small, seen, layout). On the phone the moon appears to sit on the fox's head, right between its ears. Résumé is on a line of its own. The many underlines compete with the pale dates and venues. *File:* `assets/site/`. *Fix:* Leave a visible gap between the moon and the fox, group the last links and underline just the list titles.
+
+### mosaic (reads 4 of 5)
+
+Both dolphins clear the lettering. The horn and the studio shield stay above their cards on the phone and beside them on desktop. The ink pours towards the drawing and the last ship is well framed in its arch.
+
+- [ ] **mosaic-1** (clear, small, seen, finding the way). The fifth date reaches the bottom of the phone, leaving the index below the fold. Underlines run through dates and venues, and Spin the shield looks just like Visit the studio. Résumé is alone on a second line. *File:* `assets/site/site.css`. *Fix:* Give the writing tablet more room, underline titles, distinguish actions from links and balance the final rows.
+
+### cinema (reads 4 of 5)
+
+The projector leaves just enough room for the bio. The clapperboard, reel and film cutter line up with their ticket buttons. All five posts are visible on both screens. The neon sign and its reflection stay clear of Find me.
+
+- [ ] **cinema-1** (clear, small, seen, reading). The thin, compressed dates and conference lines sit directly over their own underlines. At phone width both Résumé and Front page end up on lines of their own. *File:* `assets/site/site.css`. *Fix:* Let the secondary text breathe, underline titles alone and give the short rows more even breaks.
+
 ## 8. Waits for PG
 
 Nothing here is a fault. Do not start any of it without PG's answer.
