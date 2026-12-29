@@ -21,8 +21,7 @@ body {
 }
 @media (min-width: 52.01rem) and (min-height: 46.01rem) and (min-aspect-ratio: 9/10) {
   .bench .skip:focus {
-    top: 0.9rem;
-    left: 16rem;
+    top: 4.6rem;
   }
 }
 .watch {
@@ -63,8 +62,9 @@ body {
   top: 0;
   left: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  white-space: nowrap;
+  gap: 1.2rem;
   padding: 0.6rem var(--gutter);
 }
 .top a,
@@ -304,8 +304,7 @@ html:not(.lit) .talks {
 @media (max-width: 52rem), (max-height: 46rem), (max-aspect-ratio: 9/10) {
   .bench .top {
     right: 0;
-    flex-direction: row;
-    gap: 0 1.1rem;
+    gap: 0 clamp(0.6rem, 3.2vw, 1.1rem);
     padding: 0 1.15rem;
     font-size: 0.96rem;
     background: rgb(241 242 244 / 0.94);
@@ -379,9 +378,6 @@ html:not(.lit) .talks {
   .lit [data-act='studio']:not(.second) .b {
     pointer-events: none;
     clip-path: inset(100%);
-  }
-  .bench .top a:nth-child(3) {
-    display: none;
   }
   .lit [data-act='back'] .note.a {
     top: auto;
@@ -697,6 +693,9 @@ html:not(.lit):not(.flat) .bench [data-sound] {
     grid-column: 1;
   }
   html:not(.lit) .bench .act:first-child h1 {
+    /* The printed watch occupies the right column of a 76rem sheet. */
+    font-size: min(12vw, 9.25rem);
+    text-wrap: balance;
     align-self: end;
   }
   html:not(.lit) .bench .act:first-child .note {

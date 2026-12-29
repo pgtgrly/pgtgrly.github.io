@@ -16,7 +16,7 @@ layout: null
 <nav class="fuse" aria-label="Tonight’s programme"><ol><li><a href="#name"><span>The name</span><span class="short">Start</span></a></li><li><a href="#studio"><span>The studio</span><span class="short">Studio</span></a></li><li><a href="#talks"><span>The day job</span><span class="short">Talks</span></a></li><li><a href="#writing"><span>Writing</span><span class="short">Posts</span></a></li><li><a href="#yours"><span>Your turn</span><span class="short">Shells</span></a></li><li><a href="#last"><span>The finale</span><span class="short">Finale</span></a></li></ol><i class="spark" aria-hidden="true"></i></nav>
 <main id="display" tabindex="-1">
   <section class="cue" id="name" aria-label="{{ t.name }}"><div class="words">
-    <div><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p><p class="links"><a href="/blog/">{{ site.data.things.say.blog }}</a> <a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p></div>
+    <div><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p><p class="links">{% include site-links.html %}</p></div>
     <div class="live"><p class="aside">Tap the sky for a shell or the water for a splash.</p><p class="links"><button type="button" data-sound aria-pressed="false">Sound on</button></p></div>
   </div></section>
   <section class="cue" id="studio" aria-labelledby="h-studio"><div class="words">

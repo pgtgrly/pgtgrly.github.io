@@ -367,11 +367,13 @@ button[aria-pressed='true'] {
 }
 /* without 3D */
 html:not(.js) .front {
+  /* Without the fuse at the top, the two exits can move up. */
+  --exits-top: 0.3rem;
   background: linear-gradient(#101a33, #0a0f1f 26rem, #05070f 60rem) no-repeat #05070f;
 }
 html:not(.js) .poster {
   width: min(100% - 2.6rem, 40rem);
-  margin: 3rem auto 0;
+  margin: 4.5rem auto 0;
   filter: drop-shadow(0 0 14px #ff9a3c99);
 }
 html:not(.js) main {
