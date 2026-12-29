@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: where the visitor is, where the wind is, and what is drawn.
 import { whenIdle, whileVisible } from './visible.js';
+import { pageTurns } from './page-turns.js';
 import { World } from './world.js';
 import { Steed } from './steed.js';
 import words, { mixed, speller, tilesFor } from './words.js';
@@ -89,6 +90,13 @@ function size() {
 }
 const spots = () => stops.map((el) => page(el));
 let laid = [];
+let turns;
+// Work out which part is still in view before the painter orders the strips.
+function measureCloth() {
+  size();
+  laid = spots();
+  turns?.fit();
+}
 // Measure links before painting. A printed copy gets only numbers and
 // strings. The moving painting also keeps the focusable links themselves.
 function matter(el) {
@@ -131,8 +139,7 @@ function make(i) {
 // everything again: at the start, and when the page has changed its shape
 function build() {
   if (flat) {
-    size();
-    laid = spots();
+    measureCloth();
     flat.reset(stops.map(layout), unit, narrow ? 30 : 44, fold);
     measure();
     invalidate();
@@ -146,8 +153,7 @@ function build() {
   );
   const horse = steed && { ...steed };
   world.empty();
-  size();
-  laid = spots();
+  measureCloth();
   steed = new Steed(world, say);
   steed.it.piece.done = 1;
   const now = seen();
@@ -399,6 +405,7 @@ async function start() {
     root.classList.add('flat');
   }
   build();
+  turns = pageTurns();
   let shape = [innerWidth, innerHeight, root.scrollHeight];
   const again = () => {
     const now = [innerWidth, innerHeight, root.scrollHeight];
@@ -407,8 +414,10 @@ async function start() {
       Math.abs(now[2] - shape[2]) < 3 &&
       (now[1] === shape[1] || (narrow && matchMedia('(hover: none)').matches));
     if (same) return measure();
-    shape = now;
     build();
+    // The new unit can change the length of the cloth. Save the final
+    // height so the ResizeObserver does not request the whole job again.
+    shape = [innerWidth, innerHeight, root.scrollHeight];
   };
   let soon;
   const wait = () => {
