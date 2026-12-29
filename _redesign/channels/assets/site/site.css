@@ -380,7 +380,16 @@ html:not(.js) .meet {
   color: #ffd166;
   font: 700 1rem/1 var(--body);
 }
+.meet button:focus-visible {
+  box-sizing: border-box;
+  width: max-content;
+  min-height: 44px;
+  max-width: calc(100% - 2rem);
+}
 .meet button:not(:focus-visible) {
+  /* The television takes the tap. The keyboard equivalents stay in
+     the tab order without intercepting the centre of the screen. */
+  pointer-events: none;
   width: 1px;
   height: 1px;
   padding: 0;
