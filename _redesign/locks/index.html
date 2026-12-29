@@ -12,7 +12,7 @@ layout: null
 <body class="front" id="top">
 <a href="#chimes" class="skip">Skip to the words</a>
 <canvas aria-hidden="true" class="world"></canvas>
-<header data-stop="lock">
+<header class="stop" data-stop="lock">
   <div class="menu">
     <nav aria-label="Site">{% include site-links.html %}</nav>
     {% include exits.html %}
@@ -25,7 +25,7 @@ layout: null
   </div>
 </header>
 <main id="chimes">
-  <section class="room" data-stop="chime" aria-labelledby="bell">
+  <section class="stop room" data-stop="chime" aria-labelledby="bell">
     <div data-view></div>
     <div class="leaf">
       <p class="aside live"><button type="button" data-tap>Tap to strike the bell.</button></p>
@@ -38,7 +38,7 @@ layout: null
       </ul>
     </div>
   </section>
-  <section class="room verso" data-stop="studio" aria-labelledby="key">
+  <section class="stop room verso" data-stop="studio" aria-labelledby="key">
     <div data-view></div>
     <div class="leaf">
       <p class="aside live"><button type="button" data-tap>Tap to lift the pins.</button></p>
@@ -58,7 +58,7 @@ layout: null
       <a class="turn" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
     </div>
   </section>
-  <section class="room" data-stop="writing" aria-labelledby="notes">
+  <section class="stop room" data-stop="writing" aria-labelledby="notes">
     <div data-view></div>
     <div class="leaf">
       <p class="aside live"><button type="button" data-tap>Tap to wind the songbird.</button></p>
@@ -71,7 +71,7 @@ layout: null
     </div>
   </section>
 </main>
-<footer class="room verso" data-stop="vault">
+<footer class="stop room verso" data-stop="vault">
   <div data-view></div>
   <div class="leaf">
     <h2>Find me</h2>
