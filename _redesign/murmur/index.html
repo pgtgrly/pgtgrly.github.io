@@ -14,7 +14,7 @@ layout: null
 {% include exits.html %}
 <canvas class="sky" aria-hidden="true"></canvas>
 <header class="act name" data-act="name">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span>{{ t.studio.name }}</span><span class="brief">Studio</span></a></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html %}</nav>
   <h1>{% assign n = t.name | split: " " %}{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
   <div class="say">
     <p class="lede">{{ t.bio }}</p>
