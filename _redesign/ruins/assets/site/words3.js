@@ -95,7 +95,7 @@ export class Sign {
       // This stone faces the camera at its stop. Android can misregister
       // shadows and individual glyphs when a whole article is projected
       // with perspective. Keep the type on the screen's own pixel grid.
-      const alpha = k > 0 ? smooth(0.052, 0.007, Math.abs(u - this.i)) : 0;
+      const alpha = k > 0 ? smooth(0.065, 0.025, Math.abs(u - this.i)) : 0;
       this.fade(alpha);
       return;
     }
