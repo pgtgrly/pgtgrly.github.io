@@ -3,7 +3,21 @@
 // raised letters carries the crown of the board across the name.
 import { nameRows } from './words.js';
 import { font } from './faces.js';
-import { sin, cos, PI, min, max, brush, line, oval, place, paper, wash, bloom } from './paintbox.js';
+import {
+  backedBy,
+  sin,
+  cos,
+  PI,
+  min,
+  max,
+  brush,
+  line,
+  oval,
+  place,
+  paper,
+  wash,
+  bloom,
+} from './paintbox.js';
 import { cream, red, dark, gold, midnight, star, panel } from './grounds.js';
 
 const outline =
@@ -144,7 +158,7 @@ export function pennant(c, x, y, side, t, scale = 1) {
 }
 export function marquee(s, k) {
   const sign = paper(964, 561, board, min(2.25, max(0.62, s.sharp * k)));
-  return function letters(c, t) {
+  function draw(c, t) {
     for (const side of [-1, 1]) pennant(c, side * 301, -142, side, t + side * 1.2, 0.95);
     c.drawImage(sign, -482, -253, 964, 561);
     for (let i = 0; i < 5; i++) {
@@ -155,5 +169,6 @@ export function marquee(s, k) {
       const u = 0.5 + 0.5 * cos(t * 3 + n * PI);
       oval(c, 318 * n, 90, 29, 29, bloom(c, 318 * n, 90, 29, 'rgba(255,246,196,' + u + ')', '#ffcf4b00'));
     }
-  };
+  }
+  return backedBy(draw, sign);
 }

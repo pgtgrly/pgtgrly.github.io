@@ -2,6 +2,7 @@
 // The bowl, seen from the upper deck behind home. All the tiny
 // figures, windows and blades of light are painted just once per size.
 import {
+  backedBy,
   random,
   mix,
   min,
@@ -239,7 +240,7 @@ export function grounds(s) {
     const y = edge - min(0.2 * W, 150 * k) * ((2 * x) / W - 1) ** 2 + (specks() - 0.5) * 132 * k;
     return [x, y, specks() * TAU, specks() * 0.67];
   });
-  return function backdrop(c, t, u) {
+  function draw(c, t, u) {
     c.drawImage(skyline, 0, 0, W, H);
     if (u > 0.01) {
       const darken = mix(0.38, 0.53, sin(PI * min(1, (u - 1) / 2)) ** 2);
@@ -254,5 +255,6 @@ export function grounds(s) {
       c.fillRect(x - q, y - 1, 2 * q, 2);
       c.fillRect(x - 1, y - q, 2, 2 * q);
     }
-  };
+  }
+  return backedBy(draw, skyline);
 }

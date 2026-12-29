@@ -16,6 +16,8 @@ const sounds = ['release', 'spin', 'crack', 'clack', 'salute'];
 const events = sounds.map(() => ({ time: -12, count: 0 }));
 
 function size(s) {
+  s.field?.release();
+  s.letters?.release();
   s.field = grounds(s);
   s.letters = null;
 }
@@ -34,6 +36,7 @@ function first(s, c, t, k) {
   const moment = age(s, 0),
     side = events[0].count % 2 ? 1 : -1;
   if (!s.letters || s.boardSize !== k) {
+    s.letters?.release();
     s.letters = marquee(s, k);
     s.boardSize = k;
   }

@@ -101,6 +101,13 @@ function outline(shape) {
   }
   return path;
 }
+// Stroke the current path. Animated curves can change their control points
+// each frame without building a new SVG string or retaining a Path2D.
+export function stroke(c, ink, w = 1) {
+  c.strokeStyle = ink;
+  c.lineWidth = w;
+  c.stroke();
+}
 export function line(c, shape, ink, w = 1) {
   c.strokeStyle = ink;
   c.lineWidth = w;

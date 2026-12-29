@@ -81,12 +81,12 @@ function visor(c, x, y, w, h, look, lid) {
 function blink(t) {
   return max(0.08, min(1, (1 - cos(t * 1.86)) * 70));
 }
+const jerseyCut = new Path2D('M-53 -38L-11 -56 11 -56 53 -38 64 30Q6 51 -64 30Z');
 function jersey(c, x, y, k) {
   place(c, x, y, 0, k, () => {
-    const shape = 'M-53 -38L-11 -56 11 -56 53 -38 64 30Q6 51 -64 30Z';
-    brush(c, shape, wash(c, -55, 0, 60, 0, '#cc876b', cream, '#fff9e4', '#d7a56e'), dark, 6);
+    brush(c, jerseyCut, wash(c, -55, 0, 60, 0, '#cc876b', cream, '#fff9e4', '#d7a56e'), dark, 6);
     c.save();
-    c.clip(new Path2D(shape));
+    c.clip(jerseyCut);
     for (let i = -4; i < 5; i++) panel(c, i * 15, -57, 2, 105, '#324a69');
     c.restore();
     line(c, 'M-52 -40L0 -12 52 -40', plum, 9);

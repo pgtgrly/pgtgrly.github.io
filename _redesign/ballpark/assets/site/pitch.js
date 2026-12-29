@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two pieces of leather meet along a single closed curve on the
 // sphere. Compute the seam, its tangent and all the needle holes once.
-import { TAU, cos, sin, hypot, max, oval, place, bloom, random, paper } from './paintbox.js';
+import { stroke, TAU, cos, sin, hypot, max, oval, place, bloom, random, paper } from './paintbox.js';
 import { cream, red, dark } from './grounds.js';
 
 const pairs = 108;
@@ -63,14 +63,17 @@ function hide() {
     oval(c, r * 0.64, r * 0.37, r * 0.41, r * 0.068, '#ffffff64', -0.413);
   });
 }
+// All balls share one scratch array. Save the visible stitches while
+// tracing the continuous seam so its shadow can be painted first.
+const stitches = new Float32Array(pairs * 6);
 let shell;
 function seams(c, angle, roll) {
   const v = cos(angle),
     w = sin(angle),
     p = cos(roll),
     q = sin(roll);
-  const track = new Path2D(),
-    stitches = new Path2D();
+  c.beginPath();
+  let n = 0;
   let open = false;
   for (let j = 0; j <= pairs; j++) {
     const i = (j % pairs) * stride;
@@ -85,9 +88,9 @@ function seams(c, angle, roll) {
     const xx = x * v + z * w,
       yy = r * q + y * p;
     if (!open) {
-      track.moveTo(xx, yy);
+      c.moveTo(xx, yy);
       open = true;
-    } else track.lineTo(xx, yy);
+    } else c.lineTo(xx, yy);
     if (j === pairs) break;
     const ax = join[i + 3],
       ay = join[i + 4],
@@ -95,24 +98,25 @@ function seams(c, angle, roll) {
       bx = join[i + 6],
       by = join[i + 7],
       bz = join[i + 8];
-    stitches.moveTo(ax * v + az * w, (az * v - ax * w) * q + ay * p);
-    stitches.lineTo(xx, yy);
-    stitches.lineTo(bx * v + bz * w, (bz * v - bx * w) * q + by * p);
+    stitches[n++] = ax * v + az * w;
+    stitches[n++] = (az * v - ax * w) * q + ay * p;
+    stitches[n++] = xx;
+    stitches[n++] = yy;
+    stitches[n++] = bx * v + bz * w;
+    stitches[n++] = (bz * v - bx * w) * q + by * p;
   }
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  c.strokeStyle = '#b871535d';
-  c.lineWidth = 0.077;
-  c.stroke(track);
-  c.strokeStyle = '#72412f';
-  c.lineWidth = 0.018;
-  c.stroke(track);
-  c.strokeStyle = '#901532';
-  c.lineWidth = 0.028;
-  c.stroke(stitches);
-  c.strokeStyle = red;
-  c.lineWidth = 0.015;
-  c.stroke(stitches);
+  stroke(c, '#b871535d', 0.077);
+  stroke(c, '#72412f', 0.018);
+  c.beginPath();
+  for (let i = 0; i < n; i += 6) {
+    c.moveTo(stitches[i], stitches[i + 1]);
+    c.lineTo(stitches[i + 2], stitches[i + 3]);
+    c.lineTo(stitches[i + 4], stitches[i + 5]);
+  }
+  stroke(c, '#901532', 0.028);
+  stroke(c, red, 0.015);
 }
 
 export function ball(c, x, y, r, phase, tilt = -0.27, ink = true) {
