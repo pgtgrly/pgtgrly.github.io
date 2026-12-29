@@ -31,10 +31,21 @@ export function menu() {
   for (const a of links) {
     if (!list.some((el) => el.href === a.href && reachable(el))) faults.add('cannot reach ' + a.textContent);
   }
-  if (row.hidden) return [...faults];
   const native = [...document.links].filter((a) => !a.closest('#site-links,#first-view'));
-  if (links.every((a) => native.some((other) => a.href === other.href && reachable(other))))
-    faults.add('site menu duplicates visible links');
+  const together = native.some(
+    (first) =>
+      first.href === links[0].href &&
+      links.every((a) =>
+        native.some(
+          (other) => first.parentElement === other.parentElement && a.href === other.href && reachable(other),
+        ),
+      ),
+  );
+  if (row.hidden) {
+    if (!together) faults.add('site links are scattered');
+    return [...faults];
+  }
+  if (together) faults.add('site menu duplicates visible links');
   const r = row.getBoundingClientRect();
   if (
     row.scrollWidth > row.clientWidth + 1 ||

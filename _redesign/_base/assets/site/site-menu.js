@@ -189,12 +189,18 @@ function seat(menu, boxes, w, h, previous) {
 export function keepMenu(template) {
   if (!template || !window.IntersectionObserver) return;
   const menu = template.content.firstElementChild;
-  // Resolve relative hrefs against this page, not the inert template document.
+  // Resolve relative hrefs here, not in the inert template document.
+  // A post link, a footer and Visit the studio can all be visible at
+  // once. Only a group of links together can replace the menu.
   const originals = [...document.links].filter((el) => !el.closest('#first-view'));
   document.body.append(menu);
-  const destinations = [...menu.querySelectorAll('a')].map((a) =>
-    originals.filter((el) => el.href === a.href),
-  );
+  const urls = [...menu.querySelectorAll('a')].map((a) => a.href);
+  const groups = originals
+    .filter((el) => el.href === urls[0])
+    .map((first) =>
+      urls.map((url) => originals.find((el) => el.parentElement === first.parentElement && el.href === url)),
+    )
+    .filter((group) => group.every(Boolean));
   let frame,
     quiet,
     where,
@@ -207,7 +213,7 @@ export function keepMenu(template) {
       h = innerHeight;
     if (
       document.documentElement.hasAttribute('data-starting') ||
-      destinations.every((group) => group.some((el) => available(el, w, h, menu)))
+      groups.some((group) => group.every((el) => available(el, w, h, menu)))
     ) {
       if (!menu.hidden) menu.hidden = true;
       where = null;
@@ -263,7 +269,7 @@ export function keepMenu(template) {
   // Below fades the opening sign in after the first drawing. On a
   // slow renderer the first frame can outlast a timer. Follow the
   // transition itself, only for elements containing a destination.
-  const exits = destinations.flat();
+  const exits = groups.flat();
   function faded(event) {
     if (event.propertyName === 'opacity' && exits.some((a) => event.target.contains(a))) queue();
   }
