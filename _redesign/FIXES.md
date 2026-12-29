@@ -1835,12 +1835,12 @@ I read the opening, studio, work, writing and last links of Caldera, Gantry, Loc
 ### nesting
 
 - [x] **nesting-1** (minor, small, seen, layout). The last date fits but the curl of the page falls below the screen. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The full curve appears below April 2018.
-- [ ] **nesting-2** (clear, small, seen, tapping). When the last link comes into view the shortcuts meet the flower button. A painted corner crowds the F in Find me on a short landscape phone. *At:* 320 × 568 and 844 × 390. *File:* `assets/site/site.css`. *Fix:* Give the button and the heading room inside the painted border.
+- [x] **nesting-2** (clear, small, seen, tapping). When the last link comes into view the shortcuts meet the flower button. A painted corner crowds the F in Find me on a short landscape phone. *At:* 320 × 568 and 844 × 390. *File:* `assets/site/site.css`. *Fix:* Give the button and the heading room inside the painted border. *Checked:* The flower prompt clears the menu at 320 × 568. Find me clears both corner flowers at 390 × 844 and 844 × 390.
 
 ### patang
 
 - [x] **patang-1** (clear, small, seen, reading). The last story ends at the bottom of the screen and its date is out of view. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The title, April 2018 and the edge of the paper all fit below the parrot.
-- [ ] **patang-2** (clear, small, seen, overlap). Scrolling the last story into view leaves only the end of “Tap to send the letter” beside the menu. *At:* 320 × 568. *File:* `assets/site/site.css`. *Fix:* Leave room for the cue and the menu at both ends of the list.
+- [x] **patang-2** (clear, small, seen, overlap). Scrolling the last story into view leaves only the end of “Tap to send the letter” beside the menu. *At:* 320 × 568. *File:* `assets/site/site.css`. *Fix:* Leave room for the cue and the menu at both ends of the list. *Checked:* The cue is fully visible above all five titles and dates after scrolling the last link into view at 320 × 568.
 
 ### peloton
 
