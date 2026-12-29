@@ -1228,3 +1228,56 @@ html:not(.js) .line {
     min-height: min(68vw, 58svh);
   }
 }
+/* A short place name stays together, a long one can still wrap. */
+.front li bdi {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+@media (max-width: max(554px, 34.625rem)) {
+  /* Group profiles, then ways out, in balanced rows at phone width. */
+  .cove :is(ul, .leave) {
+    max-width: 16.625rem;
+    margin-inline: auto;
+    justify-content: center;
+    column-gap: 1rem;
+  }
+  .cove .leave {
+    max-width: 16.35rem;
+  }
+  .log .course {
+    margin-top: 0.125rem;
+  }
+  .log .course a {
+    padding-block: 0.35rem;
+  }
+  .log .course li::before {
+    top: 0.36rem;
+  }
+  .log .course span {
+    margin-top: 0.14rem;
+  }
+  .log .quay {
+    padding-block: 1.03rem 1.12rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+  }
+  .log h2 {
+    margin: 0;
+  }
+  @media (min-width: 21.75rem) {
+    .log .quay {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 0.4rem;
+    }
+    .log .read {
+      display: contents;
+    }
+    .log .read .aside,
+    .log .course {
+      grid-column: 1/-1;
+    }
+  }
+}
