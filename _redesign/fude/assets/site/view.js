@@ -11,8 +11,8 @@ const unit = (a) => {
 const NEAR = 0.5;
 const FAR = 900;
 
-// at: the eye. to: what it looks at. fov: the height of the picture in degrees. lift: slides the picture up or down without tilting it, as a view camera does
-export function look({ at, to, fov, lift = 0, aspect, high }) {
+// at: the eye. to: what it looks at. fov: the height of the picture in degrees. lift and shift: slide the picture without tilting it, as a view camera does
+export function look({ at, to, fov, lift = 0, shift = 0, aspect, high }) {
   const back = unit(sub(at, to));
   const right = unit(cross([0, 1, 0], back));
   const up = cross(back, right);
@@ -23,7 +23,7 @@ export function look({ at, to, fov, lift = 0, aspect, high }) {
   const [r, u, k] = [row(right), row(up), row(back)];
   const m = new Float32Array(16);
   for (let i = 0; i < 4; i++) {
-    m[i * 4] = (f / aspect) * r[i];
+    m[i * 4] = (f / aspect) * r[i] - shift * k[i];
     m[i * 4 + 1] = f * u[i] - lift * k[i];
     m[i * 4 + 2] = a * k[i] + (i === 3 ? b : 0);
     m[i * 4 + 3] = -k[i];
@@ -38,8 +38,34 @@ export function look({ at, to, fov, lift = 0, aspect, high }) {
   };
   // which way a dot of the sheet looks from here, 1 deep
   view.ray = (x, y) => {
-    const [u, v] = [(((x / view.wide) * 2 - 1) * aspect) / f, (1 - (y / high) * 2 - lift) / f];
+    const [u, v] = [(((x / view.wide) * 2 - 1 - shift) * aspect) / f, (1 - (y / high) * 2 - lift) / f];
     return [0, 1, 2].map((i) => right[i] * u + up[i] * v - back[i]);
   };
   return view;
+}
+
+// The valley was folded to fit the first page. Keep the whole drying
+// line, the app banner and the dog in the part left clear of the story
+// even if the reader has since turned the page on its side.
+export function hang(view, yard, left, top, right, bottom) {
+  const { wide, high } = view;
+  if (right <= left || bottom <= top) return;
+  const points = [];
+  for (const x of [yard.mid() - yard.span / 2 - 1.7, yard.mid() + yard.span / 2 + 0.6]) {
+    points.push(view.spot(yard.P(x, yard.top() + 0.7, -1.2)));
+    points.push(view.spot(yard.P(x, -0.25, 3.5)));
+  }
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const l = Math.min(...xs),
+    r = Math.max(...xs);
+  const t = Math.min(...ys),
+    b = Math.max(...ys);
+  if (l >= left && r <= right && t >= top && b <= bottom) return;
+  const zoom = Math.min(2.2, (right - left) / (r - l), (bottom - top) / (b - t));
+  return {
+    zoom,
+    shift: (left + right - wide - zoom * (l + r - wide)) / wide,
+    lift: (high - top - bottom + zoom * (t + b - high)) / high,
+  };
 }
