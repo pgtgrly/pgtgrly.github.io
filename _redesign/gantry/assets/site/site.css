@@ -409,6 +409,20 @@ html:not(.developing, .lit) :is(.live, .view) {
     scroll-margin-block: 3.4rem;
   }
 }
+@media screen and (max-width: 47.5rem) and (min-height: 45rem) and (orientation: portrait) {
+  :is(.lit, .developing) .bill .apps {
+    margin-block: 0.42rem;
+  }
+  :is(.lit, .developing) .bill .stencil {
+    margin-top: 0.45rem;
+  }
+  :is(.lit, .developing) .bill {
+    padding-bottom: 0.9rem;
+  }
+  :is(.lit, .developing) ol.manifest a {
+    padding-block: 0.31em;
+  }
+}
 @media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
   :is(.lit, .developing) .landing {
     grid-template-rows: auto minmax(8.12rem, 1fr) auto;

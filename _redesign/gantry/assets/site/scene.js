@@ -21,14 +21,17 @@ function draw(s) {
   for (let i = 1; i < stops.length; i++) {
     const stop = stops[i];
     const b = s.frame(i);
-    const k = min(b.w / 846, b.h / 642);
-    const offset = b.top > s.scroll ? b.top - s.scroll : min(0, b.end - s.scroll);
+    // The raised rail is higher than the tug, bridge or lantern. In
+    // portrait both striped blocks must clear the site links above it.
     const narrow = b.w > W * 0.72;
+    const crane = narrow && i === 1;
+    const k = min(b.w / 846, b.h / (crane ? 681 : 642));
+    const offset = b.top > s.scroll ? b.top - s.scroll : min(0, b.end - s.scroll);
     const X = b.x + (narrow ? 0 : offset * 0.42);
     const y = narrow ? b.y + b.top - s.scroll : min(H * 0.56, b.y) + offset;
     if (y + 366 * k < 0 || y - 376 * k > H) continue;
     c.save();
-    c.translate(X, y);
+    c.translate(X, y + (crane ? 15 * k : 0));
     c.scale(k, k);
     stop.draw(s);
     c.restore();
