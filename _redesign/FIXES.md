@@ -491,6 +491,7 @@ Make it a page that scrolls from truck to truck, with Blog and Résumé in the r
 - [x] **truck-3** (clear, small, code, motion). After up to 15 seconds the plain boards a visitor has begun to read are replaced by the drive, back at the first truck. *At:* phone and desktop, while loading. *File:* `assets/site/world.js:115`. *Fix:* Start at the truck whose board is on the screen, or do not swap once the page has been scrolled. S7 may have settled it: look again after that.
 - [x] **truck-4** (clear, small, seen, tapping). The post titles stand line under line, about 24 px from one link to the next, in small centred type with the date in the same line. *At:* phone, Writing. *File:* `assets/site/site.css:133`. *Fix:* More room between the items (0.7em), dates on their own line; four posts instead of five if the board gets too small.
 - [x] **truck-5** (minor, small, seen, overlap). Rain drops on the windscreen lie over the words of the posts and blur single letters. *At:* phone and desktop, Writing. *File:* `assets/site/view/windscreen.js`. *Fix:* Keep the drops off the board, or let them run only round it. All five stops inspected at phone and desktop sizes, including the rain. On this software renderer, speed not measured.
+- [ ] **truck-6** (minor, small, code, finding the way). Blog and Résumé appear in the cab controls as well as in the shared line. *At:* dashboard, while driving. *File:* `index.html`. *Fix:* Leave site links in the shared menu. Keep Next truck on the dashboard.
 
 ### channels (reads 4 of 5)
 
@@ -719,6 +720,7 @@ Give the labels on the clock face a light ground, because the shadows make them 
 - [x] **crontab-2** (clear, small, code, tapping). A finger that starts on the minute dial or on the key does not scroll the page. *At:* phone, first screen. *File:* `assets/site/clock/hands.js:137`. *Fix:* Remove the touchstart listener and let a tap move the hand on by a quarter of an hour.
 - [x] **crontab-3** (minor, small, seen, tapping). The eight links behind the last door stand 31 px apart. *At:* phone, Say hello. *File:* `assets/site/site.css:244`. *Fix:* Set them one under another at 44 px; the door has room below them. S5 may have settled it: look again after that.
 - [x] **crontab-4** (minor, small, code, reading). The bio stands on a plate in about 14 px typewriter type on a phone, the smallest words on the first screen. *At:* phone, first screen. *File:* `assets/site/clock/words.js:81`. *Fix:* Make the plate as wide as the clock and two lines higher, or put the bio on the sheet of the first door too.
+- [ ] **crontab-5** (clear, small, seen, tapping). The Sound button has a 24.7 px box on the clock. The extra area around it reaches into the instruction above and the dials below. *At:* 390 × 844, start. *File:* `index.html` and `assets/site/site.css`. *Fix:* Give Sound an enamel button in the top row. When the time has changed, give Back to now the instruction plate.
 
 ### daemons (reads 4 of 5)
 
