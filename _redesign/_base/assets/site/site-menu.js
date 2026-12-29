@@ -257,11 +257,18 @@ export function keepMenu(template) {
   document.addEventListener('visibilitychange', queue);
   // The scene can move a fixed control after a scroll has finished.
   // Clay, for instance, puts Sound at the top while reading its posts.
-  // The opening sign in Below fades in after 'lit'. A check in the
-  // first animation frame still sees the links at zero opacity.
   const root = new MutationObserver((changes) => {
-    if (changes.some((c) => c.attributeName !== 'style')) moved();
+    if (changes.some((c) => c.attributeName !== 'style')) queue();
   });
+  // Below fades the opening sign in after the first drawing. On a
+  // slow renderer the first frame can outlast a timer. Follow the
+  // transition itself, only for elements containing a destination.
+  const exits = destinations.flat();
+  function faded(event) {
+    if (event.propertyName === 'opacity' && exits.some((a) => event.target.contains(a))) queue();
+  }
+  document.addEventListener('transitionend', faded);
+  document.addEventListener('transitioncancel', faded);
   root.observe(document.documentElement, { attributes: true });
   document.fonts.ready.then(queue);
   queue();
