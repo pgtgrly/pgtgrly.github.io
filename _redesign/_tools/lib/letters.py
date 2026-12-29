@@ -41,8 +41,19 @@ def cut(path, out, letters):
     subset, _ = tools()
     o = subset.Options()
     o.flavor, o.layout_features, o.notdef_outline, o.hinting = "woff2", ["*"], True, False
-    o.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]  # its name and its licence stay in the file
     font = subset.load_font(path, o)
+    # Keep the licence, the family and any label that STAT actually
+    # points to. Firefox drops the entire table for one dangling name.
+    ids = {0, 1, 2, 3, 4, 5, 6, 13, 14}
+    if "STAT" in font:
+        table = font["STAT"].table
+        if table.DesignAxisRecord:
+            ids.update(axis.AxisNameID for axis in table.DesignAxisRecord.Axis)
+        if table.AxisValueArray:
+            ids.update(value.ValueNameID for value in table.AxisValueArray.AxisValue)
+        if hasattr(table, "ElidedFallbackNameID"):
+            ids.add(table.ElidedFallbackNameID)
+    o.name_IDs = sorted(ids)
     s = subset.Subsetter(o)
     s.populate(text="".join(sorted(letters)))
     s.subset(font)
