@@ -16,7 +16,7 @@
 //                                     and the scene can ask for one itself: document.dispatchEvent(new CustomEvent('noise', { detail: 'bark' }))
 //
 // The score loads only after somebody asks for sound.
-import { armOutput, pauseOutput, reachable } from './page.js';
+import { armOutput, pauseOutput, reachable, outputLife } from './page.js';
 const CONTROL = 'a, button, input, textarea, select, summary, dialog, label';
 const own = document.querySelector('[data-tune]');
 const theirs = own ? null : document.querySelector('[data-sound], [data-do="sound"], button.sound');
@@ -49,11 +49,19 @@ const side = (e) => ({ pan: (e.clientX / innerWidth - 0.5) * 1.2 });
 /* the first time somebody asks for sound: fetch the tune, and start to follow what they do */
 async function start() {
   const [{ plan }, { Sound }] = await Promise.all([import(file), import('./sound.js')]);
+  if (outputLife.aborted) return;
   sound = new Sound({ ...plan, follow: true });
   on = plan.on ?? {};
   let at = where();
   sound.mood(at);
   let asked = 0;
+  outputLife.addEventListener(
+    'abort',
+    () => {
+      if (asked) cancelAnimationFrame(asked);
+    },
+    { once: true },
+  );
   addEventListener(
     'scroll',
     () => {
@@ -67,7 +75,7 @@ async function start() {
         play(on.stop);
       });
     },
-    { passive: true, capture: true },
+    { passive: true, capture: true, signal: outputLife },
   );
   if (!own) return sound;
 
@@ -94,6 +102,7 @@ async function start() {
 let wanted = false;
 let turn = 0;
 async function ask(on, save = false) {
+  if (outputLife.aborted) return;
   const id = ++turn;
   wanted = on;
   if (own) {
@@ -105,7 +114,7 @@ async function ask(on, save = false) {
     if (!on && !sound) pauseOutput();
     if (!on && !started) return;
     const music = await (started ??= start());
-    if (turn !== id) return;
+    if (turn !== id || outputLife.aborted) return;
     if (on && own && !reachable(own)) {
       await ask(false);
       pauseOutput();
@@ -113,7 +122,7 @@ async function ask(on, save = false) {
     }
     await music.set(on, { save });
   } catch {
-    if (turn !== id) return;
+    if (turn !== id || outputLife.aborted) return;
     if (!sound) started = null;
     // The world's effects can still play if its score is unavailable.
     if (own) {
@@ -127,11 +136,15 @@ async function ask(on, save = false) {
 
 const available = window.AudioContext || window.webkitAudioContext;
 if (available && (own || theirs)) {
-  document.addEventListener('visibilitychange', () => {
-    // Sound takes over visibility as soon as its score arrives.
-    if (!sound?.on && document.hidden) pauseOutput();
-    else if (!sound && wanted && !document.hidden) armOutput();
-  });
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      // Sound takes over visibility as soon as its score arrives.
+      if (!sound?.on && document.hidden) pauseOutput();
+      else if (!sound && wanted && !document.hidden) armOutput();
+    },
+    { signal: outputLife },
+  );
 }
 if (available && own) {
   own.hidden = false;
@@ -153,10 +166,21 @@ if (available && own) {
     theirs.hasAttribute('aria-pressed')
       ? theirs.getAttribute('aria-pressed') === 'true'
       : /\boff\b/i.test(theirs.textContent);
-  new MutationObserver(() => {
+  const watch = new MutationObserver(() => {
     const on = says();
     if (on !== wanted) ask(on);
-  }).observe(theirs, {
+  });
+  outputLife.addEventListener(
+    'abort',
+    () => {
+      watch.disconnect();
+      sound = null;
+      started = null;
+      wanted = false;
+    },
+    { once: true },
+  );
+  watch.observe(theirs, {
     attributes: true,
     attributeFilter: ['aria-pressed'],
     childList: true,

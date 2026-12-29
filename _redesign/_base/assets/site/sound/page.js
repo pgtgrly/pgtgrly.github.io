@@ -3,6 +3,16 @@
 // the gesture that starts sound, even when the score is still loading.
 let context,
   requested = false;
+// Muting and switching tabs keep the instrument for the next gesture.
+// A scene that has permanently lost its controls can give it all back.
+const lifetime = new AbortController();
+export const outputLife = lifetime.signal;
+export function releaseOutput() {
+  requested = false;
+  lifetime.abort();
+  if (context && context.state !== 'closed') context.close().catch(() => {});
+  context = null;
+}
 export function output() {
   if (!context || context.state === 'closed') {
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -19,6 +29,7 @@ export function output() {
 // Suspending an already suspended output can succeed immediately even
 // when a previous resume is still in flight. Check again when it resolves.
 export function resumeOutput() {
+  if (outputLife.aborted) return Promise.resolve();
   if (document.hidden) return Promise.resolve(pauseOutput());
   const live = output();
   requested = true;
@@ -34,7 +45,7 @@ export function armOutput() {
 }
 export function pauseOutput() {
   requested = false;
-  if (context && context.state !== 'closed') context.suspend();
+  if (context && context.state !== 'closed') context.suspend().catch(() => {});
 }
 
 // Never bring sound back on another gesture if the means of muting

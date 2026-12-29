@@ -133,6 +133,17 @@ try {
   await whenVisible();
   assert.equal(listeners(), 0);
   assert.equal(jobs.size, 0);
+  // A lost scene can release a hidden import without waiting for a new tab visit.
+  show(false);
+  const scene = new AbortController();
+  const waiting = whenVisible(scene.signal);
+  assert.equal(listeners(), 1);
+  scene.abort();
+  await waiting;
+  await whenVisible(scene.signal);
+  assert.equal(listeners(), 0);
+  assert.equal(getEventListeners(scene.signal, 'abort').length, 0);
+  show(true);
   // Becoming hidden while waiting for idle time cannot start optional work.
   const done = [];
   whenIdle(() => done.push('timer'));

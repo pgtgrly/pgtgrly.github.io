@@ -15,7 +15,7 @@
 //
 // Nothing is made, and nothing is heard, until the visitor presses the button (`[data-sound]` in the page).
 // The choice lasts for this tab. In another world in the same tab a tap starts it again. It stops when the tab is hidden.
-import { output, reachable, resumeOutput, pauseOutput } from './page.js';
+import { output, reachable, resumeOutput, pauseOutput, outputLife } from './page.js';
 import * as voices from './voices.js';
 import { dice } from './theory.js';
 
@@ -135,16 +135,32 @@ export class Sound {
     this.buttons = [];
     if (plan.offline) return;
     if (!plan.follow) this.#wire(document.querySelectorAll(plan.button ?? '[data-sound]')); // `follow`: someone else has the button (along.js)
-    document.addEventListener('visibilitychange', () => {
-      if (!this.on) return;
-      const generation = ++this.#generation;
-      if (document.hidden) {
-        this.#rest(true);
-      } else
-        resumeOutput().then(() => {
-          if (this.#generation === generation && this.on && !document.hidden) this.#run();
-        });
-    });
+    outputLife.addEventListener(
+      'abort',
+      () => {
+        ++this.#generation;
+        this.on = false;
+        clearInterval(this.#timer);
+        clearTimeout(this.#tail);
+        for (const place of Object.values(this.steady ?? {})) place.stop();
+        this.desk?.out.disconnect();
+      },
+      { once: true },
+    );
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (!this.on) return;
+        const generation = ++this.#generation;
+        if (document.hidden) {
+          this.#rest(true);
+        } else
+          resumeOutput().then(() => {
+            if (this.#generation === generation && this.on && !document.hidden) this.#run();
+          });
+      },
+      { signal: outputLife },
+    );
   }
 
   /* ---- for the page ---- */

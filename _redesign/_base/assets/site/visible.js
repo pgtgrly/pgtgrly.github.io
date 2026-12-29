@@ -107,14 +107,16 @@ export function whileVisible(step, { resume, pause, target, interval = 0, signal
   return stop;
 }
 // Yield between batches of work if the visitor left the page.
-export function whenVisible() {
-  if (!document.hidden) return Promise.resolve();
+export function whenVisible(signal) {
+  if (!document.hidden || signal?.aborted) return Promise.resolve();
   return new Promise((resolve) => {
     const change = () => {
-      if (document.hidden) return;
+      if (document.hidden && !signal?.aborted) return;
       document.removeEventListener('visibilitychange', change);
+      signal?.removeEventListener('abort', change);
       resolve();
     };
+    signal?.addEventListener('abort', change, { once: true });
     document.addEventListener('visibilitychange', change);
   });
 }

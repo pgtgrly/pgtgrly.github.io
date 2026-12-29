@@ -20,7 +20,7 @@ files.set(
   [
     'window.imported = true;',
     'await window.waitForScore;',
-    'export const plan = { room: { size: .05 }, music: { bpm: 140, play() { window.notes++ } },',
+    'export const plan = { room: { size: .05 }, places: { breeze: {what: "wind", gain: .01} }, music: { bpm: 140, play() { window.notes++ } },',
     '  effects: { tap() { window.hits++ } }, on: { "[data-hit]": "tap" } };',
   ].join('\n'),
 );
@@ -60,8 +60,8 @@ try {
             'import {effectsButton} from "./button.js";',
             'const button = document.querySelector("#toggle");',
             'const file = new Promise(resolve=> window.readyEffects = resolve);',
-            'window.made = 0; window.flips = [];',
-            'effectsButton(button,()=>file,()=>{ window.made++; return on=>window.flips.push(on); },true);',
+            'window.made = 0; window.flips = []; window.scene = new AbortController();',
+            'effectsButton(button,()=>file,()=>{ window.made++; return on=>window.flips.push(on); },true,window.scene.signal);',
             '</script>',
           ].join('\n')
         : own || direct
@@ -215,6 +215,36 @@ try {
   });
   await check(false, 0);
   assert.deepEqual(await p.evaluate(() => [window.made, window.flips]), [0, []]);
+  // A context loss can hide the only mute control while either module
+  // is arriving. Nothing should play now or when the page is visible again.
+  for (const started of [false, true]) {
+    await p.goto(origin + '?button=scene&effects');
+    await tap();
+    if (started) {
+      await p.evaluate(() => {
+        window.readyEffects();
+        window.startScore();
+      });
+      await check(true, 1);
+      await p.waitForFunction(() => window.made === 1);
+    } else {
+      await p.evaluate(() => {
+        window.show(false);
+        window.readyEffects();
+      });
+    }
+    await p.evaluate(() => {
+      window.scene.abort();
+      window.show(true);
+      window.startScore();
+      document.querySelector('#toggle').click();
+    });
+    await p.waitForFunction(() => window.outputs[0]?.state === 'closed' && !window.clocks.size);
+    assert.equal(await p.locator('#toggle').getAttribute('aria-pressed'), 'false');
+    assert.equal(await p.evaluate(() => window.outputs.length), 1);
+    assert(await p.locator('#toggle').isHidden());
+    assert.deepEqual(await p.evaluate(() => window.flips), started ? [true, false] : []);
+  }
   // Muting while the requests are queued must also hold on a visible page.
   await p.goto(origin);
   await tap();
@@ -260,7 +290,7 @@ try {
   await check(false, 0);
   assert.deepEqual(faults, []);
   console.log(
-    'Audio passed delayed score and effects, interruption, recall, visibility, shared output and missing music.',
+    'Audio passed delayed score and effects, interruption, recall, visibility, lost scenes, shared output and missing music.',
   );
 } finally {
   await b.close();
