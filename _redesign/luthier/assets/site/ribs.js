@@ -233,6 +233,7 @@ function compass(c) {
   line(c, 'M-21-133Q0-94-3 105M-22 45Q-2 32 18 45', flax, 3.6);
   screw(c, -4, -115, 20);
 }
+export const opening = 1.21;
 export function soundbox(stock) {
   const holder = stock(1054, 309, cradle, 527, 157);
   const back = stock(925, 536, heap, 460, 233);
@@ -243,7 +244,7 @@ export function soundbox(stock) {
   const silhouette = new Path2D(contour);
   return (c, t, age, n, calm) => {
     const state = n % 2 === 1;
-    const u = age < 0 || calm ? 1 : ease(age / 1.21);
+    const u = age < 0 || calm ? 1 : ease(age / opening);
     const lift = state ? u : 1 - u;
     const free = state ? ease(u * 5) : ease(5 - 5 * u);
     const y = 57 + 55 * lift;

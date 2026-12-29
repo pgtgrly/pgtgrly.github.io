@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A peg head in rosewood with paired machine heads. The winding posts
-// turn more slowly than the handles; each turn winds a little more line.
+// turn more slowly than the handles, winding a little line at a time.
 import { sin, cos, PI, TAU, abs, min, max, ease, place, oval, brush, line, wash } from './paintbox.js';
 import { draw } from './marks.js';
 import { list, tilesFor } from './words.js';
@@ -264,7 +264,11 @@ export function pegs(stock, low, d) {
   const rail = stock(1173, 223, timber, 586, -185);
   const helpers = players(stock);
   const make = atlas(stock, d);
-  let state, began;
+  let state,
+    began,
+    stored = 0,
+    turns = 0,
+    last = -1;
   return (c, t, age, count, calm, app, direction) => {
     if (!state || state.app !== app) {
       began = state ? t : -2;
@@ -273,7 +277,12 @@ export function pegs(stock, low, d) {
     const u = age < 0 || calm ? 1 : ease(age / 1.082);
     const on = count % 2 === 1;
     const tension = on ? u : 1 - u;
-    const turn = (count + u - 1) * TAU * 1.37 + sin(0.97 * t) * 0.119;
+    if (last !== count) {
+      stored = last < 0 ? max(0, count - 1) : turns;
+      last = count;
+    }
+    turns = stored + (count ? u : 0);
+    const turn = turns * TAU * 1.37 + sin(0.97 * t) * 0.119;
     const pulse = sin(PI * tension);
     const bounce = 27 * sin(turn);
     const lift = calm ? 0 : 1 - ease((t - began) / 0.42);

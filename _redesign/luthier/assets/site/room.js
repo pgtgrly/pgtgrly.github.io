@@ -110,7 +110,18 @@ function afternoon(c, i) {
 export function room(make, s, i) {
   const { low, W, H } = s;
   const k = max(W / 1950, H / 1292);
-  const paper = make(1984, 1318, (c) => afternoon(c, i), 992, 7, min(low ? 0.346 : 0.69, k * 1.23));
+  // The grain and window light extend across the whole table, but at
+  // portrait sizes the left and right wings can stay on the cutting floor.
+  const width = W / k + 9,
+    height = H / k + 9;
+  const paper = make(
+    width,
+    height,
+    (c) => afternoon(c, i),
+    width / 2,
+    height / 2 - 648,
+    min(low ? 0.346 : 0.69, k * 1.23),
+  );
   const r = random(i + 871);
   const motes = Array.from({ length: low ? 13 : 46 }, () => [r(), r(), 1 + r()]);
   return (c, t) => {

@@ -17,6 +17,7 @@ function nylon(b, t, hz, gain) {
   // are also present in the score, right down to the bass E.
   b.pluck(t, { hz, bright: 0.38, len: 1.17, gain });
 }
+// An open E minor tuning. The six notes sound as the pick reaches them.
 const E = [82.4069, 123.4708, 164.8138, 195.9977, 246.9417, 329.6276];
 function rake(b, t, reverse = false) {
   for (let i = 0; i < 6; i++) nylon(b, t + 0.166 + i * 0.039, E[reverse ? 5 - i : i], 0.169 - i * 0.009);

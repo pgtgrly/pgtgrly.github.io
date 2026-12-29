@@ -2,7 +2,22 @@
 // A brass shoulder plane, hornbeam tote, ruler and a clock gauge.
 // The bed of the iron slopes down through the mouth in the sole. The
 // shaving which comes through it is a ribbon of constant width.
-import { PI, TAU, sin, cos, ease, clip, random, place, line, brush, oval, wash, spray } from './paintbox.js';
+import {
+  PI,
+  TAU,
+  sin,
+  cos,
+  mix,
+  ease,
+  clip,
+  random,
+  place,
+  line,
+  brush,
+  oval,
+  wash,
+  spray,
+} from './paintbox.js';
 import {
   wood,
   ray,
@@ -288,14 +303,24 @@ export function blade(stock, low) {
   });
   const path = curve(low ? 46 : 84);
   const curl = stock(357, 424, (c) => shaving(c, path, 1), 15, 281);
+  let last = -1,
+    from = -119,
+    x = -119,
+    raised = 0,
+    lift = 0;
   return (c, t, age, n, calm) => {
     c.save();
     c.translate(-3, -54);
     c.scale(0.93, 0.93);
     const state = n % 2 === 1;
     const u = age < 0 || calm ? 1 : ease(age / 1.31);
-    const x = -119 + 271 * (state ? u : 1 - u);
-    const lift = state ? 0 : sin(PI * u);
+    if (last !== n) {
+      from = last < 0 && !state ? 152 : x;
+      raised = lift;
+      last = n;
+    }
+    x = mix(from, state ? 152 : -119, u);
+    lift = raised * (1 - u) + (state || n === 0 ? 0 : (1 - raised) * sin(PI * u));
     const y = -13 - 75 * lift;
     still(c);
     oval(c, x, 201, 374, 39, '#3615167a');

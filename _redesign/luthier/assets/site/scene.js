@@ -9,7 +9,7 @@ import { room } from './room.js';
 import { strings } from './guitar.js';
 import { pegs } from './head.js';
 import { blade } from './plane.js';
-import { soundbox } from './ribs.js';
+import { opening, soundbox } from './ribs.js';
 import { tempo } from './velvet.js';
 
 await Promise.allSettled([
@@ -23,7 +23,7 @@ const shapes = [
   [1086, 873, -0.121, -21],
   [1220, 938, -0.062, 0],
   [1218, 954, -0.173, 0],
-  [1100, 941, -0.022, 0],
+  [1100, 913, -0.022, 0],
   [1089, 984, 0.036, 0],
 ];
 const actions = ['strum', 'wind', 'shave', 'lid', 'click'];
@@ -36,7 +36,7 @@ const trigger = (detail) => document.dispatchEvent(new CustomEvent('noise', { de
 const pool = new Map();
 let direction = 0,
   tick = -1;
-const side = (s, f) => abs(f.x - s.W * 0.5) > s.W * 0.097;
+const side = (s, f) => s.W >= 528 && abs(f.x - s.W * 0.5) > s.W * 0.097;
 function ratio(s, i) {
   const f = s.frame(i);
   const w = i > 0 || f.w > 737 ? shapes[i][0] : 936;
@@ -52,7 +52,10 @@ function work(s, i, k) {
   const d = min(s.low ? 0.719 : 1.17, max(0.3125, Math.ceil(8.72 * s.sharp * k) / 8));
   if (held?.d === d) return held.show;
   if (held) remove(i);
-  if (pool.size >= (s.low ? 2 : 3)) {
+  // Keep the two benches needed by a scroll. At ordinary densities
+  // there is also room for the previous tool on the way back.
+  const highDensity = s.W * s.H * s.sharp * s.sharp > 1750000;
+  if (pool.size >= (s.low || highDensity ? 2 : 3)) {
     let far = i;
     for (const n of pool.keys()) if (abs(i - n) > abs(i - far)) far = n;
     remove(far);
@@ -90,7 +93,7 @@ function picture(s, i) {
   const x = f.x + r[3] * k;
   const y = f.y + (side(s, f) ? hinge - (f.end - f.top) * 0.5 : start);
   if (k > 0 && y + r[1] * k * 0.62 > 0 && y - r[1] * k * 0.62 < H) {
-    const age = dates[i] < 0 ? -1 : t - dates[i];
+    const age = counts[i] ? t - dates[i] : -1;
     const drift = calm ? 0 : min(1, max(-1, s.u - i));
     place(c, x - k * drift * (i % 2 ? 38 : -23), y, r[2] + drift * 0.065, k, () => {
       q.art(c, time, age, counts[i], calm, s.app, direction);
@@ -111,8 +114,10 @@ journey({
     if (k > 0) work(s, i, k);
   },
   tap(s, x, y, i) {
+    // Reversing the lid mid-flight starts from its current angle.
+    const back = i === 3 && counts[i] && !s.calm ? max(0, opening - (s.t - dates[i])) : 0;
     counts[i]++;
-    dates[i] = s.t;
+    dates[i] = s.t - back;
     if (i === 3 && lid)
       lid.textContent = counts[i] % 2 ? 'Tap to close the sound box.' : 'Tap to open the sound box.';
     if (i === 4) {

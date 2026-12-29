@@ -220,38 +220,49 @@ function pick(c) {
   brush(c, 'M-9-17L2-41L12-18L2-2Z', pearl(c, -7, -39, 18, 38), ebony, 1.2);
   line(c, 'M-21 24Q-8 47 0 52', flax, 2.4);
 }
-// The pluck is close to the twelfth part of the vibrating length. Its
-// first three modes lose energy at different rates; nuts and saddle are
-// always stationary. A lower visual rate keeps them legible in motion.
+// These six intervals match the rake in the score, in open E minor.
+// Keep the frequencies low enough to see each string's motion. Its
+// first three spatial harmonics are fixed between the nut and saddle.
+const intervals = [1, 2 ** (7 / 12), 2, 2 ** (15 / 12), 2 ** (19 / 12), 4];
+const nodes = Array.from({ length: 36 }, (_, i) => {
+  const u = (i + 1) / 37;
+  return {
+    x: mix(nutX, bridgeX, u),
+    spread: mix(17.2, 25.4, u),
+    fundamental: sin(PI * u),
+    second: sin(TAU * u),
+    third: sin(PI * u * 3),
+  };
+});
+const heights = new Float32Array(nodes.length);
+function wire(c, y, live, offset) {
+  c.beginPath();
+  c.moveTo(nutX, 17.2 * y + offset);
+  if (live) for (let j = 0; j < nodes.length; j++) c.lineTo(nodes[j].x, heights[j] + offset);
+  c.lineTo(bridgeX, 25.4 * y + offset);
+}
 function chord(c, index, life, t, cool) {
   const bass = index < 3;
   const Y = index - 2.5;
-  const start = Y * 17.2,
-    end = Y * 25.4;
   const live = life >= 0 && life < 2.34 && !cool;
   const size = 4.67 - index * 0.433;
-  const speed = 23.29 * 2 ** (index * 0.302);
-  const time = live ? life * speed : 0;
   const range = live ? (21 - index * 1.47) * Math.exp(-1.9 * life) : 0;
   const ink = bass ? flax : milk;
-  c.beginPath();
-  c.moveTo(nutX, start);
-  if (live)
-    for (let j = 1; j < 37; j++) {
-      const k = j / 37;
-      const wave =
-        sin(PI * k) * sin(time) -
-        0.75 * sin(TAU * k) * sin(time * 2) +
-        0.28 * sin(PI * k * 3) * sin(time * 3);
-      c.lineTo(mix(nutX, bridgeX, k), mix(start, end, k) + range * wave);
+  if (live) {
+    const time = life * 16.45 * intervals[index];
+    const a = range * sin(time);
+    const b = -0.75 * range * sin(time * 2) * Math.exp(-0.81 * life);
+    const d = 0.28 * range * sin(time * 3) * Math.exp(-1.73 * life);
+    for (let j = 0; j < nodes.length; j++) {
+      const v = nodes[j];
+      heights[j] = Y * v.spread + a * v.fundamental + b * v.second + d * v.third;
     }
-  c.lineTo(bridgeX, end);
-  c.save();
-  c.translate(0, 7);
+  }
+  wire(c, Y, live, 7);
   c.strokeStyle = '#1d0c0960';
   c.lineWidth = size + 1;
   c.stroke();
-  c.restore();
+  wire(c, Y, live, 0);
   c.lineWidth = size + 1.4;
   c.strokeStyle = '#35261b';
   c.stroke();
@@ -274,18 +285,28 @@ function haloString(c, x, y, r) {
 export function strings(stock) {
   const plate = stock(1913, 878, soundbox, 1299, 419);
   const plectrum = stock(145, 164, pick);
+  const ringing = new Float64Array(6).fill(-100);
+  let last = 0,
+    from = -1,
+    swing = -1;
   return (c, t, age, count, still) => {
     plate(c);
     const on = count % 2 === 1;
-    const u = age < 0 || still ? 1 : ease(age / 0.57);
-    const side = on ? 1 : -1;
-    for (let j = 0; j < 6; j++) {
-      const wait = (on ? j : 5 - j) * 0.039;
-      chord(c, j, age - 0.18 - wait, t, still);
+    const u = age < 0 || still ? 1 : ease(age / 0.54);
+    if (last !== count) {
+      from = swing;
+      last = count;
     }
-    const y = side * (u * 2 - 1) * 144 + 3.6 * cos(t * 0.84);
-    const x = 2 + sin(PI * u) * 26 + sin(t * 1.03) * 8;
-    const a = -0.74 + 0.61 * side - 0.37 * sin(u * PI);
+    swing = mix(from, on ? 1 : -1, u);
+    for (let j = 0; j < 6; j++) {
+      const wait = 0.166 + (on ? j : 5 - j) * 0.039;
+      if (age >= wait && !still) ringing[j] = t - (age - wait);
+      chord(c, j, t - ringing[j], t, still);
+    }
+    const dip = 1 - swing * swing;
+    const y = swing * 144 + 3.6 * cos(t * 0.84);
+    const x = 2 + dip * 26 + sin(t * 1.03) * 8;
+    const a = -0.74 + 0.61 * swing - 0.37 * dip;
     oval(c, x + 8, y + 7, 46, 39, '#39122245', a);
     plectrum(c, x, y, a, 0.81);
   };
