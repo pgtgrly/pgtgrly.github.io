@@ -415,11 +415,31 @@ html:not(.js) .front .bar {
 html.filling:not(.js) .front .bar {
   display: block;
   position: fixed;
+  pointer-events: none;
   left: 0;
   bottom: 0;
   padding: 0.55rem 1rem 0.55rem 1.4rem;
   background: var(--bg);
   border-top-right-radius: 0.7rem;
+}
+/* A slim glass tube when there is no margin for the counter. Never
+   cover the first few letters of a heading with the reading position. */
+@media (max-width: 60rem) {
+  html.filling:not(.js) .front .bar {
+    padding: 0;
+    width: 100%;
+    bottom: auto;
+    top: 0;
+    background: var(--line);
+  }
+  html.filling:not(.js) .front .count {
+    width: var(--filled, 97%);
+    height: 3px;
+    overflow: clip;
+    font-size: 0;
+    border-radius: 0 2px 2px 0;
+    background: var(--focus);
+  }
 }
 /* the blog and the posts: the name fills as you read */
 .inner .name0 {

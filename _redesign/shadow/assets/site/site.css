@@ -211,9 +211,6 @@ body.theatre h1 {
     padding: 0.25rem 1rem;
     font-size: 1rem;
   }
-  .top a:nth-of-type(3) {
-    display: none; /* the studio is the next thing on the page */
-  }
   .act {
     min-height: max(150svh, var(--h, 24rem) + 82svh);
     padding: 0 0.8rem;
@@ -602,5 +599,19 @@ html:not(.lit):not(.flat) .theatre [data-sound] {
     height: auto;
     margin: 0.1rem 0 0.3rem 0.55rem;
     pointer-events: none;
+  }
+}
+/* Keep the app title below the rim when a keyboard or restore request
+   brings a selector into the middle of a short bill. */
+@media (max-height: 30rem) {
+  [data-act='studio'] .apps-nav button {
+    scroll-margin-block: 8rem 0;
+  }
+  [data-act='studio'] .board p {
+    line-height: 1.22;
+  }
+  [data-act='studio'] .board h3 {
+    padding-top: 0.45rem;
+    margin-top: 0.5rem;
   }
 }

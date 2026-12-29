@@ -12,7 +12,7 @@ layout: null
 <a class="skip" href="#show">Skip to the words</a>
 {% include exits.html %}
 <canvas class="cloth" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}<button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <main id="show">
   <section class="act wide" data-act="name">
     <h1>{{ t.name }}</h1>
