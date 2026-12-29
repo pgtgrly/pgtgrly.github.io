@@ -1698,6 +1698,37 @@ The ticket reads at both angles. The map and three destinations agree with Talks
 
 - [ ] **transit-1** (minor, small, seen, layout). On a phone the first station leaves Jose on a line by itself. The fifth ticket is partly through the bottom edge while there is space above the turnstile. *File:* `assets/site/site.css`. *Fix:* Keep the city together and bring the last ticket farther into view.
 
+### cyanotype (reads 4 of 5)
+
+The fern edges leave the name clear. On the wide print the studio card and the clipped photograph are distinct. The magnifier stays off the talks and the flower off the titles. On the phone the seed head gives the last card a generous margin.
+
+- [ ] **cyanotype-1** (minor, small, seen, reading). Make a print and Visit the studio look like two identical links. One changes the picture and the other leaves the page. *File:* `assets/site/site.css`. *Fix:* Give the printing action a button treatment that belongs on the print.
+- [ ] **cyanotype-2** (clear, small, seen, layout). The phone puts Jose on its own line, starts the fifth post at the very edge of the paper and leaves Blog on a line by itself. *File:* `assets/site/site.css`. *Fix:* Keep the city together, allow the paper more height and balance the link groups.
+
+### typesetter (reads 4 of 5)
+
+The two inks on the opening sheet work at both sizes. The plate, type case and wheel all have room on desktop. On the phone the final talk fits close to the edge. The printed calling card is clear of the contact details.
+
+- [ ] **typesetter-1** (clear, small, seen, layout). The fourth date runs into the foot of the phone picture. The wheel has space above and below. In the last group X sits very close to its neighbours. *File:* `assets/site/site.css`. *Fix:* Let the paper start earlier and allow more room to pick a contact.
+
+### beetles (reads 5 of 5)
+
+The wings leave the full name clear. Both the wood slice and the specimen label have breathing room. The magnifier sits in the drawer, well away from the post titles. The arc of beetles fits around the last heading and the links form tidy groups on both screens.
+
+- [ ] **beetles-1** (minor, small, seen, finding the way). At the phone stop five articles fit but the only way to see the index link is to scroll past the drawer. The titles also lack the underline used on the cabinet links. *File:* `index.html`, `assets/site/site.css`. *Fix:* Bring All posts beside the heading where space allows and identify the tappable titles without relying on colour alone.
+
+### reef (reads 5 of 5)
+
+The shoal stays out of the name, the pearl and the word are both legible in the shell, and San Jose stays together under the eels. On desktop the fish sit beside the writing. The manta is easy to spot and the links stand out in the deep water.
+
+- [ ] **reef-1** (minor, small, seen, finding the way). On a phone the fifth date is against the edge and All posts is out of sight. Article and talk titles have less of a link cue than the links below the manta. *File:* `index.html`, `assets/site/site.css`. *Fix:* Keep the index near Writing, let the list start a little earlier and add a cue to its titles.
+
+### lanterns (reads 4 of 5)
+
+The lantern letters are legible in both arrangements. The crew and app mark stay inside the boat. The tiger clears the conference list. Desktop gives the phoenix its own side of the page and the lotus stays above the last links.
+
+- [ ] **lanterns-1** (clear, small, seen, reading). On the phone the reflections behind the boat compete with the studio paragraph. Writing shows four entries and no sign of the index. At the end Blog sits by itself. *File:* `index.html`, `assets/site/site.css`. *Fix:* Shade the water behind type, bring All posts into the heading row, make titles easier to spot as links and balance the final rows.
+
 ## 8. Waits for PG
 
 Nothing here is a fault. Do not start any of it without PG's answer.
