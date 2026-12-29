@@ -3,7 +3,7 @@
 import words, { list, spelling } from './words.js';
 import { draw as mark } from './marks.js';
 import { paper, wash, place, shadow, oval, brush, TAU } from './paintbox.js';
-import { screw, block, scratch, rod, nickel, black, NIGHT } from './iron.js';
+import { low, screw, block, scratch, rod, nickel, black, NIGHT } from './iron.js';
 import { setType, sun } from './poster.js';
 
 function sort(c, ch) {
@@ -137,7 +137,7 @@ function rosette(c, colour, app) {
   oval(c, 168, 153, 7, 7, '#f8dc9c');
 }
 const EDGE = 336,
-  SHARP = 1.25;
+  SHARP = low ? 1 : 1.25;
 // Cast the selected app itself, including any holes. An inking pass changes just the high face.
 export function blockFace() {
   const plate = paper(EDGE, EDGE, base, SHARP),

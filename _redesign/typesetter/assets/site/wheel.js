@@ -1,12 +1,26 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A numbered rack steps the composing wheel past a polished sight. The tooth on the rim points to the next face.
-import { paper, place, wash, brush, line, oval, ease, clip, TAU, PI, sin, cos, min } from './paintbox.js';
-import { seat, block, screw, rod, nut, scratch, black, nickel, gold, red, green, NIGHT } from './iron.js';
+import { place, wash, brush, line, oval, ease, clip, TAU, PI, sin, cos, min } from './paintbox.js';
+import {
+  impression,
+  seat,
+  block,
+  screw,
+  rod,
+  nut,
+  scratch,
+  black,
+  nickel,
+  gold,
+  red,
+  green,
+  NIGHT,
+} from './iron.js';
 import { setType } from './poster.js';
 
 const COUNT = 24;
 function drum(piece) {
-  return paper(618, 618, (c) => {
+  return impression(618, 618, (c) => {
     c.translate(309, 309);
     oval(c, 0, 9, 288, 288, '#080908');
     oval(c, 0, 0, 289, 289, wash(c, -160, -250, 244, 205, ...nickel), 0, NIGHT, 4);
@@ -27,7 +41,7 @@ function drum(piece) {
   });
 }
 function carriage() {
-  return paper(794, 342, (c) => {
+  return impression(794, 342, (c) => {
     c.translate(397, 173);
     seat(c, -388, -107, 776, 223, 23, '#447e6a', '#0d2a23', 9);
     seat(c, -374, -95, 748, 197, 18, '#215144', '#071e18', 5);
@@ -85,8 +99,8 @@ export function composing(wheel, cases) {
     shade.addColorStop(0.47, '#01110d85');
     shade.addColorStop(1, '#01110d00');
     oval(c, 7, 14, 316, 316, shade);
-    place(c, 0, 0, angle, 1, () => c.drawImage(dial, -309, -309));
-    c.drawImage(hold, -397, -173);
+    place(c, 0, 0, angle, 1, () => c.drawImage(dial, -309, -309, 618, 618));
+    c.drawImage(hold, -397, -173, 794, 342);
     // A pair of spring pawls. The follower flexes at the tip of each tooth.
     const click = Math.abs(sin(PI * q)) ** 5;
     for (const d of [-1, 1]) {

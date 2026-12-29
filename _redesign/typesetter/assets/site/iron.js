@@ -2,6 +2,15 @@
 // Cast enamel, cut teeth and turned metal. Repeated fittings come from the same small set of impressions.
 import { paper, random, place, brush, line, wash, bloom, oval, PI, TAU, sin, cos, min } from './paintbox.js';
 
+export const low = document.documentElement.hasAttribute('data-low-power');
+// Printed and cast parts are drawn at their original physical dimensions.
+// Thin out only the backing of the larger parts on a modest machine.
+export function impression(w, h, paint, detail = 1) {
+  const side = Math.max(w, h);
+  const cap = side > 530 ? 0.76 : side > 236 ? 0.92 : detail;
+  return paper(w, h, paint, low ? min(detail, cap) : detail);
+}
+
 export const NIGHT = '#071312',
   DARK = '#101d1a',
   SILK = '#fff0ca',
@@ -125,7 +134,7 @@ function gear(n, tone, solid) {
     ring.moveTo(88, 0);
     ring.arc(0, 0, 88, 0, TAU, true);
   }
-  return paper(
+  return impression(
     304,
     304,
     (c) => {
@@ -176,7 +185,7 @@ function gear(n, tone, solid) {
   );
 }
 function fly() {
-  return paper(
+  return impression(
     432,
     432,
     (c) => {
