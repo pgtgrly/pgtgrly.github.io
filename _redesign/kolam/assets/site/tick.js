@@ -66,7 +66,7 @@ function follow(dt) {
     );
 }
 let heard = 0; // the stop the music is playing for
-export function tick(dt) {
+export function tick(dt, elapsed = dt) {
   time.value += dt;
   live.u = uOf(clamp(scrollY / live.H, 0, LONG));
   if (still)
@@ -75,10 +75,12 @@ export function tick(dt) {
       0,
     );
   if (pin != null && live.held != null) live.u = live.held;
+  // The camera follows the reader in real time, even when the powder
+  // and cloth have to take smaller steps on a slow device.
   live.us =
-    quiet || Math.abs(live.u - live.us) < 2e-4
+    quiet || Math.abs(live.u - live.us) < 0.005
       ? live.u
-      : live.us + (live.u - live.us) * (1 - Math.exp(-dt * 7));
+      : live.us + (live.u - live.us) * (1 - Math.exp(-elapsed * 13));
   follow(dt);
   if (Math.round(live.us) !== heard) sound.mood((heard = Math.round(live.us)));
   look1(...live.leg, view);

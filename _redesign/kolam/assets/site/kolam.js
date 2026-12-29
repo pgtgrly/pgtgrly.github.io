@@ -20,7 +20,7 @@ function frame(t) {
   const ms = Math.max(0, t - live.last);
   live.last = t;
   pace(ms);
-  tick(clamp(ms / 1000, 0, 0.05));
+  tick(clamp(ms / 1000, 0, 0.05), Math.min(ms / 1000, 0.5));
   draw();
 }
 // a link inside words that are not on show brings the eye to them
