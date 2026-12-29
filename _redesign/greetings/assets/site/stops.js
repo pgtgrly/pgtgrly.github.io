@@ -9,8 +9,9 @@ export function stops() {
   }));
   const measure = () => {
     const H = innerHeight;
+    const heights = list.map(({ sheet }) => sheet?.offsetHeight);
+    list.forEach(({ sheet }, i) => sheet?.style.setProperty('--tall', heights[i] + 'px'));
     for (const s of list) {
-      s.sheet?.style.setProperty('--tall', `${s.sheet.offsetHeight}px`);
       const r = s.el.getBoundingClientRect(),
         top = r.top + scrollY;
       s.from = Math.max(0, top - H * 0.04);
@@ -19,7 +20,6 @@ export function stops() {
     list[0].from = 0;
   };
   measure();
-  addEventListener('resize', measure);
   document.fonts?.ready.then(measure);
   return {
     list,
@@ -37,7 +37,9 @@ export function stops() {
       let y = i ? this.y(i) : 0;
       if (target && sheet && name !== 'writing') {
         const { top } = sheet.getBoundingClientRect();
-        const r = target.getBoundingClientRect();
+        let r = target.getBoundingClientRect();
+        const group = target.closest('.apps')?.getBoundingClientRect();
+        if (group && group.height < innerHeight - 20) r = group;
         const base = from + innerHeight * 0.04 - top;
         y = Math.min(base + r.top - 6, Math.max(y, base + r.bottom - innerHeight + 8));
       }
