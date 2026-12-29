@@ -13,12 +13,13 @@ function measure(selector) {
   const max = Math.max(0, document.documentElement.scrollHeight - H);
   const y = scrollY;
   const sections = [];
-  for (const el of document.querySelectorAll(selector)) {
+  for (const [index, el] of document.querySelectorAll(selector).entries()) {
     const r = el.getBoundingClientRect();
     if (!r.height) continue;
     const button = readingApp(false, el) || el.querySelector('.apps-nav [data-step="1"]');
     const b = button?.getBoundingClientRect();
     sections.push({
+      index,
       el,
       top: y + r.top,
       h: r.height,
@@ -55,7 +56,10 @@ function restore(old, next, bounds) {
   return afterTurn(target, now.el, frame, bounds, pick.button);
 }
 
-export function pageTurns(selector = '.stop', { bounds, signal } = {}) {
+// A sticky caption can reach its limit partway down a stop. Such a
+// scene may pass the same reveal(index, section, control) as bookmark()
+// to align its camera with an arrow that was actually visible.
+export function pageTurns(selector = '.stop', { bounds, signal, reveal } = {}) {
   if (signal?.aborted || new URLSearchParams(location.search).has('u')) return { fit() {}, dispose() {} };
   let last = measure(selector);
   let interrupted = false;
@@ -69,6 +73,33 @@ export function pageTurns(selector = '.stop', { bounds, signal } = {}) {
   }
   const life = new AbortController();
   const options = { passive: true, signal: life.signal };
+  let active = null;
+  if (reveal && 'IntersectionObserver' in window) {
+    // Intersection changes are enough. Do not force layout on scroll.
+    function check(arrow) {
+      if (!last || innerWidth !== last.W) return;
+      const b = arrow.getBoundingClientRect();
+      const x = b.left + b.width / 2;
+      const y = b.top + b.height / 2;
+      if (b.width && b.height && arrow.contains(document.elementFromPoint(x, y))) {
+        active = { arrow, section: last.sections.find(({ el }) => el.contains(arrow))?.el };
+      } else if (arrow === active?.arrow) active = null;
+    }
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) check(entry.target);
+      },
+      { threshold: [0, 0.5, 1] },
+    );
+    for (const el of document.querySelectorAll(selector)) {
+      const arrow = el.querySelector('.apps-nav [data-step="1"]');
+      if (!arrow) continue;
+      watcher.observe(arrow);
+      // A first tap may come before the first observation.
+      arrow.closest('.apps-nav').addEventListener('click', () => check(arrow), options);
+    }
+    life.signal.addEventListener('abort', () => watcher.disconnect(), { once: true });
+  }
   addEventListener('scroll', scroll, options);
   for (const event of ['wheel', 'pointerdown', 'keydown']) addEventListener(event, input, options);
   function fit() {
@@ -87,6 +118,14 @@ export function pageTurns(selector = '.stop', { bounds, signal } = {}) {
       (portrait(next) === portrait(old) && Math.abs(next.W - old.W) < 40)
     )
       return;
+    if (active?.arrow.isConnected && active.section?.contains(active.arrow)) {
+      const part = next.sections.find(({ el }) => el === active.section);
+      if (part) {
+        reveal(part.index, part.el, readingApp(false, part.el) || active.arrow);
+        next.y = scrollY;
+        return;
+      }
+    }
     const top = restore(old, next, bounds);
     if (top != null) {
       scrollTo({ top, behavior: 'instant' });
@@ -95,6 +134,7 @@ export function pageTurns(selector = '.stop', { bounds, signal } = {}) {
   }
   function dispose() {
     life.abort();
+    active = null;
     signal?.removeEventListener('abort', dispose);
     last = null;
   }
