@@ -103,15 +103,19 @@ export function journey(plan) {
       const view = el.querySelector('[data-view]') || el;
       const r = view.getBoundingClientRect();
       const top = clamp(tops[i], bottom);
+      // Some illustrations go right to the edge of the paper. Leave the
+      // site links a strip of sky without moving the text or the stops.
+      const offset = r.top + scrollY - top;
+      const inset = i && plan.topInset ? clamp(plan.topInset - offset, r.height / 4) : 0;
       const end = clamp((tops[i + 1] ?? bottom + innerHeight) - innerHeight, bottom);
       return {
         top,
         end: Math.max(top, end),
         name: el.dataset.stop,
         x: r.left + r.width / 2,
-        y: r.top + scrollY - top + r.height / 2,
+        y: offset + (r.height + inset) / 2,
         w: r.width,
-        h: r.height,
+        h: r.height - inset,
       };
     });
   }
