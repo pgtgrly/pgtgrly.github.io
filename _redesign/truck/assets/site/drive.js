@@ -2,6 +2,7 @@
 // Painted trucks. You drive; every truck you catch up with carries a piece of the page on its back board.
 // Everything you see is painted and built here when the page opens. What is where: README, and the first line of each file.
 import { $, ASKED_STILL, PIN, root } from './page.js';
+import { leaveScene } from './reader.js';
 import { photograph } from './photo.js';
 import { open } from './world.js';
 
@@ -11,9 +12,11 @@ const shut = (why) => {
     'The road would not open, so the page shows its boards alone.',
     String(why?.stack ?? why).slice(0, 1500),
   );
+  const restore = root.classList.contains('driving') ? leaveScene('.load') : null;
   root.classList.remove('driving', 'now');
   $('.dash').hidden = $('.tools').hidden = true;
   for (const t of document.querySelectorAll('.text')) t.removeAttribute('style');
+  restore?.();
 };
 async function begin() {
   try {
