@@ -34,8 +34,8 @@ layout: null
       <p class="aside live"><button type="button" data-tap>Tap the ink to open a tulip.</button></p>
       <h2 id="talks">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
-      <ol class="catalogue">
-        {% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }} <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      <ol class="catalogue entries">
+        {% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
       </ol>
     </div>
   </section>
@@ -63,13 +63,12 @@ layout: null
     <div class="bath" data-view></div>
     <div class="caption">
       <p class="aside live"><button type="button" data-tap>Tap to comb a peacock feather.</button></p>
-      <h2 id="writing">Writing</h2>
-      <ol class="catalogue">
+      <div class="index-heading"><h2 id="writing">Writing</h2><a href="/blog/">{{ t.say.posts }}</a></div>
+      <ol class="catalogue entries">
         {% for q in site.posts limit:5 %}
-        <li><a href="{{ q.url }}">{{ q.title }} <span>{{ q.date | date: "%b %Y" }}</span></a></li>
+        <li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%b %Y" }}</span></a></li>
         {% endfor %}
       </ol>
-      <a href="/blog/">{{ t.say.posts }}</a>
     </div>
   </section>
 </main>
@@ -78,12 +77,12 @@ layout: null
   <div class="caption">
     <p class="aside live"><button type="button" data-tap>Tap to fold the butterfly’s wings.</button></p>
     <h2>Find me</h2>
-    <ul class="actions">
+    <ul class="actions contact-rows">
       {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
       <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
       <li><a href="/blog/">{{ t.say.blog }}</a></li>
     </ul>
-    <p class="actions more">
+    <p class="actions more return-rows">
       {% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
       <a href="#top">Back to the ink</a>
     </p>

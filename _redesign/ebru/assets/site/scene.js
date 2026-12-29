@@ -51,6 +51,7 @@ async function book() {
   ]);
   if (!d) return;
   journey({
+    topInset: 56,
     gl: d.gl,
     size: d.size,
     pixels: 1780000,
