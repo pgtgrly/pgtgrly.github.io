@@ -188,10 +188,16 @@ body.front {
 }
 .next {
   justify-self: start;
+  width: min(100%, 26rem);
+  min-width: 0;
+}
+.next .apps {
+  min-width: 0;
 }
 .next .apps-nav {
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 2px;
+  margin-inline: -1rem -0.72rem;
 }
 .next .big {
   margin-top: 0.4rem;
@@ -393,7 +399,16 @@ body.front {
 .developing .desk {
   visibility: hidden;
 }
-/* no script: a photograph of the dig, then its tags in order */
+/* On paper a chambered shell takes the place of the moving sand.
+   The live name stays readable once, at the size of this page. */
+.ammonite {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.js .front .ammonite {
+  display: none;
+}
 html:not(.js) .front {
   background: #cfa36c;
 }
@@ -407,8 +422,8 @@ html:not(.js) .first {
   padding: 0;
 }
 html:not(.js) .first .spot {
-  height: min(52.5vw, 76vh);
-  background: url(og.jpg) center / cover;
+  height: clamp(11rem, 34vw, 32rem);
+  background: #98623a;
 }
 html:not(.js) .front h1 {
   padding: 2rem var(--gutter) 1.6rem;
@@ -640,8 +655,8 @@ html:not(.js) .shells li:nth-child(even) {
 }
 
 .photo {
-  height: clamp(190px, 25.5vw, 470px);
-  background: url(og.jpg) center top / cover;
+  height: clamp(10rem, 27.5vw, 30rem);
+  background: #98623a;
 }
 .inner .nav {
   font-family: var(--body);
@@ -703,4 +718,37 @@ html:not(.js) .app h3 .inlay {
   width: 1.8em;
   height: 1.8em;
   transform: rotate(7deg);
+}
+/* Short screens can keep the specimen alongside its slip, at the
+   scale of the crew. Free the lower edge beside the brass eyelet. */
+@media (max-width: 23rem) {
+  .studio .next .apps-nav {
+    gap: 0;
+    margin-inline: -1.61rem -0.72rem;
+  }
+}
+@media (min-width: 31rem) and (max-width: 60rem) and (max-height: 32rem) {
+  .lit .studio {
+    grid-template-columns: minmax(0, 1fr) minmax(19.6rem, 48%);
+    gap: 1rem;
+    padding-block: 3.6rem;
+  }
+  .lit .studio .spot,
+  .lit .studio .spot[data-find='word'] {
+    height: min(60svh, 38vw);
+  }
+  .lit .studio .tag {
+    width: 100%;
+    padding: 0.9rem 0.88rem 0.94rem 2.5rem;
+  }
+  .lit .studio .tag h2 {
+    font-size: 1.46rem;
+  }
+  .lit .studio .next .apps-nav {
+    margin-inline: -1.22rem -0.7rem;
+    margin-top: 0.14rem;
+  }
+  .lit .studio .next p {
+    margin-top: 0.36rem;
+  }
 }

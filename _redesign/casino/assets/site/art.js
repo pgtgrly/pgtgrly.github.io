@@ -78,32 +78,62 @@ const suit = (x, k, X, Y, r, c, a = 0) => {
   x.fill(moved(SUIT[k], X, Y, a, r), 'evenodd');
 };
 
-/* the cutter: lines across a shape, as fat as the shade there asks for */
-function cut(x, path, { a = 0.7, gap = 5.2, tone = () => 0.4, c = INK, box = [0, 0, 512, 720] }) {
+// Keep the original phase across the paper, but cut only the lines
+// that can meet the silhouette. A constant shade needs two endpoints.
+// Sloping shades keep their changes of slope. Each plate is inked once.
+function cut(x, path, { a = 0.7, gap = 5.2, tone = () => 0.4, c = INK, box = [0, 0, 512, 720], area = box }) {
   x.save();
   x.clip(path);
   x.fillStyle = c;
   const [X, Y, W, H] = box,
     cx = X + W / 2,
-    cy = Y + H / 2,
-    R = Math.hypot(W, H) / 2,
+    cy = Y + H / 2;
+  const R = Math.hypot(W, H) / 2,
     C = Math.cos(a),
     S = Math.sin(a);
-  for (let v = -R; v < R; v += gap) {
-    const t = [],
-      b = [];
-    for (let u = -R; u <= R; u += 7) {
-      const px = cx + u * C - v * S,
-        py = cy + u * S + v * C,
-        w = gap * clamp(tone(px, py), 0, 0.92) * 0.5;
-      t.push([px - S * -w, py - C * w]);
-      b.push([px + S * -w, py + C * w]);
+  const [left, top, w, h] = area;
+  const dx = left + w / 2 - cx,
+    dy = top + h / 2 - cy;
+  const mid = dx * C + dy * S,
+    across = dy * C - dx * S;
+  const span = (w * Math.abs(C) + h * Math.abs(S)) / 2;
+  const half = (w * Math.abs(S) + h * Math.abs(C)) / 2;
+  const first = Math.max(0, Math.floor((R + mid - span) / 7) - 1);
+  const last = Math.min(Math.floor((2 * R) / 7), Math.ceil((R + mid + span) / 7) + 1);
+  const start = Math.max(0, Math.floor((R + across - half) / gap) - 1);
+  const end = Math.min(Math.ceil((2 * R) / gap), Math.ceil((R + across + half) / gap) + 1);
+  const fixed = tone.length === 0 ? gap * 0.5 * clamp(tone(), 0, 0.92) : null;
+  const width = new Float32Array(last + 1);
+  const keep = new Uint16Array(last + 1);
+  x.beginPath();
+  for (let j = start; j < end; j++) {
+    const v = -R + j * gap,
+      ox = cx - R * C - v * S,
+      oy = cy - R * S + v * C;
+    let count = 1;
+    keep[0] = first;
+    if (fixed !== null) width[first] = width[last] = fixed;
+    else
+      for (let k = first; k <= last; k++) {
+        width[k] = gap * 0.5 * clamp(tone(ox + 7 * k * C, oy + 7 * k * S), 0, 0.92);
+        if (k > first + 1 && Math.abs(width[k] + width[k - 2] - 2 * width[k - 1]) > 0.0002)
+          keep[count++] = k - 1;
+      }
+    keep[count++] = last;
+    for (let i = 0; i < count; i++) {
+      const k = keep[i];
+      const px = ox + 7 * k * C + S * width[k],
+        py = oy + 7 * k * S - C * width[k];
+      if (i) x.lineTo(px, py);
+      else x.moveTo(px, py);
     }
-    x.beginPath();
-    t.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...p));
-    b.reverse().forEach((p) => x.lineTo(...p));
-    x.fill();
+    for (let i = count - 1; i >= 0; i--) {
+      const k = keep[i];
+      x.lineTo(ox + 7 * k * C - S * width[k], oy + 7 * k * S + C * width[k]);
+    }
+    x.closePath();
   }
+  x.fill();
   x.restore();
 }
 const line = (x, path, w = 3, c = INK) => {
@@ -265,15 +295,21 @@ const engine = (x) => {
     { mid: PALE },
   );
   const G = gear(256, 344, 118, 16, 0.15);
-  part(x, G, GOLD, { tone: round(256, 344, 130), a: 0.75, w: 4 });
+  part(x, G, GOLD, { area: [120, 208, 272, 272], tone: round(256, 344, 130), a: 0.75, w: 4 });
   part(x, disc(256, 344, 92), RED, {
+    area: [164, 252, 184, 184],
     tone: (a, b) =>
       0.16 +
       0.5 * (0.5 + 0.5 * Math.sin(Math.atan2(b - 344, a - 256) * 12 + Math.hypot(a - 256, b - 344) * 0.05)),
     a: 1.2,
     gap: 4.6,
   });
-  part(x, disc(256, 344, 60), PALE, { tone: round(256, 344, 60), a: -0.6, gap: 4 });
+  part(x, disc(256, 344, 60), PALE, {
+    area: [196, 284, 120, 120],
+    tone: round(256, 344, 60),
+    a: -0.6,
+    gap: 4,
+  });
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU + 0.3;
     part(x, disc(256 + Math.cos(a) * 76, 344 + Math.sin(a) * 76, 8), GOLD, { w: 2.4 });
@@ -281,7 +317,12 @@ const engine = (x) => {
   suit(x, 'star', 256, 336, 34, INK, 0.1);
   // three sockets on top, and one plug on its way out as another comes in
   const base = svg('M140 250H372V218Q372 206 360 206H152Q140 206 140 218Z');
-  part(x, base, BLUE, { tone: (a, b) => 0.15 + (b - 206) / 60 + (a - 250) / 500, a: 0, gap: 4.4 });
+  part(x, base, BLUE, {
+    area: [140, 206, 232, 44],
+    tone: (a, b) => 0.15 + (b - 206) / 60 + (a - 250) / 500,
+    a: 0,
+    gap: 4.4,
+  });
   for (const [i, c] of [
     [-1, RED],
     [0, GOLD],
@@ -293,7 +334,12 @@ const engine = (x) => {
     if (!i) for (const s of [-1, 1]) line(x, poly([X + s * 10, 192], [X + s * 10, 176]), 3, GOLD);
     const q = new Path2D();
     q.roundRect(X - 27, 136 + up, 54, 58 + (i ? 0 : -8), 9);
-    part(x, q, c, { tone: (a) => 0.1 + clamp((a - X + 27) / 54) * 0.65, a: PI / 2, gap: 4.2 });
+    part(x, q, c, {
+      area: [X - 27, 136 + up, 54, 58],
+      tone: (a) => 0.1 + clamp((a - X + 27) / 54) * 0.65,
+      a: PI / 2,
+      gap: 4.2,
+    });
     if (!i)
       for (const s of [-1, 1]) part(x, svg(`M${X + s * 11 - 4} ${186 + up}h8v17h-8z`), PALE, { w: 2.4 });
     suit(x, 'plug', X, 164 + up, 15, i === 0 ? INK : PALE, PI);
@@ -328,7 +374,12 @@ const clock = (x) => {
       x.strokeRect(X, Y, 42, 27);
     } // the wall was there first
   const tower = svg('M116 420V214H104V178H124V192H146V178H170V192H192V178H212V214H200V420Z');
-  part(x, tower, BLUE, { tone: (a, b) => 0.16 + clamp((a - 116) / 84) * 0.55, a: PI / 2, gap: 4.6 });
+  part(x, tower, BLUE, {
+    area: [104, 178, 108, 242],
+    tone: (a, b) => 0.16 + clamp((a - 116) / 84) * 0.55,
+    a: PI / 2,
+    gap: 4.6,
+  });
   part(x, svg('M146 420V300Q158 276 170 300V420Z'), INK, {});
   part(x, svg('M148 262V240Q158 226 168 240V262Z'), PALE, {});
   // a quill, longer than it needs to be
@@ -348,7 +399,7 @@ const clock = (x) => {
   part(x, svg('M3 318L10 372L18 318Z'), GOLD, {});
   x.restore();
   const C = [262, 214];
-  part(x, disc(...C, 88), GOLD, { tone: round(...C, 92), a: 0.8, w: 4 });
+  part(x, disc(...C, 88), GOLD, { area: [174, 126, 176, 176], tone: round(...C, 92), a: 0.8, w: 4 });
   part(x, disc(...C, 70), PAPER, {});
   for (let i = 0; i < 60; i++) {
     const a = (i / 60) * TAU,
@@ -373,12 +424,17 @@ const clock = (x) => {
       w: 2,
     });
   } // backwards: the arrow points the wrong way round
-  part(x, svg('M240 118Q262 86 284 118L292 128H232Z'), GOLD, { tone: round(262, 110, 30), gap: 4 });
+  part(x, svg('M240 118Q262 86 284 118L292 128H232Z'), GOLD, {
+    area: [232, 86, 60, 42],
+    tone: round(262, 110, 30),
+    gap: 4,
+  });
   suit(x, 'star', 262, 96, 17, RED);
   const sc = svg(
     'M196 316C240 298 330 296 414 276Q432 284 424 300L420 420H206C214 380 204 350 196 336Q188 326 196 316Z',
   );
   part(x, sc, PAPER, {
+    area: [188, 276, 244, 144],
     tone: (a, b) => clamp((230 - a) / 60) * 0.6 + clamp((a - 396) / 40) * 0.5,
     a: PI / 2,
     gap: 4,
@@ -481,6 +537,7 @@ const ruby = (x) => {
       x.fill(q);
       if (big)
         cut(x, q, {
+          area: [cx - r, cy - r, r * 2, r * 2],
           a: [0.3, 1.5, 2.4, 0.9, 2.0, 0.2, 1.1, 1.0, PI / 2, 2.1][i],
           gap: 4.4,
           tone: () => [0.12, 0.04, 0.3, 0.3, 0.55, 0.1, 0.34, 0.3, 0.18, 0.62][i],
@@ -491,7 +548,12 @@ const ruby = (x) => {
   };
   const bar = (X, h, c) => {
     const q = svg(`M${X} 420V${392 - h}h34V420Z`);
-    part(x, q, c, { tone: (a) => 0.08 + clamp((a - X) / 34) * 0.55, a: PI / 2, gap: 4.4 });
+    part(x, q, c, {
+      area: [X, 392 - h, 34, h + 28],
+      tone: (a) => 0.08 + clamp((a - X) / 34) * 0.55,
+      a: PI / 2,
+      gap: 4.4,
+    });
   };
   bar(124, 40, BLUE);
   bar(172, 74, GOLD);
@@ -512,6 +574,7 @@ const ruby = (x) => {
   line(x, p, 5, GOLD);
   for (let i = 0; i <= 6; i++) gem(...f(i / 6), 17);
   part(x, svg('M196 108L186 62L214 84L236 46L258 84L286 62L276 108Z'), GOLD, {
+    area: [186, 46, 100, 62],
     tone: (a, b) => 0.1 + clamp((a - 190) / 96) * 0.5,
     a: 0.9,
     gap: 4.4,
@@ -602,16 +665,18 @@ function joker(x) {
         [256 + Math.cos(a) * 214, 430 + Math.sin(a) * 214],
         [256 + Math.cos(a + 0.19) * 120, 430 + Math.sin(a + 0.19) * 120],
       );
-    part(x, q, i % 2 ? RED : BLUE, { tone: () => 0.24, a: a + 0.4, gap: 5 });
+    part(x, q, i % 2 ? RED : BLUE, { area: [40, 430, 432, 220], tone: () => 0.24, a: a + 0.4, gap: 5 });
     part(x, disc(256 + Math.cos(a) * 218, 430 + Math.sin(a) * 218, 10), GOLD, { w: 2.6 });
   }
   drawMark(x, 262, 372, 330, { from: 2 });
   part(x, svg('M150 300C120 230 96 220 90 160C130 170 170 190 190 268Z'), RED, {
+    area: [90, 160, 100, 140],
     tone: (a) => 0.1 + clamp((a - 90) / 110) * 0.5,
     a: 1,
     gap: 5,
   });
   part(x, svg('M186 268C176 200 190 160 226 116C246 170 246 210 236 262Z'), BLUE, {
+    area: [176, 116, 70, 152],
     tone: (a) => 0.1 + clamp((a - 180) / 70) * 0.5,
     a: 1.2,
     gap: 5,
@@ -620,7 +685,7 @@ function joker(x) {
     [90, 156],
     [228, 110],
   ])
-    part(x, disc(a, b, 13), GOLD, { tone: round(a, b, 13), gap: 3.4 });
+    part(x, disc(a, b, 13), GOLD, { area: [a - 13, b - 13, 26, 26], tone: round(a, b, 13), gap: 3.4 });
   for (const t of [0, 1]) {
     x.save();
     if (t) {
@@ -668,8 +733,14 @@ function ace(x) {
   });
   part(x, svg('M-22 112H22V130H-22Z'), GOLD, {});
   x.restore();
-  part(x, disc(256, 326, 122), GOLD, { tone: round(256, 326, 126), a: 0.8, w: 5 });
+  part(x, disc(256, 326, 122), GOLD, {
+    area: [134, 204, 244, 244],
+    tone: round(256, 326, 126),
+    a: 0.8,
+    w: 5,
+  });
   part(x, disc(256, 326, 98), '#dbe6e4', {
+    area: [158, 228, 196, 196],
     tone: (a, b) =>
       clamp(0.34 - Math.hypot(a - 286, b - 356) / 420 + clamp(Math.hypot(a - 256, b - 326) / 98 - 0.8) * 2),
     a: 0.5,

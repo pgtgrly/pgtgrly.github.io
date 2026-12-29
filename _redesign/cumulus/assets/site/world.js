@@ -4,7 +4,7 @@ import words from './words.js';
 import { open } from './gl.js';
 import { Pool } from './pool.js';
 import { SIDE } from './cloud/billow.js';
-import { BLUE } from './cloud/blue.js';
+import { BLUE, blueNoise } from './cloud/blue.js';
 import { STRETCHES, CELLS } from './cloud/heaps.js';
 import { strokesOf } from './cloud/puffs.js';
 import { Name } from './cloud/name.js';
@@ -122,24 +122,27 @@ export class World {
 
   /** Everything the first stop needs, and then the rest. fine: how fine, for the deck's own fineness. flies: called when we could set off. */
   async prepare(fine = FINE[this.size], flies = () => {}) {
-    const { g, pool } = this;
+    const { g, pool, lean } = this;
+    const side = lean ? 72 : SIDE;
+    if (lean) pool.many = 1;
     const where = WORDS[this.size];
     const list = lettering(this.size);
     const wants = [
-      pool.ask('billow'),
-      pool.ask('name', { list }),
-      pool.ask('blue'),
+      pool.ask('billow', { side }),
+      pool.ask('name', { list, lean }),
       pool.ask('skies', { hours: HOURS, high: HIGH, turn: TURN }),
     ];
     const kinds = ['wall', 'stretch', 'tower', 'row', 'storm', 'layer', 'cells'];
     const many = (kind) => ({ stretch: STRETCHES, cells: CELLS })[kind] ?? FRAMES[kind].many;
     const clouds = {};
     for (const kind of kinds)
-      clouds[kind] = Array.from({ length: many(kind) }, (_, i) => pool.ask('cloud', { kind, i }));
-    const [billow, name, blue, { made }] = await Promise.all(wants);
-    this.billow = g.block(SIDE, SIDE, SIDE, { kind: 'RGBA8', data: billow.d, wrap: [true, true, true] });
-    this.blue = g.flat(BLUE, BLUE, { data: blue.d, linear: false });
-    billow.d = blue.d = null;
+      clouds[kind] = Array.from({ length: many(kind) }, (_, i) =>
+        pool.ask('cloud', { kind, i, lean }).catch((error) => ({ error })),
+      );
+    const [billow, name, { made }] = await Promise.all(wants);
+    this.billow = g.block(side, side, side, { kind: 'RGBA8', data: billow.d, wrap: [true, true, true] });
+    this.blue = g.flat(BLUE, BLUE, { kind: 'R8', data: blueNoise(), linear: false });
+    billow.d = null;
     const hours = Object.fromEntries(
       Object.entries(HOURS).map(([k, h]) => [
         k,
@@ -170,7 +173,7 @@ export class World {
     const size = slim ? 'slim' : 'wide';
     const token = (this.turning = {});
     if (size === this.size) return;
-    const made = await this.pool.ask('name', { list: lettering(size) });
+    const made = await this.pool.ask('name', { list: lettering(size), lean: this.lean });
     if (token !== this.turning) return;
     this.slim = slim;
     this.size = size;
@@ -187,6 +190,7 @@ export class World {
     const last = this.stops.length - 1;
     for (let i = 0; i < made.length; i++) {
       const cloud = await made[i];
+      if (cloud.error) throw cloud.error;
       made[i] = null;
       if (deck) {
         // only the last stop, and a phone, look at the deck from high above
@@ -224,7 +228,7 @@ export class World {
   work(pixels) {
     if (!this.begun) return;
     const lamp = this.name.shine(LAMP, LOOK.grain, pixels > 20000 ? 4 : 1);
-    this.studio.work(lamp ? pixels : pixels / 3);
+    this.pool.uploaded(this.studio.work(lamp ? pixels : pixels / 3));
   }
 
   /** Is there everything that can be seen from here? */
@@ -239,9 +243,9 @@ export class World {
   }
 
   resize(full) {
+    if (this.vapour?.plate && this.full?.[0] === full[0] && this.full[1] === full[1]) return;
     this.full = full;
-    if (!this.name) return;
-    this.name.resize(full, SMALL);
+    if (!this.vapour) return;
     this.vapour.resize(full);
   }
 
@@ -269,9 +273,9 @@ export class World {
   }
 
   /**
-   * One picture. things: whatever else there is, [{ z, draw(world, air) }]. firm: nothing moves, so the name comes out exact after a few of them.
+   * One picture. things: whatever else there is, [{ z, draw(world, air) }]. firm: nothing moves, so draw the entire name directly.
    */
-  draw(u, cam, things, { time = 0, firm = false, times = 1 } = {}) {
+  draw(u, cam, things, { time = 0, firm = false } = {}) {
     const { name, painter, wind, sheets } = this;
     const near = u < LAST;
     const lit = 1 - smooth(0.25, 0.9, u);
@@ -287,7 +291,12 @@ export class World {
         haze: dusk(haze, 0.8),
         deep_: dusk(deep_, 0.8),
       };
-      for (let i = 0; i < times; i++) name.march(cam, { ...look, wind: wind.field }, firm);
+      name.resize(this.full, firm ? 1 : SMALL);
+      name.march(cam, { ...look, wind: wind.field });
+    } else if (u >= 1.25) {
+      // The name has flown well behind the camera. This returns the
+      // moving picture's four full-size history buffers until the ascent.
+      name.release();
     }
     const hour = this.flight.hour(u);
     const ring = smooth(this.stops.length - 1.5, this.stops.length - 1.05, u);

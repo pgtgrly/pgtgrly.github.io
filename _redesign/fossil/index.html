@@ -14,7 +14,7 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <header class="stop first">
   <h1>{{ t.name }}</h1>
-  <div class="spot" data-find="name"></div>
+  <div class="spot" data-find="name">{% include ammonite.html %}</div>
   <div class="tag hello" style="--a:-1deg"><p class="big">{{ t.bio }}</p></div>
   <div class="desk js-only" data-over role="group" aria-label="Controls for the dig">
     <button type="button" data-do="clear">Clear it all</button><button type="button" data-do="bury">Bury it again</button><button type="button" data-sound aria-pressed="false">Sound on</button>

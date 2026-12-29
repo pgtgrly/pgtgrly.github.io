@@ -29,7 +29,7 @@ export const UNROLL = `${HEAD}
 uniform sampler2D picture;
 uniform vec2 size;
 uniform vec2 spot[3];
-uniform float reach, thick, bare[3];
+uniform float reach, thick, slice, bare[3];
 float at(vec2 q, float r) {
   if (v.y * reach < r) return 0.0;
   vec2 d = vec2(cos(v.x * 6.2831853), sin(v.x * 6.2831853)) * v.y * reach,
@@ -37,7 +37,7 @@ float at(vec2 q, float r) {
   return any(greaterThan(abs(p - 0.5), vec2(0.5))) ? 0.0 : texture(picture, p).r;
 }
 void main() {
-  o = vec4(vec3(at(spot[0], bare[0]), at(spot[1], bare[1]), at(spot[2], bare[2])) * reach / 256.0 / thick, 1.0);
+  o = vec4(vec3(at(spot[0], bare[0]), at(spot[1], bare[1]), at(spot[2], bare[2])) * reach * slice / thick, 1.0);
 }`;
 
 export const ADD = `${HEAD}

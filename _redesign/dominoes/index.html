@@ -14,8 +14,59 @@ layout: null
 {% include exits.html %}
 <canvas data-gl="flat" class="screen world" aria-hidden="true"></canvas>
 <header class="stop s-name" data-stop="name">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
-  <div class="floor"><h1>{{ t.name }}</h1><div class="sheet small"><p class="lede">{{ t.bio }}</p></div>
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}" aria-label="{{ t.studio.name | escape }}"><span class="long">{{ t.studio.name }}</span><span class="brief">Studio</span></a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+  <div class="floor"><h1>{{ t.name }}</h1>
+  <svg class="chain" viewBox="0 0 648 214" aria-hidden="true">
+    <defs>
+      <g id="bone">
+        <path d="M-21-114l10-7h39q8 0 8 8v94q0 8-5 12L22 0h-41z" fill="#392e35"/>
+        <path d="M-21-114l10-7h39l5 3-9 7z" fill="#fff6dc"/>
+        <rect x="-25" y="-115" width="51" height="116" rx="7" stroke="#2b2130" stroke-width="2"/>
+        <path d="M-21-108v101" fill="none" stroke="#fff6dc" stroke-width="2" opacity=".62"/>
+        <path d="M-18-57h37" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/>
+        <circle cy="-57" r="3" fill="#dfa735" stroke="#342b37"/>
+      </g>
+      <circle id="pip" r="5.4" fill="currentColor"/>
+      <g id="pair"><use href="#pip" x="-10" y="-14"/><use href="#pip" x="10" y="14"/></g>
+      <g id="four"><use href="#pair"/><use href="#pair" transform="scale(-1 1)"/></g>
+      <g id="three"><use href="#pair"/><use href="#pip"/></g>
+      <g id="five"><use href="#four"/><use href="#pip"/></g>
+    </defs>
+    <g fill="none" stroke-width="6">
+      <path d="M1 180Q185 70 647 104" stroke="#fff8d9"/>
+      <path d="M566 206 300 21" stroke="#bd3821"/>
+      <path d="m6 199 639-42" stroke="#143b67"/>
+    </g>
+    <path d="M22 160l85-37 516-22-50 53-427 33-95-4Z" fill="#7d3f0f" opacity=".26"/>
+    <g fill="#163459" color="#fff4dc">
+      <g transform="translate(596 149) rotate(-3)" fill="#c82f22">
+        <use href="#bone"/><use href="#five" y="-86"/><use href="#four" y="-29"/>
+      </g>
+      <g transform="translate(528 153) rotate(5)">
+        <use href="#bone"/><use href="#pip" y="-86"/><use href="#three" y="-29"/>
+      </g>
+      <g transform="translate(453 154) rotate(15)" fill="#fff4dc" color="#17385d">
+        <use href="#bone"/><use href="#pair" y="-86"/><use href="#five" y="-29"/>
+      </g>
+      <g transform="translate(372 157) rotate(26)">
+        <use href="#bone"/><use href="#three" y="-86"/><use href="#pip" y="-29"/>
+      </g>
+      <g transform="translate(279 158) rotate(42)" fill="#c82f22">
+        <use href="#bone"/><use href="#four" y="-86"/><use href="#pair" y="-29"/>
+      </g>
+      <g transform="translate(170 162) rotate(61)" fill="#fff4dc" color="#17385d">
+        <use href="#bone"/><use href="#five" y="-86"/><use href="#three" y="-29"/>
+      </g>
+      <g transform="translate(44 166) rotate(83)">
+        <use href="#bone"/><use href="#three" y="-86"/><use href="#five" y="-29"/>
+      </g>
+    </g>
+    <g fill="none" stroke="#17385d" stroke-width="4" stroke-linecap="round">
+      <path d="M48 57q40 8 62 41M83 36q42 12 63 50M164 19q45 12 58 43"/>
+    </g>
+    <path d="m545 12 7-11 4 19 11-5-8 20-28-12 15-1-12-17Z" fill="#c82f22"/>
+  </svg>
+  <div class="sheet small"><p class="lede">{{ t.bio }}</p></div>
   <p class="aside live">Scroll to push the first stone. Tap another to start a new wave.</p></div>
 </header>
 <main id="work">

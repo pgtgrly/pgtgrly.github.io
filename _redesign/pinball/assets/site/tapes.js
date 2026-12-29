@@ -13,7 +13,9 @@ const PLACES = {
 export function tapes(first, wide) {
   const all = [...document.querySelectorAll('[data-tape]')].map((el) => {
     const stop = Number(el.dataset.tape);
-    return { el, stop, place: PLACES[wide ? 'wide' : 'tall'][stop] };
+    const place =
+      !first && wide && stop === 0 ? [-4.71, -7.8, 0.033, -0.02] : PLACES[wide ? 'wide' : 'tall'][stop];
+    return { el, stop, place };
   });
   // the four corners of a sheet that lies on the table, in points of the window
   const flat = (view, x, z, w, h, turn = 0) => {

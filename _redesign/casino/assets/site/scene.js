@@ -12,6 +12,8 @@ import { Chips } from './chips.js';
 import { stuff, rail } from './stuff.js';
 import { loaded } from './faces.js';
 import { Studio } from './wheel.js';
+import { bookmark } from './reader.js';
+import { ledger } from './ledger.js';
 import { Print } from './print.js';
 import { Deck, Deal, Hand, Pack, CW, CH } from './cards.js';
 import { End } from './end.js';
@@ -54,7 +56,7 @@ const rows = (n, per, dx, dz, x, z, yaw = 0) =>
     return [x + k * dx, z + r * dz + Math.abs(k) * -dx * yaw * 0.5, -k * yaw];
   });
 // where everything stands. Distances are in chips
-const AT = {
+const TABLES = {
   tall: {
     studio: {
       wheel: [-2.8, -13.6, 0.78],
@@ -141,7 +143,11 @@ const AT = {
       wide: 17,
     },
   },
-}[kind];
+};
+// At elbow width the dealer puts the wheel and the reels together.
+// A slip between them would conceal the winning mark.
+const apart = low && innerWidth >= 940;
+const AT = low && !apart ? { ...TABLES.low, studio: TABLES.wide.studio } : TABLES[kind];
 const PAGE = {
   tall: {
     bio: { at: 'name', x: -7.7, z: 0, w: 15.4, h: 9, px: 23, tall: 1.14, from: -1, to: 0.4 },
@@ -291,8 +297,15 @@ const act = {
     if (Math.abs(over.k - over.to) < dt) over.k = over.to;
   },
 };
+let sheets;
 const plan = {
-  at: (u) => dwell(Math.min(u, 4), 0.31),
+  unfold(w) {
+    w.reading = bookmark();
+  },
+  at(u, raw) {
+    sheets?.move(raw);
+    return dwell(Math.min(u, 4), 0.31);
+  },
   seed: 3,
   far: tall ? 1200 : 700,
   near: 0.12,
@@ -301,6 +314,7 @@ const plan = {
   shift: 0,
   lens: { ao: [1, 1, 200] },
   shadow: 2048,
+  settle: 8,
   sky: { extra: ROOM },
   routes: [{ keys: KEYS }],
   light: [
@@ -331,6 +345,7 @@ const plan = {
   },
   *build(w) {
     w.tall = tall;
+    w.lean = document.documentElement.hasAttribute('data-low-power') || (w.soft && !pinned);
     w.words = words.name || 'Pranav Garg';
     w.M = {};
     const { scene } = w;
@@ -348,7 +363,7 @@ const plan = {
     f.position.set(GAP * 2, 0, tall ? 220 : 90);
     f.receiveShadow = true;
     scene.add(f);
-    w.M.stuff = stuff();
+    w.M.stuff = stuff(w);
     scene.add(mesh(rail(-110, GAP * 4 + 110, -30), w.M.stuff));
     w.chips = new Chips(w, scene);
     const L = w.chips.L,
@@ -378,7 +393,6 @@ const plan = {
       ])
         w.chips.pile(x * L.w, L.h * 0.5 + z, n);
     w.play = new Play(w, say);
-    w.chips.write(true);
     if (!w.still && !pinned) {
       w.back = w.play.recall();
       if (!w.back) w.play.pour();
@@ -494,6 +508,11 @@ const plan = {
         }),
       ),
     );
+    sheets = ledger(w, AT, kind, GAP, apart);
+    w.reading?.((i, _section, target) => {
+      scrollTo({ top: w.scrollFor(sheets.read(i, target)), behavior: 'instant' });
+    });
+    w.reading = null;
   },
   camera(w, P, A, u, dt, pose) {
     w.lens = pose[6]; // the lamp swings, and the picture may come from the ceiling
@@ -538,7 +557,7 @@ const plan = {
     w.play.update(dt, u);
     act.tick(w, dt, u);
     w.chips.T.step(dt);
-    w.chips.write();
+    sheets?.show(u);
     if (w.prints) for (const p of w.prints) p.place(w.cam, w.W, w.H, u);
   },
 };
@@ -567,14 +586,6 @@ effectsButton(
   () => import('./clatter.js'),
   ({ clatter }) => clatter(w),
 );
-// the table is laid for the shape of the window, so turning a phone round lays it again
-{
-  let t = 0;
-  addEventListener('resize', () => {
-    clearTimeout(t);
-    if (innerWidth && innerHeight && shape() !== kind) t = setTimeout(() => startOver(), 500);
-  });
-}
 // reaching a link by keyboard moves you to where it is
 addEventListener('focusin', (e) => {
   const s = e.target.closest?.('.stop'),
@@ -585,8 +596,8 @@ addEventListener('focusin', (e) => {
   ways.forEach((o, k) => {
     if (w.end) w.end.plaques[k].want = o.contains(e.target);
   });
-  if (Math.round(w.u) !== i || !e.target.closest('.on'))
-    scrollTo({ top: w.scrollFor(i), behavior: 'instant' });
+  if (sheets?.active || Math.round(w.u) !== i || !e.target.closest('.on'))
+    scrollTo({ top: w.scrollFor(sheets?.read(i, e.target) ?? i), behavior: 'instant' });
 });
 addEventListener('focusout', (e) => {
   if (w.end) w.end.plaques.forEach((p) => (p.want = false));

@@ -71,7 +71,7 @@ function crowd(sets, feet) {
 
 import { prepared } from './linking.js';
 export class Stage {
-  /* words: { name, talks, posts, apps }; fonts: { body, head }, each size and weight to a font; quality: { shadow, samples, beams, cube, fine }; say: a noise */
+  /* words: { name, talks, posts, apps }; fonts: { body, head }, each size and weight to a font; quality: { shadow, samples, beams, cube, floor, fine }; say: a noise */
   constructor(canvas, { words, fonts, narrow, quality, say }) {
     Object.assign(this, { canvas, quality, narrow });
     const course = (this.course = lay({
@@ -92,7 +92,7 @@ export class Stage {
     const pen = new Pen();
     furnish(pen, narrow, BENCH, STAIRS);
     this.furniture = new Thing(pen);
-    this.floor = new Floor(SHADE);
+    this.floor = new Floor(SHADE, quality.floor);
     this.hall = new Hall();
     this.film = new Film();
     this.cam = new Camera();

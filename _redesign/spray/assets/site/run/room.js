@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: its words, its window, the picture behind them, and whether anything may move.
-import { open, gl, clamp } from '../spray/gl.js';
+import { open, gl } from '../spray/gl.js';
 import { PIECES } from '../pieces/pieces.js';
 import { sounds } from '../spray/sound.js';
 
@@ -26,6 +26,35 @@ open(canvas);
 if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float'))
   throw new Error('no fine sheets');
 canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
+export let column = false,
+  stacked = false;
+const tops = [];
+export function marks() {
+  if (column) for (const [i, s] of stops.entries()) tops[i] = s.offsetTop;
+}
+// A roller can make one tall pass. Leave the whole interval during which
+// the poster is being read to its artist, then paint it over on departure.
+export function pageAt(y) {
+  if (!column) return y / (stops[1].offsetTop - stops[0].offsetTop || H);
+  for (let i = 1; i < N; i++) if (tops[i] > y) return i - Math.min(1, (tops[i] - y) / H);
+  return N - 1;
+}
+if (typeof ResizeObserver === 'function') {
+  const observer = new ResizeObserver(marks);
+  for (const stop of stops) observer.observe(stop);
+}
+
+function runsOut() {
+  for (const sign of signs) {
+    let previous = 0;
+    for (const e of sign.querySelectorAll('.copy')) {
+      const b = e.getBoundingClientRect();
+      if (b.top < previous || b.bottom > H - 49) return true;
+      previous = b.bottom + 8;
+    }
+  }
+  return false;
+}
 export function shape() {
   W = innerWidth;
   H = innerHeight;
@@ -34,23 +63,10 @@ export function shape() {
   root.classList.toggle('short', short);
   root.style.setProperty('--foot', '56px');
   root.style.setProperty('--h', H + 'px');
+  root.classList.remove('column', 'stacked');
+  column = (small ? H < 660 || W < 348 : H < 770 || W < 1024) || runsOut();
+  stacked = column && (small || W < 523);
+  root.classList.toggle('column', column);
+  root.classList.toggle('stacked', stacked);
+  marks();
 }
-// the words first, on bare plaster, before the graphics card has to think
-async function wordsFirst() {
-  if (innerWidth < 2 || (innerWidth > innerHeight && innerHeight < 480)) return;
-  const i = q.has('u') ? +q.get('u') || 0 : scrollY / innerHeight,
-    w = $$('.words');
-  shape();
-  const n = clamp(Math.round(i), 0, w.length - 1),
-    dark = n > 1 && n < 5;
-  root.style.setProperty('--wait', dark ? '#2b2338' : '#cdbfa3');
-  root.style.setProperty('--top', dark ? '#f7efdf' : '#17161c');
-  root.style.setProperty('--top-glow', dark ? '#2b2338' : '#f3eee2');
-  root.classList.add('lit');
-  w[n].classList.add('on');
-  await new Promise((go) => {
-    requestAnimationFrame(() => setTimeout(go));
-    setTimeout(go, 200);
-  });
-}
-await wordsFirst();

@@ -2,6 +2,7 @@
 // The blog, the posts and the lost page: Botch at the typewriter, or the end of everything. Both are the places of the
 // front page, in a strip at the top.
 import { whileVisible } from './visible.js';
+import { sceneRatio } from './surface.js';
 import { clamp } from './draw.js';
 import { PAGE } from './colours.js';
 import { loaded } from './faces.js';
@@ -21,7 +22,13 @@ function fit() {
   const top = document.querySelector('.nav').offsetHeight, // the links have the top to themselves
     H = canvas.clientHeight,
     W = canvas.clientWidth;
-  Object.assign(s, { W, H, phone: W < H * 1.25, sharp: Math.min(devicePixelRatio || 1, 2) });
+  if (!W || !H || (W === s.W && H === s.H && top === place.free?.y)) return;
+  Object.assign(s, {
+    W,
+    H,
+    phone: W < H * 1.25,
+    sharp: sceneRatio(W, H, Math.min(devicePixelRatio || 1, 2), 1, 1280000, 4096),
+  });
   s.e = s.phone ? Math.min(W / 390, H / 420) : clamp((H - top) / (lost ? 760 : 520), 0.45, 1.1);
   s.many = Math.round(clamp((W * (H - top)) / (21000 * s.e), 7, 20));
   canvas.width = Math.round(W * s.sharp);

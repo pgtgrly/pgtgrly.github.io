@@ -7,6 +7,8 @@ const LOW = 790; // on a phone with less height than this, the pictures leave mo
 
 export function layout(w, h, dpr, name, band) {
   const wide = w > h * 1.02;
+  // Sideways on a phone, leave the left half of the sky to the text.
+  const beside = wide && !band && h <= 520;
   const short = !wide && !band && w < 700 && h < LOW;
   const span = Math.min(h * 1.1, w * 1.6);
   const view = { w, h, dpr, wide, short, band, span, horizon: Math.round(h * TREES) };
@@ -18,14 +20,22 @@ export function layout(w, h, dpr, name, band) {
   const sizes = rows.map((text) => measure(text));
   const widest = Math.max(0.6, ...sizes.map((m) => m.width));
   const up = Math.max(0.6, sizes[0]?.up ?? 0);
-  const top = band ? h * 0.24 : Math.max(h * (wide ? 0.115 : 0.125), w <= 608 ? 108 : 64);
-  const room = band ? 0.86 : 0.62; // how much of the sky the letters have, from top to foot
+  const top = band
+    ? h * 0.24
+    : beside
+      ? Math.max(60, h * 0.2)
+      : Math.max(h * (wide ? 0.115 : 0.125), w <= 608 ? 108 : 64);
+  const room = band ? 0.86 : beside ? 0.73 : 0.62; // how much of the sky the letters have, from top to foot
   const size = Math.min(
-    (wide ? w * 0.76 : w - 30) / (widest + (band ? 0.9 : 0)),
+    (beside ? w * 0.45 : wide ? w * 0.76 : w - 30) / (widest + (band ? 0.9 : 0)),
     ((view.horizon - top) * room) / (up * (1 + 1.22 * (rows.length - 1) || 1)),
   );
   const cap = up * size;
-  const left = wide ? (w - (widest + (band ? 0.9 : 0)) * size) / 2 : 15;
+  const left = beside
+    ? w * 0.755 - (widest * size) / 2
+    : wide
+      ? (w - (widest + (band ? 0.9 : 0)) * size) / 2
+      : 15;
   view.lines = rows.map((text, i) => ({ text, x: left, y: top + cap * (1 + 1.2 * i), size }));
   const foot = top + cap * (1 + 1.2 * Math.max(0, rows.length - 1));
   const r = cap * (band ? 0.3 : 0.49);

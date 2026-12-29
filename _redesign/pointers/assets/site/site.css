@@ -131,6 +131,9 @@ main {
   flex-wrap: wrap;
   gap: 0.2em 1.2em;
 }
+.deep {
+  overflow-anchor: none;
+}
 .deep .stop {
   height: calc(130svh + var(--spill, 0px));
   padding-block: 0;
@@ -246,8 +249,34 @@ html:not(.deep) .stop {
 html:not(.deep) .note {
   display: none;
 }
+/* When the flats cannot move, keep a cut of the same tide at the
+   waterline. The arrows and their reflections stay clear of the words. */
+.tideline {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.deep .tideline {
+  display: none;
+}
 html:not(.deep) .intro {
-  padding-top: 14vh;
+  max-width: none;
+  padding: 0;
+}
+html:not(.deep) .intro .text {
+  margin: 1.2rem clamp(1.2rem, 3.4vw, 3.4rem) 2.4rem;
+  max-width: 58rem;
+}
+.intro .tideline {
+  height: clamp(14.5rem, 29vw, 33rem);
+}
+html:not(.deep) .inner {
+  --band: clamp(14.5rem, 29vw, 29rem);
+}
+html:not(.deep) .inner .nav {
+  color: #fff;
+  text-shadow: none;
+  background: linear-gradient(#141f2fe0, #141f2fbf 65%, transparent);
 }
 html:not(.deep) .intro h1 {
   font: 600 clamp(3.4rem, 13vw, 11rem)/0.9 var(--head);
@@ -351,9 +380,9 @@ html:not(.deep) .intro h1 {
     --exits-top: 13px;
   }
 }
-/* without a script there is no storm, only paper */
-html:not(.js) {
-  --exits-ink: var(--ink);
+/* The sky above the stationary tide is dark. */
+html:not(.deep) {
+  --exits-ink: #f4f3ee;
   --exits-halo: none;
   --exits-chip: none;
 }
@@ -400,4 +429,49 @@ html:not(.deep) .app h3 .shell-print {
   width: 1.9em;
   height: 1.9em;
   transform: rotate(-7deg);
+}
+
+/* On a narrow strip of shoreline, keep the clutch and the flock to
+   the right of the words. The name takes the left of the first sky. */
+@media (min-width: 496px) and (max-height: 520px) and (min-aspect-ratio: 6/5) {
+  .deep .stop {
+    font-size: 1rem;
+  }
+  .deep .stop .text {
+    left: clamp(0.93rem, 3vw, 1.78rem);
+    right: auto;
+    width: min(45.5vw, 23rem);
+    top: max(4rem, calc(50svh - var(--h, 20rem) / 2));
+    overflow-wrap: anywhere;
+  }
+  .deep .stop .text::before {
+    inset: -5rem -3.45rem -5rem -3.45rem;
+    background: linear-gradient(to right, var(--under, #10171ff2) calc(100% - 3.1rem), transparent);
+  }
+  .deep .intro .text {
+    left: auto;
+    right: 1rem;
+    width: min(38%, 22rem);
+  }
+  .deep .intro .text::before {
+    background: linear-gradient(to left, #10171fed calc(100% - 3.13rem), transparent);
+  }
+  .deep .stop h2 {
+    font-size: 1.56em;
+  }
+  .deep .lede {
+    font-size: 1.09em;
+  }
+  .deep .intro nav {
+    gap: 0 0.89em;
+  }
+  .deep .stop .text > * + * {
+    margin-top: 0.4em;
+  }
+  .deep .stop .app p {
+    line-height: 1.35;
+  }
+  .deep .text .apps-nav {
+    margin-inline: -0.2rem;
+  }
 }

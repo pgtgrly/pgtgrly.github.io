@@ -3,7 +3,6 @@
 import { wordPuffs, roomOf } from './puffs.js';
 import { distances, carve, lee } from './grid.js';
 import { billow } from './billow.js';
-import { blueNoise } from './blue.js';
 import { KINDS } from './heaps.js';
 import { skies } from '../sky.js';
 
@@ -11,19 +10,20 @@ const FINE = 50; // numbers for each unit
 const PAD = { side: 0.8, above: 0.6, deep: 0.56 };
 
 /** The words of the name, each { word, tall, bank, thick, seed }, behind each other in one block: how far from the edge, and which side of the wind. */
-function name({ list }) {
+function name({ list, lean }) {
+  const fine = lean ? 34 : FINE;
   const made = list.map((w) => wordPuffs(w.word, w));
   const under = Math.max(...list.map((w) => w.bank)) + 0.6;
   const tall = Math.max(...list.map((w) => w.tall));
   const size = [Math.max(...made.map((m) => m.wide)) + PAD.side * 2, tall + PAD.above + under, PAD.deep * 2];
-  const n = size.map((v) => Math.round((v * FINE) / 4) * 4);
+  const n = size.map((v) => Math.round((v * fine) / 4) * 4);
   const box = { min: [-size[0] / 2, -under, -PAD.deep], size };
   const layer = n[0] * n[1] * n[2];
   const out = new Float32Array(layer * made.length * 2);
   made.forEach((m, i) => {
     const d = distances(m.puffs, box, n, { near: 2.2 });
     carve(d, box, n, roomOf(list[i].word, list[i].tall, list[i].thick, list[i].gap));
-    const side = lee(d, n, 5, size[0] / n[0]);
+    const side = lee(d, n, Math.round(fine / 10), size[0] / n[0]);
     for (let k = 0, at = layer * i * 2; k < layer; k++, at += 2) {
       out[at] = d[k];
       out[at + 1] = side[k];
@@ -48,8 +48,9 @@ function hull(puffs) {
 }
 
 /** One of the clouds that become sheets. */
-function cloud({ kind, i = 0 }) {
-  const { puffs, box, n, wrap = false, ground } = KINDS[kind](i);
+function cloud({ kind, i = 0, lean }) {
+  const { puffs, box, n: full, wrap = false, ground } = KINDS[kind](i);
+  const n = lean ? full.map((v) => Math.max(12, Math.round((v * 0.72) / 4) * 4)) : full;
   return {
     d: distances(puffs, box, n, { wrap, blend: 0.07, reach: 0.5 }),
     n,
@@ -64,8 +65,7 @@ function cloud({ kind, i = 0 }) {
 const JOBS = {
   name,
   cloud,
-  billow: () => ({ d: billow() }),
-  blue: () => ({ d: blueNoise() }),
+  billow: ({ side }) => ({ d: billow(side) }),
   skies: ({ hours, high, turn }) => ({ made: skies(hours, high, turn) }),
 };
 self.onmessage = ({ data: { what, ...rest } }) => {

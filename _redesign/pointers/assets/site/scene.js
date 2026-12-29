@@ -10,6 +10,7 @@ import { DAY, grade } from './wild/day.js';
 import { write, nameLines } from './kit/strokes.js';
 import { before, game, tiles as spelt } from './speller.js';
 import { apps } from './apps.js';
+import { bookmark, readingApp } from './reader.js';
 import { draw as emblem } from './marks.js';
 import { font, loaded } from './faces.js';
 await loaded;
@@ -36,6 +37,7 @@ const sceneA = new Sheet('four'),
   GRADE = grade();
 await prepared(gl);
 shore.prepare();
+const restore = bookmark('.stop');
 root.classList.add('deep');
 const glyphs = (() => {
   const c = document.createElement('canvas');
@@ -53,6 +55,10 @@ let W = 0,
   K = 1,
   res = 1,
   slim = false,
+  sideways = false,
+  stale = true,
+  reading = 0,
+  viewport = innerWidth,
   tops = [],
   pos = 0,
   t = 0,
@@ -107,13 +113,13 @@ const back = (sx, sy) => {
 };
 function roost() {
   // the name, laid out on the picture and then found again on the sand
-  const bird = slim ? 12 : clamp(H / 38, 18, 25),
+  const bird = sideways ? clamp(H / 34, 9, 15) : slim ? 12 : clamp(H / 38, 18, 25),
     T = write(LINES, { height: 1, gap: slim ? 0.4 : 0.3, lead: slim ? 1.32 : 1.28 }),
     top = H * (slim ? 0.165 : 0.235),
-    w = W * (slim ? 0.92 : 0.9),
+    w = W * (sideways ? 0.53 : slim ? 0.92 : 0.9),
     s = Math.min(w / (T.box.w + 0.1), (H * (slim ? 0.4 : 0.735)) / T.box.h),
     tall = slim ? Math.min(2, (H * 0.36) / (T.box.h * s)) : 1, // a phone has room for longer letters
-    x0 = slim ? W / 2 : W * 0.05 + (T.box.w * s) / 2,
+    x0 = slim ? W / 2 : W * (sideways ? 0.028 : 0.05) + (T.box.w * s) / 2,
     y0 = top + (T.box.h * s * tall) / 2,
     thick = s * (slim ? 0.11 : 0.1),
     gap = bird * (slim ? 0.42 : 0.4),
@@ -134,7 +140,8 @@ function roost() {
     }
   const out = seats(seg, thick, gap, MANY);
   named = out.length;
-  const spare = rng(3);
+  const spare = rng(3),
+    box = texts[0].getBoundingClientRect();
   for (let i = 0; i < MANY; i++) {
     let px,
       py,
@@ -148,10 +155,13 @@ function roost() {
         py = H * (0.58 + 0.23 * (((i - named) * 0.618) % 1));
         k = 1.1 + ((3.4 * Math.max(0, py / H - 0.58)) / 0.23) * (0.75 + 0.5 * spare());
       }
-      const box = texts[0].getBoundingClientRect();
       let near = i > named + (slim ? 26 : 34);
-      for (const o of out)
-        if (Math.abs(o[0] - px) < bird * 1.5 && Math.abs(o[1] - py) < bird * 1.5) near = true;
+      if (!near)
+        for (const o of out)
+          if (Math.abs(o[0] - px) < bird * 1.5 && Math.abs(o[1] - py) < bird * 1.5) {
+            near = true;
+            break;
+          }
       if (near || (px > box.left - 30 && px < box.right + 30 && py > box.top - (scrollY % 1) - 30)) {
         flock.home(i, -400, 60, 0.7, 0);
         flock.settle(i);
@@ -997,6 +1007,7 @@ function draw() {
   shore.draw({ ...u, uMir: B.mirror, uSha: B.shade });
   B.draw(u);
   if (B.lenses) {
+    sceneB.size(sceneA.w, sceneA.h);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sceneA.f);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sceneB.f);
     gl.blitFramebuffer(0, 0, sceneA.w, sceneA.h, 0, 0, sceneB.w, sceneB.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -1007,14 +1018,20 @@ function draw() {
   gl.viewport(0, 0, canvas.width, canvas.height);
   GRADE.use({ uSee: sceneA, uRes: [W, H], uT: still ? 0.3 : t });
   cover();
-  const chapter = mix(a, b, k);
+  stale = false;
+  labels(mix(a, b, k));
+}
+function labels(chapter) {
   texts.forEach((x, i) => {
     const d = Math.abs(i - chapter);
     const alpha = still ? +(i === Math.round(chapter)) : 1 - smooth(0.13, 0.49, d);
-    x.style.opacity = alpha.toFixed(3);
-    x.classList.toggle('out', alpha < 0.5);
+    if (x._alpha !== alpha) {
+      x.style.opacity = alpha.toFixed(3);
+      x.classList.toggle('out', alpha < 0.5);
+      x._alpha = alpha;
+    }
     const extra = x._extra;
-    if (extra > 0) {
+    if (extra > 0 && alpha > 0) {
       const f = (scrollY + H * 0.5 - tops[i]) / (tops[i + 1] - tops[i]);
       const roll = clamp((f - 0.16) / 0.68);
       x.style.top = x._head - extra * roll + 'px';
@@ -1028,6 +1045,9 @@ function step(dt) {
   while (i < N - 1 && tops[i + 1] <= mid) i++;
   const f = (mid - tops[i]) / (tops[i + 1] - tops[i]),
     to = i + (i < N - 1 ? 0.5 * smooth(0.81, 1, f) : 0) - (i > 0 ? 0.5 * (1 - smooth(0, 0.19, f)) : 0);
+  // On rotation mobile browsers can adjust scrollY to a new anchor
+  // before our resize callback. That offset belongs to the next map.
+  if (innerWidth === viewport) reading = i + clamp(f);
   pos = pinned || still ? to : mix(pos, to, 1 - Math.exp(-dt * 15));
   if (Math.abs(pos - to) < 4e-4) pos = to;
   now = Math.round(pos);
@@ -1037,9 +1057,11 @@ function step(dt) {
 
 /* ---- running ---- */
 function lay() {
+  viewport = innerWidth;
   W = root.clientWidth;
   H = innerHeight;
-  slim = W < 760 || W < H * 0.85;
+  sideways = W >= 496 && H <= 520 && W / H >= 1.2;
+  slim = !sideways && (W < 760 || W < H * 0.85);
   views = VIEWS();
   pack();
   const head = Math.max(64, (document.querySelector('.exits')?.getBoundingClientRect().bottom || 0) + 12);
@@ -1052,7 +1074,8 @@ function lay() {
     stops[i].style.setProperty('--spill', x._extra * 1.5 + 'px');
   });
   tops = stops.map((s) => s.offsetTop).concat(root.scrollHeight);
-  K = Math.min(devicePixelRatio || 1, 2, Math.sqrt((slim ? 1500000 : 2450000) / (W * H)));
+  const budget = soft && !pinned ? (still ? 460000 : 900000) : slim ? 1500000 : 2050000;
+  K = Math.min(devicePixelRatio || 1, 2, Math.sqrt(budget / (W * H)));
   lens();
   if (!flock.slot) shape();
   roost();
@@ -1125,11 +1148,14 @@ function size() {
     canvas.height = h;
   }
   sceneA.size(w, h);
-  sceneB.size(w, h);
-  B.size(w, h, soft ? 0.6 : 0.5);
+  // Magnifiers borrow the second sheet only when they enter the picture.
+  if (sceneB.w !== w || sceneB.h !== h) sceneB.free();
+  B.size(w, h, soft ? 0.46 : 0.5);
+  stale = true;
 }
 // A still beach only needs a frame after interaction or layout.
-function wake() {
+function wake(changed = true) {
+  if (changed) stale = true;
   if (still && !pinned && !pending) pending = requestAnimationFrame(tick);
 }
 function tick(n) {
@@ -1141,8 +1167,10 @@ function tick(n) {
   const gone = Math.max(0, n - last);
   last = n;
   if (still) {
+    const lastPos = pos;
     step(0);
-    draw();
+    if (stale || lastPos !== pos) draw();
+    else labels(now);
     return;
   }
   if (gone < 250) {
@@ -1173,12 +1201,32 @@ const go = (u) => {
   });
 };
 res = soft ? (pinned || still ? +(q.get('res') || 1) : 0.42) : 1;
+function reveal(i, target, fraction = 0.45) {
+  const x = texts[i];
+  if (target && x._extra > 0) {
+    const card = target.closest('.apps');
+    const group = card && card.offsetHeight <= H - x._head - 24 ? card : target;
+    const r = group.getBoundingClientRect();
+    const rel = r.top + r.height / 2 - x.getBoundingClientRect().top;
+    const room = H - x._head - 24;
+    fraction = 0.16 + 0.68 * clamp((rel - room * 0.5) / x._extra);
+  }
+  scrollTo({ top: tops[i] + (tops[i + 1] - tops[i]) * fraction - H * 0.5, behavior: 'instant' });
+  pos = i;
+  reading = i + fraction;
+  wake();
+}
 lay();
+restore((i, section, target) => reveal(i, target));
 let hold;
 const again = () => {
   clearTimeout(hold);
   hold = setTimeout(() => {
+    const i = Math.min(N - 1, Math.floor(reading)),
+      selected = readingApp(false, stops[i]);
+    const width = W;
     lay();
+    if (width !== W && !pinned) reveal(i, selected, reading - i);
     wake();
   }, 90);
 };
@@ -1193,7 +1241,7 @@ new ResizeObserver(() => {
 addEventListener(
   'scroll',
   () => {
-    wake();
+    wake(false);
   },
   { passive: true },
 );
@@ -1243,9 +1291,7 @@ document.addEventListener('focusin', (e) => {
   const x = texts[i];
   const b = e.target.getBoundingClientRect();
   if (Math.abs(pos - i) < 0.22 && b.top > x._head - 1 && b.bottom < H - 12) return;
-  const rel = b.top + b.height / 2 - x.getBoundingClientRect().top;
-  const f = x._extra ? 0.16 + 0.68 * clamp((rel - H * 0.42) / x._extra) : 0.5;
-  scrollTo({ top: tops[i] + (tops[i + 1] - tops[i]) * f - H * 0.5, behavior: 'instant' });
+  reveal(i, e.target);
 });
 window.world = {
   run: (n) => {

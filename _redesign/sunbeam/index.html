@@ -19,7 +19,7 @@ layout: null
 {% include exits.html %}
 <canvas class="world" data-world="page" aria-hidden="true"></canvas>
 <header class="stop sun" data-stop="sun">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span>{{ t.studio.name }}</span><span class="brief">Studio</span></a></nav>
   <h1>{{ t.name }}</h1>
   <div class="words"><p class="lead">{{ t.bio }}</p><p class="aside">Tap, and the light goes there. The dog follows.</p></div>
 </header>

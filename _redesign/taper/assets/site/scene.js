@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: starts the world, follows the scrolling, keeps it as sharp as the machine can bear, and hands on what the visitor does.
+import { bookmark, readingApp } from './reader.js';
 import { whileVisible } from './visible.js';
 import { Aside } from './aside.js';
 import { Hands } from './hands.js';
@@ -78,12 +79,15 @@ function resized() {
     if (innerWidth === world.w && Math.abs(innerHeight - world.h) < 120 && innerWidth / innerHeight < 1)
       return; // only the address bar
     if (innerWidth === world.w && innerHeight === world.h) return;
-    const { u } = world.here;
+    const { i, u } = world.here;
+    const selected = world.places[i].name === 'apps' && readingApp(false);
     world.close();
     world.build();
     world.warm();
     long();
-    y = world.line.scroll(u);
+    y = selected ? world.line.stop(i, world.places[i].share(selected)) : world.line.scroll(u);
+    place();
+    world.shown = null;
     if (pin === null) scrollTo({ top: y * innerHeight, behavior: 'instant' });
   }, 180);
 }
@@ -104,13 +108,15 @@ function follow(e) {
 
 async function begin() {
   await document.fonts.ready;
-  root.classList.add('set');
+  // Measure the paper in its lit setting, then return to the usable
+  // ordinary page while the foundry and shaders finish in the background.
+  root.classList.add('js', 'set');
   world = window.world = new World(canvas, {
     still: calm() || still,
     onSound: (name, more) => band.play(name, more),
   });
+  root.classList.remove('js');
   const prepared = world.warm();
-  long();
   button = new Aside($('.sound'), world);
   y = scrollY / world.h;
   world.explode = () => world.place('studio')?.explode();
@@ -139,7 +145,26 @@ async function begin() {
   };
   await window.photograph(pinned ?? world.line.at(y).u, 4);
   pin = pinned;
-  root.classList.add('lit');
+  const restore = pinned === null ? bookmark('[data-stop]') : null;
+  root.classList.add('js', 'lit');
+  long();
+  if (pin === null && scrollY < 2) y = 0;
+  restore?.((_i, section, control) => {
+    const which = control?.closest('[data-stop]') ?? section;
+    const k = world.places.findIndex((p) => p.el === which);
+    if (k < 0) return;
+    // A traveller who waited at the opening should still start at its very top.
+    y = k === 0 && !scrollY ? 0 : world.line.stop(k, control ? world.places[k].share(control) : 0);
+    scrollTo({ top: y * world.h, behavior: 'instant' });
+  });
+  // A resize may have happened before the listener could be attached.
+  if (world.w !== innerWidth || world.h !== innerHeight) resized();
+  if (pin === null && Math.abs(world.line.scroll(world.here.u) - y) > 0.002) {
+    place();
+    world.step(0);
+    world.draw();
+  }
+  button.look();
   document.title += ' ready';
   new Hands($('.view'), () => world);
   addEventListener('resize', resized);

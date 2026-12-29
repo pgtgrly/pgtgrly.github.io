@@ -21,16 +21,19 @@ function proofs() {
     return path;
   });
   const print = ({ app }) => {
-    if (!app || app.spell?.length) return;
-    for (const p of paths) p.setAttribute('d', outline(app));
+    if (!app || app.spell?.length || root.classList.contains('inked')) return;
+    const d = outline(app);
+    for (const p of paths) p.setAttribute('d', d);
   };
   print(apps);
   apps.on(print);
+  return print;
 }
+const proof = apps.app ? proofs() : null;
 const flat = () => {
-  if (!root.classList.contains('flat') && apps.app) proofs();
   root.classList.add('flat');
   root.classList.remove('inked');
+  proof?.(apps);
 };
 const ready = () => {
   if (asked.has('u') && !document.title.endsWith(' ready')) document.title += ' ready';
@@ -44,7 +47,7 @@ async function start() {
       alpha: true,
       premultipliedAlpha: true,
       depth: true,
-      colour: false,
+      colour: 'half',
     }))
   ) {
     flat();

@@ -4,6 +4,7 @@ import { compileScene } from './linking.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix } from './kit/shape.js';
 import { loaded } from './faces.js';
+import { bookmark, afterTurn, readingApp } from './reader.js';
 import {
   $$,
   air,
@@ -36,13 +37,12 @@ import { mood, sound } from './fossil/sound.js';
 for (const b of $$('[data-do]'))
   b.addEventListener('click', () => {
     if (!dig.ready) return;
-    DO[b.dataset.do]?.();
-    // The enamel find is already posed. A full simulation here used to
-    // run sixty extra sand passes before the button could be painted.
-    if (still && !(b.dataset.do === 'bomb' && dig.word?.mark)) {
-      for (let i = 0; i < 60; i++) tick(0.03);
-      draw();
-    } else wake();
+    const act = b.dataset.do;
+    DO[act]?.();
+    // The recovered enamel, brush sweep and dinosaur have a still pose.
+    // Only a live fuse has to advance to the aftermath of the explosion.
+    if (still && act === 'bomb' && !dig.word?.mark && dig.bom.gone > 1) burst = true;
+    wake();
   });
 /* ---- running ---- */
 dig.last = 0;
@@ -77,11 +77,24 @@ function loop(now) {
   mood(Math.round(looking()));
   done();
 }
+let burst = false,
+  repaint = 0;
+const stillFrame = () => {
+  repaint = 0;
+  if (!dig.ready || document.hidden) return;
+  if (burst) {
+    burst = false;
+    // Advance the cast and scattered letters, leaving the expensive
+    // height map and lighting until the last frame.
+    for (let i = 0; i < 29; i++) tick(0.06, 0.06, false);
+  }
+  tick(0.03);
+  draw();
+};
 function wake() {
-  if (!dig.ready) return;
+  if (!dig.ready || document.hidden) return;
   if (still) {
-    for (let i = 0; i < 2; i++) tick(0.03);
-    draw();
+    if (!repaint) repaint = requestAnimationFrame(stillFrame);
     return;
   }
   if (dig.asleep && !pinned) {
@@ -91,27 +104,64 @@ function wake() {
   }
 }
 dig.wake = wake;
-dig.show = () => {
-  for (let i = 0; i < 30; i++) tick(0.03);
-  draw();
-};
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) wake();
 });
+// Dig and text use the same page coordinates. Save the old stop before
+// the browser clamps its scroll offset to the much shorter landscape page.
+let map = [],
+  readY = 0;
+const remember = () => {
+  const y = scrollY;
+  map = stops.map((s) => {
+    const b = s.getBoundingClientRect();
+    return { top: y + b.top, height: b.height };
+  });
+  readY = y;
+};
+const refit = () => {
+  const line = readY + dig.H / 3;
+  let i = Math.max(
+    0,
+    map.findLastIndex((s) => s.top <= line),
+  );
+  const tag = dig.tagged.find((g) => g.el.classList.contains('next'));
+  if (tag && readingApp(false) && tag.y + tag.h / 2 > readY && tag.y - tag.h / 2 < readY + dig.H)
+    i = stops.findIndex((s) => s.contains(tag.el));
+  if (i < 0 || !map[i]) return;
+  const box = stops[i].getBoundingClientRect(),
+    f = clamp((line - map[i].top) / Math.max(1, map[i].height));
+  const target = scrollY + box.top + f * box.height - innerHeight / 3;
+  scrollTo({ top: afterTurn(target, stops[i]), behavior: 'instant' });
+};
+const settle = () => {
+  if (still) {
+    dig.opens.fill(1e6);
+    land.u_cover.value.fill(0);
+    const count = lite ? (pinned ? 6 : 3) : 12;
+    for (let i = 0; i < count; i++) dig.G.settle(0.001, 0, dig.D, 2);
+  }
+  tick(0.02);
+  draw();
+};
 dig.wait = 0;
 const again = () => {
-  if (!dig.ready) return;
+  if (!dig.ready || !root.clientWidth || !innerHeight) return;
   clearTimeout(dig.wait);
+  if (!pinned && dig.W !== root.clientWidth) refit();
   dig.wait = setTimeout(() => {
-    if (
-      Math.abs(document.body.scrollHeight - dig.D) < 2 &&
-      root.clientWidth === dig.W &&
-      (dig.small || innerHeight === dig.H)
-    )
+    if (root.clientWidth === dig.W && Math.abs(document.body.scrollHeight - dig.D) < 2) {
+      // Only the browser bars moved. Keep the excavation, its finds
+      // and its textures. Resize the view if the buffer no longer covers it.
+      if (innerHeight === dig.H) return;
+      dig.H = innerHeight;
+      if (dig.H > dig.CH || dig.H < dig.CH * 0.68) size();
+      wake();
       return;
+    }
     if (layout()) {
-      if (still || pinned) for (let i = 0; i < 40; i++) tick(0.03);
-      draw();
+      remember();
+      settle();
     }
   }, 160);
 };
@@ -119,6 +169,7 @@ addEventListener('resize', again);
 addEventListener(
   'scroll',
   () => {
+    if (root.clientWidth === dig.W) readY = scrollY;
     if (still && !pinned) wake();
   },
   { passive: true },
@@ -202,9 +253,12 @@ window.photograph = (v, warm = 40) => {
   return n;
 };
 await loaded; // the letters on the tiles are cut from the page's own type
-root.classList.add('lit', 'developing');
+const restore = pinned ? null : bookmark();
+root.classList.add('js', 'lit', 'developing');
 root.classList.toggle('still', still);
 layout(true);
+restore?.();
+remember();
 const { mBed, mInit, mSettle, mHand, mCopy } = dig.G;
 const [texture] = await Promise.all([
   noisePicture(r, [mBed, mInit, mSettle, mHand, mCopy, mTall, mCast, mHeights, mReach, mLight]),
@@ -212,23 +266,14 @@ const [texture] = await Promise.all([
   compileScene(r, air, cam),
 ]);
 land.uNz.value = texture;
+if (still) land.u_cover.value.fill(0);
 bake();
 dig.G.begin();
-if (still) {
-  dig.opens = dig.opens.map(() => 1e6);
-  land.u_cover.value.fill(0);
-  dig.G.begin();
-  for (let i = 0; i < (lite ? 6 : 40); i++) dig.G.settle(0.001, 0, dig.D, 2);
-  tick(0.02);
-  draw();
-} else {
-  tick(0.016);
-  draw();
-}
+settle();
 root.classList.remove('developing');
 done();
 if (pinned) {
   photograph(+q.get('u'), +(q.get('warm') || 45));
-} else wake();
+} else if (!still) wake();
 again();
 addEventListener('load', again);

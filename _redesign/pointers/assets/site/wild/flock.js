@@ -33,7 +33,11 @@ export class Flock {
       this[k] = new Float32Array(n);
     this.mode = new Uint8Array(n);
     this.team = new Uint8Array(n);
+    this.lean = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) {
+      const j = (((i * 0.618) % 1) - 0.5) * 0.13;
+      this.lean[i * 2] = LEAN[0] * Math.cos(j) - LEAN[1] * Math.sin(j);
+      this.lean[i * 2 + 1] = LEAN[1] * Math.cos(j) + LEAN[0] * Math.sin(j);
       this.ph[i] = rand() * TAU;
       const a = rand() * TAU,
         q = Math.sqrt(rand()),
@@ -102,6 +106,8 @@ export class Flock {
     this.t += dt;
     const { n, x, y, z, u, v, w, mode, clock, late, s, hs, g, ph, roll, dip } = this,
       T = this.t,
+      settleSize = 1 - Math.exp(-dt * 6),
+      settleHome = 1 - Math.exp(-dt * 5),
       leads = [0, 1, 2].map((k) => [this.lead(k, 0), this.lead(k, 0.1)]);
     for (let i = 0; i < n; i++) {
       const m = mode[i];
@@ -119,9 +125,9 @@ export class Flock {
         g[i] = Math.max(0, g[i] - dt * 4);
         dip[i] += dt;
         if (dip[i] > 1.1) dip[i] = -4 - this.r() * 22;
-        s[i] = mix(s[i], hs[i], 1 - Math.exp(-dt * 6));
-        x[i] = mix(x[i], this.hx[i], 1 - Math.exp(-dt * 5));
-        z[i] = mix(z[i], this.hz[i], 1 - Math.exp(-dt * 5));
+        s[i] = mix(s[i], hs[i], settleSize);
+        x[i] = mix(x[i], this.hx[i], settleHome);
+        z[i] = mix(z[i], this.hz[i], settleHome);
         y[i] = Math.max(0, y[i] - dt * 3);
         continue;
       }
@@ -220,11 +226,8 @@ export class Flock {
         if (Math.abs(x[i] - (x0 + x1) / 2) > f + 3) continue;
       }
       const k = g[i];
-      const j = (((i * 0.618) % 1) - 0.5) * 0.13,
-        jc = Math.cos(j),
-        js = Math.sin(j);
-      let fx = LEAN[0] * jc - LEAN[1] * js,
-        fy = LEAN[0] * js + LEAN[1] * jc,
+      let fx = this.lean[i * 2],
+        fy = this.lean[i * 2 + 1],
         fz = 0,
         sx = fy,
         sy = -fx,
@@ -345,44 +348,61 @@ export class Flock {
 }
 // places to stand along some lines, never closer than the gap
 export function seats(seg, thick, gap, most) {
-  const total = seg.reduce((a, g) => a + Math.hypot(g[2] - g[0], g[3] - g[1]), 0),
+  // Reuse arclengths and normals across every placement. Each trial
+  // used to remeasure the whole line from the first letter onward.
+  let total = 0;
+  const spans = [];
+  for (const [x, y, X, Y] of seg) {
+    const dx = X - x,
+      dy = Y - y,
+      length = Math.hypot(dx, dy);
+    if (length === 0) continue;
+    spans.push({ x, y, dx, dy, start: total, end: total + length, inv: 1 / length });
+    total += length;
+  }
+  if (!spans.length) return [];
+  const limit = gap * gap,
     r = rng(11),
     cell = gap,
     grid = new Map(),
     out = [];
   for (let k = 0; k < 26000 && out.length < most; k++) {
-    let l = r() * total,
-      g = seg[0];
-    for (const o of seg) {
-      const d = Math.hypot(o[2] - o[0], o[3] - o[1]);
-      if (l < d) {
-        g = [...o, l / d];
-        break;
-      }
-      l -= d;
+    const l = r() * total;
+    let lo = 0,
+      hi = spans.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (l < spans[mid].end) hi = mid;
+      else lo = mid + 1;
     }
-    if (g.length < 5) continue;
-    const nx = -(g[3] - g[1]),
-      ny = g[2] - g[0],
-      n = Math.hypot(nx, ny) || 1,
-      e = (r() * 2 - 1) * thick,
-      px = mix(g[0], g[2], g[4]) + (nx / n) * e,
-      py = mix(g[1], g[3], g[4]) + (ny / n) * e,
+    const g = spans[lo],
+      f = (l - g.start) * g.inv,
+      e = (r() * 2 - 1) * thick * g.inv,
+      px = g.x + g.dx * f - g.dy * e,
+      py = g.y + g.dy * f + g.dx * e,
       cx = Math.floor(px / cell),
       cy = Math.floor(py / cell);
     let ok = true;
     for (let a = -1; a < 2 && ok; a++)
-      for (let b = -1; b < 2; b++)
-        for (const o of grid.get((cx + a) * 9999 + cy + b) || [])
-          if (Math.hypot(o[0] - px, (o[1] - py) * 0.92) < gap) {
+      for (let b = -1; b < 2; b++) {
+        const near = grid.get((cx + a) * 9999 + cy + b);
+        if (!near) continue;
+        for (const [x, y] of near) {
+          const dx = x - px,
+            dy = (y - py) * 0.92;
+          if (dx * dx + dy * dy < limit) {
             ok = false;
             break;
           }
+        }
+      }
     if (!ok) continue;
-    const key = cx * 9999 + cy;
-    if (!grid.has(key)) grid.set(key, []);
-    grid.get(key).push([px, py]);
-    out.push([px, py]);
+    const key = cx * 9999 + cy,
+      p = [px, py];
+    let list = grid.get(key);
+    if (!list) grid.set(key, (list = []));
+    list.push(p);
+    out.push(p);
   }
   return out;
 }

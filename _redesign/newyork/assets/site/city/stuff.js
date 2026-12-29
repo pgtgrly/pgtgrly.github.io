@@ -371,7 +371,8 @@ export class Bag {
     a('aC', this.C, 4, true);
     a('aU', this.U, 2);
     a('aE', this.E, 4, true);
-    g.setIndex(new T.BufferAttribute(this.I.slice(0, this.m), 1));
+    const index = this.I.subarray(0, this.m);
+    g.setIndex(new T.BufferAttribute(n <= 65535 ? new Uint16Array(index) : index.slice(), 1));
     g.computeBoundingSphere();
     this.P = this.N = this.C = this.U = this.E = this.I = null;
     return g;
@@ -540,7 +541,7 @@ if(vK==${K.wall}||vK==${K.pane}||vK==${K.curtain}||vK==${K.shop}){vec2 hf,p;floa
   if(rev){al*=o.y>hf.y?.35:.6;ao*=.7;}else{vec2 e=hf-abs(o);float bars=vK==${K.shop}?smoothstep(.05,.04,min(e.x,e.y)):vK==${K.curtain}?0.:max(smoothstep(.055,.05-aa,min(e.x,e.y)),smoothstep(.03,.025-aa,abs(o.y)));bars*=1.-far*.6;
    float on;vec3 rm=room(o,hf,d,s,vK==${K.shop}?1.:0.,on);float P0=power(P);vec3 R=reflect(-V,normalize(N+T*(vn(q*.7+s)-.5)*.03+B*(vn(q*.6+s+4.)-.5)*.03));float F=.05+.95*pow(1.-max(d.z,0.),5.);if(vK==${K.curtain})F=max(F,.16);vec3 dk=vec3(.012,.014,.018);glow=mix(dk,rm*P0,on)*(1.-F)*(vK==${K.curtain}?.6:1.)+around(P,R,.05)*F*1.1;glow*=1.-bars;al*=bars*(vK==${K.shop}?.35:1.);if(vK==${K.pane})al=mix(vec3(0.),vC,bars);ro=.5;sheen*=bars;}}}
 else if(vK==${K.lamp}){float p=mix(power(P),1.,step(.5,vE.z));float tw=vE.y>0.?mix(1.,.35+.65*step(.33,fract(uTime*1.6-vE.y*255./3.)),.75):1.;glow=vC*(.15+vE.x*255.*.12)*p*tw*(.75+.25*max(d.z,0.));al*=.3;}
-else if(vK==${K.sign}){vec4 r=uRect[int(vE.y*255.+.5)];vec2 u=vU;if(uSwap>.5&&vE.x>.25&&distance(P.xz,uDark.xy)<uDark.w)r=uRect[0];vec4 t=textureLod(uAtlas,r.xy+u*r.zw,clamp(log2(max(fwidth(vU.x)*r.z,fwidth(vU.y)*r.w)*2048.),0.,5.));vec3 c=t.rgb*t.rgb;al=c*.8*vC;float p=power(P);glow=c*vC*vE.z*255.*.1*p;ro=.4;}
+else if(vK==${K.sign}){vec4 r=uRect[int(vE.y*255.+.5)];vec2 u=vU;if(uSwap>.5&&vE.x>.25&&distance(P.xz,uDark.xy)<uDark.w)r=uRect[0];vec2 pixels=r.zw*vec2(textureSize(uAtlas,0));vec4 t=textureLod(uAtlas,r.xy+u*r.zw,clamp(log2(max(fwidth(vU.x)*pixels.x,fwidth(vU.y)*pixels.y)),0.,5.));vec3 c=t.rgb*t.rgb;al=c*.8*vC;float p=power(P);glow=c*vC*vE.z*255.*.1*p;ro=.4;}
 else if(vK==${K.led}){vec2 g=vec2(96.,60.),c=(floor(vU*g)+.5)/g,f=fract(vU*g)-.5;vec2 a=(c-.5)*vec2(1.6,1.)*2.;vec2 look=clamp(uEye,-1.,1.)*vec2(.42,.2);float bl=pow(abs(sin(uTime*.37+.4)),70.),lid=(1.-bl)*(.78-.5*a.x*a.x);float e=smoothstep(.03,-.03,abs(a.y)-max(lid,0.));float r=length(a-look),an=atan(a.y-look.y,a.x-look.x);vec3 ir=mix(vec3(.05,.55,.5),vec3(1.,.72,.12),smoothstep(.2,.46,r))*(.65+.5*vn(vec2(an*9.,r*7.)));vec3 c2=mix(vec3(.93,.9,.85)-.2*a.x*a.x,ir,smoothstep(.5,.48,r));c2=mix(c2,vec3(.01),smoothstep(.2,.17,r));c2=mix(c2,vec3(1.),smoothstep(.09,.07,length(a-look-vec2(-.13,.15))));vec3 sk=mix(vec3(.85,.16,.25),vec3(.98,.42,.2),c.y)*(.82+.18*sin(length(a*vec2(1.,1.5))*22.-uTime*1.4));c2=mix(sk,c2,e);c2=mix(c2,vec3(.05,.01,.06),smoothstep(.05,.0,abs(abs(a.y)-max(lid,0.)))*step(abs(a.x),1.25));float dot0=mix(smoothstep(.5,.3,length(f)),.62,smoothstep(.25,.7,fwidth(vU.x)*g.x));glow=c2*c2*dot0*2.6*power(P);al=vec3(.01);}
 else if(vK==${K.car}){vec3 l=vL,m=normalize(vO);float ax=abs(l.x);bool cab=l.y>.95&&abs(m.y)<.86;ro=.2;f0=.055;al*=.9;float gl=0.;if(cab){float h=l.y-.95;gl=abs(m.x)>.55?step(.05,h)*step(h,.4)*step(l.z,.8-h*1.4)*step(-1.35+h*1.0,l.z)*step(.045,abs(l.z+.18)):step(.04,h)*step(h,.44)*step(ax,.68-h*.22);}
  if(gl>.5){al=vec3(.006);ro=.03;glow=around(P,reflect(-V,N),.05)*.25;}else{float dr=smoothstep(.012,.004,min(abs(l.z-.86),min(abs(l.z+.18),abs(l.z+1.12))))*step(.8,ax)*step(.4,l.y);al*=1.-.7*dr;if(al.r>.55&&al.b<.12&&ax>.84&&abs(l.y-.72)<.045&&l.z>-1.1&&l.z<.85){vec2 ch=floor(vec2(l.z,l.y-.675)*22.);al=mod(ch.x+ch.y,2.)<.5?vec3(.01):vec3(.8);}}

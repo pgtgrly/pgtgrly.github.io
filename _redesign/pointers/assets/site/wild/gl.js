@@ -28,9 +28,11 @@ export function open(canvas, more = {}) {
   if (!gl) throw new Error('no WebGL2');
   gl.getExtension('EXT_color_buffer_float');
   const card = gl.getExtension('WEBGL_debug_renderer_info');
-  soft = /swiftshader|llvmpipe|software|basic render/i.test(
-    gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '',
-  );
+  soft =
+    document.documentElement.hasAttribute('data-low-power') ||
+    /swiftshader|llvmpipe|software|basic render/i.test(
+      gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '',
+    );
   aniso = soft ? null : gl.getExtension('EXT_texture_filter_anisotropic');
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   return gl;
@@ -59,8 +61,14 @@ const SET = {
 export class Program {
   constructor(vs, fs) {
     const p = (this.p = gl.createProgram());
-    gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, vs],
+      [gl.FRAGMENT_SHADER, fs],
+    ]) {
+      const part = shader(type, source);
+      gl.attachShader(p, part);
+      gl.deleteShader(part);
+    }
     ['aA', 'aB', 'aC', 'aD', 'aE'].forEach((n, i) => gl.bindAttribLocation(p, i, n));
     gl.linkProgram(p);
     linked(gl, p, () => {

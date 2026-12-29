@@ -8,6 +8,7 @@ export const state = {
     return !!apps.app && apps.app !== game;
   },
   quality: null,
+  side: false,
   dirty: true,
   word: 0,
   tunedAt: -100,

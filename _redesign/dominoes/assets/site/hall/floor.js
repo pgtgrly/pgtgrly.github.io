@@ -1,7 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The floor: strips of maple under lacquer, with the lines of five games painted on it.
-import { gl, Program, Target, COVER, cover, buffer, layout } from '../gpu.js';
+import { gl, Program, Target, COVER, cover, buffer, layout, numbers } from '../gpu.js';
 import { ROOM, LIGHT, HALL, GLEAM } from './room.js';
+
+import { arcs } from './scuffs.js';
 
 const STRIP = 0.075;
 /* the wood and the paint, as something a shader can ask for. p: where on the floor; w: how much floor one look takes in, across and along */
@@ -29,15 +31,50 @@ vec3 ground(vec2 p,vec2 w){ vec3 m; vec3 c=strips(p,w,m); vec4 l=lines(p,w); ret
 const FIBRE = `in vec2 at; out vec4 o;
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float round_(vec2 p,vec2 n){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 a=mod(i,n),b=mod(i+1.,n); return mix(mix(hash(a),hash(vec2(b.x,a.y)),f.x),mix(hash(vec2(a.x,b.y)),hash(b),f.x),f.y); }
-float scratch(vec2 u,float n,float s){ float v=0.; for(float i=0.;i<n;i++){ vec2 c=vec2(hash(vec2(i,s)),hash(vec2(s,i))),q=fract(u-c+.5)-.5; float a=6.283*hash(vec2(i,s+4.)),r=.02+.12*hash(vec2(i,s+7.)),b=.15+.7*hash(vec2(i+3.,s));
-    vec2 e=vec2(cos(a),sin(a)); q-=e*r; float d=abs(length(q)-r),t=atan(q.y,q.x)-atan(-e.y,-e.x); t=abs(mod(t+3.1416,6.2832)-3.1416); v=max(v,smoothstep(.0011,.0003,d)*smoothstep(b*.5,b*.3,t)*(.3+.7*hash(vec2(i,s+1.)))); } return v; }
+uniform sampler2D uScuff;
 void main(){ vec2 u=at*.5+.5; float g=.5*round_(u*vec2(420.,9.),vec2(420.,9.))+.3*round_(u*vec2(900.,24.)+5.,vec2(900.,24.))+.2*round_(u*vec2(160.,3.)+2.,vec2(160.,3.));
-  float ray=smoothstep(.8,.97,round_(u*vec2(700.,300.),vec2(700.,300.)))*.35; float sc=scratch(u,46.,3.)*.8+scratch(u,30.,8.)*.5; float dull=round_(u*9.,vec2(9.))*.5+.5*round_(u*23.+3.,vec2(23.));
+  float ray=smoothstep(.8,.97,round_(u*vec2(700.,300.),vec2(700.,300.)))*.35; float sc=texture(uScuff,u).r; float dull=round_(u*9.,vec2(9.))*.5+.5*round_(u*23.+3.,vec2(23.));
   o=vec4(g-ray*.4,clamp(sc+.35*smoothstep(.45,.95,dull),0.,1.),round_(u*vec2(26.,7.),vec2(26.,7.))*.7+.3*round_(u*vec2(70.,20.)+3.,vec2(70.,20.)),round_(u*vec2(19.,8.)+8.,vec2(19.,8.))*.7+.3*round_(u*vec2(64.,24.)+6.,vec2(64.,24.))); }`;
 
+// Stroke only the texels a shoe actually touches. Work in pixels, not
+// normalised coordinates, so even a small floor keeps a soft edge.
+function scuffs(size) {
+  const data = new Uint8Array(size * size);
+  const first = (value) => (value >>> 16) / 65535;
+  const last = (value) => (value & 65535) / 65535;
+  const fade = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+  const outer = Math.max(1.1, size * 0.0011),
+    inner = size * 0.0003;
+  for (let i = 0; i < arcs.length; i += 3) {
+    const a = first(arcs[i + 1]) * Math.PI * 2;
+    const r = last(arcs[i + 1]) * size;
+    const cx = first(arcs[i]) * size + Math.cos(a) * r - 0.5;
+    const cy = last(arcs[i]) * size + Math.sin(a) * r - 0.5;
+    const turn = first(arcs[i + 2]);
+    const ink = last(arcs[i + 2]) * 255;
+    const steps = Math.ceil(2.25 * turn * r);
+    for (let j = 1; j < steps; j++) {
+      const t = j / steps - 0.5;
+      const x = cx - r * Math.cos(a + turn * t);
+      const y = cy - r * Math.sin(a + turn * t);
+      const strength = ink * fade((0.5 - Math.abs(t)) * 5);
+      for (let row = Math.ceil(y - outer); row <= y + outer; row++) {
+        const offset = ((row + size) % size) * size;
+        const dy = y - row;
+        for (let col = Math.ceil(x - outer); col <= x + outer; col++) {
+          const dx = x - col;
+          const amount = fade((outer - Math.sqrt(dx * dx + dy * dy)) / (outer - inner));
+          const index = offset + ((col + size) % size);
+          data[index] = Math.max(data[index], Math.round(strength * amount));
+        }
+      }
+    }
+  }
+  return data;
+}
+
 export class Floor {
-  constructor(shade) {
-    const S = 2048;
+  constructor(shade, S = 2048) {
     this.fine = new Target(S, S, { hdr: false, mips: true, repeat: true });
     this.fibre = new Program(COVER, FIBRE);
     this.shape = layout([
@@ -72,12 +109,17 @@ void main(){ vec2 p=vP.xz,w=abs(dFdx(p))+abs(dFdy(p)); vec3 v=vP-uEye; float far
     );
   }
   paint() {
+    const size = this.fine.w;
+    const uScuff = numbers(scuffs(size), size, size, { size: 1 });
     this.fine.into();
-    this.fibre.use({});
+    this.fibre.use({ uScuff });
     cover();
+    gl.deleteTexture(uScuff);
+    gl.deleteProgram(this.fibre.id);
+    this.fibre = null;
     this.fine.done();
     const more = gl.getExtension('EXT_texture_filter_anisotropic');
-    if (more) gl.texParameterf(gl.TEXTURE_2D, more.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    if (more && size >= 1024) gl.texParameterf(gl.TEXTURE_2D, more.TEXTURE_MAX_ANISOTROPY_EXT, 4);
   }
   draw(values) {
     this.floor.use({ ...values, uFine: this.fine });
@@ -154,6 +196,8 @@ void main(){ vec3 h; vec3 d=normalize(uZ+at.x*uX+at.y*uY); o=vec4(hall(vec3(0.,1
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, t);
     gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
     gl.deleteFramebuffer(frame);
+    gl.deleteProgram(this.side.id);
+    this.side = null;
   }
   draw(values) {
     this.wall.use(values);

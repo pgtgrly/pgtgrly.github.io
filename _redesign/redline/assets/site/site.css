@@ -25,6 +25,8 @@
 }
 .front {
   overflow-x: clip;
+  overflow-anchor: none;
+  --app-w: min(17rem, 100%);
   background: #000;
   color: var(--red);
   font-size: 1.1875rem;
@@ -170,7 +172,7 @@
   align-content: start;
   min-height: 0;
 }
-.js h1 {
+.js.ready h1 {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -336,8 +338,53 @@ html:not(.js) :is(.fuse, .aside) {
 .js [data-stop='name'] .view {
   padding-bottom: 1.5rem;
 }
+.front .words {
+  min-width: 0;
+  max-width: min(100%, 27rem);
+}
+.front .words.writing {
+  max-width: min(100%, 34rem);
+}
+.front .links a {
+  min-width: 44px;
+  text-align: center;
+}
+.js:not(.ready) .tools,
+.js:not(.ready) .fuse {
+  visibility: hidden;
+}
+.js:not(.ready) .bio,
+html:not(.js) .bio {
+  margin-top: 1rem;
+}
+html:not(.ready) .front h1 {
+  font-size: clamp(2.4rem, min(13vw, 24svh), 9rem);
+  letter-spacing: 0.045em;
+  text-shadow: 0 0 0.36em #ec231b5e;
+}
+html:not(.js) .front .view {
+  min-height: 0;
+  padding-block: 3.5rem 1.25rem;
+}
+html:not(.js) header .view {
+  padding-top: max(5rem, 16svh);
+}
+.front .shown {
+  width: min(100%, 24rem);
+}
+.front .shown .apps {
+  --app-size: 2.75rem;
+  width: 100%;
+}
+.front .words > * {
+  min-width: 0;
+}
+.front .destinations a,
+.front .words :is(a, button) {
+  scroll-margin-block: 5.5rem;
+}
 @media (max-width: 52rem), (max-aspect-ratio: 4/5) {
-  .js .bio {
+  .front .words.bio {
     max-width: 100%;
     font-size: 1.12rem;
   }
@@ -353,7 +400,7 @@ html:not(.js) :is(.fuse, .aside) {
   }
 }
 @media (max-height: 30rem) and (min-aspect-ratio: 4/5) {
-  .js .bio {
+  .js .words.bio {
     font-size: 1rem;
     max-width: 50vw;
   }
@@ -377,5 +424,105 @@ html:not(.js) :is(.fuse, .aside) {
   }
   .shown .apps-nav {
     margin-top: 0.1rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .front .stop {
+    padding-inline: 1.16rem;
+  }
+  .front .words h2 {
+    font-size: 1.52rem;
+    overflow-wrap: anywhere;
+  }
+  .front .tools {
+    font-size: 0.94rem;
+    bottom: max(0.55rem, env(safe-area-inset-bottom));
+  }
+}
+@media (min-aspect-ratio: 81/100) and (max-height: 40rem) {
+  .front {
+    --exits-top: max(0px, env(safe-area-inset-top));
+    --exits-pad: 0.2rem;
+    --exits-size: 0.92rem;
+    font-size: 1rem;
+    line-height: 1.33;
+  }
+  .front .stop {
+    padding-inline: max(3vw, 1rem, env(safe-area-inset-left));
+  }
+  .front .view {
+    align-content: center;
+    padding-block: 1.35rem max(4.25rem, env(safe-area-inset-bottom));
+  }
+  .js [data-stop='name'] .view {
+    align-content: end;
+    padding-block: 3rem 0.55rem;
+  }
+  .front .words {
+    width: min(49vw, 28rem);
+    gap: 0.53rem;
+  }
+  .front .words.bio {
+    gap: 0.12rem;
+    font-size: 1rem;
+  }
+  .front .destinations {
+    font-size: 1rem;
+    gap: 0 1rem;
+  }
+  .front .tools {
+    right: max(1rem, env(safe-area-inset-right));
+    left: auto;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    font-size: 0.9rem;
+    gap: 0.5rem;
+    box-shadow: 0 0 0 0.42rem #000;
+  }
+  .front .words :is(h2, h3) {
+    font-size: 1.45rem;
+    line-height: 1.15;
+  }
+  .front .words :is(.talks, ol) {
+    gap: 0.74rem;
+    font-size: 1rem;
+  }
+  .front .words li span {
+    font-size: 0.96rem;
+    margin-top: 0.18rem;
+  }
+  .front .words .aside {
+    --aside-size: 0.96rem;
+  }
+  .front .words .links {
+    gap: 0.22rem 1rem;
+  }
+  .front .links a {
+    font-size: 1rem;
+    align-content: center;
+  }
+  .front .words.shown {
+    gap: 0.27rem;
+    width: min(55vw, 22rem);
+  }
+  .front .shown .apps-nav {
+    margin-top: 0.15rem;
+  }
+  .front .shown h3 {
+    margin-bottom: 0.28rem;
+  }
+}
+@media (forced-colors: active) {
+  .js.ready h1 {
+    position: static;
+    clip-path: none;
+    height: auto;
+    width: auto;
+    font-size: 2rem;
+    padding-bottom: 1rem;
+  }
+  .front .words {
+    background: Canvas;
+    color: CanvasText;
   }
 }

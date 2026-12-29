@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The comic itself, for browsers that can draw it (main.js finds out): the press, the book and everybody in it.
 import { Book } from './book.js';
+import { bookmark, afterTurn } from './reader.js';
 import { controls } from './controls.js';
 import { Hand } from './hand.js';
 import { photo } from './photo.js';
@@ -52,23 +53,60 @@ export async function comic(box, asked, lost) {
   const first = book.views.find((v) => v.el.getBoundingClientRect().bottom > 0) || book.views[0];
   await Promise.all([press.prepare(), book.prepare(first), document.fonts.ready]);
   if (book.closed) return;
-  root.classList.add('inked'); // the page loses its flat colours, and may change size
+  // The reader may have changed the app, or turned a page, while the
+  // inks were mixing. Start with what they can see on the paper now.
+  const visible = (v) => {
+    const r = v.el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight;
+  };
+  if (!pinned) await Promise.all(book.views.filter(visible).map((v) => book.prepare(v)));
+  if (book.closed) return;
+  const restore = bookmark('[data-stop]');
+  root.classList.add('inked');
   book.size();
-  if (pinned || story.still) {
-    await go(Number(asked.get('u') || 0), Number(asked.get('warm') || 26));
-  } else {
-    // The name is already on the paper. The other panels draw themselves as they come into view.
-    book.settle(first, 1, false);
+  restore();
+  book.follow(true);
+  if (pinned) await go(Number(asked.get('u') || 0), Number(asked.get('warm') || 26));
+  else {
+    story.woke ||= scrollY > 0;
+    for (const v of book.views)
+      if (v.ready && book.near(v)) book.settle(v, story.still ? 26 : 1, story.still);
     book.shoot();
   }
+  const pages = [...box.querySelectorAll('[data-stop]')];
+  const sheets = () =>
+    pages.map((el) => ({ el, y: el.getBoundingClientRect().top + scrollY, h: el.offsetHeight }));
+  let sheetsNow = sheets();
+  // Some mobile browsers have already moved their scroll anchor when
+  // resize fires. Keep the last position measured on the previous sheet.
+  let previousY = scrollY,
+    viewport = innerWidth;
+  if (!pinned)
+    addEventListener(
+      'scroll',
+      () => {
+        if (innerWidth === viewport) previousY = scrollY;
+      },
+      { passive: true },
+    );
   const measure = () => {
-    if (
-      root.clientWidth === book.wide &&
-      innerHeight <= book.tall * 1.02 &&
-      Math.abs(box.offsetHeight - book.long) <= 1
-    )
-      return;
+    if (book.closed) return;
+    const turned = root.clientWidth !== book.wide;
+    if (!turned && innerHeight <= book.tall * 1.02 && Math.abs(box.offsetHeight - book.long) <= 1) return;
+    const line = (turned ? previousY : scrollY) + book.tall / 3;
+    const at = sheetsNow.findLastIndex((p) => p.y <= line);
+    const previous = sheetsNow[at];
     book.size();
+    sheetsNow = sheets();
+    if (turned && previous && !pinned) {
+      const current = sheetsNow[at];
+      const fraction = (line - previous.y) / Math.max(1, previous.h);
+      const y = current.y + current.h * fraction - book.tall / 3;
+      scrollTo({ top: afterTurn(y, current.el), behavior: 'instant' });
+      book.follow(true);
+    }
+    viewport = innerWidth;
+    previousY = scrollY;
     if (pinned) book.shoot();
   };
   new ResizeObserver(measure).observe(box);

@@ -173,7 +173,11 @@ if (host) {
   const paint = () => {
     const [w, h] = [host.clientWidth, host.clientHeight];
     if (!w || !h) return;
-    const sharp = Math.min(2, devicePixelRatio || 1);
+    const sharp = Math.min(
+      2,
+      devicePixelRatio || 1,
+      Math.sqrt((document.documentElement.hasAttribute('data-low-power') ? 285000 : 965000) / (w * h)),
+    );
     canvas.width = w * sharp;
     canvas.height = h * sharp;
     g.setTransform(sharp, 0, 0, sharp, 0, 0);

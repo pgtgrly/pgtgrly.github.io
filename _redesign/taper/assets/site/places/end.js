@@ -51,7 +51,15 @@ export class End extends Place {
     // however many links there are, the button comes after them, or after the aside where the table is wide
     const over = tall ? ends : aside;
     const [x, z, wide] = set.button;
-    put($('[data-pin="pass"]'), [x, Math.max(z, over ? over.o[2] + over.high + ROW : 0), wide]);
+    const pass = put($('[data-pin="pass"]'), [x, Math.max(z, over ? over.o[2] + over.high + ROW : 0), wide]);
+    if (this.world.low) {
+      const { w, h } = this.world,
+        right = w * 0.631,
+        y = h * 0.596;
+      this.fit(ends, w * 0.065, y, right - w * 0.12, h - 18);
+      const rows = this.fit(aside, right, y, w * 0.293);
+      this.fit(pass, right, y + rows + 3, w * 0.311, h - 16);
+    }
     $('[data-light]')?.addEventListener('click', () => this.pass(), { signal: this.world.events.signal });
   }
   pass() {

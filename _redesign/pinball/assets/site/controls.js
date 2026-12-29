@@ -8,26 +8,34 @@ export class Controls {
   constructor(o) {
     Object.assign(this, o);
     this.view = null;
-    document.querySelector('.strike')?.addEventListener('click', () => {
-      this.machine.hit();
-      this.redraw();
-    });
-    addEventListener('click', (e) => {
-      if (!this.view || e.target.closest?.(CONTROL)) return;
-      const tap = [e.clientX / innerWidth, e.clientY / innerHeight];
-      const gaze = wood(this.view, ...tap, 1);
-      if (gaze) {
-        this.machine.pair.look = gaze;
-        this.machine.pair.watching = 1.6;
-      }
-      if (Math.abs(this.ride.stay(1) - 0.5) < 0.56) {
-        const p = wood(this.view, ...tap);
-        if (p) this.machine.search.lead(p[0], p[2]);
-      }
-      const thing = find(this.view, ...tap);
-      if (thing) this.press(thing);
-      else this.redraw();
-    });
+    document.querySelector('.strike')?.addEventListener(
+      'click',
+      () => {
+        this.machine.hit();
+        this.redraw();
+      },
+      { signal: o.signal },
+    );
+    addEventListener(
+      'click',
+      (e) => {
+        if (!this.view || e.target.closest?.(CONTROL)) return;
+        const tap = [e.clientX / innerWidth, e.clientY / innerHeight];
+        const gaze = wood(this.view, ...tap, 1);
+        if (gaze) {
+          this.machine.pair.look = gaze;
+          this.machine.pair.watching = 1.6;
+        }
+        if (Math.abs(this.ride.stay(1) - 0.5) < 0.56) {
+          const p = wood(this.view, ...tap);
+          if (p) this.machine.search.lead(p[0], p[2]);
+        }
+        const thing = find(this.view, ...tap);
+        if (thing) this.press(thing);
+        else this.redraw();
+      },
+      { signal: o.signal },
+    );
   }
   look(view) {
     this.view = view;

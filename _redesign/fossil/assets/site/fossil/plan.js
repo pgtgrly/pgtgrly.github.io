@@ -1,12 +1,30 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything goes: one pixel of the page is one unit of ground, so the words on the page say where the finds lie.
 import { dig } from './state.js';
-import { lying, onGround, over, loose, root, land, r, whole, $$, PI, u, mTall, scene, $ } from './stage.js';
+import {
+  lying,
+  onGround,
+  over,
+  loose,
+  root,
+  land,
+  r,
+  whole,
+  $$,
+  lite,
+  pinned,
+  PI,
+  u,
+  mTall,
+  scene,
+  $,
+} from './stage.js';
 import * as T from '../kit/three.min.js';
 import { Rig } from './walker.js';
 import { NT, Ground } from './ground.js';
 import { fill } from './finds.js';
 import { size } from './frame.js';
+import { clearMoves } from './moves.js';
 import * as made from './tools.js';
 
 dig.G2 = null;
@@ -54,7 +72,14 @@ export function layout(defer = false) {
   dig.small = dig.W < 760;
   land.u_rough.value[0] = dig.small ? 0.55 : 1;
   dig.D = Math.max(dig.H, Math.ceil(document.body.scrollHeight));
-  const cell = Math.max(dig.small ? 1.6 : 2, dig.D / Math.min(4096, r.capabilities.maxTextureSize));
+  // The dig has five full-length half-float buffers. Keep fine grains in
+  // the surface shader. A small GPU can settle the hidden sand more coarsely.
+  const fine = pinned || !lite;
+  const cell = Math.max(
+    fine ? (dig.small ? 1.6 : 2) : dig.small ? 2 : 2.65,
+    Math.max(dig.W, dig.D) / Math.min(fine ? 4096 : 2740, r.capabilities.maxTextureSize),
+    Math.sqrt((dig.W * dig.D) / (fine ? 2050000 : 690000)),
+  );
   land.uPage.value.set(dig.W, dig.D);
   land.uCell.value = cell;
   whole.right = dig.W;
@@ -86,6 +111,12 @@ export function layout(defer = false) {
   });
   const cw = dig.small ? dig.W / 2 : dig.W / Math.max(3, Math.round(dig.W / 330));
   u.uGrid.value.set(cw * 0.5 + (dig.small ? 8 : 0), cw, dig.small ? 60 : 47, cw);
+  // Detached pieces can still be waiting to reappear after a blast.
+  if (dig.bom) {
+    for (const part of [dig.bom.badge, dig.bom.body]) if (!part.parent) part.geometry.dispose();
+    clearMoves();
+    dig.up = 1;
+  }
   for (const m of [...lying.children, ...loose.children])
     if (m.isMesh && !m.userData.keep) {
       m.parent.remove(m);

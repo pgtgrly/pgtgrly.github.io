@@ -54,6 +54,10 @@ export function bang(town) {
       );
     }
   };
+  town.raiseSign = (y) => {
+    home.y = y;
+    if (!act) sign.position.y = y;
+  };
   town.resetSign = () => {
     if (act) town.crew.brave();
     act = null;

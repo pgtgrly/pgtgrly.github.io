@@ -207,7 +207,7 @@ export class Beasts {
         for (let k = 0; k < SIZE; k++) o[t + k] = d[s + k];
       }
     gl.bindBuffer(gl.ARRAY_BUFFER, this.main.b);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, o.subarray(0, n * SIZE));
+    if (n) gl.bufferSubData(gl.ARRAY_BUFFER, 0, o, 0, n * SIZE);
   }
   size(w, h, k) {
     this.mirror.size(w * k, h * k);
@@ -241,7 +241,7 @@ export class Beasts {
   glasses(u, see) {
     if (!this.lenses) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.extra.b);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.lens.subarray(0, this.lenses * SIZE));
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.lens, 0, this.lenses * SIZE);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.go(this.see, { ...u, uSee: see }, 0, this.extra, this.lenses);

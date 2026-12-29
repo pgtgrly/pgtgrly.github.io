@@ -391,21 +391,39 @@ function target(m, { x, z, w }, i) {
 
 // everything that stays where it is, and what moves about its own pin
 // sides: of the lantern
-export function build(sides) {
-  const m = new Mesh(90000);
+export async function build(sides, lean = false) {
+  const m = new Mesh(lean ? 50000 : 65700, lean);
+  // Let a tap reach the links even while the cabinet is being assembled.
+  let since = performance.now();
+  const pause = async () => {
+    if (performance.now() - since < 10) return;
+    await (globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0)));
+    since = performance.now();
+  };
   for (const [x, a, b] of hoops) hoop(m, x, a, b);
   for (const l of lanes) rollover(m, l.x, l.z + 1.78);
   for (const [x, z] of MAGNETS) magnet(m, x, z);
-  for (const i of islands) island(m, i);
-  bumpers.forEach((b, i) => bumper(m, b, i));
+  await pause();
+  for (const i of islands) {
+    island(m, i);
+    await pause();
+  }
+  for (const [i, b] of bumpers.entries()) {
+    bumper(m, b, i);
+    await pause();
+  }
   flippers.forEach((f, i) => flipper(m, f, i));
   targets.forEach((t, i) => target(m, t, i));
+  await pause();
   toys.bomb(m, S, PART);
   toys.talks(m, S);
   toys.rail(m, S);
   toys.lantern(m, S, PART, sides);
+  await pause();
   figures.robot(m, S, PART);
+  await pause();
   figures.dog(m, S, PART);
+  await pause();
   figures.penguin(m, S, PART);
   toys.saucer(m, S);
   toys.spinner(m, S, PART);
@@ -429,6 +447,7 @@ export function build(sides) {
   ])
     screw(m, x, 1.15, z, 0.15);
 
+  await pause();
   // steel: the arch, and the walls by the flippers
   m.as(S.steel).at();
   m.wall([[-WIDE, -5.5], ...rails.arch, [WIDE, -5.5]], 0.07, 0, 1.2);
@@ -445,6 +464,7 @@ export function build(sides) {
   for (const line of guides) m.wall(line, 0.06, 0, 0.95);
   m.as(S.chrome);
   m.wire(line3(gate, 0.98), 0.05, { sides: 8 });
+  await pause();
   // wood: the wall of the lane where the ball starts, the sides and the far end
   m.as(S.maple).at();
   m.wall(rails.shooter, 0.34, 0, 1.05, { bevel: 0.05 });
@@ -459,6 +479,7 @@ export function build(sides) {
     m.as(S.dome, { extra: Math.round(l.x) & 1 });
     half(m, 0.46, 0.1);
   }
+  await pause();
   house(m, S, screw);
   return m.done();
 }
@@ -509,8 +530,8 @@ function half(m, r, deep) {
 }
 
 // the ball itself
-export function sphere() {
-  const m = new Mesh(9000);
+export function sphere(lean = false) {
+  const m = new Mesh(2700, lean);
   m.turn(
     Array.from({ length: 41 }, (_, i) => [sin((i / 40) * PI), -cos((i / 40) * PI)]),
     64,

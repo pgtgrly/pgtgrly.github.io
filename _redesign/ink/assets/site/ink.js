@@ -12,6 +12,8 @@ import { makeStudio } from './studio.js';
 import { makeHand } from './hand.js';
 await loaded;
 
+import { bookmark, readingApp } from './reader.js';
+import { passages } from './paper.js';
 const STUDIO = 2; // which of the sheets is the studio's
 // how many dots to paint: a machine that can't keep up goes on to the next
 const CAPS = [2.6e6, 1.7e6, 1.0e6, 0.62e6, 0.36e6];
@@ -32,7 +34,14 @@ export async function start(fonts) {
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
   const memory = navigator.deviceMemory ?? 8;
-  const base = soft || memory <= 2 ? 2 : memory <= 4 || matchMedia('(pointer:coarse)').matches ? 1 : 0;
+  const light = root.hasAttribute('data-low-power') || (soft && !pinned);
+  const base = light
+    ? CAPS.length - 1
+    : soft || memory <= 2
+      ? 2
+      : memory <= 4 || matchMedia('(pointer:coarse)').matches
+        ? 1
+        : 0;
   w.setQuick(query.has('quick') || base > 1);
   let level = base,
     blasts = 0,
@@ -47,7 +56,10 @@ export async function start(fonts) {
     VH = 0; // how high the window is, without the bars a phone slides in and out
   // Leave the name on dry paper until the water is ready to carry it.
   await Promise.all([fonts, w.prepare()]);
+  const restore = band ? null : bookmark('main > section');
+  if (!band) root.classList.add('js');
   secs.forEach(wrap);
+  const paper = passages(secs);
   const noise = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what })); // sound/along.js plays it
   const studio = band ? null : makeStudio(w, picture, noise);
   const SCENES = band ? [strip()] : [nameSheet, bioSheet, studio.sheet, jobSheet, postsSheet, endSheet];
@@ -67,7 +79,10 @@ export async function start(fonts) {
         was = page.mood;
       page.mood = m;
       const sc = SCENES[i],
-        tx = secs[i] ? write((sc.runs ?? runs)(secs[i]), S, B, picture()) : [];
+        tx =
+          secs[i] && !(page.column && secs[i].querySelector('.passage'))
+            ? write((sc.runs ?? runs)(secs[i]), S, B, picture())
+            : [];
       for (const p of B.parts) p.add = 2;
       const sheets = sc.build(M, S, B);
       page.mood = was;
@@ -82,7 +97,7 @@ export async function start(fonts) {
       };
       // Keep both sheets in the wash and two neighbours, independent
       // of how many colours of ink have been mixed.
-      if (cache.size >= 4)
+      if (cache.size >= (light ? 3 : 4))
         for (const old of cache.values()) {
           if (old === slots.A || old === slots.B) continue;
           cache.delete(old.key);
@@ -133,19 +148,32 @@ export async function start(fonts) {
         st = stopsNow;
       let i = 0;
       while (i < N - 2 && y >= st[i + 1]) i++;
-      return clamp(i + (y - st[i]) / Math.max(1, st[i + 1] - st[i]), 0, N - 1);
+      const from = st[i] + paper.length[i];
+      return clamp(i + Math.max(0, y - from) / Math.max(1, st[i + 1] - from), 0, N - 1);
     };
   let stopsNow = [0];
-  const fit = () => {
-    const cw = cv.clientWidth,
-      ch = cv.clientHeight;
-    if (!cw || !ch) return false;
+  // Set the type and the reading position before requesting new GPU storage.
+  const fitPaper = (cw, ch) => {
     page.W = cw;
     page.H = ch;
     VH = innerHeight;
     page.tall = cw / ch < 0.95;
     root.classList.toggle('tall', page.tall);
-    const k = Math.min(Math.min(devicePixelRatio || 1, 2.5), Math.sqrt(CAPS[level] / (cw * ch)));
+    if (!band) {
+      page.column = page.tall ? cw < 350 || VH < 728 : cw < 950 || VH < 768;
+      root.classList.toggle('column', page.column);
+      // Keep a clear margin for every 46px link inside the round brushstroke.
+      page.split = page.column || (page.tall && (cw < 380 || cw / ch < 0.4 || cw / ch > 0.54));
+      root.classList.toggle('split-end', page.split);
+      studio.snug();
+      paper.layout(page.column);
+      stopsNow = stops();
+      paper.update(stopsNow);
+    }
+  };
+  const fitWater = () => {
+    const { W: cw, H: ch } = page;
+    const k = Math.min(devicePixelRatio || 1, 2.5, Math.sqrt(CAPS[level] / (cw * ch)));
     w.setQuick(query.has('quick') || level > 1);
     w.size(cw, ch, k);
     root.classList.toggle('coarse', k < 0.85);
@@ -153,14 +181,24 @@ export async function start(fonts) {
     for (const old of cache.values()) forget(old);
     cache.clear();
     if (!band) {
-      studio.snug();
-      stopsNow = stops();
       here.now = null;
       if (flight) land();
     }
+  };
+  const fit = () => {
+    const cw = cv.clientWidth,
+      ch = cv.clientHeight;
+    if (!cw || !ch) return false;
+    fitPaper(cw, ch);
+    fitWater();
     return true;
   };
-  const protect = () => w.protect($$('.here .pr:not(.big1)').flatMap((e) => [...e.getClientRects()]));
+  const protect = () =>
+    w.protect(
+      page.column && $('.here .passage')
+        ? []
+        : $$('.here .pr:not(.big1)').flatMap((e) => [...e.getClientRects()]),
+    );
   const here = (i) => {
     if (here.now === i) return;
     here.now = i;
@@ -243,7 +281,7 @@ export async function start(fonts) {
       here(flight ? (flight.blast || k > 0.55 ? flight.to : -1) : Math.round(pos));
       w.gain = flight?.blast ? 1 + 0.55 * Math.exp(-flight.t * 7) : 1;
     } else {
-      if (Math.abs(want - pos) > 1.3 && pin === null) {
+      if (!page.still && Math.abs(want - pos) > 1.3 && pin === null) {
         const f = Math.round(pos),
           to = Math.round(want);
         put('A', spec(f));
@@ -338,6 +376,7 @@ export async function start(fonts) {
   };
 
   // ---- tap a sheet or a button
+  const go = (i, target) => scrollTo({ top: paper.read(i, target), behavior: 'instant' });
   if (!band) {
     makeHand(cv, {
       water: w,
@@ -364,13 +403,20 @@ export async function start(fonts) {
         fall.length = 0;
         w.blot();
       }
+      if (page.column) {
+        paper.layout(true, STUDIO);
+        stopsNow = stops();
+        paper.update(stopsNow);
+        if (here.now === STUDIO && secs[STUDIO].contains(document.activeElement))
+          go(STUDIO, document.activeElement);
+      }
       if (here.now === STUDIO) protect();
       if (page.still) dirty = 0;
     };
-    const go = (i) => scrollTo({ top: stopsNow[i], behavior: 'instant' });
     document.addEventListener('focusin', (e) => {
       const i = secs.indexOf(e.target.closest('main > section'));
-      if (i >= 0 && Math.round(pin ?? want) !== i && e.target.matches(':focus-visible')) go(i);
+      if (i >= 0 && (paper.length[i] || Math.round(pin ?? want) !== i) && e.target.matches(':focus-visible'))
+        go(i, e.target);
     });
     $('.skip').addEventListener('click', (e) => {
       e.preventDefault();
@@ -399,10 +445,12 @@ export async function start(fonts) {
   const busy = () => !document.hidden && seen;
   const loop = (now) => {
     raf = 0;
-    if (!busy()) return;
+    // A frame queued before a rotation must not interpret the browser's
+    // newly clamped offset against the old sheet lengths.
+    if (!busy() || turn) return;
     const gap = Math.max(0, now - was);
     was = now;
-    if (gap < 1500 || soft) {
+    if (!page.still && (gap < 1500 || soft)) {
       if (gap > 34) slow += gap > 400 ? 9 : gap > 90 ? 3 : 1;
       else slow = Math.max(0, slow - 0.35);
     }
@@ -422,7 +470,7 @@ export async function start(fonts) {
       raf = requestAnimationFrame(loop);
     },
     wake = () => {
-      if (page.still) dirty = 14;
+      if (page.still) dirty = light ? 2 : 4;
       next();
     };
   document.addEventListener('visibilitychange', () => {
@@ -435,30 +483,60 @@ export async function start(fonts) {
       was = performance.now();
       next();
     }).observe(cv);
-  let rz = 0;
-  new ResizeObserver(() => {
-    cancelAnimationFrame(rz);
-    rz = requestAnimationFrame(() => {
-      const a = page.W,
-        b = page.H;
-      if (cv.clientWidth === a && Math.abs(cv.clientHeight - b) < 2) {
-        VH = innerHeight;
-        if (!band) stopsNow = stops();
-        return;
+  let turn = 0;
+  const paintTurn = () => {
+    turn = 0;
+    fitWater();
+    advance(0.001);
+    draw(0.001);
+    next();
+  };
+  const resize = () => {
+    const cw = cv.clientWidth,
+      ch = cv.clientHeight;
+    if (!cw || !ch || !page.W) return;
+    if (cw === page.W && Math.abs(ch - page.H) < 2) {
+      if (VH === innerHeight) return;
+      VH = innerHeight;
+      if (!band) {
+        if (page.column) paper.layout(true);
+        stopsNow = stops();
+        paper.update(stopsNow);
       }
-      if (fit()) {
-        advance(0.001);
-        draw(0.001);
-      }
-    });
-  }).observe(cv);
+      return;
+    }
+    const i = here.now >= 0 && here.now != null ? here.now : Math.round(pos);
+    fitPaper(cw, ch);
+    if (band || pinned) return paintTurn();
+    // Browser chrome changes only the height. A turn changes the whole
+    // sheet. Keep its caption and selected control in place as it turns.
+    pos = i;
+    here(i);
+    go(i, readingApp(false) ?? document.activeElement);
+    if (page.column) paper.lift();
+    if (!turn) turn = requestAnimationFrame(paintTurn);
+  };
+  if (!band && !pinned) addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(cv);
   cv.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(turn);
     raf = 1;
     root.classList.remove('js', 'lit');
   });
-  addEventListener('scroll', wake, { passive: true });
+  addEventListener(
+    'scroll',
+    () => {
+      if (page.column) paper.lift();
+      if (page.still) {
+        if (here.now === Math.round(scrollU())) return;
+        dirty = 1;
+        next();
+      } else wake();
+    },
+    { passive: true },
+  );
   if (!fit())
     await new Promise((r) => {
       const t = setInterval(() => {
@@ -468,6 +546,8 @@ export async function start(fonts) {
         }
       }, 200);
     });
+  restore?.((i, _el, target) => go(i, target));
+  if (page.column) paper.lift();
   theme();
   pos = pin ?? Math.round(scrollU());
 
@@ -516,7 +596,7 @@ export async function start(fonts) {
     advance(0.016);
     draw(0.016);
     if (page.still) {
-      dirty = 3;
+      dirty = light ? 0 : 1;
     }
     was = performance.now();
     next();

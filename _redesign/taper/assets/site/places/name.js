@@ -54,6 +54,7 @@ export class Name extends Place {
   }
   squat(frame) {
     const { tall, aspect } = this.world;
+    if (this.world.low) return { ...frame, at: [0, 0.42, 0], high: 6.8 };
     const k = tall ? smooth(...SQUAT, aspect) : 0;
     const [x, y, z] = frame.at;
     return { ...frame, at: [x, y + LESS[0] * k, z], high: frame.high + LESS[1] * k };
@@ -103,6 +104,14 @@ export class Name extends Place {
       tall ? [tx, ty - bio.high - 0.08, set.edge + 0.01] : [0.75, ty - 0.03, set.edge + 0.01],
     );
     // On a short phone, bring the last line into view before moving on.
+    if (world.low) {
+      const margin = Math.max(18, world.w * 0.052);
+      const mark = world.w * 0.752;
+      const top = world.h * 0.707;
+      this.fit(bio, margin, top, mark - margin - 9);
+      this.fit(note, mark, top + 3, world.w - mark - margin);
+      return;
+    }
     const bottom = Math.min(ty - bio.high, note.o[1] - note.high);
     this.fall = [0, Math.min(0, bottom - FOOT - this.foot(bio.o[2])), 0];
   }

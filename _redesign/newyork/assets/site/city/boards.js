@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The words are ordinary HTML. Each block of it is pinned to a board in the city, so it moves, turns and shrinks with it.
 import * as T from '../kit/three.min.js';
+import { readingApp } from '../reader.js';
 import { clamp, mix, smooth } from '../kit/shape.js';
 const M = new T.Matrix4(),
   C = new T.Vector3();
@@ -10,29 +11,46 @@ export class Boards {
     this.list = [];
     if (w.band) return;
     this.pages = new ResizeObserver(() => this.size());
-    addEventListener('resize', () => this.size());
+    w.onSize = (at) => {
+      this.size();
+      if (at == null) return;
+      // --spill changes the length of the street as well as the plate.
+      w.measure?.();
+      const b = this.list.find((b) => b.stop && Math.abs(at - b.stop) <= 0.42);
+      if (!b?.over) return;
+      const control = readingApp(false) ?? document.activeElement;
+      if (control && b.el.contains(control)) return this.at(b, control);
+    };
     document.addEventListener('focusin', (e) => {
-      if (!e.target.matches(':focus-visible')) return;
+      if (!document.documentElement.classList.contains('lit') || !e.target.matches(':focus-visible')) return;
       const b = this.list.find((b) => b.el.contains(e.target));
       if (!b) return;
-      let position = w.scrollFor(b.stop);
-      if (b.over) {
-        const y = e.target.getBoundingClientRect().top - b.el.getBoundingClientRect().top;
-        const t = clamp((y - innerHeight / 3) / b.over);
-        position = this.page(b, t);
-      }
-      scrollTo({ top: position, behavior: 'instant' });
+      const r = e.target.getBoundingClientRect();
+      if (b.near && b.nearness > 0.94 && r.top >= this.top && r.bottom <= this.bottom) return;
+      scrollTo({ top: this.readAt(b.stop, e.target), behavior: 'instant' });
     });
     if (w.still) {
       // Even when the view is a print, let a long board travel past.
-      let quiet;
+      let quiet, pending;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       addEventListener(
         'scroll',
         () => {
           if (!w.run || !document.documentElement.classList.contains('lit')) return;
-          if (this.reading?.over) w.run(1);
-          clearTimeout(quiet);
-          quiet = setTimeout(() => w.run(1), 200);
+          // The shared camera handles a change of stop. Within a stop
+          // redraw only if a different part of the sign is in view.
+          if (this.reading?.over && !pending)
+            pending = requestAnimationFrame(() => {
+              pending = 0;
+              const b = this.reading;
+              if (!document.hidden && b?.over && b.last !== this.travel(b)) w.run(1);
+            });
+          if (!still) {
+            clearTimeout(quiet);
+            quiet = setTimeout(() => {
+              if (!document.hidden) w.run(1);
+            }, 200);
+          }
         },
         { passive: true },
       );
@@ -44,10 +62,28 @@ export class Boards {
     const { w } = this;
     const W = w.W;
     const h = Math.min(innerHeight, w.H);
-    this.top = W <= 724 ? 82 : 68;
-    this.bottom = h - 66;
+    const sideways = W >= 496 && innerHeight <= 520;
+    const menu = document.querySelector('.top');
+    this.top = Math.max(sideways ? 55 : W <= 724 ? 82 : 68, (menu?.getBoundingClientRect().bottom || 0) + 8);
+    this.bottom = h - (sideways ? 12 : 66);
     const room = Math.max(1, this.bottom - this.top);
     for (const b of this.list) {
+      if (b.stop === 1 && w.shop) {
+        // A turn changes which wall is available. Move the painted bill to
+        // the side of the glass or beneath its sill, keeping the shop intact.
+        const high = W / h < 0.9;
+        b.turned = w.narrow ? sideways : high;
+        const px = b.turned
+          ? high
+            ? Math.min(350, W - 26)
+            : Math.min(420, Math.max(282, Math.round(W * 0.44)))
+          : b.pixels;
+        b.s = b.m / px;
+        b.el.style.width = px + 'px';
+        b.el.classList.toggle('turned', b.turned);
+        b.o[1] = b.home[1];
+        b.o[2] = b.home[2];
+      }
       const height = b.el.offsetHeight;
       b.h = height * b.s;
       if (!b.stop) {
@@ -58,13 +94,38 @@ export class Boards {
       }
       b.scale = Math.min(1.16, (W - 26) / b.el.offsetWidth, Math.max(1, room / height));
       b.over = Math.max(0, b.scale * height - room);
+      if (b.turned) {
+        const [l, r, lo, hi] = w.shop.win;
+        if (w.narrow) {
+          b.o[1] = (lo + hi) / 2 + ((room * 0.5 + b.over * 0.68) * b.s) / b.scale;
+          b.o[2] += r - w.shop.bx + b.m * 0.5 + 0.17;
+        } else {
+          b.o[1] = lo - 0.15;
+          b.o[2] += (l + r) / 2 - w.shop.bx;
+        }
+      }
       b.el.closest('.stop').style.setProperty('--spill', Math.ceil(b.over * 2.15) + 'px');
     }
   }
-  page(b, t) {
+  stopAt(b, t) {
     // The last stop has no onward walk.
-    const { w } = this;
-    return w.scrollFor(b.stop + mix(-0.16, b.stop === w.stops.length - 1 ? 0.05 : 0.3, t));
+    return b.stop + mix(-0.16, b.stop === this.w.stops.length - 1 ? 0.05 : 0.3, t);
+  }
+  readAt(i, control) {
+    const b = control && this.list.find((b) => b.stop === i && b.el.contains(control));
+    return this.w.scrollFor(b?.over ? this.at(b, control) : i);
+  }
+  at(b, target) {
+    const control = target.closest('.apps-nav') ?? target;
+    // offsetTop is in the board's own units, even if the camera is still
+    // looking down another street when this link receives focus.
+    let y = control.offsetHeight;
+    for (let el = control; el && el !== b.el; el = el.offsetParent) y += el.offsetTop;
+    return this.stopAt(b, clamp((y * b.scale + 12 - this.bottom + this.top) / b.over));
+  }
+  travel(b) {
+    const y = this.w.scrollFor(this.stopAt(b, 0));
+    return clamp((scrollY - y) / (this.w.scrollFor(this.stopAt(b, 1)) - y || 1));
   }
   face(P, A, u, fov) {
     const { w } = this;
@@ -82,8 +143,10 @@ export class Boards {
     const step = (distance - d) * near;
     P.x += n[0] * step;
     P.z += n[2] * step;
-    // On the pavement the window is above its board. Look in over the sill.
-    if (w.narrow && b.stop === 1 && w.shop) P.y = mix(P.y, w.shop.win[2] + 0.8, near);
+    // Even when its placard has moved to the side, a window that
+    // started above the pavement still has a high sill. Keep eye level
+    // inside the glass so the actors and their enamel sign stay visible.
+    if ((b.turned || w.narrow) && b.stop === 1 && w.shop) P.y = mix(P.y, w.shop.win[2] + 0.8, near);
     A.x = mix(A.x, P.x - n[0] * distance, near);
     A.y = mix(A.y, P.y, near);
     A.z = mix(A.z, P.z - n[2] * distance, near);
@@ -96,11 +159,16 @@ export class Boards {
     const p = cam.position;
     const left = W / 2 + (((o[0] - p.x) * x[0] + (o[2] - p.z) * x[2]) * scale) / s;
     const top = H / 2 + ((p.y - o[1]) * scale) / s;
-    const x0 = clamp(left, 13, W - (b.m * scale) / s - 13);
+    const x0 = b.turned
+      ? w.narrow
+        ? W - (b.m * scale) / s - 13
+        : (W - (b.m * scale) / s) * 0.5
+      : clamp(left, 13, W - (b.m * scale) / s - 13);
     const high = this.bottom - (b.h * scale) / s;
+    if (b.over) b.last = this.travel(b);
     const y0 = b.over
-      ? this.top - b.over * clamp((scrollY - this.page(b, 0)) / (this.page(b, 1) - this.page(b, 0) || 1))
-      : w.narrow
+      ? this.top - b.over * b.last
+      : (b.turned ? !w.narrow : w.narrow)
         ? high
         : clamp(top, this.top, high);
     return [(nearness * (x0 - left)) / W, nearness * ((top - y0) / H - lift)];
@@ -128,6 +196,10 @@ export class Boards {
       n: [s, 0, c],
       o: [at[0] - (c * b.m) / 2 + s * 0.02, at[1], at[2] + (s * b.m) / 2 + c * 0.02],
     });
+    if (stop === 1) {
+      b.home = b.o.slice();
+      b.pixels = b.m / b.s;
+    }
     this.list.push(b);
     if (!this.w.band) {
       this.pages.observe(b.el);

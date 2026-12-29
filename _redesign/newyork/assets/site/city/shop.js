@@ -24,7 +24,9 @@ export function front(w, b, y, L, signs, gh) {
     ink = '#101114',
     o = '#ff5a1f';
   b.to(X, 0, Z, -Math.PI / 2);
-  const px = narrow ? 350 : 500,
+  // Leave room for both the shop window and the controls when
+  // the phone is on its side. Keep the switches at their natural size.
+  const px = narrow ? 350 : w.sideways ? Math.min(420, Math.max(280, Math.round(w.W * 0.44))) : 500,
     m = narrow ? 3.36 : 4.35,
     B = boards.lay('shop', px, m),
     bx = narrow ? 5.5 : 8.35,
@@ -34,8 +36,14 @@ export function front(w, b, y, L, signs, gh) {
   b.box(W / 2, gh - 0.95, 0.06, W, 0.95, 0.3, ink, K.metal, { no: 'b' });
   for (const h of [gh - 0.97, gh - 0.02]) b.box(W / 2, h, 0.1, W, 0.05, 0.34, o, K.metal, { no: 'b' });
   // the name over the window, clear of the board
-  const sw = narrow ? 4.4 : 5.5,
-    sx = narrow ? 5.5 : 3.15,
+  // At this stop the board is aligned to the right edge of the glass.
+  // Size the illuminated name in the remaining span of the fascia.
+  const sw = narrow
+      ? 4.4
+      : w.sideways
+        ? Math.min(5.5, Math.max(2.82, ((w.W - px - 40) * m) / px - 0.14))
+        : 5.5,
+    sx = narrow ? 5.5 : 5.9 - sw * 0.5,
     sh = (sw * 64) / 900;
   b.wall(
     sx - sw / 2,
@@ -182,6 +190,9 @@ export class Window {
     const mat = (this.mat = painted({ coat: 0.5 }));
     w.stuff.people(mat, uL);
     const mid = (a + e) / 2;
+    // On a small horizontal phone the full-size placard takes up
+    // half the screen. Slide the display towards Botch on the sill.
+    const inset = !narrow && w.sideways ? Math.min(0.63, Math.max(0, (650 - w.W) * 0.0064)) : 0;
     const q = bomb(),
       // The fuse and star reach more than twice the radius. On a narrow
       // window both need to stay below the fascia, above the letter row.
@@ -203,7 +214,11 @@ export class Window {
     this.star.position.copy(q.end);
     this.bomb.add(M, this.star);
     this.bomb.scale.setScalar(r);
-    this.home = V(narrow ? mid - 0.17 : a + 1.35, lo + r + (narrow ? 0.4 : 0.12), -0.95);
+    this.home = V(
+      narrow ? mid - 0.17 : a + 1.35 + Math.min(0.42, inset),
+      lo + r + (narrow ? 0.4 : 0.12),
+      -0.95,
+    );
     this.bomb.position.copy(this.home);
     this.end = q.end;
     G.add(this.bomb);
@@ -257,6 +272,7 @@ export class Window {
     this.r1 = rng(9);
     if (!w.band) {
       this.sign = new Marquee(mat, w.shop, narrow);
+      this.sign.base.position.x += inset;
       G.add(this.sign.base);
       this.select(apps.app);
       let pending = 0;

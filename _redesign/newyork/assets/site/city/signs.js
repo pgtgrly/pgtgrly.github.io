@@ -8,49 +8,54 @@ import { destSign } from './subway.js';
 import { font, loaded } from '../faces.js';
 await loaded;
 
-const S = 2048,
+const WIDTH = 1536,
   R = 48;
 export class Signs {
   constructor() {
+    // Pack the tall posters first, then fill the gaps with shorter signs.
+    // Their original numbers matter to the shaders. Only the positions
+    // on the sheet change, never the order, scale or lettering.
+    const signs = [];
+    paintAll({ add: (name, w, h, paint) => signs.push({ name, w, h, paint }) });
+    const rows = [];
+    let height = 6;
+    for (const sign of signs.slice().sort((a, b) => b.h - a.h || b.w - a.w)) {
+      let row = rows.find((r) => r.x + sign.w + 6 <= WIDTH);
+      if (!row) {
+        row = { x: 6, y: height };
+        rows.push(row);
+        height += sign.h + 10;
+      }
+      sign.x = row.x;
+      sign.y = row.y;
+      row.x += sign.w + 10;
+    }
     const c = (this.c = document.createElement('canvas'));
-    c.width = c.height = S;
-    this.x = c.getContext('2d', { willReadFrequently: false });
-    this.x.fillStyle = '#000';
-    this.x.fillRect(0, 0, S, S);
+    c.width = WIDTH;
+    c.height = Math.ceil(height / 16) * 16;
+    const ctx = (this.x = c.getContext('2d', { willReadFrequently: false }));
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, c.width, c.height);
     this.rects = Array.from({ length: R }, () => new T.Vector4(0, 0, 0.01, 0.01));
     this.id = {};
-    this.at = [6, 6, 0];
-    this.k = 0;
+    this.size = {};
+    signs.forEach(({ name, x, y, w, h, paint }, i) => {
+      this.id[name] = i;
+      this.size[name] = [w, h, x, y];
+      this.rects[i].set(x / c.width, 1 - (y + h) / c.height, w / c.width, h / c.height);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x - 3, y - 3, w + 6, h + 6);
+      ctx.clip();
+      ctx.translate(x, y);
+      paint(ctx, w, h);
+      ctx.restore();
+    });
     this.texture = new T.CanvasTexture(c);
     this.texture.colorSpace = T.NoColorSpace;
     this.texture.generateMipmaps = true;
     this.texture.minFilter = T.LinearMipmapLinearFilter;
     this.texture.anisotropy = 8;
-    paintAll(this);
-    this.texture.needsUpdate = true;
-  }
-  add(name, w, h, f) {
-    const a = this.at;
-    if (a[0] + w + 6 > S) {
-      a[0] = 6;
-      a[1] += a[2] + 10;
-      a[2] = 0;
-    }
-    if (a[1] + h > S) return; // the sheet is full
-    const x = this.x;
-    x.save();
-    x.beginPath();
-    x.rect(a[0] - 3, a[1] - 3, w + 6, h + 6);
-    x.clip();
-    x.translate(a[0], a[1]);
-    f(x, w, h);
-    x.restore();
-    this.rects[this.k].set(a[0] / S, 1 - (a[1] + h) / S, w / S, h / S);
-    this.id[name] = this.k++;
-    this.size ||= {};
-    this.size[name] = [w, h, a[0], a[1]];
-    a[0] += w + 10;
-    a[2] = Math.max(a[2], h);
   }
   again(name, f) {
     const [w, h, X, Y] = this.size[name],

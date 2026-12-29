@@ -160,10 +160,10 @@ button {
   margin-bottom: -60svh;
 }
 .lit .stop.first {
-  height: 135svh;
+  height: calc(135svh + var(--more, 0px));
 }
 .lit .stop.end {
-  height: 130svh;
+  height: calc(130svh + var(--more, 0px));
   margin-bottom: 0;
 }
 .lit h1 {
@@ -185,8 +185,8 @@ button {
   transform-origin: 0 0;
 }
 .lit .card.long {
-  -webkit-mask: linear-gradient(#0000 14px, #000 30px calc(100% - 30px), #0000 calc(100% - 14px));
-  mask: linear-gradient(#0000 14px, #000 30px calc(100% - 30px), #0000 calc(100% - 14px));
+  -webkit-mask: linear-gradient(#0000 8px, #000 19px calc(100% - 19px), #0000 calc(100% - 8px));
+  mask: linear-gradient(#0000 8px, #000 19px calc(100% - 19px), #0000 calc(100% - 8px));
 }
 .lit .away,
 .lit .away :is(.apps-nav, .apps-nav button) {
@@ -226,6 +226,10 @@ button {
 }
 
 /* a lying window: the first words are printed on the wood beside the name */
+.lying .first .card + [data-tape] {
+  --aside-size: 1.25rem;
+  --aside-w: 14.4em;
+}
 .lying .wood .inner {
   display: flex;
   flex-direction: column;
@@ -353,6 +357,24 @@ html:not(.lit) :is(.wood, .card) {
 html:not(.lit) .wood {
   margin-top: 4.2rem;
 }
+html:not(.lit) .card {
+  overflow-wrap: anywhere;
+}
+html:not(.lit) .card .apps {
+  min-width: 0;
+}
+@media (max-width: 23rem) {
+  html:not(.lit) .front {
+    --side: 0.62rem;
+  }
+  html:not(.lit) :is(.wood, .card) {
+    padding-inline: 1.38rem;
+  }
+  html:not(.lit) .card .apps-nav {
+    justify-content: center;
+    margin-inline: -0.45rem;
+  }
+}
 html:not(.lit) h1 {
   margin: 0 0 0.6rem;
   font-size: clamp(2.2rem, 9vw, 3.6rem);
@@ -370,6 +392,127 @@ html:not(.lit) .tools {
 html:not(.lit) .front {
   padding-bottom: 2rem;
 }
+
+/* Give every link a full finger's worth of space on its sign. */
+.front :is(.list, .ends, .links) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+.front .card,
+.front .wood {
+  overflow-wrap: anywhere;
+}
+.lit .card {
+  overflow: clip;
+}
+.lit .card .apps-nav {
+  margin-inline: -0.42rem;
+  flex-wrap: wrap;
+}
+.lit .ends {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.12rem 0.7rem;
+}
+.lit .ends a {
+  font-size: 1.1rem;
+}
+.lit.lying .front:has(:is(.studio, .talks) .card:not(.away)) .tools {
+  left: 0.7rem;
+  right: auto;
+}
+.lit .inner {
+  min-width: 0;
+}
+.lit .playfield {
+  display: none;
+}
+html:not(.lit) .playfield {
+  display: block;
+  width: 100%;
+  margin: 0.7rem auto 1.15rem;
+}
+html:not(.lit) .links {
+  line-height: 1.28;
+}
+@media (max-width: 58rem), (max-height: 36rem) {
+  .lit .front .card {
+    padding: 24px 20px;
+  }
+  .lit .front .card :is(h2, .lede) {
+    margin-top: 0;
+  }
+  .lit .front .card h2 {
+    font-size: 1.32rem;
+  }
+  .lit .front .links {
+    font-size: 1rem;
+    gap: 0 0.9rem;
+    line-height: 1.3;
+  }
+  .lit .front .ends a {
+    font-size: 1rem;
+  }
+  .lit .front .card .lede {
+    font-size: 1.08rem;
+  }
+  .lit .front .card .apps {
+    margin-top: 0.55rem;
+    padding-top: 0.55rem;
+  }
+  .lit .front .card .apps-nav {
+    justify-content: center;
+    margin-inline: -0.4rem;
+  }
+  .lit .front .card .strike {
+    margin-top: 0.3rem;
+  }
+}
+@media (max-height: 36rem) {
+  .lit .front {
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  .lit .front .card .list a {
+    font-size: 1rem;
+  }
+  .lit .front .card .list li + li {
+    margin-top: 0.45rem;
+  }
+  .lit .front .card .list span {
+    font-size: 0.95rem;
+  }
+  .lit .front .card p {
+    margin-bottom: 0.42rem;
+  }
+}
+@media (min-width: 56rem) {
+  html:not(.lit) .front main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 77rem;
+    gap: 1.5rem 2.2rem;
+    padding: 0 2.2rem;
+    margin: auto;
+  }
+  html:not(.lit) main .card {
+    width: 100%;
+  }
+  html:not(.lit) .front .wood {
+    width: min(100% - 4.4rem, 72.6rem);
+  }
+  html:not(.lit) .wood .inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+    align-items: center;
+  }
+  html:not(.lit) .playfield {
+    grid-area: 1 / 2 / 4 / 3;
+  }
+}
+
 /* The picture beside its title on the plain page. */
 .app h3 .reel {
   display: none;

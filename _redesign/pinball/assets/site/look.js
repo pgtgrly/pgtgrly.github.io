@@ -23,6 +23,7 @@ const TINT = {
 const POP = { red: [1, 0.36, 0.2], orange: [1, 0.55, 0.2], teal: [0.75, 0.85, 0.6] };
 // how much is spent on a large screen and on a small one
 const FINE = { dots: 76, light: 25, seen: [512, 1058], side: 256 };
+const LEAN = { dots: 43, light: 14, seen: [224, 464], side: 96 };
 const SMALL = { dots: 52, light: 18, seen: [320, 662], side: 160 };
 
 // what can change from one picture to the next
@@ -59,11 +60,7 @@ const fresh = () => ({
 // cities: names for the ramps; apps: for the lantern; sides: how many it has
 export async function look(g, { fine = true, words = true, cities = [], apps = [], sides = 3 } = {}) {
   const { gl } = g;
-  const much = fine && !g.basic ? FINE : SMALL;
-  const solid = upload(gl, build(sides), true);
-  const round = upload(gl, sphere(), false);
-  const state = fresh();
-  solid.parts = setParts(parts(), state.pose);
+  const much = g.basic ? LEAN : fine ? FINE : SMALL;
   const program = {
     solid: g.program('solid', SOLID_F, SOLID_V),
     ball: g.program('ball', BALL_F, BALL_V),
@@ -71,6 +68,11 @@ export async function look(g, { fine = true, words = true, cities = [], apps = [
     seen: g.program('seen', SEEN_F),
   };
   const film = lens(g);
+  // Send all shaders for linking before cutting out the parts.
+  const solid = upload(gl, await build(sides, g.basic), true);
+  const round = upload(gl, sphere(g.basic), false);
+  const state = fresh();
+  solid.parts = setParts(parts(), state.pose);
   const light = await bake(g, solid, much.light);
   const [inkA, inkB, inkC] = print(much.dots, words).map((c) => picture(g, c));
   const pictures = {

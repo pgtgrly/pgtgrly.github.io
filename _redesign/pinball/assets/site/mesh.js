@@ -5,11 +5,14 @@ const { cos, hypot, PI, sin, sqrt } = Math;
 export const STRIDE = 36;
 
 export class Mesh {
-  constructor(room = 1 << 16) {
+  constructor(room = 1 << 16, lean = false) {
+    this.lean = lean;
+    this.rings = [];
+    this.count = 0;
     this.f = new Float32Array(room * 9);
     this.b = new Uint8Array(this.f.buffer);
     this.n = 0;
-    this.index = [];
+    this.index = new Uint16Array(room * 5);
     this.mat = 0;
     this.part = 0;
     this.extra = 0;
@@ -40,16 +43,59 @@ export class Mesh {
       [x, y, z] = [mx + (x * c + z * s) * k, my + y * k, mz + (z * c - x * s) * k];
       [nx, nz] = [nx * c + nz * s, nz * c - nx * s];
     }
-    this.f.set([x, y, z, nx, ny, nz, u, v], o);
-    this.b.set([this.mat, this.part, this.extra, 0], o * 4 + 32);
+    const f = this.f;
+    f[o] = x;
+    f[o + 1] = y;
+    f[o + 2] = z;
+    f[o + 3] = nx;
+    f[o + 4] = ny;
+    f[o + 5] = nz;
+    f[o + 6] = u;
+    f[o + 7] = v;
+    const slot = o * 4 + 32;
+    this.b[slot] = this.mat;
+    this.b[slot + 1] = this.part;
+    this.b[slot + 2] = this.extra;
     return this.n++;
   }
+  // Reserve the fixed restart value. A longer custom table can still
+  // cross the 65,535-corner boundary without wrapping an index.
   face(a, b, c, d) {
-    this.index.push(a, b, c);
-    if (d !== undefined) this.index.push(a, c, d);
+    const first = this.count;
+    const last = (this.count += d === undefined ? 3 : 6);
+    const wide = this.n > 65535;
+    if (last > this.index.length || (wide && this.index.BYTES_PER_ELEMENT === 2)) {
+      const n = Math.max(this.index.length, last <= this.index.length ? last : this.index.length * 2);
+      const grown = wide ? new Uint32Array(n) : new Uint16Array(n);
+      grown.set(this.index);
+      this.index = grown;
+    }
+    const index = this.index;
+    index[first] = a;
+    index[first + 1] = b;
+    index[first + 2] = c;
+    if (d !== undefined) {
+      index[first + 3] = a;
+      index[first + 4] = c;
+      index[first + 5] = d;
+    }
+  }
+  // Turned parts, wires and figures share their angular samples.
+  ring(n, from = 0, to = PI * 2) {
+    const whole = from === 0 && to === PI * 2;
+    if (whole && this.rings[n]) return this.rings[n];
+    const points = [];
+    for (let i = 0; i <= n; i++) {
+      const t = from + ((to - from) * i) / n;
+      points.push([cos(t), sin(t)]);
+    }
+    if (whole) this.rings[n] = points;
+    return points;
   }
   // a turned piece: outline as [radius, height], from the bottom up; a point given twice makes an edge
   turn(line, seg = 32, { from = 0, to = PI * 2 } = {}) {
+    if (this.lean && seg > 12) seg = 2 * Math.round(seg / 3);
+    const circle = this.ring(seg, from, to);
     const rows = [];
     for (let i = 0; i < line.length; i++) {
       const [r, y] = line[i];
@@ -60,8 +106,7 @@ export class Mesh {
       const [nr, ny] = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
       const row = [];
       for (let k = 0; k <= seg; k++) {
-        const t = from + ((to - from) * k) / seg;
-        const [c, s] = [cos(t), sin(t)];
+        const [c, s] = circle[k];
         row.push(this.corner(c * r, y, s * r, c * nr, ny, s * nr, c * r, s * r));
       }
       rows.push(row);
@@ -73,6 +118,8 @@ export class Mesh {
   }
   // wire, rubber: a round bar along points
   wire(pts, r, { sides = 8, closed = false, flat = 1 } = {}) {
+    if (this.lean && sides > 6) sides = Math.max(6, 2 * Math.round(sides * 0.33));
+    const circle = this.ring(sides);
     const n = pts.length;
     const rows = [];
     const cut = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -91,11 +138,20 @@ export class Mesh {
       up = cross(side, t);
       const row = [];
       for (let k = 0; k <= sides; k++) {
-        const w = (k / sides) * PI * 2;
-        const [c, s] = [cos(w), sin(w)];
-        const m = [0, 1, 2].map((j) => side[j] * c + up[j] * s);
-        const p = pts[i].map((v, j) => v + (side[j] * c + up[j] * s * flat) * r);
-        row.push(this.corner(...p, ...m, i, k / sides));
+        const [c, s] = circle[k];
+        const [x, y, z] = pts[i];
+        row.push(
+          this.corner(
+            x + (side[0] * c + up[0] * s * flat) * r,
+            y + (side[1] * c + up[1] * s * flat) * r,
+            z + (side[2] * c + up[2] * s * flat) * r,
+            side[0] * c + up[0] * s,
+            side[1] * c + up[1] * s,
+            side[2] * c + up[2] * s,
+            i,
+            k / sides,
+          ),
+        );
       }
       rows.push(row);
     }
@@ -118,32 +174,28 @@ export class Mesh {
   }
   // a rounded lump: an egg for n = 2, a box with soft corners for more
   blob([x, y, z], [rx, ry, rz], { n = 2, seg = 28 } = {}) {
+    if (this.lean && seg > 12) seg = 2 * Math.round(seg / 3);
+    const circle = this.ring(seg);
     const rows = [];
     const half = seg >> 1;
     for (let j = 0; j <= half; j++) {
       const b = (j / half) * PI;
       const row = [];
+      const lat = sin(b),
+        dy = cos(b);
       for (let i = 0; i <= seg; i++) {
-        const a = (i / seg) * PI * 2;
-        const d = [sin(b) * cos(a), cos(b), sin(b) * sin(a)];
-        const p = d.map((v, k) => Math.abs(v / [rx, ry, rz][k]) ** n);
-        const l = (p[0] + p[1] + p[2]) ** (-1 / n);
-        const g = d.map(
-          (v, k) => (Math.sign(v) * Math.abs((v * l) / [rx, ry, rz][k]) ** (n - 1)) / [rx, ry, rz][k],
-        );
-        const gl = hypot(...g) || 1;
-        row.push(
-          this.corner(
-            x + d[0] * l,
-            y + d[1] * l,
-            z + d[2] * l,
-            g[0] / gl,
-            g[1] / gl,
-            g[2] / gl,
-            d[2] * l, // how far from the seam
-            2,
-          ),
-        );
+        const dx = lat * circle[i][0],
+          dz = lat * circle[i][1];
+        const px = Math.abs(dx / rx),
+          py = Math.abs(dy / ry),
+          pz = Math.abs(dz / rz);
+        const l =
+          n === 2 ? 1 / Math.sqrt(px * px + py * py + pz * pz) : (px ** n + py ** n + pz ** n) ** (-1 / n);
+        const nx = n === 2 ? (dx * l) / (rx * rx) : (Math.sign(dx) * (px * l) ** (n - 1)) / rx;
+        const ny = n === 2 ? (dy * l) / (ry * ry) : (Math.sign(dy) * (py * l) ** (n - 1)) / ry;
+        const nz = n === 2 ? (dz * l) / (rz * rz) : (Math.sign(dz) * (pz * l) ** (n - 1)) / rz;
+        const gl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        row.push(this.corner(x + dx * l, y + dy * l, z + dz * l, nx / gl, ny / gl, nz / gl, dz * l, 2));
       }
       rows.push(row);
     }
@@ -218,7 +270,7 @@ export class Mesh {
   done() {
     return {
       data: new Uint8Array(this.f.buffer, 0, this.n * STRIDE),
-      index: new Uint32Array(this.index),
+      index: this.index.subarray(0, this.count),
       corners: this.n,
     };
   }

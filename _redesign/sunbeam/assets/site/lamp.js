@@ -6,10 +6,9 @@
 // Shadows: the near sheet is unrolled around the light (angle across, distance down), and everything between the light
 // and a place is added up, by adding each half to the next, eight times over. Then one look tells how much gets through.
 import { linked, prepared } from './linking.js';
+import { lowPower, paced } from './surface.js';
 import { VERTEX, ADD, BLUR, COPY, FINAL, UNROLL } from './shaders.js';
 
-const ANGLES = 1536,
-  STEPS = 256; // how fine the unrolled picture is
 const FEW = 3; // the picture that light is stopped in is this many times smaller than the window
 export const GLOW = 4; // and the one with what burns by itself
 
@@ -18,7 +17,7 @@ export async function lamp(canvas) {
     alpha: false,
     antialias: false,
     depth: false,
-    powerPreference: 'high-performance',
+    powerPreference: lowPower ? 'low-power' : 'high-performance',
     failIfMajorPerformanceCaveat: true, // a processor that plays at being a graphics card is too slow for this
   });
   if (!gl) return null;
@@ -26,6 +25,12 @@ export async function lamp(canvas) {
   const basic = /swiftshader|llvmpipe|software|basic render/i.test(
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
+  // A narrower roll and one fewer pass for a smaller lamp. The
+  // optical depth of each ray still sums to one over its full reach.
+  const lean = basic || lowPower,
+    passes = lean ? 7 : 8,
+    steps = 2 ** passes,
+    angles = lean ? 768 : 1536;
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -110,7 +115,7 @@ export async function lamp(canvas) {
   }
   const fill = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
   const [far, near, burn] = [sheet(), sheet(), sheet()],
-    rolls = [target(ANGLES, STEPS, true), target(ANGLES, STEPS, true)];
+    rolls = [target(angles, steps, true), target(angles, steps, true)];
   let W = 1,
     H = 1,
     small = null,
@@ -127,6 +132,7 @@ export async function lamp(canvas) {
 
   return {
     basic,
+    pace: (draw) => paced(gl, draw),
     size(w, h) {
       if (W === w && H === h && small) return;
       W = w;
@@ -172,12 +178,13 @@ export async function lamp(canvas) {
         spot,
         reach,
         thick: mood.thick * s.e,
+        slice: 1 / steps,
         bare: lights.map((l) => l[3] ?? 0),
       });
       fill();
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < passes; i++) {
         onto(rolls[1 - (i % 2)]);
-        use(P.ADD, { picture: rolls[i % 2].t, hop: 2 ** i / STEPS });
+        use(P.ADD, { picture: rolls[i % 2].t, hop: 2 ** i / steps });
         fill();
       }
       // what burns, spread out over its surroundings: smaller and smaller, and back up
@@ -204,7 +211,7 @@ export async function lamp(canvas) {
         front: near,
         burn,
         bloom: from,
-        way: rolls[0].t,
+        way: rolls[passes % 2].t,
         size,
         spot,
         reach,

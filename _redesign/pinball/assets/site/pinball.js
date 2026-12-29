@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page: a pinball machine that somebody built about one person. Scrolling takes the ball for a ride.
 import { apps } from './apps.js';
+import { sampleLimit, painted } from './surface.js';
+import { bookmark, readingApp } from './reader.js';
 import { away, pose, stand } from './camera.js';
 import { Controls } from './controls.js';
 import { gpu } from './gpu.js';
@@ -27,11 +29,33 @@ const sound = new Sound(tune);
 const play = (name, o) => sound.play(name, o);
 const EXPOSE = 1.25;
 
+const lifetime = new AbortController();
+const { signal } = lifetime;
 const plain = () => {
+  if (signal.aborted) return;
+  const restore = bookmark();
+  lifetime.abort();
   canvas.hidden = true;
-  root.classList.remove('lit', 'lying');
+  root.classList.remove('lit', 'lying', 'spells');
   root.classList.add('plain');
+  for (const el of document.querySelectorAll('.card,[data-first],.card .inner,[data-first] .inner')) {
+    el.classList.remove('long', 'away');
+    el.removeAttribute('style');
+  }
+  const first = document.querySelector('[data-first]');
+  if (first) first.className = 'wood';
+  delete window.world;
+  delete window.photograph;
+  restore();
 };
+canvas.addEventListener(
+  'webglcontextlost',
+  (e) => {
+    e.preventDefault();
+    plain();
+  },
+  { once: true },
+);
 
 // each talk goes with the ramp that has its city; what has none takes the next one
 function cities() {
@@ -55,6 +79,7 @@ function read() {
   return {
     wide,
     printed,
+    wood: printed,
     first,
     stops,
     cards: stops.map((s) => s.querySelector('.card')),
@@ -64,6 +89,25 @@ function read() {
     shape: wide ? 1.6 : 0.462,
     sides: Math.min(6, Math.max(3, list.length)),
   };
+}
+
+// When a phone turns, the type hangs on a sign over the left side of
+// the table. Slide the view of the neon into the space beside it and
+// widen the lens only as far as needed to see both ends of the name.
+function beside() {
+  const first = WIDE[0];
+  const width = innerWidth,
+    height = innerHeight;
+  const sign = Math.min(
+    0.54,
+    (first.sign.wide * clamp(Math.min(width / 1280, height / 800), 1, 1.7)) / width,
+  );
+  const free = width * (1 - sign - 0.09);
+  const letters = 1.07 * Math.min(height, width / 1.6);
+  const scale = Math.max(1, letters / free);
+  const tall = (360 / Math.PI) * Math.atan(Math.tan((first.tall * Math.PI) / 360) * scale);
+  const shift = [sign + 0.015 + (0.1 * letters) / (width * scale), 0.09];
+  return [{ ...first, tall, shift }, ...WIDE.slice(1)];
 }
 
 // the table with everything on it, and one step of time for all of it
@@ -96,21 +140,46 @@ class Night {
     this.mood = -1;
   }
   measure() {
-    const { plan, shape, stops } = this.page;
-    this.signs.fit(
+    const { page, signs, ride } = this;
+    const wide = innerWidth > innerHeight * 0.9;
+    const printed = page.wood && wide && innerHeight >= SHORT;
+    if (wide !== page.wide || printed !== page.printed) {
+      const plan = wide ? WIDE : TALL;
+      const { first } = page;
+      Object.assign(page, { plan, wide, printed, shape: wide ? 1.6 : 0.462 });
+      this.machine.plan = plan;
+      root.classList.toggle('lying', wide);
+      first.className = printed ? 'wood' : 'card';
+      first.removeAttribute('style');
+      const inner = first.querySelector('.inner');
+      inner.removeAttribute('style');
+      page.cards[0] = printed ? null : first;
+      Object.assign(signs.signs[0], { card: page.cards[0], inner, clear: undefined, pixels: undefined });
+      signs.tall = !wide;
+      this.tapes = tapes(printed && first, wide);
+    }
+    if (wide && !printed) page.plan = this.machine.plan = beside();
+    const { plan, shape, stops } = page;
+    signs.fit(
       plan.map((p) => stand(p, shape)),
-      plan.map((p, i) => (i || !this.page.printed ? p.sign : null)),
+      plan.map((p, i) => (i || !printed ? p.sign : null)),
     );
-    // a list that is longer than its sign gets a longer stretch of road
-    for (const s of this.signs.signs)
-      if (s.on && s.over) stops[s.i].style.setProperty('--more', s.over * 1.6 + 'px');
-    this.ride.measure();
+    for (const s of signs.signs) stops[s.i].style.setProperty('--more', (s.on ? s.over * 1.48 : 0) + 'px');
+    ride.measure();
+  }
+  place(way, control) {
+    const { ride, signs } = this;
+    const i = ride.index(way);
+    if (control) way = 2 * i + signs.reading(i, control, clamp(way - 2 * i));
+    scrollTo({ top: ride.offset(way), behavior: 'instant' });
+    ride.way = ride.wanted();
+    signs.read(ride.way);
   }
   // held: the ride stays where it is
   move(dt, held = false) {
     const { machine, ride, signs, page } = this;
     if (!held) ride.tick(dt);
-    signs.tick(held ? 0 : dt, ride);
+    signs.tick(ride, held ? ride.way : ride.wanted());
     machine.tick(dt, ride);
     const mood = Math.min(5, Math.round(ride.way / 2 - 0.25));
     if (mood !== this.mood) sound.mood((this.mood = mood));
@@ -149,57 +218,74 @@ function join(night, redraw) {
     root.classList.toggle('spells', spelling(apps.app).after !== '');
   };
   turn();
-  apps.onFrame(() => {
+  const leave = apps.onFrame(() => {
     turn();
     play('click');
     redraw(true);
   });
+  signal.addEventListener('abort', leave, { once: true });
   page.talks.forEach((t, i) => {
-    t.el.addEventListener('focusin', () => (machine.chosen = i));
-    t.el.addEventListener('focusout', () => (machine.chosen = -1));
+    t.el.addEventListener('focusin', () => (machine.chosen = i), { signal });
+    t.el.addEventListener('focusout', () => (machine.chosen = -1), { signal });
   });
-  // the words on a sign are always there for Tab; going to one brings its stop
-  addEventListener('focusin', (e) => {
-    const i = page.stops.indexOf(e.target.closest('.stop'));
-    if (i < 0 || Math.abs(ride.wanted() - 2 * i - 0.5) < 0.55) return;
-    scrollTo(0, ride.tops[i] + Math.min(ride.spare[i] * 0.2, 80));
-  });
+  // Tab through the real links in source order. An off-screen item can
+  // belong to the same stop as the last one, on a longer inscription.
+  addEventListener(
+    'focusin',
+    (e) => {
+      if (!e.target.matches(':focus-visible')) return;
+      const i = page.stops.indexOf(e.target.closest('.stop'));
+      if (i < 0) return;
+      const prior = ride.wanted() - 2 * i;
+      const stay = prior >= 0 && prior <= 1 ? prior : 0;
+      night.place(2 * i + stay, e.target);
+      if (prior < 0 || prior > 1) redraw();
+    },
+    { signal },
+  );
 }
 
 async function start() {
+  await painted();
   const g = gpu(canvas, pinned);
   if (!g) return plain();
   const page = read();
   await document.fonts.load('40px Chango');
   await new Promise((done) => setTimeout(done)); // the page shows its words before the long work starts
   const { wide, names, sides } = page;
-  const table = await look(g, { fine: wide, words: wide, cities: names, apps: list, sides });
+  const table = await look(g, { fine: wide, words: page.wood, cities: names, apps: list, sides });
+  if (signal.aborted) return;
+  const restore = bookmark();
   const night = new Night(g, page, table);
-  const { scene, machine, ride } = night;
+  const { scene, machine, ride, signs } = night;
 
-  // without movement: one finished picture for every stop
+  // With motion reduced, roll the text continuously over the same
+  // photograph. A long list must never be frozen at its middle item.
   let shown = -1;
   const still = (again) => {
-    const u = clamp(Math.round(ride.wanted() / 2 - 0.25), 0, page.stops.length - 1);
-    if (u === shown && !again) return;
-    shown = u;
-    ride.way = 2 * u + 0.45;
+    const way = ride.wanted();
+    const i = ride.index(way);
+    ride.way = 2 * i + clamp(way - 2 * i);
+    if (shown === i && !again) {
+      signs.read(way);
+      return;
+    }
+    shown = i;
     night.run(2.5);
     night.draw(true);
   };
+  const samples = sampleLimit(g.gl);
   const loop = new Loop({
+    gl: g.gl,
+    signal,
     best: pinned,
-    budget: g.basic ? 0.92e6 : wide ? 2.45e6 : 1.55e6,
+    budget: g.basic ? 520000 : 1650000,
     size: (unit) => {
-      const w = Math.max(2, Math.round(innerWidth * unit)),
-        h = Math.max(2, Math.round(innerHeight * unit));
+      const w = Math.max(48, Math.round(innerWidth * unit));
+      const h = Math.max(48, Math.round(innerHeight * unit));
       if (canvas.width !== w) canvas.width = w;
       if (canvas.height !== h) canvas.height = h;
-      scene.fit(
-        canvas.width,
-        canvas.height,
-        g.basic ? 0 : wide && w * h < 1.55e6 && !(navigator.deviceMemory <= 4) ? 4 : 2,
-      );
+      scene.fit(w, h, g.basic ? 0 : samples(pinned ? 4 : 2));
     },
     picture: (dt) => {
       night.move(dt, quiet());
@@ -209,25 +295,63 @@ async function start() {
     rest: () => still(true),
   });
   const quiet = () => calm.matches || loop.tired;
+  let next = null,
+    refresh = 0;
   const redraw = (switched = false) => {
-    if (pinned || !quiet()) return;
-    if (!switched) return still(true);
-    machine.display();
-    night.move(0, true);
-    night.draw(true);
+    if (pinned || !quiet() || signal.aborted) return;
+    refresh = Math.max(refresh, switched ? 1 : 2);
+    if (next !== null) return;
+    next = requestAnimationFrame(() => {
+      next = null;
+      const quick = refresh === 1;
+      refresh = 0;
+      if (document.hidden || !quiet()) return;
+      if (!quick || shown !== ride.index()) return still(true);
+      machine.display();
+      night.move(0, true);
+      night.draw();
+    });
   };
-  night.controls = new Controls({ machine, ride, play, redraw });
+  night.controls = new Controls({ machine, ride, play, redraw, signal });
   join(night, redraw);
   loop.fit();
   night.measure();
+  restore((i, _el, control) => night.place(2 * i + (control ? 0.55 : 0), control));
   ride.way = ride.wanted();
-  addEventListener('resize', () => {
-    if (!innerWidth || !innerHeight) return;
-    loop.fit();
-    night.measure();
-    if (pinned) night.draw(true);
-    else redraw();
+  let position = ride.way;
+  let width = innerWidth,
+    waiting;
+  const resize = () => {
+    clearTimeout(waiting);
+    waiting = setTimeout(() => {
+      if (!innerWidth || !innerHeight || signal.aborted) return;
+      const i = ride.index(position);
+      const control = readingApp(false, page.stops[i]);
+      width = innerWidth;
+      loop.fit();
+      night.measure();
+      if (!pinned) {
+        night.place(position, control);
+        position = ride.way;
+        redraw();
+      } else night.draw(true);
+    }, 105);
+  };
+  addEventListener('resize', resize, { signal });
+  const observer = new ResizeObserver(() => {
+    if (signs.signs.some((s) => s.on && s.text !== s.inner.offsetHeight)) resize();
   });
+  for (const s of signs.signs) if (s.inner) observer.observe(s.inner);
+  observer.observe(page.first.querySelector('.inner'));
+  signal.addEventListener(
+    'abort',
+    () => {
+      clearTimeout(waiting);
+      if (next !== null) cancelAnimationFrame(next);
+      observer.disconnect();
+    },
+    { once: true },
+  );
 
   hooks(g, night);
   if (pinned) {
@@ -235,14 +359,16 @@ async function start() {
     document.title += ' ready';
     return;
   }
-  let waiting = 0;
   const scrolled = () => {
+    if (innerWidth !== width) return;
+    const way = (position = ride.wanted());
+    signs.read(way);
     if (!quiet()) return;
-    clearTimeout(waiting);
-    waiting = setTimeout(() => still(), 80);
+    if (shown !== ride.index(way)) redraw();
+    else ride.way = 2 * shown + clamp(way - 2 * shown);
   };
-  addEventListener('scroll', scrolled, { passive: true });
-  calm.addEventListener('change', loop.wake);
+  addEventListener('scroll', scrolled, { passive: true, signal });
+  calm.addEventListener('change', loop.wake, { signal });
   if (scrollY < innerHeight * 0.3 && !quiet()) machine.begin();
   loop.wake();
 }

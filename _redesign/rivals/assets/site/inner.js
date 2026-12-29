@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The other pages: the two of them sit on top of the page and keep an eye on each other. The words come first.
 import { whileVisible } from './visible.js';
+import { sceneRatio } from './surface.js';
 import { Actor, wait, go } from './actor.js';
 import { Stage } from './stage.js';
 import { Line } from './line.js';
@@ -108,7 +109,8 @@ class Ledge extends Stage {
 }
 if (el) {
   const st = new Ledge(el, { cats: [new Actor(false), new Actor(true)], lead: () => 0, sound() {} }),
-    D = () => Math.min(2, devicePixelRatio || 1);
+    D = () =>
+      sceneRatio(el.clientWidth, el.clientHeight, Math.min(2, devicePixelRatio || 1), 1, 1200000, 4096);
   let bank = 0,
     last = 0,
     W = 0;

@@ -20,17 +20,20 @@ export class Stage {
     this.W = W;
   }
   size(D) {
-    const r = this.el.getBoundingClientRect(),
+    const r = this.cv.getBoundingClientRect(),
       box = this.el.querySelector('.room')?.getBoundingClientRect();
     this.w = r.width;
     this.h = r.height;
     this.D = D;
     this.btn = null;
-    this.tall = r.width < 760 || innerWidth < innerHeight * 0.9;
+    this.mask = null;
+    const stack = getComputedStyle(this.el).getPropertyValue('--stack');
+    const tall = stack ? Number(stack) > 0 : r.width < 760 || innerWidth < innerHeight * 0.9;
     this.room = box
       ? { x: box.x - r.x, y: box.y - r.y, w: box.width, h: box.height }
       : { x: 0, y: 0, w: this.w, h: this.h };
-    const same = this.lw === r.width && this.lh === r.height;
+    const same = this.lw === r.width && this.lh === r.height && this.tall === tall;
+    this.tall = tall;
     this.lw = r.width;
     this.lh = r.height;
     const c = this.cv,
@@ -64,7 +67,7 @@ export class Stage {
   }
   // bare paper under the buttons, so that no line runs through a word
   clearing(x) {
-    const r = this.el.getBoundingClientRect();
+    const r = this.cv.getBoundingClientRect();
     x.fillStyle = '#fff';
     for (const b of this.el.querySelectorAll('.acts button')) {
       const q = b.getBoundingClientRect();
@@ -78,11 +81,14 @@ export class Stage {
         .map((b) => b.getBoundingClientRect())
         .filter((q) => q.width)
         .map((q) => [q.x - r.x - 5, q.y - r.y - 5, q.width + 10, q.height + 10]))(
-      this.el.getBoundingClientRect(),
+      this.cv.getBoundingClientRect(),
     ));
     if (!B.length) return;
-    const p = new Path2D();
-    for (const q of B) p.rect(...q);
+    if (!this.mask) {
+      this.mask = new Path2D();
+      for (const q of B) this.mask.rect(...q);
+    }
+    const p = this.mask;
     x.save();
     x.clip(p);
     x.fillStyle = '#fff';

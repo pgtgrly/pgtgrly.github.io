@@ -16,6 +16,71 @@ layout: null
 <header class="stop first" id="name">
   <div class="wood" data-first><div class="inner">
     <h1>{{ t.name }}</h1>
+    <svg class="playfield" viewBox="0 0 544 228" aria-hidden="true">
+      <defs>
+        <radialGradient id="ball" cx=".33" cy=".23" r=".92">
+          <stop stop-color="#fff"/>
+          <stop offset=".25" stop-color="#ffdea0"/>
+          <stop offset=".46" stop-color="#d87232"/>
+          <stop offset=".5" stop-color="#202247"/>
+          <stop offset=".71" stop-color="#15142f"/>
+          <stop offset=".87" stop-color="#79c5bc"/>
+          <stop offset="1" stop-color="#fff4c1"/>
+        </radialGradient>
+        <linearGradient id="blade" x2="0" y2="1">
+          <stop stop-color="#fffbe5"/>
+          <stop offset=".65" stop-color="#fbd991"/>
+          <stop offset=".68" stop-color="#f54b32"/>
+          <stop offset="1" stop-color="#922427"/>
+        </linearGradient>
+        <path id="pinstripe" d="M0 0 1-37 17-32Z" fill="#fff3c5"/>
+        <g id="bumper">
+          <circle r="48" cy="6" fill="#100d24" stroke="#f4962f" stroke-width="2"/>
+          <circle r="45" fill="#e99b3c" stroke="#fff3c5" stroke-width="3"/>
+          <circle r="38"/>
+          <use href="#pinstripe"/><use href="#pinstripe" transform="rotate(45)"/>
+          <use href="#pinstripe" transform="rotate(90)"/><use href="#pinstripe" transform="rotate(135)"/>
+          <use href="#pinstripe" transform="rotate(180)"/><use href="#pinstripe" transform="rotate(225)"/>
+          <use href="#pinstripe" transform="rotate(270)"/><use href="#pinstripe" transform="rotate(315)"/>
+          <circle r="18" fill="#131733" stroke="#fff3c5" stroke-width="3"/>
+          <path d="m0-14 4 9 9 1-7 7 2 9-8-4-9 4 3-9-7-7 9-1z" fill="#f8cc6e"/>
+        </g>
+        <g id="flip">
+          <path d="M0 0a23 23 0 1 0 0 46l117-12a11 11 0 0 0 0-22Z" stroke="#eb992c" stroke-width="2" fill="url(#blade)"/>
+          <circle cy="21" r="11" fill="#dc5829" stroke="#1c1a3e" stroke-width="3"/>
+          <path d="M-5 21h10" stroke="#1c1a3e" stroke-width="3"/>
+        </g>
+        <g id="sling">
+          <path d="M42 63q-4-34 29-38l65-6" fill="none" stroke="#f1dbab" stroke-width="5"/>
+          <path d="M33 91 63 143 199 187 43 79Z" fill="#d94926" stroke="#f6dc9e" stroke-width="4"/>
+          <path d="M59 111 74 134 150 165Z" fill="#ef9b31"/>
+          <path d="m110 185-71-29Q8 140 10 104V27" stroke="#229290" stroke-width="9" fill="none"/>
+        </g>
+        <path id="extra" d="M0-17 4-4 16 0 4 4 0 17-4 4-16 0-4-4Z" fill="#ffcc64"/>
+      </defs>
+      <path d="M22 219V66Q22 10 85 10H457Q522 10 522 67V219" fill="#141938" stroke="#e69a3f" stroke-width="4"/>
+      <path d="m165 12 80 161L218 12h109l-31 161L391 12" fill="#15726f"/>
+      <path d="m241 12 31 141 31-141" fill="#d95729"/>
+      <use href="#sling"/><use href="#sling" transform="translate(544) scale(-1 1)"/>
+      <use href="#bumper" x="121" y="76" fill="#b32424"/>
+      <use href="#bumper" x="424" y="76" fill="#19877d"/>
+      <use href="#flip" transform="translate(117 142) rotate(20)"/>
+      <use href="#flip" transform="translate(427 142) scale(-1 1) rotate(20)"/>
+      <g fill="none" stroke="#ffd875" stroke-width="5" stroke-linecap="round">
+        <path d="m275 81 63-45m-49 64 61-46m-50 62 69-47"/>
+      </g>
+      <circle cx="260" cy="125" r="44" fill="#0b1029" opacity=".8"/>
+      <circle cx="263" cy="111" r="42" fill="url(#ball)" stroke="#fbebbc" stroke-width="1.6"/>
+      <path d="M230 105q0-21 31-29l-4 13q-13 2-27 16Z" fill="#fff"/>
+      <path d="M269 81q18-1 26 18l-18-7Z" fill="#fff2d5"/>
+      <use href="#extra" x="199" y="85"/><use href="#extra" x="320" y="130"/>
+      <use href="#extra" transform="translate(352 91) scale(.55)"/>
+      <g fill="#fbe593" stroke="#1a1531" stroke-width="4">
+        <circle cx="45" cy="80" r="8"/><circle cx="499" cy="80" r="8"/>
+        <circle cx="58" cy="141" r="7"/><circle cx="486" cy="141" r="7"/>
+        <circle cx="197" cy="180" r="7"/><circle cx="347" cy="180" r="7"/>
+      </g>
+    </svg>
     <p class="lede">{{ t.bio }}</p>
     <p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p>
   </div></div>

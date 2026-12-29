@@ -48,7 +48,8 @@ export function size() {
   // Lighting the current view has several full-size intermediate buffers.
   // Keep their combined size under control when an external screen is attached.
   const area = dig.CH * dig.W;
-  dig.pr = Math.min(dig.pr, Math.sqrt((lite ? 850000 : 3000000) / Math.max(1, area)));
+  const pixels = lite ? (pinned ? 850000 : still ? 490000 : 340000) : 3000000;
+  dig.pr = Math.min(dig.pr, Math.sqrt(pixels / Math.max(1, area)));
   r.setDrawingBufferSize(dig.W, dig.CH, dig.pr);
   canvas.style.width = dig.W + 'px';
   canvas.style.height = dig.CH + 'px';
@@ -66,7 +67,7 @@ export function size() {
     });
     dig.G2.textures[1].type = T.UnsignedByteType;
   } else dig.G2.setSize(w, h);
-  const cut = lite ? 3 : 2,
+  const cut = lite ? (pinned ? 3 : Math.max(3, 1.8 / dig.pr)) : 2,
     a = Math.round(dig.W / cut),
     b = Math.round(dig.CH / cut);
   if (!dig.Hm) {
@@ -79,8 +80,9 @@ export function size() {
     dig.Hm.setSize(a, b);
     dig.Rm.setSize(a, b);
   }
-  const mw = Math.round(dig.W * 0.75),
-    mh = Math.round(dig.CH * 0.75);
+  const mask = !lite || pinned ? 0.75 : Math.min(0.62, dig.pr),
+    mw = Math.round(dig.W * mask),
+    mh = Math.round(dig.CH * mask);
   if (!dig.mask)
     dig.mask = new T.WebGLRenderTarget(mw, mh, {
       depthBuffer: false,
@@ -105,7 +107,7 @@ function sun() {
   const w = Math.sin(PI * c);
   u.uSunC.value.set(mix(2.95, 3.0, w), mix(2.42, 2.72, w), mix(1.74, 2.2, w));
 }
-export function tick(dt, real = dt) {
+export function tick(dt, real = dt, render = true) {
   dig.t += dt;
   u.uT.value = dig.t;
   dig.y = scrollY;
@@ -156,6 +158,10 @@ export function tick(dt, real = dt) {
   studio(dt);
   wind(dt);
   beetle(dt);
+  // A reduced-motion action can skip its intermediate GPU frames. The
+  // final step bakes every moved find, then settles and paints the result.
+  dust.step(dt, dig.up);
+  if (!render) return;
   if (dig.lost) {
     dig.lost = false;
     bake();
@@ -163,7 +169,6 @@ export function tick(dt, real = dt) {
   }
   dig.y0 = clamp(Math.round(dig.y - (dig.CH - dig.H) / 2), 0, Math.max(0, dig.D - dig.CH));
   dig.G.settle(real, dig.y0 - 60, dig.y0 + dig.CH + 60, soft ? 2 : 3);
-  dust.step(dt, dig.up);
 }
 export const parts = {
   height: () => pass(r, mHeights, dig.Hm),

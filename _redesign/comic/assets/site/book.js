@@ -66,6 +66,14 @@ export class Book {
     if (covered && !now) return;
     this.top = Math.round(clamp(scrollY - (this.high - this.tall) / 2, 0, lowest));
     this.canvas.style.transform = `translateY(${this.top}px)`;
+    // The press only needs prints close enough to slide on screen.
+    // Keep the scene and its current pose for a return visit.
+    for (const v of this.views) {
+      if (!v.tex || this.near(v, this.tall * 0.55 + v.m)) continue;
+      v.tex.dispose();
+      v.tex = null;
+      v.fresh = false;
+    }
     this.dirty = true;
   }
   near(v, spare = 0) {
@@ -155,7 +163,7 @@ export class Book {
     return [this.press.tris, this.press.calls];
   }
   // nearest first, with a breath in between
-  async open(breath = 60) {
+  async open(breath = this.press.light ? 170 : 60) {
     const away = (v) => Math.abs(v.y - scrollY);
     for (const v of [...this.views].sort((a, b) => away(a) - away(b))) {
       if (v.ready) continue;
@@ -187,6 +195,8 @@ export class Book {
     for (const v of this.views)
       if (v.ready && this.near(v) && !v.fresh) {
         if (v.age < FULL) this.settle(v);
+        else if (v.edition) this.settle(v, 1);
+        v.edition = false;
         this.draw(v);
       }
   }

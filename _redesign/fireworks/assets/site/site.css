@@ -513,3 +513,88 @@ html:not(.js) .app h3 .star-fire {
   width: 1.85em;
   height: 1.85em;
 }
+/* The long listings are ordinary paper on this side of the harbour.
+   Let the raft keep its own light and keep type below the burning cord. */
+@media (min-aspect-ratio: 112/100) and (max-height: 620px) {
+  .js:has(.long) {
+    scroll-snap-type: none;
+  }
+  .js .cue.long {
+    padding-top: 4.4rem;
+  }
+  .js .cue.long .words {
+    padding-bottom: max(1.2rem, env(safe-area-inset-bottom));
+    padding-top: 0.5rem;
+  }
+  .js .words {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .js .words h2 {
+    font-size: 2em;
+  }
+  .js #studio .words {
+    grid-template-columns: minmax(0, min(47.5vw, 28rem));
+    gap: 0.55em;
+  }
+  .js #studio.long .words {
+    background: linear-gradient(90deg, #05070ff2, #05070fea 37%, #05070fbb 52%, transparent 63%);
+  }
+  .js #studio h2 {
+    white-space: normal;
+    font-size: clamp(1.5rem, 3.8vw, 2.1rem);
+    overflow-wrap: anywhere;
+  }
+  .js #studio .lede {
+    font-size: 1.12em;
+  }
+  .js #studio .words p + p {
+    margin-top: 0.3em;
+  }
+  .js #studio .links {
+    gap: 0 0.85rem;
+  }
+  .js #studio .apps-nav {
+    margin-top: 0;
+  }
+  .js #studio .app h3 {
+    font-size: 1.48em;
+  }
+  .js #name .words {
+    font-size: 1rem;
+    line-height: 1.27;
+  }
+  .js #name .words .lede {
+    font-size: 1.18em;
+  }
+  .js #name .words .links {
+    gap: 0 1rem;
+  }
+  .js .list li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (min-aspect-ratio: 112/100) and (max-width: 40rem) {
+  .js .words {
+    padding-inline: max(0.96rem, env(safe-area-inset-left)) max(0.96rem, env(safe-area-inset-right));
+  }
+  .js .fuse {
+    font-size: 0.93rem;
+    left: max(0.66rem, env(safe-area-inset-left));
+    right: calc(13.6rem + env(safe-area-inset-right));
+  }
+  .js .links.big {
+    font-size: 1rem;
+    gap: 0 1.25rem;
+  }
+}
+html:not(.js) .links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+html:not(.js) .cue {
+  scroll-margin-top: 3rem;
+}
