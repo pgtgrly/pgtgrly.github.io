@@ -1,0 +1,11 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+title: "Gantry"
+says: "Ride the crane from the quayside to the railway and send off the last ship of the night."
+theme_color: "#076b7b"
+first_ink: "#fff5cf"
+name_first: true
+og_alt: "Pranav Garg on a stack of painted freight containers under an orange crane by a turquoise harbour."
+pair: 130
+type: [black-ops-one-400.woff2, ibm-plex-sans-condensed-400.woff2]
+apps: lift
+music: alone
