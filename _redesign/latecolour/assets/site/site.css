@@ -556,7 +556,8 @@ html:not(.lit) .stop ol {
   gap: 0 0.86em;
 }
 .lit .moon .outs a {
-  min-height: 44px;
+  /* The moon drifts through fractional scales. Leave a margin for projected taps. */
+  min-height: 46px;
   align-content: center;
   box-sizing: border-box;
   padding: 0;
