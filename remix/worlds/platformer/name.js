@@ -104,7 +104,7 @@ D.crumbs(cr);
 };
 export function nameZone({D,tall,L,zone,art,ledge,boxed}){
 const H=0.56,
-z=zone(tall?0:-0.1,tall?-0.4:0.0,tall?13.4:26.6,tall?27:17,{z:H}),
+z=zone(tall?0:-0.1,tall?0.6:0,tall?13.4:26.6,tall?24.2:17,{z:H}),
 PX=tall?[-7.5,7.0]:[-14.0,13.15],
 PY=tall?[-19,17]:[-13,13];
 const page=D.drawn({
@@ -218,7 +218,7 @@ m.z=H+0.003;
 live(m);
 };
 ways({tall,z,PX,letters,top,mid,base,A2,P1,N1,A1,V1,G1,A3,R2,G2,LX,RX});
-z.eraserHome=tall?[4.4,-12.0,0.5]:[-2.6,-7.75,-0.07];
+z.eraserHome=tall?[3.6,-9.2,0.5]:[-2.6,-7.75,-0.07];
 z.top=top;
 z.mid=mid;
 z.base=base;

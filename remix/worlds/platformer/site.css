@@ -540,11 +540,6 @@ font-size: 1.05rem;
 --exits-side: 11px;
 }
 }
-@media (max-width: 340px) {
-:root {
---exits-top: 102px;
-}
-}
 
 .js .b-end h2 {
 margin: 0;
@@ -574,9 +569,24 @@ align-content: center;
 display: grid;
 grid-template-columns: repeat(3, max-content);
 align-content: start;
+padding-block: 6px;
+row-gap: 6px;
 }
 .front .top [data-sound] {
 grid-column: 1;
+}
+.front .exits.exits.exits {
+top: 56px;
+--exits-pad: 0.55rem;
+}
+.front .top :is(a, button),
+.front .exits.exits.exits a {
+padding-block: 0;
+display: grid;
+place-items: center;
+}
+.front .exits.exits.exits a::before {
+height: 100%;
 }
 }
 @media (max-aspect-ratio: 92/100) {
@@ -588,8 +598,13 @@ margin-block: -0.925em;
 padding-block: 0.42em;
 margin-block: -0.33em;
 }
-.front .top button {
-min-height: 46px;
+}
+@media (max-aspect-ratio: 92/100) and (max-height: 620px) {
+
+
+.js .box[class*='b-post'] a {
+padding-block: 1.25em;
+margin-block: -1.09em;
 }
 }
 .js:not([data-showing-speller]) .b-pop [data-speller] {

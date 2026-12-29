@@ -36,6 +36,15 @@ const a=W/H;
 cam.aspect=a;
 for(const[i,z]of Z.entries()){
 const e=band?1:1.04;
+if(!band&&tall&&i===0){
+
+
+const visible=min(H,innerHeight||H);
+const tapeHeight=min(104,visible*0.3);
+frames[i].w=max(z.bw,(z.bh*W)/(visible-tapeHeight))*e;
+frames[i].y=z.cy+((tapeHeight+visible-H)*frames[i].w)/(2*W);
+continue;
+}
 
 
 const studio=!band&&i===2;

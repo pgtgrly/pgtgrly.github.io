@@ -1145,6 +1145,11 @@ display: none;
 :root:not(.lit, .developing) .front .lining {
 margin: 2rem auto;
 }
+
+
+:root:not(.lit, .developing) .front :is(.events, .counter) {
+padding-bottom: max(3.5rem, 54px);
+}
 :root:not(.lit, .developing) .front :is(.label, .events, .counter) {
 border-radius: 0;
 }
