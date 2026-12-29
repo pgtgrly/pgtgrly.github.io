@@ -129,7 +129,7 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
   - Fix: a small shared module in `_base/assets/site/`. Before the class that changes the layout is set, note the section at the top third of the screen and how far down it stands. After the change, scroll so that it stands there again. Better still, set the class before the first paint wherever the world will surely start.
   - Fixed when: load the world with the scripts held back for three seconds, scroll to Talks, and let them go. Talks is still on the screen.
 
-- [x] **S8. Bring the rules up to date.** Small. The scroll and tap rules and four phone tests are in MAKING.md. README.md still follows the current rule pending C1.
+- [x] **S8. Bring the rules up to date.** Small. The scroll and tap rules and four phone tests are in MAKING.md. README.md now describes the shared line for C1.
   - Wrong today: MAKING.md asks for "something to touch at every stop" and doesn't say that scrolling and tapping are all there is. README.md says that nothing is fixed on the screen (see C1).
   - Fix: write PG's rule 1 (part 3) into MAKING.md under "For everybody", with the tests from S1. Change README.md after C1 is answered.
 
@@ -1795,12 +1795,12 @@ The plate gives the name a clean blue centre. The tea, the lidded jar and the bl
 
 Nothing here is a fault. Do not start any of it without PG's answer.
 
-- **C1. One small menu that stays.** In 75 worlds the menu leaves with the first screen, and pages are 5 to 30 phone screens long. README.md says on purpose that nothing is fixed on the screen. One shared line with Blog, Résumé and Studio in `_base/`, in each world's own type, would settle the 32 items marked "waits for C1" at once. Medium to build, small in each world.
+- [ ] **C1. One small menu that stays.** Approved. The shared line in `_base/` takes over when a world's own Blog, Résumé and Studio links go out of view. Check all 36 linked items at 390 × 844 and 1440 × 900.
 - **C2. Which worlds to rest.** `worlds rest <name>` takes one out of the draw and keeps its address. Candidates: the 14 that read worst today (air, casino, cola, everygame, ferro, flaps, insideout, kaleido, kinegram, piano, pointers, rainpane, redline, scope), and four whose idea is hard to enjoy at first sight (blink, greetings, torch, trip).
 - **C3. The games.** Which of the 22 get a page of their own, and where it is linked from. The strongest: daemons, everygame, overworld, pinball, platformer, scope, tether, truck.
 - **C4. Which app comes first.** Word Game Pop is first in every world and can't be had yet. `studio: featured:` in `content/site.yml` changes it in all worlds.
-- **C5. What the front page says about the worlds.** "Remix" is the last of the small links and nothing explains it.
-- **C6. "Latest post" on the front page** is from February 2020. Keep it, name it "From the blog", or take the date's promise away.
+- [x] **C5. What the front page says about the worlds.** The Remix link and its one-line explanation follow the bio.
+- [x] **C6. From the blog.** This label replaces “Latest post” and keeps the article link.
 - **C7. The speed test on the Mac.** PG asked for one command to run the two M1 passes locally. The Mac needs the Chromium window in front, then a phone on its Wi-Fi.
 - **C8. The studio's pages.** `/studio/`, `/apps/` and the pages of the apps say nearly the same as damagedcronjob.com, and nothing new links to them. Keep, or send people on.
 - **C9. The list of worlds.** Groups or favourites at the top, and whether `/remix/` starts a first visit with a hand-picked world instead of any.

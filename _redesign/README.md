@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # Redesigns for pranavgarg.in
 
-112 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. They are live at [pranavgarg.in/remix](https://pranavgarg.in/remix/), and the front page and the rest of the site have nothing of them. They aren't published from here: Jekyll skips folders that start with an underscore, so a change in here is only published once you put it in place.
+132 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. They are live at [pranavgarg.in/remix](https://pranavgarg.in/remix/), and the front page links there from the bio. They aren't published from here: Jekyll skips folders that start with an underscore, so a change in here is only published once you put it in place.
 
 ## Do things with the worlds
 
