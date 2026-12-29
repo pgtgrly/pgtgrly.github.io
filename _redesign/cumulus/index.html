@@ -15,9 +15,7 @@ layout: null
 <canvas class="world" data-world="page" aria-hidden="true"></canvas>
 {% include exits.html %}
 <nav class="top" aria-label="Site">
-  <a href="/blog/">{{ t.say.blog }}</a>
-  <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-  <a href="{{ t.studio.url }}" aria-label="{{ t.studio.name | escape }}">Studio</a>
+  {% include site-links.html %}
 </nav>
 <header class="stop" data-stop="name"><div class="view">
   <h1>{{ t.name }}</h1>
