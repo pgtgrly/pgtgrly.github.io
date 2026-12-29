@@ -26,7 +26,13 @@ function fill() {
       e.style.strokeDasharray = k + ' 2';
       e.style.visibility = k ? '' : 'hidden';
     }
-    if (out) out.textContent = Math.round(p * 100) + '%';
+    if (out) {
+      const read = Math.round(p * 100) + '%';
+      if (out.textContent !== read) {
+        out.textContent = read;
+        out.parentElement.style.setProperty('--filled', read);
+      }
+    }
   };
   let asked = 0;
   const soon = () => {
