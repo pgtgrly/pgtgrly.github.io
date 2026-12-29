@@ -89,7 +89,15 @@ export const dark = '#100e1e',
   light = '#fff3bd';
 export const gold = (c, x, y, X, Y) =>
   wash(c, x, y, X, Y, '#663621', '#f1b75c', '#fff4c3', '#ac6b33', '#592a20', '#c98d51', '#ffe497', '#853624');
+export const low = document.documentElement.hasAttribute('data-low-power');
+// A whole drawer can be sampled at a lower density than a joint or
+// an engraved eye. Keep the close-up specimens a little oversampled.
 export function piece(x, y, w, h, paint, d = 2) {
+  const side = max(w, h);
+  const cap = side > 672 ? 0.72 : side > 396 ? 0.87 : 1.22;
+  return paintAt(x, y, w, h, paint, low ? min(d, cap) : d);
+}
+function paintAt(x, y, w, h, paint, d) {
   const image = paper(
     w,
     h,
@@ -128,7 +136,7 @@ export function flecks(c, x, y, w, h, seed, n) {
   }
 }
 const LIMIT = 207,
-  D = 2,
+  D = low ? 1 : 2,
   W = 102,
   H = 217;
 // A shoulder almost square at the hinge, rounding to a point at the end of the seam.
@@ -215,7 +223,9 @@ function carve() {
 function shell(name) {
   const table = colours(name),
     { hue, luma, shine } = (relief ??= carve());
-  return piece(
+  // putImageData writes physical pixels. Use the relief map's exact
+  // dimensions here, including its one-to-one compact version.
+  return paintAt(
     -3,
     -59,
     W,

@@ -2,17 +2,18 @@
 // The cabinet's centrepiece is cut in pearl with a joint down the centre.
 import { draw as mark } from './marks.js';
 import { sin, wash } from './paintbox.js';
-import { dark, gold } from './chitin.js';
+import { dark, gold, low } from './chitin.js';
 
 // One reusable sheet of mother of pearl. The edge stays in shadow under a travelling streak of light.
 let pearl, current;
-const N = 192;
+const N = 192,
+  DETAIL = low ? 1.5 : 2;
 function plate(app) {
   if (!pearl) {
     const tile = document.createElement('canvas');
-    tile.width = tile.height = N * 2;
+    tile.width = tile.height = N * DETAIL;
     pearl = tile.getContext('2d', { willReadFrequently: true });
-    pearl.setTransform(2, 0, 0, 2, N, N);
+    pearl.setTransform(DETAIL, 0, 0, DETAIL, tile.width / 2, tile.height / 2);
     pearl.lineCap = 'round';
   }
   const c = pearl;
