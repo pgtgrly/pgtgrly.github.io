@@ -541,6 +541,7 @@ Hold the signs still and whole in the screen, and shorten the travel between the
 - [x] **pinball-2** (clear, small, seen, words). About two thirds of the 14 screens of scrolling are camera travel; at three of seven even stops on a phone no word was in sight, and the talks were never in view. *At:* phone, between all parts. *File:* `assets/site/site.css:154`. *Fix:* Cut the 110svh between stops to about 40svh.
 - [x] **pinball-3** (clear, small, code, finding the way). An arrow key left or right starts the game and all signs, the menu and the exits vanish until Stop playing or Escape. *At:* desktop, whole page. *File:* `assets/site/controls.js:72`. *Fix:* Start nothing from the arrow keys.
 - [x] **pinball-4** (minor, small, seen, motion). On arrival the sign is cut off at the top and lies under Plain page and All worlds. *At:* phone, first screen. *File:* `assets/site/signs.js:119`. *Fix:* Show the first sign in its place from the first picture on. Verified all six stops on phone and desktop with two renderers. On this machine, speed not measured.
+- [ ] **pinball-5** (minor, small, seen, finding the way). The full studio name takes a separate line beneath Blog and Résumé in the first card. Another set of the same links appears over the Talks card. *At:* phone, still print. *File:* `index.html`. *Fix:* Use the short Studio label with the other two links.
 
 ### pointers (reads 3 of 5)
 
