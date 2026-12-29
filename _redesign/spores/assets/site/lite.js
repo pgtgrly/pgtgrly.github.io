@@ -5,10 +5,15 @@ export function light(w) {
   const look = w.look,
     U = look.U,
     sun = w.sun;
-  sun.shadow.mapSize.set(1024, 1024);
+  const edge = look.low ? 640 : 896;
+  sun.shadow.mapSize.set(edge, edge);
   look.r.shadowMap.autoUpdate = false;
   look.r.shadowMap.needsUpdate = true;
   look.samples = 0;
+  // Honour the shared cap on a software canvas. Resizing here changes
+  // samples too, before the first colour or depth texture is allocated.
+  look.pixels = Math.min(look.pixels ?? Infinity, look.low ? 550000 : 720000);
+  if (look.w) look.size(look.w, look.h, look.dpr);
   const glow = look.mat(
       'uniform sampler2D tC;uniform vec2 uPx;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++)c+=min(texture2D(tC,vUv+(vec2(i&1,i>>1)-.5)*uPx*8.).rgb,vec3(12.));c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.8,2.6,l),1.);}',
       U,
@@ -24,7 +29,7 @@ c=c*uLens.w+texture2D(tG,vUv).rgb*.16*uTone.y;vec2 q=vUv-.5;c*=mix(1.,smoothstep
   look.render = function (scene, cam) {
     const l = this.lens,
       r = this.r;
-    if (n++ % 3 === 0) r.shadowMap.needsUpdate = true;
+    if (w.still || n++ % 3 === 0) r.shadowMap.needsUpdate = true;
     r.info.reset();
     r.setRenderTarget(this.main);
     r.clear();

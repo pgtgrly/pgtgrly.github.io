@@ -143,29 +143,53 @@ function pin(name, em, corners, stop, near = 0.5) {
 const slim = (w) => w.narrow && innerWidth < 600; // a phone held upright: the word stands high and the ship sails under it
 const fades = [
   ['.bio', 0],
-  ['.talks .job', 1],
-  ['.end .job', 4],
+  ['.talks .manifest', 1],
+  ['.end .manifest', 4],
 ].map(([q, n]) => ({ el: $(q), n }));
+// Ink walks with the paper. Outside the shot it stays in the keyboard
+// path, clipped until focus calls the ship to the corresponding stop.
 const P4 = Array.from({ length: 4 }, () => V());
+const fold = (p, o) => {
+  if (p.o === o) return;
+  p.o = o;
+  p.el.style.opacity = o;
+  p.el.toggleAttribute('data-reef', !o);
+};
+const wipe = (p) => {
+  const s = p.el.style;
+  s.removeProperty('transform');
+  s.removeProperty('width');
+  s.removeProperty('height');
+  s.removeProperty('left');
+  s.removeProperty('top');
+  s.removeProperty('font-size');
+  p.w = 0;
+};
+function rig(w) {
+  if (w.band) return;
+  const W = w.W,
+    H = Math.min(w.H, innerHeight);
+  // The ship keeps the hull and sails it was built with, even on rotation.
+  // Unroll a log beside it when its paper has become too small to read.
+  w.side = W >= H && (H < 665 || W / H < 1.26 || tall);
+  w.fold = W < H && (!tall || H < 636 || W < 340 || W / H > 0.68);
+  w.level = w.side || w.fold || W <= 1060 || H < 790 || matchMedia('(pointer:coarse)').matches;
+  if (w.folded) w.folded.value = w.side || w.fold ? 1 : 0;
+  document.body.dataset.rig = w.side ? 'side' : w.fold ? 'roll' : 'full';
+  for (const p of Object.values(pins)) wipe(p);
+}
 function lay(w, u) {
-  for (const f of fades)
-    if (f.el) {
-      const o = smooth(0.4, 0.22, Math.abs(u - f.n));
-      if (o !== f.o) {
-        f.o = o;
-        f.el.style.opacity = o;
-        f.el.style.visibility = o ? 'visible' : 'hidden';
-      }
-    }
+  for (const f of fades) if (f.el) fold(f, smooth(0.4, 0.22, Math.abs(u - f.n)));
   for (const k in pins) {
     const p = pins[k],
       d = Math.abs(u - p.stop),
-      on = d < p.near;
-    if (!on) {
-      if (p.on) {
-        p.el.style.visibility = 'hidden';
-        p.on = 0;
-      }
+      lettering = k === 'sail' || k === 'chart';
+    if (w.side || w.fold) {
+      fold(p, lettering ? smooth(0.38, 0.17, d) : 1);
+      continue;
+    }
+    if (d >= p.near || (d > 0.08 && (k === 'sail' || k.startsWith('lamp')))) {
+      fold(p, 0);
       continue;
     }
     const c = p.corners();
@@ -178,22 +202,43 @@ function lay(w, u) {
     });
     // Only make the projected links live when their complete paper surface is in view.
     const outside = P4.some((v) => v.x < 1 || v.x > w.W - 1 || v.y < 1 || v.y > w.H - 1);
-    if (!ok || (outside && d > 0.005) || (d > 0.08 && (k === 'sail' || k.startsWith('lamp')))) {
-      p.el.style.visibility = 'hidden';
-      p.on = 0;
+    if (!ok || (outside && d > 0.005)) {
+      fold(p, 0);
       continue;
     }
+    fold(p, smooth(p.near, p.near * 0.55, d));
     const [a, b, e, f] = P4,
       tw = (Math.hypot(b.x - a.x, b.y - a.y) + Math.hypot(e.x - f.x, e.y - f.y)) / 2;
-    if (!p.w || p.for !== w.W || Math.abs(tw / p.w - 1) > (k === 'sail' ? 0.025 : 0.04)) {
-      p.for = w.W;
+    // Keep text as native, untransformed glyphs on compact glass. Fractional
+    // 3D scaling and the rocking lanterns otherwise blur on high-DPI phones.
+    if (w.level) {
+      // Let the text breathe before the lower batten. Projecting the
+      // precise cap heights crops the bottom of native-height buttons.
+      const width = Math.round(Math.min(w.W - 12, tw * (k === 'sail' ? 0.953 : 1))),
+        height = Math.round(((f.y + e.y - a.y - b.y) / 2) * (lettering ? 1.105 : 1)),
+        left = Math.round(clamp((a.x + b.x + e.x + f.x) / 4 - width / 2, 6, w.W - width - 6)),
+        top = Math.round((a.y + b.y + e.y + f.y) / 4 - height / 2);
+      if (p.w !== width || p.h !== height) {
+        p.w = width;
+        p.h = height;
+        p.el.style.width = width + 'px';
+        p.el.style.height = Math.max(46, height) + 'px';
+        p.el.style.fontSize = Math.max(lettering ? 14 : 0, Math.floor(width / p.em)) + 'px';
+      }
+      if (left !== p.x || top !== p.y || !p.el.style.left) {
+        p.x = left;
+        p.y = top;
+        p.el.style.left = left + 'px';
+        p.el.style.top = top + 'px';
+      }
+      continue;
+    }
+    if (!p.w || Math.abs(tw / p.w - 1) > (k === 'sail' ? 0.025 : 0.04)) {
       p.w = tw;
-      const wc = c[0].distanceTo(c[1]),
-        hc = c[1].distanceTo(c[2]);
-      p.h = (tw * hc) / wc;
+      p.h = (tw * c[1].distanceTo(c[2])) / c[0].distanceTo(c[1]);
       p.el.style.width = p.w + 'px';
       p.el.style.height = p.h + 'px';
-      p.el.style.fontSize = Math.max(k === 'sail' || k === 'chart' ? 14 : 0, p.w / p.em) + 'px';
+      p.el.style.fontSize = Math.max(lettering ? 14 : 0, p.w / p.em) + 'px';
     }
     const W = p.w,
       H = p.h,
@@ -225,9 +270,6 @@ function lay(w, u) {
         1,
       ];
     p.el.style.transform = `matrix3d(${m.map((v) => +v.toPrecision(7)).join()})`;
-    p.el.style.opacity = smooth(p.near, p.near * 0.55, d);
-    p.el.style.visibility = 'visible';
-    p.on = 1;
   }
 }
 
@@ -235,15 +277,31 @@ const sound = new Sound(tune);
 const plan = {
   at: (u) => dwell(Math.min(4, u), 0.3),
   sway: 0,
-  offset(w, u, tall, shift, lift) {
-    // The sail and the writing desk carry their own words. Neither needs room for a separate label.
-    return [0, -(lift - 0.056) * smooth(1.45, 1.95, u) * smooth(3.52, 3.05, u)];
+  offset(w, u, _portrait, shift, lift) {
+    if (w.side) {
+      const deck = smooth(1.5, 1.91, u) * smooth(2.48, 2.09, u);
+      return [mix(0.196, tall ? 0.222 : 0.144, deck), mix(0.035, tall ? -0.055 : 0.025, deck)];
+    }
+    if (w.fold) {
+      const deck = smooth(1.52, 1.93, u) * smooth(2.46, 2.1, u);
+      return [tall ? 0 : -0.08 * deck, mix(0, (tall ? 0.052 : 0.296) - lift, deck)];
+    }
+    // The loft is 6 metres above the centre of the sail and a little
+    // closer to the lens. Keep a clear strip of sky over the signal too.
+    const loose = tall && !w.band ? smooth(0.43, 0.12, Math.abs(u - 2)) : 0;
+    const paper = Math.min((0.84 * w.W) / w.H, 0.51);
+    const free = mix(0.056, Math.min(0.056, 0.5 - paper * 1.11), loose);
+    return [0, -(lift - free) * smooth(1.45, 1.95, u) * smooth(3.52, 3.05, u)];
   },
   fov(w, base, u) {
+    if (w.side) {
+      const factor = smooth(0.51, 0.04, Math.abs(u - 2));
+      return mix(base, tall ? 49 : 38, factor);
+    }
     if (!tall || w.band) return base;
     const onSail = smooth(0.38, 0.05, Math.abs(u - 2)),
       onChart = smooth(0.38, 0.05, Math.abs(u - 3));
-    const width = Math.min(0.84 * w.W, 0.51 * w.H);
+    const width = w.fold ? Math.min(0.83 * w.W, 0.393 * w.H) : Math.min(0.84 * w.W, 0.51 * w.H);
     const fit = (metres, distance) => (360 / Math.PI) * Math.atan((metres * w.H) / (2 * width * distance));
     return mix(mix(base, fit(5.9, 15.5), onSail), fit(1.488, 6.3), onChart);
   },
@@ -367,11 +425,13 @@ const plan = {
   title: (w) =>
     w.band
       ? { w: w.word ? 58 : 34, h: w.word && slim(w) ? 46 : 20 }
-      : { w: tall ? 74 : 72, h: tall ? 46 : 34 },
+      : w.side
+        ? { w: 130, h: 58 }
+        : { w: tall ? 74 : 72, h: tall ? 46 : 34 },
   band: { u: 0, pos: [0, 6.2, 84], look: [0, 8.2, 0], fov: 16 },
   above: (x, z, u) => ((u > 2.6 && u < 3.4) || !SEA ? -99 : SEA.at(x, z) + 3.2),
   *build(w) {
-    const few = (w.soft && !w.still && !pinned) || /[?&]lite/.test(location.search),
+    const few = w.look.low || (w.soft && !pinned) || /[?&]lite/.test(location.search),
       sky = (w.sky = new Sky(w, { tall, few })),
       sunAt = (i) => {
         const [a, e] = this.light[i][1].sun;
@@ -381,7 +441,13 @@ const plan = {
           Math.cos(a * RAD) * Math.cos(e * RAD),
         );
       };
-    if (few) lighter(w);
+    w.few = few;
+    if (few) {
+      lighter(w);
+      // The boat already starts afloat. Let it sit in the swell without
+      // winding through a second of wave simulations on a quiet phone.
+      this.settle = 6;
+    }
     yield;
     yield* sky.make(0, sunAt(0));
     yield;
@@ -389,7 +455,6 @@ const plan = {
       ship = (w.ship = new Ship(w));
     ship.hull.material.envMapIntensity = 2.5;
     w.pre.push(() => sea.prepare());
-    w.few = few;
     yield;
     if (w.band) {
       if (w.word) {
@@ -544,20 +609,41 @@ const plan = {
     w.ends = end.group;
     w.poles = LAY.flags.map(([x, y], i) => [x, y, i > 1 ? 2 : 0]);
     w.uStiff = { value: 0 };
+    w.folded = { value: 0 };
     end.group.position.x = GAP * 4;
     LAY.flags.forEach(([x, y], i) => {
       const c = cloth(w, {
         key: 'end' + i,
-        uniforms: { uW: w.uStiff, uC: { value: lin(['#06573a', '#f2a024', '#e4576f', '#3a37a6'][i]) } },
+        uniforms: {
+          uFolded: w.folded,
+          uW: w.uStiff,
+          uC: { value: lin(['#06573a', '#f2a024', '#e4576f', '#3a37a6'][i]) },
+        },
         head: 'uniform float uW;',
         thru: 0.26,
         tint: [1, 0.95, 0.85],
         vert: `vec3 cloth(vec2 q){float a=q.x*4.6-uW*3.2+${i.toFixed(1)}*1.3;return vec3(q.x*${fw.toFixed(2)},(q.y-.5)*${fh.toFixed(2)}+.12*sin(a+1.)*q.x,.42*q.x*sin(a+q.y*.7));}`,
-        frag: 'diffuseColor.rgb=uC*(.92+.12*vn(vQ*vec2(220.,120.)));{float b=min(vQ.y,1.-vQ.y);diffuseColor.rgb*=mix(1.,.80,step(b,.045));}',
+        // With the links on the left the four flags fly a checked hoist,
+        // dawn disc, pale saltire and a twin swallowtail signal instead.
+        frag: `diffuseColor.rgb=uC*(.92+.12*vn(vQ*vec2(220.,120.)));
+        {vec2 q=abs(vQ-.5);float b=min(vQ.y,1.-vQ.y);
+          diffuseColor.rgb*=mix(1.,.8,step(b,.045));
+          float cloth=${
+            [
+              'mod(floor(vQ.x*6.)+floor(vQ.y*4.),2.)',
+              '1.-smoothstep(.260,.272,length(q*vec2(1.7,1.)))',
+              '1.-smoothstep(.072,.08,abs(q.x-q.y))',
+              '1.-smoothstep(.11,.12,abs(vQ.x-.17-q.y))',
+            ][i]
+          };
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.99,.84,.49),cloth*uFolded*.94);}`,
       });
       c.m.onBeforeCompile = ((f) => (q) => {
         f(q);
-        q.fragmentShader = q.fragmentShader.replace('varying vec2 vQ;', 'varying vec2 vQ;uniform vec3 uC;');
+        q.fragmentShader = q.fragmentShader.replace(
+          'varying vec2 vQ;',
+          'varying vec2 vQ;uniform vec3 uC;uniform float uFolded;',
+        );
       })(c.m.onBeforeCompile);
       const o = new T.Mesh(
         sheet(30, 8, (a, b) => [a, b, 0]),
@@ -590,17 +676,24 @@ const plan = {
     w.shot.scale.setScalar(0.82);
     w.shot.visible = false;
     w.scene.add(w.shot);
+    // Only project ink once the cloth and the camera are both in place.
+    // The intermediate cloth steps during reduced motion never touch DOM.
+    w.onSize = () => rig(w);
+    rig(w);
+    w.pre.push(() => lay(w, w.u));
     controls(w);
     yield 'open';
     for (let i = 1; i < 5; i++) for (const _ of sky.make(i, sunAt(i))) yield pinned || w.still ? null : 'sky';
     yield 9;
   },
-  opened() {
-    requestAnimationFrame(() => dispatchEvent(new Event('resize')));
-  }, // the stops are taller once the scene is lit: measure them again
   camera(w, P, A, u) {
     const s = w.ship;
     if (!s) return;
+    // Derive the mast's longitude before aiming. A one-frame delay can
+    // put the ship hundreds of metres away from its captions on a cut.
+    const i = clamp(F(u), 0, 3),
+      k = smooth(0.12, 0.88, u - i);
+    s.home = GAP * (i + k) + (u < 1 ? -27 * (1 - k) : 0);
     if (w.band) {
       P.y = Math.max(P.y, 6);
       return;
@@ -608,8 +701,7 @@ const plan = {
     P.x += s.home;
     A.x += s.home;
     if (tall && u < 0.6) P.y = mix(40, P.y, smooth(0.25, 0.6, u));
-    const i = clamp(F(u), 0, 3),
-      up = s.lift * 0.5 + (w.rode || 0) * mix(LAY.ride[i], LAY.ride[i + 1], smooth(0.12, 0.88, u - i));
+    const up = s.lift * 0.5 + (w.rode || 0) * mix(LAY.ride[i], LAY.ride[i + 1], k);
     P.y += up;
     A.y += up;
   },
@@ -637,7 +729,6 @@ const plan = {
     const i = clamp(F(u), 0, 3),
       k = smooth(0.12, 0.88, u - i),
       at = (l) => mix(l[i], l[i + 1], k);
-    s.home = GAP * (i + k) + (u < 1 ? -27 * (1 - k) : 0);
     const rest = 1 - Math.min(1, Math.abs(u - Math.round(u)) * 5);
     s.x = s.home + at(LAY.ox);
     s.z = at(LAY.oz) + (1 - rest) * 5 * Math.sin(u * TAU);
@@ -774,7 +865,7 @@ const plan = {
       if (!w.moth) {
         w.moth = 1;
         w.grow.lure.set(s.x - 5.2, 5.0, s.z - 2.2);
-        const n = w.phone ? 60 : 130;
+        const n = w.few ? 42 : w.phone ? 60 : 130;
         for (let j = 0; j < n; j++)
           w.grow.mothList.push({
             p: V(s.x - 7 + (w.rand() - 0.5) * 9, 5 + w.rand() * 4, s.z - 3 - w.rand() * 6),
@@ -794,7 +885,6 @@ const plan = {
     } else {
       w.grow.back = null;
     }
-    lay(w, u);
     const at_ = String(Math.round(u));
     if (w.at_ !== at_) {
       document.documentElement.dataset.at = w.at_ = at_;
@@ -858,15 +948,19 @@ function rain(w) {
   const c = w.cam.position,
     dir = w.cam.getWorldDirection(V()).setY(0).normalize(),
     sd = V(-dir.z, 0, dir.x),
-    n = w.phone ? 22 : 40,
+    n = w.few ? 14 : w.phone ? 22 : 40,
     u = w.u;
   for (let i = 0; i < n; i++) {
     const d = u < 0.5 ? (tall ? 200 + w.rand() * 160 : 84 + w.rand() * 60) : 16 + w.rand() * 50,
       k = (w.rand() - 0.5) * (tall ? 0.5 : 1.05) * d;
-    w.grow.drop(c.x + dir.x * d + sd.x * k, c.z + dir.z * d + sd.z * k, 30, i * 0.075);
+    const x = c.x + dir.x * d + sd.x * k,
+      z = c.z + dir.z * d + sd.z * k;
+    w.grow.drop(x, z, w.still ? w.sea.at(x, z) + 1.2 : 30, w.still ? i * 0.004 : i * 0.075);
     w.grow.drops.at(-1).big = u < 0.5 ? (tall ? 1.5 : 0.8) : clamp(d / 45, 0.7, 1.4);
   }
-  w.grow.drop(w.ship.x + 2, w.ship.z + 3, 30, 0.4);
+  const x = w.ship.x + 2,
+    z = w.ship.z + 3;
+  w.grow.drop(x, z, w.still ? w.sea.at(x, z) + 1 : 30, w.still ? 0 : 0.4);
   sound.play('rain');
   sound.play('vine', { gain: 0.6, wait: 1.1 });
 }
@@ -1024,7 +1118,37 @@ function controls(w) {
     if (button) button.textContent = signal ? 'Catch a gust' : 'Light the fuse';
     if (!starting && w.still) w.run(0);
   };
-  apps.onFrame(hoist);
+  const { signal } = w,
+    stopEls = [...document.querySelectorAll('.stop')];
+  const release = apps.onFrame(hoist);
+  signal?.addEventListener(
+    'abort',
+    () => {
+      release();
+      clearTimeout($('.air')?.back);
+      delete document.body.dataset.rig;
+      delete document.documentElement.dataset.at;
+      document.documentElement.classList.remove('set');
+      for (const p of [...fades, ...Object.values(pins)])
+        if (p.el) {
+          wipe(p);
+          p.el.style.removeProperty('opacity');
+          p.el.removeAttribute('data-reef');
+        }
+    },
+    { once: true },
+  );
+  document.addEventListener(
+    'focusin',
+    (e) => {
+      if (!e.target.matches(':focus-visible')) return;
+      const stop = e.target.closest('.stop'),
+        i = stopEls.indexOf(stop);
+      if (i < 0 || !document.documentElement.classList.contains('lit')) return;
+      if (Math.abs(w.u - i) > 0.025 || e.target.closest('[data-reef]')) w.jump(i);
+    },
+    { signal },
+  );
   if (!apps.app || apps.app !== speller) hoist({ app: apps.app }, true);
 
   w.fire = () => {
@@ -1047,7 +1171,7 @@ function controls(w) {
     w.sea.u.uRing.value.set(0, 0, 0, 0);
     if (still)
       requestAnimationFrame(() => {
-        if (!ship.signal.sail.visible) {
+        if (!signal?.aborted && !ship.signal.sail.visible) {
           // Skip the waiting at the fuse and the long fall in a still view.
           c.t = 1.09;
           w.run(1);
@@ -1059,22 +1183,30 @@ function controls(w) {
         }
       });
   };
-  $('.rain')?.addEventListener('click', () => {
-    rain(w);
-    if (w.still) w.run(60);
-  });
-  $('.fire')?.addEventListener('click', () => w.fire());
-  $('.breathe')?.addEventListener('click', () => {
-    w.breath = 16;
-    const p = $('.air'),
-      t = p?.firstChild;
-    if (t) {
-      t.textContent = 'The air is back for a moment. ';
-      clearTimeout(p.back);
-      p.back = setTimeout(() => (t.textContent = 'The air has stopped, so the sea has set. '), 16500);
-    }
-    if (w.still) w.run(30);
-  });
+  $('.rain')?.addEventListener(
+    'click',
+    () => {
+      rain(w);
+      if (w.still) w.run(13);
+    },
+    { signal },
+  );
+  $('.fire')?.addEventListener('click', () => w.fire(), { signal });
+  $('.breathe')?.addEventListener(
+    'click',
+    () => {
+      w.breath = 16;
+      const p = $('.air'),
+        t = p?.firstChild;
+      if (t) {
+        t.textContent = 'The air is back for a moment. ';
+        clearTimeout(p.back);
+        p.back = setTimeout(() => (t.textContent = 'The air has stopped, so the sea has set. '), 16500);
+      }
+      if (w.still) w.run(7);
+    },
+    { signal },
+  );
   w.rain = () => rain(w);
 }
 start(plan);
