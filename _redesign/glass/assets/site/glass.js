@@ -28,7 +28,7 @@ import { jump, pass } from './sky/hours.js';
 import { Daylight } from './sky/daylight.js';
 import { blow, weather } from './sky/weather.js';
 import { Birds } from './sky/birds.js';
-import { measure, place } from './view/camera.js';
+import { measure, place, view } from './view/camera.js';
 import { follow, lay } from './view/slabs.js';
 import { hands, read, go } from './hands.js';
 import { keys } from './keys.js';
@@ -173,7 +173,14 @@ export async function begin() {
   keys();
   bench();
   addEventListener('resize', () => {
+    if (!innerWidth || !innerHeight || !root.classList.contains('lit')) return;
+    // The lettering lives on the glass. Turning the phone can shrink the
+    // entire scroll range. Revisit the same pane after laying it out.
+    const turned = !posed && view.w !== innerWidth;
+    const control = turned && w.near === 'studio' ? apps.visibleArrow : null;
     size();
+    if (turned) go(w.near, true);
+    if (control) showApp(control);
     w.draw();
   });
   canvas.addEventListener('webglcontextlost', () => root.classList.remove('js', 'lit'));
@@ -185,12 +192,14 @@ export async function begin() {
   weather('clear', true);
   forCameras();
   if (posed) return;
-  restore((_, slab, control) => {
-    go(slab.dataset.k, true);
-    // A short glass panel has a scroll of its own. The app row rests at
-    // the foot of it and the words can be read by scrolling back up.
+  // A short panel has a scroll of its own. The arrows rest at its foot.
+  function showApp(control) {
     const text = control?.closest('.text');
     if (text) text.scrollTop = text.scrollHeight;
+  }
+  restore((_, slab, control) => {
+    go(slab.dataset.k, true);
+    showApp(control);
   });
   read();
   w.run(still ? 6 : 1);

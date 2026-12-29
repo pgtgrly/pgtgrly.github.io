@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts it all together: a card on a rack, ten windows in it, and a way through each of them.
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { apps } from './apps.js';
 import { compileScene } from './linking.js';
 import { whileVisible } from './visible.js';
@@ -273,7 +274,9 @@ export async function begin(flat) {
   world.root.classList.add('js');
   world.size();
   world.page.measure();
-  restore((i, _, control) => world.page.read(i, control));
+  const reveal = (i, _, control) => world.page.read(i, control);
+  restore(reveal);
+  const turns = pageTurns('[data-stop]', { reveal });
   let later = 0;
   addEventListener('resize', () => {
     clearTimeout(later);
@@ -281,6 +284,7 @@ export async function begin(flat) {
       if (!innerWidth || !innerHeight) return;
       world.size();
       world.page.measure();
+      turns.fit();
       if (!asked.has('u')) wake();
     }, 90);
   });
@@ -299,6 +303,8 @@ export async function begin(flat) {
   let lost = false;
   $('#view').addEventListener('webglcontextlost', () => {
     lost = true;
+    turns.dispose();
+    clearTimeout(later);
     flat();
   });
   let painted = false,
