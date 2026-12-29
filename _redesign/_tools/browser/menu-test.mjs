@@ -75,6 +75,10 @@ try {
     await check(true, 'The visible links are inert.');
     await p.evaluate(() => document.querySelector('aside').classList.add('on'));
     await check(true, 'The next stop put a button across the top.');
+    // The same reader may turn the page with the keyboard, leaving focus
+    // on a link. New text still needs a clear place, even before blur.
+    const resume = row.getByRole('link', { name: 'Résumé' });
+    await resume.focus();
     // Put a canvas text boundary under the row. No scroll event.
     await row.evaluate((el) => {
       const r = el.getBoundingClientRect();
@@ -92,13 +96,30 @@ try {
         'px';
       document.body.append(art);
     });
-    await check(true, 'Make room for words painted by a scene.');
+    await check(true, 'Make room for words painted by a scene while a link is focused.');
+    assert.ok(await resume.evaluate((el) => el === document.activeElement));
+    await p.evaluate(() => {
+      document.querySelector('canvas').remove();
+      document.querySelector('aside').classList.remove('on');
+      document.querySelector('header').inert = false;
+    });
+    await check(false, 'The original menu takes the focus back.');
+    assert.equal(await p.evaluate(() => document.activeElement.closest('header')?.localName), 'header');
+    assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Résumé');
+    assert.equal(await p.evaluate(() => scrollY), 0);
+    await p.evaluate(() => {
+      document.querySelector('header').inert = true;
+    });
+    await check(true, 'Only the supplemental menu can be used again.');
     await row.evaluate((el) => {
       el.hidden = true;
     });
     assert.ok((await p.evaluate(menu)).includes('site links are scattered'));
     console.log(
-      width + ' × ' + height + ' opening, scene change, wrap, return, inert links and painted title passed',
+      width +
+        ' × ' +
+        height +
+        ' opening, scene change, wrap, return, inert links, painted title and focus passed',
     );
   }
   assert.deepEqual(errors, []);

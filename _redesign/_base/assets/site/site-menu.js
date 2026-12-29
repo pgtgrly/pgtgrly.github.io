@@ -223,13 +223,18 @@ export function keepMenu(template) {
     pressed = false;
   function show() {
     frame = 0;
-    if (document.hidden || pressed || menu.matches(':focus-within')) return;
+    if (document.hidden || pressed) return;
     const w = document.documentElement.clientWidth,
       h = innerHeight;
-    if (
-      document.documentElement.hasAttribute('data-starting') ||
-      groups.some((group) => available(group, w, h, menu))
-    ) {
+    const starting = document.documentElement.hasAttribute('data-starting');
+    const opening = !starting && groups.find((group) => available(group, w, h, menu));
+    if (starting || opening) {
+      // Keyboard focus survives a page turn. Hand it back to the same
+      // destination when the original row returns, without a scroll jump.
+      const focus = document.activeElement;
+      if (opening && menu.contains(focus)) {
+        opening[urls.indexOf(focus.href)]?.focus({ preventScroll: true });
+      }
       if (!menu.hidden) menu.hidden = true;
       where = null;
       return;
@@ -267,6 +272,7 @@ export function keepMenu(template) {
   };
   addEventListener('pointerup', release);
   addEventListener('pointercancel', release);
+  addEventListener('blur', release);
   menu.addEventListener('focusout', queue);
   addEventListener('resize', () => {
     where = null;

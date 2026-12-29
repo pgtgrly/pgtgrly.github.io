@@ -1806,6 +1806,7 @@ The plate gives the name a clean blue centre. The tea, the lidded jar and the bl
 Nothing here is a fault. Do not start any of it without PG's answer.
 
 - [ ] **C1. One small menu that stays.** Approved. The shared line in `_base/` takes over when a world's own Blog, Résumé and Studio links go out of view. Check all 36 linked items at 390 × 844 and 1440 × 900.
+  - [x] A focused link used to hold the menu still over the next painted title. Keep the focus as the row moves out of the way, then return it to the matching link in the opening. Exercised in `node _redesign/_tools/browser/menu-test.mjs` at both sizes.
 - **C2. Which worlds to rest.** `worlds rest <name>` takes one out of the draw and keeps its address. Candidates: the 14 that read worst today (air, casino, cola, everygame, ferro, flaps, insideout, kaleido, kinegram, piano, pointers, rainpane, redline, scope), and four whose idea is hard to enjoy at first sight (blink, greetings, torch, trip).
 - **C3. The games.** Which of the 22 get a page of their own, and where it is linked from. The strongest: daemons, everygame, overworld, pinball, platformer, scope, tether, truck.
 - **C4. Which app comes first.** Word Game Pop is first in every world and can't be had yet. `studio: featured:` in `content/site.yml` changes it in all worlds.
