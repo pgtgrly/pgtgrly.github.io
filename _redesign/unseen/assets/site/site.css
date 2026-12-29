@@ -361,9 +361,10 @@
     gap: 1.6rem;
     align-content: center;
   }
+  /* Leave the top edge clear. The lower one belongs to the fuse and the spiral. */
   .deep .studio {
-    row-gap: 1rem;
-    padding-top: 1.25rem;
+    row-gap: 0.75rem;
+    padding-top: 3.75rem;
   }
   .deep .studio h3 {
     margin-top: 0.45em;

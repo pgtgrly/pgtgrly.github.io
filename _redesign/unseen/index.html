@@ -31,9 +31,9 @@ layout: null
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
-      <div class="tiles" aria-hidden="true"></div>{% endif %}
+      <div class="tiles" data-menu-clear="letter tiles" aria-hidden="true"></div>{% endif %}
     </div>
-    <div class="side"><div class="spot" aria-hidden="true"></div><p class="moves odd"><button type="button" data-light>Light the fuse</button> <button type="button" data-prove="bomb" aria-pressed="false">Measure it</button></p><p class="moves say" role="status" data-say></p></div>
+    <div class="side"><div class="spot" data-menu-clear="spiral" aria-hidden="true"></div><p class="moves odd"><button type="button" data-light>Light the fuse</button> <button type="button" data-prove="bomb" aria-pressed="false">Measure it</button></p><p class="moves say" role="status" data-say></p></div>
   </section>
   <section class="stop work" id="work" aria-labelledby="h-w">
     <canvas aria-hidden="true"></canvas>
