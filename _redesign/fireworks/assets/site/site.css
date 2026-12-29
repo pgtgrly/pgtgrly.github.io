@@ -382,6 +382,21 @@ html:not(.js) main {
   padding: 0 1.3rem;
   font-size: 1.12rem;
 }
+html:not(.js) #name .lede {
+  text-wrap: balance;
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 38rem) {
+  html:not(.js) .poster {
+    width: min(100% - 2.6rem, 65svh);
+    margin-top: 3.75rem;
+  }
+  html:not(.js) main {
+    margin-top: 0.6rem;
+  }
+  html:not(.js) #name .lede {
+    font-size: 1.06rem;
+  }
+}
 html:not(.js) .cue + .cue {
   margin-top: 3rem;
 }
