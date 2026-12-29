@@ -9,6 +9,9 @@ import { proj } from './draw.js';
 export const lines = $('.seen'),
   boxes = new Float32Array(8),
   texts = $('.stop > .words, .mast-in > *');
+const fine = matchMedia(
+  '(hover: hover) and (pointer: fine) and (min-width: 48rem) and (forced-colors: none)',
+);
 export function words() {
   boxes.fill(0);
   let bi = 0;
@@ -30,14 +33,22 @@ export function words() {
       );
   }
   if (!lines.length) return;
-  const p = proj(lamp.aim),
+  const power = lamp.k * (1 - Math.min(1, state.inky)),
+    p = proj(lamp.aim),
     x = p[0] * vw,
     y = (1 - p[1]) * vh;
   for (const e of lines) {
     const r = e.getBoundingClientRect();
     if (r.bottom < -50 || r.top > vh + 50) continue;
+    if (!fine.matches) {
+      const lit =
+        power > 0.3 && x >= r.left - 42 && x <= r.right + 42 && y >= r.top - 42 && y <= r.bottom + 42;
+      e.toggleAttribute('data-lamplit', lit);
+      continue;
+    }
+    e.removeAttribute('data-lamplit');
     e.style.setProperty('--lx', (x - r.left).toFixed(0) + 'px');
     e.style.setProperty('--ly', (y - r.top).toFixed(0) + 'px');
   }
-  root.style.setProperty('--lamp', (lamp.k * (1 - Math.min(1, state.inky))).toFixed(2));
+  if (fine.matches) root.style.setProperty('--lamp', power.toFixed(2));
 }
