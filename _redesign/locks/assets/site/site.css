@@ -447,6 +447,21 @@ ol.entries li a::before {
     padding-block: 0.46em;
   }
 }
+/* Keep the two little doors, their handles and the invitation in the
+   same view as the link back to the lock on a small upright phone. */
+@media screen and (max-width: 23rem) and (max-height: 41rem) and (orientation: portrait) {
+  :is(.lit, .developing) .front footer.room {
+    padding-bottom: 1.2rem;
+  }
+  footer.room [data-view] {
+    height: min(85vw, 34.9svh);
+  }
+  :is(.lit, .developing) footer .keys {
+    padding-block: 0.28rem;
+    column-gap: 0.62rem;
+    font-size: 1rem;
+  }
+}
 @media screen and (max-width: 47.5rem) and (min-height: 45rem) and (orientation: portrait) {
   :is(.lit, .developing) [data-stop='studio'] [data-view] {
     height: min(85vw, 35.8svh);
