@@ -1087,7 +1087,16 @@ html:not(.lit, .developing) .entrance {
     inset 0.176rem 0 var(--brass),
     -0.193rem 0 var(--navy);
 }
+.gate .directory {
+  display: flex;
+  gap: 0 0.54rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+}
 .gate h2 {
+  width: auto;
   color: var(--chalk);
 }
 .gate .number {
@@ -1344,6 +1353,10 @@ html:not(.lit, .developing) .entrance {
     padding-inline: 0.37rem;
   }
   .exit .connections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    text-wrap: balance;
     max-width: 19.13rem;
     column-gap: 1.18rem;
   }
@@ -1585,5 +1598,23 @@ html:not(.lit, .developing) .entrance {
   }
   :where(.lit, .developing) .front main .stop [data-view] {
     min-height: min(68vw, 58svh);
+  }
+}
+/* A short place name stays together, a long one can still wrap. */
+.front li bdi {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+@media (max-width: max(554px, 34.625rem)) {
+  .gate .board {
+    padding-block: 0.97rem 1.18rem;
+  }
+  .gate .line {
+    gap: 0.39rem;
+    margin-top: 0.22rem;
+  }
+  .gate .line a {
+    padding-block: 0.38em;
   }
 }
