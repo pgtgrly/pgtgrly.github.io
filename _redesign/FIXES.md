@@ -1751,7 +1751,7 @@ The reflected name fades before the bio. Both whales leave the talk links in dar
 
 Both dolphins clear the lettering. The horn and the studio shield stay above their cards on the phone and beside them on desktop. The ink pours towards the drawing and the last ship is well framed in its arch.
 
-- [ ] **mosaic-1** (clear, small, seen, finding the way). The fifth date reaches the bottom of the phone, leaving the index below the fold. Underlines run through dates and venues, and Spin the shield looks just like Visit the studio. Résumé is alone on a second line. *File:* `assets/site/site.css`. *Fix:* Give the writing tablet more room, underline titles, distinguish actions from links and balance the final rows.
+- [x] **mosaic-1** (clear, small, seen, finding the way). The fifth date reaches the bottom of the phone, leaving the index below the fold. Underlines run through dates and venues, and Spin the shield looks just like Visit the studio. Résumé is alone on a second line. *File:* `assets/site/site.css`. *Fix:* Give the writing tablet more room, underline titles, distinguish actions from links and balance the final rows. *Checked:* The studio link is underlined and the action has its own filled tile. All five dates and All posts fit on the phone tablet. The closing links group Blog with Résumé.
 
 ### cinema (reads 4 of 5)
 
