@@ -177,10 +177,19 @@ export function moveBomb(dt) {
         fizz.free(x + rnd(-0.2, 0.2), state.lev - rnd(0.1, 0.7), rnd(-0.1, 0.4), rnd(0.003, 0.014), 0, 0.8);
   }
 }
+// Let the cord lean away from the studio text on the phone. The
+// burning point follows the same two ends that the glass is using.
+export function cord() {
+  const b = bomb;
+  return [
+    b.x + b.a * b.size * 0.5,
+    b.y + b.size * 0.9,
+    hangX() + (state.close ? 0.086 : 0),
+    cam.y + cam.w * state.asp + 0.3,
+  ];
+}
 export const spark = () => {
-  const b = bomb,
-    y0 = cam.y + cam.w * state.asp * 1.05,
-    k = clamp(b.burn),
-    x = hangX() * 1 + Math.sin(state.time * 1.1) * 0.035;
-  return [mix(hangX(), x, k), mix(y0, b.y + b.size * 0.92, k)];
+  const [x, y, topX, topY] = cord(),
+    k = clamp(bomb.burn);
+  return [mix(topX, x, k), mix(topY, y, k)];
 };

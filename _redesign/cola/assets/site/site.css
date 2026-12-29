@@ -249,9 +249,6 @@
 .front .nav a:hover {
   text-decoration: underline;
 }
-.front .nav .wide {
-  margin-left: auto;
-}
 .front .nav,
 .bar {
   transition: color 0.3s;
@@ -279,13 +276,6 @@
 .keys button {
   pointer-events: auto;
 }
-.instudio .nav .wide {
-  opacity: 0;
-  pointer-events: none;
-}
-.nav .wide {
-  transition: opacity 0.3s;
-}
 .js:not(.lit) .first .in {
   justify-content: center;
 }
@@ -305,9 +295,6 @@
   }
   .front .nav a {
     font-size: 1rem;
-  }
-  .front .nav .wide {
-    font-size: 0.95rem;
   }
   .first .in {
     padding-bottom: 5.6rem;
@@ -618,16 +605,14 @@ html:not(.js) .inner .mast::before {
 .front .nav {
   padding-block: 0.33rem;
   color: #fff7e5;
-  background: linear-gradient(#240c02e8, #240c02b8 75%, transparent);
+  background: linear-gradient(#240c02, #240c02f5 78%, transparent);
 }
 .front .nav a {
+  min-width: 44px;
   min-height: 44px;
   align-content: center;
   white-space: nowrap;
   text-shadow: 0 1px 3px #240c02;
-}
-.front .nav .wide {
-  font-size: 0.92rem;
 }
 .front .keys button,
 .front .go :is(a, button),
@@ -645,8 +630,15 @@ html:not(.js) .inner .mast::before {
     padding-block: 0.2rem;
     gap: 1rem;
   }
-  .front .nav .wide {
-    font-size: 0.86rem;
+}
+/* Keep the widest combination, Shake it through Sound off, inside the
+   rim of the shortest glass. The buttons still have 44px of height. */
+@media (max-width: 23.75rem) {
+  .front .keys {
+    gap: 0.28rem;
+  }
+  .front .keys button {
+    padding-inline: clamp(0.34rem, 10vw - 1.55rem, 0.84rem);
   }
 }
 /* The last headlines drift across the waterline. The frost is strongest
@@ -748,6 +740,36 @@ html:not(.js) .inner .mast::before {
     margin-top: 0;
   }
 }
+/* In the smallest glass leave Botch and Fetch standing on the ice,
+   clear of the link and fuse. Write the result below the waterline. */
+@media (max-height: 41rem) and (max-aspect-ratio: 6/5) {
+  .js .maker {
+    top: 3.2rem;
+    font-size: 0.875rem;
+    line-height: 1.14;
+  }
+  .js .maker h2 {
+    font-size: min(5vw, 1.25rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.15rem;
+  }
+  .js .maker p {
+    padding-right: 8vw;
+  }
+  .js .maker .after {
+    position: absolute;
+    top: calc(59.7svh - 4.8rem);
+    left: 0;
+    margin: 0;
+    max-width: 100%;
+    padding: 0.2rem 0.42rem;
+    background: #2a0f06;
+    color: #fff4e4;
+    border-radius: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.1;
+  }
+}
 /* With the phone on its side, keep words on the left bank. The foam
    stays behind the ice, and a longer description can scroll past it. */
 @media (max-height: 33.7rem) and (min-aspect-ratio: 6/5) {
@@ -825,16 +847,13 @@ html:not(.js) .inner .mast::before {
     gap: 0.65vw;
   }
   .instudio .keys button {
-    font-size: clamp(13px, 1.65vw, 16px);
+    font-size: clamp(14px, 1.65vw, 16px);
     padding: 0.6em 1.12vw;
   }
 }
 
 .js .in.off :is(.apps-nav, .apps-nav button) {
   pointer-events: none;
-}
-.instudio .nav .wide:focus-visible {
-  opacity: 1;
 }
 @media (forced-colors: active) {
   html:not(.js) .front h1 {
@@ -848,7 +867,7 @@ html:not(.js) .inner .mast::before {
   .js .studio .in {
     position: relative;
     width: max(46.2vw, 18rem);
-    min-height: 135svh;
+    min-height: min(135svh, max(126svh, calc(175svh - 10rem)));
   }
   .js .studio .game {
     padding-bottom: 1.1rem;

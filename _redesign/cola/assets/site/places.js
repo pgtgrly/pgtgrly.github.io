@@ -107,15 +107,16 @@ function plan(k) {
             [0.8, 1.0, -0.2, 0.3, 0.3, 0.9, 0.23],
           ],
     };
-  const h = m ? mix(0.158, 0.108, state.longer) : mix(0.15, 0.135, state.longer),
+  const short = m ? clamp((656 - state.H) / 88) : 0,
+    h = m ? mix(0.158, 0.108, state.longer) : mix(0.15, 0.135, state.longer),
     step = h * 2.13,
     x0 = m ? mix(-0.37, -0.452, state.longer) : mix(0.035, -0.445, state.longer),
     y = L2 + h * 0.3,
     e = (state.longer - 1) * ((m ? 0.6 : 0.86) * state.asp + 0.26);
   if (k === 2)
     return {
-      y: m ? 1.4 : 1.395,
-      w: m ? 0.6 : 0.86,
+      y: m ? 1.4 + 0.035 * short : 1.395,
+      w: m ? 0.6 + 0.022 * short : 0.86,
       lev: L2,
       sun: [0.1, 0.16, 1.75],
       flag: [-0.4, 1.0, 0.9, 0.34, 0.5],

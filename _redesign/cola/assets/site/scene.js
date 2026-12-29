@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A glass of cola: what the visitor can press, how the page keeps up with it, and the clock.
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { whileVisible } from './visible.js';
 import { state } from './state.js';
 import * as S from './sound.js';
@@ -139,9 +140,11 @@ function redraw(steps = 0) {
     if (steps) stillLife();
   });
 }
+let turns;
 addEventListener('resize', () => {
   if (!root.classList.contains('on') || !fit()) return;
   if (!pinned) {
+    turns?.fit();
     state.U = still ? Math.round(place(scrollY)) : place(scrollY);
     dress();
   }
@@ -229,6 +232,7 @@ function go() {
   root.classList.add('js');
   fit();
   restore(read);
+  if (!band) turns = pageTurns('.stop', { reveal: read });
   if (pinned) {
     root.classList.add('pinned');
     state.U = +q.get('u');
