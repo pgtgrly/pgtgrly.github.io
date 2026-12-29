@@ -5,7 +5,10 @@ import { ease, min, max } from './paintbox.js';
 import { door } from './door.js';
 import { escutcheon } from './escutcheon.js';
 import { chime } from './chime.js';
-const stops = [escutcheon, chime];
+import { pins } from './pins.js';
+import { bird } from './bird.js';
+import { vault } from './vault.js';
+const stops = [escutcheon, chime, pins, bird, vault];
 function draw(s) {
   const { c, W, H } = s;
   c.lineCap = c.lineJoin = 'round';
@@ -31,11 +34,15 @@ await document.fonts.load('112px "Uncial Antiqua"');
 journey({
   pixels: 2100000,
   topInset: 56,
+  change: pins.change,
   draw,
   prepare(s, i) {
     stops[i]?.prepare?.(s);
   },
   tap(s, x, y, i) {
+    document.dispatchEvent(
+      new CustomEvent('noise', { detail: ['turn', 'toll', 'pins', 'sing', 'vault'][i] }),
+    );
     stops[i]?.tap(s, x, y);
   },
 });

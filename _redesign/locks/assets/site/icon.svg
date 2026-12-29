@@ -1,0 +1,9 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <circle cx="16" cy="16" r="15" fill="#0e3442" stroke="#c5883c" stroke-width="2"/>
+  <circle cx="16" cy="16" r="12" fill="none" stroke="#fff4ba" stroke-width="1" stroke-dasharray="1 5.28"/>
+  <g id="pg" fill="#ffe1a0" fill-rule="evenodd">
+    <path d="M4 10L10 9Q17 9 16 14Q16 19 10 19H9V22L11 24H4L6 22V12ZM9 12V16Q13 17 13 14Q13 11 9 12Z"/>
+    <path d="M27 10V15L24 12Q20 11 20 17Q20 22 24 21V18H22V16H29L27 18V23Q17 27 17 17Q17 7 27 10Z"/>
+  </g>
+</svg>
