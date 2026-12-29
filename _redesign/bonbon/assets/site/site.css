@@ -200,8 +200,10 @@
 }
 .front .ribbon {
   grid-template-rows: auto minmax(auto, 1fr) auto;
-  min-height: 95svh;
-  padding-bottom: clamp(1.79rem, 4.68svh, 4.51rem);
+  /* A full sheet keeps the chocolate counter off the opening frame.
+     Its moulds can be prepared after the wrapper appears. */
+  min-height: 100svh;
+  padding-bottom: clamp(1.79rem, 5.97svh, 4.81rem);
 }
 .ribbon .bow {
   box-sizing: border-box;

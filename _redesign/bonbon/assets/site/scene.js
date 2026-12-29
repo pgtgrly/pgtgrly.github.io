@@ -48,17 +48,22 @@ function scale(s, i) {
   const height = side ? max(1, f.h - (f.end - f.top)) : min(s.H, f.h);
   return min(f.w / w, height / h);
 }
+function grade(s, k) {
+  return min(s.low ? 0.75 : 1.18, max(0.3125, Math.ceil(k * s.sharp * 9) / 8));
+}
+function retire(i) {
+  kept.get(i)?.release();
+  kept.delete(i);
+}
 function object(s, i, k) {
-  const cap = s.low ? 0.75 : 1.18;
-  const d = min(cap, max(0.3125, Math.ceil(k * s.sharp * 9) / 8));
+  const d = grade(s, k);
   const last = kept.get(i);
   if (last?.d === d) return last.serve;
-  function retire(j) {
-    kept.get(j)?.release();
-    kept.delete(j);
-  }
   if (last) retire(i);
-  if (kept.size >= (s.low ? 2 : 3)) {
+  // If a resize increases the print density, two larger trays can use
+  // as much space as three small ones. Keep the two closest to this one.
+  const dense = s.W * s.H * s.sharp * s.sharp > 1750000;
+  while (kept.size >= (s.low || dense ? 2 : 3)) {
     let far = i;
     for (const j of kept.keys()) if (abs(i - j) > abs(i - far)) far = j;
     retire(far);
@@ -107,6 +112,9 @@ journey({
   settle: 0,
   pixels: 2400000,
   size(s) {
+    for (const [i, tray] of kept) {
+      if (tray.d !== grade(s, scale(s, i))) retire(i);
+    }
     papering?.release();
     papering = parlour(s);
   },
