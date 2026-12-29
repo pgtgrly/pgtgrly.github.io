@@ -44,7 +44,10 @@ if (slowCard && !quiet) {
 export const sun = new T.DirectionalLight('#fff', 0);
 export const aim = new T.Object3D();
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+// A small device still has the same moving palm shadow. It needs no
+// more resolution than the courtyard beneath it.
+const side = look.low ? 1024 : 2048;
+sun.shadow.mapSize.set(side, side);
 sun.shadow.bias = -0.002;
 sun.target = aim;
 export const sky = new T.HemisphereLight('#5a78c8', '#0a0806', 0.3);
