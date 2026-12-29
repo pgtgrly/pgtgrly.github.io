@@ -100,6 +100,10 @@ try {
     assert.ok(await resume.evaluate((el) => el === document.activeElement));
     await p.evaluate(() => {
       document.querySelector('canvas').remove();
+      // Several scenes scroll to their own stop on keyboard navigation.
+      // Moving focus within the same link must not ask them to jump.
+      const header = document.querySelector('header');
+      header.addEventListener('focusin', () => (header.dataset.jumped = 'yes'));
       document.querySelector('aside').classList.remove('on');
       document.querySelector('header').inert = false;
     });
@@ -107,6 +111,11 @@ try {
     assert.equal(await p.evaluate(() => document.activeElement.closest('header')?.localName), 'header');
     assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Résumé');
     assert.equal(await p.evaluate(() => scrollY), 0);
+    const jumped = () => p.evaluate(() => document.querySelector('header').dataset.jumped);
+    assert.equal(await jumped(), undefined, 'A focus transfer must not start a camera move.');
+    await p.keyboard.press('Tab');
+    assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Studio');
+    assert.equal(await jumped(), 'yes', 'Normal keyboard navigation still reaches scene handlers.');
     await p.evaluate(() => {
       document.querySelector('header').inert = true;
     });

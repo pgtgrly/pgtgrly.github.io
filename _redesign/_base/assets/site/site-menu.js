@@ -233,7 +233,18 @@ export function keepMenu(template) {
       // destination when the original row returns, without a scroll jump.
       const focus = document.activeElement;
       if (opening && menu.contains(focus)) {
-        opening[urls.indexOf(focus.href)]?.focus({ preventScroll: true });
+        const link = opening[urls.indexOf(focus.href)];
+        if (link) {
+          // A scene can also scroll its own camera on focusin. This is
+          // still the same destination. Let the next Tab bubble normally.
+          const keepPlace = (event) => event.stopPropagation();
+          link.addEventListener('focusin', keepPlace);
+          try {
+            link.focus({ preventScroll: true });
+          } finally {
+            link.removeEventListener('focusin', keepPlace);
+          }
+        }
       }
       if (!menu.hidden) menu.hidden = true;
       where = null;
