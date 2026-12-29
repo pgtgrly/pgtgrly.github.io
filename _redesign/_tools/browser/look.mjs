@@ -60,6 +60,7 @@ const rounds = {
       const session = await page.context().newCDPSession(page);
       await stops(page, async (u) => {
         const where = `phone, stop ${u + 1}`;
+        for (const message of await page.evaluate(menu)) fault('menu', message, where);
         for (const what of await page.evaluate(taps)) fault('taps', what, where);
         const blocked = await swipes(page, session);
         if (blocked.length) fault('swipe', `cannot scroll from ${blocked.join(', ')}`, where);
@@ -90,7 +91,8 @@ const rounds = {
         const passing = / phone/.test(size);
         const save = process.env.WORLDS_SHOTS;
         const path = !only && save ? join(save, name + '-' + size + '-' + u + '.png') : undefined;
-        if (!only) {
+        // The full phone run checks the row on its touch visit.
+        if (!only && (size === 'desktop' || job.quick || (job.rounds && !job.rounds.includes('touch')))) {
           for (const message of await page.evaluate(menu)) fault('menu', message, size + ', stop ' + (u + 1));
         }
         if (size === 'phone' && job.quick) {
