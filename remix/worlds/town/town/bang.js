@@ -54,6 +54,10 @@ Math.sin(a)*Math.cos(e)*s,
 );
 }
 };
+town.raiseSign=(y)=>{
+home.y=y;
+if(!act)sign.position.y=y;
+};
 town.resetSign=()=>{
 if(act)town.crew.brave();
 act=null;

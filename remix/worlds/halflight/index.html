@@ -13,6 +13,7 @@ look: {"name": "halflight", "first_ink": "#000", "title": "Halflight", "says": "
 <link rel="modulepreload" href="/remix/worlds/halflight/go.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -21,7 +22,7 @@ look: {"name": "halflight", "first_ink": "#000", "title": "Halflight", "says": "
 <a class="skip" href="#studio">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <div class="tools moves"><button type="button" data-sound aria-pressed="false" hidden>Sound</button></div>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>

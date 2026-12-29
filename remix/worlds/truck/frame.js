@@ -53,7 +53,7 @@ chain.visible=text.studio.classList.contains('unfold');
 chain.rotation.x=still?0:-0.11-0.08*Math.sin(w.t*4.2);
 chain.scale.y=still?1:1+0.055*Math.sin(w.t*2.4);
 }
-if(!words)return;
+if(!words||w.upright||chain?.visible)return;
 const{falling,w:wide,h:high}=gate;
 words.tick(text.cornersOf(w.cur.userData.planks.app),falling&&text.cornersOn(falling,wide,high));
 }

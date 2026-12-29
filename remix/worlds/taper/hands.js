@@ -10,7 +10,8 @@ view.addEventListener('click',(e)=>{
 const w=world();
 if(!w?.ready||e.target.closest('a, button'))return;
 w.shown=null;
-this.tap((e.clientX/w.w)*2-1,1-(e.clientY/w.h)*2);
+const r=view.getBoundingClientRect();
+this.tap(((e.clientX-r.left)/r.width)*2-1,1-((e.clientY-r.top)/r.height)*2);
 });
 }
 

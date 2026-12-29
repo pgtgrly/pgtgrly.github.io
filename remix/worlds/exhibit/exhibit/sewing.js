@@ -206,7 +206,7 @@ return[...c,0.16,0,o.fuzz??0.7,cl?.cloth??o.cloth??CLOTH.wool,0];
 
 
 export const FINGERS=9;
-export function hand(o){
+export function hand(o,step=1){
 const{size:s=1,long=1,fat=1,tone,pad,tip=tone}=o,
 b=new Body(0.022*s),
 J=[[0,0,0]],
@@ -280,7 +280,7 @@ return[...c,0.3,smooth(0.6,1,far)*0.5,0.25,CLOTH.skin,0];
 const m=skin(
 b,
 [-0.16*s,-0.13*s,-0.06*s,0.13*s,0.27*s*Math.max(1,long*0.98),0.06*s],
-0.0052*s,
+0.0052*s*step,
 paint,
 {
 soft:0.004*s,

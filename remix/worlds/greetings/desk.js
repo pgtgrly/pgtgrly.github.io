@@ -59,10 +59,14 @@ const{lens,tile}=this;
 lens.aspect=w/h;
 lens.updateProjectionMatrix();
 
-const fresh=!this.built||Math.abs(Math.log(w/h/this.built))>0.17;
+const card=shape(w/h);
+
+if(!card.tall&&h<=530)card.foot=18;
+const fresh=
+!this.built||this.shape.foot!==card.foot||Math.abs(Math.log(w/h/this.built))>0.17;
 if(fresh){
 this.built=w/h;
-this.build(shape(w/h));
+this.build(card);
 }
 const s=this.shape;
 

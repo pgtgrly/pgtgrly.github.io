@@ -37,7 +37,10 @@ function ribbon(){
 const wide=canvas.clientWidth;
 const high=canvas.clientHeight;
 if(!wide||!high)return;
-const dense=Math.min(devicePixelRatio||1,2);
+const dense=Math.min(
+devicePixelRatio||1,
+document.documentElement.hasAttribute('data-low-power')?1:2,
+);
 canvas.width=wide*dense;
 canvas.height=high*dense;
 const x=canvas.getContext('2d');

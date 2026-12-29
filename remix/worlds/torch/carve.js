@@ -200,6 +200,7 @@ return{shape,colour,w,h};
 
 
 
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 const waiting=[];
 const walls=new Map();
 function release(pic){
@@ -242,9 +243,11 @@ h:now.h,
 };
 const job={out,now,room,shared};
 walls.set(out,job);
-const cap=Math.min(innerWidth,innerHeight)<600?940000:1880000;
+
+
+const cap=lowPower?5e5:Math.min(innerWidth,innerHeight)<600?940000:1880000;
 const detail=Math.min(full,Math.floor(Math.sqrt(cap/(out.w*out.h))));
-if(detail<=first)return out;
+if(detail<=first||(lowPower&&detail<first*1.21))return out;
 job.go=()=>{
 const better=make(detail);
 

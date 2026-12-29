@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{dwell}from'/remix/parts/dwell.js';
+import{bookmark}from'/remix/parts/reader.js';
 import{apps}from'/remix/parts/apps.js';
 import{state}from'./state.js';
 import{mix}from'./tube.js';
@@ -87,6 +88,7 @@ $$('[data-talk],[data-post]').forEach((a)=>{
 const kind=a.dataset.talk!=null?'talk':'post',
 i=+(a.dataset.talk??a.dataset.post),
 on=()=>{
+if(!state.w)return;
 W.hot={kind,i,k:W.hot?.k||0.1};
 if(still){
 W.hot.k=1;
@@ -94,6 +96,7 @@ draw(0.05);
 }
 },
 off=()=>{
+if(!state.w)return;
 if(W.hot)W.hot.off=true;
 if(still){
 W.hot=null;
@@ -105,20 +108,38 @@ a.addEventListener('blur',off);
 });
 
 $('main').addEventListener('focusin',(e)=>{
-if(!e.target.matches(':focus-visible'))return;
+if(!state.w||state.side||!e.target.matches(':focus-visible'))return;
 const i=stops.findIndex((s)=>s.contains(e.target));
 if(i>=0&&Math.abs(raw()-i)>0.35)goTo(i,false);
 });
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 cancelAnimationFrame(asked);
-root.classList.remove('lit');
+root.classList.remove('js','lit','side','near','stack');
+for(const e of $$('.words'))e.style.removeProperty('opacity');
 });
 
 
 await G.ready();
-if(!fit())await new Promise((r)=>addEventListener('resize',()=>fit()&&r()));
-if(location.hash&&!fixed){
+
+const restore=bookmark(),
+fromTop=scrollY<2;
+root.classList.add('js');
+if(!fit())
+await new Promise((resolve)=>{
+const first=()=>{
+if(!fit())return;
+removeEventListener('resize',first);
+resolve();
+};
+addEventListener('resize',first);
+});
+restore((i,stop,control)=>{
+goTo(i,false);
+if(control)control.scrollIntoView({block:'nearest',behavior:'instant'});
+});
+if(fixed&&state.side)goTo(Math.round(state.pin),false);
+if(location.hash&&!fixed&&fromTop){
 const i=stops.findIndex((s)=>'#'+s.id===location.hash);
 if(i>0)goTo(i,false);
 }
@@ -136,7 +157,15 @@ if(fixed||still)run(1);
 });
 addEventListener('resize',()=>{
 if(canvas.clientWidth!==state.w||canvas.clientHeight!==state.h){
+const side=state.side,
+stack=state.stack,
+step=Math.round(state.step);
 if(fit()){
+if(state.side!==side||stack!==state.stack){
+goTo(step,false);
+const control=!fixed&&stops[step]?.querySelector('.apps-nav [aria-current]');
+if(control)control.scrollIntoView({block:'nearest',behavior:'instant'});
+}
 if(fixed||still)run(1);
 else{
 draw(0.001);
@@ -173,6 +202,7 @@ state.closer=v;
 };
 window.photograph=(u,warm=40)=>{
 state.pin=u;
+if(state.side)goTo(Math.round(u),false);
 out.clock=0;
 return run(warm);
 };

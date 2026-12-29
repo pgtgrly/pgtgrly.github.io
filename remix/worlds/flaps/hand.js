@@ -18,8 +18,8 @@ document.addEventListener(name,(e)=>this.#point(e,on));
 
 
 #where(e){
-const{canvas,grid,band}=this.stage;
-const r=band?canvas.getBoundingClientRect():{left:0,top:0};
+const{canvas,grid}=this.stage;
+const r=canvas.getBoundingClientRect();
 return[((e.clientX-r.left)/grid.vw)*2-1,1-((e.clientY-r.top)/grid.vh)*2];
 }
 #hit(e){

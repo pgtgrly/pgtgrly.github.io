@@ -4,8 +4,9 @@
 
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
 
-export const NU=300;
-export const NV=460;
+
+
+export const grid=(light=false)=>(light?[204,312]:[300,460]);
 const STEP=4;
 const INSIDE=3;
 const ROUND=2.2;
@@ -158,8 +159,9 @@ return e>30?sign|0x7bff:sign|(e<<10)|((b>>>13)&1023);
 
 
 function blur(g,w,h,r){
-let a=g,
-b=new Float32Array(g.length);
+let a=g;
+const b=new Float32Array(g.length),
+c=new Float32Array(g.length);
 for(let pass=0;pass<2;pass++){
 for(let j=0;j<h;j++){
 const at=(i)=>a[j*w+Math.min(w-1,Math.abs(i))];
@@ -170,7 +172,6 @@ b[j*w+i]=s/(2*r+1);
 s+=at(i+r+1)-at(i-r);
 }
 }
-const c=new Float32Array(g.length);
 for(let i=0;i<w;i++){
 const at=(j)=>b[clamp(j,0,h-1)*w+i];
 let s=0;
@@ -187,7 +188,7 @@ return a;
 
 
 
-export function raise(plan){
+export function raise(plan,light=false){
 const wide=table(plan.width),
 front=table(plan.front),
 {back,top,chin}=plan;
@@ -202,8 +203,7 @@ far+=Math.hypot(x-px,z-pz);
 walk.push([far,x,z]);
 [px,pz]=[x,z];
 }
-const W=NU,
-H=NV,
+const[W,H]=grid(light),
 n=W*H,
 P=new Float32Array(n*3),
 base=new Float32Array(n*6),
@@ -216,7 +216,9 @@ const s=(i/(W-1))*far;
 while(k<399&&walk[k+1][0]<s)k++;
 const[a,b]=[walk[k],walk[k+1]],
 t=clamp((s-a[0])/(b[0]-a[0]||1));
-ring.push([a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]);
+const x=a[1]+(b[1]-a[1])*t,
+z=a[2]+(b[2]-a[2])*t;
+ring.push([x,z,x**(ROUND-1),z**(ROUND-1)]);
 }
 for(let j=0;j<H;j++){
 const y=top+(chin-top)*(j/(H-1)),
@@ -225,17 +227,23 @@ az=front(y)-back,
 tilt=(front(y+1)-front(y-1))/2;
 for(let i=0;i<W;i++){
 const o=j*W+i,
-[ex,ez]=ring[i],
+[ex,ez,across,depth]=ring[i],
 x=ex*ax,
 z=back+ez*az;
-let nx=ex**(ROUND-1)/ax,
-nz=ez**(ROUND-1)/az,
+let nx=across/ax,
+nz=depth/az,
 ny=-tilt*nz*ez;
 const l=Math.hypot(nx,ny,nz)||1;
 [nx,ny,nz]=[nx/l,ny/l,nz/l];
 let c=plan.edge(x,y,z);
 for(const hole of plan.cuts)c=Math.min(c,hole(x,y));
-base.set([x,y,z,nx,ny,nz],o*6);
+const k=o*6;
+base[k]=x;
+base[k+1]=y;
+base[k+2]=z;
+base[k+3]=nx;
+base[k+4]=ny;
+base[k+5]=nz;
 gild[o]=plan.gild?plan.gild(x,y):0;
 let d=0;
 for(const m of plan.marks)d+=m(x,y);
@@ -248,29 +256,39 @@ cut[o]=c;
 }
 D=blur(D,W,H,1);
 for(let o=0;o<n;o++){
-const[x,y,z,nx,ny,nz]=base.subarray(o*6,o*6+6),
+const i=o*6,
+x=base[i],
+y=base[i+1],
 d=D[o];
-P.set([o%W?x+nx*d:0,y+ny*d-(plan.hang?.(x,y,d)??0),z+nz*d],o*3);
+P[o*3]=o%W?x+base[i+3]*d:0;
+P[o*3+1]=y+base[i+4]*d-(plan.hang?.(x,y,d)??0);
+P[o*3+2]=base[i+2]+base[i+5]*d;
 }
 
-const near=blur(D,W,H,4),
-mid=blur(D,W,H,11),
-wideB=blur(D,W,H,28);
-const tex=new Float32Array(n*4),
-more=new Float32Array(n*4),
+const near=blur(D,W,H,light?3:4),
+mid=blur(D,W,H,light?7:11),
+wideB=blur(D,W,H,light?19:28);
+const tex=new Uint16Array(n*4),
+more=new Uint16Array(n*4),
 N=new Float32Array(n*3);
 const get=(i,j,k)=>
 (i<0&&k===0?-1:1)*P[(clamp(j,0,H-1)*W+Math.min(W-1,Math.abs(i)))*3+k];
 for(let j=0;j<H;j++)
 for(let i=0;i<W;i++){
 const o=j*W+i,
-u=[0,1,2].map((k)=>get(i+1,j,k)-get(i-1,j,k)),
-v=[0,1,2].map((k)=>get(i,j-1,k)-get(i,j+1,k));
-const a=u[1]*v[2]-u[2]*v[1],
-b=u[2]*v[0]-u[0]*v[2],
-c=u[0]*v[1]-u[1]*v[0],
+ux=get(i+1,j,0)-get(i-1,j,0),
+uy=get(i+1,j,1)-get(i-1,j,1),
+uz=get(i+1,j,2)-get(i-1,j,2),
+vx=get(i,j-1,0)-get(i,j+1,0),
+vy=get(i,j-1,1)-get(i,j+1,1),
+vz=get(i,j-1,2)-get(i,j+1,2);
+const a=uy*vz-uz*vy,
+b=uz*vx-ux*vz,
+c=ux*vy-uy*vx,
 l=Math.hypot(a,b,c)||1;
-N.set([a/l,b/l,c/l],o*3);
+N[o*3]=a/l;
+N[o*3+1]=b/l;
+N[o*3+2]=c/l;
 const shade=clamp(
 1-
 Math.max(0,near[o]-D[o])*0.42-
@@ -279,47 +297,81 @@ Math.max(0,wideB[o]-D[o])*0.035,
 0.06,
 1,
 );
-tex.set([a/l,b/l,c/l,shade],o*4);
-more.set([cut[o],clamp((D[o]-near[o])*0.9),D[o],gild[o]],o*4);
+const at=o*4;
+tex[at]=toHalf(a/l);
+tex[at+1]=toHalf(b/l);
+tex[at+2]=toHalf(c/l);
+tex[at+3]=toHalf(shade);
+more[at]=toHalf(cut[o]);
+more[at+1]=toHalf(clamp((D[o]-near[o])*0.9));
+more[at+2]=toHalf(D[o]);
+more[at+3]=toHalf(gild[o]);
 }
 
 const mw=Math.floor((W-1)/STEP)+1,
 mh=Math.floor((H-1)/STEP)+1,
-pos=[],
-nor=[],
-uv=[];
+count=mh*(2*mw-1),
+pos=new Float32Array(count*3),
+nor=new Float32Array(count*3),
+uv=new Float32Array(count*2);
+let pi=0,
+ui=0;
 for(let j=0;j<mh;j++)
 for(let i=-(mw-1);i<mw;i++){
 const o=(j*STEP*W+Math.abs(i)*STEP)*3,
 s=i<0?-1:1;
 const[dx,dy]=plan.warp?.(P[o]*s,P[o+1])??[0,0];
-pos.push(P[o]*s+dx,P[o+1]+dy,P[o+2]);
-nor.push(N[o]*s,N[o+1],N[o+2]);
-uv.push((i*STEP)/W,(j*STEP+0.5)/H);
+pos[pi]=P[o]*s+dx;
+pos[pi+1]=P[o+1]+dy;
+pos[pi+2]=P[o+2];
+nor[pi]=N[o]*s;
+nor[pi+1]=N[o+1];
+nor[pi+2]=N[o+2];
+pi+=3;
+uv[ui++]=(i*STEP)/W;
+uv[ui++]=(j*STEP+0.5)/H;
 }
 const net=(step)=>{
-const list=[],
-w=2*mw-1;
+const w=2*mw-1,
+columns=Math.floor((w-1)/step),
+rows=Math.floor((mh-1)/step),
+list=new Uint16Array(columns*rows*6);
+let k=0;
 for(let j=0;j+step<mh;j+=step)
 for(let i=0;i+step<w;i+=step){
 const a=j*w+i,
 b=a+step*w;
-list.push(a,b,a+step,a+step,b,b+step);
+list[k++]=a;
+list[k++]=b;
+list[k++]=a+step;
+list[k++]=a+step;
+list[k++]=b;
+list[k++]=b+step;
 }
-return new Uint32Array(list);
+return list;
 };
-const half=(data)=>Uint16Array.from(data,toHalf);
+
+
+const samples=(data)=>{
+const out=new Float32Array(n);
+for(let o=0;o<n;o+=3){
+out[o]=data[o*3];
+out[o+1]=data[o*3+1];
+out[o+2]=data[o*3+2];
+}
+return out;
+};
 return{
-pos:new Float32Array(pos),
-nor:new Float32Array(nor),
-uv:new Float32Array(uv),
+pos,
+nor,
+uv,
 idx:net(1),
 plain:net(2),
 lining:net(INSIDE),
-shape:half(tex),
-detail:half(more),
+shape:tex,
+detail:more,
 
-points:P,
-outs:N,
+points:samples(P),
+outs:samples(N),
 };
 }

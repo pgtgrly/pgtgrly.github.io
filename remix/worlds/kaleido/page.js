@@ -2,6 +2,7 @@
 
 const query=new URLSearchParams(location.search);
 export const root=document.documentElement,
+spare=root.hasAttribute('data-low-power'),
 canvas=document.querySelector('.tube'),
 $=(what,from=document)=>[...from.querySelectorAll(what)],
 band=canvas.dataset.tube==='band',

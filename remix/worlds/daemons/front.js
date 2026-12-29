@@ -21,9 +21,10 @@ for(let q=H-1,i=q*W+x;q>=y;q--,i-=W)px[i]=over[i-y*W];
 }
 }
 export class Front{
-constructor(cast,{still}){
+constructor(cast,{still,album}){
 this.cast=cast;
 this.still=still;
+this.album=album;
 this.born={};
 this.wave=0;
 }
@@ -41,9 +42,14 @@ key:[-0.45,-0.6,0.62],
 rim:[0.3,0.7,-0.6],
 },
 S=(o)=>({...base,...o,size:o.size*f});
+cast.title(T);
+const looks=this.album?[0.5]:[0.5,-0.6];
 const two=(n,pose,o,rank)=>
-[0.5,-0.6].forEach((look,i)=>{
+looks.forEach((look,i)=>{
 cast.want(T+n+i,'fork',{...pose,look},S(o),rank+i*14);
+
+
+if(first.h>=70)
 cast.want(
 `${T}${n}h${i}`,
 'fork',
@@ -66,7 +72,9 @@ bo={yaw:-0.3,size:1.15,up:0.04};
 ['e0','botch',{look:0.4,whole:true,throws:1},bo,5],
 ['e1','botch',{look:0.4,whole:true,throws:1,mood:'blink'},bo,20],
 ['e2','botch',{look:0.4,whole:true,throws:1,mood:'glad'},bo,21],
-].forEach(([n,fig,pose,o,r])=>cast.want(T+n,fig,pose,S(o),r));
+].forEach(([n,fig,pose,o,r])=>{
+if(!this.album||n.endsWith('0'))cast.want(T+n,fig,pose,S(o),r);
+});
 }
 draw(view,fire,now,pointer){
 const{a,b,tag:T,q,f,W,VH,lip,tall,low,cast}=this,
@@ -74,7 +82,7 @@ ax=((W-a.w)/2)|0,
 bx=((W-b.w)/2)|0,
 foot=VH-lip,
 by=foot-b.h+round((tall?(low?-64:-82):13)*q),
-ay=by-a.h+round((tall?(low?11:-2):26)*q),
+ay=by-a.h+round((tall?(low?29:-2):26)*q),
 out=[],
 who=pointer.x<0.5?1:0,
 X=(p)=>ax+a.w*p,

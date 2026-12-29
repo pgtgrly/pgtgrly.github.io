@@ -48,6 +48,7 @@ constructor(gx,water,dice){
 this.gx=gx;
 this.water=water;
 this.dice=dice;
+this.quiet=document.createElement('canvas');
 this.sheet=document.createElement('canvas');
 this.ctx=this.sheet.getContext('2d');
 this.stop=-1;
@@ -84,6 +85,7 @@ this.fade=1;
 });
 this.head=heading($('.write',glass));
 this.#settleNotes(glass);
+this.#halo();
 this.body=draw(glass)||[];
 this.clean=first||calm()?0:0.53;
 this.#begin(0);
@@ -113,8 +115,11 @@ this.notes=$$('[data-text]',glass).flatMap((e)=>{
 
 const pieces=e.dataset.each?$$(e.dataset.each,e):[e];
 return pieces.map((piece,i)=>{
-const w=words(piece),
-how=e.classList.contains('top')?'menu':e.dataset.each?'breath':'note';
+const how=e.classList.contains('top')?'menu':e.dataset.each?'breath':'note';
+
+
+const b=piece.getBoundingClientRect();
+const w=how==='menu'?words(piece):b.width?[[b.left,b.top,b.right,b.bottom]]:[];
 return{e:i?null:e,w,how,box:w.length?around(w):null};
 });
 });
@@ -147,29 +152,46 @@ x.fillStyle='#000';
 x.fillRect(0,0,now.W,now.H);
 x.globalCompositeOperation='lighter';
 x.lineCap=x.lineJoin='round';
-for(const n of this.notes)this.#hush(n);
+x.drawImage(this.quiet,0,0,now.W,now.H);
 this.#breathed();
 this.#strokes(106,1.14);
 this.#strokes(255,0.84);
 this.gx.put(this.gx.text,this.sheet);
 }
 
-#breathed(){
-const x=this.ctx;
+
+
+#halo(){
+const scale=Math.min(this.scale,0.6,640/Math.max(now.W,now.H));
+const{quiet}=this,
+x=quiet.getContext('2d');
+const width=Math.ceil(now.W*scale),
+height=Math.ceil(now.H*scale);
+if(quiet.width!==width)quiet.width=width;
+if(quiet.height!==height)quiet.height=height;
+x.setTransform(width/now.W,0,0,height/now.H,0,0);
+x.clearRect(0,0,now.W,now.H);
+x.globalCompositeOperation='lighter';
+const offset=(4000*width)/now.W;
+for(const n of this.notes)this.#hush(n,x,scale,offset);
+
 if(this.stop>0){
 x.save();
 x.strokeStyle='#000';
 x.shadowColor='rgb(90,0,0)';
 for(const s of this.head){
 x.lineWidth=s.w*4.5;
-x.shadowBlur=s.w*4*this.scale;
-x.shadowOffsetX=4000*this.scale;
+x.shadowBlur=s.w*4*scale;
+x.shadowOffsetX=offset;
 x.beginPath();
 for(const[a,b]of s.p)x.lineTo(a-4000,b);
 x.stroke();
 }
 x.restore();
 }
+}
+#breathed(){
+const x=this.ctx;
 for(const{on,k=1}of this.body){
 if(!on||k<=0)continue;
 const[a,b,half,round]=on;
@@ -179,17 +201,16 @@ x.roundRect(a-half,b-half,half*2,half*2,round);
 x.fill();
 }
 }
-#hush({w,how,box}){
+#hush({w,how,box},x,scale,offset){
 if(!box)return;
-const x=this.ctx,
-far=4000;
+const far=4000;
 x.save();
 x.fillStyle='#0f0';
-x.shadowOffsetX=far*this.scale;
+x.shadowOffsetX=offset;
 for(const[a,b,c,d]of how==='menu'?w:[box])
 for(const[grow,blur,much]of HUSH[how]){
 x.shadowColor=`rgb(0,${much},0)`;
-x.shadowBlur=blur*this.scale;
+x.shadowBlur=blur*scale;
 x.beginPath();
 x.roundRect(
 a-grow-far,

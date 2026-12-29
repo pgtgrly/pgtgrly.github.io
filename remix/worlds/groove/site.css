@@ -159,9 +159,12 @@ font-weight: 500;
 
 .front .fall {
 position: relative;
-height: 142svh;
+
+
+height: 78svh;
 }
 .front .fall .hold {
+min-height: 0;
 position: absolute;
 left: 0;
 top: 0;

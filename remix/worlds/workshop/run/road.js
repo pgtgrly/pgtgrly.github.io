@@ -47,11 +47,34 @@ copy.style.pointerEvents=v<0.1?'none':'';
 return most;
 }
 
-document.addEventListener('focusin',({target})=>{
-if(!target.matches?.(':focus-visible')||root.classList.contains('tall'))return;
-const item=marks.find((m)=>m.copy.contains(target));
-if(item&&(scrollY<item.top||scrollY>item.end)){
-scrollTo({top:item.top,behavior:'instant'});
+
+export function read(i,el,target){
+const{top,end}=marks[i];
+let y=top;
+if(target){
+const view=el.querySelector('.view').getBoundingClientRect();
+const app=target.closest('.apps');
+const group=app?.getBoundingClientRect();
+const link=app?.querySelector('.app[data-on] a')?.getBoundingClientRect();
+const r=target.getBoundingClientRect();
+let bottom=r.bottom;
+if(group&&group.height<=innerHeight-16)bottom=group.bottom;
+else if(link&&Math.max(r.bottom,link.bottom)-Math.min(r.top,link.top)<innerHeight-16)
+bottom=Math.max(r.bottom,link.bottom);
+const extra=bottom-view.top+8-innerHeight;
+if(extra>0)y=Math.min(end,top+el.offsetHeight-view.height+extra);
+}
+scrollTo({top:y,behavior:'instant'});
 fade();
 }
+
+
+document.addEventListener('focusin',({target})=>{
+if(!target.matches?.(':focus-visible')||root.classList.contains('tall'))return;
+const i=marks.findIndex((m)=>m.copy.contains(target));
+if(i<0)return;
+const item=marks[i],
+r=target.getBoundingClientRect();
+if(scrollY<item.top||scrollY>item.end||r.top<4||r.bottom>innerHeight-4)
+read(i,item.el,target);
 });

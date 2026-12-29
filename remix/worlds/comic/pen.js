@@ -79,7 +79,7 @@ M=modelMatrix*instanceMatrix;
 #endif
 vC=aC;vI=aI;vH=aH;vP=position;{${vert}}vec4 w=M*vec4(p,1.);vW=w.xyz;vN=mat3(M)*n;vec4 e=viewMatrix*w;vE=e.xyz;gl_Position=projectionMatrix*e;}`,
 fragmentShader:`precision highp float;precision highp sampler2D;layout(location=0) out vec4 oA;layout(location=1) out vec4 oB;layout(location=2) out vec4 oC;in vec3 vC,vN,vW,vP,vE;in vec4 vI;in float vH;uniform vec3 uSun;uniform mat4 uLM;uniform sampler2D tS;uniform float uShade,uOut,uT,uHz;${NOISE}${head}
-float lit(vec3 w,float nl){vec4 q=uLM*vec4(w,1.);vec3 s=q.xyz/q.w*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.||s.z>1.)return 1.;float b=.0016+.004*(1.-nl),r=0.;for(int i=0;i<4;i++)r+=step(s.z-b,texture(tS,s.xy+(vec2(i&1,i>>1)-.5)/900.).x);return r*.25;}
+float lit(vec3 w,float nl){vec4 q=uLM*vec4(w,1.);vec3 s=q.xyz/q.w*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.||s.z>1.)return 1.;float b=.0016+.004*(1.-nl),r=0.;for(int i=0;i<4;i++)r+=step(s.z-b,texture(tS,s.xy+(vec2(i&1,i>>1)-.5)*1.14/vec2(textureSize(tS,0))).x);return r*.25;}
 void main(){vec3 Nn=normalize(vN),V=normalize(cameraPosition-vW),L=normalize(uSun),c=vC;if(dot(Nn,V)<0.)Nn=-Nn;float K=0.,dark=vI.x,h=vH,nl=dot(Nn,L),flt=vI.w,weight=vI.y,id=vI.z;float sh=mix(1.,lit(vW+Nn*.012,max(nl,0.)),uShade),t=.5+.5*nl;t=mix(min(t,.30+.12*nl),t,sh);
 {${frag}}
 vec3 H=normalize(L+V);float sp=pow(max(dot(Nn,H),0.),26.)*sh+.55*pow(1.-max(dot(Nn,V),0.),3.)*step(0.,dot(Nn,vec3(-L.x,.2,.2)));t=mix(t,sp,dark);t=mix(t,1.,flt);

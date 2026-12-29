@@ -9,48 +9,20 @@ look: {"name": "origami", "first_ink": "#000", "title": "Origami", "says": "One 
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/origami/origami.js">
-<link rel="modulepreload" href="/remix/worlds/origami/page.js">
-<link rel="modulepreload" href="/remix/parts/sound/sound.js">
-<link rel="modulepreload" href="/remix/parts/sound/page.js">
-<link rel="modulepreload" href="/remix/parts/sound/voices.js">
-<link rel="modulepreload" href="/remix/parts/sound/theory.js">
-<link rel="modulepreload" href="/remix/parts/faces.js">
-<link rel="modulepreload" href="/remix/worlds/origami/light.js">
-<link rel="modulepreload" href="/remix/worlds/origami/shaders.js">
-<link rel="modulepreload" href="/remix/worlds/origami/scene.js">
-<link rel="modulepreload" href="/remix/worlds/origami/turn.js">
-<link rel="modulepreload" href="/remix/worlds/origami/paper.js">
-<link rel="modulepreload" href="/remix/worlds/origami/bake.js">
-<link rel="modulepreload" href="/remix/worlds/origami/fold.js">
-<link rel="modulepreload" href="/remix/worlds/origami/stops.js">
-<link rel="modulepreload" href="/remix/worlds/origami/way.js">
-<link rel="modulepreload" href="/remix/worlds/origami/wear.js">
-<link rel="modulepreload" href="/remix/worlds/origami/inks.js">
-<link rel="modulepreload" href="/remix/worlds/origami/bang.js">
-<link rel="modulepreload" href="/remix/worlds/origami/moves.js">
-<link rel="modulepreload" href="/remix/worlds/origami/show.js">
+<link rel="modulepreload" href="/remix/worlds/origami/start.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
-<link rel="modulepreload" href="/remix/worlds/origami/duo.js">
-<link rel="modulepreload" href="/remix/worlds/origami/stamp.js">
-<link rel="modulepreload" href="/remix/worlds/origami/printing.js">
-<link rel="modulepreload" href="/remix/worlds/origami/prints.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/worlds/origami/name.js">
-<link rel="modulepreload" href="/remix/worlds/origami/fibre.js">
-<link rel="modulepreload" href="/remix/worlds/origami/tune.js">
-<link rel="modulepreload" href="/remix/parts/sound/score.js">
-<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front">
 <a class="skip" href="#job">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="table" aria-hidden="true"></canvas>
 <header class="act at-name" id="top" data-stop="name"><div class="still">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button type="button" data-sound aria-pressed="false" hidden>Sound on</button></nav>
+  <nav class="top" aria-label="Site">{% include remix/site-links.html %}<button type="button" data-sound aria-pressed="false" hidden>Sound on</button></nav>
   <div class="flat">{% include remix/worlds/origami/sheet.svg %}</div>
   <div class="say">
     <h1>{{ t.name }}</h1>
@@ -99,7 +71,10 @@ look: {"name": "origami", "first_ink": "#000", "title": "Origami", "says": "One 
   </div></div>
 
   {% if game %}<div class="act at-apps" id="apps" data-stop="apps" role="group" aria-label="Apps"><div class="still">
-    <div class="flat">{% include remix/worlds/origami/app.svg %}</div>
+    <div class="flat" aria-hidden="true">
+      {% if game_now %}<div class="first-print">{% include remix/worlds/origami/bomb.svg %}</div>{% endif %}
+      {% if apps.size > 1 or game_now == nil %}<div class="frame-print">{% include remix/worlds/origami/frame.svg fan="yes" %}</div>{% endif %}
+    </div>
     <div class="say">
       {% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
         <p>{{ game.intro }} {{ game_line }}</p>
@@ -118,6 +93,6 @@ look: {"name": "origami", "first_ink": "#000", "title": "Origami", "says": "One 
     <p class="go live"><button type="button" data-act="over">Turn it over</button><a href="#top">Back to the start</a></p>
   </div>
 </div></footer>
-<script type="module" src="/remix/worlds/origami/origami.js" onerror="document.documentElement.classList.remove('js')"></script>
+<script type="module" src="/remix/worlds/origami/start.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

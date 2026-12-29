@@ -1,11 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{spare}from'./stage.js';
 import{clamp,rng}from'/remix/parts/kit/shape.js';
 import{mod,unit,STARS,milkyWay}from'./sky.js';
 import{gl,quad,make,use,buf,vao,tex,show}from'./gl.js';
 import{QUAD,MILK,SKY,STAR_V,STAR_F}from'./light.js';
 
-const PARTS=10,
+const PARTS=spare?6:10,
 PLANETS=5,
 OWN=7,
 AIM=8,
@@ -58,6 +59,10 @@ gl.bindVertexArray(quad);
 use(milk,{uG:0,uRes:[broad,broad/4],uK:1});
 gl.drawArrays(gl.TRIANGLES,0,3);
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+gl.deleteFramebuffer(f);
+gl.deleteTexture(from);
+gl.deleteProgram(milk.p);
+milkyTex[0]=milk=null;
 }
 export function drawSky(vals){
 show(1,milkyTex[1]);

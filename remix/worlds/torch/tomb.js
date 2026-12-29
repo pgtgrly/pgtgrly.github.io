@@ -1,6 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{bookmark}from'/remix/parts/reader.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
+import{apps}from'/remix/parts/apps.js';
 import{Look}from'/remix/parts/kit/look.js';
 import{sharpen,releaseSheets,keepRooms}from'./carve.js';
 import{Torch,dust}from'./flame.js';
@@ -10,9 +13,11 @@ import{silhouettes}from'./party.js';
 import{Shade}from'./shade.js';
 import{stock}from'./stock.js';
 import{Story}from'./story.js';
-import{Hand,pose,reading,spot,measure}from'./walk.js';
+import{Hand,pose,reading,spot,measure,findWord,headroom,studioEdge}from'./walk.js';
 import{Page}from'./page.js';
 import{ROOMS}from'./rooms.js';
+
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 
 const query=new URLSearchParams(location.search);
 const html=document.documentElement;
@@ -20,7 +25,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const frozen=query.has('still');
 let pinned=query.has('u')?Number(query.get('u')):null;
 const calm=()=>reduce.matches||frozen;
-const small=Math.min(innerWidth,innerHeight)<600;
+const small=lowPower||Math.min(innerWidth,innerHeight)<600;
 const IDLE=7;
 const smooth=(a,b,v)=>{
 const t=Math.min(1,Math.max(0,(v-a)/(b-a)));
@@ -45,7 +50,7 @@ high:[1.02,1,0.97],
 };
 Object.assign(look.lens,LENS);
 const grain=look.tile({
-size:small?512:1024,
+size:lowPower||small?512:1024,
 height:'h=tf(p,9.)*.030+tf(p+.3,41.)*.012;grains(p,64.,.30,.30,.55,h,id);',
 colour:'c=vec3(.5)*(.72+.6*tf(p,23.));c*=1.-.18*id.x;',
 bump:0.5,
@@ -56,8 +61,8 @@ light.uGrainN.value=grain.n;
 const scene=new T.Scene();
 const cam=new T.PerspectiveCamera(50,1,0.06,40);
 const torch=new Torch();
-scene.add(torch.group,dust(small?160:420));
-const shade=new Shade(small?768:1024);
+scene.add(torch.group,dust(lowPower?82:small?160:420));
+const shade=new Shade(lowPower?512:small?768:1024);
 const story=new Story({calm:calm()});
 const hand=new Hand(cam);
 const things=stock(look);
@@ -93,7 +98,7 @@ if(!first){
 rooms[now].group.visible=false;
 rooms[now].leave?.({torch,light});
 }
-keepRooms(i,now);
+keepRooms(i,lowPower?i:now);
 const r=room(i);
 r.group.visible=true;
 now=i;
@@ -127,10 +132,29 @@ const at=pose(r.path,reduce.matches&&!r.last?0:camera);
 const live=calm()?0:1;
 
 const narrow=tall?0:Math.min(0.36,Math.max(0,1.78/cam.aspect-1));
-const wide=r.last?1:1+narrow*(r.over?2:1);
-cam.fov=(Math.atan(Math.tan((at.fov*Math.PI)/360)*wide)*360)/Math.PI;
+let wide=r.last?1:1+narrow*(r.over?2:1);
+let across=narrow*(r.over??0);
+const opening=Math.tan((at.fov*Math.PI)/360);
+
+
+
+if(r.tablet&&v<0.36){
+const{across,rise,depth}=r.tablet;
+const span=2*depth*opening;
+const needed=Math.max(across/(0.9*cam.aspect),rise/(0.5-headroom));
+wide+=Math.max(0,needed/span-wide)*(1-smooth(0.22,0.36,v));
+}
+const art=r.frieze;
+
+
+if(art&&studioEdge>0.3){
+const span=2*art.depth*opening*cam.aspect;
+wide=Math.max(wide,(art.right-art.left)/(span*(studioEdge-0.13)));
+across=Math.max(across,art.right+(0.565-studioEdge)*span*wide);
+}
+cam.fov=(Math.atan(opening*wide)*360)/Math.PI;
 cam.position.set(
-at.p[0]+narrow*(r.over??0)+live*0.006*Math.sin(time*0.7),
+at.p[0]+across+live*0.006*Math.sin(time*0.7),
 at.p[1]+live*0.008*Math.sin(time*1.1),
 at.p[2],
 );
@@ -250,7 +274,11 @@ idle+=dt;
 if(idle<0.5)return;
 idle=0;
 if(sharpen(now,true))return;
-const next=[now+1,now-1].find((k)=>k>=0&&k<ROOMS.length&&!rooms[k]);
+
+
+const next=(lowPower?[now+1]:[now+1,now-1]).find(
+(k)=>k>=0&&k<ROOMS.length&&!rooms[k],
+);
 if(next===undefined)idle=-1e9;
 else{
 room(next);
@@ -269,29 +297,79 @@ step(dt);
 draw();
 tidy(dt);
 }
+
+
+
+let sharp=0,
+returnLight=0;
+function detail(){
+if(document.hidden||!reduce.matches||pinned!==null||frozen)return;
+if(sharpen(now,true)){
+draw();
+sharp=setTimeout(detail,520);
+}
+}
+function byHand(){
+running=0;
+const touched=hand.pending||page.scribe!==null;
+const wick=rooms[now]?.lit;
+const n=wick?194:touched?31:1;
+for(let i=0;i<n;i++)step(0.05);
+draw();
+clearTimeout(sharp);
+sharp=setTimeout(detail,520);
+if(touched){
+clearTimeout(returnLight);
+returnLight=setTimeout(()=>{
+hand.point=null;
+hand.leave=0;
+start();
+},2500);
+}
+}
 function start(){
 if(!html.classList.contains('ready')||running||document.hidden||frozen||pinned!==null)return;
 last=performance.now();
-running=requestAnimationFrame(frame);
+running=requestAnimationFrame(reduce.matches?byHand:frame);
 }
 function stop(){
 cancelAnimationFrame(running);
+clearTimeout(sharp);
+clearTimeout(returnLight);
 running=0;
 }
 document.addEventListener('visibilitychange',()=>(document.hidden?stop():start()));
+reduce.addEventListener('change',()=>{
+stop();
+start();
+});
+const changed=()=>{
+if(reduce.matches)start();
+};
+addEventListener('scroll',changed,{passive:true});
+addEventListener('click',changed);
+apps.on(changed);
+let turns;
 addEventListener('resize',()=>{
 if(!html.classList.contains('ready')||!size())return;
+turns?.fit();
 step(0);
 draw();
 });
 
 async function go(){
-if(!size())return addEventListener('resize',go,{once:true});
-html.classList.add('lit','developing');
+if(!innerWidth||!innerHeight)return addEventListener('resize',go,{once:true});
+const restore=bookmark();
+html.classList.add('js','lit','developing');
+size();
+const reveal=(i,_,control)=>findWord(i,control);
+restore(reveal);
+turns=pageTurns('.stop',{reveal});
 if(pinned!==null)scrollTo({top:spot(pinned),behavior:'instant'});
 step(0.001);
 await look.warm(scene,cam);
 measure();
+turns.fit();
 step(0.001);
 if(pinned!==null||frozen){
 while(sharpen(now,true));
@@ -300,8 +378,8 @@ for(let k=0;k<40;k++)step(0.05);
 draw();
 html.classList.add('ready');
 html.classList.remove('developing');
-const changed=new ResizeObserver(measure);
-for(const w of page.words)changed.observe(w);
+const resized=new ResizeObserver(measure);
+for(const w of page.words)resized.observe(w);
 start();
 document.title+=' ready';
 }

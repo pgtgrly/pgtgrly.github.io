@@ -1,0 +1,18 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign die = game.mark | default: 'M50 3L61 32 80 19 68 39 97 50 68 61 81 81 61 68 50 97 39 68 19 81 32 61 3 50 32 39 19 19 39 32Z' %}
+<svg class="medal" viewBox="0 0 172 160" aria-hidden="true" focusable="false">
+  <ellipse cx="89" cy="142" rx="76" ry="12" fill="#0f0703"/>
+  <path d="M43 138L77 49H96L135 138Z" fill="#372319" stroke="#c28746" stroke-width="3"/>
+  <circle cx="83" cy="68" r="63" fill="#6a3217" stroke="#9b5b2c" stroke-width="2"/>
+  <circle cx="87" cy="66" r="63" fill="#b37a40" stroke="#e6b978" stroke-width="2"/>
+  <circle cx="87" cy="66" r="57" fill="#2c393d" stroke="#ffcf85" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/>
+  <circle cx="87" cy="66" r="52" fill="#1a282d" stroke="#8b552d" stroke-width="2"/>
+  <path d="{{ die | escape }}" fill="#5b331e" stroke="#110805" stroke-width="5" transform="translate(45 27)scale(.84)"/>
+  <path d="{{ die | escape }}" fill="#e3a744" stroke="#ffdc88" stroke-width="2" transform="translate(45 23)scale(.84)"/>
+  <path fill="#ffebc4" opacity=".18" d="M35 63Q38 25 77 16L64 97ZM97 16L113 21L83 113L70 95Z"/>
+  <g fill="#cea56e" stroke="#77411c" stroke-width="2">
+    <path d="M21 143L31 130H143L153 143Z"/>
+    <path d="M46 133L51 109L60 111L64 133ZM108 133L113 111L122 109L127 133Z"/>
+    <path d="M21 143H153V151H21Z" fill="#77411c"/>
+  </g>
+</svg>

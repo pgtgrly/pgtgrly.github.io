@@ -23,8 +23,9 @@ minFilter:T.LinearFilter,
 magFilter:T.LinearFilter,
 ...o,
 });
-this.a=RT(n);
-this.b=RT(n);
+
+this.a=RT(n,{format:T.RGFormat});
+this.b=RT(n,{format:T.RGFormat});
 this.out=RT(m);
 this.n=n;
 this.acc=0;
@@ -37,12 +38,14 @@ uOdd:{value:new T.Vector4()},
 };
 
 this.wave=look.mat(
-`uniform sampler2D t;uniform vec4 uDrop;uniform float uPx,uKeep;void main(){vec2 p=vUv;vec2 a=texture2D(t,p).xy;float l=texture2D(t,p+vec2(uPx,0.)).x+texture2D(t,p-vec2(uPx,0.)).x+texture2D(t,p+vec2(0.,uPx)).x+texture2D(t,p-vec2(0.,uPx)).x-4.*a.x;vec2 e=min(p,1.-p);float shore=smoothstep(0.,.07,min(e.x,e.y));float h=(2.*a.x-a.y+.105*l)*mix(.93,uKeep,shore);vec2 d=p-uDrop.xy;float g=uDrop.w*exp(-dot(d,d)/(uDrop.z*uDrop.z));gl_FragColor=vec4(clamp(h+g,-2.,2.),clamp(a.x+g,-2.,2.),0.,1.);}`,
+`uniform sampler2D t;uniform vec4 uDrop;uniform float uPx,uKeep,uTravel;void main(){vec2 p=vUv;vec2 a=texture2D(t,p).xy;float l=texture2D(t,p+vec2(uPx,0.)).x+texture2D(t,p-vec2(uPx,0.)).x+texture2D(t,p+vec2(0.,uPx)).x+texture2D(t,p-vec2(0.,uPx)).x-4.*a.x;vec2 e=min(p,1.-p);float shore=smoothstep(0.,.07,min(e.x,e.y));float h=(2.*a.x-a.y+uTravel*l)*mix(.93,uKeep,shore);vec2 d=p-uDrop.xy;float g=uDrop.w*exp(-dot(d,d)/(uDrop.z*uDrop.z));gl_FragColor=vec4(clamp(h+g,-2.,2.),clamp(a.x+g,-2.,2.),0.,1.);}`,
 {
 t:{value:null},
 uDrop:{value:new T.Vector4(0,0,1,0)},
 uPx:{value:1/n},
 uKeep:{value:0.9975},
+
+uTravel:{value:0.105*(n/256)**2},
 },
 );
 

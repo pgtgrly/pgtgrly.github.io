@@ -2,7 +2,6 @@
 
 import words from'/remix/parts/words.js';
 import{
-paper,
 place,
 random,
 wash,
@@ -18,7 +17,7 @@ max,
 abs,
 mix,
 }from'/remix/parts/paintbox.js';
-import{seat,block,rod,nut,screw,gold,black,scratch,NIGHT}from'./iron.js';
+import{impression,seat,block,rod,nut,screw,gold,black,scratch,NIGHT}from'./iron.js';
 
 function walnut(c,w,h,seed){
 const r=random(seed);
@@ -42,7 +41,7 @@ const widths=[
 [1,3,2,1,3,2],
 [4,3,2,3],
 ][row];
-return paper(784,256,(c)=>{
+return impression(784,256,(c)=>{
 c.translate(21,16);
 shadow(c,12,6,17,'#140b07ce');
 c.fillStyle='#190e07';
@@ -176,7 +175,7 @@ wheel(c,0,286,-226,134,t*0.072);
 seat(c,-378,-299,756,593,12,'#aa6130','#48200c',15);
 for(let i=0;i<3;i++){
 const offset=slide(i,time)*(i===2?42:i===1?-21:7);
-c.drawImage(drawers[i],-389,-297+174*i+offset);
+c.drawImage(drawers[i],-389,-297+174*i+offset,784,256);
 }
 for(let i=0;i<chunks.length;i++){
 const p=chunks[i];

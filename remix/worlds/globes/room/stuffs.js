@@ -19,23 +19,26 @@ colour:`float k = id.x; vec3 A = ${dark}, B = ${pale}; float m = tf(p + k, 6.); 
     float use = smoothstep(.45, .72, tf(p * 1. + 3.1, 5.)) * ${worn}; c = mix(c, B * 1.25, use * .6); c *= mix(${gapDark}, 1., id.z); rough = mix(.72, .38, use) + .12 * tn(p * 90., 90.);`,
 });
 
-export function materials(look,phone){
-const size=phone?512:1024;
+export function*materials(look,phone,spare){
+const size=spare?320:phone?512:1024;
 const bench=look.tile({
 ...boards(3,'1.','vec3(.115,.052,.022)','vec3(.34,.18,.085)'),
 size,
 bump:1.3,
 });
+yield;
 const floor=look.tile({
 ...boards(5,'.8','vec3(.045,.024,.014)','vec3(.13,.07,.038)'),
 size,
 bump:1.4,
 });
+yield;
 const plank=look.tile({
 ...boards(1,'.7','vec3(.05,.025,.013)','vec3(.145,.077,.04)',{joined:false}),
 size,
 bump:1.2,
 });
+yield;
 const wall=look.tile({
 size,
 bump:1.1,

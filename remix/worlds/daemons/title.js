@@ -5,11 +5,21 @@ import{R,LT}from'./pal.js';
 import{seeded,vn}from'./tex.js';
 const{min,max,abs,round,hypot,sin,PI}=Math;
 export class Fire{
-constructor(w,h,seed=5){
+
+
+static warm(w,h){
+const flame=new Fire(w,h);
+flame.step(170);
+return{w,h,d:flame.d,t:flame.t,seed:flame.r.state()};
+}
+static from({w,h,d,t,seed}){
+return new Fire(w,h,seed,d,t);
+}
+constructor(w,h,seed=5,pixels=new Uint8Array(w*h),t=0){
 this.w=w;
 this.h=h;
-this.r=seeded(seed);
-this.d=new Uint8Array(w*h);
+this.r=seeded(seed,true);
+this.d=pixels;
 this.ramp=Uint8Array.from({length:48},(_,i)=>
 i<1
 ?0
@@ -21,8 +31,7 @@ i<1
 ?(R.gold+9+(i-30)*0.5)|0
 :LT.cream,
 );
-this.feed=new Float32Array(w).fill(1);
-this.t=0;
+this.t=t;
 }
 step(n=1){
 const{w,h,d,r}=this;
@@ -31,9 +40,13 @@ this.t++;
 for(let x=0;x<w;x++)
 d[(h-1)*w+x]=min(
 47,
-max(0,((30+17*vn(x*0.045,this.t*0.05,99,999,3)+r()*6)*this.feed[x])|0),
+max(0,(30+17*vn(x*0.045,this.t*0.05,99,999,3)+r()*6)|0),
 );
-for(let y=0;y<h-1;y++)
+
+
+const first=max(0,h-1-this.t);
+if(first)r.skip(first*w);
+for(let y=first;y<h-1;y++)
 for(let x=0;x<w;x++){
 const q=r(),
 v=d[(y+1)*w+x],
@@ -116,7 +129,10 @@ const[w,L]=strokes(c);
 L.forEach((q)=>segs.push([X+q[0],q[1],X+q[2],q[3]]));
 X+=w+th+gap;
 }
-const S=h/(1+th),
+
+
+const wear=min(1,h/56),
+S=h/(1+th),
 W=Math.ceil((X-gap)*S)+16,
 H=h+dp+16+bend,
 d=new Uint8Array(W*H),
@@ -141,8 +157,9 @@ m=min(m,max(abs(qx)*0.86+abs(qy)*0.5,abs(qy)*0.86+abs(qx)*0.5,hypot(qx,qy)*0.93)
 }
 m=(m-t2)*S;
 m+=
-(vn(x*0.11,y*0.11,99,99,seed)-0.5)*2.6+
-max(0,vn(x*0.045,y*0.045,40,40,seed+4)-0.72)*16;
+wear*
+((vn(x*0.11,y*0.11,99,99,seed)-0.5)*2.6+
+max(0,vn(x*0.045,y*0.045,40,40,seed+4)-0.72)*16);
 D[y*W+x]=m;
 }
 const top=new Int16Array(W).fill(H),
@@ -163,7 +180,7 @@ g<0.34?R.brick+max(3,min(13,(q+7-g*14)|0)):R.violet+max(1,min(7,q|0));
 break;
 }
 }
-const E=5.4;
+const E=max(1.1,5.4*wear**1.67);
 for(let y=0;y<H;y++)
 for(let x=0;x<W;x++){
 const i=y*W+x,
@@ -176,7 +193,9 @@ n=vn(x*0.08,y*0.08,99,99,seed+7),
 f=vn(x*0.5,y*0.5,99,99,5),
 v=(y-8)/h;
 let q,
-ramp='teal';
+
+
+ramp=bend&&h<48?'gold':'teal';
 const chip=n+(m>-E-2?0.1:0)+(f-0.5)*0.16;
 if(m>-E){
 q=9.4-gy*3.2-gx*1.9;
@@ -184,16 +203,16 @@ if(gy>0.7)q=4+f*2;
 if(m>-1.1)q-=3;
 }else{
 q=14.6-v*8.6+(f-0.5)*1.6;
-if(m>-E-1.2)q-=3;
+if(m>-E-1.2)q-=3*wear;
 }
-if(chip>0.61){
+if(chip>0.61+(1-wear)*0.25){
 ramp=chip>0.69?'rust':'steel';
 q=(m>-E?q:q*0.8+1)+(f-0.5)*3-(chip>0.69?1:-1);
-}else if(chip>0.585){
+}else if(chip>0.585+(1-wear)*0.25){
 ramp='bone';
 q=min(15,q+3);
 }
-d[x*H+y]=R[ramp]+max(1,min(15,round(q)));
+d[x*H+y]=R[ramp]+max(1,min(15,round(q+(1-wear)*3)));
 }
 for(const[a,b,g,l,s]of scr)
 for(let k=0;k<l;k++){
@@ -214,8 +233,9 @@ y=(y0-arch(x))|0;
 for(let i=-3;i<=3;i++)
 for(let j=-3;j<=3;j++){
 const q=hypot(i,j);
-if(q>3.2||!inn(x+i,y+j))continue;
-d[(x+i)*H+y+j]=R.steel+max(1,min(15,round(q>2.4?3:9-i*1.6-j*2)));
+if(q>min(3.2,h*0.057)||!inn(x+i,y+j))continue;
+d[(x+i)*H+y+j]=
+R.steel+max(1,min(15,round(q>min(2.4,h*0.043)?3:9-i*1.6-j*2)));
 }
 }
 return{w:W,h:H,ox:W/2,oy:H,d,top};

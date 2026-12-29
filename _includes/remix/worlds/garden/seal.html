@@ -1,0 +1,15 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign die = game.mark | default: "M50 6L61 35 95 37 69 58 77 92 50 74 23 92 31 58 5 37 39 35Z" %}
+
+<svg viewBox="0 0 126 123" class="pebble" aria-hidden="true" focusable="false">
+  <ellipse cx="67" cy="103" rx="55" ry="12" fill="#624729" opacity=".21"/>
+  <path fill="#333128" d="M7 68Q16 10 62 10Q100 8 116 54L121 86Q105 119 38 110Q8 102 7 68"/>
+  <path fill="#676956" d="M8 71Q15 20 48 13Q96 0 114 59Q116 76 103 88Q85 105 34 99Q8 91 8 71"/>
+  <path fill="#959885" d="M14 67Q20 15 59 14Q97 10 110 61Q109 24 85 14Q13 -4 14 67"/>
+  <path fill="#c7c3a3" d="M31 26L46 17 65 14 57 17 48 19ZM102 39L110 61 109 53Z"/>
+  <path d="{{ die | escape }}" transform="translate(24 21) scale(.72)" fill="#1a201b" fill-rule="evenodd"/>
+  <path d="{{ die | escape }}" transform="translate(24 23) scale(.72)" fill="#faf0cc" fill-rule="evenodd"/>
+  <path fill="#576224" d="M74 107L83 94 92 95Q112 74 124 96L116 106 99 109 79 112ZM0 87Q2 76 18 78L37 88 44 102 25 101 2 99Z"/>
+  <path fill="#8c953a" d="M2 83L9 77 20 79 30 85 18 83 14 88ZM90 96Q112 76 119 91L106 89 99 95Z"/>
+  <use href="#garden-maple" transform="translate(102 27) rotate(44) scale(.78)" fill="#a94022"/>
+</svg>

@@ -33,6 +33,7 @@ look: {"name": "orangery", "first_ink": "#163e2f", "title": "Orangery", "says": 
 <link rel="modulepreload" href="/remix/worlds/orangery/harvest.js">
 <link rel="modulepreload" href="/remix/worlds/orangery/rain.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#tree">Skip to the words</a>
@@ -41,9 +42,7 @@ look: {"name": "orangery", "first_ink": "#163e2f", "title": "Orangery", "says": 
 <header class="arbour stop" data-stop="name">
   <nav aria-label="Site" class="ledge">
     <span aria-hidden="true"></span>
-    <a href="/remix/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
+    {% include remix/site-links.html %}
   </nav>
   <h1 data-view>{{ t.name }}</h1>
   <div class="welcome">
@@ -59,7 +58,7 @@ look: {"name": "orangery", "first_ink": "#163e2f", "title": "Orangery", "says": 
       <p class="live aside"><button type="button" data-tap>Tap the espalier to trim a shoot.</button></p>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ol class="cuttings">{% for k in talks %}
-        <li><a href="{{ k.link }}">{{ k.short }}<span>{{ k.event }}, {{ k.place }}</span></a></li>
+        <li><a href="{{ k.link }}"><b>{{ k.short }}</b><span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>
       {% endfor %}</ol>
     </div>
   </section>
@@ -96,7 +95,7 @@ look: {"name": "orangery", "first_ink": "#163e2f", "title": "Orangery", "says": 
       </div>
       <p class="live aside"><button type="button" data-tap>Tap an orange to send it rolling.</button></p>
       <ol class="cuttings">{% for p in remix_posts limit: 5 %}
-        <li><a href="{{ p.url }}">{{ p.title }}<span>{{ p.date | date: "%d %B %Y" }}</span></a></li>
+        <li><a href="{{ p.url }}"><b>{{ p.title }}</b><span>{{ p.date | date: "%d %B %Y" }}</span></a></li>
       {% endfor %}</ol>
     </div>
   </section>

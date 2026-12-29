@@ -36,7 +36,7 @@ return out;
 };
 
 export class Wall{
-constructor({model,play,at,two}){
+constructor({model,play,at,two,signal}){
 Object.assign(this,{play,two});
 this.items=[...document.querySelectorAll('[data-tube]')];
 this.on=-1;
@@ -135,8 +135,8 @@ turn:FACE+s.lean,
 );
 this.items.forEach((li,i)=>{
 const look=()=>this.wake(i);
-li.addEventListener('focusin',look);
-li.addEventListener('focusout',()=>this.wake(-1));
+li.addEventListener('focusin',look,{signal});
+li.addEventListener('focusout',()=>this.wake(-1),{signal});
 });
 }
 

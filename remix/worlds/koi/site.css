@@ -191,6 +191,62 @@ break-inside: avoid;
 }
 
 
+.front [data-cover] .menu {
+position: relative;
+}
+.front [data-cover] #first-view,
+.front [data-cover] #first-view .first-note {
+top: 100%;
+}
+.front .app .imprint {
+display: none;
+}
+@media screen {
+html:not(.developing, .lit) .front header[data-cover] h1 {
+--sheet: clamp(min(92vw, 10rem), min(97vw, 100svh - 15.6rem), 53rem);
+display: grid;
+place-items: center;
+padding: 0;
+margin: 0;
+min-height: var(--sheet);
+border: 0;
+background: var(--cover) center / var(--sheet) var(--sheet) no-repeat;
+font-size: calc(var(--letter) * var(--sheet));
+line-height: 1.1;
+color: var(--printed);
+}
+html:not(.developing, .lit) .front header[data-cover] h1 span {
+max-width: calc(var(--measure) * var(--sheet));
+}
+html:not(.developing, .lit) .front .app .imprint {
+display: inline-block;
+width: 1.19em;
+height: 1.19em;
+vertical-align: -0.21em;
+margin-inline-end: 0.36em;
+padding: 0.12em;
+fill: var(--pigment);
+background: var(--ground);
+border: 1px solid currentColor;
+border-radius: var(--stamp);
+}
+}
+@media screen and (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+html:not(.developing, .lit) .front header[data-cover] h1 {
+--sheet: clamp(10rem, 100svh - 11rem, 22rem);
+}
+}
+@media (forced-colors: active) {
+html:not(.developing, .lit) .front header[data-cover] h1 {
+background: none;
+color: CanvasText;
+}
+.front .app .imprint {
+fill: CanvasText;
+}
+}
+
+
 :root {
 --bg: #f5ead3;
 --ink: #192e2d;
@@ -636,4 +692,44 @@ background: #113736;
 .front .scroll > p.aside:has(> button[data-tap]) {
 --aside-gap: 0;
 margin-bottom: clamp(0.62rem, 1.9svh, 1.28rem);
+}
+
+
+.scroll .index-heading + .leaves {
+margin-top: 0.48rem;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+.front main .stop.near {
+padding: 3.55rem clamp(1.1rem, 4.9vw, 2.3rem) 2.15rem;
+}
+.near .pool {
+height: clamp(11.25rem, min(70vw, 26svh), 26rem);
+}
+.near .scroll {
+padding: 1.35rem clamp(1.05rem, 5vw, 2.6rem) 1.58rem;
+outline-offset: -0.57rem;
+line-height: 1.4;
+}
+.near .scroll p {
+text-wrap: pretty;
+}
+.near .scroll .aside {
+--aside-gap: 0;
+}
+.front .near .scroll > p.aside:has(> button[data-tap]) {
+margin-bottom: 0.25rem;
+}
+.scroll #h-t {
+margin-bottom: 0.42rem;
+}
+.near .scroll .leaves {
+margin-top: 0.53rem;
+}
+.near .leaves a {
+padding-block: 0.39rem;
+line-height: 1.25;
+}
+.near .leaves a span {
+margin-top: 0.15rem;
+}
 }

@@ -2,10 +2,11 @@
 
 import{whileVisible}from'/remix/parts/visible.js';
 import{apps}from'/remix/parts/apps.js';
+import{afterTurn}from'/remix/parts/reader.js';
 import{state}from'./state.js';
 import{mix,smooth}from'/remix/parts/kit/shape.js';
-import{root,canvas,q,pin,still,inner,world}from'./onelitre.js';
-import{G,P,led,W,U,A,tall,tops,places,RES,fit,switchTray}from'./stage.js';
+import{root,canvas,q,pin,still,inner,world,acts}from'./onelitre.js';
+import{G,P,led,W,U,A,tall,tops,tallness,places,RES,fit,switchTray}from'./stage.js';
 import{cancelBuild,stop,m,name,near,ask,view,advance}from'./step.js';
 import{pass,render}from'./draw.js';
 import{wake,settle}from'./pace.js';
@@ -58,9 +59,43 @@ if(!still)o.sv=m.x<0.5?-1.8:1.8;
 if(!o.comb)led.total(o)>o.cap*0.18?led.empty(o,near):led.fill(o,near);
 });
 });
+
+
+
+let wallWidth=innerWidth,
+readingTop=scrollY;
+function turn(){
+if(wallWidth===innerWidth||inner||pin||!tops.length)return;
+wallWidth=innerWidth;
+const mid=readingTop/U+0.45;
+const i=Math.max(
+0,
+tops.findLastIndex((y)=>y<=mid),
+);
+const part=acts[i];
+const r=part.getBoundingClientRect();
+let target=scrollY+r.top+(r.height*(mid-tops[i]))/tallness[i]-innerHeight*0.45;
+if(i===0&&readingTop<2)target=0;
+if(part.classList.contains('studio')){
+
+
+const side=innerWidth>innerHeight;
+const heading=part.querySelector('h2').getBoundingClientRect();
+target=afterTurn(
+Math.min(target,scrollY+heading.top-10),
+part,
+null,
+()=>({top:56,bottom:innerHeight-(side?10:56)}),
+part.querySelector('[data-step="1"]'),
+);
+}
+scrollTo({top:target,behavior:'instant'});
+readingTop=scrollY;
+}
 addEventListener(
 'scroll',
 ()=>{
+if(wallWidth===innerWidth)readingTop=scrollY;
 if(!still||!W)return;
 advance(0.016);
 render();
@@ -119,6 +154,7 @@ let sized=0;
 const resized=()=>{
 clearTimeout(sized);
 sized=setTimeout(()=>{
+turn();
 if(fit()&&(still||pin)){
 if(pin)scrollTo({top:view()[1]*U,behavior:'instant'});
 advance(0.016);

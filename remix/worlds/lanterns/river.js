@@ -1,14 +1,19 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{max,min,sin,cos,random,wash}from'/remix/parts/paintbox.js';
-const STEPS=53;
+import{low}from'./silk.js';
+
+
+const STEPS=low?32:53;
+const COLUMNS=low?424:604,
+ROWS=low?124:173;
 export function river(){
 const mirror=document.createElement('canvas');
-mirror.width=604;
-mirror.height=173;
+mirror.width=COLUMNS;
+mirror.height=ROWS;
 const crop=mirror.getContext('2d',{alpha:false});
 const r=random(967);
-const gleams=Array.from({length:118},()=>[r(),r(),r(),r()]);
+const gleams=Array.from({length:low?76:118},()=>[r(),r(),r(),r()]);
 
 
 
@@ -22,7 +27,7 @@ ratio;
 function copy(s,y,t){
 const{W,H,sharp,c}=s;
 const h=min((H-y)*1.36,y);
-crop.drawImage(c.canvas,0,(y-h)*sharp,W*sharp,h*sharp,0,0,604,173);
+crop.drawImage(c.canvas,0,(y-h)*sharp,W*sharp,h*sharp,0,0,COLUMNS,ROWS);
 last=t;
 scroll=s.scroll;
 app=s.app;
@@ -62,16 +67,16 @@ const a=i/STEPS,
 b=(i+1)/STEPS;
 const start=-a*a*high,
 end=-b*b*high;
-const v=max(1,(b*b-a*a)*173);
+const v=max(1,(b*b-a*a)*ROWS);
 const surge=sin(i*3.57+t*1.8)*0.58+sin(0.79*i+t*3.8)*0.36;
 const dx=surge*(4+28*a)*motion;
-const sy=min(172,max(0,173*(1-b*b)+surge*4.6));
+const sy=min(ROWS-1,max(0,ROWS*(1-b*b)+surge*4.6));
 c.drawImage(
 mirror,
 0,
 sy,
-604,
-min(v,173-sy),
+COLUMNS,
+min(v,ROWS-sy),
 dx-32*motion,
 end,
 W+64*motion,

@@ -1,11 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark,readingApp}from'/remix/parts/reader.js';
+import{paced}from'/remix/parts/surface.js';
+import{whenVisible}from'/remix/parts/visible.js';
 import{prepared}from'/remix/parts/linking.js';
 import{gl,open,soft,clamp,mix,smooth}from'./walk/gl.js';
 import{Hall}from'./walk/hall.js';
 import{Runner,TINTS,row,wide}from'./walk/runner.js';
 import{nameLines}from'/remix/parts/kit/strokes.js';
-import{School}from'./walk/learn.js';
+import{School,first,child,rng}from'./walk/learn.js';
 import READY,{TOGETHER}from'./walk/school.js';
 import{LEARNED,face}from'./walk/crew.js';
 import{apps}from'/remix/parts/apps.js';
@@ -16,16 +19,32 @@ $=(s)=>document.querySelector(s),
 $$=(s)=>[...document.querySelectorAll(s)],
 q=new URLSearchParams(location.search),
 pinned=q.has('u'),
-still=matchMedia('(prefers-reduced-motion: reduce)').matches||q.has('still'),
+reduce=matchMedia('(prefers-reduced-motion: reduce)'),
 title=document.title,
 FAR=15;
-const canvas=$('.view');
+const canvas=$('.view'),
+lifetime=new AbortController(),
+{signal}=lifetime;
+let still=reduce.matches||q.has('still');
 open(canvas);
-canvas.addEventListener('webglcontextlost',()=>root.classList.remove('deep','lit'));
-root.classList.toggle('calm',still);
+canvas.addEventListener(
+'webglcontextlost',
+()=>{
+const restore=bookmark();
+lifetime.abort();
+root.classList.remove('deep','lit','calm');
+root.classList.add('flat');
+restore();
+},
+{once:true},
+);
 const hall=new Hall(),
 stops=$$('.stop'),
 texts=stops.map((s)=>s.querySelector('.text')),
+brief=$('.studio .brief'),
+feature=$('.studio .feature'),
+note=$('[data-note]'),
+intro=note.textContent,
 N=stops.length,
 LINES=nameLines({narrow:false}),
 NAME=[...LINES.join('')];
@@ -38,7 +57,13 @@ tops=[],
 pos=0,
 t=0,
 last=0,
-busy=true,
+frame=0,
+seat=[],
+split=false,
+short=false,
+prefix=0,
+column=0,
+side=0,
 pace=16,
 settle=0,
 shake=0;
@@ -59,9 +84,22 @@ return{};
 }
 })();
 let school=null,
+keep=0,
+lessons=0,
+release=0;
+function save(){
+if(!keep)return;
+clearTimeout(keep);
 keep=0;
+try{
+localStorage.setItem(KEY,JSON.stringify(book));
+}catch{
+
+}
+}
 const ask=(list,more)=>school?.postMessage({want:list,...more});
 function heard({data:m}){
+if(still||document.hidden||signal.aborted)return;
 const r=pupils.get(m.id);
 if(m.id==='crowd'){
 crowd.news=m;
@@ -70,6 +108,7 @@ return;
 if(!r)return;
 r.learn(m.best[0].g,m.gen,m.best[0].far);
 if(m.id[0]==='n'){
+trace=null;
 r.log=(r.log||[]).concat(+m.best[0].far.toFixed(2));
 if(r.log.length>160)r.log=r.log.filter((_,i)=>i%2);
 book[m.id]={
@@ -83,29 +122,25 @@ far:+b.far.toFixed(2),
 })),
 };
 clearTimeout(keep);
-keep=setTimeout(()=>{
-try{
-localStorage.setItem(KEY,JSON.stringify(book));
-}catch{
-
-}
-},1500);
+keep=setTimeout(save,1500);
 }
 report();
 }
 function report(){
 if(still&&q.has('still'))return;
 if(still){
-$('[data-note]').textContent='These jelly letters stand still when you choose less motion.';
+note.textContent='These jelly letters stand still when you choose less motion.';
 return;
 }
 const n=NAME.map((_,i)=>book['n'+i]).filter(Boolean);
-if(!n.length)return;
+if(!n.length){
+note.textContent=intro;
+return;
+}
 const best=n.reduce((a,b)=>(b.best[0].far>a.best[0].far?b:a)),
 i=NAME.findIndex((_,k)=>book['n'+k]===best),
 goes=n.reduce((a,b)=>a+b.gen*24,0);
-$('[data-note]').textContent=
-`The letters have tried to walk ${goes.toLocaleString('en')} times, and ${NAME[i]} leads at ${best.best[0].far.toFixed(1)} metres in five seconds.`;
+note.textContent=`The letters have tried to walk ${goes.toLocaleString('en')} times, and ${NAME[i]} leads at ${best.best[0].far.toFixed(1)} metres in five seconds.`;
 }
 
 
@@ -177,8 +212,21 @@ do tries=own.next({},4);
 while(performance.now()<until&&own.gen<9);
 return{gen:own.gen,tries};
 };
+function warmUp(){
+const r=rng(5),
+parent=made('A'),
+p=crowd.all[0]?.p||new Runner('A').p;
+return{
+gen:0,
+tries:Array.from({length:24},(_,i)=>({
+g:parent&&i<8?(i?child(parent,null,r,1):parent):first(p,r,0.22),
+})),
+};
+}
 const newHeat=()=>{
-const m=crowd.news||(school&&!pinned?null:local()),
+
+
+const m=crowd.news||(pinned?local():warmUp()),
 made_=m?.tries||Array.from({length:24},()=>({g:null}));
 crowd.all=made_.slice(0,soft?14:24).map((g,i)=>{
 const r=crowd.all[i]||new Runner('A',{tint:TINTS[2]});
@@ -200,6 +248,7 @@ crowd.trail=[];
 crowd.lead=crowd.all[0];
 crowd.heat=m?.gen||0;
 };
+let trace,paper;
 const chart=()=>{
 const c=SETS[0].cam,
 top=(H*c.f)/c.s,
@@ -215,6 +264,7 @@ return{x:c.x,y:(y0+y1)/2,w,h:y1-y0,roll:0};
 };
 const curves=()=>{
 if(!sheet||Math.abs(pos)>0.98)return[];
+if(trace)return trace;
 const{x,w,y0,y1}=sheet,
 a=x-w/2+0.22,
 b=x+w/2-0.22,
@@ -222,7 +272,7 @@ h=y1-y0-0.42,
 all=name.map((r)=>r.log||[]),
 n=Math.max(12,...all.map((l)=>l.length)),
 m=Math.max(2,...all.flat());
-return all
+trace=all
 .map((l,i)=>{
 const o=[];
 for(let k=1;k<l.length;k++)
@@ -239,6 +289,7 @@ y0+0.18+h*clamp(l[k]/m),
 return{list:o,tint:TINTS[i].map((v)=>v*0.8),w:0.02,back:true};
 })
 .filter((o)=>o.list.length);
+return trace;
 };
 
 const rocket={
@@ -269,7 +320,6 @@ burst.t=burst.fuse=-1;
 burst.drops.length=0;
 bomb.rate=0.8;
 }
-cast(1);
 const SETS=[
 {
 lay(){
@@ -278,18 +328,22 @@ B=name.slice(LINES[0].length),
 w=Math.max(wide(A),wide(B));
 row(A,0,1.86);
 row(B,0,0.36);
+if(!slim&&(short||H-seat[0]<H*0.52)){
+const s=Math.min((W-side-W*0.065)/w,((H-62)*0.81)/3.36);
+return{s,left:0.025,f:Math.min(0.925,(H*0.5+28+s*1.63)/H)};
+}
 return slim
 ?{s:fits(w+0.12,3.3),x:w/2}
 :{
 s:Math.min((W*0.945)/w,(H*0.8)/3.36),
 left:0.026,
 get f(){
-return clamp((H*0.96-texts[0].offsetHeight-14+1.7*this.s)/H,0.7,0.875);
+return clamp((H*0.96-seat[0]-14+1.7*this.s)/H,0.7,0.875);
 },
 };
 },
 who:()=>name,
-rolls:()=>(slim&&!still?[chart()].filter(Boolean):[]),
+rolls:()=>(paper?[paper]:[]),
 },
 {
 lay(){
@@ -675,31 +729,66 @@ pull:[],
 let room=1,
 sheet=null;
 const fits=(w,tall)=>Math.min((W*0.955)/w,(H*room)/tall);
+function measure(){
+const parts=texts.map((x)=>x.offsetHeight);
+split=!parts[1];
+prefix=split?brief.offsetHeight:0;
+if(split)parts[1]=feature.offsetHeight;
+return parts;
+}
 function lay(){
 W=root.clientWidth;
 H=innerHeight;
-slim=W<760;
-texts.forEach((x)=>{
-x.style.setProperty('--h',x.offsetHeight+'px');
-x.parentElement.style.setProperty('--paper',x.offsetHeight+'px');
+short=matchMedia('(min-width:530px) and (orientation:landscape) and (max-height:520px)').matches;
+slim=W<760&&!short;
+seat=measure();
+side=texts[0].offsetWidth;
+column=(split?feature:texts[1]).getBoundingClientRect().right;
+const lead=slim?Math.max(H*0.34,H-prefix-16):H*0.06;
+stops[1].style.setProperty('--arrival',lead+'px');
+texts.forEach((x,i)=>{
+x.style.setProperty('--h',seat[i]+'px');
+x.parentElement.style.setProperty('--paper',seat[i]+(split&&i===1?prefix+lead:0)+'px');
 });
 tops=stops.map((s)=>s.offsetTop).concat(root.scrollHeight);
-K=Math.min(devicePixelRatio||1,2);
-SETS.forEach((S,i)=>{
 
-room=slim?Math.max(0.32,(H-texts[i].offsetHeight-22)/H):1;
+
+const pixels=soft&&!pinned?1_650_000:3_700_000;
+K=Math.min(devicePixelRatio||1,2,Math.sqrt(pixels/(W*H)));
+SETS.forEach(place);
+sheet=trace=null;
+paper=slim&&!still?chart():null;
+size();
+}
+function place(S,i){
+
+room=slim?Math.max(0.32,(H-seat[i]-22)/H):1;
 const c=S.lay();
 if(slim){
 c.f=i===2?Math.min(0.56,room-0.03):room-(i===3?0.075:16/H);
-if(i===0)c.s=Math.min(c.s,Math.max(0.16*H,c.f*H-105)/3.52);
+if(i===0)c.s=Math.min(c.s,Math.max(0.16*H,c.f*H-Math.min(105,H*0.13))/3.52);
 if(i===3)c.s=Math.min(c.s,(H*c.f)/2.15);
+
+
+const high=i===0&&still?3.25:i===1?(mould?4.8:3.55):i===3?1.85:0;
+if(high){
+const middle=0.5*(room+(high*c.s+(i?0:62))/H);
+c.f=Math.min(c.f,mix(c.f,middle,0.78));
+}
 }
 c.tall=slim?7.6:3.75;
 if(c.left!==undefined)c.x=(c.at??i*FAR)+W/2/c.s-(c.left*W)/c.s;
-if(c.right!==undefined)c.x=c.end-W/2/c.s+(c.right*W)/c.s;
+if(c.right!==undefined){
+const span=i===4?3.5:c.end-i*FAR;
+c.s=Math.min(c.s,Math.max(0.18*W,W-column-W*0.058)/span);
+c.x=c.end-span/2-column/(2*c.s);
+if(short&&(i===1||i===3)){
+const high=i===1?(mould?4.8:3.55):1.95;
+c.f=Math.min(c.f,0.53+(high*c.s*0.5)/H);
+}
+}
+if(short&&i===2)c.x-=(column*0.58)/c.s;
 S.cam=c;
-});
-size();
 }
 function size(){
 const k=K*res,
@@ -729,7 +818,8 @@ now=n;
 if(!still)SETS[n].enter?.();
 enter(n);
 }
-if(!still)
+if(still)pose();
+else
 SETS.forEach((S,k)=>{
 if(Math.abs(k-pos)>0.98)return;
 for(const r of S.who())r.move(dt);
@@ -830,14 +920,16 @@ if(n===2||n===1)
 ask([{id:'crowd',letter:'A',seed:seed(),most:200,crowd:true,keen:n===2?4:1}]);
 if(n===5&&!game.began){
 game.began=1;
-setTimeout(()=>{
-if(now===5&&!game.on)$('[data-run]').click();
+release=setTimeout(()=>{
+release=0;
+if(!still&&!document.hidden&&now===5&&!game.on)$('[data-run]').click();
 },1500);
 }
 }
 const seed=()=>(Math.random()*1e9)|0;
 function begin(){
-if(school||still)return;
+lessons=0;
+if(school||still||document.hidden||signal.aborted)return;
 try{
 school=new Worker('/remix/worlds/walkers/walk/worker.js',{type:'module'});
 school.onmessage=heard;
@@ -861,28 +953,30 @@ console.warn(e);
 }
 }
 const quality=()=>{
-res=soft?(pinned||still?+(q.get('res')||1)/1:0.42):1;
+const pixels=innerWidth*innerHeight*Math.min(2,devicePixelRatio||1)**2;
+const moving=Math.min(1,Math.max(0.42,Math.sqrt(102400/Math.max(1,pixels))));
+res=soft?(pinned||still?clamp(+(q.get('res')||1)||1,0.25,1.5):moving):1;
 };
-function tick(n){
-requestAnimationFrame(tick);
-if(document.hidden){
-last=n;
-return;
+const show=paced(gl,draw);
+function wake(){
+if(!frame&&!signal.aborted&&!document.hidden&&!pinned)frame=requestAnimationFrame(tick);
 }
-const gone=Math.max(0,n-last);
+function tick(n){
+frame=0;
+if(document.hidden||signal.aborted)return;
+const gone=last?Math.max(1,n-last):16;
 last=n;
+syncApp();
 if(still){
-if(!busy)return;
-busy=false;
 step(0);
-draw();
+show(null,true);
 return;
 }
 if(gone<250){
 pace=mix(pace,gone,0.06);
 if(++settle>60){
 if(pace>25&&res>0.4){
-res*=0.85;
+res=Math.max(0.4,res*0.85);
 settle=0;
 size();
 }else if(pace<12.5&&res<1){
@@ -893,13 +987,15 @@ size();
 }
 }
 step(Math.min(0.05,gone/1000));
-draw();
+show();
 if(!root.classList.contains('lit')){
 root.classList.add('lit');
-setTimeout(begin,300);
+lessons=setTimeout(begin,300);
 }
+wake();
 }
 const go=(u)=>{
+if(u===1&&split)return locate(1,true);
 const i=Math.min(N-1,Math.floor(u));
 scrollTo({
 top:
@@ -908,47 +1004,174 @@ tops[i]+
 behavior:'instant',
 });
 };
-if(still){
+
+
+function pose(){
+if(!crowd.all.length&&Math.abs(pos-2)<0.98){
 newHeat();
 for(let i=0;i<64;i++)SETS[2].move(0.05);
+follow=SETS[2].follow();
+}
+if(!pen.tips&&Math.abs(pos-4)<0.98){
 for(let i=0;i<90;i++){
 pen.move(0.05);
 SETS[4].move(0.05);
 }
-follow=SETS[2].follow();
+}
+}
+let turn=0;
+function syncApp(){
+if(!turn)return;
+cast(turn);
+turn=0;
+place(SETS[1],1);
+}
+function reached(i,app){
+if(!i)return 0;
+if(i===1&&split){
+if(!app)return tops[1];
+
+
+const start=tops[1]+brief.offsetTop+prefix;
+const rest=slim?H-seat[1]-13:(H-seat[1])/2;
+return start+Math.max(20,H*0.48-rest+12);
+}
+if(seat[i]>H&&!app)return tops[i]-H*0.05;
+return tops[i]+(tops[i+1]-tops[i])*0.3;
+}
+function locate(i,app){
+scrollTo({top:reached(i,app),behavior:'instant'});
+}
+let atTop=true,
+stop=0,
+progress=0,
+appInSight=false;
+function remember(){
+if(pending||root.clientWidth!==W||Math.abs(innerHeight-H)>100)return;
+const y=scrollY;
+atTop=y<2;
+stop=0;
+while(stop<N-1&&tops[stop+1]<=y+H*0.5)stop++;
+progress=(y+H*0.5-tops[stop])/(tops[stop+1]-tops[stop]);
+if(stop===1){
+const arrow=feature.querySelector('[data-step="1"]')?.getBoundingClientRect();
+appInSight=arrow&&arrow.bottom>0&&arrow.top<H;
+}else appInSight=false;
+}
+let pending=0;
+function resize(){
+if(document.hidden||signal.aborted)return;
+if(pending)return;
+pending=requestAnimationFrame(()=>{
+pending=0;
+const oldH=H;
+lay();
+if(pinned)go(+q.get('u')||0);
+else if(!atTop){
+const app=stop===1&&appInSight&&readingApp(false);
+if(app)locate(stop,app);
+else if(Math.abs(oldH-H)>94||stop>0)
+scrollTo({
+top:tops[stop]+progress*(tops[stop+1]-tops[stop])-H*0.5,
+behavior:'instant',
+});
+}
+remember();
+if(pinned)draw();
+else wake();
+});
+}
+function pause(){
+cancelAnimationFrame(pending);
+cancelAnimationFrame(frame);
+frame=pending=last=0;
+clearTimeout(lessons);
+if(release){
+clearTimeout(release);
+release=game.began=0;
+}
+save();
+school?.postMessage({on:false});
+show.cancel();
+}
+function resume(){
+if(signal.aborted||document.hidden||pinned)return;
+if(!still){
+if(!school)lessons=setTimeout(begin,300);
+else{
+school.postMessage({on:true});
+enter(now);
+}
+}
+resize();
 }
 await prepared(gl);
+await whenVisible();
+if(signal.aborted)throw new Error('Lost the hall while it was being painted.');
+const restore=bookmark();
+root.classList.add('deep');
+root.classList.toggle('calm',still);
+report();
+cast(1);
 quality();
 lay();
-apps.onFrame(({d})=>{
-cast(d);
-lay();
-busy=true;
-if(still||pinned)draw();
+restore((i,section,app)=>locate(i,app));
+remember();
+const off=apps.on(({d})=>{
+turn=d;
+if(pinned){
+syncApp();
+draw();
+}else wake();
 });
-let hold;
-const again=()=>{
-clearTimeout(hold);
-hold=setTimeout(()=>{
-lay();
-busy=true;
-},90);
-};
-addEventListener('resize',()=>{
+const observer=new ResizeObserver(()=>{
+const oldPrefix=prefix;
+if(measure().some((height,i)=>height!==seat[i])||prefix!==oldPrefix)resize();
+});
+for(const x of[...texts,brief,feature])observer.observe(x);
+addEventListener(
+'resize',
+()=>{
 if(root.clientWidth===W&&Math.abs(innerHeight-H)<130&&matchMedia('(pointer: coarse)').matches)
 return;
-again();
-});
-const observer=new ResizeObserver(again);
-for(const x of texts)observer.observe(x);
+resize();
+},
+{signal},
+);
 addEventListener(
 'scroll',
 ()=>{
-busy=true;
+remember();
+wake();
 },
-{passive:true},
+{passive:true,signal},
 );
-document.addEventListener('visibilitychange',()=>school?.postMessage({on:!document.hidden}));
+document.addEventListener('visibilitychange',()=>(document.hidden?pause():resume()),{signal});
+reduce.addEventListener(
+'change',
+()=>{
+if(q.has('still')||pinned)return;
+pause();
+still=reduce.matches;
+root.classList.toggle('calm',still);
+cast(1);
+quality();
+report();
+resume();
+},
+{signal},
+);
+signal.addEventListener(
+'abort',
+()=>{
+pause();
+school?.terminate();
+observer.disconnect();
+off();
+for(const b of $$('[data-forget], [data-how], [data-run]'))b.onclick=null;
+},
+{once:true},
+);
 
 
 const at=(e)=>[(e.clientX-W/2)/cam.s+cam.x,(H*cam.f-e.clientY)/cam.s];
@@ -967,7 +1190,9 @@ best=[r,i];
 }
 return best;
 };
-canvas.addEventListener('click',(e)=>{
+canvas.addEventListener(
+'click',
+(e)=>{
 if(still||String(getSelection()))return;
 const found=near(...at(e));
 if(!found)return;
@@ -980,7 +1205,9 @@ const push=2.8/(1+10*(dx*dx+dy*dy));
 v[k]+=push;
 u[k]+=push*dx;
 }
-});
+},
+{signal},
+);
 
 $('[data-forget]').onclick=()=>{
 try{
@@ -990,6 +1217,7 @@ localStorage.removeItem(KEY);
 }
 name.forEach((r,i)=>{
 delete book['n'+i];
+trace=null;
 r.log=[];
 r.b.g=null;
 r.next=null;
@@ -998,13 +1226,15 @@ r.b.pull.fill(0);
 r.fall(0.7);
 });
 ask(NAME.map((l,i)=>({id:'n'+i,letter:l,seed:seed(),keen:3,most:160,anew:true})));
-$('[data-note]').textContent='They are starting again from scratch.';
+note.textContent='They are starting again from scratch.';
 };
-$('[data-light]')?.addEventListener('click',()=>{
+$('[data-light]')?.addEventListener(
+'click',
+()=>{
 if(mould){
 mould.bounce(still);
-busy=true;
-if(pinned)requestAnimationFrame(draw);
+if(pinned)draw();
+else wake();
 return;
 }
 if(still){
@@ -1013,11 +1243,14 @@ bang();
 for(let i=0;i<9;i++)SETS[1].move(0.05);
 burst.t=0.5;
 }else burst.t=-1;
-busy=true;
+if(pinned)draw();
+else wake();
 return;
 }
 if(burst.t<0&&burst.fuse<0)burst.fuse=0;
-});
+},
+{signal},
+);
 const HOW={
 step:{
 bump:0.055,
@@ -1035,7 +1268,7 @@ talk.forEach((r,i)=>{
 r.how=how;
 if(!on)r.learn(made(r.letter,1)||r.b.g,0,0);
 });
-busy=true;
+wake();
 ask(
 talk.map((r,i)=>({
 id:'k'+i,
@@ -1060,23 +1293,34 @@ b.setAttribute('aria-pressed',game.on);
 b.textContent=game.on?'Stand still':'Let them run';
 };
 for(const a of $$('a[href^="#"]'))
-a.addEventListener('click',(e)=>{
+a.addEventListener(
+'click',
+(e)=>{
 const s=$(a.getAttribute('href'));
 if(!s)return;
 e.preventDefault();
 const i=stops.indexOf(s);
 scrollTo({
-top:tops[i]+(i>0?(tops[i+1]-tops[i])*0.32:0),
+top:reached(i),
 behavior:still?'instant':'smooth',
 });
 s.tabIndex=-1;
 s.focus({preventScroll:true});
-});
-document.addEventListener('focusin',(e)=>{
+},
+{signal},
+);
+document.addEventListener(
+'focusin',
+(e)=>{
+if(!e.target.matches(':focus-visible')||e.target.matches('.stop'))return;
 const i=texts.findIndex((x)=>x.contains(e.target));
-if(i<0||(Math.round(pos)===i&&Math.abs(pos-i)<0.3))return;
-scrollTo({top:tops[i]+(i>0?(tops[i+1]-tops[i])*0.32:0),behavior:'instant'});
-});
+if(i<0)return;
+const r=e.target.getBoundingClientRect();
+if(r.top>=0&&r.bottom<=H)return;
+e.target.scrollIntoView({block:'center',behavior:'instant'});
+},
+{signal},
+);
 window.world={
 run:(n)=>{
 for(let i=0;i<n;i++)step(0.05);
@@ -1118,9 +1362,4 @@ ready();
 step(0);
 draw();
 ready();
-}
-report();
-requestAnimationFrame((n)=>{
-last=n;
-if(!pinned)tick(n);
-});
+}else wake();

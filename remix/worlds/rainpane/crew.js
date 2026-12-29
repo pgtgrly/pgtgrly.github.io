@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
-import{calm}from'./page.js';
+import{spare,calm}from'./page.js';
 import{VERTEX,FRAGMENT}from'./crew-form.js';
 
 const WIDE=1.22,
@@ -47,7 +47,7 @@ layout(x,y,half,rest=false){
 this.rest=rest;
 this.at=[x,y];
 this.unit=half/WIDE;
-const px=Math.min(760,Math.round(half*2*this.gx.canvas.height));
+const px=Math.min(spare?410:760,Math.round(half*2*this.gx.canvas.height));
 this.target=this.gx.target('crew',px,(px*HIGH)/WIDE,'RGBA',true);
 }
 

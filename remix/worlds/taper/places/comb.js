@@ -194,11 +194,12 @@ LID,
 );
 this.hang();
 const aside=$('.aside',this.el);
-this.pin(
+const note=this.pin(
 aside,
 world.tall?2.35:3.6,
 world.tall?[-1.6,-0.3,this.front+0.01]:[-3.5,-0.12,this.front+0.01],
 );
+if(world.low)this.fit(note,world.w*0.058,world.h*0.829,world.w*0.87);
 }
 
 hang(){

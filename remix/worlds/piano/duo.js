@@ -4,6 +4,7 @@
 import{clamp,mix,rng}from'/remix/parts/kit/shape.js';
 import{emblem,dog,penguin,robot}from'./figures.js';
 import{apps}from'/remix/parts/apps.js';
+import{spare}from'./page.js';
 import{speller}from'/remix/parts/words.js';
 
 const r=rng(11),
@@ -46,7 +47,11 @@ this.away=0;
 this.out=false;
 this.quiet=0;
 this.feed={app:apps.app,was:null,t:1,d:1};
-apps.onFrame(({app,was,d})=>this.change(app,was,d));
+}
+listen(){
+this.feed.app=apps.app;
+const off=apps.onFrame(({app,was,d})=>this.change(app,was,d));
+this.w.signal.addEventListener('abort',off,{once:true});
 }
 
 
@@ -112,7 +117,18 @@ this.quiet=0;
 
 change(app,was,d){
 const{w,feed}=this;
-Object.assign(feed,{app,answer:false,was:feed.t<0.45?feed.was:was,t:w.calm?1:0,d});
+
+
+
+Object.assign(feed,{
+app,
+answer:false,
+was:feed.t<0.45?feed.was:was,
+t:w.calm||w.card.soft||spare?1:0.1,
+d,
+stamp:true,
+start:performance.now(),
+});
 this.quiet=0;
 w.bang.change(app,d);
 w.sound.play('feed');
@@ -171,7 +187,9 @@ b.wave=b.happy=1;
 f.howl=f.happy=1;
 }
 if(feed.t<1){
-feed.t=Math.min(1,feed.t+dt/0.36);
+const before=Math.floor(feed.t*6);
+feed.t=Math.min(1,Math.max(feed.t+dt/0.24,0.1+(performance.now()-feed.start)/240));
+if(Math.floor(feed.t*6)>before)feed.stamp=true;
 this.#ring();
 }
 }

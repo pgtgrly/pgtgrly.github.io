@@ -3,7 +3,11 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 
-const SHADOW_SIZE=2048;
+const SHADOW_SIZE=document.documentElement.hasAttribute('data-low-power')
+?768
+:Math.min(innerWidth,innerHeight)<620
+?1280
+:2048;
 const NEAR=12;
 const FAR=2400;
 export const OWN=1;

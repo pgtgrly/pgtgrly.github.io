@@ -10,7 +10,7 @@ import{min,max,round,sqrt,root,$,calm,still,pin,clamp,CLOTHS,FAR}from'./insideou
 
 export const canvas=$('.stage'),
 band=canvas.hasAttribute('data-band');
-if(!root.classList.contains('js'))root.classList.add('js');
+if(band)root.classList.add('js');
 const gl=canvas.getContext('webgl2',{
 antialias:false,
 alpha:false,
@@ -67,6 +67,17 @@ art.name,
 const app=sewn();
 art.bomb=S.picture(app?stitchedArt(tall,app,false):bombArt(tall),art.bomb);
 art.boom=S.picture(app?stitchedArt(tall,app,true):boomArt(tall),art.boom);
+
+
+if(short){
+if(all)
+for(const slots of[pages,boomPage]){
+for(const texture of slots)if(texture)gl.deleteTexture(texture);
+slots.fill(null);
+}
+releasePaper();
+return;
+}
 const d=density(compact?1.04e6:1.9e6)*(soft?0.88:1);
 leaves.forEach((l,i)=>{
 if(!all&&i!==2)return;
@@ -79,6 +90,42 @@ releasePaper();
 leaves[2].classList.toggle('blown',state.blown);
 };
 
+
+const slack=[],
+read=[];
+export function measure(only){
+if(band)return;
+const list=only==null?leaves:[leaves[only]];
+const heights=list.map((l)=>(short?max(0,l.scrollHeight-l.clientHeight):0));
+heights.forEach((h,j)=>{
+const i=only??j;
+if(slack[i]!==h)acts[i].style.setProperty('--extra',h+'px');
+slack[i]=h;
+read[i]=-1;
+if(!h)leaves[i].scrollTop=0;
+});
+const y=scrollY;
+tops=acts.map((a)=>a.getBoundingClientRect().top+y);
+lift();
+}
+export function lift(){
+if(!short)return;
+for(let i=0;i<leaves.length;i++){
+if(!slack[i])continue;
+const y=round(max(0,min(slack[i],scrollY-tops[i])));
+if(y===read[i])continue;
+leaves[i].scrollTop=read[i]=y;
+}
+}
+export function readAt(i,control){
+if(!slack[i]||!control||!leaves[i].contains(control))return tops[i];
+const b=leaves[i].getBoundingClientRect(),
+a=(control.closest('.apps-nav')??control).getBoundingClientRect(),
+dy=a.top<b.top+4?a.top-b.top-10:a.bottom>b.bottom-4?a.bottom-b.bottom+10:0;
+return tops[i]+max(0,min(slack[i],leaves[i].scrollTop+dy));
+}
+
+
 export const fit=()=>{
 const w=canvas.clientWidth,
 h=canvas.clientHeight;
@@ -87,14 +134,14 @@ if(w!==W||h!==H)stale=true;
 W=w;
 H=h;
 tall=!band&&W<H*0.8;
-short=!band&&H<560&&W>H;
+short=!band&&H<640&&W>H;
 root.classList.toggle('short',short);
 R=band
 ?H*0.355
 :tall
 ?min(W*0.8,H*0.4)
 :short
-?min(W*0.24,H*0.41)
+?min(W*0.218,H*0.37)
 :min(H*0.47,W*0.43);
 root.style.setProperty('--ball',R+'px');
 dpr=density(compact?1.45e6:2.8e6)*state.scale;
@@ -110,13 +157,12 @@ const v=viewOf(i);
 l.style.setProperty('--ball',v.r+'px');
 l.style.setProperty('--dy',(-v.up*H)/2+'px');
 });
-const y=scrollY;
-tops=acts.map((a)=>a.getBoundingClientRect().top+y);
+measure();
 return true;
 };
 export const viewOf=(k)=>{
 const bomb=k===2||k==='boom',
-side=short?0.47:0;
+side=short?0.51:0;
 return bomb
 ?{r:R*(tall&&H<=752?0.98:0.84),up:short?-0.17:tall?-0.03:-0.135,side}
 :{r:R,up:band?-0.1:short?-0.08:0,side};
@@ -136,7 +182,8 @@ const y=scrollY+1;
 let i=0;
 while(i<tops.length-1&&y>=tops[i+1])i++;
 const n=tops[i+1];
-return n?i+clamp((y-1-tops[i])/(n-tops[i])):i;
+const from=tops[i]+(slack[i]||0);
+return n?i+clamp((y-1-from)/(n-from)):i;
 };
 
 export const spin=[0,0],

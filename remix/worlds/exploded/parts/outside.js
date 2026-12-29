@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{printed}from'/remix/parts/kit/press.js';
 import{TAU,smin,smax}from'/remix/parts/kit/shape.js';
-import{ball,at,drawn}from'/remix/parts/kit/geo.js';
+import{ball,at}from'/remix/parts/kit/geo.js';
 import{plate,round,spin,trace,teeth,screw}from'../metal.js';
 import{M,finish,glass}from'../finish.js';
 import{font}from'/remix/parts/faces.js';
@@ -206,7 +207,7 @@ M.steel(),
 }
 export function back(add,S){
 
-const engraved=drawn(S,S,(c,w)=>{
+const engraved=printed(S,S,(c,w)=>{
 c.fillStyle='#fff';
 c.fillRect(0,0,w,w);
 const k=w/40;

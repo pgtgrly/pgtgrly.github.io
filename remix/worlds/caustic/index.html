@@ -9,57 +9,23 @@ look: {"name": "caustic", "first_ink": "#fff", "title": "Bent light", "says": "W
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/caustic/main.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/start.js">
-<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/worlds/caustic/lamp.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/worlds/caustic/page.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/gl.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/shaders/common.js">
-<link rel="modulepreload" href="/remix/parts/faces.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/front.js">
-<link rel="modulepreload" href="/remix/parts/kit/shape.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/world.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/place.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/light.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/solve.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/paint.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/glyphs.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/flock.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/shaders/flock.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/cloth.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/shaders/cloth.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/glasses.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/shaders/glasses.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/shaders/figures.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/shaders/show.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/draw.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/shaders/table.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/studio.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/duo.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/stage.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/figures.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/shaders/drawn.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/hands.js">
-<link rel="modulepreload" href="/remix/parts/sound/sound.js">
-<link rel="modulepreload" href="/remix/parts/sound/page.js">
-<link rel="modulepreload" href="/remix/parts/sound/voices.js">
-<link rel="modulepreload" href="/remix/parts/sound/theory.js">
-<link rel="modulepreload" href="/remix/worlds/caustic/tune.js">
-<link rel="modulepreload" href="/remix/parts/sound/score.js">
-<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the work</a>
 {% include remix/exits.html %}
 <canvas class="light" data-light="front" aria-hidden="true"></canvas>
 <header class="lay first" data-cloth="0">
-  <nav class="nav" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}"><span>{{ t.studio.name }}</span><span>Studio</span></a><span class="stops"><button type="button" data-do="stir">Stir the light</button><button type="button" data-sound aria-pressed="false">Sound on</button></span></nav>
+  <nav class="nav" aria-label="Site">{% include remix/site-links.html %}<span class="stops"><button type="button" data-do="stir">Stir the light</button><button type="button" data-sound aria-pressed="false">Sound on</button></span></nav>
   <i class="stand" data-glass="slab" data-wide=".60" data-gain=".22"></i>
+  {% include remix/worlds/caustic/prism.html %}
   <h1><span class="glow" data-word="name" data-says="{{ t.name | replace: ' ', '|' | escape }}"></span><span class="nm">{{ t.name }}</span></h1>
   <div class="say bio"><p class="big">{{ t.bio }}</p><p class="aside">Tap the glass to hear it ring, or tap the light to gather it.</p></div>
 </header>
@@ -85,7 +51,7 @@ look: {"name": "caustic", "first_ink": "#fff", "title": "Bent light", "says": "W
       <button type="button" data-who="robot" aria-label="Say hello to {{ cast.robot }}"></button><button type="button" data-who="dog" aria-label="Call {{ cast.dog }}"></button>
       <img class="mark" data-speller src="/remix/parts/studio-mark.svg" width="120" height="120" alt="">{% include remix/worlds/caustic/pair.html %}{% if spell_later %}<p class="letters" aria-hidden="true" data-speller>{{ spell_later }}</p>{% endif %}
     </div>
-    {% if game %}<div class="say game">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="say game">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/caustic/refracted.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }} {{ game.when }}.</p>
       <p class="lk"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}</div>{% endif %}
   </section>
@@ -99,6 +65,6 @@ look: {"name": "caustic", "first_ink": "#fff", "title": "Bent light", "says": "W
   </section>
 </main>
 <footer class="foot"><p>{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %} <a href="#top">Back to the first glass</a></p></footer>
-<script type="module" src="/remix/worlds/caustic/main.js"></script>
+<script type="module" src="/remix/worlds/caustic/lamp.js"></script>
 </body>
 </html>

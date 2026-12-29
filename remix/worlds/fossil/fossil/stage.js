@@ -29,7 +29,10 @@ r.toneMapping=T.NoToneMapping;
 r.setClearColor(0,0);
 export const gl=r.getContext();
 const card=gl.getExtension('WEBGL_debug_renderer_info');
-export const soft=/swiftshader|llvmpipe|software|basic render/i.test(
+export const modest=root.hasAttribute('data-low-power');
+export const soft=
+modest||
+/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'',
 );
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit','js','developing'));

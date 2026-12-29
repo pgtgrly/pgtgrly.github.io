@@ -18,6 +18,8 @@ look: {"name": "sunbeam", "first_ink": "#fff", "title": "Sunbeam", "says": "One 
 <link rel="modulepreload" href="/remix/worlds/sunbeam/scene.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/stage.js">
 <link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/lamp.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/shaders.js">
@@ -52,13 +54,14 @@ look: {"name": "sunbeam", "first_ink": "#fff", "title": "Sunbeam", "says": "One 
 <link rel="modulepreload" href="/remix/worlds/sunbeam/cells.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/dive.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="world" data-world="page" aria-hidden="true"></canvas>
 <header class="stop sun" data-stop="sun">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
   <h1>{{ t.name }}</h1>
   <div class="words"><p class="lead">{{ t.bio }}</p><p class="aside">Tap, and the light goes there. The dog follows.</p></div>
 </header>

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{whenIdle}from'/remix/parts/visible.js';
 import{song}from'/remix/parts/sound/score.js';
 import{hz,midi}from'/remix/parts/sound/theory.js';
 
@@ -21,7 +22,9 @@ REST=Array(24).fill('.').join(' ');
 
 const banks=new WeakMap();
 function wire(ctx,n){
-const R=ctx.sampleRate,
+const R=globalThis.document?.documentElement?.hasAttribute('data-low-power')
+?Math.min(32000,ctx.sampleRate)
+:ctx.sampleRate,
 f0=hz(n),
 long=Math.min(3.4,1.7+110/Math.max(34,f0)),
 N=Math.floor(R*long),
@@ -80,7 +83,7 @@ const next=()=>{
 const n=todo.shift();
 if(n===undefined)return;
 if(n>20&&!have.has(n))have.set(n,wire(ctx,n));
-setTimeout(next,24);
+if(ctx.state!=='closed')whenIdle(next,{timeout:450,fallback:54});
 };
 next();
 }

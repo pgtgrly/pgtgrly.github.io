@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{paper,oval,brush,line,bloom,wash,place,ease,sin,cos,abs,PI,clip}from'/remix/parts/paintbox.js';
+import{oval,brush,line,bloom,wash,place,ease,sin,cos,abs,PI,clip}from'/remix/parts/paintbox.js';
 import{plumage}from'./feathers.js';
-import{light}from'./silk.js';
+import{panel,light}from'./silk.js';
 const deep='#481430',
 gold='#ffcf39',
 pale='#fff7af';
@@ -116,8 +116,8 @@ return page.calm?+fan:(spreadFrom+(1-spreadFrom)*ease(age/0.53))*ease((3.23-age)
 }
 function prepare(){
 s??=plumage();
-face??=paper(303,257,crest,1.68);
-body??=paper(219,251,breast,1.39);
+face??=panel(303,257,crest,1.68);
+body??=panel(219,251,breast,1.39);
 }
 return{
 prepare,

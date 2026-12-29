@@ -88,7 +88,10 @@ bomb.light(w);
 }
 if(this.air>=1)this.turnTo('hide');
 }
-if(!F.held){
+if(w.placing&&!F.held){
+F.x=to;
+F.y=this.ground+up;
+}else if(!F.held){
 const reach=PACE*Math.max(0.55,k)*dt;
 F.x+=Math.max(-reach,Math.min(reach,to-F.x));
 F.y+=(this.ground+up-F.y)*Math.min(1,dt*(up?30:12));

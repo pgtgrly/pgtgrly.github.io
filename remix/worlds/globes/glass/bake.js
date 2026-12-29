@@ -12,24 +12,28 @@ function refine(P,I,more){
 for(let round=0;round<5;round++){
 const cuts=new Map();
 const middle=(a,b)=>{
+
+
+const x=P[a*3]-P[b*3],
+y=P[a*3+1]-P[b*3+1],
+z=P[a*3+2]-P[b*3+2];
+if(x*x+y*y+z*z<LONG*LONG-1e-12||Math.hypot(x,y,z)<=LONG)return-1;
 const key=a<b?a*1e6+b:b*1e6+a;
 if(cuts.has(key))return cuts.get(key);
-const d=Math.hypot(P[a*3]-P[b*3],P[a*3+1]-P[b*3+1],P[a*3+2]-P[b*3+2]);
-const at=d>LONG?more(a,b):-1;
+const at=more(a,b);
 cuts.set(key,at);
 return at;
 };
-const out=[];
-let changed=false;
+let out;
 for(let k=0;k<I.length;k+=3){
 const[a,b,c]=[I[k],I[k+1],I[k+2]];
 const[ab,bc,ca]=[middle(a,b),middle(b,c),middle(c,a)];
 const n=(ab>=0)+(bc>=0)+(ca>=0);
 if(!n){
-out.push(a,b,c);
+out?.push(a,b,c);
 continue;
 }
-changed=true;
+out??=I.slice(0,k);
 if(n===3)out.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca);
 else if(n===1){
 if(ab>=0)out.push(a,ab,c,ab,b,c);
@@ -39,8 +43,8 @@ else out.push(c,ca,b,ca,a,b);
 else if(bc<0)out.push(a,ab,ca,ab,b,ca,b,c,ca);
 else out.push(b,bc,ab,bc,c,ab,c,a,ab);
 }
+if(!out)break;
 I=out;
-if(!changed)break;
 }
 return I;
 }
@@ -68,30 +72,44 @@ const count=P.length/3;
 const open=new Uint8Array(count);
 const step=2.1/N;
 for(let k=0;k<count;k++){
-const[x,y,z]=[P[k*3],P[k*3+1],P[k*3+2]];
-const[nx,ny,nz]=[Nn[k*3],Nn[k*3+1],Nn[k*3+2]];
-let[sum,all]=[0,0];
-for(const[ax,ay,az]of WAYS){
-const[dx,dy,dz]=[ax+nx*1.1,ay*0.6+ny*1.1,az+nz*1.1];
-const l=Math.hypot(dx,dy,dz)||1;
+const x=P[k*3],
+y=P[k*3+1],
+z=P[k*3+2];
+const nx=Nn[k*3],
+ny=Nn[k*3+1],
+nz=Nn[k*3+2];
+const sx=x+nx*step*0.8,
+sy=y+ny*step*0.8,
+sz=z+nz*step*0.8;
+let sum=0;
+for(let i=0;i<WAYS.length;i++){
+const ray=WAYS[i];
+const dx=ray[0]+nx*1.1,
+dy=ray[1]*0.6+ny*1.1,
+dz=ray[2]+nz*1.1;
+const l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1;
+const ux=dx/l,
+uy=dy/l,
+uz=dz/l;
 let seen=1;
 for(let j=1;j<7;j++){
 const d=step*(0.75+j*0.9);
-const[u,v,w]=[
-x+nx*step*0.8+(dx/l)*d,
-y+ny*step*0.8+(dy/l)*d,
-z+nz*step*0.8+(dz/l)*d,
-];
+const u=sx+ux*d,
+v=sy+uy*d,
+w=sz+uz*d;
 if(Math.abs(u)>1.04||Math.abs(v)>1.04||Math.abs(w)>1.04)break;
-if(full[(cell(v)*N+cell(w))*N+cell(u)]){
+
+const a=Math.floor(((v+1.05)/2.1)*N),
+b=Math.floor(((w+1.05)/2.1)*N),
+c=Math.floor(((u+1.05)/2.1)*N);
+if(full[(a*N+b)*N+c]){
 seen=j/8;
 break;
 }
 }
 sum+=seen;
-all++;
 }
-open[k]=255*(0.16+0.84*(sum/all)**1.25);
+open[k]=255*(0.16+0.84*(sum/WAYS.length)**1.25);
 }
 return{open,full};
 }
@@ -125,7 +143,10 @@ const count=p.length/3;
 const{open,full}=shade(p,n,I);
 const[N8,C8,M8]=[new Int8Array(count*4),new Uint8Array(count*4),new Uint8Array(count*4)];
 for(let k=0;k<count;k++){
-const l=Math.hypot(n[k*3],n[k*3+1],n[k*3+2])||1;
+const x=n[k*3],
+y=n[k*3+1],
+z=n[k*3+2];
+const l=Math.hypot(x,y,z)||1;
 for(let j=0;j<3;j++){
 N8[k*4+j]=Math.round((n[k*3+j]/l)*127);
 C8[k*4+j]=Math.round(Math.sqrt(clamp(c[k*4+j]))*255);

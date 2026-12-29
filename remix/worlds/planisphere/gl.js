@@ -4,11 +4,11 @@ import{prepared}from'/remix/parts/linking.js';
 export let gl=null;
 export let quad=null;
 
-export function open(canvas,keep){
+export function open(canvas,keep,spare){
 gl=canvas.getContext('webgl2',{
 antialias:false,
 alpha:false,
-powerPreference:'high-performance',
+powerPreference:spare?'low-power':'high-performance',
 preserveDrawingBuffer:keep,
 });
 if(!gl)throw'no 3D here';
@@ -44,6 +44,12 @@ return o;
 const look=(o)=>{
 if(!gl.getProgramParameter(o.p,gl.LINK_STATUS))
 throw gl.getShaderInfoLog(o.a)||gl.getShaderInfoLog(o.b)||gl.getProgramInfoLog(o.p);
+
+for(const k of['a','b']){
+gl.detachShader(o.p,o[k]);
+gl.deleteShader(o[k]);
+o[k]=null;
+}
 o.u={};
 for(let i=0;i<gl.getProgramParameter(o.p,gl.ACTIVE_UNIFORMS);i++){
 const{name,type}=gl.getActiveUniform(o.p,i),

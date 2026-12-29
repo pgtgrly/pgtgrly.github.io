@@ -50,7 +50,10 @@ this.sp=new Sparks(w,900,{gravity:-7,drag:1.1,stretch:0.05});
 w.bench.g.add(this.sp.mesh);
 this.action=document.querySelector('[data-light]');
 this.change();
-apps.onFrame(()=>this.change(true));
+w.signal.addEventListener(
+'abort',
+apps.onFrame(()=>this.change(true)),
+);
 }
 change(wake=false){
 const{w,c}=this;

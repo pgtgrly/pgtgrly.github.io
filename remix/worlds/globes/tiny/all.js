@@ -1,5 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{workbench}from'./workbench.js';
+import{nursery}from'./nursery.js';
+import{voyages}from'./voyages.js';
 import{nature}from'./nature.js';
 import{paper}from'./paper.js';
 import{things}from'./things.js';
@@ -8,7 +11,17 @@ import{stuff}from'./stuff.js';
 import{games}from'./games.js';
 import{rng}from'/remix/parts/kit/shape.js';
 
-export const all={...nature,...paper,...things,...places,...stuff,...games};
+export const all={
+...nature,
+...paper,
+...things,
+...places,
+...stuff,
+...games,
+...voyages,
+...nursery,
+...workbench,
+};
 
 const number=(text)=>[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const INK=['#c7452f','#d99a2b','#3f7f6d','#3d6c9e','#8b5a9b','#b65b7a'];

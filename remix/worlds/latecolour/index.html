@@ -13,6 +13,7 @@ look: {"name": "latecolour", "first_ink": "#000", "title": "Late Colour", "says"
 <link rel="modulepreload" href="/remix/worlds/latecolour/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -22,7 +23,7 @@ look: {"name": "latecolour", "first_ink": "#000", "title": "Late Colour", "says"
 {% include remix/exits.html %}
 <canvas data-gl="flat" class="print" data-print="page" aria-hidden="true"></canvas>
 <header class="stop hail" data-stop="name">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="far" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
   <h1>{{ t.name }}</h1>
   <div class="bio"><p>{{ t.bio }}</p><p class="hint aside">Tap the paper to shake the colours loose.</p></div>
 </header>

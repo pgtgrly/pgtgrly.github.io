@@ -1,0 +1,664 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+.front header[data-stop] {
+grid-template-columns: minmax(0, 1fr);
+}
+.front .menu {
+display: flex;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 0 min(3vw, 1.4rem);
+padding: var(--menu-top, 1.1rem) var(--exits-side, 4vw) var(--menu-foot, 0.48rem);
+}
+.front .menu nav,
+.front .menu .exits.exits.exits {
+position: static;
+display: flex;
+align-items: stretch;
+justify-content: center;
+gap: min(var(--exits-gap, 2rem), 5vw);
+font: var(--exits-weight, 500) min(var(--exits-size, 1rem), 7.25vw) / 1.26 var(--exits-face, var(--body));
+max-width: 100%;
+width: auto;
+color: var(--exits-ink, inherit);
+margin: 0;
+}
+.front .menu :is(nav, .exits.exits.exits) :is(a, button) {
+padding: 0.2em 0;
+display: flex;
+justify-content: center;
+text-align: center;
+align-items: center;
+text-wrap: balance;
+overflow-wrap: normal;
+min-height: 46px;
+min-width: min(44px, 27vw);
+font: inherit;
+color: inherit;
+}
+.front .menu :is(a, button):hover {
+text-decoration-thickness: 2px;
+}
+.front .menu :is(a, button):focus-visible {
+outline-color: currentColor;
+}
+.front [data-stop] :where(p, h1, h2, h3, li, div) {
+min-width: 0;
+overflow-wrap: anywhere;
+}
+.front .app {
+max-width: 100%;
+}
+.front .apps {
+--app-w: 0;
+}
+.front .apps .app > a {
+max-width: 100%;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+.front .menu {
+justify-content: center;
+padding: 0.49rem 0 0.34rem;
+}
+.front .menu nav,
+.front .menu .exits.exits.exits {
+flex-basis: 100%;
+gap: min(var(--exits-gap, 2rem), 4.8vw);
+}
+}
+@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+.front .menu {
+justify-content: space-between;
+gap: 0;
+padding: 0.29rem 3vw 0.18rem;
+}
+.front .menu nav,
+.front .menu .exits.exits.exits {
+flex-basis: auto;
+gap: min(var(--exits-gap, 2rem), 2.42vw);
+}
+}
+
+
+.front .stop .apps.one-by-one {
+container-type: inline-size;
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+}
+@container (width < 15.6rem) {
+.front .stop .apps.one-by-one .apps-nav {
+position: static;
+grid-row: 1;
+justify-content: flex-start;
+flex-wrap: nowrap;
+gap: 0.54rem;
+margin: 0 0 0.56rem;
+}
+.front .stop .apps.one-by-one .apps-nav .dot {
+display: none;
+}
+.front .stop .apps.one-by-one .app h3 {
+min-height: 0;
+padding: 0;
+margin: 0 0 0.29em;
+}
+}
+@media (forced-colors: active) {
+.lit .front h1[data-view] {
+forced-color-adjust: none;
+color: transparent;
+}
+}
+@media print {
+.front :is(.world, .skip, .live, button, .apps-nav, [data-view]:not(h1)),
+.front::before,
+.front::after,
+.front [data-stop] ::before,
+.front [data-stop] ::after {
+display: none !important;
+}
+.front,
+.front [data-stop],
+.front [data-stop] :is(div, h1, h2, h3, ul, ol, li, p, a) {
+width: auto !important;
+min-height: 0 !important;
+height: auto !important;
+max-width: none !important;
+margin: 0 !important;
+padding: 0 !important;
+position: static !important;
+inset: auto !important;
+text-align: left !important;
+overflow: visible !important;
+color: #111 !important;
+background: white !important;
+border: 0 !important;
+box-shadow: none !important;
+text-shadow: none !important;
+}
+.front .stop,
+.front .stop div:not(.apps-nav) {
+display: block !important;
+}
+.front .stop .apps-row > .app {
+visibility: visible !important;
+content-visibility: visible !important;
+break-inside: avoid;
+margin-block: 0.6em !important;
+}
+.front,
+.front .stop :is(p, span, li, a, div) {
+font:
+11pt/1.4 Georgia,
+serif !important;
+color: #111 !important;
+}
+.front .stop h1 {
+font:
+bold 22pt/1.3 Georgia,
+serif !important;
+}
+.front .stop h2 {
+font:
+bold 18pt/1.3 Georgia,
+serif !important;
+margin-top: 1em !important;
+}
+.front .stop h3 {
+font:
+bold 13pt/1.3 Georgia,
+serif !important;
+}
+.front .stop .menu {
+display: flex !important;
+gap: 1rem;
+}
+.front .stop a {
+display: inline !important;
+min-height: 0 !important;
+}
+.front .stop a > span {
+display: inline-block;
+margin-left: 0.28em;
+}
+.front .stop :is(h1, h2, h3) {
+break-after: avoid;
+}
+.front .stop li {
+break-inside: avoid;
+}
+}
+
+
+.front [data-cover] .menu {
+position: relative;
+}
+.front [data-cover] #first-view,
+.front [data-cover] #first-view .first-note {
+top: 100%;
+}
+.front .app .imprint {
+display: none;
+}
+@media screen {
+html:not(.developing, .lit) .front header[data-cover] h1 {
+--sheet: clamp(min(92vw, 10rem), min(97vw, 100svh - 15.6rem), 53rem);
+display: grid;
+place-items: center;
+padding: 0;
+margin: 0;
+min-height: var(--sheet);
+border: 0;
+background: var(--cover) center / var(--sheet) var(--sheet) no-repeat;
+font-size: calc(var(--letter) * var(--sheet));
+line-height: 1.1;
+color: var(--printed);
+}
+html:not(.developing, .lit) .front header[data-cover] h1 span {
+max-width: calc(var(--measure) * var(--sheet));
+}
+html:not(.developing, .lit) .front .app .imprint {
+display: inline-block;
+width: 1.19em;
+height: 1.19em;
+vertical-align: -0.21em;
+margin-inline-end: 0.36em;
+padding: 0.12em;
+fill: var(--pigment);
+background: var(--ground);
+border: 1px solid currentColor;
+border-radius: var(--stamp);
+}
+}
+@media screen and (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+html:not(.developing, .lit) .front header[data-cover] h1 {
+--sheet: clamp(10rem, 100svh - 11rem, 22rem);
+}
+}
+@media (forced-colors: active) {
+html:not(.developing, .lit) .front header[data-cover] h1 {
+background: none;
+color: CanvasText;
+}
+.front .app .imprint {
+fill: CanvasText;
+}
+}
+
+
+:root {
+--body: 'Albert Sans', system-ui, sans-serif;
+--head: Modak, 'Arial Black', sans-serif;
+--head-w: 400;
+--ink: #112a31;
+--soft: #494035;
+--link: #88341b;
+--bg: #fff0d3;
+--line: #b69368;
+--tint: #f0ddb8;
+--focus: #113c41;
+--code-bg: #142935;
+--code-ink: #ffecc7;
+--pigment: #ffb556;
+--ground: #162836;
+--stamp: 50%;
+}
+.front {
+--night: #112330;
+--ink: #fff2d7;
+--soft: #e4d5bb;
+--link: #ffcd78;
+--line: #745849;
+--focus: #58ead3;
+--menu-paper: #132738;
+--menu-ink: #ffe7b5;
+--exits-side: max(5vw, 1rem);
+--exits-size: 1.06rem;
+--exits-weight: 670;
+--exits-ink: #fff1ca;
+--exits-gap: clamp(1rem, 3.3vw, 3rem);
+--menu-top: 0.62rem;
+--menu-foot: 0.51rem;
+--app-size: 48px;
+--app-ink: #ffca67;
+--aside-side: 0;
+--aside-gap: 0;
+--aside-w: 100%;
+--aside-face: var(--body);
+--aside-ink: #70dcc4;
+background: var(--night);
+color: var(--ink);
+font: 465 clamp(1.01rem, 1.32vw, 1.31rem)/1.42 var(--body);
+isolation: isolate;
+overflow-x: clip;
+}
+.front .world {
+position: fixed;
+top: 0;
+left: 0;
+z-index: -1;
+width: 100%;
+height: 100lvh;
+opacity: 0;
+pointer-events: none;
+}
+.lit .front .world {
+opacity: 1;
+}
+.front :where(h1, h2, h3, p, ol, ul) {
+margin: 0;
+padding: 0;
+}
+.front :where(ul, ol) {
+list-style: none;
+}
+.front a {
+display: inline-flex;
+align-items: center;
+min-height: 46px;
+line-height: 1.28;
+color: var(--link);
+text-decoration: underline 0.062em;
+text-underline-offset: 0.19em;
+text-decoration-skip-ink: auto;
+font-weight: 670;
+}
+.front a:hover {
+text-decoration-thickness: 0.135em;
+color: #ffe3a8;
+}
+.front .stop {
+position: relative;
+box-sizing: border-box;
+}
+.front .opening {
+display: grid;
+grid-template-rows: auto minmax(12.4rem, 1fr) auto;
+min-height: 100svh;
+--letter: 0.152;
+--measure: 0.83;
+--printed: #492336;
+--cover: url('/remix/worlds/safari/reserve.svg');
+}
+.front .menu {
+position: relative;
+z-index: 1;
+background: var(--night);
+}
+.menu :is(a, button) {
+text-decoration: none;
+}
+.menu :is(a, button):hover {
+text-decoration: underline;
+text-underline-offset: 0.18em;
+}
+.opening h1 {
+text-align: center;
+position: relative;
+}
+:is(.lit, .developing) .opening h1 span {
+position: absolute;
+clip-path: inset(50%);
+height: 1px;
+width: 1px;
+overflow: hidden;
+}
+.introduction {
+text-align: center;
+align-self: end;
+padding: 0.81em 5vw 0.44em;
+background: var(--night);
+}
+.front .introduction p:first-child {
+margin: 0 auto;
+max-width: 46ch;
+text-wrap: balance;
+font-size: clamp(1.08rem, 1.62vw, 1.54rem);
+font-weight: 520;
+line-height: 1.3;
+}
+.introduction .aside {
+--aside-side: auto;
+--aside-gap: 0.17em;
+}
+.front .aside button[data-tap] {
+font: 660 max(14px, 0.842em)/1.21 var(--body);
+color: inherit;
+padding: 0.28em 0.4em;
+min-height: 46px;
+}
+.front .aside button[data-tap]:hover {
+text-decoration: underline;
+text-underline-offset: 0.25em;
+}
+.chapter {
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+padding: clamp(2.8rem, 8vh, 5.1rem) max(4vw, 1rem);
+justify-items: center;
+align-items: center;
+}
+.drawing {
+display: none;
+}
+:is(.developing, .lit) .chapter {
+min-height: 100svh;
+grid-template-columns: minmax(0, 1.15fr) minmax(22rem, 1fr);
+gap: min(5vw, 6rem);
+padding-inline: 4vw 7vw;
+}
+:is(.developing, .lit) .chapter:is(.club, .last) {
+grid-template-columns: minmax(22rem, 1fr) minmax(0, 1.15fr);
+padding-inline: 7vw 4vw;
+}
+:is(.developing, .lit) .drawing {
+display: block;
+grid-area: 1/1;
+width: 100%;
+height: min(82svh, 61rem);
+}
+:is(.club, .last) .drawing {
+grid-area: 1/2;
+}
+.caption {
+width: min(100%, 33em);
+position: relative;
+background: var(--night);
+}
+.caption p:not(.aside) {
+text-wrap: pretty;
+line-height: 1.45;
+}
+.front .chapter h2 {
+font-family: var(--head);
+font-size: clamp(2.36rem, 4.26vw, 5.22rem);
+line-height: 0.98;
+font-weight: 400;
+color: var(--ink);
+margin: 0.045em 0 0.16em;
+letter-spacing: 0.005em;
+}
+.front .club h2 {
+font-size: clamp(2.09rem, 3.92vw, 4.55rem);
+}
+.front .index-heading {
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+justify-content: space-between;
+gap: 0.25rem 1.2em;
+}
+.catalogue {
+margin-top: 0.94em;
+}
+.catalogue li {
+border-top: 1px dashed var(--line);
+}
+.front .catalogue a {
+display: flex;
+flex-direction: column;
+align-items: start;
+justify-content: center;
+padding: 0.7em 0;
+gap: 0.25em;
+line-height: 1.212;
+text-decoration: none;
+}
+.catalogue b {
+font-weight: 720;
+text-decoration: underline 0.054em;
+text-underline-offset: 0.162em;
+}
+.catalogue a:hover b {
+text-decoration-thickness: 0.127em;
+}
+.catalogue span {
+font-size: max(14px, 0.842em);
+font-weight: 470;
+color: var(--soft);
+}
+.actions {
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+gap: 0 1.6em;
+}
+.contact-rows {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+margin: 0.71em 0;
+gap: 0.14em 1.14em;
+}
+.contact-rows li {
+border-bottom: 1px solid #865c45;
+}
+.return-rows {
+margin-top: 0.81em;
+}
+.front .club .apps {
+position: relative;
+border-top: 1px dashed #966842;
+padding-top: 0.93em;
+margin-top: 0.82em;
+}
+.front .club .app h3 {
+display: flex;
+align-items: center;
+gap: 0.47em;
+font: 750 1.23em/1.23 var(--body);
+margin: 0 0 0.35em;
+color: #fff3d2;
+min-height: 2em;
+}
+.front .club .app .imprint {
+display: inline-block;
+flex-shrink: 0;
+fill: #f99758;
+width: 1.36em;
+height: 1.36em;
+}
+.front .club .apps-nav {
+justify-content: start;
+margin: 0.35em 0 0;
+gap: 0.13em;
+}
+.front .club .apps-nav button {
+min-width: 46px;
+min-height: 46px;
+}
+.front .club .apps-nav .dot[aria-current] {
+color: #7ce8cb;
+}
+.front .club .app > a {
+font-weight: 660;
+}
+@container (width < 19rem) {
+.front .club .apps-nav .dot {
+display: none;
+}
+}
+.inner {
+font-size: clamp(1.04rem, 1.37vw, 1.28rem);
+}
+.inner :is(h1, h2, h3) {
+font-family: var(--head);
+font-weight: 400;
+line-height: 1.06;
+color: #722f29;
+}
+.inner h3 {
+font-size: 1.56em;
+}
+.inner a {
+text-underline-offset: 0.16em;
+}
+.inner .pan {
+display: block;
+width: 100%;
+max-width: none;
+max-height: min(20vw, 10.8rem);
+margin: 0 auto 1.9em;
+overflow: hidden;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+.front {
+--exits-size: 1rem;
+}
+.front .menu {
+padding: 0.15em 0 0.2em;
+}
+.front .opening {
+grid-template-rows: auto minmax(12.1rem, 1fr) auto;
+}
+.introduction {
+padding: 0.28em 1.2rem max(0.54rem, env(safe-area-inset-bottom));
+}
+.front .chapter,
+.front .chapter:is(.club, .last) {
+padding: 3.5rem max(1.45rem, 6vw) 2.27rem;
+gap: 1rem;
+grid-template-columns: minmax(0, 1fr);
+}
+:is(.lit, .developing) .front .chapter .drawing {
+grid-area: 1/1;
+height: clamp(14rem, min(38svh, 79vw), 27rem);
+width: 100%;
+}
+.front .club .apps {
+margin-top: 0.28em;
+padding-top: 0.59em;
+}
+.front .club .apps-nav {
+margin: 0;
+justify-content: center;
+}
+.front .catalogue a {
+padding: 0.54em 0 0.56em;
+gap: 0.27em;
+}
+.caption .catalogue {
+margin-top: 0.66em;
+}
+.front .chapter h2 {
+font-size: clamp(2.39rem, 9vw, 4.2rem);
+}
+.front .chapter.club h2 {
+font-size: clamp(2.055rem, 8vw, 3.77rem);
+}
+.front .caption .aside {
+justify-content: flex-start;
+}
+.actions {
+column-gap: 1.36em;
+}
+.contact-rows {
+margin: 0.29em 0;
+}
+.front .chapter.last .drawing {
+height: min(42svh, 88vw);
+}
+}
+@media (max-width: 23rem) {
+.front .chapter,
+.front .chapter:is(.club, .last) {
+padding-inline: 1.06rem;
+}
+.front .chapter.club h2 {
+font-size: 1.88rem;
+}
+.front .app h3 {
+font-size: 1.2rem;
+}
+.front .menu nav,
+.front .menu .exits.exits.exits {
+font-size: 1rem;
+}
+.front .opening {
+grid-template-rows: auto minmax(9rem, 1fr) auto;
+}
+.front .introduction p:first-child {
+font-size: 1rem;
+}
+}
+@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+.front {
+--exits-size: 0.95rem;
+}
+.front .menu {
+padding: 0.12rem 3vw;
+}
+.front .opening {
+grid-template-rows: auto minmax(6.7rem, 1fr) auto;
+}
+.introduction {
+padding: 0.15rem max(2vw, 0.5rem);
+}
+.front .introduction p:first-child {
+font-size: 1.03rem;
+max-width: 58ch;
+}
+.front .introduction .aside {
+margin-top: 0;
+}
+}

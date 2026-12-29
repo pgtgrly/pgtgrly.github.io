@@ -1,12 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{surface}from'/remix/parts/surface.js';
+import{lowPower,surface}from'/remix/parts/surface.js';
 const root=document.documentElement,
 plain=()=>root.classList.remove('js','lit');
 
 
 async function able(){
 const canvas=document.querySelector('canvas[data-gl]')??document.querySelector('canvas');
+
+if(lowPower&&canvas?.hasAttribute('data-poster'))return false;
 const settings=new Set((canvas?.dataset.gl||'').split(' '));
 const q=new URLSearchParams(location.search);
 return surface(canvas,{
@@ -30,7 +32,7 @@ look();
 });
 await sized();
 if(await able()){
-await (["/remix/worlds/blink/scene.js","/remix/parts/visible.js","/remix/parts/sound/button.js","/remix/parts/sound/page.js","/remix/parts/reader.js","/remix/parts/kit/three.min.js","/remix/parts/kit/look.js","/remix/parts/kit/shape.js","/remix/parts/kit/warm.js","/remix/parts/linking.js","/remix/parts/kit/geo.js","/remix/parts/kit/strokes.js","/remix/worlds/blink/hand.js","/remix/worlds/blink/props.js","/remix/parts/kit/studio.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/parts/faces.js","/remix/parts/speller.js","/remix/worlds/blink/watch.js","/remix/parts/marks.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/blink/scene.js')).catch((e)=>{
+await (["/remix/worlds/blink/scene.js","/remix/parts/visible.js","/remix/parts/sound/button.js","/remix/parts/sound/page.js","/remix/worlds/blink/sheets.js","/remix/parts/reader.js","/remix/parts/kit/three.min.js","/remix/parts/kit/look.js","/remix/parts/kit/shape.js","/remix/parts/kit/warm.js","/remix/parts/linking.js","/remix/parts/kit/geo.js","/remix/parts/kit/strokes.js","/remix/worlds/blink/hand.js","/remix/worlds/blink/props.js","/remix/parts/kit/studio.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/parts/faces.js","/remix/parts/speller.js","/remix/worlds/blink/watch.js","/remix/parts/marks.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/blink/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

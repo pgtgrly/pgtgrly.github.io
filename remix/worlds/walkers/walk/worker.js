@@ -56,5 +56,8 @@ wait:w.wait,
 s:new School(plan(w.letter),w.seed,w.saved),
 });
 }
-if(!timer)timer=setTimeout(turn,0);
+if(!on){
+clearTimeout(timer);
+timer=0;
+}else if(!timer)timer=setTimeout(turn,0);
 };

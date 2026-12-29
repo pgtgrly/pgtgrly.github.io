@@ -30,7 +30,8 @@ GAP.toFixed(3),
 );
 
 export class Sand{
-constructor(look,{soft=false}={}){
+constructor(look,{soft=false,spare=false}={}){
+this.spare=spare;
 this.look=look;
 this.soft=soft;
 this.u={
@@ -60,17 +61,17 @@ this.box=null;
 }
 
 map(shapes,width,z0,length,letters){
-const res=Math.min(0.04,1),
+const res=this.spare?0.052:0.04,
 W=Math.round(width/res),
 H=Math.min(4096,Math.round(length/res));
-this.dist?.dispose();
-const t=(this.dist=new T.WebGLRenderTarget(W,H,{
+const t=(this.dist??=new T.WebGLRenderTarget(W,H,{
 type:T.HalfFloatType,
 depthBuffer:false,
 minFilter:T.LinearFilter,
 magFilter:T.LinearFilter,
 generateMipmaps:false,
 }));
+t.setSize(W,H);
 this.u.uD.value=t.texture;
 this.u.uG.value.set(width,z0,length,letters);
 const n=shapes.length,
@@ -127,10 +128,10 @@ this.z0=null;
 size(wide,deep,texel){
 const W=Math.min(2048,Math.round(wide/texel)),
 H=Math.min(2048,Math.round(deep/texel));
-const mk=()=>
+const mk=(format)=>
 new T.WebGLRenderTarget(W,H,{
 type:T.HalfFloatType,
-format:T.RGBAFormat,
+format,
 depthBuffer:false,
 minFilter:T.LinearFilter,
 magFilter:T.LinearFilter,
@@ -141,8 +142,10 @@ if(this.a&&this.a.width===W&&this.a.height===H&&this.wide===wide&&this.deep===de
 return;
 this.a?.dispose();
 this.b?.dispose();
-this.a=mk();
-this.b=mk();
+this.a=mk(T.RGBAFormat);
+
+
+this.b=mk(T.RGFormat);
 this.wide=wide;
 this.deep=deep;
 this.W=W;
@@ -174,8 +177,9 @@ this.mCopy=M(
 );
 
 this.mSlide=M(
-`uniform sampler2D uT;uniform vec4 uW;${N2}void main(){vec2 c=vec2(q.x/uW.x+.5,q.y/uW.y),e=uW.zw/uW.xy;vec4 s=texture2D(uT,c);float m=0.;for(int i=0;i<8;i++){vec2 o=vec2(i==0||i==4||i==5?1.:i==1||i==6||i==7?-1.:0.,i==2||i==4||i==6?1.:i==3||i==5||i==7?-1.:0.);float L=length(o*uW.zw),d=texture2D(uT,c+o*e).r-s.r,k=L*(.60+.25*h21(floor(q/uW.zw)+o));m+=sign(d)*max(abs(d)-k,0.)*(i<4?.14:.09);}gl_FragColor=vec4(s.r+m,s.g*.9985,s.ba);}`,
+`uniform sampler2D uT;uniform vec4 uW;${N2}void main(){vec2 c=vec2(q.x/uW.x+.5,q.y/uW.y),e=uW.zw/uW.xy;vec4 s=texture2D(uT,c);float m=0.;for(int i=0;i<8;i++){vec2 o=vec2(i==0||i==4||i==5?1.:i==1||i==6||i==7?-1.:0.,i==2||i==4||i==6?1.:i==3||i==5||i==7?-1.:0.);float L=length(o*uW.zw),d=texture2D(uT,c+o*e).r-s.r,k=L*(.60+.25*h21(floor(q/uW.zw)+o));m+=sign(d)*max(abs(d)-k,0.)*(i<4?.14:.09);}gl_FragColor=vec4(m,-s.g*.0015,0.,0.);}`,
 {uT:{value:null}},
+{transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor},
 );
 const B={
 transparent:true,

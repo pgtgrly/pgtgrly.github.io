@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import words,{list as games,spelling}from'/remix/parts/words.js';
+import{bookmark}from'/remix/parts/reader.js';
 import{apps}from'/remix/parts/apps.js';
 import{loaded}from'/remix/parts/faces.js';
 import{Glass}from'./glass.js';
@@ -53,7 +54,7 @@ const pinned=query.has('u')?Number(query.get('u')):null;
 const band=new Sound(plan);
 
 class World{
-constructor(glass){
+constructor(glass,first){
 this.glass=glass;
 this.signs=new Signs(view);
 Object.assign(this,{
@@ -70,7 +71,7 @@ high:0,
 });
 this.apps=apps;
 this.hands=new Hands(view,this);
-this.build();
+this.build(first);
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 this.restoring=true;
@@ -87,10 +88,10 @@ wake();
 }
 
 
-build(){
+build(first=0){
 const[wide,high]=[view.clientWidth,view.clientHeight];
 if(!wide||!high||(wide===this.wide&&high===this.high))return false;
-const at=this.town?this.spot.u:0;
+const at=this.town?this.spot.u:first;
 Object.assign(this,{wide,high,unit:high/HIGH,tall:wide<high*TALL});
 root.classList.toggle('tall',this.tall);
 this.dots();
@@ -400,7 +401,13 @@ await new Promise((done)=>setTimeout(done,8));
 await loaded;
 const glass=new Glass(canvas);
 await glass.start();
-const world=(window.world=new World(glass));
+let first=0;
+bookmark()((index,el,control)=>{
+
+first=control?stops.indexOf(control.closest('.stop')):index;
+});
+root.classList.add('js');
+const world=(window.world=new World(glass,first));
 window.photograph=async(u,warm=2)=>{
 world.pin=u;
 world.y=world.town.timeline.scroll(u);

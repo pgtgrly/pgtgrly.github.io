@@ -7,11 +7,20 @@ let n=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,974711))|
 n=Math.imul(n^(n>>>13),1274126177);
 return((n^(n>>>16))>>>0)/4294967296;
 };
-export const seeded=(s)=>()=>{
+export const seeded=(s,seek=false)=>{
+const next=()=>{
 s=(s+0x6d2b79f5)|0;
 let t=Math.imul(s^(s>>>15),1|s);
 t=(t+Math.imul(t^(t>>>7),61|t))^t;
 return((t^(t>>>14))>>>0)/4294967296;
+};
+if(seek){
+next.skip=(n)=>{
+s=(s+Math.imul(n,0x6d2b79f5))|0;
+};
+next.state=()=>s;
+}
+return next;
 };
 
 export const vn=(x,y,p,q,s=0)=>{

@@ -3,6 +3,16 @@
 
 let context,
 requested=false;
+
+
+const lifetime=new AbortController();
+export const outputLife=lifetime.signal;
+export function releaseOutput(){
+requested=false;
+lifetime.abort();
+if(context&&context.state!=='closed')context.close().catch(()=>{});
+context=null;
+}
 export function output(){
 if(!context||context.state==='closed'){
 const Audio=window.AudioContext||window.webkitAudioContext;
@@ -19,6 +29,7 @@ return context;
 
 
 export function resumeOutput(){
+if(outputLife.aborted)return Promise.resolve();
 if(document.hidden)return Promise.resolve(pauseOutput());
 const live=output();
 requested=true;
@@ -34,7 +45,7 @@ if(!document.hidden)resumeOutput().catch(()=>{});
 }
 export function pauseOutput(){
 requested=false;
-if(context&&context.state!=='closed')context.suspend();
+if(context&&context.state!=='closed')context.suspend().catch(()=>{});
 }
 
 

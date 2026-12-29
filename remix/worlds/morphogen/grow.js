@@ -15,6 +15,22 @@ import{skin}from'./grow/skin.js';
 import{Reaction}from'./grow/react.js';
 import{flat}from'./grow/sheet.js';
 
+
+
+const jobs=new Map();
+let paused=false;
+onmessage=({data:m})=>{
+if(m.t==='flat')return flat(m);
+if(m.t==='pause'){
+paused=m.yes;
+if(!paused)for(const job of jobs.values())job.wake();
+return;
+}
+if(m.t==='make')jobs.set(m.slot,animal(m.slot));
+jobs.get(m.slot)?.message(m);
+};
+
+function animal(slot){
 let R=null,
 still=false,
 need=0,
@@ -42,10 +58,10 @@ const{a,h}=R.seen(free);
 free=null;
 busy=true;
 waiting=false;
-postMessage({t:'skin',a,h},h?[a.buffer,h.buffer]:[a.buffer]);
+postMessage({t:'skin',slot,a,h},h?[a.buffer,h.buffer]:[a.buffer]);
 }
 function work(){
-if(!on||left<=0){
+if(paused||!on||left<=0){
 on=false;
 return;
 }
@@ -66,7 +82,7 @@ else again();
 }
 function run(n){
 left=Math.max(left,n);
-if(on)return;
+if(paused||on||left<=0)return;
 on=true;
 last=performance.now();
 again();
@@ -81,14 +97,13 @@ pace=need/(F.grows||3.2);
 
 const move=Object.entries(s.parts).filter(([k])=>k!=='P');
 postMessage(
-{t:'body',seen:s.seen,...s.parts},
+{t:'body',slot,seen:s.seen,...s.parts},
 move.map(([,a])=>a.buffer),
 );
 }
-onmessage=({data:m})=>{
+function message(m){
 if('still'in m)still=m.still;
 if(m.mode)Object.assign(mode,m.mode);
-if(m.t==='flat')return flat(m);
 if(m.t==='make'){
 make(m);
 if(still)run(need);
@@ -121,4 +136,6 @@ R.weigh();
 if(m.wash)R.seed();
 run(need);
 }
-};
+}
+return{message,wake:()=>run(0)};
+}

@@ -2,6 +2,7 @@
 
 
 import{apps}from'/remix/parts/apps.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{windows}from'./windows.js';
 import{speller,tiles}from'/remix/parts/speller.js';
 import{start}from'/remix/parts/kit/world.js';
@@ -54,6 +55,9 @@ fuse=9,
 next=2.4,
 kind=0,
 boomAt=-9;
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden)clearTimeout(echo);
+});
 const drop=(x,z,a,rad)=>time.drop(x,z,a,rad);
 const note=document.querySelector('[data-square]');
 const hint=note?.textContent;
@@ -142,6 +146,9 @@ else odd[k===1?0:2]=1;
 
 
 
+let shortcut,
+column=0;
+const sideways=matchMedia('(min-width:520px) and (max-height:540px) and (orientation:landscape)');
 const end=()=>Math.max(0.01,0.7-innerHeight/document.querySelector('.end').offsetHeight);
 const tide=(p)=>{
 if(p>=4)return 4+Math.min(1,(p-4)/end());
@@ -149,6 +156,14 @@ const i=Math.round(p),
 d=p-i;
 return i+Math.sign(d)*0.5*Math.max(0,(Math.abs(d)-0.22)/0.28)**2;
 };
+
+
+function rise(w,u,i){
+const v=Math.min(4,u);
+if(Math.round(v)!==i)return 0;
+const k=smooth(0.5,0.21,Math.abs(v-i));
+return w.still?+(k>0.4):k;
+}
 start({
 seed:3,
 far:1500,
@@ -262,15 +277,47 @@ sat:1.15,
 },
 ],
 ],
-title:(w)=>({w:land.box.w,h:land.box.h*0.82}),
-offset:(w,u,tall)=>{
+unfold(w){
+const restore=bookmark();
+return()=>{
+fit(w);
+w.onSize=(reading)=>{
+fit(w);
+const label=labels[1];
+if(Math.round(reading)===2&&readingApp(false,label))return 2;
+};
+restore((i,section,control)=>{
+const jump=labels[i-1];
+if(!i)return scrollTo({top:0,behavior:'instant'});
+const base=w.scrollFor(i);
+scrollTo({top:control?base:base-jump._anchor,behavior:'instant'});
+});
+};
+},
+title:(w)=>({w:land.box.w/(sideways.matches?1-column:1),h:land.box.h*0.82}),
+fov(w,lens,u){
+
+
+if(sideways.matches||w.W<w.H*0.9)return lens;
+const fraction=((labels[1]._h||labels[1].offsetHeight)+46)/innerHeight;
+const night=rise(w,u,2);
+return lens*(1+night*0.29*smooth(0.29,0.56,fraction));
+},
+offset(w,u,tall){
+if(sideways.matches)return[column*0.5,-0.045];
 let k=0;
-for(const l of labels)k=Math.max(k,(l._up||0)*((l._h||=l.offsetHeight)+46));
-return[0,Math.max(0,Math.min(0.27,(k/innerHeight)*0.5)-(tall?0.17*Math.min(1,u):0))];
+for(let i=0;i<labels.length;++i){
+const l=labels[i];
+k=Math.max(k,rise(w,u,i+1)*((l._h||l.offsetHeight)+46));
+}
+const reserve=tall?0.17*Math.min(1,u):0;
+const margin=rise(w,u,2)*(tall?0.038:0.012);
+return[0,Math.max(0,Math.min(0.27,k/(innerHeight*2))-reserve)-margin];
 },
 
 *build(w){
-time=new Time(w.look,256,w.phone?512:768);
+w.spare=document.documentElement.hasAttribute('data-low-power');
+time=new Time(w.look,w.spare?160:256,w.spare?352:w.phone?512:768);
 land=build(w,time);
 w.time_=time;
 w.land=land;
@@ -278,11 +325,14 @@ land.windows=windows(w,SPOT.bomb);
 choose();
 apps.onFrame(({d})=>{
 choose(d);
+if(!document.documentElement.classList.contains('lit'))return;
 if(w.still)w.run(0);
 else drop(SPOT.blocks[0]+(d<0?-16:16),SPOT.blocks[1],0.35,6);
 });
 w.boom=()=>boom(w);
-time.set(0,WAYS);
+
+
+w.pre.push(()=>time.set(w.u,WAYS));
 yield;
 for(const[x,z,a,s]of w.narrow
 ?[
@@ -302,7 +352,6 @@ tick(w,dt,u){
 const t=w.t;
 time.uni.uT.value=t;
 if(dt)time.step(dt);
-time.set(u,WAYS);
 land.size.value=w.H*w.look.scale*1.5;
 const fade=Math.exp(-dt*(t-boomAt>9?2.16:0.16));
 for(let i=0;i<3;i++)odd[i]*=fade;
@@ -346,34 +395,11 @@ Math.sin(a*1.3)*0.3,
 );
 });
 
-const k=Math.round(Math.min(4,u));
-const title=smooth(0.48,0.16,u);
-if(intro&&title!==intro._up){
-intro._up=title;
-intro.style.setProperty('--up',title.toFixed(3));
-}
-labels.forEach((l,i)=>{
-
-const v=i+1===k?smooth(0.5,0.21,Math.abs(Math.min(4,u)-k)):0;
-const up=w.still?(v>0.4?1:0):v;
-if(up!==l._up){
-l._up=up;
-l.style.setProperty('--up',up.toFixed(3));
-l.classList.toggle('in',up>0.02);
-}
-if(up>0.02){
-const overflow=Math.max(0,l._h+106-innerHeight);
 
 
-const lift=overflow
-?Math.min(overflow,Math.max(0,overflow/2+w.scrollFor(i+1)-scrollY))
-:0;
-if(lift!==l._lift){
-l._lift=lift;
-l.style.setProperty('--lift',lift+'px');
-}
-}
-});
+if(shortcut&&(Math.abs(scrollY-shortcut.y)>1||Math.abs(Math.min(4,u)-shortcut.at)<0.2))
+shortcut=null;
+printShore(w,shortcut?.at??u);
 },
 tap(w,ray,u){
 if(land.windows.hit(ray)){
@@ -395,24 +421,87 @@ drop(p.x,p.z,1.45,7.5);
 w.shake=Math.min(1,w.shake+0.12);
 },
 });
-
-function fit(l){
-l._h=l.offsetHeight;
-const rise=Math.max(0,l._h+106-innerHeight);
-l.parentElement.style.setProperty('--more',rise*2+'px');
+function printShore(w,u){
+const title=smooth(0.48,0.16,u);
+if(intro&&title!==intro._up){
+intro._up=title;
+intro.style.setProperty('--up',title.toFixed(3));
 }
-const size=new ResizeObserver((entries)=>{
-for(const{target}of entries)fit(target);
+labels.forEach((l,i)=>{
+
+const up=rise(w,u,i+1);
+if(up!==l._up){
+l._up=up;
+l.style.setProperty('--up',up.toFixed(3));
+l.classList.toggle('in',up>0.02);
+}
+if(up>0.02)lift(l,w,i);
 });
-for(const l of labels)size.observe(l);
-addEventListener('resize',()=>labels.forEach(fit));
+}
+
+
+
+function lift(l,w,i){
+const amount=Math.min(l._travel,Math.max(0,scrollY-w.scrollFor(i+1)+l._anchor));
+if(amount===l._lift)return;
+l._lift=amount;
+l.style.setProperty('--lift',-amount+'px');
+}
+function fit(w){
+if(!document.documentElement.classList.contains('lit'))return;
+const reserve=sideways.matches?85:Math.round(innerHeight*0.42);
+const sizes=labels.map((l)=>{
+const page=l.querySelector('.cols'),
+height=page.offsetHeight;
+let cut=Math.min(height,Math.max(170,innerHeight-reserve));
+const apps=page.querySelector('.apps');
+let anchor=(height-cut)/2;
+if(apps&&height>cut){
+const box=apps.getBoundingClientRect(),
+top=page.getBoundingClientRect().top;
+const start=Math.max(0,Math.floor(box.top-top)-6);
+const end=Math.ceil(box.bottom-top)+8;
+
+
+cut=Math.min(cut,height-start<=cut?height-start:end-start);
+anchor=Math.min(height-cut,Math.max(start,end-cut));
+}
+return{cut,travel:height-cut,anchor};
+});
+column=labels[0].offsetWidth/innerWidth;
+labels.forEach((l,i)=>{
+const{cut,travel,anchor}=sizes[i];
+l._h=cut;
+l._travel=travel;
+l._anchor=anchor;
+l.style.setProperty('--cut',cut+'px');
+const more=Math.max(travel*2,Math.max(anchor,travel-anchor)/0.23-innerHeight*1.68);
+l.parentElement.style.setProperty('--more',Math.ceil(more)+'px');
+});
+w.measure();
+labels.forEach((l,i)=>lift(l,w,i));
+}
+const size=new ResizeObserver(()=>fit(window.world));
+for(const l of labels)size.observe(l.querySelector('.cols'));
+addEventListener(
+'scroll',
+()=>{
+labels.forEach((l,i)=>{
+if(l._up>0&&l._travel)lift(l,window.world,i);
+});
+},
+{passive:true},
+);
 document.addEventListener('focusin',({target})=>{
 const label=target.closest?.('.label');
-if(!label||!target.matches(':focus-visible')||!window.world?.scrollFor)return;
+if(!label||!target.matches(':focus-visible')||!document.documentElement.classList.contains('lit'))
+return;
 const link=target.getBoundingClientRect(),
-b=label.getBoundingClientRect();
-const slide=Math.max(0,b.height+106-innerHeight);
-const centre=(link.top+link.bottom)/2-b.top-b.height/2;
-const turn=world.scrollFor(1+labels.indexOf(label));
-scrollTo({top:turn+Math.max(-slide/2,Math.min(slide/2,centre)),behavior:'instant'});
+page=label.querySelector('.cols').getBoundingClientRect();
+const centre=(link.top+link.bottom)*0.5-page.top-label._h/2;
+const top=
+world.scrollFor(1+labels.indexOf(label))-label._anchor+Math.min(label._travel,Math.max(0,centre));
+scrollTo({top,behavior:'instant'});
+shortcut={at:labels.indexOf(label)+1,y:scrollY};
+printShore(world,shortcut.at);
 });

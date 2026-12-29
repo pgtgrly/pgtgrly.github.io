@@ -25,6 +25,9 @@ display: block;
 opacity: 0;
 touch-action: pan-y;
 }
+html:not(.lit) .wall {
+pointer-events: none;
+}
 .lit .wall {
 opacity: 1;
 }
@@ -43,17 +46,20 @@ margin: 0;
 .front :is(p, h1, h2) {
 margin: 0;
 }
-.js:not(.plain) .page {
+.lit:not(.plain) .page {
 position: relative;
 min-height: 190svh;
 }
-.js:not(.plain) .studio {
+.lit:not(.plain) .studio {
 min-height: 270svh;
 }
-.js:not(.plain) .end {
+.lit:not(.plain) .end {
 min-height: 100svh;
 }
 .lit .board {
+
+
+overflow: clip;
 position: fixed;
 inset: 0;
 height: 100vh;
@@ -92,6 +98,11 @@ caret-color: transparent;
 }
 .lit .front :is(a, button).said.said.said.said {
 cursor: pointer;
+}
+
+
+.lit :is(.talks, .writing) li > span.said {
+pointer-events: none;
 }
 .lit .said::selection {
 background: #fff7;
@@ -136,8 +147,8 @@ pointer-events: auto;
 .lit .apps > .apps-nav.said > button {
 flex: none;
 min-width: 0;
-width: calc(var(--arrow) - 2px);
-margin-inline: 1px;
+width: var(--arrow);
+margin-inline: 0;
 height: 100%;
 }
 @media (pointer: coarse) {
@@ -146,7 +157,7 @@ min-height: 52px;
 }
 }
 .lit .apps > .apps-nav.said > .dot {
-width: calc(var(--dot) - 2px);
+width: var(--dot);
 }
 @media (forced-colors: none) {
 .lit .apps-nav.said > button > svg,
@@ -422,4 +433,49 @@ transform: translateX(50%);
 html:not(.lit) .exits {
 transform: none;
 }
+}
+
+html:not(.lit) .board a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+padding-block: 0.25rem;
+}
+
+
+
+@media (max-height: 41rem) {
+.lit .front {
+--sheet: max(47rem, 100lvh);
+}
+.lit .front .wall,
+.lit .front .page.on .board {
+height: var(--sheet);
+translate: 0 var(--lift, 0px);
+}
+.lit .front .page {
+min-height: calc(var(--sheet) + 90svh);
+}
+.lit .front .studio {
+min-height: calc(var(--sheet) + 145svh);
+}
+.lit .front .end {
+min-height: var(--sheet);
+}
+}
+@media (min-width: 620px) and (max-height: 41rem) {
+.lit .front {
+--sheet: max(38rem, 100lvh);
+}
+}
+.app .split {
+display: none;
+}
+html:not(.lit) .app .split {
+display: block;
+float: right;
+width: min(25%, 5.8rem);
+height: auto;
+margin: 0.12rem 0 0.34rem 0.7rem;
+pointer-events: none;
 }

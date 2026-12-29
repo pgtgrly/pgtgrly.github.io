@@ -1,0 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{surface}from'/remix/parts/surface.js';
+if(await surface(document.querySelector('.pour'),{colour:'half'}))(["/remix/worlds/pour/main.js","/remix/parts/reader.js","/remix/parts/page-turns.js","/remix/parts/sound/button.js","/remix/parts/visible.js","/remix/parts/sound/page.js","/remix/parts/kit/shape.js","/remix/worlds/pour/forms.js","/remix/parts/kit/strokes.js","/remix/parts/speller.js","/remix/parts/marks.js","/remix/parts/kit/mascot-sdf.js","/remix/worlds/pour/world.js","/remix/worlds/pour/gl.js","/remix/worlds/pour/film.js","/remix/worlds/pour/strings.js","/remix/worlds/pour/shade.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./main.js'));
+else document.documentElement.classList.add('flat');

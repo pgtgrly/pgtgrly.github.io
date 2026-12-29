@@ -1,9 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+
 export function sculptor(){
-let worker=null,
-jobs=new Map(),
+let worker,
 id=0;
+const jobs=new Map();
+const open=()=>{
 try{
 worker=new Worker(new URL('./sculpt.js',import.meta.url),{type:'module'});
 worker.onmessage=({data})=>{
@@ -11,17 +13,19 @@ jobs.get(data.id)?.done(data.m);
 jobs.delete(data.id);
 };
 worker.onerror=()=>{
-const left=jobs;
+worker?.terminate();
 worker=null;
-jobs=new Map();
-for(const job of left.values())job.here();
+for(const job of jobs.values())job.here();
+jobs.clear();
 };
 }catch{
 worker=null;
 }
+};
 const sculpt=(name,args)=>
-new Promise((done)=>{
-const here=()=>import('./sculpt.js').then((m)=>done(m.sculpt(name,args)));
+new Promise((done,fail)=>{
+const here=()=>import('./sculpt.js').then((m)=>m.sculpt(name,args)).then(done,fail);
+if(worker===undefined)open();
 if(!worker)return here();
 jobs.set(++id,{done,here});
 worker.postMessage({id,name,args});

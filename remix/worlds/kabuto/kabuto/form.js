@@ -1,29 +1,57 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
-import{NU,NV}from'./hammer.js';
+import{grid}from'./hammer.js';
 
+const light=document.documentElement.hasAttribute('data-low-power');
+const[NU,NV]=grid(light);
 const waiting=new Map();
-let forge;
+let forge,unavailable;
+function cool(){
+forge?.terminate();
+forge=null;
+}
+export function releaseForms(){
+cool();
+waiting.clear();
+forms.clear();
+}
 function worker(){
 forge=new Worker(new URL('./forge.js',import.meta.url),{type:'module'});
-forge.addEventListener('message',({data})=>waiting.get(data.name)?.go(data.made));
-forge.addEventListener('error',()=>waiting.forEach((w,name)=>here(name).then(w.go)));
+forge.addEventListener('message',({data:{name,made}})=>{
+const done=waiting.get(name);
+waiting.delete(name);
+if(!waiting.size)cool();
+done?.go(made);
+});
+forge.addEventListener('error',(event)=>{
+event.preventDefault();
+handFinish();
+});
 }
 
+
+function handFinish(){
+unavailable=true;
+cool();
+for(const[name,job]of waiting)here(name).then(job.go,job.fail);
+waiting.clear();
+}
 async function here(name){
 const[{raise},tempers]=await Promise.all([import('./hammer.js'),import('./tempers.js')]);
-return raise(tempers[name].plan);
+return raise(tempers[name].plan,light);
 }
 function ask(name){
-if(!waiting.has(name)){
-const w={};
-w.made=new Promise((go)=>(w.go=go));
-waiting.set(name,w);
+if(unavailable)return here(name);
+return new Promise((go,fail)=>{
+waiting.set(name,{go,fail});
+try{
 if(!forge)worker();
-forge.postMessage({name});
+forge.postMessage({name,light});
+}catch{
+handFinish();
 }
-return waiting.get(name).made;
+});
 }
 
 const map=(data)=>{
@@ -31,7 +59,7 @@ const t=new T.DataTexture(data,NU,NV,T.RGBAFormat,T.HalfFloatType);
 t.minFilter=T.LinearMipmapLinearFilter;
 t.magFilter=T.LinearFilter;
 t.generateMipmaps=true;
-t.anisotropy=8;
+t.anisotropy=light?2:8;
 t.needsUpdate=true;
 return t;
 };
@@ -52,12 +80,43 @@ for(const[name,a]of parts)g.setAttribute(name,a);
 return g.setIndex(new T.BufferAttribute(index,1));
 };
 
+
+
+const step=24*3,
+bounds=new Float32Array(Math.ceil(P.length/step)*4);
+for(let k=0,b=0;k<P.length;k+=step,b+=4){
+let x0=Infinity,
+y0=Infinity,
+x1=-Infinity,
+y1=-Infinity;
+for(let i=k,n=Math.min(P.length,k+step);i<n;i+=3){
+const x=P[i],
+y=P[i+1];
+x0=Math.min(x0,x);
+y0=Math.min(y0,y);
+x1=Math.max(x1,x);
+y1=Math.max(y1,y);
+}
+bounds[b]=x0;
+bounds[b+1]=y0;
+bounds[b+2]=x1;
+bounds[b+3]=y1;
+}
 const find=(x,y)=>{
+const ax=Math.abs(x);
 let best=1e9,
 at=0;
-for(let o=0;o<NU*NV;o+=3){
-const d=(P[o*3]-Math.abs(x))**2+(P[o*3+1]-y)**2;
-if(d<best)[best,at]=[d,o];
+for(let k=0,b=0;k<P.length;k+=step,b+=4){
+const dx=Math.max(bounds[b]-ax,ax-bounds[b+2],0),
+dy=Math.max(bounds[b+1]-y,y-bounds[b+3],0);
+if(dx*dx+dy*dy>=best)continue;
+for(let i=k,n=Math.min(P.length,k+step);i<n;i+=3){
+const d=(P[i]-ax)**2+(P[i+1]-y)**2;
+if(d<best){
+best=d;
+at=i/3;
+}
+}
 }
 const s=x<0?-1:1;
 return{

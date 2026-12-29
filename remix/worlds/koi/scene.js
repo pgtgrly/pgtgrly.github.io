@@ -39,6 +39,7 @@ place(s.c,box.x,y,0,k,()=>make().draw(s));
 s.c.restore();
 };
 const tour=journey({
+topInset:56,
 size(s){
 water.size(s);
 fish.size(s);

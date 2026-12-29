@@ -90,7 +90,7 @@ all.studio?.letters.ready(k);
 }
 all.rest(i+1);
 },
-{timeout:900,fallback:80},
+{timeout:900,fallback:80,signal:w.signal},
 );
 },
 };

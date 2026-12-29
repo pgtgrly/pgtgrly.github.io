@@ -4,7 +4,18 @@ import{dial}from'../dial.js';
 import{clamp,rng,noise}from'/remix/parts/kit/shape.js';
 import{write,distance}from'/remix/parts/kit/strokes.js';
 
-export function flat({w,h,wave,C,word,steps,id,still}){
+
+
+export function flat(m){
+const advance=sheet(m);
+function go(){
+const data=advance(m.still);
+postMessage(data,[data.a.buffer]);
+if(!data.done)setTimeout(go,16);
+}
+go();
+}
+export function sheet({w,h,wave,C,word,steps,id}){
 const n=w*h;
 let a=new Float32Array(n),
 b=new Float32Array(n),
@@ -16,10 +27,9 @@ d=0.8/s0,
 Cs=new Float32Array(n),
 to=new Float32Array(n).fill(9),
 g=new Float32Array(n),
-out=()=>{
-const o=new Uint8Array(n);
+out=(o=new Uint8Array(n))=>{
 for(let i=0;i<n;i++)o[i]=clamp((a[i]*0.52+0.5)*g[i])*255;
-postMessage({t:'flat',id,w,h,a:o,done:k>=steps},[o.buffer]);
+return{t:'flat',id,w,h,a:o,done:k>=steps};
 };
 for(let i=0;i<n;i++){
 const x=i%w,
@@ -77,11 +87,11 @@ t=b;
 b=B;
 B=t;
 };
-const go=()=>{
+return(whole,finalOnly,reuse)=>{
 const t0=performance.now();
-while(k<steps&&(still||performance.now()-t0<14))one();
-out();
-if(k<steps)setTimeout(go,16);
+do{
+one();
+}while(k<steps&&(whole||performance.now()-t0<14));
+return finalOnly&&k<steps?null:out(reuse);
 };
-go();
 }

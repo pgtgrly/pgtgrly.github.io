@@ -9,10 +9,10 @@ look: {"name": "outbreak", "first_ink": "#fff", "title": "Window trouble", "says
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/outbreak/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -28,7 +28,7 @@ look: {"name": "outbreak", "first_ink": "#fff", "title": "Window trouble", "says
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{% assign parts = t.name | split: ' ' %}{% for part in parts %}<b>{{ part }}</b> {% endfor %}</span></h1>
   <div class="win paper" data-tint="plum" data-only="tall">
     <p class="bio">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
   </div>
 </header>
 
@@ -65,7 +65,7 @@ look: {"name": "outbreak", "first_ink": "#fff", "title": "Window trouble", "says
     </div>
     <div class="picture" aria-hidden="true"></div>
     {% if game %}<div class="win games" data-tint="plum">
-      {% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      {% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/outbreak/diskette.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
     </div>{% endif %}

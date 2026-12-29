@@ -155,7 +155,9 @@ wide=W/k,
 width=wide<=1250.001?Math.ceil(wide-0.001):Math.ceil(wide/64)*64;
 if(width!==old){
 old=width;
-const density=min(1.51,Math.sqrt(1050000/(width*550)));
+const density=s.low
+?min(1,Math.sqrt(405000/(width*550)))
+:min(1.51,Math.sqrt(1050000/(width*550)));
 const x=Math.ceil(width*density),
 y=Math.ceil(550*density);
 if(foreground.width!==x)foreground.width=x;

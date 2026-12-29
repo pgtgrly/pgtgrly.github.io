@@ -6,7 +6,7 @@ import{U}from'./shade.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{pin,LAST,dots,K}from'./main.js';
-import{small,layout,B,S,E,ptr,sway,lv,cam,spots,wantU}from'./stage.js';
+import{H,small,layout,B,S,E,ptr,sway,lv,cam,spots,wantU}from'./stage.js';
 import{overload}from'./modules.js';
 import{bang,strange}from'./bang.js';
 import{move,tiles,drawCrew}from'./moves.js';
@@ -33,6 +33,10 @@ sway.x+=(sway.X-sway.x)*g;
 sway.y+=(sway.Y-sway.y)*g;
 cam.x=mix(a.x,b.x,t);
 cam.z=mix(a.z,b.z,t);
+
+
+if(layout==='tall'&&H<738)
+cam.z+=clamp((738-H)/16,0,14)*(A===2?1-t:Z===2?t:0);
 cam.w=mix(a.w,b.w,t);
 cam.h=mix(a.h,b.h,t);
 const wide=layout==='wide',
@@ -153,7 +157,9 @@ for(const[e,s]of spots){
 const d=Math.abs(state.u-s.stop),
 near=d<0.24;
 let m=near?S.lay(s.x,s.y,s.z,K):null;
-const o=!m?0:s.k==='blog'?smooth(0.8,1,lk):s.k==='talks'?0.25+0.75*lv[3]:1;
+
+
+const o=!m?0:s.k==='blog'?smooth(0.8,1,lk):1;
 if(m!==s.m){
 s.m=m;
 if(m)e.style.transform=m;

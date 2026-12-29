@@ -12,6 +12,7 @@ look: {"name": "town", "first_ink": "#fff", "title": "Town", "says": "A small ci
 <link rel="modulepreload" href="/remix/worlds/town/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -20,8 +21,14 @@ look: {"name": "town", "first_ink": "#fff", "title": "Town", "says": "A small ci
 <a class="skip" href="#words">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<div class="signals">
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
+<div class="desk js-only">
+  <button type="button" data-sound aria-pressed="false">Sound on</button>
+</div>
+</div>
 <header class="stop" data-stop="name">
+  {% include remix/worlds/town/street.html %}
   <h1>{{ t.name }}</h1>
   <div class="arrival">
     <p>{{ t.bio }}</p>
@@ -62,9 +69,6 @@ look: {"name": "town", "first_ink": "#fff", "title": "Town", "says": "A small ci
     <ul class="ways">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   </div></section>
 </main>
-<div class="desk js-only">
-  <button type="button" data-sound aria-pressed="false">Sound on</button>
-</div>
 <script type="module" src="/remix/worlds/town/start-kit.js"></script>
 </body>
 </html>

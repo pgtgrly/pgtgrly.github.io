@@ -5,7 +5,8 @@ import{prepared}from'/remix/parts/linking.js';
 import{mix}from'/remix/parts/kit/shape.js';
 import{after,before}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
-import{asked,band,above,calm,canvas,pinned,scroll,still,$}from'./page.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
+import{asked,band,above,calm,canvas,pinned,scroll,still,lowPower,TOOL_SPACE,$}from'./page.js';
 import{plate}from'./plate/plate.js';
 import{lay,change}from'./plate/lay.js';
 import{fewer}from'./plate/life.js';
@@ -72,7 +73,8 @@ lose();
 flood();
 }
 if(!calm)return;
-crawl(60);
+if(!band)clear();
+crawl(lowPower?24:60);
 if(past()>0)walk.settle(scroll(),60);
 both(0);
 };
@@ -88,7 +90,7 @@ const jump=move();
 const swap=replanted&&!jump;
 beats(swap?6:24);
 if(jump)flood();
-crawl(jump?60:swap?6:14,swap?0.835:undefined);
+crawl(jump?(lowPower?24:60):swap?6:14,swap?0.835:undefined);
 }
 replanted=false;
 if(v>0)walk.settle(scroll(),40);
@@ -106,17 +108,27 @@ redo();
 };
 const stopped=async()=>{
 flood();
-crawl(130);
+
+
+crawl(lowPower?36:130);
 show(0);
 if(!band)await setOut();
 redo();
 addEventListener('scroll',soon,{passive:true});
-listen(walking);
-addEventListener('click',soon);
+
+
+listen(walking,soon);
 if(asked.has('still'))document.title+=' ready';
 };
 
 export const photograph=(u,warm=0)=>{
+if(band){
+flood();
+crawl(lowPower?36:130);
+show(0);
+return;
+}
+if(!walk)return setOut().then(()=>photograph(u,warm));
 const top=(e)=>e.getBoundingClientRect().top+scrollY;
 const stops=[0,top($('.pause')),...walk.stops()],
 i=Math.min(Math.floor(u),stops.length-1),
@@ -207,8 +219,23 @@ fetchWalk=load;
 await prepared(table.gpu.gl);
 fit();
 beats(calm?70:10,calm?0.1:0.08);
+const turns=band
+?null
+:pageTurns('.first, .pause, .talks, .posts-map, .last',{
+reveal(_,pause,control){
+const studio=$('.studio',pause);
+const bottom=control.getBoundingClientRect().bottom-studio.getBoundingClientRect().top;
+let over=Math.max(0,bottom+TOOL_SPACE-innerHeight);
+if(over&&getComputedStyle(studio).position==='sticky')
+over+=pause.offsetHeight-studio.offsetHeight;
+scrollTo({top:pause.getBoundingClientRect().top+scrollY+over,behavior:'instant'});
+},
+});
 let q=0;
 addEventListener('resize',()=>{
+
+
+turns?.fit();
 clearTimeout(q);
 q=setTimeout(again,120);
 });
@@ -237,16 +264,19 @@ return walk;
 },
 },
 });
-if(pinned)return setOut();
+if(pinned)return band?undefined:setOut();
 if(still)return stopped();
 go(0.016,1);
 show(0);
 listen(walking);
 if(!band){
+
+
 if(scroll()>plate.H)setOut();
-else setTimeout(()=>whenVisible().then(setOut),900);
+else if(!lowPower)setTimeout(()=>whenVisible().then(setOut),900);
 
 document.fonts.ready.then(()=>{
+turns?.fit();
 lay();
 sizes();
 });

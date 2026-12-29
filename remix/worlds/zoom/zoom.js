@@ -40,7 +40,7 @@ INKS=[
 [0.8,0.38,0.015],
 ];
 
-const begin=()=>(["/remix/worlds/zoom/scene.js","/remix/parts/sound/page.js","/remix/worlds/zoom/state.js","/remix/parts/marks.js","/remix/parts/speller.js","/remix/worlds/zoom/gpu.js","/remix/worlds/zoom/worlds.js","/remix/parts/kit/mascot-sdf.js","/remix/worlds/zoom/pages.js","/remix/worlds/zoom/fall.js","/remix/worlds/zoom/board.js","/remix/worlds/zoom/draw.js","/remix/worlds/zoom/captions.js","/remix/worlds/zoom/noises.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
+const begin=()=>(["/remix/worlds/zoom/scene.js","/remix/parts/sound/page.js","/remix/parts/reader.js","/remix/parts/surface.js","/remix/worlds/zoom/captions.js","/remix/worlds/zoom/state.js","/remix/worlds/zoom/pages.js","/remix/worlds/zoom/worlds.js","/remix/parts/speller.js","/remix/parts/kit/mascot-sdf.js","/remix/worlds/zoom/gpu.js","/remix/worlds/zoom/fall.js","/remix/worlds/zoom/board.js","/remix/worlds/zoom/draw.js","/remix/worlds/zoom/noises.js","/remix/parts/marks.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
 const fail=(e)=>{
 console.info(
@@ -48,7 +48,12 @@ console.info(
 String(e).slice(0,1500),
 );
 root.classList.remove('deep','lit');
-for(const s of stops)s.removeAttribute('style');
+delete root.dataset.at;
+for(const s of[...stops,$('.return')]){
+s?.removeAttribute('style');
+s?.removeAttribute('data-far');
+s?.classList.remove('on');
+}
 };
 const go=()=>{
 if(!innerWidth||!innerHeight)return addEventListener('resize',go,{once:true});

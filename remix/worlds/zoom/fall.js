@@ -26,7 +26,7 @@ state.rows=Array.from({length:N+1},(_,i)=>{
 const s=stops.find((s)=>+s.dataset.stop===i),
 text=s?.querySelector('.copy');
 const b=text?.getBoundingClientRect();
-const head=i===0?58:12,
+const head=58,
 reserve=i===6?foot:61;
 let start=0,
 more=0;
@@ -52,9 +52,9 @@ const i=clamp(Math.floor(f),0,N),
 row=state.rows[i];
 return row.y+(f===i?0:row.more+(f-i)*step);
 };
-export const q=()=>{
+export const q=(at=scrollY)=>{
 if(state.pin!=null)return state.pin;
-const y=Math.max(0,scrollY);
+const y=Math.max(0,at);
 for(let i=0;i<N;i++){
 const row=state.rows[i];
 if(y<state.rows[i+1].y)return state.off+i+clamp((y-row.y-row.more)/step);
@@ -62,7 +62,7 @@ if(y<state.rows[i+1].y)return state.off+i+clamp((y-row.y-row.more)/step);
 return state.off+N;
 };
 export function visit(i,target){
-if(state.pin!=null)return;
+if(!state.ready||state.pin!=null)return;
 scrollTo({top:yFor(i)+(target?._seat||0),behavior:'instant'});
 state.z=ease(q());
 state.lastY=scrollY;

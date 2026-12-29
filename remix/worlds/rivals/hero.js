@@ -47,12 +47,17 @@ this.stem=Math.min(w*0.058,LH*0.2);
 this.top=this.W;
 this.low=this.B;
 }else{
-const y=Math.round(h*0.5);
+
+const base=this.el.getBoundingClientRect().top;
+const first=this.el.querySelector('.top').getBoundingClientRect().bottom-base;
+const last=this.el.querySelector('.say').getBoundingClientRect().top-base;
+const room=Math.max(124,last-first);
+const y=Math.round((first+last)/2);
 this.y=y;
 this.main=flat(y);
-this.LH=Math.min(h*0.56,w*0.38);
+this.LH=Math.min(h*0.56,w*0.38,room*0.78);
 const g=w*0.0075,
-s=Math.min((h*0.33)/112,w*0.002),
+s=Math.min((h*0.33)/112,w*0.002,(room*0.45)/112),
 gap=96*s,
 W=w-m*2-gap-g*2,
 a=6.35/(6.35+4.53);

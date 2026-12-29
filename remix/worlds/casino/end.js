@@ -11,22 +11,60 @@ import{FACE}from'./art.js';
 const PI=Math.PI;
 export const DIE=0.98;
 
+
+
+
+
+
 const glass=()=>
 mat('dice',{
-uniforms:{uLamp:{value:new T.Vector3()}},
 vhead:'varying vec3 vCam;varying mat3 vRot;',
 vert:`{mat4 mm=modelMatrix;
 #ifdef USE_INSTANCING
 mm=mm*instanceMatrix;
 #endif
 vRot=mat3(mm);vCam=transpose(vRot)*(cameraPosition-mm[3].xyz);}`,
-head:`varying vec3 vCam;varying mat3 vRot;uniform vec3 uLamp;
-float pd(vec2 q,vec2 c){return length(q-c);}
-float pips(vec3 p){vec3 a=abs(p);vec2 q;float n;float S=.5;if(a.x>a.y&&a.x>a.z){q=p.zy;n=p.x>0.?3.:4.;}else if(a.y>a.z){q=p.xz;n=p.y>0.?1.:6.;}else{q=p.xy;n=p.z>0.?2.:5.;}q/=${DIE.toFixed(3)};float d=9.;if(n==1.||n==3.||n==5.)d=pd(q,vec2(0.));if(n>1.)d=min(d,min(pd(q,vec2(S)),pd(q,vec2(-S))));if(n>3.)d=min(d,min(pd(q,vec2(S,-S)),pd(q,vec2(-S,S))));if(n==6.)d=min(d,min(pd(q,vec2(S,0.)),pd(q,vec2(-S,0.))));return d;}
+head:`varying vec3 vCam;varying mat3 vRot;
+const float B=${DIE.toFixed(3)};
+vec3 foldDie(vec3 p) {return p-2.*sign(p)*max(abs(p)-B,vec3(0.));}
+float pips(vec3 p){
+  vec3 a=abs(p);
+  vec2 q; float n;
+  if(a.x>a.y&&a.x>a.z){q=p.zy;n=p.x>0.?3.:4.;}
+  else if(a.y>a.z){q=p.xz;n=p.y>0.?1.:6.;}
+  else {q=p.xy;n=p.z>0.?2.:5.;}
+  q/=B;
+  float best=mod(n,2.)>0.?dot(q,q):9.;
+  if(n>1.){
+    vec2 v=(n>3.?abs(q):q*sign(q.x+q.y))-.5;
+    best=min(best,dot(v,v));
+  }
+  if(n>5.){vec2 v=abs(q)-vec2(.5,0.);best=min(best,dot(v,v));}
+  return sqrt(best);
+}
 vec3 room(vec3 d){if(d.y<0.){float s=smoothstep(-.12,-.75,d.y);return mix(vec3(.016,.10,.05),vec3(1.25,.16,.09),s)*(.12+1.0*pool(vWp)*uDim);}float l=max(abs(d.x+.35)-.34,abs(d.z-.10)-.20);vec3 c=vec3(.055,.010,.008)+vec3(.35,.13,.03)*pow(max(0.,1.-abs(d.y-.15)*3.),2.)*step(.5,fract(d.x*5.+d.z*3.));return c+vec3(15.,9.4,4.6)*smoothstep(.06,-.05,l)*smoothstep(.45,.8,d.y)*uDim;}`,
-frag:`vec3 v=normalize(vO-vCam),n0=vO/${DIE.toFixed(3)};vec3 an=abs(n0);vec3 fn=an.x>an.y&&an.x>an.z?vec3(sign(n0.x),0.,0.):an.y>an.z?vec3(0.,sign(n0.y),0.):vec3(0.,0.,sign(n0.z));float pp=pips(vO),pw=fwidth(pp)+.004,pip=smoothstep(.165+pw,.165-pw,pp);
-vec3 d=refract(v,fn,1./1.49),p=vO*.999,tr=vec3(1.),c=vec3(0.);const float B=${DIE.toFixed(3)};bool done=false;for(int i=0;i<4;i++){vec3 t=(sign(d)*B-p)/d;float m=min(t.x,min(t.y,t.z));p+=d*m;tr*=exp(-m*vec3(.16,2.3,2.6));float q=pips(p);if(q<.185){vec3 w=vRot*normalize(p);c+=tr*vec3(.92,.86,.74)*(.25+.9*pool(vWp)*uDim);done=true;break;}vec3 n=m==t.x?vec3(sign(d.x),0.,0.):m==t.y?vec3(0.,sign(d.y),0.):vec3(0.,0.,sign(d.z));vec3 o=refract(d,-n,1.49);if(dot(o,o)>.01){float f=pow(1.-max(dot(o,n),0.),5.);c+=tr*room(normalize(vRot*o))*(1.-f)*.96;tr*=f+.04;}d=reflect(d,n);}
-if(!done)c+=tr*vec3(.10,.004,.004);c+=vec3(.085,.004,.003)*pool(vWp)*uDim;float edge=smoothstep(.90,.985,max(min(an.x,an.y),max(min(an.y,an.z),min(an.x,an.z))));c=mix(c,vec3(.55,.05,.04)*(.2+.8*pool(vWp)*uDim),edge*.35);
+frag:`
+vec3 v=normalize(vO-vCam),an=abs(vO)/B;
+vec3 fn=an.x>an.y&&an.x>an.z?vec3(sign(vO.x),0.,0.):an.y>an.z?vec3(0.,sign(vO.y),0.):vec3(0.,0.,sign(vO.z));
+float pp=pips(vO),pw=fwidth(pp)+.004,pip=smoothstep(.165+pw,.165-pw,pp);
+vec3 d=refract(v,fn,1./1.49);
+float travel=(B+dot(vO,fn))/max(.74,-dot(d,fn));
+vec3 endAt=vO+d*travel;
+vec3 outRay=v*(vec3(1.)-2.*step(vec3(B+.0001),abs(endAt)));
+float mark=smoothstep(.184,.153,pips(foldDie(endAt)));
+vec3 side=(B-sign(d)*vO)/max(abs(d),vec3(.00001));
+vec2 walls=abs(fn.x)>.5?side.yz:abs(fn.y)>.5?side.xz:side.xy;
+float crossing=min(walls.x,walls.y),second=max(walls.x,walls.y);
+if(second<travel && pips(foldDie(vO+d*second))<.17){travel=second;mark=1.;}
+if(crossing<travel && pips(vO+d*crossing)<.17){travel=crossing;mark=1.;}
+float lamp=pool(vWp)*uDim;
+float fresnel=.04+.96*pow(1.-clamp(-dot(v,fn),0.,1.),5.);
+vec3 tr=exp(-travel*vec3(.16,2.3,2.6));
+vec3 shine=room(normalize(vRot*outRay))*(1.-fresnel)+vec3(.10,.004,.004)*fresnel;
+vec3 c=tr*mix(shine,vec3(.92,.86,.74)*(.25+.9*lamp),mark);
+c+=vec3(.085,.004,.003)*lamp;
+float edge=smoothstep(.90,.985,max(min(an.x,an.y),max(min(an.y,an.z),min(an.x,an.z))));
+c=mix(c,vec3(.55,.05,.04)*(.2+.8*lamp),edge*.35);
 diffuseColor.rgb=mix(vec3(.02,.001,.001),vec3(.86,.82,.72),pip);E=c*(1.-pip)*.95;R=mix(.035,.42,pip);H=-.02*pip;V=mix(vec3(.5,.02,.02),vec3(.3,.5,1.),pip);`,
 });
 export class End{

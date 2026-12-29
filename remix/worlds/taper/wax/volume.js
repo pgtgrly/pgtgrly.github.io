@@ -5,16 +5,33 @@ export const CLEAR=9;
 
 export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
+
+
+
+
+let surface=new Float32Array(0);
+let drips=new Float32Array(0);
+
 export class Volume{
-constructor([x0,y0,z0,x1,y1,z1],cell){
+constructor([x0,y0,z0,x1,y1,z1],cell,fixed=false){
 Object.assign(this,{cell,min:[x0,y0,z0]});
 this.nx=Math.ceil((x1-x0)/cell)+1;
 this.ny=Math.ceil((y1-y0)/cell)+1;
 this.nz=Math.ceil((z1-z0)/cell)+1;
-const many=this.nx*this.ny*this.nz;
-this.base=new Float32Array(many);
-this.g=new Float32Array(many);
-this.run=new Float32Array(many);
+this.length=this.nx*this.ny*this.nz;
+this.fixed=fixed;
+}
+get base(){
+return(this.original??=new Float32Array(this.length));
+}
+get g(){
+if(this.fixed)return this.base;
+if(surface.length<this.length)surface=new Float32Array(this.length);
+return surface;
+}
+get run(){
+if(drips.length<this.length)drips=new Float32Array(this.length);
+return drips;
 }
 each(list,f){
 const{nx,ny,nz,cell,min}=this;

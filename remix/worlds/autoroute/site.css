@@ -703,6 +703,14 @@ align-content: center;
 .tall .app .fall:last-child {
 width: auto;
 }
+.tall .memory li a {
+
+
+padding-block: 0.16em;
+}
+.tall .memory li + li {
+margin-top: 0.2em;
+}
 .tall .memory .all {
 margin-top: 0.1em;
 }
@@ -715,10 +723,14 @@ gap: 0.85em;
 .tall .shop button {
 padding: 0.3em 0.58em;
 }
+
+
+.tall .memory li a,
 .tall .outs a {
+box-sizing: border-box;
 display: inline-block;
 align-content: center;
-min-height: 2.7em;
+min-height: max(2.7em, var(--hit));
 }
 .js .after:not(:empty) {
 position: absolute;
@@ -818,7 +830,7 @@ font-size: 1.05em;
 }
 @media (max-height: 32.5rem) and (orientation: landscape) {
 .wide .next .apps-nav {
-gap: 0.72em;
+gap: 0.29em;
 flex-wrap: nowrap;
 margin: 0.5em -2.12em 0;
 background: #9cbbcbef;
@@ -853,5 +865,67 @@ margin-top: 0.27em;
 }
 .wide .shop .go button {
 font-size: 1.18em;
+}
+}
+html:not(.js) .front :is([data-at], [data-port]) {
+width: auto !important;
+font-size: inherit !important;
+}
+html:not(.js) .front .apps-nav {
+margin-inline: 0;
+gap: 0;
+justify-content: space-between;
+}
+html:not(.js) .five {
+flex-wrap: wrap;
+gap: clamp(0.15rem, 1vw, 0.5rem);
+}
+html:not(.js) .five b {
+width: min(3.8rem, 9.4vw);
+border-radius: clamp(0.32rem, 2vw, 0.9rem);
+font-size: clamp(1rem, 6vw, 2.4rem);
+}
+html:not(.js) .next {
+--app-w: 0;
+padding-inline: clamp(0.52rem, 50vw - 151px, 1.6rem);
+}
+html:not(.js) .next a {
+display: inline-block;
+align-content: center;
+min-height: 44px;
+}
+@media (max-width: 26rem) {
+.front .top {
+gap: 0.2rem clamp(0.32rem, 1.82vw, 0.68rem);
+padding-inline: 0.65rem;
+font-size: clamp(14px, 3.96vw, 0.92rem);
+}
+}
+@media (max-height: 46rem) {
+.js.tall .next .apps-nav {
+margin: 0.26em -1.64em 0;
+gap: 0;
+flex-wrap: nowrap;
+background: #a4c4d2eb;
+border-radius: 1.1em;
+padding-inline: 0.16em;
+color: #0a1236;
+}
+.js.tall .next .apps-nav button {
+flex: 1 1 0;
+min-width: 0;
+width: auto;
+}
+.js.tall :is(.shop, .next) {
+line-height: 1.12;
+}
+.js.tall .next .app .fall {
+margin-top: 0.18em;
+}
+.js.tall .shop :is(.over, .plug) {
+padding-inline: 0.38em;
+}
+.js.tall .shop .go {
+gap: 0.36em;
 }
 }

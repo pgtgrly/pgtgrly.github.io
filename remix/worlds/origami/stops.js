@@ -77,7 +77,7 @@ this.spots=[];
 document.addEventListener('focusin',({target})=>{
 const i=this.acts.indexOf(target.closest?.('.act'));
 if(i<0||pinned||!target.matches(':focus-visible'))return;
-if(Math.abs(scrollY-this.spot(i))>innerHeight*0.3)this.go(i);
+if(document.documentElement.classList.contains('lit'))this.read(i,target);
 });
 for(const a of $$('a[href^="#"]'))a.addEventListener('click',(e)=>this.#follow(e,a));
 }
@@ -137,6 +137,17 @@ this.acts[i].style.setProperty('--strength',opacity.toFixed(3));
 this.acts[i].classList.toggle('changing',opacity<0.92);
 this.on=opacity;
 }
+read(i,target){
+this.go(i);
+
+
+const panel=target?.closest('.say');
+if(!panel)return;
+const b=panel.getBoundingClientRect(),
+r=target.getBoundingClientRect();
+if(r.bottom>b.bottom-6)panel.scrollTop+=r.bottom-b.bottom+6;
+else if(r.top<b.top+6)panel.scrollTop+=r.top-b.top-6;
+}
 go(i){
 const k=Math.floor(i),
 f=i-k;
@@ -146,7 +157,7 @@ scrollTo({top:y,behavior:'instant'});
 }
 #follow(e,a){
 const i=this.acts.findIndex((x)=>x.id===a.hash.slice(1));
-if(i<0)return;
+if(i<0||!document.documentElement.classList.contains('lit'))return;
 e.preventDefault();
 this.go(i);
 this.acts[i].tabIndex=-1;

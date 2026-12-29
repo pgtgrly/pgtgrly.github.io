@@ -54,6 +54,7 @@ place(s.c,b.x,y,0,k,()=>get(i).draw(s));
 shop.finish(s);
 }
 journey({
+topInset:56,
 draw,
 size:shop.fit,
 

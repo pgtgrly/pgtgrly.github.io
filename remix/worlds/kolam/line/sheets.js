@@ -4,6 +4,8 @@ import{still,quiet}from'../page.js';
 import{live}from'../live.js';
 import{floor,flour,look,scene,slowCard,F}from'../stage.js';
 
+const lowPower=document.documentElement.hasAttribute('data-low-power');
+
 const outer=Array.from({length:4},()=>floor.patch());
 scene.add(...outer);
 
@@ -18,8 +20,8 @@ const{NW,NH,FW,FH,half}=live.plan,
 {U,W}=live,
 X=cuts(half[0]+3.6,NW,FW).map((v)=>v*U),
 Z=cuts(half[1]+3.4,NH,FH).map((v)=>v*U),
-dpr=devicePixelRatio||1,
-full=still?1.1:Math.min(dpr,o.tall?2:1.3),
+dpr=Math.min(devicePixelRatio||1,lowPower?1:2),
+full=lowPower?dpr:still?1.1:Math.min(dpr,o.tall?2:1.3),
 list=[];
 flour.drop();
 
@@ -30,11 +32,11 @@ const w=X[i+1]-X[i],
 h=Z[j+1]-Z[j],
 edge=!(i%4)||!(j%4),
 middle=i===2&&j===2,
-fine=edge?560:(middle?W/(NW*U):o.p/U)*full;
+fine=edge?(lowPower?360:560):(middle?W/(NW*U):o.p/U)*full;
 list.push({x:(X[i]+X[i+1])/2,z:(Z[j]+Z[j+1])/2,w,h,fine});
 }
 const all=list.reduce((sum,q)=>sum+q.w*q.h*q.fine*q.fine,0),
-most=slowCard&&!quiet?MOST.slow:o.tall?MOST.phone:MOST.desktop,
+most=lowPower?5.4e6:slowCard&&!quiet?MOST.slow:o.tall?MOST.phone:MOST.desktop,
 less=Math.min(1,Math.sqrt(most/all));
 live.tiles=list.map(({x,z,w,h,fine},i)=>{
 const t=flour.tile(x,z,w,h,fine*less);

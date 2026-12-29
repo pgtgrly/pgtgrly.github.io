@@ -9,7 +9,6 @@ import{LIGHT}from'./light.js';
 import{GILT,LACQUER}from'./finish.js';
 import{form}from'./form.js';
 import{Hair}from'./hair.js';
-import{NU}from'./hammer.js';
 import*as tempers from'./tempers.js';
 
 const VERTEX=`
@@ -41,7 +40,7 @@ uniform vec3 uCoat, uUnder;
 uniform float uGloss, uWorn, uIn, uRust;
 uniform vec3 uLeaf;
 void main() {
-  vec2 q = vec2(abs(vUv.x) + .5 / ${NU.toFixed(1)}, vUv.y);
+  vec2 q = vec2(abs(vUv.x) + .5 / float(textureSize(tShape,0).x), vUv.y);
   vec4 more = texture2D(tDetail, q);
   float edge = clamp(more.x / max(fwidth(more.x), .02) + .5, 0., 1.);
   if (edge < .02) discard;

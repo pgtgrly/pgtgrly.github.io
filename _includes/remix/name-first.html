@@ -11,9 +11,7 @@
     <strong>{{ first_person.name | escape }}</strong>
     <span>{{ first_person.bio | escape }}</span>
     <div class="first-links" role="navigation" aria-label="Site">
-      <a href="/remix/blog/">{{ first_person.say.blog }}</a>
-      <a href="{{ first_person.resume }}">{{ first_person.say.resume }}</a>
-      <a href="{{ first_person.studio.url }}">Studio</a>
+      {% include remix/site-links.html %}
     </div>
   </div>
   {% endif -%}
@@ -59,7 +57,10 @@
   function failed(e) { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') done(); }
   function loaded() { if (!root.matches('.js, .deep, .developing')) done(); }
   function check() {
-    if (root.matches('.flat, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving')) done();
+    if (root.matches('.flat, .plain, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving')) done();
+    // The canvas can refuse a context after load, even when the browser
+    // has WebGL. Check again when the scene removes its starting class.
+    else if (document.readyState === 'complete') loaded();
   }
   view.hidden = false;
   if (view.firstElementChild.classList.contains('name-first')) root.setAttribute('data-starting', '');

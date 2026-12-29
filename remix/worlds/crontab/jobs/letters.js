@@ -3,7 +3,8 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{TAU,clamp,mix,smooth}from'/remix/parts/kit/shape.js';
-import{V,at,ball,box,can,join,mesh,drawn}from'/remix/parts/kit/geo.js';
+import{printed}from'/remix/parts/kit/press.js';
+import{V,at,ball,box,can,join,mesh}from'/remix/parts/kit/geo.js';
 import{before,guest,tiles as letters}from'/remix/parts/speller.js';
 import{penguin}from'../parts/dolls.js';
 import{small}from'../parts/enamel.js';
@@ -45,7 +46,7 @@ W0,
 ),
 );
 const face=(letter,paper)=>
-drawn(phone?128:256,phone?128:256,(x,W)=>{
+printed(phone?128:256,phone?128:256,(x,W)=>{
 x.fillStyle=paper;
 x.fillRect(0,0,W,W);
 small(x,letter,W/2,W*0.515,W*0.56,{width:W*0.117,color:'#17305f'});

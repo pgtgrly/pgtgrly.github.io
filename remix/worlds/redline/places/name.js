@@ -52,7 +52,7 @@ at:[lean[0]*1.5,0.35+lean[1]*0.8,0],
 yaw:lean[0]*-0.13,
 pitch:-0.02-lean[1]*0.07,
 lens:alone&&!this.slim?0.66:0.5,
-lift:this.slim&&!alone?-0.1:0,
+lift:this.slim&&!alone?-0.1:-(this.raise||0),
 glass:12,
 unit:0.133,
 };

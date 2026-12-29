@@ -120,9 +120,11 @@ else for(let i=5;i<s-3;i+=5)p.rect(i,3,1,s-6,IVORY[1]);
 return p;
 };
 
-export function make(w,h){
+export function make(w,h,pane=false){
 const wide=w>=340,
-floor=Math.round(h*(wide?0.44:0.335)),
+
+
+floor=Math.round(Math.max(Math.min(h*0.46,SIZE+31),h*(pane?0.56:wide?0.44:0.335))),
 S={w,h,wide,floor,T:0,bang:-1,bits:[],up:0,calls:0,shake:0},
 back=new Px(w,h),
 R=rng(8);
@@ -251,7 +253,7 @@ S.r=wide?14:12;
 S.again=need+1;
 const bx=wide?Math.round((x0+x1)/2):w-9-SIZE/2;
 S.board={x:Math.round(bx-SIZE/2),y:-SIZE-60,v:0,t:9,now:null,was:null};
-S.hangs=floor-SIZE-(wide?27:30);
+S.hangs=Math.max(3,floor-SIZE-(wide?27:30));
 S.rest=false;
 S.low=0;
 S.turn=9;
@@ -322,7 +324,7 @@ dog?.place('tile'+i,S.tiles[i].x+S.size*0.5);
 }
 export function tug(S,still){
 const b=S.board;
-if(still)b.y=b.y===S.hangs?S.hangs-10:S.hangs;
+if(still)b.y=b.y===S.hangs?(S.hangs>10?S.hangs-10:0):S.hangs;
 else{
 b.v=-235;
 b.was=b.now;

@@ -1,0 +1,42 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 176">
+ <defs>
+  <pattern id="net" width="22" height="22" patternUnits="userSpaceOnUse">
+   <path d="M0 22V0H22" stroke="#558ca2" stroke-width="1" fill="none"/>
+  </pattern>
+  <pattern id="rock" width="13" height="9" patternUnits="userSpaceOnUse">
+   <path d="M1 8L10 2" stroke="#df6134" stroke-width="2"/>
+  </pattern>
+  <g id="wheel" fill="#132339" stroke="#ffe4af" stroke-width="1.9">
+   <circle r="17" stroke-dasharray="3 3"/>
+   <circle r="12" stroke="#ffb341"/>
+   <circle r="5"/>
+  </g>
+  <g id="beacon" fill="none" stroke="#a4ffe0">
+   <circle r="12" stroke-width="2"/>
+   <circle r="4" fill="#a4ffe0"/>
+   <path d="M0-20V20M-20 0H20"/>
+  </g>
+ </defs>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="6" y="3" width="608" height="170" rx="18" stroke="#6990a4" fill="#112438" stroke-width="3"/>
+  <rect x="11" y="7" width="598" height="160" rx="14" fill="url(#net)"/>
+  <path d="M17 117L38 98L48 97L76 62L101 65L114 88L142 87L157 92L183 83L198 76L223 76L241 88L266 113L302 113L321 101L346 109L361 120L400 119L426 109L489 121L528 119L563 94L589 96L605 88V161H17Z" fill="url(#rock)" stroke="#f38d44" stroke-width="3"/>
+  <path d="M17 149Q133 67 242 133T462 142Q544 116 604 143" stroke="#ed7842" stroke-width="4"/>
+  <path d="M35 61Q111 12 217 43T408 57C477 57 517 8 551 34S579 55 592 41" stroke="#87dec8" stroke-dasharray="8 7" stroke-width="2"/>
+  <path d="M133 13V155M31 49H304" stroke="#70b2cb" stroke-width="2"/>
+  <use href="#beacon" x="133" y="49"/>
+  <g transform="translate(419 92) rotate(3)" stroke="#ffefbc" stroke-width="3">
+   <use href="#wheel" x="-54" y="8"/>
+   <use href="#wheel" x="-10" y="8"/>
+   <use href="#wheel" x="40" y="8"/>
+   <path d="M-54 8L-36-11L-10 8L12-9L40 8" stroke="#fff5b6" stroke-width="6"/>
+   <path fill="#b84328" d="M-71-27H18L28-40H66V-12H-61Z"/>
+   <rect x="-65" y="-60" width="105" height="28" rx="4" fill="#304b79"/>
+   <path d="M-64-47H40M-43-60V-33M-23-60V-33M-2-60V-32M19-60V-32M53-38V-67H64" stroke-width="1.6" stroke="#9ef6d9"/>
+   <circle cx="64" cy="-68" r="5" fill="#ffa147"/>
+   <path d="M-46-22H0M34-22H42" stroke="#ffcf7c"/>
+   <circle cx="54" cy="-26" r="6" fill="#102738"/>
+  </g>
+ </g>
+</svg>

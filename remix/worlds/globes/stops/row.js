@@ -19,12 +19,10 @@ this.warm=-1;
 *fill(){
 for(const[i,plan]of this.plans.entries()){
 const{x,y,z,r}=this.spots[i];
-const g=new Globe(plan,{seed:this.seed+i,size:384}).stand(
-x,
-y+r*0.86*0.42+r*0.9,
-z,
-r,
-);
+const g=new Globe(plan,{
+seed:this.seed+i,
+size:this.w.spare?160:this.w.phone?256:384,
+}).stand(x,y+r*0.86*0.42+r*0.9,z,r);
 this.globes[i]=g;
 this.w.scene.add(g.group);
 yield;
@@ -39,7 +37,7 @@ for(const[i,g]of this.globes.entries()){
 g.group.visible=seen;
 if(!seen)continue;
 g.lit+=((i===this.warm?1.4:0)-g.lit)*Math.min(1,dt*4);
-g.turn=(this.spots[i].face??0)+Math.sin(this.w.t*0.25+i*1.7)*0.16;
+g.turn=(this.spots[i].face??0)+Math.sin((this.w.still?0:this.w.t*0.25)+i*1.7)*0.16;
 g.tick(dt,cam,this.w.look.r);
 }
 }

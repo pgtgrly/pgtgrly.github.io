@@ -11,10 +11,14 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const stops=[...document.querySelectorAll('.stop')];
 
 let marks=[];
+
+export let studioEdge=0;
+export let headroom=0;
 export function measure(){
-for(const el of stops)el.style.setProperty('--h',el.querySelector('.words').offsetHeight+'px');
-marks=stops.map((el)=>{
-const extra=Math.max(0,el.querySelector('.words').offsetHeight-innerHeight);
+const heights=stops.map((el)=>el.querySelector('.words').offsetHeight);
+stops.forEach((el,i)=>el.style.setProperty('--h',heights[i]+'px'));
+marks=stops.map((el,i)=>{
+const extra=Math.max(0,heights[i]-innerHeight);
 return{
 top:el.getBoundingClientRect().top+scrollY,
 span:Math.max(1,el.offsetHeight-extra),
@@ -23,8 +27,13 @@ extra,
 });
 
 
+const exits=document.querySelector('.exits');
+headroom=Math.min(0.2,exits?(exits.offsetTop+exits.offsetHeight-10)/innerHeight:0);
 const heading=document.querySelector('#studio h2');
-if(heading)heading.parentElement.style.setProperty('--caption',heading.offsetTop+'px');
+if(heading){
+studioEdge=heading.getBoundingClientRect().left/innerWidth;
+heading.parentElement.style.setProperty('--caption',heading.offsetTop+'px');
+}
 }
 export function reading(){
 const i=Math.max(
@@ -41,6 +50,19 @@ if(u<=0)return 0;
 const i=Math.max(0,Math.min(stops.length-1,Math.floor(u+REST)));
 const{top,span,extra}=marks[i];
 return top+(u-i+REST)*span+extra;
+}
+
+
+
+export function findWord(i,target){
+const{top,extra}=marks[i];
+let y=spot(i);
+if(extra&&target){
+const words=stops[i].querySelector('.words');
+const over=target.getBoundingClientRect().bottom-words.getBoundingClientRect().top-innerHeight;
+y=top+Math.max(0,Math.min(extra,over+16));
+}
+scrollTo({top:y,behavior:'instant'});
 }
 
 

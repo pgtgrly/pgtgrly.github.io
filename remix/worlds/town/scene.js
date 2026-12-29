@@ -2,7 +2,7 @@
 
 import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
-import{bookmark}from'/remix/parts/reader.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{Look}from'/remix/parts/kit/look.js';
 import{clamp,mix,rng}from'/remix/parts/kit/shape.js';
 import{V}from'/remix/parts/kit/geo.js';
@@ -51,7 +51,8 @@ soft=/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
 );
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('js','lit'));
-const software=soft&&!q.has('still')&&!q.has('fine');
+const lightDevice=document.documentElement.hasAttribute('data-low-power');
+const software=lightDevice||(soft&&!q.has('still')&&!q.has('fine'));
 if(software&&!pinned){
 if(still)look.pixels=560000;
 else look.scale=0.42;
@@ -93,7 +94,7 @@ ROAD,
 const sun=new T.DirectionalLight('#fff',4),
 aim=new T.Object3D();
 sun.castShadow=true;
-sun.shadow.mapSize.setScalar(small?1536:2560);
+sun.shadow.mapSize.setScalar(software&&!pinned?1024:small?1536:2560);
 sun.shadow.bias=-0.0005;
 sun.target=aim;
 scene.add(sun,aim);
@@ -168,52 +169,72 @@ up:V(-Math.sin(a)*Math.sin(b),Math.cos(b),-Math.cos(a)*Math.sin(b)),
 };
 function survey(){
 
-const top=document.querySelector('.top').getBoundingClientRect().bottom+10;
-const bottom=document.querySelector('.desk').getBoundingClientRect().top-10;
+const menu=document.querySelector('.top').getBoundingClientRect();
+const desk=document.querySelector('.desk').getBoundingClientRect();
+const docked=desk.top<menu.bottom;
+const top=(docked?Math.max(menu.bottom,desk.bottom):menu.bottom)+10;
+const bottom=docked?innerHeight-12:desk.top-10;
 views=secs.map((s)=>{
 const id=s.dataset.stop,
 v=town.spotsAt?.[id];
 if(!v){
 
 const wide=narrow
-?L.name+9
-:Math.max(L.name+29,((L.H*2+34)*(H<600?1.31:1.1)*W)/H),
+?L.name+12
+:Math.max(L.name+29,((L.H*2+34)*(innerHeight<600?1.31:1.1)*W)/innerHeight),
 S=W/wide;
 const yaw=narrow?-9:-19,
 pitch=narrow?58:54,
 B=basis(yaw,pitch),
 C=V(0,3,(L.A0+L.B1)/2+1);
-C.addScaledVector(B.right,narrow?-5.5:-4);
-C.addScaledVector(B.up,(-H/S)*(narrow||H<600?0.07:0.04));
+C.addScaledVector(B.right,narrow?-3.8:-4);
+C.addScaledVector(
+B.up,
+((innerHeight-H)/2-innerHeight*(narrow||innerHeight<600?0.07:0.04))/S,
+);
 return{C,S,yaw,pitch,dead:0.055,blur:7};
 }
 const b=boards.find((b)=>b.id===id),
 w=b.el.offsetWidth,
 h=b.el.offsetHeight,
-S=narrow?v.phone||21:(v.scale||27)*clamp(W/1280,0.8,1.15),
+
+
+low=id==='studio'&&docked,
+base=v.at[1]-(low?3.9:0),
+S=narrow
+?low
+?clamp((W-w)*0.112,36,50)
+:v.phone||21
+:low
+?clamp((W-w)*0.089,16,25)
+:(v.scale||27)*clamp(W/1280,0.8,1.15),
 pitch=v.pitch||34,
 yaw=v.yaw||0,
 bw=w/S,
 bh=h/S/Math.cos(pitch*D2),
-P=V(v.at[0],v.at[1]+bh/2,v.at[2]),
+P=V(v.at[0],base+bh/2,v.at[2]),
 B=basis(yaw,pitch);
-Object.assign(b,{w,h,bw,bh,P,yaw,S,pitch});
+Object.assign(b,{w,h,bw,bh,P,yaw,S,pitch,base,roof:docked?top:0});
 town.fits?.[id]?.(bw,bh,b);
+if(id==='studio')town.word.mount(low);
 
 
 const spare=H-h,
 over=Math.max(0,top+h-bottom),
-ox=narrow?0:(v.shift||0)*W,
+
+
+edge=Math.max(0,(W-w)/2-18),
+ox=narrow&&!low?0:clamp((v.shift||0)*W,-edge,edge),
 rise=narrow?-spare*0.28:(v.rise??-0.06)*H,
 oy=over?(top+bottom-H)/2:clamp(rise,top-spare/2,bottom-H+spare/2),
 C=P.clone()
 .addScaledVector(B.right,-ox/S)
 .addScaledVector(B.up,oy/S);
-s.style.minHeight=over?(over+H*0.6)/HOLD+'px':'';
-return{C,S,yaw,pitch,dead:0.075,blur:2,over};
+s.style.minHeight=over?Math.ceil(Math.max((over+H*0.6)/HOLD,innerHeight+over))+'px':'';
+return{C,S,yaw,pitch,dead:0.075,blur:2,over,top,bottom};
 });
 tops=secs.map((s)=>s.getBoundingClientRect().top+scrollY);
-tops.push(root.scrollHeight-H+1);
+tops.push(root.scrollHeight-innerHeight+1);
 }
 const where=()=>{
 const y=scrollY;
@@ -233,6 +254,16 @@ const i=Math.min(secs.length-1,Math.floor(v+1e-4)),
 f=v-i;
 return tops[i]+(tops[i+1]-tops[i])*(f<1e-3?0.16*(i>0):HOLD+f*(1-HOLD));
 };
+
+function readAt(i,control){
+const{over}=views[i];
+const board=control?.closest('.board');
+if(!board||!over)return town.scrollFor(i);
+let y=control.offsetHeight;
+for(let el=control;el&&el!==board;el=el.offsetParent)y+=el.offsetTop;
+const part=clamp((y+12-board.offsetHeight+over)/over);
+return tops[i]+(tops[i+1]-tops[i])*(0.08+part*(HOLD-0.16));
+}
 function shoot(dt){
 const i=clamp(Math.floor(u),0,views.length-1),
 a=views[i],
@@ -255,6 +286,7 @@ C.addScaledVector(B.up,lift/S);
 }
 C.x=clamp(C.x,L.x[1][0],L.x[3][1]);
 C.z=clamp(C.z,L.z[1][1],L.z[6][0]+20);
+if(Math.abs(u-2)<0.32)town.word.hoist(C,B.up);
 const d=H/2/Math.tan((FOV*D2)/2)/S;
 town.d=d;
 const sway=still?0:i===0?1-Math.min(1,t*1.2):Math.sin(Math.PI*t);
@@ -337,6 +369,15 @@ b.el.classList.toggle('gone',now!==2);
 if(now!==2)b.el.style.transform='translate(0,84px)';
 }
 if(!on)continue;
+if(now===2){
+
+
+const cut=b.roof&&Math.abs(cy)>0.72?Math.max(0,Math.round((b.roof-p0.y)/cy+b.h/2)):0;
+if(b.cut!==cut){
+b.cut=cut;
+b.el.style.clipPath=cut?'inset('+cut+'px -24px -24px)':'';
+}
+}
 const flush=
 still||
 (Math.abs(u-Math.round(u))<0.001&&
@@ -398,7 +439,6 @@ function tap(x,y){
 const r=town.ray(x,y);
 for(const f of town.taps)if(f(r,x,y)===true)break;
 wake();
-if(still)later();
 }
 town.tap=tap;
 
@@ -436,11 +476,18 @@ const run=(town.run=(n)=>{
 for(let i=0;i<n;i++)tick(0.05,true);
 tick(0.016);
 });
-const later=()=>{
+let advance=false;
+const later=(action=true)=>{
+advance||=action;
 if(!queued)
 queued=requestAnimationFrame(()=>{
 queued=0;
-if(ready)run(8);
+const act=advance;
+advance=false;
+if(ready){
+if(act)run(8);
+else tick(0.016);
+}
 });
 },
 wake=()=>{
@@ -450,12 +497,11 @@ town.wake=wake;
 const sharp=()=>Math.min(devicePixelRatio,small?2:1.75);
 function fit(){
 W=innerWidth;
-H=innerHeight;
+
+H=canvas.clientHeight||innerHeight;
 if(!W||!H)return;
 town.W=W;
 town.H=H;
-canvas.style.width=W+'px';
-canvas.style.height=H+'px';
 look.size(W,H,sharp());
 cam.aspect=W/H;
 if(ready)survey();
@@ -554,7 +600,7 @@ W=0;
 fit();
 ready=true;
 survey();
-restore((i)=>scrollTo({top:town.scrollFor(i),behavior:'instant'}));
+restore((i,_stop,control)=>scrollTo({top:readAt(i,control),behavior:'instant'}));
 town.opened?.();
 };
 async function build(){
@@ -593,11 +639,28 @@ run(warm);
 return[look.tris,look.calls];
 };
 addEventListener('resize',()=>{
+const i=Math.round(u);
+const turn=ready&&pin==null&&i>0&&Math.abs(W-innerWidth)>32;
+const part=turn?clamp(where()-i,0,HOLD):0;
 fit();
-if(ready&&still)later();
+if(turn){
+const target=readingApp(false)??document.activeElement;
+const top=secs[i]?.contains(target)?readAt(i,target):tops[i]+part*(tops[i+1]-tops[i]);
+scrollTo({top,behavior:'instant'});
+}
+if(ready&&still)later(false);
 else if(ready)tick(0.001);
 });
-if(still)addEventListener('scroll',later,{passive:true});
+if(still)
+addEventListener(
+'scroll',
+()=>{
+if(!ready||pin!=null)return;
+const v=place();
+if(v!==u||views[Math.floor(v)]?.over)later(false);
+},
+{passive:true},
+);
 document.fonts?.ready.then(()=>ready&&survey());
 
 town.taps.unshift((r,x,y)=>{
@@ -612,18 +675,13 @@ return true;
 });
 addEventListener('focusin',(e)=>{
 const s=e.target.closest?.('.board')?.closest('.stop');
-if(!s||!ready)return;
-const i=secs.indexOf(s),
-over=views[i].over;
-let to=town.scrollFor(i);
-if(over){
-const b=e.target.closest('.board');
-let y=e.target.offsetHeight/2;
-for(let el=e.target;el&&el!==b;el=el.offsetParent)y+=el.offsetTop;
-const part=clamp((y-(b.offsetHeight-over)/2)/over);
-to=tops[i]+(tops[i+1]-tops[i])*(0.08+part*(HOLD-0.16));
-}
-if(over||Math.abs(u-i)>0.02)scrollTo({top:to,behavior:'instant'});
+if(!s||!ready||pin!=null||!root.classList.contains('lit'))return;
+const i=secs.indexOf(s);
+const{top,bottom}=views[i];
+const r=e.target.getBoundingClientRect();
+if(Math.abs(u-i)<0.02&&r.top>=top-4&&r.bottom<=bottom+4)return;
+if(e.target.matches(':focus-visible'))seen=-9;
+scrollTo({top:readAt(i,e.target),behavior:'instant'});
 });
 fit();
 await build();

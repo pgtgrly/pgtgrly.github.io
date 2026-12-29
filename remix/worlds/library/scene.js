@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{state}from'./state.js';
-import{onRestart}from'/remix/parts/reader.js';
+import{bookmark,onRestart,readingApp}from'/remix/parts/reader.js';
 import{mix,smooth}from'/remix/parts/kit/shape.js';
 import{nook}from'./furniture.js';
 import{DOOR}from'./hall.js';
@@ -52,9 +52,9 @@ document.addEventListener('focusin',(e)=>{
 const s=e.target.closest('[data-stop]');
 if(!s||!e.target.matches(':focus-visible'))return;
 const i=+s.dataset.stop;
-if(Math.abs(state.u-i)>0.2||ans.busy){
+if(Math.abs(state.u-i)>0.2||ans.busy||stops[i].rise){
 putBack();
-scrollTo({top:spot(i),behavior:still?'instant':'smooth'});
+scrollTo({top:spot(i,e.target),behavior:still||stops[i].rise?'instant':'smooth'});
 }
 });
 
@@ -195,7 +195,7 @@ loop.drag=gap>110?(loop.drag||0)+1:0;
 if(loop.drag>2&&state.dpr>0.45){
 state.dpr=Math.max(0.45,state.dpr*0.62);
 loop.drag=0;
-size();
+size(false);
 }
 }
 state.n++;
@@ -204,12 +204,12 @@ state.slow=state.slow*0.92+(gap>27?1:gap>19.5?0.4:-0.12)*0.08;
 if(state.slow>0.55&&state.dpr>0.4){
 state.dpr=Math.max(0.4,state.dpr*0.8);
 state.slow=0;
-size();
+size(false);
 }else if(state.slow<-0.115&&state.dpr<1&&(loop.up||0)<3){
 state.dpr=Math.min(1,state.dpr*1.12);
 state.slow=0;
 loop.up=(loop.up||0)+1;
-size();
+size(false);
 }
 }
 
@@ -297,7 +297,7 @@ k++;
 }while(k<stack.first&&performance.now()<until);
 if(k<stack.first)await breathe();
 }
-size();
+size(false);
 const ready=look.warm(scene,cam);
 if(held)
 while(!state.ready){
@@ -307,12 +307,24 @@ while(!state.ready&&performance.now()<until);
 if(!state.ready)await breathe();
 }
 await ready;
-resumePlace?.((at)=>{
+
+
+const restore=bookmark();
+root.classList.add('js');
+size();
+const openAt=(at,section,control)=>{
 const nearest=Math.min(stops.length-1,Math.max(0,Math.round(at)));
-scrollTo({top:spot(nearest),behavior:'instant'});
-});
+scrollTo({top:spot(nearest,control??readingApp(false,stops[nearest].el)),behavior:'instant'});
+state.u=nearest;
+};
+restore(openAt);
+resumePlace?.(openAt);
 addEventListener('resize',()=>{
-if(size()&&held&&!document.hidden){
+const at=Math.round(state.u),
+control=!ans.busy&&pin===null&&at===2&&readingApp(false);
+if(!size())return;
+if(control)openAt(at,null,control);
+if(held&&!document.hidden){
 step(0);
 show();
 }
@@ -326,6 +338,9 @@ new ResizeObserver(()=>{
 places();
 state.dirty=true;
 }).observe($('main'));
+const changes=new ResizeObserver(places);
+for(const part of document.querySelectorAll('#studio .after, #studio .go, #studio .new'))
+changes.observe(part);
 const books=fetch('/remix/worlds/library/library.json')
 .then((r)=>r.json())
 .then((j)=>{

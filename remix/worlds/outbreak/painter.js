@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{draw,loops}from'/remix/parts/marks.js';
+import{draw,loops,outline}from'/remix/parts/marks.js';
 import{ink}from'./hues.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 
@@ -30,7 +30,7 @@ return Math.hypot(u,v)*1.52;
 plan(app,box){
 const[cx,cy,size]=box,
 n=Math.max(2,Math.round(size)),
-key=app.mark+' '+app.motion+' '+box;
+key=outline(app)+' '+app.motion+' '+box;
 if(this.kept.has(key))return this.kept.get(key);
 const hue={pour:0.32,attract:0.94,orbit:0.56,pop:0.04}[app.motion]??0.15;
 const x=this.plate;

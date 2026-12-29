@@ -41,7 +41,10 @@ const[SHUT,POUR,SET,OPEN]=[0.14,0.23,0.04,0.33];
 export class Apps extends Place{
 constructor(world){
 super(world,'apps');
-this.set=KINDS[this.kind];
+const layout=KINDS[this.kind];
+
+
+this.set=world.low?{...layout,x:1.71,small:{...layout.small,tall:0.73}}:layout;
 this.frame=this.set.frame;
 this.key=14;
 this.gate=1;
@@ -55,9 +58,33 @@ this.front=this.set.front;
 build(){
 const{set,group}=this;
 const[tx,ty,tw]=set.text;
-this.pin($('[data-pin="app"]'),tw,[tx,ty,0.02]);
+const words=this.pin($('[data-pin="app"]'),tw,[tx,ty,0.02]);
 const[ax,ay,aw]=set.aside;
-this.pin($('.aside',this.el),aw,[ax,ay,this.front+0.01]);
+const note=this.pin($('.aside',this.el),aw,[ax,ay,this.front+0.01]);
+if(this.world.low){
+const{w,h}=this.world;
+const width=Math.min(w*0.473,Math.max(269,w*0.424));
+this.fit(words,w*0.034,Math.max(54,h*0.17),width,h-15);
+this.fit(note,w*0.54,Math.max(57,h*0.14),w*0.428);
+}else{
+
+
+const{w,h,tall}=this.world;
+if(tall){
+const left=Math.max(14,w*0.066);
+this.fit(words,left,Math.max(62,h*0.121),w-2*left,h*0.592);
+}
+const gap=10;
+note.el.style.width=words.el.style.width;
+note.ppu=words.ppu;
+note.high=note.el.offsetHeight/words.ppu;
+note.o=[words.o[0],words.o[1]-words.high-gap/words.ppu,words.o[2]];
+if(tall){
+words.travel=Math.max(0,words.el.offsetHeight+gap+note.el.offsetHeight-words.foot);
+note.shift=words.shift=words.travel/words.ppu;
+this.extra=Math.max(this.extra??0,words.travel);
+}
+}
 const iron=metal([0.2,0.17,0.15],0.34);
 const[w,h]=[set.size+EDGE*2,set.size+EDGE*1.7];
 this.back=new Half(w,h,DEEP,iron);

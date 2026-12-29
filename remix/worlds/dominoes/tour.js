@@ -41,6 +41,15 @@ h*lean[i+1]*(t3-t2)
 };
 }
 
+function bounds(seen){
+return[
+Math.min(...seen.map((s)=>s[0])),
+Math.min(...seen.map((s)=>s[1])),
+Math.max(...seen.map((s)=>s[0])),
+Math.max(...seen.map((s)=>s[1])),
+];
+}
+
 export class Tour{
 constructor(course,board,giants,narrow){
 Object.assign(this,{course,board,giants,narrow,cam:new Camera(),kept:new Map()});
@@ -130,12 +139,7 @@ if(seen.some((s)=>s[2]<0.2)){
 far*=1.3;
 continue;
 }
-box=[
-Math.min(...seen.map((s)=>s[0])),
-Math.min(...seen.map((s)=>s[1])),
-Math.max(...seen.map((s)=>s[0])),
-Math.max(...seen.map((s)=>s[1])),
-];
+box=bounds(seen);
 
 if(inside)box=[seen[0][0],seen[2][1],seen[1][0],seen[0][1]];
 const over=[(box[2]-box[0])/(r-l),(box[3]-box[1])/(t-b)];
@@ -144,9 +148,20 @@ far*=(inside?Math.min(...over):Math.max(...over))**0.8;
 const p=cam.p.map((v,k)=>
 k===2?clamp(v,ROOM.z0+0.4,ROOM.z1-0.4):k===1?Math.min(v,ROOM.y1-0.6):v,
 );
+const to=p.map((v,k)=>v+look[k]);
+
+
+if(i===3&&p[1]!==cam.p[1]){
+Object.assign(cam,{p,to});
+cam.aim(this.aspect);
+box=bounds(points.map((point)=>cam.on(point)));
+const scale=Math.max(1,(box[2]-box[0])/(r-l),(box[3]-box[1])/(t-b));
+fov=2*Math.atan(Math.tan(fov/2)*scale);
+box=box.map((x)=>x/scale);
+}
 return{
 p,
-to:p.map((v,k)=>v+look[k]),
+to,
 fov,
 shift:[(box[0]+box[2]-l-r)/2,(box[1]+box[3]-b-t)/2],
 focus:middle,

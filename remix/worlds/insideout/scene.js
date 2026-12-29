@@ -1,11 +1,17 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import{state}from'./state.js';
 import{point,shapeAt}from'./turn.js';
 import{min,max,floor,round,root,$,q,still,pin,clamp,LAST,tipAt}from'./insideout.js';
 import{
 canvas,
+readAt,
+lift,
+measure,
+short,
+leaves,
 sewn,
 stitch,
 band,
@@ -140,6 +146,9 @@ show();
 }
 };
 await S.ready();
+await Promise.race([document.fonts?.ready,new Promise((r)=>setTimeout(r,400))]);
+const restore=band?null:bookmark('.act');
+if(!band)root.classList.add('js');
 if(!fit())
 await new Promise((go)=>{
 const o=new ResizeObserver(()=>{
@@ -150,9 +159,18 @@ go();
 });
 o.observe(canvas);
 });
-await Promise.race([document.fonts?.ready,new Promise((r)=>setTimeout(r,400))]);
+restore?.((i,_act,target)=>scrollTo({top:readAt(i,target),behavior:'instant'}));
+if(!band){
+lift();
+addEventListener('scroll',lift,{passive:true});
+}
 addEventListener('resize',()=>{
-fit();
+const i=Math.round(state.u);
+if(!fit())return;
+if(!band&&pin==null&&leaves[i]){
+scrollTo({top:readAt(i,readingApp(false)??document.activeElement),behavior:'instant'});
+lift();
+}
 if(!live||pin!=null)tick(0);
 });
 if(!live)
@@ -172,6 +190,11 @@ setBlown(false);
 if(live)state.dwob=5*d;
 
 
+if(short){
+measure(2);
+if(leaves[2].contains(document.activeElement))
+scrollTo({top:readAt(2,document.activeElement),behavior:'instant'});
+}
 stitch();
 if(!live||pin!=null)tick(0);
 });

@@ -63,12 +63,17 @@ this.edge=[...top,top[0]];
 }
 
 
-press([x,y]){
+press([x,y],still=false){
 const near=Object.entries(this.spots)
 .map(([who,at])=>[who,Math.hypot((x-at[0])*at[2],y-at[1])])
 .sort((a,b)=>a[1]-b[1])[0];
-if(!near||near[1]>REACH||this.act)return;
-this.act={who:near[0],t:0};
+if(!near||near[1]>REACH||(this.act&&!still))return;
+if(still&&this.act?.who===near[0]){
+this.act=null;
+return;
+}
+const pose=near[0]==='fetch'?LEAPS*0.5:SPINS*0.31;
+this.act={who:near[0],t:still?pose:0};
 this.news.push(near[0]);
 }
 

@@ -5,7 +5,7 @@ import{apps}from'/remix/parts/apps.js';
 import{calm}from'./page.js';
 import{round}from'./edge.js';
 import{AppSign}from'./signs.js';
-import{plaster}from'./plaster.js';
+import{fired,plaster}from'./plaster.js';
 
 const FAST=3.4,
 SWAP=0.135,
@@ -24,10 +24,10 @@ disc.group.add(this.sign.group);
 this.#wear(apps.app);
 this.sign.show(apps.app);
 apps.words=round(edge,{calm});
-apps.onFrame(({app,d})=>{
+this.off=apps.onFrame(({app,d})=>{
 sound.play('spin',{gain:0.6});
 disc.hold=null;
-if(calm){
+if(calm||!edge.on){
 disc.pose(null);
 this.#wear(app);
 this.sign.turn(app,d,true);
@@ -37,6 +37,10 @@ this.sign.turn(app,d);
 }
 fresh();
 });
+}
+close(){
+this.off();
+apps.words=null;
 }
 
 get want(){
@@ -49,7 +53,7 @@ return this.t>=0;
 const{disc}=this,
 show=disc.def.wears(app);
 if(show==='coins'){
-const g=this.stamps.get(app)??disc.def.coin(app,this.sign);
+const g=this.stamps.get(app)??fired(disc.def.coin(app,this.sign));
 this.stamps.delete(app);
 this.stamps.set(app,g);
 disc.def.coins(app,g,this.places,(f,m,name)=>disc.hang(f,m,name));

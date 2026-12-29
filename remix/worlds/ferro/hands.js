@@ -33,7 +33,7 @@ if(pin)return state.pinned;
 let i=0;
 const y=scrollY;
 while(i<acts.length-1&&y>=state.tops[i+1])i++;
-const a=state.tops[i],
+const a=state.tops[i]+(state.spill[i]||0),
 b=i<acts.length-1?state.tops[i+1]:a+1,
 k=clamp((y-a)/(b-a));
 return Math.min(acts.length-1,i+(reduced?Math.round(k):dwell(k,0.32)));

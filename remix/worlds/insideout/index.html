@@ -9,13 +9,13 @@ look: {"name": "insideout", "first_ink": "#000", "title": "Inside out", "says": 
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>if (window.WebGL2RenderingContext) { document.documentElement.classList.add('js', 'late'); }</script>
 <link rel="modulepreload" href="/remix/worlds/insideout/insideout.js">
 <link rel="modulepreload" href="/remix/worlds/insideout/stage.js">
 <link rel="modulepreload" href="/remix/worlds/insideout/turn.js">
 <link rel="modulepreload" href="/remix/worlds/insideout/path.js">
 <link rel="modulepreload" href="/remix/worlds/insideout/cloth.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -24,7 +24,7 @@ look: {"name": "insideout", "first_ink": "#000", "title": "Inside out", "says": 
 <a class="skip" href="#job">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="stage" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <div class="knobs live"><button type="button" data-inside aria-pressed="false">Go inside</button><button type="button" data-sew aria-pressed="false">Check it</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <p class="note live" role="status"></p>
 <header class="act" id="top"><div class="leaf zero"><h1><span class="big" aria-hidden="true">{{ t.name }}</span><span class="vh">{{ t.name }}</span></h1><p>{{ t.bio }}</p></div></header>

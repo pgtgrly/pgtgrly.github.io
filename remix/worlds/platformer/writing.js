@@ -3,7 +3,7 @@
 import{V}from'/remix/parts/kit/geo.js';
 import{Drawing,TEXT,GREY,RED}from'./pen.js';
 import{apps}from'/remix/parts/apps.js';
-import{pinned,still}from'./page.js';
+import{root,pinned,still}from'./page.js';
 import{tall,ink,cam,L,G}from'./stage.js';
 import{W,H}from'./view.js';
 import{later}from'./clocks.js';
@@ -14,15 +14,19 @@ export const boxes=[];
 for(const b of L.boxes){
 const el=document.querySelector(b.sel);
 if(!el)continue;
-el.style.width=b.w*50+'px';
-el.style.setProperty('--fs',(b.fs||(tall?37:26))+'px');
-if(b.lh)el.style.lineHeight=b.lh*50+'px';
-boxes.push({...b,el,key:''});
+boxes.push({...b,el,strip:el.querySelector('.apps-nav'),key:''});
 }
 
 const shows=({parentElement:e})=>
 !e.closest('.one-by-one .app:not([data-on])')&&
 (e.checkVisibility?.({visibilityProperty:true})??true);
+export function measureBoxes(){
+for(const b of boxes){
+b.el.style.width=b.w*50+'px';
+b.el.style.setProperty('--fs',(b.fs||(tall?37:26))+'px');
+if(b.lh)b.el.style.lineHeight=b.lh*50+'px';
+}
+}
 export const write=(some=boxes)=>{
 for(const b of some){
 const app=
@@ -164,6 +168,7 @@ b.zone.onwords?.(b,G);
 const notes=boxes.filter((b)=>b.el.querySelector('.apps')||b.sel==='.b-studio');
 let dirty=false;
 apps.words=()=>{
+if(!root.classList.contains('set'))return;
 dirty=true;
 if(still||pinned.at!=null)later();
 };
@@ -201,6 +206,21 @@ p=[spot(x0,y0,b.z),spot(x1,y0,b.z),spot(x1,y1,b.z),spot(x0,y1,b.z)],
 key=p.map((a)=>a.map((v)=>Math.round(v*2)).join()).join();
 if(key===b.key)return;
 b.key=key;
+
+
+if(b.strip){
+const a=spot(x0,y0-b.h,b.z),
+c=spot(x1,y0-b.h,b.z),
+kx=(c[0]-a[0])/w,
+ky=(a[1]-p[0][1])/(b.h*50);
+if(kx>0&&ky>0){
+const size=Math.max(45,Math.min(54,(c[0]-a[0])/7));
+const scale=size/(44*Math.min(kx,ky));
+const end=b.h*50+(tall?13:19)/ky;
+const x=!tall&&(W<780||H<460)?(b.zone.cx-x0)*50:w/2;
+b.strip.style.transform=`translate(${x}px,${end}px) scale(${scale}) translate(-50%,-50%)`;
+}
+}
 const[[ax,ay],[bx,by],[cx,cy],[dx,dy]]=p,
 d1x=bx-cx,
 d1y=by-cy,

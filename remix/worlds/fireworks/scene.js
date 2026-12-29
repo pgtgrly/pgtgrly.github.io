@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{whileVisible}from'/remix/parts/visible.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{state}from'./state.js';
 import{pieces,gather}from'./crowd.js';
 import{root,canvas,band,q,still,fixed,sky,show,words}from'./page.js';
@@ -47,13 +48,30 @@ if(show.cue===1)tick(0);
 }
 let last=0,
 slow=0;
+
+
+
+function read(i,target){
+const cue=words[i]?.closest('.cue');
+if(!cue)return;
+let top=start(i);
+if(target&&cue.contains(target)&&cue.classList.contains('long')){
+const free=innerHeight>innerWidth?105:57;
+const group=target.closest('.apps');
+const useGroup=group&&group.offsetHeight<innerHeight-free-18;
+const box=(useGroup?group:target).getBoundingClientRect();
+const end=top+Math.max(0,cue.offsetHeight-innerHeight);
+top=Math.max(top,Math.min(end,scrollY+box.bottom-innerHeight+13));
+}
+scrollTo({top,behavior:'instant'});
+}
 document.addEventListener('focusin',(e)=>{
+if(!e.target.matches(':focus-visible'))return;
 const i=words.findIndex((s)=>s.contains(e.target));
 if(i<0)return;
-if(i!==Math.round(where())){
-scrollTo({top:start(i),behavior:'instant'});
-return;
-}
+const r=e.target.getBoundingClientRect();
+const above=innerHeight>innerWidth?103:53;
+if(i!==state.cur||r.top<above||r.bottom>innerHeight)read(i,e.target);
 });
 
 const adapt=(raw)=>{
@@ -81,7 +99,12 @@ adapt(raw);
 tick(Math.min(0.05,raw),false,Math.min(0.16,raw));
 }
 };
+
+
+const restore=band?null:bookmark('.cue');
+if(!band)root.classList.add('js');
 fit();
+restore?.((i,_cue,target)=>read(i,target));
 if(!band){
 const observer=new ResizeObserver((entries)=>{
 for(const{target}of entries){
@@ -177,7 +200,13 @@ addEventListener('resize',()=>{
 if(!canvas.clientWidth)return;
 const w0=state.W,
 h0=state.H;
+const reading=!band&&w0!==canvas.clientWidth&&state.pin==null?state.cur:-1;
 fit();
+if(reading>=0){
+read(reading,readingApp(false,words[reading])??document.activeElement);
+state.shown=reading;
+state.speed=0;
+}
 if(fixed)still0(state.shown);
 else{
 if(show.cue===0&&(w0!==state.W||Math.abs(h0-state.H)>120)){

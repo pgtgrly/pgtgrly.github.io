@@ -77,10 +77,14 @@ let panes=[],
 motion,
 lamps=[],
 start=0,
+wall=0,
 phaseAtRest=0,
 reversed=false;
 const on=()=>{
-start=w.still?-10:w.t;
+
+
+start=w.still||!document.documentElement.classList.contains('lit')?-10:w.t;
+wall=performance.now();
 };
 return{
 call(app,i,d){
@@ -109,10 +113,13 @@ const beat=w.still?phaseAtRest:t;
 mesh.scale.setScalar(height);
 mesh.rotation.y=-0.305+0.1*Math.sin(beat*1.6);
 const size=side/COUNT;
+
+
+const age=t-start<1?Math.max(t-start,(performance.now()-wall)*0.001):1;
 city.clear();
 for(const{x,y,offset,phase}of panes){
 const edge=offset*0.28+(reversed?-x:x)*0.24;
-const q=smooth(-0.13,0.4,t-start-edge);
+const q=0.25+0.75*smooth(-0.13,0.4,age-edge);
 const wave=Math.sin(
 beat*2.6+offset*(motion==='orbit'?-Math.PI*2:motion==='attract'?12:-11),
 );

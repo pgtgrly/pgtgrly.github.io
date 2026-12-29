@@ -1,10 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{printed}from'/remix/parts/kit/press.js';
 import{TAU,rng}from'/remix/parts/kit/shape.js';
-import{drawn}from'/remix/parts/kit/geo.js';
 
 export const ice=()=>
-drawn(1024,1024,(c,w)=>{
+printed(1024,1024,(c,w)=>{
 const k=w/9.6,
 q=rng(11),
 g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,4.8*k);

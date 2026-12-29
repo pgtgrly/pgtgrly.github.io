@@ -1,6 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{paper,oval,line,brush,wash,bloom,spray,random,sin,cos,place}from'/remix/parts/paintbox.js';
+
+
+
+export const low=document.documentElement.hasAttribute('data-low-power');
+export function panel(w,h,paint,detail){
+return paper(w,h,paint,low?0.78:detail);
+}
 const tones=[
 ['#fffad2','#ffdb65','#ff8335','#eb3224','#8f103a'],
 ['#fffde9','#ffeb94','#ffb32e','#fc5e20','#952437'],

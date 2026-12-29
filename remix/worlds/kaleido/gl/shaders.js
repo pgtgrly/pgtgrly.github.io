@@ -51,9 +51,9 @@ export const BAKED=`${HEAD}${ROOM}
 in vec2 q;in vec2 at;out vec4 o;uniform sampler2D tA,tB,tBack;uniform vec4 uUV;uniform vec4 uTurn;uniform vec3 uCol;uniform float uLit,uPx,uHot,uT,uSeed,uTall,uFlip;uniform vec2 uE;
 // uFlip: 1, or -1 for its mirror image, or in between while it goes round like a coin. uTurn: cos, sin, and a lean out of the page
 vec3 look(vec3 w,float l){return room(w)+(w.z<0.?texture(tBack,vec2(at.x+w.x*80.,-at.y+w.y*80.)/uE*.5+.5,l).rgb*.6:vec3(0));}
-vec2 cell(vec2 p){return uUV.xy+(clamp(p,-.995,.995)*vec2(.5,-.5)+.5)*uUV.z;}
+vec2 cell(vec2 p){return uUV.xy+(clamp(p,-.992,.992)*vec2(.5,-.5)+.5)*uUV.z;}
 void main(){vec2 sq=vec2(1./uFlip,1./uTall)/max(vec2(.22),cos(uTurn.zw));vec2 r=vec2(uTurn.x*q.x+uTurn.y*q.y,-uTurn.y*q.x+uTurn.x*q.y),p=r*sq;vec2 sp=(r-vec2(uTurn.x*.05+uTurn.y*-.09,-uTurn.y*.05+uTurn.x*-.09))*sq*.96;
- float sh=max(abs(sp.x),abs(sp.y))<1.?textureLod(tA,cell(sp),3.6).a*.62:0.;if(max(abs(p.x),abs(p.y))>1.){o=vec4(0,0,0,sh);return;}
+ float sh=max(abs(sp.x),abs(sp.y))<1.?textureLod(tA,cell(sp),3.6+log2(float(textureSize(tA,0).x)*uUV.z/256.)).a*.62:0.;if(max(abs(p.x),abs(p.y))>1.){o=vec4(0,0,0,sh);return;}
  vec2 uv=cell(p);vec4 a=texture(tA,uv);if(a.a<.02){o=vec4(0,0,0,sh);return;}vec4 b=texture(tB,uv);vec2 jt=vec2(h21(gl_FragCoord.xy),h21(gl_FragCoord.yx+7.3))-.5;int m=int(texelFetch(tB,ivec2(uv*vec2(textureSize(tB,0))+jt),0).a*255./32.+.5);
  vec3 n=vec3(a.xy*2.-1.004,0);n.x*=sign(uFlip);if(m==2){vec2 g=vec2(p.x+p.y*uTall,p.x-p.y*uTall)*3.3;g=fract(g)-.5;vec2 k=abs(g.x)>abs(g.y)?vec2(sign(g.x),0):vec2(0,sign(g.y));n.xy=n.xy*.72+vec2(k.x+k.y,k.x-k.y)*.707*.34*smoothstep(.035,.012,uPx);}n.xy+=sin(uTurn.zw)*vec2(1,1);n.z=sqrt(max(.03,1.-dot(n.xy,n.xy)));n=normalize(n);vec3 N=vec3(uTurn.x*n.x-uTurn.y*n.y,uTurn.y*n.x+uTurn.x*n.y,n.z);vec3 col=b.rgb*b.rgb,V=vec3(0,0,1),R=reflect(-V,N),l=normalize(vec3(-.46,.56,.68)),c;float h=a.z,nv=N.z,dl=sat(dot(N,l)),ao=mix(.55,1.,sat(h*5.+.3));
  if(m==1){vec3 e=room(R)*.9+room(vec3(R.xy*1.0,-abs(R.z)-.1))*.55;float br=.5+.5*ns(r*vec2(9.,160.));c=mix(col,vec3(1),pow(1.-nv,4.)*.6)*(e*(.8+.3*br)+dl*dl*.55*uKey+.05)*ao;}

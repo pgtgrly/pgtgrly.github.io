@@ -11,6 +11,7 @@ import{Sheet}from'./cast/sheet.js';
 import{Stars}from'./cast/stars.js';
 import{SCENES}from'./acts/list.js';
 import{page}from'./page.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{loaded,head}from'/remix/parts/faces.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
@@ -26,7 +27,7 @@ await loaded;
 
 const spots=page.names.map((n)=>angle(STOPS.indexOf(n)));
 
-document.documentElement.classList.add('js');
+const root=document.documentElement;
 const stage=new Stage(document.querySelector('canvas.world'));
 stage.pen.face=head;
 const film={
@@ -97,7 +98,7 @@ aims=this.acts.map((a)=>a.shot(innerWidth,innerHeight,this.phone));
 if(calm)shots=aims;
 },
 redraw(){
-if(calm)still();
+if(calm&&root.classList.contains('lit'))still();
 },
 };
 let turn=-spots[0],
@@ -168,9 +169,11 @@ const w=innerWidth,
 h=innerHeight;
 if(!w||!h)return false;
 film.phone=w/h<0.8;
-document.documentElement.classList.toggle('tall',film.phone);
-page.measure();
+root.classList.toggle('tall',film.phone);
+root.classList.toggle('low',!film.phone&&(w<1100||h<760));
 stage.resize(w,h,Math.min(devicePixelRatio||1,film.phone?2:1.75)*quality);
+if(!root.classList.contains('js'))return true;
+page.measure();
 film.fit();
 shots=aims.map((s)=>({...s}));
 look();
@@ -304,9 +307,13 @@ picture();
 }
 
 
+
 size();
 await stage.warm();
-if(innerWidth!==stage.w||innerHeight!==stage.h)size();
+const restore=bookmark('[data-shot]');
+root.classList.add('js');
+size();
+if(!Q.has('u'))restore((k,_row,control)=>page.jump(k,control));
 page.start(film,(k)=>film.acts[k]);
 window.world={
 film,
@@ -330,8 +337,10 @@ for(let i=0;i<warm;i++)tick(u);
 picture();
 };
 addEventListener('resize',()=>{
-const at=page.where();
+const at=page.where(),
+turn=stage.w!==innerWidth;
 if(!size())return;
+if(turn&&!Q.has('u'))page.jump(at,readingApp(false)??document.activeElement);
 if(calm||Q.has('u')){
 film.u=calm?Math.round(at):at;
 tick(film.u);

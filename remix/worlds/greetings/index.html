@@ -10,17 +10,17 @@ look: {"name": "greetings", "first_ink": "#000", "title": "Greetings from the la
 <head>
 {% include remix/site-head.html %}
 {% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/greetings/main.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
 <body class="home">
 <a class="skip" href="#job">Skip to the words</a>
-<div class="board"><nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<div class="board"><nav aria-label="Site">{% include remix/site-links.html %}</nav>
 {% include remix/exits.html %}</div>
 <div class="window" aria-hidden="true"><canvas id="view"></canvas></div>
 <main id="words">
@@ -52,7 +52,7 @@ look: {"name": "greetings", "first_ink": "#000", "title": "Greetings from the la
 <p class="aside look">The show starts while it is still light.</p></div></div>
 {% if game %}<div class="stop place" data-stop="apps"><div class="sheet">{% include remix/apps-start.html %}
 {%- for game in apps %}{% include remix/app.html %}
-<div class="app"><h3>{{ game.name }}</h3><p>{{ game_line }} {{ game.text }}</p><p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>
+<div class="app">{% include remix/worlds/greetings/postage.html %}<h3>{{ game.name }}</h3><p>{{ game_line }} {{ game.text }}</p><p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>
 {%- endfor %}
 {% include remix/apps-end.html %}
 {% if spell_now %}<p class="go" data-speller><button type="button" data-fuse>Play with the bomb</button><span class="vh" role="status" data-says></span></p>{% endif %}

@@ -579,3 +579,72 @@ color: #1a2f98;
 --exits-side: 89px;
 }
 }
+
+.deep {
+overflow-anchor: none;
+}
+.front .apps {
+--app-w: 0px;
+--app-size: max(44px, 2.75rem);
+}
+.front .apps > .apps-nav {
+flex-wrap: wrap;
+}
+.front .studio :is(.app h3, h2) {
+overflow-wrap: anywhere;
+}
+@media (max-width: 24rem) {
+.slim.deep .studio .copy {
+left: 1rem;
+right: 1rem;
+line-height: 1.28;
+}
+.slim .studio h2 {
+font-size: 1.34rem;
+}
+.slim .studio .copy .go {
+gap: 0.2rem 0.8rem;
+}
+}
+@media (max-width: 64rem) and (max-height: 35rem) {
+.deep:not(.slim) .tools {
+right: auto;
+left: 1rem;
+}
+}
+.deep .tools button {
+min-width: max(44px, 2.6em);
+}
+@media (max-width: 24rem) and (max-height: 42rem) {
+.slim.deep .studio .copy {
+left: 0.8rem;
+right: 0.8rem;
+}
+.slim .studio .copy .go {
+justify-content: space-between;
+column-gap: 0.34rem;
+}
+.slim .studio .go [data-light] {
+padding-inline: 0.35rem;
+}
+.slim .studio .app {
+display: grid;
+grid-template-columns: minmax(0, 1fr) minmax(0, 48%);
+column-gap: 0.32rem;
+align-items: center;
+}
+.slim .studio .copy h3 {
+font-size: 1.14rem;
+margin: 0;
+}
+.slim .studio .app h3 + p {
+grid-column: 1/-1;
+}
+.slim .studio .app p:last-child {
+grid-area: 1/2;
+text-align: right;
+}
+.slim .studio .apps-nav {
+margin-top: 0;
+}
+}

@@ -391,13 +391,14 @@ line-height: 1.32;
 }
 
 html:not(.js) .front .name0 {
-margin-top: clamp(2rem, 8vh, 5rem);
+margin-top: clamp(3.6rem, 8vh, 5rem);
 }
 html:not(.js) .front main {
 max-width: 42rem;
 margin: 3rem auto 6rem;
-padding: 0 1.4rem;
+padding: 0 min(1.4rem, 6.5vw);
 font-size: 1.1rem;
+overflow-wrap: anywhere;
 }
 html:not(.js) .stop + .stop {
 margin-top: 3.4rem;
@@ -414,11 +415,31 @@ display: none;
 html.filling:not(.js) .front .bar {
 display: block;
 position: fixed;
+pointer-events: none;
 left: 0;
 bottom: 0;
 padding: 0.55rem 1rem 0.55rem 1.4rem;
 background: var(--bg);
 border-top-right-radius: 0.7rem;
+}
+
+
+@media (max-width: 60rem) {
+html.filling:not(.js) .front .bar {
+padding: 0;
+width: 100%;
+bottom: auto;
+top: 0;
+background: var(--line);
+}
+html.filling:not(.js) .front .count {
+width: var(--filled, 97%);
+height: 3px;
+overflow: clip;
+font-size: 0;
+border-radius: 0 2px 2px 0;
+background: var(--focus);
+}
 }
 
 .inner .name0 {
@@ -517,4 +538,128 @@ margin-top: 0;
 .js #studio [data-speller] {
 margin-top: 0;
 }
+}
+
+
+
+.js.side {
+--pane: clamp(35vw, 100vw - 19.8rem, 49vw);
+}
+.js.side .glass {
+width: var(--pane);
+height: calc(100lvh - 3.4rem);
+}
+.js.side main {
+height: auto;
+}
+.js.side .stop {
+position: relative;
+top: auto;
+height: auto;
+min-height: 100svh;
+padding: 1.2rem var(--pad) 4rem calc(var(--pane) + 0.94rem);
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+align-items: center;
+}
+.js.side #name {
+padding-top: 3.75rem;
+}
+.js.side .stop + .stop {
+margin-top: 24svh;
+}
+.js.side .words {
+position: static;
+display: block;
+height: auto;
+max-height: none;
+padding: 0;
+overflow: visible;
+overflow-wrap: anywhere;
+}
+.js.side:not(.near) .words {
+opacity: 1 !important;
+clip-path: none;
+pointer-events: auto;
+}
+.js.side .words > * + * {
+margin-top: 0.65rem;
+}
+.js.side .words h2 {
+font-size: clamp(1.38rem, 3.25vw, 1.84rem);
+}
+.js.side #studio .apps-nav {
+margin-top: 0.05rem;
+}
+.js.side .bar {
+background: var(--bg);
+}
+@media (max-width: 520px) {
+.js.side .stop {
+padding-inline: calc(var(--pane) + 8px) 10px;
+}
+}
+
+
+.js.side .words :is(a, button) {
+scroll-margin-bottom: 4.25rem;
+}
+.js.side .bar::before {
+display: none;
+}
+
+
+
+html:not(.js) .tube > use[stroke-width='2'] {
+stroke: #23494e;
+}
+html:not(.js) .tube > use[stroke-width='1.88'] {
+stroke: #93afae;
+}
+html:not(.js) .tube > use[stroke-width='1.76'] {
+stroke: #3e6568;
+}
+html:not(.js) .tube > use[stroke-width='1.66'] {
+stroke: #1c4247;
+}
+html:not(.js) .tube > use[stroke-width='.2'] {
+opacity: 0.4;
+}
+.app .gauge {
+display: none;
+}
+html:not(.js) .app .gauge {
+display: block;
+float: right;
+width: min(21%, 4.5rem);
+height: auto;
+margin: 0.12rem 0 0.34rem 0.7rem;
+pointer-events: none;
+}
+
+
+
+.js.side.stack {
+--pane: clamp(10rem, 46svh, 20rem);
+}
+.js.side.stack .glass {
+width: 100vw;
+height: var(--pane);
+z-index: 3;
+}
+.js.side.stack .name0 {
+top: calc(var(--pane) * 0.52);
+}
+.js.side.stack .stop {
+padding: calc(var(--pane) + 1.1rem) var(--pad) 4rem;
+}
+.js.side.stack .stop + .stop {
+margin-top: 8svh;
+}
+.js.side.stack .words :is(a, button) {
+scroll-margin-top: calc(var(--pane) + 0.6rem);
+}
+.js.side.stack .glass,
+.js.side.stack .bar {
+background: var(--bg);
 }

@@ -15,7 +15,7 @@ max,
 mix,
 ease,
 }from'/remix/parts/paintbox.js';
-import{light}from'./silk.js';
+import{light,low}from'./silk.js';
 const WIDTH=1696;
 function house(c,r,levels,near){
 const dark=near?'#15132f':'#402043';
@@ -68,8 +68,12 @@ for(let j=0;j<4;j++)oval(c,0,y-15-j*5,7-j,1.6,dark);
 oval(c,0,y-41,1.65,2.8,'#ffb431');
 }
 }
+const BANK=low?0.69:1;
 function town(){
-return paper(WIDTH,267,(c)=>{
+return paper(
+WIDTH,
+267,
+(c)=>{
 const r=random(83);
 c.translate(0,260);
 for(let side=0;side<2;side++){
@@ -89,10 +93,12 @@ if(r()<0.14)continue;
 oval(c,x,-11,1+r()*1.8,1.2+r()*1.1,r()>0.42?'#f57230':'#ffbf50');
 if(r()>0.64)light(c,x,-11,19,0,0.78);
 }
-});
+},
+BANK,
+);
 }
 
-const DISTANCE=0.55;
+const DISTANCE=low?0.42:0.55;
 function range(seed,ink){
 return paper(
 WIDTH,
@@ -146,7 +152,10 @@ place(c,x,y,r()*0.4,k,()=>brush(c,'M-1 0Q0 0 0 -1.43Q0 0 1 0Q0 0 0 1.43Q0 0 -1 0
 }
 });
 function clouds(){
-return paper(951,282,(c)=>{
+return paper(
+951,
+282,
+(c)=>{
 const r=random(525);
 for(let i=0;i<22;i++){
 const x=r()*901,
@@ -161,7 +170,9 @@ c,
 line(c,'M76 5Q292 3 315 6 M41 8H65 M97 11H200','#ffbe7a49',1.5);
 });
 }
-});
+},
+BANK,
+);
 }
 
 
@@ -185,18 +196,27 @@ const j=Math.floor(u);
 const start=j===0&&H>W*1.18?0.844:phases[j];
 const x=W*mix(start,phases[j+1]??phases[j],ease(u-j));
 const r=scale*58;
-const y=max(r*1.3,water*0.22+scale*13,(r+16+(H>W*1.18?92:44))*ease(1-u));
+
+
+const rise=55*ease(1-Math.abs(u-3))*ease(H/W-1);
+const bridge=(r+57)*ease(1-Math.abs(u-2));
+const y=max(
+r*1.3,
+water*0.22+scale*(13-rise),
+bridge,
+(r+16+(H>W*1.18?92:44))*ease(1-u),
+);
 
 light(c,x,y,r*3.62,2,0.32);
 light(c,x,y,r*2.7,1,0.51);
 c.drawImage(moon,x-r,y-r,r*2,r*2);
 const drift=-u*125;
-roll(c,haze,(drift-t*5.02)*scale,scale*1.4,W,y+117*scale);
+roll(c,haze,(drift-t*5.02)*scale,(scale*1.4)/BANK,W,y+117*scale);
 roll(c,distant,drift*1.41*scale,(scale*1.33)/DISTANCE,W,water);
 roll(c,near,drift*1.75*scale,(scale*0.94)/DISTANCE,W,water);
 const mist=wash(c,0,water-149*scale,0,water,'#ec5e6f00','#f2816c43');
 c.fillStyle=mist;
 c.fillRect(0,water-149*scale,W,151*scale);
-roll(c,roofs,drift*2.51*scale,scale,W,water+1);
+roll(c,roofs,drift*2.51*scale,scale/BANK,W,water+1);
 };
 }

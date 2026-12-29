@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{state}from'./state.js';
-import{q,still,canvas,band,root,FIGS}from'./page.js';
+import{q,still,canvas,band,spare,FIGS}from'./page.js';
 import{Tube}from'./tube.js';
 
 state.pin=q.has('u')?+q.get('u'):null;
@@ -13,10 +13,15 @@ probe.getParameter(info?info.UNMASKED_RENDERER_WEBGL:probe.RENDERER),
 );
 export const phone=Math.min(innerWidth,innerHeight)<560;
 const live=!still&&state.pin==null;
-export const NN=band?9000:phone?12000:soft&&live?13000:18000;
-export const tube=new Tube(canvas,{still:still||state.pin!=null,soft:soft&&live,phone,N:NN});
+export const NN=band?9000:phone||spare?12000:soft&&live?13000:18000;
+export const tube=new Tube(canvas,{
+still:still||state.pin!=null,
+soft:soft&&live,
+spare,
+phone,
+N:NN,
+});
 export const{u}=tube;
-canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit'));
 export const sheets=[...document.querySelectorAll('.glass')];
 export const N=band?1:FIGS.length;
 const titles=[...document.querySelectorAll('[data-wave]')].map((a)=>a.textContent);

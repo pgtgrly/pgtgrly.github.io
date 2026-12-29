@@ -2,11 +2,11 @@
 
 
 import{whenVisible}from'../visible.js';
-import{armOutput,pauseOutput}from'./page.js';
+import{armOutput,pauseOutput,releaseOutput}from'./page.js';
 
-export function effectsButton(button,load,make,label=false){
+export function effectsButton(button,load,make,label=false,signal){
 if(!button)return;
-button.hidden=!(window.AudioContext||window.webkitAudioContext);
+button.hidden=!!signal?.aborted||!(window.AudioContext||window.webkitAudioContext);
 if(button.hidden)return;
 let set,
 request=0;
@@ -14,7 +14,22 @@ const say=(on)=>{
 button.setAttribute('aria-pressed',on);
 if(label)button.textContent=on?'Sound off':'Sound on';
 };
-button.addEventListener('click',async()=>{
+
+
+signal?.addEventListener(
+'abort',
+()=>{
+request++;
+button.hidden=true;
+say(false);
+set?.(false);
+releaseOutput();
+},
+{once:true},
+);
+button.addEventListener(
+'click',
+async()=>{
 const id=++request;
 const on=button.getAttribute('aria-pressed')!=='true';
 say(on);
@@ -27,7 +42,7 @@ armOutput();
 if(!set){
 const module=await load();
 if(id!==request)return;
-if(document.hidden)await whenVisible();
+if(document.hidden)await whenVisible(signal);
 if(id!==request)return;
 if(!button.isConnected||button.hidden||button.disabled){
 say(false);
@@ -42,5 +57,7 @@ if(id!==request)return;
 say(false);
 pauseOutput();
 }
-});
+},
+{signal},
+);
 }

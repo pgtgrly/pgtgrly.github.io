@@ -41,9 +41,14 @@ tune();
 
 const layout=()=>{
 const{W,H,tall}=page,
+beside=page.column&&!tall,
 n=Math.max(tiles.length,3),
-s=Math.min(tall?72:H*0.125,W*(tall?0.165:0.071),(W*(tall?0.9:0.47))/(n*1.06)),
-middle=W*(tall?0.5:0.725),
+s=Math.min(
+tall?72:H*0.125,
+W*(tall?0.165:0.071),
+(W*(tall?0.9:beside?0.356:0.47))/(n*1.06),
+),
+middle=W*(tall?0.5:beside?0.764:0.725),
 row=H*(tall?0.81:0.665);
 return{
 s,
@@ -53,12 +58,28 @@ bomb:tall
 :[W*0.775,H*0.3,Math.min(W*0.153,H*0.208)],
 picture:tall
 ?[W*0.47,H*0.845,Math.min(W*0.44,H*0.2)]
+:beside
+?[W*0.762,H*0.763,Math.min(W*0.181,H*0.294)]
 :[W*0.715,H*0.745,Math.min(W*0.207,H*0.33)],
 floor:H*(tall?0.955:0.965),
 crew:tall?Math.min(H*0.106,W*0.243):Math.min(H*0.212,W*0.13),
 
-home:spelling()?(tall?[0.24,0.72]:[0.565,0.84]):tall?[0.15,0.81]:[0.519,0.904],
-guest:tall?[W*0.88,H*0.5,H*0.062]:[W*0.545,H*0.578,H*0.1],
+home:beside
+?spelling()
+?[0.628,0.874]
+:[0.61,0.908]
+:spelling()
+?tall
+?[0.24,0.72]
+:[0.565,0.84]
+:tall
+?[0.15,0.81]
+:[0.519,0.904],
+guest:tall
+?[W*0.88,H*0.5,H*0.062]
+:beside
+?[W*0.614,H*0.478,H*0.093]
+:[W*0.545,H*0.578,H*0.1],
 };
 };
 
@@ -72,6 +93,7 @@ for(const[q,max]of[
 const e=$(q);
 if(!e)continue;
 e.style.fontSize='';
+if(page.column)continue;
 const size=parseFloat(getComputedStyle(e).fontSize);
 for(let k=1;k>0.7&&e.getBoundingClientRect().bottom>max;)
 e.style.fontSize=Math.max(14.6,size*(k-=0.03))+'px';
@@ -99,7 +121,9 @@ spare=kept.get(first);
 kept.delete(first);
 if(water.kept&&spare.set.some(([cv])=>cv===water.kept.canvas))water.kept.canvas=null;
 }
-const own=[cards[i],...(list[i]===game?extra:[])].filter(Boolean).flatMap(runs),
+const own=page.column
+?[]
+:[cards[i],...(list[i]===game?extra:[])].filter(Boolean).flatMap(runs),
 sheet=spare?.sheet.clear()??new Sheet(),
 was=page.mood;
 page.mood=mood;

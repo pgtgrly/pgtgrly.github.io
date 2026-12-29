@@ -3,8 +3,8 @@
 import{FOCUS}from'./place.js';
 import{pushes,sinks}from'./places/shaft.js';
 
-const STAY=0.42;
-const GO=1.75;
+const STAY=0.86;
+const GO=1;
 const SINK=0.115;
 const SHARE=0.25;
 

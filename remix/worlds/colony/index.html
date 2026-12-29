@@ -12,7 +12,9 @@ look: {"name": "colony", "first_ink": "#fff", "title": "Ant colony", "says": "A 
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/colony/colony.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -21,7 +23,7 @@ look: {"name": "colony", "first_ink": "#fff", "title": "Ant colony", "says": "A 
 <a class="skip" href="#work">Skip to the work</a>
 {% include remix/exits.html %}
 <canvas class="world" data-colony="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
   <div class="hint"><p class="lede">{{ t.bio }}</p><p class="aside">Tap a letter to scatter the leafcutters.</p></div>

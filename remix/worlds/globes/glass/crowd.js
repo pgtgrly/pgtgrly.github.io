@@ -4,7 +4,6 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{MIRROR,ROOM,WATER}from'./optics.js';
 import{light}from'./mini.js';
-import{Shadow}from'./shadow.js';
 
 const vertexShader=`attribute vec4 at, own; uniform vec2 uGrid; uniform vec3 uAway; varying vec3 vP; varying vec4 vC; varying vec4 vOwn; varying vec2 vCell; varying vec3 vF, vR, vU; varying float vT; varying vec2 vPz;
 void main(){
@@ -18,11 +17,23 @@ void main(){
   vec3 d = normalize(vP - cameraPosition), E = cameraPosition - vC.xyz; float R = vC.w, b = dot(E, d), q = sqrt(max(0., dot(E, E) - b * b)); float a = clamp((R - q) / max(fwidth(q), 1e-5) + .5, 0., 1.); if (a <= 0.) discard;
   float h = max(0., R * R - q * q); float z = -dot(d * (-b - sqrt(h)), vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])); gl_FragDepth = clamp((-vPz.x * z + vPz.y) / z * .5 + .5, 0., 1.);
   vec3 n = normalize(E + d * (-b - sqrt(h))); float c = -dot(n, d), k = mirror(c);
-  vec2 u = vec2(dot(d, vR), dot(d, vU)) / dot(d, vF) / vT * .5; vec2 cell = (vCell + .5 + clamp(u * .97, -.49, .49)) / uGrid; vec2 e = fwidth(cell) * .25;
+  vec2 u = vec2(dot(d, vR), dot(d, vU)) / dot(d, vF) / vT * .5;
+  vec2 cell = (vCell + .5 + clamp(u * .97, -.47, .47)) / uGrid;
+  vec2 e = min(fwidth(cell) * .25, .014 / uGrid);
   vec3 pic = (texture2D(uSheet, cell + e).rgb + texture2D(uSheet, cell - e).rgb + texture2D(uSheet, cell + vec2(e.x, -e.y)).rgb + texture2D(uSheet, cell + vec2(-e.x, e.y)).rgb) * .25;
+  pic *= pic * pic * 6.; // the archive stores the cube root of linear light
+  // In distant glass, the occasional flurry needs no extra scene or map.
+  float gust = max(vOwn.w, smoothstep(.97, 1., sin(vOwn.x * 61.4 + uTime * .47)));
+  if (gust > .01) {
+    vec2 grain = u * 8. + vec2(.15 * sin(uTime + u.y * 12.), uTime * .83);
+    vec2 corner = floor(grain);
+    float phase = fract(dot(corner, vec2(.382, .721)) + vOwn.x * .71);
+    float flake = length(fract(grain) - vec2(.25 + phase * .5, .5));
+    pic += vec3(1., .86, .66) * gust * phase * (1. - smoothstep(.02, .125, flake));
+  }
   // still empty: only water, and the room upside down in it
   vec3 r = refract(d, n, 1. / ${WATER}); vec3 p = n * R, g = p - r * 2. * dot(p, r); vec3 m = -g / R; vec3 o = refract(r, m, ${WATER}); if (dot(o, o) < .01) o = reflect(r, m);
-  vec3 clear = room(vP - uAway, o, .5) * .8; vec3 col = mix(clear, pic, smoothstep(0., 1., vOwn.z));
+  vec3 clear = room(vP - uAway, o, .5) * .8; vec3 col = mix(clear + vec3(.34, .17, .041) * (1. - smoothstep(.07, .46, length(u))), pic, vOwn.z);
   col += vec3(1.5, .72, .26) * vOwn.y * (.05 + .5 * pow(max(0., -n.y), 2.)) + vec3(.5, .4, .25) * vOwn.w * .12;
   float rim = pow(1. - clamp(c, 0., 1.), 3.); col *= 1. - clamp(k * .8 + rim * .55, 0., 1.);
   col += room(vP - uAway, reflect(d, n), 0.) * k + room(vP - uAway, reflect(r, m), 1.) * .035;
@@ -31,8 +42,7 @@ void main(){
 
 export class Crowd{
 
-constructor(renderer,{globes,squares,px=128,away=[0,0,0],sheet=null}){
-this.r=renderer;
+constructor({globes,sheet,away=[0,0,0]}){
 this.n=globes.length;
 const g=new T.InstancedBufferGeometry();
 g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));
@@ -48,10 +58,10 @@ new Float32Array(globes.flatMap((o)=>[o.tile,o.lit??0,0,0])),
 g.setAttribute('at',this.at);
 g.setAttribute('own',this.own);
 g.instanceCount=this.n;
-this.sheet=sheet??new Sheet(renderer,squares,px);
+this.sheet=sheet;
 this.u={
 ...light,
-uSheet:{value:this.sheet.target.texture},
+uSheet:{value:this.sheet.texture},
 uGrid:{value:this.sheet.grid},
 uAway:{value:new T.Vector3(...away)},
 uDark:{value:1},
@@ -61,6 +71,11 @@ g,
 new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:this.u,alphaToCoverage:true}),
 );
 this.mesh.frustumCulled=false;
+}
+painted(){
+const a=this.own.array;
+for(let i=2;i<a.length;i+=4)a[i]=1;
+this.own.needsUpdate=true;
 }
 
 set(i,k,v){
@@ -82,69 +97,5 @@ const t=x*d.x+y*d.y+z*d.z;
 if(t>0&&t<best&&x*x+y*y+z*z-t*t<r*r)[best,at]=[t,i];
 }
 return at;
-}
-}
-
-
-export class Sheet{
-constructor(renderer,squares,px){
-this.r=renderer;
-const side=Math.ceil(Math.sqrt(squares));
-this.px=Math.min(px,Math.floor(4096/side));
-this.grid=new T.Vector2(side,Math.ceil(squares/side));
-const flat={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter};
-this.target=new T.WebGLRenderTarget(this.grid.x*this.px,this.grid.y*this.px,{
-...flat,
-depthBuffer:false,
-});
-this.desk=new T.WebGLRenderTarget(this.px,this.px,{...flat,samples:4});
-this.shadow=new Shadow(256);
-this.was=new T.Color();
-this.scene=new T.Scene();
-this.cam=new T.PerspectiveCamera(20,1,0.1,200);
-this.copy=new T.Mesh(
-new T.PlaneGeometry(2,2),
-new T.ShaderMaterial({
-vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-fragmentShader:
-'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = vec4(min(texture2D(t, vUv).rgb, vec3(6.)), 1.); }',
-uniforms:{t:{value:this.desk.texture}},
-depthTest:false,
-depthWrite:false,
-}),
-);
-this.copy.frustumCulled=false;
-this.flat=new T.OrthographicCamera(-1,1,1,-1,0,1);
-}
-
-paint(i,{mini,ball},c,r,eye){
-const{r:R,scene,cam,px,target,grid}=this;
-mini.stand(c,r,eye);
-ball.stand(c,r);
-this.shadow.cast(R,mini);
-scene.clear();
-scene.add(ball.far,mini.group);
-ball.far.position.copy(c);
-ball.far.scale.setScalar(r);
-cam.position.copy(eye);
-cam.lookAt(c);
-cam.fov=(Math.asin(Math.min(0.96,r/eye.distanceTo(c)))*360)/Math.PI;
-cam.updateProjectionMatrix();
-scene.updateMatrixWorld();
-const auto=R.autoClear;
-const[colour,alpha]=[R.getClearColor(this.was),R.getClearAlpha()];
-R.setRenderTarget(this.desk);
-R.setClearColor(0x000000,1);
-R.clear();
-R.render(scene,cam);
-target.viewport.set((i%grid.x)*px,Math.floor(i/grid.x)*px,px,px);
-target.scissor.copy(target.viewport);
-target.scissorTest=true;
-R.autoClear=false;
-R.setRenderTarget(target);
-R.render(this.copy,this.flat);
-R.autoClear=auto;
-R.setRenderTarget(null);
-R.setClearColor(colour,alpha);
 }
 }

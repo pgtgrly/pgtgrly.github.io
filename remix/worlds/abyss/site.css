@@ -115,14 +115,16 @@ opacity: 0.82;
 font-size: 0.92em;
 }
 
+
+
 .lit .seen {
---glow:
-radial-gradient(
-circle 21rem at var(--lx, -99rem) var(--ly, 0),
-rgb(255 241 214 / var(--lamp, 0)),
-#fff1d600 70%
-),
-var(--cold);
+color: var(--cold);
+}
+.lit .seen[data-lamplit] {
+color: var(--warm);
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 48rem) and (forced-colors: none) {
+.lit .seen {
 background:
 radial-gradient(
 circle 21rem at var(--lx, -99rem) var(--ly, 0),
@@ -133,6 +135,7 @@ linear-gradient(var(--cold), var(--cold));
 -webkit-background-clip: text;
 background-clip: text;
 color: transparent;
+}
 }
 .front a {
 color: inherit;

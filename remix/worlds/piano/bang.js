@@ -24,7 +24,7 @@ this.fuse=0;
 this.t=99;
 this.flash=this.hurt=this.cut=this.slip=this.burn=this.heat=0;
 this.itself=5;
-this.label?.addEventListener('click',()=>this.light());
+this.label?.addEventListener('click',()=>this.light(),{signal:w.signal});
 }
 measure(){
 if(!this.label)return;

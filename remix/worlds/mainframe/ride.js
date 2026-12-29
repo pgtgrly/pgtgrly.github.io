@@ -2,6 +2,7 @@
 
 
 
+import{pane}from'./pin.js';
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
 import{CORNER,ROOF,WALL,block}from'./city.js';
 
@@ -54,14 +55,14 @@ flare:0.07,
 read:1,
 };
 
-const rail=(two,first)=>[
-two
+const rail=(two,first,twoRows)=>[
+twoRows
 ?{
 u:0,
 eye:[0,330,520],
 pitch:-0.5,
-f:3.55,
-sy:0.1,
+f:Math.min(3.55,((pane.split?2.66:2.34)*pane.height)/pane.width),
+sy:pane.split?0.035:two?0.1:0.225,
 focus:480,
 iris:1.2,
 glow:2.3,
@@ -88,7 +89,7 @@ u:2,
 eye:[ROOF_X+7,ROOF.high+11,ROOF_Z+58],
 pitch:0.04,
 f:3.0,
-sy:0.02,
+sy:pane.split?0.12:0.65,
 focus:58,
 iris:0.3,
 glow:1.5,
@@ -118,7 +119,7 @@ u:3,
 eye:[WALL_X-35,13,WALL_Z+49],
 yaw:0.62,
 f:3.7,
-sy:0.14,
+sy:pane.split?0.07:0.49,
 focus:60,
 iris:0.24,
 flare:0.1,
@@ -141,8 +142,8 @@ u:4,
 eye:[CORNER_X+45,10,CORNER_Z+67],
 yaw:-0.49,
 
-f:Math.min(3.6,(1.65*innerHeight)/innerWidth),
-sy:0.355,
+f:Math.min(3.6,((pane.split?2.64:1.65)*pane.height)/pane.width),
+sy:pane.split?0.024:0.355,
 focus:40,
 iris:0.2,
 flare:0.1,
@@ -170,7 +171,8 @@ eye:a.eye.map((v,i)=>lerp(v,b.eye[i],k)),
 });
 
 export class Ride{
-constructor(stops,first){
+constructor(stops,first,twoRows){
+this.twoRows=twoRows;
 this.stops=stops;
 this.first=first;
 this.u=0;
@@ -183,8 +185,20 @@ this.shift=0;
 this.measure(false);
 }
 measure(two){
-this.keys=rail(two,this.first).map((k)=>({...REST,...k}));
+this.keys=rail(two,this.first,this.twoRows).map((k)=>({...REST,...k}));
 this.tops=this.stops.map((s)=>s.offsetTop);
+
+
+if(this.twoRows&&pane.width<=760&&!pane.split){
+const first=this.stops[0],
+cue=first.querySelector('.aside'),
+copy=first.querySelector('.words');
+const a=cue.offsetTop+cue.offsetHeight+10,
+b=copy.offsetTop-12;
+const sign=this.keys[0];
+sign.f=Math.min(sign.f,Math.max(1.25,(b-a)/(0.283*pane.width)));
+sign.sy=1-(a+b)/pane.height;
+}
 this.spare=this.stops.map((s)=>Math.max(0,s.offsetHeight-innerHeight));
 }
 
@@ -192,7 +206,8 @@ wanted(){
 const y=scrollY;
 const last=this.tops.length-1;
 const here=this.tops.findLastIndex((t)=>y>=t-1);
-this.lifted=(2*clamp(y-this.tops[here],0,this.spare[here]))/innerHeight;
+this.lifted=
+pane.split||here<0?0:(2*clamp(y-this.tops[here],0,this.spare[here]))/pane.height;
 for(let i=last;i>=0;i--){
 if(y<this.tops[i]&&i)continue;
 if(i===last)return last;

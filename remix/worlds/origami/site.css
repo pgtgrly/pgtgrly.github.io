@@ -222,6 +222,19 @@ filter: drop-shadow(18px 22px 12px rgba(20, 20, 40, 0.3));
 .at-apps .flat {
 order: 2;
 }
+
+
+.at-apps .flat {
+display: grid;
+align-items: center;
+}
+.at-apps .flat > div {
+grid-area: 1 / 1;
+}
+[data-other-app] .at-apps .first-print,
+:root:not([data-other-app]) .at-apps .first-print + .frame-print {
+visibility: hidden;
+}
 .at-end .flat svg {
 width: min(100%, 60vh);
 transform: rotate(4deg);
@@ -270,7 +283,7 @@ height: 100svh;
 .js .flat {
 visibility: hidden;
 }
-.js .at-name h1 {
+.at-name h1 {
 position: absolute;
 width: 1px;
 height: 1px;
@@ -654,5 +667,58 @@ gap: 0.1rem 0.55rem;
 :root {
 --exits-top: 48px;
 --exits-side: 21px;
+}
+}
+
+
+.at-apps .apps {
+--app-w: 0;
+}
+.at-apps .apps-nav {
+margin-inline: -0.375rem;
+}
+.at-apps .app {
+overflow-wrap: anywhere;
+}
+.js.lit .act:is(:not(.reading), .changing) .apps-nav,
+.js.lit .act:is(:not(.reading), .changing) .apps-nav button {
+pointer-events: none;
+}
+.js.lit .say {
+scroll-padding-block: 0.5rem;
+}
+@media (min-aspect-ratio: 82/100) and (max-width: 48rem) {
+.still,
+.js .at-apps .still {
+padding-inline: 1rem;
+grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.js .at-apps .say {
+max-width: none;
+}
+.at-writing .list {
+grid-template-columns: minmax(0, 1fr);
+}
+.say {
+overflow-wrap: anywhere;
+}
+.at-name .top {
+gap: 0 0.75rem;
+max-width: none;
+left: 1rem;
+}
+}
+
+@media (forced-colors: active) {
+html:not(.js) .at-name .flat {
+display: none;
+}
+html:not(.js) .at-name h1 {
+clip-path: none;
+white-space: normal;
+width: auto;
+height: auto;
+position: static;
+overflow: visible;
 }
 }

@@ -2,10 +2,11 @@
 
 import{now}from'./run/now.js';
 import'/remix/parts/words.js';
+import{bookmark,afterTurn}from'/remix/parts/reader.js';
 import{prepared}from'/remix/parts/linking.js';
 import{gl,picture,clamp}from'./spray/gl.js';
 import{sheet}from'./spray/props.js';
-import{W,H,root,q,still,pinned,signs,touch,N}from'./run/room.js';
+import{W,H,root,q,still,pinned,column,stops,touch,N}from'./run/room.js';
 import{known,made,hand}from'./run/sheets.js';
 import{bomb,mouse,bits,papers}from'./run/alive.js';
 import{resize,fine,room}from'./run/places.js';
@@ -23,7 +24,7 @@ slow=0,
 live=false;
 function frame(clock){
 live=false;
-if(document.hidden||now.plain||pinned)return;
+if(document.hidden||now.plain||pinned||!begun)return;
 const gap=clock-last;
 last=clock;
 const dt=clamp(gap/1000,0.001,0.1);
@@ -100,8 +101,14 @@ clearTimeout(sizing);
 const f=()=>{
 w0=innerWidth;
 h0=innerHeight;
+const page=Math.round(now.pos);
 resize();
-
+if(!pinned){
+const stop=stops[page];
+const top=column?afterTurn(stop.offsetTop,stop):stop.offsetTop;
+scrollTo({top,behavior:'instant'});
+}
+now.pos=goal();
 place();
 render();
 go();
@@ -111,17 +118,17 @@ else sizing=setTimeout(f,60);
 });
 let begun=false;
 function start(){
+const restore=bookmark();
 begun=true;
 root.classList.add('lit');
 w0=innerWidth;
 h0=innerHeight;
 
-now.pos=goal();
-signs[Math.round(now.pos)].classList.add('on');
 now.art=picture(sheet());
 now.leaf=leaves();
 resize();
-
+restore(column?undefined:(_,stop)=>scrollTo({top:stop.offsetTop,behavior:'instant'}));
+now.pos=goal();
 place();
 now.air=mixAir(now.pos);
 render();

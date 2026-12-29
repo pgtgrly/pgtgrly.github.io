@@ -6,7 +6,8 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{CORNERS,FLAT,INK,LAY,PAPER,PAPER_CORNERS,PLACED,SAY,WINDOWS}from'./glsl.js';
 import{S}from'./pen.js';
 
-const SHADOWS=1024;
+const light=document.documentElement.hasAttribute('data-low-power');
+const SHADOWS=light?512:1024;
 const PAPER_SIZE=512;
 const FAR_SUN=12;
 const BLACKS=[0.27,0.47];
@@ -24,6 +25,7 @@ fragmentShader,
 
 export class Press{
 constructor(canvas){
+this.light=light;
 const r=(this.r=new T.WebGLRenderer({
 canvas,
 antialias:false,
@@ -129,8 +131,15 @@ this.r.setRenderTarget(to);
 this.r.render(this.sheet,this.over);
 }
 size(w,h,s){
+
+
+s=Math.min(s,Math.sqrt((light?780000:2380000)/(w*h)));
+if(this.w===w&&this.h===h&&this.s===s)return;
+if(this.g&&(this.g.width>w*s*1.28||this.g.height>h*s*1.28)){
+this.g.dispose();
+this.g=null;
+}
 Object.assign(this,{w,h,s});
-this.r.setPixelRatio(1);
 this.r.setSize(Math.round(w*s),Math.round(h*s),false);
 }
 

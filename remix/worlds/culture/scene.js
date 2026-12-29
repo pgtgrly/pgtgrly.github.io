@@ -7,7 +7,7 @@ import{V}from'/remix/parts/kit/geo.js';
 import{Culture}from'./lab/grow.js';
 import{LAMP}from'./lab/skin.js';
 import{Bench,TOP,NEXT,FLOOR}from'./lab/bench.js';
-import{Boards}from'./lab/boards.js';
+import{Boards,labels}from'./lab/boards.js';
 import{name,word}from'./lab/plant.js';
 import{Studio,Five,Shine,FIVE}from'./lab/events.js';
 import{Cells}from'./lab/cells.js';
@@ -73,6 +73,17 @@ el:0.95,
 out[0]=small
 ?below(0,1.02,Math.min(W-26,360),96,5.6,80,10.7)
 :below(0,0.86,Math.min(610,W-48),78,5.75,48,13.4);
+if(!small&&labels.matches){
+const paper=Math.min(470,Math.round(W*0.55));
+
+
+out[0]=side(0,1.12,paper,true);
+out[1]=side(1,1.1,paper,true);
+out[2]={...out[1]};
+out[3]=side(3,1.14,paper,true);
+out[4]=side(4,1.05,paper,true);
+return out;
+}
 const px=Math.min(470,W*0.4),
 full=Math.min(W-24,420),
 n=(k)=>below(k,1.12,full,-40,5.6,66,10.7);
@@ -95,7 +106,8 @@ const k=Math.round(p),
 d=p-k;
 return k+Math.sign(d)*0.5*smooth(0.26,0.5,Math.abs(d));
 },
-settle:34,
+bounds:()=>(narrow()?{top:8,bottom:innerHeight-65}:{top:7,bottom:innerHeight-7}),
+settle:document.documentElement.hasAttribute('data-low-power')?18:34,
 lens:{ao:[0.8,0.55,60]},
 sky:{
 extra:
@@ -186,7 +198,10 @@ w.labels=band
 const b=(w.bench=new Bench(w)),
 Q=new URLSearchParams(location.search),
 now=(w.fixed=w.still||Q.has('u')),
-weak=(w.weak=w.soft&&!Q.has('u')&&!Q.has('still')),
+weak=(w.weak=
+(w.soft||document.documentElement.hasAttribute('data-low-power'))&&
+!Q.has('u')&&
+!Q.has('still')),
 n=+Q.get('n')||(weak?400:w.phone?640:w.still&&!Q.has('still')?900:1024);
 w.dishes=[];
 yield;
@@ -235,7 +250,7 @@ L.coat();
 w.dishes.push({c:L,k:1,from:0.35,to:1.6,need:now?120:0});
 w.every((dt,u)=>u>0.3&&u<1.6&&w.studio.update(dt));
 yield 1;
-w.cells=new Cells(w,w.phone?230:420);
+w.cells=new Cells(w,weak?174:w.phone?230:420);
 for(let i=0;i<26;i++){
 w.cells.update(0.35,5);
 if(i%5===4)yield;
@@ -308,7 +323,7 @@ w.veil.style.visibility=z?'visible':'hidden';
 }
 }
 const slide=Math.abs(u-2)<0.45;
-if(slide)w.boards.lift(document.querySelector('.slide'));
+if(slide&&!labels.matches)w.boards.lift(document.querySelector('.slide'));
 if(slide!==w.slide){
 w.slide=slide;
 const el=document.querySelector('.slide');

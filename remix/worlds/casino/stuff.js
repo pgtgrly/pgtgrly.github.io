@@ -183,8 +183,15 @@ c.restore();
 if(U.uTicket.value===U.uPrint.value)U.uTicket.value=drawn(768,384,print);
 else U.uTicket.value.repaint(print);
 }
-export function stuff(){
-U.uPrint.value=drawn(2048,2048,sheet);
+export function stuff(w){
+const size=w.lean?1024:w.phone?1536:2048;
+U.uPrint.value=drawn(size,size,(x)=>{
+x.save();
+x.scale(size/2048,size/2048);
+sheet(x);
+x.restore();
+});
+if(w.lean)U.uPrint.value.anisotropy=2;
 U.uTicket.value=U.uPrint.value;
 return mat('stuff',{
 vhead:'attribute vec3 aM;varying vec3 vM,vC;varying vec2 vU;',
@@ -208,7 +215,7 @@ else if(k==${HIDE}){float a=fb(vO.xy*3.1+vO.z*2.7),b=n3(vO*vec3(8.,9.,9.)),d=n3(
 else if(k==${BRASS}){R=vM.x+.10*fb(vO.xz*2.+vO.y*3.)-.03;c*=.86+.2*g;c=mix(c,c*vec3(.62,.5,.36),smoothstep(.55,.85,fb(vO.zx*1.3+vO.y)));glow=0.;}
 else if(uOther>.5 && (k==${PRINT}||k==${REEL}||k==${REEL2})){c=ticket(vU);glow=.48;}
 else if(k==${PRINT}){c=texture2D(uPrint,vU).rgb;glow=.5;}
-else if(k==${REEL}||k==${REEL2}){float s=k==${REEL}?uSpin.x:uSpin.y;c=vec3(0.);for(int i=0;i<13;i++){float v=vU.y+s*(float(i)/12.-.5);v=fract(v*2.)*.5;c+=textureLod(uPrint,vec2(vU.x,v),s>.004?2.:0.).rgb;}c/=13.;glow=.8;}
+else if(k==${REEL}||k==${REEL2}){float s=k==${REEL}?uSpin.x:uSpin.y;if(s<=.004)c=textureLod(uPrint,vec2(vU.x,fract(vU.y*2.)*.5),0.).rgb;else{c=vec3(0.);for(int i=0;i<7;i++){float v=vU.y+s*(float(i)/6.-.5);v=fract(v*2.)*.5;c+=textureLod(uPrint,vec2(vU.x,v),2.).rgb;}c/=7.;}glow=.8;}
 else if(k==${RESIN}){vec2 q=vO.xz*.9;vec2 a=vec2(fb(q+3.),fb(q+9.));float f=fb(q*1.6+a*3.4),v=pow(1.-abs(f-.47)*2.,14.);c=mix(c*.42,c*1.35,f)+vec3(.55,.42,.25)*v*.35;R=.09;glow=.5;}
 else if(k==${GLOW}){E=c*vM.x*8.;R=.6;}
 else {c*=.94+.1*g;}

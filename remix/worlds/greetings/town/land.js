@@ -6,6 +6,7 @@ import{mix,smooth,fbm,noise,rng,TAU}from'/remix/parts/kit/shape.js';
 import{ball,can,join,paint,geo,V}from'/remix/parts/kit/geo.js';
 import{INK,air,gouache,LIGHT}from'../paint.js';
 import{sharp}from'/remix/parts/kit/detail.js';
+import{compact}from'./compact.js';
 import{tiles}from'./tiles.js';
 
 export const LAKE=[128,90];
@@ -92,6 +93,7 @@ g.setAttribute('color',new T.BufferAttribute(new Float32Array(C),3));
 g.setAttribute('aM',new T.BufferAttribute(new Float32Array(M),3));
 const paint=gouache(),
 all=new T.Group();
+compact(g);
 all.add(tiles(g,squares,paint),tiles(g,[rough],paint));
 
 all.see=(coarse,flip)=>{
@@ -231,6 +233,7 @@ const PLOT=60,
 STEPS=[14,4];
 class Plots{
 constructor(shapes,mat){
+for(const g of shapes)compact(g);
 this.shapes=shapes;
 this.mat=mat;
 this.lots=new Map();

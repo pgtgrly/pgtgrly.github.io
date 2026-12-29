@@ -12,27 +12,9 @@ powerPreference:'high-performance',
 if(!gl)throw new Error('no WebGL 2');
 gl.getExtension('EXT_color_buffer_float')??gl.getExtension('EXT_color_buffer_half_float');
 gl.getExtension('OES_texture_half_float_linear');
-
-for(const kind of['Texture','Buffer','Framebuffer','Renderbuffer','VertexArray','Program']){
-const create=gl[`create${kind}`].bind(gl);
-gl[`create${kind}`]=()=>{
-const o=create();
-made.push([kind,o]);
-return o;
-};
-}
 return gl;
 }
-const made=[];
 let empty=null;
-export let halls=0;
-
-export function clear(){
-gl.bindVertexArray(null);
-for(const[kind,o]of made.splice(0))gl[`delete${kind}`](o);
-empty=null;
-halls++;
-}
 
 const HEAD=`#version 300 es
 precision highp float;
@@ -70,7 +52,11 @@ this.made
 .filter(Boolean)
 .join('\n')+(location.search.includes('loud')?numbered(gl.getShaderSource(this.made[1])):''),
 );
-for(const s of this.made)gl.deleteShader(s);
+for(const s of this.made){
+gl.detachShader(this.id,s);
+gl.deleteShader(s);
+}
+this.made=null;
 this.places={};
 let unit=0;
 for(let i=gl.getProgramParameter(this.id,gl.ACTIVE_UNIFORMS);i--;){
@@ -153,8 +139,7 @@ if(depth)this.buffers.push(this.#buffer(gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT
 #buffer(format,slot){
 const b=gl.createRenderbuffer();
 gl.bindRenderbuffer(gl.RENDERBUFFER,b);
-const most=gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)?.[0]??0;
-gl.renderbufferStorageMultisample(gl.RENDERBUFFER,Math.min(this.samples,most),format,this.w,this.h);
+gl.renderbufferStorageMultisample(gl.RENDERBUFFER,this.samples,format,this.w,this.h);
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,slot,gl.RENDERBUFFER,b);
 return b;
 }

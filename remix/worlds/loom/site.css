@@ -46,6 +46,14 @@ opacity: 1;
 position: relative;
 z-index: 1;
 }
+
+
+.js .bolt {
+overflow-y: clip;
+height: var(--woven, auto);
+margin-bottom: var(--rolled, 0px);
+pointer-events: none;
+}
 .js main,
 .js .after {
 pointer-events: none;
@@ -122,8 +130,9 @@ word-spacing: 0.06em;
 color: #f7e8cb;
 overflow-wrap: normal;
 }
+
 .lit.js .woven {
-opacity: 0;
+color: transparent;
 }
 .label {
 box-sizing: border-box;
@@ -527,7 +536,7 @@ margin-top: 3vh;
 font-size: 1.12rem;
 }
 .studio {
-padding: 1.4rem 1.7rem 2.4rem;
+padding: 2.45rem 1.7rem 2.4rem;
 }
 .studio .woven {
 font-size: 9.2vw;
@@ -883,6 +892,9 @@ margin-top: 0.3rem;
 margin-top: 0.15rem;
 }
 @media (max-width: 40rem) {
+.front .studio .pair .label.game {
+padding-inline: 0.82rem;
+}
 .js .studio .desk {
 display: flex;
 flex-direction: column;
@@ -924,22 +936,23 @@ margin: 0;
 }
 }
 @media (max-width: 24rem) {
-.js .studio {
+.front .studio {
 padding-inline: 1.4rem;
 }
-.js .studio .apps .apps-nav {
+.front .studio .apps .apps-nav {
 gap: 0;
 justify-content: space-between;
 }
-.js .studio .apps .apps-nav button[data-step] {
+.front .studio .apps .apps-nav button[data-step] {
 width: 44px;
 }
-.js .studio .pair .label {
+.front .studio .pair .label.game,
+.front .studio .pair .label {
 padding-inline: 1rem;
 }
 }
 @media (max-width: 21rem) {
-.js .studio {
+.front .studio {
 padding-inline: 1rem;
 }
 .js .studio .picture {
@@ -967,29 +980,13 @@ line-height: 1.08;
 max-width: 50%;
 text-wrap: balance;
 }
-html:not(.js) .studio {
-padding-inline: 1.2rem;
-}
-html:not(.js) .studio .game {
-padding-inline: 0.55rem;
-}
-html:not(.js) .studio .apps-nav {
-justify-content: space-between;
-gap: 0;
-}
-html:not(.js) .studio .apps-nav button[data-step] {
-width: 44px;
-}
 .keys {
 padding-inline: 0.65rem;
 gap: 0.52rem;
 }
 }
 @media (max-width: 21rem) {
-html:not(.js) .studio .apps-nav {
-margin-inline: -0.45rem;
-}
-.js .studio .apps .apps-nav {
+.front .studio .apps .apps-nav {
 margin-inline: -0.35rem;
 }
 }
@@ -1022,6 +1019,7 @@ grid-column: 2;
 width: min(100%, 61svh);
 align-self: center;
 }
+.js .studio .pair .label.game,
 .js .studio .pair .label {
 padding: 0.7rem 0.86rem;
 }

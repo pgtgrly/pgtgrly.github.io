@@ -12,6 +12,7 @@ look: {"name": "exhibit", "first_ink": "#fff", "title": "Exhibit", "says": "You 
 <link rel="modulepreload" href="/remix/worlds/exhibit/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -20,7 +21,7 @@ look: {"name": "exhibit", "first_ink": "#fff", "title": "Exhibit", "says": "You 
 <a class="skip" href="#words">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas data-gl="flat" class="world" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <header class="part name" id="front"><div class="copy here"><h1>{{ t.name | escape }}</h1>
   <p class="big">{{ t.bio }}</p>
   <p class="js-only hint aside look">They came to see you. Knock and they gather. Keep still and they wander off.</p></div></header>
@@ -33,9 +34,9 @@ look: {"name": "exhibit", "first_ink": "#fff", "title": "Exhibit", "says": "You 
     <p class="go"><a href="/remix/blog/">{{ t.say.posts }}</a></p></div></section>
   <section class="part studio" aria-labelledby="h-studio"><div class="copy"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/exhibit/specimen.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }} {{ game.when }}.</p>
-      <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
+      <p class="go"><a href="{{ game.link }}" aria-label="See {{ game.name | escape }}">See <span class="detail">{{ game.name }}</span><span class="brief">app</span></a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
   <section class="part end" aria-labelledby="h-links"><div class="copy"><h2 id="h-links">Find {{ t.name }}</h2><p class="aside look">Closing time. Back to the storeroom.</p>
       <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul></div></section>
 </main>

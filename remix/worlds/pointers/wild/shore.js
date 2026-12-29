@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{gl,Program,WHOLE,cover}from'./gl.js';
+import{gl,soft,Program,WHOLE,cover}from'./gl.js';
 export const VIEW=`uniform vec4 uCam; uniform vec2 uRes; uniform float uT; uniform sampler2D uNoise; uniform vec4 uGnd; uniform vec4 uSpot; uniform vec3 uFog; uniform float uK;
 // sunlight comes through the cloud in patches; one patch is always kept for whoever is being photographed
 float beam(vec2 q){ float n = textureLod(uNoise, q * vec2(.0052, .0040) + vec2(uT * .0011, 0.), 1.).r, l = smoothstep(.50, .60, n); vec2 d = (q - uSpot.xy) / uSpot.zw; l = max(l * .8, smoothstep(1.35, .55, length(d + (n - .5) * .8))); return mix(1., l, uGnd.x); }
@@ -56,13 +56,16 @@ gl.bindTexture(gl.TEXTURE_2D,t);
 gl.generateMipmap(gl.TEXTURE_2D);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-const x=gl.getExtension('EXT_texture_filter_anisotropic');
+const x=!soft&&gl.getExtension('EXT_texture_filter_anisotropic');
 if(x&&kind)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,4);
 gl.deleteFramebuffer(f);
 return t;
 };
-this.noise=tile(512,0);
-this.grit=tile(1024,1);
+this.noise=tile(soft?256:512,0);
+this.grit=tile(soft?512:1024,1);
+
+gl.deleteProgram(bake.p);
+this.bake=null;
 }
 draw(u){
 gl.disable(gl.BLEND);

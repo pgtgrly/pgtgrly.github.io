@@ -200,6 +200,8 @@ gap: 0.5rem 1.8rem;
 }
 .links a {
 display: inline-block;
+min-width: 44px;
+min-height: 44px;
 padding: 0.35rem 0;
 font-size: 1.1875rem;
 }
@@ -229,16 +231,23 @@ bottom: 1.1rem;
 
 
 .js .stop {
-min-height: 185svh;
+min-height: calc(185svh + var(--spill, 0px));
 }
 .js footer.stop {
-min-height: 100svh;
+min-height: calc(100svh + var(--spill, 0px));
 }
 .js .view {
 position: sticky;
-top: 0;
+top: calc(0px - var(--spill, 0px));
 }
-.js h1 {
+.js:not(.painted) .front h1 {
+margin: 0 auto 9svh;
+text-align: center;
+color: #fff5e2;
+font: 400 clamp(2rem, min(15vw, 21svh), 11rem)/0.97 var(--head);
+text-shadow: 0 0.08em 0.1em #2a285f99;
+}
+.js.painted h1 {
 position: absolute;
 width: 1px;
 height: 1px;
@@ -324,6 +333,104 @@ gap: 1.15rem;
 @media (max-width: 48rem) and (max-height: 700px) {
 .writing ol {
 gap: 0.6rem;
+}
+}
+
+
+
+.view,
+.words {
+grid-template-columns: minmax(0, 1fr);
+}
+.words {
+min-width: 0;
+overflow-wrap: anywhere;
+}
+.words .apps {
+min-width: 0;
+width: 100%;
+}
+.js [data-stop='apps'] .shown {
+width: min(100%, 24rem);
+}
+.js [data-stop='studio'] .about {
+width: 100%;
+}
+.js [data-stop='writing'] .writing,
+.js [data-stop='talks'] .words,
+.js [data-stop='end'] .find {
+width: min(100%, 34rem);
+}
+.js [data-stop='writing'] .view,
+.js [data-stop='talks'] .view,
+.js [data-stop='end'] .view {
+padding-block: clamp(1.3rem, 6svh, 4rem) 5.3rem;
+}
+@media (aspect-ratio < 4/5) {
+.js [data-stop='studio'] .view,
+.js [data-stop='apps'] .view {
+align-content: safe center;
+padding: 38svh 0 5rem;
+}
+}
+@media (min-aspect-ratio: 4/5) {
+.js [data-stop='studio'] .view,
+.js [data-stop='apps'] .view {
+padding-block: max(1.4rem, 5svh);
+align-content: safe center;
+}
+.js [data-stop='studio'] .about,
+.js [data-stop='apps'] .shown {
+width: min(48vw, 29rem);
+}
+}
+@media (min-aspect-ratio: 4/5) and (max-height: 32rem) {
+.js .view {
+font-size: 1rem;
+line-height: 1.36;
+}
+.words {
+gap: 0.56rem;
+}
+.js [data-stop='name'] .view {
+padding-bottom: 0.75rem;
+}
+.bio {
+max-width: min(77vw, 49rem);
+font-size: clamp(1.1rem, 2.75vw, 1.38rem);
+line-height: 1.18;
+}
+.js [data-stop='job'] .view {
+padding-bottom: 1.6rem;
+}
+.tools {
+bottom: 0.7rem;
+}
+}
+@media (max-width: 23rem) {
+.words .apps-nav {
+margin-inline: -0.4rem;
+}
+.words {
+gap: 0.55rem;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.world {
+transition: none;
+}
+}
+:root[data-low-power] .words::before {
+filter: none;
+inset: -1.6rem -2.8rem;
+background: radial-gradient(closest-side, var(--air, #19214ade) 57%, transparent);
+}
+@media (forced-colors: active) {
+.js.painted h1 {
+position: static;
+clip-path: none;
+width: auto;
+height: auto;
 }
 }
 

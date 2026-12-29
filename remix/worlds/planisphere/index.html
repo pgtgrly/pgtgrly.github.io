@@ -33,8 +33,8 @@ skies:
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/planisphere/planisphere.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/worlds/planisphere/sky.js">
@@ -75,12 +75,13 @@ skies:
 <link rel="modulepreload" href="/remix/worlds/planisphere/crew.js">
 <link rel="modulepreload" href="/remix/worlds/planisphere/camp.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="sky" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <header class="act" data-at="now 21:00 +05:30" {{ home }} data-az="160" data-alt="25" data-fov="80" data-paz="149" data-palt="24" data-pfov="92" data-shape="name">
   <h1>{{ t.name }}</h1>
   <div class="copy"><p class="lede">{{ t.bio }}</p><p class="hands aside">You’re lying on a hill near Bangalore. Scroll to turn the sky.</p></div>
@@ -90,7 +91,7 @@ skies:
     <div class="copy"><h2 id="h-w">The day job</h2><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p><p class="hands aside">Tap two stars to join them. Your lines stay. <button type="button" data-clear>Rub them out</button></p></div>
   </section>
   <section class="act studio" data-at="now 25:10 +05:30" {{ home }} data-az="166" data-alt="26" data-fov="80" data-paz="149" data-palt="31" data-pfov="92" data-shape="studio" aria-labelledby="h-s">
-    <div class="copy"><h2 id="h-s"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
+    <div class="copy"><h2 id="h-s"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p>{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/planisphere/dial.html %}<h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
       <p>{{ game_line }} {{ game.when }}.</p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}<p class="hands aside">Tap {{ cast.dog }} for a star or <span data-burst>{% if game_now %}the bomb for a shower.{% else %}the crest for a flare.{% endif %}</span></p></div>
   </section>
   {%- for k in talks %}{% assign sky = page.skies[k.slug] %}

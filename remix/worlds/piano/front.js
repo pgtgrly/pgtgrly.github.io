@@ -29,6 +29,7 @@ this.stage=new Stage(this,$('[data-cut="stage"]'));
 
 open(){
 if(!this.fit())return false;
+this.duo.listen();
 this.tiles.spell(apps.app);
 if(this.bang.tune)this.bang.change(apps.app,1);
 
@@ -48,6 +49,15 @@ reel.cancel();
 reel=null;
 },440);
 };
+this.signal.addEventListener(
+'abort',
+()=>{
+clearTimeout(end);
+reel?.cancel();
+apps.words=null;
+},
+{once:true},
+);
 this.places=new Places(this);
 this.hands=new Hands(this);
 this.from=scrollY;

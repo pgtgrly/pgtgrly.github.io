@@ -9,10 +9,10 @@ look: {"name": "taper", "first_ink": "#fff", "title": "Taper", "says": "My name 
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/taper/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -28,7 +28,7 @@ look: {"name": "taper", "first_ink": "#fff", "title": "Taper", "says": "My name 
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{% assign parts = t.name | split: ' ' %}{% for part in parts %}<b>{{ part }}</b> {% endfor %}</span></h1>
   <div class="bio" data-pin="bio">
     <p class="lede">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
   </div>
   <p class="aside">Tap a flame.</p>
 </header>
@@ -67,6 +67,7 @@ look: {"name": "taper", "first_ink": "#fff", "title": "Taper", "says": "My name 
     </div>
     <p class="aside look">Every app comes out of the same mould.</p>
   </div>{% endif %}
+    <span data-menu-clear="cast" aria-hidden="true"></span>
   </section>
 </main>
 

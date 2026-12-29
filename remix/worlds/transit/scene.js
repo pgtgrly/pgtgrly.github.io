@@ -35,9 +35,15 @@ return min(w/(i===2?1104:1116),min(h,s.H)/(i===2?824:787));
 const play=(detail)=>document.dispatchEvent(new CustomEvent('noise',{detail}));
 const effects=['punch','route','bell','token','depart'];
 const switches={pop:'flaps',attract:'coupling',orbit:'orbit',pour:'reservoir'};
-function centre(s,f){
+
+
+const headroom=[0,19,13,21,0];
+function centre(s,f,i){
 const side=abs(f.x-s.W/2)>0.096*s.W;
-return(side?min(f.end,max(f.top,s.scroll))-(f.end-f.top)/2:f.top)+f.y-s.scroll;
+const y=side
+?min(f.end,max(f.top,s.scroll))-(f.end-f.top)/2
+:f.top+min(headroom[i],f.h*0.072);
+return y+f.y-s.scroll;
 }
 function transition(s,i){
 return s.calm?0:Math.sign(s.u-i)*(1-s.at(i));
@@ -47,7 +53,7 @@ const{W,H,c}=s;
 const f=s.frame(i);
 const{x,w,h}=f;
 const double=abs(x-W/2)>0.096*W;
-const y=centre(s,f);
+const y=centre(s,f,i);
 const reach=i===4&&double?H*0.5:h*(i===0||i===4?0.5:0.537);
 if(y+reach<=0||y-reach>=H||!w||!h)return;
 const slide=transition(s,i);
@@ -75,7 +81,7 @@ const caption=x===f.x&&y===f.top+f.y-s.scroll;
 const z=transition(s,i);
 const k=scale(s,i)*(1-abs(z)*0.054);
 const dx=x-f.x;
-const dy=y-centre(s,f)-0.033*f.h*z;
+const dy=y-centre(s,f,i)-0.033*f.h*z;
 if(i===2){
 if(destination(dx,dy,k))return;
 made(i).press(s);

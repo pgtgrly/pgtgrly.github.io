@@ -29,19 +29,54 @@ slabs=all('.slabs li');
 #notes=all('.sill [data-at]');
 #rate=one('.sill [data-rate]');
 #tops=[];
+#extra=[];
+#rise=0;
 constructor(canvas,still){
 this.canvas=canvas;
 this.still=still;
 }
 
 rest(){
-for(const el of this.#copies)el.style.setProperty('--h',`${el.offsetHeight}px`);
+
+
+const foot=this.#foot;
+const heights=this.#copies.map((el)=>el.offsetHeight);
+const available=this.acts.at(-1)?.clientHeight||innerHeight;
+
+
+this.#rise=innerWidth<available?Math.round(available*0.34):0;
+this.#studio?.style.setProperty('--sky',`${this.#rise}px`);
+this.#extra=this.#copies.map((el,i)=>{
+const clear=el===this.#studio?this.#rise:0;
+const extra=el.closest('.studio,.talks,.writing')
+?Math.max(0,heights[i]+foot+clear-available)
+:0;
+el.style.setProperty('--h',`${heights[i]}px`);
+el.parentElement.style.setProperty('--extra',`${extra}px`);
+return extra;
+});
 }
 measure(){
 this.#tops=this.acts.map((el)=>el.getBoundingClientRect().top+scrollY);
 }
 top(i){
 return this.#tops[i]+(i?2:0);
+}
+read(i,target){
+let advance=0;
+if(target&&this.#extra[i]){
+const r=target.getBoundingClientRect();
+advance=clamp(
+r.bottom-
+this.#copies[i].getBoundingClientRect().top-
+innerHeight+
+this.#foot+
+(this.#copies[i]===this.#studio?this.#rise:0),
+0,
+this.#extra[i],
+);
+}
+scrollTo({top:this.top(i)+advance,behavior:'instant'});
 }
 
 #above(el,usual,foot){
@@ -67,7 +102,8 @@ let i=0;
 while(i<acts.length-1&&y>=tops[i+1])i++;
 if(i===acts.length-1)return i;
 const next=tops[i+1];
-const k=clamp((y-tops[i])/(next-tops[i]));
+const hold=tops[i]+this.#extra[i];
+const k=clamp((y-hold)/(next-hold));
 return i+(this.still?(k>0.6?1:0):smooth(HOLD[i],1,k));
 }
 goTo(v){

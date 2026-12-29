@@ -5,6 +5,9 @@ import{rad}from'./sky.js';
 export const $=(s)=>document.querySelector(s),
 $$=(s)=>[...document.querySelectorAll(s)];
 export const root=document.documentElement,
+scope=new AbortController(),
+signal=scope.signal,
+spare=root.hasAttribute('data-low-power'),
 canvas=$('.sky'),
 band=canvas.dataset.sky==='band',
 query=new URLSearchParams(location.search),

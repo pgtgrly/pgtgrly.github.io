@@ -76,10 +76,12 @@ o.from[1]=o.y;
 o.from[2]=o.z;
 o.t=-wait-(round*0.85+o.late*0.15)*ROUND;
 });
+this.breeze=gust?performance.now():null;
 this.moving=gust?wait+ROUND+LONG:0.01;
 }
 
 blow(x,z,wait=2.6){
+this.breeze=null;
 const{w}=this;
 for(const o of this.all){
 const a=Math.atan2(o.z-z,o.x-x)+(o.late-0.5)*0.9,
@@ -94,6 +96,13 @@ this.moving=wait+0.9+LONG;
 }
 step(dt){
 if(!(this.moving>0))return;
+
+
+if(this.breeze!=null){
+const now=performance.now();
+dt=Math.max(dt,(now-this.breeze)/1000)*(this.w.quick?1.75:1.3);
+this.breeze=now;
+}
 this.moving-=dt;
 const{w,many,size}=this;
 many.clear();

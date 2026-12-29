@@ -213,16 +213,16 @@ text-underline-offset: 0.16em;
 outline: 3px solid #1f49c8;
 outline-offset: 3px;
 }
-.flat,
-.flat span {
+.foil,
+.foil span {
 display: flex;
 align-items: center;
 gap: 5px;
 }
-.flat img {
+.foil img {
 margin-right: 0.5rem;
 }
-.flat b {
+.foil b {
 display: grid;
 place-items: center;
 width: 2.6rem;
@@ -235,22 +235,22 @@ background: linear-gradient(150deg, #fffaf0, #dfeefa);
 color: #10204e;
 outline: 3px solid #07070c;
 }
-.flat .late {
+.foil .late {
 background: linear-gradient(150deg, #ffd873, #f2a91e);
 }
-.lit .flat {
+.lit .foil {
 display: none;
 }
 @media (max-width: 52rem) {
-.flat img {
+.foil img {
 width: 4.4rem;
 height: 4.4rem;
 margin-right: 0.2rem;
 }
-.flat span {
+.foil span {
 min-width: 0;
 }
-.flat b {
+.foil b {
 flex: 0 1 2.1rem;
 min-width: 0;
 height: 2.4rem;
@@ -315,7 +315,7 @@ max-width: none;
 margin: 0;
 padding: 0;
 pointer-events: none;
-overflow: hidden;
+overflow: clip;
 }
 .lit .slab {
 position: absolute;
@@ -917,6 +917,86 @@ opacity: 0;
 pointer-events: none;
 }
 }
+
 :root:not([data-showing-speller]) .slab .text .fuse {
+visibility: hidden;
+}
+html:not(.lit) .slab h2 button,
+html:not(.lit) .slab .text p a {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+}
+.slab .apps {
+container: app / inline-size;
+--app-w: 0px;
+overflow-wrap: anywhere;
+}
+.slab .apps .apps-nav {
+margin-inline: 0;
+}
+.lit .slab .text.long {
+overflow-x: clip;
+}
+@media (pointer: coarse) {
+
+
+@container app (width < 16.5rem) {
+.slab .one-by-one > .apps-nav {
+display: grid;
+grid-template-columns: repeat(4, 2.75rem);
+justify-content: center;
+}
+.slab .apps .apps-nav [data-step] {
+grid-row: 1 / span 2;
+}
+.slab .apps .apps-nav [data-step='1'] {
+grid-column: 4;
+}
+}
+@container app (width < 11rem) {
+.slab .one-by-one > .apps-nav {
+grid-template-columns: repeat(3, 2.75rem);
+}
+.slab .apps .apps-nav [data-step],
+.slab .apps .apps-nav [data-step='1'] {
+grid-area: auto;
+}
+}
+}
+@media (max-width: 22rem) {
+html:not(.lit) .slab .text {
+padding-inline: 0.44rem;
+}
+}
+
+
+.foil span {
+min-width: 0;
+}
+.foil b {
+min-width: 0;
+flex-shrink: 1;
+}
+@media (min-width: 52rem) {
+.foil img {
+width: clamp(4rem, 8vw, 6rem);
+height: auto;
+}
+}
+@media (forced-colors: active) {
+.crown span {
+color: CanvasText;
+}
+}
+.app .rosette {
 display: none;
+}
+html:not(.lit) .app .rosette {
+display: block;
+float: right;
+width: min(25%, 5rem);
+height: auto;
+margin: 0.12rem 0 0.34rem 0.7rem;
+pointer-events: none;
 }

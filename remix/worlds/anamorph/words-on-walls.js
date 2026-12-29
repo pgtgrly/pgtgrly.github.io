@@ -93,7 +93,7 @@ this.on=[-1,-1];
 words(i,k){
 const{hall,copies,W,H,small,layout}=this.w,
 pad=i&1;
-if(i>copies.length-1||!k||(this.changing&&i===STUDIO)){
+if(this.w.panels||i>copies.length-1||!k||(this.changing&&i===STUDIO)){
 hall.paint(pad,null,null,0);
 return;
 }

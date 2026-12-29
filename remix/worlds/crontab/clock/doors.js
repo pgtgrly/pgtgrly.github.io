@@ -3,6 +3,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{TAU,rng}from'/remix/parts/kit/shape.js';
+import{printed}from'/remix/parts/kit/press.js';
 import{at,box,can,drawn,join,mesh}from'/remix/parts/kit/geo.js';
 import{lathe as turn,bezel}from'../parts/shapes.js';
 import{enamel,kiln,pillow,small}from'../parts/enamel.js';
@@ -12,6 +13,8 @@ import{draw}from'/remix/parts/marks.js';
 import{star}from'./dials.js';
 import{phone,tall}from'./page.js';
 import{gold}from'./stuffs.js';
+
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 
 const GOLD='#e2b45a';
 const LINES=['#8a5a17','#d2461c','#8f1d2c','#2f6b4a','#2f5f9e'];
@@ -98,8 +101,10 @@ c.strokeRect(-68,-68,136,136);
 small(c,letter,0,2,82,{width:15,color:GOLD});
 };
 const front=(i,w,h,big)=>{
-const W0=big?1024:phone?256:384;
-const map=drawn(W0,Math.round((W0*h)/w),(c,W,H)=>{
+const W0=big?(lowPower?640:1024):lowPower||phone?256:384;
+
+const coat=i===1?drawn:printed;
+const map=coat(W0,Math.round((W0*h)/w),(c,W,H)=>{
 const k=W/w;
 c.fillStyle='#1c4b4c';
 c.fillRect(0,0,W,H);

@@ -15,7 +15,7 @@ if(took>1.5)return;
 late=took>SLOW?late+took:Math.max(0,late-took*0.5);
 if(late<1.4||look.scale<=COARSEST)return;
 look.scale=Math.max(COARSEST,look.scale*0.8);
-if(look.scale<0.7)look.samples=2;
+if(look.scale<0.7&&look.samples>2)look.samples=2;
 late=-1;
 resize();
 }

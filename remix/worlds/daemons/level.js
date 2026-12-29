@@ -18,7 +18,6 @@ const site={M,doors,things,signs,secrets,...mason(M,doors)};
 pranav(site);
 garg(site);
 M.finish();
-M.light();
 for(const t of things)if(t[0]==='glass')t.push(...signs.job.S.u);
 return{
 map:M,

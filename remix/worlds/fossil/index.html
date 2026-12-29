@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "fossil", "first_ink": "#000", "title": "Fossil dig", "says": "A dig in late sun, down through coloured layers of earth. The name is a skeleton.", "early": "js", "theme_color": "#c99c66", "og_alt": "An excavation seen from above in low desert sun. Bones, backbones, a wide open jaw and two coiled shells lie in dark earth and spell PRANAV GARG, with white strings, a brush and a bucket around them.", "pair": 30, "apps": "rub", "type": ["long-bone-400.woff2", "long-bone-700.woff2", "long-bone-title.woff2"], "name_first": true}
+look: {"name": "fossil", "first_ink": "#000", "title": "Fossil dig", "says": "A dig in late sun, down through coloured layers of earth. The name is a skeleton.", "theme_color": "#c99c66", "og_alt": "An excavation seen from above in low desert sun. Bones, backbones, a wide open jaw and two coiled shells lie in dark earth and spell PRANAV GARG, with white strings, a brush and a bucket around them.", "pair": 30, "apps": "rub", "type": ["long-bone-400.woff2", "long-bone-700.woff2", "long-bone-title.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -12,6 +12,7 @@ look: {"name": "fossil", "first_ink": "#000", "title": "Fossil dig", "says": "A 
 <link rel="modulepreload" href="/remix/worlds/fossil/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -19,10 +20,10 @@ look: {"name": "fossil", "first_ink": "#000", "title": "Fossil dig", "says": "A 
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include remix/exits.html %}
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <header class="stop first">
   <h1>{{ t.name }}</h1>
-  <div class="spot" data-find="name"></div>
+  <div class="spot" data-find="name">{% include remix/worlds/fossil/ammonite.html %}</div>
   <div class="tag hello" style="--a:-1deg"><p class="big">{{ t.bio }}</p></div>
   <div class="desk js-only" data-over role="group" aria-label="Controls for the dig">
     <button type="button" data-do="clear">Clear it all</button><button type="button" data-do="bury">Bury it again</button><button type="button" data-sound aria-pressed="false">Sound on</button>

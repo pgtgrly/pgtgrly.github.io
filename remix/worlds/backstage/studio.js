@@ -166,15 +166,32 @@ this.tiles.forEach((_,i)=>hold(i,HANDS[i%HANDS.length]));
 
 const K=(this.mark=new T.Group());
 this.g.add(K);
-const tight=thin&&h*this.U<=768&&this.w<h,
+
+
+
+const short=this.ctx.short,
+right=B.x+B.w/2,
+
+
+tight=thin&&!short&&this.w<h,
 
 
 clearance=foot-this.deck-2.11*s,
 little=(this.little=tight&&clearance<1.04),
-mx=thin?this.w*(tight?0.269:0.2):B.x+0.05,
+mx=short?(right+w/2)/2:thin?this.w*(tight?0.269:0.2):B.x+0.05,
 free=h/2+this.cy-(this.deck+1.6),
-rr=(this.rr=thin?(little?0.739:tight?0.894:1.02):clamp(free*0.5,1.05,1.8)),
-my=little
+rr=(this.rr=short
+?clamp((w/2-right)*0.34,0.68,1.23)
+:thin
+?little
+?0.739
+:tight
+?0.894
+:1.02
+:clamp(free*0.5,1.05,1.8)),
+my=short
+?B.y+0.15
+:little
 ?foot+Math.min(1.11,(F.h-1.83)*0.64)
 :thin
 ?Math.max(this.deck+2.07*s+rr,(foot+this.deck+2.5)/2+(tight?-0.07:0.12))
@@ -241,7 +258,9 @@ const edge=F.x+F.w/2,
 gap=mx-rr-edge;
 this.pair=new Partners(
 this,
-thin
+short
+?{x:edge-2.52,y:foot+0.52,z:0.26,size:0.34}
+:thin
 ?little
 ?{x:w*0.047,y:foot-0.03,z:0.22,size:0.314}
 :{x:-w*0.24,y:my-rr*0.98,z:0.1,size:0.41}
@@ -269,9 +288,11 @@ pull:0.3*(0.5+0.5*wave(t,0.3)),
 f.look=[this.mx,this.my,0.4];
 },
 });
+
+
 this.still=this.one(1,{
 size:1,
-x:F.x+(hole[0]+hole[2])/2,
+x:thin&&!short?right-0.41:F.x+(hole[0]+hole[2])/2,
 y:0,
 z:1.62,
 yaw:0.1,

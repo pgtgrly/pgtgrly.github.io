@@ -70,7 +70,7 @@ g.setTransform(b.back.width/W,0,0,rows/h,0,0);
 sky(g,stars,W,h,u,t);
 aurora(g,veil,W,h,rows,u,t,d.phase,d.flare);
 meteor(g,stars,W,h,d);
-moonrise(g,stars,W,h,u);
+moonrise(g,stars,W,h,u,small);
 fjord(g,range,W,h,u);
 shorefront(g,lights,W,h,u);
 if(u<1){

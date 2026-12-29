@@ -24,6 +24,7 @@ stops:
 <link rel="modulepreload" href="/remix/worlds/varnish/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -36,7 +37,7 @@ stops:
   <canvas class="pile" aria-hidden="true"></canvas>
   <div class="lamps" role="group" aria-label="{{ s.lamp }}">{% for l in s.lamps %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ l }}</button>{% endfor %}</div>
   <p class="clean">{{ s.hint }}</p>
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 </div>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>

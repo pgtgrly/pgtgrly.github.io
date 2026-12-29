@@ -17,6 +17,7 @@ wash,
 bloom,
 shadow,
 }from'/remix/parts/paintbox.js';
+import{compact}from'./stock.js';
 import{pod,PAPER}from'./herbarium.js';
 
 
@@ -83,7 +84,7 @@ wash(c,-154,-159,167,179,'#ffe698','#b87631','#624415','#ffe6a9','#8e5d27'),
 c.restore();
 oval(c,0,0,190,190,'#153864',0,'#fff0be',3);
 },
-1.09,
+compact?0.77:1.09,
 );
 const bits=Array.from({length:18},(_,i)=>({
 x:r()*419-209,

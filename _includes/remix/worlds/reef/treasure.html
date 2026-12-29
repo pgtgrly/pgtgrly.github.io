@@ -1,0 +1,20 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment -%} A pearl in a scallop for the page without the moving reef. {%- endcomment -%}
+<svg class="treasure" viewBox="0 0 164 152" width="164" height="152" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="pearl-{{ game.slug | slugify }}" cx=".3" cy=".25" r=".79">
+      <stop stop-color="#fffdee"/>
+      <stop offset=".47" stop-color="#ffebba"/>
+      <stop offset=".77" stop-color="#ffbaab"/>
+      <stop offset=".9" stop-color="#ae71a8"/>
+      <stop offset="1" stop-color="#ffeaca"/>
+    </radialGradient>
+  </defs>
+  <path fill="#11878b" stroke="#95eadb" stroke-width="2" d="M82 134Q2 93 11 67Q0 52 17 44Q15 30 35 26Q41 10 56 17Q69 3 82 13Q95 3 108 17Q123 10 129 26Q149 30 147 44Q164 52 153 67Q162 93 82 134Z"/>
+  <path fill="none" stroke="#024258" stroke-width="6" d="M82 104L17 46M82 104L37 26M82 104L56 18M82 104V14M82 104L108 18M82 104L127 26M82 104L147 46"/>
+  <path fill="none" stroke="#79f5dc" stroke-width="3" d="M82 98L13 62M82 98L25 32M82 98L48 19M82 98L69 12M82 98L95 12M82 98L116 19M82 98L139 32M82 98L151 62"/>
+  <ellipse cx="82" cy="107" rx="69" ry="26" fill="#341d47" stroke="#e28e9c" stroke-width="5"/>
+  <circle cx="82" cy="72" r="48" fill="url(#pearl-{{ game.slug | slugify }})" stroke="#ffcfb7" stroke-width="1.5"/>
+  <path fill="#1c2a55" fill-rule="evenodd" d="{{ game.mark | default: 'M51 4L62 37L97 37L69 57L79 92L50 71L21 92L31 57L3 37L38 37Z' | escape }}" transform="translate(44 32) scale(.76)"/>
+  <path fill="#a33565" stroke="#ffbba5" stroke-width="4" d="M12 105Q28 110 41 120Q54 111 66 124Q82 113 98 124Q111 110 123 120Q136 110 152 105Q145 122 122 133Q110 146 96 140Q82 149 68 140Q54 146 42 133Q19 122 12 105Z"/>
+</svg>

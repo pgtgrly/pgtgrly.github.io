@@ -9,11 +9,11 @@ look: {"name": "bricks", "first_ink": "#000", "title": "Toy bricks", "says": "On
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>if (window.WebGL2RenderingContext) { document.documentElement.classList.add('js'); setTimeout(function () { document.documentElement.classList.add('late'); }, 1400); }</script>
 <link rel="modulepreload" href="/remix/worlds/bricks/bricks.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -22,7 +22,7 @@ look: {"name": "bricks", "first_ink": "#000", "title": "Toy bricks", "says": "On
 <a class="skip" href="#job">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="stage" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <div class="bench live"><button type="button" class="moves" data-tip>Tip it over</button><button type="button" data-sort aria-pressed="false">Sort it</button><button type="button" data-round>Turn it</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <header class="act" id="top"><div class="leaf slab"><h1><img src="/remix/worlds/bricks/name.svg" alt="" width="1320" height="736"><span class="vh">{{ t.name }}</span></h1><p class="big">{{ t.bio }}</p><p class="live how aside">Scroll to rebuild the bricks.</p></div></header>
 <main>

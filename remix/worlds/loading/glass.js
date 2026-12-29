@@ -2,6 +2,7 @@
 
 import{prepared}from'/remix/parts/linking.js';
 import{near}from'./tube.js';
+import{lowPower}from'./state.js';
 
 
 export const mul=(a,b)=>{
@@ -691,7 +692,7 @@ T.hi.push(this.target([this.tex(x,y,gl.RGBA16F)],x,y));
 bake(pl){
 const gl=this.gl,
 B=pl.box,
-k=22,
+k=lowPower?16:22,
 w=Math.min(4096,Math.round((B[2]-B[0])*k)),
 h=Math.round(((B[3]-B[1])*w)/(B[2]-B[0]));
 this.free(this.tube);

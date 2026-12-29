@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{whenIdle,whileVisible}from'/remix/parts/visible.js';
+import{lowPower}from'/remix/parts/surface.js';
 import{open}from'./folio/gl.js';
 import{Press}from'./folio/press.js';
 import{Sheet}from'./folio/sheet.js';
@@ -37,6 +38,7 @@ await new Promise(()=>{});
 const info=gl.getExtension('WEBGL_debug_renderer_info');
 const soft=/swiftshader|llvmpipe|software/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'');
 
+const modest=soft||lowPower;
 root.classList.add('lit','developing');
 root.classList.toggle('bare',query.has('bare'));
 root.classList.toggle('still',still);
@@ -74,7 +76,7 @@ const GAPS={rub:0.13,burin:0.17,leaf:0.3};
 const heard=(what,gain=1)=>sound.play(what,{gain,gap:GAPS[what]});
 
 function fit(){
-book.measure({still,soft});
+book.measure({still,soft:modest});
 book.lamp=[book.W*0.32,book.H*0.3];
 newt.measure();
 book.place(scrollY);
@@ -138,18 +140,32 @@ if(cut||lens.moved)lens.cut();
 if(!cut&&!changed)return false;
 if(book.y+book.H>book.last)marble.float();
 book.draw();
-if(scrollY>=book.long||book.first?.prints[0].pictures)root.classList.remove('developing');
+if((scrollY>0&&scrollY>=book.long)||book.first?.prints[0].pictures)
+root.classList.remove('developing');
 changed=false;
 return true;
 }
 
 
 let before=0;
+let fence=null;
+function release(){
+if(fence)gl.deleteSync(fence);
+fence=null;
+}
 function loop(when){
+
+
+
+if(fence){
+if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
+release();
+}
+if(soft&&!changed&&when-before<30&&Math.round(scrollY*book.D)/book.D===book.y)return;
 const dt=Math.min(soft?0.2:0.05,Math.max(0.001,(when-before)/1000));
 before=when;
 tick(dt);
-draw();
+if(draw()&&modest)fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
 }
 function wake(){
 changed=true;
@@ -199,7 +215,7 @@ sheets.forEach((s)=>s.finish());
 wake();
 }else
 whileVisible(loop,{
-interval:soft?34:0,
+pause:release,
 resume(time){
 before=time;
 },

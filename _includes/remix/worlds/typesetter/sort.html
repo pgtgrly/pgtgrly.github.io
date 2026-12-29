@@ -1,0 +1,23 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment -%} A loose sort beside the copy before the press warms up. {%- endcomment -%}
+<svg class="sort" viewBox="0 0 152 148" width="152" height="148" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="nick-{{ game.slug | slugify }}" x1=".11" x2=".77" y2="1">
+      <stop stop-color="#fff6bd"/>
+      <stop offset=".38" stop-color="#ba7244"/>
+      <stop offset=".61" stop-color="#e59e52"/>
+      <stop offset="1" stop-color="#ffe499"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(7 76 74)" stroke="#321f11" stroke-linejoin="round">
+    <path fill="#0a1918" stroke="#7d5035" stroke-width="2" d="M18 22L139 14L137 111L121 133H17Z"/>
+    <path fill="#8f513a" d="M19 24L34 9H138L124 24Z"/>
+    <path fill="#cea56c" d="M37 12H49V17H34ZM56 12H113L108 17H51Z"/>
+    <path fill="#b98b58" d="M124 26L136 14V58L130 66L136 68V105L124 124Z"/>
+    <rect x="15" y="22" width="111" height="111" rx="6" stroke="#a45d3c" stroke-width="3" fill="url(#nick-{{ game.slug | slugify }})"/>
+    <rect x="22" y="29" width="97" height="97" rx="3" stroke="#ffefad" stroke-width="2" fill="#163f37"/>
+    <path fill="url(#nick-{{ game.slug | slugify }})" stroke="#583014" stroke-width="2" fill-rule="evenodd" d="{{ game.mark | default: 'M44 6H56L61 21L74 14L86 26L79 39L94 44V56L79 61L86 74L74 86L61 79L56 94H44L39 79L26 86L14 74L21 61L6 56V44L21 39L14 26L26 14L39 21ZM50 34A16 16 0 1 0 50 66A16 16 0 1 0 50 34Z' | escape }}" transform="translate(28 35) scale(.85)"/>
+    <path fill="none" stroke="#bba076" stroke-width="3" d="M27 47V35H40M101 120H114V108"/>
+    <path fill="#3c2216" d="M55 128H86L79 132H62Z"/>
+  </g>
+</svg>

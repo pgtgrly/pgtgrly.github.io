@@ -10,8 +10,8 @@ Uint8Array.from(EDGES.flatMap(([a,b],e)=>(((m>>a)&1)!==((m>>b)&1)?[e]:[]))),
 const A=Uint8Array.from(EDGES,(e)=>e[0]);
 const B=Uint8Array.from(EDGES,(e)=>e[1]);
 
-let pos=new Float32Array(3*40000);
-let idx=new Uint32Array(6*80000);
+let pos=new Float32Array(3*18000);
+let idx=new Uint32Array(6*20000);
 let at=new Int32Array(0);
 const more=(list,need)=>{
 if(list.length>=need)return list;
@@ -29,12 +29,29 @@ if(at.length<g.length)at=new Int32Array(g.length);
 const high=Math.min(ny-1,top);
 let n=0;
 let q=0;
+const quad=(a,b,c,d,flip)=>{
+if(a<0||b<0||c<0||d<0)return;
+if(q+6>idx.length)idx=more(idx,q+6);
+idx[q++]=a;
+idx[q++]=flip?c:b;
+idx[q++]=flip?b:c;
+idx[q++]=a;
+idx[q++]=flip?d:c;
+idx[q++]=flip?c:d;
+};
+
+
+function signs(c){
+return(
+(g[c]<0?2:0)|(g[c+sy]<0?8:0)|(g[c+sz]<0?32:0)|(g[c+sz+sy]<0?128:0)
+);
+}
 for(let k=0;k<nz-1;k++)
 for(let j=0;j<high;j++){
 let c=j*sy+k*sz;
+let m=signs(c);
 for(let i=0;i<nx-1;i++,c++){
-let m=0;
-for(let o=0;o<8;o++)if(g[c+off[o]]<0)m|=1<<o;
+m=((m>>1)&85)|signs(c+1);
 if(m===0||m===255){
 at[c]=-1;
 continue;
@@ -55,27 +72,15 @@ pos[n*3]=i+x/cuts.length;
 pos[n*3+1]=j+y/cuts.length;
 pos[n*3+2]=k+z/cuts.length;
 at[c]=n++;
+
+
+if(i&&j&&k){
+const flip=!(m&1);
+const different=flip?m:~m;
+if(different&2)quad(at[c-sy-sz],at[c-sz],at[c],at[c-sy],flip);
+if(different&4)quad(at[c-1-sz],at[c-1],at[c],at[c-sz],flip);
+if(different&16)quad(at[c-1-sy],at[c-sy],at[c],at[c-1],flip);
 }
-at[c]=-1;
-}
-const quad=(a,b,c,d,flip)=>{
-if(a<0||b<0||c<0||d<0)return;
-if(q+6>idx.length)idx=more(idx,q+6);
-idx[q++]=a;
-idx[q++]=flip?c:b;
-idx[q++]=flip?b:c;
-idx[q++]=a;
-idx[q++]=flip?d:c;
-idx[q++]=flip?c:d;
-};
-for(let k=1;k<nz-1;k++)
-for(let j=1;j<high;j++){
-let c=1+j*sy+k*sz;
-for(let i=1;i<nx-1;i++,c++){
-const s=g[c]<0;
-if(s!==g[c+1]<0)quad(at[c-sy-sz],at[c-sz],at[c],at[c-sy],!s);
-if(s!==g[c+sy]<0)quad(at[c-1-sz],at[c-1],at[c],at[c-sz],!s);
-if(s!==g[c+sz]<0)quad(at[c-1-sy],at[c-sy],at[c],at[c-1],!s);
 }
 }
 const P=new Float32Array(n*3);
@@ -105,5 +110,6 @@ P[i]=min[0]+x*cell;
 P[i+1]=min[1]+y*cell;
 P[i+2]=min[2]+z*cell;
 }
-return{pos:P,nor:N,idx:idx.slice(0,q)};
+const indices=n<=65535?new Uint16Array(idx.subarray(0,q)):idx.slice(0,q);
+return{pos:P,nor:N,idx:indices};
 }

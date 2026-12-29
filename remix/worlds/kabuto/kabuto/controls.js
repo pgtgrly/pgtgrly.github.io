@@ -6,7 +6,21 @@ import{V}from'/remix/parts/kit/geo.js';
 const BEND=760;
 const PULL=30;
 
-export function controls({$$,cam,attend,tug,play,wake,blow,stop,points,silk,shop,still}){
+export function controls({
+signal,
+$$,
+cam,
+attend,
+tug,
+play,
+wake,
+blow,
+stop,
+points,
+silk,
+shop,
+still,
+}){
 const ray=new T.Raycaster(),
 mouse=new T.Vector2(),
 c=V();
@@ -44,13 +58,32 @@ y=o.y+d.y*k-s.group.position.y;
 return y<0?{x,y}:null;
 }
 
-addEventListener('click',(e)=>{
+addEventListener(
+'click',
+(e)=>{
 if(!free(e))return;
 const s=onSilk(e);
 if(s)pull(s);
 else under(e)?.hit();
 if(still)wake();
-});
+},
+{signal},
+);
+let rethread;
+function release(){
+if(!rethread)return;
+clearTimeout(rethread);
+rethread=0;
+tug(0,0,0);
+}
+document.addEventListener(
+'visibilitychange',
+()=>{
+if(document.hidden)release();
+},
+{signal},
+);
+signal.addEventListener('abort',release,{once:true});
 
 function pull(
 s={
@@ -60,7 +93,9 @@ y:silk()?-silk().group.position.y+(Math.random()-0.5)*380:-260,
 ){
 tug(s.x,s.y,PULL*0.9);
 play('loose');
-setTimeout(()=>{
+clearTimeout(rethread);
+rethread=setTimeout(()=>{
+rethread=0;
 tug(s.x,s.y,0);
 play('draw');
 wake();
@@ -69,10 +104,14 @@ wake();
 
 const DO={pull:()=>pull(),blow,light:()=>shop()?.light()};
 for(const b of $$('[data-do]'))
-b.addEventListener('click',()=>{
+b.addEventListener(
+'click',
+()=>{
 DO[b.dataset.do]?.();
 wake();
-});
+},
+{signal},
+);
 
 for(const[n,list]of[
 [2,'.talks li'],
@@ -84,7 +123,7 @@ if(stop()===n)attend(on?i:-1);
 if(on&&n===2)play('breath');
 if(still)wake();
 };
-li.addEventListener('focusin',look(true));
-li.addEventListener('focusout',look(false));
+li.addEventListener('focusin',look(true),{signal});
+li.addEventListener('focusout',look(false),{signal});
 });
 }

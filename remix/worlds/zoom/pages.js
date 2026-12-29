@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{state}from'./state.js';
+import{lowPower}from'/remix/parts/surface.js';
 import*as G from'./worlds.js';
 import{write,ink}from'/remix/parts/kit/strokes.js';
 import words,{tiles as letterTiles}from'/remix/parts/speller.js';
@@ -116,7 +117,10 @@ const roomy=band?1:Math.max(1,(tall?0.462:1.5)/asp);
 const H=(tall?[1,1.72,1.5,1.74,1.5,1.75,1.62]:[1,1,1,1.3,1,1.45,1]).map((h)=>h*roomy);
 const rest=H.map((h)=>({x:0,y:0,z:h/TAN}));
 plan=[];
-for(const s of stops)s.style.transform='none';
+for(const s of stops){
+s.style.transform='none';
+s.style.top='';
+}
 const spot=(e,i)=>{
 const r=e.getBoundingClientRect(),
 k=(H[i]*2)/vh;
@@ -186,9 +190,14 @@ box1=words1?spot(words1,1):[9,9,0.1,0.1],
 fit=tall&&words1?Math.max(0.6,Math.min(1,(1.57-box1[1]-box1[3]-0.1)/1.41)):1,
 level=(y)=>1.57+(y-1.57)*fit,
 br=tall?0.5*fit:0.53,
-b=tall?[-0.14,level(0.91)]:[-asp*roomy*0.48,0.11],
+
+
+leftPocket=Math.max(0,Math.min(1,(0.78-fit)/0.18)),
+b=tall?[-0.14-0.35*leftPocket,level(0.91)]:[-asp*roomy*0.48,0.11],
 s1=r0/br,
 few=Math.min(1,5/Math.max(1,letterTiles.length));
+const shortSide=!tall&&!band&&vh<=550&&vw<=950;
+const interval=0.195*few;
 plan[1]={
 u:{
 uBomb:[...b,br,0.1],
@@ -196,8 +205,16 @@ uIn:[stop[0]-s1*b[0],stop[1]-s1*b[1],s1,0],
 uArea:tall?[0,0,1.75,2.5]:[0,0,3.0,1.95],
 uBox:box1,
 uStar:[b[0]+br*1.46,b[1]+br*1.24,0.3],
-uBot:tall?[0.31,level(0.52),0.07*fit,0.2*fit]:[b[0]-0.61,-0.8,0.08,0.26],
-uDog:tall?[0.58,level(0.5),0.07*fit,0.19*fit]:[b[0]+0.76,-0.8,0.08,0.25],
+uBot:tall
+?[0.31,level(0.52),0.07*fit,0.2*fit]
+:shortSide
+?[b[0]-0.6,-0.49,0.08,0.25]
+:[b[0]-0.61,-0.8,0.08,0.26],
+uDog:tall
+?[0.58,level(0.5),0.07*fit,0.19*fit]
+:shortSide
+?[b[0]+0.55,-0.49,0.08,0.25]
+:[b[0]+0.76,-0.8,0.08,0.25],
 uWb:tName.box,
 },
 full:(c)=>c.hx<plan[1].u.uArea[2]-0.7&&c.hy<plan[1].u.uArea[3]-0.75,
@@ -206,6 +223,13 @@ ap:0.06,
 f:0.12,
 tiles:tall
 ?{x:-0.55,y:level(0.31),d:0.255*few,s:0.11*few*fit}
+:shortSide
+?{
+x:b[0]-0.5*(letterTiles.length-1)*interval,
+y:-0.626,
+d:interval,
+s:0.082*few,
+}
 :{x:b[0]-0.36,y:-0.7,d:0.235*few,s:0.102*few},
 };
 
@@ -352,7 +376,9 @@ build();
 export const build=()=>{
 
 
-const budget=Math.sqrt((tall?2300000:3750000)/Math.max(1,vw*vh)),
+const budget=Math.sqrt(
+(lowPower&&pinned0==null?970000:tall?2300000:3750000)/Math.max(1,vw*vh),
+),
 scale=Math.min(devicePixelRatio||1,tall?2:1.6,budget)*state.scale,
 w=Math.max(16,Math.round(vw*scale)),
 h=Math.max(16,Math.round((w*vh)/vw));

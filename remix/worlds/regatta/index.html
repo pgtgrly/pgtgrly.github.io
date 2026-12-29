@@ -34,6 +34,7 @@ look: {"name": "regatta", "first_ink": "#112d47", "title": "Regatta", "says": "R
 <link rel="modulepreload" href="/remix/worlds/regatta/point.js">
 <link rel="modulepreload" href="/remix/worlds/regatta/finish.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body id="top" class="front">
 <a class="skip" href="#course">Skip to the course</a>
@@ -41,9 +42,7 @@ look: {"name": "regatta", "first_ink": "#112d47", "title": "Regatta", "says": "R
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="line stop" data-stop="name">
   <nav class="dock" aria-label="Site">
-    <a href="/remix/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
+    {% include remix/site-links.html %}
   </nav>
   <h1 data-view>{{ t.name }}</h1>
   <div class="start">
@@ -59,7 +58,7 @@ look: {"name": "regatta", "first_ink": "#112d47", "title": "Regatta", "says": "R
       <p>{{ t.job }} {{ t.talking }}</p>
       <p class="aside live"><button type="button" data-tap>Tap the tower to ring the bell.</button></p>
       <ol class="course">
-        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b><span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b><span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>{% endfor %}
       </ol>
     </div>
   </section>

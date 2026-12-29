@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{whileVisible}from'/remix/parts/visible.js';
+import{lowPower,sceneRatio}from'/remix/parts/surface.js';
+import{afterTurn,holdApp}from'/remix/parts/reader.js';
 import{Actor}from'./actor.js';
 import{Hero}from'./hero.js';
 import{Studio}from'./studio.js';
@@ -54,31 +56,55 @@ const KIND=[Hero,Studio,Talks,Writing,End],
 els=[...document.querySelectorAll('.stage')];
 show.stages=els.slice(0,KIND.length).map((el,i)=>new KIND[i](el,show));
 
-const sharp=(area)=>
-Math.min(
-Math.sqrt(2260000/Math.max(1,area)),
-devicePixelRatio||1,
-still?1.5:innerWidth<760?2.5:2,
-)*(show.thin||1);
+
 let W=0,
-H=0;
-const seen=(s)=>{
-const r=s.el.getBoundingClientRect();
-return r.bottom>-H*0.25&&r.top<H*1.25;
-};
-function fit(force){
+H=0,
+current=-1,
+reading,
+dirty=true,
+queued=false;
+
+const sharp=(r)=>
+sceneRatio(
+r.width,
+r.height,
+Math.min(devicePixelRatio||1,still?1.5:innerWidth<760?2.5:2),
+show.thin||1,
+2260000,
+4096,
+);
+
+function fit(){
 if(!innerWidth||!innerHeight)return;
-const nw=innerWidth!==W;
+dirty=false;
+const turn=W&&W!==innerWidth&&reading;
 W=innerWidth;
 H=innerHeight;
-for(const s of show.stages){
-if(!seen(s)){
+if(turn&&pin==null){
+const r=turn.el.getBoundingClientRect();
+const center=scrollY+r.top+r.height*turn.fraction;
+const top=afterTurn(center-H/2,turn.el);
+scrollTo({top:Math.max(0,top),behavior:'instant'});
+}
+
+let best=0;
+const boxes=els.map((el)=>el.getBoundingClientRect());
+const edge=H*(lowPower?0.12:0.25);
+for(const[i,s]of show.stages.entries()){
+const r=boxes[i];
+if(r.bottom<=-edge||r.top>=H+edge){
 if(s.w)s.drop();
 continue;
 }
-const r=s.el.getBoundingClientRect();
-const d=sharp(r.width*r.height);
-if(force||nw||!s.w||Math.abs(r.height-s.h)>1||s.D!==d){
+const visible=Math.min(r.bottom,H)-Math.max(r.top,0);
+if(visible>best){
+best=visible;
+current=i;
+reading={el:s.el,fraction:clamp((H/2-r.top)/r.height)};
+}
+const canvas=s.cv.getBoundingClientRect();
+const d=sharp(canvas);
+if(Math.abs(canvas.width-s.w)<=0.5&&Math.abs(canvas.height-s.h)<=0.5&&s.D===d)continue;
 s.size(d);
 if(still){
 fresh();
@@ -87,20 +113,15 @@ s.draw();
 }
 }
 }
-}
-
-function pick(){
-let b=-1,
-best=0;
-show.stages.forEach((s,i)=>{
-const r=s.el.getBoundingClientRect(),
-v=Math.min(r.bottom,H)-Math.max(r.top,0);
-if(v>best){
-best=v;
-b=i;
-}
+function requestFit(){
+dirty=true;
+if(still&&!queued){
+queued=true;
+requestAnimationFrame(()=>{
+queued=false;
+if(dirty)fit();
 });
-return b;
+}
 }
 
 const fresh=()=>{
@@ -169,11 +190,12 @@ function frame(now){
 const raw=Math.max(0,now-last)/1000;
 last=now;
 
-fit();
-cue(pick());
+if(dirty)fit();
+cue(current);
 if(raw>0.055&&raw<1.5){
 if(++slow>40&&(show.thin||1)>0.55){
 show.thin=(show.thin||1)*0.8;
+dirty=true;
 slow=0;
 }
 }else slow=Math.max(0,slow-0.5);
@@ -191,7 +213,8 @@ paint();
 const where=(e)=>{
 const s=show.stages.find((s)=>s.w&&s.el===e.target.closest?.('.stage'))||show.stages[show.at];
 if(!s)return null;
-const r=s.el.getBoundingClientRect();
+const r=s.cv.getBoundingClientRect();
+if(e.clientX<r.left||e.clientX>r.right)return null;
 return{s,x:e.clientX-r.x,y:e.clientY-r.y};
 };
 
@@ -271,9 +294,12 @@ return run(warm);
 };
 const start=()=>{
 if(!innerWidth||!innerHeight)return false;
+const keep=pin==null&&holdApp();
 root.classList.add('live');
 if(still)root.classList.add('still');
-fit(true);
+const y=keep?keep():undefined;
+if(y!=null)scrollTo({top:y,behavior:'instant'});
+fit();
 if(!show.stages.some((s)=>s.w))return false;
 const studio=show.stages.find((s)=>s instanceof Studio);
 const fuse=studio?.el.querySelector('[data-do="fuse"]');
@@ -301,15 +327,21 @@ if(still)studio.still();
 else if(reset)studio.enter(0);
 studio.draw();
 });
+if(pin==null){
+addEventListener('scroll',requestFit,{passive:true});
+addEventListener('resize',requestFit);
+if('ResizeObserver'in window){
+const observer=new ResizeObserver(()=>requestFit());
+els.forEach((e)=>observer.observe(e));
+}
+}
 if(still){
 if(pin!==null)goto(pin);
-addEventListener('scroll',()=>fit(),{passive:true});
-addEventListener('resize',()=>fit(true));
 }else if(pin!=null){
 goto(pin);
 run(+(q.get('warm')||20));
 }else{
-cue(pick());
+cue(current);
 paint(true);
 last=performance.now();
 whileVisible(frame,{

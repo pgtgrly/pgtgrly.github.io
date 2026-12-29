@@ -23,10 +23,12 @@ if(!c)return;
 const steps=plan.settle??20;
 const held=query.has('u');
 const root=document.documentElement;
+const low=root.hasAttribute('data-low-power');
 const restore=bookmark('[data-stop]');
 const s={
 c,
 held,
+low,
 t:0,
 u:0,
 i:0,
@@ -48,6 +50,7 @@ return Math.max(0,1-Math.abs(k-s.u));
 },
 act(fn){
 fn?.(s);
+if(low)last=0;
 if(held)settle(steps);
 else if(s.calm){
 pending=steps;
@@ -68,7 +71,7 @@ let idle,
 delay,
 prepared=-1;
 const anticipate=
-plan.prepare&&!held&&!navigator.connection?.saveData&&!(navigator.deviceMemory<=2);
+plan.prepare&&!held&&!low&&!navigator.connection?.saveData&&!(navigator.deviceMemory<=2);
 function cancel(){
 clearTimeout(delay);
 if(idle!==undefined){
@@ -100,15 +103,19 @@ s.frames=stops.map((el,i)=>{
 const view=el.querySelector('[data-view]')||el;
 const r=view.getBoundingClientRect();
 const top=clamp(tops[i],bottom);
+
+
+const offset=r.top+scrollY-top;
+const inset=i&&plan.topInset?clamp(plan.topInset-offset,r.height/4):0;
 const end=clamp((tops[i+1]??bottom+innerHeight)-innerHeight,bottom);
 return{
 top,
 end:Math.max(top,end),
 name:el.dataset.stop,
 x:r.left+r.width/2,
-y:r.top+scrollY-top+r.height/2,
+y:offset+(r.height+inset)/2,
 w:r.width,
-h:r.height,
+h:r.height-inset,
 };
 });
 }
@@ -187,8 +194,9 @@ else if(!held&&previous&&W!==s.W)turn(previous);
 if(!held)position(where());
 const sharp=Math.min(
 plan.density??DENSITY,
+low?1.35:Infinity,
 devicePixelRatio||1,
-Math.sqrt((plan.pixels??MAX_PIXELS)/(W*H)),
+Math.sqrt(Math.min(plan.pixels??MAX_PIXELS,low?(plan.gl?560000:840000):Infinity)/(W*H)),
 );
 if(W!==s.W||H!==s.H||s.sharp!==sharp){
 Object.assign(s,{W,H,sharp});
@@ -226,6 +234,12 @@ position(where());
 
 
 if(s.calm&&plan.fixed&&pending==null&&before===s.u)return;
+
+
+if(low&&!s.calm&&last&&now-last<30&&pending==null&&before===s.u){
+animation=requestAnimationFrame(animate);
+return;
+}
 if(pending!=null){
 const count=pending;
 pending=null;

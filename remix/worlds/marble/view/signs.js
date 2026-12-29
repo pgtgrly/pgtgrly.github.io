@@ -118,6 +118,14 @@ tilt:0,
 group:new T.Group(),
 })),
 keys=document.querySelector('.keys');
+
+w.signal.addEventListener(
+'abort',
+()=>{
+for(const{el}of list)el.style.transform='';
+},
+{once:true},
+);
 for(const s of list){
 if(s.kind==='none')continue;
 w.boxes.push(s.box);

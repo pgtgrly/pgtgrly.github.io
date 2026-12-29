@@ -11,6 +11,7 @@ look: {"name": "doodles", "first_ink": "#000", "title": "Doodles", "says": "One 
 <link rel="modulepreload" href="/remix/worlds/doodles/main.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -24,7 +25,7 @@ look: {"name": "doodles", "first_ink": "#000", "title": "Doodles", "says": "One 
     <h1 data-blank>{{ t.name }}</h1>
     <div class="copy" data-calm>
       <p class="lede">{{ t.bio }}</p>
-      <nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+      <nav aria-label="Site">{% include remix/site-links.html %}</nav>
       <p class="moves how aside">Tap any doodle to go and see it. Scroll for the rest.</p>
     </div>
   </header>

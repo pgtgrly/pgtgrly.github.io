@@ -5,7 +5,7 @@ import{bang,showApp,tip}from'./falling.js';
 import{sortOut}from'./sorting.js';
 import{talking}from'./tiles.js';
 
-import{topOf,where}from'./view.js';
+import{reveal,topOf,where}from'./view.js';
 import{turnRound}from'./hand.js';
 import{sound}from'./sounds.js';
 import{apps}from'/remix/parts/apps.js';
@@ -46,7 +46,9 @@ addEventListener('focusin',(e)=>{
 const l=e.target.closest?.('.leaf');
 if(!l||pin!=null)return;
 const i=leaves.indexOf(l);
-if(i>=0&&Math.abs(where()-i)>0.02)goTo(i);
+if(i<0)return;
+if(l.rise&&e.target.matches(':focus-visible'))reveal(i,e.target);
+else if(Math.abs(where()-i)>0.02)goTo(i);
 });
 for(const a of $$('a[href^="#"]'))
 a.addEventListener('click',(e)=>{

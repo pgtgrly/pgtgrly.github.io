@@ -1,20 +1,44 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark,afterTurn,onRestart}from'/remix/parts/reader.js';
 import{whenIdle,whileVisible}from'/remix/parts/visible.js';
 import{sheets,fonts,wipe}from'./leaves.js';
 import{state}from'./state.js';
 import{look,lamps,wob,w,scene,cam,tight}from'./lamp.js';
 import{fit}from'./view.js';
-import{band,canvas,q,root,still}from'./page.js';
+import{band,canvas,q,root,still,spare,live,signal}from'./page.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import{ease,tick}from'./turning.js';
 import{hands,run}from'./hands.js';
 import{reprint,snug}from'./print.js';
+import{unfold}from'./more.js';
 import{apps}from'/remix/parts/apps.js';
 import{sound}from'./noise.js';
 import{build,N,pops,step,where}from'./place.js';
 
-
+const spreads=[...document.querySelectorAll('.spread')];
+const restore=band?null:onRestart(()=>state.current);
+const move=(i)=>{
+if(!band)scrollTo({top:afterTurn(step(i),spreads[i]),behavior:'instant'});
+};
+const flat=()=>{
+if(signal.aborted)return;
+live.abort();
+state.ready=false;
+cancelAnimationFrame(state.queued);
+clearTimeout(state.warm);
+apps.words=null;
+sound.set(false,{save:false});
+root.classList.remove('js','lit','flat');
+for(const el of sheets){
+el.style.removeProperty('transform');
+el.removeAttribute('data-painted');
+}
+unfold();
+const spread=spreads[state.current];
+(spread?.querySelector('.apps')??spread)?.scrollIntoView({behavior:'instant',block:'center'});
+};
+canvas.addEventListener('webglcontextlost',flat,{once:true});
 
 
 for(const el of sheets){
@@ -30,6 +54,7 @@ s.append(n);
 }
 
 const change=()=>{
+if(!state.ready)return;
 reprint();
 if(still||state.pin!=null){
 wipe.value=1;
@@ -39,7 +64,7 @@ later(still?2:9);
 
 
 apps.words=(old)=>old.removeAttribute('data-going');
-apps.onFrame(change);
+signal.addEventListener('abort',apps.onFrame(change),{once:true});
 w.sound=(what,o)=>sound.play(what,o);
 state.last=0;
 state.slow=0;
@@ -51,13 +76,14 @@ state.slow=raw>1/38?state.slow+raw:Math.max(0,state.slow-raw*0.5);
 if(state.slow>1.4&&look.scale>0.5){
 state.slow=-1;
 look.scale=Math.max(0.5,look.scale*0.82);
-if(look.scale<0.75)look.samples=2;
+if(look.scale<0.75)look.samples=Math.min(look.samples,2);
 fit();
 }else if(state.slow>3&&lamps.filter((l)=>l.castShadow).length>1){
 state.slow=0;
 const l=lamps.findLast((l)=>l.castShadow);
 l.castShadow=false;
 l.visible=false;
+l.shadow.dispose();
 const on=lamps.filter((l)=>l.visible);
 on.forEach((l)=>(l.userData.k=7.0/on.length));
 }
@@ -80,13 +106,23 @@ tick(dt);
 };
 state.queued=0;
 export const later=(n=2)=>{
+if(signal.aborted||document.hidden)return;
 cancelAnimationFrame(state.queued);
-state.queued=requestAnimationFrame(()=>run(n));
+state.queued=requestAnimationFrame(()=>{
+if(!signal.aborted)run(n);
+});
 };
 const begin=()=>{
+if(signal.aborted)return;
+const place=band?null:bookmark('.spread');
+root.classList.add('js');
 fit();
 snug(change);
-build(0);
+place?.(move);
+restore?.(move);
+state.ready=true;
+build(Math.round(where()));
+
 state.version++;
 if(state.pin!=null){
 state.open=1;
@@ -116,7 +152,7 @@ return;
 state.open=still||scrollY>innerHeight*0.5||band?1:0;
 state.pos=where();
 if(still){
-run(band?6:24);
+run(band?6:spare?9:24);
 root.classList.add('lit');
 window.world={run};
 if(!band)
@@ -129,16 +165,17 @@ const i=Math.round(where()),
 first=!pops[i]?.seen;
 build(i).seen=true;
 pops[i].finish?.();
-run(first?24:1);
+run(first?(spare?9:24):1);
 });
 },
-{passive:true},
+{passive:true,signal},
 );
 }else{
 tick(0.016);
 root.classList.add('lit');
 state.last=performance.now();
 whileVisible(frame,{
+signal,
 target:band?canvas:null,
 resume(time){
 state.last=time;
@@ -147,29 +184,46 @@ state.last=time;
 window.world={run};
 }
 const rest=(i)=>{
-if(i>=N)return;
+if(i>=N||signal.aborted)return;
 whenIdle(
 ()=>{
+if(signal.aborted)return;
 build(i);
-if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))look.warm(scene,cam);
-rest(i+1);
+if(!spare&&look.r.getContext().getExtension('KHR_parallel_shader_compile'))look.warm(scene,cam);
+if(!spare)rest(i+1);
 },
 {fallback:30},
 );
 };
-if(!band)setTimeout(()=>rest(1),still?50:1900);
+if(!band)state.warm=setTimeout(()=>rest(spare?state.current+1:1),still?440:1900);
 };
-addEventListener('resize',()=>{
+addEventListener(
+'resize',
+()=>{
+if(!state.ready)return;
 if(!band&&innerWidth<innerHeight*0.95!==tight)return startOver();
 fit();
 if(state.W)snug(change);
 state.version++;
+if(!band)move(Math.max(0,state.current));
 if(still||state.pin!=null)later();
 else if(state.W)tick(0.001);
-});
-document.addEventListener('visibilitychange',()=>{
-state.last=performance.now();
-});
-Promise.race([Promise.all([fonts]),new Promise((r)=>setTimeout(r,state.pin!=null?4000:700))]).then(
-begin,
+},
+{signal},
 );
+document.addEventListener(
+'visibilitychange',
+()=>{
+state.last=performance.now();
+if(document.hidden)cancelAnimationFrame(state.queued);
+else if(state.ready&&still)later();
+},
+{signal},
+);
+try{
+await fonts;
+begin();
+}catch(error){
+flat();
+throw error;
+}

@@ -5,6 +5,16 @@ import{V}from'/remix/parts/kit/geo.js';
 import{KINDS,STUDIO}from'./page.js';
 import{gap}from'./driving.js';
 
+
+
+
+function upright(sheet,corners){
+const[a,b,c,d]=corners;
+const left=Math.round((a[0]+b[0]+c[0]+d[0])*0.25-sheet.width/2);
+const top=Math.round((a[1]+b[1]+c[1]+d[1])*0.25-sheet.height/2);
+if(left!==sheet.left)sheet.el.style.left=(sheet.left=left)+'px';
+if(top!==sheet.top)sheet.el.style.top=(sheet.top=top)+'px';
+}
 const RAD=Math.PI/180;
 const FAR=0.16;
 
@@ -79,22 +89,47 @@ const on=o===now&&read;
 if(o.on!==on)o.el.classList.toggle('on',(o.on=on));
 }
 if(!read)return;
+const name=w.i===0;
+
+
+const extend=!name&&(w.short||(w.tall&&(w.vh<709||w.vw<335)));
+const alpha=Math.round((1-w.dust)*100)/100;
 for(const s of now.sheets){
 const rect=rectOf(s);
 const[W,H]=rest(rect);
 if(s.W!==W||s.H!==H){
-s.small=fit(s.el,W,H);
-Object.assign(s,{W,H});
+if(s.el.style.transform||s.el.style.left)
+Object.assign(s.el.style,{left:'',top:'',transform:''});
+now.unfold=undefined;
+const plaque=name&&w.upright&&(H<37||W<240);
+s.el.classList.toggle('plaque',plaque);
+if(plaque){
+Object.assign(s.el.style,{
+width:Math.min(w.vw-30,Math.max(316,W))+'px',
+height:'auto',
+});
+s.small=false;
+}else s.small=extend||fit(s.el,W,H);
+Object.assign(s,{
+W,
+H,
+left:null,
+top:null,
+width:plaque?s.el.offsetWidth:W,
+height:plaque?s.el.offsetHeight:H,
+});
 }
-s.el.style.transform=bent(cornersOf(rect),W,H);
-s.el.style.opacity=(1-w.dust).toFixed(2);
+if(s.alpha!==alpha)s.el.style.opacity=s.alpha=alpha;
 }
 
-if(now.el.dataset.kind!=='name')
-now.el.classList.toggle(
-'unfold',
-now.sheets.some((s)=>s.small),
-);
+const unfold=!name&&now.sheets.some((s)=>s.small);
+if(now.unfold!==unfold)now.el.classList.toggle('unfold',(now.unfold=unfold));
+if(unfold)return;
+for(const s of now.sheets){
+const corners=cornersOf(rectOf(s));
+if(w.upright)upright(s,corners);
+else s.el.style.transform=bent(corners,s.W,s.H);
+}
 },
 get studio(){
 return all[STUDIO].el;

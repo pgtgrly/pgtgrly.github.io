@@ -14,6 +14,7 @@ look: {"name": "globes", "first_ink": "#fff", "title": "Snow globes", "says": "A
 <link rel="modulepreload" href="/remix/worlds/globes/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -23,8 +24,9 @@ look: {"name": "globes", "first_ink": "#fff", "title": "Snow globes", "says": "A
 {% include remix/exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="stop s-name" data-stop="name">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+  <nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
   <h1>{{ t.name }}</h1>
+  {% include remix/worlds/globes/bench.html %}
   <div class="text"><p class="lede">{{ t.bio }}</p>
   <div class="own live"><p class="aside">There’s a world of this site in every globe. Tap one to take it down. Tap again for snow.</p><button type="button" data-do="other">Take one down</button></div></div>
 </header>
@@ -32,7 +34,7 @@ look: {"name": "globes", "first_ink": "#fff", "title": "Snow globes", "says": "A
   <section class="stop s-studio" data-stop="studio" data-side="left" aria-labelledby="h-s"><div class="text"><h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p>
     <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a>{% if game %}<button type="button" class="live" data-do="bang">Light the fuse</button>{% endif %}</p>
-    {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
+    {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><span class="snowglass" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path fill-rule="evenodd" d="{{ game.mark | default: 'M50 8 61 36 92 38 68 58 76 90 50 72 24 90 32 58 8 38 39 36Z' | escape }}"/></svg></span><h3>{{ game.name }}</h3><p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p><p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
   <section class="stop s-job" data-stop="job" data-side="left" aria-labelledby="h-j"><div class="text"><h2 id="h-j">Day job</h2><p class="lede">{{ t.job }}</p>
     <div class="own live"><p class="aside">The rest are down here. {{ cast.dog }} knows where everything is.</p><button type="button" data-do="find">Send {{ cast.dog }}</button></div></div></section>
   <section class="stop s-talks" data-stop="talks" data-side="left" aria-labelledby="h-t"><div class="text"><h2 id="h-t">Talks</h2><p>{{ t.talking }}</p>
@@ -44,7 +46,7 @@ look: {"name": "globes", "first_ink": "#fff", "title": "Snow globes", "says": "A
 <footer class="stop s-end" data-stop="end" data-side="left"><div class="text"><h2>Find me</h2>
   <ul class="ends">{% for l in ends %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}</ul>
   <div class="own live"><p class="aside look">The last globe has a workshop in it, with a lamp and a bench and a last globe.</p><button type="button" data-do="in">Go in</button></div></div></footer>
-<div class="held" role="dialog" aria-labelledby="held-name" hidden><h2 id="held-name"></h2><p class="says"></p><p class="been"></p><p class="own"><a class="in" href="/remix/">Go there</a> <button type="button" data-do="other">Another one</button> <button type="button" data-do="back">Put it back</button></p></div>
+<div class="held" role="dialog" aria-labelledby="held-name" hidden><div class="caption"><h2 id="held-name"></h2><p class="says"></p><p class="been"></p><p class="own"><a class="in" href="/remix/">Go there</a> <button type="button" data-do="other">Another one</button> <button type="button" data-do="back">Put it back</button></p></div></div>
 <p class="vh" id="say" role="status"></p>
 <script type="module" src="/remix/worlds/globes/start-kit.js"></script>
 </body>

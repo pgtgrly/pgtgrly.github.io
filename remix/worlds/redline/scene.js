@@ -1,6 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{Page}from'./page.js';
+import{Page,bounds}from'./page.js';
+import{bookmark,holdApp}from'/remix/parts/reader.js';
+import{lowPower,painted,paced,sceneRatio}from'/remix/parts/surface.js';
+import{whileVisible}from'/remix/parts/visible.js';
 import{Flight}from'./flight.js';
 import{Tube,LINES}from'./tube.js';
 import{Mirror}from'./mirror.js';
@@ -19,7 +22,6 @@ const NARROW=0.8;
 const SHARP=3;
 const SLOW_LEAN=[0.5,0.35];
 const LONGEST=0.05;
-const CALM=0.4;
 const RUNS_DOWN=5;
 const STOPS=24;
 const CRAWL=0.12;
@@ -31,15 +33,17 @@ const canvas=document.querySelector('.world');
 const query=new URLSearchParams(location.search);
 const pinned=query.has('u');
 let calm=matchMedia('(prefers-reduced-motion: reduce)').matches||query.has('still');
+await painted();
+const visor=new Visor(canvas);
+const sound=new Sound(plan);
+if(visor.gl)await prepared(visor.gl);
+const restore=bookmark('.stop',bounds,holdApp());
 const page=new Page();
 const facts={
 ...words,
 ...page.facts(),
 apps:list.map((app)=>({shape:loops(app,3),motion:app.motion,...spelling(app)})),
 };
-const visor=new Visor(canvas);
-const sound=new Sound(plan);
-if(visor.gl)await prepared(visor.gl);
 
 let slim=false;
 let flight=null;
@@ -50,7 +54,6 @@ const ride=new Ride(page.u);
 let u=page.u;
 let time=0;
 let since=0;
-let freshPrint=false;
 let shown=apps.at;
 facts.titles.apps=apps.app?.name;
 let lean=[0,0];
@@ -58,14 +61,18 @@ let lean=[0,0];
 
 
 function size(){
-const sharp=Math.min(
-SHARP,
-devicePixelRatio,
-Math.sqrt(2.5e6/Math.max(1,canvas.clientWidth*canvas.clientHeight)),
-);
-const[w,h]=[canvas.clientWidth,canvas.clientHeight].map((v)=>Math.round(v*sharp));
+const width=canvas.clientWidth||innerWidth;
+const height=canvas.clientHeight||innerHeight;
+const dpr=Math.min(SHARP,devicePixelRatio||1);
+const cap=sceneRatio(width,height,dpr,1,2.5e6,4096);
+
+
+const rows=Math.max(1,Math.floor((cap*height)/LINES));
+const sharp=lowPower?Math.min(cap,(rows*LINES*1.2)/height):cap;
+const w=Math.max(1,Math.round(width*sharp));
+const h=Math.max(1,Math.round(height*sharp));
 const halves=1;
-const narrow=innerWidth/halves/innerHeight<NARROW+0.01;
+const narrow=width/height<NARROW+0.01;
 if(!flight||narrow!==slim){
 flight=new Flight(page.names,facts,narrow);
 flight.get('apps')?.stand(shown);
@@ -74,11 +81,18 @@ if(calm)flight.settle();
 
 
 const gallery=flight.get('apps');
-if(gallery)gallery.drop=narrow?Math.max(0,Math.min(0.13,(830-innerHeight)*0.00046)):0;
+if(gallery)gallery.drop=narrow?Math.max(0,Math.min(0.13,(830-height)*0.00046)):0;
+flight.get('name').raise=!narrow&&height<=492?0.073:0;
 slim=narrow;
-m={...measure(w,h,halves),sharp,left:0,top:0};
-m.left=Math.floor((w-m.columns*halves*m.wide)/2);
-m.top=Math.floor((h-LINES*m.tall)/2);
+m=measure(w,h,halves);
+
+
+
+const left=Math.floor((w-m.columns*halves*m.wide)/2);
+const top=Math.floor((h-LINES*m.tall)/2);
+m.x=visor.gl?(x)=>((x*w)/width-left)/m.wide:(x)=>(x*m.columns)/width;
+m.y=visor.gl?(y)=>((y*h)/height-top)/m.tall:(y)=>(y*LINES)/height;
+maskY=null;
 if(tubes.length!==halves||tubes[0].w!==m.columns){
 tubes=Array.from({length:halves},()=>new Tube(m.columns));
 mirrors=tubes.map(()=>new Mirror(m.columns));
@@ -87,16 +101,20 @@ visor.resize([w,h],m,halves);
 }
 
 
-const boxes=()=>
-[...document.querySelectorAll('.words > *')]
-.map((e)=>e.getBoundingClientRect())
-.filter((b)=>b.bottom>-80&&b.top<innerHeight+80)
-.map((b)=>[
-(b.left*m.sharp-m.left)/m.wide,
-(b.top*m.sharp-m.top)/m.tall,
-(b.right*m.sharp-m.left)/m.wide,
-(b.bottom*m.sharp-m.top)/m.tall,
-]);
+const captions=[...document.querySelectorAll('.words > *')];
+let maskY=null,
+mask;
+function boxes(){
+if(maskY===scrollY)return mask;
+maskY=scrollY;
+mask=[];
+for(const el of captions){
+const b=el.getBoundingClientRect();
+if(b.bottom<=-80||b.top>=innerHeight+80||!b.width||!b.height)continue;
+mask.push([m.x(b.left),m.y(b.top),m.x(b.right),m.y(b.bottom)]);
+}
+return mask;
+}
 
 
 
@@ -141,10 +159,9 @@ const seen=mirrors[0].see(tube.lamps);
 
 visor.show(
 cover(seen,m.columns,query.has('bare')?[]:boxes(),m.ratio),
-freshPrint?Infinity:dt,
+calm?Infinity:dt,
 ride.glow,
 );
-freshPrint=false;
 }
 
 
@@ -158,29 +175,39 @@ for(const one of mirrors)one.set(1,0);
 
 
 let last=0;
-let running=false;
-function tick(now){
-if(document.hidden)return void(running=false);
+let stop,queued;
+function animate(now){
 const real=Math.max(0.001,(now-last)/1000);
 last=now;
-if(calm){
-u=Math.min(page.names.length-1,Math.round(page.u));
-draw(real*(0.09/CALM));
-quiet+=real;
-if(quiet>CALM*5)return void(running=false);
-}else{
 advance(Math.min(LONGEST,real));
 draw(real);
 }
-requestAnimationFrame(tick);
-}
-let quiet=0;
+const tick=visor.gl?paced(visor.gl,animate):animate;
 function wakeUp(){
-quiet=0;
-if(running||pinned)return;
-running=true;
-last=performance.now();
-requestAnimationFrame(tick);
+if(pinned)return;
+if(calm){
+stop?.();
+stop=null;
+if(queued||document.hidden)return;
+queued=requestAnimationFrame(()=>{
+queued=0;
+u=Math.min(page.names.length-1,Math.round(page.u));
+listen(HEARS);
+draw();
+});
+return;
+}
+if(queued)cancelAnimationFrame(queued);
+queued=0;
+if(!stop)
+stop=whileVisible(tick,{
+resume(time){
+last=time;
+},
+pause(){
+tick.cancel?.();
+},
+});
 }
 
 
@@ -190,8 +217,8 @@ for(const one of mirrors)one.wanted=speed;
 };
 new Hands({
 press:(x,y)=>{
-const at=[(x*m.sharp-m.left)/m.wide,(y*m.sharp-m.top)/m.tall];
-flight.places[Math.round(u)]?.press?.(at);
+const at=[m.x(x),m.y(y)];
+flight.places[Math.round(u)]?.press?.(at,calm);
 wakeUp();
 },
 });
@@ -211,6 +238,7 @@ addEventListener(
 'scroll',
 ()=>{
 idle=0;
+page.remember();
 turn(1);
 wakeUp();
 },
@@ -229,7 +257,7 @@ labelLight(app);
 facts.titles.apps=app.name;
 shown=list.indexOf(app);
 flight.get('apps')?.go(shown,d);
-freshPrint=calm;
+maskY=null;
 if(calm)rest();
 wakeUp();
 });
@@ -244,34 +272,54 @@ slot.long=!slot.long;
 }
 b.textContent=b.dataset.again;
 }else slot.pulse();
-freshPrint=calm;
+maskY=null;
 if(calm)rest();
 wakeUp();
 });
 page.titles.forEach((li,i)=>{
-li.addEventListener('focusin',()=>flight.get('writing').pick(i));
+li.addEventListener('focusin',()=>{
+const writing=flight.get('writing');
+writing.pick(i);
+if(calm)writing.settle();
+wakeUp();
+});
 });
 
-document.addEventListener('visibilitychange',wakeUp);
-let later=0;
-addEventListener('resize',()=>{
-clearTimeout(later);
-later=setTimeout(()=>{
-page.measure();
+document.addEventListener('visibilitychange',()=>{
+if(!document.hidden)wakeUp();
+else if(queued){
+cancelAnimationFrame(queued);
+queued=0;
+}
+});
+let resize;
+function fit(){
+if(resize)return;
+resize=requestAnimationFrame(()=>{
+resize=0;
+page.measure(!pinned&&page.width!==innerWidth);
 size();
 wakeUp();
-},120);
 });
-new ResizeObserver(()=>page.measure()).observe(document.body);
+}
+addEventListener('resize',fit);
+const changes=new ResizeObserver(fit);
+changes.observe(canvas);
+for(const view of page.views)changes.observe(view);
 
 root.classList.toggle('bare',query.has('bare'));
+root.classList.add('ready');
+page.measure();
+restore();
 if(pinned)page.go(Number(query.get('u'))||0);
+page.remember(true);
+u=calm?Math.round(page.u):page.u;
+ride.set(u);
 size();
 if(calm)rest();
 else since=2.2;
 draw();
-wakeUp();
-root.classList.add('ready');
+if(!calm)wakeUp();
 
 
 

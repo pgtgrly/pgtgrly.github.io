@@ -16,7 +16,7 @@ lost=document.body.classList.contains('lost'),
 still=matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]still/.test(location.search);
 async function begin(){
 const L=new Light(cv,{keep:/[?&]still/.test(location.search)}),
-dpr=Math.min(devicePixelRatio||1,1.5),
+dpr=Math.min(devicePixelRatio||1,document.documentElement.hasAttribute('data-low-power')?1:1.5),
 W={t:0,lamp:{x:0,y:1,D:7,out:0},hits:[0,0],quake:0,flash:0,hx:8,phone:true};
 await L.ready;
 let vw,

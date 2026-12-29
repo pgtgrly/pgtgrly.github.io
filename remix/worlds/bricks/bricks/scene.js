@@ -23,6 +23,7 @@ time,
 import{cam,look,scene,turnPlate}from'./room.js';
 import{N,P,box,current,kinds,sets,touch,unpack}from'./set.js';
 import{errands,pose,poseDog,rings,send,hops,carried}from'./flight.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{apps}from'/remix/parts/apps.js';
 import{bang,showApp,headRises,tip,tumble}from'./falling.js';
 import{sortAway,sortOut}from'./sorting.js';
@@ -179,13 +180,19 @@ canvas.clientHeight===now.H&&
 innerWidth/innerHeight<0.9===now.tall
 )
 return;
+const at=Math.round(now.u);
+const keep=measured&&pin==null&&Math.abs(now.u-at)<0.2;
+const appsInView=keep&&at===STUDIO&&readingApp(false);
 measured=true;
 if(innerWidth/innerHeight<0.9!==now.tall||!box){
 unpack();
 showApp(apps.at,true);
 rings();
 }
-if(fit())pages();
+if(fit()){
+pages();
+if(keep)scrollTo({top:topOf(at,appsInView),behavior:'instant'});
+}
 };
 
 
@@ -203,9 +210,19 @@ P[i*4+1]+=26+S.up[i]*0.9+((i*7919)%97)*0.24;
 send(2.3);
 }
 async function start(){
-measure();
-if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
 
+
+if(look.r.getContext().getExtension('KHR_parallel_shader_compile')){
+unpack();
+showApp(apps.at,true);
+rings();
+look.size(innerWidth,innerHeight,Math.min(devicePixelRatio,phone?2:1.75));
+await look.warm(scene,cam);
+}
+const restore=bookmark('.act');
+root.classList.add('js');
+measure();
+restore((i,section,control)=>scrollTo({top:topOf(i,!!control),behavior:'instant'}));
 now.u=where();
 whenMoved(redraw);
 hands();

@@ -46,7 +46,7 @@ export const views=()=>{
 const L=pl.L,
 mid=(k)=>L[k].x+L[k].w/2,
 a=state.w/state.h,
-band=(i)=>Math.max(0.13,state.room?.[i]??0.54),
+band=(i)=>(state.side?0.96:Math.max(0.13,state.room?.[i]??0.54)),
 
 whole=([top,low])=>({
 x:(pl.x0+pl.x1)/2,
@@ -55,12 +55,27 @@ tall:Math.max((pl.x1-pl.x0)/(tall?0.955:0.94)/a,(pl.y1-pl.y0)/(low-top)),
 ay:1-top-low,
 flat:1,
 }),
-first=tall?[0.07,Math.max(0.12,band(0)*1.185-0.07)]:two?FIRST.two:FIRST.one,
-last=tall?[0.1,Math.max(0.15,band(STOPS.length-1)*1.33-0.1)]:two?LAST.two:LAST.one,
+first=state.side
+?[state.stack?0.16:0.07,0.93]
+:tall
+?[0.07,Math.max(0.12,band(0)*1.185-0.07)]
+:two
+?FIRST.two
+:FIRST.one,
+last=state.side
+?[0.08,0.85]
+:tall
+?[0.1,Math.max(0.15,band(STOPS.length-1)*1.33-0.1)]
+:two
+?LAST.two
+:LAST.one,
 at=(i,x,y)=>{
-const space=band(i);
-const h=Math.max(10.7/space,(tall?8.6:15)/a);
-return{x,y:y+4,tall:h,ay:1-space-0.012,flat:0};
+
+
+const inset=Math.min(56/state.h,0.3*band(i));
+const space=band(i)-inset;
+const h=Math.max(10.7/space,(tall?8.6:state.side?11.5:15)/a);
+return{x,y:y+4,tall:h,ay:1-space-2*inset-0.012,flat:0};
 },
 inside=[
 at(1,tall?mid(1)-0.2:(L[0].x+L[1].x+L[1].w)/2+1.5,0),

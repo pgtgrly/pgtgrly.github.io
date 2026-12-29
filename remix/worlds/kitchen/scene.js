@@ -183,6 +183,7 @@ $$('.veg',p.el).map((e)=>{
 const b=e.getBoundingClientRect();
 return[b.left/K,b.right/K,(b.top-r.top+b.height/2)/K,b.height/K];
 }),
+matchMedia('(max-aspect-ratio: 95/100) and (max-width: 639.99px)').matches,
 );
 }
 {

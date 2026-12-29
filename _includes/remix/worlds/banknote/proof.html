@@ -1,0 +1,13 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign die = game.mark | default: 'M50 2L60 20 80 14 78 34 98 40 84 54 93 73 73 72 68 92 50 81 32 92 27 72 7 73 16 54 2 40 22 34 20 14 40 20Z' %}
+<svg class="impression" viewBox="-54 -54 108 108" aria-hidden="true" focusable="false">
+  <circle r="50" fill="#f6e9c9" stroke="#175349"/>
+  <g stroke-width=".62" stroke="#33756a" fill="none">
+    {%- for i in (0..11) -%}<ellipse rx="49" ry="23" transform="rotate({{ i | times: 15 }})"/>{%- endfor -%}
+    <circle r="45" stroke-width="3" stroke-dasharray=".84 2.3"/>
+    <circle r="36" stroke-width="1.4"/>
+    <circle r="33" fill="#f2e4c8" stroke="#b1431a"/>
+    <circle r="31" stroke="#b1431a"/>
+  </g>
+  <path d="{{ die | escape }}" fill="#962e15" fill-rule="evenodd" transform="translate(-23 -23)scale(.46)"/>
+</svg>

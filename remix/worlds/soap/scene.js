@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import{compileScene}from'/remix/parts/linking.js';
 import{it}from'./soap/state.js';
 import{
@@ -252,10 +253,30 @@ document.addEventListener('visibilitychange',()=>{
 if(!document.hidden)wake();
 else say.hush();
 });
+
+
+function read(i,control){
+let top=toY(i);
+if(control&&it.flowing){
+const r=control.getBoundingClientRect();
+const link=control.closest('.apps').querySelector('.app[data-on] a')?.getBoundingClientRect();
+const safe=it.desk.top-6;
+const a=link?Math.min(r.top,link.top):r.top;
+const z=link?Math.max(r.bottom,link.bottom):r.bottom;
+top=scrollY+(z-a<=safe-6?z-safe:r.bottom-safe);
+}
+scrollTo({top,behavior:'instant'});
+}
 addEventListener('resize',()=>{
 if(!it.live)return;
 if(innerWidth===it.W&&Math.abs(innerHeight-it.H)<90&&it.W<720)return;
+const v=it.shown;
+const control=document.querySelector('html[data-other-app] .apps-nav [data-step="1"]');
 layout();
+if(!pinned&&Math.abs(v-Math.round(v))<0.2){
+const i=Math.min(LAST-1,Math.round(v));
+read(i,i===2?control:null);
+}
 if(still||pinned)for(let i=0;i<4;i++)tick(0.03);
 draw();
 });
@@ -333,15 +354,12 @@ if(material?.isShaderMaterial)passes.add(new T.Mesh(plane,material));
 await Promise.all([back,front,passes].map((s)=>compileScene(r,s,cam)));
 passes.clear();
 plane.dispose();
-const reading=
-!pinned&&scrollY>0
-?parts.findIndex((p)=>p.el.getBoundingClientRect().bottom>innerHeight*0.33)
-:0;
+const restore=bookmark();
 root.classList.add('lit','developing');
 root.classList.toggle('posed',still||pinned);
 root.classList.toggle('still',still);
 layout();
-if(reading>0)scrollTo({top:toY(reading),behavior:'instant'});
+restore((i,_,control)=>read(i,control));
 it.live=true;
 it.shown=pinned?+q.get('u'):still?Math.round(toU(scrollY)):toU(scrollY);
 opening();

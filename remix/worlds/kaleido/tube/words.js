@@ -94,7 +94,15 @@ const[a,b,c,d]=[0,1,2,3].map((k)=>Math[k<2?'min':'max'](...lines.map((l)=>l[k]))
 w.calm=[(a+c)/2,(b+d)/2,(c-a)/2,(d-b)/2];
 
 const blocks=$('[data-solid]',el).map((e)=>here(e.getBoundingClientRect()));
-if(blocks.length)w.boxes.push([a-9,blocks[0][1]-6,c+9,blocks.at(-1)[3]+6]);
+
+
+if(blocks.length)
+w.boxes.push([
+a-9,
+Math.min(...blocks.map((b)=>b[1]))-6,
+c+9,
+Math.max(...blocks.map((b)=>b[3]))+6,
+]);
 else w.boxes.push([a-9,b-2,c+9,d+9]);
 }
 w.homes={};

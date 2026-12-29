@@ -21,38 +21,20 @@ const{card}=this.w;
 if(this.near)for(const t of Object.values(this.near))card.drop(t);
 this.near=null;
 }
-
-warm(){
-const{w,draw}=this,
-{card}=w;
-if(
-(card.soft&&w.pos<w.way.pos[0]-w.p.H*1.4)||
-!Object.values(this.make).every((p)=>card.done(p))
-)
-return void setTimeout(()=>this.warm(),400);
-const s=card.target(4,4,card.texture(4,4));
-for(const p of Object.values(this.make)){
-card.onto(s);
-card.use(p);
-card.set({uR:[4,4],uDpr:1,uFoc:4,uMid:[2,2],uRows:w.roll.rows,uPitch:8,uFocus:1});
-card.textures({
-...draw.base,
-tH:w.roll.table,
-tK:w.keys.texture,
-tAb:w.tiles.texture,
-tC:draw.noise,
-});
-card.draw();
-}
-card.drop(s);
-}
 #begin(){
 const{card}=this.w,
 {width,height}=card.gl.canvas,
 k=this.draw.lazy?0.7:1,
 [a,b]=[Math.round(width*k),Math.round(height*k)];
 this.near={
-hole:card.layers(width,height),
+
+hole:card.target(
+width,
+height,
+card.texture(width,height),
+card.texture(width,height,card.lean),
+card.texture(width,height,card.lean),
+),
 view:card.target(a,b,card.texture(a,b)),
 lens:card.target(a,b,card.texture(a,b)),
 };

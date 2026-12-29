@@ -13,7 +13,9 @@ tall:{0:[-1.85,-7.8,0.0375,-0.02],1:[-4.5,13.3,0.026,0.015]},
 export function tapes(first,wide){
 const all=[...document.querySelectorAll('[data-tape]')].map((el)=>{
 const stop=Number(el.dataset.tape);
-return{el,stop,place:PLACES[wide?'wide':'tall'][stop]};
+const place=
+!first&&wide&&stop===0?[-4.71,-7.8,0.033,-0.02]:PLACES[wide?'wide':'tall'][stop];
+return{el,stop,place};
 });
 
 const flat=(view,x,z,w,h,turn=0)=>{

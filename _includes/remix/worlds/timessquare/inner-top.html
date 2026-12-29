@@ -1,3 +1,10 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 <script>document.documentElement.classList.add('js')</script>
-<canvas class="world" data-world="band"{% if include.url == '/blog/' %} data-word="BLOG"{% elsif include.layout != 'post' %} data-word="404"{% endif %} aria-hidden="true"></canvas>
+{%- capture letters -%}
+  {%- if include.url == '/blog/' -%}BLOG
+  {%- elsif include.layout == 'post' -%}%%5%%
+  {%- else -%}404
+  {%- endif -%}
+{%- endcapture -%}
+<div class="avenue" aria-hidden="true"><span>{{ letters }}</span></div>
+<canvas class="world" data-world="band" data-poster data-word="{{ letters }}" aria-hidden="true"></canvas>

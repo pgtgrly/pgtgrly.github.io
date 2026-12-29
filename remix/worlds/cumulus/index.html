@@ -14,8 +14,11 @@ look: {"name": "cumulus", "first_ink": "#fff", "title": "Above the clouds", "say
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/world.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/gl.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/pool.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/cloud/billow.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/cloud/puffs.js">
@@ -41,6 +44,7 @@ look: {"name": "cumulus", "first_ink": "#fff", "title": "Above the clouds", "say
 <link rel="modulepreload" href="/remix/worlds/cumulus/crowd.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/shapes.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/page.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/paint.js">
 <link rel="modulepreload" href="/remix/worlds/cumulus/easel.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
@@ -50,6 +54,7 @@ look: {"name": "cumulus", "first_ink": "#fff", "title": "Above the clouds", "say
 <link rel="modulepreload" href="/remix/worlds/cumulus/tune.js">
 <link rel="modulepreload" href="/remix/parts/sound/score.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -57,9 +62,7 @@ look: {"name": "cumulus", "first_ink": "#fff", "title": "Above the clouds", "say
 <canvas class="world" data-world="page" aria-hidden="true"></canvas>
 {% include remix/exits.html %}
 <nav class="top" aria-label="Site">
-  <a href="/remix/blog/">{{ t.say.blog }}</a>
-  <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-  <a href="{{ t.studio.url }}" aria-label="{{ t.studio.name | escape }}">Studio</a>
+  {% include remix/site-links.html %}
 </nav>
 <header class="stop" data-stop="name"><div class="view">
   <h1>{{ t.name }}</h1>

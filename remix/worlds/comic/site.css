@@ -134,6 +134,9 @@ z-index: 1;
 padding: 0 clamp(14px, 2.4vw, 38px);
 margin-bottom: clamp(16px, 2vw, 26px);
 }
+.inked {
+overflow-anchor: none;
+}
 .panel {
 position: relative;
 cursor: pointer;
@@ -184,17 +187,6 @@ padding: 0.35rem 0;
 display: inline-flex;
 align-items: center;
 min-height: 44px;
-}
-.studio-link span + span {
-display: none;
-}
-@media (max-width: 26rem) {
-.studio-link span:first-child {
-display: none;
-}
-.studio-link span + span {
-display: inline;
-}
 }
 .top a:hover,
 .sound:hover {
@@ -671,8 +663,8 @@ url(/remix/parts/studio-mark.svg) 7% 50% / auto 72% no-repeat,
 #17141a !important;
 }
 html:not(.js) .win:not([data-l=''])::after,
-:root.flat[data-showing-speller] .win:not([data-l=''])::after,
-:root.flat:not([data-showing-speller]) .win svg {
+:root.js:not(.inked)[data-showing-speller] .win:not([data-l=''])::after,
+:root.js:not(.inked):not([data-showing-speller]) .win svg {
 content: attr(data-l);
 position: absolute;
 left: 50%;
@@ -687,23 +679,27 @@ border: 3px solid var(--ink);
 border-radius: 0.22em;
 box-shadow: 4px 4px 0 var(--ink);
 }
-.flat .win svg {
+.win svg {
 display: none;
 fill: #123a86;
 fill-rule: evenodd;
 padding: 0.12em;
 }
-:root.flat:not([data-showing-speller]) .win svg {
+:root.js:not(.inked):not([data-showing-speller]) .win svg {
 display: block;
 }
-:root.flat:not([data-showing-speller]) .win:nth-child(even) svg {
+:root.js:not(.inked):not([data-showing-speller]) .win:nth-child(even) svg {
 transform: translateX(-50%) rotate(4deg);
 fill: #b31e32;
 background: #fffaf0;
 }
 html:not(.js) .win.late::after,
-:root.flat[data-showing-speller] .win.late::after {
+:root.js:not(.inked)[data-showing-speller] .win.late::after {
 background: #fffaf0;
+}
+
+html:not(.inked) :is(button.moves, .act.moves) {
+visibility: hidden;
 }
 html:not(.inked) .splash h1 {
 position: absolute;

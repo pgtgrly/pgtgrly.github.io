@@ -8,7 +8,7 @@ import{mesh}from'/remix/parts/kit/geo.js';
 import{clamp,mix,smooth,TAU}from'/remix/parts/kit/shape.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{DISCS}from'./discs/index.js';
-import{$,calm,canvas,phone,pin,root,still}from'./page.js';
+import{$,calm,canvas,phone,pin,root,spare,still}from'./page.js';
 import{Change}from'./change.js';
 
 import{Disc}from'./disc.js';
@@ -16,7 +16,7 @@ import{Edge}from'./edge.js';
 import{Eye}from'./eye.js';
 
 import{Pace,software}from'./pace.js';
-import{plaster}from'./plaster.js';
+import{fired,plaster}from'./plaster.js';
 import{Room}from'./room.js';
 import{sculptor}from'./sculptor.js';
 import{Stops}from'./stops.js';
@@ -34,26 +34,28 @@ ao:[0.5,1.25,60],
 fog:[0,0,0,0],
 };
 const LAG=0.075,
-BENCHES=(navigator.hardwareConcurrency||2)>3?[1,2]:[1];
+BENCHES=!spare&&(navigator.hardwareConcurrency||2)>3?[1,2]:[1];
 
 export class Scene{
 constructor(){
-const stops=(this.stops=new Stops()),
+this.life=new AbortController();
+const stops=(this.stops=new Stops(this.life.signal)),
 look=(this.look=new Look(canvas,{still}));
 this.soft=software(look.r);
-if(this.soft&&!still&&pin==null)look.scale=0.42;
-look.samples=this.soft&&!still?0:phone?2:4;
+if(this.soft&&pin==null)look.scale=still?0.74:0.42;
+if(spare)look.pixels=Math.min(look.pixels??Infinity,720000);
+look.samples=spare||(this.soft&&pin==null)?0:phone?2:4;
 look.lens={...look.lens,...LENS,blur:phone?0.5:0.8};
 this.scene=new T.Scene();
 this.tab=new T.Group();
 this.scene.add(this.tab);
 this.room=new Room(this.scene,look,phone);
-this.eye=new Eye(look);
+this.eye=new Eye(look,still);
 this.pace=new Pace(look,()=>(this.fit(),this.tick(0)));
 const defs=stops.names.map((n)=>DISCS[n]).filter(Boolean);
 this.discs=defs.map((def,i)=>new Disc(def,i,defs.length));
 this.sector=TAU/defs.length;
-this.tab.add(mesh(table(defs),plaster,{cast:false}),mesh(post(),plaster));
+this.tab.add(mesh(fired(table(defs)),plaster,{cast:false}),mesh(fired(post()),plaster));
 for(const d of this.discs)this.tab.add(d.group);
 this.views=new Views(stops.names);
 this.edge=new Edge(stops.panels,this.views,this.sector);
@@ -70,15 +72,22 @@ disc(name){
 return this.discs[this.stops.names.indexOf(name)];
 }
 #controls(){
-canvas.addEventListener('click',()=>{
+const click=(el,fn)=>el?.addEventListener('click',fn,{signal:this.life.signal});
+click(canvas,()=>{
 if(!this.front?.ready)return;
 for(const d of this.all?this.discs:[this.front])this.jump(d);
 });
+this.stops.jump=(i)=>{
+if(!this.views.w||this.lost)return;
+this.u=i;
+this.fresh=true;
+this.views.go(i,this.sway);
+this.edge.draw(i);
+};
 const apps=this.disc('apps');
 if(apps)this.change=new Change(apps,this.edge,{fresh:()=>this.redraw(),sound:this.sound});
-for(const b of document.querySelectorAll('[data-moment]'))
-b.addEventListener('click',()=>this.#holdAt(apps,b));
-$('[data-off]')?.addEventListener('click',()=>this.throwOff(apps));
+for(const b of document.querySelectorAll('[data-moment]'))click(b,()=>this.#holdAt(apps,b));
+click($('[data-off]'),()=>this.throwOff(apps));
 const coins=(toss)=>{
 if(!apps||!this.change)return;
 if(toss&&this.live){
@@ -94,9 +103,9 @@ apps.pose(null);
 this.#print();
 }
 };
-$('[data-toss]')?.addEventListener('click',()=>coins(true));
-$('[data-turn]')?.addEventListener('click',()=>coins(false));
-$('[data-jump]')?.addEventListener('click',()=>this.jump(this.disc('studio')));
+click($('[data-toss]'),()=>coins(true));
+click($('[data-turn]'),()=>coins(false));
+click($('[data-jump]'),()=>this.jump(this.disc('studio')));
 }
 
 #holdAt(disc,button){
@@ -132,12 +141,12 @@ return this.u>this.stops.last-0.5;
 }
 
 
-tick(dt,seen=true){
-this.#scrolled(dt);
+tick(dt,seen=true,elapsed=dt){
+this.#scrolled(elapsed);
 
-if(this.live)this.#turned(dt);
+if(this.live)this.#turned(dt,elapsed);
 else this.#risen();
-this.eye.keep=this.live?this.#smear(dt):1;
+this.eye.keep=this.live?this.#smear(elapsed):1;
 if(this.eye.keep<1)this.fresh=true;
 
 if(!seen||!this.fresh||!this.views.w)return false;
@@ -148,7 +157,10 @@ return true;
 #scrolled(dt){
 const to=this.stops.where(),
 before=this.u;
-this.u=still||this.stops.pinned!=null?to:before+(to-before)*(1-Math.exp(-dt*9));
+
+
+const snap=still||this.stops.pinned!=null||dt>0.145||Math.abs(to-before)>1.1;
+this.u=snap?to:before+(to-before)*(1-Math.exp(-dt*12));
 if(Math.abs(to-this.u)<2e-4)this.u=to;
 this.#facing(this.discs[Math.round(this.u)%this.discs.length]);
 const by=this.u-before;
@@ -164,8 +176,8 @@ this.sound.mood(stop);
 }
 this.front=disc;
 }
-#turned(dt){
-if(this.change?.tick(dt))this.fresh=true;
+#turned(dt,elapsed){
+if(this.change?.tick(Math.min(0.5,elapsed)))this.fresh=true;
 for(const d of this.discs){
 d.group.visible=this.#near(d);
 if(d===this.change?.disc)this.change.sign.group.visible=this.#beside(d);
@@ -198,11 +210,12 @@ return Math.abs(((d.i-this.u+n*1.5)%n)-n/2);
 }
 
 #near(d){
-return!phone||this.#beside(d)||this.u<0.9;
+return!(spare||phone)||this.#beside(d)||this.u<0.9;
 }
 
 #risen(){
-for(const d of this.discs)
+for(const d of this.discs){
+d.group.visible=this.#near(d);
 if(d.ready&&d.grow<1){
 d.grow=1;
 d.v=0;
@@ -210,6 +223,7 @@ d.turn(1,{want:0,strobe:true,held:false});
 d.show(0);
 d.ang=0;
 this.fresh=true;
+}
 }
 }
 
@@ -246,13 +260,18 @@ this.eye.draw(this.scene,this.views.cam);
 }
 redraw(){
 this.fresh=true;
-if(!this.live)this.tick(0.016);
+if(!this.live&&this.stops.on)this.tick(0.016);
 }
-fit(){
-const[w,h,top]=[canvas.clientWidth,canvas.clientHeight,canvas.offsetTop];
+fit(restore){
+if(!this.stops.on)return;
+const w=canvas.clientWidth,
+h=canvas.clientHeight,
+top=canvas.offsetTop;
 if(!w||!h)return;
+const turn=this.views.w&&w!==this.views.w;
 this.look.size(w,h,Math.min(devicePixelRatio,phone?2:1.75));
 this.eye.size();
+this.edge.flatten();
 this.stops.measure();
 this.views.fit(
 w,
@@ -260,14 +279,39 @@ h,
 this.stops.panels.map((p)=>(p.offsetTop-top)/h),
 );
 this.edge.lay(top);
+if(restore)restore();
+else if(turn)this.stops.turned(Math.round(this.u));
+this.u=this.stops.where();
+this.#facing(this.discs[Math.round(this.u)%this.discs.length]);
 this.redraw();
 }
-
-
-async open(){
+lose(){
+if(this.lost)return;
+this.lost=true;
+this.life.abort();
+cancelAnimationFrame(this.queued);
+for(const d of this.discs)d.stopped=true;
+this.change?.close();
+this.edge.close();
+const at=this.stops.on&&this.stops.acts[Math.round(this.u)];
+this.stops.close();
+this.sound.set(false,{save:false});
+this.look.r.dispose();
+return at;
+}
+mount(){
+this.edge.mount();
+this.fit(this.stops.mount());
+let resize=0;
+const fit=()=>{
+if(!resize&&!this.lost)
+resize=requestAnimationFrame(()=>{
+resize=0;
 this.fit();
-addEventListener('resize',()=>this.fit());
-document.fonts?.ready.then(()=>this.fit());
+});
+};
+addEventListener('resize',fit,{signal:this.life.signal});
+if(document.fonts?.status==='loading')document.fonts.ready.then(fit);
 if(still){
 let queued=0;
 addEventListener(
@@ -279,37 +323,58 @@ queued=0;
 this.redraw();
 });
 },
-{passive:true},
+{passive:true,signal:this.life.signal},
 );
 }
-this.u=this.stops.where();
-if(pin!=null)return this.#make([...this.discs]);
+}
+
+async open(){
+this.u=this.stops.opening();
+if(pin!=null){
+this.mount();
+return this.#make([...this.discs]);
+}
+
+this.look.size(canvas.clientWidth,canvas.clientHeight,Math.min(devicePixelRatio,phone?2:1.75));
+
 const first=this.discs[Math.round(this.u)%this.discs.length],
 rest=this.discs.filter((d)=>d!==first);
 
 
 await Promise.all([this.#make([first]),this.change?.disc.early()]);
+if(this.lost)return;
+this.mount();
 this.#greet();
 await Promise.all(BENCHES.map(()=>this.#make(rest)));
 }
 
 async#make(list){
 const{sculpt,close}=sculptor();
-while(list.length){
+try{
+while(list.length&&!this.lost){
 const next=list.reduce((a,b)=>(this.#off(b)<this.#off(a)?b:a));
 list.splice(list.indexOf(next),1);
-await next.build(sculpt,phone?1.35:1);
+await next.build(sculpt,spare?1.57:phone?1.35:1);
+if(this.lost)return;
 const renderer=this.look.r;
-if(renderer.getContext().getExtension('KHR_parallel_shader_compile'))
-await this.look.warm(this.scene,this.views.cam);
+
+
+if(!this.warmed&&renderer.getContext().getExtension('KHR_parallel_shader_compile')){
+this.warmed=true;
+await this.look.warm(this.scene,this.views.cam,this.eye.show?[this.eye.show]:[]);
+if(this.lost)return;
+}
 this.redraw();
 }
+}finally{
 close();
+}
 }
 
 #greet(){
 root.classList.add('lit');
 if(this.live){
+if(this.front.ready)this.front.grow=1;
 this.front.v=1;
 this.#run();
 }
@@ -320,9 +385,10 @@ let last=performance.now();
 const frame=(now)=>{
 const took=Math.max(0,now-last)/1000;
 last=now;
-this.pace.saw(took,this.tick(Math.min(took,0.05)));
+this.pace.saw(took,this.tick(Math.min(took,0.05),true,took));
 };
 whileVisible(frame,{
+signal:this.life.signal,
 resume(time){
 last=time;
 },

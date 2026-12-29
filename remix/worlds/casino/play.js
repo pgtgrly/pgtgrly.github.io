@@ -147,7 +147,6 @@ this.idle=0;
 if(w.still){
 for(let i=0;i<400&&B.live.length;i++)B.step(1/60);
 for(const i of[...B.live])if(B.state[i]===LIVE)B.set(i,REST);
-w.chips.write(true);
 }
 return true;
 }
@@ -240,7 +239,6 @@ h.z+(Math.random()-0.5)*0.06,
 });
 });
 if(now){
-w.chips.write(true);
 this.round=0;
 }
 }
@@ -300,8 +298,6 @@ this.tk.ids.push([i,s,k]);
 }
 this.tk.X=X0+1.15;
 this.tk.Z=Z0;
-c.mesh.count=Math.min(c.max,B.n);
-c.kind.needsUpdate=true;
 }
 
 pour(){
@@ -333,7 +329,6 @@ B.moved.add(i);
 },
 });
 });
-c.write(true);
 }
 remember(){
 try{
@@ -366,7 +361,6 @@ continue;
 B.put(i,x,y,z,q);
 (this.touched||=new Set()).add(i);
 }
-chips.write(true);
 return s.out.length;
 }catch{
 return false;

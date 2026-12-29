@@ -8,17 +8,18 @@ import{KINDS}from'./stuff.js';
 import{shapes,settle,EYE,RAD}from'./plant.js';
 import{canvas,band,Q,pin,still,views}from'./woods.js';
 
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 export const gl=canvas.getContext('webgl2',{
 antialias:false,
 alpha:false,
-powerPreference:'high-performance',
+powerPreference:lowPower?'low-power':'high-performance',
 });
 if(!gl)throw Error('no WebGL2');
 export const info=gl.getExtension('WEBGL_debug_renderer_info'),
 soft=/swiftshader|llvmpipe|software|basic render/i.test(
 info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'',
 ),
-weak=(soft&&pin==null&&!still)||(navigator.deviceMemory||8)<3;
+weak=lowPower||(soft&&pin==null&&!still);
 if(!gl.getExtension('EXT_color_buffer_float'))throw Error('no float pictures');
 export let vw=band==null?innerWidth:canvas.clientWidth,
 vh=canvas.clientHeight||innerHeight,
@@ -26,9 +27,16 @@ asp=vw/vh;
 export const tall=band==null&&asp<0.8;
 settle(tall);
 export const phone=Math.min(vw,vh)<700;
-export const L=makeLight(gl,{big:weak?1024:phone?1536:2048}),
+export const L=makeLight(gl,{big:lowPower?768:weak?1024:phone?1536:2048}),
 M=shapes(L),
 V=views(tall);
+
+
+export const shortBank=band==null&&vw<730&&vh<470&&asp>=1.26;
+if(shortBank){
+V[2].yaw-=7.5*RAD;
+V[2].fov=36*RAD;
+}
 if(tall)V[5].fov=2*Math.atan(Math.tan(28*RAD)*Math.min(1,0.462/asp));
 if(band!=null){
 const v=V[band];
@@ -44,7 +52,7 @@ v.fr=frame(v.yaw,v.pitch);
 }
 HOME.fr=V[0].fr;
 export const budget=weak?3.2e5:band!=null?9e5:phone?1.15e6:1.7e6,
-dpr=Math.min(devicePixelRatio||1,2.5),
+dpr=Math.min(devicePixelRatio||1,lowPower?1:2.5),
 full=Math.min(dpr,Math.sqrt(budget/(vw*vh))),
 W=Math.round(vw*full),
 H=Math.round(vh*full),

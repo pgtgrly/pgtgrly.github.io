@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import{state}from'./state.js';
-import{$,root,Q,pin,calm,stops,LAST,restoreReading}from'./goldleaf.js';
+import{$,root,Q,pin,calm,stops,LAST}from'./goldleaf.js';
 import{gl,S,stage,snd}from'./desk.js';
 import{book,bombB,hand}from'./sheet.js';
 import{apps}from'/remix/parts/apps.js';
@@ -10,6 +11,11 @@ import{light}from'./bomb.js';
 import{draw}from'./draw.js';
 import{prepared}from'/remix/parts/linking.js';
 import{size,far,step}from'./step.js';
+
+
+await prepared(gl);
+const restoreReading=bookmark();
+root.classList.add('deep');
 
 
 const go=(j,quick)=>
@@ -79,8 +85,6 @@ history.scrollRestoration='manual';
 setTimeout(()=>go(at,true),0);
 }
 }
-
-await prepared(gl);
 if(!size())
 await new Promise((r)=>{
 const t=setInterval(()=>{

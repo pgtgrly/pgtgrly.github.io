@@ -1,6 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import words from'/remix/parts/words.js';
 import{P,mix}from'../paint/pigments.js';
 import{bank}from'../draw/cloud.js';
 import{cloudWord,span}from'../draw/letters.js';
@@ -8,7 +7,7 @@ import{BLUE,GREEN,SNOW,cones,hill,mountain,stream,tree}from'../draw/land.js';
 import{rainbow,sun}from'../draw/fire.js';
 import{mount}from'../draw/mount.js';
 
-export function name({B,F,narrow,w,h}){
+export function name({B,F,narrow,w,h,owner}){
 const W=w+2;
 const sky=h-(narrow?5.6:3.2);
 B.next(0,0,{late:0});
@@ -35,7 +34,7 @@ B.next(at[0],at[1],{late:0.95,depth:-0.7,reach:1.2});
 sun(B,at[0]+0.1,at[1]-0.2,narrow?1.8:1.38);
 
 
-const lines=words.name.split(/\s+/);
+const lines=owner.split(/\s+/);
 let letter=0;
 const put=(word,x,y,high)=>{
 cloudWord(B,word,{

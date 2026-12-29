@@ -49,7 +49,7 @@ at(box(LONG+4,34,0.6),start-LONG/2,4,DOOR.z+6),
 at(box(LONG+4,0.5,14),start-LONG/2,8.6,DOOR.z),
 ];
 this.group.add(mesh(join(dark),M.trim));
-this.crowd=new Crowd(w.look.r,{globes,squares:worlds,sheet,away:[start-14,0,DOOR.z-12]});
+this.crowd=new Crowd({globes,sheet,away:[start-14,0,DOOR.z-12]});
 this.group.add(this.crowd.mesh);
 this.globes=globes;
 
@@ -76,33 +76,50 @@ w.scene.add(this.group);
 this.wave=null;
 this.shine=new Float32Array(globes.length);
 
-globes.forEach((_,i)=>(this.shine[i]=roll()<0.05?0.5+roll()*0.5:0));
+this.embers=[];
+globes.forEach((_,i)=>{
+if(roll()>=0.05)return;
+this.shine[i]=0.5+roll()*0.5;
+this.embers.push(i);
+});
 }
 painted(){
-for(let i=0;i<this.globes.length;i++)this.crowd.set(i,2,1);
+this.crowd.painted();
 }
 
 ring(i){
 const{x,y,z}=this.globes[i];
-this.wave={x,y,z,t:0,i};
+this.distances??=new Float32Array(this.globes.length);
+
+this.globes.forEach((g,j)=>{
+this.distances[j]=Math.hypot(g.x-x,(g.y-y)*1.4,g.z-z);
+});
+this.wave={t:0,i};
 }
 tick(dt,u){
 this.group.visible=u>1.05&&u<2.75;
 if(!this.group.visible)return;
-const[o,w]=[this.crowd.own.array,this.wave];
+const o=this.crowd.own.array,
+w=this.wave;
+const phase=this.w.t*0.9,
+step=Math.min(1,dt*7);
 if(w)w.t+=dt;
-this.globes.forEach((g,i)=>{
-let k=this.shine[i]*(0.8+0.2*Math.sin(this.w.t*0.9+i));
+
+const n=w?this.globes.length:this.embers.length;
+for(let j=0;j<n;j++){
+const i=w?j:this.embers[j];
+let k=this.shine[i]?this.shine[i]*(0.8+0.2*Math.sin(phase+i)):0;
 if(w){
-const far=Math.hypot(g.x-w.x,(g.y-w.y)*1.4,g.z-w.z);
+const d=w.t*17-this.distances[i];
 k=Math.max(
 k,
-1.7*smooth(0,1.2,w.t*17-far)*smooth(9,0,w.t*17-far-4),
-i===w.i?2.6*smooth(0,0.3,w.t):0,
+1.7*smooth(0,1.2,d)*smooth(9,0,d-4),
+i===w.i?2.6*smooth(0,0.3,w.t)*smooth(7,6,w.t):0,
 );
 }
-o[i*4+1]+=(k-o[i*4+1])*Math.min(1,dt*7);
-});
+const slot=i*4+1;
+o[slot]+=(k-o[slot])*(w?.t>7?1:step);
+}
 this.crowd.own.needsUpdate=true;
 if(w&&w.t>7)this.wave=null;
 }

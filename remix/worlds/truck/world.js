@@ -35,8 +35,11 @@ await loaded;
 const look=new Look(canvas,{still});
 const soft=software(look.r)&&!PIN;
 const shortSide=Math.min(innerWidth,innerHeight);
-sizeBoards(shortSide);
+
+
+sizeBoards(look.low?Math.min(475,shortSide):shortSide);
 if(shortSide<610&&devicePixelRatio>1.3)look.samples=2;
+if(look.low)Object.assign(look,{pixels:615000,samples:0});
 if(soft){
 
 
@@ -103,8 +106,17 @@ const{step,draw,run}=frame(w,parts);
 let queued=0;
 function refresh(){
 cancelAnimationFrame(queued);
-queued=requestAnimationFrame(draw);
+if(!document.hidden)queued=requestAnimationFrame(draw);
 }
+if(still)
+document.addEventListener(
+'visibilitychange',
+()=>{
+if(document.hidden)cancelAnimationFrame(queued);
+else if(root.classList.contains('driving'))refresh();
+},
+{signal},
+);
 
 function honk(){
 w.hoot=0.8;
@@ -137,12 +149,10 @@ if(still)refresh();
 
 
 
-let later;
 function close(){
 if(signal.aborted)return;
 rideLife.abort();
 cancelAnimationFrame(queued);
-clearTimeout(later);
 unlisten();
 sound.stop();
 trucks.scrap();
@@ -209,7 +219,9 @@ go(){
 if(still)return run(6);
 run(2);
 loop(look,{step,draw,signal,resize:()=>measure(w)});
-later=setTimeout(trucks.rest,2500);
+
+
+if(!look.low&&!soft)trucks.rest();
 },
 };
 }

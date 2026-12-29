@@ -102,7 +102,10 @@ if(w.band)return band(w);
 const{gl,phone}=w,
 cloths=all('.cloth'),
 most=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE));
-w.END=at(document.querySelector('.after')).y;
+
+const page=at(document.querySelector('main'));
+w.start=page.y;
+w.END=page.y+page.h;
 if(w.END/w.pitch>most)w.pitch=w.END/most+0.01;
 const{pitch}=w,
 nx=Math.ceil(w.W/pitch)+1,

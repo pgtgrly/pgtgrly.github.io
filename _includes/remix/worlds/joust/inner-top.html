@@ -1,0 +1,32 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<svg class="gatehouse" viewBox="-1050 -178 2100 178" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="hour" x2="0" y2="1">
+      <stop stop-color="#153e62"/><stop offset=".64" stop-color="#81a3ae"/><stop offset="1" stop-color="#f5cc87"/>
+    </linearGradient>
+    <pattern id="crenels" width="73" height="39" patternUnits="userSpaceOnUse">
+      <path fill="#523d41" d="M0 0H26V20H53V0H73V39H0Z"/>
+      <path fill="#e7bb79" d="M0 2H24V23H58V2H73V12H64V33H18V12H0Z"/>
+    </pattern>
+    <g id="spire">
+      <path d="M0-143V-58" stroke="#663a34" stroke-width="3"/>
+      <path d="M-1-140C-28-145-29-125-69-135L-52-122-70-108C-38-98-19-123-1-111Z" fill="#ad2035" stroke="#f8c269" stroke-width="2"/>
+      <path fill="#6d4948" d="M-43 0V-66H43V0Z"/>
+      <path fill="#ffe0a2" d="M-40 0V-66H22V0Z"/>
+      <path d="M-55-55Q-24-80 0-111Q24-80 55-55Z" fill="#183a56" stroke="#8a552f" stroke-width="3"/>
+      <path d="M-44-54Q-24-72 0-111L-12-54Z" fill="#6486a9"/>
+      <path d="M-23-20V-34L-18-40-13-34V-20Z M3-20V-34L8-40 13-34V-20Z" fill="#3a2636"/>
+      <path stroke="#9f482d" stroke-width="5" d="M-37-47H41 M-37-12H41"/>
+      <circle cy="-147" r="6" fill="#ffdd79"/>
+    </g>
+    <pattern id="towers" width="360" height="178" patternUnits="userSpaceOnUse"><use href="#spire" x="180" y="178"/></pattern>
+  </defs>
+  <path fill="url(#hour)" d="M-1050-178H1050V0H-1050Z"/>
+  <circle r="56" cy="-90" fill="#f9dfa2"/>
+  <path d="M-1050-60Q-810-108-520-54T-145-53T206-74T637-62T1060-61V0H-1050Z" fill="#295579"/>
+  <path d="M-1050-39H1050V0H-1050Z" fill="url(#crenels)"/>
+  <path d="M-1050-178H1050V0H-1050Z" fill="url(#towers)"/>
+  <g transform="translate(0 8) scale(1.2)"><use href="#spire"/></g>
+  <path d="M-1050-5H1050" stroke="#2c2133" stroke-width="10"/>
+  <path d="M-1050-7H1050" stroke="#ffc472" stroke-width="2"/>
+</svg>

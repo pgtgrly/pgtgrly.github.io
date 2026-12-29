@@ -60,12 +60,13 @@ look: {"name": "ascii", "first_ink": "#000", "title": "Typed world", "says": "Ta
 <link rel="modulepreload" href="/remix/worlds/ascii/walk/typeset.js">
 <link rel="modulepreload" href="/remix/worlds/ascii/walk/weather.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="typed" id="top">
 <a class="skip" href="#show">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="page" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="#hill" aria-label="{{ t.studio.name | escape }}"><span class="full">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <div class="knobs"><button type="button" data-rain aria-pressed="false" hidden>Rain</button><button type="button" data-night aria-pressed="false" hidden>Night</button></div>
 <main id="show">
   <section class="act" data-act="name">

@@ -1,20 +1,18 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{whenIdle,whileVisible}from'/remix/parts/visible.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
 import{World}from'./world.js';
 import{Steed}from'./steed.js';
-import{Plain}from'./paint/plain.js';
+import words,{mixed,speller,tilesFor}from'/remix/parts/words.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{apps}from'/remix/parts/apps.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
-import{name}from'./places/name.js';
-import{talks}from'./places/talks.js';
-import{writing}from'./places/writing.js';
-import{studio}from'./places/studio.js';
-import{end}from'./places/end.js';
+import{PLACES}from'./places.js';
 
-const PLACES={name,talks,writing,studio,end};
+const lowPower=document.documentElement.hasAttribute('data-low-power');
+
 const PHONE=0.85;
 const TALL=10;
 const WIDE=15.8;
@@ -27,7 +25,7 @@ const q=new URLSearchParams(location.search);
 let calm=matchMedia('(prefers-reduced-motion: reduce)').matches||q.has('still');
 const pinned=q.has('u')?+q.get('u'):null;
 const root=document.documentElement;
-const canvas=document.querySelector('canvas.panel');
+let canvas=document.querySelector('canvas.panel');
 const stops=[...document.querySelectorAll('[data-stop]')];
 
 const sound=new Sound(plan);
@@ -54,7 +52,7 @@ waiting=null;
 if(!restoring&&!document.hidden&&dirty)draw();
 });
 }
-let flat=false;
+let flat=null;
 const middle=()=>world.panel.cam.y;
 const page=(el)=>{
 const r=el.getBoundingClientRect();
@@ -68,9 +66,9 @@ h:r.height/unit,
 let fold=1;
 let fine=1;
 function size(){
-const{panel}=world;
 const[w,h]=[innerWidth,canvas.clientHeight||innerHeight];
-const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(4e6/(w*h)))*fine;
+const dpr=
+Math.min(devicePixelRatio||1,lowPower?1:2,Math.sqrt((lowPower?9e5:4e6)/(w*h)))*fine;
 narrow=w/innerHeight<PHONE;
 unit=narrow?w/SLIM:Math.min(innerHeight/TALL,w/WIDE);
 root.style.setProperty('--unit',`${unit}px`);
@@ -79,37 +77,74 @@ if(flat){
 
 fold=Math.min(
 devicePixelRatio||1,
-narrow?1.5:1,
-14700/root.scrollHeight,
-Math.sqrt(7600000/(w*root.scrollHeight)),
+narrow&&!lowPower?1.5:1,
+(lowPower?8190:14700)/root.scrollHeight,
+Math.sqrt((lowPower?2800000:7600000)/(w*root.scrollHeight)),
 );
-panel.cam.w=w/unit/2;
-return panel.size(Math.round(w*fold),Math.round(root.scrollHeight*fold));
+return flat.size(Math.round(w*fold),Math.round(root.scrollHeight*fold));
 }
+const{panel}=world;
 panel.size(Math.round(w*dpr),Math.round(h*dpr));
 panel.cam.w=w/unit/2;
 panel.cam.h=h/unit/2;
 }
 const spots=()=>stops.map((el)=>page(el));
 let laid=[];
+let turns;
+
+function measureCloth(){
+size();
+laid=spots();
+turns?.fit();
+}
+
+
+function matter(el){
+const row=(li)=>({...page(li),li:flat?null:li});
+switch(el.dataset.stop){
+case'name':
+return{owner:words.name};
+case'talks':
+return{
+job:page(el.querySelector('.job')),
+talks:[...el.querySelectorAll('[data-talk]')].map((li)=>({
+...row(li),
+words:page(li.firstElementChild),
+})),
+};
+case'writing':
+return{posts:[...el.querySelectorAll('[data-post]')].map(row)};
+case'studio':{
+const easel=el.querySelector('.easel');
+return{easel:easel&&page(easel),tiles:tilesFor(speller)};
+}
+case'end':
+return{
+flags:[...el.querySelectorAll('.flags li')].map((li,i)=>({
+...row(li),
+i,
+mine:li.classList.contains('own'),
+})),
+};
+}
+}
+function layout(el,index){
+const p=laid[index];
+return{stop:el.dataset.stop,top:p.y,h:p.h,w:innerWidth/unit/2,narrow,index,...matter(el)};
+}
 function make(i){
-const el=stops[i];
-const p=laid[i];
-return world.place(PLACES[el.dataset.stop],{
-top:p.y,
-h:p.h,
-w:innerWidth/unit/2,
-narrow,
-el,
-page,
-index:i,
-calm,
-unit:()=>unit,
-says:say,
-});
+const spec=layout(stops[i],i);
+return world.place(PLACES[spec.stop],{...spec,calm,unit:()=>unit,says:say,apps,speller,mixed});
 }
 
 function build(){
+if(flat){
+measureCloth();
+flat.reset(stops.map(layout),unit,narrow?30:44,fold);
+measure();
+invalidate();
+return;
+}
 const done=new Map(
 world.places.map((p)=>[
 p.index,
@@ -118,8 +153,7 @@ Math.max(0,...world.pieces.filter((v)=>v.place===p).map((v)=>v.done)),
 );
 const horse=steed&&{...steed};
 world.empty();
-size();
-laid=spots();
+measureCloth();
 steed=new Steed(world,say);
 steed.it.piece.done=1;
 const now=seen();
@@ -138,12 +172,12 @@ if(calm)all[i].still?.();
 invalidate();
 };
 one();
-if(calm||pinned!==null||done.size)while(queue.length)one();
+if(pinned!==null)while(queue.length)one();
 else{
 const next=()=>{
 if(!queue.length||at!==all)return;
 one();
-whenIdle(next,{timeout:700});
+if(queue.length)whenIdle(next,{timeout:700});
 };
 whenIdle(next,{timeout:700});
 }
@@ -172,6 +206,7 @@ return[x,here?clamp(top+y,low,Math.max(low,high)):top+y,s,r];
 };
 
 function measure(){
+const prior=bares;
 bares=[];
 const range=document.createRange();
 const lines=(el)=>{
@@ -195,6 +230,12 @@ r.right+PAD[0],
 r.bottom+scrollY+PAD[1],
 ]);
 }
+if(
+flat&&
+prior.length===bares.length&&
+prior.every((b,i)=>b.every((v,j)=>Math.abs(v-bares[i][j])<0.1))
+)
+return;
 kept=null;
 blocks=[...document.querySelectorAll('[data-bare], .leaves')]
 .map(page)
@@ -247,12 +288,21 @@ invalidate();
 let refresh;
 apps.onFrame(({app})=>{
 clearTimeout(refresh);
-if(!flat)invalidate();
 if(flat){
-at.find((p)=>p?.turn)?.turn(app,apps.at);
-refresh=setTimeout(()=>(measure(),(dirty=false),strips([at.findIndex((p)=>p?.turn)])),50);
+
+
+flat.trace();
+refresh=setTimeout(()=>{
+measure();
+dirty=false;
+flat.draw(
+bares,
+stops.findIndex((el)=>el.dataset.stop==='studio'),
+);
+},50);
 return null;
 }
+invalidate();
 requestAnimationFrame(measure);
 refresh=setTimeout(measure,460);
 return at.find((p)=>p?.turn)?.turn(app,apps.at);
@@ -302,37 +352,10 @@ const k=1-Math.exp(-dt*2);
 world.lean[0]+=(clamp(steed.x/world.panel.cam.w,-1,1)-world.lean[0])*k;
 world.lean[1]+=(clamp((steed.y-middle())/world.panel.cam.h,-1,1)-world.lean[1])*k;
 }
-
-function strips(all=stops.map((_,i)=>i),then=null){
-const layout=laid;
-const now=seen();
-const queue=[...all].sort((a,b)=>Math.abs(a-now)-Math.abs(b-now));
-const{panel}=world;
-const one=()=>{
-if(layout!==laid)return;
-const i=queue.shift();
-if(i===undefined||!at[i])return then?.();
-const{y,h}=laid[i];
-here=i;
-Object.assign(panel.cam,{x:0,y:y+h/2,h:h/2});
-panel.at=Math.round(y*unit*fold);
-const soft=narrow?30:44;
-panel.keep(
-bares.map((b)=>[b[0],b[1]-y*unit,b[2],b[3]-y*unit]),
-innerWidth,
-h*unit,
-soft,
-);
-steed.put(at[i].stable??home());
-world.draw();
-pinned===null?setTimeout(one,30):one();
-};
-one();
-}
 function draw(){
 if(flat){
 dirty=false;
-return strips();
+return flat.draw(bares);
 }
 look();
 if(calm){
@@ -370,11 +393,19 @@ try{
 world=new World(canvas,{calm});
 await world.panel.ready();
 }catch{
-calm=flat=true;
+calm=true;
+const{Paper}=await import('./paint/paper.js');
+if(!canvas.getContext('2d')){
+const replacement=canvas.cloneNode();
+canvas.replaceWith(replacement);
+canvas=replacement;
+}
+world=null;
+flat=new Paper(canvas,stops,seen);
 root.classList.add('flat');
-world=new World(canvas,{calm,Panel:Plain});
 }
 build();
+turns=pageTurns();
 let shape=[innerWidth,innerHeight,root.scrollHeight];
 const again=()=>{
 const now=[innerWidth,innerHeight,root.scrollHeight];
@@ -383,8 +414,10 @@ now[0]===shape[0]&&
 Math.abs(now[2]-shape[2])<3&&
 (now[1]===shape[1]||(narrow&&matchMedia('(hover: none)').matches));
 if(same)return measure();
-shape=now;
 build();
+
+
+shape=[innerWidth,innerHeight,root.scrollHeight];
 };
 let soon;
 const wait=()=>{
@@ -395,6 +428,7 @@ addEventListener('resize',wait);
 new ResizeObserver(wait).observe(document.body);
 document.fonts?.ready.then(again);
 if(calm&&!flat)addEventListener('scroll',invalidate,{passive:true});
+if(!flat){
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 restoring=true;
@@ -407,6 +441,7 @@ build();
 restoring=false;
 invalidate();
 });
+}
 if(calm&&pinned===null)
 document.addEventListener('visibilitychange',()=>{
 if(!document.hidden&&dirty)invalidate();
@@ -418,16 +453,27 @@ const run=(n)=>{
 if(!calm)for(let i=0;i<n*3;i++)tick(STEP);
 draw();
 };
-window.world={run,world,steed:()=>steed,place:(i)=>at[i],wind,finish:()=>world.finish()};
+if(!flat)
+window.world={
+run,
+world,
+steed:()=>steed,
+place:(i)=>at[i],
+wind,
+finish:()=>world.finish(),
+};
 
 window.photograph=(u,warm=20)=>{
 const mark=(i)=>
 i?Math.min(root.scrollHeight-innerHeight,(laid[i].y+laid[i].h/2)*unit-innerHeight/2):0;
-if(flat)return scrollTo({top:mark(u),behavior:'instant'});
 scrollTo({
 top:mix(mark(Math.floor(u)),mark(Math.min(stops.length-1,Math.ceil(u))),u%1),
 behavior:'instant',
 });
+if(flat){
+if(dirty)draw();
+return;
+}
 world.finish();
 look();
 here=seen();
@@ -437,8 +483,10 @@ run(warm);
 if(pinned!==null)
 document.fonts.ready.then(()=>{
 again();
+const ready=()=>requestAnimationFrame(()=>(document.title+=' ready'));
+if(flat)flat.done=ready;
 window.photograph(pinned,+(q.get('warm')||30));
-requestAnimationFrame(()=>(document.title+=' ready'));
+if(!flat)ready();
 });
 else if(!calm)
 whileVisible(frame,{

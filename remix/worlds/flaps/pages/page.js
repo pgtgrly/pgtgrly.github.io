@@ -156,12 +156,15 @@ for(const q of[0,1])this.row(cells,y+q,line,q,into);
 #over(el,{x,y,n,rows},said,{size,icon,side}){
 const{cw,rh}=this.grid;
 const{print}=this.wall;
+
+
+el.setAttribute('data-painted','');
 el.classList.add('said');
 el.style.cssText=`left:${x*cw}px;top:${y*rh}px;width:${n*cw+1}px;height:${rows*rh}px;font-size:${print.size*size}px;padding-left:${icon*cw}px;text-align:${side}`;
 
 
-if(this.grid.tall&&el.matches('a,button')){
-const spare=Math.max(0,47-rows*rh);
+if((this.grid.tall&&el.matches('a,button'))||el.matches('.end a')){
+const spare=Math.max(0,(this.grid.tall?47:51)-rows*rh);
 const above=el.matches('.studio .app a')?spare:spare/2;
 el.style.top=y*rh-above+'px';
 el.style.height=rows*rh+spare+'px';

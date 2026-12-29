@@ -35,31 +35,45 @@ i,
 });
 this.field(letters,thick);
 this.cell=44*scale;
-this.wide=Math.ceil(W/this.cell)+4;
+
+
+this.wide=Math.ceil(W/this.cell)+8;
+this.rows=Math.ceil(H/this.cell)+8;
+this.first=new Uint16Array(this.wide*this.rows);
+this.next=new Uint16Array(count);
 for(let i=0;i<40;i++)this.tick(1/30,i/30);
 }
 
 
 field(letters,thick){
 const nx=Math.ceil(this.W/FIELD)+1,
-ny=Math.ceil(this.H/FIELD)+1;
+ny=Math.ceil(this.H/FIELD)+1,
+halfW=this.W/2,
+halfH=this.H/2;
 this.nx=nx;
 this.push=new Float32Array(nx*ny*2);
-for(let j=0;j<ny;j++)
-for(let i=0;i<nx;i++){
-const x=i*FIELD-this.W/2,
-y=j*FIELD-this.H/2;
-let near=1e9,
-px=0,
-py=0;
+
+
+const nearest=new Float64Array(nx*ny).fill(thick*thick);
 for(const[ax,ay]of letters){
-const d=(ax-x)**2+(ay-y)**2;
-if(d<near)[near,px,py]=[d,ax,ay];
-}
-const d=Math.sqrt(near)||1,
+const west=Math.max(0,Math.ceil((ax+halfW-thick)/FIELD)),
+east=Math.min(nx-1,Math.floor((ax+halfW+thick)/FIELD)),
+north=Math.max(0,Math.ceil((ay+halfH-thick)/FIELD)),
+south=Math.min(ny-1,Math.floor((ay+halfH+thick)/FIELD));
+for(let j=north;j<=south;j++){
+const y=j*FIELD-halfH-ay;
+for(let i=west;i<=east;i++){
+const x=i*FIELD-halfW-ax,
+d2=x*x+y*y,
+id=j*nx+i;
+if(d2>=nearest[id])continue;
+nearest[id]=d2;
+const d=Math.sqrt(d2)||1,
 k=clamp((thick-d)/thick)*900;
-this.push[(j*nx+i)*2]=((x-px)/d)*k;
-this.push[(j*nx+i)*2+1]=((y-py)/d)*k;
+this.push[id*2]=(x/d)*k;
+this.push[id*2+1]=(y/d)*k;
+}
+}
 }
 }
 
@@ -77,13 +91,17 @@ b.vy+=dy*k;
 }
 
 tick(dt,time){
-const{balls,cell,wide,W,H}=this,
-grid=new Map();
-for(const b of balls){
-const at=Math.floor((b.x+W/2)/cell)+2+(Math.floor((b.y+H/2)/cell)+2)*wide;
-b.at=at;
-if(grid.has(at))grid.get(at).push(b);
-else grid.set(at,[b]);
+const{balls,cell,wide,rows,W,H,first,next}=this;
+
+
+first.fill(0);
+for(let i=balls.length;i-- >0;){
+const b=balls[i],
+x=clamp(Math.floor((b.x+W/2)/cell)+4,1,wide-2),
+y=clamp(Math.floor((b.y+H/2)/cell)+4,1,rows-2);
+b.at=x+y*wide;
+next[i]=first[b.at];
+first[b.at]=i+1;
 }
 for(const b of balls){
 
@@ -97,13 +115,15 @@ b.vx+=(this.push[(j*this.nx+i)*2]||0)*dt*this.name;
 b.vy+=(this.push[(j*this.nx+i)*2+1]||0)*dt*this.name;
 for(let gy=-1;gy<2;gy++)
 for(let gx=-1;gx<2;gx++)
-for(const o of grid.get(b.at+gx+gy*wide)??[]){
+for(let head=first[b.at+gx+gy*wide];head;head=next[head-1]){
+const o=balls[head-1];
 if(o.i<=b.i)continue;
 const dx=o.x-b.x,
 dy=o.y-b.y,
-d=Math.hypot(dx,dy)||1,
-over=(b.r+o.r)*1.1-d;
-if(over<=0)continue;
+reach=(b.r+o.r)*1.1;
+if(dx*dx+dy*dy>=reach*reach)continue;
+const d=Math.hypot(dx,dy)||1,
+over=reach-d;
 const m=b.r/(b.r+o.r),
 nx=dx/d,
 ny=dy/d;
@@ -121,6 +141,8 @@ o.vy-=hit*ny*m;
 }
 }
 const slow=Math.exp(-dt*1.1),
+w=W/2+30,
+h=H/2+30,
 {words:q}=this;
 for(const b of balls){
 b.vx*=slow;
@@ -128,7 +150,6 @@ b.vy*=slow;
 b.x+=b.vx*dt;
 b.y+=b.vy*dt;
 b.turn+=b.vx*dt*0.02;
-const[w,h]=[W/2+30,H/2+30];
 if(b.x>w)b.x-=w*2;
 if(b.x<-w)b.x+=w*2;
 if(b.y>h)b.vy=-Math.abs(b.vy);
@@ -174,7 +195,8 @@ z=1,
 {window:[x,y,w,h]=[-1e9,-1e9,2e9,2e9],rest=false}={},
 ){
 for(const b of this.balls){
-const[bx,by]=rest?b.home:[b.x,b.y];
+const bx=rest?b.home[0]:b.x,
+by=rest?b.home[1]:b.y;
 if(bx<x-b.r||bx>x+w+b.r||by<y-b.r||by>y+h+b.r||b.r*z<1)continue;
 const size=b.r*2.6,
 sheet=stamp(b.kind.name,size,sharp,(k)=>PAINT[b.kind.name](k,b.r,b.kind.tones)),

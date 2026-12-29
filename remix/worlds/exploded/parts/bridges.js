@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{printed}from'/remix/parts/kit/press.js';
 import{smin,smax}from'/remix/parts/kit/shape.js';
-import{pipe,at,drawn}from'/remix/parts/kit/geo.js';
+import{pipe,at}from'/remix/parts/kit/geo.js';
 import{plate,round,trace,disc,rod,teeth,screw}from'../metal.js';
 import{M,finish}from'../finish.js';
 import{font}from'/remix/parts/faces.js';
@@ -10,7 +11,7 @@ import{C,THIRD,ESC,BAR,PAL,BAL,CROWNW,BOMB,plateSquare,turnover}from'./where.js'
 import words from'/remix/parts/words.js';
 export function bridges(add,S){
 
-const cutin=drawn(S,S,(c,w)=>{
+const cutin=printed(S,S,(c,w)=>{
 c.fillStyle='#fff';
 c.fillRect(0,0,w,w);
 const k=w/40;

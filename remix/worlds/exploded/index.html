@@ -9,69 +9,29 @@ look: {"name": "exploded", "first_ink": "#000", "title": "Exploded watch", "says
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/exploded/watch.js">
-<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/worlds/exploded/start.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
-<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
-<link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
 <link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
 <link rel="modulepreload" href="/remix/parts/sound/theory.js">
+<link rel="modulepreload" href="/remix/worlds/exploded/tune.js">
+<link rel="modulepreload" href="/remix/parts/sound/score.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/tune.js">
-<link rel="modulepreload" href="/remix/parts/sound/score.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts.js">
-<link rel="modulepreload" href="/remix/parts/kit/geo.js">
-<link rel="modulepreload" href="/remix/parts/faces.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/front.js">
-<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/metal.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/finish.js">
-<link rel="modulepreload" href="/remix/parts/kit/look.js">
-<link rel="modulepreload" href="/remix/parts/kit/warm.js">
-<link rel="modulepreload" href="/remix/parts/linking.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/dial.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/where.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/window.js">
-<link rel="modulepreload" href="/remix/parts/speller.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/ice.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/letters.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/guest.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/works.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/jewels.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/stranger.js">
-<link rel="modulepreload" href="/remix/parts/kit/studio.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/bridges.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/outside.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/strap.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/stage.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/clockwork.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/turntable.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/crew.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/place.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/crew/botch.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/crew/toy.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/crew/fetch.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/fuse.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/sparks.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/hand.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/parts/say.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/notes.js">
-<link rel="modulepreload" href="/remix/worlds/exploded/poses.js">
-<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="bench" id="top">
 <a class="skip" href="#show">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="watch" aria-hidden="true"></canvas>
 <svg class="lines" aria-hidden="true"></svg>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}<button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <main id="show">
   <section class="act" data-act="dial">
+    {% include remix/worlds/exploded/proof.html %}
     <h1>{{ t.name }}</h1>
     <div class="note a"><p class="lede">{{ t.bio }}</p><p class="moves aside">Scroll to take it apart. Tap a part to look at it.</p></div>
   </section>
@@ -87,7 +47,7 @@ look: {"name": "exploded", "first_ink": "#000", "title": "Exploded watch", "says
   </section>
   <section class="act" data-act="studio" aria-labelledby="h-s">
     <div class="note a"><h2 id="h-s">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }}</p><p>{{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a></p></div>
-    {% if game %}<div class="note b" data-to="letters">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="note b" data-to="letters">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/exploded/jewel.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}<p class="aside moves">Tap the dog, and he turns the disc.<span data-speller> <button type="button" data-fuse hidden>Light the fuse</button> and the whole watch goes.</span></p></div>{% endif %}
   </section>
@@ -96,6 +56,6 @@ look: {"name": "exploded", "first_ink": "#000", "title": "Exploded watch", "says
   </section>
 </main>
 <aside class="tag" hidden><div aria-live="polite"><h2 data-name></h2><p data-say></p></div><p><button type="button" data-prev>Previous part</button><button type="button" data-next>Next part</button><button type="button" data-shut>Put it back</button></p></aside>
-<script type="module" src="/remix/worlds/exploded/watch.js"></script>
+<script type="module" src="/remix/worlds/exploded/start.js"></script>
 </body>
 </html>

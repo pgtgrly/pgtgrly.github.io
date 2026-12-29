@@ -37,13 +37,15 @@ look: {"name": "mountain", "first_ink": "#fff", "title": "Mountain of cloth", "s
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
 <link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/sound/voices.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <header class="stop first">
   <div class="copy">
     <h1>{{ t.name }}</h1>
@@ -72,7 +74,7 @@ look: {"name": "mountain", "first_ink": "#fff", "title": "Mountain of cloth", "s
       <p class="big">{{ t.studio.line | join: " " }}</p>
       <p>{{ t.studio.about }} <span class="cast">{{ cast_line }}</span></p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+{% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/mountain/swatch.html %}<h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
       <p class="when"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
       <p class="aside lit-only"><span data-flame>The kettle is on a bomb.</span> <button type="button" data-do="bang">Light the fuse</button></p></div></div>

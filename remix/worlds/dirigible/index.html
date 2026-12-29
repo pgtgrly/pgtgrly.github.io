@@ -34,6 +34,7 @@ look: {"name": "dirigible", "first_ink": "#1f3042", "title": "The airship", "say
 <link rel="modulepreload" href="/remix/worlds/dirigible/post.js">
 <link rel="modulepreload" href="/remix/worlds/dirigible/beacon.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -41,9 +42,7 @@ look: {"name": "dirigible", "first_ink": "#1f3042", "title": "The airship", "say
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="stop dock" data-stop="name">
   <nav class="top" aria-label="Site">
-    <a href="/remix/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
+    {% include remix/site-links.html %}
   </nav>
   <h1 data-view>{{ t.name }}</h1>
   <div class="boarding">
@@ -59,7 +58,7 @@ look: {"name": "dirigible", "first_ink": "#1f3042", "title": "The airship", "say
       <p>{{ t.job }} {{ t.talking }}</p>
       <p class="aside live"><button type="button" data-tap>Tap the horn to send a signal.</button></p>
       <ul class="calls">
-        {% for k in talks %}<li><a href="{{ k.link }}"><strong>{{ k.short }}</strong><span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        {% for k in talks %}<li><a href="{{ k.link }}"><strong>{{ k.short }}</strong><span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>{% endfor %}
       </ul>
     </div>
   </section>

@@ -181,6 +181,8 @@ gap: clamp(1.12rem, 1.93vw, 2.4rem);
 top: 0.89rem;
 }
 .top a {
+min-width: 44px;
+justify-content: center;
 font: 400 1.055rem/1.1 var(--head);
 color: var(--exits-ink);
 text-shadow: var(--exits-halo);
@@ -253,8 +255,37 @@ padding: 0.62em 0 0.73em;
 font: 400 clamp(1.15rem, 1.51vw, 1.58rem)/1.31 var(--head);
 text-wrap: pretty;
 }
-.lines a:hover {
+
+
+.lines a > span {
+overflow-wrap: anywhere;
+text-wrap: balance;
 text-decoration: underline;
+text-decoration-thickness: 0.06em;
+text-underline-offset: 0.13em;
+text-decoration-color: color-mix(in srgb, currentColor 74%, transparent);
+}
+.lines a:is(:hover, :focus-visible) > span {
+text-decoration-thickness: 0.1em;
+text-decoration-color: currentColor;
+}
+.lines small span {
+display: inline-block;
+max-width: 100%;
+vertical-align: top;
+}
+.horizon {
+display: flex;
+gap: 0.1rem 1rem;
+align-items: center;
+justify-content: space-between;
+flex-wrap: wrap;
+}
+.horizon h2 {
+margin: 0;
+}
+.horizon > a {
+white-space: nowrap;
 }
 .lines small {
 display: block;
@@ -957,4 +988,89 @@ clip-path: none;
 min-height: auto;
 display: block;
 }
+}
+
+
+:is(.lit, .developing) .bank .studio {
+isolation: isolate;
+}
+:is(.lit, .developing) .quay .studio::before {
+background: radial-gradient(ellipse closest-side, #130e28f5 0 63%, #130e28cc 76%, transparent);
+}
+.places a {
+min-width: 44px;
+justify-content: center;
+}
+@media (max-width: 46.99rem), (max-aspect-ratio: 4/5) {
+:is(.lit, .developing) .quay .studio::before {
+inset: -2rem -8vw -3rem;
+background: linear-gradient(
+#100e2200,
+#110d28ed 2rem,
+#140d26eb 38%,
+#121027c4 calc(100% - 3rem),
+transparent
+);
+}
+}
+
+
+@media (max-width: 37rem) and (orientation: portrait) {
+:is(.lit, .developing) .bank:is(.bridge, .hillside) {
+gap: 0.58rem;
+padding-block: 2.72svh;
+}
+:is(.lit, .developing) .bank.hillside {
+padding-inline: 5.46vw;
+}
+:is(.lit, .developing) .bank.hillside [data-view] {
+width: 92vw;
+height: min(42.3svh, 79vw);
+}
+.horizon + .lines {
+margin-top: 0.48em;
+}
+.horizon + .lines a {
+display: grid;
+grid-template-columns: minmax(0, 1fr) minmax(4.6rem, min-content);
+column-gap: 0.75rem;
+align-items: center;
+
+
+padding-block: clamp(0.26em, calc(0.35em + 1svh - 7.5px), 0.35em);
+}
+.horizon + .lines small {
+width: min-content;
+max-width: 100%;
+overflow-wrap: normal;
+justify-self: end;
+margin-top: 0;
+text-align: right;
+text-wrap: balance;
+font-variant-numeric: tabular-nums;
+}
+.bridge .lines a {
+padding-block: 0.48em;
+}
+.lake ul.places {
+width: min(100%, 17rem);
+margin-inline: auto;
+}
+}
+
+
+
+.app svg.lantern {
+display: none;
+}
+html:not(.lit, .developing) .app p {
+display: flow-root;
+}
+html:not(.lit, .developing) .app svg.lantern {
+display: block;
+float: right;
+width: min(29%, 6rem);
+height: auto;
+margin: 0 0 0.22em 0.6em;
+pointer-events: none;
 }

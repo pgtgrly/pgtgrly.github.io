@@ -6,7 +6,10 @@ import{fbm,rng}from'/remix/parts/kit/shape.js';
 
 const linear=new Map();
 const tint=(hex)=>{
-if(!linear.has(hex))linear.set(hex,new T.Color(hex).toArray());
+if(!linear.has(hex)){
+if(linear.size>=512)linear.delete(linear.keys().next().value);
+linear.set(hex,new T.Color(hex).toArray());
+}
 return linear.get(hex);
 };
 const[m4,n3,v,turn,e]=[
@@ -16,9 +19,13 @@ new T.Vector3(),
 new T.Quaternion(),
 new T.Euler(),
 ];
+const size=new T.Vector3();
 const made=new Map();
 const once=(key,make)=>{
-if(!made.has(key))made.set(key,make());
+if(!made.has(key)){
+if(made.size>=96)made.delete(made.keys().next().value);
+made.set(key,make());
+}
 return made.get(key);
 };
 
@@ -33,6 +40,7 @@ this.c=[];
 this.m=[];
 this.i=[];
 this.stack=[new T.Matrix4()];
+this.depth=0;
 }
 
 
@@ -52,11 +60,14 @@ at(x,y,z,draw,{ry=0,rx=0,rz=0,s=1}={}){
 m4.compose(
 v.set(x,y,z),
 turn.setFromEuler(e.set(rx,ry,rz,'YXZ')),
-new T.Vector3(...(Array.isArray(s)?s:[s,s,s])),
+Array.isArray(s)?size.fromArray(s):size.setScalar(s),
 );
-this.stack.push(this.stack.at(-1).clone().multiply(m4));
+
+
+const parent=this.stack[this.depth++];
+(this.stack[this.depth]??=new T.Matrix4()).multiplyMatrices(parent,m4);
 draw(this);
-this.stack.pop();
+this.depth--;
 return this;
 }
 
@@ -81,9 +92,9 @@ shade,
 m4.compose(
 v.set(x,y,z),
 turn.setFromEuler(e.set(rx,ry,rz,'YXZ')),
-new T.Vector3(...(Array.isArray(s)?s:[s,s,s])),
+Array.isArray(s)?size.fromArray(s):size.setScalar(s),
 );
-m4.premultiply(this.stack.at(-1));
+m4.premultiply(this.stack[this.depth]);
 n3.getNormalMatrix(m4);
 const[P,N]=[g.attributes.position,g.attributes.normal];
 const from=this.p.length/3;

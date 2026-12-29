@@ -18,3 +18,34 @@ pr=clamp(pr+.14*(g2-.5)+.08*(g1-.5),.05,1.);`;
 
 export const plaster=painted({head,frag,key:'plaster'}),
 thin=painted({head,frag,side:T.DoubleSide,key:'thin'});
+
+
+
+function glaze(g,name,signed=false){
+const old=g.attributes[name];
+if(!old||old.normalized)return;
+const a=old.array;
+if(!signed)for(let i=0;i<a.length;i++)if(a[i]<0||a[i]>1)return;
+const paint=name==='aM';
+const values=signed
+?new Int16Array(a.length)
+:paint
+?new Uint8Array(a.length)
+:new Uint16Array(a.length);
+const m=signed?32767:paint?255:65535;
+for(let i=0;i<a.length;i++)
+values[i]=Math.round((signed?Math.max(-1,Math.min(1,a[i])):a[i])*m);
+g.setAttribute(name,new T.BufferAttribute(values,old.itemSize,true));
+}
+export function fired(g){
+const index=g.index;
+if(index?.array instanceof Uint32Array&&g.attributes.position.count<65535)
+g.setIndex(new T.BufferAttribute(new Uint16Array(index.array),1));
+
+
+g.deleteAttribute('uv');
+glaze(g,'normal',true);
+glaze(g,'color');
+glaze(g,'aM');
+return g;
+}

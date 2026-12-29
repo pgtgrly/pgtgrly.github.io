@@ -16,6 +16,28 @@ this.end=get('[data-stop="end"]');
 this.box=Object.fromEntries(order.map((n)=>[n,get(`[data-stop="${n}"]`)]));
 this.cells=[...document.querySelectorAll('.posts li')];
 }
+destination(name){
+if(name===this.next)return;
+this.next=name;
+if(!name){
+this.link.hidden=true;
+return;
+}
+if(!this.link){
+this.link=document.createElement('a');
+this.link.className='destination';
+this.heading=document.createElement('strong');
+this.caption=document.createElement('span');
+this.link.append(this.heading,this.caption);
+this.top.after(this.link);
+}
+const room=this.box[name]||this.end;
+const preview=room.querySelector(name==='studio'?'.motto':'li a');
+this.link.href='#'+name;
+this.heading.textContent=room.querySelector('h2').textContent;
+this.caption.textContent=preview?.textContent||'';
+this.link.hidden=false;
+}
 el(b){
 return b.cell==null?this.box[b.sign]:this.cells[b.cell];
 }
@@ -27,12 +49,19 @@ big=name==='job';
 let z=tall?(big?24:17):big?min(34,max(20,w/25)):min(22,max(16,w/41));
 if(cell!=null)z=tall?17:min(20,max(15,w/21));
 el.hidden=false;
+el.classList.remove('long');
 el.style.width=w+'px';
 el.style.height='';
 el.style.setProperty('--edge',edge*k+'px');
 for(;;z-=0.5){
 el.style.fontSize=z+'px';
 if(el.offsetHeight<=most*k||z<=(low?14:15))break;
+}
+
+
+if(cell==null&&el.offsetHeight>most*k){
+el.classList.add('long');
+el.style.height=Math.floor(most*k)+'px';
 }
 el._w=w;
 el._h=el.offsetHeight;
@@ -82,7 +111,7 @@ ease((1.1-off)*3)*
 (1-dim);
 if(a>0.02&&!sight(b))a=0;
 }
-b.a=(b.a??0)+(a-(b.a??0))*(cam.still?1:0.22);
+b.a=(b.a??0)+(a-(b.a??0))*cam.ink;
 a=b.a;
 if(b.cell!=null)some[b.sign]=max(some[b.sign]||0,a);
 this.see(el,a);

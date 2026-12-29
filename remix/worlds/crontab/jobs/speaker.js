@@ -2,7 +2,8 @@
 
 import{rooms}from'../clock/rooms.js';
 import{prop,pt}from'./props.js';
-import{join,at,box,can,ball,drawn,mesh}from'/remix/parts/kit/geo.js';
+import{printed}from'/remix/parts/kit/press.js';
+import{join,at,box,can,ball,mesh}from'/remix/parts/kit/geo.js';
 import{TAU}from'/remix/parts/kit/shape.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{doll}from'../parts/dolls.js';
@@ -20,7 +21,7 @@ pt(at(can(0.012,0.012,0.3,8),0.3,0.95,-0.66,0.2,0,0.3),'#222',0.3,0.8),
 pt(at(ball(0.035,10,8),0.25,1.09,-0.63),'#222',0.4,0.3),
 ]),
 );
-const board=drawn(256,160,(x)=>{
+const board=printed(256,160,(x)=>{
 x.fillStyle='#f7f2e6';
 x.fillRect(0,0,256,160);
 x.strokeStyle='#14233a';

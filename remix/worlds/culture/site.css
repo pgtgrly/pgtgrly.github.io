@@ -62,9 +62,6 @@ background: #fbfcf9;
 color: #15181b;
 pointer-events: auto;
 }
-.top .short {
-display: none;
-}
 .top a:hover {
 text-decoration: underline;
 }
@@ -317,12 +314,6 @@ color: #e6f6fb;
 justify-content: space-between;
 padding: 0.4rem;
 }
-.top .long {
-display: none;
-}
-.top .short {
-display: inline;
-}
 .tools {
 justify-content: flex-end;
 }
@@ -458,5 +449,235 @@ border-top: 1px solid #c6cbc3;
 :root {
 --exits-top: 52px;
 --exits-side: 6px;
+}
+}
+
+
+.sample {
+float: right;
+width: min(29%, 8.5rem);
+margin: 0.25rem 0 0.35rem 0.75rem;
+}
+.lit .sample,
+html:not(.lit) .front [data-action] {
+display: none;
+}
+.board .apps {
+--app-size: max(2.75rem, 44px);
+--app-w: 0;
+container-type: inline-size;
+}
+.board .apps > .apps-nav {
+margin-inline: 0;
+max-width: 24rem;
+justify-content: space-between;
+}
+.board .apps > .apps-nav > button {
+min-width: 44px;
+min-height: 44px;
+flex: none;
+}
+@container (width < 400px) {
+.board .apps > .apps-nav:has(:nth-child(7)) > .dot {
+display: none;
+}
+}
+@container (width < 265px) {
+.board .apps > .apps-nav > .dot {
+display: none;
+}
+}
+@media (max-width: 860px) {
+:root {
+--exits-side: 12px;
+--exits-top: 60px;
+}
+.front .top {
+justify-content: space-between;
+}
+}
+@media (max-width: 370px) {
+html:not(.lit) .front .stop {
+padding-inline: 0.75rem;
+}
+}
+
+
+
+@media (max-width: 1079px), (max-height: 699px), (max-aspect-ratio: 9/10), (pointer: coarse) {
+.lit .front .top {
+position: absolute;
+}
+.lit .front .stop[data-stop] {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: flex-end;
+min-height: 160svh;
+padding: calc(48svh + 0.5rem) 0.75rem calc(12svh + 4.25rem);
+}
+.lit .front .stop.hero[data-stop] {
+padding-top: 6rem;
+min-height: 100svh;
+padding-bottom: 4.5rem;
+margin-bottom: 60svh;
+}
+.lit .front .stop .board[data-board] {
+position: relative;
+inset: auto;
+transform: none !important;
+opacity: 1;
+width: min(100%, 26.25rem);
+max-width: none;
+padding: 0.8rem 0.9rem;
+line-height: 1.32;
+font-size: 1rem;
+scroll-margin-block: 1rem 4.5rem;
+pointer-events: auto;
+overflow-wrap: anywhere;
+border-top: 2px solid currentColor;
+}
+.lit .front .board :is(a, button) {
+scroll-margin-block: 1rem 4.5rem;
+}
+.lit .front .stop .board .apps-nav,
+.lit .front .stop .board .apps-nav > button {
+pointer-events: auto;
+}
+.lit .front .stop .board.bio {
+width: min(100%, 22.5rem);
+}
+.lit .front .board h2 {
+font-size: 1.42rem;
+}
+.lit .front .board h3 {
+font-size: 1.12rem;
+margin-top: 0;
+}
+.lit .front .board li + li,
+.lit .front .board p {
+margin-top: 0.14rem;
+}
+.lit .front .board .lines,
+.lit .front .board .heads {
+margin-top: 0.5rem;
+}
+.lit .front .board[data-board='studio'] {
+display: grid;
+grid-template-columns: 1fr auto;
+column-gap: 0.3rem;
+align-items: center;
+}
+.lit .front .board[data-board='studio'] > * {
+grid-column: 1/-1;
+}
+.lit .front .board[data-board='studio'] > .go:not([data-action]) {
+grid-area: 2/1;
+}
+.lit .front .board[data-board='studio'] > [data-action] {
+grid-area: 2/2;
+justify-self: end;
+}
+.lit .front .board [data-light] {
+padding-inline: 0.52rem;
+font-size: 0.94rem;
+}
+.lit .front .board .apps {
+grid-row: 3;
+margin: 0.28rem 0 0;
+padding-top: 0.35rem;
+border-top: 1px solid #687588;
+}
+.lit .front .board .app {
+display: grid;
+grid-template-columns: minmax(0, 1fr) minmax(0, 54%);
+gap: 0 0.35rem;
+align-items: center;
+}
+.lit .front .board .app p:first-of-type {
+grid-column: 1/-1;
+}
+.lit .front .board .app .go {
+grid-area: 1/2;
+text-align: right;
+justify-content: flex-end;
+margin-top: 0;
+}
+.lit .front .board .app .go a {
+padding: 0;
+}
+.lit .front .apps-nav {
+margin-top: 0.14rem;
+}
+.lit .tools {
+pointer-events: none;
+}
+.lit .tools > button {
+pointer-events: auto;
+}
+}
+@media (min-aspect-ratio: 9/10) and (max-width: 1079px),
+(min-aspect-ratio: 9/10) and (max-height: 699px),
+(min-aspect-ratio: 9/10) and (pointer: coarse) {
+.lit .front .stop[data-stop] {
+align-items: flex-end;
+justify-content: center;
+padding: calc(48svh + 0.5rem) 0.6rem calc(12svh + 0.5rem);
+}
+.lit .front .stop .board[data-board] {
+width: min(55vw, 29.375rem);
+padding: 0.6rem 0.8rem;
+font-size: 0.96rem;
+scroll-margin-block: 0.6rem;
+}
+.lit .front .board :is(a, button) {
+scroll-margin-block: 0.65rem;
+}
+.lit .front .stop.hero[data-stop] {
+padding-bottom: 2rem;
+}
+.lit .front .stop .board.bio {
+width: min(55vw, 29.375rem);
+}
+.lit .front .tools {
+right: auto;
+left: 0.65rem;
+bottom: 0.5rem;
+max-width: 40vw;
+}
+.lit .front .tools > button {
+font-size: 0.94rem;
+padding: 0.4rem 0.55rem;
+}
+.lit .front .board li + li {
+margin: 0;
+}
+.lit .front .board .app {
+line-height: 1.2;
+}
+.lit .front .board [data-light] {
+padding-inline: 0.44rem;
+}
+}
+@media (max-height: 349px) and (min-aspect-ratio: 9/10) {
+.lit .front .stop[data-stop='studio'] {
+padding-top: calc(48svh + 1.5rem);
+}
+.lit .front .stop .board[data-board='studio'] {
+line-height: 1.18;
+padding: 0.5rem 0.75rem;
+}
+.lit .front .board[data-board='studio'] h2 {
+font-size: 1.24rem;
+}
+.lit .front .board .app h3 {
+font-size: 1.02rem;
+}
+.lit .front .board .apps,
+.lit .front .board .apps-nav {
+margin-top: 0;
+}
+.lit .front .board .apps {
+padding-top: 0;
 }
 }

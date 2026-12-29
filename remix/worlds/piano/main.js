@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{begin}from'./start.js';
-import{Front}from'./front.js';
-
+import{canvas}from'./page.js';
+import{surface}from'/remix/parts/surface.js';
+if(await surface(canvas,{depth:true,colour:'half'})){
+const[{begin},{Front}]=await Promise.all([(["/remix/worlds/piano/start.js","/remix/parts/visible.js","/remix/parts/kit/shape.js","/remix/worlds/piano/gl.js","/remix/worlds/piano/shaders/common.js","/remix/parts/reader.js","/remix/parts/faces.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./start.js')),(["/remix/worlds/piano/front.js","/remix/parts/kit/shape.js","/remix/worlds/piano/world.js","/remix/worlds/piano/place.js","/remix/worlds/piano/pictures.js","/remix/parts/kit/strokes.js","/remix/worlds/piano/keys.js","/remix/worlds/piano/roll.js","/remix/worlds/piano/punch.js","/remix/worlds/piano/tune.js","/remix/parts/visible.js","/remix/parts/sound/score.js","/remix/parts/sound/theory.js","/remix/worlds/piano/tape.js","/remix/worlds/piano/bar.js","/remix/worlds/piano/room.js","/remix/worlds/piano/draw.js","/remix/worlds/piano/shaders/room.js","/remix/worlds/piano/shaders/common.js","/remix/worlds/piano/shaders/act.js","/remix/worlds/piano/shaders/keys.js","/remix/worlds/piano/shaders/paper.js","/remix/worlds/piano/shaders/candle.js","/remix/worlds/piano/shaders/under.js","/remix/worlds/piano/shaders/look.js","/remix/worlds/piano/through.js","/remix/worlds/piano/shaders/above.js","/remix/worlds/piano/shaders/free.js","/remix/worlds/piano/shaders/inside.js","/remix/worlds/piano/shaders/lens.js","/remix/worlds/piano/way.js","/remix/worlds/piano/stage.js","/remix/worlds/piano/duo.js","/remix/worlds/piano/figures.js","/remix/parts/marks.js","/remix/worlds/piano/tiles.js","/remix/parts/speller.js","/remix/parts/faces.js","/remix/worlds/piano/run.js","/remix/worlds/piano/bang.js","/remix/worlds/piano/hands.js","/remix/parts/sound/sound.js","/remix/parts/sound/page.js","/remix/parts/sound/voices.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./front.js'))]);
 begin(Front);
+}

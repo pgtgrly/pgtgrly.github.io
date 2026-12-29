@@ -3,7 +3,8 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{L}from'./places.js';
 import{add,gold,brass}from'./stuffs.js';
-import{at,drawn,mesh,ball,ring,join,can}from'/remix/parts/kit/geo.js';
+import{printed}from'/remix/parts/kit/press.js';
+import{at,mesh,ball,ring,join,can}from'/remix/parts/kit/geo.js';
 import{lathe as turn}from'../parts/shapes.js';
 import{dome,enamel}from'../parts/enamel.js';
 import{rng,TAU}from'/remix/parts/kit/shape.js';
@@ -38,7 +39,7 @@ x,
 y,
 0,
 );
-const tx=drawn(512,512,(x)=>{
+const tx=printed(512,512,(x)=>{
 x.fillStyle='#0e1f4d';
 x.fillRect(0,0,512,512);
 const q=rng(3);

@@ -66,6 +66,14 @@ const covered=
 if(covered&&!now)return;
 this.top=Math.round(clamp(scrollY-(this.high-this.tall)/2,0,lowest));
 this.canvas.style.transform=`translateY(${this.top}px)`;
+
+
+for(const v of this.views){
+if(!v.tex||this.near(v,this.tall*0.55+v.m))continue;
+v.tex.dispose();
+v.tex=null;
+v.fresh=false;
+}
 this.dirty=true;
 }
 near(v,spare=0){
@@ -155,7 +163,7 @@ this.compose();
 return[this.press.tris,this.press.calls];
 }
 
-async open(breath=60){
+async open(breath=this.press.light?170:60){
 const away=(v)=>Math.abs(v.y-scrollY);
 for(const v of[...this.views].sort((a,b)=>away(a)-away(b))){
 if(v.ready)continue;
@@ -187,6 +195,8 @@ this.was=time;
 for(const v of this.views)
 if(v.ready&&this.near(v)&&!v.fresh){
 if(v.age<FULL)this.settle(v);
+else if(v.edition)this.settle(v,1);
+v.edition=false;
 this.draw(v);
 }
 }

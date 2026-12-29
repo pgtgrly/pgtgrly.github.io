@@ -144,6 +144,16 @@ padding: 0.35rem 0;
 .top a {
 text-decoration: none;
 }
+.top .short-title {
+display: none;
+}
+.top a,
+.ends a {
+min-width: 44px;
+}
+.ends a {
+text-align: center;
+}
 .top a:hover {
 text-decoration: underline;
 }
@@ -325,6 +335,14 @@ min-height: max(100svh, 38rem);
 .s-studio {
 row-gap: 1.15rem;
 }
+.s-studio .room {
+min-height: clamp(21rem, 106vw, 64svh);
+}
+.s-end {
+padding-bottom: 11svh;
+}
+}
+@media (max-aspect-ratio: 85/100), (max-height: 624px) {
 .s-studio .text {
 font-size: 1rem;
 line-height: 1.4;
@@ -349,12 +367,6 @@ min-inline-size: 8.36rem;
 .s-studio .app .go {
 margin-block-end: 0.1rem;
 }
-.s-studio .room {
-min-height: clamp(21rem, 106vw, 64svh);
-}
-.s-end {
-padding-bottom: 11svh;
-}
 }
 
 @media (max-aspect-ratio: 85/100) and (max-height: 43rem) {
@@ -366,6 +378,55 @@ font-size: 1.06rem;
 }
 }
 
+
+
+@media (min-aspect-ratio: 85/100) and (max-height: 624px) {
+.front {
+--gutter: clamp(1.15rem, 4vw, 3rem);
+}
+.js .s-name {
+display: grid;
+grid-template-columns: 1fr minmax(0, min(20rem, 36vw));
+padding-block: max(12rem, 53svh) 1rem;
+}
+.js .s-name .text {
+grid-area: 1/2;
+align-self: end;
+position: static;
+width: auto;
+--aside-size: 0.88rem;
+}
+.js .s-name .lede {
+font-size: clamp(1rem, 2.2vw, 1.22rem);
+line-height: 1.31;
+margin-bottom: 0.4rem;
+}
+.js .s-name .aside {
+margin-bottom: 0;
+}
+.js:not(.lit) .s-name h1 {
+font-size: min(12.2vw, 24svh);
+left: var(--gutter);
+top: max(4.75rem, 18svh);
+}
+#first-view .first-note {
+left: 29%;
+}
+.s-studio .room {
+min-height: max(25rem, 64svh);
+}
+.s-studio .apps-nav {
+scroll-margin-top: min(8rem, 28svh);
+}
+}
+@media (max-width: 52rem) and (min-aspect-ratio: 85/100), (max-width: 23rem) {
+.top a:last-of-type span:first-child {
+display: none;
+}
+.top .short-title {
+display: inline;
+}
+}
 
 html:not(.js) .stop {
 min-height: 0;
@@ -387,10 +448,22 @@ margin: 0 0 0.8rem;
 padding-bottom: 0.18em;
 font: 700 clamp(3.4rem, 13vw, 10rem) / 0.95 var(--head);
 letter-spacing: -0.03em;
-color: #b3167a;
-background: linear-gradient(#ffb02e, #f4502c 30%, #c01860 60%, #5a2aa0 85%, #2f3bb0);
+color: #a31851;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+@media (forced-colors: none) {
+html:not(.js) .front h1 {
+background: linear-gradient(#c3480e, #ac125c 50%, #2f3bb0);
+-webkit-background-clip: text;
 background-clip: text;
 -webkit-text-fill-color: transparent;
+}
+}
+}
+@media (max-aspect-ratio: 85/100) {
+html:not(.js) .s-name {
+padding-top: 8rem;
+}
 }
 
 html:not(.js) .front {
@@ -495,6 +568,19 @@ html:not(.js) .app h3:has(.curl) {
 display: flex;
 align-items: center;
 gap: 0.32em;
+}
+@media (min-aspect-ratio: 85/100) {
+.js:not(.lit) .s-studio .app h3 {
+position: relative;
+}
+.js:not(.lit) .app h3 .curl {
+display: block;
+position: absolute;
+right: calc(100% + min(12vw, 12svh));
+width: min(24vw, 32svh);
+top: 0;
+transform: rotate(6deg);
+}
 }
 html:not(.js) .app h3 .curl {
 display: block;

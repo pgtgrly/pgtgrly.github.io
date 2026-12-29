@@ -14,7 +14,9 @@ const gl=canvas.getContext('webgl2',{
 antialias:false,
 alpha:false,
 depth:false,
-powerPreference:'high-performance',
+powerPreference:document.documentElement.hasAttribute('data-low-power')
+?'low-power'
+:'high-performance',
 preserveDrawingBuffer:keep,
 });
 if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw new Error('no float pictures here');

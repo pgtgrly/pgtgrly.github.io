@@ -62,6 +62,7 @@ else study(i).draw(s);
 }
 }
 journey({
+topInset:56,
 pixels:2240000,
 settle:30,
 size:paper.fit,

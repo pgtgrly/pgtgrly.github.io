@@ -61,16 +61,19 @@ cut(0);
 }
 
 
-function words(x,el){
+function words(pens,el){
 if(!el)return;
 const base=el.getBoundingClientRect(),
 walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),
 R=document.createRange();
+for(const x of pens){
 x.textBaseline='alphabetic';
 arrows(x,el,base);
+}
 for(const h of el.querySelectorAll('[data-ink]')){
 if(away(h))continue;
 const b=h.getBoundingClientRect();
+for(const x of pens){
 if(h.dataset.ink==='mark'){
 const H=b.height,
 X=b.left-base.left,
@@ -110,24 +113,28 @@ hh*0.86,
 hh*0.17,
 );
 }
-for(const a of el.querySelectorAll('.aside'))if(!away(a))slip(x,a,base);
+}
+for(const a of el.querySelectorAll('.aside'))if(!away(a))for(const x of pens)slip(x,a,base);
 while(walk.nextNode()){
 const n=walk.currentNode,
 P=n.parentElement;
 if(!n.data.trim()||P.closest('[data-ink],.vh')||away(P))continue;
 const cs=getComputedStyle(P);
+const dark=+cs.color.match(/\d+/)<128;
+for(const x of pens){
 x.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
 x.fillStyle=x.strokeStyle=cs.color;
-const dark=+cs.color.match(/\d+/)<128;
 x.lineWidth=parseFloat(cs.fontSize)*0.026;
 if('letterSpacing'in x)x.letterSpacing=cs.letterSpacing==='normal'?'0px':cs.letterSpacing;
-const as=x.measureText('Hg').fontBoundingBoxAscent;
+}
+const as=pens[0].measureText('Hg').fontBoundingBoxAscent;
 let line='',
 L=0,
 top=-1e9,
 right=0;
 const out=()=>{
 if(!line.trim())return;
+for(const x of pens){
 x.fillText(line,L-base.left,top-base.top+as);
 if(dark)x.strokeText(line,L-base.left,top-base.top+as);
 if(P.closest('a,button')&&!P.closest('.s-type .list span')){
@@ -137,6 +144,7 @@ top-base.top+as+parseFloat(cs.fontSize)*0.13,
 right-L,
 Math.max(1.5,parseFloat(cs.fontSize)*0.06),
 );
+}
 }
 };
 for(const m of n.data.matchAll(/\S+\s*/g)){
@@ -188,31 +196,36 @@ c.stroke();
 c.restore();
 }
 
-export function print(i,side,P){
-const key=i+':'+side+':'+state.version;
-if(P.key===key)return;
-P.key=key;
+
+export function print(i,left,right){
+const key=i+':'+state.version;
+if(left.key===key&&right.key===key)return;
+const el=sheets[i],
+edge=beside(),
+k=TS;
+for(const P of[left,right]){
 P.ensure();
 const x=P.x,
-k=TS;
+side=P===left?-1:1;
 x.setTransform(1,0,0,1,0,0);
 x.clearRect(0,0,P.c.width,P.c.height);
 x.setTransform(k,0,0,k,side<0?PW*k:0,(PH/2)*k);
 pops[i].print(x,PW,PH/2);
-const el=sheets[i];
-if(el&&beside())ornament(x,i,side);
-else if(el){
+if(el&&edge)ornament(x,i,side);
+x.setTransform(k/100,0,0,k/100,side<0?0:-PW*k,0);
+P.key=key;
+P.t.needsUpdate=true;
+}
+if(el&&!edge){
 const t=el.style.transform;
 el.style.transform='none';
-x.setTransform(k/100,0,0,k/100,side<0?0:-PW*k,0);
-words(x,el);
+words([left.x,right.x],el);
 el.style.transform=t;
 }
-P.t.needsUpdate=true;
 }
 
 export const reprint=()=>{
-if(!still&&state.pin==null){
+if(!still&&state.pin==null&&state.open===1&&Math.abs(state.pos-state.current)<0.01){
 for(let i=0;i<2;i++)pool[i].keep();
 wipe.value=0;
 }
@@ -234,7 +247,7 @@ dot=unit();
 if(!tight)el.style.setProperty('--hit',Math.ceil(43/dot)+'px');
 
 if(tight)
-shrink(el,parts,el.closest('.s-studio')?1520:el.closest('.s-type')?1810:1816,dot,turned);
+shrink(el,parts,el.closest('.s-studio')?1560:el.closest('.s-type')?1810:1816,dot,turned);
 else
 for(const part of parts)
 shrink(part,[part],el.closest('.s-type')?470:part.matches('.list')?501:432,dot,turned);
@@ -247,9 +260,22 @@ small=list?list.querySelector('span'):parts[0].querySelector('p:not(.aside)'),
 size=parseFloat(getComputedStyle(small||box).fontSize),
 least=Math.min(15/dot/size,2),
 high=()=>parts.reduce((sum,part)=>sum+part.offsetHeight,0);
-for(let k=Math.max(least,1);k>(list?least-0.01:0.6);k-=0.03){
-box.style.setProperty('--fit',k);
+
+
+const start=Math.max(least,1),
+end=list?least-0.01:0.6;
+const set=(i)=>box.style.setProperty('--fit',start-i*0.03);
+set(0);
 if(high()<=room)return;
+let lo=0,
+hi=Math.max(0,Math.ceil((start-end)/0.03)-1);
+while(lo+1<hi){
+const mid=(lo+hi)>>1;
+set(mid);
+if(high()>room)lo=mid;
+else hi=mid;
 }
+set(hi);
+if(high()<=room)return;
 if(list?.hasAttribute('data-more'))share(list,room-high()+list.offsetHeight,turned);
 }

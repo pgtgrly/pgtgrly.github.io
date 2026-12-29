@@ -145,6 +145,11 @@ display: block;
 opacity: 0;
 touch-action: pan-y;
 }
+
+
+html:not(.lit) .wall {
+pointer-events: none;
+}
 .lit .wall {
 opacity: 1;
 }

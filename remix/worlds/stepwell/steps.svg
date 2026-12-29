@@ -1,0 +1,82 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 710">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#ff7c47" stop-opacity="0"/><stop offset=".83" stop-color="#f9a54b"/>
+    </linearGradient>
+    <linearGradient id="pool" x2="0" y2="1">
+      <stop stop-color="#0a2b32"/><stop offset=".5" stop-color="#12605e"/><stop offset="1" stop-color="#093134"/>
+    </linearGradient>
+    <linearGradient id="glow">
+      <stop stop-color="#ffd289"/><stop offset="1" stop-color="#c66b3d"/>
+    </linearGradient>
+    <pattern id="stones" width="64" height="28" patternUnits="userSpaceOnUse">
+      <path fill="#8d4435" d="M0 0h64v28H0z"/>
+      <path fill="none" stroke="#633139" stroke-width="2" d="M0 0h64M0 14h64M28 0v14m26 0v14"/>
+      <path fill="#ae5a40" d="M1 1h26v12H1zM4 15h25v12H4z"/>
+    </pattern>
+    <g id="window">
+      <path fill="#f3a755" d="M0 0h60v65H0z"/>
+      <path fill="#452534" d="M8 65V29q0-13 22-24 22 11 22 24v36"/>
+      <path fill="#271c28" d="M18 65V34q0-13 17-21 17 8 17 21v31"/>
+    </g>
+    <g id="arch">
+      <path fill="#512837" d="M-80 0h160v11h-160zM-72 11h144v87H-72z"/>
+      <use href="#window" x="-62" y="18"/><use href="#window" x="2" y="18"/>
+      <path fill="#f9bf75" d="M-86-3h172v6h-172zM-76 11H76v5H-76zM-77 83H77v6H-77z"/>
+    </g>
+    <g id="dome">
+      <path fill="#873a31" d="M-52-13Q-49-40 0-55q49 15 52 42Z"/>
+      <path fill="#e89345" d="M-52-13Q-49-40 0-55q-20 22-17 42Z"/>
+      <path fill="#512736" d="M-63-14H63L49 0h-98Z"/>
+      <path fill="#ffdf97" d="M-64-14H64v4H-64zM-45 0h9v50h-9zM36 0h9v50h-9zM-5-55l5-23 5 23z"/>
+      <path fill="#2c1d28" d="M-37 0h74v49h-8V24Q29 10 0 4q-29 6-29 20v25h-8Z"/>
+    </g>
+    <g id="rise">
+      <path fill="#562532" d="M0 80V66h21V54h21V42h21V30h21V18h21V6h21V0h25v93H0z"/>
+      <path fill="url(#glow)" d="M0 80V66h21V54h21V42h21V30h21V18h21V6h21V0h12v80Z"/>
+      <path fill="none" stroke="#ffdc8a" stroke-width="4" d="M0 67h21V55h21V43h21V31h21V19h21V7h21V1h12"/>
+      <path fill="none" stroke="#b8653c" stroke-width="2" d="M0 68h21v11m0-23h21v21m0-33h21v36m0-48h21v48m0-60h21v57m0-69h21v72"/>
+      <path fill="#803738" d="M0 80h138v7H0z"/>
+    </g>
+    <g id="bank">
+      <path fill="#854037" d="M0 184q55-53 94 3 61-61 103-2 62-38 116 39H0Z"/>
+      <use href="#dome" x="99" y="95"/>
+      <path fill="#492532" d="M0 139h195v225H0z"/>
+      <use href="#arch" x="99" y="144"/><use href="#arch" x="252" y="213"/>
+      <path fill="url(#stones)" d="M0 217h178v75h166v66h60v64H0Z"/>
+      <path fill="#ffd07d" d="M0 216h178v7H0zM178 291h166v7H178zM344 358h56v6h-56z"/>
+      <use href="#rise" transform="translate(343 286) scale(-1 1)"/>
+      <use href="#rise" transform="translate(172 212) scale(-1 1)"/>
+      <path fill="#472432" d="M0 280h177v70h95v59h40v60H0z"/>
+      <use href="#rise" x="0" y="294"/><use href="#rise" x="96" y="369"/>
+      <use href="#arch" x="64" y="387"/>
+      <path fill="#311e2b" d="M0 460h270v43H143v80H0Z"/>
+      <use href="#rise" x="136" y="427"/><use href="#rise" x="0" y="502"/>
+      <path fill="#6d3338" d="M0 558h150v23H87v49H41v80H0Z"/>
+      <path fill="#d36c40" d="M0 554h150v8H0zM0 580h89v8H0zM0 630h41v8H0z"/>
+    </g>
+  </defs>
+<path fill="url(#sky)" d="M0 0h800v370H0z"/>
+  <circle cx="400" cy="144" r="79" fill="#ffda83"/>
+  <circle cx="400" cy="144" r="66" fill="#ffedac"/>
+  <path fill="none" stroke="#542539" stroke-width="5" stroke-linecap="round" d="M217 125q14 1 23 15 7-14 18-16m-6 40q10 2 17 12 6-11 15-13m217-89q11 1 18 12 7-13 17-14"/>
+  <path fill="#b8543f" d="M0 245q75-49 157-39l52-36 77 17 38-28 63 37 50-17 49 26 74-52 240 97v222H0Z"/>
+  <use href="#dome" transform="translate(400 221) scale(.72)"/>
+  <path fill="#69303a" d="M242 249h316v195H242Z"/>
+  <use href="#arch" x="400" y="257"/>
+  <path fill="url(#pool)" d="M0 363h800v347H0z"/>
+  <path fill="#2a7770" d="M96 378h618v94H662v53H593v56H207v-56H138v-53H96Z"/>
+  <path fill="#14464a" d="M96 378h618v71H556v56H244v-56H96Z"/>
+  <path fill="#f6be63" d="M368 389h64v4h-64zm-26 43h94v4h-94zm38 11h88v4h-88zm-10 42h44v4h-44zm48 23h41v4h-41zm-83 23h96v5h-96zm68 16h32v4h-32zm-33 63h42v4h-42z"/>
+  <path fill="none" stroke="#7ed7a0" stroke-width="4" d="M182 565h75m15-36h25m225-86h124m-158 67h37m-95 102h67m-296 5h41m300-28h55M319 441h41m-39 123h42m99-87h65M263 603h50"/>
+  <use href="#bank"/>
+  <use href="#bank" transform="translate(800 0) scale(-1 1)"/>
+  <g id="lamp" transform="translate(270 567)">
+    <ellipse fill="#051d2b" rx="36" ry="7"/>
+    <path d="M-23-10q23 34 46 0Z" fill="#d96131"/>
+    <path d="M0-35q17 23 0 25-18-2 0-25" fill="#fff3b1"/>
+    <path fill="#ffb948" d="M-8 13H9v3H-8zm4 8h7v3h-7z"/>
+  </g>
+  <use href="#lamp" x="266" y="-33"/><use href="#lamp" x="194" y="79"/>
+</svg>

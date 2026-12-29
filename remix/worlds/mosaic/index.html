@@ -39,6 +39,7 @@ look: {"name": "mosaic", "first_ink": "#fff1cf", "title": "Mosaic", "says": "A v
 <link rel="modulepreload" href="/remix/worlds/mosaic/harbour.js">
 <link rel="modulepreload" href="/remix/worlds/mosaic/arches.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#stone">Skip to the words</a>
@@ -46,9 +47,7 @@ look: {"name": "mosaic", "first_ink": "#fff1cf", "title": "Mosaic", "says": "A v
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="stop pool" data-stop="name">
   <nav aria-label="Site">
-    <a href="/remix/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
+    {% include remix/site-links.html %}
   </nav>
   <h1 data-view>{{ t.name }}</h1>
   <div class="inscription">
@@ -66,7 +65,7 @@ look: {"name": "mosaic", "first_ink": "#fff1cf", "title": "Mosaic", "says": "A v
       </div>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ul class="records">
-        {% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}<span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
       </ul>
     </div>
   </section>
@@ -98,7 +97,7 @@ look: {"name": "mosaic", "first_ink": "#fff1cf", "title": "Mosaic", "says": "A v
         <p class="aside live"><button type="button" data-water="writing">Pour the ink</button></p>
       </div>
       <ol class="records">
-        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}<span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
       </ol>
       <div class="row">
         <a href="/remix/blog/">{{ t.say.posts }}</a>
@@ -113,12 +112,19 @@ look: {"name": "mosaic", "first_ink": "#fff1cf", "title": "Mosaic", "says": "A v
       <h2>Find me</h2>
       <p class="aside live"><button type="button" data-water="end">Turn the sun</button></p>
     </div>
-    <ul class="row links">
-      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
-      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-    </ul>
-    <p class="row doors">{% for e in ways_out %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}<a href="#top">Back to the pool</a></p>
+    <div class="row links">
+      <ul class="routes">
+        {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      </ul>
+      <ul class="routes">
+        <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+        <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      </ul>
+    </div>
+    <p class="row doors">
+      <span class="routes">{% for e in ways_out limit: 2 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}</span>
+      <span class="routes">{% for e in ways_out offset: 2 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}<a href="#top">Back to the pool</a></span>
+    </p>
   </div>
 </footer>
 <script type="module" src="/remix/worlds/mosaic/scene.js"></script>

@@ -117,15 +117,16 @@ void main() {
 
 export const STAMP=`#version 300 es
 precision highp float;
-in vec2 uv;
+uniform vec2 uOffset;
 uniform sampler2D tA, tL, tR;
 layout(location = 0) out vec4 a;
 layout(location = 1) out vec4 b;
 layout(location = 2) out vec4 c;
 void main() {
-  a = texture(tA, uv);
-  b = texture(tL, uv);
-  c = texture(tR, uv);
+  ivec2 here = ivec2(gl_FragCoord.xy) - ivec2(uOffset);
+  a = texelFetch(tA, here, 0);
+  b = texelFetch(tL, here, 0);
+  c = texelFetch(tR, here, 0);
   b.a = a.a;
   c.a = a.a;
   if (a.a < .004) discard;

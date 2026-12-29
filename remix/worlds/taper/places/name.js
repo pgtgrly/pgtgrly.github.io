@@ -47,13 +47,20 @@ const SHELF={y:2.95,z:-1.3,deep:0.62};
 export class Name extends Place{
 constructor(world){
 super(world,'name');
-this.set=KINDS[this.kind];
+const layout=KINDS[this.kind];
+
+
+this.set=
+world.tall&&world.h<780
+?{...layout,edge:mix(4.08,layout.edge,smooth(568,780,world.h))}
+:layout;
 this.frame=this.squat(this.set.frame);
 this.letters=[];
 this.key=13;
 }
 squat(frame){
 const{tall,aspect}=this.world;
+if(this.world.low)return{...frame,at:[0,0.42,0],high:6.8};
 const k=tall?smooth(...SQUAT,aspect):0;
 const[x,y,z]=frame.at;
 return{...frame,at:[x,y+LESS[0]*k,z],high:frame.high+LESS[1]*k};
@@ -95,14 +102,27 @@ x+=g.w+GAP;
 if(tall)this.shelf(reach);
 this.pour(reach,strokes,gaps[0]??0);
 const el=$('[data-pin="bio"]');
-const[tx,ty]=set.text;
-const bio=this.pin(el,set.room,[tx,ty,set.edge+0.01]);
+const[,ty]=set.text;
+const compact=tall&&set.edge<KINDS.tall.edge;
+const room=compact
+?(world.w-2*Math.max(16,world.w*0.055))/(this.ppu*this.nearer([0,ty,set.edge+0.01]))
+:set.room;
+const tx=compact?-room/2:set.text[0];
+const bio=this.pin(el,room,[tx,ty,set.edge+0.01]);
 const note=this.pin(
 $('.aside',this.el),
 set.note,
 tall?[tx,ty-bio.high-0.08,set.edge+0.01]:[0.75,ty-0.03,set.edge+0.01],
 );
 
+if(world.low){
+const margin=Math.max(18,world.w*0.052);
+const mark=world.w*0.752;
+const top=world.h*0.707;
+this.fit(bio,margin,top,mark-margin-9);
+this.fit(note,mark,top+3,world.w-mark-margin);
+return;
+}
 const bottom=Math.min(ty-bio.high,note.o[1]-note.high);
 this.fall=[0,Math.min(0,bottom-FOOT-this.foot(bio.o[2])),0];
 }

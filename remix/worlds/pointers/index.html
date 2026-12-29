@@ -11,6 +11,7 @@ look: {"name": "pointers", "first_ink": "#fff", "title": "Pointers", "says": "Wh
 <link rel="modulepreload" href="/remix/worlds/pointers/main.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -20,10 +21,12 @@ look: {"name": "pointers", "first_ink": "#fff", "title": "Pointers", "says": "Wh
 {% include remix/exits.html %}
 <canvas class="view" aria-hidden="true"></canvas>
 <main>
-  <header class="stop intro" id="me" tabindex="-1"><div class="text">
+  <header class="stop intro" id="me" tabindex="-1">
+    {% include remix/worlds/pointers/tideline.html %}
+    <div class="text">
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
     <p class="note aside" data-note>Tap the shore to send the arrows into the air.</p>
   </div></header>
   <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="text">

@@ -1,4 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import{lowPower}from'/remix/parts/surface.js';
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{painted}from'/remix/parts/kit/geo.js';
@@ -18,7 +19,7 @@ dry(target);
 export const tex=(cv,srgb)=>{
 const t=new T.CanvasTexture(cv);
 t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;
-t.anisotropy=8;
+t.anisotropy=lowPower?2:8;
 t.onUpdate=dry;
 t.addEventListener('dispose',unused);
 return t;

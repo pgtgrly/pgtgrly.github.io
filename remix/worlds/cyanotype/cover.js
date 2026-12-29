@@ -18,6 +18,7 @@ sin,
 cos,
 hypot,
 }from'/remix/parts/paintbox.js';
+import{compact}from'./stock.js';
 import{PAPER}from'./herbarium.js';
 
 const W=954,
@@ -62,7 +63,7 @@ b=r()*H;
 oval(c,a,b,0.21+r()*1.37,0.22+r()*0.71,r()<0.86?'#0002':'#0009',r()*PI);
 }
 },
-1.32,
+compact?1:1.32,
 );
 }
 function crest(c,x,y,k,turn){
@@ -173,7 +174,7 @@ last.iw!==iw||
 last.narrow!==narrow||
 last.sharp!==sharp
 ){
-const d=min(sharp,1.42,Math.sqrt(1340000/(w*h)));
+const d=min(sharp,1.42,Math.sqrt((compact?610000:1340000)/(w*h)));
 sheet??=document.createElement('canvas');
 const width=Math.ceil(w*d),
 height=Math.ceil(h*d);

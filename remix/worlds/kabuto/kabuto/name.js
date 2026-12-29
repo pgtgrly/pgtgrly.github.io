@@ -62,7 +62,9 @@ rows,
 sheet:bent({radius:BEND}),
 dye(c,r,part){
 const hit=found(c,r,part);
-return hit?fade((hit.line+hit.down)/LINES.length):INDIGO;
+
+
+return hit?fade((0.854*(hit.line+hit.down))/LINES.length):INDIGO;
 },
 
 when(c,r,part){

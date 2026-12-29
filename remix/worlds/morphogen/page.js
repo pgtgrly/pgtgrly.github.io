@@ -1,9 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{whileVisible}from'/remix/parts/visible.js';
+import{bookmark}from'/remix/parts/reader.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
+import{whileVisible,whenVisible}from'/remix/parts/visible.js';
+import{lowPower}from'./window.js';
 import{$,S,r,root,cv,px,pin,warm,still,held}from'./set.js';
 import{size,lay,stand,draw}from'./layout.js';
-import{acts,hire,move}from'./cast.js';
+import{acts,hire,move,dismiss}from'./cast.js';
 import{stars}from'./burst.js';
 import{look,tap,over}from'./pointing.js';
 import{repaint}from'./chips.js';
@@ -18,6 +21,9 @@ function visit(){
 const mid=scrollY+S.H/2;
 let best=Infinity;
 let now=S.now;
+
+const fish=acts.find((c)=>c.selected);
+if(fish?.seen&&!fish.w)hire(fish);
 for(const c of acts){
 const away=Math.max(0,c.top-mid,mid-c.top-c.high);
 if(away<best){
@@ -27,7 +33,7 @@ now=c;
 c.close=isClose(c);
 if(c.close&&!c.want){
 c.want=true;
-if(c.a&&c!==acts[0])c.w.postMessage({t:'grow'});
+if(c.a&&c!==acts[0]&&!held)c.w.postMessage({t:'grow'});
 }
 if(c.seen&&!c.w&&!c.asleep)hire(c);
 }
@@ -80,9 +86,11 @@ scrolled=null;
 function loop(ms){
 if(!alive)return false;
 const gap=Math.max(0,ms-last);
+if(lowPower&&!still&&!S.dirty&&scrollY===scrolled&&gap<30)return;
 last=ms;
 if(!S.W&&!size())return;
 if(!still){
+scrolled=scrollY;
 pace(gap);
 frame(Math.min(0.05,gap/1000));
 }else if(S.dirty||scrollY!==scrolled){
@@ -92,26 +100,46 @@ frame(0);
 }
 
 
-cv.addEventListener('webglcontextlost',()=>{
+const life=new AbortController();
+const{signal}=life;
+function stop(){
 alive=false;
-for(const c of acts)c.w?.terminate();
+life.abort();
+dismiss();
 root.classList.remove('js','lit','grown');
-});
+}
+cv.addEventListener('webglcontextlost',stop,{signal});
+cv.addEventListener('growthfailed',stop,{signal});
+const restore=bookmark('.wall');
+root.classList.add('js');
 size();
-hire(acts[0]);
-addEventListener('resize',()=>{
-if(size()&&(held||document.hidden))frame(0);
-});
-new ResizeObserver(()=>{
+restore();
+const turns=pageTurns('.wall',{signal});
+addEventListener(
+'resize',
+()=>{
+if(!size())return;
+turns.fit();
+if(pin!=null&&!document.hidden)frame(0);
+},
+{signal},
+);
+const watch=new ResizeObserver(()=>{
 lay();
 S.dirty=true;
-}).observe($('main'));
+});
+watch.observe($('main'));
+signal.addEventListener('abort',()=>watch.disconnect());
 if(location.hash&&!held)setTimeout(()=>$(location.hash)?.scrollIntoView(),60);
 
 
 async function dressed(){
+if(document.hidden)await whenVisible();
+if(!alive)return;
 frame(0);
 for(let i=0;i<1200;i++){
+if(document.hidden)await whenVisible();
+if(!alive)return;
 stand();
 const here=acts.filter((c)=>c.seen&&!c.asleep);
 for(const c of here){
@@ -123,22 +151,42 @@ await new Promise((done)=>setTimeout(done,50));
 }
 }
 const shown=()=>{
-root.classList.add('lit','grown');
+if(!alive)return;
+root.classList.add('lit');
 document.title+=' ready';
 };
 if(pin==null){
+if(!still){
 whileVisible(loop,{
+signal,
 resume(time){
 last=time;
 },
 });
-if(still)
-dressed().then(()=>{
-for(const c of acts)act(c,0.05);
-draw();
-shown();
+}else{
 
+let waiting=0;
+const ask=()=>{
+if(!alive||document.hidden){
+if(waiting)cancelAnimationFrame(waiting);
+waiting=0;
+}else if(!waiting)
+waiting=requestAnimationFrame((time)=>{
+waiting=0;
+loop(time);
 });
+};
+S.request=ask;
+addEventListener('scroll',ask,{signal,passive:true});
+document.addEventListener('visibilitychange',ask,{signal});
+signal.addEventListener('abort',ask);
+dressed().then(()=>{
+if(!alive)return;
+for(const c of acts)act(c,0.05);
+S.dirty=true;
+shown();
+});
+}
 }else{
 
 const world=(window.world={
@@ -175,4 +223,6 @@ console.log('tris',cost.join());
 shown();
 });
 }
-requestAnimationFrame(()=>root.classList.add('lit'));
+requestAnimationFrame(()=>{
+if(alive)root.classList.add('lit');
+});

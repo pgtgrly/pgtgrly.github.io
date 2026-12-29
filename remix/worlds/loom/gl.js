@@ -1,12 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-export function open(canvas){
+export function open(canvas,light){
 try{
 return canvas.getContext('webgl2',{
 antialias:false,
 alpha:false,
 depth:false,
-powerPreference:'high-performance',
+powerPreference:light?'low-power':'high-performance',
 });
 }catch{
 return null;

@@ -6,10 +6,9 @@
 
 
 import{linked,prepared}from'/remix/parts/linking.js';
+import{lowPower,paced}from'/remix/parts/surface.js';
 import{VERTEX,ADD,BLUR,COPY,FINAL,UNROLL}from'./shaders.js';
 
-const ANGLES=1536,
-STEPS=256;
 const FEW=3;
 export const GLOW=4;
 
@@ -18,7 +17,7 @@ const gl=canvas.getContext('webgl2',{
 alpha:false,
 antialias:false,
 depth:false,
-powerPreference:'high-performance',
+powerPreference:lowPower?'low-power':'high-performance',
 failIfMajorPerformanceCaveat:true,
 });
 if(!gl)return null;
@@ -26,6 +25,12 @@ const card=gl.getExtension('WEBGL_debug_renderer_info');
 const basic=/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
 );
+
+
+const lean=basic||lowPower,
+passes=lean?7:8,
+steps=2**passes,
+angles=lean?768:1536;
 const quad=gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER,quad);
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -110,7 +115,7 @@ gl.viewport(0,0,w,h);
 }
 const fill=()=>gl.drawArrays(gl.TRIANGLES,0,3);
 const[far,near,burn]=[sheet(),sheet(),sheet()],
-rolls=[target(ANGLES,STEPS,true),target(ANGLES,STEPS,true)];
+rolls=[target(angles,steps,true),target(angles,steps,true)];
 let W=1,
 H=1,
 small=null,
@@ -127,6 +132,7 @@ sizes.set(t,size);
 
 return{
 basic,
+pace:(draw)=>paced(gl,draw),
 size(w,h){
 if(W===w&&H===h&&small)return;
 W=w;
@@ -172,12 +178,13 @@ size,
 spot,
 reach,
 thick:mood.thick*s.e,
+slice:1/steps,
 bare:lights.map((l)=>l[3]??0),
 });
 fill();
-for(let i=0;i<8;i++){
+for(let i=0;i<passes;i++){
 onto(rolls[1-(i%2)]);
-use(P.ADD,{picture:rolls[i%2].t,hop:2**i/STEPS});
+use(P.ADD,{picture:rolls[i%2].t,hop:2**i/steps});
 fill();
 }
 
@@ -204,7 +211,7 @@ back:far,
 front:near,
 burn,
 bloom:from,
-way:rolls[0].t,
+way:rolls[passes%2].t,
 size,
 spot,
 reach,

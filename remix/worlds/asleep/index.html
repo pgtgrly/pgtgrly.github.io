@@ -11,6 +11,7 @@ look: {"name": "asleep", "first_ink": "#fff", "title": "Asleep", "says": "The pa
 <link rel="modulepreload" href="/remix/worlds/asleep/main.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -23,7 +24,7 @@ look: {"name": "asleep", "first_ink": "#fff", "title": "Asleep", "says": "The pa
   <header class="stop intro" id="me" tabindex="-1"><div class="text">
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
     <p class="note aside" data-hush>It’s asleep. Tap the fur and watch a ripple run across it.</p>
   </div></header>
   <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="text">

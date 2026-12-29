@@ -1,0 +1,28 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+<!-- The souvenir patch on the front of the scorebook. -->
+<defs>
+ <path id="star" d="M0 -21L6 -7L20 -7L9 3L13 17L0 10L-13 17L-9 3L-20 -7L-6 -7Z" fill="#ffc159"/>
+ <g id="seam">
+  <path d="M-80 -75C-28 -44 -28 44 -80 75" fill="none" stroke="#a5182e" stroke-width="5"/>
+  <path d="M-84 -60C-42 -34 -42 34 -84 60M-66 -78C-11 -38 -11 38 -66 78" stroke="#c62935" stroke-width="8" stroke-dasharray="3 10" fill="none"/>
+ </g>
+ <g id="willow">
+   <path d="M185 433Q300 426 443 389Q467 391 449 410Q284 454 185 448Z" fill="#faa542" stroke="#051528" stroke-width="6"/>
+   <path d="M250 433L443 395" stroke="#ffe698" stroke-width="4"/>
+ </g>
+</defs>
+<path d="M20 170L300 42L580 170V398L300 562L20 398Z" fill="#ae2036" stroke="#ffda9b" stroke-width="5"/>
+<path d="M33 181L300 60L567 181V389L300 543L33 389Z" fill="#061c37" stroke="#fff1c9" stroke-width="4" stroke-dasharray="6 5"/>
+<path d="M64 168H536M64 432H536" stroke="#96122e" stroke-width="8"/>
+<g transform="translate(300 136) scale(.73) rotate(-16)">
+  <circle r="110" fill="#fff5d9" stroke="#061c37" stroke-width="9"/>
+  <use href="#seam"/><use href="#seam" transform="scale(-1 1)"/>
+</g>
+<use href="#star" transform="translate(159 149)"/><use href="#star" transform="translate(441 149)"/>
+<use href="#willow"/><use href="#willow" transform="translate(600 0) scale(-1 1)"/>
+<path d="M10 195H590L572 290L590 406H10L28 293Z" fill="#0f2e54" stroke="#ffc159" stroke-width="6"/>
+<path d="M21 206H579M21 395H579" stroke="#ffecd3" stroke-width="4" stroke-dasharray="6 8"/>
+<use href="#star" transform="translate(300 476) scale(1.5)"/>
+<use href="#star" transform="translate(236 465) scale(.53)"/><use href="#star" transform="translate(364 465) scale(.53)"/>
+</svg>

@@ -50,7 +50,7 @@ localStorage.setItem('woods-'+k,v);
 };
 const fail=(e)=>{
 console.info(
-'The picture could not start, so the page is showing its words alone.',
+'The picture could not start, so the page is showing the wood in print.',
 String(e?.stack||e).slice(0,1500),
 );
 root.classList.remove('deep','lit');
@@ -187,7 +187,7 @@ f=u-i;
 return{a:i,b:i+1,t:smooth(0.27,0.73,f),f};
 };
 
-const begin=()=>(["/remix/worlds/woods/scene.js","/remix/worlds/woods/state.js","/remix/parts/speller.js","/remix/worlds/woods/stage.js","/remix/worlds/woods/light.js","/remix/worlds/woods/stuff.js","/remix/worlds/woods/mind.js","/remix/worlds/woods/plates.js","/remix/worlds/woods/things.js","/remix/parts/marks.js","/remix/worlds/woods/mood.js","/remix/worlds/woods/voice.js","/remix/parts/sound/page.js","/remix/worlds/woods/draw.js","/remix/worlds/woods/live.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
+const begin=()=>import('./scene.js');
 
 canvas?.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();

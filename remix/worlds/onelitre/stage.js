@@ -2,6 +2,7 @@
 
 import{state}from'./state.js';
 import{apps}from'/remix/parts/apps.js';
+import{lowPower}from'/remix/parts/surface.js';
 import words,{speller}from'/remix/parts/speller.js';
 import{open}from'./gpu.js';
 import{QUAD,CASTV,CASTIN,CAST,SKIN,NAMES}from'./plaster.js';
@@ -51,7 +52,7 @@ tallness=[],
 places=[],
 res=700,
 made='';
-state.scale=still||pin?1:soft?0.5:1;
+state.scale=still||pin?1:soft?0.5:lowPower?0.72:1;
 
 
 const isTray=()=>!!apps.app&&apps.app!==speller;
@@ -190,7 +191,9 @@ export const fit=()=>{
 const cw=canvas.clientWidth,
 ch=canvas.clientHeight;
 if(!cw||!ch)return false;
-const d=Math.min(devicePixelRatio,2),
+
+
+const d=Math.min(devicePixelRatio,lowPower&&!pin?Math.min(1.5,Math.sqrt(720000/(cw*ch))):2),
 W2=Math.round(cw*d),
 H2=Math.round(ch*d),
 u=document.querySelector('.unit').offsetHeight||ch,

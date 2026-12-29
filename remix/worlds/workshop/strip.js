@@ -25,7 +25,10 @@ const[vw,vh]=[canvas.clientWidth,canvas.clientHeight];
 const k=vh/H;
 const W=Math.ceil(vw/k);
 f={vw,vh,k,W,H,wide:vw/k,high:H,tall:false};
-const dpr=Math.min(devicePixelRatio||1,2);
+const dpr=Math.min(
+devicePixelRatio||1,
+document.documentElement.hasAttribute('data-low-power')?1:2,
+);
 [canvas.width,canvas.height]=[Math.round(vw*dpr),Math.round(vh*dpr)];
 const sheet=new Sheet(W,H);
 const lamps=new Lamps(sheet);

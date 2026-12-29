@@ -15,7 +15,7 @@ const TRAIL=26;
 const NEXT=1;
 
 export class Hunt{
-constructor({ride,shelves,at,model,pictures,two,play}){
+constructor({ride,shelves,at,model,pictures,two,play,signal}){
 Object.assign(this,{ride,shelves,two,play,wear:pictures.wear});
 this.word=[0,pictures.spare,1,0];
 this.dog=new Fetch(SIZE,this.word);
@@ -47,12 +47,16 @@ this.word[3]=badge.length;
 label.append(link);
 show();
 follow.hidden=choices.length<2;
-follow.addEventListener('click',()=>{
+follow.addEventListener(
+'click',
+()=>{
 stop=(stop+1)%choices.length;
 show();
 const shelf=choices[stop];
 this.seek({shelf,from:0,to:Math.min(COLUMN.signs,at[shelf].lines[0].length)});
-});
+},
+{signal},
+);
 }
 
 rest(t){

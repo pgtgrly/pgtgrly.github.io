@@ -199,7 +199,7 @@ B.flat(box(-s,-s,s,s),P.shell);
 B.dots([...box(-s,-s,s,s),[-s,-s]],0.06,P.earth,0.5);
 }
 
-export function sign(B,app,s,which){
+export function sign(B,app,s,which,path=loops(app,2)){
 const[sky,body,dark,edge]=[
 [P.azurite,P.orpiment,P.minium,P.lac],
 [P.malachite,P.blush,P.rose,P.indigo],
@@ -234,7 +234,7 @@ const[x,y]=line[i];
 B.gold(arc(x,y,s*0.034,0,TAU,8),W*0.85);
 }
 }
-const all=loops(app,2).map((l)=>l.map(([x,y])=>[x*s*1.5,-y*s*1.5]));
+const all=path.map((l)=>l.map(([x,y])=>[x*s*1.5,-y*s*1.5]));
 const within=([x,y],loop)=>{
 let on=false;
 for(let i=0,j=loop.length-1;i<loop.length;j=i++)

@@ -21,6 +21,7 @@ import{star,cage}from'./star.js';
 import{spot,stone}from'./signs.js';
 import{Waking,birds,beasts,studio}from'./alive.js';
 import{Sign}from'./words3.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{loaded}from'/remix/parts/faces.js';
 
 const $=(s)=>document.querySelector(s),
@@ -30,7 +31,8 @@ say=(t)=>{
 $('[data-say]').textContent=t;
 },
 PI=Math.PI;
-const tall=innerWidth/innerHeight<0.9;
+let tall=innerWidth/innerHeight<0.9;
+const depth=eye.reach;
 
 
 export function land(x,z){
@@ -53,8 +55,7 @@ return y;
 }
 
 
-const K=tall
-?[
+const portrait=[
 [0,[0,3.0,338],[0,24,190],40,0.05,1.05,60],
 [0.42,[0,3.2,226],[0,8,150],44,0.2,1.05,60],
 [0.72,[0,4,186],[-1,8,120],44,0.3,1.05,50],
@@ -66,8 +67,8 @@ const K=tall
 [5,[0,5.4,84],[0,7.4,0],42,0.1,1.05,60],
 [5.5,[40,38,30],[0,22,0],44,0.1,1,80],
 [6,[-44,53.5,-64],[6,17,22.6],44,0.1,1,90],
-]
-:[
+];
+const wide=[
 [0,[0,2.4,268],[0,2.4,190],36,0.05,1.05,60],
 [0.45,[0,3.0,218],[0,5.5,150],40,0.2,1.05,60],
 [0.72,[0,3,186],[-1,6.5,120],42,0.3,1.05,50],
@@ -80,17 +81,17 @@ const K=tall
 [5.5,[44,34,30],[0,22,0],44,0.1,1,80],
 [6,[-44,50.5,-64],[27,21,26],46,0.1,1,90],
 ];
-const key=(n)=>K.find((k)=>k[0]===n).slice(0,4);
-const short=!tall&&innerHeight<540,
-slab=(k,d,sx,sy,w,h,o)=>
-short
-?spot(k,d,Math.sign(sx)*0.41,-0.12,6.2,h<3.2?4.2:5.6,{
-...o,
-turn:o.turn*0.5,
-u:1.8,
-})
-:spot(k,d,sx,sy,w,h,o);
-const SIGN=tall
+function inscriptions(w,compact){
+const key=(n)=>(tall?portrait:wide).find((k)=>k[0]===n).slice(0,4);
+const slab=spot;
+if(compact)
+return Object.fromEntries(
+['about','job','writing','studio','star','end'].map((name,i)=>[
+name,
+inscription(key(i+1),tall?7.4:9.4,i===1||i===3?1:-1,w),
+]),
+);
+return tall
 ?{
 about:spot(key(1),7.4,0,-0.36,3.9,3.1),
 job:spot(key(2),7.4,0,-0.335,3.9,5.5),
@@ -107,6 +108,111 @@ studio:slab(key(4),9.4,0.5,0.0,4.9,5.0,{turn:-0.18}),
 star:slab(key(5),9.5,-0.56,-0.3,4.2,2.6,{turn:0.24}),
 end:slab(key(6),9.5,-0.52,-0.255,4.7,2.9,{turn:0.22}),
 };
+}
+
+
+function inscription(frame,d,side,w){
+const[,P,A,lens]=frame;
+const f=V(...A)
+.sub(V(...P))
+.normalize();
+const ratio=w.W/w.H;
+const view=tall?ratio:Math.max(ratio,1.54);
+const t=Math.tan((lens*PI)/360)*(tall?1.7:view/ratio);
+const height=2*d*t;
+const px=w.H/height;
+const width=tall?Math.min(w.W*0.908,680):Math.min(w.W*0.518,560);
+
+
+const room=tall?Math.min(w.viewHeight*0.588,530):w.viewHeight-Math.max(73,w.viewHeight*0.215);
+const y=1-((tall?1.29:1.13)*w.viewHeight)/w.H;
+const x=tall?0:side*(0.925-width/w.W);
+const p=spot(
+frame,
+d,
+(x*view)/Math.max(ratio,tall?0:1.5),
+y*(tall?1:view/ratio),
+width/px,
+room/px,
+{aspect:ratio},
+);
+return{
+...p,
+ry:Math.atan2(-f.x,-f.z),
+rx:Math.asin(f.y),
+px,
+pad:11/px,
+centreX:((1+x)*w.W)/2,
+centreY:((1-y)*w.H)/2,
+};
+}
+
+
+
+
+let current=[];
+let lastRead=0;
+function fitSigns(w,reading){
+tall=w.W/w.H<0.9;
+
+
+
+const small=parseFloat(getComputedStyle(w.canvas).minHeight);
+w.viewHeight=Math.min(w.H,small||innerHeight);
+const compact=tall||w.W<1060||w.H<628;
+document.documentElement.classList.toggle('cut-stone',compact);
+
+
+plan.routes[0].to=tall?99:-9;
+eye.reach=tall?45:depth;
+w.studio?.move(tall,compact);
+const signs=inscriptions(w,compact);
+for(const q of current){
+const s=signs[q.name];
+Object.assign(q,s,{u:s.u??1,pad:s.pad??(tall?0.22:0.3),compact});
+q.size();
+q.host.toggleAttribute('data-extra',q.travel>0);
+q.host.style.setProperty('--extra',q.travel?Math.round(q.travel*1.65)+'px':'');
+q.move?.();
+q.slide(lastRead);
+}
+w.measure();
+if(reading!=null){
+const active=current.find((q)=>q.i===Math.round(reading));
+const chosen=active&&readingApp(false,active.el);
+return chosen?active.read(chosen):reading;
+}
+}
+function openSigns(w){
+const restore=bookmark();
+return()=>{
+current=w.signs=Object.keys(inscriptions(w,false)).map((name)=>{
+const i=w.stop(name);
+return new Sign($(`[data-sign=${name}]`),{name,i,from:i-0.34,to:i+0.42});
+});
+w.onSize=(reading)=>fitSigns(w,reading);
+fitSigns(w);
+
+const watch=new ResizeObserver((changes)=>{
+let resize=false;
+for(const{target}of changes){
+const sheet=current.find((q)=>q.el===target);
+if(sheet&&sheet.full!==target.offsetHeight)resize=true;
+}
+if(!resize)return;
+const near=Math.round(lastRead);
+const target=fitSigns(w,lastRead);
+if(target!==lastRead&&near>0)scrollTo({top:w.scrollFor(target),behavior:'instant'});
+if(w.still)w.run?.(0);
+});
+for(const sheet of current)watch.observe(sheet.el);
+w.signal.addEventListener('abort',()=>watch.disconnect(),{once:true});
+restore((i,_section,target)=>{
+const at=current.find((q)=>q.i===i)?.read(target)??i;
+scrollTo({top:w.scrollFor(at),behavior:'instant'});
+});
+};
+}
 const NIGHT={
 zen:[0.01,0.016,0.045],
 hor:[0.1,0.078,0.085],
@@ -127,13 +233,19 @@ near:0.15,
 sway:0,
 
 
-at(u){
+unfold:openSigns,
+at(u,raw){
+lastRead=raw;
+for(const plate of current)plate.slide(raw);
 const walk=Math.min(6,u);
 const edge=walk<1||walk>5;
 return dwell(walk+(edge?0.28*Math.sin(Math.PI*(walk%1)):0),0.34);
 },
 sunFar:420,
-routes:[{from:-9,keys:K}],
+routes:[
+{from:-9,to:tall?99:-9,keys:portrait},
+{from:-9,keys:wide},
+],
 light:[
 [
 0,
@@ -454,10 +566,6 @@ yield'open';
 const St=w.part({from:0.1});
 
 
-w.signs=Object.entries(SIGN).map(([k,s])=>{
-const i=w.stop(k);
-return new Sign($(`[data-sign=${k}]`),{...s,from:i-0.34,to:i+0.42,pad:tall?0.22:0.3});
-});
 const ground0={about:0.3,job:-0.6,writing:-0.3,studio:0.4,star:-0.4,end:44};
 for(const[k,kind]of[
 ['about','step'],
@@ -475,14 +583,30 @@ update(dt,u){
 const t=k==='end'?0:smooth(i-0.42,i-0.82,u)+smooth(i+0.46,i+0.84,u);
 P.group.position.y=-t*7.5;
 if(t>0&&t<1&&w.water&&!w.still&&Math.random()<dt*26){
-const s=SIGN[k],
-q=(Math.random()-0.5)*s.w;
-w.water.drop(s.at[0]+Math.cos(s.ry)*q,s.at[2]-Math.sin(s.ry)*q,0.35,0.02);
+const s=q,
+delta=(Math.random()-0.5)*s.w;
+w.water.drop(s.at[0]+Math.cos(s.ry)*delta,s.at[2]-Math.sin(s.ry)*delta,0.35,0.02);
 }
 },
 });
-stone(bag,SIGN[k],ground0[k],tall?'low':kind);
-bag.all(M,P.group);
+
+
+const q=w.signs.find((s)=>s.name===k);
+const base={w:q.w,h:q.h,at:[0,0,0],rx:0,ry:0};
+const stand=new T.Group();
+P.group.add(stand);
+const cut=new Bag();
+
+
+const crown=tall||q.compact||k==='studio'?'low':kind;
+stone(cut,base,Math.min(-q.h/2-2.7,ground0[k]-q.at[1]),crown);
+cut.all(M,stand);
+q.move=()=>{
+stand.position.fromArray(q.at);
+stand.rotation.set(q.rx,q.ry,0,'YXZ');
+stand.scale.set(q.w/base.w,q.h/base.h,1);
+};
+q.move();
 }
 road(bag,r);
 w.lamps=wires(bag,r,[
@@ -618,7 +742,8 @@ works(bag.in(-30,0,55,PI/2),r);
 bag.all(M,St.group);
 yield;
 w.beasts=beasts(w,rng(21),w.water);
-w.studio=studio(w,rng(5),M,say,tall);
+w.studio=studio(w,rng(5),M,say,tall,document.documentElement.classList.contains('cut-stone'));
+document.documentElement.classList.add('forge');
 yield 4;
 terrace(bag.in(-44,45,-64,0.46),r);
 bag.all(M,scene);
@@ -672,7 +797,7 @@ U.uWalk.value=mix(w.P.z-15,-60,Math.max(U.uFeed.value,k));
 
 const out=smooth(0.8,0.35,u)*(0.86+0.14*Math.sin(w.t*1.1)*Math.sin(w.t*0.37+1));
 U.uGate.value=out*(1-k);
-if(tall)S.g.position.y=STAR[1]-4*smooth(0.8,0.35,u);
+S.g.position.y=STAR[1]-(tall?4*smooth(0.8,0.35,u):0);
 if(k>0){
 const n=(a,b)=>a.map((v,i)=>mix(v,b[i],k));
 for(const[un,nm]of[
@@ -715,15 +840,6 @@ if(w.water)w.water.centre(w.P.x*0.7+w.A.x*0.3,u<0.4?232:w.P.z-12);
 },
 };
 
-{
-const kind=()=>(innerWidth/innerHeight<0.9?1:innerHeight<540?2:0),
-was=kind();
-let t=0;
-addEventListener('resize',()=>{
-clearTimeout(t);
-if(innerWidth&&innerHeight&&kind()!==was)t=setTimeout(()=>startOver(),500);
-});
-}
 await loaded;
 let woke=0;
 try{
@@ -738,9 +854,10 @@ U.uWake.value=+Q.get('wake')||1;
 U.uWave.value=900*U.uWake.value;
 }
 const w=await start(plan);
-if(!Q.has('lab')){
-$('[data-wake]').addEventListener('click',()=>w.star2.toggle());
-$('[data-fuse]').addEventListener('click',()=>w.studio?.light());
+if(!Q.has('lab')&&!w.signal.aborted){
+const bound={signal:w.signal};
+$('[data-wake]').addEventListener('click',()=>w.star2.toggle(),bound);
+$('[data-fuse]').addEventListener('click',()=>w.studio?.light(),bound);
 w.star2.words();
 w.star2.ears.push((on)=>{
 if(!on)return;
@@ -753,23 +870,40 @@ effectsButton(
 $('[data-sound]'),
 ()=>import('./hum.js'),
 ({hum})=>hum(w),
+false,
+w.signal,
 );
 
-addEventListener('focusin',(e)=>{
+addEventListener(
+'focusin',
+(e)=>{
 const s=e.target.closest?.('.stop'),
 i=s?w.stop(s.dataset.stop):-1;
-if(i<0||!e.target.matches(':focus-visible')||s.classList.contains('on'))return;
-scrollTo({top:w.scrollFor(i),behavior:'instant'});
-});
-$('.skip').addEventListener('click',(e)=>{
+if(i<0||!e.target.matches(':focus-visible'))return;
+const sheet=current.find((plate)=>plate.i===i);
+if(!sheet)return;
+if(s.classList.contains('on')&&!sheet.travel)return;
+w.jump?.(sheet.read(e.target));
+},
+bound,
+);
+$('.skip').addEventListener(
+'click',
+(e)=>{
 e.preventDefault();
 scrollTo({top:w.scrollFor(1),behavior:'instant'});
 $('#about').tabIndex=-1;
 $('#about').focus({preventScroll:true});
-});
+},
+bound,
+);
 for(const a of $$('a[href="#top"]'))
-a.addEventListener('click',(e)=>{
+a.addEventListener(
+'click',
+(e)=>{
 e.preventDefault();
 scrollTo({top:0,behavior:w.still?'instant':'smooth'});
-});
+},
+bound,
+);
 }

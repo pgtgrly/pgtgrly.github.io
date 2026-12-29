@@ -34,7 +34,14 @@ s=slabs.find((q)=>q.k===k),
 wide=view.w/view.h,
 
 
-room=tall&&k==='studio'?Math.max(1.21,view.h/(view.h-112)):tall?1.36:1.34,
+room=
+tall&&k==='studio'
+?Math.max(1.21,view.h/(view.h-112))
+:tall
+?1.36
+:k==='studio'&&wide>1.6&&view.h<=480
+?1.24
+:1.34,
 h=Math.max(s.h*room,(s.w*1.07)/wide),
 x=s.x+s.w/2,
 y=s.y+s.h/2+sill;

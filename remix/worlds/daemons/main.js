@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{whileVisible}from'/remix/parts/visible.js';
+import{whenVisible,whileVisible}from'/remix/parts/visible.js';
 import{bookmark}from'/remix/parts/reader.js';
 import{cast as names}from'/remix/parts/words.js';
 import{loaded}from'/remix/parts/faces.js';
@@ -22,6 +22,8 @@ import{Sound}from'/remix/parts/sound/sound.js';
 import{plan as tune,READING}from'./tune.js';
 import{LOOKS,portrait}from'./bar.js';
 import{hud}from'./hud.js';
+
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 const{min,max,abs,exp,round,ceil,floor,sin,cos,PI,hypot,atan2}=Math,
 clamp=(x,a=0,b=1)=>min(b,max(a,x)),
 ease=(x)=>{
@@ -83,16 +85,20 @@ press=new Press();
 dark={jobs:[],busy:false,ask:shop()};
 }
 const byHand=()=>{
-if(!dark||dark.busy||!dark.jobs.length)return;
+if(!dark||dark.busy||!dark.jobs.length||D.hidden)return;
 dark.jobs.sort((a,b)=>a.rank-b.rank);
 const j=dark.jobs.shift();
 dark.busy=true;
-dark.ask({what:'photo',job:j}).then((im)=>{
+const job=lowPower?{...j,shot:{...j.shot,compact:true}}:j;
+dark.ask({what:'photo',job}).then((im)=>{
 dark.busy=false;
 cast.put(j.name,im);
 byHand();
 });
 };
+D.addEventListener('visibilitychange',()=>{
+if(!D.hidden)byHand();
+});
 
 
 
@@ -105,7 +111,7 @@ if(press&&(press.busy||press.jobs.length))scheduled=requestAnimationFrame(spool)
 const cast=new Cast((j)=>{
 if(dark){
 dark.jobs.push(j);
-setTimeout(byHand);
+if(!dark.busy&&dark.jobs.length===1)setTimeout(byHand);
 }else{
 press.order({
 rank:j.rank,
@@ -117,7 +123,7 @@ job:j,
 if(calm&&!scheduled)scheduled=requestAnimationFrame(spool);
 }
 });
-cast.slim=!!dark;
+cast.slim=!!dark||lowPower;
 function develop(){
 if(!press)return;
 press.step();
@@ -160,13 +166,14 @@ T=[];
 const can=$('#view'),
 ctx=can.getContext('2d',{alpha:false}),
 V=new View(8,8),
-front=new Front(cast,{still:posed||Q.has('still')}),
+front=new Front(cast,{still:posed||Q.has('still'),album:calm}),
 paper=new Paper(ORDER),
 sound=new Sound(tune),
 pointer={x:0.4,y:0.5},
 cam={x:0,y:0,z:0,a:0,hz:0,f:0,s:null,near:0};
 
 let sized=0;
+let titleReady;
 function size(){
 vw=calm?paper.box.job.clientWidth:innerWidth;
 vh=calm?vw*0.62:innerHeight;
@@ -177,7 +184,12 @@ k=calm?(vw>640?2:1):tall?2:max(2,round(vw/480));
 k=max(1,round(k*dpr))/dpr;
 W=(calm?floor:ceil)(vw/k);
 low=!calm&&vh<(tall?760:430);
-BAR=tall?(low?52:72):42;
+
+
+const side=tall||(!calm&&W<274);
+BAR=tall?(low?52:72):side&&vw<500?52:42;
+if(side)BAR=max(BAR,ceil((tall||vw<500?98:52)/k));
+root.classList.toggle('one-well',side);
 H=ceil(vh/k)+(calm?BAR:0);
 VH=H-BAR;
 F=min(tall?W*0.9:W*0.5625,VH*(tall?9:1.55));
@@ -189,8 +201,8 @@ can.style.height=H*k+'px';
 img=ctx.createImageData(W,H);
 u32=new Uint32Array(img.data.buffer);
 V.size(W,VH);
-fire=new Fire(W,min(170,(VH*0.62)|0));
-fire.step(170);
+const flame=min(170,(VH*0.62)|0);
+fire||=new Fire(W,flame);
 const css=(n,v)=>root.style.setProperty(n,v*k+'px');
 css('--cell',1);
 css('--bar',BAR);
@@ -199,22 +211,31 @@ root.classList.toggle('tall',tall);
 root.classList.toggle('low',low);
 deckArt=null;
 front.a=null;
-const q=tall?(0.435*W)/195:min(W/480,(VH-lip-34)/198),
-at=tall?40:W>>1;
-forge({
+
+
+const q=tall
+?min((0.435*W)/195,max(0.18,(VH-lip-79/k)/(low?451:480)))
+:min(W/480,(VH-lip-34)/198),
+at=side?34:W>>1;
+titleReady=forge({
 what:'title',
-a:round(80*q),
+w:W,
+h:flame,
+a:round((tall&&low?84:80)*q),
 b:round((tall?118:92)*q),
 oa:{seed:3,bend:round(9*q),th:0.27,gap:0.05,dp:max(5,round(13*q))},
 ob:{seed:8,dp:max(6,round(15*q)),th:0.27,gap:0.08},
 }).then((t)=>{
 if(me===sized){
+fire=Fire.from(t.fire);
 front.set(t,q,W,VH,lip,tall,low);
+
+if(dark)dark.jobs=dark.jobs.filter((j)=>cast.asked.has(j.name));
+if(press)press.jobs=press.jobs.filter((j)=>cast.asked.has(j.job.name));
 
 const above=(VH-lip-t.last.h-t.first.h+39*q)*k>56;
 root.style.setProperty('--tip',above?'17rem':max(120,((W-t.first.w)/2)*k-26)+'px');
 note('letters');
-if(!calm)root.classList.add('ready');
 }
 });
 forge({what:'bar',w:W,h:BAR,face:at}).then((b)=>{
@@ -405,7 +426,7 @@ kick=0;
 sound.play('throw');
 };
 
-function step(dt,now){
+function step(dt,now,elapsed=dt){
 clock+=dt;
 const y=posed?yOf(photo.u):scrollY;
 melt=clamp(y/(vh*INTRO));
@@ -437,9 +458,11 @@ if(abs(d)>3400&&!posed){
 cut();
 s=to-Math.sign(d)*420;
 }
-s+=(to-s)*(posed?1:1-exp(-dt*7));
+
+
+s+=(to-s)*(posed?1:1-exp(-elapsed*10.5));
 if(abs(to-s)<0.05)s=to;
-speed+=(abs(s-was)/max(dt,0.001)-speed)*min(1,dt*8);
+speed+=(abs(s-was)/max(elapsed,0.001)-speed)*min(1,elapsed*8);
 still=speed<3;
 const p=path.at(s),
 base=VH*0.47;
@@ -452,7 +475,7 @@ z:p.z+sin(s/26)*1.7*min(1,speed/260),
 near:p.near,
 f:F,
 hz:base,
-still:posed,
+ink:posed?1:1-exp(-elapsed*17),
 });
 for(const n of ORDER)if(abs(s-path.stops[n])<330)cam.hz+=(signs[n].hz-base)*p.near;
 }
@@ -477,7 +500,8 @@ if(wipe<=0&&dt>0)
 pace+=(min(1400,hypot(cam.x-trod[0],cam.y-trod[1])/dt)-pace)*min(1,dt*12);
 else pace=0;
 trod=[cam.x,cam.y];
-crew.clear=here&&cam.near>0.4?signs[here].d*1.02:44;
+cam.reading=cam.near>0.4?here:undefined;
+crew.clear=cam.reading?signs[here].d*1.02:44;
 crew.step(dt,cam,{
 calm:cam.near>0.3||melt<1,
 
@@ -517,7 +541,7 @@ if(cam.s)been.add(cam.s);
 mood[1]-=dt;
 hurt=max(0,hurt-dt*1.6);
 cracks=max(0,cracks-dt*0.07);
-wipe=max(0,wipe-dt*1.25);
+wipe=max(0,wipe-elapsed*1.25);
 showMap+=((mapOn?1:0)-showMap)*min(1,dt*9);
 if(showMap<0.01)showMap=0;
 const at=
@@ -686,8 +710,20 @@ if(q&&X>=0&&X<W&&Y>-12&&Y<h)u32[base+Y*W+X]=RGBA[q];
 }
 function words(){
 if(calm)return;
-paper.see(paper.top,melt>0?0:1);
+
+
+
+const walking=tall&&melt>0&&!mapOn;
+const approaching=cam.near<1;
+const crossing=walking&&!out&&(melt<1||!path||(s<path.stops.job&&approaching));
+paper.top.classList.toggle('crossing',crossing);
+paper.see(paper.top,melt===0||crossing?1:0);
 if(!L)return;
+
+
+
+const ahead=walking&&melt===1&&!crossing&&approaching&&out<0.7;
+paper.destination(ahead?ORDER.find((room)=>s<path.stops[room])||'end':undefined);
 const veil=melt<1?1:max(showMap,wipe,ease(out*3));
 paper.lay(boards,cam,{
 W,
@@ -705,10 +741,11 @@ paper.see(paper.end,ease((out-0.7)/0.25));
 
 function wants(){
 const h={yaw:PI,up:0.52,size:1.18,w:190,h:150,ox:95,oy:86,key:[0.4,-0.5,0.8]};
-[{},{kick:1},{kick:0.5,turn:0.4},{feed:0.6,turn:0.8}].forEach((p,i)=>
-cast.want('hands'+i,'punch',p,h,i?58+i:8),
-);
-for(const[n,p]of LOOKS)
+
+const hands=calm?[{}]:[{},{kick:1},{kick:0.5,turn:0.4},{feed:0.6,turn:0.8}];
+hands.forEach((p,i)=>cast.want('hands'+i,'punch',p,h,i?58+i:8));
+for(const[n,p]of LOOKS){
+if(calm&&n!=='ahead0')continue;
 cast.want(
 'face/'+n,
 'botch',
@@ -717,10 +754,41 @@ portrait(BAR<60?BAR:58),
 n==='ahead0'?6:n.endsWith('0')?50:400,
 );
 }
+}
 
 async function album(){
+const restore=bookmark();
 root.classList.add('calm');
 size();
+
+
+const boxes=[paper.top,...ORDER.map((n)=>paper.box[n]),paper.end];
+boxes.forEach((box,i)=>{
+const shot=Object.assign(D.createElement('canvas'),{
+className:'shot',
+width:W,
+height:i===5?Math.floor(VH*0.6):VH,
+});
+shot.setAttribute('aria-hidden','true');
+box.prepend(shot);
+});
+
+root.classList.add('flat');
+restore((_,section,control)=>{
+const pos=(control?.closest('.apps')||section).getBoundingClientRect();
+const bottom=$('.deck').getBoundingClientRect().top;
+const delta=control?pos.bottom-bottom+8:pos.top;
+scrollTo({top:scrollY+delta,behavior:'instant'});
+});
+
+
+titleReady.then(()=>{
+if(!front.a||L||!calm)return;
+draw(1000);
+const cover=paper.top.querySelector('.shot');
+cover.getContext('2d').drawImage(can,0,0);
+cover.classList.add('printed');
+});
 wants();
 L=unpack(await forge({what:'level'}));
 await loaded;
@@ -739,20 +807,17 @@ chart=new Chart(L.map);
 s=0;
 meet();
 const print=async(u,box,frames=20)=>{
+if(D.hidden)await whenVisible();
 await window.photograph(u,frames);
 const rows=u===5?(VH*0.6)|0:VH,
-c=
-box.querySelector('.shot')||
-box.insertBefore(
-Object.assign(D.createElement('canvas'),{className:'shot',width:W,height:rows}),
-box.firstChild,
-);
+c=box.querySelector('.shot');
 if(c.width!==W||c.height!==rows){
 c.width=W;
 c.height=rows;
 }
 c.setAttribute('aria-hidden',true);
 c.getContext('2d').drawImage(can,0,0);
+c.classList.add('printed');
 };
 
 let printing=false;
@@ -804,16 +869,15 @@ queue.forEach((n,i)=>cast.kind(n,100+i*60));
 const photo={u:pin??0};
 function frame(now){
 develop();
-if(pin!=null)return;
-const dt=min(0.05,(now-last)/1000||0.016);
+if(pin!=null||!root.classList.contains('ready'))return;
+const elapsed=max(0,(now-last)/1000)||0.016;
 last=now;
 rest();
-step(dt,now);
+step(min(0.05,elapsed),now,elapsed);
 draw(now);
 words();
 }
 async function begin(){
-const restoreReading=bookmark();
 size();
 wants();
 whileVisible(frame,{
@@ -821,14 +885,21 @@ resume(time){
 last=time;
 },
 });
-const[lv]=await Promise.all([forge({what:'level'}),loaded]);
+const[lv]=await Promise.all([forge({what:'level'}),loaded,titleReady]);
+const restoreReading=bookmark();
+root.classList.add('ready');
 L=unpack(lv);
 note('built');
 crew=new Crew(L,cast,tell);
 arena=new Arena(L,crew,{tell});
 lay();
 chart=new Chart(L.map);
-restoreReading((i)=>scrollTo({top:yOf(i),behavior:'instant'}));
+restoreReading((i,section,control)=>{
+scrollTo({top:yOf(i),behavior:'instant'});
+const row=control?.closest('.apps');
+if(row&&section.classList.contains('long'))
+section.scrollTop=row.offsetTop+row.offsetHeight-section.clientHeight+6;
+});
 s=place(pin!=null?yOf(pin):scrollY);
 meet();
 if(pin!=null){
@@ -846,7 +917,10 @@ window.photograph=async(u,warm=20)=>{
 photo.u=u;
 
 if(!calm)$('.exits').style.visibility=u>0.3?'hidden':'';
-while(!front.a||!deckArt||!arena)await new Promise((r)=>setTimeout(r,30));
+while(!front.a||!deckArt||!arena){
+if(calm&&D.hidden)await whenVisible();
+else await new Promise((r)=>setTimeout(r,30));
+}
 s=place(yOf(u));
 rest();
 for(let i=0;i<warm;i++)step(0.05,i*50);

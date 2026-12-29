@@ -14,6 +14,7 @@ look: {"name": "kinegram", "first_ink": "#000", "title": "Zoetropes", "says": "P
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/worlds/kinegram/page.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -22,10 +23,11 @@ look: {"name": "kinegram", "first_ink": "#000", "title": "Zoetropes", "says": "P
 <a class="skip" href="#job">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="stage" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <div class="deck live" ><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 
 <header class="act" id="name" data-stop="name"><div class="edge">
+  {% include remix/worlds/kinegram/horse-ring.html %}
   <h1>{{ t.name }}</h1>
   <p class="big">{{ t.bio }}</p>
   <p class="live aside">Plaster figures come to life on a turning zoetrope. Tap the disc to make them jump.</p>
@@ -47,7 +49,7 @@ look: {"name": "kinegram", "first_ink": "#000", "title": "Zoetropes", "says": "P
   </div></div>
 
   {% if game %}<div class="act" id="apps" data-stop="apps" role="group" aria-label="Apps"><div class="edge">
-    {% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/kinegram/prize.html %}<h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
     <div class="tricks"><p class="go live" data-speller>{% if spell_now %}<button type="button" data-moment="before">Stop at {{ spell_now }}</button> <button type="button" data-moment="after">Stop at {{ spell_later }}</button> {% endif %}<button type="button" data-off>Set them all off</button></p><p class="go live coins"><button type="button" data-turn>Turn one notch</button> <button type="button" data-toss>Toss the coins</button></p></div>

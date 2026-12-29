@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "kintsugi", "first_ink": "#fff3d9", "title": "Kintsugi", "says": "A workshop for broken porcelain. Run gold through a plate, send ripples across the tea and ring a wind bell.", "theme_color": "#190f14", "gl": true, "early": "js", "name_first": true, "og_alt": "Pranav Garg in gold in the centre of a blue and white porcelain plate with gold seams.", "pair": 103, "type": ["biz-udpmincho-700.woff2", "biz-udpmincho-400.woff2"], "apps": "stamp", "music": "alone"}
+look: {"name": "kintsugi", "first_ink": "#fff3d9", "title": "Kintsugi", "says": "A workshop for broken porcelain. Run gold through a plate, send ripples across the tea and ring a wind bell.", "theme_color": "#190f14", "gl": true, "og_alt": "Pranav Garg in gold in the centre of a blue and white porcelain plate with gold seams.", "pair": 103, "type": ["biz-udpmincho-700.woff2", "biz-udpmincho-400.woff2"], "apps": "stamp", "music": "alone"}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -49,20 +49,19 @@ look: {"name": "kintsugi", "first_ink": "#fff3d9", "title": "Kintsugi", "says": 
 <link rel="modulepreload" href="/remix/parts/marks.js">
 <link rel="modulepreload" href="/remix/worlds/kintsugi/keepsakes.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
 <canvas aria-hidden="true" class="world"></canvas>
-<header class="stop plate" data-stop="tray">
+<header data-cover class="stop plate" data-stop="tray">
   <div class="menu">
     <nav aria-label="Site">
-      <a href="/remix/blog/">{{ t.say.blog }}</a>
-      <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-      <a href="{{ t.studio.url }}">Studio</a>
+      {% include remix/site-links.html %}
     </nav>
     {% include remix/exits.html %}
   </div>
-  <h1 data-view>{{ t.name }}</h1>
+  <h1 data-view><span>{{ t.name }}</span></h1>
   <div class="introduction">
     <p>{{ t.bio }}</p>
     <p class="aside live"><button type="button" data-tap>Tap the plate to mend it with gold.</button></p>
@@ -75,8 +74,8 @@ look: {"name": "kintsugi", "first_ink": "#fff3d9", "title": "Kintsugi", "says": 
       <p class="aside live"><button type="button" data-tap>Tap the tea to make ripples.</button></p>
       <h2 id="talks">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
-      <ol class="catalogue">
-        {% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }} <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      <ol class="catalogue entries">
+        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
       </ol>
     </div>
   </section>
@@ -93,7 +92,7 @@ look: {"name": "kintsugi", "first_ink": "#fff3d9", "title": "Kintsugi", "says": 
       {% if game %}{% include remix/apps-start.html %}
       {% for game in apps %}{% include remix/app.html %}
         <div class="app">
-          <h3>{{ game.name }}</h3>
+          <h3>{% if game.mark %}<svg class="imprint" aria-hidden="true" viewBox="0 0 100 100"><path d="{{ game.mark | escape }}"/></svg>{% endif %}{{ game.name }}</h3>
           <p>{{ game_line }}</p>
           <a href="{{ game.link }}">{{ game.when }}</a>
         </div>
@@ -103,14 +102,13 @@ look: {"name": "kintsugi", "first_ink": "#fff3d9", "title": "Kintsugi", "says": 
   <section class="stop kiln vase" data-stop="vase" aria-labelledby="writing">
     <div class="ware" data-view></div>
     <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap the vase to shake loose a few blossoms.</button></p>
-      <h2 id="writing">Writing</h2>
-      <ol class="catalogue">
+      <p class="aside live"><button type="button" data-tap>Tap the vase to scatter petals.</button></p>
+      <div class="index-heading"><h2 id="writing">Writing</h2><a href="/remix/blog/">{{ t.say.posts }}</a></div>
+      <ol class="catalogue entries">
         {% for q in remix_posts limit:5 %}
-        <li><a href="{{ q.url }}">{{ q.title }} <span>{{ q.date | date: "%b %Y" }}</span></a></li>
+        <li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%b %Y" }}</span></a></li>
         {% endfor %}
       </ol>
-      <a href="/remix/blog/">{{ t.say.posts }}</a>
     </div>
   </section>
 </main>
@@ -119,12 +117,12 @@ look: {"name": "kintsugi", "first_ink": "#fff3d9", "title": "Kintsugi", "says": 
   <div class="caption">
     <p class="aside live"><button type="button" data-tap>Tap the wind bell to ring it.</button></p>
     <h2>Find me</h2>
-    <ul class="actions">
+    <ul class="actions contact-rows">
       {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
       <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
       <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
     </ul>
-    <p class="actions more">
+    <p class="actions more return-rows">
       {% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
       <a href="#top">Back to the plate</a>
     </p>

@@ -65,7 +65,7 @@ text-decoration: underline;
 margin-top: 3.2rem;
 }
 
-.js.lit .front main {
+.js .front main {
 height: var(--length);
 }
 .js .air {
@@ -380,7 +380,16 @@ background: #1a191d;
 color: #ffd166;
 font: 700 1rem/1 var(--body);
 }
+.meet button:focus-visible {
+box-sizing: border-box;
+width: max-content;
+min-height: 44px;
+max-width: calc(100% - 2rem);
+}
 .meet button:not(:focus-visible) {
+
+
+pointer-events: none;
 width: 1px;
 height: 1px;
 padding: 0;
@@ -392,7 +401,7 @@ white-space: nowrap;
 color: #ffb14a;
 box-shadow: inset 0 0 0 1.5px #ffb14a;
 }
-@media (max-width: 43.7rem), (max-aspect-ratio: 41/50) {
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50), (max-height: 575px) {
 .front .top {
 padding: 0.7rem 1.1rem;
 gap: 1.1rem;
@@ -739,7 +748,7 @@ font-size: 1rem;
 .remote > a[aria-current] b {
 color: inherit;
 }
-@media (max-width: 43.7rem), (max-aspect-ratio: 41/50) {
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50), (max-height: 575px) {
 :root {
 --exits-top: 52px;
 --exits-side: 1rem;
@@ -849,7 +858,7 @@ display: none;
 .js .air:is(:not(.on), .dim) :is(.apps-nav, .apps-nav > *) {
 pointer-events: none;
 }
-@media (max-width: 43.7rem), (max-aspect-ratio: 41/50) {
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50), (max-height: 575px) {
 .js .air.toon {
 max-height: calc(100svh - 140px - clamp(13rem, 37svh, 23rem));
 overflow-y: auto;
@@ -873,5 +882,349 @@ padding-block: 0.12em;
 @media (max-height: 31rem) {
 .js .air.toon {
 max-height: calc(100svh - 14rem);
+}
+}
+
+
+html:not(.js) .front .apps {
+container-type: inline-size;
+--app-w: 0px;
+box-sizing: border-box;
+width: 100%;
+min-width: 0;
+overflow-wrap: anywhere;
+}
+html:not(.js) .front .apps > .apps-nav {
+flex-wrap: nowrap;
+justify-content: flex-start;
+gap: 2px;
+margin: 0.37rem 0 0;
+}
+html:not(.js) .front .apps > .apps-nav > button {
+min-width: 44px;
+min-height: 44px;
+}
+@container (width < 278px) {
+html:not(.js) .front .apps > .apps-nav .dot {
+display: none;
+}
+html:not(.js) .front .apps > .apps-nav {
+justify-content: space-between;
+}
+}
+@container (width < 418px) {
+html:not(.js) .front .apps > .apps-nav:has([data-app='4']) .dot {
+display: none;
+}
+}
+html:not(.js) .air {
+overflow-wrap: anywhere;
+}
+html:not(.js) .toon .apps .dot {
+color: #d6edff;
+}
+@media (max-width: 23rem) {
+html:not(.js) .front main {
+padding-inline: 1.03rem;
+}
+html:not(.js) .front .top {
+gap: 0.3rem 0.9rem;
+padding-inline: 1rem;
+}
+html:not(.js) .air h2 span {
+font-size: 2.04rem;
+}
+html:not(.js) .ident {
+border-inline-width: 1rem;
+padding-inline: 1rem;
+}
+}
+.front .top a {
+min-width: 44px;
+text-align: center;
+}
+.js .ident-card,
+html:not([data-showing-speller]):has(.one-by-one) .station-burst,
+html[data-showing-speller] .station-air,
+html:not(:has(.one-by-one)) .station-air {
+display: none;
+}
+html:not(.js) .front .air p > a {
+display: inline-block;
+min-height: 44px;
+min-width: 44px;
+align-content: center;
+}
+html:not(.js) .ends a {
+text-align: center;
+}
+html:not(.js) .app {
+display: flow-root;
+}
+html:not(.js) .ident-card {
+float: right;
+width: clamp(5.8rem, 28vw, 9rem);
+height: auto;
+margin: 0 0 0.3rem 0.8rem;
+}
+html:not(.js) .ident {
+position: relative;
+}
+html:not(.js) .ident::after {
+content: '';
+position: absolute;
+inset: auto 0 -3.55rem;
+height: 2.5rem;
+background:
+radial-gradient(
+circle at 84% 50%,
+#ffe1b2 0 3px,
+#d1782b 4px 7px,
+#241312 8px 10px,
+#b9843b 11px 14px,
+#0000 15px
+),
+radial-gradient(
+circle at 68% 50%,
+#ffe1b2 0 3px,
+#d1782b 4px 7px,
+#241312 8px 10px,
+#b9843b 11px 14px,
+#0000 15px
+),
+repeating-linear-gradient(90deg, #08050a 0 3px, #593419 4px, #271d12 6px 8px) 10% 50% / 50% 56% no-repeat;
+}
+html:not(.js) .front .ident h1 {
+background-image: linear-gradient(#59aafe, #ebf8ff 45%, #a3c8f9 48%, #f8ae6e 52%, #ffe594 93%);
+}
+@media (forced-colors: active) {
+html:not(.js) .front .ident h1 {
+background: none;
+color: CanvasText;
+}
+html:not(.js) .ident-card {
+forced-color-adjust: none;
+}
+}
+
+.js .front .top a,
+.js .card .ends a {
+min-width: 44px;
+align-content: center;
+text-align: center;
+}
+.js .air.on.dim {
+pointer-events: none;
+}
+.js .air.on.dim :is(a, button) {
+pointer-events: none;
+}
+.js .air.toon .apps {
+width: 100%;
+min-width: 0;
+container-type: inline-size;
+--app-size: 44px;
+--app-w: 0px;
+}
+.js .air.toon .apps-nav {
+margin-inline: 0;
+min-height: 44px;
+gap: 3px;
+justify-content: space-between;
+flex-wrap: nowrap;
+}
+.js .air.toon .apps-nav button {
+min-width: 44px;
+min-height: 44px;
+}
+@container (width < 289px) {
+.js .air.toon .apps-nav .dot {
+display: none;
+}
+}
+@container (width < 440px) {
+.js .air.toon .apps-nav:has([data-app='4']) .dot {
+display: none;
+}
+}
+
+@media (max-width: 43.7rem), (max-aspect-ratio: 41/50), (max-height: 575px) {
+.js .front .air.toon {
+display: flex;
+align-items: flex-start;
+justify-content: flex-start;
+overflow-x: hidden;
+scrollbar-width: thin;
+gap: 0.27rem;
+font-size: 1rem;
+line-height: 1.24;
+padding: 0.63rem 0.88rem;
+scroll-padding-block: 0.38rem;
+}
+.js .air.toon > * {
+flex-shrink: 0;
+min-width: 0;
+}
+.js .air.toon .out {
+flex-wrap: wrap;
+gap: 0.18rem 0.48rem;
+}
+.js .air.toon .light {
+padding: 0.55rem 0.83rem;
+}
+.js .air.toon .apps-nav {
+margin-top: 0.18rem;
+}
+.js .air.toon h2 span {
+white-space: normal;
+overflow-wrap: anywhere;
+}
+.js .air.toon.on .app p + p {
+margin-left: 0;
+}
+.js .air.toon.on .app p:last-child {
+margin-top: 0;
+}
+.js .air.on:is(.toon, .text, .card):not(.dim) {
+pointer-events: auto;
+}
+.js .air.text {
+max-height: calc(100svh - 245px);
+overflow: auto;
+scrollbar-width: thin;
+align-content: start;
+}
+.js .air.card {
+max-height: calc(100svh - 270px);
+overflow: auto;
+scrollbar-width: thin;
+justify-content: safe center;
+}
+}
+@media (max-width: 43.7rem) and (max-height: 52rem), (max-height: 575px) {
+.js .front .air.toon .apps {
+order: -1;
+padding: 0 0 0.48rem;
+margin: 0 0 0.23rem;
+border-top: none;
+border-bottom: 1px solid #936745;
+}
+.js .air.toon .app {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: center;
+gap: 0 0.36rem;
+}
+.js .air.toon .app p:last-child {
+grid-area: 1/2;
+margin: 0;
+text-align: right;
+}
+.js .air.toon .app p:nth-last-child(2) {
+grid-column: 1/-1;
+}
+.js .air.toon .app h3 span {
+font-size: 1.09em;
+}
+.js .air.toon .app a {
+font-size: 0.94em;
+}
+}
+
+
+.compact.js .front .top {
+left: 49vw;
+top: 0;
+padding: 0.15rem 0.9rem;
+gap: 0.88rem;
+font-size: 0.94rem;
+}
+.compact.js .front .exits.exits.exits {
+left: 6.75rem;
+right: auto;
+--exits-top: 0.27rem;
+--exits-gap: 0.52rem;
+--exits-pad: 0.18rem;
+--exits-size: 0.84rem;
+}
+.compact.js .remote [data-sound] {
+left: 0.44rem;
+top: 0.15rem;
+padding: 0 0.64rem;
+min-width: 44px;
+}
+.compact.js .remote > a {
+font-size: 0.81rem;
+}
+.compact.js .front .air {
+right: 0.69rem;
+left: 49vw;
+bottom: 50%;
+translate: 0 calc(50% + 1.38rem);
+top: auto;
+width: auto;
+height: auto;
+max-height: calc(100svh - 4.2rem);
+font-size: 0.96rem;
+text-wrap: pretty;
+line-height: 1.21;
+padding: 0.85rem 0.98rem;
+border-radius: 3px;
+color: #251614;
+background: radial-gradient(120% 85% at 50% 0, #0000 54%, #633c1824), #efe2be;
+box-shadow:
+inset 0 1px #fff2d5,
+inset 0 -1px #674c20,
+0 6px 22px #000d;
+overflow: auto;
+scrollbar-width: thin;
+}
+.compact.js .front .air:is(.ident, #ch2) {
+font-size: 1.15rem;
+line-height: 1.35;
+padding-block: 1.42rem;
+}
+.compact.js .front .air:not(.text) span {
+background: none;
+color: #3b1d12;
+text-shadow: none;
+padding: 0;
+}
+.compact.js .front .air:not(.text) h2 span {
+color: #8f2e11;
+}
+.compact.js .front .air:not(.text) h3 span {
+color: #205754;
+}
+.compact.js .front .air.on::after {
+content: none;
+}
+.compact.js .front .air.text li a {
+font-size: 0.96rem;
+}
+
+
+@media (max-width: 43.7rem), (max-height: 575px) {
+.js .front .air:is(.toon, .text, .card) {
+scroll-padding-block: 0.68rem;
+scrollbar-color: #936b4d #e5d5ae;
+}
+.js .front .air.toon,
+.compact.js .front .air:is(.toon, .text) {
+background:
+linear-gradient(#efe2be, #efe2be00) center top / 100% 28px no-repeat local,
+linear-gradient(#efe2be00, #efe2be) center bottom / 100% 28px no-repeat local,
+linear-gradient(#53290944, #71451900) center top / 100% 12px no-repeat scroll,
+linear-gradient(#71451900, #53290944) center bottom / 100% 12px no-repeat scroll,
+#efe2be;
+}
+}
+.compact.js .front .top {
+justify-content: space-between;
+}
+@media (max-height: 575px) and (max-width: 36rem) {
+.compact.js .front .exits.exits.exits {
+left: 6.2rem;
+--exits-gap: 0.24rem;
 }
 }

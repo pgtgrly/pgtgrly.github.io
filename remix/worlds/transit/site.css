@@ -333,16 +333,16 @@ outline-offset: 0.18rem;
 background: var(--rail);
 color: var(--rail);
 }
-.lit .map .line li[data-here] span {
-text-decoration: underline;
-text-underline-offset: 0.16em;
+.map .line b {
+font: inherit;
+text-decoration: underline 0.053em;
+text-underline-offset: 0.14em;
 }
 .map .line span {
 color: var(--navy);
 }
-.map .line a:hover {
-text-decoration: underline;
-text-decoration-thickness: 0.074em;
+.map .line a:hover b {
+text-decoration-thickness: 0.092em;
 }
 
 
@@ -1087,7 +1087,16 @@ box-shadow:
 inset 0.176rem 0 var(--brass),
 -0.193rem 0 var(--navy);
 }
+.gate .directory {
+display: flex;
+gap: 0 0.54rem;
+align-items: center;
+justify-content: space-between;
+flex-wrap: wrap;
+width: 100%;
+}
 .gate h2 {
+width: auto;
 color: var(--chalk);
 }
 .gate .number {
@@ -1344,6 +1353,10 @@ font-size: 1.31rem;
 padding-inline: 0.37rem;
 }
 .exit .connections {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+justify-items: center;
+text-wrap: balance;
 max-width: 19.13rem;
 column-gap: 1.18rem;
 }
@@ -1585,5 +1598,23 @@ grid-template-rows: auto minmax(58svh, 1fr) auto;
 }
 :where(.lit, .developing) .front main .stop [data-view] {
 min-height: min(68vw, 58svh);
+}
+}
+
+.front li bdi {
+display: inline-block;
+max-width: 100%;
+vertical-align: top;
+}
+@media (max-width: max(554px, 34.625rem)) {
+.gate .board {
+padding-block: 0.97rem 1.18rem;
+}
+.gate .line {
+gap: 0.39rem;
+margin-top: 0.22rem;
+}
+.gate .line a {
+padding-block: 0.38em;
 }
 }

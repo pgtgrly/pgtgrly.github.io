@@ -2,6 +2,7 @@
 
 export const root=document.documentElement,
 query=new URLSearchParams(location.search),
+spare=root.hasAttribute('data-low-power'),
 calm=matchMedia('(prefers-reduced-motion: reduce)').matches,
 still=query.has('still')||calm,
 pin=query.has('u')?+query.get('u'):null,

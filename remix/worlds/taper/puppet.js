@@ -107,8 +107,13 @@ uEye.value.z=1-Math.sin(Math.min(1,this.blink)*Math.PI);
 uEye.value.w=this.glad;
 uLook.value.set(...this.look);
 }
-show(on){
-for(const l of this.lumps)l.on=on;
+show(on,next){
+
+this.group.visible=on&&this.lumps.every((l)=>l.has!==null);
+for(const l of this.lumps){
+l.on=on;
+l.ahead=next&&!on;
+}
 }
 
 where(joint,x,y,z){

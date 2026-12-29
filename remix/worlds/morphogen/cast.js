@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{lowPower}from'./window.js';
 import{compileScene}from'/remix/parts/linking.js';
 import{whenIdle}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
@@ -7,7 +8,7 @@ import{studio,V3}from'./coat.js';
 import{dial}from'./dial.js';
 import words from'/remix/parts/words.js';
 import{PLACES}from'./places.js';
-import{$$,S,r,cam,scene,pin,still,held}from'./set.js';
+import{$$,S,r,cam,scene,pin,still,held,cv}from'./set.js';
 import{lay}from'./layout.js';
 
 
@@ -63,7 +64,7 @@ S.dirty=true;
 c.ready=1;
 c.arrived?.(c);
 lay();
-if(c.want&&c!==acts[0])c.w.postMessage({t:'grow'});
+if(c.want&&c!==acts[0]&&!held)c.w.postMessage({t:'grow'});
 S.dirty=true;
 next();
 }
@@ -78,11 +79,57 @@ c.fresh=performance.now();
 S.dirty=true;
 if(still)for(let i=0;i<40;i++)move(c,0.05);
 }
+
+
+const hands=[];
+let carving=false,
+closed=false,
+turn=0;
+function pause(){
+for(const w of hands)w.postMessage({t:'pause',yes:document.hidden});
+}
+document.addEventListener('visibilitychange',pause);
+export function dismiss(){
+closed=true;
+document.removeEventListener('visibilitychange',pause);
+for(const w of hands)w.terminate();
+hands.length=0;
+}
+function hand(){
+const w=new Worker('/remix/worlds/morphogen/grow.js',{type:'module'});
+w.onmessage=({data:m})=>{
+if(closed)return;
+const c=acts[m.slot];
+if(m.t==='body'){
+carving=false;
+arrive(c,m);
+}else dress(c,m);
+};
+w.onerror=(e)=>{
+console.info('grow',e.message);
+cv.dispatchEvent(new Event('growthfailed'));
+};
+hands.push(w);
+}
 export function hire(c){
-if(c.w)return;
-c.w=new Worker('/remix/worlds/morphogen/grow.js',{type:'module'});
-c.w.onmessage=({data:m})=>(m.t==='body'?arrive(c,m):dress(c,m));
-c.w.onerror=(e)=>console.info('grow',e.message);
+
+
+
+if(closed||c.w||c.asleep||document.hidden||(lowPower&&carving))return;
+const slot=acts.indexOf(c);
+try{
+if(hands.length<(lowPower?1:3))hand();
+}catch{
+cv.dispatchEvent(new Event('growthfailed'));
+return;
+}
+const w=hands[turn++%hands.length];
+carving=true;
+c.w={
+postMessage(m,move){
+if(!closed)w.postMessage({...m,slot},move);
+},
+};
 c.w.postMessage({
 t:'make',
 name:c.of.form,
@@ -90,16 +137,24 @@ letters:c.of.letters,
 say:(words.name||'').toUpperCase(),
 
 still:held||c===acts[0],
-quality:S.small?0.62:1,
+quality:lowPower?(S.small?0.5:0.62):S.small?0.62:1,
 mode:{...dial(c.v),small:S.small},
 ...c.make,
 });
 }
 
 function next(){
-if(pin!=null)return;
-const c=acts.find((o)=>!o.w&&o.top<scrollY+S.H*2.6&&o.top+o.high>scrollY-S.H);
-if(c)whenIdle(()=>hire(c),{timeout:1500});
+if(pin!=null||lowPower||closed)return;
+const c=acts.find(
+(o)=>!o.asleep&&!o.w&&o.top<scrollY+S.H*2.6&&o.top+o.high>scrollY-S.H,
+);
+if(c)
+whenIdle(
+()=>{
+if(c.top<scrollY+S.H*2.6&&c.top+c.high>scrollY-S.H)hire(c);
+},
+{timeout:1500},
+);
 }
 
 export function move(c,dt){

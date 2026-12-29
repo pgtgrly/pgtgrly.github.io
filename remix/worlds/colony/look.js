@@ -2,6 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import'./shape.js';
+import{lowPower,sampleLimit,sceneRatio}from'/remix/parts/surface.js';
 import{warm}from'/remix/parts/kit/warm.js';
 
 const QUAD='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -21,7 +22,7 @@ const r=(this.r=new T.WebGLRenderer({
 canvas,
 antialias:false,
 alpha:false,
-powerPreference:'high-performance',
+powerPreference:lowPower?'low-power':'high-performance',
 stencil:false,
 }));
 r.autoClear=false;
@@ -37,6 +38,8 @@ this.qs.add(this.quad);
 this.qc=new T.OrthographicCamera(-1,1,1,-1,0,1);
 this.scale=1;
 this.samples=4;
+this.pixels=2600000;
+this.available=sampleLimit(r.getContext());
 this.lens={focus:10,blur:0.5,exposure:1,grain:0.03,warm:0,vignette:1,haze:0};
 this.time=0;
 this.still=still;
@@ -60,7 +63,7 @@ this.r.render(this.qs,this.qc);
 }
 
 
-async bake(size=1024){
+async bake(size=1024,signal){
 const RT=(type,mips)=>{
 const t=new T.WebGLRenderTarget(size,size,{
 type,
@@ -71,7 +74,7 @@ minFilter:mips?T.LinearMipmapLinearFilter:T.LinearFilter,
 magFilter:T.LinearFilter,
 generateMipmaps:mips,
 });
-t.texture.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());
+t.texture.anisotropy=Math.min(lowPower?2:8,this.r.capabilities.getMaxAnisotropy());
 return t;
 };
 
@@ -115,6 +118,7 @@ N,
 );
 for(const{mat,target,ready}of passes){
 await ready;
+if(signal?.aborted)return;
 this.blit(mat,target);
 mat.dispose();
 }
@@ -237,10 +241,10 @@ size(w,h,dpr){
 this.w=w;
 this.h=h;
 this.dpr=dpr;
-const ratio=Math.min(dpr,Math.sqrt(2600000/Math.max(1,w*h)))*this.scale;
+const ratio=sceneRatio(w,h,dpr,this.scale,this.pixels,this.r.capabilities.maxTextureSize);
 const W=Math.max(2,Math.round(w*ratio)),
 H=Math.max(2,Math.round(h*ratio)),
-samples=W*H>1800000?Math.min(this.samples,2):this.samples;
+samples=this.available(W*H>1800000?Math.min(this.samples,2):this.samples);
 if(W===this.W&&H===this.H&&this.main?.samples===samples)return;
 this.W=W;
 this.H=H;

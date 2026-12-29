@@ -15,6 +15,7 @@ look: {"name": "abyss", "first_ink": "#fff", "title": "Deep sea", "says": "The b
 <link rel="modulepreload" href="/remix/parts/speller.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
@@ -23,7 +24,7 @@ look: {"name": "abyss", "first_ink": "#fff", "title": "Deep sea", "says": "The b
 {% include remix/exits.html %}
 <canvas class="sea" aria-hidden="true"></canvas>
 <header class="stop name">
-  <nav class="top seen" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a> <a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top seen" aria-label="Site">{% include remix/site-links.html %}</nav>
   {%- assign n = t.name | split: " " %}
   <h1>{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
   <div class="words seen">

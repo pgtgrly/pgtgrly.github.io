@@ -57,12 +57,8 @@ show(sides[2],turning);
 show(sides[3],turning);
 if(root.classList.contains('flat')===turning)root.classList.toggle('flat',!turning);
 if(wipe.value<1)wipe.value=Math.min(1,wipe.value+dt/0.235);
-print(s,-1,pool[0]);
-print(s,1,pool[1]);
-if(turning){
-print(s+1,-1,pool[2]);
-print(s+1,1,pool[3]);
-}
+print(s,pool[0],pool[1]);
+if(turning)print(s+1,pool[2],pool[3]);
 const leafUp=turning?phi:0;
 sides[0].g.matrix
 .makeRotationZ(state.open<1?op-PI:0)

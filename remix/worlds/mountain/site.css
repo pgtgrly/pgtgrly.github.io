@@ -12,6 +12,7 @@
 --body: 'Buenard', Georgia, 'Times New Roman', serif;
 --head: var(--body);
 --head-w: 700;
+--rail: calc(max(56px, 3.5rem) + env(safe-area-inset-top, 0px));
 --side: clamp(1.4rem, 5vw, 5.5rem);
 --print: #23113a;
 --halo: 0 0 0.45em #0a0c1ecc, 0 1px 2px #0a0c1e;
@@ -29,9 +30,6 @@
 }
 .world,
 .lit-only,
-.short {
-display: none;
-}
 
 
 .front {
@@ -75,6 +73,7 @@ text-shadow: var(--exits-halo);
 .front :is(.talks a, .stones a, .links a, .when a, .aside a, .aside button, .go a, .go button, .top a) {
 display: inline-flex;
 align-items: center;
+min-width: 44px;
 min-height: 44px;
 }
 .front :is(.talks a, .stones a) {
@@ -145,7 +144,8 @@ font-size: clamp(1.9rem, 2.7vw, 2.6rem);
 margin-top: 0.3rem;
 }
 .apps {
---app-size: 2.75rem;
+--app-size: max(44px, 2.75rem);
+--app-w: 0px;
 --app-dot: 0.7rem;
 margin-top: 1.3rem;
 }
@@ -206,6 +206,9 @@ background: #06070f;
 }
 .lit .lit-only {
 display: block;
+}
+.lit {
+overflow-anchor: none;
 }
 .lit:not(.narrow) {
 font-size: clamp(84%, 2.15vh, 100%);
@@ -271,7 +274,7 @@ width: min(21rem, 25vw);
 }
 .lit .talks {
 position: absolute;
-top: 25%;
+top: max(25svh, var(--rail));
 right: var(--side);
 left: 32%;
 display: grid;
@@ -290,17 +293,17 @@ transform-origin: top;
 grid-template-columns: repeat(auto-fit, minmax(13.5rem, 20rem));
 }
 .lit .talks:is([data-total='4'], [data-total='5'], [data-total='6']) {
-top: 15%;
+top: max(15svh, var(--rail));
 }
 .lit .writing .words {
-top: 58%;
+top: 58svh;
 width: min(21rem, 24vw);
 }
 .lit .stones {
 position: absolute;
-top: 12%;
+top: max(12svh, var(--rail));
 right: calc(var(--side) + 1rem);
-bottom: 9%;
+min-height: 79svh;
 left: 36%;
 display: flex;
 flex-direction: column;
@@ -321,13 +324,23 @@ margin-left: 36%;
 .lit .stones li:nth-child(3n) {
 margin-left: 15%;
 }
-.lit .studio .words {
-top: 50%;
-width: min(27rem, 33vw);
-transform: translateY(-50%);
+
+
+.lit:not(.narrow) .studio .copy,
+.lit .last .copy {
+display: flex;
+align-items: flex-start;
+}
+.lit:not(.narrow) .studio .words {
+position: relative;
+margin-block: auto;
+padding-block: var(--rail) 1.25rem;
+width: min(27rem, max(270px, 35vw));
 }
 .lit .last .words {
-bottom: clamp(1.8rem, 6vh, 3.4rem);
+position: relative;
+margin-top: auto;
+padding-block: var(--rail) clamp(1.8rem, 6vh, 3.4rem);
 }
 .lit .last .copy {
 text-shadow: var(--halo-last);
@@ -367,12 +380,27 @@ bottom: 7.6rem;
 .lit.narrow .work .aside {
 bottom: 2.2rem;
 }
-.lit.narrow .talking .words {
-top: 4.4%;
+
+
+.lit.narrow :is(.talking, .writing) .copy {
+padding-top: var(--rail);
+}
+.lit.narrow :is(.talking, .writing) .words {
+position: relative;
+top: auto;
 bottom: auto;
+margin-right: calc(2 * var(--side));
+padding-bottom: 1.2rem;
+min-height: calc(27svh - var(--rail));
+}
+.lit.narrow .talks,
+.lit.narrow .stones {
+position: relative;
+top: auto;
+margin-right: calc(2 * var(--side));
+padding-bottom: 1rem;
 }
 .lit.narrow .talks {
-top: 34svh;
 grid-template-columns: 1fr;
 gap: 2.2rem;
 }
@@ -381,15 +409,10 @@ min-height: 0;
 padding: 0.8rem 0.6rem 1.7rem;
 }
 .lit.narrow .talks:is([data-total='4'], [data-total='5'], [data-total='6']) {
-top: 27svh;
 gap: 1.1rem;
 }
-.lit.narrow .writing .words {
-top: 5%;
-}
 .lit.narrow .stones {
-top: 27svh;
-bottom: auto;
+min-height: 0;
 justify-content: flex-start;
 gap: 1.1rem;
 }
@@ -439,7 +462,7 @@ margin-top: 0.5rem;
 font-size: 1.4rem;
 }
 .lit.narrow .last .words {
-bottom: 1.7rem;
+padding-bottom: 1.7rem;
 }
 .lit.narrow .last .words .aside {
 --aside-w: 100%;
@@ -459,12 +482,6 @@ margin-top: 0.65rem;
 --exits-gap: 1.15rem;
 --exits-size: 1rem;
 }
-.long {
-display: none;
-}
-.short {
-display: inline;
-}
 .top {
 top: 3.8rem;
 gap: 1.4rem;
@@ -473,12 +490,8 @@ gap: 1.4rem;
 top: 3.8rem;
 }
 }
-html[data-starting] .front :is(h1, main, .words) {
-visibility: hidden;
-}
 
-
-html:not(.lit, .js) .front {
+html:not(.lit) .front {
 background:
 url('/remix/worlds/mountain/ridges.svg') center top 9rem / max(100%, 70rem) auto no-repeat,
 linear-gradient(
@@ -576,4 +589,85 @@ text-decoration: underline;
 }
 .year {
 color: #ffc36b;
+}
+
+.swatch {
+float: right;
+width: min(9rem, 33%);
+margin: -0.35rem 0 0.65rem 0.8rem;
+}
+.lit .swatch {
+display: none;
+}
+html:not(.lit) .apps-row > .app {
+display: flow-root;
+}
+html:not(.lit) .front h1,
+.studio h2,
+.app h3 {
+overflow-wrap: anywhere;
+}
+html:not(.lit) .studio h2 {
+font-size: clamp(1.4rem, 6.9vw, 2.25rem);
+}
+.lit.narrow .studio h2 {
+font-size: clamp(1.4rem, 7.1vw, 2rem);
+}
+.lit .apps > .apps-nav {
+flex-wrap: wrap;
+}
+@media (max-height: 540px) and (min-aspect-ratio: 9/10) {
+.lit:not(.narrow) .studio .words {
+width: min(26rem, max(270px, 43vw));
+}
+.lit .studio h2 {
+font-size: 1.55rem;
+}
+.lit .studio p,
+.lit .studio .app p {
+margin-top: 0.2rem;
+}
+.lit .studio .big {
+font-size: 1.2rem;
+}
+.lit .studio .apps {
+margin-top: 0.7rem;
+}
+.lit .writing .words {
+top: 28svh;
+}
+.lit .talking .words {
+bottom: 1.5rem;
+}
+.lit .talks {
+gap: 1.8rem;
+}
+.lit .stones li:nth-child(2n) {
+margin-left: 12%;
+}
+.lit .last .words {
+padding-bottom: 1rem;
+}
+}
+
+
+@media (max-height: 44rem) {
+.lit.narrow .swatch {
+display: block;
+width: clamp(3.4rem, 17vw, 4.6rem);
+margin: -0.35rem 0 0.25rem 0.5rem;
+}
+}
+@media (pointer: coarse), (max-width: 64rem) {
+.lit .last .words::before {
+content: '';
+position: absolute;
+inset: calc(var(--rail) - 1.6rem) -1.6rem 0;
+z-index: -1;
+background: linear-gradient(150deg, #160e2477, #21193255);
+border-radius: 0.35rem;
+}
+.lit .last .words {
+isolation: isolate;
+}
 }

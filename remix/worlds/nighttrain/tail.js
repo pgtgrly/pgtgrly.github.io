@@ -10,6 +10,8 @@ import{lines,width}from'./hand.js';
 import{rounded,stock}from'./stock.js';
 import{Window}from'./window.js';
 
+const lowPower=document.documentElement.hasAttribute('data-low-power');
+
 export class Tail extends Window{
 constructor(stage){
 super(stage);
@@ -255,6 +257,9 @@ this.stage.look.blit(this.print,null);
 }
 size(W,H,dpr){
 if(!super.size(W,H,dpr))return;
-this.t.front=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:W*H>1.8e6?0:4});
+this.t.front=new T.WebGLRenderTarget(W,H,{
+type:T.HalfFloatType,
+samples:lowPower||W*H>1.8e6?0:4,
+});
 }
 }

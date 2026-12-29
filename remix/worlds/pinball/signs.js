@@ -4,10 +4,11 @@ import{Mesh,rounded}from'./mesh.js';
 import{STUFF as S,PARTS}from'./parts.js';
 import{lay}from'./pin.js';
 import{upload}from'./stock.js';
-import{clamp,near}from'./sums.js';
+import{clamp}from'./sums.js';
 
 const{PI,cos,min,sin,tan}=Math;
 export const SHORT=560;
+const roll=(part)=>clamp((part-0.12)/0.76);
 const THICK=9;
 
 
@@ -27,46 +28,90 @@ this.mesh=null;
 }
 
 fit(views,places){
-const m=new Mesh(9000);
-this.clearance=
-((document.querySelector('.exits')?.getBoundingClientRect().bottom||48)+10)/innerHeight;
+const W=innerWidth,
+H=innerHeight;
+const exits=document.querySelector('.exits');
+const safe=(exits?.offsetTop??0)+(exits?.offsetHeight??48)+10;
+const k=clamp(this.tall?min(W/390,H/844):min(W/1280,H/800),1,1.7);
+const flat=!this.tall&&(H<SHORT||W<920);
+const width=this.tall?W-24:W*(flat?0.54:0.44);
+const active=[];
+
+
 for(const s of this.signs){
 const place=places[s.i];
 s.on=Boolean(s.card&&place);
 if(!s.on)continue;
-
-const k=this.tall
-?clamp(min(innerWidth/390,innerHeight/844),1,1.7)
-:clamp(min(innerWidth/1280,innerHeight/800),innerHeight<SHORT?0.8:1,1.7);
-const wide=min(this.tall?460:place.wide,(this.tall?innerWidth-24:innerWidth*0.44)/k);
-const room=1-this.clearance-(this.tall?0.12:0.07);
-const most=(innerHeight*min(room,this.tall?0.64:0.84))/k;
 s.scale=k;
-s.card.style.width=wide+'px';
+s.clearance=s.i===0?safe/H:0.045;
+const room=Math.max(0.3,1-s.clearance-(this.tall?0.11:0.058));
+s.highest=(H*min(room,this.tall?(place.most??0.64):0.87))/k;
+s.wide=min(this.tall?460:place.wide,width/k);
+s.card.style.width=s.wide+'px';
 s.card.style.height='auto';
-s.high=min(s.card.offsetHeight,most);
-s.over=Math.max(0,s.card.offsetHeight-s.high);
-s.wide=wide;
+active.push(s);
+}
+for(const s of active){
+const high=s.card.offsetHeight;
+s.high=min(high,s.highest);
+s.over=Math.max(0,high-s.high);
+s.text=s.inner.offsetHeight;
+}
+const key=[this.tall,...active.flatMap((s)=>[s.i,s.wide,s.high])].join(':');
+const m=key===this.key?null:new Mesh(9000);
+for(const s of active){
 s.card.style.height=s.high+'px';
 s.card.classList.toggle('long',s.over>1);
-this.stand(s,views[s.i],place);
-this.cut(m,s,place);
+this.stand(s,views[s.i],places[s.i],flat);
+if(m)this.cut(m,s,places[s.i]);
 }
+if(m){
 this.mesh?.drop();
 this.mesh=upload(this.gl,m.done(),true);
+this.key=key;
+}
 }
 
-stand(s,{view,tall},place){
+
+reading(i,control,stay){
+const s=this.signs[i];
+if(!control||!s?.on||!s.over)return stay;
+const edge=min(22,s.high*0.1);
+const room=s.high-2*edge;
+const bounds=(el)=>{
+let top=0;
+for(let p=el;p&&p!==s.card;p=p.offsetParent)top+=p.offsetTop;
+return[top,top+el.offsetHeight];
+};
+let[top,bottom]=bounds(control);
+const group=control.closest('.apps');
+if(group){
+const link=group.querySelector('.app[data-on] a');
+for(const option of[link,group]){
+if(!option?.offsetHeight)continue;
+const[a,b]=bounds(option);
+if(Math.max(bottom,b)-Math.min(top,a)>room)continue;
+top=Math.min(top,a);
+bottom=Math.max(bottom,b);
+}
+}
+const prior=roll(stay)*s.over;
+if(top-prior>=edge&&bottom-prior<=s.high-edge)return stay;
+const offset=clamp((top+bottom-s.high)/2/s.over);
+return 0.12+0.76*offset;
+}
+
+stand(s,{view,tall},place,flat){
 const[w,h]=[(s.wide*s.scale)/innerWidth,(s.high*s.scale)/innerHeight];
 const u=this.tall?0.5:clamp(place.left+w/2,0.025+w/2,0.975-w/2);
-const v=clamp(this.tall?place.top+h/2:place.middle,this.clearance+h/2,0.955-h/2);
+const v=clamp(this.tall?place.top+h/2:place.middle,s.clearance+h/2,0.955-h/2);
 const deep=0.27*Math.hypot(...view.eye.map((e,k)=>e-view.at[k]));
 const dir=view.ray(u,v);
 const t=deep/ -dir.reduce((a,d,k)=>a+d*view.back[k],0);
 s.unit=(s.scale*2*deep*tan(tall/2))/innerHeight;
 s.at=view.eye.map((e,k)=>e+dir[k]*t);
-const turn=this.tall?0:((place.turn??0)*PI)/300;
-const nod=this.tall?0:-0.03;
+const turn=this.tall||flat?0:((place.turn??0)*PI)/300;
+const nod=this.tall||flat?0:-0.03;
 const[c,n]=[cos(turn),sin(turn)];
 s.x=view.right.map((r,k)=>r*c-view.back[k]*n);
 const out=view.back.map((b,k)=>b*c+view.right[k]*n);
@@ -90,22 +135,35 @@ m.as(S.chrome,{part}).at();
 m.wire(
 [
 [x,(s*h)/2-s*26,-THICK-6],
-[x,(s*h)/2+s*innerHeight,-THICK-6],
+[x,(s*h)/2+s*Math.max(2048,innerHeight),-THICK-6],
 ],
 6,
 {sides:12},
 );
 }
 }
-tick(dt,ride){
+tick(ride,way){
 for(const s of this.signs){
 if(!s.on)continue;
 const stay=ride.stay(s.i);
-
 s.shown=stay>=-0.08&&stay<=1.08;
-const roll=s.over*clamp((stay-0.12)/0.76);
-s.roll=dt?near(s.roll,roll,9,dt):roll;
+if(s.shown)s.roll=s.over*roll(way-2*s.i);
 }
+}
+
+
+read(way){
+for(const s of this.signs){
+if(!s.on||!s.shown||!s.over)continue;
+s.roll=s.over*roll(way-2*s.i);
+this.shift(s);
+}
+}
+shift(s){
+const pixels=-s.roll.toFixed(1);
+if(s.pixels===pixels)return;
+s.pixels=pixels;
+s.inner.style.transform=`translateY(${pixels}px)`;
 }
 
 lay(view){
@@ -130,7 +188,7 @@ view
 .spot(at.map((v,k)=>v+((s.x[k]*x*s.wide)/2+(s.y[k]*y*s.high)/2)*u))
 .map((v,k)=>v*(k?innerHeight:innerWidth));
 lay(s.card,[corner(-1,1),corner(1,1),corner(1,-1),corner(-1,-1)],s.wide,s.high);
-s.inner.style.transform=`translateY(${-s.roll.toFixed(1)}px)`;
+this.shift(s);
 }
 }
 get any(){

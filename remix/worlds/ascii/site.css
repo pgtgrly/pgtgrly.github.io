@@ -104,9 +104,6 @@ margin-right: 0.25em;
 .knobs :is([data-night], [data-rain])[aria-pressed='true']::before {
 content: '−';
 }
-.top .short {
-display: none;
-}
 [hidden] {
 display: none !important;
 }
@@ -227,12 +224,6 @@ white-space: nowrap;
 gap: 0 2.2vw;
 padding: 0.3rem 2vw;
 font-size: clamp(0.86rem, 3.65vw, 1rem);
-}
-.top .short {
-display: inline;
-}
-.top .full {
-display: none;
 }
 .knobs {
 right: 0.7rem;

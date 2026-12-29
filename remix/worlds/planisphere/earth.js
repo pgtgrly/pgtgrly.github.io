@@ -19,7 +19,7 @@ uniform highp sampler2DShadow uShade;uniform mat4 uSun4;uniform float uShadeOn;
 uniform vec4 uBall[4];uniform highp int uBalls,uOwn;
 float past(vec3 P,vec3 d,float far){float s=1.;for(int i=0;i<4;i++){vec3 q=uBall[i].xyz-P;float r=uBall[i].w,t=dot(q,d);if(t<r*.5||t>far)continue;s*=smoothstep(r*.55,r*1.1+t*.12,length(q-d*t));}return s;}
 float close(vec3 P,vec3 N){float s=1.;for(int i=0;i<4;i++){vec3 q=uBall[i].xyz-P;float d=dot(q,q),r=uBall[i].w;s*=1.-.85*max(dot(N,q)/sqrt(d),0.)*min(r*r/d,1.);}return s;}
-float shade(vec3 P,vec3 N){if(uShadeOn<.5)return 1.;vec3 q=(uSun4*vec4(P+N*.05,1.)).xyz*.5+.5;if(any(lessThan(q,vec3(.004)))||any(greaterThan(q,vec3(.996))))return 1.;float s=0.,a=h1(gl_FragCoord.xy)*6.283;for(int i=0;i<8;i++){float t=a+float(i)*2.399,r=sqrt(float(i)+.5)*.62/2048.*uSoft;s+=texture(uShade,vec3(q.xy+vec2(cos(t),sin(t))*r,q.z-.0012));}return s*.125;}
+float shade(vec3 P,vec3 N){if(uShadeOn<.5)return 1.;vec3 q=(uSun4*vec4(P+N*.05,1.)).xyz*.5+.5;if(any(lessThan(q,vec3(.004)))||any(greaterThan(q,vec3(.996))))return 1.;float s=0.,a=h1(gl_FragCoord.xy)*6.283;for(int i=0;i<8;i++){float t=a+float(i)*2.399,r=sqrt(float(i)+.5)*.62/float(textureSize(uShade,0).x)*uSoft;s+=texture(uShade,vec3(q.xy+vec2(cos(t),sin(t))*r,q.z-.0012));}return s*.125;}
 // everything that falls on a surface facing N at P. soft lets light creep round the edge, thru lets it come through a leaf
 vec3 fall(vec3 P,vec3 N,float ao,float soft,float thru,float sh){bool by=uBalls>0&&distance(P,uBall[0].xyz)<3.5;if(by){ao*=close(P,N);sh*=past(P,uKey,6.);}vec3 e=(mix(uSide,uUp,N.z*.5+.5)+uCityC*2.2*pow(.5+.5*dot(N.xy,uCityD),2.))*ao;float k=dot(N,uKey);e+=uKeyC*(max((k+soft)/(1.+soft),0.)+max(-k,0.)*thru)*sh*mix(ao,1.,.5);e+=uNovaC*max(dot(N,uNovaD)*.6+.4,0.)*ao;for(int i=0;i<uLampN;i++){vec3 r=uLampP[i].xyz-P;float d2=dot(r,r),c=dot(N,r)/sqrt(d2),v=by&&i>=uOwn?past(P,r/sqrt(d2),sqrt(d2)):1.;e+=v*uLampC[i].rgb*uLampK*(max((c+soft*.6)/(1.+soft*.6),0.)+max(-c,0.)*thru)*uLampP[i].w/(d2+uLampP[i].w*.06)*smoothstep(uLampC[i].w,uLampC[i].w*.3,d2);}return e;}
 vec3 shine(vec3 P,vec3 N,float hard){vec3 V=-normalize(P),e=uKeyC*pow(max(dot(N,normalize(V+uKey)),0.),hard)*shade(P,N);for(int i=0;i<uLampN;i++){vec3 r=uLampP[i].xyz-P;float d2=dot(r,r);e+=uLampC[i].rgb*uLampK*pow(max(dot(N,normalize(V+r/sqrt(d2))),0.),hard)*uLampP[i].w/(d2+uLampP[i].w*.06);}return e;}
@@ -83,7 +83,7 @@ SHADE_F='void main(){}';
 const OVER_F=
 'in vec2 uv;out vec4 o;uniform sampler2D uSeen;uniform float uSink,uFade;void main(){vec2 q=uv*.5+.5;q.y+=uSink;if(q.y>1.){o=vec4(0.);return;}o=texture(uSeen,vec2(q.x,max(q.y,.0005)))*uFade;}';
 
-export function earth(gl,{HEAD,make,use,buf,phone,soft,rich}){
+export function earth(gl,{HEAD,make,use,buf,spare,signal,rich}){
 const shadeHead='#version 300 es\nprecision highp float;precision highp int;\n',
 names=['p','n','c','e'];
 const solid=make(HEAD+SOLID_V,HEAD+SOLID_F(),names),
@@ -208,35 +208,62 @@ o.since=-1;
 places[kind]=o;
 later?.(kind);
 };
-const here=(kind,opts)=>import('./land.js').then((L)=>arrive(kind,L.build(kind,opts)));
+
+const release=()=>{
+worker?.terminate();
+worker=null;
+};
+let local=false;
+const here=async(kind,opts)=>{
+const L=await import('./land.js');
+if(!signal.aborted)arrive(kind,L.build(kind,opts));
+};
+
+
 const want=(kind,opts={})=>{
 if(places[kind]||waiting[kind])return waiting[kind];
 opts={rich,...opts};
-return(waiting[kind]=new Promise((done)=>{
-const end=()=>done(kind);
+if(local)return(waiting[kind]=here(kind,opts));
+return(waiting[kind]=new Promise((done,fail)=>{
+if(signal.aborted)return done();
+const handlers=new AbortController();
+const end=()=>{
+handlers.abort();
+signal.removeEventListener('abort',cancel);
+};
+const cancel=()=>{
+end();
+release();
+done();
+};
+const fallback=()=>{
+end();
+release();
+local=true;
+here(kind,opts).then(done,fail);
+};
+signal.addEventListener('abort',cancel,{once:true});
 try{
 worker||=new Worker(new URL('./land.js',import.meta.url),{type:'module'});
-const got=({data})=>{
-if(data.kind!==kind)return;
-worker.removeEventListener('message',got);
-if(data.error){
-console.info(data.error);
-return here(kind,opts).then(end);
-}
-arrive(kind,data.p);
-end();
-};
-worker.addEventListener('message',got);
 worker.addEventListener(
-'error',
-()=>{
-if(!places[kind])here(kind,opts).then(end);
+'message',
+({data})=>{
+if(data.kind!==kind)return;
+if(data.error)return fallback();
+end();
+try{
+arrive(kind,data.p);
+done(kind);
+}catch(e){
+fail(e);
+}
 },
-{once:true},
+{signal:handlers.signal},
 );
+worker.addEventListener('error',fallback,{signal:handlers.signal});
 worker.postMessage({kind,opts});
 }catch{
-here(kind,opts).then(end);
+fallback();
 }
 }));
 };
@@ -296,12 +323,15 @@ if(w===W&&h===H)return;
 W=w;
 H=h;
 [big,flat,seen].forEach(drop);
-const most=gl.getParameter(gl.MAX_SAMPLES);
-big=target(w,h,Math.min(most,dpr>1.6?2:4),true);
-flat=target(w,h,0,false);
+const samples=spare
+?0
+:Math.min(gl.getParameter(gl.MAX_SAMPLES),dpr>1.6||w*h>1350000?2:4);
+big=target(w,h,samples,true);
+
+flat=samples?target(w,h,0,false):null;
 seen=target(Math.max(2,w>>1),Math.max(2,h>>1),0,true);
 };
-const SM=2048,
+const SM=spare?768:2048,
 sunT=gl.createTexture(),
 sunF=gl.createFramebuffer();
 gl.activeTexture(gl.TEXTURE6);
@@ -360,6 +390,8 @@ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 };
 
 
+const lp=new Float32Array(48),
+lc=new Float32Array(48);
 const draw=(kind,s,all)=>{
 const P=places[kind];
 if(!P)return false;
@@ -389,9 +421,7 @@ if(b>a)gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_INT,a*4);
 };
 const crew=P.crew&&s.crew,
 own=P.lamps.length,
-L=[...P.lamps,...(crew?crew.lamps:[])],
-lp=new Float32Array(48),
-lc=new Float32Array(48);
+L=crew?P.lamps.concat(crew.lamps):P.lamps;
 L.forEach((l,i)=>{
 const k=l.id?(s.lampOn?.(l.id)??1):1;
 lp.set([...l.p,l.k],i*4);
@@ -498,10 +528,12 @@ if(crew)shineRound(crew.halos);
 gl.depthMask(true);
 gl.disable(gl.DEPTH_TEST);
 gl.disable(gl.BLEND);
+if(flat){
 gl.bindFramebuffer(gl.READ_FRAMEBUFFER,big.f);
 gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,flat.f);
 gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
 gl.invalidateFramebuffer?.(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
+}else gl.invalidateFramebuffer?.(gl.FRAMEBUFFER,[gl.DEPTH_ATTACHMENT]);
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 gl.viewport(0,0,W,H);
 gl.bindVertexArray(null);
@@ -512,13 +544,14 @@ const lay=(sink,fade,all)=>{
 gl.enable(gl.BLEND);
 gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 gl.activeTexture(gl.TEXTURE7);
-gl.bindTexture(gl.TEXTURE_2D,flat.t);
+gl.bindTexture(gl.TEXTURE_2D,(flat||big).t);
 gl.bindVertexArray(quad);
 use(over,{...all,uSeen:7,uSink:sink,uFade:fade});
 gl.drawArrays(gl.TRIANGLES,0,3);
 };
 return{
 want,
+release,
 places,
 size,
 draw,

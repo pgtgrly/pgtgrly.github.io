@@ -8,7 +8,9 @@ import{lamp}from'../floor/lamps.js';
 import{TAU}from'../floor/things.js';
 
 export function work(p){
-letters(p,$('h2',p.el));
+
+
+if(!phone()&&!live.plan.o.flat)letters(p,$('h2',p.el));
 const U=live.U,
 X=live.plan.X*U,
 Z=live.plan.Z*U;

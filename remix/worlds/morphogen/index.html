@@ -9,12 +9,11 @@ look: {"name": "morphogen", "first_ink": "#000", "title": "Animal skins", "says"
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/morphogen/main.js">
-<link rel="modulepreload" href="/remix/worlds/morphogen/set.js">
-<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
-<link rel="modulepreload" href="/remix/worlds/morphogen/coat.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/worlds/morphogen/window.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -24,7 +23,8 @@ look: {"name": "morphogen", "first_ink": "#000", "title": "Animal skins", "says"
 {% include remix/exits.html %}
 <div class="rail" aria-hidden="true"><canvas class="set"></canvas></div>
 <header class="wall pink" data-cast="leopard">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ s.url }}">Studio</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  <nav class="top" aria-label="Site">{% include remix/site-links.html %}<button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  {% include remix/worlds/morphogen/rosettes.html %}
   <h1>{{ t.name }}</h1>
   <p class="bio">{{ t.bio }}</p>
   <p class="how aside">Tap the leopard to wash its spots away. Watch them grow back.</p>
@@ -47,8 +47,9 @@ look: {"name": "morphogen", "first_ink": "#000", "title": "Animal skins", "says"
     <p class="after aside look moves" role="status"></p>
   </div>
   <div class="pool" data-cast="boxfish flounder botch fetch">
+    {% if game %}<div class="shoal">{% include remix/worlds/morphogen/puffer.html %}</div>{% endif %}
     {% if spell_later %}{% assign spelt = spell_later | split: "" %}<p class="five" data-speller aria-hidden="true">{% for c in spelt %}<b>{{ c }}</b>{% endfor %}</p>{% endif %}
-    {% if game %}<div class="copy">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="copy">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/morphogen/puffer.html %}<h3>{{ game.name }}</h3>
       <p class="lede">{{ game_line }}</p>
       <p>{{ game.text }} {{ game.when }}. <a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}</div>{% endif %}
   </div>

@@ -3,7 +3,7 @@
 import{whileVisible}from'/remix/parts/visible.js';
 import{apps}from'/remix/parts/apps.js';
 import{Opening}from'./cut/emblem.js';
-import{bookmark}from'/remix/parts/reader.js';
+import{bookmark,afterTurn}from'/remix/parts/reader.js';
 import{open,gl,soft}from'./cut/gl.js';
 import*as C from'./cut/crew.js';
 import{Paper}from'./cut/paper.js';
@@ -19,7 +19,7 @@ pinned=q.has('u'),
 still=matchMedia('(prefers-reduced-motion: reduce)').matches||q.has('still'),
 title=document.title;
 const canvas=$('.view');
-open(canvas,{antialias:true,stencil:true});
+open(canvas,{antialias:!root.hasAttribute('data-low-power'),stencil:true});
 canvas.addEventListener('webglcontextlost',()=>root.classList.remove('deep','lit'));
 const paper=new Paper(),
 stops=$$('.stop'),
@@ -113,7 +113,9 @@ tiles=spelt.map(({letter:l,i,late})=>{
 const g=write([l],{height:1});
 return{l,late,cx:c.x+(slim?(c.w-s*n)/2:0)+(i+0.5)*s,cy:c.cy,s,st:g.strokes};
 });
-K=Math.min(devicePixelRatio||1,2,Math.sqrt((soft?2.6e6:6e6)/(W*H)));
+const area=Math.max(1,W*H);
+K=Math.min(devicePixelRatio||1,2,Math.sqrt((soft&&!pinned?940000:4e6)/area));
+res=Math.min(res,Math.sqrt((soft&&!pinned?380000:1.8e6)/area));
 const cw=Math.round(W*K),
 ch=Math.round(H*K);
 if(canvas.width!==cw||canvas.height!==ch){
@@ -539,8 +541,8 @@ if(++settle>50){
 if(pace>24&&res>0.3){
 res*=0.84;
 settle=0;
-}else if(pace<13&&res<Math.min(K,1.25)){
-res=Math.min(res*1.1,K,1.25);
+}else if(pace<13&&!soft&&res<Math.min(K,1.25,Math.sqrt(1.8e6/(W*H)))){
+res=Math.min(res*1.1,K,1.25,Math.sqrt(1.8e6/(W*H)));
 settle=0;
 }
 }
@@ -561,11 +563,30 @@ scrollTo({top:tops[i]+(tops[i+1]-tops[i])*(u-i),behavior:'instant'});
 };
 quality();
 lay();
-let hold;
+let hold,
+readY=scrollY;
 const again=()=>{
 clearTimeout(hold);
 hold=setTimeout(()=>{
+const turn=!pinned&&root.clientWidth!==W;
+const old=readY+H/3;
+const i=turn
+?Math.max(
+0,
+Math.min(
+N-1,
+tops.findLastIndex((top)=>top<=old),
+),
+)
+:0;
+const part=turn?clamp((old-tops[i])/Math.max(1,tops[i+1]-tops[i])):0;
+if(turn)quality();
 lay();
+if(turn){
+const target=tops[i]+part*(tops[i+1]-tops[i])-H/3;
+scrollTo({top:afterTurn(target,stops[i]),behavior:'instant'});
+readY=scrollY;
+}
 wake();
 if(pinned)draw();
 },80);
@@ -581,6 +602,7 @@ if(Math.abs(root.scrollHeight-tops[N])>1)again();
 addEventListener(
 'scroll',
 ()=>{
+if(root.clientWidth===W)readY=scrollY;
 wake();
 },
 {passive:true},
@@ -646,7 +668,10 @@ blast.t=blast.fuse=word.t=-1;
 opening=app&&app!==game?new Opening(app,apps.at,t,d):null;
 light.toggleAttribute('data-pattern',!!opening);
 light.textContent=opening?'Change the view':fuse;
-if((pinned||still)&&d)draw();
+if(d){
+if(pinned)draw();
+else wake();
+}
 }
 apps.onFrame(select);
 select({app:apps.app});

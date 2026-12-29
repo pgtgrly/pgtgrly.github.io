@@ -1,0 +1,8 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment -%}
+Some worlds draw a surface under each link and need a class or data attribute on it.
+{%- endcomment -%}
+{%- capture site_link_attrs %}{% if include.attrs %} {{ include.attrs }}{% endif %}{% endcapture -%}
+<a href="/remix/blog/"{{ site_link_attrs }}>{{ site.data.site.say.blog }}</a>
+<a href="{{ site.data.site.resume }}"{{ site_link_attrs }}>{{ site.data.site.say.resume }}</a>
+<a href="{{ site.data.site.studio.url }}"{{ site_link_attrs }}{% if include.studio_class %} class="{{ include.studio_class | escape }}"{% endif %}>Studio</a>

@@ -10,15 +10,17 @@ constructor(canvas,o){
 super(canvas,o);
 const gl=this.r.getContext(),
 info=gl.getExtension('WEBGL_debug_renderer_info');
+const low=document.documentElement.hasAttribute('data-low-power');
 const soft=
 !o.fine&&
+(low||
 /swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
-);
+));
 this.soft=soft;
 this.samples=soft?0:this.compact?2:4;
-if(soft&&!o.pinned)this.pixels=720000;
-const depth=soft||this.compact?1024:2048;
+if(soft&&!o.pinned)this.pixels=Math.min(this.pixels??Infinity,low?410000:580000);
+const depth=soft&&low?512:soft||this.compact?1024:2048;
 swap(this.mAir,[
 ['vec3 c=texture2D(tC,vUv).rgb,w=','vec4 C0=texture2D(tC,vUv);vec3 c=C0.rgb,w='],
 ['gl_FragColor=vec4(c,1.);','gl_FragColor=vec4(C0.a>.004?mix(C0.rgb,c,C0.a):C0.rgb,C0.a);'],

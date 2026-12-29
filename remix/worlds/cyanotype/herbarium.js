@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{TAU,PI,sin,cos,atan2,random,paper,oval,place,bloom,wash,min,brush}from'/remix/parts/paintbox.js';
+import{compact}from'./stock.js';
 
 import{ginkgo,poppy}from'./pressings.js';
 
@@ -220,7 +221,7 @@ const sources=new Map();
 function get(type){
 if(!sources.has(type)){
 const[width,height,make]=catalogue[type];
-sources.set(type,paper(width,height,make,1.2));
+sources.set(type,paper(width,height,make,compact?0.8:1.2));
 }
 return sources.get(type);
 }

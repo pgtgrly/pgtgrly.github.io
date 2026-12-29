@@ -1,7 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 import{whileVisible}from'/remix/parts/visible.js';
 
-import{gl,open,clear}from'./gpu.js';
+import{gl,open}from'./gpu.js';
+import{lowPower,sampleLimit,sceneRatio,paced}from'/remix/parts/surface.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{Stage}from'./stage.js';
 import{RATE}from'./live.js';
 import{clamp}from'/remix/parts/kit/shape.js';
@@ -27,10 +29,18 @@ const soft=/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
 );
 const touch=matchMedia('(pointer: coarse)').matches;
-const good=calm||pinned!==null||!soft;
+const good=(!soft||pinned!==null)&&!lowPower;
+const samples=sampleLimit(gl);
 const quality=good
-?{shadow:touch&&!calm?2048:4096,samples:4,beams:3,cube:512,fine:!touch||calm}
-:{shadow:1024,samples:0,beams:4,cube:128,fine:false};
+?{
+shadow:pinned===null?2048:4096,
+samples:samples(pinned===null?2:4),
+beams:3,
+cube:256,
+floor:touch?1024:1536,
+fine:!touch||calm,
+}
+:{shadow:1024,samples:0,beams:4,cube:128,floor:768,fine:false};
 
 const sound=new Sound(plan);
 let u=0;
@@ -59,9 +69,7 @@ body:(size,weight)=>font(size,weight,body),
 head:(size,weight)=>font(size,weight,head),
 };
 const slim=()=>innerWidth<innerHeight*NARROW;
-let narrow=slim();
-let stage=new Stage(canvas,{words,fonts,narrow,quality,say});
-let rebuilding=false;
+const stage=new Stage(canvas,{words,fonts,narrow:slim(),quality,say});
 await stage.prepare();
 
 
@@ -70,12 +78,18 @@ let fine=1;
 
 function free(el,i){
 const[W,H]=[innerWidth,innerHeight];
-const pad=narrow?12:28;
-const to=(l,t,r,b)=>[(l/W)*2-1,1-(b/H)*2,(r/W)*2-1,1-(t/H)*2];
+const narrow=slim(),
+pad=narrow?12:Math.min(28,W*0.032);
+const to=(l,t,r,b)=>[
+(l/W)*2-1,
+1-(b/canvas.clientHeight)*2,
+(r/W)*2-1,
+1-(t/canvas.clientHeight)*2,
+];
 if(i===0){
 const floor=el.querySelector('.floor').getBoundingClientRect();
 const side=narrow?10:W*0.03;
-const low=Math.min(H,floor.top+scrollY)-22;
+const low=Math.max(H*0.44,Math.min(H,floor.top+scrollY)-18);
 
 return to(side,narrow?clamp(low-W*0.8,H*0.2,H*0.48):H*0.2,W-side,low);
 }
@@ -84,40 +98,79 @@ const s=el.querySelector('.slab');
 return to((W-s.offsetWidth)/2,s.offsetTop,(W+s.offsetWidth)/2,s.offsetTop+s.offsetHeight);
 }
 const s=el.querySelector('.sheet');
-const[l,t,r,b]=[
-s.offsetLeft,
-s.offsetTop,
-s.offsetLeft+s.offsetWidth,
-s.offsetTop+s.offsetHeight,
-];
-if(s.offsetWidth>W*0.6)return to(pad,H*0.07,W-pad,Math.max(t-16,H*0.3));
-if(el.dataset.stop==='writing')return to(pad,H*0.24,l-40,H*0.97);
-return l>W-r?to(pad,H*0.1,l-40,H*0.94):to(r+40,H*0.1,W-pad,Math.max(b,H*0.94));
-}
-function measure(){
-const most=root.scrollHeight-innerHeight;
-marks=stops.map((el,i)=>
+const[l,t,r]=[s.offsetLeft,s.offsetTop,s.offsetLeft+s.offsetWidth];
+if(s.offsetWidth>W*0.6){
 
-i===0
-?0
-:i===END
-?Math.min(most,el.offsetTop)
-:el.offsetTop+(el.offsetHeight-innerHeight)/2,
-);
+
+if(el.dataset.stop==='writing')
+return to(pad,Math.max(58,H*0.07),W-pad,Math.max(t-16,H*0.25));
+return to(pad,i===1?0:H*0.07,W-pad,Math.max(t-16,H*0.3));
+}
+if(el.dataset.stop==='writing')return to(pad,H*0.24,l-pad,H*0.97);
+return l>W-r?to(pad,H*0.1,l-pad,H*0.94):to(r+pad,H*0.1,W-pad,H*0.94);
+}
+
+
+
+const holds=stops.map((stop)=>stop.querySelector('.hold'));
+function measure(){
+const spill=holds.map((hold)=>(hold?Math.max(0,hold.offsetHeight-innerHeight):0));
+for(let i=1;i<stops.length;i++){
+const value=spill[i]+'px';
+if(stops[i].style.getPropertyValue('--spill')!==value)stops[i].style.setProperty('--spill',value);
+}
+const most=root.scrollHeight-innerHeight;
+marks=stops.map((el,i)=>{
+const start=i?Math.min(most,el.offsetTop):0;
+const end=i?Math.max(start,Math.min(most,el.offsetTop+el.offsetHeight-innerHeight)):0;
+return{start,end,extra:spill[i]};
+});
 stage.tour.size(innerWidth/canvas.clientHeight,stops.map(free));
 }
 const where=(y)=>{
-const i=clamp(marks.findIndex((m)=>m>y)-1,0,END-1);
-if(y>=marks[END])return END;
-return i+clamp((y-marks[i])/(marks[i+1]-marks[i]),0,1);
+if(y<=0)return 0;
+for(let i=0;i<END;i++){
+const{end}=marks[i],
+next=marks[i+1].start;
+if(y<=end)return i;
+if(y<next)return i+(y-end)/(next-end);
+}
+return END;
 };
 const down=(v)=>{
-const i=Math.min(END-1,Math.floor(v));
-return marks[i]+(marks[i+1]-marks[i])*(v-i);
+const i=clamp(Math.floor(v),0,END);
+const{start,end}=marks[i];
+return i===v||i===END?(start+end)/2:end+(marks[i+1].start-end)*(v-i);
 };
+
+
+
+function reach(i,control,target){
+if(!control||i!==STUDIO)return target;
+const{start,extra}=marks[i];
+const card=holds[i].getBoundingClientRect();
+const button=control.getBoundingClientRect();
+let top=button.top-card.top,
+bottom=button.bottom-card.top;
+const link=control.closest('.apps')?.querySelector('.app[data-on] a')?.getBoundingClientRect();
+if(
+link?.height&&
+Math.max(button.bottom,link.bottom)-Math.min(button.top,link.top)<=innerHeight-20
+){
+top=Math.min(top,link.top-card.top);
+bottom=Math.max(bottom,link.bottom-card.top);
+}
+const offset=Math.min(extra,target-start);
+if(top-offset>=10&&bottom-offset<=innerHeight-10)return target;
+return start+clamp(offset,bottom-innerHeight+10,top-10);
+}
 function size(){
-const ratio=Math.min(devicePixelRatio||1,2)*(good?fine:0.45);
-const[w,h]=[Math.round(canvas.clientWidth*ratio),Math.round(canvas.clientHeight*ratio)];
+const W=canvas.clientWidth,
+H=canvas.clientHeight;
+const dpr=Math.min(devicePixelRatio||1,2)*(soft&&!good&&!calm?0.68:1);
+const ratio=sceneRatio(W,H,dpr,fine,good?1650000:530000,2200);
+const w=Math.max(1,Math.round(W*ratio)),
+h=Math.max(1,Math.round(H*ratio));
 if(canvas.width!==w||canvas.height!==h||!stage.film.w)stage.size(w,h);
 measure();
 }
@@ -164,7 +217,7 @@ say('tick',{x,gain:0.7});
 runs.push({n,x,left:n});
 }
 addEventListener('click',(e)=>{
-if(rebuilding||!ours(e)||e.button)return;
+if(lost||!ours(e)||e.button)return;
 const found=who(at(e));
 if(found==='bomb')stage.crew.light();
 else if(found)stage.crew.press(found);
@@ -175,7 +228,7 @@ const button=document.querySelector('[data-do="bang"]');
 const mosaic=()=>!!apps.app&&!apps.app.spell?.[0];
 if(button&&mosaic())button.textContent='Tip the stones';
 button?.addEventListener('click',()=>{
-if(lost||rebuilding)return;
+if(lost)return;
 if(mosaic()){
 stage.crew.ripple();
 quiet=0;
@@ -203,12 +256,20 @@ if(rewind&&Math.abs(scrollY-rewind.top)>1)rewind=null;
 );
 function deal(){
 if(button)button.textContent=mosaic()?'Tip the stones':'Light the fuse';
-if(lost||rebuilding||apps.at===stage.board.i)return;
+if(lost||apps.at===stage.board.i)return;
 stage.crew.change(apps.at);
 quiet=0;
-if(calm)settle();
+if(calm)redraw();
 }
 apps.onFrame(deal);
+let next=null;
+function redraw(){
+if(lost||next!==null)return;
+next=requestAnimationFrame(()=>{
+next=null;
+if(!lost)settle();
+});
+}
 
 
 let shake=0;
@@ -245,7 +306,7 @@ last.z+last.h*(side?Math.random():1),
 }
 }
 }
-function tick(dt){
+function tick(dt,elapsed=dt){
 time+=dt;
 if(rewind){
 rewind.t+=dt;
@@ -259,7 +320,7 @@ const was=u;
 
 
 const rate=rewind?20:to===END?18:8;
-u=Math.abs(to-u)<(to===END?0.008:1e-5)?to:u+(to-u)*(1-Math.exp(-dt*rate));
+u=Math.abs(to-u)<(to===END?0.008:1e-5)?to:u+(to-u)*(1-Math.exp(-elapsed*rate));
 const from=wave;
 wave=stage.tour.wave(u);
 if(Math.round(was)!==Math.round(u))sound.mood(Math.round(u));
@@ -283,7 +344,7 @@ const alive=from!==wave||near||stage.bits.list.length||stage.live.now<stage.live
 quiet=alive?0:quiet+dt;
 }
 function draw(){
-if(rebuilding||lost)return;
+if(lost)return;
 shot=stage.tour.at(u);
 if(shake>0.002){
 const s=shake*0.02;
@@ -312,7 +373,7 @@ slow+=ms;
 if(++count<PATIENCE)return;
 if(slow/count>SLOW&&fine>COARSE){
 fine=Math.max(COARSE,fine*0.82);
-if(fine<0.75)stage.quality.samples=2;
+if(fine<0.75)stage.quality.samples=0;
 stage.film.w=0;
 size();
 }
@@ -320,66 +381,103 @@ slow=count=0;
 }
 function frame(now){
 if(lost)return false;
-if(rebuilding)return;
 
 const still=quiet>1&&before++%3;
 if(still)return;
 const took=Math.max(0,now-then);
 then=now;
 if(quiet<0.5)pace(took);
-tick(Math.min(0.05,took/1000||1/60));
+
+
+const elapsed=took/1000||1/60;
+tick(Math.min(0.05,elapsed),Math.min(0.45,elapsed));
 draw();
 }
 let lost=false;
 
 
+const restore=bookmark('[data-stop]');
+root.classList.add('lit');
+root.classList.toggle('calm',calm);
 size();
-u=pinned??where(scrollY);
+restore((i,_el,control)=>{
+if(control)scrollTo({top:reach(i,control,scrollY),behavior:'instant'});
+});
+let position,
+width=innerWidth;
+function record(){
+if(lost||innerWidth!==width)return;
+const at=where(scrollY);
+const mark=marks[Math.round(at)];
+const part=clamp((scrollY-mark.start)/Math.max(1,mark.end-mark.start),0,1);
+position={at,part};
+}
+record();
+u=pinned??position.at;
 wave=stage.tour.wave(u);
 sound.mood(Math.round(u));
+if(apps.at!==stage.board.i){
+stage.crew.change(apps.at);
+stage.board.rest();
+}
 if(calm)settle();
 else{
 stage.crew.tick(0.01,false);
 stage.balloons.tick(0,wave,false);
 draw();
 }
-root.classList.add('lit');
-root.classList.toggle('calm',calm);
+
+
 
 let soon;
-const again=async()=>{
-if(rebuilding||lost)return;
-
-while(slim()!==narrow){
-rebuilding=true;
-narrow=slim();
-clear();
-try{
-stage=new Stage(canvas,{words,fonts,narrow,quality,say});
-await stage.prepare();
-}catch(error){
-console.warn(error);
-lost=true;
-root.classList.remove('js','lit');
-return;
-}finally{
-rebuilding=false;
-}
-}
+const again=()=>{
+if(lost)return;
+const turn=width!==innerWidth;
+width=innerWidth;
 size();
-if(apps.at!==stage.board.i)stage.crew.change(apps.at);
-calm?settle():draw();
+if(turn&&pinned===null){
+const{at,part}=position;
+const i=Math.round(at);
+const mark=marks[i];
+const target=at===i?mark.start+(mark.end-mark.start)*part:down(at);
+const control=i===STUDIO&&readingApp(false,stops[i]);
+scrollTo({top:reach(i,control,target),behavior:'instant'});
+rewind=null;
+}
+record();
+quiet=0;
+if(calm||pinned!==null)redraw();
 };
-addEventListener('resize',()=>{
+const resize=()=>{
 clearTimeout(soon);
-soon=setTimeout(again,140);
+soon=setTimeout(again,85);
+};
+addEventListener('resize',resize);
+const observer=new ResizeObserver(()=>{
+if(lost||width!==innerWidth)return;
+if(holds.some((hold,i)=>hold&&marks[i].extra!==Math.max(0,hold.offsetHeight-innerHeight)))
+resize();
 });
-new ResizeObserver(measure).observe(document.body);
-if(calm)addEventListener('scroll',()=>Math.round(where(scrollY))!==u&&settle(),{passive:true});
+for(const hold of holds)if(hold)observer.observe(hold);
+addEventListener(
+'scroll',
+()=>{
+record();
+quiet=0;
+if(calm&&pinned===null&&Math.round(position.at)!==u)redraw();
+},
+{passive:true},
+);
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
+const restore=bookmark('[data-stop]');
 lost=true;
+clearTimeout(soon);
+observer.disconnect();
+removeEventListener('resize',resize);
+if(next!==null)cancelAnimationFrame(next);
 root.classList.remove('js','lit');
+restore();
 });
 
 const run=(n)=>{
@@ -424,10 +522,13 @@ gl.finish();
 return stage.tiles.drawn;
 };
 if(pinned!==null)window.photograph(pinned,+(Q.get('warm')??20));
-if(!calm&&pinned===null)
-whileVisible(frame,{
+if(!calm&&pinned===null){
+const advance=paced(gl,frame);
+whileVisible((now)=>(lost?false:advance(now)),{
+pause:advance.cancel,
 resume(time){
 then=time;
 },
 });
+}
 document.title+=' ready';

@@ -1,12 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{surface}from'/remix/parts/surface.js';
+import{lowPower,surface}from'/remix/parts/surface.js';
 const root=document.documentElement,
 plain=()=>root.classList.remove('js','lit');
 
 
 async function able(){
 const canvas=document.querySelector('canvas[data-gl]')??document.querySelector('canvas');
+
+if(lowPower&&canvas?.hasAttribute('data-poster'))return false;
 const settings=new Set((canvas?.dataset.gl||'').split(' '));
 const q=new URLSearchParams(location.search);
 return surface(canvas,{

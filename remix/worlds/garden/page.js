@@ -14,7 +14,7 @@ this.parts=$$('.part');
 this.plots=this.parts.map((p)=>p.querySelector('.plot'));
 this.tops=[];
 w.stops=Math.max(1,this.parts.length);
-document.addEventListener('focusin',(e)=>this.focus(e));
+document.addEventListener('focusin',(e)=>this.focus(e),{signal:w.signal});
 }
 measure(){
 const y=scrollY;
@@ -44,8 +44,15 @@ scrollTo({top:this.tops[Math.round(i)]??0,behavior:'instant'});
 
 focus(e){
 const i=this.parts.findIndex((p)=>p.contains(e.target));
-if(i>=0&&this.tops.length&&Math.abs(this.where()-i)>0.12&&e.target.matches(':focus-visible'))
+if(i<0||!this.tops.length||!e.target.matches(':focus-visible'))return;
+if(Math.abs(this.where()-i)>0.12||!this.plots[i].on){
 this.go(i);
+this.plots.forEach((p,k)=>p.classList.toggle('on',(p.on=k===i)));
+this.w.u=i;
+this.w.zc=this.w.z(i);
+if(this.w.garden?.crew)this.w.garden.start();
+this.w.redraw?.();
+}
 }
 
 

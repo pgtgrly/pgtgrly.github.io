@@ -11,6 +11,7 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/naturalia/scene.js">
 <link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/gl.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/form.js">
@@ -62,6 +63,7 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
 <link rel="modulepreload" href="/remix/worlds/naturalia/plates/twig.js">
 <link rel="modulepreload" href="/remix/worlds/naturalia/folio/insects.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#words">Skip to the words</a>
@@ -69,7 +71,7 @@ look: {"name": "naturalia", "first_ink": "#000", "title": "A book of plates", "s
 <div class="table"><canvas class="world" aria-hidden="true"></canvas></div>
 <header class="stop first">
   <div class="stage">
-    <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a><button type="button" class="lit-only" data-sound aria-pressed="false">Sound on</button></nav>
+    <nav class="top" aria-label="Site">{% include remix/site-links.html %}<button type="button" class="lit-only" data-sound aria-pressed="false">Sound on</button></nav>
     <h1>{{ t.name }}</h1>
     <div class="plate" data-plate="name"></div>
     <div class="under"><p class="big">{{ t.bio }}</p>

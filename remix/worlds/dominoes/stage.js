@@ -92,7 +92,7 @@ this.balloons=new Balloons(course.run.balloons,this.bits,say);
 const pen=new Pen();
 furnish(pen,narrow,BENCH,STAIRS);
 this.furniture=new Thing(pen);
-this.floor=new Floor(SHADE);
+this.floor=new Floor(SHADE,quality.floor);
 this.hall=new Hall();
 this.film=new Film();
 this.cam=new Camera();

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{ease,paper,oval,brush,bloom,place,line,wash,sin,cos,max,abs}from'/remix/parts/paintbox.js';
-import{light}from'./silk.js';
+import{ease,oval,brush,bloom,place,line,wash,sin,cos,max,abs}from'/remix/parts/paintbox.js';
+import{panel,light}from'./silk.js';
 const deep='#241633',
 shade='#5c1232',
 brass='#ffd45b',
@@ -101,10 +101,10 @@ line(c,cord,deep,7);
 line(c,cord,brass,3.2);
 place(c,x,111,0.028*cos(t*1.46)-0.087*open,1,()=>{
 pull(c,1,t,open);
-c.drawImage((torso??=paper(184,171,boiler,1.42)),-92,-151,184,171);
+c.drawImage((torso??=panel(184,171,boiler,1.42)),-92,-151,184,171);
 pull(c,-1,t,open);
 place(c,0,-176,-0.071+sin(t*1.17)*0.093+0.23*lean,1,()=>{
-c.drawImage((brassHead??=paper(241,231,robotHead,1.46)),-121,-143,241,231);
+c.drawImage((brassHead??=panel(241,231,robotHead,1.46)),-121,-143,241,231);
 eyes(c,19,1,open,t,0);
 });
 });
@@ -148,7 +148,7 @@ brush(c,'M-51 -3Q0 9 51 -3L49 13Q0 29 -49 13Z',red,brass,3);
 joint(c,-18,23);
 });
 place(c,-32,-166+y*0.32,0.073-0.22*open+0.12*cos(t*1.67),0.91,()=>{
-c.drawImage((ivoryHead??=paper(201,155,pup,1.36)),-104,-82,201,155);
+c.drawImage((ivoryHead??=panel(201,155,pup,1.36)),-104,-82,201,155);
 eyes(c,-24,0.87,open,t,1);
 ear(c,t,open);
 });

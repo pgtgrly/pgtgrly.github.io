@@ -16,7 +16,7 @@ export class Floor{
 constructor(look,{still=false}={}){
 this.look=look;
 this.still=still;
-const px=matchMedia('(max-width: 700px)').matches?512:1024;
+const px=look.low||matchMedia('(max-width: 700px)').matches?512:1024;
 
 this.stone=look.tile({
 size:px,

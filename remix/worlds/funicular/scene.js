@@ -30,6 +30,7 @@ place(s.c,f.x,y,0,k,()=>make().draw(s));
 s.c.restore();
 }
 const route=journey({
+topInset:56,
 change:crew.change,
 pixels:2580000,
 draw(s){

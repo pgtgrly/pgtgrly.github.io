@@ -8,7 +8,10 @@ const n=parseInt(h.slice(1),16);
 return[n>>16,(n>>8)&255,n&255].map((v)=>(v/255)**2.2);
 };
 
+
+const cuts=new WeakMap();
 export function bands(list){
+if(cuts.has(list))return cuts.get(list);
 const A=new Float32Array(NB*4),
 B=new Float32Array(NB*4),
 C=new Float32Array(NB*4);
@@ -17,7 +20,9 @@ A.set(l.slice(0,4),i*4);
 B.set(l.slice(4,8),i*4);
 C.set(l.slice(8,11),i*4);
 });
-return{A,B,C};
+const made={A,B,C};
+cuts.set(list,made);
+return made;
 }
 
 export function rosette(x,y,R,seed,{rings=4,hole=0.12,w=0.9,ink=0,a=0.8}={}){
@@ -47,19 +52,19 @@ a,
 return out;
 }
 const V=(...a)=>a;
-export function front(W,H,small,seed){
+export function front(W,H,small,seed,n,ledger){
 
 const w=W/2,
 h=H/2;
 if(small){
-const cap=Math.min(W*0.235,H*0.11),
-y=h-104-cap-12,
-u=Math.min(1,(H-310)/510),
-at=y-cap*1.8-90*u,
+const cap=ledger?Math.min(W*0.21,H*0.139):Math.min(W*0.235,H*0.11),
+y=ledger?h-cap-54:h-104-cap-12,
+u=ledger?1.19:Math.min(1,(H-310)/510),
+at=ledger?-H*0.117:y-cap*1.8-90*u,
 A=(a,b,z)=>V(a*u,at+(b+29)*u,z);
 return{
 lines:words.name.trim().toUpperCase().split(/\s+/),
-width:W*0.8,
+width:W*(ledger?0.944:0.8),
 cap,
 lead:cap*0.3,
 x:0,
@@ -260,10 +265,10 @@ lace:[
 }
 
 
-export function studio(W,H,small,seed,n=5){
+export function studio(W,H,small,seed,n=5,ledger){
 const long=5/Math.max(5,n);
 
-const w=small?Math.min(W,(H*0.475-80)/0.84):W;
+const w=ledger?Math.min(W,H*0.91):small?Math.min(W,(H*0.475-80)/0.84):W;
 const a=small?w*0.1*long:Math.min(H*0.108,W*0.062*long);
 const[bx,by,R]=small
 ?[-w*0.2,H/2-36-w*0.225,w*0.225]
@@ -296,10 +301,14 @@ w:1.1,
 ]),
 };
 }
-export function light(W,H,small,seed){
+export function light(W,H,small,seed,n,ledger){
 const w=W/2;
 return{
-moth:small?V(0,H*0.17,W*0.86):V(-W*0.1,H*0.03,H*0.82),
+moth:ledger
+?V(0,H*0.025,W*0.96)
+:small
+?V(0,H*0.17,W*0.86)
+:V(-W*0.1,H*0.03,H*0.82),
 thread:small?-w+58:W*0.125,
 quiet:small?[V(0,-H*0.26,W*0.5,H*0.16)]:[V(W*0.3,0,W*0.17,H*0.36)],
 lace:[
@@ -323,8 +332,8 @@ quiet:[],
 lace:[...rosette(0,0,Math.max(W,H)*0.52,seed+55,{rings:9,hole:0.05,a:0.95,w:1.1})],
 };
 }
-export function last(W,H,small,seed){
-const u=Math.min(W/378,(H-215)/610);
+export function last(W,H,small,seed,n,ledger,clear=H){
+const u=ledger?1.12:Math.max(0.14,Math.min(W/378,(H-215)/610,(clear-24)/405));
 return{
 press:small?V(0,H/2-34-226*u,u*0.62):V(-W*0.225,-H*0.01,(H/760)*1.02),
 quiet:small?[V(0,-H*0.25,W*0.5,H*0.17)]:[V(W*0.27,0,W*0.19,H*0.34)],

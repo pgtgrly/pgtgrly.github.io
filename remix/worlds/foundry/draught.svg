@@ -1,0 +1,62 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 342" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="cut" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(31)">
+      <path stroke="#6facbe" stroke-width="2" d="M3 0V12"/>
+    </pattern>
+    <path id="ear" d="M-16-112Q-14-130-3-131H3Q14-130 16-112L19-86L0-79L-20-86Z"/>
+    <path id="arrow" fill="#ffba64" d="M-16-4 0 0-16 4-12 0Z"/>
+    <g id="air">
+      <path d="M-8-118Q-6-124 0-126T8-118M0-132V-87" stroke-width="1.5"/>
+      <circle cy="-103" r="6"/>
+      <circle cy="-103" r="2"/>
+      <path d="M-15-93V-73M15-93V-73" stroke-width="1.5"/>
+    </g>
+    <g id="sector">
+      <path d="M12-28 9-72Q10-87 27-82L58-57Q68-43 56-36L20-19Z" fill="#1e3b51" stroke="#a9e2e5" stroke-width="3"/>
+      <path d="M18-63 21-39 46-48Q37-63 18-63Z" fill="url(#cut)" stroke="#91cbd1"/>
+      <path d="M-4-145V-132M0-157V-143" stroke="#ffba64" stroke-width="2"/>
+    </g>
+    <g id="quarter">
+      <use href="#ear"/>
+      <use href="#ear" transform="rotate(45)"/>
+      <use href="#sector"/>
+      <use href="#sector" transform="rotate(45)"/>
+      <use href="#air"/>
+      <use href="#air" transform="rotate(45)"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#a9e2e5" stroke-width="3">
+    <g transform="translate(194 168)">
+      <circle r="114" fill="url(#cut)" stroke-width="4"/>
+      <circle r="95" fill="#102e44"/>
+      <circle r="89"/>
+      <use href="#quarter"/>
+      <use href="#quarter" transform="rotate(90)"/>
+      <use href="#quarter" transform="rotate(180)"/>
+      <use href="#quarter" transform="rotate(270)"/>
+      <circle r="35" fill="#17354b"/>
+      <circle r="27" fill="url(#cut)"/>
+      <circle r="17" fill="#17354b"/>
+      <path d="M-8-16V-23H8V-16" fill="#17354b"/>
+      <path stroke="#71acc2" stroke-width="1.8" stroke-dasharray="16 7 2 7" d="M-167 0H167M0-156V160M-122 122 113-113"/>
+      <path stroke="#ffba64" d="M24-122C49-119 71-100 81-102L157-151H222" stroke-width="2"/>
+      <circle cx="26" cy="-122" r="4" fill="#ffba64" stroke="#ffba64"/>
+    </g>
+    <path d="M453 53H500V124H527V159H544V181H527V214H500V285H453V233H465V199H438V182H414V156H438V137H466V98H453Z" fill="url(#cut)"/>
+    <path d="M468 57V130H493V56M469 214V268H490V214M439 138V197M526 159V183"/>
+    <path d="M351 54H453M351 282H453M414 159H504M414 180H504" stroke-width="2"/>
+    <path d="M373 168H561M477 25V313" stroke="#71acc2" stroke-dasharray="16 7 2 7" stroke-width="1.8"/>
+    <path d="M70 54H38M70 282H38M48 59V277M64 280V326M324 243V326M72 317H313M366 60V271M426 311H527M438 293V324M524 293V324" stroke="#ffba64" stroke-width="2"/>
+    <g stroke="none">
+      <use href="#arrow" transform="translate(48 54) rotate(-90)"/>
+      <use href="#arrow" transform="translate(48 282) rotate(90)"/>
+      <use href="#arrow" transform="translate(366 54) rotate(-90)"/>
+      <use href="#arrow" transform="translate(366 282) rotate(90)"/>
+      <use href="#arrow" transform="translate(324 317)"/>
+      <use href="#arrow" transform="translate(64 317) rotate(180)"/>
+      <use href="#arrow" transform="translate(524 311)"/>
+      <use href="#arrow" transform="translate(438 311) rotate(180)"/>
+    </g>
+  </g>
+</svg>

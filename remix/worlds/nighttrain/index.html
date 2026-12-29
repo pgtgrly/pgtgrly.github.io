@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "nighttrain", "first_ink": "#fff", "title": "Night train", "says": "A train window after dark, with my name written in the breath on the glass.", "gl": true, "early": "js", "theme_color": "#0a0f16", "og_alt": "The name Pranav Garg written by a finger in the breath on a train window at night, with lights going past outside.", "apps": "iris", "pair": 39, "type": ["rosario.woff2"], "name_first": true}
+look: {"name": "nighttrain", "first_ink": "#fff", "title": "Night train", "says": "A train window after dark, with my name written in the breath on the glass.", "gl": true, "theme_color": "#0a0f16", "og_alt": "The name Pranav Garg written by a finger in the breath on a train window at night, with lights going past outside.", "apps": "iris", "pair": 39, "type": ["rosario.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -12,6 +12,7 @@ look: {"name": "nighttrain", "first_ink": "#fff", "title": "Night train", "says"
 <link rel="modulepreload" href="/remix/worlds/nighttrain/main.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -20,9 +21,10 @@ look: {"name": "nighttrain", "first_ink": "#fff", "title": "Night train", "says"
 <a class="skip" href="#work">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="window" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <main>
   <section class="stop" id="name" data-stop="name"><div class="words">
+    {% include remix/worlds/nighttrain/platform.html %}
     <h1>{{ t.name }}</h1>
     <p class="big">{{ t.bio }}</p>
     <p class="aside">Tap the wet glass to clear a patch.</p>
@@ -48,7 +50,7 @@ look: {"name": "nighttrain", "first_ink": "#fff", "title": "Night train", "says"
     <p class="lede">{{ t.studio.line | join: ' ' }}</p>
     <p>{{ t.studio.about }} <a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
     <p class="cast">{{ cast_line }}</p>
-    {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/nighttrain/lantern.html %}<h3>{{ game.name }}</h3>
     <p>{{ game_line }}</p>
     <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
     <p class="aside" data-speller>There is something under the lid. <button class="wick" type="button">Lift it</button></p>

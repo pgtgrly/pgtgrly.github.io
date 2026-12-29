@@ -34,7 +34,7 @@ overflow-x: hidden;
 .hall {
 display: none;
 }
-.js .hall {
+.installed .hall {
 display: block;
 position: fixed;
 inset: 0;
@@ -43,7 +43,7 @@ height: 100%;
 touch-action: pan-y;
 cursor: pointer;
 }
-.js .front > .hung {
+.installed .front > .hung {
 display: none;
 }
 .top {
@@ -58,7 +58,7 @@ padding: 0.9rem var(--gutter);
 font-size: 1rem;
 font-weight: 600;
 }
-.js .top {
+.installed .top {
 position: fixed;
 }
 .top a,
@@ -86,57 +86,57 @@ margin-left: auto !important;
 }
 
 
-.js main {
+.installed main {
 position: relative;
 z-index: 2;
 pointer-events: none;
 }
-.js .stop {
+.installed .stop {
 height: 200vh;
 }
-.js .stop:last-child {
+.installed .stop:last-child {
 height: 100vh;
 height: 100svh;
 }
-.js .copy {
+.installed .copy {
 position: fixed;
 inset: 0;
 opacity: 0;
 pointer-events: none;
 }
-.js .copy.lock {
+.installed .copy.lock {
 opacity: 1;
 }
-.js .copy.lock a,
-.js .copy.lock button {
+.installed .copy.lock a,
+.installed .copy.lock button {
 pointer-events: auto;
 }
-.js .copy:focus {
+.installed .copy:focus {
 outline: 0;
 }
-.js .copy:focus-within {
+.installed .copy:focus-within {
 opacity: 1;
 }
-.js .copy > * {
+.installed .copy > * {
 position: absolute;
 margin: 0;
 left: calc(50% + (var(--x) - var(--ox)) * var(--s) * 1px);
 top: calc(50% + (var(--y) - var(--oy)) * var(--s) * 1px);
 width: calc(var(--w) * var(--s) * 1px);
 }
-.js.wide {
+.installed.wide {
 --ox: 800;
 --oy: 450;
 }
-.js.tall {
+.installed.tall {
 --ox: 195;
 --oy: 422;
 }
-.js.wide .copy {
+.installed.wide .copy {
 font-size: max(15px, calc(22px * var(--s)));
 line-height: 1.36;
 }
-.js.tall .copy {
+.installed.tall .copy {
 font-size: max(14px, calc(17px * var(--s)));
 line-height: 1.34;
 }
@@ -159,8 +159,8 @@ margin-top: 0.6em;
 .copy h1 {
 position: static !important;
 }
-.js .big,
-.js .five {
+.installed .big,
+.installed .five {
 display: none;
 }
 .bio {
@@ -203,7 +203,7 @@ font-size: 1.3em;
 line-height: 1.12;
 letter-spacing: -0.02em;
 }
-.js .lede br {
+.installed .lede br {
 display: none;
 }
 .next {
@@ -494,29 +494,29 @@ stroke-width: 1.2;
 fill: #12131a;
 opacity: 0.12;
 }
-html:not(.js) .hung {
+html:not(.installed) .front > .hung {
 padding-top: 3.4rem;
 }
 @media (max-width: 40rem) {
-html:not(.js) .front > .hung {
+html:not(.installed) .front > .hung {
 padding-top: 5.2rem;
 }
 }
-html:not(.js) .moves {
+html:not(.installed) .moves {
 display: none !important;
 }
-html:not(.js) .front {
+html:not(.installed) .front {
 background: var(--bg);
 }
-html:not(.js) .stop {
+html:not(.installed) .stop {
 padding: clamp(2rem, 5vw, 4.5rem) var(--gutter);
 border-top: 1px solid var(--line);
 }
-html:not(.js) #name {
+html:not(.installed) #name {
 padding-top: 0;
 border: 0;
 }
-html:not(.js) .big {
+html:not(.installed) .big {
 display: block;
 font-size: 25vw;
 line-height: 0.78;
@@ -525,32 +525,32 @@ font-weight: 900;
 color: #e8260f;
 margin: 0 0 0.22em -0.04em;
 }
-html:not(.js) .copy {
+html:not(.installed) .copy {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 gap: 1.6rem 4rem;
 font-size: 1.2rem;
 line-height: 1.5;
 }
-html:not(.js) .copy h1 {
+html:not(.installed) .copy h1 {
 grid-column: 1 / -1;
 font-size: inherit;
 }
-html:not(.js) .bio {
+html:not(.installed) .bio {
 font-size: 2rem;
 }
-html:not(.js) .copy h2 {
+html:not(.installed) .copy h2 {
 font-size: clamp(2.6rem, 6vw, 5rem);
 overflow-wrap: anywhere;
 }
-html:not(.js) .five {
+html:not(.installed) .five {
 display: flex;
 gap: 0.4rem;
 align-self: center;
 order: 3;
 flex-wrap: wrap;
 }
-html:not(.js) .shop h2 {
+html:not(.installed) .shop h2 {
 font-size: clamp(1.9rem, 3vw, 2.6rem);
 }
 .five b {
@@ -596,7 +596,7 @@ color: var(--link);
 will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
-.js .how {
+.installed .how {
 display: none;
 }
 }
@@ -617,7 +617,7 @@ display: none !important;
 
 
 @media (max-width: 30rem) {
-.js.tall .copy > :is(div, p) {
+.installed.tall .copy > :is(div, p) {
 left: 4.1vw;
 width: 91.8vw;
 }
@@ -643,7 +643,7 @@ display: none;
 .top,
 .tall .top {
 padding-inline: 0.7rem;
-font-size: min(0.86rem, 3.5vw);
+font-size: 0.875rem;
 column-gap: min(0.3rem, 1vw);
 }
 }
@@ -671,7 +671,7 @@ column-gap: min(0.3rem, 1vw);
 --exits-chip: none;
 }
 
-:root.js.tall {
+:root.installed.tall {
 --exits-top: calc(100svh - 4rem);
 --exits-chip: rgb(244, 238, 225);
 }
@@ -688,12 +688,12 @@ column-gap: min(0.3rem, 1vw);
 --exits-top: 54px;
 --exits-side: 33px;
 }
-.js.wide .bio {
+.installed.wide .bio {
 --x: 300;
 --y: 680;
 --w: 720;
 }
-.js.wide .how {
+.installed.wide .how {
 --x: 1050;
 --y: 680;
 --w: 530;
@@ -706,7 +706,7 @@ column-gap: min(0.3rem, 1vw);
 }
 
 @media (max-width: 40rem) {
-:root.js:not(.tall) {
+:root.installed:not(.tall) {
 --exits-top: 4.4rem;
 --exits-chip: rgb(244, 238, 225);
 }
@@ -719,7 +719,7 @@ display: inline-flex;
 align-items: center;
 min-height: 44px;
 }
-.js #links .copy.lock > div {
+.installed #links .copy.lock > div {
 color: #141415;
 background: #fff9ed;
 box-shadow: 0 0 0 1em #fff9ed;
@@ -756,67 +756,284 @@ display: inline-block;
 min-height: 44px;
 align-content: center;
 }
-.js.tall #blog .copy > div {
+.installed.tall #blog .copy > div {
 --y: 422;
 line-height: 1.25;
 font-size: max(0.9em, 14px);
 }
-.js.tall #blog .go {
+.installed.tall #blog .go {
 margin-top: 0.2rem;
 }
-.js.tall #blog li + li {
+.installed.tall #blog li + li {
 margin-top: 0.22em;
 }
-.js.tall #blog li span {
+.installed.tall #blog li span {
 display: inline;
 white-space: nowrap;
 }
-.js.tall #blog li span::before {
+.installed.tall #blog li span::before {
 content: '  ';
 }
-.js.tall #links .copy > div {
+.installed.tall #links .copy > div {
 --y: 504;
 }
-.js.tall #links .links {
+.installed.tall #links .links {
 font-size: 1.15em;
 line-height: 1.2;
 }
-.js.tall #links .copy .aside {
+.installed.tall #links .copy .aside {
 margin-top: 0.35rem;
 }
-.js.tall #studio .shop {
+.installed.tall #studio .shop {
 --y: 405;
 }
-.js.tall #studio .next {
+.installed.tall #studio .next {
 --y: 613;
 }
-.js.tall #studio .app p + p {
+.installed.tall #studio .app p + p {
 margin-top: 0.18em;
 }
-.js.tall #studio .apps-nav {
+.installed.tall #studio .apps-nav {
 margin-top: 0.23em;
 }
-.js.tall .copy > * {
+.installed.tall .copy > * {
 translate: 0 var(--lift, 0px);
 }
-.js.tall :is(#blog, #talks, #studio) .copy.lock > :is(div, .shop, .next)[data-plaque] {
+.installed.tall :is(#blog, #talks, #studio) .copy.lock > :is(div, .shop, .next)[data-plaque] {
 background: #fff9ed;
 box-shadow: 0 0 0 0.55rem #fff9ed;
 }
 
-.js .copy:not(.lock) :is(.apps-nav, .apps-nav button) {
+.installed .copy:not(.lock) :is(.apps-nav, .apps-nav button) {
 pointer-events: none;
 }
+
+
+:root.installed.panels {
+--exits-side: 12px;
+--exits-top: 4px;
+--exits-chip: #fff9ed;
+overflow-anchor: none;
+}
+.installed.panels .top {
+left: 10px;
+right: auto;
+top: 4px;
+padding: 0;
+gap: 0.36rem;
+font-size: 1rem;
+}
+.installed.panels .top :is(a, button) {
+padding-inline: 0.45rem;
+}
+.installed.panels .sound {
+margin-left: 0 !important;
+}
+.installed.panels .stop .copy {
+position: fixed;
+display: flex;
+flex-direction: column;
+justify-content: safe center;
+top: 55px;
+bottom: 56px;
+right: 12px;
+left: auto;
+width: min(25.5rem, max(45vw, 17rem));
+overflow: hidden;
+padding: 0.8rem clamp(0.8rem, 2vw, 1.35rem);
+background:
+linear-gradient(#ff5a1f, #ff5a1f) left top/3px 100% no-repeat,
+#fff9edfa;
+color: #19171c;
+box-shadow: 0 0.2rem 0.7rem #241a171c;
+font-size: clamp(1rem, 2vw, 1.13rem);
+line-height: 1.28;
+opacity: 0;
+overflow-wrap: anywhere;
+}
+.installed.panels.wide #studio .copy {
+width: min(26rem, max(46vw, 18.6rem));
+left: 12px;
+right: auto;
+}
+.installed.panels .stop .copy.lock {
+opacity: 1;
+}
+.installed.panels .stop .copy > :is(div, p, h1) {
+position: relative;
+inset: auto;
+width: auto;
+flex: none;
+translate: none;
+pointer-events: none;
+}
+.installed.panels .stop .copy.lock > :is(div, p) {
+pointer-events: auto;
+}
+.installed.panels #links .copy.lock > div {
+box-shadow: none;
+background: none;
+}
+.installed.panels .stop .copy h2 {
+font-size: 1.69em;
+margin-bottom: 0.35em;
+}
+.installed.panels .stop .copy h3 {
+font-size: 1.39em;
+}
+.installed.panels .stop .copy p + p {
+margin-top: 0.5em;
+}
+.installed.panels .stop .bio {
+font-size: 1.38em;
+line-height: 1.11;
+}
+.installed.panels .copy .lede {
+font-size: 1.17em;
+}
+.installed.panels .copy .go {
+gap: 0.25em 0.45em;
+}
+.installed.panels .copy .go .fuse {
+padding: 0.45em;
+justify-content: center;
+min-width: 7.05em;
+}
+.installed.panels .copy .go .after {
+white-space: normal;
+}
+.installed.panels .copy .go .after:empty {
+display: none;
+}
+.installed.panels .next {
+margin-top: 0.75rem;
+border-top: 1px solid #5f4b3c;
+padding-top: 0.95rem;
+}
+.installed.panels .stop .copy .app h3 {
+margin: 0 0 0.18em;
+font-size: 1.25em;
+line-height: 1.18;
+}
+.installed.panels .copy .apps {
+min-width: 0;
+}
+
+
+.installed.panels #studio .one-by-one {
+display: flex;
+flex-direction: column;
+}
+.installed.panels #studio .apps-nav {
+order: -1;
+margin: 0 0 0.45rem;
+}
+.installed.panels #studio .app .take {
+font-size: 1em;
+}
+.installed.panels #studio .app p + p {
+margin-top: 0.28em;
+}
+.installed.panels #links .links {
+font-size: 1.12em;
+column-gap: 0.65em;
+}
+.front #links .links a {
+min-width: 44px;
+}
+.installed.panels #work .copy p {
+font-size: 1.07em;
+}
+.installed.panels.wide .plan {
+left: 50%;
+bottom: 4px;
+transform: translateX(-50%);
+width: max-content;
+max-width: 100%;
+display: flex;
+height: 44px;
+padding-inline: 0.3rem;
+}
+.installed.panels .plan :is(.you),
+.installed.panels .plan::before {
+display: none;
+}
+.installed.panels .plan a {
+position: relative;
+direction: ltr;
+inset: auto;
+border-radius: 0;
+text-indent: 0;
+flex: 1 0 auto;
+margin: 0;
+width: auto;
+min-width: 44px;
+height: 44px;
+justify-content: center;
+padding-inline: clamp(0.35rem, 2vw, 1.1rem);
+font-size: 0.94rem;
+line-height: 1;
+}
+.installed.panels .plan a::before {
+display: none;
+}
+.installed.panels .plan a[aria-current] {
+color: #fff9ed;
+background: #19171c;
+box-shadow: inset 0 -4px #ff5a1f;
+}
+.installed.panels .plan a:is(:hover, :focus-visible) {
+text-decoration: underline;
+}
+.installed.panels.tall .top {
+right: 10px;
+justify-content: space-between;
+}
+:root.installed.panels.tall {
+--exits-top: 51px;
+}
+.installed.panels.tall .stop .copy {
+inset: auto 10px 10px !important;
+height: 47svh;
+width: auto;
+}
+@media (max-width: 32rem) {
+.installed.panels .top {
+font-size: 0.9rem;
+gap: 0.2rem;
+}
+.installed.panels .top :is(a, button) {
+padding-inline: 0.32rem;
+}
+.installed.panels.wide {
+--exits-top: 52px;
+--exits-side: auto;
+}
+.installed.panels .plan a {
+padding-inline: 0.28rem;
+font-size: 0.85rem;
+}
+}
+@media (forced-colors: active) {
+.installed .stop .copy.lock > :is(p, div) {
+color: CanvasText;
+background: Canvas;
+}
+.installed.panels .plan a[aria-current] {
+text-decoration: underline;
+}
+}
+
 
 .app h3 .strung-print {
 display: none;
 }
-html:not(.js) .app h3:has(.strung-print) {
+html:not(.installed) .app h3:has(.strung-print) {
 display: flex;
 align-items: center;
 gap: 0.32em;
 }
-html:not(.js) .app h3 .strung-print {
+html:not(.installed) .app h3 .strung-print {
 display: block;
 flex: none;
 width: 1.75em;

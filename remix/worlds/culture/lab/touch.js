@@ -16,18 +16,31 @@ line.classList.add('on');
 clearTimeout(off);
 off=setTimeout(()=>line.classList.remove('on'),4200);
 };
+const options={signal:w.signal};
+w.signal.addEventListener('abort',()=>{
+clearTimeout(off);
+line?.classList.remove('on');
+});
 this.lampB=$('[data-lamp]');
-this.lampB?.addEventListener('click',()=>this.lamp());
-$('[data-light]')?.addEventListener('click',()=>{
+this.lampB?.addEventListener('click',()=>this.lamp(),options);
+$('[data-light]')?.addEventListener(
+'click',
+()=>{
 w.studio.light();
 if(!w.studio.app)this.still(260);
-});
+},
+options,
+);
 const s=$('[data-sound]');
-s?.addEventListener('click',()=>{
+s?.addEventListener(
+'click',
+()=>{
 const on=w.noise?w.noise.toggle():!!(w.noise=new Noise(w));
 s.setAttribute('aria-pressed',on);
 s.textContent=on?'Sound off':'Sound on';
-});
+},
+options,
+);
 }
 still(n){
 if(this.w.still)this.w.run(n);

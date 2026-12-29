@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{options,lowPower}from'./window.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{paper,lamp}from'./coat.js';
 
@@ -17,6 +18,7 @@ held=still||pin!=null;
 export const VIEW=7,
 FAR=18,
 OVER=0.14;
+let dirty=true;
 export const S={
 W:0,
 H:0,
@@ -26,14 +28,19 @@ small:false,
 t:0,
 shake:0,
 moved:true,
-dirty:true,
+get dirty(){
+return dirty;
+},
+set dirty(pending){
+dirty=pending;
+if(pending)S.request?.();
+},
 now:null,
 };
 export const px=(v)=>v/S.U;
 
 let renderer=null;
 try{
-const options={antialias:true,alpha:true,powerPreference:'high-performance'};
 const context=cv.getContext('webgl2',options);
 if(!context)throw 0;
 renderer=new T.WebGLRenderer({canvas:cv,context,...options});
@@ -52,7 +59,7 @@ console.info('No WebGL here, so the page stays flat.');
 export const r=renderer,
 scene=new T.Scene(),
 cam=new T.PerspectiveCamera(22,1,1,60),
-key=lamp(-5,7.5,10,2.5,7,1024,6),
+key=lamp(-5,7.5,10,2.5,7,lowPower?640:1024,6),
 wall=paper(1,1,-2.6,0.38);
 cam.position.z=FAR;
 scene.add(key,key.target,wall);

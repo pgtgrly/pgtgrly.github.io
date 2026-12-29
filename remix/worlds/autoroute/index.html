@@ -9,11 +9,11 @@ look: {"name": "autoroute", "first_ink": "#fff", "title": "Circuit board", "says
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/autoroute/main.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/kit/three.min.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -23,7 +23,7 @@ look: {"name": "autoroute", "first_ink": "#fff", "title": "Circuit board", "says
 {% include remix/exits.html %}
 <canvas class="bench" aria-hidden="true"></canvas>
 <div class="copper" aria-hidden="true">{% include remix/worlds/autoroute/copper.html %}</div>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" aria-pressed="false">Sound</button></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}<button type="button" class="sound moves" aria-pressed="false">Sound</button></nav>
 <main>
 <header class="stop" id="name"><div class="copy">
   <h1><span class="vh">{{ t.name }}</span><span class="big" aria-hidden="true">{{ t.name | replace: " ", "<br>" }}</span></h1>

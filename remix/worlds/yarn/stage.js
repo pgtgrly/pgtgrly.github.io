@@ -28,8 +28,14 @@ card=gl.getExtension('WEBGL_debug_renderer_info'),
 soft=/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
 );
-if(soft&&!still&&!pinned)look.scale=0.5;
-look.samples=soft&&!still&&!pinned?0:phone?2:4;
+
+
+state.light=root.hasAttribute('data-low-power')||(soft&&!pinned);
+if(state.light){
+look.pixels=still?490000:370000;
+if(!still&&soft)look.scale=0.55;
+}
+look.samples=state.light?0:phone?2:4;
 cv.addEventListener('webglcontextlost',()=>root.classList.remove('lit','drawn'));
 export const snd=sounds(),
 r=rng(4),
@@ -79,7 +85,7 @@ bars=new T.Group();
 scene.add(sun,aim,bars);
 sun.target=aim;
 sun.castShadow=true;
-const SM=phone?1024:2048;
+const SM=state.light?768:phone?1024:2048;
 sun.shadow.mapSize.set(SM,SM);
 sun.shadow.bias=-0.0006;
 sun.shadow.radius=2.4;

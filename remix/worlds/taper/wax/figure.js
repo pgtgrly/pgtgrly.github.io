@@ -159,7 +159,7 @@ export class Figure{
 
 constructor({name,cell,seed=1}){
 const[room,far]=PIECES[name];
-this.v=new Volume(room,cell);
+this.v=new Volume(room,cell,true);
 this.v.each(this.v.g,(x,y,z)=>far(x,y,z)+0.005*noise(x*7+seed,y*7,z*7));
 }
 at(){

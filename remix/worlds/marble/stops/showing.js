@@ -14,11 +14,19 @@ w.board.show(own?null:app,now);
 };
 if(!apps.app)return;
 set(apps.app,true);
-apps.onFrame(({app})=>{
+const unpaint=apps.onFrame(({app})=>{
 set(app,w.still);
 w.noise('plate');
 if(w.still)w.run(2);
 });
+w.signal.addEventListener(
+'abort',
+()=>{
+unpaint();
+if(!w.still)apps.words=null;
+},
+{once:true},
+);
 if(w.still)return;
 
 

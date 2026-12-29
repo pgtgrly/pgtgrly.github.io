@@ -1,6 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 import{painted}from'/remix/parts/surface.js';
-import{bookmark}from'/remix/parts/reader.js';
 import{clamp}from'./pen.js';
 import{tiles}from'/remix/parts/speller.js';
 export{$,$$,root,canvas,Q,pin,calm,stops,LAST,later,view,layout};
@@ -51,7 +50,10 @@ L.short=true;
 L.tk=8;
 mx=L.mx=16;
 my=L.my=14;
-L.box=[mx,my,W*0.585,H-16];
+
+const edge=Math.max(0.5*W,Math.min(0.585*W,W-272));
+root.style.setProperty('--edge',edge+'px');
+L.box=[mx,my,edge,H-16];
 }
 const fw=L.box[2]-mx,
 fh=L.box[3]-my;
@@ -67,7 +69,7 @@ L.fh=fh;
 L.turf=tall?0.62:clamp(H*0.00095,0.6,1.2);
 const turf=L.turf*40;
 L.bas=short
-?{x0:W*0.625,x1:W-16,y:H-turf-4,h:clamp(H*0.2,48,84)}
+?{x0:L.box[2]+24,x1:W-16,y:H-turf-4,h:clamp(H*0.157,48,84)}
 :tall
 ?{x0:mx+6,x1:W-mx-6,y:H-turf-2,h:clamp(H*0.155,84,190)}
 :{
@@ -81,9 +83,7 @@ return L;
 
 const start=async()=>{
 await painted();
-return (["/remix/worlds/goldleaf/scene.js","/remix/worlds/goldleaf/state.js","/remix/worlds/goldleaf/desk.js","/remix/worlds/goldleaf/press.js","/remix/parts/linking.js","/remix/parts/visible.js","/remix/worlds/goldleaf/plates.js","/remix/worlds/goldleaf/stage.js","/remix/worlds/goldleaf/beasts.js","/remix/worlds/goldleaf/shapes.js","/remix/worlds/goldleaf/crew.js","/remix/worlds/goldleaf/rig.js","/remix/worlds/goldleaf/sound.js","/remix/parts/sound/page.js","/remix/worlds/goldleaf/sheet.js","/remix/worlds/goldleaf/places.js","/remix/worlds/goldleaf/plants.js","/remix/worlds/goldleaf/props.js","/remix/worlds/goldleaf/hand.js","/remix/worlds/goldleaf/capitals.js","/remix/worlds/goldleaf/margin.js","/remix/worlds/goldleaf/acts.js","/remix/worlds/goldleaf/heraldry.js","/remix/parts/marks.js","/remix/worlds/goldleaf/bomb.js","/remix/worlds/goldleaf/draw.js","/remix/worlds/goldleaf/studio.js","/remix/worlds/goldleaf/step.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
+return (["/remix/worlds/goldleaf/scene.js","/remix/parts/reader.js","/remix/worlds/goldleaf/state.js","/remix/worlds/goldleaf/desk.js","/remix/worlds/goldleaf/press.js","/remix/parts/linking.js","/remix/parts/visible.js","/remix/worlds/goldleaf/plates.js","/remix/worlds/goldleaf/stage.js","/remix/worlds/goldleaf/beasts.js","/remix/worlds/goldleaf/shapes.js","/remix/worlds/goldleaf/crew.js","/remix/worlds/goldleaf/rig.js","/remix/worlds/goldleaf/sound.js","/remix/parts/sound/page.js","/remix/worlds/goldleaf/sheet.js","/remix/worlds/goldleaf/places.js","/remix/worlds/goldleaf/plants.js","/remix/worlds/goldleaf/props.js","/remix/worlds/goldleaf/hand.js","/remix/worlds/goldleaf/capitals.js","/remix/worlds/goldleaf/margin.js","/remix/worlds/goldleaf/acts.js","/remix/worlds/goldleaf/heraldry.js","/remix/parts/marks.js","/remix/worlds/goldleaf/bomb.js","/remix/worlds/goldleaf/draw.js","/remix/worlds/goldleaf/studio.js","/remix/worlds/goldleaf/step.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 };
 
-export const restoreReading=bookmark();
-root.classList.add('deep');
 start().catch(fail);

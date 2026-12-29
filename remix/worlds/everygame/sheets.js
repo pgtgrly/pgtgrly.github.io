@@ -10,7 +10,7 @@ name:el.dataset.stop,
 age:+el.dataset.age,
 sheet:el.querySelector('.sheet'),
 aside:el.querySelector('.aside'),
-words:!!el.querySelector('.sheet h2'),
+words:!!el.querySelector('.sheet :is(h2, h3)'),
 }));
 this.now=0;
 }
@@ -63,10 +63,12 @@ job:1.3,
 cells:0.5,
 talks:1.4,
 studio:1.6,
-writing:1.4,
-gloss:0.5,
-bump:0.5,
-field:0.5,
+
+
+writing:1,
+gloss:0.77,
+bump:0.77,
+field:0.77,
 end:1.4,
 fan:0.5,
 dark:0,

@@ -2,7 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{V,at,ball,join,paint,pipe}from'/remix/parts/kit/geo.js';
-import{draw,loops}from'/remix/parts/marks.js';
+import{draw,loops,outline}from'/remix/parts/marks.js';
 import{back,front,still,H0,u,uSoap,views}from'./stage.js';
 import{FILM,ROOM,THREAD}from'./optics.js';
 import{NOISE}from'./noise.js';
@@ -102,16 +102,17 @@ if(!app)return;
 this.turnAt=performance.now();
 this.dir=d;
 const m=this.film.material.uniforms;
-if(!this.bent.has(app.mark)){
+const shape=outline(app);
+if(!this.bent.has(shape)){
 if(this.bent.size===3){
 const[key,old]=this.bent.entries().next().value;
 this.bent.delete(key);
 old.steel.dispose();
 old.edge.dispose();
 }
-this.bent.set(app.mark,this.shape(app));
+this.bent.set(shape,this.shape(app));
 }
-const{steel,edge}=this.bent.get(app.mark);
+const{steel,edge}=this.bent.get(shape);
 this.steel.geometry=steel;
 m.uEdge.value=edge;
 m.uHue.value={attract:0.26,pour:0.74,orbit:1.17}[app.motion]??0.88;

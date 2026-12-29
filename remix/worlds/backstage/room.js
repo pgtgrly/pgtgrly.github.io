@@ -25,6 +25,15 @@ drape:stock({key:'drape',side:T.DoubleSide,bump:0.5}),
 };
 }
 build({W,H}){
+
+
+this.g.traverse((o)=>{
+o.geometry?.dispose();
+if(o.material?.map){
+o.material.map.dispose();
+o.material.dispose();
+}
+});
 this.g.clear();
 const add=(g,m)=>{
 const x=new T.Mesh(g,m);

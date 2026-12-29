@@ -380,6 +380,7 @@ margin-left: 0.25rem;
 font-size: 0.9em;
 }
 .js .front .sheet-in .apps {
+--app-w: 0px;
 --app-size: 44px;
 }
 .js .front .sheet-in .app {
@@ -420,11 +421,20 @@ display: none;
 .js .front .s-studio .apps-nav button.dot {
 display: none;
 }
+.js .front .sheet-in .app {
+grid-template-columns: minmax(0, 1fr) minmax(0, 43%);
+}
+.js .front .sheet-in .app p:last-child {
+text-align: left;
+}
 .js .front .sheet-in .apps-nav {
 justify-content: space-between;
 }
 .js .front .exits.exits {
---exits-top: 2.9rem;
+--exits-top: 2.72rem;
+background: #1b0807cc;
+border-radius: 0.52rem;
+padding-inline: 0.3rem;
 --exits-size: 0.89rem;
 left: 1.2rem;
 }
@@ -540,7 +550,7 @@ html:not(.js) .sheet-in a {
 color: var(--a);
 font-weight: 400;
 }
-html:not(.js) :is(button, .live) {
+html:not(.js) :is(button:where(:not(.apps-nav > *)), .live) {
 display: none;
 }
 html:not(.js) .sheet-in > * {
@@ -564,7 +574,10 @@ width: auto;
 height: auto;
 clip-path: none;
 margin: 0 0 1rem;
-font: 400 clamp(3.6rem, 13vw, 8rem)/0.9 var(--head);
+font: 400 clamp(2.8rem, 13vw, 6.5rem)/0.95 var(--head);
+white-space: normal;
+max-width: 100%;
+overflow-wrap: anywhere;
 color: #fffdf6;
 text-shadow: 0.05em 0.06em 0 #12363f;
 overflow: visible;
@@ -886,7 +899,7 @@ margin-top: 0.1em;
 margin-top: 0;
 }
 .js .s-studio .apps > .apps-nav {
-gap: 16px;
+gap: 8px;
 margin: 4px 0;
 }
 .js .s-studio .apps-nav > button {
@@ -941,7 +954,7 @@ text-align: right;
 text-wrap: balance;
 }
 .js .s-studio .apps-nav > button.dot {
-width: 204px;
+width: 216px;
 }
 .js .s-studio .r > p {
 line-height: 1.1;
@@ -958,28 +971,31 @@ margin-left: 0.56em;
 min-height: 246px;
 }
 .js .s-studio .apps-nav > button {
-height: 222px;
+height: 238px;
 }
-.js .s-studio .sheet-in:has(.dot:nth-child(6)) .l {
+
+
+.js .s-studio .sheet-in:has(.app) .l {
 display: grid;
-grid-template-columns: 1fr minmax(0, 485px);
-column-gap: 22px;
+grid-template-columns: minmax(0, 1fr) 396px;
+column-gap: 21px;
 align-items: center;
 }
-.js .s-studio .sheet-in:has(.dot:nth-child(6)) .l h2 {
+.js .s-studio .sheet-in:has(.app) .l h2 {
 grid-area: 1/1;
 margin: 0;
-height: 136px;
+height: 146px;
 min-width: 0;
 }
-.js .s-studio .sheet-in:has(.dot:nth-child(6)) .l p {
+.js .s-studio .sheet-in:has(.app) .l p {
 grid-column: 1/-1;
 margin: 0;
 }
-.js .s-studio .sheet-in:has(.dot:nth-child(6)) .l .lede {
+.js .s-studio .sheet-in:has(.app) .l .lede {
 grid-area: 2 / 1;
+line-height: 1.11;
 }
-.js .s-studio .sheet-in:has(.dot:nth-child(6)) .l p:last-child {
+.js .s-studio .sheet-in:has(.app) .l p:last-child {
 grid-area: 1 / 2 / 3 / 3;
 text-align: right;
 text-wrap: balance;
@@ -1093,5 +1109,100 @@ min-width: 210px;
 }
 .js .s-city .big a {
 text-align: center;
+}
+}
+
+
+html:not(.js) .front .apps {
+container-type: inline-size;
+--app-w: 0px;
+box-sizing: border-box;
+width: 100%;
+min-width: 0;
+overflow-wrap: anywhere;
+}
+html:not(.js) .front .apps > .apps-nav {
+flex-wrap: nowrap;
+justify-content: flex-start;
+gap: 2px;
+margin: 0.37rem 0 0;
+}
+html:not(.js) .front .apps > .apps-nav > button {
+min-width: 44px;
+min-height: 44px;
+}
+@container (width < 278px) {
+html:not(.js) .front .apps > .apps-nav .dot {
+display: none;
+}
+html:not(.js) .front .apps > .apps-nav {
+justify-content: space-between;
+}
+}
+@container (width < 418px) {
+html:not(.js) .front .apps > .apps-nav:has([data-app='4']) .dot {
+display: none;
+}
+}
+.js :is(.roofs, .sunburst) {
+display: none;
+}
+html:not(.js) .roofs {
+width: 100%;
+max-width: 24rem;
+display: block;
+height: auto;
+margin-inline: auto;
+}
+html:not(.js) .sunburst {
+float: right;
+width: clamp(4.7rem, 20vw, 6.4rem);
+height: auto;
+margin-left: 0.6rem;
+}
+html:not(.js) .app {
+display: flow-root;
+}
+html:not(.js) .sheet-in a {
+display: inline-block;
+min-width: 44px;
+min-height: 44px;
+padding: 0.5rem 0;
+line-height: 1.24;
+}
+html:not(.js) .spread :is(h1, h2, h3, p, li) {
+overflow-wrap: anywhere;
+}
+html:not(.js) .s-name .sheet-in {
+align-items: center;
+}
+html:not(.js) .s-name .sheet-in .r p {
+margin: 0;
+}
+@media (max-width: 46rem) {
+html:not(.js) .s-name .sheet-in {
+gap: 0.4rem;
+}
+}
+
+
+
+@media (forced-colors: active) {
+.js.lit.flat .sheet-in[data-painted] > :is(.l, .r) {
+background: Canvas;
+outline: 8px solid Canvas;
+color: CanvasText;
+}
+.js.lit.flat .sheet-in[data-painted] .pr {
+-webkit-text-fill-color: currentColor;
+}
+.js.lit.flat .sheet-in[data-painted] :is(a, button):not(.apps-nav *) {
+text-decoration: underline;
+text-underline-offset: 0.12em;
+}
+.js.lit.flat .sheet-in[data-painted] .apps > .apps-nav .dot::before {
+--app-dot: calc(var(--app-size) * 0.275);
+box-sizing: border-box;
+border-width: calc(var(--app-size) * 0.052) !important;
 }
 }

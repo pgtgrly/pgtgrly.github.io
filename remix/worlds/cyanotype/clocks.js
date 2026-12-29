@@ -2,6 +2,7 @@
 
 
 import{random,paper,place,sin,cos,PI,oval,bloom,ease,clip,mix,line}from'/remix/parts/paintbox.js';
+import{compact}from'./stock.js';
 import{PAPER}from'./herbarium.js';
 
 const N=176,
@@ -106,7 +107,10 @@ oval(c,d*cos(a),d*sin(a),1.8,5.4,'#196399a1',a+0.44,PAPER,1.22);
 
 
 
-const still=paper(740,740,(c)=>{
+const still=paper(
+740,
+740,
+(c)=>{
 c.translate(370,370);
 for(let i=0;i<SURFACE;i++){
 if(i===N/2){
@@ -115,7 +119,9 @@ c.drawImage(print,-62,-62);
 }
 hung(c,seed[i],tuft,0,0,false);
 }
-});
+},
+compact?0.73:1,
+);
 function drift(s,b){
 if(b.release<=0.27)return 0;
 if(s.calm)return+released;
@@ -144,7 +150,7 @@ line(c,stem,PAPER,2.6);
 c.translate(4,1);
 place(c,x,y,0.04*sin(t*0.7)+pulse*0.16,1,()=>{
 const rest=!released&&(s.calm||t-at>RETURN+LAG);
-if(rest)c.drawImage(still,-370,-370);
+if(rest)c.drawImage(still,-370,-370,740,740);
 for(let i=rest?SURFACE:0;i<N;i++){
 if(i===N/2){
 c.globalAlpha=1;

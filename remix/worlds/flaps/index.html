@@ -10,75 +10,20 @@ look: {"name": "flaps", "first_ink": "#000", "title": "Split-flap wall", "says":
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/flaps/flaps.js">
-<link rel="modulepreload" href="/remix/parts/faces.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/hand.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/eye.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/paint.js">
-<link rel="modulepreload" href="/remix/parts/kit/shape.js">
-<link rel="modulepreload" href="/remix/parts/sound/sound.js">
-<link rel="modulepreload" href="/remix/parts/sound/page.js">
-<link rel="modulepreload" href="/remix/parts/sound/voices.js">
-<link rel="modulepreload" href="/remix/parts/sound/theory.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/stage.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/hall/hall.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/hall/parts.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/hall/route.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/hall/sign.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/crew/wheel.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/gl.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/crew/glsl.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/glsl/common.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/crew/figures.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/crew/puppet.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/end.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/pair.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/painter.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/page.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/name.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/blocks.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/actor.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/strip.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/studio.js">
+<link rel="modulepreload" href="/remix/worlds/flaps/start.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/bomb.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/parts/speller.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/parts.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/show.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/crew.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/talks.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/listing.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/index.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/posts.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/talks.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pages/writing.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/cast.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/botch.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/pictures/fetch.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/board.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/hall/glsl/air.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/hall/glsl/iron.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/glsl/cards.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/glsl/drums.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/shapes.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/cards.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/grid.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/print.js">
-<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/wall/reel.js">
-<link rel="modulepreload" href="/remix/worlds/flaps/tune.js">
-<link rel="modulepreload" href="/remix/parts/sound/score.js">
-<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#below">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="wall" aria-hidden="true"></canvas>
 <header class="page name on" data-page="name"><div class="board">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+  <nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
   <h1>{% assign n = t.name | split: " " %}{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
   <p class="lede">{{ t.bio }}</p>
   <p class="moves aside">Tap the wall to send a wave.</p>
@@ -100,7 +45,7 @@ look: {"name": "flaps", "first_ink": "#000", "title": "Split-flap wall", "says":
     <h2 id="h-s">{{ t.studio.name }}</h2>
     <p class="about">{{ t.studio.about }} {{ cast_line }}</p>
     <p class="go"><a class="visit" href="{{ t.studio.url }}">{{ t.say.studio }}</a> <button type="button" class="moves" data-fuse{% if game %} data-speller{% endif %}>Light the fuse</button></p>
-    {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/flaps/split.html %}<h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
       <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
     <p class="aside look moves"{% if game %} data-speller{% endif %}>{{ cast.robot }} counts down on his own face.</p>
@@ -116,6 +61,6 @@ look: {"name": "flaps", "first_ink": "#000", "title": "Split-flap wall", "says":
 
   <p class="find">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}  <a href="#top">Back to the top</a></p>
 </div></footer>
-<script type="module" src="/remix/worlds/flaps/flaps.js"></script>
+<script type="module" src="/remix/worlds/flaps/start.js"></script>
 </body>
 </html>

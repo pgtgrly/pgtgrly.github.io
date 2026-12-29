@@ -9,7 +9,8 @@ import{Cloth}from'./cloth.js';
 import{Glasses}from'./glasses.js';
 import{Draw}from'./draw.js';
 
-const MOST=3e6;
+const lowPower=document.documentElement.hasAttribute('data-low-power');
+const MOST=lowPower?8e5:3e6;
 
 export class World{
 constructor(card){
@@ -70,7 +71,7 @@ const W=canvas.clientWidth,
 H=canvas.clientHeight;
 if(!W||!H)return false;
 this.place.size(W,H);
-const dpr=Math.min(devicePixelRatio,2,Math.sqrt(MOST/(W*H)))*this.scale;
+const dpr=Math.min(devicePixelRatio,lowPower?1:2,Math.sqrt(MOST/(W*H)))*this.scale;
 canvas.width=Math.round(W*dpr);
 canvas.height=Math.round(H*dpr);
 this.dpr=canvas.width/W;

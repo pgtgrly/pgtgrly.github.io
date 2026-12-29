@@ -412,7 +412,7 @@ number:(i)=>face.world([0.42+((i%3)-1)*0.52,0.98-Math.floor(i/3)*0.47,0.9]),
 }
 
 export class Corner{
-constructor({model,play,two}){
+constructor({model,play,two,signal}){
 Object.assign(this,{play,two});
 
 
@@ -438,7 +438,7 @@ this.poke=0;
 this.t=0;
 this.snap=false;
 this.action=document.querySelector('.fire');
-this.action?.addEventListener('click',()=>this.light());
+this.action?.addEventListener('click',()=>this.light(),{signal});
 }
 get bench(){
 return!this.app&&!!speller;

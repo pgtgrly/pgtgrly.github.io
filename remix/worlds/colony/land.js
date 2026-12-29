@@ -2,7 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{levels,thrifty}from'./lighter.js';
-import{clamp,mix,smooth,rng,noise,fbm,TAU}from'./shape.js';
+import{clamp,mix,smooth,rng,noise,surveyLine,fbm,TAU}from'./shape.js';
 import{earth,leafy,dirt}from'./look.js';
 
 export const PLACE={
@@ -66,13 +66,12 @@ Z1=170,
 STEP=0.5,
 NX=(X1-X0)/STEP+1,
 NZ=(Z1-Z0)/STEP+1;
-function raw(x,z){
+function raw(x,z,hills,bumps,grains){
 const flat=smooth(6,30,Math.hypot(x/1.6,z-33))*0.85+0.15;
-let h=
-fbm(x*0.035,3.1,z*0.035,3)*4.2*flat+
-fbm(x*0.16,7.7,z*0.16,3)*1.15*(0.35+0.65*flat)+
-noise(x*0.8,1.3,z*0.8)*0.13;
+let h=hills*4.2*flat+bumps*1.15*(0.35+0.65*flat)+grains*0.13;
 for(const[hx,hz,R,up,wide]of HOLES){
+
+if(Math.abs(x-hx)>(3*wide)/0.88||Math.abs(z-hz)>(3*wide)/0.88)continue;
 const r=Math.hypot(x-hx,z-hz)*(1+0.12*noise(x*0.5,9,z*0.5));
 if(r<wide*3)
 h+=
@@ -94,8 +93,27 @@ this.trailOn={value:0};
 }
 *survey(){
 const g=(this.g=new Float32Array(NX*NZ));
+const xs=Float64Array.from({length:NX},(_,i)=>X0+i*STEP);
+const hills=surveyLine(
+xs.map((x)=>x*0.035),
+3.1,
+3,
+);
+const bumps=surveyLine(
+xs.map((x)=>x*0.16),
+7.7,
+3,
+);
+const grains=surveyLine(
+xs.map((x)=>x*0.8),
+1.3,
+);
 for(let k=0,n=0;k<NZ;k++){
-for(let i=0;i<NX;i++)g[n++]=raw(X0+i*STEP,Z0+k*STEP);
+const z=Z0+k*STEP,
+a=hills(z*0.035),
+b=bumps(z*0.16),
+c=grains(z*0.8);
+for(let i=0;i<NX;i++)g[n++]=raw(xs[i],z,a[i],b[i],c[i]);
 if(k%24===23)yield;
 }
 }

@@ -26,6 +26,7 @@ const stops=[
 {open:()=>(chime??=bell(d,utensils())),w:0.323,h:0.301},
 ];
 const s=journey({
+topInset:63,
 gl:d.gl,
 size:d.size,
 pixels:1870000,

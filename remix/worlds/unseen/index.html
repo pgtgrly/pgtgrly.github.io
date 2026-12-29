@@ -9,6 +9,8 @@ look: {"name": "unseen", "first_ink": "#000", "title": "Unseen", "says": "Six fl
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/unseen/main.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/page-turns.js">
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/bench.js">
 <link rel="modulepreload" href="/remix/parts/kit/shape.js">
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/name.js">
@@ -24,6 +26,7 @@ look: {"name": "unseen", "first_ink": "#000", "title": "Unseen", "says": "Six fl
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/grid.js">
 <link rel="modulepreload" href="/remix/worlds/unseen/unseen/colour.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#me">Skip to the words</a>
@@ -34,7 +37,7 @@ look: {"name": "unseen", "first_ink": "#000", "title": "Unseen", "says": "Six fl
     <h1>{{ t.name }}</h1>
     <div class="copy">
       <p class="lede">{{ t.bio }}</p>
-      <nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+      <nav aria-label="Site">{% include remix/site-links.html %}</nav>
       <p class="moves odd aside look">Your eye finishes the letters.</p>
       <div class="moves tools"><button type="button" data-prove="name" aria-pressed="false">Prove it</button><button type="button" data-calm aria-pressed="false">Stop the tricks</button></div>
     </div>
@@ -49,9 +52,9 @@ look: {"name": "unseen", "first_ink": "#000", "title": "Unseen", "says": "Six fl
       {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
-      <div class="tiles" aria-hidden="true"></div>{% endif %}
+      <div class="tiles" data-menu-clear="letter tiles" aria-hidden="true"></div>{% endif %}
     </div>
-    <div class="side"><div class="spot" aria-hidden="true"></div><p class="moves odd"><button type="button" data-light>Light the fuse</button> <button type="button" data-prove="bomb" aria-pressed="false">Measure it</button></p><p class="moves say" role="status" data-say></p></div>
+    <div class="side"><div class="spot" data-menu-clear="spiral" aria-hidden="true"></div><p class="moves odd"><button type="button" data-light>Light the fuse</button> <button type="button" data-prove="bomb" aria-pressed="false">Measure it</button></p><p class="moves say" role="status" data-say></p></div>
   </section>
   <section class="stop work" id="work" aria-labelledby="h-w">
     <canvas aria-hidden="true"></canvas>

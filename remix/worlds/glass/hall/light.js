@@ -23,7 +23,7 @@ export const LIGHT=`
 uniform sampler2D uWin,uSh;uniform vec4 uWR;uniform vec3 uS2,uSC,uSC2,uAmb[6],uAmbP[6],uPool,uPoolC,uCan[4],uCanC,uFill;uniform mat4 uShM;
 vec3 pane(vec2 q,float l){vec2 u=vec2(q.x/uWR.x*.5+.5,(q.y-uWR.z)/uWR.y),e=smoothstep(vec2(-.004),vec2(.004),u)*smoothstep(vec2(1.004),vec2(.996),u);return textureLod(uWin,u,l).rgb*e.x*e.y;}
 vec3 beam(vec3 p,vec3 S,float more){if(S.z>-.03||p.z<.01)return vec3(0.);float t=p.z/-S.z;return pane(p.xy+S.xy*t,log2(max(1.,t*.0085*uWR.w))+more);}
-float shade(vec3 p){vec4 s=uShM*vec4(p,1.);vec3 c=s.xyz*.5+.5;if(c.x<0.||c.y<0.||c.x>1.||c.y>1.||c.z>1.)return 1.;float k=0.;for(int i=0;i<4;i++)k+=step(c.z-.0022,texture2D(uSh,c.xy+(vec2(i&1,i>>1)-.5)*.0011).x);return k*.25;}`;
+float shade(vec3 p){vec4 s=uShM*vec4(p,1.);vec3 c=s.xyz*.5+.5;if(c.x<0.||c.y<0.||c.x>1.||c.y>1.||c.z>1.)return 1.;float k=0.;for(int i=0;i<4;i++)k+=step(c.z-.0022,texture2D(uSh,c.xy+(vec2(i&1,i>>1)-.5)*1.125/float(textureSize(uSh,0).x)).x);return k*.25;}`;
 
 export const LIT=`
 vec3 lit(vec3 p,vec3 n,vec3 v,vec3 alb,float rough,float shine,float o){float ns=dot(n,uS);vec3 D=vec3(0.),R=vec3(0.);
@@ -37,11 +37,12 @@ vec3 r=reflect(-v,n);if(r.z<-.04&&shine>.02){float t=p.z/-r.z;vec2 q=p.xy+r.xy*t
 return alb*(D*mix(1.,o,.4)+A*o)+R*o;}`;
 
 export class Light{
-constructor(look,win){
+constructor(look,win,lowPower){
 this.look=look;
 const v3=(a=0,b=0,c=0)=>({value:new T.Vector3(a,b,c)}),
 list=(n)=>({value:Array.from({length:n},()=>new T.Vector3())});
-this.res=win.tall?640:1024;
+this.res=win.tall?(lowPower?448:640):lowPower?672:1024;
+const size=lowPower?640:1024;
 const w=this.res,
 h=Math.round((w*win.H)/win.W);
 this.win=new T.WebGLRenderTarget(w,h,{
@@ -51,9 +52,9 @@ generateMipmaps:true,
 minFilter:T.LinearMipmapLinearFilter,
 magFilter:T.LinearFilter,
 });
-this.sh=new T.WebGLRenderTarget(1024,1024,{
+this.sh=new T.WebGLRenderTarget(size,size,{
 format:T.RedFormat,
-depthTexture:new T.DepthTexture(1024,1024,T.UnsignedIntType),
+depthTexture:new T.DepthTexture(size,size,T.UnsignedIntType),
 });
 this.sh.depthTexture.minFilter=this.sh.depthTexture.magFilter=T.NearestFilter;
 this.u={

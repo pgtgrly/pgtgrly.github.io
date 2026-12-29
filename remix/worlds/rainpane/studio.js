@@ -64,11 +64,12 @@ this.near=0;
 this.late=0;
 this.bangs=0;
 this.fright=-1;
-apps.onFrame(({app})=>{
+const off=apps.onFrame(({app})=>{
 this.sign.show(this.letters?null:app);
 this.show(app);
 if(still&&this.written.stop===STUDIO)world.run?.(1);
 });
+world.signal.addEventListener('abort',off,{once:true});
 }
 
 open(glass){
@@ -77,20 +78,37 @@ const b=glass.querySelector('.doodle').getBoundingClientRect(),
 phone=tall(),
 count=Math.max(5,tiles.length),
 z=Math.min(b.width/(count*STEP),H*(phone?0.058:0.1)),
-room=b.height-z*(phone?1.5:2.3),
+room=Math.max(16,b.height-z*(phone?1.5:2.3)),
 words=glass.querySelector('.note').getBoundingClientRect().right,
 left=phone?0:Math.max(b.left-64,words+14),
 right=phone?W:Math.min(W-12,b.right+34),
-half=Math.min((right-left)/2,(room/2)*SHAPE);
+half=Math.max(8,Math.min((right-left)/2,(room/2)*SHAPE));
 this.z=z;
 this.hole=[phone?W/2:right-half,b.top+half/SHAPE-(phone?0:14),half,half/SHAPE];
 this.row=[phone?W/2:(b.left+b.right)/2,b.bottom-z*0.58];
 this.wide=b.width;
 const[x,y,a]=this.hole;
 this.crew.layout(x/H,y/H,(a/H)*1.02);
+this.#frame(glass);
 this.sign.show(this.letters?null:(apps.app??umbrella));
 this.#hang(apps.app);
 return[...this.hollow(),...this.picture(apps.app)];
+}
+
+
+#frame(glass){
+this.note=glass?.querySelector('.note')??this.note;
+const note=this.note;
+if(!note||note.scrollHeight<=note.clientHeight)return;
+const app=note.querySelector('.apps'),
+row=app?.querySelector('.apps-nav');
+if(!row)return;
+const box=note.getBoundingClientRect(),
+nav=row.getBoundingClientRect(),
+group=app.getBoundingClientRect();
+const top=group.height<=box.height?group.top:nav.top;
+if(nav.bottom>box.bottom-1)note.scrollTop+=nav.bottom-box.bottom+2;
+else if(top<box.top+1)note.scrollTop+=top-box.top-2;
 }
 #hang(app){
 this.sign.place(
@@ -154,6 +172,7 @@ if(this.written.stop!==STUDIO)return;
 this.fright=-1;
 this.late=Number(this.bangs>0);
 this.seen=!this.letters;
+this.#frame();
 this.#hang(app);
 this.#redraw(app);
 if(!still)this.#drip();

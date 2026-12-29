@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{printed}from'/remix/parts/kit/press.js';
 import{TAU,mix,smin}from'/remix/parts/kit/shape.js';
-import{drawn}from'/remix/parts/kit/geo.js';
+
 import{write}from'/remix/parts/kit/strokes.js';
 import{plate,round,spin,trace,disc,rod,teeth}from'../metal.js';
 import{M,finish}from'../finish.js';
@@ -15,7 +16,7 @@ export const HANG={out:[0,-19],more:{hang:true,flips:true}};
 
 
 const tile=(ch,gold)=>{
-const t=drawn(128,128,(c,w)=>{
+const t=printed(128,128,(c,w)=>{
 c.fillStyle=gold?'#ffc43d':'#fffdf5';
 c.fillRect(0,0,w,w);
 const g=write(ch,{height:1}),

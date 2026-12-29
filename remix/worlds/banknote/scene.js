@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{afterTurn,bookmark,leaveScene,readingApp}from'/remix/parts/reader.js';
+import{whileVisible,whenIdle}from'/remix/parts/visible.js';
 import{prepared}from'/remix/parts/linking.js';
 import words,{cast}from'/remix/parts/words.js';
 import{apps}from'/remix/parts/apps.js';
@@ -22,6 +24,9 @@ root,
 still,
 stops,
 tilt,
+sparse,
+prints,
+visit,
 toNote,
 }from'./banknote/note.js';
 import{SIDES,cx,lay,live,plans}from'./banknote/scenes.js';
@@ -37,32 +42,74 @@ const small=JSON.parse($('#small-print').textContent);
 const NAMES=['front','studio','light','dark','small','last'];
 const[STUDIO,LAMP,UV,SMALL]=[1,2,3,4];
 
-canvas.addEventListener('webglcontextlost',()=>root.classList.remove('lit','js'));
+const{signal}=visit;
+canvas.addEventListener(
+'webglcontextlost',
+()=>{
+const restore=leaveScene('.stop');
+visit.abort();
+note.ready=false;
+sound.set(false,{save:false});
+root.style.fontSize='';
+root.classList.remove('lit','js','steady','ledger','loose');
+for(const el of prints){
+el.removeAttribute('style');
+const block=el.querySelector('.studio-page, .copy');
+block?.style.removeProperty('max-height');
+}
+restore();
+},
+{once:true},
+);
 root.classList.toggle('still',still);
 
 
 function layout(){
-const[w,h]=[root.clientWidth,innerHeight];
-if(w<40||h<40)return false;
-const tiny=w<h*0.95;
+const width=root.clientWidth,
+
+
+height=root.clientHeight||innerHeight;
+if(width<40||height<40)return false;
+
+
+
+const ledger=height<575&&width>=height*0.95;
+const region=ledger?Math.min(Math.floor(width*0.45),Math.round((height-64)*1.32)):width;
+const h=ledger?722:height;
+const paperScale=ledger?Math.max(100,height-65)/h:1;
+const w=ledger?Math.round(region/paperScale):width;
+const tiny=ledger||w<h*0.95;
+const stillInk=
+!ledger&&(tiny||width<=1055||height<700||sparse||matchMedia('(pointer:coarse)').matches);
 Object.assign(note,{
 W:w,
 H:h,
+windowWidth:width,
+windowHeight:height,
+ledger,
+paperScale,
+stillInk,
 D:1.75*Math.max(w,h),
 tiny,
-NW:Math.round(tiny?w-12:w-Math.max(28,w*0.022)),
-NH:Math.round(tiny?h-84:h-30),
-lift:tiny?32:0,
+NW:Math.round(ledger?w-38:tiny?w-12:w-Math.max(28,w*0.022)),
+NH:Math.round(ledger?h-38:tiny?h-84:h-30),
+lift:tiny&&!ledger?32:0,
+under:-1,
 });
-root.style.setProperty('--screen',h+'px');
+root.classList.toggle('ledger',ledger);
+root.classList.toggle('steady',stillInk);
+root.style.setProperty('--proof',region+'px');
+root.style.setProperty('--screen',height+'px');
+root.style.setProperty('--left',Math.round((w-note.NW)/2)+'px');
+root.style.setProperty('--rest',Math.round((h-note.NH)/2-note.lift)+'px');
+for(const print of prints)print.style.transform='';
 root.style.setProperty('--nw',note.NW+'px');
 root.style.setProperty('--nh',note.NH+'px');
 cx.far=Math.hypot(note.NW,note.NH);
-const zoom=type(w,h,tiny);
+const zoom=ledger?1:type(w,h,tiny);
 root.style.fontSize=zoom===1?'':zoom*100+'%';
-const words=fit();
+note.copyTop=fit();
 plans();
-SIDES[3].p.words=words;
 note.textOf='';
 for(const k in settings)delete settings[k];
 size();
@@ -74,9 +121,29 @@ function fit(){
 const{NH,H}=note;
 const talks=$('.dark .copy'),
 posts=$('.small .copy');
+if(note.ledger){
+for(const el of prints){
+const block=el.querySelector('.studio-page, .copy');
+block.style.maxHeight='';
+block.classList.remove('scroll-copy','full');
+block.scrollTop=0;
+}
+note.path=stops.map((el)=>({
+top:el.offsetTop,
+extra:Math.max(0,el.offsetHeight-note.windowHeight),
+}));
+return-NH/2;
+}
 const radius=lensR()-18;
 const chord=2*Math.sqrt(Math.max(1,radius*radius-(posts.offsetWidth*0.48)**2));
-const room=[NH*0.58,NH*0.84,NH*0.75,NH*0.77,Math.max(chord,radius*1.24),NH*0.82];
+const room=[
+NH*0.58,
+note.tiny&&note.H<=680?NH*0.566:NH*0.84,
+NH*0.75,
+NH*0.77,
+Math.max(chord,radius*1.24),
+NH*0.82,
+];
 const labels=stops.map((el,i)=>el.querySelector(i===STUDIO?'.studio-page':'.copy'));
 let top=0;
 note.path=labels.map((block,i)=>{
@@ -92,6 +159,9 @@ stops[i].style.setProperty('--extra',extra+'px');
 top+=H+extra;
 return entry;
 });
+
+
+note.pressRoom=labels.at(-1).offsetTop;
 return NH/2-talks.offsetTop;
 }
 const lensR=()=>
@@ -103,7 +173,7 @@ function position(){
 const y=scrollY;
 let u=0;
 for(const[i,{top,extra,block}]of note.path.entries()){
-if(extra){
+if(extra&&block){
 const rise=Math.round(clamp(y-top,0,extra));
 if(block.scrollTop!==rise){
 block.scrollTop=rise;
@@ -111,7 +181,7 @@ note.textOf='';
 for(const k in settings)if(k.startsWith(i+'/'))delete settings[k];
 }
 }
-if(y>=top)u=i+clamp((y-top-extra)/note.H);
+if(y>=top)u=i+clamp((y-top-extra)/note.windowHeight);
 }
 return Math.min(stops.length-1,u);
 }
@@ -122,12 +192,20 @@ const big=Math.min(h/860,w/1400);
 return big>1.12?Math.min(1.7,big/1.1):clamp(h/660,0.8,1);
 }
 function size(){
-note.pr=Math.min(devicePixelRatio||1,2,Math.sqrt(3.4e6/(note.W*note.H)))*note.scale;
+note.pr=
+Math.min(
+note.paperScale*(devicePixelRatio||1),
+sparse?1.5:2,
+Math.sqrt((sparse?880000:2.7e6)/(note.W*note.H)),
+)*note.scale;
 canvas.width=Math.round(note.W*note.pr);
 canvas.height=Math.round(note.H*note.pr);
 
 
-const k=Math.min(note.pr*1.18,Math.sqrt(2.5e6/(note.NW*note.NH)));
+const k=Math.min(
+note.pr*(sparse?1.34:1.16),
+Math.sqrt((sparse?930000:1.72e6)/(note.NW*note.NH)),
+);
 U.size(note.NW*k,note.NH*k);
 I.size(note.NW*k,note.NH*k);
 note.stale=-1;
@@ -158,7 +236,7 @@ lens.big=1-smooth(0.1,0.5,far(SMALL));
 lean(on,real);
 hold({f,a,turn,ang,real});
 
-note.inked=!!note.act||(Math.abs(ang)>0.09&&on!==SMALL);
+note.inked=!note.ledger&&(!!note.act||(Math.abs(ang)>0.09&&on!==SMALL));
 root.classList.toggle('loose',note.inked);
 if(note.inked)inkText(on);
 const v=live(on);
@@ -180,7 +258,7 @@ function lean(on,real){
 const x=Math.sin(note.t*0.31)*(on?0.24:0.42);
 const y=Math.cos(note.t*0.23)*(on?0.2:0.34);
 const k=1-Math.exp(-real*5);
-const calm=still?0.4:1;
+const calm=note.stillInk?0:still?0.4:1;
 tilt[0]=mix(tilt[0],x*0.13*calm,k);
 tilt[1]=mix(tilt[1],y*0.1*calm,k);
 lamp[0]=mix(lamp[0],-0.42+x*0.75,k);
@@ -219,6 +297,7 @@ if(sweep.t>1&&!sweep.on){
 sweep.on=true;
 const v=live(note.shown);
 SIDES.forEach((side,i)=>{
+if(!side.p)return;
 const fresh=lay(side,note.seed+i*31);
 side.p.sets=[
 side.p.sets[(side.live?.set||0)%side.p.sets.length],
@@ -273,17 +352,12 @@ zoom:note.tiny?6:7,
 calm:1,
 seen:1,
 });
-}else lens.seen=clamp(lens.seen-real*8);
+}else lens.seen=still||pinned?0:clamp(lens.seen-real*8);
 }
 
 
-const run={roomy:true,last:0,asleep:true,slow:0,quick:0};
+const run={last:0,slow:0,quick:0};
 function loop(now){
-if(document.hidden||!run.roomy){
-run.asleep=true;
-return;
-}
-requestAnimationFrame(loop);
 const gap=Math.max(0,now-run.last);
 run.last=now;
 if(gap<1500&&note.ready)lighten(gap);
@@ -303,15 +377,9 @@ run.slow=0;
 size();
 }
 function wake(){
-if(!cx.print)return;
-if(still){
+if(!cx.print||signal.aborted||document.hidden||pinned)return;
 tick(0.02);
 draw();
-}else if(run.asleep&&!pinned&&run.roomy){
-run.asleep=false;
-run.last=performance.now();
-requestAnimationFrame(loop);
-}
 }
 note.again=(frames=12)=>{
 if(!still||!note.ready)return;
@@ -324,54 +392,72 @@ if(note.ready)return;
 note.ready=true;
 if(pinned)document.title+=' ready';
 }
-document.addEventListener('visibilitychange',()=>!document.hidden&&wake());
+
+
+function land(i,el,control){
+const frame=note.path[i];
+let top=frame.top;
+if(note.ledger&&i===STUDIO){
+top=afterTurn(top,el,null,()=>({top:8,bottom:innerHeight-8}),control);
+}else if(control&&frame.extra&&frame.block){
+const b=frame.block;
+const y=control.getBoundingClientRect().bottom-b.getBoundingClientRect().top+b.scrollTop;
+top+=clamp(y-b.clientHeight+5,0,frame.extra);
+}
+scrollTo({top,behavior:'instant'});
+}
 let was=0;
+if(still&&!pinned){
+document.addEventListener(
+'visibilitychange',
+()=>{
+if(document.hidden)cancelAnimationFrame(was);
+else wake();
+},
+{signal},
+);
 addEventListener(
 'scroll',
 ()=>{
-if(!still)return;
+if(!note.ready||document.hidden)return;
 cancelAnimationFrame(was);
 was=requestAnimationFrame(wake);
 },
-{passive:true},
+{passive:true,signal},
 );
-addEventListener('resize',()=>{
-if(!room()||!cx.print)return;
+signal.addEventListener('abort',()=>cancelAnimationFrame(was),{once:true});
+}
+addEventListener(
+'resize',
+()=>{
 if(
-root.clientWidth===note.W&&
-(innerHeight===note.H||(note.tiny&&Math.abs(innerHeight-note.H)<130))
+!cx.print||
+(root.clientWidth===note.windowWidth&&(root.clientHeight||innerHeight)===note.windowHeight)
 )
 return;
-const i=Math.round(note.uAim);
+const i=Math.round(note.uAim),
+control=i===STUDIO&&readingApp(false,stops[i]);
 if(!layout())return;
-if(!pinned)scrollTo({top:note.path[i].top,behavior:'instant'});
+if(!pinned){
+land(i,stops[i],control);
+note.uNow=note.uAim=position();
+}
 tick(0.016);
 draw();
-});
-
-function room(){
-const r=innerHeight>=480||innerWidth<innerHeight;
-if(r===run.roomy)return r;
-run.roomy=r;
-root.classList.toggle('js',r);
-root.classList.toggle('lit',r);
-if(!r)root.style.fontSize='';
-else{
-note.W=0;
-setTimeout(wake);
-}
-return r;
-}
+},
+{signal},
+);
 
 
-apps.onFrame(({app})=>{
+const off=apps.onFrame(({app})=>{
 if(!note.ready)return;
-const studio=live(STUDIO);
-studio.show(app,still);
+const studio=SIDES[STUDIO].live;
+if(studio)studio.show(app,still);
 note.textOf='';
-note.again(1);
+if(note.ledger)fit();
+if(note.shown===STUDIO)note.again(1);
 });
-
+signal.addEventListener('abort',off,{once:true});
 
 window.world={
 gl,
@@ -410,21 +496,15 @@ return'';
 
 
 await Promise.all([loaded,prepared(gl)]);
-root.classList.add('lit');
-if(!room())
-await new Promise((go)=>{
-const f=()=>{
-if(!run.roomy)return;
-removeEventListener('resize',f);
-go();
-};
-addEventListener('resize',f);
-});
+if(signal.aborted)throw signal.reason;
 cx.tiles=cut.tiles(LETTERS,(px)=>font(px,700,body));
 cx.cols=LETTERS.length+1;
 const row=(list)=>[words.name,...list].join('  ·  ');
 cx.print=cut.print([row(small.posts),row(small.talks),row([])],body);
+const restore=bookmark('.stop');
+root.classList.add('js','lit');
 layout();
+restore(land);
 if(!still&&!pinned)recall(crease);
 note.uAim=note.uNow=pinned?clamp(+query.get('u')||0,0,stops.length-1):position();
 tick(0.016);
@@ -432,11 +512,22 @@ if(pinned){
 window.photograph(note.uNow,+(query.get('warm')||40));
 done();
 }else if(still){
-window.world.run(40,0.03);
+window.world.run(2,0.03);
 done();
 }else{
 draw();
-wake();
-
-setTimeout(()=>SIDES.forEach((_,i)=>setTimeout(()=>live(i),200*i)),1500);
+done();
+whileVisible(loop,{
+signal,
+resume(now){
+run.last=now;
+},
+});
+if(!sparse&&note.shown===0)
+whenIdle(
+()=>{
+if(note.shown===0)live(STUDIO);
+},
+{signal,fallback:850},
+);
 }

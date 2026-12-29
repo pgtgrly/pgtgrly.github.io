@@ -25,9 +25,6 @@
 }
 .world,
 .js-only,
-.short {
-display: none;
-}
 html:not(.lit) :is(.js-only, .lit-only) {
 display: none !important;
 }
@@ -300,9 +297,6 @@ font-weight: 800;
 text-decoration: underline;
 cursor: pointer;
 }
-.lit .mark {
-display: none;
-}
 .lit .work .words {
 top: 47%;
 left: var(--side);
@@ -526,12 +520,6 @@ right: 1.3rem;
 top: 0.4rem;
 justify-content: space-between;
 }
-.narrow .long {
-display: none;
-}
-.narrow .short {
-display: inline;
-}
 .narrow .desk {
 left: 1.3rem;
 right: 1.3rem;
@@ -589,10 +577,6 @@ html:not(.lit) :is(.talks, .talks-more, .posts-list, .links) {
 display: grid;
 gap: 1.1rem;
 margin-top: 1.2rem;
-}
-html:not(.lit) .mark {
-float: right;
-margin: 0 0 1rem 1.5rem;
 }
 
 
@@ -685,12 +669,6 @@ left: 1.3rem;
 right: 1.3rem;
 top: 0.4rem;
 justify-content: space-between;
-}
-.top .short {
-display: inline;
-}
-.top .long {
-display: none;
 }
 }
 .lit .studio [data-do='light']:disabled {
@@ -812,5 +790,391 @@ padding-block: 0.15rem;
 }
 .narrow .studio .apps-nav {
 margin-top: 0.22rem;
+}
+}
+
+
+.lit .impression {
+display: none;
+}
+html:not(.lit) .impression {
+display: block;
+float: right;
+margin: 0.1rem 0 0.3rem 0.8rem;
+width: min(28%, 8rem);
+pointer-events: none;
+}
+html:not(.lit) .app {
+display: flow-root;
+}
+html:not(.lit) .front :is(.stop a, .top a) {
+display: inline-block;
+min-width: 44px;
+min-height: 44px;
+align-content: center;
+}
+html:not(.lit) .front .apps {
+--app-size: 44px;
+--app-w: 0px;
+container-type: inline-size;
+width: 100%;
+min-width: 0;
+}
+html:not(.lit) .front .apps > .apps-nav {
+gap: 0;
+justify-content: space-evenly;
+clear: both;
+}
+html:not(.lit) .front .apps > .apps-nav > button {
+height: 44px;
+width: 44px;
+margin: 0;
+}
+@container (width < 450px) {
+html:not(.lit) .front .apps > .apps-nav:has([data-app='4']) .dot {
+display: none;
+}
+}
+@container (width < 277px) {
+html:not(.lit) .front .apps > .apps-nav .dot {
+display: none;
+}
+html:not(.lit) .front .apps > .apps-nav {
+justify-content: space-between;
+}
+}
+
+html:not(.lit) .front h1 {
+text-align: center;
+line-height: 1.06;
+padding-top: 1.8rem;
+}
+html:not(.lit) .first .crest {
+float: none;
+width: min(100%, 65svh, 35rem);
+margin: 0.5rem auto 2.1rem;
+}
+html:not(.lit) .studio .apps {
+margin-top: 1.4rem;
+}
+html:not(.lit) .app .impression {
+width: min(33%, 10rem);
+}
+@media (forced-colors: active) {
+html:not(.lit) .front h1 {
+color: CanvasText;
+}
+}
+@media (max-aspect-ratio: 9/10) {
+html:not(.lit) .front .first h1 {
+padding-top: 3.7rem;
+}
+}
+@media (min-aspect-ratio: 9/10) {
+html:not(.lit) .front .top {
+margin-top: 1.45rem;
+}
+}
+
+
+.lit .copy,
+.lit .desk button {
+text-shadow: none;
+}
+.lit:not(.narrow) :is(.about, .work, .studio, .last) .words {
+inset-block: 0;
+height: fit-content;
+margin-block: auto;
+transform: none;
+}
+.lit .words::before {
+background: radial-gradient(closest-side, #050303df 52%, #05030300);
+}
+.lit :is(.talks, .posts-list) li::before {
+background: radial-gradient(closest-side, #050303e6 62%, #05030300);
+}
+.lit .desk button,
+.lit .top a,
+.lit .stop a {
+min-height: 44px;
+min-width: 44px;
+align-content: center;
+}
+.lit :is(.posts-list, .talks, .talks-more, .links) a {
+display: inline-block;
+}
+.lit .apps {
+--app-size: 44px;
+}
+.lit .apps-nav > button {
+min-width: 44px;
+min-height: 44px;
+}
+@container (max-width:22rem) {
+.lit .apps-nav:has([data-app='4']) .dot {
+display: none;
+}
+}
+@container (max-width:17.6rem) {
+.lit .apps-nav .dot {
+display: none;
+}
+.lit .apps-nav {
+justify-content: space-between;
+}
+}
+.lit.waiting .app[data-on] .impression {
+display: block;
+position: fixed;
+left: 8vw;
+top: 18vh;
+width: min(36vw, 53vh);
+pointer-events: none;
+}
+.lit.narrow.waiting .app[data-on] .impression {
+inset: 5svh 0 auto;
+margin-inline: auto;
+width: min(64vw, 34svh);
+}
+@media (max-width: 44rem) and (orientation: landscape) {
+.first .tag span {
+display: none;
+}
+}
+@media (max-height: 41rem) and (orientation: landscape) {
+.lit:not(.narrow) .top {
+position: absolute;
+}
+.lit:not(.narrow) .desk {
+bottom: 0.35rem;
+}
+.lit:not(.narrow) .desk::before {
+background: radial-gradient(closest-side, #050303 66%, #05030300);
+}
+.lit:not(.narrow) .first .tag {
+bottom: 0.55rem;
+padding-block: 0.18rem;
+}
+.lit:not(.narrow) .front h2 {
+font-size: clamp(1.34rem, 3.5vw, 2rem);
+}
+.lit:not(.narrow) .front p {
+line-height: 1.33;
+margin-top: 0.35rem;
+}
+.lit:not(.narrow) .front .big {
+font-size: 1.1rem;
+}
+.lit:not(.narrow) .links {
+grid-template-columns: 1fr 1fr;
+gap: 0 0.6rem;
+}
+.lit:not(.narrow) .links a {
+font-size: 1.14rem;
+}
+.lit:not(.narrow) .last .words {
+left: 61%;
+width: 36vw;
+}
+.lit:not(.narrow) .studio .words {
+right: var(--side);
+left: auto;
+width: min(32rem, 46vw);
+inset-block: 1rem 4rem;
+font-size: 1rem;
+}
+.lit:not(.narrow) .front .studio h2 {
+font-size: clamp(1.16rem, 2.9vw, 1.64rem);
+}
+.lit:not(.narrow) .studio .go {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 0.4rem;
+}
+.lit:not(.narrow) .studio .go :is(a, button) {
+padding-inline: 0.2rem;
+min-width: 0;
+min-height: 44px;
+font-size: 1rem;
+line-height: 1.16;
+text-align: center;
+justify-content: center;
+}
+.lit:not(.narrow) .studio .apps {
+margin-top: 0.4rem;
+}
+.lit:not(.narrow) .studio .apps-nav {
+margin-top: 0.28rem;
+}
+.lit:not(.narrow) .studio .app {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: center;
+column-gap: 0.45rem;
+}
+.lit:not(.narrow) .studio .app h3 {
+font-size: 1.28rem;
+}
+.lit:not(.narrow) .studio .app .when {
+grid-column: 2;
+grid-row: 1;
+max-width: 8.6rem;
+text-align: right;
+text-wrap: balance;
+margin: 0;
+}
+.lit:not(.narrow) .studio .app .when a {
+line-height: 1.15;
+padding-block: 0;
+}
+.lit:not(.narrow) .studio .app :is(.line, .more) {
+grid-column: 1/-1;
+margin-top: 0.1rem;
+font-size: 1.02rem;
+line-height: 1.3;
+}
+}
+.lit {
+overflow-anchor: none;
+}
+.lit.narrow .words::before {
+background: linear-gradient(#05030300, #050303df 3.5rem);
+}
+.lit.shelf .top {
+position: absolute;
+}
+.lit.shelf .about .tag {
+max-width: 43vw;
+bottom: 0.7rem;
+padding-block: 0.4rem;
+}
+.lit.shelf .about .tag .look {
+font-size: max(0.92rem, 14px);
+line-height: 1.22;
+margin: 0;
+}
+.lit.shelf .last .words {
+inset-block: 0 3.3rem;
+}
+.lit .studio .apps-nav {
+justify-content: center;
+}
+.lit.shelf .stop:is(.writing, .work, .studio) .copy {
+display: flex;
+flex-direction: column;
+justify-content: center;
+min-height: 100svh;
+height: auto;
+padding: 1rem 3vw 1rem 48vw;
+background: linear-gradient(to right, #05030300 36%, #090401e6 48%, #180e08ef);
+}
+.lit.shelf .stop:is(.writing, .work, .studio) :is(.words, .posts-list, .talks, .talks-more) {
+position: relative;
+inset: auto;
+margin: 0;
+width: 100%;
+padding: 0;
+height: auto;
+}
+.lit.shelf .stop .copy :is(.words, .talks li, .posts-list li)::before {
+display: none;
+}
+.lit.shelf .writing .words {
+justify-content: space-between;
+gap: 0.5rem;
+}
+.lit.shelf .writing .words h2 {
+font-size: clamp(1.18rem, 2.6vw, 2rem);
+}
+.lit.shelf .writing .go a {
+padding: 0.15rem 0.55rem;
+text-align: center;
+}
+.lit.shelf .stop :is(.posts-list, .talks, .talks-more) {
+display: block;
+font-size: clamp(1rem, min(2.2vw, 2.72vh), 1.2rem);
+line-height: 1.2;
+}
+.lit.shelf .stop :is(.posts-list, .talks, .talks-more) li {
+border-top: 1px solid #8a68407f;
+margin-top: 0.28rem;
+text-align: left;
+padding: 0.16rem 0;
+text-wrap: pretty;
+}
+.lit.shelf .stop :is(.posts-list, .talks, .talks-more) a {
+display: block;
+}
+.lit.shelf .stop :is(.posts-list time, .talks span, .talks-more span) {
+display: inline;
+font-size: 0.94em;
+}
+.lit.shelf .stop :is(.posts-list time, .talks span, .talks-more span)::before {
+content: ' ‧ ';
+}
+.lit.shelf:has(.stop.here:is(.work, .writing, .studio)) .desk {
+left: 1.7vw;
+right: auto;
+gap: 1vw;
+width: 44vw;
+justify-content: space-evenly;
+}
+.lit.shelf:has(.stop.here:is(.work, .writing, .studio)) .desk button {
+font-size: 1rem;
+}
+.lit.shelf .studio .apps-nav {
+justify-content: space-evenly;
+}
+.lit.shelf .studio .go {
+margin-top: 0.42rem;
+}
+.lit.shelf .studio .words .go :is(a, button) {
+min-height: 44px;
+}
+.lit.shelf .studio .words .go button:disabled {
+opacity: 0.6;
+}
+@media (max-height: 33rem) {
+.lit.shelf .studio .words {
+display: flex;
+flex-direction: column;
+}
+.lit.shelf .studio h2 {
+order: -3;
+}
+.lit.shelf .studio .go {
+order: -2;
+}
+.lit.shelf .studio .apps {
+order: -1;
+}
+.lit.shelf .studio .words > .big {
+margin-top: 1.28rem;
+}
+}
+.lit .studio .apps {
+container-type: inline-size;
+width: 100%;
+}
+.lit.shelf .front .exits.exits a {
+background: #0d0806e6;
+box-shadow: 0 0 0 0.2rem #0d0806e6;
+}
+@media (max-height: 704px) {
+.lit.narrow .studio .words {
+display: flex;
+flex-direction: column;
+}
+.lit.narrow .studio h2 {
+order: -3;
+}
+.lit.narrow .studio .go {
+order: -2;
+}
+.lit.narrow .studio .apps {
+order: -1;
+}
+.lit.narrow .studio .words > .big {
+margin-top: 1.22rem;
 }
 }

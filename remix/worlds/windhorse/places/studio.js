@@ -11,8 +11,6 @@ import{arch,bridge,bush,clump,rug,shade,table}from'../draw/camp.js';
 import{foam}from'../draw/foam.js';
 import{stones}from'../draw/water.js';
 import{rainbow}from'../draw/fire.js';
-import{apps}from'/remix/parts/apps.js';
-import{list,mixed,tilesFor,speller}from'/remix/parts/words.js';
 import{EDGE,seam}from'./seams.js';
 
 const FUSE=1.7;
@@ -22,7 +20,23 @@ const AWAY=2.4;
 const PAINT=0.57;
 const DONE=6.8;
 
-export function studio({B,F,narrow,w,h,top,el,page,live,says,calm}){
+export function studio({
+B,
+F,
+narrow,
+w,
+h,
+top,
+easel,
+tiles,
+speller,
+apps,
+mixed,
+path:artwork,
+live,
+says,
+calm,
+}){
 const W=w+2;
 const r=rng(8);
 const field=h-(narrow?8.1:6.1);
@@ -286,12 +300,10 @@ narrow
 );
 
 
-const easel=el.querySelector('.easel');
 let canvas=null;
-const tiles=tilesFor(speller);
-const show={app:apps.app,which:apps.at??0,t:9};
+const show={app:apps.app,which:apps.at??0,path:artwork,t:9};
 if(easel&&show.app){
-const e=page(easel);
+const e=easel;
 const s=Math.min(e.w,e.h)*0.36;
 B.next(e.x,e.y-top+e.h*0.45,{depth:0.1,late:0.4});
 const at=[e.x,e.y-top+e.h*0.42];
@@ -309,7 +321,7 @@ y:at[1],
 late:0.75,
 rest:true,
 tall:4,
-draw:(b)=>sign(b,show.app,s,show.which),
+draw:(b)=>sign(b,show.app,s,show.which,show.path),
 });
 canvas.piece.done=wood.piece.done=1;
 canvas.reach=s;
@@ -380,7 +392,7 @@ draw:(b,t)=>
 state.bang>=0&&state.bang<CLOUD&&burst(b,narrow?1.7:2.5,state.bang/CLOUD,t),
 });
 cloud.piece.done=1;
-const fizz=list.some((app)=>app.guest==='fizz')
+const fizz=apps.list.some((app)=>app.guest==='fizz')
 ?live({
 x:narrow?2.5:6.7,
 y:h-(narrow?3.45:4.05),
@@ -632,9 +644,9 @@ apps.next();
 else return false;
 return true;
 },
-turn(app,which){
+turn(app,which,path){
 state.lit=state.bang=-1;
-Object.assign(show,{app,which,t:calm?9:0});
+Object.assign(show,{app,which,path,t:calm?9:0});
 if(canvas){
 canvas.stale=true;
 canvas.piece.awake=1;

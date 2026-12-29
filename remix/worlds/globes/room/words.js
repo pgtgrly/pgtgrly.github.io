@@ -1,8 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark,readingApp}from'/remix/parts/reader.js';
+
 const sections=[...document.querySelectorAll('.stop')].map((el)=>({
 el,
 text:el.querySelector('.text'),
+studio:!!el.querySelector('.apps'),
 top:0,
 span:1,
 more:0,
@@ -28,7 +31,9 @@ return last;
 export function pageFor(u){
 const k=Math.max(0,Math.min(last,Math.floor(u))),
 s=sections[k];
-const p=k+(u===k?0:(s.more+(u-k)*(s.span-s.more))/s.span);
+
+
+const p=k+(u===k&&!s.studio?0:(s.more+(u-k)*(s.span-s.more))/s.span);
 return p<1?p*0.7:p-0.3;
 }
 function slide(){
@@ -39,11 +44,24 @@ s.lift=lift;
 s.el.style.setProperty('--lift',lift+'px');
 }
 }
-function measure(){
-for(const s of sections)s.el.style.setProperty('--tall',s.text.offsetHeight+'px');
-const heights=sections.map(({text,lift})=>{
+function measure(w){
+const sizes=sections.map((s)=>s.text.offsetHeight+'px');
+sections.forEach((s,i)=>s.el.style.setProperty('--tall',sizes[i]));
+const heights=sections.map(({text,lift,studio})=>{
 const b=text.getBoundingClientRect();
-return Math.max(0,Math.ceil(b.bottom+lift-innerHeight+12));
+let more=Math.max(0,Math.ceil(b.bottom+lift-innerHeight+12));
+if(more&&studio){
+
+
+for(const line of text.children){
+const y=Math.floor(line.getBoundingClientRect().top-b.top)-3;
+if(y>=more&&y-more<68){
+more=y;
+break;
+}
+}
+}
+return more;
 });
 sections.forEach((s,i)=>{
 s.more=i?heights[i]:0;
@@ -55,13 +73,30 @@ const b=s.el.getBoundingClientRect();
 s.top=b.top+scrollY;
 s.span=b.height;
 }
+w.measure();
 slide();
 }
-measure();
-const observer=new ResizeObserver(measure);
+
+
+
+export function unfold(w){
+const restore=bookmark();
+return()=>{
+measure(w);
+w.onSize=()=>{
+measure(w);
+const s=sections[current];
+if(s?.studio&&readingApp(false,s.el))return pageFor(current);
+};
+restore((i,el,control)=>{
+scrollTo({top:control?w.scrollFor(i):sections[i].top,behavior:'instant'});
+slide();
+});
+const observer=new ResizeObserver(()=>measure(w));
 for(const s of sections)observer.observe(s.text);
-addEventListener('resize',measure);
 addEventListener('scroll',slide,{passive:true});
+};
+}
 
 let current=-1;
 export function words(u){
@@ -72,7 +107,8 @@ sections.forEach((s,k)=>s.el.classList.toggle('here',k===i));
 }
 addEventListener('focusin',(e)=>{
 const section=e.target.closest?.('.stop');
-if(!section||!e.target.matches(':focus-visible'))return;
+if(!section||!e.target.matches(':focus-visible')||!document.documentElement.classList.contains('lit'))
+return;
 const s=sections.find((item)=>item.el===section);
 if(!s||(s.el.classList.contains('here')&&!s.more))return;
 const b=e.target.getBoundingClientRect(),

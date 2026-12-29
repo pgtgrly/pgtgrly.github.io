@@ -22,13 +22,20 @@ return[x-w,y+(v-0.2)*r,x+w,y+(v+0.2)*r];
 
 function taken(n){
 const B=now.B,
-list=[...signs[n].querySelectorAll('h2, h3, p, li, button, .go a')]
+list=B.margin
+?[[B.margin,0,W,H]]
+:[...signs[n].querySelectorAll('h2, h3, p, li, button, .go a')]
 .filter((e)=>!e.closest('[inert], [aria-hidden="true"]'))
 .flatMap(lines),
 [c,...more]=B.cans;
 list.push([0,0,W,40],c,...more);
 if(n===0)
-list.push(box(B.name[0],0.02),box(B.name[1],0.02),[B.name[1][0],H*0.8,W*(small?0:0.75),H]);
+list.push(box(B.name[0],0.02),box(B.name[1],0.02),[
+B.name[1][0],
+H*0.8,
+W*(small||B.margin?0:0.75),
+H,
+]);
 if(n===1)
 list.push(
 ...round(B.disc),
@@ -87,6 +94,20 @@ null,
 ({B})=>({x:B.you[0]-40,most:2.3,to:W,dog:-1,dogTo:W}),
 ];
 export function spots(n){
+if(n===1&&now.B.margin){
+
+
+const{
+disc:[x,cy,r],
+paper,
+ground,
+margin,
+}=now.B;
+const edge=paper.reduce((bottom,[,y,size])=>Math.max(bottom,y+size*0.61),cy+r);
+const floor=ground-4;
+const u=Math.min(1.63,margin/209,(floor-edge-6)/120);
+if(u>0.34)return{bot:[x-41*u,floor,u,1],dog:[x+41*u,floor,u,-1]};
+}
 if(n===4)return shelter();
 const B=now.B,
 L=LIKES[n]({B,x:(k)=>W*k}),

@@ -51,13 +51,29 @@ display: none;
 }
 
 
+[data-menu-clear='scoreboard'] {
+display: none;
+}
+@media (min-aspect-ratio: 17/20) {
+.lit [data-menu-clear='scoreboard'] {
+display: block;
+position: fixed;
+top: 0;
+right: 0;
+width: 35vw;
+height: 12vh;
+pointer-events: none;
+}
+}
+
+
 .stop {
 position: relative;
 }
 .js .s-name {
 min-height: 100svh;
 }
-.js .s-name h1 {
+.lit .s-name h1 {
 position: absolute;
 clip-path: inset(50%);
 width: 1px;
@@ -139,12 +155,12 @@ display: none;
 
 
 .js .front main .stop {
-min-height: calc(100svh * var(--stay, 1.4));
+min-height: calc(100svh * var(--stay, 1.4) + var(--spill, 0px));
 margin-top: calc(100svh * var(--run, 0.5));
 }
 .js .front .hold {
 position: sticky;
-top: 0;
+top: calc(0px - var(--spill, 0px));
 min-height: 100svh;
 display: flex;
 flex-direction: column;
@@ -296,7 +312,7 @@ margin-top: 0.5rem;
 
 
 .js .s-end {
-min-height: 140svh;
+min-height: calc(140svh + var(--spill, 0px));
 margin-top: 50svh;
 }
 .js .front .hold.mid {
@@ -447,17 +463,17 @@ linear-gradient(#efd9b2, #dcb47c);
 html:not(.js) .stop {
 padding: 1.6rem var(--gutter);
 }
-html:not(.js) .s-name {
+html:not(.lit) .s-name {
 padding-top: 5rem;
 }
-html:not(.js) .s-name h1 {
+html:not(.lit) .s-name h1 {
 font: 900 clamp(4rem, 17vw, 13rem) / 0.8 var(--head);
 color: #c3271d;
 text-shadow:
 0.02em 0.03em 0 #14284f,
 0.035em 0.055em 0 #14284f;
 }
-html:not(.js) .floor {
+html:not(.lit) .floor {
 position: static;
 display: block;
 padding-top: 2.5rem;
@@ -470,6 +486,155 @@ display: none;
 }
 html:not(.js) .slab {
 text-align: left;
+}
+
+
+html:not(.lit) .s-name {
+padding-inline: var(--gutter);
+}
+html:not(.lit) .chain {
+display: block;
+width: min(100%, 49rem);
+margin: clamp(1.2rem, 4svh, 3rem) auto;
+}
+.lit .chain,
+.front .sheet,
+.front .slab {
+overflow-wrap: anywhere;
+}
+.front .sheet :is(h2, .line),
+.front h1 {
+text-wrap: balance;
+}
+.front .top :is(a, button) {
+min-height: max(44px, 2.75rem);
+}
+.front .slab:focus-within {
+opacity: 1 !important;
+pointer-events: auto !important;
+}
+.front .s-studio .apps-nav {
+flex-wrap: wrap;
+}
+@media (max-width: 47rem) {
+.front .top :is(a, button) {
+font-size: 0.94rem;
+padding-inline: 0.42rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+}
+@media (max-aspect-ratio: 85/100), (max-width: 34rem) {
+.top {
+top: 4.1rem;
+}
+html:not(.lit) .s-name {
+padding-top: 6.7rem;
+}
+.js .front .s-studio .hold {
+padding-top: clamp(8rem, 24svh, 18rem);
+}
+}
+@media (max-width: 23rem) {
+.front .s-studio .sheet,
+.front main .s-studio .sheet {
+padding-inline: 0.86rem;
+}
+.front .top :is(a, button) {
+padding-inline: 0.32rem;
+}
+html:not(.js) .s-studio {
+padding-inline: 0.8rem;
+}
+}
+@media (min-aspect-ratio: 85/100) and (max-height: 36rem) {
+.front {
+--gutter: clamp(0.95rem, 3vw, 1.45rem);
+}
+.js .front main .sheet {
+width: min(52vw, 25rem);
+padding: 0.84rem 0.85rem;
+}
+.js .front main .sheet::before {
+left: -0.8rem;
+}
+.js .front main .sheet::after {
+right: -0.8rem;
+}
+.front main .go {
+gap: 0.2rem 0.8rem;
+}
+.front main .go button {
+padding-inline: 0.72rem;
+}
+.js .front .hold.mid {
+padding-block: 0.6rem;
+}
+.js .front .slab {
+width: min(92vw, 23rem);
+padding: 0.6rem 1.1rem;
+background: rgb(250 245 233 / 0.93);
+border-radius: 0.35rem;
+}
+.js .ends {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.js .slab h2 {
+font-size: 2rem;
+}
+.js .slab .own {
+margin-top: 0.18rem;
+}
+.front .floor {
+gap: 0.8rem;
+bottom: 0.8rem;
+}
+.front .floor .sheet.small {
+padding: 0.6rem 0.82rem;
+flex-shrink: 1;
+}
+.front .floor .lede {
+font-size: 1.04rem;
+}
+.front .floor .aside {
+max-width: 41vw;
+font-size: 0.9rem;
+}
+}
+@media (max-height: 36rem) and (max-width: 34rem) {
+.js .front main .sheet {
+width: 100%;
+}
+.js .front .s-studio .hold {
+padding-top: clamp(8rem, 24svh, 18rem);
+}
+}
+@media (min-width: 55rem) {
+html:not(.js) .front main {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html:not(.js) .front main .sheet {
+width: 100%;
+}
+html:not(.js) .front .floor {
+display: grid;
+grid-template-columns: 0.85fr 1fr;
+gap: 1rem;
+align-items: center;
+}
+html:not(.js) .floor h1 {
+font-size: clamp(5rem, 11vw, 12rem);
+}
+html:not(.js) .floor .sheet {
+margin-top: 0;
+}
+html:not(.js) .chain {
+grid-row: 1/3;
+grid-column: 2;
+}
 }
 
 

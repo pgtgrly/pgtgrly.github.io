@@ -31,7 +31,7 @@ li.addEventListener('focusin',()=>this.#say('point',i,name));
 li.addEventListener('focusout',()=>this.#say('point',-1,name));
 });
 document.addEventListener('focusin',(e)=>{
-if(!e.target.matches(':focus-visible'))return;
+if(!html.classList.contains('ready')||!e.target.matches(':focus-visible'))return;
 const stop=e.target.closest('.stop');
 if(stop&&this.stops[this.i]!==stop)stop.scrollIntoView({behavior:'instant'});
 });

@@ -32,19 +32,21 @@ u=(c.x-x)/s,
 v=(c.y-y)/s;
 return{x:u*k+v*n,y:-u*n+v*k,z:(c.z-z)/s,r:c.r-a};
 };
-const viewAt=(i)=>{
+
+
+const viewAt=(i,caption)=>{
 const{x,y,z}=plan[i].rest,
-row=state.rows[i];
+row=i===1&&asp>=0.95&&!caption?null:state.rows[i];
 const dy=row?row.start-clamp(scrollY-row.y,0,row.more):0;
 return{x,y:y+(dy*2*TAN*z)/innerHeight,z,r:0};
 };
-export const cam=(z)=>{
+export const cam=(z,caption=false)=>{
 const g=Math.floor(z),
 t=z-g,
 i=mod(g),
 j=mod(g+1),
-a=viewAt(i),
-b=out(viewAt(j),j),
+a=viewAt(i,caption),
+b=out(viewAt(j,caption),j),
 pz=plan[j].at[2],
 da=a.z-pz,
 db=b.z-pz,

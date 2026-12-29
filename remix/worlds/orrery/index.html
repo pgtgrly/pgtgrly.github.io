@@ -35,6 +35,7 @@ look: {"name": "orrery", "first_ink": "#ffe8ac", "title": "Orrery", "says": "Win
 <link rel="modulepreload" href="/remix/worlds/orrery/rete.js">
 <link rel="modulepreload" href="/remix/worlds/orrery/observatory.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a href="#telescope" class="skip">Skip to the words</a>
@@ -42,9 +43,7 @@ look: {"name": "orrery", "first_ink": "#ffe8ac", "title": "Orrery", "says": "Win
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="sun stop" data-stop="name">
   <nav class="arm" aria-label="Site">
-    <a href="/remix/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
+    {% include remix/site-links.html %}
   </nav>
   <h1 data-view>{{ t.name }}</h1>
   <div class="dial">
@@ -61,7 +60,7 @@ look: {"name": "orrery", "first_ink": "#ffe8ac", "title": "Orrery", "says": "Win
       <p class="aside live"><button type="button" data-tap>Tap the globe to turn it.</button></p>
       <ol class="lines">
         {% for k in talks %}
-        <li><a href="{{ k.link }}"><b>{{ k.short }}</b><span>{{ k.event }}, {{ k.place }}</span></a></li>
+        <li><a href="{{ k.link }}"><b>{{ k.short }}</b><span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>
         {% endfor %}
       </ol>
     </div>

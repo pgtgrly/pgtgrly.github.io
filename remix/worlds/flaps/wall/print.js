@@ -5,6 +5,8 @@ import{clamp}from'/remix/parts/kit/shape.js';
 import{ink,write}from'/remix/parts/kit/strokes.js';
 import{face,solid}from'./paint.js';
 
+const lowPower=document.documentElement.hasAttribute('data-low-power');
+
 
 const CHARS=' !"#%&\'()*+,-./0123456789:;?@ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzéŕ’“”…•→ü';
 const PLUMP=0.235;
@@ -75,7 +77,11 @@ return k;
 press(){
 const{vw,rh,cw}=this.grid;
 if(!this.lines.length)this.lines.push([]);
-const k=Math.min(2048/vw,Math.max(1.6,devicePixelRatio||1),4096/(this.lines.length*2*rh));
+const k=Math.min(
+(lowPower?1480:2048)/vw,
+lowPower?1.2:Math.max(1.6,devicePixelRatio||1),
+(lowPower?2304:4096)/(this.lines.length*2*rh),
+);
 const row=Math.max(1,Math.min(Math.round(2*rh*k),Math.floor(4096/this.lines.length)));
 const c=canvas(Math.round(vw*k),row*this.lines.length);
 const x=reading(c);

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{paper,place,brush,line,bloom,wash,oval,sin,cos}from'/remix/parts/paintbox.js';
-import{hang,light}from'./silk.js';
+import{place,brush,line,bloom,wash,oval,sin,cos}from'/remix/parts/paintbox.js';
+import{panel,hang,light}from'./silk.js';
 const lit='#ffd254',
 dark='#3d1330',
 red='#c82832';
@@ -57,7 +57,7 @@ oval(c,0,-89,6,8,lit);
 }
 let stone;
 export function crossing(c,t,wave){
-c.drawImage((stone??=paper(985,386,parapet,1.13)),-493,8,985,386);
+c.drawImage((stone??=panel(985,386,parapet,1.13)),-493,8,985,386);
 for(let i=-3;i<=3;i++){
 const x=i*121,
 y=232+154*(x/485)**2;

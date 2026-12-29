@@ -12,6 +12,8 @@ look: {"name": "rivals", "first_ink": "#fff", "title": "Two cats", "says": "A bl
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/rivals/main.js">
 <link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/actor.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/cat.js">
 <link rel="modulepreload" href="/remix/worlds/rivals/ink.js">
@@ -37,13 +39,14 @@ look: {"name": "rivals", "first_ink": "#fff", "title": "Two cats", "says": "A bl
 <link rel="modulepreload" href="/remix/parts/sound/page.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#studio">Skip to the words</a>
 {% include remix/exits.html %}
 <header class="stage hero">
   <canvas aria-hidden="true"></canvas>
-  <nav class="top flip" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top flip" aria-label="Site">{% include remix/site-links.html %}</nav>
   <h1 class="name flip">{{ t.name }}</h1>
   <div class="say flip"><p class="bio">{{ t.bio }}</p><p class="hint aside">Tap the line. The cats feel it.</p></div>
   <div class="keys flip" role="group" aria-label="The cartoon"><button type="button" data-hold aria-pressed="false">Hold still</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
@@ -55,7 +58,32 @@ look: {"name": "rivals", "first_ink": "#fff", "title": "Two cats", "says": "A bl
     {% if game %}<div class="flip two">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}</div>{% endif %}
-    <div class="room"></div>
+    <div class="room">
+      <svg class="race" viewBox="0 0 520 164" aria-hidden="true" focusable="false">
+        <defs>
+          <g id="pounce">
+            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="9" d="M113 86C61 85 41 121 29 88Q24 75 32 65"/>
+            <path fill="currentColor" d="M101 106C79 132 51 119 45 144L29 141Q19 120 49 123L73 110Q82 105 80 98Q80 79 108 73C120 69 140 77 153 62Q172 58 182 76C187 92 158 111 137 111L105 111Z"/>
+            <path fill="currentColor" d="M117 106C111 120 100 134 91 133Q75 136 78 143L91 146Q121 134 137 107ZM155 86Q178 95 218 71Q221 59 234 60Q245 62 236 73L223 77Q195 100 160 103Z"/>
+            <path fill="currentColor" d="M149 88Q172 118 200 116L209 111Q229 109 222 120L212 125Q149 129 137 102Z"/>
+            <path fill="currentColor" d="M150 21L178 37L205 25L197 51Q210 78 186 84Q158 97 139 79Q124 59 147 47Z"/>
+            <path fill="var(--paper)" d="M156 33L166 40L155 44ZM196 35L192 47L185 43Z"/>
+            <path fill="var(--paper)" d="M155 59C151 40 175 43 173 64Q182 38 193 50Q199 57 190 66Q202 70 187 79Q167 90 150 80Q143 73 155 65Z"/>
+            <ellipse cx="169" cy="56" rx="3" ry="7" fill="currentColor"/>
+            <ellipse cx="189" cy="55" rx="3" ry="6" fill="currentColor"/>
+            <path fill="currentColor" d="M173 65Q182 61 186 65L179 70Z"/>
+            <path stroke="currentColor" stroke-linecap="round" stroke-width="2" fill="none" d="M160 70L127 62M158 72L119 75M160 74L132 82M184 68L214 57M184 70L218 67M168 70Q174 82 181 69Q184 76 188 71"/>
+            <path stroke="var(--paper)" d="M126 84Q143 100 172 90" fill="none" stroke-width="3"/>
+          </g>
+        </defs>
+        <use href="#pounce" color="#fff" style="--paper:#000"/>
+        <use href="#pounce" color="#000" style="--paper:#fff" transform="translate(520 0) scale(-1 1)"/>
+        <path stroke="#fff" d="M13 153H260M250 48L244 32M243 52L232 43M242 84L235 94" stroke-width="3"/>
+        <path stroke="#000" d="M260 153H509M270 48L276 32M277 52L288 43M278 84L285 94" stroke-width="3"/>
+        <circle cx="260" cy="66" r="12" fill="#fff" stroke="#000" stroke-width="4"/>
+        <path d="M260 52A14 14 0 0 0 260 80" stroke="#fff" fill="#000" stroke-width="4"/>
+      </svg>
+    </div>
     <p class="acts flip"><button type="button" data-do="fuse">Let it go off</button></p>
   </section>
   <section class="stage talks" id="talks" aria-labelledby="h-talks">

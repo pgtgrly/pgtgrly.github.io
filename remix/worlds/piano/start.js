@@ -4,30 +4,53 @@ import{whileVisible}from'/remix/parts/visible.js';
 import{$,ask,band,canvas,paper,pinned,root,still}from'./page.js';
 import{rng}from'/remix/parts/kit/shape.js';
 import{Card}from'./gl.js';
+import{bookmark}from'/remix/parts/reader.js';
 import{loaded}from'/remix/parts/faces.js';
 
 const plain=()=>{
-root.classList.remove('js','lit','on');
+root.classList.remove('js','lit','on','near','over','through');
+if(band)return;
+document.body.style.removeProperty('height');
+root.style.removeProperty('--pan');
+for(const e of document.querySelectorAll('.paper,.roll,.shot')){
+e.style.removeProperty('transform');
+e.style.removeProperty('opacity');
+}
 };
 const wait=(ms)=>new Promise((done)=>setTimeout(done,ms));
 
 export async function begin(World){
 const card=new Card(canvas);
 if(!card.good)return plain();
-canvas.addEventListener('webglcontextlost',plain);
-try{
-await run(new World(card));
-}catch(e){
+let w;
+const close=()=>{
+const app=w?.way?.reading();
+w?.stop();
 plain();
+if(app)$('.say')?.scrollIntoView({block:'center',behavior:'instant'});
+};
+canvas.addEventListener('webglcontextlost',close,{once:true});
+try{
+w=new World(card);
+await run(w);
+}catch(e){
+close();
 reportError(e);
 }
 }
 async function run(w){
 await loaded;
-while(!pinned&&!w.draw.ready)await wait(30);
+while(!pinned&&!w.stopped&&!w.draw.ready)await wait(30);
+if(w.stopped)return;
 w.draw.begin(rng(3));
-root.classList.add('lit');
+const restore=band?null:bookmark('.first, .day, .studio, .talks, .writing, .slip');
+root.classList.add('js','lit');
 while(!w.open())await new Promise((done)=>addEventListener('resize',done,{once:true}));
+if(w.stopped)return;
+restore?.((i,el,control)=>{
+const at=control?w.way.appAt:w.way.stops[i===5?6:i];
+scrollTo({top:at,behavior:'instant'});
+});
 w.advance(0,true);
 w.render();
 root.classList.add('on');
@@ -35,7 +58,7 @@ follow(w);
 if(!band)windowed(w);
 if(pinned)return void(document.title+=' ready');
 if(still){
-if(!band)addEventListener('scroll',()=>w.redraw(),{passive:true});
+if(!band)addEventListener('scroll',()=>w.redraw(),{passive:true,signal:w.signal});
 return w.redraw();
 }
 go(w);
@@ -53,20 +76,27 @@ w.photograph(ask('u',0),ask('warm',10));
 
 function follow(w){
 const again=()=>{
-const k=w.way?scrollY/Math.max(1,w.way.end):0;
+if(w.stopped)return;
+const k=w.way?scrollY/Math.max(1,w.way.end):0,
+reading=w.way?.reading();
 if(!w.fit())return;
-if(w.way)scrollTo({top:k*w.way.end,behavior:'instant'});
+if(w.way)scrollTo({top:reading?w.way.appAt:k*w.way.end,behavior:'instant'});
 w.advance(0,true);
 w.render();
 };
-addEventListener('resize',()=>{
+addEventListener(
+'resize',
+()=>{
 if(canvas.clientWidth!==w.p.W||Math.abs(canvas.clientHeight-w.p.H)>130)again();
-});
+},
+{signal:w.signal},
+);
 if(!band){
 const size=new ResizeObserver(()=>{
 if(Math.abs(paper.offsetHeight-w.high)>2)again();
 else if(w.way.board()&&w.calm)w.redraw();
 });
+w.signal.addEventListener('abort',()=>size.disconnect(),{once:true});
 size.observe(paper);
 size.observe($('.writing'));
 }
@@ -86,11 +116,16 @@ slow=-2;
 w.scale=Math.max(0.5,w.scale*0.8);
 w.fit();
 }
-w.advance(Math.min(0.05,dt));
+
+w.advance(
+Math.min(0.05,dt),
+!band&&dt>0.12&&w.tape.state==='idle'&&Math.abs(scrollY-w.from)>4,
+);
 w.render();
 };
 whileVisible(frame,{
 target:band?canvas:null,
+signal:w.signal,
 resume(time){
 before=time;
 },

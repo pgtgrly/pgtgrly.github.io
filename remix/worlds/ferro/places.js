@@ -3,7 +3,7 @@
 import{state}from'./state.js';
 import{rng}from'/remix/parts/kit/shape.js';
 import{seats}from'./liquid.js';
-import{canvas,band,pin,still,acts,scenes,after,WIDE,TALL_}from'./drop.js';
+import{root,canvas,band,pin,still,acts,scenes,after,WIDE,TALL_}from'./drop.js';
 import{G,soft,economical}from'./stage.js';
 
 
@@ -58,6 +58,51 @@ pitch:56,
 };
 }
 const layout=(state.tall?TALL_:WIDE)[s.form];
+if(state.columns&&s.form==='ball'){
+return{
+...layout,
+rows:[
+[-0.91,0.88,0.61,0.256],
+[-0.91,0.31,0.14,-0.25],
+],
+drop:[0.66,-0.18,0.78,1.36],
+};
+}
+if(state.columns&&state.edge!==null){
+
+
+const l=state.edge,
+r=0.948,
+x=0.5*(l+r);
+if(s.form==='bomb'){
+const rows=[
+[l,r,0.89,0.67],
+[l,r,0.592,0.381],
+];
+return{
+...layout,
+rows,
+alt:rows,
+drop:[x,-0.231,0.722,1.54],
+crew:[x-0.139,-0.755,x+0.14,-0.807,0.286],
+};
+}
+if(s.form==='wave'||s.form==='nib')
+return{
+...layout,
+rows:[[l,r,0.817,0.337]],
+drop:[x,-0.293,0.864,layout.drop[3]],
+};
+if(s.form==='pool')
+return{
+...layout,
+rows:[
+[l,r-0.155,0.874,0.535],
+[l,r,0.43,0.138],
+],
+drop:[x,-0.379,0.844,0.55],
+};
+}
 if(!state.tall||s.form!=='ball')return layout;
 
 const top=Math.min(0.73,1-214/Math.max(580,canvas.clientHeight));
@@ -114,6 +159,56 @@ return(this.made||=lay(scenes[b],after,plan(scenes[b]).alt));
 },
 };
 };
+
+
+export function measure(){
+if(band)return;
+const H=innerHeight;
+const heights=acts.map((act)=>act.querySelector('.inscription').offsetHeight);
+const edge=state.columns&&document.querySelector('.act[data-form="wave"] .inscription')?.offsetWidth;
+state.edge=edge&&edge<canvas.clientWidth*0.72?(edge*2)/canvas.clientWidth-0.94:null;
+state.leads=[];
+state.spill=[];
+acts.forEach((act,i)=>{
+const h=heights[i],
+form=act.dataset.form;
+const reserve=
+H*
+(form==='ball'
+?0.656
+:form==='lens'
+?0.675
+:state.edge!==null
+?0.114
+:form==='bomb'
+?0.54
+:form==='pool'
+?0.59
+:0.49);
+const edge=H-h-10;
+const lead=Math.round(Math.max(reserve,edge));
+state.leads.push(lead);
+state.spill.push(state.columns?Math.max(0,lead-edge):0);
+act.style.setProperty('--start',lead+'px');
+act.style.setProperty('--stay',edge+'px');
+act.style.setProperty('--leg',Math.ceil(H*(i===acts.length-1?1:1.45)+state.spill[i])+'px');
+});
+state.tops=acts.map((a)=>a.getBoundingClientRect().top+scrollY);
+}
+export function readAt(i,control){
+const top=state.tops[i];
+const label=control?.closest('.inscription');
+if(!label)return top;
+const target=control.closest('.apps-nav')??control,
+end=target.getBoundingClientRect().bottom-label.getBoundingClientRect().top;
+if(!state.columns){
+if(label.scrollHeight>label.clientHeight)
+label.scrollTop+=Math.max(0,end-label.clientHeight+14);
+return top;
+}
+return top+Math.max(0,Math.min(state.spill[i],state.leads[i]+end-innerHeight+24));
+}
+
 export let T={};
 const HX=()=>(band||!state.tall?[2048,1312]:[1024,1920]);
 export const fit=()=>{
@@ -128,9 +223,13 @@ state.H=Math.round(ch*d);
 if(canvas.width!==state.W)canvas.width=state.W;
 if(canvas.height!==state.H)canvas.height=state.H;
 const wasTall=state.tall,
+wasEdge=state.edge,
+wasColumns=state.columns,
 was=state.asp;
 state.asp=state.W/state.H;
 state.tall=!band&&state.asp<0.82;
+state.columns=!band&&!state.tall&&(cw<1060||innerHeight<764);
+root.classList.toggle('columns',state.columns);
 state.w=Math.max(16,Math.round(state.W*state.scale));
 state.h=Math.max(16,Math.round(state.H*state.scale));
 
@@ -162,9 +261,14 @@ c1:target('c1',state.w>>4,state.h>>4),
 c2:target('c2',state.w>>4,state.h>>4),
 };
 state.fresh=1;
-for(const c of document.querySelectorAll('.copy'))c.style.setProperty('--h',c.offsetHeight+'px');
-state.tops=acts.map((a)=>a.getBoundingClientRect().top+scrollY);
-if(wasTall!==state.tall||Math.abs(was-state.asp)>0.01||!set_.length){
+measure();
+if(
+wasTall!==state.tall||
+wasEdge!==state.edge||
+wasColumns!==state.columns||
+Math.abs(was-state.asp)>0.01||
+!set_.length
+){
 layout();
 return 2;
 }

@@ -41,10 +41,11 @@ books:['#0d3326','#3d2a18'],
 gantry:['#d9dfe0','#9aa3a5'],
 };
 const frame=(id,spec)=>{
-let m,width,height,yaw;
+let m,width,height,yaw,high;
 town.spotsAt[id]={...spec,id};
 town.fits[id]=(w,h,b)=>{
-if(m&&w===width&&h===height&&yaw===b.yaw)return;
+if(m&&w===width&&h===height&&yaw===b.yaw&&high===b.base)return;
+high=b.base;
 width=w;
 height=h;
 yaw=b.yaw;
@@ -54,7 +55,7 @@ m.geometry.dispose();
 }
 const p=new Heap(),
 [rim,leg]=look[id],
-base=spec.at[1],
+base=b.base,
 foot=(spec.foot??0.17)-base,
 n=w>13?4:3;
 p.box(0,-0.3,-0.2,w+0.62,h+0.6,0.3,rim,K.shine);

@@ -2,6 +2,15 @@
 
 import{paper,random,place,brush,line,wash,bloom,oval,PI,TAU,sin,cos,min}from'/remix/parts/paintbox.js';
 
+export const low=document.documentElement.hasAttribute('data-low-power');
+
+
+export function impression(w,h,paint,detail=1){
+const side=Math.max(w,h);
+const cap=side>530?0.76:side>236?0.92:detail;
+return paper(w,h,paint,low?min(detail,cap):detail);
+}
+
 export const NIGHT='#071312',
 DARK='#101d1a',
 SILK='#fff0ca',
@@ -125,7 +134,7 @@ if(!solid){
 ring.moveTo(88,0);
 ring.arc(0,0,88,0,TAU,true);
 }
-return paper(
+return impression(
 304,
 304,
 (c)=>{
@@ -176,7 +185,7 @@ c.restore();
 );
 }
 function fly(){
-return paper(
+return impression(
 432,
 432,
 (c)=>{

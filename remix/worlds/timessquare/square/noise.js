@@ -32,7 +32,7 @@ k.Q.value=q;
 a.gain.value=0;
 s.connect(k).connect(a).connect(out);
 s.start();
-return{a:a.gain,max:g};
+return{a:a.gain,max:g,source:s};
 };
 this.beds={
 city:bed('lowpass',300,0.4,0.55),
@@ -106,6 +106,11 @@ this.hit(hz(root+q),hz(root+q),2.6,0.1,'sawtooth',at,this.band);
 this.next+=B/2;
 this.bar++;
 }
+}
+stop(){
+this.on=false;
+for(const{source}of Object.values(this.beds))source.stop();
+this.out.disconnect();
 }
 toggle(){
 this.on=!this.on;

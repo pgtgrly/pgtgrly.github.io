@@ -702,14 +702,52 @@ padding-block: 2.2rem 0;
 letter-spacing: -0.055em;
 line-height: 0.92;
 }
-.js :is(.index, .lost) h1 {
+
+
+:is(.index, .lost) h1 {
+position: absolute;
+inset: clamp(4.8rem, 14svh, 7rem) 0 auto;
+display: grid;
+place-items: center;
+font-size: clamp(3rem, 24vw, min(18svh, 12rem));
+text-align: center;
+}
+.index .hide {
+background: repeating-linear-gradient(
+105deg,
+#fbf8f0 0 1.2rem,
+#20160d 1.3rem 1.6rem,
+#fbf8f0 1.7rem 2.3rem
+);
+}
+.lost .hide {
+background: repeating-radial-gradient(
+ellipse at 62% 56%,
+#00c296 0 1rem,
+#065c48 1.1rem 1.4rem,
+#00c296 1.6rem 2.3rem
+);
+}
+.post .hide {
+background: radial-gradient(circle, #983811 0 21%, #120a0c 22% 37%, transparent 38%) 0 0 / 5rem 4rem #eda13e;
+}
+html:not(.woven) :is(.index, .lost) h1 {
+width: max-content;
+height: fit-content;
+max-width: 92vw;
+margin-inline: auto;
+padding: 0.05em 0.18em 0.1em;
+color: var(--ink);
+background: var(--bg);
+}
+.woven :is(.index, .lost) h1 {
 position: absolute;
 width: 1px;
 height: 1px;
 overflow: hidden;
 clip-path: inset(50%);
 }
-.js :is(.index, .lost) .mast-in {
+:is(.index, .lost) .mast-in {
 padding: 1.6rem var(--gutter) 0;
 }
 .prose pre {
@@ -791,7 +829,7 @@ inset: auto;
 margin: 2rem auto 0;
 max-width: 72rem;
 }
-html:not(.js) .pool .apps-row {
+html:not(.js) .pool .apps:not(.one-by-one) .apps-row {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
 gap: 2rem;
@@ -803,4 +841,206 @@ display: inline-flex;
 align-items: center;
 min-height: 44px;
 box-sizing: border-box;
+}
+
+
+
+.js .front h1 {
+pointer-events: none;
+}
+@media (max-width: 43.7rem) {
+.js .pink {
+min-height: max(80svh, 16rem + 81vw);
+}
+}
+
+.rosettes {
+display: none;
+}
+html:not(.js) .rosettes {
+display: block;
+width: min(100%, 118svh, 68rem);
+height: auto;
+margin: 4.8rem auto 1rem;
+color: var(--ink);
+}
+html:not(.js) .front h1 {
+font-size: clamp(3.4rem, 23vw, 14rem);
+}
+html:not(.js):not([data-showing-speller]):has(.one-by-one) .orange::after {
+content: none;
+}
+html:not(.js) .pool .app a {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 48rem) {
+html:not(.js) .pink {
+display: grid;
+grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+align-content: center;
+}
+html:not(.js) .rosettes {
+grid-column: 2;
+grid-row: 1/3;
+margin: 5rem auto 0;
+align-self: center;
+}
+html:not(.js) .pink .top {
+position: absolute;
+inset: 1rem var(--gutter) auto;
+}
+html:not(.js) .front h1 {
+margin-top: 5rem;
+font-size: min(10.6vw, 11rem);
+}
+html:not(.js) .pink .bio {
+grid-column: 1;
+}
+}
+.app .puffer {
+display: none;
+}
+html:not(.js) .app .puffer {
+display: block;
+float: right;
+width: min(29%, 6.8rem);
+height: auto;
+margin: 0.12rem 0 0.34rem 0.7rem;
+pointer-events: none;
+}
+
+
+.shoal {
+display: none;
+pointer-events: none;
+}
+.js .pool:not(.stocked) .shoal {
+display: block;
+position: absolute;
+top: 1.2rem;
+left: 49%;
+translate: -50% 0;
+width: clamp(5rem, 19svh, 7.8rem);
+}
+.shoal svg {
+width: 100%;
+height: auto;
+}
+@media (max-width: 43.7rem) {
+.js .pool:not(.stocked) .shoal {
+left: 44%;
+width: 7.8rem;
+}
+}
+
+
+
+.js:not(.grown) .pink .rosettes {
+display: block;
+position: absolute;
+width: min(29vw, 72svh);
+height: auto;
+right: var(--gutter);
+bottom: 9svh;
+pointer-events: none;
+}
+@media (max-width: 43.7rem) {
+.js:not(.grown) .pink .rosettes {
+width: 54vw;
+bottom: 0.9rem;
+right: 23vw;
+}
+.js .front .pink h1 {
+bottom: calc(26vw + 2.18rem);
+}
+}
+@media (max-height: 31rem) and (min-aspect-ratio: 6/5) {
+.js:not(.grown) .pink .rosettes {
+bottom: auto;
+width: 28vw;
+right: var(--gutter);
+top: 9rem;
+}
+
+
+.js .front .pink h1 {
+position: static;
+width: 60vw;
+margin-top: 2rem;
+font-size: min(9vw, 5.25rem);
+word-spacing: 0.12em;
+opacity: 1;
+text-align: left;
+}
+.js .pink .bio,
+.js .pink .how {
+max-width: 59vw;
+margin-top: 0.8rem;
+}
+.js .pink .bio {
+font-size: clamp(1.15rem, 3.45vw, 1.62rem);
+}
+}
+@media (max-width: 22rem) {
+.js .pink .bio {
+font-size: 1.72rem;
+}
+}
+
+
+
+@media (max-height: 31rem) and (min-width: 32rem) and (min-aspect-ratio: 6/5) {
+.js .orange {
+display: flex;
+flex-direction: column;
+padding-bottom: 0;
+min-height: 0;
+background: var(--c);
+}
+.js .orange > .copy {
+max-width: min(24rem, 51%);
+min-height: min(38.5vw, 320px);
+padding-bottom: 1rem;
+}
+.js .orange > .copy::before {
+content: '';
+pointer-events: none;
+position: absolute;
+top: min(11.4vw, 94.5px);
+left: calc(76vw - var(--gutter));
+width: min(30vw, 249px);
+aspect-ratio: 1;
+translate: -50% -50%;
+border: min(1.65vw, 14px) solid #f4f0e6;
+border-radius: 50%;
+}
+.js .pool {
+position: relative;
+inset: auto;
+margin: 1rem calc(-1 * var(--gutter)) 0;
+height: auto;
+min-height: max(15rem, 85svh);
+display: flex;
+align-items: center;
+padding: max(2.75rem, 5vw) var(--gutter) 1.5rem 44vw;
+}
+.js .pool::before {
+width: 210vw;
+}
+.js .pool .copy {
+position: relative;
+inset: auto;
+width: 100%;
+}
+.js .pool .copy p:last-child {
+padding-right: 0;
+}
+.js .pool:not(.stocked) .shoal {
+top: 53%;
+left: 20%;
+translate: -50% -50%;
+width: min(22vw, 8rem);
+}
 }

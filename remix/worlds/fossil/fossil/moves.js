@@ -9,6 +9,11 @@ import{clamp,smooth,TAU}from'/remix/parts/kit/shape.js';
 
 const hops=[];
 export const todo=[];
+
+
+export function clearMoves(){
+todo.length=hops.length=0;
+}
 export const later=(s,f)=>todo.push([s,f]);
 dig.lost=false;
 export function hop(m,far=1){

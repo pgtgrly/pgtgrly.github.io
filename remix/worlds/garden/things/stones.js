@@ -98,7 +98,10 @@ return g;
 
 
 export function tufts(w,isles,size){
-const n=Math.min(w.phone?5000:15000,isles.reduce((a,s)=>a+s[2]*s[3]*1500,0)|0),
+const n=Math.min(
+w.spare?3300:w.phone?5000:15000,
+isles.reduce((a,s)=>a+s[2]*s[3]*1500,0)|0,
+),
 g=blade(0.01,0.5,2),
 m=new Many(
 g,

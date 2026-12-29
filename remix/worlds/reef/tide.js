@@ -2,7 +2,14 @@
 
 import{paper,oval,bloom,wash,sin,cos,TAU,PI,place}from'/remix/parts/paintbox.js';
 
+export const low=document.documentElement.hasAttribute('data-low-power');
 export function tile(x,y,w,h,paint,density=1){
+
+
+if(low){
+const side=Math.max(w,h);
+density=Math.min(density,side>625?0.68:side>264?0.89:1.35);
+}
 let image;
 function draw(c){
 if(!image)draw.prepare();

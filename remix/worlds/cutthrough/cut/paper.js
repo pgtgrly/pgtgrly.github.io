@@ -19,6 +19,9 @@ gl.enableVertexAttribArray(0);
 gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 this.p={};
 this.s={};
+this.layers=[];
+this.coords=new Float32Array(8192);
+this.room=0;
 const d=new Uint8Array(262144),
 r=rng(7),
 a=Uint8Array.from({length:65536},()=>r()*256),
@@ -50,7 +53,7 @@ return prepared(gl);
 
 draw(W,H,K,res,t,papers,items,frames){
 let n=0;
-const data=[];
+let data=this.coords;
 for(const i of items){
 i.box=box(i.shape);
 if(i.box[2]<-4||i.box[0]>W+4||i.box[3]<-4||i.box[1]>H+4){
@@ -61,8 +64,20 @@ i.at=n;
 for(const p of i.shape){
 const q=p.gap?p:solid(p),
 [x,y]=q[0];
+const needed=n*2+(q.length-2)*6;
+if(needed>data.length){
+this.coords=new Float32Array(2**Math.ceil(Math.log2(needed)));
+this.coords.set(data);
+data=this.coords;
+}
 for(let j=1;j<q.length-1;j++){
-data.push(x,y,q[j][0],q[j][1],q[j+1][0],q[j+1][1]);
+const p=n*2;
+data[p]=x;
+data[p+1]=y;
+data[p+2]=q[j][0];
+data[p+3]=q[j][1];
+data[p+4]=q[j+1][0];
+data[p+5]=q[j+1][1];
 n+=3;
 }
 }
@@ -70,7 +85,11 @@ i.n=n-i.at;
 }
 gl.bindVertexArray(this.vao);
 gl.bindBuffer(gl.ARRAY_BUFFER,this.b);
-gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+if(this.room<data.byteLength){
+this.room=data.byteLength;
+gl.bufferData(gl.ARRAY_BUFFER,this.room,gl.DYNAMIC_DRAW);
+}
+if(n)gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,n*2);
 gl.enable(gl.STENCIL_TEST);
 gl.enable(gl.SCISSOR_TEST);
 const count=(i,x,y)=>{
@@ -96,11 +115,26 @@ Math.max(1,Math.ceil(h-b[1]*k)+5-y),
 const need={};
 for(const i of items)if(i.n&&i.world)(need[i.world]||=[]).push(i);
 this.used=Object.keys(need);
+
+
+
+const width=Math.max(2,Math.round(W*res)),
+height=Math.max(2,Math.round(H*res));
+for(let i=this.used.length;i<this.layers.length;i++){
+const s=this.layers[i];
+if(s.f&&(s.w!==width||s.h!==height)){
+s.free();
+gl.deleteRenderbuffer(s.rb);
+s.rb=null;
+}
+}
+let slot=0;
 for(const name in need){
-const s=(this.s[name]||=new Sheet('col')),
-w=Math.round(W*res),
-h=Math.round(H*res),
+const w=width,
+h=height,
+s=(this.layers[slot++]||=new Sheet('col')),
 f=frames[name];
+this.s[name]=s;
 if(s.w!==w||s.h!==h){
 s.size(w,h);
 if(s.rb)gl.deleteRenderbuffer(s.rb);

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
-import{KINDS}from'./kinds.js';
+import{mould}from'./kinds.js';
 
 const SPARE=1.25;
 const SMALL=0.0012;
@@ -25,7 +25,9 @@ return a;
 };
 geo.setAttribute('position',make(Float32Array,this.room[0],3));
 geo.setAttribute('normal',make(Float32Array,this.room[0],3));
-geo.setIndex(make(Uint32Array,this.room[1],1));
+
+const Index=this.room[0]/3<=65535?Uint16Array:Uint32Array;
+geo.setIndex(make(Index,this.room[1],1));
 }
 for(const[a,list]of[
 [geo.attributes.position,pos],
@@ -46,6 +48,7 @@ this.filled?.(this);
 export class Foundry{
 constructor(){
 this.lumps=new Map();
+this.sent=new Map();
 this.waiting=[];
 this.next=[];
 try{
@@ -60,8 +63,9 @@ this.alone();
 alone(){
 this.worker?.terminate();
 this.worker=null;
+this.sent.clear();
 for(const go of this.waiting.splice(0))go();
-this.own=new Map([...this.lumps.values()].map((l)=>[l.id,new KINDS[l.spec.kind](l.spec)]));
+this.own=new Map([...this.lumps.values()].map((l)=>[l.id,mould(l.spec)]));
 for(const l of this.lumps.values())l.busy=false;
 }
 
@@ -70,15 +74,24 @@ cast(id,spec,again=null){
 const l=again||new Lump(id,spec);
 if(again){
 this.lumps.delete(l.id);
-this.worker?.postMessage({id:l.id,drop:true});
+if(l.kept)this.worker?.postMessage({id:l.id,drop:true});
 this.own?.delete(l.id);
-Object.assign(l,{id,spec,has:null,busy:false,wicks:[],level:null});
+
+
+Object.assign(l,{id,spec,has:null,kept:false,wicks:[],level:null});
 l.geo.setDrawRange(0,0);
 }
 this.lumps.set(id,l);
-if(this.worker)this.worker.postMessage({id,kind:spec.kind,spec});
-else this.own.set(id,new KINDS[spec.kind](spec));
+if(!this.worker)this.own.set(id,mould(spec));
 return l;
+}
+send(l){
+l.busy=true;
+this.sent.set(l.id,l);
+
+
+this.worker.postMessage({id:l.id,spec:l.kept?undefined:l.spec,burnt:l.want});
+l.kept=true;
 }
 stale(l){
 return l.on&&!l.busy&&(l.has===null?9:Math.abs(l.want-l.has))>SMALL;
@@ -92,7 +105,11 @@ for(const l of this.lumps.values()){
 if(l.busy)busy++;
 else if(this.stale(l))next.push(l);
 }
-if(busy>=many||!next.length)return;
+if(busy>=many)return;
+if(!next.length){
+if(!busy)this.ahead();
+return;
+}
 next.sort(
 (a,b)=>
 (b.has===null?9:Math.abs(b.want-b.has))-(a.has===null?9:Math.abs(a.want-a.has)),
@@ -100,28 +117,53 @@ next.sort(
 for(const l of next){
 if(busy++ >=many)break;
 if(this.worker){
-l.busy=true;
-this.worker.postMessage({id:l.id,burnt:l.want});
+this.send(l);
 }else{
 l.fill({...this.own.get(l.id).at(l.want),burnt:l.want});
+this.dirty=true;
 break;
 }
 }
 }
+
+
+ahead(){
+if(!this.worker||document.hidden)return;
+for(const l of this.lumps.values())
+if(l.ahead&&l.has===null&&!l.busy){
+this.send(l);
+return;
+}
+}
 take(data){
-this.lumps.get(data.id)?.fill(data);
-this.dirty=true;
+const lump=this.sent.get(data.id);
+if(!lump)return;
+this.sent.delete(data.id);
+if(data.id===lump.id)lump.fill(data);
+else lump.busy=false;
+if(lump.on)this.dirty=true;
 for(const l of this.lumps.values())if(l.busy)return;
+if(this.waiting.length){
 for(const go of this.waiting.splice(0))go();
+}else if(this.worker&&!document.hidden){
+
+
+this.step();
+}else if(!this.settled){
+
+
+this.dirty=true;
+}
 }
 get settled(){
-for(const l of this.lumps.values())if(l.busy||this.stale(l))return false;
+for(const l of this.lumps.values())if(l.on&&(l.busy||this.stale(l)))return false;
 return true;
 }
 close(){
 this.worker?.terminate();
 this.own?.clear();
 this.lumps.clear();
+this.sent.clear();
 this.next.length=0;
 for(const go of this.waiting.splice(0))go();
 }

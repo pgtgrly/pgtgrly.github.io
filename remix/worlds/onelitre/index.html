@@ -12,6 +12,7 @@ look: {"name": "onelitre", "first_ink": "#000", "title": "One Litre", "says": "A
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/onelitre/onelitre.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -20,7 +21,7 @@ look: {"name": "onelitre", "first_ink": "#000", "title": "One Litre", "says": "A
 <a class="skip" href="#more">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="wall" aria-hidden="true"></canvas><i class="unit" aria-hidden="true"></i>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <header class="act town" data-place="town">
   <h1>{{ t.name }}</h1>
   <div class="copy"><p class="bio">{{ t.bio }}</p><p class="live"><button type="button" data-do="back" data-on="Pour it into the name">Give it back to the town</button> <button type="button" data-do="apples">Colour the fruit</button></p></div>

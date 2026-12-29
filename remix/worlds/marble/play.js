@@ -52,11 +52,17 @@ w.loose.hit=(x,y,v)=>{
 if(Math.abs(y-w.A.y)<14)w.noise('click',{gain:Math.min(1,v*0.07),pan:x/16,gap:0.05});
 };
 w.gateBtn=q('[data-do="gate"]');
-w.gateBtn?.addEventListener('click',()=>{
+w.gateBtn?.addEventListener(
+'click',
+()=>{
 toggleGate(w);
 if(w.still)w.run(20);
-});
-document.addEventListener('focusin',(e)=>{
+},
+{signal:w.signal},
+);
+document.addEventListener(
+'focusin',
+(e)=>{
 const s=e.target.closest?.('.sign');
 if(!s)return;
 const top=platePosition(w,+s.dataset.at,s.dataset.spot==='hung');
@@ -64,7 +70,9 @@ if(w.still)scrollTo({top});
 else if(e.target.matches(':focus-visible')){
 scrollTo({top,behavior:'smooth'});
 }
-});
+},
+{signal:w.signal},
+);
 
 w.acts.push((dt)=>stir(w,dt));
 if(!w.still)w.acts.push(spill(w));

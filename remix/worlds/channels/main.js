@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{whileVisible}from'/remix/parts/visible.js';
+import{bookmark}from'/remix/parts/reader.js';
+import{whenIdle,whileVisible}from'/remix/parts/visible.js';
 import{loaded}from'/remix/parts/faces.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
@@ -16,16 +17,19 @@ import{Show}from'./show.js';
 import{Dog}from'./dog.js';
 import{Hands}from'./hands.js';
 
-const root=document.documentElement,
+const live=new AbortController(),
+{signal}=live,
+root=document.documentElement,
+spare=root.hasAttribute('data-low-power'),
 canvas=document.querySelector('.set'),
 asked=new URLSearchParams(location.search),
 reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,
 band=canvas.dataset.set==='band',
-gl=open(canvas);
+gl=open(canvas,spare);
 
 
 const w={
-...{gl,canvas,reduced,band},
+...{gl,canvas,reduced,band,spare,signal},
 calm:reduced||asked.has('still'),
 pinned:asked.has('u'),
 small:innerWidth<700,
@@ -44,8 +48,18 @@ return this.calm?7.4+(this.dial?.at??0):this.t;
 },
 };
 const plainPage=(why)=>{
-root.classList.remove('js','lit');
+if(signal.aborted)return;
+live.abort();
+const page=w.dial?.pages[w.dial.at];
+w.sound?.set(false,{save:false});
+w.redraw=()=>{};
+root.classList.remove('js','lit','walking','compact');
 console.info('The television is not running, so the page shows its words without it.',why);
+for(const p of w.dial?.pages??[]){
+p.style.removeProperty('transform');
+p.classList.remove('on','dim');
+}
+(page?.querySelector('.apps')??page)?.scrollIntoView({block:'center',behavior:'instant'});
 };
 
 
@@ -54,10 +68,19 @@ function fit(){
 const W=canvas.clientWidth,
 H=canvas.clientHeight;
 if(!W||!H)return false;
-const phone=W<700||W<H*0.82,
-dpr=Math.min(devicePixelRatio,2)*pace.scale;
-canvas.width=Math.round(W*dpr);
-canvas.height=Math.round(H*dpr);
+const compact=!band&&H<=575&&W>=H*0.95,
+phone=compact||W<700||W<H*0.82,
+dpr=
+Math.min(
+devicePixelRatio,
+spare?1.4:2,
+Math.sqrt((spare?680000:band?920000:1950000)/(W*H)),
+)*pace.scale;
+w.compact=compact;
+root.classList.toggle('compact',compact);
+if(canvas.width!==Math.round(W*dpr))canvas.width=Math.round(W*dpr);
+if(canvas.height!==Math.round(H*dpr))canvas.height=Math.round(H*dpr);
+
 Object.assign(w,{W,H,phone,dpr:canvas.width/W});
 if(!band){
 
@@ -67,7 +90,7 @@ document.documentElement.style.setProperty(
 Math.round(w.dial.starts.at(-1)*w.dial.step+H)+'px',
 );
 }
-const seat=(near)=>place(W,H,{band,phone,near,keys:w.dial.keys.length});
+const seat=(near)=>place(W,H,{band,phone,compact,near,keys:w.dial.keys.length});
 w.places=band||phone?[seat(false)]:[seat(false),seat(true)];
 w.room.fit(w.places);
 w.dial.lay();
@@ -167,23 +190,32 @@ return[Math.floor(u),0];
 };
 }
 function listen(){
-addEventListener('resize',()=>{
+addEventListener(
+'resize',
+()=>{
 if(canvas.clientWidth===w.W&&Math.abs(canvas.clientHeight-w.H)<=130)return;
 const n=w.dial.at;
-fit();
+if(!fit())return;
 if(!band)w.dial.go(n);
 w.redraw();
-});
-canvas.addEventListener('webglcontextlost',()=>plainPage('The graphics card went away.'));
+},
+{signal},
+);
 }
 let look=null;
 function begin(){
+if(signal.aborted)return;
+const place=band?null:bookmark('.air');
+root.classList.add('js');
 try{
 if(!fit()){
-addEventListener('resize',begin,{once:true});
+place?.(()=>{});
+root.classList.remove('js');
+addEventListener('resize',begin,{once:true,signal});
 return;
 }
 if(band)w.now=w.tonight[0];
+else place((i)=>w.dial.go(i));
 w.dial.read();
 w.evening.view();
 new Hands(w);
@@ -214,7 +246,7 @@ w.redraw=(event)=>{
 
 
 force||=event?.type!=='scroll';
-if(next)return;
+if(next||signal.aborted||document.hidden)return;
 next=requestAnimationFrame(()=>{
 next=0;
 w.dial.read();
@@ -225,17 +257,41 @@ advance(0);
 draw(true);
 });
 };
-if(!band)addEventListener('scroll',w.redraw,{passive:true});
+if(!band)addEventListener('scroll',w.redraw,{passive:true,signal});
+signal.addEventListener('abort',()=>cancelAnimationFrame(next),{once:true});
+document.addEventListener(
+'visibilitychange',
+()=>{
+cancelAnimationFrame(next);
+next=0;
+if(!document.hidden)w.redraw();
+},
+{signal},
+);
 return;
 }
 pace.last=performance.now();
 whileVisible(frame,{
+signal,
 target:band?canvas:null,
 resume(time){
 pace.last=time;
 },
 });
-setTimeout(()=>w.tonight.forEach((p)=>w.tube.get(p.kind)),900);
+
+
+const prepare=(i)=>{
+if(signal.aborted||i>=w.tonight.length)return;
+whenIdle(
+()=>{
+if(signal.aborted)return;
+w.tube.get(w.tonight[i].kind);
+if(!spare)prepare(i+1);
+},
+{fallback:130},
+);
+};
+if(!band)prepare(Math.max(1,w.dial.at+1));
 }
 function start(){
 w.card=new Card(gl);
@@ -253,9 +309,24 @@ const first=w.tonight[0].kind;
 w.tube.get(first);
 const parts=[look,w.room.bake,w.dog.program,w.tube.cable,w.tube.get(first)];
 
-const wait=()=>
-w.pinned||parts.every((p)=>w.card.done(p))?loaded.then(begin):setTimeout(wait,30);
-wait();
+if(w.pinned)loaded.then(begin);
+else
+whileVisible(
+()=>{
+if(!parts.every((p)=>w.card.done(p)))return;
+loaded.then(begin);
+return false;
+},
+{interval:36,signal},
+);
 }
-if(gl)start();
-else plainPage('There is no 3D here.');
+if(gl){
+canvas.addEventListener('webglcontextlost',()=>plainPage('The graphics card went away.'),{
+once:true,
+});
+try{
+start();
+}catch(error){
+plainPage(error.message);
+}
+}else plainPage('There is no 3D here.');

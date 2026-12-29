@@ -222,18 +222,35 @@ mesh(mat,depth){
 const g=new T.BufferGeometry(),
 f=(a,n)=>new T.BufferAttribute(new Float32Array(a),n),
 {round,level,thin,rest,plain}=this;
+
+
+
+const normals=new Int16Array(this.N.length);
+for(let i=0;i<normals.length;i++)normals[i]=Math.round(this.N[i]*32767);
+const colours=this.C.every((v)=>v>=0&&v<=1)?new Uint16Array(this.C.length):null;
+if(colours)for(let i=0;i<colours.length;i++)colours[i]=Math.round(this.C[i]*65535);
 g.setAttribute('position',f(this.P,3));
-g.setAttribute('normal',f(this.N,3));
+g.setAttribute('normal',new T.BufferAttribute(normals,3,true));
 g.setAttribute('uv',f(this.U,2));
-g.setAttribute('color',f(this.C,3));
+g.setAttribute('color',colours?new T.BufferAttribute(colours,3,true):f(this.C,3));
 g.setAttribute('aM',f(this.M,3));
-g.setIndex(new T.BufferAttribute(new Uint32Array(round.concat(level,thin,rest,plain)),1));
+
+
+const Type=this.P.length/3<=65535?Uint16Array:Uint32Array;
+const faces=[round,level,thin,rest,plain];
+const index=new Type(faces.reduce((n,set)=>n+set.length,0));
+let from=0;
+for(const group of faces){
+index.set(group,from);
+from+=group.length;
+}
+g.setIndex(new T.BufferAttribute(index,1));
 g.computeBoundingBox();
 const m=onlyInSight(new T.Mesh(g,mat),V(1,8,1));
 m.castShadow=m.receiveShadow=true;
 m.customDepthMaterial=depth;
 
-const[a,b,c,d,e]=[round,level,thin,rest,plain].map((l)=>l.length);
+const[a,b,c,d,e]=faces.map((l)=>l.length);
 choose(m,{
 near:[0,a+b+c+d],
 away:[a,b+c+d+e],

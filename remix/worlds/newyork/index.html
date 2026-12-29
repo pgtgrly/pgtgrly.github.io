@@ -13,6 +13,7 @@ look: {"name": "newyork", "first_ink": "#fff", "title": "New York walk", "says":
 <link rel="modulepreload" href="/remix/worlds/newyork/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -21,7 +22,7 @@ look: {"name": "newyork", "first_ink": "#fff", "title": "New York walk", "says":
 <a class="skip" href="#walk">Skip to the first shop</a>
 {% include remix/exits.html %}
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}<button class="sound" type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop hero" data-stop="name">
   {% include remix/worlds/newyork/theatre.html %}
   <h1>{% assign parts = t.name | split: " " %}{% for part in parts %}<span>{{ part }}</span> {% endfor %}</h1>
@@ -63,7 +64,6 @@ look: {"name": "newyork", "first_ink": "#fff", "title": "New York walk", "says":
   </div>
 </footer>
 <p class="say" role="status"></p><div class="wipe" aria-hidden="true"></div>
-<button class="sound" type="button" data-sound aria-pressed="false">Sound on</button>
 <script type="module" src="/remix/worlds/newyork/start-kit.js"></script>
 </body>
 </html>

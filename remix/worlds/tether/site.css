@@ -413,17 +413,6 @@ font-size: 1.125rem;
 bottom: 4.6rem;
 }
 }
-.front .top .short {
-display: none;
-}
-@media (max-width: 22rem) {
-.front .top .short {
-display: inline;
-}
-.front .top .long {
-display: none;
-}
-}
 @media (prefers-reduced-motion: reduce) {
 .world {
 transition: none;

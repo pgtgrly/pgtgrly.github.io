@@ -2,7 +2,9 @@
 import{now,still,HELLO}from'./page.js';
 
 export function fingers(w,acts,idle){
-addEventListener('click',(e)=>{
+addEventListener(
+'click',
+(e)=>{
 if(e.target.closest?.('a,button'))return;
 const x=e.clientX/now.H,
 y=e.clientY/now.H;
@@ -15,5 +17,7 @@ act?.breathe?.(x,y+dy);
 w.say('breath',{gain:0.6});
 }
 if(still)requestAnimationFrame(()=>w.run(1));
-});
+},
+{signal:w.signal},
+);
 }

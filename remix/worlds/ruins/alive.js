@@ -328,8 +328,9 @@ for(const m of mk)if(all||r()<0.5)m.hop=1;
 }
 
 
-export function studio(w,r,M,say,tall){
-const at2=tall
+export function studio(w,r,M,say,tall,compact){
+const fixtures=(upright)=>
+upright
 ?{
 
 
@@ -350,6 +351,21 @@ crew:[10.4,-4.75,0.42],
 light:[9.6,-2.5,4.4],
 k:1,
 };
+const layout=(up)=>{
+const set=fixtures(up);
+if(compact){
+
+
+const dx=up?0:-2.45;
+for(const key of['seat','wheel','hang','light','crew']){
+set[key][1]+=dx;
+if(key==='crew')set[key][2]+=up?0.33:0.72;
+else if(key!=='hang')set[key][2]+=up?0.25:0.75;
+}
+}
+return set;
+};
+let at2=layout(tall);
 const g=new T.Group();
 w.part({from:3.35,to:4.75,group:g,into:w.scene});
 const en=(c,o={})=>
@@ -434,8 +450,7 @@ hang.position.copy(top);
 hang.rotation.y=yaw;
 hang.scale.setScalar(tall?0.48:at2.k);
 g.add(hang);
-if(tall)
-add(
+const chains=add(
 join([
 at(box(8.6,0.3,3.4,0.05,1),0,-9.22,1.6),
 ...[-4.1,4.1].flatMap((x)=>
@@ -447,6 +462,7 @@ at(new T.TorusGeometry(0.13,0.04,5,10),x,-3.5-i*0.24,0.7,0,i%2?PI/2:0),
 M.iron,
 hang,
 );
+chains.visible=tall;
 add(
 join([
 at(box(9,0.3,1.3),0,-3.35,0),
@@ -460,7 +476,8 @@ at(new T.TorusGeometry(0.15,0.045,5,10),x,-0.1-i*0.25,0,0,i%2?PI/2:0),
 M.iron,
 hang,
 );
-add(at(box(10,0.4,0.5),top.x,top.y+0.15,top.z,0,yaw),M.iron);
+const beam=add(at(box(10,0.4,0.5),0,0.15,0,0,yaw),M.iron);
+beam.position.copy(top);
 const letter=(ch)=>{
 const o=new T.Group();
 add(box(S,S,S*0.8,0.2,4),white,o);
@@ -519,6 +536,29 @@ jump=0,
 idle=0;
 const st={
 bomb:B,
+move(up,small){
+if(up===tall&&small===compact)return;
+compact=small;
+tall=up;
+at2=layout(up);
+seat.copy(q(...at2.seat));
+top.copy(q(...at2.hang));
+wheel.position.copy(q(...at2.wheel));
+wheel.scale.setScalar(at2.k*0.92);
+B.position.copy(seat);
+B.scale.setScalar(1.2*at2.k);
+cradle.position.copy(seat);
+cradle.scale.setScalar(at2.k);
+hang.position.copy(top);
+hang.scale.setScalar(up?0.48:at2.k);
+chains.visible=up;
+beam.position.copy(top);
+F.position.copy(q(...at2.crew));
+F.scale.setScalar(up?0.6:0.82);
+flash.position.copy(q(...at2.light));
+casting.group.scale.setScalar(up?0.77:1);
+casting.group.position.y=up?0.62:0.03;
+},
 light(){
 if(casting.group.visible){
 casting.feed(w.still);
@@ -633,7 +673,7 @@ document.querySelector('[data-fuse]').textContent=other?'Stoke the fire':'Light 
 if(apps.app!==game)select({app:apps.app});
 else casting.group.visible=false;
 let pending=0;
-apps.onFrame((change)=>{
+const unbind=apps.onFrame((change)=>{
 select(change);
 if(!w.still)return;
 if(!w.soft)return w.redraw();
@@ -643,6 +683,14 @@ pending=requestAnimationFrame(()=>{
 if(change.app===apps.app)w.redraw();
 });
 });
+w.signal.addEventListener(
+'abort',
+()=>{
+unbind();
+if(pending)cancelAnimationFrame(pending);
+},
+{once:true},
+);
 w.every((dt,u)=>{
 if(u<3.3||u>4.8){
 flash.intensity=0;

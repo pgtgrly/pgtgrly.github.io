@@ -22,7 +22,9 @@ gl=canvas.getContext('webgl2',{
 alpha:false,
 antialias:false,
 depth:true,
-powerPreference:'high-performance',
+powerPreference:document.documentElement.hasAttribute('data-low-power')
+?'low-power'
+:'high-performance',
 });
 if(!gl)throw new Error('no WebGL2');
 gl.getExtension('EXT_color_buffer_float');

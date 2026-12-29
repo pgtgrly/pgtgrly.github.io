@@ -1,0 +1,13 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign die = game.mark | default: "M50 6L61 35 95 37 69 58 77 92 50 74 23 92 31 58 5 37 39 35Z" %}
+
+<svg class="impression" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
+  <g shape-rendering="crispEdges">
+    <path d="M12 1H52V6H63V25H58V30H50V33H45V37H39V45H47V49H54V59H10V49H17V45H25V37H19V33H14V30H6V25H1V6H12Z" fill="#ebb545"/>
+    <path d="M12 10H5V23H8V26H13ZM52 10H59V23H56V26H51Z" fill="#151849"/>
+    <path d="M12 1H50V4H16V26H20V31H15V28H12ZM11 49H48V52H11Z" fill="#fff5bc"/>
+    <path d="M50 4H52V26H49V30H44V35H36V40H28V37H21V32H41V28H45V24H47V6H50ZM13 56H54V59H13Z" fill="#bd622e"/>
+    <path d="M17 5H46V25H43V28H40V31H22V28H19V24H17ZM22 53H41V57H22Z" fill="#441e4a"/>
+  </g>
+  <path d="{{ die | escape }}" transform="translate(20 6)scale(.23)" fill="#ffe279" fill-rule="evenodd"/>
+</svg>

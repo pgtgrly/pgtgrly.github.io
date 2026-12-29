@@ -12,6 +12,9 @@ look: {"name": "redline", "first_ink": "#fff", "title": "One red line", "says": 
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/redline/scene.js">
 <link rel="modulepreload" href="/remix/worlds/redline/page.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/redline/flight.js">
 <link rel="modulepreload" href="/remix/worlds/redline/eye.js">
 <link rel="modulepreload" href="/remix/worlds/redline/tube.js">
@@ -30,7 +33,6 @@ look: {"name": "redline", "first_ink": "#fff", "title": "One red line", "says": 
 <link rel="modulepreload" href="/remix/worlds/redline/places/end.js">
 <link rel="modulepreload" href="/remix/worlds/redline/mirror.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
-<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/worlds/redline/visor.js">
 <link rel="modulepreload" href="/remix/worlds/redline/shade.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
@@ -46,6 +48,7 @@ look: {"name": "redline", "first_ink": "#fff", "title": "One red line", "says": 
 <link rel="modulepreload" href="/remix/worlds/redline/tune.js">
 <link rel="modulepreload" href="/remix/parts/sound/score.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -53,7 +56,7 @@ look: {"name": "redline", "first_ink": "#fff", "title": "One red line", "says": 
 {% include remix/exits.html %}
 <header class="stop" data-stop="name"><div class="view">
   <h1>{{ t.name }}</h1>
-  <div class="words bio"><p>{{ t.bio }}</p><nav class="destinations" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav></div>
+  <div class="words bio"><p>{{ t.bio }}</p><nav class="destinations" aria-label="Site">{% include remix/site-links.html %}</nav></div>
 </div></header>
 <main id="more">
   <section class="stop" data-stop="job" aria-labelledby="h-j"><div class="view">

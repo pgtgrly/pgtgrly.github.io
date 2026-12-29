@@ -15,13 +15,14 @@ constructor(w,S){
 this.w=w;
 this.stone=new Stone(S);
 this.stone.bang=()=>this.bang();
-this.leaves=new Leaves(w,w.phone?260:420);
+this.leaves=new Leaves(w,w.spare||w.phone?260:420);
 this.letters=new Letters(w);
 w.scene.add(this.stone.group,this.leaves.mesh,this.letters.group);
 if(guest==='fizz'&&before)w.scene.add((this.fizz=new Fizz(w)).group);
 this.turned=0;
 this.went=0;
-apps.onFrame(({app})=>this.change(app));
+const off=apps.onFrame(({app})=>this.change(app));
+w.signal.addEventListener('abort',off,{once:true});
 }
 
 lay(mark,row,plan){

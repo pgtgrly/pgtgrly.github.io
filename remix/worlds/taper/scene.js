@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{whileVisible}from'/remix/parts/visible.js';
+import{paced}from'/remix/parts/surface.js';
 import{Aside}from'./aside.js';
 import{Hands}from'./hands.js';
 import{$,calm,clamp,ease,pinned,root,still}from'./page.js';
@@ -31,7 +33,7 @@ const place=()=>{
 world.here=world.line.at(pin===null?y:world.line.scroll(pin));
 };
 function long(){
-run.style.height=`${(world.line.long+1)*world.h}px`;
+run.style.height=`${world.line.long*world.h+innerHeight}px`;
 }
 
 function frame(now){
@@ -40,20 +42,25 @@ last=now;
 if(!world||!world.ready)return;
 const dt=Math.min(TICK,ms/1000);
 const where=scrollY/world.h;
-const want=calm()||now-moved>=IDLE?world.line.rest(where):where;
+const quiet=calm();
+const want=quiet||now-moved>=IDLE?world.line.rest(where):where;
+const wax=world.foundry;
+const changed=want!==world.shown;
+if(quiet&&!changed&&!wax.dirty&&(wax.worker||wax.settled))return;
 y=calm()||Math.abs(y-want)>1.5?want:ease(y,want,ms/1000,FOLLOW);
 if(Math.abs(y-want)<0.0004)y=want;
 place();
 band.mood(world.here.i+(world.here.t>0.5?1:0));
 band.along=clamp(world.here.u/(world.places.length-1));
-
-if(calm()&&want===world.shown&&world.foundry.settled&&!world.foundry.dirty&&frames>4)return;
-if(want!==world.shown)frames=0;
 world.shown=want;
-world.step(dt);
+world.step(quiet?TICK:dt);
+
+
+
+if(quiet&&!changed&&!wax.settled)return;
 world.draw();
-button.look(now);
-sharpen(ms);
+button.look(quiet?undefined:now);
+if(!quiet)sharpen(ms);
 }
 function sharpen(ms){
 slow=slow*0.96+ms*0.04;
@@ -74,18 +81,45 @@ world.draw();
 let turned;
 function resized(){
 clearTimeout(turned);
-turned=setTimeout(()=>{
-if(innerWidth===world.w&&Math.abs(innerHeight-world.h)<120&&innerWidth/innerHeight<1)
+const arrange=()=>{
+const width=canvas.clientWidth,
+height=canvas.clientHeight;
+if(!width||!height||!root.classList.contains('lit'))return;
+if(
+width===world.w&&
+(height===world.h||(Math.abs(height-world.h)<120&&width/height<0.8&&world.tall))
+){
+
+
+long();
+if(world.port!==height){
+world.port=height;
+world.pins.draw(world.here);
+button.look();
+}
 return;
-if(innerWidth===world.w&&innerHeight===world.h)return;
-const{u}=world.here;
+}
+const{i,u}=world.here;
+const selected=world.places[i].name==='apps'&&readingApp(false);
 world.close();
 world.build();
-world.warm();
 long();
-y=world.line.scroll(u);
-if(pin===null)scrollTo({top:y*innerHeight,behavior:'instant'});
-},180);
+y=selected?world.line.stop(i,world.places[i].share(selected)):world.line.scroll(u);
+place();
+world.shown=null;
+if(pin===null)scrollTo({top:y*world.h,behavior:'instant'});
+
+
+world.eye.step(world.here);
+world.pins.draw(world.here);
+button.look();
+world.warm();
+};
+
+
+if(world.w>world.h!==innerWidth>innerHeight&&Math.abs(innerWidth-world.w)>world.w*0.3)
+arrange();
+else turned=setTimeout(arrange,180);
 }
 
 
@@ -104,13 +138,15 @@ behavior:'instant',
 
 async function begin(){
 await document.fonts.ready;
-root.classList.add('set');
+
+
+root.classList.add('js','set');
 world=window.world=new World(canvas,{
 still:calm()||still,
 onSound:(name,more)=>band.play(name,more),
 });
+root.classList.remove('js');
 const prepared=world.warm();
-long();
 button=new Aside($('.sound'),world);
 y=scrollY/world.h;
 world.explode=()=>world.place('studio')?.explode();
@@ -139,21 +175,49 @@ return world.look.tris;
 };
 await window.photograph(pinned??world.line.at(y).u,4);
 pin=pinned;
-root.classList.add('lit');
+const restore=pinned===null?bookmark('[data-stop]'):null;
+root.classList.add('js','lit');
+long();
+if(pin===null&&scrollY<2)y=0;
+restore?.((_i,section,control)=>{
+const which=control?.closest('[data-stop]')??section;
+const k=world.places.findIndex((p)=>p.el===which);
+if(k<0)return;
+
+y=k===0&&!scrollY?0:world.line.stop(k,control?world.places[k].share(control):0);
+scrollTo({top:y*world.h,behavior:'instant'});
+});
+
+if(world.w!==canvas.clientWidth||world.h!==canvas.clientHeight)resized();
+if(pin===null&&Math.abs(world.line.scroll(world.here.u)-y)>0.002){
+place();
+world.step(0);
+world.draw();
+}
+button.look();
 document.title+=' ready';
 new Hands($('.view'),()=>world);
 addEventListener('resize',resized);
 addEventListener('scroll',()=>(moved=performance.now()),{passive:true});
 document.addEventListener('focusin',follow);
-if(pinned===null)
-whileVisible(frame,{
+if(pinned===null){
+const spin=paced(world.look.r.getContext(),frame);
+const stop=whileVisible((now)=>(calm()?frame(now):spin(now)),{
 resume(time){
 last=time;
 },
+pause(){
+spin.cancel();
+},
 });
+canvas.addEventListener('webglcontextlost',stop,{once:true});
+}
 }
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 root.classList.remove('js','lit');
+clearTimeout(turned);
+world?.close();
+world?.grain?.dispose();
 });
 await begin();

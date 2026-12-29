@@ -33,6 +33,7 @@ look: {"name": "beetles", "first_ink": "#ffedc4", "title": "Beetles", "says": "L
 <link rel="modulepreload" href="/remix/worlds/beetles/glass.js">
 <link rel="modulepreload" href="/remix/worlds/beetles/flight.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#drawer">Skip to the words</a>
@@ -40,9 +41,7 @@ look: {"name": "beetles", "first_ink": "#ffedc4", "title": "Beetles", "says": "L
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="stop cabinet cover" data-stop="jewel">
   <nav class="top" aria-label="Site">
-    <a href="/remix/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
+    {% include remix/site-links.html %}
   </nav>
   <div data-view><h1>{{ t.name }}</h1></div>
   <p class="bio">{{ t.bio }}</p>
@@ -56,7 +55,7 @@ look: {"name": "beetles", "first_ink": "#ffedc4", "title": "Beetles", "says": "L
       <h2 id="h-t">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ul class="entries">
-        {% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }} <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}
+        {% for k in talks %}<li><a href="{{ k.link }}"><span>{{ k.short }}</span> <small>{{ k.event }}, <span>{{ k.place }}</span></small></a></li>{% endfor %}
       </ul>
     </div>
   </section>
@@ -73,7 +72,7 @@ look: {"name": "beetles", "first_ink": "#ffedc4", "title": "Beetles", "says": "L
       {% for game in apps %}{% include remix/app.html %}
       <div class="app">
         <h3>{{ game.name }}</h3>
-        <p>{{ game_line }}</p>
+        <p>{% include remix/worlds/beetles/scarab.html %}{{ game_line }}</p>
         <a href="{{ game.link }}">{{ game.when }}</a>
       </div>
       {% endfor %}{% include remix/apps-end.html %}{% endif %}
@@ -83,11 +82,13 @@ look: {"name": "beetles", "first_ink": "#ffedc4", "title": "Beetles", "says": "L
     <div data-view></div>
     <div class="copy">
       <p class="aside live"><button type="button" data-tap>Tap a beetle to magnify it.</button></p>
-      <h2 id="h-w">Writing</h2>
+      <div class="drawer">
+        <h2 id="h-w">Writing</h2>
+        <a href="/remix/blog/">{{ t.say.posts }}</a>
+      </div>
       <ol class="entries">
-        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><span>{{ q.title }}</span> <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}
       </ol>
-      <a href="/remix/blog/">{{ t.say.posts }}</a>
     </div>
   </section>
 </main>

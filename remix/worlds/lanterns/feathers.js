@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{paper,oval,line,brush,wash,bloom,place,sin}from'/remix/parts/paintbox.js';
+import{oval,line,brush,wash,bloom,place,sin}from'/remix/parts/paintbox.js';
+import{panel}from'./silk.js';
 const gold='#ffda4e',
 dark='#671437',
 deep='#361431',
@@ -12,7 +13,7 @@ const dye=[
 ['#8a1b32','#ea6320','#ffcb32','#fff98c'],
 ];
 function quill(ink,tail){
-return paper(
+return panel(
 402,
 116,
 (c)=>{
@@ -81,6 +82,6 @@ export function plumage(){
 return{
 feathers:[quill(0,false),quill(1,false),quill(3,false)],
 tail:[quill(0,true),quill(1,true),quill(2,true)],
-shoulder:paper(276,182,flank,1.29),
+shoulder:panel(276,182,flank,1.29),
 };
 }

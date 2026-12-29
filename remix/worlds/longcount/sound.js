@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{signal}from'./page.js';
 import{output}from'/remix/parts/sound/page.js';
 export function noises(button){
 let ac,
@@ -56,12 +57,20 @@ s.start(0,Math.random()*2);
 bed[k]=g.gain;
 }
 };
-button?.addEventListener('click',()=>{
+button?.addEventListener(
+'click',
+()=>{
 on=!on;
 button.setAttribute('aria-pressed',on);
 button.textContent=on?'Sound off':'Sound on';
 if(on&&!ac)start();
 on?ac.resume():ac?.suspend();
+},
+{signal},
+);
+signal.addEventListener('abort',()=>{
+on=false;
+ac?.suspend();
 });
 const tone=(f0,f1,len,g,type='sine',d=0)=>{
 const o=ac.createOscillator(),

@@ -83,7 +83,7 @@ this.parts=parts;
 }
 measure(){
 const y=scrollY,
-h=innerHeight;
+h=document.documentElement.clientHeight||innerHeight;
 this.end=document.documentElement.scrollHeight-h;
 this.slides=this.parts.map((el)=>{
 const copy=el.querySelector('.copy');
@@ -125,6 +125,13 @@ if(i<0)return null;
 const[top,long]=this.slides[i];
 const own=el.getBoundingClientRect();
 const box=this.parts[i].querySelector('.copy').getBoundingClientRect();
-return top+clamp(own.top+own.height/2-box.top-innerHeight/2,0,long);
+return(
+top+
+clamp(
+own.top+own.height/2-box.top-(document.documentElement.clientHeight||innerHeight)/2-20,
+0,
+long,
+)
+);
 }
 }

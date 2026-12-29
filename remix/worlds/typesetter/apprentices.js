@@ -1,7 +1,20 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{paper,oval,place,shadow,brush,line,bloom,wash,PI,sin,cos,max}from'/remix/parts/paintbox.js';
-import{rod,screw,nut,block,scratch,black,gold,nickel,red,NIGHT,SILK}from'./iron.js';
+import{oval,place,shadow,brush,line,bloom,wash,PI,sin,cos,max}from'/remix/parts/paintbox.js';
+import{
+impression,
+rod,
+screw,
+nut,
+block,
+scratch,
+black,
+gold,
+nickel,
+red,
+NIGHT,
+SILK,
+}from'./iron.js';
 
 const enamel=['#531a09','#d75113','#ff9b29','#da6012','#83300d','#ffa23d','#551d0d'];
 const teal=['#061c1a','#176560','#3e9684','#195c56','#0d3a30','#31735c','#041916'];
@@ -80,7 +93,7 @@ block(c,-33,1,73,10,4,wash(c,0,0,0,10,...black),NIGHT,2.4);
 });
 }
 function robot(){
-return paper(
+return impression(
 284,
 354,
 (c)=>{
@@ -139,7 +152,7 @@ for(let i=0;i<6;i++)block(c,56+i*4.6,10-i*1.77,2.7,6,1,'#4c2217');
 );
 }
 function hound(){
-return paper(
+return impression(
 280,
 302,
 (c)=>{
@@ -250,7 +263,7 @@ eyes(c,-42,-36,16.5,t+2,blink);
 
 
 export function paperweight(){
-return paper(
+return impression(
 144,
 107,
 (c)=>{

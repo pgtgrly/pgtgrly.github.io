@@ -1,0 +1,111 @@
+---
+layout: null
+sitemap: false
+look: {"name": "firefly", "first_ink": "#ffefb8", "title": "Firefly", "says": "Follow the fireflies into a fold in the hills. A tree frog, two naturalists and a moon moth are still awake.", "theme_color": "#05182b", "og_alt": "Fireflies light the letters of Pranav Garg over moonlit terraces. Two beetles circle among the tall grass.", "pair": 128, "type": ["elsie-900.woff2", "laila-400.woff2", "laila-600.woff2"], "apps": "dots", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}
+{% include remix/person.html %}
+<link rel="modulepreload" href="/remix/worlds/firefly/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/firefly/terraces.js">
+<link rel="modulepreload" href="/remix/worlds/firefly/pulse.js">
+<link rel="modulepreload" href="/remix/worlds/firefly/frog.js">
+<link rel="modulepreload" href="/remix/worlds/firefly/jar.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/firefly/bloom.js">
+<link rel="modulepreload" href="/remix/worlds/firefly/moon.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#work">Skip to the words</a>
+<canvas aria-hidden="true" class="world"></canvas>
+<header data-cover class="stop opening" data-stop="hills">
+  <div class="menu">
+    <nav aria-label="Site">
+      {% include remix/site-links.html %}
+    </nav>
+    {% include remix/exits.html %}
+  </div>
+  <h1 data-view><span>{{ t.name }}</span></h1>
+  <div class="introduction">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to scatter the fireflies.</button></p>
+  </div>
+</header>
+<main id="work">
+  <section class="stop chapter" data-stop="frog" aria-labelledby="talks">
+    <div class="drawing" data-view></div>
+    <div class="caption">
+      <p class="aside live"><button type="button" data-tap>Tap to feed the frog.</button></p>
+      <h2 id="talks">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ol class="catalogue entries">
+        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      </ol>
+    </div>
+  </section>
+  <section class="stop chapter club" data-stop="studio" aria-labelledby="studio">
+    <div class="drawing" data-view></div>
+    <div class="caption">
+      <p class="aside live"><button type="button" data-tap>Tap to open the jar.</button></p>
+      <h2 id="studio">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+      <p>{{ cast_line }}</p>
+      <div class="actions">
+        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+      </div>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+        <div class="app">
+          <h3>{% if game.mark and game.mark != empty %}<svg class="imprint" aria-hidden="true" viewBox="0 0 100 100"><path fill-rule="evenodd" d="{{ game.mark | escape }}"/></svg>{% endif %}{{ game.name }}</h3>
+          <p>{{ game_line }}</p>
+          <a href="{{ game.link }}">{{ game.when }}</a>
+        </div>
+      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop chapter writing" data-stop="bloom" aria-labelledby="writing">
+    <div class="drawing" data-view></div>
+    <div class="caption">
+      <p class="aside live"><button type="button" data-tap>Tap to wake the flower.</button></p>
+      <div class="index-heading"><h2 id="writing">Writing</h2><a href="/remix/blog/">{{ t.say.posts }}</a></div>
+      <ol class="catalogue entries">
+        {% for q in remix_posts limit:5 %}
+        <li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%b %Y" }}</span></a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="stop chapter last" data-stop="moon">
+  <div class="drawing" data-view></div>
+  <div class="caption">
+    <p class="aside live"><button type="button" data-tap>Tap to unfold the wings.</button></p>
+    <h2>Find me</h2>
+    <ul class="actions contact-rows">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="actions more return-rows">
+      {% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
+      <a href="#top">Back to the hills</a>
+    </p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/firefly/scene.js"></script>
+</body>
+</html>

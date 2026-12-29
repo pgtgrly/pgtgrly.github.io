@@ -62,7 +62,7 @@ B.disc(-r*0.36,-r*0.4,r*0.14,P.chalk,{n:10});
 B.ink(arc(0,0,r,0,TAU,28),0.016,P.lac);
 }
 
-export function talks({B,F,narrow,w,h,top,el,page,live,says}){
+export function talks({B,F,narrow,w,h,top,job,talks,live,says}){
 const W=w+2;
 const r=rng(12);
 B.next(0,0,{late:0});
@@ -129,7 +129,6 @@ ledges:Array.from({length:Math.floor(h/5)},(_,i)=>[3.4+i*5,i%2?1:-1]),
 });
 
 
-const job=page(el.querySelector('.job'));
 const y0=job.y+job.h-top;
 const flock=new Flock(
 narrow
@@ -157,8 +156,7 @@ flock.one.at=narrow?0.44:0.3;
 live({x:0,y:0,late:0.7,depth:0.5,floor:0.2,tall:99,draw:(b,t)=>flock.draw(b,t)});
 const asked={tap:0};
 const pearls=[];
-const rows=[...el.querySelectorAll('[data-talk]')];
-const first=page(rows[0]??el).y-top;
+const first=(talks[0]?.y??top)-top;
 const next=(depth)=>(c,i)=>
 B.next(c.x,c.y,{depth:depth+(i%3)*0.08,late:0.35+(i%4)*0.1,sway:0.03});
 bank(
@@ -170,9 +168,8 @@ B,
 ],
 {next:next(0.1)},
 );
-rows.forEach((li,i)=>{
-const p=page(li);
-const words=page(li.firstElementChild);
+talks.forEach((p,i)=>{
+const{li,words}=p;
 const side=narrow?0:i%2?1:-1;
 const size=narrow?0.98:Math.min(1.16,0.76+(w-7.9)*0.1+0.36);
 const pose=i%POSES.length;
@@ -216,8 +213,10 @@ const on=()=>{
 if(!me.want)says('pearl',{i});
 me.want=1;
 };
+if(li){
 li.onfocusin=on;
 li.onfocusout=()=>(me.want=0);
+}
 pearls.push(me);
 });
 

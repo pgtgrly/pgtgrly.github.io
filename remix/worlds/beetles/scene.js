@@ -50,6 +50,7 @@ place(s.c,b.x,y,0,scale(i,b),()=>get(i).draw(s,b.w,b.h));
 }
 }
 journey({
+topInset:56,
 size:backing.fit,
 draw,
 pixels:2240000,

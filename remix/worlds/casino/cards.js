@@ -67,8 +67,9 @@ I.push(a,b,a+1,b,b+1,a+1);
 return geo(P,N,I);
 }
 export function board(w){
-const k=w.phone?0.75:1;
+const k=w.lean?0.5:w.phone?0.75:1;
 U.uCards.value=drawn(2048*k,2160*k,faces);
+if(w.lean)U.uCards.value.anisotropy=2;
 const M=mat('card',{
 vhead:BEND+'varying vec4 vB;varying vec3 vN3;',
 vert:'vB=bend;vN3=normal;{vec3 nn=normal;curl(transformed,nn);}\n//n{vec3 pp=position;curl(pp,objectNormal);}',

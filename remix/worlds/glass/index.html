@@ -9,73 +9,19 @@ look: {"name": "glass", "first_ink": "#fff", "title": "Stained glass", "says": "
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<link rel="modulepreload" href="/remix/worlds/glass/glass.js">
-<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/worlds/glass/start.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
-<link rel="modulepreload" href="/remix/parts/kit/three.min.js">
-<link rel="modulepreload" href="/remix/parts/kit/look.js">
-<link rel="modulepreload" href="/remix/parts/kit/shape.js">
-<link rel="modulepreload" href="/remix/parts/kit/warm.js">
-<link rel="modulepreload" href="/remix/parts/linking.js">
-<link rel="modulepreload" href="/remix/parts/kit/nature.js">
-<link rel="modulepreload" href="/remix/parts/kit/geo.js">
+<link rel="modulepreload" href="/remix/worlds/glass/page.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
-<link rel="modulepreload" href="/remix/parts/faces.js">
-<link rel="modulepreload" href="/remix/parts/sound/sound.js">
-<link rel="modulepreload" href="/remix/parts/sound/page.js">
-<link rel="modulepreload" href="/remix/parts/sound/voices.js">
-<link rel="modulepreload" href="/remix/parts/sound/theory.js">
-<link rel="modulepreload" href="/remix/worlds/glass/tune.js">
-<link rel="modulepreload" href="/remix/parts/sound/score.js">
-<link rel="modulepreload" href="/remix/worlds/glass/page.js">
-<link rel="modulepreload" href="/remix/worlds/glass/world.js">
-<link rel="modulepreload" href="/remix/worlds/glass/drawing/cartoon.js">
-<link rel="modulepreload" href="/remix/worlds/glass/drawing/letters.js">
-<link rel="modulepreload" href="/remix/worlds/glass/drawing/shelf.js">
-<link rel="modulepreload" href="/remix/worlds/glass/drawing/panes.js">
-<link rel="modulepreload" href="/remix/worlds/glass/drawing/pictures.js">
-<link rel="modulepreload" href="/remix/worlds/glass/drawing/plan.js">
-<link rel="modulepreload" href="/remix/worlds/glass/drawing/emblems.js">
-<link rel="modulepreload" href="/remix/worlds/glass/drawing/scene.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/parts/speller.js">
-<link rel="modulepreload" href="/remix/worlds/glass/hall/light.js">
-<link rel="modulepreload" href="/remix/worlds/glass/hall/hall.js">
-<link rel="modulepreload" href="/remix/worlds/glass/hall/matter.js">
-<link rel="modulepreload" href="/remix/worlds/glass/hall/stone.js">
-<link rel="modulepreload" href="/remix/worlds/glass/hall/oak.js">
-<link rel="modulepreload" href="/remix/worlds/glass/hall/dust.js">
-<link rel="modulepreload" href="/remix/worlds/glass/window/window.js">
-<link rel="modulepreload" href="/remix/worlds/glass/window/sheet.js">
-<link rel="modulepreload" href="/remix/worlds/glass/window/shaders.js">
-<link rel="modulepreload" href="/remix/worlds/glass/window/loose.js">
-<link rel="modulepreload" href="/remix/worlds/glass/crew/crew.js">
-<link rel="modulepreload" href="/remix/worlds/glass/crew/figure.js">
-<link rel="modulepreload" href="/remix/worlds/glass/crew/actor.js">
-<link rel="modulepreload" href="/remix/worlds/glass/crew/mesh.js">
-<link rel="modulepreload" href="/remix/worlds/glass/crew/sheet.js">
-<link rel="modulepreload" href="/remix/worlds/glass/crew/botch.js">
-<link rel="modulepreload" href="/remix/worlds/glass/crew/fetch.js">
-<link rel="modulepreload" href="/remix/worlds/glass/studio.js">
-<link rel="modulepreload" href="/remix/worlds/glass/window/chips.js">
-<link rel="modulepreload" href="/remix/worlds/glass/sky/hours.js">
-<link rel="modulepreload" href="/remix/worlds/glass/sky/daylight.js">
-<link rel="modulepreload" href="/remix/worlds/glass/sky/weather.js">
-<link rel="modulepreload" href="/remix/worlds/glass/sky/birds.js">
-<link rel="modulepreload" href="/remix/worlds/glass/view/camera.js">
-<link rel="modulepreload" href="/remix/worlds/glass/view/slabs.js">
-<link rel="modulepreload" href="/remix/worlds/glass/hands.js">
-<link rel="modulepreload" href="/remix/worlds/glass/keys.js">
-<link rel="modulepreload" href="/remix/worlds/glass/bench.js">
-<link rel="modulepreload" href="/remix/worlds/glass/stops.js">
-<link rel="modulepreload" href="/remix/parts/exits.js">
 </head>
 <body class="hall" id="top">
 <a class="skip" href="#slabs">Skip to the words</a>
 {% include remix/exits.html %}
-<nav class="sign" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a></nav>
+<nav class="sign" aria-label="Site">{% include remix/site-links.html %}</nav>
 <canvas class="light" aria-hidden="true"></canvas>
 <header class="crown"><h1>{% assign names = t.name | split: ' ' %}{% for part in names %}<span>{{ part }}</span>{% unless forloop.last %} {% endunless %}{% endfor %}</h1></header>
 <main id="slabs" tabindex="-1">
@@ -84,8 +30,8 @@ look: {"name": "glass", "first_ink": "#fff", "title": "Stained glass", "says": "
     <div class="text"><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p>
       <ul>{% for k in talks %}<li><a href="{{ k.link }}"><strong>{{ k.short }}</strong> <span>{{ k.event }}</span></a></li>{% endfor %}</ul></div></section>
   <section class="slab wide" data-k="studio"><h2 data-beside><button type="button"><span class="whole">{{ t.studio.name }}</span><span class="brief">Studio</span></button></h2>
-    <div class="text"><p class="flat" aria-hidden="true"><img src="/remix/parts/studio-mark.svg" alt="" width="120" height="120" loading="lazy" data-speller>{% if spell_later %}{% assign letters = spell_later | split: "" %}<span data-speller>{% for c in letters %}<b{% if forloop.index > spell_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</span>{% endif %}</p><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a><button type="button" class="fuse" data-fuse data-speller hidden>Light the fuse</button></p>
-      {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    <div class="text"><p class="foil" data-speller aria-hidden="true"><img src="/remix/parts/studio-mark.svg" alt="" width="120" height="120" loading="lazy" data-speller>{% if spell_later %}{% assign letters = spell_later | split: "" %}<span data-speller>{% for c in letters %}<b{% if forloop.index > spell_now.size %} class="late"{% endif %}>{{ c }}</b>{% endfor %}</span>{% endif %}</p><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a><button type="button" class="fuse" data-fuse data-speller hidden>Light the fuse</button></p>
+      {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/glass/rosette.html %}<h3>{{ game.name }}</h3>
       <p>{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}</div></section>
   <section class="slab" data-k="posts"><h2 data-beside><button type="button">Writing</button></h2>
@@ -109,6 +55,6 @@ look: {"name": "glass", "first_ink": "#fff", "title": "Stained glass", "says": "
 </div>
 <button type="button" class="back" data-back>Step back</button>
 <p class="vh" role="status" data-say></p>
-<script type="module" src="/remix/worlds/glass/glass.js"></script>
+<script type="module" src="/remix/worlds/glass/start.js"></script>
 </body>
 </html>

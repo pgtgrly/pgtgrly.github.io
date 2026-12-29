@@ -1053,3 +1053,37 @@ grid-template-rows: minmax(58svh, 1fr) auto;
 min-height: min(68vw, 58svh);
 }
 }
+
+.front li bdi {
+display: inline-block;
+max-width: 100%;
+vertical-align: top;
+}
+@media (max-width: max(554px, 34.625rem)) {
+
+.lantern .ports {
+max-width: 16.625rem;
+margin-inline: auto;
+justify-content: center;
+column-gap: 1rem;
+}
+.lantern p.ports {
+max-width: 15.125rem;
+}
+.post .manifest {
+padding: 1.02rem 1.1rem 1.19rem;
+}
+.post .manifest p.aside {
+margin-top: 0;
+}
+.post .letters {
+margin-top: 0.18rem;
+}
+.post .letters a {
+padding-block: 0.3rem;
+line-height: 1.21;
+}
+.post .letters span {
+margin-top: 0.13rem;
+}
+}

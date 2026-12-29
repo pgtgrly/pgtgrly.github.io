@@ -79,7 +79,8 @@ w.gauss=Math.max(0,w.gauss-dt*0.85);
 w.flash=Math.max(0,w.flash-dt*2.2);
 w.lamp+=(+this.lampOn-w.lamp)*Math.min(1,dt*9);
 w.power=w.calm?+w.on:clamp(w.power+(w.on?dt*1.5:-dt*2.6));
-if(w.calm||w.jumping)this.lean=to;
+const elapsed=(performance.now()-w.dial.turned)*0.001;
+if(w.calm||w.jumping||w.keys||(!w.pinned&&elapsed>0.97))this.lean=to;
 else this.lean+=clamp(to-this.lean,-dt/WALK,dt/WALK);
 if(w.calm)w.switched=9;
 else if(!w.band)this.#reception(dt);
@@ -88,6 +89,7 @@ this.view();
 }
 
 view(){
+if(this.w.places.length<2)this.lean=0;
 const{w}=this,
 [far,near=far]=w.places,
 both=clamp(((this.lean-1)*WALK)/BLEND);

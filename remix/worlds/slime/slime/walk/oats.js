@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{mix,rng}from'/remix/parts/kit/shape.js';
-import{small,$}from'../page.js';
+import{small,still,$}from'../page.js';
 import{feed,starve}from'../mould/food.js';
 import{trip,toNet}from'./trip.js';
 import{way,wide,mile,whose,talks,posts,spots}from'./road.js';
@@ -89,9 +89,9 @@ r,
 tilt:0.35+0.5*Math.random(),
 spin:Math.random()*6.28,
 kin,
-falling:true,
+falling:!still,
 v:0,
-lift:190,
+lift:still?0:190,
 });
 o.f=feed(trip.net,{x:toNet(x),y:d,far:460,kin,loud:true});
 if(!o.f)return;

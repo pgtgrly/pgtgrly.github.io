@@ -64,6 +64,10 @@ linear-gradient(#ec6a50 0 5px, transparent 5px), linear-gradient(0deg, #1f7f82 0
 var(--paper);
 box-shadow: 0 6px 18px rgb(60 25 20 / 0.35);
 }
+.board nav a {
+min-height: 44px;
+align-content: center;
+}
 .board nav {
 display: flex;
 flex-wrap: wrap;
@@ -230,9 +234,6 @@ font-size: 17px;
 .board nav {
 gap: 0.1rem 0.9rem;
 }
-.board .wide {
-display: none;
-}
 .ticket .aside {
 --aside-size: 26px;
 }
@@ -354,13 +355,10 @@ position: absolute;
 inset: 0 0 auto;
 z-index: 3;
 }
-@media (max-width: 365px) {
+@media (max-width: 520px) {
 .board {
 min-height: 94px;
---exits-top: 37px;
-}
-.board .wide {
-display: flex;
+--exits-top: 44px;
 }
 .board nav {
 width: 100%;
@@ -373,4 +371,57 @@ left: 0.8rem;
 }
 html.js:has(.home) {
 scroll-padding-top: 0;
+}
+
+.js .margin {
+pointer-events: none;
+}
+.js #writing .sheet {
+max-height: calc(var(--card-h) - var(--mm) * 12);
+overflow-y: auto;
+scrollbar-width: thin;
+scroll-padding-block: 0.55rem;
+}
+@media (max-width: 43.75rem) and (max-aspect-ratio: 92/100) {
+.js #writing .sheet {
+max-height: calc(var(--card-h) - var(--mm) * 34);
+}
+}
+@media (max-height: 39rem) {
+.js .margin .aside {
+display: none;
+}
+.js .bio {
+font-size: clamp(1rem, calc(var(--mm) * 4.7), 1.2rem);
+}
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 34rem) and (max-width: 45rem) {
+.js .place .sheet {
+max-width: 20rem;
+border-radius: 0 1.35rem 0 0;
+}
+}
+@media (min-aspect-ratio: 92/100) and (max-height: 36rem) {
+
+.js #writing .sheet {
+max-height: calc(100svh - 4.75rem);
+width: min(58vw, 28rem);
+top: 3.55rem;
+left: 4vw;
+padding: 1.1rem 1.35rem;
+background: var(--paper);
+box-shadow: 0 0.2rem 0.9rem #45200c40;
+font-size: 1rem;
+}
+}
+.app .postage {
+display: none;
+}
+html:not(.js) .app .postage {
+display: block;
+float: right;
+width: min(26%, 6rem);
+height: auto;
+margin: 0.12rem 0 0.34rem 0.7rem;
+pointer-events: none;
 }

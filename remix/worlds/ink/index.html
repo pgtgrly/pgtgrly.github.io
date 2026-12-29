@@ -9,11 +9,11 @@ look: {"name": "ink", "first_ink": "#000", "title": "Ink in water", "says": "Ink
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/ink/start.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -22,28 +22,28 @@ look: {"name": "ink", "first_ink": "#000", "title": "Ink in water", "says": "Ink
 <a class="skip" href="#words">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="water" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <main id="words" tabindex="-1">
   <section class="s-name" aria-label="{{ t.name }}"><h1><span class="n1">{{ t.name | split: ' ' | first }}</span> <span class="n2">{{ t.name | split: ' ' | last }}</span></h1>
     <p class="how aside">Scroll to wash the page. Tap to drip ink.</p>
   </section>
   <section class="s-bio" aria-label="About"><p class="big" data-brush=".9">{{ t.bio }}</p></section>
-  <section class="s-studio" aria-labelledby="h-studio">
+  <section class="s-studio" aria-labelledby="h-studio"><div class="passage">
     <div class="night"><svg class="flat mark" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="31.5" fill="#f4f0e6"/><circle r="26" fill="#ff5a1f"/><g fill="#111215"><circle cx="-3.5" cy="4" r="16.6"/><path d="M1-14l11.500 7.600 4-6L5-20z"/></g><path d="M8.900-6L5.700-2.700 2.200-2.600-.6 1.500-2.300 1.900" fill="none" stroke="#f4f0e6" stroke-width="1.500" stroke-linejoin="round"/><g stroke-linecap="round" fill="none"><path stroke="#111215" stroke-width="7.200" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/><path stroke="#f4f0e6" stroke-width="3.600" d="M15-23.700v14.400M8.800-20.100l12.400 7.200M21.200-20.100L8.800-12.900"/></g><circle cx="15" cy="-16.500" r="1.700" fill="#ff5a1f"/></svg><h2 id="h-studio" data-brush="1">{{ t.studio.name | replace: " ", " <wbr>" }}</h2><p class="lede" data-brush=".95">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="row"><a href="{{ t.studio.url }}">{{ site.data.site.say.studio }}</a> <button type="button" data-do="bomb">Light it up</button></p></div>
     {% if game %}<div class="snow">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3 data-brush="1">{% if game.mark and game.mark != empty %}<svg class="impression" aria-hidden="true" viewBox="-6 -6 112 112" fill-rule="evenodd" stroke-linejoin="round"><path d="{{ game.mark | escape }}" transform="translate(2 -1)" fill="#3569a7" stroke="#48679a" stroke-width="6" opacity=".36"/><path d="{{ game.mark | escape }}" fill="#142c62" opacity=".95"/><path d="M17 18l-5 7 -2 -3zM89 29l4 3 -5 2zM22 89l-10 3 5 -5z" fill="#0e214d"/><circle r="6" cx="17" cy="12" fill="#c84725"/></svg>{% endif %}{{ game.name }}</h3>
       <p class="lede" data-brush=".95">{{ game_line }}</p>
       <p>{{ game.text }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
       {% if speller %}<p data-speller class="row"><button type="button" data-do="now">Take {{ spell_now }}</button> <button type="button" data-do="later">Wait for {{ spell_later }}</button></p>{% endif %}</div>{% endif %}
     <p class="vh" role="status"></p>
-  </section>
-  <section class="s-job" aria-labelledby="h-job">
+  </div></section>
+  <section class="s-job" aria-labelledby="h-job"><div class="passage">
     <h2 id="h-job" data-brush="1">The day job</h2><p>{{ site.data.site.job }} {{ site.data.site.talking }}</p>
     <ul>{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span class="small">{{ k.event }}</span></li>{% endfor %}</ul>
-  </section>
-  <section class="s-posts" aria-labelledby="h-posts">
+  </div></section>
+  <section class="s-posts" aria-labelledby="h-posts"><div class="passage">
     <h2 id="h-posts" data-brush="1">Writing</h2>
     <ul>{% for p in remix_posts limit: 5 %}<li><a href="{{ p.url }}">{{ p.title }}</a> <span class="small">{{ p.date | date: "%B %Y" }}</span></li>{% endfor %}<li><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></li></ul>
-  </section>
+  </div></section>
   <section class="s-end" aria-labelledby="h-end">
     <h2 id="h-end" data-brush="1">Find me here</h2>
     <ul class="links">{% for l in ends %}<li><a href="{{ l.url }}" data-brush="1">{{ l.name }}</a></li>{% endfor %}</ul>

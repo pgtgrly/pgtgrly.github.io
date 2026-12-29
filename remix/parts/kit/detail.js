@@ -36,7 +36,8 @@ return long.sort((a,b)=>a-b)[long.length>>1];
 
 class Shape{
 
-constructor(best,dark=best){
+constructor(best,dark=best,finish){
+this.finish=finish;
 best.computeBoundingSphere();
 dark.boundingSphere=best.boundingSphere;
 this.from=[best,dark].map((g)=>({g,grain:grain(g),made:new Map()}));
@@ -55,7 +56,10 @@ if(!made.has(step)){
 if(!may())return this.next(made,step)??g;
 const less=gather(g,this.r*2**(step/2),!shadow);
 less.boundingSphere=g.boundingSphere;
-made.set(step,less.index.count<g.index.count*0.85?less:g);
+if(less.index.count<g.index.count*0.85){
+this.finish?.(less,shadow,g);
+made.set(step,less);
+}else made.set(step,g);
 }
 return made.get(step);
 }
@@ -83,7 +87,10 @@ const shown=(o)=>!o||(o.visible&&shown(o.parent));
 
 export class Detail{
 
-constructor(most=Infinity){
+
+
+constructor(most=Infinity,finish){
+this.finish=finish;
 this.most=most;
 this.list=[];
 this.shapes=new Map();
@@ -91,7 +98,7 @@ this.shapes=new Map();
 
 add(mesh,{least,dark}={}){
 const g=mesh.geometry;
-if(!this.shapes.has(g))this.shapes.set(g,new Shape(g,dark));
+if(!this.shapes.has(g))this.shapes.set(g,new Shape(g,dark,this.finish));
 this.list.push({mesh,least,shape:this.shapes.get(g)});
 return mesh;
 }

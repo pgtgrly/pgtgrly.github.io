@@ -44,18 +44,24 @@ return(bz<BLACK?black(bx):null)??midi(Math.floor(wx));
 }
 #keys(){
 const{w}=this;
-$('.keys').addEventListener('click',(e)=>{
+$('.keys').addEventListener(
+'click',
+(e)=>{
 const n=e.detail?this.note(e.clientX,e.clientY):60;
 if(n===null)return;
 w.tape.down(n,0.65);
 w.tape.up(n);
 if(w.calm)w.redraw();
-});
+},
+{signal:w.signal},
+);
 }
 #pointer(){
 const{w}=this,
 {way,room}=w;
-canvas.addEventListener('click',(e)=>{
+canvas.addEventListener(
+'click',
+(e)=>{
 if(way.view.z>1.02)return;
 if(room.pedal(e.clientY)){
 room.tread();
@@ -66,7 +72,9 @@ const i=room.flame(e.clientX,e.clientY);
 if(i<0)return;
 room.touch(i);
 if(w.calm)w.redraw();
-});
+},
+{signal:w.signal},
+);
 }
 #pair(){
 const{w}=this,
@@ -77,17 +85,21 @@ for(const[name,answer]of[
 ]){
 const b=$(`[data-who="${name}"]`);
 if(!b)continue;
-b.addEventListener('click',()=>{
+b.addEventListener(
+'click',
+()=>{
 answer();
 if(w.calm)w.redraw();
-});
+},
+{signal:w.signal},
+);
 }
 }
 #buttons(){
 const{w}=this,
 does={fuse:()=>w.bang.light(),call:()=>w.duo.call()};
-for(const b of $$('[data-do]'))b.addEventListener('click',does[b.dataset.do]);
-addEventListener('scroll',()=>w.tape.leave(),{passive:true});
+for(const b of $$('[data-do]'))b.addEventListener('click',does[b.dataset.do],{signal:w.signal});
+addEventListener('scroll',()=>w.tape.leave(),{passive:true,signal:w.signal});
 }
 
 #reading(){
@@ -96,13 +108,16 @@ go=(top)=>{
 scrollTo({top,behavior:'instant'});
 w.jump();
 };
-addEventListener('focusin',(e)=>{
+addEventListener(
+'focusin',
+(e)=>{
 const el=e.target,
 {way}=w,
 shot=el.closest('.shot');
 
 
 if(!el.matches(':focus-visible'))return;
+w.tape.leave();
 roll.scrollTop=0;
 if(shot){
 if(!shot.classList.contains('here'))go(way.stops[shot.dataset.shot==='in'?3:4]);
@@ -113,21 +128,31 @@ top=roll.offsetTop,
 high=roll.clientHeight;
 if(b.top<top+10||b.bottom>top+high-20)go(scrollY+b.top-top-high*0.35);
 }else if(el.closest('.slip'))go(1e6);
-});
-roll.addEventListener('scroll',()=>{
+},
+{signal:w.signal},
+);
+roll.addEventListener(
+'scroll',
+()=>{
 const s=roll.scrollTop;
 if(!s)return;
 roll.scrollTop=0;
 go(scrollY+s);
-});
+},
+{signal:w.signal},
+);
 for(const a of $$('a[href^="#"]'))
-a.addEventListener('click',(e)=>{
+a.addEventListener(
+'click',
+(e)=>{
 const to=document.getElementById(a.hash.slice(1));
 if(!to)return;
 e.preventDefault();
 if(a.hash==='#top')return scrollTo({top:0,behavior:still?'instant':'smooth'});
 go(w.way.stops[1]);
 to.focus({preventScroll:true});
-});
+},
+{signal:w.signal},
+);
 }
 }

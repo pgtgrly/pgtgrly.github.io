@@ -54,9 +54,26 @@ const long=tops[i+1]-tops[i];
 const hold=over[i]+(i?0.42:0.06)*(long-over[i]);
 return reduced?i+(y>mix(hold,long,0.5)?1:0):i+smooth(hold,long,y);
 };
-export const stand=(k)=>{
+
+
+export const stand=(k,target)=>{
 measure();
-scrollTo({top:tops[Math.round(k)]||0,behavior:'instant'});
+const i=Math.round(k);
+let y=tops[i]||0;
+const leaf=target?.closest('.leaves');
+if(leaf&&over[i]&&rooms[i-1]?.flap){
+const center=(node)=>{
+let offset=node.offsetHeight*0.5;
+for(let n=node;n&&n!==leaf;n=n.offsetParent)offset+=n.offsetTop;
+return offset;
+};
+let at=center(target);
+const link=target.closest('.apps-nav')?.closest('.apps')?.querySelector('.app[data-on] a');
+if(link&&at-center(link)<it.H-90)at=(at+center(link))*0.5;
+const start=(rooms[i-1].h+ABOVE*0.5)*scale(i);
+y+=clamp(start+at-it.H/2,0,over[i]);
+}
+scrollTo({top:y,behavior:'instant'});
 };
 
 export const go=(k,by=0)=>

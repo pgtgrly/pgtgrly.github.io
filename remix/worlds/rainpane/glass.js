@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{spare}from'./page.js';
 import{Card}from'./gl.js';
 import{QUAD,CITY,LIGHT,SIGN,BLADE,MOVER,BLUR,COPY}from'./street.js';
 import{DROP,RUB,SETTLE,HOLD}from'./mist.js';
@@ -39,17 +40,22 @@ size(W,H,dpr){
 this.A=W/H;
 const w=Math.round(W*dpr),
 h=Math.round(H*dpr),
-state=Math.min(1,1500/Math.max(w,h)),
+state=Math.min(1,(spare?960:1500)/Math.max(w,h)),
 was=this.targets.bead;
-this.canvas.width=Math.max(2,Math.round(w*this.scale));
-this.canvas.height=Math.max(2,Math.round(h*this.scale));
+const nextW=Math.max(2,Math.round(w*this.scale)),
+nextH=Math.max(2,Math.round(h*this.scale));
+if(this.canvas.width!==nextW)this.canvas.width=nextW;
+if(this.canvas.height!==nextH)this.canvas.height=nextH;
 const{width,height}=this.canvas,
 fit=(n)=>Math.min(1,n/Math.max(width,height)),
 k=fit(1300),
 c=fit(1900);
 const T=(this.t=this.targets);
-this.target('sharp',1024,720,'RGBA',true);
-this.target('city',1024,720);
+
+
+const far=spare?640:1024;
+this.target('sharp',far,(far*45)/64,'RGBA',true);
+this.target('city',far,(far*45)/64);
 this.target('base',width*k*0.4,height*k*0.4);
 this.target('soft',width*k,height*k,'RGBA',true);
 this.target('still',width*c,height*c);

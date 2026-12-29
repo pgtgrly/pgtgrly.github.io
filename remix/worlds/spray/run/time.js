@@ -3,7 +3,7 @@
 import{now}from'./now.js';
 import{clamp}from'../spray/gl.js';
 import{dwell}from'/remix/parts/dwell.js';
-import{H,root,q,still,pinned,stops,signs,N}from'./room.js';
+import{H,root,q,still,pinned,pageAt,signs,N}from'./room.js';
 import{known,hand}from'./sheets.js';
 import{bomb,bits,papers,snail}from'./alive.js';
 import{get}from'./layers.js';
@@ -12,8 +12,8 @@ import{paint}from'./strokes.js';
 import{fuse}from'./bang.js';
 import{step as crewStep}from'./crew.js';
 
-export const tall=()=>stops[1].offsetTop-stops[0].offsetTop||H,
-goal=()=>(pinned?clamp(+q.get('u')||0,0,N-1):dwell(clamp(scrollY/tall(),0,N-1),0.33)),
+export const goal=()=>
+pinned?clamp(+q.get('u')||0,0,N-1):dwell(clamp(pageAt(scrollY),0,N-1),0.33),
 SHOW=[0.38,0.4,0.4,0.4,0.4,0.4];
 export let intro=still||pinned?1.1:0.78,
 shown=-2;

@@ -4,7 +4,7 @@
 import{draw as mark}from'/remix/parts/marks.js';
 import{list,spelling}from'/remix/parts/words.js';
 import{place,sin,cos,min,wash,bloom,oval,clip,paper,ease,mix}from'/remix/parts/paintbox.js';
-import{bead,glint,pulse}from'./tide.js';
+import{bead,glint,pulse,low}from'./tide.js';
 
 const hues={
 pop:['#ffc859','#fffbb6','#e38f87'],
@@ -59,7 +59,7 @@ c.fillStyle=bloom(c,-24,-10,226,light+'6c',body+'31',body+'00');
 c.fillRect(-260,-244,512,488);
 
 
-edge??=paper(384,384,(ctx)=>ctx.translate(192,192),1.25);
+edge??=paper(384,384,(ctx)=>ctx.translate(192,192),low?1:1.25);
 if(pressed!==app){
 const ctx=edge.getContext('2d');
 ctx.clearRect(-192,-192,384,384);

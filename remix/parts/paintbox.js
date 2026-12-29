@@ -21,6 +21,42 @@ c.lineJoin=c.lineCap='round';
 paint(c);
 return tile;
 }
+
+
+export function releasePaper(tile){
+if(tile)tile.width=tile.height=0;
+}
+
+export function backedBy(draw,...tiles){
+draw.release=()=>tiles.forEach(releasePaper);
+return draw;
+}
+
+
+
+export function paperPair(paint){
+let current,previous;
+function use(i){
+if(current?.index===i)return current.tile;
+let next=previous;
+if(next?.index!==i){
+
+previous=null;
+releasePaper(next?.tile);
+next={index:i,tile:paint(i)};
+}
+previous=current;
+current=next;
+return current.tile;
+}
+use.release=()=>{
+releasePaper(current?.tile);
+releasePaper(previous?.tile);
+current=previous=null;
+};
+return use;
+}
+
 export function place(c,x,y,a,k,draw){
 c.save();
 c.translate(x,y);
@@ -64,6 +100,13 @@ if(paths.size>=OUTLINES)paths.delete(paths.keys().next().value);
 paths.set(shape,path);
 }
 return path;
+}
+
+
+export function stroke(c,ink,w=1){
+c.strokeStyle=ink;
+c.lineWidth=w;
+c.stroke();
 }
 export function line(c,shape,ink,w=1){
 c.strokeStyle=ink;

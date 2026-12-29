@@ -9,49 +9,14 @@ look: {"name": "singularity", "first_ink": "#fff", "title": "Black hole", "says"
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
-<link rel="modulepreload" href="/remix/worlds/singularity/fall.js">
+<link rel="modulepreload" href="/remix/worlds/singularity/start.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/parts/kit/shape.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/page.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/scene.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/crew/crew.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/space/gl.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/glsl/head.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/glsl/figures.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/glsl/scene.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/glsl/things.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/space/letters.js">
-<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
-<link rel="modulepreload" href="/remix/parts/speller.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/space/light.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/space/measure.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/glsl/gas.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/glsl/ice.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/glsl/ray.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/glsl/sky.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/show/show.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/crew/botch.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/space/vec.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/crew/pose.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/show/tiles.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/space/sight.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/crew/fetch.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/show/bomb.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/show/gasmark.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/space/film.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/glsl/lens.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/space/stand.js">
-<link rel="modulepreload" href="/remix/parts/sound/sound.js">
-<link rel="modulepreload" href="/remix/parts/sound/page.js">
-<link rel="modulepreload" href="/remix/parts/sound/voices.js">
-<link rel="modulepreload" href="/remix/parts/sound/theory.js">
-<link rel="modulepreload" href="/remix/worlds/singularity/tune.js">
-<link rel="modulepreload" href="/remix/parts/sound/score.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
@@ -59,6 +24,7 @@ look: {"name": "singularity", "first_ink": "#fff", "title": "Black hole", "says"
 <canvas class="space" data-space="fall" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="act">
+  {% include remix/worlds/singularity/eclipse.html %}
   <h1>{{ t.name }}</h1>
   <div class="copy"><p class="lede">{{ t.bio }}</p></div>
 </header>
@@ -92,6 +58,6 @@ look: {"name": "singularity", "first_ink": "#fff", "title": "Black hole", "says"
   <p class="aside look" data-at="mark">{% if apps.size > 1 %}Each sign comes round from behind the hole and pushes the last one in.{% else %}Light bends around the hole. You can see the far side of the disc.{% endif %}</p>
   <p class="aside look" data-at="rate">One second here is <span data-rate>1.00</span> seconds back home.</p></div>
   <button type="button" data-sound aria-pressed="false">Sound on</button></div>
-<script type="module" src="/remix/worlds/singularity/fall.js"></script>
+<script type="module" src="/remix/worlds/singularity/start.js"></script>
 </body>
 </html>

@@ -20,6 +20,7 @@ min,
 ease,
 clip,
 }from'/remix/parts/paintbox.js';
+import{compact}from'./stock.js';
 import{PAPER}from'./herbarium.js';
 
 import{BLUE,DEEP,FOIL,GILT,ICE,bolt,helpers}from'./hands.js';
@@ -112,7 +113,7 @@ c.translate(386,262);
 clipBar(c,-255,-254,-0.03);
 clipBar(c,267,-254,0.035);
 },
-1.14,
+compact?0.75:1.14,
 );
 }
 

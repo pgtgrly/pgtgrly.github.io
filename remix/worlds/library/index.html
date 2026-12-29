@@ -9,7 +9,6 @@ look: {"name": "library", "first_ink": "#fff", "title": "Night library", "says":
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/library/main.js">
 <link rel="modulepreload" href="/remix/parts/kit/three.min.js">
 <link rel="modulepreload" href="/remix/parts/kit/look.js">
@@ -34,6 +33,7 @@ look: {"name": "library", "first_ink": "#fff", "title": "Night library", "says":
 <link rel="modulepreload" href="/remix/worlds/library/life.js">
 <link rel="modulepreload" href="/remix/worlds/library/search.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 </head>
@@ -42,7 +42,7 @@ look: {"name": "library", "first_ink": "#fff", "title": "Night library", "says":
 {% include remix/exits.html %}
 <canvas class="hall" aria-hidden="true"></canvas>
 <header class="stop first" data-stop="0">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  <nav class="top" aria-label="Site">{% include remix/site-links.html %}<button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
   <h1>{{ t.name }}</h1>
   <div class="hello"><p class="bio">{{ t.bio }}</p>
   <p class="how moves aside">Every book here is one word of the blog. Tap a book or search for a word and the books will spell it.</p></div>

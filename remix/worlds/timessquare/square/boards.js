@@ -18,11 +18,32 @@ export class Boards{
 constructor(w){
 this.w=w;
 this.list=[];
-document.addEventListener('focusin',(e)=>{
+document.addEventListener(
+'focusin',
+(e)=>{
 const b=this.list.find((b)=>b.el.contains(e.target));
 if(b&&!b.near&&b.el.matches(':focus-within'))
 scrollTo({top:w.scrollFor(b.stop),behavior:'instant'});
-});
+},
+{signal:w.signal},
+);
+w.signal.addEventListener(
+'abort',
+()=>{
+
+for(const{el}of this.list){
+el.style.transform='';
+el.classList.remove('near');
+const section=el.parentElement;
+section.classList.remove('upright','split');
+section.style.removeProperty('--before');
+section.style.removeProperty('--after');
+const program=el.querySelector('.program');
+if(program)program.style.marginTop='';
+}
+},
+{once:true},
+);
 }
 
 lay(name,px,m){
@@ -97,11 +118,79 @@ o:[at[0]-(c*b.m)/2+s*0.02,at[1],at[2]+(s*b.m)/2+c*0.02],
 this.list.push(b);
 return b;
 }
+
+
+
+fit(narrow){
+const{W,H,studio}=this.w;
+const tall=W/H<0.9;
+const tight=narrow!==tall||(tall?W<380||H<790:H<840||W<1160);
+this.screen=null;
+for(const b of this.list){
+if(!b.stop)continue;
+const section=b.el.parentElement;
+section.classList.remove('split');
+const program=b.el.querySelector('.program');
+if(program)program.style.marginTop='';
+b.free=tight||b.h/b.s>H-154;
+section.classList.toggle('upright',b.free);
+if(!b.free)continue;
+b.el.style.transform='';
+}
+const top=Math.max(60,document.querySelector('.top a:last-child').getBoundingClientRect().bottom+8);
+for(const{el,stop,free}of this.list){
+if(!free)continue;
+const section=el.parentElement;
+const program=el.querySelector('.program');
+
+
+const split=program&&el.offsetHeight>H-top-(tall?250:11);
+if(split)section.classList.add('split');
+const h=(split?program:el).offsetHeight;
+const intro=split?el.querySelector('.intro').offsetHeight+14:0;
+let span=Math.max(1.54*H,h+0.89*H);
+let y=(H-h)/2;
+if(stop===1){
+y=tall?H-h-70:Math.min(y+24,H-h-14);
+const side=tall?W:W-el.offsetWidth-Math.max(14,0.02*W);
+const above=Math.max(84,(tall?y-8:H-54)-top);
+const scale=Math.max((studio.w+1)/Math.max(64,side-18),(studio.hi-studio.lo+1)/above);
+this.screen={
+x:side/2,
+y:top+above/2,
+d:Math.min(54,(scale*H)/(2*Math.tan((28*Math.PI)/180))),
+};
+}
+
+
+if(!split){
+y=Math.max(top,y);
+span=Math.max(span,(y+h+0.1*H)/0.7);
+}
+if(split){
+span=Math.max(span,(intro+H*0.08)/0.3);
+program.style.marginTop=Math.max(24,y+14)+'px';
+y=-intro;
+}
+const length=split?el.offsetHeight:h;
+const before=Math.max(0.08*H,Math.min(span-length-0.1*H,0.3*span+y));
+section.style.setProperty('--before',before+'px');
+section.style.setProperty('--after',span-before-length+'px');
+}
+this.w.measure();
+}
 update(u){
 const{w}=this,
 {cam,W,H}=w;
 let vp=null;
 for(const b of this.list){
+if(b.free){
+if(!b.near){
+b.near=true;
+b.el.classList.add('near');
+}
+continue;
+}
 let on=u>b.from&&u<b.to;
 if(on){
 C.copy(cam.position);

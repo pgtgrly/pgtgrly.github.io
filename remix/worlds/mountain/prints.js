@@ -4,7 +4,7 @@ import{apps}from'/remix/parts/apps.js';
 import{smooth}from'./gl.js';
 import{draw as mark}from'/remix/parts/marks.js';
 
-const SIZE=512;
+const SIZE=document.documentElement.hasAttribute('data-low-power')?320:512;
 const LONG=0.51;
 
 const BATHS=[
@@ -36,7 +36,7 @@ const fleck=this.grain[i%4];
 fleck.moveTo(x+r,y);
 fleck.arc(x,y,r,0,Math.PI*2);
 }
-apps.onFrame(({app,d})=>{
+this.release=apps.onFrame(({app,d})=>{
 if(still){
 this.app=app;
 this.under=null;

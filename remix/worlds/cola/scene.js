@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import{state}from'./state.js';
 import*as S from'./sound.js';
@@ -85,11 +87,23 @@ e.classList.toggle('off',o<0.3);
 root.classList.toggle('pale',pale(state.U));
 root.classList.toggle('instudio',state.U>1.5&&state.U<2.5);
 }
-addEventListener('focusin',(e)=>{
-const s=e.target.closest?.('.stop');
-if(!s||!e.target.matches(':focus-visible'))return;
-const i=$('.stop').indexOf(s);
-if(Math.abs(state.U-i)>0.2)scrollTo({top:state.stops[i][0]+2,behavior:'instant'});
+function read(i,el,target){
+const[top,height]=state.stops[i];
+let y=top+2;
+const frame=el.querySelector('.in');
+if(target&&getComputedStyle(frame).position!=='sticky'){
+const edge=target.getBoundingClientRect().bottom-frame.getBoundingClientRect().top;
+const clearance=el.classList.contains('studio')?12:76;
+y=top+Math.max(0,Math.min(height-innerHeight,edge-innerHeight+clearance));
+}
+scrollTo({top:y,behavior:'instant'});
+}
+addEventListener('focusin',({target})=>{
+const s=target.closest?.('.stop');
+if(!s||!root.classList.contains('on')||!target.matches(':focus-visible'))return;
+const i=$('.stop').indexOf(s),
+r=target.getBoundingClientRect();
+if(Math.abs(state.U-i)>0.2||r.top<56||r.bottom>innerHeight-68)read(i,s,target);
 });
 function settle(n=70){
 for(let i=0;i<n;i++)advance(0.05,i<2);
@@ -126,15 +140,14 @@ dress();
 if(steps)stillLife();
 });
 }
-if(still&&!pinned)
-apps.onFrame(()=>{
-advance(0.001,true);
-dress();
-stillLife();
-});
-fit();
+let turns;
 addEventListener('resize',()=>{
-if(!fit())return;
+if(!root.classList.contains('on')||!fit())return;
+if(!pinned){
+turns?.fit();
+state.U=still?Math.round(place(scrollY)):place(scrollY);
+dress();
+}
 if(still||pinned){
 advance(0.01,true);
 if(pinned)render(passesFor());
@@ -215,6 +228,11 @@ throw e;
 }
 })();
 function go(){
+const restore=bookmark();
+root.classList.add('js');
+fit();
+restore(read);
+if(!band)turns=pageTurns('.stop',{reveal:read});
 if(pinned){
 root.classList.add('pinned');
 state.U=+q.get('u');
@@ -223,6 +241,11 @@ document.title+=' ready';
 return;
 }
 if(still){
+apps.onFrame(()=>{
+advance(0.001,true);
+dress();
+stillLife();
+});
 state.U=Math.round(place(scrollY));
 settle(90);
 dress();

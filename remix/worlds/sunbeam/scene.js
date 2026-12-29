@@ -20,8 +20,8 @@ space:new Space(),
 leaf:new Leaf(apps.app,tiles),
 mind:new Mind(),
 edge:new Edge(),
-},
-world=await stage({places,ways:WAYS,wide:WIDE});
+};
+let world;
 
 
 const lever=document.querySelector('[data-bang]');
@@ -31,11 +31,16 @@ lever.toggleAttribute('data-pattern',places.leaf.other);
 lever.textContent=places.leaf.other?'Pull the lever':'Light the fuse';
 };
 label();
-apps.onFrame(({app})=>{
+
+function select({app}){
+if(places.leaf.app===app)return;
 places.leaf.show(app);
 label();
-if(world.still)world.run(1);
-});
+if(world?.still)world.run(1);
+}
+apps.onFrame(select);
+world=await stage({places,ways:WAYS,wide:WIDE});
+select(apps);
 lever?.addEventListener('click',()=>world.act(()=>places.leaf.bang()));
 
 

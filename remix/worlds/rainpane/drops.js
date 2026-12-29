@@ -6,6 +6,11 @@ T=6.2832;
 export class Drops{
 constructor(){
 this.a=[];
+
+
+this.grid=new Int16Array(8192);
+this.cells=new Int32Array(1600);
+this.follow=new Int16Array(1600);
 this.buf=new Float32Array(1600*8);
 this.small=new Float32Array(9000*8);
 this.ns=0;
@@ -44,7 +49,7 @@ b[i+5]=k;
 b[i+6]=ghost;
 }
 drop(x,y,R,o={}){
-if(this.a.length>this.max)return null;
+if(this.a.length>this.max||this.a.length>=this.follow.length)return null;
 const d={
 x,
 y,
@@ -88,7 +93,7 @@ return false;
 }
 
 soak(A,amount,beads){
-this.a.length=0;
+this.a.length=this.ns=this.nr=0;
 for(let i=0;i<beads;i++){
 const x=r()*A,
 y=r();
@@ -130,11 +135,17 @@ y=r();
 if(!this.dry(x,y))this.bead(x,y,0.0009+r()**3*0.0026);
 }
 const G=0.03,
-grid=new Map(),
+{grid,follow,cells}=this,
+bucket=(k)=>(k^(k>>6))&8191,
 key=(x,y)=>Math.floor(x/G)*4096+Math.floor(y/G);
-for(const d of a){
-const k=key(d.x,d.y);
-(grid.get(k)||grid.set(k,[]).get(k)).push(d);
+grid.fill(-1);
+for(let i=a.length-1;i>=0;i--){
+const d=a[i],
+k=key(d.x,d.y);
+const at=bucket(k);
+cells[i]=k;
+follow[i]=grid[at];
+grid[at]=i;
 }
 for(const d of a){
 if(d.gone)continue;
@@ -205,9 +216,10 @@ d.slow=0;
 }
 for(let i=-1;i<=1;i++)
 for(let j=-1;j<=1;j++){
-const c=grid.get(key(d.x+i*G,d.y+j*G));
-if(c)
-for(const e of c)
+const wanted=key(d.x+i*G,d.y+j*G);
+for(let n=grid[bucket(wanted)];n>=0;n=follow[n]){
+if(cells[n]!==wanted)continue;
+const e=a[n];
 if(e!==d&&!e.gone&&!e.held){
 const m=d.R+e.R*0.75;
 if((d.x-e.x)**2+(d.y-e.y)**2<m*m){
@@ -224,6 +236,7 @@ lost.gone=1;
 if(lost===d)break;
 }
 }
+}
 if(d.gone)break;
 }
 }else{
@@ -232,7 +245,9 @@ if(this.dry(d.x,d.y))d.R*=Math.exp(-dt*4);
 }
 if(d.y>1.06||d.R<0.0012)d.gone=1;
 }
-if(a.some((d)=>d.gone))this.a=a.filter((d)=>!d.gone);
+let keep=0;
+for(const d of a)if(!d.gone)a[keep++]=d;
+a.length=keep;
 }
 pack(){
 const b=this.buf;

@@ -57,13 +57,14 @@ look: {"name": "murmur", "first_ink": "#000", "title": "Starlings", "says": "Sta
 <link rel="modulepreload" href="/remix/parts/sound/score.js">
 <link rel="modulepreload" href="/remix/worlds/murmur/wires.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="sky" aria-hidden="true"></canvas>
 <header class="act name" data-act="name">
-  <nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
   <h1>{% assign n = t.name | split: " " %}{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
   <div class="say">
     <p class="lede">{{ t.bio }}</p>

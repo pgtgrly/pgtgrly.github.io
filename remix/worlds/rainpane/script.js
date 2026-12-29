@@ -59,6 +59,7 @@ beside=(box.right-note.right-36)/wide(lines[1]||lines[0]);
 const h=Math.min(
 box.width/(wide(lines[0])+0.2),
 box.height/2.62,
+Math.max(18,(note.top-box.top-12)/1.2),
 Math.max((note.top-box.top)/2.62,beside),
 );
 return lines.map(()=>h);
@@ -68,7 +69,7 @@ return lines.map(()=>h);
 export function heading(e){
 const box=e.getBoundingClientRect(),
 [a,b,c]=e.dataset.write.split('|'),
-lines=c&&tall()?[a+b,c]:[a,b,c].filter(Boolean),
+lines=c&&(tall()||box.height<82)?[a+b,c]:[a,b,c].filter(Boolean),
 name=e.classList.contains('name'),
 stretched=name&&tall(),
 high=sizes(e,box,lines,name),

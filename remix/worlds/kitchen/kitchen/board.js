@@ -45,7 +45,10 @@ const SLICE_F=OUT(`uniform vec4 uCut,uLie; ${INSIDE}
 Stuff build(vec2 p,out float k){ float R=uCut.z; vec2 q=p; q.x/=max(uLie.x,.12); q=rot(uLie.y)*q/R; float r=length(q); Stuff s=Stuff(vec3(0.),.3,0.,.2,0.); k=smoothstep(1.,1.-.05/R,r); if(k<=0.) return s; Bite b=inside(uCut.x,q,uCut.y); float ed=clamp((1.-r)*R/.10,0.,1.); s=Stuff(b.c,b.r,0.,b.s,uLie.w+uCut.w+b.h*min(1.,uCut.w*1.6)-.10*(1.-ed)*(1.-ed)-uLie.z*p.x/R+(1.-uLie.x)*R*1.6); s.c*=.86+.14*ed; return s; }`);
 
 const KNIFE=OUT(
-`Stuff build(vec2 p,out float k){ vec2 q=rot(uAt.w)*p; float up=uAt.z; k=0.; Stuff s=Stuff(vec3(0.),.2,1.,0.,0.); float L=14.; float t=(q.y+L)/L; float w=mix(.05,.17,smoothstep(0.,.5,t)); float d=max(abs(q.x)-w,max(-q.y-L,q.y)); if(d<.03){ k=smoothstep(.03,-.03,d); s=Stuff(vec3(.72,.72,.71),.16,1.,0.,up+3.4-1.9*pow(1.-clamp(t,0.,1.),2.2)); } float b=box(q-vec2(0.,.75),vec2(.62,.9),.25); if(b<0.){ k=smoothstep(.02,-.02,b); s=Stuff(vec3(.70,.70,.69),.2,1.,0.,up+3.3+dome(b,.5)*.8); } float hw=.86+.16*sin((q.y-1.5)*.42)-.10*smoothstep(8.,12.,q.y); float h=box(q-vec2(0.,7.1),vec2(hw,5.6),.7); if(h<0.){ k=max(k,smoothstep(.02,-.02,h)); float g=vn(q*vec2(16.,1.1)); s=Stuff(mix(vec3(.10,.040,.018),vec3(.24,.105,.045),g),.27,0.,0.,up+3.2+dome(h,.8)); } return s; }`,
+`Stuff build(vec2 p,out float k){
+ vec2 q=rot(uAt.w)*p/vec2(sqrt(uKnife),uKnife);
+ float up=uAt.z; k=0.; Stuff s=Stuff(vec3(0.),.2,1.,0.,0.); float L=14.; float t=(q.y+L)/L; float w=mix(.05,.17,smoothstep(0.,.5,t)); float d=max(abs(q.x)-w,max(-q.y-L,q.y)); if(d<.03){ k=smoothstep(.03,-.03,d); s=Stuff(vec3(.72,.72,.71),.16,1.,0.,up+3.4-1.9*pow(1.-clamp(t,0.,1.),2.2)); } float b=box(q-vec2(0.,.75),vec2(.62,.9),.25); if(b<0.){ k=smoothstep(.02,-.02,b); s=Stuff(vec3(.70,.70,.69),.2,1.,0.,up+3.3+dome(b,.5)*.8); } float hw=.86+.16*sin((q.y-1.5)*.42)-.10*smoothstep(8.,12.,q.y); float h=box(q-vec2(0.,7.1),vec2(hw,5.6),.7); if(h<0.){ k=max(k,smoothstep(.02,-.02,h)); float g=vn(q*vec2(16.,1.1)); s=Stuff(mix(vec3(.10,.040,.018),vec3(.24,.105,.045),g),.27,0.,0.,up+3.2+dome(h,.8)); } return s; }`,
+'uniform float uKnife;',
 );
 const LEN=[16.6,5.7,15.6,6.3,16.2],
 THICK=[1.15,0.72,0.55,0.62,0.55],
@@ -68,7 +71,7 @@ this.cuts=0;
 this.plan=[];
 }
 
-place(rows){
+place(rows,stacked){
 this.veg.length=Math.min(this.veg.length,rows.length);
 rows.slice(0,this.veg.length).forEach((r,i)=>{
 const v=this.veg[i],
@@ -82,6 +85,9 @@ i===1||i===3
 ?mix(r[0]+need*v.sc*0.75+half,r[1]-half,r[1]-r[0]>26?0.5:0.44)
 :r[1]-half;
 v.y=r[2];
+
+
+v.tool=stacked?Math.min(1,r[3]/29):1;
 v.twin=
 (i===1||i===3)&&r[1]-half*1.86>v.x+half
 ?[r[1]-half*0.92,v.y+(i===1?0.15:-0.1),0.9]
@@ -169,8 +175,15 @@ const K=this.knife,
 j=this.plan[0];
 if(j){
 j.t+=dt;
-const y=j.v.y+girth(j.v.kind,0.5)*j.v.sc*0.2+4.6,
+const size=j.v.tool;
+const y=j.v.y+(size<1?0.65*size:girth(j.v.kind,0.5)*j.v.sc*0.2+4.6),
 k=1-Math.exp(-dt*26);
+
+if(size<1&&(!K.on||K.y!==y)){
+K.x=this.wide+3;
+K.y=y;
+}
+K.size=size;
 K.on=true;
 K.x+=(j.x-K.x)*k;
 K.y+=(y-K.y)*k;
@@ -267,7 +280,13 @@ square();
 for(const s of this.fall)if(s.t>0)this.slice(s,V,clamp(s.t/0.26));
 const K=this.knife;
 if(K.on){
-this.p.knife.use({uRect:[K.x-3,K.y-15,6,28.5],uView:V,uAt:[K.x,K.y,K.up,K.a],uT:0});
+const size=K.size||1;
+this.p.knife.use({
+uRect:[K.x-3,K.y-15*size,6,28.5*size],
+uView:V,
+uAt:[K.x,K.y,K.up,K.a],
+uKnife:size,
+});
 square();
 }
 }

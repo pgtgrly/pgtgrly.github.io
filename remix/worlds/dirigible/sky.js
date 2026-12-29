@@ -47,7 +47,8 @@ c.fillRect(xx,yy,k,k);
 if(k>1.58&&y<0.68)flare(c,xx,yy,k*(4.85+2.8*cos(a+t*1.6)));
 }
 const r=min(W,H)*0.087;
-place(c,W*0.77,H*(W<H?0.084:0.135),0.33,r/72,()=>{
+
+place(c,W*(W<H?0.177:0.77),H*(W<H?0.084:0.135),0.33,r/72,()=>{
 oval(c,0,0,193,193,bloom(c,0,0,193,'#e7ecff44','#afc2ff00'));
 brush(
 c,

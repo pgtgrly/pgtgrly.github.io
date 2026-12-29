@@ -3,10 +3,10 @@
 import{ndc,ray}from'./view.js';
 import{state}from'./state.js';
 import{cam,phone,PW,PH}from'./lamp.js';
-import{pops,N,step,where,build}from'./place.js';
+import{pops,N,step,build}from'./place.js';
 import{V}from'/remix/parts/kit/geo.js';
 import{clamp}from'/remix/parts/kit/shape.js';
-import{reduced,still,canvas,band,beside}from'./page.js';
+import{reduced,still,canvas,band,beside,signal}from'./page.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{sheets}from'./leaves.js';
 import{later}from'./scene.js';
@@ -75,8 +75,10 @@ if(p[key]!==to)sound.play('slide');
 p.goals[key]=to;
 if(still)p[key]=to;
 };
-canvas.addEventListener('click',(e)=>{
-if(band)return;
+canvas.addEventListener(
+'click',
+(e)=>{
+if(band||!state.ready)return;
 const h=pick(e.clientX,e.clientY);
 if(h)act(h);
 else{
@@ -92,15 +94,28 @@ go(state.current+Math.sign(g.x));
 else pops[state.current]?.tap?.();
 }
 busy();
-});
-document.addEventListener('focusin',(e)=>{
+},
+{signal},
+);
+document.addEventListener(
+'focusin',
+(e)=>{
+if(!state.ready||beside()||!e.target.matches(':focus-visible'))return;
 const i=sheets.findIndex((s)=>s.contains(e.target));
-if(!beside()&&i>=0&&i!==Math.round(where())){
+if(i<0||(i===state.current&&Math.abs(state.pos-i)<0.015))return;
+
+
 scrollTo({top:step(i),behavior:'instant'});
-if(still)later();
-}
-});
-document.addEventListener('click',(e)=>{
+state.open=1;
+state.pos=i;
+run(1);
+},
+{signal},
+);
+document.addEventListener(
+'click',
+(e)=>{
+if(!state.ready)return;
 const b=e.target.closest?.('[data-do]'),
 a=e.target.closest?.('a[href="#top"]');
 if(a){
@@ -120,7 +135,9 @@ if(b.dataset.do==='crest')p.hop('mark');
 if(b.dataset.do==='wheel')spin(p);
 if(b.dataset.do==='next')go(state.current+1);
 busy();
-});
+},
+{signal},
+);
 export const hands=(dt)=>{
 for(const b of document.querySelectorAll('.here [data-do][data-on]')){
 const up=pops[state.current]?.[b.dataset.do]>0.5,
@@ -149,4 +166,5 @@ hands(0.05);
 tick(0.05,i<n-1);
 }
 };
-const settle=()=>run(pops[state.current]?.name==='studio'&&pops[state.current].pull>0.5?150:30);
+const settle=()=>
+later(pops[state.current]?.name==='studio'&&pops[state.current].pull>0.5?150:30);

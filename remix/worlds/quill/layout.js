@@ -44,7 +44,12 @@ export function lettering(name,{W,H,narrow,parts}){
 
 const side=narrow?W*0.06:W*0.045;
 const gap=narrow?5:W*0.011;
-const room=W-side-(narrow?W*0.085:side);
+
+
+const beside=!narrow&&H<=624;
+const room=beside
+?Math.max(W*0.36,parts.name.text[0]-side-W*0.06)
+:W-side-(narrow?W*0.085:side);
 const fit=(w)=>(room-gap*(w.length-1))/wide(w);
 if(narrow){
 const unit=name.map(fit);
@@ -58,7 +63,7 @@ const high=unit.map((v)=>(Math.min(v,W*0.24)*2.6*tall)/all);
 return{at:[side,-top],form:{gap,between:18,high,unit}};
 }
 const between=H*0.032;
-const top=Math.max(H*0.098,74);
+const top=Math.max(H*0.098,74,parts.name.menu?-parts.name.menu[1]+25:0);
 const tall=(H*0.943-top-between*(name.length-1))/name.length;
 const unit=Math.min(...name.map(fit),tall/0.98);
 return{

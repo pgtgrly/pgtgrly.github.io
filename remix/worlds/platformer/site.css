@@ -194,14 +194,71 @@ margin: 0.75em 0 0 44px;
 }
 }
 .b-pop .apps {
---app-size: 2.7rem;
---app-dot: 1rem;
+--app-size: 44px;
+--app-dot: 10px;
+--app-w: 0;
 }
-@media (max-aspect-ratio: 92/100) {
-.b-pop .apps {
---app-size: 4.95rem;
---app-dot: 1.35rem;
+.js .b-pop .apps-nav {
+position: absolute;
+left: 0;
+top: 0;
+margin: 0;
+transform-origin: 0 0;
+width: max-content;
+max-width: none;
+flex-wrap: nowrap;
+color: #211d1a;
+background: var(--tape);
+box-shadow: 0 2px 3px #241b122b;
 }
+.js .b-pop .apps-nav::before,
+.js .b-pop .apps-nav::after {
+content: '';
+position: absolute;
+inset: 0 99.7% 0 auto;
+width: 7px;
+background: var(--tape);
+clip-path: polygon(
+100% 0,
+100% 100%,
+0 100%,
+25% 87%,
+4% 79%,
+32% 69%,
+0 57%,
+21% 40%,
+4% 27%,
+31% 13%,
+0 0
+);
+}
+.js .b-pop .apps-nav::after {
+inset: 0 auto 0 99.7%;
+rotate: 180deg;
+}
+.js .b-pop .apps .apps-nav button {
+width: 44px;
+height: 44px;
+min-width: 44px;
+min-height: 44px;
+padding: 0;
+margin: 0;
+}
+.js .b-pop .apps-nav button:focus-visible {
+outline: 2px solid var(--link);
+outline-offset: -3px;
+}
+.js .b-pop .pair {
+margin-top: 0.48em;
+}
+.js .b-pop .app p {
+text-wrap: pretty;
+}
+.js .b-pop {
+line-height: 1.22;
+}
+.js .b-pop p + p {
+margin-top: 0.22em;
 }
 .taps {
 display: none;
@@ -485,13 +542,6 @@ min-height: 46px;
 }
 }
 @media (max-aspect-ratio: 92/100) {
-.js .box .apps-nav {
-column-gap: 0.65rem;
-margin-top: 1.8rem;
-}
-.js .b-pop .pair {
-margin-top: 1.7rem;
-}
 .js .b-studio .pair {
 margin-top: 0.48em;
 }
@@ -501,9 +551,6 @@ display: inline-block;
 .js .b-pop .pair button {
 padding-block: 0.91em;
 }
-.js .box .apps-nav button {
-min-height: 5.45rem;
-}
 }
 .js:not([data-showing-speller]) .b-pop [data-speller] {
 display: none;
@@ -512,21 +559,17 @@ display: none;
 display: none;
 }
 @media (max-aspect-ratio: 92/100) and ((max-width: 379px) or (max-height: 715px)) {
-.js .b-pop .apps {
---app-size: 5.68rem;
-}
-.js .box .apps-nav {
-column-gap: 0.53rem;
-margin-top: 2.56rem;
-}
-.js .box .apps-nav button {
-min-height: 6.1rem;
-}
 .js :is(.b-studio, .b-pop) :is(a, .pair button) {
 padding-block: 1.38em;
 margin-block: -1.22em;
 }
-.js .b-pop .pair {
-margin-top: 1.94rem;
+}
+@media (max-width: 390px) {
+html:not(.js) .b-pop {
+padding: 1rem clamp(0.42rem, calc(50vw - 150px), 1.5rem);
+}
+html:not(.js) .b-pop .apps-nav {
+margin-inline: 0;
+justify-content: center;
 }
 }

@@ -4,7 +4,11 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{MIRROR,ROOM,WATER}from'./optics.js';
 import{light}from'./mini.js';
 
-const round=new T.SphereGeometry(1,64,48);
+
+
+const round=document.documentElement.hasAttribute('data-low-power')
+?new T.SphereGeometry(1,32,24)
+:new T.SphereGeometry(1,64,48);
 const vertexShader=
 'varying vec3 vW, vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(position); gl_Position = projectionMatrix * viewMatrix * w; }';
 

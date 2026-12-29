@@ -66,16 +66,35 @@ const short=by-yr<430;
 if($('.say'))studio=short?'.studio .cut.stage':'.studio .maker .lk a';
 else if(short)studio='.studio .about';
 }
+const apps=$('.say .apps');
+this.range=null;
+this.appAt=top(studio);
+if(apps){
+const nav=roll.at(apps.querySelector('.apps-nav')??apps),
+box=roll.at(apps),
+key=roll.at(apps.querySelector('.app[data-on] a')??apps.querySelector('a')??apps),
+high=Math.max(1,by-yr-30),
+row=nav.y-OFF-p.base;
+
+const start=Math.min(box.y,nav.y,key.y)-OFF-p.base-10,
+end=Math.max(key.y+key.h,nav.y+nav.h,p.compact?box.y+box.h:0)-OFF-p.base-high;
+this.appAt=clamp(Math.max(end,Math.min(start,top(studio))),0,s[0]);
+if(this.appAt>row-8)this.appAt=clamp(row-8,0,s[0]);
+this.range=[row+nav.h-(by-yr),row+4];
+}
 this.end=s[7]+h*0.08;
 this.stops=[
 0,
 top('.day'),
-top(studio),
+this.appAt,
 mix(s[1],s[2],0.5),
 mix(s[5],s[6],0.42),
 this.end,
 this.end+p.deep,
 ];
+}
+reading(){
+return this.range&&scrollY>=this.range[0]&&scrollY<=this.range[1];
 }
 
 along(at){

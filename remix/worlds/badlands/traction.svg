@@ -1,0 +1,50 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="988" height="337" viewBox="0 0 988 337">
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#92c6dd"/><stop offset=".19" stop-color="#fffce0"/>
+      <stop offset=".5" stop-color="#868b87"/><stop offset=".89" stop-color="#394d63"/><stop offset="1" stop-color="#d3c89a"/>
+    </linearGradient>
+    <radialGradient id="camera" cx=".41" cy=".33" r=".67">
+      <stop stop-color="#153e54"/><stop offset=".54" stop-color="#192438"/>
+      <stop offset=".7" stop-color="#347485"/><stop offset="1" stop-color="#baeece"/>
+    </radialGradient>
+    <g id="fork" stroke="#1b2333" stroke-width="8" stroke-linecap="round">
+      <path d="M0-81V76" stroke="#e58442" stroke-width="12"/>
+      <path d="M0-81V76" stroke="#fff3bd" stroke-width="4"/>
+    </g>
+    <g id="wheel" stroke="#151e2b">
+      <circle r="104" stroke-width="7" fill="#31232d"/>
+      <circle r="96" stroke-width="17" stroke-dasharray="8 8" stroke="#725046" fill="#232437"/>
+      <circle r="78" stroke="url(#body)" stroke-width="8" fill="#21202c"/>
+      <use xlink:href="#fork"/><use xlink:href="#fork" transform="rotate(45)"/>
+      <use xlink:href="#fork" transform="rotate(90)"/><use xlink:href="#fork" transform="rotate(135)"/>
+      <circle r="53" stroke="#99634c" stroke-width="7" fill="none" stroke-dasharray="4 6"/>
+    </g>
+    <g id="nut" stroke="#111c2c" stroke-width="5">
+      <circle r="33" fill="url(#body)"/>
+      <circle r="22" fill="#ef792c"/><circle r="9" fill="#ffffc7"/>
+    </g>
+  </defs>
+  <ellipse cx="477" cy="298" rx="460" ry="31" fill="#35152ebf"/>
+  <path d="M183 54L213 193H760L853 43Z" fill="#192234"/>
+  <use xlink:href="#wheel" x="153" y="204"/><use xlink:href="#wheel" x="460" y="204"/>
+  <use xlink:href="#wheel" x="773" y="204"/>
+  <g stroke="#141829" stroke-width="7">
+    <rect x="21" y="-12" width="946" height="98" rx="20" fill="url(#body)"/>
+    <rect x="106" y="7" width="674" height="57" rx="9" fill="#232737"/>
+    <path d="M132 34H352" fill="none" stroke="#82ffe2" stroke-width="24" stroke-dasharray="9 8"/>
+    <path d="M390 34H469" fill="none" stroke="#f28832" stroke-width="24" stroke-dasharray="9 8"/>
+    <path d="M536 23H745M536 44H745" stroke="#a09583" stroke-width="8"/>
+    <circle r="54" cx="877" cy="37" fill="#e97335"/>
+    <circle r="41" cx="877" cy="37" fill="url(#camera)"/>
+    <ellipse rx="13" ry="8" cx="864" cy="17" fill="#fffbd7" stroke="none"/>
+    <circle r="24" cx="62" cy="41" fill="#83e2bf"/>
+    <path d="M153 204L311 94L460 204M310 94L578 85L773 204" stroke-width="47" stroke-linejoin="round" fill="none"/>
+    <path d="M153 204L311 94L460 204M310 94L578 85L773 204" stroke="url(#body)" stroke-width="34" stroke-linejoin="round" fill="none"/>
+    <path d="M153 204L311 94L460 204M310 94L578 85L773 204" stroke="#ac5d37" stroke-width="9" stroke-linejoin="round" fill="none"/>
+  </g>
+  <use xlink:href="#nut" x="153" y="204"/><use xlink:href="#nut" x="311" y="94"/>
+  <use xlink:href="#nut" x="460" y="204"/><use xlink:href="#nut" x="578" y="85"/>
+  <use xlink:href="#nut" x="773" y="204"/>
+</svg>

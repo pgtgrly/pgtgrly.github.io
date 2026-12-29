@@ -1,11 +1,13 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import{apps}from'/remix/parts/apps.js';
 import{painter}from'./run/gl.js';
 import{PIN,START,WARM,calm,canvas,root,$}from'./run/page.js';
 import{plainPainter}from'./run/plain.js';
-import{fade,mark,measure,where}from'./run/road.js';
+import{fade,mark,measure,read,where}from'./run/road.js';
 import{Scene}from'./run/scene.js';
 import{touch}from'./run/touch.js';
 
@@ -13,6 +15,7 @@ const say=JSON.parse($('#say').textContent);
 const paint=
 (new URLSearchParams(location.search).has('nogl')?null:await painter(canvas,{keep:PIN}))||
 plainPainter(canvas);
+const restore=bookmark();
 const scene=new Scene(canvas,paint,say,apps.app);
 const TICK=1/30;
 
@@ -32,6 +35,9 @@ x+box.right/k,
 };
 const settle=()=>{
 root.style.setProperty('--ground',`${Math.round((scene.w.ground+92)*scene.f.k)}px`);
+const village=scene.w.village;
+root.style.setProperty('--street',`${Math.round((village.ground[0]+32)*scene.f.k)}px`);
+root.style.setProperty('--village',`${Math.round((village.walk+48)*scene.f.k)}px`);
 measure();
 words();
 fade();
@@ -55,6 +61,7 @@ root.classList.add('lit','developing');
 if(PIN)root.classList.add('now');
 touch(scene,{redraw});
 settle();
+restore(read);
 
 const go=(u)=>{
 scrollTo({top:mark(u),behavior:'instant'});
@@ -74,12 +81,18 @@ run(warm);
 return`stop ${u}`;
 };
 
+
+
+const turns=pageTurns('.stop',{reveal:read});
 let resizing;
 addEventListener('resize',()=>{
 clearTimeout(resizing);
 resizing=setTimeout(()=>{
+const turned=scene.f.vw!==canvas.clientWidth;
 if(!scene.f.same({vw:canvas.clientWidth,vh:canvas.clientHeight}))scene.build();
 settle();
+turns.fit();
+if(turned&&!PIN)scene.jump(where());
 redraw();
 },140);
 });

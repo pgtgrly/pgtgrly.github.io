@@ -6,12 +6,16 @@ const all=(s)=>[...document.querySelectorAll(s)];
 export class Hands{
 constructor(w){
 this.w=w;
-w.canvas.addEventListener('click',(e)=>{
+w.canvas.addEventListener(
+'click',
+(e)=>{
 const x=e.clientX,
 y=e.clientY+(w.band?scrollY:0);
 Object.assign(w.m,{x,y,on:1.6});
 this.#touch(x,y);
-});
+},
+{signal:w.signal},
+);
 if(!w.band)this.#buttons();
 }
 
@@ -93,26 +97,56 @@ bark:()=>w.show.bark(),
 pet:()=>w.dog.pet(),
 };
 for(const b of all('[data-do]'))
-b.addEventListener('click',()=>{
+b.addEventListener(
+'click',
+()=>{
 does[b.dataset.do]?.();
 w.redraw();
-});
+},
+{signal:w.signal},
+);
 dial.links.forEach((a,i)=>
-a.addEventListener('click',(e)=>{
+a.addEventListener(
+'click',
+(e)=>{
 e.preventDefault();
 dial.go(i);
 history.replaceState(null,'',a.hash);
-}),
+},
+{signal:w.signal},
+),
 );
-document.querySelector('.skip')?.addEventListener('click',(e)=>{
+document.querySelector('.skip')?.addEventListener(
+'click',
+(e)=>{
 e.preventDefault();
 dial.go(1);
 dial.pages[1].focus({preventScroll:true});
-});
+},
+{signal:w.signal},
+);
 
-addEventListener('focusin',(e)=>{
+addEventListener(
+'focusin',
+(e)=>{
 const n=dial.pages.indexOf(e.target.closest?.('.air'));
-if(n>=0&&n!==dial.at)dial.go(n);
-});
+w.keys=n>=0&&e.target.matches(':focus-visible');
+if(!w.keys)return;
+if(n!==dial.at){
+dial.go(n);
+dial.read();
+}
+dial.words();
+w.redraw();
+},
+{signal:w.signal},
+);
+addEventListener(
+'focusout',
+()=>{
+w.keys=false;
+},
+{signal:w.signal},
+);
 }
 }

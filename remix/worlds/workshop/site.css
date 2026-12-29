@@ -365,7 +365,7 @@ width: 100%;
 margin: 0;
 }
 html:not(.lit) .front .first {
-padding-top: max(7.6rem, 52vw);
+padding-top: 7.3rem;
 }
 html:not(.lit) .front .top {
 top: 4rem;
@@ -389,9 +389,18 @@ box-shadow:
 0 0 0 1rem #10172b88;
 }
 
+.tall #studio h2 {
+font-size: clamp(1.35rem, 5.78vw, 1.95rem);
+}
+.tall #studio .copy > * + * {
+margin-top: 0.54em;
+}
 .tall #studio .apps.one-by-one {
 display: grid;
 gap: 0.55rem;
+}
+.tall #studio .apps.one-by-one h3 {
+margin-top: 0.25em;
 }
 .tall #studio .apps-nav {
 grid-row: 1;
@@ -404,4 +413,106 @@ display: none;
 .front [style*='pointer-events: none'] .apps-nav,
 .front [style*='pointer-events: none'] .apps-nav button {
 pointer-events: none;
+}
+
+@media (min-aspect-ratio: 9/10) and (max-width: 49rem) {
+.lit .stop .copy {
+width: max(37vw, 14rem);
+overflow-wrap: anywhere;
+}
+.lit #studio .copy {
+width: min(17.6rem, 51vw);
+}
+.lit #studio .apps {
+--app-w: 0;
+}
+.lit #studio .apps-nav {
+max-width: calc(100% + 0.6rem);
+}
+.lit #studio .line br {
+display: none;
+}
+.lit #studio .five {
+flex-wrap: wrap;
+}
+}
+@media (min-aspect-ratio: 9/10) and (max-height: 34rem) {
+.lit .stop:not(.first) .view {
+padding-block: 1.6rem;
+}
+}
+
+@media (max-width: 31rem) {
+html:not(.lit) .front h2 {
+font-size: min(1.8rem, 8.4vw);
+}
+}
+@media (min-width: 45.01rem) {
+html:not(.lit) .front .first {
+padding-top: 5rem;
+}
+}
+
+.lit .top a {
+text-shadow:
+0 1px 3px #080d20,
+0 0 6px #080d20;
+}
+.lit .front {
+--exits-halo: 0 1px 3px #080d20, 0 0 6px #080d20;
+}
+.tall .first .view {
+padding-top: max(var(--village), var(--ground));
+}
+@media (max-width: 44rem) {
+.lit:not(.tall) .top {
+top: 0;
+right: auto;
+gap: 0 0.72rem;
+}
+.lit:not(.tall) .front {
+--exits-top: 0;
+--exits-gap: 0.7rem;
+}
+}
+@media (max-height: 38rem) {
+.lit:not(.tall) .first .view {
+padding-top: var(--street);
+padding-bottom: 1rem;
+}
+.lit:not(.tall) .first .copy {
+width: 38vw;
+text-shadow: 0 1px 4px #080d20;
+}
+.lit:not(.tall) .first .copy > * + * {
+margin-top: 0.55rem;
+}
+.lit:not(.tall) .first .lede {
+font-size: 1.09em;
+}
+}
+
+@media (min-width: 44.01rem) and (max-height: 29rem) {
+.lit:not(.tall) .top {
+top: 0;
+}
+.lit:not(.tall) .front {
+--exits-top: 0;
+}
+}
+
+
+
+.lit #studio .skyline {
+position: absolute;
+pointer-events: none;
+top: 0;
+left: 50%;
+width: min(42vw, calc(236 * var(--px)));
+height: min(33svh, calc(112 * var(--px)));
+}
+.lit.tall #studio .skyline {
+left: 50%;
+translate: -50%;
+width: min(80vw, calc(234 * var(--px)));
 }

@@ -12,7 +12,7 @@ const NEAR=0.5;
 const FAR=900;
 
 
-export function look({at,to,fov,lift=0,aspect,high}){
+export function look({at,to,fov,lift=0,shift=0,aspect,high}){
 const back=unit(sub(at,to));
 const right=unit(cross([0,1,0],back));
 const up=cross(back,right);
@@ -23,7 +23,7 @@ const row=(v)=>[v[0],v[1],v[2],-dot(v,at)];
 const[r,u,k]=[row(right),row(up),row(back)];
 const m=new Float32Array(16);
 for(let i=0;i<4;i++){
-m[i*4]=(f/aspect)*r[i];
+m[i*4]=(f/aspect)*r[i]-shift*k[i];
 m[i*4+1]=f*u[i]-lift*k[i];
 m[i*4+2]=a*k[i]+(i===3?b:0);
 m[i*4+3]=-k[i];
@@ -38,8 +38,34 @@ return[(x*0.5+0.5)*view.wide,(0.5-y*0.5)*high,w];
 };
 
 view.ray=(x,y)=>{
-const[u,v]=[(((x/view.wide)*2-1)*aspect)/f,(1-(y/high)*2-lift)/f];
+const[u,v]=[(((x/view.wide)*2-1-shift)*aspect)/f,(1-(y/high)*2-lift)/f];
 return[0,1,2].map((i)=>right[i]*u+up[i]*v-back[i]);
 };
 return view;
+}
+
+
+
+
+export function hang(view,yard,left,top,right,bottom){
+const{wide,high}=view;
+if(right<=left||bottom<=top)return;
+const points=[];
+for(const x of[yard.mid()-yard.span/2-1.7,yard.mid()+yard.span/2+0.6]){
+points.push(view.spot(yard.P(x,yard.top()+0.7,-1.2)));
+points.push(view.spot(yard.P(x,-0.25,3.5)));
+}
+const xs=points.map(([x])=>x);
+const ys=points.map(([,y])=>y);
+const l=Math.min(...xs),
+r=Math.max(...xs);
+const t=Math.min(...ys),
+b=Math.max(...ys);
+if(l>=left&&r<=right&&t>=top&&b<=bottom)return;
+const zoom=Math.min(2.2,(right-left)/(r-l),(bottom-top)/(b-t));
+return{
+zoom,
+shift:(left+right-wide-zoom*(l+r-wide))/wide,
+lift:(high-top-bottom+zoom*(t+b-high))/high,
+};
 }

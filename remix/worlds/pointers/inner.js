@@ -8,11 +8,8 @@ root=document.documentElement,
 canvas=document.querySelector('.strip .view');
 const kind=body.classList.contains('lost')?'lost':body.classList.contains('index')?'index':'post',
 year=document.querySelector('.meta')?.textContent.match(/\b(19|20)\d\d\b/)?.[0]||'';
-const none=()=>{
-root.classList.remove('deep');
-body.style.setProperty('--band','4.5rem');
-};
-if(await surface(canvas,{colour:false}))
+const none=()=>root.classList.remove('deep');
+if(await surface(canvas,{colour:'half'}))
 Promise.all([
 import('./wild/gl.js'),
 import('./wild/shore.js'),
@@ -67,7 +64,10 @@ bend:0,
 }))
 :[];
 const size=()=>{
-const K=Math.min(devicePixelRatio||1,2)*res;
+const K=Math.min(
+Math.min(devicePixelRatio||1,2)*res,
+Math.sqrt((soft?280000:970000)/Math.max(1,W*H)),
+);
 canvas.width=Math.round(W*K);
 canvas.height=Math.round(H*K);
 see.size(canvas.width,canvas.height);

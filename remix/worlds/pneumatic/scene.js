@@ -92,6 +92,7 @@ b={m:shafts(0.94),mail:carriers(1)};
 const s=journey({
 pixels:2190000,
 fixed:true,
+topInset:56,
 prepare:(q,next)=>detail(floors[next],frame(q,next).k*q.sharp),
 size:(q)=>{
 b.east??=city(min(q.W,q.H)<580);

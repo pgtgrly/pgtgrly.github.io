@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
 import{plates,run,wake,pinned,still}from'./unseen/bench.js';
 import{name}from'./unseen/name.js';
 import{apps}from'/remix/parts/apps.js';
@@ -14,6 +16,7 @@ $=(s)=>document.querySelector(s),
 $$=(s)=>[...document.querySelectorAll(s)],
 title=document.title,
 q=new URLSearchParams(location.search);
+const restore=bookmark();
 root.classList.add('deep');
 const all={
 name:name($('.intro')),
@@ -25,7 +28,11 @@ colour:colour($('.links')),
 },
 stops=$$('.stop'),
 N=stops.length;
-const lay=()=>plates.forEach((p)=>p.fit());
+const turns=pageTurns();
+const lay=()=>{
+plates.forEach((p)=>p.fit());
+turns.fit();
+};
 lay();
 root.classList.add('lit');
 let w=innerWidth,
@@ -82,6 +89,7 @@ for(const n of['wheels','grid'])press($(`[data-prove=${n}]`),off);
 calm.onclick=()=>setCalm(!stopped());
 
 if(still)setCalm(true);
+restore();
 apps.onFrame(({app,d})=>all.bomb.change(app,d,stopped()));
 for(const a of $$('a[href^="#"]'))
 a.addEventListener('click',(e)=>{

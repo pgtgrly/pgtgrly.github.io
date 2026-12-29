@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{printed}from'/remix/parts/kit/press.js';
 import{mix,smooth as ease,TAU}from'/remix/parts/kit/shape.js';
-import{drawn}from'/remix/parts/kit/geo.js';
+
 import{plate,round,spin,teeth}from'./metal.js';
 import{M,finish}from'./finish.js';
 import{loops}from'/remix/parts/marks.js';
@@ -24,7 +25,7 @@ q=new T.Quaternion();
 
 
 export const enamel=(app,n)=>
-drawn(1024,1024,(c,w)=>{
+printed(1024,1024,(c,w)=>{
 const k=w/WIDE,
 [light,dark]=ENAMEL[n%ENAMEL.length],
 ground=c.createRadialGradient(0,0,0,0,0,4.8*k);

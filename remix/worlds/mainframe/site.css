@@ -183,7 +183,7 @@ background: #b6ff5c;
 
 
 @media (min-aspect-ratio: 4/5) {
-.filmed .tubes li {
+.filmed:not(.labels) .tubes li {
 position: fixed;
 top: 0;
 left: 0;
@@ -197,7 +197,7 @@ pointer-events: none;
 opacity: 1;
 pointer-events: auto;
 }
-.filmed .tubes a {
+.filmed:not(.labels) .tubes a {
 display: block;
 padding: 0;
 color: #fff4e2;
@@ -207,12 +207,12 @@ line-height: 1.12;
 text-decoration: none;
 text-wrap: balance;
 }
-.filmed .tubes a:hover,
-.filmed .tubes a:focus-visible {
+.filmed:not(.labels) .tubes a:hover,
+.filmed:not(.labels) .tubes a:focus-visible {
 text-decoration: underline;
 text-decoration-thickness: 2px;
 }
-.filmed .tubes span {
+.filmed:not(.labels) .tubes span {
 margin-top: 0.1rem;
 color: #fff4e2;
 font-size: 27px;
@@ -226,7 +226,7 @@ padding: 0.35rem 0;
 font-size: 1.15rem;
 }
 @media (min-aspect-ratio: 4/5) {
-.filmed .notes li {
+.filmed:not(.labels) .notes li {
 position: fixed;
 top: 0;
 left: 0;
@@ -241,7 +241,7 @@ pointer-events: none;
 opacity: 1;
 pointer-events: auto;
 }
-.filmed .notes a {
+.filmed:not(.labels) .notes a {
 display: grid;
 place-items: center;
 height: 100%;
@@ -253,8 +253,8 @@ line-height: 1.1;
 text-align: center;
 text-decoration: none;
 }
-.filmed .notes a:hover,
-.filmed .notes a:focus-visible {
+.filmed:not(.labels) .notes a:hover,
+.filmed:not(.labels) .notes a:focus-visible {
 text-decoration: underline;
 text-decoration-thickness: 2px;
 }
@@ -262,7 +262,9 @@ text-decoration-thickness: 2px;
 
 
 .apps {
---app-size: 2.75rem;
+--app-size: max(2.75rem, 44px);
+--app-w: 0;
+container-type: inline-size;
 margin-top: 0.9rem;
 padding-top: 0.8rem;
 border-top: 1px solid var(--line);
@@ -529,7 +531,7 @@ box-shadow: none;
 }
 @media (min-width: 1000px) {
 :root:is(:not(.js), .plain) .front {
-grid-template-columns: repeat(3, 1fr);
+grid-template-columns: repeat(3, minmax(0, 1fr));
 
 .studio {
 grid-column: span 2;
@@ -578,4 +580,236 @@ margin-top: 0.4rem;
 .js:not(.plain) .studio .apps-nav {
 margin-top: 0;
 }
+}
+
+.billboard {
+float: right;
+width: min(35%, 9rem);
+margin: 0 0 0.4rem 0.55rem;
+}
+.filmed .billboard {
+display: none;
+}
+.front .words {
+min-width: 0;
+overflow-wrap: anywhere;
+}
+.front .links a {
+min-width: 44px;
+justify-content: center;
+}
+.front .apps > .apps-nav > button {
+flex: none;
+min-height: 44px;
+min-width: 44px;
+}
+.front .apps > .apps-nav {
+margin-inline: 0;
+justify-content: space-between;
+max-width: 25rem;
+}
+@container (width < 398px) {
+.front .apps > .apps-nav:has(:nth-child(7)) > .dot {
+display: none;
+}
+}
+@container (width < 265px) {
+.front .apps > .apps-nav > .dot {
+display: none;
+}
+}
+@media (max-width: 390px) {
+:root:is(:not(.js), .plain) .front .stop:not(.first) {
+padding-inline: 0.9rem;
+}
+:root:is(:not(.js), .plain) .front h1 {
+white-space: normal;
+}
+}
+.filmed.labels:not(.console) :is(.end, .talks, .writing, .studio) .words {
+padding: 0.8rem 1rem;
+border-left: 2px solid #9376df;
+background: linear-gradient(125deg, #090519f6, #110a28ed);
+}
+@media (min-width: 761px) {
+.labels:not(.console) .stop:not(.first) .words {
+max-width: min(46vw, 30rem);
+font-size: 1rem;
+}
+.labels:not(.console) .work > .aside.aside.aside {
+top: 4rem;
+}
+}
+@media (max-width: 760px) and (max-height: 710px) {
+.filmed .first .lede {
+font-size: 1.1rem;
+}
+.filmed .first .links {
+gap: 0 0.65rem;
+}
+.filmed:not(.console) .first {
+padding-bottom: 0.65rem;
+}
+.filmed:not(.console) .first .words {
+padding: 0.6rem 0.8rem 0.2rem;
+}
+.filmed:not(.console) .studio {
+padding-top: 34svh;
+}
+}
+
+
+
+.console.filmed .front .city {
+width: var(--skyline);
+right: auto;
+}
+.console.filmed .stop {
+margin-left: var(--skyline);
+align-content: center;
+padding: 0.75rem;
+min-height: 100dvh;
+}
+.console.filmed .first {
+padding-top: 3.7rem;
+}
+.console.filmed .stop .words {
+width: 100%;
+max-width: none;
+margin: 0;
+padding: 0.65rem 0.65rem 0.65rem 0.85rem;
+border-left: 2px solid #7fd8f3;
+background:
+linear-gradient(162deg, #141834dd, #110a24a6),
+repeating-linear-gradient(0deg, #09051f 0 1px, #170d2a 1px 4px);
+font-size: 1rem;
+line-height: 1.34;
+}
+.console .first .lede {
+font-size: 1.06rem;
+}
+.console .first .links {
+gap: 0 0.65rem;
+}
+.console.filmed .stop > .aside.aside.aside {
+position: relative;
+inset: auto;
+width: 100%;
+max-width: none;
+margin: 0.35rem 0 0;
+padding: 0.42rem 0.55rem 0.42rem 2.15rem;
+--aside-size: 0.88rem;
+}
+.console.filmed .stop > .aside.aside.aside::before {
+top: 0.46rem;
+left: 0.5rem;
+}
+.console.filmed .tools {
+position: fixed;
+bottom: 0.4rem;
+right: auto;
+left: 0.5rem;
+}
+.console.filmed .tools button {
+min-height: 44px;
+padding: 0 0.6rem;
+font-size: 0.92rem;
+}
+.console.filmed .stop.end .notes {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 0 0.5rem;
+}
+.console .notes li,
+.console .tubes li {
+padding: 0;
+font-size: 1rem;
+}
+.console {
+--exits-top: 3px;
+}
+
+
+@media (max-width: 760px), (max-height: 624px) {
+.filmed .studio .words {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+}
+.filmed .studio .words > .lede,
+.filmed .studio .words > p:nth-of-type(2) {
+order: 1;
+margin-top: 0.75rem;
+}
+.filmed .studio .words > .apps {
+width: 100%;
+padding-top: 0.22rem;
+margin-top: 0.15rem;
+}
+.filmed .studio .apps .app {
+display: grid;
+grid-template-columns: minmax(0, 1fr) minmax(0, 50%);
+gap: 0 0.5rem;
+align-items: center;
+}
+.filmed .studio .app h3 {
+font-size: 1.08rem;
+line-height: 1.15;
+margin: 0;
+}
+.filmed .studio .app p:first-of-type {
+grid-column: 1/-1;
+}
+.filmed .studio .app p:last-of-type {
+grid-area: 1/2;
+justify-self: end;
+margin: 0;
+text-align: right;
+}
+.filmed .studio .app p:last-of-type a {
+display: grid;
+align-content: center;
+padding: 0;
+}
+.filmed .studio .apps-nav {
+margin-top: 0.15rem;
+}
+.filmed .studio .fire {
+margin-top: 0.25rem;
+}
+}
+@media (max-width: 760px) {
+.filmed:not(.console) .front .tools {
+top: 1.2rem;
+bottom: auto;
+left: var(--gutter);
+right: auto;
+}
+.filmed:not(.console) .tools button {
+padding: 0 0.75rem;
+min-height: 44px;
+}
+}
+@media (max-width: 359px) {
+.filmed:not(.console) .tools button {
+padding-inline: 0.5rem;
+}
+}
+
+
+.filmed:not(.labels) .studio .words {
+position: relative;
+isolation: isolate;
+max-width: min(29rem, 30.25vw);
+}
+.filmed:not(.labels) .studio .words::before {
+content: '';
+position: absolute;
+z-index: -1;
+inset: -1.1rem -0.87rem -1rem -1.25rem;
+pointer-events: none;
+background: linear-gradient(112deg, #080413e8, #110821c7 73%, #090416d4);
+border-left: 2px solid #ffb568;
+border-block: 1px solid #b984ea61;
+box-shadow: 0 0.63rem 2rem #02001361;
 }

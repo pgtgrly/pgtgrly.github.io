@@ -2,8 +2,10 @@
 
 import{clamp,rng,smooth}from'/remix/parts/kit/shape.js';
 import{block}from'../mould/ground.js';
+import{still}from'../page.js';
 import{trip,toNet}from'./trip.js';
 import{under}from'./lens.js';
+import{FOREST}from'./road.js';
 import{throwOat}from'./oats.js';
 import*as bugs from'./bugs.js';
 import*as guide from'./guide.js';
@@ -26,12 +28,15 @@ if(many!==trip.salt.length)dam();
 };
 const strew=(x,d,far)=>{
 const{salt,t}=trip;
-salt.push({x,d,r:clamp(far*0.1,26,70),end:t+14,born:t,seed:Math.random()});
+
+const born=still?t-1.6:t;
+salt.push({x,d,r:clamp(far*0.1,26,70),end:t+14,born,seed:Math.random()});
 if(salt.length>HEAPS)salt.shift();
 dam();
 };
 export const give=(x,y,tool)=>{
 if(guide.touch(x,y)||bugs.touch(x,y)||shake(x,y))return;
+if(trip.d>FOREST)return;
 const p=under(x,y);
 if(!p)return;
 const far=Math.hypot(p[0]-trip.cam.E[0],p[1]-trip.d);

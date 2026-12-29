@@ -86,9 +86,15 @@ split:before.length,
 
 wish(){
 if(!this.spot)return;
-const{wordOf}=this.w;
-for(const app of apps.list.length?apps.list:[null])
-for(const burst of[false,true])wordOf.call(this.w,this.#scene(app,burst));
+const list=apps.list;
+if(!list.length)return void this.w.wordOf(this.says);
+const at=list.indexOf(this.app);
+const order=[0,1,-1,2,-2].slice(0,list.length);
+for(const d of order){
+const app=list[(at+d+list.length)%list.length];
+this.w.wordOf(this.#scene(app,false));
+if(app.spell?.length)this.w.wordOf(this.#scene(app,true));
+}
 }
 
 light(){

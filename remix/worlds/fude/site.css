@@ -135,10 +135,14 @@ top: min(10.5vh, 6rem);
 }
 .links a {
 display: inline-block;
+min-width: 44px;
 min-height: 44px;
 padding-block: 0.6em;
 margin-right: 1.1rem;
 font-size: 1.05rem;
+}
+.links a:last-child {
+margin-right: 0;
 }
 .painted .first .aside.aside.aside {
 left: 58vw;
@@ -333,41 +337,33 @@ top: 3.4rem;
 }
 
 
-.plain .stop,
-html:not(.js) .stop {
+html:not(.painted) .stop {
 max-width: 44rem;
 margin: 0 auto;
 padding: 2.4rem var(--side) 1.2rem;
 }
-.plain .first,
-html:not(.js) .first {
+html:not(.painted) .first {
 padding-top: 4.5rem;
 }
 
-.plain .first .hold::before,
-html:not(.js) .first .hold::before {
-content: '';
-display: block;
-aspect-ratio: 1200 / 630;
-margin: 0 calc(-0.6 * var(--side)) 1.4rem;
-background: url(og.jpg) center / cover;
+.first h1 .proof {
 mix-blend-mode: multiply;
 -webkit-mask: linear-gradient(90deg, #0000, #000 8% 92%, #0000);
 mask: linear-gradient(90deg, #0000, #000 8% 92%, #0000);
 }
-.plain h1,
-html:not(.js) h1 {
+html:not(.painted) h1 {
 margin: 0 0 1rem;
 font-size: clamp(2.6rem, 9vw, 5rem);
 }
-.plain li,
-html:not(.js) li {
+html:not(.painted) li {
 margin-bottom: 0.9rem;
 }
-.plain .hold > .aside,
-.plain .fire,
-.plain .tools,
-html:not(.js) :is(#sheet, .hold > .aside, .fire, .tools) {
+
+html:not(.painted) #sheet {
+visibility: hidden;
+pointer-events: none;
+}
+html:not(.painted) :is(.hold > .aside, .fire, .tools) {
 display: none;
 }
 
@@ -422,5 +418,130 @@ margin-top: 0.26rem;
 }
 .studio .fire {
 margin-top: 0.18rem;
+}
+}
+
+
+@media (min-aspect-ratio: 9/10) and (max-width: 56rem) {
+.painted :is(.studio, .job) .words {
+width: min(94vw, max(17rem, 44vw));
+}
+.painted .studio .words {
+font-size: 1rem;
+line-height: 1.38;
+}
+.studio .app p {
+margin: 0;
+}
+.studio .words h2 {
+font-size: clamp(1.32rem, 4.1vw, 1.7rem);
+}
+}
+@media (min-aspect-ratio: 9/10) and (max-height: 35rem) {
+
+
+.painted .tools {
+position: absolute;
+}
+.painted .stop .words {
+top: 3.4rem;
+}
+.painted .first .words {
+width: min(85vw, 20rem);
+}
+.painted .first .aside.aside.aside {
+top: auto;
+bottom: 1rem;
+left: auto;
+right: var(--side);
+}
+.painted .first .lede {
+font-size: 1.24rem;
+}
+.painted .long .words :is(a, button) {
+scroll-margin-block: 3.5rem 1rem;
+}
+}
+.app .chop {
+display: none;
+}
+html:not(.painted) .app .chop {
+display: block;
+float: right;
+width: min(25%, 5.3rem);
+height: auto;
+margin: 0.12rem 0 0.34rem 0.7rem;
+pointer-events: none;
+}
+
+
+
+.front h1 .proof {
+display: none;
+}
+@media (forced-colors: none) {
+html:is(.plain, :not(.js)) .front h1 span {
+display: none;
+}
+html:is(.plain, :not(.js)) .front h1 .proof {
+display: block;
+height: auto;
+width: 100%;
+}
+}
+@media (forced-colors: none) {
+html:is(.plain, :not(.js)) .first h1 {
+margin-inline: calc(-0.6 * var(--side));
+}
+}
+
+@media (min-width: 32rem) and (max-height: 29rem) and (forced-colors: none) {
+html:is(.plain, :not(.js)) .front .first {
+padding-top: 3.85rem;
+}
+html:is(.plain, :not(.js)) .first .words {
+display: grid;
+align-items: center;
+grid-template-columns: minmax(0, 1.42fr) minmax(12rem, 1fr);
+gap: 0.64rem 1.1rem;
+}
+html:is(.plain, :not(.js)) .first h1 {
+margin: 0 0 0 calc(-0.65 * var(--side));
+}
+html:is(.plain, :not(.js)) .first .lede {
+margin: 0;
+font-size: clamp(1.05rem, 3vw, 1.32rem);
+}
+html:is(.plain, :not(.js)) .first .links {
+margin-top: 0;
+grid-column: 1/-1;
+text-align: center;
+}
+}
+
+@media (max-aspect-ratio: 9/10) and (min-height: 43.01rem) {
+
+
+.painted .studio .words {
+top: 3.75rem;
+}
+.painted .studio .painters {
+position: absolute;
+pointer-events: none;
+right: 0;
+bottom: 0;
+width: 62vw;
+height: 22svh;
+}
+}
+
+@media (max-aspect-ratio: 1) and (max-height: 43rem) {
+.app .chop {
+display: block;
+float: right;
+width: min(23%, 5rem);
+height: auto;
+margin: 0.1rem 0 0.3rem 0.55rem;
+pointer-events: none;
 }
 }

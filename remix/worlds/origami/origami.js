@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{bookmark}from'/remix/parts/reader.js';
 import{calm,canvas,pinned,query,root,still}from'./page.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{loaded}from'/remix/parts/faces.js';
@@ -10,10 +11,12 @@ import{Stops}from'./stops.js';
 import{fibre}from'./fibre.js';
 import{plan}from'./tune.js';
 
+const lowPower=document.documentElement.hasAttribute('data-low-power');
+
 const MODELS=['crane','fox','boat','botch','bomb','penguin','frame'],
 PIECES=['tummy','pad','strip','cup','fetch','coat','ear'],
-MANY=still?40:16,
-MOST=matchMedia('(pointer: coarse)').matches?1.9e6:2.8e6,
+MANY=lowPower?8:still?40:16,
+MOST=lowPower?8.5e5:matchMedia('(pointer: coarse)').matches?1.9e6:2.8e6,
 SLOW=26,
 LEAST=0.45,
 LONGEST=0.05;
@@ -29,7 +32,7 @@ came(m);
 if(names.every((n)=>models[n]))all();
 },
 here=()=>
-(["/remix/worlds/origami/models.js","/remix/worlds/origami/cast.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./models.js')).then(({make})=>names.forEach((n)=>models[n]||take(make(n)))).catch(no);
+import('./models.js').then(({make})=>names.forEach((n)=>models[n]||take(make(n)))).catch(no);
 try{
 const w=new Worker(new URL('./folder.js',import.meta.url),{type:'module'});
 w.onmessage=({data})=>take(data);
@@ -60,7 +63,7 @@ size(){
 const w=innerWidth,
 h=canvas.clientHeight||innerHeight;
 if(!w||!h)return;
-const most=Math.min(devicePixelRatio||1,2)*this.scale,
+const most=Math.min(devicePixelRatio||1,lowPower?1:2)*this.scale,
 d=Math.min(Math.max(0.6,most),Math.sqrt(MOST/(w*h)));
 this.light.size(Math.round(w*d),Math.round(h*d));
 this.scene.size(w,h);
@@ -73,7 +76,7 @@ this.left=still||calm?(this.light.float?MANY:1):0;
 this.wake();
 }
 wake(){
-if(!this.raf&&!pinned)this.raf=requestAnimationFrame((t)=>this.#frame(t));
+if(!this.raf&&!pinned&&!document.hidden)this.raf=requestAnimationFrame((t)=>this.#frame(t));
 }
 #frame(t){
 this.raf=0;
@@ -118,7 +121,10 @@ passive:true,
 });
 document.addEventListener('visibilitychange',()=>{
 this.last=0;
-if(!document.hidden)this.wake();
+if(document.hidden){
+cancelAnimationFrame(this.raf);
+this.raf=0;
+}else this.wake();
 });
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
@@ -149,7 +155,7 @@ if(pinned)stops.go(stops.where());
 }
 
 async function begin(){
-const light=new Light(canvas,{small:innerWidth<700});
+const light=new Light(canvas,{small:lowPower||innerWidth<700});
 light.picture('tFibre',fibre(),true);
 await loaded;
 const page=new Page(light),
@@ -159,10 +165,16 @@ for(let i=0;i<200&&!light.ready();i++)await new Promise((go)=>setTimeout(go,16))
 light.check();
 const all=foldAll(models,()=>page.wake()).then(()=>scene.duo.open(models));
 if(pinned||still||calm)await all;
+
+
+const restore=bookmark('.act');
+root.classList.add('js','lit');
+page.size();
+restore((i,_,control)=>scene.stops.read(i,control));
+scene.u=scene.stops.where();
 scene.tick(0);
 scene.draw();
 page.shown=true;
-root.classList.add('lit');
 page.listen();
 pose(page);
 if(pinned){

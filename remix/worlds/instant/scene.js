@@ -51,9 +51,12 @@ botch,
 }from'./instant/second.js';
 import{cut,tiles}from'./instant/tiles.js';
 import{dwell}from'/remix/parts/dwell.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{apps}from'/remix/parts/apps.js';
 import{loaded}from'/remix/parts/faces.js';
 import{sound}from'./instant/sound.js';
+
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 
 const root=document.documentElement,
 $=(s,e=document)=>e.querySelector(s),
@@ -90,13 +93,13 @@ film:new Program(WHOLE,FILM),
 };
 await compiled(frame,Object.values(P));
 Object.assign(P,{
-soft:new Program(WHOLE,`#define TAPS ${soft?26:44}\n`+SOFT),
+soft:new Program(WHOLE,`#define TAPS ${lowPower||soft?26:44}\n`+SOFT),
 slug:box(SLUG),
-fire:box(`#define FSTEPS ${soft?26:46}\n`+FIRE),
+fire:box(`#define FSTEPS ${lowPower||soft?26:46}\n`+FIRE),
 front:box(FRONT),
 spark:new Program(SPARK_V,SPARK_F),
 });
-const MAX_PIXELS=matchMedia('(pointer: coarse)').matches?1.9e6:2.65e6;
+const MAX_PIXELS=lowPower?8.5e5:matchMedia('(pointer: coarse)').matches?1.9e6:2.65e6;
 const main=new Sheet({deep:true,many:true,mip:true}),
 under=new Sheet({deep:true,mip:true}),
 sharp=new Sheet(),
@@ -185,7 +188,9 @@ flag:0.93,
 t:0.742,
 eye:[14.6,3.0,16.5],
 at:[pick(12.4,12.5),pick(3.9,3.7),0.4],
-wide:pick(19.6,13),
+
+
+wide:pick(Math.max(19.6,(11.7*W)/H),13),
 put:pick([0.25,0],[-0.1,0.36]),
 gel:[0.012,0.02,0.085],
 glow:[12,3,13,0.7],
@@ -278,7 +283,7 @@ all.push(
 ...spray('loop',26,r,32,0.22,0.5),
 ...spray('juice',200,r,30,0.12,0.2),
 ...spray('crumb',220,r,32,0.1,0.5),
-...pour(soft?420:900,r,jar),
+...pour(lowPower||soft?420:900,r,jar),
 ...burst('shard',90,r,[WHERE.bulb[0],WHERE.bulb[1]-1.02,WHERE.bulb[2]],HIT.bulb,26,0.3,-2),
 ...burst('spark',420,r,B0,HIT.bomb,120,0.035,8),
 ...burst('iron',34,r,B0,HIT.bomb,44,0.3,6),
@@ -730,7 +735,7 @@ const wasP=W/H<0.82,
 had=!!crowd;
 W=w;
 H=h;
-dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(MAX_PIXELS/(W*H)));
+dpr=Math.min(devicePixelRatio||1,lowPower?1:2,Math.sqrt(MAX_PIXELS/(W*H)));
 if(!had||wasP!==W/H<0.82)layout();
 sheets();
 measure();
@@ -748,7 +753,8 @@ view=viewAt(dwell(u));
 time=clamp(view.t+nudge,0,1);
 }
 function face(){
-clock.textContent=time.toFixed(3);
+const label=time.toFixed(3);
+if(clock.textContent!==label)clock.textContent=label;
 rule.style.transform=`scaleX(${time.toFixed(4)})`;
 }
 let run_=null;
@@ -865,9 +871,32 @@ render();
 return true;
 };
 
+
+apps.onFrame(({app,d})=>{
+signs=cut(app);
+if(!still){
+flash=0.38;
+signs.start=performance.now();
+signs.way=d;
+}
+dirty=2;
+});
+
 if(!size())await new Promise((go)=>addEventListener('resize',()=>size()&&go(),{once:true}));
+const restore=bookmark('.part');
 root.classList.add('lit');
 measure();
+function reveal(u,_,control){
+scrollTo({top:toY(u),behavior:'instant'});
+if(!control)return;
+const copy=control.closest('.copy');
+const frame=copy.getBoundingClientRect();
+const card=control.closest('.apps').getBoundingClientRect();
+const r=card.height+12<=frame.height?card:control.getBoundingClientRect();
+if(r.bottom>frame.bottom-6)copy.scrollTop+=r.bottom-frame.bottom+6;
+else if(r.top<frame.top+6)copy.scrollTop+=r.top-frame.top-6;
+}
+restore(reveal);
 shown=pin??(still?Math.round(toU(scrollY)):toU(scrollY));
 put(shown);
 say(shown);
@@ -885,15 +914,25 @@ render();
 document.title=title+' ready';
 started=pin===null;
 
-addEventListener('resize',()=>{
-if(size()){
+function resize(){
+if(!root.classList.contains('lit'))return;
+const turning=W!==innerWidth;
+if(!size())return;
 if(pin!==null){
 put(at);
 render();
+}else if(turning){
+
+
+const part=parts[Math.round(shown)];
+const arrow=apps.visibleArrow;
+const control=arrow&&part.el.contains(arrow)?arrow:readingApp(false,part.el);
+reveal(control?Math.round(shown):shown,part.el,control);
 }
 dirty=3;
 }
-});
+addEventListener('resize',resize);
+if(W!==innerWidth||H!==innerHeight)resize();
 document.fonts?.ready.then(measure);
 let gone=false;
 canvas.addEventListener('webglcontextlost',()=>{
@@ -919,16 +958,6 @@ flash=0.8;
 dirty=2;
 });
 }
-
-apps.onFrame(({app,d})=>{
-signs=cut(app);
-if(!still){
-flash=0.38;
-signs.start=performance.now();
-signs.way=d;
-}
-dirty=2;
-});
 if(pin===null){
 let then=performance.now(),
 slowOnes=0,

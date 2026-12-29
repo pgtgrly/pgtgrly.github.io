@@ -44,6 +44,68 @@ v,
 );
 return mix(a,b,w)*2-1;
 }
+
+
+
+
+function plane(xs,y){
+const Y=Math.floor(y);
+y-=Y;
+const v=y*y*(3-2*y);
+const ix=Int32Array.from(xs,Math.floor);
+const blend=xs.map((x,i)=>{
+const t=x-ix[i];
+return t*t*(3-2*t);
+});
+let at=-Infinity,
+a=new Float64Array(xs.length),
+b=new Float64Array(xs.length);
+function line(row,z){
+for(let i=0;i<row.length;i++){
+const x=ix[i],
+u=blend[i];
+row[i]=mix(
+mix(hash(x,Y,z),hash(x+1,Y,z),u),
+mix(hash(x,Y+1,z),hash(x+1,Y+1,z),u),
+v,
+);
+}
+}
+return(z,out,gain)=>{
+const Z=Math.floor(z);
+if(at!==Z){
+if(Z===at+1)[a,b]=[b,a];
+else line(a,Z);
+line(b,Z+1);
+at=Z;
+}
+z-=Z;
+const w=z*z*(3-2*z);
+for(let i=0;i<out.length;i++)out[i]+=gain*(mix(a[i],b[i],w)*2-1);
+};
+}
+
+
+export function surveyLine(xs,y,layers=1){
+const passes=[],
+heights=new Float64Array(xs.length);
+for(let i=0;i<layers;i++){
+passes.push(plane(xs,y));
+xs=xs.map((x)=>x*2.03+11.3);
+y=y*2.03+5.7;
+}
+return(z)=>{
+heights.fill(0);
+let gain=layers===1?1:0.5;
+for(const pass of passes){
+pass(z,heights,gain);
+gain*=0.5;
+z=z*2.03+7.1;
+}
+return heights;
+};
+}
+
 export const fbm=(x,y,z,n=4)=>{
 let s=0,
 a=0.5;

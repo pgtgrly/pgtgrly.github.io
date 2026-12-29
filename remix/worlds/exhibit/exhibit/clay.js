@@ -220,9 +220,48 @@ return(
 (Math.sqrt(a*a+g*g+f*f)-(p.ra+(p.rb-p.ra)*t))*Math.min(1,0.35+0.65*p.flat)
 );
 }
+
+
+
+
+bounds(){
+const limits=new Float64Array(this.p.length*5);
+for(let i=0;i<this.p.length;i++){
+const p=this.p[i],
+k=i*5;
+if(p.kind===2){
+limits[k+3]=Infinity;
+continue;
+}
+const h=p.kind===1?p.h*0.5:0;
+for(let j=0;j<3;j++)limits[k+j]=p.c[j]+p.m[3+j]*h;
+if(p.kind===1){
+const spread=Math.max(1,p.flat);
+limits[k+3]=h+Math.max(p.ra,p.rb)*spread+1e-7;
+limits[k+4]=spread/Math.min(1,0.35+0.65*p.flat);
+}else{
+const r=Math.max(...p.r);
+limits[k+3]=r+1e-7;
+limits[k+4]=r/Math.min(...p.r);
+}
+}
+return(this.limits=limits);
+}
+beyond(j,x,y,z,d){
+const a=this.limits,
+k=5*j;
+const dx=x-a[k],
+dy=y-a[k+1],
+dz=z-a[k+2];
+const radius=a[k+3]+Math.max(0,d)*a[k+4];
+return dx*dx+dy*dy+dz*dz>radius*radius;
+}
 at(x,y,z){
+if(!this.limits||this.limits.length!==5*this.p.length)this.bounds();
 let d=1e3;
-for(const p of this.p){
+for(let i=0;i<this.p.length;i++){
+const p=this.p[i];
+if(this.beyond(i,x,y,z,(p.cut?-d:d)+p.k))continue;
 const e=this.one(p,x,y,z),
 k=p.k;
 if(p.cut){
@@ -240,10 +279,13 @@ return this.after?this.after(x,y,z,d):d;
 held(x,y,z,soft){
 let lo=1e9;
 const w=new Map();
-for(const p of this.p)
+if(!this.limits||this.limits.length!==5*this.p.length)this.bounds();
+for(let i=0;i<this.p.length;i++){
+const p=this.p[i];
 if(!p.cut){
-p.e=this.one(p,x,y,z);
+p.e=this.beyond(i,x,y,z,lo+soft*4.61)?Infinity:this.one(p,x,y,z);
 if(p.e<lo)lo=p.e;
+}
 }
 for(const p of this.p)
 if(!p.cut){

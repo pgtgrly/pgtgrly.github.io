@@ -984,39 +984,20 @@ box-shadow:
 0.07rem 0.28rem 0 0.78rem #9d5626,
 0.27rem 1.81rem 2.18rem #1f1c094a;
 }
-.harvest .label::before,
-.harvest .label::after {
+
+
+.harvest .label::before {
 content: '';
 position: absolute;
-left: -1.69rem;
-top: 1.58rem;
-bottom: 1.62rem;
-width: 2.89rem;
+top: 1.5rem;
+bottom: 1.52rem;
+left: -1.68rem;
+width: 3.68rem;
 pointer-events: none;
-background: repeating-linear-gradient(
-transparent 0 0.7rem,
-#5c260c 0.725rem 0.784rem,
-#d27e21 0.8rem,
-#fff0a5 0.914rem,
-#ad5e25 1rem,
-#591d05 1.06rem 1.16rem,
-#6d3a1686 1.18rem,
-transparent 1.39rem 2.78rem
-);
-border-radius: 0.18rem;
+background-image: url(./binding.svg);
+background-size: 100% 2.78rem;
+background-repeat: no-repeat round;
 z-index: 1;
-}
-.harvest .label::after {
-background: radial-gradient(
-circle at 80% 0.94rem,
-#412609 0 0.27rem,
-#946028 0.28rem 0.33rem,
-transparent 0.37rem
-)
-0 0/100% 2.78rem;
-left: -1.16rem;
-width: 3.08rem;
-z-index: auto;
 }
 .folio {
 display: flex;
@@ -1081,12 +1062,8 @@ padding-right: 0.91rem;
 left: 0.28rem;
 }
 .harvest .label::before {
-width: 2.31rem;
-left: -1.21rem;
-}
-.harvest .label::after {
-width: 2.69rem;
-left: -1.03rem;
+width: 3.04rem;
+left: -1.24rem;
 }
 .folio h2 {
 font-size: 2.17rem;
@@ -1432,5 +1409,50 @@ grid-template-rows: auto minmax(58svh, 1fr) auto;
 }
 :where(.lit, .developing) .front main .stop [data-view] {
 min-height: min(68vw, 58svh);
+}
+}
+
+.front li bdi {
+display: inline-block;
+max-width: 100%;
+vertical-align: top;
+}
+.front .cuttings a {
+text-decoration: none;
+}
+.cuttings b {
+font-weight: inherit;
+text-decoration: underline;
+text-decoration-thickness: 0.067em;
+text-underline-offset: 0.145em;
+}
+.cuttings a:is(:hover, :focus-visible) b {
+text-decoration-thickness: 0.12em;
+}
+@media (max-width: max(554px, 34.625rem)) {
+:where(.lit, .developing) .bay.harvest {
+padding-block: 0.2rem 1.25rem;
+gap: 0.1rem;
+}
+.harvest .label {
+width: min(89vw, 30rem);
+margin-block: 0.16rem;
+padding-block: 0.65rem 1.01rem;
+}
+.harvest .cuttings {
+margin-top: 0.25rem;
+}
+.harvest .cuttings a {
+min-height: 44px;
+padding-block: 0.22rem 0.27rem;
+}
+.harvest .cuttings span {
+margin-top: 0.13rem;
+}
+.harvest .cuttings a::before {
+top: 0.56rem;
+}
+.harvest .cuttings a::after {
+top: 0.37rem;
 }
 }

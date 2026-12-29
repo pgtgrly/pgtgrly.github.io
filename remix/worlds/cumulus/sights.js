@@ -229,7 +229,7 @@ slim:{x:0,y:2,room:5.1,grow:1},
 const BESIDE={far:8.2,wide:2.5,slim:1.35,y:-2.25};
 
 export class Sights{
-constructor(flight,{slim,talks,calm}){
+constructor(flight,{slim,talks,calm,shape}){
 const size=slim?'slim':'wide';
 const z=(stop)=>flight.z(flight.at(stop));
 Object.assign(this,{flight,slim,calm});
@@ -237,12 +237,13 @@ this.rows=new Rows(z('job'),slim);
 this.storm=new Storm(z('talks'),slim,talks);
 this.pages=new Pages(z('writing'),slim);
 this.dream=new Dream(flight,slim);
-this.crewAt=CREW[size];
+this.crewAt={...CREW[size]};
 this.crew=new Crew({home:this.crewAt.home,far:this.crewAt.throws});
 if(flight.at('apps')>=0){
-this.showAt=SHOW[size];
+this.showAt={...SHOW[size]};
 this.show=new Show(this.showAt.room,calm);
 }
+if(shape)this.fit(shape);
 
 this.runner=new Crew({home:40,far:[0,0]});
 this.speed=0;
@@ -338,6 +339,29 @@ glow:ORANGE,
 });
 }
 return out;
+}
+
+
+
+fit(shape){
+const frame=(stop,far)=>{
+const{eye,lens}=this.flight.camera(this.flight.at(stop),shape,[0,0]);
+return{
+x:(fraction)=>eye[0]+(2*fraction-1)*lens[0]*far,
+y:(fraction)=>eye[1]+((1-2*fraction)*lens[1]+lens[2])*far,
+height:2*lens[1]*far,
+};
+};
+const group=frame('studio',CREW.far);
+const grow=this.slim?Math.min(1.18,group.height*0.12):1;
+this.crewAt.grow=grow;
+this.crewAt.x=group.x(this.slim?0.5:0.715)-0.48*grow;
+this.crewAt.y=group.y(this.slim?0.345:0.8);
+if(!this.showAt)return;
+const app=frame('apps',SHOW.far);
+this.showAt.x=app.x(this.slim?0.5:0.735);
+this.showAt.y=app.y(this.slim?0.205:0.47);
+this.showAt.grow=this.slim?Math.min(1.15,app.height*0.105):1;
 }
 
 

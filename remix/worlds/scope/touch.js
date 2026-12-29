@@ -4,7 +4,7 @@ import{state}from'./state.js';
 import{w,sheets,S,N}from'./box.js';
 import{soon,onGlass}from'./dials.js';
 import{where,step,go}from'./tuner.js';
-import{still,MAJOR,canvas}from'./page.js';
+import{still,MAJOR,canvas,signal}from'./page.js';
 import{run}from'./scene.js';
 import*as F from'./figures.js';
 import{stale}from'./writing.js';
@@ -38,7 +38,10 @@ const i=el.dataset.pick;
 w.pick=i!=null?+i:w.pick;
 soon();
 };
-document.addEventListener('focusin',(e)=>{
+document.addEventListener(
+'focusin',
+(e)=>{
+if(!state.ready)return;
 const i=sheets.findIndex((s)=>s.contains(e.target));
 if(i<0){
 state.hover=null;
@@ -56,7 +59,9 @@ return;
 }
 }
 if(e.target.matches(':focus-visible'))ring(e.target);
-});
+},
+{signal},
+);
 
 const wait=document.querySelector('[data-do=wait]');
 let settled=false;
@@ -68,6 +73,8 @@ wait.dataset.off??=word.textContent;
 word.textContent=settled?wait.dataset.on:wait.dataset.off;
 stale(1);
 };
+signal.addEventListener(
+'abort',
 apps.on(()=>{
 const s=S[1];
 s.state=null;
@@ -76,7 +83,9 @@ s.drawn=s.hit=1;
 s.jolt=0.05;
 s.when=state.boom=state.off=0;
 soon();
-});
+}),
+{once:true},
+);
 
 export const light=()=>{
 if(!speller||apps.app!==speller)return;
@@ -113,15 +122,25 @@ if(still)soon();
 
 sound.play('touch');
 };
-canvas.addEventListener('click',(e)=>{
+canvas.addEventListener(
+'click',
+(e)=>{
+if(!state.ready)return;
 const p=onGlass(e.clientX,e.clientY);
 if(p){
 tap(p);
 soon();
 }
-});
-document.querySelector('[data-knob="channel"]')?.addEventListener('click',()=>go((state.current+1)%N));
-document.addEventListener('click',(e)=>{
+},
+{signal},
+);
+document
+.querySelector('[data-knob="channel"]')
+?.addEventListener('click',()=>go((state.current+1)%N),{signal});
+document.addEventListener(
+'click',
+(e)=>{
+if(!state.ready)return;
 const b=e.target.closest?.('[data-do]'),
 a=e.target.closest?.('a[href="#top"]');
 if(a){
@@ -140,4 +159,6 @@ if(d==='wait'){
 S[1].waited=!S[1].waited;
 soon();
 }
-});
+},
+{signal},
+);

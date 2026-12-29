@@ -4,6 +4,14 @@ import{output}from'/remix/parts/sound/page.js';
 import{U,STAR}from'./stone.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 export function hum(w){
+const{signal}=w;
+const sources=new Set();
+
+const voice=(source)=>{
+sources.add(source);
+source.onended=()=>sources.delete(source);
+return source;
+};
 const A=output(),
 out=A.createGain();
 out.gain.value=0;
@@ -30,7 +38,7 @@ l=l*0.985+(Math.random()*2-1)*0.1;
 d[i]=l;
 }
 const noise=(to)=>{
-const s=A.createBufferSource();
+const s=voice(A.createBufferSource());
 s.buffer=buf;
 s.loop=true;
 s.connect(to);
@@ -39,10 +47,14 @@ return s;
 };
 
 const room=A.createConvolver(),
-ir=A.createBuffer(2,A.sampleRate*2.6,A.sampleRate);
-for(let c=0;c<2;c++){
+small=w.soft||w.look.low,
+ir=A.createBuffer(small?1:2,A.sampleRate*(small?1.3:2.6),A.sampleRate);
+for(let c=0;c<ir.numberOfChannels;c++){
 const q=ir.getChannelData(c);
-for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3.2);
+for(let i=0;i<q.length;i++){
+const decay=1-i/q.length;
+q[i]=(Math.random()*2-1)*decay*decay*decay;
+}
 }
 room.buffer=ir;
 room.connect(G(0.35));
@@ -53,7 +65,7 @@ wf=F('bandpass',700,0.6,water);
 noise(wf);
 const star=G(0,wet),
 osc=[55,82.6,110.5,165.2,220.9].map((f,i)=>{
-const o=A.createOscillator();
+const o=voice(A.createOscillator());
 o.type=i<2?'sawtooth':'sine';
 o.frequency.value=f;
 o.connect(F('lowpass',240+i*160,0.5,G([0.3,0.16,0.22,0.12,0.07][i],star)));
@@ -64,7 +76,7 @@ fire=G(0,wet);
 noise(F('lowpass',160,1,fire));
 const chirp=()=>{
 const t=A.currentTime,
-o=A.createOscillator(),
+o=voice(A.createOscillator()),
 g=G(0,wet),
 f=2100+Math.random()*1700,
 n=2+Math.floor(Math.random()*4);
@@ -82,9 +94,9 @@ o.stop(t+n*0.13+0.1);
 };
 const boom=(f,len,v)=>{
 const t=A.currentTime,
-o=A.createOscillator(),
+o=voice(A.createOscillator()),
 g=G(0,wet),
-n=A.createBufferSource(),
+n=voice(A.createBufferSource()),
 ng=G(0,wet);
 o.frequency.setValueAtTime(f,t);
 o.frequency.exponentialRampToValueAtTime(f*0.3,t+len);
@@ -100,7 +112,9 @@ n.connect(F('lowpass',900,0.5,ng));
 n.start(t);
 n.stop(t+len);
 };
-let next=2,
+let echo=0,
+hush=0,
+next=2,
 on=false;
 w.every((dt)=>{
 if(!on)return;
@@ -120,22 +134,48 @@ if(w.u<4.4)chirp();
 w.star2.ears.push((a)=>{
 if(on&&a){
 boom(90,4.5,0.9);
-setTimeout(()=>on&&!document.hidden&&boom(60,5,0.5),180);
+clearTimeout(echo);
+echo=setTimeout(()=>on&&!document.hidden&&boom(60,5,0.5),180);
 }
 });
 w.boomed=()=>{
 if(on)boom(120,1.6,0.7);
 };
-document.addEventListener('visibilitychange',()=>{
+document.addEventListener(
+'visibilitychange',
+()=>{
 if(document.hidden)A.suspend();
 else if(on)A.resume();
-});
+},
+{signal},
+);
+signal.addEventListener(
+'abort',
+()=>{
+on=false;
+clearTimeout(echo);
+clearTimeout(hush);
+for(const source of sources){
+source.onended=null;
+source.stop();
+source.disconnect();
+}
+sources.clear();
+room.disconnect();
+lim.disconnect();
+out.disconnect();
+},
+{once:true},
+);
 return(v)=>{
+clearTimeout(echo);
+clearTimeout(hush);
+if(signal.aborted)return;
 on=v;
 if(v)A.resume();
 out.gain.setTargetAtTime(v?0.55:0,A.currentTime,0.3);
 if(!v)
-setTimeout(()=>{
+hush=setTimeout(()=>{
 if(!on)A.suspend();
 },1500);
 };

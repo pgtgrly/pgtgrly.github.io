@@ -60,7 +60,7 @@ this.snow=0;
 this.airs=[];
 this.page=0;
 const sun=(this.sun=new T.DirectionalLight('#fff',5)),
-map=w.phone?1024:1536;
+map=w.spare?768:w.phone||w.band?1024:1536;
 this.aim=new T.Object3D();
 sun.target=this.aim;
 sun.castShadow=true;

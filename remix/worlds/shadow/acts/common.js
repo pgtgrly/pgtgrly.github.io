@@ -2,7 +2,8 @@
 
 import{TAU,rng}from'/remix/parts/kit/shape.js';
 
-export const near=(a,b,k,dt)=>a+(b-a)*Math.min(1,k*dt);
+
+export const near=(a,b,k,dt)=>(dt===0?b:a+(b-a)*Math.min(1,k*dt));
 export const rnd=rng(91);
 
 export const settle=(P,x,y,dt,k=2.4)=>{

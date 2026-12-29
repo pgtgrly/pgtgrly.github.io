@@ -74,7 +74,8 @@ opacity: 1;
 .lit .on [data-lies] {
 will-change: transform;
 }
-.lit .on [data-lies] {
+.lit .on [data-lies],
+.lit .on .boards {
 pointer-events: auto;
 }
 
@@ -157,7 +158,7 @@ text-decoration-thickness: 0.09em;
 .note a:hover {
 text-decoration-thickness: 0.18em;
 }
-.note button {
+.note button:where(:not(.apps-nav > *)) {
 background: none;
 border: 0;
 padding: 0.1em 0;
@@ -378,7 +379,7 @@ cursor: pointer;
 .front .skip {
 background: #201811;
 color: #f6eede;
-z-index: 9;
+z-index: 99;
 }
 .lit .on [data-lies]:focus-within,
 .lit .on a:focus-visible {
@@ -521,7 +522,7 @@ gap: 1svh 1.4vw;
 padding-top: 4.4rem;
 }
 .lit .work .note {
-padding-right: 6.5rem;
+padding-right: max(1.75rem, 10vw - 3.75rem);
 }
 .lit .boards {
 max-width: 25rem;
@@ -539,6 +540,14 @@ font-size: 1.12em;
 --aside-gap: 0.7em;
 --aside-w: 60ch;
 }
+.lit .talks .plot {
+padding-top: max(0.65rem, 5svh);
+grid-template-rows: auto auto 1fr;
+}
+.lit .talks .talking {
+grid-column: 1 / 11;
+line-height: 1.15;
+}
 .lit .slabs {
 align-self: end;
 }
@@ -548,8 +557,9 @@ grid-template-rows: auto;
 }
 .lit .slabs > ul > li {
 grid-column: auto !important;
-padding: 0.9rem 1.1rem;
+padding: 0.8rem 1.1rem;
 font-size: 0.95rem;
+line-height: 1.22;
 }
 .lit .slabs details {
 bottom: calc(100% + 1.4svh);
@@ -642,10 +652,7 @@ position: absolute;
 z-index: -1;
 inset: 0 0 auto;
 height: 44rem;
-background:
-radial-gradient(circle at 84% 13rem, #6c7a37 0 4.6rem, #0000 4.8rem),
-radial-gradient(circle at 78% 15.5rem, #4d4a45 0 2.3rem, #0000 2.4rem),
-repeating-radial-gradient(circle at 84% 13rem, #b7a586 0 2px, #0000 4px 13px), var(--bg);
+background: repeating-radial-gradient(circle at 84% 13rem, #b7a586 0 2px, #0000 4px 13px), var(--bg);
 -webkit-mask: radial-gradient(circle at 84% 13rem, #000 24rem, #0000 27rem);
 mask: radial-gradient(circle at 84% 13rem, #000 24rem, #0000 27rem);
 }
@@ -686,7 +693,7 @@ margin-left: calc(var(--side) - 1.2rem);
 html:not(.lit) section.part {
 padding: 2.2rem var(--side);
 }
-html:not(.lit) .front :is(button, .aside) {
+html:not(.lit) .front :is(button:where(:not(.apps-nav > *)), .aside) {
 display: none;
 }
 html:not(.lit) li + li {
@@ -793,9 +800,6 @@ repeating-radial-gradient(ellipse at 76% 52%, #c8b498 0 1px, #eadcc7 3px, transp
 .lit .plot {
 padding-bottom: max(4.3rem, env(safe-area-inset-bottom) + 3.8rem);
 }
-.far .short {
-display: none;
-}
 .front :is(.top, .slabs, .slips, .links, .note) a,
 .front .note button,
 .front .sound,
@@ -823,12 +827,6 @@ bottom: calc(100% + 8svh);
 margin-bottom: 0.25rem;
 }
 @media (max-width: 64rem) {
-.far .long {
-display: none;
-}
-.far .short {
-display: inline;
-}
 .front .exits.exits.exits {
 left: 42vw;
 }
@@ -1009,5 +1007,226 @@ padding: 0.1rem 0.72rem;
 }
 .lit .boards .links {
 column-gap: 1rem;
+}
+}
+
+
+html .front .apps {
+container-type: inline-size;
+--app-w: 0px;
+box-sizing: border-box;
+width: 100%;
+min-width: 0;
+overflow-wrap: anywhere;
+}
+html .front .apps > .apps-nav {
+flex-wrap: nowrap;
+justify-content: flex-start;
+gap: 2px;
+margin: 0.37rem 0 0;
+}
+html .front .apps > .apps-nav > button {
+min-width: 44px;
+min-height: 44px;
+}
+@container (width < 278px) {
+html .front .apps > .apps-nav .dot {
+display: none;
+}
+html .front .apps > .apps-nav {
+justify-content: space-between;
+}
+}
+@container (width < 418px) {
+html .front .apps > .apps-nav:has([data-app='4']) .dot {
+display: none;
+}
+}
+.lit :is(.lantern, .pebble) {
+display: none;
+}
+html:not(.lit) .hero .plot {
+display: grid;
+grid-template-columns: minmax(0, 56%) minmax(0, 1fr);
+align-items: center;
+}
+html:not(.lit) .hero :is(.top, .note) {
+grid-column: 1/-1;
+}
+html:not(.lit) .hero h1 {
+padding-block: 1rem;
+padding-right: 0;
+font-size: clamp(2.75rem, 14.1vw, 11rem);
+overflow-wrap: anywhere;
+}
+html:not(.lit) .hero .rock {
+min-width: 0;
+padding-right: var(--side);
+margin: 0;
+max-width: 23rem;
+}
+html:not(.lit) .lantern {
+width: 100%;
+height: auto;
+display: block;
+}
+html:not(.lit) .pebble {
+float: right;
+width: clamp(5.25rem, 20vw, 7rem);
+height: auto;
+margin: 0 0 0.25rem 0.6rem;
+}
+html:not(.lit) .app {
+display: flow-root;
+}
+html:not(.lit) .front :is(.top, .links) a {
+min-width: 44px;
+justify-content: center;
+}
+@media (min-width: 70rem) {
+html:not(.lit) .hero .plot {
+grid-template-columns: minmax(0, min(56%, 45rem)) minmax(0, 1fr);
+}
+}
+.lit .studio .note {
+min-width: 0;
+width: 100%;
+}
+.lit .front :is(.top, .boards) a {
+min-width: 44px;
+justify-content: center;
+}
+@media (forced-colors: active) {
+.drawn .raked {
+forced-color-adjust: none;
+}
+.drawn .on [data-lies] {
+background: Canvas;
+color: CanvasText;
+}
+}
+
+
+@media (max-height: 37rem) and (min-aspect-ratio: 19/20) {
+.lit .hero .plot {
+padding-block: 4.2rem 1rem;
+}
+.lit .top {
+top: 0.57rem;
+gap: 0.75rem;
+}
+.lit .top a {
+padding-inline: 0.8rem;
+}
+.lit .hero .note {
+grid-column: 1/9;
+}
+.lit .hero .rock {
+height: 33svh;
+margin-bottom: 12svh;
+}
+.lit .hero .name {
+margin-bottom: 0.42rem;
+min-height: 6.3rem;
+}
+.lit .front .exits.exits.exits {
+left: 43vw;
+right: auto;
+--exits-top: 0.85rem;
+--exits-gap: 0.55rem;
+--exits-pad: 0.33rem;
+}
+.lit .hero .note .aside {
+--aside-gap: 0.4em;
+}
+.lit .studio .note a + button {
+margin-left: 0.35rem;
+}
+.lit .studio .note .aside {
+--aside-gap: 0.24em;
+line-height: 1.16;
+}
+.lit .studio .note p:has(> [data-boom]) {
+display: flex;
+gap: 0.4rem;
+align-items: center;
+}
+}
+@media (max-height: 24.5rem) and (min-aspect-ratio: 19/20) {
+.lit .hero .plot {
+grid-template-rows: minmax(0, 1fr) 0 auto;
+}
+.lit .hero .note {
+padding-right: 1.35rem;
+line-height: 1.22;
+}
+.lit .studio .plot {
+grid-template-rows: auto 0 minmax(0, 1fr);
+padding-top: 0.6rem;
+}
+.lit .studio .note {
+align-self: start;
+line-height: 1.19;
+grid-template-columns: minmax(0, 0.99fr) minmax(0, 1fr);
+column-gap: 1.4rem;
+}
+.lit .studio .raked {
+height: 25svh;
+}
+.lit .studio .note .apps-nav {
+margin-top: 0;
+}
+.lit .studio .note .big {
+font-size: 1.05em;
+line-height: 1.19;
+}
+.lit .writing .plot {
+padding-top: 0.45rem;
+padding-inline: 3.5vw;
+}
+.lit .writing .raked {
+height: 11svh;
+}
+.lit .writing .slips {
+gap: 2svh 1.8vw;
+padding-bottom: 0;
+}
+.lit .writing .slips li {
+font-size: 0.885rem;
+line-height: 1.12;
+padding: 0.22rem 0.36rem 0.34rem 0.81rem;
+}
+.lit .writing .slips li a {
+padding-block: 0.12rem;
+}
+.lit .writing .slips .all {
+padding-inline: 0.9rem;
+}
+}
+@media (max-height: 24.5rem) and (min-aspect-ratio: 19/20) {
+.lit .work .plot {
+padding-bottom: max(2rem, env(safe-area-inset-bottom));
+}
+.lit .hero .note .big {
+font-size: 1.015rem;
+line-height: 1.23;
+}
+.lit .work .note .aside {
+--aside-gap: 0.38em;
+line-height: 1.23;
+}
+.lit .work .note [data-tap] {
+display: block;
+margin-top: 0.3rem;
+}
+.lit .talks .raked {
+height: 13.5svh;
+}
+.lit .talks .plot {
+padding-bottom: 4.5rem;
+}
+.lit .talks .slabs li {
+padding-inline: 0.83rem;
+line-height: 1.18;
 }
 }

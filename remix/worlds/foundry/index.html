@@ -1,0 +1,127 @@
+---
+layout: null
+sitemap: false
+look: {"name": "foundry", "first_ink": "#ffe090", "title": "The foundry", "says": "Pour a name in hot iron, drop the hammer and follow the glowing billets out to the railway.", "theme_color": "#201e20", "name_first": true, "og_alt": "Molten iron runs from a moving ladle into glowing letters cut into a dark foundry mould.", "pair": 129, "type": ["black-ops-one-400.woff2", "saira-semi-condensed-400.woff2", "saira-semi-condensed-700.woff2"], "apps": "stamp", "music": "alone"}
+---
+{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="/remix/worlds/foundry/scene.js">
+<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/foundry/shop.js">
+<link rel="modulepreload" href="/remix/worlds/foundry/works.js">
+<link rel="modulepreload" href="/remix/worlds/foundry/cast.js">
+<link rel="modulepreload" href="/remix/worlds/foundry/hammer.js">
+<link rel="modulepreload" href="/remix/worlds/foundry/billows.js">
+<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/foundry/smiths.js">
+<link rel="modulepreload" href="/remix/worlds/foundry/moulds.js">
+<link rel="modulepreload" href="/remix/worlds/foundry/yard.js">
+<link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop furnace" data-stop="name">
+  <div class="menu">
+    <nav aria-label="Site">
+      {% include remix/site-links.html %}
+    </nav>
+    {% include remix/exits.html %}
+  </div>
+  <h1 data-view><span>{{ t.name }}</span></h1>
+  <div class="gate">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to pour the iron.</button></p>
+  </div>
+</header>
+<main id="more">
+  <section class="stop hammer" data-stop="talks" aria-labelledby="meet">
+    <div class="window" data-view></div>
+    <div class="sill">
+      <div class="cast">
+        <h2 id="meet">Talks</h2>
+        <p class="aside live"><button type="button" data-tap>Tap to drop the hammer.</button></p>
+      </div>
+      <p class="work">{{ t.job }} {{ t.talking }}</p>
+      <ul class="events">
+        {% for k in talks %}
+        <li><a href="{{ k.link }}">
+          <strong>{{ k.short }}</strong>
+          <span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span>
+        </a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop quench" data-stop="studio" aria-labelledby="shop">
+    <div class="rollers">
+      <div class="window" data-view></div>
+      <p class="aside live"><button type="button" data-tap>Tap to quench the steel.</button></p>
+    </div>
+    <div class="panel">
+      <h2 id="shop">{{ t.studio.name }}</h2>
+      <p class="about">{{ t.studio.line | join: " " }} {{ t.studio.about }} <span class="crew">{{ cast_line }}</span></p>
+      <a class="visit" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+      {% if game %}{% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}
+      {% include remix/apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop moulds" data-stop="writing" aria-labelledby="writing">
+    <div class="die">
+      <div class="window" data-view></div>
+      <p class="aside live"><button type="button" data-tap>Tap to turn the wheel.</button></p>
+    </div>
+    <div class="carbon">
+      <div class="rail">
+        <h2 id="writing">Writing</h2>
+        <a class="more" href="/remix/blog/">{{ t.say.posts }}</a>
+      </div>
+      <ol class="stories">
+        {% for q in remix_posts limit: 5 %}
+        <li><a href="{{ q.url }}">
+          <strong>{{ q.title }}</strong>
+          <span>{{ q.date | date: "%B %Y" }}</span>
+        </a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="stop yard" data-stop="end" aria-labelledby="find">
+  <div class="window" data-view></div>
+  <div class="dispatch">
+    <h2 id="find">Find me</h2>
+    <p class="aside live"><button type="button" data-tap>Tap to send the train.</button></p>
+    <ul class="contact-rows">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="return-rows">
+      {% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}
+      <a href="#top">Back to the furnace</a>
+    </p>
+  </div>
+</footer>
+<script type="module" src="/remix/worlds/foundry/scene.js"></script>
+</body>
+</html>

@@ -1,17 +1,16 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{gl,Program,buffer,layout,place,halls}from'./gpu.js';
+import{gl,Program,buffer,layout,place}from'./gpu.js';
 import{LIGHT,GLEAM}from'./hall/room.js';
 import{Pen}from'./hall/pen.js';
 import{SHADE}from'./tiles.js';
 
 const WHERE=`layout(location=0) in vec3 aP; uniform mat4 uAll,uModel;`;
 const HERE=place([0,0,0]);
-let[seen,dark,hall]=[null,null,-1];
+let seen,dark;
 
 function programs(){
-hall=halls;
 seen=new Program(
 WHERE+
 `layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; out vec3 vP,vN; out vec4 vC;
@@ -34,7 +33,7 @@ dark=new Program(WHERE+`void main(){ gl_Position=uAll*uModel*vec4(aP,1.); }`,`vo
 export class Thing{
 
 constructor(make){
-if(hall!==halls)programs();
+if(!seen)programs();
 const pen=make instanceof Pen?make:new Pen();
 if(pen!==make)make(pen);
 this.n=pen.data.length/10;

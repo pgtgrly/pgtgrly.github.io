@@ -673,3 +673,172 @@ padding-block: 0.52rem;
 margin-top: 0.18rem;
 }
 }
+
+
+html:not(.deep) :is(.studio, .writing) a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+}
+html:not(.deep) .studio .app a {
+display: flex;
+width: fit-content;
+}
+.studio :is(h2, h3) {
+overflow-wrap: anywhere;
+}
+.page nav a,
+.links a {
+min-height: 44px;
+align-content: center;
+min-width: 44px;
+}
+.studio .apps {
+--app-w: 0;
+}
+.deep .stop:not(.on) .apps-nav {
+pointer-events: none;
+}
+.deep .stop.on :is(.studio .copy, .talks .flat) {
+pointer-events: auto;
+}
+.deep :is(.studio .copy, .talks .flat) {
+overflow-y: auto;
+max-height: calc(100svh - 5rem);
+scrollbar-width: thin;
+}
+@media (min-width: 761px) and (min-aspect-ratio: 9/10) {
+.deep .studio .copy {
+left: clamp(1.8rem, 6vw, 7rem);
+width: clamp(19.5rem, 35vw, 33rem);
+}
+}
+@media (max-width: 22rem) {
+.deep .studio .copy {
+left: 0.65rem;
+right: 0.65rem;
+padding-inline: 0.85rem;
+}
+.deep .studio .go {
+gap: 0 0.65rem;
+}
+}
+@media (max-height: 34rem) and (min-aspect-ratio: 11/10) {
+.deep .studio .copy,
+.deep .talks .flat {
+inset: 1.15rem auto auto 1.15rem;
+transform: none;
+width: min(21rem, max(18.5rem, 44vw));
+font-size: 1rem;
+padding: 0.72rem 1rem;
+line-height: 1.25;
+}
+.deep .studio .copy h2 {
+font-size: 1.42rem;
+}
+.deep .studio .copy h3 {
+font-size: 1.3rem;
+margin-top: 0.5rem;
+}
+.deep .studio .copy > * + * {
+margin-top: 0.28rem;
+}
+.deep .studio .go {
+font-size: 1rem;
+}
+.deep .studio .app a {
+display: flex;
+width: fit-content;
+}
+}
+@media (forced-colors: active) {
+html:not(.deep) .page h1 {
+color: CanvasText;
+background: none;
+filter: none;
+}
+}
+
+.dawn {
+display: none;
+}
+html:not(.deep) .page {
+position: relative;
+background: linear-gradient(#261b0e 39%, #12100a);
+isolation: isolate;
+}
+html:not(.deep) .dawn {
+display: block;
+position: absolute;
+inset: 0 0 auto;
+width: 100%;
+height: 62%;
+z-index: -1;
+}
+html:not(.deep) .page .copy {
+position: relative;
+padding-top: clamp(11rem, 35svh, 27rem);
+}
+@media (max-height: 36rem) {
+html:not(.deep) .dawn {
+height: min(65svh, 15rem);
+}
+html:not(.deep) .page .copy {
+padding-top: 7rem;
+}
+}
+@media (min-width: 48rem) and (min-aspect-ratio: 6/5) {
+html:not(.deep) .page {
+align-content: center;
+}
+html:not(.deep) .dawn {
+width: 76%;
+height: 100%;
+left: auto;
+mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+html:not(.deep) .page .copy {
+padding-top: 3rem;
+}
+html:not(.deep) .page .copy :is(h1, .lede, nav) {
+max-width: 50%;
+}
+html:not(.deep) .page h1 {
+font-size: clamp(4.4rem, 12vw, 16rem);
+}
+}
+.app .leaflet {
+display: none;
+}
+html:not(.deep) .app .leaflet {
+display: block;
+float: right;
+width: min(26%, 6rem);
+height: auto;
+margin: 0.12rem 0 0.34rem 0.7rem;
+pointer-events: none;
+}
+
+html:not(.deep) .studio h2 {
+font-size: clamp(1.5rem, 8.8vw, 2.2em);
+text-wrap: balance;
+}
+
+
+@media (max-aspect-ratio: 1) and (max-height: 43rem) {
+.app .leaflet {
+display: block;
+float: right;
+width: min(21%, 5rem);
+height: auto;
+margin: 0.1rem 0 0.3rem 0.55rem;
+pointer-events: none;
+}
+}
+@media (max-width: 40rem) {
+.page nav[aria-label='Site'] {
+display: grid;
+grid-template-columns: repeat(3, max-content);
+justify-items: start;
+}
+}

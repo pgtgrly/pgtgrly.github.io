@@ -179,6 +179,7 @@ display: flex;
 gap: clamp(1.05rem, 1.78vw, 2.15rem);
 }
 .top a {
+min-width: 44px;
 justify-content: center;
 font: 400 1.12rem/1.1 var(--head);
 color: var(--exits-ink);
@@ -233,8 +234,37 @@ text-wrap: pretty;
 line-height: 1.16;
 text-decoration: none;
 }
-.entries a:hover {
+
+
+.entries a > span {
+overflow-wrap: anywhere;
+text-wrap: balance;
 text-decoration: underline;
+text-decoration-thickness: 0.06em;
+text-underline-offset: 0.13em;
+text-decoration-color: color-mix(in srgb, currentColor 74%, transparent);
+}
+.entries a:is(:hover, :focus-visible) > span {
+text-decoration-thickness: 0.1em;
+text-decoration-color: currentColor;
+}
+.entries small span {
+display: inline-block;
+max-width: 100%;
+vertical-align: top;
+}
+.drawer {
+display: flex;
+gap: 0.1rem 1rem;
+align-items: center;
+justify-content: space-between;
+flex-wrap: wrap;
+}
+.drawer h2 {
+margin: 0;
+}
+.drawer > a {
+white-space: nowrap;
 }
 .entries small {
 display: block;
@@ -867,4 +897,38 @@ clip-path: none;
 display: block;
 min-height: auto;
 }
+}
+
+
+.drawer + .entries {
+margin-top: 0.5em;
+}
+@media (max-width: 37rem) and (orientation: portrait) {
+:is(.lit, .developing) .spread[data-stop='glass'] {
+gap: 0.7rem;
+padding-block: 3.5svh;
+}
+:is(.lit, .developing) .spread[data-stop='glass'] [data-view] {
+height: min(40svh, 79vw);
+}
+.drawer + .entries li a {
+padding-block: 0.39em;
+}
+}
+
+
+
+.app svg.scarab {
+display: none;
+}
+html:not(.lit, .developing) .app p {
+display: flow-root;
+}
+html:not(.lit, .developing) .app svg.scarab {
+display: block;
+float: right;
+width: min(29%, 6rem);
+height: auto;
+margin: 0 0 0.22em 0.6em;
+pointer-events: none;
 }

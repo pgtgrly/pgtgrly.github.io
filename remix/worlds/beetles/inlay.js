@@ -2,17 +2,18 @@
 
 import{draw as mark}from'/remix/parts/marks.js';
 import{sin,wash}from'/remix/parts/paintbox.js';
-import{dark,gold}from'./chitin.js';
+import{dark,gold,low}from'./chitin.js';
 
 
 let pearl,current;
-const N=192;
+const N=192,
+DETAIL=low?1.5:2;
 function plate(app){
 if(!pearl){
 const tile=document.createElement('canvas');
-tile.width=tile.height=N*2;
+tile.width=tile.height=N*DETAIL;
 pearl=tile.getContext('2d',{willReadFrequently:true});
-pearl.setTransform(2,0,0,2,N,N);
+pearl.setTransform(DETAIL,0,0,DETAIL,tile.width/2,tile.height/2);
 pearl.lineCap='round';
 }
 const c=pearl;

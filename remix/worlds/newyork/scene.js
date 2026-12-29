@@ -217,7 +217,7 @@ return now-moved>180?Math.round(p):dwell(p,0.33);
 },
 opened(w){
 w.boards?.size();
-w.restore?.((i)=>scrollTo({top:w.scrollFor(i),behavior:'instant'}));
+w.restore?.((i,_stop,control)=>scrollTo({top:w.boards.readAt(i,control),behavior:'instant'}));
 },
 seed:3,
 far:1100,
@@ -262,6 +262,7 @@ keys:[
 },
 ],
 offset(w,u,tall,shift,lift){
+if(w.sideways&&u<0.4)return[0,-0.145*(1-smooth(0.06,0.4,u))];
 return w.boards?.frame(u,lift)??[0,0];
 },
 light:[
@@ -377,6 +378,7 @@ sunFrom:4,
 ],
 band:strip(),
 *build(w){
+w.sideways=!w.band&&w.W>=496&&innerHeight<=520;
 w.boards=new Boards(w);
 w.stuff=new Stuff(w,(w.signs=new Signs()));
 const sq=w.part({from:-9,to:1.86}),
@@ -388,7 +390,7 @@ bulbs(w,sq.group,w.bulbs,made.uL);
 evening(w,sq,made);
 {
 const M=w.marquee,
-px=narrow?350:724,
+px=narrow?350:w.sideways?330:724,
 B=w.boards.lay('marquee',px,M.width);
 w.boards.hang(B,[0,M.at[1]-(M.high-B.h)/2,M.at[2]],0,0,-1,0.6);
 }

@@ -46,23 +46,83 @@ return target;
 
 
 
+export function fitLabels(includeStop=false){
+const panels=Array.from(document.querySelectorAll('.label'),(element)=>({
+element,
+height:element.offsetHeight,
+}));
+for(const{element,height}of panels){
+const full=height+'px';
+if(element.style.getPropertyValue('--full')!==full){
+element.style.setProperty('--h',height/2+'px');
+element.style.setProperty('--full',full);
+}
+if(includeStop)element.closest('.stop')?.style.setProperty('--full',full);
+}
+}
 
-export function afterTurn(target,section,frame){
-const control=section&&readingApp(false,section);
+
+
+
+export function holdApp(){
+if(scrollY<2)return;
+const button=document.querySelector('.apps-nav [data-step="1"]');
+if(!button)return;
+const r=button.getBoundingClientRect();
+const y=r.top+r.height/2;
+if(
+!r.width||
+!r.height||
+y<0||
+y>=innerHeight||
+!button.contains(document.elementFromPoint(r.left+r.width/2,y))
+)
+return;
+return()=>{
+if(!button.isConnected||!travels(button))return;
+const now=button.getBoundingClientRect();
+if(!now.height||!now.width)return;
+return scrollY+now.top+now.height/2-y;
+};
+}
+
+function travels(group){
+for(let node=group;node&&node!==document.body;node=node.parentElement){
+const{position}=getComputedStyle(node);
+if(position==='fixed'||position==='sticky')return false;
+}
+return true;
+}
+
+
+
+
+
+
+export function afterTurn(target,section,frame,bounds,visible){
+if(!section)return target;
+const control=readingApp(false,section)??(visible&&section.contains(visible)&&visible);
 if(!control)return target;
 
 if(frame)target=Math.max(frame.top,Math.min(frame.end,target));
 const group=control.closest('.apps');
-for(let node=group;node&&node!==document.body;node=node.parentElement){
-const{position}=getComputedStyle(node);
-if(position==='fixed'||position==='sticky')return target;
+if(!group||!travels(group))return target;
+return inReach(target,control,group.querySelector('.app[data-on] a'),()=>({
+group,
+...bounds?.(control),
+}));
 }
-return inReach(target,control,group.querySelector('.app[data-on] a'),()=>({group}));
+
+
+
+export function leaveScene(selector='.stop'){
+const stay=holdApp();
+return bookmark(selector,undefined,stay);
 }
 
 
 
-export function bookmark(selector='.stop',bounds){
+export function bookmark(selector='.stop',bounds,stay){
 if(scrollY<2||new URLSearchParams(location.search).has('u'))return()=>{};
 const stops=[...document.querySelectorAll(selector)];
 const line=innerHeight/3;
@@ -92,7 +152,7 @@ const box=element.getBoundingClientRect();
 const y=box.top+scrollY;
 
 const lead=Math.max(0,box.height-innerHeight)*0.5;
-let target=y+(lead||-top);
+let target=stay?.()??y+(lead||-top);
 if(studio&&control.isConnected)target=inReach(target,control,includeLink&&link,bounds);
 scrollTo({top:target,behavior:'instant'});
 };

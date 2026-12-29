@@ -11,6 +11,7 @@ look: {"name": "allsides", "first_ink": "#fff", "title": "All Sides", "says": "O
 <link rel="modulepreload" href="/remix/worlds/allsides/main.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -23,7 +24,7 @@ look: {"name": "allsides", "first_ink": "#fff", "title": "All Sides", "says": "O
   <header class="stop intro" id="me" tabindex="-1"><div class="text">
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
     <p class="note aside">Every piece looks at the room from its own side. Tap a piece to see behind things.</p>
     <p class="moves"><button type="button" data-agree="Look from every side" aria-pressed="false">Look from one side</button></p>
   </div></header>

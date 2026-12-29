@@ -79,8 +79,13 @@ far:2000,
 };
 
 export const lay=(s,n)=>{
-const a=note.tiny?Math.min(note.NW,note.NH*(note.NW<560?0.47:0.53)):note.NW,
-p=s.plan(a,note.NH,note.tiny,n,wheelsFor());
+const a=note.ledger
+?Math.min(note.NW,note.NH*0.864)
+:note.tiny
+?Math.min(note.NW,note.NH*(note.NW<560?0.47:0.53))
+:note.NW,
+p=s.plan(a,note.NH,note.tiny,n,wheelsFor(),note.ledger,note.pressRoom);
+if(note.ledger)p.quiet=[];
 if(a<note.NW){
 p.quiet.forEach((q)=>(q[2]*=note.NW/a));
 if(p.thread)p.thread-=(note.NW-a)/2;
@@ -88,19 +93,25 @@ if(p.thread)p.thread-=(note.NW-a)/2;
 return p;
 };
 export function plans(){
-SIDES.forEach((s,i)=>{
-s.p=lay(s,note.seed+i*31);
-s.p.sets||=[s.p.lace,...[1,2,3].map((n)=>lay(s,note.seed+i*31+n*101).lace)];
+for(const s of SIDES){
 s.live?.free();
 s.live=null;
-});
-const f=SIDES[0].p;
-cx.name=cut.title(f.lines,f.width,f.cap,f.lead,40,note.tiny?2.4:1.6,cx.name?.tex);
+s.p=null;
+}
 note.stale=-1;
+}
+
+
+function prepare(s,i){
+const p=(s.p=lay(s,note.seed+i*31));
+p.sets||=[p.lace,...[1,2,3].map((n)=>lay(s,note.seed+i*31+n*101).lace)];
+if(i===3)p.words=note.copyTop;
+if(i===0)cx.name=cut.title(p.lines,p.width,p.cap,p.lead,40,note.tiny?2.4:1.6,cx.name?.tex);
 }
 export const live=(i)=>{
 const s=SIDES[i];
 if(!s.live){
+if(!s.p)prepare(s,i);
 s.live=new s.make(cx,s.p,say,note.NW,note.NH,note.tiny);
 s.live.set??=0;
 s.live.step(note.t,0,{});

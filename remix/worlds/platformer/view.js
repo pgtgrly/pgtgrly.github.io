@@ -4,7 +4,7 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{U}from'./pen.js';
 import{root,canvas,band,smooth,TILT}from'./page.js';
-import{look,cam,Z,N}from'./stage.js';
+import{look,cam,Z,N,tall}from'./stage.js';
 const{sin,cos,max,min,PI}=Math;
 
 
@@ -36,6 +36,8 @@ cam.aspect=a;
 for(const[i,z]of Z.entries()){
 const e=band?1:1.04;
 frames[i].w=max(z.bw,z.bh*a)*e;
+
+if(!band&&!tall&&i===2)frames[i].y=z.cy-max(0,min(1.45,(43*frames[i].w)/W-1.43));
 }
 if(band){
 frames[0].w=clamp(8.3*a,15,46);

@@ -50,6 +50,14 @@ w.fresh.paper=true;
 advance(dt){
 const{w}=this;
 if(!this.high||!this.near)return;
+if(w.duo.feed.stamp){
+this.show();
+
+
+w.duo.feed.stamp=false;
+this.slid=1;
+return;
+}
 this.slid+=dt/(w.card.soft&&!w.pinned?0.2:0.1);
 if(this.slid>=1)this.show();
 w.fresh.paper=true;

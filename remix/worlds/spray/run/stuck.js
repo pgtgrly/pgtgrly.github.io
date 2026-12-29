@@ -68,7 +68,7 @@ export function fill(n){
 
 if(drawn[n]!=null)return;
 const list=hand.walls[n]||[],
-own=n===1||n===5;
+own=n===1||(n===5&&now.B.slaps.length);
 if(!list.length&&!own){
 drawn[n]=0;
 return;

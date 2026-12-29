@@ -47,7 +47,9 @@ layout(aspect,narrow){
 this.list=this.keys(aspect,narrow).map((k)=>({
 u:k.u,
 slow:k.slow,
-shot:k.p?k:(along)=>frame({...k,middle:k.along?k.along(along):k.middle},aspect),
+
+
+shot:k.p?k:k.along?(along)=>frame({...k,middle:k.along(along)},aspect):frame(k,aspect),
 }));
 }
 
@@ -65,8 +67,10 @@ put(shot,lens){
 const{cam}=this;
 cam.position.copy(shot.p);
 cam.rotation.set(-shot.pitch*RAD,shot.yaw*RAD,0,'YXZ');
+if(cam.fov!==shot.fov){
 cam.fov=shot.fov;
 cam.updateProjectionMatrix();
+}
 cam.updateMatrixWorld();
 lens.focus=shot.focus;
 lens.blur=shot.blur;
@@ -81,6 +85,11 @@ this.marks=[];
 }
 measure(){
 const y=scrollY;
+
+
+this.shelf=document.documentElement.classList.contains('shelf');
+this.short=innerHeight<=704;
+this.shop=Math.max(0,this.parts[4].querySelector('.copy').offsetHeight-innerHeight);
 this.marks=this.parts.map((el)=>{
 const b=el.getBoundingClientRect();
 return[b.top+y,Math.max(b.top+y,b.bottom+y-innerHeight)];
@@ -91,7 +100,7 @@ at(y){
 const m=this.marks;
 for(let i=0;i<m.length;i++){
 if(y<=m[i][1]||i===m.length-1)
-return y>=m[i][0]
+return!i||y>=m[i][0]
 ?{u:i,along:clamp((y-m[i][0])/Math.max(1,m[i][1]-m[i][0]))}
 :{u:i-1+clamp((y-m[i-1][1])/Math.max(1,m[i][0]-m[i-1][1])),along:1};
 }
@@ -101,6 +110,8 @@ y(u){
 const i=clamp(Math.floor(u),0,this.marks.length-1),
 k=u-i,
 m=this.marks;
+if(!u||(this.shelf&&!k&&i>=2&&i<=4)||(this.short&&u===4))return m[i][0];
+if(u===4&&this.shop>0)return Math.min(m[i][1],Math.max(m[i][0]+this.shop,mix(...m[i],0.4)));
 return k>0&&m[i+1]?mix(m[i][1],m[i+1][0],k):mix(...m[i],0.4);
 }
 

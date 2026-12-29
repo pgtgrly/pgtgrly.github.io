@@ -20,6 +20,7 @@ this.gl=gl;
 this.wide=!!gl?.getExtension('EXT_color_buffer_float');
 this.good=this.wide||!!gl?.getExtension('EXT_color_buffer_half_float');
 if(!this.good)return;
+this.painted=new WeakMap();
 this.patient=gl.getExtension('KHR_parallel_shader_compile');
 gl.getExtension('OES_texture_float_linear');
 const about=gl.getExtension('WEBGL_debug_renderer_info');
@@ -65,6 +66,10 @@ if(!gl.getProgramParameter(p.program,gl.LINK_STATUS)){
 const why=gl.getShaderInfoLog(p.shader)||gl.getShaderInfoLog(this.vertex);
 throw new Error((why||gl.getProgramInfoLog(p.program)||'').slice(0,900));
 }
+gl.detachShader(p.program,p.shader);
+gl.deleteShader(p.shader);
+gl.detachShader(p.program,this.vertex);
+p.shader=null;
 p.at={};
 const n=gl.getProgramParameter(p.program,gl.ACTIVE_UNIFORMS);
 for(let i=0;i<n;i++){
@@ -127,7 +132,15 @@ gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,w,h,gl.RGBA,gl.FLOAT,data);
 send(texture,canvas){
 const{gl}=this;
 gl.bindTexture(gl.TEXTURE_2D,texture);
+
+
+const previous=this.painted.get(texture);
+if(previous?.width===canvas.width&&previous.height===canvas.height){
+gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+}else{
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+this.painted.set(texture,{width:canvas.width,height:canvas.height});
+}
 }
 target(w,h,...textures){
 const{gl}=this,

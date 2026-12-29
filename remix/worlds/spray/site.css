@@ -614,9 +614,6 @@ margin: 1.3rem 0 1.5rem;
 }
 
 
-.js:not(.lit) .front :is(.stop, main) {
-visibility: hidden;
-}
 :root:not(.lit) body.front {
 background: #d8ccb1;
 }
@@ -802,15 +799,237 @@ color: #17151c;
 background: #ffda55;
 }
 
+
+.lit.column {
+scroll-snap-type: none;
+--exits-side: 16px;
+--exits-top: 5px;
+}
+.lit.column .top {
+position: absolute;
+left: 14px;
+right: auto;
+top: 5px;
+color: #17161c;
+--top-glow: #fff3d6;
+}
+.lit.column .top a {
+background: #fff4e1dc;
+padding-inline: 0.38rem;
+}
+.lit.column .desk {
+right: auto;
+left: 10px;
+}
+.lit.column .stop {
+display: flex;
+align-items: center;
+min-height: var(--h);
+height: auto;
+padding: min(6vh, 36px) 2.4% min(9vh, 58px) 0;
+scroll-snap-align: none;
+}
+.lit.column .stop.first {
+padding-top: 66px;
+}
+.lit.column .stop .words {
+--paper: #faf0dcef;
+--edge: #ffbf38;
+position: relative;
+width: min(29rem, max(48vw, 17rem));
+margin-left: auto;
+inset: auto;
+opacity: 1;
+visibility: visible;
+transition: none;
+isolation: isolate;
+padding: 1.35rem clamp(0.75rem, 2vw, 1.6rem);
+overflow-wrap: anywhere;
+}
+.lit.column .words::before {
+content: '';
+position: absolute;
+inset: 0;
+z-index: -1;
+background:
+repeating-linear-gradient(94deg, transparent 0 6px, #26043406 6px 8px, transparent 9px 13px),
+linear-gradient(var(--edge), var(--edge)) left top/100% 0.6rem no-repeat,
+var(--paper);
+clip-path: polygon(
+0 0.7%,
+8% 0.4%,
+9% 1%,
+25% 0.4%,
+26% 0.85%,
+31% 0,
+61% 0.68%,
+69% 0.25%,
+83% 0.73%,
+91% 0,
+100% 0.38%,
+100% 99.2%,
+97% 99%,
+93% 100%,
+67% 99.4%,
+64% 98.9%,
+53% 99.7%,
+29% 99%,
+20% 100%,
+1% 98.3%,
+0.4% 71%,
+0.8% 42%
+);
+}
+.lit.column .stop.studio .words {
+--paper: #e7f5f9f7;
+--edge: #e76322;
+}
+.lit.column .stop.work .words {
+--paper: #0d1744f3;
+--edge: #bfc7ed;
+}
+.lit.column .stop.talk .words {
+--paper: #201a27f4;
+--edge: #a6ff5c;
+}
+.lit.column .stop.written .words {
+--paper: #1c2430f5;
+--edge: #efb475;
+}
+.lit.column .stop.last .words {
+--edge: #17a5b0;
+}
+.lit.column .front .stop .copy {
+position: relative;
+inset: auto;
+width: 100%;
+pointer-events: auto;
+}
+
+
+.lit.column .studio .copy:not(.next) .go {
+display: grid;
+grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.lit.column .studio .copy:not(.next) .go > :is(a, button) {
+justify-content: center;
+padding: 0.16rem 0.2rem;
+min-width: 0;
+text-align: center;
+line-height: 1.12;
+}
+.lit.column .studio .next {
+margin-top: 1.15rem;
+padding-top: 1rem;
+border-top: 2px dashed #39556b;
+}
+.lit.column .front h2 {
+font-size: 1.62rem;
+}
+.lit.column .front h3 {
+font-size: 1.4rem;
+}
+.lit.column .studio br {
+display: none;
+}
+.lit.column .front .copy p {
+margin-top: 0.42rem;
+line-height: 1.3;
+}
+.lit.column .front .big {
+font-size: 1.12rem;
+}
+.lit.column .front .copy .go {
+margin-top: 0.6rem;
+gap: 0.45rem;
+}
+.lit.column .go > :is(a, button) {
+padding: 0 0.7rem;
+font-size: 1.04rem;
+}
+.lit.column .written ul,
+.lit.column .links {
+margin: 1rem 0;
+}
+.lit.column .written li {
+display: block;
+padding: 0 0.5rem;
+min-height: 0;
+background: #0c4c5f;
+}
+.lit.column .written li:nth-child(odd) {
+background: #573763;
+}
+.lit.column .written li + li {
+margin-top: 0.55rem;
+}
+.lit.column .written li a {
+display: block;
+padding-block: 0.38rem;
+}
+.lit.column .links {
+padding: 0;
+gap: 0.53rem;
+}
+.lit.column .links li {
+rotate: -2deg;
+}
+.lit.column .links li:nth-child(even) {
+rotate: 2deg;
+}
+.lit.column .links a {
+color: #202435;
+min-width: 5rem;
+font-size: 1.17rem;
+text-decoration: underline;
+}
+.lit.column.stacked .top {
+right: 14px;
+}
+.lit.column.stacked {
+--exits-top: 45px;
+}
+.lit.column.stacked .stop {
+padding: max(126px, min(306px, calc(var(--h) * 0.41))) 0.85rem 4.9rem;
+align-items: flex-start;
+}
+.lit.column.stacked .stop.first {
+padding-top: max(196px, min(388px, calc(var(--h) * 0.52)));
+}
+.lit.column.stacked .stop .words {
+width: 100%;
+margin-inline: auto;
+}
+.lit:not(.column) .words:not(.on) {
+visibility: visible;
+clip-path: inset(50%);
+}
+@media (max-width: 45rem) {
+:root:not(.lit) .top {
+padding-bottom: 1.5rem;
+}
+:root:not(.lit) .front .top {
+gap: 0.92rem;
+}
+}
+@media (forced-colors: active) {
+.lit .front .copy {
+background: Canvas;
+color: CanvasText;
+outline: 3px solid Canvas;
+}
+}
+
+
 .app h3 .stencil {
 display: none;
 }
-html:not(.js) .app h3:has(.stencil) {
+html:is(:not(.lit), .stacked) .app h3:has(.stencil) {
 display: flex;
 gap: 0.38em;
 align-items: center;
 }
-html:not(.js) .app h3 .stencil {
+html:is(:not(.lit), .stacked) .app h3 .stencil {
 display: block;
 flex: none;
 width: 1.8em;

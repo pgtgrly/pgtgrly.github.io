@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
 import{loaded}from'/remix/parts/faces.js';
 import{Hand}from'./hand.js';
 import{clamp,smooth}from'/remix/parts/kit/shape.js';
@@ -7,6 +8,8 @@ import{Sound}from'/remix/parts/sound/sound.js';
 import{Stage}from'./stage.js';
 import{plan}from'./tune.js';
 import{C,dot,kindOf,solid}from'./wall/paint.js';
+
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 
 const asked=new URLSearchParams(location.search);
 const root=document.documentElement;
@@ -31,13 +34,17 @@ stage.wake=()=>this.wake();
 }
 size(){
 const{grid}=this.stage;
-const dpr=devicePixelRatio||1;
+const dpr=Math.min(devicePixelRatio||1,lowPower?1:2);
 const d=Math.min(
-Math.sqrt(3.6e6/(grid.vw*grid.vh)),
+Math.sqrt((lowPower?9e5:3.6e6)/(grid.vw*grid.vh)),
 Math.max(Math.min(dpr,0.9),Math.min(dpr,2)*this.#sharp),
 );
-canvas.width=Math.round(grid.vw*d);
-canvas.height=Math.round(grid.vh*d);
+const width=Math.round(grid.vw*d),
+height=Math.round(grid.vh*d);
+if(canvas.width!==width||canvas.height!==height){
+canvas.width=width;
+canvas.height=height;
+}
 }
 layout(){
 this.stage.layout();
@@ -45,16 +52,32 @@ this.tops=[];
 this.size();
 }
 
+get travel(){
+return Math.max(0,this.stage.grid.vh-innerHeight);
+}
+
+pan(){
+const{stage,tops}=this;
+if(stage.band||!tops.length)return;
+const at=clamp(Math.round(stage.u),0,tops.length-1);
+const y=clamp(scrollY-tops[at],0,this.travel);
+const lift=Math.round(y*(1-smooth(0.12,0.5,Math.abs(stage.u-at))));
+if(lift===this.lift)return;
+this.lift=lift;
+document.body.style.setProperty('--lift',`-${lift}px`);
+}
+
 
 where(){
 const{stage}=this;
 if(stage.band)return 0;
-if(this.at!==undefined)return this.at;
 if(!this.tops.length)this.tops=stage.stops.map((el)=>el.getBoundingClientRect().top+scrollY);
+if(this.at!==undefined)return this.at;
 const{tops}=this;
 let k=0;
 while(k<tops.length-2&&scrollY>=tops[k+1]-1)k++;
-return k+smooth(0.32,0.76,clamp((scrollY-tops[k])/Math.max(1,tops[k+1]-tops[k])));
+const start=tops[k]+this.travel;
+return k+smooth(0.32,0.76,clamp((scrollY-start)/Math.max(1,tops[k+1]-start)));
 }
 
 #goal(dt){
@@ -77,6 +100,7 @@ const x=through?stage.door.x:(pointer?.x??grid.W/2);
 stage.flip(page,x,through?grid.H/2:page>stage.page?grid.H:0);
 }
 stage.mark();
+this.pan();
 }
 #lean(dt){
 const{lean}=this.hand;
@@ -131,14 +155,18 @@ stage.cards.reset(stage.grid,stage.board);
 stage.show(stage.page);
 stage.mark();
 stage.cards.settle();
+this.pan();
 }
 draw(){
 this.stage.step(0.0001);
 this.stage.render(0.016,{x:0,y:0});
 }
-go(stop){
+go(stop,target){
 const el=this.stage.stops[clamp(Math.round(stop),0,this.stage.stops.length-1)];
-scrollTo({top:el.getBoundingClientRect().top+scrollY+2,behavior:'instant'});
+const line=target?.closest('.said');
+const mid=line?line.offsetTop+line.offsetHeight/2:target?this.stage.grid.vh/2:0;
+const offset=clamp(mid-innerHeight*(line?.matches('.apps-nav')?0.72:0.5),0,this.travel);
+scrollTo({top:el.getBoundingClientRect().top+scrollY+offset+2,behavior:'instant'});
 }
 }
 
@@ -172,6 +200,7 @@ const later=()=>{
 waiting||=requestAnimationFrame(()=>{
 waiting=0;
 if(!stage.band&&Math.round(show.where())!==stage.u)at();
+else show.pan();
 });
 };
 addEventListener('scroll',later,{passive:true});
@@ -235,7 +264,9 @@ stage.wake();
 document.addEventListener('focusin',(e)=>{
 if(!e.target.matches(':focus-visible'))return;
 const stop=stage.stops.indexOf(e.target.closest('.page'));
-if(stop>=0&&!pinned&&Math.round(show.where())!==stop)show.go(stop);
+if(stop<0||pinned)return;
+const r=e.target.getBoundingClientRect();
+if(Math.round(show.where())!==stop||r.top<4||r.bottom>innerHeight-4)show.go(stop,e.target);
 });
 }
 
@@ -254,9 +285,17 @@ if(Math.abs(canvas.clientWidth-vw)<2&&taller<2){
 stay=null;
 return;
 }
-if(!stage.band&&!pinned&&stay!==null&&Math.round(show.where())!==stay)show.go(stay);
-stay=null;
+const active=document.activeElement?.closest('.said');
 show.layout();
+if(!stage.band&&!pinned&&stay!==null){
+const page=stage.stops[stay];
+const selected=page.querySelector('html[data-other-app] .apps-nav');
+const line=page.contains(active)?active:selected;
+if(line||Math.round(show.where())!==stay)show.go(stay,line);
+show.where();
+show.pan();
+}
+stay=null;
 if(still||pinned)show.draw();
 else show.wake();
 },150);
@@ -268,8 +307,10 @@ await loaded;
 const stage=new Stage(canvas,new Sound(plan),{still,pinned});
 await stage.ready();
 const show=new Show(stage);
+const restore=bookmark('.page');
 root.classList.add('lit');
 show.layout();
+restore((i,_,control)=>show.go(i,control));
 stage.mark();
 if(!stage.band)buttons(show);
 resizing(show);

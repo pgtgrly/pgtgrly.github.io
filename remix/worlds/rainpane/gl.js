@@ -47,6 +47,11 @@ P.ready=()=>{
 if(P.u)return P;
 if(!gl.getProgramParameter(P,gl.LINK_STATUS))
 throw Error(parts.map((s)=>gl.getShaderInfoLog(s)).join('\n')+gl.getProgramInfoLog(P));
+for(const shader of parts){
+gl.detachShader(P,shader);
+gl.deleteShader(shader);
+}
+parts.length=0;
 P.u={};
 for(let i=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);i--;){
 const a=gl.getActiveUniform(P,i);

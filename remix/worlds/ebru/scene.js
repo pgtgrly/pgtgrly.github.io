@@ -51,6 +51,7 @@ document.fonts.load('700 130px "Cormorant Infant"').catch(()=>{}),
 ]);
 if(!d)return;
 journey({
+topInset:56,
 gl:d.gl,
 size:d.size,
 pixels:1780000,

@@ -1,6 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{surface}from'/remix/parts/surface.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
+import{lenses,framePicture}from'./labels.js';
 import{whenIdle,whileVisible}from'/remix/parts/visible.js';
 import{Hall}from'./hall.js';
 import{FRAME,HALL}from'./picture.js';
@@ -66,9 +68,58 @@ let tops=[0],
 intro=0,
 alive=true;
 
+
+
+const extra=[],
+rise=[];
+function measure(only){
+const{H,panels}=w;
+const list=only==null?copies:[copies[only]];
+
+const heights=list.map((copy)=>(panels?Math.max(0,copy.scrollHeight-copy.clientHeight):0));
+let next=0;
+for(let i=0;i<stops.length;i++){
+tops[i]=next;
+if(only==null||only===i){
+extra[i]=heights[only==null?i:0];
+rise[i]=-1;
+if(!extra[i])copies[i].scrollTop=0;
+}
+const length=extra[i]+Math.round((LEG[i]??1)*H);
+stops[i].style.height=length+'px';
+next+=length;
+}
+if(panels&&only==null)w.lenses=lenses(w);
+if(panels)roll();
+}
+function roll(){
+for(let i=0;i<copies.length;i++){
+if(!extra[i])continue;
+const d=Math.round(Math.min(extra[i],Math.max(0,scrollY-tops[i])));
+if(rise[i]===d)continue;
+rise[i]=d;
+copies[i].scrollTop=d;
+}
+}
+function readAt(i,control){
+if(!extra[i]||!control||!copies[i].contains(control))return tops[i];
+const nav=control.closest('.apps-nav'),
+c=copies[i].getBoundingClientRect(),
+b=(nav??control).getBoundingClientRect();
+const current=copies[i].scrollTop;
+const edge=12;
+let dy=0;
+if(nav||b.top<c.top+edge-4)dy=b.top-c.top-edge;
+else if(b.bottom>c.bottom-5)dy=b.bottom-c.bottom+12;
+return tops[i]+Math.max(0,Math.min(extra[i],current+dy));
+}
+
 const wantU=()=>{
 for(let i=0;i<LAST;i++)
-if(scrollY<tops[i+1])return dwell(i+clamp((scrollY-tops[i])/(tops[i+1]-tops[i])),0.31);
+if(scrollY<tops[i+1]){
+const from=tops[i]+extra[i];
+return dwell(i+clamp((scrollY-from)/(tops[i+1]-from)),0.31);
+}
 return LAST;
 };
 const pace={slow:0,heavy:0,dpr:1,last:0};
@@ -79,16 +130,12 @@ if(!W||!H)return false;
 const layout=W/H>1.02?'wide':'tall',
 [fw,fh]=FRAME[layout],
 s=layout==='tall'?Math.min(W/fw,Math.max(H/fh,0.74)):Math.min(W/fw,H/fh);
-Object.assign(w,{W,H,layout,s,dirty:true});
+const panels=layout==='wide'?W<1140||H<780:W<360||H<740;
+Object.assign(w,{W,H,layout,s,panels,dirty:true});
+root.classList.toggle('panels',panels);
 root.classList.toggle('wide',layout==='wide');
 root.classList.toggle('tall',layout==='tall');
 root.style.setProperty('--s',s.toFixed(4));
-tops=[0];
-stops.slice(0,LAST).forEach((q,i)=>{
-const k=Math.round(H*LEG[i]);
-q.style.height=k+'px';
-tops.push(tops[i]+k);
-});
 const sharp=devicePixelRatio||1;
 w.hall.size(W,H,held?Math.min(sharp,2):Math.min(sharp,w.small?2:1.6)*pace.dpr,s);
 w.hall.roof.visible=layout==='wide';
@@ -138,6 +185,7 @@ k=Math.min(t,1-t),
 off=Math.abs(side)*12+Math.abs(w.sway.y)+fuse.shake,
 there=k<0.007&&(near===0||off<0.025);
 pose(w.layout,A,B,t,E,side);
+if(w.panels)framePicture(w.lenses,E,A,B,t);
 E.y=Math.max(0.4,E.y+w.sway.y);
 if(fuse.shake>0.01){
 E.x+=Math.sin(w.time*61)*fuse.shake*0.05;
@@ -178,7 +226,7 @@ if((a.getAttribute('aria-current')==='true')===(i===near))return;
 if(i===near)a.setAttribute('aria-current','true');
 else a.removeAttribute('aria-current');
 });
-if(!you)return;
+if(!you||w.panels)return;
 const x=(w.E.x-HALL.x0)/(HALL.x1-HALL.x0),
 z=(w.E.z-HALL.z0)/(HALL.z1-HALL.z0);
 you.style.transform=`translate(${(x*100).toFixed(1)}%,${(z*100).toFixed(1)}%) rotate(${(w.E.yaw*57.296).toFixed(1)}deg)`;
@@ -253,11 +301,19 @@ copies[i].focus({preventScroll:true});
 D.addEventListener('focusin',(e)=>{
 const i=copies.findIndex((c)=>c.contains(e.target));
 if(i<0)return;
-if(Math.abs(wantU()-i)>0.06&&pin==null)scrollTo({top:tops[i],behavior:'instant'});
+if((extra[i]||Math.abs(wantU()-i)>0.06)&&pin==null)
+scrollTo({top:readAt(i,e.target),behavior:'instant'});
 hands.home();
 });
 }
 function news(){
+addEventListener(
+'scroll',
+()=>{
+if(w.panels)roll();
+},
+{passive:true},
+);
 D.addEventListener('visibilitychange',()=>{
 alive=!D.hidden;
 pace.last=performance.now();
@@ -266,7 +322,7 @@ addEventListener('resize',()=>{
 const at=w.u;
 if(!size())return;
 if(pin==null&&Math.abs(at-Math.round(at))<0.02)
-scrollTo({top:tops[Math.round(at)],behavior:'instant'});
+scrollTo({top:readAt(Math.round(at),readingApp(false)??D.activeElement),behavior:'instant'});
 step(0);
 draw();
 });
@@ -280,7 +336,7 @@ boards.paint();
 });
 $('.hall').addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
-root.classList.remove('js');
+root.classList.remove('js','installed');
 root.classList.add('flat');
 alive=false;
 });
@@ -292,6 +348,8 @@ fuse.shake=0;
 w.hall.U.uBlast.value.w=0;
 if(fuse.said)fuse.said.textContent='';
 w.repaint(STUDIO);
+if(extra[STUDIO]&&copies[STUDIO].contains(D.activeElement))
+scrollTo({top:readAt(STUDIO,D.activeElement),behavior:'instant'});
 boards.show(app);
 if(w.still)swarm.put(w.place());
 else{
@@ -316,13 +374,9 @@ w.hall=new Hall($('.hall'),{still:w.still,small:w.small});
 tuckIn(w.hall.half);
 paint=new Paint(w);
 boards=new Boards(w);
-boards.app=apps.app;
-label(apps.app);
 swarm=new Swarm(w,boards);
 crew=new Crew(w);
 fuse=new Fuse(w,swarm,boards,crew);
-hands=new Hands(w,swarm,crew,fuse);
-crew.hands=hands;
 w.repaint=(only)=>{
 const{layout,H}=w;
 
@@ -333,7 +387,7 @@ for(const block of blocks){
 block.style.removeProperty('--lift');
 block.removeAttribute('data-plaque');
 }
-if(layout!=='tall'||!copy.closest('#studio,#blog,#talks,#links'))continue;
+if(w.panels||layout!=='tall'||!copy.closest('#studio,#blog,#talks,#links'))continue;
 let bottom=H-20;
 for(const block of blocks.reverse()){
 const rect=block.getBoundingClientRect();
@@ -343,6 +397,7 @@ block.toggleAttribute('data-plaque',rect.top-shift<H*0.43);
 bottom=rect.top-shift-10;
 }
 }
+measure(only);
 paint.again();
 w.dirty=true;
 };
@@ -350,10 +405,19 @@ w.landed=(i,size,hit)=>{
 crew.landed(i);
 if(hit>1)w.sound.play('thud',{size,hit});
 };
-size();
-swarm.put(w.place());
+
 if(w.hall.look.r.getContext().getExtension('KHR_parallel_shader_compile'))
 await Promise.all([w.hall.scene,w.hall.mirScene].map((scene)=>w.hall.look.warm(scene,w.hall.cam)));
+const restore=bookmark();
+boards.app=apps.app;
+label(apps.app);
+hands=new Hands(w,swarm,crew,fuse);
+crew.hands=hands;
+root.classList.add('installed');
+size();
+swarm.put(w.place());
+restore((i,_stop,control)=>scrollTo({top:readAt(i,control),behavior:'instant'}));
+if(w.panels)roll();
 if(pin==null){
 w.u=w.still?Math.round(wantU()):wantU();
 if(!w.still&&w.u<0.03)intro=0.28;
@@ -408,9 +472,18 @@ whenIdle(next,{timeout:900});
 setTimeout(()=>whenIdle(next,{timeout:900}),700);
 }
 
-if(await surface($('.hall'),{depth:true,colour:'half'}))start();
-else{
+async function open(){
+if(await surface($('.hall'),{depth:true,colour:'half'})){
+try{
+await start();
+return;
+}catch(error){
+console.info('The gallery is showing the paper version.',error);
+}
+}
+root.classList.remove('installed');
 root.classList.remove('js');
 root.classList.add('flat');
 D.title=title+' ready';
 }
+await open();

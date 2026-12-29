@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{V}from'/remix/parts/kit/geo.js';
-import{still}from'./page.js';
+import{still,signal}from'./page.js';
 import{smooth}from'/remix/parts/kit/shape.js';
 import{apps}from'/remix/parts/apps.js';
 import{game,guest,tiles}from'/remix/parts/speller.js';
@@ -173,7 +173,7 @@ onDog.lie=onRobot.lie=false;
 others.show(p.home()?null:app,apps.at);
 };
 if(!p.home())update(apps.app);
-apps.onFrame(({app})=>{
+const stop=apps.onFrame(({app})=>{
 w.sound?.('change');
 p.since=0;
 p.tugs=0.9;
@@ -181,6 +181,7 @@ p.used=true;
 robo.touch();
 update(app);
 });
+signal.addEventListener('abort',stop,{once:true});
 p.finish=()=>{
 if(p.waited||!tiles.length)return;
 p.waited=true;

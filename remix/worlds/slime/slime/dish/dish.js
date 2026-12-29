@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{options,lowPower}from'../page.js';
 import{FLAT}from'../glsl.js';
 import{bench}from'../bench.js';
 import{trail}from'./trail.js';
@@ -12,20 +13,19 @@ small:[640,512],
 band:[512,512],
 soft:[512,384],
 softStill:[512,512],
+light:[384,288],
+strip:[256,192],
 };
 
 const chip=(canvas)=>{
-const gl=canvas.getContext('webgl2',{
-antialias:true,
-alpha:false,
-depth:true,
-powerPreference:'high-performance',
-});
+const gl=canvas.getContext('webgl2',options);
 if(!gl)throw new Error('no 3D here');
 if(!gl.getExtension('EXT_color_buffer_float'))throw new Error('no pictures of exact numbers here');
 gl.getExtension('EXT_float_blend');
 const card=gl.getExtension('WEBGL_debug_renderer_info'),
-soft=/swiftshader|llvmpipe|software|basic render/i.test(
+soft=
+lowPower||
+/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
 );
 return{gl,soft};
@@ -35,7 +35,13 @@ export function dish(canvas,{small,band,full}){
 const{gl,soft}=chip(canvas),
 tools=bench(gl),
 {make,use,tex,fbo,drop,on,buf,vao}=tools,
-crowd=CROWD[soft?(full?'softStill':'soft'):small?'small':band?'band':'most'],
+
+
+crowd=lowPower
+?band
+?CROWD.strip
+:CROWD.light
+:CROWD[soft?(full?'softStill':'soft'):small?'small':band?'band':'most'],
 run=trail(gl,tools,crowd);
 make('look',FLAT,LOOK);
 make('bit',BIT_V,BIT_F);
@@ -59,9 +65,13 @@ ch=canvas.height=h;
 drop(props);
 props=fbo(tex(gl.RGBA8,w,h,gl.RGBA,gl.UNSIGNED_BYTE));
 };
+
+let scratch=new Float32Array(256);
 const load=(b,d)=>{
+if(scratch.length<d.length)scratch=new Float32Array(d.length*2);
+scratch.set(d);
 gl.bindBuffer(gl.ARRAY_BUFFER,b);
-gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);
+gl.bufferData(gl.ARRAY_BUFFER,scratch,gl.DYNAMIC_DRAW,0,d.length);
 return d.length/8;
 };
 const lay=(C,bits,from,time,uFilm)=>{

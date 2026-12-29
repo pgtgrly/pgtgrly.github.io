@@ -66,7 +66,7 @@ const{canvas,look,cam}=this;
 this.vw=canvas.clientWidth||innerWidth;
 this.vh=canvas.clientHeight||innerHeight;
 this.tall=this.vw/this.vh<0.9;
-this.stacked=matchMedia('(max-width: 52rem), (max-aspect-ratio: 9/10)').matches;
+this.stacked=matchMedia('(max-width: 52rem), (max-height: 46rem), (max-aspect-ratio: 9/10)').matches;
 this.dpr=Math.min(devicePixelRatio||1,this.tall?2:1.75);
 look.size(this.vw,this.vh,this.dpr);
 this.sweep.size(look.W,look.H);

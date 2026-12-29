@@ -188,10 +188,10 @@ state.sweep&&c
 Math.round(NN*(i===0?0.4:i===STUDIO?0.5:0.66)),
 Math.ceil(need(S1,DS)*1.35)+60,
 );
-let l,
-ds=(state.sweep&&c?.ds)||DS;
+const l=c?.l.n===n?c.l:new Loop(n);
+let ds=(state.sweep&&c?.ds)||DS;
 for(let tries=0;tries<30;tries++){
-l=new Loop(n);
+l.reset();
 
 
 for(const s of S1)l.trace(s.p,s.b*(s.control?0.052:0.0014),ds,0.00012);

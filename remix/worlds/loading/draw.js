@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{state}from'./state.js';
+import{lowPower,state}from'./state.js';
 import{mix,smooth}from'./tube.js';
 import{pen,blank}from'./things.js';
 import{G,W,pl,folk,out,two,look,sizeAt,K,pal,rate}from'./stage.js';
@@ -131,5 +131,9 @@ away,
 }
 
 const dprNow=()=>{
-return Math.min(devicePixelRatio||1,2,Math.sqrt(3.6e6/(state.w*state.h)));
+return Math.min(
+devicePixelRatio||1,
+lowPower?1:2,
+Math.sqrt((lowPower?82e4:3.6e6)/(state.w*state.h)),
+);
 };

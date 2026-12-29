@@ -23,7 +23,9 @@ t.w+=5;
 w.noise('chime',{gain:0.5});
 }
 };
-addEventListener('click',(e)=>{
+addEventListener(
+'click',
+(e)=>{
 if(e.target.closest?.('a,button'))return;
 const t=under(e.clientX,e.clientY);
 if(!t)return;
@@ -32,22 +34,30 @@ tap(t);
 if(still){
 w.redraw?.(9);
 }
-});
+},
+{signal:w.signal},
+);
 goTo(w);
 }
 
 
 function goTo(w){
 const{secs}=w;
-document.addEventListener('focusin',(e)=>{
+document.addEventListener(
+'focusin',
+(e)=>{
 
 if(!e.target.matches?.(':focus-visible'))return;
 const i=secs.indexOf(e.target.closest?.('.stop'));
-if(i>=0&&Math.abs(scrollY-i*w.stopH)>w.stopH*0.2)
-scrollTo({top:i*w.stopH,behavior:'instant'});
-});
+if(i>=0&&(Math.abs(scrollY-i*w.stopH)>w.stopH*0.2||w.shown<0.75||w.cur!==i))
+w.snap(i);
+},
+{signal:w.signal},
+);
 for(const a of $('a[href^="#"]'))
-a.addEventListener('click',(e)=>{
+a.addEventListener(
+'click',
+(e)=>{
 const to=document.getElementById(a.hash.slice(1));
 if(!to)return;
 e.preventDefault();
@@ -55,5 +65,7 @@ const i=Math.max(0,secs.indexOf(to)),
 jump=reduced||a.classList.contains('skip');
 scrollTo({top:i*w.stopH,behavior:jump?'instant':'smooth'});
 if(i)to.focus({preventScroll:true});
-});
+},
+{signal:w.signal},
+);
 }

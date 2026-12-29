@@ -12,6 +12,7 @@ look: {"name": "atlas", "first_ink": "#fff", "title": "Relief map", "says": "A h
 <link rel="modulepreload" href="/remix/worlds/atlas/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -21,7 +22,7 @@ look: {"name": "atlas", "first_ink": "#fff", "title": "Relief map", "says": "A h
 {% include remix/exits.html %}
 <div class="table"><canvas data-gl="flat keep" class="world" aria-hidden="true"></canvas>
 <div class="map">
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <header class="first">
   <h1>{{ t.name }}</h1>
   <div class="note hello" data-at="hello"><p class="big">{{ t.bio }}</p>

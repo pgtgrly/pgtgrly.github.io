@@ -1,0 +1,14 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign die = game.mark | default: "M50 6L61 35 95 37 69 58 77 92 50 74 23 92 31 58 5 37 39 35Z" %}
+
+<svg class="impression" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
+  <circle cx="64" cy="64" r="60" fill="#051220" stroke="#274466" stroke-width="5"/>
+  <circle cx="64" cy="64" r="52" stroke="#8cc4ff" stroke-width="7" stroke-dasharray="1 4.105" fill="none"/>
+  <path d="M9 64H119M64 9V119M25 46H103M25 82H103M46 25V103M82 25V103" stroke="#3c6691" stroke-width=".8"/>
+  <g transform="translate(27 27) scale(.74)" stroke-linejoin="round" fill="none">
+    <path d="{{ die | escape }}" stroke="#1465bf" stroke-width="10" opacity=".52"/>
+    <path d="{{ die | escape }}" stroke="#43a8f9" stroke-width="5.5"/>
+    <path d="{{ die | escape }}" stroke="#eafcff" stroke-width="2"/>
+  </g>
+  <path d="M60 3H68L64 10Z" fill="#f5e592"/>
+</svg>

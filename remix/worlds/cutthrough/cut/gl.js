@@ -28,7 +28,9 @@ powerPreference:'high-performance',
 if(!gl)throw new Error('no WebGL2');
 gl.getExtension('EXT_color_buffer_float');
 const card=gl.getExtension('WEBGL_debug_renderer_info');
-soft=/swiftshader|llvmpipe|software|basic render/i.test(
+soft=
+document.documentElement.hasAttribute('data-low-power')||
+/swiftshader|llvmpipe|software|basic render/i.test(
 gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'',
 );
 aniso=soft?null:gl.getExtension('EXT_texture_filter_anisotropic');

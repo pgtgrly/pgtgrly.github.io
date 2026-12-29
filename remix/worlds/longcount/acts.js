@@ -8,7 +8,7 @@ import{view}from'./air.js';
 import{speller,tiles}from'/remix/parts/speller.js';
 import{apps}from'/remix/parts/apps.js';
 import{seal}from'./seal.js';
-import{V}from'./page.js';
+import{V,signal}from'./page.js';
 import{$,cx,wipe,soft}from'./stage.js';
 import{C,A,tall}from'./built.js';
 import{T2}from'./machine.js';
@@ -17,7 +17,9 @@ import{tick}from'./scene.js';
 
 let pours=false;
 const tap=$('[data-water]');
-tap?.addEventListener('click',()=>{
+tap?.addEventListener(
+'click',
+()=>{
 pours=!pours;
 tap.setAttribute('aria-pressed',pours);
 tap.textContent=pours?'Shut the water off':'Let the water in';
@@ -31,7 +33,9 @@ if(!state.live){
 A.pour.value=pours?1:0;
 tick(0.001);
 }
-});
+},
+{signal},
+);
 
 export const fuse=$('[data-bang]');
 let act=null,
@@ -77,6 +81,8 @@ mark:
 'M11 11H23V23H11ZM77 11H89V23H77ZM11 77H23V89H11ZM77 77H89V89H77Z',
 };
 const showingSeal=()=>!apps.app||apps.app!==speller;
+signal.addEventListener(
+'abort',
 apps.onFrame(({d})=>{
 if(!A)return;
 if(broken)chipTooth(false);
@@ -85,7 +91,8 @@ lay(state.live?d:0);
 state.dirty=true;
 noise.stone();
 if(!state.live)tick(0.001);
-});
+}),
+);
 
 export function lay(d=0){
 whole=null;
@@ -138,7 +145,9 @@ state.wild=0;
 state.spark=0;
 state.shake=0;
 }
-fuse?.addEventListener('click',()=>{
+fuse?.addEventListener(
+'click',
+()=>{
 if(act||!A)return;
 if(showingSeal()){
 A.seal?.turn(state.live);
@@ -164,7 +173,9 @@ lay();
 act={t:0,did:0};
 state.held=null;
 noise.fuse();
-});
+},
+{signal},
+);
 const BOOM=1.25,
 E3=V(),
 M4=new T.Matrix4(),

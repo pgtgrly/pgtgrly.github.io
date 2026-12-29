@@ -1,0 +1,10 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign die = game.mark | default: "M50 4L64 36 98 37 72 60 79 93 50 76 21 93 28 60 2 37 36 36Z" %}
+<svg class="print prize" data-colour="{{ game.motion | escape }}" viewBox="-75 -73 150 155" aria-hidden="true" focusable="false">
+  <circle r="71" cy="8" fill="#bf3f37"/>
+  <circle r="71" fill="currentColor"/>
+  <circle r="65" stroke="#342473" stroke-width="8" stroke-dasharray="7 10" fill="none"/>
+  <circle r="56" fill="#241449" stroke="#fff1c2" stroke-width="3"/>
+  <path d="{{ die | escape }}" transform="translate(-45 -40) scale(.9)" fill="#ab373b" fill-rule="evenodd"/>
+  <path d="{{ die | escape }}" transform="translate(-45 -45) scale(.9)" fill="currentColor" fill-rule="evenodd"/>
+</svg>

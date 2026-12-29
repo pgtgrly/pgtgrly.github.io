@@ -91,7 +91,7 @@ font: 600 clamp(3rem, 13vw, 11rem)/0.9 var(--head);
 color: #fff;
 text-shadow: 0 2px 24px #2a1a0ecc;
 }
-.lit .hero h1 {
+.lit[data-ant-letters] .hero h1 {
 width: 1px;
 height: 1px;
 overflow: hidden;

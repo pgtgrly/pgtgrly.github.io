@@ -29,6 +29,7 @@ look: {"name": "koi", "first_ink": "#fff4d9", "title": "Koi", "says": "Cherry pe
 <link rel="modulepreload" href="/remix/worlds/koi/fish.js">
 <link rel="modulepreload" href="/remix/worlds/koi/blossom.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#work">Skip to the words</a>
@@ -36,9 +37,7 @@ look: {"name": "koi", "first_ink": "#fff4d9", "title": "Koi", "says": "Cherry pe
 <header class="stop spring" data-stop="name">
   <div class="menu">
     <nav aria-label="Site">
-      <a href="/remix/blog/">{{ t.say.blog }}</a>
-      <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-      <a href="{{ t.studio.url }}">Studio</a>
+      {% include remix/site-links.html %}
     </nav>
     {% include remix/exits.html %}
   </div>
@@ -55,7 +54,7 @@ look: {"name": "koi", "first_ink": "#fff4d9", "title": "Koi", "says": "Cherry pe
       <p class="aside live"><button type="button" data-tap>Tap the bamboo to tip it.</button></p>
       <h2 id="h-t">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="leaves">{% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }} <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}</ul>
+      <ul class="leaves entries">{% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}</ul>
     </div>
   </section>
   <section class="stop far" data-stop="studio" aria-labelledby="h-s">
@@ -82,9 +81,8 @@ look: {"name": "koi", "first_ink": "#fff4d9", "title": "Koi", "says": "Cherry pe
     <div class="pool" data-view></div>
     <div class="scroll">
       <p class="aside live"><button type="button" data-tap>Tap the water to send the boats on their way.</button></p>
-      <h2 id="h-w">Writing</h2>
-      <ol class="leaves">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ol>
-      <a href="/remix/blog/">{{ t.say.posts }}</a>
+      <div class="index-heading"><h2 id="h-w">Writing</h2><a href="/remix/blog/">{{ t.say.posts }}</a></div>
+      <ol class="leaves entries">{% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ol>
     </div>
   </section>
 </main>

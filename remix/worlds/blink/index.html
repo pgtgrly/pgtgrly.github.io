@@ -13,6 +13,7 @@ look: {"name": "blink", "first_ink": "#fff", "title": "Horror room", "says": "On
 <link rel="modulepreload" href="/remix/worlds/blink/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -21,7 +22,7 @@ look: {"name": "blink", "first_ink": "#fff", "title": "Horror room", "says": "On
 <a class="skip" href="#talks">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="room" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <div class="hands" role="group" aria-label="The room"><button type="button" data-lights aria-pressed="false">Lights on</button><button type="button" data-blink>Blink</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 <header class="part hero"><div class="plot">
   <h1 class="torn" data-tear="{{ t.name | upcase | replace: " ", "|" }}">{{ t.name }}</h1>
@@ -31,8 +32,10 @@ look: {"name": "blink", "first_ink": "#fff", "title": "Horror room", "says": "On
 <main>
   <section class="part talks" id="talks" aria-labelledby="h1"><div class="plot">
     <h2 class="torn" id="h1" data-tear="TALKS">Talks</h2>
-    <ul class="frames">{% for k in talks %}<li data-on="frame"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}</span></li>{% endfor %}</ul>
-    <div class="say"><p class="big"><span>{{ site.data.site.job }} {{ site.data.site.talking }}</span></p></div>
+    <div class="file">
+      <ul class="frames">{% for k in talks %}<li data-on="frame"><a href="{{ k.link }}">{{ k.short }}</a><span>{{ k.event }}</span></li>{% endfor %}</ul>
+      <div class="say"><p class="big"><span>{{ site.data.site.job }} {{ site.data.site.talking }}</span></p></div>
+    </div>
   </div></section>
   <section class="part studio" id="studio" aria-labelledby="h2"><div class="plot">
     <h2 class="torn" id="h2" data-tear="{{ site.data.site.studio.name | replace: 'CronJob ', '|CronJob|' }}">{{ t.studio.name }}</h2>
@@ -43,7 +46,9 @@ look: {"name": "blink", "first_ink": "#fff", "title": "Horror room", "says": "On
   </div></section>
   <section class="part writing" id="writing" aria-labelledby="h3"><div class="plot">
     <h2 class="torn" id="h3" data-tear="WRITING">Writing</h2>
-    <ul class="papers">{% for q in remix_posts limit: 5 %}<li data-on="paper"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="all" data-on="paper"><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></li></ul>
+    <div class="file">
+      <ul class="papers">{% for q in remix_posts limit: 5 %}<li data-on="paper"><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}<li class="all" data-on="paper"><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></li></ul>
+    </div>
   </div></section>
   <section class="part hello" id="hello" aria-labelledby="h4"><div class="plot">
     <h2 class="torn" id="h4" data-tear="HELLO">Hello</h2>

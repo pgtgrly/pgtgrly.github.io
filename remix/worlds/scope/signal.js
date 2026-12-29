@@ -121,24 +121,35 @@ this.put(a+(x-a)*e,b+(y-b)*e,faint);
 }
 for(let i=0;i<=hold;i++)this.put(x,y,0);
 }
-trace(p,b,ds,faint,hold){
-this.jump(p[0][0],p[0][1],ds,faint,hold);
-let left=0;
+
+
+
+trace(p,b,ds,faint,hold,place){
+const x=place?.x??0,
+y=place?.y??0,
+zoom=place?.k??1;
+let a=x+p[0][0]*zoom,
+c=y+p[0][1]*zoom,
+left=0;
+this.jump(a,c,ds,faint,hold);
 for(let i=1;i<p.length;i++){
-const[ax,ay]=p[i-1],
-[bx,by]=p[i],
-l=Math.hypot(bx-ax,by-ay);
+const ax=a,
+ay=c;
+a=x+p[i][0]*zoom;
+c=y+p[i][1]*zoom;
+const dx=a-ax,
+dy=c-ay,
+l=Math.hypot(dx,dy);
 if(l<1e-6)continue;
 let s=left;
 for(;s<=l;s+=ds){
 const t=s/l;
-this.put(ax+(bx-ax)*t,ay+(by-ay)*t,b*ds);
+this.put(ax+dx*t,ay+dy*t,b*ds);
 }
 left=s-l;
 }
-const e=p.at(-1);
-this.put(e[0],e[1],b*ds);
-this.put(e[0],e[1],b*ds*0.5);
+this.put(a,c,b*ds);
+this.put(a,c,b*ds*0.5);
 }
 rest(){
 while(this.k<this.n)this.put(this.px,this.py,0);

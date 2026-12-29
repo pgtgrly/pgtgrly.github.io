@@ -298,6 +298,23 @@ margin-bottom: 0.37em;
 .bill h3 {
 font-size: 1.32em;
 }
+
+.credits b {
+font-weight: inherit;
+text-decoration-line: underline;
+text-decoration-thickness: inherit;
+text-decoration-color: inherit;
+}
+.front footer .routes {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: inherit;
+min-width: 0;
+margin: 0;
+padding: 0;
+list-style: none;
+}
 .credits {
 margin: 1em 0 0;
 padding: 0;
@@ -309,6 +326,7 @@ border-top: 1px solid #af5265ad;
 }
 .credits a {
 display: block;
+text-decoration-line: none;
 font-weight: 700;
 padding: 0.58rem 0 0.64rem;
 line-height: 1.15;
@@ -317,8 +335,10 @@ line-height: 1.15;
 display: block;
 color: #ffe9d0;
 font-weight: 400;
-font-size: 0.91em;
-margin-top: 0.28em;
+font-size: 0.98em;
+line-height: 1.21;
+letter-spacing: 0.012em;
+margin-top: 0.25em;
 }
 .double {
 display: flex;
@@ -369,6 +389,14 @@ border-top: 3px double #f59046a8;
 }
 .apps-nav {
 color: #ffd385;
+}
+
+
+.bill .one-by-one > .apps-row > .app {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+justify-content: space-between;
 }
 
 .apps .apps-nav {
@@ -546,7 +574,7 @@ letter-spacing: 0.016em;
 font-size: 1.24em;
 }
 .credits a {
-padding: 0.58rem 0;
+padding: 0.51rem 0;
 }
 .double {
 margin-top: 0.8rem;
@@ -654,6 +682,47 @@ margin-top: 0.08rem;
 }
 .headline {
 margin-bottom: 0.56rem;
+}
+}
+
+
+
+@media (min-width: 560px) and (max-height: 480px) and (min-aspect-ratio: 6/5) {
+.reel[data-stop='studio'] {
+grid-template-columns: min(22.5rem, 57vw) minmax(0, 1fr);
+padding-top: 1rem;
+font-size: 1.144rem;
+line-height: 1.24;
+}
+.reel #studio {
+font-size: 1.23rem;
+margin-bottom: 0.24em;
+}
+[data-stop='studio'] .double {
+margin-top: 0.21rem;
+column-gap: 0.49rem;
+}
+[data-stop='studio'] .apps {
+margin-top: 0.29rem;
+padding-top: 0.41rem;
+}
+[data-stop='studio'] .apps h3 {
+font-size: 1.18em;
+margin-bottom: 0.19em;
+}
+[data-stop='studio'] .apps-nav {
+margin-top: 0.11rem;
+}
+}
+@media (max-width: 359px) and (max-height: 645px) {
+[data-stop='studio'] .take {
+height: min(34.5svh, 68vw);
+}
+[data-stop='studio'] .double {
+margin-top: 0.44rem;
+}
+[data-stop='studio'] .apps {
+padding-top: 0.39rem;
 }
 }
 

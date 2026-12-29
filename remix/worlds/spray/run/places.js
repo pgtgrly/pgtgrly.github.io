@@ -2,11 +2,12 @@
 
 import{now}from'./now.js';
 import{soft,cover}from'../spray/gl.js';
-import{W,H,small,short,root,$,stops,signs,canvas,shape}from'./room.js';
+import{W,H,small,short,column,root,$,stops,signs,canvas,shape}from'./room.js';
 import{G,wall,dust,face,blank,snap,under,mine,known,made,drawn,hand}from'./sheets.js';
 import{drop}from'./layers.js';
 import{PLACES}from'./posters.js';
 import{settle}from'./crew.js';
+import{paper}from'./paper.js';
 
 const rect=(e)=>{
 const r=e.getBoundingClientRect();
@@ -18,6 +19,8 @@ const foot=56,
 g=H-foot,
 k=small?W/660:Math.min(W/1440,H/880);
 now.B={small,ground:g,top:46,scale:k};
+if(column)paper(now.B,W,H);
+else{
 now.B.words=stops.map((s,i)=>
 i===4
 ?[rect(s.querySelector('h2')),...[...s.querySelectorAll('li, .go')].map(rect)]
@@ -97,6 +100,7 @@ const r=rect(e),
 w=Math.max(r[2]-r[0]+34,small?104:138);
 return[(r[0]+r[2])/2,(r[1]+r[3])/2-3,w,[-0.05,0.035,-0.02,0.05,-0.035,0.03][i%6]];
 });
+}
 
 now.B.cans=[[W-100,H-58,W,H]];
 settle();
@@ -144,10 +148,11 @@ if(canvas.width!==w)canvas.width=w;
 if(canvas.height!==h)canvas.height=h;
 };
 export function room(){
-const p=innerWidth>innerHeight&&innerHeight<480;
+const p=innerWidth<258||innerHeight<238;
 if(p!==now.plain){
 now.plain=p;
-root.classList.toggle('lit',!p);
+if(p)root.classList.remove('lit');
+else if(now.B)root.classList.add('lit');
 }
 return!p&&innerWidth>1&&innerHeight>1;
 }

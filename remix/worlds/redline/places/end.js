@@ -58,9 +58,12 @@ unit:0.12,
 }
 
 
-press(){
-if(this.round)return;
-this.round=0.001;
+press(_lamp,still=false){
+if(this.round){
+if(still)this.round=0;
+return;
+}
+this.round=still?LOOKS/2:0.001;
 this.news.push('look');
 }
 

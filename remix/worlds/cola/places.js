@@ -7,6 +7,8 @@ import{Flow}from'./flow.js';
 import{band,root,$,canvas,clamp,mix,smooth,G}from'./cola.js';
 import{gl,fizz}from'./stage.js';
 
+const lowPower=document.documentElement.hasAttribute('data-low-power');
+
 
 function plan(k){
 const m=k===2?state.close:state.phone,
@@ -105,15 +107,16 @@ ice:m
 [0.8,1.0,-0.2,0.3,0.3,0.9,0.23],
 ],
 };
-const h=m?mix(0.158,0.108,state.longer):mix(0.15,0.135,state.longer),
+const short=m?clamp((656-state.H)/88):0,
+h=m?mix(0.158,0.108,state.longer):mix(0.15,0.135,state.longer),
 step=h*2.13,
 x0=m?mix(-0.37,-0.452,state.longer):mix(0.035,-0.445,state.longer),
 y=L2+h*0.3,
 e=(state.longer-1)*((m?0.6:0.86)*state.asp+0.26);
 if(k===2)
 return{
-y:m?1.4:1.395,
-w:m?0.6:0.86,
+y:m?1.4+0.035*short:1.395,
+w:m?0.6+0.022*short:0.86,
 lev:L2,
 sun:[0.1,0.16,1.75],
 flag:[-0.4,1.0,0.9,0.34,0.5],
@@ -231,8 +234,11 @@ state.close=state.phone&&!matchMedia('(max-height:33.7rem) and (min-aspect-ratio
 root.classList.toggle('phone',state.phone);
 state.asp=state.H/state.W;
 state.dpr=
-Math.min(devicePixelRatio||1,2,Math.sqrt((state.phone?2e6:3e6)/(state.W*state.H)))*
-state.scale;
+Math.min(
+devicePixelRatio||1,
+lowPower?1:2,
+Math.sqrt((lowPower?8.6e5:state.phone?2e6:3e6)/(state.W*state.H)),
+)*state.scale;
 const w=Math.max(2,Math.round(state.W*state.dpr)),
 h=Math.max(2,Math.round(state.H*state.dpr));
 if(canvas.width!==w)canvas.width=w;
@@ -260,7 +266,7 @@ const p0=plan(0),
 seen=`${state.W} ${state.H}`;
 if(fit.seen!==seen){
 fit.seen=seen;
-const nx=state.phone?44:96,
+const nx=lowPower||state.phone?44:96,
 ny=clamp(Math.round(nx*state.asp),24,110);
 if(state.flow.nx!==nx||state.flow.ny!==ny){
 state.flow=new Flow(nx,ny);
@@ -292,7 +298,7 @@ pen,
 state.phone?0.05:(0.045*tall)/0.4,
 );
 if(state.tName)gl.deleteTexture(state.tName);
-state.tName=G.picture(mask(state.name,state.phone?1024:2048,state.name.pen),true);
+state.tName=G.picture(mask(state.name,lowPower||state.phone?1024:2048,state.name.pen),true);
 state.box=[
 0,
 top-state.name.h/2,

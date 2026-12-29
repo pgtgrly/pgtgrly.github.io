@@ -27,7 +27,8 @@ s.textContent=w;
 all.append(s);
 }
 n.replaceWith(all);
-}else if(n.matches?.('a, button'))n.classList.add('w');
+}else if(n.matches?.('svg,h1,.apps-nav,.print'))continue;
+else if(n.matches?.('a, button'))n.classList.add('w');
 else if(n.nodeType===1)split(n);
 }
 }
@@ -36,11 +37,22 @@ export class Edge{
 
 constructor(panels,views,turn){
 Object.assign(this,{panels,views,turn,slides:new Map()});
+}
+mount(){
+this.on=true;
+const{panels}=this;
 panels.forEach(split);
 this.words=panels.map((el)=>
 [...el.querySelectorAll('.w')].map((w)=>({el:w,card:w.closest('.app')})),
 );
 this.state=panels.map(()=>'');
+}
+close(){
+this.on=false;
+this.flatten();
+}
+flatten(){
+for(const list of this.words??[])for(const{el}of list)el.style.removeProperty('transform');
 }
 
 lay(top){
@@ -49,11 +61,16 @@ this.compact=matchMedia('(max-height: 620px) and (orientation: landscape)').matc
 const{views}=this,
 at=(f,y)=>views.px(wall(f,y),top);
 this.panels.forEach((el,i)=>{
+this.state[i]='';
+this.words[i].flat=
+el.matches('.turning-paper')||
+!!el.closest('#writing,#end,#talks')||
+(this.compact&&el.closest('#apps'));
+if(this.words[i].flat)return;
 const original=el.style.transform;
 el.style.transform='none';
 views.stand(views.shots[i]);
 const start=at(0,0).y;
-for(const w of this.words[i])w.el.style.transform='';
 const boxes=this.words[i].map((w)=>w.el.getBoundingClientRect());
 this.words[i].forEach((w,n)=>{
 const r=boxes[n],
@@ -81,6 +98,7 @@ if(there===1)card.style.removeProperty('--edge-ink');
 else card.style.setProperty('--edge-ink',there);
 }
 draw(u){
+if(!this.on)return;
 this.at=u;
 this.panels.forEach((el,i)=>{
 const off=Math.abs(i-u);
@@ -88,7 +106,7 @@ this.#switch(el,i,off<GONE);
 if(off>=GONE)return;
 el.style.opacity=1-smooth(0.3,0.6,off);
 
-if(el.closest('#writing,#end,#talks')||(this.compact&&el.closest('#apps')))return;
+if(this.words[i].flat)return;
 for(const w of this.words[i])this.#put(w,(i-u)*this.turn);
 });
 }
@@ -117,7 +135,7 @@ export function round(edge,{far=0.34,long=340,calm}){
 let finish=null;
 return(from,to,d)=>{
 finish?.(true);
-if(calm)return;
+if(calm||!edge.on)return;
 const t0=performance.now();
 edge.slide(to,d*far,0);
 return new Promise((done)=>{

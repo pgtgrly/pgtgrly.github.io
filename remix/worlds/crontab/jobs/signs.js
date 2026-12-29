@@ -220,15 +220,23 @@ g.visible=false;
 R.g.add(g);
 return g;
 }
+const release=(group)=>{
+for(const m of group.children){
+if(m.geometry!==frame&&m.geometry!==plate)m.geometry.dispose();
+if(m.material!==ivory&&m.material!==gold)m.material.dispose();
+}
+};
+
+
+export function releaseSigns(){
+for(const group of kept.values())release(group);
+}
 export const sign=(app)=>{
 if(!kept.has(app)){
 if(kept.size>=5){
 const[old,group]=[...kept].find(([key])=>key!==swing.app);
 group.removeFromParent();
-for(const m of group.children){
-if(m.geometry!==frame&&m.geometry!==plate)m.geometry.dispose();
-if(m.material!==ivory&&m.material!==gold)m.material.dispose();
-}
+release(group);
 kept.delete(old);
 }
 kept.set(app,build(app));

@@ -159,13 +159,26 @@ line-height: 1.3;
 .list a {
 line-height: 1.25;
 }
-.js .list.long {
-overflow-y: auto;
-scrollbar-width: thin;
-scrollbar-color: #3f6478 #0000;
+.js .act {
+height: calc(150svh + var(--extra, 0px));
 }
-.js .list.long:not(.end) {
-mask-image: linear-gradient(#000 calc(100% - 2.6em), #0003);
+.js footer.act {
+height: calc(100svh + var(--extra, 0px));
+}
+.js .leaf.long {
+overflow: clip;
+--top-edge: #000;
+--bottom-edge: #000;
+mask-image: linear-gradient(var(--top-edge), #000 11px, #000 calc(100% - 11px), var(--bottom-edge));
+}
+.js .leaf.long.back {
+--top-edge: transparent;
+}
+.js .leaf.long.more {
+--bottom-edge: transparent;
+}
+.js .leaf.long > :not(.art) {
+translate: 0 var(--lift);
 }
 .list p {
 margin: 0.1rem 0 0;
@@ -259,7 +272,7 @@ clip-path: inset(50%);
 .front .top,
 .bench {
 gap: 0.3rem 1.1rem;
-font-size: min(0.98rem, 4vw);
+font-size: clamp(14px, 4vw, 0.98rem);
 white-space: nowrap;
 padding-top: 0.9rem;
 padding-bottom: 0.2rem;
@@ -466,7 +479,7 @@ justify-self: start;
 }
 @media (max-width: 60rem) {
 html:not(.js) .act {
-grid-template-columns: 1fr;
+grid-template-columns: minmax(0, 1fr);
 min-height: 0;
 padding-top: 3rem;
 gap: 0;
@@ -621,7 +634,7 @@ margin-bottom: 0.2rem;
 margin-top: 0;
 }
 }
-@media (max-aspect-ratio: 1/1) {
+
 .js .leaf .apps .app h3 {
 margin: 0;
 }
@@ -636,18 +649,70 @@ padding-right: 1rem;
 .js .leaf .apps-nav button {
 display: inline-grid;
 align-content: center;
-min-height: 61px;
+min-height: var(--tap);
 }
 .js .leaf .apps {
---app-size: 3.82rem;
+--app-w: 0;
+--app-size: var(--tap);
 }
 .js .leaf .apps-nav {
-margin-top: 0.1rem;
+margin: 0.16rem 0 0;
+gap: 0;
+justify-content: space-between;
+}
+.js .leaf .apps-nav button {
+min-width: var(--tap);
 }
 .js .leaf .go {
 margin-block: 0.1rem;
 }
 .js .leaf .go + .aside {
 margin-top: 0;
+}
+@media (max-width: 960px), (max-height: 640px) {
+.js .leaf:not(.slab) {
+padding: 0.78rem max(0.65rem, 1.1vw) 0 max(0.85rem, 1.25vw);
+line-height: 1.28;
+overflow-wrap: anywhere;
+}
+.js #studio .leaf {
+--aside-gap: 0.44rem;
+--aside-size: 0.96rem;
+}
+.js #studio .leaf > * {
+margin-bottom: 0.15rem;
+}
+.js #studio .leaf h2 {
+font-size: clamp(1.3rem, 4.3vw, 1.68rem);
+}
+.js #studio .big {
+font-size: 1.1rem;
+}
+.js #studio .leaf .go {
+gap: 0 1.1rem;
+}
+.js #studio .leaf .go > * {
+padding: 0;
+}
+.js #studio .leaf .app {
+line-height: 1.25;
+}
+.js #studio .leaf .apps-nav {
+flex-wrap: nowrap;
+}
+}
+html:not(.js) #studio .apps {
+--app-w: 0;
+}
+html:not(.js) #studio .apps-nav {
+margin-inline: 0;
+gap: 0;
+justify-content: space-between;
+}
+@media (max-width: 25rem) {
+html:not(.js) .leaf {
+padding-inline: clamp(0.35rem, 50vw - 155px, 2rem);
+border-left-width: 0.5rem;
+overflow-wrap: anywhere;
 }
 }

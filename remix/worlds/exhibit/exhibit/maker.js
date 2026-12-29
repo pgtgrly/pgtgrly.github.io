@@ -2,15 +2,21 @@
 
 import{model}from'./players.js';
 onmessage=(e)=>{
-const r=make(e.data);
+const r=make(e.data.name,e.data.compact);
 postMessage(r.m,r.list);
 };
-export function make(name){
-const it=model(name);
+export function make(name,compact=false){
+const it=model(name,compact);
 let r;
 while(!(r=it.next()).done);
 const{parts,fur,hands,spec}=r.value,
-m={name,parts,fur:fur.map((f)=>({n:f.n,b:f.b.slice()})),hands,buttons:spec.buttons?.at};
+m={
+name,
+parts,
+fur:fur.map((f)=>({n:f.n,b:f.b.byteLength===f.b.buffer.byteLength?f.b:f.b.slice()})),
+hands,
+buttons:spec.buttons?.at,
+};
 return{
 m,
 list:[...m.parts,...(hands?[hands]:[])]

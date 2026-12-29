@@ -6,7 +6,11 @@ import{place}from'../driving.js';
 import{STUDIO}from'../page.js';
 
 export const fov=(tall)=>(tall?62:48);
-const high=(w)=>(w.tall?(w.i===STUDIO?2.85:2.95):w.i===STUDIO?2.72:2.5);
+const high=(w)=>{
+if(w.i!==STUDIO)return w.tall?2.95:2.5;
+if(w.tall)return w.vh<624?1.93:2.85;
+return w.vh<350?1.94:2.72;
+};
 
 export function eye(w){
 const cam=new T.PerspectiveCamera(fov(w.tall),1.6,0.2,2600);

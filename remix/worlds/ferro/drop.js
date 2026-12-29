@@ -113,7 +113,7 @@ pitch:54,
 },
 };
 
-const begin=()=>(["/remix/worlds/ferro/scene.js","/remix/parts/visible.js","/remix/worlds/ferro/field.js","/remix/parts/marks.js","/remix/parts/speller.js","/remix/worlds/ferro/state.js","/remix/worlds/ferro/stage.js","/remix/parts/kit/shape.js","/remix/parts/kit/strokes.js","/remix/worlds/ferro/gpu.js","/remix/worlds/ferro/light.js","/remix/worlds/ferro/forms.js","/remix/worlds/ferro/crew.js","/remix/parts/kit/mascot-sdf.js","/remix/worlds/ferro/liquid.js","/remix/worlds/ferro/places.js","/remix/worlds/ferro/hands.js","/remix/parts/dwell.js","/remix/worlds/ferro/pace.js","/remix/worlds/ferro/step.js","/remix/worlds/ferro/draw.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
+const begin=()=>(["/remix/worlds/ferro/scene.js","/remix/parts/reader.js","/remix/parts/visible.js","/remix/worlds/ferro/field.js","/remix/parts/marks.js","/remix/parts/speller.js","/remix/worlds/ferro/state.js","/remix/worlds/ferro/stage.js","/remix/parts/kit/shape.js","/remix/parts/kit/strokes.js","/remix/worlds/ferro/gpu.js","/remix/worlds/ferro/light.js","/remix/worlds/ferro/forms.js","/remix/worlds/ferro/crew.js","/remix/parts/kit/mascot-sdf.js","/remix/worlds/ferro/liquid.js","/remix/worlds/ferro/places.js","/remix/worlds/ferro/hands.js","/remix/parts/dwell.js","/remix/worlds/ferro/pace.js","/remix/worlds/ferro/step.js","/remix/worlds/ferro/draw.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./scene.js'));
 
 const world=(window.world={});
 const go=()=>{

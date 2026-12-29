@@ -2,6 +2,7 @@
 
 import{whenIdle}from'/remix/parts/visible.js';
 import{effectsButton}from'/remix/parts/sound/button.js';
+import{measureSheets,readSheet,sheetFocus}from'./sheets.js';
 import{bookmark}from'/remix/parts/reader.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{Look,stuff}from'/remix/parts/kit/look.js';
@@ -291,12 +292,14 @@ chest=P.chest(M,tall?w*0.9:X.door-X.dw/2-0.5+w/2,tall?0.62:0.5,0.52);
 chest.wide=tall?w*0.9:X.door-X.dw/2-0.5+w/2;
 house.add(cs,halls,leaf,chest);
 pictures.userData.stop=-1;
+sheets=measureSheets(parts,H);
 tops=parts.map((p)=>p.getBoundingClientRect().top+scrollY);
 for(const{tx}of made.values())tx.dispose();
 made.clear();
 return true;
 }
-let tops=[];
+let tops=[],
+sheets=new Map();
 
 function torn(k){
 let t=made.get(k);
@@ -654,7 +657,7 @@ if(caught&&!lit){
 put(m.stand,tall?f.x+f.w*0.5:f.x+f.w*0.62,0,2.55,-0.1);
 m.stand.scale.setScalar(1.1);
 }
-if(!pictures.children.length&&(k===1||k===3))hang(k,f);
+if(!pictures.children.length&&(k===1||k===3)&&!sheets.has(parts[k]))hang(k,f);
 const S=far_;
 S.position.set(X.door,1.75,-8.9);
 S.target.position.set(X.door,0.3,0.4);
@@ -880,6 +883,7 @@ return i+clamp((y-tops[i])/len,0,0.999);
 };
 function scrolled(){
 const want=Math.min(N-1,Math.floor(where()+0.045));
+readSheet(sheets.get(parts[want]),scrollY-tops[want]);
 if(want!==shown){
 if(still){
 set(want);
@@ -964,15 +968,18 @@ true,
 );
 
 
-function readPart(i){
+function readPart(i,target){
 const span=tops[i+1]-tops[i]||0;
-scrollTo({top:tops[i]+span*0.3,behavior:'instant'});
+const sheet=sheets.get(parts[i]);
+const offset=sheet?sheetFocus(sheet,target):span*0.3;
+scrollTo({top:tops[i]+offset,behavior:'instant'});
+readSheet(sheet,offset);
 }
 addEventListener('focusin',(e)=>{
 const p=e.target.closest?.('.part');
 if(!p||pin!=null)return;
 const i=parts.indexOf(p);
-if(i>=0&&i!==shown)readPart(i);
+if(i>=0&&(i!==shown||sheets.has(p)))readPart(i,e.target);
 });
 addEventListener('hashchange',()=>jump());
 const jump=()=>{
@@ -1131,7 +1138,7 @@ const restoreReading=bookmark('.part');
 root.classList.add('lit','developing');
 await document.fonts?.ready;
 plan();
-restoreReading(readPart);
+restoreReading((i)=>readPart(i));
 const at=(v)=>{
 const k=clamp(Math.floor(v),0,N-1);
 caught=0;

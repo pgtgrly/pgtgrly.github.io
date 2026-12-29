@@ -66,7 +66,7 @@ Math.max(gap*(1-Math.exp(-dt*2.6)),dt*(line.drawn<live.plan.parts[0].len?7:1.1))
 );
 }
 let heard=0;
-export function tick(dt){
+export function tick(dt,elapsed=dt){
 time.value+=dt;
 live.u=uOf(clamp(scrollY/live.H,0,LONG));
 if(still)
@@ -75,10 +75,12 @@ live.u=WAY.reduce(
 0,
 );
 if(pin!=null&&live.held!=null)live.u=live.held;
+
+
 live.us=
-quiet||Math.abs(live.u-live.us)<2e-4
+quiet||Math.abs(live.u-live.us)<0.005
 ?live.u
-:live.us+(live.u-live.us)*(1-Math.exp(-dt*7));
+:live.us+(live.u-live.us)*(1-Math.exp(-elapsed*13));
 follow(dt);
 if(Math.round(live.us)!==heard)sound.mood((heard=Math.round(live.us)));
 look1(...live.leg,view);

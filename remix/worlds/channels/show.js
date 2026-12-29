@@ -38,7 +38,8 @@ this.tease=7;
 this.spark=[0,0];
 this.#set();
 this.labels();
-apps.onFrame(({app,was,d})=>this.change(app,was,d));
+const off=apps.onFrame(({app,was,d})=>this.change(app,was,d));
+w.signal.addEventListener('abort',off,{once:true});
 }
 get hasBlocks(){
 return this.app===speller&&!!before;
@@ -217,7 +218,7 @@ this.times=0;
 this.#set();
 }
 if(this.w.now?.kind!=='puppets')return;
-this.wipe={at:this.w.calm?1:0,kind:(this.wipe.kind+1)%3,d};
+this.wipe={start:performance.now(),at:this.w.calm?1:0,kind:(this.wipe.kind+1)%3,d};
 this.auto=99;
 this.w.sound.play('wipe',{pan:d*0.5});
 this.turn={who:d>0?'dog':'robot',left:2.4};
@@ -292,7 +293,10 @@ if(this.tease<-2)this.tease=13+this.chance()*8;
 advance(dt){
 const{robot,dog,w}=this;
 if(w.now.kind!=='puppets')return;
-this.wipe.at=Math.min(1,this.wipe.at+dt/WIPE);
+if(this.wipe.at<1){
+const elapsed=(performance.now()-this.wipe.start)*0.001;
+this.wipe.at=Math.min(1,Math.max(this.wipe.at+dt/WIPE,w.pinned?0:elapsed/WIPE));
+}
 this.spin=Math.max(0,this.spin-dt);
 this.soot=Math.max(0,this.soot-dt/15);
 this.#fuse(dt);
@@ -314,7 +318,7 @@ frame([,y,,h]){
 
 
 if(!this.w.phone||!this.paper)return;
-const portion=clamp((this.paper.getBoundingClientRect().top-y-7)/h,0.4,1),
+const portion=this.w.compact?1:clamp((this.paper.getBoundingClientRect().top-y-7)/h,0.4,1),
 scale=Math.max(1.16,1.04/portion);
 this.phoneView=[0,0.94-1.05/scale,scale];
 }

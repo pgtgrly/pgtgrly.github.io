@@ -3,6 +3,7 @@
 import{whileVisible}from'/remix/parts/visible.js';
 import{dwell}from'/remix/parts/dwell.js';
 import{bookmark}from'/remix/parts/reader.js';
+import{labels}from'./labelstrip.js';
 import{state}from'./state.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{TAU,clamp,mix,smooth}from'/remix/parts/kit/shape.js';
@@ -138,20 +139,20 @@ export const PIX=[
 ];
 
 
-const measure=()=>{
-state.tops=parts.map((p)=>p.offsetTop);
-},
-where=()=>{
+const labelsAt=labels(parts);
+const{measure}=labelsAt;
+const where=()=>{
 const y=scrollY;
 let i=0;
 while(i<LAST&&state.tops[i+1]<=y)i++;
-return i>=LAST?LAST:i+clamp((y-state.tops[i])/(state.tops[i+1]-state.tops[i]));
+return i>=LAST?LAST:labelsAt.page(i,y);
 };
 const fit=()=>{
 const a=cv.clientWidth,
 b=cv.clientHeight;
 if(!a||!b||(a===state.W&&b===state.H))return;
-const old=state.W;
+const old=state.W,
+page=Math.round(state.u);
 state.W=a;
 state.H=b;
 look.size(state.W,state.H,Math.min(devicePixelRatio,phone?2:1.75));
@@ -165,12 +166,17 @@ state.D=band
 :tall
 ?Math.max(14.2/2/t/a1,24/2/t)
 :Math.max(40/2/t/a1,21/2/t);
-state.stride=band?40:tall?Math.max(40,(14.2/a1)*1.6):47;
+
+
+if(!old)state.stride=band?40:tall?Math.max(40,(14.2/a1)*1.6):47;
+if(!band&&a1<0.95!==tall)
+state.D=(tall?20.4/a1:Math.min(33,Math.max(26,14.2/a1)))/2/t;
 if(!band){
 measure();
 if(state.word)lay();
 }else lay();
-if(old&&!band&&innerWidth<innerHeight*0.95!==tall)startOver();
+if(old&&!band&&state.ready&&!pinned&&old!==a)labelsAt.turn(page);
+return true;
 };
 export const ease=(f)=>smooth(0.05,0.95,f),
 edgeAt=(v)=>{
@@ -255,6 +261,7 @@ m.y0=b.top;
 m.was='';
 }
 if(tag){
+tag.style.pointerEvents='';
 tag.style.transform='none';
 }
 };
@@ -268,7 +275,7 @@ if(scrollY!==state.sY){
 state.sY=scrollY;
 state.idle=0;
 }else state.idle+=dt;
-const to=state.pin??(band?0:dwell(where(),0.3)),
+const to=state.pin??(band?0:still?Math.round(where()):dwell(where(),0.3)),
 du=to-state.u;
 if(state.seen<-1||still||Math.abs(du)<2e-4)state.u=to;
 else state.u+=du*Math.min(1,dt*14);
@@ -340,7 +347,7 @@ root.classList.add('drawn');
 };
 const tagP={x:0,y:0};
 function tagAt(){
-if(!tag||state.u>0.6)return;
+if(!tag||state.fold||state.u>0.6)return;
 const k=rope.peg*3;
 A.set(rope.p[k],rope.p[k+1]+0.2,rope.p[k+2]);
 toScreen(A,tagP);
@@ -515,14 +522,20 @@ b.setAttribute('aria-pressed',on);
 b.textContent=on?'Sound off':'Sound on';
 }),
 );
+addEventListener('scroll',labelsAt.roll,{passive:true});
 $$('.says li').forEach((l,i)=>{
 l.addEventListener('focusin',()=>(w.over=i));
 l.addEventListener('focusout',()=>(w.over=undefined));
 });
 document.addEventListener('focusin',(e)=>{
 const i=parts.findIndex((p)=>p.contains(e.target));
-if(i>=0&&state.ready&&Math.abs(where()-i)>0.12&&e.target.matches(':focus-visible'))
-scrollTo({top:state.tops[i],behavior:'instant'});
+if(
+i>=0&&
+state.ready&&
+(state.fold||Math.abs(where()-i)>0.12)&&
+e.target.matches(':focus-visible')
+)
+labelsAt.go(i,e.target);
 });
 }
 
@@ -588,15 +601,19 @@ settle=0;
 export function showPattern(painted){
 cancelAnimationFrame(queued);
 clearTimeout(settle);
-if(soft&&!pinned&&!painted)queued=requestAnimationFrame(()=>tick(0.016));
+if(state.light&&!pinned&&!painted)queued=requestAnimationFrame(()=>tick(0.016));
 else tick(0.016);
 }
 export const later=()=>{
 cancelAnimationFrame(queued);
-queued=requestAnimationFrame(()=>tick(0.016));
 clearTimeout(settle);
+if(still){
+queued=requestAnimationFrame(()=>run(mouse.hold?0:8));
+return;
+}
+queued=requestAnimationFrame(()=>tick(0.016));
 settle=setTimeout(()=>{
-if(!mouse.hold)run(12);
+if(!mouse.hold&&!document.hidden)run(12);
 },200);
 };
 const done=()=>{
@@ -617,16 +634,25 @@ fit();
 const job=make();
 if(still||pinned){
 cv.style.transition='none';
-while(!job.next().done);
+let from=performance.now();
+while(!job.next().done){
+
+
+if(!pinned&&performance.now()-from>8){
+await new Promise(requestAnimationFrame);
+from=performance.now();
+}
+}
 if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
+fit();
 if(!band)measure();
 const restoreReading=bookmark('.part');
 root.classList.add('lit','developing');
 measure();
-restoreReading((i)=>scrollTo({top:state.tops[i],behavior:'instant'}));
+restoreReading((i,_part,control)=>labelsAt.go(i,control));
 done();
 state.seen=-9;
-run(+(q.get('warm')||(still?24:40)));
+run(+(q.get('warm')||(still?(state.light?6:24):40)));
 console.info('tris',look.tris,'calls',look.calls);
 document.title+=' ready';
 window.photograph=(at,warm=20)=>{
@@ -637,9 +663,16 @@ scrollTo({top:state.tops[Math.round(at)]??0,behavior:'instant'});
 run(warm);
 return[look.tris,look.calls];
 };
-if(!pinned)if(!band)addEventListener('scroll',later,{passive:true});
+if(!pinned&&!band){
+
+const redraw=()=>{
+if(Math.round(where())===state.u)return;
+later();
+};
+addEventListener('scroll',redraw,{passive:true});
+}
 addEventListener('resize',()=>{
-fit();
+if(!fit())return;
 homeOf();
 run(2);
 });
@@ -649,10 +682,11 @@ const next=async()=>{
 const d=job.next().done;
 if(!d)return setTimeout(next,0);
 if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
+fit();
 const restoreReading=bookmark('.part');
 root.classList.add('lit','developing');
 if(!band)measure();
-restoreReading((i)=>scrollTo({top:state.tops[i],behavior:'instant'}));
+restoreReading((i,_part,control)=>labelsAt.go(i,control));
 done();
 if(!band&&!soft&&scrollY<40){
 N.value=state.word.n*0.88;
@@ -667,8 +701,7 @@ last=time;
 },
 });
 addEventListener('resize',()=>{
-fit();
-homeOf();
+if(fit())homeOf();
 });
 };
 next();

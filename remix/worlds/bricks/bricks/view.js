@@ -31,7 +31,20 @@ sp:[0.045,0.439,0.955,0.919],
 ];
 let views=[],
 tops=[];
-export const topOf=(i)=>tops[i]+(i?2:0);
+export const topOf=(i,end=false)=>tops[i]+(end?leaves[i].rise:i?2:0);
+
+
+
+export function reveal(i,target){
+const e=leaves[i];
+if(!e.rise)return;
+let y=0;
+for(let el=target;el&&el!==e;el=el.offsetParent)y+=el.offsetTop;
+const offset=scrollY-tops[i],
+low=y+target.offsetHeight;
+if(y<offset+6||low>offset+e.h-6)
+scrollTo({top:tops[i]+clamp(y-(e.h-target.offsetHeight)/2,0,e.rise),behavior:'instant'});
+}
 export const sway={x:0,y:0,tx:0,ty:0};
 const v=V(0,0,0);
 export function aimCam(s){
@@ -67,16 +80,18 @@ for(const c of e.children)
 if(c.className!=='art'&&c.tagName!=='H1')low=Math.max(low,c.offsetTop+c.offsetHeight);
 return low;
 };
-
-const ended=(list)=>
-list.classList.toggle('end',list.scrollTop+list.clientHeight>list.scrollHeight-8);
-for(const e of leaves){
-const list=e.querySelector('.list');
-list?.addEventListener('scroll',()=>ended(list),{passive:true});
+function readPage(e,i,y){
+const rise=clamp(Math.round(y-tops[i]),0,e.rise);
+if(rise===e.shift)return;
+e.shift=rise;
+e.style.setProperty('--lift',-rise+'px');
+e.classList.toggle('more',rise<e.rise);
+e.classList.toggle('back',rise>0);
 }
 
 function room(s,i){
 const first=s===VIEW[NAME];
+const bottom=1-(now.W<=700||now.tall?54:8)/now.H;
 if(now.tall){
 const[mine,words]=
 now.H<740&&!first
@@ -86,24 +101,32 @@ now.H<740&&!first
 ]
 :[s.p,s.sp];
 const e=leaves[i];
-if(!e?.querySelector('.list'))return[mine,words];
+if(i&&!e?.querySelector('.list')){
+if(acts[i].id==='studio'&&now.H<770)
+return[
+[0.033,0.142,0.967,0.285],
+[0.032,0.303,0.968,bottom],
+];
+return[mine,[words[0],words[1],words[2],Math.min(bottom,words[3])]];
+}
+if(!i)return[mine,words];
 e.style.width=`${(words[2]-words[0])*now.W}px`;
 e.style.height='';
 const top=Math.min(words[1],Math.max(0.315,words[3]-(lowest(e)+18)/now.H));
 return[
 [mine[0],mine[1],mine[2],mine[3]-(words[1]-top)],
-[words[0],top,words[2],words[3]],
+[words[0],top,words[2],Math.min(bottom,words[3])],
 ];
 }
-if(now.H>480)return[s.d,s.sd];
-return first
-?[
-[0.06,0.2,0.94,0.73],
-[0.055,0.8,0.945,0.985],
-]
-:[
-[0.6,0.16,0.975,0.93],
-[0.045,0.145,0.57,0.985],
+if(now.H>500&&now.W>=960)return[s.d,s.sd];
+if(!first)
+return[
+[0.615,0.169,0.985,Math.min(0.935,1-54/now.H)],
+[0.025,Math.max(58/now.H,0.116),0.594,bottom],
+];
+return[
+[0.06,0.195,0.94,0.59],
+[0.04,0.625,0.96,bottom],
 ];
 }
 const places=[];
@@ -157,28 +180,28 @@ now.W=canvas.clientWidth;
 now.H=canvas.clientHeight;
 if(!now.W||!now.H)return false;
 look.size(now.W,now.H,Math.min(devicePixelRatio,phone?2:1.75));
-const y=scrollY;
-tops=acts.map((a)=>a.getBoundingClientRect().top+y);
-for(const e of leaves)e.querySelector('.list')?.style.removeProperty('max-height');
 VIEW.forEach((s,i)=>(places[i]=room(s,i)));
 views=VIEW.map((_,i)=>frameUp(i,sets[i]));
 leaves.forEach((e,i)=>{
 const R=views[i].board.rect;
 const wide=now.tall?Math.min(now.W/560,now.H/900):Math.min(now.W/1280,now.H/800);
 const list=e.querySelector('.list');
-for(let k=clamp(wide,1,2);k>(list?0.98:0.74);k-=0.03){
+for(let k=clamp(wide,1,2);k>(list?0.98:i?0.89:0.74);k-=0.03){
 e.w=((R[2]-R[0])*now.W)/k;
 e.h=((R[3]-R[1])*now.H)/k;
 e.style.width=e.w+'px';
 e.style.height=e.h+'px';
-if(lowest(e)<e.h-14)break;
+e.style.setProperty('--tap',Math.max(44,Math.ceil(46/k))+'px');
+if(lowest(e)<e.h-12)break;
 }
-
-const over=list?lowest(e)-(e.h-14):0;
-if(over>0)list.style.maxHeight=`${list.offsetHeight-over}px`;
-list?.classList.toggle('long',over>0);
-if(over>0)ended(list);
+e.rise=i?Math.max(0,Math.ceil(lowest(e)-e.h+12)):0;
+acts[i].style.setProperty('--extra',e.rise+'px');
+e.classList.toggle('long',!!e.rise);
+e.shift=-1;
 });
+const y=scrollY;
+tops=acts.map((a)=>a.getBoundingClientRect().top+y);
+leaves.forEach((e,i)=>readPage(e,i,y));
 if(now.far){
 if(now.alt)now.far.v=frameUp(now.far.i,sets[LAST]);
 else{
@@ -196,6 +219,12 @@ addEventListener(
 'scroll',
 ()=>{
 moved=performance.now();
+if(pin==null&&tops.length){
+const y=scrollY;
+leaves.forEach((e,i)=>{
+if(e.rise)readPage(e,i,y);
+});
+}
 },
 {passive:true},
 );
@@ -207,7 +236,8 @@ const y=scrollY;
 let i=0;
 while(i<acts.length-1&&y>=tops[i+1]-1)i++;
 if(i>=LAST)return LAST;
-const k=clamp((y-tops[i])/Math.max(1,tops[i+1]-tops[i]));
+const end=topOf(i,true);
+const k=clamp((y-end)/Math.max(1,tops[i+1]-end));
 return calm||performance.now()-moved>150?Math.round(i+k):i+smooth(0.32,0.68,k);
 };
 export const S1={c:[0,0,0]},

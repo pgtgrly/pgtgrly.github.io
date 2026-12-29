@@ -7,6 +7,7 @@ import{U}from'./skin.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
 import{apps}from'/remix/parts/apps.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{root,q,slow,pin,KEEP}from'./page.js';
 import{
 canvas,
@@ -51,7 +52,7 @@ resetTune();
 channel(app,d);
 tr.clear();
 state.tunedAt=state.time;
-if(!state.live)tick(0);
+if(!state.live&&root.classList.contains('lit'))tick(0);
 }
 apps.onFrame(({app,d})=>tune(app,d));
 
@@ -61,7 +62,7 @@ let pinned=pin||0;
 let cards=[];
 function measure(){
 if(!root.classList.contains('lit'))return;
-const top=document.querySelector('.top').getBoundingClientRect().bottom+28;
+const top=document.querySelector('.top').getBoundingClientRect().bottom+(state.side?18:28);
 const knobs=document.querySelector('.knobs').getBoundingClientRect();
 const bottom=(knobs.top>innerHeight/2?knobs.top:innerHeight)-18;
 for(const leaf of leaves)leaf.style.removeProperty('transform');
@@ -72,7 +73,7 @@ const b=leaf.getBoundingClientRect();
 const lip=leaf.classList.contains('four')&&tall?Math.max(top,0.344*innerHeight):top;
 const extra=Math.max(0,Math.ceil(b.height-(bottom-lip)));
 const start=extra?lip-b.top:clamp(0,lip-b.top,bottom-b.bottom);
-return{start,extra};
+return{start,extra,lip,bottom};
 });
 acts.forEach((a,i)=>a.style.setProperty('--extra',cards[i].extra+'px'));
 state.tops=acts.map((a)=>a.offsetTop);
@@ -91,6 +92,8 @@ state.W=canvas.clientWidth;
 state.H=canvas.clientHeight;
 if(!state.W||!state.H)return;
 if(innerWidth/innerHeight<0.9!==tall)build();
+state.side=!tall&&innerWidth>=500&&(innerHeight<724||innerWidth<1080);
+root.classList.toggle('side',state.side);
 look.scale=state.quality;
 look.size(
 state.W,
@@ -200,22 +203,32 @@ draw();
 }
 }
 });
+function reach(i,control){
+const card=cards[i],
+leaf=leaves[i];
+let offset=0;
+if(card?.extra&&control&&leaf.contains(control)){
+const row=control.closest('.apps-nav'),
+app=row?.parentElement.getBoundingClientRect(),
+room=card.bottom-card.lip,
+b=app&&app.height<room-18?app:(row??control).getBoundingClientRect();
+offset=clamp(b.bottom-leaf.getBoundingClientRect().top+10-room,0,card.extra);
+}
+scrollTo({top:state.tops[i]+offset,behavior:'instant'});
+}
 addEventListener('focusin',(e)=>{
 const l=e.target.closest?.('.leaf');
-if(!l||pin!=null)return;
+if(!l||pin!=null||!cards.length)return;
 const i=leaves.indexOf(l);
 if(i<0)return;
 const target=e.target.getBoundingClientRect();
-const card=cards[i],
-top=l.getBoundingClientRect().top;
-if(Math.abs(state.u-i)<0.15&&target.top>84&&target.bottom<innerHeight-66)return;
-const inside=target.top-top+target.height/2;
-const offset=clamp(inside-innerHeight/2,0,card?.extra||0);
-scrollTo({top:state.tops[i]+offset,behavior:'instant'});
+const card=cards[i];
+if(Math.abs(state.u-i)<0.15&&target.top>=card.lip-2&&target.bottom<=card.bottom+2)return;
+reach(i,e.target);
 });
 document.addEventListener('click',(e)=>{
 const a=e.target.closest?.('a[href^="#"]');
-if(!a)return;
+if(!a||!cards.length)return;
 const i=acts.findIndex((s)=>'#'+s.id===a.getAttribute('href'));
 if(i<0)return;
 e.preventDefault();
@@ -273,8 +286,10 @@ tick(0.001);
 build();
 fit();
 await Promise.all([document.fonts.ready,look.warm(scene,cam)]);
-root.classList.add('lit');
+const restore=bookmark('.act');
+root.classList.add('js','lit');
 measure();
+if(pin==null)restore((i,_leaf,control)=>reach(i,control));
 state.u=where();
 if('ResizeObserver'in window){
 const size=new ResizeObserver(()=>{
@@ -284,7 +299,10 @@ words(where());
 for(const leaf of leaves)size.observe(leaf);
 }
 addEventListener('resize',()=>{
+const stop=Math.round(state.u),
+turn=state.W!==canvas.clientWidth;
 fit();
+if(pin==null&&turn)reach(stop,readingApp(false)??document.activeElement);
 if(!state.live)tick(0.001);
 });
 addEventListener(

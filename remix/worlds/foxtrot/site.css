@@ -137,17 +137,17 @@ background: linear-gradient(var(--paper), var(--paper)) 0 50% / 100% 1.95rem no-
 
 
 .js .row {
-height: calc(100svh + var(--dwell, 102svh) + 2 * var(--travel));
+height: calc(100svh + var(--dwell, 102svh) + 2 * var(--travel) + var(--spill, 0px));
 margin-top: calc(-100svh - var(--travel));
 background: var(--paper);
 pointer-events: none;
 }
 .js .row.name {
-height: calc(100svh + 64svh + var(--travel));
+height: calc(100svh + 64svh + var(--travel) + var(--spill, 0px));
 margin-top: 0;
 }
 .js .row.end {
-height: calc(100svh + 25svh + var(--travel));
+height: calc(100svh + 25svh + var(--travel) + var(--spill, 0px));
 background: var(--bg);
 }
 .js #more {
@@ -708,4 +708,122 @@ flex: none;
 width: 1.6em;
 height: 1.6em;
 transform: rotate(-9deg);
+}
+
+
+
+.js .row {
+overflow-anchor: none;
+}
+.js .row[style*='--spill'] .copy {
+overflow: hidden;
+}
+.end .copy a {
+min-width: 44px;
+}
+.front .end .copy li a {
+text-align: center;
+}
+.js.low {
+font-size: 100%;
+--edge: clamp(0.94rem, 2.45vw, 1.8rem);
+--exits-top: 5px;
+--exits-side: 13px;
+}
+.js.low .front .top {
+align-items: center;
+padding: 0.31rem var(--edge);
+gap: 0.45rem;
+}
+.js.low .front .row .copy {
+inset: auto auto 4.84rem var(--edge);
+translate: none;
+margin: 0;
+padding: 1rem;
+width: min(max(51vw, 19rem), 25rem);
+max-height: calc(100svh - 8.3rem);
+overflow: hidden;
+line-height: 1.35;
+overflow-wrap: anywhere;
+}
+.js.low .front .row.name .copy,
+.js.low .front .row.job .copy {
+bottom: 1.3rem;
+padding: 0.88rem 0.96rem 0.58rem;
+font-size: 1rem;
+width: min(26rem, max(13rem, 100vw - 20.75rem));
+}
+.js.low .front .job h2 {
+font-size: 1.16rem;
+}
+.js.low .front .act .aside.aside.aside {
+display: none;
+}
+.js.low .front .act {
+right: 9.1rem;
+bottom: 0.88rem;
+}
+.js.low .front .sound.sound.sound {
+bottom: 0.88rem;
+}
+.js.low .front .talks details[open] ul {
+max-height: none;
+overflow: visible;
+}
+.js.low .front .row.apps-shot .copy {
+bottom: 2.78rem;
+max-height: calc(100svh - 5.74rem);
+}
+.js.low .front .row.writing .copy {
+left: 50%;
+margin-left: calc(max(-20rem, 4.5rem - 50vw));
+width: min(40rem, 100vw - 9rem);
+}
+.js.low .front .writing ul {
+gap: 0.16rem 1rem;
+}
+.js.low .front .writing h2 {
+margin-bottom: 0.45rem;
+}
+.js.low .front .writing li {
+font-size: 1rem;
+}
+.js.low .front .writing li[data-lead] {
+font-size: 1.39rem;
+}
+.js.low .front .writing li.more {
+order: 1;
+}
+.js.low .front .row.end .copy {
+width: min(51vw, 21.8rem);
+}
+.js.low .front .row.end li {
+margin-right: 0.94rem;
+}
+.js.low .front .apps {
+min-width: 0;
+}
+html:not(.js) .front .copy .apps {
+min-width: 0;
+}
+html:not(.js) .front .copy a {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+}
+@media (max-width: 24rem) {
+html:not(.js) .front .copy {
+padding: 1.1rem 0.91rem;
+overflow-wrap: anywhere;
+}
+html:not(.js) .front .top {
+padding-top: 2.6rem;
+}
+}
+@media (forced-colors: active) {
+html:not(.js) .front h1 {
+text-indent: 0;
+white-space: normal;
+aspect-ratio: auto;
+}
 }

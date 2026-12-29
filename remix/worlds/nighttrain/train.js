@@ -3,9 +3,12 @@
 import{dwell}from'/remix/parts/dwell.js';
 import{Look}from'/remix/parts/kit/look.js';
 import{clamp}from'/remix/parts/kit/shape.js';
+import{bookmark,readingApp}from'/remix/parts/reader.js';
 import{Page}from'./page.js';
 import{Tunnel}from'./tunnel.js';
 import{STOPS}from'./stops.js';
+
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 
 const query=new URLSearchParams(location.search);
 const html=document.documentElement;
@@ -28,7 +31,7 @@ const tunnel=new Tunnel(look);
 
 const stage={
 look,
-small,
+small:small||lowPower,
 query,
 frozen,
 speed:SPEED,
@@ -141,7 +144,15 @@ draw();
 ahead(dt);
 }
 function start(){
-if(running||document.hidden||frozen||pinned!==null||reduce.matches)return;
+if(
+!html.classList.contains('ready')||
+running||
+document.hidden||
+frozen||
+pinned!==null||
+reduce.matches
+)
+return;
 last=performance.now();
 running=requestAnimationFrame(frame);
 }
@@ -152,7 +163,7 @@ running=0;
 
 let asked=0;
 function still(){
-if(!reduce.matches||asked||pinned!==null)return;
+if(!html.classList.contains('ready')||!reduce.matches||asked||pinned!==null)return;
 asked=requestAnimationFrame(()=>{
 asked=0;
 const before=now;
@@ -163,9 +174,39 @@ if(before!==now)world.run(30);
 document.addEventListener('visibilitychange',()=>(document.hidden?stop():start()));
 reduce.addEventListener('change',()=>(reduce.matches?(stop(),still()):start()));
 addEventListener('scroll',still,{passive:true});
+
+
+const next=document.querySelector('#studio .apps-nav [data-step="1"]');
+const carriage=next?.closest('.words');
+let width=innerWidth;
+let inView=false;
+function remember(){
+if(!next||width!==innerWidth)return;
+const frame=carriage.getBoundingClientRect();
+const r=next.getBoundingClientRect();
+inView=r.top+r.height/2>frame.top&&r.bottom-r.height/2<frame.bottom;
+}
+function reveal(control){
+if(!control)return;
+const words=control.closest('.words');
+const frame=words.getBoundingClientRect();
+const group=control.closest('.apps').getBoundingClientRect();
+const r=group.height+16<=frame.height?group:control.getBoundingClientRect();
+
+const edge=Math.min(16,Math.max(0,(frame.height-r.height)/2));
+if(r.bottom>frame.bottom-edge)words.scrollTop+=r.bottom-frame.bottom+edge;
+else if(r.top<frame.top+edge)words.scrollTop+=r.top-frame.top-edge;
+}
+carriage?.addEventListener('scroll',remember,{passive:true});
 addEventListener('resize',()=>{
-if(!size())return;
+if(!html.classList.contains('ready')||!size())return;
+if(pinned===null&&width!==innerWidth&&now>=0){
+width=innerWidth;
+scrollTo({top:spot(now),behavior:'instant'});
+if(carriage&&page.words[now]===carriage&&inView)reveal(readingApp(false,carriage)||next);
+}
 step(0.001);
+remember();
 draw();
 });
 
@@ -196,9 +237,10 @@ draw();
 window.photograph=(u,warm=40)=>world.go(u,Math.min(warm,60));
 async function go(){
 if(!size())return addEventListener('resize',go,{once:true});
-if(pinned!==null)scrollTo({top:spot(pinned),behavior:'instant'});
-step(0.001);
-const startAt=places[now];
+
+
+const nearest=page.stops.findIndex((s)=>s.getBoundingClientRect().bottom>innerHeight/3);
+const startAt=place(clamp(Math.round(pinned??nearest),0,LAST));
 
 const views=[
 [startAt.scene,startAt.cam],
@@ -208,9 +250,19 @@ const views=[
 [startAt.near,startAt.camera],
 ];
 await Promise.all(views.filter(([s,c])=>s?.isScene&&c?.isCamera).map(([s,c])=>look.warm(s,c)));
+const restore=bookmark();
+html.classList.add('js','ready');
+size();
+if(pinned!==null)scrollTo({top:spot(pinned),behavior:'instant'});
+restore((i,_,control)=>{
+scrollTo({top:spot(i),behavior:'instant'});
+reveal(control);
+});
+width=innerWidth;
+remember();
+step(0.001);
 if(pinned!==null||frozen||reduce.matches)for(let k=0;k<40;k++)step(0.05);
 draw();
-html.classList.add('ready');
 start();
 document.title+=' ready';
 }

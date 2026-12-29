@@ -27,6 +27,7 @@ constructor({still}){
 this.still=still;
 this.canvas=Object.assign(document.createElement('canvas'),{width:64,height:64});
 this.ctx=this.canvas.getContext('2d');
+this.powder=[new Float32Array(PUFFS*4),new Float32Array(PUFFS*4)];
 this.camp=new Camp(still);
 this.puffs=[];
 this.stain=0;
@@ -295,7 +296,7 @@ this.stained=true;
 play('bang');
 }
 colours(gl,at,view){
-const[a,b]=[new Float32Array(PUFFS*4),new Float32Array(PUFFS*4)];
+const[a,b]=this.powder;
 this.puffs.forEach((p,i)=>{
 const out=1-Math.exp(-p.age*2.1);
 const much=smooth(0,0.1,p.age)*(1-smooth(p.life*0.35,p.life,p.age));

@@ -561,8 +561,9 @@ color: #f2dcae;
 
 html:not(.js) .tube,
 html:not(.js) .hold,
-html:not(.js) .front button,
-html:not(.js) .spot {
+html:not(.js) .front button:where(:not(.apps-nav > *)),
+html:not(.js) .spot,
+html:not(.js) .studio .aside {
 display: none;
 }
 html:not(.js) .front {
@@ -626,7 +627,7 @@ text-align: center;
 html:not(.js) .writing .go {
 justify-content: flex-start;
 }
-html:not(.js) .studio .in::before {
+html:not(.js) .studio .in:not(:has(.game))::before {
 content: '';
 display: block;
 width: 9rem;
@@ -928,4 +929,360 @@ margin-top: 0;
 .js .front:has(.studio.now) .hold {
 background: linear-gradient(transparent 38%, #020103e8 63%);
 }
+}
+
+
+html:not(.js) .front .apps {
+container-type: inline-size;
+--app-w: 0px;
+box-sizing: border-box;
+width: 100%;
+min-width: 0;
+overflow-wrap: anywhere;
+}
+html:not(.js) .front .apps > .apps-nav {
+flex-wrap: nowrap;
+justify-content: center;
+gap: 2px;
+margin: 0.37rem 0 0;
+}
+html:not(.js) .front .apps > .apps-nav > button {
+min-width: 44px;
+min-height: 44px;
+}
+@container (width < 278px) {
+html:not(.js) .front .apps > .apps-nav .dot {
+display: none;
+}
+html:not(.js) .front .apps > .apps-nav {
+justify-content: space-between;
+}
+}
+@container (width < 418px) {
+html:not(.js) .front .apps > .apps-nav:has([data-app='4']) .dot {
+display: none;
+}
+}
+.js .rosette {
+display: none;
+}
+html:not(.js) .rosette {
+display: block;
+color: #e75a35;
+width: clamp(5.45rem, 29vw, 9rem);
+height: auto;
+margin: 0 auto 0.9rem;
+}
+html:not(.js) .rosette[data-hue='attract'] {
+color: #ff2168;
+}
+html:not(.js) .rosette[data-hue='orbit'] {
+color: #a366ff;
+}
+html:not(.js) .rosette[data-hue='pour'] {
+color: #00cbeb;
+}
+html:not(.js) .front :is(.nav, .end) a {
+min-width: 44px;
+text-align: center;
+}
+html:not(.js) .front .game {
+min-width: 0;
+}
+@media (forced-colors: active) {
+html:not(.js) .rosette {
+forced-color-adjust: none;
+}
+}
+.tube {
+pointer-events: none;
+}
+.front .nav a {
+white-space: nowrap;
+}
+@media (max-width: 27rem) {
+.front .nav a {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 44px;
+}
+}
+.js .studio .game {
+min-width: 0;
+width: 100%;
+container-type: inline-size;
+}
+.js .studio .apps-nav > * {
+min-height: 44px;
+min-width: 44px;
+}
+@container (width < 294px) {
+.js .studio .apps-nav .dot {
+display: none;
+}
+.js .studio .apps-nav {
+gap: 1.1rem;
+min-height: 44px;
+justify-content: space-between;
+}
+}
+@container (width < 425px) {
+.js .studio .apps-nav:has([data-app='4']) .dot {
+display: none;
+}
+}
+
+
+@media (max-height: 33.7rem) and (min-aspect-ratio: 6/5) {
+:root.js {
+--exits-side: 50%;
+--exits-top: 0.35rem;
+}
+.js .front .exits {
+transform: translateX(50%);
+}
+.js .front .nav {
+padding-block: 0.24rem 0.75rem;
+gap: 0.95rem;
+}
+.js .front .nav a {
+min-width: 44px;
+text-align: center;
+}
+.js .front .first .in {
+width: min(85vw, 39rem);
+}
+.js .first .bio {
+font-size: 1.04rem;
+line-height: 1.19;
+text-shadow:
+0 1px 4px #040006,
+0 0 0.5rem #040006;
+}
+.js .front .hint,
+.js .front .after {
+bottom: 1.32rem;
+left: auto;
+right: var(--gutter);
+max-width: calc(100vw - 13rem);
+text-align: right;
+}
+.js .front .studio .in {
+--big: clamp(5.65rem, 28svh, 8rem);
+display: grid;
+width: min(92vw, 53rem);
+grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
+grid-template-rows: auto auto 1fr;
+gap: 0.35rem 1.15rem;
+align-items: center;
+transform: translate(-50%, calc(-50% + 1.35rem));
+text-align: left;
+text-wrap: pretty;
+text-shadow:
+0 1px 2px #09030a,
+0 0 0.4em #0b0407;
+}
+.js .studio .in .maker,
+.js .studio .in .game {
+margin: 0;
+line-height: 1.18;
+font-size: 1rem;
+}
+.js .studio .in .maker {
+grid-area: 1/2/3/3;
+align-self: end;
+}
+.js .studio .in .game {
+grid-area: 3/2;
+align-self: start;
+}
+.js .studio .in .top {
+grid-area: 1/1;
+min-width: 0;
+justify-self: center;
+}
+.js .studio .in .row {
+grid-area: 2/1;
+}
+.js .studio .in > .aside {
+grid-area: 3/1;
+align-self: start;
+font-size: 0.98rem;
+line-height: 1.25;
+--aside-gap: 0.3em;
+}
+.js .studio .in .spot:is([data-home='robot'], [data-home='dog']) {
+margin-top: 0.5rem;
+width: calc(var(--big) * 0.48);
+height: calc(var(--big) * 0.61);
+}
+.js .studio .spot[data-home='tiles'] {
+height: clamp(2rem, 10svh, 2.8rem);
+width: 98%;
+}
+.js .studio .in .go {
+justify-content: flex-start;
+gap: 0.3rem 0.8rem;
+margin: 0.1rem 0 0;
+}
+.js .studio .in h2 {
+font-size: 1.44rem;
+margin-bottom: 0.2rem;
+}
+.js .studio .in h3 {
+font-size: 1.14rem;
+margin: 0;
+}
+.js .studio .one-by-one {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: start;
+gap: 0.55rem;
+}
+.js .studio .one-by-one .app {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: center;
+gap: 0 0.32rem;
+}
+.js .studio .app p:not(.go) {
+margin: 0;
+grid-column: 1/-1;
+}
+.js .studio .in .app .go {
+grid-area: 1/2;
+margin: 0;
+}
+.js .studio .in .apps-nav {
+position: static;
+padding: 0;
+margin: 0;
+gap: 0.15rem;
+display: flex;
+flex-wrap: nowrap;
+grid-row: 1;
+grid-column: 2;
+}
+.js .studio .in .apps-nav [data-step] {
+position: static;
+}
+.js .studio .in .apps-nav .dot {
+display: none;
+}
+.js .studio .apps-row {
+grid-row: 1;
+grid-column: 1;
+}
+.js .front .talks .in,
+.js .front .writing .in {
+width: min(78vw, 42rem);
+transform: translate(-50%, calc(-50% + 0.4rem));
+text-shadow:
+0 0 6px #07030b,
+0 0 2px #07030b;
+}
+.js .front .in li a {
+font-size: 1.04rem;
+line-height: 1.12;
+}
+.js .front .in li a span {
+display: block;
+font-size: 0.94rem;
+line-height: 1.09;
+margin: 0.05rem 0 0.18rem;
+}
+.js .front .in li + li {
+margin-top: 0.4rem;
+}
+.js .front .writing .in {
+width: min(88vw, 48rem);
+}
+.js .front .writing h2 {
+display: flex;
+align-items: center;
+height: 44px;
+margin: 0;
+}
+.js .front .writing .go {
+position: absolute;
+right: 0;
+top: 0;
+margin: 0;
+}
+.js .front .writing ul {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 0.58rem 1.2rem;
+}
+.js .front .writing .in li + li {
+margin: 0;
+}
+.js .front .writing .in li a span {
+display: inline;
+margin-left: 0.35rem;
+}
+}
+@media (max-height: 33.7rem) and (min-aspect-ratio: 6/5) {
+.js .front .writing li:last-child:nth-child(odd) {
+grid-column: 2;
+}
+.js .front .studio :is(.game, .maker) {
+background: radial-gradient(ellipse at 53% 50%, #0b040c8c 28%, #0b040c5e 72%, transparent 100%);
+text-shadow:
+0 0 0.18rem #070008,
+0 0 0.31rem #070008;
+}
+.js .front .studio .app p:not(.go) {
+box-shadow: 0 0 0.42rem 0.28rem #0a040ccb;
+background: #0a040ccb;
+}
+}
+@media (max-height: 45rem) and (max-aspect-ratio: 41/50) {
+.js .front :is(.writing, .talks) .in {
+width: min(21rem, 91vw);
+transform: translate(-50%, calc(-50% + 0.72rem));
+text-wrap: pretty;
+}
+.js .front :is(.writing, .talks) .in h2 {
+margin-bottom: 0.34rem;
+font-size: 1.48rem;
+}
+.js .front :is(.writing, .talks) .in li + li {
+margin-top: 0.5rem;
+}
+.js .front :is(.writing, .talks) .in li a {
+font-size: 0.98rem;
+line-height: 1.15;
+min-height: 44px;
+}
+.js .front .writing .in li a span {
+display: inline;
+font-size: 0.88rem;
+white-space: nowrap;
+margin-left: 0.4rem;
+}
+.js .front .writing .in .go {
+margin-top: 0.22rem;
+}
+}
+
+
+
+.js .studio .in > :is(.maker, .game) {
+isolation: isolate;
+position: relative;
+text-shadow:
+0 0.06em 0.2em #060008,
+0 0 0.35em #060008;
+}
+.js .studio .in > :is(.maker, .game)::before {
+content: '';
+position: absolute;
+inset: -0.35rem -0.64rem;
+z-index: -1;
+border-radius: 1rem;
+background: #08020ccc;
+box-shadow: 0 0 0.7rem 0.26rem #08020ca3;
+pointer-events: none;
 }

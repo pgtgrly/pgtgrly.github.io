@@ -24,7 +24,7 @@ clock=0,
 last=0,
 y0=scrollY;
 const fit=()=>{
-D=Math.min(devicePixelRatio,2);
+D=Math.min(devicePixelRatio,document.documentElement.hasAttribute('data-low-power')?1:2);
 W=c.clientWidth;
 H=c.clientHeight;
 if(!W)return;

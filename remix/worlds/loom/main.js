@@ -4,7 +4,8 @@ import{clamp}from'/remix/parts/kit/shape.js';
 import{loaded}from'/remix/parts/faces.js';
 import{prepared}from'/remix/parts/linking.js';
 import{painted}from'/remix/parts/surface.js';
-import{bookmark}from'/remix/parts/reader.js';
+import{afterTurn,bookmark,leaveScene}from'/remix/parts/reader.js';
+import{frameBudget}from'/remix/parts/visible.js';
 import{apps}from'/remix/parts/apps.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan}from'./tune.js';
@@ -26,11 +27,16 @@ canvas=document.querySelector('.loom'),
 asked=new URLSearchParams(location.search),
 reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 await painted();
-const gl=open(canvas);
+const light=root.hasAttribute('data-low-power');
+const gl=open(canvas,light);
+const controller=new AbortController();
+const{signal}=controller;
+let budget;
 
 
 const w={
 gl,
+signal,
 canvas,
 apps,
 reduced,
@@ -53,7 +59,16 @@ parts:[],
 redraw(){},
 };
 const plainPage=(why)=>{
+if(signal.aborted)return;
+const restore=!w.band&&root.classList.contains('lit')&&leaveScene('.cloth');
+controller.abort();
+if(pending)cancelAnimationFrame(pending);
+pending=0;
+budget?.release();
+w.sound?.set(false,{save:false});
+w.redraw=()=>{};
 root.classList.remove('js','lit');
+if(restore)restore();
 console.info('The loom is not running, so the page shows its words on plain cloth.',why);
 };
 
@@ -64,10 +79,10 @@ const W=canvas.clientWidth,
 H=canvas.clientHeight;
 if(!W||!H)return false;
 const phone=W<640,
-cap=w.card.soft?640000:phone||navigator.deviceMemory<=4?1600000:2400000,
+cap=w.card.soft||light?640000:phone||navigator.deviceMemory<=4?1600000:2400000,
 dpr=Math.min(devicePixelRatio,2,Math.sqrt(cap/(W*H)),4096/Math.max(W,H+80))*pace.scale,
-width=Math.max(1,Math.round(W*dpr)),
-height=Math.max(1,Math.round(H*dpr));
+width=Math.max(1,Math.floor(W*dpr)),
+height=Math.max(1,Math.floor(H*dpr));
 if(canvas.width!==width)canvas.width=width;
 if(canvas.height!==height)canvas.height=height;
 Object.assign(w,{
@@ -82,7 +97,7 @@ return true;
 }
 let built='';
 const high=(s)=>document.querySelector(s)?.offsetHeight??0;
-const measure=()=>`${w.W}x${root.scrollHeight}`;
+const measure=()=>[w.W,high('main')].join('x');
 function rebuild(){
 if(!fit())return false;
 w.Y=w.band?0:scrollY;
@@ -113,7 +128,7 @@ w.hands.step(dt);
 w.air.drift(dt);
 }
 function draw(){
-if(!w.W)return;
+if(!w.W||signal.aborted)return;
 w.spinner.cover();
 w.hanging.draw();
 w.weaving.clip();
@@ -127,11 +142,14 @@ if(k!==heard)w.sound.mood((heard=k));
 }
 let pending=0;
 function ask(){
-if(!pending&&!document.hidden&&!(w.band&&scrollY>w.H+40))pending=requestAnimationFrame(frame);
+if(!signal.aborted&&!pending&&!document.hidden&&!(w.band&&scrollY>w.H+40))
+pending=requestAnimationFrame(frame);
 }
 function frame(now){
 pending=0;
+if(signal.aborted)return;
 ask();
+if(budget&&!budget.due(now,pace.last))return;
 const raw=Math.max(0,now-pace.last)/1000;
 pace.last=now;
 if(document.hidden||(w.band&&scrollY>w.H+40))return;
@@ -139,7 +157,8 @@ advance(Math.min(0.05,raw));
 draw();
 
 if(raw>1.5)return;
-pace.slow=raw>1/36?pace.slow+Math.min(raw,0.5):Math.max(0,pace.slow-raw*0.5);
+pace.slow=
+raw>1/(light?24:36)?pace.slow+Math.min(raw,0.5):Math.max(0,pace.slow-raw*0.5);
 if(pace.slow<1.4||pace.scale<=0.5)return;
 pace.slow=-1;
 pace.scale=Math.max(0.5,pace.scale*0.82);
@@ -169,6 +188,7 @@ window.world={
 w,
 go,
 run(n){
+if(signal.aborted)return;
 for(let i=1;i<n;i++){
 advance(0.05);
 if(w.spinner.dirty.length>8)w.spinner.cover();
@@ -191,43 +211,83 @@ function listen(){
 const picture=document.querySelector('.picture'),
 wave=document.querySelector('.meet');
 if(picture&&wave&&'IntersectionObserver'in window){
-new IntersectionObserver(([entry])=>wave.classList.toggle('here',entry.intersectionRatio>=0.4),{
+const watcher=new IntersectionObserver(
+([entry])=>wave.classList.toggle('here',entry.intersectionRatio>=0.4),
+{
 rootMargin:'0px 0px -15% 0px',
 threshold:0.4,
-}).observe(picture);
+},
+);
+watcher.observe(picture);
+signal.addEventListener('abort',()=>watcher.disconnect(),{once:true});
 }
-document.addEventListener('focusin',({target})=>{
+document.addEventListener(
+'focusin',
+({target})=>{
 if(!target.matches('main :focus-visible'))return;
 const rect=target.getBoundingClientRect();
 if(rect.bottom>w.weaving.edge()-8||rect.top<0)target.scrollIntoView({block:'center'});
-});
+},
+{signal},
+);
 let timer=0;
 const again=()=>{
-if(!rebuild())return;
+if(signal.aborted||!rebuild())return;
 advance(0);
 draw();
 };
-addEventListener('resize',()=>{
-if(canvas.clientWidth!==w.W||Math.abs(canvas.clientHeight-w.H)>130)again();
-});
-new ResizeObserver(()=>{
+addEventListener(
+'resize',
+()=>{
+const turning=canvas.clientWidth!==w.W;
+if(!turning&&Math.abs(canvas.clientHeight-w.H)<=130)return;
+const arrow=turning&&apps.visibleArrow;
+if(arrow&&scrollY){
+const top=afterTurn(scrollY,arrow.closest('.game'),undefined,bounds,arrow);
+scrollTo({top,behavior:'instant'});
+}
+again();
+},
+{signal},
+);
+const resize=new ResizeObserver(()=>{
 clearTimeout(timer);
 timer=setTimeout(()=>built!==measure()&&again(),60);
-}).observe(document.body);
-canvas.addEventListener('webglcontextlost',()=>plainPage('The graphics card went away.'));
-document.addEventListener('visibilitychange',()=>{
+});
+resize.observe(document.querySelector('main')||document.body);
+document.addEventListener(
+'visibilitychange',
+()=>{
 pace.last=performance.now();
 cancelAnimationFrame(pending);
 pending=0;
 if(!document.hidden)w.redraw();
-});
-apps.on(()=>{
+},
+{signal},
+);
+const off=apps.on(()=>{
 w.fuse.dye=0;
 w.fuse.caption();
 });
-apps.onFrame(({d})=>w.fuse.change(d));
+const unpaint=apps.onFrame(({d})=>w.fuse.change(d));
+signal.addEventListener(
+'abort',
+()=>{
+clearTimeout(timer);
+resize.disconnect();
+off();
+unpaint();
+},
+{once:true},
+);
 }
+const bounds=(control)=>({
+top:12,
+bottom:Math.min(canvas.clientHeight*0.83,canvas.clientHeight-high('.keys'))-8,
+group:control.closest('.game'),
+});
 function begin(){
+if(signal.aborted)return;
 try{
 w.card.check();
 }catch(e){
@@ -237,15 +297,12 @@ return;
 
 
 if(!w.band&&!root.classList.contains('js')){
-const restore=bookmark('.cloth',(control)=>({
-bottom:Math.min(canvas.clientHeight*0.83,canvas.clientHeight-high('.keys'))-8,
-group:control.closest('.game'),
-}));
+const restore=bookmark('.cloth',bounds);
 root.classList.add('js');
 restore();
 }
 if(!rebuild()){
-addEventListener('resize',begin,{once:true});
+addEventListener('resize',begin,{once:true,signal});
 return;
 }
 listen();
@@ -261,22 +318,27 @@ return;
 }
 if(w.calm){
 w.redraw=()=>{
-if(pending||document.hidden)return;
+if(pending||signal.aborted||document.hidden)return;
 pending=requestAnimationFrame(()=>{
 pending=0;
 advance(0);
 draw();
 });
 };
-addEventListener('scroll',w.redraw,{passive:true});
+addEventListener('scroll',w.redraw,{passive:true,signal});
 return;
 }
 pace.last=performance.now();
+budget=frameBudget();
 w.redraw=ask;
-if(w.band)addEventListener('scroll',ask,{passive:true});
+if(w.band)addEventListener('scroll',ask,{passive:true,signal});
 ask();
 }
 function start(){
+canvas.addEventListener('webglcontextlost',()=>plainPage('The graphics card went away.'),{
+signal,
+once:true,
+});
 w.card=new Card(gl);
 if(w.card.soft&&!w.calm&&!w.pinned)pace.scale=0.8;
 w.sound=new Sound(plan);

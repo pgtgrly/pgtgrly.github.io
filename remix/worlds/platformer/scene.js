@@ -6,8 +6,9 @@ import{root,band,q,still,pinned}from'./page.js';
 import{loaded}from'/remix/parts/faces.js';
 import{look,tall,Z,hero,dog,D,plan,G,scene,cam,ink}from'./stage.js';
 import{W,fit}from'./view.js';
-import{write,wrap}from'./writing.js';
-import{where,glide}from'./scrolling.js';
+import{bookmark,onRestart}from'/remix/parts/reader.js';
+import{measureBoxes,write,wrap}from'./writing.js';
+import{where,glide,stepOf}from'./scrolling.js';
 import{A}from'./runner.js';
 import{tick}from'./moment.js';
 import{pointer,page}from'./pointer.js';
@@ -30,17 +31,13 @@ G.setStyle=(i)=>{
 state.style=i;
 setStyle(0,i);
 };
-if(!band)for(const listen of[pointer,page])listen();
+
 G.glide=glide;
 G.step=(dt)=>tick(dt,false);
+const restoreTurn=onRestart(()=>state.fc);
 await loaded;
-root.classList.add('set');
+if(band)root.classList.add('js','set');
 fit();
-if(!band){
-write();
-wrap();
-}
-plan();
 if(look.r.getContext().getExtension('KHR_parallel_shader_compile')){
 await Promise.all([
 look.warm(scene,cam,[D.cookie]),
@@ -49,6 +46,22 @@ look.warm(hero.scene,hero.cam),
 look.warm(dog.scene,dog.cam),
 ]);
 }
+
+
+if(!band){
+const restore=bookmark('#desk > section');
+root.classList.add('js','set');
+fit();
+measureBoxes();
+write();
+wrap();
+const go=(i)=>scrollTo({top:i*stepOf(),behavior:'instant'});
+restore(go);
+restoreTurn(go);
+for(const listen of[pointer,page])listen();
+}
+
+plan();
 if(still&&pinned.at==null)for(const z of Z)z.settle?.(G);
 
 const place=(i)=>{

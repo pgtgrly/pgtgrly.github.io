@@ -90,9 +90,12 @@ const pictures={tL:this.#signs()};
 if(kind==='text')common.uX[0]=page;
 if(kind==='snow')common.uX[0]=w.calm?0.3:this.sneak;
 if(kind==='weather'){
+if(!this.weather){
 const list=new Float32Array(24);
 this.#places().forEach((p,i)=>list.set([p.x,p.y,p.rain,1],i*4));
-common.uPlace={list,size:4};
+this.weather={list,size:4};
+}
+common.uPlace=this.weather;
 pictures.tN=this.#once('map',()=>map(this.#places()));
 }
 if(kind==='card'){
@@ -109,8 +112,10 @@ w.tube.draw(kind,common,pictures,force);
 if(app&&app===speller)return this.#once('blocks',blocks,true);
 app??=intermission;
 let surface=this.cards.get(app);
-if(surface)this.cards.delete(app);
-else{
+if(surface){
+if(this.cards.size<4)return surface;
+this.cards.delete(app);
+}else{
 if(this.cards.size>=4){
 const first=this.cards.keys().next().value;
 surface=this.cards.get(first);

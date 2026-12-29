@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
 import{effectsButton}from'/remix/parts/sound/button.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
@@ -13,6 +15,7 @@ $=(q,e=D)=>e.querySelector(q),
 $$=(q,e=D)=>[...e.querySelectorAll(q)],
 Q=new URLSearchParams(location.search),
 PIN=Q.has('u'),
+LOW=root.hasAttribute('data-low-power'),
 STILL=Q.has('still')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=$('canvas.pour'),
 stops=$$('.stop'),
@@ -31,8 +34,12 @@ reveal=0,
 holdFlood=0,
 seen=new WeakSet(),
 any=false,
-stillAt=-1;
+stillAt=-1,
+turns,
+relief;
 const plain=(e)=>{
+turns?.dispose();
+relief?.remove();
 console.info('The liquid could not start, so the page is showing its words alone.',e);
 root.classList.remove('js','lit');
 root.classList.add('flat');
@@ -81,6 +88,21 @@ dirty=true;
 return true;
 }
 
+
+let waitingFor;
+function pending(app){
+if(app===waitingFor)return;
+waitingFor=app;
+relief?.remove();
+relief=null;
+if(!app)return;
+const print=$('#studio .app[data-on] .puddle');
+if(print){
+relief=print.cloneNode(true);
+canvas.after(relief);
+}
+}
+
 function place(){
 s=where(scrollY);
 const f=s-Math.floor(s),
@@ -89,6 +111,7 @@ k=ORDER[i];
 let c=f<=0.06||f>=0.94?0:f<0.5?smooth(0.04,0.5,f):1+smooth(0.5,0.96,f);
 if(STILL)c=0;
 const st=w.go(k);
+pending(k==='studio'&&!any&&!st.ready?apps.app:null);
 if(!st.ready){
 c=STILL?0:c||1;
 holdFlood=c===0?0:1;
@@ -139,21 +162,47 @@ const r=q.offsetTop+q.offsetHeight-vh+12;
 q.style.setProperty('--slide',r>0?`${-(r*k).toFixed(1)}px`:'0px');
 }
 }
-D.addEventListener('focusin',(e)=>{
-if(!e.target.matches(':focus-visible'))return;
-const p=e.target.closest?.('.say');
-if(!p||!root.classList.contains('lit'))return;
-const i=stops.indexOf(p.closest('.stop')),
-b=p.closest('.text'),
-r=e.target.getBoundingClientRect(),
-lo=tall?b.getBoundingClientRect().top+24:$('.top').getBoundingClientRect().bottom;
-if(r.top>lo&&r.bottom<innerHeight-8&&Math.round(s)===i)return;
+
+
+function read(i,target){
+const p=target?.closest('.say');
+if(!p)return scrollTo({top:yOf(i),behavior:'instant'});
 const[t,h]=tops[i],
-vh=innerHeight,
-over=tall?Math.max(0,full(b)-b.clientHeight):Math.max(0,p.offsetTop+p.offsetHeight-vh+12),
-at=e.target.offsetTop+(tall?0:p.offsetTop);
-const k=over?clamp((at-(tall?b.clientHeight:vh)*0.4)/over):0.2;
+vh=innerHeight;
+const b=p.closest('.text');
+const over=tall
+?Math.max(0,full(b)-b.clientHeight)
+:Math.max(0,p.offsetTop+p.offsetHeight-vh+12);
+let k=0;
+if(over){
+const top=p.getBoundingClientRect().top;
+const r=target.getBoundingClientRect();
+const lo=tall?24:$('.top').getBoundingClientRect().bottom-p.offsetTop+6;
+const hi=(tall?b.clientHeight:vh-p.offsetTop)-8;
+const link=target
+.closest('.apps-nav')
+?.parentElement.querySelector('.app[data-on] a')
+?.getBoundingClientRect();
+let a=r.top,
+z=r.bottom;
+if(link&&Math.max(z,link.bottom)-Math.min(a,link.top)<=hi-lo){
+a=Math.min(a,link.top);
+z=Math.max(z,link.bottom);
+}
+k=clamp(((a+z-lo-hi)*0.5-top)/over);
+}
 scrollTo({top:t+(h-vh)*(over?0.33+k*0.6:0.3),behavior:'instant'});
+slide(i);
+}
+D.addEventListener('focusin',(e)=>{
+const p=e.target.closest?.('.say');
+if(!p||!e.target.matches(':focus-visible')||!root.classList.contains('js'))return;
+const i=stops.indexOf(p.closest('.stop'));
+const r=e.target.getBoundingClientRect();
+const lo=tall
+?p.closest('.text').getBoundingClientRect().top+24
+:$('.top').getBoundingClientRect().bottom;
+if(r.top<lo||r.bottom>innerHeight-8||Math.round(s)!==i)read(i,e.target);
 });
 function arrive(st){
 if(st.key==='studio')setup(st);
@@ -166,7 +215,9 @@ if(STILL)settle(st);
 function settle(st){
 if(st.settled)return;
 st.settled=true;
-const n=st.emblem?8:560;
+
+
+const n=st.emblem||LOW?8:560;
 for(let i=0;i<n;i++)st.step(STEP);
 }
 
@@ -534,20 +585,22 @@ w.play=null;
 w.size(W,H,PIN||STILL?1:LEVELS[level]);
 const opening=w.programs('name');
 addEventListener('resize',()=>{
-if(size()&&w.at){
+if(!size())return;
+
+
+turns?.fit();
+if(!turns)return;
 if(PIN)pinned(+Q.get('u'),2);
-else{
+else if(live){
 place();
 if(w.at.ready){
 w.draw();
 keys();
 }
 }
-}
 });
 D.fonts?.ready.then(measure);
 addEventListener('load',measure);
-input();
 canvas.addEventListener('webglcontextlost',(e)=>{
 e.preventDefault();
 live=false;
@@ -555,6 +608,14 @@ plain('lost');
 });
 while(!PIN&&!(w.compiled&&w.g.ready(opening.front)&&w.g.ready(opening.bake)))
 await new Promise((r)=>setTimeout(r,30));
+const restore=bookmark();
+root.classList.add('js');
+w.svh=stops[0].firstElementChild.clientHeight;
+measure();
+const locate=(i,_,control)=>read(i,control);
+restore(locate);
+turns=pageTurns('.stop',{reveal:locate});
+input();
 if(PIN){
 const k=$('.keys');
 if(k)k.style.transition='none';
@@ -571,7 +632,7 @@ last=time;
 },
 });
 const h=location.hash&&D.getElementById(location.hash.slice(1));
-if(h){
+if(h&&scrollY<2){
 measure();
 const i=stops.indexOf(h);
 if(i>0)scrollTo({top:yOf(i),behavior:'instant'});
@@ -595,7 +656,7 @@ if(D.hidden)w?.endPour();
 });
 D.addEventListener('click',(e)=>{
 const a=e.target.closest('a[href^="#"]');
-if(!a)return;
+if(!a||!root.classList.contains('js'))return;
 const i=stops.findIndex((x)=>'#'+x.id===a.getAttribute('href'));
 if(i<0)return;
 e.preventDefault();

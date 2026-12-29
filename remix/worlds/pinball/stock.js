@@ -5,6 +5,8 @@ import{camera}from'./view.js';
 
 
 export function upload(gl,{data,index,corners},whole){
+const count=index.length;
+const type=index.BYTES_PER_ELEMENT===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT;
 const vao=gl.createVertexArray();
 const stores=[gl.createBuffer(),gl.createBuffer()];
 gl.bindVertexArray(vao);
@@ -27,10 +29,10 @@ gl.vertexAttribIPointer(3,4,gl.UNSIGNED_BYTE,STRIDE,32);
 gl.bindVertexArray(null);
 return{
 corners,
-triangles:index.length/3,
+triangles:count/3,
 draw(){
 gl.bindVertexArray(vao);
-gl.drawElements(gl.TRIANGLES,index.length,gl.UNSIGNED_INT,0);
+gl.drawElements(gl.TRIANGLES,count,type,0);
 },
 drop(){
 gl.deleteVertexArray(vao);
@@ -50,7 +52,7 @@ canvas.width=canvas.height=1;
 if(exact)return t;
 gl.generateMipmap(gl.TEXTURE_2D);
 const more=gl.getExtension('EXT_texture_filter_anisotropic');
-if(more)gl.texParameterf(gl.TEXTURE_2D,more.TEXTURE_MAX_ANISOTROPY_EXT,8);
+if(more)gl.texParameterf(gl.TEXTURE_2D,more.TEXTURE_MAX_ANISOTROPY_EXT,g.basic?2:6);
 return t;
 }
 

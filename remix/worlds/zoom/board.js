@@ -30,6 +30,19 @@ const slot=(i)=>{
 const L=plan[1].tiles;
 return[L.x+i*L.d,L.y+0.012*Math.sin(i*2.4),0.115,0.1*Math.sin(i*3.1+1)];
 };
+
+
+export function rack(was){
+for(const tile of tiles){
+if(!tile.go&&tile.s===0)continue;
+const target=tile.go?.to[0]??tile.x;
+const place=clamp(Math.round((target-was.x)/was.d),0,tiles.length-1);
+[tile.x,tile.y,tile.z,tile.a]=slot(place);
+tile.s=1;
+tile.tip=0;
+tile.go=null;
+}
+}
 export const send=(q,to,wait,hop,spin=0)=>{
 q.go={from:[q.x,q.y,q.z,q.a],to,t:-wait,d:0.8+hop*0.5,hop,spin};
 };

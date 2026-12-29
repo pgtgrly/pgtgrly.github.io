@@ -1,12 +1,42 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+const inputs=['scroll','pointerdown','pointerup','click','keydown','focusin','app-shown'];
+const capture={passive:true,capture:true};
+let layers=0,
+input=0;
+function wake(){
+input++;
+}
+export function frameBudget(){
+if(!document.documentElement?.hasAttribute('data-low-power'))return;
+layers++;
+if(layers===1)for(const name of inputs)document.addEventListener(name,wake,capture);
+let seen=-1,
+released=false;
+return{
+due(now,last){
+if(seen===input&&last!=null&&now>=last&&now-last<30)return false;
+seen=input;
+return true;
+},
+release(){
+if(released)return;
+released=true;
+layers--;
+if(layers===0)for(const name of inputs)document.removeEventListener(name,wake,capture);
+},
+};
+}
+
+
+
 
 export function whileVisible(step,{resume,pause,target,interval=0,signal}={}){
 let pending=null;
 let stopped=false,
 running=false;
-let watching;
+let watching,budget,last;
 let inView=true;
 function stop(){
 if(stopped)return;
@@ -14,6 +44,7 @@ stopped=true;
 signal?.removeEventListener('abort',stop);
 document.removeEventListener('visibilitychange',change);
 watching?.disconnect();
+budget?.release();
 cancel();
 }
 function cancel(){
@@ -48,7 +79,10 @@ if(starting){
 running=true;
 resume?.(time);
 }
-if(!stopped&&step(time)===false)return stop();
+if(!stopped&&(!budget||budget.due(time,starting?null:last))){
+last=time;
+if(step(time)===false)return stop();
+}
 }catch(error){
 stop();
 throw error;
@@ -56,6 +90,7 @@ throw error;
 queue(frame);
 }
 if(signal?.aborted)return stop;
+if(!interval)budget=frameBudget();
 signal?.addEventListener('abort',stop,{once:true});
 document.addEventListener('visibilitychange',change);
 if(target&&'IntersectionObserver'in window){
@@ -72,28 +107,48 @@ change();
 return stop;
 }
 
-export function whenVisible(){
-if(!document.hidden)return Promise.resolve();
+export function whenVisible(signal){
+if(!document.hidden||signal?.aborted)return Promise.resolve();
 return new Promise((resolve)=>{
 const change=()=>{
-if(document.hidden)return;
+if(document.hidden&&!signal?.aborted)return;
 document.removeEventListener('visibilitychange',change);
+signal?.removeEventListener('abort',change);
 resolve();
 };
+signal?.addEventListener('abort',change,{once:true});
 document.addEventListener('visibilitychange',change);
 });
 }
 
 
-export function whenIdle(work,{timeout,fallback=60}={}){
+export function whenIdle(work,{timeout,fallback=60,signal}={}){
+if(signal?.aborted)return;
+let idle,timer;
+function cancel(){
+document.removeEventListener('visibilitychange',resume);
+if(idle!==undefined)window.cancelIdleCallback(idle);
+if(timer!==undefined)clearTimeout(timer);
+signal?.removeEventListener('abort',cancel);
+}
+function resume(){
+if(document.hidden)return;
+document.removeEventListener('visibilitychange',resume);
+request();
+}
 function request(){
-if(document.hidden)return whenVisible().then(request);
-if(window.requestIdleCallback)window.requestIdleCallback(ready,timeout?{timeout}:undefined);
-else setTimeout(ready,fallback);
+if(document.hidden)document.addEventListener('visibilitychange',resume);
+else if(window.requestIdleCallback)
+idle=window.requestIdleCallback(ready,timeout?{timeout}:undefined);
+else timer=setTimeout(ready,fallback);
 }
 function ready(){
-if(document.hidden)request();
-else work();
+timer=idle=undefined;
+if(signal?.aborted)return;
+if(document.hidden)return request();
+signal?.removeEventListener('abort',cancel);
+work();
 }
+signal?.addEventListener('abort',cancel,{once:true});
 request();
 }

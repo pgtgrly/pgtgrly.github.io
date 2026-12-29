@@ -122,6 +122,7 @@ w.t+=dt;
 w.idle+=dt;
 const u=stopOf(w),
 c=Math.round(u);
+w.fraction=u;
 if(c!==was||!w.M0)arrive(c);
 w.M0=withExtra(mirrors(w,w.cur,mirrorsAt(w,w.cur)));
 turn(u,dt);

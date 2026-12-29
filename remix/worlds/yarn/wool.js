@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{state}from'./state.js';
 import{TAU,clamp,rng}from'/remix/parts/kit/shape.js';
 import{V,col}from'/remix/parts/kit/geo.js';
 
@@ -211,6 +212,14 @@ loose=0,
 k=null,
 poke=false,
 }={}){
+if(state.light){
+
+
+seg=Math.min(seg,Math.max(7,Math.min(12,Math.round(0.7*seg))));
+sides=Math.min(sides,5);
+hairs=hairs?Math.max(1,Math.min(6,Math.round(hairs*0.22))):0;
+joints=Math.min(2,joints);
+}
 Object.assign(this,{kind,seg,sides,hairs,joints,long,thin,cast,N,loose,k,poke});
 this.O=[];
 this.X=[];
@@ -258,8 +267,14 @@ mk('aX',this.X,3);
 mk('aY',this.Y,3);
 mk('aC',this.C,3);
 mk('aI',this.I,4);
+
+
 this.A=A;
-this.at=this.O;
+this.at=this.O=A.aO.array;
+this.X=A.aX.array;
+this.Y=A.aY.array;
+this.I=A.aI.array;
+this.C=A.aC.array.slice();
 const u=(this.u={
 uK:{value:new T.Vector4(...(this.k||KIND[this.kind].k))},
 uN:this.N,

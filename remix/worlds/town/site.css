@@ -326,8 +326,15 @@ text-decoration: underline;
 .front {
 background: #b9a888;
 }
+.signals {
+display: contents;
+}
 .world {
-display: none;
+visibility: hidden;
+position: fixed;
+inset: 0 auto auto 0;
+width: 100vw;
+height: 100lvh;
 }
 html:not(.lit) .js-only {
 display: none !important;
@@ -345,9 +352,6 @@ padding: 0.8rem var(--gutter);
 padding: 0.6rem 0;
 font-weight: 700;
 }
-.top .short {
-display: none;
-}
 .front > header {
 padding: clamp(2rem, 9vh, 6rem) var(--gutter) 2.5rem;
 }
@@ -363,14 +367,30 @@ text-shadow:
 0.06em 0.06em 0 #9a2f1c,
 0.11em 0.13em 0.16em rgb(40 20 0 / 0.45);
 }
-html:not(.js) .front > header {
-min-height: min(56vw, 78vh);
-background: url(og.jpg) center 42% / cover;
-display: flex;
-align-items: flex-end;
+
+.street {
+display: block;
+width: 100%;
+height: max(12.8rem, 27.742vw);
+background: #8fd1e0;
+}
+.js .front .street {
+display: none;
 }
 html:not(.js) .front > header {
-padding: 0 var(--gutter);
+display: flex;
+flex-direction: column;
+align-items: start;
+padding: 0;
+}
+@media (max-width: 32rem) {
+html:not(.lit) .front .top {
+padding-top: 3rem;
+}
+html:not(.lit) .front {
+--exits-side: var(--gutter);
+--exits-top: 0.36rem;
+}
 }
 html:not(.js) .front h1 {
 font: 400 clamp(2.4rem, 5vw, 3.4rem)/1 var(--head);
@@ -380,7 +400,8 @@ text-shadow: none;
 color: #fff;
 background: #123f7c;
 padding: 0.8rem 1.4rem 0.85rem;
-margin-bottom: -1.2rem;
+margin: -1.2rem var(--gutter) -0.4rem;
+max-width: calc(100% - 2 * var(--gutter));
 box-shadow:
 inset 0 0 0 4px #123f7c,
 inset 0 0 0 6px #e8eef6,
@@ -413,10 +434,7 @@ min-height: 100svh;
 background: #2b2622;
 }
 .lit .world {
-display: block;
-position: fixed;
-left: 0;
-top: 0;
+visibility: visible;
 max-width: none;
 cursor: pointer;
 }
@@ -569,12 +587,6 @@ background: #17130f;
 color: #ffe9ad;
 }
 @media (max-width: 40rem) {
-.top .long {
-display: none;
-}
-.top .short {
-display: inline;
-}
 .lit .board,
 .lit .studio,
 .lit .books,
@@ -684,13 +696,11 @@ font-weight: 700;
 }
 .inner {
 position: relative;
---ph: clamp(225px, 27vw, 330px);
+--ph: max(12.8rem, 27.742vw);
 }
 .photo {
 position: absolute;
-inset: 0 0 auto;
-height: calc(var(--ph) + 5rem);
-background: #6a5a45 url(og.jpg) center 45% / cover;
+inset: 4.8rem 0 auto;
 }
 .inner {
 background: var(--bg);
@@ -710,7 +720,7 @@ font-weight: 700;
 }
 .inner .mast-in {
 position: relative;
-margin: calc(var(--ph) - 5rem) var(--gutter) 0;
+margin: calc(var(--ph) - 1.6rem) var(--gutter) 0;
 width: min(58rem, 100% - 2 * var(--gutter));
 padding: clamp(1.4rem, 3.4vw, 2.4rem) clamp(1.4rem, 3.6vw, 2.6rem);
 background: #f3bf16;
@@ -834,15 +844,100 @@ pointer-events: none;
 .app h3 .transfer {
 display: none;
 }
-html:not(.js) .app h3:has(.transfer) {
+html:not(.lit) .app h3:has(.transfer) {
 display: flex;
 gap: 0.38em;
 align-items: center;
 }
-html:not(.js) .app h3 .transfer {
+html:not(.lit) .app h3 .transfer {
 display: block;
 flex: none;
 width: 1.8em;
 height: 1.8em;
 transform: rotate(-4deg);
+}
+html:not(.lit) .app h3:has(.transfer),
+.lit .studio :is(h2, .was-h2) {
+white-space: normal;
+overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+.front .top a {
+min-height: 44px;
+min-width: 44px;
+text-align: center;
+}
+}
+
+
+@media (min-width: 32rem) and (max-height: 31rem) {
+.lit .signals {
+position: fixed;
+z-index: 5;
+left: 10px;
+top: 8px;
+display: flex;
+gap: 0.45rem;
+align-items: center;
+}
+.lit .signals .top,
+.lit .signals .desk {
+position: static;
+gap: 0 0.6rem;
+}
+.lit .signals .top {
+padding: 0 0.65rem;
+}
+.lit .signals .desk {
+padding: 0.2rem;
+}
+.lit .board,
+.lit .studio,
+.lit .work,
+.lit .books,
+.lit .gantry {
+width: min(25rem, calc(100vw - 2.5rem));
+}
+.lit .studio {
+width: min(23.5rem, max(19.75rem, 54vw));
+}
+.lit .board.studio :is(h2, .was-h2) {
+white-space: normal;
+overflow-wrap: anywhere;
+font-size: clamp(1.52rem, 4vw, 1.85rem);
+}
+.lit .studio .tin {
+padding: 0.78rem 0.75rem 1rem;
+}
+.lit .studio .tin .go {
+gap: 0.4rem;
+}
+.lit .studio .tin .go > * {
+padding-inline: 0.55rem;
+}
+.lit .studio .bill {
+margin: 0 0.75rem 0.75rem;
+padding: 0.66rem 0.75rem;
+}
+.lit .studio .apps {
+min-width: 0;
+}
+.lit .studio .go {
+flex-wrap: wrap;
+}
+.lit .bill :is(h3, .was-h3):has(.transfer) {
+display: flex;
+gap: 0.3em;
+align-items: center;
+white-space: normal;
+overflow-wrap: anywhere;
+font-size: 1.8rem;
+}
+.lit .bill .transfer {
+display: block;
+flex: none;
+width: 1.58em;
+height: 1.58em;
+transform: rotate(-4deg);
+}
 }

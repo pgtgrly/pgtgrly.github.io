@@ -124,7 +124,10 @@ this.solid=new T.Mesh(shape,new T.ShaderMaterial({...solid,uniforms:this.u}));
 this.group=new T.Group();
 this.group.add(this.solid);
 if(w.n)this.group.add((this.flakes=this.fall(w,top,ink,place,seed)));
-for(const o of this.group.children)o.frustumCulled=false;
+
+
+
+if(this.flakes)this.flakes.geometry.boundingSphere=new T.Sphere(new T.Vector3(),1.04);
 this.twist=[99,1,0];
 }
 

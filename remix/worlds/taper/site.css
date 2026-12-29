@@ -53,6 +53,10 @@ flex-wrap: wrap;
 gap: 0 1.5rem;
 margin-top: 0.45rem;
 }
+
+.hello nav a {
+min-width: 46px;
+}
 .hello nav a,
 .studio .about a,
 .app p a {
@@ -74,6 +78,7 @@ color: var(--written);
 }
 .stop :is(.sheet, .packet) a {
 display: block;
+min-height: 48px;
 padding-block: 0.1rem;
 font-weight: 700;
 line-height: 1.24;
@@ -104,7 +109,7 @@ margin-top: 0.3rem;
 display: inline-flex;
 align-items: center;
 min-height: 48px;
-min-width: 1.8rem;
+min-width: 46px;
 padding: 0.35rem 0;
 }
 
@@ -121,8 +126,17 @@ transform: translateY(110lvh);
 }
 .studio .apps {
 --app-size: 3rem;
+container-type: inline-size;
+}
+.studio .apps > .apps-nav {
+flex-wrap: wrap;
+
+
+column-gap: max(0.15rem, 0.75cqw);
+margin-inline-end: -0.875rem;
 }
 .studio .apps > .apps-nav > button {
+min-width: max(46px, 2.75rem);
 min-height: 48px;
 }
 .knob {
@@ -161,7 +175,7 @@ pointer-events: none;
 --aside-size: 1rem;
 font-style: italic;
 }
-.front :is(.end, .hello) .aside {
+.front :is(.end, .hello, .apps-stop) .aside {
 --aside-gap: 0;
 }
 
@@ -188,7 +202,7 @@ display: none;
 .js .stop {
 position: static;
 }
-.pin {
+.js .pin {
 position: absolute;
 left: 0;
 top: 0;
@@ -197,7 +211,7 @@ max-width: none;
 transform-origin: 0 0;
 will-change: transform;
 }
-.stop:not(.here) .pin {
+.js .stop:not(.here) .pin {
 pointer-events: none;
 }
 @media (max-aspect-ratio: 8/10) {
@@ -208,12 +222,15 @@ top: max(0.75rem, env(safe-area-inset-top));
 bottom: auto;
 }
 .js .sheet span {
-max-width: 76%;
+max-width: 70%;
 }
 .hello nav {
 gap: 0 0.9rem;
 margin-top: 0.1rem;
 font-size: clamp(0.95rem, 4vw, 1.08rem);
+}
+.ends ul {
+gap: 0 1rem;
 }
 .studio .about > p:nth-last-child(-n + 2) {
 display: inline-block;
@@ -224,16 +241,77 @@ font-size: min(1.6rem, 5.9vw);
 }
 }
 
-@media (max-aspect-ratio: 8/10) and (max-height: 43rem) {
+[data-menu-clear='cast'] {
+display: none;
+}
+@media (max-aspect-ratio: 8/10) {
+.lit .studio.here > [data-menu-clear='cast'],
+.lit .apps-stop.here + [data-menu-clear='cast'] {
+display: block;
+position: absolute;
+inset: 69% 0 0;
+pointer-events: none;
+}
+.js .lid h2 {
+font-size: clamp(1.26rem, min(7.4vw, 4.2svh), 2rem);
+}
+.js .apps-stop h3 {
+font-size: clamp(1.33rem, 6.6vw, 1.75rem);
+}
+}
+@media (min-aspect-ratio: 8/10) {
+.js .talks .sheet span {
+max-width: 64%;
+}
+}
+
+@media (max-aspect-ratio: 8/10) and (max-width: 23rem) {
+.sound {
+top: max(0.25rem, env(safe-area-inset-top));
+left: max(0.5rem, env(safe-area-inset-left));
+padding-inline: 0.5rem;
+}
+}
+
+@media (max-aspect-ratio: 8/10) and (max-height: 39rem) and (max-width: 23rem) {
+.js .studio .about .lede {
+font-size: 1rem;
+letter-spacing: -0.01em;
+}
+}
+
+@media (max-aspect-ratio: 8/10) and (max-height: 49rem) {
 .js .studio .about {
-padding-top: 1.7rem;
+font-size: clamp(1rem, 2.4svh, 1.13rem);
+line-height: 1.24;
 }
 .js .studio .about > * + * {
-margin-top: 0.35rem;
+margin-top: 0.31rem;
+}
+.js .studio .about > p:nth-last-child(-n + 2) {
+margin-right: 0.42rem;
+}
+.js .studio .about .knob {
+padding: 0.36rem 0.76rem;
+font-size: 1rem;
+}
+.js .studio .about h2 {
+font-size: clamp(1.11rem, 5.8vw, 1.36rem);
+}
+.js :is(.studio .about, .bio) .lede {
+font-size: clamp(1.04rem, 2.6svh, 1.23rem);
+line-height: 1.21;
 }
 .end .knob {
 padding-inline: 0.8rem;
 font-size: 1rem;
+}
+.js .end .ends h2 {
+font-size: 1.42rem;
+}
+.js .end .ends a,
+.js .end .knob {
+min-height: 44px;
 }
 }
 
@@ -386,4 +464,137 @@ display: block;
 flex: none;
 width: 1.75em;
 height: 1.75em;
+}
+
+
+html:not(.js) .pin {
+transform: none !important;
+opacity: 1 !important;
+width: auto !important;
+}
+html:not(.js) .apps.one-by-one .apps-row {
+grid-template-columns: minmax(0, 1fr);
+}
+html:not(.js) .pin[data-pin='bio'] {
+margin-inline: auto;
+}
+
+
+
+.js.short-table {
+--exits-top: max(0px, env(safe-area-inset-top));
+--exits-side: max(0.7rem, env(safe-area-inset-right));
+overflow-anchor: none;
+}
+.js.short-table .sound {
+inset: max(2px, env(safe-area-inset-top)) auto auto max(0.6rem, env(safe-area-inset-left));
+min-height: 44px;
+padding: 0.3rem 0.67rem;
+}
+.short-table .front {
+font-size: clamp(1rem, 1.8vw, 1.1rem);
+line-height: 1.26;
+}
+.short-table .stop :is(.lede, h2, h3) {
+text-wrap: pretty;
+}
+.short-table .stop .lede {
+font-size: clamp(1rem, 2vw, 1.2rem);
+line-height: 1.24;
+}
+.short-table .stop :is(h2, h3) {
+font-size: clamp(1.27rem, 2.6vw, 1.7rem);
+}
+.short-table .front .aside {
+--aside-gap: 0;
+--aside-size: 1rem;
+line-height: 1.26;
+}
+.short-table .hello nav {
+gap: 0 1.2rem;
+margin-top: 0;
+}
+.short-table .stop .heading p {
+margin-top: 0.13rem;
+}
+.short-table .stop .sheet a {
+display: flex;
+min-height: 48px;
+align-items: center;
+}
+.short-table .stop .sheet span {
+max-width: 68%;
+}
+.short-table .stop .packet a {
+display: flex;
+min-height: 50px;
+align-items: center;
+}
+.short-table .studio .aside {
+--aside-pad-x: 0.39em;
+--aside-pad-y: 0.16em;
+padding-block: 0.16em;
+padding-right: 0.2em;
+background: linear-gradient(90deg, #1c0b04dc 75%, #1c0b04b8);
+}
+
+
+@container (width < 16.75rem) {
+.studio .panel .apps-nav > .dot {
+display: none;
+}
+}
+@container (width < 26rem) {
+.studio .panel .apps-nav:has(> :nth-child(7)) > .dot {
+display: none;
+}
+}
+.short-table .studio .about h2 {
+font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+}
+.short-table .studio .about > * + * {
+margin-top: 0.28rem;
+}
+.short-table .studio .about > p:nth-last-child(-n + 2) {
+display: inline-block;
+margin-right: 0.46rem;
+}
+.short-table .end .knob,
+.short-table .studio .knob {
+padding: 0.31rem 0.75rem;
+font-size: 1rem;
+}
+.short-table .ends ul {
+gap: 0 1rem;
+}
+.short-table .ends ul a {
+min-height: 46px;
+}
+.short-table .stop .app p {
+margin-top: 0.34rem;
+}
+.short-table .stop .app p + p {
+margin-top: 0.1rem;
+}
+.short-table .front .apps {
+--app-w: 0;
+--app-size: 2.8rem;
+}
+.short-table .front .apps-nav {
+margin-block-start: 0;
+}
+.short-table .front .apps-nav button {
+min-height: 48px;
+}
+@media (forced-colors: active) {
+.js .front .big {
+position: fixed;
+display: block;
+top: 1rem;
+left: 1rem;
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+}
 }

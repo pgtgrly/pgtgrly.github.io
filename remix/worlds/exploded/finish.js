@@ -301,6 +301,11 @@ fragmentShader:
 this.mesh.frustumCulled=false;
 this.mesh.renderOrder=-15;
 }
+forget(){
+
+
+for(const target of[this.a,this.b,this.c,this.r])target.dispose();
+}
 size(w,h){
 this.r.setSize(Math.max(8,Math.round(w/2.5)),Math.max(8,Math.round(h/2.5)));
 }

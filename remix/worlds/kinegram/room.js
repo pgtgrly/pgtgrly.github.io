@@ -2,6 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{mix}from'/remix/parts/kit/shape.js';
+import{spare}from'./page.js';
 import{RC}from'./turntable.js';
 
 export class Room{
@@ -12,7 +13,7 @@ scene.add(this.#paper(look));
 scene.environment=this.#lamps(look);
 scene.environmentIntensity=0.62;
 const sun=(this.sun=new T.DirectionalLight('#fff6e8',3.1)),
-size=phone?1024:2048;
+size=spare?768:phone?1024:2048;
 sun.castShadow=true;
 sun.shadow.mapSize.set(size,size);
 sun.shadow.bias=-0.0005;

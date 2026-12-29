@@ -15,3 +15,6 @@ export{root,canvas,band,q,reduced,still,PI};
 
 const sideways=matchMedia('(max-height: 519px) and (min-aspect-ratio: 19/20)');
 export const beside=()=>!band&&sideways.matches;
+export const live=new AbortController(),
+{signal}=live;
+export const spare=root.hasAttribute('data-low-power');

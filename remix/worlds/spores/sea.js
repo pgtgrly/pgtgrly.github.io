@@ -67,6 +67,7 @@ this.drift=new T.Vector2();
 this.hits=Array.from({length:8},()=>new T.Vector4(0,0,0,0));
 this.hit=0;
 this.mid=new T.Vector2();
+this.distance=this.age=0;
 this.win=230;
 this.big=1;
 const look=w.look;
@@ -419,8 +420,7 @@ u.uHorC.value.set(...L.hor).multiplyScalar(L.env);
 
 update(dt,ship,u5){
 const u=this.u,
-a=this.air,
-look=this.w.look;
+a=this.air;
 this.t+=dt*a*1.05;
 {
 const v=dt*a*4.4;
@@ -429,12 +429,8 @@ this.drift.y-=v*Math.sin(ship.yaw);
 }
 u.uFlow.value=this.t;
 u.uAir.value=a;
-const nx=ship.x,
-nz=ship.z,
-U=this.trail.uniforms,
-dx=nx-this.mid.x,
-dz=nz-this.mid.y;
-this.mid.set(nx,nz);
+this.distance+=dt*a*4.4;
+this.age+=dt*mix(0.12,1,a);
 {
 const i=clamp(Math.floor(u5),0,3);
 for(let j=0;j<3;j++){
@@ -443,15 +439,28 @@ u['uR'+j].value.copy(S5[i+1][j]);
 }
 u.uEdge.value=GAP*(i+0.5);
 }
+}
+
+
+
+wake(){
+const{ship,look}=this.w,
+nx=ship.x,
+nz=ship.z,
+dx=nx-this.mid.x,
+dz=nz-this.mid.y,
+U=this.trail.uniforms;
+this.mid.set(nx,nz);
 U.t.value=this.a.texture;
 U.uShift.value.set(
-(dx+dt*a*4.4*Math.cos(ship.yaw))/this.span,
-(dz-dt*a*4.4*Math.sin(ship.yaw))/this.span,
+(dx+this.distance*Math.cos(ship.yaw))/this.span,
+(dz-this.distance*Math.sin(ship.yaw))/this.span,
 );
 if(Math.abs(dx)+Math.abs(dz)>this.span*0.6)U.uShift.value.set(9,9);
 U.uHull.value.set(0,0,Math.cos(ship.yaw),-Math.sin(ship.yaw));
-U.uDt.value=dt*mix(0.12,1,a);
-U.uGo.value=ship.go*a;
+U.uDt.value=Math.min(0.65,this.age);
+this.distance=this.age=0;
+U.uGo.value=ship.go*this.air;
 U.uSeed.value=Math.floor(this.w.t*6)%50;
 for(const h of this.hits)
 if(h.new){
@@ -464,11 +473,12 @@ h.w=0;
 h.new=0;
 }
 [this.a,this.b]=[this.b,this.a];
-u.tWake.value=this.a.texture;
+this.u.tWake.value=this.a.texture;
 this.dirty=1;
 }
 
 prepare(){
+this.wake();
 const u=this.u,
 look=this.w.look,
 c=this.w.cam,
@@ -486,7 +496,7 @@ this.sNear.uniforms.t.value=this.h1.texture;
 this.sNear.uniforms.uSize.value=W;
 look.blit(this.sNear,this.n1);
 this.tick=(this.tick||0)+1;
-if(!this.lite||this.tick%3===1){
+if(!this.lite||this.w.still||this.tick%3===1){
 look.blit(this.mFar,this.h2);
 this.sFar.uniforms.t.value=this.h2.texture;
 look.blit(this.sFar,this.n2);

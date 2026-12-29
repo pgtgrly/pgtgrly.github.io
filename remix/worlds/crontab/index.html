@@ -13,6 +13,7 @@ look: {"name": "crontab", "first_ink": "#fff", "title": "Cron clock", "says": "A
 <link rel="modulepreload" href="/remix/worlds/crontab/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -21,11 +22,11 @@ look: {"name": "crontab", "first_ink": "#fff", "title": "Cron clock", "says": "A
 <a class="skip" href="#job">Skip to the jobs</a>
 {% include remix/exits.html %}
 <canvas class="clock" data-clock="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}<button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="job" data-job="0">
   <h1>{{ t.name }}</h1>
   <div class="plate" data-plate="bio"><p>{{ t.bio }}</p></div>
-  <div class="plate" data-plate="how"><p class="moves aside">Tap the dial for 15 minutes, or tap the key.</p><p class="moves tools"><button type="button" data-sound aria-pressed="false">Sound on</button> <button type="button" data-now>Back to now</button></p></div>
+  <div class="plate" data-plate="how"><p class="moves aside">Tap the dial for 15 minutes, or tap the key.</p><p class="moves tools"><button type="button" data-now>Back to now</button></p></div>
   <nav class="ropes" aria-label="Jobs"><a href="#job" data-rope="1">Day job</a><a href="#studio" data-rope="2">Studio</a><a href="#talks" data-rope="3">Talks</a><a href="#writing" data-rope="4">Writing</a><a href="#hello" data-rope="5">Say hello</a></nav>
 </header>
 <main id="jobs">
@@ -42,7 +43,7 @@ look: {"name": "crontab", "first_ink": "#fff", "title": "Cron clock", "says": "A
         <path fill="#fff7db" fill-rule="evenodd" transform="translate(12 12)"/>
       </svg>
       <h2 id="h2">{{ t.studio.name }}</h2><p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    {% if game %}<div class="leaf">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="leaf">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/crontab/maker.html %}<h3>{{ game.name }}</h3>
       <p>{% if game.intro %}{{ game.intro }} {% endif %}{{ game_line }} {{ game.when }}.</p>
       <p><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}
       <p data-speller class="due aside look" data-due="late">It has never once been on time.</p></div>{% endif %}

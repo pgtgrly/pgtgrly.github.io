@@ -2,6 +2,7 @@
 
 
 import{apps}from'/remix/parts/apps.js';
+import{outline}from'/remix/parts/marks.js';
 import{before,after,speller}from'/remix/parts/speller.js';
 import{V3}from'./coat.js';
 import{$,S,still,held,pin}from'./set.js';
@@ -78,6 +79,30 @@ let shown=apps.app,
 flat=!boxfish||shown!==speller;
 
 
+const pool=$('.pool'),
+stamp=$('.shoal .puffer > path');
+function choose(){
+if(!stamp)return;
+const next=flat?flounder:boxfish;
+for(const c of[boxfish,flounder])
+if(c){
+c.selected=c===next;
+c.asleep=!c.selected&&!c.w;
+c.drawn=null;
+}
+if(!next)return;
+if(next.ready===2&&!next.a.away&&pool.classList.contains('stocked'))return;
+stamp.setAttribute('d',outline(shown));
+pool.classList.remove('stocked');
+next.drawn=(c)=>{
+if(c!==next||(flat?c.a.in<0.55:c.a.off>0.45))return;
+pool.classList.add('stocked');
+c.drawn=null;
+};
+}
+choose();
+
+
 if(flounder)
 flounder.arrived=(c)=>{
 if(flat)c.a.paint(shown,still);
@@ -85,6 +110,7 @@ if(flat)c.a.paint(shown,still);
 apps.on(({app})=>{
 shown=app;
 flat=!boxfish||shown!==speller;
+choose();
 sound.play('dab');
 say('');
 if(flat){

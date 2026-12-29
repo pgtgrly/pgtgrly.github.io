@@ -11,6 +11,7 @@ look: {"name": "erased", "first_ink": "#000", "title": "Erased", "says": "One sh
 <link rel="modulepreload" href="/remix/worlds/erased/main.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -23,7 +24,7 @@ look: {"name": "erased", "first_ink": "#000", "title": "Erased", "says": "One sh
   <header class="stop intro" id="me" tabindex="-1"><div class="text">
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
   </div></header>
   <section class="stop studio" id="studio" aria-labelledby="h-s"><div class="text">
     <h2 id="h-s">{{ t.studio.name }}</h2>

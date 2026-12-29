@@ -2,7 +2,7 @@
 
 import*as T from'./three.min.js';
 import{clamp}from'./shape.js';
-import{sampleLimit}from'../surface.js';
+import{lowPower,sampleLimit,sceneRatio}from'../surface.js';
 import{warm}from'./warm.js';
 
 const QUAD='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -19,13 +19,15 @@ vec3 cells(vec2 p,float N){vec2 q=p*N,c=floor(q),f=fract(q);vec2 mr,mg;float md=
 void grains(vec2 p,float N,float cover,float size,float sink,inout float h,inout vec3 id){vec2 q=p*N,c=floor(q),f=fract(q);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec3 r=h23(mod(c+g,N)+N*3.1);if(r.z>cover)continue;vec3 r2=h23(mod(c+g,N)+N*7.7);vec2 d=g+r.xy*.8+.1-f;float a=r2.x*6.283,e=.68+.32*r2.y;d=mat2(cos(a),-sin(a),sin(a),cos(a))*d;d.x*=e;float R=size*(.45+.55*r2.z),an=atan(d.y,d.x);vec2 ad=abs(mat2(.77,.64,-.64,.77)*d);float l=mix(length(d),max(max(abs(d.x),abs(d.y)),(ad.x+ad.y)*.72),.62)*(1.+.05*sin(an*3.+r2.x*20.));float s=(R*R-l*l)*(.75+.25*r2.y);if(s>0.){float z=(sqrt(s)-sink*R)/N;z*=1.+.0*r2.y;if(z+r2.x*.004>h){h=z+r2.x*.004;id=vec3(r2.y,r2.z,r.z/cover);}}}}
 `;
 export const GLSL={NOISE,TILE};
+
+const buffers=['main','half','blur','g1','g2','g3','g4','ao','ao2','lit','ray','ray2'];
 export class Look{
 constructor(canvas,{still=false}={}){
 const r=(this.r=new T.WebGLRenderer({
 canvas,
 antialias:false,
 alpha:false,
-powerPreference:'high-performance',
+powerPreference:lowPower?'low-power':'high-performance',
 stencil:false,
 }));
 r.autoClear=false;
@@ -41,7 +43,8 @@ this.qs.add(this.quad);
 this.qc=new T.OrthographicCamera(-1,1,1,-1,0,1);
 
 
-this.compact=Math.min(innerWidth,innerHeight)<700||navigator.deviceMemory<=4;
+this.low=lowPower;
+this.compact=lowPower||Math.min(innerWidth,innerHeight)<700||navigator.deviceMemory<=4;
 this.scale=1;
 this.available=sampleLimit(r.getContext());
 this.samples=4;
@@ -70,6 +73,19 @@ low:[1,1,1],
 high:[1,1,1],
 };
 this.passes();
+canvas.addEventListener('webglcontextlost',()=>{
+this.lost=true;
+});
+canvas.addEventListener('webglcontextrestored',()=>{
+
+
+this.lost=false;
+this.available=sampleLimit(r.getContext());
+this.effectsReady=false;
+for(const key of buffers)this[key]=null;
+for(const name of['tC','tD','tG','tO','tR','tH','tB','tA'])this.U[name].value=null;
+if(this.w!=null)this.size(this.w,this.h,this.dpr);
+});
 }
 mat(frag,uniforms,defines={}){
 return new T.ShaderMaterial({
@@ -89,6 +105,7 @@ this.r.render(this.qs,this.qc);
 
 
 tile({size=this.compact?768:1024,height,colour,bump=1,dark=1,head=''}){
+if(this.low)size=Math.min(512,size);
 const bake=(material,target)=>{
 this.blit(material,target);
 material.dispose();
@@ -104,7 +121,7 @@ minFilter:mips?T.LinearMipmapLinearFilter:T.LinearFilter,
 magFilter:T.LinearFilter,
 generateMipmaps:mips,
 });
-t.texture.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());
+t.texture.anisotropy=Math.min(this.low?2:8,this.r.capabilities.getMaxAnisotropy());
 return t;
 },
 H=RT(T.HalfFloatType,false),
@@ -320,15 +337,11 @@ size(w,h,dpr){
 this.w=w;
 this.h=h;
 this.dpr=dpr;
+if(this.lost)return;
 
 
 const budget=this.pixels??(this.compact?2000000:3000000);
-const ratio=
-Math.min(
-dpr,
-Math.sqrt(budget/Math.max(1,w*h)),
-this.r.capabilities.maxTextureSize/Math.max(w,h),
-)*this.scale;
+const ratio=sceneRatio(w,h,dpr,this.scale,budget,this.r.capabilities.maxTextureSize);
 const W=Math.max(2,Math.round(w*ratio)),
 H=Math.max(2,Math.round(h*ratio));
 const samples=this.available(W*H>1800000?Math.min(2,this.samples):this.samples);
@@ -336,7 +349,7 @@ if(this.W===W&&this.H===H&&this.main?.samples===samples)return;
 this.W=W;
 this.H=H;
 this.r.setSize(W,H,false);
-for(const k of['main','half','blur','g1','g2','g3','g4','ao','ao2','lit','ray','ray2']){
+for(const k of buffers){
 this[k]?.depthTexture?.dispose();
 this[k]?.dispose();
 }

@@ -459,6 +459,8 @@ this.leap=Array.from({length:w.phone?3:5},(_,i)=>({t:-1-i*2.1,i}));
 }
 
 drop(x,z,high=24,wait=0){
+const cap=this.w.few?48:96;
+if(this.drops.length>=cap)this.drops.shift();
 this.drops.push({x,z,y:high,v:6,wait});
 }
 erupt(x,z,big=1,kind=seaAt(x)){
@@ -536,7 +538,8 @@ s:(2.4+w.rand()*3.4)*big*(i?0.75:1.3),
 end:24,
 });
 }
-if(this.things.length>700)this.things.splice(0,this.things.length-700);
+const keep=this.w.few?245:700;
+if(this.things.length>keep)this.things.splice(0,this.things.length-keep);
 }
 update(dt,u){
 const{w,sea,ship,dust}=this,
@@ -556,7 +559,7 @@ d.done=1;
 this.erupt(d.x,d.z,d.big||1);
 }else this.water.put(d.x,d.y,d.z,0,0,0,0.3,0.3+d.v*0.012,0.3);
 }
-this.drops=this.drops.filter((d)=>!d.done);
+if(this.drops.length)this.drops=this.drops.filter((d)=>!d.done);
 this.water.done();
 this.climb=Math.max(
 0,
@@ -570,7 +573,7 @@ P=this.puffs.clear(),
 S=this.stalks.clear(),
 G=this.glass.clear(),
 back=(x)=>(x<0?0:x>1?1:1+2.4*(x-1)**3+1.4*(x-1)**2);
-this.things=this.things.filter((o)=>(o.t+=dt)<o.end);
+if(this.things.length)this.things=this.things.filter((o)=>(o.t+=dt)<o.end);
 for(const o of this.things){
 if(o.t<0)continue;
 const out=smooth(o.end,o.end-1.2,o.t);

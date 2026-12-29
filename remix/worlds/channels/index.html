@@ -9,8 +9,8 @@ look: {"name": "channels", "first_ink": "#fff", "title": "Old television", "says
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/channels/main.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
 <link rel="modulepreload" href="/remix/parts/sound/sound.js">
@@ -54,12 +54,13 @@ look: {"name": "channels", "first_ink": "#fff", "title": "Old television", "says
 <link rel="modulepreload" href="/remix/worlds/channels/shaders/dog.js">
 <link rel="modulepreload" href="/remix/worlds/channels/hands.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#ch2">Skip to the work</a>
 {% include remix/exits.html %}
 <canvas class="set" data-set="room" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html studio_class="station" %}</nav>
 <main>
   <header class="air ident" id="ch1">
     <h1>{{ t.name }}</h1>
@@ -75,7 +76,7 @@ look: {"name": "channels", "first_ink": "#fff", "title": "Old television", "says
     <p><span>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</span></p>
     <div class="out"><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}<button type="button" class="light" data-do="bang">Light the fuse</button>{% endif %}</div>
-    {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3><span>{{ game.name }}</span></h3>
+    {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/channels/testcard.html %}<h3><span>{{ game.name }}</span></h3>
       <p><span>{{ game_line }} {{ game.when }}.</span></p>
       <p><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
     <p class="told vh" role="status"></p>

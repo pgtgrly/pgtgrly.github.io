@@ -13,6 +13,7 @@ look: {"name": "kingdom", "first_ink": "#fff", "title": "Island kingdom", "says"
 <link rel="modulepreload" href="/remix/worlds/kingdom/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -21,7 +22,7 @@ look: {"name": "kingdom", "first_ink": "#fff", "title": "Island kingdom", "says"
 <a class="skip" href="#work">Skip to the work</a>
 {% include remix/exits.html %}
 <canvas data-gl="smooth" class="realm" data-realm="tour" aria-hidden="true"></canvas>
-<nav class="top" data-cloud aria-label="Site"><a href="/remix/blog/">{{ site.data.site.say.blog }}</a><a href="{{ site.data.site.resume }}">{{ site.data.site.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+<nav class="top" data-cloud aria-label="Site">{% include remix/site-links.html %}<button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop hero" data-stop="city">
   <h1 class="name">{{ t.name }}</h1>
   <div class="copy left" data-cloud><p class="signature" aria-hidden="true">{{ t.name }}</p><p class="lede">{{ t.bio }}</p></div>

@@ -12,6 +12,7 @@ look: {"name": "truck", "first_ink": "#fff", "title": "Painted trucks", "says": 
 <link rel="modulepreload" href="/remix/worlds/truck/drive.js">
 <link rel="modulepreload" href="/remix/worlds/truck/page.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/worlds/truck/photo.js">
 <link rel="modulepreload" href="/remix/worlds/truck/hands.js">
 <link rel="modulepreload" href="/remix/worlds/truck/driving.js">
@@ -22,7 +23,6 @@ look: {"name": "truck", "first_ink": "#fff", "title": "Painted trucks", "says": 
 <link rel="modulepreload" href="/remix/parts/kit/geo.js">
 <link rel="modulepreload" href="/remix/worlds/truck/world.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
-<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/parts/kit/look.js">
 <link rel="modulepreload" href="/remix/parts/kit/warm.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
@@ -93,6 +93,7 @@ look: {"name": "truck", "first_ink": "#fff", "title": "Painted trucks", "says": 
 <link rel="modulepreload" href="/remix/worlds/truck/view/size.js">
 <link rel="modulepreload" href="/remix/worlds/truck/view/windscreen.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="cab" id="top">
 <a class="skip" href="#loads">Skip to the words</a>
@@ -101,7 +102,7 @@ look: {"name": "truck", "first_ink": "#fff", "title": "Painted trucks", "says": 
 <canvas class="road" aria-hidden="true"></canvas>
 <main id="loads">
   <section class="load" data-kind="name">
-    <h1>{{ t.name }}</h1>
+    <h1>{{ t.name }}</h1>{% include remix/worlds/truck/lorry.html %}
     <div class="text"><p>{{ t.bio }}</p></div>
   </section>
   <section class="load" data-kind="work" aria-labelledby="h-work">
@@ -117,7 +118,7 @@ look: {"name": "truck", "first_ink": "#fff", "title": "Painted trucks", "says": 
   <section class="load" data-kind="studio" aria-labelledby="h-studio">
     <div class="text shop" data-plank="shop"><h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p></div>
-    {% if game %}<div class="text next" data-plank="app">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% if game %}<div class="text next" data-plank="app">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/truck/plate.html %}<h3>{{ game.name }}</h3>
       <p class="big">{{ game_line }}</p>
       <p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}</div>{% endif %}
   </section>
@@ -127,8 +128,8 @@ look: {"name": "truck", "first_ink": "#fff", "title": "Painted trucks", "says": 
   </section>
 </main>
 <div class="dash" hidden>
-  <nav aria-label="Trucks to catch up with"><button type="button" data-go="work">Day job</button><button type="button" data-go="posts">Writing</button><button type="button" data-go="studio">Studio</button><button type="button" data-go="links">Links</button><button type="button" data-go="name">Back to the start</button></nav>
-  <div class="pedals"><p class="aside" aria-hidden="true">Scroll for the next truck</p><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-pass>Next truck</button></div>
+  <nav aria-label="Trucks to catch up with"><button type="button" data-go="work">Day job</button><button type="button" data-go="posts">Writing</button><button type="button" data-go="studio">Games</button><button type="button" data-go="links">Links</button><button type="button" data-go="name">Back to the start</button></nav>
+  <div class="pedals"><p class="aside" aria-hidden="true">Scroll for the next truck</p><button type="button" data-pass>Next truck</button></div>
 </div>
 <p class="vh" role="status" data-say></p>
 <script type="module" src="/remix/worlds/truck/drive.js"></script>

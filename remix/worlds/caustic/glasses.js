@@ -10,6 +10,9 @@ import{STAND}from'./shaders/show.js';
 
 
 
+
+
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 const box=
 (...b)=>
 ()=>
@@ -135,7 +138,7 @@ lit=w.to&&Math.abs(o.y-w.to.g.y)<H*0.75?1:0.22;
 o.lamp=snap||pinned?lit:mix(o.lamp,lit,1-Math.exp(-dt*2));
 o.flare*=Math.exp(-dt*1.6);
 
-if(still&&w.rise<0.02&&!o.fine&&Math.abs(y-H/2)<H)o.fine=o.dirty=true;
+if(still&&!lowPower&&w.rise<0.02&&!o.fine&&Math.abs(y-H/2)<H)o.fine=o.dirty=true;
 if(Math.abs(o.turning)>0.02){
 o.spin+=o.turning*dt;
 o.turning*=Math.exp(-dt*1.8);
@@ -161,9 +164,17 @@ if(early&&!o.seen)break;
 }
 #size(o){
 const{card,dpr}=this.w,
-fine=o.fine?2.4/Math.sqrt(dpr):still?1:card.soft&&!pinned?0.8:Math.max(1.2,2/dpr),
+fine=lowPower
+?1
+:o.fine
+?2.4/Math.sqrt(dpr)
+:still
+?1
+:card.soft&&!pinned
+?0.8
+:Math.max(1.2,2/dpr),
 s=o.S*dpr*fine,
-r=o.S*Math.min(dpr,1.5)*0.8,
+r=o.S*Math.min(dpr,1.5)*(lowPower?0.7:0.8),
 of=([a,b,c,d],k)=>[Math.max(8,Math.round((c-a)*k)),Math.max(8,Math.round((d-b)*k))];
 return[...of(o.part,s),...of(o.reach,r)];
 }

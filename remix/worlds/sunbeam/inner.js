@@ -2,6 +2,7 @@
 
 
 import{whileVisible}from'/remix/parts/visible.js';
+import{sceneRatio}from'/remix/parts/surface.js';
 import{clamp}from'./draw.js';
 import{PAGE}from'./colours.js';
 import{loaded}from'/remix/parts/faces.js';
@@ -21,7 +22,13 @@ function fit(){
 const top=document.querySelector('.nav').offsetHeight,
 H=canvas.clientHeight,
 W=canvas.clientWidth;
-Object.assign(s,{W,H,phone:W<H*1.25,sharp:Math.min(devicePixelRatio||1,2)});
+if(!W||!H||(W===s.W&&H===s.H&&top===place.free?.y))return;
+Object.assign(s,{
+W,
+H,
+phone:W<H*1.25,
+sharp:sceneRatio(W,H,Math.min(devicePixelRatio||1,2),1,1280000,4096),
+});
 s.e=s.phone?Math.min(W/390,H/420):clamp((H-top)/(lost?760:520),0.45,1.1);
 s.many=Math.round(clamp((W*(H-top))/(21000*s.e),7,20));
 canvas.width=Math.round(W*s.sharp);

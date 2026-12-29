@@ -84,9 +84,18 @@ stacks.push({x:p.x,z:p.z,n,l:p.l,chips:[]});
 const count=stacks.reduce((s,p)=>s+p.n,0),
 max=(this.max=count+extra);
 const B=(this.T=new Table(max+220)),
-seg=w.phone?28:40;
+seg=w.lean?18:w.phone?28:40;
 const g=turn(
-[
+w.lean
+?[
+[0,-0.1],
+[0.93,-0.1],
+[1,-0.06],
+[1,0.06],
+[0.93,0.1],
+[0,0.1],
+]
+:[
 [0,-0.1],
 [0.93,-0.1],
 [0.985,-0.088],
@@ -117,7 +126,20 @@ scene.add(m);
 this.homes=[];
 this.r=r;
 this.ready=false;
-const paint=(i,c,s,n,face)=>kind.setXYZW(i,c,s,n,face);
+const ink=(this.ink=new Float32Array(max*4));
+this.ids=new Uint32Array(max);
+this.previous=new T.Matrix4();
+this.view=new T.Matrix4();
+this.clip=new T.Frustum();
+this.bounds=new T.Sphere();
+w.pre.push(()=>this.write(w.cam));
+const paint=(i,c,s,n,face)=>{
+const o=i*4;
+ink[o]=c;
+ink[o+1]=s;
+ink[o+2]=n;
+ink[o+3]=face;
+};
 this.paint=paint;
 const half=[1,TH/2,1];
 for(const s of stacks){
@@ -138,8 +160,6 @@ this.homes.push({x:B.p[i*3],y:B.p[i*3+1],z:B.p[i*3+2],a,k,s});
 }
 }
 this.named=B.n;
-m.count=B.n;
-this.write(true);
 }
 
 pile(x,z,n){
@@ -159,9 +179,6 @@ this.paint(i,c,c===0?1+Math.floor(r()*4):0,r()<0.5?8:4,r());
 s.chips.push(i);
 this.homes[i]={x:B.p[i*3],y:B.p[i*3+1],z:B.p[i*3+2],a,k,s};
 }
-this.mesh.count=Math.min(this.max,Math.max(this.mesh.count,B.n));
-this.kind.needsUpdate=true;
-this.write(true);
 }
 
 strays(list){
@@ -177,22 +194,41 @@ const c=[0,1,2,3,4,5,1,4][Math.floor(r()*8)];
 this.paint(i,c,c===0?1+Math.floor(r()*4):0,r()<0.5?8:4,r());
 this.homes.push(null);
 }
-this.mesh.count=B.n;
-this.kind.needsUpdate=true;
 for(let k=0;k<150&&B.live.length;k++)B.step(1/40);
 for(const i of[...B.live])B.set(i,REST);
-this.write(true);
 }
-write(all){
+
+
+
+write(cam){
 const B=this.T,
-a=this.mesh.instanceMatrix.array,
-one=(i)=>{
-if(i>=this.max)return;
-const o=i*16;
-if(B.kind[i]!==DISC){
-a.fill(0,o,o+16);
-return;
+m=this.mesh;
+const view=this.view.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+if(!B.moved.size&&view.equals(this.previous))return;
+this.previous.copy(view);
+this.clip.setFromProjectionMatrix(view);
+const a=m.instanceMatrix.array,
+end=Math.min(this.max,B.n);
+let count=0,
+kinds=false,
+poses=false;
+for(let i=0;i<end;i++){
+if(B.kind[i]!==DISC)continue;
+this.bounds.center.fromArray(B.p,i*3);
+this.bounds.radius=1.6+Math.max(0,this.bounds.center.y)*2.3;
+if(!this.clip.intersectsSphere(this.bounds))continue;
+const slot=count++,
+moved=this.ids[slot]!==i+1;
+if(moved){
+this.ids[slot]=i+1;
+const source=i*4,
+ink=this.ink;
+this.kind.setXYZW(slot,ink[source],ink[source+1],ink[source+2],ink[source+3]);
+kinds=true;
 }
+if(!moved&&!B.moved.has(i))continue;
+poses=true;
+const o=slot*16;
 const m=i*9,
 M=B.m,
 p=i*3;
@@ -212,11 +248,12 @@ a[o+12]=B.p[p];
 a[o+13]=B.p[p+1];
 a[o+14]=B.p[p+2];
 a[o+15]=1;
-};
-if(all)for(let i=0;i<Math.min(B.n,this.max);i++)one(i);
-else if(!B.moved.size)return;
-else for(const i of B.moved)one(i);
+}
+
+if(count<m.count)this.ids.fill(0,count,m.count);
+m.count=count;
 B.moved.clear();
-this.mesh.instanceMatrix.needsUpdate=true;
+if(kinds)this.kind.needsUpdate=true;
+if(poses)m.instanceMatrix.needsUpdate=true;
 }
 }

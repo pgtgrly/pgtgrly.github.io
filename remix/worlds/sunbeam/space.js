@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{lowPower}from'/remix/parts/surface.js';
 import{
 TAU,
 between,
@@ -63,6 +64,8 @@ else disc(c,x,y,r,thin(K.star,0.25+0.6*on));
 }
 
 
+const scales=lowPower?[96,166,576]:[120,256,1024];
+
 export function pinwheel(c,x,y,r,i,time,tones=['#ff8fc4','#c98bff','#fff0cf']){
 c.save();
 c.translate(x,y);
@@ -71,9 +74,9 @@ c.scale(1,between(i*3,0.34,0.8));
 c.rotate(time*0.03*(i%2?1:-1));
 
 const big=r>130,
-side=big?1100:Math.ceil(Math.max(r,16)/20)*48;
+side=scales[big?2:r>27?1:0];
 c.drawImage(
-stamp(`pinwheel ${i%4} ${tones[0]} ${big}`,side,big?1:2,(k)=>
+stamp(`pinwheel ${i%4} ${tones[0]} ${big}`,side,1,(k)=>
 swirl(k,side/2.4,i%4,tones,big?1500:58),
 ),
 -r*1.2,

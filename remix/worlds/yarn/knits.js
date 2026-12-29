@@ -90,7 +90,7 @@ wide,
 w:w0,
 c:c0,
 high:hillAt,
-detail:phone?0.75:1,
+detail:state.light?0.68:phone?0.75:1,
 colour:stripe,
 poke:true,
 middle:(2.35*Math.tan((FOV*Math.PI)/360)*state.D*state.W)/state.H,
@@ -225,21 +225,45 @@ if(band){
 state.zb=[under(stand(rest,0,LEAN[0]),state.W/2,state.H).z];
 return;
 }
+
+
+
+function meadow(x,y,lift=0){
+let lo=lift,
+hi=lift+5.41;
+const p=under(rest,x,y);
+for(let j=0;j<10;j++){
+const h=(lo+hi)/2;
+under(rest,x,y,h,p);
+if(h<hillAt(p.x,p.z)+lift)lo=h;
+else hi=h;
+}
+return p;
+}
 parts.forEach((part,i)=>{
 const zc=i*state.stride,
 L=(LEAN[i]*Math.PI)/180;
 stand(rest,zc,LEAN[i]);
 
 const labels=$$('[data-on], .tag',part).filter((e)=>!e.parentElement.closest('[data-on]'));
-for(const e of labels)e.style.transform='none';
+for(const e of labels){
+e.style.transform='none';
+if(state.fold){
+e.style.removeProperty('--o');
+e.style.pointerEvents='';
+e.removeAttribute('data-away');
+}
+}
 const spot=(e,foot)=>{
 const b=e.getBoundingClientRect(),
-p=under(rest,(b.left+b.right)/2,foot?b.bottom:(b.top+b.bottom)/2).clone(),
+sx=(b.left+b.right)/2,
+sy=foot?b.bottom:(b.top+b.bottom)/2,
+p=state.fold&&i===LAST?meadow(sx,sy,0.2):under(rest,sx,sy),
 k=pxAt(rest,p);
 return{b,p,k,w:b.width/k,h:b.height/k};
 };
 labels
-.filter((e)=>e.hasAttribute('data-on'))
+.filter((e)=>!state.fold&&e.hasAttribute('data-on'))
 .forEach((e,n)=>{
 if(!e.offsetWidth)return;
 const{b}=spot(e),
@@ -366,8 +390,9 @@ G.bomb.home.copy(G.bomb.g.position);
 }
 {
 const p=P('crew')[0];
-put(G.crew,p,Math.min(p.w/6.7,p.h/(4.9*sinL(2)+2.6*cosL(2))));
-G.crew.g.position.x=G.crew.home.x-=tall?0:p.w*0.1;
+const folded=state.fold&&state.W>state.H;
+put(G.crew,p,(folded?0.89:1)*Math.min(p.w/6.7,p.h/(4.9*sinL(2)+2.6*cosL(2))));
+G.crew.g.position.x=G.crew.home.x-=p.w*(folded?0.19:tall?0:0.1);
 }
 {
 const p=P('tiles')[0],
@@ -405,10 +430,27 @@ spots=tall
 [15.4,-2.2,-0.75],
 [5.4,1.4,1.1],
 ];
+const field=P('field')[0];
+const flock=[
+[0.233,0.345,1],
+[0.724,0.22,0.81],
+[0.779,0.747,0.91],
+[0.315,0.808,0.92],
+];
 G.sheep.forEach((s,i)=>{
-const[x,z,a]=spots[i],
-k=tall?0.74:[1.55,1.2,1.35,1.6][i];
-s.g.position.set(x,hillAt(x,Zc+z)-0.15,Zc+z);
+const[x,z,a]=spots[i];
+let k=tall?0.74:[1.55,1.2,1.35,1.6][i];
+if(state.fold&&field){
+const[u,v,scale]=flock[i];
+const{b}=field;
+const X=b.left+u*b.width,
+Y=b.top+v*b.height;
+const size=Math.min(b.width*0.194,b.height*0.337)*scale;
+const middle=meadow(X,Y);
+k=size/(4.45*pxAt(rest,middle));
+const p=meadow(X,Y,1.84*k);
+s.g.position.set(p.x,hillAt(p.x,p.z)-0.12*k,p.z);
+}else s.g.position.set(x,hillAt(x,Zc+z)-0.15,Zc+z);
 s.g.rotation.y=a;
 s.g.scale.setScalar(k);
 s.home=s.g.position.clone();

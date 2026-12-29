@@ -191,6 +191,62 @@ break-inside: avoid;
 }
 
 
+.front [data-cover] .menu {
+position: relative;
+}
+.front [data-cover] #first-view,
+.front [data-cover] #first-view .first-note {
+top: 100%;
+}
+.front .app .imprint {
+display: none;
+}
+@media screen {
+html:not(.developing, .lit) .front header[data-cover] h1 {
+--sheet: clamp(min(92vw, 10rem), min(97vw, 100svh - 15.6rem), 53rem);
+display: grid;
+place-items: center;
+padding: 0;
+margin: 0;
+min-height: var(--sheet);
+border: 0;
+background: var(--cover) center / var(--sheet) var(--sheet) no-repeat;
+font-size: calc(var(--letter) * var(--sheet));
+line-height: 1.1;
+color: var(--printed);
+}
+html:not(.developing, .lit) .front header[data-cover] h1 span {
+max-width: calc(var(--measure) * var(--sheet));
+}
+html:not(.developing, .lit) .front .app .imprint {
+display: inline-block;
+width: 1.19em;
+height: 1.19em;
+vertical-align: -0.21em;
+margin-inline-end: 0.36em;
+padding: 0.12em;
+fill: var(--pigment);
+background: var(--ground);
+border: 1px solid currentColor;
+border-radius: var(--stamp);
+}
+}
+@media screen and (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+html:not(.developing, .lit) .front header[data-cover] h1 {
+--sheet: clamp(10rem, 100svh - 11rem, 22rem);
+}
+}
+@media (forced-colors: active) {
+html:not(.developing, .lit) .front header[data-cover] h1 {
+background: none;
+color: CanvasText;
+}
+.front .app .imprint {
+fill: CanvasText;
+}
+}
+
+
 :root {
 --bg: #fff4d5;
 --ink: #102f42;
@@ -718,4 +774,48 @@ border-bottom: 0.46rem solid #d3432b;
 .front .ticket > p.aside:has(> button[data-tap]) {
 --aside-gap: 0;
 margin-bottom: clamp(0.62rem, 1.9svh, 1.28rem);
+}
+
+
+.postbag .index-heading {
+padding-bottom: 0.5rem;
+border-bottom: 3px solid #1b3c49;
+}
+.postbag .ticket .index-heading h2 {
+padding: 0;
+border: 0;
+}
+.postbag .ticket h2::after {
+display: none;
+}
+.ticket .index-heading + .trains {
+margin-top: 0;
+border-top: 0;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+.front main .stop:is(.platform, .postbag) {
+padding-block: 3.5rem 1.55rem;
+}
+:is(.platform, .postbag) .picture {
+height: clamp(12.25rem, min(72vw, 30svh), 28rem);
+}
+:is(.platform, .postbag) .ticket {
+padding: 1.16rem 1.31rem;
+}
+.front .ticket > p.aside:has(> button[data-tap]) {
+margin-bottom: 0.22rem;
+}
+.ticket .trains a {
+padding-block: 0.4rem;
+line-height: 1.23;
+}
+.ticket .trains a span {
+margin-top: 0.12rem;
+}
+.ticket .trains {
+margin-top: 0.44rem;
+}
+.ticket h2::after {
+width: 1.07em;
+}
 }

@@ -9,7 +9,7 @@ import{out,into,cam}from'./draw.js';
 
 let openAt=-2;
 export const words_=()=>{
-const v=cam(state.z);
+const v=cam(state.z,true);
 let c=out(v.c,mod(v.g)),
 g=v.g-1;
 const got=new Set();
@@ -29,8 +29,11 @@ y=(X*Math.sin(a)+Y*Math.cos(a))*f;
 if(m<0.05||m>6.5)continue;
 got.add(s);
 
-s.style.transform=
-Math.abs(m-1)<0.0008&&Math.abs(x)<0.3&&Math.abs(y)<0.3
+
+
+const reading=Math.abs(m-1)<0.0008&&Math.abs(x)<0.3&&Math.abs(c.r)<0.0008;
+s.style.top=reading?Math.round(y)+'px':'';
+s.style.transform=reading
 ?'none'
 :`translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${c.r.toFixed(4)}rad) scale(${m.toFixed(4)})`;
 const show=smooth(0.7,0.99,m)*(1-smooth(1.001,1.065,m));
@@ -42,6 +45,7 @@ for(const s of stops)
 if(!got.has(s)){
 s.style.opacity='0';
 s.style.transform='none';
+s.style.top='';
 s.setAttribute('data-far','');
 s.classList.remove('on');
 }

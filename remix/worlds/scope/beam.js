@@ -43,10 +43,7 @@ for(let j=1;j<s.p.length;j++)
 len+=Math.hypot(s.p[j][0]-s.p[j-1][0],s.p[j][1]-s.p[j-1][1]);
 }
 const ds=Math.max(0.018,(len*pl.k)/Math.max(100,room-60-spare-P.length*15));
-for(const s of P){
-const p=s.p.map((a)=>[pl.x+a[0]*pl.k,pl.y+a[1]*pl.k]);
-loop.trace(p,s.b*0.075,ds,0.0006,3);
-}
+for(const s of P)loop.trace(s.p,s.b*0.075,ds,0.0006,3,pl);
 }
 const drawn=loop.k;
 if(spare){
@@ -65,11 +62,14 @@ loop.z.set(txt.z,room);
 }
 return drawn;
 }
-export function compose(pos){
+export function compose(pos,traceOnly=false){
 const i=clamp(Math.floor(pos+1e-4),0,N-1),
 f=clamp(pos-i),
 e=smooth(0.12,0.88,f);
 state.used=trip(i,A);
+
+
+if(traceOnly)return;
 if(e>0.001&&i<N-1){
 trip(i+1,B);
 
@@ -144,4 +144,3 @@ out.z[j]=z*wake;
 }
 }
 export const magnet={x:0,y:0,k:0,on:0};
-export const mouse={x:0,y:0,sx:0,sy:0};

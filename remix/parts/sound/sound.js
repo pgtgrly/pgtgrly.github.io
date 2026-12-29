@@ -15,7 +15,7 @@
 
 
 
-import{output,reachable,resumeOutput,pauseOutput}from'./page.js';
+import{output,reachable,resumeOutput,pauseOutput,outputLife}from'./page.js';
 import*as voices from'./voices.js';
 import{dice}from'./theory.js';
 
@@ -135,7 +135,21 @@ this.on=false;
 this.buttons=[];
 if(plan.offline)return;
 if(!plan.follow)this.#wire(document.querySelectorAll(plan.button??'[data-sound]'));
-document.addEventListener('visibilitychange',()=>{
+outputLife.addEventListener(
+'abort',
+()=>{
+++this.#generation;
+this.on=false;
+clearInterval(this.#timer);
+clearTimeout(this.#tail);
+for(const place of Object.values(this.steady??{}))place.stop();
+this.desk?.out.disconnect();
+},
+{once:true},
+);
+document.addEventListener(
+'visibilitychange',
+()=>{
 if(!this.on)return;
 const generation=++this.#generation;
 if(document.hidden){
@@ -144,7 +158,9 @@ this.#rest(true);
 resumeOutput().then(()=>{
 if(this.#generation===generation&&this.on&&!document.hidden)this.#run();
 });
-});
+},
+{signal:outputLife},
+);
 }
 
 

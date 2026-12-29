@@ -2,7 +2,7 @@
 
 
 import{clamp,mix}from'/remix/parts/kit/shape.js';
-import{band}from'./page.js';
+import{band,spare}from'./page.js';
 import{ENV,CASE}from'./shaders/room.js';
 import{ACT}from'./shaders/act.js';
 import{KEYS}from'./shaders/keys.js';
@@ -13,7 +13,7 @@ import{GLOW,LOOK}from'./shaders/look.js';
 import{TISSUES}from'./roll.js';
 import{Through}from'./through.js';
 
-const MOST=3.4e6;
+const MOST=spare?750000:3.4e6;
 const NONE={uStage:[0,0,1,2],uCell:1,uBurn:[0,0,0,0]};
 
 export class Draw{
@@ -62,7 +62,7 @@ w:{card},
 }=this,
 {canvas}=card.gl,
 {W,H}=w.p,
-dpr=Math.min(devicePixelRatio,2,Math.sqrt(MOST/(W*H)))*scale;
+dpr=Math.min(devicePixelRatio,spare?1.35:2,Math.sqrt(MOST/(W*H)))*scale;
 canvas.width=Math.round(W*dpr);
 canvas.height=Math.round(H*dpr);
 this.dpr=canvas.width/W;
@@ -75,7 +75,6 @@ const{w,shown,dpr}=this,
 for(const k in shown)card.drop(shown[k]);
 this.through?.drop();
 this.shown={front:card.layers(width,height,card.lean)};
-if(p.deep)this.shown.under=card.layers(width,Math.round(p.deep*dpr),card.lean);
 const gw=Math.ceil((p.W/3)*Math.min(1.5,dpr)),
 gh=Math.ceil((gw*p.H)/p.W);
 this.shown.glow=card.target(gw,gh,card.texture(gw,gh,{min:gl.LINEAR_MIPMAP_LINEAR}));
@@ -88,20 +87,33 @@ const{w,shown}=this,
 {gl}=card,
 size=p.flames[0][2],
 long=Math.max(1.3,p.arm+0.9)*size;
-shown.wax=card.layers(width,height);
+
+
+
+let right=0,
+high=1;
+this.boxes=p.flames.map(([x,y,k],i)=>{
+const s=i?1:-1,
+box=this.box([x-(i?long:1.3*k),y-k,x+(i?1.3*k:long),y+6.3*k]),
+left=Math.floor(box[0]*width),
+bottom=Math.floor(box[1]*height),
+offset=[left-right,bottom];
+right+=Math.max(1,Math.ceil(box[2]*width)-left);
+high=Math.max(high,Math.ceil(box[3]*height)-bottom);
+return{box,offset,s,sc:[x,y,k,p.arm*s]};
+});
+shown.wax=card.layers(right,high);
 card.onto(shown.wax);
 gl.clearColor(0,0,0,0);
 gl.clear(gl.COLOR_BUFFER_BIT);
 card.use(this.make.candle);
 card.set(this.camera);
 card.textures(this.base);
-this.boxes=p.flames.map(([x,y,k],i)=>{
-const s=i?1:-1,
-b=[x-(i?long:1.3*k),y-k,x+(i?1.3*k:long),y+6.3*k];
-card.set({uSc:[x,y,k,p.arm*s],uSide:s});
-card.draw(this.box(b));
-return b;
-});
+for(const{s,sc,box,offset}of this.boxes){
+gl.viewport(-offset[0],-offset[1],width,height);
+card.set({uSc:sc,uSide:s});
+card.draw(box);
+}
 }
 
 get camera(){
@@ -164,12 +176,17 @@ const{w}=this,
 {card,p,fresh}=w,
 z=w.way?.view.z??1,
 gone=z>1&&z>=w.way.zm;
-this.lazy=card.soft&&!w.pinned&&!w.calm;
+this.lazy=(card.soft||spare)&&!w.pinned&&!w.calm;
 this.turn++;
 w.keys.send();
 if(z>1)this.through.render(gone);
 if(!gone){
 this.#front(fresh);
+if(p.deep&&!this.shown.under&&(w.pan>0||w.pinned)){
+this.shown.under=card.layers(card.gl.canvas.width,Math.round(p.deep*this.dpr),card.lean);
+fresh.under=true;
+this.turn-=this.turn%2;
+}
 const{under}=this.shown;
 if(under&&fresh.under&&(w.pan>0||w.pinned)&&(!this.lazy||this.turn%2===0)){
 card.onto(under);
@@ -208,13 +225,13 @@ card.draw(this.box(p.boxes.paper));
 fresh.paper=false;
 over=true;
 }
-if(fresh.all||(fresh.keys&&(!lazy||turn%2===0))){
+if(fresh.all||(fresh.keys&&(!lazy||fresh.strike||turn%2===0))){
 card.use(make.keys);
 card.set({...this.camera,...w.tiles?.numbers},w.tiles?.lists);
 card.gl.uniform1i(card.now.at.uAA,(lazy||this.dpr>1.6)&&!w.pinned?1:2);
 card.textures({...this.base,tK:w.keys.texture,tAb:w.tiles?.texture??this.noise});
 card.draw(this.box(p.boxes.keys));
-fresh.keys=false;
+fresh.keys=fresh.strike=false;
 }
 if(over)this.#stamp();
 }
@@ -224,7 +241,10 @@ const{card}=this.w,
 card.over(true);
 card.use(this.make.stamp);
 card.textures({tA,tL,tR});
-for(const b of this.boxes)card.draw(this.box(b));
+for(const{box,offset}of this.boxes){
+card.set({uOffset:offset});
+card.draw(box);
+}
 card.over(false);
 }
 

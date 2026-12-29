@@ -6,7 +6,21 @@ import{clamp}from'./gl.js';
 import{KIND}from'./sheets.js';
 const CONTROL='a, button, p, h1, h2, h3, li, nav';
 
-export function hands({now,world,view,gust,figures,play,sound,still,wake,page,size}){
+export function hands({
+now,
+world,
+view,
+gust,
+figures,
+play,
+sound,
+still,
+wake,
+show,
+page,
+size,
+signal,
+}){
 
 const way=(e)=>{
 const[W,H]=size();
@@ -37,7 +51,9 @@ return null;
 let settle;
 let held;
 let colours=0;
-addEventListener('click',(e)=>{
+addEventListener(
+'click',
+(e)=>{
 if(!view()||e.target.closest(CONTROL)||String(getSelection()))return;
 const d=way(e);
 const[w,h]=size();
@@ -69,7 +85,8 @@ else{
 Object.assign(gust,{x:d[0],y:d[1],age:0,by:1});
 play('gust',{pan});
 if(cloth?.s.swings)
-cloth.s.swings.v+=clamp((cloth.x-cloth.s.shape[0])/cloth.s.shape[2],-1,1)>0?1.1:-1.1;
+cloth.s.swings.v+=
+clamp((cloth.x-cloth.s.shape[0])/cloth.s.shape[2],-1,1)>0?1.1:-1.1;
 if(cloth?.s.kind===KIND.houses)play('window',{pan,i:Math.floor(cloth.x)});
 
 if(Math.round(now.u)===5&&now.u<5.2){
@@ -79,15 +96,21 @@ play('puff',{pan});
 }
 }
 if(still)wake();
-});
+},
+{signal},
+);
 
 
 const list=(s)=>[...document.querySelectorAll(s)];
 for(const b of list('[data-do="bang"]'))
-b.addEventListener('click',()=>{
+b.addEventListener(
+'click',
+()=>{
 figures.light(play);
 if(still)wake();
-});
+},
+{signal},
+);
 
 const attend=(li,on)=>{
 const s=world().cloth.list.find((q)=>q.el===li);
@@ -98,19 +121,27 @@ if(on)play('lift',{gain:0.7,gap:0.3});
 if(still)wake();
 };
 for(const li of list('.talks li, .stones li')){
-li.addEventListener('focusin',()=>attend(li,true));
-li.addEventListener('focusout',()=>attend(li,false));
+li.addEventListener('focusin',()=>attend(li,true),{signal});
+li.addEventListener('focusout',()=>attend(li,false),{signal});
 }
 
-document.addEventListener('focusin',({target})=>{
+document.addEventListener(
+'focusin',
+({target})=>{
 const y=target.matches(':focus-visible')?page.showing(target):null;
-if(y!==null)requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));
-});
+if(y!==null)show(y);
+},
+{signal},
+);
 
 
 for(const a of list('.last a[href="#top"]'))
-a.addEventListener('click',()=>{
+a.addEventListener(
+'click',
+()=>{
 if(!still)now.opened=4.1;
 figures.stop=-1;
-});
+},
+{signal},
+);
 }

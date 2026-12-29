@@ -1,5 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{bookmark}from'/remix/parts/reader.js';
+import{pageTurns}from'/remix/parts/page-turns.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import{ask,band,canvas,pinned,root,still}from'./page.js';
 import{Card}from'./gl.js';
@@ -25,8 +27,10 @@ async function run(w){
 await loaded;
 while(!pinned&&!w.programs.every((p)=>w.card.done(p)))await wait(30);
 for(const p of w.programs)w.card.use(p);
-root.classList.add('lit');
+const restore=band?null:bookmark('.lay');
+root.classList.add('js','lit');
 while(!w.open())await new Promise((done)=>addEventListener('resize',done,{once:true}));
+restore?.();
 while(pinned&&w.waiting)await wait(60);
 w.advance(0,true);
 if(!pinned&&!still)w.rise=1.1;
@@ -54,14 +58,18 @@ w.photograph(ask('u',0),ask('warm',10));
 
 
 function follow(w){
+const turns=band?null:pageTurns('.lay');
+if(turns)canvas.addEventListener('webglcontextlost',turns.dispose,{once:true});
 const again=()=>{
 w.advance(0,true);
 w.render();
 };
 addEventListener('resize',()=>{
+if(!root.classList.contains('lit'))return;
 const{W,H}=w.place;
 if(canvas.clientWidth!==W||Math.abs(canvas.clientHeight-H)>130){
 w.fit();
+turns?.fit();
 again();
 }
 });

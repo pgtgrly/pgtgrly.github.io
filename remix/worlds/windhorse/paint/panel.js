@@ -2,6 +2,8 @@
 
 
 import{prepared}from'/remix/parts/linking.js';
+
+const lowPower=globalThis.document?.documentElement.hasAttribute('data-low-power');
 const VERTEX=`#version 300 es
 precision highp float;
 precision highp int;
@@ -216,7 +218,7 @@ constructor(canvas){
 const gl=(this.gl=canvas.getContext('webgl2',{
 antialias:devicePixelRatio<1.5,
 alpha:false,
-powerPreference:'high-performance',
+powerPreference:lowPower?'low-power':'high-performance',
 }));
 if(!gl)throw new Error('no WebGL2');
 this.canvas=canvas;

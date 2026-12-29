@@ -1,0 +1,43 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<!-- The moon over the paddies. -->
+<svg class="dusk" viewBox="-1200 -116 2400 232" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+   <linearGradient id="lakes" x2="0" y2="1">
+     <stop stop-color="#07213b"/><stop offset=".65" stop-color="#224779"/><stop offset="1" stop-color="#563e7b"/>
+   </linearGradient>
+   <radialGradient id="pollen">
+     <stop stop-color="#ffffc8"/><stop offset=".24" stop-color="#f5ff53" stop-opacity=".7"/><stop offset="1" stop-color="#b5fb38" stop-opacity="0"/>
+   </radialGradient>
+   <g id="constellation">
+     <g fill="url(#pollen)">
+       <circle r="19"/><circle cx="125" cy="-53" r="36"/><circle cx="58" cy="-7" r="16"/><circle cx="-57" cy="-41" r="10"/><circle cx="175" cy="-69" r="14"/>
+     </g>
+     <g fill="#fcffad">
+       <circle r="3"/><circle cx="125" cy="-53" r="5"/><circle cx="58" cy="-7" r="2"/><circle cx="-57" cy="-41" r="1.6"/><circle cx="175" cy="-69" r="2.4"/>
+     </g>
+   </g>
+   <path id="reeds" d="M0 0Q-26 -58 -60 -61Q-26 -40 -13 0Q-30 -125 -55 -145Q-1 -119 2 -11Q30 -85 71 -104Q39 -80 10 0Q23 -48 71 -65Q38 -39 25 0Z"/>
+ </defs>
+ <path fill="url(#lakes)" d="M-1200 -116H1200V116H-1200Z"/>
+ <g fill="#fff7bf">
+   <circle cy="-26" r="54"/>
+   <circle cy="-26" r="61" stroke="#fff8b895" fill="none"/>
+   <circle cy="-26" r="64" stroke="#fff8b845" fill="none"/>
+ </g>
+ <path fill="#105067" d="M-1200 86V11 Q-996 -135 -836 -28T-581 14T-218 -44Q40 83 175 -17Q300 -81 440 -30T668 -6T943 -31T1200 37V95Z"/>
+ <path fill="#186366" d="M-1200 48 Q-903 -55 -630 18T-225 21T130 20T582 22T839 33T1200 -18V116H-1200Z"/>
+ <path fill="#317b89" d="M-800 74Q-439 -1 -124 33T224 35T652 31T920 53V116H-800Z"/>
+ <path fill="none" stroke="#a0ebb3" stroke-width="2" d="M-415 50Q-203 22 -96 46T241 44T548 24 M-173 61Q104 84 258 58T544 51"/>
+ <path fill="#fff8c0" d="M-33 52L34 55L-32 57ZM-55 65L28 68L-17 70ZM-20 78L60 79L25 82Z"/>
+ <path fill="#061c2d" d="M-1200 -13Q-960 -3 -820 28T-385 48Q-132 134 110 85T472 19T893 55T1200 -5V116H-1200Z"/>
+ <g fill="#062535">
+   {% for n in (-9..9) %}{% assign j = n | times: 118 %}<use href="#reeds" transform="translate({{ j }},121) scale(1 .39)"/>{% endfor %}
+ </g>
+ <g fill="#031928">
+   <use href="#reeds" transform="translate(-175 120)"/><use href="#reeds" transform="translate(-498 120) scale(-2 1.56)"/>
+   <use href="#reeds" transform="translate(224 120) scale(-1 1.08)"/><use href="#reeds" transform="translate(489 120) scale(1.78 1.52)"/>
+ </g>
+ <use href="#constellation" transform="translate(-274 30)"/><use href="#constellation" transform="translate(220 22) scale(-.94 1.1)"/>
+ <use href="#constellation" transform="translate(-560 81)"/><use href="#constellation" transform="translate(307 21)"/>
+ <use href="#constellation" transform="translate(896 60) scale(-1 1.38)"/><use href="#constellation" transform="translate(-894 -3)"/>
+</svg>

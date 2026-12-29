@@ -2,7 +2,7 @@
 
 import{state}from'./state.js';
 import{hypot,abs}from'./insideout.js';
-import{canvas,band,leaves,live,sound,note,W,H,tops,dentTo}from'./ball.js';
+import{canvas,band,leaves,live,sound,note,W,H,readAt,short,dentTo}from'./ball.js';
 import{face}from'./step.js';
 
 
@@ -33,8 +33,8 @@ dentTo[2]=0;
 }
 addEventListener('focusin',(e)=>{
 const i=leaves.findIndex((l)=>l.contains(e.target));
-if(i>=0&&abs(state.u-i)>0.05&&!band)
-scrollTo({top:tops[i]+(i?1:0),behavior:'instant'});
+if(i>=0&&(short||abs(state.u-i)>0.05)&&!band)
+scrollTo({top:readAt(i,e.target),behavior:'instant'});
 });
 export const say=(s)=>{
 if(note){

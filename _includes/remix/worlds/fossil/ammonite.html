@@ -1,0 +1,81 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+<svg class="ammonite" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="shale" x2=".26" y2="1">
+      <stop stop-color="#d2a16a"/><stop offset=".54" stop-color="#9c6239"/><stop offset="1" stop-color="#693f2c"/>
+    </linearGradient>
+    <linearGradient id="nacre" x2="1" y2="0">
+      <stop stop-color="#885539"/><stop offset=".24" stop-color="#e2a565"/><stop offset=".76" stop-color="#f4d99d"/>
+      <stop offset=".92" stop-color="#fff3bf"/><stop offset="1" stop-color="#cc9157"/>
+    </linearGradient>
+    <linearGradient id="brass">
+      <stop stop-color="#7a4023"/><stop offset=".29" stop-color="#efc36e"/><stop offset=".47" stop-color="#fff2b4"/>
+      <stop offset=".63" stop-color="#cc7940"/><stop offset="1" stop-color="#74391f"/>
+    </linearGradient>
+    <pattern id="grit" width="84" height="63" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+      <path fill="#efc88c" d="M5 4h4l2 2H7ZM46 55l8-1 4 3H48ZM66 26h3v1h-3ZM23 31h1v2h-1Z"/>
+      <path fill="#472115" d="M15 2h13l-6 2ZM31 48l5-2 1 4-6 2ZM1 25h5l3 2H3ZM55 20h5v2h-5Z"/>
+    </pattern>
+    <g id="chamber" stroke-linejoin="round">
+      <path fill="url(#nacre)" stroke="#62341d" stroke-width="3" d="M130 0Q127 22 116 42Q82 8 44 16Q48 8 49 0Q88-20 130 0Z"/>
+      <path fill="#b37c49" d="M49 0Q89-22 130 0L128 6Q86-13 49 0"/>
+      <path fill="none" stroke="#ffe6ad" stroke-width="2.4" d="M54 5Q90-8 125 10"/>
+      <path fill="none" stroke="#9d643c" stroke-width="2" d="M92 2Q85 17 69 16M104 11l-7 9"/>
+    </g>
+    <g id="six">
+      <use href="#chamber"/>
+      <use href="#chamber" transform="rotate(20) scale(.948)"/>
+      <use href="#chamber" transform="rotate(40) scale(.899)"/>
+      <use href="#chamber" transform="rotate(60) scale(.852)"/>
+      <use href="#chamber" transform="rotate(80) scale(.808)"/>
+      <use href="#chamber" transform="rotate(100) scale(.766)"/>
+    </g>
+    <g id="whorl">
+      <use href="#six"/>
+      <use href="#six" transform="rotate(120) scale(.726)"/>
+      <use href="#six" transform="rotate(240) scale(.527)"/>
+    </g>
+    <path id="pinna" d="M0 1Q-1-37 28-60Q37-47 23-33L27-34Q24-22 13-18L18-18Q13-6 0 1Z"/>
+    <g id="leaf">
+      <use href="#pinna" transform="rotate(-4)"/>
+      <use href="#pinna" transform="translate(1 8) rotate(172)"/>
+    </g>
+  </defs>
+  <path fill="#ad7547" d="M0 0H960V320H0Z"/>
+  <path fill="#60351f" d="M0 205 121 167 202 174 388 96 689 134 799 51 960 79V320H0Z"/>
+  <path fill="url(#shale)" stroke="#ca935c" stroke-width="5" d="M-20 177 134 145 188 160 244 39 298 19 375 29 423-20H618L687 56 775 38 984 135V346H-20Z"/>
+  <path stroke="#633b27" stroke-width="5" fill="none" d="M387 0 345 95 336 115 310 191 329 250 287 325M334 125 293 144 274 175M815 0 752 111 774 149 741 232 767 320M740 230 702 253M0 180 126 202 196 190"/>
+  <path fill="url(#grit)" opacity=".47" d="M0 0H960V320H0Z"/>
+  <g transform="translate(160 315) rotate(-64)" fill="#452918">
+    <path fill="none" stroke="#452918" stroke-width="5" d="M-23 0Q76-12 208 14T340 1"/>
+    <use href="#leaf" transform="translate(21 -2) rotate(-8) scale(1.32)"/>
+    <use href="#leaf" transform="translate(64 0) rotate(-5) scale(1.3)"/>
+    <use href="#leaf" transform="translate(105 0) scale(1.25)"/>
+    <use href="#leaf" transform="translate(145 4) rotate(6) scale(1.16)"/>
+    <use href="#leaf" transform="translate(184 10) rotate(8)"/>
+    <use href="#leaf" transform="translate(214 15) scale(.83)"/>
+    <use href="#leaf" transform="translate(242 20) rotate(-9) scale(.74)"/>
+    <use href="#leaf" transform="translate(264 20) rotate(-18) scale(.63)"/>
+    <use href="#leaf" transform="translate(284 19) rotate(-23) scale(.48)"/>
+    <use href="#pinna" transform="translate(303 16) rotate(39) scale(.53)"/>
+  </g>
+  <g transform="translate(464 170) rotate(-35)">
+    <path fill="#502a18" opacity=".8" d="M51-12C-38-123-177 49-35 131Q114 193 154 13Z"/>
+    <path fill="#6b391f" stroke="#d19557" stroke-width="3" d="M50-3C-24-113-167 36-47 117Q84 187 136 1Z"/>
+    <use href="#whorl"/>
+    <use href="#whorl" transform="scale(.383)"/>
+    <use href="#whorl" transform="scale(.146)"/>
+    <use href="#whorl" transform="scale(.056)"/>
+    <path fill="#683318" stroke="#f1c887" stroke-width="4" d="M48 0Q91-40 133-1Q95-17 48 0Z"/>
+  </g>
+  <g transform="translate(640 58) rotate(-21)" stroke-linejoin="round">
+    <path fill="#462515" opacity=".6" d="M-31 12 65-2 43 76 39 104 30 111 35 311H2L0 111 -9 107Z"/>
+    <path fill="#84401c" stroke="#5e341f" stroke-width="4" d="M-16 90H16L11 276Q11 296 0 296Q-11 296-11 276Z"/>
+    <path stroke="#d98945" stroke-width="6" d="M-9 102-5 266"/>
+    <path fill="#f3cd86" stroke="#542d1a" stroke-width="3" d="M-23 78-53-7-36 2-34-8-22-4-17-12 0-5 21-10 25-3 38-9 37 1 50-4 21 77Z"/>
+    <path fill="none" stroke="#b97e46" stroke-width="3" d="M-44-1-20 61M-33-3-13 65M-13-9-5 63M4 63 7-3M14 65 29-1M21 67 42 0"/>
+    <path fill="url(#brass)" stroke="#63321c" stroke-width="3" d="M-26 60H26L24 107H-24Z"/>
+    <path stroke="#703217" stroke-width="3" d="M-26 66H26M-25 95H25M-25 100H25"/>
+  </g>
+  <path fill="#db9b59" stroke="#774128" stroke-width="4" d="M116 92 96 109 75 96 82 72 104 69ZM837 202 858 180 872 203 859 219ZM560 292 566 282 588 278 600 297 587 311 561 308Z"/>
+</svg>

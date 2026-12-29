@@ -34,8 +34,8 @@ const b=H*0.4;
 return box(Math.min(W*0.47,widthOf(word)*b*0.68+34),b);
 }
 
-function low({W,H},n){
-const[a,b]=[W*0.41,H*0.43];
+function low({W,H},n,i){
+const[a,b]=[W*(i===2?0.46:0.41),H*0.43];
 if(n===0)return regular(8,H*0.47,0);
 if(n===4)return box(a,b);
 if(n===3)

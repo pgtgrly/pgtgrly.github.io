@@ -5,7 +5,7 @@ import{whenVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{join,mesh}from'/remix/parts/kit/geo.js';
 import{TAU,clamp,rng,smooth}from'/remix/parts/kit/shape.js';
-import{plaster,thin}from'./plaster.js';
+import{fired,plaster,thin}from'./plaster.js';
 import{RC,platter,rimTexture}from'./turntable.js';
 
 const DROP=3.3,
@@ -44,9 +44,9 @@ p=platter(def);
 this.group.position.set(RC*Math.sin(a),0,RC*Math.cos(a));
 this.group.rotation.y=a;
 this.rim=new T.MeshPhysicalMaterial({map:rimTexture(def),roughness:0.55});
-this.spin.add(mesh(p.top,plaster),mesh(p.rim,this.rim));
+this.spin.add(mesh(fired(p.top),plaster),mesh(p.rim,this.rim));
 this.group.add(this.spin);
-for(const g of def.still?.()??[])this.group.add(mesh(g,plaster));
+for(const g of def.still?.()??[])this.group.add(mesh(fired(g),plaster));
 }
 
 
@@ -96,6 +96,7 @@ if(!this.def.early)return;
 return(this.first??=(async()=>{
 this.row=[];
 await slowly(
+this,
 this.def.early((f,parts,show)=>{
 this.row[f]=this.hang(f,new T.Mesh(join(parts)),show);
 }),
@@ -106,10 +107,10 @@ this.ready=true;
 
 fill(f,list,eyes,show){
 const early=this.row?.[f];
-if(early)early.geometry=join([early.geometry,list]);
-else this.hang(f,new T.Mesh(join(list)),show);
+if(early)early.geometry=fired(join([early.geometry,list]));
+else this.hang(f,new T.Mesh(fired(join(list))),show);
 for(const[name,g]of Object.entries(eyes??{})){
-const m=this.hang(f,new T.Mesh(g),show);
+const m=this.hang(f,new T.Mesh(fired(g)),show);
 m.castShadow=false;
 m.visible=name==='open';
 this.faces.push({name,m});
@@ -137,10 +138,17 @@ build(sculpt,fine){
 return(this.made??=(async()=>{
 const{def}=this;
 if(def.early)await this.early();
-await slowly(def.slots((f,list,eyes,show)=>this.fill(f,list,eyes,show),sculpt,fine));
+await slowly(
+this,
+def.slots((f,list,eyes,show)=>this.fill(f,list,eyes,show),sculpt,fine),
+);
 this.row=null;
+if(this.stopped)return;
 if(def.odd)
-await slowly(def.odd((g)=>this.spin.add(mesh(g,def.both?thin:plaster)),sculpt,fine));
+await slowly(
+this,
+def.odd((g)=>this.spin.add(mesh(fired(g),def.both?thin:plaster)),sculpt,fine),
+);
 this.ready=true;
 })());
 }
@@ -280,11 +288,12 @@ hinge.rotation.set(tip,0,roll);
 const TINY=new T.Vector3(0.001,0.001,0.001);
 
 
-async function slowly(maker){
+async function slowly(disc,maker){
 let t=performance.now(),
 got;
 for(;;){
 if(document.hidden)await whenVisible();
+if(disc.stopped)return;
 const{done,value}=maker.next(got);
 if(done)return;
 got=value?.then?await value:undefined;

@@ -9,12 +9,12 @@ look: {"name": "trip", "first_ink": "#000", "title": "Psychedelic room", "says":
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>if (window.WebGL2RenderingContext) document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/trip/trip.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/worlds/trip/page.js">
 <link rel="modulepreload" href="/remix/parts/kit/three.min.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -23,8 +23,8 @@ look: {"name": "trip", "first_ink": "#000", "title": "Psychedelic room", "says":
 <a class="skip" href="#job">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="stage" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
-<div class="knobs live"><button type="button" data-calm aria-pressed="false">Calm it down</button><button type="button" data-sound aria-pressed="false">Sound on</button></div>
+<div class="signals"><nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
+<div class="knobs live"><button type="button" data-calm aria-pressed="false">Calm it down</button><button type="button" data-sound aria-pressed="false">Sound on</button></div></div>
 <header class="act" id="top"><div class="leaf one"><h1><img src="/remix/worlds/trip/name.svg" alt="" width="1240" height="424"><span class="vh">{{ t.name }}</span></h1><p class="big">{{ t.bio }}</p><p class="live how aside">Scroll further into the room, or tap the wallpaper to make it ripple.</p></div></header>
 <main>
   <section class="act" id="job" aria-label="The day job"><div class="leaf two"><p class="huge">{{ t.job }}</p><p class="live aside look">The floor is still wood. Mostly.</p></div></section>

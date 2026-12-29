@@ -62,12 +62,13 @@ look: {"name": "powder", "first_ink": "#fff", "title": "Falling sand", "says": "
 <link rel="modulepreload" href="/remix/worlds/powder/world/rooms/talks.js">
 <link rel="modulepreload" href="/remix/worlds/powder/world/rooms/writing.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#below">Skip to the words</a>
 {% include remix/exits.html %}
 <canvas class="grains" data-grains="front" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">Studio</a><button data-sound type="button" aria-pressed="false" hidden>Sound on</button></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}<button data-sound type="button" aria-pressed="false" hidden>Sound on</button></nav>
 {%- assign who = t.name | upcase | split: " " -%}
 <header class="room first">
   <div class="cave">

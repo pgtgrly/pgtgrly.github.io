@@ -302,6 +302,14 @@ const out={
 group,
 away:[0,-0.15,-1],
 over:2.7,
+
+frieze:tall
+?null
+:{
+left:p.crew[0]-mid,
+right:p.mark[0]+p.mark[2]/2-mid,
+depth:eye.p[2],
+},
 who:['hat','him'],
 drift:[1,0],
 lantern:{at:[mid,0.5,40],power:tall?130:170},

@@ -25,6 +25,16 @@ return 2*i+1+clamp((y-left)/(this.tops[i+1]-left));
 }
 return 0;
 }
+index(way=this.wanted()){
+return clamp(Math.round(way/2-0.25),0,this.tops.length-1);
+}
+
+offset(way){
+const i=clamp(Math.floor(way/2),0,this.tops.length-1);
+const part=way-2*i;
+const top=this.tops[i]+this.spare[i]*clamp(part);
+return part<=1||i===this.tops.length-1?top:mix(top,this.tops[i+1],part-1);
+}
 
 get stop(){
 return Math.min(this.stops.length-1,Math.floor(this.way/2));

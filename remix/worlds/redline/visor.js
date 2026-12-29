@@ -2,6 +2,7 @@
 
 import{linked}from'/remix/parts/linking.js';
 import{LINES}from'./tube.js';
+import{lowPower}from'/remix/parts/surface.js';
 
 const FADE=0.09;
 export const RED=[255,55,39];
@@ -15,6 +16,7 @@ uniform sampler2D lamps; uniform vec2 full, corner, dot_, count; uniform vec3 re
 out vec4 o;
 /** Light at a place of the picture that has been smeared: 0 sharp, 5 very soft. */
 float soft(vec2 uv, float much){ return textureLod(lamps, clamp(uv, .002, .998), much).r; }
+float sq(float x){ return x*x; }
 void main(){
   vec2 px = vec2(gl_FragCoord.x, full.y - gl_FragCoord.y), at = px - corner, uv = at / (dot_ * count);
   vec2 cell = floor(at / dot_), in_ = (floor(at) - cell * dot_ + .5) / dot_ * 2. - 1.; // -1 to 1 inside one lamp
@@ -29,9 +31,9 @@ void main(){
   vec2 room = min(h * .5 - unit * vec2(.012, .02), dot_ * count * vec2(.5 / halves, .5) + unit * vec2(.02, -.004)); // it closes over the ends of the column of lamps
   float round_ = unit * .2;
   vec2 d = abs(q) - room + round_; float out_ = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - round_;
-  out_ += (2. - halves) * unit * .055 * exp(-pow(q.x / (unit * .13), 2.)) * smoothstep(-.1, .5, q.y / h.y);
+  out_ += (2. - halves) * unit * .055 * exp(-sq(q.x / (unit * .13))) * smoothstep(-.1, .5, q.y / h.y);
   float blur = unit * .05, open_ = 1. - smoothstep(-blur, blur * .55, out_);
-  float lip = exp(-pow((out_ - blur * .3) / (blur * .75), 2.)); // the rubber facing us
+  float lip = exp(-sq((out_ - blur * .3) / (blur * .75))); // the rubber facing us
   vec2 away = normalize(q + 1e-4), from = uv - away * vec2(.10, .16);
   float caught = soft(from, 5.) + .7 * soft(from - away * .08, 6.);
   light = light * open_ + lip * (.012 + caught * .16);
@@ -49,7 +51,12 @@ return{tall,wide,columns,ratio:wide/tall};
 export class Visor{
 constructor(canvas){
 this.canvas=canvas;
-this.gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false});
+this.gl=canvas.getContext('webgl2',{
+alpha:false,
+antialias:false,
+depth:false,
+powerPreference:lowPower?'low-power':'default',
+});
 if(this.gl)this.build();
 else this.flat=canvas.getContext('2d',{alpha:false});
 }
@@ -63,8 +70,10 @@ gl.compileShader(s);
 return s;
 };
 const p=gl.createProgram();
-gl.attachShader(p,compile(gl.VERTEX_SHADER,VERTEX));
-gl.attachShader(p,compile(gl.FRAGMENT_SHADER,FRAGMENT));
+for(const shader of[compile(gl.VERTEX_SHADER,VERTEX),compile(gl.FRAGMENT_SHADER,FRAGMENT)]){
+gl.attachShader(p,shader);
+gl.deleteShader(shader);
+}
 gl.linkProgram(p);
 linked(gl,p,()=>{
 if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
@@ -79,7 +88,10 @@ for(const[k,v]of[
 [gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],
 ])
 gl.texParameteri(gl.TEXTURE_2D,k,v);
-this.at=(name)=>gl.getUniformLocation(p,name);
+const at={};
+for(const name of['full','corner','dot_','count','halves','red'])
+at[name]=gl.getUniformLocation(p,name);
+this.at=(name)=>at[name];
 });
 }
 
@@ -135,9 +147,12 @@ gl.drawArrays(gl.TRIANGLES,0,3);
 
 paint(){
 const{data}=this.picture;
-for(let i=0;i<this.bytes.length;i++){
-for(let c=0;c<3;c++)data[i*4+c]=(this.bytes[i]*RED[c])/255;
-data[i*4+3]=255;
+for(let i=0,j=0;i<this.bytes.length;i++,j+=4){
+const level=this.bytes[i];
+data[j]=level;
+data[j+1]=(level*RED[1])/255;
+data[j+2]=(level*RED[2])/255;
+data[j+3]=255;
 }
 this.flat.putImageData(this.picture,0,0);
 }

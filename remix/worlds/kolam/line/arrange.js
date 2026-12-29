@@ -30,7 +30,9 @@ Z:mz+0.4,
 M:!tall?11:FH>19?9:7,
 };
 }
-const words=(o)=>4.7-o.mx*0.54;
+
+
+const words=(o)=>Math.min(4.7-o.mx*0.54,o.mx-0.65-Math.min(294,o.W*0.55)/o.p);
 
 export function widths(o){
 const{mx,FW,W,p,flat,tall,slim}=o;

@@ -13,6 +13,7 @@ look: {"name": "timessquare", "first_ink": "#fff", "title": "Times Square", "say
 <link rel="modulepreload" href="/remix/worlds/timessquare/start-kit.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
@@ -21,7 +22,7 @@ look: {"name": "timessquare", "first_ink": "#fff", "title": "Times Square", "say
 <a class="skip" href="#around">Skip to the first screen</a>
 {% include remix/exits.html %}
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/remix/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include remix/site-links.html %}</nav>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
   <div class="board zip" data-board="zip"><p>{{ t.bio }}</p></div>
@@ -30,12 +31,12 @@ look: {"name": "timessquare", "first_ink": "#fff", "title": "Times Square", "say
 <main id="around">
   <section class="stop" data-stop="studio" aria-labelledby="h-studio">
     <div class="board led" data-board="studio">
-      <h2 id="h-studio"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2>
+      <div class="intro"><h2 id="h-studio"><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></h2>
       <p class="lede">{{ t.studio.line | join: " " }}</p>
-      <p>{{ t.studio.about }} {{ cast_line }}</p>
-      {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
+      <p>{{ t.studio.about }} {{ cast_line }}</p></div>
+      {% if game %}<div class="program">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3><a href="{{ game.link }}">{{ game.name }}</a></h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p></div>{% endfor %}{% include remix/apps-end.html %}
-      <p class="go"><button type="button" data-light>Light the fuse</button></p>{% endif %}
+      <p class="go"><button type="button" data-light>Light the fuse</button></p></div>{% endif %}
     </div>
   </section>
   <section class="stop" data-stop="talks" aria-labelledby="h-talks">

@@ -551,3 +551,118 @@ gap: 1.15rem;
 visibility: hidden;
 }
 }
+
+.studio .copy,
+.studio .copy [data-calm] {
+min-width: 0;
+max-width: 100%;
+}
+.studio :is(h2, h3) {
+overflow-wrap: anywhere;
+}
+.studio .apps {
+--app-w: 0;
+}
+.links .list a {
+min-width: 44px;
+}
+@media (max-width: 23rem) {
+.front .stop,
+.front .slim .stop {
+padding-inline: 1rem;
+}
+.front .studio h2 {
+font-size: 1.72em;
+}
+}
+@media (forced-colors: active) {
+html:not(.deep) .front h1,
+.deep:not(.lit) .front h1 {
+color: CanvasText;
+background: none;
+-webkit-text-fill-color: currentColor;
+}
+.deep.lit .front h1 {
+opacity: 0;
+}
+}
+
+.plumes {
+display: none;
+}
+html:not(.deep) .intro {
+padding-top: 5.8rem;
+gap: 1.25rem;
+}
+html:not(.deep) .plumes {
+display: block;
+width: min(100%, 80rem, 118svh);
+height: auto;
+}
+html:not(.deep) .front h1 {
+font-size: clamp(3rem, 17vw, 13rem);
+}
+html:not(.deep) .front .app a {
+display: inline-block;
+min-height: 44px;
+align-content: center;
+}
+@media (forced-colors: active) {
+.plumes {
+opacity: 0.72;
+}
+}
+.app .diffraction {
+display: none;
+}
+html:not(.deep) .app .diffraction {
+display: block;
+float: right;
+width: min(29%, 7rem);
+height: auto;
+margin: 0.12rem 0 0.34rem 0.7rem;
+pointer-events: none;
+}
+
+.studio .copy [data-calm].games {
+width: 100%;
+margin-top: 0.65em;
+}
+
+
+
+@media (max-height: 44rem) {
+.slim.deep .studio {
+row-gap: 2.8svh;
+}
+.slim.deep .studio .copy {
+display: contents;
+}
+.slim.deep .studio [data-spot='bomb'] {
+order: 1;
+}
+.slim.deep .studio [data-spot='tiles'] {
+order: 2;
+height: clamp(3.2rem, 10svh, 4.4rem);
+}
+.slim.deep .studio .games {
+order: 3;
+margin-top: 0;
+}
+}
+@media (max-height: 33rem) {
+.deep:not(.slim) .studio {
+grid-template-columns: minmax(min(17rem, 52%), 1fr) minmax(0, 1fr);
+grid-template-rows: 1fr minmax(3rem, 14svh);
+column-gap: 4vw;
+}
+.deep:not(.slim) .studio [data-spot='bomb'] {
+width: min(78%, 50svh);
+height: min(40vw, 50svh);
+margin-bottom: 0.75rem;
+}
+.deep:not(.slim) .studio [data-spot='tiles'] {
+margin-top: 0;
+height: 100%;
+}
+}

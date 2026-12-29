@@ -58,8 +58,8 @@ const WIDE=2.1;
 
 
 export function make(){
-const a=innerWidth/innerHeight;
-tall=a<1;
+const a=state.side?state.w/state.h:innerWidth/innerHeight;
+tall=!state.side&&a<1;
 if(two===a<WIDE)return;
 two=a<WIDE;
 pl=plan(two);

@@ -98,7 +98,9 @@ const TALL=1.72;
 function raftView(q,free){
 const{H}=state,
 {tall}=L,
-top=58,
+
+
+top=tall?106:58,
 high=tall?clamp((free-top)*0.44,118,400):clamp(H*0.42,190,470),
 floor=tall?free-6:Math.min(H*0.885,H-58);
 if(tall)q.sy=1-(2*(floor-high*0.93))/H;

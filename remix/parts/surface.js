@@ -1,6 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+export const lowPower=!!globalThis.document?.documentElement?.hasAttribute('data-low-power');
+
+
+
 export async function painted(){
 
 
@@ -33,10 +37,10 @@ await painted();
 try{
 const gl=canvas.getContext('webgl2',{
 alpha:false,
-antialias:false,
 depth,
-powerPreference:'high-performance',
 ...options,
+antialias:!lowPower&&!!options.antialias,
+powerPreference:lowPower?'low-power':(options.powerPreference??'high-performance'),
 });
 if(!gl)return false;
 if(
@@ -53,8 +57,17 @@ return false;
 }
 
 
+export function sceneRatio(w,h,dpr,scale,pixels,side){
+const area=Math.max(1,w*h);
+const normal=Math.min(dpr,Math.sqrt(pixels/area),side/Math.max(w,h))*scale;
+return lowPower?Math.min(1.25,Math.sqrt(690000/area),normal):normal;
+}
+
+
+
 
 export function sampleLimit(gl,colour=gl.RGBA16F,depth=gl.DEPTH_COMPONENT24){
+if(lowPower)return()=>0;
 const counts=(format)=>gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)??[];
 const shared=counts(depth);
 const choices=Array.from(counts(colour))

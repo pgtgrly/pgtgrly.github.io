@@ -7,6 +7,8 @@ import{Film,TH}from'./film.js';
 import{Thread,close}from'./strings.js';
 import{HALF,EDGE,bake,front,MAIN,DOWN,UP,POST,ROWS,SAMPLES,BLOBS,MW,MH}from'./shade.js';
 import{FORMS,ORDER,glsl,letters}from'./forms.js';
+
+const lowPower=document.documentElement.hasAttribute('data-low-power');
 const TAN=0.36,
 STEP=1/60,
 rnd=rng(5);
@@ -688,7 +690,11 @@ this.endPour();
 size(w,h,scale=this.scale){
 const g=this.g,
 c=this.c,
-dpr=(this.dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(3.6e6/(w*h))));
+dpr=(this.dpr=Math.min(
+devicePixelRatio||1,
+lowPower?1:2,
+Math.sqrt((lowPower?9e5:3.6e6)/(w*h)),
+));
 this.cssW=w;
 this.cssH=h;
 const W=Math.max(2,Math.round(w*dpr)),

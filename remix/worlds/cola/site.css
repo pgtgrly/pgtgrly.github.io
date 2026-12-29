@@ -249,9 +249,6 @@ padding: 0.4rem 0;
 .front .nav a:hover {
 text-decoration: underline;
 }
-.front .nav .wide {
-margin-left: auto;
-}
 .front .nav,
 .bar {
 transition: color 0.3s;
@@ -279,13 +276,6 @@ gap: 0.5rem;
 .keys button {
 pointer-events: auto;
 }
-.instudio .nav .wide {
-opacity: 0;
-pointer-events: none;
-}
-.nav .wide {
-transition: opacity 0.3s;
-}
 .js:not(.lit) .first .in {
 justify-content: center;
 }
@@ -305,9 +295,6 @@ padding-top: 0.8rem;
 }
 .front .nav a {
 font-size: 1rem;
-}
-.front .nav .wide {
-font-size: 0.95rem;
 }
 .first .in {
 padding-bottom: 5.6rem;
@@ -438,7 +425,7 @@ top: 15vh;
 
 html:not(.js) .drink,
 html:not(.js) .bar,
-html:not(.js) .front button {
+html:not(.js) .front button:where(:not(.apps-nav button)) {
 display: none;
 }
 html:not(.js) {
@@ -468,7 +455,7 @@ display: block;
 padding: 0;
 }
 html:not(.js) .front h1 {
-font-size: clamp(5rem, 21vw, 17rem);
+font-size: clamp(3.1rem, 20.2vw, 17rem);
 padding-bottom: 0.16em;
 margin-bottom: 1rem;
 color: #f3cd97;
@@ -618,16 +605,14 @@ margin: 0 0 0.8rem;
 .front .nav {
 padding-block: 0.33rem;
 color: #fff7e5;
-background: linear-gradient(#240c02e8, #240c02b8 75%, transparent);
+background: linear-gradient(#240c02, #240c02f5 78%, transparent);
 }
 .front .nav a {
+min-width: 44px;
 min-height: 44px;
 align-content: center;
 white-space: nowrap;
 text-shadow: 0 1px 3px #240c02;
-}
-.front .nav .wide {
-font-size: 0.92rem;
 }
 .front .keys button,
 .front .go :is(a, button),
@@ -645,8 +630,15 @@ text-shadow:
 padding-block: 0.2rem;
 gap: 1rem;
 }
-.front .nav .wide {
-font-size: 0.86rem;
+}
+
+
+@media (max-width: 23.75rem) {
+.front .keys {
+gap: 0.28rem;
+}
+.front .keys button {
+padding-inline: clamp(0.34rem, 10vw - 1.55rem, 0.84rem);
 }
 }
 
@@ -750,6 +742,36 @@ margin-top: 0;
 }
 
 
+@media (max-height: 41rem) and (max-aspect-ratio: 6/5) {
+.js .maker {
+top: 3.2rem;
+font-size: 0.875rem;
+line-height: 1.14;
+}
+.js .maker h2 {
+font-size: min(5vw, 1.25rem);
+letter-spacing: -0.02em;
+margin-bottom: 0.15rem;
+}
+.js .maker p {
+padding-right: 8vw;
+}
+.js .maker .after {
+position: absolute;
+top: calc(59.7svh - 4.8rem);
+left: 0;
+margin: 0;
+max-width: 100%;
+padding: 0.2rem 0.42rem;
+background: #2a0f06;
+color: #fff4e4;
+border-radius: 0.4rem;
+font-size: 0.875rem;
+line-height: 1.1;
+}
+}
+
+
 @media (max-height: 33.7rem) and (min-aspect-ratio: 6/5) {
 .js .studio {
 height: auto;
@@ -825,7 +847,67 @@ padding: 0 1.3vw 1.4vw 0;
 gap: 0.65vw;
 }
 .instudio .keys button {
-font-size: clamp(13px, 1.65vw, 16px);
+font-size: clamp(14px, 1.65vw, 16px);
 padding: 0.6em 1.12vw;
 }
+}
+
+.js .in.off :is(.apps-nav, .apps-nav button) {
+pointer-events: none;
+}
+@media (forced-colors: active) {
+html:not(.js) .front h1 {
+background: none;
+-webkit-text-fill-color: currentColor;
+}
+}
+
+
+@media (max-height: 33.7rem) and (min-aspect-ratio: 6/5) {
+.js .studio .in {
+position: relative;
+width: max(46.2vw, 18rem);
+min-height: min(135svh, max(126svh, calc(175svh - 10rem)));
+}
+.js .studio .game {
+padding-bottom: 1.1rem;
+}
+.js .studio .apps-nav {
+margin-inline: -0.5rem;
+}
+.js .stop:is(.talks, .writing, .end) {
+height: auto;
+min-height: 148svh;
+}
+.js :is(.talks, .writing, .end) .in {
+position: relative;
+height: auto;
+min-height: 128svh;
+align-content: center;
+padding: 4.6rem 6vw 5.8rem;
+}
+.js :is(.talks, .writing, .end) .say {
+position: relative;
+inset: auto;
+width: min(100%, 44rem);
+margin-inline: auto;
+transform: none;
+}
+.js .writing li a {
+font-size: 1rem;
+}
+.js .writing li span {
+font-size: 0.92rem;
+}
+}
+.app .crown {
+display: none;
+}
+html:not(.js) .app .crown {
+display: block;
+float: right;
+width: min(28%, 6.2rem);
+height: auto;
+margin: 0.12rem 0 0.34rem 0.7rem;
+pointer-events: none;
 }

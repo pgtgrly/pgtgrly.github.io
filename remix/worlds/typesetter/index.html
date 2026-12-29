@@ -32,6 +32,7 @@ look: {"name": "typesetter", "first_ink": "#fff4d8", "title": "Typesetter", "say
 <link rel="modulepreload" href="/remix/worlds/typesetter/wheel.js">
 <link rel="modulepreload" href="/remix/worlds/typesetter/cards.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
+<link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#shop">Skip to the words</a>
@@ -39,9 +40,7 @@ look: {"name": "typesetter", "first_ink": "#fff4d8", "title": "Typesetter", "say
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="stop proof" data-stop="proof">
   <nav class="top" aria-label="Site">
-    <a href="/remix/blog/">{{ t.say.blog }}</a>
-    <a href="{{ t.resume }}">{{ t.say.resume }}</a>
-    <a href="{{ t.studio.url }}">Studio</a>
+    {% include remix/site-links.html %}
   </nav>
   <div class="impression" data-view>
     <h1>{{ t.name }}</h1>
@@ -63,7 +62,7 @@ look: {"name": "typesetter", "first_ink": "#fff4d8", "title": "Typesetter", "say
       {% for game in apps %}{% include remix/app.html %}
       <div class="app">
         <h3>{{ game.name }}</h3>
-        <p>{{ game_line }}</p>
+        <p>{% include remix/worlds/typesetter/sort.html %}{{ game_line }}</p>
         <a href="{{ game.link }}">{{ game.when }}</a>
       </div>
       {% endfor %}{% include remix/apps-end.html %}{% endif %}
@@ -76,7 +75,7 @@ look: {"name": "typesetter", "first_ink": "#fff4d8", "title": "Typesetter", "say
       <h2 id="h-t">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ul class="ledger">
-        {% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }} <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}
+        {% for k in talks %}<li><a href="{{ k.link }}"><span>{{ k.short }}</span> <small>{{ k.event }}, <span>{{ k.place }}</span></small></a></li>{% endfor %}
       </ul>
     </div>
   </section>
@@ -84,11 +83,13 @@ look: {"name": "typesetter", "first_ink": "#fff4d8", "title": "Typesetter", "say
     <div data-view></div>
     <div class="copy gazette">
       <p class="aside live"><button type="button" data-tap>Tap to wind the composing wheel.</button></p>
-      <h2 id="h-w">Writing</h2>
+      <div class="masthead">
+        <h2 id="h-w">Writing</h2>
+        <a href="/remix/blog/">{{ t.say.posts }}</a>
+      </div>
       <ol class="ledger">
-        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }} <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><span>{{ q.title }}</span> <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}
       </ol>
-      <a href="/remix/blog/">{{ t.say.posts }}</a>
     </div>
   </section>
 </main>

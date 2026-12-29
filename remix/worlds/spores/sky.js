@@ -176,7 +176,7 @@ m.needsUpdate=true;
 set(look.dome.material,true);
 set(look.es.children[0].material,false);
 this.U=U;
-const n=few?320:w.phone?512:1024,
+const n=few?224:w.phone?448:896,
 a=new T.WebGLRenderTarget(n,n,{type:T.HalfFloatType,depthBuffer:false}),
 b=new T.WebGLRenderTarget(n,n,{
 depthBuffer:false,
@@ -191,7 +191,7 @@ a.dispose();
 U.tM.value=b.texture;
 
 
-this.size=few?[720,280]:w.phone?[1088,544]:[2048,800];
+this.size=few?[512,200]:w.phone?[1088,424]:[2048,800];
 }
 
 *make(i,dir){
@@ -204,7 +204,7 @@ wrapS:T.MirroredRepeatWrapping,
 B=heads(BANKS[i].b,this.tall),
 n=B.length;
 while(B.length<34)B.push(new T.Vector4());
-const m=look.mat(this.few?CLOUD(46,3,3):CLOUD(110,5,5),{
+const m=look.mat(this.few?CLOUD(36,3,2):CLOUD(110,5,5),{
 tN:this.tN,
 uB:{value:B},
 uN:{value:n},

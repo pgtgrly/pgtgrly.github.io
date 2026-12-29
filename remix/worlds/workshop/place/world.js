@@ -21,12 +21,15 @@ const lower=(H)=>Math.round(clamp((H-510)*0.19,8,36));
 const PITCH=54;
 
 
-function village(w,X,say){
+function village(w,X,say,scale){
 const{sheet,lamps,W,H,tall}=w;
 const rows=say.name.map((word)=>[...word.toUpperCase()]);
 const longest=Math.max(...rows.map((r)=>r.length));
 const pitch=Math.min(PITCH,(W-14)/longest);
-const first=tall?150+lower(H):130+Math.round(Math.max(0,H-300)*0.35);
+
+const first=tall
+?Math.max(150+lower(H),98+Math.ceil(104/scale))
+:Math.max(130+Math.round(Math.max(0,H-300)*0.35),94+Math.ceil(44/scale));
 const down=tall?136:119;
 const ground=rows.map((_,i)=>first+i*down);
 const starts=rows.map((r,i)=>(i===0?(tall?4:12):W-r.length*pitch-(tall?8:18)));
@@ -67,7 +70,7 @@ upper:{x0:X+starts[0],x1:X+starts[0]+rows[0].length*pitch,y:ground[0]+7},
 };
 }
 
-export function world(W,H,tall,say){
+export function world(W,H,tall,say,scale){
 const pitch=W+GAP;
 const sheet=new Sheet(pitch*6+40,H);
 const w={
@@ -93,7 +96,7 @@ path(x[i]+x0,x[i]+x1,()=>y+9);
 return land;
 };
 
-w.village=village(w,x[0],say);
+w.village=village(w,x[0],say,scale);
 path(w.village.left-12,x[0]+W+4,()=>w.village.walk);
 
 

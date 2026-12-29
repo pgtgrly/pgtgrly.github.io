@@ -4,34 +4,15 @@ import{$,smooth}from'../page.js';
 import{Place}from'./place.js';
 
 const KINDS={
-wide:{
-at:[0,0.1,1.75],
-pitch:46,
-wide:9.2,
-high:5.2,
-blur:0.42,
-text:[-3.55,2.55,4.6],
-aside:[1.35,2.62,2.3],
-button:[1.35,2.95,2.2],
-},
-tall:{
-at:[0,-0.1,2.5],
-pitch:46,
-wide:4.3,
-high:7.9,
-blur:0.4,
-text:[-1.76,3.52,3.5],
-aside:[-0.62,-1.35,2.5],
-button:[-1.76,4.4,1.9],
-},
+wide:{at:[0,0.1,2.26],pitch:46,wide:9.2,high:5.2,blur:0.42},
+tall:{at:[0,-0.1,3.28],pitch:46,wide:4.3,high:8.72,blur:0.4},
 };
-const ROW=0.09;
 const EACH=0.22;
 
 export class End extends Place{
 constructor(world){
 super(world,'end');
-this.set=this.frame=KINDS[this.kind];
+this.frame=KINDS[this.kind];
 this.key=5;
 this.rise=0;
 this.passed=null;
@@ -41,18 +22,62 @@ back(){
 return this.world.places[0];
 }
 build(){
+const{w,h,tall,low,steps}=this.world;
 this.o.copy(this.back().o);
-const{set}=this;
-const put=(el,[x,z,wide])=>this.pin(el,wide,[x,0.01,z],0,true);
-const ends=put($('[data-pin="ends"]'),set.text);
-const{tall}=this.world;
-const aside=put($('.aside',this.el),set.aside);
-if(tall&&aside)aside.o[2]-=aside.high;
+this.group.position.copy(this.o);
 
-const over=tall?ends:aside;
-const[x,z,wide]=set.button;
-put($('[data-pin="pass"]'),[x,Math.max(z,over?over.o[2]+over.high+ROW:0),wide]);
+
+const pin=(el)=>this.pin(el,1,[0,0.21,0],0,true);
+const ends=pin($('[data-pin="ends"]'));
+const pass=pin($('[data-pin="pass"]'));
+const aside=pin($('.aside',this.el));
+const y=h*(tall?0.543:0.568);
+const gap=tall?6:4;
+let lip=0;
+const column=(top,next,x,width)=>{
+
+
+const rows=this.fit(top,x,y,width,h-16);
+const line=top.long/top.ppu;
+let height=rows;
+if(next){
+next.el.style.width=Math.floor(width)+'px';
+next.o=[top.o[0],top.o[1],top.o[2]+(height+gap)*line];
+next.ppu=top.ppu;
+next.high=next.el.offsetHeight*line;
+height+=next.el.offsetHeight+gap;
+}
+
+
+
+top.shift=0;
+top.travel=Math.max(0,height-top.foot);
+this.extra=Math.max(this.extra??0,top.travel);
+this.fall[2]=Math.max(this.fall[2],top.travel*line);
+lip=Math.max(lip,top.o[2]+height*line);
+};
+const width=tall?w*0.817:Math.min(w*0.88,8.24*this.ppu);
+const left=(w-width)/2;
+if(tall){
+column(ends,pass,left,width);
+if(aside){
+
+const x=Math.max(122,w*0.35);
+this.fit(aside,x,Math.min(24,h*0.023),w-x-16);
+aside.shift=-this.fall[2];
+}
+}else{
+const split=low?0.65:0.642;
+column(ends,null,left,width*(split-0.043));
+column(aside??pass,aside&&pass,left+width*split,width*(1-split));
+}
+const back=tall?3.53:2.62;
+const surface=width/this.ppu+Math.max(0.28,23/this.ppu);
+steps.ledger(this.group,back,lip+0.22,surface);
 $('[data-light]')?.addEventListener('click',()=>this.pass(),{signal:this.world.events.signal});
+}
+share(el){
+return el.closest('[data-pin="pass"]')?1:super.share(el);
 }
 pass(){
 this.world.shown=null;

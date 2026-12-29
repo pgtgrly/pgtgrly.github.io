@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{mix,rng,smooth}from'/remix/parts/kit/shape.js';
-import{calm,pinned,small,still}from'../page.js';
+import{calm,lowPower,pinned,small,still}from'../page.js';
 import{land}from'../land/land.js';
 import{NEVER,grid}from'../mould/grid.js';
 import{beat as grow}from'../mould/mould.js';
@@ -65,7 +65,8 @@ spine(net,(y)=>toNet(way(y)),1080,LONG-80,2.3);
 smell(net);
 };
 export const open=(gl,soft)=>{
-view=land(gl,{small,soft,full:calm});
+
+view=land(gl,{small,soft,full:calm&&!lowPower});
 sow();
 };
 export const size=(w,h,pw,ph)=>{

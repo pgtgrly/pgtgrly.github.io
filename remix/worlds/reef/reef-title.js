@@ -4,7 +4,7 @@
 import words from'/remix/parts/words.js';
 import{max,min,clip,mix,sin,cos,wash,paper,place,random,oval}from'/remix/parts/paintbox.js';
 import{colony}from'./staghorn.js';
-import{bubbles,glint}from'./tide.js';
+import{bubbles,glint,low}from'./tide.js';
 
 const TYPE='800 268px "Baloo Bhai 2",sans-serif';
 const MAX=1e4;
@@ -121,7 +121,8 @@ const m=measure.measureText(text);
 const width=max(m.width,m.actualBoundingBoxRight+m.actualBoundingBoxLeft);
 return{m,text,width};
 });
-const k=min(1.33,(split?1044:1766)/max(...sizes.map(({width})=>width)));
+
+const k=(low?0.74:1)*min(1.33,(split?1044:1766)/max(...sizes.map(({width})=>width)));
 const rows=sizes.map((row)=>build(row,k));
 return{rows,ratio:max(...rows.map(({w,h})=>w/h))};
 }
