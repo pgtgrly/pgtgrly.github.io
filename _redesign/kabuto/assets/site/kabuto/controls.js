@@ -6,7 +6,21 @@ import { V } from '../kit/geo.js';
 const BEND = 760; // the skirt with the name goes round a cylinder this size
 const PULL = 30; // the most a cord comes out, in mm
 
-export function controls({ $$, cam, attend, tug, play, wake, blow, stop, points, silk, shop, still }) {
+export function controls({
+  signal,
+  $$,
+  cam,
+  attend,
+  tug,
+  play,
+  wake,
+  blow,
+  stop,
+  points,
+  silk,
+  shop,
+  still,
+}) {
   const ray = new T.Raycaster(),
     mouse = new T.Vector2(),
     c = V();
@@ -44,13 +58,32 @@ export function controls({ $$, cam, attend, tug, play, wake, blow, stop, points,
     return y < 0 ? { x, y } : null;
   }
 
-  addEventListener('click', (e) => {
-    if (!free(e)) return;
-    const s = onSilk(e);
-    if (s) pull(s);
-    else under(e)?.hit();
-    if (still) wake();
-  });
+  addEventListener(
+    'click',
+    (e) => {
+      if (!free(e)) return;
+      const s = onSilk(e);
+      if (s) pull(s);
+      else under(e)?.hit();
+      if (still) wake();
+    },
+    { signal },
+  );
+  let rethread;
+  function release() {
+    if (!rethread) return;
+    clearTimeout(rethread);
+    rethread = 0;
+    tug(0, 0, 0);
+  }
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) release();
+    },
+    { signal },
+  );
+  signal.addEventListener('abort', release, { once: true });
   // one cord comes loose by itself and is drawn tight again
   function pull(
     s = {
@@ -60,7 +93,9 @@ export function controls({ $$, cam, attend, tug, play, wake, blow, stop, points,
   ) {
     tug(s.x, s.y, PULL * 0.9);
     play('loose');
-    setTimeout(() => {
+    clearTimeout(rethread);
+    rethread = setTimeout(() => {
+      rethread = 0;
       tug(s.x, s.y, 0);
       play('draw');
       wake();
@@ -69,10 +104,14 @@ export function controls({ $$, cam, attend, tug, play, wake, blow, stop, points,
 
   const DO = { pull: () => pull(), blow, light: () => shop()?.light() };
   for (const b of $$('[data-do]'))
-    b.addEventListener('click', () => {
-      DO[b.dataset.do]?.();
-      wake();
-    });
+    b.addEventListener(
+      'click',
+      () => {
+        DO[b.dataset.do]?.();
+        wake();
+      },
+      { signal },
+    );
   // a talk or a post that is being read lights up its mask or its helmet
   for (const [n, list] of [
     [2, '.talks li'],
@@ -84,7 +123,7 @@ export function controls({ $$, cam, attend, tug, play, wake, blow, stop, points,
         if (on && n === 2) play('breath');
         if (still) wake();
       };
-      li.addEventListener('focusin', look(true));
-      li.addEventListener('focusout', look(false));
+      li.addEventListener('focusin', look(true), { signal });
+      li.addEventListener('focusout', look(false), { signal });
     });
 }

@@ -7,7 +7,7 @@ const LIB = `float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); } flo
 uniform vec4 uCam; uniform vec2 uRes; uniform float uT, uTall; vec2 world(vec2 u){ return vec2((u.x - .5) * uRes.x / uCam.z + uCam.x, (uCam.w - (1. - u.y)) * uRes.y / uCam.z); }`;
 // late sun through tall windows and a tree outside, falling on plaster
 const SUN = `float leaves(vec2 p){ vec2 sway = vec2(sin(uT * .7 + p.y * .8), cos(uT * .53 + p.x)) * .05; p += sway * (.6 + .4 * sin(uT * .21)); float a = 0.; for (int i = 0; i < 3; i++) { float s = 2.1 + float(i) * 1.5; vec2 q = p * s + float(i) * 13.7 + sway * float(i) * 2.; vec2 c = floor(q); float m = 0.; for (int k = 0; k < 4; k++) { vec2 g = c + vec2(k & 1, k >> 1) - .0; float r = h2(g + float(i) * 5.), an = r * 6.28; vec2 d = q - g - vec2(h2(g + 3.), h2(g + 8.)); d = mat2(cos(an), -sin(an), sin(an), cos(an)) * d; m = max(m, smoothstep(.34, .10, length(d * vec2(1., 2.3)))); } a = max(a, m * smoothstep(.35, .62, fb(p * .55 + float(i) * 4.))); } return a; }
-float sun(vec2 p){ float x = p.x + p.y * .46, per = 3.3, k = fract(x / per) * per, w = 1.95, e = .05; float in_ = smoothstep(0., e, k) * smoothstep(w, w - e, k); float up = smoothstep(.28, .36, p.y) * smoothstep(uTall, uTall - .15, p.y); float bar = 1. - .85 * smoothstep(.045, .022, abs(mod(k, .65) - .0)) * step(.1, k) ; bar *= 1. - .85 * smoothstep(.040, .020, abs(mod(p.y - .3, 1.10))); return in_ * up * bar * (1. - .72 * leaves(vec2(x, p.y) * .9)); }`;
+float sun(vec2 p){ float x = p.x + p.y * .46, per = 3.3, k = fract(x / per) * per, w = 1.95, e = .05; float in_ = smoothstep(0., e, k) * smoothstep(w, w - e, k); float up = smoothstep(.28, .36, p.y) * smoothstep(uTall, uTall - .15, p.y); if(in_ * up == 0.) return 0.; float bar = 1. - .85 * smoothstep(.045, .022, abs(mod(k, .65) - .0)) * step(.1, k) ; bar *= 1. - .85 * smoothstep(.040, .020, abs(mod(p.y - .3, 1.10))); return in_ * up * bar * (1. - .72 * leaves(vec2(x, p.y) * .9)); }`;
 const HALL = `in vec2 vU; out vec4 oC; ${LIB}${SUN}
 void main(){ vec2 p = world(vU); float pl = fb(p * 3.), st = fb(p * vec2(.6, .35) + 20.); vec3 c = mix(vec3(.80, .785, .725), vec3(.86, .845, .79), st); c *= .975 + .05 * pl; float dado = smoothstep(.008, .0, p.y - 1.02); c = mix(c, mix(vec3(.55, .635, .60), vec3(.61, .69, .65), st) * (.96 + .08 * pl), dado); c = mix(c, vec3(.30, .34, .33), smoothstep(.018, .012, abs(p.y - 1.03)));
   float px = 1. / uCam.z; vec2 g = abs(fract(p / .1 + .5) - .5) * .1, G = abs(fract(p + .5) - .5); float a = smoothstep(px * 1.1, 0., min(g.x, g.y)) * smoothstep(26., 70., uCam.z) , b = smoothstep(px * 1.5 + .002, px * .3, min(G.x, G.y)); c = mix(c, vec3(.24, .30, .36), a * .10 + b * .26);
@@ -66,7 +66,7 @@ void main(){ vec3 f = field(vP, .024); float d = f.x, px = 1. / uCam.z; float in
   c *= 1. - .25 * smoothstep(.93, 1., q); oC = vec4(c * in_, in_); }`;
 const LINE = `layout(location = 0) in vec4 aA; layout(location = 1) in vec4 aB; uniform vec4 uCam; uniform vec2 uRes; out vec3 vL; out float vA; void main(){ vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; vec2 a = aA.xy, b = aA.zw, d = b - a; float l = length(d); d = l > 1e-5 ? d / l : vec2(1., 0.); float r = aB.x + 1.5 / uCam.z; vec2 p = mix(a, b, c.x * .5 + .5) + d * c.x * r + vec2(-d.y, d.x) * c.y * r; vL = vec3((c.x * .5 + .5) * l + c.x * r, c.y * r, l); vA = aB.y; vec2 s = vec2((p.x - uCam.x) * uCam.z / uRes.x + .5, 1. - uCam.w + p.y * uCam.z / uRes.y); gl_Position = vec4(s * 2. - 1., 0., 1.); }`;
 const LINK = `in vec3 vL; in float vA; out vec4 oC; uniform vec4 uCam; uniform vec3 uTint; uniform float uW; void main(){ float x = vL.x < 0. ? vL.x : vL.x > vL.z ? vL.x - vL.z : 0.; float d = length(vec2(x, vL.y)), k = smoothstep(uW + 1. / uCam.z, uW - .5 / uCam.z, d) * vA; oC = vec4(uTint * k, k); }`;
-const FINAL = `in vec2 vU; out vec4 oC; ${LIB}${SUN} uniform sampler2D uScene; uniform float uGrain, uLong; void main(){ vec2 p = world(vU); vec3 c = textureLod(uScene, vU, 0.).rgb; if (p.y < 0.) { float dep = -p.y; vec2 q = vec2(p.x, dep * 1.05); float bl = .010 + dep * .06; vec3 r = vec3(0.); for (int i = -2; i <= 2; i++) for (int j = -1; j <= 1; j++) { vec2 w = q + vec2(float(i) * bl * .5, (float(j) + .5 * float(i & 1)) * bl * 1.6); vec2 u = vec2((w.x - uCam.x) * uCam.z / uRes.x + .5, 1. - uCam.w + w.y * uCam.z / uRes.y); r += textureLod(uScene, u, 0.).rgb; } r /= 15.; vec2 fl = vec2((p.x - uCam.x) / (1. + dep * .9) + uCam.x, dep); vec3 b = mix(vec3(.40, .365, .32), vec3(.47, .43, .38), fb(vec2(fl.x * 1.5, 1. / (dep + .35) * 5.))); float sx = fract((fl.x - dep * 1.2) / 3.3) * 3.3; float patch_ = smoothstep(0., .1, sx) * smoothstep(1.9, 1.8, sx) * smoothstep(.10, .22, dep) * smoothstep(1.7, 1.3, dep); b *= mix(vec3(.72, .78, .86), vec3(1.55, 1.42, 1.2), patch_ * (1. - .6 * leaves(vec2(sx, dep * 1.4)))); float fr = mix(.50, .20, smoothstep(0., 1.4, dep)); c = mix(b, r, fr); c *= 1. - .45 * smoothstep(.05, 0., dep);
+const FINAL = `in vec2 vU; out vec4 oC; ${LIB}${SUN} uniform sampler2D uScene; uniform float uGrain, uLong; void main(){ vec2 p = world(vU); vec3 c = textureLod(uScene, vU, 0.).rgb; if (p.y < 0.) { float dep = -p.y; vec2 q = vec2(p.x, dep * 1.05); float bl = .010 + dep * .06; vec3 r = vec3(0.); for (int i = -2; i <= 2; i++) for (int j = -1; j <= 1; j++) { vec2 w = q + vec2(float(i) * bl * .5, (float(j) + .5 * float(i & 1)) * bl * 1.6); vec2 u = vec2((w.x - uCam.x) * uCam.z / uRes.x + .5, 1. - uCam.w + w.y * uCam.z / uRes.y); r += textureLod(uScene, u, 0.).rgb; } r /= 15.; vec2 fl = vec2((p.x - uCam.x) / (1. + dep * .9) + uCam.x, dep); vec3 b = mix(vec3(.40, .365, .32), vec3(.47, .43, .38), fb(vec2(fl.x * 1.5, 1. / (dep + .35) * 5.))); float sx = fract((fl.x - dep * 1.2) / 3.3) * 3.3; float patch_ = smoothstep(0., .1, sx) * smoothstep(1.9, 1.8, sx) * smoothstep(.10, .22, dep) * smoothstep(1.7, 1.3, dep); b *= mix(vec3(.72, .78, .86), vec3(1.55, 1.42, 1.2), patch_ > 0. ? patch_ * (1. - .6 * leaves(vec2(sx, dep * 1.4))) : 0.); float fr = mix(.50, .20, smoothstep(0., 1.4, dep)); c = mix(b, r, fr); c *= 1. - .45 * smoothstep(.05, 0., dep);
     if (uLong > .5) { float m = abs(fract(fl.x + .5) - .5), y = smoothstep(.10, .13, dep) * smoothstep(.62, .58, dep); c = mix(c, vec3(.92, .90, .84), smoothstep(.014, .008, m) * y * .7); } }
   vec2 v = vU - vec2(.42, .60); c *= 1.06 - .42 * dot(v, v); c = c / (1. + .16 * c) * 1.10; c = mix(c, c * c * (3. - 2. * c), .35); float gr = h2(gl_FragCoord.xy + fract(uT) * 71.) - .5; c += gr * uGrain; oC = vec4(c, 1.); }`;
 
@@ -93,6 +93,7 @@ export class Hall {
     x.textBaseline = 'middle';
     [...'0123456789.'].forEach((d, i) => x.fillText(d, i * 64 + 32, 50));
     this.digits = picture(c, { mip: true });
+    c.width = c.height = 1;
     this.vao = gl.createVertexArray();
     this.buf = gl.createBuffer();
     gl.bindVertexArray(this.vao);
@@ -107,6 +108,7 @@ export class Hall {
     this.F = new Float32Array(48);
     this.K = new Float32Array(24);
     this.R = new Float32Array(44);
+    this.strokes = new Float32Array(512);
   }
   size(w, h) {
     this.back.size(w, h);
@@ -271,7 +273,7 @@ export class Hall {
       hub[2] = a0;
       hub[3] = 1;
     }
-    const show = o.show || p.show.slice(0, 12),
+    const show = o.show || p.show,
       m = Math.min(12, show.length);
     for (let j = 0; j < m; j++) {
       const q = show[j],
@@ -307,7 +309,12 @@ export class Hall {
     this.line.use(u, { uTint: tint, uW: w });
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW);
+    // Histories and trails have fixed sample limits. Share one staging
+    // array across their ink colours and send only the occupied floats.
+    if (this.strokes.length < list.length)
+      this.strokes = new Float32Array(2 ** Math.ceil(Math.log2(list.length)));
+    this.strokes.set(list);
+    gl.bufferData(gl.ARRAY_BUFFER, this.strokes, gl.DYNAMIC_DRAW, 0, list.length);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
   }
 }

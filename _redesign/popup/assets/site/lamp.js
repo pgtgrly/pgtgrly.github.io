@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lamp over the desk, the camera, and how large the book is.
 import { state } from './state.js';
-import { q, canvas, still, root, band } from './page.js';
+import { q, canvas, still, spare, band } from './page.js';
 import { Look } from './kit/look.js';
 import * as T from './kit/three.min.js';
 import { V } from './kit/geo.js';
@@ -16,9 +16,9 @@ export const soft = /swiftshader|llvmpipe|software|basic render/i.test(
   gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
 );
 export const phone = Math.min(innerWidth, innerHeight) < 560;
-canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
+look.pixels = spare ? 750000 : band ? 850000 : phone ? 1350000 : 2000000;
 if (soft && !still && state.pin == null) look.scale = 0.5;
-look.samples = soft && !still && state.pin == null ? 2 : 4;
+look.samples = spare ? 0 : phone || band || soft ? 2 : 4;
 export const tight = !band && innerWidth < innerHeight * 0.95;
 // a phone gets a tall, narrow book
 export const w = {
@@ -59,12 +59,12 @@ export const lamps = [
   [-0.75, 0.85],
   [-0.2, -1.1],
 ]
-  .slice(0, phone || soft ? 3 : 4)
+  .slice(0, spare ? 1 : band || phone || soft ? 2 : 4)
   .map(([a, b], i, L) => {
     const l = new T.SpotLight('#ffd9a8', 1, 0, tight ? 0.6 : 0.56, 1, 0);
     l.position.set(LP.x + a, LP.y + b * 0.4, LP.z + b);
     l.castShadow = true;
-    l.shadow.mapSize.setScalar(phone ? 768 : 1536);
+    l.shadow.mapSize.setScalar(spare ? 640 : phone || band ? 768 : soft ? 1024 : 1280);
     l.shadow.bias = -0.0006;
     l.shadow.normalBias = 0.02;
     l.shadow.radius = 2.4;

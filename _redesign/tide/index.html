@@ -16,36 +16,46 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
 <header class="stop hero" data-stop="now">
   <h1>{{ t.name }}</h1>
+  {% include valley.html %}
   <div class="intro"><p class="lede">{{ t.bio }}</p><p class="aside">Tap the valley to throw a stone into time, or scroll to bring the next age.</p></div>
 </header>
 <main id="work">
   <section class="stop" data-stop="day" data-era="city" aria-labelledby="h-day">
-    <div class="label"><div class="cols">
+    <div class="label"><div class="shore"><div class="cols">
       <div><h2 id="h-day">The day job</h2><p>{{ site.data.things.job }} {{ site.data.things.talking }}</p></div>
       <ul class="list wide">{% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a><span>{{ k.event }}</span></li>{% endfor %}</ul>
-    </div></div>
+    </div></div></div>
   </section>
   <section class="stop" data-stop="studio" data-era="night" aria-labelledby="h-studio">
-    <div class="label"><div class="cols">
+    <div class="label"><div class="shore"><div class="cols">
       <div><h2 id="h-studio">{{ t.studio.name }}</h2><p class="lede">{{ t.studio.line | join: " " }}</p><p>{{ t.studio.about }} {{ cast_line }}</p><p class="go"><a href="{{ t.studio.url }}">{{ site.data.things.say.studio }}</a></p></div>
-      {% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+      {% if game %}<div>{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">
+      {% assign moon = game.mark | default: "M4 48L31 44 50 8 65 44 96 48 73 65 81 92 49 77 21 92 27 65Z" %}
+      <svg class="moonrise" data-sky="{{ game.motion | escape }}" viewBox="0 0 144 164" aria-hidden="true" focusable="false">
+        <circle cx="72" cy="66" r="62" fill="currentColor" opacity=".08"/><circle cx="72" cy="66" r="52" fill="none" stroke="currentColor" opacity=".65"/>
+        <path d="{{ moon | escape }}" fill-rule="evenodd" fill="currentColor" transform="translate(32 26) scale(.8)"/>
+        <path d="{{ moon | escape }}" fill-rule="evenodd" fill="currentColor" opacity=".55" transform="translate(32 158) scale(.8 -.38)"/>
+        <path d="M2 118H142M12 124H112M49 134H128M20 142H104M60 152H93" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/>
+        <path d="M24 129H121M22 138H109M42 148H117" stroke="var(--sea)" stroke-width="4"/>
+        <path d="M10 27h12m-6-6v12M116 17h9m-4.5-4.5v9M128 90h10m-5-5v10" stroke="#ffeac5" stroke-width="2" stroke-linecap="round"/>
+      </svg><h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }} {{ game.when }}.</p>
       <p class="go"><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}
       <p data-square class="aside look">{% if spell_now %}The other letters belong to a later year. Set off the bomb and the wave brings them.{% else %}Set off the bomb and see what the wave brings.{% endif %}</p></div>{% endif %}
-    </div></div>
+    </div></div></div>
   </section>
   <section class="stop" data-stop="writing" data-era="ice" aria-labelledby="h-writing">
-    <div class="label"><div class="cols">
+    <div class="label"><div class="shore"><div class="cols">
       <div><h2 id="h-writing">Writing</h2><p class="aside look">Old posts, kept cold.</p><p class="go"><a href="/blog/">{{ site.data.things.say.posts }}</a></p></div>
       <ul class="list wide">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}</ul>
-    </div></div>
+    </div></div></div>
   </section>
 </main>
 <footer class="stop end" data-stop="later" data-era="glass">
-  <div class="label"><div class="cols">
+  <div class="label"><div class="shore"><div class="cols">
     <div><h2>Find me</h2><p class="aside look">Much later, after the age of glass, the sea comes back for the valley.</p></div>
     <div><p class="ends">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p><p class="go"><a href="#top">Back to this year</a></p></div>
-  </div></div>
+  </div></div></div>
 </footer>
 <script type="module" src="/assets/site/kit/start.js"></script>
 </body>

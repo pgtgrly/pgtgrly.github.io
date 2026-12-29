@@ -51,7 +51,7 @@ const places = ({ w, plan, fetch }) => {
   // a very small phone has no room for the picture, so they stand close together at the right
   if (w.tall && leaves.size < 0.5)
     return [
-      [w.span * 0.2, title.z + 0.3],
+      [w.span * 0.2, title.z + 0.82],
       [w.span * 0.34, title.z + 0.8],
     ];
   return w.tall
@@ -60,7 +60,7 @@ const places = ({ w, plan, fetch }) => {
         w.clear(stone.x + stone.k * 0.66, leaves.z + leaves.size * 0.49, 0.28 * fetch.size),
       ]
     : [
-        w.clear(edge - 2.1, leaves.z + leaves.size * 0.24, 0.5),
+        w.clear(edge - 2.1, leaves.z + leaves.size * (w.H < 365 ? 0.34 : 0.24), 0.5),
         w.clear(edge - 0.35, leaves.z + leaves.size * 0.5, 0.5),
       ];
 };

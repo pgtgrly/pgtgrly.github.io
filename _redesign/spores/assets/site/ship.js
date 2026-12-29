@@ -617,7 +617,7 @@ export class Ship {
       r = rng(8),
       // The chart is just the parchment and its border. Its
       // lettering is separate HTML at the full display resolution.
-      px = this.w.phone ? 800 : n,
+      px = this.w.few ? 624 : this.w.phone ? 800 : n,
       tex = drawn(px, Math.round((m * px) / n), (c, xres, yres) => {
         c.scale(xres / n, yres / m);
         c.fillStyle = '#e9d6a8';
@@ -647,6 +647,56 @@ export class Ship {
         c.lineWidth = 1.4;
         c.strokeRect(36, 36, n - 72, m - 72);
         const cs = ['#1f8f5c', '#d9861a', '#cf5570', '#443fae', '#8fb3b2'];
+        // A faded bearing rose and islands sit below the writing. The
+        // voyage can still be traced when the chart is read to one side.
+        c.save();
+        c.translate(n * 0.71, m * 0.53);
+        const R = Math.min(m, n) * 0.225;
+        c.globalAlpha = 0.21;
+        c.strokeStyle = '#78311c';
+        for (const size of [0.9, 0.96, 1.09]) {
+          c.beginPath();
+          c.arc(0, 0, R * size, 0, Math.PI * 2);
+          c.stroke();
+        }
+        for (let i = 0; i < 16; i++) {
+          const k = R * (i % 4 === 0 ? 1.3 : i % 2 === 0 ? 0.76 : 0.46);
+          c.rotate(Math.PI / 8);
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.lineTo(-R * 0.081, -R * 0.14);
+          c.lineTo(0, -k);
+          c.closePath();
+          c.fillStyle = i % 2 === 0 ? '#794420' : '#386a5c';
+          c.fill();
+          c.lineTo(R * 0.081, -R * 0.14);
+          c.lineTo(0, -k);
+          c.stroke();
+        }
+        c.restore();
+        c.save();
+        c.globalAlpha = 0.23;
+        c.lineWidth = 3;
+        c.strokeStyle = '#5d452d';
+        const islands = rng(87);
+        for (let i = 0; i < 5; i++) {
+          c.save();
+          c.translate(n * (0.205 + 0.069 * (i % 3)), m * (0.23 + 0.123 * i));
+          c.rotate(-0.94 + i * 0.26);
+          c.scale(0.82, 1.1);
+          c.beginPath();
+          for (let j = 0; j < 28; j++) {
+            const a = (j / 28) * Math.PI * 2,
+              d = 0.67 + 0.45 * islands();
+            c.lineTo(82 * d * Math.cos(a), 36 * d * Math.sin(a));
+          }
+          c.closePath();
+          c.fillStyle = cs[i];
+          c.fill();
+          c.stroke();
+          c.restore();
+        }
+        c.restore();
         c.lineCap = 'round';
         for (let k = 0; k < 5; k++)
           for (let i = 0; i < 9; i++) {

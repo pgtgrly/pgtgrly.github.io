@@ -81,7 +81,6 @@ body {
   --u: 1;
   --f: 17px;
   transform-origin: 0 0;
-  will-change: transform;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -897,25 +896,6 @@ html:not(.driving) [data-kind='studio'] a {
     margin-top: 0;
   }
 }
-/* The two end lamps stay in reach, even with a second row of lights. */
-@media (pointer: coarse) and (max-width: 31rem) {
-  .driving .next .apps-nav:has(.dot:nth-child(6)) {
-    --step-size: max(44px, 2.75rem);
-    box-sizing: border-box;
-    padding-inline: max(var(--step-size), calc(50% - 2 * var(--step-size)));
-  }
-  .driving .next .apps-nav:has(.dot:nth-child(6)) > [data-step] {
-    position: absolute;
-    inset-block: 0;
-    margin-block: auto;
-  }
-  .driving .next .apps-nav > [data-step='-1'] {
-    left: 0;
-  }
-  .driving .next .apps-nav > [data-step='1'] {
-    right: 0;
-  }
-}
 /* Leave the roof in sight when the windscreen is short. On the
    extended board the shop link has its own little upright panel. */
 @media (max-aspect-ratio: 17/20) and (max-height: 45rem) {
@@ -952,5 +932,190 @@ html:not(.driving) [data-kind='studio'] a {
   }
   .driving .unfold[data-kind='studio'] .next .app .big {
     margin-block: 0.08em;
+  }
+}
+/* Keep the early, unlit print navigable even on the smallest leaf.
+   Its engraving disappears when the moving scene takes over. */
+.driving .impression {
+  display: none;
+}
+html:not(.driving) .impression {
+  display: block;
+  float: right;
+  margin: 0.1rem 0 0.3rem 0.8rem;
+  width: min(28%, 8rem);
+  pointer-events: none;
+}
+html:not(.driving) .app {
+  display: flow-root;
+}
+html:not(.driving) .cab :is(.load a, .plates a) {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.driving) .cab .apps {
+  --app-size: 44px;
+  --app-w: 0px;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+html:not(.driving) .cab .apps > .apps-nav {
+  gap: 0;
+  justify-content: space-evenly;
+  clear: both;
+}
+html:not(.driving) .cab .apps > .apps-nav > button {
+  height: 44px;
+  width: 44px;
+  margin: 0;
+}
+@container (width < 450px) {
+  html:not(.driving) .cab .apps > .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+@container (width < 277px) {
+  html:not(.driving) .cab .apps > .apps-nav .dot {
+    display: none;
+  }
+  html:not(.driving) .cab .apps > .apps-nav {
+    justify-content: space-between;
+  }
+}
+
+html:not(.driving) .cab .lorry {
+  float: none;
+  width: min(100%, 37rem);
+  margin: 0.9rem auto 1.2rem;
+}
+html:not(.driving) .next .impression {
+  width: min(31%, 8rem);
+}
+/* Up close the little name strip is a wider enamel plaque. A truck's
+   folded sign has its own colour even against a different night sky. */
+.driving .load[data-kind='name'] .text.plaque {
+  color: #7c0a14;
+  font: 700 max(14px, 0.89rem)/1.13 var(--body);
+  border: 2px solid #af1712;
+  border-radius: 0.58rem;
+  background: linear-gradient(110deg, #fff6d1, #ffe7b5);
+  box-shadow: 0 0 0 1px #ffc240;
+  padding: 0.18em 0.33em;
+}
+.driving .load.on.unfold[data-kind='work'] {
+  --wood: #07332a;
+}
+.driving .load.on.unfold[data-kind='links'] {
+  --wood: #640611;
+}
+.driving .load.on.unfold[data-kind='studio'] {
+  --wood: #311108;
+}
+.driving .load.on.unfold .text {
+  inset: auto !important;
+}
+.driving .next .apps {
+  container-type: inline-size;
+  width: 100%;
+  --app-size: 46px;
+}
+.driving .next .apps > .apps-nav {
+  flex-wrap: nowrap;
+  justify-content: space-evenly;
+  gap: 0;
+  margin: 0;
+}
+.driving .next .apps-nav button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@container (width<27rem) {
+  .driving .next .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+@container (width<277px) {
+  .driving .next .apps-nav .dot {
+    display: none;
+  }
+}
+@media (max-height: 30rem) and (min-aspect-ratio: 17/20) {
+  .driving .load.on.unfold {
+    --dash: 4.72rem;
+    inset-block-start: 3.1rem;
+    max-height: calc(100svh - var(--dash) - 3.1rem);
+    padding-block: 0.08rem;
+    width: min(95vw, 46rem);
+  }
+  .driving .load.on.unfold:is([data-kind='posts'], [data-kind='work']) .text li span {
+    display: inline;
+  }
+  .driving .load.on.unfold:is([data-kind='posts'], [data-kind='work']) .text li span::before {
+    content: ' · ';
+  }
+  .driving .load.on.unfold:is([data-kind='posts'], [data-kind='work']) .text li {
+    margin: 0;
+  }
+  .driving .load.on.unfold:is([data-kind='posts'], [data-kind='work']) .text :is(p, ul) {
+    margin: 0;
+  }
+  .driving .load.on.unfold:is([data-kind='posts'], [data-kind='work']) .text ul {
+    gap: 0.24rem 0.65rem;
+  }
+  .driving .load.on.unfold .text:is(.next, .shop) {
+    min-width: 0;
+    line-height: 1.12;
+  }
+  .driving .load.on.unfold[data-kind='studio'] {
+    margin-bottom: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .text h2 {
+    font-size: 1.1em;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .text .big {
+    text-wrap: pretty;
+  }
+}
+@media (max-height: 22rem) and (min-aspect-ratio: 17/20), (max-height: 39rem) and (max-aspect-ratio: 17/20) {
+  .driving .load.on.unfold[data-kind='studio'] .shop {
+    text-wrap: pretty;
+    line-height: 1.1;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .shop h2 {
+    font-size: 1.02em;
+    letter-spacing: 0;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .shop p + p {
+    margin-top: 0.15em;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .shop .big {
+    font-size: 1em;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .next .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+    gap: 0 0.35em;
+    place-items: center;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .next .app p:last-child {
+    grid-area: 1/2;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .next .app p.big {
+    grid-column: 1/-1;
+    margin-top: 0.08em;
+    font-size: 1em;
+    text-wrap: pretty;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .next .app h3 {
+    font-size: 1.04em;
+  }
+  .driving .load.on.unfold[data-kind='studio'] .next a {
+    font-size: 1em;
   }
 }

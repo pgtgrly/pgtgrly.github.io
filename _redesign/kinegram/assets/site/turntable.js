@@ -3,6 +3,7 @@
 import * as T from './kit/three.min.js';
 import { at, ball, can, drawn, join, paint } from './kit/geo.js';
 import { TAU } from './kit/shape.js';
+import { spare, phone } from './page.js';
 import { head, loaded } from './faces.js';
 import { PLASTER, lathe, wedges } from './parts.js';
 
@@ -15,7 +16,7 @@ await loaded;
 
 /* the painted rim: one line, said once for every place on the disc, so it stands still when the figures do. Under it, the dots a record player has. */
 export function rimTexture(d, text = d.text, old = null) {
-  const W = d.k > 20 ? 512 : d.k < 8 ? 2048 : 1024,
+  const W = d.k > 20 ? (spare ? 384 : 512) : spare ? 640 : phone ? 896 : d.k < 8 ? 2048 : 1024,
     H = Math.round((W * (HIGH * 0.94)) / ((TAU * RD) / d.k)),
     w = W,
     h = Math.min(512, Math.max(96, H));

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-import { whileVisible } from './visible.js';
+import { whileVisible, whenVisible } from './visible.js';
 // The blog, the posts and the lost page: one word on treadmills across the top. Nobody has taught these letters anything; they start when you arrive.
-import { surface } from './surface.js';
+import { surface, paced } from './surface.js';
 import { prepared } from './linking.js';
 const body = document.body,
   root = document.documentElement,
@@ -23,12 +23,19 @@ if (word && (await surface(canvas, { colour: false })))
   ])
     .then(async ([G, { Hall }, { Runner, TINTS, row }, { GLYPH }]) => {
       G.open(canvas);
-      canvas.addEventListener('webglcontextlost', () => {
-        root.classList.remove('wired');
-        none();
-      });
+      const lifetime = new AbortController(),
+        { signal } = lifetime;
+      canvas.addEventListener(
+        'webglcontextlost',
+        () => {
+          lifetime.abort();
+          root.classList.remove('wired');
+          none();
+        },
+        { once: true },
+      );
       const hall = new Hall(),
-        still = matchMedia('(prefers-reduced-motion: reduce)').matches,
+        motion = matchMedia('(prefers-reduced-motion: reduce)'),
         { soft } = G,
         all = word
           .toUpperCase()
@@ -36,7 +43,10 @@ if (word && (await surface(canvas, { colour: false })))
           .map((w) => [...w].filter((c) => GLYPH[c]?.[1]?.length))
           .filter((w) => w.length);
       await prepared(G.gl);
-      let n = 0;
+      await whenVisible();
+      if (signal.aborted) return;
+      let n = 0,
+        still = motion.matches;
       const words = all.map((w) =>
           w.map((l) => new Runner(l, { tint: TINTS[n % 10], id: 'i' + n, wait: 1.2 + n++ * 0.12 })),
         ),
@@ -55,7 +65,7 @@ if (word && (await surface(canvas, { colour: false })))
         H = canvas.clientHeight;
         const slim = W < 760,
           rows = slim ? words : [list],
-          K = Math.min(devicePixelRatio || 1, 2) * res;
+          K = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1_800_000 / (W * H))) * res;
         let y = 0.36 + (rows.length - 1) * 1.5;
         const top = y + 1.22;
         rows.forEach((r) => {
@@ -70,8 +80,10 @@ if (word && (await surface(canvas, { colour: false })))
         const f = 0.88,
           s = Math.min((W * 0.94) / (x1 - x0), (H * f - 62) / top);
         cam = { x: slim || lost ? (x0 + x1) / 2 : x0 + (W / 2 - Math.max(20, (W - 992) / 2)) / s, s, f };
-        canvas.width = Math.round(W * K);
-        canvas.height = Math.round(H * K);
+        const width = Math.round(W * K),
+          height = Math.round(H * K);
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
         hall.size(canvas.width, canvas.height);
       }
       function draw() {
@@ -91,7 +103,9 @@ if (word && (await surface(canvas, { colour: false })))
         });
         root.classList.add('wired');
       }
+      const show = paced(G.gl, draw);
       const tick = (now) => {
+        if (!W) lay();
         const gone = last ? Math.max(0, now - last) : 16;
         last = now;
         if (gone < 250) {
@@ -105,7 +119,7 @@ if (word && (await surface(canvas, { colour: false })))
         const dt = Math.min(0.05, gone / 1000);
         t += dt;
         for (const r of list) r.move(dt);
-        draw();
+        show();
         if (!school) learn();
       };
       function learn() {
@@ -130,31 +144,63 @@ if (word && (await surface(canvas, { colour: false })))
           console.warn(e);
         }
       }
-      lay();
-      draw();
-      if (!still) {
-        whileVisible(tick, {
-          target: canvas,
-          resume() {
-            last = 0;
-            school?.postMessage?.({ on: true });
-          },
-          pause() {
-            school?.postMessage?.({ on: false });
-          },
+      let observer,
+        frame = 0,
+        stop;
+      function resize() {
+        if (document.hidden || frame || signal.aborted) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          if (canvas.clientWidth === W && canvas.clientHeight === H && root.classList.contains('wired'))
+            return;
+          lay();
+          show(null, true);
         });
       }
-      let was = innerWidth,
-        hold;
-      addEventListener('resize', () => {
-        if (innerWidth === was) return;
-        was = innerWidth;
-        clearTimeout(hold);
-        hold = setTimeout(() => {
-          lay();
-          draw();
-        }, 160);
+      function cancel() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        show.cancel();
+      }
+      function change() {
+        stop?.();
+        cancel();
+        still = motion.matches;
+        res = soft && !still ? 0.5 : 1;
+        last = count = W = 0;
+        pace = 16;
+        resize();
+        if (!still) {
+          stop = whileVisible(tick, {
+            signal,
+            target: canvas,
+            resume() {
+              last = 0;
+              school?.postMessage?.({ on: true });
+            },
+            pause() {
+              show.cancel();
+              school?.postMessage?.({ on: false });
+            },
+          });
+        }
+      }
+      change();
+      observer = new ResizeObserver(resize);
+      observer.observe(canvas);
+      motion.addEventListener('change', change, { signal });
+      document.addEventListener('visibilitychange', () => (document.hidden ? cancel() : resize()), {
+        signal,
       });
+      signal.addEventListener(
+        'abort',
+        () => {
+          cancel();
+          observer.disconnect();
+          school?.terminate?.();
+        },
+        { once: true },
+      );
     })
     .catch((e) => {
       console.warn(e);

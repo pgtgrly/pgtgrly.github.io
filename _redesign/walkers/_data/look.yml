@@ -9,5 +9,5 @@ apps: swing # how one of the studio’s apps gives way to the next: see _base/as
 music: alone # the scene makes no sound itself, so the page has the button and plays the tune: see _base/assets/site/sound/along.js
 type: [lexend.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true
-early: deep
+early: js
 gl: true

@@ -63,7 +63,13 @@ export class Plan {
   empty() {
     for (const c of [...this.group.children]) {
       this.group.remove(c);
-      c.traverse((o) => o.geometry?.dispose());
+      c.traverse((o) => {
+        o.geometry?.dispose();
+        if (o.isInstancedMesh) o.dispose();
+      });
+      // Slab and paper materials are shared. The shoots are made afresh
+      // for each arrangement of stones and own their wind material.
+      if (c === this.tufts) c.material.dispose();
     }
     this.shapes = [];
     this.papers = [];
@@ -74,7 +80,8 @@ export class Plan {
   }
   finish(stops) {
     const { w } = this;
-    if (w.isles.length) this.group.add(tufts(w, w.isles));
+    this.tufts = w.isles.length ? tufts(w, w.isles) : null;
+    if (this.tufts) this.group.add(this.tufts);
     const [start, long] = w.band ? [-12, 24] : [-w.stride * 0.8, w.z(stops - 1) + w.stride * 1.9];
     w.sand.map(this.shapes, w.sand.wide, start, long, 0.55);
   }

@@ -10,7 +10,7 @@ const LONG = 16; // seconds until the last flake lies
 export class Snow {
   constructor(w) {
     this.w = w;
-    const n = w.phone ? 1400 : 3400;
+    const n = w.spare ? 800 : w.phone ? 1400 : 3400;
     const roll = rng(77);
     const P = new Float32Array(n * 3);
     const L = new Float32Array(n * 3);

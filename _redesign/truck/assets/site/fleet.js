@@ -90,7 +90,7 @@ export function fleet(w, flowers) {
           }
           all.rest(i + 1);
         },
-        { timeout: 900, fallback: 80 },
+        { timeout: 900, fallback: 80, signal: w.signal },
       );
     },
   };

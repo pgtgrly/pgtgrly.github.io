@@ -7,13 +7,12 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#ch2">Skip to the work</a>
 {% include exits.html %}
 <canvas class="set" data-set="room" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}" class="station"><span>{{ t.studio.name }}</span><span>Studio</span></a></nav>
 <main>
   <header class="air ident" id="ch1">
     <h1>{{ t.name }}</h1>
@@ -29,7 +28,7 @@ layout: null
     <p><span>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</span></p>
     <div class="out"><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}<button type="button" class="light" data-do="bang">Light the fuse</button>{% endif %}</div>
-    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3><span>{{ game.name }}</span></h3>
+    {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include testcard.html %}<h3><span>{{ game.name }}</span></h3>
       <p><span>{{ game_line }} {{ game.when }}.</span></p>
       <p><a href="{{ game.link }}">See {{ game.name }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
     <p class="told vh" role="status"></p>

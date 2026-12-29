@@ -11,8 +11,14 @@ export function solid(tiny, mat, opts) {
   const n = tiny.p.length / 3;
   const [C, M] = [new Float32Array(n * 3), new Float32Array(n * 3)];
   for (let k = 0; k < n; k++) {
-    C.set([tiny.c[k * 4], tiny.c[k * 4 + 1], tiny.c[k * 4 + 2]], k * 3);
-    M.set([tiny.m[k * 3], tiny.m[k * 3 + 1], tiny.c[k * 4 + 3]], k * 3);
+    const i = k * 3,
+      j = k * 4;
+    C[i] = tiny.c[j];
+    C[i + 1] = tiny.c[j + 1];
+    C[i + 2] = tiny.c[j + 2];
+    M[i] = tiny.m[i];
+    M[i + 1] = tiny.m[i + 1];
+    M[i + 2] = tiny.c[j + 3];
   }
   g.setAttribute('position', new T.Float32BufferAttribute(tiny.p, 3));
   g.setAttribute('normal', new T.Float32BufferAttribute(tiny.n, 3));

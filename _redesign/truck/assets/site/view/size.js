@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // How big everything is on this screen, and how finely it can be drawn on this machine.
+import { lowPower } from '../surface.js';
 import { clamp } from '../kit/shape.js';
 import { $, canvas } from '../page.js';
 import { fov } from './eye.js';
@@ -21,14 +22,15 @@ export function shapes(soft) {
     tall,
     WD: wide,
     HT: high,
-    PX: Math.min(soft ? 1024 : 2048, Math.round(wide * fine)),
+    PX: Math.min(soft || lowPower ? 1024 : 2048, Math.round(wide * fine)),
     FOV: fov(tall),
-    low: tall || soft,
+    low: tall || soft || lowPower,
   };
 }
 export function measure(w) {
   w.vw = canvas.clientWidth || innerWidth;
   w.vh = canvas.clientHeight || innerHeight;
+  w.upright = w.vw <= 1060 || w.vh < 740 || matchMedia('(pointer:coarse)').matches;
   w.short = !w.tall && w.vh < 480; // a phone held sideways: sit closer and look a little lower
   const lower = w.short ? 0.11 : 0;
   w.dashH = clamp(($('.dash').offsetHeight || 130) / w.vh, 0.1, 0.4) - lower;

@@ -10,7 +10,7 @@ const glass = {
   pour: [0.08, 0.83, 1],
   attract: [1, 0.29, 0.11],
 };
-export function enamel(g, list) {
+export function enamel(g, signal, list) {
   if (!list.length) return null;
   const { gl } = g,
     shape = g.tex(CELL, CELL, { bytes: true, mips: true }),
@@ -43,6 +43,7 @@ export function enamel(g, list) {
   let next = 0;
   const limit = Math.min(list.length, 4);
   const prepare = () => {
+    if (signal.aborted) return;
     while (next < limit && cache.has(list[next])) next++;
     if (next >= limit) {
       bench = null;

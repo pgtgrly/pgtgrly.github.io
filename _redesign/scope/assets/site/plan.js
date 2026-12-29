@@ -94,7 +94,15 @@ function plan() {
       ],
     ];
   }
+  tube.lookX = state.L.cx;
+  tube.lookY = state.L.cy;
+  tube.build(state.L);
+}
+// Measuring the print switches the CSS from a page to a stack of
+// channels. Wait until the phosphor and box are ready to be shown.
+function measure() {
   const { TW, TH } = state.L;
+  const a = state.W / state.H;
   state.ver++;
   w.nameGlow = state.tall ? 0.034 : 0.05;
   for (const e of sheets) {
@@ -109,9 +117,6 @@ function plan() {
     '--exits-side',
     `${Math.round(((SCREW + 0.66) * state.H) / state.L.VH)}px`,
   );
-  tube.lookX = state.L.cx;
-  tube.lookY = state.L.cy;
-  tube.build(state.L);
   w.wide = TW * 2 - 1.6;
 
   w.lines = band && a > 1.6 ? [w.word] : band ? [w.word] : own.name.toUpperCase().split(' ');
@@ -206,27 +211,34 @@ function settle(i) {
   state.L.at[i] = { x: 0, y: (a + b) / 2 - mid * k, k };
 }
 const GL = (c) => wide(c.toUpperCase(), 1) || 0.34;
-export const fit = () => {
+export const fit = (preparing = false) => {
   const W = canvas.clientWidth,
     H = canvas.clientHeight;
   if (!W || !H) return false;
-  if (state.W === W && state.H === H && state.dpr === devicePixelRatio) return false;
-  state.W = W;
-  state.H = H;
-  state.dpr = devicePixelRatio;
+  const changed = state.W !== W || state.H !== H || state.dpr !== devicePixelRatio;
+  if (!changed && !state.pending) return false;
+  if (changed) {
+    state.W = W;
+    state.H = H;
+    state.dpr = devicePixelRatio;
 
-  if (band && !w.word)
-    w.word =
-      (document.querySelector('.inner h1')?.textContent || 'Blog')
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .join(' ')
-        .toUpperCase()
-        .replace(/[^A-Z0-9 .!:'-]/g, '')
-        .slice(0, 14) || 'BLOG';
-  plan();
-  tube.size(state.W, state.H, Math.min(devicePixelRatio, phone ? 2 : 1.6));
-  place();
+    if (band && !w.word)
+      w.word =
+        (document.querySelector('.inner h1')?.textContent || 'Blog')
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .join(' ')
+          .toUpperCase()
+          .replace(/[^A-Z0-9 .!:'-]/g, '')
+          .slice(0, 14) || 'BLOG';
+    plan();
+    tube.size(state.W, state.H, Math.min(devicePixelRatio, phone ? 2 : 1.6));
+  }
+  state.pending = preparing;
+  if (!preparing) {
+    measure();
+    place();
+  }
   return true;
 };

@@ -46,7 +46,7 @@ function theName(w, { walls }, [a, b]) {
       three ? R * 0.5 : (b * k * 2 - (short ? 92 : phone ? 118 : 138)) / 2 / tall,
     ),
     both = h * tall * 2 + gap,
-    top = three ? 14 - R : n === 4 ? (short ? 10 : phone ? 16 : 22) - b : -(both + 80) / 2;
+    top = three ? 14 - R : n === 4 ? (short ? 22 : phone ? 16 : 22) - b : -(both + 80) / 2;
   straight(w, NAME.first, 0, top + (h * tall) / 2, h, 0, tall);
   straight(w, NAME.last, 0, top + h * tall * 1.5 + gap, h, NAME.first.length, tall);
   root.style.setProperty('--by', `${(top + both + (phone ? 14 : 16)).toFixed(1)}px`);

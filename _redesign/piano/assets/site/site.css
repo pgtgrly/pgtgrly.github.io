@@ -661,7 +661,7 @@
     height: auto;
   }
   .studio {
-    grid-template: auto auto auto auto auto auto / 4.8em 1fr;
+    grid-template: auto auto auto auto auto auto / 4.8em minmax(0, 1fr);
     gap: 0.5em 0.9em;
     padding-inline: calc(var(--pw) * 0.055);
     font-size: 1em;
@@ -698,6 +698,9 @@
     margin-inline: calc(var(--pw) * -0.055);
   }
   .js .say {
+    min-width: 0;
+    width: 100%;
+    container-type: inline-size;
     grid-row: 5;
     padding-right: 0;
   }
@@ -871,7 +874,7 @@
 html:not(.js) .piano,
 html:not(.js) .keys,
 html:not(.js) .stops,
-html:not(.js) .leaf button,
+html:not(.js) .leaf button:where(:not(.apps-nav > *)),
 html:not(.js) .leaf .aside,
 html:not(.js) .said,
 html:not(.js) .cut:not(.stage),
@@ -1274,5 +1277,342 @@ html.js:not([data-showing-speller]) .playable .record {
   }
   .js .studio.duet .stage {
     height: clamp(calc(var(--pw) * 0.38), calc(var(--wh) - 337px), calc(var(--pw) * 0.5));
+  }
+}
+/* The selector also works on the printed page. Keep both arrows
+   together when the entire row of stops would need a second line. */
+html:not(.js) .front .apps {
+  container-type: inline-size;
+  --app-w: 0px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html:not(.js) .front .apps > .apps-nav {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 2px;
+  margin: 0.37rem 0 0;
+}
+html:not(.js) .front .apps > .apps-nav > button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@container (width < 278px) {
+  html:not(.js) .front .apps > .apps-nav .dot {
+    display: none;
+  }
+  html:not(.js) .front .apps > .apps-nav {
+    justify-content: space-between;
+  }
+}
+@container (width < 418px) {
+  html:not(.js) .front .apps > .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+/* Press each maker's stamp into a record in the paper edition. */
+.js .pressing {
+  display: none;
+}
+html:not(.js) .front main::before {
+  inset-inline: 0;
+}
+html:not(.js) .pressing {
+  float: left;
+  width: clamp(4.65rem, 18vw, 7.1rem);
+  height: auto;
+  margin: 0 1rem 0.24rem 0;
+  color: #872515;
+}
+html:not(.js) .pressing[data-tune-for='attract'] {
+  color: #8f1534;
+}
+html:not(.js) .pressing[data-tune-for='orbit'] {
+  color: #2b2d69;
+}
+html:not(.js) .pressing[data-tune-for='pour'] {
+  color: #006473;
+}
+html:not(.js) .app {
+  display: flow-root;
+}
+html:not(.js) .label {
+  pointer-events: none;
+}
+html:not(.js):has(.one-by-one):not([data-showing-speller]) .board-end b,
+html:not(.js):has(.one-by-one):not([data-showing-speller]) .playable {
+  display: none;
+}
+html:not(.js):has(.one-by-one):not([data-showing-speller]) .maker {
+  grid-column: 1/-1;
+}
+.front :is(.board, .slip) a {
+  min-width: 44px;
+  text-align: center;
+}
+html:not(.js) .front .board a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+@media (max-width: 23.5rem) {
+  .front .board .wide span:first-child {
+    display: none;
+  }
+  .front .board .wide span + span {
+    display: inline;
+  }
+  .front .board {
+    gap: 0.85rem;
+  }
+  .js .front .board {
+    font-size: 0.91rem;
+  }
+  .js .front .board a {
+    font-size: inherit;
+  }
+  .js .front .stops button {
+    padding-inline: 0.55rem;
+  }
+  html:not(.js) .front .board {
+    padding-inline: 1.1rem;
+    gap: 1.15rem;
+  }
+}
+@media (min-width: 43.75rem) and (min-aspect-ratio: 41/50) {
+  .js .roll .say {
+    min-width: 0;
+    container-type: inline-size;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+}
+@container (width < 278px) {
+  .js .roll .say .apps-nav .dot {
+    display: none;
+  }
+  .js .roll .say .apps-nav {
+    gap: 1.1rem;
+    justify-content: center;
+  }
+  .js .roll .say .apps-nav [data-step] {
+    min-width: 44px;
+  }
+}
+@container (width < 413px) {
+  .js .roll .say .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+/* A broad, shallow frame uses one strip for each verse, then the
+   characters, then the selected tune. The sheet still plays. */
+@media (max-height: 640px) and (orientation: landscape) {
+  .js .front .roll .paper {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .js .roll .cut.name {
+    height: min(calc(var(--pw) * 0.34), calc(var(--wh) * 0.505));
+    margin: 0;
+  }
+  .js .roll .first .bio {
+    font-size: clamp(1rem, 5.1svh, 1.21rem);
+    line-height: 1.12;
+    margin-top: 0.35rem;
+  }
+  .js .roll .first {
+    padding-top: 0;
+  }
+  .js .front .roll .leaf + .leaf {
+    height: auto;
+    min-height: 0;
+    padding-bottom: calc(var(--pw) * 0.35);
+  }
+  .js .front .roll .pic {
+    padding-bottom: calc(var(--wh) * 1.1);
+  }
+  .js .front .roll .pic .cut {
+    height: calc(var(--pw) * 0.68);
+  }
+  .js .front .roll .day {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+  .js .roll .day .cut.cloud {
+    width: 100%;
+    height: calc(var(--wh) * 0.76);
+    margin: 0;
+  }
+  .js .roll .day > div:first-child {
+    order: 1;
+    position: static;
+    width: auto;
+  }
+  .js .front .roll .studio {
+    display: grid;
+    grid-template: auto auto auto auto / 6rem minmax(0, 1fr);
+    padding-inline: calc(var(--pw) * 0.06);
+    gap: 0.65rem 1rem;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .js .roll .studio .bomb {
+    display: grid;
+    grid-area: 1/1;
+  }
+  .js .roll .studio .label {
+    width: 5rem;
+    grid-area: auto;
+  }
+  .js .roll .studio .maker {
+    display: block;
+    grid-area: 1/2;
+    min-width: 0;
+  }
+  .js .roll .studio .maker .lk {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .js .roll .studio .maker h2 {
+    font-size: 1.3rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .js .front .roll .studio .cut.stage {
+    grid-area: 2/1/3/3;
+    height: calc(var(--pw) * 0.325);
+    margin-inline: calc(var(--pw) * -0.06);
+  }
+  .js .roll .studio .say {
+    grid-area: 3/1/4/3;
+    padding: 0;
+    min-width: 0;
+    width: 100%;
+    container-type: inline-size;
+  }
+  .js .roll .studio .hint.hint {
+    grid-area: 4/1/5/3;
+    position: static;
+    margin: 0;
+  }
+  .js .front .roll .studio .one-by-one {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .js .roll .studio .apps-row {
+    grid-row: auto;
+  }
+  .js .roll .studio .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 0.48rem;
+  }
+  .js .roll .studio .app h3 {
+    font-size: 1.11rem;
+    margin: 0;
+  }
+  .js .roll .studio .app p:not(.lk) {
+    grid-area: 2/1/3/3;
+    margin: 0;
+  }
+  .js .roll .studio .app .lk {
+    margin: 0;
+  }
+  .js .roll .studio .apps-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.48rem;
+    padding: 0;
+    margin: 0;
+    grid-row: auto;
+  }
+  .js .roll .studio .apps-nav .dot {
+    display: none;
+  }
+  .js .roll .studio .apps-nav [data-step] {
+    position: relative;
+    inset: auto;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .js .front .board {
+    padding-inline: 0.85rem;
+    gap: 1rem;
+  }
+  .js .front .board a {
+    font-size: 1rem;
+  }
+  .js .front .stops {
+    padding-inline: 0.85rem;
+  }
+  .js .front .talks {
+    padding: 1.1rem;
+    max-height: calc(100svh - 94px);
+    background: linear-gradient(#120603ab, #120603ee 64%);
+  }
+  .js .front .talks ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .js .front .talks li a {
+    font-size: 1rem;
+    line-height: 1.14;
+  }
+  .js .front .talks li span {
+    font-size: 0.94rem;
+    line-height: 1.15;
+  }
+  .js .front .writing > div {
+    max-width: 100%;
+  }
+  .js .front .writing ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.16rem 1.15rem;
+  }
+  .js .front .writing {
+    padding: 0.45rem 1rem;
+    height: auto;
+    min-height: 0;
+  }
+  .js .front .writing li a {
+    font-size: 1rem;
+    line-height: 1.12;
+  }
+  .js .front .writing .lk {
+    position: static;
+  }
+  :root.js {
+    --exits-top: 0px;
+    --exits-side: 14px;
+    --exits-ink: #ffe4c4;
+    --exits-chip: #1a0a06eb;
+    --exits-pad: 0.4rem;
+  }
+}
+@media (orientation: portrait) and (max-width: 43.7rem) and (max-height: 45rem) {
+  .js .roll .first .bio {
+    font-size: clamp(1.06rem, 3svh, 1.3rem);
+    line-height: 1.13;
+  }
+  .js .roll .cut.name {
+    height: min(calc(var(--pw) * 0.56), calc(var(--wh) * 0.52));
+  }
+  .js .roll .cut.cloud {
+    height: min(calc(var(--pw) * 0.85), calc(var(--wh) * 0.42));
+  }
+  .js .roll .day h2 {
+    font-size: 1.4rem;
+  }
+  .js .roll .day p {
+    line-height: 1.22;
   }
 }

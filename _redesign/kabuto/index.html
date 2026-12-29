@@ -15,8 +15,8 @@ layout: null
 <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
 <header class="stop first">
   <div class="copy">
-    <h1>{{ t.name }}</h1>
-    <div class="tag lit-only"><p class="aside"><button type="button" data-do="pull">Loosen a cord</button> and watch it draw tight again.</p></div>
+    <h1>{{ t.name }}</h1>{% include crest.html %}
+    <div class="tag lit-only"><p class="aside"><button type="button" data-do="pull">Loosen a cord</button><span> and watch it draw tight again.</span></p></div>
   </div>
 </header>
 <main id="words" tabindex="-1">
@@ -39,12 +39,12 @@ layout: null
       <ul class="posts-list" data-total="{{ site.posts.size }}" style="--n: {% if site.posts.size < 5 %}{{ site.posts.size }}{% else %}5{% endif %}">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a><time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%B %Y" }}</time></li>{% endfor %}</ul></div>
   </section>
   <section class="stop studio" aria-labelledby="h-studio">
-    <div class="copy"><div class="words"><img class="mark" src="/assets/site/studio-mark.svg" width="120" height="120" alt="">
+    <div class="copy"><div class="words">
       <h2 id="h-studio">{{ t.studio.name }}</h2>
       <p class="big">{{ t.studio.line | join: " " }}</p>
       <p>{{ t.studio.about }} <span class="cast">{{ cast_line }}</span></p>
       <p class="go"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a><button type="button" class="js-only" data-do="light">Light the fuse</button></p>
-{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+{% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include fan.html %}<h3>{{ game.name }}</h3>
       <p class="line">{{ game_line }}</p>
       {% if game.text %}<p class="more">{{ game.text }}</p>
 {% endif %}

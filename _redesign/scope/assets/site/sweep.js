@@ -4,7 +4,7 @@ import { mix, smooth } from './kit/shape.js';
 import { apps } from './apps.js';
 import { state } from './state.js';
 import { sound } from './noise.js';
-import { still } from './page.js';
+import { still, signal } from './page.js';
 import { even } from './curves.js';
 
 const LONG = 0.38; // seconds for one sweep
@@ -29,7 +29,7 @@ export const swept = (strokes, at, old, flat, near = 1.1) => {
 let finish = null;
 apps.words = (old, now) => {
   finish?.();
-  if (still) return;
+  if (still || !state.ready) return;
   const from = [...now.parentElement.querySelectorAll('.app')].indexOf(old);
   state.sweep = { from, p: 0 };
   sound.play('sweep');
@@ -47,6 +47,14 @@ apps.words = (old, now) => {
     const timer = setTimeout(finish, 440);
   });
 };
+signal.addEventListener(
+  'abort',
+  () => {
+    finish?.();
+    apps.words = null;
+  },
+  { once: true },
+);
 export const advance = (dt) => {
   if (!state.sweep) return;
   state.sweep.p += dt / LONG;

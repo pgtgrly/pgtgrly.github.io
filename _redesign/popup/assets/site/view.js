@@ -3,7 +3,7 @@
 import * as T from './kit/three.min.js';
 import { V } from './kit/geo.js';
 import { state } from './state.js';
-import { canvas, band, PI, beside } from './page.js';
+import { canvas, band, PI, beside, spare } from './page.js';
 import { look, phone, cam, tight, PW, PH, S, Z0 } from './lamp.js';
 import { dust } from './desk.js';
 import { mix } from './kit/shape.js';
@@ -16,7 +16,7 @@ export const fit = () => {
   state.W = canvas.clientWidth;
   state.H = canvas.clientHeight;
   if (!state.W || !state.H) return;
-  look.size(state.W, state.H, Math.min(devicePixelRatio, phone ? 2 : 1.75));
+  look.size(state.W, state.H, Math.min(devicePixelRatio, spare ? 1.35 : phone ? 2 : 1.75));
   cam.aspect = state.W / state.H;
   dust.material.uniforms.uH.value = look.H;
 };

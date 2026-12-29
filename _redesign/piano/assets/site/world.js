@@ -13,6 +13,8 @@ import { Draw } from './draw.js';
 export class World {
   constructor(card) {
     this.card = card;
+    this.life = new AbortController();
+    this.signal = this.life.signal;
     this.calm = still;
     this.pinned = pinned;
     this.OFF = OFF;
@@ -34,6 +36,13 @@ export class World {
     this.room = new Room(this);
     this.draw = new Draw(this);
     this.redraw = this.redraw.bind(this);
+  }
+  stop() {
+    this.stopped = true;
+    this.life.abort();
+    clearTimeout(this.rest);
+    cancelAnimationFrame(this.asked);
+    this.sound.set?.(false, { save: false });
   }
   get view() {
     return this.way?.view ?? { z: 1 };
@@ -70,7 +79,7 @@ export class World {
   }
   // reduced motion: one picture, and another only when something has changed
   redraw(dt = 0) {
-    if (!this.calm || this.asked) return;
+    if (!this.calm || this.asked || !this.p || this.stopped) return;
     this.asked = requestAnimationFrame(() => {
       this.asked = 0;
       this.advance(dt, true);

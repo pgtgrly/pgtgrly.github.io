@@ -17,6 +17,7 @@ export function showing(w) {
     short = tiles.filter((t) => !t.late).length;
   w.enamel = enamel(
     w.g,
+    w.signal,
     apps.list.filter((app) => app !== speller),
   );
   let phase = 0,
@@ -162,7 +163,7 @@ export function showing(w) {
   };
   w.ring = ring;
   select();
-  apps.onFrame(({ d }) => {
+  const off = apps.onFrame(({ d }) => {
     select();
     if (!studio(w)) return;
     turned += d;
@@ -176,4 +177,5 @@ export function showing(w) {
     mark.w = d * 2.5;
     mark.s *= 0.57;
   });
+  w.signal.addEventListener('abort', off, { once: true });
 }

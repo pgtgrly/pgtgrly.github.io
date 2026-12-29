@@ -10,6 +10,12 @@ export class Touch {
     this.at = -1;
     this.until = 0;
     addEventListener('click', (e) => this.press(e));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return;
+      clearTimeout(this.offer);
+      cancelAnimationFrame(this.pressFrame);
+      this.pressFrame = 0;
+    });
   }
   // the things that can be touched from where you are, the nearest first
   find(ray, u) {
@@ -84,6 +90,7 @@ export class Touch {
     const want = w.hand.fresh();
     const g = near.find((o) => want.includes(o.tile)) ?? near[Math.floor(Math.random() * near.length)];
     if (!g) return;
+    if (w.still) return this.fromStore(g.i);
     noise('trot');
     w.crew.send(g, () => {
       noise('nose');
@@ -91,28 +98,29 @@ export class Touch {
       const offer = () => {
         if (Math.abs(w.u - 2) > 0.4 || w.hand.open) return;
         w.hand.take(g.tile, { c: V(g.x, g.y, g.z), r: g.r });
-        if (w.still) w.run(2);
       };
-      setTimeout(offer, w.still ? 0 : 1100);
+      clearTimeout(this.offer);
+      this.offer = setTimeout(offer, 1100);
     });
   }
   press(e) {
     const what = e.target.closest?.('[data-do]')?.dataset.do;
     const { w } = this;
     const keys = e.detail === 0; // from the keyboard, so the focus goes along
-    if (what === 'bang') {
-      if (this.appFrame) return;
-      this.appFrame = requestAnimationFrame(() => {
-        this.appFrame = 0;
-        this.app();
-        if (w.still) w.run(0);
-      });
-      return;
-    } else if (what === 'other') w.hand.other(keys);
-    else if (what === 'back') w.hand.back();
-    else if (what === 'find') this.send();
-    else if (what === 'in') w.way.start();
-    if (what && w.still) w.run(30);
+    if (!what) return;
+    // Keep the button's response prompt. Several taps before the next
+    // frame pay for at most one new carving and one new shadow.
+    cancelAnimationFrame(this.pressFrame);
+    this.pressFrame = requestAnimationFrame(() => {
+      this.pressFrame = 0;
+      if (document.hidden) return;
+      if (what === 'bang') this.app();
+      else if (what === 'other') w.hand.other(keys);
+      else if (what === 'back') w.hand.back();
+      else if (what === 'find') this.send();
+      else if (what === 'in') return w.way.start();
+      if (w.still) w.run(what === 'bang' ? 0 : 1);
+    });
   }
   tick() {
     const { w } = this;

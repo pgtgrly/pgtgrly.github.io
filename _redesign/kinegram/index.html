@@ -17,6 +17,7 @@ layout: null
 <div class="deck live" ><button type="button" data-sound aria-pressed="false">Sound on</button></div>
 
 <header class="act" id="name" data-stop="name"><div class="edge">
+  {% include horse-ring.html %}
   <h1>{{ t.name }}</h1>
   <p class="big">{{ t.bio }}</p>
   <p class="live aside">Plaster figures come to life on a turning zoetrope. Tap the disc to make them jump.</p>
@@ -38,7 +39,7 @@ layout: null
   </div></div>
 
   {% if game %}<div class="act" id="apps" data-stop="apps" role="group" aria-label="Apps"><div class="edge">
-    {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3>
+    {% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app">{% include prize.html %}<h3>{{ game.name }}</h3>
       <p>{{ game.intro }} {{ game_line }}</p>
       <p class="go"><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}
     <div class="tricks"><p class="go live" data-speller>{% if spell_now %}<button type="button" data-moment="before">Stop at {{ spell_now }}</button> <button type="button" data-moment="after">Stop at {{ spell_later }}</button> {% endif %}<button type="button" data-off>Set them all off</button></p><p class="go live coins"><button type="button" data-turn>Turn one notch</button> <button type="button" data-toss>Toss the coins</button></p></div>

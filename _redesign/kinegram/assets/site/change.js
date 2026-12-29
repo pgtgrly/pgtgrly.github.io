@@ -5,7 +5,7 @@ import { apps } from './apps.js';
 import { calm } from './page.js';
 import { round } from './edge.js';
 import { AppSign } from './signs.js';
-import { plaster } from './plaster.js';
+import { fired, plaster } from './plaster.js';
 
 const FAST = 3.4, // steps a flash while it blurs
   SWAP = 0.135, // seconds until nobody could say what is on it
@@ -24,10 +24,10 @@ export class Change {
     this.#wear(apps.app);
     this.sign.show(apps.app);
     apps.words = round(edge, { calm });
-    apps.onFrame(({ app, d }) => {
+    this.off = apps.onFrame(({ app, d }) => {
       sound.play('spin', { gain: 0.6 });
       disc.hold = null;
-      if (calm) {
+      if (calm || !edge.on) {
         disc.pose(null);
         this.#wear(app);
         this.sign.turn(app, d, true);
@@ -37,6 +37,10 @@ export class Change {
       }
       fresh();
     });
+  }
+  close() {
+    this.off();
+    apps.words = null;
   }
   // the speed the disc is asked for while this goes on, or nothing
   get want() {
@@ -49,7 +53,7 @@ export class Change {
     const { disc } = this,
       show = disc.def.wears(app);
     if (show === 'coins') {
-      const g = this.stamps.get(app) ?? disc.def.coin(app, this.sign);
+      const g = this.stamps.get(app) ?? fired(disc.def.coin(app, this.sign));
       this.stamps.delete(app);
       this.stamps.set(app, g);
       disc.def.coins(app, g, this.places, (f, m, name) => disc.hang(f, m, name));

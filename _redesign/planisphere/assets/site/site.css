@@ -42,6 +42,7 @@
   z-index: 1;
 }
 .front .top {
+  z-index: 2;
   position: absolute;
   inset: 0 0 auto;
   display: flex;
@@ -428,7 +429,8 @@ html:not(.lit) .now {
 }
 /* without a graphics chip or scripts: Orion and the stars round it as printed dots, then all the words */
 html:not(.js) .sky {
-  display: none;
+  visibility: hidden;
+  pointer-events: none;
 }
 html:not(.js) .act {
   height: auto;
@@ -846,5 +848,160 @@ html:not(.js) .inner .mast {
     min-height: 1.38em;
     max-width: 100%;
     color: #f6eed9;
+  }
+}
+/* Keep the early, unlit print navigable even on the smallest leaf.
+   Its engraving disappears when the moving scene takes over. */
+.js .impression {
+  display: none;
+}
+html:not(.js) .impression {
+  display: block;
+  float: right;
+  margin: 0.1rem 0 0.3rem 0.8rem;
+  width: min(28%, 8rem);
+  pointer-events: none;
+}
+html:not(.js) .app {
+  display: flow-root;
+}
+html:not(.js) .front :is(.top a, .copy a, .links a) {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+}
+html:not(.js) .front .apps {
+  --app-size: 44px;
+  --app-w: 0px;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+html:not(.js) .front .apps > .apps-nav {
+  gap: 0;
+  justify-content: space-evenly;
+  clear: both;
+}
+html:not(.js) .front .apps > .apps-nav > button {
+  height: 44px;
+  width: 44px;
+  margin: 0;
+}
+@container (width < 450px) {
+  html:not(.js) .front .apps > .apps-nav:has([data-app='4']) .dot {
+    display: none;
+  }
+}
+@container (width < 277px) {
+  html:not(.js) .front .apps > .apps-nav .dot {
+    display: none;
+  }
+  html:not(.js) .front .apps > .apps-nav {
+    justify-content: space-between;
+  }
+}
+
+html:not(.js) .studio .apps {
+  margin-top: 1.5rem;
+}
+html:not(.js) .studio .impression {
+  width: min(33%, 9rem);
+}
+html:not(.js) .front .top {
+  padding-top: 0.15rem;
+}
+@media (max-width: 64rem) {
+  html:not(.js) .front .exits.exits.exits {
+    --exits-top: 3.1rem;
+  }
+  html:not(.js) header.act {
+    padding-top: 7.2rem;
+  }
+}
+/* A chart on a narrow desk folds at the centre rather than losing
+   the legend above the top of the screen. The horizon stays below. */
+@media (max-height: 31rem) and (min-width: 34rem) {
+  .js .studio .copy:has(.apps) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+    width: auto;
+    margin-inline: var(--gutter);
+    column-gap: 4vw;
+    align-content: end;
+    align-items: center;
+    padding-bottom: calc(var(--strip) + 0.8rem);
+    font-size: 1.01rem;
+    line-height: 1.18;
+  }
+  .js .studio .copy > * {
+    grid-column: 1;
+    margin: 0;
+    max-width: none;
+  }
+  .js .studio .copy h2 {
+    font-size: clamp(1.15rem, 3.85vw, 2.3rem);
+    white-space: normal;
+  }
+  .js .studio .copy .apps {
+    grid-area: 1 / 2 / 4 / 3;
+    width: 100%;
+    --app-w: 0px;
+    container-type: inline-size;
+  }
+  .js .studio .copy h3 {
+    margin: 0;
+    font-size: clamp(1.18rem, 3.55vw, 1.85rem);
+  }
+  .js .studio .copy .apps p {
+    text-wrap: pretty;
+  }
+  .js .studio .copy .apps-nav {
+    margin-block: 0;
+  }
+  .js .studio .copy .aside {
+    grid-area: 4 / 2;
+    margin: 0;
+    --aside-gap: 0.2em;
+    min-height: 0;
+  }
+  @container (width < 276px) {
+    .js .studio .copy .apps-nav {
+      position: relative;
+      padding: 0;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+    }
+    .js .studio .copy .apps-nav button.dot {
+      display: none;
+    }
+  }
+}
+@media (max-height: 31rem) and (min-width: 34rem) {
+  .js header .copy {
+    width: 45vw;
+  }
+  .js .studio .copy:has(.apps) {
+    column-gap: 22vw;
+    margin-inline: 3vw;
+  }
+  .js .studio .copy .aside {
+    font-size: 0.88rem;
+    line-height: 1.12;
+  }
+}
+@media (max-height: 23rem) and (min-width: 34rem) {
+  .js .studio .copy:has(.apps),
+  .js .studio .copy .lede {
+    font-size: 0.91rem;
+    line-height: 1.11;
+  }
+  .js .studio .copy :is(h2, h3) {
+    font-size: 1.19rem;
+    margin-bottom: 0.1rem;
+  }
+  .js .studio .copy .apps p {
+    margin-block: 0.12rem;
   }
 }

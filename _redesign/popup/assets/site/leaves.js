@@ -2,7 +2,7 @@
 // The leaves of the book: two that lie open, and two more while a page turns.
 import * as T from './kit/three.min.js';
 import { PW, PH, phone, soft, scene } from './lamp.js';
-import { PI, still } from './page.js';
+import { PI, still, spare, band } from './page.js';
 import { state } from './state.js';
 import { join, box } from './kit/geo.js';
 import { stuff } from './kit/look.js';
@@ -15,11 +15,15 @@ const pageGeo = (side) => {
   g.translate((side * PW) / 2, 0, 0);
   return g;
 };
-export const TS = phone
-  ? 70
-  : soft && state.pin == null && !still
-    ? 90
-    : Math.min(144, Math.round(Math.sqrt(2.4e6 / PW / PH)));
+// Text is small enough to want supersampling. Keep the two open
+// leaves (and two more through a turn) within their own pixel budget.
+export const TS = spare
+  ? Math.round(Math.sqrt((band ? 360000 : 680000) / PW / PH))
+  : phone
+    ? 70
+    : soft && state.pin == null && !still
+      ? 90
+      : Math.min(144, Math.round(Math.sqrt(1.82e6 / PW / PH)));
 export const cut = new T.MeshStandardMaterial({ color: '#efe6d2', roughness: 0.9 });
 const slab = join([box(PW, 0.046, PH)]);
 export const inkOn = { value: 0 };
@@ -66,7 +70,7 @@ class Page {
   texture(c) {
     const t = new T.CanvasTexture(c);
     t.colorSpace = T.SRGBColorSpace;
-    t.anisotropy = 8;
+    t.anisotropy = spare ? 2 : phone ? 4 : 8;
     return t;
   }
   // Swap the two surfaces. The old page stays on the card through the wipe,

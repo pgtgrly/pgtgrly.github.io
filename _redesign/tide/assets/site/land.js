@@ -46,17 +46,17 @@ const planted = (env) => ({
 export function build(w, time) {
   const { look } = w,
     uni = time.uni,
-    D = w.detail,
+    D = w.spare ? Math.min(w.detail, 0.34) : w.detail,
     S = w.scene,
     out = {};
   const soil = look.tile({
-    size: w.phone ? 512 : 1024,
+    size: w.spare ? 320 : w.phone ? 512 : 1024,
     bump: 1.1,
     height: `h=.012*tf(p,6.)+.004*tn(p*90.,90.);grains(p,46.,.5,.36,.25,h,id);vec3 c=cells(p,9.);id.x=smoothstep(.0,.05,c.x);id.y=tf(p,4.);`,
     colour: `c=vec3(.62+.5*id.y)*(.86+.2*id.z);rough=.92;`,
   });
   const fine = look.tile({
-    size: 512,
+    size: w.spare ? 256 : 512,
     bump: 0.5,
     height: `h=.004*tf(p,12.)+.002*tn(p*110.,110.);id=vec3(tf(p,5.),0.,0.);`,
     colour: `c=vec3(.84+.24*id.x);rough=.7;`,
@@ -64,7 +64,7 @@ export function build(w, time) {
 
   /* the ground: near it is even, far away it runs out to hills */
   const far = (t) => Math.sign(t) * (Math.abs(t) * 78 + 760 * Math.abs(t) ** 7),
-    G = w.phone ? 112 : 150,
+    G = w.spare ? 92 : w.phone ? 112 : 150,
     land = sheet(G, G, (i, j) => {
       const x = far(i * 2 - 1),
         z = far(j * 2 - 1) - 14,

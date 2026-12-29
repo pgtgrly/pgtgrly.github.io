@@ -29,6 +29,7 @@ export class Front extends World {
   // false when the window has no size yet
   open() {
     if (!this.fit()) return false;
+    this.duo.listen();
     this.tiles.spell(apps.app);
     if (this.bang.tune) this.bang.change(apps.app, 1);
     // Print the new line as soon as the reel clicks. Only the disc needs to travel.
@@ -48,6 +49,15 @@ export class Front extends World {
         reel = null;
       }, 440);
     };
+    this.signal.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(end);
+        reel?.cancel();
+        apps.words = null;
+      },
+      { once: true },
+    );
     this.places = new Places(this);
     this.hands = new Hands(this);
     this.from = scrollY;

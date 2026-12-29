@@ -18,8 +18,11 @@ export const place = (o, s, l, yaw = 0, lift = 0) => {
 };
 // how far behind each truck you sit, so that its words are a good size
 export const gap = (w, i = w.i) => {
-  if (w.tall) return i === STUDIO ? 5.05 : 4.95;
-  const back = { 0: 4.25, [STUDIO]: 4.6 }[i] ?? 3.36;
+  if (w.tall) return i === STUDIO ? (w.vh < 624 ? 6.72 : 5.05) : 4.95;
+  // In a short cab the app's roundel needs its own sliver of sky
+  // above the folded sign. Leave room to read it as we draw level.
+  if (i === STUDIO && w.short) return w.vh < 350 ? 6.87 : 4.35;
+  const back = i === 0 ? 4.25 : i === STUDIO ? 4.6 : 3.36;
   return w.short ? back * 0.84 : back;
 };
 

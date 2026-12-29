@@ -18,7 +18,9 @@ const software = (gl) => {
 };
 
 export class World {
-  constructor(canvas) {
+  constructor(canvas, signal) {
+    this.signal = signal;
+    const spare = (this.spare = document.documentElement.hasAttribute('data-low-power'));
     const query = new URLSearchParams(location.search);
     this.canvas = canvas;
     this.band = canvas.dataset.sand === 'band'; // the strip over the blog, not the whole page
@@ -30,11 +32,12 @@ export class World {
     this.phone = Math.min(innerWidth, innerHeight) < 560;
     this.look = new Look(canvas, { still: this.still });
     this.soft = software(this.look.r.getContext()); // no graphics card
-    const quick = (this.quick = this.soft && !this.still && !this.pinned); // so draw less
+    const quick = (this.quick = spare || (this.soft && !this.still && !this.pinned)); // so draw less
     if (quick) this.lighten();
-    this.look.samples = quick ? 0 : this.phone ? 2 : 4;
+    this.look.pixels = spare ? 820000 : this.band ? 940000 : this.phone ? 1450000 : 2050000;
+    this.look.samples = quick ? 0 : this.phone || this.band ? 2 : 4;
     this.scene = new T.Scene();
-    this.sand = new Sand(this.look, { soft: this.soft });
+    this.sand = new Sand(this.look, { soft: this.soft || spare, spare });
     this.sound = new Sound(plan);
     this.t = 0;
     this.time = { value: 0 };
@@ -55,7 +58,7 @@ export class World {
   lighten() {
     const { look } = this,
       { tile } = look;
-    look.scale = 0.5;
+    if (this.soft && !this.still && !this.pinned) look.scale = 0.5;
     look.tile = (o) => tile.call(look, { ...o, size: 256 });
   }
 
@@ -67,14 +70,18 @@ export class World {
     this.W = w;
     this.H = h;
     this.tall = w < h;
-    look.size(w, h, Math.min(devicePixelRatio, phone ? 2 : 1.75));
+    look.size(w, h, Math.min(devicePixelRatio, this.spare ? 1.35 : phone ? 2 : 1.75));
     const high = band ? Math.max(4.4, h / 100) : 0;
     this.px = band ? h / high : Math.min(h / 9.6, w / (this.tall ? 5.7 : 13));
     this.span = (w / this.px) * 1.22;
     this.deep = h / this.px / Math.cos((31 * Math.PI) / 180);
     const wide = Math.max(9, (w / this.px) * 1.34),
       long = (h / this.px) * 1.62 + 1.2;
-    this.sand.size(wide, long, phone ? 0.0125 : 0.0105);
+    // The nearest two grids carry real relief, even when the renderer
+    // has reduced its pixel ratio. Count them independently of the canvas.
+    const step = this.spare ? 0.016 : phone ? 0.0125 : 0.0105,
+      max = this.spare ? 1000000 : this.band ? 1280000 : 2850000;
+    this.sand.size(wide, long, Math.max(step, Math.sqrt((wide * long) / max)));
     this.size = [wide, long];
     this.stride = (1.18 * innerHeight) / this.px / Math.cos((31 * Math.PI) / 180);
   }

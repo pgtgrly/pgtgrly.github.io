@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One long dark room, walked from end to end with a single flame: the name laced in silk, the masks, the helmets, the workshop, the suit.
-import { whenIdle } from './visible.js';
-import { bookmark } from './reader.js';
+import { frameBudget, whenIdle } from './visible.js';
+import { releaseForms } from './kabuto/form.js';
+import { bookmark, leaveScene, readingApp } from './reader.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
 import { Detail, sharp } from './kit/detail.js';
@@ -42,6 +43,9 @@ const DEEP = -420; // how far behind the helmets and the workshop the boards are
 const NEAR = 2300; // things further from the camera than this are not drawn
 const ARRIVE = 2.2; // the last stitches settle as the light comes up
 const small = () => innerWidth < innerHeight * 0.9;
+// On low/wide windscreens read a column beside the masks. A caption
+// under every object would leave barely a word to a line.
+const shelf = () => !small() && (innerWidth < 1100 || innerHeight < 680);
 const many = {
   talks: $$('.talks li').length,
   more: $$('.talks-more li').length,
@@ -55,6 +59,8 @@ const soft =
   /swiftshader|llvmpipe|software|basic render/i.test(
     look.r.getContext().getParameter(card ? card.UNMASKED_RENDERER_WEBGL : 0x1f01) || '',
   ) && !query.has('fine');
+const lightWork = look.low || soft;
+if (look.low) Object.assign(look, { pixels: 610000, samples: 0 });
 if (soft) Object.assign(look, { scale: 0.5, samples: 0 });
 Object.assign(look.lens, {
   exposure: 1,
@@ -65,7 +71,32 @@ Object.assign(look.lens, {
   sat: 1.04,
 });
 look.r.setClearColor(0x000000, 1);
-canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
+const life = new AbortController();
+const { signal } = life;
+const budget = !pinned && !still ? frameBudget() : null;
+let active = false;
+// The paper gallery can take over from any point in the walk. Stop
+// both the renderer and the forge, and leave app navigation in place.
+function close() {
+  if (signal.aborted) return;
+  const back = active ? leaveScene() : null;
+  active = false;
+  life.abort();
+  releaseForms();
+  pause();
+  budget?.release();
+  cancelAnimationFrame(pending);
+  cancelAnimationFrame(queued);
+  wordsObserver?.disconnect();
+  root.classList.remove('lit', 'drawn', 'ready', 'narrow', 'shelf', 'waiting', 'low', 'posed', 'developing');
+  for (const el of page.parts) {
+    el.classList.remove('here');
+    el.querySelector('.copy').style.translate = '';
+  }
+  window.world = window.photograph = undefined;
+  back?.();
+}
+canvas.addEventListener('webglcontextlost', close, { once: true });
 
 const sound = new Sound(plan),
   play = (what, o) => sound.play(what, o);
@@ -125,7 +156,7 @@ if (action) {
     action.textContent = apps.app !== speller ? 'Turn the fan' : 'Light the fuse';
   };
   label();
-  apps.on(label);
+  signal.addEventListener('abort', apps.on(label), { once: true });
   action.disabled = true;
 }
 const MAKE = [
@@ -165,15 +196,20 @@ const MAKE = [
   },
   async () => {
     const s = await studio(flame, X[4], studioApps, { calm: still, air, leaf, play });
+    if (signal.aborted) return s;
     s.change(apps.app);
-    apps.onFrame(({ app }) => {
-      s.change(app);
-      // The crest, guard and rail snap to their positions in still mode.
-      if (still && ready && s.on && stops[4] === s) {
-        tick(0.034);
-        draw();
-      }
-    });
+    signal.addEventListener(
+      'abort',
+      apps.onFrame(({ app }) => {
+        s.change(app);
+        // The crest, guard and rail snap to their positions in still mode.
+        if (still && ready && !document.hidden && s.on && stops[4] === s) {
+          tick(0.034);
+          draw();
+        }
+      }),
+      { once: true },
+    );
     return s;
   },
   () => last(flame, X[5], { play }),
@@ -182,9 +218,10 @@ const making = [],
   finished = [];
 const make = (i) =>
   (making[i] ??= Promise.resolve(MAKE[i]()).then(async (s) => {
+    if (signal.aborted) return;
     put(i, s);
     if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
-    if (stops[i] !== s) return;
+    if (signal.aborted || stops[i] !== s) return;
     if (i === 0 && arrive >= ARRIVE) s.laced(1e3);
     finished[i] = true;
     if (i === 4 && action) action.disabled = false;
@@ -211,8 +248,8 @@ const wide = () => [
     x: 0,
     middle: [0, -4, 0],
     need: [600, 500],
-    free: [0.72, 0.72],
-    at: [0.5, 0.465],
+    free: shelf() ? [0.72, 0.574] : [0.72, 0.72],
+    at: shelf() ? [0.5, 0.505] : [0.5, 0.465],
     yaw: -7,
     pitch: -6,
     fov: 31,
@@ -223,8 +260,8 @@ const wide = () => [
     x: X[1],
     middle: [0, -30, 0],
     need: [170, 236],
-    free: [0.4, 0.71],
-    at: [0.31, 0.455],
+    free: shelf() ? [0.36, 0.56] : [0.4, 0.71],
+    at: shelf() ? [0.27, 0.345] : [0.31, 0.455],
     yaw: 3,
     pitch: 1,
     fov: 22,
@@ -236,8 +273,8 @@ const wide = () => [
     x: X[2],
     middle: [0, -8, 0],
     need: [many.talks * 300, 345],
-    free: [0.64, many.more ? 0.42 : 0.52],
-    at: [0.645, many.more ? 0.3 : 0.37],
+    free: shelf() ? [0.432, 0.6] : [0.64, many.more ? 0.42 : 0.52],
+    at: shelf() ? [0.236, 0.39] : [0.645, many.more ? 0.3 : 0.37],
     yaw: -2,
     pitch: 1,
     fov: 32,
@@ -247,9 +284,10 @@ const wide = () => [
     u: 3,
     x: X[3],
     middle: [0, 56, 0],
-    need: [many.posts * 400, 660],
-    free: [0.915, 0.52],
-    at: [0.5, 0.44],
+    along: shelf() ? (k) => [mix(-0.5, 0.5, k) * Math.max(0, many.posts - 2) * 400, 56, 0] : null,
+    need: [shelf() ? 800 : many.posts * 400, 660],
+    free: shelf() ? [0.434, 0.63] : [0.88, 0.52],
+    at: shelf() ? [0.235, 0.39] : [0.5, 0.44],
     yaw: 0,
     pitch: 3.4,
     fov: 32,
@@ -259,8 +297,8 @@ const wide = () => [
     x: X[4],
     middle: [40, 34, 60],
     need: [1060, 850],
-    free: [0.585, 0.88],
-    at: [0.315, 0.5],
+    free: shelf() ? [0.456, 0.77] : [0.585, 0.88],
+    at: shelf() ? [0.231, 0.441] : [0.315, 0.5],
     yaw: -3,
     pitch: 2.4,
     fov: 32,
@@ -285,7 +323,7 @@ const tall = () => [
     x: 0,
     middle: [0, -4, 0],
     need: [600, 500],
-    free: [0.9, 0.62],
+    free: [0.876, 0.62],
     at: [0.5, 0.42],
     yaw: -3,
     pitch: -3,
@@ -361,7 +399,7 @@ const walk = new Walk(cam, (aspect, narrow) => (narrow ? tall() : wide())),
 /* ---- the flame ---- */
 // where it burns at each stop, what it shines at, how strongly, and how far it can wander
 const FLAMES = [
-  { u: 0, at: [-170, 318, 350], aim: [20, -60, 0], power: 11, reach: [330, 200] },
+  { u: 0, at: [-152, 316, 392], aim: [16, -124, 0], power: 13.8, reach: [330, 200] },
   { u: 0.42, at: [250, 60, 170], aim: [300, -90, -60], power: 2.6, reach: [60, 40] },
   { u: 1, at: [X[1] - 60, 40, 260], aim: [X[1], -30, 0], power: 8, reach: [230, 250] },
   { u: 2, at: [X[2] - 150, 292, 290], aim: [X[2], -10, -100], power: 18, reach: [480, 270] },
@@ -370,7 +408,8 @@ const FLAMES = [
   { u: 5, at: [X[5] - 430, 480, 720], aim: [X[5], 60, 0], power: 46, reach: [420, 300] },
 ];
 const eye = V(),
-  target = V();
+  target = V(),
+  toLight = V();
 let W = 0,
   H = 0,
   t = 3,
@@ -395,8 +434,8 @@ function shine(dt) {
     b = FLAMES[i + 1],
     k = smooth(0, 1, clamp((u - a.u) / (b.u - a.u))),
     n = Math.round(u);
-  target.set(...a.at).lerp(V(...b.at), k);
-  flame.aim.set(...a.aim).lerp(V(...b.aim), k);
+  target.set(...a.at).lerp(toLight.set(...b.at), k);
+  flame.aim.set(...a.aim).lerp(toLight.set(...b.aim), k);
   const reach = [mix(a.reach[0], b.reach[0], k), mix(a.reach[1], b.reach[1], k)];
   // At the single mask the flame travels from the brow to the chin.
   const idle =
@@ -411,7 +450,10 @@ function shine(dt) {
     eager >= 0 &&
     (n === 2 ? stops[2]?.masks[eager]?.where() : n === 3 ? stops[3]?.list[eager]?.where() : null);
   if (seen)
-    target.lerp(V(seen.x + (n === 2 ? -70 : -160), seen.y + (n === 2 ? 60 : 300), n === 2 ? 250 : 470), 0.85);
+    target.lerp(
+      toLight.set(seen.x + (n === 2 ? -70 : -160), seen.y + (n === 2 ? 60 : 300), n === 2 ? 250 : 470),
+      0.85,
+    );
   const lead = Math.abs(u - 4) < 0.5 ? stops[4]?.lead : null;
   if (lead?.at) target.copy(lead.at).add(V(26, 16, 74));
   const fast = still ? 1 : 1 - Math.exp(-dt * (lead ? 6 : 5));
@@ -501,7 +543,10 @@ function steady(p, i) {
   // the extra height that a long list needs. Keep it there through the fade.
   const by = scrollY - clamp(scrollY, start, end);
   const copy = p.querySelector('.copy');
-  if (copy) copy.style.translate = by && Math.abs(u - i) < 0.4 ? '0 ' + by + 'px' : '';
+  if (copy) {
+    const css = by && Math.abs(u - i) < 0.4 ? '0 ' + Math.round(by) + 'px' : '';
+    if (copy.style.translate !== css) copy.style.translate = css;
+  }
 }
 
 /* ---- one frame ---- */
@@ -514,7 +559,9 @@ function tick(dt) {
   if (arrive < ARRIVE) {
     // the silk goes in while the camera draws back; a visitor in a hurry gets it all at once
     arrive += dt * (u > 0.02 ? 5 : 1);
-    const k = mix(0.94, 1, smooth(0, 1, arrive / ARRIVE));
+    // At phone width even a short diagonal move could crop the
+    // first stitches during the opening. Let the light do the work.
+    const k = mix(narrow ? 0.987 : 0.94, 1, smooth(0, 1, arrive / ARRIVE));
     shot = arrive >= ARRIVE ? shot : { ...mixShot(CLOSE, shot, k) };
     stops[0]?.laced(
       arrive >= ARRIVE
@@ -532,6 +579,7 @@ function tick(dt) {
   silk(dt);
   eye.copy(cam.position);
   stops.forEach((s, i) => {
+    if (!s) return;
     const near = Math.abs(cam.position.x - X[i]) < NEAR && Math.abs(u - i) < 1;
     s.on = near;
     s.group.visible = near;
@@ -543,8 +591,6 @@ function tick(dt) {
   if (!stops[5]?.on) flame.uniforms.uDawn.value = 0;
   air.tick(dt);
   leaf.tick(dt, FLOOR);
-  captions();
-  if (!still && !pinned && !making[shown]) requestStop();
 }
 function captions() {
   const now = Math.round(u);
@@ -554,9 +600,16 @@ function captions() {
     attend(-1);
     page.parts.forEach((p, i) => p.classList.toggle('here', i === now));
   }
+  if (!still && !pinned) {
+    if (!making[shown]) requestStop();
+    root.classList.toggle('waiting', !stops[shown]);
+  }
   page.parts.forEach((p, i) => {
+    const see = smooth(0.32, 0.14, Math.abs(u - i)).toFixed(3);
+    if (see === '0.000' && !p.style.getPropertyValue('--see')) return;
     steady(p, i);
-    p.style.setProperty('--see', smooth(0.32, 0.14, Math.abs(u - i)).toFixed(3));
+    if (see === '0.000') p.style.removeProperty('--see');
+    else if (p.style.getPropertyValue('--see') !== see) p.style.setProperty('--see', see);
   });
 }
 const mixShot = (a, b, k) => ({
@@ -572,10 +625,11 @@ function dress(eye, high, dark = false) {
 }
 let beat = 0;
 function draw() {
+  captions();
   scene.updateMatrixWorld(true);
   look.r.info.reset();
   // a tired machine gets new shadows every other frame
-  if (!lean || beat++ % 2 === 0) flame.cast(look.r, scene, dress);
+  if (still || !lean || beat++ % 2 === 0) flame.cast(look.r, scene, dress);
   const m = stops.find((s) => s?.on && s.mirror)?.mirror;
   look.r.setClearColor(0x000000, 1);
   m?.draw(look.r, scene, cam, look.W, look.H, dress);
@@ -584,7 +638,7 @@ function draw() {
 }
 
 /* ---- the window ---- */
-let lean = small(), // a phone starts with new shadows every other frame: the flame is slow enough for nobody to see it
+let lean = small() || lightWork, // a phone starts with new shadows every other frame: the flame is slow enough for nobody to see it
   scale = soft ? 0.5 : 1;
 function size() {
   W = innerWidth;
@@ -592,20 +646,27 @@ function size() {
   if (!W || !H) return;
   narrow = small();
   root.classList.toggle('narrow', narrow);
+  root.classList.toggle('shelf', shelf());
   cam.aspect = W / H;
+  cam.updateProjectionMatrix();
   let dpr = Math.min(devicePixelRatio || 1, 2);
   if (W * H * dpr * dpr > 2.8e6) dpr = Math.sqrt(2.8e6 / W / H);
   look.scale = scale;
   look.size(W, H, dpr);
   walk.layout(W / H, narrow);
-  labels();
+  if (!narrow && !shelf()) labels();
   measureWords();
 }
 function measureWords() {
   // where the words of a stop are longer than the window, the page is as much longer, and they go by
   root.classList.remove('low');
   const over = page.parts.map((p) =>
-    Math.max(0, (narrow ? p.querySelector('.copy').offsetHeight : reach(p)) - H),
+    Math.max(
+      0,
+      (narrow || (shelf() && p.matches('.work,.writing,.studio'))
+        ? p.querySelector('.copy').offsetHeight
+        : reach(p)) - H,
+    ),
   );
   page.parts.forEach((p, i) => p.style.setProperty('--over', `${over[i]}px`));
   root.classList.toggle('low', !narrow && over.some((o) => o > 0));
@@ -645,35 +706,55 @@ function labels() {
     root.style.setProperty(k, px(v));
 }
 async function resize() {
+  // Once the viewport has turned, the browser may have clamped scrollY
+  // to the far wall already. Keep the last picture the reader saw.
+  const at = { u, along };
   size();
+  if (!pinned) restore(at);
+  stops[2]?.place(narrow);
   if (stops[0] && stops[0].narrow !== narrow) {
     scene.remove(stops[0].group);
     const yarn = new Set();
     stops[0].group.traverse((m) => {
       if (!m.isMesh) return;
-      m.release();
+      if (m.release) m.release();
+      else detail.remove(m).geometry.dispose();
       yarn.add(m.material);
     });
     for (const material of yarn) material.dispose();
     finished[0] = false;
     stops[0] = making[0] = undefined;
-    await make(0);
-    if (arrive >= ARRIVE) stops[0]?.laced(1e3);
-    stops[2]?.place(narrow);
+    if (Math.round(at.u) === 0) await make(0);
+    // Away from the tapestry leave the yarn for the next visit.
   }
   wake();
 }
 
 /* ---- running ---- */
+let renderFrame = 0,
+  pauseTimer = 0;
+function pause() {
+  asleep = true;
+  cancelAnimationFrame(renderFrame);
+  clearTimeout(pauseTimer);
+}
+function again() {
+  if (!active || document.hidden) {
+    asleep = true;
+    return;
+  }
+  renderFrame = requestAnimationFrame(loop);
+}
 let before = 0,
   asleep = true,
   slow = 0,
   fast = 0;
 function loop(now) {
-  if (document.hidden) {
+  if (!active || document.hidden) {
     asleep = true;
     return;
   }
+  if (budget && !budget.due(now, before)) return again();
   const gap = Math.max(0, now - before);
   before = now;
   tick(clamp(gap / 1000, 0.001, soft ? 0.2 : 0.05));
@@ -682,9 +763,10 @@ function loop(now) {
   if (soft) {
     // no graphics card: leave the page as much time as the picture takes
     const spent = performance.now() - now;
-    return setTimeout(() => requestAnimationFrame(loop), Math.max(30, spent * 0.7));
+    pauseTimer = setTimeout(again, Math.min(500, Math.max(30, spent * 0.7)));
+    return;
   }
-  requestAnimationFrame(loop);
+  again();
   if (gap > 1500) return;
   if (gap > 30) (slow++, (fast = 0));
   else if (++fast > 90) slow = Math.max(0, slow - 1);
@@ -700,16 +782,18 @@ function loop(now) {
 // picture only the stops that were actually visited need to be made.
 let pending = 0;
 function requestStop() {
-  if (pending) return;
+  if (pending || !active) return;
   pending = requestAnimationFrame(async () => {
     pending = 0;
     const i = Math.round(page.at(scrollY).u);
+    if (!active || document.hidden) return;
     if (!finished[i]) await make(i);
     if (still && ready && i === Math.round(page.at(scrollY).u)) wake();
   });
 }
 
 function wake() {
+  if (!active || document.hidden) return;
   if (still) {
     if (!pinned) ({ u, along } = page.at(scrollY));
     if (!pinned) {
@@ -721,12 +805,13 @@ function wake() {
         return;
       }
     }
-    for (let i = 0; i < 40; i++) tick(0.05);
+    // Settle the cloth and the lamp without painting intermediate captions.
+    for (let i = 0; i < 12; i++) tick(0.05);
     draw();
   } else if (asleep && !pinned) {
     asleep = false;
     before = performance.now();
-    requestAnimationFrame(loop);
+    again();
   }
 }
 const done = () => {
@@ -737,6 +822,7 @@ const done = () => {
 };
 
 controls({
+  signal,
   $$,
   canvas,
   cam,
@@ -752,47 +838,89 @@ controls({
   silk: () => (Math.round(u) === 0 && stops[0]) || null,
   shop: () => stops[4],
 });
-// the Tab key takes the walk with it
-document.addEventListener('focusin', ({ target }) => {
-  const y = target.matches(':focus-visible') ? page.showing(target) : null;
-  if (y !== null) requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' }));
-});
-document.addEventListener('visibilitychange', () => !document.hidden && wake());
-addEventListener('resize', () => {
-  if (innerWidth === W && Math.abs(innerHeight - H) < 90 && W < 720) return; // a phone's address bar coming and going
-  resize();
-});
-// One reduced-motion pose per stop. Scrolling within a long caption
-// only changes its position, so it needn't settle the whole room again.
-let queued = false;
+function seek(top) {
+  scrollTo({ top, behavior: 'instant' });
+}
+function restore(at) {
+  const n = Math.round(at.u);
+  const [a, b] = page.marks[n];
+  const anchor = n === 4 && readingApp(false);
+  const position = anchor ? page.showing(anchor) : mix(a, b, at.along);
+  seek(n === 4 && (shelf() || page.short) && anchor ? page.y(4) : position);
+}
+// A keyboard jump must move the light and caption with the native focus
+// ring, even when the scene is still waiting for a new stand.
+document.addEventListener(
+  'focusin',
+  ({ target }) => {
+    if (!active || pinned || !target.matches(':focus-visible')) return;
+    const top = page.showing(target);
+    if (top === null) return;
+    const before = Math.round(u);
+    seek(top);
+    ({ u, along } = page.at(scrollY));
+    captions();
+    if (still && (before !== Math.round(u) || !finished[Math.round(u)])) wake();
+  },
+  { signal },
+);
+document.addEventListener(
+  'visibilitychange',
+  () => {
+    if (document.hidden) pause();
+    else wake();
+  },
+  { signal },
+);
+addEventListener(
+  'resize',
+  () => {
+    if (!active || (innerWidth === W && Math.abs(innerHeight - H) < 90 && W < 720)) return;
+    resize();
+  },
+  { signal },
+);
+// Between two reduced-motion poses, scrolling only moves the words.
+// Listen in both modes so a software renderer never delays the new caption.
+let queued = 0;
 addEventListener(
   'scroll',
   () => {
-    if (!still || pinned || queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
+    if (!active || pinned || queued || (!still && !soft)) return;
+    queued = requestAnimationFrame(() => {
+      queued = 0;
+      if (document.hidden || !active) return;
       const at = page.at(scrollY),
         n = Math.round(at.u);
+      if (!still) {
+        if (Math.abs(u - at.u) > 0.35) {
+          u = n;
+          along = at.along;
+          captions();
+        }
+        return;
+      }
       if (n !== Math.round(u)) wake();
       else {
         const slide = n === 3 && Math.abs(along - at.along) > 0.001;
         along = at.along;
-        if (slide) {
-          // The narrow writing stop follows the row of helmets.
+        if (slide && finished[n]) {
           tick(0.001);
           draw();
-          return;
-        }
-        page.parts.forEach((p, i) => steady(p, i));
+        } else steady(page.parts[n], n);
       }
     });
   },
-  { passive: true },
+  { passive: true, signal },
 );
-// The last loaded face can push a button onto its own line on a short phone.
-document.fonts?.ready.then(measureWords);
-addEventListener('load', () => page.measure());
+// Late fonts and different app lengths can put whole rows below the fold.
+function fit() {
+  if (!active || innerWidth !== W || Math.abs(innerHeight - H) > 88) return;
+  const at = page.at(scrollY);
+  measureWords();
+  if (!pinned && at.u === 4 && readingApp(false)) restore(at);
+}
+let wordsObserver;
 
 window.world = {
   T,
@@ -834,31 +962,62 @@ window.photograph = async (v, warm = 30) => {
   return `${look.tris} tris`;
 };
 
-const restoreReading = bookmark();
-root.classList.add('lit', 'developing');
-root.classList.toggle('posed', still || pinned);
-build();
-size();
-restoreReading((i) => scrollTo({ top: page.y(i), behavior: 'instant' }));
-if (pinned) {
-  await document.fonts?.ready;
-  page.measure();
-  await photograph(+query.get('u'), +(query.get('warm') || 40));
-  done();
-} else {
+// Prepare the first stand while the ink-and-paper page is still fully
+// interactive. Take the actual bookmark just as we change the layout.
+async function hang() {
+  build();
+  let first = 0;
+  if (pinned) first = Math.round(+query.get('u'));
+  else
+    bookmark()((i) => {
+      first = i;
+    });
+  look.size(2, 2, 1);
+  await make(first);
+  if (signal.aborted) return;
+  const restoreReading = bookmark();
+  root.classList.add('lit', 'developing');
+  root.classList.toggle('posed', still || pinned);
+  active = true;
+  size();
+  restoreReading((i, el, control) =>
+    seek(control && !shelf() && !page.short ? page.showing(control) : page.y(i)),
+  );
+  document.fonts?.ready.then(fit);
+  if (window.ResizeObserver) {
+    wordsObserver = new ResizeObserver(fit);
+    wordsObserver.observe($('.studio .words'));
+  }
+  if (pinned) {
+    await document.fonts?.ready;
+    page.measure();
+    await photograph(+query.get('u'), +(query.get('warm') || 40));
+    done();
+    return;
+  }
   ({ u, along } = page.at(scrollY));
   if (still || u > 0.02 || query.has('quick')) arrive = ARRIVE;
-  const first = Math.round(u);
-  captions();
-  await make(first);
   if (arrive >= ARRIVE) stops[0]?.laced(1e3);
+  captions();
   wake();
   if (still) done();
-  // A moving camera can show two stops at once. Prepare the rest of the
-  // gallery between frames. Reduced motion uses a single stand at a time.
-  if (!still)
-    for (let i = 0; i < MAKE.length; i++) {
-      await new Promise((go) => whenIdle(go, { timeout: 900 }));
-      await make(i);
-    }
+  // Reduced motion and the lower-power gallery make just the stands
+  // that are visited. A fast moving camera gets its next one in advance.
+  if (!still && !lightWork) {
+    const prepare = (i) =>
+      whenIdle(
+        async () => {
+          await make(i);
+          if (!signal.aborted && i + 1 < MAKE.length) prepare(i + 1);
+        },
+        { timeout: 900, signal },
+      );
+    prepare(0);
+  }
+}
+try {
+  await hang();
+} catch (e) {
+  close();
+  throw e;
 }

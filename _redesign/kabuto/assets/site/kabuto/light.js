@@ -3,7 +3,11 @@
 // Everything here is in millimetres. The flame is a small upright shape, so highlights stretch and shadows soften with distance.
 import * as T from '../kit/three.min.js';
 
-const SHADOW_SIZE = 2048;
+const SHADOW_SIZE = document.documentElement.hasAttribute('data-low-power')
+  ? 768
+  : Math.min(innerWidth, innerHeight) < 620
+    ? 1280
+    : 2048;
 const NEAR = 12;
 const FAR = 2400;
 export const OWN = 1; // the layer for what the flame itself does not see: its candle

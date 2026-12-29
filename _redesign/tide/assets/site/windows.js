@@ -77,10 +77,14 @@ export function windows(w, spot) {
     motion,
     lamps = [],
     start = 0,
+    wall = 0,
     phaseAtRest = 0,
     reversed = false;
   const on = () => {
-    start = w.still ? -10 : w.t;
+    // If the app was chosen on the plain page, its whole sign is
+    // already waiting when the lights come up.
+    start = w.still || !document.documentElement.classList.contains('lit') ? -10 : w.t;
+    wall = performance.now();
   };
   return {
     call(app, i, d) {
@@ -109,10 +113,13 @@ export function windows(w, spot) {
       mesh.scale.setScalar(height);
       mesh.rotation.y = -0.305 + 0.1 * Math.sin(beat * 1.6);
       const size = side / COUNT;
+      // The water solver advances in short steps. These lights should
+      // still settle in less than a second on a busy phone.
+      const age = t - start < 1 ? Math.max(t - start, (performance.now() - wall) * 0.001) : 1;
       city.clear();
       for (const { x, y, offset, phase } of panes) {
         const edge = offset * 0.28 + (reversed ? -x : x) * 0.24;
-        const q = smooth(-0.13, 0.4, t - start - edge);
+        const q = 0.25 + 0.75 * smooth(-0.13, 0.4, age - edge);
         const wave = Math.sin(
           beat * 2.6 + offset * (motion === 'orbit' ? -Math.PI * 2 : motion === 'attract' ? 12 : -11),
         );

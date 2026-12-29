@@ -120,9 +120,11 @@ export const tile = (letter, s) => {
   return p;
 };
 
-export function make(w, h) {
+export function make(w, h, pane = false) {
   const wide = w >= 340,
-    floor = Math.round(h * (wide ? 0.44 : 0.335)),
+    // Leave headroom for the whole eighty-pixel sign on the small
+    // 160×284 stage, with Fetch on the switches underneath it.
+    floor = Math.round(Math.max(Math.min(h * 0.46, SIZE + 31), h * (pane ? 0.56 : wide ? 0.44 : 0.335))),
     S = { w, h, wide, floor, T: 0, bang: -1, bits: [], up: 0, calls: 0, shake: 0 },
     back = new Px(w, h),
     R = rng(8);
@@ -251,7 +253,7 @@ export function make(w, h) {
   S.again = need + 1;
   const bx = wide ? Math.round((x0 + x1) / 2) : w - 9 - SIZE / 2;
   S.board = { x: Math.round(bx - SIZE / 2), y: -SIZE - 60, v: 0, t: 9, now: null, was: null };
-  S.hangs = floor - SIZE - (wide ? 27 : 30); // high enough for Fetch to stand under it
+  S.hangs = Math.max(3, floor - SIZE - (wide ? 27 : 30)); // high enough for Fetch to stand under it
   S.rest = false; // true while a different app is shown
   S.low = 0; // how far the wall has gone down into the floor, 0 to 1
   S.turn = 9; // seconds since the letters began to turn over
@@ -322,7 +324,7 @@ function pictureBridge(S, dog, complete = false) {
 }
 export function tug(S, still) {
   const b = S.board;
-  if (still) b.y = b.y === S.hangs ? S.hangs - 10 : S.hangs;
+  if (still) b.y = b.y === S.hangs ? (S.hangs > 10 ? S.hangs - 10 : 0) : S.hangs;
   else {
     b.v = -235;
     b.was = b.now;

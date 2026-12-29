@@ -17,10 +17,14 @@ export class Race {
     this.won = null;
     this.posts = $$('#writing .list li').filter((li) => li.querySelector('span'));
     this.posts.forEach((li, i) => {
-      for (const kind of ['click', 'focusin']) li.addEventListener(kind, () => this.cheer(this.runners[i]));
+      for (const kind of ['click', 'focusin'])
+        li.addEventListener(kind, () => this.cheer(this.runners[i]), { signal: w.signal });
     });
   }
   open(glass) {
+    // On a turn the old lanes no longer meet the finish line. Detach
+    // their drops before assigning lanes in the new aspect ratio.
+    if (this.on) this.#clear();
     const b = glass.querySelector('.doodle').getBoundingClientRect(),
       { H } = now,
       shown = this.posts.filter((li) => li.offsetHeight).length,
@@ -99,7 +103,7 @@ export class Race {
   step(dt) {
     const { water, written, say, dice } = this.w;
     this.near = smooth(0.7, 0.3, Math.abs(now.u - WRITING));
-    if (this.near <= 0 || !this.lanes) {
+    if (this.near <= 0 || !this.lanes?.length) {
       if (this.on) this.#clear();
       return;
     }
@@ -124,7 +128,9 @@ export class Race {
   #clear() {
     this.on = false;
     const { water } = this.w;
-    water.a = water.a.filter((d) => !d.held);
+    let n = 0;
+    for (const d of water.a) if (!d.held) water.a[n++] = d;
+    water.a.length = n;
   }
   // how a drop runs: in jerks, sideways when it meets another, and faster when somebody is on its side
   #run(r, dt) {

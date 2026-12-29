@@ -1,0 +1,21 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+{% assign die = game.mark | default: "M50 6L61 35 95 37 69 58 77 92 50 74 23 92 31 58 5 37 39 35Z" %}
+
+<svg class="rosette" data-hue="{{ game.motion | escape }}" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="ray-{{ game.slug | escape }}">
+      <path d="M0 -96L37 -78 31 -47 0 -29 -31 -47 -37 -78Z" fill="currentColor"/>
+      <path d="M0 -96L37 -78 15 -62 -13 -62 -37 -78Z" fill="#fff" fill-opacity=".38"/>
+      <path d="M0 -96L15 -62 -13 -62Z" fill="#fff" fill-opacity=".45"/>
+      <path d="M37 -78L31 -47 15 -62L0 -29 -13 -62 -31 -47 -37 -78 -13 -62 15 -62Z" fill="#151035" fill-opacity=".4"/>
+      <path d="M-13 -62L-31 -47 0 -29 31 -47 15 -62Z" fill="#281346" fill-opacity=".6"/>
+      <path d="M27 -87L48 -86 45 -64 38 -77Z" fill="#ffbe48"/>
+    </g>
+  </defs>
+  <circle r="99" stroke="#ffc371" fill="#401943" stroke-width="2"/>
+  <g>
+    {% for side in (0..5) %}<use href="#ray-{{ game.slug | escape }}" transform="rotate({{ side | times: 60 }})"/>{% endfor %}
+  </g>
+  <path d="M0 -53L46 -27V26L0 53 -46 26V-27Z" fill="#07050e" stroke="#ffc36a" stroke-width="4"/>
+  <path d="{{ die | escape }}" fill-rule="evenodd" fill="#fff6df" transform="translate(-41 -41) scale(.82)"/>
+</svg>

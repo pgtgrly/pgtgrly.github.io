@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The waltz on the roll. The paper is punched from it (punch.js), so it is written down once: what you hear is the holes that cross the bar.
+import { whenIdle } from './visible.js';
 import { song } from './sound/score.js';
 import { hz, midi } from './sound/theory.js';
 
@@ -21,7 +22,9 @@ const UP = climb.join(' '),
 /* one struck string, worked out once and kept: uneven overtones, two strings a hair apart, a felt hammer */
 const banks = new WeakMap();
 function wire(ctx, n) {
-  const R = ctx.sampleRate,
+  const R = globalThis.document?.documentElement?.hasAttribute('data-low-power')
+      ? Math.min(32000, ctx.sampleRate)
+      : ctx.sampleRate,
     f0 = hz(n),
     long = Math.min(3.4, 1.7 + 110 / Math.max(34, f0)),
     N = Math.floor(R * long),
@@ -80,7 +83,7 @@ export function tuneUp(ctx) {
     const n = todo.shift();
     if (n === undefined) return;
     if (n > 20 && !have.has(n)) have.set(n, wire(ctx, n));
-    setTimeout(next, 24);
+    if (ctx.state !== 'closed') whenIdle(next, { timeout: 450, fallback: 54 });
   };
   next();
 }

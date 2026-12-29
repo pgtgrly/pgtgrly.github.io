@@ -9,7 +9,7 @@ import { coat, gun } from './phosphor.js';
 
 export const HUE = [0.055, 0.36, 1];
 export class Tube {
-  constructor(canvas, { still, soft, phone, N }) {
+  constructor(canvas, { still, soft, spare, phone, N }) {
     const look = (this.look = new Look(canvas, { still })),
       scene = (this.scene = new T.Scene());
     Object.assign(look.lens, {
@@ -25,7 +25,13 @@ export class Tube {
     this.cam = new T.PerspectiveCamera(24, 1, 2, 120);
     this.N = N;
     this.phone = phone;
-    if (soft && !still) {
+    if (spare) {
+      // The beam and the two phosphor layers use the same pixel budget
+      // as the final glass. The type itself stays at panel resolution.
+      look.pixels = still ? 790000 : 580000;
+      look.samples = 0;
+      if (soft) look.scale = 0.7;
+    } else if (soft && !still) {
       look.scale = 0.6;
       look.samples = 2;
     } else look.samples = 4;

@@ -6,7 +6,6 @@ import { TAU, clamp } from './kit/shape.js';
 import { still, band } from './page.js';
 import * as T from './kit/three.min.js';
 import { state } from './state.js';
-import { mouse } from './beam.js';
 import { V } from './kit/geo.js';
 import { go } from './tuner.js';
 import { run } from './scene.js';
@@ -37,17 +36,29 @@ export function hands() {
 /* the real words and the real controls lie exactly over the drawn ones */
 const mvp = new T.Matrix4();
 export const inputs = [...document.querySelectorAll('.knobs [data-knob]')];
-state.ox = 0;
-state.oy = 0;
+// The case, dial positions and magnification of its glass are fixed
+// until the window changes. Only turning a knob can move the print.
+let plate, channel, zoomX, zoomY, turn, straight;
 export function place() {
-  state.ox = still ? 0 : mouse.sx * 1.1;
-  state.oy = still ? 0 : -mouse.sy * 0.8;
-  tube.aim(
-    state.L.cx + (band ? 0 : state.tall ? 0 : -2.2) + state.ox,
-    state.L.cy + (band ? 0 : state.tall ? 0 : 0.8) + state.oy,
-    1.0,
-  );
-  mvp.multiplyMatrices(tube.cam.projectionMatrix, tube.cam.matrixWorldInverse);
+  const fit = plate !== state.L;
+  if (fit) {
+    plate = state.L;
+    straight = band || state.tall || Math.min(state.W, state.H) < 680;
+    tube.aim(plate.cx - (straight ? 0 : 2.2), plate.cy + (straight ? 0 : 0.8), 1);
+    mvp.multiplyMatrices(tube.cam.projectionMatrix, tube.cam.matrixWorldInverse);
+  }
+  if (
+    !fit &&
+    channel === state.current &&
+    zoomX === seen.width &&
+    zoomY === seen.height &&
+    turn === seen.turn
+  )
+    return;
+  channel = state.current;
+  zoomX = seen.width;
+  zoomY = seen.height;
+  turn = seen.turn;
   const m = mvp.elements,
     col = (x, y, c) => {
       const X = m[0] * x + m[4] * y + (m[8] * 0.12 + m[12]) * c,
@@ -63,8 +74,14 @@ export function place() {
     b = col(0.01 * gy * sa, -0.01 * gy * ca, 0),
     o = col(-state.L.TW * gx * ca - state.L.TH * gy * sa, -state.L.TW * gx * sa + state.L.TH * gy * ca, 1);
   const el = sheets[state.current < 0 ? 0 : state.current];
-  if (el)
+  if (el && straight) {
+    // Head-on, keep the browser's glyph rasteriser on a flat surface.
+    // The six values are the exact affine part of the optical transform.
+    el.style.transform =
+      'matrix(' + [a[0], a[1], b[0], b[1], o[0], o[1]].map((v) => +(v / o[2]).toPrecision(8)).join() + ')';
+  } else if (el)
     el.style.transform = `matrix3d(${[a[0], a[1], 0, a[2], b[0], b[1], 0, b[2], 0, 0, 1, 0, o[0], o[1], 0, o[2]].map((n) => +n.toPrecision(8)).join()})`;
+  if (!fit) return;
   for (const e of inputs) {
     const k = tube.knob[e.dataset.knob];
     e.hidden = !k;
@@ -94,7 +111,7 @@ export const set = (id, v) => {
   soon();
 };
 export const soon = () => {
-  if (still) {
+  if (still && state.ready) {
     cancelAnimationFrame(state.queued);
     state.queued = requestAnimationFrame(() => run(8));
   }

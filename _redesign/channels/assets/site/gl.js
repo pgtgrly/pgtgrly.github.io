@@ -2,12 +2,13 @@
 // The graphics card: programs, textures, places to draw to.
 import { VERT } from './shaders/common.js';
 
-export function open(canvas) {
+export function open(canvas, spare) {
   try {
     const gl = canvas.getContext('webgl2', {
       antialias: false,
       alpha: false,
-      powerPreference: 'high-performance',
+      depth: false,
+      powerPreference: spare ? 'low-power' : 'high-performance',
     });
     return gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))
       ? gl

@@ -1,13 +1,28 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lie on your back on a hill and look up. Every star is a real one, where it really is.
 // This file starts the picture and keeps it going: moment.js says what the sky is just now, and every part of the picture has a file of its own.
+import { bookmark, afterTurn } from './reader.js';
 import { whenVisible, whileVisible } from './visible.js';
 import { clamp, smooth } from './kit/shape.js';
 import { rad, unit } from './sky.js';
 import { mul, turned, flip, unitv, local, turnBy, EPS } from './turns.js';
 import { gl, quad, open, slow, make, use, buf, finish } from './gl.js';
 import { HEAD, QUAD, FLARE } from './light.js';
-import { root, canvas, band, still, pinned, phone, stops, pic, fovAt, measure } from './stage.js';
+import {
+  root,
+  canvas,
+  band,
+  still,
+  pinned,
+  phone,
+  stops,
+  pic,
+  fovAt,
+  measure,
+  scope,
+  signal,
+  spare,
+} from './stage.js';
 import { S, front } from './views.js';
 import { live, advance, calm } from './moment.js';
 import { settle, seats } from './frame.js';
@@ -170,15 +185,28 @@ function drawLines(m, all, K, px) {
 }
 
 /* ---------- the size of the window ---------- */
+
+// The camera and star catalogue depend on the visible window, not
+// on the resolution of the framebuffer. An adaptive sample step must
+// not regenerate an entire sky or all its dust and star textures.
+function resizeGlass(w, h) {
+  const limit = spare ? 680000 : phone ? 1560000 : 2240000;
+  pic.dpr = Math.min(devicePixelRatio, 2, Math.sqrt(limit / (w * h))) * pic.scale;
+  const width = Math.max(2, Math.round(w * pic.dpr)),
+    height = Math.max(2, Math.round(h * pic.dpr));
+  if (pic.W !== width) pic.W = canvas.width = width;
+  if (pic.H !== height) pic.H = canvas.height = height;
+  soil.size(pic.W, pic.H, pic.dpr);
+}
 function fit() {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
-  if (!w || !h) return false;
-  pic.dpr = Math.min(devicePixelRatio, 2) * pic.scale;
-  pic.W = canvas.width = Math.round(w * pic.dpr);
-  pic.H = canvas.height = Math.round(h * pic.dpr);
+  if (!w || !h || signal.aborted) return false;
+  resizeGlass(w, h);
+  if (pic.w === w && pic.h === h) return true;
+  pic.w = w;
+  pic.h = h;
   pic.asp = w / h;
-  soil.size(pic.W, pic.H, pic.dpr);
   measure();
   settle();
   figs.seen.tagged = null;
@@ -192,23 +220,27 @@ function followSize() {
   const { tops } = pic,
     long = (list, i) => (list[i + 1] ?? list[i] + innerHeight) - list[i];
   let old = tops;
-  addEventListener('scroll', () => innerWidth === wide && (seenAt = scrollY), { passive: true });
-  addEventListener('resize', () => {
-    const i = Math.max(
-        0,
-        old.findLastIndex((y) => y <= seenAt + 1),
-      ),
-      part = (seenAt - old[i]) / (long(old, i) || 1);
-    if (!fit()) return;
-    old = pic.tops;
-    if (innerWidth !== wide && !band && !pinned) {
-      wide = innerWidth;
-      seenAt = old[i] + part * long(old, i);
-      scrollTo({ top: seenAt, behavior: 'instant' });
-    }
-    if (still || pinned) step(0.016);
-    draw();
-  });
+  addEventListener('scroll', () => innerWidth === wide && (seenAt = scrollY), { passive: true, signal });
+  addEventListener(
+    'resize',
+    () => {
+      const i = Math.max(
+          0,
+          old.findLastIndex((y) => y <= seenAt + 1),
+        ),
+        part = (seenAt - old[i]) / (long(old, i) || 1);
+      if (!fit()) return;
+      old = pic.tops;
+      if (innerWidth !== wide && !band && !pinned) {
+        wide = innerWidth;
+        seenAt = afterTurn(old[i] + part * long(old, i), stops[i]);
+        scrollTo({ top: seenAt, behavior: 'instant' });
+      }
+      if (still || pinned) step(0.016);
+      draw();
+    },
+    { signal },
+  );
 }
 
 /* ---------- start ---------- */
@@ -219,7 +251,6 @@ function frame(now) {
   const dt = Math.max(0, now - last) / 1000;
   last = now;
   step(Math.min(LONGEST, dt));
-  draw();
   if ((told += dt) > TELLS) {
     told = 0;
     tell();
@@ -229,10 +260,10 @@ function frame(now) {
     if (late > 1.2 && pic.scale > SMALLEST) {
       pic.scale = Math.max(SMALLEST, pic.scale * 0.8);
       late = -0.8;
-      fit();
-      draw();
+      resizeGlass(pic.w, pic.h);
     }
   }
+  draw();
 }
 const again = () => {
   step(0.05);
@@ -242,35 +273,43 @@ const again = () => {
 // when nothing moves by itself, a picture is only drawn when something has changed
 let wakeFrame = 0;
 const wake = () => {
-  if (!still || pinned || wakeFrame) return;
+  if (!still || pinned || wakeFrame || signal.aborted) return;
   wakeFrame = requestAnimationFrame(() => {
     wakeFrame = 0;
     again();
   });
 };
 
+let nextPlate = 0;
 async function engrave() {
   const todo = await figs.engrave();
   const next = () => {
+    if (signal.aborted) return;
     const f = todo.shift();
     if (!f) return;
     figs.inkOf(f);
-    if (still && !pinned) draw();
-    if (!pinned && todo.length) setTimeout(() => whenVisible().then(next), 120);
+    if (still && !pinned) wake();
+    if (!pinned && todo.length) nextPlate = setTimeout(() => whenVisible().then(next), 120);
   };
   if (pinned) while (todo.length) next();
-  else setTimeout(() => whenVisible().then(next), 900);
+  else nextPlate = setTimeout(() => whenVisible().then(next), 900);
 }
 // the places are built one after another, the first one first
 async function build() {
-  for (const kind of new Set(S.map((s) => s.land))) {
-    if (document.hidden) await whenVisible();
-    await soil.want(kind, kind === 'hill' && !band ? seats() : {});
-    if (kind === 'hill' && !band) crew = new Crew(soil.places.hill);
-    if (still || band) {
-      if (crew) step(0.05);
-      draw();
+  try {
+    for (const kind of new Set(S.map((s) => s.land))) {
+      if (document.hidden) await whenVisible();
+      if (signal.aborted) return;
+      await soil.want(kind, kind === 'hill' && !band ? seats() : {});
+      if (signal.aborted) return;
+      if (kind === 'hill' && !band) crew = new Crew(soil.places.hill);
+      if (still || band) {
+        if (crew) step(0.05);
+        draw();
+      }
     }
+  } finally {
+    soil.release();
   }
 }
 function forTests(done) {
@@ -313,54 +352,81 @@ function forTests(done) {
   });
 }
 
+function chart() {
+  if (signal.aborted) return;
+  const section = root.classList.contains('lit') && stops[Math.round(live.u)];
+  scope.abort();
+  cancelAnimationFrame(wakeFrame);
+  clearTimeout(nextPlate);
+  soil?.release();
+  sound.set(false, { save: false });
+  root.classList.remove('js', 'lit');
+  if (section)
+    (section.querySelector('.apps') ?? section).scrollIntoView({ block: 'center', behavior: 'instant' });
+}
 async function begin() {
-  open(canvas, pinned);
+  canvas.addEventListener('webglcontextlost', chart, { once: true, signal });
+  open(canvas, pinned, spare);
   if (slow() && !pinned && !still) pic.scale = 0.5;
-  stars.begin(phone || band ? 2048 : 4096);
+  stars.begin(spare ? 1536 : phone || band ? 2048 : 4096);
   lines.begin();
   figs.begin();
   written.begin();
   crossing.begin();
   seek.begin();
   flare = make(QUAD, FLARE, ['p']);
-  soil = earth(gl, { HEAD, make, use, buf, rich: phone ? 0.6 : band ? 0.5 : 1 });
-  await finish();
+  soil = earth(gl, {
+    HEAD,
+    make,
+    use,
+    buf,
+    spare,
+    signal,
+    rich: spare ? 0.42 : phone ? 0.6 : band ? 0.5 : 1,
+  });
+  await Promise.all([finish(), document.fonts?.ready]);
+  if (signal.aborted) return;
   stars.bake();
   sunLines = new lines.Lines(lines.sunFace());
   hands.begin({ wake, sound, crew: () => crew });
+  const restore = band ? null : bookmark('[data-at]');
+  root.classList.add('js');
   fit();
-  if (!band) written.dress('name');
+  restore?.();
+  if (!band && scrollY < innerHeight * 0.6) written.dress('name');
   // The stars already spell the name as the opening type leaves.
-  sign.mixed = 1;
+  sign.mixed = sign.shape ? 1 : 0;
   for (let i = 0; i < 3; i++) step(0.05);
   draw();
   tell();
   root.classList.add('lit');
   const done = [build(), ...(band ? [] : [engrave()])];
   followSize();
-  document.fonts?.ready.then(measure);
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    root.classList.remove('lit');
-  });
-  if (!band) hands.listen();
-  apps.onFrame(() => {
-    sound.play('join');
-    crew?.glance();
-    wake();
-  });
-  if (pinned) return forTests(Promise.all(done));
-  if (still) return addEventListener('scroll', wake, { passive: true });
+  if (!band) hands.listen(signal);
+  signal.addEventListener(
+    'abort',
+    apps.onFrame(() => {
+      sound.play('join');
+      crew?.glance();
+      wake();
+    }),
+    { once: true },
+  );
+  const complete = Promise.all(done);
+  if (pinned) return forTests(complete);
+  complete.catch(chart);
+  if (still) return addEventListener('scroll', wake, { passive: true, signal });
   if (band)
     return whileVisible(
       () => {
         step(0.05);
         draw();
       },
-      { interval: 1000, target: canvas },
+      { interval: 1000, target: canvas, signal },
     );
   last = performance.now();
   whileVisible(frame, {
+    signal,
     resume(time) {
       last = time;
     },
@@ -373,7 +439,7 @@ const go = async () => {
     await begin();
   } catch (e) {
     console.info('The sky could not start, so the page is showing its chart.', String(e).slice(0, 1200));
-    root.classList.remove('js', 'lit');
+    chart();
   }
 };
 go();

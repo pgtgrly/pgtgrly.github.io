@@ -19,13 +19,17 @@ export class Hello {
       this.button.textContent = open ? 'Close the window' : 'Open the window';
       this.crumbs.style.visibility = open ? 'visible' : 'hidden';
     };
-    this.button.addEventListener('click', () => this.swing());
-    this.crumbs.addEventListener('click', () => {
-      if (!this.sill.panes) return;
-      this.sill.touched = 1;
-      this.sill.feed();
-      if (still) w.run(1);
-    });
+    this.button.addEventListener('click', () => this.swing(), { signal: w.signal });
+    this.crumbs.addEventListener(
+      'click',
+      () => {
+        if (!this.sill.panes) return;
+        this.sill.touched = 1;
+        this.sill.feed();
+        if (still) w.run(1);
+      },
+      { signal: w.signal },
+    );
     w.gx.guests.push((to, map, how) => how !== 'wide' && this.sill.draw(to, how === 'soft'));
   }
   #layout() {

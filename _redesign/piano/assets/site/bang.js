@@ -24,7 +24,7 @@ export class Bang {
     this.t = 99; // seconds since
     this.flash = this.hurt = this.cut = this.slip = this.burn = this.heat = 0;
     this.itself = 5; // the first time, it goes off by itself after a while
-    this.label?.addEventListener('click', () => this.light());
+    this.label?.addEventListener('click', () => this.light(), { signal: w.signal });
   }
   measure() {
     if (!this.label) return;

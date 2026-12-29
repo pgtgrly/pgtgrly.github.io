@@ -1,12 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The workshop: a wall of globes, a bench under a lamp, and evening outside. What happens at each stop has a file of its own in stops/.
 import { start } from './kit/world.js';
-import { V } from './kit/geo.js';
 import { smooth } from './kit/shape.js';
 import { materials } from './room/stuffs.js';
 import { drawers, house } from './room/house.js';
 import { Hanging, Lamp } from './room/lamp.js';
 import { nameOnTheWall } from './room/name.js';
+import { notches } from './room/notches.js';
 import { BENCH, LAMP, SHELF, TABLE, WINDOW } from './room/plan.js';
 import { clutter, solid } from './room/props.js';
 import { Crew } from './room/crew.js';
@@ -21,7 +21,7 @@ import { light, routes } from './room/views.js';
 import { all } from './tiny/all.js';
 import { light as glass } from './glass/mini.js';
 import { Snow } from './room/snow.js';
-import { words, place, pageFor, rest } from './room/words.js';
+import { words, place, pageFor, rest, unfold } from './room/words.js';
 import { Hand } from './room/hand.js';
 import { Way } from './room/way.js';
 import { Touch } from './room/touch.js';
@@ -30,7 +30,7 @@ import * as page from './room/page.js';
 const worlds = page.worlds.length
   ? page.worlds
   : Object.keys(all).map((name) => ({ name, title: '', says: '' }));
-const EYE = V(0, 4, 34); // where the wall is looked at from
+const photograph = new URLSearchParams(location.search).has('u');
 
 // the newest in front in the middle, the older ones behind it to both sides
 function posts(w, M) {
@@ -73,7 +73,8 @@ function talks(w, M) {
 }
 
 function* build(w) {
-  const M = materials(w.look, w.phone);
+  w.spare = document.documentElement.hasAttribute('data-low-power');
+  const M = yield* materials(w.look, w.phone, w.spare);
   yield;
   house(w, M);
   w.scene.add(drawers(M, w.rand));
@@ -87,11 +88,16 @@ function* build(w) {
   w.snow = new Snow(w);
   w.pre.push(() => w.last.draw());
   yield;
-  w.name = nameOnTheWall(w, M, page.name, worlds.length);
+  w.name = nameOnTheWall(w, M, page.name, worlds.length, notches);
   yield;
-  w.all = new Collection(w, worlds, w.name.globes, EYE);
+  w.all = new Collection(w, worlds, w.name.globes);
   w.table = new Table(w, M);
   w.store = new Store(w, M, w.all.crowd.sheet, worlds.length);
+  const lightWall = w.all.ready.then(() => {
+    w.store.painted();
+    if (!photograph && w.still && !document.hidden && document.documentElement.classList.contains('drawn'))
+      w.run(0);
+  });
   yield;
   w.posts = posts(w, M);
   w.talks = talks(w, M);
@@ -103,8 +109,8 @@ function* build(w) {
   // Hand over the whole turntable as soon as its glass has arrived.
   // The shelves behind it can fill in at their own pace.
   yield 1;
-  while (w.all.next()) yield 1;
-  w.store.painted();
+  // Only a requested photograph waits for the separate light archive.
+  if (photograph) yield lightWall;
   yield 2;
   yield* w.talks.fill();
   yield 3;
@@ -122,7 +128,9 @@ start({
   far: 160,
   seed: 5,
   sway: 0,
+  settle: 6,
   place,
+  unfold,
   page: pageFor,
   at: rest,
   shift: 0.17,
@@ -173,7 +181,7 @@ start({
     const wall = w.hanging.follow(w.way.on ? 0 : u);
     w.all.crowd.u.uDark.value = wall * (1 - 0.5 * w.hand.k);
     w.touch.tick();
-    w.all.tick(dt, w.touch.at, u < 1.5 || u > 2.3 ? wall : 0);
+    w.all.tick(dt, w.touch.at);
     w.hand.tick(dt, u);
     w.crew.tick(dt, u);
     w.snow.tick(dt);

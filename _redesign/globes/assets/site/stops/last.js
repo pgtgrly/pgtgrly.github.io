@@ -35,7 +35,8 @@ export class Last {
         type: T.HalfFloatType,
         minFilter: T.LinearFilter,
         magFilter: T.LinearFilter,
-        samples: w.soft && !w.still ? 0 : 4,
+        // This is a painting inside glass, itself shaded by the main pass.
+        samples: 0,
       });
     this.pics = [make(), make()];
     this.u = {
@@ -50,7 +51,7 @@ export class Last {
       uPic: { value: null },
     };
     this.ball = new T.Mesh(
-      new T.SphereGeometry(c.r, 72, 48),
+      new T.SphereGeometry(c.r, w.spare ? 36 : 72, w.spare ? 24 : 48),
       new T.ShaderMaterial({ vertexShader, fragmentShader, uniforms: this.u }),
     );
     this.ball.position.copy(this.c);
@@ -59,7 +60,7 @@ export class Last {
     w.scene.add(this.ball, solid(m, M.small));
     this.cam = new T.PerspectiveCamera(20, 1, 20, 420);
     this.count = 0;
-    this.size = 0;
+    this.ceiling = w.spare ? 512 : w.phone ? 768 : 1280;
   }
   // the square of the window that the globe fills
   square() {
@@ -85,16 +86,21 @@ export class Last {
     const s = this.square();
     if (!s) return;
     const near = Math.max(s.w, s.h);
-    if (!w.still && this.count % (near > 200 ? 1 : w.soft ? 60 : 12)) return void this.count++;
-    // a picture that stands still gets the rooms in the rooms at once
-    for (let k = w.still || !this.count ? 3 : 1; k > 0; k--) this.pass(s);
+    if (!w.still && this.count % (near > 200 ? 1 : w.soft ? 60 : w.spare ? 24 : 12)) return void this.count++;
+    // At a distance, the next room down occupies only a dot. In a
+    // close-up, keep the little room inside that one as well.
+    const layers = near < 172 ? 1 : near < 500 || w.spare ? 2 : 3;
+    for (let k = w.still || !this.count ? layers : 1; k > 0; k--) this.pass(s);
   }
   pass(s) {
     const { w, cam } = this;
     this.count++;
     const { look } = w;
     const px = (v) =>
-      Math.min(2048, Math.max(96, (2 ** (Math.ceil(Math.log2((v * look.main.width) / w.W) * 4) / 4)) | 0));
+      Math.min(
+        this.ceiling,
+        Math.max(80, (2 ** (Math.ceil(Math.log2((v * look.main.width) / w.W) * 4) / 4)) | 0),
+      );
     this.flip = !this.flip;
     const pic = this.pics[+this.flip];
     if (pic.width !== px(s.w) || pic.height !== px(s.h)) pic.setSize(px(s.w), px(s.h));

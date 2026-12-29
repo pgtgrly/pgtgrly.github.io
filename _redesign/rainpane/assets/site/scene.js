@@ -1,11 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One pane, one night. Scrolling turns the hours from nine in the evening to sunrise; a finger, yours or nobody's, writes in the mist; the rain does the rest.
+import { bookmark } from './reader.js';
 import { whileVisible } from './visible.js';
 import { clamp, mix, smooth, rng } from './kit/shape.js';
 import { dwell } from './dwell.js';
 import { prepared } from './linking.js';
 import { canvas, band, query, still, pinned, reduced, root, parts, now, tall, calm } from './page.js';
-import { JOB, STUDIO, TALKS, WRITING, HELLO } from './page.js';
+import { spare, JOB, STUDIO, TALKS, WRITING, HELLO } from './page.js';
 import { hour } from './hours.js';
 import { Town, atlas } from './town.js';
 import { Glass } from './glass.js';
@@ -21,7 +22,9 @@ import { controls } from './controls.js';
 import { say, mood } from './heard.js';
 import { stops } from './stops.js';
 
-const gx = new Glass(canvas),
+const live = new AbortController(),
+  { signal } = live,
+  gx = new Glass(canvas),
   { gl } = gx,
   dice = rng(21),
   town = new Town(),
@@ -36,14 +39,24 @@ const gx = new Glass(canvas),
   slowCard = /swiftshader|llvmpipe|software|basic render/i.test(
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   ),
-  w = { gx, town, water, breath, written, sign, storm, crew, dice, say, hand: null, tilt: 0 },
+  w = { signal, gx, town, water, breath, written, sign, storm, crew, dice, say, hand: null, tilt: 0 },
   acts = band ? [] : stops(w);
 gx.put(gx.atlas, atlas(), true);
 if (slowCard && !calm()) gx.scale = innerWidth < innerHeight ? 0.55 : 0.45;
-canvas.addEventListener('webglcontextlost', (e) => {
-  e.preventDefault();
-  root.classList.remove('lit', 'drawn');
-});
+canvas.addEventListener(
+  'webglcontextlost',
+  () => {
+    live.abort();
+    const at = written?.stop;
+    root.classList.remove('lit', 'drawn', 'js');
+    if (at >= 0)
+      (at === STUDIO ? (parts[at].querySelector('.apps') ?? parts[at]) : parts[at]).scrollIntoView({
+        block: 'center',
+        behavior: 'instant',
+      });
+  },
+  { once: true },
+);
 
 // where the mist is thin enough to show the lamps, at each stop: [across, down, half width, half height], on a wide pane and on a tall one
 const THIN = [
@@ -79,7 +92,16 @@ function place() {
   const f = i < HELLO ? clamp((scrollY - tops[i]) / (tops[i + 1] - tops[i])) : 0;
   return i + (reduced ? +(f > 0.5) : dwell(f, 0.3));
 }
-const go = (k) => scrollTo({ top: tops[k] + (k ? 4 : 0), behavior: reduced ? 'instant' : 'smooth' });
+const go = (k, immediate = false) => {
+  if (signal.aborted || band) return;
+  scrollTo({ top: tops[k] + (k ? 4 : 0), behavior: reduced || immediate ? 'instant' : 'smooth' });
+  if (immediate) {
+    // A keyboard focus change must reveal its own text even while the
+    // glass is still catching up or the driver is finishing a picture.
+    parts.forEach((part, i) => part.firstElementChild.classList.toggle('on', i === k));
+    arrived = false;
+  }
+};
 
 /* one moment. blind: nobody sees it, so nothing is drawn on the screen */
 function step(dt, blind) {
@@ -219,13 +241,17 @@ function shown() {
   asked = true;
   const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
   gl.flush();
-  const look = () => {
-    if (gl.isContextLost()) return;
-    if (mark && gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED) return setTimeout(look, 30);
-    root.classList.add('drawn');
-    seen();
-  };
-  setTimeout(look, 30);
+  whileVisible(
+    () => {
+      if (gl.isContextLost()) return false;
+      if (mark && gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED) return;
+      if (mark) gl.deleteSync(mark);
+      root.classList.add('drawn');
+      seen();
+      return false;
+    },
+    { signal },
+  );
 }
 
 /* the size of things */
@@ -235,7 +261,12 @@ function fit() {
   if (!now.W || !now.H) return false;
   now.A = now.W / now.H;
   const most = Math.max(now.W, now.H),
-    dpr = (now.dpr = Math.min(devicePixelRatio, slowCard && !calm() ? 1 : 2, 1900 / most));
+    dpr = (now.dpr = Math.min(
+      devicePixelRatio,
+      slowCard && !calm() ? 1 : spare ? 1.35 : 2,
+      (spare ? 1152 : 1900) / most,
+      Math.sqrt((spare ? 640000 : 1900000) / (now.W * now.H)),
+    ));
   town.K = now.A < 1 ? 0.66 : 1;
   const fresh = gx.size(now.W, now.H, dpr);
   street = '';
@@ -251,11 +282,17 @@ function fit() {
   return fresh;
 }
 const soak = (much = 1) => {
-  water.max = now.A < 1 ? 200 : Math.round(260 * now.A);
-  water.soak(now.A, Math.round((now.A < 1 ? 130 : 150 * now.A) * much), Math.round(6800 * Math.sqrt(now.A)));
+  water.max = Math.min(spare ? 280 : 920, now.A < 1 ? 200 : Math.round(260 * now.A));
+  if (spare) much *= 0.72;
+  water.soak(
+    now.A,
+    Math.round((now.A < 1 ? 130 : 150 * now.A) * much),
+    Math.min(8900, Math.round((spare ? 3400 : 6800) * Math.sqrt(now.A))),
+  );
 };
-function start() {
+function start(restore) {
   fit();
+  restore?.((i) => go(i, true));
   if (!band) {
     now.u = place();
     open(Math.round(now.u), true);
@@ -267,6 +304,7 @@ function start() {
     water.drop(dice() * now.A, dice() * 0.5, 0.014 + dice() * 0.006, { run: true });
 }
 const run = (n) => {
+  if (signal.aborted || gl.isContextLost()) return;
   for (let i = 1; i < n; i++) step(0.05, true);
   step(0.016);
 };
@@ -286,9 +324,13 @@ function adapt(raw) {
 const onTheWay = [];
 let last = 0;
 function frame(time) {
+  if (gl.isContextLost()) return false;
   while (onTheWay.length && gl.getSyncParameter(onTheWay[0], gl.SYNC_STATUS) === gl.SIGNALED)
     gl.deleteSync(onTheWay.shift());
-  if (onTheWay.length > 1 && time - last < 3000) return;
+  if (onTheWay.length > 1) {
+    if (time - last < 3000) return;
+    gl.deleteSync(onTheWay.shift());
+  }
   const raw = Math.max(0, time - last) / 1000;
   last = time;
   if (band && scrollY > now.H + 40) return;
@@ -300,21 +342,30 @@ function frame(time) {
 }
 
 if (!band) gx.frame();
-await prepared(gl, Object.values(gx.P));
+await prepared(gl, [...Object.values(gx.P), ...(crew ? [crew.program, crew.copy] : [])]);
 w.run = run;
 w.go = go;
 if (calm()) canvas.style.transition = 'none';
+const restore = band || pinned ? null : bookmark('.part');
 root.classList.add('lit');
-start();
+start(restore);
 if (!band) {
   fingers(w, acts, idle);
   controls(w, acts, place);
 }
-addEventListener('resize', () => {
-  if (fit()) soak();
-  if (still) run(2);
-});
-document.fonts?.ready.then(() => !band && written.stop >= 0 && fit());
+addEventListener(
+  'resize',
+  () => {
+    if (canvas.clientWidth === now.W && canvas.clientHeight === now.H) return;
+    const at = written?.stop;
+    if (fit()) soak();
+    if (!pinned && at >= 0) go(at, true);
+    if (still) run(2);
+  },
+  { signal },
+);
+if (!band && document.fonts?.status === 'loading')
+  document.fonts.ready.then(() => !signal.aborted && written.stop >= 0 && fit());
 window.world = {
   run,
   go,
@@ -348,21 +399,22 @@ if (pinned) {
   document.title += ' ready';
 } else if (still) {
   await sign.ready;
-  run(slowCard ? 30 : 130);
+  run(spare ? 10 : slowCard ? 30 : 90);
   let asked = 0;
   if (!band)
     addEventListener(
       'scroll',
       () => {
         cancelAnimationFrame(asked);
-        asked = requestAnimationFrame(() => run(written?.stop === Math.round(place()) ? 2 : 26));
+        asked = requestAnimationFrame(() => run(written?.stop === Math.round(place()) ? 2 : spare ? 8 : 26));
       },
-      { passive: true },
+      { passive: true, signal },
     );
 } else {
-  run(12);
+  run(spare ? 4 : 12);
   last = performance.now();
   whileVisible(frame, {
+    signal,
     target: band ? canvas : null,
     resume(time) {
       last = time;

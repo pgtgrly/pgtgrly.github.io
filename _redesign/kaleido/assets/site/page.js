@@ -2,6 +2,7 @@
 // What the page asks for: the front with its stops, or the band over an inner page, moving or not.
 const query = new URLSearchParams(location.search);
 export const root = document.documentElement,
+  spare = root.hasAttribute('data-low-power'),
   canvas = document.querySelector('.tube'),
   $ = (what, from = document) => [...from.querySelectorAll(what)],
   band = canvas.dataset.tube === 'band', // an inner page: its one word, or nothing but the pattern

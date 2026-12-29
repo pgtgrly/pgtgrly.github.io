@@ -127,20 +127,28 @@ export function begin(what) {
   joined.push(...kept());
   redraw();
 }
-export function listen() {
+export function listen(signal) {
   if (!band)
-    addEventListener('click', (e) => {
-      if (!e.target.closest('a,button,p,li,h1,h2,h3,.now') && live.last.cam) tap(e.clientX, e.clientY);
-    });
-  $$('[data-boom]').forEach((b) => b.addEventListener('click', bang));
+    addEventListener(
+      'click',
+      (e) => {
+        if (!e.target.closest('a,button,p,li,h1,h2,h3,.now') && live.last.cam) tap(e.clientX, e.clientY);
+      },
+      { signal },
+    );
+  $$('[data-boom]').forEach((b) => b.addEventListener('click', bang, { signal }));
   $$('[data-clear]').forEach((b) =>
-    b.addEventListener('click', () => {
-      joined.length = 0;
-      from = null;
-      keep();
-      sound.play('sweep');
-      redraw();
-      wake();
-    }),
+    b.addEventListener(
+      'click',
+      () => {
+        joined.length = 0;
+        from = null;
+        keep();
+        sound.play('sweep');
+        redraw();
+        wake();
+      },
+      { signal },
+    ),
   );
 }

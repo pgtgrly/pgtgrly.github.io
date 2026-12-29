@@ -59,13 +59,19 @@ const SET = {
 export class Program {
   constructor(vs, fs) {
     const p = (this.p = gl.createProgram());
-    gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+    const vert = shader(gl.VERTEX_SHADER, vs),
+      frag = shader(gl.FRAGMENT_SHADER, fs);
+    gl.attachShader(p, vert);
+    gl.attachShader(p, frag);
     ['aA', 'aB', 'aC', 'aD'].forEach((n, i) => gl.bindAttribLocation(p, i, n));
     gl.linkProgram(p);
     linked(gl, p, () => {
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
-        throw new Error('GL_ link: ' + gl.getProgramInfoLog(p));
+      const ok = gl.getProgramParameter(p, gl.LINK_STATUS);
+      for (const part of [vert, frag]) {
+        gl.detachShader(p, part);
+        gl.deleteShader(part);
+      }
+      if (!ok && !gl.isContextLost()) throw new Error('GL_ link: ' + gl.getProgramInfoLog(p));
       this.u = {};
       let unit = 0;
       gl.useProgram(p);

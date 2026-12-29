@@ -88,8 +88,9 @@ export class Dial {
       return;
     }
     // on a slow machine the picture can take many seconds to settle: nobody waits that long for the words
-    const patient = w.pinned || performance.now() - this.turned < 1400;
+    const patient = w.pinned || performance.now() - this.turned < 960;
     const hide =
+      !w.keys &&
       !w.calm &&
       (!!w.show?.rolling || (patient && (w.switched < 0.45 || w.evening.moving || (w.on && w.power < 0.8))));
     page.classList.toggle('dim', hide);

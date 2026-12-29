@@ -23,37 +23,49 @@ export function hands(w) {
       w.noise('chime', { gain: 0.5 });
     }
   };
-  addEventListener('click', (e) => {
-    if (e.target.closest?.('a,button')) return;
-    const t = under(e.clientX, e.clientY);
-    if (!t) return;
-    w.idle = 0;
-    tap(t);
-    if (still) {
-      w.redraw?.(9);
-    }
-  });
+  addEventListener(
+    'click',
+    (e) => {
+      if (e.target.closest?.('a,button')) return;
+      const t = under(e.clientX, e.clientY);
+      if (!t) return;
+      w.idle = 0;
+      tap(t);
+      if (still) {
+        w.redraw?.(9);
+      }
+    },
+    { signal: w.signal },
+  );
   goTo(w);
 }
 
 // links and the Tab key go to a stop, not to a place on the page
 function goTo(w) {
   const { secs } = w;
-  document.addEventListener('focusin', (e) => {
-    // Follow Tab to a new part of the page. Keep a tapped selector under the thumb.
-    if (!e.target.matches?.(':focus-visible')) return;
-    const i = secs.indexOf(e.target.closest?.('.stop'));
-    if (i >= 0 && Math.abs(scrollY - i * w.stopH) > w.stopH * 0.2)
-      scrollTo({ top: i * w.stopH, behavior: 'instant' });
-  });
+  document.addEventListener(
+    'focusin',
+    (e) => {
+      // Follow Tab to a new part of the page. Keep a tapped selector under the thumb.
+      if (!e.target.matches?.(':focus-visible')) return;
+      const i = secs.indexOf(e.target.closest?.('.stop'));
+      if (i >= 0 && (Math.abs(scrollY - i * w.stopH) > w.stopH * 0.2 || w.shown < 0.75 || w.cur !== i))
+        w.snap(i);
+    },
+    { signal: w.signal },
+  );
   for (const a of $('a[href^="#"]'))
-    a.addEventListener('click', (e) => {
-      const to = document.getElementById(a.hash.slice(1));
-      if (!to) return;
-      e.preventDefault();
-      const i = Math.max(0, secs.indexOf(to)),
-        jump = reduced || a.classList.contains('skip');
-      scrollTo({ top: i * w.stopH, behavior: jump ? 'instant' : 'smooth' });
-      if (i) to.focus({ preventScroll: true });
-    });
+    a.addEventListener(
+      'click',
+      (e) => {
+        const to = document.getElementById(a.hash.slice(1));
+        if (!to) return;
+        e.preventDefault();
+        const i = Math.max(0, secs.indexOf(to)),
+          jump = reduced || a.classList.contains('skip');
+        scrollTo({ top: i * w.stopH, behavior: jump ? 'instant' : 'smooth' });
+        if (i) to.focus({ preventScroll: true });
+      },
+      { signal: w.signal },
+    );
 }

@@ -35,8 +35,11 @@ export async function open(fail) {
   const look = new Look(canvas, { still });
   const soft = software(look.r) && !PIN;
   const shortSide = Math.min(innerWidth, innerHeight);
-  sizeBoards(shortSide);
+  // Cheap glass still gets crisp type. Spend the smaller texture budget
+  // on the close-up paint and keep the sampling cost of distant crops low.
+  sizeBoards(look.low ? Math.min(475, shortSide) : shortSide);
   if (shortSide < 610 && devicePixelRatio > 1.3) look.samples = 2;
+  if (look.low) Object.assign(look, { pixels: 615000, samples: 0 });
   if (soft) {
     // Text is set separately at screen resolution. Leave the still picture
     // sharp while keeping the dozen colour and depth buffers small.
@@ -103,8 +106,17 @@ export async function open(fail) {
   let queued = 0;
   function refresh() {
     cancelAnimationFrame(queued);
-    queued = requestAnimationFrame(draw);
+    if (!document.hidden) queued = requestAnimationFrame(draw);
   }
+  if (still)
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (document.hidden) cancelAnimationFrame(queued);
+        else if (root.classList.contains('driving')) refresh();
+      },
+      { signal },
+    );
   /* ---- what you do ---- */
   function honk() {
     w.hoot = 0.8;
@@ -137,12 +149,10 @@ export async function open(fail) {
   // On loss the HTML boards take over. Stop all callbacks that
   // bend them onto planks, including an app change in flight.
   // Recovery starts a new ride with a fresh set of boards.
-  let later;
   function close() {
     if (signal.aborted) return;
     rideLife.abort();
     cancelAnimationFrame(queued);
-    clearTimeout(later);
     unlisten();
     sound.stop();
     trucks.scrap();
@@ -209,7 +219,9 @@ export async function open(fail) {
       if (still) return run(6);
       run(2);
       loop(look, { step, draw, signal, resize: () => measure(w) });
-      later = setTimeout(trucks.rest, 2500);
+      // The smaller budget makes only the trucks and gates the rider
+      // asks for. Full quality can paint the others in idle slices.
+      if (!look.low && !soft) trucks.rest();
     },
   };
 }

@@ -20,8 +20,19 @@ async function begin() {
   await sized();
   const { Scene } = await import('./scene.js'),
     scene = new Scene();
-  canvas.addEventListener('webglcontextlost', () => canvas.classList.add('wait'));
-  await scene.open();
+  const fall = () => {
+    const section = scene.lose();
+    plain();
+    if (section) section.scrollIntoView({ block: 'center', behavior: 'instant' });
+  };
+  canvas.addEventListener('webglcontextlost', fall, { once: true });
+  try {
+    await scene.open();
+  } catch (e) {
+    fall();
+    return;
+  }
+  if (scene.lost) return;
   if (pin != null) (await import('./photograph.js')).pose(scene);
 }
 if (await surface(canvas, { depth: true, colour: 'half' })) begin().catch(plain);
