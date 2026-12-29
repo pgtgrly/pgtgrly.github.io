@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Lights the lamp, keeps the picture going, and steps aside for the plain page when there is no 3D.
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { whileVisible } from './visible.js';
 import { ask, band, canvas, pinned, root, still } from './page.js';
 import { Card } from './gl.js';
@@ -57,14 +58,18 @@ function tools(w) {
 
 // another size of window, or words that take more room than they did
 function follow(w) {
+  const turns = band ? null : pageTurns('.lay');
+  if (turns) canvas.addEventListener('webglcontextlost', turns.dispose, { once: true });
   const again = () => {
     w.advance(0, true);
     w.render();
   };
   addEventListener('resize', () => {
+    if (!root.classList.contains('lit')) return;
     const { W, H } = w.place;
     if (canvas.clientWidth !== W || Math.abs(canvas.clientHeight - H) > 130) {
       w.fit();
+      turns?.fit();
       again();
     }
   });

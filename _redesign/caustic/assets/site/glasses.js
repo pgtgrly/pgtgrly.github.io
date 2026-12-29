@@ -10,6 +10,9 @@ import { STAND } from './shaders/show.js';
 
 // part: how much of the picture it takes, reach: how far its shadow and light go, beam: how wide a sheet of rays to send
 // through it (all in units of its own height), grid: how many rays, colours: how many of them each ray is split into
+// Each vessel holds three colour attachments as well as its pool of light.
+// Reuse the first glass on a small device, even in the static album.
+const lowPower = document.documentElement.hasAttribute('data-low-power');
 const box =
     (...b) =>
     () =>
@@ -135,7 +138,7 @@ export class Glasses {
       o.lamp = snap || pinned ? lit : mix(o.lamp, lit, 1 - Math.exp(-dt * 2));
       o.flare *= Math.exp(-dt * 1.6);
       // a picture that stays still can afford finer glass, once the words are there
-      if (still && w.rise < 0.02 && !o.fine && Math.abs(y - H / 2) < H) o.fine = o.dirty = true;
+      if (still && !lowPower && w.rise < 0.02 && !o.fine && Math.abs(y - H / 2) < H) o.fine = o.dirty = true;
       if (Math.abs(o.turning) > 0.02) {
         o.spin += o.turning * dt;
         o.turning *= Math.exp(-dt * 1.8);
@@ -161,9 +164,17 @@ export class Glasses {
   }
   #size(o) {
     const { card, dpr } = this.w,
-      fine = o.fine ? 2.4 / Math.sqrt(dpr) : still ? 1 : card.soft && !pinned ? 0.8 : Math.max(1.2, 2 / dpr),
+      fine = lowPower
+        ? 1
+        : o.fine
+          ? 2.4 / Math.sqrt(dpr)
+          : still
+            ? 1
+            : card.soft && !pinned
+              ? 0.8
+              : Math.max(1.2, 2 / dpr),
       s = o.S * dpr * fine,
-      r = o.S * Math.min(dpr, 1.5) * 0.8,
+      r = o.S * Math.min(dpr, 1.5) * (lowPower ? 0.7 : 0.8),
       of = ([a, b, c, d], k) => [Math.max(8, Math.round((c - a) * k)), Math.max(8, Math.round((d - b) * k))];
     return [...of(o.part, s), ...of(o.reach, r)];
   }
