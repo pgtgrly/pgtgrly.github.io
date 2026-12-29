@@ -12,6 +12,7 @@ import { wok } from './wok/pan.js';
 import { back, bulbs } from './wok/air.js';
 import { SHOTS } from './shots/list.js';
 import { bookmark } from './reader.js';
+import { apps } from './apps.js';
 import { page } from './page.js';
 import { Sound } from './sound/sound.js';
 import { plan } from './tune.js';
@@ -277,15 +278,14 @@ const restore = bookmark('.row');
 document.documentElement.classList.add('js');
 page.start(stall, () => shots[on]?.made);
 size();
-restore((i, _, control) => {
+function read(i, _, control) {
   page.jump(i);
   const copy = control?.closest('.copy');
-  if (copy && copy.scrollHeight > copy.clientHeight)
-    copy.scrollTop = Math.max(
-      0,
-      control.getBoundingClientRect().bottom - copy.getBoundingClientRect().bottom + 10,
-    );
-});
+  if (!copy || copy.scrollHeight <= copy.clientHeight) return;
+  const over = control.getBoundingClientRect().bottom - copy.getBoundingClientRect().bottom + 10;
+  if (over > 0) copy.scrollTop += over;
+}
+restore(read);
 show(page.where().k);
 follow();
 
@@ -316,8 +316,16 @@ window.photograph = (u, warm = 30) => {
   follow();
   world.run(warm);
 };
+let width = innerWidth;
 addEventListener('resize', () => {
-  if (size() && (calm.matches || Q.has('u'))) (follow(), draw());
+  if (!size()) return;
+  // These captions are fixed over separate shots. The old scroll offset
+  // may be several shots away by the time the height has changed.
+  if (width !== innerWidth && !Q.has('u') && on >= 0) {
+    read(on, null, page.names[on] === 'studio' ? apps.visibleArrow : null);
+  }
+  width = innerWidth;
+  if (calm.matches || Q.has('still') || Q.has('u')) (follow(), draw());
 });
 if (Q.has('u')) window.photograph(+Q.get('u'), +(Q.get('warm') ?? 30));
 else if (calm.matches || Q.has('still')) {
