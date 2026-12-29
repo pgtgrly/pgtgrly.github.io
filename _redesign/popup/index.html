@@ -14,7 +14,7 @@ layout: null
 <button type="button" class="sound" data-sound aria-pressed="false">Sound on</button>
 {% include exits.html %}
 <canvas class="book" data-book="all" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ site.data.things.say.blog }}</a><a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <main id="book" tabindex="-1">
   <section class="spread s-name" aria-label="{{ t.name }}"><div class="sheet-in ivory">
     <div class="l"><h1 class="vh">{{ t.name }}</h1><p class="lede">{{ t.bio }}</p></div>

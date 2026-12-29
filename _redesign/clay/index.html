@@ -13,7 +13,7 @@ layout: null
 {% include exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="row name" data-shot="name"><div class="hold">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html %}</nav>
   <h1>{{ t.name }}</h1>
   <div class="copy"><p>{{ t.bio }}</p></div>
   <div class="act"><button type="button" data-do="squash">Squash a letter</button><p class="aside">Tap a letter. It keeps your thumb print, and the rest have to cope.</p></div>

@@ -13,7 +13,7 @@ layout: null
 <a class="skip" href="#around">Skip to the first screen</a>
 {% include exits.html %}
 <canvas class="world" data-world="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>
   <div class="board zip" data-board="zip"><p>{{ t.bio }}</p></div>

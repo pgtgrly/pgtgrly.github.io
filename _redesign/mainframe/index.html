@@ -17,7 +17,7 @@ layout: null
   <div class="words">
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
-    <p class="links"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="{{ t.studio.url }}">{{ t.studio.name }}</a></p>
+    <p class="links">{% include site-links.html %}</p>
   </div>
   <p class="aside">Tap the street to paint the city.</p>
 </header>

@@ -13,7 +13,7 @@ layout: null
 {% include exits.html %}
 <canvas class="hall" aria-hidden="true"></canvas>
 <header class="stop first" data-stop="0">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ s.url }}">{{ s.name }}</a><button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html %}<button type="button" class="sound moves" data-sound aria-pressed="false">Sound on</button></nav>
   <h1>{{ t.name }}</h1>
   <div class="hello"><p class="bio">{{ t.bio }}</p>
   <p class="how moves aside">Every book here is one word of the blog. Tap a book or search for a word and the books will spell it.</p></div>

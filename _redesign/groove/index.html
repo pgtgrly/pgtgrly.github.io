@@ -14,7 +14,7 @@ layout: null
 {% include exits.html %}
 <canvas data-gl="flat photo" class="screen world" aria-hidden="true"></canvas>
 <header class="stop first" data-stop="name">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html %}</nav>
   <div class="hold"><h1>{{ t.name }}</h1><div class="words"><p class="lede">{{ t.bio }}</p></div><p class="aside">Scroll into the groove. Sound on plays the record.</p></div>
 </header>
 <div class="fall"><div class="hold"><p class="aside look">The left wall is the left loudspeaker, and the right wall is the right one.</p></div></div>

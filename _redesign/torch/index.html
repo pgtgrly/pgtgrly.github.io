@@ -12,7 +12,7 @@ layout: null
 <a class="skip" href="#work">Skip to the words</a>
 {% include exits.html %}
 <canvas class="tomb" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <main>
   <section class="stop" id="name" data-stop="name"><div class="words">
     <h1><span>{{ t.name }}</span><img class="tomb-print" src="/assets/site/og.jpg" alt="{{ t.name | escape }}" loading="lazy" width="1200" height="630"></h1>

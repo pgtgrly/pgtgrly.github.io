@@ -17,7 +17,7 @@ layout: null
   <canvas class="pile" aria-hidden="true"></canvas>
   <div class="lamps" role="group" aria-label="{{ s.lamp }}">{% for l in s.lamps %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ l }}</button>{% endfor %}</div>
   <p class="clean">{{ s.hint }}</p>
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 </div>
 <header class="stop hero" data-stop="name">
   <h1>{{ t.name }}</h1>

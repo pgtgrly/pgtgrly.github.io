@@ -12,7 +12,7 @@ layout: null
 <a class="skip" href="#work">Skip to the words</a>
 {% include exits.html %}
 <canvas class="window" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <main>
   <section class="stop" id="name" data-stop="name"><div class="words">
     {% include platform.html %}
