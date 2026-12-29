@@ -17,7 +17,7 @@ layout: null
     <div class="spot" data-spot="name" aria-hidden="true"></div>
     <div class="copy">
       <p class="lede">{{ t.bio }}</p>
-      <div><nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+      <div><nav aria-label="Site">{% include site-links.html %}</nav>
       <p class="moves"><button type="button" data-through aria-pressed="false">Put your head through</button></p></div>
     </div>
   </header>

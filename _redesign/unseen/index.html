@@ -16,7 +16,7 @@ layout: null
     <h1>{{ t.name }}</h1>
     <div class="copy">
       <p class="lede">{{ t.bio }}</p>
-      <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+      <nav aria-label="Site">{% include site-links.html %}</nav>
       <p class="moves odd aside look">Your eye finishes the letters.</p>
       <div class="moves tools"><button type="button" data-prove="name" aria-pressed="false">Prove it</button><button type="button" data-calm aria-pressed="false">Stop the tricks</button></div>
     </div>

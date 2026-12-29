@@ -11,7 +11,7 @@ layout: null
 <a class="skip" href="#me">Skip to the words</a>
 {% include exits.html %}
 <canvas class="view" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">Studio</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <main>
   <header class="stop intro" id="me" tabindex="-1">
     {% include plumes.html %}

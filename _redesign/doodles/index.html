@@ -16,7 +16,7 @@ layout: null
     <h1 data-blank>{{ t.name }}</h1>
     <div class="copy" data-calm>
       <p class="lede">{{ t.bio }}</p>
-      <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> <a href="#studio">{{ t.studio.name }}</a></nav>
+      <nav aria-label="Site">{% include site-links.html %}</nav>
       <p class="moves how aside">Tap any doodle to go and see it. Scroll for the rest.</p>
     </div>
   </header>
