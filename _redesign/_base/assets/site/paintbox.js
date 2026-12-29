@@ -40,6 +40,8 @@ export function paperPair(paint) {
     if (current?.index === i) return current.tile;
     let next = previous;
     if (next?.index !== i) {
+      // If the next paint fails, the released tile cannot be reused.
+      previous = null;
       releasePaper(next?.tile);
       next = { index: i, tile: paint(i) };
     }
