@@ -421,7 +421,7 @@ html:not(.lit) .air {
 }
 @media (max-width: 24rem) {
   .front .top a {
-    font-size: 0.84rem;
+    font-size: 0.875rem;
   }
 }
 /* without the sea: a flat print of it */
@@ -891,7 +891,7 @@ html:not(.lit) .bio {
     gap: 0.32rem;
   }
   .lit .front .top a {
-    font-size: 0.87rem;
+    font-size: 0.875rem;
   }
   .lit .front .exits.exits.exits {
     --exits-top: 2.7rem;

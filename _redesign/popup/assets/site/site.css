@@ -263,7 +263,7 @@ button {
     width: calc(100% - var(--desk));
     justify-content: space-between;
     gap: 0.5rem;
-    font-size: clamp(0.78rem, 1.83vw, 1.06rem);
+    font-size: clamp(0.875rem, 1.83vw, 1.06rem);
   }
   .js .front .spread {
     height: auto;
@@ -789,7 +789,7 @@ html:not(.lit) .sound {
 @media (max-width: 375px) {
   .top {
     gap: 0.6rem;
-    font-size: clamp(0.8rem, 4.2vw, 0.95rem);
+    font-size: clamp(0.875rem, 4.2vw, 0.95rem);
     white-space: nowrap;
   }
   .sound {
