@@ -35,7 +35,7 @@
   --app-size: 46px;
   --aside-gap: 0;
   --aside-ink: #782134;
-  --aside-side: start;
+  --aside-side: 0;
   --aside-w: 100%;
   --aside-face: var(--body);
   --aside-mark: currentColor;
