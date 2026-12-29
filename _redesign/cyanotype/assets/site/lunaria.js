@@ -17,6 +17,7 @@ import {
   bloom,
   shadow,
 } from './paintbox.js';
+import { compact } from './stock.js';
 import { pod, PAPER } from './herbarium.js';
 
 // Each seed comes loose at a different instant. It slides down the partition,
@@ -83,7 +84,7 @@ export function lunaria(herbs) {
       c.restore();
       oval(c, 0, 0, 190, 190, '#153864', 0, '#fff0be', 3);
     },
-    1.09,
+    compact ? 0.77 : 1.09,
   );
   const bits = Array.from({ length: 18 }, (_, i) => ({
     x: r() * 419 - 209,

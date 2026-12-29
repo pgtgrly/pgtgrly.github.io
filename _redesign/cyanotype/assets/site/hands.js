@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two little cut-paper portraits and their hinged arms, eyes and wire tail.
 import { paper, wash, line, brush, oval, place, shadow, clip, sin, cos, PI } from './paintbox.js';
+import { compact } from './stock.js';
 import { PAPER } from './herbarium.js';
 
 export const BLUE = '#0a3867',
@@ -89,7 +90,7 @@ function bot() {
       smallFern(c, -66, -55, 0.49, 1.09);
       line(c, 'M-75 38Q-37 58 51 47', '#a24d16', 1.4);
     },
-    1.34,
+    compact ? 0.93 : 1.34,
   );
 }
 function hound() {
@@ -138,7 +139,7 @@ function hound() {
       oval(c, -106, 16, 17, 11, DEEP, 0.13, ICE, 1.2);
       oval(c, -112, 12, 5, 2, PAPER, -0.4);
     },
-    1.36,
+    compact ? 0.93 : 1.36,
   );
 }
 function arm(c, x0, y0, x, y, d) {
