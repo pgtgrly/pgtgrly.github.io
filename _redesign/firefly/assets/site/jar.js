@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two collectors borrow a glow from the forest. The jar responds to
 // the current app, keeping the letter tiles for its spelling game alone.
-import { sin, cos, PI, min, max, ease, oval, line, place, brush, wash } from './paintbox.js';
+import { stroke, sin, cos, PI, min, max, ease, oval, line, place, brush, wash } from './paintbox.js';
 import { draw } from './marks.js';
 import { spelling } from './words.js';
 import { font } from './faces.js';
@@ -55,10 +55,13 @@ function naturalist(c, t, surprise) {
   line(c, 'M-35 -21Q-130 -8 -49 35', ink, 19);
   line(c, 'M-35 -21Q-130 -8 -49 35', '#f7772d', 10);
   rivet(c, -59, 29, 15);
-  const arm = 'M48 -17Q82 -8 ' + right + ' ' + (-51 - 28 * surprise);
-  line(c, arm, ink, 23);
-  line(c, arm, brass, 11);
-  rivet(c, right, -51 - 28 * surprise, 16);
+  const hand = -51 - 28 * surprise;
+  c.beginPath();
+  c.moveTo(48, -17);
+  c.quadraticCurveTo(82, -8, right, hand);
+  stroke(c, ink, 23);
+  stroke(c, brass, 11);
+  rivet(c, right, hand, 16);
   oval(c, 0, 1, 57, 55, goldBody, 0, ink, 5);
   brush(c, 'M-38 -28Q12 6 29 -34L41 -24L-7 16Z', '#ce2b29', ink, 3);
   // A field camera.
@@ -80,10 +83,15 @@ function naturalist(c, t, surprise) {
   });
 }
 function dog(c, t, jump) {
-  const tail = 'M43 26Q106 41 103 -27Q104 -45 ' + (98 + 21 * sin(5 * t)) + ' ' + (-48 - jump * 27);
-  line(c, tail, ink, 10);
-  line(c, tail, brass, 5);
-  rivet(c, 98 + 21 * sin(5 * t), -48 - jump * 27, 11, aqua);
+  const tipX = 98 + 21 * sin(5 * t),
+    tipY = -48 - jump * 27;
+  c.beginPath();
+  c.moveTo(43, 26);
+  c.quadraticCurveTo(106, 41, 103, -27);
+  c.quadraticCurveTo(104, -45, tipX, tipY);
+  stroke(c, ink, 10);
+  stroke(c, brass, 5);
+  rivet(c, tipX, tipY, 11, aqua);
   oval(c, 0, 11, 67, 62, wash(c, -32, -48, -6, 68, chalk, '#e1d3aa', '#a27e56'), -0.09, ink, 6);
   rivet(c, 42, 32, 31, aqua);
   rivet(c, 42, 32, 18, '#18868d');

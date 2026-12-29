@@ -1,7 +1,21 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A tree frog sits on a pleated leaf. Both toe pads and the midrib
 // stay attached when the leaf dips under the frog's weight.
-import { max, sin, cos, TAU, place, brush, line, oval, wash, bloom, ease, random } from './paintbox.js';
+import {
+  stroke,
+  max,
+  sin,
+  cos,
+  TAU,
+  place,
+  brush,
+  line,
+  oval,
+  wash,
+  bloom,
+  ease,
+  random,
+} from './paintbox.js';
 import { lamp } from './terraces.js';
 import { bug } from './pulse.js';
 
@@ -194,25 +208,23 @@ export function frog(c, t, age) {
       eye(c, 15, -156, 1.075, t, closed, stretch);
       oval(c, -55, -66, 17, 22, '#349c4b', 0.2, '#99d453', 4);
       const jaw = 20 * stretch;
-      brush(
-        c,
-        'M-24 -61Q58 -21 199 -82Q178 ' +
-          (-68 + jaw) +
-          ' 124 ' +
-          (-49 + jaw) +
-          'Q42 ' +
-          (-25 + jaw) +
-          ' -24 -61Z',
-        '#9e3737',
-        '#39202c',
-        3.7,
-      );
+      c.beginPath();
+      c.moveTo(-24, -61);
+      c.quadraticCurveTo(58, -21, 199, -82);
+      c.quadraticCurveTo(178, -68 + jaw, 124, -49 + jaw);
+      c.quadraticCurveTo(42, -25 + jaw, -24, -61);
+      c.closePath();
+      c.fillStyle = '#9e3737';
+      c.fill();
+      stroke(c, '#39202c', 3.7);
       if (stretch > 0.015) {
         const endX = 159 + stretch * (126 + hover * 0.45),
           endY = -58 - (118 + hover) * stretch;
-        const arc = 'M135 -50 Q253 ' + (-75 + 61 * (1 - stretch)) + ' ' + endX + ' ' + endY;
-        line(c, arc, '#7c2841', 18);
-        line(c, arc, '#fa7e75', 13);
+        c.beginPath();
+        c.moveTo(135, -50);
+        c.quadraticCurveTo(253, -75 + 61 * (1 - stretch), endX, endY);
+        stroke(c, '#7c2841', 18);
+        stroke(c, '#fa7e75', 13);
         oval(c, endX, endY, 15, 12, '#ffc0a2', -0.52, '#9a3051', 3);
       }
     });
