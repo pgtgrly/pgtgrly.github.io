@@ -11,7 +11,7 @@ layout: null
 </head>
 <body class="home">
 <a class="skip" href="#job">Skip to the words</a>
-<div class="board"><nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a class="wide" href="{{ t.studio.url }}">{{ t.studio.name }}</a></nav>
+<div class="board"><nav aria-label="Site">{% include site-links.html %}</nav>
 {% include exits.html %}</div>
 <div class="window" aria-hidden="true"><canvas id="view"></canvas></div>
 <main id="words">

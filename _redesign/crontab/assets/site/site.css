@@ -43,6 +43,8 @@
   font-weight: 700;
 }
 .top a {
+  min-height: 44px;
+  align-content: center;
   text-decoration: none;
   padding: 0.3rem 0;
 }

@@ -13,7 +13,7 @@ layout: null
 <a class="skip" href="#job">Skip to the jobs</a>
 {% include exits.html %}
 <canvas class="clock" data-clock="tour" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html %}</nav>
 <header class="job" data-job="0">
   <h1>{{ t.name }}</h1>
   <div class="plate" data-plate="bio"><p>{{ t.bio }}</p></div>

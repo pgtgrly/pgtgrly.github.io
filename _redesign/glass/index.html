@@ -11,7 +11,7 @@ layout: null
 <body class="hall" id="top">
 <a class="skip" href="#slabs">Skip to the words</a>
 {% include exits.html %}
-<nav class="sign" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a></nav>
+<nav class="sign" aria-label="Site">{% include site-links.html %}</nav>
 <canvas class="light" aria-hidden="true"></canvas>
 <header class="crown"><h1>{% assign names = t.name | split: ' ' %}{% for part in names %}<span>{{ part }}</span>{% unless forloop.last %} {% endunless %}{% endfor %}</h1></header>
 <main id="slabs" tabindex="-1">

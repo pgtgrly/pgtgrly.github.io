@@ -14,7 +14,7 @@ layout: null
 {% include exits.html %}
 <canvas data-gl="photo" class="wall" aria-hidden="true"></canvas>
 <header class="stop s-name" data-stop="name">
-  <nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><button type="button" data-sound aria-pressed="false">Sound on</button></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html %}<button type="button" data-sound aria-pressed="false">Sound on</button></nav>
   <h1>{{ t.name }}</h1>
   {% include horse.html %}  <div class="words"><p class="lede">{{ t.bio }}</p>
   <p class="aside">Tap bare rock to leave a handprint in the lamplight.</p><p class="aside calm">Every set of legs shows at once here, because your device asks for little movement.</p></div>

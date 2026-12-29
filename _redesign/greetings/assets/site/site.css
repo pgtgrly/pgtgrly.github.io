@@ -64,6 +64,10 @@ main {
     var(--paper);
   box-shadow: 0 6px 18px rgb(60 25 20 / 0.35);
 }
+.board nav a {
+  min-height: 44px;
+  align-content: center;
+}
 .board nav {
   display: flex;
   flex-wrap: wrap;
@@ -230,9 +234,6 @@ main {
   .board nav {
     gap: 0.1rem 0.9rem;
   }
-  .board .wide {
-    display: none;
-  }
   .ticket .aside {
     --aside-size: 26px;
   }
@@ -354,13 +355,10 @@ html:is(:not(.js), .flat) {
   inset: 0 0 auto;
   z-index: 3;
 }
-@media (max-width: 365px) {
+@media (max-width: 520px) {
   .board {
     min-height: 94px;
-    --exits-top: 37px;
-  }
-  .board .wide {
-    display: flex;
+    --exits-top: 44px;
   }
   .board nav {
     width: 100%;
