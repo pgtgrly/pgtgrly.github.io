@@ -13,7 +13,7 @@ layout: null
 {% include exits.html %}
 <canvas class="sand" data-sand="page" aria-hidden="true"></canvas>
 <header class="part hero" data-part="0"><div class="plot">
-  <nav class="top" aria-label="Site"><a data-lies="slab" href="/blog/">{{ t.say.blog }}</a><a data-lies="slab" href="{{ t.resume }}">{{ t.say.resume }}</a><a class="far" data-lies="slab" href="{{ t.studio.url }}"><span class="long">{{ t.studio.name }}</span><span class="short">Studio</span></a></nav>
+  <nav class="top" aria-label="Site">{% include site-links.html attrs='data-lies="slab"' studio_class="far" %}</nav>
   <h1 class="raked name" data-rake="{{ t.name | upcase | replace: ' ', '|' | escape }}">{{ t.name | escape }}</h1>
   <div class="rock" data-rock="three">{% include lantern.html %}</div>
   <div class="note" data-lies="sand"><p class="big">{{ t.bio }}</p><p class="aside">{{ cast.dog }} leaves the paw prints. {{ cast.robot }} rakes them away. <button type="button" data-call>Call {{ cast.dog }}</button></p></div>

@@ -12,7 +12,7 @@ layout: null
 <a class="skip" href="#ch2">Skip to the work</a>
 {% include exits.html %}
 <canvas class="set" data-set="room" aria-hidden="true"></canvas>
-<nav class="top" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a><a href="{{ t.resume }}">{{ t.say.resume }}</a><a href="{{ t.studio.url }}" class="station"><span>{{ t.studio.name }}</span><span>Studio</span></a></nav>
+<nav class="top" aria-label="Site">{% include site-links.html studio_class="station" %}</nav>
 <main>
   <header class="air ident" id="ch1">
     <h1>{{ t.name }}</h1>

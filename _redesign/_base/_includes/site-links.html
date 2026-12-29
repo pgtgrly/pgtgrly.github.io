@@ -1,2 +1,8 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
-<a href="/blog/">{{ site.data.things.say.blog }}</a> <a href="{{ site.data.things.resume }}">{{ site.data.things.say.resume }}</a> <a href="{{ site.data.things.studio.url }}">Studio</a>
+{%- comment -%}
+Some worlds draw a surface under each link and need a class or data attribute on it.
+{%- endcomment -%}
+{%- capture site_link_attrs %}{% if include.attrs %} {{ include.attrs }}{% endif %}{% endcapture -%}
+<a href="/blog/"{{ site_link_attrs }}>{{ site.data.things.say.blog }}</a>
+<a href="{{ site.data.things.resume }}"{{ site_link_attrs }}>{{ site.data.things.say.resume }}</a>
+<a href="{{ site.data.things.studio.url }}"{{ site_link_attrs }}{% if include.studio_class %} class="{{ include.studio_class | escape }}"{% endif %}>Studio</a>
