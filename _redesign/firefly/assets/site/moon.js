@@ -2,6 +2,7 @@
 // Each pair of wings pivots at the thorax. The narrow hindwing tails
 // follow a little later, like pennants in the slipstream.
 import {
+  backedBy,
   sin,
   cos,
   min,
@@ -203,7 +204,7 @@ export function moth(s, k) {
     },
     d,
   );
-  return (c, t, age) => {
+  function draw(c, t, age) {
     c.drawImage(moon, -316, -280, 632, 556);
     const spread = ease(age * 1.64) * (1 - ease((age - 1.44) * 0.91));
     const wing = 0.79 + 0.082 * cos(t * 2.1) + 0.16 * spread;
@@ -235,5 +236,6 @@ export function moth(s, k) {
         0.6 + 0.28 * sin(t + j),
       );
     }
-  };
+  }
+  return backedBy(draw, upper, lower, velvet, moon);
 }

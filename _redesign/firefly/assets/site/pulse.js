@@ -2,6 +2,7 @@
 // The black head, orange pronotum and two light organs distinguish the
 // beetle from the longer, paler species one sees over the water.
 import {
+  backedBy,
   random,
   sin,
   cos,
@@ -137,7 +138,7 @@ export function swarm(s, frame) {
     points.push({ x, y, a: r() * TAU, b: r(), size: 0.87 + r() ** 2 * 1.35, roam: true });
   }
   const globe = paper(52, 52, (q) => lamp(q, 26, 26, 25, '#f7fc53'));
-  return function print(c, t, age) {
+  function draw(c, t, age) {
     const unfold = ease(age * 2.56) * (1 - ease((age - 0.48) * 0.86));
     const k = min(1.5, max(0.78, w / 704));
     c.save();
@@ -173,5 +174,6 @@ export function swarm(s, frame) {
     fly(1);
     fly(-1);
     c.restore();
-  };
+  }
+  return backedBy(draw, tile, globe);
 }

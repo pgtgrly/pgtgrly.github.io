@@ -2,7 +2,22 @@
 // The water in each strip reflects the colour just above it. Cut a long
 // contour across all its neighbours, then put the rice and the
 // footpath on the lower bank. Print the hillside once per size.
-import { random, sin, cos, TAU, max, min, oval, brush, line, paper, bloom, wash, place } from './paintbox.js';
+import {
+  backedBy,
+  random,
+  sin,
+  cos,
+  TAU,
+  max,
+  min,
+  oval,
+  brush,
+  line,
+  paper,
+  bloom,
+  wash,
+  place,
+} from './paintbox.js';
 export const deep = '#051a2a',
   shell = '#fff7ad',
   gold = '#ffd86d';
@@ -219,7 +234,7 @@ export function terraces(s) {
     },
     min(s.sharp, s.low ? 0.93 : 1.57),
   );
-  return (c, shade) => {
+  function draw(c, shade) {
     c.drawImage(tile, 0, 0, w, h);
     if (shade < 1) {
       c.save();
@@ -231,5 +246,6 @@ export function terraces(s) {
       c.fillStyle = 'rgba(1,11,35,' + shade * 0.61 + ')';
       c.fillRect(0, 0, w, h);
     }
-  };
+  }
+  return backedBy(draw, moon, tile);
 }

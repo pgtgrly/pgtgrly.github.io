@@ -21,6 +21,40 @@ export function paper(w, h, paint, d = 1) {
   paint(c);
   return tile;
 }
+// A discarded drawing can keep its full backing store until the next
+// garbage collection. Release the pixels on eviction and on resize.
+export function releasePaper(tile) {
+  if (tile) tile.width = tile.height = 0;
+}
+
+export function backedBy(draw, ...tiles) {
+  draw.release = () => tiles.forEach(releasePaper);
+  return draw;
+}
+
+// A crossfade needs both pages. Keep the most recently used one when
+// preparing its neighbour so a quick reversal can reuse it immediately.
+export function paperPair(paint) {
+  let current, previous;
+  function use(i) {
+    if (current?.index === i) return current.tile;
+    let next = previous;
+    if (next?.index !== i) {
+      releasePaper(next?.tile);
+      next = { index: i, tile: paint(i) };
+    }
+    previous = current;
+    current = next;
+    return current.tile;
+  }
+  use.release = () => {
+    releasePaper(current?.tile);
+    releasePaper(previous?.tile);
+    current = previous = null;
+  };
+  return use;
+}
+
 export function place(c, x, y, a, k, draw) {
   c.save();
   c.translate(x, y);

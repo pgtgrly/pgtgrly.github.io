@@ -1,7 +1,22 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Four rings of petals open in succession. Each separate curl and
 // vein is printed on the same small piece of paper for the whole ring.
-import { sin, cos, TAU, place, paper, line, brush, wash, bloom, ease, oval, min, max } from './paintbox.js';
+import {
+  backedBy,
+  sin,
+  cos,
+  TAU,
+  place,
+  paper,
+  line,
+  brush,
+  wash,
+  bloom,
+  ease,
+  oval,
+  min,
+  max,
+} from './paintbox.js';
 import { lamp, shell } from './terraces.js';
 import { pearl, sprig } from './frog.js';
 import { bug } from './pulse.js';
@@ -124,7 +139,7 @@ export function flower(s, k) {
     },
     d,
   );
-  return (c, t, age) => {
+  function draw(c, t, age) {
     const breathe = sin(t * 0.96);
     const open = ease(age * 1.52) * (1 - ease((age - 1.67) * 0.86));
     c.drawImage(leaves, -365, -166, 737, 469);
@@ -170,5 +185,6 @@ export function flower(s, k) {
       open,
       -1,
     );
-  };
+  }
+  return backedBy(draw, heart, leaves, ...petals);
 }

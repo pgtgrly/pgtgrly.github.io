@@ -25,6 +25,8 @@ function tap(s, i) {
   hit.when = s.t;
 }
 function size(s) {
+  s.field?.release();
+  s.cache?.forEach((view) => view?.release());
   s.field = terraces(s);
   s.cache = [];
 }
@@ -63,7 +65,12 @@ function draw(s) {
   }
   // A distant field guide shouldn't retain a whole illustrated alphabet.
   // The next close-up is prepared only on devices with the memory for it.
-  for (const i of [0, 3, 4]) if (Math.abs(s.u - i) > 1.6) s.cache[i] = null;
+  for (const i of [0, 3, 4]) {
+    if (s.cache[i] && Math.abs(s.u - i) > 1.6) {
+      s.cache[i].release();
+      s.cache[i] = null;
+    }
+  }
 }
 await Promise.all([painted(), loaded]);
 journey({
