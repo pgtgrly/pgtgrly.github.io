@@ -1808,6 +1808,12 @@ The plate gives the name a clean blue centre. The tea, the lidded jar and the bl
 
 - [x] **kintsugi-1** (clear, small, seen, layout). At phone width the last venue and part of the fourth title run below the picture. The tall hint above Writing and the space around the heading take room from the list. Blog sits alone beneath the contacts. *File:* `assets/site/site.css`, `index.html`. *Fix:* Shorten the gap above the list, move the index into view, make the titles look tappable and balance the last links. *Checked:* Both lists, the date below the fifth title and the index link are visible on the phone. The highest blossom clears the three links at both sizes.
 
+## Batch E: 19 more worlds
+
+### peloton
+
+- [ ] **peloton-1** (clear, small, seen, tapping). At 568 × 320 the app controls end below the bottom edge of the screen. A short last line of the introduction can also sit alone beside the studio link. *File:* `assets/site/site.css`. *Fix:* Give the link its own line and keep the full 44 px controls on screen with the studio card.
+
 ## 8. Waits for PG
 
 Nothing here is a fault. Do not start any of it without PG's answer.
