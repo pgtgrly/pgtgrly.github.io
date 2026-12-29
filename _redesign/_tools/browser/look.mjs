@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { browser, calm, GONE, held, ready, screens, SIZES, stops, UP, visit } from './open.mjs';
 import { read } from './text.mjs';
 import { apps, buttons, keyboard, names, swipes, taps } from './hands.mjs';
+import { menu } from './menu.mjs';
 import { opening, between } from './phone.mjs';
 
 const job = JSON.parse(process.argv[2]);
@@ -89,6 +90,9 @@ const rounds = {
         const passing = / phone/.test(size);
         const save = process.env.WORLDS_SHOTS;
         const path = !only && save ? join(save, name + '-' + size + '-' + u + '.png') : undefined;
+        if (!only) {
+          for (const message of await page.evaluate(menu)) fault('menu', message, size + ', stop ' + (u + 1));
+        }
         if (size === 'phone' && job.quick) {
           for (const what of await page.evaluate(taps)) fault('taps', what, 'phone, stop ' + (u + 1));
         }
