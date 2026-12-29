@@ -3,7 +3,7 @@
    shape ligatures and accents and lets the crew change the plate. */
 import words from './words.js';
 import { min, max, wash, line, brush, place, random, spray } from './paintbox.js';
-import { night, steel, aqua, bone, butter, bolt, box, copper, ring, stamp, stripe } from './workshop.js';
+import { night, steel, aqua, bone, butter, bolt, box, copper, ring, stripe } from './workshop.js';
 
 function cells(c, x, y, w, h, cols, rows, seed) {
   const rand = random(seed);
@@ -174,6 +174,6 @@ function shutter(c) {
     }
   } else enamel(c, name, -18, 814, 210, true);
 }
-export function array(scale) {
+export function array(stamp, scale) {
   return stamp(1010, 508, scale, shutter);
 }

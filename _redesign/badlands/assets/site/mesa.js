@@ -371,7 +371,7 @@ export function terrain(s, evening) {
   );
   const bits = random(49);
   const flecks = Array.from({ length: low ? 13 : 31 }, () => [bits(), bits(), bits()]);
-  return function paint(c, t) {
+  function paint(c, t) {
     c.drawImage(tile, 0, 0, W, H);
     for (const [a, b, h] of flecks) {
       const progress = (a + t * (0.024 + h * 0.047)) % 1;
@@ -384,5 +384,9 @@ export function terrain(s, evening) {
       const [x, y, r] = moon;
       star(c, x + r * 0.675, y - r * 0.715, r * (0.14 + 0.05 * sin(t * 2.58)), '#ffffe8');
     }
+  }
+  paint.release = () => {
+    tile.width = tile.height = 0;
   };
+  return paint;
 }

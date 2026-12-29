@@ -15,7 +15,6 @@ import {
   steel,
   rust,
   stripe,
-  stamp,
   pipe,
   lamp,
   meter,
@@ -121,7 +120,7 @@ function camp(c) {
   beam(c, -46, 87, -129, -34, 77);
   drum(c, -46, 87, 39, 10);
 }
-export function receiver(k) {
+export function receiver({ stamp }, k) {
   const base = stamp(1050, 813, k, camp);
   const reflector = stamp(628, 571, k, dish);
   const craft = stamp(561, 307, k, orbiter);

@@ -19,7 +19,6 @@ import {
   beam,
   meter,
   pipe,
-  stamp,
   star,
 } from './workshop.js';
 const shale = '#462431';
@@ -222,7 +221,7 @@ function bit(c, t) {
   c.restore();
   brush(c, 'M-24 283H24L5 331H-5Z', edge, night, 6);
 }
-export function geode(k) {
+export function geode({ stamp }, k) {
   const piece = stamp(990, 764, k, bed);
   const pillar = stamp(402, 884, k, rack);
   const driver = stamp(210, 368, k, shaft);

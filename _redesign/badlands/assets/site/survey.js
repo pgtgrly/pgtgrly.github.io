@@ -30,7 +30,6 @@ import {
   steel,
   rust,
   lamp,
-  stamp,
   star,
   glass,
 } from './workshop.js';
@@ -200,7 +199,7 @@ function pin(c, x, y, i) {
   c.fillStyle = bone;
   c.fillText(String(i + 1), x, y + 18);
 }
-export function survey(k) {
+export function survey({ stamp }, k) {
   const sites = positions();
   const next = sites.map((site, i) => journey(site, sites[(i + 1) % sites.length]));
   const paper = stamp(1072, 784, k, (c) => {

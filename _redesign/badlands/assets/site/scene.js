@@ -3,7 +3,7 @@
 import { journey } from './journey.js';
 import { whenVisible } from './visible.js';
 import { min, max, sin, cos, abs, random, wash, line, paper, place, spray, TAU } from './paintbox.js';
-import { band, star } from './workshop.js';
+import { assemble, band, star } from './workshop.js';
 import { terrain } from './mesa.js';
 import { rover } from './rover.js';
 import { geode } from './quarry.js';
@@ -97,21 +97,25 @@ function envelope(s, i) {
     }
   }
 }
+function retire(i) {
+  retained.get(i)?.release();
+  retained.delete(i);
+}
 function instrument(s, i, k) {
   const res = band(s.sharp, k, s.low);
   const current = retained.get(i);
   if (current && current.res === res) return current.part;
-  if (current) retained.delete(i);
+  if (current) retire(i);
   // Adjacent instruments may share a frame. On a small device keep just
   // those two, retiring the farthest stop first when the traveller moves on.
   if (retained.size >= (s.low ? 2 : 3)) {
     let far = i;
     for (const key of retained.keys()) if (abs(i - key) > abs(i - far)) far = key;
-    retained.delete(far);
+    retire(far);
   }
-  const part = instruments[i](res, s.low);
-  retained.set(i, { part, res });
-  return part;
+  const next = assemble(instruments[i], res, s.low);
+  retained.set(i, next);
+  return next.part;
 }
 function drawStop(s, i, track) {
   const { c, calm, H, W } = s;
@@ -162,6 +166,8 @@ journey({
   topInset: 56,
   settle: 0,
   size() {
+    home?.release();
+    nightfall?.release();
     home = nightfall = undefined;
   },
   prepare(s, i) {

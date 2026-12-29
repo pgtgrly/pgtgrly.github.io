@@ -1193,6 +1193,13 @@
 .inner .posts li {
   border-bottom: 1px solid #68302033;
 }
+.inner .posts li a {
+  display: inline-block;
+  min-height: 44px;
+  max-width: 100%;
+  vertical-align: top;
+  align-content: center;
+}
 .inner .foot {
   border-top: 2px solid #a23617;
 }

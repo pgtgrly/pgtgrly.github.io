@@ -16,17 +16,37 @@ export const steel = (c, x, y, X, Y) =>
 export const rust = (c, x, y, X, Y) =>
   wash(c, x, y, X, Y, '#fff9bc', '#ffc056', '#ff7432', '#d84717', '#922923', '#582225');
 
-export function stamp(w, h, ratio, paint) {
-  const p = paper(
-    w,
-    h,
-    (c) => {
-      c.translate(w / 2, h / 2);
-      paint(c);
-    },
-    ratio,
-  );
-  return (c, x = 0, y = 0) => c.drawImage(p, x - w / 2, y - h / 2, w, h);
+// An instrument owns the backing stores for all its components. Retiring
+// a station, including a partially built one, also retires its sheets.
+export function assemble(factory, res, low) {
+  const stock = [];
+  function release() {
+    for (const tile of stock) tile.width = tile.height = 0;
+    stock.length = 0;
+  }
+  function layer(w, h, paint, d) {
+    const tile = paper(w, h, paint, d);
+    stock.push(tile);
+    return tile;
+  }
+  function stamp(w, h, ratio, paint) {
+    const p = layer(
+      w,
+      h,
+      (c) => {
+        c.translate(w / 2, h / 2);
+        paint(c);
+      },
+      ratio,
+    );
+    return (c, x = 0, y = 0) => c.drawImage(p, x - w / 2, y - h / 2, w, h);
+  }
+  try {
+    return { part: factory({ stamp, layer }, res, low), res, release };
+  } catch (error) {
+    release();
+    throw error;
+  }
 }
 export function box(c, x, y, w, h, r, ink, edge, weight = 1) {
   c.beginPath();

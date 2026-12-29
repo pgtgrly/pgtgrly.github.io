@@ -36,7 +36,6 @@ import {
   meter,
   stripe,
   beam,
-  stamp,
   star,
 } from './workshop.js';
 import { array } from './array.js';
@@ -173,7 +172,7 @@ function scoutBody(c) {
   pipe(c, 'M-48-22L-74-53', 4);
   lamp(c, -75, -55, 6);
 }
-export function scout(resolution) {
+function scout(stamp, resolution) {
   const part = stamp(178, 153, resolution, scoutBody);
   return (c, t, speed) => {
     for (let j = 0; j < 2; j++) {
@@ -238,7 +237,7 @@ function dust(c, dots, t, amount) {
   }
   c.globalAlpha = 1;
 }
-export function rover(k, low) {
+export function rover({ stamp }, k, low) {
   const tyres = stamp(269, 272, k, tread);
   const hub = stamp(59, 59, k, (c) => drum(c, 0, 0, 25, 6, -0.5));
   const pivot = stamp(76, 76, k, (c) => drum(c, 0, 0, 33, 8));
@@ -247,8 +246,8 @@ export function rover(k, low) {
   const support = stamp(1034, 278, k, mount);
   const belly = stamp(812, 174, k, underbody);
   const mast = stamp(227, 188, k, camera);
-  const arrayPanel = array(min(low ? 1.05 : 1.44, k * 1.24));
-  const copter = scout(max(k, 0.76));
+  const arrayPanel = array(stamp, min(low ? 1.05 : 1.44, k * 1.24));
+  const copter = scout(stamp, max(k, 0.76));
   const rand = random(447);
   const particles = Array.from({ length: low ? 10 : 24 }, () => ({
     x: rand(),

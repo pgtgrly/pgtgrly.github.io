@@ -15,7 +15,6 @@ import {
   steel,
   drum,
   meter,
-  stamp,
   beam,
   glass,
   pipe,
@@ -127,7 +126,7 @@ function glove(c, f, ink) {
     for (let i = 0; i < 3; i++) box(c, -30 + i * 21, -3, 19, 38, 9, bone, night, 4);
   });
 }
-export function crew(k) {
+export function crew(stamp, k) {
   const bot = stamp(330, 277, k, helmet);
   const body = stamp(285, 231, k, suit);
   const mutt = stamp(309, 241, k, dog);

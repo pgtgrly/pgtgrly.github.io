@@ -3,13 +3,12 @@
    including marks with holes, several paths or a name but no artwork. */
 import { draw } from './marks.js';
 import { tilesFor } from './words.js';
-import { paper, PI, TAU, sin, cos, min, ease, place, wash, bloom, line, oval, brush } from './paintbox.js';
+import { PI, TAU, sin, cos, min, ease, place, wash, bloom, line, oval, brush } from './paintbox.js';
 import {
   aqua,
   bone,
   butter,
   night,
-  stamp,
   stripe,
   lamp,
   meter,
@@ -151,13 +150,13 @@ function cartridge(c, mark, colours) {
   c.fillStyle = night;
   draw(c, mark, 0, 0, 85);
 }
-export function assay(k) {
+export function assay({ stamp, layer }, k) {
   const table = stamp(1080, 726, k, stage);
   const vault = stamp(479, 457, k, chamber);
-  const explorers = crew(k);
+  const explorers = crew(stamp, k);
   // One pane, one specimen and eight recesses. Swapping a sample always
   // wipes the entire pane, so even rapid changes keep a constant footprint.
-  const sheet = paper(528, 670, () => {}, k);
+  const sheet = layer(528, 670, () => {}, k);
   const ink = sheet.getContext('2d');
   let owner,
     tiles,
