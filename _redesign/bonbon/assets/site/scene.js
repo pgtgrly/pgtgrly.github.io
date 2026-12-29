@@ -33,11 +33,16 @@ let papering,
   direction = 0;
 const sound = (detail) => document.dispatchEvent(new CustomEvent('noise', { detail }));
 
+// In a narrow upright tin a folded label also moves the chocolates
+// off centre. Only the wide layout has a separate scrolling ledger.
+function beside(s, f) {
+  return s.W > s.H && abs(f.x - s.W * 0.5) > 0.1 * s.W;
+}
 function scale(s, i) {
   const f = s.frame(i);
   const w = i === 0 && f.w < 610 ? 1081 : bounds[i][0];
   const h = bounds[i][1];
-  const side = abs(f.x - s.W * 0.5) > 0.1 * s.W;
+  const side = beside(s, f);
   const height = side ? max(1, f.h - (f.end - f.top)) : min(s.H, f.h);
   return min(f.w / w, height / h);
 }
@@ -67,7 +72,7 @@ function plate(s, i) {
   const end = i === 4 ? H : s.frame(i + 1).top - s.scroll;
   if (start >= H || end <= 0) return;
   const track = min(f.end - s.scroll, max(0, start));
-  const side = abs(f.x - W / 2) > 0.1 * W;
+  const side = beside(s, f);
   const k = scale(s, i);
   const t = calm ? 0 : s.t;
   c.save();

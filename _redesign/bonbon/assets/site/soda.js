@@ -141,14 +141,21 @@ export function parlour(s) {
     dyes[i] ??= wash(c, 0, 0, 0, H, ...inks);
     c.fillStyle = dyes[i];
     c.fillRect(0, 0, W, H + 1);
-    const motif = [seeds, damask, marble, china, seeds][i];
     const density = min(1.4, sharp, low ? 1 : 1.6);
-    pattern[i] ??= c.createPattern(paper(136, 136, motif, density), 'repeat');
+    // The counter and the wrapper use the same pattern. Keep its source
+    // alongside the trim so it can be retired with this print run.
+    const key = i === 4 ? 0 : i;
+    if (!pattern[key]) {
+      const motif = [seeds, damask, marble, china][key];
+      const sample = paper(136, 136, motif, density);
+      pieces[10 + key] = sample;
+      pattern[key] = c.createPattern(sample, 'repeat');
+    }
     c.save();
     const scale = k / density;
     c.globalAlpha = [0.45, 0.44, 0.22, 0.32, 0.12][i];
     c.scale(scale, scale);
-    c.fillStyle = pattern[i];
+    c.fillStyle = pattern[key];
     c.fillRect(0, 0, W / scale, H / scale);
     c.restore();
     if ([0, 2, 4].includes(i)) rays(c, W * 0.482, H * 0.51, max(W, H), i === 4 ? 0.04 : 0.14);
