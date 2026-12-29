@@ -33,7 +33,7 @@ layout: null
       <p>{{ t.job }} {{ t.talking }}</p>
       <p class="aside live"><button type="button" data-tap>Tap the horn to send a signal.</button></p>
       <ul class="calls">
-        {% for k in t.talks %}<li><a href="{{ k.url }}"><strong>{{ k.short }}</strong><span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        {% for k in t.talks %}<li><a href="{{ k.url }}"><strong>{{ k.short }}</strong><span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span></a></li>{% endfor %}
       </ul>
     </div>
   </section>
