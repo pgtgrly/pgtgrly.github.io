@@ -1733,13 +1733,13 @@ The lantern letters are legible in both arrangements. The crew and app mark stay
 
 The carousel sign and the organ titles fit in a glance. The winch leaves the studio controls clear, the ticket press sits alongside or above all five titles and the wheel has its own space at the end. Both screens show the action close to its subject.
 
-- [ ] **midway-1** (minor, small, seen, reading). Underlining venues and dates like the titles makes the ticket look full of separate links. On the phone Blog sits alone in a row of the last ticket. *File:* `assets/site/site.css`. *Fix:* Reserve underlines for titles, keep each whole ticket entry tappable and even out the last rows.
+- [x] **midway-1** (minor, small, seen, reading). Underlining venues and dates like the titles makes the ticket look full of separate links. On the phone Blog sits alone in a row of the last ticket. *File:* `assets/site/site.css`. *Fix:* Reserve underlines for titles, keep each whole ticket entry tappable and even out the last rows. *Checked:* Only titles carry underlines. The phone shows GitHub, LinkedIn and X above Résumé and Blog, with the entire ticket still visible.
 
 ### pneumatic (reads 4 of 5)
 
 The depot sign and brass horns read clearly. The stamp and the word on the carriage both agree with the app. The drawing machine clears the list in both layouts. The envelope on the weather vane stays above the last card.
 
-- [ ] **pneumatic-1** (clear, small, seen, layout). On the phone San Jose splits after San. There is a lot of blank paper between the app link and arrows, All posts brushes the foot of its card and Résumé sits alone. *File:* `assets/site/site.css`. *Fix:* Bring related controls together, keep the venue together, give the index some space and balance the contact rows. Underline titles only in both lists.
+- [x] **pneumatic-1** (clear, small, seen, layout). On the phone San Jose splits after San. There is a lot of blank paper between the app link and arrows, All posts brushes the foot of its card and Résumé sits alone. *File:* `assets/site/site.css`. *Fix:* Bring related controls together, keep the venue together, give the index some space and balance the contact rows. Underline titles only in both lists. *Checked:* The address label holds San Jose on one line. The arrows follow the app link, All posts clears the striped edge and Blog sits beside Résumé. Only titles are underlined.
 
 ### aurora (reads 5 of 5)
 
