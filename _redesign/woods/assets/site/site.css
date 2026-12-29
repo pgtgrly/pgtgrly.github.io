@@ -836,7 +836,7 @@ html:not(.deep) .studio h2 {
   }
 }
 @media (max-width: 40rem) {
-  .page nav[aria-label="Site"] {
+  .page nav[aria-label='Site'] {
     display: grid;
     grid-template-columns: repeat(3, max-content);
     justify-items: start;

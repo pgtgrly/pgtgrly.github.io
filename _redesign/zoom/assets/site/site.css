@@ -876,7 +876,7 @@ html:is([data-at='2'], [data-at='3'], [data-at='4'], [data-at='5'], [data-at='6'
   }
 }
 @media (max-width: 40rem) {
-  .page nav[aria-label="Site"] {
+  .page nav[aria-label='Site'] {
     display: grid;
     grid-template-columns: repeat(3, max-content);
     justify-items: start;

@@ -693,7 +693,7 @@ html:not(.deep) .studio .next .app a {
   }
 }
 @media (max-width: 40rem) {
-  nav.go[aria-label="Site"] {
+  nav.go[aria-label='Site'] {
     display: grid;
     grid-template-columns: repeat(3, max-content);
     justify-items: start;
