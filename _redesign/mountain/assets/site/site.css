@@ -30,9 +30,6 @@
 }
 .world,
 .lit-only,
-.short {
-  display: none;
-}
 
 /* ---- words ---- */
 .front {
@@ -484,12 +481,6 @@ html.lit {
   :root {
     --exits-gap: 1.15rem;
     --exits-size: 1rem;
-  }
-  .long {
-    display: none;
-  }
-  .short {
-    display: inline;
   }
   .top {
     top: 3.8rem;

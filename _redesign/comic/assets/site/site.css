@@ -188,17 +188,6 @@ ol {
   align-items: center;
   min-height: 44px;
 }
-.studio-link span + span {
-  display: none;
-}
-@media (max-width: 26rem) {
-  .studio-link span:first-child {
-    display: none;
-  }
-  .studio-link span + span {
-    display: inline;
-  }
-}
 .top a:hover,
 .sound:hover {
   text-decoration: underline;

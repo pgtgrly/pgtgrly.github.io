@@ -587,9 +587,6 @@ html:not(.js) .inner .mast {
 }
 /* On a short sheet, leave the sewing to the sphere. A long caption
    feeds up the bare side of the page as the reader scrolls. */
-.front .top .brief {
-  display: none;
-}
 .front .leaf .go a {
   min-width: 44px;
   justify-content: center;
@@ -659,12 +656,6 @@ html:not(.js) .front .leaf {
   left: auto;
   right: 1rem;
 }
-.js.short .front .top a:last-child span:first-child {
-  display: none;
-}
-.js.short .front .top a:last-child .brief {
-  display: inline;
-}
 .js.short .front .note:not(:empty) {
   left: auto;
   right: 0.56rem;
@@ -695,12 +686,6 @@ html:not(.js) .front .leaf {
   html:not(.js) .front .top {
     top: 0.15rem;
     gap: 0.8rem;
-  }
-  html:not(.js) .front .top .brief {
-    display: inline;
-  }
-  html:not(.js) .front .top a:last-child span:first-child {
-    display: none;
   }
   html:not(.js) {
     --exits-top: 3px;

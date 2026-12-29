@@ -943,17 +943,6 @@ html:not(.js) .toon .apps .dot {
   min-width: 44px;
   text-align: center;
 }
-.front .top .station > span + span {
-  display: none;
-}
-@media (max-width: 24rem), (max-height: 575px) and (max-width: 48rem) {
-  .front .top .station > span:first-child {
-    display: none;
-  }
-  .front .top .station > span + span {
-    display: inline;
-  }
-}
 .js .ident-card,
 html:not([data-showing-speller]):has(.one-by-one) .station-burst,
 html[data-showing-speller] .station-air,

@@ -779,21 +779,12 @@ html:not(.js) .front .top {
 }
 
 /* Keep both rows of links in the blue binding above the cloud letters. */
-.front .top .short {
-  display: none;
-}
 @media (max-aspect-ratio: 85/100) {
   .front .top {
     top: 2.65rem;
   }
   .front .top button {
     top: -2.65rem;
-  }
-  .front .top .long {
-    display: none;
-  }
-  .front .top .short {
-    display: inline;
   }
 }
 
@@ -878,14 +869,6 @@ html.flat .s-end:not(.printed) .flags li a {
   }
   .front .top a {
     padding-block: 0.03rem 0.7rem;
-  }
-}
-@media (max-width: 44rem) {
-  .front .top .long {
-    display: none;
-  }
-  .front .top .short {
-    display: inline;
   }
 }
 @media (min-aspect-ratio: 86/100) and (max-height: 34rem) {

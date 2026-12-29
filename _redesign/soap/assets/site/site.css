@@ -16,9 +16,6 @@
 }
 .world,
 .js-only,
-.short {
-  display: none;
-}
 html:not(.lit) :is(.js-only, .lit-only) {
   display: none !important;
 }
@@ -303,14 +300,6 @@ html:not(.lit) :is(.js-only, .lit-only) {
 }
 .skip {
   top: 4.6rem;
-}
-@media (max-width: 40rem) {
-  .long {
-    display: none;
-  }
-  .short {
-    display: inline;
-  }
 }
 
 /* a phone: the picture above, the words under it */

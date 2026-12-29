@@ -859,15 +859,6 @@ html:not(.js) .snow {
     min-height: 44px;
     align-items: center;
   }
-  .front .top a:last-child span:first-child {
-    display: none;
-  }
-  .front .top a:last-child .brief {
-    display: inline;
-  }
-}
-.front .top .brief {
-  display: none;
 }
 html:not(.js) .front :is(.top, .links, .snow, .night) a {
   display: inline-flex;
@@ -883,12 +874,6 @@ html:not(.js) .snow .apps {
 @media (max-width: 29rem) {
   html:not(.js) .front .top {
     padding-block: 0;
-  }
-  html:not(.js) .front .top a:last-child span:first-child {
-    display: none;
-  }
-  html:not(.js) .front .top a:last-child .brief {
-    display: inline;
   }
   html:not(.js) .night {
     padding-inline: 1rem;

@@ -537,23 +537,12 @@ html:not(.js) .front .top {
 .front .exits.exits.exits {
   left: clamp(14rem, 27vw, 31rem);
 }
-.front .top .short {
-  display: none;
-}
 @media (max-aspect-ratio: 95/100), (max-width: 52rem) {
   :root {
     --exits-top: 3.15rem;
   }
   .front .exits.exits.exits {
     left: 0.78rem;
-  }
-}
-@media (max-width: 23.75rem) {
-  .front .top .short {
-    display: inline;
-  }
-  .front .top .long {
-    display: none;
   }
 }
 /* On a short wall, hang the taps just above the caption. */

@@ -224,9 +224,6 @@ body {
   padding-top: 1.15rem;
   pointer-events: none;
 }
-.top .brief {
-  display: none;
-}
 .top a {
   min-height: 44px;
   pointer-events: auto;
@@ -807,14 +804,6 @@ html:not(.lit) .front .talks p {
   }
   .edge .words .outs {
     margin-top: 0.3rem;
-  }
-}
-@media (max-width: 43rem) {
-  .front .top a:last-child span:first-child {
-    display: none;
-  }
-  .front .top .brief {
-    display: inline;
   }
 }
 @media (max-width: 34rem) and (min-aspect-ratio: 6/5) {

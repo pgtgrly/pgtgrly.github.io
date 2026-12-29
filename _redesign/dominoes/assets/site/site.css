@@ -498,9 +498,6 @@ html:not(.lit) .chain {
   margin: clamp(1.2rem, 4svh, 3rem) auto;
 }
 .lit .chain,
-.top .brief {
-  display: none;
-}
 .front .sheet,
 .front .slab {
   overflow-wrap: anywhere;
@@ -520,12 +517,6 @@ html:not(.lit) .chain {
   flex-wrap: wrap;
 }
 @media (max-width: 47rem) {
-  .top .brief {
-    display: inline;
-  }
-  .top .long {
-    display: none;
-  }
   .front .top :is(a, button) {
     font-size: 0.94rem;
     padding-inline: 0.42rem;

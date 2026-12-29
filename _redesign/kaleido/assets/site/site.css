@@ -1000,16 +1000,7 @@ html:not(.js) .front .game {
 .front .nav a {
   white-space: nowrap;
 }
-.front .nav .wide span + span {
-  display: none;
-}
 @media (max-width: 27rem) {
-  .front .nav .wide span:first-child {
-    display: none;
-  }
-  .front .nav .wide span + span {
-    display: inline;
-  }
   .front .nav a {
     display: inline-flex;
     align-items: center;
@@ -1050,12 +1041,6 @@ html:not(.js) .front .game {
   }
   .js .front .exits {
     transform: translateX(50%);
-  }
-  .js .front .nav .wide span:first-child {
-    display: none;
-  }
-  .js .front .nav .wide span + span {
-    display: inline;
   }
   .js .front .nav {
     padding-block: 0.24rem 0.75rem;

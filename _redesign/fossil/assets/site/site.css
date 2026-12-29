@@ -114,9 +114,6 @@ body.front {
   font: 700 1rem/1.2 var(--body);
   text-decoration: none;
 }
-.top .short {
-  display: none;
-}
 .front .top a:hover {
   text-decoration: underline;
 }
@@ -508,12 +505,6 @@ html:not(.js) .shells li:nth-child(even) {
   }
 }
 @media (max-width: 47.99rem) {
-  .top .long {
-    display: none;
-  }
-  .top .short {
-    display: inline;
-  }
   .studio,
   .work {
     grid-template-columns: minmax(0, 1fr);

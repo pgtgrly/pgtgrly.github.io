@@ -48,9 +48,6 @@
   text-decoration-thickness: 0.09em;
   text-underline-offset: 0.16em;
 }
-.top .brief {
-  display: none;
-}
 .front .flip a:hover,
 .front .flip a:focus-visible {
   background: #fff;
@@ -757,14 +754,6 @@ html:not(.live) .drawers li {
 .front .two {
   overflow-wrap: anywhere;
 }
-@media (max-width: 25rem) {
-  .front .top a:last-child span:first-child {
-    display: none;
-  }
-  .front .top .brief {
-    display: inline;
-  }
-}
 @media (max-width: 64rem), (max-height: 49rem), (max-aspect-ratio: 9/10) {
   .stage:not(.hero) {
     padding-block: 2rem 4.6rem;
@@ -934,12 +923,6 @@ html:not(.live) .drawers li {
       font-size: clamp(1.8rem, 5vw, 2.75rem);
     }
     @media (max-width: 40rem) {
-      .front .top a:last-child span:first-child {
-        display: none;
-      }
-      .front .top .brief {
-        display: inline;
-      }
       .front .studio h2 {
         font-size: 2rem;
       }

@@ -715,9 +715,6 @@ html:not(.js) .app h3 .cel-print {
 .js .row {
   overflow-anchor: none;
 }
-.top .brief {
-  display: none;
-}
 .js .row[style*='--spill'] .copy {
   overflow: hidden;
 }
@@ -726,14 +723,6 @@ html:not(.js) .app h3 .cel-print {
 }
 .front .end .copy li a {
   text-align: center;
-}
-@media (max-width: 51rem) {
-  .front .top .long {
-    display: none;
-  }
-  .front .top .brief {
-    display: inline;
-  }
 }
 .js.low {
   font-size: 100%;

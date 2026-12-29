@@ -580,20 +580,9 @@ html:not(.js) .app h3 .screen-print {
 .signals {
   display: contents;
 }
-.front .top .brief {
-  display: none;
-}
 .front .six .go a {
   min-width: 44px;
   justify-content: center;
-}
-@media (max-width: 67rem) {
-  .front .top .long {
-    display: none;
-  }
-  .front .top .brief {
-    display: inline;
-  }
 }
 @media (min-width: 500px) and (max-height: 724px),
   (min-width: 500px) and (max-width: 1080px) and (min-aspect-ratio: 9/10) {

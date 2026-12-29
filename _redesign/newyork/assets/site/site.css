@@ -55,9 +55,6 @@ html {
   padding: 0.5rem 0.7rem;
   text-decoration: none;
 }
-.top .brief {
-  display: none;
-}
 .top a:hover {
   text-decoration: underline;
 }
@@ -661,12 +658,6 @@ html.js:not(.lit) .app h3 .shop-brass {
     align-items: center;
     min-height: 44px;
     padding: 0.18rem 0.45rem;
-  }
-  .top a:last-of-type span:first-child {
-    display: none;
-  }
-  .top .brief {
-    display: inline;
   }
   .front .exits.exits.exits {
     left: 0.38rem;

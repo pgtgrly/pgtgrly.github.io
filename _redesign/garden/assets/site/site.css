@@ -800,9 +800,6 @@ html:not(.lit) .exits.exits.exits {
 .lit .plot {
   padding-bottom: max(4.3rem, env(safe-area-inset-bottom) + 3.8rem);
 }
-.far .short {
-  display: none;
-}
 .front :is(.top, .slabs, .slips, .links, .note) a,
 .front .note button,
 .front .sound,
@@ -830,12 +827,6 @@ html:not(.lit) .exits.exits.exits {
   margin-bottom: 0.25rem;
 }
 @media (max-width: 64rem) {
-  .far .long {
-    display: none;
-  }
-  .far .short {
-    display: inline;
-  }
   .front .exits.exits.exits {
     left: 42vw;
   }

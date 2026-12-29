@@ -103,9 +103,6 @@ html:not(.lit) .talks {
   flex-wrap: wrap;
   gap: 0.2rem 1.6rem;
 }
-.top .short {
-  display: none;
-}
 .talks li {
   padding: 0.7rem 0;
 }
@@ -572,12 +569,6 @@ html:not(.lit) .world {
   }
   .lost .aside.aside.aside {
     margin-top: 1.1rem;
-  }
-  .top .long {
-    display: none;
-  }
-  .top .short {
-    display: inline;
   }
   .lit .top {
     gap: clamp(0.7rem, 4.7vw, 1.5rem);

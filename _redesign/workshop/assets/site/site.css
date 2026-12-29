@@ -442,16 +442,7 @@ html.software:not(.tall) .front .copy {
   }
 }
 
-.front .top .short {
-  display: none;
-}
 @media (max-width: 31rem) {
-  .front .top .short {
-    display: inline;
-  }
-  .front .top .long {
-    display: none;
-  }
   html:not(.lit) .front h2 {
     font-size: min(1.8rem, 8.4vw);
   }
@@ -474,12 +465,6 @@ html.software:not(.tall) .front .copy {
   padding-top: max(var(--village), var(--ground));
 }
 @media (max-width: 44rem) {
-  .lit .front .top .short {
-    display: inline;
-  }
-  .lit .front .top .long {
-    display: none;
-  }
   .lit:not(.tall) .top {
     top: 0;
     right: auto;

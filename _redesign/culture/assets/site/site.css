@@ -62,9 +62,6 @@ html:not(.lit) .top {
   color: #15181b;
   pointer-events: auto;
 }
-.top .short {
-  display: none;
-}
 .top a:hover {
   text-decoration: underline;
 }
@@ -316,12 +313,6 @@ html:not(.lit) .hero .bio {
   .top {
     justify-content: space-between;
     padding: 0.4rem;
-  }
-  .top .long {
-    display: none;
-  }
-  .top .short {
-    display: inline;
   }
   .tools {
     justify-content: flex-end;

@@ -571,9 +571,6 @@
   border-top: 1px solid #b5824d;
   box-shadow: 0 -4px 15px #13060299;
 }
-.board .wide span + span {
-  display: none;
-}
 .slip a,
 .js .board a,
 .js .stops button,
@@ -776,12 +773,6 @@
   .js .stops {
     padding: 0 0.8rem 0 0;
     gap: 0.4rem;
-  }
-  .board .wide span:first-child {
-    display: none;
-  }
-  .board .wide span + span {
-    display: inline;
   }
   .slip p {
     gap: 0 1.4rem;
@@ -1359,12 +1350,6 @@ html:not(.js) .front .board a {
   min-height: 44px;
 }
 @media (max-width: 23.5rem) {
-  .front .board .wide span:first-child {
-    display: none;
-  }
-  .front .board .wide span + span {
-    display: inline;
-  }
   .front .board {
     gap: 0.85rem;
   }

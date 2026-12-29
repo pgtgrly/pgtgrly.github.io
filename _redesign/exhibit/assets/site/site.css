@@ -153,17 +153,6 @@ main > .part {
 .front .skip:focus {
   z-index: 9;
 }
-.top .short {
-  display: none;
-}
-@media (max-width: 560px) {
-  .top .long {
-    display: none;
-  }
-  .top .short {
-    display: inline;
-  }
-}
 
 /* with it: the picture stays, the page scrolls behind */
 .lit .world {

@@ -25,9 +25,6 @@
 }
 .world,
 .js-only,
-.short {
-  display: none;
-}
 html:not(.lit) :is(.js-only, .lit-only) {
   display: none !important;
 }
@@ -523,12 +520,6 @@ html:not(.lit) :is(.js-only, .lit-only) {
   top: 0.4rem;
   justify-content: space-between;
 }
-.narrow .long {
-  display: none;
-}
-.narrow .short {
-  display: inline;
-}
 .narrow .desk {
   left: 1.3rem;
   right: 1.3rem;
@@ -678,12 +669,6 @@ html:not(.lit) :is(.talks, .talks-more, .posts-list, .links) {
     right: 1.3rem;
     top: 0.4rem;
     justify-content: space-between;
-  }
-  .top .short {
-    display: inline;
-  }
-  .top .long {
-    display: none;
   }
 }
 .lit .studio [data-do='light']:disabled {
@@ -950,14 +935,6 @@ html:not(.lit) .app .impression {
   inset: 5svh 0 auto;
   margin-inline: auto;
   width: min(64vw, 34svh);
-}
-@media (max-width: 52rem) {
-  .front .top .long {
-    display: none;
-  }
-  .front .top .short {
-    display: inline;
-  }
 }
 @media (max-width: 44rem) and (orientation: landscape) {
   .first .tag span {
