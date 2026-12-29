@@ -392,6 +392,13 @@ html:not(.developing, .lit) :is(.live, .vista) {
     background: linear-gradient(#100e1500, #100e15e3 2.1rem, #100e15 6.6rem);
   }
 }
+/* In the last view keep the picture clear of the fixed links even
+   after scrolling right down to the edge of a short phone. */
+@media screen and (max-width: 23rem) and (max-height: 41rem) and (orientation: portrait) {
+  :is(.lit, .developing) .front footer.stop {
+    padding-bottom: 1.5rem;
+  }
+}
 @media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
   .inner .rift {
     height: 4.9rem;

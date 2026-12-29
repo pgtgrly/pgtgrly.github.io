@@ -486,6 +486,19 @@ footer .sail h2 {
   :is(.lit, .developing) [data-stop='letters'] .sail {
     padding-block: 1rem 1.25rem;
   }
+}
+@media screen and (max-width: 23rem) and (max-height: 41rem) and (orientation: portrait) {
+  :is(.lit, .developing) footer.roof {
+    padding-bottom: 1.33rem;
+  }
+  footer.roof .view {
+    height: min(27.4svh, 75vw);
+  }
+  [data-stop='lamps'] .sail {
+    padding-bottom: 1.14rem;
+  }
+}
+@media screen and (max-width: 47.5rem) and (orientation: portrait) {
   :is(.lit, .developing) ol.wire {
     margin-top: 0.51rem;
   }
