@@ -1,0 +1,112 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop landing" data-stop="name">
+  <div class="menu">
+    <nav aria-label="Site">
+      <a href="/blog/">{{ t.say.blog }}</a>
+      <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+      <a href="{{ t.studio.url }}">Studio</a>
+    </nav>
+    {% include exits.html %}
+  </div>
+  <h1 data-view><span>{{ t.name }}</span></h1>
+  <div class="radio">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap the rover to launch a scout.</button></p>
+  </div>
+</header>
+<main id="more">
+  <section class="stop quarry" data-stop="talks" aria-labelledby="meet">
+    <div class="prospect">
+      <div class="window" data-view></div>
+      <p class="aside live"><button type="button" data-tap>Tap to drill a geode.</button></p>
+    </div>
+    <div class="vein">
+      <h2 id="meet">Talks</h2>
+      <p class="work">{{ t.job }} {{ t.talking }}</p>
+      <ul class="events">
+        {% for k in t.talks %}
+        <li><a href="{{ k.url }}">
+          <strong>{{ k.short }}</strong>
+          <span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span>
+        </a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop lab" data-stop="studio" aria-labelledby="shop">
+    <div class="window" data-view></div>
+    <div class="case">
+      <div class="mission">
+        <h2 id="shop">{{ t.studio.name }}</h2>
+        <p class="about">{{ t.studio.line | join: " " }} {{ t.studio.about }} <span class="crew">{{ cast_line }}</span></p>
+      </div>
+      <div class="levers">
+        <p class="aside live"><button type="button" data-tap>Tap to scan the sample.</button></p>
+        <a class="visit" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+      </div>
+      <div class="specimen">
+        {% if game %}{% include apps-start.html %}
+        {% for game in apps %}{% include app.html %}
+        <div class="app">
+          <h3>{{ game.name }}</h3>
+          <p>{{ game_line }}</p>
+          <a href="{{ game.link }}">{{ game.when }}</a>
+        </div>
+        {% endfor %}
+        {% include apps-end.html %}{% endif %}
+      </div>
+    </div>
+  </section>
+  <section class="stop survey" data-stop="writing" aria-labelledby="writing">
+    <div class="trail">
+      <div class="window" data-view></div>
+      <p class="aside live"><button type="button" data-tap>Tap to follow the tyre tracks.</button></p>
+    </div>
+    <div class="map">
+      <div class="scale">
+        <h2 id="writing">Writing</h2>
+        <a class="more" href="/blog/">{{ t.say.posts }}</a>
+      </div>
+      <ol class="stories">
+        {% for q in site.posts limit: 5 %}
+        <li><a href="{{ q.url }}">
+          <strong>{{ q.title }}</strong>
+          <span>{{ q.date | date: "%B %Y" }}</span>
+        </a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="stop relay" data-stop="end" aria-labelledby="find">
+  <div class="window" data-view></div>
+  <div class="camp">
+    <h2 id="find">Find me</h2>
+    <p class="aside live"><button type="button" data-tap>Tap the dish to call a satellite.</button></p>
+    <ul class="contact-rows">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="return-rows">
+      {% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}
+      <a href="#top">Back to the rover</a>
+    </p>
+  </div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>
