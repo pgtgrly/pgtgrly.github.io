@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Six printed plates. Each one is plain and still; whatever else you see, you brought with you.
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { plates, run, wake, pinned, still } from './unseen/bench.js';
 import { name } from './unseen/name.js';
 import { apps } from './apps.js';
@@ -27,7 +28,11 @@ const all = {
   },
   stops = $$('.stop'),
   N = stops.length;
-const lay = () => plates.forEach((p) => p.fit());
+const turns = pageTurns();
+const lay = () => {
+  plates.forEach((p) => p.fit());
+  turns.fit();
+};
 lay();
 root.classList.add('lit');
 let w = innerWidth,
