@@ -156,6 +156,9 @@ export class Page {
   #over(el, { x, y, n, rows }, said, { size, icon, side }) {
     const { cw, rh } = this.grid;
     const { print } = this.wall;
+    // These exact lines were inked on the two halves of each card
+    // above. The matching HTML stays transparent and selectable.
+    el.setAttribute('data-painted', '');
     el.classList.add('said');
     el.style.cssText = `left:${x * cw}px;top:${y * rh}px;width:${n * cw + 1}px;height:${rows * rh}px;font-size:${print.size * size}px;padding-left:${icon * cw}px;text-align:${side}`;
     // Allow for the tilt of the wall in the corners. The app link
