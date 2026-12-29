@@ -35,7 +35,7 @@ export class Eye {
     const s = smooth(0, 1, t);
     // half way it looks at the front of the step between the two
     const mid = next.between?.(places[i]) ?? {
-      at: [places[i].streams()[0].x, next.o.y + next.rise * 0.55, next.o.z],
+      at: [places[i].streamX ?? 0, next.o.y + next.rise * 0.55, next.o.z],
       pitch: NOD,
       yaw: 0,
       high: Math.min(a.high, b.high) * CLOSE,

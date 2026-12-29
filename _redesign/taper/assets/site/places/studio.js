@@ -61,7 +61,18 @@ const SNUFF = [7, 12]; // Botch has a go at Fetch's tail this often, seconds
 export class Studio extends Place {
   constructor(world) {
     super(world, 'studio');
-    this.set = KINDS[this.kind];
+    const layout = KINDS[this.kind];
+    // On a shallow table give the type and the three figures separate
+    // halves of the same board. Keep the fuse and the tail together.
+    this.set = world.low
+      ? {
+          ...layout,
+          shelf: { ...layout.shelf, y: 1.27, tall: 1.42 },
+          botch: { ...layout.botch, x: 0.64, k: 1.1 },
+          bomb: { ...layout.bomb, x: 2.04, r: 0.47 },
+          fetch: { ...layout.fetch, x: 3.84, k: 1.13 },
+        }
+      : layout;
     this.frame = this.set.frame;
     this.key = 24;
     Object.assign(this, {
@@ -87,8 +98,13 @@ export class Studio extends Place {
     const note = this.pin($('.studio > .aside'), aw, [ax, ay, world.tall ? set.front + 0.01 : 0.02]);
     if (world.low) {
       const { w, h } = world;
-      this.fit(words, w * 0.036, Math.min(56, h * 0.155), w * 0.445);
-      this.fit(note, w * 0.615, Math.max(43, h * 0.135), w * 0.34);
+      this.fit(words, w * 0.036, Math.max(52, h * 0.12), w * 0.445);
+      this.fit(note, w * 0.545, Math.max(57, h * 0.14), w * 0.421);
+    } else if (world.tall && world.h < 784) {
+      // Leave the front of the shelf clear, including the flame above
+      // a full-size app candle. A longer account can move up the board.
+      const margin = Math.max(17, world.w * 0.062);
+      this.fit(words, margin, Math.max(62, world.h * 0.09), world.w - 2 * margin, world.h * 0.46);
     }
     this.letters = this.row();
     const { r, x, z } = set.bomb;
@@ -274,12 +290,12 @@ export class Studio extends Place {
     const f = this.tailFlame;
     return [f.x, f.y, f.z];
   }
-  streams() {
+  streams(below) {
     if (this.world.tall)
       return [
-        { x: 1.88, long: 1, fat: 0.075 },
+        { x: below.rim, long: 1, fat: 0.075, wild: 0.04 },
         { x: 1.55, long: 0.09, born: 0.1, lasts: 0.6 },
-        { x: -1.98, long: 0.42, born: 0, lasts: 0.8, fat: 0.07 },
+        { x: -below.rim, long: 0.42, born: 0, lasts: 0.8, fat: 0.07, wild: 0.04 },
       ];
     return [
       { x: 1.25, long: 1 },
@@ -388,7 +404,7 @@ export class Studio extends Place {
     for (const l of this.letters) {
       // at the bang all of them slump, and stand up again in another order
       const want = !this.times ? (l.t.late ? 1 : 0.02) : t < 90 ? 1 - 0.98 * grow : 0.02;
-      l.burnt = ease(l.burnt, want, dt, 9);
+      l.burnt = calm() ? want : ease(l.burnt, want, dt, 9);
       l.lump.want = clamp(l.burnt);
       l.mesh.visible = l.burnt < 0.97;
       this.tend(l, part, time);
@@ -413,9 +429,12 @@ export class Studio extends Place {
   // what the two of them do
   play(here, dt, time) {
     const { botch, fetch, set, topFlame, tailFlame, fuse, since } = this;
-    botch.show(here);
-    fetch.show(here);
-    this.fizz?.show(!!this.featured && here);
+    // While the visitor reads the posts the worker can make each
+    // figure a joint at a time, in between requests for visible wax.
+    const next = this.world.places[this.world.here.i + 1] === this;
+    botch.show(here, next);
+    fetch.show(here, next);
+    this.fizz?.show(!!this.featured && here, this.featured && next);
     if (!here) {
       topFlame.size = tailFlame.size = topFlame.light = tailFlame.light = 0;
       return;
@@ -502,6 +521,10 @@ export class Studio extends Place {
       [botch, topFlame, 0.42],
       [fetch, tailFlame, 0.3],
     ]) {
+      if (!p.group.visible) {
+        f.size = f.light = 0;
+        continue;
+      }
       const w = p.wick();
       Object.assign(f, {
         x: w.x,

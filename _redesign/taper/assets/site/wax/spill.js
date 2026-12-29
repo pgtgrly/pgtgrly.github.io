@@ -14,12 +14,17 @@ export class Lake {
     Object.assign(this, spec);
     const v = (this.v = new Volume(spec.box, spec.cell));
     this.lines = new Float32Array(v.nx * v.nz).fill(CLEAR);
-    if (!spec.strokes) return;
-    const far = distance(spec.strokes);
+    // The irregular edges and the speckle are fixed to the tabletop.
+    // Only the footprint and the height of the wax change between pours.
+    this.wave = new Float64Array(v.nx * v.nz);
+    this.speckle = new Float64Array(v.nx * v.nz);
+    const far = spec.strokes && distance(spec.strokes);
     for (let k = 0, n = 0; k < v.nz; k++)
       for (let i = 0; i < v.nx; i++, n++) {
         const [x, z] = [v.min[0] + i * v.cell, v.min[2] + k * v.cell];
-        this.lines[n] = far(x, z) - spec.pen * (1 + 0.22 * noise(x * 2.3, z * 2.3, 1));
+        this.wave[n] = fbm(x * 2.1, z * 2.1, 3, 3);
+        this.speckle[n] = 0.012 * noise(x * 3, z * 3, 9);
+        if (far) this.lines[n] = far(x, z) - spec.pen * (1 + 0.22 * noise(x * 2.3, z * 2.3, 1));
       }
   }
   at(burnt) {
@@ -30,7 +35,7 @@ export class Lake {
     for (let k = 0; k < nz; k++)
       for (let i = 0; i < nx; i++) {
         const [x, z] = [min[0] + i * cell, min[2] + k * cell];
-        const wave = fbm(x * 2.1, z * 2.1, 3, 3);
+        const wave = this.wave[i + k * nx];
         let d = CLEAR;
         for (const [fx, fz, much, late] of feet) {
           const r = much * Math.sqrt(clamp((grown + 0.14 - late) / (1.14 - late)));
@@ -41,7 +46,7 @@ export class Lake {
           d = d * (1 - drawn) + Math.min(lines[i + k * nx] + 0.02 * wave, d + drawn * 0.5) * drawn;
         // the edge of something that has set stands up round, and the middle is nearly flat
         const high = thick * (1 + drawn * 0.35);
-        const h = d < 0 ? high * (1 - Math.exp(d * 9 * (1 + drawn))) + 0.012 * noise(x * 3, z * 3, 9) : -d;
+        const h = d < 0 ? high * (1 - Math.exp(d * 9 * (1 + drawn))) + this.speckle[i + k * nx] : -d;
         for (let j = 0; j < ny; j++) {
           const y = min[1] + j * cell;
           g[i + (j + k * ny) * nx] = d < 0 ? Math.max(y - h, d * 0.7) : Math.hypot(d, Math.max(y, 0)) + 0.004;
@@ -92,7 +97,7 @@ export class Fall {
   }
   at(burnt) {
     const { v } = this;
-    v.run.fill(CLEAR);
+    v.run.fill(CLEAR, 0, v.length);
     for (const r of this.runs) {
       const t = (burnt - r.born) / r.lasts;
       if (t <= 0) continue;

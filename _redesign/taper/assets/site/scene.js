@@ -2,6 +2,7 @@
 // The way in: starts the world, follows the scrolling, keeps it as sharp as the machine can bear, and hands on what the visitor does.
 import { bookmark, readingApp } from './reader.js';
 import { whileVisible } from './visible.js';
+import { paced } from './surface.js';
 import { Aside } from './aside.js';
 import { Hands } from './hands.js';
 import { $, calm, clamp, ease, pinned, root, still } from './page.js';
@@ -32,7 +33,7 @@ const place = () => {
   world.here = world.line.at(pin === null ? y : world.line.scroll(pin));
 };
 function long() {
-  run.style.height = `${(world.line.long + 1) * world.h}px`;
+  run.style.height = `${world.line.long * world.h + innerHeight}px`;
 }
 
 function frame(now) {
@@ -41,20 +42,25 @@ function frame(now) {
   if (!world || !world.ready) return;
   const dt = Math.min(TICK, ms / 1000);
   const where = scrollY / world.h;
-  const want = calm() || now - moved >= IDLE ? world.line.rest(where) : where;
+  const quiet = calm();
+  const want = quiet || now - moved >= IDLE ? world.line.rest(where) : where;
+  const wax = world.foundry;
+  const changed = want !== world.shown;
+  if (quiet && !changed && !wax.dirty && (wax.worker || wax.settled)) return;
   y = calm() || Math.abs(y - want) > 1.5 ? want : ease(y, want, ms / 1000, FOLLOW);
   if (Math.abs(y - want) < 0.0004) y = want;
   place();
   band.mood(world.here.i + (world.here.t > 0.5 ? 1 : 0));
   band.along = clamp(world.here.u / (world.places.length - 1));
-  // with reduced motion nothing moves by itself: a new picture only when one has scrolled or something has changed
-  if (calm() && want === world.shown && world.foundry.settled && !world.foundry.dirty && frames > 4) return;
-  if (want !== world.shown) frames = 0;
   world.shown = want;
-  world.step(dt);
+  world.step(quiet ? TICK : dt);
+  // First position the words and show the new tier. The worker can
+  // return many candles in small batches. Present their finished wax
+  // together instead of redrawing both sides of the mirror for each.
+  if (quiet && !changed && !wax.settled) return;
   world.draw();
-  button.look(now);
-  sharpen(ms);
+  button.look(quiet ? undefined : now);
+  if (!quiet) sharpen(ms);
 }
 function sharpen(ms) {
   slow = slow * 0.96 + ms * 0.04;
@@ -75,21 +81,45 @@ function sharpen(ms) {
 let turned;
 function resized() {
   clearTimeout(turned);
-  turned = setTimeout(() => {
-    if (innerWidth === world.w && Math.abs(innerHeight - world.h) < 120 && innerWidth / innerHeight < 1)
-      return; // only the address bar
-    if (innerWidth === world.w && innerHeight === world.h) return;
+  const arrange = () => {
+    const width = canvas.clientWidth,
+      height = canvas.clientHeight;
+    if (!width || !height || !root.classList.contains('lit')) return;
+    if (
+      width === world.w &&
+      (height === world.h || (Math.abs(height - world.h) < 120 && width / height < 0.8 && world.tall))
+    ) {
+      // Let a mobile address bar change the visible height without
+      // recasting every candle. Project the pins onto the same glass.
+      long();
+      if (world.port !== height) {
+        world.port = height;
+        world.pins.draw(world.here);
+        button.look();
+      }
+      return;
+    }
     const { i, u } = world.here;
     const selected = world.places[i].name === 'apps' && readingApp(false);
     world.close();
     world.build();
-    world.warm();
     long();
     y = selected ? world.line.stop(i, world.places[i].share(selected)) : world.line.scroll(u);
     place();
     world.shown = null;
-    if (pin === null) scrollTo({ top: y * innerHeight, behavior: 'instant' });
-  }, 180);
+    if (pin === null) scrollTo({ top: y * world.h, behavior: 'instant' });
+    // Let the visitor keep reading and choosing an app even while
+    // the new shelves wait for their shaders.
+    world.eye.step(world.here);
+    world.pins.draw(world.here);
+    button.look();
+    world.warm();
+  };
+  // A quarter turn moves the controls to the other side of the glass.
+  // Only debounce gradual changes, such as dragging a window edge.
+  if (world.w > world.h !== innerWidth > innerHeight && Math.abs(innerWidth - world.w) > world.w * 0.3)
+    arrange();
+  else turned = setTimeout(arrange, 180);
 }
 
 // a link that gets the focus brings its place with it
@@ -158,7 +188,7 @@ async function begin() {
     scrollTo({ top: y * world.h, behavior: 'instant' });
   });
   // A resize may have happened before the listener could be attached.
-  if (world.w !== innerWidth || world.h !== innerHeight) resized();
+  if (world.w !== canvas.clientWidth || world.h !== canvas.clientHeight) resized();
   if (pin === null && Math.abs(world.line.scroll(world.here.u) - y) > 0.002) {
     place();
     world.step(0);
@@ -170,15 +200,24 @@ async function begin() {
   addEventListener('resize', resized);
   addEventListener('scroll', () => (moved = performance.now()), { passive: true });
   document.addEventListener('focusin', follow);
-  if (pinned === null)
-    whileVisible(frame, {
+  if (pinned === null) {
+    const spin = paced(world.look.r.getContext(), frame);
+    const stop = whileVisible((now) => (calm() ? frame(now) : spin(now)), {
       resume(time) {
         last = time;
       },
+      pause() {
+        spin.cancel();
+      },
     });
+    canvas.addEventListener('webglcontextlost', stop, { once: true });
+  }
 }
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   root.classList.remove('js', 'lit');
+  clearTimeout(turned);
+  world?.close();
+  world?.grain?.dispose();
 });
 await begin();

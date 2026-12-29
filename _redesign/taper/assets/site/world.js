@@ -6,7 +6,7 @@ import { Breath } from './breath.js';
 import { Eye } from './eye.js';
 import { Flames } from './flame.js';
 import { FLAMES, light } from './light.js';
-import { clamp, mix, smooth } from './page.js';
+import { clamp, mix, pinned, query, smooth } from './page.js';
 import { Pins } from './pins.js';
 import { Apps } from './places/apps.js';
 import { Comb } from './places/comb.js';
@@ -35,13 +35,28 @@ const HOME = [0.03, 0.8]; // on the way back up all of them do, for so long
 export class World {
   constructor(canvas, { still, onSound }) {
     Object.assign(this, { time: 0, still, onSound, dark: 0, scale: 1 });
-    this.look = new Look(canvas, { still });
+    this.canvas = canvas;
+    const look = (this.look = new Look(canvas, { still }));
+    // The studio and its text remain at native resolution. Choose the
+    // buffer budget before creating the table or warming the shaders.
+    const gl = look.r.getContext();
+    const card = gl.getExtension('WEBGL_debug_renderer_info');
+    const soft = /swiftshader|llvmpipe|software|basic render/i.test(
+      gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+    );
+    this.basic = soft && pinned === null && !query.has('still') && !query.has('fine');
+    if (this.basic) {
+      look.samples = 0;
+      if (still) look.pixels = 470000;
+      else look.scale = 0.52;
+    } else if (look.compact) look.samples = 2;
     this.cam = new T.PerspectiveCamera(18, 1, 4, 140);
     this.build();
   }
   // all that depends on whether it is wide or tall
   build() {
-    Object.assign(this, { w: innerWidth, h: innerHeight });
+    this.w = this.canvas.clientWidth || innerWidth;
+    this.h = this.port = this.canvas.clientHeight || innerHeight;
     this.aspect = this.w / this.h;
     this.tall = this.aspect < TALL;
     this.low = !this.tall && (this.w < 950 || this.h < 560);
@@ -51,17 +66,24 @@ export class World {
     this.scene = new T.Scene();
     this.foundry = new Foundry();
     this.flames = new Flames();
-    this.mirror = new Mirror();
+    this.mirror = new Mirror(this.basic || this.look.low ? 0.25 : 0.34);
     this.room = new Room();
     this.steps = new Steps(this);
     this.places = TIERS.map((Kind) => new Kind(this)).filter((p) => p.el);
     for (const p of this.places) p.plan();
     this.steps.lay(this.places);
     for (const p of this.places) p.build();
-    this.rivers = this.places
-      .slice(0, -1)
-      .filter((p, i) => this.places[i + 1].rise > 0)
-      .map((p, i) => new River(this, p, this.places[i + 1], p.streams()));
+    this.rivers = [];
+    for (let i = 1; i < this.places.length; i++) {
+      const above = this.places[i - 1],
+        below = this.places[i];
+      if (below.rise <= 0) continue;
+      // Lay out the streams once. The camera follows the very same
+      // bead of wax instead of laying out each stream on every frame.
+      const streams = above.streams(below);
+      above.streamX = streams[0].x;
+      this.rivers.push(new River(this, above, below, streams));
+    }
     this.line = new Timeline(this.places);
     this.here ??= this.line.at(0);
     this.eye = new Eye(this);
@@ -179,9 +201,13 @@ export class World {
     for (const p of this.places) p.off?.();
     this.foundry.close();
     this.mirror.target.dispose();
+    const parts = new Set();
     this.scene.traverse((o) => {
-      o.geometry?.dispose();
-      o.material?.dispose?.();
+      if (o.geometry) parts.add(o.geometry);
+      if (Array.isArray(o.material)) {
+        for (const mat of o.material) parts.add(mat);
+      } else if (o.material) parts.add(o.material);
     });
+    for (const part of parts) part.dispose();
   }
 }

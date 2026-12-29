@@ -47,7 +47,13 @@ const SHELF = { y: 2.95, z: -1.3, deep: 0.62 }; // on a phone the first word sta
 export class Name extends Place {
   constructor(world) {
     super(world, 'name');
-    this.set = KINDS[this.kind];
+    const layout = KINDS[this.kind];
+    // Keep the letters and their reflections. On a shorter phone, move
+    // the lip of the shelf back so that the first links sit above the fold.
+    this.set =
+      world.tall && world.h < 780
+        ? { ...layout, edge: mix(4.08, layout.edge, smooth(568, 780, world.h)) }
+        : layout;
     this.frame = this.squat(this.set.frame);
     this.letters = [];
     this.key = 13;
@@ -96,8 +102,13 @@ export class Name extends Place {
     if (tall) this.shelf(reach);
     this.pour(reach, strokes, gaps[0] ?? 0);
     const el = $('[data-pin="bio"]');
-    const [tx, ty] = set.text;
-    const bio = this.pin(el, set.room, [tx, ty, set.edge + 0.01]);
+    const [, ty] = set.text;
+    const compact = tall && set.edge < KINDS.tall.edge;
+    const room = compact
+      ? (world.w - 2 * Math.max(16, world.w * 0.055)) / (this.ppu * this.nearer([0, ty, set.edge + 0.01]))
+      : set.room;
+    const tx = compact ? -room / 2 : set.text[0];
+    const bio = this.pin(el, room, [tx, ty, set.edge + 0.01]);
     const note = this.pin(
       $('.aside', this.el),
       set.note,

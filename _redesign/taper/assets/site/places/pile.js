@@ -136,7 +136,12 @@ export class Pile extends Place {
     });
     this.top(front);
     const [hx, hy] = set.head;
-    this.pin($('.heading', this.el), 2.4, [hx, this.tallness + (world.tall ? hy : 1.1), 0.03]);
+    const heading = this.pin($('.heading', this.el), 2.4, [
+      hx,
+      this.tallness + (world.tall ? hy : 1.1),
+      0.03,
+    ]);
+    if (world.low) this.fit(heading, world.w * 0.062, Math.max(58, world.h * 0.13), world.w * 0.26);
     const aside = $('.aside', this.el);
     this.pin(aside, world.tall ? 2.2 : 2.1, world.tall ? [hx, -0.42, this.front + 0.01] : [hx, 0.95, 0.03]);
   }
@@ -218,13 +223,13 @@ export class Pile extends Place {
     this.falls.mesh.position.set(0, this.tallness, BACK + DEEP);
     group.add(this.lake.mesh, this.falls.mesh);
   }
-  streams() {
+  streams(below) {
     // the text of the studio is on the left, so it keeps to the right
     if (this.world.tall)
       return [
-        { x: 1.95, long: 1, fat: 0.07 },
+        { x: below.rim, long: 1, fat: 0.07, wild: 0.04 },
         { x: 1.6, long: 0.1, born: 0.1, lasts: 0.6 },
-        { x: -1.95, long: 0.5, born: 0, lasts: 0.8, fat: 0.07 },
+        { x: -below.rim, long: 0.5, born: 0, lasts: 0.8, fat: 0.07, wild: 0.04 },
       ];
     return [
       { x: 0.25, long: 1 },

@@ -107,8 +107,13 @@ class Puppet {
     uEye.value.w = this.glad;
     uLook.value.set(...this.look);
   }
-  show(on) {
-    for (const l of this.lumps) l.on = on;
+  show(on, next) {
+    // Show a whole puppet, even after a jump straight to the studio.
+    this.group.visible = on && this.lumps.every((l) => l.has !== null);
+    for (const l of this.lumps) {
+      l.on = on;
+      l.ahead = next && !on;
+    }
   }
   // a place on one of its joints, on the whole scene
   where(joint, x, y, z) {

@@ -52,10 +52,20 @@ export class Place {
     return at[1] + ((z - at[2]) * Math.sin(p) - half) / Math.cos(p);
   }
   // words that lie on a surface: `o` is the top left corner, `wide` is in units
-  pin(el, wide, o, turn = 0, flat = false) {
+  pin(el, wide, o, turn = 0, flat = false, density = null) {
     if (!el) return null;
     const long = flat ? 1 / Math.sin((this.frame.pitch * Math.PI) / 180) : 1;
-    const p = { el, wide, place: this, o, turn, flat, long, show: 1, ppu: this.ppu * this.nearer(o) };
+    const p = {
+      el,
+      wide,
+      place: this,
+      o,
+      turn,
+      flat,
+      long,
+      show: 1,
+      ppu: density ?? this.ppu * this.nearer(o),
+    };
     el.style.width = `${Math.round(wide * p.ppu)}px`;
     el.classList.add('pin');
     p.high = (el.offsetHeight / p.ppu) * long;
@@ -83,7 +93,12 @@ export class Place {
     p.el.style.width = Math.floor(width) + 'px';
     const height = p.el.offsetHeight;
     p.high = (height / p.ppu) * p.long;
-    p.foot = foot - y;
+    // A long inscription on the table grows as it comes towards us.
+    // Invert the perspective divide at the near edge, too. A link
+    // placed exactly on that edge is then wholly in the viewport.
+    const q = ((foot - this.world.h / 2) * 2 * Math.tan(LENS)) / this.world.h;
+    const stretch = p.flat ? 1 + (q * cosine) / sine : cosine - q * sine;
+    p.foot = (foot - y) / Math.max(0.5, stretch);
     p.travel = Math.max(0, height - p.foot);
     if (p.travel) {
       p.shift = (p.travel / p.ppu) * p.long;
@@ -153,6 +168,12 @@ export class Place {
     const list = this.items ?? [];
     const i = list.findIndex((q) => q.contains(el));
     return i < 0 ? 0 : i / Math.max(1, list.length - 1);
+  }
+  // Leave nine screen pixels outside the two falling ribbons. On a
+  // short portrait phone the words also use the sides of this board.
+  get rim() {
+    const density = this.ppu * this.nearer([0, this.frame.at[1], 0]);
+    return (this.world.w * 0.5 - 9) / density;
   }
   // what runs down from here: [{ x, long: share of the way, fat, born, lasts }], the first is the one that is followed
   streams() {
