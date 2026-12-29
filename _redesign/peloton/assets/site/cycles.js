@@ -3,6 +3,7 @@
 // is 190 units ahead of it and 35 lower. Both gears drive the same run.
 import { PI, TAU, sin, cos, place, brush, line } from './paintbox.js';
 import {
+  cutouts,
   rect,
   dot,
   ring,
@@ -61,9 +62,6 @@ function spokes(c, lightweight) {
   c.restore();
   dot(c, 0, 0, 16, ink);
   ring(c, 0, 0, 14, 4, foil(c, -8, -10, 14, 21));
-}
-export function rims(stock, d, lightweight = false) {
-  return stock(358, 358, (c) => spokes(c, lightweight), 179, 179, d);
 }
 function cog(c, r, n, metallic) {
   const p = new Path2D();
@@ -173,12 +171,20 @@ function crank(c) {
   dot(c, 4, 0, 8, dust);
   dot(c, 2, 0, 5, night);
 }
-export function bicycle(stock, k, wheel, d) {
-  const body = stock(625, 429, (c) => frame(c, k), 307, 371, d);
-  const ring = stock(124, 124, chainring, 62, 62, d);
-  const cassetteWheel = stock(82, 82, cassette, 41, 41, d);
-  const links = stock(345, 149, chain, 298, 39, d);
-  const pedal = stock(126, 45, crank, 22, 22, d);
+// Every bike takes the same wheels and gear train. Only the frame is
+// painted in team colours, on the same sheet as its rider.
+export function fittings(stock, d, lightweight) {
+  const part = cutouts(stock, 358, 651, d);
+  return {
+    wheel: part(0, 0, 358, 358, 179, 179, (c) => spokes(c, lightweight)),
+    links: part(0, 368, 345, 149, 298, 39, chain),
+    ring: part(0, 527, 124, 124, 62, 62, chainring),
+    cassetteWheel: part(134, 527, 82, 82, 41, 41, cassette),
+    pedal: part(226, 527, 126, 45, 22, 22, crank),
+  };
+}
+export function bicycle(part, k, { wheel, ring, cassetteWheel, links, pedal }) {
+  const body = part(0, 0, 625, 429, 307, 371, (c) => frame(c, k));
   return (c, phase, gear = 2.46) => {
     const travel = phase * gear;
     wheel(c, backX, 0, travel);

@@ -43,7 +43,7 @@ import {
   racing,
 } from './paint.js';
 import { peak, cloud, fir, chalet, sun, crowd } from './alps.js';
-import { rims, R } from './cycles.js';
+import { fittings, R } from './cycles.js';
 import { runner } from './riders.js';
 
 function hills(c, v) {
@@ -234,11 +234,11 @@ function animate(c, t, wave, sweep, ribbons, camera, low) {
 export function sprint(stock, d, low, v) {
   const back = v.hold(stock, (c) => hills(c, v));
   const show = stock(1686, 766, gate, 845, 534);
-  const camera = stock(183, 183, spark);
-  const wheel = rims(stock, d, low);
-  const player = runner(stock, kits[0], wheel, d);
-  const aqua = runner(stock, kits[1], wheel, d * 0.767);
-  const flame = low ? null : runner(stock, kits[2], wheel, d * 0.694);
+  const camera = low ? null : stock(183, 183, spark);
+  const parts = fittings(stock, d, low);
+  const player = runner(stock, kits[0], parts, d);
+  const aqua = runner(stock, kits[1], parts, d * 0.767);
+  const flame = low ? null : runner(stock, kits[2], parts, d * 0.694);
   const r = random(12721);
   const ribbons = Array.from({ length: low ? 17 : 59 }, () => [
     (r() > 0.5 ? 1 : -1) * (469 + 279 * r()),

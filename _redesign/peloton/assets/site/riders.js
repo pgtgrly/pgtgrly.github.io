@@ -4,6 +4,7 @@
 // passes in front of the frame, the other goes behind it.
 import { PI, sin, cos, max, atan2, hypot, place, brush, line, oval, wash } from './paintbox.js';
 import {
+  cutouts,
   rect,
   dot,
   label,
@@ -151,22 +152,6 @@ function torso(c, k) {
   });
   place(c, 287, -167, -0.056, 1, () => portrait(c, k));
 }
-function section(pad, paint, w, h, x, y, k, grade, back = false) {
-  return pad(
-    w,
-    h,
-    (c) => {
-      paint(c, k);
-      if (back) {
-        c.globalCompositeOperation = 'source-atop';
-        rect(c, -x, -y, w, h, '#1a124677');
-      }
-    },
-    x,
-    y,
-    grade,
-  );
-}
 // Circle intersection, choosing the front branch for the knee and the
 // rear branch for the elbow. A fully straight limb never produces NaN.
 function joint(ax, ay, bx, by, ra, rb, side, out) {
@@ -178,16 +163,27 @@ function joint(ax, ay, bx, by, ra, rb, side, out) {
   out[0] = ax + (along * x + rise * y) / length;
   out[1] = ay + (along * y - rise * x) / length;
 }
-export function runner(stock, k, wheels, grade) {
-  const body = section(stock, torso, 445, 340, 74, 280, k, grade);
-  const bike = bicycle(stock, k, wheels, grade);
-  const glove = section(stock, hand, 90, 83, 44, 42, k, grade);
-  const leaner = section(stock, arm, 251, 123, 54, 59, k, grade);
-  const wrist = section(stock, forearm, 224, 94, 42, 48, k, grade);
+export function runner(stock, k, parts, grade) {
+  // Frame at the top, rider and shoes below, then each pair of limbs.
+  const part = cutouts(stock, 625, 1175, grade);
+  const bike = bicycle(part, k, parts);
+  function piece(left, top, w, h, x, y, paint, back = false) {
+    return part(left, top, w, h, x, y, (c) => {
+      paint(c, k);
+      if (back) {
+        c.globalCompositeOperation = 'source-atop';
+        rect(c, -x, -y, w, h, '#1a124677');
+      }
+    });
+  }
+  const body = piece(0, 439, 445, 340, 74, 280, torso);
+  const glove = piece(455, 625, 90, 83, 44, 42, hand);
+  const leaner = piece(333, 1025, 251, 123, 54, 59, arm);
+  const wrist = piece(0, 1081, 224, 94, 42, 48, forearm);
   const legs = Array.from({ length: 2 }, (_, i) => [
-    section(stock, leg, 323, 136, 61, 64, k, grade, i === 0),
-    section(stock, calf, 286, 108, 35, 59, k, grade, i === 0),
-    section(stock, shoe, 146, 83, 68, 52, k, grade, i === 0),
+    piece(0, 789 + i * 146, 323, 136, 61, 64, leg, i === 0),
+    piece(333, 789 + i * 118, 286, 108, 35, 59, calf, i === 0),
+    piece(455, 439 + i * 93, 146, 83, 68, 52, shoe, i === 0),
   ]);
   const point = [0, 0];
   return (c, phase, boost = 0) => {

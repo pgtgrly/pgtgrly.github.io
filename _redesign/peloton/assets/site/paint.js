@@ -159,6 +159,35 @@ export function banner(c, x, y, w, h, n = 11, light = white, dark = night) {
   rect(c, x, y, w, h, light);
   for (let j = 0; j < n; j++) rect(c, x + j * a, y + (j % 2) * h * 0.5, a, h * 0.5, dark);
 }
+// Moving pieces in one illustration are cut from one sheet. Ten-unit
+// gutters keep neighbouring colours away from the edges of the cut-outs,
+// even at a fifth of a pixel per unit on the riders in the distance.
+export function cutouts(stock, width, height, d) {
+  const sheet = stock.spare(Math.ceil(width * d), Math.ceil(height * d), 1);
+  const ink = sheet.getContext('2d');
+  return (left, top, w, h, pinX, pinY, paint) => {
+    const x = Math.ceil(left * d);
+    const y = Math.ceil(top * d);
+    const sw = Math.ceil(w * d);
+    const sh = Math.ceil(h * d);
+    ink.save();
+    ink.beginPath();
+    ink.rect(x, y, sw, sh);
+    ink.clip();
+    ink.translate(x, y);
+    ink.scale(d, d);
+    ink.translate(pinX, pinY);
+    paint(ink);
+    ink.restore();
+    return (c, cx, cy, angle) => {
+      c.save();
+      c.translate(cx, cy);
+      if (angle) c.rotate(angle);
+      c.drawImage(sheet, x, y, sw, sh, -pinX, -pinY, w, h);
+      c.restore();
+    };
+  };
+}
 // One release discards every engraving belonging to a stage, including
 // any live screen for the selected team's emblem.
 export function press(build, d, low) {
@@ -193,7 +222,7 @@ export function press(build, d, low) {
     d,
     play,
     release() {
-      for (const s of sheets) s.width = s.height = 1;
+      for (const s of sheets) s.width = s.height = 0;
       sheets.length = 0;
     },
   };
