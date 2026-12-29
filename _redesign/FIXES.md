@@ -1822,6 +1822,26 @@ The plate gives the name a clean blue centre. The tea, the lidded jar and the bl
 
 ## Batch E: 19 more worlds
 
+I read the opening, studio, work, writing and last links of Caldera, Gantry, Locks, Nesting and Patang at 390 × 844 and 1440 × 900. I also checked the end of Writing on a shorter phone. Each world has its own margins for the picture and for the list.
+
+### gantry
+
+- [x] **gantry-1** (minor, small, seen, layout). The end of the writing card runs off the phone under the railway. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The last date, the bottom rail and a strip of water now fit. The desktop still has the full train.
+
+### locks
+
+- [x] **locks-1** (clear, small, seen, reading). The songbird and the gaps below it push entry V off the writing card’s first screen. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* All five titles, dates and the brass corners now show under the bird. The app arrows fit below the tumblers.
+
+### nesting
+
+- [x] **nesting-1** (minor, small, seen, layout). The last date fits but the curl of the page falls below the screen. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The full curve appears below April 2018.
+- [ ] **nesting-2** (clear, small, seen, tapping). When the last link comes into view the shortcuts meet the flower button. A painted corner crowds the F in Find me on a short landscape phone. *At:* 320 × 568 and 844 × 390. *File:* `assets/site/site.css`. *Fix:* Give the button and the heading room inside the painted border.
+
+### patang
+
+- [x] **patang-1** (clear, small, seen, reading). The last story ends at the bottom of the screen and its date is out of view. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The title, April 2018 and the edge of the paper all fit below the parrot.
+- [ ] **patang-2** (clear, small, seen, overlap). Scrolling the last story into view leaves only the end of “Tap to send the letter” beside the menu. *At:* 320 × 568. *File:* `assets/site/site.css`. *Fix:* Leave room for the cue and the menu at both ends of the list.
+
 ### peloton
 
 - [x] **peloton-1** (clear, small, seen, tapping). At 568 × 320 the app controls end below the bottom edge of the screen. A short last line of the introduction can also sit alone beside the studio link. *File:* `assets/site/site.css`. *Fix:* Give the link its own line and keep the full 44 px controls on screen with the studio card. *Checked:* The controls end 21 px above the edge at 568 × 320. All six landscape views keep the whole card in frame.
