@@ -65,6 +65,7 @@ function piping(c, text, y, width, h) {
   // face can join adjacent strokes and honour the name's own accents.
   c.font = '400 195px Shrikhand, Georgia, serif';
   c.textBaseline = 'alphabetic';
+  if ('letterSpacing' in c) c.letterSpacing = '4.3px';
   c.textAlign = 'left';
   const m = c.measureText(text);
   const height = max(1, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
@@ -82,11 +83,11 @@ function piping(c, text, y, width, h) {
     c.fillStyle = body;
     c.fillText(text, 0, d);
   }
-  pipe(14, 18, '#7a1233', '#8f173b');
-  pipe(7, 14, '#ad342f', '#d4523b');
-  pipe(6, 8, '#f08865', '#e39557');
-  pipe(2, 8, '#ffe094', '#ffe5a1');
-  pipe(-2, 6, '#fffdf1', milk);
+  pipe(13, 14, '#7a1233', '#8f173b');
+  pipe(8, 11, '#9c1534', '#c32c39');
+  pipe(6, 7, '#ec6d40', '#efab5e');
+  pipe(4, 5, '#ffe591', '#fff0bc');
+  pipe(-1, 3, '#ffefbf', milk);
   c.fillStyle = wash(
     c,
     -15,
@@ -99,6 +100,10 @@ function piping(c, text, y, width, h) {
     '#ffe198',
   );
   c.fillText(text, 0, 1.4);
+  // The edge is thin enough to keep the apertures open on a phone.
+  c.strokeStyle = '#8c133e';
+  c.lineWidth = 5.2;
+  c.strokeText(text, 0, 1.4);
   c.restore();
 }
 function streamer(c) {

@@ -193,7 +193,7 @@
   text-align: center;
 }
 .front .menu .exits.exits.exits [data-tune][hidden] {
-  visibility: hidden;
+  display: none;
 }
 .front .menu :is(a, button):hover {
   color: var(--berry);
@@ -255,7 +255,7 @@
   width: min(100%, 73rem);
   aspect-ratio: 1.82;
   padding: clamp(2.5rem, 8vw, 4rem) min(24%, 17.48rem);
-  margin: 2.11rem auto;
+  margin: auto;
   background: url(./foil.svg) center/contain no-repeat;
   color: var(--cream);
   font: 400 min(10.84vw, 17svh, 7.52rem)/0.99 var(--head);
@@ -355,6 +355,7 @@
   grid-column: 2;
   justify-content: flex-end;
   justify-self: end;
+  text-wrap: balance;
   line-height: 1.16;
   text-align: right;
 }
@@ -449,6 +450,7 @@
 .front :is(.events, .stories) a::before {
   grid-column: 1;
   grid-row: 1 / 3;
+  white-space: nowrap;
   align-self: start;
   content: counter(cook, decimal-leading-zero);
   color: var(--cream);
@@ -539,7 +541,7 @@
   box-shadow: none;
   color: var(--lagoon);
   background: none;
-  width: 1.67rem;
+  width: 1.98rem;
   height: 1.51rem;
   font-size: 1.17rem;
   border-radius: 0;
@@ -580,6 +582,11 @@
 }
 .front .return-rows {
   border-top: 1px solid #ffc16a;
+  display: grid;
+  width: min(100%, 21rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  gap: 0 0.63rem;
   padding-top: 0.39rem;
   --link: var(--pepper);
 }
@@ -798,11 +805,12 @@
     margin: 0.19rem auto 0;
   }
   .front .stories a {
+    column-gap: 0.31rem;
     padding: 0.474rem 0.03rem;
     line-height: 1.14;
   }
   .front .stories a::before {
-    width: 1.52rem;
+    width: 1.92rem;
     font-size: 1.08rem;
   }
   .front .stand {
@@ -905,12 +913,17 @@
   .front .menu .exits.exits.exits {
     gap: 0 0.76rem;
   }
-  :where(.lit, .developing) .front .ribbon {
+  .front .ribbon {
     padding: 0;
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr) minmax(13.1rem, 36%);
   }
-  :where(.lit, .developing) .front .ribbon .bow {
+  :root:not(.lit, .developing) .front .ribbon h1 {
+    width: 100%;
+    padding: 1.17rem 15vw;
+    font-size: min(6.69vw, 12.09svh);
+  }
+  .front .ribbon .bow {
     padding: 1.09rem 0.86rem 0.61rem;
     align-self: center;
     border-radius: 1.55rem 0.48rem;
@@ -998,7 +1011,8 @@
     --app-size: 44px;
   }
   :where(.lit, .developing) .front .lolly {
-    grid-template-rows: minmax(auto, 1fr) minmax(auto, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
     row-gap: 0;
   }
   :where(.lit, .developing) .front .lolly .window {
@@ -1064,6 +1078,60 @@
   }
   .front .tin .apps-nav {
     margin-top: 0.18rem;
+  }
+}
+/* Leave the icing switch beside the cooks on a very small counter. */
+@media (max-width: 22rem) and (orientation: portrait), (max-height: 38.39rem) and (orientation: portrait) {
+  :where(.lit, .developing) .front .tin {
+    gap: 0.62rem;
+  }
+  :where(.lit, .developing) .front .tin .latch {
+    grid-template-columns: minmax(0, 1fr) min(32%, 7.1rem);
+    grid-template-rows: minmax(auto, 1fr);
+    align-items: center;
+    column-gap: 0.21rem;
+    padding-right: 0.47rem;
+  }
+  :where(.lit, .developing) .front .tin .latch .window {
+    min-height: 10.92rem;
+    align-self: stretch;
+  }
+  :where(.lit, .developing) .front .tin .latch .aside {
+    --aside-pad-x: 0.34rem;
+    --aside-gap: 3rem;
+    --aside-size: 0.966rem;
+    max-width: 100%;
+    padding-right: 0.22rem;
+    border-radius: 1rem;
+  }
+  :where(.lit, .developing) .front .tin .latch .aside button {
+    min-height: 4.41rem;
+  }
+  .front .tin .lining {
+    padding: 0.97rem 5vw 1rem;
+  }
+  .front .tin .lining h2 {
+    font-size: 1.18rem;
+    letter-spacing: -0.024em;
+  }
+  .front .tin .about {
+    margin-top: 0.24rem;
+    line-height: 1.18;
+  }
+  .front .tin .lining .about,
+  .front .tin .app p {
+    font-size: 1.046rem;
+  }
+}
+@media (min-width: 43.01rem) and (max-width: 80rem) {
+  .front .stand .contact-rows {
+    max-width: 21rem;
+    gap: 0 1rem;
+  }
+  .front .stand .contact-rows li {
+    flex: 0 1 27%;
+    display: flex;
+    justify-content: center;
   }
 }
 :root:not(.lit, .developing) .front :is(.tin, .lolly, .scales, .carousel) {
@@ -1227,6 +1295,9 @@
   letter-spacing: 0.014em;
 }
 .inner .posts li a {
+  display: inline-block;
+  min-height: 44px;
+  align-content: center;
   font-size: 1.23rem;
   font-weight: 767;
 }
