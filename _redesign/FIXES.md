@@ -981,6 +981,7 @@ Let each section stand still and whole for a stretch of the scroll, so that no l
 - [x] **autoroute-5** (minor, small, seen, tapping). Menu and exits stand in two rows of thin type close together, the second out of line with the first. *At:* phone, top. *File:* `assets/site/site.css:633`. *Fix:* Set the exits flush left under the menu with 10 px more space. S5 may have settled it: look again after that.
 - [x] **autoroute-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line. *Checked:* The row fits at 320 × 568 and at 11 more sizes through 1440 × 900.
 - [ ] **autoroute-7** (minor, small, code, tapping). The tilt of the board shrinks All worlds to 43.7 px and Plain page and Front page to 43.8 px at the sixth stop. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Allow for the extra tilt of the last panel when sizing these links.
+- [ ] **autoroute-8** (clear, small, code, tapping). At a shorter height the final Blog link extends below the glass, and the five socket labels are too shallow to tap comfortably. X has the narrowest target. *At:* 320 × 568 and 393 × 702, last panel. *File:* `assets/site/board.js` and `assets/site/site.css`. *Fix:* Centre the camera on the occupied part of the board and grow the targets around the sockets.
 
 ### bricks (reads 4 of 5)
 
@@ -1830,11 +1831,13 @@ I read the opening, studio, work, writing and last links of Caldera, Gantry, Loc
 ### caldera
 
 - [ ] **caldera-1** (minor, small, seen, reading). The first talk ends on a line with just “reload”. At Find me, Blog sits on a line of its own below the other four links. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Balance the two lines of the talk and keep Résumé beside Blog.
+- [ ] **caldera-2** (minor, small, seen, type). The title about the one constant leaves “Life” to fill a whole line. *At:* 1440 × 900, Writing. *File:* `assets/site/site.css`. *Fix:* Balance the lines of the longer titles.
 
 ### gantry
 
 - [x] **gantry-1** (minor, small, seen, layout). The end of the writing card runs off the phone under the railway. *At:* 390 × 844. *File:* `assets/site/site.css`. *Checked:* The last date, the bottom rail and a strip of water now fit. The desktop still has the full train.
 - [ ] **gantry-2** (minor, small, seen, layout). Blog sits alone under the rest of the contacts. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Group the three profiles and the two site links.
+- [ ] **gantry-3** (minor, small, seen, type). “Scratch” in the first article and “iPad” in the studio each sit alone on a line. *At:* 1440 × 900. *File:* `assets/site/site.css`. *Fix:* Shorten the preceding lines a little to keep these phrases together.
 
 ### locks
 
@@ -1864,6 +1867,11 @@ I read the opening, studio, work, writing and last links of Caldera, Gantry, Loc
 ### calico
 
 - [ ] **calico-1** (minor, small, seen, layout). The shortcuts cover part of the stitched border below the studio, the list of articles and Find me. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Keep the complete band of diamonds above the three links.
+
+### falconry
+
+- [ ] **falconry-1** (minor, small, seen, layout). The menu hides the lower right jewel and part of the gold frame on the last three sheets. *At:* 390 × 844, Studio, Writing and Find me. *File:* `assets/site/site.css`. *Fix:* Leave the border intact when reading in either direction.
+- [ ] **falconry-2** (minor, small, seen, type). The studio story leaves Fetch alone on its last line. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Keep enough of the sentence together to make the last line worth reading.
 
 ## 8. Waits for PG
 
