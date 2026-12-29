@@ -42,7 +42,14 @@
   padding: 1rem var(--gutter);
   font-weight: 700;
 }
-.top a {
+.top button {
+  font: inherit;
+  border: 0;
+}
+html:not(.lit) .top button {
+  display: none;
+}
+.top :is(a, button) {
   min-height: 44px;
   align-content: center;
   text-decoration: none;
@@ -51,7 +58,7 @@
 .top a:hover {
   text-decoration: underline;
 } /* little enamel signs on the wall, readable whatever the sun does behind them */
-.lit .top a {
+.lit .top :is(a, button) {
   color: #14233a;
   font-size: 0.95rem;
   padding: 0.4rem 0.85rem 0.24rem;
@@ -64,15 +71,33 @@
     0.1rem 0.34rem 0.5rem 0.1rem #2a140488,
     inset 0 1px 0 #fff;
 }
-.lit .top a:hover {
+.lit .top :is(a, button):hover {
   background: #fffaf0;
 }
-.night.lit .top a {
+.night.lit .top :is(a, button) {
   background: linear-gradient(168deg, #f3dfb8, #dcbf8c);
 }
+@media (max-width: 52rem) {
+  .lit .top {
+    gap: 0.66rem;
+    padding-inline: 0.7rem;
+  }
+  .lit .top :is(a, button) {
+    min-width: 44px;
+    padding-inline: clamp(0.23rem, 4.5vw - 0.62rem, 0.85rem);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}
 .tall.lit .top {
-  padding: 2.45rem 0.9rem 0;
+  padding-top: 0.65rem;
   justify-content: space-between;
+}
+.tall.lit .exits.exits {
+  --exits-top: 3.3rem;
+  inset-inline: 0;
+  width: max-content;
+  margin-inline: auto;
 }
 .lit .top {
   transition:
@@ -290,11 +315,6 @@
 .lit .plate[data-plate='bio'] {
   padding: 0 calc(var(--w) * 0.014);
 }
-.lit .plate .tools {
-  margin-top: 0.1rem;
-  font-size: 0.9rem;
-  line-height: 1.2;
-}
 .plate button {
   font: inherit;
   font-weight: 700;
@@ -308,11 +328,12 @@
 .plate button:hover {
   color: #b3261e;
 }
-.plate [data-now] {
+.plate .tools,
+.moved .plate .aside {
   display: none;
 }
-.moved .plate [data-now] {
-  display: inline;
+.moved .plate .tools {
+  display: block;
 }
 .ropes a {
   color: var(--navy);
@@ -545,6 +566,7 @@ html:not(.lit) .leaf .apps {
   font-size: max(14px, calc(var(--h) * 0.53));
 }
 .lit .plate .tools button {
+  min-height: 46px;
   padding: 0.22em 0.58em;
 }
 .lit .plate p:not(.tools) {
@@ -557,6 +579,7 @@ html:not(.lit) .leaf .apps {
   line-height: 1.15;
 }
 .lit .plate .tools {
+  line-height: 1.2;
   font-size: max(0.94rem, 0.95em);
 }
 #hello .leaf .big {
@@ -570,14 +593,6 @@ html:not(.lit) .leaf .apps {
   display: inline-flex;
   align-items: center;
   min-height: 45px;
-}
-.lit .plate .tools button {
-  position: relative;
-}
-.lit .plate .tools button::after {
-  content: '';
-  position: absolute;
-  inset: -11px 0;
 }
 .lit .ropes a {
   min-height: 45px;
