@@ -22,7 +22,7 @@ import {
   tint,
 } from './stage.js';
 import { word } from './places.js';
-import { world, bomb, geyser, drops, hangX, spark } from './bomb.js';
+import { world, bomb, geyser, drops, cord, spark } from './bomb.js';
 import { crewAt } from './step.js';
 import { seen, spray, onIce } from './scene.js';
 
@@ -251,7 +251,7 @@ export function render(passes = 1, taken = 0) {
     if (b.s !== 'fall' && b.s !== 'sink') {
       set(P.cord, {
         ...base,
-        uFrom: [b.x + b.a * b.size * 0.5, b.y + b.size * 0.9, hangX(), cam.y + cam.w * state.asp + 0.3],
+        uFrom: cord(),
         uWid: 0.0085,
         uSun: sun,
       });
