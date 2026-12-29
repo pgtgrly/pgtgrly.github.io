@@ -58,7 +58,7 @@ export const give = (x, y) => {
   if (own.length > MANY) own[0].gone = plate.t;
 };
 // A scroll cancels a native tap. There is no gesture to intercept.
-export const listen = (walking) => {
+export const listen = (walking, changed) => {
   addEventListener('click', (e) => {
     if (e.target.closest('a,button,p,h2,h3')) return;
     const walk = walking();
@@ -69,6 +69,7 @@ export const listen = (walking) => {
       plate.ptr = { x: e.clientX, y: e.clientY, t: plate.t };
       give(e.clientX, e.clientY + above());
     }
+    changed?.();
   });
   if (band) return;
   $$('[data-tool]').forEach((b) =>
@@ -77,9 +78,13 @@ export const listen = (walking) => {
       $$('[data-tool]').forEach((o) => o.setAttribute('aria-pressed', o === b));
     }),
   );
-  $('.treat')?.addEventListener('click', allow);
+  $('.treat')?.addEventListener('click', () => {
+    allow();
+    changed?.();
+  });
   $('.again')?.addEventListener('click', () => {
     fewer(before.length);
     bring();
+    changed?.();
   });
 };

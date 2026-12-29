@@ -13,6 +13,8 @@ const CROWD = {
   band: [512, 512],
   soft: [512, 384],
   softStill: [512, 512],
+  light: [384, 288],
+  strip: [256, 192],
 };
 
 const chip = (canvas) => {
@@ -33,7 +35,13 @@ export function dish(canvas, { small, band, full }) {
   const { gl, soft } = chip(canvas),
     tools = bench(gl),
     { make, use, tex, fbo, drop, on, buf, vao } = tools,
-    crowd = CROWD[soft ? (full ? 'softStill' : 'soft') : small ? 'small' : band ? 'band' : 'most'],
+    // The smaller simulation compensates with denser trails in
+    // plate/lines. Save both ping-pong textures on a small GPU.
+    crowd = lowPower
+      ? band
+        ? CROWD.strip
+        : CROWD.light
+      : CROWD[soft ? (full ? 'softStill' : 'soft') : small ? 'small' : band ? 'band' : 'most'],
     run = trail(gl, tools, crowd);
   make('look', FLAT, LOOK);
   make('bit', BIT_V, BIT_F);
@@ -57,9 +65,13 @@ export function dish(canvas, { small, band, full }) {
     drop(props);
     props = fbo(tex(gl.RGBA8, w, h, gl.RGBA, gl.UNSIGNED_BYTE));
   };
+  // Oats, crumbs and dust share a packing area between uploads.
+  let scratch = new Float32Array(256);
   const load = (b, d) => {
+    if (scratch.length < d.length) scratch = new Float32Array(d.length * 2);
+    scratch.set(d);
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, scratch, gl.DYNAMIC_DRAW, 0, d.length);
     return d.length / 8;
   };
   const lay = (C, bits, from, time, uFilm) => {

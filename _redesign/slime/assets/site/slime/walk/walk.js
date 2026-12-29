@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way across, at the mould's own height. Scrolling is walking; the tide of slime comes by itself, and faster when we do.
 import { mix, rng, smooth } from '../../kit/shape.js';
-import { calm, pinned, small, still } from '../page.js';
+import { calm, lowPower, pinned, small, still } from '../page.js';
 import { land } from '../land/land.js';
 import { NEVER, grid } from '../mould/grid.js';
 import { beat as grow } from '../mould/mould.js';
@@ -65,7 +65,8 @@ const sow = () => {
   smell(net);
 };
 export const open = (gl, soft) => {
-  view = land(gl, { small, soft, full: calm });
+  // A still picture still has to fit into a small graphics budget.
+  view = land(gl, { small, soft, full: calm && !lowPower });
   sow();
 };
 export const size = (w, h, pw, ph) => {

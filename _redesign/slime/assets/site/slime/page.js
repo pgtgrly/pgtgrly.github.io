@@ -14,6 +14,8 @@ export const band = canvas.dataset.dish === 'band'; // the strip over a blog pag
 export const pinned = asked.has('u'); // a picture is being taken
 export const still = asked.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const calm = pinned || still; // nothing happens by itself
+// Leave this much ground below the selector for the two tools.
+export const TOOL_SPACE = 84;
 export const small = Math.min(innerWidth, innerHeight) < 500;
 export const scroll = () => (band ? 0 : scrollY);
 export const $ = (css, el = document) => el.querySelector(css);
