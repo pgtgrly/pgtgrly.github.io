@@ -399,7 +399,16 @@ body.front {
 .developing .desk {
   visibility: hidden;
 }
-/* no script: a photograph of the dig, then its tags in order */
+/* On paper a chambered shell takes the place of the moving sand.
+   The live name stays readable once, at the size of this page. */
+.ammonite {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.js .front .ammonite {
+  display: none;
+}
 html:not(.js) .front {
   background: #cfa36c;
 }
@@ -413,8 +422,8 @@ html:not(.js) .first {
   padding: 0;
 }
 html:not(.js) .first .spot {
-  height: min(52.5vw, 76vh);
-  background: url(og.jpg) center / cover;
+  height: clamp(11rem, 34vw, 32rem);
+  background: #98623a;
 }
 html:not(.js) .front h1 {
   padding: 2rem var(--gutter) 1.6rem;
@@ -646,8 +655,8 @@ html:not(.js) .shells li:nth-child(even) {
 }
 
 .photo {
-  height: clamp(190px, 25.5vw, 470px);
-  background: url(og.jpg) center top / cover;
+  height: clamp(10rem, 27.5vw, 30rem);
+  background: #98623a;
 }
 .inner .nav {
   font-family: var(--body);
