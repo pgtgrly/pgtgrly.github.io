@@ -36,7 +36,7 @@ const stack = (n) => {
 };
 
 export class Wall {
-  constructor({ model, play, at, two }) {
+  constructor({ model, play, at, two, signal }) {
     Object.assign(this, { play, two });
     this.items = [...document.querySelectorAll('[data-tube]')];
     this.on = -1;
@@ -135,8 +135,8 @@ export class Wall {
     );
     this.items.forEach((li, i) => {
       const look = () => this.wake(i);
-      li.addEventListener('focusin', look);
-      li.addEventListener('focusout', () => this.wake(-1));
+      li.addEventListener('focusin', look, { signal });
+      li.addEventListener('focusout', () => this.wake(-1), { signal });
     });
   }
   // the writing runs below the title, or over the whole glass when the title is not on it. `high` is what lay() gives a title

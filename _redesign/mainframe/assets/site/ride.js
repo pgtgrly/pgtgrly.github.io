@@ -2,6 +2,7 @@
 // Where the camera is. Scrolling moves it along a rail through the city; each part of the page is a stop. Following the dog can take it to one tower and back.
 // A key on the rail: u (which stop, and between them), eye, which way it looks, f (how long the lens is), a shift of the frame, the distance in focus, how wide the iris is,
 // how bright the name is, how much the brightest lights streak, how far the night has gone (dawn), and how far the camera is out in the room (out: 0 in the city, 1 at the desk).
+import { pane } from './pin.js';
 import { clamp, smooth } from './kit/shape.js';
 import { CORNER, ROOF, WALL, block } from './city.js';
 
@@ -54,14 +55,14 @@ export const before = (t, two) =>
         read: 1,
       };
 
-const rail = (two, first) => [
-  two
+const rail = (two, first, twoRows) => [
+  twoRows
     ? {
         u: 0,
         eye: [0, 330, 520],
         pitch: -0.5,
-        f: 3.55,
-        sy: 0.1,
+        f: Math.min(3.55, ((pane.split ? 2.66 : 2.34) * pane.height) / pane.width),
+        sy: pane.split ? 0.035 : two ? 0.1 : 0.225,
         focus: 480,
         iris: 1.2,
         glow: 2.3,
@@ -88,7 +89,7 @@ const rail = (two, first) => [
         eye: [ROOF_X + 7, ROOF.high + 11, ROOF_Z + 58],
         pitch: 0.04,
         f: 3.0,
-        sy: 0.02,
+        sy: pane.split ? 0.12 : 0.65,
         focus: 58,
         iris: 0.3,
         glow: 1.5,
@@ -118,7 +119,7 @@ const rail = (two, first) => [
         eye: [WALL_X - 35, 13, WALL_Z + 49],
         yaw: 0.62,
         f: 3.7,
-        sy: 0.14,
+        sy: pane.split ? 0.07 : 0.49,
         focus: 60,
         iris: 0.24,
         flare: 0.1,
@@ -141,8 +142,8 @@ const rail = (two, first) => [
         eye: [CORNER_X + 45, 10, CORNER_Z + 67],
         yaw: -0.49,
         // The sign and the elevated tram must both fit above the words.
-        f: Math.min(3.6, (1.65 * innerHeight) / innerWidth),
-        sy: 0.355,
+        f: Math.min(3.6, ((pane.split ? 2.64 : 1.65) * pane.height) / pane.width),
+        sy: pane.split ? 0.024 : 0.355,
         focus: 40,
         iris: 0.2,
         flare: 0.1,
@@ -170,7 +171,8 @@ const between = (a, b, k) => ({
 });
 
 export class Ride {
-  constructor(stops, first) {
+  constructor(stops, first, twoRows) {
+    this.twoRows = twoRows;
     this.stops = stops; // the parts of the page, in order
     this.first = first; // the tower that is open on reaching the avenue
     this.u = 0;
@@ -183,8 +185,20 @@ export class Ride {
     this.measure(false);
   }
   measure(two) {
-    this.keys = rail(two, this.first).map((k) => ({ ...REST, ...k }));
+    this.keys = rail(two, this.first, this.twoRows).map((k) => ({ ...REST, ...k }));
     this.tops = this.stops.map((s) => s.offsetTop);
+    // Reserve space for both plaques, even after fonts wrap the cue.
+    // Their offsets within the first stop do not depend on scroll.
+    if (this.twoRows && pane.width <= 760 && !pane.split) {
+      const first = this.stops[0],
+        cue = first.querySelector('.aside'),
+        copy = first.querySelector('.words');
+      const a = cue.offsetTop + cue.offsetHeight + 10,
+        b = copy.offsetTop - 12;
+      const sign = this.keys[0];
+      sign.f = Math.min(sign.f, Math.max(1.25, (b - a) / (0.283 * pane.width)));
+      sign.sy = 1 - (a + b) / pane.height;
+    }
     this.spare = this.stops.map((s) => Math.max(0, s.offsetHeight - innerHeight));
   }
   // where the page has been scrolled to, as a number of stops. Around every stop the camera rests for a while
@@ -192,7 +206,8 @@ export class Ride {
     const y = scrollY;
     const last = this.tops.length - 1;
     const here = this.tops.findLastIndex((t) => y >= t - 1);
-    this.lifted = (2 * clamp(y - this.tops[here], 0, this.spare[here])) / innerHeight;
+    this.lifted =
+      pane.split || here < 0 ? 0 : (2 * clamp(y - this.tops[here], 0, this.spare[here])) / pane.height;
     for (let i = last; i >= 0; i--) {
       if (y < this.tops[i] && i) continue;
       if (i === last) return last;
