@@ -1,0 +1,108 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop sprint" data-stop="name">
+  <div class="menu">
+    <nav aria-label="Site">
+      <a href="/blog/">{{ t.say.blog }}</a>
+      <a href="{{ t.resume }}">{{ t.say.resume }}</a>
+      <a href="{{ t.studio.url }}">Studio</a>
+    </nav>
+    {% include exits.html %}
+  </div>
+  <h1 data-view><span>{{ t.name }}</span></h1>
+  <div class="banner">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to break away.</button></p>
+  </div>
+</header>
+<main id="more">
+  <section class="stop summit" data-stop="talks" aria-labelledby="meet">
+    <div class="window" data-view></div>
+    <div class="course">
+      <div class="turn">
+        <h2 id="meet">Talks</h2>
+        <p class="work">{{ t.job }} {{ t.talking }}</p>
+        <p class="aside live"><button type="button" data-tap>Tap to run the funicular.</button></p>
+      </div>
+      <ul class="events">
+        {% for k in t.talks %}
+        <li><a href="{{ k.url }}">
+          <strong>{{ k.short }}</strong>
+          <span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span>
+        </a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop tunnel" data-stop="studio" aria-labelledby="shop">
+    <div class="cadence">
+      <div class="window" data-view></div>
+      <p class="aside live"><button type="button" data-tap>Tap to change gears.</button></p>
+    </div>
+    <div class="kit">
+      <h2 id="shop">{{ t.studio.name }}</h2>
+      <p class="about">{{ t.studio.line | join: " " }} {{ t.studio.about }} <span class="crew">{{ cast_line }}</span></p>
+      <a class="visit" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+      {% if game %}{% include apps-start.html %}
+      {% for game in apps %}{% include app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}
+      {% include apps-end.html %}{% endif %}
+    </div>
+  </section>
+  <section class="stop oval" data-stop="writing" aria-labelledby="writing">
+    <div class="track">
+      <div class="window" data-view></div>
+      <p class="aside live"><button type="button" data-tap>Tap to release a chaser.</button></p>
+    </div>
+    <div class="times">
+      <div class="lap">
+        <h2 id="writing">Writing</h2>
+        <a class="more" href="/blog/">{{ t.say.posts }}</a>
+      </div>
+      <ol class="stories">
+        {% for q in site.posts limit: 5 %}
+        <li><a href="{{ q.url }}">
+          <strong>{{ q.title }}</strong>
+          <span>{{ q.date | date: "%B %Y" }}</span>
+        </a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="stop podium" data-stop="end" aria-labelledby="find">
+  <div class="window" data-view></div>
+  <div class="medal">
+    <h2 id="find">Find me</h2>
+    <p class="aside live"><button type="button" data-tap>Tap to raise the medal.</button></p>
+    <ul class="contact-rows">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="return-rows">
+      {% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}
+      <a href="#top">Back to the sprint</a>
+    </p>
+  </div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>
