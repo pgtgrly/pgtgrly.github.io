@@ -475,6 +475,30 @@ footer .sail h2 {
     font-size: 1.46rem;
   }
 }
+@media screen and (max-width: 47.5rem) and (min-height: 45rem) and (orientation: portrait) {
+  :is(.lit, .developing) [data-stop='studio'] .view {
+    height: min(75vw, 31svh);
+  }
+  :is(.lit, .developing) [data-stop='letters'] .view {
+    height: min(75vw, 29.2svh);
+  }
+  :is(.lit, .developing) [data-stop='studio'] .sail,
+  :is(.lit, .developing) [data-stop='letters'] .sail {
+    padding-block: 1rem 1.25rem;
+  }
+  :is(.lit, .developing) ol.wire {
+    margin-top: 0.51rem;
+  }
+  :is(.lit, .developing) ol.wire li a {
+    padding-block: 0.31rem;
+  }
+  :is(.lit, .developing) ol.wire li a::before {
+    top: 0.77rem;
+  }
+  :is(.lit, .developing) ol.wire small {
+    margin-top: 0.18em;
+  }
+}
 @media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
   .parapet {
     justify-content: space-between;

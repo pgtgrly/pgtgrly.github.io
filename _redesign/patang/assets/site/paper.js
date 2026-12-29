@@ -167,7 +167,9 @@ export function sheet(draw, d) {
   );
 }
 export function hero(c, s) {
-  nameKite ??= sheet(cover, s.low ? 0.84 : 1.43);
+  // Keep one print through every gust and turn. Its backing need only
+  // match the sharpness of the sky that receives it.
+  nameKite ??= sheet(cover, s.low ? 0.68 : 1.21);
   place(c, 0, 347, 0, 1, () => ribbons(c, s.t));
   c.drawImage(nameKite, -442, -390, 884, 790);
 }
