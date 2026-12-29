@@ -73,10 +73,42 @@ export class Clay {
     return this;
   }
 }
+// The software camera visits each piece many times per pixel. Turn the
+// modeller's different records into one shape and measure each limb once.
+function prepare(p) {
+  // Keep the same scalar fields for eggs, boxes, limbs and rings.
+  // For a limb the origin is A and (u,v,w) points to B. Otherwise
+  // the origin is the centre and (u,v,w) are the radii or half-spans.
+  const limb = p.kind === 1,
+    x = limb ? p.a[0] : p.c[0],
+    y = limb ? p.a[1] : p.c[1],
+    z = limb ? p.a[2] : p.c[2],
+    radii = p.r || p.h,
+    u = limb ? p.b[0] - x : radii ? radii[0] : p.q,
+    v = limb ? p.b[1] - y : radii ? radii[1] : p.r1,
+    w = limb ? p.b[2] - z : radii ? radii[2] : 0;
+  return {
+    kind: p.kind,
+    mat: p.mat,
+    cut: p.cut,
+    soft: p.soft,
+    rot: p.rot || null,
+    x,
+    y,
+    z,
+    u,
+    v,
+    w,
+    edge: p.e || 0,
+    base: p.ra || 0,
+    change: limb ? p.rb - p.ra : 0,
+    square: u * u + v * v + w * w || 1,
+  };
+}
 function dist(p, x, y, z) {
-  let X = x - p.c[0],
-    Y = y - p.c[1],
-    Z = z - p.c[2];
+  let X = x - p.x,
+    Y = y - p.y,
+    Z = z - p.z;
   const m = p.rot;
   if (m) {
     const a = m[0] * X + m[3] * Y + m[6] * Z,
@@ -85,40 +117,34 @@ function dist(p, x, y, z) {
     X = a;
     Y = b;
   }
+  const { u, v, w } = p;
   switch (p.kind) {
     case 0: {
-      const r = p.r,
-        a = X / r[0],
-        b = Y / r[1],
-        c = Z / r[2],
+      const a = X / u,
+        b = Y / v,
+        c = Z / w,
         k = sqrt(a * a + b * b + c * c);
-      if (k < 1e-4) return -min(r[0], r[1], r[2]);
-      const q = sqrt((a / r[0]) ** 2 + (b / r[1]) ** 2 + (c / r[2]) ** 2);
+      if (k < 1e-4) return -min(u, v, w);
+      const q = sqrt((a / u) ** 2 + (b / v) ** 2 + (c / w) ** 2);
       return (k * (k - 1)) / q;
     }
     case 1: {
-      const a = p.a,
-        b = p.b,
-        bx = b[0] - a[0],
-        by = b[1] - a[1],
-        bz = b[2] - a[2],
-        px = x - a[0],
-        py = y - a[1],
-        pz = z - a[2],
-        h = max(0, min(1, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz || 1)));
-      return hypot(px - bx * h, py - by * h, pz - bz * h) - (p.ra + (p.rb - p.ra) * h);
+      const t = max(0, min(1, (X * u + Y * v + Z * w) / p.square));
+      const a = X - u * t,
+        b = Y - v * t,
+        c = Z - w * t;
+      return sqrt(a * a + b * b + c * c) - (p.base + p.change * t);
     }
     case 2: {
-      const h = p.h,
-        e = p.e,
-        a = abs(X) - h[0] + e,
-        b = abs(Y) - h[1] + e,
-        c = abs(Z) - h[2] + e;
-      return hypot(max(a, 0), max(b, 0), max(c, 0)) + min(max(a, b, c), 0) - e;
+      const e = p.edge,
+        a = abs(X) - u + e,
+        b = abs(Y) - v + e,
+        c = abs(Z) - w + e;
+      return sqrt(max(a, 0) ** 2 + max(b, 0) ** 2 + max(c, 0) ** 2) + min(max(a, b, c), 0) - e;
     }
     default: {
-      const q = hypot(X, Z) - p.q;
-      return hypot(q, Y) - p.r1;
+      const q = sqrt(X * X + Z * Z) - u;
+      return sqrt(q * q + Y * Y) - v;
     }
   }
 }
@@ -129,7 +155,7 @@ function field(L, x, y, z) {
     near = 1e6;
   for (let i = 0; i < L.length; i++) {
     const p = L[i];
-    let q = dist(p, x, y, z);
+    const q = dist(p, x, y, z);
     if (p.cut) {
       if (-q > d) {
         d = -q;
@@ -193,29 +219,40 @@ export function shoot(
     ambient = 0.17,
     trim = true,
     shadow = true,
+    compact = false,
   } = {},
 ) {
   const { Rx, V, U, Lk, Lr } = lens({ yaw, up, key, rim });
-  const P = clay.p.map((p) => {
+  const pieces = clay.p.map(prepare);
+  const P = clay.p.map((p, i) => {
     const c = p.c;
     return {
-      p,
+      p: pieces[i],
       x: (c[0] * Rx[0] + c[1] * Rx[1] + c[2] * Rx[2]) * size + ox,
       y: oy - (c[0] * U[0] + c[1] * U[1] + c[2] * U[2]) * size,
       r: (p.R + p.soft) * size + 1.5,
     };
   });
+  const hx = Lk[0] + V[0],
+    hy = Lk[1] + V[1],
+    hz = Lk[2] + V[2],
+    hn = hypot(hx, hy, hz);
   const M = new Array(w * h).fill(null),
     T = new Float32Array(w * h),
     Z = new Float32Array(w * h).fill(-1e9),
     B = 8,
     far = 160,
-    SS = [
-      [0.25, 0.25],
-      [0.75, 0.25],
-      [0.25, 0.75],
-      [0.75, 0.75],
-    ];
+    ms = new Array(4),
+    // The low-power software path lights the centre of each sprite
+    // pixel once. Keep occlusion, shadows and the final outline pass.
+    SS = compact
+      ? [[0.5, 0.5]]
+      : [
+          [0.25, 0.25],
+          [0.75, 0.25],
+          [0.25, 0.75],
+          [0.75, 0.75],
+        ];
   for (let by = 0; by < h; by += B)
     for (let bx = 0; bx < w; bx += B) {
       const L = [];
@@ -232,7 +269,7 @@ export function shoot(
             z0 = 0,
             occ = -1,
             sh = 1;
-          const ms = [];
+
           for (const [sx, sy2] of SS) {
             const X = (x + sx - ox) / size,
               Y = (oy - y - sy2) / size,
@@ -273,9 +310,8 @@ export function shoot(
               b += noise3(Y, Z, X) * A;
               c += noise3(Z, X, Y) * A;
             }
-            n++;
+            ms[n++] = m;
             z0 -= s;
-            ms.push(m);
             if (m.lit) {
               continue;
             }
@@ -288,7 +324,7 @@ export function shoot(
                 let st = 1.5;
                 for (let i = 0; i < 8 && st < 36; i++) {
                   const g = field(
-                    clay.p,
+                    pieces,
                     px + a * 0.5 + Lk[0] * st,
                     py + b * 0.5 + Lk[1] * st,
                     pz + c * 0.5 + Lk[2] * st,
@@ -304,10 +340,6 @@ export function shoot(
             const lk = max(0, a * Lk[0] + b * Lk[1] + c * Lk[2]) * sh;
             const lr =
                 max(0, a * Lr[0] + b * Lr[1] + c * Lr[2]) * (1 - max(0, a * V[0] + b * V[1] + c * V[2])),
-              hx = Lk[0] + V[0],
-              hy = Lk[1] + V[1],
-              hz = Lk[2] + V[2],
-              hn = hypot(hx, hy, hz),
               sp = max(0, (a * hx + b * hy + c * hz) / hn) ** (m.tight || 22) * (m.shine || 0);
             t +=
               ((ambient + 0.12 * c) * occ + lk * 0.62 + lr * 0.4) * (m.k || 1) +
@@ -316,19 +348,23 @@ export function shoot(
               (m.blot ? noise3(px * m.blot[0], py * m.blot[0], pz * m.blot[0]) * m.blot[1] : 0) +
               (m.holes ? punched(px, py, pz) : 0);
           }
-          if (n < 2) continue;
+          if (n < (compact ? 1 : 2)) continue;
           const i = y * w + x;
           let best = ms[0],
-            bc = 0;
-          for (const m of ms) {
-            const c = ms.filter((q) => q === m).length;
+            bc = 0,
+            shaded = 0;
+          for (let j = 0; j < n; j++) {
+            const m = ms[j];
+            if (!m.lit) shaded++;
+            let c = 0;
+            for (let a = 0; a < n; a++) if (ms[a] === m) c++;
             if (c > bc) {
               bc = c;
               best = m;
             }
           }
           M[i] = best;
-          T[i] = t / max(1, ms.filter((m) => !m.lit).length);
+          T[i] = t / max(1, shaded);
           Z[i] = z0 / n;
         }
     }

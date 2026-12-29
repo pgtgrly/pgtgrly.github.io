@@ -28,7 +28,7 @@ export function bar(W, h, { face = W >> 1 } = {}) {
     );
   };
   const left = [16, a - 36],
-    right = face < W / 2 - 1 ? [a + WIN + 15, W - a - WIN - 25] : [a + WIN + 20, W - a - WIN - 36]; // on a phone every column counts
+    right = face < W / 2 - 1 ? [a + WIN + 12, W - a - WIN - 20] : [a + WIN + 20, W - a - WIN - 36]; // on a phone every column counts
   well(...left);
   well(...right);
   P.box(a - 5, 0, WIN + 10, h, { z: 2, bev: 2, ramp: 'gold', tone: 0.4 }).hole(a, 3, WIN, h - 3, {

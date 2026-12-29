@@ -47,14 +47,17 @@ export class Front {
     const two = (n, pose, o, rank) =>
       looks.forEach((look, i) => {
         cast.want(T + n + i, 'fork', { ...pose, look }, S(o), rank + i * 14);
-        cast.want(
-          `${T}${n}h${i}`,
-          'fork',
-          { ...pose, look },
-          S({ ...o, shadow: false }),
-          rank + i * 14 - 0.5,
-          true,
-        );
+        // The tiny inscription still sits in front of the crew. A
+        // second set of hands over it would cover the narrow stems.
+        if (first.h >= 70)
+          cast.want(
+            `${T}${n}h${i}`,
+            'fork',
+            { ...pose, look },
+            S({ ...o, shadow: false }),
+            rank + i * 14 - 0.5,
+            true,
+          );
       });
     two('a', { hang: 1, gape: 1 }, { yaw: 0.12, size: 1.22, up: 0 }, 1);
     two('b', { hang: 1, gape: 0.5 }, { yaw: -0.1, size: 1, up: 0 }, 2);
@@ -79,7 +82,7 @@ export class Front {
       bx = ((W - b.w) / 2) | 0,
       foot = VH - lip,
       by = foot - b.h + round((tall ? (low ? -64 : -82) : 13) * q),
-      ay = by - a.h + round((tall ? (low ? 11 : -2) : 26) * q),
+      ay = by - a.h + round((tall ? (low ? 29 : -2) : 26) * q),
       out = [],
       who = pointer.x < 0.5 ? 1 : 0,
       X = (p) => ax + a.w * p,
