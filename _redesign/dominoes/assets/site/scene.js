@@ -300,7 +300,7 @@ function noises(dt, from, to) {
     }
   }
 }
-function tick(dt) {
+function tick(dt, elapsed = dt) {
   time += dt;
   if (rewind) {
     rewind.t += dt;
@@ -314,7 +314,7 @@ function tick(dt) {
   // As it lands, shorten the camera lag. Even a slow phone should
   // reach the links while the last domino is still in view.
   const rate = rewind ? 20 : to === END ? 18 : 8;
-  u = Math.abs(to - u) < (to === END ? 0.008 : 1e-5) ? to : u + (to - u) * (1 - Math.exp(-dt * rate));
+  u = Math.abs(to - u) < (to === END ? 0.008 : 1e-5) ? to : u + (to - u) * (1 - Math.exp(-elapsed * rate));
   const from = wave;
   wave = stage.tour.wave(u);
   if (Math.round(was) !== Math.round(u)) sound.mood(Math.round(u));
@@ -381,7 +381,10 @@ function frame(now) {
   const took = Math.max(0, now - then);
   then = now;
   if (quiet < 0.5) pace(took);
-  tick(Math.min(0.05, took / 1000 || 1 / 60));
+  // Keep the physics step small, but let the camera follow wall time.
+  // Several missed frames must not hold back the links on the last slab.
+  const elapsed = took / 1000 || 1 / 60;
+  tick(Math.min(0.05, elapsed), Math.min(0.45, elapsed));
   draw();
 }
 let lost = false;
@@ -454,6 +457,7 @@ addEventListener(
   'scroll',
   () => {
     record();
+    quiet = 0;
     if (calm && pinned === null && Math.round(position.at) !== u) redraw();
   },
   { passive: true },
