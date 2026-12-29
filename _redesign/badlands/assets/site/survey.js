@@ -37,30 +37,32 @@ import {
 
 function bluff(c, x, y, w, h, a, r) {
   place(c, x, y, a, 1, () => {
-    const points = [];
+    // One contour is projected at every clearing of the rock. Rescale the
+    // line width, so the highest terrace keeps the same engraving as the foot.
+    const g = new Path2D();
     const b = TAU * r();
     for (let j = 0; j < 54; j++) {
       const t = (TAU * j) / 54;
       const key = 0.83 + 0.189 * cos(3 * t + b) + 0.093 * sin(6 * t + b) + 0.085 * r();
-      points.push([cos(t) * w * key, sin(t) * h * key]);
+      g.lineTo(cos(t) * w * key, sin(t) * h * key);
     }
-    const trace = (u, v, q) => {
-      const g = new Path2D();
-      for (const [x, y] of points) g.lineTo(x * q + u, y * q + v);
-      g.closePath();
-      return g;
+    g.closePath();
+    const print = (x, y, q, fill, edge, weight = 1.8) => {
+      c.save();
+      c.translate(x, y);
+      c.scale(q, q);
+      if (fill) brush(c, g, fill);
+      if (edge) line(c, g, edge, weight / q);
+      c.restore();
     };
-    for (let i = 0; i < 5; i++) line(c, trace(0, 0, 1.06 + i * 0.117), '#be643f80', 1.9);
-    brush(c, trace(9, 29, 1.05), '#823b36aa');
+    for (let i = 0; i < 5; i++) print(0, 0, 1.06 + i * 0.117, null, '#be643f80', 1.9);
+    print(9, 29, 1.05, '#823b36aa');
     const inks = ['#d67129', '#862929', '#ef8631', '#b94f27', '#80312d', '#e56824', '#ffb553', '#ffd787'];
     for (let i = 0; i < inks.length; i++) {
-      const q = 1 - i * 0.087;
-      const x = -i * h * 0.032;
-      const y = -i * h * 0.076;
-      brush(c, trace(x, y, q), inks[i], i % 2 ? '#732329' : '#ffa23e', 1.8);
+      print(-i * h * 0.032, -i * h * 0.076, 1 - i * 0.087, inks[i], i % 2 ? '#732329' : '#ffa23e');
     }
-    line(c, trace(-h * 0.19, -h * 0.49, 0.284), '#ab4028', 3);
-    line(c, trace(-h * 0.2, -h * 0.54, 0.162), '#cf7036', 1.8);
+    print(-h * 0.19, -h * 0.49, 0.284, null, '#ab4028', 3);
+    print(-h * 0.2, -h * 0.54, 0.162, null, '#cf7036');
   });
 }
 function delta(c, r, x, y, start, span, depth) {

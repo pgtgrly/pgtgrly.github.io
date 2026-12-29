@@ -54,7 +54,7 @@ layout: null
         <p class="about">{{ t.studio.line | join: " " }} {{ t.studio.about }} <span class="crew">{{ cast_line }}</span></p>
       </div>
       <div class="levers">
-        <p class="aside live"><button type="button" data-tap>Tap to scan the sample.</button></p>
+        <p class="aside live"><button type="button" data-tap>Tap to scan.</button></p>
         <a class="visit" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
       </div>
       <div class="specimen">
@@ -103,7 +103,7 @@ layout: null
     </ul>
     <p class="return-rows">
       {% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}
-      <a href="#top">Back to the rover</a>
+      <a href="#top">To the rover</a>
     </p>
   </div>
 </footer>

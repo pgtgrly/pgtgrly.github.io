@@ -257,7 +257,7 @@ export function rover(k, low) {
     r: 16 + rand() * 24,
   }));
   const heights = [0, 0, 0];
-  return function drive(c, t, launch, calm) {
+  return function drive(c, t, launch, calm, headroom = 630) {
     const d = 154 * t;
     const acceleration = ease(launch / 0.6) * (1 - ease((launch - 3.42) / 1.58));
     const drift = calm ? 1 : 0;
@@ -268,6 +268,10 @@ export function rover(k, low) {
     const p = (heights[0] + heights[1] + heights[2] - 792) / 3;
     oval(c, 24, 372, 511, 49, '#692b23a9');
     oval(c, 24, 375, 451, 27, '#301d23bd');
+    for (let i = 0; i < 3; i++) {
+      oval(c, cx[i] - 21, heights[i] + 119, 138, 18, '#3a1b1fa4');
+      oval(c, cx[i] - 13, heights[i] + 120, 79, 13, '#231426dd');
+    }
     dust(c, particles, t, 0.63 * acceleration);
     c.save();
     for (let i = 0; i < 3; i++) roller(tyres, c, cx[i] + 94, heights[i] - 40, -0.19 + d / 126, true);
@@ -279,7 +283,12 @@ export function rover(k, low) {
       support(c, 0, -18);
       aerial(c, t, altitude);
       deck(c, 0, 49);
-      place(c, -10, -208, -0.049 - 0.012 * sin(t * 1.47) - 0.064 * altitude, 1, () => arrayPanel(c));
+      // Stow the hinge a little to make room for take-off above the array.
+      const tip = altitude * min(109, max(0, 665 - headroom));
+      place(c, -10, -208 + tip * 0.47, -0.049 - 0.012 * sin(t * 1.47) - 0.046 * altitude, 1, () => {
+        c.scale(1, 1 - tip * 0.0021);
+        arrayPanel(c);
+      });
       const face = -0.08 + 0.098 * sin(t * 1.33) + 0.24 * altitude;
       place(c, 356, 38, face, 1, () => {
         mast(c);
@@ -295,11 +304,11 @@ export function rover(k, low) {
     bogie(c, p, heights, hub, pivot, kingpin);
     const pitch = calm ? -0.11 : 0.04 + 0.14 * sin(0.91 * t);
     const slide = ease(launch / 1.73);
-    const overhead = mix(-306, -233 + sin(1.78 * t) * 141, slide);
-    const y = mix(62 + p, -564 + 28 * sin(t * 3.37), altitude);
+    const overhead = mix(-284, -240 + sin(1.78 * t) * 90, slide);
+    const y = mix(62 + p, -min(618, headroom - 99) + 13 * sin(t * 3.37), altitude);
     const x = altitude ? mix(-311, overhead, altitude) : -311;
     // A short arc takes the drone out to the left before it climbs above the array.
-    const arc = calm ? 0 : -188 * sin(PI * altitude);
+    const arc = calm ? 0 : -74 * sin(PI * altitude);
     place(c, x + arc, y, pitch * altitude, 0.73 + altitude * 0.32, () => {
       copter(c, t, max(drift, acceleration));
     });

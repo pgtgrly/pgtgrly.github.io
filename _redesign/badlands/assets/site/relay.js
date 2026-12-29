@@ -100,6 +100,9 @@ function truss(c) {
   for (let i = 0; i < 7; i++) box(c, -109 + i * 33, -45, 21, 74, 5, i < 3 ? aqua : brass, night, 4);
 }
 function camp(c) {
+  oval(c, 0, 345, 493, 54, '#16142d95');
+  oval(c, 0, 337, 426, 32, '#0b1022b0');
+
   oval(c, -51, 314, 468, 70, '#111326a0');
   for (const side of [-1, 1]) {
     c.save();
@@ -114,7 +117,9 @@ function camp(c) {
   brush(c, 'M-373 55L-242 32L-283 104L-375 122Z', '#f47b34', night, 5);
   brush(c, 'M-358 67L-299 56L-321 87L-355 95Z', butter);
   lamp(c, -379, 33, 10, brass);
-  place(c, 0, 106, 0, 1, () => foot(c));
+  place(c, -32, 106, 0, 1, () => foot(c));
+  beam(c, -46, 87, -129, -34, 77);
+  drum(c, -46, 87, 39, 10);
 }
 export function receiver(k) {
   const base = stamp(1050, 813, k, camp);
@@ -123,15 +128,16 @@ export function receiver(k) {
   return (c, t, age, active, still) => {
     const lock = still ? (active ? 1 : 0) : ease(age / 0.64) * (1 - ease((age - 3.6) / 1.12));
     const z = still ? (active ? 0.36 : 0) : sin(t * 0.43);
-    const x = 252 + 141 * z,
-      y = -297 - 59 * cos(z * 1.97);
-    const pitch = 0.56 + 0.16 * lock + 0.076 * z + 0.084 * sin(t * 1.27) * (1 - lock);
-    place(c, x, y, -0.106 - 0.18 * z, 0.57, () => {
+    const x = 319 + 60 * z,
+      y = -323 - 38 * cos(z * 1.97);
+    const pitch = 0.585 + 0.15 * lock + 0.064 * z + 0.084 * sin(t * 1.27) * (1 - lock);
+    place(c, x, y, -0.106 - 0.18 * z, 0.54, () => {
       craft(c);
-      star(c, -32, -61, 17 + 6 * sin(t * 5.62), bone);
+      ring(c, -32, -61, 92, bloom(c, -32, -61, 92, '#fff28cbf', '#fff1a900'));
+      star(c, -32, -61, 28 + 6 * sin(t * 5.62), bone);
     });
     base(c);
-    place(c, -70, -34, pitch, 1, () => {
+    place(c, -129, -34, pitch, 1, () => {
       reflector(c, 0, -105);
       star(c, 0, -354, 15 + 14 * lock, butter);
       const rings = still ? (active ? 4 : 0) : 3;
@@ -148,11 +154,11 @@ export function receiver(k) {
       }
       c.globalAlpha = 1;
     });
-    drum(c, -70, -34, 60, 12, -pitch);
+    drum(c, -129, -34, 60, 12, -pitch);
     if (lock > 0) {
       for (let i = 0; i < 18; i++) {
         const r = still ? i / 18 : (t * 0.5 + i / 18) % 1;
-        const px = sin(pitch) * 349 - 70,
+        const px = sin(pitch) * 349 - 129,
           py = -34 - cos(pitch) * 349;
         const yLead = 70 * r;
         const X = px + (x - px) * r;

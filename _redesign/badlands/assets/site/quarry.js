@@ -18,6 +18,7 @@ import {
   box,
   beam,
   meter,
+  pipe,
   stamp,
   star,
 } from './workshop.js';
@@ -137,6 +138,37 @@ export function mineral(c, radius, seed, edge) {
   }
   c.restore();
 }
+// The carriage hangs from the left strut. Its sloping end terminates at
+// the screw pivot. A hydraulic hose and a steel return loop run behind it.
+function rack(c) {
+  c.translate(389, 9);
+  pipe(c, 'M-407 137Q-533 69-482-67C-466-126-540-296-431-301', 13, brass);
+  pipe(c, 'M-433-212Q-504-367-273-359', 9, aqua);
+  beam(c, -414, -283, -245, -397, 74, brass);
+  beam(c, -423, -189, -245, -395, 34, aqua);
+  box(c, -445, -302, 69, 542, 11, steel(c, -446, 0, -374, 0), night, 6);
+  box(c, -428, -243, 31, 396, 8, night);
+  box(c, -422, -225, 16, 367, 4, steel(c, -424, 0, -407, 0));
+  for (let i = 0; i < 27; i++) {
+    place(c, -413, -218 + i * 13, -0.27, 1, () => {
+      box(c, -14, -3, 27, 8, 3, brass, night, 2);
+    });
+  }
+  box(c, -459, -249, 96, 95, 9, rust(c, -459, 0, -364, 0), night, 6);
+  stripe(c, -452, -214, 82, 24);
+  bolt(c, -437, -234, 7, 1.4);
+  bolt(c, -384, -234, 7, 0.41);
+  drum(c, -413, -285, 41, 10);
+  box(c, -459, -8, 107, 94, 9, steel(c, -462, 0, -363, 0), night, 6);
+  meter(c, -449, 23, 83, 27, 6);
+  for (let i = 0; i < 3; i++) lamp(c, -434 + 26 * i, 68, 6, i ? brass : aqua);
+  brush(c, 'M-493 296V213L-443 117H-368L-307 219L-208 235V296Z', rust(c, -493, 117, -416, 296), night, 8);
+  box(c, -506, 285, 260, 47, 12, steel(c, -513, 262, -513, 349), night, 8);
+  box(c, -464, 330, 116, 45, 11, '#283448', night, 6);
+  drum(c, -403, 227, 43, 11);
+  box(c, -475, 293, 133, 22, 6, night);
+  stripe(c, -472, 294, 127, 19);
+}
 function bed(c) {
   oval(c, 32, 287, 418, 70, '#0d1427a2');
   oval(c, 19, 297, 406, 54, '#2b1b2b');
@@ -192,6 +224,7 @@ function bit(c, t) {
 }
 export function geode(k) {
   const piece = stamp(990, 764, k, bed);
+  const pillar = stamp(402, 884, k, rack);
   const driver = stamp(210, 368, k, shaft);
   return (c, t, press, still) => {
     const struck = still ? (press >= 0 ? 1 : 0) : ease(press / 0.79) * (1 - ease((press - 1.64) / 0.84));
@@ -199,6 +232,8 @@ export function geode(k) {
     const progress = still ? 0 : sin(t * 1.91);
     const cX = 87 + 3.9 * chip,
       cY = 42 + 1.8 * chip;
+    oval(c, 4, 375, 516, 46, '#101d3085');
+    pillar(c, -389, -9);
     place(c, cX, cY, 0.009 * chip, 1, () => piece(c));
     // The feed block only slides along the axis of the screw.
     place(c, -296, -238, -0.901, 1, () => {

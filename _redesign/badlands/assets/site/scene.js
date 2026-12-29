@@ -35,7 +35,11 @@ const retained = new Map();
 function scale(s, i) {
   const f = s.frame(i);
   const [w, h] = sizes[i];
-  return min(f.w / w, min(s.H, f.h) / h);
+  // When the legend scrolls down one side, reserve both its shortcut
+  // strip and the fixed-height gesture at the bottom of the picture.
+  const centre = abs(f.x - s.W / 2) < 0.11 * s.W;
+  const room = centre ? min(s.H, f.h) : max(0, f.h - (f.end - f.top));
+  return min(f.w / w, room / h);
 }
 // The dial glass is textured once. All instruments share these engraved rays.
 function compass() {
@@ -100,7 +104,7 @@ function instrument(s, i, k) {
   if (current) retained.delete(i);
   // Adjacent instruments may share a frame. On a small device keep just
   // those two, retiring the farthest stop first when the traveller moves on.
-  if (retained.size >= (s.low ? 2 : 4)) {
+  if (retained.size >= (s.low ? 2 : 3)) {
     let far = i;
     for (const key of retained.keys()) if (abs(i - key) > abs(i - far)) far = key;
     retained.delete(far);
@@ -136,7 +140,7 @@ function drawStop(s, i, track) {
   place(c, x, y, offset * 0.04, k, () => {
     switch (i) {
       case 0:
-        act(c, time, calm && !held ? -1 : elapsed, calm);
+        act(c, time, calm && !held ? -1 : elapsed, calm, (frame.h * 0.5 + extra) / k);
         break;
       case 1:
         act(c, time, calm && !held ? -1 : elapsed, calm);
@@ -161,6 +165,8 @@ journey({
     home = nightfall = undefined;
   },
   prepare(s, i) {
+    if (i === 4) nightfall ??= terrain(s, true);
+    if (i === 1) pattern ??= compass();
     instrument(s, i, scale(s, i));
   },
   tap(s, x, y, i) {

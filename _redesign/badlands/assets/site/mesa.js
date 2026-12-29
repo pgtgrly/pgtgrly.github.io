@@ -15,83 +15,130 @@ const dusk = [
   ['#885584', '#45335e', '#262141', '#28234d', '#191f33', '#111628'],
 ];
 
-function bands(c, color, rand, x, y, w, h) {
-  const rows = 5 + Math.floor(rand() * 7);
-  const tiers = [0];
-  for (let i = 1; i <= rows; i++) tiers.push(i === rows ? 1 : (i + (rand() - 0.5) * 0.51) / rows);
-  function across(u, v, t, depth) {
-    const exponent = 1 + rand() * 0.82;
-    const sway = 0.015 * (rand() - 0.5);
-    const fracture = min(w * 0.32, h * 0.23);
-    const at = (f) => x + w * u + fracture * Math.pow(f, exponent) * (v ? 1 : -1) + sway * w * f;
-    const level = (f) => y + h * f;
-    for (let i = 0; i < rows; i++) {
-      const f = tiers[i],
-        g = tiers[i + 1];
-      const U = at(f),
-        V = at(g);
-      const xx = mix(x + w * 0.52, x + w * t, f),
-        X = mix(x + w * 0.52, x + w * t, g);
-      const ink = color[min(5, depth + (i % 4 === 2 ? 1 : rand() > 0.8 ? -1 : 0))];
-      const step = i % 3 === 1 ? 0.031 : 0.008;
-      const y0 = level(f),
-        y1 = level(g);
-      c.beginPath();
-      c.moveTo(U, y0 - 0.6);
-      c.lineTo(xx, y0 - 0.6);
-      c.lineTo(X, y1 + 1);
-      c.lineTo(V, y1 + 1);
-      c.lineTo(U + step * w * (v ? -1 : 1), y0 + (y1 - y0) * 0.3);
-      c.closePath();
-      c.fillStyle = ink;
-      c.fill();
-      // Broken bright crests and thin hanging fissures along the cap.
-      c.fillStyle = i % 2 ? '#180d2629' : '#ffed9f57';
-      c.fillRect(U, y0, xx - U, (y1 - y0) * 0.13);
-      c.fillStyle = '#220f2929';
-      for (let j = 0; j < 4; j++) {
-        const a = rand();
-        c.fillRect(mix(U, xx, a), y0, w * (0.01 + rand() * 0.036), (y1 - y0) * (0.2 + rand() * 0.94));
+function bands(c, color, rand, x, y, w, h, d) {
+  // A tilted cap, undercut shelf, fault and widening talus share the
+  // strata, including where each bed turns the corner into the shade.
+  const rows = 6 + Math.floor(rand() * 4);
+  const crown = 0.65 + rand() * 0.25;
+  const fault = rand() > 0.46 ? 1 : -1;
+  const slope = (rand() - 0.5) * 0.092;
+  const jut = min(0.41, (0.52 * h) / w);
+  const light = 0.32 + 0.24 * rand();
+  const gap = 0.025 + 0.04 * rand();
+  const strata = [];
+  const ridge = rand() * 0.26;
+  for (let j = 0; j <= rows; j++) {
+    const f = j === 0 ? 0 : j === rows ? 1 : (j + 0.39 * (rand() - 0.5)) / rows;
+    const flare = jut * f * f * (0.36 + f);
+    const center = 0.5 + (f * 0.12 + 0.11 * max(0, f - 0.4)) * fault;
+    const tier = crown + 0.064 * rand() + (j === 1 ? 0.109 : j === 2 ? -0.086 : 0);
+    const cut = rand() * 0.08;
+    const l = center - tier * 0.5 - flare + cut;
+    const r = center + tier * 0.5 + flare;
+    const split = light + flare * ridge * fault + sin(j * 2.7) * 0.027;
+    const edge = (u, d = 0) => [x + w * u, y + h * (f + (1 - f) * ((u - 0.54) * slope + d))];
+    strata.push([
+      edge(l, 0.024),
+      edge(l + (split - l) * 0.2, 0.011),
+      edge(split - gap, -0.019),
+      edge(split, -0.005),
+      edge(r - gap, 0.013),
+      edge(r, 0.032),
+    ]);
+  }
+  // The silhouette underneath also seals antialiasing gaps at distance.
+  c.beginPath();
+  c.moveTo(...strata[rows][0]);
+  for (let j = rows; j >= 0; j--) c.lineTo(...strata[j][0]);
+  for (const p of strata[0]) c.lineTo(...p);
+  for (let j = 1; j <= rows; j++) c.lineTo(...strata[j][5]);
+  c.fillStyle = color[3];
+  c.fill();
+  const colorBySide = [3, 1, 2, 4, 5];
+  function lerp(a, b, f) {
+    return [mix(a[0], b[0], f), mix(a[1], b[1], f)];
+  }
+  function chip(a, b, d, e, tint) {
+    c.beginPath();
+    c.moveTo(...a);
+    c.lineTo(...b);
+    c.lineTo(...d);
+    c.lineTo(...e);
+    c.fillStyle = tint;
+    c.fill();
+  }
+  // On a distant outcrop the thin seam would only be a fraction of a
+  // pixel. Combine these beds into two faces, keeping the carved outline
+  // and the same erosion sequence along the rest of the ridge.
+  const tiny = min(w, h) * d < 27 || h * d < 51;
+  for (let i = 0; i < rows; i++) {
+    const face = strata[i],
+      base = strata[i + 1];
+    const bed = i === 1 || i === 4 ? 1 : rand() > 0.75 ? -1 : 0;
+    if (tiny) {
+      chip(face[0], face[2], base[2], base[0], color[2 + bed]);
+      chip(face[2], face[5], base[5], base[2], color[4 + bed]);
+      if (!i) chip(face[0], face[5], lerp(face[5], base[5], 0.103), lerp(face[0], base[0], 0.175), color[0]);
+      for (let j = 0; j < (i ? 11 : 6); j++) rand();
+      continue;
+    }
+    for (let j = 0; j < 5; j++) {
+      const a = face[j],
+        b = face[j + 1],
+        d = base[j + 1],
+        e = base[j];
+      const depth = min(5, max(1, colorBySide[j] + bed));
+      chip(a, b, d, e, color[depth]);
+      const cap = i ? rand() * 0.14 : 0.16;
+      if (i === 0 || j % 2 === 1)
+        chip(a, b, lerp(b, d, cap * 0.58), lerp(a, e, cap), i % 2 ? '#130f313e' : i ? '#ffeca451' : color[0]);
+      if (j % 2 === 1 || j === 0) {
+        const p = rand() * 0.7;
+        const q = rand() * 0.072 + 0.037;
+        if (j !== 0)
+          chip(lerp(a, b, p + 0.05), lerp(a, b, p + q + 0.05), lerp(e, d, p), lerp(a, b, p), '#200d2834');
+        if (i % 3 === 1) chip(lerp(a, b, 0.52), lerp(b, d, 0.63), d, lerp(e, d, 0.83), '#210f2e40');
       }
     }
   }
-  // A subdued shared seam under both faces avoids hairlines at subpixel sizes.
-  c.fillStyle = color[4];
-  c.fillRect(x, y, w, h);
-  across(0, 0, 0.49, 2);
-  across(1, 1, 0.49, 4);
-  c.fillStyle = color[0];
-  c.fillRect(x, y, w, max(0.63, 0.012 * h));
-  if (w > 65) {
-    const cut = x + w * (0.23 + rand() * 0.57);
-    c.fillStyle = color[5];
-    c.fillRect(cut, y, w * 0.036, h * 0.27);
-    c.fillRect(cut - w * 0.03, y + h * 0.27, w * 0.054, h * 0.17);
+  if (w > 47) {
+    let a = strata[0][2];
+    for (let i = 0; i < min(4, rows); i++) {
+      const b = lerp(strata[i + 1][1], strata[i + 1][2], 0.73 + rand() * 0.32);
+      chip(a, [a[0] + 0.018 * w, a[1]], [b[0] + 0.015 * w, b[1]], b, '#28152db5');
+      a = b;
+    }
   }
 }
-function ranges(c, W, Y, m, z, r, inks) {
+function ranges(c, W, Y, m, z, r, inks, density) {
   const H = m * (0.24 + z * 0.085);
   // Each ridge starts below the previous one's cap. Leave gaps for sky.
   const shade = inks[z];
   for (let j = -1; j <= Math.ceil(W / (0.13 * m)); j++) {
     const x = m * (j * 0.13 + 0.05 * r());
     const floor = z === 0 ? 0.12 : 0.065;
-    const h = H * (floor + r() * 0.6);
-    const w = m * (0.045 + r() * 0.23);
+    const h = H * (floor + r() * (z === 2 ? 0.49 : 0.56));
+    const w = m * (0.052 + r() * 0.24);
     const y = Y - h;
     c.fillStyle = shade[2];
     c.beginPath();
     c.moveTo(x - w * 0.42, Y);
-    c.lineTo(x, y);
-    c.lineTo(x + w * 0.65, y + h * 0.34);
+    c.lineTo(x + w * 0.24, y + h * 0.25);
+    c.lineTo(x + w * 0.73, y + h * 0.44);
     c.lineTo(x + w * 1.42, Y);
     c.closePath();
     c.fill();
     if (z === 0) {
-      c.fillRect(x, y, w * 0.67, h);
+      c.beginPath();
+      c.moveTo(x, Y);
+      c.lineTo(x + w * 0.08, y);
+      c.lineTo(x + w * 0.51, y + h * 0.049);
+      c.lineTo(x + w * 0.56, y + h * 0.22);
+      c.lineTo(x + w * 0.6, y + h * 0.25);
+      c.lineTo(x + w * 0.82, Y);
       c.fillStyle = shade[1];
-      c.fillRect(x + w * 0.4, y, w * 0.27, h);
-    } else bands(c, shade, r, x, y, w * 0.74, h);
+      c.fill();
+    } else bands(c, shade, r, x, y, w * 0.74, h, density);
   }
   // A jagged wall at either edge makes a valley down the middle.
   if (z === 2) {
@@ -101,7 +148,7 @@ function ranges(c, W, Y, m, z, r, inks) {
         c.translate(W, 0);
         c.scale(-1, 1);
       }
-      const d = side ? 0.89 : 1.1;
+      const d = (side ? 0.89 : 1.1) * (inks === dusk && W / m < 1.31 ? 0.8 : 1);
       for (const [u, v, b] of [
         [-0.029, 0.56, 0.14],
         [0.109, 0.46, 0.065],
@@ -112,7 +159,7 @@ function ranges(c, W, Y, m, z, r, inks) {
         const x = m * u * 1.1,
           w = m * b,
           h = m * v * d * (0.68 + r() * 0.23);
-        bands(c, shade, r, x, Y - h, w, h);
+        bands(c, shade, r, x, Y - h, w, h, density);
       }
       c.restore();
     }
@@ -162,7 +209,7 @@ function flare(c, x, y, r, evening) {
     bloom(c, x + r * 0.68, y - r * 0.72, r * 0.33, '#ffffff', '#fffaaa00'),
   );
 }
-function floor(c, W, H, horizon, m, r, evening) {
+function floor(c, W, H, horizon, m, r, evening, density) {
   const y = horizon - 0.5;
   c.fillStyle = wash(
     c,
@@ -227,10 +274,10 @@ function floor(c, W, H, horizon, m, r, evening) {
     const x = (i % 2 ? W : 0) + m * (r() - 0.5) * 0.67;
     const y0 = H - m * 0.068 * r();
     const h = m * (0.015 + r() * 0.16);
-    bands(c, evening ? dusk[2] : day[2], r, x, y0 - h, m * 0.17, h * 2);
+    bands(c, evening ? dusk[2] : day[2], r, x, y0 - h, m * 0.17, h * 2, density * 0.4);
   }
 }
-function horizonScene(c, { W, H, level, moon, evening }) {
+function horizonScene(c, { W, H, level, moon, evening, density }) {
   const r = random(evening ? 534 : 2114);
   const m = min(W, H);
   const top = evening ? '#09162f' : '#0b3c5a',
@@ -271,7 +318,7 @@ function horizonScene(c, { W, H, level, moon, evening }) {
   const inks = evening ? dusk : day;
   for (let i = 0; i < 3; i++) {
     const Y = level - (2 - i) * m * 0.078;
-    ranges(c, W, Y, m, i, r, inks);
+    ranges(c, W, Y, m, i, r, inks, density);
     c.fillStyle = inks[i][3];
     c.fillRect(0, Y - 1, W, level + 2 - Y);
     if (i < 2) {
@@ -280,24 +327,48 @@ function horizonScene(c, { W, H, level, moon, evening }) {
       c.fillRect(0, Y - m * 0.18, W, m * 0.26);
     }
   }
-  floor(c, W, H, level, m, r, evening);
+  floor(c, W, H, level, m, r, evening, density);
 }
 export function terrain(s, evening) {
   const { W, H, low, sharp } = s;
-  const portrait = W < H;
   const f = s.frame(evening ? 4 : 0);
-  const heroScale = min(f.w / 1034, f.h / 1003);
-  const level = evening ? H * (portrait ? 0.51 : 0.65) : min(H * 0.79, max(H * 0.47, f.y + heroScale * 154));
+  const portrait = f.w > W * 0.84 && H >= W;
+  const heroScale = min(f.w / 1048, f.h / 1054);
+  const watch = evening && f.x > W * 0.59;
+  const reach = W > H && H < 481;
+  const campScale = min(f.w / 1100, f.h / 927);
+  const campY = f.y - (watch ? (f.end - f.top) * 0.5 : 0);
+  const level = evening
+    ? min(0.79 * H, max(0.31 * H, campY + campScale * 91))
+    : min(0.79 * H, max(0.47 * H, f.y + heroScale * 154));
   const m = min(W, H);
-  const moon = evening
-    ? [W * (portrait ? 0.32 : 0.26), H * (portrait ? 0.21 : 0.26), m * 0.139]
-    : [
-        W * (portrait ? 0.67 : 0.812),
-        portrait ? max(f.y - f.h * 0.372, H * 0.17) : min(H * 0.3, level * 0.405),
-        m * (portrait ? 0.213 : 0.179),
-      ];
+  const space = f.h * 0.5 + min(33, f.h * 0.058) - 440 * heroScale;
+  const radius = min(m * 0.185, max(m * 0.095, (space - 32) * 0.5));
+  const clear = min(H * 0.159, max(H * 0.094, (W - 389) * 0.165));
+  const moon = watch
+    ? [f.x - f.w * 0.337, H * 0.21, m * 0.063]
+    : evening
+      ? [
+          W * (portrait ? 0.17 : 0.746),
+          portrait ? max(53, min(f.y * 0.379, H * 0.112)) : max(82, H * 0.154),
+          m * 0.095,
+        ]
+      : [
+          W * (portrait ? 0.704 : 0.815),
+          portrait
+            ? f.y - f.h * 0.5 + max(radius + 8, space * 0.5)
+            : reach
+              ? f.y - f.h * 0.5 + clear + 7
+              : min(H * 0.3, level * 0.403),
+          portrait ? radius : reach ? clear : m * 0.179,
+        ];
   const d = min(1.26, sharp, Math.sqrt((low ? 416000 : 1040000) / (W * H)));
-  const tile = paper(W, H, (c) => horizonScene(c, { W, H, level, moon, evening }), d);
+  const tile = paper(
+    W,
+    H,
+    (c) => horizonScene(c, { W, H, level, moon, evening, density: d * (low ? 0.39 : 1) }),
+    d,
+  );
   const bits = random(49);
   const flecks = Array.from({ length: low ? 13 : 31 }, () => [bits(), bits(), bits()]);
   return function paint(c, t) {
