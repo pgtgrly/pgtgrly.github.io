@@ -30,6 +30,7 @@ function plate(s, i, make) {
   s.c.restore();
 }
 const route = journey({
+  topInset: 56,
   change: crew.change,
   pixels: 2580000,
   draw(s) {

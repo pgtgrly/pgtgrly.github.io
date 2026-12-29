@@ -757,6 +757,61 @@ html[data-starting] .exits.exits.exits button {
   }
 }
 
+/* A short contents link beside a growing list. Keep dates inside the
+   target, with just the title marked as a link. */
+.front .index-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 0.75rem;
+  width: 100%;
+}
+.front .index-heading h2 {
+  margin: 0;
+}
+.front .index-heading a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.front .entries li a {
+  text-decoration: none;
+  text-wrap: pretty;
+}
+.entries a b {
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+}
+.entries a:hover b,
+.entries a:focus-visible b {
+  text-decoration-thickness: 0.12em;
+}
+
+@media (max-width: 29rem) {
+  .front footer ul.contact-rows {
+    column-gap: 0.48rem;
+  }
+  .front footer .contact-rows li {
+    display: flex;
+    justify-content: center;
+    flex: 1 0 29%;
+    min-width: max-content;
+  }
+  .front footer .contact-rows a {
+    justify-content: center;
+  }
+  .front footer .return-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    column-gap: 0.35rem;
+    justify-items: center;
+    text-align: center;
+  }
+}
+
 /* One line, in the world's own type. It appears when the original
    links go out of reach. Use pixel positions, never a scaled layer. */
 #site-links {

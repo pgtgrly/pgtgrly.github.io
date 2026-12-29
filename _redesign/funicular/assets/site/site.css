@@ -529,3 +529,47 @@ html:not(.js) footer.stop {
   --aside-gap: 0;
   margin-bottom: clamp(0.62rem, 1.9svh, 1.28rem);
 }
+
+/* The index rides on the same line as the destination. */
+.postbag .index-heading {
+  padding-bottom: 0.5rem;
+  border-bottom: 3px solid #1b3c49;
+}
+.postbag .ticket .index-heading h2 {
+  padding: 0;
+  border: 0;
+}
+.postbag .ticket h2::after {
+  display: none;
+}
+.ticket .index-heading + .trains {
+  margin-top: 0;
+  border-top: 0;
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  .front main .stop:is(.platform, .postbag) {
+    padding-block: 3.5rem 1.55rem;
+  }
+  :is(.platform, .postbag) .picture {
+    height: clamp(12.25rem, min(72vw, 30svh), 28rem);
+  }
+  :is(.platform, .postbag) .ticket {
+    padding: 1.16rem 1.31rem;
+  }
+  .front .ticket > p.aside:has(> button[data-tap]) {
+    margin-bottom: 0.22rem;
+  }
+  .ticket .trains a {
+    padding-block: 0.4rem;
+    line-height: 1.23;
+  }
+  .ticket .trains a span {
+    margin-top: 0.12rem;
+  }
+  .ticket .trains {
+    margin-top: 0.44rem;
+  }
+  .ticket h2::after {
+    width: 1.07em;
+  }
+}
