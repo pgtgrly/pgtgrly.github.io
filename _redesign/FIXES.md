@@ -1763,27 +1763,27 @@ The projector leaves just enough room for the bio. The clapperboard, reel and fi
 
 The hanging letters clear the peaks. The clock, the crew in the cable car, the mail plane and the telescope each have a distinct silhouette. The wide tickets fit in full. The studio arrows sit clear of the app title on both tickets.
 
-- [ ] **funicular-1** (clear, small, seen, reading). The RubyConf line meets the bottom of the phone picture and Writing ends on the fourth date. On both tickets the venues and dates have underlines of their own. *File:* `assets/site/site.css`, `index.html`. *Fix:* Use less empty ticket stock at the top, leave the underlines to the titles and bring the index into view.
-- [ ] **funicular-2** (minor, small, seen, layout). Blog is left by itself under the other four contacts. *File:* `assets/site/site.css`. *Fix:* Give the phone rows an even rhythm.
+- [x] **funicular-1** (clear, small, seen, reading). The RubyConf line meets the bottom of the phone picture and Writing ends on the fourth date. On both tickets the venues and dates have underlines of their own. *File:* `assets/site/site.css`, `index.html`. *Fix:* Use less empty ticket stock at the top, leave the underlines to the titles and bring the index into view. *Checked:* Both tickets now fit all three talks, five dates and the index. Only titles carry underlines.
+- [x] **funicular-2** (minor, small, seen, layout). Blog is left by itself under the other four contacts. *File:* `assets/site/site.css`. *Fix:* Give the phone rows an even rhythm. *Checked:* The five links form rows of three and two on the phone.
 
 ### koi (reads 4 of 5)
 
 The petals leave the name readable against the pond. The bamboo clears the heading, and the dragonfly stays above or beside the writing scroll. The last lanterns are well separated from the links. Both scrolls show their full lists on desktop.
 
-- [ ] **koi-1** (clear, small, seen, words). The three plaques on the studio boat spell RIP directly below Botch and Fetch. It looks like a memorial until one reads the question. *File:* `content/_apps/word-game-pop.md` at the repository root. *Fix:* Use PAD and PADDLE, which fit the pond and boat.
-- [ ] **koi-2** (clear, small, seen, reading). On a phone Rubyplot barely starts before the edge, work stands alone at the end of the introduction and the fourth post leaves Life on its own line. Titles look like normal text in both lists. *File:* `assets/site/site.css`, `index.html`. *Fix:* Widen the writing area within the rollers, rebalance the lines, give the links a visible cue and keep the index close to Writing.
+- [x] **koi-1** (clear, small, seen, words). The three plaques on the studio boat spell RIP directly below Botch and Fetch. It looks like a memorial until one reads the question. *File:* `content/_apps/word-game-pop.md` at the repository root. *Fix:* Use PAD and PADDLE, which fit the pond and boat. *Checked:* The boat shows PAD and the studio offers PADDLE.
+- [x] **koi-2** (clear, small, seen, reading). On a phone Rubyplot barely starts before the edge, work stands alone at the end of the introduction and the fourth post leaves Life on its own line. Titles look like normal text in both lists. *File:* `assets/site/site.css`, `index.html`. *Fix:* Widen the writing area within the rollers, rebalance the lines, give the links a visible cue and keep the index close to Writing. *Checked:* The scroll shows every venue, five distinct titles, their dates and the lower rail at 390 × 844. The layout also clears the menu at 1440 × 900.
 
 ### heliostat (reads 4 of 5)
 
 The name and the field of mirrors work on both screens. The wheel and the beam clear the adjacent text. The aeroplane has room to turn on the wide spread, and the eclipse leaves a clean division before the closing links.
 
-- [ ] **heliostat-1** (minor, small, seen, reading). Venues, dates, article titles and actions are all underlined. On the phone the first four articles fill the page, with no way to see the index at the stop. Blog stands alone at the end. *File:* `assets/site/site.css`, `index.html`. *Fix:* Distinguish actions and links, leave dates plain, put All posts near Writing and balance the final rows.
+- [x] **heliostat-1** (minor, small, seen, reading). Venues, dates, article titles and actions are all underlined. On the phone the first four articles fill the page, with no way to see the index at the stop. Blog stands alone at the end. *File:* `assets/site/site.css`, `index.html`. *Fix:* Distinguish actions and links, leave dates plain, put All posts near Writing and balance the final rows. *Checked:* The captions are plain, the links are underlined, all five dates fit below the index link and the contact rows balance.
 
 ### ebru (reads 4 of 5)
 
 The outlined name stands up to the moving paper. The tulips, the comb, the feather and the butterfly each fill their frames. On desktop the pictures and reading columns balance well. The dark rules stand clear of the text.
 
-- [ ] **ebru-1** (clear, small, seen, layout). The phone shows just part of the last venue, the studio link and the fourth title. The text links in both lists are hard to distinguish from copy and Blog is the only item in the second row of the last card. *File:* `assets/site/site.css`, `index.html`. *Fix:* Use a little less height for the prints and rules, keep the studio and blog destinations visible and distinguish linked titles.
+- [x] **ebru-1** (clear, small, seen, layout). The phone shows just part of the last venue, the studio link and the fourth title. The text links in both lists are hard to distinguish from copy and Blog is the only item in the second row of the last card. *File:* `assets/site/site.css`, `index.html`. *Fix:* Use a little less height for the prints and rules, keep the studio and blog destinations visible and distinguish linked titles. *Checked:* The studio link, venues and five dates are in frame on the phone. The title underlines and balanced links hold at both sizes.
 
 ### kintsugi (reads 4 of 5)
 
