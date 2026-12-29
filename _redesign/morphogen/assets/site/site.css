@@ -988,3 +988,59 @@ html:not(.js) .app .puffer {
     font-size: 1.72rem;
   }
 }
+
+/* Let the blue arc sweep under the whole studio in landscape. The
+   painted fish swims on the left and the words keep the right bank. */
+@media (max-height: 31rem) and (min-width: 32rem) and (min-aspect-ratio: 6/5) {
+  .js .orange {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+    min-height: 0;
+    background: var(--c);
+  }
+  .js .orange > .copy {
+    max-width: min(24rem, 51%);
+    min-height: min(38.5vw, 320px);
+    padding-bottom: 1rem;
+  }
+  .js .orange > .copy::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    top: min(11.4vw, 94.5px);
+    left: calc(76vw - var(--gutter));
+    width: min(30vw, 249px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: min(1.65vw, 14px) solid #f4f0e6;
+    border-radius: 50%;
+  }
+  .js .pool {
+    position: relative;
+    inset: auto;
+    margin: 1rem calc(-1 * var(--gutter)) 0;
+    height: auto;
+    min-height: max(15rem, 85svh);
+    display: flex;
+    align-items: center;
+    padding: max(2.75rem, 5vw) var(--gutter) 1.5rem 44vw;
+  }
+  .js .pool::before {
+    width: 210vw;
+  }
+  .js .pool .copy {
+    position: relative;
+    inset: auto;
+    width: 100%;
+  }
+  .js .pool .copy p:last-child {
+    padding-right: 0;
+  }
+  .js .pool:not(.stocked) .shoal {
+    top: 53%;
+    left: 20%;
+    translate: -50% -50%;
+    width: min(22vw, 8rem);
+  }
+}
