@@ -14,6 +14,8 @@ const page = `<!doctype html><html lang="en"><meta charset="utf-8">
     body{margin:0;min-height:200vh}
     .original{display:flex;gap:1rem}
     .original a{height:44px}
+    .edge{transform:translate(-.5px,-.5px)}
+    .clipped{transform:translateY(-3px)}
     .wrapped a:last-child{transform:translateY(50px)}
     .away{opacity:0;pointer-events:none}
     aside{display:none;position:fixed;width:100vw;inset:0 auto auto 0;height:62px}
@@ -64,6 +66,14 @@ try {
     await p.setViewportSize({ width, height });
     await p.goto(origin);
     await check(false, 'The opening links are enough.');
+    // Anchoring a post at the foot of the screen can leave the opening
+    // row on a fractional pixel at its top (All Sides).
+    await p.evaluate(() => (document.querySelector('header').className = 'edge'));
+    await check(false, 'A fraction of a pixel does not call for a second row.');
+    await p.evaluate(() => (document.querySelector('header').className = 'clipped'));
+    await check(true, 'Keep the menu when the opening links are clipped.');
+    await p.evaluate(() => (document.querySelector('header').className = ''));
+    await check(false, 'Back at the start of the page.');
     // No scroll or resize to tell us about the switch to another scene.
     await p.evaluate(() => document.querySelector('header').classList.add('away'));
     await check(true, 'Dispersed footer links cannot replace the row.');
@@ -128,7 +138,7 @@ try {
       width +
         ' × ' +
         height +
-        ' opening, scene change, wrap, return, inert links, painted title and focus passed',
+        ' opening, edges, scene change, wrap, return, inert links, painted title and focus passed',
     );
   }
   assert.deepEqual(errors, []);
