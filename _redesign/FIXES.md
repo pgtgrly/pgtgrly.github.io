@@ -1690,13 +1690,15 @@ The disc carries the name well at both sizes. The globe leaves room for the talk
 
 The name remains distinct among the branches, the pruning hint sits near the tree and the seed selector stays inside the green frame. The notebook and steamed glass are easy to recognise in both layouts. The wide spread leaves a clear margin beside the binding.
 
-- [ ] **orangery-1** (clear, small, seen, reading). Dates and venues have their own underlines, so each talk and post looks like two links. At phone width Jose is stranded and the fourth notebook date meets the edge. *File:* `assets/site/site.css`. *Fix:* Underline titles only, let the whole row stay tappable, keep the city together and give the list more room.
+- [x] **orangery-1** (clear, small, seen, reading). Dates and venues have their own underlines, so each talk and post looks like two links. At phone width Jose is stranded and the fourth notebook date meets the edge. *File:* `assets/site/site.css`. *Fix:* Underline titles only, let the whole row stay tappable, keep the city together and give the list more room. *Checked:* Both words of San Jose stay together. Only the titles have underlines. The index and all five notebook dates are in view on the phone.
 
 ### transit (reads 5 of 5)
 
 The ticket reads at both angles. The map and three destinations agree with Talks. The flip board and the app picker can be read together. The first printed date matches the machine. In both endings the five stations line up with five links below the train.
 
-- [ ] **transit-1** (minor, small, seen, layout). On a phone the first station leaves Jose on a line by itself. The fifth ticket is partly through the bottom edge while there is space above the turnstile. *File:* `assets/site/site.css`. *Fix:* Keep the city together and bring the last ticket farther into view. *Second look:* The fifth ticket now fits, but All posts still falls below it. Put the index beside Writing and leave sky between the route map and the menu.
+- [x] **transit-1** (minor, small, seen, layout). On a phone the first station leaves Jose on a line by itself. The fifth ticket is partly through the bottom edge while there is space above the turnstile. *File:* `assets/site/site.css`. *Fix:* Keep the city together and bring the last ticket farther into view. *Second look:* The fifth ticket now fits, but All posts still falls below it. Put the index beside Writing and leave sky between the route map and the menu. *Checked:* The map, station names and menu are separated. All posts is beside Writing and the fifth date is above the bottom edge in both sizes.
+
+- [ ] **transit-2** (minor, small, seen, reading). On both route maps the selected conference is underlined but the three talk titles are not. On the phone the underline stops before San Jose. *File:* `assets/site/site.css`. *Fix:* Underline the three titles. The filled dot and coloured band can show which route is active.
 
 ### cyanotype (reads 4 of 5)
 
