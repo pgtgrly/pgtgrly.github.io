@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The way in: scroll moves between the stops, a tap pours, and the picture gets coarser on a slow machine.
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { effectsButton } from './sound/button.js';
 import { whileVisible } from './visible.js';
 import { clamp, mix, smooth } from './kit/shape.js';
@@ -14,6 +15,7 @@ const D = document,
   $$ = (q, e = D) => [...e.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
   PIN = Q.has('u'),
+  LOW = root.hasAttribute('data-low-power'),
   STILL = Q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('canvas.pour'),
   stops = $$('.stop'),
@@ -32,8 +34,12 @@ let W,
   holdFlood = 0,
   seen = new WeakSet(),
   any = false,
-  stillAt = -1;
+  stillAt = -1,
+  turns,
+  relief;
 const plain = (e) => {
+  turns?.dispose();
+  relief?.remove();
   console.info('The liquid could not start, so the page is showing its words alone.', e);
   root.classList.remove('js', 'lit');
   root.classList.add('flat');
@@ -81,6 +87,21 @@ function size() {
   dirty = true;
   return true;
 }
+// On a turn the old volume is freed. Let the selected casting stay
+// visible while its new depth slices are measured over several frames.
+let waitingFor;
+function pending(app) {
+  if (app === waitingFor) return;
+  waitingFor = app;
+  relief?.remove();
+  relief = null;
+  if (!app) return;
+  const print = $('#studio .app[data-on] .puddle');
+  if (print) {
+    relief = print.cloneNode(true);
+    canvas.after(relief);
+  }
+}
 // which stop, and how much of the glass is under
 function place() {
   s = where(scrollY);
@@ -90,6 +111,7 @@ function place() {
   let c = f <= 0.06 || f >= 0.94 ? 0 : f < 0.5 ? smooth(0.04, 0.5, f) : 1 + smooth(0.5, 0.96, f);
   if (STILL) c = 0;
   const st = w.go(k);
+  pending(k === 'studio' && !any && !st.ready ? apps.app : null);
   if (!st.ready) {
     c = STILL ? 0 : c || 1;
     holdFlood = c === 0 ? 0 : 1;
@@ -193,7 +215,9 @@ function arrive(st) {
 function settle(st) {
   if (st.settled) return;
   st.settled = true;
-  const n = st.emblem ? 8 : 560;
+  // Reliefs already carry the first film. A still frame on a small
+  // machine can use it immediately instead of running 560 extra steps.
+  const n = st.emblem || LOW ? 8 : 560;
   for (let i = 0; i < n; i++) st.step(STEP);
 }
 
@@ -561,14 +585,17 @@ async function begin() {
   w.size(W, H, PIN || STILL ? 1 : LEVELS[level]);
   const opening = w.programs('name');
   addEventListener('resize', () => {
-    if (size() && w.at) {
-      if (PIN) pinned(+Q.get('u'), 2);
-      else {
-        place();
-        if (w.at.ready) {
-          w.draw();
-          keys();
-        }
+    if (!size()) return;
+    // Changing the shape of the vessel releases the previous stage.
+    // Restore the level on the page before selecting its replacement.
+    turns?.fit();
+    if (!turns) return;
+    if (PIN) pinned(+Q.get('u'), 2);
+    else if (live) {
+      place();
+      if (w.at.ready) {
+        w.draw();
+        keys();
       }
     }
   });
@@ -585,7 +612,9 @@ async function begin() {
   root.classList.add('js');
   w.svh = stops[0].firstElementChild.clientHeight;
   measure();
-  restore((i, _, control) => read(i, control));
+  const locate = (i, _, control) => read(i, control);
+  restore(locate);
+  turns = pageTurns('.stop', { reveal: locate });
   input();
   if (PIN) {
     const k = $('.keys');
