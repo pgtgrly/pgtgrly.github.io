@@ -1393,6 +1393,7 @@ Give the fixed 'Sound on' a patch of paper or let it scroll away; words run thro
 - [x] **fude-2** (clear, small, code, tapping). Blog, Résumé and the studio are 25 px high lines of text and the only menu there is. *At:* phone, first screen. *File:* `assets/site/site.css:136`. *Fix:* display: inline-block and padding of 0.6em above and below. S5 may have settled it: look again after that.
 - [x] **fude-3** (minor, small, seen, reading). On a desktop of 1280 px the conference names on the three hanging scrolls are about 13 px high and set in grey. *At:* desktop, talks. *File:* `assets/site/site.css:180`. *Fix:* Move the camera a little closer, or give the names the size of the titles.
 - [x] **fude-4** (minor, small, seen, words). After the day job there is a full phone screen of valley with only the hint about the dam. *At:* phone, between the day job and the writing. *File:* `assets/site/site.css:76`. *Fix:* Stops of 130svh with 60svh between them (now 165 and 85).
+- [ ] **fude-5** (minor, small, seen, finding the way). On a phone the full studio name forms a second row. The page then shows the shared menu as well as the three opening links. *At:* phone, first screen. *File:* `index.html`. *Fix:* Use the short Studio label from the shared include.
 
 ### instant (reads 4 of 5)
 
