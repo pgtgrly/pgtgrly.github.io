@@ -489,38 +489,51 @@ function fit() {
   const k = again && Math.round(where());
   const control = k === 2 && readingApp(false, FACES[1]);
   root.classList.add('live', 'known');
+  const page = FACES[0].firstElementChild;
   const nextW = room_.clientWidth,
-    nextH = canvas.clientHeight;
+    nextH = canvas.clientHeight,
+    pageHeight = page.offsetHeight;
   port = room_.clientHeight;
-  ctx.short = getComputedStyle(document.body).getPropertyValue('--short-set').trim() === '1';
-  measure(nextH, port, ctx.short);
-  if (W === nextW && H === nextH) {
-    // Browser chrome can change the viewing window while leaving
-    // every piece of scenery exactly where it was.
-    if (again && control) goTo(k, false, control);
-    return true;
+  const short = getComputedStyle(document.body).getPropertyValue('--short-set').trim() === '1';
+  const reset = nextW !== W || nextH !== H || pageHeight !== ctx.pageHeight || short !== ctx.short;
+  ctx.short = short;
+  ctx.pageHeight = pageHeight;
+  measure(nextH, port, short);
+  // A phone's address bar can cross a type breakpoint while the set
+  // keeps the same minimum height. Recut just the affected boards.
+  // Offset boxes give us the type before any camera projection.
+  const changedActs = acts.filter((a) => {
+    const stamp = a.cards
+      .map((c) => [c.offsetLeft, c.offsetTop, c.offsetWidth, c.offsetHeight].join(','))
+      .join(';');
+    const cut = reset || a.stamp !== stamp;
+    a.stamp = stamp;
+    return cut;
+  });
+  if (reset) {
+    W = nextW;
+    H = nextH;
+    page.style.transform = page.laid = 'none';
+    for (const s of hero.slats) s.el.style.transform = '';
+    const m = read();
+    ctx.face = m.face;
+    hero.build(m);
+    room.build(m);
   }
-  W = nextW;
-  H = nextH;
-  const pg = FACES[0].firstElementChild;
-  pg.style.transform = pg.laid = 'none';
-  for (const s of hero.slats) s.el.style.transform = '';
-  const m = read();
-  ctx.face = m.face;
-  hero.build(m);
-  room.build(m);
-  for (const a of acts) {
+  for (const a of changedActs) {
     a.build(W, H, U);
     for (const b of a.boards) b.el.laid = 'none';
   }
-  cam.aspect = W / H;
-  cam.updateProjectionMatrix();
-  house.size(W, H, sharp());
-  if (again) {
-    if (!still && k < 2) hero.panic(t);
+  if (reset) {
+    cam.aspect = W / H;
+    cam.updateProjectionMatrix();
+    house.size(W, H, sharp());
+  }
+  if (again && (reset || changedActs.length || control)) {
+    if (reset && !still && k < 2) hero.panic(t);
     goTo(k, false, control);
   }
-  return true;
+  return reset || changedActs.length > 0;
 }
 // Follow the finger while the visitor scrolls. Once the audience has
 // settled, carry the nearest set the rest of the way into its light.
@@ -759,8 +772,7 @@ if (pin != null) {
   };
   const again = () => {
     if (changed()) {
-      fit();
-      set.k = -1;
+      if (fit()) set.k = -1;
       set();
     }
   };

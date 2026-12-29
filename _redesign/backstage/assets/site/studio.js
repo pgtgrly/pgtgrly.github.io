@@ -171,7 +171,9 @@ export class Studio extends Act {
     // selected app fit the audience's view at once.
     const short = this.ctx.short,
       right = B.x + B.w / 2,
-      tight = thin && h * this.U <= 768 && this.w < h,
+      // The narrow set has a 790px minimum even on a 568px phone.
+      // Follow the compact flat instead of testing the visible page.
+      tight = thin && !short && this.w < h,
       // The actors have to be able to lift their flags above their heads.
       // On the shortest stage, hang the swing by the hatch instead.
       clearance = foot - this.deck - 2.11 * s,
@@ -286,9 +288,11 @@ export class Studio extends Act {
         f.look = [this.mx, this.my, 0.4];
       },
     });
+    // The reader stands under the hatch. A narrow bench also puts
+    // the next-app arrow here. Give it the whole width of the playbill.
     this.still = this.one(1, {
       size: 1,
-      x: F.x + (hole[0] + hole[2]) / 2,
+      x: thin && !short ? right - 0.41 : F.x + (hole[0] + hole[2]) / 2,
       y: 0,
       z: 1.62,
       yaw: 0.1,
