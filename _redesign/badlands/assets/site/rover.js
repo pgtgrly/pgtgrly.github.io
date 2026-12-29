@@ -192,16 +192,15 @@ export function scout(resolution) {
 }
 const cx = [-350, -54, 261];
 const roll = (x) => 12 * sin(x * 0.0083) + 4 * sin(x * 0.0161);
-function roller(tyres, c, i, x, y, a, distant) {
+function roller(tyres, c, x, y, a, distant) {
   place(c, x, y, a, distant ? 0.802 : 1, () => tyres(c));
   if (!distant) {
     ring(c, x, y, 94, null, '#d5a36b', 2.7);
-    drum(c, x, y, 25, 6, -0.5);
     // An unpainted outer cleat catches the sun at the top of each turn.
     oval(c, x - 33, y - 96, 55, 5.7, '#ffdda668', -0.32);
   }
 }
-function bogie(c, p, tilt, heights) {
+function bogie(c, p, heights, hub, pivot, kingpin) {
   const x = (cx[0] + cx[1]) * 0.5,
     y = (heights[0] + heights[1]) * 0.5 - 112;
   beam(c, cx[0], heights[0], x, y, 45, brass);
@@ -209,8 +208,9 @@ function bogie(c, p, tilt, heights) {
   const Y = 130 + p;
   beam(c, x, y, 48, Y, 54, butter);
   beam(c, 48, Y, cx[2], heights[2], 50, brass);
-  drum(c, x, y, 33, 8, tilt);
-  drum(c, 48, Y, 38, 10);
+  pivot(c, x, y);
+  kingpin(c, 48, Y);
+  for (let i = 0; i < 3; i++) hub(c, cx[i], heights[i]);
 }
 function aerial(c, t, scan) {
   place(c, 393, -36, -0.117 + 0.017 * sin(t * 4.2) + scan * 0.09, 1, () => {
@@ -240,6 +240,9 @@ function dust(c, dots, t, amount) {
 }
 export function rover(k, low) {
   const tyres = stamp(269, 272, k, tread);
+  const hub = stamp(59, 59, k, (c) => drum(c, 0, 0, 25, 6, -0.5));
+  const pivot = stamp(76, 76, k, (c) => drum(c, 0, 0, 33, 8));
+  const kingpin = stamp(86, 86, k, (c) => drum(c, 0, 0, 38, 10));
   const deck = stamp(988, 297, k, hull);
   const support = stamp(1034, 278, k, mount);
   const belly = stamp(812, 174, k, underbody);
@@ -267,7 +270,7 @@ export function rover(k, low) {
     oval(c, 24, 375, 451, 27, '#301d23bd');
     dust(c, particles, t, 0.63 * acceleration);
     c.save();
-    for (let i = 0; i < 3; i++) roller(tyres, c, i, cx[i] + 94, heights[i] - 40, -0.19 + d / 126, true);
+    for (let i = 0; i < 3; i++) roller(tyres, c, cx[i] + 94, heights[i] - 40, -0.19 + d / 126, true);
     c.globalAlpha = 0.55;
     box(c, -349, 143, 794, 114, 31, night);
     c.restore();
@@ -288,8 +291,8 @@ export function rover(k, low) {
       });
       headlamp(c, 438, 99);
     });
-    for (let i = 0; i < 3; i++) roller(tyres, c, i, cx[i], heights[i], d / 124 + i * 0.54, false);
-    bogie(c, p, tilt, heights);
+    for (let i = 0; i < 3; i++) roller(tyres, c, cx[i], heights[i], d / 124 + i * 0.54, false);
+    bogie(c, p, heights, hub, pivot, kingpin);
     const pitch = calm ? -0.11 : 0.04 + 0.14 * sin(0.91 * t);
     const slide = ease(launch / 1.73);
     const overhead = mix(-306, -233 + sin(1.78 * t) * 141, slide);

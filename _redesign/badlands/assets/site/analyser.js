@@ -3,7 +3,7 @@
    including marks with holes, several paths or a name but no artwork. */
 import { draw } from './marks.js';
 import { tilesFor } from './words.js';
-import { PI, TAU, sin, cos, min, ease, place, wash, bloom, line, oval, brush } from './paintbox.js';
+import { paper, PI, TAU, sin, cos, min, ease, place, wash, bloom, line, oval, brush } from './paintbox.js';
 import {
   aqua,
   bone,
@@ -115,7 +115,8 @@ function shine(c, t, scan) {
   const r = 12 + 23 * scan;
   c.fillStyle = wash(c, 0, beam - r, 0, beam + r, '#8affef00', '#c5ffda7a', '#8affef00');
   c.fillRect(-164, beam - r, 328, r * 2);
-  line(c, `M-170 ${beam}h340`, '#ecffcebd', 2.5);
+  c.fillStyle = '#ecffcebd';
+  c.fillRect(-170, beam - 1.25, 340, 2.5);
   for (const side of [-1, 1]) {
     box(c, side * 208 - 19, beam - 19, 38, 38, 9, steel(c, 0, beam - 19, 0, beam + 19), night, 4);
     lamp(c, side * 208, beam, 8, scan > 0.5 ? butter : aqua);
@@ -154,21 +155,32 @@ export function assay(k) {
   const table = stamp(1080, 726, k, stage);
   const vault = stamp(479, 457, k, chamber);
   const explorers = crew(k);
+  // One pane, one specimen and eight recesses. Swapping a sample always
+  // wipes the entire pane, so even rapid changes keep a constant footprint.
+  const sheet = paper(528, 670, () => {}, k);
+  const ink = sheet.getContext('2d');
   let owner,
-    sample,
     tiles,
     changed = -10;
-  const cut = (app, t, d) => {
+  function slot(x, y, w, h, paint) {
+    place(ink, x + w / 2, y + h / 2, 0, 1, () => paint(ink));
+    return (c) => c.drawImage(sheet, x * k, y * k, w * k, h * k, -w / 2, -h / 2, w, h);
+  }
+  const sample = (c) => c.drawImage(sheet, 81 * k, 0, 366 * k, 364 * k, -183, -182, 366, 364);
+  function cut(app, t) {
     owner = app;
     changed = t;
-    sample = stamp(366, 364, k, (c) => gemstone(c, app));
-    tiles = tilesFor(app).map((item) => ({
+    ink.clearRect(0, 0, 529, 671);
+    place(ink, 264, 182, 0, 1, () => gemstone(ink, app));
+    tiles = tilesFor(app).map((item, i) => ({
       ...item,
-      image: stamp(124, 148, min(k * 1.36, 1.36), (c) => tile(c, item.letter, item.late)),
+      image: slot(4 + (i % 4) * 130, 367 + Math.floor(i / 4) * 150, 124, 148, (c) =>
+        tile(c, item.letter, item.late),
+      ),
     }));
-  };
+  }
   return function analyse(c, t, app, stampTime, expanded, d, still) {
-    if (!sample || owner !== app) cut(app, sample ? t : -10, d);
+    if (!tiles || owner !== app) cut(app, tiles ? t : -10);
     const elapsed = t - stampTime;
     const scan =
       stampTime < 0
