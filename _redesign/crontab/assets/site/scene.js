@@ -11,7 +11,7 @@ import { rooms } from './clock/rooms.js';
 import { step } from './clock/step.js';
 import { refire, weld } from './clock/stuffs.js';
 import { tell } from './clock/time.js';
-import { place, stand } from './clock/tour.js';
+import { stand } from './clock/tour.js';
 import { sizes } from './clock/words.js';
 import { bookmark, onRestart } from './reader.js';
 import { reprint, unprint } from './kit/press.js';
@@ -21,7 +21,9 @@ import { outline } from './marks.js';
 import { cam, look, scene, soft } from './clock/workshop.js';
 
 let lost = false;
-const restart = !band && !pinned && onRestart(() => place());
+// A quarter turn can clamp the scroll offset before the resize event.
+// Save the room the visitor saw, measured against the previous dial.
+const restart = !band && !pinned && onRestart(() => it.u);
 weld();
 const words = () => {
   if (band || lost) return;
@@ -146,8 +148,16 @@ function unfold() {
   root.classList.add('lit');
   if (band) return;
   words();
-  restore((i, _, control) => stand(i, control));
-  restart?.((i) => stand(i, Math.round(i) === 2 ? document.querySelector('[data-step="1"]') : null));
+  let reading = false;
+  restore((i, _, control) => {
+    reading = !!control;
+    stand(i, control);
+  });
+  // The selector on the plain page may have been used before the clock
+  // module arrived. In that case the new reading position already wins.
+  restart?.((i) => {
+    if (!reading) stand(i, Math.round(i) === 2 ? document.querySelector('[data-step="1"]') : null);
+  });
   listen();
 }
 // for a visitor who wants nothing to move: a new picture whenever the page has been scrolled
