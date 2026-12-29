@@ -1,19 +1,24 @@
 #!/bin/bash
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# Tests the worlds on this Mac, with its real screen and graphics card, and sends what it finds to the branch mac-results.
+# Time this branch on a Mac and a real phone. Run this once in Terminal.
 #
-#   git clone -qb claude/finish-redesign https://github.com/pgtgrly/pgtgrly.github.io ~/worlds-test/repo; bash ~/worlds-test/repo/_redesign/_tools/mac/start.sh
+#   git clone --depth 1 -b codex/remix-151 https://github.com/pgtgrly/pgtgrly.github.io.git "$HOME/worlds-151/repo" && bash "$HOME/worlds-151/repo/_redesign/_tools/mac/start.sh" --time
 #
-# It waits for new versions of that one branch and tests them too, until you press Ctrl-C or two days have passed.
-# Everything it makes or installs is in ~/worlds-test. Delete that folder and nothing is left. Written for the bash 3.2 of macOS.
+# With --time the results stay in the clone. Without it the original
+# mac-results worker uses ~/worlds-test. Compatible with macOS bash 3.2.
 
 TOP="$HOME/worlds-test"
+case "$*" in
+  --time) TOP="$HOME/worlds-151" ;;
+  "") ;;
+  *) echo "Usage: bash start.sh [--time]"; exit 2 ;;
+esac
 REPO="$TOP/repo"
 stop() { echo; echo "$1"; exit 1; }
 
 [ "$(uname)" = Darwin ] || [ -n "$WORLDS_ANYWHERE" ] || stop "This one is for a Mac."
-[ -f "$REPO/_redesign/_tools/mac/test.py" ] || stop "Start it with the whole line you were given: it fetches the site to ~/worlds-test first."
-[ "$(ls -A "$TOP" | grep -vxE 'repo|results|old|tools|tmp|kept|\.running|\.DS_Store' | head -1)" = "" ] || stop "There is something of yours in ~/worlds-test. Move it away, then start this again."
+[ -f "$REPO/_redesign/_tools/mac/test.py" ] || stop "Start it with the whole line you were given: it fetches the site to $TOP first."
+[ "$(ls -A "$TOP" | grep -vxE 'repo|results|old|tools|tmp|kept|\.running|\.DS_Store' | head -1)" = "" ] || stop "There is something of yours in $TOP. Move it away, then start this again."
 
 # ---- the programs it needs, wherever they are
 for d in /opt/homebrew/bin /usr/local/bin /opt/homebrew/opt/ruby*/bin /usr/local/opt/ruby*/bin "$HOME"/.rbenv/versions/*/bin "$HOME"/.rubies/*/bin "$HOME"/.rvm/rubies/*/bin \
@@ -55,4 +60,4 @@ echo $$ > "$TOP/.running"
 command -v caffeinate >/dev/null && caffeinate -is -w $$ &
 
 cd "$REPO" || exit 1
-exec python3 _redesign/_tools/mac/test.py "$TOP"
+exec python3 _redesign/_tools/mac/test.py "$TOP" "$@"

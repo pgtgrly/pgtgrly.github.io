@@ -1,5 +1,6 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-"""Tests the worlds on a Mac and sends the results to the branch mac-results. start.sh starts it.
+"""Run start.sh --time to time the current branch once without sending anything.
+The separate mac-results worker starts with no flag.
 
 What to test comes from jobs.json beside this file, so a new version of the branch can ask for something else:
 
@@ -23,7 +24,7 @@ import sys
 import threading
 import time
 
-BRANCH, OUT_BRANCH = "claude/finish-redesign", "mac-results"
+BRANCH, OUT_BRANCH = "codex/remix-151", "mac-results"
 ADDRESS = "github.com/pgtgrly/pgtgrly.github.io"
 HOURS = 48  # then it stops by itself
 LOOK_AGAIN = 60  # seconds between two looks for a new version
@@ -32,7 +33,8 @@ QUIET = 180  # seconds without keyboard or mouse before the speed test may take 
 KINDS = ("made", "shots", "compare", "visits", "real", "check", "time")
 
 TOP = os.path.abspath(sys.argv[1])
-UNTIL = float(sys.argv[2]) if sys.argv[2:] else time.time() + HOURS * 3600
+TIMING = sys.argv[2:] == ["--time"]
+UNTIL = float(sys.argv[2]) if sys.argv[2:] and not TIMING else time.time() + HOURS * 3600
 MYSELF = open(__file__, encoding="utf-8").read()
 REPO, RESULTS, OLD, KEPT = (f"{TOP}/{d}" for d in ("repo", "results", "old", "kept"))
 SRC = f"{REPO}/_redesign"
@@ -159,7 +161,7 @@ def trees():
     return {line.split("\t")[1]: line.split()[2][:12] for line in said.splitlines() if "\t" in line}
 
 
-def tools():
+def tools(*, timing=False):
     """What the tests need, put into this folder the first time."""
     if not os.path.exists(f"{TOOLS}/node_modules/playwright"):
         say("Fetching Playwright.")
@@ -169,8 +171,9 @@ def tools():
         say("Fetching a browser for the tests, about 150 MB.")
         must(run(["npx", "--no-install", "playwright", "install", "chromium"], cwd=TOOLS, limit=1800), "The browser could not be fetched.")
         open(there, "w").close()
-    say("Building the site with every world.")
-    whole("now", "many", "few", "none")
+    if not timing:
+        say("Building the site with every world.")
+        whole("now", "many", "few", "none")
 
 
 def whole(*kinds):
@@ -310,6 +313,27 @@ def older(commit, name):
     return said.strip().splitlines()[-1]
 
 
+def measure():
+    """One fixed revision. Keep the terminal attached so the phone URL is visible."""
+    branch = must(git("branch", "--show-current"), "Cannot identify the branch.")
+    if branch != BRANCH:
+        raise Stop(f"This is {branch or 'a detached commit'}. Clone {BRANCH} to time the review branch.")
+    revision = must(git("rev-parse", "HEAD"), "Cannot identify the revision.")
+    say(f"Timing {BRANCH} at {revision}. Results stay on this Mac.")
+    tools(timing=True)
+    path = f"{TOOLS}/times.json"
+    env = {**os.environ, "PYTHONUNBUFFERED": "1"}
+    for device, flags in (("desktop", []), ("phone", ["--phone"])):
+        if device == "desktop":
+            say("Leave the Chromium window in front until the desktop run finishes.")
+        else:
+            say("Open the address below on a phone on this Wi-Fi. Keep its screen on.")
+        result = subprocess.run([sys.executable, f"{TOOLS}/worlds", "time", *flags], cwd=REPO, env=env)
+        if result.returncode:
+            raise Stop(f"The {device} run did not finish. Any completed measurements remain in {path}.")
+    say(f"Both runs finished for {revision}. Results are in {path}.")
+
+
 def main():
     os.makedirs(f"{TOP}/tmp/old", exist_ok=True)
     out, built, waiting = Out(), "", False
@@ -375,8 +399,13 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        if TIMING:
+            measure()
+        else:
+            main()
     except Stop as why:
         sys.exit(f"\n{why}")
     except KeyboardInterrupt:
-        print("\nStopped. Start it again and it goes on where it was. To clear everything: rm -r ~/worlds-test")
+        if TIMING:
+            sys.exit(f"Stopped. Any completed measurements remain in {TOOLS}/times.json.")
+        print("Stopped. Start it again to pick up where it left off.")

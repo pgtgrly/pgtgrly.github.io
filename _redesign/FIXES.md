@@ -184,6 +184,8 @@ In a world, work in this order: scroll and tap only (R2), words that hold still 
 ### Last
 
 - [ ] **M1. Measure, then lighten the slow worlds.** Large. Needs a graphics card, and C7.
+  - [x] Mac handoff. `_tools/mac/start.sh --time` runs both passes on `codex/remix-151` and keeps the data local. The command is in the script header.
+  - [ ] Record both runs on a Mac and a phone, commit `_tools/times.json`, then retest the slowest worlds against every budget.
   - Known today: a proper speed test exists for six worlds only. First picture on a Mac: abyss 3.7 s, ascii 3.3, asleep 3.3 (and 43 pictures a second, with 4.6 million triangles), air 2.9, allsides 1.8, anamorph 0.5. The budget is 2.5 s on a computer and 4 on a phone, and the others are in `_tools/budgets.json`.
   - A rougher ranking, from a run with several worlds open at once. The seconds only say which is slower than which: exploded 26.9, ruins 15.5, truck 14.9, scope 13.1, blink 13.0, colony 12.4, spores 12.4, globes 12.1, exhibit 11.5, timessquare 11.0, comic 10.4, platformer 9.0, casino 7.5, tide 7.4, torch 7.4, bricks 7.3, soap 7.1, marble 7.0, glass 6.8, outbreak 6.6, wok 6.2, popup 6.0, kolam 5.7, culture 5.4, newyork 5.4, clay 5.3, kabuto 5.3, nighttrain 5.2, cave 5.1, stepwell 5.1.
   - Fix: do S2 and R3 first and measure again with `worlds time`. Then, from the top of that list: draw the first stop alone and make the rest while the visitor reads, fewer and simpler pieces on a phone, smaller shadow maps, and no scene kept alive that is out of sight.
@@ -1670,7 +1672,7 @@ Nothing here is a fault. Do not start any of it without PG's answer.
 - **C4. Which app comes first.** Word Game Pop is first in every world and can't be had yet. `studio: featured:` in `content/site.yml` changes it in all worlds.
 - **C5. What the front page says about the worlds.** "Remix" is the last of the small links and nothing explains it.
 - **C6. "Latest post" on the front page** is from February 2020. Keep it, name it "From the blog", or take the date's promise away.
-- **C7. The speed test on the Mac.** `worlds time` needs its window in front for a while, so PG says when.
+- **C7. The speed test on the Mac.** PG asked for one command to run the two M1 passes locally. The Mac needs the Chromium window in front, then a phone on its Wi-Fi.
 - **C8. The studio's pages.** `/studio/`, `/apps/` and the pages of the apps say nearly the same as damagedcronjob.com, and nothing new links to them. Keep, or send people on.
 - **C9. The list of worlds.** Groups or favourites at the top, and whether `/remix/` starts a first visit with a hand-picked world instead of any.
 - **C10. The plain page is bright orange.** It is where people go who want to read in peace.
