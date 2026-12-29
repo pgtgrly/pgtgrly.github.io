@@ -11,9 +11,7 @@
     <strong>{{ first_person.name | escape }}</strong>
     <span>{{ first_person.bio | escape }}</span>
     <div class="first-links" role="navigation" aria-label="Site">
-      <a href="/blog/">{{ first_person.say.blog }}</a>
-      <a href="{{ first_person.resume }}">{{ first_person.say.resume }}</a>
-      <a href="{{ first_person.studio.url }}">Studio</a>
+      {% include site-links.html %}
     </div>
   </div>
   {% endif -%}
