@@ -445,6 +445,10 @@ html:not(.js) .list {
   .js .words.here {
     transition: none;
   }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+  /* A second short swipe must start where the first one left off.
+     Mandatory snapping was dragging the programme back under the finger. */
   .js {
     scroll-snap-type: none;
   }
