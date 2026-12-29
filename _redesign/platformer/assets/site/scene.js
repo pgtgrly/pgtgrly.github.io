@@ -46,6 +46,7 @@ if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
     look.warm(dog.scene, dog.cam),
   ]);
 }
+const scrollDesk = (i) => scrollTo({ top: i * stepOf(), behavior: 'instant' });
 // The words become part of the drawing only after the shaders are
 // ready. Keep a link usable while they compile and restore its zone.
 if (!band) {
@@ -55,9 +56,8 @@ if (!band) {
   measureBoxes();
   write();
   wrap();
-  const go = (i) => scrollTo({ top: i * stepOf(), behavior: 'instant' });
-  restore(go);
-  restoreTurn(go);
+  restore(scrollDesk);
+  restoreTurn(scrollDesk);
   for (const listen of [pointer, page]) listen();
 }
 // The route follows the baselines of the newly laid-out lettering.
@@ -81,6 +81,8 @@ const pictures = () => {
   const go = (u, n) => {
     pinned.at = state.fc = state.f = u;
     place(Math.round(u));
+    // The opening tabs live in the document. Hold them at the same stop as the camera.
+    if (!band) scrollDesk(u);
     if (q.has('early')) A.t = 0;
     for (const z of Z) if (Math.abs(z.i - u) < 1.1) z.settle?.(G);
     run(n);
