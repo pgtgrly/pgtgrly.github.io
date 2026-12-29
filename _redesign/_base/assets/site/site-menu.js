@@ -291,6 +291,15 @@ export function keepMenu(template) {
   document.addEventListener('transitionend', faded);
   document.addEventListener('transitioncancel', faded);
   root.observe(document.documentElement, { attributes: true });
+  // A stop can take over after scrolling settles (Taper), or without
+  // scrolling at all (Doodles). Watch the switches, not the transforms
+  // written every frame.
+  const parts = new Set(document.querySelectorAll('[data-stop]'));
+  for (const link of exits) {
+    for (let el = link; el && el !== document.documentElement; el = el.parentElement) parts.add(el);
+  }
+  const switches = { attributeFilter: ['class', 'hidden', 'inert'] };
+  for (const part of parts) root.observe(part, switches);
   document.fonts.ready.then(queue);
   queue();
 }
