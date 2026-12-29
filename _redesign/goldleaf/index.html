@@ -16,7 +16,7 @@ layout: null
   <header class="stop me" id="me" tabindex="-1">
     <h1>{{ t.name }}</h1>
     <p class="lede">{{ t.bio }}</p>
-    <nav class="go" aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> {% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
+    <nav class="go" aria-label="Site">{% include site-links.html %}{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
     <p class="moves how aside">Scroll to walk in. Here, the further away a thing is, the bigger it gets.</p>
   </header>
   <section class="stop work" id="work" tabindex="-1" aria-labelledby="h-w">

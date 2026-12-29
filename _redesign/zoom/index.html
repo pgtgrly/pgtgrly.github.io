@@ -15,7 +15,7 @@ layout: null
   <header class="stop page" id="me" data-stop="0" tabindex="-1"><div class="copy">
     {% assign n = t.name | split: " " %}<h1>{% for w in n %}<span>{{ w }}</span> {% endfor %}</h1>
     <p class="lede">{{ t.bio }}</p>
-    <nav aria-label="Site"><a href="/blog/">{{ t.say.blog }}</a> <a href="{{ t.resume }}">{{ t.say.resume }}</a> {% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
+    <nav aria-label="Site">{% include site-links.html %}{% for l in t.links %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</nav>
     <p class="moves how aside">Scroll in.</p>
   </div></header>
   <section class="stop studio" id="studio" data-stop="1" aria-labelledby="h-s"><div class="copy">

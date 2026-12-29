@@ -689,6 +689,8 @@ html:not(.deep) .studio .app a {
 }
 .page nav a,
 .links a {
+  min-height: 44px;
+  align-content: center;
   min-width: 44px;
 }
 .studio .apps {
@@ -831,5 +833,12 @@ html:not(.deep) .studio h2 {
     height: auto;
     margin: 0.1rem 0 0.3rem 0.55rem;
     pointer-events: none;
+  }
+}
+@media (max-width: 40rem) {
+  .page nav[aria-label="Site"] {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-items: start;
   }
 }

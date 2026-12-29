@@ -692,3 +692,10 @@ html:not(.deep) .studio .next .app a {
     margin-top: 0.08rem !important;
   }
 }
+@media (max-width: 40rem) {
+  nav.go[aria-label="Site"] {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-items: start;
+  }
+}
