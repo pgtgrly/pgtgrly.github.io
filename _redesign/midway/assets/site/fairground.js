@@ -205,13 +205,11 @@ export function twilight(c, b, W, H, ground, u, time) {
   const over = skyW * ratio - W;
   c.drawImage(b.sky, -over * (0.33 + u * 0.095), 0, skyW * ratio, ground + 1);
   const moon = min(1, H / 847, W / 560);
-  c.drawImage(
-    b.moon,
-    W * (0.87 - u * 0.075) - 110 * moon,
-    min(H * 0.174, ground * 0.31) - 110 * moon,
-    220 * moon,
-    220 * moon,
-  );
+  // On short phones the lamps hang close to the rides. Keep the
+  // crescent in the open sky just beneath the row of links.
+  const travel = min(0.075, max(0.022, (W - 300) / 3600));
+  const y = max(min(H * 0.174, ground * 0.31), min(1, u) * (55 + moon * 32));
+  c.drawImage(b.moon, W * (0.87 - u * travel) - 110 * moon, y - 110 * moon, 220 * moon, 220 * moon);
   const k = max(0.46, s * 0.91),
     h = H - ground;
   strip(c, b.town, ground - k * 256, cycle * k, 260 * k, W, 159 * u * k);

@@ -103,6 +103,7 @@ async function open() {
     settle: 3,
     pixels: 2190000,
     fixed: true,
+    topInset: 56,
     size: (q) => {
       street ??= distance(min(q.W, q.H) < 580);
     },
