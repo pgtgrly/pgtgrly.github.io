@@ -393,6 +393,20 @@ html:not(.lit) h1 {
 html:not(.lit) .bio p {
   max-width: 26em;
 }
+@media (min-width: 32rem) and (max-height: 30rem) {
+  html:not(.lit) .hail {
+    display: grid;
+    grid-template-columns: 48% 1fr;
+    align-items: center;
+    column-gap: 4vw;
+  }
+  html:not(.lit) .top {
+    grid-column: 1 / -1;
+  }
+  html:not(.lit) h1 {
+    font-size: min(13.5vw, 31svh);
+  }
+}
 html:not(.lit) .stop:not(.hail) {
   padding: 3.4rem 0 0;
 }
