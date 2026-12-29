@@ -1,5 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 @import url('/assets/site/folio.css');
+html:has(> .front) {
+  scroll-padding-top: 0;
+}
 :root {
   --bg: #ffefca;
   --ink: #1b2631;
@@ -45,7 +48,7 @@
   width: 100%;
   height: clamp(8.3rem, 14vw, 13rem);
 }
-.inner .mast-in {
+.inner .mast > .nav {
   background: var(--menu-paper);
   border-bottom: 0.31rem solid;
   border-image: var(--gold) 1;
@@ -55,12 +58,12 @@
   gap: 0.25rem 1.47rem;
   padding-block: 0.75rem;
 }
-.inner .mast-in .nav a {
+.inner .nav a {
   color: #fff1c2;
   text-underline-offset: 0.22em;
   font-weight: 600;
 }
-.inner .mast-in .nav .me {
+.inner .nav .me {
   font: 400 1.32rem/1.33 var(--head);
 }
 .inner :is(.nav a, .posts li a, .foot a) {
@@ -264,7 +267,7 @@ html:not(.lit, .developing) :is(.live, .room [data-view]) {
   color: var(--wine);
 }
 .leaf #key {
-  font-size: max(1.47rem, 7.23cqw);
+  font-size: max(1.24rem, min(1.47rem, 10cqw), 7.23cqw);
   text-wrap: balance;
 }
 .leaf h3 {
@@ -373,6 +376,7 @@ ol.entries li a::before {
   padding: 0.8rem 0;
   border-block: 3px double #ad794d;
   margin: 0.94rem 0;
+  --app-size: 2.75rem;
   --app-dot: 0.57rem;
 }
 .leaf .apps.one-by-one > .apps-nav {
@@ -500,6 +504,9 @@ ol.entries li a::before {
   }
 }
 @container (width<17.9rem) {
+  .leaf .apps.one-by-one > .apps-nav {
+    gap: 0.65rem;
+  }
   .leaf .apps-nav .dot {
     display: none;
   }
