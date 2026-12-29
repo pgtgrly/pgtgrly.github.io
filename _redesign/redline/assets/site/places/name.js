@@ -52,7 +52,7 @@ export class Name {
       yaw: lean[0] * -0.13,
       pitch: -0.02 - lean[1] * 0.07,
       lens: alone && !this.slim ? 0.66 : 0.5, // two pictures side by side are narrower: a step back
-      lift: this.slim && !alone ? -0.1 : 0,
+      lift: this.slim && !alone ? -0.1 : -(this.raise || 0),
       glass: 12,
       unit: 0.133,
     };
