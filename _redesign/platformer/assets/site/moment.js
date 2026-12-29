@@ -47,7 +47,9 @@ export const tick = (dt, show = true) => {
     if (show && abs(z.i - state.fc) < 1.05) z.picture?.();
     for (const d of z.art) {
       d.m.visible = on && !d.covered;
-      d.t = d.t0 != null ? d.t0 : still || (pinned.at != null && t > 2.2 && !q.has('early')) ? 1e6 : z.seen;
+      // A held photograph can run for just two frames. Only an early
+      // shot asks to see the pencil partway through the name.
+      d.t = d.t0 != null ? d.t0 : still || (pinned.at != null && !q.has('early')) ? 1e6 : z.seen;
     }
   }
   if (A.gone) {
