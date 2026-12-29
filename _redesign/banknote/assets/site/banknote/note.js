@@ -8,6 +8,8 @@ export const $$ = (s) => [...document.querySelectorAll(s)];
 export const query = new URLSearchParams(location.search);
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches || query.has('still');
 export const pinned = query.has('u');
+export const sparse = root.hasAttribute('data-low-power');
+export const visit = new AbortController();
 export const any = Math.random;
 export const PI = Math.PI;
 export const prints = $$('.print');
@@ -21,9 +23,14 @@ export const note = {
   D: 0, // how far away the eye is
   NW: 0, // the sheet
   NH: 0,
+  windowWidth: 0,
+  windowHeight: 0,
+  paperScale: 1,
+  ledger: false,
+  stillInk: false,
   tiny: false, // a phone, or any window taller than wide
   pr: 1,
-  scale: soft && !still && !pinned ? 0.6 : 1,
+  scale: soft && !pinned ? (still ? 0.91 : 0.68) : 1,
   t: 0,
   ready: false,
   seed: 11 + ((still || pinned ? 0 : (Date.now() / 6e4) | 0) % 97), // the lace is a little different every minute
