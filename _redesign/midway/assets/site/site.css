@@ -311,6 +311,23 @@ html {
   color: #5f1330;
   text-decoration-thickness: 2px;
 }
+/* Let each whole entry take a tap, with a single underlined title. */
+.programme b {
+  font-weight: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: inherit;
+  text-decoration-color: inherit;
+}
+.front footer .routes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .programme {
   margin-top: 0.82rem;
 }
@@ -320,6 +337,7 @@ html {
 }
 .programme a {
   display: block;
+  text-decoration-line: none;
   padding: 0.56rem 0;
   line-height: 1.2;
 }
@@ -356,6 +374,14 @@ html {
   margin-top: 0.91rem;
   padding-top: 0.95rem;
   border-top: 2px dashed #a53b46bf;
+}
+/* Let each description use the available space between the title
+   and the link. The link stays beside the same pair of arrows. */
+.ticket .one-by-one > .apps-row > .app {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
 }
 /* Keep both arrows beside the dots, even with enough apps for two rows. */
 .apps .apps-nav {
@@ -465,6 +491,12 @@ html:not(.lit, .developing) .stall {
   }
   [data-stop='studio'] .ride {
     height: min(38svh, 75vw);
+  }
+  [data-stop='writing'] .ride {
+    height: min(37svh, 71vw);
+  }
+  ol.programme a {
+    padding-block: 0.43rem;
   }
   .ticket {
     width: min(100%, 34rem);
@@ -620,6 +652,53 @@ html:not(.lit, .developing) .stall {
   }
   .headline {
     margin-bottom: 0.56rem;
+  }
+}
+
+/* Give the studio a wider column on a short screen. Keep the
+   selector close to the app it changes and let long copy scroll. */
+@media (min-width: 560px) and (max-height: 480px) and (min-aspect-ratio: 6/5) {
+  .stall[data-stop='studio'] {
+    --stub: min(24rem, 62vw);
+    padding-top: 0.72rem;
+    font-size: 1.025rem;
+    line-height: 1.24;
+  }
+  .stall #studio {
+    font-size: 1.29rem;
+    margin-bottom: 0.24em;
+  }
+  [data-stop='studio'] .perform {
+    margin-top: 0.21rem;
+    column-gap: 0.49rem;
+  }
+  [data-stop='studio'] .apps {
+    margin-top: 0.29rem;
+    padding-top: 0.41rem;
+  }
+  [data-stop='studio'] .apps h3 {
+    font-size: 1.18em;
+    margin-bottom: 0.19em;
+  }
+  [data-stop='studio'] .apps-nav {
+    margin-top: 0.11rem;
+  }
+  [data-stop='studio'] .ticket {
+    padding: 1.47rem 1.38rem;
+  }
+  [data-stop='studio'] [data-ride] {
+    padding-inline: 0.67em;
+  }
+}
+@media (max-width: 359px) and (max-height: 645px) {
+  [data-stop='studio'] .ride {
+    height: min(35svh, 72vw);
+  }
+  [data-stop='studio'] .perform {
+    margin-top: 0.24rem;
+  }
+  [data-stop='studio'] .apps {
+    padding-top: 0.38rem;
   }
 }
 

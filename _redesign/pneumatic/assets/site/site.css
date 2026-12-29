@@ -311,6 +311,23 @@ html {
 .form a:hover {
   color: #5f1711;
 }
+/* Let each whole entry take a tap, with a single underlined title. */
+.ledger b {
+  font-weight: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: inherit;
+  text-decoration-color: inherit;
+}
+.front footer .routes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .ledger {
   margin-top: 0.88rem;
 }
@@ -320,10 +337,15 @@ html {
 }
 .ledger a {
   display: block;
+  text-decoration-line: none;
   padding: 0.63rem 0;
   line-height: 1.16;
 }
-.ledger span {
+.ledger span span {
+  display: inline-block;
+  max-width: 100%;
+}
+.ledger a > span {
   display: block;
   margin-top: 0.29em;
   color: #253e40;
@@ -355,6 +377,14 @@ html {
   padding-top: 0.85rem;
   margin-top: 0.53rem;
   border-top: 3px double #207574;
+}
+/* Let each description use the available space between the title
+   and the link. The link stays beside the same pair of arrows. */
+.form .one-by-one > .apps-row > .app {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
 }
 /* Keep both arrows beside the dots, even with enough apps for two rows. */
 .apps .apps-nav {
@@ -480,6 +510,12 @@ html:not(.lit, .developing) .floor {
   }
   [data-stop='studio'] .lift {
     height: min(34svh, 71vw);
+  }
+  [data-stop='writing'] .lift {
+    height: min(36svh, 66vw);
+  }
+  [data-stop='writing'] .ledger a {
+    padding-block: 0.44rem;
   }
   .form {
     margin-inline: auto;
@@ -659,6 +695,56 @@ html:not(.lit, .developing) .floor {
   }
   .headline {
     margin-bottom: 0.56rem;
+  }
+}
+
+/* Give the studio a wider column on a short screen. Keep the
+   selector close to the app it changes and let long copy scroll. */
+@media (min-width: 560px) and (max-height: 480px) and (min-aspect-ratio: 6/5) {
+  .floor[data-stop='studio'] {
+    grid-template-columns: min(24.5rem, 62.8vw) minmax(0, 1fr);
+    padding-top: 0.63rem;
+    font-size: 1rem;
+    line-height: 1.24;
+  }
+  .floor #studio {
+    font-size: 1.29rem;
+    margin-bottom: 0.24em;
+  }
+  [data-stop='studio'] .outgoing {
+    margin-top: 0.21rem;
+    column-gap: 0.49rem;
+  }
+  [data-stop='studio'] .apps {
+    margin-top: 0.29rem;
+    padding-top: 0.41rem;
+  }
+  [data-stop='studio'] .apps h3 {
+    font-size: 1.18em;
+    margin-bottom: 0.19em;
+  }
+  [data-stop='studio'] .apps-nav {
+    margin-top: 0.11rem;
+  }
+  [data-stop='studio'] .form {
+    padding: 1.54rem 1.55rem;
+  }
+}
+@media (max-width: 359px) and (max-height: 645px) {
+  [data-stop='studio'] .lift {
+    height: min(31.5svh, 69vw);
+  }
+  .floor[data-stop='studio'] {
+    padding-inline: 1vw;
+  }
+  [data-stop='studio'] .form {
+    padding: 1.64rem 1.43rem;
+  }
+  [data-stop='studio'] .outgoing {
+    margin-top: 0.23rem;
+  }
+  [data-stop='studio'] .apps {
+    padding-top: 0.37rem;
   }
 }
 
