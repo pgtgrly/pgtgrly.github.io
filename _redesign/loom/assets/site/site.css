@@ -130,8 +130,9 @@ html {
   color: #f7e8cb;
   overflow-wrap: normal;
 }
+/* Keep a box for the thread lettering even after the ink has moved to the cloth. */
 .lit.js .woven {
-  opacity: 0;
+  color: transparent;
 }
 .label {
   box-sizing: border-box;
@@ -535,7 +536,7 @@ html {
     font-size: 1.12rem;
   }
   .studio {
-    padding: 1.4rem 1.7rem 2.4rem;
+    padding: 2.45rem 1.7rem 2.4rem;
   }
   .studio .woven {
     font-size: 9.2vw;
@@ -958,7 +959,7 @@ html:not(.js) .inner .mast {
     width: min(99%, 39svh);
   }
 }
-/* The menu is on the top beam. At this point it has scrolled away. */
+/* Align a selected app with its stitched motif. */
 @media (max-width: 40rem) {
   .js .studio .picture {
     scroll-margin-top: -4.4rem;
