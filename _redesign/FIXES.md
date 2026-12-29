@@ -979,6 +979,7 @@ Let each section stand still and whole for a stretch of the scroll, so that no l
 - [x] **autoroute-4** (minor, small, seen, layout). The last line of the hint falls off the bottom of the first screen, even with no browser bar. *At:* phone, first screen. *File:* `assets/site/board.js:41`. *Fix:* Shorten the hint to its first sentence or move it up.
 - [x] **autoroute-5** (minor, small, seen, tapping). Menu and exits stand in two rows of thin type close together, the second out of line with the first. *At:* phone, top. *File:* `assets/site/site.css:633`. *Fix:* Set the exits flush left under the menu with 10 px more space. S5 may have settled it: look again after that.
 - [x] **autoroute-6** (minor, small, code, reading). The opening links shrink below 13.5 px with the width of the phone. *At:* 320 × 568, start. *File:* `assets/site/site.css`. *Fix:* Keep the three labels at 14 px or more on a single line. *Checked:* The row fits at 320 × 568 and at 11 more sizes through 1440 × 900.
+- [ ] **autoroute-7** (minor, small, code, tapping). The tilt of the board shrinks All worlds to 43.7 px and Plain page and Front page to 43.8 px at the sixth stop. *At:* 390 × 844. *File:* `assets/site/site.css`. *Fix:* Allow for the extra tilt of the last panel when sizing these links.
 
 ### bricks (reads 4 of 5)
 
