@@ -41,71 +41,82 @@ try {
     });
   });
 
-  async function start(count, reload = false) {
+  async function start(count, reload = false, gap = 0) {
     if (reload) await p.reload();
     else await p.goto(origin);
-    return p.evaluate(async (n) => {
-      document.documentElement.dataset.look = 'example';
-      document.documentElement.classList.add('js');
-      const list = Array.from({ length: n }, (_, i) => ({ name: 'App ' + i, slug: 'app-' + i }));
-      if (list[1]) Object.assign(list[1], { spell: ['IN', 'INK'], guest: 'bird' });
-      const words = document.createElement('script');
-      words.type = 'application/json';
-      words.id = 'site-words';
-      words.textContent = JSON.stringify({ studio: { apps: list } });
-      document.body.append(words);
-      const { moves } = await import('./changes.js');
-      for (const move of n > 1 ? Object.keys(moves) : n ? ['slide'] : []) {
-        const box = document.createElement('section');
-        box.className = 'apps';
-        box.dataset.apps = move;
-        const row = document.createElement('div');
-        row.className = 'apps-row';
-        const nav = document.createElement('div');
-        nav.className = 'apps-nav';
-        box.append(row, nav);
-        const button = (kind, i) => {
-          const b = document.createElement('button');
-          b.setAttribute('data-' + kind, i);
-          if (kind === 'app') b.className = 'dot';
-          b.textContent = i;
-          nav.append(b);
-        };
-        button('step', -1);
-        for (const [i, item] of list.entries()) {
-          const card = document.createElement('div');
-          card.className = 'app';
-          card.innerHTML =
-            '<h3>' + item.name + '</h3><p>A line for ' + i + '.</p><a href="#' + i + '">See ' + i + '</a>';
-          row.append(card);
-          button('app', i);
+    return p.evaluate(
+      async ([n, gap]) => {
+        document.documentElement.dataset.look = 'example';
+        document.documentElement.classList.add('js');
+        const list = Array.from({ length: n }, (_, i) => ({ name: 'App ' + i, slug: 'app-' + i }));
+        if (list[1]) Object.assign(list[1], { spell: ['IN', 'INK'], guest: 'bird' });
+        const words = document.createElement('script');
+        words.type = 'application/json';
+        words.id = 'site-words';
+        words.textContent = JSON.stringify({ studio: { apps: list } });
+        document.body.append(words);
+        const { moves } = await import('./changes.js');
+        for (const move of n > 1 ? Object.keys(moves) : n ? ['slide'] : []) {
+          const box = document.createElement('section');
+          box.className = 'apps';
+          box.dataset.apps = move;
+          const row = document.createElement('div');
+          row.className = 'apps-row';
+          const nav = document.createElement('div');
+          nav.className = 'apps-nav';
+          box.append(row, nav);
+          const button = (kind, i) => {
+            const b = document.createElement('button');
+            b.setAttribute('data-' + kind, i);
+            if (kind === 'app') b.className = 'dot';
+            b.textContent = i;
+            nav.append(b);
+          };
+          button('step', -1);
+          for (const [i, item] of list.entries()) {
+            const card = document.createElement('div');
+            card.className = 'app';
+            card.innerHTML =
+              '<h3>' + item.name + '</h3><p>A line for ' + i + '.</p><a href="#' + i + '">See ' + i + '</a>';
+            row.append(card);
+            button('app', i);
+          }
+          button('step', 1);
+          if (gap) {
+            if (!document.querySelector('.apps')) {
+              box.style.marginTop = gap + 'px';
+              box.style.marginBottom = gap + 'px';
+            } else box.hidden = true;
+          }
+          document.body.append(box);
         }
-        button('step', 1);
-        document.body.append(box);
-      }
-      document.body.insertAdjacentHTML('beforeend', '<p data-featured>First</p><p data-speller>Spell</p>');
-      window.pick = (await import('./apps.js')).apps;
-      window.consistent = () =>
-        [...document.querySelectorAll('.apps')].every((box) => {
-          const cards = [...box.querySelectorAll('.app')];
-          const active = cards[window.pick.at];
-          const dots = box.querySelectorAll('[data-app]');
-          return (
-            !box.querySelector('[data-going], [aria-busy], [aria-hidden]') &&
-            cards.every(
-              (el, i) =>
-                el.textContent === 'App ' + i + 'A line for ' + i + '.See ' + i &&
-                el.inert === (el !== active) &&
-                el.hasAttribute('data-on') === (el === active) &&
-                dots[i].hasAttribute('aria-current') === (el === active) &&
-                (getComputedStyle(el).visibility === 'visible') === (el === active),
-            ) &&
-            active.querySelector('a').hash === '#' + window.pick.at &&
-            Number(getComputedStyle(active).opacity) === 1
-          );
-        });
-      return document.querySelectorAll('.apps').length;
-    }, count);
+        document.body.insertAdjacentHTML('beforeend', '<p data-featured>First</p><p data-speller>Spell</p>');
+        window.actions = [];
+        document.addEventListener('app-shown', (e) => window.actions.push(e.detail.slug));
+        window.pick = (await import('./apps.js')).apps;
+        window.consistent = () =>
+          [...document.querySelectorAll('.apps')].every((box) => {
+            const cards = [...box.querySelectorAll('.app')];
+            const active = cards[window.pick.at];
+            const dots = box.querySelectorAll('[data-app]');
+            return (
+              !box.querySelector('[data-going], [aria-busy], [aria-hidden]') &&
+              cards.every(
+                (el, i) =>
+                  el.textContent === 'App ' + i + 'A line for ' + i + '.See ' + i &&
+                  el.inert === (el !== active) &&
+                  el.hasAttribute('data-on') === (el === active) &&
+                  dots[i].hasAttribute('aria-current') === (el === active) &&
+                  (getComputedStyle(el).visibility === 'visible') === (el === active),
+              ) &&
+              active.querySelector('a').hash === '#' + window.pick.at &&
+              Number(getComputedStyle(active).opacity) === 1
+            );
+          });
+        return document.querySelectorAll('.apps').length;
+      },
+      [count, gap],
+    );
   }
 
   for (const n of [0, 1]) {
@@ -420,28 +431,34 @@ try {
   await start(4, true);
   assert.deepEqual(
     await p.evaluate(async () => {
-      let shown = 0,
-        painted = '';
-      document.addEventListener('app-shown', () => shown++);
-      window.pick.onFrame(({ app }) => (painted = app.name));
+      const early = [window.pick.at, window.consistent(), window.pick.app.name];
+      const painted = [];
+      window.pick.onFrame(({ app }) => painted.push(app.name));
       document.documentElement.classList.add('lit');
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      return [window.pick.at, window.consistent(), painted, shown];
+      return [early, window.pick.at, window.consistent(), painted, window.actions];
     }),
-    [2, true, 'App 2', 0],
+    [[2, true, 'App 2'], 2, true, [], []],
+    'The first frame and the plain selector agree without replaying the last tap.',
   );
   await start(4, true);
   assert.equal(await p.evaluate(() => window.pick.at), 0);
   await restart();
   await start(4, true);
-  assert.equal(
+  // The illustration can take far longer than a turn. Read the restored
+  // card, advance from it, and make sure the late frame never rewinds it.
+  assert.deepEqual(
     await p.evaluate(async () => {
-      await window.pick.next();
+      const painted = [];
+      window.pick.onFrame(({ app }) => painted.push(app.name));
+      const before = [window.pick.at, window.consistent()];
+      document.querySelector('.apps-nav [data-step="1"]').click();
+      const early = [window.pick.at, window.consistent()];
       document.documentElement.classList.add('lit');
-      await new Promise(requestAnimationFrame);
-      return window.pick.at;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return [before, early, window.pick.at, window.consistent(), painted, window.actions];
     }),
-    1,
+    [[2, true], [3, true], 3, true, ['App 3'], ['app-3']],
   );
   await restart();
   await start(2, true);
@@ -456,6 +473,26 @@ try {
   await restart();
   await start(4);
   assert.equal(await p.evaluate(() => window.pick.at), 0);
+  // Force the scroll offset and the active card out of sync across a reload.
+  // A reader who can see Next at the restart should find it before any art.
+  await start(4, false, 1600);
+  await p.locator('.apps-nav [data-step="1"]').first().scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => window.pick.visibleArrow);
+  await restart();
+  await start(4, true, 2900);
+  await p.waitForFunction(() => {
+    const next = document.querySelector('.apps-nav [data-step="1"]');
+    const r = next.getBoundingClientRect();
+    return (
+      window.pick.at === 2 &&
+      r.top >= 0 &&
+      r.bottom <= innerHeight &&
+      next.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+    );
+  });
+  await p.locator('.apps-nav [data-step="1"]').first().tap();
+  assert.deepEqual(await p.evaluate(() => [window.pick.at, window.actions]), [3, ['app-3']]);
+  await start(4);
   // Windows high contrast can erase background fills. The active marker
   // must remain distinct from every empty one after a change of app.
   await p.addStyleTag({

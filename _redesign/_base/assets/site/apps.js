@@ -103,8 +103,7 @@ export const apps = {
       if (frame) cancelAnimationFrame(frame);
     };
   },
-  async go(to, d, restoring = false) {
-    cancelRestore?.();
+  async go(to, d) {
     const n = list.length;
     if (n < 2 || !Number.isInteger(to)) return;
     const i = ((to % n) + n) % n;
@@ -115,17 +114,18 @@ export const apps = {
     this.at = i;
     for (const box of boxes) mark(box, i);
     selection(i);
-    if (!restoring) document.dispatchEvent(new CustomEvent('app-shown', { detail: this.app })); // telemetry.js counts it
+    document.dispatchEvent(new CustomEvent('app-shown', { detail: this.app })); // telemetry.js counts it
     const news = { app: this.app, was, d: way };
     // Make every listener independent. A broken scene must not strand the words halfway through a turn.
     const ready = Promise.all([...ears].map(async (fn) => fn(news))).catch(fault);
-    await Promise.all(boxes.map((box) => change(box, from, i, way, ready, restoring)));
+    await Promise.all(boxes.map((box) => change(box, from, i, way, ready)));
   },
 };
 
-let cancelRestore;
 const ears = new Set();
 const boxes = [...document.querySelectorAll('.apps')];
+const illustrated = () =>
+  document.documentElement.matches('.lit, .drawn, .live, .ready, .inked, .painted, .filmed, .driving');
 let visibleArrow = null;
 if (boxes.length && list.length > 1 && 'IntersectionObserver' in window) {
   // Observe crossings instead of measuring each frame of a scroll.
@@ -149,19 +149,17 @@ if (boxes.length && list.length > 1 && 'IntersectionObserver' in window) {
     // A lit scene steers its own camera. While it loads or on the plain
     // page, keep an in-view arrow reachable without following a reader
     // who has already scrolled away. Ignore address bar changes.
-    if (
-      !visibleArrow?.isConnected ||
-      !scrollY ||
-      document.documentElement.matches('.lit, .drawn, .live, .ready, .inked, .painted, .filmed, .driving')
-    )
-      return;
-    const arrow = visibleArrow.getBoundingClientRect();
-    if (!arrow.width || !arrow.height) return;
-    const box = visibleArrow.closest('.apps').getBoundingClientRect();
-    const area = box.height <= innerHeight - 32 && box.height >= arrow.height ? box : arrow;
-    if (area.top < 8 || area.bottom > innerHeight - 8)
-      scrollBy({ top: (area.top + area.bottom - innerHeight) / 2, behavior: 'instant' });
+    if (!visibleArrow?.isConnected || !scrollY || illustrated()) return;
+    keepInView(visibleArrow);
   });
+}
+function keepInView(control) {
+  const arrow = control.getBoundingClientRect();
+  if (!arrow.width || !arrow.height) return;
+  const box = control.closest('.apps').getBoundingClientRect();
+  const area = box.height <= innerHeight - 32 && box.height >= arrow.height ? box : arrow;
+  if (area.top < 8 || area.bottom > innerHeight - 8)
+    scrollBy({ top: (area.top + area.bottom - innerHeight) / 2, behavior: 'instant' });
 }
 const turning = new WeakMap();
 const fault = (error) => console.error('The studio could not finish the app change.', error);
@@ -181,14 +179,14 @@ const show = (cards, i) =>
 
 // The controls and the accessible selection change on the tap itself. At most one
 // transition owns a row, even if a scene is still loading when the visitor moves on.
-async function change(box, from, to, d, ready, restoring) {
+async function change(box, from, to, d, ready) {
   const cards = [...box.querySelectorAll('.app')];
   const [old, now] = [cards[from], cards[to]];
   if (!old || !now) return;
   const prior = turning.get(box);
   prior?.abort();
   show(cards, to);
-  if (!apps.words && (restoring || calm.matches || prior)) return;
+  if (!apps.words && (calm.matches || prior)) return;
 
   const switcher = new AbortController();
   const { signal } = switcher;
@@ -251,8 +249,27 @@ function selection(i) {
   root.toggleAttribute('data-other-app', i > 0);
   root.toggleAttribute('data-showing-speller', !!speller && apps.app === speller);
 }
+// A world can rebuild on a turn or after losing its graphics context.
+// Restore the card *before* exposing its buttons. The first drawing also
+// reads apps.app, so neither a delayed replay nor a synthetic tap is needed.
+const key = 'remix-restarting-app';
+const here = document.documentElement.dataset.look;
+if (here && boxes.length && list.length > 1) {
+  document.addEventListener('world-restarting', () => {
+    try {
+      const box = visibleArrow?.closest('.apps');
+      const at = boxes.indexOf(box);
+      if ((apps.at > 0 || at >= 0) && apps.app?.slug) {
+        sessionStorage.setItem(key, JSON.stringify({ here, slug: apps.app.slug, at, time: Date.now() }));
+      } else sessionStorage.removeItem(key);
+    } catch {
+      /* Storage is optional. */
+    }
+  });
+  restore();
+}
 if (boxes.length) {
-  selection(0);
+  selection(apps.at);
   document.documentElement.toggleAttribute('data-apps-ready', true);
 }
 for (const box of boxes) {
@@ -262,8 +279,8 @@ for (const box of boxes) {
   const row = box.querySelector('.apps-row');
   row.setAttribute('aria-live', 'polite');
   row.setAttribute('aria-atomic', 'true');
-  show(cards, 0);
-  mark(box, 0);
+  show(cards, apps.at);
+  mark(box, apps.at);
   box.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -271,22 +288,7 @@ for (const box of boxes) {
     else if (b.dataset.app) apps.go(Number(b.dataset.app));
   });
 }
-// A few worlds rebuild their geometry by starting over on rotation.
-// Pass the slug to that single reload only. A new visit starts at the front.
-const key = 'remix-restarting-app';
-const here = document.documentElement.dataset.look;
-if (here && boxes.length && list.length > 1) {
-  document.addEventListener('world-restarting', () => {
-    try {
-      if (apps.at > 0 && apps.app?.slug)
-        sessionStorage.setItem(key, JSON.stringify({ here, slug: apps.app.slug, time: Date.now() }));
-      else sessionStorage.removeItem(key);
-    } catch {
-      /* Storage is optional. */
-    }
-  });
-  restore();
-}
+
 function restore() {
   let saved;
   try {
@@ -297,29 +299,40 @@ function restore() {
   } catch {
     return;
   }
+  const age = Date.now() - saved?.time;
   if (
     saved?.here !== here ||
-    !(Date.now() - saved.time < 120000) ||
+    !(age >= 0 && age < 120000) ||
     performance.getEntriesByType?.('navigation')[0]?.type !== 'reload'
   )
     return;
-  const i = list.findIndex((a) => a.slug === saved.slug);
-  if (i <= 0) return;
-  // The drawings subscribe as the scene starts. A visitor can always
-  // select a different app first, in which case the pending restore stops.
-  const root = document.documentElement;
-  const ready = () => {
-    if (!root.matches('.drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving'))
-      return;
-    if (cancelRestore) apps.go(i, 1, true);
+  const i = list.findIndex((a) => a.slug && a.slug === saved.slug);
+  if (i < 0) return;
+  apps.at = i;
+  // The browser restores a pixel offset from the other orientation.
+  // Until the camera takes over, keep an arrow the visitor could see
+  // within reach on the plain page. A new gesture always wins.
+  const box = Number.isInteger(saved.at) && boxes[saved.at];
+  if (!box) return;
+  const control = box.querySelector('.apps-nav [data-step="1"]');
+  if (!control) return;
+  const stop = new AbortController();
+  const { signal } = stop;
+  const cancel = () => stop.abort();
+  for (const name of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+    addEventListener(name, cancel, { passive: true, capture: true, signal });
+  }
+  document.addEventListener('app-shown', cancel, { signal });
+  const align = () => {
+    if (signal.aborted || illustrated() || !control.isConnected) return;
+    keepInView(control);
   };
-  const watch = new MutationObserver(ready);
-  const timer = setTimeout(() => cancelRestore?.(), 120000);
-  cancelRestore = () => {
-    clearTimeout(timer);
-    watch.disconnect();
-    cancelRestore = null;
-  };
-  watch.observe(root, { attributes: true, attributeFilter: ['class'] });
-  queueMicrotask(ready);
+  requestAnimationFrame(align);
+  const settled = () =>
+    document.fonts.ready.then(() => {
+      align();
+      cancel();
+    });
+  if (document.readyState === 'complete') settled();
+  else addEventListener('pageshow', settled, { once: true, signal });
 }
