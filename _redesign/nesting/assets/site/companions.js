@@ -17,6 +17,9 @@ const paints = {
 };
 const otherwise = [deep, '#8b2950', '#cb375c', chalk, 2];
 const dim = 86;
+// A rosette stands in for the sign if the catalogue is empty.
+const rosette =
+  'M36 25C36 1 64 1 64 25C85 13 99 38 78 50C99 62 85 87 64 75C64 99 36 99 36 75C15 87 1 62 22 50C1 38 15 13 36 25Z M50 37A13 13 0 1 0 50 63A13 13 0 1 0 50 37Z';
 function glaze(c, app) {
   const [rim, base, lit, surface, n] = paints[app?.motion] ?? otherwise;
   c.save();
@@ -45,7 +48,7 @@ function glaze(c, app) {
   c.save();
   c.translate(-101, -101);
   c.scale(2.02, 2.02);
-  const shape = new Path2D(outline(app));
+  const shape = new Path2D(app ? outline(app) : rosette);
   line(c, shape, deep, 5.6);
   c.fillStyle = wash(c, 0, 0, 32, 93, '#ffffee', surface, surface, '#f4bb5a');
   c.fill(shape, 'evenodd');

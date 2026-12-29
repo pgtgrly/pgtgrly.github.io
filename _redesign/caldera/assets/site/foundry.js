@@ -126,10 +126,13 @@ function crucible(low) {
   );
 }
 let state;
+// A flame stands in for the sign if the catalogue is empty.
+const flame =
+  'M47 5C52 23 17 34 16 60A34 34 0 0 0 84 60C84 49 79 32 69 24C71 37 65 43 61 44C64 25 56 11 47 5Z M51 50C48 60 36 64 36 75A14 14 0 0 0 64 75Q64 63 51 50Z';
 function mould(s) {
   const app = s.app;
   const dyes = palette[app?.motion] || palette.pop;
-  const path = new Path2D(outline(app));
+  const path = new Path2D(app ? outline(app) : flame);
   const spell = spelling(app);
 
   return { path, dyes, spell, app };

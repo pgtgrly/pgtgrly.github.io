@@ -43,9 +43,12 @@ function rail(c) {
   rect(c, -162, 195, 310, 8, '#0e2235');
   bogie(c, -8, -216, 288);
 }
+// An anchor stands in for the sign if the catalogue is empty.
+const anchor =
+  'M45 34A15 15 0 1 1 55 34V40H72V50H55V78Q67 75 75 63L68 62L89 48L91 72L85 68Q73 87 50 92Q27 87 15 68L9 72L11 48L32 62L25 63Q33 75 45 78V50H28V40H45Z M50 12A7 7 0 1 0 50 26A7 7 0 1 0 50 12Z';
 function manifest(app) {
   const [color, front, shine] = freight[app?.motion] ?? unknown;
-  return { app, color, front, shine, sign: new Path2D(outline(app)), ...spelling(app) };
+  return { app, color, front, shine, sign: new Path2D(app ? outline(app) : anchor), ...spelling(app) };
 }
 function brand(c, state) {
   const { sign, front, shine } = state;

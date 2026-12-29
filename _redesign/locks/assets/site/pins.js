@@ -191,9 +191,16 @@ function prepare(s) {
 }
 // Updating the app changes only a small piece of coloured glass. Keep the cast
 // hardware and reuse the same two working surfaces however often the key turns.
+// A keyhole stands in for the sign if the catalogue is empty.
+const keyhole = 'M39 53A25 25 0 1 1 61 53L72 89Q50 95 28 89Z';
 function setSeal(s) {
   const app = s.app;
-  state = { app, path: new Path2D(outline(app)), inks: glass[app?.motion] ?? uncut, ...spelling(app) };
+  state = {
+    app,
+    path: new Path2D(app ? outline(app) : keyhole),
+    inks: glass[app?.motion] ?? uncut,
+    ...spelling(app),
+  };
   const d = s.low ? 1 : 1.36;
   seal ??= paper(262, 262, () => {}, d);
   const c = seal.getContext('2d');
