@@ -51,7 +51,7 @@ import {
 } from './instant/second.js';
 import { cut, tiles } from './instant/tiles.js';
 import { dwell } from './dwell.js';
-import { bookmark } from './reader.js';
+import { bookmark, readingApp } from './reader.js';
 import { apps } from './apps.js';
 import { loaded } from './faces.js';
 import { sound } from './instant/sound.js';
@@ -188,7 +188,9 @@ const VIEWS = [
     t: 0.742,
     eye: [14.6, 3.0, 16.5],
     at: [pick(12.4, 12.5), pick(3.9, 3.7), 0.4],
-    wide: pick(19.6, 13),
+    // Keep the top of a launched silhouette in frame on a wide phone.
+    // Leave the same headroom for every app so a switch cannot move the lens.
+    wide: pick(Math.max(19.6, (11.7 * W) / H), 13),
     put: pick([0.25, 0], [-0.1, 0.36]),
     gel: [0.012, 0.02, 0.085],
     glow: [12, 3, 13, 0.7],
@@ -751,7 +753,8 @@ function put(u, dt = 0) {
   time = clamp(view.t + nudge, 0, 1);
 }
 function face() {
-  clock.textContent = time.toFixed(3);
+  const label = time.toFixed(3);
+  if (clock.textContent !== label) clock.textContent = label;
   rule.style.transform = `scaleX(${time.toFixed(4)})`;
 }
 let run_ = null; // the whole second at full speed, and then back to where the page was
@@ -883,16 +886,17 @@ if (!size()) await new Promise((go) => addEventListener('resize', () => size() &
 const restore = bookmark('.part');
 root.classList.add('lit');
 measure();
-restore((i, _, control) => {
-  scrollTo({ top: toY(i), behavior: 'instant' });
-  if (control) {
-    const copy = parts[i].copy;
-    copy.scrollTop = Math.max(
-      0,
-      control.getBoundingClientRect().bottom - copy.getBoundingClientRect().bottom + 8,
-    );
-  }
-});
+function reveal(u, _, control) {
+  scrollTo({ top: toY(u), behavior: 'instant' });
+  if (!control) return;
+  const copy = control.closest('.copy');
+  const frame = copy.getBoundingClientRect();
+  const card = control.closest('.apps').getBoundingClientRect();
+  const r = card.height + 12 <= frame.height ? card : control.getBoundingClientRect();
+  if (r.bottom > frame.bottom - 6) copy.scrollTop += r.bottom - frame.bottom + 6;
+  else if (r.top < frame.top + 6) copy.scrollTop += r.top - frame.top - 6;
+}
+restore(reveal);
 shown = pin ?? (still ? Math.round(toU(scrollY)) : toU(scrollY));
 put(shown);
 say(shown);
@@ -910,15 +914,25 @@ if (pin !== null) {
 document.title = title + ' ready';
 started = pin === null;
 
-addEventListener('resize', () => {
-  if (size()) {
-    if (pin !== null) {
-      put(at);
-      render();
-    }
-    dirty = 3;
+function resize() {
+  if (!root.classList.contains('lit')) return;
+  const turning = W !== innerWidth;
+  if (!size()) return;
+  if (pin !== null) {
+    put(at);
+    render();
+  } else if (turning) {
+    // The second is a camera path. The boxes are fixed to the frame
+    // so the browser's old scroll offset can describe a different shot.
+    const part = parts[Math.round(shown)];
+    const arrow = apps.visibleArrow;
+    const control = arrow && part.el.contains(arrow) ? arrow : readingApp(false, part.el);
+    reveal(control ? Math.round(shown) : shown, part.el, control);
   }
-});
+  dirty = 3;
+}
+addEventListener('resize', resize);
+if (W !== innerWidth || H !== innerHeight) resize();
 document.fonts?.ready.then(measure);
 let gone = false;
 canvas.addEventListener('webglcontextlost', () => {

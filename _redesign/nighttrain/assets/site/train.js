@@ -3,7 +3,7 @@
 import { dwell } from './dwell.js';
 import { Look } from './kit/look.js';
 import { clamp } from './kit/shape.js';
-import { bookmark } from './reader.js';
+import { bookmark, readingApp } from './reader.js';
 import { Page } from './page.js';
 import { Tunnel } from './tunnel.js';
 import { STOPS } from './stops.js';
@@ -174,9 +174,39 @@ function still() {
 document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 reduce.addEventListener('change', () => (reduce.matches ? (stop(), still()) : start()));
 addEventListener('scroll', still, { passive: true });
+// The caption scrolls inside the carriage, independently of the
+// journey. Keep the chosen app at hand when that window gets shorter.
+const next = document.querySelector('#studio .apps-nav [data-step="1"]');
+const carriage = next?.closest('.words');
+let width = innerWidth;
+let inView = false;
+function remember() {
+  if (!next || width !== innerWidth) return;
+  const frame = carriage.getBoundingClientRect();
+  const r = next.getBoundingClientRect();
+  inView = r.top + r.height / 2 > frame.top && r.bottom - r.height / 2 < frame.bottom;
+}
+function reveal(control) {
+  if (!control) return;
+  const words = control.closest('.words');
+  const frame = words.getBoundingClientRect();
+  const group = control.closest('.apps').getBoundingClientRect();
+  const r = group.height + 16 <= frame.height ? group : control.getBoundingClientRect();
+  // Give the controls a full line of air below when the carriage allows it.
+  const edge = Math.min(16, Math.max(0, (frame.height - r.height) / 2));
+  if (r.bottom > frame.bottom - edge) words.scrollTop += r.bottom - frame.bottom + edge;
+  else if (r.top < frame.top + edge) words.scrollTop += r.top - frame.top - edge;
+}
+carriage?.addEventListener('scroll', remember, { passive: true });
 addEventListener('resize', () => {
   if (!html.classList.contains('ready') || !size()) return;
+  if (pinned === null && width !== innerWidth && now >= 0) {
+    width = innerWidth;
+    scrollTo({ top: spot(now), behavior: 'instant' });
+    if (carriage && page.words[now] === carriage && inView) reveal(readingApp(false, carriage) || next);
+  }
   step(0.001);
+  remember();
   draw();
 });
 
@@ -226,13 +256,10 @@ async function go() {
   if (pinned !== null) scrollTo({ top: spot(pinned), behavior: 'instant' });
   restore((i, _, control) => {
     scrollTo({ top: spot(i), behavior: 'instant' });
-    if (!control) return;
-    const words = page.words[i];
-    words.scrollTop = Math.max(
-      0,
-      control.getBoundingClientRect().bottom - words.getBoundingClientRect().bottom + 12,
-    );
+    reveal(control);
   });
+  width = innerWidth;
+  remember();
   step(0.001);
   if (pinned !== null || frozen || reduce.matches) for (let k = 0; k < 40; k++) step(0.05);
   draw();

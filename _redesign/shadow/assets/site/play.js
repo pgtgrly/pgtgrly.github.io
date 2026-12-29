@@ -10,6 +10,7 @@ import { crowd, moths } from './cast/crowd.js';
 import { acts } from './acts.js';
 import { stepSparks, litSparks } from './acts/common.js';
 import { bookmark } from './reader.js';
+import { pageTurns } from './page-turns.js';
 import { Boards } from './boards.js';
 import { lamp, moveLamp, flame } from './lamp.js';
 import { hand, hop, land } from './hand.js';
@@ -52,7 +53,7 @@ const w = {
   vh: 0,
   hx: 8, // half the width of the stage, in units. Its height is always 10
   /** A noise from a place on the stage. */
-  say: (name, x = 0, o = {}) => sound.play(name, { pan: clamp(x / w.hx, -0.8, 0.8), ...o }),
+  say: (name, x = 0, o = {}) => !w.placing && sound.play(name, { pan: clamp(x / w.hx, -0.8, 0.8), ...o }),
 };
 let light, boards, border, flies;
 let scale = 1, // how coarse the picture is
@@ -204,13 +205,27 @@ function paint(dt) {
 }
 
 /* ---------- keeping going ---------- */
+let turns;
 function resized() {
   if (!innerWidth || !innerHeight) return;
-  const { hx } = w;
+  const { hx, phone } = w;
   measure();
+  turns?.fit();
   if (Math.abs(hx - w.hx) > 0.01) frame();
   acts.forEach((A, i) => A.made && A.lay?.(w, A.made, room(i)));
   w.S = room(now);
+  // In the still performance there is no next frame to carry a puppet
+  // from its old position to the new mark. Pose the company once without
+  // moving the clock, triggering sound or replaying the entrance.
+  if (still && (phone !== w.phone || Math.abs(hx - w.hx) > 0.01)) {
+    const A = acts[now];
+    w.placing = true;
+    try {
+      A.play(w, A.made, 0, A.t, w.S);
+    } finally {
+      w.placing = false;
+    }
+  }
   paint(still ? 0 : 0.001);
 }
 function forTests() {
@@ -308,7 +323,7 @@ async function begin() {
   const restore = bookmark('.act');
   root.classList.add('lit', 'developing');
   measure();
-  restore((i, el, control) => {
+  const reveal = (i, el, control) => {
     let y = tops[i];
     if (control) {
       const panel = boards.all[i];
@@ -318,7 +333,9 @@ async function begin() {
       y += Math.max(0, margin + bottom - innerHeight * 0.85);
     }
     scrollTo({ top: y, behavior: 'instant' });
-  });
+  };
+  restore(reveal);
+  turns = pageTurns('.act', { reveal });
   frame();
   flies = moths(w, put);
   go(where());
@@ -338,7 +355,10 @@ async function begin() {
     if (still || PIN) paint(0.02);
   });
   addEventListener('resize', resized);
-  canvas.addEventListener('webglcontextlost', () => root.classList.remove('lit'));
+  canvas.addEventListener('webglcontextlost', () => {
+    turns.dispose();
+    root.classList.remove('lit');
+  });
   document.fonts?.ready.then(resized);
   if (PIN) return forTests();
   if (still) return slides();
