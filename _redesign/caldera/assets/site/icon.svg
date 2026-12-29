@@ -1,0 +1,15 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="magma" x2="0%" y2="100%">
+      <stop stop-color="#fff6af"/><stop offset=".55" stop-color="#ffcb51"/><stop offset="1" stop-color="#ff6e16"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="11" fill="#190f19"/>
+  <path fill="#fa4319" d="M2 56L21 50L30 54L34 52L58 55L61 60L29 58L16 60ZM16 8L20 3L22 9L37 5L42 9L52 7L48 11L20 11Z"/>
+  <g id="pg" fill="url(#magma)" fill-rule="evenodd">
+    <path d="M5 13H22L30 19V32L23 39H15V51H5ZM15 21V31H21V21Z"/>
+    <path d="M34 20L41 13H53L60 20V26H50V21H44V43H50V37H47V30H60V45L54 51H40L34 45Z"/>
+  </g>
+  <path d="M6 30L10 29L13 23M40 49L44 44L42 42M51 14L48 17L51 20" fill="none" stroke="#fa4b17" stroke-width="1.6"/>
+</svg>

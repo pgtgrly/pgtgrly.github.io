@@ -1,0 +1,88 @@
+---
+layout: null
+---
+{%- assign t = site.data.things -%}
+<!doctype html>
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<html lang="en">
+<head>
+{% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="front" id="top">
+<a class="skip" href="#roofs">Skip to the rooftops</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop sky" data-stop="flight">
+  <div class="menu">
+    <nav aria-label="Site">{% include site-links.html %}</nav>
+    {% include exits.html %}
+  </div>
+  <h1 data-view>{{ t.name }}</h1>
+  <div class="print">{% include inner-top.html %}</div>
+  <div class="parapet">
+    <p>{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap to tug the string.</button></p>
+  </div>
+</header>
+<main id="roofs">
+  <section class="stop roof" data-stop="studio" aria-labelledby="flight-title">
+    <div class="view" data-view></div>
+    <div class="sail">
+      <p class="aside live"><button type="button" data-tap>Tap to turn the reel.</button></p>
+      <h2 id="flight-title">{{ t.studio.name }}</h2>
+      {% if game %}{% include apps-start.html %}
+        {% for game in apps %}{% include app.html %}
+        <div class="app">
+          {% include wing.html %}
+          <h3>{{ game.name }}</h3>
+          <p>{{ game_line }}</p>
+          <a class="more" href="{{ game.link }}">{{ game.when }}</a>
+        </div>
+        {% endfor %}
+      {% include apps-end.html %}{% endif %}
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p><p>{{ cast_line }}</p>
+      <a class="more" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+    </div>
+  </section>
+  <section class="stop roof left" data-stop="music" aria-labelledby="music-title">
+    <div class="view" data-view></div>
+    <div class="sail">
+      <p class="aside live"><button type="button" data-tap>Tap to play the dhol.</button></p>
+      <h2 id="music-title">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="wire">
+        {% for k in t.talks %}
+        <li><a href="{{ k.url }}"><strong>{{ k.short }}</strong><small>{{ k.event }}, {{ k.place }}</small></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="stop roof" data-stop="letters" aria-labelledby="letters-title">
+    <div class="view" data-view></div>
+    <div class="sail">
+      <p class="aside live"><button type="button" data-tap>Tap to send the letter.</button></p>
+      <div class="row"><h2 id="letters-title">Writing</h2><a href="/blog/" class="more">{{ t.say.posts }}</a></div>
+      <ol class="wire">
+        {% for q in site.posts limit: 5 %}
+        <li><a href="{{ q.url }}"><strong>{{ q.title }}</strong><small>{{ q.date | date: "%B %Y" }}</small></a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="stop roof left" data-stop="lamps">
+  <div class="view" data-view></div>
+  <div class="sail">
+    <h2>Find me</h2>
+    <ul class="stars">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+    </ul>
+    <p class="stars">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the sky</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap to light the kite lamps.</button></p>
+  </div>
+</footer>
+<script type="module" src="/assets/site/scene.js"></script>
+</body>
+</html>
