@@ -750,6 +750,7 @@ Bring the words up first when the wall turns; they are unreadable for a second o
 - [x] **flaps-2** (clear, medium, code, tapping). Every printed line is 28 px high on a phone, so Blog and Résumé stand 28 px above Plain page and All worlds, and two one-line post titles are as close. *At:* phone, first screen, talks, writing. *File:* `assets/site/wall/grid.js:12`. *Fix:* Leave an empty row of cards between lines that are links.
 - [x] **flaps-3** (minor, small, seen, words). Two of the seven phone frames below the first are the back of the wall, which has none of Pranav’s words. *At:* phone and desktop, the back of the wall. *File:* `assets/site/site.css:51`. *Fix:* 190svh in place of 270svh for .back.
 - [x] **flaps-4** (minor, medium, seen, reading). The cracks between the cards run through the words, and the wall is tilted, so the bio and the notes look scratched at their real size of about 17 px. *At:* phone, first screen and the end. *File:* `assets/site/wall/print.js:21`. *Fix:* Let the words lie on one long card without the crack, or print them a fifth larger on phones.
+- [ ] **flaps-5** (clear, small, code, reading). On a slow renderer the camera can stay partway through several turns after a swipe. Neither the title nor the next board has a complete line in view. *At:* 390 × 844, samples 2–3, 6–7 and 10–11. *File:* `assets/site/flaps.js`. *Fix:* Let the camera catch up to the reached board after a long frame and settle its lettering together.
 
 ### timessquare (reads 4 of 5)
 
