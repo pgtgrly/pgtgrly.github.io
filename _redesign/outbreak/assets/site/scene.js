@@ -501,12 +501,13 @@ class World {
 }
 
 const world = new World();
-const games = selected?.closest('.games');
-if (games)
-  games.scrollTop = Math.max(
-    0,
-    selected.getBoundingClientRect().bottom - games.getBoundingClientRect().bottom + 6,
-  );
+function showApp(control) {
+  const games = control?.closest('.games');
+  if (!games || games.scrollHeight <= games.clientHeight) return;
+  const bottom = control.getBoundingClientRect().bottom - games.getBoundingClientRect().bottom;
+  if (bottom > -6) games.scrollTop += bottom + 6;
+}
+showApp(selected);
 apps.onFrame(({ app, d }) => (world.at === 4 ? world.stops[4].change(app, d, still() || world.tidy) : null));
 
 if (world.look.r.getContext().getExtension('KHR_parallel_shader_compile'))
@@ -569,8 +570,14 @@ if (pinned !== null) {
 }
 root.classList.add('lit');
 addEventListener('resize', () => {
+  // The six desktops use the height of the tube as their scroll ruler.
+  // Keep the desktop in view when the ruler changes on a quarter turn.
+  const turn = pinned === null && view.clientWidth && view.clientWidth !== world.wide;
+  const control = turn && world.at === 4 ? apps.visibleArrow : null;
   if (world.size()) {
+    if (turn) world.go(world.u, true);
     if (world.laid === null) world.settle();
+    if (control) showApp(control);
     world.draw();
   }
 });
