@@ -75,7 +75,7 @@ Budget for each: at most 240 bodies or a field of 64 by 96, half a millisecond o
 - **Scrolling is the tilt.** Scroll down and the ground leans, the pile creeps, then lets go in one avalanche. Scroll back and it leans the other way.
 - **Tap:** pour there, for a second and a half. A tap on the pile cuts a clean slice out of it, and the sides run in.
 - You hear it, when sound is on: a hiss for the stream, a rush for the avalanche, from the number of grains that move.
-- A field of 64 by 96 cells (48 by 72 at light), each with a colour. Two moves for each step, from the bottom up, left and right in turns, plus a short list of flying grains for the stream. `drizzl/sand-background.js` in this repo has a small working one to start from.
+- A field of 64 by 96 cells (48 by 72 at light), each with a colour. Two moves for each step, from the bottom up, left and right in turns, plus a short list of flying grains for the stream. The first small one was `drizzl/sand-background.js`, which the page has outgrown.
 - **Test:** grains are neither lost nor made. After pouring stops, nothing moves within three seconds.
 
 ### Lexora
