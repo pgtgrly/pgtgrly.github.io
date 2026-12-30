@@ -421,12 +421,16 @@ html:not(.forge) [data-fuse] {
   }
   .words::before {
     inset: -9rem -16rem -9rem -50vw;
-    background: linear-gradient(90deg, rgb(var(--dusk) / 0.84) 50%, rgb(var(--dusk) / 0));
+    background: linear-gradient(90deg, rgb(var(--dusk) / 0.84) var(--reach, 50%), rgb(var(--dusk) / 0));
     mask: linear-gradient(#0000, #000 9rem, #000 calc(100% - 9rem), #0000);
+  }
+  /* without the city the words pass over the gate, sunlit walls and all */
+  html:not(.lit) .words {
+    --reach: 82%;
   }
   .stop[data-side='right'] .words::before {
     inset: -9rem -50vw -9rem -16rem;
-    background: linear-gradient(-90deg, rgb(var(--dusk) / 0.84) 50%, rgb(var(--dusk) / 0));
+    background: linear-gradient(-90deg, rgb(var(--dusk) / 0.84) var(--reach, 50%), rgb(var(--dusk) / 0));
   }
   .hero .words {
     max-width: none;
