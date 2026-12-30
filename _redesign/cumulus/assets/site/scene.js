@@ -199,7 +199,10 @@ function expose(now) {
   const busy = !world.has(99);
   if (!busy) made();
   if (busy) {
-    pace = Math.max(PACE[0], Math.min(PACE[1], pace * (real > (window.loading?.busy ? 0.07 : 0.034) ? 0.7 : 1.25)));
+    pace = Math.max(
+      PACE[0],
+      Math.min(PACE[1], pace * (real > (window.loading?.busy ? 0.07 : 0.034) ? 0.7 : 1.25)),
+    );
     world.work(pace);
   }
   // A visitor can reach an app while the first sky is being built.
