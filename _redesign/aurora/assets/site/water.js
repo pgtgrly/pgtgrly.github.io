@@ -57,7 +57,7 @@ void main() {
     vec2 q = gl_FragCoord.xy / over.xy + vec2(n.x * 0.09 + (gc.r - 0.5) * 0.03, n.y * 0.34);
     vec3 up = texture(mirror, clamp(q, 0.002, 0.998)).rgb;
     c = mix(c, up * (0.45 + 1.1 * gc.a * (0.5 + gb.r)) + c * 0.16, over.z);
-    skim = mix(skim, 0.2 + 0.8 * pow(1.0 - max(0.0, -to.y), 3.5), over.z);
+    skim = mix(skim, mix(0.2, 0.46, clamp((eye.y - 8.0) * 0.1, 0.0, 1.0)) + 0.54 * pow(1.0 - max(0.0, -to.y), 3.5), over.z);
     c = mix(deep, c, skim);
   } else {
     float roof = pow(gc.a, 3.0) * 1.7 + pow(ga.a, 4.0) * 1.2;

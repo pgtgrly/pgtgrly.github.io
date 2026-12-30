@@ -71,7 +71,9 @@ export function way(W, H) {
     { u: 2.35, at: [WALL + 14, 22, 4], look: [WALL + 15, 27, -24], h: pick(32, 24) },
     { u: 2.5, at: [WALL + 40, 27, -4], look: [WALL + 41, 28, -38], h: pick(40, 30) },
     { u: 2.66, at: [WALL + 96, 26, -5], look: [WALL + 97, 23, -36], h: pick(36, 28) },
-    { u: 2.82, at: [DEN - 5, 17.5, 9], look: [DEN - 3, 11.5, -3], h: pick(13, 9) },
+    // out over the ridge again: the lights above, and far below them one small lamp
+    { u: 2.75, at: [DEN - 24, 21, 17], look: [DEN - 19, 15.5, -8], h: pick(27, 20) },
+    { u: 2.82, at: [DEN - 5, 15, 13], look: [DEN - 3, 11, -1], h: pick(13, 9) },
     { u: 3, at: [DEN, g + 2.2, 6.4], look: [DEN, g + pick(-0.72, 0.06), 0.4], h: pick(4.7, 3.1), side: 1 },
     {
       u: 3.14,

@@ -82,6 +82,7 @@ out vec4 how; // along, how high in rays, how bright, how much fold
 void main() {
   vec3 p = place(at.x), q = place(at.x + ${(1.4 / n).toFixed(5)}), b = burn(at.x);
   vec2 along = normalize(q.xz - p.xz + 1e-5), to = normalize(eye.xz - p.xz);
+  b.x *= mix(1.0, 0.12 + 0.88 * smoothstep(3.0, 15.0, length(eye.xz - p.xz)), state.y); // right before the eye it is only fog
   p += vec3(0.03, 1.0, 0.05) * at.y * ${TALL}.0 * b.y;
   how = vec4(at.x, at.y, b.x, along.x * to.y - along.y * to.x);
   gl_Position = seen(p);

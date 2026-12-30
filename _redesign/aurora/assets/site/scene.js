@@ -354,7 +354,7 @@ async function start() {
       ...calm(s),
     };
     // the water shows the sky where any water is in sight
-    const wet = !under && (u < 0.8 || (u > 1.2 && u < 1.92));
+    const wet = !under && (u < 0.8 || (u > 1.2 && u < 1.92) || (u > 2.14 && u < 2.9));
     if (wet) turned(s, all, l);
     kit.onto(shown);
     gl.clearColor(0.02, 0.03, 0.08, 1);
