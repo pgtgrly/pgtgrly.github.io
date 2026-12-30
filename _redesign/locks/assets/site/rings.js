@@ -249,7 +249,7 @@ export function rings() {
               a = (n - r.at) * STEP;
             if (abs(a) > 1.45) continue;
             const c = RINGS[i][((n % 8) + 8) % 8];
-            b.sheet(o.letter[c], cx, sin(a) * HIGH * 0.49, {
+            b.sheet(o.letter?.[c], cx, sin(a) * HIGH * 0.49, {
               high: cos(a),
               size: 0.98,
               alpha: clip(cos(a) * 1.6 - 0.12),

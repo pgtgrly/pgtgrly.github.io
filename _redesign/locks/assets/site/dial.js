@@ -14,7 +14,7 @@ const N = 9, // petals
 const INK = rgb('#24314f');
 
 export function makeDial(book, fine) {
-  const o = makeChamber(book, fine);
+  const o = {};
   // one petal: its tip lies in the middle of the flower, and it gets wider on the way out
   o.petal = book.make(
     430,
@@ -96,7 +96,7 @@ export function makeDial(book, fine) {
       { fine: fine * 1.2, reach: 1 },
     ),
   );
-  return o;
+  return Object.assign(o, makeChamber(book, fine));
 }
 
 export function dial(gl) {
@@ -176,11 +176,11 @@ export function dial(gl) {
         );
         b.sheet(o.petal, 0, 0, { cut, slim: cut ? 0 : 0.58, hide });
       };
-      // from far away there is more to be seen than the petals cover
-      if (z < 0) {
+      // from far away there is more to be seen than the petals cover, and they may not be painted yet
+      if (z < 0 || !o.petal?.part) {
         b.m = mat.move(mx, my, z);
         const ink = rgb('#0f7a50');
-        if (level.now === 'full')
+        if (level.now === 'full' || !o.petal?.part)
           b.plate(0, 0, W * 3, H * 3, { bevel: 0, ink, grain: RAYS, deep: 0.6, gloss: GLASS(0.7) });
         else b.fog(0, 0, W * 3, H * 3, { ink: rgb('#2fa866'), alpha: 1, soft: 1 });
       }
@@ -230,7 +230,7 @@ export function dial(gl) {
           text = `${i}`;
         [...text].forEach((c, j) => {
           const q = a + (j - (text.length - 1) / 2) * 0.072;
-          b.sheet(o.digit[c], sin(q) * R * 1.06, -cos(q) * R * 1.06, { turn: q, size: 0.64 });
+          b.sheet(o.digit?.[c], sin(q) * R * 1.06, -cos(q) * R * 1.06, { turn: q, size: 0.64 });
         });
       }
       b.within(mat.size(0.87), () =>

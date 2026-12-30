@@ -2,7 +2,7 @@
 // What such a lock guards: a garden at night, and a cat. It is painted for the window it is seen in. The moon stands behind, and
 // warm light falls out of the open lock on whoever is near.
 import { mat } from './metal.js';
-import { fetch } from './folk.js';
+import { botch, fetch } from './folk.js';
 import { clip, ease, mix, sin, cos, min, max, abs, exp, random, PI, TAU } from './art.js';
 import { pins } from './key.js';
 
@@ -862,6 +862,17 @@ export function garden() {
           shut: dog.shut,
         });
       };
+      // Botch has come as far as the arch. He waves
+      b.m = mat.mul(at(1420, 0.97), mat.size(unit));
+      const wave = calm ? 0 : sin(t * 7) * (t % 6 < 2 || st.awake > 0 ? 1 : 0);
+      b.fog(-0.42 * side, 82, 70, 14, { soft: 8, round: 7, alpha: 0.5 });
+      botch(b, folk.botch, -0.42 * side, 82, 0.6, {
+        lean: 0.02 * wave,
+        left: [-26, -30],
+        right: [34, -92 + 7 * wave],
+        look: [0.6, 0],
+        shut: !calm && t % 4.7 < 0.12 ? 1 : 0,
+      });
       if (dog.y > cy + 14) {
         cat();
         him();

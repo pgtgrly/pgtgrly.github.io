@@ -367,7 +367,7 @@ export function metal(kit) {
   function flush() {
     if (!n) return;
     // a sheet may have been made since the last time
-    book?.dry?.();
+    if (!book?.lazy) book?.dry?.();
     kit.onto(into);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -455,11 +455,16 @@ export function metal(kit) {
     },
     sheet(s, x, y, o = NONE) {
       if (!s?.book) return;
-      if (!s.part) s.book.need(s);
+      if (!s.part) {
+        if (s.book.lazy) return void s.book.want(s);
+        s.book.need(s);
+      }
       if (s.book !== book) {
         flush();
         book = s.book;
       }
+      // without its smaller copies only the sheet itself can be shown
+      const crisp = s.book.lazy ? 0.001 : 0;
       const {
         z = 0,
         size = 1,
@@ -514,12 +519,12 @@ export function metal(kit) {
           0.008,
           0.05,
           (shade.alpha ?? 0.62) * alpha,
-          [s.page, shade.soft ?? 1.6, 0, 0],
+          [s.page, crisp || (shade.soft ?? 1.6), 0, 0],
         );
       }
       put(SHEET, x, y, z, hw, hh, turn, thin, 0, part, tint[0], tint[1], tint[2], alpha, [
         s.page,
-        soft,
+        crisp || soft,
         glow,
         0,
       ]);

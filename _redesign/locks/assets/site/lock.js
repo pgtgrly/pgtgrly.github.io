@@ -236,7 +236,7 @@ export function housing(b, o, { half = 0, only = 0, wide, rise, up, skin = NIGHT
   for (const k of [-1, 1]) {
     if (only && k !== only) continue;
     const y = k * (SHEAR + rise / 2 + 1);
-    b.plate(cx, y, w, rise, { bevel: [0, 3.4], ...skin.house, slide: [-cx / 256, y / 256] });
+    b.plate(cx, y, w, rise, { bevel: [0, 3.4], ...skin.house, slide: [cx / 256, y / 256] });
   }
   pins.forEach((p, i) => {
     if (!mine(half, p.x) || (only && p.row !== only)) return;

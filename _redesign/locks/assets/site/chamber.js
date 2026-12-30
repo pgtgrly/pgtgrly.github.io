@@ -408,9 +408,9 @@ export function chamber(_, gl) {
           gloss: GLASS(0.5),
         });
       // nothing gets out of the window
-      if (toy && door < 0.99) b.cut(w, h, () => TOYS[toy.name]?.(b, o, toy, { t, calm, st, sand }));
+      if (toy && o.left && door < 0.99) b.cut(w, h, () => TOYS[toy.name]?.(b, o, toy, { t, calm, st, sand }));
       b.fog(0, -h / 2 + 6, w + 6, 34, { soft: 20, round: 10, alpha: 0.6 });
-      if (door > 0.002)
+      if (door > 0.002 && o.left)
         for (const k of [-1, 1]) {
           const s = k < 0 ? o.left : o.right,
             run = (1 - door) * (w / 2 + 16),

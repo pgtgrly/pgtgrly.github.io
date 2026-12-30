@@ -226,6 +226,7 @@ export function forge(kit) {
       wet = false;
     const todo = [];
     const it = {
+      lazy: false, // true: what isn't painted yet is left out, and never painted at once
       get inks() {
         return inks;
       },
@@ -248,6 +249,11 @@ export function forge(kit) {
       need(s) {
         const job = todo.find((q) => q.s === s);
         if (job) it.paint(job);
+      },
+      // this one before the others
+      want(s) {
+        const i = todo.findIndex((q) => q.s === s);
+        if (i > 0) todo.unshift(...todo.splice(i, 1));
       },
       get waiting() {
         return todo.length;

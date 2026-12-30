@@ -193,8 +193,14 @@ async function start() {
             const old = k.book,
               fresh = fire.book(page),
               o = k.make(fresh, sharp);
+            // whoever is in a hurry sees each piece as soon as it is there
+            if (!k.o) {
+              fresh.lazy = true;
+              Object.assign(k, { o, fine: sharp });
+            }
             yield* fresh.work();
             old?.drop();
+            fresh.lazy = false;
             Object.assign(k, { book: fresh, o, fine: sharp });
           },
           { at: i },
@@ -235,8 +241,8 @@ async function start() {
     words(s, i, show) {
       const { u } = s;
       if (i === LAST) {
-        const on = u > 3.86 && u < 4.2;
-        show(s.frames[i].e, on ? { faint: min(clip((u - 3.86) / 0.1), clip((4.16 - u) / 0.1)) } : null);
+        const on = u > 3.86 && u < 4.07;
+        show(s.frames[i].e, on ? { faint: min(clip((u - 3.86) / 0.1), clip((4.07 - u) / 0.05)) } : null);
         return on;
       }
       if (i > LAST) {
@@ -347,12 +353,12 @@ async function start() {
       if (!i) l.mood[0] *= mix(0.45, 1, pick.light);
       l.far_[3] = here;
       if (here < s.eye * 0.86) {
-        d.draw(b, kits[i]?.o ?? { lock: own, parts }, cam);
+        d.draw(b, kits[i] ? (kits[i].o ?? {}) : { lock: own, parts }, cam);
         stars(s, i, here);
         // a lock that falls, falls in front of them
         if (i === 3) crew(s, at, false);
         b.flush();
-        if (kits[i]?.o && d.front) d.front(b, kits[i].o, cam);
+        d.front?.(b, kits[i]?.o ?? {}, cam);
         if (i !== 3) crew(s, at, false);
       }
       b.flush();
@@ -416,10 +422,10 @@ async function start() {
     b.light.far_[3] = z;
     if (d) {
       const cam = { s, w: 0, z, go: 0, k: size(s, z), past: 0, t: s.t };
-      d.draw(b, kits[i]?.o ?? { parts }, cam);
+      d.draw(b, kits[i] ? (kits[i].o ?? {}) : { parts }, cam);
       stars(s, i, z);
       between();
-      if (kits[i]?.o && d.front) d.front(b, kits[i].o, cam);
+      d.front?.(b, kits[i]?.o ?? {}, cam);
       b.m = mat.move(0, 0, z);
       far(b, s.frames[i].texts, 0, s.W, s.H, 1 - clip((w - CLEAR[i - 1]) / 0.08));
     } else nightDoor(s, z, 1);
@@ -540,11 +546,36 @@ async function start() {
   const lastSeats = (s) => {
     const f = s.frames[LAST].line,
       k = min(1, s.H / 960),
-      y = f.y - s.H / 2 - 2,
+      y = f.y - s.H / 2 - 11,
       mid = f.x + f.w / 2 - s.W / 2,
       x = s.wide ? f.w / 2 - 40 * k : min(s.W / 2 - 60 * k, 190);
     return { dog: [mid + x, y, k, -1], man: [mid - x, y, k, 1] };
   };
+  // when the last door moves they are out of its way, one to the left and one to the right
+  function aside(s, w) {
+    const q = ease(clip((w - 0.02) / 0.15)),
+      seat = lastSeats(s),
+      far = s.W / 2 + 90,
+      wag = sin(s.t * 9);
+    if (!folk || q >= 1) return;
+    b.m = mat.move(0, -abs(sin(q * 9)) * 12, 40);
+    const [x, y, k] = seat.dog,
+      [X, Y, K] = seat.man;
+    fetch(b, folk.fetch, mix(x, max(far, x + 90), q), y, k, {
+      flip: q > 0 ? 1 : -1,
+      walk: q * 40,
+      stride: q > 0 ? 1 : 0,
+      nose: 0.1,
+      wag,
+    });
+    botch(b, folk.botch, mix(X, min(-far, X - 90), q), Y, K, {
+      lean: -q * 0.12,
+      step: sin(q * 30) * 7,
+      left: [-24, -44 + 14 * sin(q * 30)],
+      right: [24, -44 - 14 * sin(q * 30)],
+      look: [-0.6, 0],
+    });
+  }
   // the last way: the two halves swing open, and the eye goes through
   function outside(s) {
     const { W, H, u } = s,
@@ -596,6 +627,7 @@ async function start() {
       ])
         b.glow(0, 0, H * 1.5, wide * o.crack, { turn: PI / 2, thread: 1, ink, alpha: alpha * o.crack });
     }
+    aside(s, w);
     b.flush();
   }
   if (!held) pick.begin();
