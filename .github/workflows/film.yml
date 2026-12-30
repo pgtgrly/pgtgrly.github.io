@@ -7,13 +7,13 @@ permissions:
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
         when: [now, live]
-        world: [truck, kingdom, quill, petrichor, kabuto, mountain, doodles, culture, marble, groove]
+        world: [kingdom, groove]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -46,7 +46,7 @@ jobs:
           python3 -m http.server 8123 -d "$(python3 -c 'import tempfile; print(tempfile.gettempdir())')/pgtgrly-worlds/now/site" > /dev/null 2>&1 &
           sleep 1
           plan=$(python3 -c "import json; print(json.dumps(json.load(open('films.json'))['${{ matrix.world }}']['${{ matrix.when }}']))")
-          timeout 1200 node _redesign/_tools/browser/record.mjs ${{ matrix.world }} http://localhost:8123 out "$plan" || true
+          DENSE=1 timeout 2400 node _redesign/_tools/browser/record.mjs ${{ matrix.world }} http://localhost:8123 out "$plan" || true
           python3 - <<'PY'
           import base64, glob
           for f in sorted(glob.glob('out/*.jpg')):

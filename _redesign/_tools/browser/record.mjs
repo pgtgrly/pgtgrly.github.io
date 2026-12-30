@@ -6,11 +6,11 @@ import { browser, UP } from './open.mjs';
 
 const [name, base, to, plan] = process.argv.slice(2);
 const STEP = 50;
-const LIMIT = 14 * 60000;
+const LIMIT = 30 * 60000;
 const b = await browser();
 const context = await b.newContext({
   viewport: { width: 390, height: 844 },
-  deviceScaleFactor: 1.5,
+  deviceScaleFactor: Number(process.env.DENSE || 1.5),
   isMobile: true,
   hasTouch: true,
 });
@@ -75,7 +75,7 @@ console.log('up after', Date.now() - began, 'ms', await page.evaluate(() => docu
 let n = 0;
 const frame = async () => {
   await tick();
-  await page.screenshot({ path: `${to}/${String(n++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 74, timeout: 60000 });
+  await page.screenshot({ path: `${to}/${String(n++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 74, timeout: 400000 });
 };
 const put = (p) =>
   page.evaluate((p) => {
@@ -86,7 +86,12 @@ try {
     const N = Math.round((how.at(-1) * 1000) / STEP);
     if (Date.now() - began > LIMIT) break;
     if (what === 'wait') for (let i = 0; i < N; i++) await frame();
-    if (what === 'skip') for (let i = 0; i < N; i++) await tick();
+    if (what === 'skip')
+      for (let i = 0; i < N; i++) {
+        await tick();
+        // the drawing runs behind the clock here. Now and then it has to catch up
+        if (i % 8 === 7) await page.screenshot({ type: 'jpeg', timeout: 400000 });
+      }
     if (what === 'scroll')
       for (let i = 1; i <= N && Date.now() - began < LIMIT; i++) {
         const t = i / N;

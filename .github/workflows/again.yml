@@ -1,23 +1,23 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# For a short time only: the same check on the live worlds, to tell old faults from new ones. This branch goes away again.
-name: Check the live ones for comparison
+# For a short time only: looks at the worlds of claude/give-back in a real browser. This branch goes away again.
+name: Check the mended ones again
 on: push
 permissions:
   contents: read
 jobs:
-  base:
+  again:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 6
       matrix:
-        world: [doodles, kabuto, autoroute, popup, windhorse, marble]
+        world: [doodles, kabuto, autoroute, popup, windhorse, kinegram]
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: master
+          ref: claude/give-back
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
