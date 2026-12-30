@@ -30,6 +30,8 @@ const canvas = document.querySelector('.world'),
   PAPER = 7; // metres to the lanterns that carry words
 
 if (await surface(canvas, { colour: null, depth: true })) await start();
+// no 3D after all: the words stand on an ordinary page, and nobody waits for a scene
+else document.documentElement.classList.remove('js');
 
 async function start() {
   const gl = canvas.getContext('webgl2');
