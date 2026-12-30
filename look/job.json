@@ -1,1 +1,1 @@
-{"mode": "cost", "machines": 7, "most": 200, "slot": "-cn", "ref": "claude/world-loaders-next", "card": true, "longest": 120000, "names": ["truck", "varnish", "nighttrain", "morphogen", "wok", "kabuto", "torch"]}
+{"mode": "both", "machines": 8, "most": 600, "slot": "-bo", "ref": "claude/world-loaders-next", "card": true, "longest": 90000, "times": 2, "names": ["crontab", "platformer", "tide", "popup", "outbreak", "kolam", "kinegram", "planisphere"]}
