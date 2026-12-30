@@ -100,7 +100,13 @@ html:has(> .front) {
 /* ---- the terrace: the name is up in the sky, the words are on the wall ---- */
 .home .menu {
   position: relative;
-  background: linear-gradient(#0d3f86c9, #0d3f867a 66%, transparent);
+}
+.home .menu::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -2.2rem;
+  z-index: -1;
+  background: linear-gradient(#0d3f86d9, #0d3f86cc 52%, #0d3f8666 78%, transparent);
 }
 .front :is(.home, .night) {
   display: grid;

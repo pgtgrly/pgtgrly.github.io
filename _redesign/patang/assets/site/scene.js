@@ -6,7 +6,7 @@ import { ahead } from './stage/ahead.js';
 import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { loaded } from './faces.js';
-import { random, clip, mix } from './paintbox.js';
+import { random, clip, ease, mix } from './paintbox.js';
 import { drive } from './drive.js';
 import { camera } from './eye.js';
 import { way, clear, during, PLACES } from './path.js';
@@ -32,6 +32,7 @@ import { birds } from './birds.js';
 import { playing } from './playing.js';
 import { list, nameRows } from './words.js';
 
+const NOTES = 5; // so many of the small kites that the tugs sent up stay in sight
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 const canvas = document.querySelector('.world');
 // how much is made, from 0 to 1: the page lets a kite rise that far while it waits, see _includes/loader.html
@@ -153,6 +154,8 @@ async function start() {
   let since = window.loading?.on ? -0.35 : 0, // seconds that somebody has been here. The loader needs a moment to go
     jump = 0, // what a tug does to the kite when it gets there
     tugs = [], // how long ago each tug left the hand
+    sent = [], // and each paper that it took along
+    ends, // of the string
     slips = 0, // how many slips of paper went up the string: each one is a red lantern at night
     beat = 9, // seconds since the drum
     side = false,
@@ -237,6 +240,7 @@ async function start() {
         noise('caught');
       }
       tugs = tugs.map((q) => q + dt).filter((q) => q < 0.3 || ((jump = 1), noise('kite'), false));
+      sent = sent.map((q) => ((jump = Math.max(jump, q < 0.8 && q + dt >= 0.8 ? 0.5 : 0)), q + dt));
       jump *= Math.exp(-dt * 4);
       parts.thread.step(
         dt,
@@ -291,9 +295,29 @@ async function start() {
   function tug(s) {
     parts.thread.tug(1);
     tugs.push(0);
+    sent = [...sent.slice(1 - NOTES), 0];
     parts.lamps.red(++slips);
     if (Math.abs(s.u - 2) < 0.4) hit();
     noise('tug');
+  }
+
+  // Every tug takes a small red kite up the string. The wind keeps it there, right under the large one. At
+  // night each of them is a red lamp
+  function notes({ W, H, calm }, u) {
+    const [from, to] = ends;
+    return sent.map((age, i) => {
+      const k = mix(0.03, 0.9 - 0.055 * (sent.length - 1 - i), calm ? 1 : ease(age / 0.8)),
+        [x, y] = parts.thread.at(k, from, to, W / H),
+        deep = 1 / mix(1 / from[2], 1 / to[2], k) - 0.02,
+        turn = calm ? 0.3 : 0.3 * Math.sin(age * 3 + i) + 14 * (1 - clip(age / 0.9)) ** 2;
+      return [
+        ...eye.place(x, y, deep),
+        mix(0.05, 0.026, k) * deep * eye.high * (1 - during(u, 3.2, 3.5)),
+        eye.right.map((q, n) => q * Math.sin(turn) + eye.up[n] * Math.cos(turn)),
+        0.7555,
+        eye.at,
+      ];
+    });
   }
 
   const shown = (s) =>
@@ -372,21 +396,6 @@ async function start() {
     parts.folk.draw(v);
     parts.washing.draw(v);
     parts.birds.draw(v, { t: s.t, u, up: since - CAUGHT - 0.05, home: (u - 2.2) * 9 + ((s.t * 0.25) % 4) });
-    // when it gets dark they are reeled in, one after the other
-    const fight = duel(u, s.t, eye);
-    parts.kites.rest(fight ? [...fight.kites, ...ours.lying] : ours.lying);
-    for (const q of fight?.strings ?? []) parts.kites.string(...q);
-    for (const [a, b, d, z] of ours.ropes)
-      if (eye.at[2] > z && eye.at[2] - z < 12) parts.kites.string(a, b, d);
-    const strings = parts.kites.draw(v, 1 - 0.86 * during(u, 2.7, 3.7));
-    const hung = u > 3.3 && parts.lamps.draw(v, s.t, parts.kites.string, u > 3.45 && done.reel);
-    // the sky comes last, and only where nothing stands before it
-    gl.depthRange(1, 1);
-    gl.depthFunc(gl.LEQUAL);
-    parts.heaven(v);
-    gl.depthRange(0, 1);
-    strings();
-    if (hung) hung();
     // the name stays clear of the words, and of the menu where that goes right across
     const { y: from, words, top: page } = s.frames[0],
       above = W > 640 ? 6 : from,
@@ -402,6 +411,22 @@ async function start() {
       jump,
       calm: s.calm,
     });
+    ends = [hand(u, W < H), eye.dot(kite.mid)];
+    // when it gets dark they are reeled in, one after the other
+    const fight = duel(u, s.t, eye);
+    parts.kites.rest([...(fight?.kites ?? []), ...notes(s, u), ...ours.lying]);
+    for (const q of fight?.strings ?? []) parts.kites.string(...q);
+    for (const [a, b, d, z] of ours.ropes)
+      if (eye.at[2] > z && eye.at[2] - z < 12) parts.kites.string(a, b, d);
+    const strings = parts.kites.draw(v, 1 - 0.86 * during(u, 2.7, 3.7));
+    const hung = u > 3.3 && parts.lamps.draw(v, s.t, parts.kites.string, u > 3.45 && done.reel);
+    // the sky comes last, and only where nothing stands before it
+    gl.depthRange(1, 1);
+    gl.depthFunc(gl.LEQUAL);
+    parts.heaven(v);
+    gl.depthRange(0, 1);
+    strings();
+    if (hung) hung();
     const lie = parts.name.draw({ ...v, paint }, kite, eye);
     // the string ends where the bridle is tied, a little in front of the paper
     const tie = eye.dot(
@@ -409,7 +434,7 @@ async function start() {
     );
     // it also says how far away it is, or the lens would blur it like the sky behind it
     gl.depthFunc(gl.ALWAYS);
-    parts.thread.draw(v, hand(u, W < H), tie, { aspect: W / H, eye, dots: canvas.height / 2 });
+    parts.thread.draw(v, ends[0], tie, { aspect: W / H, eye, dots: canvas.height / 2 });
     gl.disable(gl.DEPTH_TEST);
     if (f)
       f.show({

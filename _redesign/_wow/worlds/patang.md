@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # patang
 
-**Lift.** By Codex. Score today 8 of 20. Size M. Order: wave 2. Shared parts: swarm, lamp, sheets, softname, toys, levels.
+**Built again from an empty folder on 30 December 2026**, see the end of this page. Before that by Codex, 8 of 20. Size M. Order: wave 2. Of the old one only the name, the words and the tune are left.
 
 The place, the day and the colours are right; it lacks the pull on the string that makes kites worth flying.
 
@@ -16,6 +16,14 @@ A diamond kite with the name sways over the carved houses of Ahmedabad on kite d
 **Weak:** A slide show in front of a good sky: the kite is simply there and sways, the four groups stand on their lists, and on a phone the panels hide the evening. A tap moves the kite a hand's breadth. The nine lanterns are a polite end. Fetch is painted as a real brown and white dog; he should be the ivory and teal robot.
 
 **Keep:** The sky from noon to night over one town, the houses, the name on tissue paper, the drummer and dancer, the parrot, the borders of the panels.
+
+## Three ideas that have nothing in common
+
+1. You hold the string. It runs from your thumb to the kite with the name, all the way down the page and through a whole evening, and one pull on another string lights the end.
+2. You are tied to the kite and hang over the town. Every scroll is a gust, and the town turns under your feet.
+3. You are the kite that was cut. You fall like a leaf, and all the children of the town run after you over the roofs to get you first.
+
+The first one was built: a friend understands it in one sentence, it gives the hand something to do that is true to the thing, and beginning and end are the same tug. A piece of the third is in it, between the studio and the talks.
 
 ## The idea
 
@@ -74,9 +82,9 @@ Numbers of 29 December, phone size: first picture 912 ms; script 1 / 3.7 ms; gap
 
 **Here, on any machine**
 
-- [ ] From the pull to a readable name takes under half a second.
-- [ ] A slip sent by a tap is a red lamp in the night picture.
-- [ ] Fetch is the ivory and teal robot at every stop.
+- [x] From the pull to a readable name takes under half a second.
+- [x] A slip sent by a tap is a red lamp in the night picture.
+- [x] Fetch is the ivory and teal robot at every stop.
 - [ ] The counter (SPEED.md, S0) passes at the light level.
 - [ ] `worlds check patang` finds nothing.
 
