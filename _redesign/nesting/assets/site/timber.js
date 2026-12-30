@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Bare wood, as a square that goes on at its other side. The grain lies across.
-import { random, sin, cos, TAU, mix } from './paintbox.js';
+import { random, sin, TAU, mix } from './paintbox.js';
 import { stroke, oval } from './flowers.js';
 
 export function* woodTile(c, S) {
@@ -38,6 +38,10 @@ export function* woodTile(c, S) {
     stroke(c, [x, y, x + l / 2, y + 1, x + l, y], 1.5, dice() < 0.5 ? '#a8703c55' : '#fff8e670');
   }
   yield;
-  for (const [x, y, r] of [[0.7, 0.3, 13], [0.24, 0.72, 9]]) // prettier-ignore
+  for (const [x, y, r] of [
+    [0.7, 0.3, 13],
+    [0.24, 0.72, 9],
+  ])
+    // prettier-ignore
     for (let k = 5; k > 0; k--) oval(c, x * S, y * S + wave(x * S, y * S), r * k * 0.62, r * k * 0.3, k % 2 ? '#a8703c40' : '#8a552a48', 0.1);
 }

@@ -18,7 +18,12 @@ export function view(W, H) {
       return [
         ...[(2 * D) / W, 0, 0, 0],
         ...[0, (2 * D) / H, -a, a * D + (2 * D * v.low) / H],
-        ...[0, 0, -(far + near) / (far - near), ((far + near) / (far - near)) * D - (2 * far * near) / (far - near)],
+        ...[
+          0,
+          0,
+          -(far + near) / (far - near),
+          ((far + near) / (far - near)) * D - (2 * far * near) / (far - near),
+        ],
         ...[0, 0, -1, D],
       ];
     },

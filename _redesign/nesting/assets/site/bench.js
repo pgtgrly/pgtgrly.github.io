@@ -36,7 +36,8 @@ export function bench(kit, { side, layers }) {
     used = 0;
 
   const from = (first) => {
-    for (let i = 0; i < 7; i++) gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, EACH * 4, (first * EACH + i * 4) * 4);
+    for (let i = 0; i < 7; i++)
+      gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, EACH * 4, (first * EACH + i * 4) * 4);
   };
   function put(shape, m, look, flat) {
     if (used >= MOST || !shape.n) return;
@@ -60,7 +61,12 @@ export function bench(kit, { side, layers }) {
   return {
     side,
     shape({ corners, faces }, old) {
-      const s = old ?? { vao: gl.createVertexArray(), corners: gl.createBuffer(), faces: gl.createBuffer(), n: 0 };
+      const s = old ?? {
+        vao: gl.createVertexArray(),
+        corners: gl.createBuffer(),
+        faces: gl.createBuffer(),
+        n: 0,
+      };
       gl.bindVertexArray(s.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, s.corners);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(corners), gl.STATIC_DRAW);
@@ -118,7 +124,25 @@ export function bench(kit, { side, layers }) {
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, skins);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x, y, layer, canvas.width, canvas.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+      gl.texSubImage3D(
+        gl.TEXTURE_2D_ARRAY,
+        0,
+        x,
+        y,
+        layer,
+        canvas.width,
+        canvas.height,
+        1,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        canvas,
+      );
+    },
+    // colours as bare numbers, four for each dot
+    dots(layer, x, y, w, h, list) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, skins);
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x, y, layer, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, list);
     },
     // smaller copies of all layers. Once after some of them were painted
     smooth() {

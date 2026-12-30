@@ -6,7 +6,17 @@ import { PI } from './paintbox.js';
 import { FRONT } from './lathe.js';
 import { HEAD } from './dolls.js';
 
-export const LAYERS = { home: 0, studio: 1, talks: 2, writing: 3, end: 4, small: 5, wood: 6, crew: 7 };
+export const LAYERS = {
+  home: 0,
+  studio: 1,
+  talks: 2,
+  writing: 3,
+  end: 4,
+  small: 5,
+  wood: 6,
+  crew: 7,
+  toys: 8,
+};
 const STRIP = 90000; // dots that are sent to the card in one go
 
 // `room` is what dolls.js says: how wide and high her head and belly are. f(c, half, high, back) paints in px on the wood,

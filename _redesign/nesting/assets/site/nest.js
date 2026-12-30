@@ -2,8 +2,9 @@
 // How one doll becomes the room of the next. Scrolling lifts her upper half off, dot for dot with the words on it. The lower
 // half sinks and grows until we stand in it, the upper one closes over us as a dome, and between their rims a ring of daylight
 // stays open. The older shells move away behind that ring.
-import { clip, ease, mix, max, min } from './paintbox.js';
+import { ease, mix, max, min } from './paintbox.js';
 import { outline, halves } from './dolls.js';
+import { nicheOf, moulding, hollow } from './niche.js';
 
 export const RIM = { low: 0.1, high: -0.17 }; // of a window's height: where the two rims are seen from inside
 const between = (a, b, t) => a * (b / a) ** t;
@@ -15,14 +16,23 @@ export function measured(f, W, H) {
     neck = f.head.y + f.head.h - 0.1 * head,
     crown = neck - 1.8 * head,
     seam = f.seam ? f.seam.y + f.seam.h * 0.45 : f.words.y + f.words.h + 0.2 * belly;
-  const line = outline({ head, belly, seam: crown - seam, foot: crown - seam - (f.seam ? 0.85 : 0.72) * belly });
-  return { line, crown, R: belly, S: seam };
+  const line = outline({
+    head,
+    belly,
+    seam: crown - seam,
+    foot: crown - seam - (f.seam ? 0.85 : 0.72) * belly,
+  });
+  return { line, crown, R: belly, S: seam, niche: f.room ? nicheOf(line, f.room, crown) : null };
 }
-export const shapes = (bench, line, around, old) => {
-  const h = halves(line, around);
+export const shapes = (bench, { line, niche }, around, old) => {
+  const h = halves(line, around, 0.075, niche),
+    path = niche?.path();
   return {
     upper: bench.shape(h.upper, old?.upper),
     lower: bench.shape(h.lower, old?.lower),
+    frame: niche && bench.shape(moulding(path, line.belly * 0.026, line.seam), old?.frame),
+    thread: niche && bench.shape(moulding(path, line.belly * 0.011, line.seam, 6), old?.thread),
+    hollow: niche && bench.shape(hollow(niche, path, line.seam), old?.hollow),
     deep: h.deep,
     wall: h.wall,
   };
@@ -75,4 +85,3 @@ export function further(o, k, v, squeeze) {
   lid.y += d;
   return { lid, cup, hall: o.hall * k };
 }
-export const open = (o) => clip((o.cup.y - o.lid.y) / 20);

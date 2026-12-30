@@ -9,7 +9,6 @@ import {
   glow,
   stroke,
   dots,
-  put,
   bloom,
   peony,
   leaf,
@@ -31,7 +30,14 @@ export const ROSE = ['#7c0f2c', '#e2344f', '#ff8d86', '#ffe3cf'],
   PINE = ['#062a28', '#0f5a4a', '#2f9068', '#a9d98c'];
 
 // Everybody here has the same warm skin and red cheeks. `w` and `h` are the half sizes of the opening of the scarf
-export function face(c, x, y, w, h, { hair = '#2b1420', shine = '#a35a2c', lips = '#c1202f', brow = hair } = {}) {
+export function face(
+  c,
+  x,
+  y,
+  w,
+  h,
+  { hair = '#2b1420', shine = '#a35a2c', lips = '#c1202f', brow = hair } = {},
+) {
   c.save();
   c.translate(x, y);
   c.beginPath();
@@ -42,8 +48,21 @@ export function face(c, x, y, w, h, { hair = '#2b1420', shine = '#a35a2c', lips 
   c.clip();
   // cheeks
   for (const s of [-1, 1]) {
-    oval(c, s * w * 0.56, h * 0.3, w * 0.36, h * 0.3, glow(c, s * w * 0.56, h * 0.3, w * 0.36, '#ef4a3bcc', '#f05d4a80', '#f0604a00'));
-    dots(c, 6, (i) => [s * w * 0.56 + cos((i / 6) * TAU) * w * 0.12, h * 0.3 + sin((i / 6) * TAU) * w * 0.12], w * 0.014, '#fff0d2c8');
+    oval(
+      c,
+      s * w * 0.56,
+      h * 0.3,
+      w * 0.36,
+      h * 0.3,
+      glow(c, s * w * 0.56, h * 0.3, w * 0.36, '#ef4a3bcc', '#f05d4a80', '#f0604a00'),
+    );
+    dots(
+      c,
+      6,
+      (i) => [s * w * 0.56 + cos((i / 6) * TAU) * w * 0.12, h * 0.3 + sin((i / 6) * TAU) * w * 0.12],
+      w * 0.014,
+      '#fff0d2c8',
+    );
   }
   // hair, parted in the middle
   for (const s of [-1, 1]) {
@@ -59,7 +78,16 @@ export function face(c, x, y, w, h, { hair = '#2b1420', shine = '#a35a2c', lips 
       const k = i / 6;
       stroke(
         c,
-        [s * w * (0.03 + k * 0.1), -h * (1.02 - k * 0.02), s * w * (0.12 + k * 0.5), -h * (0.68 + k * 0.14), s * w * (0.6 + k * 0.4), -h * (0.56 + k * 0.12), s * w * (0.84 + k * 0.14), h * (0.02 - k * 0.3)],
+        [
+          s * w * (0.03 + k * 0.1),
+          -h * (1.02 - k * 0.02),
+          s * w * (0.12 + k * 0.5),
+          -h * (0.68 + k * 0.14),
+          s * w * (0.6 + k * 0.4),
+          -h * (0.56 + k * 0.12),
+          s * w * (0.84 + k * 0.14),
+          h * (0.02 - k * 0.3),
+        ],
         w * 0.022,
         shine,
         { full: 0.5 },
@@ -75,12 +103,31 @@ export function face(c, x, y, w, h, { hair = '#2b1420', shine = '#a35a2c', lips 
   c.restore();
   // brows, lashes, nose and mouth. The eyes are beads that are glued on afterwards: see eyes() in crew.js
   for (const s of [-1, 1]) {
-    stroke(c, [s * w * 0.14, -h * 0.25, s * w * 0.32, -h * 0.4, s * w * 0.56, -h * 0.22], h * 0.045, brow, { full: 0.45 });
-    stroke(c, [s * w * 0.16, h * 0.02, s * w * 0.34, -h * 0.22, s * w * 0.55, h * 0.0], h * 0.05, '#4b1b22', { full: 0.6 });
+    stroke(c, [s * w * 0.14, -h * 0.25, s * w * 0.32, -h * 0.4, s * w * 0.56, -h * 0.22], h * 0.045, brow, {
+      full: 0.45,
+    });
+    stroke(c, [s * w * 0.16, h * 0.02, s * w * 0.34, -h * 0.22, s * w * 0.55, h * 0.0], h * 0.05, '#4b1b22', {
+      full: 0.6,
+    });
     for (let i = 0; i < 3; i++)
-      stroke(c, [s * w * (0.42 + i * 0.05), -h * (0.1 - i * 0.025), s * w * (0.52 + i * 0.04), -h * (0.13 - i * 0.035), s * w * (0.56 + i * 0.045), -h * (0.19 - i * 0.055)], h * 0.028, '#4b1b22', { from: 1 });
+      stroke(
+        c,
+        [
+          s * w * (0.42 + i * 0.05),
+          -h * (0.1 - i * 0.025),
+          s * w * (0.52 + i * 0.04),
+          -h * (0.13 - i * 0.035),
+          s * w * (0.56 + i * 0.045),
+          -h * (0.19 - i * 0.055),
+        ],
+        h * 0.028,
+        '#4b1b22',
+        { from: 1 },
+      );
   }
-  stroke(c, [-w * 0.045, h * 0.27, w * 0.01, h * 0.33, w * 0.07, h * 0.26], h * 0.028, '#b9533a', { full: 0.5 });
+  stroke(c, [-w * 0.045, h * 0.27, w * 0.01, h * 0.33, w * 0.07, h * 0.26], h * 0.028, '#b9533a', {
+    full: 0.5,
+  });
   c.fillStyle = lips;
   c.beginPath();
   c.moveTo(-w * 0.18, h * 0.5);
@@ -88,7 +135,11 @@ export function face(c, x, y, w, h, { hair = '#2b1420', shine = '#a35a2c', lips 
   c.bezierCurveTo(w * 0.04, h * 0.44, w * 0.1, h * 0.42, w * 0.18, h * 0.5);
   c.bezierCurveTo(w * 0.1, h * 0.66, -w * 0.1, h * 0.66, -w * 0.18, h * 0.5);
   c.fill();
-  stroke(c, [-w * 0.18, h * 0.5, 0, h * 0.56, w * 0.18, h * 0.5], h * 0.018, '#6c0d1e', { full: 0.5, from: 1, to: 1 });
+  stroke(c, [-w * 0.18, h * 0.5, 0, h * 0.56, w * 0.18, h * 0.5], h * 0.018, '#6c0d1e', {
+    full: 0.5,
+    from: 1,
+    to: 1,
+  });
   oval(c, -w * 0.045, h * 0.585, w * 0.045, h * 0.014, '#ff9f92c0');
   c.restore();
 }
@@ -104,7 +155,13 @@ export function trim(c, x, y, w, h, dark) {
   };
   const n = 34;
   dots(c, n, (i) => [x + cos((i / n) * TAU) * w * 1.13, y + sin((i / n) * TAU) * h * 1.12], w * 0.085, dark);
-  dots(c, n, (i) => [x + cos((i / n) * TAU) * w * 1.125, y + sin((i / n) * TAU) * h * 1.115], w * 0.062, GOLD);
+  dots(
+    c,
+    n,
+    (i) => [x + cos((i / n) * TAU) * w * 1.125, y + sin((i / n) * TAU) * h * 1.115],
+    w * 0.062,
+    GOLD,
+  );
   dots(c, n, (i) => [x + cos((i / n) * TAU) * w * 1.13, y + sin((i / n) * TAU) * h * 1.12], w * 0.022, dark);
   ring(1.045, w * 0.1, dark);
   ring(1.045, w * 0.062, GOLD);
@@ -159,7 +216,16 @@ export const mother = (doll, { calm = 0 } = {}) =>
           (big ? peony : bloom)(c, s * x * h, y * h, r * h, s * a, inks, [GOLD, DEEP]);
         }
       for (const s of [1, -1]) {
-        for (const [x, y] of [[-0.45, 0.62], [-0.53, 0.52], [-0.4, 0.16], [-1.18, 0.6], [-1.24, 0.7], [-1.0, 1.7], [-0.93, 1.64]]) // prettier-ignore
+        for (const [x, y] of [
+          [-0.45, 0.62],
+          [-0.53, 0.52],
+          [-0.4, 0.16],
+          [-1.18, 0.6],
+          [-1.24, 0.7],
+          [-1.0, 1.7],
+          [-0.93, 1.64],
+        ])
+          // prettier-ignore
           berry(c, s * x * h, y * h, h * 0.052, FLAME);
         scroll(c, s * 1.3 * h, 0.55 * h, h * 0.32, s * 0.3, GOLD, s);
       }
@@ -174,9 +240,19 @@ export const mother = (doll, { calm = 0 } = {}) =>
       face(c, 0, y, fw, fh);
       // the knot
       for (const s of [-1, 1]) {
-        stroke(c, [0, h * 2.42, s * h * 0.34, h * 2.24, s * h * 0.5, h * 2.52], h * 0.26, DARK, { full: 0.6 });
-        stroke(c, [0, h * 2.42, s * h * 0.34, h * 2.25, s * h * 0.47, h * 2.5], h * 0.19, '#f0492d', { full: 0.6 });
-        stroke(c, [s * h * 0.08, h * 2.37, s * h * 0.28, h * 2.28, s * h * 0.42, h * 2.4], h * 0.04, '#ffc08a', { full: 0.5 });
+        stroke(c, [0, h * 2.42, s * h * 0.34, h * 2.24, s * h * 0.5, h * 2.52], h * 0.26, DARK, {
+          full: 0.6,
+        });
+        stroke(c, [0, h * 2.42, s * h * 0.34, h * 2.25, s * h * 0.47, h * 2.5], h * 0.19, '#f0492d', {
+          full: 0.6,
+        });
+        stroke(
+          c,
+          [s * h * 0.08, h * 2.37, s * h * 0.28, h * 2.28, s * h * 0.42, h * 2.4],
+          h * 0.04,
+          '#ffc08a',
+          { full: 0.5 },
+        );
       }
     });
     yield;
@@ -187,13 +263,32 @@ export const mother = (doll, { calm = 0 } = {}) =>
       // the tails of the scarf
       if (!back) {
         for (const s of [-1, 1]) {
-          stroke(c, [0, -h * 0.05, s * h * 0.2, h * 0.24, s * h * 0.62, h * 0.52], h * 0.32, DARK, { full: 0.75, to: 0.5 });
-          stroke(c, [0, -h * 0.05, s * h * 0.2, h * 0.23, s * h * 0.6, h * 0.49], h * 0.25, '#e83c28', { full: 0.75, to: 0.5 });
-          stroke(c, [s * h * 0.06, h * 0.05, s * h * 0.18, h * 0.24, s * h * 0.5, h * 0.4], h * 0.04, '#ffb27c', { full: 0.5 });
+          stroke(c, [0, -h * 0.05, s * h * 0.2, h * 0.24, s * h * 0.62, h * 0.52], h * 0.32, DARK, {
+            full: 0.75,
+            to: 0.5,
+          });
+          stroke(c, [0, -h * 0.05, s * h * 0.2, h * 0.23, s * h * 0.6, h * 0.49], h * 0.25, '#e83c28', {
+            full: 0.75,
+            to: 0.5,
+          });
+          stroke(
+            c,
+            [s * h * 0.06, h * 0.05, s * h * 0.18, h * 0.24, s * h * 0.5, h * 0.4],
+            h * 0.04,
+            '#ffb27c',
+            { full: 0.5 },
+          );
           dots(c, 5, (i) => [s * h * (0.16 + i * 0.085), h * (0.2 + i * 0.062)], h * 0.022, CREAM);
         }
         oval(c, 0, h * 0.0, h * 0.17, h * 0.15, DARK);
-        oval(c, 0, -h * 0.01, h * 0.14, h * 0.12, glow(c, -h * 0.05, -h * 0.06, h * 0.2, '#ff9a5e', '#e83c28', '#9c0f20'));
+        oval(
+          c,
+          0,
+          -h * 0.01,
+          h * 0.14,
+          h * 0.12,
+          glow(c, -h * 0.05, -h * 0.06, h * 0.2, '#ff9a5e', '#e83c28', '#9c0f20'),
+        );
       }
     });
     yield;
@@ -203,7 +298,15 @@ export const mother = (doll, { calm = 0 } = {}) =>
         // over the shoulders, two garlands that leave the front to the name
         for (const s of back ? [] : [1, -1]) {
           const X = (k) => s * k * b;
-          for (const [x, dy, r, a] of [[0.98, 0.42, 0.22, -0.6], [1.2, 0.5, 0.24, 0.5], [0.98, 0.72, 0.2, -2.2], [1.42, 0.66, 0.2, 0.3], [1.3, 0.92, 0.22, 2.3], [1.02, 0.94, 0.18, -2.7]]) // prettier-ignore
+          for (const [x, dy, r, a] of [
+            [0.98, 0.42, 0.22, -0.6],
+            [1.2, 0.5, 0.24, 0.5],
+            [0.98, 0.72, 0.2, -2.2],
+            [1.42, 0.66, 0.2, 0.3],
+            [1.3, 0.92, 0.22, 2.3],
+            [1.02, 0.94, 0.18, -2.7],
+          ])
+            // prettier-ignore
             leaf(c, X(x), y * dy, b * r, s * a, MOSS);
           peony(c, X(1.18), y * 0.7, b * 0.2, s * 0.5, PALE);
           bloom(c, X(1.42), y * 0.42, b * 0.14, 0.4, FLAME, [GOLD, DEEP]);

@@ -258,7 +258,11 @@ html:not(.developing, .lit) :is(.head, .room, .seam, .front .live) {
   padding: 0 1.1rem;
 }
 .room {
-  height: min(27svh, 62vw);
+  height: min(33svh, 74vw);
+}
+/* her shoulders are too narrow for words */
+:is(.lit, .developing) :is(.writing, .again) .belly {
+  padding-top: min(5.4rem, 24vw);
 }
 .seam {
   height: 4.6rem;

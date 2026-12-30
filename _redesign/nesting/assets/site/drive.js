@@ -122,7 +122,10 @@ export async function drive(gl, canvas, plan) {
     Object.assign(s, { W, H });
     layout();
     // an observer also reports what has not changed
-    if (same && before.every((f, i) => ['top', 'end', 'high'].every((k) => Math.abs(f[k] - s.frames[i][k]) < 0.5)))
+    if (
+      same &&
+      before.every((f, i) => ['top', 'end', 'high'].every((k) => Math.abs(f[k] - s.frames[i][k]) < 0.5))
+    )
       return;
     if (first) restore();
     else if (turned && !held) {

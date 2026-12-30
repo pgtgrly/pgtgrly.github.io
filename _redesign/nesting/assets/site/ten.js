@@ -5,8 +5,23 @@ import { sin, cos, PI, TAU, clip, ease, mix, max } from './paintbox.js';
 import { font } from './faces.js';
 import { nameRows } from './words.js';
 import { outline, halves } from './dolls.js';
+import { turned, SKIN } from './lathe.js';
 import { wrap } from './skins.js';
-import { GOLD, CREAM, oval, down, glow, stroke, dots, bloom, leaf, berry, band, beads, scallops } from './flowers.js';
+import {
+  GOLD,
+  CREAM,
+  oval,
+  down,
+  glow,
+  stroke,
+  dots,
+  bloom,
+  leaf,
+  berry,
+  band,
+  beads,
+  scallops,
+} from './flowers.js';
 import { ROSE, PALE, FLAME, LAKE, MOSS, PINE } from './mother.js';
 
 export const LETTERS = nameRows.flatMap((row, i) => [...row].map((letter) => ({ letter, row: i })));
@@ -24,12 +39,11 @@ const COATS = [
   ['#c03018', '#6f1009', '#1f7f72', '#0a3d3b', LAKE],
   ['#0f6a58', '#06352f', '#c22f6a', '#6f1040', ROSE],
 ];
-export const SMALL = { head: 0.35, belly: 0.5, seam: -0.86, foot: -1.27, slim: 0.86 };
+export const SMALL = { head: 0.31, belly: 0.5, seam: -0.84, foot: -1.27, slim: 0.88, chin: 0.92 };
 export const pips = outline(SMALL);
-const CENTRE = -0.86; // the middle of the letter, below the crown
+const CENTRE = -0.855; // the middle of the letter, below the crown
 
-export function letterDoll(c, i) {
-  const { letter } = LETTERS[i] ?? { letter: '' };
+export function letterDoll(c, i, letter = LETTERS[i]?.letter ?? '') {
   const [belly, dark, scarf, shade, flower] = COATS[i % COATS.length];
   const paint = wrap(c, 1, pips.room);
   const h = SMALL.head;
@@ -67,7 +81,11 @@ export function letterDoll(c, i) {
       oval(c, s * W * 0.36, y + H * 0.08, W * 0.1, H * 0.15, '#25101a');
       oval(c, s * W * 0.36 - W * 0.035, y + H * 0.02, W * 0.036, H * 0.045, '#fffaf0');
     }
-    stroke(c, [-W * 0.18, y + H * 0.46, 0, y + H * 0.66, W * 0.18, y + H * 0.46], H * 0.11, '#b3182a', { full: 0.5, from: 0.4, to: 0.4 });
+    stroke(c, [-W * 0.18, y + H * 0.46, 0, y + H * 0.66, W * 0.18, y + H * 0.46], H * 0.11, '#b3182a', {
+      full: 0.5,
+      from: 0.4,
+      to: 0.4,
+    });
   });
   paint.belly((c, w, high, back) => {
     const Y = (y) => pips.down(y);
@@ -88,7 +106,7 @@ export function letterDoll(c, i) {
       bloom(c, s * 0.62, Y(CENTRE), 0.12, 0.2, flower, [GOLD, '#4a1410'], 6);
       berry(c, s * 0.5, Y(CENTRE) - 0.17, 0.024, FLAME);
     }
-    glyph(c, letter, 0, Y(CENTRE), 0.63, dark);
+    glyph(c, letter, 0, Y(CENTRE), 0.56, dark);
   });
 }
 // cream paint with a dark edge and a stroke of gold beside it
@@ -102,7 +120,10 @@ export function glyph(c, letter, x, y, high, dark) {
     broad = m.actualBoundingBoxLeft + m.actualBoundingBoxRight || 60,
     k = Math.min(high / tall, (high * 1.12) / broad);
   c.scale(k, k);
-  const at = [(m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2];
+  const at = [
+    (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2,
+    (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+  ];
   c.lineJoin = 'round';
   c.strokeStyle = dark;
   c.lineWidth = 13;
@@ -122,6 +143,11 @@ export function onlyLetter(c, i) {
   if (GLYPHS[i]) glyph(c, GLYPHS[i], 0.5, 0.5, 0.78, '#4a0718');
 }
 export const smallHalves = (n) => halves(pips, n, 0.09);
+// the same doll shut, with fewer corners, for a crowd
+export function person(n) {
+  const every = pips.points.filter((_, i, all) => i % 3 === 0 || i === all.length - 1);
+  return turned([{ kind: SKIN, points: every.map(([r, y, v]) => [r, y - pips.seam, v]) }], n);
+}
 
 /* ---- how wood moves ---- */
 // a thing that was knocked over a little rocks on its round foot and comes to rest
@@ -142,5 +168,11 @@ export function hop(t, long, a, b, high) {
     arc = 4 * high * k * (1 - k);
   const after = max(0, t - long),
     squash = t < long ? 0.1 * sin(k * PI) : -0.2 * Math.exp(-after * 15) * cos(after * 32);
-  return { x: mix(a[0], b[0], k), y: mix(a[1], b[1], k) + arc, z: mix(a[2], b[2], k), size: mix(a[3] ?? 1, b[3] ?? 1, ease(k * 1.5)), squash };
+  return {
+    x: mix(a[0], b[0], k),
+    y: mix(a[1], b[1], k) + arc,
+    z: mix(a[2], b[2], k),
+    size: mix(a[3] ?? 1, b[3] ?? 1, ease(k * 1.5)),
+    squash,
+  };
 }

@@ -26,7 +26,9 @@ const at = (p, t) => {
   const u = 1 - t;
   return p.length === 6
     ? [u * u * p[0] + 2 * u * t * p[2] + t * t * p[4], u * u * p[1] + 2 * u * t * p[3] + t * t * p[5]]
-    : [0, 1].map((k) => u ** 3 * p[k] + 3 * u * u * t * p[2 + k] + 3 * u * t * t * p[4 + k] + t ** 3 * p[6 + k]);
+    : [0, 1].map(
+        (k) => u ** 3 * p[k] + 3 * u * u * t * p[2 + k] + 3 * u * t * t * p[4 + k] + t ** 3 * p[6 + k],
+      );
 };
 // one stroke that starts thin, swells and ends thin. `p` is a curve: six or eight numbers. `full` is where it is widest
 export function stroke(c, p, w, ink, { full = 0.4, from = 0, to = 0 } = {}) {
@@ -39,7 +41,10 @@ export function stroke(c, p, w, ink, { full = 0.4, from = 0, to = 0 } = {}) {
       [a, b] = at(p, Math.min(1, t + 0.02)),
       [d, e] = at(p, Math.max(0, t - 0.02));
     const l = hypot(a - d, b - e) || 1,
-      k = t < full ? mix(from, 1, sin((t / full) * PI * 0.5)) : mix(to, 1, cos(((t - full) / (1 - full)) * PI * 0.5));
+      k =
+        t < full
+          ? mix(from, 1, sin((t / full) * PI * 0.5))
+          : mix(to, 1, cos(((t - full) / (1 - full)) * PI * 0.5));
     const q = (w * k) / 2;
     left.push([x - ((b - e) / l) * q, y + ((a - d) / l) * q]);
     right.unshift([x + ((b - e) / l) * q, y - ((a - d) / l) * q]);
@@ -124,9 +129,20 @@ export function peony(c, x, y, r, a, inks) {
     }
     oval(c, 0, 0.02, 0.66, 0.62, dark);
     oval(c, 0, 0, 0.62, 0.58, glow(c, -0.16, -0.2, 0.86, light, ink, dark));
-    for (const [k, w, dy] of [[0.56, 0.12, 0.05], [0.42, 0.11, 0.02], [0.28, 0.1, 0]]) { // prettier-ignore
+    for (const [k, w, dy] of [
+      [0.56, 0.12, 0.05],
+      [0.42, 0.11, 0.02],
+      [0.28, 0.1, 0],
+    ]) {
+      // prettier-ignore
       stroke(c, [-k, -0.05 + dy, -k * 0.86, k * 0.98 + dy, 0, k * 0.8 + dy, k, -0.1 + dy].slice(0, 8), w, dark, { full: 0.5 });
-      stroke(c, [-k, -0.1 + dy, -k * 0.86, k * 0.86 + dy, 0, k * 0.72 + dy, k * 0.98, -0.16 + dy], w * 0.62, pale, { full: 0.42 });
+      stroke(
+        c,
+        [-k, -0.1 + dy, -k * 0.86, k * 0.86 + dy, 0, k * 0.72 + dy, k * 0.98, -0.16 + dy],
+        w * 0.62,
+        pale,
+        { full: 0.42 },
+      );
     }
     oval(c, 0, -0.18, 0.2, 0.15, dark);
     dots(c, 5, (i) => [(i - 2) * 0.07, -0.2 + 0.03 * ((i % 2) - 0.5)], 0.03, GOLD);
@@ -173,7 +189,8 @@ export function bud(c, x, y, r, a, inks, green) {
       petal(c, inks, 0.7);
       c.restore();
     }
-    for (const s of [-1, 1]) stroke(c, [0, 0.06, s * 0.42, -0.06, s * 0.36, -0.52], 0.2, green[1], { full: 0.45 });
+    for (const s of [-1, 1])
+      stroke(c, [0, 0.06, s * 0.42, -0.06, s * 0.36, -0.52], 0.2, green[1], { full: 0.45 });
     stroke(c, [0, 0.1, 0.02, -0.2, 0, -0.42], 0.16, green[2], { full: 0.4 });
   });
 }
@@ -182,7 +199,11 @@ export function scroll(c, x, y, r, a, ink, turns = 1) {
   turned(c, x, y, a, r, () => {
     c.scale(turns, 1);
     stroke(c, [0, 0, 0.05, -0.6, 0.55, -0.98, 0.82, -0.62], 0.075, ink, { full: 0.35, to: 0.3 });
-    stroke(c, [0.82, -0.62, 0.92, -0.32, 0.5, -0.3, 0.58, -0.56], 0.055, ink, { full: 0.1, from: 0.7, to: 1 });
+    stroke(c, [0.82, -0.62, 0.92, -0.32, 0.5, -0.3, 0.58, -0.56], 0.055, ink, {
+      full: 0.1,
+      from: 0.7,
+      to: 1,
+    });
     oval(c, 0.58, -0.56, 0.055, 0.055, ink);
     stroke(c, [0.1, -0.42, -0.2, -0.5, -0.16, -0.82], 0.12, ink, { full: 0.5 });
     stroke(c, [0.36, -0.78, 0.2, -0.98, 0.34, -1.16], 0.1, ink, { full: 0.5 });

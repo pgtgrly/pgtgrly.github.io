@@ -36,6 +36,7 @@ uniform vec4 hall[2], gap[2];// the hollow around the first and the second doll:
 uniform vec3 beyond[2], bark[2]; // what is seen through the gap, and the wood around
 uniform vec4 stand[2], girth[2]; // who stands in the light there: x, z, height of shoulder and crown; how wide she is at both
 uniform vec4 calm[2], quiet[2];  // where words lie on her, how quiet it is there and how soft the edge
+uniform vec4 lamps[2];           // a small lamp in her belly, and how bright it is
 uniform vec2 dots;
 uniform float time;
 
@@ -90,7 +91,8 @@ vec3 mirror(vec3 p, vec3 r, int k, float rough) {
     return c + day * w * 2.6 * (0.55 + 0.45 * smoothstep(1.0, -1.0, q.y));
   }
   float y = meets(p, r, hall[k]), mid = (gap[k].x + gap[k].y) * 0.5, wide = (gap[k].y - gap[k].x) * 0.5;
-  float on = between(y, gap[k], gap[k].z * (0.6 + rough * 6.0)) * smoothstep(0.0, gap[k].z * 2.0, wide);
+  // of the ring itself a shiny thing shows a narrow line of light, not all its breadth
+  float on = exp(-pow(abs(y - mid) / (wide * 0.3 + gap[k].z * (0.35 + rough * 6.0)), 2.0)) * smoothstep(0.0, gap[k].z * 2.0, wide);
   float near = exp(-max(0.0, abs(y - mid) - wide) / (hall[k].z * 0.42));
   return mix(bark[k] * (0.12 + 0.9 * near * gap[k].w), beyond[k] * gap[k].w * 2.3, on);
 }
@@ -118,7 +120,9 @@ void main() {
   float shine = how.x, far = how.y, soft = how.z, glow = fract(how.w) * 2.0;
   bool own = uv.z < 0.5;
   // 0 and 1: all of it is in the first or the second hollow. 2: her skin is in the first, her hollow is the second
-  int k = int(how.w);
+    // 4 more: it stands in the light of the lamp in her belly
+  bool lamplit = how.w >= 4.0;
+  int k = int(mod(how.w, 4.0));
   if (k > 1) k = own ? 0 : 1;
   bool open = hall[k].w > 0.5;
   // the skin, or the bare wood with the marks of the chisel
@@ -151,20 +155,28 @@ void main() {
     // the ring of day all round, stronger near it, and what the wood throws back
     float mid = (gap[k].x + gap[k].y) * 0.5, wide = (gap[k].y - gap[k].x) * 0.5;
     float near = exp(-max(0.0, abs(p.y - mid) - wide) / (hall[k].z * 0.36)) * smoothstep(0.0, gap[k].z * 3.0, wide) * gap[k].w;
-    light = bark[k] * (0.2 + 0.5 * near) * (0.75 + 0.25 * up) + beyond[k] * near * (0.34 + 0.4 * (1.0 - abs(N.y))) * 0.55;
+    // paint keeps its own colour better than the wood that throws the light
+    vec3 thrown = own ? mix(bark[k], vec3(dot(bark[k], vec3(0.34)) * 1.25), 0.62) : bark[k];
+    light = thrown * (0.24 + 0.5 * near) * (0.75 + 0.25 * up) + beyond[k] * near * (0.34 + 0.4 * (1.0 - abs(N.y))) * 0.55;
     edge *= 0.35 + near;
   }
-  light += day * lit;
+  if (lamplit) {
+    vec3 to = lamps[k].xyz - p;
+    float d = length(to) / abs(lamps[k].w);
+    float on = max(0.0, (dot(N, normalize(to)) + 0.35) / 1.35) / (0.35 + 1.3 * d * d);
+    light = vec3(0.2, 0.13, 0.15) * (0.7 + 0.5 * up) + vec3(1.25, 0.86, 0.46) * on;
+    edge *= 0.3;
+  } else light += day * lit * (1.0 - 0.55 * hush);
   vec3 r = reflect(-v, N);
-  vec3 seen = mirror(p, r, k, 0.02 + 0.3 * (1.0 - shine));
+  vec3 seen = lamplit ? vec3(0.1, 0.05, 0.03) + vec3(9.0, 6.5, 3.6) * smoothstep(0.93, 0.985, dot(r, normalize(lamps[k].xyz - p))) : mirror(p, r, k, 0.02 + 0.3 * (1.0 - shine));
   float fresnel = 0.045 + 0.6 * edge * edge + 0.1 * edge;
   vec3 painted = c * light + seen * fresnel * shine * (1.0 - 0.86 * hush);
-  painted += (open ? sky * 0.5 : beyond[k] * 0.45) * edge * (0.2 + 0.5 * shine) * (1.0 - far) * (own ? 1.0 : 0.3);
-  vec3 leaf = c * (light * 0.42 + mirror(p, r, k, 0.35) * 1.15);
+  painted += (open ? sky * 0.3 : beyond[k] * 0.16) * edge * (0.2 + 0.5 * shine) * max(0.0, 1.0 - far) * (own ? 1.0 : 0.3);
+  vec3 leaf = c * (light * 0.42 + (lamplit ? seen + light * 0.5 : mirror(p, r, k, 0.35) * 1.15));
   c = mix(painted, leaf, gold);
   c = mix(c, colour.rgb * colour.rgb * glow * 2.0 * t.rgb, step(0.01, glow));
   c = mix(c, open ? air : beyond[k] * gap[k].w, min(far, 1.0) * step(far, 1.0));
-  c *= 1.0 - 0.34 * hush;
+  c *= 1.0 - 0.1 * hush;
   float a = t.a * (1.0 - max(0.0, far - 1.0)) * mix(1.0, smoothstep(0.0, soft, nv), step(0.001, soft));
   o = vec4(finish(c) * a, a);
 }`;

@@ -15,7 +15,12 @@ export const NUMBERS = 9; // for each corner: where, which way it faces, u, v, k
 export const FRONT = 0.7;
 export const across = (a) => {
   const k = a / (PI / 2); // -2 to 2, 0 is the front
-  return 0.5 + (Math.abs(k) <= 1 ? k * FRONT * 0.5 : Math.sign(k) * (FRONT * 0.5 + (Math.abs(k) - 1) * (0.5 - FRONT * 0.5)));
+  return (
+    0.5 +
+    (Math.abs(k) <= 1
+      ? k * FRONT * 0.5
+      : Math.sign(k) * (FRONT * 0.5 + (Math.abs(k) - 1) * (0.5 - FRONT * 0.5)))
+  );
 };
 
 // a soft line through some points, as [r, y] every so often
@@ -57,30 +62,68 @@ export function lengths(points) {
   return points.map((p, i) => (i ? (s += hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1])) : 0));
 }
 
-export function turned(runs, around = 48) {
+// An `opening` says how far to each side of the front there is no wood: half(r, y) in radians, or 0. The corners next to it move
+// onto its outline, so the edge is clean.
+export function turned(runs, around = 48, opening = null) {
   const corners = [],
     faces = [];
+  const edge = Math.round(around * 0.15),
+    side = around / 2;
   for (const { kind, points } of runs) {
     const first = corners.length / NUMBERS,
       n = points.length;
     points.forEach(([r, y, v = 0], i) => {
       const a = points[Math.max(0, i - 1)],
         b = points[Math.min(n - 1, i + 1)];
+      const wide = kind === SKIN && opening ? opening(r, y) : null;
       const long = hypot(b[0] - a[0], b[1] - a[1]) || 1,
         out = (a[1] - b[1]) / long,
         up = (b[0] - a[0]) / long;
       for (let k = 0; k <= around; k++) {
-        const t = (k / around - 0.5) * TAU; // the seam of the skin is at the back
+        let t = (k / around - 0.5) * TAU; // the seam of the skin is at the back
+        if (wide !== null) {
+          const c = k - side,
+            n = Math.abs(c);
+          t =
+            n <= edge
+              ? (c / edge) * wide
+              : Math.sign(c) * (wide + ((n - edge) / (side - edge)) * (PI - wide));
+        }
         corners.push(r * sin(t), y, r * cos(t), out * sin(t), up, out * cos(t));
         corners.push(kind === SKIN ? across(t) : (t / TAU) * 6, v, kind);
       }
     });
     for (let i = 0; i < n - 1; i++)
       for (let k = 0; k < around; k++) {
+        if (
+          kind === SKIN &&
+          opening &&
+          Math.abs(k + 0.5 - side) < edge &&
+          opening(...points[i]) !== null &&
+          opening(...points[i + 1]) !== null
+        )
+          continue;
         const a = first + i * (around + 1) + k,
           b = a + around + 1;
         faces.push(a, b, a + 1, a + 1, b, b + 1);
       }
+  }
+  return { corners, faces };
+}
+
+// Corners made by hand say which way they face. Turn round every triangle that disagrees
+export function facing({ corners, faces }) {
+  for (let i = 0; i < faces.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => faces[i + k] * NUMBERS),
+      p = (q, k) => corners[q + k] - corners[a + k];
+    const u = [p(b, 0), p(b, 1), p(b, 2)],
+      v = [p(c, 0), p(c, 1), p(c, 2)];
+    let dot = 0;
+    for (let k = 0; k < 3; k++) {
+      const n = u[(k + 1) % 3] * v[(k + 2) % 3] - u[(k + 2) % 3] * v[(k + 1) % 3];
+      dot += n * (corners[a + 3 + k] + corners[b + 3 + k] + corners[c + 3 + k]);
+    }
+    if (dot < 0) [faces[i + 1], faces[i + 2]] = [faces[i + 2], faces[i + 1]];
   }
   return { corners, faces };
 }
@@ -91,7 +134,11 @@ export const ball = (n = 18, around = 24) =>
     [
       {
         kind: SKIN,
-        points: Array.from({ length: n + 1 }, (_, i) => [sin((PI * i) / n) * 0.5, cos((PI * i) / n) * 0.5, i / n]),
+        points: Array.from({ length: n + 1 }, (_, i) => [
+          sin((PI * i) / n) * 0.5,
+          cos((PI * i) / n) * 0.5,
+          i / n,
+        ]),
       },
     ],
     around,

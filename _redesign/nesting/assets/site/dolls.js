@@ -10,7 +10,7 @@ const LIP = 0.05; // how far the lower half sticks into the upper one, in widths
 export function outline({ head, belly, seam, foot, slim = 0.8, chin = 1 }) {
   const h = head,
     neck = -1.8 * h * chin,
-    drop = 0.34 * (belly - slim * h) + 0.24 * h, // from the neck to where the belly is widest
+    drop = 0.27 * (belly - slim * h) + 0.2 * h, // from the neck to where the belly is widest
     full = neck - drop * 2.1,
     low = Math.min(full - 1, seam - (seam - foot) * 0.12);
   const line = curve(
@@ -49,7 +49,10 @@ export function outline({ head, belly, seam, foot, slim = 0.8, chin = 1 }) {
     room: { head: { r: h, high: toNeck }, belly: { r: belly, high: all - toNeck } },
     // where on the skin a height is: px below the crown for the head, below the neck for the belly
     down(y) {
-      const i = Math.max(1, points.findIndex((p, j) => j > 6 && p[1] <= y)),
+      const i = Math.max(
+          1,
+          points.findIndex((p, j) => j > 6 && p[1] <= y),
+        ),
         a = line[i - 1],
         b = line[i],
         t = (a[1] - y) / (a[1] - b[1] || 1);
@@ -59,7 +62,10 @@ export function outline({ head, belly, seam, foot, slim = 0.8, chin = 1 }) {
     // the other way round: a spot of the painting, as a spot on the wood. x is px round from the front
     spot(part, x, s) {
       const l = part === 'head' ? s : s + toNeck,
-        i = Math.max(1, long.findIndex((q) => q >= l)),
+        i = Math.max(
+          1,
+          long.findIndex((q) => q >= l),
+        ),
         a = line[i - 1],
         b = line[i],
         t = (l - long[i - 1]) / (long[i] - long[i - 1] || 1),
@@ -74,7 +80,10 @@ export function outline({ head, belly, seam, foot, slim = 0.8, chin = 1 }) {
       };
     },
     wide(y) {
-      const i = Math.max(1, points.findIndex((p, j) => j > 6 && p[1] <= y)),
+      const i = Math.max(
+          1,
+          points.findIndex((p, j) => j > 6 && p[1] <= y),
+        ),
         a = line[i - 1],
         b = line[i];
       return a[0] + ((a[1] - y) / (a[1] - b[1] || 1)) * (b[0] - a[0]);
@@ -83,8 +92,10 @@ export function outline({ head, belly, seam, foot, slim = 0.8, chin = 1 }) {
 }
 
 // The two halves with their hollows. The upper one hangs from its rim and the lower one stands under it: 0 is the seam
-export function halves(line, around, wall = 0.075) {
-  const { points, seam, belly } = line,
+// `niche` cuts an opening into her belly: see niche.js
+export function halves(line, around, wall = 0.075, niche = null) {
+  const { seam, belly } = line,
+    points = niche ? niche.rows(line.points) : line.points,
     w = belly * wall,
     lip = belly * LIP * 1.6;
   let cut = points.findIndex(([, y], i) => i > 6 && y <= seam);
@@ -107,6 +118,7 @@ export function halves(line, around, wall = 0.075) {
       { kind: HOLLOW, points: inside(over.slice(2).reverse(), 0).filter((p) => p[1] > lip) },
     ],
     around,
+    niche && ((r, y) => niche.half(r, y + seam)),
   );
   const foot = under.at(-1);
   const lower = turned(
