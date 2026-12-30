@@ -694,7 +694,8 @@ S[k].draw(herd,bits,t);
 }
 herd.end();
 bits.end();
-if(blind)return;
+
+if(blind||(!still&&window.loading?.busy))return;
 canvas.classList.remove('wait');
 look.render(scene,cam);
 if(herd.wanted.size)refine();

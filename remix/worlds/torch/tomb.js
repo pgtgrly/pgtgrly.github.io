@@ -291,6 +291,7 @@ function frame(t){
 running=requestAnimationFrame(frame);
 const ms=Math.max(0,t-last);
 last=t;
+if(window.loading?.busy)return;
 const dt=Math.min(0.05,Math.max(0,ms/1000));
 pace(ms);
 step(dt);
