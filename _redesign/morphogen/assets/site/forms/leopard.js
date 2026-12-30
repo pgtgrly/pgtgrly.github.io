@@ -173,7 +173,7 @@ export const leopard = {
   fine: { at: [3.3, 1.0, 1.5], r: 1.2 },
   ao: 0.6,
   hairs: 170000,
-  grows: 3.4,
+  grows: 2.8, // seconds. The name is on its side within three
   keep: (x, y, z) => z > -1.5 + 0.12 * abs(y + 1.5),
   word: {
     at: [-1.28, -1.48],

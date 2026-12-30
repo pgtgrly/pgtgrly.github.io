@@ -1,12 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page while it is open: one frame after another, only as sharp as this machine can keep up with.
-import { bookmark } from './reader.js';
 import { pageTurns } from './page-turns.js';
 import { whileVisible, whenVisible } from './visible.js';
 import { lowPower } from './window.js';
 import { $, S, r, root, cv, px, pin, warm, still, held } from './set.js';
 import { size, lay, stand, draw } from './layout.js';
-import { acts, hire, move, dismiss } from './cast.js';
+import { acts, hire, grow, move, dismiss } from './cast.js';
 import { stars } from './burst.js';
 import { look, tap, over } from './pointing.js';
 import { repaint } from './chips.js';
@@ -33,7 +32,7 @@ function visit() {
     c.close = isClose(c);
     if (c.close && !c.want) {
       c.want = true;
-      if (c.a && c !== acts[0] && !held) c.w.postMessage({ t: 'grow' });
+      grow(c);
     }
     if (c.seen && !c.w && !c.asleep) hire(c);
   }
@@ -110,10 +109,7 @@ function stop() {
 }
 cv.addEventListener('webglcontextlost', stop, { signal });
 cv.addEventListener('growthfailed', stop, { signal });
-const restore = bookmark('.wall');
-root.classList.add('js');
 size();
-restore();
 const turns = pageTurns('.wall', { signal });
 addEventListener(
   'resize',
