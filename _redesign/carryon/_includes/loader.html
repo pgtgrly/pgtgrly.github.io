@@ -1,0 +1,22 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The bag goes through the machine. Behind the beam, everybody can see what you packed. {% endcomment -%}
+<style>
+#first-view { background: #fbfcfa; color: #16202a; --words: 37svh; }
+.box { left: 0; width: 100%; overflow: hidden; }
+.belt { position: absolute; left: 0; right: 0; bottom: 10%; height: 0.9rem; background: repeating-linear-gradient(90deg, #2a333b 0 22px, #56626c 22px 25px); }
+.belt i { position: absolute; inset: 0 -50px 0 0; background: inherit; animation: rolls 0.8s infinite linear; will-change: transform; }
+@keyframes rolls { from { transform: translateX(-25px); } to { transform: translateX(0); } }
+.bag { position: absolute; left: 0; width: 100%; bottom: calc(10% + 0.9rem); height: 74%; transform: translateX(calc(var(--p) * 100% - 50%)); }
+.bag svg { position: absolute; left: calc(50% - 40svh * 0.46); width: calc(40svh * 0.92); height: 100%; }
+.half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.half .bag { width: 200%; }
+.half.in { left: 0; } .half.out { right: 0; } .half.out .bag { left: -100%; }
+.in svg { fill: #274b8a; stroke: #122a55; stroke-width: 5; } .in .things { display: none; }
+.out svg { fill: #ffe9b8; stroke: #e8912a; stroke-width: 4; stroke-linecap: round; } .out .things { stroke: #1f8f6a; fill: #1f8f6a2b; } .out .things path:nth-child(odd) { stroke: #2470d8; fill: #2470d826; }
+.beam { position: absolute; left: calc(50% - 1px); top: 0; bottom: 8%; width: 3px; background: #ff3b30; box-shadow: 0 0 1.4rem 0.3rem #ff3b3073; animation: scans 0.5s infinite alternate; }
+@keyframes scans { to { opacity: 0.55; } }
+#first-view[data-open] .bag { transition: none; animation: rolls-off 0.55s both cubic-bezier(0.5, 0, 1, 0.6); }
+@keyframes rolls-off { from { transform: translateX(50%); } to { transform: translateX(130%); } }
+#first-view[data-open] { animation: loader-out 0.4s 0.3s both; }
+</style>
+<div class="art"><div class="box"><div class="half in"><div class="bag goes"><svg viewBox="50 20 250 260"><path d="M136 50V24h78v26" fill="none"/><rect x="62" y="50" width="226" height="212" rx="20"/><path d="M90 262v14M260 262v14M62 84h226" fill="none"/><g class="things"><path d="M92 92l70 70M162 92l-70 70" /><circle cx="86" cy="86" r="13"/><circle cx="168" cy="86" r="13"/><path d="M196 96h28q18 0 18 16v44h-46zM242 116q18 0 18 14t-18 14"/><path d="M104 196h64v44h-64zM112 206h48v24h-48zM178 236l54-54 14 14-54 54-18 4z"/><path d="M214 210h40v28h-40zM222 210v-8h24v8"/></g></svg></div></div><div class="half out"><div class="bag goes"><svg viewBox="50 20 250 260"><path d="M136 50V24h78v26" fill="none"/><rect x="62" y="50" width="226" height="212" rx="20"/><path d="M90 262v14M260 262v14M62 84h226" fill="none"/><g class="things"><path d="M92 92l70 70M162 92l-70 70" /><circle cx="86" cy="86" r="13"/><circle cx="168" cy="86" r="13"/><path d="M196 96h28q18 0 18 16v44h-46zM242 116q18 0 18 14t-18 14"/><path d="M104 196h64v44h-64zM112 206h48v24h-48zM178 236l54-54 14 14-54 54-18 4z"/><path d="M214 210h40v28h-40zM222 210v-8h24v8"/></g></svg></div></div><div class="belt"><i></i></div><div class="beam"></div></div></div>

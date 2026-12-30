@@ -1,0 +1,21 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A dog made of letters runs along a line that is being typed. {% endcomment -%}
+<style>
+#first-view { background: #ffd8cb; color: #43358c; --words: 34svh; }
+.box { display: grid; align-content: center; font: 700 min(4.2vw, 1.15rem) / 1.15 ui-monospace, Menlo, Consolas, monospace; white-space: pre; text-align: left; }
+.dog { color: #e5432f; transform: translateX(calc(var(--p) * 58%)); }
+.dog b { display: block; font-weight: 700; height: 4.6em; overflow: hidden; }
+.dog i { display: block; font-style: normal; animation: runs 0.42s infinite steps(2); will-change: transform; }
+@keyframes runs { to { transform: translateY(-9.2em); } }
+.bar { position: relative; height: 1.2em; }
+.bar span { position: absolute; inset: 0; color: #43358c59; }
+.bar i { position: absolute; inset: 0; font-style: normal; overflow: hidden; width: round(calc(1ch + var(--q) * 30ch), 1ch); }
+.typed::before { counter-reset: n var(--n); content: 'loading world ... ' counter(n) '% '; }
+.typed::after { content: '_'; animation: blinks 1s infinite steps(2, jump-none); }
+@keyframes blinks { from { opacity: 0; } to { opacity: 1; } }
+.rain { position: absolute; inset: 0 0 auto; height: 13svh; overflow: hidden; font: 700 0.8rem/1.3 ui-monospace, Menlo, monospace; color: #43358c40; word-break: break-all; text-align: left; -webkit-mask: linear-gradient(#0000, #000 30%, #0000); mask: linear-gradient(#0000, #000 30%, #0000); }
+#first-view[data-open] .dog { transition: none; animation: off 0.5s both cubic-bezier(0.5, 0, 1, 0.6); }
+@keyframes off { from { transform: translateX(58%); } to { transform: translateX(190%); } }
+#first-view[data-open] { animation: loader-out 0.4s 0.3s both; }
+</style>
+<div class="art"><div class="rain">if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;</div><div class="box"><div class="dog goes"><b><i>        __\\_____/ o\__|  __    ___|/_/  \_\\__\_____/ o\__/|  __    ___|\ \  / /__\\_____/ o\__|  __    ___|/_/  \_\\</i></b></div><div class="bar"><span>[..............................]</span><i>[##############################]</i></div><div class="typed"></div></div></div>

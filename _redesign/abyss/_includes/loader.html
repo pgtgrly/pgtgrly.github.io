@@ -1,0 +1,22 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A small light in the deep. It grows, and shows what is holding it. {% endcomment -%}
+<style>
+#first-view { background: #000306; --words: 40svh; }
+.back { background: radial-gradient(120% 60% at 50% 0, #04222c, #000306 60%); }
+.lure { position: absolute; left: 50%; top: 27svh; width: 0; height: 0; animation: sways 3.6s infinite alternate ease-in-out; will-change: transform; }
+@keyframes sways { from { transform: translate(-1.1rem, 0.5rem) rotate(-7deg); } to { transform: translate(1rem, -0.4rem) rotate(6deg); } }
+.lure i { position: absolute; left: -11rem; top: -11rem; width: 22rem; height: 22rem; border-radius: 50%; background: radial-gradient(closest-side, #d9fff6 3%, #7af5dd 6%, #2cc7b466 16%, #0e6e6e40 44%, #0000); transform: scale(calc(0.3 + var(--p) * 1.2)); }
+.lure::after { content: ''; position: absolute; left: -1px; top: -24svh; width: 2px; height: 24svh; background: linear-gradient(#0000, #0f3d40 70%, #48b9a8); }
+.fish { position: absolute; left: 50%; top: 14svh; width: min(130vw, 60svh); translate: -50% 0; }
+.fish path { opacity: clamp(0, var(--q) * 1.7 - 0.55, 1); }
+.jaw { transform: translateY(calc((1 - var(--q)) * 14px)); }
+.snow { position: absolute; inset: -20svh 0 0; background: radial-gradient(#9fe8dd80 1px, #0000 1.6px) 0 0 / 71px 97px, radial-gradient(#9fe8dd59 1px, #0000 1.6px) 31px 40px / 113px 83px; animation: sinks 14s infinite linear; will-change: transform; }
+@keyframes sinks { to { transform: translateY(97px); } }
+#first-view[data-open] .fish .upper { animation: bites-down 0.42s both cubic-bezier(0.7, 0, 1, 0.6); }
+#first-view[data-open] .fish .jaw { animation: bites-up 0.42s both cubic-bezier(0.7, 0, 1, 0.6); }
+@keyframes bites-down { to { transform: translateY(66px); } }
+@keyframes bites-up { to { transform: translateY(-58px); } }
+#first-view[data-open] .lure { animation: loader-out 0.06s 0.34s both; }
+#first-view[data-open] .loader { animation: loader-out 0.5s 0.45s both; }
+</style>
+<div class="back"></div><div class="art"><div class="snow"></div><svg class="fish" viewBox="0 0 400 260"><g class="upper"><path d="M20 96Q90 6 220 10q130 6 170 84-60 34-190 34T20 96z" fill="#021014"/><path d="M34 104Q200 140 372 100l-14 6-10 34-9-29-12 3-9 38-11-35-14 2-8 42-12-41-15 1-9 46-12-46-15-1-8 40-12-42-13-2-7 34-11-37-13-3-7 27-10-31z" fill="#9fded2"/><circle cx="92" cy="66" r="11" fill="#bff7ea"/><circle cx="94" cy="66" r="5" fill="#000"/></g><g class="jaw"><path d="M40 176Q190 262 366 172q-20 80-160 84Q70 252 40 176z" fill="#021014"/><path d="M40 180Q200 250 366 176l-16 6-9-32-9 38-12 3-9-41-10 46-15 3-9-46-11 49-15 0-9-50-10 48-14-3-8-41-9 36-13-5-7-33-9 27z" fill="#7fc4b8"/></g></svg><div class="lure"><i class="goes"></i></div></div>

@@ -1,0 +1,22 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Something large is asleep. The sun gets to it, and it opens an eye. {% endcomment -%}
+<style>
+#first-view { background: #1c100a; --words: 41svh; }
+.back { background: linear-gradient(#2a1a3a, #6a3a3a 24svh, #1c100a 58svh); }
+.sun { position: absolute; left: calc(50% - 12rem); top: -2svh; width: 24rem; height: 24rem; border-radius: 50%; background: radial-gradient(closest-side, #ffe9b0 18%, #ffb45a 24%, #ff9a4a4d 46%, #0000); transform: translateY(calc((1 - var(--p)) * 20svh)); }
+.beast { position: absolute; left: -12vw; right: -12vw; top: 17svh; height: 46svh; transform-origin: 50% 100%; animation: breath 3.8s infinite ease-in-out; will-change: transform; }
+@keyframes breath { 0%, 100% { transform: scaleY(1); } 42% { transform: scaleY(1.06); } }
+.beast svg { width: 100%; height: 100%; }
+.lit { opacity: var(--p); }
+.lid { fill: none; stroke: #1c0d06; stroke-width: 5; stroke-linecap: round; }
+.z { position: absolute; left: 62%; top: 15svh; font: 700 1.6rem/1 var(--head); color: #ffe2b8; opacity: 0; animation: floats 3.8s calc(var(--i) * -1.27s) infinite linear; will-change: transform, opacity; }
+@keyframes floats { 0% { transform: translate(0, 1rem) scale(0.5); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: translate(3.6rem, -6svh) scale(1.35) rotate(14deg); opacity: 0; } }
+.eye { opacity: 0; }
+#first-view[data-open] .eye { animation: eye 0.25s both; }
+@keyframes eye { from { opacity: 0; transform: scaleY(0.05); } to { opacity: 1; transform: none; } }
+.eye { transform-origin: 500px 262px; }
+#first-view[data-open] .z { animation: none; }
+#first-view[data-open] .loader { animation: near 0.8s both cubic-bezier(0.5, 0, 0.8, 0.5); }
+@keyframes near { 45% { transform: none; opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+</style>
+<div class="back"></div><div class="art"><div class="sun goes"></div><div class="beast"><svg viewBox="0 0 1000 460" preserveAspectRatio="none"><defs><pattern id="fur" width="26" height="22" patternUnits="userSpaceOnUse"><path d="M4 22q2-14 8-21M15 25q0-13 7-22M25 18q-1-8 3-14" stroke="#0004" stroke-width="2.4" fill="none"/></pattern></defs><path id="hill" d="M0 460V330Q90 150 300 120q60-62 96-74 6 34 40 58 60-6 128 2 34-26 40-60 36 16 92 78 210 40 304 208v128z" fill="#5a3418"/><g class="lit goes"><path d="M0 460V330Q90 150 300 120q60-62 96-74 6 34 40 58 60-6 128 2 34-26 40-60 36 16 92 78 210 40 304 208v128z" fill="#d98a3c"/></g><path d="M0 460V330Q90 150 300 120q60-62 96-74 6 34 40 58 60-6 128 2 34-26 40-60 36 16 92 78 210 40 304 208v128z" fill="url(#fur)"/><path class="lid" d="M392 226q32 20 64 4M544 230q32 16 64-4M486 296q14 10 28 0M500 303v14"/><g class="eye"><ellipse cx="424" cy="226" rx="34" ry="24" fill="#ffe9a8"/><ellipse cx="426" cy="228" rx="9" ry="22" fill="#1c0d06"/><ellipse cx="576" cy="226" rx="34" ry="24" fill="#ffe9a8"/><ellipse cx="574" cy="228" rx="9" ry="22" fill="#1c0d06"/></g></svg></div><span class="z" style="--i:0">z</span><span class="z" style="--i:1">z</span><span class="z" style="--i:2">z</span></div>
