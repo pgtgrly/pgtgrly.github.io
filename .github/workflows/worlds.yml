@@ -18,7 +18,8 @@ jobs:
           - { rounds: 'phone,touch' }
           - { rounds: lists }
           - { rounds: 'plain,still,keyboard' }
-          - { rounds: 'inside,counts' }
+          - { rounds: inside }
+          - { rounds: weak }
           - { rounds: hands, words: 'today’s words' }
           - { rounds: hands, words: 'other words' }
           - { rounds: hands, words: 'one of everything' }
@@ -56,6 +57,7 @@ jobs:
               s = open(p).read()
               open(p, 'w').write(''.join(l for l in s.splitlines(True) if not l.startswith("    ['hands'") or f"'{w}'" in l))
           EOF
+          if [ "$ROUNDS" = weak ]; then _redesign/_tools/worlds count ruins; exit; fi
           _redesign/_tools/worlds check ruins > check.txt 2>&1 || true
           grep -v 'is not code' check.txt | tail -80
           echo "not code: $(grep -c 'is not code' check.txt)"
