@@ -238,6 +238,7 @@ text-align: center;
 }
 .hero .aside {
 --aside-side: auto;
+--aside-ink: #f4e3bf;
 }
 
 .hero h1 {
@@ -433,8 +434,18 @@ margin: 0;
 }
 .hero .words::before {
 inset: -5rem 0 0;
-background: linear-gradient(rgb(var(--dusk) / 0), rgb(var(--dusk) / 0.72));
+background: linear-gradient(rgb(var(--dusk) / 0), rgb(var(--dusk) / 0.68) 50%, rgb(var(--dusk) / 0.8));
 mask: none;
+}
+
+.front .top::before {
+content: '';
+position: absolute;
+z-index: -1;
+inset: 0 0 -3rem -7rem;
+background: linear-gradient(rgb(var(--dusk) / 0.84) 3rem, rgb(var(--dusk) / 0));
+mask: linear-gradient(90deg, #0000, #000 7rem);
+pointer-events: none;
 }
 }
 @media (min-aspect-ratio: 9/10) and (max-height: 30rem) {

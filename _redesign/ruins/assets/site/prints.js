@@ -16,6 +16,8 @@ const root = document.documentElement,
   still = root.dataset.level === 'still',
   canvas = document.querySelector('canvas.world'),
   HERE = '/assets/site/prints/';
+const query = new URLSearchParams(location.search);
+let pin = query.has('u') ? +query.get('u') || 0 : null; // held still at one place, for the checks
 const SPARE = 1.14, // how much more than the window a picture shows, in height
   MOST = 1.6, // dots to a pixel
   DOTS = 8e5, // and to a frame
@@ -584,9 +586,8 @@ export async function hang() {
     tops = stops.map((s) => s.getBoundingClientRect().top + scrollY);
     tops.push(tops.at(-1) + stops.at(-1).offsetHeight);
   }
-  const held = new URLSearchParams(location.search).get('u');
   function where() {
-    if (held !== null) return +held || 0;
+    if (pin !== null) return pin;
     let i = stops.length - 1;
     while (i > 0 && scrollY < tops[i]) i--;
     // the last stop ends where the page does
@@ -598,7 +599,7 @@ export async function hang() {
   let frames = 0;
   function step(dt) {
     const to = where();
-    u = u === null || still || abs(to - u) > 1.6 || held !== null ? to : u + (to - u) * (1 - exp(-7.5 * dt));
+    u = u === null || still || abs(to - u) > 1.6 || pin !== null ? to : u + (to - u) * (1 - exp(-7.5 * dt));
     if (abs(to - u) < 1e-4) u = to;
     star.update(dt, u);
     time += dt;
@@ -616,6 +617,19 @@ export async function hang() {
   await load(true);
   measure();
   star.words();
+  if (pin !== null) {
+    // for the checks: the picture at one place, and at another when they ask for it
+    window.photograph = (at, warm = 4) => {
+      pin = min(6, max(0, at));
+      const p = pin < 1 - TURN ? pin / (1 - TURN) : pin + TURN,
+        i = floor(p);
+      measure();
+      scrollTo({ top: tops[i] + (tops[i + 1] - tops[i]) * (p - i), behavior: 'instant' });
+      for (let n = 0; n < max(1, warm); n++) step(1 / 60);
+    };
+    window.photograph(pin, +(query.get('warm') ?? 4));
+    return true;
+  }
   step(0);
   addEventListener('resize', () => {
     measure();
@@ -670,5 +684,6 @@ if (await hang()) {
   root.classList.add('lit');
   kindle(1);
   // the light in the first picture has to reach the top of the name before that picture goes
-  setTimeout(() => root.classList.add('drawn'), still ? 0 : 750);
+  setTimeout(() => root.classList.add('drawn'), still || pin !== null ? 0 : 750);
+  if (pin !== null) document.title += ' ready';
 } else root.classList.add('free');
