@@ -14,9 +14,9 @@
 .flap .sign { position: absolute; left: 0; right: 0; top: 13svh; display: flex; justify-content: center; gap: 0.5rem; font: 700 min(27svh, 48vw)/1 'Barlow Condensed', sans-serif; font-size: min(22svh, 40vw); color: #ffe9d6; perspective: 40rem; }
 .flap .leaf { position: relative; width: 0.56em; height: 0.98em; border-radius: 0.06em; background: linear-gradient(#5a1a2c, #3a0f1e 49.4%, #1d060e 49.4% 50.6%, #54182a 50.6%, #471324); box-shadow: 0 0.06em 0.14em #3a0f1e80; text-align: center; }
 .flap .leaf::before, .flap .leaf i::before { display: block; line-height: 0.95em; }
-.flap .x { counter-reset: x calc(round(down, var(--q) * 10 - 0.02, 1)); }
+.flap .x { counter-reset: x calc(round(down, min(var(--q), 0.99) * 10, 1)); }
 .flap .x::before, .flap .x i::before { content: counter(x); }
-.flap .y { counter-reset: y calc(round(down, mod(var(--q) * 100, 10), 1)); }
+.flap .y { counter-reset: y calc(round(down, mod(min(var(--q), 0.99) * 100, 10), 1)); }
 .flap .y::before, .flap .y i::before { content: counter(y); }
 .flap .leaf::after { content: ''; position: absolute; inset: 49.4% 0 auto; height: 1.2%; background: #1d060e; }
 .flap .leaf i { overflow: hidden; font-style: normal; position: absolute; inset: 0 0 50%; border-radius: 0.06em 0.06em 0 0; background: linear-gradient(#6d2338, #4a1426); transform-origin: 50% 100%; animation: flips 0.42s infinite cubic-bezier(0.5, 0, 0.9, 0.6); will-change: transform; }
