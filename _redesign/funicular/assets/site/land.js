@@ -157,6 +157,12 @@ void main() {
   vec3 grass = mix(vec3(.20, .36, .31), vec3(.34, .47, .32), smoothstep(.4, .7, w.y + speck * .3));
   vec3 dye = mix(mix(rock, grass, smoothstep(.36, .3, steep + speck * .05) * smoothstep(72., 40., high)), vec3(.17, .33, .33), wood);
   dye = mix(dye, vec3(.955, .965, .955), snow);
+  // the wind has drawn waves into the snow, and somebody has been skiing beside the line
+  float wave = texture(grain, p.xz * vec2(.012, .067) + w.xy * .05).y, far = length(p - eye), aside = abs(off), lane = floor(p.z / 8.);
+  float track = abs(abs(p.z - (lane + .5) * 8. - 2.3 * sin(aside * .46 + lane * 2.4)) - .3);
+  track = (1. - smoothstep(.07, .15, track)) * smoothstep(6., 7., aside) * smoothstep(75., 45., aside) * smoothstep(90., 60., far);
+  track *= step(${(TUNNEL.to + 0.03).toFixed(3)}, t) * step(t, 1.);
+  dye *= mix(vec3(1.), vec3(.8, .89, .97), snow * max(track, .5 * smoothstep(.56, .575, wave) * smoothstep(160., 60., far)));
   float open = see(s.rg) * edge(p, w.x);
   vec3 c = shine(dye, n, open, speck, s.b);
   float warm = s.a + speck * .1 * s.a;
