@@ -7,9 +7,9 @@ import { INK } from './lock.js';
 import { BRUSHED, SUNRAY } from './finish.js';
 
 const GOLD = '#f2bd62',
-  DRUM = [0, 92, 268, 88], // its middle, how long it is, and how thick
+  DRUM = [0, 96, 268, 84], // its middle, how long it is, and how thick
   TEETH = 20,
-  DIAL = [0, -62, 96]; // the glazed night behind the bird
+  DIAL = [0, -56, 90]; // the glazed night behind the bird
 const cell = (t, p, ink, up = 0.6, wire = 1.4) => {
   t.line(p, wire * 2, GOLD, min(1, up + 0.14), 0.94);
   t.fill(p, ink, up, -0.95);

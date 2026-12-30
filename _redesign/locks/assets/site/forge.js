@@ -223,7 +223,7 @@ export function forge(kit) {
       },
       // the same in several goes, for ahead.js. With `flat` it has no relief: it is painted with its light
       *slowly(w, h, draws, { fine = 1, gloss = 0.5, flat = false, ...how } = {}) {
-        fine = Math.min(fine, (side - 2 * GAP) / Math.max(w, h));
+        fine = Math.min(fine, (side - 2 * GAP - 1) / Math.max(w, h));
         const W = Math.ceil(w * fine),
           H = Math.ceil(h * fine),
           pair = new Pair(w, h, fine, gloss);

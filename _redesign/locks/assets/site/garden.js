@@ -54,13 +54,19 @@ const bloom = (c, x, y, r, ...inks) => {
 
 // `w` by `h` with the horizon at `line`, all in units: a window of a phone is 360 by 820
 export function* makeGarden(book, fine, { w, h, line, moon }) {
+  // more of it on all sides than the window shows: from far away it is seen smaller, and still has to fill the doorway
+  const sky = h * 0.12;
+  w *= 1.16;
+  h += sky + 60;
+  line += sky;
   const o = {},
     dice = random(29),
     L = -w / 2,
     T = -h / 2,
     y0 = T + line,
-    [mx, my] = [moon[0], T + moon[1]];
+    [mx, my] = [moon[0], T + sky + moon[1]];
   o.w = w;
+  o.line = line;
   o.back = yield* book.slowly(
     w,
     h,
@@ -330,18 +336,58 @@ export function* makeGarden(book, fine, { w, h, line, moon }) {
             dabs(c, dice, 46, far, 1.9, ['#f4f1e4', '#8fa8f0', '#f7b9c4', '#f4f1e4', '#b79af0'][j]);
             dabs(c, dice, 16, far, 1.4, '#ffffff');
           }
-        // and it gets dark towards the door, where the words are
+      },
+      ({ ink: c }) => {
+        // the grass runs on to the door and under the words, darker with every step
         c.fillStyle = wash(
           c,
           0,
-          y0 + 90,
+          y0 + 60,
           0,
-          y0 + 250,
-          'rgb(5 16 28 / 0)',
-          'rgb(5 14 25 / .82)',
-          'rgb(5 13 22 / .95)',
+          y0 + 330,
+          [0, 'rgb(5 19 32 / 0)'],
+          [0.2, 'rgb(5 18 31 / .22)'],
+          [0.42, 'rgb(5 16 28 / .62)'],
+          [0.68, 'rgb(5 14 24 / .86)'],
+          [1, 'rgb(5 13 22 / .95)'],
         );
-        c.fillRect(L, y0 + 90, w, h);
+        c.fillRect(L, y0 + 60, w, h);
+        c.lineCap = 'round';
+        for (const [n, ink, tall] of [
+          [420, '#0b2a3a', 1],
+          [300, '#0f3a47', 0.9],
+          [150, '#1a5358', 0.8],
+        ]) {
+          c.strokeStyle = ink;
+          for (let j = 0; j < 6; j++) {
+            c.lineWidth = 0.8 + j * 0.34;
+            c.globalAlpha = 0.95 - j * 0.11;
+            c.beginPath();
+            for (let i = 0; i < n / 6; i++) {
+              const k = (j + dice()) / 6,
+                x = L + dice() * w,
+                y = y0 + 84 + k * (h - line - 84),
+                r = (5 + k * 20) * tall * (0.6 + dice() * 0.7),
+                a = (dice() - 0.5) * 0.9;
+              c.moveTo(x, y);
+              c.quadraticCurveTo(x + a * r * 0.2, y - r * 0.6, x + a * r, y - r);
+            }
+            c.stroke();
+          }
+        }
+        c.globalAlpha = 1;
+        // what is nearest to the words is nothing but ground
+        c.fillStyle = wash(
+          c,
+          0,
+          y0 + 200,
+          0,
+          -T,
+          'rgb(5 13 22 / 0)',
+          'rgb(5 13 22 / .55)',
+          'rgb(5 13 22 / 1)',
+        );
+        c.fillRect(L, y0 + 200, w, h);
       },
     ],
     { fine, flat: true },
@@ -381,7 +427,7 @@ export function* makeGarden(book, fine, { w, h, line, moon }) {
   // roses close to the eye
   o.roses = yield* book.slowly(
     230,
-    200,
+    290,
     [
       ({ ink: c }) => {
         const bush = (d) => {
@@ -422,6 +468,11 @@ export function* makeGarden(book, fine, { w, h, line, moon }) {
           c.arc(x, y, r * 0.16, 0, 7);
           c.fill();
         }
+        // it stands in the dark: its foot melts away
+        c.globalCompositeOperation = 'destination-out';
+        c.fillStyle = wash(c, 0, 30, 0, 122, 'rgb(0 0 0 / 0)', 'rgb(0 0 0 / .5)', 'rgb(0 0 0 / 1)');
+        c.fillRect(-115, 30, 230, 120);
+        c.globalCompositeOperation = 'source-over';
       },
     ],
     { fine: fine * 0.8, flat: true },
@@ -585,12 +636,12 @@ export function garden() {
       b.light.far_[3] = eye - 1000 - far;
       // the ground under everything, then the painted garden
       b.m = mat.flat();
-      b.plate(0, 0, W * 1.1, H * 1.1, { bevel: 0, ink: GROUND, glow: 2, alpha: 1 });
-      const back = 1 / (1 + far / (eye * 9));
+      b.plate(0, 0, W * 1.1, H * 1.1, { bevel: 0, ink: GROUND.map((v) => v * light), glow: 2 });
+      const back = 1 / (1 + far / (eye * 20));
       b.m = mat.mul(mat.move(0, base - down * 0.92, 0), mat.size(unit * back));
-      b.sheet(o.back, 0, o.back.h / 2 - line, { ...plain, tint: [light, light, light] });
+      b.sheet(o.back, 0, o.back.h / 2 - o.line, { ...plain, tint: [light, light, light] });
       // the thirteen, and those that were picked shine
-      const kx = -min(150, o.w / 2 - 20),
+      const kx = -min(150, o.w / 2.32 - 20),
         ky = -line * 0.74;
       SKY.forEach(([x, y], i) => {
         const on = st.stars[i % pins.length],
@@ -668,17 +719,38 @@ export function garden() {
         him();
         cat();
       }
-      // roses and a bough close to the eye, not sharp
-      put(o.roses, -side * 0.98, 178, 560, { size: 0.72, soft: 1.6, tint: [0.8, 0.85, 0.95] });
-      put(o.roses, side * 1.04, 196, 520, { size: 0.78, soft: 1.8, wide: -1, tint: [0.75, 0.8, 0.92] });
-      put(
-        o.bough,
-        -side * 0.72,
-        -line + 34,
-        480,
-        { size: 0.9, soft: 2, tint: [0.7, 0.78, 0.9], turn: calm ? 0 : sin(t * 0.7) * 0.02 },
-        0.9,
-      );
+      // roses and a bough close to the eye, not sharp. They come into sight when you are nearly there
+      const close = 1 - clip(far / (eye * 0.55));
+      if (close > 0) {
+        put(o.roses, -side * 0.98, 178, 560, {
+          alpha: close,
+          size: 0.72,
+          soft: 1.6,
+          tint: [0.8, 0.85, 0.95],
+        });
+        put(o.roses, side * 1.04, 196, 520, {
+          alpha: close,
+          size: 0.78,
+          soft: 1.8,
+          wide: -1,
+          tint: [0.75, 0.8, 0.92],
+        });
+        if (side > 260)
+          put(
+            o.bough,
+            (-side * 480) / eye,
+            ((40 - line) * 480) / eye,
+            480,
+            {
+              alpha: close,
+              size: 0.9,
+              soft: 2,
+              tint: [0.7, 0.78, 0.9],
+              turn: calm ? 0 : sin(t * 0.7) * 0.02,
+            },
+            0.9,
+          );
+      }
     },
   };
 

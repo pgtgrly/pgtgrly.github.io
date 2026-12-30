@@ -70,9 +70,26 @@ export function make(book, fine) {
             t.fill(p, up ? '#f4b352' : '#1d1024', up ? 0.92 : 0.2, up ? 0.93 : 0.62);
         });
       t.ink.globalCompositeOperation = 'source-atop';
-      t.ink.globalAlpha = 0.45;
+      t.ink.globalAlpha = 0.7;
       t.ink.fillStyle = gold;
       t.ink.globalCompositeOperation = 'soft-light';
+      t.ink.fill(new Path2D(outline(5)));
+      // polished: the window of the workshop lies across it in two slanting bands
+      const shine = t.ink.createLinearGradient(-REACH, -150, REACH * 0.72, 190);
+      for (const [at, a] of [
+        [0.1, 0],
+        [0.2, 0.75],
+        [0.27, 0.2],
+        [0.3, 0.6],
+        [0.36, 0],
+        [0.58, 0],
+        [0.68, 0.7],
+        [0.76, 0.1],
+        [0.8, 0.45],
+        [0.86, 0],
+      ])
+        shine.addColorStop(at, `rgb(255 250 226 / ${a})`);
+      t.ink.fillStyle = shine;
       t.ink.fill(new Path2D(outline(5)));
       t.ink.globalAlpha = 1;
       t.ink.globalCompositeOperation = 'source-over';
@@ -202,7 +219,14 @@ export function housing(b, o, { half = 0, wide, rise, up, ...light }) {
   const [cx, w] = halves(half, wide);
   for (const k of [-1, 1]) {
     const y = k * (SHEAR + rise / 2 + 1);
-    b.plate(cx, y, w, rise, { bevel: [0, 3.4], grain: 1, deep: 0.55, fine: 1.5, ink: INK.blued, gloss: 0.7 });
+    b.plate(cx, y, w, rise, {
+      bevel: [0, 3.4],
+      grain: 1,
+      deep: 0.45,
+      fine: 1.5,
+      ink: INK.blued,
+      gloss: 0.52,
+    });
   }
   pins.forEach((p, i) => {
     if (!mine(half, p.x)) return;

@@ -12,6 +12,7 @@ const cylinder = [
   '4 2 0 - . | . 1 2 6 - | 7 - - 5 4 | 3 - 2 - .',
   '4 . 2 0 - | -3 1 0 -1 - | 0 - - - - | - . . . .',
 ].join(' | ');
+let note = 0;
 function pluck(b, t, hz, weight) {
   b.keys(t, { hz, gain: 0.102 * weight, bite: 1.96, ratio: 2.8, len: 1.24 });
   b.tap(t, { what: 'metal', size: 0.57, hard: 0.3, gain: 0.053 * weight });
@@ -76,38 +77,65 @@ export const plan = {
     ],
   }),
   effects: {
-    turn(b, t) {
-      spring(b, t, 161);
-      b.whoosh(t + 0.102, { from: 178, to: 690, q: 3.1, len: 0.43, gain: 0.1 });
-      b.tap(t + 0.59, { what: 'metal', size: 1.91, hard: 0.92, gain: 0.29 });
+    // a driver meets its pin at the line
+    tick(b, t) {
+      b.tap(t, { what: 'metal', hard: 0.88, size: 0.42 + Math.random() * 0.1, gain: 0.1 });
+    },
+    // a pin stays up: a click, and a small clear note
+    star(b, t) {
+      b.tap(t, { what: 'metal', hard: 0.95, size: 0.5, gain: 0.15 });
+      b.keys(t + 0.012, { hz: 1318.51, bite: 1.4, ratio: 3.5, len: 0.42, gain: 0.05 });
+      b.keys(t + 0.05, { hz: 1975.53, bite: 0.9, ratio: 2, len: 0.5, gain: 0.03 });
+    },
+    // it jumps too far, and its spring complains
+    slip(b, t) {
+      spring(b, t, 288);
+      b.tap(t + 0.31, { what: 'metal', hard: 0.6, size: 0.8, gain: 0.16 });
+    },
+    spring(b, t) {
+      spring(b, t, 367);
+    },
+    // a quarter turn falls into its place
+    clunk(b, t) {
+      b.tap(t, { what: 'wood', hard: 0.5, size: 2.3, gain: 0.26 });
+      b.tap(t + 0.012, { what: 'metal', hard: 0.7, size: 2, gain: 0.2 });
+      b.tap(t + 0.07, { what: 'metal', hard: 0.4, size: 1.3, gain: 0.07 });
+    },
+    // all thirteen are up
+    open(b, t) {
+      for (let i = 0; i < 6; i++)
+        b.tap(t + 0.034 * i, { what: 'metal', hard: 0.85, size: 0.5 + 0.1 * i, gain: 0.11 });
+      for (const [i, hz] of [329.63, 493.88, 659.25, 987.77].entries())
+        pluck(b, t + 0.26 + i * 0.085, hz, 1.1);
     },
     toll(b, t) {
-      b.tap(t, { what: 'wood', hard: 0.69, size: 1.1, gain: 0.27 });
-      b.struck(t + 0.18, { kind: 'bell', hz: 493.88, len: 2.48, gain: 0.29 });
-      b.struck(t + 0.185, { kind: 'bell', hz: 246.94, len: 1.64, gain: 0.139 });
+      b.tap(t, { what: 'wood', hard: 0.69, size: 1.1, gain: 0.22 });
+      b.struck(t + 0.02, { kind: 'bell', hz: 493.88, len: 2.48, gain: 0.26 });
+      b.struck(t + 0.025, { kind: 'bell', hz: 246.94, len: 1.64, gain: 0.13 });
     },
-    pins(b, t) {
-      spring(b, t, 367);
-      for (let i = 0; i < 6; i++)
-        b.tap(t + 0.25 + 0.037 * i, { what: 'metal', hard: 0.85, size: 0.59 + 0.11 * i, gain: 0.116 });
-    },
-    sing(b, t) {
-      spring(b, t, 924);
-      for (const [i, hz] of [987.7, 1318.51, 1108.7, 1479.98, 1318.51].entries())
-        b.blown(t + 0.16 + 0.153 * i, {
-          hz,
-          breath: 0.22,
-          attack: 0.019,
+    // one tooth of the comb: the bird goes up and down a scale
+    pluck(b, t) {
+      const step = [0, 2, 4, 5, 7, 9, 7, 4, 5, 2][note++ % 10];
+      b.keys(t, { hz: 659.25 * 2 ** (step / 12), bite: 1.6, ratio: 2.8, len: 0.6, gain: 0.05 });
+      if (note % 3 === 0)
+        b.blown(t, {
+          hz: 1318.51 * 2 ** (step / 12),
+          breath: 0.2,
+          attack: 0.02,
           release: 0.05,
-          len: i === 4 ? 0.34 : 0.105,
-          gain: 0.103,
+          len: 0.1,
+          gain: 0.05,
         });
     },
-    vault(b, t) {
-      b.tap(t, { what: 'metal', hard: 0.91, size: 1.58, gain: 0.21 });
-      b.whoosh(t + 0.141, { from: 83, to: 699, len: 0.56, q: 1.8, gain: 0.16 });
-      for (const [i, hz] of [329.63, 493.88, 659.25, 987.77].entries())
-        pluck(b, t + 0.464 + i * 0.085, hz, 1.13);
+    // three claws behind the steel
+    scratch(b, t) {
+      for (let i = 0; i < 3; i++)
+        b.whoosh(t + i * 0.13, { from: 1900, to: 760, len: 0.1, q: 2.4, gain: 0.05 });
+    },
+    // she looks up
+    cat(b, t) {
+      b.blown(t, { hz: 740, breath: 0.1, attack: 0.05, release: 0.12, len: 0.16, gain: 0.05 });
+      b.blown(t + 0.15, { hz: 622.25, breath: 0.12, attack: 0.03, release: 0.2, len: 0.24, gain: 0.045 });
     },
     insert(b, t) {
       b.tap(t, { what: 'metal', hard: 0.75, size: 1.23, gain: 0.17 });

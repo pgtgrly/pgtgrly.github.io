@@ -67,7 +67,7 @@ export function sides(b, fire, next, count, gl) {
         if (!set[i]?.play) return [0, 0, min(s.W, s.H) * 0.8];
         const f = s.frames[i],
           [x, y] = it.middle(s, i);
-        return [x, y, min(f.w * 0.9, f.h * 1.1) * 0.86];
+        return [x, y, min(f.w, f.h * 1.2) * 0.98];
       };
       const i = min(3, Math.floor(s.u)),
         k = s.u - i,
@@ -113,7 +113,7 @@ export function sides(b, fire, next, count, gl) {
           ink: k.ink,
           grain: k.grain,
           deep: k.deep,
-          gloss: 0.6,
+          gloss: 0.46,
         });
         if (!k.own) return;
         const [x, y] = it.middle(s, i);

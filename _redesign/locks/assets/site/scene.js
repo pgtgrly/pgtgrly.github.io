@@ -180,11 +180,11 @@ async function start() {
       const view = round.eye(s);
       const [bx, by, big] =
         first > 0
-          ? [mix(view[0], 0, first), mix(view[1], s.high, first), mix(view[2], wide * 0.74, first)]
+          ? [mix(view[0], 0, first), mix(view[1], s.high, first), mix(view[2], wide * 0.84, first)]
           : view;
       const lit = first > 0 ? mix(1, pick.light, first) : 1;
       l.beam = [bx + sway * wide * 1.4, by, big * (0.55 + 0.45 * lit), 0.95 * (0.7 + 0.3 * lit)];
-      l.mood = [0.95, mix(0.3, 0.5, first) * lit, 0.75, 0.0005];
+      l.mood = [0.95, mix(0.3, 0.6, first) * lit, 0.75, 0.0005];
       l.far_[3] = c.z;
       const ring = round.shiver(s);
       l.wave = blow.hard ? [blow.x, blow.y, blow.far, blow.hard] : (ring ?? [0, 0, 0, 0]);
@@ -260,7 +260,7 @@ async function start() {
     if (o.at < 40) return b.flush();
     b.flush();
     l.beam = [0, s.high, min(W, H * 1.25) * 0.74, 0.95 * (1 - ease(w * 1.6))];
-    l.mood = [mix(0.95, 0.8, w), mix(0.5, 0.2, clip(w * 1.5)), mix(0.75, 1.6, clip(w * 3)), 0.0003];
+    l.mood = [mix(0.95, 0.8, w), mix(0.5, 0.2, clip(w * 1.5)), mix(0.75, 1.15, clip(w * 3)), 0.0003];
     l.far_[3] = s.eye - o.at;
     door(b, own, parts, s, {
       swing: o.swing,

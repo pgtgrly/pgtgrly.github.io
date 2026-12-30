@@ -6,28 +6,30 @@ import { barrel, housing, INK } from './lock.js';
 import { BRUSHED, PEARLS, SUNRAY } from './finish.js';
 import { clip, ease, mix, max } from './art.js';
 
-const WIDEST = 1.72, // radians that a half swings
-  PAST = 120; // px: so far behind the door the eye stops
+const WIDEST = 1.6, // radians that a half swings
+  PAST = 120, // px: so far behind the door the eye stops
+  THICK = 0.5; // of the width of a half
 
 // `w` runs from 0, shut, to 1, in the garden. `off` is how far from the eye the door stands before it opens
 export function opening(w, off) {
-  const swing = WIDEST * ease(clip((w - 0.1) / 0.66)),
-    go = ease(clip((w - 0.22) / 0.72));
+  const swing = WIDEST * ease(clip((w - 0.08) / 0.68)),
+    go = ease(clip((w - 0.3) / 0.68));
   return { swing, crack: clip((w - 0.03) / 0.07), far: (off + PAST) * (1 - go), at: mix(off, -PAST, go) };
 }
 
 export function door(b, own, parts, s, plan) {
   const { swing, at, y, size, wide, rise, pick } = plan,
-    deep = wide * 0.62,
+    deep = wide * THICK,
+    post = wide + deep, // it hangs so far out that nothing of it is left in the doorway once it stands open
     high = (146 + rise) * 2;
   const both = [-1, 1].map((half) => () => {
     // hinged at the edge of the window, on its front
     const place = mat.mul(
       mat.move(0, y, s.eye - at),
       mat.size(size),
-      mat.move(half * wide, 0, 0),
+      mat.move(half * post, 0, 0),
       mat.swing(half * swing),
-      mat.move(-half * wide, 0, 0),
+      mat.move(-half * post, 0, 0),
     );
     const eye = seenFrom(place, s.eye);
     // the back, the thick edge, the front: whichever of them can be seen
@@ -82,11 +84,11 @@ function edge(b, parts, half, deep, high) {
   });
   for (const [part, w, ink] of [
     [0, 0.05, INK.gold],
-    [0.05, 0.16, INK.blued],
+    [0.05, 0.16, rgb('#3d6a92')],
     [0.21, 0.03, INK.brass],
-    [0.24, 0.5, rgb('#6d7f95')],
+    [0.24, 0.5, rgb('#8494a2')],
     [0.74, 0.03, INK.brass],
-    [0.77, 0.18, INK.blued],
+    [0.77, 0.18, rgb('#3d6a92')],
     [0.95, 0.05, INK.gold],
   ])
     b.plate(x(part, w * deep), 0, w * deep, high, {

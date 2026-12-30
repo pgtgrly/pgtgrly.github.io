@@ -178,12 +178,17 @@ export function bell(talks) {
       b.sheet(p.ruby, x, y - 85, { size: 0.6 });
       for (const r of st.rings) {
         const k = r / 1.3;
-        b.sheet(o.ring, x, y + 44, { size: 0.9 + k * 4.4, alpha: (1 - k) ** 2 * 0.8, glow: 1 });
+        b.sheet(o.ring, x, y + 44, {
+          size: 0.9 + k * 4.4,
+          alpha: (1 - k) ** 2 * 0.42,
+          glow: 1,
+          tint: [1, 0.72, 0.4],
+        });
       }
       // one star for each talk, lit as it is told
       const step = min(24, 150 / n);
       for (let j = 0; j < n; j++) {
-        const sx = 92 + (j - (n - 1) / 2) * step,
+        const sx = 106 + (j - (n - 1) / 2) * step,
           sy = -84;
         b.sheet(p.star, sx, sy, { size: 0.8 });
         if (j < st.hits) {
@@ -232,12 +237,12 @@ export function bell(talks) {
       b.plate(142, 121, 116, 13, { bevel: [0, 5], ink: INK.brass, gloss: 0.95, shade: 7 });
       const px = 112 + bolt * 0.3,
         hx = 76 + bolt * 0.9;
-      b.plate(hx, by - 5, 14, 46, { bevel: 6, round: 7, ink: INK.gold, gloss: 0.96, shade: 5 });
+      b.plate(hx, by + 4, 14, 50, { bevel: 6, round: 7, ink: INK.gold, gloss: 0.96, shade: 5 });
       botch(b, folk.botch, px, 115, 0.98, {
         lean: mix(-0.12, 0.08, push),
         tilt: mix(-0.04, 0.12, push) + st.swing * 0.2,
-        left: [hx - px + 2, -66],
-        right: [hx - px + 8, -47],
+        left: [hx - px + 1, -50],
+        right: [hx - px + 7, -34],
         look: st.hits && f < 0.3 ? [-1, -0.5] : [-0.8, 0.2],
         shut: st.blink,
         glad: !busy && st.hits >= n,
