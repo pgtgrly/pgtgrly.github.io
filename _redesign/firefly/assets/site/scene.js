@@ -199,7 +199,7 @@ async function start() {
       L.end(gl, plan.dt ?? 0);
       ripple.send(gl);
       const shared = { ...L.values, noise: clouds, spill: SPILL, warm: WARM };
-      S.tend(held || !drawn);
+      if (held || drawn) S.tend(held);
       drawn = true;
       kit.onto(null);
       const heaven = () =>
@@ -283,7 +283,7 @@ async function start() {
     // the card is still busy with all that. The page needn't stand still for it
     const busy = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
-    for (let i = 0; i < 120 && gl.getSyncParameter(busy, gl.SYNC_STATUS) !== gl.SIGNALED; i++)
+    for (let i = 0; i < 120 && gl.clientWaitSync(busy, 0, 0) === gl.TIMEOUT_EXPIRED; i++)
       await new Promise((go) => setTimeout(go, 16));
     gl.deleteSync(busy);
   };
