@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A winter lake, drawn as a continuous band around the tea bowl.
 // The front looks through the two headlands towards the snowy peak.
-import { paper, line, place, brush, random, sin, oval, wash } from './paintbox.js';
+import { proof, line, place, brush, random, sin, oval, wash } from './paintbox.js';
 import { cobalt, dark, red, milk, gold } from './brushwork.js';
 
 function summit(c, r) {
@@ -58,7 +58,7 @@ function boat(c, colour) {
   line(c, 'M-39 20H27M-14 27L45 25', cobalt, 2.1);
 }
 export function scenery() {
-  return paper(1824, 376, (c) => {
+  return proof(1824, 376, (c) => {
     const r = random(817);
     c.fillStyle = wash(c, 0, 0, 0, 342, '#ecca91', milk, '#efe6cd', '#c2d3cf', milk);
     c.fillRect(0, 0, 1824, 376);

@@ -4,11 +4,11 @@
 import { clay } from './clay.js';
 import { pose } from './pose.js';
 import { wheel, coil, black } from './wheel.js';
-import { TAU, sin, cos, ease, paper, random, oval } from './paintbox.js';
+import { TAU, sin, cos, ease, proof, random, oval } from './paintbox.js';
 
 function grain() {
   const r = random(502);
-  return paper(224, 288, (c) => {
+  return proof(224, 288, (c) => {
     c.fillStyle = '#e3b66d';
     c.fillRect(0, 0, 224, 288);
     for (let i = 0; i < 810; i++)

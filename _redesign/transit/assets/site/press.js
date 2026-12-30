@@ -71,7 +71,7 @@ export function fit(i, k) {
 }
 export function print(w, h, paint, grade = 1, parts = 1, owner = roll) {
   const canvas = document.createElement('canvas');
-  const brush = canvas.getContext('2d', { willReadFrequently: true });
+  const brush = canvas.getContext('2d');
   let scale, pitch;
   const refresh = () => {
     scale = min(grade, density[owner]);

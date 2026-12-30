@@ -171,27 +171,33 @@ function pinholes(c, seed) {
 }
 export function poster(edition) {
   const [a, b] = ink[edition];
-  return impression(1050, 520, (c) => {
-    const one = name.length === 1;
-    ornamental(c, edition, name[0], 525, one ? 260 : 143, 1012, one ? 378 : 204, a, b);
-    if (!one) {
-      ornamental(c, edition, name.slice(1).join(' '), 525, 375, 771, 204, b, a);
-      for (const side of [-1, 1]) {
-        const x = 525 + 455 * side;
-        if (edition === 1) {
-          badge(c, x, 375, b, a);
-          for (const d of [-1, 1]) place(c, x, 375 + 72 * d, 0, 0.41, () => badge(c, 0, 0, a, b));
-        } else if (edition === 2) acanthus(c, x, 375, a, b);
-        else flourish(c, x, 375, -side, a);
+  return impression(
+    1050,
+    520,
+    (c) => {
+      const one = name.length === 1;
+      ornamental(c, edition, name[0], 525, one ? 260 : 143, 1012, one ? 378 : 204, a, b);
+      if (!one) {
+        ornamental(c, edition, name.slice(1).join(' '), 525, 375, 771, 204, b, a);
+        for (const side of [-1, 1]) {
+          const x = 525 + 455 * side;
+          if (edition === 1) {
+            badge(c, x, 375, b, a);
+            for (const d of [-1, 1]) place(c, x, 375 + 72 * d, 0, 0.41, () => badge(c, 0, 0, a, b));
+          } else if (edition === 2) acanthus(c, x, 375, a, b);
+          else flourish(c, x, 375, -side, a);
+        }
       }
-    }
-    rules(c, a, b, edition, one ? 477 : 260);
-    pinholes(c, 238 + edition);
-    c.globalCompositeOperation = 'source-atop';
-    scratch(c, 0, 0, 1050, 520, 2050);
-    c.fillStyle = wash(c, 40, 12, 870, 409, '#e6954f18', '#ba3a1400', '#011a1d0f', '#b4350a00');
-    c.fillRect(0, 0, 1050, 520);
-  });
+      rules(c, a, b, edition, one ? 477 : 260);
+      pinholes(c, 238 + edition);
+      c.globalCompositeOperation = 'source-atop';
+      scratch(c, 0, 0, 1050, 520, 2050);
+      c.fillStyle = wash(c, 40, 12, 870, 409, '#e6954f18', '#ba3a1400', '#011a1d0f', '#b4350a00');
+      c.fillRect(0, 0, 1050, 520);
+    },
+    1,
+    true,
+  );
 }
 export function news() {
   const r = random(2217);

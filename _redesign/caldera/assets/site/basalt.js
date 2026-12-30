@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A cooling basalt flow. The joints continue right across a row of letters.
 // One small seamless study supplies both the shell and its molten interior.
-import { max, paper, random } from './paintbox.js';
+import { dry, max, paper, proof, random } from './paintbox.js';
 import { nameRows } from './words.js';
 const SIDE = 6,
   STEP = 37,
@@ -70,7 +70,7 @@ function joints() {
   const edges = [];
   // Draw the entire grid once, including the neighbours just outside
   // the square: the opposite edges of both plates meet in the letters.
-  const shellTile = paper(SIZE, SIZE, (c) => {
+  const shellTile = proof(SIZE, SIZE, (c) => {
     c.fillStyle = '#f26818';
     c.fillRect(0, 0, SIZE, SIZE);
     for (let j = -1; j <= SIDE; j++)
@@ -115,7 +115,7 @@ function joints() {
       c.stroke(path);
     }
   });
-  return { shell: shellTile, lava };
+  return { shell: dry(shellTile), lava };
 }
 function release(tile) {
   if (tile) tile.width = tile.height = 1;

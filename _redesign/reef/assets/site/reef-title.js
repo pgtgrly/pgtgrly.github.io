@@ -2,7 +2,7 @@
 // One colony per line of the name. The distance to open water determines
 // the roundness of each letter and the angle of the light on its polyps.
 import words from './words.js';
-import { max, min, clip, mix, sin, cos, wash, paper, place, random, oval } from './paintbox.js';
+import { max, min, clip, mix, sin, cos, wash, paper, proof, place, random, oval } from './paintbox.js';
 import { colony } from './staghorn.js';
 import { bubbles, glint, low } from './tide.js';
 
@@ -82,7 +82,7 @@ function build({ text, m, width }, k) {
   const w = Math.ceil(width * k) + 42,
     h = Math.ceil(k * (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)) + 30;
   const rng = random(78601 + w);
-  const shell = paper(w, h, (c) => {
+  const shell = proof(w, h, (c) => {
     c.font = TYPE;
     c.translate(21, 15 + k * m.actualBoundingBoxAscent);
     c.scale(k, k);

@@ -1,6 +1,20 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A printed core keeps the fine serifs legible. Petals catch at its rim, then come loose in the current.
-import { paper, random, place, TAU, cos, sin, min, max, shadow, wash, clip } from './paintbox.js';
+import {
+  paper,
+  proof,
+  releasePaper,
+  random,
+  place,
+  TAU,
+  cos,
+  sin,
+  min,
+  max,
+  shadow,
+  wash,
+  clip,
+} from './paintbox.js';
 import words from './words.js';
 import { titleScale } from './stock.js';
 import { petals } from './flowers.js';
@@ -12,7 +26,7 @@ function print(pieces) {
   const names = words.name.trim().split(/\s+/);
   const rows = names.length === 1 ? names : [names[0], names.slice(1).join(' ')];
   const seeds = [];
-  const ink = paper(W, H, (c) => {
+  const ink = proof(W, H, (c) => {
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
     c.lineJoin = 'round';
@@ -65,6 +79,7 @@ function print(pieces) {
     },
     titleScale,
   );
+  releasePaper(ink);
   const halo = paper(
     W + 130,
     H + 130,

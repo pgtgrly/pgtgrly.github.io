@@ -3,7 +3,7 @@
 // keep just the foregrounds we can see or expect to see at the next stop.
 import { linked, prepared } from './linking.js';
 import { surface } from './surface.js';
-import { random, min, max, paper } from './paintbox.js';
+import { random, min, max, proof } from './paintbox.js';
 import { quad, ground, bath } from './pigment.js';
 
 function link(gl, fragment) {
@@ -74,7 +74,7 @@ function spread(gl, program) {
 function layer(gl, frame, sharp, draw) {
   const { w, h } = frame;
   const d = min(max(1, sharp * 1.14), Math.sqrt(1600000 / (w * h)), 2990 / max(w, h));
-  const source = paper(w, h, (c) => draw(c, w, h), d);
+  const source = proof(w, h, (c) => draw(c, w, h), d);
   const { width, height } = source;
   const handle = texture(gl, width, height, false);
   const c = source.getContext('2d');

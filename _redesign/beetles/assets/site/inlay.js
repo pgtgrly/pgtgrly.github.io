@@ -12,7 +12,7 @@ function plate(app) {
   if (!pearl) {
     const tile = document.createElement('canvas');
     tile.width = tile.height = N * DETAIL;
-    pearl = tile.getContext('2d', { willReadFrequently: true });
+    pearl = tile.getContext('2d');
     pearl.setTransform(DETAIL, 0, 0, DETAIL, tile.width / 2, tile.height / 2);
     pearl.lineCap = 'round';
   }

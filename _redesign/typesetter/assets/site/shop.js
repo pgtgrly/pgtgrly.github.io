@@ -22,7 +22,7 @@ function surface() {
 // Re-cut those surfaces in place instead of making new, full-sized canvases.
 export function casting() {
   const tile = document.createElement('canvas');
-  const c = tile.getContext('2d', { willReadFrequently: true });
+  const c = tile.getContext('2d');
   function cut(w, h, paint, d) {
     const width = Math.ceil(w * d),
       height = Math.ceil(h * d);
