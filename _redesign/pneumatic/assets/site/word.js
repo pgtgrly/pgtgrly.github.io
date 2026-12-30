@@ -5,7 +5,8 @@ import { softname } from './stage/softname.js';
 import { abs, cos, sin, hypot, max, min, mix, ease, PI, TAU } from './paintbox.js';
 
 const AWAY = 1e5,
-  THROW = 1.45; // seconds from the horn to a roof
+  THROW = 1.45, // seconds from the horn to a roof
+  NEXT = 0.2; // seconds at least between two that are thrown
 
 // `places`: where each letter belongs on the wall: x, y, w, h. `mouth`: [x, y, z] of the bell. `horn`: that of the horn at the
 // other end, `roofs` where each belongs in the end
@@ -16,6 +17,7 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
     return { i, p, piece, z: p.z, vz: 0, lean: 0, tip: 0, is: 'home', t: 9, red: 0, room: 0, glow: 0 };
   });
   const told = [];
+  let since = 9;
   const speed = (piece) => {
     let [x, y] = [0, 0];
     for (const q of piece.points) {
@@ -72,6 +74,7 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
     step(dt) {
       const goals = mail.goals();
       let moves = false;
+      since += dt;
       for (const l of letters) {
         const { piece, p, i } = l;
         l.t += dt;
@@ -81,6 +84,12 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
             out(l);
           } else {
             if (goals[i] >= way.long && mail.d[i] > way.long - 6) {
+              if (since < NEXT) {
+                mail.d[i] = way.long - 6;
+                mail.v[i] = 0;
+                continue;
+              }
+              since = 0;
               mail.out[i] = 2;
               l.is = 'thrown';
               l.t = 0;

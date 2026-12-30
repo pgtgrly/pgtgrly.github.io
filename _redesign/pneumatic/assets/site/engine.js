@@ -4,6 +4,7 @@ import { DARK, GOLD, LOOK, PIPE, ROOMS, SOLID } from './finish.js';
 import { STRIDE } from './clay.js';
 import { CELLS } from './gold.js';
 import { cross, unit } from './lens.js';
+import { soft } from './soft.js';
 import { max } from './paintbox.js';
 
 const BONES = 512, // things that move by themselves
@@ -32,6 +33,9 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
     solidDark = kit.program(DARK, text(SOLID), lump),
     pipeDark = kit.program(DARK, text(PIPE), slice),
     goldDark = kit.program(DARK, text(GOLD), ['at', 'face']);
+
+  // without smooth edges of its own the card gets some help
+  const rub = gl.getContextAttributes().antialias ? null : soft(kit);
 
   // what the sun sees
   const depth = kit.texture(false, gl.LINEAR);
@@ -261,7 +265,8 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
     gl.viewport(0, 0, SW, SH);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     all([solidDark, pipeDark, goldDark], { rows: shadeRows, bones, net, puff: view.puff, apart });
-    kit.onto(null);
+    if (rub) rub.begin();
+    else kit.onto(null);
     gl.clearColor(...back, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND);
@@ -284,6 +289,7 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
       time: view.time,
       apart,
     });
+    rub?.end();
   }
   return { lumps, lay, letters, rooms, draw, set, lively, knots, sharp, BONES };
 }

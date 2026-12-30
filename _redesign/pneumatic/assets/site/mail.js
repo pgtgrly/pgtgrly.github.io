@@ -13,6 +13,7 @@ import { ease, max, min, abs, mix } from './paintbox.js';
 export const MANY = 10;
 const FULL = 0.9, // how much wider the pipe gets around a letter
   HOLD = 1.35, // seconds that a pinch lasts
+  REACH = 1.78, // half the sheet of a letter's relief, in halves of the pipe
   WAVE = 950; // px a second that a puff of air runs
 
 export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
@@ -147,7 +148,7 @@ export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
       const { slices, step } = way;
       const wide = (k) => slices[max(0, min(slices.length - 1, k))].wide;
       const size = new Float32Array(to - from + 3);
-      for (let k = from; k <= to; k++) state.set([1, 0, -1, 0, 0, 0, 0, wide(k) * 1.55], k * 8);
+      for (let k = from; k <= to; k++) state.set([1, 0, -1, 0, 0, 0, 0, wide(k) * REACH], k * 8);
       const bump = (at, reach, power, f) => {
         for (
           let k = max(from - 1, Math.ceil((at - reach) / step));
@@ -164,7 +165,7 @@ export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
           long = min(1.5, 1 + abs(v[i]) / 2600);
         bump(d[i], w * 2.05 * long, (FULL * fat[i]) / long ** 0.5, (k, n, p, x) => {
           if (!slices[max(0, min(slices.length - 1, k))].glass) size[n] = max(size[n], p);
-          if (k < from || k > to || abs(x) > w * 1.55 + step || fat[i] < 0.5 || slices[k].glass) return;
+          if (k < from || k > to || abs(x) > w * REACH + step || fat[i] < 0.5 || slices[k].glass) return;
           const old = state[k * 8 + 2];
           if (old >= 0 && abs(state[k * 8 + 3]) < abs(x)) return;
           state[k * 8 + 2] = looks?.[i] ?? i;

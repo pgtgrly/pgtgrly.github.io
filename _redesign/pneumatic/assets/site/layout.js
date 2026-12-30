@@ -78,7 +78,11 @@ export function layout({ W, H, frames, name }) {
   const plug = go(W - span * 0.42, knot(0.36), 240 * e, 70 * e, R * 1.5, { room: CELLAR });
   // out of the cellar, round once more, and up into the horn
   const edge = W - 24 * e,
-    horn = { x: W - (wide ? 170 : 78) * e, page: end.top + H * 0.4, r: (wide ? 74 : 52) * e };
+    horn = {
+      x: W - (wide ? 170 : 74) * e,
+      page: end.picture.y + end.picture.h * (wide ? 0.72 : 0.8),
+      r: (wide ? 74 : 44) * e,
+    };
   go(edge - 6 * e, knot(0.6), 180 * e, 60 * e, R * 1.2, { room: CELLAR });
   go(edge, knot(1) + 40 * e, 80 * e, 60 * e, R, { room: last });
   go(edge, horn.page + 124 * e, 60 * e, 26 * e, R, { room: last });

@@ -1,7 +1,8 @@
-// Fetch, on the outside of the pipe, with his nose at the last of the letters.
+// Fetch, on the outside of the pipe, with his nose at the last of the letters. And once inside, where it is made of glass: he
+// is what keeps the two words apart.
 import { times, stand } from './clay.js';
 import { cross, unit } from './lens.js';
-import { abs, clip, ease, max, min } from './paintbox.js';
+import { abs, clip, ease, max, min, sin } from './paintbox.js';
 
 export function chase(k) {
   const { e, pipe, post, runner } = k,
@@ -51,6 +52,26 @@ export function chase(k) {
           big: 1.35,
         });
         shown = true;
+      }
+      const { split } = k,
+        d = (post.d[split] + post.d[split + 1]) / 2,
+        here = pipe.at(max(0, d));
+      if (!shown && here.glass && !post.out[split] && !post.out[split + 1]) {
+        // he makes room for whoever looks down the pipe
+        const near =
+          ease(1.6 - abs(here.p[1] + s.y + s.H / 2) / (here.wide * 2.6)) * (here.p[2] > k.far * 0.8);
+        runner({
+          on: stand([here.p[0] - near * here.wide * 0.7, here.p[1], here.p[2]], {
+            turn: [0.9 + 0.3 * sin(s.t * 1.1), s.t * 0.8, 0.5 * sin(s.t * 0.7)],
+          }),
+          pace: 0.8,
+          run: s.t * 1.5,
+          flap: 1.1 + 0.5 * sin(s.t * 9),
+          howl: 0.25,
+          wag: s.t * 13,
+          big: (here.wide / 58 / e) * 1.05,
+        });
+        shown = moves = true;
       }
       if (!shown) runner({ hide: true });
       return moves;

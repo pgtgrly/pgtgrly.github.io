@@ -15,17 +15,18 @@ export function roofs({ W, H, e, far, frames, last, wide, marks, eyeAtEnd }) {
   rows.forEach(([a, b], r) => {
     const some = marks.slice(a, b),
       gap = 0.2,
-      all = some.reduce((n, m) => n + m.w / m.h + gap, 0),
-      room = wide ? min(W * 0.62, 900 * e) : r ? W * 0.52 : W - 74 * e,
+      // the shorter word gets letters as large as those of the longer one
+      all = marks.slice(...rows[0]).reduce((n, m) => n + m.w / m.h + gap, 0),
+      room = wide ? min(W * 0.62, 900 * e) : W - 74 * e,
       h = min(room / all, pic.h * (wide ? 0.2 : 0.135)),
       z = r ? -260 * e : -560 * e,
       k = (far - z) / far;
     let x = pic.x + (wide ? W * 0.05 : 17 * e);
-    const line = pic.y + pic.h * (wide ? 0.62 : r ? 0.71 : 0.46);
-    some.forEach((m, i) => {
+    const line = pic.y + pic.h * (wide ? 0.62 : r ? 0.68 : 0.47);
+    some.forEach((m) => {
       const w = (h * m.w) / m.h,
         sx = x + w / 2 + (h * gap) / 2,
-        sy = -(line - h / 2 + [0, -9, 5, -14, 2, -7, 8, -4, 6, -10][(i * 3 + r) % 10] * e);
+        sy = h / 2 - line;
       x += w + h * gap;
       out.push({
         at: [cx + (sx - cx) * k, cy + (sy - cy) * k, z],

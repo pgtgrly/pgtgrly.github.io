@@ -37,7 +37,7 @@ export function front(k) {
   marks.forEach((m, i) => {
     c.paint(TIN, { rough: 0.5, gloss: 0.5 });
     const s = m.size * (64 / 62);
-    c.at([m.x - m.dx, -(m.line - m.size * (22 - 0) / 62), 30 * e], () => c.sheet(s, s, cut('mark', i))); // prettier-ignore
+    c.at([m.x - m.dx, -(m.line - m.size * 22 / 62), 11.9 * e], () => c.sheet(s, s, cut('mark', i))); // prettier-ignore
   });
 
   /* ---- the ledge ---- */
@@ -148,7 +148,7 @@ export function front(k) {
       away = off ? min(1, away + dt / 1.1) : max(0, away - dt / 1.4);
       const x = mix(W * 0.4 - 108 * e, W + 110 * e, away ** (off ? 1.6 : 1));
       crew.fetch({
-        at: [x, -L + (away > 0.55 ? sin(((away - 0.55) / 0.45) * PI) * 40 * e : 0), Z + 34 * e],
+        at: [x, -L + (away > 0.55 ? sin(((away - 0.55) / 0.45) * PI) * 40 * e : 0), Z + 76 * e],
         sit: 1 - min(1, away * 7),
         howl: (0.35 + 0.1 * sin(s.t * 2)) * (1 - min(1, away * 7)),
         turn: off || still ? 0 : PI,

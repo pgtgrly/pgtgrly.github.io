@@ -114,8 +114,8 @@
 /* ---- the sign ---- */
 .board h1 {
   margin: 0;
-  padding: 3.2rem 0 0 0.42em;
-  font: 700 clamp(2.6rem, 20.4vw, 8.4rem)/1.16 var(--head);
+  padding: 3.2rem 0 0 0.38em;
+  font: 700 clamp(2.6rem, 19.7vw, 8.4rem)/1.16 var(--head);
   text-transform: uppercase;
   letter-spacing: 0.012em;
   color: #0d3f47;
@@ -196,6 +196,10 @@
   align-content: center;
 }
 
+:is(.lit, .developing) .front .desk {
+  margin-bottom: 100svh;
+}
+
 /* ---- over the city ---- */
 .city {
   --ink: #fff3dc;
@@ -208,7 +212,7 @@ html:not(.lit, .developing) .city {
   background: #33245c;
 }
 .city .picture {
-  height: 54svh;
+  height: 58svh;
 }
 .city .words {
   padding-top: 1.4rem;

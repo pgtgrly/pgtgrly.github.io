@@ -64,19 +64,23 @@ void main() {
   vec4 c = paint;
   float rough = stuff.x, metal = stuff.y, gloss = stuff.z, open = air, there = 1.0;
 #ifdef PIPE
-  // the letter that travels inside is pressed through the brass
+  // the letter that travels inside is pressed through the brass: a satin face with a step around it
+  float ridge = 0.0, under = 0.0;
   if (letter > -0.5) {
-    vec2 q = inside.xy;
-    vec2 fit = clamp(q * 0.5 + 0.5, 0.0, 1.0);
-    vec3 h = texture(relief, (vec2(mod(letter, 4.0), floor(letter / 4.0)) + fit) * 0.25).rgb;
+    vec2 q = inside.xy, cell = vec2(mod(letter, 4.0), floor(letter / 4.0));
     float on = inside.z * step(max(abs(q.x), abs(q.y)), 1.0);
-    vec2 g = (h.yz - 0.5) * on;
-    vec2 t = vec2(g.x * level.x - g.y * level.y, g.x * level.y + g.y * level.x);
-    N = normalize(N - (across * t.x + along * t.y) * 1.5);
-    // rubbed bright on top, dull and dark in the hollow around it
-    float top = smoothstep(0.35, 0.85, h.x), foot = smoothstep(0.04, 0.3, h.x) * (1.0 - smoothstep(0.35, 0.7, h.x));
-    c.rgb *= mix(vec3(1.0), mix(vec3(1.0, 0.93, 0.82), vec3(1.16, 1.1, 1.0), top) * (1.0 - 0.42 * foot), on);
-    rough = mix(rough, mix(0.42, 0.13, top), on * max(top, foot));
+    vec4 h = texture(relief, (cell + clamp(q * 0.5 + 0.5, 0.0, 1.0)) * 0.25) * on;
+    vec2 g = (h.yz - 0.502 * on) * 2.0;
+    vec3 steep = across * (g.x * level.x - g.y * level.y) + along * (g.x * level.y + g.y * level.x);
+    float face = smoothstep(0.35, 0.65, h.x);
+    // its own shadow, away from the sun
+    vec2 to = vec2(dot(across, sun), dot(along, sun));
+    q += vec2(to.x * level.x + to.y * level.y, to.y * level.x - to.x * level.y) * 0.13;
+    under = on * (1.0 - face) * texture(relief, (cell + clamp(q * 0.5 + 0.5, 0.0, 1.0)) * 0.25).x;
+    ridge = -dot(steep, sun);
+    N = normalize(N * (1.0 + 0.6 * face) - steep * 0.9);
+    c.rgb = mix(c.rgb * (1.0 - 0.5 * h.a), vec3(1.0, 0.82, 0.46), face);
+    rough = mix(rough, mix(0.3, 0.42, face), clamp(h.a * 2.0, 0.0, 1.0));
   }
   bool facingFront = dot(normalize(Nn), V) > 0.0;
   if (glass > 0.5) there = 1.0;
@@ -130,6 +134,9 @@ void main() {
   vec3 light = body + f * (shine + ray[room] * spark) + c.rgb * (paint.a > 0.995 ? 0.0 : paint.a) * 1.6;
   float far = clamp((haze.w - P.z) * 0.00022, 0.0, 0.92);
   light = mix(light, haze.rgb, far * step(P.z, haze.w) * (1.0 - step(0.55, paint.a)));
+#ifdef PIPE
+  light *= (1.0 - 0.62 * under) * (1.0 + (ridge > 0.0 ? 1.5 : 0.95) * ridge);
+#endif
   light = light / (1.0 + max(light - 0.75, 0.0) * 0.55);
   o = vec4(sqrt(light), there);
 }`;

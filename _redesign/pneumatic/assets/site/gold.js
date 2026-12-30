@@ -23,6 +23,59 @@ function blow(solid) {
   return f;
 }
 
+// The same letter as a stamp that is pressed into brass: how high, how steep to the right and upwards, and how near a letter is
+export const STAMP = 96;
+function stamp(sign, face) {
+  const S = STAMP,
+    sheet = document.createElement('canvas');
+  sheet.width = sheet.height = S;
+  const c = sheet.getContext('2d', { willReadFrequently: true });
+  c.font = `700 100px ${face}`;
+  const m = c.measureText(sign),
+    [l, r] = [m.actualBoundingBoxLeft, m.actualBoundingBoxRight],
+    [t, b] = [m.actualBoundingBoxAscent, m.actualBoundingBoxDescent],
+    k = (S - 20) / max(l + r, t + b);
+  c.scale(k, k);
+  c.translate(S / 2 / k + (l - r) / 2, S / 2 / k + (t - b) / 2);
+  c.lineWidth = 3;
+  c.lineJoin = 'round';
+  c.fillText(sign, 0, 0);
+  c.strokeText(sign, 0, 0);
+  const ink = c.getImageData(0, 0, S, S).data;
+  let near = new Float32Array(S * S);
+  for (let i = 0; i < near.length; i++) near[i] = ink[i * 4 + 3] / 255;
+  // the mean over a few squares, first across, then down
+  const blur = (from, r) => {
+    let f = from;
+    for (const [a, b] of [
+      [1, S],
+      [S, 1],
+    ]) {
+      // prettier-ignore
+      const out = new Float32Array(S * S);
+      for (let j = 0; j < S; j++) {
+        let sum = 0;
+        for (let i = -r; i < S; i++) {
+          if (i + r < S) sum += f[(i + r) * a + j * b];
+          if (i - r > 0) sum -= f[(i - r - 1) * a + j * b];
+          if (i >= 0) out[i * a + j * b] = sum / (2 * r + 1);
+        }
+      }
+      f = out;
+    }
+    return f;
+  };
+  const high = blur(blur(near, 1), 1);
+  near = blur(blur(near, 4), 4);
+  const out = new Uint8Array(S * S * 4),
+    slope = (v) => 128 + max(-1, min(1, v * 1.5)) * 127;
+  for (let i = S; i < S * S - S; i++)
+    out.set([high[i] * 255, slope(high[i + 1] - high[i - 1]), slope(high[i - S] - high[i + S]), near[i] * 255], i * 4); // prettier-ignore
+  for (let i = 0; i < S; i++) for (const q of [i, S * S - 1 - i]) out.set([0, 128, 128, 0], q * 4);
+  sheet.width = sheet.height = 0;
+  return out;
+}
+
 // One letter: a square sheet with the letter in the middle, as high as `tall` of it
 export function* letter(sign, face) {
   const sheet = document.createElement('canvas');
@@ -58,26 +111,7 @@ export function* letter(sign, face) {
   yield;
   const most = f.reduce((a, b) => max(a, b), 0) || 1;
   const at = (x, y) => f[max(0, min(SIDE - 1, y)) * SIDE + max(0, min(SIDE - 1, x))] / most;
-  // the relief that shows through the brass: the letter as a stamp with soft shoulders, how high it is and how steep
-  let soft = cover;
-  for (let r = 0; r < 4; r++) {
-    const out = new Float32Array(SIDE * SIDE);
-    for (let y = 1; y < SIDE - 1; y++)
-      for (let x = 1; x < SIDE - 1; x++) {
-        const i = y * SIDE + x,
-          across = (j) => soft[j - 1] + 2 * soft[j] + soft[j + 1];
-        out[i] = (across(i - SIDE) + 2 * across(i) + across(i + SIDE)) / 16;
-      }
-    soft = out;
-  }
-  const relief = new Uint8Array(SIDE * SIDE * 4),
-    slope = (v) => 128 + max(-1, min(1, v * 1.7)) * 127;
-  for (let y = 0; y < SIDE; y++)
-    for (let x = 0; x < SIDE; x++) {
-      const i = y * SIDE + x,
-        edge = !x || !y || x === SIDE - 1 || y === SIDE - 1;
-      relief.set(edge ? [0, 128, 128, 255] : [soft[i] * 255, slope(soft[i + 1] - soft[i - 1]), slope(soft[i - SIDE] - soft[i + SIDE]), 255], i * 4); // prettier-ignore
-    }
+  const relief = stamp(sign, face);
   yield;
   return {
     sign,

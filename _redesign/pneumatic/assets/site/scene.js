@@ -1,6 +1,6 @@
 // The house with its pipe. layout.js says where everything is, mail.js and word.js move the letters, engine.js draws, and
 // drive.js says when.
-import { surface } from './surface.js';
+import { lowPower, surface } from './surface.js';
 import { card } from './stage/card.js';
 import { level } from './stage/levels.js';
 import { ahead } from './stage/ahead.js';
@@ -55,6 +55,7 @@ function written(h1) {
         middle = (r.top + r.bottom) / 2 + scrollY;
       out.push({
         x: r.left + scrollX,
+        w: r.width,
         line: middle + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2,
         size,
       });
@@ -63,7 +64,7 @@ function written(h1) {
 }
 
 async function start() {
-  if (!(await surface(canvas, { depth: true, colour: false, antialias: true }))) return;
+  if (!(await surface(canvas, { depth: !lowPower, colour: false, antialias: true }))) return;
   const gl = canvas.getContext('webgl2'),
     kit = card(gl),
     how = HOW[level.now] ?? HOW.light,
@@ -157,6 +158,8 @@ async function start() {
       apps,
       tiles,
       word: name,
+      // the last letter of the first word
+      split: document.querySelector('h1').textContent.trim().split(/\s+/)[0].length - 1,
       awake: 6,
       time: 0,
       intro: k?.intro ?? OPENING,

@@ -1,12 +1,13 @@
-// The cellar. The pipe makes a knot here that is too tight for ten letters: they jam, and the gauge climbs into the red.
+// The cellar. The pipe makes a knot here that is too tight for ten letters, and they jam. Botch stands on it and pumps, and
+// the gauge climbs into the red.
 import { stand } from './clay.js';
-import { BRASS, COPPER } from './fittings.js';
+import { BRASS, COPPER, STEEL } from './fittings.js';
 import { cut } from './prints.js';
 import { curve } from './front.js';
 import { ease, min, mix, random, sin, PI } from './paintbox.js';
 
 export function cellar(k) {
-  const { c, e, W, H, bone, set, pipe, post, dug } = k,
+  const { c, e, W, H, bone, set, pipe, post, dug, crew } = k,
     [top, low] = dug,
     deep = low - top;
   c.in(5).on(0);
@@ -19,8 +20,8 @@ export function cellar(k) {
     c.at([x, -(top + 30 * e + row * 17 * e), 1 * e], () => c.box(41 * e, 14 * e, 5 * e, 1.5 * e));
   }
   // the gauge
-  const m = [W * (k.wide ? 0.42 : 0.4), -(top + deep * 0.62), 120 * e],
-    r = 54 * e;
+  const m = [k.wide ? W * 0.42 : W * 0.47, -(top + deep * 0.5), 60 * e],
+    r = 52 * e;
   c.at(m, { turn: [PI / 2, 0, 0] }, () => {
     c.paint(...BRASS).lathe([[0, -16 * e], [r, -16 * e], [r * 1.06, -8 * e], [r * 1.1, 6 * e], [r * 1.02, 12 * e], [r * 0.94, 8 * e], [r * 0.94, 0]], 40); // prettier-ignore
   });
@@ -32,6 +33,21 @@ export function cellar(k) {
   c.on(needle).paint('#c5301f', { rough: 0.3, gloss: 1 });
   c.at([0, r * 0.3, 0], () => c.box(4 * e, r * 0.86, 3 * e, 1 * e));
   c.paint(...BRASS).at([0, 0, 1 * e], { turn: [PI / 2, 0, 0] }, () => c.rod(8 * e, 6 * e, 18));
+  // the pump is screwed into the pipe
+  const under = pipe.nearestTo([W - min(W, 900 * e) * 0.42, -(top + deep * 0.84), 345 * e]),
+    foot = pipe.at(under),
+    pump = bone(),
+    handle = bone();
+  c.on(pump).paint(...COPPER);
+  c.at([0, 3 * e, 0], () => c.rod(12 * e, 12 * e, 18));
+  c.paint('#1f7f7a', { rough: 0.25, gloss: 1 }).at([0, 22 * e, 0], () => c.rod(7.5 * e, 34 * e, 18));
+  c.paint(...BRASS).at([0, 39 * e, 0], () => c.rod(9 * e, 5 * e, 18));
+  c.on(handle)
+    .paint(...STEEL)
+    .at([0, -14 * e, 0], () => c.rod(2 * e, 34 * e, 8));
+  c.paint('#7a4427', { rough: 0.4, gloss: 0.8 }).at([0, 3 * e, 0], { turn: [0, 0, PI / 2] }, () =>
+    c.rod(3.4 * e, 34 * e, 10),
+  );
   // steam from the seams
   const puffs = Array.from({ length: 12 }, (_, i) => {
     const b = bone();
@@ -43,7 +59,9 @@ export function cellar(k) {
     v = 0,
     angle = 0,
     due = 0,
-    next = 0;
+    next = 0,
+    t = 0,
+    down = 0;
   const jam = pipe.of(k.plug);
   return {
     top,
@@ -69,7 +87,39 @@ export function cellar(k) {
         Object.assign(q, { t: 0, p: at.p.map((x, r) => x + at.n[r] * at.wide), s: q.i % 2 ? 1 : -1 });
         if (next % 3 === 0) k.tell('strain', press);
       }
-      let moves = press > 0.02;
+      // the more there is in the way, the harder he works
+      const busy = n > 0 && post.plug === jam;
+      if (busy || t % 1 > 0.04) t += dt * mix(0.9, 1.9, press);
+      const stroke = t % 1,
+        was = down;
+      down =
+        stroke < 0.62
+          ? ease(stroke / 0.5) * (stroke < 0.5) + (stroke >= 0.5)
+          : 1 - ease((stroke - 0.62) / 0.38);
+      if (busy && was < 0.9 && down >= 0.9) {
+        v -= 9;
+        post.kick(0.7, under, true);
+        post.kick(0.7, under, false);
+        k.tell('hiss', 0.5);
+      }
+      const base = [foot.p[0], foot.p[1] + foot.wide * (0.94 + (post.width(under) - 1)), foot.p[2]],
+        lift = (1 - down) * 24 * e;
+      set(pump, stand([base[0] + 21 * e, base[1], base[2] + 4 * e]));
+      set(handle, stand([base[0] + 21 * e, base[1] + 46 * e + lift, base[2] + 4 * e]));
+      crew.botch({
+        at: [base[0] - 13 * e, base[1] + 1 * e, base[2]],
+        turn: 0.95,
+        crouch: down * 0.75,
+        lean: 0.12 + 0.3 * down,
+        arms: [1.75 - 0.75 * down, 1.75 - 0.75 * down],
+        out: [-0.05, -0.05],
+        bend: [0.12, 0.12],
+        look: [-0.5, busy && press > 0.75 ? 0.5 : -0.35],
+        wag: press > 0.7 ? 0.3 * sin(s.t * 33) : 0,
+        blink: s.t % 3.1 < 0.13 ? 1 : 0,
+        big: 0.66,
+      });
+      let moves = press > 0.02 || busy;
       for (const q of puffs) {
         q.t += dt * 1.5;
         if (q.t > 1) {
