@@ -231,6 +231,17 @@ else {
     setTimeout(idle, 60);
   };
   setTimeout(idle, 1200);
+  // behind the loader there is nobody to wait for: every plate is got ready there
+  const left = () => sheets.reduce((n, s) => n + (s.due ? 1 + (s.plate.needs?.length ?? 0) : 0), 0);
+  const whole = async () => {
+    for (let s; window.loading.on && (s = sheets.find((one) => one.due)); ) {
+      s.ready();
+      window.loading.to(1 - left() / jobs);
+      await new Promise((go) => setTimeout(go));
+    }
+  };
+  const jobs = Math.max(1, left());
+  window.loading?.wait(whole());
 }
 window.world = {
   run: (n) => {

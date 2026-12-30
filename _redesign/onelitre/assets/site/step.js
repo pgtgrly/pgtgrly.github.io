@@ -88,6 +88,7 @@ export function advance(dt) {
     if (now || still) led.rest();
   }
   if (!still) {
+    if (window.loading?.on) since = 0;
     if (state.opening && since > 1.5) {
       state.opening = false;
       if (!state.phase) {

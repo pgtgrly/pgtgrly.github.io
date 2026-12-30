@@ -350,6 +350,19 @@ function prepare() {
     }
   };
   whenIdle(next);
+  // Behind the loader nobody is walking yet, so the map and all levels are made there.
+  const whole = async () => {
+    while (window.loading.on) {
+      if (walk.warm()) {
+        const n = low ? -1 : LEVELS.findIndex((_, i) => !made[i]);
+        if (n < 0) return;
+        level(n);
+        window.loading.to((n + 1) / LEVELS.length);
+      }
+      await new Promise((go) => setTimeout(go));
+    }
+  };
+  window.loading?.wait(whole());
 }
 // Map the plain page or previous turn to the corresponding island.
 // Where possible leave the selected app, its link and selector together.

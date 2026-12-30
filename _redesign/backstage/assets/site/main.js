@@ -319,7 +319,8 @@ let was = null,
   gagAt = 9,
   began = 0;
 function script(dt) {
-  intro += v < 0.03 && !still ? dt : 0;
+  // the show begins when the curtain is up
+  intro += v < 0.03 && !still && !window.loading?.on ? dt : 0;
   const L0 = hero.letters,
     V0 = L0.filter((l) => l.line === 0).at(-1),
     front = v < 0.02 && th < 0.4;

@@ -116,7 +116,12 @@ if (slow) root.classList.add('slow');
 fit();
 restore(arrive);
 state.u = where();
-if (state.live && pin == null && state.u < 0.5) state.n = TODAY - 17;
+// The days count up to today, once somebody can see them.
+const early = () => {
+  if (state.live && pin == null && state.u < 0.5) state.n = TODAY - 17;
+};
+early();
+if (window.loading?.on) window.loading.opened.then(early);
 let waiting = 0;
 const redraw = () => {
   if (state.live || pin != null || document.hidden || waiting) return;

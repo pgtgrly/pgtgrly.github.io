@@ -154,7 +154,7 @@ function walkOn(dt) {
     w.u = w.still ? to : w.u + (to - w.u) * (1 - Math.exp(-dt * 13));
     if (Math.abs(to - w.u) < 0.0004) w.u = to;
     if (Math.abs(to - w.u) > 0.02 && walk.X) walk.X *= Math.exp(-dt * 4);
-    if (intro > 0) intro = w.still || wantU() > 0.03 ? 0 : Math.max(0, intro - dt / 1.9);
+    if (intro > 0 && !window.loading?.on) intro = w.still || wantU() > 0.03 ? 0 : Math.max(0, intro - dt / 1.9);
   }
   // The cloud turns to show its depth only at the entrance. All the later inscriptions stay aligned.
   sway.X = 0;
