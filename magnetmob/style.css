@@ -169,7 +169,8 @@ a.store-badge:hover { border-color: var(--gold); color: #fff; }
 .finish { margin: 44px 0 0; }
 .alive body { position: relative; overflow-x: clip; }
 .alive .road, .alive .crowd { position: absolute; top: 0; left: 0; pointer-events: none; }
-.alive .crowd { position: fixed; z-index: 3; width: 100%; height: 100%; }
+.alive body { touch-action: manipulation; }
+.alive .crowd { position: fixed; z-index: 3; width: 100%; height: 100vh; }
 .alive .site-header, .alive main, .alive .site-footer { position: relative; z-index: 1; }
 .alive .gate { display: block; width: min(860px, 100%); height: 290px; margin: 48px 0; }
 .alive .section-head { max-width: none; margin-bottom: 64px; }

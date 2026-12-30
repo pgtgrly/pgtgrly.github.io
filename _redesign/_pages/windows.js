@@ -186,8 +186,9 @@ const ORDER = [
 const HEAVY = [0, 260, 520, 900];
 const LONG = [0, 3.4, 4, 4.6];
 class WordWindow extends Window {
-  constructor() {
+  constructor(level) {
     super();
+    this.level = level;
     this.turn = 0;
     this.t = 0;
     this.speed = 0;
@@ -202,6 +203,7 @@ class WordWindow extends Window {
         if (roll() > 0.16) this.small.push({ x, y, letter: every[Math.floor(roll() * every.length)] });
     this.gap = gap;
     this.next();
+    if (this.level === 'still') this.t = 1.4; // the word is there
   }
   next() {
     const [word, n] = ORDER[this.turn % ORDER.length];

@@ -39,6 +39,8 @@ For a quick check of the shared controls, run these from the top of the repo wit
 | Phone text shadows in each built world, the blog and a post | `node _redesign/_tools/browser/lettering.mjs` |
 | The four apps as small working models, without a browser | `node --test _redesign/_tools/toys.test.mjs` |
 
+The pages of the apps (`/magnetmob/`, `/afterarc/`, `/drizzl/`, `/lexora/`, `/apps/`) and `/studio/` play too. Their scripts are in `_redesign/_pages/`, and use the same models. `node _redesign/_tools/alive.mjs` makes one file of each, `<page>/alive.js`, and `worlds put` does it by itself. Change the source and never `alive.js`. Without a script each page is complete, `?quality=low` and `?quality=still` show it as a weak phone does and at rest, and `power` in `_pages/stage.js` is the one place that decides how much a device gets.
+
 Use `worlds check` for the scenes themselves. For timing on a Mac and a phone on the same Wi-Fi, the [Mac launcher](_tools/mac/start.sh) gives the full Terminal command. Its `--time` mode runs both passes and keeps the results on that Mac.
 
 What it needs: Python 3, Ruby and Bundler for all of it. For anything that opens a browser, also [Node](https://nodejs.org) and, once, `cd _redesign/_tools && npm install && npx playwright install chromium`. For cutting typefaces, `pip3 install fonttools brotli`. When something is missing, the command says so and how to get it.

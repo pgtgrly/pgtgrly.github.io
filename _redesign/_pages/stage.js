@@ -105,13 +105,28 @@ export function scrolled(dt) {
   return scroll;
 }
 
-// --- a tap anywhere that is not on something with a job of its own, and not the end of marking some text
+// --- a tap anywhere that is not on something with a job of its own, and not the end of a scroll or of marking some text.
+// Phones say `click` only on things they take for buttons, so this listens to the finger itself.
 export function taps(tell, target = document) {
-  target.addEventListener('click', (e) => {
+  let down = null;
+  let last = -1e4;
+  const told = (e) => {
     if (e.target.closest?.('a, button, summary, input, label, [role="button"]')) return;
     if (String(getSelection() ?? '')) return;
+    last = performance.now();
     tell(e.clientX, e.clientY, e);
+  };
+  target.addEventListener(
+    'pointerdown',
+    (e) => (down = e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY, at: performance.now() } : null),
+  );
+  target.addEventListener('pointercancel', () => (down = null));
+  target.addEventListener('pointerup', (e) => {
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.at < 600)
+      told(e);
+    down = null;
   });
+  target.addEventListener('click', (e) => performance.now() - last > 900 && !window.PointerEvent && told(e));
 }
 
 // --- a canvas and how many dots it gets. The weak level never has more than half a million, whatever the screen says.
@@ -124,6 +139,13 @@ export function surface(canvas, wide, high, most = 3e6) {
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
   return { c, ratio };
 }
+
+// A canvas that stands over the whole screen, as big as the screen gets: on a phone the browser's own bars come and go, and
+// it must not be stretched then. The style gives it 100% by 100vh.
+export const over = (canvas) => [
+  canvas.offsetWidth || document.documentElement.clientWidth,
+  Math.max(canvas.offsetHeight, innerHeight),
+];
 
 export function layer(className, before = null) {
   const canvas = document.createElement('canvas');

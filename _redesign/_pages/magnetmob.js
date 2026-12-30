@@ -4,7 +4,20 @@
 // round the App Store button. A tap anywhere is the magnet: it pulls the crowd, the coins and the letters of the headline.
 import { apart, clamp, dice, mix, smooth } from '../_base/assets/site/toys/play.js';
 import { after } from '../_base/assets/site/toys/crowd.js';
-import { box, clock, layer, letters, on, power, scroll, scrolled, shaped, surface, taps } from './stage.js';
+import {
+  box,
+  clock,
+  layer,
+  letters,
+  on,
+  over,
+  power,
+  scroll,
+  scrolled,
+  shaped,
+  surface,
+  taps,
+} from './stage.js';
 import { BACK, CHEER, STAND, coin, gate as panel, magnet, post, troop } from './army.js';
 
 const START = 2;
@@ -644,7 +657,7 @@ function measure() {
 }
 
 function paint() {
-  ({ c, ratio } = surface(canvas, innerWidth, innerHeight));
+  ({ c, ratio } = surface(canvas, ...over(canvas)));
   cast = troop(size, ratio);
   stand();
 }

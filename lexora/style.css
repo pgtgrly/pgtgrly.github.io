@@ -165,6 +165,7 @@ strong { color: var(--ink); font-weight: 650; }
 
 /* The words that come back. The script puts them in: without it the page is as it was. */
 .finish { padding-block: 0 4.5rem; text-align: center; }
+.alive body { touch-action: manipulation; }
 .again { padding-block: 3.5rem; }
 .again.first { padding-block: 2.2rem 0; }
 .again.last { padding-block: 5rem 3rem; }

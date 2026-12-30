@@ -5,7 +5,20 @@
 // A tap is Blast: a ring of force runs out from the finger and shatters everything on the screen.
 import { clamp, dice, mix, smooth, turn } from '../_base/assets/site/toys/play.js';
 import { crystal } from './gem.js';
-import { box, clock, layer, letters, on, power, scroll, scrolled, shaped, surface, taps } from './stage.js';
+import {
+  box,
+  clock,
+  layer,
+  letters,
+  on,
+  over,
+  power,
+  scroll,
+  scrolled,
+  shaped,
+  surface,
+  taps,
+} from './stage.js';
 
 const SLOW = 0.95; // of the ring's width, each second, at the first catch
 const FASTER = 0.045; // with each catch, up to
@@ -22,7 +35,8 @@ const $ = (q, from = document) => from.querySelector(q);
 const canvas = layer('arena');
 let c;
 let ratio = 1;
-let [W, H] = [innerWidth, innerHeight];
+let [W, H] = [innerWidth, innerHeight]; // the window. Its height changes when a phone's bars come and go
+let tall = H; // and how high the canvas is
 let phone = false;
 let time = 0;
 const ring = { x: 0, y: 0, a: 1, b: 1, n: 2 }; // |x / a|^n + |y / b|^n = 1: a circle, or the edge of the screen
@@ -81,6 +95,7 @@ const inward = (x, y) => {
 };
 
 function frameNow() {
+  H = innerHeight;
   const y = scrollY;
   const [first, last] = stages;
   const edge = { x: W / 2, y: H / 2, a: W / 2 - 3, b: H / 2 - 3, n: phone ? 9 : 11 };
@@ -433,7 +448,7 @@ function gemAt(x, y, r, jolt, cracked) {
 function picture() {
   const top = scrollY;
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
-  c.clearRect(0, 0, W, H);
+  c.clearRect(0, 0, W, tall);
   // the rim
   c.beginPath();
   for (let i = 0; i <= 96; i++) {
@@ -577,7 +592,7 @@ function along(t) {
 
 // --- where everything stands
 function measure() {
-  [W, H] = [innerWidth, innerHeight];
+  [W, H] = [document.documentElement.clientWidth || innerWidth, innerHeight];
   phone = W <= 860;
   for (const l of titles) l.el.style.transform = l.says = '';
   const mark = box($('.ring'));
@@ -651,7 +666,8 @@ function measure() {
 }
 
 function paint() {
-  ({ c, ratio } = surface(canvas, W, H));
+  tall = over(canvas)[1];
+  ({ c, ratio } = surface(canvas, W, tall));
   frameNow();
   const [b] = pairs;
   if (outside(b.x, b.y))

@@ -273,11 +273,25 @@ scroll.y = y;
 return scroll;
 }
 function taps(tell, target = document) {
-target.addEventListener('click', (e) => {
+let down = null;
+let last = -1e4;
+const told = (e) => {
 if (e.target.closest?.('a, button, summary, input, label, [role="button"]')) return;
 if (String(getSelection() ?? '')) return;
+last = performance.now();
 tell(e.clientX, e.clientY, e);
+};
+target.addEventListener(
+'pointerdown',
+(e) => (down = e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY, at: performance.now() } : null),
+);
+target.addEventListener('pointercancel', () => (down = null));
+target.addEventListener('pointerup', (e) => {
+if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.at < 600)
+told(e);
+down = null;
 });
+target.addEventListener('click', (e) => performance.now() - last > 900 && !window.PointerEvent && told(e));
 }
 function surface(canvas, wide, high, most = 3e6) {
 const cap = power.level === 'full' ? most : 460000;
@@ -288,6 +302,10 @@ const c = canvas.getContext('2d');
 c.setTransform(ratio, 0, 0, ratio, 0, 0);
 return { c, ratio };
 }
+const over = (canvas) => [
+canvas.offsetWidth || document.documentElement.clientWidth,
+Math.max(canvas.offsetHeight, innerHeight),
+];
 function layer(className, before = null) {
 const canvas = document.createElement('canvas');
 canvas.className = className;
@@ -362,7 +380,7 @@ plain.textContent = says;
 el.append(plain, inner);
 return out;
 }
-return { power, on, clock, scroll, scrolled, taps, surface, layer, box, shaped, letters };
+return { power, on, clock, scroll, scrolled, taps, surface, over, layer, box, shaped, letters };
 })();
 const m0 = (() => {
 const { clamp, dice, mix } = m1;

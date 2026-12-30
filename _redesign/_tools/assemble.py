@@ -182,6 +182,7 @@ elif new and not AGAIN: put('content/looks.yml', said + ''.join(f'- {n}\n' for n
 elif new: print('Not in content/looks.yml, so nobody gets them yet:', ', '.join(new), ' Put them in with: _redesign/_tools/worlds wake', ' '.join(new))
 for top in (OUT + WORLDS, AT): squeeze.folder(top) # smaller scripts and styles: no comments, no spare spaces, every line where it was
 put('_includes/remix/pick.html', read(f'{LIVE}/pick.html').replace('/*ASKS*/', ', '.join('{{ ' + e + ' | jsonify }}' for e in asks)))
+if shutil.which('node'): subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alive.mjs'), OUT], check=True, stdout=subprocess.DEVNULL) # the app pages: one script for each, made from _pages/ and the toys
 notice.folder(OUT, leave=['content/'] if AGAIN else []) # every page, script and style says whose it is, also the ones made here
 if shutil.which('node'): # does every import lead somewhere? A world with a broken one shows only its words
     broken = subprocess.run(['node', '--experimental-vm-modules', '--no-warnings', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib', 'imports.mjs'), OUT, 'remix', '--preload'], capture_output=True, text=True); assert broken.returncode == 0, broken.stdout + broken.stderr

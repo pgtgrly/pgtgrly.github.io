@@ -309,11 +309,25 @@ scroll.y = y;
 return scroll;
 }
 function taps(tell, target = document) {
-target.addEventListener('click', (e) => {
+let down = null;
+let last = -1e4;
+const told = (e) => {
 if (e.target.closest?.('a, button, summary, input, label, [role="button"]')) return;
 if (String(getSelection() ?? '')) return;
+last = performance.now();
 tell(e.clientX, e.clientY, e);
+};
+target.addEventListener(
+'pointerdown',
+(e) => (down = e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY, at: performance.now() } : null),
+);
+target.addEventListener('pointercancel', () => (down = null));
+target.addEventListener('pointerup', (e) => {
+if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.at < 600)
+told(e);
+down = null;
 });
+target.addEventListener('click', (e) => performance.now() - last > 900 && !window.PointerEvent && told(e));
 }
 function surface(canvas, wide, high, most = 3e6) {
 const cap = power.level === 'full' ? most : 460000;
@@ -324,6 +338,10 @@ const c = canvas.getContext('2d');
 c.setTransform(ratio, 0, 0, ratio, 0, 0);
 return { c, ratio };
 }
+const over = (canvas) => [
+canvas.offsetWidth || document.documentElement.clientWidth,
+Math.max(canvas.offsetHeight, innerHeight),
+];
 function layer(className, before = null) {
 const canvas = document.createElement('canvas');
 canvas.className = className;
@@ -398,12 +416,12 @@ plain.textContent = says;
 el.append(plain, inner);
 return out;
 }
-return { power, on, clock, scroll, scrolled, taps, surface, layer, box, shaped, letters };
+return { power, on, clock, scroll, scrolled, taps, surface, over, layer, box, shaped, letters };
 })();
 const m0 = (() => {
 const { clamp, dice, mix, smooth, turn } = m1;
 const { crystal } = m2;
-const { box, clock, layer, letters, on, power, scroll, scrolled, shaped, surface, taps } = m3;
+const { box, clock, layer, letters, on, over, power, scroll, scrolled, shaped, surface, taps, } = m3;
 const SLOW = 0.95; // of the ring's width, each second, at the first catch
 const FASTER = 0.045; // with each catch, up to
 const FAST = 1.5;
@@ -418,7 +436,8 @@ const $ = (q, from = document) => from.querySelector(q);
 const canvas = layer('arena');
 let c;
 let ratio = 1;
-let [W, H] = [innerWidth, innerHeight];
+let [W, H] = [innerWidth, innerHeight]; // the window. Its height changes when a phone's bars come and go
+let tall = H; // and how high the canvas is
 let phone = false;
 let time = 0;
 const ring = { x: 0, y: 0, a: 1, b: 1, n: 2 }; // |x / a|^n + |y / b|^n = 1: a circle, or the edge of the screen
@@ -472,6 +491,7 @@ const gy = (Math.sign(dy) * (Math.abs(dy) / ring.b) ** (ring.n - 1)) / ring.b;
 return Math.atan2(-gy, -gx);
 };
 function frameNow() {
+H = innerHeight;
 const y = scrollY;
 const [first, last] = stages;
 const edge = { x: W / 2, y: H / 2, a: W / 2 - 3, b: H / 2 - 3, n: phone ? 9 : 11 };
@@ -795,7 +815,7 @@ c.restore();
 function picture() {
 const top = scrollY;
 c.setTransform(ratio, 0, 0, ratio, 0, 0);
-c.clearRect(0, 0, W, H);
+c.clearRect(0, 0, W, tall);
 c.beginPath();
 for (let i = 0; i <= 96; i++) {
 const [q, w] = [Math.cos((i / 48) * Math.PI), Math.sin((i / 48) * Math.PI)];
@@ -930,7 +950,7 @@ const [a, b] = [spot(t - 0.02), spot(t + 0.02)];
 return Math.max(30, Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.04);
 }
 function measure() {
-[W, H] = [innerWidth, innerHeight];
+[W, H] = [document.documentElement.clientWidth || innerWidth, innerHeight];
 phone = W <= 860;
 for (const l of titles) l.el.style.transform = l.says = '';
 const mark = box($('.ring'));
@@ -1000,7 +1020,8 @@ dy: 0,
 paint();
 }
 function paint() {
-({ c, ratio } = surface(canvas, W, H));
+tall = over(canvas)[1];
+({ c, ratio } = surface(canvas, W, tall));
 frameNow();
 const [b] = pairs;
 if (outside(b.x, b.y))

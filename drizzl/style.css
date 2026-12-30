@@ -181,7 +181,7 @@ section:not(.hero) { padding-block: var(--space-section); }
 /* The sandbox. Only when the script runs: without it the page is as it was. */
 .basin { text-align: center; }
 .play { display: none; }
-.alive body { position: relative; overflow-x: hidden; }
+.alive body { position: relative; overflow-x: hidden; touch-action: manipulation; }
 .alive .sand { position: absolute; z-index: 3; pointer-events: none; image-rendering: pixelated; }
 .alive .hero { isolation: auto; overflow: visible; padding-top: 9.5rem; }
 .alive .hero h1 { font-size: 11.5rem; line-height: .86; }
