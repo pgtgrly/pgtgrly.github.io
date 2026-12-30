@@ -1,0 +1,16 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A biro fills in the bar by hand, and gets carried away beside it. {% endcomment -%}
+<style>
+#first-view { background: #fbfaf4; color: #22319c; --words: 38svh; }
+.back { background: linear-gradient(90deg, #0000 8%, #e2606066 8% calc(8% + 2px), #0000 0), repeating-linear-gradient(#0000 0 27px, #b9c6ea 27px 28px), #fbfaf4; transform-origin: 50% 0; }
+.box svg { fill: none; stroke: #22319c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.box .part { stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - clamp(0, (var(--q) - var(--at)) * 7, 1)); }
+.box .red { stroke: #e0403a; }
+.pen { position: absolute; left: 9%; top: 62%; width: 80%; height: 0; transform: translateX(calc(var(--p) * 97%)); }
+.pen svg { position: absolute; left: 0; bottom: -0.6rem; width: 4.6rem; height: 6.6rem; animation: scribbles 0.17s infinite alternate ease-in-out; will-change: transform; }
+@keyframes scribbles { from { transform: translateY(0.6rem); } to { transform: translateY(-1.7rem); } }
+#first-view[data-open]:has(.back) { perspective: 80rem; }
+#first-view[data-open] .loader { animation: turned 0.7s both cubic-bezier(0.5, 0, 0.8, 0.5); transform-origin: 50% 0; }
+@keyframes turned { to { transform: rotateX(100deg); } }
+</style>
+<div class="back"></div><div class="art"><div class="box"><svg viewBox="0 0 360 300"><g transform="translate(0 88)"><path d="M28 50q150-6 304 2 3 24-1 52-150 6-302-1-4-28-1-53z"/><path class="part" style="stroke-dashoffset:calc(1 - var(--q))" pathLength="1" d="M34 92L40 96L48 58L56 96L64 58L72 96L80 58L88 96L96 58L104 96L112 58L120 96L128 58L136 96L144 58L152 96L160 58L168 96L176 58L184 96L192 58L200 96L208 58L216 96L224 58L232 96L240 58L248 96L256 58L264 96L272 58L280 96L288 58L296 96L304 58L312 96L320 58"/></g><g><path class="part" pathLength="1" style="--at:.08" d="M66 76l12-30 12 30-31-19h38z"/><path class="part red" pathLength="1" style="--at:.22" d="M146 74c-30-20-10-40 0-24 10-16 32 4 0 24z"/><path class="part" pathLength="1" style="--at:.36" d="M200 70h46V40h-46zM212 40V26M234 40V26M213 52h2M231 52h2M214 62h18M200 50h-9v12M246 50h9v12"/><path class="part" pathLength="1" style="--at:.52" d="M296 72q-16-34 6-40t18 18-14 12-4-14 6 0"/><path class="part red" pathLength="1" style="--at:.64" d="M52 250q10-20 20 0t20 0 20 0 20 0M126 244l12 7-10 9"/><path class="part" pathLength="1" style="--at:.76" d="M196 262h48l10-18h-14l-6-14h-24l-6 14h-14zM206 262a8 8 0 1 0 1 0M234 262a8 8 0 1 0 1 0"/><path class="part" pathLength="1" style="--at:.85" d="M300 268l-4-30M282 240q16-26 32-2-8-6-16 0-8-6-16 2z"/></g></svg><div class="pen goes"><svg viewBox="0 0 74 106"><path d="M2 104l6-20 10 8z" fill="#22319c"/><path d="M8 84L56 6q12 0 12 10L18 92z" fill="#f2b92a" stroke="#22319c" stroke-width="3"/><path d="M56 6q12 0 12 10l-6 9q-3-9-12-10z" fill="#22319c"/></svg></div></div></div>

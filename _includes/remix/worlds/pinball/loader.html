@@ -1,0 +1,25 @@
+<style>
+#first-view{background: #120d0a; --words: 44svh;}
+#first-view .l-back{background: radial-gradient(60% 40% at 50% 22%, #a8361a, #4a160c 50%, #1c0f0a 74%, #120d0a);}
+#first-view .l-bump{position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border-radius: 50%; background: radial-gradient(circle, #fff3d0 20%, #e2402a 22% 48%, #fff3d0 50% 62%, #1f6a5a 64%); box-shadow: 0 0.4rem 0.8rem #0008; animation: l-blinks var(--t) infinite steps(1);}
+#first-view .l-bump::after{content: ''; position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(closest-side, #ffd06a99, #0000);}
+@keyframes l-blinks{50% { filter: brightness(1.7); }}
+#first-view .l-lane{position: absolute; left: 50%; top: 9svh; width: 3.8rem; height: 41svh; margin-left: -1.9rem; border-radius: 1.9rem 1.9rem 0 0; background: linear-gradient(90deg, #0a0604, #3a2418 30%, #1c100a); box-shadow: inset 0 0 0 0.25rem #d9a04a; overflow: hidden;}
+#first-view .l-pull{position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transform: translateY(calc(var(--p) * 11svh));}
+#first-view .l-pull .l-ball{position: absolute; left: calc(50% - 1rem); bottom: 21.5svh; width: 2rem; height: 2rem; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff, #b9c2ca 40%, #4a535c 86%);}
+#first-view .l-pull .l-cap{position: absolute; left: calc(50% - 1.1rem); bottom: 20svh; width: 2.2rem; height: 1.4svh; border-radius: 0.3rem; background: linear-gradient(90deg, #7a7f86, #eef2f5 40%, #6a7078);}
+#first-view .l-pull .l-rod{position: absolute; left: calc(50% - 0.25rem); bottom: -12svh; width: 0.5rem; height: 32svh; background: linear-gradient(90deg, #7a7f86, #eef2f5 40%, #6a7078);}
+#first-view .l-spring{position: absolute; left: calc(50% - 0.95rem); bottom: 0; width: 1.9rem; height: 20svh; transform-origin: 50% 100%; transform: scaleY(calc(1 - var(--p) * 0.55)); background: repeating-linear-gradient(172deg, #dfe5ea 0 0.28rem, #59626a 0.28rem 0.4rem, #0000 0.4rem 1rem);}
+#first-view .l-shake{position: absolute; inset: 0; animation: l-strains 0.12s infinite alternate linear; will-change: transform;}
+@keyframes l-strains{from { transform: translateX(-0.5px); } to { transform: translateX(0.5px); }}
+#first-view[data-open] .l-pull{transition: none; animation: l-fires 0.34s both cubic-bezier(0.3, 0, 0.2, 1);}
+@keyframes l-fires{from { transform: translateY(11svh); } 35% { transform: translateY(-1svh); } 100% { transform: translateY(-90svh); }}
+#first-view[data-open] .l-spring{transition: none; animation: l-springs 0.4s both;}
+@keyframes l-springs{from { transform: scaleY(0.45); } 30% { transform: scaleY(1.2); } 60% { transform: scaleY(0.92); } to { transform: none; }}
+#first-view[data-open] .loader{animation: l-shoots 0.6s 0.22s both cubic-bezier(0.6, 0, 1, 0.6);}
+@keyframes l-shoots{70% { opacity: 1; } to { transform: translateY(70svh); opacity: 0; }}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Somebody pulls the plunger back, slowly. Then they let go. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><i class="l-bump" style="left:20%;top:18svh;--d:4.6rem;--t:0.9s"></i><i class="l-bump" style="left:80%;top:16svh;--d:5.2rem;--t:1.3s"></i><i class="l-bump" style="left:14%;top:34svh;--d:3.4rem;--t:0.7s"></i><i class="l-bump" style="left:86%;top:33svh;--d:3.8rem;--t:1.1s"></i><div class="l-lane"><div class="l-shake"><div class="l-spring l-goes"></div><div class="l-pull l-goes"><div class="l-rod"></div><div class="l-cap"></div><div class="l-ball"></div></div></div></div></div>

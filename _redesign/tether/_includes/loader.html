@@ -1,0 +1,23 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The dog is off already. The lead runs out until it is tight. {% endcomment -%}
+<style>
+#first-view { background: #0d2734; --words: 42svh; }
+.back { background: linear-gradient(#0d2734, #2a5560 26svh, #e08a5a 42svh, #7a4a50 50svh, #0d2734 66svh); }
+.puffs { position: absolute; left: 0; right: 0; top: 34svh; height: 16svh; }
+.puffs i { position: absolute; left: var(--x); top: var(--y); width: 11rem; height: 3.4rem; border-radius: 3rem; background: #d9825a; box-shadow: 2.6rem -1.5rem 0 0.6rem #e39a6c, 5.4rem -0.4rem 0 0.2rem #c9704e; opacity: 0.85; animation: drifts var(--t) infinite alternate ease-in-out; will-change: transform; }
+@keyframes drifts { from { transform: translateX(-1.4rem); } to { transform: translateX(1.4rem); } }
+.wire { position: absolute; left: 0; right: 0; top: 30svh; height: 3px; background: #0a1c26; }
+.scene { position: absolute; left: 0; right: 0; top: calc(30svh - 6rem); height: 6rem; }
+.bot { position: absolute; left: 6vw; bottom: 0; width: 3.8rem; height: 5.6rem; transform-origin: 50% 100%; animation: leans 1.2s infinite alternate ease-in-out; will-change: transform; }
+@keyframes leans { from { transform: rotate(-3deg); } to { transform: rotate(5deg); } }
+.bot svg, .dog svg { width: 100%; height: 100%; }
+.lead { position: absolute; left: calc(6vw + 3.4rem); right: calc(6vw + 4rem); bottom: 2.1rem; height: 9svh; margin-bottom: -9svh; transform-origin: 0 0; transform: scaleX(calc(0.06 + var(--p) * 0.94)); }
+.lead svg { width: 100%; height: 100%; fill: none; stroke: #ffd98a; stroke-width: 3; overflow: visible; transform-origin: 0 0; transform: scaleY(calc(1 - var(--q) * 0.985)); }
+.pull { position: absolute; left: calc(6vw + 3.4rem); right: calc(6vw + 4rem); bottom: 0; height: 4rem; transform: translateX(calc(6% + var(--p) * 94%)); }
+.dog { position: absolute; left: -0.3rem; bottom: 0; width: 4.8rem; height: 3.6rem; animation: trots 0.3s infinite alternate ease-in-out; will-change: transform; }
+@keyframes trots { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-0.4rem) rotate(3deg); } }
+#first-view[data-open] :is(.pull, .lead, .bot) { transition: none; animation: off 0.6s both cubic-bezier(0.6, 0, 1, 0.6); }
+@keyframes off { to { translate: 110vw 0; } }
+#first-view[data-open] .loader { animation: loader-out 0.45s 0.35s both; }
+</style>
+<div class="back"></div><div class="art"><div class="puffs"><i style="--x:-12vw;--y:5svh;--t:4s"></i><i style="--x:38vw;--y:8svh;--t:5.2s"></i><i style="--x:76vw;--y:3svh;--t:4.6s"></i></div><div class="wire"></div><div class="scene"><div class="lead goes"><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 0Q100 120 200 0"/></svg></div><div class="bot"><svg viewBox="0 0 62 92"><path d="M18 88v-20M42 88v-20" stroke="#8a4a20" stroke-width="7" stroke-linecap="round"/><rect x="12" y="42" width="36" height="30" rx="8" fill="#e2863a"/><rect x="6" y="10" width="48" height="34" rx="11" fill="#f29a4a"/><rect x="14" y="18" width="34" height="18" rx="7" fill="#2a1a14"/><circle cx="26" cy="27" r="3.4" fill="#ffe9a8"/><circle cx="38" cy="27" r="3.4" fill="#ffe9a8"/><path d="M30 10V2M46 54h14" stroke="#8a4a20" stroke-width="5" stroke-linecap="round"/></svg></div><div class="pull goes"><div class="dog"><svg viewBox="0 0 80 60"><path d="M10 24l-7-12M18 56l-6-14M28 56l6-14M46 56l-4-14M56 56l6-15" stroke="#1c4a54" stroke-width="6" stroke-linecap="round"/><rect x="8" y="22" width="48" height="22" rx="9" fill="#4ab0a8"/><rect x="44" y="6" width="32" height="24" rx="9" fill="#5fc8be"/><path d="M48 8l-4-8 12 6z" fill="#1c4a54"/><circle cx="66" cy="16" r="3" fill="#0d2734"/><path d="M50 30h12" stroke="#ff6a4a" stroke-width="5"/></svg></div></div></div></div>

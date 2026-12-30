@@ -715,11 +715,3 @@ font-size: 0.91rem;
 --exits-gap: 0.28rem;
 }
 }
-
-#first-view .first-mark {
-width: min(40vw, 20svh, 12rem);
-height: min(40vw, 20svh, 12rem);
-background: var(--vinyl);
-border-radius: 50%;
-box-shadow: 0 0.55rem 1rem #130907aa;
-}

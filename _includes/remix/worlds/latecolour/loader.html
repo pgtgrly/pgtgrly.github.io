@@ -1,0 +1,17 @@
+<style>
+#first-view{background: #f4ecdb; color: #1f1a16; --words: 40svh;}
+#first-view .l-back{background: radial-gradient(#8a7a5a1a 1px, #0000 1.6px) 0 0 / 9px 9px, #f4ecdb;}
+#first-view .l-ink{position: absolute; inset: 0; animation: l-boils 0.45s infinite steps(1); will-change: transform;}
+@keyframes l-boils{0% { transform: none; } 33% { transform: translate(1px, -1px) rotate(0.3deg); } 66% { transform: translate(-1px, 1px) rotate(-0.3deg); }}
+#first-view .l-ink svg,#first-view .l-paint svg{width: 100%; height: 100%;}
+#first-view .l-ink svg{fill: none; stroke: #1f1a16; stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round;}
+#first-view .l-paint{position: absolute; inset: 0; mix-blend-mode: multiply;}
+#first-view .l-paint g{opacity: clamp(0, var(--on) * 20, 1); transform: translate(calc((1 - var(--on)) * var(--x)), calc((1 - var(--on)) * var(--y))) rotate(calc((1 - var(--on)) * 9deg)); transform-origin: 180px 150px;}
+#first-view[data-open] .l-box{animation: l-pops 0.7s both cubic-bezier(0.5, 0, 0.8, 0.5);}
+@keyframes l-pops{20% { transform: scale(0.93, 1.06); opacity: 1; } to { transform: scale(2.7); opacity: 0; }}
+#first-view[data-open] .l-back{animation: loader-out 0.4s 0.3s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The lines are drawn already. The colours come late, one by one, and find their places. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-box"><div class="l-paint"><svg viewBox="0 0 360 300"><g style="--on:clamp(0,(var(--q)*3.6 - 0)*1,1);--x:-150%;--y:10%"><path d="M0 0h360v196H0z" fill="#7fd0e0" opacity=".75"/></g><g style="--on:clamp(0,(var(--q)*3.6 - 0.8)*1,1);--x:150%;--y:-20%"><path d="M96 124h160v126H96zM284 60a26 26 0 1 0 1 0z" fill="#ffc83a"/></g><g style="--on:clamp(0,(var(--q)*3.6 - 1.6)*1,1);--x:-140%;--y:-40%"><path d="M76 126L176 48l102 78zM224 96V56h24v58z" fill="#e8482f"/></g><g style="--on:clamp(0,(var(--q)*3.6 - 2.5)*1,1);--x:20%;--y:140%"><path d="M0 250h360v50H0zM58 250q-36-20-20-56 4-34 28-34t28 34q14 36-18 56z" fill="#5fb04a"/><path d="M160 178h38v72h-38z" fill="#3a6fc4"/></g></svg></div><div class="l-ink"><svg viewBox="0 0 360 300"><path d="M94 124v127M256 124v127M70 128L176 46l108 82M224 88V54h24v52M160 250v-72h38v72M188 214h1M112 146h30v30h-30zM214 146h30v30h-30zM127 146v30M229 146v30M112 161h30M214 161h30M0 251h360M66 251v-40M66 228l-12-12M66 220l12-12M58 250q-36-20-20-56 4-34 28-34t28 34q14 36-18 56M284 60a26 26 0 1 0 1 0M284 46V36M310 86h12M302 66l9-8M304 106l8 8M284 126v8M258 86h-8M236 44q-8-10 2-18t0-18"/></svg></div></div></div>
