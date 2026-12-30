@@ -1,5 +1,5 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# For a short time only: looks at the ruins of claude/ruins in a real browser, third round. This branch goes away again.
+# For a short time only: looks at the ruins of claude/ruins in a real browser, fourth round. This branch goes away again.
 name: The full check of ruins, in parts
 on:
   push:
@@ -20,6 +20,7 @@ jobs:
           - { rounds: 'plain,still,keyboard' }
           - { rounds: inside }
           - { rounds: weak }
+          - { rounds: lock }
           - { rounds: hands, words: 'today’s words' }
           - { rounds: hands, words: 'other words' }
           - { rounds: hands, words: 'one of everything' }
@@ -57,6 +58,11 @@ jobs:
               s = open(p).read()
               open(p, 'w').write(''.join(l for l in s.splitlines(True) if not l.startswith("    ['hands'") or f"'{w}'" in l))
           EOF
+          if [ "$ROUNDS" = lock ]; then
+            _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
+            for i in $(seq 90); do A=$(grep -o 'http://[^/ ]*' see.txt | head -1) && [ -n "$A" ] && break; sleep 2; done
+            echo "at $A"; node _redesign/_tools/browser/loader-test.mjs "$A" ruins; exit 0
+          fi
           if [ "$ROUNDS" = weak ]; then _redesign/_tools/worlds count ruins; exit; fi
           _redesign/_tools/worlds check ruins > check.txt 2>&1 || true
           grep -v 'is not code' check.txt | tail -80
