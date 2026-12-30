@@ -1,46 +1,55 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// A few slips of leaf torn from the edge of a book. The same tiny chip
-// shapes are used in the pigment pot. Keep each scattering in one buffer.
-import { clay } from './clay.js';
-import { random, sin, cos, TAU } from './paintbox.js';
+// Dust in the light of the lamp: grains of glaze and clay that hang in the air round the eye. A grain close to it is a pale
+// disc, as behind a lens. They live in a box that goes along with the eye, so there are always as many.
+import { FRAG, VERT, out } from './glsl.js';
+import { random } from './paintbox.js';
 
-export function dust(d, n, area, seed = 493) {
-  const r = random(seed);
-  const data = clay();
-  for (let i = 0; i < n; i++) {
-    const [x, y, z, w, h] = area(r, i);
-    const a = r() * TAU,
-      s = sin(a),
-      c = cos(a);
-    const normal = [(r() - 0.5) * 2, (r() - 0.5) * 2, 0.5 + r()];
-    const turn = r() * 0.46 - 0.23;
-    data.grid(1, 1, (u, v) => {
-      const xx = (u - 0.5 + turn * v) * w,
-        yy = (v - 0.5) * h;
-      return [[x + c * xx - s * yy, y + s * xx + c * yy, z], [...normal], [u, v]];
-    });
-  }
-  return d.mesh(data);
-}
-export function spill(d) {
-  return dust(d, 420, (r) => {
-    const a = r() * TAU;
-    const radius = 0.65 + r() ** 2 * 0.91;
-    const j = r() ** 5;
-    return [cos(a) * radius, sin(a) * radius, -0.286 + r() * 0.1, 0.002 + j * 0.032, 0.003 + j * 0.019];
-  });
-}
-export function powder(d) {
-  return dust(
-    d,
-    643,
-    (r) => {
-      const angle = r() * TAU,
-        radius = 0.776 * Math.sqrt(r());
-      const x = cos(angle) * radius,
-        y = sin(angle) * radius;
-      return [x, y, -0.112 * (x * x + y * y) + 0.012 * r(), 0.004 + 0.06 * r(), 0.011 + 0.024 * r()];
-    },
-    818,
-  );
+const VERTEX = `${VERT}
+in vec4 at; // where in the box, 0 to 1, and how large
+uniform vec3 box, drift, lamp, lampCol, skyHigh, warm;
+uniform float dots, time, focus, open, tall, size;
+out vec4 light;
+out float soft;
+void main() {
+  vec3 q = fract(at.xyz + (drift - eye) / box + 0.02 * vec3(sin(time * 0.31 + at.w * 40.0), sin(time * 0.23 + at.x * 50.0) - time * 0.06, cos(time * 0.27 + at.y * 30.0)));
+  vec3 p = eye + (q - 0.5) * box;
+  gl_Position = seen(p);
+  float z = gl_Position.w, r = size * (0.4 + 1.6 * at.w * at.w * at.w) * dots / z;
+  float blurred = abs((z - focus) / z) * open * tall;
+  float wide = max(1.6, r + blurred);
+  soft = clamp(blurred / wide, 0.0, 1.0);
+  gl_PointSize = min(wide * 2.0, 90.0);
+  vec3 l = lamp - p;
+  float k = 90000.0 / (dot(l, l) + 9000.0), near = smoothstep(0.02, 0.1, z / box.z);
+  float edge = smoothstep(0.5, 0.4, max(abs(q.x - 0.5), max(abs(q.y - 0.5), abs(q.z - 0.5))));
+  float twinkle = 0.55 + 0.45 * sin(time * (1.0 + 3.0 * at.x) + at.y * 60.0);
+  light = vec4((lampCol * k * 1.5 + skyHigh * 0.25 + warm) * twinkle * near * edge * min(1.0, pow(r * 1.6 / wide, 1.4) * 5.0), 1.0);
+}`;
+const FRAGMENT = (fine) => `${FRAG}
+in vec4 light;
+in float soft;
+out vec4 o;
+${out(fine)}
+void main() {
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  float a = mix(exp(-r * r * 3.5) * (1.0 - r), smoothstep(1.0, 0.86, r) * (0.7 + 0.5 * r * r), soft);
+  o = vec4(${fine ? 'light.rgb * bright' : 'film(light.rgb * bright)'} * max(0.0, a), 0.0);
+}`;
+
+export function dust(kit, { fine, most }) {
+  const { gl } = kit,
+    look = kit.program(FRAGMENT(fine), VERTEX, ['at']),
+    dice = random(3),
+    all = gl.createVertexArray();
+  gl.bindVertexArray(all);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: most * 4 }, dice), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+  gl.bindVertexArray(null);
+  return (v, many = most) => {
+    kit.use(look, v);
+    gl.bindVertexArray(all);
+    gl.drawArrays(gl.POINTS, 0, Math.min(most, Math.round(many)));
+  };
 }
