@@ -10,6 +10,7 @@ import { Sound } from './sound/sound.js';
 import { loaded } from './faces.js';
 import { plan as sounds } from './tune.js';
 import { S } from './shared.js';
+import { clamp, mix } from './kit/shape.js';
 import { GAP, STEP } from './run/track.js';
 import { plan as lay } from './run/lay.js';
 import { mini } from './run/mini.js';
@@ -106,7 +107,7 @@ function passing(w) {
   };
 }
 
-import { dwell } from './dwell.js';
+const STAY = 0.23; // the part of the way on each side of a stop where the page stands at the plate. In between it rides
 
 const plan = {
   seed: 4,
@@ -161,15 +162,23 @@ const plan = {
     const later = stations(w, k);
     later.next();
     // Leave room to read the sign below a long plate before taking the next bend.
-    plan.at = (u, raw) => {
+    const way = (u, raw) => {
       // Reduced motion cuts between stops. At a long sign the page still
       // scrolls down the plate before the next cut.
       if (raw !== u) return u + (w.over?.[u] ? Math.min(PAGE, Math.max(0, raw - u)) : 0);
-      const i = Math.floor(u),
-        f = u - i;
-      if (w.over?.[i] && f < 0.5)
-        return i + (f <= 0.28 ? Math.min(PAGE, f) : PAGE + (0.5 - PAGE) * ((f - 0.28) / 0.22) ** 2);
-      return dwell(Math.min(u, 5), 0.255);
+      const i = Math.floor(Math.min(u, 5)),
+        f = u - i,
+        long = w.over?.[i] ? PAGE : 0,
+        off = long ? 0.28 : i ? STAY : 0.1; // the first scroll of all sets out sooner
+      if (i === 5 || f <= off) return i + Math.min(long, f);
+      return i + mix(long, 1, clamp((f - off) / (1 - STAY - off)));
+    };
+    let was;
+    plan.at = (u, raw) => {
+      // A link, the Tab key or the scroll bar leaps. Then the view goes straight there, with no ride on the way.
+      w.leap = Math.abs(raw - (was ?? raw)) > 0.4;
+      was = raw;
+      return (w.aim = way(u, raw));
     };
     w.acts.push(passing(w));
     yield 1;
