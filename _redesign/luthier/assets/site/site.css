@@ -155,6 +155,18 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 .front .stop {
   position: relative;
 }
+/* The page opens so near to the wood that pale words would lie on pale wood: they come when the room is behind them.
+   Not quite 0, or the small menu in the corner takes the big one for gone. The loader stands in the menu too, and stays */
+.sheet > :not(.menu),
+.sheet .menu > nav,
+.sheet .exits {
+  transition: opacity 0.35s;
+}
+.near .sheet > :not(.menu),
+.near .sheet .menu > nav,
+.near:not([data-loading]) .sheet .exits {
+  opacity: 0.001;
+}
 .js .sheet {
   min-height: 100svh;
 }

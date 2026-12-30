@@ -33,7 +33,7 @@ const RISE = [2.63, 4.73, 7.98, 12.29, 16.33, 21.29, 26.91, 33.2, 45.64],
   TALKS = [26.91, 12.29, 45.64, 9.49, 33.2, 18.6];
 const BIG = 1.24, // so much larger than they were built
   EVERY = 6.4, // seconds until the bow is drawn again when nobody does anything
-  OPENING = [[0.85, 12.29], [1.75, 26.91], [2.65, 45.64], [3.5, 0]]; // prettier-ignore
+  OPENING = [[1.5, 12.29], [2.35, 26.91], [3.2, 45.64], [4, 0]]; // prettier-ignore
 // how the finished violin stands on the bench
 const STANDS = on(at(-1.6, BENCH + 6.45, -5, 0.44), spin(PI / 2, 0, 0));
 
@@ -65,6 +65,8 @@ export function world(kit, held) {
     shown: 0, // pictures so far
     busy: false, // something is made between this picture and the next
     show: -1, // seconds since the opening began
+    near: 0, // 1: the bare wood fills the window, as the loader leaves it. 0: the first picture
+    away: 0, // when the way back from there began, by the clock: a slow device takes no longer for it
     talk: 0,
     peeped: false,
     later: 0, // seconds until the sand has taken in a knock
@@ -197,6 +199,23 @@ export function world(kit, held) {
       ]),
     };
   }
+  function near(v) {
+    now.near = v;
+    document.documentElement.classList.toggle('near', v > 0.2);
+  }
+  // The page opens on nothing but wood. Then the way leads back from it until the whole sheet is there, and the workshop
+  function front(s) {
+    const { W, H } = s,
+      q = paths.sheet.at(min(s.u, 1.9));
+    if (!now.near) return q;
+    const each = min(13 / W, 11.5 / H),
+      p = pose([0, 0, -0.4], 20, PI / 2, 0, { box: { x: 0, y: 0, w: W, h: H }, W, H, wide: each * W }),
+      r = q.map((v, i) => mix(v, p[i], now.near)),
+      far = (v) => v[1] / sin(v[3]);
+    // as if somebody walked backwards: the picture gets smaller by the same part in every moment
+    r[5] = Math.exp(mix(Math.log(q[5] * far(q)), Math.log(p[5] * 20), now.near)) / far(r);
+    return r;
+  }
   // the last picture is meant in the room, and its path in the violin
   function ending(frame, broad) {
     const low = broad && frame.H < 620; // no room for the whole neck: the name comes first
@@ -314,8 +333,9 @@ export function world(kit, held) {
       now.show += dt;
       const i = OPENING.findLastIndex(([t]) => now.show >= t);
       if (i >= 0) sing(OPENING[i][1]);
-      if (now.show > 4.3 || u > 0.05) now.show = -1;
+      if (now.show > 4.8 || u > 0.05) now.show = -1;
     }
+    if (now.near && now.away) near(1 - ease(clip((performance.now() - now.away - 400) / 1000)));
     decide(s);
     now.fresh = max(0, now.fresh - dt);
     now.look = max(0, now.look - dt);
@@ -689,7 +709,7 @@ export function world(kit, held) {
     if (covered || hidden) shop.clear(NIGHT);
     else if (u < 2.02) {
       shop.clear(NIGHT);
-      sheetPlace(s, seen(paths.sheet.at(min(u, 1.9)), W, H));
+      sheetPlace(s, seen(front(s), W, H));
     } else {
       const cam = paths.violin.at(u),
         outside = cam[1] > TOP(cam[0], cam[2]) - 0.15 && u > 3.2;
@@ -736,9 +756,11 @@ export function world(kit, held) {
       }
       sand.lay(name);
       if (!held) await shop.rehearse(() => draw(s));
+      near(!held && !s.calm && s.u < 0.05 ? 1 : 0);
     },
     idle: shop.idle,
     begin(s) {
+      now.away = performance.now();
       if (s.u < 0.05) now.show = 0;
     },
     size(s, first) {
@@ -749,6 +771,7 @@ export function world(kit, held) {
     // a picture at rest: everything has run to its place
     jump(s) {
       now.show = -1;
+      near(0);
       now.calm = true;
       work(1e9);
       const mode = modeOf(s);

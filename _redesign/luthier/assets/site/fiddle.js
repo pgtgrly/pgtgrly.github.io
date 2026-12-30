@@ -57,15 +57,17 @@ function arch(x, z) {
   );
 }
 
-// The shape of a sound hole, below 0 inside it. x to the outside, z along the violin, its middle at 0, `long` from end to end
-const STEM = Array.from({ length: 25 }, (_, i) => {
-  const t = (i / 24) * 2 - 1;
-  return [
-    0.062 * t + 0.085 * sin(t * PI * 0.94) + 0.05 * t ** 3,
-    t * 0.43,
-    0.012 + 0.03 * cos((t * PI) / 2.3),
-  ];
-});
+// The shape of a sound hole, below 0 inside it. x to the outside, z along the violin, its middle at 0, `long` from end to end.
+// One stroke of a broad pen: out of the small eye, over the top, down the stem, and the same turned round into the large one
+const HOOK = [[-0.142, -0.392, 0.011], [-0.128, -0.436, 0.012], [-0.09, -0.468, 0.015], [-0.048, -0.462, 0.021], [-0.022, -0.425, 0.028], [-0.02, -0.36, 0.035], [-0.022, -0.27, 0.04], [-0.016, -0.13, 0.043]]; // prettier-ignore
+const STEM = (() => {
+  const all = [...HOOK, [0, 0, 0.044], ...HOOK.map(([x, z, r]) => [-x, -z, r]).reverse()];
+  // twice as many points, on a curve through the first ones
+  return all.flatMap((p, i) => {
+    const [o, q, r] = [all[i - 1] ?? p, all[i + 1], all[i + 2] ?? all[i + 1]];
+    return q ? [p, p.map((v, k) => (9 * (v + q[k]) - o[k] - r[k]) / 16)] : [p];
+  });
+})();
 export function fhole(x, z, long = 1) {
   const u = x / long,
     v = z / long;
@@ -78,10 +80,9 @@ export function fhole(x, z, long = 1) {
       t = clip(((u - ax) * dx + (v - az) * dz) / (dx * dx + dz * dz));
     best = min(best, hypot(u - ax - dx * t, v - az - dz * t) - mix(ar, br, t));
   }
-  // the eyes, and the wings that run out to them
-  best = min(best, hypot(u - 0.055, v + 0.395) - 0.062, hypot(u + 0.045, v - 0.4) - 0.074);
+  best = min(best, hypot(u + 0.108, v + 0.372) - 0.044, hypot(u - 0.112, v - 0.366) - 0.055);
   // the two little cuts in the middle
-  best = min(best, max(abs(v + 0.004 + (u < 0 ? 0.012 : -0.012)) - 0.008 + abs(u) * 0.06, abs(u) - 0.085));
+  best = min(best, max(abs(v + 0.004 + (u < 0 ? 0.012 : -0.012)) - 0.009 + abs(u) * 0.06, abs(u) - 0.075));
   return best * long;
 }
 // on the violin: both of them, the upper ends nearer to each other
