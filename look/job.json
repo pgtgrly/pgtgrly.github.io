@@ -1,1 +1,1 @@
-{"mode": "test", "machines": 6, "most": 420, "slot": "-t", "ref": "claude/world-loaders-next", "names": ["kabuto", "comic", "cola", "anamorph", "redline", "tide", "atlas", "mountain"]}
+{"mode": "test", "machines": 2, "most": 420, "slot": "-t2", "ref": "master", "names": ["atlas", "cola"]}
