@@ -288,7 +288,7 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1, quick }) {
     gl.viewport(0, 0, SW, SH);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     all([solidDark, pipeDark, goldDark], { rows: shadeRows, bones, net, puff: view.puff, apart });
-    if (rub) rub.begin();
+    if (rub) rub.begin(view.fast);
     else kit.onto(null);
     gl.clearColor(...back, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

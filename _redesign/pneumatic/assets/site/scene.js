@@ -315,8 +315,10 @@ async function start() {
         const { extra } = k.office;
         batches.unshift((extra.drawn ??= g.lumps(extra.done())));
       }
+      k.fast = Math.abs(s.speed) > (k.fast ? 0.5 : 1.1);
       g.draw(eye, {
         batches,
+        fast: k.fast,
         from,
         to,
         // One of them is in the first picture in any case, so that the card doesn't get to know them in the middle of the opening

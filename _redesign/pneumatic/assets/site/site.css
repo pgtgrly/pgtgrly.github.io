@@ -181,6 +181,7 @@
 /* the real ones are made of brass and air */
 .lit:not([data-loading]) .board h1 {
   color: transparent;
+  transition: color 0.25s;
 }
 .lit:not([data-loading]) .board h1::before,
 .lit:not([data-loading]) .board h1::after {
