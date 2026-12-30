@@ -537,8 +537,11 @@ html[data-loading] body {
   display: grid;
   place-content: center;
   overflow: hidden;
-  background: var(--paper);
   padding: 5rem min(1.2rem, 5vw) 3rem;
+}
+/* weak, so that a loader can say its own */
+:where([data-starting]) #first-view {
+  background: var(--paper);
 }
 [data-loading][data-starting] #first-view {
   pointer-events: auto; /* a tap goes to the scene only once it can be seen */
