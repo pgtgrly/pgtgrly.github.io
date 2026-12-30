@@ -154,7 +154,8 @@ export function set(stop, top, bare = false) {
         if (thick > 1) c.fillRect(x, y + thick * 0.5 + 2.4, w, 1);
       }
       ground(c, play, inks);
-      print(c, pictures, inks, night);
+      // the picture takes the longest: not for a piece of the page that has none of it
+      if (y1 > play.y - 60 && y0 < play.y + play.h + 60) print(c, pictures, inks, night);
       if (name) furnish(c, name, wide);
       targets(c, wide, high, inks);
     },

@@ -102,9 +102,12 @@ export function float(back) {
         c.fillRect(x - size, y - size, size * 2, size * 2);
       }
     }),
-    ray: back.paint(160, 240, (c) => {
-      for (let x = -80; x < 80; x += 1) {
-        const q = Math.exp(-((x / 34) ** 2)) * (0.75 + 0.25 * Math.sin(x * 0.5) * Math.sin(x * 0.21)),
+    ray: back.paint(112, 240, (c) => {
+      for (let x = -56; x < 56; x += 1) {
+        const q =
+            Math.exp(-((x / 34) ** 2)) *
+            (1 - (x / 56) ** 4) *
+            (0.75 + 0.25 * Math.sin(x * 0.5) * Math.sin(x * 0.21)),
           g = c.createLinearGradient(0, -120, 0, 120);
         g.addColorStop(0, `rgba(255,206,138,${0.62 * q})`);
         g.addColorStop(0.5, `rgba(255,200,130,${0.26 * q})`);

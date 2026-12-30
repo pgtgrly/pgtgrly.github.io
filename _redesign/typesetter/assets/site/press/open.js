@@ -58,6 +58,14 @@ export function opened({ gl, canvas, R, B, back, glow, s, pages, blank }) {
       shakes = 9 * e * Math.exp(-5 * (time - knock.at)) * Math.sin((time - knock.at) * 60);
     const lamp = [...look.lamp];
     lamp[3] *= mix(0.05, 1, smooth(z / 260)) * (first && !hit ? mix(0.6, 1, smooth(opening / 0.3)) : 1);
+    const about = { W, H, e, time, k, z, knock, rich, went, ink: INKS[n][0] };
+    if (n) ways[n - 1](B, about);
+    sparks(B, knock, time - knock.at, W, H, e);
+    const bulbs = near > 1.12 ? shaft(B, { ...about, hall: look.second[3] }) : [];
+    if (!first) works(B, about);
+    if (first && run < 1 && coming.forme) name(B, coming.forme, inked, y, z);
+    B.draw({ ...look, lamp });
+    // the wall comes last, for most of it is behind something
     const plate = coming.ready ? coming.relief : { ...blank, wide: W, high };
     R.metal(
       plate,
@@ -77,13 +85,6 @@ export function opened({ gl, canvas, R, B, back, glow, s, pages, blank }) {
         calm: first ? calm() : FLAT,
       },
     );
-    const about = { W, H, e, time, k, z, knock, rich, went, ink: INKS[n][0] };
-    if (n) ways[n - 1](B, about);
-    sparks(B, knock, time - knock.at, W, H, e);
-    const bulbs = near > 1.12 ? shaft(B, { ...about, hall: look.second[3] }) : [];
-    if (!first) works(B, about);
-    if (first && run < 1 && coming.forme) name(B, coming.forme, inked, y, z);
-    B.draw({ ...look, lamp });
     if (look.night > 0.02 && n === 3) {
       const l = hanging({ W, H, time, k });
       bulbs.push([l.x, l.y + 14 * e, l.z, look.night * 1.5, 3.4]);

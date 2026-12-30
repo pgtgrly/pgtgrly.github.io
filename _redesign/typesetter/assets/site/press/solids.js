@@ -249,18 +249,28 @@ export function solids(kit, { most = 900 } = {}) {
   function turning() {
     return size === 1 ? m : m.map((q, i) => (i % 4 < 3 ? q / size : q));
   }
+  // the nearest first, so that the card needn't work out what ends up behind something
+  const sorted = new Float32Array(most * SIZE);
   function send() {
     gl.bindBuffer(gl.ARRAY_BUFFER, many);
     sets.forEach((set, i) => {
-      if (set.n && set.sent !== set.n)
-        gl.bufferSubData(gl.ARRAY_BUFFER, i * most * SIZE * 4, set.numbers, 0, set.n * SIZE);
+      if (set.n && set.sent !== set.n) {
+        const { n, numbers } = set,
+          away = (k) => numbers[k * SIZE + 11];
+        Array.from({ length: n }, (_, k) => k)
+          .sort((a, b) => away(a) - away(b))
+          .forEach((from, to) => sorted.set(numbers.subarray(from * SIZE, (from + 1) * SIZE), to * SIZE));
+        gl.bufferSubData(gl.ARRAY_BUFFER, i * most * SIZE * 4, sorted, 0, n * SIZE);
+      }
       set.sent = set.n;
     });
   }
   function each() {
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, many);
-    sets.forEach((set, i) => {
+    // drums are the largest things and the nearest
+    [2, 0, 1].forEach((i) => {
+      const set = sets[i];
       if (!set.n) return;
       for (let k = 2; k < places.length; k++)
         gl.vertexAttribPointer(k, 4, gl.FLOAT, false, SIZE * 4, (i * most * SIZE + (k - 2) * 4) * 4);

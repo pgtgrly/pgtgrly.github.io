@@ -25,7 +25,7 @@ import { hanging } from './ways.js';
 import { FALL, FIRST, INKED, NEAR, hangs, opened } from './open.js';
 import { field, line } from './line.js';
 
-const DOTS = { full: 2300000, light: 455000, still: 455000 }, // of the canvas
+const DOTS = { full: 2300000, light: 400000, still: 455000 }, // of the canvas
   PAGE = { full: 2800000, light: 620000, still: 620000 }, // of one page of type
   VEIL = 3; // the picture with the shadows is so many times smaller than the window
 export const HEAD = 0.34, // windows of blank paper above a stop
@@ -79,16 +79,17 @@ export async function world(canvas, s) {
     last = -9, // when the iron fell the last time
     thumb = 0.6, // how much ink is on it
     opening = -1, // seconds since the start, while it lasts
+    shown = 0, // pictures so far
     lifted = 1,
     ran = 0;
   await breath();
   await kit.ready();
   const dot = kit.target(4, 4),
-    first_ = R.warm(blank);
-  kit.onto(dot);
+    first_ = R.warm(blank, dot);
   while (!first_.next().done) await caught();
   B.block(0, 0, 0, 1, 1, 1);
   B.shade(dot, 4, 4, [2, 2], [0, 0, 100, 1]);
+  kit.onto(null);
   B.draw({ view: [4, 4, 2, 2], lamp: [0, 0, 100, 1], grain: blank });
   await caught();
   kit.drop(dot);
@@ -147,8 +148,9 @@ export async function world(canvas, s) {
       if (!page.stale || !page.ready || marks.some((m) => m[0] === page)) continue;
       page.stale = false;
       R.finer(page.relief);
-      if (!all) return;
+      if (!all) return true;
     }
+    return false;
   }
   function print_(word) {
     if (!stamps.has(word))
@@ -170,6 +172,8 @@ export async function world(canvas, s) {
   /* ---- the pages ---- */
   let settled = 0;
   function* typeset(page, bare) {
+    // the first pictures come before the pages that nobody sees yet
+    while (shown < 4 && !s.still && page.i > s.u + 0.1) yield;
     const { stop, i } = page,
       forme = set(stop.el, stop.from, bare),
       dots = Math.min(s.sharp, Math.sqrt(PAGE[level.now] / (forme.wide * forme.high)));
@@ -434,8 +438,14 @@ export async function world(canvas, s) {
       }, 900);
     },
     show() {
+      shown++;
       next.go(s.u);
-      press(s.still ? 1e4 : 14);
+      press(s.still ? 1e4 : 8);
+      if (s.still) finer(true);
+      else if (R.tired() && !hit) return;
+      // when nobody is in a hurry, or when it is going to be seen
+      else if (shown % 3 === 0 && !hit && (s.u > pages.length - 1 || Math.abs(s.speed) < 0.01) && finer())
+        return;
       const { W, H, e } = s;
       const lifting = hit ? clamp((hit.t - FALL - BLACK) / LIFT) : 1,
         black = hit && hit.t >= FALL && hit.t < FALL + BLACK;
@@ -483,7 +493,6 @@ export async function world(canvas, s) {
       // from the last page on there is no press any more
       const room = s.u > pages.length - 1 && !hit;
       if (room) {
-        finer(s.still);
         const seen_ = hall.put(
           { R, B, back, glow, blank },
           look,

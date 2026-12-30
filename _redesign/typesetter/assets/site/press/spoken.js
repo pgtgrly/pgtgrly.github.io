@@ -14,7 +14,8 @@ import { level } from '../stage/levels.js';
 
 const SLOPE = 44, // px that the end of a line is behind its beginning
   FLIGHT = 0.46,
-  AFTER = 0.8;
+  AFTER = 0.8,
+  CLEAR = 0.3; // seconds until a letter that has printed is out of the way of what it printed
 
 export function spoken({ s, noise }) {
   let page = null,
@@ -22,7 +23,8 @@ export function spoken({ s, noise }) {
     pieces = [], // one lead letter for two or three on the sheet: { x, y, w, h, late, at, … }
     trail = [], // how far the letters had been sent off, and when
     sent = 0,
-    down_ = 1e6; // and how far they have come down
+    down_ = 1e6, // and how far they have come down
+    gone = 0; // and up to where they have left again
   const words = () => page.forme.words;
   const late = (x, y) => y + ((x - words().x) / words().w) * SLOPE;
   function clear() {
@@ -40,7 +42,7 @@ export function spoken({ s, noise }) {
       const box = words(),
         r = random(12),
         top = page.stop.from - scrollY;
-      parts = [...page.stop.el.querySelectorAll('.words > p, .words li')].map((e) => ({
+      parts = [...page.stop.el.querySelectorAll('.words > p, .words li, .foot')].map((e) => ({
         e,
         from: e.getBoundingClientRect().top - top,
         until: e.getBoundingClientRect().bottom - top,
@@ -68,8 +70,10 @@ export function spoken({ s, noise }) {
       }
       for (const p of parts)
         for (const q of pieces) if (q.y > p.from && q.y < p.until) p.last = Math.max(p.last, q.late);
+      // the small print comes when it is quiet again
+      for (const p of parts) p.last ||= box.y + box.h;
       sent = box.y - 10;
-      down_ = sent;
+      gone = down_ = sent;
       trail = [[s.time, sent]];
     },
     tick(dt) {
@@ -81,11 +85,12 @@ export function spoken({ s, noise }) {
       // the further it is behind, the quicker it goes
       if (until > sent) sent = Math.min(until, sent + dt * Math.max(480 * s.e, (until - sent) * 2.6));
       trail.push([s.time, sent]);
-      while (trail.length > 1 && trail[1][0] <= s.time - FLIGHT) trail.shift();
-      if (trail[0][0] <= s.time - FLIGHT) down_ = trail[0][1];
+      while (trail.length > 1 && trail[1][0] <= s.time - FLIGHT - CLEAR) trail.shift();
+      if (trail[0][0] <= s.time - FLIGHT - CLEAR) gone = trail[0][1];
+      for (const [at, y] of trail) if (at <= s.time - FLIGHT) down_ = y;
       for (const p of pieces) if (p.at > 1e8 && p.late < sent) p.at = s.time;
       for (const p of parts)
-        if (p.last < down_ && !p.there) {
+        if (p.last < gone && !p.there) {
           p.there = true;
           p.e.style.opacity = '';
           noise('sort');

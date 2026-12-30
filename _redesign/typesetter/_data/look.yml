@@ -4,6 +4,7 @@ says: "You are the paper in an old iron press, and the name comes down on you ba
 theme_color: "#0a1518"
 first_ink: "#fff1d6"
 name_first: true
+light: true
 og_alt: "Pranav Garg in vermilion and black letterpress type on cream newsprint, locked between polished rollers in a bottle-green iron press."
 pair: 107
 type: [alfa-slab-one-400.woff2, news-cycle-400.woff2, news-cycle-700.woff2]

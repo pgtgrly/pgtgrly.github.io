@@ -142,6 +142,8 @@ html:has(> .front) {
   --edge: clamp(1.4rem, 6.4vw, 7rem);
   --which: 1;
   --exits-ink: #1b1412;
+  /* the way out stands under the links, and not behind them */
+  --exits-top: 2.85rem;
   background: var(--paper);
   color: var(--text);
   overflow-x: clip;
@@ -396,6 +398,11 @@ html:not(.lit) .live {
   --exits-ink: #fff1d6;
 }
 
+@media (min-width: 38rem) {
+  .front {
+    --exits-top: 1.1rem;
+  }
+}
 @media (min-aspect-ratio: 5/6) {
   .proof h1 {
     font-size: 12vw;
@@ -417,12 +424,12 @@ html:not(.lit) .live {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     column-gap: 5vw;
-    align-items: center;
+    align-items: start;
   }
   .talks,
   .writing {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    align-items: start;
+    grid-template-rows: auto 1fr auto;
   }
   :is(.talks, .writing) .play {
     grid-area: 1 / 2 / 3 / 3;

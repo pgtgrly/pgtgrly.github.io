@@ -40,7 +40,7 @@ export function line({ s, noise }) {
     life = 0,
     pegs = [];
 
-  const crewSize = (e) => clamp(sheet.ticket * (s.phone ? 0.2 : 0.26), 84 * e, 150 * e);
+  const crewSize = (e) => clamp(s.phone ? sheet.ticket * 0.2 : s.H * 0.19, 84 * e, 150 * e);
   // four pages, two by two
   function fit(pages, ticket) {
     const { W, H, phone } = s,
@@ -48,7 +48,7 @@ export function line({ s, noise }) {
       rows = [0, 2].map((a) => Math.max(pages[a].stop.high, pages[a + 1].stop.high) + pad * 2),
       whole = [W * 2, rows[0] + rows[1]];
     // on a wide screen the ticket lies beside it, and it can be as large as it likes
-    const f = Math.min((phone ? ticket * 0.93 : H * 0.8) / whole[1], (W * (phone ? 0.62 : 0.53)) / whole[0]),
+    const f = Math.min((phone ? ticket * 1.06 : H * 0.8) / whole[1], (W * (phone ? 0.62 : 0.53)) / whole[0]),
       left = phone ? W * 0.5 - W * f : W * 0.305 - W * f;
     sheet = {
       pad,
@@ -69,7 +69,7 @@ export function line({ s, noise }) {
       [w, h] = whole.map((q) => q * f),
       out = [];
     ROWS.forEach((z, n) => {
-      if (level.now !== 'full' && n > 5) return;
+      if (level.now !== 'full' && n > 4) return;
       const k = (EYE + z) / EYE,
         step = w * (1.12 + 0.05 * n),
         many = Math.ceil((W * k * 0.62) / step);
@@ -89,15 +89,17 @@ export function line({ s, noise }) {
     const { f, x, y, parts, pad } = sheet,
       { W, H } = s,
       e = smooth((k - 0.34) / 0.5),
-      m = Math.exp(Math.log(1 / f) * (1 - e)), // so many times larger than in the end
-      still = (m - 1) / (1 / f - 1),
+      far = Math.exp(Math.log(1 / f) * (1 - e)), // so many times larger than when all of it can be seen
+      // on a phone the eye goes up to the name again once the whole sheet has been seen
+      m = far * mix(1, s.phone ? 1.75 : 1, smooth((k - 0.8) / 0.2)),
+      still = (far - 1) / (1 / f - 1),
       own = [-parts[3].x, down - pad - parts[3].y]; // where the whole sheet begins in the window, as it lay in the press
     return {
       e,
       m,
       to: [
         ((own[0] - W / 2) * f + W / 2 - x) * still,
-        ((own[1] - H / 2) * f + H / 2 - y) * still,
+        ((own[1] - H / 2) * f + H / 2 - y) * still + (H / 2 - y) * (1 - far / m),
         EYE / m - EYE,
       ],
     };
@@ -109,10 +111,10 @@ export function line({ s, noise }) {
       return sheet;
     },
     // the others are printed from the same pages, without what happened to this one
-    print(R, pages, blank) {
+    *print(R, pages, blank) {
       const { parts, whole, pad } = sheet;
       const wide = level.now === 'full' ? 512 : 256;
-      clean = R.small(
+      clean = yield* R.small(
         parts.map(({ page, x, y, w, h }) => [
           page.relief ?? blank,
           INKS[page.i].flat(),
@@ -131,7 +133,7 @@ export function line({ s, noise }) {
       );
     },
     tick(dt) {
-      life = s.u > 3.75 ? (s.still ? 9 : life + dt) : 0;
+      life = s.u > 3.72 ? (s.still ? 9 : life + dt) : 0;
       const since = s.time - gust.at;
       draught +=
         (Math.min(1, Math.abs(s.speed) * 0.5) + (since < 0.5 ? gust.power : 0) - draught) *
@@ -277,7 +279,6 @@ export function line({ s, noise }) {
       B.block(W / 2, H / 2, 9000, 90000, 90000, 10, { tint: PAINT.dark, free: true });
       for (const at of pegs.slice(1)) clip(at, w, unit);
       B.restore();
-      B.draw({ ...look, deep: 5200, second: [...bulb, 0.95] });
       if (clean)
         R.hang(
           clean,
@@ -290,6 +291,7 @@ export function line({ s, noise }) {
             air: [swing * 1.25, time * 1.25, 26 * unit * Math.max(0, draught - 0.4), 0],
           },
         );
+      B.draw({ ...look, deep: 5200, second: [...bulb, 0.95] });
       const g = (EYE + bulb[2]) / EYE;
       if (g > 0.1) {
         back.put(glow, W / 2 + (bulb[0] - W / 2) / g, H / 2 + (bulb[1] - H / 2) / g, {
@@ -369,7 +371,7 @@ export function line({ s, noise }) {
     crew(b, from, unit) {
       const { W, time, phone } = s,
         top = from + 2;
-      if (top > s.H + 40) return;
+      if (!life || top > s.H + 40) return;
       const size = crewSize(unit),
         since = time - gust.at,
         drop = (wait) =>

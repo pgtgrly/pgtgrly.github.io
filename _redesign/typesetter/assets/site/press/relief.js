@@ -10,8 +10,8 @@
 import { BAKE, FOCUS, HANG, HANGS, METAL, PAPER, PLATE, SMALL, TOUCH } from './shaders.js';
 
 const FLAT = [0, 0, 0, 0],
-  MESH = 10, // pieces a hanging sheet is made of, each way
-  STRIPS = 4, // a page is worked out in so many goes
+  MESH = 7, // pieces a hanging sheet is made of, each way
+  STRIPS = 8, // a page is worked out in so many goes
   PIECE = 256; // dots of the piece of a page that a thumb is written into
 
 export function relief(kit) {
@@ -38,6 +38,7 @@ export function relief(kit) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
 
+  let tired = false;
   const piece = { t: kit.texture() };
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, PIECE, PIECE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   const values = { view: [1, 1, 0, 0] };
@@ -107,9 +108,10 @@ export function relief(kit) {
         kit.fill();
         gl.disable(gl.SCISSOR_TEST);
         gl.flush();
-        if (i < STRIPS - 1) yield;
+        yield;
       }
       finer(page);
+      tired = true;
       return page;
     },
     paper: (page, box, part, how) =>
@@ -118,28 +120,50 @@ export function relief(kit) {
       draw(metal, box, part, how, { relief: page, size: [page.wide, page.high] }),
     // the pages beside and below each other on one small sheet. `parts` are [page, inks, where it is on the sheet in shares of it,
     // what else there is to know: which part of the page, in shares of it, and its flat colour]
-    small(parts, wide, high, stock, old) {
+    *small(parts, wide, high, stock, old) {
       const sheet = kit.target(wide, high, { reuse: old });
       kit.onto(sheet);
-      gl.clearColor(...stock.map((q) => q * 0.97), 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (sheet !== old) {
+        gl.clearColor(...stock.map((q) => q * 0.97), 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
       for (const [page, inks, [x, y, w, h], how] of parts) {
+        kit.onto(sheet);
         gl.viewport(Math.round(x * wide), Math.round(y * high), Math.round(w * wide), Math.round(h * high));
         kit.use(small, { relief: page, inks, stock, ...how });
         kit.fill();
-      }
-      finer(sheet);
-      return sheet;
-    },
-    // each program draws one dot. A card gets a program ready when it is used for the first time, and that isn't to happen in a hit
-    *warm(blank) {
-      for (const program of [bake, metal, paper, small, hang, touch]) {
-        kit.use(program, { relief: blank, grain: blank, veil: blank, mask: blank, small: blank, was: blank });
-        gl.bindVertexArray(all);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        gl.bindVertexArray(null);
         yield;
       }
+      finer(sheet);
+      tired = true;
+      return sheet;
+    },
+    // each program draws once, in the way it is going to be used: a card gets it ready the first time, and that isn't to happen in
+    // a hit
+    *warm(blank, dot) {
+      const how = { grain: blank, veil: blank },
+        box = [0, 0, 1, 1];
+      kit.onto(null);
+      draw(metal, box, box, { ...how, solid: true }, { relief: blank });
+      yield;
+      draw(paper, box, box, how, { relief: blank });
+      yield;
+      draw(paper, box, box, { ...how, air: [1, 0, 0, 0] }, { relief: blank });
+      yield;
+      this.hang(blank, [[0, 0, 0, 0]], [1, 1], how);
+      yield;
+      for (const program of [bake, small, touch]) {
+        kit.onto(dot);
+        kit.use(program, { relief: blank, mask: blank, was: blank });
+        kit.fill();
+        yield;
+      }
+    },
+    // a page has just been made ready to be seen from far away. That is the most the card ever has to do at once: leave out a picture
+    tired() {
+      const was = tired;
+      tired = false;
+      return was;
     },
     // a page is going to be looked at from further away
     finer: (page) => finer(page),
