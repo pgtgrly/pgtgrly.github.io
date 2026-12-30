@@ -245,8 +245,9 @@
   fill: #c33a22;
 }
 /* the signpost: one arrow for each way */
-.post {
-  --post: 50%;
+/* its post goes into the ground below the window */
+.summit {
+  overflow: clip;
 }
 .post::before {
   content: '';
