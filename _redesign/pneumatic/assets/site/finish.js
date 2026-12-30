@@ -119,22 +119,21 @@ void main() {
   float spark = min(a * a / (PI * d * d) * 0.25, 9.0) * max(sunny, 0.0) * s;
 #ifdef PIPE
   if (glass > 0.5) {
-    // glass shows its edges, and the window in long streaks. From inside it is seen from behind
-    vec3 M = facingFront ? N : -N;
-    float rim = 1.0 - max(dot(M, V), 0.0);
-    vec3 r = mirror(reflect(-V, M), 0.12);
-    float streak = smoothstep(0.55, 1.6, max(r.r, max(r.g, r.b)));
-    vec3 tint = mix(vec3(0.42, 0.80, 0.78), vec3(0.93, 1.0, 0.98), rim * rim);
-    float thick = 0.10 + 0.55 * pow(rim, 2.6) + 0.6 * streak + spark * 0.3;
-    vec3 seen = sqrt(min(mix(tint * (0.55 + 0.45 * s), r, 0.35 + 0.5 * streak), vec3(1.0)));
-    o = vec4(seen, clamp(thick, 0.0, 0.92) * there);
+    // clear glass: only its edges are seen, and the bright windows of the house in sharp strips
+    if (!facingFront) discard;
+    float side = dot(N, across), rim = 1.0 - facing, bar = step(0.07, fract(dot(P, along) / 210.0));
+    float strips = (smoothstep(-0.84, -0.80, side) - smoothstep(-0.63, -0.60, side)) * bar * 0.85
+      + (smoothstep(0.70, 0.72, side) - smoothstep(0.77, 0.79, side)) * 0.6
+      + (smoothstep(-0.50, -0.47, side) - smoothstep(-0.42, -0.39, side)) * bar * 0.4;
+    vec3 r = mirror(reflect(-V, N), 0.05);
+    o = vec4(mix(vec3(0.60, 0.93, 0.95), vec3(1.0), strips), clamp(0.05 + 0.75 * pow(rim, 3.0) + strips + 0.16 * dot(r, vec3(0.33)), 0.0, 0.95) * there);
     return;
   }
 #endif
   vec3 light = body + f * (shine + ray[room] * spark);
 #ifdef GOLD
-  // a lamp inside: pale in the middle, deep at the edge
-  light = light * (1.0 - 0.55 * min(paint.a, 1.0)) + mix(vec3(1.0, 0.22, 0.02), vec3(1.0, 0.72, 0.27), facing * facing) * paint.a * 1.5;
+  // it glows from inside, deeper at the edge
+  light = light * (1.0 - 0.6 * min(paint.a, 1.0)) + mix(vec3(0.85, 0.10, 0.01), vec3(1.0, 0.42, 0.05), facing * facing) * paint.a * 1.25;
 #else
   light += c.rgb * (paint.a > 0.995 ? 0.0 : paint.a) * 1.6;
 #endif
@@ -165,7 +164,7 @@ void main() {
   P = vec3(dot(r0, q), dot(r1, q), dot(r2, q));
   vec3 cx = vec3(r0.x, r1.x, r2.x), cy = vec3(r0.y, r1.y, r2.y), cz = vec3(r0.z, r1.z, r2.z);
   Nn = cross(cy, cz) * face.x + cross(cz, cx) * face.y + cross(cx, cy) * face.z;
-  paint = vec4(colour.rgb * colour.rgb * (1.0 + more.rgb), colour.a + more.a);
+  paint = vec4(colour.rgb * colour.rgb * (1.0 + more.rgb), more.a == 0.0 ? colour.a : clamp(colour.a + more.a, 0.0, 0.99));
   stuff = vec4(kind.x, kind.y, kind.w, step(0.0001, cut.x + cut.y));
   uv = cut;
   air = face.w;

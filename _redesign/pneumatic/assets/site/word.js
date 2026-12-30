@@ -177,7 +177,7 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
       return true;
     },
     // for the graphics card: twelve places for each, and how it looks. Says whether there is anything to see
-    write(knots, eye, time, ride) {
+    write(knots, eye, time) {
       let any = false;
       for (const l of letters) {
         const at = l.i * 13 * 4,
@@ -206,21 +206,13 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
             here = way.at(max(0, d));
           seen = here.glass && d > 0 ? here.wide / (26 * e) : 0;
           if (seen) {
-            // it turns towards the visitor, and squeezes past him
-            const h = here.wide * 1.35,
+            // it tumbles, and looks at the visitor all the while
+            const h = here.wide * 1.5,
               w = (h * l.p.w) / l.p.h,
-              [dx, dy, dz] = [0, 1, 2].map((q) => here.p[q] - eye.at[q]),
-              near = ride * ease(1.5 - hypot(dx, dy, dz) / (here.wide * 3.2)),
-              side = l.i % 2 ? 1 : -1;
-            const p = here.p.map((v, q) => v + eye.right[q] * side * near * here.wide * 0.72);
-            flat(
-              p,
-              w * (1 - 0.35 * near),
-              h,
-              0.22 * sin(time * 2.1 + l.i * 2) + side * near * 0.5,
-              eye.right,
-              eye.up,
-            );
+              q = time * 1.7 + l.i * 2.3,
+              turn = 0.55 * sin(q),
+              side = (l.i % 2 ? 1 : -1) * here.wide * 0.16;
+            flat([here.p[0] + side, here.p[1] + sin(q * 1.3) * 5 * e, here.p[2] + here.wide * 0.25 * cos(q)], w, h, 0.2 * sin(q * 0.8 + 1), [cos(turn), 0, -sin(turn)], [0, 1, 0]); // prettier-ignore
           } else
             for (let k = 0; k < 4; k++) for (let i = 0; i < 3; i++) put(i, k, AWAY + i * 9, AWAY - k * 9, 0);
           l.room = here.room;
@@ -238,7 +230,7 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
           p[1] -= land > 0 ? (r.h * wob) / 2 : 0;
           flat(p, r.w * (1 + wob * 0.7) * mix(0.5, 1, ease(t * 3)), r.h * (1 - wob) * mix(0.5, 1, ease(t * 3)), -u * TAU * 1.25, [1, 0, 0], [0, 1, 0]); // prettier-ignore
           seen = r.w / l.p.w;
-          l.glow = land > 0 ? 0.62 + 0.7 * Math.exp(-land * 2.4) : 0.22;
+          l.glow = land > 0 ? 0.72 + 0.6 * Math.exp(-land * 2.4) + (l.extra ?? 0) : 0.22;
           l.room = 4;
         } else {
           const [c, d] = [cos(l.lean), sin(l.lean)];

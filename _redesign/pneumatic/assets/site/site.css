@@ -159,22 +159,28 @@
   margin-right: -0.4rem;
 }
 
-:is(.lit, .developing) .front .horns {
-  margin-bottom: 110svh;
+:is(.lit, .developing) .front .stop.horns {
+  margin-bottom: 136svh;
 }
 .horns li {
   padding-right: 4rem;
 }
-:is(.lit, .developing) .front .office {
+:is(.lit, .developing) .front .stop.office {
   margin-bottom: 94svh;
 }
 
 /* ---- the sorting office ---- */
 .office .picture {
-  height: 50svh;
+  height: 43svh;
 }
 .office .words {
-  padding-top: 1.6rem;
+  padding-top: 0.9rem;
+}
+.office .words:first-child {
+  padding-top: 3rem;
+}
+.office .words p {
+  margin: 0;
 }
 .office h2 {
   font-size: clamp(1.62rem, 3vw, 2.8rem);
@@ -196,7 +202,7 @@
   align-content: center;
 }
 
-:is(.lit, .developing) .front .desk {
+:is(.lit, .developing) .front .stop.desk {
   margin-bottom: 100svh;
 }
 

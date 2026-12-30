@@ -20,7 +20,11 @@ export function layout({ W, H, frames, name }) {
   const dug = [bottom(last - 1) + 105 * e, end.top - 24 * e];
   const floors = frames.map((f, i) => ({ room: i, f, low: i === last ? f.end + H + 900 : i === last - 1 ? dug[0] : middle(i) })); // prettier-ignore
   floors.splice(last, 0, { room: CELLAR, low: dug[1] });
+  // and between the talks and the studio the whole house goes by
+  const drop = { hall: [bottom(1) + 74 * e, frames[2].top - 54 * e] };
+  floors[1].low = drop.hall[0];
   floors.forEach((f, i) => (f.top = i ? floors[i - 1].low : -700));
+  floors[2].top = drop.hall[1];
 
   /* ---- the pipe, corner by corner ---- */
   const corners = [];
@@ -45,14 +49,15 @@ export function layout({ W, H, frames, name }) {
   swoop.push(go(W - span * 0.78, low + 120 * e, 330 * e, 90 * e, R * 1.5, { room: 1 }));
   go(at, low + 190 * e, 42 * e, 90 * e, R, { room: 1 });
 
-  // straight at his eye, down with him for a while, made of glass, and back to the wall
-  const ride = { from: bottom(1) + H * 0.5, to: frames[2].top - H * 0.08, wide: 58 * e };
-  go(at, ride.from, 42 * e, 80 * e, R, { room: 1, glass: 1 });
-  go(W * 0.6, ride.from + 6 * e, far * 0.42, 100, ride.wide * 0.92, { room: 1, glass: 1 });
-  const first = go(W / 2, ride.from, far, 110 * e, ride.wide, { room: 1, glass: 1 });
-  go(W / 2, ride.to, far, 110 * e, ride.wide, { room: 2, glass: 1 });
-  go(W * 0.6, ride.to + 6 * e, far * 0.42, 100, ride.wide * 0.92, { room: 2, glass: 1 });
-  go(at, ride.to + 30 * e, 42 * e, 80 * e, R, { room: 2 });
+  // the long drop, made of glass, right in front of him
+  const [sky, ground] = drop.hall;
+  drop.wide = (wide ? 84 : 70) * e;
+  const [gone, back] = [sky + 128 * e, ground - 128 * e],
+    near = 285 * e;
+  go(at, sky + 84 * e, 42 * e, 60 * e, R, { room: 1 });
+  drop.from = go(W / 2, gone, near, 80 * e, drop.wide, { room: 1, glass: 1 });
+  drop.to = go(W / 2, back, near, 80 * e, drop.wide, { room: 1, glass: 1 });
+  go(at, ground - 84 * e, 42 * e, 60 * e, R, { room: 2 });
 
   // to and fro, so that the whole name can be read as it runs by
   low = floors[2].low;
@@ -100,8 +105,7 @@ export function layout({ W, H, frames, name }) {
     at,
     bell,
     horn,
-    ride,
-    first,
+    drop,
     plug,
     runs: [swoop, zigzag],
     dug,

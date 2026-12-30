@@ -15,6 +15,7 @@ import { front } from './front.js';
 import { horns } from './horns.js';
 import { office } from './office.js';
 import { desk } from './desk.js';
+import { shaft } from './shaft.js';
 import { cellar } from './cellar.js';
 import { city, roofs } from './city.js';
 import { chase } from './chase.js';
@@ -26,7 +27,7 @@ import { way } from './way.js';
 import { mail } from './mail.js';
 import { word } from './word.js';
 import { drive } from './drive.js';
-import { ease, max, min, mix, PI } from './paintbox.js';
+import { ease, max, min, mix } from './paintbox.js';
 
 const canvas = document.querySelector('.world');
 const HOW = {
@@ -91,7 +92,7 @@ async function start() {
   g.rooms(ROOMS, SUN);
   await kit.ready();
 
-  let k, pipe, post, name, lumps = [], rooms = [], leads = [], view, inside = 0; // prettier-ignore
+  let k, pipe, post, name, lumps = [], rooms = [], leads = [], view; // prettier-ignore
   // where the first letter in the pipe should be when the page is at `y`
   const leadAt = (y) => {
     const i = max(
@@ -101,28 +102,11 @@ async function start() {
       [a, b] = [leads[i], leads[i + 1] ?? leads[i]];
     return b[0] === a[0] ? a[1] : mix(a[1], b[1], (y - a[0]) / (b[0] - a[0]));
   };
-  // the visitor's eye. The wall stays where the page is, whatever the eye does. Only in the glass, where there are no words,
-  // it looks down the pipe
-  function look(s) {
-    const { W, H, y } = s,
-      { ride, far } = k,
-      page = y + H / 2;
-    inside =
-      ease((page - ride.from + H * 0.05) / (H * 0.15)) * ease((ride.to + H * 0.06 - page) / (H * 0.14));
-    const end = ease((y - k.frames[k.last].top + H * 0.9) / (H * 0.9));
-    const [x, h] = [k.eyeAtEnd.x * end, k.eyeAtEnd.y * end];
-    return lens(
-      {
-        at: [W / 2 + x, -page + h, far],
-        pitch: -1.32 * inside,
-        roll: 0.5 * inside * Math.sin(((page - ride.from) / (ride.to - ride.from)) * PI * 1.5),
-        far: mix(far, 0.62 * H, inside),
-        shift: [x, h],
-        near: inside ? 9 : 150,
-      },
-      W,
-      H,
-    );
+  // the visitor's eye. The wall stays where the page is, whatever the eye does
+  function look({ W, H, y }) {
+    const end = ease((y - k.frames[k.last].top + H * 0.9) / (H * 0.9)),
+      [x, h] = [k.eyeAtEnd.x * end, k.eyeAtEnd.y * end];
+    return lens({ at: [W / 2 + x, h - y - H / 2, k.far], far: k.far, shift: [x, h] }, W, H);
   }
   function build(s) {
     const { W, H, frames } = s;
@@ -135,6 +119,8 @@ async function start() {
     pipe = way(k.corners, how.slice * k.e);
     post = mail(pipe, { looks: order });
     g.state = g.lay(pipe);
+    // where one can look in: on the way, and down the page
+    k.drop.d = [k.drop.from, k.drop.to].map(pipe.of);
     const mouth = pipe.at(0),
       horn = pipe.at(pipe.long);
     k.roofs = roofs(k);
@@ -158,6 +144,8 @@ async function start() {
       apps,
       tiles,
       word: name,
+      // where the lamps are on each letter of the sign in the end
+      lamps: order.map((i) => list[i].lamps),
       // the last letter of the first word
       split: document.querySelector('h1').textContent.trim().split(/\s+/)[0].length - 1,
       awake: 6,
@@ -176,7 +164,17 @@ async function start() {
     };
     k.runner = fetch({ ...k, size: 1.15 * k.e });
     for (const b of lumps) b.drop();
-    const make = { walls, front, horns, office: apps.length ? office : null, desk, cellar, city, chase };
+    const make = {
+      walls,
+      front,
+      horns,
+      shaft,
+      office: apps.length ? office : null,
+      desk,
+      cellar,
+      city,
+      chase,
+    };
     rooms = [];
     for (const [what, f] of Object.entries(make)) if (f) rooms.push((k[what] = f(k)));
     lumps = [g.lumps(c.done())];
@@ -184,22 +182,27 @@ async function start() {
   }
   // the letters go where the reader is
   function plot({ H, frames }) {
-    const { e, ride, first, last } = k,
+    const { e, drop, last } = k,
       dist = (page) => pipe.nearestTo([k.at, -page, 42 * e]),
-      slot = post.gap(pipe.of(first) + 200 * e),
       line = [[0, -1], [H * 0.03, 10], [H * 0.5, dist(frames[0].end + H * 1.05)]]; // prettier-ignore
     for (let i = 1; i < last; i++) {
       const f = frames[i];
       line.push([f.top, dist(f.top + H * 0.88)]);
       if (f.end > f.top + 1) line.push([f.end, dist(f.end + H * 0.88)]);
-      if (i === 1)
-        line.push(
-          [ride.from - H * 0.6, pipe.of(first) + slot * 2],
-          [ride.to - H * 0.5, pipe.of(first) + slot * 11.5],
-        );
+      if (i !== 1) continue;
+      // in the middle of the drop the gap between the two words is in the middle of the window
+      const [a, b] = drop.d,
+        [sky, ground] = drop.hall,
+        slot = post.gap((a + b) / 2),
+        middle = NAME.length - 1.5 - k.split;
+      line.push(
+        [sky - H * 0.6, a - slot],
+        [(sky + ground - H) / 2, (a + b) / 2 + slot * middle],
+        [ground - H * 0.42, b + slot * (NAME.length - 0.4)],
+      );
     }
     const end = frames[last].top;
-    line.push([end - H * 0.62, pipe.of(k.plug) + 400 * e], [end - H * 0.3, pipe.long + slot * 12]);
+    line.push([end - H * 0.62, pipe.of(k.plug) + 400 * e], [end - H * 0.3, pipe.long + post.gap(pipe.long) * 12]);
     leads = line.filter((q, i) => !i || (q[0] > line[i - 1][0] && q[1] > line[i - 1][1]));
     k.opens = end - H * 0.3;
   }
@@ -274,14 +277,12 @@ async function start() {
     draw(s) {
       const eye = (view = look(s)),
         { W, H, y } = s;
-      const letters = name.write(g.knots, eye, k.time, inside);
+      const letters = name.write(g.knots, eye, k.time);
       let [from, to] = [Infinity, -1];
       pipe.slices.forEach((q, i) => {
         const [a, b, big] = eye.seen(...q.p),
           m = q.wide * 3 * big;
-        const near = big <= 0 && inside && Math.hypot(...q.p.map((v, r) => v - eye.at[r])) < H;
-        if (near || (big > 0 && a > -m && a < W + m && b > -m && b < H + m))
-          [from, to] = [min(from, i), max(to, i)];
+        if (big > 0 && a > -m && a < W + m && b > -m && b < H + m) [from, to] = [min(from, i), max(to, i)];
       });
       if (to < 0) from = to = 0;
       from = max(0, from - 1);
@@ -299,7 +300,7 @@ async function start() {
         letters,
         // only the city is so far away
         haze: [0.86, 0.36, 0.3, -500 * k.e],
-        back: [0.95, 0.65, 0.5],
+        back: [0.78, 0.95, 0.93],
         area: [-60, W + 60, -y - H - 60, -y + 60],
         around: env,
         blinds: holes,

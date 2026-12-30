@@ -112,10 +112,22 @@ export function* letter(sign, face) {
   const most = f.reduce((a, b) => max(a, b), 0) || 1;
   const at = (x, y) => f[max(0, min(SIDE - 1, y)) * SIDE + max(0, min(SIDE - 1, x))] / most;
   const relief = stamp(sign, face);
+  // lamps along the middle of its strokes, as on the front of a theatre: from -0.5 to 0.5 across and up
+  const lamps = [],
+    order = [...f.keys()].filter((i) => f[i] / most > 0.3).sort((a, b) => f[b] - f[a]),
+    apart = SIDE * 0.15;
+  for (const i of order) {
+    const [x, y] = [i % SIDE, (i / SIDE) | 0];
+    if (lamps.every(([a, b]) => hypot(a - x, b - y) > apart)) lamps.push([x, y]);
+  }
   yield;
   return {
     sign,
     relief,
+    lamps: lamps.map(([x, y]) => [
+      ((x + 0.5) / SIDE - 0.5) * (SIDE / k / wide),
+      (0.5 - (y + 0.5) / SIDE) * (SIDE / k / tall),
+    ]),
     solid: { cover, at },
     // of the type's size
     wide: wide / size,

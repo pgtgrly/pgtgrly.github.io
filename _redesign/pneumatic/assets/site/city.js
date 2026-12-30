@@ -126,7 +126,14 @@ export function city(k) {
       );
     c.on(halo).paint('#ffffff', { rough: 1, glow: 0.5 });
     c.sheet(1, 1, cut('halo'));
-    return { b, halo, r, lit: 0, want: 0 };
+    // its lamps: the first of them have the brightest paint, and so they come on first
+    const lamps = bone();
+    c.on(lamps);
+    k.lamps[i].forEach(([x, y], j, all) => {
+      c.paint('#ffe9b4', { rough: 0.35, gloss: 1, glow: 0.45 * (1 - j / all.length) });
+      c.at([x * r.w, y * r.h, 0], () => c.ball(r.h * 0.05, r.h * 0.05, r.h * 0.045, 8));
+    });
+    return { b, halo, lamps, r, t: 0, lit: 0, want: 0 };
   });
   c.on(0);
 
@@ -185,7 +192,8 @@ export function city(k) {
     joy = 0,
     flap = 9,
     wind = 0,
-    gust = 0;
+    gust = 0,
+    glory = 9;
   return {
     top: f.top - H * 0.8,
     low,
@@ -206,23 +214,41 @@ export function city(k) {
       if (q.what === 'roof') {
         houses[q.i].want = 1;
         joy = 1;
+        if (k.word.letters.every((l) => l.is === 'roof')) {
+          glory = 0;
+          k.tell('gust', 1);
+        }
         k.tell('light', 1, { letter: q.i });
         if (q.i === 0) flap = 0;
       }
     },
     jump() {
-      for (const [i, h] of houses.entries()) h.lit = h.want = k.word.letters[i].is === 'roof' ? 1 : 0;
+      for (const [i, h] of houses.entries()) {
+        h.lit = h.want = k.word.letters[i].is === 'roof' ? 1 : 0;
+        h.t = h.want * 9;
+      }
     },
     step(dt, s) {
       if (s.y < f.top - H * 0.9) return false;
-      let moves = false;
+      glory += dt;
+      let moves = glory < 1.6;
       houses.forEach((h, i) => {
         if (k.word.letters[i].is !== 'roof') h.want = 0;
         moves ||= Math.abs(h.want - h.lit) > 0.01;
         h.lit += (h.want - h.lit) * min(1, dt * 6);
         set(h.b, stand([0, 0, 0]), [0, 0, 0, h.lit * 0.55 - 0.2]);
         const [x, y, z] = h.r.at;
-        set(h.halo, h.lit > 0.02 ? stand([x, y, z - (9 - i * 0.4) * e], { big: h.r.h * 2.5 * h.lit }) : null);
+        h.t = h.want ? h.t + dt : 0;
+        // when the last one is up there, a gust goes over the whole name
+        const gust = Math.exp(-((glory * 9 - i - 1) ** 2) * 0.35);
+        const burn = clip((h.t - 0.2) / 0.7);
+        set(h.lamps, h.want ? stand([x, y, z + 11 * e * h.r.k]) : null, [0, 0, 0, burn * 1.2 - 0.5 + 1e-4]);
+        k.word.letters[i].extra = gust * 0.9;
+        moves ||= h.want && h.t < 1;
+        set(
+          h.halo,
+          h.lit > 0.02 ? stand([x, y, z - (9 - i * 0.4) * e], { big: h.r.h * (2.7 + gust) * h.lit }) : null,
+        );
       });
       blast = max(0, blast - dt * 3.4);
       joy = max(0, joy - dt * 0.7);

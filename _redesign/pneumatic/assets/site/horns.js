@@ -2,7 +2,7 @@
 import { aim, times, stand } from './clay.js';
 import { BRASS, COPPER, bell, collar, on } from './fittings.js';
 import { curve } from './front.js';
-import { ease, max, min, sin, PI } from './paintbox.js';
+import { ease, max, min, mix, sin, PI } from './paintbox.js';
 
 const LIFE = 1.1; // seconds of a ring of air
 
@@ -13,10 +13,10 @@ export function horns(k) {
   c.in(1).on(0);
   const all = f.rows.map((row, i) => {
     const y = -(row.y + row.h / 2),
-      r = min(row.h * 0.4, 46 * e),
+      r = min(row.h * 0.34, 38 * e),
       d = pipe.nearestTo([k.at, y + 26 * e, 42 * e]),
       from = pipe.at(d).p;
-    const place = [k.at - 34 * e - r * 0.55, y - 4 * e, 74 * e],
+    const place = [k.at - 32 * e - r * 0.55, y - 4 * e, 74 * e],
       way = [-0.42, 0.1, 0.92];
     c.on(0).paint(...COPPER);
     c.put(on(pipe.at(d)), () => collar(c, k.R * 1.02, { bolts: 5, long: 12 * e }));
@@ -34,13 +34,15 @@ export function horns(k) {
   // rings of air that they blow
   const rings = Array.from({ length: 5 }, () => {
     const b = bone();
-    c.on(b).paint('#fff6e4', { rough: 0.8, glow: 0.15 }).at([0, 0, 0], { turn: [PI / 2, 0, 0] }, () => c.ring(1, 0.12, 26, 7)); // prettier-ignore
+    c.on(b).paint('#fff6e4', { rough: 0.8, glow: 0.15 }).at([0, 0, 0], { turn: [PI / 2, 0, 0] }, () => c.ring(1, 0.07, 26, 7)); // prettier-ignore
     return { b, t: 9, h: all[0] };
   });
   c.on(0);
 
   let next = 0,
-    howls = 0;
+    howls = 0,
+    away = 0;
+  const gone = pipe.nearestTo([k.at, -floor + 60 * e, 42 * e]);
   const was = new Float32Array(post.d);
   function toot(h, power = 1, i = 0) {
     h.t = 0;
@@ -52,6 +54,7 @@ export function horns(k) {
   return {
     top: k.floors[1].top,
     low: k.floors[1].low,
+    jump: () => (away = post.d[k.split] > gone - 420 * e ? 1 : 0),
     toot,
     all,
     step(dt, s) {
@@ -78,22 +81,31 @@ export function horns(k) {
         }
         moves = true;
         const go = ease(t * 0.5 + 0.5) * 2 - 1,
-          r = q.h.r * (0.55 + 1.5 * go);
-        set(
-          q.b,
-          times(q.h.base, stand([0, q.h.r + go * 170 * e, 0], { big: [r, r * (1 - t) ** 1.5 * 1.4, r] })),
-        );
+          r = q.h.r * (0.5 + 0.5 * go);
+        set(q.b, times(q.h.base, stand([0, q.h.r + go * 62 * e, 0], { big: [r, r * (1 - t) ** 1.5, r] })));
       }
       howls = max(0, howls - dt * 0.9);
-      if (s.y > k.frames[0].end + H * 0.95 && s.y < k.floors[1].low)
+      if (s.y > k.frames[0].end + H * 0.95 && s.y < k.floors[1].low) {
+        // when it is his turn, between the two words, the pipe takes him along
+        const off = post.d[k.split] > gone - 420 * e ? 1 : 0;
+        if (!off && away === 1) away = 0.99;
+        away = off ? min(1, away + dt / 0.75) : max(0, away - dt / 0.9);
+        const run = min(1, away / 0.7),
+          leap = max(0, (away - 0.7) / 0.3),
+          x = mix(W * 0.36, k.at - 70 * e, run * run);
         crew.fetch({
-          at: [W * 0.36, -floor, 120 * e],
-          sit: 1,
-          howl: ease(howls),
+          at: [mix(x, k.at, leap), -floor + sin(leap * PI * 0.5) * 60 * e, 120 * e - 60 * e * leap],
+          sit: 1 - min(1, away * 6),
+          pace: min(1, away * 6),
+          run: x / 80 / e,
+          howl: ease(howls) * (away === 0),
           wag: s.t * 10 * (howls > 0),
           blink: s.t % 3.9 < 0.13 ? 1 : 0,
-          big: 1.25,
+          big: 1.25 * (1 - 0.8 * leap),
+          hide: away === 1,
         });
+        if (away > 0 && away < 1) moves = true;
+      }
       return moves || howls > 0;
     },
   };

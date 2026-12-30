@@ -24,7 +24,7 @@ export function office(k) {
   c.in(2).on(0);
   const right = k.wide ? box.x + box.w : W - 72 * e,
     left = box.x + (k.wide ? 20 : 13) * e,
-    top = box.y + (k.wide ? 90 : 58) * e,
+    top = box.y + (k.wide ? 60 : 16) * e,
     low = box.y + box.h - 6 * e;
   const wide = right - left,
     holes = min(66 * e, wide / max(4, k.apps.length)),
