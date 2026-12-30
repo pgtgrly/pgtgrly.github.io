@@ -105,7 +105,7 @@ for f in ('icon.svg', 'icon.png'): shutil.copy(f'{LIVE}/{f}', f'{OUT}{HOME}/{f}'
 if os.path.exists(f'{LIVE}/og.jpg'): shutil.copy(f'{LIVE}/og.jpg', f'{AT}/og.jpg')
 for f in SHARED: put(f'remix/parts/{f}.js', inside(read(f'{B}/assets/site/{f}.js')))
 shutil.copy(f'{B}/assets/site/studio-mark.svg', f'{AT}/studio-mark.svg')
-shutil.copytree(f'{B}/assets/site/sound', f'{AT}/sound')
+for f in ('sound', 'toys'): shutil.copytree(f'{B}/assets/site/{f}', f'{AT}/{f}')
 if os.path.isdir(f'{B}/assets/site/fonts'): shutil.copytree(f'{B}/assets/site/fonts', f'{AT}/fonts')
 KIT = f'{SRC}/_kit/assets/site/kit'; shutil.copytree(KIT, f'{AT}/kit', ignore=shutil.ignore_patterns('start.js')); START = read(f'{KIT}/start.js').replace("'../surface.js'", f"'{PARTS}/surface.js'"); assert "import('../scene.js')" in START
 
@@ -130,12 +130,12 @@ for n, look in zip(names, read_looks(names)):
         # never waits on a second, sequential stylesheet request.
         if at == 'site.css' and '/assets/site/folio.css' in s:
             s = s.replace("@import url('/assets/site/folio.css');", notice.without(read(f'{B}/assets/site/folio.css')))
-        s = s.replace('/assets/site/kit/start.js', f'{WORLDS}/{n}/start-kit.js').replace('/assets/site/kit/', PARTS + '/kit/').replace('/assets/site/sound/', PARTS + '/sound/').replace('/assets/site/base.css', PARTS + '/base.css').replace(r'\/assets\/site\/', r'\/remix\/')
+        s = s.replace('/assets/site/kit/start.js', f'{WORLDS}/{n}/start-kit.js').replace('/assets/site/kit/', PARTS + '/kit/').replace('/assets/site/sound/', PARTS + '/sound/').replace('/assets/site/toys/', PARTS + '/toys/').replace('/assets/site/base.css', PARTS + '/base.css').replace(r'\/assets\/site\/', r'\/remix\/')
         s = inside(shared(s)).replace('/assets/site/', f'{WORLDS}/{n}/')
         # a script names other files from where it stands itself: only what lies at the top is shared, not a file of the same name in a folder of its own
         def beside(m):
             to = os.path.normpath(os.path.join(os.path.dirname(at), m[2])); top = to.split('/')[0]
-            return f"{m[1]}{PARTS}/{to}" if top in ('kit', 'sound') or to in {f + '.js' for f in SHARED} else m[0]
+            return f"{m[1]}{PARTS}/{to}" if top in ('kit', 'sound', 'toys') or to in {f + '.js' for f in SHARED} else m[0]
         return re.sub(r"""(['"`])(\.\.?/[\w./-]*)""", beside, s) if js else s
     # Liquid files: words from content/, this design's own files, its own data
     inc = {f for f in os.listdir(f'{D}/_includes')} if os.path.isdir(f'{D}/_includes') else set()
