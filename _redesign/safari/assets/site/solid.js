@@ -97,10 +97,11 @@ vec3 dented(vec3 n, float h) {
   return normalize(abs(d) * n - sign(d) * fine * (dFdx(h) * a + dFdy(h) * b));
 }
 // the grain laid on from the side and from the front, whichever the place looks at
+vec2 shift = vec2(0.0);
 vec4 wrap(vec2 k) {
   float s = smoothstep(0.35, 0.75, abs(S.x));
-  vec2 u = R.zy * k, v = R.xy * k;
-  if (abs(S.y) > 0.75) v = R.xz * k;
+  vec2 u = R.zy * k + shift, v = R.xy * k + shift;
+  if (abs(S.y) > 0.75) v = R.xz * k + shift;
   return s > 0.99 ? texture(grain, u) : s < 0.01 ? texture(grain, v) : mix(texture(grain, v), texture(grain, u), s);
 }
 void main() {
@@ -112,14 +113,19 @@ void main() {
   float gloss = 0.0, wool = 1.0, near = length(eye.xyz - P);
   vec3 own = vec3(0.0);
   if (k == ${HIDE}) {
-    vec4 a = wrap(vec2(0.5, 0.36));
-    float w = smoothstep(0.0, 0.2, a.g);
+    // folds that run round legs and trunk, and between them a net that gets finer the closer one looks
+    vec4 a = wrap(vec2(0.31, 0.27));
+    shift = (a.ra - 0.5) * 0.16;
+    vec4 b = wrap(vec2(0.62, 1.05));
+    float w = mix(1.0, smoothstep(0.0, 0.16, b.g), 0.45);
     if (near < 14.0) {
-      vec4 b = wrap(vec2(1.7, 1.3) + 0.01);
-      w = mix(w, w * smoothstep(-0.05, 0.22, b.g), 1.0 - near / 14.0);
-      n = dented(n, w * 0.016 + b.r * 0.02);
+      shift *= 2.0;
+      vec4 e = wrap(vec2(2.3, 3.1));
+      float fold = wrap(vec2(1.7, 0.35)).b, close = 1.0 - near / 14.0;
+      w = mix(w, w * (0.55 + 0.45 * smoothstep(-0.02, 0.2, e.g)) * (0.72 + 0.42 * fold), close);
+      n = dented(n, w * 0.02 + e.r * 0.006 + a.r * 0.05);
     }
-    ink *= 0.5 + 0.5 * w + 0.5 * (a.r - 0.5);
+    ink *= 0.42 + 0.58 * w + 0.6 * (a.r - 0.5);
     // the red dust of the place lies on their backs
     ink = mix(ink, vec3(0.42, 0.13, 0.055), 0.4 * smoothstep(0.2, 0.9, S.y) * (0.5 + a.r));
   } else if (k == ${PATCHES}) {

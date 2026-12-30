@@ -308,7 +308,7 @@ const PAINT = [
         for (const [at, a] of [[0, 0.9], [0.5, 0.42], [0.72, 0.1], [1, 0]]) g.addColorStop(at, `rgba(255,255,255,${a})`); // prettier-ignore
         c.fillStyle = g;
         c.fillRect(x - 64, 60, 128, 136);
-        oval(c, x, 128, 34, 34, grey(250));
+        oval(c, x, 128, 27, 30, grey(245));
       }
     },
   ],

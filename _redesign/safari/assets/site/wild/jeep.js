@@ -76,7 +76,7 @@ export function* model() {
         W = 0.72;
       const tyre = Array.from({ length: 6 }, (_, k) => [[-0.12, 0.33], [-0.125, 0.385], [-0.07, R], [0.07, R], [0.125, 0.385], [0.12, 0.33]][k]); // prettier-ignore
       m.tube(tyre.map(([dx]) => [W + dx, R, zz]), tyre.map(([, r]) => r), { ink: '#1f1a1c', kind: PLAIN, bone: b, round: 18 }); // prettier-ignore
-      m.tube([[W + 0.1, R, zz], [W + 0.135, R, zz], [W + 0.14, R, zz], [W + 0.18, R, zz]], [0.29, 0.26, 0.12, 0.05], { ink: pale, kind: HARD, bone: b, round: 14 }); // prettier-ignore
+      m.tube([[W + 0.1, R, zz], [W + 0.135, R, zz], [W + 0.14, R, zz], [W + 0.18, R, zz]], [0.29, 0.26, 0.12, 0.05], { ink: '#94754a', kind: HARD, bone: b, round: 14 }); // prettier-ignore
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * TAU;
         m.box([W + 0.14, R + sin(a) * 0.17, zz + cos(a) * 0.17], [0.02, 0.05, 0.05], { ink: dark, kind: PLAIN, bone: b, edge: 0.01 }); // prettier-ignore

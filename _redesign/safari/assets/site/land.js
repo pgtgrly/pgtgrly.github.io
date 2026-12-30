@@ -89,7 +89,10 @@ void main() {
   vec3 d = eye.xyz - P, v = normalize(d);
   float far = length(d), near = 1.0 / (1.0 + far * 0.05);
   vec2 g = P.xz + plain.xy;
-  vec4 a = texture(grain, g * 0.043), b = texture(grain, g * 0.19), e = texture(grain, g * vec2(0.83, 2.6));
+  vec4 a = texture(grain, g * 0.043), b = texture(grain, g * 0.19 + (a.ra - 0.5) * 0.09), e = texture(grain, g * vec2(0.83, 2.6));
+  // the mesh is coarse, a shore isn't
+  float dry = plain.z > 0.0 ? 1.0 : P.y - ${WATER.toFixed(2)} - 0.03 - (b.a - 0.35) * 0.34 - (e.r - 0.5) * 0.07;
+  if (dry < 0.0) discard;
   float bare = W.x;
   // the plain: old tracks, all of them the same way
   if (plain.z > 0.0) bare = 0.1 + 0.55 * texture(grain, g * vec2(0.004, 0.045)).r + 0.25 * texture(grain, g * vec2(0.013, 0.31)).r;
@@ -97,7 +100,7 @@ void main() {
   bare = smoothstep(0.32, 0.68, bare + (b.r - 0.5) * 0.7);
   vec3 straw = mix(vec3(0.42, 0.22, 0.05), vec3(0.62, 0.40, 0.12), a.r) * (0.55 + 0.8 * e.b * b.r);
   vec3 soil = mix(vec3(0.30, 0.095, 0.036), vec3(0.42, 0.17, 0.07), b.r) * (0.75 + 0.4 * e.a);
-  soil *= mix(1.0, smoothstep(0.0, 0.12, b.g) * 0.5 + 0.5, plain.z > 0.0 ? 0.0 : near * bare);
+  soil *= mix(1.0, smoothstep(0.0, 0.1, b.g) * 0.34 + 0.66, plain.z > 0.0 ? 0.0 : near * bare);
   vec3 ink = mix(straw, soil, bare) * mix(1.0, 0.42, W.y);
   vec3 n = normalize(N + vec3((b.r - 0.5) * 0.7, 0.0, (a.r - 0.5) * 0.8) * (0.35 + 0.65 * near) + vec3(e.a - 0.5, 0.0, e.r - 0.5) * 0.5 * near);
   // grass stands up: with the sun behind it every blade is a small lamp
@@ -109,6 +112,8 @@ void main() {
   // and dust lies on the bare places
   c += soil * sunlight.rgb * bare * here * (0.06 + 0.2 * back * back) * (0.5 + e.a) * (1.0 - W.y);
   if (lampAt.w > 0.0) c += lampInk.rgb * straw * (1.0 - bare) * beam(P) * lit(P + vec3(0.0, 0.2, 0.0)) * (0.2 + 0.5 * e.b);
+  // a thin wet edge that the sky lies in
+  c += air0.rgb * 0.45 * smoothstep(0.045, 0.0, dry) * step(0.0, 0.9 - plain.z);
   // at your own feet there is less and less of it
   c *= mix(beyond.w, 1.0, smoothstep(2.0, 15.0, far));
   vec4 air = between(P, gl_FragCoord.xy);

@@ -5,7 +5,7 @@
 import { GLYPH } from './kit/strokes.js';
 import { FAR } from './wild/far.js';
 import { NUMBERS } from './solid.js';
-import { sin, cos, atan2, max, min, hypot, ease, random, PI } from './paintbox.js';
+import { sin, cos, atan2, max, min, hypot, ease, clip, random, PI } from './paintbox.js';
 
 export const FAST = 9; // metres in a second
 const RUNS = 20, // pictures of one leap
@@ -98,6 +98,7 @@ export function flock({ st, air, tall, full, next, noise }) {
   st.rows += free;
 
   let all = [],
+    lines = [],
     W = 1,
     slide = 0,
     time = 0;
@@ -109,6 +110,9 @@ export function flock({ st, air, tall, full, next, noise }) {
     jeep,
     get slide() {
       return slide;
+    },
+    get lines() {
+      return lines;
     },
     get W() {
       return W;
@@ -142,7 +146,11 @@ export function flock({ st, air, tall, full, next, noise }) {
       };
       const old = night ? [] : all;
       all = [];
-      for (const { text, box, long, thick } of rows)
+      // where the light has to go to read them
+      lines = rows.map(({ box: [x, y, w, h] }) => [ground(x + w * 0.02, y + h * 0.55), ground(x + w * 0.98, y + h * 0.55)]); // prettier-ignore
+      let line = -1;
+      for (const { text, box, long, thick } of rows) {
+        line++;
         for (const [x, y, letter] of placesFor(text, box, long, thick, dice, night ? 0.66 : 0.56)) {
           const [gx, gz] = ground(x, y, 0.7),
             [qx] = ground(x + 10, y, 0.7),
@@ -169,8 +177,10 @@ export function flock({ st, air, tall, full, next, noise }) {
             t: dice(),
             tone: 0.8 + 0.5 * dice(),
           });
+          all.at(-1).line = line;
           if (night) sleep(all.at(-1));
         }
+      }
       for (const k of Object.values(kinds)) {
         k.list = all.filter((a) => a.name === k.name);
         k.data = new Float32Array(max(1, k.list.length) * NUMBERS);
@@ -186,6 +196,20 @@ export function flock({ st, air, tall, full, next, noise }) {
       jeep.left = 2.4;
       noise('herd');
     },
+    // by night they run from a finger, turn round out there, and come back to have another look
+    scare([x, , z]) {
+      for (const a of all) {
+        const dx = a.x - x,
+          dz = a.z - z,
+          d = hypot(dx, dz) + 0.01,
+          wide = 7.5 + 2 * a.seed;
+        if (d > wide || a.away) continue;
+        const far = (wide - d) * (0.9 + a.seed * 0.5) + 1.5,
+          q = 0.7 * (a.seed - 0.5);
+        a.away = { t: -d * 0.03, x: (dx / d + (q * dz) / d) * far, z: (dz / d - (q * dx) / d) * far, last: 2.3 + a.seed * 1.3, from: [a.x, a.z, a.yaw, a.t] }; // prettier-ignore
+      }
+      noise('herd');
+    },
     // `loose` lets the letters go
     step(dt, { loose = 0, still = false } = {}) {
       time += dt;
@@ -196,6 +220,28 @@ export function flock({ st, air, tall, full, next, noise }) {
         if (p.t > 0.35) p.x -= FAST * min(1, (p.t - 0.35) * 1.4) * dt;
       }
       while (pokes.length && pokes[0].t > 3.2) pokes.shift();
+      if (still) {
+        for (const a of all) {
+          const w = a.away;
+          if (!w) continue;
+          w.t += dt;
+          const k = clip(w.t / w.last),
+            // out fast, a moment of thought, back at a trot
+            way = ease(k / 0.34) * (1 - ease((k - 0.5) / 0.5)),
+            [x, z, yaw, was] = w.from,
+            nx = x + w.x * way,
+            nz = z + w.z * way,
+            v = hypot(nx - a.x, nz - a.z);
+          w.v = v / max(dt, 0.004);
+          if (w.v > 0.4) a.yaw = atan2(nx - a.x, nz - a.z);
+          a.t += v / (3.7 * a.size);
+          a.x = nx;
+          a.z = nz;
+          if (k < 1) continue;
+          Object.assign(a, { x, z, yaw, t: was, away: null });
+        }
+        return;
+      }
 
       /* ---- Botch drives where you point, otherwise under the last line ---- */
       jeep.left -= dt;
@@ -248,25 +294,30 @@ export function flock({ st, air, tall, full, next, noise }) {
       }
     },
     // `fine`: the large models, for whoever is near `eye`
-    draw({ still = false, eye = null, fine = null } = {}) {
+    draw({ still = false, eye = null, way = null, fine = null } = {}) {
       for (const k of Object.values(kinds)) {
         if (!k.mesh || !k.list.length) continue;
         let i = 0,
           rest = 0;
         const good = eye && fine?.[k.name]?.mesh;
         if (good) {
-          // those that are near stand at the front of the list, the nearest first
+          // those that are near and in the picture stand at the front of the list, the nearest first
           const [x, y, z] = eye;
-          for (const a of k.list) a.off = hypot(a.x - x, y, a.z - z);
+          for (const a of k.list) {
+            const [dx, dz] = [a.x - x, a.z - z],
+              off = hypot(dx, y, dz);
+            a.off = off + (dx * way[0] + dz * way[2] > 0.72 * off - 1.4 ? 0 : 99);
+          }
           k.list.sort((a, b) => a.off - b.off);
           let q = 0;
-          while (q < 9 && k.list[q]?.off < 12) q++;
+          while (q < (full ? 26 : 13) && k.list[q]?.off < (full ? 30 : 17)) q++;
           rest = q;
         }
         for (const a of k.list) {
           const p = a.t - floor(a.t),
             h = a.hop / 0.6;
-          k.data[i] = still ? k.stand + floor(a.seed * STANDS) : k.run + floor((h < 1 ? 0.62 : p) * RUNS);
+          const runs = !still || (a.away && a.away.v > 0.4);
+          k.data[i] = !runs ? k.stand + floor(a.seed * STANDS) : k.run + floor((h < 1 ? 0.62 : p) * RUNS);
           k.data[i + 1] = a.seed;
           k.data[i + 2] = 0;
           k.data[i + 3] = a.size - 1;

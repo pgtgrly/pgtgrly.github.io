@@ -16,7 +16,7 @@ export function stream({ st, yard, land, air, rings, tall, full, flock, noise })
     { solids } = st;
   const all = Array.from({ length: full ? 130 : 84 }, (_, i) => {
     const side = i % 2 ? 1 : -1,
-      far = 1.2 + dice() ** 1.7 * (tall ? 7.5 : 18);
+      far = 1.2 + dice() ** 1.7 * (tall ? 6 : 16);
     return {
       name: dice() < 0.72 ? 'gnu' : 'zebra',
       lane: side * far,
@@ -29,38 +29,39 @@ export function stream({ st, yard, land, air, rings, tall, full, flock, noise })
       y: 0,
     };
   });
-  const leaper = yard.add('impala', {
-    x: 0,
-    z: 0,
-    up: 0,
-    yaw: Math.PI,
-    on: false,
-    more: { run: 1 },
-    go: 1,
-    speed: 0,
-  });
+  // impalas take the short way: over whoever stands in it
+  const LEAP = 1.15; // seconds
+  const leapers = [0, 1, 2, 3].map(
+    (i) =>
+    yard.add('impala', { up: 0, on: false, more: { run: 1 }, go: 1, speed: 0, t0: i * 0.52, high: [2.3, 1.5, 2.0, 1.3][i], from: [-3.6, 3.4, -4.6, -2.6][i], over: [6.4, -6.2, 7.4, 5.0][i], deep: [2.6, 4.4, 5.6, 7.2][i] }), // prettier-ignore
+  );
   // the way is not straight: down to the left part of the hole
   const across = (z, lane) => {
-    const k = ease((-8 - z) / 26);
+    const k = ease((-14 - z) / 22);
     return mix(lane + 0.4, lane * 0.9 - 4.5, k) + 0.5 * sin(z * 0.17 + lane);
   };
-  let leapt = false;
+  let clock = 0;
   const on = (u) => u >= LAND && u < 0.97;
   return {
     step(dt, u, eye) {
-      leaper.on = u > 0.465 && u < 0.56;
-      if (leaper.on) {
-        const k = (u - 0.47) / 0.075,
-          z = eye[2] + 2.4 - 9.5 * k;
-        leaper.x = eye[0] + 0.32 - 0.5 * k;
-        leaper.z = z;
-        leaper.up = max(land.height(leaper.x, z), land.height(leaper.x, z) + 8.2 * k * (1 - k) - 0.1);
-        leaper.lean = -0.55 + 1.1 * k;
-        leaper.t = 0.62 + 0.1 * k;
-        leaper.go = 1;
-        if (!leapt) noise('herd');
-        leapt = true;
-      } else leapt = false;
+      clock += dt;
+      const here = u > LAND + 0.005 && u < 0.585;
+      for (const a of leapers) {
+        const k = (((clock - a.t0) / 2.08) % 1) * (2.08 / LEAP);
+        // who has begun a jump ends it
+        a.on = k >= 0 && k < 1 && (here || (a.on && u < 0.62 && u > LAND));
+        if (!a.on) continue;
+        a.x = eye[0] + a.from + a.over * k;
+        a.z = eye[2] - a.deep - 3.2 * k;
+        a.up = land.height(a.x, a.z) + 4 * a.high * k * (1 - k) - 0.05;
+        a.yaw = atan2(a.over, -3.2);
+        a.lean = -0.5 + k;
+        a.t = 0.6 + 0.14 * k;
+        a.go = 1;
+        if (k < 0.1 && !a.heard) noise('herd');
+        a.heard = k < 0.5;
+        if (k > 0.93 && dice() < dt * 30) air.bit({ x: a.x, y: a.up + 0.1, z: a.z, vx: 0.4, vy: 0.7, vz: 0, size: 0.5, grow: 1.2, alpha: 0.3, life: 1.2, ink: [1, 0.66, 0.36] }); // prettier-ignore
+      }
       if (!on(u)) return;
       const last = u > 0.8;
       for (const a of all) {

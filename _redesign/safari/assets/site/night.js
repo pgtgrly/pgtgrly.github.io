@@ -3,7 +3,7 @@
 // again, over a plain on which nothing is seen, until Botch finds the switch: eyes don't glow, they send your own light back,
 // and the herd stands where it ran.
 import { FIELD, BURNS } from './cards.js';
-import { sin, cos, atan2, max, min, hypot, ease, clip, random, PI } from './paintbox.js';
+import { sin, cos, atan2, max, min, hypot, ease, clip, mix, random, PI } from './paintbox.js';
 import { soft, turnTo } from './yard.js';
 import { BACK } from './way.js';
 
@@ -24,7 +24,8 @@ const SHINE = {
   croc: ROSE,
 };
 const { floor } = Math;
-const LAMPS_ON = 0.95; // seconds at the last stop
+const LAMPS_ON = 0.95, // seconds at the last stop
+  LINE = 1.5; // and for each line of the name
 
 export function night({ yard, land, tall, full, noise, path, flock }) {
   const dice = random(4040);
@@ -122,7 +123,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
     };
   });
   // the searchlight on the basket
-  const lamp = { at: [0, 26, 50], to: [0, -0.4, -1], wide: tall ? 1.15 : 1.5, high: 1.0, power: 0, ink: [1.2, 0.92, 0.6], air: 0.0012, far: 170, weak: 0.00022 }; // prettier-ignore
+  const lamp = { at: [0, 26, 50], to: [0, -0.4, -1], wide: tall ? 0.42 : 0.46, high: tall ? 0.42 : 0.46, power: 0, ink: [1.2, 0.92, 0.6], air: 0.0016, far: 170, weak: 0.00022 }; // prettier-ignore
   let end = 0, // seconds at the last stop
     clicked = false,
     song = 0, // of the crickets
@@ -167,7 +168,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
       torch = 1;
       if (u > BACK) {
         waves.push({ x, y, t: 0 });
-        noise('herd');
+        flock.scare(p);
       } else if (u > 2.6) {
         roar = 0;
         noise('roar');
@@ -270,11 +271,29 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
         noise('lamps');
       }
       if (u >= BACK) {
-        // it follows a finger a little, and comes back
-        const goal = at && torch > 0 ? [at[0] * 0.6, 0, at[2] * 0.6 - 8] : [0, 0, tall ? -8 : -20],
-          w = goal.map((v, i) => v - lamp.at[i]),
-          n = hypot(...w);
-        for (let i = 0; i < 3; i++) lamp.to[i] = soft(lamp.to[i], w[i] / n, dt, 2.6);
+        // it reads the name line by line, follows a finger, and then it wanders over them
+        const { lines } = flock,
+          line = lines[min(lines.length - 1, max(0, floor(e / LINE)))],
+          time = t * 0.42;
+        let goal = null;
+        if (at && torch > 0) goal = [at[0], at[2]];
+        else if (line && e < LINE * lines.length) {
+          const k = clip((e - floor(max(0, e) / LINE) * LINE) / (LINE - 0.25));
+          goal = [mix(line[0][0], line[1][0], k), mix(line[0][1], line[1][1], k)];
+        } else if (line) {
+          const k = 0.5 + 0.5 * sin(time),
+            q = 0.5 + 0.5 * sin(time * 0.73 + 1),
+            l = (row, side) => lines[row][side],
+            z = lines.length - 1;
+          goal = [0, 1].map((i) => mix(mix(l(0, 0)[i], l(0, 1)[i], k), mix(l(z, 0)[i], l(z, 1)[i], k), q));
+        }
+        if (goal) {
+          const w = [goal[0] - lamp.at[0], -lamp.at[1], goal[1] - lamp.at[2]],
+            n = hypot(...w),
+            quick = e < LINE * lines.length ? 14 : 3;
+          for (let i = 0; i < 3; i++)
+            lamp.to[i] = e < 0.05 ? w[i] / n : soft(lamp.to[i], w[i] / n, dt, quick);
+        }
       }
       for (const w of waves) w.t += dt;
       waves = waves.filter((w) => w.t < 2.4);
@@ -333,23 +352,27 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
           // the moon alone finds a few
           k = a.seed < 0.07 ? 0.35 * ease((u - 3.66) / 0.05) : 0;
         } else {
-          // whoever looks away is dark
-          const away2 = sin(t * (0.21 + 0.2 * a.seed) + a.seed * 50) > 0.965 ? 0.08 : 1,
-            wait = clip((e - 0.1 - 0.5 * a.seed) * 4);
-          k = power * away2 * wait;
+          // whoever looks away is dark, and whoever runs away as well
+          const elsewhere = a.away || sin(t * (0.21 + 0.2 * a.seed) + a.seed * 50) > 0.975 ? 0 : 1,
+            found = e - LINE * (a.line + 0.03 + 0.8 * (a.px / flock.W)) - 0.12 * a.seed,
+            // right in the light they are brightest
+            q = hypot(a.ex - lamp.at[0], a.ey - lamp.at[1], a.ez - lamp.at[2]),
+            c = ((a.ex - lamp.at[0]) * lamp.to[0] + (a.ey - lamp.at[1]) * lamp.to[1] + (a.ez - lamp.at[2]) * lamp.to[2]) / q; // prettier-ignore
+          a.lit = soft(a.lit ?? 0, elsewhere * (found > 0 ? 1 : 0), 0.03, elsewhere ? 9 : 20);
+          k = a.lit * (0.62 + 0.75 * ease((c - 0.978) / 0.02));
           if (sweep >= 0 && sweep < 2.4) {
             const q = sweep / 2.1 - a.px / flock.W - 0.06;
             open *= q > 0 && q < 0.09 ? 0.05 : 1;
           }
           for (const w of waves) {
             const q = (hypot(a.px - w.x, a.py - w.y) - w.t * 260) / 26,
-              hit = Math.exp(-q * q * 0.5) * (1 - w.t / 2.4);
-            k = max(k, power * (away2 + hit));
-            size += hit * 0.55;
+              hit = Math.exp(-q * q * 0.5) * (1 - w.t / 2.4) * a.lit;
+            k += hit * 0.7;
+            size += hit * 0.5;
           }
         }
         if (k > 0.02)
-          pair(cards, a.ex, a.ey, a.ez, a.wide * size, INKS[floor(a.seed * 97) % 8], k * 1.15, open);
+          pair(cards, a.ex, a.ey, a.ez, a.wide * size, INKS[floor(a.seed * 97) % 8], k * 1.3, open);
       }
     },
   };
