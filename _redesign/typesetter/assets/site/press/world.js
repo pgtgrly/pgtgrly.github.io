@@ -224,7 +224,15 @@ export async function world(canvas, s) {
     else page.stop.el.removeAttribute('data-ink');
   }
   function uncover(page, y) {
-    page.stop.el.style.clipPath = y === null ? '' : `inset(${Math.max(0, y).toFixed(0)}px -20px 0 -20px)`;
+    const edge = `${Math.max(0, y ?? 0).toFixed(0)}px`,
+      [left, right] = ['-20px', 'calc(100% + 20px)'];
+    // the row of links at the top of the first page is never behind the iron
+    page.stop.el.style.clipPath =
+      y === null
+        ? ''
+        : page.i
+          ? `inset(${edge} -20px 0 -20px)`
+          : `polygon(${left} 0, ${right} 0, ${right} 3.6rem, ${left} 3.6rem, ${left} max(3.6rem, ${edge}), ${right} max(3.6rem, ${edge}), ${right} 100%, ${left} 100%)`;
   }
   // whoever lives on this page comes in now, or has been there for long
   function begin(page) {

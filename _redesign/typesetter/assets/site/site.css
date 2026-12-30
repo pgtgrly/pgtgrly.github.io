@@ -400,6 +400,7 @@ html:not(.lit) .live {
   --exits-halo: 0 0 0.15em #081517, 0 0 0.4em #081517, 0 0 0.7em #081517, 0 0 1.1em #081517;
 }
 .lit[data-dark] .proof .top a {
+  color: #fff1d6;
   text-shadow: var(--exits-halo);
 }
 

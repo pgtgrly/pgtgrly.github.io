@@ -107,6 +107,6 @@ Numbers of 29 December, phone size: first picture 1161 ms; script 1.2 / 128 ms, 
 
 **The roller shows how much is ready.** It goes over the name as far as the first way down has been made, and takes 1.3 seconds at the most. `made` in `press/world.js` gives the same as a number from 0 to 1, for the lock that is to come from `_base`.
 
-**Counter, light level:** nothing over. Words 0.4 s, picture 1.5 s, longest standstill 165 ms while loading, 114 while scrolling, 134 while tapping, script 6.8 ms, 9 programs, 0 late, 0.39 million dots, 0 sent, canvases of 0.34 million dots, 45 pictures a second at rest.
+**Counter, light level:** nothing over. Words 0.4 s, picture 1.5 s, longest standstill 165 ms while loading, 114 while scrolling, 134 while tapping, script 6.8 ms, 9 programs, 0 late, 0.39 million dots, 0 sent, canvases of 0.34 million dots, 45 pictures in three seconds of rest.
 
 **Not tested:** a real graphics card, a real phone, Safari, the M2, the sound by ear. The counter's times move by half when the machine is busy: about 115 ms for a standstill when little else runs, over 150 when four others build beside it.
