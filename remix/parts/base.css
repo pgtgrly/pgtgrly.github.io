@@ -550,7 +550,7 @@ html[data-loading] .skip {
 z-index: 9002;
 }
 
-html[data-starting] #first-view,
+html[data-starting] #first-view:where(:not([data-open])),
 html[data-starting][data-starting][data-starting] .exits.exits.exits {
 animation: none;
 visibility: visible;
