@@ -26,15 +26,17 @@ flat out vec3 along, across, out_;
 flat out vec2 big;
 flat out int kind;
 void main() {
-  p = mid.xyz + at.x * side.xyz + at.y * down.xyz;
+  kind = int(mid.w + 0.5);
+  bool sheet = kind == ${SHEET} || kind == ${SHADE};
+  // a sheet may get narrower towards its foot, where nothing is painted on it
+  vec2 c = at * vec2(sheet ? 1.0 - side.w * (at.y * 0.5 + 0.5) : 1.0, 1.0);
+  p = mid.xyz + c.x * side.xyz + c.y * down.xyz;
   big = vec2(length(side.xyz), length(down.xyz));
   along = side.xyz / max(big.x, 1e-4);
   across = down.xyz / max(big.y, 1e-4);
   out_ = cross(along, across);
-  kind = int(mid.w + 0.5);
-  bool sheet = kind == ${SHEET} || kind == ${SHADE};
-  uv = sheet ? part.xy + (at * 0.5 + 0.5) * part.zw : part.xy + at * big * part.z;
-  q = at * big;
+  uv = sheet ? part.xy + (c * 0.5 + 0.5) * part.zw : part.xy + c * big * part.z;
+  q = c * big;
   ink = tint;
   how = more;
   bend = vec4(side.w, down.w, part.w, 0.0);
@@ -341,7 +343,9 @@ export function metal(kit) {
   let n = 0,
     m = FLAT,
     book = null,
-    grain = null;
+    grain = null,
+    into = null,
+    bounds = null;
   const light = {
     view: [1, 1, 1000, 0],
     beam: [0, 0, 100, 1],
@@ -350,11 +354,21 @@ export function metal(kit) {
     far_: [0.05, 0.05, 0.09, 0],
     ...NIGHT,
   };
+  function limit(r) {
+    bounds = r;
+    if (!r) return gl.disable(gl.SCISSOR_TEST);
+    const { width, height } = into?.t ? { width: into.w, height: into.h } : gl.canvas,
+      [W, H] = light.view,
+      x = (v) => Math.round(Math.min(1, Math.max(0, v / W + 0.5)) * width),
+      y = (v) => Math.round(Math.min(1, Math.max(0, 0.5 - v / H)) * height);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(x(r[0]), y(r[3]), Math.max(0, x(r[2]) - x(r[0])), Math.max(0, y(r[1]) - y(r[3])));
+  }
   function flush() {
     if (!n) return;
     // a sheet may have been made since the last time
     book?.dry?.();
-    kit.onto(null);
+    kit.onto(into);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     kit.use(program, { inks: book?.inks, lifts: book?.lifts, grain, room, ...light });
@@ -416,19 +430,22 @@ export function metal(kit) {
     cut(w, h, draw) {
       flush();
       const [x, y, k] = it.seen(0, 0),
-        { width, height } = gl.canvas,
-        [W, H] = light.view,
-        size = (it.unit * k) / 2;
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(
-        ((x - w * size) / W + 0.5) * width,
-        (0.5 - (y + h * size) / H) * height,
-        (w * 2 * size * width) / W,
-        (h * 2 * size * height) / H,
-      );
+        size = (it.unit * k) / 2,
+        all = bounds;
+      const r = [x - w * size, y - h * size, x + w * size, y + h * size];
+      limit(all ? r.map((v, i) => (i < 2 ? Math.max(v, all[i]) : Math.min(v, all[i]))) : r);
       draw();
       flush();
-      gl.disable(gl.SCISSOR_TEST);
+      limit(all);
+    },
+    // from here on only this part of the window: left, top, right, bottom, from its middle
+    only(r) {
+      flush();
+      limit(r);
+    },
+    // draw onto this, or onto the page
+    set into(v) {
+      into = v;
     },
     within(next, draw) {
       const before = m;
@@ -455,6 +472,8 @@ export function metal(kit) {
         glow = 0,
         cut,
         shade,
+        slim = 0,
+        hide = 0,
       } = o;
       let hw = (s.w / 2) * size * wide,
         part = s.part;
@@ -468,7 +487,16 @@ export function metal(kit) {
         part = [part[0] + part[2] * cut[0], part[1], part[2] * (cut[1] - cut[0]), part[3]];
         hw *= cut[1] - cut[0];
       }
-      const hh = (s.h / 2) * size * high;
+      let hh = (s.h / 2) * size * high,
+        thin = slim;
+      if (hide) {
+        // nothing of its foot, where something else lies on it
+        x += Math.sin(turn) * hh * hide;
+        y -= Math.cos(turn) * hh * hide;
+        hh *= 1 - hide;
+        thin *= 1 - hide;
+        part = [part[0], part[1], part[2], part[3] * (1 - hide)];
+      }
       if (shade) {
         const d = shade.far ?? 6;
         put(
@@ -489,7 +517,7 @@ export function metal(kit) {
           [s.page, shade.soft ?? 1.6, 0, 0],
         );
       }
-      put(SHEET, x, y, z, hw, hh, turn, 0, 0, part, tint[0], tint[1], tint[2], alpha, [
+      put(SHEET, x, y, z, hw, hh, turn, thin, 0, part, tint[0], tint[1], tint[2], alpha, [
         s.page,
         soft,
         glow,
@@ -566,7 +594,8 @@ export function metal(kit) {
       light.view = [W, H, D, light.view[3]];
       n = 0;
       m = FLAT;
-      kit.onto(null);
+      kit.onto(into);
+      limit(null);
     },
   };
   return it;

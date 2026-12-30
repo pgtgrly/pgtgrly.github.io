@@ -12,7 +12,6 @@ const cylinder = [
   '4 2 0 - . | . 1 2 6 - | 7 - - 5 4 | 3 - 2 - .',
   '4 . 2 0 - | -3 1 0 -1 - | 0 - - - - | - . . . .',
 ].join(' | ');
-let note = 0;
 function pluck(b, t, hz, weight) {
   b.keys(t, { hz, gain: 0.102 * weight, bite: 1.96, ratio: 2.8, len: 1.24 });
   b.tap(t, { what: 'metal', size: 0.57, hard: 0.3, gain: 0.053 * weight });
@@ -92,9 +91,6 @@ export const plan = {
       spring(b, t, 288);
       b.tap(t + 0.31, { what: 'metal', hard: 0.6, size: 0.8, gain: 0.16 });
     },
-    spring(b, t) {
-      spring(b, t, 367);
-    },
     // a quarter turn falls into its place
     clunk(b, t) {
       b.tap(t, { what: 'wood', hard: 0.5, size: 2.3, gain: 0.26 });
@@ -108,26 +104,48 @@ export const plan = {
       for (const [i, hz] of [329.63, 493.88, 659.25, 987.77].entries())
         pluck(b, t + 0.26 + i * 0.085, hz, 1.1);
     },
-    toll(b, t) {
-      b.tap(t, { what: 'wood', hard: 0.69, size: 1.1, gain: 0.22 });
-      b.struck(t + 0.02, { kind: 'bell', hz: 493.88, len: 2.48, gain: 0.26 });
-      b.struck(t + 0.025, { kind: 'bell', hz: 246.94, len: 1.64, gain: 0.13 });
+    // the barrel shoots back, and the housing slides apart
+    slide(b, t) {
+      b.tap(t, { what: 'wood', hard: 0.6, size: 2.7, gain: 0.24 });
+      b.whoosh(t, { from: 900, to: 180, len: 0.55, q: 1.1, gain: 0.09 });
+      b.tap(t + 0.5, { what: 'wood', hard: 0.3, size: 2.9, gain: 0.16 });
     },
-    // one tooth of the comb: the bird goes up and down a scale
-    pluck(b, t) {
-      const step = [0, 2, 4, 5, 7, 9, 7, 4, 5, 2][note++ % 10];
-      b.keys(t, { hz: 659.25 * 2 ** (step / 12), bite: 1.6, ratio: 2.8, len: 0.6, gain: 0.05 });
-      if (note % 3 === 0)
-        b.blown(t, {
-          hz: 1318.51 * 2 ** (step / 12),
-          breath: 0.2,
-          attack: 0.02,
-          release: 0.05,
-          len: 0.1,
-          gain: 0.05,
-        });
+    // one bar flies out of its straps
+    bolt(b, t) {
+      b.tap(t, { what: 'metal', hard: 0.8, size: 1.8, gain: 0.19 });
+      b.whoosh(t + 0.02, { from: 420, to: 1500, len: 0.2, q: 1.6, gain: 0.07 });
     },
-    // three claws behind the steel
+    // wheels, chain: the door goes up
+    chain(b, t) {
+      for (let i = 0; i < 9; i++)
+        b.tap(t + i * 0.07, { what: 'metal', hard: 0.5, size: 1.1 + (i % 2) * 0.3, gain: 0.1 - i * 0.006 });
+      b.whoosh(t, { from: 160, to: 420, len: 0.7, q: 1.2, gain: 0.08 });
+    },
+    // the dial pops out, and the petals open
+    cork(b, t) {
+      b.tap(t, { what: 'wood', hard: 0.2, size: 0.8, gain: 0.3 });
+      b.whoosh(t + 0.02, { from: 300, to: 1900, len: 0.24, q: 1.4, gain: 0.08 });
+      for (let i = 0; i < 9; i++)
+        b.tap(t + 0.24 + i * 0.045, { what: 'metal', hard: 0.9, size: 0.5 + i * 0.05, gain: 0.06 });
+    },
+    // the letter lock falls, with its chain
+    drop(b, t) {
+      for (let i = 0; i < 6; i++)
+        b.tap(t + i * 0.05, { what: 'metal', hard: 0.7, size: 0.9 + ((i * 3) % 4) * 0.2, gain: 0.1 });
+      b.tap(t + 0.34, { what: 'wood', hard: 0.7, size: 3, gain: 0.3 });
+      b.tap(t + 0.35, { what: 'metal', hard: 0.4, size: 2.4, gain: 0.16 });
+    },
+    // a small dog of tin
+    bark(b, t) {
+      for (const [d, hz] of [
+        [0, 520],
+        [0.15, 610],
+      ]) {
+        b.keys(t + d, { hz, bite: 2.4, ratio: 1.5, len: 0.11, gain: 0.07 });
+        b.blown(t + d, { hz: hz * 0.8, breath: 0.3, attack: 0.008, release: 0.05, len: 0.07, gain: 0.06 });
+      }
+    },
+    // four claws on the door
     scratch(b, t) {
       for (let i = 0; i < 3; i++)
         b.whoosh(t + i * 0.13, { from: 1900, to: 760, len: 0.1, q: 2.4, gain: 0.05 });

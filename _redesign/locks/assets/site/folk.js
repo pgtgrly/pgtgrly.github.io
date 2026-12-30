@@ -198,30 +198,6 @@ export function botch(b, o, x, y, size, pose = {}) {
   }
   b.m = m;
 }
-// a twisted cord from one place to another, that hangs down by `slack` in its middle
-export const makeCord = (book, fine) =>
-  book.make(
-    40,
-    7,
-    (t) => {
-      t.fill('M-20 -2.4H20V2.4H-20Z', '#c98a4e', t.rod(0, -3, 0, 3, 0.1, 0.8, -0.5));
-      for (let x = -22; x < 22; x += 4) t.line(`M${x} 2.4L${x + 3.4} -2.4`, 1, '#7a4326', 0.3, -0.4);
-    },
-    { fine: fine * 1.2, reach: 1.2 },
-  );
-export function cord(b, sheet, x, y, X, Y, slack = 0) {
-  const n = 6;
-  let px = x,
-    py = y;
-  for (let i = 1; i <= n; i++) {
-    const k = i / n,
-      qx = x + (X - x) * k,
-      qy = y + (Y - y) * k + slack * 4 * k * (1 - k);
-    span(b, sheet, px, py, qx, qy, 0.6, { shade: { far: 5, soft: 1.6, alpha: 0.5 } });
-    px = qx;
-    py = qy;
-  }
-}
 export function shift(m, x, y, kx, ky = kx) {
   const o = m.slice();
   for (const r of [0, 4, 8]) {

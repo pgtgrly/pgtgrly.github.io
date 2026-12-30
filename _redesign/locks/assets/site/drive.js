@@ -257,11 +257,22 @@ export async function drive(gl, canvas, plan) {
     stop = whileVisible(frame, { resume: () => (last = 0), pause: () => drawn.rest() });
   }
 
+  // until the card has done all it was asked for, without standing in its way
+  async function settled() {
+    const all = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+      from = performance.now();
+    gl.flush();
+    do await new Promise((go) => setTimeout(go, 12));
+    while (performance.now() - from < 1500 && gl.clientWaitSync(all, 0, 0) === gl.TIMEOUT_EXPIRED);
+    gl.deleteSync(all);
+  }
+
   // What the page can only show with a scene is laid out before it is measured
   root.classList.add('developing');
   await breath();
   measure(true);
   for (const _ of plan.first()) await breath();
+  await settled();
   if (held) photo(min(stops.length - 1, max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else paint();

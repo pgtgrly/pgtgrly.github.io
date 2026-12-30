@@ -30,7 +30,14 @@ export function first(pick) {
     },
     // where the two halves are, in px of the page
     gap: (s, w) => moves(w).part * s.H * 0.66,
-    draw(b, o, { s, w, z, go, k }) {
+    // what can be seen of the next door: left, top, right, bottom
+    hole(s, w, go) {
+      if (moves(w).shoot <= 0) return null;
+      const far = SHEAR * s.unit + it.gap(s, w) + 4,
+        y = s.high * (1 - go);
+      return [-s.W, y - far, s.W, y + far];
+    },
+    draw(b, o, { s, w, z, go }) {
       const { W, H, unit } = s,
         { turn, shoot, part } = moves(w),
         wide = (W / 2 / unit) * 1.04,
@@ -92,7 +99,6 @@ export function first(pick) {
         b.m = mat.move(0, -s.high * go + half * apart * unit, z);
         china(b, f.x + f.w / 2 - W / 2, f.y + f.h / 2 - H / 2, f.w, f.h, { round: 14 });
       }
-      void k;
     },
     words(s, { w, k, go }, show) {
       const y = it.gap(s, w);

@@ -3,11 +3,10 @@
 // the other one, the shackle jumps, the lock falls with all its words, and the two leaves slide apart.
 import { mat, rgb, GLASS, CHINA } from './metal.js';
 import { RAYS, BRUSHED } from './finish.js';
-import { china, ruby, bar, post, side, GOLD, PALE, STEEL } from './trim.js';
+import { china, ruby, bar, post, side, GOLD, PALE } from './trim.js';
 import { clip, ease, sin, cos, abs, exp, max, min, PI } from './art.js';
 
 const VIOLET = rgb('#7a50d6'),
-  PLUM = rgb('#3a1c86'),
   WHITE = rgb('#fff6e6');
 const WRONG = 'BOTCH',
   RIGHT = 'FETCH';
@@ -137,7 +136,7 @@ export function rings() {
       }
       glow *= exp(-dt * 2.2);
     },
-    tap(s, x, y, noise) {
+    tap(s, x, _, noise) {
       if (!right) {
         it.solve(false, noise);
         return 'ratchet';
@@ -145,12 +144,15 @@ export function rings() {
       // it is open: the rings only play
       const i = min(4, max(0, Math.floor(x / (WIDE * it.size(s)) + 5 / 2)));
       spin[i].to += 8;
-      void y;
       return 'ratchet';
     },
     size: (s) => min(s.frames[3].w / (WIDE * 5 + 30), s.frames[3].h / (HIGH + 22)),
     slide: (w) => ease(clip((w - 0.26) / 0.46)),
     falls: (w) => clip((w - 0.12) / 0.26) ** 1.9,
+    hole(s, w) {
+      const far = it.slide(w) * s.W * 0.66;
+      return far > 0.5 ? [-far - 2, -s.H * 2, far + 2, s.H * 2] : null;
+    },
     draw(b, o, { s, w, z }) {
       const { W, H } = s,
         apart = it.slide(w) * W * 0.66,
@@ -172,8 +174,6 @@ export function rings() {
         // panels and studs, so that it is a door
         for (let i = -5; i <= 5; i++) ruby(b, k * (W / 2 - 14), i * 74 + 30, 7, { ink: rgb('#ffb02e') });
       }
-      void o;
-      void PLUM;
     },
     // the chain and the lock
     front(b, o, { s, w, z, past }) {
@@ -190,7 +190,7 @@ export function rings() {
         y = body.y + body.h / 2 - H / 2 - past;
       // the chain hangs behind it, crosswise
       for (const k of [-1, 1]) {
-        const long = Math.hypot(W, H) * 0.62,
+        const long = Math.hypot(W, H) * (z < 0 ? 1.4 : 0.62),
           a = Math.atan2(H * 0.62, k * W * 0.62),
           size = min(1.5, W / 330),
           n = Math.ceil((long * 2) / (31 * size));
@@ -285,7 +285,6 @@ export function rings() {
           shade: 0,
         });
       }
-      void STEEL;
     },
     drops: (s, fall) => ({
       x: fall * s.W * 0.1,
@@ -301,6 +300,13 @@ export function rings() {
         if (q) show(q.e, { k: K, x: how.x * K, y: how.y * K, turn: how.turn, box: q, past });
       return w < 0.14;
     },
+    // he points at his own name. Then it is the dog's, and he throws up his hands
+    pose: (t) => ({
+      man: right
+        ? { left: [-36, -86 + 4 * sin(t * 9)], right: [36, -86 - 4 * sin(t * 9)], look: [0.6, -0.8] }
+        : { right: [32, -92 + 6 * sin(t * 6)], left: [-24, -32], look: [0.5, -0.9] },
+      dog: right ? { nose: -0.5, scratch: 0 } : undefined,
+    }),
     seats(s) {
       const f = s.frames[3],
         q = f.floor,

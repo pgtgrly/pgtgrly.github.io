@@ -68,6 +68,27 @@ async function start() {
   const kits = [null, null, { make: makeDial }, { make: makeRings }].map(
     (k) => k && { ...k, book: null, o: null, fine: 0 },
   );
+  // what is heard and felt on the way through a door, once, whichever way you go
+  const cues = [
+    [0.03, 'ratchet'],
+    [0.19, 'slide', 0.5],
+    [0.44, 'bark'],
+    [1.03, 'bolt', 0.12],
+    [1.09, 'bolt', 0.12],
+    [1.15, 'bolt', 0.12],
+    [1.3, 'chain'],
+    [1.42, 'bark'],
+    [2.03, 'ratchet'],
+    [2.09, 'ratchet'],
+    [2.17, 'cork', 0.4],
+    [2.5, 'bark'],
+    [3.13, 'drop', 0.45],
+    [3.28, 'slide'],
+    [3.45, 'bark'],
+    [4.17, 'clunk', 0.35],
+    [4.24, 'slide'],
+  ];
+  let before = 0;
   const marks = []; // where a finger has struck: a star is punched there, and stays
   const strike = (x, y, hard) => Object.assign(blow, { x, y, far: 0, hard });
 
@@ -135,6 +156,13 @@ async function start() {
           plan.first = function* () {
             b.grain = yield* fire.grain(finishes, full ? 512 : 256);
             yield* fresh.work(set[1]);
+            // once in the small, so that the card has everything in hand before anybody looks
+            yield;
+            const small = kit.target(36, 82);
+            b.into = small;
+            plan.draw(s);
+            b.into = null;
+            kit.drop(small);
           };
         }
         // with another size the old sheets serve until the new ones are ready
@@ -241,6 +269,14 @@ async function start() {
       now = s;
       next.go(s.u);
       pick.step(dt);
+      if (!s.held && abs(s.u - before) < 0.6)
+        for (const [at, what, hard] of cues)
+          if (before < at !== s.u < at) {
+            say(what);
+            if (hard && !s.calm) s.hit(hard);
+          }
+      before = s.u;
+      if (!s.calm && s.u < 4.1 && s.t % 5 < dt) say('scratch');
       if (blow.hard > 0.004) {
         blow.far += dt * 900;
         blow.hard *= exp(-dt * 3.2);
@@ -270,9 +306,10 @@ async function start() {
         { i, w, go, here, there } = at,
         d = doors[i];
       const cam = { s, w, z: here, go, k: size(s, here), past: past(s, i), t: s.t };
-      const open = u < LAST && w > 0.1;
-      if (open) {
-        behind(s, i + 1, there, go, w);
+      const hole = u < LAST && w > 0 ? d.hole(s, w, go, cam.past) : null;
+      if (hole) {
+        b.only(hole.map((v) => v * cam.k));
+        behind(s, i + 1, there, go, w, () => crew(s, at, true, true));
         b.flush();
         // light falls through the gap before anything can be seen
         const lit = (doors[i + 1]?.light ?? DUSK).sun,
@@ -283,11 +320,12 @@ async function start() {
             turn: s.calm ? 0.2 : s.t * 0.1 + w * 2,
             ink: lit,
             alpha: rise * 0.34,
+            n: level.now === 'full' ? 11 : 7,
           });
           b.glow(0, 0, max(W, H) * 1.2, max(W, H) * 1.2, { ink: lit, alpha: rise * 0.3 });
         }
         crew(s, at, true);
-        b.flush();
+        b.only(null);
       }
       if (u >= LAST) {
         nightDoor(s, 0);
@@ -360,7 +398,7 @@ async function start() {
     l.beam = [sway * wide * 2.4, s.u < 0.5 || s.u > 3.5 ? s.high : 0, wide * 0.84, k.beam];
   }
   // the door that comes next, and the floor on the way to it
-  function behind(s, i, z, go, w) {
+  function behind(s, i, z, go, w, between) {
     const d = doors[i],
       k = d?.light ?? DUSK;
     lamp(s, k, 0, 1 + 0.35 * (1 - go));
@@ -369,6 +407,7 @@ async function start() {
       const cam = { s, w: 0, z, go: 0, k: size(s, z), past: 0, t: s.t };
       d.draw(b, kits[i]?.o ?? { parts }, cam);
       stars(s, i, z);
+      between();
       if (kits[i]?.o && d.front) d.front(b, kits[i].o, cam);
       b.m = mat.move(0, 0, z);
       far(b, s.frames[i].texts, 0, s.W, s.H, 1 - clip((w - CLEAR[i - 1]) / 0.08));
@@ -385,7 +424,7 @@ async function start() {
       gloss: GLASS(0.6),
     });
   }
-  const FLOOR = ['#ffffff', '#ff7a52', '#5fc46a', '#8a5cf0', '#27406e'].map(rgb);
+  const FLOOR = ['#ffffff', '#ff7a52', '#5fc46a', '#8a5cf0', '#4a74cc'].map(rgb);
   function nightDoor(s, z) {
     lamp(s, DUSK, 0, 1);
     b.light.far_[3] = z;
@@ -409,8 +448,9 @@ async function start() {
       b.glow(m.x, y, 26 + hot * 70, 26 + hot * 70, { ink: [1, 0.74, 0.38], alpha: 0.12 + hot });
     }
   }
-  // Fetch is always the first through a door, and Botch runs after him. `ahead` draws whoever is already on the way
-  function crew(s, at, ahead) {
+  // Fetch is always the first through a door, and Botch runs after him. `ahead` draws whoever is already on the way, `hidden` whoever
+  // climbs up behind the next plate
+  function crew(s, at, ahead, hidden = false) {
     if (!folk) return;
     const { i, w, here, gap } = at,
       { t, calm } = s,
@@ -426,7 +466,8 @@ async function start() {
     for (const who of ['man', 'dog']) {
       const late = who === 'man' ? 0.06 : 0,
         q = last ? 0 : ease(clip((w - from - late) / (0.96 - from - late * 0.4)));
-      if (q > 0 !== ahead) continue;
+      const rise = clip((1 - q) / 0.2);
+      if (q > 0 !== ahead || (ahead && hidden !== !!(doors[i + 1]?.climbs && rise < 1))) continue;
       const wag = calm ? 0.3 : sin(t * 9),
         shut = !calm && t % 4.1 < 0.12 ? 1 : 0;
       if (!q) {
@@ -435,6 +476,7 @@ async function start() {
           mat.move(0, i || last ? 0 : -pick.jump * 26 * (who === 'dog' ? 1.3 : 1), stand),
           d?.ride?.(s, w) ?? mat.flat(),
         );
+        const pose = calm ? {} : d?.pose?.(t, w)?.[who];
         if (who === 'dog')
           fetch(b, folk.fetch, x, y - shift, k, {
             flip,
@@ -442,6 +484,7 @@ async function start() {
             wag,
             look: [0, -0.6],
             scratch: !calm && t % 5 < 1.1 ? t * 24 : 0,
+            ...pose,
           });
         else
           botch(b, folk.botch, x, y - shift, k, {
@@ -450,13 +493,13 @@ async function start() {
             right: [30, -58 + 3 * sin(t * 2)],
             look: [0.5, -0.6],
             shut,
+            ...pose,
           });
         continue;
       }
       const [x0, y0] = start[who],
         [x1, y1, k1, flip] = then[who],
         k0 = seat[who][2],
-        rise = clip((1 - q) / 0.2),
         there = q === 1;
       const x = mix(x0, x1, q),
         y = mix(q < 0.5 ? y0 - shift : y1, floor, q < 0.5 ? clip(q / 0.12) : rise) - sin(rise * PI) * 46,

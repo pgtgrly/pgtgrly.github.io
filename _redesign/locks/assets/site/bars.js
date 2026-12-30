@@ -28,7 +28,7 @@ export function bars() {
     },
     at: (i, s, w) => way(i) * away(i, w) * s.W * 1.5 + (jolt[i]?.x ?? 0),
     lift: (w) => ease(clip((w - 0.28) / 0.36)),
-    step(dt, s, near, noise) {
+    step(dt, s, near) {
       const n = s.frames[1].bolts.length;
       while (jolt.length < n) jolt.push({ x: 0, v: 0 });
       idle += dt;
@@ -45,7 +45,6 @@ export function bars() {
         j.v += (-j.x * 900 - j.v * 11) * dt;
         j.x += j.v * dt;
       });
-      void noise;
     },
     tap(s, x, y) {
       const f = s.frames[1];
@@ -58,6 +57,10 @@ export function bars() {
       if (jolt[best]) jolt[best].v += way(best) * 420;
       idle = 0;
       return 'clunk';
+    },
+    hole(s, w, go, past) {
+      const foot = s.frames[1].tall - s.H / 2 - past + 46 - it.lift(w) * s.H * 1.35 - 20;
+      return foot > s.H / 2 ? null : [-s.W * 2, foot, s.W * 2, s.H * 2];
     },
     draw(b, o, { s, w, z, past }) {
       const { W, H } = s,
@@ -155,6 +158,18 @@ export function bars() {
       if (f.hint) show(f.hint.e, { k, y: -up * k, box: f.hint, past });
       f.bolts.forEach((q, i) => show(q.e, { k, x: it.at(i, s, w) * k, box: q, past }));
       return w < 0.2;
+    },
+    // he turns the wheel, as hard as he can
+    pose: (t, w) => {
+      const a = t * 2.6 + w * 30;
+      return {
+        man: {
+          lean: 0.08 + 0.05 * Math.cos(a),
+          left: [-10 + 12 * Math.cos(a), -64 + 12 * Math.sin(a)],
+          right: [40 + 12 * Math.cos(a), -62 + 12 * Math.sin(a)],
+          look: [0.8, -0.2],
+        },
+      };
     },
     seats(s) {
       const f = s.frames[1],

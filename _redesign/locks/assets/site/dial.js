@@ -1,11 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third door, in the afternoon: a safe whose door is a flower of enamel. The dial in its middle has a window, and the apps run
 // behind it. Scrolling turns the dial right, left, right. Then it pops out like a cork, and the petals swing open.
+import { level } from './stage/levels.js';
 import { mat, rgb, GLASS, CHINA } from './metal.js';
-import { chamber, makeChamber, ROOM } from './chamber.js';
-import { china, ruby, GOLD, PALE, WHITE } from './trim.js';
+import { chamber, makeChamber } from './chamber.js';
+import { china, ruby, GOLD, WHITE } from './trim.js';
 import { BRUSHED, RAYS } from './finish.js';
-import { clip, ease, mix, sin, cos, max, min, TAU, PI } from './art.js';
+import { clip, ease, sin, cos, max, min, TAU, PI } from './art.js';
 
 const N = 9, // petals
   LONG = 640, // of the sheet that a petal is painted on
@@ -115,6 +116,7 @@ export function dial(gl) {
     room,
     goes: 0.44,
     runs: 0.4,
+    climbs: true, // they come up behind the plate
     light: {
       sun: [1, 0.95, 0.8],
       sky: [0.86, 1, 0.92],
@@ -143,14 +145,24 @@ export function dial(gl) {
       speed += 6;
       return 'ratchet';
     },
-    draw(b, o, { s, w, z, past, k }) {
+    big(s, mx, my) {
+      return max(it.size(s) * 1.02, (Math.hypot(s.W / 2 + Math.abs(mx), s.H / 2 + Math.abs(my)) + 30) / LONG);
+    },
+    hole(s, w, go, past) {
+      const open = it.open(w),
+        [mx, my] = it.middle(s, past).map((v) => v * (1 - open)),
+        r = it.big(s, mx, my) * LONG * open * 1.2;
+      return open > 0 ? [mx - r, my - r, mx + r, my + r] : null;
+    },
+    draw(b, o, { s, w, z, past }) {
       const { W, H } = s,
         [mx, my] = it.middle(s, past),
-        g = it.size(s),
         open = it.open(w);
       // the flower
-      const big = max(g * 1.02, (Math.hypot(W / 2 + Math.abs(mx), H / 2 + Math.abs(my)) + 30) / LONG),
+      const big = it.big(s, mx, my),
         sway = s.calm ? 0 : sin(s.t * 0.4) * 0.012;
+      // the dial covers the middle
+      const hide = w || z ? 0 : max(0, (RING * it.size(s)) / big - 40) / LONG;
       const petal = (i, cut) => {
         const a = (i / N) * TAU + 0.35 + sway - open * 0.5,
           hinge = LONG * 0.74;
@@ -162,18 +174,15 @@ export function dial(gl) {
           mat.turn(open * 1.15),
           mat.move(0, hinge - LONG / 2 + 20, 0),
         );
-        b.sheet(o.petal, 0, 0, { cut });
+        b.sheet(o.petal, 0, 0, { cut, slim: cut ? 0 : 0.58, hide });
       };
       // from far away there is more to be seen than the petals cover
       if (z < 0) {
         b.m = mat.move(mx, my, z);
-        b.plate(0, 0, W * 3, H * 3, {
-          bevel: 0,
-          ink: rgb('#0f7a50'),
-          grain: RAYS,
-          deep: 0.6,
-          gloss: GLASS(0.7),
-        });
+        const ink = rgb('#0f7a50');
+        if (level.now === 'full')
+          b.plate(0, 0, W * 3, H * 3, { bevel: 0, ink, grain: RAYS, deep: 0.6, gloss: GLASS(0.7) });
+        else b.fog(0, 0, W * 3, H * 3, { ink: rgb('#2fa866'), alpha: 1, soft: 1 });
       }
       for (let i = 0; i < N; i++) petal(i);
       petal(0, [0, 0.52]);
@@ -251,7 +260,7 @@ export function dial(gl) {
       z: out * s.eye * 0.45,
       turn: out * 1.7,
     }),
-    words(s, { w, k, z, past }, show) {
+    words(s, { w, z, past }, show) {
       const f = s.frames[2],
         how = it.flies(s, it.out(w)),
         K = s.eye / max(1, s.eye - z - how.z);
@@ -265,9 +274,12 @@ export function dial(gl) {
           past,
           faint: 1 - clip((it.out(w) - 0.5) / 0.3),
         });
-      void k;
       return w < 0.17;
     },
+    // he listens to the lock, as they do in films
+    pose: (t) => ({
+      man: { lean: 0.1 + 0.02 * sin(t * 1.4), right: [34, -80], left: [-26, -34], look: [0.9, -0.7] },
+    }),
     seats(s) {
       const f = s.frames[2],
         p = f.plate,
@@ -279,8 +291,5 @@ export function dial(gl) {
       };
     },
   };
-  void mix;
-  void PALE;
-  void ROOM;
   return it;
 }
