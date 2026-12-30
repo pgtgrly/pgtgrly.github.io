@@ -732,7 +732,7 @@ export async function world(canvas, s) {
             veil: shaded ? veil : dark,
             rim: [-1e4, page.i ? -H * HEAD : -1e4, 1e5, page.i < pages.length - 1 ? high + FOOT : 1e5],
             wave: runs(page),
-            lid: edge ? [edge.y + 6, 40 + 420 * lifting] : [-1e4, 1],
+            lid: edge ? [edge.edge + 6, 40 + 420 * lifting] : [-1e4, 1],
             inks: INKS[page.i].flat(),
             tint: TINTS[page.i],
             field: field(page),
