@@ -106,7 +106,7 @@ Numbers of 29 December, phone size: first picture 1044 ms; script 0.2 / 1.1 ms; 
 
 **The two to believe least:** Journey, because between the talks and the writing two halls in a row are orange wood with rows on balconies. Opening, because it was only seen with a clock turned by hand, never by somebody for the first time.
 
-**The counter at the light level:** nothing over a limit. The numbers are in `_tools/counts.json`.
+**The counter at the light level**, 30 December, with the machine to itself: nothing over a limit. Words after 0.5 s, picture after 4.9 s. Longest stop 215 ms while loading, 123 ms while scrolling, 117 ms while tapping. Script 8.2 ms a picture, 2 programs, none late, 0.3 million dots. When other work runs on the same four cores the last two go over their 150 ms: 191 and 255 ms at the worst.
 
 **What it is made of:** one outline gives each doll her shape, her hollow and the place of every spot on her skin. One shader for all solid things, one for shade and glow. The skins are painted with a brush made of code while you read. An unseen board stands in each doll, so that what she covers is never worked out.
 
