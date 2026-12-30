@@ -5,10 +5,9 @@ import { VERT, FRAG, SKY, out } from './glsl.js';
 import { quads } from './stage/swarm.js';
 import { random, sin, min, max, clip, PI } from './paintbox.js';
 
-// the colour of a string
-const l1 = (row) => 0.03 + (row * 0.37) % 1;
 const ROWS = 7,
-  DEEP = 21; // metres from the eye
+  DEEP = 21, // metres from the eye
+  dye = (row) => 0.03 + ((row * 0.37) % 1); // the colour of a string
 // the letters, five wide and seven high, a number of five bits for each row
 const LETTERS = Object.fromEntries(
   `A 14 17 17 31 17 17 17|B 30 17 17 30 17 17 30|C 14 17 16 16 16 17 14|D 30 17 17 17 17 17 30|E 31 16 16 30 16 16 31|F 31 16 16 30 16 16 16|G 14 17 16 23 17 17 14|H 17 17 17 31 17 17 17|I 14 4 4 4 4 4 14|J 7 2 2 2 2 18 12|K 17 18 20 24 20 18 17|L 16 16 16 16 16 16 31|M 17 27 21 21 17 17 17|N 17 25 21 19 17 17 17|O 14 17 17 17 17 17 14|P 30 17 17 30 16 16 16|Q 14 17 17 17 21 18 13|R 30 17 17 30 20 18 17|S 15 16 16 14 1 1 30|T 31 4 4 4 4 4 4|U 17 17 17 17 17 17 14|V 17 17 17 17 17 10 4|W 17 17 17 21 21 27 17|X 17 17 10 4 10 17 17|Y 17 17 10 4 4 4 4|Z 31 1 2 4 8 16 31`
@@ -38,12 +37,14 @@ const PLACE = `${VERT}
 in vec2 at;
 in vec4 a, b; // where it hangs, how large | dice, how bright, whose it is, how it swings
 uniform vec3 right, up;
+uniform float tall; // where the strings are far apart the lanterns are long, so that a letter has no holes
 out vec2 q;
 flat out vec4 is;
 void main() {
   float s = sin(b.w), c = cos(b.w);
   vec2 v = b.z > 1.5 ? at * vec2(1.0, b.y) + vec2(0.0, -b.y) : at * 3.6 + vec2(0.0, -1.35);
   q = v;
+  if (b.z < 1.5) v.y *= tall;
   v = mat2(c, s, -s, c) * v;
   is = b;
   vec3 r = normalize(right), u = b.z > 1.5 ? vec3(0.0, 1.0, 0.0) : normalize(up);
@@ -78,8 +79,7 @@ void main() {
   // what it gives to the air round it
   float glow = exp(-max(0.0, length(v * vec2(1.0, 0.85)) - 0.7) * 1.5) * smoothstep(3.5, 1.6, length(v));
   vec3 c = paper * (0.10 + 1.15 * lit) * in1 + warm * glow * lit * 0.24 * (1.0 - in1);
-  vec4 r = give(c, 1.0);
-  o = vec4(${fine ? 'r.rgb' : 'mix(r.rgb, r.rgb, 1.0)'}, max(in1, string1 * 0.7));
+  o = vec4(give(c, 1.0).rgb, max(in1, string1 * 0.7));
 }`;
 
 export function lamps(kit, { fine, rows }) {
@@ -91,9 +91,19 @@ export function lamps(kit, { fine, rows }) {
   );
   const many = ROWS * rows.length,
     most = list.length + 2,
-    all = quads(gl, { most, parts: [4, 4], shape: { corners: [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], size: 2 } });
+    all = quads(gl, {
+      most,
+      parts: [4, 4],
+      shape: { corners: [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], size: 2 },
+    });
   // each string: how tight it is (1: as a ruler), how fast that changes, how deep it hangs when it is let go
-  const strings = Array.from({ length: many }, () => ({ k: 0, v: 0, sag: 0.1 + 0.34 * roll(), more: roll() - 0.5, slide: (roll() - 0.5) * 0.34 }));
+  const strings = Array.from({ length: many }, () => ({
+    k: 0,
+    v: 0,
+    sag: 0.1 + 0.34 * roll(),
+    more: roll() - 0.5,
+    slide: (roll() - 0.5) * 0.34,
+  }));
   // the lanterns from left to right on each string
   const on = strings.map((_, row) => list.filter((l) => l.row === row).sort((a, b) => a.x - b.x));
   // which ones the slips turn red: any, but always the same
@@ -129,7 +139,8 @@ export function lamps(kit, { fine, rows }) {
           // the lowest one hangs next to the reel and is tight first
           const go = pulled && since > (many - 1 - i) * 0.013,
             w = go ? 25 : 5.5;
-          s.v += ((go || (pulled && s.k > 0.5) ? 1 : 0) - s.k) * w * w * h - 2 * (go ? 0.27 : 0.42) * w * s.v * h;
+          s.v +=
+            ((go || (pulled && s.k > 0.5) ? 1 : 0) - s.k) * w * w * h - 2 * (go ? 0.27 : 0.42) * w * s.v * h;
           s.k += s.v * h;
         });
       }
@@ -142,10 +153,12 @@ export function lamps(kit, { fine, rows }) {
         b = at(1, 0),
         c = at(0, 1);
       ground = { a, across: b.map((v, i) => v - a[i]), down: c.map((v, i) => v - a[i]) };
+      const high = (Math.hypot(...ground.down) / many) * 0.4;
       ground.size = min(
-        (Math.hypot(...ground.across) / (Math.max(...rows.map((r) => r.length)) * 6)) * 0.6,
-        (Math.hypot(...ground.down) / many) * 0.36,
+        (Math.hypot(...ground.across) / (Math.max(...rows.map((r) => r.length)) * 6)) * 0.62,
+        high,
       );
+      ground.tall = min(1.75, high / ground.size);
     },
     // `put(from, to, dice)`: draws one piece of string. All of them run over the mast and down to the reel
     draw(values, t, put, reel) {
@@ -166,17 +179,17 @@ export function lamps(kit, { fine, rows }) {
         };
         let before = spot(-0.03);
         before = a.map((v, i) => v - across[i] * 0.035 + down[i] * y);
-        if (reel) put(reel, before, l1(row), 0.10 * clip(loose));
+        if (reel) put(reel, before, dye(row), 0.10 * clip(loose));
         for (const l of on[row]) {
           const p = spot(l.x);
-          put(before, p, l1(row));
+          put(before, p, dye(row));
           before = p;
           const i = list.indexOf(l),
             mine = order.indexOf(i) < red;
           const lit = 0.35 + 0.75 * clip(s.k) + 0.5 * clip(Math.abs(s.v) * 0.02);
           d.set([...p, size, l.dice, lit, mine ? 1 : 0, 0.10 * sin(t * (1.1 + l.dice) + l.dice * 30) + clip(loose) * 0.25 * sin(t * 1.3 + row) - s.v * 0.012 * (l.dice - 0.5)], n++ * 8);
         }
-        put(before, a.map((v, i) => v + across[i] * 1.035 + down[i] * y), l1(row));
+        put(before, a.map((v, i) => v + across[i] * 1.035 + down[i] * y), dye(row));
       }); // prettier-ignore
       // the two masts
       for (const x of [-0.035, 1.035]) {
@@ -187,7 +200,7 @@ export function lamps(kit, { fine, rows }) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
-        kit.use(look, values);
+        kit.use(look, { ...values, tall: ground.tall });
         all.draw(n);
         gl.depthMask(true);
         gl.disable(gl.BLEND);

@@ -15,6 +15,7 @@
   --code-ink: #fff3d9;
   --wine: #8a102e;
   --plum: #321834;
+  --indigo: #1b1b4d;
   --edge: repeating-linear-gradient(
     126deg,
     #fabe36 0 0.68rem,
@@ -134,6 +135,11 @@ html:has(> .front) {
   margin: 0 auto 0.3em;
   font-weight: 700;
 }
+@media (max-height: 30rem) {
+  .home .wall {
+    padding-block: 2.2rem 1.9rem;
+  }
+}
 /* before the scene is there */
 html:not(.lit) .front .wall {
   background: #2c1b47;
@@ -149,7 +155,7 @@ html:not(.lit) .front .wall {
 :is(.lit, .developing) .front .stop:not(.home, .night) .view {
   height: 47svh;
 }
-.sheet {
+:where(.front) .sheet {
   --ink: #3b0d20;
   --link: #5b0f2b;
   --line: #7a2a3a66;
@@ -164,7 +170,7 @@ html:not(.lit) .front .wall {
 :is(.lit, .developing) .sheet {
   background: none;
 }
-.sheet + .sheet {
+:where(.front) .sheet + .sheet {
   margin-top: 24svh;
 }
 .toys {
@@ -199,11 +205,11 @@ html:not(.lit) .front .wall {
   font-size: 0.95em;
   color: #5a1a2a;
 }
-.sheet .aside {
+:where(.front) .sheet .aside {
   margin-top: 0.9em;
   color: #5a1a2a;
 }
-.sheet .more {
+:where(.front) .sheet .more {
   margin: 0.2em 0 0;
 }
 @media (min-width: 60rem) {
@@ -252,11 +258,13 @@ html:not(.lit) .front .wall {
   gap: 0 1.1rem;
 }
 .night .wall {
-  padding: 2.3rem 2rem 2rem;
+  padding: 2.9rem 2rem 2.2rem;
   font-size: 0.98em;
 }
 .night .aside {
   --aside-w: 46ch;
+  --aside-side: auto;
+  width: fit-content;
   text-align: center;
 }
 .night p {
@@ -271,9 +279,13 @@ html:not(.lit) .front .wall {
   background: linear-gradient(90deg, #fff5ce, #fffaed 48%, #fff3c8);
 }
 .inner .mast > .nav {
-  background: var(--plum);
+  background: var(--indigo);
   align-items: center;
   padding-block: 0.63rem;
+  box-shadow:
+    inset 0 0.32rem #94171f,
+    inset 0 0.42rem #eddbb3;
+  padding-top: 1rem;
   border-bottom: 0.27rem solid;
   border-image: var(--edge) 1;
 }
@@ -285,8 +297,9 @@ html:not(.lit) .front .wall {
   font: 400 1.33rem/1.39 var(--head);
 }
 .inner .ridge {
-  max-height: clamp(8.5rem, 23vw, 21rem);
-  object-fit: cover;
+  display: block;
+  width: 100%;
+  height: clamp(10rem, 23vw, 21rem);
 }
 .inner :is(h1, h2, h3) {
   color: var(--wine);

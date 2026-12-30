@@ -18,7 +18,18 @@ const HOURS = [
   [3.5, -9, [0.1, 0.03, 0.02], [0.010, 0.019, 0.09], [0.044, 0.034, 0.125], [0.13, 0.06, 0.14], [0.34, 0.09, 0.09], [0.12, 0.16, 0.28], 0.0032, 1.05, 0.6, 1],
   [4, -13, [0, 0, 0], [0.0065, 0.013, 0.062], [0.021, 0.022, 0.085], [0.062, 0.04, 0.105], [0.1, 0.035, 0.05], [0.16, 0.21, 0.36], 0.003, 1.1, 1, 1],
 ]; // prettier-ignore
-const NAMES = ['sunCol', 'zenith', 'middle', 'horizon', 'glowCol', 'moonCol', 'thick', 'bright', 'stars', 'lamps'];
+const NAMES = [
+  'sunCol',
+  'zenith',
+  'middle',
+  'horizon',
+  'glowCol',
+  'moonCol',
+  'thick',
+  'bright',
+  'stars',
+  'lamps',
+];
 const between = (a, b, k) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], k)) : mix(a, b, k));
 const MOON = [-0.42, 0.62, -0.42];
 

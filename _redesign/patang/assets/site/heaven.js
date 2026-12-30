@@ -6,7 +6,7 @@ import { NOISE, SKY, out } from './glsl.js';
 const LOOK = (fine) => `${HEAD}
 uniform vec3 front, right, up, eye;
 uniform sampler2D tile;
-uniform float time, stars, flying;
+uniform float time, stars, flying, lamps;
 ${NOISE}
 ${SKY}
 ${out(fine)}
@@ -65,6 +65,15 @@ void main() {
     vec4 a = specks(d, 21.0, 0.0), b = specks(d, 36.0, 40.0);
     c = mix(c, b.rgb * (sunCol * through + middle * 0.45) + c * 0.42, b.a * flying * 0.75);
     c = mix(c, a.rgb * (sunCol * through * 1.25 + middle * 0.5) + c * 0.16, a.a * flying);
+  }
+  // At night lanterns go up on the strings, one above the other: small ones, all over the town
+  if (lamps > 0.6 && d.y > 0.0 && d.y < 0.5) {
+    vec2 a = vec2(atan(d.x, -d.z), d.y) * vec2(26.0, 5.2), i = floor(a), f = fract(a);
+    float h = hash1(i + 11.0), way1 = 0.5 + (h - 0.5) * 0.5 + 0.10 * sin(time * 0.5 + h * 40.0) * f.y + (f.y - 0.5) * 0.35;
+    float n = 3.0 + floor(h * 57.0) - 4.0 * floor(h * 57.0 / 4.0), k = f.y * n * 1.8, own = abs(f.x - way1) * 0.2, y = (fract(k) - 0.5) / (n * 1.8);
+    float on = step(h, 0.34 * smoothstep(0.55, 0.0, d.y)) * step(k, n) * (lamps - 0.6) * 2.5, r = length(vec2(own, y));
+    vec3 warm = mix(vec3(1.0, 0.30, 0.05), vec3(1.0, 0.62, 0.20), fract(h * 31.0));
+    c += warm * on * (1.5 * smoothstep(0.021, 0.013, r) + 0.20 * exp(-r * 34.0));
   }
   // the sun, larger than it is and a little flat in the smoke
   vec3 r = d - sunDir;

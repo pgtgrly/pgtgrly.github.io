@@ -59,7 +59,7 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
     b[1] = y - 0.06;
     b[10] = y - 0.12;
   };
-  round(-4.4, h, -8.4, 0.62, 1.3, TANK, 0.3);
+  round(-5.05, h, -8.4, 0.62, 1.3, TANK, 0.3);
   for (let i = 0; i < 7; i++) round(5.35 - (i % 2) * 0.12, h, -9.4 + i * 1.25, between(0.16, 0.3), between(0.3, 0.55), i % 3 ? POT : TREE, 0.3);
   round(4.9, h, -11.1, 0.75, 1.8, TREE);
   box(1.9, h + 0.01, -7.2, 2.0, 0.05, 1.5, BOARD, 0.3, 0.12);
@@ -149,4 +149,4 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
     for (const q of old[i]) l.push(q);
   });
   return { people, lying, ropes, raise };
-} // prettier-ignore
+}; // prettier-ignore

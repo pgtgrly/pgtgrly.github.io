@@ -41,12 +41,16 @@ export const hand = (u, tall) => {
   return [mix(tall ? 0.5 : 0.24, 1.08, k), mix(-1.12, tall ? -0.42 : -0.9, k), 0.9];
 };
 
-export function flight({ u, t, now, eye, wide, aspect = 0.5, jump = 0, calm }) {
+// `room`: [middle, half of the height] of what the menu and the words leave free at the beginning, from -1 to 1
+export function flight({ u, t, now, eye, wide, aspect = 0.5, jump = 0, calm, room }) {
   // it fills the window from side to side, or as much of its height as the words leave free
-  const near = Math.max(HALF / (0.94 * eye.across), HALF / (mix(0.44, 0.66, wide) * eye.high)),
+  const near = Math.max(
+      HALF / (0.94 * eye.across),
+      HALF / (Math.min(room[1], mix(0.44, 0.66, wide)) * eye.high),
+    ),
     free = calm ? 0 : 1;
   let x = at(u, 1),
-    y = at(u, 2) + wide * 0.03 * (1 - ease(u * 4)),
+    y = Math.max(at(u, 2) + wide * 0.03 * (1 - ease(u * 4)), room[0] * (1 - ease(u * 5))),
     far = near * at(u, 3),
     roll = at(u, 4) * TAU,
     nod = at(u, 5),
@@ -126,4 +130,4 @@ export function duel(u, now, eye) {
     ],
     cut,
   };
-} // prettier-ignore
+}; // prettier-ignore

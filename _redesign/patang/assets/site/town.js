@@ -38,7 +38,8 @@ export function town({ fine, low, keep = [] }) {
   // x, y (its foot), z, width, height, depth
   const box = (x, y, z, w, h, d, kind, tint = roll(), turn = 0, more = 0) =>
     boxes.push([x, y + h / 2, z, turn, w / 2, h / 2, d / 2, kind, roll(), tint, y, more]);
-  const round = (x, y, z, r, h, kind, tint = roll(), lean = 0) => rounds.push([x, y, z, r, h, kind, roll(), tint, lean]);
+  const round = (x, y, z, r, h, kind, tint = roll(), lean = 0) =>
+    rounds.push([x, y, z, r, h, kind, roll(), tint, lean]);
 
   function furnish(x, z, w, d, y, near) {
     const t = 0.16,
@@ -106,7 +107,9 @@ export function town({ fine, low, keep = [] }) {
       let y = floors * FLOOR + between(-0.35, 0.9);
       const top = min(low(cx, cz, w / 2 + 1.5, deep / 2 + 1.5), 99);
       if (y + 1.1 > top) y = max(5, top - 1.1);
-      const mine = keep.find((k) => abs(k.x - cx) < (k.w + w) / 2 - 0.1 && abs(k.z - cz) < (k.d + deep) / 2 - 0.1);
+      const mine = keep.find(
+        (k) => abs(k.x - cx) < (k.w + w) / 2 - 0.1 && abs(k.z - cz) < (k.d + deep) / 2 - 0.1,
+      );
       if (!mine) {
         const tiled = roll() < 0.13 && far < 330;
         box(cx, 0, cz, w - 0.05, y, deep, HOUSE, roll(), 0, tiled ? 1 : 0);
@@ -137,9 +140,11 @@ export function town({ fine, low, keep = [] }) {
   for (let i = 0; i < (fine ? 40 : 16); i++) {
     const tz = between(-440, -30),
       tx = between(-1, 1) * (20 + (20 - tz) * 0.5);
-    if (hypot(tx, tz) > 40 && low(tx, tz, 5, 5) > 17) round(tx, between(5, 9), tz, between(2.6, 4.6), between(5, 8), TREE);
+    if (hypot(tx, tz) > 40 && low(tx, tz, 5, 5) > 17)
+      round(tx, between(5, 9), tz, between(2.6, 4.6), between(5, 8), TREE);
   }
-  for (let i = 0; i < 34; i++) box(between(-155, 155), 0, between(-512, -470), between(9, 20), between(16, 40), 9, HOUSE, 0.75, 0, 1);
+  for (let i = 0; i < 34; i++)
+    box(between(-155, 155), 0, between(-512, -470), between(9, 20), between(16, 40), 9, HOUSE, 0.75, 0, 1);
 
   // the field of heights: red as high as it is, green smoothed over the roofs around
   const { cols, rows, high } = FIELD,

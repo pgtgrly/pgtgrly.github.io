@@ -77,13 +77,19 @@ const RINGS = (round, up) => {
 
 export function rounds(kit, { fine, most }) {
   const look = kit.program(LOOK(fine), PLACE, ['at', 'a', 'b']),
-    all = quads(kit.gl, { most, parts: [4, 4], shape: { corners: RINGS(fine ? 22 : 12, fine ? 26 : 13), size: 3 } });
+    all = quads(kit.gl, {
+      most,
+      parts: [4, 4],
+      shape: { corners: RINGS(fine ? 22 : 12, fine ? 26 : 13), size: 3 },
+    });
   let n = 0,
     sent = false;
   return {
     set(list) {
       const near = list.slice(0, most).sort((a, b) => b[2] - a[2]);
-      near.forEach(([x, y, z, r, h, kind, dice, tint], i) => all.data.set([x, y, z, r, h, kind, dice, tint], i * 8));
+      near.forEach(([x, y, z, r, h, kind, dice, tint], i) =>
+        all.data.set([x, y, z, r, h, kind, dice, tint], i * 8),
+      );
       n = near.length;
       sent = false;
     },

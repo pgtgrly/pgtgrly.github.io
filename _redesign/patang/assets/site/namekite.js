@@ -96,7 +96,7 @@ export function* painting(rows, size) {
   c.fillStyle = INK.cream;
   c.fillRect(h - h * 0.9, h - size * 0.006, h * 1.8, size * 0.012);
   return e;
-} // prettier-ignore
+}; // prettier-ignore
 
 // ---- the kite itself: paper on two canes, with the wind in it
 const PLACE = `${VERT}

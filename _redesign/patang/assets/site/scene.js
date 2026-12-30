@@ -60,7 +60,7 @@ async function start() {
     walls: () => walls(kit, { fine, most: fine ? 9000 : 3000 }),
     rounds: () => rounds(kit, { fine, most: fine ? 2300 : 520 }),
     washing: () => washing(kit, { fine, most: fine ? 1370 : 360 }),
-    kites: () => kites(kit, { fine, most: fine ? 420 : 100 }),
+    kites: () => kites(kit, { fine, most: fine ? 450 : 118 }),
     folk: () => folk(kit, { fine, most: fine ? 520 : 120 }),
     name: () => nameKite(kit, { fine }),
     thread: () => thread(kit, { fine }),
@@ -91,10 +91,35 @@ async function start() {
   const all = crowd(place.roofs, dice, { flyers: fine ? 300 : 60, others: fine ? 200 : 30 });
   parts.folk.set([...ours.people, ...all.people]);
   // whoever stands on our roofs and flies a kite has it on a short string, so that it is large
-  const near = ours.people.filter((p) => p[5] === 0).map(([x, y, z]) => ({ from: [x + 0.2, y + 1.5, z - 0.3], l: 16, size: 0.6, h: 0.6 }));
+  const near = ours.people
+    .filter((p) => p[5] === 0)
+    .map(([x, y, z]) => ({ from: [x + 0.2, y + 1.5, z - 0.3], l: 16, size: 0.6, h: 0.6 }));
   for (const { x, y, z } of Object.values(PLACES))
     for (let i = 0; i < (fine ? 15 : 7); i++)
-      near.push({ from: [x - 7 + 13 * dice(), y - 2, z - 2 - 16 * dice()], l: 11 + 30 * dice(), h: 0.35 + 0.75 * dice(), wx: 0.5 * (dice() - 0.5), size: 0.5 + 0.35 * dice() });
+      near.push({
+        from: [x - 7 + 13 * dice(), y - 2, z - 2 - 16 * dice()],
+        l: 11 + 30 * dice(),
+        h: 0.35 + 0.75 * dice(),
+        wx: 0.5 * (dice() - 0.5),
+        size: 0.5 + 0.35 * dice(),
+      });
+  // and some that somebody down there keeps in the way of the eye, between two stops
+  for (const [u, many] of [
+    [0.3, 7],
+    [1.32, 6],
+    [2.62, 12],
+    [2.8, 6],
+  ]) {
+    const { at } = way(u, 0.5);
+    for (let i = 0; i < (fine ? many : many / 2); i++)
+      near.push({
+        from: [at[0] - 11 + 21 * dice(), at[1] - 12, at[2] - 9 - 22 * dice()],
+        l: 13 + 15 * dice(),
+        h: 0.7 + 0.5 * dice(),
+        wx: 0.6 * (dice() - 0.5),
+        size: 0.55 + 0.4 * dice(),
+      });
+  }
   parts.kites.set([...all.hands.map((from) => ({ from, l: 14 + 78 * dice() ** 1.4 })), ...near]);
   sofar(0.4);
   const act = acting(parts.cast),
@@ -120,7 +145,11 @@ async function start() {
   await jobs.hurry((j) => j.at === 0);
   sofar(0.95);
 
-  const cloths = [...document.querySelectorAll('[data-sheet]')].map((e, i) => ({ e, kind: KINDS[e.dataset.sheet] ?? 0, seed: 1.7 * i + 0.4 }));
+  const cloths = [...document.querySelectorAll('[data-sheet]')].map((e, i) => ({
+    e,
+    kind: KINDS[e.dataset.sheet] ?? 0,
+    seed: 1.7 * i + 0.4,
+  }));
   let since = window.loading?.on ? -0.35 : 0, // seconds that somebody has been here. The loader needs a moment to go
     jump = 0, // what a tug does to the kite when it gets there
     tugs = [], // how long ago each tug left the hand
@@ -129,7 +158,7 @@ async function start() {
     side = false,
     night = 0, // seconds at the last stop
     free = false, // somebody has let go of the lamps
-    stand = PLACES.lamps.y, // how high the hut is on which Botch stands at night
+    stand = [0, 0, 0, 1], // where Botch stands at night, and how much room there is behind him
     played = null, // where the page shows an app
     s0 = null;
 
@@ -140,7 +169,12 @@ async function start() {
       yield;
       for (const c of cloths) {
         const r = c.e.getBoundingClientRect();
-        Object.assign(c, { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width / 2, h: r.height / 2 });
+        Object.assign(c, {
+          x: r.left + r.width / 2,
+          y: r.top + scrollY + r.height / 2,
+          w: r.width / 2,
+          h: r.height / 2,
+        });
       }
       if (stage) {
         const r = stage.getBoundingClientRect();
@@ -155,8 +189,11 @@ async function start() {
       // Botch stands on the hut just over the words
       const from = end.ray(0, 1 - ((f.words.y - f.top) / s.H) * 2 + 0.02),
         high1 = end.at[1] + ((end.at[2] - PLACES.lamps.z) * from[1]) / -from[2];
-      stand = Math.min(15.5, Math.max(13.9, high1));
-      ours.raise(stand);
+      const { x, z } = PLACES.lamps,
+        y = Math.min(15.5, Math.max(13.9, high1));
+      ours.raise(y);
+      // in a wide window the letters stand above the hut, so he goes on the water tank beside them
+      stand = w.wide > 0.6 ? [-5.05, 13.3, -8.35, 0.55] : [x, y, z, 0.95];
       parts.walls.set(place.boxes);
       // below the menu, and as wide as two words can be before they look stretched
       const top = 74,
@@ -201,7 +238,10 @@ async function start() {
       }
       tugs = tugs.map((q) => q + dt).filter((q) => q < 0.3 || ((jump = 1), noise('kite'), false));
       jump *= Math.exp(-dt * 4);
-      parts.thread.step(dt, since < CAUGHT - 0.1 && s.u < 0.5 ? 0.25 : 1);
+      parts.thread.step(
+        dt,
+        since < CAUGHT - 0.1 && s.u < 0.5 ? 0.25 : 1 - 0.55 * clip(Math.abs(s.speed) * 0.4),
+      );
       parts.kites.step(Math.min(dt, 0.05));
       beat += dt;
       if (Math.abs(s.u - 2) < 0.45 && beat > 1.25) hit();
@@ -256,7 +296,8 @@ async function start() {
     noise('tug');
   }
 
-  const shown = (s) => cloths.filter((c) => s.all || Math.abs(c.y - scrollY - s0.H / 2) < s0.H / 2 + c.h + 60);
+  const shown = (s) =>
+    cloths.filter((c) => s.all || Math.abs(c.y - scrollY - s0.H / 2) < s0.H / 2 + c.h + 60);
   // only the part of the picture where a cloth hangs, and so many px round it. The line goes on to both edges of the window
   function cut(c, more, how) {
     const k = canvas.height / s0.H,
@@ -266,7 +307,12 @@ async function start() {
       low = Math.min(s0.H, c.y - scrollY + high);
     if (low <= top) return;
     gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(Math.max(0, (c.x - wide) * k), (s0.H - low) * k, Math.min(canvas.width, 2 * wide * k), (low - top) * k);
+    gl.scissor(
+      Math.max(0, (c.x - wide) * k),
+      (s0.H - low) * k,
+      Math.min(canvas.width, 2 * wide * k),
+      (low - top) * k,
+    );
     how();
     gl.disable(gl.SCISSOR_TEST);
   }
@@ -275,7 +321,18 @@ async function start() {
     const { W, H, u } = s,
       w = way(u, W / H),
       light = hour(u);
+    const was = [eye.at, eye.front];
     eye.set(w.at, w.turn, w.lift, w.high, W / H);
+    // the picture turns away under the string, and the string stays behind a little: it has weight
+    if (was[1] && !s.all && !s.calm && !s.held) {
+      const by = (side) =>
+        clip(
+          side.reduce((a, q, i) => a + q * (eye.front[i] - was[1][i] + (eye.at[i] - was[0][i]) * 0.03), 0) *
+            0.9 +
+            0.5,
+        ) - 0.5;
+      parts.thread.swing(by(eye.right), by(eye.up));
+    }
     const v = {
       ...light,
       time: s.t,
@@ -304,7 +361,9 @@ async function start() {
     gl.depthFunc(gl.LESS);
     gl.disable(gl.BLEND);
     // What hangs before the town hides it. The card is told so first, and leaves out all that is behind the words
-    if (!fine && !s.all) for (const c of shown(s)) cut(c, -13, () => (gl.clearDepth(0), gl.clear(gl.DEPTH_BUFFER_BIT), gl.clearDepth(1)));
+    if (!fine && !s.all)
+      for (const c of shown(s))
+        cut(c, -13, () => (gl.clearDepth(0), gl.clear(gl.DEPTH_BUFFER_BIT), gl.clearDepth(1)));
     parts.cast.draw(v);
     gl.enable(gl.CULL_FACE);
     parts.walls.draw(v);
@@ -317,7 +376,8 @@ async function start() {
     const fight = duel(u, s.t, eye);
     parts.kites.rest(fight ? [...fight.kites, ...ours.lying] : ours.lying);
     for (const q of fight?.strings ?? []) parts.kites.string(...q);
-    for (const [a, b, d, z] of ours.ropes) if (eye.at[2] > z && eye.at[2] - z < 12) parts.kites.string(a, b, d);
+    for (const [a, b, d, z] of ours.ropes)
+      if (eye.at[2] > z && eye.at[2] - z < 12) parts.kites.string(a, b, d);
     const strings = parts.kites.draw(v, 1 - 0.86 * during(u, 2.7, 3.7));
     const hung = u > 3.3 && parts.lamps.draw(v, s.t, parts.kites.string, u > 3.45 && done.reel);
     // the sky comes last, and only where nothing stands before it
@@ -327,15 +387,36 @@ async function start() {
     gl.depthRange(0, 1);
     strings();
     if (hung) hung();
-    const kite = flight({ u, t: since, now: s.t, eye, wide: w.wide, aspect: W / H, jump, calm: s.calm });
+    // the name stays clear of the words, and of the menu where that goes right across
+    const { y: from, words, top: page } = s.frames[0],
+      above = W > 640 ? 6 : from,
+      room = [1 - (above + words.y - page) / H, (0.96 * (words.y - page - above)) / H];
+    const kite = flight({
+      room,
+      u,
+      t: since,
+      now: s.t,
+      eye,
+      wide: w.wide,
+      aspect: W / H,
+      jump,
+      calm: s.calm,
+    });
     const lie = parts.name.draw({ ...v, paint }, kite, eye);
     // the string ends where the bridle is tied, a little in front of the paper
-    const tie = eye.dot(kite.mid.map((q, i) => q - lie.back[i] * kite.half1 * 0.16 - lie.nose[i] * kite.half1 * 0.06));
+    const tie = eye.dot(
+      kite.mid.map((q, i) => q - lie.back[i] * kite.half1 * 0.16 - lie.nose[i] * kite.half1 * 0.06),
+    );
     // it also says how far away it is, or the lens would blur it like the sky behind it
     gl.depthFunc(gl.ALWAYS);
     parts.thread.draw(v, hand(u, W < H), tie, { aspect: W / H, eye, dots: canvas.height / 2 });
     gl.disable(gl.DEPTH_TEST);
-    if (f) f.show({ much: 0.035, time: s.t, lens: { near: eye.near, far: eye.far, focus: w.focus, open: w.open } });
+    if (f)
+      f.show({
+        much: 0.035,
+        time: s.t,
+        lens: { near: eye.near, far: eye.far, focus: w.focus, open: w.open },
+      });
     // the words' own light: never so dark that they are hard to read
     const sun = eye.dot(light.sunDir.map((q, i) => eye.at[i] + q * 500)),
       warm = light.sunCol.map((q) => q / 9),
@@ -359,7 +440,15 @@ async function start() {
       else cut(c, 60, () => parts.sheets.draw(values));
     }
     if (played && (s.all || Math.abs(played.y - scrollY - H / 2) < H / 2 + played.h))
-      show.draw({ x: played.x, y: played.y - scrollY, W, H, px: canvas.height / H, tile: parts.tile.t, time: s.t });
+      show.draw({
+        x: played.x,
+        y: played.y - scrollY,
+        W,
+        H,
+        px: canvas.height / H,
+        tile: parts.tile.t,
+        time: s.t,
+      });
   }
   await drive(gl, canvas, plan);
 }

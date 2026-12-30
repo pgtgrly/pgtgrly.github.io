@@ -240,7 +240,15 @@ const CUBE = [
   [0, 2, 1, 1, -1],
   [0, 2, 1, -1, 1],
 ].flatMap(([u, v, w, s, round1]) =>
-  [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].flatMap(([c, b]) => { // prettier-ignore
+  [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, -1],
+    [1, 1],
+    [-1, 1],
+  ].flatMap(([c, b]) => {
+    // prettier-ignore
     const q = [0, 0, 0],
       a = c * round1; // seen from outside every side goes round the same way
     q[u] = a;

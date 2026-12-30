@@ -78,14 +78,20 @@ const GRID = (n, m) => {
 
 export function washing(kit, { fine, most }) {
   const look = kit.program(LOOK(fine), PLACE, ['at', 'a', 'b']),
-    all = quads(kit.gl, { most, parts: [4, 4], shape: { corners: GRID(fine ? 12 : 6, fine ? 10 : 5), size: 3 } });
+    all = quads(kit.gl, {
+      most,
+      parts: [4, 4],
+      shape: { corners: GRID(fine ? 12 : 6, fine ? 10 : 5), size: 3 },
+    });
   let n = 0,
     sent = false;
   return {
     // the first ones are the ones that matter. Each: x, y, z of the middle of its upper edge, width, length, dice, beat, swing
     set(list) {
       const near = list.slice(0, most).sort((a, b) => b[2] - a[2]);
-      near.forEach(([x, y, z, w, h, dice, beat, swing = 0.5], i) => all.data.set([x, y, z, w, h, dice, beat, swing], i * 8));
+      near.forEach(([x, y, z, w, h, dice, beat, swing = 0.5], i) =>
+        all.data.set([x, y, z, w, h, dice, beat, swing], i * 8),
+      );
       n = near.length;
       sent = false;
     },

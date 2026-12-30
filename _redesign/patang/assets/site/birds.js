@@ -51,7 +51,11 @@ export function birds(kit, { fine }) {
   );
   // where the middle of a flock is
   const middle = [
-    (s) => [mix(0.4, 26, ease(s / 5)) * cos(s * 0.42) - 2 + s * 0.4, 14.2 + 9 * ease(s / 4), -13 - mix(0, 34, ease(s / 5)) - 9 * sin(s * 0.42)],
+    (s) => [
+      mix(0.4, 26, ease(s / 5)) * cos(s * 0.42) - 2 + s * 0.4,
+      14.2 + 9 * ease(s / 4),
+      -13 - mix(0, 34, ease(s / 5)) - 9 * sin(s * 0.42),
+    ],
     (s) => [-12 + 34 * cos(s * 0.31), 31 + 5 * sin(s * 0.5), -168 + 40 * sin(s * 0.31)],
     (s) => [22 - s * 7, 23.5 + 2.4 * sin(s * 0.9), -262 - 6 * sin(s * 0.3)],
   ];
@@ -60,7 +64,11 @@ export function birds(kit, { fine }) {
       m = middle[q.flock](Math.max(0, s - lag)),
       wide = [2.6, 9, 5][q.flock],
       w = s * (0.8 + q.b) + q.c * 40;
-    return [m[0] + (q.b - 0.5) * wide + 0.8 * sin(w), m[1] + (q.c - 0.5) * wide * 0.5 + 0.5 * sin(w * 1.3), m[2] + (q.d - 0.5) * wide + 0.8 * cos(w * 0.8)];
+    return [
+      m[0] + (q.b - 0.5) * wide + 0.8 * sin(w),
+      m[1] + (q.c - 0.5) * wide * 0.5 + 0.5 * sin(w * 1.3),
+      m[2] + (q.d - 0.5) * wide + 0.8 * cos(w * 0.8),
+    ];
   }
   return {
     // `up`: seconds since the pigeons on our wall were frightened, `home`: how far the parakeets are on their way, in seconds
@@ -71,7 +79,10 @@ export function birds(kit, { fine }) {
         const size = [0.24, 0.3, 0.3][q.flock] * (0.85 + 0.3 * q.d);
         if (!q.flock && up < q.a * 0.35) {
           // on the wall, side by side
-          all.data.set([-2.2 + (q.i / q.n) * 7.4 + q.b * 0.2, 13.15, -11.7, size, q.c - 0.5, 0.45, 1, 2 + 0.2], n++ * 8);
+          all.data.set(
+            [-2.2 + (q.i / q.n) * 7.4 + q.b * 0.2, 13.15, -11.7, size, q.c - 0.5, 0.45, 1, 2 + 0.2],
+            n++ * 8,
+          );
           continue;
         }
         const s = [up - q.a * 0.35, t, home][q.flock],
@@ -80,7 +91,15 @@ export function birds(kit, { fine }) {
           beat = (t * (q.flock === 2 ? 3.4 : 2.7) * (0.9 + 0.2 * q.b) + q.c * 9) % 1,
           start = q.flock ? 1 : clip((up - q.a * 0.35) * 2);
         const seat = [-2.2 + (q.i / q.n) * 7.4 + q.b * 0.2, 13.15, -11.7];
-        all.data.set([...(start < 1 ? p.map((v, i) => mix(seat[i], v, start)) : p), size, ...next.map((v, i) => v - p[i]), (q.flock === 2 ? 1 : 0) + Math.min(0.99, beat)], n++ * 8);
+        all.data.set(
+          [
+            ...(start < 1 ? p.map((v, i) => mix(seat[i], v, start)) : p),
+            size,
+            ...next.map((v, i) => v - p[i]),
+            (q.flock === 2 ? 1 : 0) + Math.min(0.99, beat),
+          ],
+          n++ * 8,
+        );
       }
       if (!n) return;
       kit.use(look, values);

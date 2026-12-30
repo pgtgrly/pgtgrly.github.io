@@ -94,7 +94,7 @@ export function acting(joints) {
 
   // Gives back where the reel is, and the kite that he writes on. `beat`: seconds since the last beat of the drum, `pull`: how
   // far the lamps are pulled up, `tug`: 1 when somebody has just pulled at the string
-  return function act({ t, u, beat, side, pull = 0, tug = 0, stand = PLACES.lamps.y }) {
+  return function act({ t, u, beat, side, pull = 0, tug = 0, stand }) {
     for (const n of ALL) joints.set(n, NONE, [0, 0, 0], 0);
     if (u < 1.5) {
       // hand over hand: the reel lies in the crook of his arm and turns
@@ -115,7 +115,7 @@ export function acting(joints) {
       });
       const reel = put([3, 30, 40]);
       joints.set('reel', times(times(q, axis(Y, 0.25)), axis(X, -t * 5 - 3 * tug)), reel, SIZE);
-      const hop = max(0, sin(t * 5.2)) * 0.10;
+      const hop = max(0, sin(t * 5.2)) * 0.1;
       fetch({ at: [x - 0.86, y + hop, z + 0.05], yaw: 0.5, lean: -0.12 - hop, nod: -0.32 + 0.08 * sin(t * 5.2), look: 0.15 * sin(t * 0.8), wag: 0.7 * sin(t * 13), ear: 0.5 * hop * 8, jaw: 0.3 + 0.7 * max(0, sin(t * 5.2)), wide: blink(t, 1.3) }); // prettier-ignore
       return { hand: put([-22 + 4 * haul, 80 + 15 * haul, 46]) };
     }
@@ -163,7 +163,12 @@ export function acting(joints) {
         right: pen,
         wide: blink(t),
       });
-      joints.set('brush', times(q, times(axis(Z, -0.35), axis(X, -0.7))), put([pen[0], pen[1], pen[2] + 6]), SIZE);
+      joints.set(
+        'brush',
+        times(q, times(axis(Z, -0.35), axis(X, -0.7))),
+        put([pen[0], pen[1], pen[2] + 6]),
+        SIZE,
+      );
       monkey({ at: [x - 0.5, y, z - 0.05], yaw: 0.45, look: 0.3 + 0.25 * sin(t * 0.8), nod: 0.3, t });
       lamp([x + 1.12, y + 0.5, z + 0.1], 0.06 * sin(t * 1.4));
       parrot({ at: put([4, 156, -3]), yaw: 0.6, look: 0.5 * sin(t * 0.9), t });
@@ -171,8 +176,7 @@ export function acting(joints) {
       return { paper: { at: put([2, 48, 38]), up: turned(q, [0, 0.94, -0.34]), q } };
     }
     // at night, on the next roof: he throws himself back with the reel, and the dog hangs on it with his teeth
-    const { x, z } = PLACES.lamps,
-      y = stand,
+    const [x, y, z, room] = stand,
       haul = clip(pull),
       shake = 0.02 * sin(t * 23) * haul;
     const { put, q } = botch({
@@ -187,8 +191,8 @@ export function acting(joints) {
     });
     const reel = put([1, mix(36, 60, haul), 46]);
     joints.set('reel', times(q, axis(X, -haul * 9)), reel, SIZE);
-    fetch({ at: [x + mix(0.2, 0.05, haul), y, z - 0.95], yaw: 0.2, lean: mix(0.05, -0.2, haul), nod: 0.1, wag: 0.6 * sin(t * 10), ear: 0.3, jaw: 0.2, wide: blink(t, 1.9) }); // prettier-ignore
-    lamp([x - 0.7, y + 0.35, z + 0.2]);
+    fetch({ at: [x + mix(0.2, 0.05, haul), y, z - room], yaw: 0.2, lean: mix(0.05, -0.2, haul), nod: 0.1, wag: 0.6 * sin(t * 10), ear: 0.3, jaw: 0.2, wide: blink(t, 1.9) }); // prettier-ignore
+    lamp(room > 0.9 ? [x - 0.7, y + 0.35, z + 0.2] : [-5.8, 13.4, -7.2]);
     return { reel };
   };
 }

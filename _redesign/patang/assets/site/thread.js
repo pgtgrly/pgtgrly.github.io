@@ -120,14 +120,20 @@ export function thread(kit, { fine }) {
           wide = max(1.25, 4.6 / (1 + 7 * k * min(1, to[2] / 6))) / dots;
         for (const side of [0, 1]) {
           const w = (side * 2 - 1) * wide;
-          data.set([cx + ((-ty / l) * w) / aspect, cy + (tx / l) * w, k, side * 2 - 1, deep], (i * 2 + side) * 5);
+          data.set(
+            [cx + ((-ty / l) * w) / aspect, cy + (tx / l) * w, k, side * 2 - 1, deep],
+            (i * 2 + side) * 5,
+          );
         }
         [px, py] = [cx, cy];
       }
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       const { near, far } = eye;
-      kit.use(look, { ...values, lens: [(far + near) / (far - near), (-2 * far * near) / (far - near), 0, 0] });
+      kit.use(look, {
+        ...values,
+        lens: [(far + near) / (far - near), (-2 * far * near) / (far - near), 0, 0],
+      });
       gl.bindVertexArray(all);
       gl.bindBuffer(gl.ARRAY_BUFFER, store);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);

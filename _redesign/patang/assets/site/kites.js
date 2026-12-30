@@ -214,7 +214,9 @@ export function kites(kit, { fine, most }) {
     },
     // a tug at every string: it reaches each kite when it has run up to it
     beat(since, dt) {
-      for (const k of list) if (since * 62 >= k.l && (since - dt) * 62 < k.l) Object.assign(k, { jump: 1, pull: true, left: 0.8 });
+      for (const k of list)
+        if (since * 62 >= k.l && (since - dt) * 62 < k.l)
+          Object.assign(k, { jump: 1, pull: true, left: 0.8 });
     },
     // how many are still up, the last ones first to go
     draw(values, share = 1) {
@@ -239,7 +241,8 @@ export function kites(kit, { fine, most }) {
       n = flying;
       return () => {
         // and whatever else hangs on a string
-        for (const [from, to, dice, slack] of extra.splice(0)) if (n < most + 330) strings.data.set([...to, 0, 0, 1, 0, dice, ...from, slack], n++ * 12);
+        for (const [from, to, dice, slack] of extra.splice(0))
+          if (n < most + 330) strings.data.set([...to, 0, 0, 1, 0, dice, ...from, slack], n++ * 12);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         kit.use(line, values);
