@@ -1197,26 +1197,36 @@ svg.setAttribute('aria-hidden', 'true');
 document.body.prepend(svg);
 }
 const from = road[0].y;
-const [l, r] = [[], []];
+const rows = [];
 for (let y = from; y <= ends + 40; y += 14) {
 const [a, b] = edges(y);
 const rough = (Math.sin(y * 0.031) * 3 + Math.sin(y * 0.0123) * 4) * (phone ? 0.4 : 1);
-l.push(`${(a + rough).toFixed(1)} ${y}`);
-r.unshift(`${(b + rough).toFixed(1)} ${y}`);
+rows.push([`${(a + rough).toFixed(1)} ${y}`, `${(b + rough).toFixed(1)} ${y}`]);
 }
-const path = `M${l.join('L')}L${r.join('L')}Z`;
-const stones = [];
+const PIECE = 32; // rows
+const caps = [rows[0], rows[rows.length - 1]].map(([l, r]) => `M${l}L${r}`);
+const [rim, ground, stones] = [[`<path d="${caps.join('')}"/>`], [], []];
+for (let i = 0; i < rows.length - 1; i += PIECE) {
+const part = rows.slice(Math.max(0, i - 1), i + PIECE + 1); // one row over the piece before, so no seam shows
+const [l, r] = [part.map((row) => row[0]).join('L'), part.map((row) => row[1]).reverse()];
+rim.push(`<path d="M${l}M${r.join('L')}"/>`);
+ground.push(`<path d="M${l}L${r.join('L')}Z"/>`);
+stones.push([]);
+}
 const lay = dice(4);
 for (let y = from + 20; y < ends; y += 26) {
 const [a, b] = edges(y);
 for (let x = a + 14 + lay() * 30; x < b - 16; x += 40 + lay() * 90)
-stones.push(`M${x.toFixed(0)} ${(y + lay() * 18).toFixed(0)}h${(6 + lay() * 13).toFixed(0)}`);
+stones[Math.min(stones.length - 1, Math.floor((y - from) / 14 / PIECE))].push(
+`M${x.toFixed(0)} ${(y + lay() * 18).toFixed(0)}h${(6 + lay() * 13).toFixed(0)}`,
+);
 }
 svg.setAttribute('width', wide);
 svg.setAttribute('height', high);
 svg.innerHTML =
-`<path d="${path}" fill="#1b2b66" stroke="#3a51a6" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/>` +
-`<path d="${stones.join('')}" fill="none" stroke="#27408f" stroke-width="7" stroke-linecap="round"/>`;
+`<g fill="none" stroke="#3a51a6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${rim.join('')}</g>` +
+`<g fill="#1b2b66">${ground.join('')}</g>` +
+`<g fill="none" stroke="#27408f" stroke-width="7" stroke-linecap="round">${stones.map((d) => `<path d="${d.join('')}"/>`).join('')}</g>`;
 }
 function line(n, lead) {
 const spots = [];
