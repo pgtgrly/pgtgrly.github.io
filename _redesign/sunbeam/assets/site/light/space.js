@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Space: the dark and the Sun stay as they were painted, and every world has four poses, two at rest and two that clap.
 import { dice } from '../draw.js';
-import { earth, night, pinwheel, stone } from '../space.js';
+import { STONES, earth, night, pinwheel, stone } from '../space.js';
+import { bokeh } from '../finish.js';
 import { star } from '../star.js';
 import { fireworks, globe, moon } from '../globes.js';
 import { light, trail } from '../light.js';
@@ -25,6 +26,10 @@ export function space(place, { s, S, pen, next, cast, ships }) {
   const stones = cast.film(
     { w: 30, h: 30, n: 4, draw: (c, i) => stone(c, 0, 0, 11, 0, i + 1), fine: 1.25 },
     at,
+  );
+  const near = cast.film(
+    { w: 134, h: 134, n: 2, draw: (c, i) => bokeh(c, 0, 0, 60, STONES[i], 0.95), fine: 0.6 },
+    at + 0.1,
   );
   const home = 128,
     ball = cast.film({ w: home * 2.62, h: home * 2.62, draw: (c) => earth(c, 0, 0, home, 0), fine: 1 }, at);
@@ -129,8 +134,8 @@ export function space(place, { s, S, pen, next, cast, ships }) {
       pen.how({ lit: 1, solid: 1, front: 60 * e });
       ships.fly(d.x, d.y, d.way, t);
       pen.how({ lit: 0 });
-      place.marks2?.forEach(([x, y], i) => light(pen, x, y, 4 * e, t + i, { face: false }));
       light(pen, ...place.ball, 13 * e, t);
+      place.close(s, (x, y, r, i) => pen.show(near, i, x, y, { size: r / 60 }));
       s.lamp = [...place.ball, 0.8, 30 * e];
     },
   };

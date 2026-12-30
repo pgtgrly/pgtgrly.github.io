@@ -8,3 +8,4 @@ apps: pop # how one of the studio’s apps gives way to the next: see _base/asse
 music: alone # the scene has no sound button of its own, so the page gets one beside the two links
 type: [m-plus-rounded-1c-500.woff2, m-plus-rounded-1c-800.woff2] # its typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html
+light: true

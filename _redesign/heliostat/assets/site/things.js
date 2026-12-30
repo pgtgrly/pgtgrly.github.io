@@ -3,7 +3,7 @@
 // and its two mechanics, and the mirror that needs a wipe. Drawn in hundredths of a metre.
 import { sin, cos, PI, TAU, clip } from './paintbox.js';
 import { mount, place, stay } from './rig.js';
-import { bronze, shadow, steel, ceramic, ember, sky, flare, beam } from './solids.js';
+import { bronze, shadow, steel, ceramic, ember, flare } from './solids.js';
 import { mechanic, hound } from './crew.js';
 
 const TEAL = 0x0d5265;
@@ -131,4 +131,3 @@ export function wiping(d, { x, z, size }, go, t) {
   for (const s of [-1, 1]) place(d.bar, root, 0xa06a42, -236, 55 + s * 40, 112, 336, 16, 8);
   mechanic(d, mount(root, 0, y - 12, 0), t, go > 0 && go < 1 ? 0.5 + 0.5 * sin(t * 9) : go >= 1 ? 0.9 : 0.1);
 }
-export { beam, sky };

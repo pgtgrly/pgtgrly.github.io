@@ -25,6 +25,7 @@ PG's own words:
 | [_wow/SPEED.md](_wow/SPEED.md) | The shared speed work, S0 to S9: cause, file, fix, test | Step 1 |
 | [_wow/SHARED.md](_wow/SHARED.md) | The shared parts most worlds need, and how they fit together | Step 2 |
 | [_wow/APPS.md](_wow/APPS.md) | The four apps as working models, in the worlds and on their own pages | Step 2 |
+| [_wow/PHONE.md](_wow/PHONE.md) | What only a real phone and a Mac can tell, collected for whoever holds one | After step 2 |
 | [_wow/ORDER.md](_wow/ORDER.md) | All 147 worlds in the order to build them, with score, size and what each needs | To pick the next one |
 | [_wow/IDEAS.md](_wow/IDEAS.md) | One line for each world's idea, and which neighbours to keep apart | Before you change an idea |
 | `_wow/worlds/<name>.md` | One page for each world: what it is now, the new idea stop by stop, the apps, the light version, files, tests | Only the one you build |
