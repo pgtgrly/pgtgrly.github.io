@@ -77,7 +77,8 @@ async function start() {
   gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
   gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, 4, 4);
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, depth);
-  S.put({ id: 0, w: 4, h: 4, ax: 0.5, ay: 0.5, i: 0, u: 0, v: 0, uw: 0.01, vh: 0.01 }, 2, 2);
+  for (const lit of [1, -1])
+    S.put({ id: 0, w: 4, h: 4, ax: 0.5, ay: 0.5, i: 0, u: 0, v: 0, uw: 0.01, vh: 0.01 }, 2, 2, 1, { lit });
   S.draw(4, 4, any, () => behind({ ...any, band: [0.3, 0.12, 0, 1], drift: [0, 0], size: [4, 4], milk: 1 }));
   kit.drop(small);
   gl.deleteRenderbuffer(depth);

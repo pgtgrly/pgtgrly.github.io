@@ -90,29 +90,7 @@ void main() {
   o = vec4(0.0);
 }`;
 
-const PAINT = (deep) => `#version 300 es
-precision highp float;
-precision mediump sampler2DArray;
-uniform sampler2DArray pages, form;
-uniform sampler2D light, mist, noise, ripple;
-uniform vec4 view, words[2];
-uniform vec3 night, air, green, warm, spill, high, low;
-uniform float time, hush;
-in vec2 uv, p, q;
-flat in vec4 how, colour, turned;
-flat in vec3 front, back;
-out vec4 o;
-
-// the page has words here: whatever flashes behind them does it quietly
-float behind(vec2 p, float reach) {
-  float m = 0.0;
-  for (int i = 0; i < 2; i++) {
-    vec2 d = max(words[i].xy - p, p - words[i].zw);
-    m = max(m, 1.0 - smoothstep(-4.0, reach, length(max(d + 4.0, 0.0))));
-  }
-  return m;
-}
-${STARS}
+const WATER = (deep) => `${STARS}
 vec3 lie(sampler2D map, vec2 v) {
   vec2 e = 0.5 / vec2(textureSize(map, 0));
   float a = textureLod(map, v - e, 0.0).r, b = textureLod(map, v + vec2(e.x, -e.y), 0.0).r,
@@ -139,6 +117,66 @@ vec3 water(vec2 v) {
   c += (green * M.x * 0.5 + vec3(0.35, 0.5, 0.8) * 0.13) * smoothstep(0.34, 0.8, a + r.x * 2.5 + abs(r.z) * 9.0);
   return c;
 }
+`;
+
+const LAKE = `
+  float w = clamp((c.b - max(c.r, c.g)) * 2.4 - 0.5, 0.0, 1.0);
+  vec3 land = c * (night * 0.9 + spill * dot(L.rgb, vec3(0.9)) * 1.5 + spill * M.x * 0.5 + warm * L.a);
+  c = mix(land, w > 0.0 ? water(v) * still : land, w);
+`;
+const LEAF = (deep) => `
+  c *= colour.rgb;
+  vec3 f = textureLod(form, vec3(uv, how.x), 0.0).rgb;
+  vec2 n = (f.xy - 0.5) * 2.0;
+  n.x *= turned.z;
+  n = vec2(turned.x * n.x - turned.y * n.y, turned.y * n.x + turned.x * n.y);
+  vec2 to = M.zw; // where most of the light is
+  float side = dot(n, to), up = -n.y;
+  float F = dot(front, L.rgb), B = dot(back, L.rgb) + M.x * 0.3 * back.x;
+  float wide = 0.22 * (1.0 - back.x * 0.6); // what the wet air throws back on everything around
+  float grey = dot(c, vec3(0.3, 0.55, 0.15));
+  vec3 body = c;
+  // at night there is no colour: only starlight from above, in blue
+  vec3 dark = mix(vec3(grey), c, 0.42) * night * (0.62 + 0.75 * max(0.0, up) + 0.3 * f.z);
+  float lit = (F + wide * M.x) * (0.5 + 0.75 * max(0.0, side) + 0.3 * max(0.0, up)) * (1.0 - 0.45 * max(0.0, -side));
+  c = dark + body * (green * lit + warm * L.a * (0.55 + 0.9 * max(0.0, side)));
+  // what shines through a leaf from behind, and the bright line round whatever stands before a light
+  float thin = 1.0 - f.z;
+  c += body * body * spill * B * (0.35 + 1.1 * thin) * 1.5;
+  c += (mix(spill, green, 0.6) * (B * 0.75 + F * 0.35) + warm * L.a * 0.5) * thin * thin * max(0.0, side + 0.25) * 0.85;
+  c = mix(dark, c, how.y);
+  ${deep ? 'c += (green * F + warm * L.a) * pow(max(0.0, side * 0.7 + up * 0.5), 6.0) * 0.5 * how.y;' : ''}
+  c = mix(c, haze, how.z);
+  c = mix(c, body, colour.a);
+  // a letter in the jar is no letter of theirs: it goes out behind them
+  if (colour.a > 0.98) t.a *= still * still;
+  else if (colour.a > 0.2) t.a *= 1.0 - 0.94 * behind(p, 14.0);
+`;
+
+// `wet`: for things with water in them, and for nothing else. Two short programs are quicker than one long one
+const PAINT = (deep, wet) => `#version 300 es
+precision highp float;
+precision mediump sampler2DArray;
+uniform sampler2DArray pages, form;
+uniform sampler2D light, mist, noise, ripple;
+uniform vec4 view, words[2];
+uniform vec3 night, air, green, warm, spill, high, low;
+uniform float time, hush;
+in vec2 uv, p, q;
+flat in vec4 how, colour, turned;
+flat in vec3 front, back;
+out vec4 o;
+
+// the page has words here: whatever flashes behind them does it quietly
+float behind(vec2 p, float reach) {
+  float m = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec2 d = max(words[i].xy - p, p - words[i].zw);
+    m = max(m, 1.0 - smoothstep(-4.0, reach, length(max(d + 4.0, 0.0))));
+  }
+  return m;
+}
+${wet ? WATER(deep) : ''}
 void main() {
   if (how.x < 0.0) {
     // a light: a white-hot heart, a green body, and a wide faint veil. Out of focus it is a disc
@@ -164,38 +202,7 @@ void main() {
   L *= still;
   M.xy *= mix(1.0, still, 0.7);
   vec3 haze = air + spill * M.x * 0.6 + warm * M.y * 0.5;
-  if (how.y < 0.0) {
-    float w = clamp((c.b - max(c.r, c.g)) * 2.4 - 0.5, 0.0, 1.0);
-    vec3 land = c * (night * 0.9 + spill * dot(L.rgb, vec3(0.9)) * 1.5 + spill * M.x * 0.5 + warm * L.a);
-    c = mix(land, w > 0.0 ? water(v) * still : land, w);
-  } else {
-    c *= colour.rgb;
-    vec3 f = textureLod(form, vec3(uv, how.x), 0.0).rgb;
-    vec2 n = (f.xy - 0.5) * 2.0;
-    n.x *= turned.z;
-    n = vec2(turned.x * n.x - turned.y * n.y, turned.y * n.x + turned.x * n.y);
-    vec2 to = M.zw; // where most of the light is
-    float side = dot(n, to), up = -n.y;
-    float F = dot(front, L.rgb), B = dot(back, L.rgb) + M.x * 0.3 * back.x;
-    float wide = 0.22 * (1.0 - back.x * 0.6); // what the wet air throws back on everything around
-    float grey = dot(c, vec3(0.3, 0.55, 0.15));
-    vec3 body = c;
-    // at night there is no colour: only starlight from above, in blue
-    vec3 dark = mix(vec3(grey), c, 0.42) * night * (0.62 + 0.75 * max(0.0, up) + 0.3 * f.z);
-    float lit = (F + wide * M.x) * (0.5 + 0.75 * max(0.0, side) + 0.3 * max(0.0, up)) * (1.0 - 0.45 * max(0.0, -side));
-    c = dark + body * (green * lit + warm * L.a * (0.55 + 0.9 * max(0.0, side)));
-    // what shines through a leaf from behind, and the bright line round whatever stands before a light
-    float thin = 1.0 - f.z;
-    c += body * body * spill * B * (0.35 + 1.1 * thin) * 1.5;
-    c += (mix(spill, green, 0.6) * (B * 0.75 + F * 0.35) + warm * L.a * 0.5) * thin * thin * max(0.0, side + 0.25) * 0.85;
-    c = mix(dark, c, how.y);
-    ${deep ? 'c += (green * F + warm * L.a) * pow(max(0.0, side * 0.7 + up * 0.5), 6.0) * 0.5 * how.y;' : ''}
-    c = mix(c, haze, how.z);
-    c = mix(c, body, colour.a);
-    // a letter in the jar is no letter of theirs: it goes out behind them
-    if (colour.a > 0.98) t.a *= still * still;
-    else if (colour.a > 0.2) t.a *= 1.0 - 0.94 * behind(p, 14.0);
-  }
+  ${wet ? LAKE : LEAF(deep)}
   // too bright goes towards white and keeps its colour on the way
   float most = max(c.r, max(c.g, c.b));
   if (most > 0.86) c *= (0.86 + (1.0 - exp((0.86 - most) * 1.6)) * 0.2) / most;
@@ -227,7 +234,8 @@ void main() {
 
 export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, deep = false } = {}) {
   const { gl } = kit,
-    paint = kit.program(PAINT(deep), VERTEX, PLACES),
+    leaf = kit.program(PAINT(deep, false), VERTEX, PLACES),
+    lake = kit.program(PAINT(deep, true), VERTEX, PLACES),
     outline = kit.program(OUTLINE, VERTEX, PLACES),
     form = kit.program(FORM);
   const numbers = new Float32Array(most * SIZE),
@@ -244,6 +252,11 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(corners), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, numbers.byteLength * 2, gl.DYNAMIC_DRAW);
+  // the next draw starts with this one
+  const begin = (which) => {
+    for (let i = 1; i < PLACES.length; i++)
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, SIZE * 4, (which * SIZE + (i - 1) * 4) * 4);
+  };
   vaos.forEach((vao, half) => {
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, strip);
@@ -252,9 +265,9 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     for (let i = 1; i < PLACES.length; i++) {
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, SIZE * 4, half * numbers.byteLength + (i - 1) * 16);
       gl.vertexAttribDivisor(i, 1);
     }
+    begin(half * most);
   });
   gl.bindVertexArray(null);
 
@@ -319,22 +332,29 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
   let kinds = 0,
     told = false;
   function edges(id, c, W, H) {
-    const dots = c ? c.getImageData(0, 0, W, H).data : null,
-      above = new Array(ACROSS).fill(dots ? H : 0),
-      below = new Array(ACROSS).fill(dots ? 0 : H);
-    if (dots)
-      for (let x = 0; x < W; x++) {
-        const i = min(ACROSS - 1, ((x * ACROSS) / W) | 0);
-        let a = 0,
-          b = H - 1;
-        while (a < above[i] && dots[(a * W + x) * 4 + 3] < 3) a++;
-        above[i] = min(above[i], a);
-        while (b > below[i] && dots[(b * W + x) * 4 + 3] < 3) b--;
-        below[i] = max(below[i], b);
+    const above = new Array(ACROSS).fill(c ? H : 0),
+      below = new Array(ACROSS).fill(c ? 0 : H);
+    if (c) {
+      // every other dot will do, row by row from both ends until there is something
+      const dots = new Uint32Array(c.getImageData(0, 0, W, H).data.buffer);
+      for (let i = 0; i < ACROSS; i++) {
+        const a = (((i * W) / ACROSS) | 0) + (i & 1),
+          b = ((i + 1) * W) / ACROSS;
+        const empty = (y) => {
+          for (let x = a, k = y * W; x < b; x += 2) if (dots[k + x] > 0x03000000) return false;
+          return true;
+        };
+        let y = 0;
+        while (y < H && empty(y)) y += 2;
+        above[i] = y;
+        y = H - 1;
+        while (y > above[i] && empty(y)) y -= 2;
+        below[i] = y;
       }
+    }
     for (let i = 0; i <= ACROSS; i++) {
-      const a = min(above[max(0, i - 1)], above[min(ACROSS - 1, i)]) - 3,
-        b = max(below[max(0, i - 1)], below[min(ACROSS - 1, i)]) + 4,
+      const a = min(above[max(0, i - 1)], above[min(ACROSS - 1, i)]) - 5,
+        b = max(below[max(0, i - 1)], below[min(ACROSS - 1, i)]) + 6,
         k = (id * (ACROSS + 1) + i) * 4;
       ends[k] = max(0, Math.floor((a / H) * 255));
       ends[k + 1] = max(ends[k], min(255, Math.ceil((b / H) * 255)));
@@ -494,7 +514,7 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, sorted, 0, n * SIZE);
       gl.bufferSubData(gl.ARRAY_BUFFER, numbers.byteLength, turnedRound, 0, n * SIZE);
-      const all = { pages: book, form: bulges, hull, view: [W, H, 0, 0], ...values };
+      const all = { pages: book, hull, view: [W, H, 0, 0], ...values, form: bulges };
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.depthFunc(gl.LESS);
@@ -510,11 +530,35 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       gl.depthRange(1, 1);
       behind();
       gl.depthRange(0, 1);
-      kit.use(paint, { ...all, solid: 0 });
+      kit.use(leaf, { ...all, solid: 0 });
+      // the other one has something else at that place, and both should be ready at once
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, bulges);
+      gl.uniform1i(leaf.where.form.at, 7);
+      kit.use(lake, { ...all, solid: 0 });
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.bindVertexArray(vaos[0]);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, ACROSS * 2 + 2, n);
+      // as many in one go as there are between two sheets of water. Lights go with either
+      let from = 0,
+        wet = null;
+      const go = (to) => {
+        if (to === from) return;
+        gl.useProgram((wet ? lake : leaf).p);
+        begin(from);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, ACROSS * 2 + 2, to - from);
+        from = to;
+      };
+      for (let i = 0; i < n; i++) {
+        const k = i * SIZE;
+        if (sorted[k + 12] < 0) continue;
+        const now = sorted[k + 13] < 0;
+        if (now !== wet) {
+          if (wet !== null) go(i);
+          wet = now;
+        }
+      }
+      go(n);
       gl.colorMask(true, true, true, true);
       gl.disable(gl.BLEND);
       gl.disable(gl.DEPTH_TEST);

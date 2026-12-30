@@ -381,7 +381,10 @@ export function crown(c, x, y, R, r, ink, flat = 0.8) {
       q = i ? mix(0.45, 0.62, r()) : 0;
     return [x + cos(a) * R * q, y + sin(a) * R * q * flat, R * mix(0.36, 0.56, r())];
   }).sort((a, b) => a[1] - b[1]);
-  const dab = max(1.3, R * 0.062);
+  // where a dab is hardly larger than a dot, fewer and larger ones look the same
+  const coarse = c.getTransform().a < 1.3,
+    many = coarse ? [18, 13, 7] : [30, 22, 9],
+    dab = max(1.3, R * 0.062) * (coarse ? 1.26 : 1);
   for (const [a, b, q] of lumps) {
     c.fillStyle = '#17394a';
     c.globalAlpha = 1;
@@ -392,7 +395,7 @@ export function crown(c, x, y, R, r, ink, flat = 0.8) {
       c.fillStyle = ink[pass];
       c.globalAlpha = [1, 0.92, 0.8][pass];
       c.beginPath();
-      for (let i = 0; i < [30, 22, 9][pass]; i++) {
+      for (let i = 0; i < many[pass]; i++) {
         const w = r() * TAU,
           e = Math.sqrt(r()) * [1.08, 0.86, 0.6][pass],
           px = a + cos(w) * q * e,
