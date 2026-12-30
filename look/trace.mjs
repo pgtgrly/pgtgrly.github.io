@@ -51,5 +51,6 @@ export default async function ({ b, site, name, job, out }) {
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-loading') && performance.getEntriesByName('opened').length, null, { timeout: (job.longest ?? 20000) + 60000, polling: 200 }).catch(() => {});
     const t = await page.evaluate(() => ({ ...window.__trace, opened: Math.round(performance.getEntriesByName('opened')[0]?.startTime ?? -1), kb: Math.round(performance.getEntriesByType('resource').reduce((n, e) => n + (e.encodedBodySize || 0), 0) / 1024) }));
     fs.writeFileSync(`${out}/${name}.trace.json`, JSON.stringify({ name, ...t }));
+    console.log('TRACE ' + JSON.stringify({ name, ...t }));
   } finally { await context.close().catch(() => {}); }
 }
