@@ -262,6 +262,7 @@ clip-path: inset(50%);
 .end {
 min-height: 260svh;
 padding-top: 120svh;
+overflow: clip;
 }
 @media (max-aspect-ratio: 9/10) {
 .end {
