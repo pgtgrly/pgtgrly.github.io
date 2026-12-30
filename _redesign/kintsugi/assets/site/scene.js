@@ -294,12 +294,14 @@ async function start() {
       const q = times(axis([0, 1, 0], j + s.t * 0.12), axis([1, 0, 0], -Math.PI / 2 + 0.22 * Math.sin(s.t * 0.9 + j)));
       return [[b.at[0], b.at[1] + light.level + 0.12 + 0.05 * Math.sin(s.t * 1.3 + j), b.at[2]], q, size];
     }); // prettier-ignore
+    // inside, the walls of the gorge stand in front of the plain edges of the pieces
+    const more = 5 * during(u, 1.36, 1.5) * (1 - during(u, 2.56, 2.8)),
+      apart = light.gap * (1 - during(u, 2.5, 2.76)) + more;
     const much = during(u, 0.6, 0.72) * (1 - during(u, 2.84, 3));
     all.pose({
       t,
       home,
-      // inside, the walls of the gorge stand in front of the plain edges of the pieces
-      gap: light.gap * (1 - during(u, 2.5, 2.76)) + 5 * during(u, 1.36, 1.5) * (1 - during(u, 2.56, 2.8)),
+      gap: apart,
       raise,
       spin,
       held: holds && { ...holds, much },
@@ -348,7 +350,13 @@ async function start() {
       parts.cast.draw(v);
       parts.clay.draw(v);
       if (inside) {
-        const g = { ...v, gap: 0 };
+        const g = {
+          ...v,
+          gap: 0,
+          lips: 0.3 + 0.48 * more,
+          rise: 1 - during(u, 1.47, 1.56) * (1 - during(u, 2.6, 2.8)),
+          apart: parts.gorge.apart(apart / 2),
+        };
         parts.gorge.walls(g);
         parts.gorge.river(g);
       }

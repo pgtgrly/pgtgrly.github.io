@@ -3,16 +3,17 @@
 // rises until it stands level with the glaze. The light comes through the clay from above, and up from the gold.
 import { FRAG, VERT, AROUND, NOISE, out } from './glsl.js';
 import { dish } from './glsl.js';
+import { TILT } from './plate.js';
 import { GLAZING } from './porcelain.js';
 import { METAL } from './gold.js';
 import { lying, FLAT } from './pieces.js';
 import { turned } from './eye.js';
-import { hypot, max, min } from './paintbox.js';
+import { hypot, max, min, sin, cos } from './paintbox.js';
 
 export const DEEP = 17; // from the glaze down, deeper than the plate is thick: nobody has ever measured it from inside
 const WALL = `
 uniform sampler2D tile;
-uniform float open;
+uniform float open, lips;
 const float LIP = 0.13;
 // s: along the crack, t: from the glaze over the lip and down. x: to the side, y: down
 vec2 broken(float s, float t, float side) {
@@ -22,7 +23,7 @@ vec2 broken(float s, float t, float side) {
   // porcelain breaks in shallow bowls with sharp ridges between them
   float bowl = abs(textureLod(tile, vec2(s * 0.017 + y * 0.004, y * 0.026 + 0.1), 3.4).r - 0.5), small = abs(textureLod(tile, vec2(s * 0.047 + 0.3, y * 0.071 - s * 0.01), 3.0).g - 0.5);
   float x = (bowl * 13.0 - 1.5 + small * 4.2 - 0.6) * a;
-  return vec2(side * (open * 0.5 + out1 * 2.6 + y * 0.03) + x * min(1.0, open * 0.6), y);
+  return vec2(side * (open * 0.5 + out1 * lips + y * 0.03) + x * min(1.0, open * 0.6), y);
 }
 `;
 const VERTEX = `${VERT}
@@ -51,6 +52,7 @@ in vec4 how; // depth, along, side
 out vec4 o;
 uniform float level, time, clear;
 uniform vec4 flat1; // from the room back to the plate: turn and middle
+uniform vec2 apart; // how far the half on one side has moved away, on the plate
 uniform float deepCol;
 ${AROUND}
 ${GLAZING(fine)}
@@ -58,6 +60,9 @@ ${NOISE}
 ${METAL}
 ${out(fine)}
 void main() {
+  vec2 r = p.xz - flat1.zw;
+  // the crack ends where the plate ends
+  if (dot(r, r) > 1e4) discard;
   vec3 d = normalize(p - eye), N = normalize(n);
   float deep = max(0.0, how.x), high = p.y - level;
   vec2 s = vec2(how.y, p.y);
@@ -90,12 +95,12 @@ void main() {
   c += (room(p, bent, 4.0) * vec3(0.95, 1.0, 1.1) + sky(0.3) * smoothstep(0.1, 0.9, bent.y) * 0.5) * (0.04 + 0.3 * pow5(1.0 - max(0.0, dot(n, -d)))) * (0.4 + 0.6 * down) * (1.0 - glaze);
   // the skin of glaze on top, and what is painted on it
   if (glaze > 0.0) {
-    vec2 r = p.xz - flat1.zw;
-    vec2 rest = vec2(dot(r, vec2(-flat1.x, flat1.y)), dot(r, vec2(flat1.y, flat1.x)));
+    vec2 rest = vec2(dot(r, vec2(-flat1.x, flat1.y)), dot(r, vec2(flat1.y, flat1.x))) - apart * how.z;
     vec3 paintedOn = vec3(0.86, 0.87, 0.85) * through(cobalt(rest, texture(paint, rest * 0.005 + 0.5).r, texture(tile, rest * 0.06).gr));
     vec3 m = reflect(d, N);
     float f = 0.045 + 0.955 * pow5(1.0 - clamp(dot(N, -d), 0.0, 1.0));
-    vec3 top = paintedOn * vec3(0.86, 0.95, 1.12) * (vec3(dot(lampCol, vec3(0.4, 0.5, 0.1))) * k * 0.5 * max(0.0, dot(N, normalize(l))) + sky(0.35) * 0.32 + room(p, N, 7.0) * 1.1 + bounce) * (1.0 - f) + (room(p, m, 1.0) + lampSeen(p, m, 0.012)) * f;
+    // the same light as on the plate beside it
+    vec3 top = paintedOn * (lampCol * k * max(0.0, dot(N, normalize(l))) + sky(0.35) * 0.42 * smoothstep(-0.35, 1.0, dot(N, vec3(0.0, 0.2, 0.98))) + room(p, N, 7.0) * 1.1 + bounce * (0.55 - 0.45 * N.y)) * (1.0 - f) + (room(p, m, 1.0) + lampSeen(p, m, 0.012)) * f;
     c = mix(c, top, glaze);
   }
   // where the gold touches the wall it climbs a little
@@ -105,14 +110,16 @@ void main() {
 }`;
 const FLOW = `${VERT}
 in vec4 at, more;
-uniform float level, open, swell;
+uniform float level, open, swell, rise;
 out vec3 p;
 out vec4 how;
 void main() {
   float wide = open * 0.5 + 3.0 * smoothstep(0.0, 2.0, open - 1.4);
   vec2 q = at.xy + at.zw * more.y * wide;
   float bulge = swell * (1.0 - more.y * more.y);
-  p = vec3(q.x, min(level, more.w + 0.06) + bulge, q.y);
+  // seen from above it lies in the clay of the rim as well, which stands far higher than the middle
+  float y = min(level, more.w + 0.06);
+  p = vec3(q.x, mix(y, max(y, more.w - 2.6), rise) + bulge, q.y);
   how = vec4(more.x, more.y * wide, at.zw);
   gl_Position = seen(p);
 }`;
@@ -125,10 +132,12 @@ uniform float deepCol;
 uniform sampler2D tile;
 uniform float time, open, top, swell;
 uniform vec4 splash; // x, z, seconds since, how hard
+uniform vec4 flat1;
 ${AROUND}
 ${METAL}
 ${out(fine)}
 void main() {
+  if (length(p.xz - flat1.zw) > 99.0) discard;
   vec3 d = normalize(p - eye);
   float far = length(p - eye);
   // it is thick: slow folds, drawn out along the way
@@ -216,6 +225,15 @@ export function gorge(kit, { fine, fault }) {
   const wall = kit.program(FRAGMENT(fine), VERTEX, ['at', 'more']),
     river = kit.program(RIVER(fine), FLOW, ['at', 'more']);
   const way = course(fault, EVERY);
+  // which way the half on the first side goes when the plate comes apart, see pieces.js
+  const { across } = way.line[Math.floor(way.line.length / 2)],
+    aside = [-sin(TILT), cos(TILT)],
+    flip =
+      (-cos(FLAT) * across[0] + sin(FLAT) * across[1]) * aside[0] +
+        (sin(FLAT) * across[0] + cos(FLAT) * across[1]) * aside[1] <
+      0
+        ? -1
+        : 1;
   const mesh = (columns) => {
     const data = [],
       index = [],
@@ -252,6 +270,8 @@ export function gorge(kit, { fine, fault }) {
   };
   return {
     way,
+    // far: how far each half has moved away, more than the crack is open
+    apart: (far) => aside.map((v) => v * flip * far),
     walls: (v) => paint(wall, walls, v),
     river: (v) => paint(river, flow, v),
   };
