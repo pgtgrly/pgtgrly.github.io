@@ -255,7 +255,7 @@ function frame(now) {
     told = 0;
     tell();
   }
-  if (dt < 1.5) {
+  if (dt < 1.5 && !window.loading?.walking) {
     late = dt > SLOW ? late + Math.min(dt, 0.4) : Math.max(0, late - dt * 0.5);
     if (late > 1.2 && pic.scale > SMALLEST) {
       pic.scale = Math.max(SMALLEST, pic.scale * 0.8);

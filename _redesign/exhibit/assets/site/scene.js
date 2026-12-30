@@ -1165,7 +1165,7 @@ if (pin === null) {
     for (let n = soft ? Math.min(6, Math.ceil(real / 0.05)) : 1; n--;) act(dt);
     render();
     dirty = 0;
-    if (soft || real > 0.25) return;
+    if (soft || real > 0.25 || window.loading?.walking) return;
     if (real > 0.024) {
       slow++;
       quick = 0;

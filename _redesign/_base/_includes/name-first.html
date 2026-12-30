@@ -31,6 +31,7 @@
   // For a world's scripts, as window.loading. Everything here can be called at any time, also when nothing is locked.
   var api = window.loading = {
     on: false, // is the page locked?
+    walking: false, // is it looking at its own stops, see walk below? Then a slow picture says nothing about this device
     to: function (x) { mark(0.5 + 0.42 * Math.min(1, Math.max(0, x)), 0.02); }, // how much of the scene is made, 0 to 1
     wait: function (work) { waits.push(work); return work; }, // don't open before this promise has settled
     done: function () { ready(); }, // the scene is there. A class like lit on the root says the same
@@ -155,6 +156,7 @@
     if (tops.length < 2) for (tops = [0]; tops[tops.length - 1] < end;) tops.push(tops[tops.length - 1] + innerHeight);
     tops.concat(end).forEach(function (y, k) { if (k) path.push((tops[k - 1] + y) / 2); path.push(y); });
     from0 = scrollY;
+    api.walking = true;
     (function step() {
       if (over) return;
       scrollTo({ top: path[i], behavior: 'instant' });
@@ -165,6 +167,7 @@
         from0 = undefined;
         frames(20, function () { // a camera takes a moment to come back
           if (got > had && round < 2) return walk(round + 1, then);
+          api.walking = false;
           then();
         });
       });
@@ -194,7 +197,7 @@
     removeEventListener('error', wrong);
     removeEventListener('load', loaded);
     if (from0 !== undefined) scrollTo({ top: from0, behavior: 'instant' });
-    api.on = false;
+    api.on = api.walking = false;
     root.removeAttribute('data-loading');
     performance.mark('opened');
     if (back) place();

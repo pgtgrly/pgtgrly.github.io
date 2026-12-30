@@ -562,7 +562,7 @@ window.world = w;
 let last = 0,
   slow = 0;
 const adapt = (raw) => {
-  if (still || document.hidden || raw > 1.5) return;
+  if (still || document.hidden || raw > 1.5 || window.loading?.walking) return;
   slow = raw > 1 / 36 ? slow + Math.min(raw, 0.5) : Math.max(0, slow - raw * 0.5);
   if (slow > 1.4 && look.scale > 0.4) {
     slow = -1;

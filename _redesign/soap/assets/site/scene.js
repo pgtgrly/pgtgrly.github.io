@@ -214,7 +214,7 @@ function loop(now) {
   const gap = Math.max(0, now - it.last);
   it.last = now;
   const dt = clamp(gap / 1000, 0.001, 0.034);
-  if (gap < 1500 && it.ready) {
+  if (gap < 1500 && it.ready && !window.loading?.walking) {
     if (gap > 40) {
       it.slow++;
       it.fast = 0;

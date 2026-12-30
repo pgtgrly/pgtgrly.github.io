@@ -360,7 +360,7 @@ const run = { last: 0, slow: 0, quick: 0 };
 function loop(now) {
   const gap = Math.max(0, now - run.last);
   run.last = now;
-  if (gap < 1500 && note.ready) lighten(gap);
+  if (gap < 1500 && note.ready && !window.loading?.walking) lighten(gap);
   tick(clamp(gap / 1000, 0.001, 0.05), clamp(gap / 1000, 0.001, 0.25));
   draw();
   done();

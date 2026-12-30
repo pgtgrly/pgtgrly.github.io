@@ -262,7 +262,7 @@ function frame(now) {
     left -= 0.05;
   }
   tick(Math.max(left, 0.001));
-  if (raw < 1.5) {
+  if (raw < 1.5 && !window.loading?.walking) {
     if (raw > 0.03) {
       lag++;
       good = 0;

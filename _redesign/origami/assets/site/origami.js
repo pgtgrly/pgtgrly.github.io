@@ -97,6 +97,7 @@ class Page {
     else ready();
   }
   #hurry(gap, t) {
+    if (window.loading?.walking) return;
     this.slow = this.slow * 0.92 + gap * 0.08;
     if (this.slow < SLOW || this.scale < LEAST || t < 4000) return;
     this.scale *= 0.82;

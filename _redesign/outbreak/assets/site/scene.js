@@ -542,7 +542,7 @@ let slow = 0;
 function loop(now) {
   const gap = Math.max(0, now - last);
   last = now;
-  if (gap > 0 && gap < 1500 && pinned === null) {
+  if (gap > 0 && gap < 1500 && pinned === null && !window.loading?.walking) {
     slow = mix(slow, gap > 27 ? 1 : 0, 0.04);
     if (slow > 0.8 && world.scale > 0.5) {
       world.scale *= 0.8;

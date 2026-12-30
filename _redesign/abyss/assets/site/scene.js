@@ -255,7 +255,7 @@ function frame(now) {
   const gap = Math.max(0, now - last),
     dt = clamp(gap / 1000, 0.002, 0.05);
   last = now;
-  if (gap < 1500 && ++n > 6) {
+  if (gap < 1500 && !window.loading?.walking && ++n > 6) {
     slow = slow * 0.92 + gap * 0.08;
     if (slow > 26 && n % 20 === 0) {
       if (state.scale > 0.42) {

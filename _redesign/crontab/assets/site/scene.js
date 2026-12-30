@@ -44,7 +44,7 @@ function fit() {
 // a machine that can't keep up gets fewer pixels, a little at a time
 let slow = 0;
 function adapt(raw) {
-  if (document.hidden || raw > 1.5) return;
+  if (document.hidden || raw > 1.5 || window.loading?.walking) return;
   slow = raw > 1 / 38 ? slow + Math.min(raw, 0.5) : Math.max(0, slow - raw * 0.5);
   if (slow < 1.3 || look.scale <= 0.42) return;
   slow = -1;

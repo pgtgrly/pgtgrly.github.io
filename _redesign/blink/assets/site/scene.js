@@ -1095,7 +1095,7 @@ const paintOnce = () => {
   tick(0.016);
 };
 function adapt(raw) {
-  if (still || document.hidden || raw > 1.5 || (soft && !dirty)) return;
+  if (still || document.hidden || raw > 1.5 || window.loading?.walking || (soft && !dirty)) return;
   raw > 1 / 38 ? (slow += Math.min(raw, 0.4)) : (slow = Math.max(0, slow - raw * 0.5));
   if (slow > 1.6 && look.scale > 0.4) {
     slow = -1;

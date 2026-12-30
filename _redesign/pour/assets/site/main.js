@@ -443,7 +443,7 @@ let level = 2,
   count = 0,
   good = 0;
 function pace(ms) {
-  if (PIN || ms > 1500) return;
+  if (PIN || ms > 1500 || window.loading?.walking) return;
   sum += ms;
   count++;
   if (sum < 420 && count < 24) return;
