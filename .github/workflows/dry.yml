@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/checkout@v6
-        with: { path: look/site, ref: claude/world-loaders, fetch-depth: 1, persist-credentials: false }
+        with: { path: look/site, ref: claude/world-loaders-next, fetch-depth: 1, persist-credentials: false }
       - uses: actions/setup-node@v6
         with: { node-version: '24' }
       - run: |
