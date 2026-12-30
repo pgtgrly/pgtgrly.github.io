@@ -1,0 +1,30 @@
+Fetching Jekyll. This happens once.
+Building naturalia ...
+Building naturalia with other words and long lists ...
+Building naturalia with one of everything ...
+Building naturalia without any app ...
+    naturalia: opened after 6.5 s on a phone, with its scripts held back for 4
+    naturalia: phone  took 17 s
+    naturalia: keyboard  took 13 s
+✗ naturalia: 19 faults (31 s)
+    console: WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost  [phone]
+    console: WebGL: INVALID_OPERATION: clientWaitSync: object does not belong to this context  [phone]
+    console: WebGL: INVALID_OPERATION: delete: object does not belong to this context  [phone]
+    console: WebGL: INVALID_OPERATION: bindFramebuffer: object does not belong to this context  [keyboard]
+    console: WebGL: INVALID_OPERATION: useProgram: object does not belong to this context  [keyboard]
+    console: WebGL: INVALID_OPERATION: uniform2f: location is not from the associated program  [keyboard]
+    console: WebGL: INVALID_OPERATION: uniform1f: location is not from the associated program  [keyboard]
+    console: WebGL: INVALID_OPERATION: uniform3f: location is not from the associated program  [keyboard]
+    console: WebGL: INVALID_OPERATION: uniform4f: location is not from the associated program  [keyboard]
+    console: WebGL: INVALID_OPERATION: uniformMatrix4fv: location is not from the associated program  [keyboard]
+    console: WebGL: INVALID_OPERATION: bindTexture: object does not belong to this context  [keyboard]
+    console: WebGL: INVALID_OPERATION: uniform3fv: location is not from the associated program  [keyboard]
+    console: WebGL: INVALID_OPERATION: bindVertexArray: object does not belong to this context  [keyboard]
+    console: WebGL: INVALID_OPERATION: drawElements: no valid shader program in use  [keyboard]
+    console: WebGL: INVALID_OPERATION: readBuffer: invalid read buffer  [keyboard]
+    console: WebGL: INVALID_OPERATION: uniform4fv: location is not from the associated program  [keyboard]
+    console: WebGL: INVALID_OPERATION: drawArrays: no valid shader program in use  [keyboard]
+    console: WebGL: INVALID_OPERATION: uniform1fv: location is not from the associated program  [keyboard]
+    console: [.WebGL-0x1a04015a0e00] GL_INVALID_OPERATION: glBlitFramebuffer: Blit feedback loop: the read and draw framebuffers are the same.  [keyboard]
+
+1 world in 0.9 minutes: faults in 1 (naturalia).
