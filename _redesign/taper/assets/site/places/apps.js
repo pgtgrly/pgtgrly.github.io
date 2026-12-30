@@ -36,7 +36,11 @@ const Z = 1.2; // how far in front of the step behind it the mould stands
 const EDGE = 0.36; // iron round the picture
 const DEEP = 0.24;
 const THICK = 0.4; // the candle
-const [SHUT, POUR, SET, OPEN] = [0.14, 0.23, 0.04, 0.33]; // seconds that each part takes
+const [SHUT, POUR, SET, OPEN] = [0.5, 0.95, 0.2, 0.75]; // seconds that each part takes
+const [RUN, STOP] = [0.2, 0.15]; // the wax needs so long to reach the mould, and so long to run dry
+const OPENS = SHUT + POUR + SET;
+// when a lid that is so far open would be there on its way down: `smooth` the other way round
+const closing = (gate) => SHUT * (0.5 - Math.sin(Math.asin(2 * gate - 1) / 3));
 
 export class Apps extends Place {
   constructor(world) {
@@ -49,6 +53,7 @@ export class Apps extends Place {
     this.key = 14;
     this.gate = 1; // how far the mould is open
     this.t = null;
+    this.goal1 = null; // the app that is cast as soon as the mould is shut
     this.cuts = new Map();
   }
   plan() {
@@ -172,12 +177,27 @@ export class Apps extends Place {
     world.place('studio')?.take(this.picture, dye, app);
     this.app = app;
   }
-  // a new app: close (from wherever the lid is), pour, wait, open
+  // a new app: close (from wherever the lid is), pour, wait, open.
+  // The old candle stands in the mould until the lid hides it.
   change(app) {
     this.world.shown = null;
-    this.cast(app);
-    this.t = calm() || !this.near ? null : SHUT * (1 - this.gate);
-    if (this.t === SHUT) this.world.sound('pour', this.world.side(this.set.x));
+    this.goal1 = null;
+    if (calm() || !this.near) {
+      this.t = null;
+      this.cast(app);
+    } else if (this.t === null || this.t < SHUT || this.t > OPENS) {
+      this.goal1 = app;
+      if (this.t === null || this.t > OPENS) this.t = closing(this.gate);
+    } else {
+      // Shut already: nobody sees the picture change, and the wax that
+      // is still running goes into the new one.
+      this.cast(app);
+      if (this.t < SHUT + POUR - STOP) this.t = Math.min(this.t, SHUT + RUN);
+      else {
+        this.t = SHUT;
+        this.world.sound('pour', this.world.side(this.set.x));
+      }
+    }
   }
   goal() {
     const f = this.picture?.burning.find((b) => b.size > 0);
@@ -203,16 +223,12 @@ export class Apps extends Place {
     const { set, stream, picture } = this;
     if (this.t !== null) this.move(dt);
     this.gate =
-      this.t === null
-        ? 1
-        : this.t < SHUT
-          ? 1 - smooth(0, SHUT, this.t)
-          : smooth(SHUT + POUR + SET, SHUT + POUR + SET + OPEN, this.t);
+      this.t === null ? 1 : this.t < SHUT ? 1 - smooth(0, SHUT, this.t) : smooth(OPENS, OPENS + OPEN, this.t);
     this.hinge.rotation.y = set.open * this.gate;
     const pouring =
       this.t === null
         ? 0
-        : smooth(SHUT, SHUT + 0.08, this.t) * (1 - smooth(SHUT + POUR - 0.08, SHUT + POUR, this.t));
+        : smooth(SHUT, SHUT + RUN, this.t) * (1 - smooth(SHUT + POUR - STOP, SHUT + POUR, this.t));
     stream.visible = pouring > 0;
     if (stream.visible) {
       const from = this.top + 3.2;
@@ -243,13 +259,17 @@ export class Apps extends Place {
   move(dt) {
     const before = this.t;
     this.t += dt;
+    // a slow phone may still be at work on the new candle: the lid waits for it
+    if (this.t >= OPENS && before < OPENS && this.picture?.lump.has === null) this.t = before;
     const past = (at) => before < at && this.t >= at;
     const side = this.world.side(this.set.x);
-    if (past(SHUT)) {
+    if (this.goal1 && this.t >= SHUT) {
       this.world.sound('shut', side);
+      this.cast(this.goal1);
+      this.goal1 = null;
       this.world.sound('pour', side);
     }
-    if (past(SHUT + POUR + SET)) this.world.sound('open', side);
-    if (this.t > SHUT + POUR + SET + OPEN) this.t = null;
+    if (past(OPENS)) this.world.sound('open', side);
+    if (this.t > OPENS + OPEN) this.t = null;
   }
 }

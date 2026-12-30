@@ -13,6 +13,7 @@ import { World } from './world.js';
 const TICK = 0.05; // the longest step in time that is taken at once
 const IDLE = 160; // milliseconds with no more scrolling
 const FOLLOW = 12; // how fast the eye follows the scroll
+const GLIDE = 6; // and how fast it finishes a flight by itself
 const SLOW = 26; // milliseconds a frame: slower than this for a while, and there will be fewer dots
 const FAST = 13;
 const FEWEST = 0.5;
@@ -28,6 +29,8 @@ let slow = 0;
 let frames = 0;
 let pin = pinned;
 let moved = -Infinity;
+let before = 0; // the last place on the page, and whether the way there was up
+let back = false;
 
 const place = () => {
   world.here = world.line.at(pin === null ? y : world.line.scroll(pin));
@@ -43,11 +46,12 @@ function frame(now) {
   const dt = Math.min(TICK, ms / 1000);
   const where = scrollY / world.h;
   const quiet = calm();
-  const want = quiet || now - moved >= IDLE ? world.line.rest(where) : where;
+  if (where !== before) [back, before] = [where < before, where];
+  const want = quiet || now - moved >= IDLE ? world.line.rest(where, back) : where;
   const wax = world.foundry;
   const changed = want !== world.shown;
   if (quiet && !changed && !wax.dirty && (wax.worker || wax.settled)) return;
-  y = calm() || Math.abs(y - want) > 1.5 ? want : ease(y, want, ms / 1000, FOLLOW);
+  y = calm() || Math.abs(y - want) > 2 ? want : ease(y, want, ms / 1000, want === where ? FOLLOW : GLIDE);
   if (Math.abs(y - want) < 0.0004) y = want;
   place();
   band.mood(world.here.i + (world.here.t > 0.5 ? 1 : 0));
