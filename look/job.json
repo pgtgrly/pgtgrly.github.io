@@ -1,1 +1,1 @@
-{"mode": "both", "machines": 4, "most": 600, "slot": "-bo2", "ref": "claude/world-loaders-next", "card": true, "longest": 90000, "times": 2, "names": ["glass", "longcount", "yarn", "scope"]}
+{"mode": "trace", "machines": 2, "most": 400, "slot": "-tr2", "ref": "claude/world-loaders-next", "card": true, "longest": 120000, "names": ["tide", "planisphere"]}
