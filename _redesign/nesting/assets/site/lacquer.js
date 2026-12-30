@@ -69,8 +69,8 @@ float behind(vec3 p, vec4 s, vec4 g) {
   float a = dot(f, f), t = dot(d, f) / a;
   if (t <= g.x * 0.4) return 1.0;
   float y = p.y + sun.y * t, off = length(d - f * t), blur = 0.12 * g.x + 0.05 * t;
-  float r = mix(g.x, g.y, smoothstep(s.z - g.y * 0.5, s.z + g.y * 0.4, y)) * smoothstep(s.w + blur, s.w - g.y * 0.8, y);
-  return smoothstep(r - blur, r + blur, off);
+  float r = mix(g.x, g.y, smoothstep(s.z - g.y * 0.5, s.z + g.y * 0.4, y)), low = smoothstep(s.w + blur, s.w - g.y * 0.8, y);
+  return mix(1.0, smoothstep(r * low - blur, r * low + blur, off), low);
 }
 // how much of the sun gets here
 float reaches(vec3 p, int k) {
@@ -122,7 +122,7 @@ void main() {
   float shine = how.x, far = how.y, soft = how.z, glow = fract(how.w) * 2.0;
   bool own = uv.z < 0.5;
   // 0 and 1: all of it is in the first or the second hollow. 2: her skin is in the first, her hollow is the second
-    // 4 more: it stands in the light of the lamp in her belly
+  // 4 more: it stands in the light of the lamp in her belly
   bool lamplit = how.w >= 4.0;
   int k = int(mod(how.w, 4.0));
   if (k > 1) k = own ? 0 : 1;
@@ -179,7 +179,7 @@ void main() {
   vec3 leaf = c * (light * 0.42 + (lamplit ? seen + light * 0.5 : mirror(p, r, k, 0.35) * 1.15));
   c = mix(painted, leaf, gold);
   c = mix(c, colour.rgb * colour.rgb * glow * 2.0 * t.rgb, step(0.01, glow));
-  c = mix(c, open ? air : beyond[k] * gap[k].w, min(far, 1.0) * step(far, 1.0));
+  c = mix(c, air, min(far, 1.0) * step(far, 1.0));
   c *= 1.0 - 0.1 * hush;
   float a = t.a * (1.0 - max(0.0, far - 1.0)) * mix(1.0, smoothstep(0.0, soft, nv), step(0.001, soft));
   o = vec4(finish(c) * a, a);

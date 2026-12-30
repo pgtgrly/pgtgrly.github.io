@@ -250,6 +250,7 @@ html:not(.developing, .lit) :is(.head, .room, .seam, .front .live) {
   margin-bottom: 100svh;
 }
 :is(.lit, .developing) .again {
+  position: relative;
   margin-bottom: 0;
 }
 .belly {

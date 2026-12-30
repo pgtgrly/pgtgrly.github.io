@@ -12,7 +12,7 @@ export function outline({ head, belly, seam, foot, slim = 0.8, chin = 1 }) {
     neck = -1.8 * h * chin,
     drop = 0.27 * (belly - slim * h) + 0.2 * h, // from the neck to where the belly is widest
     full = neck - drop * 2.1,
-    low = Math.min(full - 1, seam - (seam - foot) * 0.12);
+    low = Math.min(full - 0.02 * belly, seam - (seam - foot) * 0.12);
   const line = curve(
     [
       [0, 0],

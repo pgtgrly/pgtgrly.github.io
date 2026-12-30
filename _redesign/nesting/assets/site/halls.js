@@ -14,6 +14,7 @@ const TURNS = 2.6,
   OUTER = 0.945,
   THICK = 0.05,
   FIRST = -0.13; // so far below the rim the ramp starts
+const ROW = 17; // people in one round
 const height = (a) => FIRST - ((a + PI) / TAU) * FALL; // a = 0 is straight behind
 const EDGES = [
   [0.86, 0.2, 0.14],
@@ -63,7 +64,7 @@ export function halls(b, crew, full) {
     face = b.shape(sheet(SKIN, false, 1)),
     curl = b.shape(moulding(Array.from({ length: 13 }, (_, i) => [cos(i * 0.62) * (0.5 - i * 0.02), sin(i * 0.62) * (0.5 - i * 0.02), i * 0.05 - 0.3]), 0.1, 0, 4, false)); // prettier-ignore
   const dice = random(9),
-    people = Array.from({ length: 64 }, () => ({ a: dice(), size: 0.1 + 0.03 * dice(), who: Math.floor(dice() * 4), beat: dice(), dye: dice() })); // prettier-ignore
+    people = Array.from({ length: 3 * ROW }, () => ({ a: dice(), size: 0.078 + 0.05 * dice(), who: Math.floor(dice() * 4), beat: dice(), dye: dice() })); // prettier-ignore
   const spot = (o, a, size = 1, k = (INNER + OUTER) / 2) => {
     const r = o.cup.r;
     return turn(r * k * sin(a), -o.cup.y + r * height(a), o.cup.z - r * k * cos(a), size * r, -a);
@@ -90,7 +91,7 @@ export function halls(b, crew, full) {
         });
       }),
     // whoever came for the talk
-    (o, base, { t, cheer, wave }) => audience(o, base, t, cheer, wave, full ? 60 : 30),
+    (o, base, { t, cheer, wave }) => audience(o, base, t, cheer, wave),
     // a library
     (o, base) => {
       const roll = random(23);
@@ -134,7 +135,7 @@ export function halls(b, crew, full) {
     },
     // everybody, and flowers
     (o, base, { t, cheer, wave }) => {
-      audience(o, base, t, max(cheer, 0.5), wave, full ? 44 : 22);
+      audience(o, base, t, max(cheer, 0.5), wave);
       const roll = random(4);
       for (let i = 0; i < (full ? 34 : 20); i++) {
         const a = -1.5 + i * 0.47 + 0.2 * roll();
@@ -147,13 +148,13 @@ export function halls(b, crew, full) {
       }
     },
   ];
-  function audience(o, base, t, cheer, wave, n) {
-    for (let j = 0; j < n; j++) {
+  // side by side all along the ramp, three rounds of them
+  function audience(o, base, t, cheer, wave) {
+    for (let j = 0; j < 3 * ROW; j++) {
       const p = people[j],
-        a = -1.75 + ((j + 0.3 * p.a) / n) * TAU * 2.1;
-      if (!behind(a)) continue;
+        a = Math.floor(j / ROW) * TAU + ((j % ROW) - ROW / 2 + 0.5 + 0.3 * p.a) * 0.128;
       const beat = Math.abs(sin(t * (3 + p.beat * 2) + p.beat * 9)) * cheer,
-        hit = rock(wave - j * 0.02, 0.3);
+        hit = rock(wave - Math.abs((j % ROW) - ROW / 2) * 0.05, 0.3);
       const m = on(spot(o, a, p.size * 1.1, 0.862), turn(0, 0.43 + 0.16 * beat, 0, 1, mix(-0.3, 0.3, p.a) + sin(t * 0.6 + j) * 0.2, 0.05 * sin(t * 1.3 + j * 2) + hit, 0)); // prettier-ignore
       b.put(body, m, {
         ...base,

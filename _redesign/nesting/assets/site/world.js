@@ -189,7 +189,7 @@ export function world(kit, next, held) {
       from: i,
       to: min(last, i + 1),
       t: ease(p),
-      dawn: clip(p * 1.7),
+      dawn: i ? undefined : clip(p * 1.7),
       pane: home.pane,
       halls: [
         { o: old[0]?.o, room: i === 0, bark: old[0] ? BARK[old[0].k] : [1, 1, 1], beyond: SUNS[i].beyond },
@@ -197,11 +197,12 @@ export function world(kit, next, held) {
       ],
       dolls: [
         { d: dolls[i], crown: dolls[i].crown + gone, words: wordsOf(s, i, gone) },
-        coming && {
-          d: coming,
-          ...pose,
-          words: pose.g < 1 ? null : wordsOf(s, i + 1, pose.crown - coming.crown),
-        },
+        coming &&
+          !(i + 1 === last && p < 0.3) && {
+            d: coming,
+            ...pose,
+            words: pose.g < 1 ? null : wordsOf(s, i + 1, pose.crown - coming.crown),
+          },
       ],
     });
     clear(s, values.behind);
@@ -267,7 +268,6 @@ export function world(kit, next, held) {
       from: last,
       to: 0,
       t,
-      dawn: 0,
       pane: home.pane,
       halls: [
         { room: true, bark: [1, 1, 1], beyond: SUNS[0].beyond },

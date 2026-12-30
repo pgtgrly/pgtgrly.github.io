@@ -41,7 +41,7 @@ const COATS = [
 ];
 export const SMALL = { head: 0.31, belly: 0.5, seam: -0.84, foot: -1.27, slim: 0.88, chin: 0.92 };
 export const pips = outline(SMALL);
-const CENTRE = -0.855; // the middle of the letter, below the crown
+const CENTRE = -0.905; // the middle of the letter, below the crown
 
 export function letterDoll(c, i, letter = LETTERS[i]?.letter ?? '') {
   const [belly, dark, scarf, shade, flower] = COATS[i % COATS.length];
@@ -106,7 +106,7 @@ export function letterDoll(c, i, letter = LETTERS[i]?.letter ?? '') {
       bloom(c, s * 0.62, Y(CENTRE), 0.12, 0.2, flower, [GOLD, '#4a1410'], 6);
       berry(c, s * 0.5, Y(CENTRE) - 0.17, 0.024, FLAME);
     }
-    glyph(c, letter, 0, Y(CENTRE), 0.56, dark);
+    glyph(c, letter, 0, Y(CENTRE), 0.52, dark);
   });
 }
 // cream paint with a dark edge and a stroke of gold beside it
@@ -160,9 +160,12 @@ export const rock = (t, much = 0.2, quick = 13) => (t < 0 ? 0 : much * Math.exp(
 export function lid(t, high = 0.8, hang = 0.5) {
   if (t < 0) return [0, 0, 0];
   const up = (k) => 4 * k * (1 - k);
-  if (t < hang) return [high * up(t / hang), 9 * t, 0.25 * sin((t / hang) * PI) * sin(t * 9)];
+  // it comes to rest with the painting in one piece again
+  const all = 9 * hang + 9 / 2.4,
+    quick = (9 * TAU * max(1, Math.round(all / TAU))) / all;
+  if (t < hang) return [high * up(t / hang), quick * t, 0.25 * sin((t / hang) * PI) * sin(t * 9)];
   const b = (t - hang) / (hang * 0.42);
-  const spin = 9 * hang + 9 * ((1 - Math.exp(-(t - hang) * 2.4)) / 2.4);
+  const spin = quick * hang + quick * ((1 - Math.exp(-(t - hang) * 2.4)) / 2.4);
   if (b < 1) return [high * 0.1 * up(b), spin, 0.07 * (1 - b) * sin(t * 40)];
   return [0, spin, 0.035 * Math.exp(-(t - hang) * 5) * sin(t * 34)];
 }

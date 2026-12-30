@@ -19,6 +19,7 @@ export const SUNS = [
     day: [1.95, 1.6, 1.15],
     sky: [0.5, 0.5, 0.45],
     ground: [0.4, 0.26, 0.16],
+    air: [0.4, 0.68, 0.76],
     beyond: [1.5, 1.32, 1.0],
   },
   // evening, in copper
@@ -27,6 +28,7 @@ export const SUNS = [
     day: [2.1, 1.25, 0.62],
     sky: [0.5, 0.4, 0.4],
     ground: [0.4, 0.2, 0.2],
+    air: [1.3, 0.78, 0.36],
     beyond: [1.7, 0.98, 0.5],
   },
   // a lamp, in vermilion
@@ -35,6 +37,7 @@ export const SUNS = [
     day: [2.0, 1.45, 0.85],
     sky: [0.4, 0.4, 0.5],
     ground: [0.3, 0.2, 0.3],
+    air: [0.66, 0.3, 0.34],
     beyond: [1.6, 1.12, 0.66],
   },
   // the next morning, in lime
@@ -43,6 +46,7 @@ export const SUNS = [
     day: [2.0, 1.66, 1.2],
     sky: [0.5, 0.55, 0.6],
     ground: [0.4, 0.3, 0.2],
+    air: [0.95, 0.66, 0.5],
     beyond: [1.55, 1.42, 1.15],
   },
 ];
@@ -85,7 +89,7 @@ export function lighting(s, v, { from, to, t, halls, dolls, pane, dawn }) {
     const w = dolls[k]?.words;
     return w ? [w.x - W / 2 - 8, -(w.y + w.h + 6), w.x + w.w - W / 2 + 8, -w.y + 6] : [0, 0, 0, 0];
   };
-  const air = blend(SUNS[0].air, SUNS[1].beyond, dawn);
+  const air = blend(A.air, B.air, dawn ?? t);
   return {
     rows: v.rows(),
     eye: v.eye,
@@ -99,7 +103,7 @@ export function lighting(s, v, { from, to, t, halls, dolls, pane, dawn }) {
     sky: blend(A.sky, B.sky, t),
     ground: blend(A.ground, B.ground, t),
     air,
-    behind: (halls[0].room ? air : A.beyond).map(seen),
+    behind: air.map(seen),
     pane: pane(across, upright),
     hall: both(hole),
     gap: both(slit),
