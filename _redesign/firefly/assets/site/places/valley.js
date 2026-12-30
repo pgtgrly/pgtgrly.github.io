@@ -177,7 +177,7 @@ export function valley(tools) {
       ])
         // prettier-ignore
         over.stand('slope', s * 8.4, y + 0.3 + low, z + 1.1 - low * 0.02, 0.034, { haze: 0.03, close: 4, big: 7, flip: s > 0 });
-      for (let i = 0; i < 6; i++) climb.push({ x: mix(-8, 8, r()), y: y - mix(0.5, 5, r()), z: z + 1 + r() * 2, r: mix(0.14, 0.24, r()), throws: 2.4, group: 0 }); // prettier-ignore
+      for (let i = 0; i < (tall ? 6 : 10); i++) climb.push({ x: mix(-8, 8, r()) * (tall ? 1 : 1.3), y: y - mix(tall ? 0.5 : -5, 5, r()), z: z + 1 + r() * 2, r: mix(0.14, 0.24, r()), throws: 2.4, group: 0 }); // prettier-ignore
     }
 
     /* ---- the ridge under us, with the two of them ---- */
