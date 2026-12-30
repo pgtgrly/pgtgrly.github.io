@@ -45,7 +45,9 @@ const CENTRE = -0.905; // the middle of the letter, below the crown
 
 export function letterDoll(c, i, letter = LETTERS[i]?.letter ?? '') {
   const [belly, dark, scarf, shade, flower] = COATS[i % COATS.length];
-  const paint = wrap(c, 1, pips.room);
+  const zones = wrap(c, 1, pips.room);
+  // a small one is painted without a rest
+  const paint = { head: (f) => void [...zones.head(f)], belly: (f) => void [...zones.belly(f)] };
   const h = SMALL.head;
   paint.head((c, w, high, back) => {
     c.fillStyle = down(c, 0, high, scarf, scarf, shade);

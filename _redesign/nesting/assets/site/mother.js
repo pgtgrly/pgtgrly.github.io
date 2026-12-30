@@ -179,7 +179,7 @@ export const mother = (doll, { calm = 0 } = {}) =>
     const h = doll.head,
       b = doll.belly,
       seam = doll.down(doll.seam);
-    head((c, w, high, back) => {
+    yield* head((c, w, high, back) => {
       c.fillStyle = down(c, 0, high, '#e0372a', '#c81c22', '#9c0f20');
       c.fillRect(-w, 0, 2 * w, high);
       marks(c, w, 0, high, '#ffb089', 40);
@@ -191,7 +191,7 @@ export const mother = (doll, { calm = 0 } = {}) =>
       }
     });
     yield;
-    head((c, w, high, back) => {
+    yield* head((c, w, high, back) => {
       if (back) return;
       // a garland over the crown: she carries it like a hat
       const items = [
@@ -231,7 +231,7 @@ export const mother = (doll, { calm = 0 } = {}) =>
       }
     });
     yield;
-    head((c, w, high, back) => {
+    yield* head((c, w, high, back) => {
       if (back) return;
       const y = h * 1.5,
         fw = h * 0.7,
@@ -256,7 +256,7 @@ export const mother = (doll, { calm = 0 } = {}) =>
       }
     });
     yield;
-    belly((c, w, high, back) => {
+    yield* belly((c, w, high, back) => {
       c.fillStyle = down(c, 0, high, '#a50f1f', RED, '#b3111f', '#8b0b1d', '#6b081b');
       c.fillRect(-w, 0, 2 * w, high);
       marks(c, w, 0, high, '#ff8a6a', 60, 9);
@@ -292,7 +292,7 @@ export const mother = (doll, { calm = 0 } = {}) =>
       }
     });
     yield;
-    belly((c, w, high, back) => {
+    yield* belly((c, w, high, back) => {
       const y = seam;
       if (!calm) {
         // over the shoulders, two garlands that leave the front to the name
@@ -351,7 +351,7 @@ export const mother = (doll, { calm = 0 } = {}) =>
     });
     yield;
     if (calm)
-      belly((c, w, high, back) => {
+      yield* belly((c, w, high, back) => {
         if (back) return;
         // round the words: a frame of gold with flowers at its shoulders
         const x = b * 1.24;

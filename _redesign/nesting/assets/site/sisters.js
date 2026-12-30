@@ -77,7 +77,7 @@ export const botchSkin = (doll) =>
       b = doll.belly;
     const flower = [RUST, ORANGE, '#ffb45e'],
       brass = ['#7a4308', GOLD, '#fff0b0'];
-    head((c, w, high, back) => {
+    yield* head((c, w, high, back) => {
       c.fillStyle = down(c, 0, high, '#ff9a3c', ORANGE, '#df5511', '#a8380a');
       c.fillRect(-w, 0, 2 * w, high);
       marks(c, w, 0, high, '#ffd9a0', 40);
@@ -117,13 +117,13 @@ export const botchSkin = (doll) =>
       c.restore();
     });
     yield;
-    belly((c, w, high) => {
+    yield* belly((c, w, high) => {
       c.fillStyle = down(c, 0, high, '#17666c', TEAL, '#0b3e47', '#082e38');
       c.fillRect(-w, 0, 2 * w, high);
       marks(c, w, 0, high, '#7fd8cc', 60, 5);
     });
     yield;
-    belly((c, w, high, back) => {
+    yield* belly((c, w, high, back) => {
       const seam = doll.down(doll.seam);
       if (!back)
         for (const s of [1, -1]) {
@@ -181,7 +181,7 @@ export const nightSkin = (doll) =>
         oval(c, x, y, r, r, dice() < 0.6 ? '#dfe4ff' : GOLD);
       }
     };
-    head((c, w, high, back) => {
+    yield* head((c, w, high, back) => {
       c.fillStyle = down(c, 0, high, '#4b45b4', '#312f92', '#1f1f6c', '#141650');
       c.fillRect(-w, 0, 2 * w, high);
       marks(c, w, 0, high, '#a9a4ff', 50);
@@ -216,14 +216,14 @@ export const nightSkin = (doll) =>
       face(c, 0, y, h * 0.68, h * 0.74, { hair: '#11112e', shine: '#5a62c8', lips: '#a92a5c' });
     });
     yield;
-    belly((c, w, high) => {
+    yield* belly((c, w, high) => {
       c.fillStyle = down(c, 0, high, '#3d3cb0', '#2c2c92', '#232376', '#191a58');
       c.fillRect(-w, 0, 2 * w, high);
       marks(c, w, 0, high, '#8f8cff', 60, 5);
       sky(c, w, 0, high, 150, b * 0.017);
     });
     yield;
-    belly((c, w, high, back) => {
+    yield* belly((c, w, high, back) => {
       const seam = doll.down(doll.seam);
       if (!back)
         for (const s of [1, -1]) {
@@ -340,7 +340,7 @@ export const paleSkin = (doll) =>
   function* ({ head, belly }) {
     const h = doll.head,
       b = doll.belly;
-    head((c, w, high, back) => {
+    yield* head((c, w, high, back) => {
       wood(c, w, high, 5);
       band(c, w, high - h * 0.06, h * 0.05, SCORCH);
       if (back) return;
@@ -462,9 +462,9 @@ export const paleSkin = (doll) =>
       );
     });
     yield;
-    belly((c, w, high) => wood(c, w, high, 15));
+    yield* belly((c, w, high) => wood(c, w, high, 15));
     yield;
-    belly((c, w, high, back) => {
+    yield* belly((c, w, high, back) => {
       const seam = doll.down(doll.seam);
       if (!back)
         for (const s of [1, -1]) {

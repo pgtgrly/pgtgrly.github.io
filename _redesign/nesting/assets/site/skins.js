@@ -20,8 +20,8 @@ export const LAYERS = {
 const STRIP = 90000; // dots that are sent to the card in one go
 
 // `room` is what dolls.js says: how wide and high her head and belly are. f(c, half, high, back) paints in px on the wood,
-// 0, 0 is the middle of the upper edge, and it is called once for the front and once for the back
-function zone(c, S, { r, high }, y0, y1, f) {
+// 0, 0 is the middle of the upper edge, and it is called for the front and for each half of the back, with a rest after each
+function* zone(c, S, { r, high }, y0, y1, f) {
   const half = (PI / 2) * r,
     tall = ((y1 - y0) * S) / high;
   for (const [x, from, to, k, back] of [
@@ -37,6 +37,7 @@ function zone(c, S, { r, high }, y0, y1, f) {
     c.scale((k * S) / half, tall);
     f(c, half, high, back);
     c.restore();
+    yield;
   }
 }
 export const wrap = (c, S, room) => ({
@@ -76,7 +77,7 @@ export function easel(bench) {
     yield;
   }
   return {
-    // paint is a generator: paint({ c, head, belly }), and each of the last two takes a function
+    // paint is a generator: paint({ c, head, belly }), and each of the last two takes a function: yield* head(f)
     *skin(layer, room, paint) {
       const c = fresh();
       yield* paint({ c, ...wrap(c, S, room) });
