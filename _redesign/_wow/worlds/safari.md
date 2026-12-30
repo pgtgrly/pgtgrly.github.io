@@ -25,12 +25,12 @@ The name stood in dark red letters in front of a huge setting sun. Then four rou
 
 We took the first. It is the only one in which the animals themselves are the name, a stranger can say it in one sentence, and it gives the page a day: it begins in the last sun and ends in the dark, with the same herd in the same place. In the second every stop is a picture again. The third is about cloth, and there are worlds of cloth.
 
-**The two seconds in which somebody turns the phone round:** one and a half after the page opens, when the herd has run together and is a name. And at the very end, when the lamp goes along the dark plain and the eyes come on behind it, letter by letter.
+**The two seconds in which somebody turns the phone round:** when the page opens, you rise from the grass into the air in a second and a half, and the herd below you runs together and is a name. And at the very end, when the lamp goes along the dark plain and the eyes come on behind it, letter by letter.
 
 ## The idea
 
-- **While it loads:** the herd runs along a ridge in front of the sun, and a young giraffe is late. It catches up as the world gets ready. The outlines are the world's own animals, seen from the side at six moments of a leap.
-- **It opens:** they run off, the ridge sinks away, and you are in the air. The herd comes in from the left and runs into the name.
+- **While it loads:** the sun comes up behind the running herd, and the whole plain turns from red to gold with it. A young giraffe is late, with Fetch at its heels. Botch overtakes everybody. Half way the birds go up. The outlines are the world's own animals, seen from the side at eight moments of a leap.
+- **It opens:** nothing changes, except that the animals have bodies now. `leaders.js` has the same ones at the same places before the same sun. Then you rise out of the grass into the air, the two jump into the basket, and the herd comes in from the left and runs into the name.
 - **On the way down:**
   - Stop 1: the name on the golden plain. Botch and Fetch look down at it from the basket, and the first words are woven into its side.
   - Between: the balloon comes down. The letters come apart into single animals until you run in the middle of them, with their backs beside you.
@@ -54,7 +54,7 @@ They are played in the grass above the log with the words.
 - **fall** (Word Game Pop): egrets carry letters of red earth and drop them on a log. LION, or wait for LIONESS.
 - **crowd** (Magnet Mob): a stampede runs between gates with numbers on them and comes out larger.
 - **rim** (AFTERARC): a dung beetle’s ball in a ring of thorns, with a pair of horns for a bat and termite towers for the crystals.
-- **grains** (Drizzl): sand in four colours comes down and heaps up, for an elephant who would like a dust bath.
+- **grains** (Drizzl): an elephant pours sand in four colours out of his trunk, and it heaps up between two posts.
 
 ## Levels
 
@@ -65,9 +65,9 @@ They are played in the grass above the log with the words.
 ## Building it
 
 - **Drawn with:** its own small WebGL2 renderer. All animals are shaped in code out of round forms that melt into each other (`sculpt.js`), and hang on the same sixteen bones (`rig.js`, `wild/walk.js`).
-- **Where to look:** `way.js` is the path of the camera, `hours.js` one table with the light of every place, `flock.js` the herd that is the name, `night.js` the eyes, the lion and the lamp.
+- **Where to look:** `way.js` is the path of the camera, `hours.js` one table with the light of every place, `flock.js` the herd that is the name, `night.js` the eyes, the lion and the lamp. `leaders.js` has the numbers that the scene shares with the loader: change both or neither.
 - **Watch out:** eyes in the dark can frighten. They are round, they blink, and some are very low down.
-- **All of it is made before the page opens.** Whoever scrolls never waits for a lion.
+- **All of it is made before the page opens.** Whoever scrolls never waits for a lion. Up to three helpers in the background shape the animals (`helpers.js`), and a browser without them does it in the page.
 
 ## After building, 30 December 2026
 
@@ -90,4 +90,4 @@ They are played in the grass above the log with the words.
 - A real phone, the Redmi above all, a real graphics card, and Safari. Everything here was seen in Chromium that paints by software.
 - How it sounds. Hooves, the roar and the splashes are written, and nobody has listened to them.
 
-**Where it still falls short:** the gates of Magnet Mob are small, and the heap of sand in Drizzl is the plainest thing in the world. For a moment after the giraffe the bank lies in deep red shadow. What a finger does heals again and leaves no trace. On a busy machine the counter comes close to its limits for standstills.
+**Where it still falls short:** the herd between the gates of Magnet Mob is tiny on a phone. For a moment after the giraffe the bank lies in deep red shadow. What a finger does heals again and leaves no trace. On a busy machine the counter comes close to its limits for standstills.
