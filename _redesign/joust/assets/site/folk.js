@@ -97,17 +97,17 @@ export function folk(kit, { fine, seats, trees, shades }) {
     only = kit.program(ONLY, VERTEX.replace(/out (vec3 [pnc]|float tree);/g, '$1;'), ['at', 'way', 'part', 'here', 'who']); // prettier-ignore
   const g = solids(3000),
     dice = random(9),
-    r = fine ? 8 : 5;
+    r = fine ? 8 : 4;
   const part = (k) => g.look({ a: [k, 0, 0], b: [0, 0, 0], kind: 0 });
   g.group('man');
   part(1);
-  g.pipe([[0, 0, 0], [0, 0.4, 0], [0, 0.72, 0]], (t) => 0.22 - 0.09 * t, { round: r }); // prettier-ignore
+  g.pipe(fine ? [[0, 0, 0], [0, 0.4, 0], [0, 0.72, 0]] : [[0, 0, 0], [0, 0.72, 0]], (t) => 0.22 - 0.09 * t, { round: r, ends: false }); // prettier-ignore
   part(0);
   g.egg([0, 0.92, 0], [0.115, 0.14, 0.12], { fine: fine ? 6 : 4 });
   part(2);
-  g.pipe([[0, 0.96, -0.01], [0, 1.02, -0.02], [0, 1.14, -0.05]], (t) => 0.135 - 0.09 * t, { round: r }); // prettier-ignore
+  g.pipe(fine ? [[0, 0.96, -0.01], [0, 1.02, -0.02], [0, 1.14, -0.05]] : [[0, 0.96, -0.01], [0, 1.16, -0.05]], (t) => 0.135 - (fine ? 0.09 : 0.12) * t, { round: r, ends: fine }); // prettier-ignore
   part(3);
-  for (const x of [-1, 1]) g.pipe([[0.17 * x, 0.68, 0], [0.24 * x, 0.36, 0.05]], 0.045, { round: 4, ends: false }); // prettier-ignore
+  for (const x of [-1, 1]) g.pipe([[0.17 * x, 0.68, 0], [0.24 * x, 0.36, 0.05]], 0.045, { round: fine ? 4 : 3, ends: false }); // prettier-ignore
   g.group('tree');
   part(5);
   g.pipe([[0, 0, 0], [0, 0.4, 0]], 0.03, { round: 4, ends: false }); // prettier-ignore
@@ -124,6 +124,10 @@ export function folk(kit, { fine, seats, trees, shades }) {
     g.egg([x, y, z], [s, s * 0.95, s], { fine: fine ? 7 : 4 });
   g.group('');
 
+  // from the far end to the near one, so that whoever is behind the eye can be left out
+  const far = (a, b) => a[2] - b[2];
+  seats.sort(far);
+  trees.sort(far);
   const crowd = seats.flatMap(([x, y, z, turn, live]) => [x, y, z, turn + (dice() - 0.5) * 0.7, Math.floor(dice() * 8), Math.floor(dice() * 8), live, 1]); // prettier-ignore
   const wood = trees.flatMap(([x, y, z, s, live]) => [x, y - 0.3, z, live * TAU, 0, 0, live, s]);
   const make = (name, numbers) => {
@@ -144,9 +148,11 @@ export function folk(kit, { fine, seats, trees, shades }) {
     } // prettier-ignore
     gl.bindVertexArray(null);
     const [first, many] = g.groups[name];
-    return () => {
+    return (z) => {
+      let n = numbers.length / 8;
+      while (n && numbers[(n - 1) * 8 + 2] > z) n--;
       gl.bindVertexArray(all);
-      gl.drawElementsInstanced(gl.TRIANGLES, many, gl.UNSIGNED_INT, first * 4, numbers.length / 8);
+      if (n) gl.drawElementsInstanced(gl.TRIANGLES, many, gl.UNSIGNED_INT, first * 4, n);
     };
   };
   const corners = gl.createBuffer(),
@@ -161,12 +167,12 @@ export function folk(kit, { fine, seats, trees, shades }) {
   return {
     draw(v) {
       shades.use(look, v);
-      people();
-      woods();
+      people(v.eye[2] + 3);
+      woods(v.eye[2] + 3);
     },
     shadow(v) {
       kit.use(only, v);
-      people();
+      people(1e3);
     },
   };
 }

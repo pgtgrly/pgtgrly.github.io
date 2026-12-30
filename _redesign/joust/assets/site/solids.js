@@ -110,6 +110,22 @@ export function solids(most = 60000) {
       return many;
     },
     groups,
+    // cuts a group into slices along z, the nearest first, so that nobody draws what is behind the eye
+    slices(name, edges) {
+      const [first, long] = groups[name],
+        sorted = edges.map(() => []);
+      for (let i = first; i < first + long; i += 3) {
+        const z = Math.min(...[0, 1, 2].map((k) => f[index[i + k] * 7 + 2]));
+        let k = edges.findIndex((e) => z >= e);
+        if (k < 0) k = edges.length - 1;
+        sorted[k].push(index[i], index[i + 1], index[i + 2]);
+      }
+      let at = first;
+      sorted.forEach((s, k) => {
+        groups[name + k] = [at, s.length];
+        for (const v of s) index[at++] = v;
+      });
+    },
     put,
     push: (...i) => index.push(...i),
     net,

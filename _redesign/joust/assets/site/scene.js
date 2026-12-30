@@ -14,7 +14,7 @@ import { shade } from './shade.js';
 import { solids } from './solids.js';
 import { field } from './field.js';
 import { armoury, TENT, FORGE, ANVIL } from './armoury.js';
-import { crew, botch, fetch, upTo, L, LIMBS } from './crew.js';
+import { crew, botch, fetch, L, LIMBS } from './crew.js';
 import { riders, pose, PARTS } from './riders.js';
 import { bodies } from './bodies.js';
 import { land } from './land.js';
@@ -28,6 +28,10 @@ import { helmet, SLIT } from './helmet.js';
 import { holes } from './letters.js';
 import { nameRows } from './words.js';
 import { place, BANG, LAST, WIPE } from './path.js';
+
+// the field in slices, from the near end to the far one
+const BANDS = [62, 44, 30, 16, 2, -12, -26, -40, -56, -1e4],
+  ahead = (z) => BANDS.map((_, i) => 'field' + i).filter((_, i) => BANDS[i] < z + 2);
 
 const canvas = document.querySelector('.world');
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
@@ -58,6 +62,7 @@ async function start() {
   const built = await slowly(field(g, { fine }));
   sofar(0.25);
   await slowly(riders(g, { fine }));
+  g.slices('field', BANDS);
   sofar(0.45);
   await breath();
   armoury(g, { fine });
@@ -107,6 +112,7 @@ async function start() {
   let boxes = [],
     stage = null,
     was = 0,
+    drawn = 0,
     tall = true;
 
   /* ---- the opening: one hole, then another, then all of them ---- */
@@ -416,16 +422,20 @@ async function start() {
 
     /* shadows */
     const mid = o.night ? NIGHT.at : [e.at[0], 0, e.at[2] - (o.tent && u < 2.5 ? 6 : 26)];
-    sunEye.set(mid, light.sun, Math.abs(light.sun[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], o.night ? 8 : 22, o.night ? 8 : 46, 120); // prettier-ignore
+    // a weak phone makes them for every third picture
+    const again = fine || s.held || s.all || drawn++ % 3 === 0;
+    if (again) sunEye.set(mid, light.sun, Math.abs(light.sun[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], o.night ? 8 : 22, o.night ? 8 : 46, 120); // prettier-ignore
     base.sunRows = sunEye.rows.slice(0, 12);
     const crewWorld = cast1.world;
-    shades.begin();
     const dark = { ...base, rows: sunEye.rows, eye: e.at };
-    solid.shadow(dark, -1, 'field', ...(o.tent ? ['tent'] : []));
-    if (f.show) solid.shadow(dark, 0, 'foe');
-    if (riding) solid.shadow(dark, 0, 'mount');
-    if (crewWorld.length) solid.shadow(dark, CREW, ...crewWorld);
-    if (fine) people.shadow(dark);
+    if (again) {
+      shades.begin();
+      solid.shadow(dark, -1, ...ahead(e.at[2] + 14), ...(o.tent ? ['tent'] : []));
+      if (f.show) solid.shadow(dark, 0, 'foe');
+      if (riding) solid.shadow(dark, 0, 'mount');
+      if (crewWorld.length) solid.shadow(dark, CREW, ...crewWorld);
+      if (fine) people.shadow(dark);
+    }
 
     kit.onto(lens?.main ?? null);
     gl.disable(gl.BLEND);
@@ -434,6 +444,9 @@ async function start() {
     gl.depthRange(0, 1);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+
+    const list = onShow(s, u);
+    written.hide(list, W, H);
 
     /* the helmet round your head, in front of everything */
     const h = o.helm,
@@ -499,7 +512,7 @@ async function start() {
       if (steelOn) helm.draw({ ...hv, warm: [2.2 * burn, 1.2 * burn, 0.4 * burn] }, 'inside');
       else helm.draw(hv, 'outside');
       dusk.wall(inHelm, helm);
-      solid.draw(v, -1, 'field');
+      solid.draw(v, -1, ...ahead(e.at[2]));
       people.draw(v);
       cloths.draw(v);
       ground.ground(v);
@@ -512,7 +525,7 @@ async function start() {
       if (f.show) solid.draw(v, 0, 'foe');
       if (riding) solid.draw(v, 0, 'mount');
       if (o.tent) solid.draw(v, -1, 'tent');
-      solid.draw(v, -1, 'field');
+      solid.draw(v, -1, ...ahead(e.at[2]));
       people.draw(v);
       cloths.draw(v);
       if (o.bang >= 0) bits(v, { from: [-0.75, 2.3, u > 2 ? 0.0 : 0.0], since: o.bang });
@@ -530,17 +543,21 @@ async function start() {
 
     /* what the words are written on */
     const glow = o.tent ? [1.02, 0.86, 0.66] : [1.18, 0.92, 0.62];
-    const list = boxes.map((b) => ({ ...b, y: s.all ? 0 : b.top - scrollY })).filter((b) => s.all || (b.cloth ? u > 2.5 && u < 3.6 : u > 1.5 && u < 2.7)); // prettier-ignore
     if (list.length) {
       kit.onto(null);
       const flat = { time: t, air: tile.air, sun: light.sun, sunCol: light.sunCol, skyLow: light.skyLow, skyHigh: light.skyHigh, earth: light.earth, haze: 0, bright: 0.92, glow, from: o.tent ? [-0.7, 0.35] : [-0.45, 0.55] }; // prettier-ignore
-      written(flat, list, W, H);
+      written.draw(flat, list, W, H);
       const y = stage && (s.all ? H / 2 : stage.y - scrollY);
       if (stage && (s.all || (u > 1.6 && u < 2.6 && y < H + 300 && y > -300)))
         show.draw({ x: stage.x, y, W, H, v: flat });
     }
     void root;
   }
+  // the boards that are due, where they are in the window now
+  const onShow = (s, u) =>
+    boxes
+      .filter((b) => s.all || (b.cloth ? u > 2.5 && u < 3.6 : u > 1.5 && u < 2.7))
+      .map((b) => ({ ...b, y: s.all ? 0 : b.top - scrollY }));
   // light that is added, and leaves alone how blurred the lens sees what is behind it
   function air(on) {
     if (!on) {
@@ -564,5 +581,4 @@ async function start() {
   }
   sofar(1);
   await drive(gl, canvas, plan);
-  void upTo;
 }

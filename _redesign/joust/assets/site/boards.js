@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the words are written on. A big shield of painted planks, or a cloth on a pole: as wide and as long as its words, wherever
 // the page has them. The words themselves stay on the page, so the middle is kept calm.
-import { FRAG, SKY, out } from './glsl.js';
+import { FRAG, SKY, ONLY, out } from './glsl.js';
 
 const ROOM = 96; // px round the words, for the point below, the pole and the shadow
 const VERTEX = `#version 300 es
@@ -14,6 +14,15 @@ void main() {
   q = at * (box.zw + ${ROOM.toFixed(1)});
   vec2 p = (box.xy + q) / screen;
   gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0);
+}`;
+const COVER = `#version 300 es
+precision highp float;
+in vec2 at;
+uniform vec4 box;
+uniform vec2 screen;
+void main() {
+  vec2 p = (box.xy + at * box.zw) / screen;
+  gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, -1.0, 1.0);
 }`;
 const FRAGMENT = `${FRAG}
 in vec2 q; // px from the middle, y down
@@ -116,11 +125,24 @@ export function boards(kit) {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
+  // Nothing has to be drawn behind a board. Its middle goes in front of everything first, seen by nobody
+  const flat = kit.program(ONLY, COVER, ['at']);
+  const inside = (b, H) => b.y < H + ROOM && b.y + b.h > -ROOM;
+  function hide(list, W, H) {
+    gl.colorMask(false, false, false, false);
+    for (const b of list) {
+      if (!inside(b, H)) continue;
+      kit.use(flat, { screen: [W, H], box: [b.x + b.w / 2, b.y + b.h / 2, b.w / 2 - 8, b.h / 2 - 24] });
+      gl.bindVertexArray(all);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.colorMask(true, true, true, true);
+  }
   // `list`: { x, y, w, h, cloth, dye, dye2, own } in px of the window
-  return (v, list, W, H) => {
+  function draw(v, list, W, H) {
     let begun = false;
     for (const b of list) {
-      if (b.y > H + ROOM || b.y + b.h < -ROOM) continue;
+      if (!inside(b, H)) continue;
       if (!begun) {
         gl.enable(gl.BLEND);
         gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
@@ -136,5 +158,6 @@ export function boards(kit) {
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
     gl.bindVertexArray(null);
-  };
+  }
+  return { hide, draw };
 }

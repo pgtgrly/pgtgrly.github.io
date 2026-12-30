@@ -78,7 +78,7 @@ const SKIRT = form(
 );
 
 export function* riders(g, { fine }) {
-  const cell = fine ? 0.032 : 0.058,
+  const cell = fine ? 0.032 : 0.07,
     yours = PARTS.length;
   const bare = yield* sculpt([...TRUNK, ...NECK, ...HEAD, ...LEGS], { cell, soft: 0.11 });
   const cape = yield* sculpt(

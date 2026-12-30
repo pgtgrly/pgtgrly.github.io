@@ -90,6 +90,7 @@ export function flags(kit, { fine, cloth, shades, more = 0 }) {
     const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255);
     data.set([...at, yaw, ...size, shape, own, ...rgb(a), how / 255, ...rgb(b), 1], i * 16);
   };
+  cloth.sort((a, b) => a.at[2] - b.at[2]);
   cloth.forEach((q, i) => set(i, q));
   const all = gl.createVertexArray(),
     store = gl.createBuffer();
@@ -110,9 +111,12 @@ export function flags(kit, { fine, cloth, shades, more = 0 }) {
   gl.bindVertexArray(null);
   return {
     draw(v) {
+      let n = many;
+      while (n && data[(n - 1) * 16 + 2] > v.eye[2] + 3) n--;
+      if (!n) return;
       shades.use(look, v);
       gl.bindVertexArray(all);
-      gl.drawElementsInstanced(gl.TRIANGLES, order.length, gl.UNSIGNED_SHORT, 0, many);
+      gl.drawElementsInstanced(gl.TRIANGLES, order.length, gl.UNSIGNED_SHORT, 0, n);
     },
   };
 }
