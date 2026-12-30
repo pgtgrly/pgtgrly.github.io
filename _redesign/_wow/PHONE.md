@@ -15,6 +15,7 @@ Finished worlds go live one by one. On the phone, open `pranavgarg.in/remix/worl
 - pranavgarg.in/remix/worlds/luthier/
 - pranavgarg.in/remix/worlds/kintsugi/
 - pranavgarg.in/remix/worlds/pneumatic/
+- pranavgarg.in/remix/worlds/locks/
 - pranavgarg.in/remix/worlds/ebru/
 - pranavgarg.in/remix/worlds/funicular/
 
@@ -55,5 +56,6 @@ These answers change how the rest is made.
 | luthier | the violin while it loads, then the blue sand that dances into the name. Knock on the wood. Through the sound hole and inside the violin: does it stay smooth? Does the sand run well at `?quality=full`? The notes and the bow, by ear |
 | kintsugi | the plate that bursts at the start, in slow motion: does it stay smooth? Then the way down into the crack and along the river of gold, and the gold that writes the name at the end. Tap a piece. The crack and the gold, by ear |
 | pneumatic | the horn that swallows the name and spits it out again, then the letters that squeeze through the brass pipe while you scroll: does it stay smooth in the glass drop with Fetch in it? Pinch the pipe. The pump and the pipe, by ear |
+| locks | the door that swings open towards you when loading is done, then the name's key in the lock and the five doors: does it stay smooth on the way through each? Tap a pin, the wheel, the window, the cat. The clicks and the bolt, by ear |
 | ebru | the loader's flower that opens into the ink. The opening: drops, the two on their beam, then the name. Scrolling through the comb and up under the roof: does it stay smooth? Tap the ink a few times at the start, then look for your drops on the sheet of paper at the very end. The apps in the pool. The noises of comb and paper, by ear |
 | funicular | how long the words stand alone before the first picture comes. The meeting half way, with the clap and the rays: does it stay smooth while you scroll through it? The bell and the wheels, by ear |
