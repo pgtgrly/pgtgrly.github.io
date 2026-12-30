@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the page is, and when a picture is due. The wall of the house is the page: it moves with it, dot for dot. `s.y` is
 // how far the page has gone, `s.u` counts the stops: 1.5 is half way from the second to the third.
+import { all, lamp } from './lamps.js';
 import { apps } from './apps.js';
 import { level, watch } from './stage/levels.js';
 import { afterTurn, bookmark } from './reader.js';
@@ -213,7 +214,10 @@ export async function drive(gl, canvas, plan) {
   // What the page can only show with a scene is laid out before it is measured
   root.classList.add('developing');
   await breath();
-  for (const _ of measure(true) ?? []) await breath();
+  for (const _ of measure(true) ?? []) {
+    lamp();
+    await breath();
+  }
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else {
@@ -227,6 +231,7 @@ export async function drive(gl, canvas, plan) {
       await new Promise((go) => setTimeout(go, 16));
     gl.deleteSync(first);
   }
+  all();
   root.classList.add('lit');
   root.classList.remove('developing');
   if (held) {

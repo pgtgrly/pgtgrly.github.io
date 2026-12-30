@@ -28,6 +28,7 @@ import { way } from './way.js';
 import { mail } from './mail.js';
 import { word } from './word.js';
 import { drive } from './drive.js';
+import { expect, lamp } from './lamps.js';
 import { ease, max, min, mix } from './paintbox.js';
 
 const canvas = document.querySelector('.world');
@@ -76,6 +77,7 @@ async function start() {
   const g = engine(kit, how);
   const signs = [...new Set(NAME)],
     order = NAME.map((q) => signs.indexOf(q));
+  expect(signs.length + 18);
   await document.fonts.load(`700 100px ${FACE}`, NAME.join(''));
   const list = [];
   for (const q of signs)
@@ -83,17 +85,19 @@ async function start() {
       const l = yield* letter(q, FACE);
       l.skin = skin(l, how.step);
       list.push(l);
+      lamp();
     });
 
   const tiles = [...new Set([...after, ...NAME])];
   let env, holes, printed;
-  next.add(() => (env = around(kit, ROOMS)));
+  next.add(() => (env = around(kit, ROOMS))).then(lamp);
   next.add(() => blinds(kit)).then((t) => (holes = t));
-  next.add(() => prints(kit, { name: NAME, tiles, apps, face: FACE })).then((t) => (printed = t));
+  next.add(() => prints(kit, { name: NAME, tiles, apps, face: FACE })).then((t) => ((printed = t), lamp()));
   await next.hurry();
   g.letters(list, order);
   g.rooms(ROOMS, SUN);
   await kit.ready();
+  lamp();
 
   let k, pipe, post, name, lumps = [], rooms = [], leads = [], view; // prettier-ignore
   // where the first letter in the pipe should be when the page is at `y`
@@ -241,7 +245,6 @@ async function start() {
     }
     for (const q of post.told) k.tell(q.what, 1, { letter: q.letter });
   }
-  window.debug = { get all() { return { k, open: () => plan.opening(), pipe, post, name, leads, g, rooms, lumps }; } }; // prettier-ignore
 
   const plan = {
     level() {},

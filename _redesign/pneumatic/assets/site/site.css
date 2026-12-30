@@ -35,6 +35,9 @@
   --pipe: 5.4rem;
   --side: 1.5rem;
   --way: 70svh;
+  --exits-top: 2.9rem;
+  /* as in layout.js: a dot of the drawing, which grows with the window */
+  --e: min(100vw / 360, 1.2px);
   background: var(--bg);
   color: var(--ink);
   isolation: isolate;
@@ -47,11 +50,12 @@
   z-index: -1;
   width: 100%;
   height: 100%;
-  visibility: hidden;
+  opacity: 0;
   pointer-events: none;
 }
 .lit .front .world {
-  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.25s;
 }
 .front :where(a, button) {
   display: inline-flex;
@@ -114,15 +118,83 @@
 /* ---- the sign ---- */
 .board h1 {
   margin: 0;
-  padding: 3.2rem 0 0 0.38em;
+  --over: 3.2rem;
+  --left: 0.38em;
+  --long: 4.274em;
+  --high: 2.04em;
+  position: relative;
+  isolation: isolate;
+  padding: var(--over) 0 0 var(--left);
   font: 700 clamp(2.6rem, 19.7vw, 8.4rem)/1.16 var(--head);
   text-transform: uppercase;
   letter-spacing: 0.012em;
-  color: #0d3f47;
+  color: #8be3cb;
+}
+/* The sign, painted, until the real one is there. Its lamps come on one after another while the house is being built: see
+   lamps.js */
+.board h1::before,
+.board h1::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  box-sizing: border-box;
+  /* a little larger than in layout.js, because there it stands a little nearer than the wall */
+  left: calc(var(--left) - 23 * var(--e));
+  top: calc(var(--over) - 23 * var(--e));
+  width: calc(var(--long) + 43 * var(--e));
+  height: calc(var(--high) + 41 * var(--e));
+  border-radius: calc(4 * var(--e));
+  --lamp: radial-gradient(circle, var(--on) calc(2.6 * var(--e)), #0000 calc(3.1 * var(--e)));
+  --step: calc(21 * var(--e));
+  --thick: calc(6 * var(--e));
+}
+.board h1::before {
+  --on: #8d6a3c;
+  background:
+    var(--lamp) top / var(--step) var(--thick) round no-repeat,
+    var(--lamp) bottom / var(--step) var(--thick) round no-repeat,
+    var(--lamp) left / var(--thick) var(--step) no-repeat round,
+    var(--lamp) right / var(--thick) var(--step) no-repeat round,
+    linear-gradient(#25585d, #25585d) padding-box,
+    #fff1d0;
+  border: calc(6 * var(--e)) solid #0000;
+  background-origin: border-box;
+  box-shadow:
+    inset 0 0 0 calc(1.5 * var(--e)) #e2503a,
+    calc(6 * var(--e)) calc(9 * var(--e)) calc(5 * var(--e)) #1a5a5033;
+}
+.board h1::after {
+  --on: #fffdf0;
+  background:
+    var(--lamp) top / var(--step) var(--thick) round no-repeat,
+    var(--lamp) bottom / var(--step) var(--thick) round no-repeat,
+    var(--lamp) left / var(--thick) var(--step) no-repeat round,
+    var(--lamp) right / var(--thick) var(--step) no-repeat round;
+  filter: drop-shadow(0 0 calc(1.5 * var(--e)) #ff9a1f) drop-shadow(0 0 calc(4 * var(--e)) #ff7a1f);
+  mask: conic-gradient(from -60deg, #000 calc(var(--ready, 0) * 360deg), #0000 0);
 }
 /* the real ones are made of brass and air */
 .lit .board h1 {
   color: transparent;
+}
+.lit .board h1::before,
+.lit .board h1::after {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+/* The lamps say it for the eye */
+.front #first-view .first-note {
+  clip-path: inset(50%);
+}
+@media (scripting: enabled) {
+  .front .stop.board {
+    min-height: 100svh;
+  }
+}
+@media (scripting: none) {
+  .board h1 {
+    --ready: 1;
+  }
 }
 .board .words {
   padding-top: 2.2rem;
@@ -235,13 +307,18 @@ html:not(.lit, .developing) .city {
   .front {
     --side: clamp(2rem, 5vw, 6rem);
     --pipe: 11vw;
+    --exits-top: 0.35rem;
+    --e: clamp(1.05px, 100vw / 1150, 1.5px);
     font-size: clamp(1.15rem, 1.5vw, 1.65rem);
   }
   .front h2 {
     font-size: clamp(3.4rem, 6vw, 6.4rem);
   }
   .board h1 {
-    padding: 4.4rem 0 0 var(--side);
+    --over: 4.4rem;
+    --left: var(--side);
+    --long: 7.504em;
+    --high: 0.92em;
     font-size: clamp(3rem, 10.3vw, 12rem);
   }
   .board .words {
