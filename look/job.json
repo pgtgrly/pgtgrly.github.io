@@ -1,1 +1,1 @@
-{"mode": "frames", "machines": 3, "most": 300, "slot": "-hn", "ref": "claude/world-loaders-next", "card": true, "longest": 150000, "shot": true, "names": ["torch", "woods", "colony"]}
+{"mode": "frames", "machines": 3, "most": 300, "slot": "-hm", "ref": "master", "card": true, "longest": 150000, "shot": true, "names": ["woods", "colony"]}
