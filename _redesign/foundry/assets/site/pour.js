@@ -10,7 +10,7 @@ export function pour(pieces, e) {
   const p = {
     pieces,
     // everything as it is for somebody who has been at this place for `t` seconds
-    jump(y, t) {
+    jump(y, t, H = 800) {
       let on = true;
       const held = t !== undefined;
       for (const q of pieces) {
@@ -22,7 +22,7 @@ export function pour(pieces, e) {
       }
       if (held && y < 2) {
         pieces[0].t = 0;
-        for (let i = 0; i < t * 60; i++) p.step(1 / 60, y, 1e9);
+        for (let i = 0; i < t * 60; i++) p.step(1 / 60, y, H);
       }
       p.show();
     },
@@ -39,7 +39,7 @@ export function pour(pieces, e) {
           q.t = 0;
           q.begins?.();
         }
-        const rate = q.done ? 1 : y > q.page[1] - H * 0.2 ? HURRY * 2 : y > q.after + H * 0.5 ? HURRY : 1;
+        const rate = q.done || y < 2 ? 1 : y > q.page[1] - H * 0.2 ? HURRY * 2 : y > q.after + H * 0.5 ? HURRY : 1;
         q.t += left * rate;
         if (!q.done && q.t >= q.lasts) {
           q.done = true;

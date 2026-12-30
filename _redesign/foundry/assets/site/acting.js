@@ -15,9 +15,12 @@ export function acting(k, crew) {
     pace = 0,
     jump = 0,
     vy = 0,
-    ride = 3.6;
+    ride = 3.6,
+    hand = null;
   const say = () => (tapped = 0);
 
+  // between the menu and the first box there is only so much room
+  const tall = min(1.1, max(0.5, (name.y - (k.wide ? 56 : 94)) / (108 * e)));
   // on the first box: he has pulled the chain, and now has to live with it
   const first = {
     y: name.y - 60 * e,
@@ -30,7 +33,7 @@ export function acting(k, crew) {
       const x = k.cup - (k.wide ? 150 : 104) * e;
       crew.botch({
         at: [x, beam + (cheer ? Math.abs(sin(tapped * 9)) * 9 * e : 0), -18 * e],
-        big: 0.92 * e,
+        big: tall * 0.92 * e,
         turn: mix(0.25, 0.75, glare),
         lean: -0.2 * glare,
         crouch: up ? 0.5 : 0.08 + 0.05 * sin(t * 2),
@@ -43,8 +46,8 @@ export function acting(k, crew) {
         wag: sin(t * 3) * 0.4 + cheer * sin(t * 18),
       });
       crew.fetch({
-        at: [x - 84 * e, beam, -10 * e],
-        big: 1.02 * e,
+        at: [x - 84 * e * tall, beam, -10 * e],
+        big: tall * 1.02 * e,
         turn: -0.5,
         sit: 1,
         howl: 0.15 + 0.1 * sin(t * 1.3) + cheer * 0.5,
@@ -118,9 +121,11 @@ export function acting(k, crew) {
       if (hammer.strike) vy = 330;
       jump = max(0, jump + vy * dt);
       vy = jump > 0 ? vy - 1500 * dt : 0;
+      const [hx, hy, hz] = hand ?? [0, 0, 0],
+        far = [hammer.x - hammer.bar.w * 0.4 - hx, hammer.y + 22 * e - hy, hammer.back - hz];
       const x = max(44 * e, hammer.x - hammer.w * 0.5 - 24 * e),
         z = 18 * e;
-      crew.botch({
+      hand = crew.botch({
         at: [x + 8 * e, hammer.floor + jump * 0.35 * e, z],
         big: 1.02 * e,
         turn: lifted ? 0.55 : 0.95,
@@ -131,7 +136,7 @@ export function acting(k, crew) {
         out: [-0.1, 0.05],
         bend: [0.3, 0.2],
         hold: 'rod',
-        aims: [0.93, 0.3, -0.22],
+        aims: far,
         visor: q > 2.2 || q < 0.55 ? 0.04 : 1,
         blink: blinks(t),
         wag: sin(t * 5) * 0.4 + (q < 0.5 ? sin(t * 40) : 0),

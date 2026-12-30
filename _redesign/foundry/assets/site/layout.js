@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where everything is, read off the page. A long list makes a tall box.
-import { max, min } from './paintbox.js';
+import { PI, max, min, mix, sin } from './paintbox.js';
 import { clay } from './clay.js';
 import { HEARD, name, pigs, tree, word } from './moulds.js';
 import { brace, hammer, tank, tied, trough, wheel } from './works.js';
@@ -29,6 +29,13 @@ function written(h1, face) {
     });
   });
 }
+
+// iron that shoots over an edge and falls: from a to b, where it lies again
+const arc = (a, b, n = 6) =>
+  Array.from({ length: n - 1 }, (_, i) => {
+    const t = (i + 1) / n;
+    return a.map((v, j) => (j === 1 ? v + (b[1] - v) * t * t : j === 3 ? mix(v, b[3], t) - 3.4 * sin(PI * t) * (v / 11) : j === 4 ? 0.22 * sin(PI * t) : v + (b[j] - v) * t));
+  });
 
 const around = (rects) => {
   const x = min(...rects.map((q) => q.x)),
@@ -86,7 +93,7 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
   const bed = yield* add(0, b0, n, { calm: calm(frames[0].words), words });
   k.cup = b0.x + cup;
   k.lumps.push(box(k, solid, b0, { cup: k.cup, out: b0.x + n.out }));
-  run([[k.cup, 300, 30 * e, 5 * e, 0.05], [k.cup, -b0.y + 40 * e, 14 * e, 5 * e, 0.15], [k.cup, -b0.y - 16 * e, 4 * e, 6 * e, 0]], { page: [0, b0.y], more: { after: -1 } }); // prettier-ignore
+  run([[k.cup, 150, 30 * e, 5 * e, 0.05], [k.cup, -b0.y + 40 * e, 14 * e, 5 * e, 0.15], [k.cup, -b0.y - 16 * e, 4 * e, 6 * e, 0]], { page: [0, b0.y], more: { after: -1 } }); // prettier-ignore
   pour(bed, 0);
   yield;
 
@@ -149,7 +156,7 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
       from = b0.x + n.out,
       to = b1.x + in1,
       near = 215 * e,
-      left = W * (wide ? 0.4 : 0.25);
+      left = W * (wide ? 0.4 : 0.36);
     const one = [[from + 14 * e, at(0.27), -4 * e], [left, at(0.4), near]],
       two = [[left - 74 * e, at(0.7), near + 6 * e], [to - 26 * e, at(0.86), 4 * e]]; // prettier-ignore
     trough(k, c, one);
@@ -164,7 +171,7 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
     }
     k.lumps.push(solid.lump(c, { from: at.page[0] - 200, to: at.page[1] + 200 }));
     run(
-      [drop(b0, from), [from, at(0.12), 2 * e, 4.6 * e, 0.1], [from - 6 * e, one[0][1] + 2, 0, 7 * e, 0], [from - 40 * e, at(0.27) + (at(0.4) - at(0.27)) * 0.1, near * 0.1, 11 * e, 0], [left + 10 * e, at(0.4) + 1, near * 0.97, 11 * e, 0], [left - 26 * e, at(0.4) - 26 * e, near + 6 * e, 8 * e, 0.05], [left - 50 * e, at(0.5), near + 8 * e, 5.4 * e, 0.3], [left - 58 * e, two[0][1] - 1, near + 4 * e, 7 * e, 0.1], [left - 30 * e, at(0.7) + (at(0.86) - at(0.7)) * 0.12, near * 0.9, 11 * e, 0], [to - 40 * e, at(0.86) - 1, 14 * e, 11 * e, 0], [to - 6 * e, at(0.9), 5 * e, 7 * e, 0], [to, -b1.y - 18 * e, 4 * e, 6 * e, 0]], // prettier-ignore
+      [drop(b0, from), [from, at(0.12), 2 * e, 4.6 * e, 0.1], [from - 6 * e, one[0][1] + 2, 0, 7 * e, 0], [from - 40 * e, at(0.27) + (at(0.4) - at(0.27)) * 0.1, near * 0.1, 11 * e, 0], [left + 6 * e, at(0.4) + 1, near * 0.98, 11 * e, 0], ...arc([left + 6 * e, at(0.4) + 1, near * 0.98, 11 * e, 0], [left - 60 * e, two[0][1] - 1, near + 4 * e, 8 * e, 0]), [left - 60 * e, two[0][1] - 1, near + 4 * e, 8 * e, 0.05], [left - 30 * e, at(0.7) + (at(0.86) - at(0.7)) * 0.12, near * 0.9, 11 * e, 0], [to - 34 * e, at(0.86) - 1, 13 * e, 11 * e, 0], ...arc([to - 34 * e, at(0.86) - 1, 13 * e, 11 * e, 0], [to, -b1.y - 18 * e, 4 * e, 6 * e, 0], 5), [to, -b1.y - 18 * e, 4 * e, 6 * e, 0]], // prettier-ignore
       { page: at.page },
     );
     pour(bed1, 1);
@@ -188,7 +195,7 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
     k.lumps.push(solid.lump(c, { from: at.page[0], to: at.page[1] + 100 }));
     k.hammer = hammer(k, solid, { x: W * (wide ? 0.44 : 0.44), y: at(0.545), w: W * (wide ? 0.56 : 0.72), high: at.long * 0.545 - 20 * e });
     run(
-      [drop(b1, from), [from, at(0.3), 0, 4.6 * e, 0.25], [from - 4 * e, at(0.8) + 1, 30 * e, 7 * e, 0.2], [from - 36 * e, at(0.8) + (at(0.93) - at(0.8)) * 0.1, 31 * e, 11 * e, 0], [to + 44 * e, at(0.93) - 1, 40 * e, 11 * e, 0], [to + 6 * e, at(0.955), 18 * e, 7 * e, 0], [to, -b2.y - 18 * e, 4 * e, 6 * e, 0]], // prettier-ignore
+      [drop(b1, from), [from, at(0.3), 0, 4.6 * e, 0.25], [from - 4 * e, at(0.8) + 1, 30 * e, 7 * e, 0.2], [from - 36 * e, at(0.8) + (at(0.93) - at(0.8)) * 0.1, 31 * e, 11 * e, 0], [to + 34 * e, at(0.93) - 1, 40 * e, 11 * e, 0], ...arc([to + 34 * e, at(0.93) - 1, 40 * e, 11 * e, 0], [to, -b2.y - 18 * e, 4 * e, 6 * e, 0], 5), [to, -b2.y - 18 * e, 4 * e, 6 * e, 0]], // prettier-ignore
       { page: at.page },
     );
     pour(bed2, 2);
@@ -219,11 +226,11 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
     brace(k, c, [to - 60 * e, -b3.y + 44 * e, -10 * e], [to - 60 * e, -b3.y, -10 * e]);
     k.lumps.push(solid.lump(c, { from: at.page[1] - 260 * e, to: b3.y + 100 }));
     run(
-      [drop(b2, from), [from, at(0.4), 0, 4.6 * e, 0.25], [from - 4 * e, line[0][1] + 1, 38 * e, 7 * e, 0.3], [from - 34 * e, line[0][1] - 7 * e, 36 * e, 11 * e, 0], [line[1][0] + 8 * e, line[1][1], 11 * e, 11 * e, 0], [x + r * 0.17, line[1][1] - 20 * e, 6 * e, 7 * e, 0], [x + r * 0.13, y + r * 0.86, 4 * e, 7 * e, 0]], // prettier-ignore
+      [drop(b2, from), [from, at(0.4), 0, 4.6 * e, 0.25], [from - 4 * e, line[0][1] + 1, 38 * e, 7 * e, 0.3], [from - 34 * e, line[0][1] - 7 * e, 36 * e, 11 * e, 0], [line[1][0] + 4 * e, line[1][1], 11 * e, 11 * e, 0], ...arc([line[1][0] + 4 * e, line[1][1], 11 * e, 11 * e, 0], [x + r * 0.13, y + r * 0.86, 4 * e, 7 * e, 0], 5), [x + r * 0.13, y + r * 0.86, 4 * e, 7 * e, 0]], // prettier-ignore
       { page: [at.page[0], -(y + r)], more: { wheel: true } },
     );
     run(
-      [[x + r * 0.34, y - r * 0.8, 8 * e, 9 * e, 0.6], [x + r * 0.36, out[0][1] + 8 * e, 10 * e, 9 * e, 0.4], [x + r * 0.5, out[0][1] - 3 * e, 10 * e, 11 * e, 0], [to - 40 * e, -b3.y + 53 * e, 8 * e, 11 * e, 0], [to - 5 * e, -b3.y + 32 * e, 5 * e, 7 * e, 0], [to, -b3.y - 18 * e, 4 * e, 6 * e, 0]], // prettier-ignore
+      [[x + r * 0.34, y - r * 0.8, 8 * e, 9 * e, 0.6], [x + r * 0.36, out[0][1] + 8 * e, 10 * e, 9 * e, 0.4], [x + r * 0.5, out[0][1] - 3 * e, 10 * e, 11 * e, 0], [to - 36 * e, -b3.y + 53 * e, 8 * e, 11 * e, 0], ...arc([to - 36 * e, -b3.y + 53 * e, 8 * e, 11 * e, 0], [to, -b3.y - 18 * e, 4 * e, 6 * e, 0], 5), [to, -b3.y - 18 * e, 4 * e, 6 * e, 0]], // prettier-ignore
       { page: [-(y - r), b3.y], more: { from: 'wheel' } },
     );
     pour(bed3, 3);

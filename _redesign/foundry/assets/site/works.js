@@ -20,7 +20,7 @@ export function hammer(k, solid, { x, y, w, high }) {
     head = 168 * e,
     lift = 215 * e,
     back = -112 * e, // it stands behind the boxes
-    bar = { w: w * 0.5, flat: 26 * e, tall: 58 * e };
+    bar = { w: w * 0.44, flat: 26 * e, tall: 58 * e };
   const set = (i, m) => bones.set(m, i * 12);
   // what stands still: anvil, foot, two slides, a beam above
   c.paint(...DARK);
@@ -60,11 +60,11 @@ export function hammer(k, solid, { x, y, w, high }) {
   c.at([0, head + 326 * e, 0], () => c.rod(25 * e, 600 * e, 16));
   // the bar that is being struck
   c.on(2).paint(...hot);
-  c.box(bar.w, 1, 1, 0.12);
+  c.box(bar.w, 1, 1, 0.26);
   const lump = solid.lump(c, { bones, from: -(y + 800 * e), to: -(y - 210 * e) });
   const q = {
     lumps: [lump],
-    x, y, w, bar, // prettier-ignore
+    x, y, w, bar, back, // prettier-ignore
     t: 1.2,
     blows: 0,
     heat: 0.64,
@@ -160,8 +160,8 @@ export function tank(k, solid, { x, y, w, h }) {
       q.side = t < 1.1 ? -(1 - ease(t / 1.1)) : t > 6.5 ? ease((t - 6.5) / 1.6) : 0;
       q.dip = clip(q.deep * 1.5 - 0.32);
       q.splash = q.dip > 0 && was <= 0 && t < 3;
-      if (t < 1.3) q.heat = 0.92;
-      else if (q.dip > 0.4) q.heat += (0.2 - q.heat) * min(1, dt * 0.85);
+      if (t < 1.3) q.heat = 1;
+      else if (q.dip > 0.4) q.heat += (0.22 - q.heat) * min(1, dt * 0.55);
       q.boil += ((q.dip > 0.3 && t < 4.9 ? clip(q.heat * 1.5) : 0) - q.boil) * min(1, dt * (q.dip > 0.3 ? 9 : 1.2));
       q.pose();
     },
@@ -242,13 +242,13 @@ export function wheel(k, solid, { x, y, r, many }) {
           b = a % TAU; // 0 above, clockwise
         if (iron && b < TAU / n + 0.06) {
           q.load[i] = min(1, q.load[i] + dt * 2.6);
-          q.heat[i] = 0.94;
+          q.heat[i] = 0.86;
         }
         if (b > 2.25 && b < 5 && q.load[i] > 0) {
           q.load[i] = max(0, q.load[i] - dt * 2.4);
           q.dropped = max(q.dropped, 1);
         }
-        q.heat[i] += (0.55 - q.heat[i]) * dt * 0.16;
+        q.heat[i] += (0.5 - q.heat[i]) * dt * 0.42;
         pull += q.load[i] * sin(b);
       }
       q.speed += (pull * 0.62 - q.speed * 1.25 - 0.05 * Math.sign(q.speed)) * dt;

@@ -40,7 +40,7 @@ void main() {
   vec4 dirt = texture(crust, (p.xy + p.zx * 0.7) / (210.0 * px));
   vec3 base = c.rgb * c.rgb * mix(1.0, 0.45 + dirt.b, s.a);
   float rough = clamp(s.r + (dirt.a - 0.5) * 0.5 * s.a, 0.05, 1.0), metal = s.g, deep = p.z;
-  vec3 l = lit(p, nn, deep, px) * (0.35 + 0.65 * open) * 1.9;
+  vec3 l = lit(p, nn, deep, px) * (0.35 + 0.65 * open) * 2.3 + back1(p, nn) * open * open * exp(min(deep, 0.0) / (1100.0 * px)) * 2.1;
   vec3 col = base * l * (1.0 - metal * 0.55) + base * cold * (1.6 + 1.7 * nn.y) * open;
   // what its skin mirrors: the glowing plane, where the mirrored look meets it
   vec3 r = reflect(v, nn);

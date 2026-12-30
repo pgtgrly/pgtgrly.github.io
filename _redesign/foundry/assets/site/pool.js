@@ -28,7 +28,7 @@ void main() {
   vec3 l = (texture(tight, s).rgb * 0.05 + texture(mid, s).rgb * 0.12 + texture(wide, s).rgb * 0.4) * scale.x;
   float net = pow(1.0 - abs(n.a + m.b - 1.0), 7.0), deep = clamp(top / box.w, 0.0, 1.0);
   // water lets green and blue through, and gives the rest back as steam
-  vec3 c = vec3(0.10, 0.62, 0.60) * dot(l, vec3(0.5, 0.4, 0.4)) * (0.5 + 1.3 * net) * (1.0 - deep * 0.35) + vec3(0.05, 0.02, 0.0) * l + cold * vec3(0.5, 1.4, 1.2) * (1.2 - deep * 0.7);
+  vec3 c = vec3(0.10, 0.95, 0.86) * dot(l, vec3(0.8, 0.7, 0.7)) * (0.5 + 1.5 * net) * (1.0 - deep * 0.35) + vec3(0.05, 0.02, 0.0) * l + cold * vec3(0.7, 3.4, 2.6) * (1.3 - deep * 0.6);
   c += vec3(0.35, 0.8, 0.8) * dot(l, vec3(0.4)) * exp(-top / px * 0.24) * 0.5;
   // what rises from the iron: a skin of steam around it, and a column of bubbles
   vec2 b = vec2(p.x, p.y - time * 210.0 * px) / (74.0 * px);

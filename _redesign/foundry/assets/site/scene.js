@@ -5,6 +5,7 @@ import { card } from './stage/card.js';
 import { level } from './stage/levels.js';
 import { drive } from './drive.js';
 import { light } from './light.js';
+import { film } from './film.js';
 import { tiles } from './tiles.js';
 import { sand } from './sand.js';
 import { solid } from './solid.js';
@@ -37,10 +38,11 @@ const FACE = "'Passion One'",
 async function start() {
   if (!(await surface(canvas, { depth: true, colour: false, antialias: false })))
     return document.documentElement.classList.remove('js');
+  let how = HOW[level.now] ?? HOW.light;
   const gl = canvas.getContext('webgl2'),
     kit = card(gl),
-    how = HOW[level.now] ?? HOW.light,
-    fine = false;
+    shot = level.now === 'full' ? film(kit) : null,
+    fine = !!shot;
   const lamp = light(kit, { wide: how.light }),
     tile = tiles(kit, { size: how.tile }),
     beds = sand(kit, { fine, dots: how.dots, cell: how.cell }),
@@ -135,7 +137,10 @@ async function start() {
     }
   }
   const plan = {
-    level() {},
+    // from now on a poorer picture, with the same programs
+    level() {
+      how = HOW.light;
+    },
     *size(s) {
       const had = k;
       k = yield* layout({ ...s, beds, bands, solid: things, face: FACE, marks, old: k });
@@ -145,6 +150,7 @@ async function start() {
       const mine = [...k.lumps, ...k.bands, ...back, ...[k.hammer, k.tank, k.wheel].flatMap((q) => q.lumps)];
       k.drops = () => mine;
       iron = pour(k.pieces, k.e);
+      fly.ledges = k.beds.map((b) => [b.x, b.x + b.w, -b.y + 4 * k.e, -180 * k.e, 18 * k.e]);
       const wheel = k.pieces.find((q) => q.from === 'wheel');
       wheel.ready = (dt) => (wheel.waited = (wheel.waited ?? 0) + dt) > 2.2 || k.wheel.dropped > 0;
       act = acting(k, who);
@@ -161,7 +167,7 @@ async function start() {
       if (had) iron.jump(s.y);
     },
     jump(s) {
-      iron.jump(s.y, s.age);
+      iron.jump(s.y, s.age, s.H);
       if (running()) for (let i = 0; i < 260; i++) k.wheel.step(1 / 30, true);
       k.hammer.t = 2.62;
       k.tank.t = 2.1;
@@ -220,10 +226,10 @@ async function start() {
       vents(s, time);
       if (inside(k.beds[2])) games.draw(small, e);
       if (inside({ y: -k.wheel.y - k.wheel.r, h: k.wheel.r * 2 })) buckets();
-      if (near(s, k.tank.y, 1)) small.put(BLOB, ...k.tank.bell, 0, k.tank.size * 0.9, k.tank.size * 0.9, 0, k.tank.heat, 0.5); // prettier-ignore
+      if (near(s, k.tank.y, 1)) small.put(BLOB, ...k.tank.bell, 0, k.tank.size * 0.9, k.tank.size * 0.9, 0, k.tank.heat, 1.3); // prettier-ignore
       if (near(s, k.hammer.y, 1)) {
         const h = k.hammer;
-        small.put(BLOB, h.x, h.y + 20 * e, -40 * e, h.bar.w * 0.66, 58 * e, 0, h.heat, 0.55 + h.shock);
+        small.put(BLOB, h.x, h.y + 20 * e, -40 * e, h.bar.w * 0.66, 58 * e, 0, h.heat, 1.1 + h.shock);
       }
       clouds.draw(small);
       small.send();
@@ -244,7 +250,10 @@ async function start() {
       }
       Object.assign(look, (lamp.last = lamp.spread()), { rows: eye.rows.flat() });
 
-      kit.onto(null);
+      if (shot) {
+        shot.size(canvas.width, canvas.height, level.now === 'full' ? 4 : 0);
+        shot.begin();
+      } else kit.onto(null);
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.depthFunc(gl.LEQUAL);
@@ -269,6 +278,7 @@ async function start() {
       small.draw(look);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
+      shot?.show({ size: [W / e, H / e], much: 0.075, time, down1: y / e, crust: tile.crust });
     },
     tap(s, x, y) {
       const { e, hammer, tank, wheel, end } = k,

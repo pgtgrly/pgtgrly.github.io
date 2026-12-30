@@ -26,7 +26,7 @@ vec3 hot(float t) {
 const vec3 WARM = vec3(1.0, 0.5, 0.17);
 `;
 export const LIGHT = `
-uniform sampler2D tight, mid, wide, way;
+uniform sampler2D tight, mid, wide, way, room;
 uniform vec4 area;  // the part of the page the light is known for: left, low, 1 / width, 1 / height
 uniform vec3 cold;  // the little that is there without any iron: night, through the windows in the roof
 uniform vec2 scale; // for a card that can't keep light brighter than white: how much 1 stands for, and where 0 is
@@ -41,13 +41,20 @@ vec3 air(vec2 at) {
 vec3 lit(vec3 p, vec3 n, float deep, float size) {
   vec2 s = spot(p.xy);
   vec4 d = texture(way, s) * (1.0 + scale.y) - scale.y;
-  float off = abs(deep) / size, k = exp(-off * 0.045), back = deep < 0.0 ? 1.0 : -1.0;
+  float off = abs(deep) / size, k = exp(-off * (deep < -20.0 * size ? 0.011 : 0.045)), back = deep < 0.0 ? 1.0 : -1.0;
   vec3 one = normalize(vec3(d.xy * 2.2, back * min(0.35 + off * 0.02, 1.6))), two = normalize(vec3(d.zw * 2.2, back * min(0.3 + off * 0.012, 2.2)));
   vec3 near = texture(mid, s).rgb * scale.x * k, far = texture(wide, s).rgb * scale.x * (0.75 + 0.25 * k);
   return near * (max(dot(n, one), 0.0) + 0.05) * 1.1 + far * (max(dot(n, two), 0.0) + 0.1) * 1.5;
 }
+// what the walls of the hall give back of all the light in the window. It comes from everywhere, a little more from where the iron is
+vec3 back1(vec3 p, vec3 n) {
+  vec2 s = spot(p.xy), e = vec2(0.09, 0.0);
+  vec3 a = texture(room, s + e.xy).rgb, b = texture(room, s - e.xy).rgb, c = texture(room, s + e.yx).rgb, d = texture(room, s - e.yx).rgb;
+  vec2 g = vec2(a.r - b.r, c.r - d.r);
+  return (a + b + c + d) * 0.25 * scale.x * (0.62 + 0.55 * dot(n.xy, g / (length(g) + 0.02)) + 0.12 * n.y);
+}
 `;
-// What a shader gives out. With several passes the light itself, with only one the finished picture.
+// What a shader gives out: with a film (film.js) nearly the light itself, without one the finished picture.
 export const DONE = `
 vec3 film(vec3 c) {
   c = 1.0 - exp(-max(c, 0.0));
@@ -57,7 +64,7 @@ vec3 film(vec3 c) {
 export const out = (fine) =>
   `${DONE}
 uniform float bright;
-vec4 give(vec3 c, float a) { return ${fine ? 'vec4(c * bright * a, a)' : 'vec4(film(c * bright) * a, a)'}; }
+vec4 give(vec3 c, float a) { return ${fine ? 'vec4((1.0 - exp(-max(c, 0.0) * bright)) * a, a)' : 'vec4(film(c * bright) * a, a)'}; }
 `;
 export const NOISE = `
 vec2 hash2(vec2 p) {

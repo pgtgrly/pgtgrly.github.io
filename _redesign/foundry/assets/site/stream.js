@@ -15,7 +15,7 @@ out vec3 q;
 out vec3 p;
 out float wide1;
 void main() {
-  vec3 v = small > 0.5 ? vec3(0, 0, -1) : normalize(at + shift - eye);
+  vec3 v = small == 1.0 ? vec3(0, 0, -1) : normalize(at + shift - eye);
   vec3 s = normalize(cross(dir, v) + vec3(1e-4, 0, 0));
   p = at + shift + s * how.x * how.z * AROUND;
   q = vec3(how.x * AROUND, how.y, how.w);
@@ -40,13 +40,13 @@ void main() {
   a *= smoothstep(0.0, 9.0 * px, head - q.y - q.x * q.x * wide1 * 0.9) * smoothstep(0.0, 9.0 * px, q.y - tail);
   float t = heat - x * x * 0.10 + (m.a - 0.5) * 0.16 - (1.0 - m.r) * 0.05;
   vec3 c = hot(t);
-  if (small > 0.5) o = vec4(c * WARM * a, a);
-  else {
-    // and the glow that the eye makes of it
-    float g = exp(-max(abs(q.x) - 0.6, 0.0) * 1.15) * smoothstep(3.4, 1.8, abs(q.x)) * smoothstep(-30.0 * px, 6.0 * px, head - q.y) * smoothstep(-30.0 * px, 6.0 * px, q.y - tail);
-    vec3 halo = vec3(1.0, 0.42, 0.10) * g * (0.75 + 0.5 * n.b);
+  if (small > 1.5) {
+    // the glow that the eye makes of it. Painted before the iron, and where two parts of a band cross, only the brighter one counts
+    float g = 0.8 * exp(-max(abs(q.x) - 0.7, 0.0) * 1.7) * smoothstep(3.4, 1.2, abs(q.x)) * smoothstep(-34.0 * px, 10.0 * px, head - q.y) * smoothstep(-34.0 * px, 10.0 * px, q.y - tail);
+    vec3 halo = vec3(1.0, 0.42, 0.10) * g * (0.6 + 0.4 * n.b);
     GIVE
-  }
+  } else if (small > 0.5) o = vec4(c * WARM * a, a);
+  else o = give(c, a);
 }`;
 
 // places: [x, y, z, how wide, how loose]. The corners are rounded, and short steps in between make it bend
@@ -59,7 +59,7 @@ export function path(places, step) {
     const [a, b, c, d] = [places[Math.max(0, i - 1)], places[i], places[i + 1], places[Math.min(n, i + 2)]];
     return b.map((v, k) => {
       if (k > 2) return v + (c[k] - v) * t;
-      const [p, q] = [(c[k] - a[k]) / 2, (d[k] - v) / 2].map((g) => g * 0.55);
+      const [p, q] = [(c[k] - a[k]) / 2, (d[k] - v) / 2].map((g) => g * 0.8);
       return (2 * v - 2 * c[k] + p + q) * t ** 3 + (-3 * v + 3 * c[k] - 2 * p - q) * t * t + p * t + v;
     });
   };
@@ -84,7 +84,7 @@ export function path(places, step) {
 export function streams(kit, { fine }) {
   const { gl } = kit,
     paint = kit.program(
-      PAINT(fine).replace('GIVE', fine ? 'o = vec4((c * a + halo * (1.0 - a)) * bright, a);' : 'o = vec4(film(c * bright) * a + film(halo * bright) * (1.0 - a), a);'), // prettier-ignore
+      PAINT(fine).replace('GIVE', fine ? 'o = vec4((1.0 - exp(-halo * 0.4 * bright)), 0.0);' : 'o = vec4(film(halo * bright), 0.0);'),
       BAND.replaceAll('AROUND', '3.4'),
       ['at', 'dir', 'how']);
   return {
@@ -125,6 +125,11 @@ export function streams(kit, { fine }) {
       };
     },
     draw(list, common, small = 0) {
+      if (!small) {
+        gl.blendEquation(gl.MAX);
+        this.draw(list, common, 2);
+        gl.blendEquation(gl.FUNC_ADD);
+      }
       kit.use(paint, { ...common, small, shift: [0, 0, 0], heat: 1.06 });
       for (const b of list) {
         if (!(b.head > 0)) continue;

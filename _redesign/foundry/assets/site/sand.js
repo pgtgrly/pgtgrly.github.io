@@ -86,18 +86,20 @@ ${
   lean = v.xy / -v.z;
   float hit = smoothstep(w * 0.7, -w * 0.7, d);
   vec3 c = iron(q, -d, g, r, m, view);
-  float side = 0.0, deep = 0.0;
-  for (int i = 1; i <= STEPS; i++) {
-    float z = deepest.y * float(i) / float(STEPS);
-    vec2 s = at + vec2(lean.x, -lean.y) * z / box.zw;
-    float e = texture(cut, s).r, a = smoothstep(w * 0.7, -w * 0.7, e) * (1.0 - side);
-    deep += a * float(i) / float(STEPS);
-    side += a;
+  // its side: along the look into the depth, each time as far as the next edge is away
+  float side = 0.0, z = 0.0, e = d, long1 = max(length(lean), 0.02);
+  if (hit < 1.0 && d < deepest.y * long1 + w) {
+    for (int i = 0; i < STEPS; i++) {
+      z = min(z + max(e, 0.6 * w) / long1, deepest.y);
+      e = texture(cut, at + vec2(lean.x, -lean.y) * z / box.zw).r;
+      side = max(side, smoothstep(w * 0.7, -w * 0.7, e));
+      if (side > 0.99 || z >= deepest.y) break;
+    }
   }
-  float all = max(hit, side);
+  float all = max(hit, side), deep = z / deepest.y;
   if (all > hit) {
-    vec4 e = metal(q, 3.0 * px, r, m);
-    vec3 wall = hot(e.x - 0.16 - deep * 0.1) * (1.0 - deep * 0.6) + lit(p, vec3(g, 0.2), 10.0, px) * 0.05 + cold * 0.2 * max(g.y, 0.0);
+    vec4 e = metal(q, 5.0 * px, r, m);
+    vec3 wall = hot(e.x - 0.13 - deep * 0.16 + (texture(crust, q / (90.0 * px) + z * 0.004).b - 0.5) * 0.1) * (1.0 - deep * 0.55) + lit(p, vec3(g, 0.2), 10.0, px) * 0.05 + cold * 0.2 * max(g.y, 0.0);
     c = mix(wall, c, hit / max(all, 1e-3));
   }
   // the sand that still sticks to it
@@ -111,7 +113,10 @@ ${
     vec3 dirt = grit * (lit(p, nn, -3.0, px) + cold * (1.6 + 2.5 * max(nn.y, 0.0)));
     // it is thin over the iron, and the iron shines through where it splits
     float split = texture(crust, q / (170.0 * px) + 0.2).r;
-    dirt += hot(0.74) * smoothstep(0.05 + 0.10 * gone, 0.0, split) * smoothstep(8.0 * px, -6.0 * px, d) * smoothstep(0.0, 0.25, gone) * 0.7;
+    float ember = smoothstep(2.0 * px, -16.0 * px, d);
+    float glow = texture(crust, q / (240.0 * px)).a * 0.6 + texture(crust, q / (88.0 * px) + 0.5).b * 0.4;
+    dirt += hot(0.36 + 0.14 * glow + 0.04 * sin(time * 1.3 + glow * 19.0)) * ember * (0.25 + 0.9 * smoothstep(0.3, 0.75, glow)) * (0.75 + 0.5 * b.a);
+    dirt += hot(0.74) * smoothstep(0.05 + 0.10 * gone, 0.0, split) * smoothstep(8.0 * px, -6.0 * px, d) * (0.12 + smoothstep(0.0, 0.25, gone)) * 0.7;
     c = mix(c * all, dirt, on);
     all = mix(all, 1.0, on);
     c /= max(all, 1e-3);
@@ -152,7 +157,8 @@ ${
   c *= 0.55 + 0.45 * smoothstep(-0.2, 0.5, a.b + 0.2);
   // an empty mould: the way down to its floor
   if (edge < 1.0) {
-    float age = since(q, r.x), full = d < 1.5 * w ? clamp(age / max(fwidth(age), 4e-3) + 0.5, 0.0, 1.0) : 0.0;
+    // it sloshes as it rises
+    float age = since(q, r.x) + (texture(crust, vec2(q.x, q.y * 0.3) / (150.0 * px) + time * vec2(0.13, 0.21)).b - 0.5) * 0.16 * smoothstep(0.0, -5.0 * px, d), full = d < 1.5 * w ? clamp(age / max(fwidth(age), 4e-3) + 0.5, 0.0, 1.0) : 0.0;
     vec3 inside = vec3(0);
     if (full < 1.0) {
       vec2 low = at + vec2(lean.x, -lean.y) * deepest.x / box.zw;
@@ -192,7 +198,7 @@ export function sand(kit, { fine, dots, cell }) {
   const { gl } = kit;
   const names = ['at'],
     face = kit.program(SAND(false, fine), FACE, names),
-    bare = kit.program(SAND(true, fine).replaceAll('STEPS', fine ? '9' : '4'), FACE, names),
+    bare = kit.program(SAND(true, fine).replaceAll('STEPS', fine ? '12' : '6'), FACE, names),
     shine = kit.program(SHINE, FACE, names);
   const quad = gl.createVertexArray();
   gl.bindVertexArray(quad);

@@ -383,17 +383,19 @@
   .playing h3 {
     font-size: 3rem;
   }
-  :is(.lit, .developing) .writing {
-    display: grid;
-    grid-template-columns: 1fr minmax(24rem, 43vw);
-    align-items: end;
-  }
   .front .wheel {
-    height: 100svh;
+    height: 88svh;
   }
   .writing .bed {
-    margin-left: 0;
+    display: grid;
+    grid-template-columns: minmax(15rem, 1fr) 2.2fr;
+    grid-template-rows: auto auto 1fr;
+    gap: 0 4vw;
     padding-block: calc(80 * var(--e)) calc(60 * var(--e));
+  }
+  .writing .ledger {
+    grid-column: 2;
+    grid-row: 1 / 4;
   }
   .casting {
     display: grid;
