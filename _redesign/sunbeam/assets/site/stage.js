@@ -101,16 +101,21 @@ export async function stage({ places, ways, wide }) {
     canvas = old.cloneNode();
     canvas.addEventListener('click', tapped);
     const next = await begin();
-    was.putAway();
-    old.replaceWith(canvas);
+    // the last picture stands still until the first one of the other is there
+    stop = void stop?.();
+    canvas.style.visibility = 'hidden';
+    old.after(canvas);
     screen = next;
     screen.gone = gone;
     screen.size();
     all.forEach((p) => p.size(s));
     screen.sized?.();
     await screen.ready?.(s.u);
-    if (calm || held) show();
-    else run();
+    show();
+    canvas.style.visibility = '';
+    old.remove();
+    was.putAway();
+    if (!calm && !held) run();
   }
 
   /* ---- where everything is on the page ---- */

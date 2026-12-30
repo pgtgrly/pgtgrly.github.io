@@ -172,6 +172,7 @@
     removeEventListener('load', loaded);
     api.on = api.busy = false;
     root.removeAttribute('data-loading');
+    root.style.backgroundColor = '';
     performance.mark('opened');
     if (back) place();
     tell();
@@ -213,6 +214,11 @@
   if (!held) {
     api.on = true;
     root.setAttribute('data-loading', '');
+    // Beside the loader there can be room for a scroll bar, and only the root's own colour gets there
+    if (!own && root.clientWidth < innerWidth) {
+      var shade = getComputedStyle(view);
+      root.style.backgroundColor = /^rgba\(.*, 0\)$/.test(shade.backgroundColor) ? shade.getPropertyValue('--paper') : shade.backgroundColor;
+    }
     d.addEventListener('focusin', outside);
     addEventListener('error', wrong);
     timers.push(setTimeout(late, LONGEST));
