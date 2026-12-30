@@ -1,8 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Puts the places together and wires the page to them: the apps, the fuse, the posts, the planets, and the next throw.
+// Puts the places together and wires the page to them: the apps, the lever, the posts, the planets, and the next throw.
 import { stage } from './stage.js';
 import { loaded } from './faces.js';
-import { tiles } from './speller.js';
 import { apps } from './apps.js';
 import { Sun } from './sun.js';
 import { Space } from './space.js';
@@ -17,7 +16,7 @@ await loaded; // the crates have letters on them
 const places = {
   sun: new Sun(),
   space: new Space(),
-  leaf: new Leaf(apps.app, tiles),
+  leaf: new Leaf(apps.app),
   mind: new Mind(),
   edge: new Edge(),
 };
@@ -25,23 +24,16 @@ let world;
 
 /* ---- the works ---- */
 const lever = document.querySelector('[data-bang]');
-const label = () => {
-  if (!lever) return;
-  lever.toggleAttribute('data-pattern', places.leaf.other);
-  lever.textContent = places.leaf.other ? 'Pull the lever' : 'Light the fuse';
-};
-label();
 // The selector can turn while the lamp programs are still linking.
 function select({ app }) {
   if (places.leaf.app === app) return;
   places.leaf.show(app);
-  label();
   if (world?.still) world.run(1);
 }
 apps.onFrame(select);
 world = await stage({ places, ways: WAYS, wide: WIDE });
 select(apps);
-lever?.addEventListener('click', () => world.act(() => places.leaf.bang()));
+lever?.addEventListener('click', () => world.act(() => places.leaf.pull()));
 
 /* ---- a post wakes the cell it hangs on, a talk gets its applause ---- */
 const heed = (list, what) =>

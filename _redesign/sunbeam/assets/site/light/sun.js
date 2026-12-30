@@ -9,6 +9,7 @@ import { none, rgb } from './pen.js';
 
 const LEAN = -2.2; // where the bright side of a ball is painted, as in gas.js
 const SETTLE = 0.3;
+const DARK = [0.09, 0.07, 0.16]; // of the heat before the name burns
 
 export function sun(place, { S, pen, next, cast, dogs }) {
   const s = place.stage,
@@ -84,9 +85,14 @@ export function sun(place, { S, pen, next, cast, dogs }) {
       S.look(x, y, z);
       const [w, h] = [s.W, s.H],
         [left, top] = [-place.x, -place.y];
-      if (grow < 1 || !heat || cam)
-        S.plate(S.white, left, top, w, h, { tint: rgb(PAGE), solid: 0, soft: cam ? 0.2 : 0 });
-      if (grow > 0 && heat) S.plate(heat, left, top, w, h, { alpha: grow, solid: 0, soft: cam ? 0.2 : 0 });
+      // one plate and never two: as long as nothing burns it is the same heat, dark
+      if (heat)
+        S.plate(heat, left, top, w, h, {
+          tint: DARK.map((k) => mix(k, 1, grow)),
+          solid: 0,
+          soft: cam ? 0.2 : 0,
+        });
+      else S.plate(S.white, left, top, w, h, { tint: rgb(PAGE), solid: 0, soft: cam ? 0.2 : 0 });
       pen.save();
       pen.how({ lit: 0 });
       // the bang that the last letter makes

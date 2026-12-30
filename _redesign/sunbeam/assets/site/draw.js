@@ -167,15 +167,25 @@ export function shaded(c, x, y, r, base, dark, bright, { from = -0.75, lit = 1 }
   c.restore();
 }
 
-// light around something small, in steps
+// light around something small. `steps` layers of it, each `strength`, if they all lay on top of each other
 export function glow(c, x, y, r, colour, { steps = 4, strength = 0.16, far = 3.2 } = {}) {
-  if (c.stamp) return c.stamp.glow(x, y, r * far, colour, 1 - (1 - strength) ** steps);
-  c.fillStyle = thin(colour, strength);
-  for (let i = steps; i > 0; i--) {
-    c.beginPath();
-    c.arc(x, y, r * mix(1, far, i / steps), 0, TAU);
-    c.fill();
-  }
+  if (r <= 0 || strength <= 0) return;
+  const most = 1 - (1 - strength) ** steps;
+  if (c.stamp) return c.stamp.glow(x, y, r * far, colour, most);
+  const g = c.createRadialGradient(x, y, 0, x, y, r * far),
+    edge = 1 / far;
+  g.addColorStop(0, thin(colour, most));
+  for (const [k, much] of [
+    [0, 1],
+    [0.3, 0.5],
+    [0.6, 0.17],
+    [1, 0],
+  ])
+    g.addColorStop(mix(edge, 1, k), thin(colour, most * much));
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(x, y, r * far, 0, TAU);
+  c.fill();
 }
 export function twinkle(c, x, y, r, colour) {
   if (c.stamp) return c.stamp.twinkle(x, y, r, colour);
@@ -197,6 +207,38 @@ export function eyes(c, x, y, r, gap, colour, time = 0, { look = [0, 0], shut = 
     if (blink) slab(c, ex - r, ey - r * 0.2, r * 2, r * 0.45, r, colour);
     else oval(c, ex, ey, r * 0.82, r, colour);
   }
+}
+
+/* ---- a thing that always looks the same ----
+   `paint` draws it one unit big around 0, 0, and `box` says how far it reaches: how wide, how high, and where its middle is. A pen
+   paints it once for each `key`, and all its `poses`. A canvas draws it every time, or stamps it when there are hundreds: `keep`
+   is how many px big it is then painted. `like` names a family: until a pen has painted this one, it shows another of them. */
+export function figure(
+  c,
+  key,
+  box,
+  paint,
+  x,
+  y,
+  size,
+  { turn = 0, flip = false, wide = 1, tall = 1, keep = 0, pose = 0, poses = 1, like = '' } = {},
+) {
+  if (c.stamp)
+    return c.stamp.figure(key, box, paint, x, y, size, { turn, flip, wide, tall, keep, pose, poses, like });
+  c.save();
+  c.translate(x, y);
+  if (turn) c.rotate(turn);
+  c.scale(flip ? -size * wide : size * wide, size * tall);
+  if (keep) {
+    const [w, h, bx = 0, by = 0] = box,
+      side = Math.max(w, h);
+    const sheet = stamp(`${key} ${pose}`, side, keep / side, (q) => {
+      q.translate(-bx, -by);
+      paint(q, pose);
+    });
+    c.drawImage(sheet, bx - side / 2, by - side / 2, side, side);
+  } else paint(c, pose);
+  c.restore();
 }
 
 /* ---- things there are hundreds of are painted once and then stamped ---- */

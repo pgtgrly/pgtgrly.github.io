@@ -531,7 +531,7 @@ html:not(.lit) :is([data-bang], [data-throw]) {
     padding-block: 52svh 1.1rem;
   }
   .lit .leaf {
-    padding-top: clamp(17rem, 43svh, 30rem);
+    padding-top: clamp(18rem, 56svh, 42rem);
   }
   .lit .mind {
     padding-top: 50svh;

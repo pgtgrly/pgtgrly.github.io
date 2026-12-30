@@ -73,22 +73,22 @@ export function card(gl) {
       if (!u) continue;
       let v = values[name];
       if (v?.t) v = v.t;
-      if (u.type === gl.SAMPLER_2D) {
+      if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_2D_ARRAY) {
         gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.bindTexture(gl.TEXTURE_2D, v);
+        gl.bindTexture(u.type === gl.SAMPLER_2D ? gl.TEXTURE_2D : gl.TEXTURE_2D_ARRAY, v);
         gl.uniform1i(u.at, unit++);
       } else gl[how[u.type]](u.at, typeof v === 'number' ? [v] : v);
     }
   }
 
-  function texture(round = false, filter = gl.LINEAR) {
+  function texture(round = false, filter = gl.LINEAR, kind = gl.TEXTURE_2D) {
     const t = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, round ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindTexture(kind, t);
+    gl.texParameteri(kind, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(kind, gl.TEXTURE_MAG_FILTER, filter);
+    gl.texParameteri(kind, gl.TEXTURE_WRAP_S, round ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    gl.texParameteri(kind, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     kept.add(t);
     return t;
   }

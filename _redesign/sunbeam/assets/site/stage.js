@@ -34,6 +34,7 @@ const SAID = 0.76; // how far down the window the scene says something, as in si
 const SOON = 70; // px of the page in which that comes and goes
 const SOFT = 9; // how quickly the picture follows the page
 const POINTED = 3.5; // seconds that the light stays where it was sent
+const breath = () => new Promise((go) => setTimeout(go));
 
 export async function stage({ places, ways, wide }) {
   const stops = [...document.querySelectorAll('.stop')],
@@ -50,9 +51,11 @@ export async function stage({ places, ways, wide }) {
     drawn = -1,
     point = null;
 
+  let rolled = scrollY; // where the page was a picture ago
   const s = {
     stops,
     time: 0,
+    speed: 0, // of the scroll, in windows a second, with its sign
     u: +(ask.get('u') ?? 0),
     pointer: null,
     still: calm || held, // nothing begins, everything has already happened
@@ -192,6 +195,22 @@ export async function stage({ places, ways, wide }) {
     ready = true;
   }
 
+  // the same for the first time, one place after the other, so that a slow phone can listen in between
+  async function settleIn() {
+    look();
+    screen.size();
+    measure();
+    for (const p of all) {
+      p.size(s);
+      if (!held) await breath();
+    }
+    if (!held) s.u = where();
+    remember(true);
+    screen.sized?.();
+    ready = true;
+    fit(); // in case it was turned in the meantime
+  }
+
   /* ---- how far the visitor is ---- */
   function where() {
     let i = 0;
@@ -206,6 +225,9 @@ export async function stage({ places, ways, wide }) {
     place.scroll = scrollY;
     place.lift = s.phone ? Math.max(0, Math.min(until[i] - from[i], scrollY - from[i])) : 0;
     place.below = Math.max(0, from[i] - scrollY);
+    place.over = scrollY - from[i]; // the same without an end to it, for what hangs on the page's own words
+    // how far through the stop, 0 to 1. It begins a little before it is reached, and ends a little after it is left
+    place.progress = (scrollY - from[i] + s.H * 0.15) / (until[i] - from[i] + s.H * 0.3);
     for (let n = 0; n < place.spots.length; n++) place.spots[n].y = place.marks[n].y - scrollY;
     return place;
   }
@@ -268,6 +290,8 @@ export async function stage({ places, ways, wide }) {
     last = t;
     remember();
     const to = where();
+    s.speed += ((scrollY - rolled) / s.H / Math.max(0.004, real) - s.speed) * Math.min(1, dt * 12);
+    rolled = scrollY;
     s.u =
       Math.abs(to - s.u) < 0.0015 || Math.abs(to - s.u) > 1.6
         ? to
@@ -295,13 +319,15 @@ export async function stage({ places, ways, wide }) {
     });
   }
 
+  await breath();
   look();
   screen = await begin();
   screen.gone = simpler;
   const restore = bookmark('.stop', undefined, holdApp());
   document.documentElement.classList.add('lit');
   restore();
-  fit();
+  await breath();
+  await settleIn();
   addEventListener('resize', fit);
   let long = document.body.offsetHeight;
   new ResizeObserver(() => {

@@ -14,17 +14,21 @@
 // behind it, `lit` is how much the light changes it, `solid` how much it stands in the way of light, and `front` how many px
 // of the way to the light are its own: a ball is not in its own way. A `ghost` is not seen itself and only throws a shadow.
 //
+// A plate can have `relief`: what is in front on it is painted solid and the rest half see-through (`half` does that between the
+// two), and then only what is in front throws shadows, and is not in its own way for `front` px. So a place needs one picture.
+//
+//   s.clip(x, y, r)           from here on only inside this circle of the window, until s.clip()
 //   s.look(x, y, z, turn)     from here on 0, 0 is at x, y and everything is z times as big: for a place seen from further off
 //   s.canvas(w, h, paint)     a whole picture painted in pieces, for plate(). `yield*` it in ahead.js
 //
 // 40 of them that cover the window about twice fit the light level. See-through dots cost as much as painted ones, so
-// don't leave empty borders. A sheet takes as much memory as it has dots, four bytes each.
+// don't leave empty borders. There is room for `pages` pictures of `side` by `side` dots, and each takes four bytes a dot.
 const ACROSS = 6, // pieces that a bent sheet is made of
   SIZE = 20, // numbers for each
   GAP = 2, // px between two of them in the large picture
   FOCUS = 900, // px from the eye to the window
   PIECE = 98000, // dots of a whole picture that are painted and sent in one go
-  PAGES = 4; // large pictures at most
+  PLATE = 90; // where a page number would be, for a whole picture. One more, and it has `relief`
 const PLACES = ['at', 'where', 'shape', 'part', 'kind', 'tint'];
 
 const VERTEX = `#version 300 es
@@ -53,38 +57,57 @@ void main() {
 }`;
 const LOOK = `#version 300 es
 precision highp float;
-uniform sampler2D page0, page1, page2, page3, whole;
+precision highp sampler2DArray;
+uniform sampler2DArray pages;
+uniform sampler2D whole;
+uniform vec3 hole;
 in vec2 uv, q, p;
 in vec4 colour;
 flat in vec4 how; // which picture and how solid, how much light changes it and px in front, how much it adds, a soft edge
 out vec4 o;
 vec4 look() {
-  if (how.x < 1.0) return textureLod(page0, uv, 0.0);
-  if (how.x < 2.0) return textureLod(page1, uv, 0.0);
-  if (how.x < 3.0) return textureLod(page2, uv, 0.0);
-  if (how.x < 4.0) return textureLod(page3, uv, 0.0);
-  return textureLod(whole, uv, 0.0);
+  return how.x < ${PLATE}.0 ? textureLod(pages, vec3(uv, floor(how.x)), 0.0) : textureLod(whole, uv, 0.0);
 }
 `;
 const PAINT = (light) => `${LOOK}
 ${light}
 void main() {
-  vec4 t = look() * vec4(colour.rgb, 1.0) * colour.a;
+  if (hole.z > 0.0 && distance(p, hole.xy) > hole.z) discard;
+  vec4 t = look() * vec4(colour.rgb, 1.0);
+  float front = floor(how.y);
+  if (how.x > ${PLATE}.95) {
+    front *= max(0.0, t.a * 2.0 - 1.0);
+    t = vec4(t.rgb / t.a, 1.0);
+  }
+  t *= colour.a;
   if (how.w > 0.0) {
     vec2 e = min(q, 1.0 - q);
     t *= smoothstep(0.0, how.w, min(e.x, e.y));
   }
   float lit = fract(how.y) / 0.99;
-  if (lit > 0.0 && t.a > 0.003) t.rgb = mix(t.rgb, shine(t.rgb / t.a, p, floor(how.y)) * t.a, lit);
+  if (lit > 0.0 && t.a > 0.003) t.rgb = mix(t.rgb, shine(t.rgb / t.a, p, front) * t.a, lit);
   o = vec4(t.rgb, t.a * (1.0 - how.z));
 }`;
 const SOLID = `${LOOK}
 void main() {
-  o = vec4(smoothstep(0.35, 0.9, look().a * colour.a) * fract(how.x) / 0.9);
+  if (hole.z > 0.0 && distance(p, hole.xy) > hole.z) discard;
+  float a = look().a;
+  if (how.x > ${PLATE}.95) a = a * 2.0 - 1.0;
+  o = vec4(smoothstep(0.35, 0.9, a * colour.a) * fract(how.x) / 0.9);
 }`;
 const PLAIN = 'vec3 shine(vec3 c, vec2 p, float front) { return c; }';
 
-export function sheets(kit, { light = null, side = 1024, most = 900, fine = 1 } = {}) {
+// between what is far and what is in front, for a plate with `relief`
+export function half(c, w, h) {
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = 'destination-out';
+  c.fillStyle = 'rgba(0,0,0,.5)';
+  c.fillRect(0, 0, w, h);
+  c.restore();
+}
+
+export function sheets(kit, { light = null, side = 1024, pages: many = 4, most = 900, fine = 1 } = {}) {
   const { gl } = kit;
   const paint = kit.program(PAINT(light?.glsl ?? PLAIN), VERTEX, PLACES),
     solid = light && kit.program(SOLID, VERTEX, PLACES);
@@ -113,7 +136,9 @@ export function sheets(kit, { light = null, side = 1024, most = 900, fine = 1 } 
   };
 
   /* ---- the large pictures, filled from the top in rows ---- */
-  const pages = [];
+  const book = kit.texture(false, gl.LINEAR, gl.TEXTURE_2D_ARRAY),
+    pages = Array.from({ length: many }, (_, i) => ({ i, rows: [], y: 0 }));
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, side, side, many);
   function room(w, h) {
     for (const page of pages) {
       let row = page.rows.find((r) => r.h >= h && r.h <= h * 1.35 && r.x + w <= side);
@@ -126,11 +151,7 @@ export function sheets(kit, { light = null, side = 1024, most = 900, fine = 1 } 
       row.x += w;
       return at;
     }
-    if (pages.length === PAGES) throw new Error('no room for another sheet');
-    const t = kit.texture();
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, side, side, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    pages.push({ t, i: pages.length, rows: [], y: 0 });
-    return room(w, h);
+    throw new Error('no room for another sheet');
   }
   const canvas = document.createElement('canvas');
   function send(at, w, h, draw, scale) {
@@ -141,16 +162,17 @@ export function sheets(kit, { light = null, side = 1024, most = 900, fine = 1 } 
     c.scale(scale, scale);
     draw(c);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, pages[at.i].t);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, book);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, at.x, at.y, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, at.x, at.y, at.i, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
     canvas.width = canvas.height = 1;
   }
 
   let n = 0,
     sent = 0,
     runs = [],
+    hole = null, // [x, y, r]: only what is inside is seen
     view = [0, 0, 1, 0, 1, 0]; // x, y, how big, turned by, and the cosine and sine of that
   const plates = new Set(),
     white = { t: kit.texture(), w: 1, h: 1 }; // for a plate of one colour
@@ -209,7 +231,8 @@ export function sheets(kit, { light = null, side = 1024, most = 900, fine = 1 } 
     put(q, x, y, o = own) {
       const last = runs.at(-1),
         ghost = !!o.ghost;
-      if (!last || last.t || last.ghost !== ghost) runs.push({ t: null, ghost, first: n, count: 0 });
+      if (!last || last.t || last.ghost !== ghost || last.hole !== hole)
+        runs.push({ t: null, ghost, hole, first: n, count: 0 });
       add(q.i, q.u, q.v, q.uw, q.vh, q.w, q.h, x, y, o);
       const run = runs.at(-1);
       run.count = n - run.first;
@@ -217,8 +240,22 @@ export function sheets(kit, { light = null, side = 1024, most = 900, fine = 1 } 
     // `part` is the piece of it that is shown: [x, y, w, h] in shares of the whole. A target of card.js is upside down
     plate(q, x, y, w, h, o = own, [px, py, pw, ph] = [0, 0, 1, 1]) {
       const first = n;
-      add(4, px, q.f ? 1 - py : py, pw, q.f ? -ph : ph, w, h, x + w / 2, y + h / 2, o);
-      if (n > first) runs.push({ t: q.t ?? q, ghost: !!o.ghost, first, count: 1 });
+      add(
+        o.relief ? PLATE + 1 : PLATE,
+        px,
+        q.f ? 1 - py : py,
+        pw,
+        q.f ? -ph : ph,
+        w,
+        h,
+        x + w / 2,
+        y + h / 2,
+        o,
+      );
+      if (n > first) runs.push({ t: q.t ?? q, ghost: !!o.ghost, relief: o.relief, hole, first, count: 1 });
+    },
+    clip(x, y, r) {
+      hole = r ? [view[0] + x * view[2], view[1] + y * view[2], r * view[2]] : null;
     },
     look(x = 0, y = 0, z = 1, turn = 0) {
       view = [x, y, z, turn, Math.cos(turn), Math.sin(turn)];
@@ -272,18 +309,20 @@ export function sheets(kit, { light = null, side = 1024, most = 900, fine = 1 } 
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       if (n > sent) gl.bufferSubData(gl.ARRAY_BUFFER, 0, numbers, 0, n * SIZE);
       sent = n;
-      const values = { view: [W, H, ...eye] };
-      for (let i = 0; i < PAGES; i++) values['page' + i] = pages[i] ?? pages[0] ?? runs[0].t;
-      values.whole = runs.find((r) => r.t)?.t ?? pages[0];
+      const values = { pages: book, view: [W, H, ...eye], hole: [0, 0, 0] };
+      values.whole = runs.find((r) => r.t)?.t ?? white;
       if (!only && light) Object.assign(values, light.values);
-      kit.use(only ? solid : paint, values);
+      const program = only ? solid : paint;
+      kit.use(program, values);
+      let shut = null;
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      let bound = values.whole;
+      let bound = values.whole.t ?? values.whole;
       for (const run of runs) {
-        if (only ? run.t && !run.ghost : run.ghost) continue;
+        if (only ? run.t && !run.ghost && !run.relief : run.ghost) continue;
+        if (run.hole !== shut) gl.uniform3fv(program.where.hole.at, (shut = run.hole) ?? [0, 0, 0]);
         if (run.t && run.t !== bound) {
-          gl.activeTexture(gl.TEXTURE0 + PAGES);
+          gl.activeTexture(gl.TEXTURE0 + 1);
           gl.bindTexture(gl.TEXTURE_2D, (bound = run.t));
         }
         from(run.first);

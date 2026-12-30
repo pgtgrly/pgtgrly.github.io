@@ -3,6 +3,7 @@
 // ground, towards one garden. Everything here has a place in metres: x to the right, y up, z away from us.
 import { TAU, between, blend, clamp, dice, disc, down, ease, mix, step, thin } from './draw.js';
 import { LAND } from './colours.js';
+import { cloud, halo, linear, mist, orb, radial } from './finish.js';
 
 export const HIGH = 42000; // metres above the garden when it begins
 const LOW = 9; // and when it is over
@@ -74,7 +75,7 @@ export function dive(c, s, k) {
   };
   const level = H / 2 - F * Math.tan(Math.min(tilt, 1.5)), // where the ground ends and the sky begins
     sun = [W * 0.33, level - H * 0.26];
-  c.fillStyle = '#4fbf60';
+  c.fillStyle = '#23905a'; // what shows between two fields is a hedge
   c.fillRect(0, 0, W, H);
 
   /* fields */
@@ -100,8 +101,21 @@ export function dive(c, s, k) {
         const colour = tone(j, i, kk),
           mx = (p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4,
           my = (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4,
-          tight = px > 40 ? 0.965 : 1; // a hedge between two
-        c.fillStyle = colour;
+          tight = px > 40 ? 0.955 : 1;
+        // lit from the upper left, one more than the next
+        c.fillStyle =
+          px > 70
+            ? linear(
+                c,
+                x0,
+                y0,
+                x1,
+                y1,
+                [0, blend(colour, '#f4ff9a', 0.3)],
+                [0.5, colour],
+                [1, blend(colour, '#0f7a68', 0.3)],
+              )
+            : colour;
         c.beginPath();
         for (const [x, y] of p) c.lineTo(mx + (x - mx) * tight, my + (y - my) * tight);
         c.fill();
@@ -123,20 +137,27 @@ export function dive(c, s, k) {
   c.globalAlpha = 1;
 
   /* a river, a road */
-  strip(
-    c,
-    see,
-    (t) => [(t - 0.5) * 60000, Math.sin(t * 9) * 1100 + Math.sin(t * 31) * 300 + 1900],
-    90,
-    '#4fb0f2',
-  );
-  strip(
-    c,
-    see,
-    (t) => [Math.sin(t * 7 + 1) * 900 + Math.sin(t * 40) * 60 - 700 * t, (t - 0.35) * 24000],
-    12,
-    '#fff0cf',
-  );
+  const river = (t) => [(t - 0.5) * 60000, Math.sin(t * 9) * 1100 + Math.sin(t * 31) * 300 + 1900];
+  for (const [wide, colour] of [
+    [190, thin('#1c7a5a', 0.55)],
+    [124, '#ffe9b0'],
+    [98, '#2f8fe8'],
+    [58, '#55b8ff'],
+    [14, '#b5ecff'],
+  ])
+    strip(c, see, river, wide, colour, wide > 60);
+  const road = (t) => [Math.sin(t * 7 + 1) * 900 + Math.sin(t * 40) * 60 - 700 * t, (t - 0.35) * 24000];
+  strip(c, see, road, 19, '#c99a63');
+  strip(c, see, road, 12, '#fff0cf');
+  /* light from one side and blue air to the other, and shades of clouds that are not in the picture */
+  const wideAir = Math.max(W, H);
+  mist(c, W * 0.18, H * 0.12, wideAir * 0.8, wideAir * 0.6, '#fff39a', 0.34, 0.3);
+  mist(c, W * 0.95, H * 0.95, wideAir * 0.7, wideAir * 0.55, '#0b4f8f', 0.42, 0.4);
+  if (far > 2600) {
+    const high = clamp((far - 2600) / 20000);
+    c.fillStyle = thin('#4aa8f0', 0.34 * high);
+    c.fillRect(0, 0, W, H);
+  }
   /* the village that the garden belongs to */
   if (far < 5200)
     for (const [x, z, i] of [...HOUSES].sort((a, b) => b[1] - a[1]))
@@ -146,20 +167,43 @@ export function dive(c, s, k) {
   if (level > -H * 0.35) {
     c.fillStyle = down(c, level - H * 0.8, level, ...LAND.sky[0]);
     c.fillRect(0, 0, W, Math.max(0, level));
+    halo(c, ...sun, H * 0.06, H * 0.55, '#fff3c0', 0.8, '#ffcf8a');
+    for (let i = 0; i < 6; i++)
+      cloud(
+        c,
+        between(i * 3 + 2, 0, 1) * W,
+        level - H * between(i * 5, 0.2, 0.62),
+        H * between(i, 0.08, 0.16),
+        i,
+        { alpha: 0.9 },
+      );
     for (let i = 0; i < 3; i++) {
-      c.fillStyle = LAND.hills[0][i];
+      const top = H * (0.1 - i * 0.026);
+      c.fillStyle = linear(
+        c,
+        0,
+        level - top * 1.1,
+        0,
+        level + 4,
+        [0, blend(LAND.hills[0][i], '#f6ffd0', 0.3)],
+        [1, blend(LAND.hills[0][i], '#d6f7f0', 0.35)],
+      );
       c.beginPath();
       c.moveTo(0, level + 3);
       for (let x = 0; x <= W + 20; x += 20)
-        c.lineTo(
-          x,
-          level + 3 - (0.6 + Math.sin(x * 0.004 * (1 + i * 0.3) + i * 2 + 1) * 0.4) * H * (0.1 - i * 0.026),
-        );
+        c.lineTo(x, level + 3 - (0.6 + Math.sin(x * 0.004 * (1 + i * 0.3) + i * 2 + 1) * 0.4) * top);
       c.lineTo(W + 20, level + 3);
       c.fill();
     }
-    disc(c, ...sun, H * 0.07, '#fff6cf');
-    disc(c, ...sun, H * 0.055, '#ffffff');
+    // where the ground ends there is a lot of air in between
+    c.fillStyle = linear(c, 0, level - 2, 0, level + H * 0.3, [0, '#e9ffd8', 0.7], [1, '#c8f59a', 0]);
+    c.fillRect(0, level - 2, W, H * 0.3);
+    disc(
+      c,
+      ...sun,
+      H * 0.07,
+      radial(c, ...sun, 0, H * 0.07, [0, '#ffffff'], [0.6, '#fffbe6'], [1, '#ffe9a0']),
+    );
     disc(s.fire, ...sun, H * 0.07, '#ffe9b0');
   }
 
@@ -172,8 +216,8 @@ export function dive(c, s, k) {
     if (size < 3 || at[0] < -size * 3 || at[0] > W + size * 3 || at[1] < -size * 2 || at[1] > H + size * 2)
       continue;
     const shade = see([x + time * 3 + y * 0.3, 0, z - y * 0.12]);
-    if (shade && size < 400) puff(c, shade[0], shade[1], r * shade[2], i, thin('#1c5a5a', 0.2 * close), sin);
-    puff(near, at[0], at[1], size, i, thin('#ffffff', 0.93 * close), 1);
+    if (shade && size < 400) puff(c, shade[0], shade[1], r * shade[2], i, thin('#0f3f78', 0.24 * close), sin);
+    cloud(near, at[0], at[1], size * 1.7, i, { alpha: close, above: tilt > 0.7 });
   }
   return { sun, open: 0.6 * step(-H * 0.3, H * 0.25, level), across: W / across };
 }
@@ -190,6 +234,11 @@ function puff(c, x, y, size, i, colour, flat) {
   }
   c.fill();
 }
+const WOOD = [
+  ['#3fb35f', '#1c7f55', '#c8f57a'],
+  ['#2f9f5c', '#14684f', '#9fe870'],
+  ['#6cc552', '#2a8a4e', '#eeff9a'],
+];
 function wood(c, see, q, long, seed) {
   for (let n = 0; n < 7; n++) {
     const [f, g] = [between(n * 3 + seed, 0.12, 0.88), between(n * 5 + seed, 0.12, 0.88)],
@@ -200,20 +249,20 @@ function wood(c, see, q, long, seed) {
       ]);
     if (!at) continue;
     const r = long * between(n + seed, 0.09, 0.17) * at[2];
-    disc(c, at[0] + r * 0.3, at[1] + r * 0.34, r, thin('#14604a', 0.55));
-    disc(c, at[0], at[1], r, '#2a9a5a');
-    disc(c, at[0] - r * 0.2, at[1] - r * 0.24, r * 0.7, '#43b968');
+    if (r > 74) continue; // that is a wood to walk in, and we have come for a garden
+    disc(c, at[0] + r * 0.42, at[1] + r * 0.44, r, thin('#0f5560', 0.5));
+    orb(c, at[0], at[1], r, WOOD[n % 3], { rim: 0.4, shine: 0, back: '#14605a' });
   }
 }
 // something long that lies on the ground, never thinner than it can be seen from up here
-function strip(c, see, way, wide, colour) {
+function strip(c, see, way, wide, colour, least = false) {
   const [left, right] = [[], []];
   for (let i = 0; i <= 120; i++) {
     const [x, z] = way(i / 120),
       [u, v] = way((i + 0.5) / 120),
       mid = see([x, 0, z]);
     if (!mid) continue;
-    const half = Math.max(wide, 2 / mid[2]) / 2 / Math.hypot(u - x, v - z),
+    const half = Math.max(wide, (least ? wide / 45 : 1.6) / mid[2]) / 2 / Math.hypot(u - x, v - z),
       [a, b] = [
         see([x - (v - z) * half, 0, z + (u - x) * half]),
         see([x + (v - z) * half, 0, z - (u - x) * half]),
@@ -242,6 +291,16 @@ function house(c, shape, x, z, i, seen) {
       [x - w, h, z],
     ],
     '#fff0d8',
+  );
+  shape(
+    c,
+    [
+      [x, 0, z],
+      [x + w, 0, z],
+      [x + w, h, z],
+      [x, h, z],
+    ],
+    'rgba(190,120,150,.28)',
   );
   shape(
     c,
@@ -277,13 +336,38 @@ function house(c, shape, x, z, i, seen) {
 }
 
 // the last thing before the garden: grass, from below the window to above it, right in front of us
-export function grass(c, s, k) {
+export function grass(c, s, k, hides = false) {
   if (k <= 0 || k >= 1) return;
   const n = 34;
   c.save();
-  c.globalAlpha = 1 - step(0.56, 0.86, k); // its lower end is never seen
+  c.globalAlpha = 1 - step(0.5, 0.74, k); // its lower end is never seen
+  if (hides) c.globalCompositeOperation = 'destination-out';
   for (let layer = 0; layer < 3; layer++) {
-    c.fillStyle = ['#1f7f4a', '#15683f', '#0d4f36'][layer];
+    // the further back, the more light comes through them
+    c.fillStyle = linear(
+      c,
+      0,
+      s.H * (0.9 - k * 2.4 + layer * 0.14),
+      0,
+      s.H * (2.2 - k * 3.4 + layer * 0.14),
+      ...[
+        [
+          [0, '#d8ff7a'],
+          [0.45, '#5fd05c'],
+          [1, '#1f8f58'],
+        ],
+        [
+          [0, '#8fe860'],
+          [0.5, '#2fa85a'],
+          [1, '#12705a'],
+        ],
+        [
+          [0, '#3fbf5c'],
+          [0.5, '#14805a'],
+          [1, '#0a4a58'],
+        ],
+      ][layer],
+    );
     c.beginPath();
     for (let i = 0; i <= n; i++) {
       const x = ((i + dice(i + layer * 50) - 0.3) / n) * s.W * 1.1 - s.W * 0.05,

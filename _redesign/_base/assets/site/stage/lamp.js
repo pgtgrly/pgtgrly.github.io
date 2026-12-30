@@ -18,7 +18,7 @@
 // stays as it is: draw(…, into) with a target.
 import { lowPower, paced } from '../surface.js';
 import { card } from './card.js';
-import { ADD, BLUR, COPY, FINAL, UNROLL } from './shaders.js';
+import { ADD, BLUR, COPY, FINAL, SOFTEN, UNROLL } from './shaders.js';
 
 const FEW = 3; // the picture that light is stopped in is this many times smaller than the window
 export const GLOW = 4; // and the one with what burns by itself
@@ -54,11 +54,12 @@ export async function lamp(canvas) {
 export function bench(kit, { passes = 8, angles = 1536 } = {}) {
   const { gl, use, onto, fill } = kit,
     steps = 2 ** passes;
-  const [copy, unroll, add, blur, final] = [COPY, UNROLL, ADD, BLUR, FINAL].map((text) => kit.program(text));
+  const [copy, unroll, add, soften, blur, final] = [COPY, UNROLL, ADD, SOFTEN, BLUR, FINAL].map((text) => kit.program(text));
   let own, rolls; // made when the first picture is lit
   let W = 1,
     H = 1,
     small = null,
+    form = [],
     soft = [];
   const sizes = new Map();
   // a canvas is sent to the card each time, a target is there already
@@ -80,15 +81,16 @@ export function bench(kit, { passes = 8, angles = 1536 } = {}) {
       W = w;
       H = h;
       small = kit.target(Math.ceil(w / FEW), Math.ceil(h / FEW), { reuse: small });
+      form = [0, 1].map((i) => kit.target(Math.ceil(w / 6) + 1, Math.ceil(h / 6) + 1, { reuse: form[i] }));
       soft = [8, 16, 32, 64].map((n, i) =>
         [0, 1].map((j) => kit.target(Math.ceil(w / n) + 1, Math.ceil(h / n) + 1, { reuse: soft[i]?.[j] })),
       );
     },
     putAway() {
       if (gl.isContextLost()) return;
-      for (const q of [small, ...soft.flat(), ...(rolls ?? [])]) kit.drop(q);
+      for (const q of [small, ...form, ...soft.flat(), ...(rolls ?? [])]) kit.drop(q);
       for (const t of own ?? []) gl.deleteTexture(t);
-      [small, soft, own, rolls] = [null, [], null, null];
+      [small, form, soft, own, rolls] = [null, [], [], null, null];
       sizes.clear();
     },
     draw({ back, front, glow }, s, mood, into = null) {
@@ -124,6 +126,16 @@ export function bench(kit, { passes = 8, angles = 1536 } = {}) {
         use(add, { picture: rolls[i % 2], hop: 2 ** i / steps });
         fill();
       }
+      onto(rolls[1 - (passes % 2)]);
+      use(soften, { picture: rolls[passes % 2], wide: mood.soft ?? 0.012 });
+      fill();
+      // how far inside a thing each place is, softly: that gives things a body
+      onto(form[0]);
+      use(blur, { picture: small, pixel: [1.5 / form[0].w, 0], more: 0, wide: small });
+      fill();
+      onto(form[1]);
+      use(blur, { picture: form[0], pixel: [0, 1.5 / form[0].h], more: 0, wide: small });
+      fill();
       // what burns, spread out over its surroundings: smaller and smaller, and back up
       let from = burn;
       for (const [a, b] of soft) {
@@ -148,7 +160,12 @@ export function bench(kit, { passes = 8, angles = 1536 } = {}) {
         front: near,
         burn,
         bloom: from,
-        way: rolls[passes % 2],
+        way: rolls[1 - (passes % 2)],
+        form: form[1],
+        pixel: [1 / form[1].w, 1 / form[1].h],
+        shade: mood.shade ?? 1,
+        body: mood.body ?? 2.6,
+        rich: mood.rich ?? 1.1,
         size,
         spot,
         reach,
@@ -160,7 +177,6 @@ export function bench(kit, { passes = 8, angles = 1536 } = {}) {
         glow: mood.glow,
         rim: mood.rim * s.e,
         rush: s.rush ?? [0.5, 0.5, 0],
-        time: s.time,
       });
       fill();
     },

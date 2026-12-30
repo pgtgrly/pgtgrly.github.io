@@ -55,8 +55,22 @@ export const LEAF = {
 };
 
 export const SPACE = {
-  sky: ['#120a35', '#1b1052', '#2b176f'],
-  cloud: ['#23135f', '#301a78', '#43218f', '#5d2aa3'],
+  seed: 2,
+  sky: ['#0a0730', '#1a0f58', '#331583'],
+  // coloured air: where, how far across and down, its colour, how much, and its turn
+  air: [
+    [0, 0, 0.7, 0.56, '#ff4f7d', 0.34, 0.2],
+    [0.06, 0.4, 0.5, 0.36, '#c12fae', 0.42, 0.7],
+    [0.72, 0.4, 0.62, 0.17, '#4a3bff', 0.34, -0.42],
+    [0.92, 0.05, 0.4, 0.24, '#1f7bd6', 0.3, -0.3],
+    [0.45, 0.92, 0.7, 0.26, '#b02fb8', 0.4, 0],
+  ],
+  cloud: [
+    ['#2c168a', '#6f4bff'],
+    ['#3f1a9c', '#a25cff'],
+    ['#5a1fa6', '#e070f0'],
+    ['#7426a4', '#ff8fd0'],
+  ],
   star: '#fff3d0',
   // base, shade, light, and what is drawn on it
   worlds: [
@@ -86,7 +100,7 @@ export const MIND = {
 // the garden, by day and by night
 export const LAND = {
   sky: [
-    ['#2f8fe0', '#7fd0ef', '#ffe3a8'],
+    ['#3a9cf0', '#8fe0f8', '#f0fbd8'],
     ['#0f0b38', '#2a1766', '#6a2c8a'],
   ],
   hills: [
@@ -103,8 +117,18 @@ export const LAND = {
 };
 
 export const EDGE = {
-  sky: ['#040618', '#0a1033', '#151a55'],
-  cloud: ['#0d1440', '#121b52', '#1a2468', '#262c7d'],
+  seed: 7,
+  sky: ['#030320', '#0a0a40', '#1a1266'],
+  air: [
+    [0.5, 0.24, 0.6, 0.26, '#4a2ad0', 0.3, 0],
+    [0.1, 0.72, 0.5, 0.26, '#1a56c0', 0.26, 0.4],
+    [0.92, 0.7, 0.5, 0.3, '#a02fb8', 0.4, -0.3],
+  ],
+  cloud: [
+    ['#0e0f50', '#3346cc'],
+    ['#1a1568', '#5a50e0'],
+    ['#2c1c7c', '#9a68f5'],
+  ],
   star: '#dfe9ff',
   web: ['#5f7dff', '#b06bff', '#ff7ac0'],
 };

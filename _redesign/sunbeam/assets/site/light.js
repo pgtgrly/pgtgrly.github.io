@@ -4,8 +4,8 @@ import { TAU, disc, eyes, glow, line, thin, twinkle } from './draw.js';
 import { LIGHT } from './colours.js';
 
 export function light(c, x, y, r, time = 0, { look = [0, 0], shut = false, face = true } = {}) {
-  glow(c, x, y, r, LIGHT[3], { steps: 3, strength: 0.13, far: 4.2 + Math.sin(time * 5) * 0.3 });
-  glow(c, x, y, r, LIGHT[2], { steps: 2, strength: 0.3, far: 2 });
+  glow(c, x, y, r, LIGHT[3], { steps: 3, strength: 0.18, far: 5 + Math.sin(time * 5) * 0.3 });
+  glow(c, x, y, r, LIGHT[2], { steps: 2, strength: 0.4, far: 2.3 });
   for (let i = 0; i < 4; i++) {
     const a = time * 0.9 + (i / 4) * TAU,
       far = r * (2.3 + 0.35 * Math.sin(time * 4 + i * 2));

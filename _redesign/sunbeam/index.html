@@ -34,7 +34,7 @@ layout: null
   <section class="stop leaf" data-stop="leaf" aria-labelledby="h-s">
     <div class="words plate"><h2 id="h-s">{{ t.studio.name }}</h2><p>{% for l in t.studio.line %}{{ l }} {% endfor %}{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include apps-end.html %}{% endif %}
-      <p class="bang live"><button type="button" data-bang>Light the fuse</button></p>
+      <p class="bang live"><button type="button" data-bang>Pull the lever</button></p>
       <p class="aside look live">The big purple one does three a second. It is the best the leaf has.</p></div>
   </section>
   <div class="way longer live" data-way="leaf"><div class="say" style="--at:62%"><p class="aside look">Kept for later. The light is now a potato.</p></div><div class="say" style="--at:90%"><p class="aside look">Then somebody had chips.</p></div></div>
