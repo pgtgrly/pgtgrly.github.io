@@ -122,7 +122,8 @@ await tries('a script that never comes: it opens after the longest wait', PHONE,
   assert.ok((await page.evaluate(() => performance.getEntriesByName('opened')[0].startTime)) > 15000);
 });
 await tries('a script that is missing opens it at once', PHONE, async (page) => {
-  await page.route(/start-kit\.js$|\/scene\.js$/, (route) => route.fulfill({ status: 404, body: '' }));
+  // whatever a world calls its scripts
+  await page.route(/\/remix\/worlds\/.*\.js$/, (route) => route.fulfill({ status: 404, body: '' }));
   await page.goto(at(), { waitUntil: 'commit' });
   await open(page, 9000);
 });
