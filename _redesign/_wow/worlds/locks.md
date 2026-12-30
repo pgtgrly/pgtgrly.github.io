@@ -17,41 +17,51 @@ A blue steel door with the name in engraved brass over a big keyhole, then a bel
 
 **Keep:** The engraved brass and blue steel, the pins that ride over the teeth of a key, the bird, and the joke that such a door guards a cat.
 
+## Three ideas
+
+Made on 30 December, after the first rebuild (the page as the barrel of one lock, dark, a quarter turn for each stop). That one had good brass and a good garden, but the middle was the same picture three times and nobody felt inside anything. So, three ideas that have nothing in common:
+
+1. **You are the key.** The eye rides down a keyway, giant pins slam up and down on both sides, and the words are engraved in the warding.
+2. **The dog wants out.** A row of doors, one behind the other, each with a lock of its own and a light of its own. You scroll, the lock works, the door opens, and Fetch is through it first.
+3. **The word that opens it.** One tall column of letter rings, as big as a tower. Each place is a word on the rings, and turning them spells the next one.
+
+**Number two.** It is the only one that a stranger tells in one sentence, "the one with all the locks, because the dog wants out", and the only one with somebody who wants something. Each way between two places is a thing that everybody likes to watch: a lock that gives. It has five colours instead of one dark one. And the end was there already: behind the last door is a garden, and in it lies one cat.
+
 ## The idea
 
-**The name is the key. Its skyline slides in under thirteen steel pins, they line up to one hair of light, and the whole page turns over with a clunk.**
+**The dog wants out. Behind every door is another door, with another lock, from morning to night.**
 
-- **First three seconds:** You are inside the lock, cut open from the side, dark but for a beam through the keyhole. The gold name slides in from the right and thirteen pins ride up and down over its letters, tick tick tick. It stops. All the pins split at the same height, and a thin line of light runs across the screen. Silence.
+- **First three seconds:** The name is the key. It shoots in from the right, thirteen jewelled pins fly up on its teeth, and it slams home. Then one after the other hops onto the line with a spark, a hair of light runs along it, the morning comes on, and all thirteen leap.
 - **On the way down:**
-  - Stop 1: The name in the lock, the line of light above it.
-  - Between: Scrolling turns the key. The page itself is the barrel: it rolls, a brass edge swings past close to you, clunk.
-  - Stop 2: A quarter turn. The talks. The first bolt slides back and strikes the bell, once for each talk.
-  - Between: It sticks a little, then rolls on.
-  - Stop 3: Half way. The studio. Botch oils, four chambers hold the apps.
-  - Between: Behind the steel somebody is scratching.
-  - Stop 4: Three quarters. The posts on the drum of the singing bird.
-  - Between: The last bolt, the heaviest.
-  - Stop 5: A full turn. The name stands there again as at the beginning, and now it splits down the middle.
-- **A tap:** You pick the lock. The pin nearest to your finger jumps, clicks at the line and stays up, a star of light in its gap. The blow runs through the metal as a shiver.
-- **Light:** One beam in the shape of a keyhole. It swings round with the barrel, so its bright keyhole wanders over brass, words and pins.
-- **Depth:** The rim of the barrel passes close to you, pins and springs in the middle, the bolts behind.
-- **What makes it move:** Springs push pins down, the key pushes them up, and nothing turns until every single one is right.
-- **The end:** The door is as thick as a house. It swings open on a moonlit garden, and it was Fetch who scratched. He walks in past you, lies down by the cat, gets up again, and wants to go out.
+  - Stop 1, morning, turquoise: the pin lock with the name in it. The plug turns, shoots back like a bolt, and the housing parts above and below. Fetch and Botch jump up on its edge.
+  - Stop 2, noon, red: a portcullis behind bars as thick as a leg, one for each talk, with the talk on it. They shoot out left and right, and the door goes up on its wheels.
+  - Stop 3, afternoon, green: a safe whose door is a flower. The apps run in the window of the dial. Right, left, right, then the dial rolls away over your shoulder and the petals open.
+  - Stop 4, dusk, violet: a letter lock as big as the window, with the posts on it. Botch has tried his own name. The rings turn to the other one, the shackle jumps, the lock falls with its chain, and the leaves slide apart.
+  - Stop 5, night, blue: the first lock again, as thick as a house. It splits down the middle, through the name.
+- **A tap:** On the first door you pick the lock. Everywhere a star is punched into the enamel, its blow runs through the metal as a ring, and it is found again over the garden. The bars rattle, the dial spins, the rings turn.
+- **Light:** Each door has its own sun. What stands behind a door shines through the gap before you see it, and the bow tie of light on the engraved enamel turns as you go.
+- **Depth:** The next door is really farther back, with a floor in front of it. Bars, dial, lock and door halves come past you.
+- **What makes it move:** Springs under the pins, springs at the bars, rings that count their clicks.
+- **The end:** A garden under the moon, an arch of roses with the name on it in lamps, and Fetch, who lies down by the cat, gets up again, and wants out.
+
+## The look
+
+Glass over engine-turned metal, as on an old jewelled egg: rays that are cut into the ground and shine through the colour. Gold round it, rubies at the joints, and white enamel for everything that is to be read, so that the words lie on something that belongs to the door.
 
 ## The apps
 
-- **fall** (Word Game Pop): Brass letters fall into the chambers. LOCK clicks shut; wait for LOCKET and it springs open and plays a tune.
-- **crowd** (Magnet Mob): Clockwork men run through keyhole gates, +10 and x3. The magnet pulls every pin in the lock up at once, and the bolts fly open.
-- **rim** (AFTERARC): A ball bounces in the round keyhole ring, a curved bolt catches it, the crystals are the lock's jewels.
-- **grains** (Drizzl): Graphite and gold filings pour between the pins, pile up and jam them; scroll hard and it all slides out.
+- **fall** (Word Game Pop): letters fall under a shackle. LOCK clicks shut, LOCKET springs it open.
+- **crowd** (Magnet Mob): clockwork men run through keyhole gates, +10 and x3.
+- **rim** (AFTERARC): a ball bounces in a round keyhole ring, and a curved bolt catches it.
+- **grains** (Drizzl): gold filings pour between the pins.
 
 ## Levels
 
-- **light**, build this one first: The barrel is four baked pictures on the sides of a turning box, turned with plain CSS and almost no drawing. Pins are thirteen small cut-outs. The beam is one bright shape laid over, about 0.4 million dots, one pass, still when you are still. Dropped first: the shiver, then small reflections. A whole page that rolls over is big on any phone.
-- **full:** True thickness of the barrel, light that wanders, the long swing of the door.
-- **still:** Four sides that change with a short tilt.
+- **light**, built first: 450,000 dots, every piece one flat plate or sheet that is lit by itself, in one or two goes for a door. Only what can be seen through a gap is painted of the next door.
+- **full:** the same with more dots, finer sheets and more shafts of light.
+- **still:** doors that are shut, and doors that stand half open. Nothing moves by itself.
 
-## Speed today, on an M2
+## Speed before, on an M2
 
 Cheap to show, because hardly anything moves. Each new jewel is engraved when you get near, and the page stands still for it.
 
@@ -61,10 +71,9 @@ Numbers of 29 December, phone size: first picture 993 ms; script 0.4 / 2.1 ms, u
 
 ## Building it
 
-- **Drawn today with:** Flat 2D canvas: painted parts drawn on top of each other in every frame
-- **Needs of its own:** Letters with a skyline that works as a key and a g that is a g. The turning barrel with five stops.
-- **Files that change first:** `escutcheon.js`, `pins.js`, `vault.js`, `door.js`, `scene.js`, `site.css`
-- **Watch out:** If a turn takes too long it feels like a fight. A quarter turn must need no more than one swipe.
+- **Drawn with:** one WebGL2 program for metal, glass and enamel (`metal.js`), sheets with a relief made by code (`forge.js`).
+- **Files:** `first.js`, `bars.js`, `dial.js`, `rings.js` are the four doors, `door.js` and `garden.js` the end, `trim.js` what they share, `scene.js` the way through them.
+- **Watch out:** the words of the next door are lines until nothing stands in front of them. Fetch and Botch never cross words that can be read.
 
 ## Done when
 

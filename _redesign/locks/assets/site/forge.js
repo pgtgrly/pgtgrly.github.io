@@ -203,18 +203,35 @@ export function forge(kit) {
   const drop = (pair) => pair.both((c) => (c.canvas.width = c.canvas.height = 0));
 
   // a book of sheets: colours and relief, page by page
-  function book(side, count) {
-    const inks = pages(side, count, gl.RGBA8),
-      lifts = pages(side, count, gl.RGBA8);
-    let page = 0,
+  // It begins with one page, and gets another when that is full
+  function more(old, side, count) {
+    const fresh = pages(side, count, gl.RGBA8);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    for (let i = 0; i < count - 1; i++) {
+      gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, old, 0, i);
+      gl.copyTexSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, 0, 0, side, side);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteTexture(old);
+    return fresh;
+  }
+  function book(side) {
+    let inks = pages(side, 1, gl.RGBA8),
+      lifts = pages(side, 1, gl.RGBA8),
+      count = 1,
+      page = 0,
       x = GAP,
       y = GAP,
       row = 0,
       wet = false;
     const todo = [];
     const it = {
-      inks,
-      lifts,
+      get inks() {
+        return inks;
+      },
+      get lifts() {
+        return lifts;
+      },
       // a sheet of its own size, that is painted later: when `work` comes to it, or when it is first needed
       make(w, h, draw, how) {
         const s = { book: it, w, h, part: null };
@@ -241,7 +258,7 @@ export function forge(kit) {
           it.paint(todo[0]);
           yield;
         }
-        it.dry();
+        yield* it.air();
       },
       // the same in several goes, for ahead.js. With `flat` it has no relief: it is painted with its light
       *slowly(w, h, draws, { fine = 1, gloss = 0.5, flat = false, ...how } = {}) {
@@ -263,7 +280,11 @@ export function forge(kit) {
           x = y = GAP;
           row = 0;
         }
-        if (page >= count) throw new Error(`no room in the book for ${w} by ${h}`);
+        if (page >= count) {
+          count = page + 1;
+          inks = more(inks, side, count);
+          lifts = more(lifts, side, count);
+        }
         const s = { book: it, page, w, h, part: [x / side, y / side, W / side, H / side] };
         const at = [x, y];
         x += W + GAP;
@@ -291,9 +312,14 @@ export function forge(kit) {
       },
       // smaller copies, for what is far away or out of focus
       dry() {
+        for (const _ of it.air());
+      },
+      // the same, one after the other
+      *air() {
         if (!wet) return;
         wet = false;
-        for (const t of [inks, lifts]) {
+        for (const [i, t] of [inks, lifts].entries()) {
+          if (i) yield;
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
           gl.generateMipmap(gl.TEXTURE_2D_ARRAY);

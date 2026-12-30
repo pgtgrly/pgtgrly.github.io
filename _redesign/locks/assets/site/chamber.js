@@ -398,14 +398,15 @@ export function chamber(_, gl) {
     draw(b, o, { calm, t, shut = 0 }) {
       const [w, h] = ROOM,
         door = max(st.door, shut);
-      b.plate(0, 0, w, h, {
-        round: 54,
-        bevel: 0,
-        grain: RAYS,
-        deep: 0.5,
-        ink: rgb('#3454c4'),
-        gloss: GLASS(0.5),
-      });
+      if (door < 0.99)
+        b.plate(0, 0, w, h, {
+          round: 54,
+          bevel: 0,
+          grain: RAYS,
+          deep: 0.5,
+          ink: rgb('#3454c4'),
+          gloss: GLASS(0.5),
+        });
       // nothing gets out of the window
       if (toy && door < 0.99) b.cut(w, h, () => TOYS[toy.name]?.(b, o, toy, { t, calm, st, sand }));
       b.fog(0, -h / 2 + 6, w + 6, 34, { soft: 20, round: 10, alpha: 0.6 });

@@ -91,6 +91,9 @@ export const plan = {
       spring(b, t, 288);
       b.tap(t + 0.31, { what: 'metal', hard: 0.6, size: 0.8, gain: 0.16 });
     },
+    spring(b, t) {
+      spring(b, t, 367);
+    },
     // a quarter turn falls into its place
     clunk(b, t) {
       b.tap(t, { what: 'wood', hard: 0.5, size: 2.3, gain: 0.26 });

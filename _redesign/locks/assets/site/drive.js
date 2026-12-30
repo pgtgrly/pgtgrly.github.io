@@ -10,8 +10,9 @@ import { sceneRatio } from './surface.js';
 import { clip, max, min, abs } from './paintbox.js';
 
 const DT = 1 / 30,
-  DOTS = { full: 2600000, light: 450000, still: 450000 },
+  DOTS = { full: 2600000, light: 400000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
+  PLAYS = 900, // ms: then the key is home, and the next doors can be painted
   LATE = 1000; // ms: a card that says nothing for so long is asked again
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
@@ -274,14 +275,21 @@ export async function drive(gl, canvas, plan) {
   for (const _ of plan.first()) await breath();
   await settled();
   if (held) photo(min(stops.length - 1, max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
-  else if (s.calm) rest();
-  else paint();
+  else {
+    if (s.calm) rest();
+    else paint();
+    await settled();
+  }
   root.classList.add('lit');
   root.classList.remove('developing');
   if (held) {
     window.photograph = photo;
     document.title += ' ready';
-  } else go();
+  } else {
+    go();
+    const early = setTimeout(plan.begin, PLAYS);
+    addEventListener('scroll', () => (clearTimeout(early), plan.begin()), { once: true, passive: true });
+  }
 
   const look = new ResizeObserver(() => {
     dirty = true;

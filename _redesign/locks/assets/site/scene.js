@@ -92,6 +92,15 @@ async function start() {
   const marks = []; // where a finger has struck: a star is punched there, and stays
   const strike = (x, y, hard) => Object.assign(blow, { x, y, far: 0, hard });
 
+  // Nothing is painted ahead while the first lock plays, unless somebody scrolls: they have the card to themselves
+  let waiting = [];
+  const later = (work, how) => (waiting ? waiting.push([work, how]) : next.add(work, how));
+  function begin() {
+    const all = waiting ?? [];
+    waiting = null;
+    for (const [work, how] of all) next.add(work, how);
+  }
+
   const past = (s, i) => {
     const f = s.frames[i];
     return i === Math.floor(s.u) ? s.inside : s.u > i ? f.end - f.top : 0;
@@ -143,7 +152,7 @@ async function start() {
         page = full ? 2048 : 1024;
       const fine = min(3, max(s.unit * s.sharp * 1.25, s.sharp * min(W / 360, H / 700)));
       if (!own || fine > made * 1.2 || fine < made * 0.55) {
-        const fresh = fire.book(page, 2),
+        const fresh = fire.book(page),
           set = [lock.make(fresh, fine), fresh.waiting, makeParts(fresh, fine)],
           crew = { botch: makeBotch(fresh, fine), fetch: makeFetch(fresh, fine) };
         const use = () => {
@@ -166,7 +175,7 @@ async function start() {
           };
         }
         // with another size the old sheets serve until the new ones are ready
-        next.add(
+        later(
           function* () {
             yield* fresh.work();
             if (made !== fine) fresh.drop();
@@ -179,10 +188,10 @@ async function start() {
         if (!k) return;
         const sharp = min(3, doors[i].size(s) * s.sharp * 1.1);
         if (k.book && sharp < k.fine * 1.25 && sharp > k.fine * 0.5) return;
-        next.add(
+        later(
           function* () {
             const old = k.book,
-              fresh = fire.book(page, full ? 2 : 3),
+              fresh = fire.book(page),
               o = k.make(fresh, sharp);
             yield* fresh.work();
             old?.drop();
@@ -201,11 +210,11 @@ async function start() {
         const old = grown,
           fresh = { key, o: null };
         grown = fresh;
-        next.add(
+        later(
           function* () {
             if (grown !== fresh) return;
             old?.book?.drop();
-            const album = (fresh.book = fire.book(page, 2));
+            const album = (fresh.book = fire.book(page));
             fresh.o = yield* makeGarden(album, min(3, g * s.sharp), {
               w: (W / g) * 1.04,
               h: H / g,
@@ -213,7 +222,7 @@ async function start() {
               name: document.querySelector('h1').textContent.trim().toUpperCase(),
               moon: [min(W / g / 2 - 90, 190) * (W > H ? 1 : 0.9), (line / g) * 0.42],
             });
-            album.dry();
+            yield* album.air();
           },
           { at: 4.4 },
         );
@@ -252,7 +261,9 @@ async function start() {
       show(s.frames[i].e, null);
       return false;
     },
+    begin,
     jump(s) {
+      begin();
       next.now((job) => !job.at || abs(job.at - s.u) < 1.1 || s.u > 4);
       if (s.calm) night.still(pick.set);
       else night.begin(pick.set);

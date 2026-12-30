@@ -162,7 +162,7 @@ export function dial(gl) {
       const big = it.big(s, mx, my),
         sway = s.calm ? 0 : sin(s.t * 0.4) * 0.012;
       // the dial covers the middle
-      const hide = w || z ? 0 : max(0, (RING * it.size(s)) / big - 40) / LONG;
+      const hide = z || it.out(w) ? 0 : max(0, (RING * it.size(s)) / big - 40) / LONG;
       const petal = (i, cut) => {
         const a = (i / N) * TAU + 0.35 + sway - open * 0.5,
           hinge = LONG * 0.74;
@@ -193,7 +193,8 @@ export function dial(gl) {
         [mx, my] = it.middle(s, past),
         g = it.size(s),
         out = it.out(w);
-      if (out >= 1) return;
+      // most of it is behind you by then
+      if (out > 0.86) return;
       const how = it.flies(s, out),
         base = mat.mul(mat.move(how.x, how.y, z + how.z), mat.turn(how.turn));
       b.m = mat.mul(base, mat.move(mx, my, 0), mat.size(g));
