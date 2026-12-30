@@ -197,9 +197,10 @@ export function spots(level) {
         home[1][i] = s.gy[i] = y + r * sin(a);
       }
     },
-    // One after the other they leave the app, run along the foot of the rock, climb, and go once round the head of the tower
-    // before it has them. `go`: 0 to 1, from the first one that leaves to the last one that arrives. Tells how many are up
-    climb([x, y], go) {
+    // They jump off the app and swim down the rock as a flock, beside the visitor. One after the other they leave it, run
+    // along the foot of the rock, climb, and go once round the head of the tower before it has them. `go`: 0 to 1, from the
+    // first one that leaves to the last one that arrives. `flock`: { x, y, w, h, off: 0 to 1, t }. Tells how many are up
+    climb([x, y], go, flock) {
       if (now !== 'climb') {
         goTo('climb', plan.frame.places);
         // those nearest to the tower go first
@@ -215,8 +216,13 @@ export function spots(level) {
         const k = clip((gone - rank[i]) / chain),
           off = (((i * 0.618) % 1) - 0.5) * 3.4 * min(1, k * 6, (1 - k) * 4);
         up[i] = k;
-        const hx = home[0][i],
-          hy = home[1][i];
+        const a = (i * 0.7549) % 1,
+          b = (i * 0.5698) % 1,
+          // the first ones off are the lowest
+          off1 = ease(flock.off * 1.7 - 0.7 * ((i * 0.618) % 1)),
+          wave = sin(a * 5 - flock.t * 1.3) * 0.5 + sin(a * 9 + flock.t * 0.8 + b) * 0.2;
+        const hx = mix(home[0][i], flock.x + (a - 0.5 + 0.06 * sin(flock.t * 0.7 + b * 6)) * flock.w, off1),
+          hy = mix(home[1][i], flock.y + ((b - 0.5) * 0.55 + wave * 0.6) * flock.h, off1);
         if (k < 0.72) {
           const t = k / 0.72,
             m = 1 - t;
