@@ -729,10 +729,10 @@ html[data-starting][data-starting][data-starting] .exits.exits.exits button {
   width: 5.5rem;
   height: 5.5rem;
 }
-/* a world that shows its own name from the start: only a small sign at the foot of the first screen */
+/* a world that shows its own name from the start: only a small sign above the first line */
 #first-view.bare .loader {
   position: absolute;
-  bottom: max(0.8rem, env(safe-area-inset-bottom));
+  bottom: 7.4rem; /* above the first line, which stands at the foot */
   left: 50%;
   display: flex;
   padding: 0.35rem;
@@ -748,7 +748,14 @@ html[data-starting][data-starting][data-starting] .exits.exits.exits button {
 }
 #first-view.bare .first-note {
   top: auto;
-  bottom: 5.2rem;
+  bottom: 8.2rem;
+  translate: 7rem; /* beside the sign. On a phone it goes above it */
+}
+@media (max-aspect-ratio: 4/5) {
+  #first-view.bare .first-note {
+    bottom: 11.4rem;
+    translate: none;
+  }
 }
 #first-view .first-mark::before,
 #first-view .first-mark i::before {
