@@ -61,7 +61,10 @@ async function start() {
       s.wide = W > H * 1.2;
       s.unit = low
         ? min((H * 0.56) / 292, (W * 0.5) / 344)
-        : min((W * 0.93) / 344, (H * (s.wide ? 0.6 : 0.42)) / 292);
+        : s.wide
+          ? min((W * 0.93) / 344, (H * 0.6) / 292)
+          : // the springs end below the menu
+            min((W * 0.93) / 344, (H * 0.42) / 292, (H * 0.445 - 102) / 268);
       s.high = low ? H * 0.02 : s.wide ? -H * 0.035 : -H * 0.055;
       s.near = H / 2 / lock.SHEAR; // the same, when the barrel fills the window
       const full = level.now === 'full',

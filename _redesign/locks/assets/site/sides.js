@@ -9,7 +9,7 @@ import { makeBell, bell } from './bell.js';
 import { makeBird, bird } from './bird.js';
 import { makeChamber, chamber } from './chamber.js';
 
-const BOX = [null, [360, 336], [360, 392], [360, 336]]; // the size of the place that each side's picture is drawn for
+const BOX = [null, [360, 346], [360, 392], [360, 378]]; // the size of the place that each side's picture is drawn for
 const SIDES = [
   null,
   { ink: rgb('#1f4f86'), grain: PEARLS, deep: 0.4, make: makeBell, play: bell },
