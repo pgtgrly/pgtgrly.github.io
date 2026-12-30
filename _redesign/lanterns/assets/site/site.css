@@ -226,8 +226,9 @@ html:has(> .front) {
   line-height: 1.05;
   text-transform: uppercase;
   color: #d9a860;
-  padding: 2svh 4vw 0;
-  height: 40svh;
+  padding: 0 4vw;
+  margin-top: 2.1rem;
+  height: 28svh;
 }
 .flame h1 span {
   display: block;
@@ -264,16 +265,18 @@ html:has(> .front) {
 
 /* the four other places */
 :is(.lit, .developing) .stop {
+  display: grid;
   min-height: 100svh;
+  grid-template-rows: minmax(36svh, 1fr) auto;
 }
-.view {
-  height: 46svh;
+:is(.lit, .developing) .flame {
+  grid-template-rows: auto minmax(8rem, 1fr) auto;
 }
-.tray .view {
-  height: 58svh;
+.tray {
+  grid-template-rows: 57svh auto !important;
 }
-.night .view {
-  height: 62svh;
+.stop:not(.flame, .night) .words {
+  padding-bottom: 1.2rem;
 }
 .night .words {
   padding-bottom: 2.5rem;
@@ -285,6 +288,8 @@ html:has(> .front) {
   --link: #6d1210;
   --line: #7a241a55;
   --focus: #34070d;
+  --aside-ink: var(--ink);
+  --aside-mark: var(--link);
 }
 .front :is(.tiger, .phoenix, .way, .tray, .night) {
   color: var(--ink);
@@ -390,7 +395,8 @@ html:has(> .front) {
   .flame h1 {
     font-size: min(11.5vw, 26svh);
     white-space: nowrap;
-    height: 52svh;
+    margin-top: 0;
+    height: 34svh;
   }
   :is(.lit, .developing) .stop:not(.flame, .night) {
     display: grid;

@@ -12,7 +12,7 @@ import { write } from './hand.js';
 
 const MOST = 600, // pieces of stroke in one go
   OPENS = 0.2; // seconds
-const f = (x) => (Number.isInteger(x) ? x + '.0' : String(x));
+const f = (x) => (Number.isInteger(x) ? x + '.0' : x.toFixed(6));
 const PUT = `#version 300 es
 precision highp float;
 in vec2 at;

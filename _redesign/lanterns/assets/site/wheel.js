@@ -1,65 +1,177 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// placeholder
-import { sheets } from './stage/sheets.js';
-import { RING, TAU } from './size.js';
+// The paper wheel. Hot air pushes it round, and it carries the animals past the flame. What hangs on it is drawn flat, as if
+// the wire were cut open and laid out: room.js bends it round the flame again and finds the shadows.
+//
+// Whoever is here depends on the place on the page: a dragon and horses at the name, whatever an app needs at the studio,
+// the tiger, and the phoenix. Out in the night all of them go round together.
+import { clip, ease, max, min, mix, sin, wash } from './paintbox.js';
+import { RING, TAU, UNITS } from './size.js';
+import { CARD, FILM, card, cut, film, hang, outline, piece, round } from './knife.js';
+import { dragon } from './dragon.js';
+import { horse } from './horse.js';
+import { tiger } from './tiger.js';
+import { phoenix } from './phoenix.js';
 
-export function wheel(kit, how) {
-  const { gl } = kit,
-    W = 1024,
-    H = 256,
-    full = how === 'full' ? 2 : 1;
-  const S = sheets(kit, { pages: 4, most: 1200 });
-  const ring = kit.target(W * full, H * full, { round: true }),
-    stand = kit.target(256, 64, { round: true });
-  gl.bindTexture(gl.TEXTURE_2D, ring.t);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  const cat = S.paint(260, 130, (c) => {
-    c.fillStyle = '#1c0507';
-    c.beginPath();
-    c.ellipse(0, 0, 90, 34, 0, 0, TAU);
-    c.ellipse(92, -24, 30, 28, 0, 0, TAU);
-    for (const x of [-70, -40, 40, 66]) c.roundRect(x, 10, 16, 50, 6);
-    c.fill();
-    c.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 9; i++) {
-      c.beginPath();
-      c.ellipse(-66 + i * 16, -6, 3, 18, 0.3, 0, TAU);
-      c.fill();
+const [LONG, TALL] = UNITS,
+  QUARTER = LONG / 4,
+  DRIFT = 74, // units a second that it goes by itself
+  RUSH = 460, // and how much more when it is fanned hard
+  PARADE = 2350; // how long the dragon and his horses are together
+
+// what they run over, one tile of it: tufts of grass and curls of cloud
+function ground(c) {
+  const p = outline([[-132, 40, 1], [-132, 12, 1], [-104, 6], [-84, 12], [-60, 2], [-30, 9], [0, 3], [34, 10], [60, 2], [92, 11], [132, 12, 1], [132, 40, 1]]); // prettier-ignore
+  card(c, p);
+  for (const [x, n, l] of [[-96, 5, 34], [-20, 7, 44], [16, 4, 26], [78, 6, 38]])
+    for (let i = 0; i < n; i++) {
+      const a = (i - (n - 1) / 2) * 0.3,
+        k = l * (1 - 0.24 * Math.abs(a) * 2);
+      card(c, outline([[x + i * 4 - n * 2 - 3, 14], [x + i * 4 - n * 2 + Math.sin(a) * k * 0.5, 14 - k * 0.6], [x + i * 4 - n * 2 + Math.sin(a) * k, 14 - k, 1], [x + i * 4 - n * 2 + 3, 14]])); // prettier-ignore
     }
-    c.globalCompositeOperation = 'source-over';
-    c.fillStyle = '#ffb020';
-    c.beginPath();
-    c.ellipse(100, -28, 7, 5, 0, 0, TAU);
-    c.fill();
+  cut(c, () => {
+    for (let x = -120; x < 130; x += 16) c.fill(round(x, 24, 3));
   });
-  let turn = 0;
+}
+function cloud(c) {
+  c.strokeStyle = CARD;
+  const swirl = (x, y, r, way) => {
+    c.lineWidth = 6;
+    c.beginPath();
+    for (let i = 0; i <= 30; i++) {
+      const t = i / 30,
+        a = way * (0.3 + t * TAU * 1.2),
+        k = r * (1 - 0.82 * t);
+      c.lineTo(x + Math.cos(a) * k, y - Math.sin(a) * k);
+    }
+    c.stroke();
+  };
+  film(c, outline([[-66, 16], [-70, -2], [-50, -14], [-34, -30], [-8, -30], [6, -18], [26, -24], [44, -10], [66, -2], [62, 14], [20, 20], [-30, 20]]), wash(c, 0, -30, 0, 20, FILM.cream, FILM.gold), 5); // prettier-ignore
+  swirl(-20, -8, 17, 1);
+  swirl(28, -4, 13, -1);
+}
+
+export function wheel(kit, S, how) {
+  const { gl } = kit,
+    k = how === 'full' ? 4 / 3 : 2 / 3;
+  const ring = kit.target(LONG * k, TALL * k, { round: true }),
+    stand = kit.target(384, 128, { round: true });
+  for (const q of [ring, stand]) {
+    gl.bindTexture(gl.TEXTURE_2D, q.t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  const who = {},
+    P = {};
+  let run = 0, // units that it has gone
+    fast = 1, // 1 is its own speed
+    steps = 0;
+
+  // a thing in the middle of quarter `i`, moved by x
+  const at = (i, x, y, size, draw) => {
+    for (const wrap of [0, LONG, -LONG]) {
+      const X = LONG / 2 + i * QUARTER + x + wrap;
+      if (X < -900 || X > LONG + 900) continue;
+      S.look(X, y, size);
+      draw();
+    }
+    S.look();
+  };
   return {
-    S,
     ring,
     stand,
-    fine: (W * full) / (TAU * RING[0]),
-    get turn() {
-      return turn;
+    fine: (LONG * k) / (TAU * RING[0]),
+    get run() {
+      return run;
     },
-    step(dt) {
-      turn += dt * 0.3;
+    get fast() {
+      return fast;
     },
-    draw() {
-      for (const k of [0, 1, 2]) {
-        const x = (((turn / TAU + k / 3) % 1) * W + W) % W;
-        S.put(cat, x, 128);
-        S.put(cat, x - W, 128);
+    // the pieces are cut one animal after the other, so that a weak phone can breathe in between
+    *cut() {
+      who.dragon = dragon(S);
+      yield;
+      who.tiger = tiger(S);
+      yield;
+      who.horse = horse(S);
+      yield;
+      who.phoenix = phoenix(S);
+      yield;
+      P.ground = piece(S, [-132, -36, 132, 40], ground);
+      P.cloud = piece(S, [-76, -40, 74, 28], cloud);
+    },
+    step(dt, heat) {
+      // it is heavy: it takes a while to be fast, and longer to be slow again
+      const goal = 1 + (RUSH / DRIFT) * heat;
+      fast += (goal - fast) * (1 - Math.exp(-dt * (goal > fast ? 2.2 : 0.9)));
+      run += dt * DRIFT * fast;
+      steps += dt * (0.55 + 1.75 * clip((fast - 1) / 4));
+    },
+    // `s`: { u, time, look, wide } and what else is going on
+    draw(s) {
+      const { u, time } = s,
+        gait = clip((fast - 1.15) / 2.6),
+        out = clip((u - 3.42) / 0.1);
+      const near = (i) => max(0, 1 - Math.abs(u - i));
+      const floor = (i, y, size, alpha = 1) => {
+        const w = 262 * size;
+        const x0 = LONG / 2 + i * QUARTER - ((run * 0.9) % w);
+        for (let n = -2; n < 4; n++) hang(S, P.ground, x0 + n * w, y, 0, { size, alpha });
+      };
+      const clouds = (i, list) => {
+        for (const [x, y, size, slow] of list) {
+          const w = 900,
+            X = ((((x - run * slow) % w) + w) % w) - w / 2;
+          at(i, X, y, 1, () => hang(S, P.cloud, 0, 0, 0, { size }));
+        }
+      };
+
+      if (out < 1) {
+        /* the dragon, and what comes after him */
+        if (near(0) > 0) {
+          const p = ((((run * 1.25 + (s.enter ?? 0)) % PARADE) + PARADE) % PARADE) - 560;
+          at(0, p, 366, 1.34, () => who.dragon.draw({ time, wild: gait, mouth: s.roar ?? 0.35 + 0.2 * sin(time * 0.8), look: s.look })); // prettier-ignore
+          for (const [i, back] of [[0, 1330], [1, 1690]]) at(0, p - back, 404 - 26 * i, 0.94, () => who.horse.draw({ t: steps + i * 0.37, time, gait: max(0.35, gait) })); // prettier-ignore
+        }
+        /* the tiger: so near to the flame that he is larger than the wall */
+        if (near(2) > 0) {
+          const x = (u - 2) * 640 + (s.tiger?.x ?? 0);
+          floor(2, 446, 1.7, ease(near(2) * 2));
+          at(2, x - 176, 262, 1.8, () => who.tiger.draw({ t: steps * 0.8, time, gait, look: s.look, leap: s.tiger?.leap ?? 0, blink: s.blink })); // prettier-ignore
+        }
+        /* the phoenix */
+        if (near(3) > 0) {
+          const x = (u - 3) * 520;
+          clouds(3, [[0, 100, 0.9, 0.16], [430, 520, 1.3, 0.24], [700, 260, 0.7, 0.12]]); // prettier-ignore
+          at(3, x + 46, 214, 0.86, () => who.phoenix.draw({ time, flap: max(0.22, gait), open: s.phoenix?.open ?? 1, ends: s.phoenix?.ends, lean: -0.12 })); // prettier-ignore
+        }
+        s.play?.(at);
+      } else {
+        // one turn of the whole wheel, as somebody outside sees it
+        const go = run % LONG;
+        for (let i = 0; i < 4; i++) floor(i, 590, 1);
+        const pass = (i, y, size, draw) => at(i, go, y, size, draw);
+        pass(0.3, 210, 0.8, () => who.dragon.draw({ time, wild: 0.4, look: [0, 0] }));
+        pass(1.1, 440, 1.1, () => who.tiger.draw({ t: steps, time, gait }));
+        pass(1.9, 300, 0.8, () => who.phoenix.draw({ time, flap: 0.5 }));
+        pass(2.7, 430, 1.15, () => who.horse.draw({ t: steps + 0.3, time }));
       }
       gl.clearColor(0, 0, 0, 0);
       kit.onto(ring);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      S.draw(W, H);
+      S.draw(LONG, TALL);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, ring.t);
       gl.generateMipmap(gl.TEXTURE_2D);
+    },
+    // whoever stands on the tray gets a shadow too: `draw` puts them in units of the wire
+    shade(draw) {
       kit.onto(stand);
       gl.clear(gl.COLOR_BUFFER_BIT);
+      draw();
+      S.draw(LONG, TALL);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, stand.t);
+      gl.generateMipmap(gl.TEXTURE_2D);
     },
   };
 }

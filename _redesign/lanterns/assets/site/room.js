@@ -6,25 +6,35 @@
 //
 //   const r = room(kit, how);     how: 'full' or 'light'
 //   r.draw(eye, { … })            all of the window
-import { FOOT, HEAD, REACH, RIB, RING, TAU, TRAY, VANES } from './size.js';
+import { DOOR, FOOT, HEAD, REACH, RIB, RING, TAU, TRAY, VANES } from './size.js';
 import { HEAD as START } from './stage/card.js';
 
-const f = (x) => (Number.isInteger(x) ? x + '.0' : String(x));
+const f = (x) => (Number.isInteger(x) ? x + '.0' : x.toFixed(6));
 const LOOK = (full) => `${START}
+#define STEPS ${full ? 14 : 7}
 #define TAU 6.2831853
 uniform vec3 eye, front, right, up; // right and up reach to the edge of the window
 uniform vec3 flame; // its middle
 uniform vec4 fire; // how bright, how wide, how far its light has come, how hot it is in here
-uniform vec4 spin; // the vanes, how fine the ring's picture is, from outside, how high the lantern has gone
+uniform vec4 spin; // the vanes, how fine the ring's picture is, how wide the door in the paper is, the stars' way
+uniform vec4 deep; // how far down the ground is, how much of the name is on the clouds, and of the clouds
 uniform vec4 burn; // how far the name has burnt, how it glows, its edges, the cloud's light
 uniform vec4 seen; // the window in px, how wide one px is, the time
 uniform vec4 page[2]; // where words stand, in px
 uniform vec2 plain; // above 0 light paper for dark words, below 0 the shade for light ones
+uniform float cards, close; // how much of the paper animals themselves is seen, on the far side of the wire and on the near one
 uniform sampler2D ring, stand, cuts, paper, cloud;
 
 float line(float x, float w, float soft) { return 1.0 - smoothstep(w, w + soft, abs(x)); }
 // light as a flame gives it: a little is red, more is gold, a lot is cream
 vec3 warm(vec3 i, float back) { return 1.0 - exp(-i * vec3(3.4, 1.42, 0.46) - back * vec3(2.7, 0.52, 0.26)); }
+
+// four sheets of dyed paper, one for each place: natural, vermilion, young green, rose
+vec3 dye(float a) {
+  float q = mod(a / TAU * 4.0 + 0.5, 4.0), i = floor(q);
+  vec3 c = i < 0.5 ? vec3(1.0) : i < 1.5 ? vec3(1.0, 0.56, 0.62) : i < 2.5 ? vec3(0.62, 0.98, 1.16) : vec3(1.0, 0.62, 1.3);
+  return c * (1.0 - 0.24 * smoothstep(0.022, 0.018, q - i));
+}
 
 // how much of the flame gets to p, for each colour, past the vanes, the animals and whoever stands beside the wick
 vec3 reaches(vec3 p, vec3 n, float soft) {
@@ -47,16 +57,80 @@ vec3 reaches(vec3 p, vec3 n, float soft) {
     float shut = smoothstep(0.22, 0.52, k) * smoothstep(0.1, 0.2, r);
     pass *= 1.0 - 0.8 * mix(shut, 0.0, smoothstep(${f(VANES[1] - 0.05)}, ${f(VANES[1] + 0.05)}, r));
   }
-  return pass * falls * fire.x * smoothstep(fire.z, fire.z - 0.5, sqrt(far)) * 1.18 / (0.3 + 0.7 * far);
+  return pass * falls * fire.x * smoothstep(fire.z, fire.z - 0.5, sqrt(far)) * 1.24 / (0.48 + 0.52 * far);
 }
 
+// what is missing from the paper there: more than a half is a hole
+float missing(vec2 at, float rough) {
+  vec2 cut = textureLod(cuts, vec2(at.x / TAU + 0.5, (at.y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
+  // a letter burns from the middle of its strokes outwards
+  float hole = max(cut.r + rough * 0.12, cut.g + rough * 0.07 - (1.0 - burn.x) * 0.62);
+  if (spin.z > 0.0) {
+    vec2 k = vec2(mod(at.x, TAU) - ${f(DOOR[0])}, at.y - ${f(DOOR[1])});
+    float w = atan(k.y, k.x);
+    float edge = spin.z * (1.0 + 0.1 * sin(w * 3.0 + 1.0) + 0.07 * sin(w * 7.0) + 0.035 * sin(w * 17.0 + 2.0));
+    hole = max(hole, 0.5 + (edge - length(k)) / ${f(REACH * 2)} + rough * 0.3);
+  }
+  return hole;
+}
+// the lantern's own light on the way to the clouds: what comes through its holes in the direction of p
+vec3 beam(vec3 p, float soft) {
+  vec3 e = p - flame;
+  float r = length(e.xz), y = flame.y + e.y / r;
+  if (r < 1.0 || y > ${f(HEAD)} || y < 0.45) return vec3(0.0);
+  float a = atan(e.x, -e.z);
+  vec2 cut = textureLod(cuts, vec2(a / TAU + 0.5, (y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
+  vec4 s = textureLod(ring, vec2(a / TAU + 0.5, (flame.y + (y - flame.y) * ${f(RING[0])} - ${f(RING[1])}) / ${f(RING[2])}), 2.0);
+  return smoothstep(0.5 - soft, 0.5 + soft, max(cut.r, cut.g)) * (1.0 - 0.86 * s.a + s.rgb * 0.7);
+}
 vec3 night(vec3 d) {
-  float high = d.y / max(0.2, length(d.xz)), round1 = atan(d.x, -d.z);
-  vec3 c = mix(vec3(0.24, 0.1, 0.3), vec3(0.035, 0.045, 0.17), smoothstep(-0.55, 0.75, high));
-  c = mix(c, vec3(0.012, 0.014, 0.07), smoothstep(0.5, 1.9, high));
-  vec2 q = vec2(round1 * 0.95, high * 0.95 + spin.w);
-  float s = textureLod(paper, q, 0.0).b;
-  return c + s * mix(vec3(1.0, 0.62, 0.26), vec3(0.75, 0.86, 1.0), smoothstep(0.02, 0.3, high)) * smoothstep(-0.9, -0.3, high);
+  d = normalize(d);
+  float high = d.y, round1 = atan(d.x, -d.z);
+  vec3 low = vec3(0.34, 0.13, 0.27), c = mix(low, vec3(0.085, 0.06, 0.23), smoothstep(-0.05, 0.28, high));
+  c = mix(c, vec3(0.018, 0.022, 0.105), smoothstep(0.12, 0.75, high));
+  c += vec3(0.36, 0.13, 0.05) * exp(-abs(high + 0.01) * 13.0) * (0.6 + 0.4 * cos(round1 - 0.5));
+  vec2 q = vec2(round1 * 0.95, high * 1.3 + spin.w);
+  float s = textureLod(paper, q, 0.0).b * smoothstep(0.0, 0.25, high);
+  c += s * vec3(0.8, 0.88, 1.0);
+  if (deep.z > 0.0 && high > -0.02) {
+    vec2 w = d.xz / (high + 0.42);
+    vec4 n = textureLod(cloud, w * 0.17 + vec2(seen.w * 0.0016, 0.13), 0.0), m = textureLod(cloud, w * 0.41 + vec2(0.4, seen.w * 0.0011), 0.0);
+    float thick = n.r * 0.62 + m.r * 0.38, k = smoothstep(0.4, 0.62, thick) * smoothstep(-0.02, 0.16, high);
+    vec3 lit = mix(vec3(0.07, 0.05, 0.17), vec3(0.32, 0.13, 0.22), smoothstep(0.75, 0.05, high));
+    lit += vec3(0.22, 0.09, 0.07) * smoothstep(0.52, 0.7, thick) * smoothstep(0.62, 0.5, n.g);
+    c = mix(c, lit, k * 0.8 * deep.z);
+    if (deep.y > 0.0) {
+      // the name again: the light through its letters reaches the clouds
+      vec3 o1 = eye - flame;
+      float B = dot(o1, d), t = -B + sqrt(B * B - dot(o1, o1) + 196.0);
+      vec3 name = beam(eye + d * t, 0.24);
+      c += name * vec3(1.0, 0.66, 0.27) * (0.34 + 1.25 * smoothstep(0.3, 0.66, thick)) * deep.y;
+      // and is seen in the air on its way there
+      vec3 way = vec3(0.0);
+      float shake = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453), near = length(o1);
+      for (int i = 0; i < STEPS; i++) {
+        float x = (float(i) + shake) / float(STEPS), l = near * 0.8 + (t - near * 0.8) * x * x;
+        way += beam(eye + d * l, 0.12) / (0.55 + 0.3 * l);
+      }
+      c += way / float(STEPS) * vec3(1.0, 0.55, 0.2) * 0.62 * deep.y;
+    }
+  }
+  if (high < 0.0) {
+    // the ground: hills, a river that has the sky in it, and the lamps of a town
+    float t = (deep.x + eye.y) / -high, fog = exp(-t * 0.0045);
+    vec2 p = eye.xz + d.xz * t;
+    vec4 n = textureLod(cloud, p * 0.0042 + 0.2, 0.0);
+    float river = abs(p.x + 26.0 * sin(p.y * 0.021) + 13.0 * sin(p.y * 0.05 + 1.0) - 14.0) - 5.0 - 5.0 * n.r;
+    vec3 g = mix(vec3(0.02, 0.03, 0.075), vec3(0.05, 0.05, 0.12), n.g);
+    float town = smoothstep(0.5, 0.62, n.r) * smoothstep(34.0, 12.0, abs(river));
+    float lamp = textureLod(paper, p * 0.028, 0.0).b + textureLod(paper, p * 0.017 + 0.4, 0.0).b;
+    g += min(1.4, lamp * 2.4) * vec3(1.0, 0.55, 0.18) * (0.14 + town);
+    g += town * vec3(0.16, 0.06, 0.03);
+    float wet = smoothstep(1.2, -1.2, river);
+    g = mix(g, vec3(0.2, 0.13, 0.33) + vec3(0.7, 0.32, 0.1) * smoothstep(0.62, 0.8, textureLod(cloud, p * vec2(0.09, 0.02), 0.0).b), wet * 0.8);
+    c = mix(c, g, fog * smoothstep(0.0, -0.03, high));
+  }
+  return c;
 }
 
 // the paper from inside
@@ -65,9 +139,7 @@ vec3 inside(vec3 p, vec3 d, float px) {
   vec2 at = vec2(a, p.y);
   vec4 grain = textureLod(paper, at * 0.8, 0.0);
   vec2 cut = textureLod(cuts, vec2(a / TAU + 0.5, (p.y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
-  float rough = grain.r - 0.5;
-  // a letter burns from the middle of its strokes outwards
-  float hole = max(cut.r + rough * 0.12, cut.g + rough * 0.07 - (1.0 - burn.x) * 0.62);
+  float rough = grain.r - 0.5, hole = missing(at, rough);
   float soft = max(0.012, px / ${f(REACH * 2)});
   float open = smoothstep(0.5 - soft, 0.5 + soft, hole);
   if (p.y < ${f(FOOT)} || p.y > ${f(HEAD)}) open = 1.0;
@@ -81,15 +153,15 @@ vec3 inside(vec3 p, vec3 d, float px) {
   float back = fire.x * 0.36 * exp(-0.7 * abs(p.y - flame.y)) * smoothstep(fire.z, fire.z - 0.6, length(p - flame));
   float body = 0.8 + 0.34 * grain.r + 0.3 * (grain.g - 0.4);
   // where two sheets are pasted together the light has to get through both
-  float seam = abs(fract(a * 7.0 / TAU + 0.21) - 0.5) * TAU / 7.0;
+  float seam = (0.5 - abs(fract(a * 12.0 / TAU + 0.5) - 0.5)) * TAU / 12.0;
   body *= 1.0 - 0.13 * line(seam, 0.022, 0.003) - 0.12 * line(seam - 0.022, 0.0015, 0.003);
   // the name is there as a scorch before it burns through, and every hole has a brown edge
   float char1 = smoothstep(0.42, 0.52, cut.g + rough * 0.05) * burn.z + smoothstep(0.16, 0.5, hole) * 0.62;
   body *= 1.0 - 0.3 * exp(-abs(off) / 0.013);
-  vec3 c = warm(i * body, back * body);
+  vec3 c = warm(i * body, back * body) * dye(a);
   c *= mix(vec3(1.0), vec3(0.3, 0.1, 0.07), min(1.0, char1 * char1));
   // the cut edge of the paper catches the light
-  c += line(hole - 0.47, 0.012, 0.02 + soft) * (1.0 - open) * vec3(1.0, 0.72, 0.36) * 0.55 * min(1.0, i.r * 1.4);
+  c += line(hole - 0.47, 0.012, 0.02 + soft) * (1.0 - open) * vec3(1.0, 0.74, 0.4) * 0.62 * min(1.0, 0.3 + i.r * 1.2);
   // hoops of split bamboo
   float w = 0.0085, h = off / w;
   float rod = 1.0 - smoothstep(1.0, 1.0 + px / w, abs(h));
@@ -105,6 +177,7 @@ vec3 inside(vec3 p, vec3 d, float px) {
   c = mix(c, warm(i * 0.12, back * 0.2) * vec3(0.7, 0.4, 0.4), end);
   // what still glows
   float hot = burn.y * exp(-abs(hole - 0.49) * 26.0) * step(0.02, cut.g);
+  hot += smoothstep(0.0, 0.1, spin.z) * exp(-abs(hole - 0.44) * 16.0) * step(cut.g, 0.02);
   c += hot * vec3(1.5, 0.42, 0.08);
   return mix(c, out1, open);
 }
@@ -114,8 +187,7 @@ vec3 skin(vec3 p, vec3 d, float px, out float open) {
   float a = atan(p.x, -p.z);
   vec2 at = vec2(a, p.y);
   vec4 grain = textureLod(paper, at * 0.8, 0.0);
-  vec2 cut = textureLod(cuts, vec2(a / TAU + 0.5, (p.y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
-  float rough = grain.r - 0.5, hole = max(cut.r + rough * 0.12, cut.g + rough * 0.07);
+  float rough = grain.r - 0.5, hole = missing(at, rough);
   float soft = max(0.012, px / ${f(REACH * 2)});
   open = smoothstep(0.5 - soft, 0.5 + soft, hole);
   if (open >= 1.0) return vec3(0.0);
@@ -125,12 +197,13 @@ vec3 skin(vec3 p, vec3 d, float px, out float open) {
   float back = fire.x * 0.42 * exp(-0.6 * abs(p.y - flame.y));
   float body = (0.74 + 0.4 * grain.r + 0.3 * (grain.g - 0.4)) * (1.0 - 0.34 * exp(-abs(off) / 0.02));
   vec3 c = 1.0 - exp(-i * body * vec3(3.2, 1.12, 0.25) - back * body * vec3(2.9, 0.62, 0.2));
+  c = mix(c, c * dye(a), 0.45) * 1.12;
   float side = 1.0 - abs(dot(normalize(d), out1));
   c = mix(c, c * vec3(0.55, 0.3, 0.42) + vec3(0.05, 0.05, 0.16), side * side * 0.85);
   c *= 1.0 - 0.45 * line(off, 0.0075, px + 0.002);
   c *= mix(vec3(1.0), vec3(0.3, 0.1, 0.07), smoothstep(0.12, 0.5, hole) * 0.8);
   c += line(hole - 0.47, 0.014, 0.03 + soft) * vec3(1.0, 0.6, 0.24) * 0.7;
-  c += burn.y * exp(-abs(hole - 0.47) * 20.0) * vec3(1.6, 0.42, 0.06) * step(0.01, cut.r);
+  c += smoothstep(0.0, 0.1, spin.z) * exp(-abs(hole - 0.44) * 16.0) * vec3(1.5, 0.4, 0.06);
   float end = max(smoothstep(${f(HEAD - 0.1)}, ${f(HEAD - 0.095)}, p.y), smoothstep(${f(FOOT + 0.1)}, ${f(FOOT + 0.095)}, p.y));
   c = mix(c, vec3(0.24, 0.03, 0.05) + vec3(0.25, 0.12, 0.1) * pow(side, 3.0), end);
   return c;
@@ -142,7 +215,7 @@ vec3 tray(vec3 p, vec3 d, float px) {
   // darkest right under the lamp
   i *= smoothstep(0.07, 0.24, r);
   vec4 grain = textureLod(paper, p.xz * 1.3, 0.0);
-  vec3 c = warm(i * 0.17 * (0.7 + 0.6 * grain.g), fire.x * 0.045) * vec3(0.72, 0.42, 0.44);
+  vec3 c = warm(i * 0.075 * (0.8 + 0.4 * grain.g), fire.x * 0.016) * vec3(0.8, 0.36, 0.42);
   // brass laid into the lacquer
   float inlay = line(r - 0.6, 0.004, px) + line(r - 0.5, 0.003, px);
   float w = abs(fract(a * 18.0 / TAU) - 0.5) * 2.0;
@@ -152,8 +225,8 @@ vec3 tray(vec3 p, vec3 d, float px) {
   vec3 m = vec3(d.x, -d.y, d.z);
   float A = dot(m.xz, m.xz), B = dot(p.xz, m.xz), C = r * r - 1.0;
   vec3 q = p + m * (-B + sqrt(B * B - A * C)) / A;
-  float shine = 0.07 + 0.5 * pow(1.0 - clamp(m.y / length(m), 0.0, 1.0), 4.0);
-  if (q.y < ${f(HEAD)}) c += shine * warm(reaches(q, vec3(-q.x, 0.0, -q.z), 2.0), fire.x * 0.2);
+  float shine = 0.1 + 0.62 * pow(1.0 - clamp(m.y / length(m), 0.0, 1.0), 4.0);
+  if (q.y < ${f(HEAD)}) c += shine * warm(reaches(q, vec3(-q.x, 0.0, -q.z), 2.0), fire.x * 0.2) * dye(atan(q.x, -q.z));
   vec3 to = flame - p;
   float near = length(cross(to, m)) / length(m);
   c += fire.x * vec3(1.0, 0.66, 0.3) * (exp(-near * near * 700.0) * 0.8 + exp(-near * near * 60.0) * 0.2);
@@ -200,11 +273,23 @@ void main() {
             vec3 k = g.rgb / g.a, to = q - flame;
             float film = smoothstep(0.24, 0.6, max(k.r, k.g)), l = fire.x / (0.45 + 1.7 * dot(to, to));
             vec3 red = 1.0 - exp(-l * vec3(1.5, 0.17, 0.1) * (0.7 + 0.8 * textureLod(paper, vec2(a * 3.4, h * 0.9), 0.0).g));
-            c = mix(c, mix(red, min(vec3(1.0), k * (0.35 + 0.75 * l)), film), g.a);
+            c = mix(c, mix(red, min(vec3(1.0), k * (0.35 + 0.75 * l)), film), g.a * cards);
           }
         } else if (h >= 1.0 && q.y < ${f(VANES[0])}) {
-          float w = (abs(fract(a * 14.0 - spin.x * 14.0 / 12.0) - 0.5) * ${f((RING[0] * TAU) / 14)});
-          c = mix(c, vec3(0.36, 0.1, 0.05) * fire.x, line(w, 0.0022, r * seen.z) * 0.75);
+          float w = (abs(fract(a * 12.0 - spin.x) - 0.5) * ${f((RING[0] * TAU) / 12)});
+          c = mix(c, vec3(0.36, 0.1, 0.05) * fire.x, line(w, 0.0008, r * seen.z) * 0.5 * cards);
+        }
+      }
+    }
+    // and the ones that pass right in front of the eye: dark, with the flame behind their windows
+    if (close > 0.0 && G > 0.0) {
+      float r = (-B - sqrt(G)) / A;
+      if (r > max(from, 0.02)) {
+        vec3 q = eye + d * r;
+        float h = (q.y - ${f(RING[1])}) / ${f(RING[2])};
+        if (h > 0.0 && h < 1.0) {
+          vec4 g = textureLod(ring, vec2(atan(q.x, -q.z) / TAU + 0.5, h), log2(max(1.0, (seen.z * r + 0.007 * abs(r - 0.7)) * spin.y)));
+          c = mix(c, c * g.rgb * vec3(1.0, 1.3, 1.8) + vec3(0.09, 0.012, 0.012) * g.a, g.a * close * smoothstep(0.1, 0.3, r));
         }
       }
     }
@@ -236,7 +321,7 @@ void main() {
     vec2 e = min(dot1 - page[n].xy, page[n].zw - dot1);
     float k = smoothstep(-34.0, 30.0, min(e.x, e.y)) * abs(plain[n]);
     if (k <= 0.0) continue;
-    c = mix(c, plain[n] > 0.0 ? mix(vec3(0.93, 0.6, 0.27), vec3(1.0, 0.84, 0.5), c) : c * vec3(0.2, 0.17, 0.22) + vec3(0.03, 0.008, 0.02), k);
+    c = mix(c, plain[n] > 0.0 ? mix(vec3(0.94, 0.66, 0.34), vec3(1.0, 0.9, 0.62), c) * mix(vec3(1.0), dye(atan(d.x, -d.z)), 0.3) : c * vec3(0.2, 0.17, 0.22) + vec3(0.03, 0.008, 0.02), k);
   }
   vec2 e = v - 0.5;
   c *= 1.0 - dot(e, e) * 0.5 * vec3(0.7, 1.0, 0.85);
