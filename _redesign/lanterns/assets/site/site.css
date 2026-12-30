@@ -22,7 +22,7 @@
   --exits-gap: clamp(1.1rem, 2.6vw, 3.4rem);
   --aside-w: 34ch;
   --way: 120svh;
-  background: linear-gradient(#070b1c, #16183a 46%, #2c2140 56%, #0a0f22 58%);
+  background: #0a0f22 linear-gradient(#070b1c, #16183a 46%, #2c2140 56%, #0a0f22 58%);
   color: var(--ink);
   font: 600 clamp(1.05rem, 0.98rem + 0.32vw, 1.26rem)/1.5 var(--body);
   isolation: isolate;
