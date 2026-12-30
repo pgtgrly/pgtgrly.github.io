@@ -1,0 +1,56 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+# For a short time only: the repo's own full check, on many machines side by side.
+name: Check in parts
+on:
+  push:
+    paths: ['look/check.json']
+permissions:
+  contents: write
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.job.outputs.parts }}
+      rounds: ${{ steps.job.outputs.rounds }}
+      slot: ${{ steps.job.outputs.slot }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: job
+        run: python3 -c "
+          import json; j=json.load(open('look/check.json')); n=j['machines'];
+          print('parts='+json.dumps([' '.join(j['names'][i::n]) for i in range(n)])); print('rounds='+j.get('rounds','')); print('slot='+j.get('slot','-check'))" >> "$GITHUB_OUTPUT"
+  check:
+    needs: split
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.split.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: claude/world-loaders, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - uses: actions/setup-node@v6
+        with: { node-version: '24' }
+      - run: cd _redesign/_tools && npm install --no-audit --no-fund && npx playwright install --with-deps chromium >/dev/null
+      - env: { ROUNDS: '${{ needs.split.outputs.rounds }}', EVERY: '1' }
+        run: mkdir -p out; _redesign/_tools/worlds check ${{ matrix.part }} --at-once 2 > "out/${{ strategy.job-index }}.check.txt" 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'check-${{ strategy.job-index }}', path: out, retention-days: 1 }
+  keep:
+    needs: [split, check]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'check-*', path: got, merge-multiple: true }
+      - run: |
+          git config user.name Claude && git config user.email noreply@anthropic.com
+          git checkout -q --orphan pics && git rm -rfq . && mkdir -p pics && cp -r got/. pics/ && rm -rf got && echo "${{ github.sha }}" > pics/of.txt
+          git add -A pics && git commit -q -m "What the check says" && git push -q -f origin pics:claude/world-loaders-pics${{ needs.split.outputs.slot }}
