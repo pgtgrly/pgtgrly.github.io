@@ -201,7 +201,7 @@ async function start() {
         w = W * 0.965 - x;
       rows = [first, second].map((text, i) => ({ text, box: [x, H * (i ? 0.51 : 0.24), w, H * (i ? 0.3 : 0.2)], long: w * 0.036, thick: w * 0.022 })); // prettier-ignore
     } else rows = [line([first, second].filter(Boolean).join(' '), H * 0.36, H * 0.6, W * 0.0165, W * 0.022)];
-    flock.fit(from, rows.filter((r) => r.text), { width: W, night, wide: !tall }); // prettier-ignore
+    flock.fit(from, rows.filter((r) => r.text), { width: W, night, wide: !tall, calm: s.calm }); // prettier-ignore
   }
 
   const plan = {

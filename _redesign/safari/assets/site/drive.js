@@ -13,7 +13,7 @@ const DT = 1 / 30,
   DOTS = { full: 2600000, light: 450000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
-  HELD = [0, 0.5, 1, 1.5, 2, 2.56, 3, 3.56, 4]; // without movement the camera stands at these, and between two it is dark
+  HELD = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.34, 4]; // without movement the camera stands at these, and between two it is dark
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 
@@ -221,11 +221,17 @@ export async function drive(gl, canvas, plan) {
     plan.jump(s);
   }
   // Nothing moves by itself: one picture for each place on the page
+  let shown = -1;
   function rest() {
+    const again = dirty;
     if (dirty) measure();
     position(where());
-    plan.jump(s);
-    run(1);
+    // whoever arrives finds everybody in their places: the time that takes is over before the picture is
+    if (again || s.u !== shown) {
+      plan.jump(s);
+      run(s.u === shown ? 1 : 45);
+      shown = s.u;
+    }
     paint();
   }
   let asked = 0;

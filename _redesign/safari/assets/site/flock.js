@@ -117,7 +117,7 @@ export function flock({ st, air, tall, full, next, noise }) {
       return W;
     },
     // where everybody runs: letters that read well from `eye`, whatever the ground does to them
-    fit(eye, rows, { width, night = false, wide = false } = {}) {
+    fit(eye, rows, { width, night = false, wide = false, calm = false } = {}) {
       close = wide && !night ? 1 : 0;
       W = width;
       const ground = (x, y, up = 0) => {
@@ -172,8 +172,8 @@ export function flock({ st, air, tall, full, next, noise }) {
             gx: gx - 0.15 * size,
             gz,
             size: name === 'impala' ? size * 1.15 : size,
-            x: was?.x ?? gx + (dice() - 0.6) * 10,
-            z: was?.z ?? gz + (dice() - 0.5) * 6,
+            x: calm ? gx - 0.15 * size : (was?.x ?? gx + (dice() - 0.6) * 10),
+            z: calm ? gz : (was?.z ?? gz + (dice() - 0.5) * 6),
             vx: 0,
             vz: 0,
             up: 0,
