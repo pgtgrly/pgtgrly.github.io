@@ -8,6 +8,7 @@ import {
   between,
   clamp,
   disc,
+  figure,
   glow,
   line,
   lump,
@@ -33,12 +34,13 @@ import { LIT } from './moods.js';
 
 const THROW = 2.6; // seconds a throw takes
 const SWING = 0.55; // of them until the ball leaves the hand
-const TONES = [
+export const TONES = [
   ['#ff8fc4', '#c98bff', '#fff0cf'],
   ['#7fd4ff', '#5f8bff', '#eafcff'],
   ['#ffc27a', '#ff7a8a', '#fffbe0'],
 ];
 
+const SEAT = 0.36; // where on the rock the chair is
 const BEGUN = 3.9; // how far down the page the first of the name's galaxies lights up
 const DAWN = 0.5; // seconds until one that has caught is as bright as it stays
 
@@ -157,6 +159,10 @@ export class Edge {
       q.awake += (near - q.awake) * (1 - Math.exp(-dt * (near > q.awake ? 6 : 0.7)));
     }
   }
+  // it has left his hand
+  get flying() {
+    return this.thrown >= SWING;
+  }
   sizeOf() {
     return this.rock[2] * 0.82;
   }
@@ -172,8 +178,7 @@ export class Edge {
   // `threads` how much there is of them
   draw(c, s, { zoom = 1, rise = 0, threads = 1 } = {}) {
     const { near, fire, time: t } = s,
-      all = clamp(this.age / this.whole),
-      since = this.age - this.whole;
+      all = clamp(this.age / this.whole);
     night(c, s, 0, K, { ...this.words, y: this.words.y + this.below - this.lift });
     const { q, x, y } = this.ours(s, zoom);
     for (const k of new Set([c, fire])) {
@@ -186,7 +191,9 @@ export class Edge {
       }
     }
     this.web(c, s, t, threads);
-    this.letters(c, fire, t, zoom);
+    this.gas(c, 0.2 * all ** 3);
+    this.letters(c, fire, t);
+    if (zoom === 1) this.shake(c, fire);
     for (const k of new Set([c, fire])) k.restore();
     for (const k of new Set([c, near, fire])) {
       k.save();
@@ -197,7 +204,7 @@ export class Edge {
       trail(fire, this.trace, 9 * s.e * this.small);
     }
     this.end(near, s, t);
-    if (!rise && this.thrown >= SWING) {
+    if (!rise && this.flying) {
       light(near, ...this.ball, 13 * s.e * this.small, t);
       disc(fire, ...this.ball, 17 * s.e * this.small, '#ffd27a');
     }
@@ -205,6 +212,11 @@ export class Edge {
     disc(fire, rx + r * 0.79, ry - r * 0.78, r * 0.07, '#ffd98a');
     disc(fire, rx + r * 0.02, ry - r * 0.2, r * 0.13, '#c98a3c');
     for (const k of new Set([c, near, fire])) k.restore();
+    this.lights(s, zoom, rise);
+  }
+  lights(s, zoom, rise) {
+    const all = clamp(this.age / this.whole),
+      since = this.age - this.whole;
     // it is the name that lights the rock, and everybody on it
     s.mood = LIT.edge;
     if (zoom === 1)
@@ -217,11 +229,9 @@ export class Edge {
     if (!rise) s.lamp = [this.ball[0], this.ball[1] - this.lift, 0.7 * this.small, 30 * s.e];
   }
 
-  // galaxies in the shape of letters: far and faint, until the light of the one before gets here
-  letters(c, fire, t, zoom) {
-    // the gas between them, which glows once they do
-    const all = clamp(this.age / this.whole) ** 3;
-    if (all)
+  // the gas between the letters' galaxies, which glows once they do
+  gas(c, much) {
+    if (much)
       for (const [wide, colour] of [
         [0.62, '#4a37b8'],
         [0.52, '#5a3fd0'],
@@ -230,16 +240,19 @@ export class Edge {
         [0.2, '#d79aff'],
       ]) {
         c.lineCap = c.lineJoin = 'round';
-        c.strokeStyle = thin(colour, 0.2 * all);
+        c.strokeStyle = thin(colour, much);
         c.lineWidth = this.sky.m * wide;
         c.stroke(this.paths);
       }
+  }
+  // galaxies in the shape of letters: far and faint, until the light of the one before gets here
+  letters(c, fire, t, put = (q, r, on, turn) => pinwheel(c, q.x, q.y, r, q.i, turn, TONES[q.i % 3])) {
     for (const q of this.name) {
       const a = this.age - q.at,
         on = clamp(a / 0.12),
         extra = on * (1 - clamp(a / DAWN)) ** 2;
       if (a > -0.2 && a < 0.16 && q.from)
-        for (const k of [c, fire])
+        for (const k of fire ? [c, fire] : [c])
           line(
             k,
             [
@@ -250,30 +263,33 @@ export class Edge {
             '#dfe9ff',
           );
       c.globalAlpha = q === this.first ? 1 : 0.3 + 0.7 * on;
-      pinwheel(c, q.x, q.y, q.r * (0.75 + 0.35 * on + 1.4 * extra), q.i, t * (1 + on * 5), TONES[q.i % 3]);
+      put(q, q.r * (0.75 + 0.35 * on + 1.4 * extra), on, t * (1 + on * 5));
       if (!on) continue;
       const shine = 0.72 + 0.28 * Math.sin(t * 2.2 + q.i * 1.7);
-      disc(c, q.x, q.y, q.r * (0.26 + 1.2 * extra), '#fffdf4');
-      disc(
-        fire,
-        q.x,
-        q.y,
-        q.r * (0.9 + 2.2 * extra),
-        thin(['#ff9ac8', '#9ac0ff', '#ffc890'][q.i % 3], shine),
-      );
+      if (fire || extra > 0.01) disc(c, q.x, q.y, q.r * (0.26 + 1.2 * extra), '#fffdf4');
+      if (fire)
+        disc(
+          fire,
+          q.x,
+          q.y,
+          q.r * (0.9 + 2.2 * extra),
+          thin(['#ff9ac8', '#9ac0ff', '#ffc890'][q.i % 3], shine),
+        );
       if (q.i % 23 === 0) twinkle(c, q.x, q.y, q.r * (0.6 + 1.6 * shine + 3 * extra), thin('#ffffff', shine));
     }
     c.globalAlpha = 1;
-    // the last one, and all of them shake
+  }
+  // the last one, and all of them shake
+  shake(c, fire) {
     const since = this.age - this.whole;
-    if (since > 0 && since < 1.8 && zoom === 1)
+    if (since > 0 && since < 1.8)
       for (const [late, wide, colour] of [
         [0, 0.34, '#b06bff'],
         [0.08, 0.18, '#ff9ac8'],
         [0.14, 0.07, '#ffffff'],
       ]) {
         const k = clamp((since - late) / 1.5);
-        for (const p of [c, fire])
+        for (const p of fire ? [c, fire] : [c])
           ring(
             p,
             this.sky.x,
@@ -286,6 +302,13 @@ export class Edge {
   }
 
   web(c, s, t, seen) {
+    this.strands(c, s, seen);
+    for (const q of this.knots) {
+      if (q.awake > 0.04) glow(c, q.x, q.y, q.r, '#ffd98a', { steps: 3, strength: 0.13 * q.awake, far: 2.2 });
+      pinwheel(c, q.x, q.y, q.r * (1 + q.awake * 0.22), q.i, t * (1 + q.awake * 3), TONES[q.i % 3]);
+    }
+  }
+  strands(c, s, seen) {
     for (const [i, { a, b }] of this.threads.entries()) {
       const far = Math.hypot(b.x - a.x, b.y - a.y),
         n = Math.round(far / (9 * s.e)),
@@ -304,10 +327,6 @@ export class Edge {
       }
       c.fill();
     }
-    for (const q of this.knots) {
-      if (q.awake > 0.04) glow(c, q.x, q.y, q.r, '#ffd98a', { steps: 3, strength: 0.13 * q.awake, far: 2.2 });
-      pinwheel(c, q.x, q.y, q.r * (1 + q.awake * 0.22), q.i, t * (1 + q.awake * 3), TONES[q.i % 3]);
-    }
   }
 
   // the last rock, and all they brought
@@ -317,40 +336,13 @@ export class Edge {
       dy = Math.sin(t * 0.6) * r * 0.02;
     c.save();
     c.translate(x, y + dy);
-    c.fillStyle = '#4a37a0';
-    soft(c, lump(0, r * 0.5, r * 1.18, 4, { wild: 0.07, n: 11, flat: 0.62 }));
-    c.fill();
-    c.fillStyle = '#6a52c9';
-    soft(c, lump(-r * 0.05, r * 0.42, r * 1.1, 4, { wild: 0.07, n: 11, flat: 0.52 }));
-    c.fill();
-    oval(c, 0, r * 0.02, r * 1.02, r * 0.13, '#8a72e6');
-    for (const [a, b, k] of [
-      [-0.62, 0.5, 0.11],
-      [0.2, 0.72, 0.14],
-      [0.7, 0.42, 0.09],
-      [-0.15, 0.4, 0.06],
-    ]) {
-      oval(c, a * r, b * r, k * r, k * r * 0.66, '#5642b4');
-      oval(c, a * r + k * r * 0.12, b * r + k * r * 0.14, k * r * 0.74, k * r * 0.46, '#4a37a0');
-    }
-    // a lamp, so that it knows the way back
-    line(
-      c,
-      [
-        [r * 0.93, r * 0.03],
-        [r * 0.93, -r * 0.72],
-      ],
-      r * 0.03,
-      '#2b2560',
-    );
-    bend(c, [r * 0.93, -r * 0.72], [r * 0.93, -r * 0.86], [r * 0.8, -r * 0.84], r * 0.03, '#2b2560');
+    if (c.stamp) figure(c, 'rock', [2.5, 2.7, 0.02, -0.2], (q) => this.rockOf(q, 1, z / r), 0, 0, r);
+    else this.rockOf(c, r, z / r, t);
     glow(c, r * 0.79, -r * 0.78, r * 0.06, '#ffe08a', {
       steps: 4,
       strength: 0.13,
       far: 4 + 0.2 * Math.sin(t * 2),
     });
-    disc(c, r * 0.79, -r * 0.78, r * 0.055, '#fff6c9');
-    // the chair came along
     const swing = this.thrown < THROW ? this.thrown : -1,
       up =
         swing >= 0
@@ -358,30 +350,48 @@ export class Edge {
             ? mix(0, 1, step(0, SWING * 0.7, swing))
             : 1 - step(SWING, SWING + 0.5, swing)
           : 0,
-      at = r * 0.36;
-    c.save();
-    c.translate(at, 0);
-    parasol(c, z * 0.9, t);
-    chair(c, z * 0.9);
-    c.restore();
+      at = r * SEAT;
     const wow = this.age > this.whole * 0.5 && this.age < this.whole + 2.6,
-      reach =
-        swing >= 0 ? [mix(-0.36, 0.1, up), mix(-0.2, -1.02, up)] : [-0.33, -0.12 + Math.sin(t * 1.4) * 0.01];
+      sat = [-0.33, -0.12 + Math.sin(t * 1.4) * 0.01],
+      raised = (k) => [mix(-0.36, 0.1, k), mix(-0.2, -1.02, k)],
+      reach = swing >= 0 ? raised(up) : sat;
     this.hand = [x + at + reach[0] * z * 0.92, y + dy - z * 0.1 + reach[1] * z * 0.92];
-    botch(c, {
-      x: at + z * 0.02,
-      y: -z * 0.1,
-      size: z * 0.92,
-      time: t,
-      legs: 'out',
-      flip: false,
-      turn: -0.08,
-      look: [wow ? -0.5 : -0.8, swing >= 0 || wow ? -0.8 : -0.35],
-      mood: swing >= 0 ? 'glad' : wow ? 'wow' : 'calm',
-      hands: [reach, [0.27, -0.16]],
-      before: (k) => swing >= 0 && swing < SWING && light(k, reach[0], reach[1] - 0.06, 0.05, t),
-    });
-    this.crate(c, r * 0.02, r * 0.035, z * 0.4, t);
+    const sit = (hand, mood, holds = false, pose = '') =>
+      botch(c, {
+        x: at + z * 0.02,
+        y: -z * 0.1,
+        size: z * 0.92,
+        time: t,
+        legs: 'out',
+        flip: false,
+        turn: -0.08,
+        look: [mood === 'wow' ? -0.5 : -0.8, mood === 'calm' ? -0.35 : -0.8],
+        mood,
+        hands: [hand, [0.27, -0.16]],
+        before: (k) => holds && light(k, hand[0], hand[1] - 0.06, 0.05, t),
+        pose,
+      });
+    // with a pen his arm has five places to be
+    const arm = (k, holds) => sit(raised(k / 4), 'glad', holds, `throws ${k} ${holds}`);
+    if (c.quiet)
+      for (let k = 0; k < 10; k++) {
+        if (k < 2) sit(sat, k ? 'wow' : 'calm');
+        arm(k % 5, k > 4);
+      }
+    else if (swing < 0) sit(reach, wow ? 'wow' : 'calm');
+    else if (c.stamp) arm(Math.round(up * 4), swing < SWING);
+    else sit(reach, 'glad', swing < SWING);
+    if (c.stamp)
+      figure(
+        c,
+        'crate',
+        [1.5, 1.7, 0, -0.55],
+        (q) => this.crate(q, 0, 0, 1, 1),
+        r * 0.02,
+        r * 0.035,
+        z * 0.4,
+      );
+    else this.crate(c, r * 0.02, r * 0.035, z * 0.4, t);
     // and he sits, and looks
     const off = swing > SWING ? swing - SWING : 0,
       dog = z * 0.72;
@@ -406,6 +416,42 @@ export class Edge {
         flip: true,
         glad: swing >= 0,
       });
+    c.restore();
+  }
+
+  // the rock and what never moves on it: a lamp, so that it knows the way back, and the chair, which came along
+  rockOf(c, r, k, t = 0) {
+    c.fillStyle = '#4a37a0';
+    soft(c, lump(0, r * 0.5, r * 1.18, 4, { wild: 0.07, n: 11, flat: 0.62 }));
+    c.fill();
+    c.fillStyle = '#6a52c9';
+    soft(c, lump(-r * 0.05, r * 0.42, r * 1.1, 4, { wild: 0.07, n: 11, flat: 0.52 }));
+    c.fill();
+    oval(c, 0, r * 0.02, r * 1.02, r * 0.13, '#8a72e6');
+    for (const [a, b, k] of [
+      [-0.62, 0.5, 0.11],
+      [0.2, 0.72, 0.14],
+      [0.7, 0.42, 0.09],
+      [-0.15, 0.4, 0.06],
+    ]) {
+      oval(c, a * r, b * r, k * r, k * r * 0.66, '#5642b4');
+      oval(c, a * r + k * r * 0.12, b * r + k * r * 0.14, k * r * 0.74, k * r * 0.46, '#4a37a0');
+    }
+    line(
+      c,
+      [
+        [r * 0.93, r * 0.03],
+        [r * 0.93, -r * 0.72],
+      ],
+      r * 0.03,
+      '#2b2560',
+    );
+    bend(c, [r * 0.93, -r * 0.72], [r * 0.93, -r * 0.86], [r * 0.8, -r * 0.84], r * 0.03, '#2b2560');
+    disc(c, r * 0.79, -r * 0.78, r * 0.055, '#fff6c9');
+    c.save();
+    c.translate(r * SEAT, 0);
+    parasol(c, r * k * 0.9, t);
+    chair(c, r * k * 0.9);
     c.restore();
   }
 

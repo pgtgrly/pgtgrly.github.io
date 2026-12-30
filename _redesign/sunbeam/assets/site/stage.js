@@ -208,6 +208,7 @@ export async function stage({ places, ways, wide }) {
     place.scroll = scrollY;
     place.lift = s.phone ? Math.max(0, Math.min(until[i] - from[i], scrollY - from[i])) : 0;
     place.below = Math.max(0, from[i] - scrollY);
+    place.over = scrollY - from[i]; // the same without an end to it, for what hangs on the page's own words
     // how far through the stop, 0 to 1. It begins a little before it is reached, and ends a little after it is left
     place.progress = (scrollY - from[i] + s.H * 0.15) / (until[i] - from[i] + s.H * 0.3);
     for (let n = 0; n < place.spots.length; n++) place.spots[n].y = place.marks[n].y - scrollY;

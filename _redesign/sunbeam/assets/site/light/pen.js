@@ -101,29 +101,30 @@ export function pen(S, kit, next, fine = 1) {
     pictures = new Map();
   let quiet = false,
     at = 0;
-  stamp.figure = (key, [w, h, bx = 0, by = 0], paint, x, y, size, { keep, pose, poses, like, ...how }) => {
-    let f = known.get(key);
-    if (!f) {
-      const big = Math.max(size * m[4], Math.max(keep * 0.8, 8) / Math.max(w, h));
-      f = own.film({
+  function learn(key, w, h, bx, by, paint, size, keep, n) {
+    const big = Math.max(size * m[4], Math.max(keep * 0.8, 8) / Math.max(w, h)),
+      film = own.film({
         w: w * big,
         h: h * big,
         x: bx * big,
         y: by * big,
-        n: poses,
+        n,
         draw(c, i) {
           c.scale(big, big);
           paint(c, i);
         },
       });
-      f.big = big;
-      known.set(key, f);
-      next.add(() => f.make(), { at });
-    }
+    film.big = big;
+    known.set(key, film);
+    next.add(() => film.make(), { at });
+    return film;
+  }
+  stamp.figure = (key, [w, h, bx = 0, by = 0], paint, x, y, size, { keep, pose, poses, like, ...how }) => {
+    const f = known.get(key) ?? learn(key, w, h, bx, by, paint, size, keep, poses);
     if (quiet) return;
-    if (!f.q[0]) f = family.get(like);
-    else if (like) family.set(like, f);
-    if (f) own.show(f, pose, x, y, { ...how, size: size / f.big });
+    if (like && f.q[0]) family.set(like, f);
+    const film = f.q[0] ? f : family.get(like);
+    if (film) own.show(film, pose, x, y, { ...how, size: size / film.big });
   };
   // a small picture that changes all the time, such as sand
   stamp.picture = (data, x, y, w, h) => {
@@ -145,6 +146,9 @@ export function pen(S, kit, next, fine = 1) {
   };
   const own = {
     stamp,
+    get quiet() {
+      return quiet;
+    },
     clip: (...circle) => S.clip(...circle),
     // everything that `f` draws gets painted before it is needed, at stop `u`
     rehearse(u, f) {

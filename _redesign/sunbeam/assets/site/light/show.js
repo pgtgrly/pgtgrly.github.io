@@ -15,10 +15,12 @@ import { cast as castWith } from './cast.js';
 import { sun } from './sun.js';
 import { space } from './space.js';
 import { leaf } from './leaf.js';
+import { mind } from './mind.js';
+import { edge } from './edge.js';
 import { PAGE } from '../colours.js';
 
 const DOTS = 470000; // of the canvas: a weak phone paints them about once and a half in a thirtieth of a second
-const VIEWS = { sun, space, leaf };
+const VIEWS = { sun, space, leaf, mind, edge };
 
 export async function show(canvas, s, { places }) {
   const gl = canvas.getContext('webgl2', {
@@ -30,7 +32,7 @@ export async function show(canvas, s, { places }) {
   if (!gl) return null;
   const kit = card(gl),
     lamp = lantern(kit),
-    S = sheets(kit, { light: lamp, pages: 4 }),
+    S = sheets(kit, { light: lamp, pages: 5, most: 1600 }),
     next = ahead(),
     names = Object.keys(places);
   s.light = true;
