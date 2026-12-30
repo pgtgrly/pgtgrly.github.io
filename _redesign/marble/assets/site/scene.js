@@ -107,7 +107,7 @@ function passing(w) {
   };
 }
 
-const STAY = 0.23; // the part of the way on each side of a stop where the page stands at the plate. In between it rides
+const STAY = 0.28; // the part of the way on each side of a stop where the page stands at the plate. In between it rides
 
 const plan = {
   seed: 4,
