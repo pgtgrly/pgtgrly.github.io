@@ -67,7 +67,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 Nobody scrolls before the world is ready: everything is there that a scroll needs, so nothing stutters and nothing is half made. Until then the page shows a loader made of what the world is made of. `_base/_includes/name-first.html` does the waiting, for every world.
 
-**Draw it** in `_includes/loader.html`: a `<style>` and a few elements, 4 KB packed at most, no script and no other file. Without one, the world's PG icon fills up. Put `name_first: true` in `look.yml`, so that the name, the first line and the menu stand there too, and keep clear of them.
+**Draw it** in `_includes/loader.html`: a `<style>` and a few elements, 9 KB packed at most, no script and no other file. Without one, the world's PG icon fills up. Put `name_first: true` in `look.yml`, so that the name, the first line and the menu stand there too, and keep clear of them.
 
 - Write its rules plainly (`.tapers b`). When the site is put together, every class, id and animation in it gets a name of its own (`l-tapers`), so the world's rules don't reach it and its rules don't reach the world.
 - `art` is the whole first screen behind the words. The words then stand below `--words` (37svh, set it on `#first-view`). `box` in it is a square where the eye looks first, `--size` wide.
@@ -80,6 +80,16 @@ Nobody scrolls before the world is ready: everything is there that a scroll need
 - Something always moves by itself, with an animation of `transform` or `opacity` on an HTML element. Parts of an SVG stand still while the page is busy.
 - **It turns into the opening.** When the page opens, `#first-view` gets `data-open`. Say there how the loader leaves, in 0.9 s at most. When it parts or burns away instead of fading, give it an element with the class `back` that has the paper, and move that: the page behind is ready to be seen.
 - With less movement asked for, nothing moves by itself and it must still look right.
+
+**How good it has to be.** It is the first thing that anybody sees of the world, so it gets the same care (PG, 30 December 2026: "make the loading things look premium too"). `ebru` is a good one to look at.
+
+- The whole window is the picture, on a phone and on a computer: something near, something in the middle, something far, up to all four edges. The words stand in it. Not a small thing above a text, with half the window empty.
+- One light from one side falls on everything: soft shading, a sharp highlight, a shadow on what lies below, grain where the thing has grain. The light of the whole picture changes as it fills.
+- It is a little scene. It is there within half a second, something happens at a quarter, at a half and at three quarters, and the end has a finish of its own. Things have weight: they start slowly, swing past and settle. Botch or Fetch does the work where that fits.
+- The last picture is the first picture of the world: the same place, size and colours.
+- Nothing lies on top of the words or a link, at 390 by 844, 360 by 640, 844 by 390 and 1440 by 900.
+- It runs while the phone is at its busiest. Filters, blend modes and big blurs only on what stands still, and never more than about eight large layers that move.
+- See it without waiting for its world: `node _redesign/_tools/browser/loader-look.mjs <built site> <folder> 390x844 0.1,0.4,0.7,0.98 <world>`.
 
 **Say when it is ready.** The page opens when the root has a class like `lit`, its letters are there, and six pictures in a row came without a standstill. A world that makes later stops on the way down must have them made before that:
 
