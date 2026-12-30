@@ -1,0 +1,23 @@
+<style>
+#first-view{background: #2b0b42; --words: 43svh;}
+#first-view .l-back{background: radial-gradient(90% 60% at 0 26%, #7a1f6a, #3f1058 46%, #2b0b42 74%);}
+#first-view .l-stars{position: absolute; inset: 0 0 30svh; background: radial-gradient(#ffd9f2 1px, #0000 1.8px) 0 0 / 83px 71px, radial-gradient(#8ad8ff99 1.2px, #0000 2px) 41px 33px / 127px 109px;}
+#first-view .l-sun{position: absolute; left: calc(max(-17vw, -9rem)); top: 27svh; width: min(52vw, 17rem); height: min(52vw, 17rem); margin-top: calc(min(52vw, 17rem) / -2); border-radius: 50%; background: radial-gradient(circle at 60% 44%, #fff0a8 30%, #ffd23f 31% 56%, #ff9a2e 57% 78%, #ff6a3a 79%); box-shadow: 0 0 0 1.1rem #ff8a3a40, 0 0 0 2.6rem #ff8a3a24, 0 0 0 4.6rem #ff8a3a14; animation: l-burns 2.4s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-burns{from { transform: scale(0.97); } to { transform: scale(1.03); }}
+#first-view .l-earth{position: absolute; right: 7vw; top: 27svh; width: 3.4rem; height: 3.4rem; margin-top: -1.7rem; border-radius: 50%; background: radial-gradient(circle at 26% 40%, #0000 44%, #2b0b4299 70%), radial-gradient(1.1rem 0.7rem at 34% 34%, #6fd86a 96%, #0000), radial-gradient(0.9rem 1rem at 66% 66%, #6fd86a 96%, #0000), #2aa6e8; box-shadow: 0 0 0 0.3rem #8ad8ff40;}
+#first-view .l-way{position: absolute; left: min(30vw, 8rem); right: calc(7vw + 3.8rem); top: 27svh; height: 0;}
+#first-view .l-way::before{content: ''; position: absolute; inset: -1px 0; background: repeating-linear-gradient(90deg, #ffffff59 0 4px, #0000 4px 11px);}
+#first-view .l-beam{position: absolute; inset: -0.2rem 0; overflow: hidden; border-radius: 1rem;}
+#first-view .l-beam i{position: absolute; inset: 0; border-radius: 1rem; background: linear-gradient(90deg, #ff9a2e, #ffe27a 80%, #fff); transform: translateX(calc((var(--p) - 1) * 100%));}
+#first-view .l-head{position: absolute; left: 0; right: 0; top: 0; transform: translateX(calc(var(--p) * 100%));}
+#first-view .l-head::before{content: ''; position: absolute; left: -1.5rem; top: -1.5rem; width: 3rem; height: 3rem; border-radius: 50%; background: radial-gradient(closest-side, #fff 24%, #ffe27a 34%, #ffe27a4d 60%, #0000);}
+#first-view .l-time{position: absolute; left: 0; right: 0; top: 34.5svh; padding-left: 20vw; font: 700 1.5rem/1 var(--head); color: #ffe27a;}
+#first-view .l-time::before{counter-reset: m round(down, calc(var(--q) * 500 / 60 + 0.001), 1) s mod(calc(var(--q) * 500 + 0.01), 60); content: counter(m) ':' counter(s, decimal-leading-zero);}
+#first-view[data-open] .l-sun{animation: l-floods 0.8s both cubic-bezier(0.5, 0, 0.7, 0.5);}
+@keyframes l-floods{55% { opacity: 1; } to { transform: scale(9); opacity: 0; }}
+#first-view[data-open] :is(.l-back, .l-stars, .l-way, .l-earth, .l-time){animation: loader-out 0.4s 0.3s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Light needs 8 minutes and 20 seconds from the sun to us. Here it takes as long as the page. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-stars"></div><div class="l-way"><div class="l-beam"><i class="l-goes"></i></div><div class="l-head l-goes"></div></div><div class="l-sun"></div><div class="l-earth"></div><div class="l-time"></div></div>
