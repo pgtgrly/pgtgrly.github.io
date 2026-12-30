@@ -131,6 +131,10 @@ html:has(> .front) {
   text-align: center;
   text-wrap: balance;
 }
+.wall .aside {
+  --aside-side: auto;
+  width: fit-content;
+}
 .wall .lead {
   margin: 0 auto 0.3em;
   font-weight: 700;
@@ -263,9 +267,6 @@ html:not(.lit) .front .wall {
 }
 .night .aside {
   --aside-w: 46ch;
-  --aside-side: auto;
-  width: fit-content;
-  text-align: center;
 }
 .night p {
   margin-bottom: 0;

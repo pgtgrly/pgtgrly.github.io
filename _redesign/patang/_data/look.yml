@@ -1,11 +1,12 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Patang"
-says: "A kite rises from the rooftops of Ahmedabad. Pull the string and follow it into the evening."
+says: "The day of the kites, over the roofs of an old town. You hold the string, from the afternoon until the lamps are lit, and then one pull puts a name in the sky."
 theme_color: "#2d5a98"
 first_ink: "#fff3d8"
 name_first: true
-og_alt: "A diamond kite bearing the name Pranav Garg flies above ochre roofs and carved timber windows in Ahmedabad."
+og_alt: "A diamond kite of red and indigo tissue paper, with the name Pranav Garg on it, stands in the sun over a terrace in an old Indian town. Dozens of kites fly behind it and washing hangs on the line."
 pair: 136
 type: [kumar-one-400.woff2, hind-vadodara-400.woff2]
 apps: fold
 music: alone
+light: true

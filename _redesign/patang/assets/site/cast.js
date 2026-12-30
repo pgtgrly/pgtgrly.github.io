@@ -9,7 +9,21 @@ export const TURN = `
 vec3 turned(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 `;
 // what a thing is made of
-const ORANGE = 0, IVORY = 1, GREEN = 2, GLASS = 3, EYE = 4, WIRE = 5, WOOD = 6, LAMP = 7, DARK = 8, CREAM = 9, PINK = 10, SKIN = 11, FUR = 12, PARROT = 13, RED = 14, PAPER = 15; // prettier-ignore
+const ORANGE = 0,
+  IVORY = 1,
+  GREEN = 2,
+  GLASS = 3,
+  EYE = 4,
+  WIRE = 5,
+  WOOD = 6,
+  LAMP = 7,
+  DARK = 8,
+  CREAM = 9,
+  PINK = 10,
+  SKIN = 11,
+  FUR = 12,
+  PARROT = 13,
+  RED = 14; // 15 is paper // prettier-ignore
 // what it hangs on
 export const JOINTS = ['botch', 'head', 'eyeL', 'eyeR', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'fetch', 'nose', 'lookL', 'lookR', 'ear', 'tail', 'legA', 'legB', 'jaw', 'reel', 'drum', 'stickL', 'stickR', 'monkey', 'face', 'lash', 'parrot', 'beak', 'lamp', 'brush']; // prettier-ignore
 const J = Object.fromEntries(JOINTS.map((n, i) => [n, i]));
