@@ -107,7 +107,7 @@ vec4 between(vec3 p, vec2 dot2) {
 }
 vec3 onto(vec3 ink, vec3 p, vec3 n, vec3 v, float open, float thin, float gloss, float wool) {
   float s = dot(n, sun.xyz), facing = max(0.0, dot(n, v));
-  float here = lampAt.w > 0.0 ? 1.0 : lit(p + n * 0.07);
+  float here = lampAt.w > 0.0 ? 1.0 : lit(p + n * 0.09 + sun.xyz * 0.12);
   float edge = 1.0 - facing;
   edge *= edge * edge;
   // what the sun does: on the side that faces it, through what is thin, and round the edge of what stands before it
@@ -128,7 +128,7 @@ vec3 onto(vec3 ink, vec3 p, vec3 n, vec3 v, float open, float thin, float gloss,
   // the moon
   if (moon.w > 0.0) {
     float m = dot(n, moon.xyz);
-    c += (ink * max(0.0, m * 0.8 + 0.2) + edge * 0.12 * smoothstep(-0.3, 0.6, m) * wool) * moon.w * vec3(0.42, 0.62, 1.0) * open * (lampAt.w > 0.0 ? 1.0 : here);
+    c += (ink * max(0.0, m * 0.8 + 0.2) + edge * 0.12 * smoothstep(-0.3, 0.6, m) * wool) * moon.w * vec3(0.85, 1.2, 1.9) * open * (lampAt.w > 0.0 ? 1.0 : here);
   }
   // the lamps
   if (lampAt.w > 0.0) {

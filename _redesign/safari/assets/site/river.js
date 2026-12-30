@@ -11,8 +11,8 @@ const FORD = [
   [1.24, 23.4, -31],
   [1.42, 27.6, -38.6],
   [1.62, 32.6, -44.4],
-  [1.8, 39.4, -50.6],
-  [1.97, 42.6, -57.0],
+  [1.8, 40.2, -51.6],
+  [1.97, 40.9, -57.2],
 ];
 
 export function river({ yard, land, air, tall, noise, rings }) {
@@ -157,7 +157,7 @@ export function river({ yard, land, air, tall, noise, rings }) {
       croc.up = WATER - 0.08 + 0.07 * bite + 0.012 * sin(t * 1.1);
       croc.roll = 0.02 * sin(t * 0.9);
     },
-    parked: PI + 0.55,
+    parked: -1.98 + 2 * PI,
     // the jeep and who is in it, onto the stage
     show(st, kinds, turns, time) {
       if (!jeep.on || !kinds.jeep?.mesh) return;

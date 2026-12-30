@@ -142,3 +142,43 @@ export const fetch = {
     return turns;
   },
 };
+
+// Fizz, who lives in one of the games and has never been anywhere this warm
+export const fizz = {
+  bones: [
+    [-1, 0, 0.3, 0],
+    [0, 0.14, 0.46, 0], // flippers
+    [0, -0.14, 0.46, 0],
+  ],
+  head: 0.6,
+  long: 1,
+  gait: 0.4,
+  pace: 0.4,
+  *model() {
+    const m = clay(),
+      a = { ink: '#2a2f48', kind: HARD };
+    m.egg([0, 0.34, 0], [0.2, 0.31, 0.18], { ...a, melt: 0.05 });
+    m.egg([0, 0.62, 0.01], [0.155, 0.15, 0.145], { ...a, melt: 0.06 });
+    yield* m.skin(0.04, { shade: 0.4 });
+    m.egg([0, 0.31, 0.055], [0.155, 0.25, 0.145], { ink: '#fff2dc', kind: HARD, melt: 0.04 });
+    m.pair(() => {
+      m.egg([0.055, 0.62, 0.1], [0.075, 0.085, 0.06], { ink: '#fff2dc', kind: HARD, melt: 0.03 });
+      m.egg([0.09, 0.03, 0.08], [0.075, 0.03, 0.11], { ink: '#ff9d3c', kind: HARD, melt: 0.01 });
+    });
+    yield* m.skin(0.04, { shade: 0.3 });
+    m.pair(() => {
+      m.egg([0.062, 0.645, 0.15], [0.022, 0.028, 0.014], { ink: '#10131f', kind: HARD, melt: 0.002 });
+      m.limb([0.18, 0.47, 0], 0.045, [0.25, 0.24, 0.02], 0.03, { ...a, bone: [1, 2], melt: 0.01 });
+    });
+    m.limb([0, 0.59, 0.14], 0.032, [0, 0.575, 0.23], 0.01, { ink: '#ff9d3c', kind: HARD, melt: 0.01 });
+    yield* m.skin(0.022);
+    return m.done();
+  },
+  pose(turns, { time = 0, flap = 0 }) {
+    turns.fill(0);
+    turns[5] = 0.3 + flap * (1.4 + 0.5 * sin(time * 22));
+    turns[8] = -0.3 - flap * (1.4 + 0.5 * sin(time * 22));
+    turns[2] = 0.06 * sin(time * 2.2);
+    return turns;
+  },
+};

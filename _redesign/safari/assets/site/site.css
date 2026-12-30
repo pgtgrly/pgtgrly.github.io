@@ -260,14 +260,17 @@
   flex-wrap: wrap;
   gap: 0 1.6em;
 }
-.contact-rows {
+.contact-rows,
+.front .last .return-rows {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0.4em 0;
-  gap: 0.1em 1.14em;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  justify-items: start;
+  gap: 0 1.1em;
 }
-.return-rows {
-  margin-top: 0.5em;
+.front .last .return-rows {
+  grid-template-columns: repeat(2, auto);
+  margin-top: 0.2em;
 }
 .front .club .apps {
   position: relative;

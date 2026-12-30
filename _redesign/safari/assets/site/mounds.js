@@ -16,6 +16,8 @@ const THICK = 0.46, // half of a stroke
 // the way leads through an A, so its bar sits high enough
 const SHAPES = {
   ...GLYPH,
+  x: [0.7, [[[0, 0.1], [0.7, 0.75]], [[0, 0.75], [0.7, 0.1]]]],
+  '−': GLYPH['-'],
   A: [
     0.8,
     [

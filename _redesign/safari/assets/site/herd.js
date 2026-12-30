@@ -56,11 +56,16 @@ export function herd({ yard, land, air, tall, dice, noise, full }) {
   /* ---- in the grass in front of the name ---- */
   const grazers = (
     tall
-      ? [['zebra', 4.6, 15.5, -2.2], ['zebra', 5.9, 12.8, -1.7], ['impala', -4.4, 17.5, 1.4], ['impala', -5.6, 15, 2.2], ['impala', -3.3, 13.6, 0.7]]
+      ? [['elephant', -8.4, 3.6, 0.35, 1], ['elephant', -7.7, 7.2, 0.7, 0.42], ['elephant', 8.9, 2.4, -0.5, 0.9], ['zebra', 4.4, 16.5, -2.2], ['zebra', 5.9, 13.4, -1.7], ['impala', -4.4, 17.5, 1.4], ['impala', -5.6, 15, 2.2], ['impala', -3.3, 13.6, 0.7]]
       : [['zebra', 11, 14, -2.2], ['zebra', 13.4, 12, -1.6], ['zebra', 15.6, 14.6, -0.9], ['impala', -9, 17, 1.4], ['impala', -11, 14.6, 2.2], ['impala', -13, 16.4, 0.7], ['gnu', 19, 8, -1.8], ['gnu', 21.5, 9.6, -2.1]]
-  ).map(([name, x, z, yaw]) => place(name, 0, 0.62, { x, z, yaw, more: { down: 1 } })); // prettier-ignore
+  ).map(([name, x, z, yaw, size = 1]) => place(name, 0, 0.62, { x, z, yaw, size, more: { down: name === 'elephant' ? 0 : 1 } })); // prettier-ignore
   for (const g of grazers)
     g.does = (a, dt) => {
+      if (a.name === 'elephant') {
+        a.more.ears = soft(a.more.ears ?? 0.3, since < 4 ? 1 : 0.3 + 0.3 * sin(a.time * 0.5), dt, 4);
+        a.more.reach = soft(a.more.reach ?? 0, since > 0.5 + a.seed && since < 2.6 + a.seed ? 1 : 0, dt, 3);
+        return;
+      }
       const up = since < 3.5 + a.seed || sin(a.time * 0.35 + a.seed * 20) > 0.72;
       a.more.down = soft(a.more.down, up ? 0 : 1, dt, 3.2);
     };

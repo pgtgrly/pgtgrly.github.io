@@ -39,8 +39,8 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
     away = tall ? place(17, 1.6) : place(18, -2.4);
   const lion = yard.add('lion', { x: away[0], z: away[1], more: { open: 0 } });
   const pride = [
-    [tall ? 1.7 : -3.2, 7.2],
-    [tall ? -1.9 : 0.2, 9.2],
+    [tall ? 2.6 : -3.4, 8.6],
+    [tall ? -2.6 : 0.6, 10.5],
   ].map(([side, far], i) => {
     const [x, z] = place(far, side);
     return yard.add('lioness', { x, z, yaw: atan2(c[0] - x, c[2] - z) + (i ? 0.9 : -0.8), size: 0.94 });
@@ -81,10 +81,11 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
       ink: INKS[Math.floor(dice() * 8)],
     };
   });
-  const lamp = { at: [0, 3, 25], to: [0, 0.06, -1], wide: tall ? 1.2 : 1.75, high: 0.62, power: 0, ink: [2.1, 1.45, 0.78], air: 0.0035 }; // prettier-ignore
-  const spot = tall ? { x: 2.55, z: 24.2, yaw: PI + 0.16 } : { x: 4.4, z: 22.5, yaw: PI + 0.2 };
+  const lamp = { at: [0, 3, 25], to: [0, 0.06, -1], wide: tall ? 1.2 : 1.75, high: 0.62, power: 0, ink: [1.25, 0.86, 0.46], air: 0.005 }; // prettier-ignore
+  const spot = tall ? { x: 0.95, z: 27.1, yaw: PI - 0.1 } : { x: 4.4, z: 22.5, yaw: PI + 0.2 };
   let end = 0, // seconds at the last stop
     clicked = false,
+    song = 0, // of the crickets
     waves = [], // from a finger: { x, y, z, t }
     front = [];
 
@@ -161,6 +162,11 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
         lion.more.lift = max(gape, loud);
       }
       torch = max(0, torch - dt / 3.4);
+      song -= dt;
+      if (u > 3.1 && u < 3.93 && song < 0) {
+        song = 5.5;
+        noise('crickets');
+      }
 
       /* ---- the lamps ---- */
       const there = u > 3.93;
@@ -284,7 +290,7 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
         if (power > 0.02) {
           cards.put(s.owl ? FIELD.owl : FIELD.fluff, FLIES, s.x, s.y, s.z, 0.6 * s.size, 0.62 * s.size, dark ? [0.02, 0.02, 0.03, 1] : s.owl ? [0.5, 0.36, 0.24, 1] : [0.62, 0.44, 0.3, 1], { turn: 0.12 * sin(t * 0.4 + s.seed * 30), seed: s.seed < 0.5 ? -1 : 1 }); // prettier-ignore
           if (k > 0.02)
-            pair(cards, s.x, s.y + 0.085 * s.size, s.z + 0.12, 0.44 * s.size * size, s.ink, k * 1.25, open);
+            pair(cards, s.x, s.y + 0.085 * s.size, s.z + 0.12, 0.56 * s.size * size, s.ink, k * 1.9, open);
         }
       }
       // the large ones, and those you called

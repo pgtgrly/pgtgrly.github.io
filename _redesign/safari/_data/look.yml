@@ -1,8 +1,9 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Safari"
-says: "Follow a herd to a water hole at sunset. There are eyes in the grass when the last light goes."
-theme_color: "#182334"
-first_ink: "#ffefc7"
+says: "A drive from the sunset into the dark. When the lamps of the jeep go on, three hundred pairs of eyes look back, and they are the name."
+theme_color: "#150c12"
+first_ink: "#fff2d7"
+gl: true
 og_alt: "Pranav Garg in the setting sun. An elephant leads two calves past acacia trees to the water."
 pair: 138
 type: [modak-400.woff2, albert-sans.woff2]

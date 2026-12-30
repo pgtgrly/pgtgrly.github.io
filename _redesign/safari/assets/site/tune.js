@@ -80,9 +80,26 @@ export const plan = {
       b.horn(t + 0.704, { hz: 195.99, len: 0.79, gain: 0.083, bright: 3.31, attack: 0.1 });
     },
     sip(b, t) {
-      roll(b, t + 1.01, 0.79);
+      roll(b, t, 0.6);
     },
     splash,
+    // a letter lands on wood, a ball on thorns
+    drop(b, t) {
+      b.tap(t, { what: 'wood', size: 0.9, hard: 0.5, gain: 0.13 });
+    },
+    // the switch, the relay under the bonnet, and the light
+    lamps(b, t) {
+      b.tap(t, { what: 'wood', size: 0.5, hard: 1, gain: 0.3 });
+      b.tap(t + 0.15, { what: 'wood', size: 0.8, hard: 0.9, gain: 0.22 });
+      for (const [i, hz] of [196, 293.66, 392, 587.33, 783.99].entries())
+        b.struck(t + 0.24 + i * 0.05, { hz, len: 2.4, kind: 'marimba', gain: 0.1 });
+      b.whoosh(t + 0.1, { from: 180, to: 520, len: 0.9, gain: 0.07 });
+    },
+    crickets(b, t) {
+      for (let k = 0; k < 7; k++)
+        for (let j = 0; j < 4; j++)
+          b.brush(t + k * 0.62 + (k % 3) * 0.07 + j * 0.042, { hz: 4300 + 500 * (k % 2), len: 0.03, gain: 0.05 });
+    },
     roar(b, t) {
       b.whoosh(t + 0.33, { from: 460, to: 91, len: 1.19, gain: 0.28 });
       b.horn(t + 0.466, { hz: 98, len: 0.97, gain: 0.09, bright: 4.7, attack: 0.203 });

@@ -28,19 +28,19 @@ export function way(land, name, W, H) {
   if (tall)
     day.push(
       { u: 0.3, at: over(gate.x, gate.z + 5.5, 1.15), look: over(gate.x, gate.z - 9, 3.2), wide: 9 },
-      { u: 0.4, at: over(gate.x, gate.z - 1, 1.2), look: [door.x, land.top + 2.2, door.z - 3], wide: 8 },
+      { u: 0.4, at: over(gate.x, gate.z - 1, 1.2), look: [door.x, land.top + 2.6, door.z - 3], wide: 8 },
     );
   day.push(
     {
       u: tall ? 0.56 : 0.4,
       at: over(door.x, door.z + 1.2, 1.35),
-      look: over(door.x, door.z - 16, 3.4),
+      look: [door.x, land.top + 1.4, door.z - 16],
       wide: tall ? 9 : 22,
     },
     {
       u: 0.72,
-      at: over(1.6, -15.6, 1.5),
-      look: tall ? [2.6, 1.4, -40] : [3, 1.2, -40],
+      at: over(1.6, -15.2, 1.4),
+      look: tall ? [2.6, 2.6, -40] : [3, 1.8, -40],
       wide: tall ? 13 : 30,
     },
     { u: 0.8, at: over(2.0, -18.2, 1.25), look: [3, tall ? -1 : 0.2, -40], wide: tall ? 13 : 28 },
@@ -50,13 +50,13 @@ export function way(land, name, W, H) {
     {
       u: 1.22,
       at: [11.5, WATER + 1.3, -30],
-      look: [25, WATER + (tall ? 0.6 : 1), -38],
+      look: [25, WATER + (tall ? 0.6 : 1), -35],
       wide: tall ? 9.5 : 20,
     },
     { u: 1.48, at: [20.6, WATER + 0.66, -36.6], look: [30, WATER + 0.7, -43], wide: tall ? 8 : 15 },
     { u: 1.68, at: [26.5, WATER + 0.95, -43.5], look: [38, WATER + 1.2, -50.5], wide: tall ? 9 : 17 },
     tall
-      ? { u: 2, at: over(33.6, -56.5, 1.6), look: over(43.5, -57.5, -1.5), wide: 7.4 }
+      ? { u: 2, at: over(33.8, -56.5, 1.55), look: over(43.5, -57.3, -1.6), wide: 7.4 }
       : { u: 2, at: over(33.4, -56.4, 1.5), look: over(43.5, -59.6, 1.5), wide: 13.5 * k },
     { u: 2.4, at: over(43, -62, 1.7), look: over(45, -84, 2.4), wide: tall ? 13 : 27 },
     { u: 2.5, at: over(46, -64, 1.6), look: over(50, -86, 2.6), wide: tall ? 13 : 27 },
@@ -65,7 +65,7 @@ export function way(land, name, W, H) {
     { u: 3.4, at: over(59, -75, 1.4), look: over(68, -83, 2.4), wide: tall ? 8 : 18 },
   );
   const last4 = tall
-    ? { u: 4, at: [0, 3.0, 33], look: [0, -6.4, -5], wide: 26 }
+    ? { u: 4, at: [0, 3.0, 33], look: [0, -6.0, -5], wide: 25.4 }
     : { u: 4, at: [-11.6 * k, 2.9, 33], look: [-11.6 * k, 3.2, -5], wide: 62 * k };
   const night = [
     { ...last4, u: BACK, at: [last4.at[0], last4.at[1] + 0.5, last4.at[2] + 3.4] },

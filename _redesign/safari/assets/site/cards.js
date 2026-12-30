@@ -20,7 +20,7 @@ export const FIELD = {
   up: 8,
   down: 9,
   spray: 10,
-  thorn: 11,
+  sand: 11,
   moth: 12,
   fluff: 13,
   pair: 14,
@@ -67,8 +67,8 @@ void main() {
   vec3 v = normalize(eye.xyz - p);
   float back = max(0.0, -dot(v, sun.xyz)), here = lampAt.w > 0.0 ? 0.0 : lit(kind == ${STANDS} ? p + vec3(0.0, 0.15, 0.0) : where.xyz);
   float mooned = moon.w * (lampAt.w > 0.0 ? 0.5 : here);
-  day = above.rgb * 0.5 + beyond.rgb * 0.35 + mooned * vec3(0.16, 0.24, 0.4);
-  tip = sunlight.rgb * here * (0.12 + 0.9 * back * back) + mooned * vec3(0.1, 0.16, 0.27);
+  day = above.rgb * 0.5 + beyond.rgb * 0.35 + mooned * vec3(0.3, 0.42, 0.66);
+  tip = sunlight.rgb * here * (0.12 + 0.9 * back * back) + mooned * vec3(0.2, 0.3, 0.48);
   if (lampAt.w > 0.0) {
     float b = beam(p) * lit(p + vec3(0.0, 0.2, 0.0));
     day += lampInk.rgb * b * 0.35;
@@ -234,32 +234,17 @@ const PAINT = [
       }
     },
   ],
+  // earth, filled to its edges: what is poured lies in pieces of this
   [
-    FIELD.thorn,
+    FIELD.sand,
     (c) => {
       const r = random(14);
-      c.lineCap = 'round';
-      const twig = (x, y, a, l, w) => {
-        const X = x + cos(a) * l,
-          Y = y + sin(a) * l;
-        c.strokeStyle = grey(Math.round(130 + r() * 90));
-        c.lineWidth = w;
-        c.beginPath();
-        c.moveTo(x, y);
-        c.lineTo(X, Y);
-        c.stroke();
-        for (let i = 1; i < 6; i++) {
-          const k = i / 6,
-            s = i % 2 ? 1 : -1;
-          c.lineWidth = 1.4;
-          c.beginPath();
-          c.moveTo(x + (X - x) * k, y + (Y - y) * k);
-          c.lineTo(x + (X - x) * k + cos(a + s * 1.2) * 13, y + (Y - y) * k + sin(a + s * 1.2) * 13);
-          c.stroke();
-        }
-        if (l > 26) for (const s of [-1, 1]) twig(x + (X - x) * 0.72, y + (Y - y) * 0.72, a + s * (0.5 + r() * 0.5), l * 0.62, w * 0.65); // prettier-ignore
-      };
-      for (let i = 0; i < 9; i++) twig(128 + (r() - 0.5) * 60, 236, -PI / 2 + (i - 4) * 0.3, 92, 5);
+      c.fillStyle = grey(205);
+      c.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 2600; i++) {
+        c.fillStyle = grey(Math.round(140 + r() * 115));
+        c.fillRect(r() * 256, r() * 256, 3 + r() * 5, 3 + r() * 4);
+      }
     },
   ],
   [
