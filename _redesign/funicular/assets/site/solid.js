@@ -42,13 +42,18 @@ uniform vec3 middle, low;
 ${LIT}${AIR}
 void main() {
   vec3 n = normalize(turned), v = normalize(eye - p), r = reflect(-v, n);
+  float rim = 1. - max(0., dot(n, v)), glint = max(0., dot(r, sun.xyz));
+  // to the power of 26
+  glint *= glint;
+  float four = glint * glint, eight = four * four;
+  glint *= eight * eight * eight;
   vec3 c = dye.rgb * texture(skin, print).rgb * tint.rgb;
   float open = more.y * edge(p, .5);
   vec3 s = shine(c, n, open, 0., .92);
   // the sky in the enamel, brightest just over the horizon
   float sky = smoothstep(-.05, .25, r.y) * (1. - .55 * smoothstep(.35, .95, r.y));
-  s += mix(middle, low, .6) * sky * more.x * (.14 + .34 * pow(1. - max(0., dot(n, v)), 3.)) * (.55 + .7 * open);
-  s += sunlight * pow(max(0., dot(r, sun.xyz)), 26.) * more.x * open * .8;
+  s += mix(middle, low, .6) * sky * more.x * (.14 + .34 * rim * rim * rim) * (.55 + .7 * open);
+  s += sunlight * glint * more.x * open * .8;
   s += c * WARM * lamps * more.z * .8;
   float burn = dye.a * (dye.a > .9 ? max(how.z, .42) : .3 + .75 * how.z);
   // a lamp that is out: how.z is below 0 then

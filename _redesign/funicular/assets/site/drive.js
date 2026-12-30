@@ -12,6 +12,8 @@ const DT = 1 / 30,
   EDGE = 0.05, // of a way: the camera starts a little after the words and is there a little before them
   DOTS = { full: 2600000, light: 450000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
+  SLOW = 48, // ms: six such pictures running, and there are fewer dots from then on
+  FEWER = 0.66,
   LATE = 1000, // ms: a card that says nothing for so long is asked again
   HELD = [0, 0.5, 1, 1.6, 2, 2.56, 3, 3.56, 4]; // without movement the camera stands at these, and between two it is dark
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,6 +53,8 @@ export async function drive(gl, canvas, plan) {
     last = 0,
     was = 0,
     reading = 0,
+    share = 1, // of the dots
+    tired = 0,
     stop = null;
   let drawn = watch(gl);
 
@@ -124,7 +128,7 @@ export async function drive(gl, canvas, plan) {
     canvas.style.opacity = light < 1 ? ease(light).toFixed(3) : '';
   }
   function size() {
-    const sharp = sceneRatio(s.W, s.H, devicePixelRatio || 1, 1, DOTS[level.now], 4096);
+    const sharp = sceneRatio(s.W, s.H, devicePixelRatio || 1, 1, DOTS[level.now] * share, 4096);
     const w = Math.max(1, Math.round(s.W * sharp)),
       h = Math.max(1, Math.round(s.H * sharp));
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
@@ -207,6 +211,14 @@ export async function drive(gl, canvas, plan) {
     if (!asked && !lost && !held)
       asked = requestAnimationFrame(() => ((asked = 0), !document.hidden && rest()));
   };
+  // a weak card gets fewer dots before it gets still pictures. The words are the page's own and stay sharp
+  function lighten(gap) {
+    if (level.now !== 'light' || share < 1 || gap > 400) return;
+    tired = gap > SLOW ? tired + 1 : Math.max(0, tired - 1);
+    if (tired < 6) return;
+    share = FEWER;
+    size();
+  }
   function frame(now) {
     if (lost) return false;
     if (dirty) measure();
@@ -216,6 +228,7 @@ export async function drive(gl, canvas, plan) {
       gl.deleteSync(fence);
       fence = null;
     }
+    lighten(last ? now - last : 0);
     const dt = Math.min(0.1, last ? (now - last) / 1000 : 1 / 60);
     last = now;
     position(where());

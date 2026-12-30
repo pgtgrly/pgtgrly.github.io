@@ -153,7 +153,11 @@ export function* skins(kit, side) {
     t = kit.texture(true, gl.LINEAR, gl.TEXTURE_2D_ARRAY),
     levels = Math.log2(side) + 1;
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(
+    gl.TEXTURE_2D_ARRAY,
+    gl.TEXTURE_MIN_FILTER,
+    side > 128 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST,
+  );
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, side, side, PAINT.length);
   const sheet = Object.assign(document.createElement('canvas'), { width: side, height: side });
   for (let i = 0; i < PAINT.length; i++) {

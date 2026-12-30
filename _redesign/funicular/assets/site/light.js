@@ -258,6 +258,7 @@ export function light(u, wake = 1) {
   const dim = (c, n) => c.map((v) => v * (1 - n * dark));
   return {
     sun: [way[0] * Math.cos(high), Math.sin(high), way[1] * Math.cos(high), side],
+    climb: high / (Math.PI / 2), // how high it stands, 1 is overhead
     sunlight: dim(go('sun'), 1),
     shade: dim(go('shade'), 0.42),
     far: dim(go('far'), 0.45),
@@ -283,11 +284,10 @@ export const sunAt = (day, x, y) => ease((y - day.border[0] - day.border[1] * x)
 export const LIT = `
 uniform vec4 sun, border;
 uniform vec3 sunlight, shade;
-uniform float snowline, lamps;
+uniform float snowline, lamps, climb;
 const vec3 WARM = vec3(1., .62, .25);
 float see(vec2 high) {
-  float h = asin(clamp(sun.y, -1., 1.)) / 1.5708;
-  return mix(smoothstep(-.012, .018, h - high.r), smoothstep(-.012, .018, h - high.g), sun.w);
+  return mix(smoothstep(-.012, .018, climb - high.r), smoothstep(-.012, .018, climb - high.g), sun.w);
 }
 float edge(vec3 p, float ragged) {
   return smoothstep(-border.z, border.z, p.y - border.x - border.y * p.x + (ragged - .5) * 9.);
@@ -319,12 +319,14 @@ float cover(vec3 p, float bump) {
   return 1. - exp(-length(p - eye) * part * .085 * layer.z);
 }
 vec3 veil(vec3 c, vec3 p) {
+  if (layer.z <= 0.) return c;
   return mix(c, mix(cloud, under, .5), cover(p, 0.));
 }
 `;
 // the clouds from above: heaps in three flat tones, lit from where the sun is. For who has the grain
 export const SEA = `
 vec3 sea(vec3 c, vec3 p, float bump) {
+  if (layer.z <= 0.) return c;
   float a = cover(p, bump);
   if (a < .004) return c;
   vec3 d = p - eye;

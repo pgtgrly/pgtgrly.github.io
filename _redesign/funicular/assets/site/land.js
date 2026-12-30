@@ -152,7 +152,7 @@ void main() {
   vec3 n = normalize(vec3(-g.y + (r.x - .5) * .9, 1., -g.z + (r.y - .5) * .9));
   float steep = 1. - 1. / sqrt(1. + g.y * g.y + g.z * g.z), speck = (r.z - .5);
   float high = p.y + (w.x - .5) * 44. + (r.x - .5) * 15.;
-  float bed = exp(-pow((p.x - lineX(p.z)) / 11., 2.)) * 60.;
+  float bed = exp(-off * off / 121.) * 60.;
   float snow = max(smoothstep(-1.5, 1.5, high + bed - snowline - (steep - .27) * 95. + speck * 5.), .85 * smoothstep(.5, .54, w.x + speck * .1) * smoothstep(.34, .28, steep));
   float wood = smoothstep(2., -2., high + bed - 66. + (steep - .3) * 60. + speck * 7.);
   vec3 rock = mix(vec3(.30, .345, .43), vec3(.46, .47, .52), smoothstep(.42, .62, r.w + speck * .3));
@@ -169,7 +169,7 @@ void main() {
   vec3 c = shine(dye, n, open, speck, s.b);
   float warm = s.a + speck * .1 * s.a;
   c += dye * WARM * lamps * (.35 * smoothstep(.06, .1, warm) + .4 * smoothstep(.3, .36, warm) + .5 * warm);
-  o = vec4(sea(air(c, p), p, texture(grain, p.xz * .031).x - .5), 1.);
+  o = vec4(sea(air(c, p), p, layer.z > 0. ? texture(grain, p.xz * .031).x - .5 : 0.), 1.);
 }`;
 
 export function land(kit, now, ways, spots) {
@@ -235,7 +235,11 @@ export function land(kit, now, ways, spots) {
     yield* strips(tile, make, { tile: 1 }, 1);
     gl.bindTexture(gl.TEXTURE_2D, tile.t);
     gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MIN_FILTER,
+      now === 'full' ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST,
+    );
     Object.assign(own, { land: map, seen, grain: tile });
     yield;
     // the net, row by row from the front to the back
@@ -288,6 +292,8 @@ export function land(kit, now, ways, spots) {
     pictures: own,
     draw(values) {
       kit.use(paint, { ...own, ...values });
+      // the far sides of the slopes are behind the near ones
+      gl.enable(gl.CULL_FACE);
       gl.bindVertexArray(net);
       // strips across the line, the nearest first, whichever way the eye looks: so what is hidden isn't painted
       const here = ((FRONT - values.eye[2]) / (FRONT - REAR)) * STRIPS - 0.5,
@@ -297,6 +303,7 @@ export function land(kit, now, ways, spots) {
           to = Math.floor((down * (c + 1)) / STRIPS);
         gl.drawElements(gl.TRIANGLES, (to - from) * row, gl.UNSIGNED_INT, from * row * 4);
       }
+      gl.disable(gl.CULL_FACE);
       gl.bindVertexArray(null);
     },
   };
