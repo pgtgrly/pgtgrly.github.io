@@ -1,0 +1,23 @@
+<style>
+#first-view{background: #3a2620; --words: 42svh;}
+#first-view .l-back{background: linear-gradient(335deg, #0000 48%, #0003 50%, #0000 52%), repeating-linear-gradient(#0000 0 1.9rem, #2a1a16 1.9rem 2.1rem), repeating-linear-gradient(90deg, #7a4a3a 0 4rem, #2a1a16 4rem 4.2rem, #8a5442 4.2rem 8.2rem, #2a1a16 8.2rem 8.4rem);}
+#first-view .l-back::after{content: ''; position: absolute; inset: 0; background: linear-gradient(#3a262033, #3a2620e6 48svh);}
+#first-view .l-box{overflow: visible;}
+#first-view .l-way{position: absolute; left: -4%; right: -4%; top: 34%; height: 5.6rem; overflow: hidden; -webkit-mask: radial-gradient(#000 60%, #0000 74%) 0 0 / 9px 9px, linear-gradient(#0000, #000 22% 78%, #0000); mask: radial-gradient(#000 60%, #0000 74%) 0 0 / 9px 9px, linear-gradient(#0000, #000 22% 78%, #0000); mask-composite: add;}
+#first-view .l-way i{position: absolute; inset: 0; background: linear-gradient(90deg, #ffd23a, #2ad0c0 34%, #2a7ae0 66%, #e0358a); transform: translateX(calc((var(--p) - 1) * 100%));}
+#first-view .l-drip{position: absolute; top: calc(34% + 4.4rem); width: 0.5rem; height: var(--h); border-radius: 0 0 0.3rem 0.3rem; background: var(--c); transform-origin: 50% 0; scale: 1 clamp(0, (var(--q) - var(--at)) * 3.4, 1); left: var(--x);}
+#first-view .l-can{position: absolute; left: 0; right: 0; top: 34%; height: 5.6rem; transform: translateX(calc(var(--p) * 100% - 2rem));}
+#first-view .l-can svg{position: absolute; left: 0.6rem; top: 0.9rem; width: 4.8rem; height: 9.4rem; animation: l-shakes 0.14s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-shakes{from { transform: rotate(9deg) translateY(-1px); } to { transform: rotate(12deg) translateY(2px); }}
+#first-view .l-mist{position: absolute; left: -2.6rem; top: 0.4rem; width: 5rem; height: 5rem; border-radius: 50%; background: radial-gradient(closest-side, #fff9, #ffffff33 50%, #0000); animation: l-puffs 0.2s infinite alternate linear; will-change: transform;}
+@keyframes l-puffs{from { transform: scale(0.8); } to { transform: scale(1.08); }}
+#first-view .l-cloud{position: absolute; left: 50%; top: 27svh; width: 16rem; height: 16rem; margin: -8rem; border-radius: 50%; background: radial-gradient(closest-side, #2ad0c0 60%, #2a7ae0b3 78%, #0000); opacity: 0;}
+#first-view[data-open] .l-can{animation: loader-out 0.15s 0.2s both;}
+#first-view[data-open] .l-cloud{animation: l-sprayed 0.85s both cubic-bezier(0.3, 0, 0.6, 1);}
+@keyframes l-sprayed{0% { opacity: 0; transform: scale(0.1); } 45% { opacity: 1; transform: scale(4.6); } to { opacity: 0; transform: scale(6.4); }}
+#first-view[data-open] :is(.l-back, .l-way, .l-drip){animation: loader-out 0.01s 0.4s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A can is shaken, and a stripe goes onto the bricks, with drips. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-box"><div class="l-way"><i class="l-goes"></i></div><i class="l-drip" style="--x:9%;--at:0.12;--h:3.4rem;--c:#ffd23a"></i><i class="l-drip" style="--x:24%;--at:0.27;--h:5.6rem;--c:#a8d06a"></i><i class="l-drip" style="--x:41%;--at:0.44;--h:2.8rem;--c:#2ad0c0"></i><i class="l-drip" style="--x:58%;--at:0.61;--h:6.4rem;--c:#2aa0d8"></i><i class="l-drip" style="--x:74%;--at:0.77;--h:3.8rem;--c:#5a6ad0"></i><i class="l-drip" style="--x:88%;--at:0.91;--h:5rem;--c:#c0408a"></i><div class="l-can l-goes"><div class="l-mist"></div><svg viewBox="0 0 76 150"><path d="M26 6h22v16H26z" fill="#fff"/><path d="M22 22h32l4 14H18z" fill="#c9d0d6"/><rect x="10" y="36" width="56" height="108" rx="7" fill="#2a7ae0"/><path d="M10 64h56v44H10z" fill="#ffd23a"/><path d="M16 40v98" stroke="#fff" stroke-opacity=".5" stroke-width="5"/><path d="M26 96l12-24 12 24z" fill="#e0358a"/></svg></div></div><div class="l-cloud"></div></div>

@@ -7,3 +7,4 @@ og_alt: "A dark walnut table by lamplight. Light bent through a thick piece of g
 pair: 14 # ICE and ICEBERG
 apps: sink # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [crimson-pro.woff2, marcellus-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
+name_first: true

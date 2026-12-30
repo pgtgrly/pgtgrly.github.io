@@ -1,0 +1,21 @@
+<style>
+#first-view{background: #1850b0; --words: 40svh; image-rendering: pixelated;}
+#first-view .l-back{background: linear-gradient(#2a7be0, #6ac4f4 38svh, #9adcf8 41svh, #1850b0 41svh, #123c8a);}
+#first-view .l-clouds{position: absolute; left: 0; right: -256px; top: 11svh; height: 96px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='96' viewBox='0 0 32 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M3 5h2V3h3V2h4v1h2v2h2v2H2V6h1zM20 9h1V8h4v1h2v1h-8V9z'/%3E%3C/svg%3E"); animation: l-blows 9s infinite steps(32); will-change: transform;}
+@keyframes l-blows{to { transform: translateX(-256px); }}
+#first-view .l-way{position: absolute; left: 6vw; right: 6vw; top: calc(41svh - 48px); height: 48px;}
+#first-view .l-way b{position: absolute; bottom: 10px; width: 24px; height: 24px; margin-left: -12px; left: var(--x); background: #ffd23a; box-shadow: inset -5px 0 #e09a1a, inset 5px 0 #fff3a0; clip-path: polygon(25% 0, 75% 0, 75% 12%, 100% 12%, 100% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 0 88%, 0 12%, 25% 12%); scale: clamp(0, (var(--at) - var(--q)) * 60, 1);}
+#first-view .l-runs{position: absolute; left: 0; right: 0; bottom: 0; transform: translateX(calc(var(--p) * 100% - 34px));}
+#first-view .l-runs i{display: block; width: 68px; height: 48px; overflow: hidden;}
+#first-view .l-runs i svg{width: 136px; height: 48px; animation: l-legs 0.24s infinite steps(2); will-change: transform;}
+@keyframes l-legs{to { transform: translateX(-136px); }}
+#first-view .l-ground{position: absolute; left: 0; right: 0; top: 41svh; height: 56px; background: linear-gradient(#5fd04a 0 16px, #2f8f34 16px 24px, #0000 24px), repeating-linear-gradient(90deg, #b8713a 0 32px, #a2602e 32px 64px);}
+#first-view .l-flag{position: absolute; right: 4px; bottom: 0; width: 8px; height: 120px; background: #fff3d6;}
+#first-view .l-flag::after{content: ''; position: absolute; right: 8px; top: 0; width: 48px; height: 32px; background: #e5402f; clip-path: polygon(0 50%, 100% 0, 100% 100%); transform: translateY(calc((1 - var(--p)) * 80px)); transition: transform var(--pt) var(--pe);}
+#first-view[data-open] .loader{animation: l-opens-up 0.7s both steps(10);}
+@keyframes l-opens-up{from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); }}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A small dog runs over the island and picks up the coins. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-clouds"></div><div class="l-ground"></div><div class="l-way"><div class="l-flag"></div><b style="--x:18%;--at:0.16"></b><b style="--x:32%;--at:0.3"></b><b style="--x:46%;--at:0.44"></b><b style="--x:60%;--at:0.58"></b><b style="--x:74%;--at:0.72"></b><div class="l-runs l-goes"><i><svg viewBox="0 0 34 12" shape-rendering="crispEdges"><g fill='#7a4a24'><path d='M4 5h7v4H4zM10 2h4v4h-4zM3 4h1v2H3z'/></g><path d='M12 3h1v1h-1z' fill='#fff'/><path d='M14 4h1v1h-1z' fill='#1a0f08'/><path d='M10 2h1v3h-1z' fill='#4a2a14'/><path d='M9 6h2v1H9z' fill='#e5402f'/><path d="M4 9h2v2H4zM9 9h2v2H9z" fill="#5a3418"/><g transform="translate(17 0)"><g fill='#7a4a24'><path d='M4 5h7v4H4zM10 2h4v4h-4zM3 4h1v2H3z'/></g><path d='M12 3h1v1h-1z' fill='#fff'/><path d='M14 4h1v1h-1z' fill='#1a0f08'/><path d='M10 2h1v3h-1z' fill='#4a2a14'/><path d='M9 6h2v1H9z' fill='#e5402f'/><path d="M2 9h2v1H2zM6 9h2v2H6zM11 9h2v1h-2z" fill="#5a3418"/></g></svg></i></div></div></div>

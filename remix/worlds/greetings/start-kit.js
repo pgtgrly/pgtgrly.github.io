@@ -2,7 +2,10 @@
 
 import{lowPower,surface}from'/remix/parts/surface.js';
 const root=document.documentElement,
-plain=()=>root.classList.remove('js','lit');
+plain=()=>{
+root.classList.remove('js','lit');
+window.loading?.done();
+};
 
 
 async function able(){

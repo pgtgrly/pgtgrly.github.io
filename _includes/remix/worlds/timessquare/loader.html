@@ -1,0 +1,27 @@
+<style>
+#first-view{background: #07060b;}
+#first-view .loader{position: absolute; inset: 0; z-index: -1;}
+#first-view .name-first{margin-top: 42svh;}
+#first-view .l-square .l-back{background: radial-gradient(circle at 14% 22%, #ff3d8a66, #0000 13%), radial-gradient(circle at 88% 16%, #2d7dff66, #0000 15%), radial-gradient(circle at 80% 40%, #ffb03a55, #0000 11%), radial-gradient(circle at 20% 46%, #35e0d055, #0000 11%), linear-gradient(90deg, #14101f 19%, #0000 19% 81%, #120e1c 81%), linear-gradient(#05040a, #1a1030 48%, #07060b 78%);}
+#first-view .l-square .l-signs{position: absolute; inset: 0; background: linear-gradient(#ff3d8a, #ffb03a) 3% 12% / 11% 9svh, linear-gradient(#2d7dff, #35e0d0) 97% 9% / 11% 15svh, linear-gradient(#ffd35c, #ff6a3d) 98% 30% / 9% 7svh, linear-gradient(#8a4dff, #ff3d8a) 2% 30% / 9% 12svh; background-repeat: no-repeat; filter: blur(3px); animation: l-signs 1.7s infinite alternate ease-in-out; will-change: opacity;}
+@keyframes l-signs{from { opacity: 0.75; } to { opacity: 0.38; }}
+#first-view .l-square .l-pole{position: absolute; left: calc(50% - 2px); top: 0; width: 4px; height: 47svh; background: linear-gradient(90deg, #5d5a70, #d9d6e8, #5d5a70);}
+#first-view .l-square .l-pole::after{content: ''; position: absolute; left: -11vmin; right: -11vmin; top: 100%; height: 6px; border-radius: 3px; background: #d9d6e8; box-shadow: 0 0 1.4rem #ffd35c;}
+#first-view .l-square .l-drop{position: absolute; left: 0; right: 0; top: 5svh; transform: translateY(calc(var(--p) * 26svh));}
+#first-view .l-square .l-ball{position: relative; width: 15svh; height: 15svh; margin: auto; border-radius: 50%; overflow: hidden; background: #7a8cff; box-shadow: 0 0 3.4rem #9fb4ff99, 0 0 1rem #fff8;}
+#first-view .l-square .l-ball i{position: absolute; inset: 0 -100% 0 0; background: linear-gradient(60deg, #fff9 2%, #0000 3% 48%, #fff7 50%, #0000 52%) 0 0 / 2.5svh 4.33svh, linear-gradient(-60deg, #fff9 2%, #0000 3% 48%, #0003 50%, #0000 52%) 0 0 / 2.5svh 4.33svh, linear-gradient(90deg, #ff5fa8, #7fd6ff 25%, #ffe27a 50%, #ff5fa8) 0 0 / 15svh; animation: l-turns 2.6s linear infinite; will-change: transform;}
+@keyframes l-turns{to { transform: translateX(-50%); }}
+#first-view .l-square .l-ball::after{content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 4%, #fff6 16%, #0000 38%), radial-gradient(circle at 50% 50%, #0000 52%, #0a0628cc);}
+#first-view .l-square .l-crowd{position: absolute; inset: auto 0 0; height: 15svh; background: radial-gradient(circle at 50% 58%, #050409 34%, #0000 36%) 0 0 / 44px 40px repeat-x, radial-gradient(circle at 50% 58%, #0d0a16 36%, #0000 38%) 17px 12px / 52px 46px repeat-x, linear-gradient(#0000 34%, #050409 34%);}
+#first-view .l-square .l-bits{position: absolute; left: 50%; top: 38svh; width: 9px; height: 5px; opacity: 0; color: #0000; box-shadow: -40vw -20vh #ff3d8a, -31vw -30vh #ffd35c, -22vw -13vh #35e0d0, -15vw -33vh #fff, -9vw -22vh #2d7dff, -4vw -36vh #ffb03a, 5vw -27vh #ff3d8a, 11vw -14vh #ffd35c, 17vw -34vh #35e0d0, 24vw -22vh #fff, 33vw -29vh #8a4dff, 41vw -16vh #ffb03a, -36vw 4vh #8a4dff, -26vw 10vh #fff, -12vw 3vh #ffd35c, 2vw 11vh #35e0d0, 14vw 5vh #ff3d8a, 28vw 9vh #2d7dff, 38vw 2vh #ffd35c;}
+#first-view .l-square .l-bits + .l-bits{rotate: 74deg;}
+#first-view[data-open] .l-square .l-bits{animation: l-bits 1.1s both cubic-bezier(0.1, 0.6, 0.3, 1);}
+@keyframes l-bits{0% { opacity: 1; transform: scale(0.05); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25) translateY(9vh); }}
+#first-view[data-open] .l-square .l-ball{animation: l-hits 0.35s both;}
+@keyframes l-hits{40% { transform: scale(1.35); filter: brightness(2.4); } to { transform: scale(1.6); opacity: 0; }}
+#first-view[data-open] .l-square :is(.l-back, .l-signs, .l-pole, .l-crowd){animation: loader-out 0.5s 0.12s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The ball comes down its pole. {% endcomment -%}
+
+<div class="l-square"><div class="l-back"></div><div class="l-signs"></div><div class="l-pole"></div><div class="l-drop l-goes"><div class="l-ball"><i></i></div></div><div class="l-crowd"></div><div class="l-bits"></div><div class="l-bits"></div></div>

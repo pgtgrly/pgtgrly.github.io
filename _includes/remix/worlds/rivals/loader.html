@@ -1,0 +1,29 @@
+<style>
+#first-view{background: #000; --words: 44svh;}
+#first-view .l-back{background: linear-gradient(#fff 28svh, #000 28svh);}
+#first-view .l-cat{position: absolute; width: 8rem; height: 7.6rem; animation: l-bats 0.9s infinite alternate ease-in-out; will-change: transform;}
+#first-view .l-cat svg{width: 100%; height: 100%;}
+#first-view .l-cat.l-b{left: 5vw; top: calc(28svh - 7.4rem); transform-origin: 50% 100%;}
+#first-view .l-cat.l-w{right: 5vw; top: calc(28svh - 0.2rem); transform-origin: 50% 0; animation-delay: -0.9s;}
+#first-view .l-cat.l-w svg{transform: scaleY(-1);}
+@keyframes l-bats{from { transform: rotate(-5deg); } to { transform: rotate(6deg) scaleY(1.05); }}
+#first-view .l-lids{transform-box: fill-box; transform-origin: center; animation: l-blinks 3.2s infinite steps(1);}
+@keyframes l-blinks{0% { transform: none; } 91% { transform: scaleY(0.1); } 95% { transform: none; }}
+#first-view .l-ball{position: absolute; left: 50%; top: 28svh; width: 0; height: 0; transform: rotate(calc(var(--p) * 720deg)) scale(calc(0.3 + var(--p) * 0.7));}
+#first-view .l-ball i{position: absolute; left: -3.6rem; top: -3.6rem; width: 7.2rem; height: 7.2rem; border-radius: 50%; border: 3px solid #000; outline: 3px solid #fff; background: conic-gradient(#000 0 calc(var(--q) * 360deg), #fff 0); overflow: hidden;}
+#first-view .l-ball i::after{content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle at 20% 110%, #0000 0 6px, #808080 6px 8px), repeating-radial-gradient(circle at 110% 10%, #0000 0 9px, #808080 9px 11px);}
+#first-view[data-open] .l-half{animation: l-up 0.6s both cubic-bezier(0.6, 0, 0.9, 0.5);}
+#first-view .l-half{position: absolute; inset: 0; overflow: hidden;}
+#first-view .l-half.l-t{bottom: auto; height: 28svh; background: #fff;}
+#first-view .l-half.l-d{top: 28svh; background: #000; --to: 105%;}
+#first-view .l-half.l-d .l-cat.l-w{top: -0.2rem;}
+#first-view .l-half.l-t .l-cat.l-b{top: auto; bottom: -0.2rem;}
+@keyframes l-up{to { transform: translateY(var(--to, -105%)); }}
+#first-view[data-open] .l-ball{transition: none; animation: l-rolls 0.5s both cubic-bezier(0.5, 0, 1, 0.6);}
+@keyframes l-rolls{to { transform: translateX(80vw) rotate(1400deg); }}
+#first-view[data-open] .l-back{animation: loader-out 0.01s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A white cat and a black cat push a ball of wool over the line and back. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-half l-t"><div class="l-cat l-b"><svg viewBox="0 0 128 122"><path d="M20 120Q4 84 22 60L18 20l28 18q18-6 36 0l28-18-4 40q18 24 2 60z" fill="#000"/><g class="l-lids"><path d="M42 66h16M70 66h16" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g><path d="M58 84l6 6 6-6M64 90v6M34 86l-22-4M34 92l-22 4M94 86l22-4M94 92l22 4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div></div><div class="l-half l-d"><div class="l-cat l-w"><svg viewBox="0 0 128 122"><path d="M20 120Q4 84 22 60L18 20l28 18q18-6 36 0l28-18-4 40q18 24 2 60z" fill="#fff"/><g class="l-lids"><path d="M42 66h16M70 66h16" stroke="#000" stroke-width="9" stroke-linecap="round"/></g><path d="M58 84l6 6 6-6M64 90v6M34 86l-22-4M34 92l-22 4M94 86l22-4M94 92l22 4" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div></div><div class="l-ball l-goes"><i></i></div></div>

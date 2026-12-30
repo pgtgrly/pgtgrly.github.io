@@ -1,0 +1,22 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A cloth hangs over the picture, and somebody pulls the cord. {% endcomment -%}
+<style>
+#first-view { background: #1a120b; --words: 45svh; }
+.back { background: radial-gradient(60% 40% at 50% 26%, #5a3a26, #2a1a10 60%, #1a120b); }
+.lamp { position: absolute; left: 50%; top: 4svh; width: 9rem; height: 0.9rem; margin-left: -4.5rem; border-radius: 0.5rem; background: linear-gradient(#e9c67a, #8a5f22); box-shadow: 0 2svh 5rem 1.4rem #ffd98a40; }
+.frame { position: absolute; left: 50%; top: 8.5svh; width: min(66vw, 30svh); height: 38svh; margin-left: calc(min(66vw, 30svh) / -2); border: 1.1rem solid #b98a3c; border-image: linear-gradient(135deg, #f2d48a, #8a5f22 30%, #e9c67a 55%, #7a4f1a 80%, #d9ac58) 1; background: radial-gradient(60% 50% at 50% 36%, #4a3a2a, #1c130c); box-shadow: 0 1rem 2.4rem #000a, inset 0 0.4rem 1.2rem #000c; box-sizing: border-box; }
+.frame .eyes { position: absolute; left: 50%; bottom: 14%; width: 5.4rem; margin-left: -2.7rem; }
+.frame .eyes svg { width: 100%; height: auto; animation: looks 3.4s infinite steps(1); will-change: transform; }
+@keyframes looks { 0%, 100% { transform: none; } 34% { transform: translateX(-0.5rem); } 62% { transform: translateX(0.5rem); } 94% { transform: scaleY(0.1); } }
+.cloth { position: absolute; left: 50%; top: 7svh; width: calc(min(66vw, 30svh) + 2.4rem); height: 42svh; margin-left: calc(min(66vw, 30svh) / -2 - 1.2rem); overflow: hidden; }
+.cloth i { position: absolute; inset: 0; transform: translateY(calc(var(--p) * -62%)); }
+.cloth i::before { content: ''; position: absolute; inset: 0 0 2%; background: repeating-linear-gradient(94deg, #0000 0 0.7rem, #2a060c80 1.3rem, #0000 1.9rem, #ff8a8a2e 2.3rem, #0000 2.8rem), linear-gradient(#a8283a, #7a1626 70%, #5a0e1a); border-radius: 0.4rem 0.4rem 50% 50% / 0.4rem 0.4rem 7% 7%; box-shadow: 0 0.6rem 1rem #0008; transform-origin: 50% 0; animation: hangs 3s infinite alternate ease-in-out; will-change: transform; }
+@keyframes hangs { from { transform: skewX(-1.4deg); } to { transform: skewX(1.4deg) scaleY(1.02); } }
+.cord { position: absolute; left: calc(50% + min(33vw, 15svh) + 1.3rem); top: 0; width: 4px; height: 44svh; background: repeating-linear-gradient(115deg, #e9c67a 0 5px, #8a5f22 5px 9px); transform: translateY(calc((var(--p) - 1) * 24svh)); }
+.cord::after { content: ''; position: absolute; left: -0.45rem; top: 100%; width: 1.15rem; height: 2.4rem; border-radius: 40% 40% 10% 10%; background: repeating-linear-gradient(90deg, #e9c67a 0 3px, #8a5f22 3px 5px); }
+#first-view[data-open] .cloth i { transition: none; animation: drops 0.55s both cubic-bezier(0.5, 0, 0.9, 0.6); }
+@keyframes drops { from { transform: translateY(-62%); } to { transform: translateY(-104%); } }
+#first-view[data-open] .loader { animation: near 0.6s 0.3s both cubic-bezier(0.6, 0, 0.9, 0.5); transform-origin: 50% 28svh; }
+@keyframes near { to { transform: scale(2.4); opacity: 0; } }
+</style>
+<div class="back"></div><div class="art"><div class="frame"><div class="eyes"><svg viewBox="0 0 90 40"><ellipse cx="22" cy="20" rx="18" ry="17" fill="#fff4dc"/><ellipse cx="68" cy="20" rx="18" ry="17" fill="#fff4dc"/><circle cx="24" cy="22" r="8" fill="#1a0f08"/><circle cx="66" cy="22" r="8" fill="#1a0f08"/><circle cx="27" cy="18" r="2.6" fill="#fff"/><circle cx="69" cy="18" r="2.6" fill="#fff"/></svg></div></div><div class="cloth"><i class="goes"></i></div><div class="lamp"></div><div class="cord goes"></div></div>

@@ -190,13 +190,8 @@ break-inside: avoid;
 }
 }
 
-
 .front [data-cover] .menu {
 position: relative;
-}
-.front [data-cover] #first-view,
-.front [data-cover] #first-view .first-note {
-top: 100%;
 }
 .front .app .imprint {
 display: none;

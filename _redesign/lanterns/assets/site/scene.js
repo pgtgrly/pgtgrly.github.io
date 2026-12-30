@@ -168,7 +168,8 @@ async function start() {
       since = globalThis.nightAt ?? (s.u > 0.02 || s.held ? 60 : since);
     },
     step(s, dt) {
-      since += dt;
+      // the first flames wait behind the loader until somebody can see them
+      if (!window.loading?.on) since += dt;
       // who doesn't wait for the flames takes them along
       if (s.u > 0.03) since = Math.max(since, Math.min(5, since + dt * 6, s.u * 16));
       dt1 = dt;

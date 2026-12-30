@@ -1,0 +1,20 @@
+<style>
+#first-view{background: #eff1f2; color: #1c2126; --words: 24svh;}
+#first-view .l-back{background: radial-gradient(90% 60% at 50% 30%, #fbfcfc, #e2e6e8);}
+#first-view .l-tube{position: absolute; left: 50%; top: 24svh; width: min(82vw, 34rem); height: 4.4rem; margin-left: calc(min(82vw, 34rem) / -2); border-radius: 2.2rem; box-sizing: border-box; overflow: hidden; background: linear-gradient(#dfe4e7, #fff 40%, #e9edef); box-shadow: inset 0 0 0 3px #b9c2c8, inset 0 0.5rem 0.9rem #7a8a9440, 0 0.7rem 1.2rem #7a8a9433;}
+#first-view .l-full{position: absolute; inset: 0.5rem; border-radius: 1.7rem; overflow: hidden;}
+#first-view .l-full .l-on{position: absolute; inset: 0; overflow: hidden; border-radius: 1.7rem; transform: translateX(calc((var(--p) - 1) * 100%));}
+#first-view .l-full .l-paint{position: absolute; inset: 0; transform: translateX(calc((1 - var(--p)) * 100%));}
+#first-view .l-full .l-paint i{position: absolute; inset: 0 -100% 0 0; background: linear-gradient(90deg, #17b890, #1fa6d8 12.5%, #f2b92a 25%, #f0603a 37.5%, #17b890 50%, #1fa6d8 62.5%, #f2b92a 75%, #f0603a 87.5%, #17b890); animation: l-flows 5s infinite linear; will-change: transform;}
+@keyframes l-flows{from { transform: translateX(-50%); } to { transform: translateX(0); }}
+#first-view .l-tube::after{content: ''; position: absolute; inset: 0.75rem 1.6rem auto; height: 0.75rem; border-radius: 1rem; background: linear-gradient(#fffc, #fff3);}
+#first-view .l-says{position: absolute; left: 0; right: 0; top: calc(24svh + 5.4rem); font: 500 1rem/1.4 var(--body); color: #4a555c;}
+#first-view .l-says::before{counter-reset: n var(--n); content: 'Loading ' counter(n) '%';}
+#first-view[data-open] .l-tube{animation: l-bulges 0.7s both cubic-bezier(0.5, 0, 0.8, 0.5);}
+@keyframes l-bulges{22% { transform: scale(0.96, 1.16); opacity: 1; } 70% { opacity: 1; } to { transform: scale(5, 16); opacity: 0; }}
+#first-view[data-open] :is(.l-back, .l-says){animation: loader-out 0.35s 0.25s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The oldest loader there is: a tube that fills up. Here it is full of paint. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-tube"><div class="l-full"><div class="l-on l-goes"><div class="l-paint l-goes"><i></i></div></div></div></div><div class="l-says"></div></div>

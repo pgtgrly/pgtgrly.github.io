@@ -1,0 +1,20 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Light falls in from everywhere, and the hole grows. {% endcomment -%}
+<style>
+#first-view { background: #040509; --words: 43svh; }
+.back { background: radial-gradient(#fff9 0.8px, #0000 1.4px) 0 0 / 73px 91px, radial-gradient(#ffe6c066 0.8px, #0000 1.4px) 37px 51px / 113px 67px, #040509; }
+.hole { position: absolute; left: 50%; top: 27svh; width: 0; height: 0; transform: rotate(-16deg) scale(calc(0.42 + var(--p) * 0.58)); --d: min(34vw, 15svh); }
+.disk { position: absolute; width: calc(var(--d) * 2.7); height: calc(var(--d) * 2.7); left: calc(var(--d) * -1.35); top: calc(var(--d) * -1.35); transform: scaleY(0.22); }
+.disk i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#ffcf8a, #ff8a3a 12%, #fff0d0 26%, #e0692a 44%, #ffe0a8 60%, #ff9a4a 78%, #ffcf8a); -webkit-mask: radial-gradient(closest-side, #0000 40%, #000 46% 60%, #0000 99%); mask: radial-gradient(closest-side, #0000 40%, #000 46% 60%, #0000 99%); animation: turns 2.6s infinite linear; will-change: transform; }
+@keyframes turns { to { transform: rotate(-360deg); } }
+.disk.front { clip-path: inset(50% 0 0 0); }
+.over { position: absolute; width: calc(var(--d) * 1.5); height: calc(var(--d) * 1.5); left: calc(var(--d) * -0.75); top: calc(var(--d) * -0.75); border-radius: 50%; background: radial-gradient(closest-side, #0000 63%, #fff3d8 66%, #ffb45a 71%, #ff7a2a66 80%, #0000); }
+.dark { position: absolute; width: var(--d); height: var(--d); left: calc(var(--d) / -2); top: calc(var(--d) / -2); border-radius: 50%; background: #000; box-shadow: 0 0 0 2px #fff3d8, 0 0 1.4rem #ff9a4a; }
+.falls i { position: absolute; left: 50%; top: 27svh; width: 0; height: 0; animation: spirals 2.6s calc(var(--i) * -0.33s) infinite cubic-bezier(0.5, 0, 1, 0.5); will-change: transform; }
+.falls i::before { content: ''; position: absolute; left: 13rem; top: -1.5px; width: 2.2rem; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #fff6e0, #ffb45a00); }
+@keyframes spirals { from { transform: rotate(calc(var(--i) * 47deg)) scale(1.5); opacity: 0; } 25% { opacity: 1; } to { transform: rotate(calc(var(--i) * 47deg + 260deg)) scale(0.1); opacity: 1; } }
+#first-view[data-open] .hole { transition: none; animation: swallows 0.85s both cubic-bezier(0.7, 0, 0.8, 0.4); }
+@keyframes swallows { from { transform: rotate(-16deg); } 72% { opacity: 1; } to { transform: rotate(-16deg) scale(9); opacity: 0; } }
+#first-view[data-open] :is(.back, .falls) { animation: loader-out 0.4s 0.35s both; }
+</style>
+<div class="back"></div><div class="art"><div class="falls"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></div><div class="hole goes"><div class="disk"><i></i></div><div class="over"></div><div class="dark"></div><div class="disk front"><i></i></div></div></div>

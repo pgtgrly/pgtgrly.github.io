@@ -1,0 +1,22 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A paper lantern comes folded flat. Warm air fills it until it stands, and when the lake is ready it lets go. {% endcomment -%}
+<style>
+#first-view { background: #0a0f22; --words: 56svh; }
+.back { background: radial-gradient(70% 34% at 50% 47svh, #7a3f63 0, #43305f 45%, #0000), linear-gradient(#070b1c, #1b1d42 34svh, #3a2a55 47svh, #15132f 48svh, #0a0f22 76svh); }
+.stars { position: absolute; inset: 0 0 56svh; background: radial-gradient(#fff3d8 0.9px, #0000 1.6px) 0 0 / 91px 67px, radial-gradient(#c9d4ff99 1px, #0000 1.8px) 37px 29px / 139px 113px; }
+.box { --size: min(74vw, 38svh); top: 12svh; }
+.glow { position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(closest-side, #ffb95a8c, #ff9a3c33 48%, #0000); opacity: calc(0.12 + var(--p) * 0.88); }
+.paper { position: absolute; left: 20%; right: 20%; top: 6%; bottom: 8%; transform-origin: 50% 100%; transform: scaleY(calc(0.1 + var(--p) * 0.9)); }
+.lifts { position: absolute; inset: 0; }
+.breath { position: absolute; inset: 0; transform-origin: 50% 100%; animation: breathes 1.7s infinite alternate ease-in-out; will-change: transform; }
+@keyframes breathes { from { transform: scale(0.985, 1); } to { transform: scale(1.02, 0.985); } }
+.breath svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dark { opacity: calc(0.62 - var(--p) * 0.62); }
+.flame { position: absolute; left: 50%; bottom: 7%; width: 1.5rem; height: 2.3rem; margin-left: -0.75rem; border-radius: 50% 50% 46% 46% / 66% 66% 34% 34%; background: radial-gradient(60% 50% at 50% 74%, #fff 30%, #ffe9a0 60%, #ff9a3c); box-shadow: 0 0 1.4rem 0.5rem #ffd37a99; transform-origin: 50% 100%; animation: flickers 0.42s infinite alternate ease-in-out; will-change: transform; }
+@keyframes flickers { from { transform: scale(0.94, 0.9) skewX(3deg); } to { transform: scale(1, 1.12) skewX(-3deg); } }
+.wet { position: absolute; left: 34%; right: 34%; top: 97%; height: 34%; background: repeating-linear-gradient(#ffc36a 0 2px, #0000 2px 9px); mask: radial-gradient(50% 100% at 50% 0, #000, #0000); opacity: calc(0.15 + var(--p) * 0.75); }
+#first-view[data-open] .lifts { animation: lifts 0.85s both cubic-bezier(0.5, 0, 0.75, 0.4); }
+@keyframes lifts { to { transform: translateY(-75svh) scale(0.8); } }
+#first-view[data-open] :is(.back, .stars, .wet) { animation: loader-out 0.45s 0.25s both; }
+</style>
+<div class="back"></div><div class="art"><div class="stars"></div><div class="box"><div class="wet goes"></div><div class="lifts"><div class="glow goes"></div><div class="paper goes"><div class="breath"><svg viewBox="0 0 100 143" preserveAspectRatio="none"><defs><radialGradient id="warm" cx=".5" cy=".96" r="1"><stop stop-color="#fffbe0"/><stop offset=".22" stop-color="#ffe39a"/><stop offset=".6" stop-color="#ffbd62"/><stop offset="1" stop-color="#e08a4c"/></radialGradient></defs><path fill="url(#warm)" d="M20 140C16 112 1 82 1 50C1 14 22 2 50 2S99 14 99 50C99 82 84 112 80 140Q50 146 20 140Z"/><path fill="none" stroke="#b96a34" stroke-opacity=".45" d="M36 142C33 112 26 82 26 48C26 20 36 5 50 2M64 142C67 112 74 82 74 48C74 20 64 5 50 2"/><path fill="none" stroke="#8a4a22" stroke-width="2.4" d="M20 140Q50 146 80 140"/></svg></div><div class="breath dark goes"><svg viewBox="0 0 100 143" preserveAspectRatio="none"><path fill="#2a1a3c" d="M20 140C16 112 1 82 1 50C1 14 22 2 50 2S99 14 99 50C99 82 84 112 80 140Q50 146 20 140Z"/></svg></div></div><div class="flame"></div></div></div></div>

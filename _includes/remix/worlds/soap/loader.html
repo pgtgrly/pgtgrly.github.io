@@ -1,0 +1,22 @@
+<style>
+#first-view{background: #0b1315; --words: 43svh;}
+#first-view .l-back{background: radial-gradient(70% 44% at 50% 26%, #2a4a50, #10201f 62%, #0b1315);}
+#first-view .l-ring{position: absolute; left: 50%; top: 34svh; width: 7rem; height: 2.4rem; margin-left: -3.5rem; border: 0.4rem solid #9ab0b4; border-radius: 50%; box-sizing: border-box;}
+#first-view .l-ring::after{content: ''; position: absolute; left: calc(50% - 0.25rem); top: 100%; width: 0.5rem; height: 8svh; border-radius: 0 0 0.3rem 0.3rem; background: linear-gradient(90deg, #6a8084, #dfeaec 40%, #6a8084);}
+#first-view .l-film{--d: min(66vw, 29svh); position: absolute; left: calc(50% - var(--d) / 2); top: calc(35svh - var(--d)); width: var(--d); height: var(--d); transform-origin: 50% 100%; transform: scale(calc(0.16 + var(--p) * 0.84));}
+#first-view .l-film i{position: absolute; inset: 0; border-radius: 50%; animation: l-wobbles 1.5s infinite alternate ease-in-out; will-change: transform; transform-origin: 50% 100%; box-shadow: inset 0 0 0 1.5px #dff8ff99, inset 0 0 2.2rem #9ae0ff80, inset 1rem -1.4rem 2.6rem #ff8ad880; overflow: hidden;}
+@keyframes l-wobbles{from { transform: scale(1.03, 0.97) rotate(-1.5deg); } to { transform: scale(0.97, 1.03) rotate(1.5deg); }}
+#first-view .l-film b{position: absolute; inset: -30%; border-radius: 50%; opacity: 0.62; background: conic-gradient(from 30deg, #ff8ad800, #ffe27a80, #7affc880, #7ab8ff80, #d88aff80, #ff8ad800 70%, #7affc84d 84%, #ff8ad800); -webkit-mask: radial-gradient(closest-side, #0000 26%, #000 62%); mask: radial-gradient(closest-side, #0000 26%, #000 62%); animation: l-slides 5s infinite linear; will-change: transform;}
+@keyframes l-slides{to { transform: rotate(360deg); }}
+#first-view .l-film u{position: absolute; left: 20%; top: 15%; width: 22%; height: 12%; border-radius: 50%; background: #ffffffb3; rotate: -34deg; filter: blur(2px);}
+#first-view .l-bits i{position: absolute; left: 50%; top: calc(35svh - min(33vw, 14.5svh)); width: 0.6rem; height: 0.6rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff, #9ae0ff80); opacity: 0;}
+#first-view[data-open] .l-film{transition: none; animation: l-pops 0.22s both ease-out;}
+@keyframes l-pops{from { transform: none; opacity: 1; } 60% { opacity: 1; } to { transform: scale(1.16); opacity: 0; }}
+#first-view[data-open] .l-bits i{animation: l-flies 0.7s 0.14s both cubic-bezier(0.1, 0.6, 0.4, 1);}
+@keyframes l-flies{0% { opacity: 1; transform: rotate(var(--a)) translateY(calc(max(-33vw, -14.5svh))) scale(1.2); } to { opacity: 0; transform: rotate(var(--a)) translateY(-62svh) scale(0.3); }}
+#first-view[data-open] :is(.l-back, .l-ring){animation: loader-out 0.45s 0.25s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A ring is dipped and lifted out, and somebody blows. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-ring"></div><div class="l-film l-goes"><i><b></b><u></u></i></div><div class="l-bits"><i style="--a:0deg"></i><i style="--a:18deg"></i><i style="--a:36deg"></i><i style="--a:54deg"></i><i style="--a:72deg"></i><i style="--a:90deg"></i><i style="--a:108deg"></i><i style="--a:126deg"></i><i style="--a:144deg"></i><i style="--a:162deg"></i><i style="--a:180deg"></i><i style="--a:198deg"></i><i style="--a:216deg"></i><i style="--a:234deg"></i><i style="--a:252deg"></i><i style="--a:270deg"></i><i style="--a:288deg"></i><i style="--a:306deg"></i><i style="--a:324deg"></i><i style="--a:342deg"></i></div></div>
