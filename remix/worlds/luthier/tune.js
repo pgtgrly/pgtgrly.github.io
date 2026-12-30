@@ -1,147 +1,271 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+
+import{hz,midi}from'/remix/parts/sound/theory.js';
 import{song}from'/remix/parts/sound/score.js';
 
-const upper=[
-'4 - - 3 2 1 | 0 - 2 - 4 . | 5 - 4 - 3 2 | 1 - - . 4 .',
-'7 - 6 5 4 2 | 3 - 1 2 0 . | -1# - 1 . 3 1 | 0 - - - . .',
-'6 - 4 5 6 7 | 8 - 7 6 5 4 | 5 - 3 - 2 . | 4 - - - . .',
-'5 . 6 7 8 9 | 6 . 4 - 2 4 | 3 - 2 - 1 0 | -1# - - . 1 .',
-'2 - 1 . 0 1 | 3 - 5 4 3 . | 4 - 5 . 7 4 | 6# - - 5 4 3',
-'2 - . 4 3 2 | 3 5 4 - 3 2 | 1 - - 0 -1# . | 0 - - - 2# -',
+const ROOT='D4';
+
+const SCALE=[0,2,3,5,7,9,10];
+export function tuned(note){
+const at=69+12*Math.log2((note*20)/440)-midi(ROOT);
+let best=0;
+for(let k=-36;k<48;k++)
+if(SCALE.includes(((k%12)+12)%12)&&Math.abs(k-at)<Math.abs(best-at))best=k;
+return hz(midi(ROOT)+best);
+}
+
+const filter=(ctx,type,frequency,Q,gain=0)=>new BiquadFilterNode(ctx,{type,frequency,Q,gain});
+const chain=(...all)=>all.reduce((a,b)=>(a.connect(b),b));
+
+
+const boxes=new WeakMap();
+function box(b,thick){
+const mine=boxes.get(b.bus)??boxes.set(b.bus,{}).get(b.bus);
+return(mine[thick]??=(()=>{
+const{ctx}=b,
+into=ctx.createGain();
+chain(
+into,
+filter(ctx,'highpass',170,0.6),
+filter(ctx,'peaking',285,2.2,7),
+filter(ctx,'peaking',470,2.6,6),
+filter(ctx,'peaking',1300,1.2,-5),
+filter(ctx,'peaking',2700,1.1,6),
+filter(ctx,'lowpass',thick?620:5600,0.5),
+b.bus,
+);
+return into;
+})());
+}
+const hiss=new WeakMap();
+function rough(ctx){
+if(!hiss.has(ctx)){
+const sound=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),
+d=sound.getChannelData(0);
+let seed=7;
+for(let i=0;i<d.length;i++)d[i]=((seed=(seed*16807)%2147483647)/1073741823.5-1)*0.7;
+hiss.set(ctx,sound);
+}
+return new AudioBufferSourceNode(ctx,{buffer:hiss.get(ctx),loop:true});
+}
+
+
+function stroke(b,t,{hz:to,len,gain,from=0,thick=false}){
+const{ctx}=b,
+into=ctx.createGain(),
+rise=Math.min(0.09,len*0.3),
+end=t+len+0.16,
+g=into.gain;
+g.setValueAtTime(0.0001,t);
+g.linearRampToValueAtTime(gain*0.72,t+rise);
+g.linearRampToValueAtTime(gain,t+len*0.55);
+g.linearRampToValueAtTime(gain*0.62,t+len);
+g.linearRampToValueAtTime(0.0001,end);
+into.connect(box(b,thick));
+
+const rock=ctx.createOscillator(),
+deep=ctx.createGain();
+rock.frequency.value=5.4;
+deep.gain.setValueAtTime(0,t);
+deep.gain.linearRampToValueAtTime(0,t+Math.min(0.22,len*0.4));
+deep.gain.linearRampToValueAtTime(15,t+Math.min(0.7,len));
+rock.connect(deep);
+for(const[shape,off,loud]of[['sawtooth',-2,0.6],['sawtooth',3,0.4],['triangle',0,0.4]]){
+const o=ctx.createOscillator(),
+l=ctx.createGain();
+o.type=shape;
+o.frequency.setValueAtTime(from||to,t);
+if(from)o.frequency.exponentialRampToValueAtTime(to,t+0.07);
+o.detune.value=off;
+l.gain.value=loud;
+deep.connect(o.detune);
+chain(o,l,into);
+o.start(t);
+o.stop(end);
+}
+const hair=rough(ctx),
+air=ctx.createGain();
+air.gain.setValueAtTime(0.16,t);
+air.gain.linearRampToValueAtTime(0.035,t+0.12);
+chain(hair,filter(ctx,'bandpass',2900,0.8),air,into);
+hair.start(t);
+hair.stop(end);
+rock.start(t);
+rock.stop(end);
+}
+
+
+let wood=null;
+
+export function singer(b){
+const{ctx}=b,
+tone=ctx.createGain(),
+sand=ctx.createGain(),
+voices=[['sawtooth',1,0.34],['triangle',1.003,0.55],['sine',2.01,0.2]].map(([type,times,loud])=>{
+const o=new OscillatorNode(ctx,{type,frequency:200}),
+g=new GainNode(ctx,{gain:loud});
+chain(o,g,tone);
+o.start();
+return[o,times];
+});
+const mouth=filter(ctx,'lowpass',900,1.4),
+hair=rough(ctx),
+grains=rough(ctx);
+tone.gain.value=sand.gain.value=0;
+chain(tone,filter(ctx,'highpass',90,0.5),mouth,b.bus);
+chain(hair,filter(ctx,'bandpass',2300,1.1),new GainNode(ctx,{gain:0.2}),tone);
+
+chain(grains,filter(ctx,'bandpass',5200,0.7),sand,b.bus);
+hair.start();
+grains.start(0,0.7);
+let last=0;
+return(note,loud)=>{
+const t=ctx.currentTime,
+f=tuned(note);
+if(f!==last){
+for(const[o,times]of voices)o.frequency.setTargetAtTime(f*times,t,last?0.05:0.001);
+mouth.frequency.setTargetAtTime(Math.min(3400,500+f*2.6),t,0.05);
+last=f;
+}
+tone.gain.setTargetAtTime(0.3*loud*loud,t,0.06);
+sand.gain.setTargetAtTime(0.075*loud*loud,t,0.04);
+};
+}
+let told=null;
+addEventListener('tone',({detail:{note,loud}})=>{
+if(!wood)return;
+
+const says=`${note.toFixed(2)} ${loud.toFixed(2)}`;
+if(says!==told)wood(note,loud);
+told=says;
+});
+
+
+const AIR=[
+'4 - - 5 4 2 | 6 - 4 - 3 - | 5 - - 4 3 1 | 0 - - - . 0',
+'4 - - 5 6 7 | 9 - 8 7 6 - | 8 - - 6 4 3 | 4 - - - . 7',
+'10 - 9 8 7 - | 9 - 7 - 4 - | 6 - 5 4 2 - | 3 - - 1 . 1',
+'2 - 4 - 7 - | 6 - 5 4 1 - | 0 - - 1 0 -1 | 0 - - - . .',
 ].join(' | ');
+const END=4,
+INSIDE=3;
+let before=0;
 
-function nylon(b,t,hz,gain){
-
-
-b.pluck(t,{hz,bright:0.38,len:1.17,gain});
-}
-
-const E=[82.4069,123.4708,164.8138,195.9977,246.9417,329.6276];
-function rake(b,t,reverse=false){
-for(let i=0;i<6;i++)nylon(b,t+0.166+i*0.039,E[reverse?5-i:i],0.169-i*0.009);
-}
-function tool(b,t,size,gain=0.094){
-b.tap(t,{what:'wood',size,gain});
-}
-function over(b,t,hz,gain=0.056){
-b.keys(t,{hz,len:0.827,bite:0.871,ratio:2.01,gain});
-}
-
-export const plan={
-room:{size:1.97,wet:0.186},
-bright:2.71,
-music:song({
-root:'E4',
-mode:'minor',
-bpm:84,
+const music=song({
+root:ROOT,
+mode:'dorian',
+bpm:76,
 steps:8,
 bar:6,
-chords:'0 0 3 4+ | 5 1 4+ 0 | 2 6 5 2 | 3 0 1 4+ | 0 3 0 4+ | 5 3 4+ 0+',
+chords:'0 6 3 0 | 0 2 6 4 | 3 0 2 6 | 2 4 0 0',
 parts:[
 {
-tune:upper,
-pan:-0.17,
-loose:0.008,
-play:(b,t,n)=>nylon(b,t,n.hz,(n.len>1?0.188:0.151)*n.loud),
+tune:AIR,
+in:[INSIDE,END],
+pan:0.12,
+loose:0.012,
+play:(b,t,n)=>{
+const len=n.len*b.step;
+
+const from=before&&Math.abs(Math.log2(n.hz/before))<0.2?before:0;
+before=n.hz;
+if(b.mood>=END)stroke(b,t,{hz:n.hz,len:len*0.96,gain:0.27*n.loud,from});
+else stroke(b,t,{hz:n.hz,len:len*0.96,gain:0.24*n.loud,from,thick:true});
 },
-{
-hand:'. 0 . 1 . 2 | . 0 . 2 1 0 | . 1 2 . . 1 | . 1 . 2 . .',
-near:'G3',
-pan:0.16,
-loose:0.017,
-play:(b,t,n)=>nylon(b,t,n.hz,0.094*n.loud),
 },
+
 {
-bass:'x - - 4 - . | x - 4 - 2 . | x - - . 4 . | x - - 4 - .',
-root:'E2',
-pan:-0.084,
-play:(b,t,n)=>nylon(b,t,n.hz,(n.len>1?0.189:0.139)*n.loud),
-},
-{
-tune:'4 - - - . . | 5 - - 1 - . | 3 - - - 4 - | 0 - - - . .',
-in:[1,3,4],
-pan:0.34,
-root:'E3',
+hold:'x - - - - -',
+near:'A3',
+size:3,
+in:[END],
+pan:-0.1,
 play:(b,t,n)=>
-b.blown(t,{
-hz:n.hz,
-breath:0.081,
-vibrato:10,
-attack:0.203,
-len:n.len*0.93,
-gain:0.053*n.loud,
-cut:1219,
-}),
+n.notes.slice(0,2).forEach((h)=>stroke(b,t,{hz:h,len:5.6*b.step,gain:0.07})),
 },
 {
-hand:'. . . 1 - - | . . . 3 - - | . . 1 . . 2 | 2 - - . . .',
-near:'C5',
-pan:0.21,
-in:[0,4],
-round:(r)=>r%2===1,
-play:(b,t,n)=>over(b,t,n.hz,0.034),
+hand:'. 0 1 . 2 1 | . 0 2 . 1 . | . 0 1 . 2 3 | . 0 2 . . 1',
+near:'A3',
+pan:-0.22,
+loose:0.014,
+in:[0,1,2,END],
+loud:(at)=>[0.5,1,0.8,0,0.7][at]??1,
+play:(b,t,n)=>b.pluck(t,{hz:n.hz,len:0.9,bright:0.3,gain:0.15*n.loud}),
 },
 {
-hits:'. . . . . o | . . . . . . | . . . . . o | . . o . . .',
-pan:-0.3,
-in:[2,3],
-play:(b,t,n)=>b.brush(t,{hz:816,len:0.17,gain:0.044*n.loud}),
+bass:'x - - - 4 - | x - - - . .',
+root:'D2',
+loud:(at)=>[0.6,1,0.9,1.1,1][at]??1,
+play:(b,t,n)=>b.pluck(t,{hz:n.hz,len:1.7,bright:0.24,gain:0.26*n.loud}),
 },
 ],
-}),
-effects:{
-strum:(b,t)=>rake(b,t),
-return:(b,t)=>rake(b,t,true),
-wind(b,t){
-tool(b,t,0.68,0.061);
-b.blown(t+0.072,{
-hz:329.628,
-from:264,
-vibrato:3,
-attack:0.053,
-breath:0.043,
-len:0.59,
-gain:0.066,
 });
-nylon(b,t+0.673,E[5],0.171);
+const play=music.play;
+music.play=(step,when,b)=>{
+wood??=singer(b);
+play(step,when,b);
+};
+
+
+const D=(n)=>hz(midi(ROOT)+n);
+const pick=(b,all)=>all[Math.floor(b.dice()*all.length)];
+export const plan={
+room:{size:1.5,wet:0.24},
+bright:1.5,
+music,
+effects:{
+knock:(b,t,o)=>{
+b.tap(t,{what:'wood',size:1.7,hard:0.7,gain:0.5*o.gain});
+b.struck(t,{hz:D(-12),kind:'marimba',len:0.5,gain:0.16*o.gain});
 },
-shave(b,t){
-tool(b,t,0.98,0.124);
-b.whoosh(t+0.116,{from:487,to:1803,q:1.1,len:0.82,gain:0.118});
-b.brush(t+0.18,{hz:1407,len:0.71,gain:0.116});
-tool(b,t+1.034,1.38,0.108);
+tile:(b,t,o)=>b.tap(t,{what:'glass',size:1.8,gain:0.13*o.gain}),
+pop:(b,t,o)=>
+b.pluck(t,{hz:D(pick(b,[12,14,15,19])),len:0.8,bright:0.7,gain:0.25*o.gain}),
+chord:(b,t,o)=>
+[0,7,12,15,19].forEach((n,i)=>
+b.pluck(t+i*0.035,{hz:D(n),len:1.7,bright:0.55,gain:0.2*o.gain}),
+),
+
+howl:(b,t,o)=>{
+b.blown(t,{
+hz:D(7),
+from:D(-1),
+len:1.5,
+attack:0.12,
+release:0.5,
+breath:0.05,
+vibrato:34,
+cut:1500,
+gain:0.16*o.gain,
+});
+b.blown(t+1.75,{
+hz:D(3),
+from:D(7),
+len:0.8,
+attack:0.05,
+release:0.6,
+breath:0.05,
+vibrato:30,
+cut:1100,
+gain:0.1*o.gain,
+});
 },
-lid(b,t){
-tool(b,t,0.76,0.092);
-tool(b,t+0.132,1.4,0.111);
-b.whoosh(t+0.19,{from:1134,to:402,q:1.34,len:0.68,gain:0.081});
-nylon(b,t+0.84,E[3],0.152);
+gate:(b,t,o)=>b.pluck(t,{hz:D(pick(b,[0,3,7])),len:0.6,bright:0.35,gain:0.24*o.gain}),
+bead:(b,t,o)=>b.tap(t,{what:'glass',size:0.9+b.dice()*0.5,gain:0.09*o.gain}),
+crack:(b,t,o)=>{
+b.tap(t,{what:'glass',size:0.7,gain:0.18*o.gain});
+b.tap(t+0.03,{what:'stone',size:0.6,gain:0.2*o.gain});
 },
-click(b,t){
-tool(b,t,0.45,0.132);
-b.tap(t+0.041,{what:'metal',size:0.59,gain:0.047});
+pour:(b,t,o)=>b.brush(t,{hz:5200,len:0.34,gain:0.05*o.gain}),
+hum:(b,t,o)=>b.pad(t,{hz:D(-12),len:0.5,gain:0.05*o.gain}),
+
+plane:(b,t,o)=>b.whoosh(t,{from:1500,to:3400,len:0.5,q:0.8,gain:0.3*o.gain}),
+pluck:(b,t,o)=>
+[-7,0,7,14].forEach((n,i)=>
+b.pluck(t+i*0.06,{hz:D(n),len:2,bright:0.6,gain:0.26*o.gain}),
+),
 },
-tick:(b,t)=>tool(b,t,0.68,0.106),
-tock:(b,t)=>tool(b,t,0.974,0.1),
-nickel(b,t){
-b.tap(t,{what:'metal',gain:0.071,size:1.15});
-nylon(b,t+0.088,E[2],0.152);
-},
-slide(b,t){
-b.whoosh(t,{from:3096,to:415,q:2.02,len:0.233,gain:0.103});
-nylon(b,t+0.21,E[1],0.139);
-},
-harmonic(b,t){
-over(b,t,E[5]*2);
-over(b,t+0.049,E[4]*4,0.049);
-},
-fret(b,t){
-tool(b,t,0.72,0.071);
-nylon(b,t+0.043,E[4],0.159);
-},
-touch:(b,t)=>tool(b,t,0.85,0.041),
-},
-on:{stop:'touch'},
+on:{app:[['tile',{gain:1.4}]]},
 };
