@@ -365,7 +365,7 @@ export function crowd(level) {
             -0.12 * size + bob,
             z + o[j + 2],
             size * w.size * seen,
-            all.again(i, x, z),
+            Math.max(0.42, all.again(i, x, z)), // a last ember, so that the name stands out from the bright water
             0.1 * sin(T * 0.4 + w.seed * 90) + 0.08 * w.a,
             0.12 * w.b + 0.05 * sin(T * 0.33 + w.seed * 30),
             w.seed,

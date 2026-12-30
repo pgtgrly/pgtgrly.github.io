@@ -418,9 +418,17 @@ async function start() {
     }
     return best;
   }
-  const only = (...box) => {
+  // nothing is painted outside this box, in dots from the lower left. False when none of it is in the picture
+  const only = (x, y, w1, h1) => {
+    const [a, b, c, d] = [x, y, x + w1, y + h1].map(Math.round),
+      left = Math.max(0, a),
+      low = Math.max(0, b),
+      wide = Math.min(canvas.width, c) - left,
+      high = Math.min(canvas.height, d) - low;
+    if (wide <= 0 || high <= 0) return false;
     gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(...box.map(Math.round));
+    gl.scissor(left, low, wide, high);
+    return true;
   };
   // the ink of the heading, while the lanterns are still on their way
   function ink(k) {
@@ -438,6 +446,10 @@ async function start() {
         k = p.w * m,
         size = k / 0.86;
       if (!s.gone && (y - p.h / 2 > s.H * 1.3 || y + p.h / 2 < -s.H * 0.4)) continue;
+      // no more of the picture than it takes
+      const k1 = canvas.height / s.H;
+      const box = [p.x - p.w * 0.75, s.H - y - p.h / 2 - p.w * 0.6, p.w * 1.5, p.h + p.w * 1.1];
+      if (!s.gone && !only(...box.map((n) => n * k1))) continue;
       const tall = (p.h * m) / size;
       const at = upright.place((p.x / s.W) * 2 - 1, 1 - ((y + p.h / 2) / s.H) * 2, PAPER);
       gl.disable(gl.DEPTH_TEST);
@@ -452,15 +464,6 @@ async function start() {
         burn = 1 - 0.5 * ease(blown / 0.1) * (1 - ease((blown - 0.22) / 0.4));
         stage = [(p.show.x - p.x) * per, (p.y + p.h / 2 - p.show.y) * per, p.show.w * per, p.show.h * per];
       }
-      // no more of the picture than it takes
-      const k1 = canvas.height / s.H;
-      if (!s.gone)
-        only(
-          (p.x - p.w * 0.75) * k1,
-          (s.H - y - p.h / 2 - p.w * 0.6) * k1,
-          p.w * 1.5 * k1,
-          (p.h + p.w * 1.1) * k1,
-        );
       parts.lanterns.paper([...at, size, burn, 0, 0, 0.37], tall, {
         ...v,
         even: 1,
