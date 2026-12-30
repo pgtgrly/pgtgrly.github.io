@@ -341,6 +341,8 @@ export function world(kit, held) {
     ground.send();
     shop.send();
     const near = m ? -m[11] : 20,
+      front = part(u, 0.6, 0.86) * (1 - part(u, 1.2, 1.4)), // the sun goes round to our side, and the big one has a shadow
+      thick = part(u, 0.2, 0.34) * (1 - part(u, 0.58, 0.7)),
       misty = max(1 - part(u, 0.02, 0.2), part(u, 3.8, 3.97));
     const light = {
       lens,
@@ -352,8 +354,8 @@ export function world(kit, held) {
       turn: [1, 0, 0, 0, c, e, 0, -e, c],
       lampAt,
       lampHot: [3.2, 1.86, 0.8].map((v) => v * h.lamp),
-      reach: [mix(26, 11, misty), mix(near + 14, near + 2.4, misty), mix(40, 9, misty), mix(0.7, 0.86, misty)],
-      sunWay: unit(turned(away, h.sun)),
+      reach: [mix(26, 11, misty), mix(near + mix(14, 3, thick), near + 2.4, misty), mix(mix(40, 13, thick), 9, misty), mix(0.7, 0.86, misty)],
+      sunWay: unit(turned(away, h.sun.map((v, i) => mix(v, [-0.5, 0.75, 0.62][i], front)))),
       sunHot: h.hot,
       haze: h.air,
       whose: 1,
@@ -367,7 +369,7 @@ export function world(kit, held) {
     if (sunny && m) {
       const mid = moved(m, [0, 0, -1]);
       light.whose = 2;
-      light.dim = shop.dimmed({ from: mid.map((v, i) => v + light.sunWay[i] * 30), to: mid.map((v, i) => v - light.sunWay[i] * 30), wide: 13, sun: true }); // prettier-ignore
+      light.dim = shop.dimmed({ from: mid.map((v, i) => v + light.sunWay[i] * 30), to: mid.map((v, i) => v - light.sunWay[i] * 30), wide: 15, sun: true }); // prettier-ignore
     } else {
       const to = u > 1.6 && u < 3.3 ? [lampAt[0] * 0.6, lampAt[1] * 0.4, -DEEP] : m ? moved(m, [0, 1.5, u > 0.1 && u < 2 ? -7 : 1.5]) : [0, -4, -30]; // prettier-ignore
       light.dim = shop.dimmed({ from: lampAt, to, wide: u > 1.6 && u < 3.3 ? 2.2 : 1.5 });

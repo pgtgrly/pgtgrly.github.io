@@ -210,3 +210,122 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 html:not(.lit, .developing) .tag {
   display: none;
 }
+/* the talks: dark ink on a leaf with the sun in it */
+:is(.lit, .developing) .leaf {
+  --ink: #16260a;
+  --link: #16260a;
+  --soft: #24370f;
+  --line: #2f470f66;
+  --aside-ink: #24370f;
+  --aside-mark: #8a2f10;
+  --focus: #16260a;
+  color: var(--ink);
+}
+.leaf .board {
+  padding-block: 0.4rem 3.4rem;
+}
+/* the studio and the writing: ink on the labels in the cabinet */
+:is(.lit, .developing) :is(.tray, .drawer) {
+  --ink: #2a1510;
+  --link: #2a1510;
+  --soft: #4a2c20;
+  --line: #2a151040;
+  --aside-ink: #4a2c20;
+  --aside-mark: #a33d10;
+  --focus: #7a2c0c;
+  color: var(--ink);
+}
+.tray .board {
+  padding: 2.1rem 2.1rem 1.9rem;
+}
+.tray h3 + p,
+.tray h2 + p {
+  margin-top: 0.1em;
+}
+.tray h2 {
+  margin-top: 0.5rem;
+}
+.tray .line .aside {
+  margin: 0;
+}
+:is(.lit, .developing) .drawer {
+  grid-template: var(--top, 24svh) auto / minmax(0, 1fr);
+}
+.drawer .words {
+  padding: 0 1.3rem 1.6rem;
+}
+.drawer .plate {
+  padding: 0.35rem 0.7rem 0.2rem;
+  align-items: center;
+}
+.drawer .plate h2 {
+  margin: 0;
+}
+.front .labels {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.labels li {
+  padding: 0.5rem 0.9rem 0.5rem 7.2rem;
+  min-height: 4.6rem;
+  display: grid;
+  align-items: center;
+}
+:is(.lit, .developing) .drawer .words > .aside {
+  --aside-ink: #ffe2ad;
+  --aside-mark: #ffb94d;
+  padding-left: 0.4rem;
+}
+/* what is read in between lies on whatever goes by there */
+:is(.lit, .developing) .stop > .tag {
+  --aside-ink: #fff1cf;
+  --aside-mark: #ffc85e;
+  position: absolute;
+  top: calc(100% + 34svh);
+  left: var(--gutter);
+  right: var(--gutter);
+  margin: 0;
+  text-wrap: balance;
+}
+:is(.lit, .developing) .again {
+  grid-template: minmax(var(--room, 58svh), 1fr) auto / minmax(0, 1fr);
+}
+.again .words {
+  padding: 0 7vw 1rem;
+  text-align: center;
+  --aside-side: auto;
+}
+.again .find {
+  justify-content: center;
+}
+@media (min-width: 700px) and (min-aspect-ratio: 1) {
+  :is(.lit, .developing) :is(.leaf, .tray) {
+    grid-template: minmax(100svh, auto) / minmax(0, 46fr) minmax(0, 54fr);
+    align-items: center;
+  }
+  :is(.leaf, .tray) .view {
+    grid-area: 1 / 2;
+    align-self: stretch;
+  }
+  :is(.leaf, .tray) .board {
+    grid-area: 1 / 1;
+    padding-inline: max(var(--gutter), 7vw) 2.4rem;
+  }
+  .hills .words {
+    padding-inline: 22vw;
+  }
+  .drawer .words {
+    width: min(100%, 62rem);
+    margin-inline: auto;
+  }
+  .front .labels {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem 1.6rem;
+  }
+  :is(.lit, .developing) .stop > .tag {
+    max-width: 24rem;
+  }
+}

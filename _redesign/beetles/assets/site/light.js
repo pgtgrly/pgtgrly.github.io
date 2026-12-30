@@ -390,11 +390,14 @@ void main() {
   float nl = dot(N, way), sl = dot(N, sunWay), nv = max(0., dot(N, v)), edge = 1. - nv;
   vec3 c = colour.rgb * colour.rgb;
   c *= .82 + .36 * g.b;
-  vec3 warm = c * vec3(1.5, 1.35, .45) + c * c;
+  vec3 warm = c * vec3(1.3, 1.25, .4);
   vec3 s = c * (around(N, 5.) * colour.a + lampHot * near * max(0., nl) * lampOn + sunHot * max(0., sl) * sunOn);
   // light that comes through: warmer, and stopped by the ribs
-  s += warm * (1. - .55 * vein) * (around(-N, 5.) * .55 * colour.a + lampHot * near * max(0., -nl) * .8 + sunHot * max(0., -sl) * .85);
-  s = mix(s, s * 1.25 + c * .02, vein);
+  s += warm * (1. - .55 * vein) * (around(-N, 5.) * .55 * colour.a + lampHot * near * max(0., -nl) * .8 + sunHot * max(0., -sl) * .6);
+  // the finest net, and drops of light that come through the leaves above
+  float net = smoothstep(.52, .6, g.a) * (1. - blur);
+  s *= 1. + .10 * net;
+  s = mix(s, s * 1.22 + vec3(.05, .06, .01), vein * .8);
   vec3 r = reflect(-v, N);
   float wet = is.y;
   s += around(r, 3.) * (.04 + .6 * edge * edge * edge * edge) * wet * colour.a;
