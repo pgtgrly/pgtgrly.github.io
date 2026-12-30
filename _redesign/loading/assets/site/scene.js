@@ -72,7 +72,7 @@ const loop = (t) => {
     fit();
     return;
   }
-  if (gap > 1500 || window.loading?.walking) return;
+  if (gap > 1500 || window.loading?.busy) return;
   if (gap > 27) {
     slow++;
     fast = 0;

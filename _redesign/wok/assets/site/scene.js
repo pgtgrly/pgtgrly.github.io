@@ -246,7 +246,7 @@ function loop(now) {
   draw();
   // too slow for this machine: a smaller picture, not a slower one
   slow = slow * 0.95 + (dt > SLOW ? 0.05 : 0);
-  if (window.loading?.walking) slow = 0;
+  if (window.loading?.busy) slow = 0;
   if (slow > 0.75 && scale > 0.5) {
     scale = Math.max(0.5, scale * 0.82);
     slow = 0;

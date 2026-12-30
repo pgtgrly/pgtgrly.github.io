@@ -769,7 +769,7 @@ function loop(now) {
     return;
   }
   again();
-  if (gap > 1500 || window.loading?.walking) return;
+  if (gap > 1500 || window.loading?.busy) return;
   if (gap > 30) (slow++, (fast = 0));
   else if (++fast > 90) slow = Math.max(0, slow - 1);
   if (slow > 26 && scale > 0.5) {

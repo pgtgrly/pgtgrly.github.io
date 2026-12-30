@@ -70,7 +70,7 @@ state.last = 0;
 state.slow = 0;
 state.t0 = 0;
 const adapt = (raw) => {
-  if (raw > 1.5 || document.hidden || window.loading?.walking) return;
+  if (raw > 1.5 || document.hidden || window.loading?.busy) return;
   raw = Math.min(raw, 0.5);
   state.slow = raw > 1 / 38 ? state.slow + raw : Math.max(0, state.slow - raw * 0.5);
   if (state.slow > 1.4 && look.scale > 0.5) {

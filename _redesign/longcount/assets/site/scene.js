@@ -83,7 +83,7 @@ function frame(t) {
   const raw = Math.max(0, t - last) / 1000;
   last = t;
   tick(clamp(raw, 0.001, soft ? 0.25 : 0.1), true, raw);
-  if (raw < 1.5 && !window.loading?.walking) {
+  if (raw < 1.5 && !window.loading?.busy) {
     if (raw > 0.03) {
       lag++;
       good = 0;

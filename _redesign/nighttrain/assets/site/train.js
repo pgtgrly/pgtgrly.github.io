@@ -99,7 +99,7 @@ function size() {
 let slow = 0;
 let quick = 0;
 function pace(ms) {
-  if (frozen || pinned !== null || ms > 1500 || window.loading?.walking) return;
+  if (frozen || pinned !== null || ms > 1500 || window.loading?.busy) return;
   slow = ms > 34 ? slow + 1 : Math.max(0, slow - 0.5);
   quick = ms < 15 ? quick + 1 : 0;
   const next = slow > 14 ? Math.max(0.42, scale * 0.8) : quick > 400 ? Math.min(1, scale * 1.12) : scale;

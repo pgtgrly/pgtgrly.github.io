@@ -727,7 +727,7 @@ async function start() {
     const gap = then ? now - then : 16;
     then = now;
     late = gap > 200 ? late + 1 : 0;
-    if (quick && !window.loading?.walking && (gap < 400 || late > 2)) {
+    if (quick && !window.loading?.busy && (gap < 400 || late > 2)) {
       slow = gap > 200 ? slow + 4 : gap > 22 ? slow + 1 : Math.max(0, slow - 0.5);
       easy = gap < 14 ? easy + 1 : gap > 18 ? 0 : easy;
       if (late > 12 && level === SHARP.length - 1 && !pinned) tired = true;

@@ -308,7 +308,7 @@ function perform() {
       pending = true;
       idle(prepare);
     }
-    if (took > 1.5 || window.loading?.walking) return;
+    if (took > 1.5 || window.loading?.busy) return;
     late = took > SLOW ? late + took : Math.max(0, late - took * 0.5);
     if (late > 1.5 && scale > COARSEST) {
       scale = Math.max(COARSEST, scale * 0.8);

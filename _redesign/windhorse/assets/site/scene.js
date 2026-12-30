@@ -384,7 +384,7 @@ let then = 0;
 let [slow, count] = [0, 0];
 // too slow for a second or two: fewer pixels
 function pace(ms) {
-  if (ms > 400 || window.loading?.walking) return;
+  if (ms > 400 || window.loading?.busy) return;
   slow += ms;
   if (++count < PATIENCE) return;
   if (slow / count > SLOW && fine > COARSE) {

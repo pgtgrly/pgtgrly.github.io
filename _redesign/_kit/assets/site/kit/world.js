@@ -488,7 +488,7 @@ export async function start(plan) {
     }
   }
   function adapt(raw) {
-    if (still || document.hidden || window.loading?.walking || (!built && raw < 0.12)) return;
+    if (still || document.hidden || window.loading?.busy || (!built && raw < 0.12)) return;
     raw = Math.min(raw, 0.5);
     if (raw > (look.low ? 1 / 24 : 1 / 38)) {
       slow += raw;

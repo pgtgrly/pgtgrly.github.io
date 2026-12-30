@@ -90,6 +90,9 @@ Nobody scrolls before the world is ready: everything is there that a scroll need
 | `window.loading?.done()` | the scene is up, for a world without a class that says so |
 | `await window.loading?.opened` | the page can be scrolled now. An opening begins here, or nobody sees it |
 | `window.loading?.on` | whether the page is held |
+| `window.loading?.busy` | whether something is being made behind the loader. Then a slow picture says nothing about the device, so nothing is made simpler because of it |
+
+`look.warm(scene, camera)` in the kit does more than link the programs while the page is held: every shape, picture and shadow in the scene goes to the card once, also what nobody can see yet. So put all stops into the scene before it.
 
 While it is held the root has `data-loading`. `loading: own` in `look.yml` is for a world that draws its loader in its own scene: the page is held, nothing is laid over it, `--p` is on the root, and `document` gets a `loading` event with the number in `detail`.
 

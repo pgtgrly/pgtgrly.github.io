@@ -367,7 +367,7 @@ function loop(now) {
     const beats = Math.max(1, Math.min(5, Math.floor((now - due) / BEAT)));
     due = Math.max(due + BEAT, now - BEAT);
     // too much for this machine: a smaller picture, not a slower film
-    if (hold === 0 && took > 1 && !window.loading?.walking) {
+    if (hold === 0 && took > 1 && !window.loading?.busy) {
       slow = slow * 0.8 + (took > 70 ? 0.2 : 0);
       if (slow > 0.6 && scale > 0.4) {
         shutter.quicken((scale = Math.max(0.4, scale * 0.8)));
