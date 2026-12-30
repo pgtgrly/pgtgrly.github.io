@@ -86,7 +86,7 @@ const gap=Math.max(0,t-this.last);
 this.last=t;
 if(gap&&gap<1500)this.#hurry(gap,t);
 this.scene.tick(Math.min(LONGEST,gap/1000||0.016),gap/1000);
-this.scene.draw();
+if(!window.loading?.busy)this.scene.draw();
 this.wake();
 }
 #stillFrame(){

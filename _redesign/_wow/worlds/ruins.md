@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # ruins
 
-**Lift.** By Claude. Score today 11 of 20, provisional: judged from code, older pictures and measured speed, not seen moving. Size L. Order: wave 9. Shared parts: sheets, lamp, flight, toys, levels.
+**Rebuilt on 30 December 2026, on the branch `claude/ruins`.** By Claude. Score before 11 of 20, now 17 (Opening 2, Name 2, Journey 2, Light 2, Depth 2, Alive 1, Tap 1, Payoff 2, Cast 1, Retell 2), given by the one who built it. Size L. Shared parts: none of `stage/`; one line in `_kit/assets/site/kit/world.js` (`w.hour`).
 
 It is a place you want to stay in, and its one great event is hidden from nearly everybody.
 
@@ -20,6 +20,20 @@ A huge ruined gate stands in dark water, with the name in blue and gold tile ove
 **What was lost since 26 December, and what to give back:** This world lost most: the real city no longer loads on any iPhone, the view no longer breathes, and the walk is a third shorter. The engraving is handsome but it is another world. Load the city for everybody through the new light level, and take back the slow sway of 0.55: 0c1b145d, ruins/scene.js.
 
 **Given back on 30 December, on the branch `claude/give-back`:** The view breathes again (`breathe` in `scene.js`): it turns slowly about the stone in front of you, so the words stay put and the city behind them moves. It rests with reduced motion. The walk is about one screen long, also in through the gate (`LEG`, `site.css`). **For iPhones:** since `_base/_includes/level.html` counts them as strong, they get the city too, no longer the engraving. How it runs there nobody has seen. **Left out:** steering the view by hand. **Tested on 30 December:** the full check in a browser without a graphics card; every place looked at upright, on its side and on a wide window; in Chrome on an M2 Mac as smooth as the version before. **Not tested:** a real phone, Safari, Firefox, sound.
+
+## What came of it, 30 December
+
+- **Opening:** a picture of the gate, made by the city's own code, is there with the page. The name on it fills with light from below while the city loads, and the page stays at the gate until then (`loading: own`, `kindle.js`, and the lock that every world has). Then the living gate takes over in the same place.
+- **Loading:** the stones come ready-made (`_src/quarry.mjs`, `assets/site/baked/`), and nothing is carved on the phone.
+- **The walk:** no more slabs. The words stand on the picture, with a shade that moves with them. Between two stops you turn past the star, nearer every time. Fetch trots ahead with a lantern.
+- **The star** wakes by itself when you stand in front of it, and its light runs out window by window. At the end you rise round it, over the roofs.
+- **Light level:** the same walk through eleven pictures of the real city (`_src/prints.mjs`, `assets/site/prints/`, `prints.js`), asleep and awake. Each knows how far away everything in it is, so you can walk into it, and the light runs over it by the true distance from the star. No more engraving.
+- **Seen in Chrome on an M2 Mac:** both levels at 390 by 844, 360 by 640, 768 by 1024, 844 by 390 and 1280 by 800; the still level at 360 by 640.
+- **Numbers there, 390 by 844:** first picture of the city 0.4 to 2.1 s (before: 1.3 s on a quiet machine, 6 to 25 s on a busy one); light level 0.2 to 0.9 s; both levels 16.7 ms a frame while scrolling, 18.6 at worst for 95 in 100. Files came from memory, so the network is not in it.
+- **Weight:** the full level loads about 0.7 MB more than before. The light level loads about 1.3 MB, all of it before the page lets go.
+- **The full check in a browser** without a graphics card: right at every size, for every button, the long lists, the lock and the limits for a weak phone.
+- **Not tested:** a real phone, a weak one above all; Safari; Firefox; a slow network.
+- **Open:** `worlds check --read` finds 50 files that are not code, the pictures and the stones. `signs.js`, `words3.js`, `etching.js`, `relief.js` and `seal.js` are no longer used and can go.
 
 ## The idea
 
@@ -79,9 +93,9 @@ Numbers of 29 December, phone size: first picture 9246 ms; script 0 / 108.8 ms, 
 
 **Here, on any machine**
 
-- [ ] Every phone, iPhones included, gets the city, never the engraving.
-- [ ] At 390 by 844 every sign and every line of the talks and posts lies fully inside the screen.
-- [ ] The wave starts by itself when you reach the star, without a button.
+- [x] Every phone, iPhones included, gets the city, never the engraving.
+- [x] At 390 by 844 every sign and every line of the talks and posts lies fully inside the screen.
+- [x] The wave starts by itself when you reach the star, without a button.
 - [ ] No drawing program is prepared while scrolling.
 - [ ] The wave needs between three and five seconds from the star to the horizon.
 - [ ] The counter (SPEED.md, S0) passes at the light level.

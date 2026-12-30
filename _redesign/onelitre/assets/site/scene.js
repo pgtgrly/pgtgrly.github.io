@@ -130,6 +130,7 @@ const frame = (now) => {
     pass();
     for (let i = 0; i < n; i++) advance(dt / n);
     tell();
+    if (window.loading?.busy) return; // behind the loader nobody sees it, and the other places are being made
     const busy =
       led.moving.length ||
       m.on ||

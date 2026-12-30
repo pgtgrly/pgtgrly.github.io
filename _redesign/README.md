@@ -40,6 +40,7 @@ For a quick check of the shared controls, run these from the top of the repo wit
 | How a page finds out how much a device can draw, and which worlds a weak phone gets | `node _redesign/_tools/browser/level.mjs` |
 | Phone text shadows in each built world, the blog and a post | `node _redesign/_tools/browser/lettering.mjs` |
 | The page stays put until its world is ready, and always opens. Give it the address of a built site and a world | `node _redesign/_tools/browser/loader-test.mjs http://… kabuto` |
+| What a loader looks like on its way, in seconds | `node _redesign/_tools/browser/loader-look.mjs <built site> <folder> 390x844 0.1,0.4,0.7,0.98 kabuto` |
 | The queue, the sheets and the lantern that draw for weak phones | `node _redesign/_tools/browser/stage-test.mjs` |
 | The four apps as small working models, without a browser | `node --test _redesign/_tools/toys.test.mjs` |
 

@@ -263,7 +263,7 @@ late=-0.8;
 resizeGlass(pic.w,pic.h);
 }
 }
-draw();
+if(!window.loading?.busy)draw();
 }
 const again=()=>{
 step(0.05);

@@ -1,113 +1,126 @@
 ---
-weight: 42113
+weight: 77933
 layout: null
 sitemap: false
-look: {"name": "ebru", "first_ink": "#112e44", "title": "Ebru", "says": "Float pigment on water. Open a tulip, comb a peacock feather and fold a paper butterfly.", "theme_color": "#fbf4df", "gl": true, "og_alt": "Pranav Garg in ivory and gold on a sheet of swirling vermilion, lapis and turquoise marbled paper.", "pair": 111, "type": ["cormorant-infant.woff2"], "apps": "soak", "music": "alone"}
+look: {"name": "ebru", "first_ink": "#fff2d6", "loader": "remix/worlds/ebru/loader.html", "title": "Ebru", "says": "A river of ink under a glass roof. A comb draws it into feathers, tulips and waves, and in the end it all lifts off the water on one sheet of paper.", "theme_color": "#0b2029", "name_first": true, "gl": true, "og_alt": "The name Pranav Garg in ivory ink with a gold edge, floating among red, blue, teal and golden drops on dark water. A round orange robot and his ivory and teal dog ride a wooden comb across it.", "pair": 111, "type": ["cormorant-infant.woff2"], "apps": "soak", "music": "alone"}
 ---
-{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+{%- include remix/content.html -%}{%- comment -%}
+  One tray of ink, five places along it. Words stand in pools: where an element has data-pool, the ink draws back from it and
+  the dark water shows. Every word of Pranav's comes from content/. What the scene says itself is in <p class="aside">.
+{%- endcomment -%}
+{%- assign t = site.data.site -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
-{% include remix/site-head.html %}
-{% include remix/person.html %}
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/ebru/scene.js">
-<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/stage/card.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/stage/ahead.js">
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/drive.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
-<link rel="modulepreload" href="/remix/parts/surface.js">
-<link rel="modulepreload" href="/remix/worlds/ebru/rosette.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/parts/paintbox.js">
-<link rel="modulepreload" href="/remix/worlds/ebru/illuminate.js">
-<link rel="modulepreload" href="/remix/worlds/ebru/marblers.js">
-<link rel="modulepreload" href="/remix/worlds/ebru/garden.js">
-<link rel="modulepreload" href="/remix/worlds/ebru/quill.js">
-<link rel="modulepreload" href="/remix/worlds/ebru/water.js">
-<link rel="modulepreload" href="/remix/parts/linking.js">
-<link rel="modulepreload" href="/remix/parts/visible.js">
-<link rel="modulepreload" href="/remix/worlds/ebru/pigment.js">
-<link rel="modulepreload" href="/remix/worlds/ebru/wings.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/eye.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/path.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/inks.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/ink.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/glsl.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/letters.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/film.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/solids.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/rig.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/finish.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/mill.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/work.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/crew.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/papers.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/falling.js">
+<link rel="modulepreload" href="/remix/worlds/ebru/plays.js">
+<link rel="modulepreload" href="/remix/parts/toys/toy.js">
+<link rel="modulepreload" href="/remix/parts/toys/fall.js">
+<link rel="modulepreload" href="/remix/parts/toys/play.js">
+<link rel="modulepreload" href="/remix/parts/toys/crowd.js">
+<link rel="modulepreload" href="/remix/parts/toys/rim.js">
+<link rel="modulepreload" href="/remix/parts/toys/grains.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
-<a class="skip" href="#work">Skip to the words</a>
-<canvas aria-hidden="true" class="world"></canvas>
-<header data-cover class="stop paper" data-stop="ground">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop tray" data-stop="tray">
   <div class="menu">
-    <nav aria-label="Site">
-      {% include remix/site-links.html %}
-    </nav>
-    {% include remix/exits.html %}
+    <nav aria-label="Site" data-pool>{% include remix/site-links.html %}</nav>
+    <div data-pool>{% include remix/exits.html %}</div>
   </div>
   <h1 data-view><span>{{ t.name }}</span></h1>
-  <div class="introduction">
-    <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap the ink to float another colour.</button></p>
-  </div>
+  <div class="words"><div class="pool" data-pool>
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap the ink. What you drop stays in it.</button></p>
+  </div></div>
 </header>
-<main id="work">
-  <section class="stop page tulips" data-stop="garden" aria-labelledby="talks">
-    <div class="bath" data-view></div>
-    <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap the ink to open a tulip.</button></p>
-      <h2 id="talks">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ol class="catalogue entries">
-        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
-      </ol>
-    </div>
-  </section>
-  <section class="stop page palette" data-stop="studio" aria-labelledby="studio">
-    <div class="bath" data-view></div>
-    <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap to rake the ink.</button></p>
-      <h2 id="studio">{{ t.studio.name }}</h2>
-      {% if game %}{% include remix/apps-start.html %}
-      {% for game in apps %}{% include remix/app.html %}
-        <div class="app">
-          <h3>{% if game.mark %}<svg class="imprint" aria-hidden="true" viewBox="0 0 100 100"><path d="{{ game.mark | escape }}"/></svg>{% endif %}{{ game.name }}</h3>
-          <p>{{ game_line }}</p>
-          <a href="{{ game.link }}">{{ game.when }}</a>
-        </div>
-      {% endfor %}{% include remix/apps-end.html %}{% endif %}
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
-      <p>{{ cast_line }}</p>
-      <div class="actions">
-        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+<main id="more" tabindex="-1">
+  <section class="stop garden" data-stop="garden" aria-labelledby="h-t">
+    <div class="words">
+      <div class="pool" data-pool>
+        <h2 id="h-t">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
       </div>
+      <ul class="drops">
+        {% for k in talks %}<li class="pool" data-pool><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      </ul>
     </div>
   </section>
-  <section class="stop page quill" data-stop="quill" aria-labelledby="writing">
-    <div class="bath" data-view></div>
-    <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap to comb a peacock feather.</button></p>
-      <div class="index-heading"><h2 id="writing">Writing</h2><a href="/remix/blog/">{{ t.say.posts }}</a></div>
-      <ol class="catalogue entries">
-        {% for q in remix_posts limit:5 %}
-        <li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%b %Y" }}</span></a></li>
-        {% endfor %}
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="words">
+      <div class="pool" data-pool>
+        <h2 id="h-s">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      </div>
+      {% if game %}<div class="pool toys" data-pool>
+      <div class="show live" data-show></div>
+      {% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}
+      </div>{% endif %}
+    </div>
+  </section>
+  <section class="stop nests" data-stop="nests" aria-labelledby="h-w">
+    <div class="words">
+      <div class="pool" data-pool><h2 id="h-w">Writing</h2></div>
+      <ol class="drops">
+        {% for q in remix_posts limit: 5 %}<li class="pool" data-pool><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
       </ol>
+      <p class="pool" data-pool><a href="/remix/blog/">{{ t.say.posts }}</a></p>
     </div>
   </section>
 </main>
-<footer class="stop page wings" data-stop="wings">
-  <div class="bath" data-view></div>
-  <div class="caption">
-    <p class="aside live"><button type="button" data-tap>Tap to fold the butterfly’s wings.</button></p>
+<footer class="stop paper" data-stop="paper">
+  <div class="words pool" data-pool>
     <h2>Find me</h2>
-    <ul class="actions contact-rows">
+    <ul class="places">
       {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
       <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
       <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
     </ul>
-    <p class="actions more return-rows">
-      {% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
-      <a href="#top">Back to the ink</a>
-    </p>
+    <p class="aside live"><button type="button" data-tap>One sheet, one print. The water is clear again. Tap it.</button></p>
+    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Back to the first drop</a></p>
   </div>
 </footer>
 <script type="module" src="/remix/worlds/ebru/scene.js"></script>

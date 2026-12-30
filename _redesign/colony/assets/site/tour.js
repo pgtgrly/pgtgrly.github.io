@@ -694,7 +694,8 @@ function tick(dt, blind, elapsed = dt) {
     }
   herd.end();
   bits.end();
-  if (blind) return;
+  // Behind the loader nobody sees it, and the other stops are being made
+  if (blind || (!still && window.loading?.busy)) return;
   canvas.classList.remove('wait');
   look.render(scene, cam);
   if (herd.wanted.size) refine();

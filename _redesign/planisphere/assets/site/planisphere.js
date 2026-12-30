@@ -263,7 +263,7 @@ function frame(now) {
       resizeGlass(pic.w, pic.h);
     }
   }
-  draw();
+  if (!window.loading?.busy) draw(); // behind the loader nobody sees it, and the other places are being built
 }
 const again = () => {
   step(0.05);

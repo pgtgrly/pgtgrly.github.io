@@ -337,6 +337,9 @@ sun.intensity=L.sunI;
 sun.visible=L.sunI>0.001;
 }
 
+
+w.hour=()=>hour(place());
+
 const pose=new Array(10).fill(0),
 P=(w.P=new T.Vector3()),
 A=(w.A=new T.Vector3());
@@ -474,7 +477,8 @@ if(p.group)p.group.visible=on;
 if(on||p.always)p.update?.(dt,u,w.t);
 }
 plan.tick?.(w,dt,u);
-if(blind)return;
+
+if(blind||(!still&&window.loading?.busy))return;
 scene.updateMatrixWorld();
 for(const f of w.pre)f(dt);
 canvas.classList.toggle('wait',waiting(u));

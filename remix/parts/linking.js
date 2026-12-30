@@ -60,7 +60,11 @@ for(const{program,inspect}of batch)inspect(program);
 
 
 
+
+
+const made=/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(globalThis.location?.hostname??'');
 export async function compileScene(renderer,scene,camera,lights=null){
+renderer.debug.checkShaderErrors=made;
 const materials=renderer.compile(scene,camera,lights);
 const gl=renderer.getContext();
 if(gl.getExtension('KHR_parallel_shader_compile')){

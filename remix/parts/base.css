@@ -814,6 +814,13 @@ visibility: visible;
 }
 }
 
+@media (max-height: 700px) and (max-width: 600px) {
+#first-view:has(.l-art) strong {
+margin-bottom: 1.2svh;
+font-size: min(11vw, 2.5rem);
+}
+}
+
 @media (max-height: 480px) {
 #first-view .first-mark {
 width: 2.75rem;

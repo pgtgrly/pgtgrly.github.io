@@ -138,12 +138,16 @@ let cut=0;
 for(const s of sheets)cut+=s.cut(book.y-book.pad,book.y+book.H+book.pad)??0;
 if(cut||lens.moved)lens.cut();
 if(!cut&&!changed)return false;
+
+const hidden=!still&&window.loading?.busy;
+if(!hidden){
 if(book.y+book.H>book.last)marble.float();
 book.draw();
+}
 if((scrollY>0&&scrollY>=book.long)||book.first?.prints[0].pictures)
 root.classList.remove('developing');
-changed=false;
-return true;
+changed=hidden;
+return!hidden;
 }
 
 

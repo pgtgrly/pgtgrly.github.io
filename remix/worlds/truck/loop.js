@@ -23,6 +23,7 @@ whileVisible(
 (now)=>{
 const took=Math.max(0,now-last)/1000;
 last=now;
+if(window.loading?.busy)return;
 
 ease(took);
 let left=clamp(took,0.001,0.12);

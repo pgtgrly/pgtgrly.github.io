@@ -761,7 +761,7 @@ function loop(now) {
   const gap = Math.max(0, now - before);
   before = now;
   tick(clamp(gap / 1000, 0.001, soft ? 0.2 : 0.05), Math.min(gap / 1000, 0.35));
-  draw();
+  if (!window.loading?.busy) draw(); // behind the loader nobody sees it, and the other armours are being made
   if (!ready) done();
   if (soft) {
     // no graphics card: leave the page as much time as the picture takes
