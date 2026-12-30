@@ -276,7 +276,7 @@ export function valley(tools) {
 
   const place = {
     from: 3.61,
-    quick: 0.05,
+    quick: 0.02,
     to: 9,
     deep: Z,
     horizon: 0.4,

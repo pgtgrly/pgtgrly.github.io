@@ -297,7 +297,7 @@ export function water(tools) {
   const place = {
     from: 2.1,
     to: 3.68,
-    quick: 0.05,
+    quick: 0.02,
     deep: Z,
     paint,
     lay,

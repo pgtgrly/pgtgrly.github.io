@@ -150,8 +150,7 @@ const LEAF = (deep) => `
   c = mix(c, haze, how.z);
   c = mix(c, body, colour.a);
   // a letter in the jar is no letter of theirs: it goes out behind them
-  if (colour.a > 0.98) t.a *= still * still;
-  else if (colour.a > 0.2) t.a *= 1.0 - 0.94 * behind(p, 14.0);
+  if (colour.a > 0.2) t.a *= 1.0 - 0.94 * behind(p, 14.0);
 `;
 
 // `wet`: for things with water in them, and for nothing else. Two short programs are quicker than one long one
@@ -194,12 +193,24 @@ void main() {
   if (t.a * how.w < 0.006) discard;
   if (how.w > 0.98 && t.a * how.w >= ${SOLID}) t = vec4(t.rgb / t.a, 1.0);
   vec3 c = t.rgb / max(t.a, 0.004);
+  float still = 1.0 - hush * behind(p, clamp(view.x * 0.13, 84.0, 210.0));
+  ${
+    wet
+      ? ''
+      : `// what shines by itself needs no light
+  if (colour.a > 0.98) {
+    c *= colour.rgb;
+    float top = max(c.r, max(c.g, c.b));
+    if (top > 0.86) c *= (0.86 + (1.0 - exp((0.86 - top) * 1.6)) * 0.2) / top;
+    o = vec4(c, 1.0) * t.a * how.w * still * still;
+    return;
+  }`
+  }
   vec2 v = p / view.xy;
   vec4 L = textureLod(light, v, 0.0), M = textureLod(mist, v, 0.0);
   // many lamps in one place don't add up to daylight
   L /= 1.0 + 0.5 * L;
   M.xy /= 1.0 + 0.6 * M.xy;
-  float still = 1.0 - hush * behind(p, clamp(view.x * 0.13, 84.0, 210.0));
   L *= still;
   M.xy *= mix(1.0, still, 0.7);
   vec3 haze = air + spill * M.x * 0.6 + warm * M.y * 0.5;
