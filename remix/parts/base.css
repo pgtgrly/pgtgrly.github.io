@@ -508,13 +508,23 @@ outline-offset: 2px;
 }
 
 
+
+html[data-loading] {
+overflow: visible !important;
+scrollbar-gutter: stable;
+}
+html[data-loading] body {
+overflow: hidden !important;
+overscroll-behavior: none;
+touch-action: none;
+}
 #first-view[hidden] {
 display: none;
 }
 #first-view {
-position: absolute;
-inset: 0 0 auto;
-z-index: 90;
+position: fixed;
+inset: 0;
+z-index: 9000;
 visibility: visible;
 color: var(--type);
 text-align: center;
@@ -525,11 +535,16 @@ text-transform: none;
 }
 [data-starting] #first-view {
 display: grid;
-min-height: 100svh;
 place-content: center;
+overflow: hidden;
 background: var(--paper);
 padding: 5rem min(1.2rem, 5vw) 3rem;
+}
+[data-loading][data-starting] #first-view {
 pointer-events: auto;
+}
+html[data-loading] .skip {
+z-index: 9002;
 }
 
 html[data-starting] #first-view,
@@ -538,12 +553,15 @@ animation: none;
 visibility: visible;
 }
 html[data-starting] .exits.exits.exits {
-z-index: 91;
+z-index: 9001;
 top: max(0.45rem, env(safe-area-inset-top));
 --exits-ink: var(--opening-ink);
 --exits-chip: transparent;
 --exits-halo: none;
 --exits-face: var(--body);
+}
+html[data-starting]:not([data-loading]) .exits.exits.exits {
+visibility: hidden;
 }
 html[data-starting] .exits.exits.exits button {
 display: none;
@@ -552,14 +570,9 @@ display: none;
 margin: 0 auto;
 padding: 0;
 max-width: 55rem;
-position: static;
+position: relative;
+inset: auto;
 mix-blend-mode: normal;
-}
-#first-view .first-mark {
-margin: 0 auto 3svh;
-width: 2.75rem;
-height: 2.75rem;
-background: var(--monogram) center / contain no-repeat;
 }
 #first-view strong {
 display: block;
@@ -582,7 +595,8 @@ justify-content: center;
 margin-top: 2svh;
 gap: 0 1.3rem;
 }
-#first-view .first-links a {
+#first-view :is(.first-links a, .first-note button) {
+pointer-events: auto;
 display: inline-flex;
 align-items: center;
 justify-content: center;
@@ -593,6 +607,170 @@ min-height: 44px;
 font: 500 1rem/1.2 var(--body);
 text-decoration: underline;
 text-underline-offset: 0.25em;
+background: none;
+border: 0;
+}
+
+
+
+
+@property --q {
+syntax: '<number>';
+inherits: true;
+initial-value: 0;
+}
+@property --n {
+syntax: '<integer>';
+inherits: true;
+initial-value: 0;
+}
+#first-view {
+--p: 0;
+--pt: 0s;
+--pe: linear;
+--q: var(
+--p
+);
+--n: calc(var(--q) * 100);
+isolation: isolate;
+transition: --q var(--pt) var(--pe);
+}
+#first-view .l-goes {
+transition:
+transform var(--pt) var(--pe),
+opacity var(--pt) var(--pe);
+will-change: transform;
+}
+#first-view .loader {
+animation: loader-in 0.3s 0.25s both;
+}
+
+#first-view :is(.name-first, .first-note) {
+z-index: 1;
+}
+
+#first-view .loader:has(.l-art) {
+position: absolute;
+inset: 0;
+z-index: -1;
+overflow: hidden;
+}
+#first-view:has(.l-art) .name-first {
+margin-top: var(--words, 37svh);
+}
+#first-view:has(.l-art) .first-note {
+background: none;
+}
+#first-view .l-art {
+position: absolute;
+inset: 0;
+}
+#first-view .l-box {
+--size: min(88vw, 40svh);
+position: absolute;
+top: 10svh;
+left: calc(50% - var(--size) / 2);
+width: var(--size);
+height: var(--size);
+}
+#first-view .l-art svg {
+display: block;
+max-width: none;
+overflow: visible;
+}
+#first-view .l-box > svg {
+width: 100%;
+height: 100%;
+}
+@media (max-height: 480px) {
+#first-view:has(.l-art) .name-first {
+margin-top: 0;
+}
+#first-view .l-box {
+opacity: 0.35;
+}
+}
+@keyframes loader-in {
+from {
+opacity: 0;
+}
+}
+
+#first-view .first-mark {
+position: relative;
+overflow: hidden;
+margin: 0 auto 3svh;
+width: 5.5rem;
+height: 5.5rem;
+}
+
+#first-view.bare .loader {
+position: absolute;
+bottom: max(0.8rem, env(safe-area-inset-bottom));
+left: 50%;
+display: flex;
+padding: 0.35rem;
+margin-left: -1.9rem;
+border-radius: 0.9rem;
+background: var(--paper);
+box-shadow: 0 0.2rem 1rem #0005;
+}
+#first-view.bare .first-mark {
+width: 3.1rem;
+height: 3.1rem;
+margin: 0;
+}
+#first-view.bare .first-note {
+top: auto;
+bottom: 5.2rem;
+}
+#first-view .first-mark::before,
+#first-view .first-mark i::before {
+content: '';
+position: absolute;
+inset: 0;
+background: var(--monogram) center / contain no-repeat;
+}
+#first-view .first-mark::before {
+opacity: 0.24;
+}
+#first-view .first-mark i,
+#first-view .first-mark i::before {
+transition: transform var(--pt) var(--pe);
+will-change: transform;
+}
+#first-view .first-mark i {
+position: absolute;
+inset: 0;
+overflow: hidden;
+transform: translateY(calc((1 - var(--p)) * 100%));
+}
+#first-view .first-mark i::before {
+transform: translateY(calc((var(--p) - 1) * 100%));
+}
+
+#first-view[data-open] {
+animation: loader-out 0.45s both;
+}
+#first-view[data-open] :is(a, button) {
+pointer-events: none;
+}
+
+#first-view[data-open]:has(.l-back) {
+background: none;
+animation: none;
+}
+#first-view[data-open]:has(.l-back) :is(.name-first, .first-note) {
+animation: loader-out 0.2s both;
+}
+#first-view .l-back {
+position: absolute;
+inset: 0;
+}
+@keyframes loader-out {
+to {
+opacity: 0;
+}
 }
 #first-view .first-note {
 position: absolute;
@@ -607,11 +785,23 @@ border-radius: 0.2em;
 font: 400 0.925rem/1.4 var(--body);
 animation: scene-waits 0s 1.5s both;
 }
+#first-view .first-note button {
+position: absolute;
+bottom: 100%;
+left: 50%;
+width: max-content;
+transform: translateX(-50%);
+animation: scene-waits 0s 8s both;
+}
 #first-view .name-first + .first-note {
 position: relative;
 inset: auto;
 transform: none;
 margin: 1.5svh auto 0;
+}
+#first-view .name-first + .first-note button {
+top: 100%;
+bottom: auto;
 }
 @keyframes scene-waits {
 from {
@@ -623,7 +813,9 @@ visibility: visible;
 }
 @media (max-height: 480px) {
 #first-view .first-mark {
-display: none;
+width: 2.75rem;
+height: 2.75rem;
+margin-bottom: 0;
 }
 [data-starting] #first-view {
 padding-block: 3.25rem 0.5rem;
@@ -632,6 +824,9 @@ padding-block: 3.25rem 0.5rem;
 @media print {
 #first-view {
 display: none;
+}
+html[data-loading] body {
+overflow: visible !important;
 }
 }
 

@@ -1,0 +1,21 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} One red line comes in from the left, goes round a robot and leaves again. {% endcomment -%}
+<style>
+#first-view { background: #000; color: #ff4a3a; --words: 41svh; }
+.back { background: #000; }
+.box { left: 0; width: 100%; }
+.box svg { fill: none; stroke: #ff3a2a; stroke-linecap: round; stroke-linejoin: round; }
+.line { stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--q)); stroke-width: 4; }
+.haze { stroke-width: 13; opacity: 0.24; }
+.face { opacity: clamp(0, (var(--q) - var(--at)) * 30, 1); stroke-width: 4; }
+.spark { offset-path: path('M-30 262H96V198H84V108Q84 78 114 78H174V44H186V78H246Q276 78 276 108V198H264V262H390'); offset-distance: calc(var(--q) * 100%); fill: #ffd0c4; stroke: none; }
+.eyes { animation: blinks 2.8s infinite steps(1); transform-box: fill-box; transform-origin: center; }
+@keyframes blinks { 0% { transform: none; } 90% { transform: scaleY(0.1); } 95% { transform: none; } }
+.beat { position: absolute; left: calc(50% - 11rem); top: 6%; width: 22rem; height: 22rem; border-radius: 50%; background: radial-gradient(closest-side, #ff3a2a33, #0000); animation: beats 1.6s infinite ease-in-out; will-change: transform; }
+@keyframes beats { 0%, 100% { transform: scale(0.86); } 50% { transform: scale(1.08); } }
+#first-view[data-open] .box svg { animation: tight 0.6s both cubic-bezier(0.6, 0, 0.7, 1); }
+@keyframes tight { 55% { transform: scale(1.6, 0.01); opacity: 1; } to { transform: scale(3, 0.004); opacity: 0; } }
+#first-view[data-open] .beat { animation: loader-out 0.2s both; }
+#first-view[data-open] .back { animation: loader-out 0.4s 0.35s both; }
+</style>
+<div class="back"></div><div class="art"><div class="box"><div class="beat"></div><svg viewBox="0 0 360 300"><path class="line haze" pathLength="1" d="M-30 262H96V198H84V108Q84 78 114 78H174V44H186V78H246Q276 78 276 108V198H264V262H390"/><path class="line" pathLength="1" d="M-30 262H96V198H84V108Q84 78 114 78H174V44H186V78H246Q276 78 276 108V198H264V262H390"/><g class="face" style="--at:.62"><g class="eyes"><path d="M140 130v22M220 130v22" stroke-width="13"/></g></g><path class="face" style="--at:.78" d="M156 184q24 16 48 0"/><path class="face" style="--at:.86" d="M112 226h136"/><circle class="spark" r="7"/></svg></div></div>

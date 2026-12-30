@@ -1,0 +1,20 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A heavy door in the dungeon goes up, step by step, and something red burns behind it. {% endcomment -%}
+<style>
+#first-view { background: #0c0612; --words: 45svh; image-rendering: pixelated; }
+.back { background: conic-gradient(from 45deg at 50% 50%, #2a1a3a 25%, #0000 0 50%, #22142f 0 75%, #0000 0) 0 0 / 64px 40px, repeating-linear-gradient(#0000 0 36px, #07030b 36px 40px), #1f1230; }
+.back::after { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 45% at 50% 32%, #0000, #0c0612 90%); }
+.gate { position: absolute; left: calc(50% - min(38vw, 17svh)); top: 9svh; width: min(76vw, 34svh); height: 40svh; overflow: hidden; background: linear-gradient(#3a0a08, #a32410 45%, #ff7a1a 80%, #ffd25a); box-shadow: 0 0 0 8px #4a4058, 0 0 0 16px #1a1222, 0 0 4rem 0.6rem #ff4a1a59; }
+.gate .flames { position: absolute; inset: 40% -32px 0; background: conic-gradient(from 150deg at 50% 0, #ffd25a 60deg, #0000 0) 0 0 / 32px 100%, conic-gradient(from 155deg at 50% 30%, #ff7a1a 50deg, #0000 0) 16px 0 / 32px 100%; animation: licks 0.4s infinite steps(2); will-change: transform; }
+@keyframes licks { to { transform: translate(16px, 8px); } }
+.imp { position: absolute; left: 50%; bottom: 0; width: 56%; translate: -50% 0; }
+.imp svg { width: 100%; height: auto; }
+.slab { position: absolute; inset: 0; transform: translateY(calc(round(var(--q), 0.04) * -86%)); background: linear-gradient(90deg, #0004 8px, #0000 0 calc(100% - 8px), #0006 0), repeating-linear-gradient(#8a93a8 0 8px, #5a6378 8px 40px, #3a4055 40px 48px); box-shadow: 0 8px 0 #0c0612; }
+.slab::before { content: ''; position: absolute; left: 50%; top: 30%; width: 72px; height: 96px; margin-left: -36px; background: conic-gradient(from 45deg at 50% 50%, #c9a227 25%, #8a6a10 0 50%, #c9a227 0 75%, #8a6a10 0) 0 0 / 24px 24px, #0c0612; box-shadow: 0 0 0 8px #2a2f40; }
+.slab::after { content: ''; position: absolute; inset: auto 0 0; height: 24px; background: repeating-linear-gradient(115deg, #f2c21a 0 16px, #14101a 16px 32px); }
+#first-view[data-open] .slab { animation: gone 0.28s both steps(5); }
+@keyframes gone { to { transform: translateY(-110%); } }
+#first-view[data-open] .loader { animation: walks-in 0.75s 0.12s both steps(14); transform-origin: 50% 30svh; }
+@keyframes walks-in { 60% { opacity: 1; } to { transform: scale(3.6); opacity: 0; } }
+</style>
+<div class="back"></div><div class="art"><div class="gate"><div class="flames"></div><div class="imp"><svg viewBox="0 0 16 12" shape-rendering="crispEdges"><path d="M3 0h1v2h1v1h6V2h1V0h1v4h1v4h-1v4H3V8H2V4h1z" fill="#1a0a14"/><path d="M5 5h2v1H5zM9 5h2v1H9z" fill="#ffe25a"/><path d="M5 8h6v1H5zM6 9h1v1H6zM9 9h1v1H9z" fill="#fff"/></svg></div><div class="slab"></div></div></div>

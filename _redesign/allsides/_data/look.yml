@@ -4,6 +4,7 @@ says: "One warm room photographed from a hundred places at once, cut into cards.
 name: allsides
 kit: true
 theme_color: "#1d2a22"
+first_ink: "#241a10" # the words on its loader
 og_alt: A warm room cut into facets, each seen from its own side, with Pranav Garg standing on a dresser between a cello and a double bass.
 pair: 3 # which of the game’s word pairs it shows
 apps: flip # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js

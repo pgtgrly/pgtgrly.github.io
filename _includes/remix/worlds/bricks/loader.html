@@ -1,0 +1,20 @@
+<style>
+#first-view{background: #7fb9c8; color: #12262c; --words: 40svh;}
+#first-view .l-back{background: linear-gradient(#a5d3dc, #6fb0c0 60%, #4f8f9e);}
+#first-view .l-box{--u: calc(var(--size) / 9.4); left: calc(50% - var(--u) * 4); width: calc(var(--u) * 8); height: calc(var(--u) * 6 * 1.05); top: 14svh;}
+#first-view .l-box i{--on: clamp(0, (var(--q) * 21.7 - var(--i)) * 1.6, 1); position: absolute; left: calc(var(--x) * var(--u)); bottom: calc(var(--y) * var(--u) * 1.05); width: calc(var(--w) * var(--u) - 1px); height: calc(var(--u) * 1.03); border-radius: 2px; background: linear-gradient(#fff4, #0000 18% 82%, #0004), var(--c); transform: translateY(calc((1 - var(--on)) * -36svh)) rotate(calc((1 - var(--on)) * var(--w) * 14deg)); opacity: clamp(0, var(--on) * 20, 1);}
+#first-view .l-box i::before{content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 22%; background: linear-gradient(90deg, #0000 19%, #fff3 19% 30%, #0000 30% 70%, #0003 70% 81%, #0000 81%) 0 0 / var(--u) 100%, linear-gradient(90deg, #0000 19%, var(--c) 19% 81%, #0000 81%) 0 0 / var(--u) 100%;}
+#first-view .l-crane{position: absolute; left: 0; right: 0; top: -5svh; height: 6svh; animation: l-over 1.3s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-over{from { transform: translateX(-34%); } to { transform: translateX(34%); }}
+#first-view .l-crane::before{content: ''; position: absolute; left: 50%; top: -12svh; width: 3px; height: 14svh; background: #12262c;}
+#first-view .l-crane::after{content: ''; position: absolute; left: calc(50% - 1.1rem); top: 2svh; width: 2.2rem; height: 1rem; border: 4px solid #12262c; border-bottom: 0; border-radius: 0.6rem 0.6rem 0 0;}
+#first-view .l-ground{position: absolute; left: 0; right: 0; top: calc(100% - 0px); height: 3svh; background: #3f9a4a; border-radius: 3px; margin: 0 -12%; box-shadow: inset 0 0.35rem #63bd62;}
+#first-view[data-open] .l-back{animation: loader-out 0.35s 0.35s both;}
+#first-view[data-open] .l-box i{animation: l-tumbles 0.62s calc(var(--y) * 0.03s) both cubic-bezier(0.4, 0, 0.9, 0.6);}
+@keyframes l-tumbles{to { transform: translate(calc((var(--x) - 3) * 3.2rem), 90svh) rotate(calc((var(--x) - 3) * 70deg)); }}
+#first-view[data-open] :is(.l-crane, .l-ground){animation: loader-out 0.2s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A wall goes up, brick by brick. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-box"><div class="l-crane"></div><div class="l-ground"></div><i style="--x:0;--y:0;--w:3;--c:#d5302b;--i:0"></i><i style="--x:3;--y:0;--w:2;--c:#f2b81f;--i:1"></i><i style="--x:5;--y:0;--w:3;--c:#1f5fbf;--i:2"></i><i style="--x:0;--y:1;--w:2;--c:#f0ede4;--i:3"></i><i style="--x:2;--y:1;--w:3;--c:#e8752a;--i:4"></i><i style="--x:5;--y:1;--w:2;--c:#d5302b;--i:5"></i><i style="--x:7;--y:1;--w:1;--c:#f2b81f;--i:6"></i><i style="--x:0;--y:2;--w:3;--c:#2a9a4a;--i:7"></i><i style="--x:3;--y:2;--w:2;--c:#f0ede4;--i:8"></i><i style="--x:5;--y:2;--w:3;--c:#e8752a;--i:9"></i><i style="--x:0;--y:3;--w:2;--c:#f2b81f;--i:10"></i><i style="--x:2;--y:3;--w:3;--c:#1f5fbf;--i:11"></i><i style="--x:5;--y:3;--w:2;--c:#2a9a4a;--i:12"></i><i style="--x:7;--y:3;--w:1;--c:#f0ede4;--i:13"></i><i style="--x:0;--y:4;--w:3;--c:#d5302b;--i:14"></i><i style="--x:3;--y:4;--w:2;--c:#f2b81f;--i:15"></i><i style="--x:5;--y:4;--w:3;--c:#1f5fbf;--i:16"></i><i style="--x:0;--y:5;--w:2;--c:#f0ede4;--i:17"></i><i style="--x:2;--y:5;--w:3;--c:#e8752a;--i:18"></i><i style="--x:5;--y:5;--w:2;--c:#d5302b;--i:19"></i><i style="--x:7;--y:5;--w:1;--c:#f2b81f;--i:20"></i></div></div>

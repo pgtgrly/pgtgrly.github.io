@@ -1,0 +1,23 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A drop of milk, 0.43 of a second before it lands, photographed very fast. {% endcomment -%}
+<style>
+#first-view { background: #030607; --words: 43svh; }
+.back { background: radial-gradient(70% 40% at 50% 34%, #0d3a48, #041216 60%, #030607); }
+.pool { position: absolute; left: 50%; top: 38svh; width: min(92vw, 34rem); height: 7svh; margin-left: calc(min(92vw, 34rem) / -2); border-radius: 50%; background: radial-gradient(closest-side, #f4fbff, #bfd9e4 60%, #2a5564 90%, #0000); }
+.pool i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #ffffffb3; animation: trembles 2.2s infinite linear; will-change: transform, opacity; }
+.pool i + i { animation-delay: -1.1s; }
+@keyframes trembles { from { transform: scale(0.1); opacity: 0.9; } to { transform: scale(0.95); opacity: 0; } }
+.falls { position: absolute; left: 50%; top: 7svh; width: 0; height: 32svh; transform: translateY(calc((var(--q) * var(--q) - 1) * 30svh)); }
+.falls .drop { position: absolute; left: -1.5rem; bottom: 0; width: 3rem; height: 3.6rem; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 36% 36%, #fff 20%, #d5e8f0 55%, #7fa6b5); animation: wobbles 0.9s infinite alternate ease-in-out; will-change: transform; }
+@keyframes wobbles { from { transform: scale(1.09, 0.93); } to { transform: scale(0.94, 1.07); } }
+.falls s { position: absolute; left: -1.5rem; bottom: var(--b); width: 3rem; height: 3.6rem; border-radius: 50%; border: 1px solid #bfe6f466; opacity: var(--o); }
+.clock { position: absolute; left: 0; right: 0; top: 10svh; text-align: center; transform: translateX(min(27vw, 9rem)); font: 700 1.15rem/1 ui-monospace, Menlo, monospace; color: #7fd6ee; }
+.clock::before { counter-reset: n calc(var(--n) * 43 / 100); content: '0.' counter(n, decimal-leading-zero) ' s'; }
+.crown { position: absolute; left: 50%; top: 31svh; width: min(58vw, 18rem); margin-left: calc(min(58vw, 18rem) / -2); opacity: 0; transform-origin: 50% 90%; }
+.crown svg { width: 100%; height: auto; fill: #f4fbff; }
+#first-view[data-open] .falls { animation: loader-out 0.05s both; }
+#first-view[data-open] .crown { animation: crowns 0.8s both cubic-bezier(0.1, 0.7, 0.3, 1); }
+@keyframes crowns { 0% { opacity: 1; transform: scale(0.3, 0.1); } 45% { opacity: 1; transform: scale(1.1, 1.25); } to { opacity: 0; transform: scale(2.4, 2.1); } }
+#first-view[data-open] :is(.back, .pool, .clock) { animation: loader-out 0.4s 0.4s both; }
+</style>
+<div class="back"></div><div class="art"><div class="pool"><i></i><i></i></div><div class="falls"><s style="--b:5svh;--o:.8"></s><s style="--b:9svh;--o:.5"></s><s style="--b:12svh;--o:.3"></s><div class="drop"></div></div><div class="clock"></div><div class="crown"><svg viewBox="0 0 240 130"><path d="M10 100Q22 60 14 24q14 28 26 44 6-34 0-62 16 34 30 56 8-36 14-60 8 30 16 58 10-28 20-58 6 30 14 60 14-24 30-56-4 32 0 62 14-18 26-46-4 40 10 78-40 28-94 28T10 100z"/><circle cx="14" cy="14" r="6"/><circle cx="84" cy="-10" r="5"/><circle cx="160" cy="-14" r="6"/><circle cx="222" cy="10" r="6"/></svg></div></div>
