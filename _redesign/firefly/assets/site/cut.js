@@ -1,0 +1,397 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// Everything that is seen but the sky, back to front in one draw: painted cut-outs, the lights themselves, and water.
+// A cut-out is painted once, flat, in its own colours. How it bulges is worked out from its outline and its veins, and then
+// it has a bright side and a shaded one wherever the nearest firefly happens to flash. light.js says where that is.
+//
+//   const S = cuts(kit, { side, pages, most });
+//   const leaf = S.paint(300, 120, (c) => …, { ax: 0, ay: 0.5, fine: 1.25 });    0, 0 is its anchor: the stem, the foot.
+//                                                 With `corner: true` it is the upper left corner
+//   S.finish();                                 after painting: makes the smaller copies and the bulges
+//   S.put(leaf, x, y, size, { turn, flip, bend, lean, far, lit, haze, alpha, tint, glow, z });     px of the window
+//   S.spark(x, y, r, [r, g, b], how bright, { soft, far, z });
+//   S.draw(W, H, light, values);
+//
+// `bend` curls a thing along its length from the anchor on, `lean` tips an upright one over its foot. `far` is 0 before the
+// eye and 1 at the horizon: a light behind a leaf shines through it, one in front of it falls on it. `haze` is how much of the
+// air in between is seen instead of the thing. `glow` is what it shines by itself. The order is by `z`, the largest first.
+//
+// A thing with `lit` below 0 has water in it, wherever it was painted in pure blue, and tint is then [the line it mirrors at
+// in px, how much it is stretched, how rough it is].
+const ACROSS = 5, // pieces of a strip that can bend
+  SIZE = 28, // numbers for each
+  GAP = 6,
+  LEVELS = 4;
+const PLACES = ['at', 'where', 'shape', 'part', 'kind', 'tint', 'more'];
+
+const VERTEX = `#version 300 es
+precision highp float;
+in vec2 at;
+in vec4 where, shape, part, kind, tint, more;
+uniform vec4 view;
+out vec2 uv, p, q;
+flat out vec4 how, colour, turned;
+flat out vec3 front, back;
+void main() {
+  q = at;
+  uv = part.xy + at * part.zw;
+  how = kind;
+  colour = tint;
+  vec2 d = (at - more.xy) * shape.xy;
+  if (kind.x < 0.0) {
+    turned = shape;
+    p = where.xy + (at * 2.0 - 1.0) * shape.x;
+  } else {
+    if (abs(shape.z) > 0.002) {
+      float r = shape.x / shape.z, a = shape.z * (at.x - more.x);
+      d = vec2(sin(a) * (r - d.y), r - cos(a) * (r - d.y));
+    }
+    d.x -= shape.w * d.y;
+    float s = sin(where.z), c = cos(where.z);
+    turned = vec4(c, s, more.z, 0.0);
+    d.x *= more.z;
+    p = where.xy + mat2(c, s, -s, c) * d;
+  }
+  vec3 off = where.w - vec3(0.86, 0.5, 0.14); // lights far away, half way, and near
+  front = smoothstep(-0.3, -0.06, off) * exp(-3.4 * max(vec3(0.0), off));
+  back = 1.0 - smoothstep(-0.24, 0.02, off);
+  gl_Position = vec4((p / view.xy * 2.0 - 1.0) * vec2(1.0, -1.0), 0.0, 1.0);
+}`;
+
+const PAINT = (deep) => `#version 300 es
+precision highp float;
+precision mediump sampler2DArray;
+uniform sampler2DArray pages, form;
+uniform sampler2D light, mist, noise, ripple;
+uniform vec4 view, words[2];
+uniform vec3 night, air, green, warm, spill, high, low;
+uniform float time, hush;
+in vec2 uv, p, q;
+flat in vec4 how, colour, turned;
+flat in vec3 front, back;
+out vec4 o;
+
+// the page has words here: whatever flashes behind them does it quietly
+float quiet(vec2 p) {
+  float m = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec2 d = max(words[i].xy - p, p - words[i].zw);
+    m = max(m, 1.0 - smoothstep(-6.0, 34.0, max(d.x, d.y)));
+  }
+  return 1.0 - hush * m;
+}
+vec3 lie(sampler2D map, vec2 v) {
+  vec2 e = 0.5 / vec2(textureSize(map, 0));
+  float a = textureLod(map, v - e, 0.0).r, b = textureLod(map, v + vec2(e.x, -e.y), 0.0).r,
+    c = textureLod(map, v + vec2(-e.x, e.y), 0.0).r, d = textureLod(map, v + e, 0.0).r;
+  return vec3((a + b + c + d) * 0.25, (b + d - a - c) * 0.5, (c + d - a - b) * 0.5);
+}
+vec3 water(vec2 v) {
+  float line = colour.x, s = max(0.0, p.y - line), rough = colour.z;
+  vec3 r = lie(ripple, v);
+  // far away ripples lie close together
+  float near = s / view.y, k = 1.0 / (0.05 + near);
+  vec2 w = vec2(p.x / view.y * k * 0.55, k * 2.4);
+  float a = texture(noise, w * 0.6 + vec2(time * 0.012, -time * 0.05)).r + texture(noise, w * vec2(1.7, 2.6) - vec2(time * 0.02, time * 0.07)).g - 1.0;
+  vec2 to = vec2(p.x + (a * 26.0 * rough + r.y * 240.0) * (0.3 + near * 2.4), line - s * colour.y - (a * 46.0 * rough + r.z * 300.0) * (0.25 + near * 1.6)) / view.xy;
+  vec4 L = textureLod(light, clamp(to, 0.0, 1.0), 0.0), M = textureLod(mist, clamp(to, 0.0, 1.0), 0.0);
+  float up = clamp(-to.y * 1.2 + line / view.y * 1.15, 0.0, 1.0);
+  vec3 c = mix(low, high, up) * (0.72 + 0.4 * a);
+  float g = dot(L.rgb, vec3(1.0, 0.8, 0.45));
+  c += spill * g * 0.42 + green * g * g * 0.16 + warm * (L.a * 0.5 + M.y * 0.3) + air * 0.0;
+  c += (green * M.x * 0.5 + vec3(0.35, 0.5, 0.8) * 0.13) * smoothstep(0.34, 0.8, a + r.x * 2.5 + abs(r.z) * 9.0);
+  return c;
+}
+void main() {
+  if (how.x < 0.0) {
+    // a light: a white-hot heart, a green body, and a wide faint veil. Out of focus it is a disc
+    vec2 d = q * 2.0 - 1.0;
+    float r = dot(d, d), soft = turned.z;
+    float k = max(0.0, 1.0 - r);
+    vec3 c = colour.rgb * (k * k * k * 0.34 + exp(-r * 26.0) * 0.9) + vec3(1.0, 1.0, 0.86) * exp(-r * 95.0) * 1.3;
+    if (soft > 0.0) c = mix(c, colour.rgb * smoothstep(1.0, 0.72, r) * (0.34 + 0.3 * r), soft);
+    o = vec4(c * how.w, 0.0);
+    return;
+  }
+  vec4 t = texture(pages, vec3(uv, how.x), how.y < 0.0 ? -0.5 : 0.0);
+  vec3 c = t.rgb / max(t.a, 0.004);
+  vec2 v = p / view.xy;
+  vec4 L = texture(light, v), M = texture(mist, v);
+  // many lamps in one place don't add up to daylight
+  L /= 1.0 + 0.5 * L;
+  M.xy /= 1.0 + 0.6 * M.xy;
+  float still = quiet(p);
+  L *= still;
+  M.xy *= mix(1.0, still, 0.7);
+  vec3 haze = air + spill * M.x * 0.6 + warm * M.y * 0.5;
+  if (how.y < 0.0) {
+    float w = clamp((c.b - max(c.r, c.g)) * 2.4 - 0.5, 0.0, 1.0);
+    vec3 land = c * (night * 0.9 + spill * dot(L.rgb, vec3(0.9)) * 1.5 + spill * M.x * 0.5 + warm * L.a);
+    c = mix(land, w > 0.0 ? water(v) * mix(1.0, still, 0.8) : land, w);
+  } else {
+    c *= colour.rgb;
+    vec3 f = texture(form, vec3(uv, how.x)).rgb;
+    vec2 n = (f.xy - 0.5) * 2.0;
+    n.x *= turned.z;
+    n = vec2(turned.x * n.x - turned.y * n.y, turned.y * n.x + turned.x * n.y);
+    vec2 to = M.zw; // where most of the light is
+    float side = dot(n, to), up = -n.y;
+    float F = dot(front, L.rgb), B = dot(back, L.rgb) + M.x * 0.3 * back.x;
+    float wide = 0.22 * (1.0 - back.x * 0.6); // what the wet air throws back on everything around
+    float grey = dot(c, vec3(0.3, 0.55, 0.15));
+    vec3 body = c;
+    // at night there is no colour: only starlight from above, in blue
+    vec3 dark = mix(vec3(grey), c, 0.42) * night * (0.62 + 0.75 * max(0.0, up) + 0.3 * f.z);
+    float lit = (F + wide * M.x) * (0.5 + 0.75 * max(0.0, side) + 0.3 * max(0.0, up)) * (1.0 - 0.45 * max(0.0, -side));
+    c = dark + body * (green * lit + warm * L.a * (0.55 + 0.9 * max(0.0, side)));
+    // what shines through a leaf from behind, and the bright line round whatever stands before a light
+    float thin = 1.0 - f.z;
+    c += body * body * spill * B * (0.35 + 1.1 * thin) * 1.5;
+    c += (mix(spill, green, 0.6) * (B * 0.75 + F * 0.35) + warm * L.a * 0.5) * thin * thin * max(0.0, side + 0.25) * 0.85;
+    c = mix(dark, c, how.y);
+    ${deep ? 'c += (green * F + warm * L.a) * pow(max(0.0, side * 0.7 + up * 0.5), 6.0) * 0.5 * how.y;' : ''}
+    c = mix(c, haze, how.z);
+    c = mix(c, body, colour.a);
+  }
+  // too bright goes towards white and keeps its colour on the way
+  float most = max(c.r, max(c.g, c.b));
+  if (most > 0.86) c *= (0.86 + (1.0 - exp((0.86 - most) * 1.6)) * 0.2) / most;
+  o = vec4(c, 1.0) * (t.a * how.w);
+}`;
+
+// Which way a thing bulges, from its outline and from what is lighter on it, and how thick it is there
+const FORM = `#version 300 es
+precision highp float;
+precision mediump sampler2DArray;
+uniform sampler2DArray pages;
+uniform float page, dot1;
+in vec2 v;
+out vec4 o;
+float high(vec2 q) {
+  vec4 a = textureLod(pages, vec3(q, page), 1.0);
+  return dot(a.rgb, vec3(0.35, 0.5, 0.15));
+}
+float full(vec2 q) { return textureLod(pages, vec3(q, page), 3.0).a; }
+void main() {
+  float e = dot1 * 1.5, w = dot1 * 7.0;
+  vec2 fine = vec2(high(v - vec2(e, 0.0)) - high(v + vec2(e, 0.0)), high(v - vec2(0.0, e)) - high(v + vec2(0.0, e)));
+  vec2 bulge = vec2(full(v - vec2(w, 0.0)) - full(v + vec2(w, 0.0)), full(v - vec2(0.0, w)) - full(v + vec2(0.0, w)));
+  vec2 n = -(fine * 2.6 + bulge * 1.05);
+  n /= max(1.0, length(n));
+  float thick = 0.25 * (full(v - vec2(w)) + full(v + vec2(w)) + full(v + vec2(w, -w)) + full(v + vec2(-w, w)));
+  o = vec4(n * 0.5 + 0.5, smoothstep(0.35, 1.0, thick), 1.0);
+}`;
+
+export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, deep = false } = {}) {
+  const { gl } = kit,
+    paint = kit.program(PAINT(deep), VERTEX, PLACES),
+    form = kit.program(FORM);
+  const numbers = new Float32Array(most * SIZE),
+    sorted = new Float32Array(most * SIZE),
+    order = new Uint16Array(most),
+    deepness = new Float32Array(most);
+  const strip = gl.createBuffer(),
+    buffer = gl.createBuffer(),
+    vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, strip);
+  const corners = [];
+  for (let i = 0; i <= ACROSS; i++) corners.push(i / ACROSS, 0, i / ACROSS, 1);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(corners), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, numbers.byteLength, gl.DYNAMIC_DRAW);
+  for (let i = 1; i < PLACES.length; i++) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, 4, gl.FLOAT, false, SIZE * 4, (i - 1) * 16);
+    gl.vertexAttribDivisor(i, 1);
+  }
+  gl.bindVertexArray(null);
+
+  /* ---- the large pictures that everything is painted on, filled from the top in rows ---- */
+  const book = kit.texture(false, gl.LINEAR, gl.TEXTURE_2D_ARRAY);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, LEVELS, gl.RGBA8, side, side, many);
+  const bulges = kit.texture(false, gl.LINEAR, gl.TEXTURE_2D_ARRAY),
+    half = side / 2,
+    frame = gl.createFramebuffer();
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, half, half, many);
+  const sheets = Array.from({ length: many }, (_, i) => ({ i, rows: [], y: 0, fresh: false }));
+  function room(w, h) {
+    for (const page of sheets) {
+      let row = page.rows.find((r) => r.h >= h && r.h <= h * 1.4 && r.x + w <= side);
+      if (!row) {
+        if (page.y + h > side) continue;
+        page.rows.push((row = { x: 0, y: page.y, h }));
+        page.y += h;
+      }
+      const at = { i: page.i, x: row.x, y: row.y };
+      row.x += w;
+      page.fresh = true;
+      return at;
+    }
+    throw new Error('no room for another cut-out');
+  }
+  const canvas = document.createElement('canvas'),
+    spare = [];
+
+  let n = 0;
+  const plain = {};
+  function next(z) {
+    deepness[n] = z;
+    order[n] = n;
+    return n++ * SIZE;
+  }
+  return {
+    fine,
+    paint(w, h, draw, { ax = 0.5, ay = 0.5, fine: how = fine, corner = false } = {}) {
+      const scale = Math.min(how, (side - GAP * 2) / Math.max(w, h)),
+        W = Math.ceil(w * scale),
+        H = Math.ceil(h * scale),
+        at = room(W + GAP, H + GAP);
+      canvas.width = W;
+      canvas.height = H;
+      const c = canvas.getContext('2d');
+      c.lineCap = c.lineJoin = 'round';
+      c.setTransform(scale, 0, 0, scale, corner ? 0 : W * ax, corner ? 0 : H * ay);
+      draw(c);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, book);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, at.x, at.y, at.i, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+      canvas.width = canvas.height = 1;
+      return { w, h, ax, ay, i: at.i, u: at.x / side, v: at.y / side, uw: W / side, vh: H / side };
+    },
+    // the same piece with something else on it. `quick`: a small one for every picture, without its bulges
+    redo(s, draw, quick = false) {
+      const W = Math.round(s.uw * side),
+        H = Math.round(s.vh * side),
+        k = W / s.w;
+      if (!spare.length || spare[0].canvas.width !== W || spare[0].canvas.height !== H) {
+        const c = document.createElement('canvas');
+        Object.assign(c, { width: W, height: H });
+        spare[0] = c.getContext('2d', { willReadFrequently: true });
+      }
+      const c = spare[0];
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, W, H);
+      c.lineCap = c.lineJoin = 'round';
+      c.setTransform(k, 0, 0, k, W * s.ax, H * s.ay);
+      draw(c);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, book);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texSubImage3D(
+        gl.TEXTURE_2D_ARRAY,
+        0,
+        Math.round(s.u * side),
+        Math.round(s.v * side),
+        s.i,
+        W,
+        H,
+        1,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        c.canvas,
+      );
+      if (!quick) sheets[s.i].fresh = true;
+    },
+    finish() {
+      const fresh = sheets.filter((p) => p.fresh);
+      if (!fresh.length) return;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, book);
+      gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+      gl.disable(gl.BLEND);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+      gl.viewport(0, 0, half, half);
+      for (const page of fresh) {
+        page.fresh = false;
+        gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, bulges, 0, page.i);
+        kit.use(form, { pages: book, page: page.i, dot1: 1 / side });
+        kit.fill();
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    },
+    put(s, x, y, size = 1, o = plain) {
+      if (n >= most || !s) return;
+      const k = next(o.z ?? 0),
+        a = numbers,
+        tint = o.tint;
+      a[k] = x;
+      a[k + 1] = y;
+      a[k + 2] = o.turn ?? 0;
+      a[k + 3] = o.far ?? 0.5;
+      a[k + 4] = s.w * size;
+      a[k + 5] = s.h * size * (o.tall ?? 1);
+      a[k + 6] = o.bend ?? 0;
+      a[k + 7] = o.lean ?? 0;
+      a[k + 8] = s.u;
+      a[k + 9] = s.v;
+      a[k + 10] = s.uw;
+      a[k + 11] = s.vh;
+      a[k + 12] = s.i;
+      a[k + 13] = o.lit ?? 1;
+      a[k + 14] = o.haze ?? 0;
+      a[k + 15] = o.alpha ?? 1;
+      a[k + 16] = tint ? tint[0] : 1;
+      a[k + 17] = tint ? tint[1] : 1;
+      a[k + 18] = tint ? tint[2] : 1;
+      a[k + 19] = o.glow ?? 0;
+      a[k + 20] = s.ax;
+      a[k + 21] = s.ay;
+      a[k + 22] = o.flip ? -1 : 1;
+    },
+    spark(x, y, r, colour, bright, o = plain) {
+      if (n >= most || bright < 0.004) return;
+      const k = next(o.z ?? 0),
+        a = numbers;
+      a[k] = x;
+      a[k + 1] = y;
+      a[k + 3] = o.far ?? 0.5;
+      a[k + 4] = a[k + 5] = r;
+      a[k + 6] = o.soft ?? 0;
+      a[k + 7] = 0;
+      a[k + 12] = -1;
+      a[k + 13] = 0;
+      a[k + 14] = 0;
+      a[k + 15] = bright;
+      a[k + 16] = colour[0];
+      a[k + 17] = colour[1];
+      a[k + 18] = colour[2];
+      a[k + 19] = 0;
+    },
+    draw(W, H, values) {
+      if (!n) return;
+      const list = order.subarray(0, n).sort((a, b) => deepness[b] - deepness[a] || a - b);
+      for (let i = 0; i < n; i++) {
+        const from = list[i] * SIZE;
+        for (let j = 0, k = i * SIZE; j < 23; j++) sorted[k + j] = numbers[from + j];
+      }
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, sorted, 0, n * SIZE);
+      kit.use(paint, { pages: book, form: bulges, view: [W, H, 0, 0], ...values });
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, ACROSS * 2 + 2, n);
+      gl.disable(gl.BLEND);
+      gl.bindVertexArray(null);
+      n = 0;
+    },
+    empty() {
+      for (const page of sheets) Object.assign(page, { rows: [], y: 0 });
+    },
+    get used() {
+      return [sheets.map((p) => +(p.y / side).toFixed(2)), n];
+    },
+    putAway() {
+      gl.deleteFramebuffer(frame);
+      gl.deleteBuffer(strip);
+      gl.deleteBuffer(buffer);
+      gl.deleteVertexArray(vao);
+    },
+  };
+}
