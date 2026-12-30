@@ -152,7 +152,7 @@ export function* shaft(k) {
     [top, low] = drop.hall;
   c.in(1);
   const box = (x, y, z, w, h, d, colour, bevel = 0) => {
-    c.paint(colour, { rough: 0.55, gloss: 0.4, glow: 0.1 }).at([x, y, z], () => c.box(w, h, d, bevel));
+    c.paint(colour, { rough: 0.55, gloss: 0.25, glow: 0.1 }).at([x, y, z], () => c.box(w, h, d, bevel));
   };
   const ball = (x, y, z, a, b, d, colour, glow = 0.1) =>
     c.paint(colour, { rough: 0.4, gloss: 0.8, glow }).at([x, y, z], () => c.ball(a, b, d, 8));
@@ -163,7 +163,7 @@ export function* shaft(k) {
     c.on(b);
     const full = across * 2 * WIDE;
     // a floor, seen from its edge
-    c.paint('#fff1d6', { rough: 0.4, gloss: 0.6 }).at([0, -7, -DEEP / 2], () => c.box(full, 14, DEEP, 0));
+    c.paint('#fff1d6', { rough: 0.4, gloss: 0.25 }).at([0, -7, -DEEP / 2], () => c.box(full, 14, DEEP, 0));
     for (let j = -across; j < across; j++) {
       const x = (j + 0.5) * WIDE,
         n = i * 3 + (j + across) * 7;
@@ -173,7 +173,7 @@ export function* shaft(k) {
       c.at([x, 0, -DEEP + 6], () => THINGS[n % THINGS.length](c, box, ball));
     }
     storeys.push(b);
-    if (i % 3 === 2) yield;
+    if (i % 2) yield;
   }
   // the rings that hold the glass go by with the rooms
   const rings = Array.from({ length: RINGS }, () => {

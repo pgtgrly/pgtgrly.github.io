@@ -53,6 +53,8 @@ float lit(vec3 p, float slope) {
   s.z -= 0.0012 + 0.003 * slope;
   float e = BLUR;
 #ifdef QUICK
+  // once is enough for what is far behind the wall
+  if (p.z < -20.0) return texture(shade, s);
   return (texture(shade, s + vec3(e, e * 0.25, 0.0)) + texture(shade, s + vec3(-e * 0.7, e * 0.75, 0.0)) + texture(shade, s + vec3(-e * 0.3, -e, 0.0))) / 3.0;
 #else
   // eight places around it make a soft edge
@@ -111,8 +113,12 @@ void main() {
     float strips = (smoothstep(-0.84, -0.80, side) - smoothstep(-0.63, -0.60, side)) * bar * 0.85
       + (smoothstep(0.70, 0.72, side) - smoothstep(0.77, 0.79, side)) * 0.6
       + (smoothstep(-0.50, -0.47, side) - smoothstep(-0.42, -0.39, side)) * bar * 0.4;
-    vec3 r = mirror(reflect(-V, N), 0.05);
-    o = vec4(mix(vec3(0.60, 0.93, 0.95), vec3(1.0), strips), clamp(0.05 + 0.75 * pow(rim, 3.0) + strips + 0.16 * dot(r, vec3(0.33)), 0.0, 0.95) * there);
+#ifdef QUICK
+    float r = 0.35;
+#else
+    float r = dot(mirror(reflect(-V, N), 0.05), vec3(0.33));
+#endif
+    o = vec4(mix(vec3(0.60, 0.93, 0.95), vec3(1.0), strips), clamp(0.05 + 0.75 * rim * rim * rim + strips + 0.16 * r, 0.0, 0.95) * there);
     return;
   }
 #ifdef FINE

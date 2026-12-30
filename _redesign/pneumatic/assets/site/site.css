@@ -144,7 +144,12 @@
   width: calc(var(--long) + 43 * var(--e));
   height: calc(var(--high) + 41 * var(--e));
   border-radius: calc(4 * var(--e));
-  --lamp: radial-gradient(circle, var(--on) calc(2.6 * var(--e)), #0000 calc(3.1 * var(--e)));
+  --lamp: radial-gradient(
+    circle,
+    var(--on) calc(2.6 * var(--e)),
+    var(--halo, #0000) calc(3.1 * var(--e)),
+    #0000 calc(7 * var(--e))
+  );
   --step: calc(21 * var(--e));
   --thick: calc(6 * var(--e));
 }
@@ -165,12 +170,12 @@
 }
 .board h1::after {
   --on: #fffdf0;
+  --halo: #ff8a1fcc;
   background:
     var(--lamp) top / var(--step) var(--thick) round no-repeat,
     var(--lamp) bottom / var(--step) var(--thick) round no-repeat,
     var(--lamp) left / var(--thick) var(--step) no-repeat round,
     var(--lamp) right / var(--thick) var(--step) no-repeat round;
-  filter: drop-shadow(0 0 calc(1.5 * var(--e)) #ff9a1f) drop-shadow(0 0 calc(4 * var(--e)) #ff7a1f);
   mask: conic-gradient(from -60deg, #000 calc(var(--ready, 0) * 360deg), #0000 0);
 }
 /* the real ones are made of brass and air */
@@ -179,8 +184,11 @@
 }
 .lit .board h1::before,
 .lit .board h1::after {
+  visibility: hidden;
   opacity: 0;
-  transition: opacity 0.25s;
+  transition:
+    opacity 0.25s,
+    visibility 0s 0.25s;
 }
 /* The lamps say it for the eye */
 .front #first-view .first-note {

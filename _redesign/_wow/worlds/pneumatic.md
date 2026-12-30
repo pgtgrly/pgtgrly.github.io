@@ -38,6 +38,16 @@ A teal and brass post office with the name as raised gold letters, between two g
 - **What makes it move:** Air pressure pushes the letters. They are soft: thin in the straights, fat and slow in the bends, and they queue.
 - **The end:** The jam lets go. The horn throws the whole name over the city, and each letter lands on another roof and lights up there. What was one shop sign is now the skyline.
 
+## Three ideas, and the one that was built
+
+Written down on 30 December, late, when the pipe was already being built. They have nothing in common.
+
+1. **The name goes through the pipe.** Ten letters full of air are swallowed at the front door and carried down through a bright house, and you go with them.
+2. **The vacuum cleaner.** The page is a carpet with the words on it. A nozzle follows the finger and sucks them up, and the bag at the end is thrown at the sky.
+3. **The night post.** One letter, one city, no pipe at all: a card that is folded into a bird, flies over the roofs until morning, and unfolds with the name on it.
+
+The first one, because a stranger can say it in one sentence, because it is the only one in which the name itself makes the journey, and because a lump racing through shining brass is funny before anybody has read a word. Of the old world only the heron, the pen and the brass are left.
+
 ## The apps
 
 - **fall** (Word Game Pop): Capsules with letters drop into a rack. POST gets a stamp and goes; wait for POSTCARD and the tube chokes and coughs a whole pile of cards over the page.
@@ -70,15 +80,44 @@ Numbers of 29 December, phone size: first picture 1249 ms; script 0.8 / 1.5 ms, 
 
 **Here, on any machine**
 
-- [ ] The name can be read at two and a half seconds and again on the roofs at the end.
-- [ ] Fetch reaches every floor at the same time as the first bulge.
-- [ ] At the light level the page draws nothing while no letter moves.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check pneumatic` finds nothing.
+- [x] The name can be read at two and a half seconds and again on the roofs at the end.
+- [ ] Fetch reaches every floor at the same time as the first bulge. (Changed: he runs on top of the pipe behind the last letter, and in the glass he is between the two words.)
+- [x] At the light level the page draws nothing while no letter moves.
+- [x] The counter (SPEED.md, S0) passes at the light level.
+- [x] `worlds check pneumatic` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
 - [ ] Somebody new says without help that the letters are in the pipe.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+**17 of 20**, by the one who built it, from still pictures and rows of pictures in time. Nobody else has scored it yet.
+
+| Test | Before | Now | Why |
+|---|---|---|---|
+| Opening | 0 | 2 | An empty sign whose lamps come on while the house is built. Then Botch jumps on the bellows, ten lumps race up the brass, and the bell spits the letters onto their marks |
+| Name | 0 | 2 | It is ten balloons of brass. They press their outline through the pipe, tumble behind glass, jam in the last bend and end as lamps |
+| Journey | 1 | 2 | One pipe from the sign to the roofs, and the letters go as fast as the page. Between the talks and the studio they fall eight storeys in a glass tube, past small rooms |
+| Light | 0 | 1 | One sun, with leaves and window frames in its way, and every room in its own colour, down to the cellar and out into the evening. But it stands still |
+| Depth | 1 | 2 | The pipe comes from the wall to right before your eyes and back. In the drop there are rings and glass in front, letters in it and rooms behind |
+| Alive | 0 | 1 | The letters queue, push and wobble by rules, and the machines play by themselves. But the letters stand still when nobody scrolls, and at the light level everything rests after a few seconds |
+| Tap | 1 | 1 | The pipe is pinched shut, blows up and bursts open, and the red patch stays. Horns, cards and the heron answer too. None of it is found again at the end |
+| Payoff | 1 | 2 | The jam lets go, the big bell throws the name over the city letter by letter, and each one lights up on its own roof, lamp by lamp |
+| Cast | 0 | 2 | Botch is the pump at both ends: without him nothing goes in and nothing comes out. Fetch chases the last letter and keeps the two words apart in the glass |
+| Retell | 0 | 2 | The one where the name gets sucked into a pipe and ends up on the roofs |
+
+COUNT
+
+**What it is made of:** an engine of its own (`engine.js`, `finish.js`): one lit look for everything, with shadows from one sun, and 7 programs. `clay.js` builds the rooms while loading, floor by floor, and only what is in the window is drawn. The pipe is one ribbon of slices, and a letter in it makes the slices wider and presses its outline through the brass. The letters outside are skins on `softname`, which is now a shared part.
+
+**Different from the plan, and why**
+
+- The pipe only ever goes down, because the page does. The roof at the end is a terrace over the city, below the cellar. Nobody has asked yet how that can be.
+- The ride inside the glass was built first and thrown away: from within one saw rings and no letters. Now the glass stands in front of you and the house races past behind it.
+- No baked pictures at the light level. Every floor is drawn, but with fewer dots, two or three looks at the shadow instead of eight, and soft edges rubbed in afterwards.
+- The four apps work in one cabinet with four pigeon holes. The postmen, the wax seals and the blotting sand are as planned, the copper coil is not.
+- The letters wait in the bend of the cellar until Botch has pumped, however fast you scroll.
+
+**Not tested:** the time on any graphics card, the M2 and the weak phone included, so the last two boxes stay open. Safari. A real phone. The sounds by ear. How the opening feels when somebody sees it for the first time.

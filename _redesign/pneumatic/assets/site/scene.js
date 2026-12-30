@@ -77,7 +77,7 @@ async function start() {
   const g = engine(kit, how);
   const signs = [...new Set(NAME)],
     order = NAME.map((q) => signs.indexOf(q));
-  expect(signs.length + 18);
+  expect(signs.length + 21);
   await document.fonts.load(`700 100px ${FACE}`, NAME.join(''));
   const list = [];
   for (const q of signs)
@@ -99,7 +99,7 @@ async function start() {
   await kit.ready();
   lamp();
 
-  let k, pipe, post, name, lumps = [], rooms = [], leads = [], view; // prettier-ignore
+  let k, pipe, post, name, lumps = [], rooms = [], leads = [], view, fresh = true; // prettier-ignore
   // where the first letter in the pipe should be when the page is at `y`
   const leadAt = (y) => {
     const i = max(
@@ -176,6 +176,7 @@ async function start() {
     };
     k.crew = { botch: born(botch, 1.12), fetch: born(fetch, 1.15) };
     k.runner = born(fetch, 1.15);
+    yield;
     for (const b of lumps) b.drop();
     // one floor each, so that only what is in the window has to be drawn. The walls come last: most of them is covered
     const make = [[shaft, k.drop.hall], [front, 0], [horns, 1], [office, 2], [desk, 3], [cellar, CELLAR], [chase, 0], [walls], [city, k.last]]; // prettier-ignore
@@ -315,7 +316,8 @@ async function start() {
         batches,
         from,
         to,
-        letters,
+        // One of them is in the first picture in any case, so that the card doesn't get to know them in the middle of the opening
+        letters: fresh && !letters.length ? [0] : letters,
         glass: y + H > k.drop.hall[0] - 40 * k.e && y < k.drop.hall[1] + 40 * k.e,
         // only the city is so far away
         haze: [0.86, 0.36, 0.3, -500 * k.e],
@@ -327,6 +329,7 @@ async function start() {
         puff: 9.5 * k.e,
         time: s.t,
       });
+      fresh = false;
     },
     tap(s, x, y) {
       if (k.office?.tap(view, x, y)) return;
