@@ -1,11 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Beetles"
-says: "Lift the wing cases of a jewel beetle in a velvet cabinet and watch the light travel over its shell."
-theme_color: "#1a1022"
-first_ink: "#ffedc4"
+says: "Green hills at dawn with a name on them. Then the ground splits, and it was the back of a jewel beetle."
+theme_color: "#0b2230"
+first_ink: "#fff1cf"
 name_first: true
-og_alt: "A green and gold scarab spreads translucent amber wings above Pranav Garg in iridescent shell lettering, on plum velvet with a gilt border."
+og_alt: "Shining green hills at dawn with the name Pranav Garg on them in gold. A small orange robot holds a lamp over them."
 pair: 109
-type: [marcellus-sc-400.woff2, alegreya.woff2]
+type: [amarante-400.woff2, laila-500.woff2, laila-700.woff2]
 apps: fold
 music: alone
