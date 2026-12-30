@@ -7,7 +7,8 @@ import { hem } from './letters.js';
 
 export const HIGH = 90, // over the snow
   TAPS = 8;
-const TALL = 120; // the longest ray
+const TALL = 120, // the longest ray
+  FAR = 560; // nothing hangs further away
 
 const PLACE = (n) => `
 uniform highp sampler2D written;  // the hem as letters: place, how bright; how tall, how far across the window
@@ -57,7 +58,7 @@ vec3 burn(float s) {
   float fresh = open * (1.0 - smoothstep(front.y, front.y + 0.45, front.x - across));
   float bright = mix(1.0, l.w, state.x) * open;
   float r1 = (s - race.x) * 9.0, r2 = (s - race.y) * 14.0;
-  bright *= 1.0 + race.z * exp(-r1 * r1) + race.w * exp(-r2 * r2) + 1.1 * fresh;
+  bright *= 1.0 + race.z * exp(-r1 * r1) + race.w * exp(-r2 * r2) + 0.6 * fresh;
   float tall = mix(1.0, m.x, state.x) * (0.25 + 0.75 * open + 0.5 * fresh);
   for (int i = 0; i < ${TAPS}; i++) {
     float d = (s - taps[i].x) * mix(160.0, 420.0, state.x);
@@ -104,8 +105,8 @@ void main() {
   float h = y / reach;
   float fold = 1.0 / (abs(how.w) + weave.w);
   vec3 c = low * exp(-h * h / (weave.z * weave.z)) * 1.25
-         + mix(mid, other, smoothstep(0.42, 0.62, texture(grain, vec2(how.x * weave.x * 0.11 + 0.3, 0.27)).b)) * smoothstep(0.0, weave.z * 2.2, h) * exp(-h * 4.6)
-         + top * smoothstep(0.12, 0.5, h) * exp(-h * h * 2.6) * 0.55;
+         + mix(mid, other, smoothstep(0.47, 0.6, texture(grain, vec2(how.x * weave.x * 0.11 + 0.3, 0.27)).b)) * smoothstep(0.0, weave.z * 2.2, h) * exp(-h * 4.6)
+         + top * smoothstep(0.12, 0.5, h) * exp(-h * h * 2.6) * 0.42;
   c *= smoothstep(0.0, 0.004, y) * (1.0 - smoothstep(0.72, 1.0, h)) * ray * fold * how.z * (1.0 - 0.8 * hush());
   o = vec4(c / (1.0 + 0.5 * max(c.r, max(c.g, c.b))), 1.0);
 }`;
@@ -121,13 +122,14 @@ void main() {
   vec2 a = p.xy / max(0.01, p.w), b = q.xy / max(0.01, q.w), d = (b - a) * vec2(pen.y, 1.0);
   d = dot(d, d) > 1e-9 ? normalize(d) : vec2(1.0, 0.0);
   vec3 burning = burn(at.x);
-  vec2 off = vec2(-d.y, d.x) * at.y * pen.x * 2.0 * (1.0 + burning.z * 0.8);
+  vec2 off = vec2(-d.y, d.x) * at.y * pen.x * 2.0 * (1.0 + burning.z * 0.2);
   how = vec4(at.y, -off.y / (pen.x * 2.0), burning.x * pen.z, burning.z);
   gl_Position = vec4((a + off / vec2(pen.y, 1.0)) * p.w, p.zw);
   if (p.w < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const LINE = `#version 300 es
-precision mediump float;
+precision highp float;
+${AIR}
 uniform vec3 low, mid;
 in highp vec4 how;
 out vec4 o;
@@ -135,7 +137,7 @@ void main() {
   float q = how.x * how.x;
   float core = exp(-q * 70.0), glow = exp(-q * 7.0) * 0.34 * (1.0 - q);
   vec3 side = mix(mid, low, smoothstep(-0.25, 0.3, how.y));
-  vec3 c = (mix(side, vec3(1.0), 0.72 + 0.2 * how.w) * core * 1.3 + side * glow) * how.z;
+  vec3 c = (mix(side, vec3(1.0), 0.72 + 0.2 * how.w) * core * 1.3 + side * glow) * how.z * (1.0 - 0.85 * hush());
   o = vec4(c / (1.0 + 0.25 * max(c.r, max(c.g, c.b))), 1.0);
 }`;
 
@@ -183,8 +185,8 @@ export function curtain(kit, places) {
         wide = Math.max(...line.map((p) => p[0])) - left;
       line.forEach(([x, y, bright, row], i) => {
         const r = eye.ray(x, y),
-          k = (height - eye.at[1]) / Math.max(0.02, r[1]);
-        data.set([eye.at[0] + k * r[0], height, eye.at[2] + k * r[2], bright], i * 4);
+          k = Math.min(FAR, (height - eye.at[1]) / Math.max(0.02, r[1]));
+        data.set([eye.at[0] + k * r[0], eye.at[1] + k * r[1], eye.at[2] + k * r[2], bright], i * 4);
         data.set([tall[row] ?? 1, (x - left) / wide, 0, 0], (places + i) * 4);
       });
       gl.activeTexture(gl.TEXTURE0);

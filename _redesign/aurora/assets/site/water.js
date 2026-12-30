@@ -46,8 +46,8 @@ void main() {
     float skim = 0.05 + 0.95 * pow(1.0 - max(0.0, -to.y), 4.0);
     c = sky * (0.6 + 0.6 * gb.r);
     for (int i = 0; i < ${LAMPS}; i++) {
-      vec2 side = normalize(r.xz + 1e-5) - normalize(glow[i].xz);
-      c += glowHue[i] * 7.5 * exp(-dot(side, side) * 60.0) * smoothstep(0.0, 0.12, r.y) * (0.55 + 0.9 * gc.a);
+      vec2 side = normalize(r.xz + 1e-5) - normalize(glow[i].xz + 1e-5);
+      c += glowHue[i] * 9.0 * exp(-dot(side, side) * 26.0) * (0.25 + 1.5 * gc.a * ga.r) * (0.35 + 0.65 * smoothstep(0.0, 0.2, r.y));
     }
     c = mix(deep, c, skim);
   } else {

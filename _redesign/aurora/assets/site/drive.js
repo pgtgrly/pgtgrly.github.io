@@ -44,6 +44,7 @@ export async function drive(gl, canvas, plan) {
     inside: 0,
     speed: 0,
     frames: [],
+    lines: [],
     W: 0,
     H: 0,
     get calm() {
@@ -65,6 +66,11 @@ export async function drive(gl, canvas, plan) {
 
   function layout() {
     const bottom = Math.max(0, root.scrollHeight - innerHeight);
+    // the single lines between two stops
+    s.lines = [...document.querySelectorAll('.way p')].map((e) => {
+      const r = e.getBoundingClientRect();
+      return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
+    });
     const at = stops.map((e) => e.getBoundingClientRect());
     const tops = at.map((r) => Math.min(bottom, Math.max(0, r.top + scrollY)));
     s.frames = stops.map((e, i) => {

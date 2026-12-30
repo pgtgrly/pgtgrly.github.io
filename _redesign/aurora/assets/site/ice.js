@@ -4,7 +4,7 @@
 import { smooth } from './land.js';
 
 const { sin, abs, floor, max, min, PI, cos } = Math;
-export const FLOE = { from: 90, to: 172, long: 3.5, z: 4, top: 0.3 };
+export const FLOE = { from: 118, to: 172, long: 3.5, z: 4, top: 0.3 };
 
 // how high the floes lie here, for whoever runs over them
 export const onFloes = () => FLOE.top;

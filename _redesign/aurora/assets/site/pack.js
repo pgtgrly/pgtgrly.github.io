@@ -17,8 +17,9 @@ export const LEAP = [0.585, 0.735];
 const CAUGHT = 3.9; // here his tail catches
 const SLIPS = [3.24, 3.44, 3.62, 3.76];
 
-const under = (x) => (x > 90 && x < 176 ? FLOE.top : crest(x));
-export const land = (x, z) => (x > 90 && x < 176 ? (abs(z - FLOE.z) < 1.6 ? FLOE.top : -0.1) : ground(x, z));
+const under = (x) => (x > 116 && x < 176 ? FLOE.top : crest(x));
+export const land = (x, z) =>
+  x > 97 && x < 176 ? (x > 116 && abs(z - FLOE.z) < 1.6 ? FLOE.top : -0.1) : ground(x, z);
 
 export function pack(w) {
   const { loose, pool, noise } = w;
@@ -64,7 +65,7 @@ export function pack(w) {
   }
   function trail(who, hits, u) {
     for (const hit of hits) {
-      const wet = hit.at[0] > 90 && hit.at[0] < 176;
+      const wet = hit.at[0] > 97 && hit.at[0] < 176;
       if (hit.tail) {
         if (who === fox) loose.fire(hit.at, 0.8 + min(1, hit.power / 14), 7);
         else if (me.catches < 0.02) {
@@ -93,7 +94,7 @@ export function pack(w) {
     me.lap = 0;
     ran = 9;
     const how = { still: true, clock: t, depth: u > 2.4 ? -0.95 : u > 1.08 ? FLOE.z : 0 };
-    if (dawn < 0.2 && u < 0.2) fox.x = -14;
+    if (dawn < 0.2 && u < 0.2) fox.x = tall ? -12.3 : -16.2;
     else fox.step(0, foxGoal(u, look, tall), how);
     dog.step(0, dogGoal(u, look, tall), { still: true, clock: t });
     // a picture from the way shows somebody who runs, not somebody who waits
@@ -121,7 +122,7 @@ export function pack(w) {
       const how = { clock: t, look: 1, depth: u > 2.4 ? -0.95 : u > 1.08 ? FLOE.z : 0 };
       if (dawn < OPENING.from + OPENING.run && u < 0.2) {
         const a = clip((dawn - OPENING.from) / OPENING.run);
-        how.led = mix(tall ? -13.6 : -18, home(tall), 1 - (1 - a) ** 1.35);
+        how.led = mix(tall ? -12.3 : -16.2, home(tall), 1 - (1 - a) ** 1.35);
       }
       const goal = foxGoal(u, look, tall);
       // where nobody sees it he takes a short cut

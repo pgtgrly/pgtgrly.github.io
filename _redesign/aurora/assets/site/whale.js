@@ -141,7 +141,7 @@ export function eye() {
   const f = forms(),
     bone = bones(6.05);
   for (const s of [1, -1]) {
-    const c = [6.05, 0.02, s * 2.06];
+    const c = [6.05, 0.02, s * 2.3];
     f.ball(c, [0.44, 0.3, 0.16], { hue: [0.05, 0.075, 0.11], gloss: 0.5, bone, fine: 14 });
     f.ball([c[0], c[1] - 0.01, c[2] + 0.055 * s], [0.27, 0.2, 0.15], {
       hue: [0.012, 0.016, 0.03],

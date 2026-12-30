@@ -23,9 +23,10 @@ uniform vec3 glowHue[${LAMPS}];
 out vec4 o;
 void main() {
   vec3 w = normalize(way);
-  float u = clamp(w.y * 1.5 + 0.06, 0.0, 1.0);
+  float u = clamp(w.y * 1.5, 0.0, 1.0);
   vec3 c = mix(low, high, sqrt(u));
   for (int i = 0; i < ${LAMPS}; i++) c += glowHue[i] * exp((dot(w, glow[i].xyz) - 1.0) * glow[i].w);
+  c *= 1.0 + 0.85 * min(0.0, w.y);
   // a grain finer than the steps of the screen
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5) - 0.5) / 255.0;
   o = vec4(c, 1.0);

@@ -8,12 +8,13 @@ import { clip, ease, mix } from './paintbox.js';
 const { exp, hypot, max, min } = Math;
 export const GREEN = [0.1, 1.0, 0.5],
   PINK = [1.0, 0.2, 0.66],
-  RED = [0.85, 0.06, 0.2],
-  LIME = [0.42, 1.0, 0.3],
+  RED = [0.78, 0.05, 0.3],
+  LIME = [0.06, 0.92, 0.78],
   ORANGE = [1.0, 0.36, 0.05],
   TEAL = [0.03, 0.86, 0.84],
   EMBER = [1.0, 0.16, 0.12];
-const NIGHT = [0.085, 0.125, 0.25];
+const NIGHT = [0.075, 0.115, 0.25],
+  PALE = [0.72, 0.92, 0.9]; // what so many colours together come to on snow
 
 // place of the page: how much of it is letters, how much an alley, how bright, how tall
 const HANGS = [
@@ -74,7 +75,7 @@ export function lights() {
     lampHue,
     glow,
     glowHue,
-    night: NIGHT,
+    night: NIGHT.slice(),
     near: { at: [0, 0, 0], hue: [0, 0, 0], reach: 1 }, // one small lamp down here: a lantern, or the end of a wire tail
     over: 0, // how much light there is just now, 0 to about 1
     tap(s) {
@@ -89,7 +90,7 @@ export function lights() {
       const p1 = ((t * 0.16) % 1.6) - 0.3,
         p2 = 1.3 - ((t * 0.11 + 0.5) % 1.6);
       const front = his ? catches * 1.4 : open,
-        w = burn * 0.75;
+        w = burn * 0.5;
       now.name = his ? 1 : 0;
       now.clock = t;
       now.state = [letters, alley, high, light * (1 + 0.6 * burn)];
@@ -127,24 +128,34 @@ export function lights() {
         me.over += l / lamps;
         // three hang behind what is looked at, one in front of it, so that nobody has only a rim
         const before = i === 1,
-          far = mix(max(8, pose.wide * 0.9), 12, below);
+          far = mix(max(6, pose.wide * 0.75), 14, below);
         lampAt.set(
-          [
-            pose.look[0] + (before ? -2.5 : x),
-            pose.look[1] + (before ? 5 : 5.4 + 1.5 * (i % 2)),
-            pose.look[2] + (before ? 7.5 : -8.5),
-            far + (before ? 0 : 2),
-          ],
+          before
+            ? [
+                pose.look[0] - 0.3 * pose.wide,
+                pose.look[1] + 3.4,
+                pose.look[2] + 5.5,
+                mix(max(3.4, pose.wide * 0.42), 12, below),
+              ]
+            : [pose.look[0] + x, pose.look[1] + 4.6 + 1.3 * (i % 2), pose.look[2] - 6, far],
           i * 4,
         );
         const mixed = his ? (i % 2 ? 1 : 0.06) : i === 2 ? 0.42 : 0.1,
           hue = (c) => mix(now.mid[c], now.low[c], mixed);
-        for (let c = 0; c < 3; c++) lampHue[i * 3 + c] = l * hue(c) * (before ? 0.8 : 1.5);
+        for (let c = 0; c < 3; c++)
+          lampHue[i * 3 + c] =
+            l *
+            mix(hue(c), PALE[c], his ? 0.12 : 0.26) *
+            (before ? 0.75 + 0.9 * below : 1.9) *
+            (1 + 1.4 * below);
         const a = eye.ray((k * 1.1 - 0.05) * W, H * (0.22 + 0.1 * (i % 2))),
           n = hypot(...a);
         glow.set([a[0] / n, a[1] / n, a[2] / n, his ? 14 : 20], i * 4);
-        for (let c = 0; c < 3; c++) glowHue[i * 3 + c] = l * hue(c) * (his ? 0.055 : 0.034);
+        for (let c = 0; c < 3; c++)
+          glowHue[i * 3 + c] = l * hue(c) * (his ? 0.05 : 0.034) * (1 - 0.72 * alley);
       }
+      // eyes get used to the dark
+      for (let c = 0; c < 3; c++) me.night[c] = NIGHT[c] * (1 + 1.5 * clip(1 - me.over * 2.2));
       const { at, hue, reach } = me.near;
       lampAt.set([...at, reach], lamps * 4);
       lampHue.set(hue, lamps * 3);
@@ -155,8 +166,9 @@ export function lights() {
     wide(more) {
       return {
         ...now,
-        state: [0, 0, 1.15, more],
-        weave: [3, 1, 0.06, 0.2],
+        state: [0, 0, 1.2, more],
+        high: 40,
+        weave: [3, 1, 0.05, 0.16],
         pen: [0.005, now.pen[1], 0.4, 0],
         front: [now.front[0], 0.3, 1, 0],
         race: [now.race[1], now.race[0], 1, 1],

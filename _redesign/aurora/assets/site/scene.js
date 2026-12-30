@@ -160,14 +160,32 @@ async function start() {
   let path,
     pose,
     eye,
+    at = 0,
+    rush = 0,
     dawn = 0,
     menu = 90; // px that it takes at the top
   const tall = (s) => s.H > s.W * 1.05;
 
   /* ---- time ---- */
+  const QUICK = 8.5; // how closely the eye follows the page
   const STUCK = [0, 0.55, 0.5, 0.45, 0]; // where words are longer than the window the eye goes down with them, so far
   function look(s, dt) {
-    pose = path.at(s.u, s.calm ? 0 : dt);
+    // one soft spring for all: the eye, and whoever has his part at this place of the page
+    if (!dt || s.calm) [at, rush] = [s.u, 0];
+    else
+      for (let left = min(dt, 0.1); left > 1e-4; left -= 1 / 120) {
+        const h = min(left, 1 / 120);
+        rush += (QUICK * QUICK * (s.u - at) - 2 * QUICK * rush) * h;
+        at += rush * h;
+      }
+    s.u = clip(at / 4) * 4;
+    const { at: from, look: to, wide } = path.path(s.u),
+      still = s.calm ? 0 : 0.0022 * wide;
+    pose = {
+      at: [from[0] + still * Math.sin(s.t * 0.5), from[1] + still * Math.sin(s.t * 0.37 + 1), from[2]],
+      look: [...to],
+      wide,
+    };
     const go = ease((dawn - OPENING.from) / (OPENING.run + 0.5));
     const shift = s.u < 0.3 && dawn < 5 ? -9.8 * (1 - (dawn > 4 ? 1 : go)) : 0,
       i = Math.floor(s.u + 1e-6);
@@ -200,7 +218,7 @@ async function start() {
     if (u > 1.6 && u < 2.4) lamps.near = act.workshop.lamp();
     else if (u > 2.7 && u < 3.3) lamps.near = act.den.lamp(s);
     else if (u > 3.3) {
-      const k = team.catches > 0 ? 1.3 : 0.16 + 0.5 * Math.exp(-team.dog.flick * 4);
+      const k = team.catches > 0 ? 1.3 : 0.4 + 0.9 * Math.exp(-team.dog.flick * 4);
       lamps.near = {
         at: team.dog.bones[15] ? team.dog.end() : [0, 0, 0],
         hue: [1.5 * k, 0.55 * k, 0.1 * k],
@@ -212,7 +230,7 @@ async function start() {
 
   /* ---- the picture ---- */
   // where words lie now: the menu, and those of the two places that can be seen at once
-  const boxes = new Float32Array(12);
+  const boxes = new Float32Array(16);
   function calm(s) {
     const k = canvas.height / s.H,
       box = (i, x, y, w, h) =>
@@ -223,7 +241,10 @@ async function start() {
       const { x, y, w: wide, h } = s.frames[min(s.frames.length - 1, i + j)].words;
       box(1 + j, x, y - scrollY, wide, h);
     }
-    return { calm: boxes, quiet: [60 * k, 0.5, 0.24, 0] };
+    const line = s.lines.find((r) => r.y + r.h > scrollY - 90 && r.y < scrollY + s.H + 90);
+    if (line) box(3, line.x, line.y - scrollY, line.w, line.h);
+    else boxes.set([-9, -9, -9, -9], 12);
+    return { calm: boxes, quiet: [60 * k, 0.78, 0.33, 0] };
   }
   const DARK = { shape: DOT, hue: [0.01, 0.03, 0.1], alpha: 0.6 };
   // under each of their parts lies a soft dark place. It is small and sharp where they touch the snow
@@ -262,8 +283,10 @@ async function start() {
       eye: eye.at,
       lampAt: lamps.lampAt,
       lampHue: lamps.lampHue,
-      night: under ? [0.02, 0.09, 0.12] : lamps.night,
-      haze: under ? [0.004, 0.05 + 0.02 * l, 0.066 + 0.01 * l, 0.03] : [0.022, 0.04, 0.1, 0.0021],
+      night: under ? [0.03, 0.13, 0.17] : lamps.night,
+      haze: under
+        ? [0.003, 0.034 + 0.014 * l, 0.046 + 0.008 * l, 0.03]
+        : [0.018 + 0.02 * l * green[0], 0.042 + 0.045 * l * green[1], 0.1 + 0.02 * l * green[2], 0.0036],
       ...calm(s),
     };
     const { fox, dog: he } = team;
@@ -314,7 +337,7 @@ async function start() {
       under
         ? {
             high: [0.02, 0.2 * l + 0.03, 0.17 * l + 0.05],
-            low: [0.002, 0.026, 0.036],
+            low: [0.003, 0.034 + 0.014 * l, 0.046 + 0.008 * l],
             glow: lamps.glow,
             glowHue: lamps.glowHue,
           }
@@ -323,7 +346,7 @@ async function start() {
     if (!under) {
       night.stars(eye, t);
       if (team.catches > 0.05)
-        curtains.draw(eye, { ...lamps.wide(0.42 * ease(team.catches * 1.5)), ...all }, w.speck, {
+        curtains.draw(eye, { ...lamps.wide(0.8 * ease(team.catches * 1.5)), ...all }, w.speck, {
           line: false,
         });
       curtains.draw(eye, { ...lamps.now, ...all }, w.speck);
@@ -358,12 +381,7 @@ async function start() {
     act.den.fur(s, all);
     if (team.foxSeen) {
       hard.draw(foxFace, fox.out, {}, all);
-      coats.draw(
-        foxCoat,
-        fox.out,
-        { shells: how.shells, wind: [-0.0075 * fox.v, 0, 0], exposure: 1.35 },
-        all,
-      );
+      coats.draw(foxCoat, fox.out, { shells: how.shells, wind: [-0.0075 * fox.v, 0, 0], exposure: 1.9 }, all);
     }
     act.den.soft(s, eye);
     act.workshop.soft(s, eye);
@@ -381,11 +399,11 @@ async function start() {
     if (tall(s)) {
       const px = min(s.W * 0.05, 60),
         wide = box.w - 2 * px,
-        h = box.h * 0.37,
+        h = box.h * (much > 1 ? 0.34 : 0.37),
         w2 = wide * min(1, (b / a) * 1.12);
       return [
-        { text: given, x: box.x + px, y: box.y + box.h * 0.06, w: wide, h },
-        { text: last, x: box.x + box.w / 2 - w2 / 2, y: box.y + box.h * 0.58, w: w2, h },
+        { text: given, x: box.x + px, y: box.y + box.h * (much > 1 ? 0.02 : 0.06), w: wide, h },
+        { text: last, x: box.x + box.w / 2 - w2 / 2, y: box.y + box.h * (much > 1 ? 0.5 : 0.58), w: w2, h },
       ];
     }
     const wide = min(box.w * 0.84, s.H * 2) * much,

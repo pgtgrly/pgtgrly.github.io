@@ -171,16 +171,16 @@
 }
 
 /* ---- the places ---- */
-.front .stop:not(.ridge) {
+.front .stop:where(:not(.ridge)) {
   padding: 2.4rem var(--gutter);
 }
-:is(.lit, .developing) .front .stop:not(.ridge) {
+:is(.lit, .developing) .front .stop:where(:not(.ridge)) {
   display: grid;
   min-height: 100svh;
   padding: 0;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(24rem, 41vw, 45rem);
 }
-:is(.lit, .developing) .front .stop:not(.ridge) .words {
+:is(.lit, .developing) .front .stop:where(:not(.ridge)) .words {
   align-self: center;
   grid-area: 1 / 2;
   padding: 4.5rem clamp(1.6rem, 4vw, 5rem) 3rem 1rem;
@@ -333,11 +333,11 @@
   :is(.lit, .developing) .front .ice {
     grid-template-rows: 48svh auto;
   }
-  :is(.lit, .developing) .front .stop:not(.ridge) :is(.words, .view) {
+  :is(.lit, .developing) .front .stop:where(:not(.ridge)) :is(.words, .view) {
     grid-area: auto;
     align-self: start;
   }
-  :is(.lit, .developing) .front .stop:is(.deep, .ice, .den) .words {
+  :is(.lit, .developing) .front :is(.deep, .ice, .den) .words {
     padding: 0.6rem 6vw 2.6rem;
   }
   :is(.lit, .developing) .front :is(.deep, .ice, .den) .view {

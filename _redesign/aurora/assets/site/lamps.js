@@ -31,7 +31,7 @@ vec3 behind(vec3 p, vec3 n, float thin) {
 }
 `;
 // what lies between the eye and a thing, and the calm places under the words: there the light is held back
-export const CALM = 3;
+export const CALM = 4;
 export const AIR = `
 uniform vec4 haze;            // its colour, and how thick it is
 uniform vec4 calm[${CALM}];   // boxes of the window, in dots: left, low, right, high

@@ -58,8 +58,8 @@ void main() {
   vec2 hair = mix(texture(hairs, uv.zw).rg, texture(hairs, uv.xy).rg, how.z);
   float h = how.x;
   float a = h < 0.01 ? 1.0 : smoothstep(h - 0.16, h + 0.2, hair.r * 1.12);
-  vec3 coat = mix(vec3(0.80, 0.86, 0.96), vec3(0.02, 0.025, 0.05), how.y);
-  float deep = mix(0.50, 1.06, h) * (0.84 + 0.3 * hair.g);
+  vec3 coat = mix(vec3(0.92, 0.94, 0.98), vec3(0.02, 0.025, 0.05), how.y);
+  float deep = mix(0.55, 1.12, h) * (0.8 + 0.36 * hair.g);
   vec3 c = coat * lit * deep + edge * (0.35 + 1.5 * h) * mix(vec3(1.0), coat, 0.3);
   c *= exposure;
   c = c / (1.0 + 0.55 * max(c.r, max(c.g, c.b)));

@@ -53,7 +53,7 @@ void main() {
     vec3 base = mix(vec3(0.075, 0.105, 0.15), vec3(0.46, 0.54, 0.60), pale * 0.8) * (0.72 + 0.55 * b.r);
     float scar = smoothstep(0.80, 0.93, texture(grain, on.xy * vec2(1.3, 7.0)).a);
     base += scar * 0.10;
-    c = base * lit * furrow;
+    c = base * lit * (0.55 + 0.45 * smoothstep(-0.6, 0.7, m.y)) * furrow;
     // light that came through the waves runs over the back
     float net = pow(texture(grain, p.xz * 0.075 + vec2(clock * 0.02, clock * 0.013)).a, 5.0) * 2.4;
     c += hue * net * max(0.0, m.y) * 0.30 * step(p.y, 0.3);

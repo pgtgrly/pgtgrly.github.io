@@ -17,6 +17,9 @@ import { clip } from './paintbox.js';
 import { RAY, SPARK } from './sprites.js';
 
 const { sin, cos, PI, max, min } = Math;
+const TURN = -0.72; // he works with half an eye on whoever comes past
+// from the dynamo's own directions to his
+const reach = (x, y, z) => [x * cos(TURN) - z * sin(TURN), y, x * sin(TURN) + z * cos(TURN)];
 const FRONT = -0.55; // how far back on the ledge they stand
 
 function dynamo() {
@@ -183,13 +186,10 @@ export function workshop(w) {
       const bx = -0.44;
       posedBotch(his, {
         at: [ex + bx * size, ledge, FRONT + 0.1 * size],
-        turn: -0.32,
+        turn: TURN,
         size,
         clock: s.t,
-        hands: [
-          [hx - bx - 0.04, hy, 0.2],
-          [-bx - 0.16, 0.36, -0.12],
-        ],
+        hands: [reach(hx - bx, hy, 0.18), reach(-bx - 0.12, 0.38, 0.0)],
         look: 0.16 - 0.5 * spark,
         nod: 0.12 + 0.05 * sin(crank),
         bob: 0.018 * sin(crank),

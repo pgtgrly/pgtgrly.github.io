@@ -16,7 +16,7 @@ out vec4 lean; // from where most of the light comes, over the snow, and how far
 out vec2 how;
 void main() {
   p = at + move;
-  lit = fall(p, normal, 0.16) * kind.x;
+  lit = fall(p, normal, 0.06) * kind.x;
   vec3 sum = vec3(0.0), way = vec3(0.0);
   for (int i = 0; i < ${LAMPS}; i++) {
     vec3 l = lampAt[i].xyz - p;
@@ -50,7 +50,7 @@ void main() {
   float ripple = (a.a - b.a) * 1.5 + (a.r - b.r) * 1.1;
   float bare = smoothstep(0.35, 0.75, how.x + (a.r - 0.5) * 0.9);
   vec3 white = vec3(0.80, 0.87, 0.97) * (0.9 + 0.16 * f.r);
-  vec3 c = white * (lit + hue * ripple * (0.35 + 0.65 * near) * (0.35 + 0.65 * how.y));
+  vec3 c = white * (lit + hue * ripple * (0.6 + 1.3 * near) * (0.35 + 0.65 * how.y));
   c = mix(c, vec3(0.10, 0.11, 0.15) * lit * (0.6 + 0.9 * a.a), bare);
   c += hue * pow(how.y, 4.0) * 0.16 * (1.0 - bare);
   float flash = smoothstep(0.80, 0.98, texture(grain, at * 1.9 + eyes.xz * 0.045).g * f.g * 1.7) * near * (1.0 - bare);

@@ -58,7 +58,7 @@ export function lumps(who = FOX) {
     on(b, 3, 0, 0.9, [0.144, 0.13], { fur: 0.072, up: [-0.038, -0.024], flat: 0.84, lie: [-1, -0.9, 0] }),
     on(b, 4, 0, 0.9, [0.116, 0.092], { fur: 0.075, up: [-0.022, 0], flat: 0.92, lie: [-1, -0.85, 0] }),
     // the head: a round skull, cheeks, a short nose
-    on(b, 5, 0.1, 0.34, [0.088, 0.076], { fur: 0.03, up: [0.02, 0.012] }),
+    on(b, 5, 0.1, 0.36, [0.09, 0.077], { fur: 0.024, up: [0.022, 0.01] }),
     on(b, 5, 0.06, 0.34, [0.062, 0.042], {
       fur: 0.055,
       up: [-0.03, -0.018],
@@ -71,7 +71,7 @@ export function lumps(who = FOX) {
       out: [-0.058, -0.038],
       lie: [-1, -0.45, -0.5],
     }),
-    on(b, 5, 0.42, 0.95, [0.047, 0.018], { fur: 0.01, up: [-0.008, -0.016] }),
+    on(b, 5, 0.42, 0.9, [0.046, 0.019], { fur: 0.007, up: [-0.012, -0.018] }),
   ];
   for (const [bone, side] of [
     [6, 1],
@@ -79,7 +79,7 @@ export function lumps(who = FOX) {
   ]) {
     all.push(on(b, bone, 0, 0.92, [0.038, 0.008], { fur: 0.018, lie: [-0.5, 1, 0.3 * side] }));
   }
-  const round = [0.036, 0.046, 0.06, 0.074, 0.082, 0.08, 0.066, 0.042, 0.008];
+  const round = [0.03, 0.042, 0.06, 0.078, 0.09, 0.09, 0.074, 0.044, 0.005];
   for (let k = 0; k < TAILS; k++)
     all.push(
       on(b, 8 + k, 0, 1, [round[k], round[k + 1]], {
@@ -113,9 +113,9 @@ export function face(who = FOX) {
     [0, 1, 2].map((k) => a[k] + x[k] * along * who.head + y[k] * up + side[k] * out);
   const DARK = [0.012, 0.014, 0.022];
   for (const s of [1, -1]) {
-    f.ball(at(0.475, 0.027, 0.05 * s), [0.0165, 0.0155, 0.011], { hue: DARK, gloss: 1.6, bone: 5, fine: 10 });
-    f.ball(at(0.505, 0.034, 0.0595 * s), 0.0036, { hue: [0.9, 1, 1], gloss: -1.1, bone: 5, fine: 5 });
+    f.ball(at(0.52, 0.036, 0.063 * s), [0.027, 0.0265, 0.0225], { hue: DARK, gloss: 1.6, bone: 5, fine: 12 });
+    f.ball(at(0.6, 0.049, 0.076 * s), 0.0062, { hue: [0.9, 1, 1], gloss: -1.1, bone: 5, fine: 5 });
   }
-  f.ball(at(1.0, -0.012, 0), [0.017, 0.0135, 0.0165], { hue: DARK, gloss: 1.1, bone: 5, fine: 9 });
+  f.ball(at(0.965, -0.012, 0), [0.021, 0.0165, 0.02], { hue: DARK, gloss: 1.1, bone: 5, fine: 9 });
   return f.done();
 }

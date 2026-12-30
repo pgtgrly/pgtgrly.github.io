@@ -79,8 +79,8 @@ export function ground(x, z = 0) {
   else y -= 0.42 * max(0, -z - 0.7) ** 1.35;
   for (const [a, b] of GAPS) {
     if (x < a - 3 || x > b + 3) continue;
-    const bend = 0.5 * sin(z * 1.1) + 0.25 * sin(z * 2.7);
-    y -= 13 * smooth(a - 0.35 + bend, a + 0.55 + bend, x) * (1 - smooth(b - 0.55 + bend, b + 0.35 + bend, x));
+    const bend = 0.3 * sin(z * 1.1) + 0.12 * sin(z * 2.7);
+    y -= 3.4 * smooth(a - 0.5 + bend, a + 1.2 + bend, x) * (1 - smooth(b - 1.2 + bend, b + 0.5 + bend, x));
   }
   return y;
 }
@@ -164,7 +164,8 @@ export function* range({
             1.1 * sin(x * 0.53 - z * 0.4 + wave[2]),
         );
     }
-    return y;
+    // in front it comes down to the water
+    return -3 + (y + 3) * smooth(0, deep * 0.2, from - z);
   };
   const data = new Float32Array(across * rows * POINT),
     index = new Uint32Array((across - 1) * (rows - 1) * 6);

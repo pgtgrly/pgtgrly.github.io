@@ -81,7 +81,7 @@ export function word(text) {
   const strokes = [];
   let x = 0;
   for (const letter of text) {
-    for (const line of lines(letter)) strokes.push(round(line, 0.09).map(([a, b]) => [a + x, b]));
+    for (const line of lines(letter)) strokes.push(round(line, 0.13).map(([a, b]) => [a + x, b]));
     x += width(letter) + GAP;
   }
   return { strokes, w: Math.max(0.1, x - GAP) };

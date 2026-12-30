@@ -59,12 +59,14 @@ export function runner(who, rest, { bones, parts, quick = 1, floor = crest } = {
       t = (x - a) / (b - a);
     return [floor(a) * (1 - t) + floor(b) * t + (b - a) * 0.52 * 4 * t * (1 - t) * 0.62, t];
   }
-  let before = 0;
+  let before = 0,
+    aim = 0,
+    pull = 0; // how fast the place moves that he wants to be at
 
   me.step = (
     dt,
     goal,
-    { fast = 26, slow = 3.2, clock = 0, look = 1, still = false, led = null, leap = null, depth = 0 } = {},
+    { fast = 46, slow = 3.2, clock = 0, look = 1, still = false, led = null, leap = null, depth = 0 } = {},
   ) => {
     if (leap) {
       // somebody else says where he flies: { x, y, z, turn, t }
@@ -90,7 +92,14 @@ export function runner(who, rest, { bones, parts, quick = 1, floor = crest } = {
       far = abs(away);
     const flying = height(me.x)[1] !== null;
     const start = me.going > 0.1 ? 0.06 : 0.9;
-    const wants = far < start && !flying ? 0 : sign(away) * min(fast, max(slow, far * 2.4)) * quick;
+    if (dt) pull += ((goal - aim) / dt - pull) * near(dt, 12);
+    aim = goal;
+    const goes = abs(pull) > 0.5,
+      steer = away * 2.4 + pull; // he sees where it is going and keeps up with it
+    const wants =
+      far < start && !flying && !goes
+        ? 0
+        : (sign(steer) || 1) * min(fast, max(goes ? min(slow, far * 5) : slow, abs(steer))) * quick;
     if (led !== null && dt) {
       me.v = (led - me.x) / dt;
       me.x = led;
@@ -99,7 +108,7 @@ export function runner(who, rest, { bones, parts, quick = 1, floor = crest } = {
       me.v = 0;
       me.going = 0;
     } else {
-      me.v += (wants - me.v) * near(dt, wants ? 7 : 11);
+      me.v += (wants - me.v) * near(dt, wants ? 9 : 11);
       const step = me.v * dt;
       me.x += far < start || abs(step) < far || flying ? step : away;
     }
@@ -108,7 +117,7 @@ export function runner(who, rest, { bones, parts, quick = 1, floor = crest } = {
     me.going += ((abs(me.v) > 1.1 ? 1 : 0) - me.going) * near(dt, abs(me.v) > 1.1 ? 14 : 8);
     me.look += ((me.going < 0.2 ? look : 0) - me.look) * near(dt, me.going < 0.2 ? 4 : 12);
     const speed = abs(me.v),
-      stride = min(3.3, max(1.7, 1.45 + speed * 0.125));
+      stride = min(4.2, max(1.7, 1.45 + speed * 0.125));
     const [y, t] = height(me.x);
     before = me.phase;
     if (t !== null)
