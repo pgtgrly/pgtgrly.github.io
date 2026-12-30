@@ -218,7 +218,7 @@ function openSigns(w) {
 // the city goes past for about a screen, before and after it you can read.
 // The way in from the square is the longest, so it starts at once.
 const LEG = [0.25, 0.75];
-const LEGS = { 0: [0.06, 0.76], 5: [0.25, 0.8] };
+const LEGS = { 0: [0.02, 0.53], 5: [0.25, 0.7] };
 
 // Somebody stands here and breathes, so the view is never quite at rest.
 // Next to a stone it turns about the stone: the words on it stay on their

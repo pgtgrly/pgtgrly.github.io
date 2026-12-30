@@ -77,7 +77,7 @@ html:not(.js) .world {
 .stop {
   position: relative;
   z-index: 1;
-  min-height: 220svh;
+  min-height: 200svh;
   pointer-events: none;
 }
 .hero {
@@ -527,6 +527,9 @@ html:not(.lit) .front .top {
 .lit .end {
   min-height: 150svh;
 }
+.lit [data-stop='star']:not([data-extra]) {
+  min-height: 140svh; /* one short line, and on to the end */
+}
 @media (max-width: 560px) {
   :root {
     --exits-top: 62px;
@@ -574,7 +577,7 @@ html:not(.lit) .app h3 .chased-gold {
   overflow-anchor: none;
 }
 .lit .stop[data-extra] {
-  min-height: calc(220svh + var(--extra, 0px));
+  min-height: calc(200svh + var(--extra, 0px));
 }
 .lit.cut-stone .sign {
   --app-w: 0px;
