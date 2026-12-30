@@ -507,14 +507,24 @@ a {
   outline-offset: 2px;
 }
 
-/* ---- The first paint. Use the title face and the colour of this world's browser tab. ---- */
+/* ---- The first paint, until the world is ready (name-first.html). Use the title face and the colour of this world's browser tab. ----
+   The body passes its overflow on to the window as long as the root has none of its own. So nothing that sticks notices. */
+html[data-loading] {
+  overflow: visible !important;
+  scrollbar-gutter: stable; /* the page doesn't get narrower when the scroll bar comes */
+}
+html[data-loading] body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
 #first-view[hidden] {
   display: none;
 }
 #first-view {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 90;
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
   visibility: visible;
   color: var(--type);
   text-align: center;
@@ -525,11 +535,16 @@ a {
 }
 [data-starting] #first-view {
   display: grid;
-  min-height: 100svh;
   place-content: center;
+  overflow: hidden;
   background: var(--paper);
   padding: 5rem min(1.2rem, 5vw) 3rem;
-  pointer-events: auto;
+}
+[data-loading][data-starting] #first-view {
+  pointer-events: auto; /* a tap goes to the scene only once it can be seen */
+}
+html[data-loading] .skip {
+  z-index: 9002;
 }
 /* A scene may delay its own lettering. The stand-in and the two exits must still be there. */
 html[data-starting] #first-view,
@@ -538,12 +553,15 @@ html[data-starting] .exits.exits.exits {
   visibility: visible;
 }
 html[data-starting] .exits.exits.exits {
-  z-index: 91;
+  z-index: 9001;
   top: max(0.45rem, env(safe-area-inset-top));
   --exits-ink: var(--opening-ink);
   --exits-chip: transparent;
   --exits-halo: none;
   --exits-face: var(--body);
+}
+html[data-starting]:not([data-loading]) .exits.exits.exits {
+  visibility: hidden; /* on its way from the loader's ink to the world's */
 }
 html[data-starting] .exits.exits.exits button {
   display: none;
@@ -554,12 +572,6 @@ html[data-starting] .exits.exits.exits button {
   max-width: 55rem;
   position: static;
   mix-blend-mode: normal;
-}
-#first-view .first-mark {
-  margin: 0 auto 3svh;
-  width: 2.75rem;
-  height: 2.75rem;
-  background: var(--monogram) center / contain no-repeat;
 }
 #first-view strong {
   display: block;
@@ -582,7 +594,8 @@ html[data-starting] .exits.exits.exits button {
   margin-top: 2svh;
   gap: 0 1.3rem;
 }
-#first-view .first-links a {
+#first-view :is(.first-links a, .first-note button) {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -593,6 +606,83 @@ html[data-starting] .exits.exits.exits button {
   font: 500 1rem/1.2 var(--body);
   text-decoration: underline;
   text-underline-offset: 0.25em;
+  background: none;
+  border: 0;
+}
+
+/* The loader. A world's own stands in _includes/loader.html and runs on these: --p is how far it is, from 0 to 1, --pt and --pe
+   are how long the way there takes and at what pace. Put the class goes on whatever moves with it. Only transforms and opacity
+   keep going while the page is busy, and each of them on an element of its own, not on a part of an SVG. */
+#first-view {
+  --p: 0;
+  --pt: 0s;
+  --pe: linear;
+}
+#first-view .goes {
+  transition:
+    transform var(--pt) var(--pe),
+    opacity var(--pt) var(--pe);
+  will-change: transform;
+}
+#first-view .loader {
+  animation: loader-in 0.3s 0.25s both;
+}
+@keyframes loader-in {
+  from {
+    opacity: 0;
+  }
+}
+/* a world without one of its own: its PG fills up from below */
+#first-view .first-mark {
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto 3svh;
+  width: 5.5rem;
+  height: 5.5rem;
+}
+#first-view.bare .first-mark {
+  position: absolute;
+  bottom: 6rem;
+  left: calc(50% - 1.75rem);
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0;
+}
+#first-view .first-mark::before,
+#first-view .first-mark i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--monogram) center / contain no-repeat;
+}
+#first-view .first-mark::before {
+  opacity: 0.24;
+}
+#first-view .first-mark i,
+#first-view .first-mark i::before {
+  transition: transform var(--pt) var(--pe);
+  will-change: transform;
+}
+#first-view .first-mark i {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateY(calc((1 - var(--p)) * 100%));
+}
+#first-view .first-mark i::before {
+  transform: translateY(calc((var(--p) - 1) * 100%));
+}
+/* The way out: a world's own loader can have a better one. The page below takes the finger at once. */
+#first-view[data-open] {
+  animation: loader-out 0.45s both;
+}
+#first-view[data-open] :is(a, button) {
+  pointer-events: none;
+}
+@keyframes loader-out {
+  to {
+    opacity: 0;
+  }
 }
 #first-view .first-note {
   position: absolute;
@@ -607,11 +697,23 @@ html[data-starting] .exits.exits.exits button {
   font: 400 0.925rem/1.4 var(--body);
   animation: scene-waits 0s 1.5s both;
 }
+#first-view .first-note button {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: max-content;
+  transform: translateX(-50%);
+  animation: scene-waits 0s 8s both;
+}
 #first-view .name-first + .first-note {
   position: relative;
   inset: auto;
   transform: none;
   margin: 1.5svh auto 0;
+}
+#first-view .name-first + .first-note button {
+  top: 100%;
+  bottom: auto;
 }
 @keyframes scene-waits {
   from {
@@ -623,7 +725,9 @@ html[data-starting] .exits.exits.exits button {
 }
 @media (max-height: 480px) {
   #first-view .first-mark {
-    display: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 0;
   }
   [data-starting] #first-view {
     padding-block: 3.25rem 0.5rem;
@@ -632,6 +736,9 @@ html[data-starting] .exits.exits.exits button {
 @media print {
   #first-view {
     display: none;
+  }
+  html[data-loading] body {
+    overflow: visible !important;
   }
 }
 

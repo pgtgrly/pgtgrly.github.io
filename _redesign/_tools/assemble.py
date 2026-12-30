@@ -146,7 +146,7 @@ for n, look in zip(names, read_looks(names)):
         s = s.replace('site.data.look.', 'page.look.')
         for e in extra: s = s.replace('site.data.' + e, 'page.' + e)
         return s
-    front = {'layout': None, 'sitemap': False, 'look': {'name': n, 'first_ink': ink(look['theme_color']), **look}}
+    front = {'layout': None, 'sitemap': False, 'look': {'name': n, 'first_ink': ink(look['theme_color']), **({'loader': f'remix/worlds/{n}/loader.html'} if 'loader.html' in inc else {}), **look}}
     s = read(f'{D}/index.html'); m = re.match(r'---\n(.*?)---\n', s, flags=re.S); more = ''.join(l + '\n' for l in m.group(1).splitlines() if not re.match(r'(layout|description|title):', l)); data = ''
     for e in extra: data += f'{e}:\n' + ''.join('  ' + l + '\n' for l in notice.without(read(f'{D}/_data/{e}.yml')).splitlines())
     put(f'remix/worlds/{n}/index.html', '---\n' + ''.join(f'{k}: {json.dumps(v, ensure_ascii=False)}\n' for k, v in front.items()) + more + data + '---\n' + FIND + liquid(s[m.end():]))

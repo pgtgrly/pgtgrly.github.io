@@ -128,12 +128,32 @@ function without3d() {
 // the class that a page gets once its picture is there; worlds have different words for it
 export const UP = /\b(lit|live|ready|inked|painted|driving|filmed|deep)\b/;
 
+// A world holds the page until it is ready (name-first.html). Waits for that, and says after how many ms it opened. null when
+// it never did.
+export const opened = (page, ms = 40000) =>
+  page
+    .waitForFunction(
+      () =>
+        !document.documentElement.matches('[data-loading], [data-starting]') &&
+        document.getElementById('first-view')?.hidden !== false &&
+        (performance.getEntriesByName('opened')[0]?.startTime ?? 1),
+      null,
+      { timeout: ms, polling: 100 },
+    )
+    .then(
+      (h) => h.jsonValue(),
+      () => null,
+    );
+
 // Runs in the page. A rule lost from a stylesheet can hide the whole scene while every word stays where it was (it did, in soap
 // and kabuto). So: where a world has a scene, it can be seen. A world drawn with plain elements has no canvas, and that is fine.
 export function hidden() {
   const shows = (e) => {
     const r = e.getBoundingClientRect();
-    return e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && r.width * r.height > 0.04 * innerWidth * innerHeight;
+    return (
+      e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+      r.width * r.height > 0.04 * innerWidth * innerHeight
+    );
   };
   const all = [...document.querySelectorAll('canvas')];
   const scene = all.filter((e) => e.classList.contains('world'));
