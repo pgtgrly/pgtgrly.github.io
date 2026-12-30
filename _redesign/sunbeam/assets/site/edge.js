@@ -24,7 +24,7 @@ import {
   twinkle,
 } from './draw.js';
 import { EDGE as K } from './colours.js';
-import { linear, orb, plate, radial } from './finish.js';
+import { linear, orb, plate, radial, spot } from './finish.js';
 import { night, pinwheel } from './space.js';
 import { botch } from './botch.js';
 import { fetch } from './fetch.js';
@@ -278,15 +278,12 @@ export class Edge {
       put(q, q.r * (0.75 + 0.35 * on + 1.4 * extra), on, t * (1 + on * 5));
       if (!on) continue;
       const shine = 0.72 + 0.28 * Math.sin(t * 2.2 + q.i * 1.7);
-      if (fire || extra > 0.01) disc(c, q.x, q.y, q.r * (0.26 + 1.2 * extra), '#fffdf4');
-      if (fire)
-        disc(
-          fire,
-          q.x,
-          q.y,
-          q.r * (0.9 + 2.2 * extra),
-          thin(['#ff9ac8', '#9ac0ff', '#ffc890'][q.i % 3], shine),
-        );
+      if (fire || extra > 0.01) spot(c, q.x, q.y, q.r * (0.5 + 2 * extra), '#fffdf4');
+      if (fire) {
+        fire.globalAlpha = shine;
+        spot(fire, q.x, q.y, q.r * (1.5 + 3 * extra), ['#ff9ac8', '#9ac0ff', '#ffc890'][q.i % 3]);
+        fire.globalAlpha = 1;
+      }
       if (q.i % 23 === 0) twinkle(c, q.x, q.y, q.r * (0.6 + 1.6 * shine + 3 * extra), thin('#ffffff', shine));
     }
     c.globalAlpha = 1;

@@ -100,7 +100,7 @@ export const MIND = {
 // the garden, by day and by night
 export const LAND = {
   sky: [
-    ['#2f8fe0', '#7fd0ef', '#ffe3a8'],
+    ['#3a9cf0', '#8fe0f8', '#f0fbd8'],
     ['#0f0b38', '#2a1766', '#6a2c8a'],
   ],
   hills: [

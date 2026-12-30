@@ -11,8 +11,8 @@
 //   kit.onto(null); s.draw(W, H);
 //
 // It costs one small picture of what is in the way (a sixth of the window's width), a roll of 256 by 64 dots that is gone
-// over seven times, and for each dot of the window two looks at the roll.
-import { ADD, UNROLL } from './shaders.js';
+// over eight times, and for each dot of the window two looks at the roll.
+import { ADD, SOFTEN, UNROLL } from './shaders.js';
 
 const FEW = 5, // the picture that light is stopped in is this many times smaller than the window
   ANGLES = 256,
@@ -24,7 +24,7 @@ uniform sampler2D way;
 uniform vec2 size, spot[2];
 uniform vec3 dim, light;
 uniform vec2 power, far;
-uniform float reach, haze;
+uniform float reach, haze, shade, rich;
 vec3 shine(vec3 c, vec2 p, float front) {
   float sum = 0.0, air = 0.0;
   for (int n = 0; n < 2; n++) {
@@ -32,10 +32,9 @@ vec3 shine(vec3 c, vec2 p, float front) {
     vec2 d = p - spot[n];
     float l = length(d), f = max(0.0, 1.0 - l / far[n]);
     if (f <= 0.0) continue;
-    // weaker with every step away, in soft bands
+    // weaker with every step away
     f *= f;
-    f = mix(f, (floor(f * 7.0) + smoothstep(0.0, 0.16, fract(f * 7.0))) / 7.0, 0.55);
-    float t = (1.0 - textureLod(way, vec2(atan(-d.y, d.x) / 6.2831853, max(0.0, l - front) / reach), 0.0)[n]) * f * power[n];
+    float t = (1.0 - shade * textureLod(way, vec2(atan(-d.y, d.x) / 6.2831853, max(0.0, l - front) / reach), 0.0)[n]) * f * power[n];
     sum += t;
     air += t * f;
   }
@@ -44,26 +43,31 @@ vec3 shine(vec3 c, vec2 p, float front) {
   c += light * air * haze * (front > 0.0 ? 0.35 : 1.0) * (1.0 - 0.6 * c); // there is little air before what stands in front
   float most = max(c.r, max(c.g, c.b));
   if (most > 1.0) c = mix(c / most, vec3(1.0), min(1.0, (most - 1.0) * 0.55));
+  c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, rich);
+  // the corners go towards violet, as in lamp.js, and what is bright there stays bright
   vec2 q = p / size - 0.5;
-  return c * (1.0 - dot(q, q) * 0.38);
+  return c * mix(vec3(1.0), vec3(0.62, 0.5, 0.82), dot(q, q) * 0.9 * (1.0 - 0.7 * min(1.0, most)));
 }`;
 
 export function lantern(kit) {
   const { gl, use, onto, fill } = kit,
     unroll = kit.program(UNROLL),
     add = kit.program(ADD),
+    soften = kit.program(SOFTEN),
     rolls = [0, 1].map(() => kit.target(ANGLES, STEPS, { round: true }));
   let W = 1,
     H = 1,
     small = null;
   const values = {
-    way: rolls[PASSES % 2],
+    way: rolls[1 - (PASSES % 2)],
     size: [1, 1],
     spot: [0, 0, 0, 0],
     power: [0, 0],
     far: [1, 1],
     reach: 1,
     haze: 0,
+    shade: 1,
+    rich: 1.1,
     dim: [1, 1, 1],
     light: [1, 1, 1],
   };
@@ -98,6 +102,9 @@ export function lantern(kit) {
         use(add, { picture: rolls[i % 2], hop: 2 ** i / STEPS });
         fill();
       }
+      onto(rolls[1 - (PASSES % 2)]);
+      use(soften, { picture: rolls[PASSES % 2], wide: mood.soft ?? 0.012 });
+      fill();
       Object.assign(values, {
         size: [W, H],
         spot: lights.flatMap(([x, y]) => [x, y]),
@@ -105,6 +112,8 @@ export function lantern(kit) {
         far: [mood.far * reach, mood.far * reach * 1.4],
         reach,
         haze: mood.haze,
+        shade: mood.shade ?? 1,
+        rich: mood.rich ?? 1.1,
         dim: mood.dim,
         light: mood.light,
       });

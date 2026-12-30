@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The finish: what makes a flat shape look round, lit and far away. Only for a real canvas, so a pen gets these things painted
 // once, inside a figure or a film.
-import { TAU, between, blend, clamp, dice, disc, mix, shaded, thin } from './draw.js';
+import { TAU, between, blend, clamp, dice, disc, mix, shaded, stamp, thin } from './draw.js';
 
 export const VIOLET = '#3a1a8c'; // what every shade leans to. Nothing here ever gets grey or black
 
@@ -31,6 +31,31 @@ export function halo(c, x, y, r0, r1, colour, alpha, tail = colour) {
   c.beginPath();
   c.arc(x, y, r1, 0, TAU);
   c.fill();
+}
+// the same for things there are hundreds of: a soft spot, painted once for each colour. `r` is where it ends
+export function spot(c, x, y, r, colour) {
+  if (c.stamp) return disc(c, x, y, r * 0.5, colour);
+  const side = r > 90 ? 256 : 64;
+  c.drawImage(
+    stamp(`spot ${colour}`, side, 1, (q) => {
+      q.fillStyle = radial(
+        q,
+        0,
+        0,
+        0,
+        side / 2,
+        [0, colour],
+        [0.34, colour, 0.9],
+        [0.62, colour, 0.36],
+        [1, colour, 0],
+      );
+      q.fillRect(-side / 2, -side / 2, side, side);
+    }),
+    x - r,
+    y - r,
+    r * 2,
+    r * 2,
+  );
 }
 // a patch of coloured air
 export function mist(c, x, y, a, b, colour, alpha, turn = 0) {
@@ -217,6 +242,67 @@ export function bank(c, W, H, y, tall, seed, colour, edge, { fade = 0.55, wide =
   );
   shape(Math.max(1.5, tall * 0.035));
   c.fill();
+}
+
+// one cloud, as a heap of round heads: white on top, a shade below. `x`, `y` is its middle and `w` half its width. From above
+// it has no flat foot. There are only a few of them, stamped at all sizes
+const HEAP = [
+  [-0.62, 0.16, 0.26],
+  [-0.3, -0.12, 0.34],
+  [0.16, -0.26, 0.4],
+  [0.52, -0.02, 0.3],
+  [0.78, 0.2, 0.2],
+  [-0.82, 0.28, 0.16],
+  [-0.42, 0.2, 0.26],
+  [0.02, 0.14, 0.34],
+  [0.42, 0.22, 0.26],
+];
+export function cloud(c, x, y, w, i, { tones = CLOUD, alpha = 1, above = false, flat = 1 } = {}) {
+  if (alpha <= 0 || w <= 0.5) return;
+  const kind = ((i % 4) + 4) % 4,
+    side = w > 150 ? 560 : 190,
+    sheet = stamp(`cloud ${kind} ${above} ${tones.join()}`, side, 1, (q) =>
+      heap(q, side / 2.3, kind, tones, above),
+    );
+  const was = c.globalAlpha;
+  c.globalAlpha = was * alpha;
+  c.drawImage(sheet, x - w * 1.15, y - w * 1.15 * flat, w * 2.3, w * 2.3 * flat);
+  c.globalAlpha = was;
+}
+export const CLOUD = ['#ffffff', '#e6ecff', '#b4b8f2'];
+export const NIGHTLY = ['#b9a8ff', '#7a62d8', '#3f2f9a'];
+function heap(c, r, kind, [bright, mid, low], above) {
+  const heads = HEAP.map(([x, y, k], n) => {
+    const wild = (m) => between(kind * 13 + n * m, -0.09, 0.09);
+    return above
+      ? [
+          Math.cos((n / 9) * TAU + kind) * 0.56 * (n % 3 ? 1 : 0.35),
+          Math.sin((n / 9) * TAU + kind) * 0.42 * (n % 3 ? 1 : 0.35),
+          between(n + kind * 7, 0.26, 0.42),
+        ]
+      : [x * (kind % 2 ? 1 : -1) + wild(3), y + wild(5), k * between(kind * 7 + n, 0.85, 1.15)];
+  });
+  if (!above) {
+    c.beginPath();
+    c.rect(-r * 1.2, -r * 1.2, r * 2.4, r * 1.58);
+    c.clip();
+  }
+  for (const [x, y, k] of above ? heads.sort((a, b) => a[2] - b[2]) : heads) {
+    c.fillStyle = radial(
+      c,
+      (x - k * 0.34) * r,
+      (y - k * 0.44) * r,
+      0,
+      k * r * 1.5,
+      [0, bright],
+      [0.42, bright],
+      [0.74, mid],
+      [1, low],
+    );
+    c.beginPath();
+    c.arc(x * r, y * r, k * r, 0, TAU);
+    c.fill();
+  }
 }
 
 // stars too many and too far to tell apart, along a line

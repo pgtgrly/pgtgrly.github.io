@@ -4,6 +4,7 @@ import { lowPower } from './surface.js';
 import {
   TAU,
   between,
+  blend,
   clamp,
   dice,
   disc,
@@ -114,32 +115,90 @@ export function pinwheel(c, x, y, r, i, time, tones = ['#ff8fc4', '#c98bff', '#f
 // `n` stars to an arm
 function swirl(c, r, i, tones, n) {
   const arms = 2 + (i % 2),
-    fine = n > 100;
-  disc(c, 0, 0, r, thin(tones[1], 0.12));
-  disc(c, 0, 0, r * 0.62, thin(tones[1], 0.16));
-  if (fine) for (let k = 7; k > 0; k--) disc(c, 0, 0, r * (0.14 + k * 0.05), thin(tones[2], 0.07));
-  for (let arm = 0; arm < arms; arm++)
+    fine = n > 100,
+    [arm, air, core] = tones;
+  // the light of everything that is too small to see, and a warm middle
+  disc(
+    c,
+    0,
+    0,
+    r,
+    radial(
+      c,
+      0,
+      0,
+      0,
+      r,
+      [0, core, 0.75],
+      [0.16, air, 0.55],
+      [0.45, air, 0.24],
+      [0.8, blend(air, '#3a2ad0', 0.5), 0.08],
+      [1, air, 0],
+    ),
+  );
+  // the arms, as bands of light first, wide and soft
+  c.lineCap = 'round';
+  for (let q = 0; q < arms; q++)
+    for (const [wide, colour, alpha] of [
+      [0.24, air, 0.1],
+      [0.15, arm, 0.16],
+      [0.07, blend(arm, core, 0.4), 0.26],
+    ])
+      for (let k = 0; k < 22; k++) {
+        const at = (u) => {
+          const a = (q / arms) * TAU + u * 4.35;
+          return [Math.cos(a) * r * (0.1 + u * 0.84), Math.sin(a) * r * (0.1 + u * 0.84)];
+        };
+        c.strokeStyle = thin(colour, alpha * (1 - (k / 22) ** 2 * 0.85));
+        c.lineWidth = r * wide * (0.35 + 0.75 * Math.sin((k / 22) * 2.6 + 0.3));
+        c.beginPath();
+        c.moveTo(...at(k / 22));
+        c.lineTo(...at((k + 1) / 22));
+        c.stroke();
+      }
+  for (let q = 0; q < arms; q++)
     for (let k = 0; k < n; k++) {
       const u = k / n,
-        a = (arm / arms) * TAU + u * 4.35,
+        a = (q / arms) * TAU + u * 4.35,
         far = r * (0.12 + u * 0.84),
         off = fine
-          ? (dice(k + arm * 6e3) + dice(k * 3 + arm) - 1) * (0.09 + u * 0.1)
-          : between(k + arm * 60, -0.05, 0.05),
+          ? (dice(k + q * 6e3) + dice(k * 3 + q) - 1) * (0.09 + u * 0.1)
+          : between(k + q * 60, -0.05, 0.05),
         off2 = fine
-          ? (dice(k * 5 + arm * 7e3) + dice(k * 7 + arm) - 1) * (0.09 + u * 0.1)
-          : between(k * 3 + arm, -0.05, 0.05);
+          ? (dice(k * 5 + q * 7e3) + dice(k * 7 + q) - 1) * (0.09 + u * 0.1)
+          : between(k * 3 + q, -0.05, 0.05);
       disc(
         c,
         Math.cos(a) * far + off * r,
         Math.sin(a) * far + off2 * r,
         r *
-          (fine ? 0.0024 + 0.012 * dice(k * 11 + arm) ** 3 : between(k * 7, 0.03, 0.085) * (1.2 - u * 0.83)),
-        thin(fine && k % 7 === 0 ? '#ffffff' : k % 4 ? tones[0] : tones[2], fine ? 0.9 : 0.75),
+          (fine ? 0.0014 + 0.0075 * dice(k * 11 + q) ** 3 : between(k * 7, 0.022, 0.065) * (1.2 - u * 0.83)),
+        thin(fine && k % 5 === 0 ? '#ffffff' : k % 4 ? arm : core, fine ? 0.9 : 0.75),
       );
     }
-  disc(c, 0, 0, r * 0.2, thin(tones[2], fine ? 0.5 : 1));
-  disc(c, 0, 0, r * 0.12, '#ffffff');
+  // nurseries: a few pink clouds along the arms
+  if (fine)
+    for (let k = 0; k < 26; k++) {
+      const u = between(k * 3, 0.18, 0.92),
+        a = ((k % arms) / arms) * TAU + u * 4.35 + between(k, -0.08, 0.08),
+        far = r * (0.12 + u * 0.84);
+      halo(
+        c,
+        Math.cos(a) * far,
+        Math.sin(a) * far,
+        r * 0.004,
+        r * between(k * 7, 0.02, 0.05),
+        k % 3 ? '#ff7ac0' : '#7fd4ff',
+        0.55,
+      );
+    }
+  disc(
+    c,
+    0,
+    0,
+    r * 0.34,
+    radial(c, 0, 0, 0, r * 0.34, [0, '#ffffff'], [0.3, '#ffffff', 0.95], [0.5, core, 0.7], [1, core, 0]),
+  );
 }
 
 export function earth(c, x, y, r, time, dark = 1) {
