@@ -238,6 +238,10 @@ html:not(.lit, .developing) .front .stop:not(.key) {
 :is(.lit, .developing) .front .key {
   margin-top: 0;
 }
+/* the loader stands in the first door, in front of all the others */
+[data-starting] .front .key {
+  z-index: 1;
+}
 :is(.lit, .developing) .front .key ~ .stop,
 :is(.lit, .developing) .front :is(main .stop, .again) {
   --ahead: 1.15;

@@ -1,0 +1,43 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The door in front of all the others. Somebody looks out through the keyhole while the bolt is drawn back. When its end has passed the gap, the two halves go apart. {% endcomment -%}
+<style>
+html[data-loading] { background: #17a7a2; }
+#first-view { background: #07585b; --words: 53svh; --y: 29.5svh; --r: min(35vw, 15.5svh); --b: 46.5svh; --x: 50cqw; --go: 54vw; --from: 7vw; --run: 44vw; }
+.name-first { padding: 1.1rem max(1.2rem, 1.8vw) 0.3rem; border: 0.22rem solid #d99a3e; border-radius: 1.1rem; background: linear-gradient(#fffaf0, #fbeed3); box-shadow: 0 0 0 0.06rem #7a4315, 0 0.7rem 1.4rem #02262a99; }
+.name-first strong { font-size: min(12.4vw, 14svh, 6rem); margin-bottom: 1.6svh; }
+#first-view:has(.art) .first-note { padding: 0.15em 0.9em; border-radius: 1rem; background: #053f44; color: #fff3d6; }
+.back, .art { container-type: inline-size; }
+.back, .leaf, .door { position: absolute; inset: 0; }
+.leaf { right: auto; width: var(--x); overflow: hidden; }
+.door { width: 100cqw; background: linear-gradient(#0000 40svh, #06494de6 58svh, #053f44), radial-gradient(90vmax 46svh at 26% 6svh, #d9fff47a, #0000), repeating-radial-gradient(circle at var(--x) var(--y), #0000 0 5.6rem, #0337 5.6rem 5.75rem, #bffff266 5.75rem 5.85rem), repeating-conic-gradient(from 0.7deg at var(--x) var(--y), #17b3ab 0 1.5deg, #0b8a87 2.2deg 3deg); }
+.right { left: var(--x); right: 0; width: auto; }
+.right .door { left: calc(0px - var(--x)); }
+.stile { position: absolute; inset: 0 0 0 auto; width: 0.7rem; mask: linear-gradient(#0000 6.4rem, #000 8rem); background: linear-gradient(90deg, #7a4315, #ffe9ae 35%, #d6963c 60%, #8c521d); }
+.right .stile { inset: 0 auto 0 0; }
+.right .disc { left: calc(0px - var(--r)); }
+.disc { position: absolute; left: calc(100% - var(--r)); top: calc(var(--y) - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); box-sizing: border-box; border-radius: 50%; border: calc(var(--r) * 0.075) dotted #e8174c; background: radial-gradient(#0000 58%, #7a4315aa 59%, #fff1c4 60.5%, #0000 63%) padding-box, conic-gradient(from 24deg, #a5651f, #ffe7a8, #c98a35, #fff3cc, #b87726, #8f5518, #ffdf95, #c98a35, #ffeeb9, #a5651f) border-box; box-shadow: 0 0 0 calc(var(--r) * 0.05) #f3c264, 0 0 0 calc(var(--r) * 0.07) #7a4315, 0.4rem 0.9rem 2rem 0.4rem #02262acc; }
+.hole, .hole::after { position: absolute; background: #0a0f1c; }
+.hole { left: 29%; top: 17%; width: 42%; height: 42%; border-radius: 50%; }
+.hole::after { content: ''; left: 14%; top: 74%; width: 72%; height: 112%; clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%); }
+.peeps { position: absolute; left: calc(var(--x) - var(--r) * 0.24); top: calc(var(--y) - var(--r) * 0.43); width: calc(var(--r) * 0.48); height: calc(var(--r) * 0.36); animation: looks 3.6s infinite; will-change: transform; }
+@keyframes looks { 0%, 18%, 100% { transform: translateX(-32%); } 24%, 44% { transform: translateX(34%); } 50%, 53% { transform: translate(0, -26%); } 58%, 61% { transform: translate(0, 14%); } 66%, 69% { transform: translate(0, -26%); } 76%, 92% { transform: none; } }
+.peeps i { position: absolute; top: 0; left: 12%; width: 26%; height: 100%; border-radius: 40%; background: #d6fff0; box-shadow: 0 0 0.9rem #7dffd6aa; animation: blinks 2.3s infinite; }
+.peeps i + i { left: 62%; }
+@keyframes blinks { 0%, 91%, 100% { transform: none; } 95% { transform: scaleY(0.08); } }
+.slot, .bolt, .keep { position: absolute; top: var(--b); height: 2.1rem; }
+.slot { left: var(--from); right: 0; border-radius: 1.05rem 0 0 1.05rem; background: repeating-linear-gradient(90deg, #ffc2583d 0 0.12rem, #0000 0.12rem 3.3vw), linear-gradient(#021f24, #06393d); }
+.carry { position: absolute; inset: 0; }
+.bolt { left: calc(var(--from) + 1vw); width: 100vw; margin-top: 0.2rem; height: 1.7rem; border-radius: 0.85rem 0 0 0.85rem; background: linear-gradient(90deg, #6e3a12 0.9rem, #0000 0.95rem 1.2rem, #6e3a12 1.25rem 1.45rem, #0000 1.5rem), linear-gradient(#a5651f, #fff3cc 24%, #e6a94c 46%, #9a5b1c 82%, #d6963c); box-shadow: 0 0.5rem 0.9rem #02262a99; transform: translateX(calc(var(--p) * var(--run))); }
+.keep { left: calc(var(--from) + 8vw); width: 1.9rem; margin-top: -0.55rem; height: 3.2rem; border-radius: 0.5rem; background: radial-gradient(circle, #ff8aa2 0 0.16rem, #e8174c 0.2rem 0.4rem, #7a4315 0.44rem 0.5rem, #0000 0.54rem), linear-gradient(90deg, #a5651f, #ffeeb9 30%, #d6963c 66%, #8f5518); box-shadow: 0.1rem 0.4rem 0.8rem #02262a99; }
+.carry .keep { left: 82vw; }
+.carry .near { left: calc(var(--x) + 1.1rem); }
+#first-view[data-open] :is(.leaf, .keep) { animation: left 0.8s both cubic-bezier(0.6, 0, 0.7, 0.5); }
+#first-view[data-open] :is(.right, .carry) { animation: right 0.8s both cubic-bezier(0.6, 0, 0.7, 0.5); }
+#first-view[data-open] .carry .keep { animation: none; }
+#first-view[data-open] .peeps { animation: loader-out 0.12s both; }
+@keyframes left { to { transform: translateX(calc(0px - var(--go))); } }
+@keyframes right { to { transform: translateX(var(--go)); } }
+/* held sideways the lock stands beside the words */
+@media (max-height: 480px) { #first-view { --y: 42svh; --r: 31svh; --b: 80svh; --x: 22cqw; --go: 82vw; --from: 3vw; --run: 19vw; } #first-view:has(.art) .name-first { margin: 0 5vw 0 40vw; } .keep { left: calc(var(--from) + 4vw); } }
+</style>
+<div class="back"><div class="leaf"><div class="door"><div class="slot"></div></div><div class="stile"></div><div class="disc"><div class="hole"></div></div></div><div class="leaf right"><div class="door"></div><div class="stile"></div><div class="disc"><div class="hole"></div></div></div><div class="art"><div class="peeps"><i></i><i></i></div><div class="carry"><div class="bolt goes"></div><div class="keep near"></div><div class="keep"></div></div><div class="keep"></div></div></div>

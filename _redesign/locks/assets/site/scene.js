@@ -32,9 +32,11 @@ const canvas = document.querySelector('canvas.world');
 const held = query.has('u');
 if (await surface(canvas, { colour: false, preserveDrawingBuffer: held }))
   start().catch((error) => {
-    document.documentElement.classList.remove('lit', 'developing');
+    document.documentElement.classList.remove('js', 'lit', 'developing');
     console.error(error);
   });
+// no 3D after all: the words stand on an ordinary page, and nobody waits for a scene
+else document.documentElement.classList.remove('js');
 
 async function start() {
   const gl = canvas.getContext('webgl2'),
@@ -93,7 +95,7 @@ async function start() {
   const marks = []; // where a finger has struck: a star is punched there, and stays
   const strike = (x, y, hard) => Object.assign(blow, { x, y, far: 0, hard });
 
-  // Nothing is painted ahead while the first lock plays, unless somebody scrolls: they have the card to themselves
+  // What is further down waits until the first door has been painted
   let waiting = [];
   const later = (work, how) => {
     // as many small steps at once as fit between two pictures
@@ -108,14 +110,18 @@ async function start() {
     if (waiting) waiting.push([some, how]);
     else next.add(some, how);
   };
-  function begin() {
+  async function begin() {
     const all = waiting ?? [];
     waiting = null;
     for (const [work, how] of all) next.add(work, how);
     next.add(() => doors[2].room[now?.calm ? 'done' : 'start'](), { at: 2 });
-    // the rest is painted while the page still lies where it is, so that nothing is left to do once it moves
-    const from = scrollY;
-    next.hurry(() => abs(scrollY - from) < 4);
+    // all of it is painted while the page is held, or at least while it still lies where it is
+    const from = scrollY,
+      many = next.left;
+    await next.hurry(() => {
+      window.loading?.to(1 - (0.7 * next.left) / many);
+      return window.loading?.on || abs(scrollY - from) < 4;
+    });
   }
 
   const past = (s, i) => {
@@ -303,7 +309,8 @@ async function start() {
     step(s, dt) {
       now = s;
       next.go(s.u);
-      pick.step(dt);
+      // the key comes when the page opens, or nobody sees it
+      if (!window.loading?.on) pick.step(dt);
       if (!s.held && abs(s.u - before) < 0.6)
         for (const [at, what, hard] of cues)
           if (before < at !== s.u < at) {

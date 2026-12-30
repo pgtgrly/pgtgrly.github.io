@@ -276,6 +276,8 @@ export async function drive(gl, canvas, plan) {
   await settled();
   if (held) photo(min(stops.length - 1, max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else {
+    // While the loader holds the page the other doors are painted too: whoever runs down finds them all
+    if (window.loading?.on) await plan.begin();
     if (s.calm) rest();
     else paint();
     await settled();

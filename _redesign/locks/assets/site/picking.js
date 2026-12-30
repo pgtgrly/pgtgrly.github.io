@@ -6,7 +6,8 @@ import { pins, REACH } from './key.js';
 import { lift } from './lock.js';
 import { clip, ease, sin, abs, max, min, exp, hypot, random, PI } from './art.js';
 
-const COMES = 0.05, // seconds: the key comes in
+const DOOR = 0.3, // seconds: first the door of the loader has to be out of the way
+  COMES = 0.05, // then the key comes in
   HOME = 0.85, // and is home
   SETTLE = 1.05, // the first pin hops onto the line
   EACH = 0.05, // and the others follow
@@ -43,7 +44,7 @@ export function picking(noise) {
     jump: 0, // how high whoever stands on the lock is thrown
     AFTER,
     begin() {
-      it.since = 0;
+      it.since = -DOOR;
       it.up = [...loose];
       it.v = pins.map(() => 0);
     },
