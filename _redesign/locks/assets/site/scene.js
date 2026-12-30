@@ -166,7 +166,7 @@ async function start() {
       // the garden is painted for this window
       const f = s.frames[5],
         g = min(H / 820, W / 300),
-        line = f.h * (W > H ? 0.5 : 0.62);
+        line = f.h * (W > H ? 0.6 : 0.62);
       s.garden = { unit: g, line: line / g };
       const key = `${Math.round(W / g)} ${Math.round(H / g)} ${full}`;
       if (grown?.key !== key) {
@@ -182,6 +182,7 @@ async function start() {
               w: (W / g) * 1.04,
               h: H / g,
               line: line / g,
+              name: document.querySelector('h1').textContent.trim().toUpperCase(),
               moon: [min(W / g / 2 - 90, 190) * (W > H ? 1 : 0.9), (line / g) * 0.42],
             });
             album.dry();
@@ -345,9 +346,9 @@ async function start() {
 
   const DUSK = {
     ...NIGHT,
-    mood: [0.95, 0.6, 0.75, 0.0002],
+    mood: [1.25, 0.95, 0.9, 0.00012],
     far_: [0.05, 0.05, 0.12, 0],
-    beam: 0.95,
+    beam: 0.6,
   };
   // one light for everything that stands at the same door
   function lamp(s, k, sway, more) {
@@ -486,8 +487,9 @@ async function start() {
     const f = s.frames[LAST].line,
       k = min(1, s.H / 960),
       y = f.y - s.H / 2 - 2,
-      x = min(s.W / 2 - 60 * k, 190);
-    return { dog: [x, y, k, -1], man: [-x, y, k, 1] };
+      mid = f.x + f.w / 2 - s.W / 2,
+      x = s.wide ? f.w / 2 - 40 * k : min(s.W / 2 - 60 * k, 190);
+    return { dog: [mid + x, y, k, -1], man: [mid - x, y, k, 1] };
   };
   // the last way: the two halves swing open, and the eye goes through
   function outside(s) {
@@ -514,8 +516,13 @@ async function start() {
     if (o.at < 40) return b.flush();
     b.flush();
     lamp(s, DUSK, 0, 1);
-    l.beam = [0, s.high, min(W, H * 1.25) * 0.84, 0.95 * (1 - ease(w * 1.6))];
-    l.mood = [mix(0.95, 0.8, w), mix(0.6, 0.2, clip(w * 1.5)), mix(0.75, 1.15, clip(w * 3)), 0.0003];
+    l.beam = [0, s.high, min(W, H * 1.25) * 0.84, 0.6 * (1 - ease(w * 1.6))];
+    l.mood = [
+      mix(1.25, 0.8, clip(w * 1.6)),
+      mix(0.95, 0.2, clip(w * 1.5)),
+      mix(0.9, 1.15, clip(w * 3)),
+      0.00016,
+    ];
     l.far_[3] = s.eye - o.at;
     door(b, own, parts, s, {
       swing: o.swing,

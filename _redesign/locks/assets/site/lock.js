@@ -2,7 +2,7 @@
 // The first picture: a lock cut open. In the middle lies the barrel with the key in it. Above and below stands the housing with
 // a spring and a driver for each pin. Everything here is measured in units of the key: its letters are about a hundred high.
 import { rgb, GLASS } from './metal.js';
-import { RAYS, BRUSHED } from './finish.js';
+import { RAYS, BRUSHED, PEARLS } from './finish.js';
 import { letters, pins, tooth, outline, RIB, REACH } from './key.js';
 import { random, max, min } from './paintbox.js';
 
@@ -24,16 +24,16 @@ export const INK = {
 // the same lock in the morning and at night
 export const MORNING = {
   house: { ink: rgb('#148f97'), grain: RAYS, deep: 0.62, gloss: GLASS(0.7) },
-  room: { ink: rgb('#ffe7b8'), grain: BRUSHED, deep: 0.35, fine: 0.8, gloss: 0.55 },
+  room: { ink: rgb('#ffdc9c'), grain: RAYS, deep: 0.7, gloss: 0.8 },
   rim: { ink: rgb('#ffc258'), grain: BRUSHED, deep: 0.4, fine: 1.2, gloss: 0.85 },
   bore: rgb('#0a4a58'),
   soft: 0.5,
 };
 export const NIGHTLY = {
   house: { ink: rgb('#2a55b8'), grain: RAYS, deep: 0.62, gloss: GLASS(0.8) },
-  room: { ink: INK.hollow, grain: BRUSHED, deep: 0.7, fine: 0.8, gloss: 0.3 },
-  rim: { ink: INK.brass, grain: BRUSHED, deep: 0.5, fine: 1.2, gloss: 0.75 },
-  bore: INK.bore,
+  room: { ink: rgb('#241a6e'), grain: PEARLS, deep: 0.55, fine: 0.7, gloss: GLASS(0.75) },
+  rim: { ink: rgb('#ffc258'), grain: BRUSHED, deep: 0.4, fine: 1.2, gloss: 0.9 },
+  bore: rgb('#0a1130'),
   soft: 0.7,
 };
 const LINE = [1, 0.9, 0.66];

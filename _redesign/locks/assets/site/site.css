@@ -432,7 +432,7 @@ html:not(.lit, .developing) .front .stop:not(.key) {
   max-width: 21rem;
 }
 :is(.lit, .developing) .front .vault .view {
-  height: calc(var(--win) * 0.6);
+  height: calc(var(--win) * 0.62);
 }
 :is(.lit, .developing) .front .vault .leaf {
   text-align: center;
@@ -464,6 +464,14 @@ html:not(.lit, .developing) .front .stop:not(.key) {
     margin: 0;
     text-align: left;
     --aside-side: 0;
+  }
+  :is(.lit, .developing) .front .again .nameplate {
+    position: absolute;
+    left: 1.6rem;
+    bottom: calc(var(--win) * 0.1);
+    width: min(24vw, 21rem);
+    margin: 0;
+    text-align: left;
   }
   /* and the plate beside the dial */
   :is(.lit, .developing) .front .dial .face {

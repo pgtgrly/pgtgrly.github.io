@@ -111,7 +111,8 @@ export function first(pick) {
       // when the housing opens they jump up onto its edge
       const down = it.gap(s, w),
         lip = s.high + SHEAR * s.unit + down + 2,
-        leap = ease(clip((w - 0.27) / 0.09)),
+        // beside a wide lock the plate goes down with them
+        leap = s.wide ? 0 : ease(clip((w - 0.27) / 0.09)),
         up = mix(y + down, lip, leap) - Math.sin(leap * PI) * 40;
       return { dog: [mid + x - leap * 30, up, size, -1], man: [mid - x - 14 + leap * 30, up, size * 0.9, 1] };
     },

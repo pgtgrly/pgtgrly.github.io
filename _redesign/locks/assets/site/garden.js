@@ -53,13 +53,13 @@ const bloom = (c, x, y, r, ...inks) => {
 };
 
 // `w` by `h` with the horizon at `line`, all in units: a window of a phone is 360 by 820
-export function* makeGarden(book, fine, { w, h, line, moon }) {
+export function* makeGarden(book, fine, { w, h, line, moon, name }) {
   // more of it on all sides than the window shows: from far away it is seen smaller, and still has to fill the doorway
   const sky = h * 0.12;
   w *= 1.16;
   h += sky + 60;
   line += sky;
-  const o = {},
+  const o = { name },
     dice = random(29),
     L = -w / 2,
     T = -h / 2,
@@ -507,9 +507,134 @@ export function* makeGarden(book, fine, { w, h, line, moon }) {
     { fine: fine * 0.7, flat: true },
   );
   yield;
+  yield* makeArch(o, book, fine, dice);
   makeCat(o, book, fine);
   yield* book.work();
   return o;
+}
+
+// The arch over the path, with roses on its posts. Whoever owns the garden has his name on it, in lamps
+const BEND = 236, // its radius, and how far below the middle of the sheet its own middle lies
+  DEEP = 154,
+  SPAN = 0.6;
+function* makeArch(o, book, fine, dice) {
+  const on = (a, r) => [sin(a) * r, DEEP - cos(a) * r];
+  const arc = (c, r, wide, ink) => {
+    c.beginPath();
+    c.arc(0, DEEP, r, -PI / 2 - SPAN, -PI / 2 + SPAN);
+    c.lineWidth = wide;
+    c.strokeStyle = ink;
+    c.stroke();
+  };
+  o.arch = yield* book.slowly(
+    340,
+    250,
+    [
+      ({ ink: c }) => {
+        c.lineCap = 'round';
+        for (const [wide, ink] of [
+          [7, '#081527'],
+          [4, '#7d6238'],
+          [1.4, '#ffe3a0'],
+        ]) {
+          arc(c, BEND, wide, ink);
+          arc(c, BEND - 17, wide * 0.8, ink);
+          c.lineWidth = wide;
+          for (const k of [-1, 1]) {
+            const [x, y] = on(k * SPAN, BEND - 8);
+            for (const d of [-9, 9]) {
+              c.beginPath();
+              c.moveTo(x + d, y + (d * k > 0 ? 6 : -6));
+              c.lineTo(x + d, 122);
+              c.stroke();
+            }
+          }
+          // rings between the two bows, and rungs between the posts
+          c.lineWidth = wide * 0.55;
+          for (let i = -10; i <= 10; i++) {
+            c.beginPath();
+            c.arc(...on((i / 10.6) * SPAN, BEND - 8.5), 5.6, 0, 7);
+            c.stroke();
+          }
+          for (const k of [-1, 1])
+            for (let y = -14; y < 116; y += 15) {
+              const x = on(k * SPAN, BEND - 8)[0];
+              c.beginPath();
+              c.moveTo(x - 9, y);
+              c.lineTo(x + 9, y + 9);
+              c.moveTo(x + 9, y);
+              c.lineTo(x - 9, y + 9);
+              c.stroke();
+            }
+        }
+      },
+      ({ ink: c }) => {
+        // the roses climb up the posts and a little way along the bow
+        const climb = (d) => {
+          const k = d() < 0.5 ? -1 : 1,
+            q = d() ** 1.3,
+            loose = 13 - q * 7;
+          const [x, y] =
+            q < 0.72
+              ? [on(k * SPAN, BEND - 8)[0], 122 - (q / 0.72) * 152]
+              : on(k * SPAN * (1 - (q - 0.72) * 1.5), BEND - 9);
+          return [x + (d() + d() - 1) * loose * 1.6, y + (d() - 0.5) * loose];
+        };
+        dabs(c, dice, 700, climb, 4.4, '#0a2733');
+        dabs(c, dice, 420, climb, 3.8, '#17505a');
+        dabs(c, dice, 240, climb, 3, '#3f8d82');
+        dabs(c, dice, 120, climb, 3.2, '#b98aa8');
+        dabs(c, dice, 90, climb, 2.8, '#f6dfe2');
+        dabs(c, dice, 60, climb, 1.8, '#ffffff');
+        c.globalCompositeOperation = 'destination-out';
+        c.fillStyle = wash(c, 0, 96, 0, 124, 'rgb(0 0 0 / 0)', 'rgb(0 0 0 / 1)');
+        c.fillRect(-170, 96, 340, 30);
+        c.globalCompositeOperation = 'source-over';
+      },
+    ],
+    { fine, flat: true },
+  );
+  yield;
+  // the letters stand on the bow, and shine
+  const sign = (ink) =>
+    function ({ ink: c }) {
+      c.font = "900 39px 'Piazzolla', Georgia, serif";
+      c.textAlign = 'center';
+      c.lineJoin = 'round';
+      const text = [...o.name],
+        wide = text.map((q) => c.measureText(q).width + (q === ' ' ? 2 : 2.6)),
+        all = wide.reduce((a, q) => a + q, 0);
+      for (const layer of ink) {
+        let x = -all / 2;
+        text.forEach((q, i) => {
+          c.save();
+          const a = (x + wide[i] / 2) / (BEND + 20);
+          c.translate(...on(a, BEND + 7));
+          c.rotate(a);
+          layer(c, q);
+          c.restore();
+          x += wide[i];
+        });
+      }
+    };
+  const edge =
+    (wide, ink, y = 0) =>
+    (c, q) => {
+      c.lineWidth = wide;
+      c.strokeStyle = ink;
+      c.strokeText(q, 0, y);
+    };
+  const fill = (ink) => (c, q) => {
+    c.fillStyle = typeof ink === 'string' ? ink : wash(c, 0, -27, 0, 0, ...ink);
+    c.fillText(q, 0, 0);
+  };
+  o.sign = yield* book.slowly(
+    340,
+    250,
+    [sign([edge(7.5, '#071226', 1.4), edge(3.4, '#a8742c'), fill(['#fff6d2', '#ffd98a', '#f3ab45'])])],
+    { fine: fine * 1.2, flat: true },
+  );
+  yield;
 }
 
 // The cat: white, and not impressed. She lies on a cushion
@@ -679,6 +804,20 @@ export function garden() {
         put(o.cypress, side * 0.66, 10, 2900, { size: 0.64 }, 0.95);
         put(o.cypress, side * 1.02, -16, 2000, { size: 1.12, tint: [0.85, 0.95, 1] }, 0.95);
       }
+      // the arch, and the name over it: one lamp after the other
+      const big = min(1.3, side / 170, (line - 14) / 232),
+        lit = calm ? 1 : clip((st.t + 0.5) / 1.1);
+      put(o.arch, 0, 72 - 118 * big, 1500, { size: big }, 0.97);
+      b.m = mat.mul(at(1490, 0.97), mat.size(unit));
+      b.glow(0, 72 - 196 * big, 420 * big, 190 * big, { ink: [1, 0.76, 0.4], alpha: 0.42 * lit });
+      put(
+        o.sign,
+        0,
+        72 - 118 * big,
+        1490,
+        { size: big, tint: [0.5 + 0.55 * lit, 0.5 + 0.55 * lit, 0.55 + 0.45 * lit] },
+        0.97,
+      );
       // fireflies
       for (const f of flies) {
         const run = calm ? 0 : t * 0.35 * f.s,
