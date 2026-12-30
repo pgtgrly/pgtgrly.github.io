@@ -18,8 +18,13 @@ export function kindle(k) {
   if (known === 1) whole?.();
 }
 export const kindled = () => known;
+// Every stone is there. What is left, the lock sees to by itself, and the last bit of light comes as the page opens
+export function built() {
+  kindle(0.94);
+  whole?.();
+}
 document.addEventListener('loading', ({ detail: k }) => k < 0.5 && kindle(k * 2 * SCRIPTS));
-lock?.opened.then(() => kindle(1)); // for whoever didn't wait
+lock?.opened.then(() => kindle(1));
 
 // there will be no city: the words, in front of the gate, are all there is
 export function leave() {
