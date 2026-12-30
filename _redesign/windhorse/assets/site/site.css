@@ -333,6 +333,10 @@ html.flat .panel {
   text-decoration: none;
   background: linear-gradient(transparent, transparent); /* its colour is the painted flag's */
 }
+/* Links to profiles are centred on every page (site-head.html). Here the word goes below the picture on its flag. */
+.s-end .flags a {
+  align-content: stretch;
+}
 .flags a:hover {
   text-decoration: underline;
   text-underline-offset: 0.25em;
