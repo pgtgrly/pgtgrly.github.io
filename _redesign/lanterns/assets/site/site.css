@@ -204,6 +204,11 @@ html:has(> .front) {
   min-height: 100svh;
   grid-template-rows: auto minmax(8rem, 1fr) auto;
 }
+/* the letters of the name reach further up than their line */
+.menu {
+  position: relative;
+  z-index: 1;
+}
 .menu nav {
   display: flex;
   flex-wrap: wrap;
@@ -463,8 +468,11 @@ html[data-starting] .front #first-view {
   padding: 0 1em;
   background: #ffce8014;
 }
+.tray h2 {
+  margin-bottom: 0.5em;
+}
 .app h3 {
-  font-size: clamp(1.45rem, 2vw, 2rem);
+  font-size: clamp(1.25rem, 1.6vw, 1.6rem);
   margin-bottom: 0.15em;
 }
 .stamp {
@@ -506,6 +514,7 @@ html[data-starting] .front #first-view {
 
 @media (min-aspect-ratio: 1/1) and (min-width: 47rem) {
   .front {
+    --plate: clamp(0.8rem, 2.6vw, 2.8rem);
     --name-size: min(11.5vw, 26svh);
     --name-from: var(--menu-high);
   }
@@ -516,6 +525,39 @@ html[data-starting] .front #first-view {
   .flame h1 {
     margin-top: 0;
     height: 34svh;
+  }
+  /* beside the candle */
+  .flame .words {
+    --aside-side: 0;
+    text-align: left;
+    justify-self: start;
+    max-width: clamp(17rem, 31vw, 36rem);
+    margin: 0 0 var(--plate) var(--plate);
+    padding: 1.1rem 1.5rem 0.75rem;
+  }
+  .flame .lead {
+    margin-inline: 0;
+  }
+  .front #first-view .name-first > span {
+    inset: auto auto calc(var(--plate) + 44px + 1.95rem) calc(var(--plate) + 1px);
+    max-width: clamp(17rem, 31vw, 36rem);
+    padding: 0 1.5rem;
+    text-align: left;
+  }
+  /* light words lie on a plate of the same lacquer as the tray */
+  .flame .words,
+  .front .stop.tray .words {
+    border: 1px solid #b5763f;
+    border-radius: 0.6rem;
+    background: linear-gradient(#3a0a14, #200710);
+    box-shadow:
+      inset 0 0 0 4px #2a0810,
+      inset 0 0 0 5px #7a3d26,
+      0 0.5rem 2rem #2a081088;
+  }
+  .front .stop.tray .words {
+    margin-right: clamp(1rem, 3vw, 3.5rem);
+    padding: 1.4rem 1.6rem 1.2rem;
   }
   :is(.lit, .developing) .stop:not(.flame, .night) {
     display: grid;
@@ -562,5 +604,35 @@ html[data-starting] .front #first-view {
   }
   .night :is(.places, .ways) {
     justify-content: center;
+  }
+}
+/* a telephone on its side: the last words stand in two columns, and the lantern has the rest */
+@media (min-aspect-ratio: 1/1) and (min-width: 40rem) and (max-height: 30rem) {
+  .night .words {
+    display: grid;
+    grid-template: auto auto / 1fr 1.15fr;
+    gap: 0 2rem;
+    align-items: start;
+    text-align: left;
+    padding-block: 0 0.8rem;
+    --aside-side: 0;
+    --aside-gap: 0.4em;
+  }
+  .night h2 {
+    font-size: 1.6rem;
+    align-self: center;
+  }
+  .night :is(.places, .ways) {
+    justify-content: start;
+  }
+  .night .places {
+    grid-area: 2 / 1;
+  }
+  .night .aside.aside.aside {
+    grid-area: 1 / 2;
+  }
+  .night .ways {
+    grid-area: 2 / 2;
+    margin: 0;
   }
 }

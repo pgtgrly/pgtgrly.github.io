@@ -33,6 +33,7 @@ layout: null
   <section class="stop tray" data-stop="studio" aria-labelledby="h-s">
     <div class="view" data-view></div>
     <div class="words">
+      <h2 id="h-s">{{ t.studio.name }}</h2>
       {% if game %}{% include apps-start.html %}
       {% for game in apps %}{% include app.html %}
       <div class="app">
@@ -41,7 +42,6 @@ layout: null
         <a href="{{ game.link }}">{{ game.when }}</a>
       </div>
       {% endfor %}{% include apps-end.html %}{% endif %}
-      <h2 id="h-s">{{ t.studio.name }}</h2>
       <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
       <p>{{ cast_line }}</p>
       <div class="actions">

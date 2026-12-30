@@ -194,7 +194,7 @@ async function start() {
   function above(W, H, wide, top, foot) {
     const f = stops[4],
       e = f.eye,
-      x0 = W > H ? W * 0.24 : 16;
+      x0 = W > H ? W * (H < 480 ? 0.3 : 0.24) : 16;
     const at = (x, y) => {
       const d = e.ray(x, y),
         n = Math.hypot(...d),
@@ -205,7 +205,7 @@ async function start() {
       return [Math.atan2(p[0], -p[2]), p[1] / Math.hypot(p[0], p[2])];
     };
     const y0 = W > H ? H * 0.065 : 66,
-      y1 = f.y + f.h * (W > H ? 0.4 : 0.47),
+      y1 = f.y + f.h * (W > H ? 0.4 : 0.45),
       a = at(x0, (y0 + y1) / 2)[0],
       s0 = at(x0, y0)[1],
       s1 = at(W / 2, y1)[1],
@@ -217,6 +217,15 @@ async function start() {
   }
 
   const plan = {
+    // what comes later on the way is drawn once now, on four dots, so that nobody waits for it while the page moves
+    warm() {
+      const small = kit.target(4, 4);
+      kit.onto(small);
+      before.draw(eye, { ring: ring.ring, paper, part: ring.part, flame: fire.middle, how: [0, 0] });
+      others.draw(stops[4].eye, 4, 4, 0, 0.01, [0, 0, 9, 9], named);
+      kit.onto(null);
+      kit.drop(small);
+    },
     size(s) {
       layout(s);
       look(s, 0);
@@ -395,6 +404,8 @@ async function start() {
       far = Math.hypot(last[0], last[2]);
     return ease(((pose.at[1] - 2.7) / (far - 2.7) - 0.58) / 0.26);
   };
+  // in a wide window the light words have a plate of their own: see site.css
+  const plates = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 47rem)');
   // what is written where, and what has to lie under it
   const written = [...document.querySelectorAll('.front .stop .words')].map((e) => {
     const k = [...document.querySelectorAll('.stop')].indexOf(e.closest('.stop')),
@@ -409,6 +420,8 @@ async function start() {
   });
   function pages(s) {
     const list = [];
+    // the rim of the lamp shades the links over the name. A wide window doesn't see that far up
+    if (s.W > s.H && scrollY < 90) list.push([-60, -70 - scrollY, s.W + 60, 34 - scrollY, SHADE, 0.86]);
     for (const [e, moment] of moments) {
       const r = e.getBoundingClientRect(),
         said = Math.round(moment((r.top + r.height / 2) / s.H) * 50) / 50;
@@ -417,6 +430,7 @@ async function start() {
       e.style.visibility = said ? '' : 'hidden';
     }
     for (const { e, colour, k, hides } of written) {
+      if (plates.matches && k < 2) continue;
       const r = e.getBoundingClientRect();
       if (r.bottom < -40 || r.top > s.H + 40 || !r.width) continue;
       list.push([r.left, r.top, r.right, r.bottom, colour ?? PAPER[k], dawn < DAWN.wick ? 0 : hides]);

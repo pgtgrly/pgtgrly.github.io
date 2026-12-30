@@ -10,7 +10,7 @@ import { clip, ease } from './paintbox.js';
 
 const DT = 1 / 30,
   EDGE = 0.05, // of a way: the camera starts a little after the words and is there a little before them
-  DOTS = { full: 2600000, light: 392000, still: 450000 },
+  DOTS = { full: 2600000, light: 372000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
   HELD = [0, 0.5, 1, 1.5, 2, 2.56, 3, 3.56, 4]; // without movement the camera stands at these, and between two it is dark
@@ -246,7 +246,10 @@ export async function drive(gl, canvas, plan) {
   else if (s.calm) rest();
   else paint();
   // The first picture is much work for the card. The page can answer meanwhile, and shows it when it is there
-  if (!held) await settled(gl);
+  if (!held) {
+    plan.warm();
+    await settled(gl);
+  }
   root.classList.add('lit');
   root.classList.remove('developing');
   if (held) {

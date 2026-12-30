@@ -42,6 +42,31 @@ vec4 wire(float a, float h, float lod) {
   x = x * part.y + 0.5;
   return part.y > 1.0 && (x < 0.0 || x > 1.0) ? vec4(0.0) : textureLod(ring, vec2(x, h), lod);
 }
+// A shadow is a picture drawn many times as large as it is. Between four dots only it would have steps at its edges, so this
+// weighs sixteen. On a weak phone only those above each other: that is where the steps are
+${
+  full
+    ? `vec4 even(sampler2D from, vec2 at, float lod) {
+  vec2 size = vec2(textureSize(from, 0)) * exp2(-lod), q = at * size - 0.5, k = fract(q), n = 1.0 - k;
+  q -= k;
+  vec2 w0 = n * n * n / 6.0, w1 = (4.0 - 6.0 * k * k + 3.0 * k * k * k) / 6.0, w3 = k * k * k / 6.0, w2 = 1.0 - w0 - w1 - w3;
+  vec2 a = w0 + w1, b = w2 + w3;
+  vec4 p = vec4(q - 0.5 + w1 / a, q + 1.5 + w3 / b) / size.xyxy;
+  return (textureLod(from, p.xy, lod) * a.x + textureLod(from, p.zy, lod) * b.x) * a.y +
+         (textureLod(from, p.xw, lod) * a.x + textureLod(from, p.zw, lod) * b.x) * b.y;
+}`
+    : `vec4 even(sampler2D from, vec2 at, float lod) {
+  float size = float(textureSize(from, 0).y) * exp2(-lod), q = at.y * size - 0.5, k = fract(q), n = 1.0 - k;
+  float w0 = n * n * n / 6.0, w3 = k * k * k / 6.0, a = w0 + (4.0 + k * k * (3.0 * k - 6.0)) / 6.0, b = 1.0 - a;
+  q -= k;
+  return textureLod(from, vec2(at.x, (q + 0.5 - w0 / a) / size), lod) * a + textureLod(from, vec2(at.x, (q + 1.5 + w3 / b) / size), lod) * b;
+}`
+}
+vec4 thrown(float a, float h, float lod, bool blurred) {
+  float x = (fract(a / TAU + 0.5 - part.x + 0.5) - 0.5) * part.y + 0.5;
+  if (part.y > 1.0 && (x < 0.0 || x > 1.0)) return vec4(0.0);
+  return blurred ? textureLod(ring, vec2(x, h), lod) : even(ring, vec2(x, h), max(0.0, lod - 0.6));
+}
 
 // how much of the flame gets to p, for each colour, past the vanes, the animals and whoever stands beside the wick
 vec3 reaches(vec3 p, vec3 n, float soft) {
@@ -53,9 +78,9 @@ vec3 reaches(vec3 p, vec3 n, float soft) {
   if (t < 1.0) {
     vec3 q = flame + t * d;
     vec2 at = vec2(atan(q.x, -q.z) / TAU + 0.5, (q.y - ${f(RING[1])}) / ${f(RING[2])});
-    vec4 s = wire(atan(q.x, -q.z), at.y, log2(max(1.0, fire.y * (1.0 - t) * spin.y * soft)));
+    vec4 s = thrown(atan(q.x, -q.z), at.y, log2(max(1.0, fire.y * (1.0 - t) * spin.y * soft)), soft > 1.5);
     pass = 1.0 - s.a + s.rgb * vec3(1.05, 1.5, 2.6);
-    pass *= 1.0 - 0.86 * textureLod(stand, at, 1.0).a;
+    pass *= 1.0 - 0.86 * ${full ? 'even(stand, at, 0.7)' : 'textureLod(stand, at, 1.0)'}.a;
   }
   float v = (${f(VANES[0])} - flame.y) / max(d.y, 1e-3);
   if (d.y > 0.0 && v < 1.0) {
@@ -68,8 +93,7 @@ vec3 reaches(vec3 p, vec3 n, float soft) {
 }
 
 // what is missing from the paper there: more than a half is a hole
-float missing(vec2 at, float rough) {
-  vec2 cut = textureLod(cuts, vec2(at.x / TAU + 0.5, (at.y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
+float missing(vec2 at, vec2 cut, float rough) {
   // a letter burns from the middle of its strokes outwards
   float hole = max(cut.r + rough * 0.12, cut.g + rough * 0.07 - (1.0 - burn.x) * 0.62);
   if (spin.z > 0.0) {
@@ -147,7 +171,7 @@ vec3 inside(vec3 p, vec3 d, float px) {
   vec2 at = vec2(a, p.y);
   vec4 grain = textureLod(paper, at * 0.8, 0.0);
   vec2 cut = textureLod(cuts, vec2(a / TAU + 0.5, (p.y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
-  float rough = grain.r - 0.5, hole = missing(at, rough);
+  float rough = grain.r - 0.5, hole = missing(at, cut, rough);
   float soft = max(0.012, px / ${f(REACH * 2)});
   float open = smoothstep(0.5 - soft, 0.5 + soft, hole);
   if (p.y < ${f(FOOT)} || p.y > ${f(HEAD)}) open = 1.0;
@@ -195,7 +219,8 @@ vec3 skin(vec3 p, vec3 d, float px, out float open) {
   float a = atan(p.x, -p.z);
   vec2 at = vec2(a, p.y);
   vec4 grain = textureLod(paper, at * 0.8, 0.0);
-  float rough = grain.r - 0.5, hole = missing(at, rough);
+  vec2 cut = textureLod(cuts, vec2(a / TAU + 0.5, (p.y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
+  float rough = grain.r - 0.5, hole = missing(at, cut, rough);
   float soft = max(0.012, px / ${f(REACH * 2)});
   open = smoothstep(0.5 - soft, 0.5 + soft, hole);
   if (open >= 1.0) return vec3(0.0);

@@ -26,10 +26,13 @@ const TALL = [
 // A wide window sees half as much up and down. So it looks higher at the flame and at the tiger, keeps the name out of the
 // phoenix's place, and goes further away at the end, for the name to stand over the lantern
 const OTHER = {
-  1: { at: [Q * 1.22, 0.74, -0.06], look: [0.24, -0.1, 0] },
+  0: { look: [0, -0.24, 0] },
+  1: { at: [Q * 1.36, 0.74, -0.06], look: [0.24, -0.1, 0] },
+  1.5: { look: [0, -0.14, -0.05] },
   2: { at: [Q * 2, 0.36, 0.1], look: [0.36, 0.38, 0], wide: 0.54 },
   2.5: { at: [Q * 2.32, 0.72, 0.95], look: [0, -1.05, 0.08] },
   3: { at: [Q * 2.6, 0.3, 0.3], look: [0, 0, 0], wide: 0.43 },
+  3.5: { look: [0, -0.2, 0] },
   4: { at: [TAU, 8.2, 0.5], look: [0, -0.025, 0] },
 };
 const WIDE = TALL.map((p) => {
