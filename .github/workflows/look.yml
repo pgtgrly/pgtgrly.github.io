@@ -1,0 +1,68 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+# For a short time only: opens the worlds of claude/world-loaders in a real browser, for the loading screens. This branch goes away again.
+name: Look at the loaders
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      parts: ${{ steps.job.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: look }
+      - id: job
+        run: python3 look/look/parts.py >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with: { path: site, ref: '${{ steps.job.outputs.ref }}', fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - uses: actions/setup-node@v6
+        with: { node-version: '24' }
+      - name: Build
+        run: |
+          pip install -q pillow
+          python3 look/look/build.py ${{ steps.job.outputs.names }}
+          tar -chzf built.tgz -C "$(cat built.txt)" .
+      - uses: actions/upload-artifact@v4
+        with: { name: built, path: built.tgz, retention-days: 1, compression-level: 0 }
+  look:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        part: ${{ fromJSON(needs.build.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: '24' }
+      - uses: actions/download-artifact@v4
+        with: { name: built }
+      - name: Browser
+        run: |
+          mkdir built out && tar -xzf built.tgz -C built && rm built.tgz
+          cd look && npm install --no-audit --no-fund playwright@1.57 && npx playwright install --with-deps chromium && (command -v ffmpeg || sudo apt-get install -y -q ffmpeg)
+      - name: Look
+        run: timeout 80m node look/run.mjs '${{ matrix.part }}' || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'out-${{ strategy.job-index }}', path: out, retention-days: 1 }
+  keep:
+    needs: look
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'out-*', path: got, merge-multiple: true }
+      - run: |
+          git config user.name Claude && git config user.email noreply@anthropic.com
+          git checkout -q --orphan pics && git rm -rfq . && mkdir -p pics && cp -r got/. pics/ && rm -rf got && echo "${{ github.sha }}" > pics/of.txt
+          git add -A pics && git commit -q -m "What the loaders look like" && git push -q -f origin pics:claude/world-loaders-pics
