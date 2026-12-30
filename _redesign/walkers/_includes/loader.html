@@ -5,12 +5,12 @@
 .back { background: linear-gradient(#e7e2d400 50svh, #e7e2d4 57svh), linear-gradient(#0000 47.2svh, #8f9a94 47.2svh 48svh, #b9beb2 48svh), linear-gradient(118deg, #0000 18%, #fff3c9bb 18.5% 27%, #0000 27.5% 32%, #fff3c9bb 32.5% 44%, #0000 44.5% 62%, #fff3c977 62.5% 70%, #0000 70.5%), repeating-linear-gradient(90deg, #ffffff55 0 0.150svh, #0000 0.150svh 6svh), repeating-linear-gradient(#ffffff55 0 0.150svh, #0000 0.150svh 6svh), linear-gradient(#a9bcc2, #c4cfcc 47svh); }
 .art { overflow: hidden; }
 svg { position: absolute; left: 0; top: 0; width: 1svh; height: 1svh; overflow: visible; }
-.w { position: absolute; left: calc(50% - 10.5svh); top: 47.8svh; width: 0; height: 0; transform: translateX(calc((1 - clamp(0, var(--q) * 1.7, 1)) * -44svh)); }
-.w.g { left: calc(50% + 10.5svh); transform: translateX(calc((1 - clamp(0, var(--q) * 1.080 - 0.040, 1)) * -78svh)); }
+.w { position: absolute; left: calc(50% - 10.5svh); top: 47.8svh; width: 0; height: 0; transform: translateX(calc((1 - clamp(0, var(--q) * 1.080 - 0.040, 1)) * -62svh)); }
+.w.g { left: calc(50% + 10.5svh); transform: translateX(calc((1 - clamp(0, var(--q) * 1.7, 1)) * -66svh)); }
 .s { position: absolute; animation: steps 0.9s infinite ease-in-out; will-change: transform; }
 .g .s { animation-duration: 1.1s; animation-delay: -0.4s; }
 @keyframes steps { 0%, to { transform: rotate(-7deg) scale(1.030, 0.970); transform-origin: -5svh 0; } 25% { transform: rotate(0) scale(0.950, 1.060); transform-origin: -5svh 0; } 50% { transform: rotate(7deg) scale(1.030, 0.970); transform-origin: 7svh 0; } 75% { transform: rotate(0) scale(0.950, 1.060); transform-origin: 7svh 0; } }
-.w .o { position: absolute; transform: rotate(calc(clamp(0, 1 - var(--q) * 1.7, 1) * -10deg)); }
+.w .o { position: absolute; transform: rotate(calc(clamp(0, 1 - var(--q), 1) * -8deg)); }
 .us { --o: #ff8a2e; --u: #dc551f; --g: #a3a3ad; --k: #14121c; --y: #ffe27a; --e: #e6fdff; --c: #fff3dd; --d: #dcc7a6; --t: #1fa39b; position: absolute; left: 50%; top: 0; }
 .note { animation: notes 0.4s infinite alternate; will-change: transform; transform-origin: -18svh 50svh; position: absolute; }
 @keyframes notes { from { transform: rotate(-1deg); } to { transform: rotate(1.5deg); } }
