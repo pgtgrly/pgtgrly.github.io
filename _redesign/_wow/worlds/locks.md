@@ -89,7 +89,8 @@ Numbers of 29 December, phone size: first picture 993 ms; script 0.4 / 2.1 ms, u
 - [x] The last door is the first lock again, and the garden says the name once more.
 - [x] No two of the five doors open in the same way or have the same colour.
 - [x] Somebody who swipes through in eight seconds finds every place painted.
-- [ ] The counter (SPEED.md, S0) passes at the light level, and `worlds check locks` finds nothing.
+- [x] The counter (SPEED.md, S0) passes at the light level: still for 236 ms while loading, 122 while scrolling, 136 while tapping.
+- [ ] `worlds check locks` finds nothing. On 30 December it found only those three times over their limits, on a computer that was busy with other work (327, 166 and 182 ms). Run it again on a quiet one.
 
 **On a Mac, a phone, or with a person**
 
