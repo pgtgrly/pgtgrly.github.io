@@ -574,6 +574,17 @@ pictures.name.build(OPENING*0.92);
 pictures.name.tick(0.2);
 }
 settle();
+
+async function all(){
+for(const[i,n]of NAMES.entries()){
+if(!window.loading.on||building||lost)return;
+make(n);
+window.loading.to((i+1)/NAMES.length);
+await new Promise((go)=>setTimeout(go));
+}
+dirty=true;
+}
+if(pinned===null)window.loading?.wait(all());
 root.classList.add('lit');
 if(pinned===null&&!opening)prefetch=setTimeout(later,200);
 const studio_=()=>{
@@ -602,6 +613,11 @@ raf=requestAnimationFrame(frame);
 if(building)return;
 const took=Math.max(0,now-then);
 then=now;
+
+if(opening&&window.loading?.on){
+if(dirty)draw();
+return;
+}
 if(busy)speed(took);
 studio_();
 

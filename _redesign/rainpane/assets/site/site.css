@@ -445,6 +445,12 @@ html:not(.lit) :is(button:where(:not(.apps-nav > *)), .tools:where(:not(.app > *
   --exits-side: 874px;
   --exits-ink: #eef4ff;
 }
+/* here they hang in front of the string of lights: a dark breath on the pane behind each */
+@media (min-width: 1191px) {
+  :root {
+    --exits-chip: radial-gradient(closest-side, rgb(20 28 62 / 0.62) 55%, rgb(20 28 62 / 0));
+  }
+}
 @media (max-width: 64rem) {
   :root {
     --exits-top: 19px;

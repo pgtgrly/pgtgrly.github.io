@@ -299,6 +299,20 @@ if(k<stack.first)await breathe();
 }
 size(false);
 const ready=look.warm(scene,cam);
+
+if(window.loading?.on&&!held)
+window.loading.wait(
+(async()=>{
+await ready;
+while(!state.ready&&window.loading.on){
+const until=performance.now()+14;
+do finish(1);
+while(!state.ready&&performance.now()<until);
+await new Promise((go)=>setTimeout(go,0));
+}
+await look.warm(scene,cam);
+})(),
+);
 if(held)
 while(!state.ready){
 const until=performance.now()+12;

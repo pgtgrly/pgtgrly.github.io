@@ -2,7 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{join}from'/remix/parts/kit/geo.js';
-import{GATE}from'./gate.js';
+import{GATE}from'./place.js';
 
 
 export const eye={cam:null,reach:100};

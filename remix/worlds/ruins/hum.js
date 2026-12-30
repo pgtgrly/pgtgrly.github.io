@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{output}from'/remix/parts/sound/page.js';
-import{U,STAR}from'./stone.js';
+import{STAR}from'./place.js';
+import{U}from'./stone.js';
 import{clamp,mix}from'/remix/parts/kit/shape.js';
 export function hum(w){
 const{signal}=w;

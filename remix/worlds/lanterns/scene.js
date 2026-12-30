@@ -167,7 +167,8 @@ parts.film?.size(canvas.width,canvas.height);
 all.share=now==='full'?1:fine?0.45:0.7;
 },
 jump(s){
-since=globalThis.nightAt??(s.u>0.02||s.held?60:since);
+
+since=globalThis.nightAt??(s.u>0.02||s.held||s.calm?60:since);
 },
 step(s,dt){
 

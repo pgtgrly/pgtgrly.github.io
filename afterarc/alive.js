@@ -230,7 +230,7 @@ if (asked === 'still' || calm.matches) return 'still';
 if (asked) return asked === 'low' ? 'light' : 'full';
 if (root.dataset.level) return root.dataset.level;
 if (root.hasAttribute('data-low-power')) return 'light';
-return navigator.connection?.saveData || navigator.deviceMemory <= 4 ? 'light' : 'full';
+return navigator.connection?.saveData || navigator.deviceMemory <= 2 ? 'light' : 'full';
 }
 function lighter(to) {
 if (to === power.level) return;
@@ -252,7 +252,8 @@ if (failed.filter(Boolean).length < 3) return;
 failed = [];
 lighter(power.level === 'full' ? 'light' : 'still');
 }
-function clock(step, target = null) {
+const strip = document.querySelector('.slice');
+function clock(step, target = null, hush = null) {
 let frame = 0;
 let last = 0;
 let seen = !target;
@@ -288,6 +289,20 @@ seen = entry.isIntersecting;
 if (seen) ask();
 else rest();
 }).observe(target);
+else if (strip) {
+const look = () => {
+const r = strip.getBoundingClientRect();
+if (seen === (r.top > 0 || r.bottom < innerHeight)) return;
+seen = !seen;
+if (seen) ask();
+else {
+rest();
+hush?.();
+}
+};
+addEventListener('scroll', look, { passive: true });
+addEventListener('resize', look);
+}
 on((now) => (now === 'still' ? rest() : ask()));
 ask();
 return {
@@ -313,7 +328,7 @@ function taps(tell, target = document) {
 let down = null;
 let last = -1e4;
 const told = (e) => {
-if (e.target.closest?.('a, button, summary, input, label, [role="button"]')) return;
+if (e.target.closest?.('a, button, summary, input, label, [role="button"], .slice')) return;
 if (String(getSelection() ?? '')) return;
 last = performance.now();
 tell(e.clientX, e.clientY, e);
@@ -421,7 +436,7 @@ plain.textContent = says;
 el.append(plain, inner);
 return out;
 }
-return { power, on, clock, scroll, scrolled, taps, surface, over, layer, box, shaped, letters };
+return { power, on, strip, clock, scroll, scrolled, taps, surface, over, layer, box, shaped, letters };
 })();
 const m0 = (() => {
 const { clamp, dice, mix, smooth, turn } = m1;

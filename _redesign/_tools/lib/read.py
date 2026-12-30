@@ -49,12 +49,22 @@ def about(name, _):
     return bad + ([f"look.yml has the same title as {same[0]}"] if same else [])
 
 
+def of_itself(top, f):
+    """A picture that the world takes of itself: a WebP in its own assets/site/, with the script that makes such pictures in its _src/."""
+    if not (f.startswith("assets/site/") and f.endswith(".webp")):
+        return False
+    with open(f"{top}/{f}", "rb") as file:
+        head = file.read(12)
+    makers = [x for x in repo.files(top) if x.startswith("_src/") and x.endswith((".mjs", ".py"))]
+    return head[:4] == b"RIFF" and head[8:] == b"WEBP" and any(".webp" in repo.read(f"{top}/{x}") for x in makers)
+
+
 def own_files(name, _):
-    """Everything is code: the only other files are the share picture, the icon for phones and typefaces that came with a licence."""
+    """Everything is code: the only other files are the share picture, the icon for phones, typefaces that came with a licence and pictures that the world takes of itself."""
     top, bad = f"{repo.SRC}/{name}", []
     for f in repo.files(top):
         licensed = f.endswith(".woff2") and any("LICEN" in x.upper() or "OFL" in x for x in os.listdir(os.path.dirname(f"{top}/{f}")))
-        if not f.endswith(FILES_ALLOWED) and f not in PICTURES_ALLOWED and not licensed and not f.startswith("_src/"):
+        if not f.endswith(FILES_ALLOWED) and f not in PICTURES_ALLOWED and not licensed and not f.startswith("_src/") and not of_itself(top, f):
             bad.append(f"{f} is not code" + (" and has no licence beside it" if f.endswith(".woff2") else ""))
     _, missing = graph.walk(name)
     return bad + [f"{by} asks for {what}, which is not there" for what, by in missing]

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One moment after the other: where the page is, what moves because of it, and the picture that comes of it.
+import { early } from '../linking.js';
 import { clamp } from '../kit/shape.js';
 import words from '../words.js';
 import {
@@ -212,7 +213,7 @@ function open() {
 async function start() {
   // The loose bricks can warm up while all the links are still on
   // paper. The text and its destination switch over in the same frame.
-  if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+  if (early(look.r.getContext())) {
     unpack();
     showApp(apps.at, true);
     rings();

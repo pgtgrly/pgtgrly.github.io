@@ -283,7 +283,7 @@ display: none;
 }
 
 
-html:is(:not(.js), .flat) {
+html:is(:not(.js, [data-loading]), .flat) {
 & .window {
 position: static;
 height: min(52.5vw, 82vh);

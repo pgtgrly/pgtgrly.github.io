@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{early}from'/remix/parts/linking.js';
 import{bookmark}from'/remix/parts/reader.js';
 import{apps}from'/remix/parts/apps.js';
 import{whileVisible}from'/remix/parts/visible.js';
@@ -57,7 +58,7 @@ showApp(control);
 live.us=live.u=uOf(scrollY/live.H);
 if(!quiet)pourLine(line.len*0.42);
 tick(0.05);
-if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,eye.cam);
+if(early(look.r.getContext()))await look.warm(scene,eye.cam);
 draw();
 root.classList.add('lit');
 let timer=0,

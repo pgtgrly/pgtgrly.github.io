@@ -337,6 +337,9 @@ export async function start(plan) {
     sun.visible = L.sunI > 0.001;
   }
 
+  // Which programs the card needs depends on the light. A scene that sets its first hour early can send them off early too.
+  w.hour = () => hour(place());
+
   const pose = new Array(10).fill(0),
     P = (w.P = new T.Vector3()),
     A = (w.A = new T.Vector3());
@@ -488,7 +491,7 @@ export async function start(plan) {
     }
   }
   function adapt(raw) {
-    if (still || document.hidden || (!built && raw < 0.12)) return;
+    if (still || document.hidden || window.loading?.busy || (!built && raw < 0.12)) return;
     raw = Math.min(raw, 0.5);
     if (raw > (look.low ? 1 / 24 : 1 / 38)) {
       slow += raw;
@@ -534,6 +537,9 @@ export async function start(plan) {
   }
 
   /* making it, a slice at a time */
+  let whole;
+  const all = new Promise((go) => (whole = go)); // the page isn't let go before every stop is made
+  signal.addEventListener('abort', () => whole(), { once: true });
   const work = plan.build(w),
     slice = (ms) => {
       const end = performance.now() + ms;
@@ -544,7 +550,10 @@ export async function start(plan) {
           upTo = 99;
           return;
         }
-        if (typeof r.value === 'number') upTo = r.value;
+        if (typeof r.value === 'number') {
+          upTo = r.value;
+          if (ready) window.loading?.to(0.3 + (0.6 * upTo) / (stops.length || upTo || 1));
+        }
         if (r.value != null) return r.value;
       } while (performance.now() < end);
     };
@@ -670,6 +679,27 @@ export async function start(plan) {
       later();
     }
   };
+  // How many lamps are lit is part of every program, and that changes on the way. Behind the loader the things of each stop
+  // get their programs for the lamps that burn there.
+  const lamps = async () => {
+    const known = new Set();
+    for (
+      let v = 0;
+      v < side.length && window.loading?.spare() && !soft && !look.low && !signal.aborted;
+      v += 0.25
+    ) {
+      hour(v);
+      for (const p of w.parts) if (p.group) p.group.visible = v >= p.from && v < p.to;
+      let lit = '';
+      scene.traverseVisible((o) => {
+        if (o.isLight) lit += o.type + +o.castShadow;
+      });
+      const here = scene.children.filter((o) => o.visible && !known.has(lit + o.id));
+      for (const o of here) known.add(lit + o.id);
+      if (here.length) await look.link(here, scene, cam);
+    }
+    hour(place());
+  };
   const make = async () => {
     timer = building = null;
     if (signal.aborted) return;
@@ -677,7 +707,10 @@ export async function start(plan) {
       document.addEventListener('visibilitychange', make, { once: true, signal });
       return;
     }
-    const r = slice(look.low ? (!ready || waiting(u) ? 8 : 4) : !ready ? 14 : waiting(u) ? 16 : 7);
+    const held = window.loading?.on; // nobody scrolls yet, so there is more time for it
+    const r = slice(
+      held ? 24 : look.low ? (!ready || waiting(u) ? 8 : 4) : !ready ? 14 : waiting(u) ? 16 : 7,
+    );
     // A painter can wait for a readback without blocking input, animation
     // or the browser. Its next step still observes visibility and time limits.
     if (r?.then) {
@@ -700,9 +733,13 @@ export async function start(plan) {
       }
       if (band && !plan.band?.all) return;
     } else if (still && (r != null || built)) later();
-    if (r !== 'open' && (r != null || built)) look.warm(scene, cam);
+    if (r !== 'open' && (r != null || built)) {
+      const warm = look.warm(scene, cam);
+      if (built) warm.then(lamps).then(whole, whole);
+    }
+    if (built && r === 'open') lamps().then(whole, whole);
     if (!built) {
-      if (ready) timer = setTimeout(make, waiting(u) ? 0 : 9);
+      if (ready) timer = setTimeout(make, held || waiting(u) ? 0 : 9);
       else building = requestAnimationFrame(make);
     }
   };
@@ -722,6 +759,7 @@ export async function start(plan) {
     addEventListener('scroll', wake, { passive: true, signal });
     addEventListener('resize', wake, { signal });
   }
+  if (!band) window.loading?.wait(all);
   make();
   return w;
 }

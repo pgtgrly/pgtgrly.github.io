@@ -179,7 +179,7 @@ function tick(dt) {
   view();
 }
 const grow = (b, dt) => {
-    if (b.grow < b.to) {
+    if (b.grow < b.to && !window.loading?.on) {
       b.grow = Math.min(b.to, b.grow + dt * b.rate);
       state.all = true;
     }
@@ -657,6 +657,7 @@ function frame(now) {
   if (state.dead) return;
   const gap = Math.max(0, now - then);
   then = now;
+  if (window.loading?.on && !state.ready) return wake(); // nobody sees the map yet: leave the machine to the rivers
   const dt = clamp(gap / 1000, 0.001, 0.05);
   if (!calm && gap > 4 && gap < 1500) {
     slows.push(gap);

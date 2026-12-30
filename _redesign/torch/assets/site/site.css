@@ -742,7 +742,7 @@ html:not(.js) .app .tablet {
   html:not(.js) .front h1 span {
     display: none;
   }
-  html:not(.js) .front h1 .tomb-print {
+  html:not(.js, [data-loading]) .front h1 .tomb-print {
     display: block;
     height: auto;
     width: 100%;

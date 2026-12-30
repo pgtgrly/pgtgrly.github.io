@@ -64,7 +64,7 @@ let slow=0,
 frames=0,
 rises=0;
 function pace(gap){
-if(gap>1500||frames++<20)return;
+if(gap>1500||window.loading?.busy||frames++<20)return;
 slow=slow*0.92+(gap>26?1:gap>19?0.4:-0.12)*0.08;
 if(slow>0.55&&S.dpr>0.42)S.dpr=Math.max(0.42,S.dpr*0.8);
 else if(slow<-0.115&&S.dpr<1&&rises<4){

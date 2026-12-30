@@ -62,14 +62,16 @@ const h=Math.max(k-Math.abs(a-b),0)/k;
 return Math.min(a,b)-h*h*k*0.25;
 };
 export const smax=(a,b,k)=>-smin(-a,-b,k);
-export const ball=(x,y,z,cx,cy,cz,r)=>Math.hypot(x-cx,y-cy,z-cz)-r;
+
+export const hypot=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c);
+export const ball=(x,y,z,cx,cy,cz,r)=>hypot(x-cx,y-cy,z-cz)-r;
 export function egg(x,y,z,cx,cy,cz,a,b,c){
 
 x-=cx;
 y-=cy;
 z-=cz;
-const k0=Math.hypot(x/a,y/b,z/c),
-k1=Math.hypot(x/(a*a),y/(b*b),z/(c*c));
+const k0=hypot(x/a,y/b,z/c),
+k1=hypot(x/(a*a),y/(b*b),z/(c*c));
 return k1<1e-9?-Math.min(a,b,c):(k0*(k0-1))/k1;
 }
 export function bone(x,y,z,ax,ay,az,bx,by,bz,ra,rb){
@@ -78,7 +80,7 @@ const dx=bx-ax,
 dy=by-ay,
 dz=bz-az,
 t=clamp(((x-ax)*dx+(y-ay)*dy+(z-az)*dz)/(dx*dx+dy*dy+dz*dz));
-return Math.hypot(x-ax-dx*t,y-ay-dy*t,z-az-dz*t)-mix(ra,rb,t);
+return hypot(x-ax-dx*t,y-ay-dy*t,z-az-dz*t)-mix(ra,rb,t);
 }
 
 
@@ -152,7 +154,7 @@ z=P[i+2];
 let a=f(x+e,y,z)-f(x-e,y,z),
 b=f(x,y+e,z)-f(x,y-e,z),
 c=f(x,y,z+e)-f(x,y,z-e);
-const l=Math.hypot(a,b,c)||1;
+const l=hypot(a,b,c)||1;
 N[i]=a/l;
 N[i+1]=b/l;
 N[i+2]=c/l;
@@ -187,7 +189,7 @@ slope(x,y,z,o){
 const a=at(x+h,y,z)-at(x-h,y,z),
 b=at(x,y+h,z)-at(x,y-h,z),
 c=at(x,y,z+h)-at(x,y,z-h),
-l=Math.hypot(a,b,c)||1;
+l=hypot(a,b,c)||1;
 o.x=a/l;
 o.y=b/l;
 o.z=c/l;

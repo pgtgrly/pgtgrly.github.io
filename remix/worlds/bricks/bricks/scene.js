@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{early}from'/remix/parts/linking.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import words from'/remix/parts/words.js';
 import{
@@ -212,7 +213,7 @@ send(2.3);
 async function start(){
 
 
-if(look.r.getContext().getExtension('KHR_parallel_shader_compile')){
+if(early(look.r.getContext())){
 unpack();
 showApp(apps.at,true);
 rings();

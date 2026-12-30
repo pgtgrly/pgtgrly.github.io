@@ -19,7 +19,7 @@ export class Pace {
   // took: seconds since the last picture. drew: whether there was a new one
   saw(took, drew) {
     this.busy = drew ? this.busy + 1 : 0;
-    if (this.busy < 4 || took > 1.5) return;
+    if (this.busy < 4 || took > 1.5 || window.loading?.busy) return;
     this.slow = took > SLOW ? this.slow + Math.min(took, 0.5) : Math.max(0, this.slow - took * 0.5);
     const { look } = this;
     if (this.slow < PATIENCE || look.scale <= LEAST) return;

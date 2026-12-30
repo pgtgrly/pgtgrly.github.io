@@ -14,6 +14,7 @@
 #first-view[data-open] .l-waves i{animation: l-blast 0.6s calc(var(--i) * 0.05s) both ease-out;}
 @keyframes l-blast{from { transform: scale(0.05); opacity: 1; } to { transform: scale(2.4); opacity: 0; }}
 #first-view[data-open]{animation: loader-out 0.45s 0.25s both;}
+@media (max-height: 480px){#first-view{--words: 46svh;}}
 </style>
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 {%- comment %} A tuning fork, and the air it pushes together and pulls apart. {% endcomment -%}

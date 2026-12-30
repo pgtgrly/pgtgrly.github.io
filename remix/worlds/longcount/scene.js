@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{compileScene}from'/remix/parts/linking.js';
+import{compileScene,early}from'/remix/parts/linking.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import{state}from'./state.js';
 import*as T from'/remix/parts/kit/three.min.js';
@@ -83,7 +83,7 @@ if(!state.live)return false;
 const raw=Math.max(0,t-last)/1000;
 last=t;
 tick(clamp(raw,0.001,soft?0.25:0.1),true,raw);
-if(raw<1.5){
+if(raw<1.5&&!window.loading?.busy){
 if(raw>0.03){
 lag++;
 good=0;
@@ -108,7 +108,8 @@ build();
 fit();
 hour();
 aim();
-if(gl.getExtension('KHR_parallel_shader_compile'))await compileScene(r,scene,cam);
+if(early(gl))await compileScene(r,scene,cam);
+window.loading?.wait(look.fetch(scene,cam));
 if(signal.aborted)throw signal.reason;
 const restore=bookmark('.act');
 root.classList.add('js','lit');
@@ -116,7 +117,12 @@ if(slow)root.classList.add('slow');
 fit();
 restore(arrive);
 state.u=where();
+
+const lately=()=>{
 if(state.live&&pin==null&&state.u<0.5)state.n=TODAY-17;
+};
+lately();
+if(window.loading?.on)window.loading.opened.then(lately);
 let waiting=0;
 const redraw=()=>{
 if(state.live||pin!=null||document.hidden||waiting)return;

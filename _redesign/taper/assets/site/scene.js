@@ -67,6 +67,7 @@ function frame(now) {
   if (!quiet) sharpen(ms);
 }
 function sharpen(ms) {
+  if (window.loading?.busy) return;
   slow = slow * 0.96 + ms * 0.04;
   if (++frames < 90) return;
   const scale =

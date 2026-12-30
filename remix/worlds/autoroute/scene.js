@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{early}from'/remix/parts/linking.js';
 import{effectsButton}from'/remix/parts/sound/button.js';
 import{state}from'./state.js';
 import{PORTS}from'./board.js';
@@ -244,9 +245,10 @@ wake();
 
 root.classList.add('js');
 size();
-if(S.look.r.getContext().getExtension('KHR_parallel_shader_compile')){
+if(early(S.look.r.getContext())){
 root.classList.remove('js');
 await Promise.all([S.sCu,S.sSk,S.scene].map((scene)=>warm(S.look.r,scene,S.cam)));
+window.loading?.wait(S.look.fetch(S.scene,S.cam));
 }else root.classList.remove('js');
 const restore=bookmark();
 root.classList.add('js');

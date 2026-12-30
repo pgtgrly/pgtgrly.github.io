@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // An isometric kingdom. Scrolling goes round its islands and builds them, and you are in charge of it.
-import { compileScene } from './linking.js';
+import { compileScene, early } from './linking.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { T, U, Eye, sea, measured, touched, hex, VIEW } from './kingdom/engine.js';
 import { build } from './kingdom/land.js';
@@ -514,7 +514,7 @@ function again() {
   }
   paint();
 } // a picture that stands still has to be drawn again whenever its size changes, or it goes blank
-if (eye.r.getContext().getExtension('KHR_parallel_shader_compile')) await compileScene(eye.r, scene, eye.cam);
+if (early(eye.r.getContext())) await compileScene(eye.r, scene, eye.cam);
 addEventListener('resize', again);
 addEventListener('load', again);
 document.fonts?.ready.then(again);
