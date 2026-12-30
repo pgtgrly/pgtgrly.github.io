@@ -9,7 +9,7 @@ import { TAU, TRAY, UNITS } from './size.js';
 const UNIT = 0.001; // a unit of their drawings in the lantern
 const [LONG] = UNITS,
   SOLE = 596, // on the wire: where the feet of a shadow stand
-  SHADOW = 0.86; // and how large it is
+  SHADOW = 0.42; // and how large it is
 
 function candle(c) {
   // a dish of brass with a handle, a fat candle, and what has run down it
@@ -73,7 +73,7 @@ export function stand(S, wheel) {
     draw(eye, W, H, crew, { dim = 1, tall = 0 }) {
       const [a, b] = [Math.sin(eye.a), Math.cos(eye.a)];
       const list = crew.map((q) => ({ ...q, at: [b * q.side + a * q.deep, TRAY[0] + (q.lift ?? 0), a * q.side - b * q.deep] }));
-      // Their shadows first. These are as tall as the room, which is more than a flame above their heads could do
+      // Their shadows first, along the foot of the wall like the heads of people in a theatre
       wheel.shade(() => {
         if (tall <= 0) return;
         for (const q of list) {

@@ -18,6 +18,7 @@ import { cloudTile, paperTile } from './grain.js';
 import { flame } from './flame.js';
 import { wheel } from './wheel.js';
 import { stand } from './stand.js';
+import { front } from './front.js';
 import { crew } from './crew.js';
 import { theatre } from './theatre.js';
 import { scraps } from './scraps.js';
@@ -28,6 +29,7 @@ import { write } from './hand.js';
 const DAWN = { strike: 0.45, wick: 1.4, name: 1.9, wheel: 2.5, over: 5 }; // seconds after the first picture
 const HOLE = 17, // px: how large a hole a finger makes
   MOST = 60; // holes
+const CLOUDS = 14; // how far away the clouds are, as room.js has it
 const [LONG, TALL] = UNITS,
   Q = TAU / 4;
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
@@ -61,6 +63,7 @@ async function start() {
     fire = flame(kit),
     ring = wheel(kit, S, how),
     tray = stand(S, ring),
+    before = front(kit),
     two = crew(),
     bits = scraps(S),
     play = theatre(kit, S, how, said),
@@ -113,10 +116,11 @@ async function start() {
       e = f.eye,
       lamp = e.dot(WICK),
       px = W / 2 / (e.across * lamp[2]);
-    const left = max(f.x + 10, min(f.x + f.w * 0.5, lamp[0] + px * 0.085)),
-      right = f.x + f.w - 10,
+    // all of the wall above the flame
+    const left = f.x + 8,
+      right = f.x + f.w - 8,
       top = f.y + (W > H ? H * 0.12 : 62),
-      foot = min(f.y + f.h * 0.72, lamp[1] + px * 0.02);
+      foot = min(f.y + f.h * 0.72, lamp[1] - px * 0.36);
     const [a, high] = onWall(e, (left + right) / 2, (top + foot) / 2),
       l = onWall(e, left, (top + foot) / 2)[0],
       r = onWall(e, right, (top + foot) / 2)[0],
@@ -125,7 +129,7 @@ async function start() {
     const [x, y] = onWire(a - Q, high),
       w = ((r - l) / TAU) * LONG,
       h = onWire(0, b)[1] - onWire(0, t)[1];
-    play.fit({ x, y, w: min(w, h * 1.7), h: min(h, w * 1.25) });
+    play.fit({ x, y, w: min(w, h * 2.4), h: min(h, w * 1.25) });
     ends = spots.map((e) => {
       const r = e.getBoundingClientRect();
       return [r.left + r.width / 2, r.top + scrollY + r.height / 2];
@@ -154,6 +158,32 @@ async function start() {
       const fits = min((reach * 2) / most, high * 1.15);
       return [(x - long[i] / 2) * fits, top - (i * 1.16 + y) * high, min(fits, high)];
     });
+    const last = Math.max(...long.map((l) => l * min((reach * 2) / most, high * 1.15))) / 2;
+    above(W, H, last, top, foot);
+  }
+
+  // At the end the same letters are light on the clouds: over the lantern, whole, and as large as the window allows
+  let over = [1, 1.5, 0, 0];
+  function above(W, H, wide, top, foot) {
+    const f = stops[4],
+      e = f.eye,
+      x0 = W > H ? W * 0.17 : 16;
+    const at = (x, y) => {
+      const d = e.ray(x, y),
+        n = Math.hypot(...d),
+        o1 = e.at.map((v, i) => v - fire.middle[i]),
+        B = o1.reduce((k, v, i) => k + (v * d[i]) / n, 0),
+        t = -B + Math.sqrt(B * B - o1.reduce((k, v) => k + v * v, 0) + CLOUDS ** 2),
+        p = o1.map((v, i) => v + (d[i] / n) * t);
+      return [Math.atan2(p[0], -p[2]), p[1] / Math.hypot(p[0], p[2])];
+    };
+    const y0 = W > H ? H * 0.1 : 66,
+      y1 = f.y + f.h * (W > H ? 0.4 : 0.44),
+      a = at(x0, (y0 + y1) / 2)[0],
+      s0 = at(W / 2, y0)[1],
+      s1 = at(W / 2, y1)[1],
+      k = (top - foot) / (s0 - s1);
+    over = [wide / Math.abs(a), k, top - k * s0, 0];
   }
 
   const plan = {
@@ -314,19 +344,31 @@ async function start() {
     pose.at[2] += shudder * 0.6 * sin(s.t * 23);
     eye = eyeOf(pose, s.W, s.H);
   }
+  // Two lines have a moment of their own: the first is gone before the name comes round again, the second waits until the
+  // ground has fallen. Both are told by how far down the window they are
+  const [first, second] = document.querySelectorAll('.longer .aside'),
+    moments = new Map([
+      [first, (y) => Math.round(ease((y - 0.38) / 0.1) * 50) / 50],
+      [second, (y) => Math.round(ease((0.97 - y) / 0.1) * 50) / 50],
+    ]);
   // what is written where, and what has to lie under it
   const written = [...document.querySelectorAll('.front .stop .words, .way .aside')].map((e) => {
     const stop = e.closest('.stop'),
       k = stop ? [...document.querySelectorAll('.stop')].indexOf(stop) : -1,
-      dark = !!e.closest('.flame, .tray, .night, .longer');
+      dark = !!e.closest('.flame, .tray, .night, .longer, .low');
     return { e, colour: dark ? SHADE : null, k, hides: !dark ? 0.76 : k === 4 ? 0.62 : 0.8, list: e.querySelector('.feathers') };
   });
   function pages(s) {
     const list = [];
     for (const { e, colour, k, hides } of written) {
-      const r = e.getBoundingClientRect();
-      if (r.bottom < -40 || r.top > s.H + 40 || !r.width) continue;
-      list.push([r.left, r.top, r.right, r.bottom, colour ?? PAPER[k < 0 ? min(3, Math.round(s.u)) : k], hides * (dawn < DAWN.wick ? 0 : 1)]);
+      const r = e.getBoundingClientRect(),
+        said = moments.get(e)?.((r.top + r.height / 2) / s.H) ?? 1;
+      if (e.said !== said) {
+        e.style.opacity = e.said = said;
+        e.style.visibility = said ? '' : 'hidden';
+      }
+      if (r.bottom < -40 || r.top > s.H + 40 || !r.width || !said) continue;
+      list.push([r.left, r.top, r.right, r.bottom, colour ?? PAPER[k < 0 ? min(3, Math.round(s.u)) : k], hides * (dawn < DAWN.wick ? 0 : 1) * said]);
     }
     return list;
   }
@@ -344,14 +386,14 @@ async function start() {
       blink: t % 5.3 > 5.12 ? 1 : 0,
       tiger: { leap },
       shake: sin(Math.PI * shake),
-      play: (at) => Math.abs(u - 1) < 0.62 && at(1, (u - 1) * -260, 0, 1, () => play.draw(t)),
+      play: (at) => Math.abs(u - 1) < 0.36 && at(1, (u - 1) * -260, 0, 1, () => play.draw(t)),
       ends: (x0, y0, size) => tail(s, x0, y0, size),
     });
     const [wx, wy, wd] = eye.dot(WICK),
       px = W / 2 / (eye.across * max(0.02, wd)),
       cast = two.list({ t, u, heat: fire.hot, dawn: dark });
     const match = dark !== null && dark < 2.2 ? ease((dark - DAWN.strike) / 0.12) * (1 - ease((dark - 1.7) / 0.5)) : 0;
-    tray.draw(eye, W, H, cast, { tall: clip(1 - Math.abs(u - 1) * 1.6) });
+    tray.draw(eye, W, H, cast, { tall: clip(1.4 - Math.abs(u - 1) * 2.4) });
     bits.draw();
     kit.onto(null);
     gl.disable(gl.BLEND);
@@ -363,10 +405,11 @@ async function start() {
       up: eye.up.map((v) => v * eye.high),
       flame: middle,
       fire: [lit, 0.0062 * (0.7 + 0.5 * fire.power), dark === null ? 9 : 0.2 + 5 * ease((dark - DAWN.wick) / 1.3), fire.hot],
-      spin: [ring.run * 0.0052, ring.fine, 0.5 * ease((u - 3.2) / 0.22), clip(u - 3.4) * 0.2],
+      spin: [ring.run * 0.0052, ring.fine, 0.5 * ease((u - 3.2) / 0.22) + 0.1 * ease((u - 3.6) / 0.3), clip(u - 3.4) * 0.2],
       deep: [3 + 70 * ease((u - 3.45) / 0.5), ease((u - 3.72) / 0.24) * mix(1, 1.5, clip(fire.power - 1)), ease((u - 3.4) / 0.2), 0],
       burn: [burnt, dark === null ? 0 : ease((dark - DAWN.name) / 0.3) * (1 - ease((dark - DAWN.name - 1) / 1.6)), dark === null ? 1 : ease((dark - DAWN.name + 0.3) / 0.4), 0],
-      cards: 1 - clip(1.6 - Math.abs(u - 2) * 4) - clip(1.6 - Math.abs(u - 3) * 4),
+      sky: over,
+      cards: 1 - clip(1.6 - Math.abs(u - 1) * 5) - clip(1.6 - Math.abs(u - 2) * 4) - clip(1.6 - Math.abs(u - 3) * 4),
       seen: [W, H, (2 * eye.across) / W, t],
       ring: ring.ring,
       stand: ring.stand,
@@ -388,6 +431,8 @@ async function start() {
       if (match > 0.02 && hand) fire.draw(hand[0] * k, (H - hand[1]) * k, px * k * 0.42, cloud, 0.2, s.calm, match);
     } else S.draw(W, H);
     kit.onto(null);
+    const facing = ease((u - 1.14) / 0.16) * ease((1.9 - u) / 0.1);
+    if (facing > 0) before.draw(eye, { ring: ring.ring, paper, part: ring.part, flame: middle, how: [lit, facing] });
     under.draw(pages(s), W, H, s.sharp);
     if (h1 && h1.ink !== ink) h1.style.setProperty('--ink-left', (h1.ink = ink));
   } // prettier-ignore

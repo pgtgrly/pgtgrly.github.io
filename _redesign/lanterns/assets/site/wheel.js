@@ -17,6 +17,7 @@ const [LONG, TALL] = UNITS,
   DRIFT = 74, // units a second that it goes by itself
   RUSH = 460, // and how much more when it is fanned hard
   Q3 = QUARTER * 3,
+  BIRD = [6, 196], // where the phoenix is, from the middle of her wall
   PARADE = 2350; // how long the dragon and his horses are together
 
 // what they run over, one tile of it: tufts of grass and curls of cloud
@@ -72,9 +73,8 @@ export function wheel(kit, S, how) {
   let left = 0,
     wide = LONG;
   const at = (i, x, y, size, draw) => {
-    for (const wrap of [0, LONG, -LONG]) {
-      const X = LONG / 2 + i * QUARTER + x + wrap - left;
-      if (X < -900 || X > wide + 900) continue;
+    const here = LONG / 2 + i * QUARTER + x - left;
+    for (let X = here - LONG * Math.ceil((here + 900) / LONG) + LONG; X < wide + 900; X += LONG) {
       S.look(X, y, size);
       draw();
     }
@@ -122,16 +122,20 @@ export function wheel(kit, S, how) {
       const { u, time } = s,
         gait = clip((fast - 1.15) / 2.6),
         out = u > 3.45 ? 1 : 0;
-      const k2 = Math.round(u),
-        zoom = k2 === 2 || k2 === 3 ? mix(1, 2.3, clip(1.5 - 4 * Math.abs(u - k2))) : 1;
+      // the tiger runs once round the flame on his way to his wall
+      const tigers = u < 2 ? (u - 2) * 1920 : (u - 2) * 640;
+      const stop = Math.round(u),
+        on = u > 1.36 && u < 2.4 ? 2 : stop,
+        close = on === 2 ? clip((2.4 - u) * 5) : on === 1 || on === 3 ? clip(1.5 - 4 * Math.abs(u - on)) : 0,
+        zoom = mix(1, on === 2 && u < 1.8 ? 2.05 : 2.3, close);
       wide = LONG / zoom;
-      left = zoom > 1 ? LONG / 2 + k2 * QUARTER - wide / 2 : 0;
+      left = zoom > 1 ? LONG / 2 + on * QUARTER + (on === 2 ? tigers : 0) - wide / 2 : 0;
       this.part[0] = zoom > 1 ? (left + wide / 2) / LONG : 0.5;
       this.part[1] = zoom;
       const near = (i) => max(0, 1 - Math.abs(u - i));
-      const floor = (i, y, size, alpha = 1) => {
+      const floor = (i, y, size, alpha = 1, x = 0) => {
         const w = 262 * size;
-        const x0 = LONG / 2 + i * QUARTER - ((run * 0.9) % w);
+        const x0 = LONG / 2 + i * QUARTER + x - ((run * 0.9) % w);
         for (let n = -2; n < 4; n++) {
           S.look(x0 + n * w - left, y);
           hang(S, P.ground, 0, 0, 0, { size, alpha });
@@ -153,22 +157,25 @@ export function wheel(kit, S, how) {
           at(0, p, 366, 1.34, () => who.dragon.draw({ time, wild: gait, mouth: s.roar ?? 0.35 + 0.2 * sin(time * 0.8), look: s.look })); // prettier-ignore
           for (const [i, back] of [[0, 1330], [1, 1690]]) at(0, p - back, 404 - 26 * i, 0.94, () => who.horse.draw({ t: steps + i * 0.37, time, gait: max(0.35, gait) })); // prettier-ignore
         }
-        /* the tiger: so near to the flame that he is larger than the wall */
-        if (near(2) > 0) {
-          const x = (u - 2) * 640;
-          floor(2, 446, 1.7, ease(near(2) * 2));
+        /* the tiger: first a thing of paper before your nose, then so near to the flame that he is larger than the wall */
+        if (u > 1.2 && u < 3) {
+          const x = tigers,
+            grown = ease((u - 1.62) / 0.3),
+            here = ease((u - 1.2) / 0.16) * ease((3 - u) * 2);
+          floor(2, mix(500, 446, grown), mix(1.1, 1.7, grown), here, x);
           // when he jumps he comes nearer to the flame, so he grows until he is the whole wall
           const jump = s.tiger?.leap ?? 0,
-            big = 1.8 * (1 + 0.95 * sin(Math.PI * jump) ** 1.5);
-          at(2, x - 176 - 76 * (big / 1.8 - 1), 262 + 96 * (big / 1.8 - 1), big, () => who.tiger.draw({ t: steps * 0.8, time, gait, look: s.look, leap: s.tiger?.leap ?? 0, blink: s.blink })); // prettier-ignore
+            big = mix(1.24, 1.8, grown) * (1 + 0.95 * sin(Math.PI * jump) ** 1.5),
+            more = big / 1.8 - 1;
+          at(2, x - mix(10, 176, grown) - 76 * more * grown, mix(352, 262, grown) + 96 * more * grown, big, () => who.tiger.draw({ t: steps * 0.8 + (u < 2 ? u * 5 : 10), time, gait: max(gait, u < 1.96 ? ease((u - 1.55) / 0.1) * ease((1.96 - u) / 0.1) : 0), look: s.look, leap: jump, blink: s.blink })); // prettier-ignore
         }
         /* the phoenix */
         if (near(3) > 0) {
           const x = (u - 3) * 560,
-            size = mix(0.3, 0.86, ease((u - 2.3) / 0.6)),
+            size = mix(0.26, 0.66, ease((u - 2.3) / 0.6)),
             near3 = ease((0.42 - Math.abs(u - 3)) / 0.3) * (1 - (s.shake ?? 0));
           clouds(3, [[0, 100, 0.9, 0.16], [430, 520, 1.3, 0.24], [700, 260, 0.7, 0.12]]); // prettier-ignore
-          at(3, x + 46, 232, size, () => who.phoenix.draw({ time, flap: max(0.22, gait, s.shake ?? 0), open: 1 + 0.75 * (s.shake ?? 0), ends: s.ends?.(Q3 + x + 46, 232, size), hold: near3, lean: -0.12 })); // prettier-ignore
+          at(3, x + BIRD[0], BIRD[1], size, () => who.phoenix.draw({ time, flap: max(0.22, gait, s.shake ?? 0), open: 1 + 0.75 * (s.shake ?? 0), ends: s.ends?.(Q3 + x + BIRD[0], BIRD[1], size), hold: near3, lean: -0.12 })); // prettier-ignore
         }
         s.play?.(at);
       } else {

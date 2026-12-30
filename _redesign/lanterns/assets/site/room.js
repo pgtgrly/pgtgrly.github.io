@@ -18,6 +18,7 @@ uniform vec3 flame; // its middle
 uniform vec4 fire; // how bright, how wide, how far its light has come, how hot it is in here
 uniform vec4 spin; // the vanes, how fine the ring's picture is, how wide the door in the paper is, the stars' way
 uniform vec4 deep; // how far down the ground is, how much of the name is on the clouds, and of the clouds
+uniform vec4 sky; // the name on the clouds: how wide, how high, from where
 uniform vec4 burn; // how far the name has burnt, how it glows, its edges, the cloud's light
 uniform vec4 seen; // the window in px, how wide one px is, the time
 uniform vec2 part; // which part of the wire its picture shows: the middle, and how many times larger than all of it
@@ -31,7 +32,7 @@ vec3 warm(vec3 i, float back) { return 1.0 - exp(-i * vec3(3.4, 1.42, 0.46) - ba
 // four sheets of dyed paper, one for each place: natural, vermilion, young green, rose
 vec3 dye(float a) {
   float q = mod(a / TAU * 4.0 + 0.5, 4.0), i = floor(q);
-  vec3 c = i < 0.5 ? vec3(1.0) : i < 1.5 ? vec3(1.0, 0.56, 0.62) : i < 2.5 ? vec3(0.62, 0.98, 1.16) : vec3(1.0, 0.62, 1.3);
+  vec3 c = i < 0.5 ? vec3(1.0) : i < 1.5 ? vec3(1.0, 0.56, 0.62) : i < 2.5 ? vec3(0.62, 0.98, 1.16) : vec3(1.0, 0.68, 1.28);
   return c * (1.0 - 0.24 * smoothstep(0.022, 0.018, q - i));
 }
 
@@ -82,13 +83,13 @@ float missing(vec2 at, float rough) {
 // the lantern's own light on the way to the clouds: what comes through its holes in the direction of p
 vec3 beam(vec3 p, float soft) {
   vec3 e = p - flame;
-  // The clouds hang lower than its letters point, so that both can be seen at once
-  float r = length(e.xz), y = flame.y + 1.55 * e.y / r;
+  // scene.js says where on the clouds they are, so that the whole name can be seen over the lantern
+  float r = length(e.xz), y = sky.z + sky.y * e.y / r;
   if (r < 1.0 || y > ${f(HEAD)} || y < 0.4) return vec3(0.0);
-  float a = atan(e.x, -e.z) * 0.74;
+  float a = atan(e.x, -e.z) * sky.x;
   vec2 cut = textureLod(cuts, vec2(a / TAU + 0.5, (y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
   vec4 s = wire(a, (flame.y + (y - flame.y) * ${f(RING[0])} - ${f(RING[1])}) / ${f(RING[2])}, 1.0);
-  return smoothstep(0.5 - soft, 0.5 + soft, max(cut.r, cut.g)) * (1.0 - 0.86 * s.a + s.rgb * 0.7);
+  return smoothstep(0.5 - soft, 0.5 + soft, max(cut.r, cut.g)) * (1.0 - 0.42 * s.a + s.rgb * 0.36);
 }
 vec3 night(vec3 d) {
   d = normalize(d);
@@ -203,8 +204,8 @@ vec3 skin(vec3 p, vec3 d, float px, out float open) {
   vec3 i = reaches(p, -out1, 1.7) * 1.7;
   float back = fire.x * 0.6 * exp(-0.6 * abs(p.y - flame.y));
   float body = (0.74 + 0.4 * grain.r + 0.3 * (grain.g - 0.4)) * (1.0 - 0.34 * exp(-abs(off) / 0.02));
-  vec3 c = 1.0 - exp(-i * body * vec3(3.2, 1.12, 0.25) - back * body * vec3(2.9, 0.62, 0.2));
-  c = mix(c, c * dye(a), 0.45) * 1.12;
+  vec3 c = 1.0 - exp(-i * body * vec3(3.2, 0.92, 0.17) - back * body * vec3(2.9, 0.5, 0.14));
+  c = mix(c, c * dye(a), 0.2) * 1.12;
   float side = 1.0 - abs(dot(normalize(d), out1));
   c = mix(c, c * vec3(0.55, 0.3, 0.42) + vec3(0.05, 0.05, 0.16), side * side * 0.85);
   c *= 1.0 - 0.45 * line(off, 0.0075, px + 0.002);

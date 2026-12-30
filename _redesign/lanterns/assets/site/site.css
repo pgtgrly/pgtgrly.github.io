@@ -260,7 +260,22 @@ html:has(> .front) {
   margin-inline: auto;
 }
 .longer {
-  --way: 128svh;
+  --way: 134svh;
+  position: relative;
+}
+/* said under what is shown, on the dark tray */
+:is(.lit, .developing) .way.low {
+  align-content: end;
+  padding-bottom: 6svh;
+}
+/* two lines, far enough apart that a window never holds both */
+:is(.lit, .developing) .longer .aside {
+  position: absolute;
+  inset-inline: clamp(1.15rem, 5.4vw, 2rem);
+  top: 20svh;
+}
+:is(.lit, .developing) .longer .aside + .aside {
+  top: 121svh;
 }
 
 /* the four other places */
@@ -282,12 +297,12 @@ html:has(> .front) {
   padding-bottom: 2.5rem;
 }
 /* dark ink on lit paper */
-:is(.lit, .developing) .front :is(.tiger, .phoenix, .way:not(.longer)) {
-  --ink: #34070d;
-  --soft: #5a1712;
-  --link: #6d1210;
-  --line: #7a241a55;
-  --focus: #34070d;
+:is(.lit, .developing) .front :is(.tiger, .phoenix, .way:not(.low, .longer)) {
+  --ink: #2a0409;
+  --soft: #3d090c;
+  --link: #570c0c;
+  --line: #7a241a66;
+  --focus: #2a0409;
   --aside-ink: var(--ink);
   --aside-mark: var(--link);
 }
