@@ -69,7 +69,8 @@ el.style.setProperty('--lift',Math.round(extra*(1-along))+'px');
 }
 update(u){
 const{w}=this,
-{cam,W,H}=w;
+{W,H}=w,
+cam=w.rest??w.cam;
 if(labels.matches)return;
 let vp=null;
 for(const b of this.list){

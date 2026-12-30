@@ -226,8 +226,12 @@ el.style.transform=t;
 
 export const reprint=()=>{
 if(!still&&state.pin==null&&state.open===1&&Math.abs(state.pos-state.current)<0.01){
+
+
+if(wipe.value>0.5){
 for(let i=0;i<2;i++)pool[i].keep();
 wipe.value=0;
+}
 }
 state.version++;
 };

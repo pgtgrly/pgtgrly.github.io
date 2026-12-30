@@ -986,6 +986,7 @@ grid-area: 1/1;
 margin: 0;
 height: 146px;
 min-width: 0;
+font-size: 72px;
 }
 .js .s-studio .sheet-in:has(.app) .l p {
 grid-column: 1/-1;

@@ -35,10 +35,10 @@ look: {"name": "scope", "first_ink": "#fff", "title": "Oscilloscope", "says": "O
       <p class="spark">{% if spell_now %}<span data-speller><button type="button" data-do="light">Light the fuse</button>{% if spell_later != spell_now %} <button type="button" data-do="wait" data-on="Back to noise">Wait a beat</button>{% endif %}</span>{% endif %}<button type="button" data-do="pulse">Pulse the wave</button></p></div>{% endif %}</div>
   </div></section>
   <section class="ch c-radar" aria-labelledby="h-talks"><div class="glass">
-    <div class="side"><h2 id="h-talks">The day job</h2><p>{{ site.data.site.job }}</p><ol class="list">{% for k in talks %}<li><a href="{{ k.link }}" data-pick="{{ forloop.index0 }}"><span>{{ k.short }}</span><span class="dim">{{ k.event }}</span></a></li>{% endfor %}</ol></div>
+    <div class="side"><h2 id="h-talks">The day job</h2><p>{{ site.data.site.job }}</p><ol class="list">{% for k in talks %}<li><a href="{{ k.link }}" data-pick="{{ forloop.index0 }}"><span>{{ k.short }}</span> <span class="dim">{{ k.event }}</span></a></li>{% endfor %}</ol></div>
   </div></section>
   <section class="ch c-wave" aria-labelledby="h-writing"><div class="glass">
-    <div class="low two"><div><h2 id="h-writing">Writing</h2><p class="live aside">Each title becomes a wave, one letter at a time.</p><p><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></p></div><ul class="list">{% for p in remix_posts limit: 3 %}<li><a href="{{ p.url }}" data-wave data-pick="{{ forloop.index0 }}"><span>{{ p.title }}</span><span class="dim date">{{ p.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul></div>
+    <div class="low two"><div><h2 id="h-writing">Writing</h2><p class="live aside">Each title becomes a wave, one letter at a time.</p><p><a href="/remix/blog/">{{ site.data.site.say.posts }}</a></p></div><ul class="list">{% for p in remix_posts limit: 5 %}<li><a href="{{ p.url }}" data-wave data-pick="{{ forloop.index0 }}"><span>{{ p.title }}</span> <span class="dim date">{{ p.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ul></div>
   </div></section>
   <section class="ch c-contact" aria-labelledby="h-contact"><div class="glass">
     <div class="low"><div><h2 id="h-contact">Find me</h2></div><div><p class="links">{% for l in ends %}<a href="{{ l.url }}">{{ l.name }}</a> {% endfor %}</p><p><a href="#top">Back to channel one</a></p></div></div>
