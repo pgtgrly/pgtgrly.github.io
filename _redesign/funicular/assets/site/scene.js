@@ -15,7 +15,7 @@ import { time, way } from './path.js';
 import { fallen, solids, rows } from './solid.js';
 import { skins } from './skins.js';
 import { build, stand } from './cars.js';
-import { level as place, spots, works } from './works.js';
+import { level as place, spots, WHEEL, works } from './works.js';
 import { rope } from './rope.js';
 import { loose } from './loose.js';
 import { folk } from './folk.js';
@@ -27,7 +27,7 @@ import { mist } from './mist.js';
 import { burst } from './burst.js';
 import { goods } from './lift.js';
 import { along, LONG, onTrack } from './rail.js';
-import { clip, ease, max, min, mix, sin } from './paintbox.js';
+import { clip, cos, ease, max, min, mix, sin } from './paintbox.js';
 
 const canvas = document.querySelector('canvas.world');
 const words = [...document.querySelectorAll('.valley h1 span')]
@@ -176,7 +176,8 @@ async function start() {
   const together = () => 1 - ease((Math.abs(line.own.places[0] - line.own.places[1]) - 1) / 13);
   function clap() {
     crew.clap();
-    ring();
+    crew.ring();
+    say('clap');
   }
   function ring() {
     crew.ring();
@@ -248,7 +249,7 @@ async function start() {
     },
     draw,
     tap(s, x, y, at) {
-      if (at === 3) return post.again();
+      if (at === 3) return this.press(s, at);
       if (crate.inside(x, y)) return crate.tap(x, y);
       if (at === 2 && together() > 0.5) return clap();
       const both = stands.map(([a], i) => {
@@ -275,7 +276,11 @@ async function start() {
       }
     },
     press(s, at) {
-      if (at === 3) return post.again();
+      if (at === 3) {
+        crew.hop(crew.fetch);
+        say('hop');
+        return post.again();
+      }
       if (at === 1) ring();
       if (at === 2) return clap();
       this.tap(s, s.W * 0.1, s.H * 0.6, at);
@@ -370,6 +375,13 @@ async function start() {
     solid.draw(built.ground);
     const top = place(LONG + 1);
     solid.draw(built.head, rows(top.o, top.x, top.y, top.z, 1));
+    // the wheel over which the rope goes, as far round as the cars have come
+    if (now < 0.3 || now > 2.8) {
+      const w = line.own.r / WHEEL.r,
+        turned = (a, b) => [0, 1, 2].map((i) => top.x[i] * a + top.y[i] * b);
+      const o = [0, 1, 2].map((i) => top.o[i] + top.y[i] * 4.3 - top.z[i] * 4.4);
+      solid.draw(built.wheel, rows(o, turned(cos(w), sin(w)), turned(-sin(w), cos(w)), top.z, 1));
+    }
     if (now > 2.8 && now < 3.45) post.draw(solid, eye, s.W, s.H, t, tall);
 
     air.start();
@@ -432,7 +444,6 @@ async function start() {
       a = b;
     }
   }
-  if (held) window.peek = () => ({ eye, now, places: line.own.places, big, at: ground.at, line, crew });
   if (!held && !(scrollY > innerHeight * 0.02)) line.begin();
   await drive(gl, canvas, plan);
 }

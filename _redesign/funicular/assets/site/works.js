@@ -2,9 +2,9 @@
 // Everything that was built on the mountain and stays where it is: the track that splits in two and joins again, its stairs
 // and lamps, the viaduct over the gorge, the huts, the water tower, and the wheel over which the rope goes.
 import { Build } from './build.js';
-import { along, BACK, beside, END, GORGE, LONG, MIDDLE, onTrack, share, SPLITS, TUNNEL } from './rail.js';
+import { along, BACK, beside, GORGE, LONG, onTrack, share, SPLITS, TUNNEL } from './rail.js';
 import { GRAVEL, PLANKS, SHINGLES, STONE, WINDOWS } from './skins.js';
-import { BRASS, CREAM, DEEP, IRON, RED, TEAL } from './cars.js';
+import { BRASS, CREAM, DEEP, IRON, RED } from './cars.js';
 import { PI, cos, hypot, sin } from './paintbox.js';
 
 export const LAMPS = [];
@@ -151,7 +151,6 @@ export const spots = () =>
   LAMPS.flatMap((d) => [...onTrack(d, 0, -1.9, 0.4), 1])
     .concat(new Array(64).fill(0))
     .slice(0, 64);
-export const lampAt = (d, up = 0) => onTrack(d, 0, -2.5, up);
 function lamps(b) {
   for (const d of LAMPS) {
     const f = level(d, 0, -2.5, -0.6);
@@ -630,4 +629,3 @@ export function* works(gl, land, now) {
   const out = { ground: b.done(gl), head: top.done(gl), wheel: round.done(gl) };
   return out;
 }
-export { END, MIDDLE, TEAL };

@@ -127,6 +127,7 @@ export function mail(gl, sheet) {
     roll = 9,
     from = [0, 0];
   const post = [], // for each letter: seconds in the air, or -1 when it is still on board
+    stale = [], // it has been there since before the tap
     thrown = [];
   return {
     *build() {
@@ -139,13 +140,13 @@ export function mail(gl, sheet) {
       wait = near ? WAIT : 0.2;
       post.fill(near ? 9 : -1);
     },
-    // the plane does a loop, or comes back
+    // the plane does a loop and throws out more, or it comes at once. What lies there stays until the next one is on its way
     again() {
-      if (q < 0) wait = 0;
-      else roll = 0;
-      post.fill(-1);
-      if (q > 0.4) q = q > 0.72 ? -1 : q;
-      if (q < 0) wait = 0;
+      if (q < 0 || q > 0.8) {
+        q = 0.14;
+        document.dispatchEvent(new CustomEvent('noise', { detail: 'plane' }));
+      } else roll = 0;
+      post.forEach((_, i) => (stale[i] = true));
     },
     step(dt, near, many) {
       while (post.length < many) post.push(-1);
@@ -166,11 +167,11 @@ export function mail(gl, sheet) {
         post.fill(-1);
       }
       post.forEach((t, i) => {
-        if (t >= 0) post[i] = t + dt;
-        else if (q > 0.34 + 0.055 * i && q < 0.95) {
+        if (q > 0.34 + 0.055 * i && q < 0.95 && (t < 0 || stale[i])) {
           post[i] = 0;
+          stale[i] = false;
           thrown[i] = from;
-        }
+        } else if (t >= 0) post[i] = t + dt;
       });
     },
     // the plane, in the world: it goes with the window, so that it is seen in every shape of window
@@ -199,7 +200,7 @@ export function mail(gl, sheet) {
         m = sin(bank),
         Y = Y0.map((v, i) => v * c + Z0[i] * m),
         Z = Z0.map((v, i) => v * c - Y0[i] * m);
-      const k = mix(1.15, 0.92, tall);
+      const k = mix(1.4, 1.45, tall);
       solid.draw(plane.body, rows(p, X, Y, Z, k), { shade: 0 });
       const w = t * 38,
         nose = p.map((v, i) => v + X[i] * 2.75 * k);

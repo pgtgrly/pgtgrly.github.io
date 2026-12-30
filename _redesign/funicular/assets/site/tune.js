@@ -119,6 +119,19 @@ export const plan = {
         b.tap(t + d, { what: 'metal', size: 0.8, gain: 0.07 });
         b.struck(t + d, { kind: 'bell', hz: i % 2 ? 987.77 : 1174.66, gain: 0.16 - 0.02 * i, len: 1.8 });
       }),
+    // two hands, one of them of tin, and then both bells
+    clap: (b, t) => {
+      b.tap(t, { what: 'wood', size: 0.7, hard: 1, gain: 0.3 });
+      b.tap(t + 0.012, { what: 'metal', size: 0.6, gain: 0.12 });
+      [0.06, 0.2, 0.34].forEach((d, i) =>
+        b.struck(t + d, {
+          kind: 'bell',
+          hz: [1174.66, 1567.98, 1174.66][i],
+          gain: 0.13 - 0.03 * i,
+          len: 1.6,
+        }),
+      );
+    },
     hop: (b, t) => b.blown(t, { hz: 520, len: 0.14, gain: 0.11, shape: 'sine', vibrato: 7, breath: 0.15 }),
     jump: (b, t) => {
       b.whoosh(t, { from: 500, to: 2200, len: 0.7, gain: 0.12 });
