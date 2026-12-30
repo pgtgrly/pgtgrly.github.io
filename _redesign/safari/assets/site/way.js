@@ -115,6 +115,14 @@ export function way(land, W, H) {
       const pose = f.at(u, same ? dt : 0),
         from = u < LAND ? 0 : u < BACK ? LAND : BACK,
         to = u < LAND ? LAND - 1e-4 : u < BACK ? BACK - 1e-4 : 4;
+      // over the banks, never through them
+      if (f === b) {
+        const [x, y, z] = pose.at,
+          [lx, , lz] = pose.look,
+          n = Math.hypot(lx - x, lz - z);
+        const low = Math.max(...[0, 0.6, 1.4].map((d) => land.height(x + ((lx - x) / n) * d, z + ((lz - z) / n) * d))); // prettier-ignore
+        pose.at[1] = Math.max(y, low + 0.9);
+      }
       pose.u = Math.min(to, Math.max(from, late.at(u, same ? dt : 0).at[0]));
       return pose;
     },
