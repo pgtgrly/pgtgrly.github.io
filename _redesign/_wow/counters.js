@@ -65,7 +65,8 @@
       const k = triangles(mode, n) * times;
       now.draws++;
       now.triangles += k;
-      if (k > 0 && k <= 2) now.dots += cutting && cut ? Math.min(view[2] * view[3], cut[2] * cut[3]) : view[2] * view[3];
+      if (k > 0 && k <= 2)
+        now.dots += cutting && cut ? Math.min(view[2] * view[3], cut[2] * cut[3]) : view[2] * view[3];
     };
     wrap(c, 'drawArrays', (a) => drawn(a[0], a[2]));
     wrap(c, 'drawElements', (a) => drawn(a[0], a[1]));
