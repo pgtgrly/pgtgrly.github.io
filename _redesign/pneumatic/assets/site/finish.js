@@ -131,7 +131,13 @@ void main() {
     return;
   }
 #endif
-  vec3 light = body + f * (shine + ray[room] * spark) + c.rgb * (paint.a > 0.995 ? 0.0 : paint.a) * 1.6;
+  vec3 light = body + f * (shine + ray[room] * spark);
+#ifdef GOLD
+  // a lamp inside: pale in the middle, deep at the edge
+  light = light * (1.0 - 0.55 * min(paint.a, 1.0)) + mix(vec3(1.0, 0.22, 0.02), vec3(1.0, 0.72, 0.27), facing * facing) * paint.a * 1.5;
+#else
+  light += c.rgb * (paint.a > 0.995 ? 0.0 : paint.a) * 1.6;
+#endif
   float far = clamp((haze.w - P.z) * 0.00022, 0.0, 0.92);
   light = mix(light, haze.rgb, far * step(P.z, haze.w) * (1.0 - step(0.55, paint.a)));
 #ifdef PIPE

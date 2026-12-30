@@ -17,7 +17,7 @@ export function layout({ W, H, frames, name }) {
   const middle = (i) => (bottom(i) + frames[i + 1].top) / 2;
 
   // the last way has two floors: the cellar has a ceiling and a wall to the outside
-  const dug = [bottom(last - 1) + 40 * e, end.top - 24 * e];
+  const dug = [bottom(last - 1) + 105 * e, end.top - 24 * e];
   const floors = frames.map((f, i) => ({ room: i, f, low: i === last ? f.end + H + 900 : i === last - 1 ? dug[0] : middle(i) })); // prettier-ignore
   floors.splice(last, 0, { room: CELLAR, low: dug[1] });
   floors.forEach((f, i) => (f.top = i ? floors[i - 1].low : -700));

@@ -119,7 +119,7 @@ export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
         v[i] += (max(-26000, min(26000, far * 46)) - v[i] * 9.5) * dt;
         const before = d[i];
         d[i] += v[i] * dt;
-        const most = i < count - 1 ? d[i + 1] - gap(d[i]) * 0.66 : Infinity;
+        const most = i < count - 1 && m.out[i + 1] !== 2 ? d[i + 1] - gap(d[i]) * 0.66 : Infinity;
         if (d[i] > most) {
           d[i] = most;
           v[i] = min(v[i], v[i + 1]);

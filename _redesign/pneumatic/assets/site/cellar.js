@@ -20,7 +20,7 @@ export function cellar(k) {
     c.at([x, -(top + 30 * e + row * 17 * e), 1 * e], () => c.box(41 * e, 14 * e, 5 * e, 1.5 * e));
   }
   // the gauge
-  const m = [k.wide ? W * 0.42 : W * 0.47, -(top + deep * 0.5), 60 * e],
+  const m = [k.wide ? W * 0.42 : W * 0.47, -(top + deep * 0.555), 60 * e],
     r = 52 * e;
   c.at(m, { turn: [PI / 2, 0, 0] }, () => {
     c.paint(...BRASS).lathe([[0, -16 * e], [r, -16 * e], [r * 1.06, -8 * e], [r * 1.1, 6 * e], [r * 1.02, 12 * e], [r * 0.94, 8 * e], [r * 0.94, 0]], 40); // prettier-ignore
@@ -52,6 +52,7 @@ export function cellar(k) {
   const puffs = Array.from({ length: 12 }, (_, i) => {
     const b = bone();
     c.on(b).paint('#fff6ec', { rough: 1, glow: 0.12 }).ball(1, 1, 1, 10);
+    for (const [x, y, r] of [[0.9, 0.35, 0.7], [-0.8, 0.5, 0.6], [0.1, 0.95, 0.62], [-0.5, -0.6, 0.5]]) c.at([x, y, 0.2], () => c.ball(r, r, r, 8)); // prettier-ignore
     return { b, t: 9, i, p: [0, 0, 0] };
   });
   c.on(0);

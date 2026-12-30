@@ -6,7 +6,7 @@ import { abs, cos, sin, hypot, max, min, mix, ease, PI, TAU } from './paintbox.j
 
 const AWAY = 1e5,
   THROW = 1.45, // seconds from the horn to a roof
-  NEXT = 0.2; // seconds at least between two that are thrown
+  NEXT = 0.22; // seconds at least between two that are thrown
 
 // `places`: where each letter belongs on the wall: x, y, w, h. `mouth`: [x, y, z] of the bell. `horn`: that of the horn at the
 // other end, `roofs` where each belongs in the end
@@ -238,7 +238,7 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
           p[1] -= land > 0 ? (r.h * wob) / 2 : 0;
           flat(p, r.w * (1 + wob * 0.7) * mix(0.5, 1, ease(t * 3)), r.h * (1 - wob) * mix(0.5, 1, ease(t * 3)), -u * TAU * 1.25, [1, 0, 0], [0, 1, 0]); // prettier-ignore
           seen = r.w / l.p.w;
-          l.glow = land > 0 ? 0.34 + 0.4 * Math.exp(-land * 2.4) : 0;
+          l.glow = land > 0 ? 0.62 + 0.7 * Math.exp(-land * 2.4) : 0.22;
           l.room = 4;
         } else {
           const [c, d] = [cos(l.lean), sin(l.lean)];

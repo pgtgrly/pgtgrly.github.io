@@ -143,7 +143,7 @@ async function start() {
       mouth: mouth.p.map((v, i) => v - mouth.t[i] * 22 * k.e),
       horn: horn.p.map((v, i) => v + horn.t[i] * k.horn.r),
       roofs: k.roofs,
-      high: H * 0.42,
+      high: H * 0.36,
       way: pipe,
       mail: post,
       e: k.e,
@@ -292,14 +292,14 @@ async function start() {
         const { extra } = k.office;
         batches.push((extra.drawn ??= g.lumps(extra.done())));
       }
-      const dusk = ease((y - k.frames[k.last].top + H * 0.8) / (H * 0.5));
       g.draw(eye, {
         batches,
         from,
         to,
         letters,
-        haze: dusk > 0.5 ? [0.86, 0.36, 0.3, -500 * k.e] : [0.72, 0.86, 0.9, -30],
-        back: dusk > 0.5 ? [0.95, 0.65, 0.5] : [0.85, 0.93, 0.95],
+        // only the city is so far away
+        haze: [0.86, 0.36, 0.3, -500 * k.e],
+        back: [0.95, 0.65, 0.5],
         area: [-60, W + 60, -y - H - 60, -y + 60],
         around: env,
         blinds: holes,

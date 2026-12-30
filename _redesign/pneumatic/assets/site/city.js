@@ -3,7 +3,7 @@
 import { aim, stand, times } from './clay.js';
 import { BRASS, bell } from './fittings.js';
 import { cut } from './prints.js';
-import { clip, ease, max, min, mix, random, sin, cos, PI } from './paintbox.js';
+import { clip, ease, max, min, mix, random, sin, PI } from './paintbox.js';
 
 // where the ten letters stand in the end: seen from the last stop they are written across the window
 export function roofs({ W, H, e, far, frames, last, wide, marks, eyeAtEnd }) {
@@ -91,10 +91,22 @@ export function city(k) {
       else if (kind < 0.55) c.at([x, top + w * 0.28, z], () => c.rod(w * 0.5, w * 0.6, 4, 0));
       else if (kind < 0.8) c.at([x + w * 0.2, top + w * 0.2, z], () => c.box(w * 0.14, w * 0.5, w * 0.14));
     }
+  const back = -660 * e, // behind the ten houses
+    deep = (k.far - back) / k.far,
+    middle = [W / 2 + k.eyeAtEnd.x, -(f.top + H / 2) + k.eyeAtEnd.y];
+  const perch = [middle[0] + ((k.wide ? W * 0.9 : 62 * e) - middle[0]) * deep, middle[1] + (-(f.top + 118 * e) - middle[1]) * deep, back]; // prettier-ignore
+  const DARK = ['#2a1a4a', { rough: 0.45, gloss: 0.6 }],
+    PALE = ['#e8dcf0', { rough: 0.55, gloss: 0.5 }];
+  c.on(0)
+    .paint(...DARK)
+    .at([perch[0], perch[1] - 130 * e, perch[2]], () => c.rod(2.6 * e, 260 * e, 8));
   // the ten houses that wait for a letter
   const houses = places.map((r, i) => {
     const b = bone(),
-      foot = r.at[1] - r.h / 2 - 9 * e,
+      halo = bone(),
+      // the roofs are uneven, the letters are not
+      stilt = [9, 17, 6, 22, 12, 19, 7, 15, 10, 20][i % 10] * e,
+      foot = r.at[1] - r.h / 2 - stilt,
       w = r.w + 13 * e * r.k,
       colour = ['#2a1a4c', '#33205a', '#241646'][i % 3];
     c.on(0).paint(colour, { rough: 0.8, gloss: 0.2 });
@@ -104,13 +116,17 @@ export function city(k) {
     );
     c.paint('#1c1238', { rough: 0.6 });
     for (const s of [-1, 1])
-      c.at([r.at[0] + s * r.w * 0.28, foot + 5 * e, r.at[2]], () => c.box(2.5 * e, 14 * e, 2.5 * e));
+      c.at([r.at[0] + s * r.w * 0.28, foot + stilt / 2, r.at[2]], () =>
+        c.box(2.5 * e, stilt + 6 * e, 2.5 * e),
+      );
     c.on(b).paint('#ffffff', { rough: 0.9, glow: 0.25 });
     for (let q = 0; q < 4; q++)
       c.at([r.at[0], foot - w * 0.88 * (q + 0.55), r.at[2] - 3.4 * e], () =>
         c.sheet(w * 0.88, w * 0.88, cut('windows')),
       );
-    return { b, lit: 0, want: 0 };
+    c.on(halo).paint('#ffffff', { rough: 1, glow: 0.5 });
+    c.sheet(1, 1, cut('halo'));
+    return { b, halo, r, lit: 0, want: 0 };
   });
   c.on(0);
 
@@ -133,12 +149,6 @@ export function city(k) {
 
   /* ---- the heron on its vane ---- */
   const [vane, left, right, head] = [bone(), bone(), bone(), bone()];
-  const perch = [k.wide ? W * 0.9 : 56 * e, -(f.top + 128 * e), -90 * e];
-  const DARK = ['#2a1a4a', { rough: 0.45, gloss: 0.6 }],
-    PALE = ['#e8dcf0', { rough: 0.55, gloss: 0.5 }];
-  c.on(0)
-    .paint(...DARK)
-    .at([perch[0], perch[1] - 130 * e, perch[2]], () => c.rod(2.6 * e, 260 * e, 8));
   c.on(vane).paint(...BRASS);
   c.at([0, -6 * e, 0], { turn: [0, 0, PI / 2] }, () => c.rod(2 * e, 74 * e, 8));
   c.at([42 * e, -6 * e, 0], { turn: [0, 0, -PI / 2] }, () => c.rod(8 * e, 15 * e, 4, 0));
@@ -181,7 +191,7 @@ export function city(k) {
     low,
     sill,
     heron(x, y, eye) {
-      const [a, b, big] = eye.seen(perch[0], perch[1] + 40 * e, perch[2]);
+      const [a, b, big] = eye.seen(perch[0], perch[1] + 60 * e, perch[2]);
       if (Math.hypot(a - x, b - y) > 62 * e * big) return false;
       flap = 0;
       gust = 7;
@@ -211,6 +221,8 @@ export function city(k) {
         moves ||= Math.abs(h.want - h.lit) > 0.01;
         h.lit += (h.want - h.lit) * min(1, dt * 6);
         set(h.b, stand([0, 0, 0]), [0, 0, 0, h.lit * 0.55 - 0.2]);
+        const [x, y, z] = h.r.at;
+        set(h.halo, h.lit > 0.02 ? stand([x, y, z - (9 - i * 0.4) * e], { big: h.r.h * 2.5 * h.lit }) : null);
       });
       blast = max(0, blast - dt * 3.4);
       joy = max(0, joy - dt * 0.7);
@@ -221,7 +233,7 @@ export function city(k) {
       gust *= Math.exp(-dt * 1.3);
       wind += gust * dt;
       const turn = 0.35 * sin(k.time * 0.5) + wind + (k.awake > 0 ? 0.05 * sin(k.time * 2.3) : 0);
-      const v = stand(perch, { turn: [0, turn + (cos(turn) < -2 ? PI : 0), 0], big: 1.18 });
+      const v = stand(perch, { turn: [0, turn, 0], big: 1.1 * deep });
       set(vane, v);
       const beat = flap < 1.6 ? sin(flap * 15) * (1 - flap / 1.6) + (1 - flap / 1.6) * 0.6 : 0;
       set(left, times(v, stand([2 * e, 42 * e, 0], { turn: [-beat * 1.5, 0, 0] })));

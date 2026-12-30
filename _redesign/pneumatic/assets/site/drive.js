@@ -224,7 +224,7 @@ export async function drive(gl, canvas, plan) {
   if (held) {
     window.photograph = photo;
     // goes on from there, for a row of pictures
-    photo.on = (n) => (run(n), paint());
+    photo.on = (n) => (position(), run(n), paint());
     document.title += ' ready';
   } else go();
 

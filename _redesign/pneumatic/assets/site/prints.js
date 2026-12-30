@@ -16,6 +16,7 @@ export const CUTS = {
   poster: (i) => [336 + i * 160, 336, 144, 176],
   post: () => [640, 0, 128, 64],
   thin: () => [776, 128, 240, 32],
+  halo: () => [776, 168, 128, 128],
 };
 const E = 1.5; // px that stay empty at the edge of a print, so that a neighbour doesn't show
 export const cut = (name, i = 0) => {
@@ -253,6 +254,12 @@ export function* prints(kit, { name, tiles, apps, face }) {
       c.lineTo(k * 30 + 12, 0);
       c.fill();
     }
+  });
+  fit(c, 'halo', 0, (w) => {
+    const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    for (const [at, a] of [[0, 0.8], [0.35, 0.42], [0.7, 0.1], [1, 0]]) g.addColorStop(at, `rgba(255,150,60,${a})`); // prettier-ignore
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, w);
   });
   fit(c, 'windows', 0, (w, h) => {
     const some = random(5);

@@ -146,7 +146,7 @@ export function front(k) {
       const off = post.lead > 0 ? 1 : 0,
         still = away === off;
       away = off ? min(1, away + dt / 1.1) : max(0, away - dt / 1.4);
-      const x = mix(W * 0.4 - 108 * e, W + 110 * e, away ** (off ? 1.6 : 1));
+      const x = mix(X - 94 * e, W + 110 * e, away ** (off ? 1.6 : 1));
       crew.fetch({
         at: [x, -L + (away > 0.55 ? sin(((away - 0.55) / 0.45) * PI) * 40 * e : 0), Z + 76 * e],
         sit: 1 - min(1, away * 7),
