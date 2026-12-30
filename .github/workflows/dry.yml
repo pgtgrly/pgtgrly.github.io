@@ -1,0 +1,27 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+name: The loaders alone
+on:
+  push:
+    paths: ['look/dry.json']
+permissions:
+  contents: write
+jobs:
+  dry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: { path: look/site, ref: claude/world-loaders, fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: '24' }
+      - run: |
+          cd look && mkdir -p out && cp dry.json job.json && (npm install --no-audit --no-fund playwright@latest && npx playwright install --with-deps chromium >/dev/null && (command -v ffmpeg || sudo apt-get install -y -q ffmpeg >/dev/null)) 
+          python3 dry.py site dry $(python3 -c "import json;print(' '.join(json.load(open('job.json'))['names']))")
+          timeout 25m node run.mjs "$(python3 -c "import json;print(' '.join(json.load(open('job.json'))['names']))")"
+      - run: |
+          SLOT=$(python3 -c "import json;print(json.load(open('look/dry.json')).get('slot','-dry'))")
+          rm -rf /tmp/keep && mkdir /tmp/keep && cp -r look/out/. /tmp/keep/
+          git config user.name Claude && git config user.email noreply@anthropic.com
+          rm -rf look/site look/node_modules look/out look/dry && git checkout -q --orphan pics && git rm -rfq . && mkdir -p pics && cp -r /tmp/keep/. pics/ && echo "${{ github.sha }}" > pics/of.txt
+          git add -A pics && git commit -q -m "What the loaders look like" && git push -q -f origin pics:claude/world-loaders-pics$SLOT

@@ -1,7 +1,9 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # For a short time only: opens the worlds of claude/world-loaders in a real browser, for the loading screens. This branch goes away again.
 name: Look at the loaders
-on: push
+on:
+  push:
+    paths: ["look/job.json"]
 permissions:
   contents: write
 jobs:
