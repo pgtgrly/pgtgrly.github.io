@@ -1,1 +1,1 @@
-{"mode": "frames", "machines": 7, "most": 300, "slot": "-fm", "ref": "master", "card": true, "longest": 150000, "shot": true, "names": ["truck", "nighttrain", "varnish", "wok", "morphogen", "cumulus", "abyss"]}
+{"mode": "frames", "machines": 7, "most": 300, "slot": "-fn", "ref": "claude/world-loaders-next", "card": true, "longest": 150000, "shot": true, "names": ["truck", "nighttrain", "varnish", "wok", "morphogen", "cumulus", "abyss"]}
