@@ -12,8 +12,8 @@ Whoever draws one says so here first, so that nobody draws the same one twice. "
 | exhibit, exploded, garden, glass, greetings, kabuto, kaleido, kinegram, kolam | round 8 |
 | longcount, loom, mountain, murmur, outbreak, overworld, pinball, planisphere, popup | round 9 |
 | powder, rivals, scope, tether, tide, town, windhorse, yarn | round 10 |
-| sunbeam, heliostat, lanterns, ebru, air, backstage, banknote, blink, carryon, cola, crontab, cutthrough, dominoes, erased, ferro, fireworks, flaps, fossil, foxtrot, fude, goldleaf, halflight, ink, insideout, instant, kitchen, latecolour, loading, marble, morphogen, naturalia, nighttrain, onelitre, origami, platformer, pointers, pour, quill, redline, singularity, slime, soap, spores, spray, trip, unseen, walkers, woods, zoom, firefly | drawn again, live |
-| aurora, kintsugi, locks, luthier, nesting, pneumatic, safari, typesetter, patang | with their new worlds, on their way |
+| sunbeam, heliostat, lanterns, ebru, air, backstage, banknote, blink, carryon, cola, crontab, cutthrough, dominoes, erased, ferro, fireworks, flaps, fossil, foxtrot, fude, goldleaf, halflight, ink, insideout, instant, kitchen, latecolour, loading, marble, morphogen, naturalia, nighttrain, onelitre, origami, platformer, pointers, pour, quill, redline, singularity, slime, soap, spores, spray, trip, unseen, walkers, woods, zoom, firefly, typesetter | drawn again, live |
+| aurora, kintsugi, locks, luthier, nesting, pneumatic, safari, patang, cinema | with their new worlds, on their way |
 | the other worlds with only a PG that fills up | with their new worlds |
 | below, torch, newyork, stepwell, timessquare, asleep, cumulus, globes, groove, kingdom, truck, shadow, taper, mainframe, piano, library, rainpane, petrichor, varnish, workshop, wok | good as they are: a last look at the end |
 | ruins | with its new world, on its own branch |
