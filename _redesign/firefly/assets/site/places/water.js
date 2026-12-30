@@ -48,11 +48,14 @@ export function water(tools) {
     shake = 0;
 
   function* paint() {
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 3; i++) {
       q['petal' + i] = S.paint(124, 50, (c) => P.petal(c, 118, 48, i), { ax: 0.02 });
+      yield;
+    }
     q.core = S.paint(112, 74, P.heartOf, { ax: 0.5, ay: 0.82 });
     yield;
     q.pad0 = S.paint(180, 180, (c) => P.pad(c, 86, 4), { fine: S.fine * 0.8 });
+    yield;
     q.pad1 = S.paint(140, 140, (c) => P.pad(c, 66, 9, ['#2a5f62', '#4f9a7c', '#d9ea96']), {
       fine: S.fine * 0.8,
     });
@@ -60,6 +63,7 @@ export function water(tools) {
     q.rushes = S.paint(230, 270, (c) => P.rushes(c, 250, 6), { ax: 0.5, ay: 0.98 });
     yield;
     q.wing = S.paint(92, 158, P.wing, { ax: 0.02, ay: 0.32 });
+    yield;
     q.moth = S.paint(54, 66, P.moth, { ay: 0.5 });
   }
 

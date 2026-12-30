@@ -19,12 +19,14 @@
 // A thing with `lit` below 0 has water in it, wherever it was painted in pure blue, and tint is then [the line it mirrors at
 // in px, how much it is stretched, how rough it is].
 import { STARS } from './sky.js';
+import { max, min } from './paintbox.js';
 
-const ACROSS = 5, // pieces of a strip that can bend
+const ACROSS = 8, // pieces of a strip that can bend
+  KINDS = 256, // paintings at most
   SIZE = 24, // numbers for each
   GAP = 6,
   LEVELS = 4;
-const SOLID = '0.985'; // as good as opaque
+const SOLID = '0.9'; // as good as opaque
 const PLACES = ['at', 'where', 'shape', 'part', 'kind', 'tint', 'more'];
 
 const VERTEX = `#version 300 es
@@ -33,27 +35,36 @@ in vec2 at;
 in vec4 where, shape, part, kind, tint, more;
 uniform vec4 view;
 uniform float solid;
+uniform highp sampler2D hull;
 out vec2 uv, p, q;
 flat out vec4 how, colour, turned;
 flat out vec3 front, back;
+invariant gl_Position;
 void main() {
-  q = at;
-  uv = part.xy + at * part.zw;
+  // most paintings leave a lot of their sheet empty: only what lies between its first and its last dot is looked at
+  vec2 on = at;
+  float flip = more.z < 0.0 ? -1.0 : 1.0;
+  if (kind.x >= 0.0) {
+    vec2 ends = texelFetch(hull, ivec2(int(at.x * ACROSS.0 + 0.5), int(abs(more.z) - 0.5)), 0).xy;
+    on.y = mix(ends.x, ends.y, at.y);
+  }
+  q = on;
+  uv = part.xy + on * part.zw;
   how = kind;
   colour = tint;
-  vec2 d = (at - more.xy) * shape.xy;
+  vec2 d = (on - more.xy) * shape.xy;
   if (kind.x < 0.0) {
     turned = shape;
     p = where.xy + (at * 2.0 - 1.0) * shape.x;
   } else {
     if (abs(shape.z) > 0.002) {
-      float r = shape.x / shape.z, a = shape.z * (at.x - more.x);
+      float r = shape.x / shape.z, a = shape.z * (on.x - more.x);
       d = vec2(sin(a) * (r - d.y), r - cos(a) * (r - d.y));
     }
     d.x -= shape.w * d.y;
     float s = sin(where.z), c = cos(where.z);
-    turned = vec4(c, s, more.z, 0.0);
-    d.x *= more.z;
+    turned = vec4(c, s, flip, 0.0);
+    d.x *= flip;
     p = where.xy + mat2(c, s, -s, c) * d;
   }
   vec3 off = where.w - vec3(0.86, 0.5, 0.14); // lights far away, half way, and near
@@ -61,8 +72,23 @@ void main() {
   back = 1.0 - smoothstep(-0.24, 0.02, off);
   gl_Position = vec4((p / view.xy * 2.0 - 1.0) * vec2(1.0, -1.0), more.w, 1.0);
   // lights, and what shines or is fading, are never solid
-  if (solid > 0.5 && (kind.x < 0.0 || kind.w < SOLID || tint.a > 0.2)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-}`.replace('SOLID', SOLID);
+  if (solid > 0.5 && (kind.x < 0.0 || kind.w < 0.98 || tint.a > 0.2)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+}`
+  .replace('SOLID', SOLID)
+  .replace('ACROSS', ACROSS);
+
+// which dots are solid, and nothing else
+const OUTLINE = `#version 300 es
+precision highp float;
+precision mediump sampler2DArray;
+uniform sampler2DArray pages;
+in vec2 uv;
+flat in vec4 how;
+out vec4 o;
+void main() {
+  if (texture(pages, vec3(uv, how.x), how.y < 0.0 ? -0.5 : 0.0).a * how.w < ${SOLID}) discard;
+  o = vec4(0.0);
+}`;
 
 const PAINT = (deep) => `#version 300 es
 precision highp float;
@@ -71,7 +97,7 @@ uniform sampler2DArray pages, form;
 uniform sampler2D light, mist, noise, ripple;
 uniform vec4 view, words[2];
 uniform vec3 night, air, green, warm, spill, high, low;
-uniform float time, hush, solid;
+uniform float time, hush;
 in vec2 uv, p, q;
 flat in vec4 how, colour, turned;
 flat in vec3 front, back;
@@ -126,7 +152,8 @@ void main() {
   }
   vec4 t = texture(pages, vec3(uv, how.x), how.y < 0.0 ? -0.5 : 0.0);
   // most of a leaf's sheet is empty, and nothing has to be worked out for that
-  if (t.a * how.w < (solid > 0.5 ? ${SOLID} : 0.006)) discard;
+  if (t.a * how.w < 0.006) discard;
+  if (how.w > 0.98 && t.a * how.w >= ${SOLID}) t = vec4(t.rgb / t.a, 1.0);
   vec3 c = t.rgb / max(t.a, 0.004);
   vec2 v = p / view.xy;
   vec4 L = textureLod(light, v, 0.0), M = textureLod(mist, v, 0.0);
@@ -172,7 +199,7 @@ void main() {
   // too bright goes towards white and keeps its colour on the way
   float most = max(c.r, max(c.g, c.b));
   if (most > 0.86) c *= (0.86 + (1.0 - exp((0.86 - most) * 1.6)) * 0.2) / most;
-  o = vec4(c, 1.0) * (t.a * how.w);
+  o = vec4(c, 1.0) * (t.a > 0.999 && how.w > 0.98 ? 1.0 : t.a * how.w);
 }`;
 
 // Which way a thing bulges, from its outline and from what is lighter on it, and how thick it is there
@@ -201,6 +228,7 @@ void main() {
 export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, deep = false } = {}) {
   const { gl } = kit,
     paint = kit.program(PAINT(deep), VERTEX, PLACES),
+    outline = kit.program(OUTLINE, VERTEX, PLACES),
     form = kit.program(FORM);
   const numbers = new Float32Array(most * SIZE),
     sorted = new Float32Array(most * SIZE),
@@ -284,6 +312,44 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
   const canvas = document.createElement('canvas'),
     spare = [];
 
+  /* ---- where each painting begins and ends, from left to right ---- */
+  const ends = new Uint8Array((ACROSS + 1) * KINDS * 4).fill(255),
+    hull = kit.texture(false, gl.NEAREST);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, ACROSS + 1, KINDS);
+  let kinds = 0,
+    told = false;
+  function edges(id, c, W, H) {
+    const dots = c ? c.getImageData(0, 0, W, H).data : null,
+      above = new Array(ACROSS).fill(dots ? H : 0),
+      below = new Array(ACROSS).fill(dots ? 0 : H);
+    if (dots)
+      for (let x = 0; x < W; x++) {
+        const i = min(ACROSS - 1, ((x * ACROSS) / W) | 0);
+        let a = 0,
+          b = H - 1;
+        while (a < above[i] && dots[(a * W + x) * 4 + 3] < 3) a++;
+        above[i] = min(above[i], a);
+        while (b > below[i] && dots[(b * W + x) * 4 + 3] < 3) b--;
+        below[i] = max(below[i], b);
+      }
+    for (let i = 0; i <= ACROSS; i++) {
+      const a = min(above[max(0, i - 1)], above[min(ACROSS - 1, i)]) - 3,
+        b = max(below[max(0, i - 1)], below[min(ACROSS - 1, i)]) + 4,
+        k = (id * (ACROSS + 1) + i) * 4;
+      ends[k] = max(0, Math.floor((a / H) * 255));
+      ends[k + 1] = max(ends[k], min(255, Math.ceil((b / H) * 255)));
+    }
+    told = false;
+  }
+  function tell() {
+    told = true;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, hull);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, ACROSS + 1, KINDS, gl.RGBA, gl.UNSIGNED_BYTE, ends);
+  }
+
   let n = 0;
   const plain = {};
   function next(z) {
@@ -307,17 +373,19 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       }
       canvas.width = W;
       canvas.height = H;
-      const c = canvas.getContext('2d');
+      const c = canvas.getContext('2d', { willReadFrequently: true });
       c.lineCap = c.lineJoin = 'round';
       c.setTransform(scale, 0, 0, scale, corner ? 0 : W * ax, corner ? 0 : H * ay);
       draw(c);
+      const id = kinds++ % KINDS;
+      edges(id, c, W, H);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, book);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, at.x, at.y, at.i, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
       canvas.width = canvas.height = 1;
-      return { w, h, ax, ay, i: at.i, u: at.x / side, v: at.y / side, uw: W / side, vh: H / side };
+      return { id, w, h, ax, ay, i: at.i, u: at.x / side, v: at.y / side, uw: W / side, vh: H / side };
     },
     // the same piece with something else on it. `quick`: a small one for every picture, without its bulges
     redo(s, draw, quick = false) {
@@ -353,6 +421,8 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
         c.canvas,
       );
       if (!quick) sheets[s.i].fresh = true;
+      if (!s.anew) edges(s.id);
+      s.anew = true;
     },
     finish() {
       for (const page of sheets) page.due ||= page.fresh;
@@ -388,7 +458,7 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       a[k + 19] = o.glow ?? 0;
       a[k + 20] = s.ax;
       a[k + 21] = s.ay;
-      a[k + 22] = o.flip ? -1 : 1;
+      a[k + 22] = (o.flip ? -1 : 1) * (s.id + 1);
     },
     spark(x, y, r, colour, bright, o = plain) {
       if (n >= most || bright < 0.004) return;
@@ -409,9 +479,10 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       a[k + 18] = colour[2];
       a[k + 19] = 0;
     },
-    // `behind` draws what is seen where nothing is. First all that is solid, the nearest first, so that nobody works out what
-    // is covered anyway; then the rest over it, the farthest first
+    // First only how near the solid things are, so that nobody works out the colours of what is covered anyway. `behind` draws
+    // what is seen where nothing is; then come all the cut-outs, the farthest first
     draw(W, H, values, behind) {
+      if (!told) tell();
       const list = order.subarray(0, n).sort((a, b) => deepness[b] - deepness[a] || a - b);
       for (let i = 0; i < n; i++) {
         const from = list[i] * SIZE,
@@ -423,26 +494,28 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, sorted, 0, n * SIZE);
       gl.bufferSubData(gl.ARRAY_BUFFER, numbers.byteLength, turnedRound, 0, n * SIZE);
-      const all = { pages: book, form: bulges, view: [W, H, 0, 0], ...values };
+      const all = { pages: book, form: bulges, hull, view: [W, H, 0, 0], ...values };
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.depthFunc(gl.LESS);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND);
-      kit.use(paint, { ...all, solid: 1 });
+      gl.colorMask(false, false, false, false);
+      kit.use(outline, { ...all, solid: 1 });
       gl.bindVertexArray(vaos[1]);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, ACROSS * 2 + 2, n);
+      gl.colorMask(true, true, true, false);
       gl.depthMask(false);
       gl.depthFunc(gl.LEQUAL);
       gl.depthRange(1, 1);
       behind();
       gl.depthRange(0, 1);
-      gl.depthFunc(gl.LESS);
       kit.use(paint, { ...all, solid: 0 });
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.bindVertexArray(vaos[0]);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, ACROSS * 2 + 2, n);
+      gl.colorMask(true, true, true, true);
       gl.disable(gl.BLEND);
       gl.disable(gl.DEPTH_TEST);
       gl.bindVertexArray(null);
@@ -450,12 +523,14 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
     },
     empty() {
       for (const page of sheets) Object.assign(page, { rows: [], y: 0 });
+      kinds = 0;
     },
     get used() {
       return [sheets.map((p) => +(p.y / side).toFixed(2)), n];
     },
     putAway() {
       gl.deleteFramebuffer(frame);
+      gl.deleteFramebuffer(from);
       gl.deleteBuffer(strip);
       gl.deleteBuffer(buffer);
       for (const v of vaos) gl.deleteVertexArray(v);

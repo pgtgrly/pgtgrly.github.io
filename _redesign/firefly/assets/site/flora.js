@@ -21,28 +21,34 @@ export function flora(S) {
   return {
     q,
     *first() {
-      for (let i = 0; i < 3; i++)
+      for (let i = 0; i < 3; i++) {
         q['grass' + i] = S.paint(190, 170, (c) => tuft(c, i), { ax: 0.5, ay: 0.98 });
-      yield;
+        yield;
+      }
       q.heart = S.paint(330, 260, leaf, { ax: 0.36, ay: 0.5 });
       // the same ones so close to the eye that they are not sharp
       q.softheart = S.paint(330, 260, leaf, { ax: 0.36, ay: 0.5, fine: 0.13 });
+      yield;
       q.softblade = S.paint(330, 96, long, { ax: 0.01, ay: 0.4, fine: 0.15 });
       yield;
       q.fern = S.paint(330, 250, (c) => fern(c, 310, { ink: inks(3) }), { ax: 0.02, ay: 0.42 });
+      yield;
       q.palm = S.paint(150, 170, (c) => palm(c, 160, { seed: 5 }), { ax: 0.5, ay: 0.98 });
     },
     *others() {
       q.slope = S.paint(600, 240, (c) => slope(c, 600, 240, 7), { corner: true, ax: 0.5, ay: 0.2 });
       yield;
       q.sheet = S.paint(24, 24, (c) => { c.fillStyle = WATER; c.fillRect(0, 0, 24, 24); }, { corner: true, ax: 0.5, ay: 0, fine: 1 }); // prettier-ignore
+      yield;
       q.dyke = S.paint(520, 74, (c) => dyke(c, 520, 74, 4), { corner: true, ax: 0.5, ay: 0.55 });
+      yield;
       q.plum = S.paint(
         250,
         200,
         (c) => heart(c, 114, { ink: inks('plum'), vein: '#ffb0c0', seed: 21, dew: 8 }),
         { ax: 0.36, ay: 0.5 },
       );
+      yield;
       q.banana = S.paint(
         420,
         130,
@@ -54,9 +60,11 @@ export function flora(S) {
         ax: 0.01,
         ay: 0.36,
       });
+      yield;
       q.sprig = S.paint(290, 210, (c) => sprig(c, 270, { ink: inks(0), berries: 9 }), { ax: 0.02, ay: 0.56 });
       yield;
       q.bamboo = S.paint(230, 200, (c) => bamboo(c, 230, {}), { ax: 0.02, ay: 0.3 });
+      yield;
       q.trunk = S.paint(120, 480, (c) => trunk(c, 120, 480, 4), { corner: true, ax: 0.5, ay: 0.5 });
     },
   };

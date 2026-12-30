@@ -4,7 +4,7 @@
 import { nameRows } from '../words.js';
 import { random, mix, sin, clip, max, min, ease } from '../paintbox.js';
 import { copse, ridge, paddy, hut, bank, wisp } from '../paint/hill.js';
-import { written } from '../lettering.js';
+import { learn, written } from '../lettering.js';
 import { flies } from '../flies.js';
 import { things } from '../things.js';
 import { flash } from '../beat.js';
@@ -36,21 +36,22 @@ export function hills(tools) {
       yield;
     }
     box('ridge', 700, 110, (c) => ridge(c, 700, 110, 2.1), { fine: 0.7 });
+    yield;
     box('ridge2', 700, 90, (c) => ridge(c, 700, 90, 5.3), { fine: 0.7 });
     yield;
     const w = min(760, ((s.W / s.H) * 820 + 80) | 0);
     box('paddy', w, 200, (c) => paddy(c, w, 200, 4), { ay: 0 });
     yield;
     // where the lights of the name sit is found out here, so that laying the place out is quick
-    written(
+    yield* learn(
       innerWidth < innerHeight * 1.05 ? nameRows : [nameRows.filter(Boolean).join(' ')],
-      { x: 0, y: 0, w: 9, h: 9 },
       MANY[level()][0],
     );
     yield;
     box('bank', 520, 170, (c) => bank(c, 520, 170, 3));
     yield;
     box('wisp', 520, 150, (c) => wisp(c, 520, 150, 8), { ax: 0, ay: 0, fine: 0.16 });
+    yield;
     q.hut = S.paint(100, 92, (c) => hut(c, 1), { ax: 0.5, ay: 0.94 });
   }
 

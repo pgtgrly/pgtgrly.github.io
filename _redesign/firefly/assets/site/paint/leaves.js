@@ -384,7 +384,7 @@ export function crown(c, x, y, R, r, ink, flat = 0.8) {
   const dab = max(1.3, R * 0.062);
   for (const [a, b, q] of lumps) {
     c.fillStyle = '#17394a';
-    c.globalAlpha = 0.95;
+    c.globalAlpha = 1;
     c.beginPath();
     c.ellipse(a, b + q * 0.1, q * 1.03, q * 0.95, 0, 0, TAU);
     c.fill();

@@ -5,7 +5,7 @@
 import { nameRows } from '../words.js';
 import { random, mix, sin, clip, max, min, ease, PI } from '../paintbox.js';
 import { WATER, specks } from '../paint/hill.js';
-import { written } from '../lettering.js';
+import { learn, written } from '../lettering.js';
 import { flies } from '../flies.js';
 import { things } from '../things.js';
 import { flash } from '../beat.js';
@@ -28,6 +28,7 @@ export function valley(tools) {
     over = things(T, q);
   let host = null,
     name = null,
+    letters = null, // the name while it is being spelt
     stars = [],
     spell = null,
     patches = [],
@@ -41,22 +42,26 @@ export function valley(tools) {
     here = 0;
 
   function* paint() {
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 3; i++) {
       q['specks' + i] = S.paint(210, 60, (c) => specks(c, 210, 60, 5 + i * 9, 80), {
         corner: true,
         ax: 0.5,
         ay: 0.5,
         fine: S.fine * 1.1,
       });
-    yield;
+      yield;
+    }
     q.lake = S.paint(24, 24, (c) => { c.fillStyle = WATER; c.beginPath(); c.ellipse(12, 12, 11.6, 11.6, 0, 0, 7); c.fill(); }, { corner: true, ax: 0.5, ay: 0, fine: 3 }); // prettier-ignore
-    const box = { x: 0, y: 0, w: 9, h: 9 };
     yield;
-    written(innerWidth < innerHeight * 1.05 ? nameRows : line(), box, NAME[level()], ON_HILL);
-    yield;
-    written(line(), box, NAME[level()], IN_SKY);
+    yield* spelling();
   }
 
+  // finding places for the lights of both names takes a while: a little at a time
+  function* spelling() {
+    yield* learn(innerWidth < innerHeight * 1.05 ? nameRows : line(), NAME[level()], ON_HILL);
+    yield;
+    yield* learn(line(), NAME[level()], IN_SKY);
+  }
   const line = () => [nameRows.filter(Boolean).join(' ')];
 
   function lay({ path, frame, words }) {
@@ -337,9 +342,19 @@ export function valley(tools) {
           least: 4,
         });
 
-      if (!name && u > 3.66) spell();
+      if (!name && u > 3.62) {
+        letters ??= spelling();
+        const now = tools.s.held || tools.s.calm;
+        let done;
+        do done = letters.next().done;
+        while (now && !done);
+        if (done) {
+          spell();
+          letters = null;
+        }
+      }
       if (n === 0 && on > 0.004 && u > 3.72)
-        for (const p of name) {
+        for (const p of name ?? []) {
           T.light(p.x, p.y, SLOPE + 9, 2.1 * p.big, BODY, on * 1.1 * clip((u - 3.72) / 0.12), {
             throws: 3,
             power: 0.09,

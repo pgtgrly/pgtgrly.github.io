@@ -55,7 +55,9 @@ export function jar(tools) {
     q.bark = S.paint(560, 260, (c) => bark(c, 560, 260, 5), { corner: true, ax: 0.5, ay: 0 });
     yield;
     q.back = S.paint(234, 214, J.back, { ay: 0.97 });
+    yield;
     q.front = S.paint(234, 214, J.front, { ay: 0.97, fine: S.fine * 1.15 });
+    yield;
     q.lid = S.paint(184, 40, J.lid, { ax: 0.03, ay: 0.72 });
     yield;
     yield* toy.paint();

@@ -9,8 +9,8 @@ import { things } from '../things.js';
 import { BODY, GOLD } from '../moods.js';
 
 const FROM = -231,
-  APART = 5.2, // metres from one tree to the next one on that side
-  TREES = 7, // on each side
+  LONG = 36, // metres from the first tree to the last one
+  TREES = { full: 7, light: 5, still: 7 }, // on each side
   CALL = 3.36, // of the way
   GATE = -270, // the thicket at its end
   M = 0.031,
@@ -38,14 +38,16 @@ export function river(tools) {
   function lay(at) {
     const { W, H } = at.path.eye(3),
       r = random(90),
+      trees = TREES[level()],
+      apart = LONG / trees,
       aside = 3.1 + 4.6 * clip((W / H - 0.45) / 1.1);
     path = at.path;
     surface = at.surface;
     stuff.from(path.eye(3));
     glow.clear();
-    for (let i = 0; i < TREES * 2; i++) {
+    for (let i = 0; i < trees * 2; i++) {
       const s = i % 2 ? 1 : -1,
-        z = FROM - (i / 2) * APART - r(),
+        z = FROM - (i / 2) * apart - r(),
         x = path.near(z)[0] + s * (aside + r() * 0.7),
         y = surface(z) + 0.12;
       stuff.stand('stilts', x, y, z, M * mix(0.92, 1.1, r()), { flip: s > 0, haze: 0.03, close: 3.4, big: 7 }); // prettier-ignore
@@ -57,7 +59,7 @@ export function river(tools) {
         stuff.stand('clump' + Math.floor(r() * 2), px, py, z + near, m, { haze: 0.03, close: 3.4, big: 6, flip: r() < 0.5, turn: (r() - 0.5) * 0.3 }); // prettier-ignore
         const light = { q: q['glow' + ((i + k) % 3)], x: px, y: py, z: z + near + 0.1, m: m * 1.05, throws: 2.1, power: 1.3, big: 6, phase: (s > 0 ? 0.5 : 0) + 0.07 * r(), pace: 1, side: s }; // prettier-ignore
         glow.add(light);
-        if (k < 3)
+        if (k < (level() === 'full' ? 3 : 2))
           glow.add({ ...light, y: 2 * y - py + 0.5, z: z + 1.6, tall: -0.8, bright: 0.6, throws: 0 });
       }
     }
@@ -69,19 +71,19 @@ export function river(tools) {
     }
     // the river ends in a thicket. It opens before whoever comes, and what lies behind it is another valley
     const [gx, gy] = path.near(GATE),
-      cols = Math.ceil(1.6 + (4.2 * W) / H);
+      cols = Math.ceil(1.6 + (3.6 * W) / H);
     gate = [];
-    for (let j = 0; j < 6; j++)
+    for (let j = 0; j < 5; j++)
       for (let i = 0; i < cols; i++) {
-        const px = gx + (i - (cols - 1) / 2) * 3.4 + (j % 2 ? 0.9 : -0.9) + (r() - 0.5) * 2.2,
-          p = { x: px, y: gy + (j - 2.5) * 2.6 + (r() - 0.5) * 1.9, z: GATE - r() * 0.9, m: mix(0.017, 0.026, r()), side: px < gx ? -1 : 1, how: { haze: 0.02, close: 2, big: 9, turn: (r() - 0.5) * 0.5, flip: r() < 0.5 } }; // prettier-ignore
+        const px = gx + (i - (cols - 1) / 2) * 3.9 + (j % 2 ? 0.9 : -0.9) + (r() - 0.5) * 2.2,
+          p = { x: px, y: gy + (j - 2) * 3 + (r() - 0.5) * 1.9, z: GATE - r() * 0.9, m: mix(0.02, 0.027, r()), side: px < gx ? -1 : 1, how: { haze: 0.02, close: 2, big: 9, turn: (r() - 0.5) * 0.5, flip: r() < 0.5 } }; // prettier-ignore
         const q0 = (i + j) % 2;
         gate.push({ ...p, q: 'clump' + q0 });
         if ((i + j) % 2) glow.add({ q: q['glow' + (i % 3)], x: p.x, y: p.y, z: p.z + 0.3, m: p.m, throws: 3, power: 1.2, big: 9, side: p.side, gate: true, late: 0 }); // prettier-ignore
       }
     host = flies(
       Array.from({ length: MANY[level()] }, () => {
-        const z = FROM + 4 - r() * TREES * APART;
+        const z = FROM + 4 - r() * LONG;
         return { x: path.near(z)[0] + (r() - 0.5) * aside * 1.9, y: surface(z) - 0.3 - r() * 4.2, z, r: mix(0.12, 0.19, r()), throws: 1.2, group: 0 }; // prettier-ignore
       }),
       { seed: 77 },

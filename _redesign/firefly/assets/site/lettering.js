@@ -6,12 +6,18 @@ import { random, max, min } from './paintbox.js';
 
 const FINE = 112, // dots of the letters' height that is looked at
   known = new Map(); // it takes a while, and a window that changes its size only needs them larger or smaller
+const nameOf = (rows, many, { seed = 41, lead = 1.02 } = {}) => [...rows, many, seed, lead].join('|');
+
+// finds them out ahead of time, a piece at a time
+export function* learn(rows, many, how) {
+  const key = nameOf(rows, many, how);
+  if (!known.has(key)) known.set(key, yield* strewn(rows, many, how));
+}
 
 // `rows` are the lines of the text, `box` is { x, y, w, h } with x, y its corner. Gives { dots: [[x, y], …], thick, boxes }
-export function written(rows, box, many, { seed = 41, lead = 1.02 } = {}) {
-  const key = [...rows, many, seed, lead].join('|');
-  if (!known.has(key)) known.set(key, strewn(rows, many, seed, lead));
-  const { W, H, wide, tall, out, gap } = known.get(key),
+export function written(rows, box, many, how) {
+  for (const step = learn(rows, many, how); !step.next().done;);
+  const { W, H, wide, tall, out, gap } = known.get(nameOf(rows, many, how)),
     k = min(box.w / wide, box.h / tall),
     x0 = box.x + (box.w - W * k) / 2,
     y0 = box.y + (box.h - H * k) / 2;
@@ -25,7 +31,7 @@ export function written(rows, box, many, { seed = 41, lead = 1.02 } = {}) {
   };
 }
 
-function strewn(rows, many, seed, lead) {
+function* strewn(rows, many, { seed = 41, lead = 1.02 } = {}) {
   const canvas = document.createElement('canvas'),
     c = canvas.getContext('2d', { willReadFrequently: true });
   c.font = font(FINE, 800);
@@ -40,6 +46,7 @@ function strewn(rows, many, seed, lead) {
   rows.forEach((row, i) => c.fillText(row, W / 2, high + 4 + i * line));
   const dots = c.getImageData(0, 0, W, H).data;
   canvas.width = canvas.height = 1;
+  yield;
   // how deep in a stroke each dot is: two sweeps, there and back. The middle of the strokes comes first, so the lights stand
   // along the letters as a hand would have set them
   const deep = new Float32Array(W * H);
@@ -53,6 +60,7 @@ function strewn(rows, many, seed, lead) {
     for (let k = (y + 1) * W - 2; k > y * W; k--)
       if (deep[k])
         (closer(k, k + 1, 1), closer(k, k + W, 1), closer(k, k + W + 1, 1.41), closer(k, k + W - 1, 1.41));
+  yield;
   const r = random(seed),
     places = [];
   let ink = 0;
@@ -89,6 +97,7 @@ function strewn(rows, many, seed, lead) {
       out.push(p);
     }
     if (out.length >= many * 0.97) break;
+    yield;
     gap *= 0.94;
   }
   return { W, H, wide, tall: high * (1 + (rows.length - 1) * lead * 1.18), out: out.slice(0, many), gap };

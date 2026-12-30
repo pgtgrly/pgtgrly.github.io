@@ -72,22 +72,21 @@ async function start() {
       warm: WARM,
     };
   const depth = gl.createRenderbuffer();
-  gl.colorMask(true, true, true, false); // as the page's own canvas has it
   kit.onto(small);
   gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
   gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, 4, 4);
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, depth);
-  S.put({ w: 4, h: 4, ax: 0.5, ay: 0.5, i: 0, u: 0, v: 0, uw: 0.01, vh: 0.01 }, 2, 2);
+  S.put({ id: 0, w: 4, h: 4, ax: 0.5, ay: 0.5, i: 0, u: 0, v: 0, uw: 0.01, vh: 0.01 }, 2, 2);
   S.draw(4, 4, any, () => behind({ ...any, band: [0.3, 0.12, 0, 1], drift: [0, 0], size: [4, 4], milk: 1 }));
   kit.drop(small);
   gl.deleteRenderbuffer(depth);
-  gl.colorMask(true, true, true, true);
   const h1 = document.querySelector('.opening h1');
   let s = null,
     tools = null,
     path,
     places = [], // everything there is
     stops = [], // the ones the page stops at
+    todo = [], // places that aren't laid out yet
     leaves = null,
     ripple = null,
     first = FIRST,
@@ -131,11 +130,24 @@ async function start() {
     ripple = grid({ cols: 72, room: [s.W, s.H], parts: 2 });
     const r = h1.querySelector('span').getBoundingClientRect(),
       title = { x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
-    stops.forEach((p, i) => {
-      const f = s.frames[i];
-      p.lay({ path, title, frame: f, words: { ...f.words, y: f.words.y - f.top } });
-    });
-    for (const p of places.slice(stops.length)) p.lay({ path, surface: stops[3].surface });
+    // what is far away can wait until the first picture has been seen
+    todo = places.map((p, i) => ({
+      p,
+      lay() {
+        if (i >= stops.length) return p.lay({ path, surface: stops[3].surface });
+        const f = s.frames[i];
+        p.lay({ path, title, frame: f, words: { ...f.words, y: f.words.y - f.top } });
+      },
+    }));
+    settled(s.held || s.calm ? 99 : 0.3);
+  }
+
+  // lays out the places that begin so near, and gives back whether there was anything to do
+  function settled(near, many = 9) {
+    const now = todo.filter(({ p }) => p.from - near < s.u && p.to + near > s.u).slice(0, many);
+    todo = todo.filter((t) => !now.includes(t));
+    for (const t of now) t.lay();
+    return !!now.length;
   }
 
   const plan = {
@@ -149,6 +161,7 @@ async function start() {
     jump(state, warm = 0, x = 0.05) {
       woke = max(woke, 20);
       clock.from = s.t + warm - x * clock.every;
+      settled(99);
       look(0);
       for (const p of places) p.settle(clock, s.t);
     },
@@ -159,6 +172,7 @@ async function start() {
         clock.from = s.t + 0.24;
         first = woke + 0.24;
       }
+      if (todo.length && !settled(0.12)) settled(99, 1);
       look(dt);
       for (const g of T.gusts) g.t += dt;
       T.gusts = T.gusts.filter((g) => g.t < 5);
