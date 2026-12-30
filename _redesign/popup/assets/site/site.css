@@ -986,7 +986,7 @@ html:not([data-showing-speller]) .s-studio [data-speller] {
     margin: 0;
     height: 146px;
     min-width: 0;
-    overflow: hidden; /* the mark is printed in its place, and the words must not reach under the link */
+    font-size: 0.72em; /* the mark is printed in its place, and these words must not reach under the link */
   }
   .js .s-studio .sheet-in:has(.app) .l p {
     grid-column: 1/-1;
