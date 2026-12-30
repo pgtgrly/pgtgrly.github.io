@@ -282,7 +282,8 @@ export const SHADE = `${HEAD}
 void main() {
   o = vec4(1.0);
 }`;
-export const SOLID = `${HEAD}
+export const SOLID = (weak) => `${HEAD}
+#define WEAK ${weak}
 in vec3 P, N, l, ln;
 flat in vec4 colour, how, inks_; // colour and how much it is bare metal; how much it shines, its letter, how worn, whether it glows
 flat in vec3 big;
@@ -307,7 +308,7 @@ float mark(vec2 q) {
 void main() {
   vec3 n = normalize(N), a = abs(ln);
   vec2 q = a.z > 0.6 ? l.xy : a.x > 0.6 ? l.zy : l.xz;
-  vec4 t = texture(grain, q / 190.0 * fine + big.xy * 0.013), w = texture(grain, q / 620.0 + big.yz * 0.007);
+  vec4 t = texture(grain, q / 190.0 * fine + big.xy * 0.013), w = WEAK ? t : texture(grain, q / 620.0 + big.yz * 0.007);
   float edge = 1.0 - smoothstep(0.86, 0.995, max(turned > 0.5 ? length(a.xy) : max(a.x, a.y), a.z)), bare = colour.w;
   vec3 base = colour.rgb;
   // where paint is rubbed off at the edges there is metal under it
@@ -350,9 +351,13 @@ void main() {
   c += base * vec3(1.0, 0.72, 0.42) * bulbs * (0.16 + 1.25 * max(0.0, dot(n, down)));
   vec3 r = reflect(-eye, n);
   vec3 seen = around(r, to, glossy) + vec3(1.0, 0.74, 0.44) * bulbs * pow(max(0.0, dot(r, down)), mix(3.0, 14.0, glossy)) * 1.6;
-  float grazing = pow(1.0 - max(0.0, dot(n, eye)), 4.0);
+  float grazing = 1.0 - max(0.0, dot(n, eye));
+  grazing *= grazing;
+  grazing *= grazing;
   c = mix(c, base * (seen * 1.25 + 0.06), bare * 0.82);
-  c += seen * (1.0 - bare) * (glossy * (0.12 + 0.5 * grazing) + pow(glossy, 12.0) * 0.34);
+  float mirror = glossy * glossy * glossy;
+  mirror *= mirror * mirror * mirror;
+  c += seen * (1.0 - bare) * (glossy * (0.12 + 0.5 * grazing) + mirror * 0.34);
   // and an edge of light on both sides: warm where the lamp is, cold where it isn't
   c += (vec3(0.3, 0.52, 0.6) * 0.42 * max(0.0, n.x) + warm * pool * 0.35 * max(0.0, -n.x)) * grazing;
   c += warm * pool * edge * max(0.0, d) * 0.22;

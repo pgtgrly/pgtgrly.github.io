@@ -57,15 +57,15 @@ function* drum(many) {
   }
 }
 
-export function solids(kit, { most = 900 } = {}) {
+export function solids(kit, { most = 900, weak = false } = {}) {
   const { gl } = kit,
     places = ['way', 'looks', 'm0', 'm1', 'm2', 'body', 'skin', 'more', 'ink'],
-    seen = kit.program(SOLID, SOLIDS(false), places),
+    seen = kit.program(SOLID(weak), SOLIDS(false), places),
     shade = kit.program(SHADE, SOLIDS(true), places);
   // the round one for whatever has a shape, and the one with cut edges for letters, of which there are hundreds
   const fine = [...cube([0, Math.PI / 8, Math.PI / 4])].flat(),
     plain = [...cube([0, Math.PI / 4])].flat(),
-    round = [...drum(28)].flat();
+    round = [...drum(weak ? 18 : 28)].flat();
   const mesh = gl.createBuffer(),
     many = gl.createBuffer(),
     vao = gl.createVertexArray(),

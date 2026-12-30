@@ -82,14 +82,31 @@ Numbers of 29 December, phone size: first picture 1161 ms; script 1.2 / 128 ms, 
 
 **Here, on any machine**
 
-- [ ] The mirrored type and the readable print lie on top of each other to one dot.
-- [ ] Paw prints and thumb prints are all on the sheet at the end.
-- [ ] The words can be read half a second after every hit.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
+- [x] The mirrored type and the readable print lie on top of each other to one dot.
+- [x] Paw prints and thumb prints are all on the sheet at the end.
+- [x] The words can be read half a second after every hit.
+- [x] The counter (SPEED.md, S0) passes at the light level.
 - [ ] `worlds check typesetter` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
 - [ ] Today: with the one word removed it runs at 60 pictures a second on the M2 while scrolling.
 
-**After building:** new score, date, and what was not tested.
+## After building
+
+30 December 2026. **18 of 20**, by the one who built it, from pictures of a software card.
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 1 | 2 | 2 | 1 | 2 | 2 | 2 | 2 |
+
+- **Opening:** A red roller inks the name in mirrored type, the iron falls, everything is black for a moment, and when it lifts, threads of ink tear and the name is there the right way round. Two seconds.
+- **Journey, 1:** It is one sheet that runs through one machine, but it goes past the same wheels three times, and on a phone two of the four sheets have a picture above a list.
+- **Alive, 1:** Letters rain, the lamp swings, sheets sway. When everybody has arrived and the ink is dry, little happens on the first sheet.
+- **Believed least:** Light, for on dry paper it does little, and Payoff, for the end is a sight and not an event.
+
+**The roller shows how much is ready.** It goes over the name as far as the first way down has been made, and takes 1.3 seconds at the most. `made` in `press/world.js` gives the same as a number from 0 to 1, for the lock that is to come from `_base`.
+
+**Counter, light level:** nothing over. Words 0.4 s, picture 1.5 s, longest standstill 165 ms while loading, 114 while scrolling, 134 while tapping, script 6.8 ms, 9 programs, 0 late, 0.39 million dots, 0 sent, canvases of 0.34 million dots, 45 pictures a second at rest.
+
+**Not tested:** a real graphics card, a real phone, Safari, the M2, the sound by ear. The counter's times move by half when the machine is busy: about 115 ms for a standstill when little else runs, over 150 when four others build beside it.

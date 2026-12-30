@@ -25,7 +25,7 @@ import { hanging } from './ways.js';
 import { DRAWN, FALL, FIRST, INKED, NEAR, hangs, opened } from './open.js';
 import { field, line } from './line.js';
 
-const DOTS = { full: 2300000, light: 370000, still: 455000 }, // of the canvas
+const DOTS = { full: 2300000, light: 345000, still: 455000 }, // of the canvas
   PAGE = { full: 2800000, light: 620000, still: 620000 }, // of one page of type
   VEIL = 3; // the picture with the shadows is so many times smaller than the window
 export const HEAD = 0.34, // windows of blank paper above a stop
@@ -65,7 +65,7 @@ export async function world(canvas, s) {
     R = relief(kit);
   await breath();
   const back = sheets(kit, { pages: 2 }),
-    B = solids(kit),
+    B = solids(kit, { weak: level.now !== 'full' }),
     next = ahead(),
     one = (dot) => {
       const t = kit.texture();
@@ -214,7 +214,7 @@ export async function world(canvas, s) {
   }
   // the pages as they are seen from the drying room
   function far() {
-    next.add(() => hall.print(R, pages, blank), { at: pages.length });
+    next.add(() => told(hall.print(R, pages, blank)), { at: pages.length });
   }
   // how much of the page's own words is to be seen while the drawing has something to say about it
   function say(page, ink) {
@@ -497,11 +497,13 @@ export async function world(canvas, s) {
       next.go(s.u);
       press(s.still ? 1e4 : 8);
       const now = performance.now(),
-        slow = now - drew > SLOW;
+        slow = now - drew > SLOW,
+        busy = made;
       drew = now;
+      made = false;
       if (s.still) finer(true);
       // a weak phone does the one or the other: a piece of a page, or a picture
-      else if ((R.tired() || (made && slow)) && !hit) return (made = false);
+      else if ((R.tired() || (busy && slow)) && !hit) return;
       // when nobody is in a hurry, or when it is going to be seen
       else if (shown % 3 === 0 && !hit && (s.u > pages.length - 1 || Math.abs(s.speed) < 0.01) && finer())
         return;
@@ -596,7 +598,7 @@ export async function world(canvas, s) {
             : Math.min(pages.length - 1, i + 1);
       // the works are drawn once while the roller is still busy, on two rows of dots that are painted over at once: the first
       // time takes a weak card twice as long, and that isn't to happen under somebody's thumb
-      if (!tried && pages[1].ready && !hit && !s.still) {
+      if (!tried && pages[1].ready && !busy && !hit && !s.still) {
         tried = true;
         open(1, { look, from: 0, to: 2, hit: null, opening: -1, rolled: 1, drawn: 1, knock, k: 0.5 });
       }
