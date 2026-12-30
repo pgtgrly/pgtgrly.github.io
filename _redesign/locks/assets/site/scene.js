@@ -193,8 +193,9 @@ async function start() {
         later(
           function* () {
             yield* fresh.work();
-            if (made !== fine) fresh.drop();
-            else if (own !== set[0]) use();
+            if (own === set[0]) return;
+            if (made === fine) use();
+            else fresh.drop();
           },
           { at: 0 },
         );
