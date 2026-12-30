@@ -367,8 +367,11 @@ for(const p of walls)for(const t of[p.dim,p.lit])if(t)gl.deleteTexture(t);
 [walls,way]=[made,now];
 
 (async()=>{
+await window.loading?.opened;
+await breath(900);
 for(const p of made){
 if(p.lit||mine!==turn)continue;
+await breath(250);
 const image=await picture(`${HERE}${now}-${p.name}-lit.webp`);
 
 for(let n=0;n<12&&u!==null&&abs(where()-u)>0.003;n++)await breath(150);
@@ -636,6 +639,7 @@ size();
 }
 }
 let ask=()=>{};
+size();
 await load(true);
 measure();
 star.words();
