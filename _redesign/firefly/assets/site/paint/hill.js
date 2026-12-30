@@ -86,12 +86,20 @@ export function clump(c, w, h, seed) {
     c.moveTo(x, y);
     c.quadraticCurveTo(x + 3, y + long * 0.6, x + (r() - 0.5) * 9, y + long);
     c.stroke();
-    crown(c, x, y + long * 0.8, size * 0.2, r, inks([0, 2, 3][i % 3]), 0.6);
+    c.fillStyle = inks([0, 2, 3][i % 3])[1];
+    c.beginPath();
+    for (let j = 0; j < 7; j++) {
+      const px = x + (r() - 0.5) * size * 0.42,
+        py = y + long * mix(0.45, 1, r());
+      c.moveTo(px, py);
+      c.ellipse(px, py, 3.4, 1.7, (r() - 0.5) * 2, 0, TAU);
+    }
+    c.fill();
   }
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < 25; i++) {
     const a = r() * TAU,
       d = Math.sqrt(r());
-    list.push([w * (0.5 + 0.38 * d * Math.cos(a)), h * (0.46 + 0.27 * d * sin(a)), size * mix(0.55, 1, r()) * (1.1 - 0.4 * d), inks([0, 2, 3, 1, 4][i % 5])]); // prettier-ignore
+    list.push([w * (0.5 + 0.38 * d * Math.cos(a)), h * (0.46 + 0.27 * d * sin(a)), size * mix(0.66, 1.12, r()) * (1.1 - 0.4 * d), inks([0, 2, 3, 1, 4][i % 5])]); // prettier-ignore
   }
   for (const [x, y, R, ink] of list.sort((a, b) => a[1] - b[1])) crown(c, x, y, R, r, ink);
   c.globalCompositeOperation = 'source-atop';

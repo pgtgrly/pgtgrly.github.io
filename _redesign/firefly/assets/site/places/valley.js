@@ -11,6 +11,8 @@ import { things } from '../things.js';
 import { flash } from '../beat.js';
 import { BODY, GOLD, WARM } from '../moods.js';
 
+const ON_HILL = { lead: 0.86, seed: 9 },
+  IN_SKY = { seed: 4 };
 const Z = -318, // the ridge they sit on
   LAKE = -372,
   SLOPE = -470,
@@ -27,6 +29,7 @@ export function valley(tools) {
   let host = null,
     name = null,
     stars = [],
+    spell = null,
     patches = [],
     huts = [],
     him = null,
@@ -47,7 +50,14 @@ export function valley(tools) {
       });
     yield;
     q.lake = S.paint(24, 24, (c) => { c.fillStyle = WATER; c.beginPath(); c.ellipse(12, 12, 11.6, 11.6, 0, 0, 7); c.fill(); }, { corner: true, ax: 0.5, ay: 0, fine: 3 }); // prettier-ignore
+    const box = { x: 0, y: 0, w: 9, h: 9 };
+    yield;
+    written(innerWidth < innerHeight * 1.05 ? nameRows : line(), box, NAME[level()], ON_HILL);
+    yield;
+    written(line(), box, NAME[level()], IN_SKY);
   }
+
+  const line = () => [nameRows.filter(Boolean).join(' ')];
 
   function lay({ path, frame, words }) {
     const e = path.eye(4),
@@ -211,28 +221,30 @@ export function valley(tools) {
 
     /* ---- the name on the slope, the same in the lake and in the sky ---- */
     const box = tall ? { x: W * 0.07, w: W * 0.86 } : { x: W * 0.05, w: W * 0.49 },
-      rows = tall ? nameRows : [nameRows.filter(Boolean).join(' ')],
+      rows = tall ? nameRows : line(),
       tallest = (foot - horizon) * (tall ? 0.94 : 0.72);
-    const text = written(rows, { ...box, y: foot - tallest - 15 * k, h: tallest }, NAME[level()], {
-      lead: 0.86,
-      seed: 9,
-    });
-    name = text.dots.map(([px, py], i) => {
-      const [x, y] = stuff.at(px, py, SLOPE + 8),
-        [wx, wy] = stuff.at(px, foot + (foot - py) * 0.62, LAKE + 1);
-      return {
-        x,
-        y,
-        wx,
-        wy,
-        late: r() * 0.05,
-        big: mix(0.9, 1.15, r()),
-        turn: i,
-      };
-    });
-    // on a narrow window it is one line up there, under the menu and above the hills
-    const line = tall ? { x: W * 0.09, w: W * 0.82, y: 56, h: 44 } : { ...box, y: horizon * 0.86 - tallest * 0.8, h: tallest * 0.8 }; // prettier-ignore
-    stars = written([nameRows.filter(Boolean).join(' ')], line, NAME[level()], { seed: 4 }).dots.map(([x, y], i) => ({ x, y, big: mix(0.9, 1.15, r()), turn: i })); // prettier-ignore
+    // found out when it is needed: that takes a while
+    spell = () => {
+      const r = random(19);
+      const text = written(rows, { ...box, y: foot - tallest - 15 * k, h: tallest }, NAME[level()], ON_HILL);
+      name = text.dots.map(([px, py], i) => {
+        const [x, y] = stuff.at(px, py, SLOPE + 8),
+          [wx, wy] = stuff.at(px, foot + (foot - py) * 0.62, LAKE + 1);
+        return {
+          x,
+          y,
+          wx,
+          wy,
+          late: r() * 0.05,
+          big: mix(0.9, 1.15, r()),
+          turn: i,
+        };
+      });
+      // on a narrow window it is one line up there, under the menu and above the hills
+      const above = tall ? { x: W * 0.09, w: W * 0.82, y: 56, h: 44 } : { ...box, y: horizon * 0.86 - tallest * 0.8, h: tallest * 0.8 }; // prettier-ignore
+      stars = written(line(), above, NAME[level()], IN_SKY).dots.map(([x, y], i) => ({ x, y, big: mix(0.9, 1.15, r()), turn: i })); // prettier-ignore
+    };
+    name = null;
     const [ox, oy] = stuff.at(W * (tall ? 0.8 : 0.64), near - 46 * k, Z - 3);
     wrong = { x: ox, y: oy, z: Z - 3 };
     // places for those who were tapped into being
@@ -325,6 +337,7 @@ export function valley(tools) {
           least: 4,
         });
 
+      if (!name && u > 3.66) spell();
       if (n === 0 && on > 0.004 && u > 3.72)
         for (const p of name) {
           T.light(p.x, p.y, SLOPE + 9, 2.1 * p.big, BODY, on * 1.1 * clip((u - 3.72) / 0.12), {

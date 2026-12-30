@@ -34,7 +34,7 @@ const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail
 
 const canvas = document.querySelector('canvas.world');
 const held = new URLSearchParams(location.search).has('u');
-if (await surface(canvas, { colour: false, preserveDrawingBuffer: held }))
+if (await surface(canvas, { colour: false, depth: true, preserveDrawingBuffer: held }))
   start().catch((error) => {
     document.documentElement.classList.remove('lit', 'developing');
     console.error(error);
@@ -60,6 +60,28 @@ async function start() {
     next = ahead();
   await kit.ready();
   const clouds = dust(kit);
+  // one small picture that nobody sees. The card gets its programs ready while the leaves are painted
+  const small = kit.target(4, 4),
+    any = {
+      ...mood(0),
+      noise: clouds,
+      light: clouds,
+      mist: clouds,
+      ripple: clouds,
+      spill: SPILL,
+      warm: WARM,
+    };
+  const depth = gl.createRenderbuffer();
+  gl.colorMask(true, true, true, false); // as the page's own canvas has it
+  kit.onto(small);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, 4, 4);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, depth);
+  S.put({ w: 4, h: 4, ax: 0.5, ay: 0.5, i: 0, u: 0, v: 0, uw: 0.01, vh: 0.01 }, 2, 2);
+  S.draw(4, 4, any, () => behind({ ...any, band: [0.3, 0.12, 0, 1], drift: [0, 0], size: [4, 4], milk: 1 }));
+  kit.drop(small);
+  gl.deleteRenderbuffer(depth);
+  gl.colorMask(true, true, true, true);
   const h1 = document.querySelector('.opening h1');
   let s = null,
     tools = null,
@@ -68,6 +90,8 @@ async function start() {
     stops = [], // the ones the page stops at
     leaves = null,
     ripple = null,
+    first = FIRST,
+    drawn = false,
     woke = 0, // seconds since the start
     rang = -9, // when the last ring went out
     e;
@@ -131,11 +155,15 @@ async function start() {
     step(state, dt) {
       woke += dt;
       T.t = s.t;
+      if (woke < first && s.u > 0.012 && stops[0].hasten()) {
+        clock.from = s.t + 0.24;
+        first = woke + 0.24;
+      }
       look(dt);
       for (const g of T.gusts) g.t += dt;
       T.gusts = T.gusts.filter((g) => g.t < 5);
       ripple.step(dt, () => ripple.wave(0, 1, { fast: 0.42, drag: 0.035 }));
-      const pull = clip((woke - FIRST) / 0.9);
+      const pull = clip((woke - first) / 0.9);
       for (const p of places) if (seen(p)) p.step(dt, s.t, clock, pull, s.u, s);
       plan.dt = dt;
     },
@@ -157,20 +185,22 @@ async function start() {
       L.end(gl, plan.dt ?? 0);
       ripple.send(gl);
       const shared = { ...L.values, noise: clouds, spill: SPILL, warm: WARM };
+      S.tend(held || !drawn);
+      drawn = true;
       kit.onto(null);
-      gl.disable(gl.BLEND);
-      behind({
-        ...shared,
-        ...m,
-        band: [horizon(u, m), 0.12, t, s.W / s.H],
-        drift: [e.x * 0.004, e.z * 0.0006],
-        size: [s.W, s.H],
-        milk: clip(1.6 - Math.abs(u - (u < 1.3 ? 0 : 3.4)) * 1.5),
-      });
+      const heaven = () =>
+        behind({
+          ...shared,
+          ...m,
+          band: [horizon(u, m), 0.12, t, s.W / s.H],
+          drift: [e.x * 0.004, e.z * 0.0006],
+          size: [s.W, s.H],
+          milk: clip(1.6 - Math.abs(u - (u < 1.3 ? 0 : 3.4)) * 1.5),
+        });
       // until they first agree the night is darker than it ever is again
-      const dawn = woke < 4 && u < 0.3 ? 0.55 + 0.45 * ease((woke - FIRST + 0.2) / 0.5) : 1;
+      const dawn = woke < 4 && u < 0.3 ? 0.55 + 0.45 * ease((woke - first + 0.2) / 0.5) : 1;
       const none = [-1e5, -1e5, -1e5, -1e5];
-      S.draw(s.W, s.H, {
+      const values = {
         ...shared,
         ripple: ripple.map,
         words: [...(T.words[0] ?? none), ...(T.words[1] ?? none)],
@@ -181,7 +211,8 @@ async function start() {
         low: m.low,
         time: t,
         hush: 0.86,
-      });
+      };
+      S.draw(s.W, s.H, values, heaven);
       // the printed name goes out like a lamp, and the hill writes it anew
       const ink = woke < 3 && u < 0.6 ? Math.round((1 - ease(woke / DARK)) * 20) / 20 : 0;
       if (h1 && h1.dataset.ink !== String(ink)) {
@@ -217,6 +248,10 @@ async function start() {
   plan.first = async (state) => {
     build(state);
     next.go(state.u);
+    const done = () => {
+      S.finish();
+      if (!drawn) S.tend();
+    };
     // the leaves first, then one place after the other. Those that are not in sight yet are painted while somebody reads
     const all = [
         [leaves.first, 0],
@@ -227,12 +262,19 @@ async function start() {
         ...stops.slice(1).map((p, i) => [p.paint, i + 1]),
         [places[6].paint, 3.2],
       ],
-      jobs = all.map(([work, at]) => next.add(work, { at }).then(S.finish));
+      jobs = all.map(([work, at]) => next.add(work, { at }).then(done));
     await next.hurry((job) => held || job.at <= Math.max(0, s.u + 0.7));
     await Promise.all(held ? jobs : jobs.slice(0, 2));
+    S.tend(true);
+    // the card is still busy with all that. The page needn't stand still for it
+    const busy = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    for (let i = 0; i < 120 && gl.getSyncParameter(busy, gl.SYNC_STATUS) !== gl.SIGNALED; i++)
+      await new Promise((go) => setTimeout(go, 16));
+    gl.deleteSync(busy);
   };
   // the first beat all of them agree on
-  clock.from = FIRST;
+  clock.from = first;
   await drive(gl, canvas, plan);
-  if (!held && !s.calm && s.u < 0.3) stops[0].begin(FIRST);
+  if (!held && !s.calm && s.u < 0.3) stops[0].begin(first);
 }

@@ -13,7 +13,7 @@ import { BODY } from '../moods.js';
 const Z = -80,
   FOOT = 9.6, // where the water is
   M = 0.031, // metres for a px of it
-  CALL = 0.43, // of the way: from here on they mind whoever comes
+  CALL = 0.35, // of the way: from here on they mind whoever comes
   MANY = { full: 60, light: 30, still: 30 };
 
 export function tree(tools) {
@@ -102,12 +102,12 @@ export function tree(tools) {
       glow.settle();
     },
     step(dt, t, b, pull, u) {
-      if (u < 0.37 || u > 0.8) glow.loose();
+      if (u < 0.3 || u > 0.8) glow.loose();
       else if (u > CALL && !glow.called) {
         glow.call(t);
         noise('valley');
       }
-      glow.step(dt);
+      glow.step(dt, t);
       host.step(dt, t, b, pull);
     },
     draw(t) {

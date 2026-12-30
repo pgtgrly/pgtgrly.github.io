@@ -11,7 +11,7 @@ import { BODY, GOLD } from '../moods.js';
 const FROM = -231,
   APART = 5.2, // metres from one tree to the next one on that side
   TREES = 7, // on each side
-  CALL = 3.46, // of the way
+  CALL = 3.36, // of the way
   GATE = -270, // the thicket at its end
   M = 0.031,
   B = 0.0122, // metres for a px of the boat
@@ -71,10 +71,10 @@ export function river(tools) {
     const [gx, gy] = path.near(GATE),
       cols = Math.ceil(1.6 + (4.2 * W) / H);
     gate = [];
-    for (let j = 0; j < 7; j++)
+    for (let j = 0; j < 6; j++)
       for (let i = 0; i < cols; i++) {
         const px = gx + (i - (cols - 1) / 2) * 3.4 + (j % 2 ? 0.9 : -0.9) + (r() - 0.5) * 2.2,
-          p = { x: px, y: gy + (j - 3) * 2.25 + (r() - 0.5) * 1.9, z: GATE - r() * 0.9, m: mix(0.017, 0.026, r()), side: px < gx ? -1 : 1, how: { haze: 0.02, close: 2, big: 9, turn: (r() - 0.5) * 0.5, flip: r() < 0.5 } }; // prettier-ignore
+          p = { x: px, y: gy + (j - 2.5) * 2.6 + (r() - 0.5) * 1.9, z: GATE - r() * 0.9, m: mix(0.017, 0.026, r()), side: px < gx ? -1 : 1, how: { haze: 0.02, close: 2, big: 9, turn: (r() - 0.5) * 0.5, flip: r() < 0.5 } }; // prettier-ignore
         const q0 = (i + j) % 2;
         gate.push({ ...p, q: 'clump' + q0 });
         if ((i + j) % 2) glow.add({ q: q['glow' + (i % 3)], x: p.x, y: p.y, z: p.z + 0.3, m: p.m, throws: 3, power: 1.2, big: 9, side: p.side, gate: true, late: 0 }); // prettier-ignore
@@ -138,7 +138,7 @@ export function river(tools) {
         for (const p of glow.list)
           p.late = min(0.75, 0.024 * Math.abs(p.z - ship.z)) + (p.bright < 0.5 ? 0.03 : 0);
       }
-      glow.step(dt);
+      glow.step(dt, t);
       host.step(dt, t, b, pull);
       const x = b.at(t);
       if (x < last && u > 3.2 && u < 3.7) {

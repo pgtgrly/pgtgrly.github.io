@@ -32,7 +32,7 @@ export function set(S, L) {
         big = how?.big ?? 2.6 * Math.max(1, e.H / 900);
       // what comes so near that one would see how it is painted is gone before that
       o.alpha *=
-        T.fade * clip((d - 0.5) / near) * clip((far1 - d) / 20) * clip((big * 1.3 - size) / (big * 0.5));
+        T.fade * clip((d - 0.5) / near) * clip((far1 - d) / 20) * clip((big * 1.2 - size) / (big * 0.3));
       if (o.alpha <= 0.004) return;
       o.z = d;
       o.far = far(d);

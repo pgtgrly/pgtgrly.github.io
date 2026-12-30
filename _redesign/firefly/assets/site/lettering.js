@@ -4,18 +4,35 @@
 import { font } from './faces.js';
 import { random, max, min } from './paintbox.js';
 
-const FINE = 160; // dots of the letters' height that is looked at
+const FINE = 112, // dots of the letters' height that is looked at
+  known = new Map(); // it takes a while, and a window that changes its size only needs them larger or smaller
 
 // `rows` are the lines of the text, `box` is { x, y, w, h } with x, y its corner. Gives { dots: [[x, y], …], thick, boxes }
 export function written(rows, box, many, { seed = 41, lead = 1.02 } = {}) {
+  const key = [...rows, many, seed, lead].join('|');
+  if (!known.has(key)) known.set(key, strewn(rows, many, seed, lead));
+  const { W, H, wide, tall, out, gap } = known.get(key),
+    k = min(box.w / wide, box.h / tall),
+    x0 = box.x + (box.w - W * k) / 2,
+    y0 = box.y + (box.h - H * k) / 2;
+  return {
+    dots: out.map(([x, y]) => [x0 + x * k, y0 + y * k]),
+    gap: gap * k,
+    x: x0,
+    y: y0,
+    w: W * k,
+    h: H * k,
+  };
+}
+
+function strewn(rows, many, seed, lead) {
   const canvas = document.createElement('canvas'),
     c = canvas.getContext('2d', { willReadFrequently: true });
   c.font = font(FINE, 800);
   const sizes = rows.map((row) => c.measureText(row)),
     high = max(...sizes.map((m) => m.actualBoundingBoxAscent)),
     wide = max(...sizes.map((m) => m.width));
-  const k = min(box.w / wide, box.h / (high * (1 + (rows.length - 1) * lead * 1.18))),
-    W = (canvas.width = Math.ceil(wide + 8)),
+  const W = (canvas.width = Math.ceil(wide + 8)),
     line = high * lead * 1.18,
     H = (canvas.height = Math.ceil(high + line * (rows.length - 1) + 12));
   c.font = font(FINE, 800);
@@ -45,7 +62,7 @@ export function written(rows, box, many, { seed = 41, lead = 1.02 } = {}) {
         d = deep[k];
       if (!d) continue;
       ink++;
-      if (d < 2.5) continue;
+      if (d < 1.9) continue;
       const ridge = d >= deep[k - 1] && d >= deep[k + 1] ? 1 : d >= deep[k - W] && d >= deep[k + W] ? 1 : 0;
       if (ridge || r() < 0.1) places.push([x, y, (ridge ? 40 : 0) + d + r() * 3]);
     }
@@ -74,14 +91,5 @@ export function written(rows, box, many, { seed = 41, lead = 1.02 } = {}) {
     if (out.length >= many * 0.97) break;
     gap *= 0.94;
   }
-  const x0 = box.x + (box.w - W * k) / 2,
-    y0 = box.y + (box.h - H * k) / 2;
-  return {
-    dots: out.slice(0, many).map(([x, y]) => [x0 + x * k, y0 + y * k]),
-    gap: gap * k,
-    x: x0,
-    y: y0,
-    w: W * k,
-    h: H * k,
-  };
+  return { W, H, wide, tall: high * (1 + (rows.length - 1) * lead * 1.18), out: out.slice(0, many), gap };
 }

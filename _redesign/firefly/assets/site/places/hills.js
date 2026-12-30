@@ -41,6 +41,13 @@ export function hills(tools) {
     const w = min(760, ((s.W / s.H) * 820 + 80) | 0);
     box('paddy', w, 200, (c) => paddy(c, w, 200, 4), { ay: 0 });
     yield;
+    // where the lights of the name sit is found out here, so that laying the place out is quick
+    written(
+      innerWidth < innerHeight * 1.05 ? nameRows : [nameRows.filter(Boolean).join(' ')],
+      { x: 0, y: 0, w: 9, h: 9 },
+      MANY[level()][0],
+    );
+    yield;
     box('bank', 520, 170, (c) => bank(c, 520, 170, 3));
     yield;
     box('wisp', 520, 150, (c) => wisp(c, 520, 150, 8), { ax: 0, ay: 0, fine: 0.16 });
@@ -109,7 +116,7 @@ export function hills(tools) {
         },
       );
     }
-    for (const x of [-0.25, 0.3, 0.7])
+    for (const x of level() === 'full' ? [-0.25, 0.3, 0.7] : [0.1])
       add('wisp', W * x - 200 * k, foot - 62 * k, HILL + 7, k * mix(1, 1.3, r()), {
         haze: 1,
         alpha: 0.5,
@@ -118,7 +125,7 @@ export function hills(tools) {
       });
     // in front of every tree that reaches up to there
     const row = (py, px) => HILL - 7 + 9 * clip((py + 118 * k - crest(px)) / (foot - crest(px))) ** 1.16;
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < (level() === 'full' ? 4 : 3); i++)
       add(
         'wisp',
         W * (r() - 0.15) - 260 * k,
@@ -261,6 +268,12 @@ export function hills(tools) {
           min(0.34, 0.008 * Math.hypot(p.x - lone.x, p.y - lone.y, p.z - lone.z)),
         ),
       };
+    },
+    // somebody has begun to scroll before it began. Seconds from now, or nothing when it is under way
+    hasten() {
+      if (!opening || opening.t > opening.first - 0.4) return 0;
+      opening.first = opening.t + 0.24;
+      return 0.24;
     },
     step(dt, t, b, pull) {
       if (!opening) return host.step(dt, t, b, pull);

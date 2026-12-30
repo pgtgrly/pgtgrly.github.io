@@ -40,8 +40,9 @@ export function boughs({ T, L, clock }, seed = 3) {
     call(t) {
       if (first === null) first = clock.strike(t);
     },
-    step(dt) {
-      if (first !== null) wild = max(0, wild - dt * 3.4);
+    step(dt, t) {
+      // they go on as they like until shortly before
+      if (first !== null && t > first - 0.6) wild = max(0, wild - dt * 3.4);
       for (const p of list) p.phase += (dt * p.pace) / clock.every;
     },
     lit(p, t) {

@@ -69,8 +69,12 @@ export function frog({ S, T, noise }) {
     get here() {
       return at === seats.length - 1 && hop > 0.4;
     },
-    // after a flash
+    get at() {
+      return at;
+    },
+    // one jump nearer
     beat() {
+      if (hop < 0.42) return;
       beats++;
       if (at < seats.length - 1) {
         from = { ...seats[at] };

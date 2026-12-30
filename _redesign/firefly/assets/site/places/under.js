@@ -293,7 +293,8 @@ export function under(tools) {
           seen = true;
           if (u < 0.95) beast.away();
         }
-        if (last < 0.4 && x >= 0.4) beast.beat();
+        // he doesn't wait to be waited for
+        if (beast.at < (u < 0.79 ? 0 : u < 0.88 ? 1 : 2)) beast.beat();
       }
       // whatever is out of step with him he takes for his: one swing of the net after each flash
       swing += dt;
