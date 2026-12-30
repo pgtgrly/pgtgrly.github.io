@@ -193,7 +193,7 @@ export function hills(tools) {
     }
     add('heart', -W * 0.03, H * 0.97, -3.6, k * 0.8, { turn: -0.62, sway: 0.07, haze: 0 });
     add('heart', W * 1.03, H * 1.0, -3.2, k * 0.86, { turn: 3.75, sway: 0.07, haze: 0 });
-    add('softblade', W * 1.2, H * 0.05, -1.6, k * 0.95, {
+    add('softblade', W * 1.2, H * 0.03, -1.6, k * (tall ? 0.82 : 0.95), {
       turn: 2.2,
       bend: 0.5,
       sway: 0.08,
@@ -201,7 +201,12 @@ export function hills(tools) {
       close: 1,
     });
     add('softheart', -W * 0.16, H * 0.56, -1.4, k * 0.72, { turn: 0.9, sway: 0.08, haze: 0, close: 1 });
-    add('fern', -W * 0.1, H * 0.1, -2.9, k * 0.8, { turn: 0.2, bend: 0.4, sway: 0.08, haze: 0 });
+    add('fern', -W * 0.1, H * 0.09, -2.9, k * (tall ? 0.69 : 0.8), {
+      turn: 0.2,
+      bend: 0.4,
+      sway: 0.08,
+      haze: 0,
+    });
 
     // where the mouth of the jar in loader.html is
     const unit = max(W / 1600, H / 1000);
@@ -294,7 +299,10 @@ export function hills(tools) {
     to: 0.72,
     // the rice fields are nearer than the hill
     at: (y) => (y > foot ? -20 : HILL + 2),
-    settle: (b, t) => host?.settle(b, t),
+    settle(b, t) {
+      opening = null; // whoever is given a picture that stands still gets the finished one
+      host?.settle(b, t);
+    },
     // The lid is off (loader.html): out of the jar they come, past our noses and away over the water, and settle on the hill.
     // Then it is dark, and then it is all of them. `first` is when: seconds from now
     begin(first) {
