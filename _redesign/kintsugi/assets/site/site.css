@@ -181,7 +181,17 @@
 #first-view .first-links a {
   font: 400 1.02rem/1.26 var(--body);
 }
+/* a low window: the first line stands beside the plate */
+@media (max-height: 30rem) and (min-aspect-ratio: 3/2) {
+  #first-view .name-first > span {
+    inset: auto 67vw calc(2.6svh + 1.1rem) 4vw;
+    text-align: left;
+  }
+}
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  :root {
+    --exits-first: 54px;
+  }
   #first-view .first-links {
     inset: 0.49rem 0 auto;
     justify-content: center;

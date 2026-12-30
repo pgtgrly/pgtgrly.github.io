@@ -72,6 +72,8 @@ Nobody scrolls before the world is ready: everything is there that a scroll need
 - Write its rules plainly (`.tapers b`). When the site is put together, every class, id and animation in it gets a name of its own (`l-tapers`), so the world's rules don't reach it and its rules don't reach the world.
 - `art` is the whole first screen behind the words. The words then stand below `--words` (37svh, set it on `#first-view`). `box` in it is a square where the eye looks first, `--size` wide.
 - `back` is the world's paper, for a loader that parts or burns away. See the way out below.
+- `fore` is what lies in front: the ground of the scene, carried on below the words to the bottom edge, and something near in its corners. Write it as a second `<div class="art fore"><svg viewBox="0 0 10 10">` after the first: 0 0 is the top middle of the window and 1000 its bottom edge. It leaves with the rest. On a phone no word stands beyond 165 from the middle below 850, beyond 105 below 925, or anywhere below 978. A window lower than 480 px doesn't show it.
+- The two links at the top stand at the top edge while a world loads, wherever the world has them later. A loader with its own menu up there says where they go with `--exits-first`.
 - The words take the world's `--ink`. When the loader is light and the world is dark, or the other way round, give their colour as `first_ink` in `look.yml`.
 
 - It is one thing from this world that comes to its end when the world is ready: a fuse burns down, a glass is filled. No spinner, no bar in other colours, nothing that another world has.
