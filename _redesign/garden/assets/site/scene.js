@@ -404,14 +404,7 @@ async function go(canvas) {
     }
     // The programs depend on the light from all round. Without it they would all be linked a second time, on the way down
     if (!w.pinned) g.year.step(0);
-    const lantern = !w.pinned && w.fireflies?.light;
-    if (lantern) lantern.visible = false;
     await w.look.warm(w.scene, g.view.cam);
-    // the fireflies are a lamp that comes on at dusk, and a scene with one lamp more needs other programs
-    if (lantern && window.loading?.spare()) {
-      lantern.visible = true;
-      await w.look.link(w.scene.children, w.scene, g.view.cam);
-    }
     if (signal.aborted) return;
     g.fit();
     // The reader may already have scrolled several stops while the
