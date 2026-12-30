@@ -29,8 +29,10 @@ export default async function ({ b, site, name, job, out }) {
       else if (!f.url) { sum.native += ms; native[f.functionName] = (native[f.functionName] ?? 0) + ms; }
       else { sum.own += ms; own[where(f)] = (own[where(f)] ?? 0) + ms; }
     }
+    const lines = {};
+    for (const n of profile.nodes) if (n.callFrame.url) for (const t of n.positionTicks ?? []) { const k = `${n.callFrame.functionName || '?'} ${n.callFrame.url.split('/').slice(-1)[0]}:${t.line}`; lines[k] = (lines[k] ?? 0) + t.ticks; }
     const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => [k, Math.round(v)]);
     for (const k in sum) sum[k] = Math.round(sum[k]);
-    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, opened, sum, own: top(own, 14), native: top(native, 8) }));
+    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, opened, sum, own: top(own, 14), native: top(native, 8), lines: top(lines, 16) }));
   } finally { await context.close().catch(() => {}); }
 }
