@@ -29,14 +29,16 @@ import { mail } from './mail.js';
 import { word } from './word.js';
 import { drive } from './drive.js';
 import { expect, held, lamp } from './lamps.js';
-import { ease, max, min, mix } from './paintbox.js';
+import { clip, ease, max, min, mix } from './paintbox.js';
 
 const canvas = document.querySelector('.world');
 const HOW = {
   full: { sides: 44, shade: [1024, 1024], step: 1, slice: 6.5 },
   light: { sides: 26, shade: [512, 768], step: 2, slice: 10, quick: true },
 };
-const OPENING = 1.95; // seconds until the last letter is out
+// The loader ends with the name on its board. The bell swallows it, and when Botch lands on the bellows it comes back
+const BACK = 1.7,
+  OPENING = 3.45; // seconds until the last letter is out again
 const NAME = [...document.querySelector('h1').textContent.replace(/\s/g, '').toUpperCase()];
 // the last letter of the first word
 const SPLIT = document.querySelector('h1').textContent.trim().split(/\s+/)[0].length - 1;
@@ -260,7 +262,6 @@ async function start() {
       for (let i = 0; i < NAME.length; i++) if (post.out[i]) post.fat[i] = 0;
       for (const r of rooms) r.jump?.(s);
     },
-    // the board is empty. Ten letters come up the pipe
     begin(s) {
       if (s.y > 2) return plan.jump(s);
       plan.opening();
@@ -269,7 +270,6 @@ async function start() {
       k.intro = 0;
       const from = pipe.nearestTo([k.at, -k.H * 0.96, 42 * k.e]);
       k.rush = from + 9 * post.gap(from);
-      post.lead = k.rush;
       name.jump();
       post.jump();
     },
@@ -279,10 +279,16 @@ async function start() {
         const was = k.intro;
         // nobody would see it behind the loader
         if (!held()) k.intro += dt;
-        const t = (k.intro - 0.25) / (OPENING - 0.25);
-        if (was < 0.06 && k.intro >= 0.06) post.kick(2.2, k.rush, true);
-        // each sets off a little faster than the one before
-        post.lead = max(post.lead, k.rush * (1 - max(0, t) ** 1.25));
+        const passed = (t) => was <= t && k.intro > t;
+        name.hurry = k.intro < BACK;
+        if (passed(0)) {
+          name.jolt();
+          k.front.land();
+        }
+        if (passed(BACK)) post.kick(2.2, k.rush, true);
+        const out = k.rush * ease((k.intro - 0.4) / 0.55),
+          home = k.rush * (1 - clip((k.intro - BACK) / (OPENING - BACK)) ** 1.25);
+        post.lead = max(post.lead, min(out, home));
       }
       k.hold = max(0, (k.hold ?? 0) - dt);
       k.time += dt;

@@ -52,9 +52,14 @@ export function front(k) {
     c.at([x, -L - 52 * e, 34 * e], () => c.box(15 * e, 40 * e, 68 * e, 6 * e));
 
   /* ---- the bellows and its hose ---- */
-  // in a wide window all of it is larger
-  const v = k.wide ? max(1, min(1.7, H / 530)) : 1,
-    X = k.wide ? W * 0.6 : W * 0.4,
+  // in a wide window all of it is larger. On a short screen he stands beside the words, and is smaller
+  const { y, h: long } = k.frames[0].words,
+    // up to the sign, or up to the first line. The line under that is short
+    free = k.wide ? L - under - 32 * e : L - y - long + 54,
+    short = !k.wide && free - 54 < 215 * e,
+    v = k.wide ? max(1, min(1.7, H / 530)) : max(0.5, min(1, free / 262 / e)),
+    up = max(6 * e * v, min(46 * e * v, free - (k.wide ? 195 : 234) * e * v)),
+    X = W * (k.wide || short ? 0.6 : 0.4),
     Z = 74 * e * v,
     wide = 50 * e * v,
     tall = 74 * e * v,
@@ -104,6 +109,8 @@ export function front(k) {
   return {
     jump: () => (away = post.lead > 0 ? 1 : 0),
     top: -700,
+    // he is just about to come down
+    land: () => ((t = STROKE * 0.43), (landed = false)),
     low: L + 90 * e,
     // true when somebody works here
     step(dt, s) {
@@ -115,7 +122,7 @@ export function front(k) {
       const p = (t % STROKE) / STROKE;
       // up in the air for the first half, then down with the lid, then slowly up with it
       const air = p < 0.42 ? sin((p / 0.42) * PI) : 0;
-      jump = air * 46 * e * v;
+      jump = air * up;
       const down =
         p < 0.42 ? ease(p / 0.42) : p < 0.5 ? 1 - ease((p - 0.42) / 0.08) : ease((p - 0.5) / 0.4) * 0.999;
       high = mix(0.42, 1, p < 0.42 ? 1 : down);

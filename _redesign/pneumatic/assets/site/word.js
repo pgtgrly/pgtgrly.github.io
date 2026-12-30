@@ -46,6 +46,8 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
     told.push({ what: 'pop', i: l.i });
   }
   const w = {
+    // swallowed nearly all at once
+    hurry: false,
     letters,
     s,
     mouth,
@@ -115,7 +117,8 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
           continue;
         }
         const next = letters[i + 1];
-        const called = goals[i] > 0 && (!next || next.is === 'pipe');
+        const called =
+          goals[i] > 0 && (!next || next.is === 'pipe' || (w.hurry && next.is === 'called' && next.t > 0.03));
         if (called && l.is !== 'called') {
           l.is = 'called';
           l.t = 0;
@@ -128,7 +131,7 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
             x: mouth[0],
             y: mouth[1],
             turn: 0,
-            pull: 90 + 1500 * min(1, l.t * 1.6) ** 2,
+            pull: 90 + (w.hurry ? 2600 : 1500) * min(1, l.t * (w.hurry ? 4 : 1.6)) ** 2,
             calm: 13,
           };
           piece.wide = mix(1, 0.42, near);
@@ -165,6 +168,11 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
       }
       s.step(dt, { drag: 0.5 });
       return moves || !s.resting;
+    },
+    // the last stroke of the pump: all of them at once
+    jolt() {
+      for (const { is, p, piece } of letters)
+        if (is === 'home') s.push(piece.x, piece.y, p.w * 0.9, 0, 130 * e, 260 * e);
     },
     poke(x, y) {
       const l = letters.find(

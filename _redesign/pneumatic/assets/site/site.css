@@ -181,7 +181,6 @@
 /* the real ones are made of brass and air */
 .lit:not([data-loading]) .board h1 {
   color: transparent;
-  transition: color 0.25s;
 }
 .lit:not([data-loading]) .board h1::before,
 .lit:not([data-loading]) .board h1::after {
@@ -378,6 +377,12 @@ html:not(.lit, .developing) .city {
   }
   .city .picture {
     height: 62svh;
+  }
+}
+
+@media (min-width: 761px) and (max-aspect-ratio: 82 / 100) {
+  .front {
+    --exits-top: 2.9rem;
   }
 }
 

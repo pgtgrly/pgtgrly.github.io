@@ -1,27 +1,158 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
-{%- comment %} The bellows pump, and the gauge on the wall climbs into the red. When the house is ready it can't hold on any longer and drops off. The sign above it is the page's own. {% endcomment -%}
+{%- comment %} The first picture of the house, before there is a house: Botch pumps, and the ten slack skins on the sign swell into
+brass, one after another. The sign and the words are the page's own. Everything stands where front.js and layout.js put it: --e
+is a dot of the drawing, --f how much nearer than the wall the pipe is, --b a dot of whatever stands before the wall. {% endcomment -%}
 <style>
-#first-view.bare .loader { inset: 0; margin: 0; padding: 0; background: none; border-radius: 0; box-shadow: none; overflow: hidden; }
-#first-view.bare .first-note { left: auto; right: 0; bottom: 2.4rem; width: calc(100% - var(--x) - 57 * var(--u)); padding: 0; transform: none; font-size: 1rem; }
-#first-view { --u: min(100vw / 360, 1.2px); --x: 40%; --d: 1; }
-@media (min-width: 761px) { #first-view { --u: min(0.236svh, 0.16vw, (100svh - 22.5vw) / 255); --x: 61.4%; --d: 0.7; } }
-.floor { position: absolute; inset: auto 0 0; height: calc(33 * var(--u)); background: #f6f0df; }
-.at { position: absolute; left: var(--x); bottom: 0; }
-.tube { position: absolute; left: calc(-7 * var(--u)); bottom: 0; width: calc(14 * var(--u)); height: calc(160 * var(--u)); background: linear-gradient(90deg, #6d4a12, #f7dc7c 30%, #c8942f 55%, #7a5216); }
-.bag { position: absolute; left: calc(-57 * var(--u)); bottom: calc(-8 * var(--u)); width: calc(114 * var(--u)); height: calc(112 * var(--u)); transform-origin: 50% 100%; animation: pumps 0.62s infinite alternate cubic-bezier(0.6, 0, 0.3, 1); will-change: transform; }
-@keyframes pumps { to { transform: scaleY(0.7); } }
-.bag i { position: absolute; inset: calc(17 * var(--u)) 0 0; border-radius: calc(9 * var(--u)); background: linear-gradient(90deg, #7a120a99, #0000 26%, #ffb08a40 40%, #0000 62%, #6d0f0899), repeating-linear-gradient(#f0503a 0, #e2412e calc(10 * var(--u)), #a52a1c calc(17 * var(--u)), #f0503a calc(19 * var(--u))); }
-.bag b { position: absolute; inset: 0 0 auto; height: calc(33 * var(--u)); border-radius: 50%; background: #7a4c31; box-shadow: 0 calc(4 * var(--u)) 0 #d9ad45; }
-.dial { position: absolute; left: calc(-84 * var(--u) * var(--d)); bottom: calc(134 * var(--u)); width: calc(168 * var(--u) * var(--d)); aspect-ratio: 1; }
-.shakes { position: absolute; inset: 0; animation: shakes 0.09s infinite alternate linear; will-change: transform; }
-@keyframes shakes { from { transform: rotate(-0.7deg) scale(1); } to { transform: rotate(0.7deg) scale(1.012); } }
-.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.needle { position: absolute; inset: 0; transform: rotate(calc(var(--p) * 236deg - 118deg)); }
-.needle i { position: absolute; left: 47.6%; top: 17%; width: 4.8%; height: 42%; background: #16323a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.cap { position: absolute; inset: 43%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0a8, #c8942f 55%, #6d4a12); }
-#first-view[data-open] .dial { animation: drops 0.75s both cubic-bezier(0.5, -0.5, 0.9, 0.6); }
-@keyframes drops { 25% { transform: scale(1.14) rotate(-5deg); } to { transform: translateY(75svh) rotate(75deg); } }
-#first-view[data-open] :is(.floor, .bag, .tube) { animation: loader-out 0.25s both; }
-@media (max-height: 560px) { .at { display: none; } }
+#first-view.bare .loader { inset: 0; margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; overflow: hidden; display: block; }
+#first-view.bare {
+  --e: min(100vw / 360, 1.2px); --f: 1.05; --near: 1.093; --fs: 19.7vw; --top: 57.77px;
+  --row: calc(var(--top) + 3.2rem + 1.567 * var(--fs));
+  /* as in front.js: on a short screen he stands beside the words, and is smaller */
+  --free: calc(100svh - 34 * var(--e) - var(--row) - 0.753 * var(--fs) - var(--lines, 119px));
+  --x: calc(40% + 20% * clamp(0, tan(atan2(54px + 215 * var(--e) - var(--free), 1px)), 1));
+  --v: clamp(0.5, tan(atan2(var(--free), 262 * var(--e))), 1);
+  --air: calc(var(--free) - 234 * var(--e) * var(--v));
+  --mouth: min(100% - 45 * var(--e), 3.254 * var(--fs) + 57 * var(--e));
+  --bx: calc(var(--mouth) + 1 * var(--e)); --by: calc(var(--row) + 8 * var(--e)); --neck: calc(var(--bx) + 5 * var(--e)); --bell: 1;
+  --b: calc(var(--e) * var(--v) * var(--near));
+  --foot: calc(50svh + (50svh - 44 * var(--e)) * var(--near));
+  --tube: calc(50% + (50% - 32 * var(--e)) * var(--f));
+  --joint: calc(50svh + (50svh - 104 * var(--e)) * var(--f));
+}
+@media (min-width: 761px) {
+  #first-view.bare {
+    --e: clamp(1.05px, 100vw / 1150, 1.5px); --v: clamp(1, tan(atan2(100svh, 530px)), 1.7); --f: 1.04; --near: 1.12; --x: 60%; --fs: clamp(3rem, 10.3vw, 12rem); --top: 69.27px;
+    --row: calc(var(--top) + 4.4rem + 0.44 * var(--fs));
+    --air: calc(100svh - 66 * var(--e) - var(--row) - 0.44 * var(--fs) - 195 * var(--e) * var(--v));
+    --mouth: min(100% - 84 * var(--e), 8.02 * var(--fs) + 66 * var(--e));
+    --bx: calc(50% + (var(--mouth) - 50%) * 1.1); --by: calc(50svh + (var(--row) + 45 * var(--e) - 50svh) * 1.1); --neck: calc(50% + (var(--mouth) - 50%) * var(--f)); --bell: 1.3; --hang: 160;
+  }
+}
+#first-view.bare .first-note { left: 1.5rem; right: auto; top: calc(var(--row) + 0.753 * var(--fs) + var(--lines, 119px) + 58px); bottom: auto; padding: 0; background: none; transform: none; font-size: 1rem; }
+#first-view.bare .first-note button { left: 0; top: 100%; bottom: auto; transform: none; }
+@media (max-width: 341px) { #first-view.bare { --lines: 147px; } }
+@media (min-width: 761px) and (max-aspect-ratio: 82 / 100) { #first-view.bare { --top: 57.27px; } }
+.art, .art *, .art ::before, .art ::after { position: absolute; }
+.art { inset: 0; }
+.art svg { overflow: visible; width: 100%; height: 100%; left: 0; top: 0; }
+
+.leaf { width: calc(190 * var(--e)); height: calc(260 * var(--e)); left: var(--l); top: var(--o); transform-origin: 50% 0; animation: sways 5s infinite alternate ease-in-out; will-change: transform; }
+@keyframes sways { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
+.sun { inset: 0 -60% 0 -10%; background: linear-gradient(112deg, #0000 38%, #fffbd92e 38.5% 47%, #0000 47.5% 49.5%, #fffbd92e 50% 59%, #0000 59.5%); transform: translateX(calc((var(--p) - 1) * 46%)); }
+.dusk { inset: 0; background: linear-gradient(115deg, #0a4a5030, #06303f8c 70%); opacity: calc(1 - var(--p)); }
+.floor { inset: auto 0 0; height: calc(34 * var(--e)); background: linear-gradient(#cfc9b4, #f8f1de 30%); }
+
+.brass { fill: none; vector-effect: non-scaling-stroke; }
+.bend svg { left: var(--d); top: calc(var(--d) * -0.6); }
+.bend .brass { stroke-width: calc(4 * var(--e)); }
+.bend { left: var(--neck); top: var(--by); width: calc(var(--tube) - var(--neck)); height: calc(172 * var(--e)); clip-path: inset(-9vw -9vw 0); }
+.pipe { left: calc(var(--tube) - 20 * var(--e)); width: calc(40 * var(--e)); top: calc(var(--by) + 170 * var(--e)); bottom: calc(50svh - (50svh - 34 * var(--e)) * var(--f) - 8 * var(--e)); border-radius: 0 0 50% 50% / 0 0 calc(9 * var(--e)) calc(9 * var(--e)); background: var(--gold); }
+#first-view.bare { --gold: linear-gradient(90deg, #5a3a0c, #c79a3c 9%, #fff6b8 17%, #f0d670 24%, #8f7427 40%, #a58a36 52%, #e9cf6c 62%, #fff0a0 68%, #c08f35 78%, #b0601f 90%, #6b3a10); --copper: linear-gradient(90deg, #6b2f14, #f0b088 20%, #c06a3c 38%, #8a4322 60%, #e79a6c 78%, #7a3617); }
+.ring { left: calc(var(--tube) - 24 * var(--e)); width: calc(48 * var(--e)); height: calc(var(--h, 11) * var(--e)); border-radius: calc(3 * var(--e)); background: linear-gradient(#fff6, #0000 40%, #0005), var(--copper); box-shadow: 0 calc(3 * var(--e)) calc(3 * var(--e)) #4a2a0855; }
+.gulp { left: calc(var(--tube) - 26 * var(--e)); width: calc(52 * var(--e)); height: calc(124 * var(--e)); top: calc(var(--joint) - 110 * var(--e)); border-radius: 50%; background: var(--gold); animation: runs 1.2s infinite linear; will-change: transform; opacity: 0; }
+@keyframes runs { 0%, 47% { opacity: 0; transform: none; } 50% { opacity: 1; transform: none; } 78% { opacity: 1; } 84%, to { opacity: 0; transform: translateY(calc(var(--by) + 190 * var(--e) - var(--joint))); } }
+.horn { left: calc(var(--bx) - 55 * var(--e) * var(--bell)); top: calc(var(--by) - 55 * var(--e) * var(--bell)); width: calc(110 * var(--e) * var(--bell)); height: calc(110 * var(--e) * var(--bell)); animation: blows 1.2s infinite; will-change: transform; }
+@keyframes blows { 0%, 80% { transform: none; } 88% { transform: scale(1.09) rotate(-3deg); } to { transform: none; } }
+
+.pump { left: calc(50% + (var(--x) - 50%) * var(--near)); top: var(--foot); }
+.pump > div { left: calc(-150 * var(--b)); top: calc(-230 * var(--b)); width: calc(300 * var(--b)); height: calc(240 * var(--b)); transform-origin: 50% 95.833%; will-change: transform; }
+.hose { left: calc(50% + (var(--x) - 50%) * var(--near) + 48 * var(--b)); width: calc(var(--tube) - 14 * var(--e) - 50% - (var(--x) - 50%) * var(--near) - 48 * var(--b)); top: var(--joint); height: calc(var(--foot) - var(--joint) - 6 * var(--b)); animation: hops 1.2s infinite; transform-origin: 100% 0; will-change: transform; }
+@keyframes hops { 0%, 43% { transform: none; } 50% { transform: scaleY(0.86) rotate(-2.5deg); } 58% { transform: scaleY(1.06); } 66%, to { transform: none; } }
+.pump .bag { animation: folds 1.2s infinite; }
+.pump .lid { animation: sinks 1.2s infinite; }
+.pump .botch, .pump .cast { animation: leaps 1.2s infinite; --up: calc(-1 * clamp(6 * var(--b), var(--air), (20 + 30 * var(--p)) * var(--b))); }
+@keyframes folds { 0%, 42% { transform: none; animation-timing-function: ease-in; } 50%, 56% { transform: scaleY(0.44); animation-timing-function: ease-in-out; } 92%, to { transform: none; } }
+@keyframes sinks { 0%, 42% { transform: none; animation-timing-function: ease-in; } 50%, 56% { transform: translateY(calc(41 * var(--b))); animation-timing-function: ease-in-out; } 92%, to { transform: none; } }
+@keyframes leaps { 0% { transform: none; animation-timing-function: ease-out; } 21% { transform: translateY(var(--up)) scale(0.97, 1.05); animation-timing-function: ease-in; } 42% { transform: none; animation-timing-function: ease-in; } 50% { transform: translateY(calc(41 * var(--b))) scale(1.12, 0.84); } 56% { transform: translateY(calc(41 * var(--b))) scale(1.04, 0.95); animation-timing-function: ease-in-out; } 92%, to { transform: none; } }
+
+.name { left: 0; top: var(--top); width: 100vw; padding: 3.2rem 0 0 0.38em; box-sizing: border-box; font: 700 var(--fs)/1.16 var(--head); letter-spacing: 0.012em; text-align: left; text-transform: uppercase; color: #06262b; }
+.art .name :is(i, s) { position: relative; display: inline-block; font-style: normal; text-decoration: none; }
+.art .name s { display: block; }
+.name i { --k: clamp(0, var(--q) * 10.4 - var(--i), 1); transform: rotate(calc((1 - var(--k)) * var(--t))) scale(calc(0.84 + 0.16 * var(--k)), calc(0.8 + 0.2 * var(--k))); transform-origin: 50% 12%; transition: transform 0.6s cubic-bezier(0.3, 2.2, 0.5, 1); }
+.name i::before, .name i::after { content: attr(data-c); left: 0; top: 0; }
+.name i::before { filter: blur(0.035em); opacity: 0.62; transform: translate(calc(0.02em + 0.05em * var(--k)), calc(0.02em + 0.07em * var(--k))); }
+.name i::after { filter: url(#slack); z-index: 1; }
+.name b { filter: url(#tight); left: 0; top: 0; z-index: 2; opacity: var(--k); transition: opacity 0.3s; }
+.name u { visibility: hidden; position: static; text-decoration: none; }
+@media (min-width: 761px) {
+  #first-view.bare .first-note { top: auto; left: 5vw; bottom: calc(34 * var(--e) + 1rem); }
+  .name { padding: 4.4rem 0 0 clamp(2rem, 5vw, 6rem); }
+  .art .name s { display: inline-block; width: 0.337em; }
+  .name i::after { filter: url(#slack2); }
+  .name b { filter: url(#tight2); }
+}
+
+.dial { left: calc(100% - 81 * var(--e) * var(--bell)); top: calc(var(--joint) - var(--hang, 190) * var(--e)); width: calc(76 * var(--e) * var(--bell)); height: calc(76 * var(--e) * var(--bell)); }
+.shakes { inset: 0; animation: shakes 0.09s infinite alternate linear; will-change: transform; }
+@keyframes shakes { from { transform: rotate(calc(var(--p) * -2.6deg)); } to { transform: rotate(calc(var(--p) * 2.6deg)) scale(calc(1 + 0.02 * var(--p))); } }
+.hot { inset: -34%; border-radius: 50%; background: radial-gradient(closest-side, #ff3b1fc0 58%, #ff5a2f55 76%, #ff5a2f00); opacity: clamp(0, var(--p) * 9 - 6.6, 1); }
+.hot i { inset: 0; border-radius: 50%; background: inherit; animation: glows 0.5s infinite alternate ease-in-out; }
+@keyframes glows { from { opacity: 0; } to { opacity: 1; } }
+.steam { left: calc(var(--tube) - 20 * var(--e)); top: calc(var(--joint) - 84 * var(--e)); opacity: clamp(0, var(--p) * 12 - 5.4, 1); }
+.steam i { width: calc(38 * var(--e)); height: calc(38 * var(--e)); margin: calc(-19 * var(--e)); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fffffff2, #ffffff80 45%, #fff0 70%); opacity: 0; animation: hisses 1.2s infinite ease-out; will-change: transform; }
+@keyframes hisses { 0%, 46% { opacity: 0; transform: scale(0.2); } 52% { opacity: 1; } 76% { opacity: 0.9; } to { opacity: 0; transform: translate(calc(var(--w) * var(--e)), calc(var(--y) * var(--e))) scale(var(--s)); } }
+.needle { inset: 0; transform: rotate(calc(var(--p) * 236deg - 118deg)); }
+.needle i { left: 47%; top: 17%; width: 6%; height: 42%; background: #16323a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.fetch { transform: translateY(calc((1 - clamp(0, var(--p) * 9 - 2, 1)) * 70 * var(--b))); transition: transform 0.7s cubic-bezier(0.3, 1.7, 0.5, 1); }
+
+#first-view[data-open] .dial { animation: drops 0.8s both cubic-bezier(0.5, -0.5, 0.9, 0.6); }
+@keyframes drops { 25% { transform: scale(1.2) rotate(-12deg); } to { transform: translate(-30vw, 75svh) rotate(-160deg); } }
+#first-view[data-open] .fades { animation: loader-out 0.28s 0.14s both; }
+#first-view[data-open] .name b { animation: jolts 0.4s both ease-out; }
+@keyframes jolts { 0% { transform: none; } 30% { transform: scale(1.17, 1.1); } 65% { transform: scale(0.97, 1.03); } to { transform: none; } }
+@media (max-height: 460px), (forced-colors: active) { .art { display: none; } }
 </style>
-<div class="back"></div><div class="art"><div class="floor"></div><div class="at"><div class="tube"></div><div class="bag"><i></i><b></b></div><div class="dial"><div class="shakes"><svg viewBox="0 0 168 168"><defs><linearGradient id="brass" x2="1" y2="1"><stop stop-color="#fff0a0"/><stop offset=".35" stop-color="#c8942f"/><stop offset=".6" stop-color="#f7dc7c"/><stop offset="1" stop-color="#6d4a12"/></linearGradient></defs><ellipse cx="93" cy="97" rx="82" ry="80" fill="#1b5a4f" opacity=".28"/><circle cx="84" cy="84" r="82" fill="url(#brass)"/><circle cx="84" cy="84" r="69" fill="#7a5216"/><circle cx="84" cy="84" r="67" fill="#fff4dc"/><g fill="none" stroke-width="9"><path d="M36.2 109.4A54 54 0 0 1 104.2 33.9" stroke="#1f8f8a"/><path d="M104.2 33.9A54 54 0 0 1 135.6 68.2" stroke="#f4b93c"/><path d="M135.6 68.2A54 54 0 0 1 131.8 109.4" stroke="#e2412e"/></g><circle cx="84" cy="84" r="45" fill="none" stroke="#16323a" stroke-width="7" stroke-dasharray="1.6 10.18" stroke-dashoffset="-15"/></svg><div class="needle goes"><i></i></div><div class="cap"></div></div></div></div></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+{%- for s in (1..2) %}{% assign z = s | minus: 1 | times: 0.9 | plus: 1 %}
+{% if s == 1 %}<filter id="tight" {% else %}<filter id="tight2" {% endif %}x="-25%" y="-15%" width="150%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="{{ z | times: 1.7 }}"/><feComponentTransfer result="fat"><feFuncA type="linear" slope="7" intercept="-1.5"/></feComponentTransfer><feGaussianBlur stdDeviation="{{ z | times: 4.2 }}" result="high"/><feDiffuseLighting surfaceScale="{{ z | times: 11 }}" diffuseConstant="1.05" lighting-color="#fff"><feDistantLight azimuth="238" elevation="42"/></feDiffuseLighting><feComponentTransfer><feFuncR type="table" tableValues=".36 .78 .45 .62 .86 .97 1 1"/><feFuncG type="table" tableValues=".16 .42 .3 .48 .7 .86 .96 1"/><feFuncB type="table" tableValues=".03 .1 .08 .14 .22 .38 .66 .95"/></feComponentTransfer><feComposite in2="fat" operator="in" result="body"/><feSpecularLighting in="high" surfaceScale="{{ z | times: 9 }}" specularConstant="1.1" specularExponent="38" lighting-color="#fffbe0"><feDistantLight azimuth="238" elevation="55"/></feSpecularLighting><feComposite in2="fat" operator="in"/><feBlend in2="body" mode="screen"/></filter>
+{% if s == 1 %}<filter id="slack" {% else %}<filter id="slack2" {% endif %}x="-25%" y="-15%" width="150%" height="130%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="{{ 0.045 | divided_by: z }} {{ 0.11 | divided_by: z }}" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceAlpha" in2="n" scale="{{ z | times: 7 }}" xChannelSelector="R" yChannelSelector="G" result="skin"/><feGaussianBlur stdDeviation="{{ z | times: 1.4 }}"/><feComposite in2="n" operator="arithmetic" k1="1.3" k2="0.35"/><feDiffuseLighting surfaceScale="{{ z | times: 7 }}" diffuseConstant="1" lighting-color="#fff"><feDistantLight azimuth="238" elevation="40"/></feDiffuseLighting><feComponentTransfer><feFuncR type="table" tableValues=".17 .4 .6 .8 .97"/><feFuncG type="table" tableValues=".12 .3 .48 .7 .92"/><feFuncB type="table" tableValues=".05 .1 .19 .36 .66"/></feComponentTransfer><feComposite in2="skin" operator="in"/></filter>
+{%- endfor %}
+<linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0a0"/><stop offset=".35" stop-color="#c8942f"/><stop offset=".6" stop-color="#f7dc7c"/><stop offset="1" stop-color="#6d4a12"/></linearGradient>
+<radialGradient id="orange" cx=".36" cy=".26" r=".85"><stop stop-color="#ffb27a"/><stop offset=".22" stop-color="#ff7d2e"/><stop offset=".62" stop-color="#ee5f14"/><stop offset="1" stop-color="#96330a"/></radialGradient>
+<radialGradient id="honey" cx=".36" cy=".3" r=".8"><stop stop-color="#ffe7a8"/><stop offset=".5" stop-color="#fbb847"/><stop offset="1" stop-color="#b56a1c"/></radialGradient>
+<radialGradient id="night" cx=".34" cy=".2" r="1"><stop stop-color="#5b7384"/><stop offset=".3" stop-color="#16242f"/><stop offset="1" stop-color="#050b12"/></radialGradient>
+<radialGradient id="milk" cx=".36" cy=".26" r=".85"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f4efe0"/><stop offset="1" stop-color="#a8a48f"/></radialGradient>
+<linearGradient id="red"><stop stop-color="#c22f1c"/><stop offset=".3" stop-color="#ff6e50"/><stop offset=".55" stop-color="#ec4630"/><stop offset="1" stop-color="#7d1a10"/></linearGradient>
+<linearGradient id="wood"><stop stop-color="#a26a48"/><stop offset="1" stop-color="#5e3521"/></linearGradient>
+<radialGradient id="cone" cx=".42" cy=".3" r=".75"><stop stop-color="#c93a26"/><stop offset=".45" stop-color="#e84a33"/><stop offset=".8" stop-color="#ff7a5a"/><stop offset="1" stop-color="#b52c1b"/></radialGradient>
+<g id="twig" fill="#14574d"><path d="M94 0C104 90 90 170 66 262" fill="none" stroke="#14574d" stroke-width="3"/>
+{%- for i in (0..4) %}{% assign y = i | times: 46 | plus: 18 %}{% assign x = i | times: i | times: -1.3 | plus: 98 %}<path d="M0 0C14-20 46-20 64-4 48 14 18 18 0 0z" transform="translate({{ x }} {{ y }}) rotate(38)"/><path d="M0 0C14-20 46-20 64-4 48 14 18 18 0 0z" transform="translate({{ x }} {{ y | plus: 20 }}) rotate(136)"/>{% endfor %}</g>
+</defs></svg>
+<div class="art">
+<div class="fades" style="inset:0">
+{%- assign spots = '-4% 30svh|50% 36svh|7% 64svh|60% 62svh|26% -14svh' | split: '|' %}
+{%- for q in spots %}{% assign at = q | split: ' ' %}<div class="leaf" style="--l:{{ at[0] }};--o:{{ at[1] }};animation-delay:-{{ forloop.index | times: 1.3 }}s"><svg viewBox="0 0 190 260" opacity=".2"><use href="#twig"/></svg></div>{% endfor %}
+<div class="floor"></div>
+<div class="sun goes"></div>
+<div class="bend">
+{%- assign lines = '-18.6 #85601f|-15.7 #d3ae57|-12.9 #fdf2af|-10 #ead06b|-7.1 #bfa44b|-4.3 #93782a|-1.4 #9b802f|1.4 #b0953e|4.3 #e0c665|7.1 #feef9f|10 #d3ac55|12.9 #ba7f2d|15.7 #b16320|18.6 #844815' | split: '|' %}
+{%- for q in lines %}{% assign at = q | split: ' ' %}<svg viewBox="0 0 100 172" preserveAspectRatio="none" style="--d:calc({{ at[0] }}*var(--e))"><path class="brass" d="M0-9V52C0 92 6 92 50 106S100 128 100 190" stroke="{{ at[1] }}"/></svg>{% endfor %}</div>
+<div class="pipe"></div>
+<div class="gulp"></div>
+<div class="ring" style="top:calc(var(--by) + 165*var(--e))"></div><div class="ring" style="top:calc(var(--joint) - 88*var(--e))"></div><div class="ring" style="--h:30;top:calc(var(--joint) - 14*var(--e))"></div>
+<div class="steam">{% assign puffs = "-52 -8 1.5|-40 -26 1.2|-62 14 1.1|-30 12 .9" | split: "|" %}{% for q in puffs %}{% assign at = q | split: " " %}<i style="--w:{{ at[0] }};--y:{{ at[1] }};--s:{{ at[2] }};animation-delay:{{ forloop.index0 | times: 0.05 }}s"></i>{% endfor %}</div>
+<div class="pump"><div class="cast"><svg viewBox="-150 -230 300 240" opacity=".4" fill="#14574d"><path d="M50-58C40-70 28-84 26-104 12-112 6-128 8-146 10-170 30-184 50-184 74-184 92-166 92-144 92-128 84-114 72-108 72-90 66-76 66-58zM70-106l30 8 14-14 8 7-18 20-36-10zM30-172l-6-26 5-1 7 26z"/></svg></div><div class="bag"><svg viewBox="-150 -230 300 240" opacity=".34" fill="#14574d"><path d="M46-94C84-90 104-62 108-19L70 4H20z"/></svg></div></div>
+<div class="hose"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
+{%- assign lines = '20 0 #5f2911|16 0 #b8623a|8 -3 #e39a70|3 -5 #ffd9bd' | split: '|' %}
+{%- for q in lines %}{% assign at = q | split: ' ' %}<path class="brass" d="M0 100C16 104 24 96 44 66S82 4 100 0" stroke="{{ at[2] }}" style="stroke-width:calc({{ at[0] }}*var(--e));translate:0 calc({{ at[1] }}*var(--e))"/>{% endfor %}</svg></div>
+<div class="horn"><svg viewBox="-55 -55 110 110"><circle cx="3" cy="4" r="49" fill="#4a2a08"/><circle r="50" fill="url(#gold)"/><circle r="46.5" fill="url(#cone)"/><ellipse cx="3" cy="9" rx="25" ry="24" fill="#8f1f12"/><ellipse cx="3.5" cy="10.5" rx="21" ry="20" fill="#1c0503"/><path d="M-36-18A40 40 0 0 1-8-39" fill="none" stroke="#ffd8c8" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg></div>
+<div class="pump">
+<div class="bag"><svg viewBox="-150 -230 300 240"><ellipse cy="-2" rx="56" ry="13" fill="#4d2716"/>
+{%- for i in (0..4) %}{% assign y = i | times: -14.6 | minus: 9 %}<ellipse cy="{{ y }}" rx="46" ry="13" fill="#6d140b"/><ellipse cy="{{ y | minus: 5 }}" rx="52" ry="13.5" fill="url(#red)"/><ellipse cy="{{ y | minus: 8.5 }}" rx="47" ry="11" fill="#8e2015" opacity=".55"/>{% endfor %}</svg></div>
+<div class="lid"><svg viewBox="-150 -230 300 240"><ellipse cy="-78" rx="53.5" ry="14.5" fill="#6d4a12"/><ellipse cy="-81" rx="53.5" ry="14" fill="url(#gold)"/><ellipse cy="-83.5" rx="51" ry="12.8" fill="url(#wood)"/><ellipse cx="9" cy="-82" rx="26" ry="6" fill="#2a130a" opacity=".45"/></svg></div>
+<div class="botch"><svg viewBox="-150 -230 300 240"><g transform="translate(0 -83)"><path d="M-14-109l-4-9 3-8-6-9" fill="none" stroke="#2b2320" stroke-width="3" stroke-linejoin="round"/><circle cx="-21.500" cy="-136" r="5" fill="url(#honey)"/>
+<path d="M-10-24V-8M6-24V-8" stroke="#2b2320" stroke-width="7.500"/><path d="M-11.500-24V-8M4.500-24V-8" stroke="#6b5a50" stroke-width="1.800"/><rect x="-19.500" y="-11" width="20" height="11" rx="4.500" fill="url(#orange)"/><rect x="0" y="-11" width="20" height="11" rx="4.500" fill="url(#orange)"/>
+<path d="M18-52L30-60" stroke="#2b2320" stroke-width="7" stroke-linecap="round"/><path d="M29-59L41-71" stroke="#fbb847" stroke-width="7.500"/><circle cx="44" cy="-75" r="7" fill="url(#orange)"/><path d="M-18-52L-30-58" stroke="#2b2320" stroke-width="7" stroke-linecap="round"/><path d="M-29-57L-39-70" stroke="#fbb847" stroke-width="7.500"/><circle cx="-41" cy="-74" r="7" fill="url(#orange)"/>
+<ellipse cx="-1" cy="-38" rx="20.500" ry="17" fill="url(#orange)"/><ellipse cx="7" cy="-38" rx="8" ry="9.500" fill="url(#honey)"/>
+<ellipse cx="33" cy="-83" rx="4" ry="9.500" fill="url(#honey)"/><ellipse cy="-82" rx="32.500" ry="29.500" fill="url(#orange)"/><ellipse cx="-29" cy="-81" rx="7.500" ry="10.500" fill="url(#honey)"/><ellipse cx="-34" cy="-80.500" rx="4.300" ry="6.200" fill="url(#night)"/>
+<ellipse cx="12.600" cy="-82" rx="19.600" ry="17" fill="url(#night)"/><ellipse cx="9" cy="-83" rx="3" ry="6.200" fill="#fff"/><ellipse cx="22" cy="-83" rx="2.500" ry="6" fill="#fff"/><ellipse cx="-10" cy="-101" rx="10" ry="4" transform="rotate(-28 -10 -101)" fill="#fff" opacity=".5"/><path d="M28-64A31 28 0 0 1-8-54" fill="none" stroke="#ffd9a0" stroke-width="1.600" opacity=".55"/></g></svg></div>
+<div class="fetch" style="margin-left:calc(-93*var(--b))"><svg viewBox="-150 -230 300 240"><g transform="translate(0 6)"><ellipse cx="-14" cy="-4" rx="15" ry="13" fill="#0f5560"/><ellipse cx="2" cy="-11" rx="14" ry="18" fill="url(#milk)"/><path d="M-9-19Q3-11 13-18" fill="none" stroke="#f0742a" stroke-width="5"/><ellipse cx="29" cy="-33" rx="11" ry="8.500" fill="url(#milk)"/><ellipse cx="9.500" cy="-34" rx="19.500" ry="18.500" fill="url(#milk)"/><circle cx="38" cy="-40" r="4.300" fill="url(#night)"/><ellipse cx="16" cy="-37" rx="12" ry="10.500" transform="rotate(-12 16 -37)" fill="url(#night)"/><ellipse cx="11" cy="-35" rx="2.700" ry="5.500" transform="rotate(-10 11 -35)" fill="#fff"/><ellipse cx="20.500" cy="-38" rx="2.400" ry="5.300" transform="rotate(-10 20 -38)" fill="#fff"/><path d="M-4-42q-8 8-4 24 6 4 9-2 2-14 1-21z" fill="#0f6470"/></g></svg></div>
+</div>
+<div class="dusk goes"></div>
+<div class="name">
+{%- assign name = site.data.things.name | split: '' %}{% assign i = 0 %}{% assign turns = '-7deg,5deg,-4deg,8deg,-6deg,6deg,-8deg,4deg,-5deg,9deg' | split: ',' %}
+{%- for c in name %}{% if c == ' ' %}<s></s>{% else %}{% assign after = name[forloop.index] | default: '' %}{% assign two = c | append: after | downcase %}<i data-c="{{ c }}" style="--i:{{ i }};--t:{{ turns[i] }}{% if two == 'av' %};margin-right:-.11em{% endif %}{% if two == 'rg' %};margin-right:-.025em{% endif %}"><u>{{ c }}</u><b>{{ c }}</b></i>{% assign i = i | plus: 1 %}{% endif %}{% endfor -%}
+</div>
+</div>
+<div class="dial"><div class="hot"><i></i></div><div class="shakes"><svg viewBox="0 0 168 168"><ellipse cx="93" cy="97" rx="82" ry="80" fill="#3a2408" opacity=".35"/><circle cx="84" cy="84" r="82" fill="url(#gold)"/><circle cx="84" cy="84" r="69" fill="#7a5216"/><circle cx="84" cy="84" r="67" fill="#fff4dc"/><g fill="none" stroke-width="13"><path d="M36.200 109.400A54 54 0 0 1 104.200 33.900" stroke="#1f8f8a"/><path d="M104.200 33.900A54 54 0 0 1 135.600 68.200" stroke="#f4b93c"/><path d="M135.600 68.200A54 54 0 0 1 131.800 109.400" stroke="#e2412e"/></g><path d="M30 66A58 58 0 0 1 92 27" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".6"/></svg><div class="needle goes"><i></i></div><svg viewBox="0 0 168 168"><circle cx="84" cy="84" r="12" fill="url(#gold)"/></svg></div></div>
+</div>
