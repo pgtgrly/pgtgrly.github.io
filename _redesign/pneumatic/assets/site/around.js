@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What brass shows: a small picture of all that is around it, one for each room. A tall window on the left, a strip of sky
 // on the right, a lamp under the ceiling, the walls in their colour, and dark places between them. Without something dark
 // to show, brass looks like yellow plastic.

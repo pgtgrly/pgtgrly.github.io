@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The cellar. The pipe makes a knot here that is too tight for ten letters, and they jam. Botch stands on it and pumps, and
 // the gauge climbs into the red.
 import { stand } from './clay.js';

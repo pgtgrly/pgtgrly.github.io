@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The house with its pipe. layout.js says where everything is, mail.js and word.js move the letters, engine.js draws, and
 // drive.js says when.
 import { lowPower, surface } from './surface.js';
@@ -178,7 +179,8 @@ async function start() {
     for (const [f, room] of make) {
       if (f === office && !apps.length) continue;
       k.c = clay();
-      rooms.push((k[f.name] = f(k)));
+      const made = f(k);
+      rooms.push((k[f.name] = made?.next ? yield* made : made));
       const { top, low } = k.floors.find((q) => q.room === room) ?? { top: -Infinity, low: Infinity },
         [from, to] = Array.isArray(room) ? room : [top, low];
       for (const q of rooms.at(-1).parts ?? [{ c: k.c, from, to }])

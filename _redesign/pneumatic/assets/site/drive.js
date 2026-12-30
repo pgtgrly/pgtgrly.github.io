@@ -9,7 +9,7 @@ import { sceneRatio } from './surface.js';
 import { clip } from './paintbox.js';
 
 const DT = 1 / 30,
-  DOTS = { full: 2600000, light: 440000, still: 500000 },
+  DOTS = { full: 2600000, light: 400000, still: 500000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
   REST = 1.2; // seconds without a change, after which a light picture stands still

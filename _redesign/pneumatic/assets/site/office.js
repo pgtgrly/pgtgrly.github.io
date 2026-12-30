@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sorting office: a cabinet with a pigeon hole for each app, and under them a window in which the app that is being
 // read about works as a small machine. toys/ has the rules, here are the tin, the wax and the sand.
 import { apps } from './apps.js';

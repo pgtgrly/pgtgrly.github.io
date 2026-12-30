@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch, as tin toys. Every part is a lump with a bone of its own, and `pose` hangs the bones into each other.
 import { stand, times } from './clay.js';
 import { sin, cos, max, mix } from './paintbox.js';

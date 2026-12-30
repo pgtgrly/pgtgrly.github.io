@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The part that talks to the graphics card. It is given lumps of clay, the pipe and the soft letters, and draws them twice:
 // once as the sun sees them, for the shadows, and once as the visitor does.
 import { DARK, GOLD, LOOK, PIPE, ROOMS, SOLID } from './finish.js';

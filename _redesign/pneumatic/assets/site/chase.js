@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Fetch, on the outside of the pipe, with his nose at the last of the letters. And once inside, where it is made of glass: he
 // is what keeps the two words apart.
 import { times, stand } from './clay.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The plan of the house, read off the page: which floor is behind which words, and where the pipe goes. A long list makes a
 // high room. Heights are px down the page, `up()` turns them into the world's.
 import { max, min } from './paintbox.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The few pictures that are painted flat: what stands between the sun and a wall, and what is printed on cards, dials and
 // labels. All of it goes to the graphics card once, on two sheets.
 import { paper, random, TAU } from './paintbox.js';

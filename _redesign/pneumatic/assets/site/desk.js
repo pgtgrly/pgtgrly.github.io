@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The writing room: a card for each post. The pipe spits them out behind their lines, and a pen on a long arm signs them.
 import { stand, times } from './clay.js';
 import { BRASS, COPPER, collar, on } from './fittings.js';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The end: the pipe leaves the house, and there is the city, in the evening. The horn throws the name over it, and each
 // letter lands on another roof.
 import { aim, stand, times } from './clay.js';

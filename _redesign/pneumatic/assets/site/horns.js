@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The room with the horns: one for each talk, and each letter that passes gives a toot.
 import { aim, times, stand } from './clay.js';
 import { BRASS, COPPER, bell, collar, on } from './fittings.js';

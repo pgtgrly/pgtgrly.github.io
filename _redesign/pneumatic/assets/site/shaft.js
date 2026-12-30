@@ -146,7 +146,8 @@ const THINGS = [
 ];
 const PAPER = ['#f2543f', '#ffc53d', '#1fa39a', '#7f55c4', '#3f86de', '#ff8f3c', '#f07fa8', '#4bb36a']; // prettier-ignore
 
-export function shaft(k) {
+// (built in steps too: eight storeys at once would hold up a weak phone)
+export function* shaft(k) {
   const { c, e, W, H, bone, set, pipe, drop } = k,
     [top, low] = drop.hall;
   c.in(1);
@@ -156,22 +157,24 @@ export function shaft(k) {
   const ball = (x, y, z, a, b, d, colour, glow = 0.1) =>
     c.paint(colour, { rough: 0.4, gloss: 0.8, glow }).at([x, y, z], () => c.ball(a, b, d, 8));
   const across = Math.ceil((W * 1.34) / (WIDE * e) / 2),
-    storeys = Array.from({ length: STOREYS }, (_, i) => {
-      const b = bone();
-      c.on(b);
-      const full = across * 2 * WIDE;
-      // a floor, seen from its edge
-      c.paint('#fff1d6', { rough: 0.4, gloss: 0.6 }).at([0, -7, -DEEP / 2], () => c.box(full, 14, DEEP, 0));
-      for (let j = -across; j < across; j++) {
-        const x = (j + 0.5) * WIDE,
-          n = i * 3 + (j + across) * 7;
-        c.paint(PAPER[(i * 3 + j + across) % PAPER.length], { rough: 0.7, glow: 0.12 });
-        c.at([x, HIGH / 2 - 7, -DEEP], () => c.box(WIDE, HIGH, 4));
-        c.at([x + WIDE / 2, HIGH / 2 - 7, -DEEP / 2], () => c.box(9, HIGH, DEEP));
-        c.at([x, 0, -DEEP + 6], () => THINGS[n % THINGS.length](c, box, ball));
-      }
-      return b;
-    });
+    storeys = [];
+  for (let i = 0; i < STOREYS; i++) {
+    const b = bone();
+    c.on(b);
+    const full = across * 2 * WIDE;
+    // a floor, seen from its edge
+    c.paint('#fff1d6', { rough: 0.4, gloss: 0.6 }).at([0, -7, -DEEP / 2], () => c.box(full, 14, DEEP, 0));
+    for (let j = -across; j < across; j++) {
+      const x = (j + 0.5) * WIDE,
+        n = i * 3 + (j + across) * 7;
+      c.paint(PAPER[(i * 3 + j + across) % PAPER.length], { rough: 0.7, glow: 0.12 });
+      c.at([x, HIGH / 2 - 7, -DEEP], () => c.box(WIDE, HIGH, 4));
+      c.at([x + WIDE / 2, HIGH / 2 - 7, -DEEP / 2], () => c.box(9, HIGH, DEEP));
+      c.at([x, 0, -DEEP + 6], () => THINGS[n % THINGS.length](c, box, ball));
+    }
+    storeys.push(b);
+    if (i % 3 === 2) yield;
+  }
   // the rings that hold the glass go by with the rooms
   const rings = Array.from({ length: RINGS }, () => {
     const b = bone();

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The post: ten letters on their way through the pipe. How far they are is the page's business. That they are soft, that
 // they get kicked along by the pump, that they queue where somebody holds the pipe shut, happens here. Numbers only.
 //

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Walls, floors, and the pipe's own fittings. The house is cut open, as a doll's house is.
 import { ROOMS } from './rooms.js';
 import { bell, clip, collar, on } from './fittings.js';

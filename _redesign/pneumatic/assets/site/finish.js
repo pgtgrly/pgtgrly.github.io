@@ -104,6 +104,17 @@ void main() {
     rough = mix(rough, mix(0.3, 0.42, face), clamp(h.a * 2.0, 0.0, 1.0));
   }
   bool facingFront = dot(normalize(Nn), V) > 0.0;
+  if (glass > 0.5) {
+    // clear glass: only its edges are seen, and the bright windows of the house in sharp strips
+    if (!facingFront) discard;
+    float side = dot(N, across), rim = 1.0 - max(dot(N, V), 0.0), bar = step(0.07, fract(dot(P, along) / 210.0));
+    float strips = (smoothstep(-0.84, -0.80, side) - smoothstep(-0.63, -0.60, side)) * bar * 0.85
+      + (smoothstep(0.70, 0.72, side) - smoothstep(0.77, 0.79, side)) * 0.6
+      + (smoothstep(-0.50, -0.47, side) - smoothstep(-0.42, -0.39, side)) * bar * 0.4;
+    vec3 r = mirror(reflect(-V, N), 0.05);
+    o = vec4(mix(vec3(0.60, 0.93, 0.95), vec3(1.0), strips), clamp(0.05 + 0.75 * pow(rim, 3.0) + strips + 0.16 * dot(r, vec3(0.33)), 0.0, 0.95) * there);
+    return;
+  }
 #ifdef FINE
   if (glass < 0.5) there = clamp(dot(normalize(Nn), V) / max(fwidth(dot(normalize(Nn), V)), 0.02) + 0.5, 0.0, 1.0);
 #endif
@@ -140,19 +151,6 @@ void main() {
   vec3 H = normalize(V + sun);
   float a = max(rough * rough, 0.012), nh = max(dot(N, H), 0.0), d = nh * nh * (a * a - 1.0) + 1.0;
   float spark = min(a * a / (PI * d * d) * 0.25, 9.0) * max(sunny, 0.0) * s;
-#ifdef PIPE
-  if (glass > 0.5) {
-    // clear glass: only its edges are seen, and the bright windows of the house in sharp strips
-    if (!facingFront) discard;
-    float side = dot(N, across), rim = 1.0 - facing, bar = step(0.07, fract(dot(P, along) / 210.0));
-    float strips = (smoothstep(-0.84, -0.80, side) - smoothstep(-0.63, -0.60, side)) * bar * 0.85
-      + (smoothstep(0.70, 0.72, side) - smoothstep(0.77, 0.79, side)) * 0.6
-      + (smoothstep(-0.50, -0.47, side) - smoothstep(-0.42, -0.39, side)) * bar * 0.4;
-    vec3 r = mirror(reflect(-V, N), 0.05);
-    o = vec4(mix(vec3(0.60, 0.93, 0.95), vec3(1.0), strips), clamp(0.05 + 0.75 * pow(rim, 3.0) + strips + 0.16 * dot(r, vec3(0.33)), 0.0, 0.95) * there);
-    return;
-  }
-#endif
   vec3 light = body + f * (shine + ray[room] * spark);
 #ifdef GOLD
   // it glows from inside, deeper at the edge

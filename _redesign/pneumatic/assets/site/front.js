@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The front of the house: the sign, and under it the ledge where Botch works the bellows.
 import { BRASS, COPPER, collar, on } from './fittings.js';
 import { cut } from './prints.js';

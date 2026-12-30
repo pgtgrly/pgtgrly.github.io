@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The light and the colours of each room.
 export const SUN = [-0.52, 0.55, 0.66]; // where it stands
 const day = '#fff0d2';

@@ -1,3 +1,4 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The ten letters wherever they can be seen: on their board, in the air between the board and the bell, behind glass, thrown
 // over the city, and on a roof. Before the bell each is a soft piece of twelve points. In the pipe it is only a number
 // (mail.js).
