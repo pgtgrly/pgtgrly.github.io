@@ -3,7 +3,7 @@
 
 import{linked,prepared}from'/remix/parts/linking.js';
 import{surface}from'/remix/parts/surface.js';
-import{random,min,max,paper}from'/remix/parts/paintbox.js';
+import{random,min,max,proof}from'/remix/parts/paintbox.js';
 import{quad,ground,bath}from'./pigment.js';
 
 function link(gl,fragment){
@@ -74,7 +74,7 @@ gl.deleteProgram(program);
 function layer(gl,frame,sharp,draw){
 const{w,h}=frame;
 const d=min(max(1,sharp*1.14),Math.sqrt(1600000/(w*h)),2990/max(w,h));
-const source=paper(w,h,(c)=>draw(c,w,h),d);
+const source=proof(w,h,(c)=>draw(c,w,h),d);
 const{width,height}=source;
 const handle=texture(gl,width,height,false);
 const c=source.getContext('2d');

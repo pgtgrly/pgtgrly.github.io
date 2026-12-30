@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # lanterns
 
-**Rebuild.** By Codex. Score today 5 of 20. Size M. Order: next four. Shared parts: lamp, sheets, swarm, toys, levels.
+**Rebuilt on 30 December 2026.** Score before 5 of 20, now 17. Size M. Order: next four. Shared parts: lamp, sheets, swarm, toys, levels.
 
 Everybody has seen lanterns from outside; nobody has been in one.
 
@@ -74,9 +74,9 @@ Numbers of 29 December, phone size: first picture 305 ms; script 1.9 / 3.1 ms; g
 
 **Here, on any machine**
 
-- [ ] Holes made at any stop are in the lantern at the end, in the same places.
-- [ ] Words stand on plain paper and can be read when the shadow of the tiger crosses them.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
+- [x] Holes made at any stop are in the lantern at the end, in the same places.
+- [x] Words stand on plain paper and can be read when the shadow of the tiger crosses them.
+- [x] The counter (SPEED.md, S0) passes at the light level.
 - [ ] `worlds check lanterns` finds nothing.
 
 **On a Mac, a phone, or with a person**
@@ -84,4 +84,29 @@ Numbers of 29 December, phone size: first picture 305 ms; script 1.9 / 3.1 ms; g
 - [ ] In the first three seconds you know that you are inside: the wall bends round both sides of the screen.
 - [ ] On the Redmi A7 it holds 30 frames and draws at most one full-screen layer.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 2 | 2 | 1 | 1 | 2 | 1 | 2 |
+
+17 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it.
+
+**What came out differently from the plan**
+
+- The name isn't brushed on the wall: it is scorched first and then burns through, so that the night shows in its letters. At the end the light that falls through them writes it on the clouds.
+- The tiger passes on this side of the flame as well, as crisp paper before your nose, and is a shadow as large as the wall a moment later.
+- The phoenix flies in front of the wall. Her five long feathers hang beside the posts, one eye at each.
+- Between the last two stops the bottom falls out and the whole lamp is seen from outside. That stretch has no words but three, so that it can be watched.
+- What is said on the way stands on strips cut out of the same paper. In a wide window the light words have a plate of lacquer.
+- The weak level draws 0.37 million dots, and its shadows are smoothed only up and down and keep one softness.
+
+**What was counted:** within every limit of the light level, three times in a row, with the processor slowed six times and the picture painted by software.
+
+**What nobody has tested**
+
+- A real phone, the Redmi above all, and Safari. Everything here was seen in Chromium without a graphics card.
+- How it sounds. The noises of the match, the paper and the flame are written, and nobody has listened to them.
+- Whether a stranger knows within three seconds that this is the inside of a lamp.
+
+**Where it still falls short:** the wire turns at one speed until a finger or the scroll drives it, a tap is a hole and a gust but nothing larger comes of it, and Botch lights the wick and fans the flame while Fetch mostly looks on. Who scrolls very fast misses the line about the ground.

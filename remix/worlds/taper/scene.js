@@ -13,6 +13,7 @@ import{World}from'./world.js';
 const TICK=0.05;
 const IDLE=160;
 const FOLLOW=12;
+const GLIDE=6;
 const SLOW=26;
 const FAST=13;
 const FEWEST=0.5;
@@ -28,6 +29,8 @@ let slow=0;
 let frames=0;
 let pin=pinned;
 let moved=-Infinity;
+let before=0;
+let back=false;
 
 const place=()=>{
 world.here=world.line.at(pin===null?y:world.line.scroll(pin));
@@ -43,11 +46,12 @@ if(!world||!world.ready)return;
 const dt=Math.min(TICK,ms/1000);
 const where=scrollY/world.h;
 const quiet=calm();
-const want=quiet||now-moved>=IDLE?world.line.rest(where):where;
+if(where!==before)[back,before]=[where<before,where];
+const want=quiet||now-moved>=IDLE?world.line.rest(where,back):where;
 const wax=world.foundry;
 const changed=want!==world.shown;
 if(quiet&&!changed&&!wax.dirty&&(wax.worker||wax.settled))return;
-y=calm()||Math.abs(y-want)>1.5?want:ease(y,want,ms/1000,FOLLOW);
+y=calm()||Math.abs(y-want)>2?want:ease(y,want,ms/1000,want===where?FOLLOW:GLIDE);
 if(Math.abs(y-want)<0.0004)y=want;
 place();
 band.mood(world.here.i+(world.here.t>0.5?1:0));
@@ -130,10 +134,9 @@ q.el.contains(e.target)&&
 !world.places.some((r)=>r!==q&&q.el.contains(r.el)&&r.el.contains(e.target)),
 );
 if(!p||!e.target.matches(':focus-visible'))return;
-scrollTo({
-top:world.line.stop(world.places.indexOf(p),p.share(e.target))*world.h,
-behavior:'instant',
-});
+const to=world.line.stop(world.places.indexOf(p),p.share(e.target));
+if(Math.abs(to-y)>0.8)y=to;
+scrollTo({top:to*world.h,behavior:'instant'});
 }
 
 async function begin(){

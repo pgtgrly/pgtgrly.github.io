@@ -33,7 +33,7 @@ how:'sit',
 load:false,
 },
 narrow
-?{at:[15.25,0.535,0.42],turn:-0.3,size:0.6,how:'sit',load:false}
+?{at:[15.2,0,1.5],turn:-0.3,size:0.6,how:'sit',load:false}
 :{at:[9.35,Y1+0.26,0.62],turn:0.4,size:0.62,how:'sniff',load:false},
 {at:[DOOR*BAY+0.3,0.47,-2.86],turn:0.62,size:0.44,how:'sit',load:false},
 ];

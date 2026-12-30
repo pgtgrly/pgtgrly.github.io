@@ -5,7 +5,7 @@ import{clamp,smooth}from'/remix/parts/kit/shape.js';
 import{place}from'./pics.js';
 import{lay}from'./life.js';
 import{root,held,look,pin}from'./main.js';
-import{cam,P,motes,stops,ans}from'./room.js';
+import{cam,narrow,P,motes,stops,ans}from'./room.js';
 import{poses,plot,pose}from'./stand.js';
 
 
@@ -45,10 +45,11 @@ export function measure(s){
 const el=s.box,
 o=poses[s.i];
 if(!o)return;
-s.flat=false;
+s.flat=s.gap=false;
 s.was=null;
-el.classList.remove('flat','side');
-if(!P.words[s.i]){
+el.classList.remove('flat','side','gap');
+el.style.left=el.style.top='';
+if(!P.words[s.i]||(state.tall&&!narrow)){
 flat(s);
 return;
 }
@@ -57,19 +58,49 @@ const c=corners(s.i),
 l=(a,b)=>Math.hypot(c[a].x-c[b].x,c[a].y-c[b].y),
 w=(l(0,1)+l(2,3))/2,
 h=(l(1,2)+l(3,0))/2;
+
+if(state.tall||s.i===3)return void(gap(s,c)||flat(s));
 s.w=Math.round(w);
 s.h=Math.round(h);
 el.style.width=s.w+'px';
 el.style.height=s.h+'px';
 
 
-const min=s.i===1&&!state.tall?17:15;
-let f=Math.min(state.tall?19:34,s.w/(state.tall?15:s.i===6?30:15));
+const min=s.i===1?17:15;
+let f=Math.min(34,s.w/(s.i===6?30:15));
 el.style.fontSize=f+'px';
 while(f>=min&&(el.scrollHeight>s.h+1||el.scrollWidth>s.w+1))
 el.style.fontSize=(f*=0.96)+'px';
 s.f=f;
-if(f<min)flat(s);
+if(f<min)gap(s,c)||flat(s);
+}
+
+
+
+
+
+function gap(s,[a,b,c,d]){
+const el=s.box,
+foot=state.tall?74:96,
+x0=Math.max(a.x,d.x,6),
+x1=Math.min(b.x,c.x,state.W-6),
+y0=Math.max(a.y,b.y),
+y1=Math.min(c.y,d.y,state.H-foot);
+if(!state.tall&&(x1-x0<260||y1-y0<180))return false;
+s.flat=s.gap=true;
+el.classList.add('gap');
+Object.assign(el.style,{
+left:Math.round(x0)+'px',
+top:Math.round(y0)+'px',
+width:Math.round(x1-x0)+'px',
+height:Math.round(y1-y0)+'px',
+transform:'',
+});
+let f=Math.max(17.5,Math.min(21,state.W/38));
+el.style.fontSize=f+'px';
+while(f>15&&el.scrollHeight>el.clientHeight+1)
+el.style.fontSize=(f=Math.max(15,f-0.5))+'px';
+return true;
 }
 
 function flat(s){

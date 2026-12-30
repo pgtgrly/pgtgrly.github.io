@@ -5,6 +5,7 @@ import{cut,TISSUE,TRACKS}from'./pictures.js';
 import{Punch}from'./punch.js';
 
 export const OFF=1700;
+export const TAIL=1500;
 const LINE=4;
 const INK='.leaf h2, .leaf p, .leaf a, .leaf button, .leaf [data-cut], .leaf .label, .leaf .apps';
 
@@ -36,7 +37,7 @@ this.holes=holes.length;
 this.tracks=Array.from({length:TRACKS},()=>[]);
 for(const s of holes)this.tracks[s.t]?.push(s);
 this.tracks.forEach((l)=>l.sort((a,b)=>a.a-b.a));
-this.rows=Math.min(4096,Math.ceil((this.long+OFF+400)/LINE));
+this.rows=Math.min(4096,Math.ceil((this.long+OFF+(band?400:TAIL+100))/LINE));
 const d=new Float32Array(TRACKS*this.rows*4);
 this.tracks.forEach((l,t)=>this.#column(l,d,TRACKS,t));
 if(this.table)w.card.gl.deleteTexture(this.table);
@@ -75,7 +76,11 @@ return ink.some(
 (k)=>a<k.y+k.h+6&&b>k.y-6&&x>k.x-p.pit*1.6&&x<k.x+k.w+p.pit*0.8,
 );
 };
-return[...pictures,...punch.holes(OFF-eighth*24,OFF+this.long+300,busy),...w.tape.punched()];
+return[
+...pictures,
+...punch.holes(OFF-eighth*24,OFF+this.long+TAIL,busy),
+...w.tape.punched(),
+];
 }
 
 #links(){

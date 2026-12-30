@@ -7,3 +7,17 @@ font-weight: 400;
 font-style: normal;
 font-display: swap;
 }
+@font-face {
+font-family: 'Kiwi Maru';
+src: url('/remix/worlds/lanterns/type/kiwi-maru-400.woff2') format('woff2');
+font-weight: 400;
+font-style: normal;
+font-display: swap;
+}
+@font-face {
+font-family: 'Kiwi Maru';
+src: url('/remix/worlds/lanterns/type/kiwi-maru-500.woff2') format('woff2');
+font-weight: 500;
+font-style: normal;
+font-display: swap;
+}

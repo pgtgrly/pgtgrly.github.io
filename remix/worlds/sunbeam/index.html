@@ -1,7 +1,7 @@
 ---
 layout: null
 sitemap: false
-look: {"name": "sunbeam", "first_ink": "#fff", "title": "Sunbeam", "says": "One piece of sunlight, from the middle of the Sun to the edge of everything, with a dog after it.", "theme_color": "#2b0b42", "og_alt": "The name Pranav Garg, white hot, in the middle of the Sun. Red and orange rays burst out from it between hundreds of small round atoms, and every atom throws a long shadow. A robot sits under a parasol with a cold drink, and a dog in a glass helmet goes after a small ball of light.", "pair": 16, "apps": "pop", "music": "alone", "type": ["m-plus-rounded-1c-500.woff2", "m-plus-rounded-1c-800.woff2"], "name_first": true}
+look: {"name": "sunbeam", "first_ink": "#fff", "title": "Sunbeam", "says": "One piece of sunlight, from the middle of the Sun to the edge of everything, with a dog after it.", "theme_color": "#2b0b42", "og_alt": "The name Pranav Garg, white hot, in the middle of the Sun. Red and orange rays burst out from it between hundreds of small round atoms, and every atom throws a long shadow. A robot sits under a parasol with a cold drink, and a dog in a glass helmet goes after a small ball of light.", "pair": 16, "apps": "pop", "music": "alone", "type": ["m-plus-rounded-1c-500.woff2", "m-plus-rounded-1c-800.woff2"], "name_first": true, "light": true}
 ---
 {%- include remix/content.html -%}{%- comment -%}
   The page: five places, and four ways between them (class="way") that the picture needs to get from one to the next.
@@ -18,25 +18,28 @@ look: {"name": "sunbeam", "first_ink": "#fff", "title": "Sunbeam", "says": "One 
 <link rel="modulepreload" href="/remix/worlds/sunbeam/scene.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/stage.js">
 <link rel="modulepreload" href="/remix/parts/visible.js">
-<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
-<link rel="modulepreload" href="/remix/worlds/sunbeam/lamp.js">
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/full.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/stage/lamp.js">
+<link rel="modulepreload" href="/remix/parts/stage/card.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
-<link rel="modulepreload" href="/remix/worlds/sunbeam/shaders.js">
+<link rel="modulepreload" href="/remix/parts/stage/shaders.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/moods.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/draw.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/finish.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/light.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/colours.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/ruler.js">
 <link rel="modulepreload" href="/remix/parts/faces.js">
-<link rel="modulepreload" href="/remix/parts/speller.js">
-<link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/sun.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/letters.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/gas.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/chain.js">
-<link rel="modulepreload" href="/remix/worlds/sunbeam/light.js">
-<link rel="modulepreload" href="/remix/worlds/sunbeam/colours.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/botch.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/fetch.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/space.js">
@@ -46,6 +49,13 @@ look: {"name": "sunbeam", "first_ink": "#fff", "title": "Sunbeam", "says": "One 
 <link rel="modulepreload" href="/remix/worlds/sunbeam/leaf.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/plant.js">
 <link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/sunbeam/model.js">
+<link rel="modulepreload" href="/remix/parts/toys/toy.js">
+<link rel="modulepreload" href="/remix/parts/toys/fall.js">
+<link rel="modulepreload" href="/remix/parts/toys/play.js">
+<link rel="modulepreload" href="/remix/parts/toys/crowd.js">
+<link rel="modulepreload" href="/remix/parts/toys/rim.js">
+<link rel="modulepreload" href="/remix/parts/toys/grains.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/mind.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/edge.js">
 <link rel="modulepreload" href="/remix/worlds/sunbeam/ways.js">
@@ -66,7 +76,7 @@ look: {"name": "sunbeam", "first_ink": "#fff", "title": "Sunbeam", "says": "One 
   <div class="words"><p class="lead">{{ t.bio }}</p><p class="aside">Tap, and the light goes there. The dog follows.</p></div>
 </header>
 <main id="more" tabindex="-1">
-  <p class="aside look size live" aria-hidden="true">3 million km</p>
+  <p class="aside look size live" data-menu-clear="scale" aria-hidden="true">3 million km</p>
   <div class="way live" data-way="sun"><div class="say" style="--at:59%"><p class="aside look">It takes about a hundred thousand years to get out. It keeps bumping into things.</p></div></div>
   <section class="stop space" data-stop="space" aria-labelledby="h-t">
     <div class="words"><h2 id="h-t">{{ t.job }}</h2><p>{{ t.talking }}</p><p class="aside">Press a planet and everybody claps.</p></div>
@@ -76,7 +86,7 @@ look: {"name": "sunbeam", "first_ink": "#fff", "title": "Sunbeam", "says": "One 
   <section class="stop leaf" data-stop="leaf" aria-labelledby="h-s">
     <div class="words plate"><h2 id="h-s">{{ t.studio.name }}</h2><p>{% for l in t.studio.line %}{{ l }} {% endfor %}{{ t.studio.about }} {{ cast_line }}</p><p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
       {% if game %}{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{{ game.name }}</h3><p>{{ game.intro }} {{ game_line }}</p><p><a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}{% include remix/apps-end.html %}{% endif %}
-      <p class="bang live"><button type="button" data-bang>Light the fuse</button></p>
+      <p class="bang live"><button type="button" data-bang>Pull the lever</button></p>
       <p class="aside look live">The big purple one does three a second. It is the best the leaf has.</p></div>
   </section>
   <div class="way longer live" data-way="leaf"><div class="say" style="--at:62%"><p class="aside look">Kept for later. The light is now a potato.</p></div><div class="say" style="--at:90%"><p class="aside look">Then somebody had chips.</p></div></div>

@@ -68,7 +68,8 @@ export function studio(wall, { level, said }) {
   const c = sheet.getContext('2d');
   let toy = null,
     old = null,
-    box = { x: 0, y: 0, w: 1, h: 1 };
+    box = { x: 0, y: 0, w: 1, h: 1 },
+    lift = 0; // metres: how far the light has gone up the rock with the cradle
 
   function letter(k, text, size = 1) {
     if (!text) return;
@@ -103,7 +104,7 @@ export function studio(wall, { level, said }) {
   loaded.then(write);
 
   const X = (x) => box.x + (x - 0.5) * box.w,
-    Y = (y) => box.y + (0.5 - y) * box.h;
+    Y = (y) => box.y + lift + (0.5 - y) * box.h;
 
   function body(b, i, kind, letters, who, was) {
     const x = X(b[i]),
@@ -164,9 +165,9 @@ export function studio(wall, { level, said }) {
       const f = toy?.force;
       return f?.what === 'magnet' ? { x: X(f.x), y: Y(f.y), power: f.power } : null;
     },
-    inside: (x, y) => Math.abs(x - box.x) < box.w / 2 && Math.abs(y - box.y) < box.h / 2,
+    inside: (x, y) => Math.abs(x - box.x) < box.w / 2 && Math.abs(y - box.y - lift) < box.h / 2,
     tap(x, y) {
-      toy?.tap((x - box.x) / box.w + 0.5, 0.5 - (y - box.y) / box.h);
+      toy?.tap((x - box.x) / box.w + 0.5, 0.5 - (y - box.y - lift) / box.h);
     },
     step(dt, progress, speed) {
       if (!toy) return;
@@ -174,14 +175,16 @@ export function studio(wall, { level, said }) {
       toy.step(dt);
       for (const e of toy.events) said(e.what, X(e.x), Y(e.y), e.power, toy.name);
     },
-    draw(time, seen = 1) {
+    draw(time, seen = 1, up = 0) {
+      lift = up;
       if (!toy) {
         // no app: the lamp shows the sun's own ring, going round
         const r = Math.min(box.w, box.h) * 0.45;
-        wall.tell(wall.put(box.x, box.y, r, r, 0, RING, 0.1, GOLD, seen), time * 0.5, 0.5);
+        wall.tell(wall.put(box.x, box.y + up, r, r, 0, RING, 0.1, GOLD, seen), time * 0.5, 0.5);
         return;
       }
-      const { x, y, w, h } = box;
+      const { x, w, h } = box,
+        y = box.y + up;
       const name = toy.name;
       if (name === 'fall') wall.put(x, y, w / 2, h / 2, 0, BOARD, 0, [0.62, 0.38, 0.15], seen);
       if (name === 'crowd') wall.put(x, y - h * 0.05, w / 2, h * 0.47, 0, BOARD, 0, [0.16, 0.09, 0.05], seen);

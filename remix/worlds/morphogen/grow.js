@@ -58,7 +58,7 @@ const{a,h}=R.seen(free);
 free=null;
 busy=true;
 waiting=false;
-postMessage({t:'skin',slot,a,h},h?[a.buffer,h.buffer]:[a.buffer]);
+postMessage({t:'skin',slot,a,h,done:left<=0},h?[a.buffer,h.buffer]:[a.buffer]);
 }
 function work(){
 if(paused||!on||left<=0){

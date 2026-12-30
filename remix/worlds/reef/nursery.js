@@ -146,7 +146,7 @@ const stems=[];
 let shade=0,
 old;
 const foreground=document.createElement('canvas');
-const plate=foreground.getContext('2d',{willReadFrequently:true});
+const plate=foreground.getContext('2d');
 
 function floor(s,base,k,offset){
 const{c,W,t}=s,

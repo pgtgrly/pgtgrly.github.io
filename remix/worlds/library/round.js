@@ -4,10 +4,10 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{apps}from'/remix/parts/apps.js';
-import{XE}from'./light.js';
+import{RH,XE}from'./light.js';
 import{state}from'./state.js';
 import{still}from'./main.js';
-import{ans,bot,cam,dog,narrow,scene,P}from'./room.js';
+import{ans,bot,cam,dog,narrow,raised,scene,P}from'./room.js';
 import{lit}from'./bomb.js';
 import{place}from'./pics.js';
 import{ladder,solid}from'./timber.js';
@@ -17,7 +17,7 @@ import{ptr}from'./pointing.js';
 
 const HIGH=narrow?9.6:7.2,
 RUN=1.75,
-STEP=narrow?6.1:4.3,
+STEP=narrow?6.1+raised*RH:4.3,
 SIZE=narrow?0.64:1.05,
 POLE=3.98;
 

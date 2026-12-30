@@ -11,6 +11,14 @@ const NAME = 0, // where along the cliff each stop is
 export const TOWER = { x: 121, z: 11, high: 30 };
 export const GIANT = { x: 23.4, y: 3.9, z: 8.5, size: 3.7 }; // the mirror that passes as tall as the window
 export const DUSTY = { x: 71.5, y: 3.3, z: 7.2, size: 2.5 };
+// where Fetch is about: between which places of the page, and how far he is from the rock. `floor`: the spot he is after lies
+// on the ground beside him. `free`: what he leaves free on the left and on the right, as a share of a phone's width
+export const CHASE = [
+  { from: 0.19, to: 0.4, z: 17, floor: true, free: [0.5, 0.2] },
+  { from: 1.1, to: 1.38, z: 6, beside: true, free: [0.48, 0.2] },
+  { from: 1.38, to: 1.7, z: 8, post: true, free: [0.17, 0.17] },
+  { from: 3.86, to: 4, z: 0, rim: true, free: [0.12, 0.12] },
+];
 export const SUNDIAL = { x: 74, y: 13.6 }; // the round field of spots above it
 
 // [u, camera, where it looks, metres seen from top to bottom]: for a wide window, then for an upright one

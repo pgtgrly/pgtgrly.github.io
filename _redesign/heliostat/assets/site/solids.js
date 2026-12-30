@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything with a body: the tower, the lamps, the glider, the robots. One batch for each kind of part, and one last batch
 // for flares and beams, which only add light. The buffers stay from one picture to the next.
-import { max, hypot, atan2 } from './paintbox.js';
+import { max, hypot, atan2, PI } from './paintbox.js';
 import { reset, place } from './rig.js';
 import * as finish from './finish.js';
 import { bar, ball, wheel, ring, pane, cast } from './mill.js';
@@ -132,6 +132,16 @@ export function solids(kit) {
 export function flare(d, parent, x, y, z, size, colour, amount = 1, slant = 0.08, soft = false) {
   if (amount <= 0.002) return;
   place(d.glow, parent, colour, x, y, z, size, size, 1, 0, 0, slant, soft ? 9 : 7, amount);
+}
+// the shade under something that stands on the ground
+export function under(d, x, y, z, wide, deep, amount = 0.6) {
+  place(d.glow, null, 0x120b16, x, y + 0.03, z, wide, deep, 1, PI / 2, 0, 0, 10, amount);
+}
+// a spot of sun that lies on the ground
+export function pool(d, x, z, r, amount) {
+  if (amount <= 0.01) return;
+  place(d.glow, null, 0xffd98c, x, 0.05, z, 2 * r, 2 * r, 1, PI / 2, 0, 0, 11, 0.8 * amount);
+  place(d.glow, null, 0xff9a45, x, 0.04, z, 8 * r, 8 * r, 1, PI / 2, 0, 0, 9, 0.5 * amount);
 }
 // light on its way through dusty air, from one point to another
 export function beam(d, parent, colour, x, y, z, u, v, w, width, amount) {

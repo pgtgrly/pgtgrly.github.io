@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{effectsButton}from'/remix/parts/sound/button.js';
-import{dwell}from'/remix/parts/dwell.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{start}from'/remix/parts/kit/world.js';
 import{clamp,mix,smooth,fbm,noise,rng,TAU}from'/remix/parts/kit/shape.js';
@@ -33,6 +32,8 @@ $('[data-say]').textContent=t;
 PI=Math.PI;
 let tall=innerWidth/innerHeight<0.9;
 const depth=eye.reach;
+const UP=V(0,1,0),
+Z=V();
 
 
 export function land(x,z){
@@ -213,6 +214,34 @@ scrollTo({top:w.scrollFor(at),behavior:'instant'});
 });
 };
 }
+
+
+
+const LEG=[0.25,0.75];
+const LEGS={0:[0.02,0.53],5:[0.25,0.7]};
+
+
+
+
+
+const BREATH={stone:0.011,open:0.005,up:0.3};
+const pivot=V();
+function breathe(w,P,A,u){
+if(w.still)return;
+const plate=current.find((q)=>q.i===Math.round(u));
+const k=plate?smooth(0.4,0.05,Math.abs(u-plate.i)):0;
+pivot.copy(A);
+if(k)pivot.lerp(Z.fromArray(plate.at),k);
+const size=mix(BREATH.open,BREATH.stone,k);
+const side=size*Math.sin(w.t*0.43);
+const up=size*BREATH.up*Math.sin(w.t*0.57);
+for(const p of[P,A]){
+p.sub(pivot).applyAxisAngle(UP,side);
+p.y+=p.length()*up*(p===P?1:-1);
+p.add(pivot);
+}
+}
+
 const NIGHT={
 zen:[0.01,0.016,0.045],
 hor:[0.1,0.078,0.085],
@@ -230,16 +259,15 @@ far:1300,
 shift:0,
 settle:40,
 near:0.15,
+
 sway:0,
-
-
+camera:breathe,
 unfold:openSigns,
 at(u,raw){
 lastRead=raw;
 for(const plate of current)plate.slide(raw);
-const walk=Math.min(6,u);
-const edge=walk<1||walk>5;
-return dwell(walk+(edge?0.28*Math.sin(Math.PI*(walk%1)):0),0.34);
+const i=Math.min(5,Math.floor(u));
+return i+smooth(...(LEGS[i]??LEG),u-i);
 },
 sunFar:420,
 routes:[

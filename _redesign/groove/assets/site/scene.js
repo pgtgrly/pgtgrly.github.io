@@ -246,7 +246,7 @@ for (const b of document.querySelectorAll('[data-speed]'))
 apps.onFrame(({ app }) => {
   if (!hasTiles()) crew.fuse = -1;
   if (app) crate.go(app, s.room ? (c, x, y) => stand.reprint(c, x, y) : null);
-  wake(560);
+  wake(1250);
 });
 
 // One outstanding frame at most. A still page idles until the next
