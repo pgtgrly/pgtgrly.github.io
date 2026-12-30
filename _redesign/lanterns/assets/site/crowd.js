@@ -92,8 +92,7 @@ export function crowd(level) {
   }
 
   const all = {
-    list,
-    total,
+    share: 1, // of those that may be left out, how many are there
     get n() {
       return n;
     },
@@ -181,7 +180,7 @@ export function crowd(level) {
       /* on the lake and up from it */
       if (u < 2.1) {
         const seen = 1 - ease((u - 1.7) / 0.4);
-        for (let i = 0; i < most.lake; i++) {
+        for (let i = 0; i < most.lake * all.share; i++) {
           const l = lake[i];
           // Botch lights the first one, and from there it goes on over the whole lake
           const wave = first(l.x, l.z) + l.seed * 0.4,
@@ -244,7 +243,7 @@ export function crowd(level) {
       /* round the eye: always more of them, wherever it goes */
       const up = ease((u - 0.3) / 0.35) * (1 - ease((u - 1.72) / 0.2)),
         down = ease((u - 3.1) / 0.12) * (1 - ease((u - 3.62) / 0.16)),
-        many = Math.round(most.near * Math.max(up, down * 0.8));
+        many = Math.round(most.near * all.share * Math.max(up, down * 0.8));
       if (many) {
         const cx = ex + eye.front[0] * BOX[2] * 0.46,
           cy = ey + eye.front[1] * BOX[2] * 0.3,
@@ -269,7 +268,7 @@ export function crowd(level) {
       /* the river over the clouds */
       if (u > 1.3 && u < 3.7) {
         const seen = ease((u - 1.35) / 0.3) * (1 - ease((u - 3.45) / 0.2));
-        for (let i = 0; i < most.river; i++) {
+        for (let i = 0; i < most.river * all.share; i++) {
           const l = river[i],
             s = (l.s + T * 0.0011 * l.go) % 1,
             [mx, my, mz, wide] = stream(s);
@@ -298,9 +297,8 @@ export function crowd(level) {
             o = wind.name.at;
           put(x + o[j], -0.12 * size + bob, z + o[j + 2], size * w.size * seen, all.again(i, x, z), 0.10 * sin(T * 0.4 + w.seed * 90) + 0.08 * w.a, 0.12 * w.b + 0.05 * sin(T * 0.33 + w.seed * 30), w.seed);
         }
-        for (let i = 0; i < most.lake * 0.3; i++) {
+        for (let i = 0; i < most.lake * 0.3 * all.share; i++) {
           const l = lake[i];
-          if (all.free && !all.free(l.x * 1.35, l.z)) continue;
           put(l.x * 1.35, -0.13 + 0.03 * sin(T * 0.8 + l.seed * 70), l.z, l.size * seen, 0.7 * all.again(i, l.x * 1.35, l.z), 0.16 * (l.seed - 0.5) + 0.05 * sin(T * 0.4 + l.seed * 60), 0.2 * l.side * 0.5, l.seed);
         }
       }

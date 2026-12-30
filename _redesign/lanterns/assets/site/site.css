@@ -150,6 +150,19 @@
 :is(.lit, .developing) .paper {
   background: none;
 }
+.toys {
+  padding-top: 5.6rem;
+}
+.show {
+  height: 17rem;
+  margin: 0 -0.7rem 1rem;
+}
+.toys .apps {
+  text-align: center;
+}
+.toys .apps-nav {
+  justify-content: center;
+}
 .paper + .paper {
   margin-top: 14svh;
 }
@@ -246,4 +259,18 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 1.4rem;
+}
+
+/* ---- the pages inside: the lake at dusk along the top ---- */
+.inner {
+  font-size: clamp(1.09rem, 1.39vw, 1.4rem);
+}
+.inner .mast {
+  border-bottom: 1px solid var(--line);
+}
+.inner .frieze {
+  display: block;
+  width: 100%;
+  height: clamp(6.8rem, 14vw, 13.7rem);
+  background: #131a45;
 }

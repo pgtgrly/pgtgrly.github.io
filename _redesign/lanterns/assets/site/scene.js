@@ -22,7 +22,9 @@ import { crowd, howMany } from './crowd.js';
 import { letters } from './writing.js';
 import { solids } from './solids.js';
 import { boat } from './boat.js';
+import { puppets } from './puppets.js';
 
+const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 const canvas = document.querySelector('.world'),
   NAME = 100, // metres to the name
   PAPER = 7; // metres to the lanterns that carry words
@@ -49,7 +51,8 @@ async function start() {
     lanterns: lanterns(kit, { fine, most: howMany(fine ? 'full' : 'light') }),
     solids: solids(kit, { fine }),
   };
-  const ship = boat();
+  const ship = boat(),
+    show = puppets(kit, { level: fine ? 'full' : 'light', said: (what, name) => noise(`${name}-${what}`) });
   const all = crowd(fine ? 'full' : 'light');
   await Promise.all([kit.ready(), loaded]);
   parts.tile.make();
@@ -58,7 +61,7 @@ async function start() {
 
   const h1 = document.querySelector('h1 span'),
     again = document.querySelector('[data-again]'),
-    papers = [...document.querySelectorAll('[data-paper]')].map((e) => ({ e }));
+    papers = [...document.querySelectorAll('[data-paper]')].map((e) => ({ e, stage: e.querySelector('[data-show]') }));
   let since = 0, // seconds since the first flame
     dt1 = 0;
 
@@ -115,8 +118,21 @@ async function start() {
     for (const p of papers) {
       const r = p.e.getBoundingClientRect();
       Object.assign(p, { x: r.left + r.width / 2, y: r.top + y0 + r.height / 2, w: r.width, h: r.height });
+      if (!p.stage) continue;
+      const q = p.stage.getBoundingClientRect();
+      p.show = { x: q.left + q.width / 2, y: q.top + y0 + q.height / 2, w: q.width, h: q.height };
+      show.fit(q.width, q.height, fine ? Math.min(2, s.sharp * 1.3) : 1.1);
     }
   }
+  // the lantern of the apps, when it hangs in the window: how far it has come through it, from 0 to 1
+  function played(s) {
+    const p = papers.find((q) => q.show);
+    if (!p) return null;
+    const y = p.show.y - scrollY;
+    if (y < -p.show.h || y > s.H + p.show.h * 0.5) return null;
+    return { p, y, k: clip(1 - y / s.H) };
+  }
+  let blown = 9; // seconds since another app came: the flame goes out for a moment and is lit again
 
   const plan = {
     *size(s) {
@@ -125,7 +141,11 @@ async function start() {
       measure(s);
     },
     warm() {},
-    level() {},
+    level(now) {
+      // a card that turns out to be too slow keeps what it has, on a smaller picture and with fewer of them
+      parts.film?.size(canvas.width, canvas.height);
+      all.share = now === 'full' ? 1 : fine ? 0.45 : 0.7;
+    },
     jump(s) {
       since = globalThis.nightAt ?? (s.u > 0.02 || s.held ? 60 : since);
     },
@@ -134,18 +154,40 @@ async function start() {
       dt1 = dt;
       all.step(dt);
       ship.step(dt);
+      blown += dt;
+      const on = played(s);
+      if (on) {
+        if (!show.now || show.now !== (s.app?.slug ?? '')) {
+          show.now = s.app?.slug ?? '';
+          show.change(s.app);
+          if (s.calm || s.held) show.settle();
+        }
+        if (!s.calm) show.step(dt, on.k, s.speed);
+      }
       // at the end it can be night once more
       night.k = s.calm ? +night.on : clip(night.k + (night.on ? 0.36 : -0.5) * dt);
       parts.water.step(dt);
     },
     tap(s, x, y) {
+      const on = played(s);
+      if (on) {
+        const { show: q } = on.p,
+          a = (x - q.x) / q.w + 0.5,
+          b = (y - on.y) / q.h + 0.5;
+        if (a > 0 && a < 1 && b > 0 && b < 1) return show.tap(a, b);
+      }
       touch(s, (x / s.W) * 2 - 1, 1 - (y / s.H) * 2);
     },
     press(s, i) {
       if (i === 0) touch(s, 0.34, -0.12);
-      else if (i === s.frames.length - 1) night.on = !night.on;
+      else if (i === s.frames.length - 1) {
+        night.on = !night.on;
+        noise(night.on ? 'night' : 'morning');
+      }
     },
-    change() {},
+    change() {
+      blown = 0;
+    },
     draw(s) {
       draw(s);
     },
@@ -160,6 +202,7 @@ async function start() {
     const p = eye.water(x, y),
       wet = p && p[3] < 170 && eye.at[1] < 150;
     if (wet) parts.water.drop(p[0], p[2], 1);
+    noise(wet ? 'rise' : 'wind');
     ship.release(wet ? [p[0], 0, p[2]] : eye.place(x, y, 13), since, x);
   }
   const aim = ({ W, H, u }) => {
@@ -312,10 +355,49 @@ async function start() {
       const tall = (p.h * m) / size;
       const at = eye.place((p.x / s.W) * 2 - 1, 1 - ((y + p.h / 2) / s.H) * 2, PAPER);
       gl.disable(gl.DEPTH_TEST);
-      parts.lanterns.paper([...at, size, 1, 0, 0, 0.37], tall, { ...v, even: 1, play: 0, stage: [0, 0, 1, 1] });
+      let play = 0,
+        stage = [0, 0, 1, 1],
+        burn = 1;
+      if (p.show && y > -s.H && y < s.H * 1.6) {
+        const per = m / size;
+        show.draw(s.t);
+        play = ease(blown / 0.35 - 0.3);
+        // a breath of wind, and the flame is back
+        burn = 1 - 0.5 * ease(blown / 0.1) * (1 - ease((blown - 0.22) / 0.4));
+        stage = [(p.show.x - p.x) * per, (p.y + p.h / 2 - p.show.y) * per, p.show.w * per, p.show.h * per];
+      }
+      parts.lanterns.paper([...at, size, burn, 0, 0, 0.37], tall, { ...v, even: 1, play, stage, puppets: show.t });
       gl.enable(gl.DEPTH_TEST);
     }
   }
 
-  await drive(gl, canvas, plan);
+  // a mouse is wind as well, wherever it goes
+  let before = null;
+  const s1 = await drive(gl, canvas, plan);
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse' || s1.calm) return;
+      const [x, y] = [(e.clientX / s1.W) * 2 - 1, 1 - (e.clientY / s1.H) * 2];
+      if (before) {
+        const [a, b] = [x - before[0], y - before[1]],
+          far = Math.hypot(a, b);
+        if (far < 0.05) return;
+        if (far < 0.8) {
+          aim(s1);
+          const d = eye.front.map((v, i) => v + eye.right[i] * x * eye.across + eye.up[i] * y * eye.high),
+            l = Math.hypot(...d);
+          all.push(
+            eye.at,
+            d.map((v) => v / l),
+            eye.right.map((v, i) => ((v * a + eye.up[i] * b) / far) * 1.4),
+            Math.min(9, far * 40),
+            0.09,
+          );
+        }
+      }
+      before = [x, y];
+    },
+    { passive: true },
+  );
 }
