@@ -8,14 +8,13 @@ import { BONES } from './fur.js';
 import { PARTS } from './gait.js';
 import { crest, ground } from './land.js';
 import { FLOE } from './ice.js';
-import { DEN, LAST } from './path.js';
+import { DEN, LAST, LEAP, leapAt } from './path.js';
 import { clip, ease, mix } from './paintbox.js';
 
 const { exp, sin, abs, max, min, floor } = Math;
 export const OPENING = { from: 0.15, run: 2.45, over: 3.4 }; // seconds after the first picture
-export const LEAP = [0.585, 0.735];
 const CAUGHT = 3.9; // here his tail catches
-const SLIPS = [3.24, 3.44, 3.62, 3.76];
+export const SLIPS = [3.24, 3.44, 3.62, 3.76];
 
 const under = (x) => (x > 116 && x < 176 ? FLOE.top : crest(x));
 export const land = (x, z) =>
@@ -42,17 +41,9 @@ export function pack(w) {
     ran = 9;
   const home = (tall) => (tall ? 0.62 : 2.5);
   me.home = home;
-  // the way of the leap: over the shore, past the eye, into the water
-  const leapAt = (t) => ({
-    x: mix(84, 107.4, t),
-    y: mix(crest(84), -0.5, t) + 2.9 * t * (1 - t),
-    z: 7.7 * t ** 1.6,
-    turn: -0.42 * ease(t * 2),
-    t,
-  });
   function foxGoal(u, look, tall) {
     if (u < 0.02) return home(tall);
-    if (u < 1.08) return min(83.9, look[0] + mix(home(tall), -0.08, ease(u / 0.12)));
+    if (u < 1.08) return min(83.8, look[0] + mix(home(tall), -0.08, ease(u / 0.12)));
     if (u < 2.4) return look[0] + (tall ? -0.4 : 1.4) + 14 * ease((u - 1.8) / 0.15);
     return LAST + (tall ? -1.2 : -3.1);
   }
@@ -130,11 +121,14 @@ export function pack(w) {
       if (abs(goal - fox.x) > 24 || (u > 0.74 && u < 1.12)) fox.step(dt, goal, { ...how, still: true });
       else fox.step(dt, goal, how);
     }
-    const now = (was - LEAP[0]) / (LEAP[1] - LEAP[0]);
-    if ((k - 0.99) * (now - 0.99) < 0 && abs(k - now) < 1.5) {
-      loose.drops([106.2, 0.1, 3.4], 1.3, 6, 40);
-      loose.bubbles([108, -2.5, 1.5], 1.1, 26);
-      pool.ring(106, 3.4, 1);
+    // he is in the water a little before the leap is over
+    const now = (was - LEAP[0]) / (LEAP[1] - LEAP[0]),
+      WET = 0.86;
+    if ((k - WET) * (now - WET) < 0 && abs(k - now) < 1.5) {
+      const { x, z } = leapAt(0.93);
+      loose.drops([x - 0.5, 0.1, z], 0.9, 6.5, w.how.drops);
+      loose.bubbles([x + 0.5, -2.2, z - 3], 1.1, 26);
+      pool.ring(x - 0.5, z, 1);
       noise('splash');
     }
     me.foxSeen = u < LEAP[1] || (u > 1.12 && u < 1.96) || u > 3.7;
@@ -142,6 +136,14 @@ export function pack(w) {
     me.dogSeen = u > 2.86;
     if (!me.dogSeen) me.catches = 0;
     if (me.dogSeen) {
+      // every slip strikes a bigger spark than the one before
+      SLIPS.forEach((at, i) => {
+        if (was < at && u >= at && u - was < 0.3) {
+          w.tries.go(i);
+          loose.fire(dog.end(), 0.5 + 0.16 * i, 5 + 4 * i, 1);
+          noise('spark');
+        }
+      });
       if (u >= CAUGHT) {
         ran += dt;
         if (me.catches === 0) {

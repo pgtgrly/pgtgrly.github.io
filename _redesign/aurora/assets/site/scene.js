@@ -15,6 +15,8 @@ import { furrier } from './fur.js';
 import { solids, BONES } from './solid.js';
 import { DOT, PRINT, sprites } from './sprites.js';
 import { sky } from './sky.js';
+import { swarm } from './swarm.js';
+import { tries } from './tries.js';
 import { snow } from './snow.js';
 import { water } from './water.js';
 import { hides } from './hide.js';
@@ -26,7 +28,7 @@ import { botch, posedBotch } from './botch.js';
 import { flying } from './flying.js';
 import { word } from './letters.js';
 import { LAST, way } from './path.js';
-import { land, OPENING, pack } from './pack.js';
+import { land, OPENING, pack, SLIPS } from './pack.js';
 import { lights } from './night.js';
 import { fjord } from './fjord.js';
 import { workshop } from './workshop.js';
@@ -37,11 +39,11 @@ const HOW = {
     places: 420,
     shells: 6,
     cell: 0.03,
-    stars: 230,
-    flying: 260,
+    many: 1500,
+    flying: 460,
     grains: 1300,
     whale: 1,
-    drops: 46,
+    drops: 120,
     step: 0.34,
     fine: 0.75,
   },
@@ -49,11 +51,11 @@ const HOW = {
     places: 760,
     shells: 15,
     cell: 0.024,
-    stars: 620,
-    flying: 700,
+    many: 7000,
+    flying: 900,
     grains: 2600,
     whale: 2,
-    drops: 130,
+    drops: 340,
     step: 0.24,
     fine: 1.2,
   },
@@ -62,7 +64,7 @@ const canvas = document.querySelector('canvas.world'),
   root = document.documentElement;
 const held = new URLSearchParams(location.search).has('u');
 const breath = () => new Promise((go) => setTimeout(go));
-const ready = (part) => root.style.setProperty('--ready', part.toFixed(2)); // the paw prints that lead to the first picture
+const ready = (part) => window.loading?.to(part); // how far he is with his way back, in the loader
 
 if (
   await surface(canvas, {
@@ -73,9 +75,10 @@ if (
   })
 )
   start().catch((error) => {
-    root.classList.remove('lit', 'developing');
+    root.classList.remove('lit', 'developing', 'js');
     console.error(error);
   });
+else root.classList.remove('js');
 
 async function start() {
   const gl = canvas.getContext('webgl2'),
@@ -84,7 +87,8 @@ async function start() {
     next = ahead();
   const cut = sprites(kit);
   await breath();
-  const night = sky(kit, cut, how.stars),
+  const night = sky(kit),
+    many = swarm(kit, how.many),
     white = snow(kit),
     pool = water(kit),
     hide = hides(kit),
@@ -93,7 +97,8 @@ async function start() {
   const coats = furrier(kit),
     hard = solids(kit),
     loose = flying(cut, how.flying),
-    marks = cut.list(230);
+    marks = cut.list(230),
+    rays = tries({ cut });
   let burn = 0; // how white the lights are from running
   const w = {
     kit,
@@ -106,6 +111,7 @@ async function start() {
     loose,
     how,
     next,
+    tries: rays,
     noise: (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name })),
     flick: (v) => (burn = max(burn, v)),
     eye: () => eye,
@@ -120,7 +126,7 @@ async function start() {
     next.add(
       function* () {
         yield* work();
-        if (at === 0) ready(0.2 + (0.8 * ++done) / first);
+        if (at === 0) ready(0.1 + (0.4 * ++done) / first);
       },
       { at },
     );
@@ -157,7 +163,7 @@ async function start() {
     { at: 1.65 },
   );
   await kit.ready();
-  ready(0.2);
+  ready(0.1);
   await next.hurry((j) => j.at === 0);
 
   const lamps = lights(),
@@ -169,13 +175,14 @@ async function start() {
     at = 0,
     rush = 0,
     dawn = 0,
-    hurried = false,
+    all = 0, // how many things are to be made for the way down
     menu = 90; // px that it takes at the top
   const tall = (s) => s.H > s.W * 1.05;
 
   /* ---- time ---- */
   const QUICK = 8.5; // how closely the eye follows the page
   const STUCK = [0, 0.55, 0.5, 0.45, 0]; // where words are longer than the window the eye goes down with them, so far
+  const CLINGS = [0, 0.42, 0, 0.55, 0]; // parts of the window
   function look(s, dt) {
     // one soft spring for all: the eye, and whoever has his part at this place of the page
     if (!dt || s.calm) [at, rush] = [s.u, 0];
@@ -206,6 +213,10 @@ async function start() {
         beside(3.08, 3.84),
       along = 0.92 * wait * with_,
       higher = crest(pose.look[0] + along) - crest(pose.look[0]);
+    // where words come up the picture goes up with them, until what it shows has left the window
+    const gone = max(0, scrollY - s.frames[i].end),
+      room = CLINGS[i] * s.H;
+    if (room && !held) pose.look[1] -= ((room * Math.tanh(gone / room)) / s.W) * pose.wide * ease((0.42 - (s.u - i)) / 0.2); // prettier-ignore
     for (const p of [pose.at, pose.look]) {
       p[0] += shift + along;
       p[1] += (s.u < 1 || s.u > 3 ? higher : 0) - sink;
@@ -222,6 +233,7 @@ async function start() {
     act.den.step(s, dt);
     pool.step(dt);
     loose.step(dt, land);
+    rays.step(dt, team.dogSeen ? team.dog.end() : [0, 0, 0]);
     const speed = Math.abs(team.fox.v);
     burn +=
       (clip((speed - 9) / 16) * (s.u < 0.8 ? 1 : 0) - burn) * (1 - Math.exp(-dt * (speed > 9 ? 5 : 1.6)));
@@ -234,11 +246,12 @@ async function start() {
     if (u > 1.6 && u < 2.4) lamps.near = act.workshop.lamp();
     else if (u > 2.7 && u < 3.3) lamps.near = act.den.lamp(s);
     else if (u > 3.3) {
-      const k = team.catches > 0 ? 1.3 : 0.4 + 0.9 * Math.exp(-team.dog.flick * 4);
+      const more = rays.light,
+        k = (team.catches > 0 ? 1.3 : 0.4 + 0.9 * Math.exp(-team.dog.flick * 4)) + 1.9 * more;
       lamps.near = {
         at: team.dog.bones[15] ? team.dog.end() : [0, 0, 0],
         hue: [1.5 * k, 0.55 * k, 0.1 * k],
-        reach: 0.9,
+        reach: 0.9 + 1.6 * more,
       };
     } else lamps.near = dark;
     lamps.set({ u, t: s.t, dt, W: s.W, H: s.H, eye, pose, open: open(), burn, catches: team.catches });
@@ -361,7 +374,7 @@ async function start() {
         : { high: [0.007, 0.01, 0.04], low: [0.02, 0.046, 0.105], glow: lamps.glow, glowHue: lamps.glowHue },
     );
     if (!under) {
-      night.stars(eye, t);
+      many.stars(eye, all, how.many, t, 1.15 - 0.6 * min(1, l));
       if (team.catches > 0.05)
         curtains.draw(eye, { ...lamps.wide(0.8 * ease(team.catches * 1.5), true), ...all }, w.speck, {
           line: false,
@@ -398,15 +411,39 @@ async function start() {
     act.den.fur(s, all);
     if (team.foxSeen) {
       hard.draw(foxFace, fox.out, {}, all);
-      coats.draw(foxCoat, fox.out, { shells: how.shells, wind: [-0.0075 * fox.v, 0, 0], exposure: 1.9 }, all);
+      coats.draw(
+        foxCoat,
+        fox.out,
+        { shells: how.shells, wind: [-0.0075 * fox.v, 0, 0], exposure: 1.9 + 0.7 * ease((0.2 - u) / 0.15) },
+        all,
+      );
     }
     act.den.soft(s, eye);
     act.workshop.soft(s, eye);
+    rays.draw(eye, t);
+    swarms(s, all, l, green, under);
     loose.draw(eye, {
       fire: green,
       dog: [1, 0.45, 0.08],
       white: [0.42 + 0.3 * l * green[0], 0.5 + 0.35 * l * green[1], 0.62 + 0.25 * l * green[2]],
     });
+  }
+
+  // flakes in the air, what glows in the sea, herring, and sparks for the one who did it
+  function swarms({ u, t }, all, l, green, under) {
+    const lit = (c, base, much) => base[c] + much * l * green[c];
+    if (under) {
+      const pale = [0, 1, 2].map((c) => lit(c, [0.16, 0.34, 0.36], 0.4));
+      const shoal = act.fjord.shoal(u, pose.look);
+      if (shoal) many.herring(eye, all, how.many * shoal.much, t, { ...shoal, hues: [[0.012, 0.09, 0.1], pale.map((v) => v * 1.9)] }); // prettier-ignore
+      many.air(eye, all, how.many * 0.5, t, { size: 0.022, wind: [0.12, -0.1, 0.05], box: 13, hues: [pale], add: 0.8 }); // prettier-ignore
+      return;
+    }
+    const white = [0, 1, 2].map((c) => lit(c, [0.4, 0.5, 0.72], 0.5) * 0.8);
+    const warm = lamps.near.hue.map((v, c) => white[c] + v * 0.3);
+    many.air(eye, all, how.many * 0.42, t, { size: 0.026, wind: [-0.7, -0.62, 0.25], box: 12, hues: [warm] });
+    if (team.catches > 0.02)
+      many.air(eye, all, how.many * 0.5 * team.catches, t, { size: 0.03, wind: [0.25, 1.9, 0], box: 17, hues: [[1, 0.42, 0.08], [0.1, 0.95, 0.85]], add: 1, tall: 1.6 }); // prettier-ignore
   }
 
   // the name as px of the window: two rows on a phone, one on a wide window
@@ -462,16 +499,18 @@ async function start() {
       look(s, 0);
       team.jump(s, path.path(s.u).look, tall(s), dawn);
       act.fjord.jump(s.u);
+      SLIPS.forEach((at, i) => Math.abs(s.u - at) < 0.03 && rays.held(team.dog.end(), i));
       move(s, 0);
     },
     step(s, dt) {
-      dawn += dt;
+      // he starts to run when the page opens. Until then all the other places are made, one small step after the other
+      if (!window.loading?.on) dawn += dt;
       next.go(s.u);
-      // when he has arrived, or somebody goes on before that, everything else is made, one small step after the other
-      if (!hurried && (dawn > OPENING.over || s.u > 0.04)) {
-        hurried = true;
-        next.hurry();
+      if (!all) {
+        all = next.left + 1;
+        window.loading?.wait(next.hurry());
       }
+      if (window.loading?.on) ready(1 - (0.5 * next.left) / all);
       look(s, dt);
       move(s, dt);
     },

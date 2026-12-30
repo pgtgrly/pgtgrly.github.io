@@ -68,9 +68,18 @@ export function flying(cut, most) {
           [at[0] + Math.cos(a) * r * k, at[1] + dice() * 0.4, at[2] + Math.sin(a) * r * k],
           [Math.cos(a) * r * 0.8 * k + near(0.6), up * (0.4 + 0.75 * dice()), Math.sin(a) * r * 0.6 * k],
           1.3 + 1.3 * dice(),
-          0.1 + 0.34 * dice() ** 2,
+          0.07 + 0.2 * dice() ** 3,
           WET,
         );
+        // and spray, which hangs in the air for longer
+        if (i % 5 === 0)
+          one(
+            [at[0] + Math.cos(a) * r * k, at[1] + dice() * r * 0.4, at[2] + Math.sin(a) * r * k],
+            [Math.cos(a) * r * 0.4, up * (0.2 + 0.4 * dice()), Math.sin(a) * r * 0.3],
+            1.2 + 1.2 * dice(),
+            0.16 * r * (0.5 + dice()),
+            SNOW,
+          );
       }
     },
     // under water: they wobble and hurry up to the light

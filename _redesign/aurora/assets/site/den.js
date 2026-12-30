@@ -6,16 +6,30 @@ import { curled, EYE, lantern, lids } from './sleeper.js';
 import { BONES } from './fur.js';
 import { DEN } from './path.js';
 import { ease } from './paintbox.js';
-import { SPARK } from './sprites.js';
+import { PRINT, SPARK } from './sprites.js';
 
 const { sin, max } = Math;
+// the prints that lead to it, each lying flat on the snow
+const PRINTED = { shape: PRINT, hue: [0.02, 0.04, 0.12], alpha: 0.6 },
+  WAY = Array.from({ length: 34 }, (_, i) => {
+    const to = [-0.74, -0.67],
+      side = i % 2 ? 0.075 : -0.075,
+      x = DEN + 0.85 + i * 0.17 + 0.1 * sin(i * 0.5) + side * to[1],
+      z = 0.75 + i * 0.155 - side * to[0];
+    const e = 0.2,
+      r = 0.062,
+      sx = (ground(x + e, z) - ground(x - e, z)) / (2 * e),
+      sz = (ground(x, z + e) - ground(x, z - e)) / (2 * e);
+    const lie = (a, b) => [a * r, (a * sx + b * sz) * r, b * r];
+    return [[x, ground(x, z) + 0.012, z], lie(-to[1], to[0]), lie(...to)];
+  });
 export function den(w) {
   const { coats, hard, how, next } = w,
     out = new Float32Array(BONES * 12),
     light = w.cut.list(3);
   const size = 1.12,
     y = ground(DEN, 0.2) - 0.03,
-    lamp = [DEN + 0.92, ground(DEN + 0.92, 0.1), 0.1];
+    lamp = [DEN + 0.84, ground(DEN + 0.84, -0.12), -0.12];
   let coat,
     face,
     lit,
@@ -83,7 +97,10 @@ export function den(w) {
       hard.draw(lit, at, { glow: flicker(s.t) }, lamps);
     },
     marks(s, marks, dark) {
-      if (seen) marks.flat([DEN, y + 0.08, 0.25], [0.75, 0, 0], [0, 0, 0.6], dark);
+      if (!seen) return;
+      marks.flat([DEN, y + 0.08, 0.25], [0.75, 0, 0], [0, 0, 0.6], dark);
+      // where he came from
+      for (const [at, right, up] of WAY) marks.flat(at, right, up, PRINTED);
     },
     fur(s, lamps) {
       if (seen && coat) coats.draw(coat, out, { shells: how.shells + 1, size, exposure: 1.35 }, lamps);

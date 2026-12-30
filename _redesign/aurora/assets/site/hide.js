@@ -58,14 +58,19 @@ void main() {
     float net = pow(texture(grain, p.xz * 0.075 + vec2(clock * 0.02, clock * 0.013)).a, 5.0) * 2.4;
     c += hue * net * max(0.0, m.y) * 0.30 * step(p.y, 0.3);
     c += edge * (0.55 + 0.3 * b.r) * furrow;
+    // out of the water it runs down her in white strings
+    float runs = texture(grain, vec2(p.x * 0.55 + 0.02 * sin(p.y * 2.0), p.y * 0.03 + clock * 0.21)).a * (0.4 + texture(grain, vec2(p.x * 0.13, p.y * 0.02 + clock * 0.1)).r);
+    c += lit * smoothstep(0.42, 0.9, runs) * smoothstep(0.45, 0.75, texture(grain, vec2(p.x * 0.05 + 0.4, clock * 0.02)).r) * 0.6 * smoothstep(0.0, 1.5, p.y);
   } else {
     vec4 a = texture(grain, on.xy * 0.16), b = texture(grain, on.yx * 0.43 + a.r * 0.08);
     vec2 slip = (m.xy - v.xy) * 0.05;
     vec4 inside = texture(grain, on.xy * 0.16 + slip + 0.4);
     float snow = smoothstep(0.35, 0.8, on.z + (a.r - 0.5) * 0.6);
     float crack = smoothstep(0.80, 0.97, b.a) * 0.8 + smoothstep(0.83, 0.99, inside.a) * 0.5;
-    vec3 body = vec3(0.045, 0.16, 0.25) * (0.35 + 1.0 * inside.r) * (lit + 0.10) * 1.5;
-    body += hue * vec3(0.10, 0.34, 0.42) * pow(inside.r, 2.0) * 0.30;
+    vec3 body = vec3(0.045, 0.16, 0.25) * (0.35 + 1.0 * inside.r) * (lit + 0.10) * 2.1;
+    // the lights stand behind it, and come through where it is clear
+    float ray = texture(grain, vec2(p.x * 0.021 + slip.x + clock * 0.004, 0.31)).b;
+    body += hue * mix(vec3(0.10, 0.34, 0.42), vec3(0.4, 0.3, 0.36), smoothstep(0.55, 0.8, ray)) * pow(inside.r, 2.0) * (0.3 + 1.5 * ray * ray);
     body += (lit * 0.6 + hue * 0.12) * crack * 0.42;
     float bubble = smoothstep(0.9, 1.0, texture(grain, on.xy * 0.9).g);
     body += lit * bubble * 0.3;

@@ -10,7 +10,7 @@ import { FLOE, floes } from './ice.js';
 import { RAY, RING } from './sprites.js';
 import { ICE } from './hide.js';
 
-const { sin, cos, PI } = Math;
+const { sin, cos } = Math;
 export const JUMP = [1.24, 1.72];
 
 export function fjord(w) {
@@ -54,13 +54,15 @@ export function fjord(w) {
         power = 1;
       if (b <= 0) {
         const come = ease((u - 0.68) / 0.28),
-          go = ease((u - 1.03) / 0.2);
+          // she swims on, and all of her goes past, down to the flukes. Then she dives
+          go = ease((u - 1.0) / 0.2),
+          dive = ease((u - 1.12) / 0.1);
         at = [
-          mix(112, WHALE.x, come) + 9 * go,
-          mix(-26, WHALE.y, come) - 13 * go + 0.18 * sin(t * 0.5),
-          mix(-7, 0, come),
+          mix(112, WHALE.x, come) + 30 * go,
+          mix(-26, WHALE.y, come) + 2.5 * go - 26 * dive + 0.18 * sin(t * 0.5),
+          mix(-7, 0, come) - 2 * go,
         ];
-        lean = mix(0.34, 0, come) - 0.3 * Math.sin(PI * go) + 0.02 * sin(t * 0.37);
+        lean = mix(0.34, 0, come) + 0.1 * go - 0.7 * dive + 0.02 * sin(t * 0.37);
       } else {
         const k = clip(b);
         at = [141 + 17 * k, -19 + 4 * 25.5 * k * (1 - k), 0];
@@ -146,5 +148,18 @@ export function fjord(w) {
       shafts.draw(eye);
     },
     floe: FLOE,
+    // herring: a ball of them turns in the light, and opens when she comes up through it
+    shoal(u, look) {
+      if (u < 0.62 || u > 1.3) return null;
+      const on = ease((u - 0.74) / 0.16);
+      return {
+        at: [look[0] + mix(0.4, 1.4, on), look[1] - mix(1.6, 0.4, on), mix(0, 1, on)],
+        wide: mix(3.2, 5, on),
+        size: 0.17,
+        much: 1 - 0.55 * ease((u - 0.92) / 0.08),
+        body: [...at, 4.6],
+        along: [cos(lean), sin(lean), 0, 11],
+      };
+    },
   };
 }

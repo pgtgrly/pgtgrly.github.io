@@ -131,25 +131,34 @@ export function lights() {
         me.over += l / lamps;
         // three hang behind what is looked at, one in front of it, so that nobody has only a rim
         const before = i === 1,
-          far = mix(max(6, pose.wide * 0.75), 14, below);
+          far = mix(max(6, pose.wide * 0.75), 14, below),
+          jumps = ease(1 - Math.abs(u - 1.48) * 3.4);
         lampAt.set(
           before
             ? [
                 pose.look[0] - 0.3 * pose.wide,
                 pose.look[1] + 3.4,
-                pose.look[2] + 5.5,
-                mix(max(3.4, pose.wide * 0.42), 12, below),
+                pose.look[2] + 5.5 + 8 * jumps,
+                mix(max(3.4, pose.wide * 0.42) + 9 * jumps, 12, below),
               ]
             : [pose.look[0] + x, pose.look[1] + 4.6 + 1.3 * (i % 2), pose.look[2] - 6, far],
           i * 4,
         );
-        const mixed = his ? (i % 2 ? 1 : 0.06) : i === 2 ? 0.42 : 0.1,
+        const mixed = his ? (i === 2 ? 0.06 : 1) : i === 2 ? 0.42 : 0.1,
           hue = (c) => mix(his ? TEAL[c] : now.mid[c], now.low[c], mixed);
         for (let c = 0; c < 3; c++)
           lampHue[i * 3 + c] =
             l *
-            mix(hue(c), PALE[c], his ? 0.12 : 0.26) *
-            (before ? 0.75 + 0.9 * below + 1.3 * ease(1 - Math.abs(u - 2) * 2.6) : 1.9) *
+            mix(hue(c), PALE[c], his ? 0.12 : 0.34) *
+            (before
+              ? 0.75 +
+                0.9 * below +
+                1.3 * ease(1 - Math.abs(u - 2) * 2.6) +
+                2.4 * jumps +
+                1.3 * ease((0.14 - u) / 0.1)
+              : his
+                ? 3.4
+                : 1.9) *
             (1 + 1.4 * below);
         const a = eye.ray((k * 1.1 - 0.05) * W, H * (0.22 + 0.1 * (i % 2))),
           n = hypot(...a);

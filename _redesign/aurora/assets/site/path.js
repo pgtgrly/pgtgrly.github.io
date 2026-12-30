@@ -4,11 +4,23 @@
 // seen from top to bottom where the eye looks. On a wide window words stand beside the picture, so the eye looks past what
 // it is there for: `side` 1 puts that to the left, -1 to the right.
 import { crest, ground } from './land.js';
+import { ease, mix } from './paintbox.js';
 
 export const WHALE = { x: 128, y: -13, z: 0, size: 1.6 },
   WALL = 182,
   DEN = 320,
   LAST = 404;
+
+// The leap over the shore, past the glass and into the water. He and the eye go by the same numbers, so that his tail always
+// comes as close as it should.
+export const LEAP = [0.57, 0.745];
+export const leapAt = (t) => ({
+  x: mix(84, 107.4, t),
+  y: mix(crest(84), -0.5, t) + 2.9 * t * (1 - t),
+  z: 7.7 * t ** 1.6,
+  turn: -0.42 * ease(t * 2),
+  t,
+});
 
 export function way(W, H) {
   const tall = H > W * 1.05,
@@ -16,6 +28,12 @@ export function way(W, H) {
   const c = crest,
     g = ground(DEN, 0.2),
     eye = WHALE.x + 6.05 * WHALE.size;
+  // from where he is in the leap: the eye, and what it looks at
+  const beside = (u, at, look, h) => {
+    const { x, y, z } = leapAt((u - LEAP[0]) / (LEAP[1] - LEAP[0])),
+      from = (d) => [x + d[0], y + d[1], z + d[2]];
+    return { u, at: from(at), look: from(look), h: pick(h, h * 0.85) };
+  };
   const keys = [
     { u: 0, at: [0, c(0) + 1.4, 9], look: [0, c(0) + pick(1.35, 0.95), 0], h: pick(7.3, 5) },
     // beside him, low over the snow
@@ -23,10 +41,13 @@ export function way(W, H) {
     { u: 0.3, at: [36, c(38) + 1.7, 6.6], look: [37.6, c(38) + 1.5, 0], h: pick(6.4, 3.9) },
     { u: 0.44, at: [61, c(62) + 0.8, 4.6], look: [62.2, c(62.4) + 1.0, 0], h: pick(5.2, 3) },
     { u: 0.56, at: [82, c(83) + 0.9, 5], look: [82, c(83) + 1.3, 0], h: pick(5.8, 3.9) },
-    // under his belly
-    { u: 0.66, at: [97.6, 1.15, 3.4], look: [94.3, 2.2, 1.5], h: pick(4.6, 3.4) },
-    { u: 0.7, at: [99.5, 0.95, 4.1], look: [97.3, 1.9, 2.2], h: pick(3.4, 2.7) },
-    { u: 0.75, at: [103, 0.3, 5.8], look: [103.6, 0.15, 1], h: pick(4.6, 3.8) },
+    beside(0.585, [5.2, 0.7, 4.2], [0.5, 0.8, 0], 4.8),
+    beside(0.62, [3, 0.4, 2.1], [0.3, 0.7, 0], 3.3),
+    beside(0.648, [0.9, 0.5, 0.95], [0.35, 0.62, 0], 1.35),
+    beside(0.675, [-0.7, 0.62, 0.85], [-0.65, 0.62, 0], 1.1),
+    beside(0.697, [-1.6, 0.78, 0.8], [-1.2, 0.72, 0], 1.2),
+    beside(0.72, [-3.6, 1.1, 2.4], [0, 0.3, 0], 4.4),
+    beside(0.745, [-3.2, 1.2, 3.6], [0.2, 0.1, -0.4], 4.8),
     { u: 0.8, at: [109, -5.4, 9], look: [111, -5.2, 0], h: pick(9, 7) },
     { u: 0.89, at: [122, -11, 12], look: [124.5, -10.4, 0], h: pick(11, 9) },
     {
@@ -39,8 +60,10 @@ export function way(W, H) {
     { u: 1.16, at: [140, -9, 15], look: [141, -5, 1], h: pick(13, 10) },
     { u: 1.3, at: [146, 1.4, 22], look: [147.5, 3.6, 0], h: pick(20, 14) },
     { u: 1.44, at: [148.5, 3.4, 25], look: [150.5, 9.4, 0], h: pick(26, 20) },
-    { u: 1.58, at: [156, 3.2, 21], look: [157.5, 6, 1], h: pick(19, 14) },
-    { u: 1.78, at: [173.5, 2.8, 13], look: [175.5, 3.1, 0], h: pick(11, 8) },
+    { u: 1.58, at: [156, 3, 20], look: [157.5, 5.6, 1], h: pick(18, 14) },
+    // close beside him on the floes, along the ice
+    { u: 1.7, at: [166.5, 1.5, 9], look: [168, 1.9, 0], h: pick(7.4, 5) },
+    { u: 1.82, at: [175.5, 1.9, 9.5], look: [177, 2.4, 0], h: pick(8, 5.4) },
     { u: 2, at: [WALL, 3.6, 9.6], look: [WALL, 3.6, 0], h: pick(8.2, 6), side: -1 },
     // over the wall and in between the lights
     { u: 2.17, at: [WALL + 1, 11, 13], look: [WALL + 1.4, 18, -7], h: pick(17, 13) },

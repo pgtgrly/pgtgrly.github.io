@@ -1,0 +1,41 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} He needs a run-up. While the night is made he walks back along the ridge, and when he is out of the picture he comes running. {% endcomment -%}
+<style>
+#first-view { --words: 4svh; }
+html[data-starting] #first-view { place-content: start center; }
+.sky { position: absolute; inset: 0; background: linear-gradient(#02040c, #050a1b 46svh, #0a1531 64svh, #0b1533); }
+.stars { position: absolute; inset: 0 0 40svh; background: radial-gradient(#dcebff 0.7px, #0000 1.4px) 0 0 / 97px 71px, radial-gradient(#9fc2ff99 0.8px, #0000 1.5px) 31px 43px / 143px 119px, radial-gradient(#bcd2ff77 0.7px, #0000 1.4px) 11px 29px / 59px 83px; }
+.stars + .stars { background: radial-gradient(#fff 1px, #0000 1.8px) 53px 17px / 211px 163px; animation: twinkles 1.9s infinite alternate ease-in-out; }
+@keyframes twinkles { from { opacity: 0.25; } }
+.far, .snow { position: absolute; left: 0; width: 100%; }
+.far { top: 41svh; height: 26svh; }
+.snow { top: 61svh; height: 39svh; }
+.far svg, .snow svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trail, .trail > div { position: absolute; inset: 0; }
+.trail { overflow: hidden; transform: translateX(calc(100% - var(--p) * 124%)); }
+.trail > div { transform: translateX(calc(var(--p) * 124% - 100%)); }
+.fox { position: absolute; left: 0; top: 61.3svh; transform: translate(calc(100vw - var(--p) * 124vw), calc(var(--p) * -3svh + 4svh)); }
+.him { position: absolute; left: -1.6rem; bottom: -0.5rem; width: 8.4rem; height: 4.6rem; transform: rotate(3deg); }
+.him svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trunk { position: absolute; inset: 0; animation: bobs 0.5s infinite alternate ease-in-out; }
+@keyframes bobs { to { transform: translateY(2px) rotate(-0.8deg); } }
+.tail { position: absolute; inset: 0; transform-origin: 66% 42%; animation: sways 1s infinite alternate ease-in-out; }
+@keyframes sways { from { transform: rotate(-7deg); } to { transform: rotate(6deg); } }
+.leg { position: absolute; left: 32%; top: 52%; width: 0.56rem; height: 1.15rem; border-radius: 0.3rem 0.3rem 0.2rem 0.2rem; background: #7e97cc; transform-origin: 50% 0.2rem; animation: strides 1s infinite linear; }
+.leg b { position: absolute; left: 0.1rem; top: 0.95rem; width: 0.36rem; height: 1.2rem; border-radius: 0.2rem; background: inherit; transform-origin: 50% 0.1rem; animation: lifts 1s infinite linear; }
+.leg b::after { content: ''; position: absolute; right: 0; bottom: 0; width: 0.62rem; height: 0.26rem; border-radius: 0.2rem; background: inherit; }
+.hind { left: 60%; }
+.off { background: #45598f; margin-left: 0.4rem; }
+.leg:nth-child(2), .leg:nth-child(2) b { animation-delay: -0.5s; }
+.leg:nth-child(3), .leg:nth-child(3) b { animation-delay: -0.25s; }
+.leg:nth-child(4), .leg:nth-child(4) b { animation-delay: -0.75s; }
+@keyframes strides { 0%, 100% { transform: rotate(23deg); } 62% { transform: rotate(-24deg); } }
+@keyframes lifts { 0%, 62%, 100% { transform: none; } 80% { transform: rotate(-46deg); } }
+</style>
+<div class="art"><div class="sky"></div><div class="stars"></div><div class="stars"></div>
+<div class="far"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#0a1531" d="M0 0L9 9L20 32L32 44L46 22L60 34L76 20L88 36L100 24V100H0Z"/><path fill="#0e1c40" d="M0 46L14 40L26 56L40 48L58 62L74 58L100 66V100H0Z"/></svg></div>
+<div class="fox goes"><div class="him"><div class="leg off"><b></b></div><div class="leg off hind"><b></b></div><div class="leg"><b></b></div><div class="leg hind"><b></b></div>
+<div class="tail"><svg viewBox="0 0 134 74"><path fill="url(#fur)" d="M84 29C96 22 114 24 126 35C133 42 132 50 124 50C112 51 98 47 86 40Z"/></svg></div>
+<div class="trunk"><svg viewBox="0 0 134 74"><defs><linearGradient id="fur" x2="0" y2="1"><stop stop-color="#e3ecff"/><stop offset="1" stop-color="#7f98cf"/></linearGradient></defs><path fill="url(#fur)" d="M3 29C7 26 12 24 16 19L18 7L25 15L30 6L33 19C39 23 45 25 53 24C64 22 76 21 86 24C93 27 95 32 94 38C93 44 88 47 82 46C70 49 58 49 49 48C41 48 35 45 32 39C26 38 18 35 9 35C5 35 2 32 3 29Z"/><path fill="#0b1330" d="M3 28a2.4 2 0 1 0 3 1ZM18 25a1.6 1.6 0 1 0 2 1Z"/></svg></div></div></div>
+<div class="snow"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="drift" x2="0" y2="1"><stop stop-color="#192a5e"/><stop offset=".3" stop-color="#131f48"/><stop offset="1" stop-color="#0b1330"/></linearGradient></defs><path fill="url(#drift)" d="M0 2C24 5 40 9 62 9.500S90 11 100 13V100H0Z"/></svg>
+<div class="trail goes"><div class="goes"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="#0a1230" stroke-linecap="round" stroke-width="5" stroke-dasharray="0 31"><path vector-effect="non-scaling-stroke" d="M0 5.500C24 8.500 40 12.500 62 13S90 14.500 100 16.500"/><path vector-effect="non-scaling-stroke" stroke-dashoffset="15" d="M0 7.500C24 10.500 40 14.500 62 15S90 16.500 100 18.500"/></g></svg></div></div></div></div>
