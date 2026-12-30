@@ -6,7 +6,7 @@ import { ahead } from './stage/ahead.js';
 import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { clip, ease, random } from './paintbox.js';
-import { nameRows } from './words.js';
+import { list, nameRows } from './words.js';
 import { loaded } from './faces.js';
 import { drive } from './drive.js';
 import { axis, camera, times } from './eye.js';
@@ -137,11 +137,19 @@ async function start() {
       }
     },
     // every kind of picture once, one dot large: a card builds what it needs on the first use, and that is better done now
-    warm() {
+    async warm() {
       sofar(1);
       gl.enable(gl.SCISSOR_TEST);
       gl.scissor(0, 0, 1, 1);
-      for (const u of [1, 2, 3, 4]) draw({ ...s0, u, gone: true });
+      for (const u of [2, 3, 4]) draw({ ...s0, u, gone: true });
+      // and every toy, last the one that is seen first, so that its letters are there
+      for (const app of [...list.filter((a) => a !== s0.app), s0.app]) {
+        show.change(app);
+        show.step(0.02, 0, 0);
+        draw({ ...s0, u: 1, gone: true });
+        await breath();
+      }
+      show.change(null);
       gl.disable(gl.SCISSOR_TEST);
     },
     level() {

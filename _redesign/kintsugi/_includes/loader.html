@@ -6,6 +6,7 @@
 .set * { position: absolute; }
 .set svg { width: 100%; height: 100%; overflow: visible; }
 .set svg * { position: static; }
+.set :is(svg, i) { --p: 0; --q: 0; --n: 0; --t: 0; --at: 0; }
 .room { left:-190%;top:-88.5%;width:480%;height:170%; background: radial-gradient(62% 100% at 47% 58%, #a0441a30, #0000 45%, #1c0805a0), repeating-linear-gradient(90deg, #0000 0 5.7%, #1c070550 5.9%, #0000 6.1%) 1% 0, linear-gradient(#1f0a06 6%, #40170b 9%, #7e3415 50%, #90401a 86%, #54200e 97%, #2b0f08) 0 0 / 100% 25%; }
 .row { filter: blur(calc(var(--plate) * 0.0115)); }
 .dark { background: #0d0508; opacity: clamp(0, 0.8 - (var(--q) - var(--at)) * 8, 0.8); will-change: opacity; }

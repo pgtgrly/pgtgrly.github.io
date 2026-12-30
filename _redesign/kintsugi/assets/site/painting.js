@@ -17,6 +17,9 @@ const sheet = (w, h) => {
   c.lineCap = c.lineJoin = 'round';
   return c;
 };
+// A browser only notes the strokes down and does them all when somebody looks. On a small sheet it looks now and then, so
+// that a weak phone never has to do them all in one go.
+const look = (c) => c.canvas.width <= 2048 && c.canvas.height <= 1024 && c.getImageData(0, 0, 1, 1);
 // takes ink away again, and leaves the two other colours alone
 function wipe(c, how) {
   c.save();
@@ -77,9 +80,9 @@ export function* middle(rows, seams, size) {
     c.arc(0, 0, 60.4, 0, TAU);
     c.stroke();
   });
-  yield;
+  yield look(c);
   name(c, rows, dice);
-  yield;
+  yield look(c);
   // the cracks, softly: many strokes on top of each other, each a little narrower
   c.globalCompositeOperation = 'lighter';
   c.scale(1, -1);
@@ -90,14 +93,15 @@ export function* middle(rows, seams, size) {
     c.beginPath();
     for (const s of seams) s.line.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p)));
     c.stroke();
+    yield look(c);
   }
-  yield;
   for (const w of [30, 23, 17, 12, 8.5, 6, 4, 2.4]) {
     c.lineWidth = w;
     c.strokeStyle = 'rgb(0 0 32)';
     c.beginPath();
     for (const s of seams) if (s.bold === 1) s.line.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p)));
     c.stroke();
+    yield look(c);
   }
   return c.canvas;
 }
@@ -218,7 +222,7 @@ export function* rim(w, h) {
   };
   for (let i = 0; i < 13; i++)
     hill((i + dice() * 0.6) * (W / 13), 330, mix(500, 900, dice()), mix(110, 210, dice()), 0.24, 0.35);
-  yield;
+  yield look(c);
   // mist between them
   wipe(c, () => {
     const g = c.createLinearGradient(0, 270, 0, 350);
@@ -229,7 +233,7 @@ export function* rim(w, h) {
   });
   for (let i = 0; i < 9; i++) {
     hill((i + 0.2 + dice() * 0.7) * (W / 9), 400, mix(420, 760, dice()), mix(150, 285, dice()), 0.56, 0.5);
-    if (i % 3 === 2) yield;
+    if (i % 3 === 2) yield look(c);
   }
   // water, and what floats on it
   wipe(c, () => c.fillRect(0, 404, W, 108));
@@ -251,7 +255,7 @@ export function* rim(w, h) {
       c.stroke();
     });
   }
-  yield;
+  yield look(c);
   // tongues of land with pines
   for (let i = 0; i < 15; i++) {
     const x = (i + dice() * 0.7) * (W / 15),
@@ -273,7 +277,7 @@ export function* rim(w, h) {
     const trees = 1 + Math.floor(dice() * 3);
     for (let n = 0; n < trees; n++)
       pine(c, round, dice, x + (dice() - 0.5) * long * 0.6, y - 14, mix(90, 200, dice()));
-    if (i % 4 === 3) yield;
+    if (i % 4 === 3) yield look(c);
   }
   for (let i = 0; i < 6; i++)
     boat(c, round, (i + 0.2 + 0.6 * dice()) * (W / 6), mix(440, 480, dice()), mix(0.7, 1.25, dice()));
@@ -300,6 +304,7 @@ export function* rim(w, h) {
   c.fillStyle = ink(0.7);
   c.fillRect(0, 25, W, 4);
   c.fillRect(0, 500, W, 5);
+  yield look(c);
   return c.canvas;
 }
 function pine(c, round, dice, x, y, tall) {

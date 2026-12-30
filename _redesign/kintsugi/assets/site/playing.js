@@ -215,7 +215,12 @@ void main() {
   c = c / max(a, 1e-3) * card * (0.45 + 1.0 * g) * (0.8 + 0.4 * g2) + step(0.72, g) * 0.12 * card;
   float skin = smoothstep(0.95, 0.5, a);
   c *= 1.0 + 0.5 * skin;
-  o = vec4(film(c) * in1, in1);
+  // it lies in a tray that was drawn with one stroke of the brush
+  vec2 half1 = vec2(more.x, 1.0) * more.z, r2 = abs(q * more.z) - half1 + 14.0;
+  float edge = length(max(r2, 0.0)) + min(max(r2.x, r2.y), 0.0) - 14.0;
+  in1 *= smoothstep(-2.0, -3.4, edge);
+  float line = smoothstep(1.1, 0.4, abs(edge + 1.6 + (g2 - 0.5) * 1.4)) * smoothstep(-0.15, -0.75, q.y) * 0.9;
+  o = vec4(mix(film(c) * in1, vec3(0.09, 0.2, 0.6), line), max(in1, line));
 }`;
 
 export function playing(kit, { level, said }) {

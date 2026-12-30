@@ -37,7 +37,7 @@ void main() {
   float ahead = mine > 0.5 ? (old - 0.55) * 1.7 - when.y : (fill - when.y) * 0.12;
   float gold = smoothstep(0.0, 0.3, ahead), name = step(0.99, more.z);
   // before the name is written its cracks are thinner than all the others
-  float wide = mix(mix(0.55 + 0.45 * more.z, mine > 0.5 ? 0.66 : 0.42 - 0.2 * name, night), 1.3, name * night * smoothstep(0.0, 0.03, pen - when.x));
+  float wide = mix(mix(0.55 + 0.45 * more.z, mine > 0.5 ? 0.8 : 0.42 - 0.2 * name, night), 1.3, name * night * smoothstep(0.0, 0.03, pen - when.x));
   wide *= 1.0 + 0.22 * sin(at.x * 0.9 + at.y * 1.3) * sin(at.x * 0.37 - at.y * 0.61) + 0.5 * exp(-ahead * ahead * 30.0) * gold;
   wide = mix(0.16, wide * mix(1.0, 1.15, when.w), gold) * run;
   float v = at.w, up = sqrt(max(0.0, 1.0 - v * v));
@@ -47,6 +47,8 @@ void main() {
   n = turned(a, vec3(more.xy * v, 0.25 + up));
   how = vec4(v, more.z, when.x, gold);
   gl_Position = seen(p);
+  // a straight piece of gold on a bent plate would dip under the glaze here and there
+  gl_Position.z -= mix(0.0001, 0.0004, mine) * gl_Position.w;
   if (mine < 0.5 && gold <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const FRAGMENT = (fine) => `${FRAG}

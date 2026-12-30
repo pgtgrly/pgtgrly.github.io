@@ -251,7 +251,7 @@ export async function drive(gl, canvas, plan) {
   // What the page can only show with a scene is laid out before it is measured
   await begin();
   await drawnAll(gl);
-  plan.warm();
+  await plan.warm();
   await drawnAll(gl);
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
