@@ -1,5 +1,5 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# For a short time only: looks at the ruins of claude/ruins in a real browser, the live page, once. This branch goes away again.
+# For a short time only: looks at the ruins of claude/ruins in a real browser, and at the worlds that share its 3D code. This branch goes away again.
 name: The full check of ruins, in parts
 on:
   push:
@@ -14,10 +14,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { rounds: 'live', only: 'low phone', at: claude/ruins }
-          - { rounds: 'live', only: 'low desktop', at: claude/ruins }
-          - { rounds: 'live', only: 'full phone', at: claude/ruins }
-          - { rounds: 'live', only: 'full desktop', at: claude/ruins }
+          - { rounds: 'shared', only: '', at: master, world: casino }
+          - { rounds: 'stops', only: '0,1', at: master, world: casino }
+          - { rounds: 'shared', only: '', at: master, world: culture }
+          - { rounds: 'stops', only: '0,1', at: master, world: culture }
+          - { rounds: 'shared', only: '', at: master, world: globes }
+          - { rounds: 'stops', only: '0,1', at: master, world: globes }
+          - { rounds: 'shared', only: '', at: master, world: marble }
+          - { rounds: 'stops', only: '0,1', at: master, world: marble }
+          - { rounds: 'shared', only: '', at: master, world: newyork }
+          - { rounds: 'stops', only: '0,1', at: master, world: newyork }
+          - { rounds: 'shared', only: '', at: master, world: spores }
+          - { rounds: 'stops', only: '0,1', at: master, world: spores }
+          - { rounds: 'shared', only: '', at: master, world: stepwell }
+          - { rounds: 'stops', only: '0,1', at: master, world: stepwell }
+          - { rounds: 'shared', only: '', at: master, world: tide }
+          - { rounds: 'stops', only: '0,1', at: master, world: tide }
+          - { rounds: 'shared', only: '', at: master, world: timessquare }
+          - { rounds: 'stops', only: '0,1', at: master, world: timessquare }
+          - { rounds: 'shared', only: '', at: master, world: varnish }
+          - { rounds: 'stops', only: '0,1', at: master, world: varnish }
+          - { rounds: 'format', only: '', at: master, world: ruins }
     steps:
       - uses: actions/checkout@v6
         with:
@@ -44,6 +61,7 @@ jobs:
         env:
           ROUNDS: ${{ matrix.rounds }}
           ONLY: ${{ matrix.only }}
+          WORLD: ${{ matrix.world }}
           EVERY: '1'
           WORLDS_SHOTS: ${{ github.workspace }}/shots
         run: |
@@ -59,6 +77,12 @@ jobs:
           function whole(quick, light) {''')
           open(p, 'w').write(s)
           EOF
+          if [ "$ROUNDS" = format ]; then cd _redesign && npm ci --ignore-scripts > /dev/null && npm run check 2>&1 | tail -25 | sed 's/^/RUN /'; exit 0; fi
+          if [ "$ROUNDS" = shared ]; then
+            _redesign/_tools/worlds see $WORLD --quiet > see.txt 2>&1 &
+            for i in $(seq 90); do A=$(grep -o 'http://[^/ ]*' see.txt | head -1) && [ -n "$A" ] && break; sleep 2; done
+            mkdir -p look && cp checker/look/shared.mjs checker/look/world-before.js look/ && node look/shared.mjs "$A" $WORLD; exit 0
+          fi
           if [ "$ROUNDS" = live ]; then
             _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
             for i in $(seq 90); do A=$(grep -o 'http://[^/ ]*' see.txt | head -1) && [ -n "$A" ] && break; sleep 2; done
@@ -75,12 +99,6 @@ jobs:
             echo "at $A"; node _redesign/_tools/browser/loader-test.mjs "$A" ruins; exit 0
           fi
           if [ "$ROUNDS" = weak ]; then _redesign/_tools/worlds count ruins; exit; fi
-          _redesign/_tools/worlds check ruins > check.txt 2>&1 || true
-          grep -v 'is not code' check.txt | tail -80
+          _redesign/_tools/worlds check $WORLD > check.txt 2>&1 || true
+          grep -v 'is not code' check.txt | tail -80 | sed 's/^/RUN /'
           echo "not code: $(grep -c 'is not code' check.txt)"
-      - uses: actions/upload-artifact@v4
-        if: matrix.rounds == 'stops'
-        with:
-          name: shots-${{ strategy.job-index }}
-          path: shots
-          retention-days: 3
