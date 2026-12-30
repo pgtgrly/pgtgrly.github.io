@@ -128,6 +128,14 @@ export function set(stop, top, bare = false) {
     foot: at(stop.querySelector('.foot')).y,
     text: [words_.x - 30, text.y - 6, words_.x + words_.w + 30, words_.y + words_.h + 14],
     lines,
+    // where nobody is to step: small words and large ones
+    said: [
+      ...lines,
+      ...[...stop.querySelectorAll('h1, h2, .foot')].map((e) => {
+        const { x, y, w, h } = at(e);
+        return { x, y, wide: w, high: h };
+      }),
+    ],
     paint(c, y0, y1) {
       c.fillStyle = '#000';
       c.fillRect(0, y0 - 2, wide, y1 - y0 + 4);

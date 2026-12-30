@@ -21,7 +21,7 @@ export function tracks({ s, pages, touch, noise }) {
     x < s.W - r * 1.4 &&
     y > r * 1.4 &&
     y < on.stop.high - r * 1.4 &&
-    !on.forme.lines.some((l) => x + r > l.x && x - r < l.x + l.wide && y + r > l.y && y - r < l.y + l.high);
+    !on.forme.said.some((l) => x + r > l.x && x - r < l.x + l.wide && y + r > l.y && y - r < l.y + l.high);
   function go(places, wait = 0) {
     walk = { line: round(places), gone: -wait * PACE, prints: 0 };
   }
@@ -57,9 +57,10 @@ export function tracks({ s, pages, touch, noise }) {
       a = one.forme?.play,
       b = three.forme?.play;
     if (a)
+      // in a wide window there are words where he would come from, so he walks below them
       over(one, [
-        [-20, a.y + a.h * 0.7],
-        [W * 0.3, a.y + a.h * 0.42],
+        [-20, a.x > W * 0.3 ? one.stop.high - 50 * e : a.y + a.h * 0.7],
+        [W * 0.3, a.x > W * 0.3 ? one.stop.high - 70 * e : a.y + a.h * 0.42],
         [W * 0.62, a.y + a.h * 0.86],
         [W * 0.8, one.stop.high + 60 * e],
       ]);
@@ -68,9 +69,9 @@ export function tracks({ s, pages, touch, noise }) {
         [W * 0.8, -70 * e],
         [W * 0.94, b.y * 0.3],
         [W * 0.95, b.y * 0.7],
-        [W * 0.72, b.y + 20 * e],
-        [W * 0.24, b.y + b.h * 0.3],
-        [W * 0.5, b.y + b.h * 0.72],
+        [b.x + b.w * 0.75, b.y + 20 * e],
+        [b.x + b.w * 0.2, b.y + b.h * 0.3],
+        [b.x + b.w * 0.5, b.y + b.h * 0.72],
         [W + 30, b.y + b.h * 0.5],
       ]);
   }

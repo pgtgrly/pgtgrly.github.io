@@ -433,7 +433,7 @@ void main() {
 export const TOUCH = `${HEAD}
 in vec2 v;
 uniform sampler2D was;
-uniform vec4 mark; // px across, turned by, 0 a thumb or 1 a paw or 2 the point of a pen, how much ink
+uniform vec4 mark; // px across, turned by, 0 a thumb or 1 a paw or 2 the point of a pen or 3 a drop, how much ink
 uniform float share; // of the picture that the piece fills
 uniform vec2 drag; // how far the wet ink under it moves, in shares of the piece
 float drop(vec2 q, vec2 c, vec2 r) {
@@ -455,7 +455,8 @@ void main() {
     float torn = 0.62 + 0.5 * sin(q.x * 9.0 + 2.0) * sin(q.y * 7.0 + q.x * 4.0);
     a = shape * mix(lines, 1.0, 0.16) * clamp(torn, 0.25, 1.0);
   } else if (mark.z > 1.5) {
-    a = smoothstep(0.98, 0.66, away);
+    // red on red is not seen, and the ink between two colours would draw a ring round the drop
+    a = smoothstep(0.98, 0.66, away) * (1.0 - step(2.5, mark.z) * old.b * step(old.a, 0.9));
   } else {
     a = max(drop(q, vec2(0.0, 0.3), vec2(0.42, 0.34)), max(drop(q, vec2(-0.55, -0.12), vec2(0.17, 0.23)), drop(q, vec2(0.55, -0.12), vec2(0.17, 0.23))));
     a = max(a, max(drop(q, vec2(-0.2, -0.5), vec2(0.17, 0.25)), drop(q, vec2(0.2, -0.5), vec2(0.17, 0.25))));

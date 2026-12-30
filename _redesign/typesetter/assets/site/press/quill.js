@@ -24,7 +24,7 @@ const CREAM = { tint: [1, 0.93, 0.8], gloss: 0.25, wear: 0, simple: true, r: 1.2
     [0.6, 0.38],
     [0.52, 0.27],
     [0.64, 0.12],
-    [0.8, 0.27],
+    [0.8, 0.32],
   ];
 
 export function quill({ s, touch }) {
@@ -65,11 +65,11 @@ export function quill({ s, touch }) {
         { e, time } = s,
         writes = gone > 0 && gone < way.length * 4,
         waits = smooth((gone - way.length * 4) / 90),
-        long = clamp(page.forme.play.h * 0.62, 130 * e, 270 * e),
+        long = clamp(page.forme.play.h * 0.55, 120 * e, 270 * e),
         off = gone < 0 ? -gone * 0.6 : 0;
       b.save();
       b.move(x + off, y + down - off * 0.7 - waits * 9 * e, -4 * e - waits * 12 * e - off * 0.4);
-      b.turn('z', 0.62 + (writes ? 0.09 * Math.sin(time * 19) : 0.05 * Math.sin(time * 1.3)));
+      b.turn('z', 0.62 + 0.12 * waits + (writes ? 0.09 * Math.sin(time * 19) : 0.05 * Math.sin(time * 1.3)));
       b.turn('x', -0.34);
       b.rod(0, 0, 0, 0, -long, 0, 1.7 * e, { ...CREAM, tint: [0.92, 0.72, 0.45], gloss: 0.6 });
       b.rod(0, 0, 0, 0, -long * 0.09, 0, 2.1 * e, { ...CREAM, tint: [0.5, 0.06, 0.03], gloss: 0.9 });

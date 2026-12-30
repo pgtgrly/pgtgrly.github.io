@@ -35,7 +35,7 @@ export const HEAD = 0.34, // windows of blank paper above a stop
   LIFT = 0.66,
   APART = 1.05, // seconds between two hits, at the least
   DRY = 7, // seconds until the ink is
-  WAITS = 1.4; // seconds that the roller takes at the most
+  WAITS = 1300; // ms that the roller takes at the most, by the clock on the wall
 const FLAT = [0, 0, 0, 0],
   SHINE = [1, 0.8, 0.5, 0.4], // how much of the lamp the ink of each page shows
   EVER = 1e3; // seconds: long ago
@@ -82,6 +82,7 @@ export async function world(canvas, s) {
     opening = -1, // seconds since the start, while it lasts
     rolled = 0, // how far the roller has gone over the name: as far as the first way down is ready, from 0 to 1
     drawn = 0, // seconds since it got to the end
+    began = 0,
     shown = 0, // pictures so far
     lifted = 1,
     ran = 0;
@@ -304,7 +305,7 @@ export async function world(canvas, s) {
         uncover(page, null);
         say(page, page.i ? (page.printed ? '' : 'blank') : 'dark');
       }
-      opening = rolled = drawn = 0;
+      opening = rolled = drawn = began = 0;
       noise('roll');
       hit = null;
       last = -9;
@@ -343,9 +344,13 @@ export async function world(canvas, s) {
       if (lifts !== lifted)
         pages.at(-1).stop.el.style.opacity = (lifted = lifts) === 1 ? '' : lifts.toFixed(2);
       if (opening >= 0) {
+        began ||= performance.now();
         opening += dt;
         // it takes its time while the next page is being made, and doesn't wait for it for ever
-        const ready = pages[1].made >= 1 ? 1 : Math.max(0.1 + 0.8 * (pages[1].made ?? 0), opening / WAITS);
+        const ready =
+          pages[1].made >= 1
+            ? 1
+            : Math.max(0.1 + 0.8 * (pages[1].made ?? 0), (performance.now() - began) / WAITS);
         rolled = Math.max(
           rolled,
           Math.min(ready, smooth((opening - 0.04) / (INKED - 0.04)), rolled + dt * 2.7),
@@ -414,7 +419,7 @@ export async function world(canvas, s) {
         inked = page.forme.big.some((q) => x > q.x && x < q.x + q.w && to > q.y && to < q.y + q.h);
       if (inked && wet > 0.05) thumb = 1;
       // a whole thumb, and not one that is cut off by the edge
-      const across = 62 * clamp(s.e, 0.8, 1.3),
+      const across = 78 * clamp(s.e, 0.8, 1.3),
         room = across * 0.7;
       touch(page, clamp(x, room, s.W - room), clamp(to, room, page.stop.high - room), {
         across,
@@ -422,7 +427,19 @@ export async function world(canvas, s) {
         much: 0.42 + 0.54 * thumb,
         drag: inked ? [0.05 * wet, 0.16 * wet] : FLAT.slice(2),
       });
-      if (page.touched.length > 160) page.touched.shift();
+      // wet ink splashes: the drops stay where they come down
+      if (inked && wet > 0.05)
+        for (let i = 0; i < 14; i++) {
+          const n = page.touched.length + i,
+            a = n * 2.4,
+            out = across * (0.6 + ((n * 0.618) % 1) * 0.8);
+          touch(page, x + Math.cos(a) * out, to + Math.sin(a) * out, {
+            across: (6 + ((n * 0.37) % 1) ** 2 * 22) * s.e,
+            kind: 3,
+            much: 0.95,
+          });
+        }
+      while (page.touched.length > 240) page.touched.shift();
       thumb = Math.max(0.12, thumb * 0.86);
       page.wave = { x, y: to, at: s.time, power: 1 };
       noise(inked && wet > 0.05 ? 'ink' : 'wind');
