@@ -194,7 +194,7 @@ async function start() {
   /* ---- time ---- */
   const QUICK = 8.5; // how closely the eye follows the page
   const STUCK = [0, 1, 1, 1, 0]; // where words are longer than the window the eye goes down with them, so far
-  const CLINGS = [0, 0.42, 0, 0.55, 0]; // parts of the window
+  const CLINGS = [0, 0.42, 0.42, 0.55, 0]; // parts of the window
   function look(s, dt) {
     // one soft spring for all: the eye, and whoever has his part at this place of the page
     const leap = s.u - asked;

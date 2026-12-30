@@ -65,9 +65,10 @@ export function way(W, H) {
     { u: 1.7, at: [166.5, 1.5, 9], look: [168, 1.9, 0], h: pick(7.4, 5) },
     { u: 1.82, at: [175.5, 1.9, 9.5], look: [177, 2.4, 0], h: pick(8, 5.4) },
     { u: 2, at: [WALL, 3.6, 9.6], look: [WALL, 3.6, 0], h: pick(8.2, 6), side: -1 },
-    // over the wall and in between the lights
-    { u: 2.17, at: [WALL + 1, 11, 13], look: [WALL + 1.4, 18, -7], h: pick(17, 13) },
-    { u: 2.34, at: [WALL + 8, 22, 4], look: [WALL + 9, 27, -24], h: pick(32, 24) },
+    // past them along the ice, over the wall and in between the lights
+    { u: 2.1, at: [WALL + pick(5.2, 2), 4.4, 10.5], look: [WALL + pick(5.6, 2.2), 5, 0], h: pick(9.4, 7.5) },
+    { u: 2.2, at: [WALL + 8, 12, 12], look: [WALL + 9, 18, -7], h: pick(17, 13) },
+    { u: 2.35, at: [WALL + 14, 22, 4], look: [WALL + 15, 27, -24], h: pick(32, 24) },
     { u: 2.5, at: [WALL + 40, 27, -4], look: [WALL + 41, 28, -38], h: pick(40, 30) },
     { u: 2.66, at: [WALL + 96, 26, -5], look: [WALL + 97, 23, -36], h: pick(36, 28) },
     { u: 2.82, at: [DEN - 5, 17.5, 9], look: [DEN - 3, 11.5, -3], h: pick(13, 9) },
