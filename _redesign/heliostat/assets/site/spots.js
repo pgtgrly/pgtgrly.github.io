@@ -4,7 +4,7 @@
 import { swarm } from './stage/swarm.js';
 import { words, lines, exactly } from './writing.js';
 import { nameRows } from './words.js';
-import { clip, ease, hypot, cos, sin, min, max } from './paintbox.js';
+import { clip, ease, hypot, cos, sin, min, max, mix, PI } from './paintbox.js';
 import { SPOT } from './wall.js';
 
 const MOST = { full: 1000, light: 260, still: 260 },
@@ -15,6 +15,7 @@ const MOST = { full: 1000, light: 260, still: 260 },
   SWIM = 0.55, // seconds between the first and the last of them
   GATHER = { full: 26, light: 11, still: 11 }, // spots that come to a finger
   STAY = 1.5, // seconds
+  CHAIN = { full: 210, light: 64, still: 64 }, // spots that are on their way up to the tower at the same time
   HOLE = 9; // seeds that would stand in the middle of the sunflower
 const { sqrt } = Math;
 const UNIT = 0.52; // seconds: a dot. Slower than two changes a second
@@ -51,6 +52,8 @@ export function spots(level) {
   const lit = new Float32Array(most + KEPT), // how much of its light each one has
     home = [new Float32Array(most + KEPT), new Float32Array(most + KEPT)],
     group = new Uint8Array(most + KEPT), // which initial it belongs to
+    rank = new Uint16Array(most + KEPT),
+    up = new Float32Array(most + KEPT),
     called = new Float32Array(most + KEPT); // seconds that it still stays where a finger was
   const kept = []; // [across, down] in parts of the window
   let n = 0,
@@ -194,6 +197,49 @@ export function spots(level) {
         home[1][i] = s.gy[i] = y + r * sin(a);
       }
     },
+    // One after the other they leave the app, run along the foot of the rock, climb, and go once round the head of the tower
+    // before it has them. `go`: 0 to 1, from the first one that leaves to the last one that arrives. Tells how many are up
+    climb([x, y], go) {
+      if (now !== 'climb') {
+        goTo('climb', plan.frame.places);
+        // those nearest to the tower go first
+        const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => home[0][b] - home[0][a]);
+        order.forEach((i, k) => (rank[i] = k));
+      }
+      const chain = CHAIN[level],
+        gone = go * (n + chain),
+        round = 6.5;
+      const bx = x - round * 0.95,
+        by = y - round * 0.35;
+      for (let i = 0; i < n; i++) {
+        const k = clip((gone - rank[i]) / chain),
+          off = (((i * 0.618) % 1) - 0.5) * 3.4 * min(1, k * 6, (1 - k) * 4);
+        up[i] = k;
+        const hx = home[0][i],
+          hy = home[1][i];
+        if (k < 0.72) {
+          const t = k / 0.72,
+            m = 1 - t;
+          const c = [m * m * m, 3 * m * m * t, 3 * m * t * t, t * t * t];
+          s.gx[i] = c[0] * hx + c[1] * mix(hx, x, 0.55) + c[2] * (x - 10) + c[3] * bx + off;
+          s.gy[i] = c[0] * hy + c[1] * 1 + c[2] * mix(1, y, 0.1) + c[3] * by + off * 0.7;
+        } else {
+          const t = (k - 0.72) / 0.28,
+            r = round * (1 - t * t) + off * 0.5 * (1 - t),
+            a = PI * 1.12 - t * PI * 2.2;
+          s.gx[i] = x + r * cos(a);
+          s.gy[i] = y + r * sin(a);
+        }
+      }
+      return clip((gone - chain) / n);
+    },
+    // how much of the way up a spot has behind it
+    up: (i) => (now === 'climb' ? up[i] : 0),
+    // one spot somewhere else than it should be
+    push(i, x, y) {
+      s.gx[i] = home[0][i] + x;
+      s.gy[i] = home[1][i] + y;
+    },
     // down at the foot of the rock, unlit, ready to leap
     crouch(box) {
       now = 'low';
@@ -306,12 +352,13 @@ export function spots(level) {
           s.gy[i] = home[1][i];
         }
       // on one point they may lie over each other
-      s.step(dt, now === 'point' ? { ...how, push: 0 } : how);
+      s.step(dt, now === 'point' || now === 'climb' ? { ...how, push: 0 } : how);
     },
     get goalSize() {
       return plan[now]?.size ?? size;
     },
-    draw(wall, half, strength, colour) {
+    // `other`: the colour of those that still wait at the app
+    draw(wall, half, strength, colour, other) {
       const all = s.n,
         hub = me.hub;
       for (let i = 0; i < all; i++) {
@@ -320,7 +367,7 @@ export function spots(level) {
         if (a <= 0.004) continue;
         // a spot that moves is drawn out a little along its way
         const v = min(1, hypot(s.vx[i], s.vy[i]) / 60),
-          r = mine ? half * 1.35 : i === hub ? half * 3.1 : half;
+          r = half * (mine ? 1.35 : i === hub ? 3.1 : 1 + 0.35 * min(1, me.up(i) * 9));
         wall.put(
           s.x[i],
           s.y[i],
@@ -329,7 +376,7 @@ export function spots(level) {
           v > 0.06 ? Math.atan2(s.vy[i], s.vx[i]) : 0,
           SPOT,
           0,
-          colour,
+          mine || now !== 'climb' || up[i] > 0 ? colour : other,
           a,
         );
       }
