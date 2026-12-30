@@ -181,8 +181,8 @@ export class Build {
     this.ball(0, 0, 0, 1, n);
     this.corner = was;
   }
-  // a plate cut along outlines (lists of [x, y], solid to their left), from z0 to z1, with a cut edge
-  cut(loops, x, y, z0, z1, k = 1, edge = 0.05) {
+  // a plate cut along outlines (lists of [x, y], solid to their left), from z0 to z1, with a cut edge. `flank`: the colour of its sides
+  cut(loops, x, y, z0, z1, k = 1, edge = 0.05, flank = undefined) {
     const inside = loops.map((loop) => {
       const n = loop.length;
       return loop.map((p, i) => {
@@ -200,18 +200,23 @@ export class Build {
     const at = (p, z) => [x + p[0] * k, y + p[1] * k, z];
     for (const [a, b, h0, h1] of slices(inside))
       this.quad(at([a[0], h0], z1), at([b[0], h0], z1), at([b[1], h1], z1), at([a[1], h1], z1));
+    const { gloss } = this;
+    this.gloss = 0.7;
     loops.forEach((loop, l) => {
       for (let i = 0; i < loop.length; i++) {
-        const j = (i + 1) % loop.length,
-          [p, q] = [loop[i], loop[j]],
-          [r, s] = [inside[l][i], inside[l][j]];
-        this.quad(at(p, z0), at(q, z0), at(q, z1 - edge), at(p, z1 - edge));
-        const was = this.gloss;
-        this.gloss = 0.7;
-        this.quad(at(p, z1 - edge), at(q, z1 - edge), at(s, z1), at(r, z1));
-        this.gloss = was;
+        const j = (i + 1) % loop.length;
+        this.quad(at(loop[i], z1 - edge), at(loop[j], z1 - edge), at(inside[l][j], z1), at(inside[l][i], z1));
       }
     });
+    this.gloss = gloss;
+    // the sides, in a colour of their own when they get one
+    if (flank !== undefined) this.ink(flank);
+    for (const loop of loops)
+      for (let i = 0; i < loop.length; i++) {
+        const p = loop[i],
+          q = loop[(i + 1) % loop.length];
+        this.quad(at(p, z0), at(q, z0), at(q, z1 - edge), at(p, z1 - edge));
+      }
   }
   done(gl) {
     const { n, f, b } = this,

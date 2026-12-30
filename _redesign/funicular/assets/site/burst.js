@@ -24,13 +24,15 @@ export function burst(gl) {
         const o = at.map((v, i) => v + ahead[i] * BEHIND),
           far = eye.dot(o)[2],
           long = 1.7 * far * Math.hypot(eye.across, eye.high) * open ** 1.6;
+        // the tips lean towards us, or in a wide window the side of the valley cuts the lowest ones off
+        const tip = o.map((v, i) => v - ahead[i] * far * 0.4 * open);
         behind.start();
         for (let i = 0; i < RAYS; i++) {
           const w = 0.26 + ((i + 0.5) / RAYS) * (PI - 0.52) + 0.05 * sin(t * 0.21),
             half = (PI / RAYS) * 0.27 * (0.35 + 0.65 * open);
           behind.ink(i % 2 ? GOLD : PALE, { glow: 1 });
-          const p = place(o, cos(w - half) * long, sin(w - half) * long),
-            q = place(o, cos(w + half) * long, sin(w + half) * long);
+          const p = place(tip, cos(w - half) * long, sin(w - half) * long),
+            q = place(tip, cos(w + half) * long, sin(w + half) * long);
           behind.quad(o, p, q, o, face);
         }
         behind.send();

@@ -12,6 +12,7 @@ import { PI, abs, atan2, cos, hypot, max, sin } from './paintbox.js';
 export const RED = 0xe04326,
   DEEP = 0x9d2415,
   CREAM = 0xfff0c9,
+  FLANK = 0x7a2f1a, // the sides of the letters, or from the side the name would run together
   BRASS = 0xf0b04a,
   IRON = 0x2b3f4c,
   TEAL = 0x2f7f86;
@@ -145,7 +146,7 @@ export function* build(gl, words, now) {
       for (const c of word) {
         const g = glyph(c);
         b.ink(CREAM, { gloss: 0.85, glow: 0.42 });
-        b.cut(g.loops, x, (FLOOR + WALL) / 2 - size / 2, 1.36, 1.66, size, 0.045);
+        b.cut(g.loops, x, (FLOOR + WALL) / 2 - size / 2, 1.36, 1.66, size, 0.045, FLANK);
         x += g.wide * size + GAP;
         yield;
       }

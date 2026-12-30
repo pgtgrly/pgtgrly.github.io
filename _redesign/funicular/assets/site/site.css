@@ -306,6 +306,7 @@
   grid-column: 1 / -1;
 }
 .front .signpost .return-rows {
+  grid-template-columns: 0.86fr 1.14fr;
   margin: 5px 0 0;
 }
 .front .signpost .return-rows a {

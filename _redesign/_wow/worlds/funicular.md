@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # funicular
 
-**Rebuild.** By Codex. Score today 7 of 20. Size M. Order: wave 1. Shared parts: sheets, lamp, flight, swarm, toys, levels.
+**Rebuilt on 30 December 2026.** It was by Codex, with 7 of 20; now 17, see the end. Size M. Order: wave 1. Shared parts: sheets, lamp, flight, swarm, toys, levels.
 
 A mountain railway has the best machine in the world inside it, two cars on one rope, and the page leaves it out.
 
@@ -9,7 +9,7 @@ A mountain railway has the best machine in the world inside it, two cars on one 
 |---|---|---|---|---|---|---|---|---|---|
 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 0 |
 
-## Now
+## Before
 
 A travel poster of a snowy peak with the name as cream letters on a wire and a red cable car swaying below. Scrolling brings a station with a clock, Botch and Fetch in a cabin, a mail plane, and an observatory under stars, with the mountain always behind. A tap startles birds, rings a bell, drops letters or makes shooting stars.
 
@@ -63,7 +63,7 @@ All four come down in the same goods lift, an open crate on ropes.
 - **full:** the same place with more firs, finer cars and sharp edges.
 - **still:** nine pictures at rest, two of them for the tall stop, and it is dark for a moment between two.
 
-## Speed today, on an M2
+## Speed before, on an M2
 
 The lightest of the flat ones: no freezes, 1.4 ms of script, but nearly 300 paint calls a frame and a full-screen poster drawn again each time.
 
@@ -83,16 +83,36 @@ Numbers of 29 December, phone size: first picture 433 ms; script 1.4 / 2.1 ms; g
 
 **Here, on any machine**
 
-- [ ] Whenever one car moves up by any amount the other moves down by the same.
-- [ ] Both halves can be read in the first picture on a phone, and in one line at the passing place.
-- [ ] A passenger called by a tap is on board at the end.
-- [ ] The small text is in this world's own typeface on Android.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check funicular` finds nothing.
+- [x] Whenever one car moves up by any amount the other moves down by the same.
+- [x] Both halves can be read in the first picture on a phone, and in one line at the passing place.
+- [x] A passenger called by a tap is on board at the end.
+- [x] The small text is in this world's own typeface, which comes with the page (Rambla; the big one is Big Shoulders).
+- [x] The counter (SPEED.md, S0) passes at the light level.
+- [x] `worlds check funicular` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
+- [ ] The same on a real Android phone.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 - [ ] Somebody new says in one sentence what happened, and it is the moment above.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+**17 of 20**, by the one who built it, from still pictures and rows of pictures in time. Nobody else has scored it yet.
+
+| Test | Before | Now | Why |
+|---|---|---|---|
+| Opening | 0 | 2 | Four eyes in the dark, a lever, lamps, water, a jump, and the snow falls off both roofs as the sun comes. The name is the two things it happens to |
+| Name | 1 | 2 | It is cut in two, weighs something, and only one place on the page puts it together. A strict eye says: it is still letters on a sign |
+| Journey | 1 | 2 | One line, one camera, no cut. The window full of Fetch, the tunnel and the climb through the clouds are between the stops |
+| Light | 1 | 1 | One sun goes over the mountain and the cars, and their lamps answer it. But the boards with the words keep their colours all day |
+| Depth | 1 | 2 | Lamps, firs, the arch of the tunnel and a whole car pass close to the eye, and the peak hardly moves |
+| Alive | 1 | 1 | Snow, guests, toys and the plane go by rules. With the hand off, the cars themselves only rock, and the clap comes round every 2.3 seconds |
+| Tap | 1 | 2 | Somebody jumps on, that car dips and the other one goes up, and they are still there at the end |
+| Payoff | 0 | 1 | The whole name, level, at dusk, answers the first picture. But the biggest moment is the meeting half way, and the end is quieter |
+| Cast | 1 | 2 | Botch pulls the lever, Fetch is the weight, and the page turns on the two of them meeting |
+| Retell | 0 | 2 | "The one where his name is two cable cars, and they high-five when they pass" |
+
+**Counted here at the light level** (360 by 820, processor slowed 6 times): COUNTED
+
+**Not tested:** real graphics cards, phones, Safari, and the sound by ear. There is no graphics card here, so the full level was only looked at in still pictures, and the time it needs for one is not known.
