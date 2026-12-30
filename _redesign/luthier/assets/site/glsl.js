@@ -1,0 +1,242 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// How light falls in the workshop. There is one lamp, low and warm, and a window full of evening. What stands in the way of
+// the lamp is looked up in one picture taken from where the lamp is (`dark`). Inside the violin the lamp only comes in
+// through the two holes, and a little of it through the wood itself.
+export const PLACES = ['at', 'face', 'dye', 'made', 'plank', 'grew'];
+
+export const VERTEX = `#version 300 es
+precision highp float;
+in vec3 at, face, plank, grew;
+in vec4 dye, made;
+uniform vec4 own[4];          // three rows of its place, then: how much of it is left, how much it shines, haze, warmth
+uniform vec4 rows[4], dim[3]; // the camera, and the lamp's camera
+uniform vec3 toLamp;
+out vec3 p, n, wood, fibre, shady;
+out vec4 colour;
+flat out vec4 mine;
+out vec4 stuff;
+void main() {
+  vec4 q = vec4(at, 1.);
+  p = vec3(dot(own[0], q), dot(own[1], q), dot(own[2], q));
+  n = vec3(dot(own[0].xyz, face), dot(own[1].xyz, face), dot(own[2].xyz, face));
+  fibre = vec3(dot(own[0].xyz, grew), dot(own[1].xyz, grew), dot(own[2].xyz, grew));
+  wood = plank;
+  colour = dye;
+  stuff = made;
+  mine = own[3];
+  vec4 w = vec4(p + normalize(n) * .09, 1.);
+  shady = vec3(dot(dim[0], w), dot(dim[1], w), dot(dim[2], w)) * .5 + .5;
+  w = vec4(p, 1.);
+  gl_Position = vec4(dot(rows[0], w), dot(rows[1], w), dot(rows[2], w), dot(rows[3], w));
+}`;
+
+// what the lamp sees: only how far away things are
+export const DIM_VERTEX = `#version 300 es
+precision highp float;
+in vec3 at;
+uniform vec4 own[4], dim[3];
+void main() {
+  vec4 q = vec4(at, 1.);
+  vec4 w = vec4(dot(own[0], q), dot(own[1], q), dot(own[2], q), 1.);
+  gl_Position = vec4(dot(dim[0], w), dot(dim[1], w), dot(dim[2], w), 1.);
+}`;
+export const DIM = `#version 300 es
+precision mediump float;
+out vec4 o;
+void main() { o = vec4(1.); }`;
+
+export const FINISH = `
+uniform vec2 dots;
+uniform vec4 mood;     // how strong the dark corners are, how warm the picture is, exposure, saturation
+vec3 finish(vec3 c) {
+  c *= mood.z;
+  c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
+  c = sqrt(clamp(c, 0., 1.));
+  vec2 q = gl_FragCoord.xy / dots - .5;
+  c *= mix(vec3(1.), vec3(.42, .34, .52), dot(q, q) * mood.x);
+  float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5;
+  return c + g / 130.;
+}
+`;
+
+const LIGHT = `
+uniform vec3 eye, toLamp, lampAt, lampHot, over, under, toDusk, dusk, haze;
+uniform vec4 reach;   // how far the lamp reaches, where haze begins, how long it takes, 1 when we are inside the violin
+uniform vec4 hole;    // the top of the violin: how high, and where its middle is, in the sheet of the holes
+uniform highp sampler2DShadow dark;
+uniform sampler2D holes;
+
+float lit(vec3 s) {
+  vec2 e = abs(s.xy - .5);
+  if (max(e.x, e.y) > .499 || s.z > 1.) return 1.;
+#ifdef FULL
+  float a = texture(dark, s) * .2, w = 1.1 / float(textureSize(dark, 0).x);
+  a += texture(dark, s + vec3(w, w * .4, 0.)) * .2 + texture(dark, s + vec3(-w * .4, w, 0.)) * .2;
+  a += texture(dark, s + vec3(-w, -w * .4, 0.)) * .2 + texture(dark, s + vec3(w * .4, -w, 0.)) * .2;
+  return a;
+#else
+  return texture(dark, s);
+#endif
+}
+// the two holes, as the lamp throws them on what is at p
+float window(vec3 p) {
+  float up = (hole.x - p.y) / max(toLamp.y, .05);
+  vec2 q = (p.xz + toLamp.xz * up - hole.yz) * hole.w + .5;
+  float d = texture(holes, q).r, soft = .05 + .012 * up;
+  return smoothstep(.5 - soft, .5 + soft, d) * step(p.y, hole.x);
+}
+// what a shiny thing shows of the room
+vec3 mirror(vec3 r, float rough) {
+  vec3 c = mix(under, over, smoothstep(-.5, .7, r.y)) * .55;
+  float f = dot(r, toDusk);
+  vec2 q = vec2(dot(r, normalize(vec3(toDusk.z, 0., -toDusk.x))), r.y - toDusk.y) / max(f, .05);
+  vec2 a = abs(q) - vec2(.34, .46);
+  float pane = f > 0. ? smoothstep(rough, -rough, max(a.x, a.y)) : 0.;
+  pane *= smoothstep(.0, .06 + rough, abs(q.x)) * .8 + .2;
+  return c + dusk * pane * 2.2;
+}
+`;
+
+export const SOLID = `#version 300 es
+precision highp float;
+uniform sampler2D timber, sheet;
+in vec3 p, n, wood, fibre, shady;
+in vec4 colour, stuff;
+flat in vec4 mine;
+out vec4 o;
+${LIGHT}
+${FINISH}
+void main() {
+  int kind = int(stuff.w * 255. + .5);
+  vec3 c = colour.rgb * colour.rgb;
+  float gloss = stuff.x, alpha = mine.x;
+  if (kind == 2) {
+    o = vec4(finish(c * (1.6 + mine.y * 3.)) * alpha, alpha);
+    return;
+  }
+  vec3 v = eye - p;
+  float far = length(v);
+  v /= far;
+  vec3 N = normalize(n), F = normalize(fibre);
+  if (kind == 5) {
+    vec4 t = texture(sheet, wood.xy);
+    c *= t.rgb * t.rgb;
+    alpha *= t.a;
+  }
+  float grain = stuff.y * 2., flame = stuff.z * 2.;
+  vec4 g = texture(timber, vec2(wood.x + .4 * wood.z, wood.y * .52) * .09);
+  float end = abs(dot(N, F));
+  // autumn is darker and redder than spring, and an end drinks more varnish than a side
+  vec3 red = c * mix(vec3(1.), c / (max(c.r, .02) + .02), .75);
+  float line = g.r * grain;
+  c = mix(c, red * .34, clamp(line * .62, 0., .9));
+  c *= 1. + grain * ((g.b - .5) * .3 + (g.a - .55) * .5);
+  if (kind == 0) c *= 1. - .42 * smoothstep(.75, 1., end) * min(1., grain + flame);
+  float nl = dot(N, toLamp), nv = max(dot(N, v), 0.), up = N.y * .5 + .5;
+  vec3 far2 = lampAt - p;
+  float near = reach.x / (reach.x + dot(far2, far2));
+  float on = 0.;
+  if (reach.w > .5) on = nl > 0. ? window(p) : 0.;
+  else if (nl > -.02) on = lit(shady);
+  vec3 lamp = lampHot * near;
+  float shine = 0.;
+  vec3 H = normalize(toLamp + v);
+  if (flame > .01) {
+    // the fibres of maple dip up and down in waves, and each looks its best from another side
+    vec3 T = normalize(F + N * (g.g - .5) * 1.5 * flame);
+    float th = dot(T, H), tl = dot(T, toLamp);
+    shine = pow(max(0., 1. - th * th), 14.);
+    c *= 1. + flame * ((1. - tl * tl) * .7 - .46 + (g.g - .5) * .55);
+    shine *= flame * .55;
+  }
+  vec3 light = mix(under, over, up) * colour.a + dusk * max(0., dot(N, toDusk)) * .5 * colour.a;
+  float wrap = kind == 4 ? max(0., nl * .8 + .2) : max(0., nl);
+  light += lamp * wrap * on;
+  vec3 out3 = c * light;
+  if (kind == 3) out3 += c * c * 1.6 * lamp * max(0., -nl) * (1. - .75 * line) * (reach.w > .5 ? .6 : on * .7 + .3);
+  out3 += c * lamp * on * shine * 2.4 * step(0., nl);
+  // varnish: a clear skin over the colour. It shows the window and the lamp
+  vec3 R = reflect(-v, N);
+  float skin = .04 + .5 * pow(1. - nv, 5.), tight = mix(14., 260., gloss * gloss);
+  float spot = pow(max(0., dot(R, toLamp)), tight) * (.25 + 2.4 * gloss * gloss) * on;
+  if (kind == 1) {
+    out3 = c * (light * .3 + mirror(R, .3 * (1. - gloss)) * 1.25 * colour.a + lamp * spot * 2.6 + lamp * pow(max(0., dot(R, toLamp)), 5.) * .7 * on);
+  } else {
+    out3 += gloss * (mirror(R, .3) * skin * 2. * colour.a + lamp * spot * .55);
+  }
+  // the window behind draws a thin cool edge
+  out3 += dusk * pow(1. - nv, 4.) * .28 * colour.a * (.3 + .7 * up);
+  out3 += c * mine.y;
+  out3 = mix(out3, haze, clamp((far - reach.y) / reach.z, 0., .92) + mine.z);
+  o = vec4(finish(out3) * alpha, alpha);
+}`;
+
+/* ---- sand ---- */
+// One square for each grain. `leap` 1 draws only the shadow it throws, 0 the grain. From far it is a bright dot with a dark
+// side, now and then with a spark: every grain has one flat face, and at some moment it looks at the lamp
+export const SAND_PLACES = ['corner', 'grain'];
+export const SAND_VERTEX = `#version 300 es
+precision highp float;
+in vec2 corner;
+in vec4 grain;               // where, and a number of its own
+uniform vec4 rows[4];
+uniform vec3 toLamp, eye, right, upright;
+uniform vec4 look;           // size, 1 for shadows, how high the wood is there, how far dots are apart at one unit
+uniform vec4 sharp;          // where the picture is sharp, how quickly it gets soft, how deep the sharp part is, how large soft ones get
+out vec2 q;
+out float high, soft;
+flat out vec4 own;
+void main() {
+  q = corner;
+  float s = fract(grain.w * 7.13), size = look.x * (.72 + .62 * s * s);
+  vec3 c = grain.xyz;
+  own = vec4(fract(grain.w * vec3(13.7, 29.3, 51.1)), s);
+  high = max(0., grain.y - look.z - size * .5);
+  float far = distance(eye, c), dot1 = far * look.w;
+  soft = clamp((abs(far - sharp.x) - sharp.z) * sharp.y, 0., 1.);
+  vec3 p;
+  if (look.y > .5) {
+    // it lies on the wood, drawn out away from the lamp
+    vec2 to = -toLamp.xz / toLamp.y, dir = normalize(to);
+    float wide = size * (.62 + .1 * high) + dot1 * .3, drawn = size * length(to) * .5 + .12 * high;
+    vec2 at = c.xz + to * (c.y - look.z) + dir * drawn * .3;
+    p = vec3(at.x, look.z + .03, at.y);
+    p.xz += dir * corner.y * (wide + drawn) + vec2(-dir.y, dir.x) * corner.x * wide;
+  } else {
+    float r = max(size * .55, dot1 * .62) * (1. + soft * sharp.w);
+    p = c + (right * corner.x + upright * corner.y) * r;
+  }
+  gl_Position = vec4(dot(rows[0], vec4(p, 1.)), dot(rows[1], vec4(p, 1.)), dot(rows[2], vec4(p, 1.)), dot(rows[3], vec4(p, 1.)));
+}`;
+export const SAND = `#version 300 es
+precision highp float;
+in vec2 q;
+in float high, soft;
+flat in vec4 own;
+uniform vec3 toLamp, right, upright, lampHot, over, dusk, ink, eye;
+uniform vec4 look, sharp;
+uniform float stay;
+out vec4 o;
+${FINISH}
+void main() {
+  float d = dot(q, q);
+  if (look.y > .5) {
+    float a = smoothstep(1., mix(.45, -.3, min(1., high * .5)), d) * .62 / (1. + high * .55);
+    o = vec4(vec3(.16, .055, .09) * a * .35, a) * stay;
+    return;
+  }
+  float edge = mix(.3, 1., soft);
+  float a = smoothstep(1., 1. - edge, d);
+  vec3 front = cross(right, upright);
+  vec3 N = normalize(right * q.x + upright * q.y + front * sqrt(max(0., 1. - d)));
+  vec3 flat3 = normalize(own.xyz - .5);
+  N = normalize(N + flat3 * .7);
+  float nl = max(0., dot(N, toLamp));
+  vec3 H = normalize(toLamp + front);
+  float spark = pow(max(0., dot(normalize(flat3 + front * .45), H)), 60.);
+  vec3 c = ink * (.55 + .9 * own.w);
+  c = c * (over * 1.5 + lampHot * nl * 1.25) + dusk * .1 * max(0., N.y);
+  c += lampHot * (spark * 1.5 + pow(max(0., dot(N, H)), 24.) * .22);
+  a *= mix(1., .55, soft) * stay;
+  o = vec4(finish(c) * a, a);
+}`;

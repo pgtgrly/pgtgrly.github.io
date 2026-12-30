@@ -1,11 +1,12 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "The luthier"
-says: "Pluck six strings, plane a curl of maple and set a little brass metronome going."
-theme_color: "#f7e8bd"
-first_ink: "#331d14"
+says: "A robot draws a bow along a thin sheet of spruce, the wood sings, and the sand on it leaps up and writes the name."
+theme_color: "#15131f"
+first_ink: "#f6dfb4"
+gl: true
 name_first: true
-og_alt: "An inlaid guitar catches window light across its ebony bridge and rippled maple soundboard."
+og_alt: "Pranav Garg written in blue sand on a thin sheet of spruce in lamplight, while a small orange robot draws a bow along its edge."
 pair: 134
-type: ["oranienbaum-400.woff2", "martel-400.woff2", "martel-700.woff2"]
+type: ["radley-400.woff2"]
 apps: "unroll"
 music: "alone"
