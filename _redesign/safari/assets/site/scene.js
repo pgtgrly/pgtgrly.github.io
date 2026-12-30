@@ -58,6 +58,20 @@ if (
     console.error(error);
   });
 
+// Models are made in very small steps, for weak phones. Everybody else takes several of them at once
+const several = (make) =>
+  function* () {
+    const steps = make();
+    if (typeof steps?.next !== 'function') return steps;
+    for (;;) {
+      const from = performance.now();
+      let one;
+      do one = steps.next();
+      while (!one.done && performance.now() - from < 7);
+      if (one.done) return one.value;
+      yield;
+    }
+  };
 // the page can answer before the next piece of work
 const breath = () => new Promise((go) => setTimeout(go));
 
@@ -65,7 +79,8 @@ async function start() {
   const gl = canvas.getContext('webgl2'),
     full = level.now === 'full',
     st = await stageOn(gl, level.now),
-    next = ahead(),
+    queue = ahead(),
+    next = { ...queue, add: (make, how) => queue.add(several(make), how) },
     dice = random(1912),
     turns = new Float32Array(48),
     air = airOn(full ? 260 : 110);
