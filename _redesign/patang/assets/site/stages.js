@@ -3,7 +3,7 @@
 // corner where he writes. Everything else in the town is dealt out by numbers, see town.js.
 import { random, PI } from './paintbox.js';
 import { PLACES, way } from './path.js';
-import { HOUSE, WALL, CABIN, WOOD, LEDGE, BOARD, BRICK, STAGE, TANK, POT, POLE, TREE } from './town.js';
+import { HOUSE, WALL, CABIN, WOOD, LEDGE, BOARD, BRICK, STAGE, LANE, TANK, POT, POLE, TREE } from './town.js';
 
 // what the town leaves free for them
 export const KEEP = [
@@ -19,6 +19,7 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
   const roll = random(77),
     between = (a, b) => a + (b - a) * roll(),
     people = [],
+    ropes = [], // [from, to, dice, the stop where it hangs]
     lying = []; // kites that nobody flies just now: x, y, z, size, nose, dice, lean
   const person = (x, y, z, turn, does, tall = 1, dice = roll()) => people.push([x, y, z, turn, dice, does, tall, roll()]);
   const line = (x0, x1, y, z, n, wide = [0.5, 1.1], tall = [0.7, 1.4]) => {
@@ -34,6 +35,8 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
     for (let i = 0; i <= n; i++) box(x0 + ((x1 - x0) * i) / n, y + 0.08, z, i % n ? 0.06 : 0.13, 0.56, i % n ? 0.06 : 0.13, WOOD, 0.2);
   }; // prettier-ignore
 
+  // the lanes, far below everything
+  box(0, -0.2, -230, 330, 0.2, 620, LANE, 0.5);
   // ---- our own terrace
   const h = PLACES.home.y;
   box(0, 0, -1, 11.8, h - 0.1, 21.6, HOUSE, 0.27, 0, 0);
@@ -45,8 +48,17 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
   box(0, h, -11.7, 11.8, 0.95, 0.22, WALL, 0.63);
   box(0, h + 0.95, -11.7, 11.8, 0.08, 0.36, LEDGE, 0.63);
   const { x: lx, y: ly, z: lz } = PLACES.lamps;
+  const hut = boxes.length;
   box(lx - 0.35, h, lz - 0.2, 2.5, ly - h - 0.12, 2.6, CABIN, 0.02);
   box(lx - 0.35, ly - 0.12, lz - 0.2, 2.9, 0.12, 3.0, LEDGE, 0.02);
+  // at night Botch stands on this hut, and it has to be as high as the words below him need it
+  const raise = (y) => {
+    const [a, b] = [boxes[hut], boxes[hut + 1]];
+    a[1] = (h + y - 0.12) / 2;
+    a[5] = (y - 0.12 - h) / 2;
+    b[1] = y - 0.06;
+    b[10] = y - 0.12;
+  };
   round(-4.4, h, -8.4, 0.62, 1.3, TANK, 0.3);
   for (let i = 0; i < 7; i++) round(5.35 - (i % 2) * 0.12, h, -9.4 + i * 1.25, between(0.16, 0.3), between(0.3, 0.55), i % 3 ? POT : TREE, 0.3);
   round(4.9, h, -11.1, 0.75, 1.8, TREE);
@@ -64,6 +76,12 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
     box(x, y - 0.16, z - 3.2, 8.5, 0.16, 9.5, STAGE, tint);
     box(x, y - 0.44, z + 1.36, 8.7, 0.3, 0.3, LEDGE, tint);
     for (let i = 0; i < 12; i++) box(x - 4 + i * 0.73, y - 0.85, z + 1.3, 0.16, 0.42, 0.4, WOOD, 0.2);
+    // paper flags under it, left over from a wedding
+    const hangs = (i) => [x - 4 + i * 0.364, y - 0.52 - 0.17 * 4 * ((i / 5.5) % 1) * (1 - ((i / 5.5) % 1)), z + 1.62];
+    for (let i = 0; i < 23; i++) {
+      cloths.push([...hangs(i), 0.21, 0.26, (i * 0.217 + tint) % 1, i, 0.5]);
+      if (i) ropes.push([hangs(i - 1), hangs(i), 0.4, z]);
+    }
     for (const s of [-1, 1]) box(x + s * 4.05, y, z - 3.3, 0.2, 0.86, 9, WALL, tint);
     box(x, y, z - 7.7, 8.2, 0.9, 0.2, BRICK, tint);
   }; // prettier-ignore
@@ -113,7 +131,7 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
   for (let i = 0; i < 8; i++) person(-28 + between(-2, 2), 14, -164 - i * 1.05, 0, 3, between(0.66, 0.84));
   // the street of washing: rows of saris to the left and to the right of the way, and some that blow over the eye
   for (let i = 0; i < 13; i++) {
-    const { at } = way(2.13 + i * 0.031, 0.46),
+    const { at } = way(2.19 + i * 0.026, 0.46),
       z = at[2] - 1.4,
       y = at[1] + between(0.95, 1.35);
     for (const s of [-1, 1]) {
@@ -130,5 +148,5 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
     l.own = l.length;
     for (const q of old[i]) l.push(q);
   });
-  return { people, lying };
+  return { people, lying, ropes, raise };
 } // prettier-ignore

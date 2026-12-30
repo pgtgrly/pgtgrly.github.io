@@ -5,6 +5,8 @@ import { VERT, FRAG, SKY, out } from './glsl.js';
 import { quads } from './stage/swarm.js';
 import { random, sin, min, max, clip, PI } from './paintbox.js';
 
+// the colour of a string
+const l1 = (row) => 0.03 + (row * 0.37) % 1;
 const ROWS = 7,
   DEEP = 21; // metres from the eye
 // the letters, five wide and seven high, a number of five bits for each row
@@ -26,8 +28,6 @@ function word(text, first) {
       for (let k = 0; k < 5; k++) {
         if (!on(k)) continue;
         list.push([(i * 6 + k + 0.5) / all, first + row]);
-        // where two stand side by side there is room for one more
-        if (on(k + 1)) list.push([(i * 6 + k + 1) / all, first + row]);
       }
     });
   });
@@ -77,7 +77,7 @@ void main() {
   float string1 = smoothstep(0.07, 0.03, abs(q.x)) * step(-0.35, q.y) * step(q.y, 0.05);
   // what it gives to the air round it
   float glow = exp(-max(0.0, length(v * vec2(1.0, 0.85)) - 0.7) * 1.5) * smoothstep(3.5, 1.6, length(v));
-  vec3 c = paper * (0.10 + 1.25 * lit) * in1 + warm * glow * lit * 0.30 * (1.0 - in1);
+  vec3 c = paper * (0.10 + 1.15 * lit) * in1 + warm * glow * lit * 0.24 * (1.0 - in1);
   vec4 r = give(c, 1.0);
   o = vec4(${fine ? 'r.rgb' : 'mix(r.rgb, r.rgb, 1.0)'}, max(in1, string1 * 0.7));
 }`;
@@ -143,12 +143,12 @@ export function lamps(kit, { fine, rows }) {
         c = at(0, 1);
       ground = { a, across: b.map((v, i) => v - a[i]), down: c.map((v, i) => v - a[i]) };
       ground.size = min(
-        (Math.hypot(...ground.across) / (Math.max(...rows.map((r) => r.length)) * 6)) * 0.62,
+        (Math.hypot(...ground.across) / (Math.max(...rows.map((r) => r.length)) * 6)) * 0.6,
         (Math.hypot(...ground.down) / many) * 0.36,
       );
     },
-    // `put(from, to, dice)`: draws one piece of string
-    draw(values, t, put) {
+    // `put(from, to, dice)`: draws one piece of string. All of them run over the mast and down to the reel
+    draw(values, t, put, reel) {
       if (!ground) return;
       const { a, across, down, size } = ground,
         long = Math.hypot(...across),
@@ -166,16 +166,17 @@ export function lamps(kit, { fine, rows }) {
         };
         let before = spot(-0.03);
         before = a.map((v, i) => v - across[i] * 0.035 + down[i] * y);
+        if (reel) put(reel, before, l1(row), 0.10 * clip(loose));
         for (const l of on[row]) {
           const p = spot(l.x);
-          put(before, p, l.dice);
+          put(before, p, l1(row));
           before = p;
           const i = list.indexOf(l),
             mine = order.indexOf(i) < red;
           const lit = 0.35 + 0.75 * clip(s.k) + 0.5 * clip(Math.abs(s.v) * 0.02);
           d.set([...p, size, l.dice, lit, mine ? 1 : 0, 0.10 * sin(t * (1.1 + l.dice) + l.dice * 30) + clip(loose) * 0.25 * sin(t * 1.3 + row) - s.v * 0.012 * (l.dice - 0.5)], n++ * 8);
         }
-        put(before, a.map((v, i) => v + across[i] * 1.035 + down[i] * y), 0.3);
+        put(before, a.map((v, i) => v + across[i] * 1.035 + down[i] * y), l1(row));
       }); // prettier-ignore
       // the two masts
       for (const x of [-0.035, 1.035]) {

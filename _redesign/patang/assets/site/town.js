@@ -12,7 +12,8 @@ export const HOUSE = 0,
   TILES = 5,
   BOARD = 6,
   BRICK = 7,
-  STAGE = 8;
+  STAGE = 8,
+  LANE = 9;
 // what a round thing is
 export const TANK = 0,
   POT = 1,
@@ -152,7 +153,7 @@ export function town({ fine, low, keep = [] }) {
     for (let j = c; j < e; j++) for (let i = a; i < b; i++) if (heights[(j * cols + i) * 2] < v) heights[(j * cols + i) * 2] = v;
   }; // prettier-ignore
   const field = () => {
-    for (const [x, y, z, , w, h, d, kind] of boxes) if (kind !== BOARD) stamp(x, z, max(0.7, w * 2), max(0.7, d * 2), y + h);
+    for (const [x, y, z, , w, h, d, kind] of boxes) if (kind !== BOARD && kind !== LANE) stamp(x, z, max(0.7, w * 2), max(0.7, d * 2), y + h);
     for (const [x, y, z, r, h, kind] of rounds) if (kind !== POLE && kind !== POT) stamp(x, z, r * 1.6, r * 1.6, y + h * (kind === SPIRE ? 0.6 : 1));
     const R = 6,
       line = new Float32Array(max(cols, rows));

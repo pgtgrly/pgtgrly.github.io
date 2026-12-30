@@ -92,9 +92,12 @@ vec3 around(vec3 n) {
 export const DONE = `
 vec3 film(vec3 c) {
   c = max(c, 0.0);
+  // a strong colour that is very bright pales, as on film
+  float strong = max(c.r, max(c.g, c.b));
+  c = mix(c, vec3(dot(c, vec3(0.34, 0.45, 0.21))), 0.03 + 0.11 * strong / (strong + 1.5));
   c = c * (2.35 * c + 0.05) / (c * (2.2 * c + 0.62) + 0.13);
   float l = dot(c, vec3(0.3, 0.59, 0.11));
-  c = max(vec3(0.0), mix(vec3(l), c, 1.16));
+  c = max(vec3(0.0), mix(vec3(l), c, 1.18));
   return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
 }
 `;

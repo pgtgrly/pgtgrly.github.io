@@ -6,7 +6,6 @@ import { ahead } from './stage/ahead.js';
 import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { loaded } from './faces.js';
-import { nameRows } from './words.js';
 import { random, clip, mix } from './paintbox.js';
 import { drive } from './drive.js';
 import { camera } from './eye.js';
@@ -30,6 +29,8 @@ import { acting } from './acting.js';
 import { sheets, KINDS } from './sheet.js';
 import { lamps } from './lamps.js';
 import { birds } from './birds.js';
+import { playing } from './playing.js';
+import { list, nameRows } from './words.js';
 
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 const canvas = document.querySelector('.world');
@@ -58,7 +59,7 @@ async function start() {
     heaven: () => heaven(kit, { fine }),
     walls: () => walls(kit, { fine, most: fine ? 9000 : 3000 }),
     rounds: () => rounds(kit, { fine, most: fine ? 2300 : 520 }),
-    washing: () => washing(kit, { fine, most: fine ? 1300 : 280 }),
+    washing: () => washing(kit, { fine, most: fine ? 1370 : 360 }),
     kites: () => kites(kit, { fine, most: fine ? 420 : 100 }),
     folk: () => folk(kit, { fine, most: fine ? 520 : 120 }),
     name: () => nameKite(kit, { fine }),
@@ -96,7 +97,9 @@ async function start() {
       near.push({ from: [x - 7 + 13 * dice(), y - 2, z - 2 - 16 * dice()], l: 11 + 30 * dice(), h: 0.35 + 0.75 * dice(), wx: 0.5 * (dice() - 0.5), size: 0.5 + 0.35 * dice() });
   parts.kites.set([...all.hands.map((from) => ({ from, l: 14 + 78 * dice() ** 1.4 })), ...near]);
   sofar(0.4);
-  const act = acting(parts.cast);
+  const act = acting(parts.cast),
+    show = playing(kit, { level: fine ? 'full' : 'light', said: (what, name) => noise(`${name}-${what}`) }),
+    stage = document.querySelector('[data-show]');
   await Promise.all([kit.ready(), loaded]);
   sofar(0.75);
   await breath();
@@ -126,6 +129,8 @@ async function start() {
     side = false,
     night = 0, // seconds at the last stop
     free = false, // somebody has let go of the lamps
+    stand = PLACES.lamps.y, // how high the hut is on which Botch stands at night
+    played = null, // where the page shows an app
     s0 = null;
 
   const plan = {
@@ -137,19 +142,44 @@ async function start() {
         const r = c.e.getBoundingClientRect();
         Object.assign(c, { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width / 2, h: r.height / 2 });
       }
+      if (stage) {
+        const r = stage.getBoundingClientRect();
+        played = { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, h: r.height };
+        show.fit(r.width, r.height);
+      }
       // the lamps fill what the page leaves free over its last words
       const f = s.frames.at(-1),
         w = way(4, s.W / s.H),
         end = camera();
       end.set(w.at, w.turn, w.lift, w.high, s.W / s.H);
+      // Botch stands on the hut just over the words
+      const from = end.ray(0, 1 - ((f.words.y - f.top) / s.H) * 2 + 0.02),
+        high1 = end.at[1] + ((end.at[2] - PLACES.lamps.z) * from[1]) / -from[2];
+      stand = Math.min(15.5, Math.max(13.9, high1));
+      ours.raise(stand);
+      parts.walls.set(place.boxes);
       // below the menu, and as wide as two words can be before they look stretched
       const top = 74,
-        high = f.y + f.h - top - s.H * 0.09,
+        high = f.y + f.h - top - s.H * 0.1,
         wide = Math.min(s.W * 0.9, high * 1.75);
       parts.lamps.place(end, { x: 0, y: 1 - ((top + high / 2) / s.H) * 2, w: wide / s.W, h: high / s.H });
     },
+    // every kind of picture once, one dot large: a card builds what it needs on the first use, and that is better done now
     async warm() {
       sofar(1);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, 1, 1);
+      for (const u of [1.5, 2, 3, 4]) draw({ ...s0, u, all: true });
+      if (played)
+        // and every toy, last the one that is seen first, so that its letters are there
+        for (const app of [...list.filter((a) => a !== s0.app), s0.app]) {
+          show.change(app);
+          show.step(0.02, 0, 0);
+          draw({ ...s0, u: 1, all: true });
+          await breath();
+        }
+      show.change(null);
+      gl.disable(gl.SCISSOR_TEST);
     },
     level() {
       parts.film?.size(canvas.width, canvas.height);
@@ -182,8 +212,21 @@ async function start() {
       if (pull && !parts.lamps.pulled) noise('pull');
       parts.lamps.pull(pull);
       parts.lamps.step(Math.min(dt, 0.1));
+      const y = played && played.y - scrollY;
+      if (!played || y < -played.h || y > s.H + played.h * 0.5) return;
+      if (show.now !== (s.app?.slug ?? '')) {
+        show.now = s.app?.slug ?? '';
+        show.change(s.app);
+        if (s.calm || s.held) show.settle();
+      }
+      if (!s.calm) show.step(dt, clip(1 - y / s.H), s.speed);
     },
-    tap(s) {
+    tap(s, x, y) {
+      if (played) {
+        const a = (x - played.x) / played.w + 0.5,
+          b = (y + scrollY - played.y) / played.h + 0.5;
+        if (a > 0 && a < 1 && b > 0 && b < 1) return show.tap(a, b);
+      }
       tug(s);
     },
     press(s, i) {
@@ -213,6 +256,21 @@ async function start() {
     noise('tug');
   }
 
+  const shown = (s) => cloths.filter((c) => s.all || Math.abs(c.y - scrollY - s0.H / 2) < s0.H / 2 + c.h + 60);
+  // only the part of the picture where a cloth hangs, and so many px round it. The line goes on to both edges of the window
+  function cut(c, more, how) {
+    const k = canvas.height / s0.H,
+      wide = more > 0 ? s0.W : c.w + more,
+      high = c.h + more,
+      top = Math.max(0, c.y - scrollY - high),
+      low = Math.min(s0.H, c.y - scrollY + high);
+    if (low <= top) return;
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(Math.max(0, (c.x - wide) * k), (s0.H - low) * k, Math.min(canvas.width, 2 * wide * k), (low - top) * k);
+    how();
+    gl.disable(gl.SCISSOR_TEST);
+  }
+
   function draw(s) {
     const { W, H, u } = s,
       w = way(u, W / H),
@@ -232,11 +290,12 @@ async function start() {
       dots: canvas.height / (2 * eye.high),
       beat,
       wind: 1,
+      flying: 1 - during(u, 2.6, 3.3),
       cheer: Math.exp(-Math.max(0, since - CAUGHT) * 0.5) * (since > CAUGHT ? 1 : 0),
       glow: clip(light.lamps * 1.2),
     };
     const tight = parts.lamps.tight,
-      done = act({ t: s.t, u, beat, side, pull: tight, tug: jump });
+      done = act({ t: s.t, u, beat, side, pull: tight, tug: jump, stand });
     const f = parts.film;
     kit.onto(f ? f.main : null);
     gl.depthMask(true);
@@ -244,6 +303,8 @@ async function start() {
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LESS);
     gl.disable(gl.BLEND);
+    // What hangs before the town hides it. The card is told so first, and leaves out all that is behind the words
+    if (!fine && !s.all) for (const c of shown(s)) cut(c, -13, () => (gl.clearDepth(0), gl.clear(gl.DEPTH_BUFFER_BIT), gl.clearDepth(1)));
     parts.cast.draw(v);
     gl.enable(gl.CULL_FACE);
     parts.walls.draw(v);
@@ -256,14 +317,14 @@ async function start() {
     const fight = duel(u, s.t, eye);
     parts.kites.rest(fight ? [...fight.kites, ...ours.lying] : ours.lying);
     for (const q of fight?.strings ?? []) parts.kites.string(...q);
+    for (const [a, b, d, z] of ours.ropes) if (eye.at[2] > z && eye.at[2] - z < 12) parts.kites.string(a, b, d);
     const strings = parts.kites.draw(v, 1 - 0.86 * during(u, 2.7, 3.7));
-    const hung = u > 3.3 && parts.lamps.draw(v, s.t, (a, b, d) => parts.kites.string(a, b, d));
+    const hung = u > 3.3 && parts.lamps.draw(v, s.t, parts.kites.string, u > 3.45 && done.reel);
     // the sky comes last, and only where nothing stands before it
     gl.depthRange(1, 1);
     gl.depthFunc(gl.LEQUAL);
     parts.heaven(v);
     gl.depthRange(0, 1);
-    if (done.reel) for (let i = 0; i < 7; i++) parts.kites.string(done.reel, [-3.4 + i * 1.1, 21 + i * 0.4, -18], 0.1 * i, 0.12 * (1 - tight));
     strings();
     if (hung) hung();
     const kite = flight({ u, t: since, now: s.t, eye, wide: w.wide, jump, calm: s.calm });
@@ -279,12 +340,10 @@ async function start() {
     const sun = eye.dot(light.sunDir.map((q, i) => eye.at[i] + q * 500)),
       warm = light.sunCol.map((q) => q / 9),
       dusk = during(u, 2.5, 3.2);
-    for (const c of cloths) {
-      const y = c.y - scrollY;
-      if (y - c.h > H + 60 || y + c.h < -60) continue;
-      parts.sheets.draw({
+    for (const c of shown(s)) {
+      const values = {
         tile: parts.tile.t,
-        box: [c.x, y, c.w, c.h],
+        box: [c.x, c.y - scrollY, c.w, c.h],
         room: [W, H],
         sun: sun[2] > 0 ? [sun[0] * 0.5 + 0.5, 0.5 - sun[1] * 0.5] : [0.5, -2],
         tint: [mix(0.965, 0.96, dusk), mix(0.95, 0.87, dusk), mix(0.93, 0.84, dusk)],
@@ -295,8 +354,12 @@ async function start() {
         wind: 1,
         seed: c.seed,
         lamps: light.lamps,
-      });
+      };
+      if (s.all) parts.sheets.draw(values);
+      else cut(c, 60, () => parts.sheets.draw(values));
     }
+    if (played && (s.all || Math.abs(played.y - scrollY - H / 2) < H / 2 + played.h))
+      show.draw({ x: played.x, y: played.y - scrollY, W, H, px: canvas.height / H, tile: parts.tile.t, time: s.t });
   }
   await drive(gl, canvas, plan);
 }

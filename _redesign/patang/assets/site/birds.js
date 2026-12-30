@@ -53,7 +53,7 @@ export function birds(kit, { fine }) {
   const middle = [
     (s) => [mix(0.4, 26, ease(s / 5)) * cos(s * 0.42) - 2 + s * 0.4, 14.2 + 9 * ease(s / 4), -13 - mix(0, 34, ease(s / 5)) - 9 * sin(s * 0.42)],
     (s) => [-12 + 34 * cos(s * 0.31), 31 + 5 * sin(s * 0.5), -168 + 40 * sin(s * 0.31)],
-    (s) => [30 - s * 9, 24 + 2.4 * sin(s * 0.9), -266 - 6 * sin(s * 0.3)],
+    (s) => [22 - s * 7, 23.5 + 2.4 * sin(s * 0.9), -262 - 6 * sin(s * 0.3)],
   ];
   function where(q, s) {
     const lag = q.a * 1.4,
@@ -68,7 +68,7 @@ export function birds(kit, { fine }) {
       let n = 0;
       for (const q of each) {
         if ([u > 0.9, u < 0.9 || u > 2.95, u < 2.15 || u > 2.98][q.flock]) continue;
-        const size = [0.2, 0.24, 0.2][q.flock] * (0.85 + 0.3 * q.d);
+        const size = [0.24, 0.3, 0.3][q.flock] * (0.85 + 0.3 * q.d);
         if (!q.flock && up < q.a * 0.35) {
           // on the wall, side by side
           all.data.set([-2.2 + (q.i / q.n) * 7.4 + q.b * 0.2, 13.15, -11.7, size, q.c - 0.5, 0.45, 1, 2 + 0.2], n++ * 8);

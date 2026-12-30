@@ -122,8 +122,12 @@ void main() {
     float joint = smoothstep(0.47 - px * 2.0, 0.49, max(abs(g.x), abs(g.y))) * near;
     float chip = texture(tile, uv * 1.9).a;
     c = style < 0.42 ? lime : style < 0.68 ? mix(china * (0.8 + 0.3 * chip * near), lime * 0.7, joint * 0.35) : mix(red * (0.8 + 0.4 * texture(tile, floor(uv * 2.6) * 0.137).a), red * 0.4, joint);
+    // many are painted, against the rain and because somebody liked the colour
+    if (style > 0.30 && style < 0.42) c = vec3(0.10, 0.25, 0.27);
+    else if (style > 0.60 && style < 0.68) c = mix(vec3(0.40, 0.19, 0.17), vec3(0.42, 0.36, 0.26), joint * 0.6);
+    else if (style < 0.09) c = vec3(0.16, 0.24, 0.17);
     if (kind == 8.0) c = mix(vec3(0.46, 0.19, 0.11) * (0.8 + 0.4 * texture(tile, floor(uv * 2.6) * 0.137).a), vec3(0.2, 0.09, 0.06), joint);
-    c *= 0.42 + 1.1 * t1.r;
+    c *= 0.30 + 1.05 * t1.r;
     c = mix(c, c * 0.45, smoothstep(0.50, 0.66, t2.r) * 0.7);
     // where the water stands after the rain, and the paths that feet have made
     c = mix(c, c * vec3(0.62, 0.66, 0.60), smoothstep(0.55, 0.63, texture(tile, uv * 0.045 + seed * 2.0).g));
@@ -167,7 +171,32 @@ void main() {
     vec4 g = texture(tile, uv.yx * vec2(1.7, 0.31) + seed);
     c = timber(is.z) * (1.2 + 1.7 * g.g);
     gloss = 0.12;
-  } else if (kind == 4.0) c = mix(c, vec3(0.72, 0.64, 0.52), 0.6) * (0.75 + 0.5 * t1.g);
+  } else if (kind == 4.0) {
+    c = mix(c, vec3(0.72, 0.64, 0.52), 0.6) * (0.75 + 0.5 * t1.g);
+    if (half1.x > 4.2 && half1.x < 5.0 && side > 0.5) {
+      // the edge of a roof where somebody stands is painted: leaves between two lines
+      float y = uv.y / half1.y, x = fract(uv.x / 0.34) - 0.5, leaf = max(length(vec2(x + 0.30, y * 0.42)), length(vec2(x - 0.30, y * 0.42))) - 0.46;
+      vec3 dye = fract(is.z * 7.0) < 0.5 ? vec3(0.50, 0.07, 0.06) : vec3(0.05, 0.14, 0.30);
+      c = vec3(0.72, 0.58, 0.36) * (0.62 + 0.6 * t1.g) * (0.6 + 0.6 * rain);
+      c = mix(c, dye * (0.7 + 0.7 * t2.g), smoothstep(px * 3.0, -px * 3.0, leaf) * 0.92);
+      c = mix(c, vec3(0.72, 0.36, 0.04), smoothstep(px * 3.0, -px * 3.0, leaf + 0.24) * 0.9);
+      c = mix(c, dye * 0.8, smoothstep(px, -px, abs(abs(y) - 0.86) * half1.y - 0.012));
+    }
+  } else if (kind == 9.0) {
+    // ---- the lanes: stones and dust, awnings over the stalls, and heads
+    c = vec3(0.30, 0.22, 0.155) * (0.45 + 0.9 * t1.g) * (0.75 + 0.5 * t2.r);
+    vec2 s = uv * vec2(0.42, 0.55), i = floor(s), f = fract(s) - 0.5;
+    float h = hash1(i), stall = slab(f + (hash2(i) - 0.5) * 0.2, vec2(0.30 + 0.12 * h, 0.27));
+    vec3 cover = h < 0.2 ? vec3(0.62, 0.08, 0.10) : h < 0.35 ? vec3(0.75, 0.46, 0.07) : h < 0.5 ? vec3(0.05, 0.28, 0.33) : vec3(0.60, 0.52, 0.38);
+    cover *= 0.65 + 0.5 * step(0.5, fract(f.x * 5.0 + h)) + 0.2 * t2.g;
+    c *= 1.0 - 0.55 * smoothstep(0.16, 0.0, stall) * step(h, 0.62);
+    c = mix(c, cover, smoothstep(px * 0.5, -px * 0.5, stall) * step(h, 0.62));
+    vec2 w = uv * 1.25 + vec2(0.0, time * 0.25 * (step(0.5, fract(floor(uv.x * 1.25) * 0.5)) * 2.0 - 1.0)), j = floor(w);
+    float h2 = hash1(j + 7.0), head = length(fract(w) - 0.5 - (hash2(j) - 0.5) * 0.5);
+    vec3 coat = h2 < 0.15 ? vec3(0.65, 0.09, 0.16) : h2 < 0.3 ? vec3(0.72, 0.60, 0.36) : vec3(0.08, 0.22, 0.38);
+    c = mix(c, mix(vec3(0.03), coat, smoothstep(0.11, 0.15, head)), smoothstep(0.30, 0.24, head) * step(h2, 0.42) * step(0.0, stall) * smoothstep(0.30, 0.10, px));
+    own += vec3(1.0, 0.52, 0.18) * lamps * (0.05 + 0.5 * step(h, 0.5) * exp(-max(0.0, stall) * 9.0)) * (0.5 + t1.g);
+  }
   else if (kind == 5.0) {
     // ---- red tiles in rows, every one bent
     float row = uv.y * 2.4, x = fract(uv.x * 3.1) - 0.5, step1 = fract(row);
@@ -204,15 +233,16 @@ void main() {
 
 // two triangles for each side
 const CUBE = [
-  [0, 1, 2, 1],
-  [0, 1, 2, -1],
-  [2, 1, 0, 1],
-  [2, 1, 0, -1],
-  [0, 2, 1, 1],
-  [0, 2, 1, -1],
-].flatMap(([u, v, w, s]) =>
-  [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => { // prettier-ignore
-    const q = [0, 0, 0];
+  [0, 1, 2, 1, 1],
+  [0, 1, 2, -1, -1],
+  [2, 1, 0, 1, -1],
+  [2, 1, 0, -1, 1],
+  [0, 2, 1, 1, -1],
+  [0, 2, 1, -1, 1],
+].flatMap(([u, v, w, s, round1]) =>
+  [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].flatMap(([c, b]) => { // prettier-ignore
+    const q = [0, 0, 0],
+      a = c * round1; // seen from outside every side goes round the same way
     q[u] = a;
     q[v] = b;
     q[w] = s;

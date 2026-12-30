@@ -92,7 +92,7 @@ html:has(> .front) {
   line-height: 1.3;
 }
 .front :is(h2, h3) {
-  font: 400 1.8rem / 1.16 var(--head);
+  font: 400 min(1.8rem, 7.3vw) / 1.16 var(--head);
   margin: 0 0 0.45em;
 }
 
@@ -249,13 +249,21 @@ html:not(.lit) .front .wall {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0 1.35rem;
+  gap: 0 1.1rem;
 }
 .night .wall {
-  padding-block: 2.5rem 2.2rem;
+  padding: 2.3rem 2rem 2rem;
+  font-size: 0.98em;
+}
+.night .aside {
+  --aside-w: 46ch;
+  text-align: center;
 }
 .night p {
   margin-bottom: 0;
+}
+.night a {
+  justify-content: center;
 }
 
 /* ---- the pages inside ---- */

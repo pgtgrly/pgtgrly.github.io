@@ -94,7 +94,7 @@ export function acting(joints) {
 
   // Gives back where the reel is, and the kite that he writes on. `beat`: seconds since the last beat of the drum, `pull`: how
   // far the lamps are pulled up, `tug`: 1 when somebody has just pulled at the string
-  return function act({ t, u, beat, side, pull = 0, tug = 0 }) {
+  return function act({ t, u, beat, side, pull = 0, tug = 0, stand = PLACES.lamps.y }) {
     for (const n of ALL) joints.set(n, NONE, [0, 0, 0], 0);
     if (u < 1.5) {
       // hand over hand: the reel lies in the crook of his arm and turns
@@ -171,7 +171,8 @@ export function acting(joints) {
       return { paper: { at: put([2, 48, 38]), up: turned(q, [0, 0.94, -0.34]), q } };
     }
     // at night, on the next roof: he throws himself back with the reel, and the dog hangs on it with his teeth
-    const { x, y, z } = PLACES.lamps,
+    const { x, z } = PLACES.lamps,
+      y = stand,
       haul = clip(pull),
       shake = 0.02 * sin(t * 23) * haul;
     const { put, q } = botch({
