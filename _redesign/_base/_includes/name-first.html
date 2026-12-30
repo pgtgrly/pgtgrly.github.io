@@ -36,7 +36,8 @@
     done: function () { ready(); }, // the scene is there. A class like lit on the root says the same
     opened: new Promise(function (go) { tell = go; }) // when the page can be scrolled: the moment for an opening to begin
   };
-  if (!('noModule' in HTMLScriptElement.prototype) || !window.WebGL2RenderingContext) return tell();
+  // Nothing to wait for: whatever a world says later, there is nothing to open
+  if (!('noModule' in HTMLScriptElement.prototype) || !window.WebGL2RenderingContext) return over = true, tell();
 
   /* ---- how far it is ---- */
   // The drawing runs on --p, with --pt and --pe as the time and the pace of its transitions. They run beside the page's own
