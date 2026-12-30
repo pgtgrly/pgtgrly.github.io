@@ -10,10 +10,12 @@
   "goldleaf": { "warm": 150 },
   "heliostat": { "warm": 130 },
   "instant": { "warm": 160 },
+  "kintsugi": { "warm": 72 },
   "kitchen": { "warm": 240 },
   "latecolour": { "warm": 120 },
   "loading": { "warm": 160 },
   "pour": { "warm": 150 },
+  "typesetter": { "style": ".foot { visibility: hidden }" },
   "varnish": { "warm": 80 },
   "walkers": { "warm": 170 },
   "woods": { "warm": 80 }

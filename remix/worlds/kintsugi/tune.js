@@ -3,120 +3,120 @@
 
 import{song}from'/remix/parts/sound/score.js';
 
-const porcelain=[
+
+const thin=[
 [1,1,1],
-[1.006,0.41,0.87],
-[2.693,0.32,0.56],
-[4.279,0.13,0.23],
-[5.91,0.087,0.2],
+[2.71,0.34,0.5],
+[5.18,0.2,0.28],
+[8.4,0.09,0.14],
 ];
-const air=[
-'3 - . 5 - 4 2 - 1 . | 0 - - - . . 0 2 3 . | 4 . 3 - 2 . 3 - 5 - | 4 - - - . 1 0 - - .',
-'. 2 3 - 5 . 6 - 5 3 | 5 - 2 - - . 3 2 . . | 1 - 2 3 4 - 5 . 3 - | 2 - - 0 - . . . 0 1',
-'2 - 4 - - 3 2 . 3 4 | 6 - 5 - 4 - 3 . 1 . | 2 3 5 - - 7 6 . 5 . | 5 - - . . 3 2 - . .',
-'4 - . 3 2 1 0 . 1 2 | 3 - - - 2 . 5 - 4 1 | 2 - 3 - 2 . 1 . 2 - | 0 - - - - . . . . .',
+const mended=[
+[1,1,0.8],
+[1.013,0.5,0.7],
+[2.46,0.3,0.3],
+[4.1,0.1,0.14],
+];
+const line=[
+'4 - - 5 . . 2 - | 3 - - . . . . . | 4 - 5 - 7 - 6 5 | 4 - - . . . . .',
+'7 - - 8 . 7 5 - | 6 - - . . . . . | 5 - 4 - 2 - 3 1 | 2 - - - . . . .',
 ].join(' | ');
+const answer=[
+'. . . . . . . . | . . . 9 - 7 8 - | . . . . . . . . | . . . 6 - 7 9 -',
+'. . . . . . . . | . . . 10 - 9 7 - | . . . . . . . . | . . . . 9 - 11 -',
+].join(' | ');
+const ping=(b,t,hz,gain,len=1.9,kind=thin)=>b.struck(t,{kind,hz,gain,len});
+
 export const plan={
-room:{size:1.71,wet:0.22},
+room:{size:2.1,wet:0.28},
+opens:{play:'smash',wait:1.4},
 music:song({
-root:'A3',
-mode:'minorPentatonic',
-bar:10,
+root:'D4',
+mode:'hirajoshi',
+bar:8,
 steps:8,
-bpm:78,
-chords:'0 -2 1 -1 | 2 0 3 -2 | 1 -1 -2 0 | 2 3 -1 0',
+bpm:66,
+chords:'0 3 1 4 | 0 2 3 0',
 parts:[
 {
-tune:air,
-root:'A3',
-pan:0.18,
-loose:0.011,
-play:(b,t,n)=>
-b.keys(t,{hz:n.hz,len:n.len*0.91+1.04,bite:0.625,ratio:2.01,gain:0.157*n.loud}),
+tune:line,
+pan:-0.18,
+loose:0.02,
+play:(b,t,n)=>b.pluck(t,{hz:n.hz,bright:0.42,len:2.2,gain:0.2*n.loud}),
 },
 {
-hand:'0 . 2 1 . . 2 . 3 . | 1 2 . . 0 . 1 2 . . | 0 . 1 . 3 . 1 . 2 . | 1 . . 0 . . 3 2 1 .',
+tune:answer,
+pan:0.3,
+loose:0.014,
+round:(r)=>r%3>0,
+play:(b,t,n)=>ping(b,t,n.hz*2,0.09*n.loud,2.6),
+},
+{
+tune:answer,
+pan:0.05,
+round:(r)=>r%3===2,
+play:(b,t,n)=>b.flute(t+0.03,{hz:n.hz,len:n.len*0.95,slide:0.07,breath:0.4,sway:8,gain:0.06*n.loud}),
+},
+{
+hand:'0 . . 2 . . 1 . | 0 . . 3 . 2 . .',
+near:'D3',
+pan:0.12,
+loose:0.018,
+play:(b,t,n)=>b.struck(t,{kind:mended,hz:n.hz,len:1.5,gain:0.14*n.loud}),
+},
+{
+bass:'x - - - - - . . | x - - - . 4 - -',
+play:(b,t,n)=>b.bass(t,{hz:n.hz,len:n.len,cut:230,gain:0.17*n.loud}),
+},
+{
+hold:'x - - - - - - -',
 near:'D4',
-size:3,
-pan:-0.265,
-loose:0.017,
+in:[2,3,4],
 play:(b,t,n)=>
-b.pluck(t,{hz:n.hz,bright:0.22,len:1.548,gain:(n.step%10?0.086:0.122)*n.loud}),
+n.notes.forEach((hz,i)=>b.pad(t+0.09*i,{hz,len:n.len*0.9,attack:0.9,release:1.6,cut:640,gain:0.026*n.loud})),
 },
 {
-bass:'x - - - . . 2 - - . | x - - - - - - . . . | x - - 2 - - 0 - - . | x - - - - . . 2 - .',
-root:'A2',
-play:(b,t,n)=>b.bass(t,{hz:n.hz,cut:451,len:n.len*0.86,gain:0.226*n.loud}),
-},
-{
-hold:'x - - - - - - - . .',
-near:'C4',
-size:3,
-pan:-0.074,
-loud:(i)=>(i===0?0.62:1),
-play:(b,t,n)=>
-n.notes.forEach((hz,j)=>
-b.pad(t+0.083*j,{
-hz,
-len:n.len*0.802,
-attack:0.71,
-release:1.4,
-cut:711,
-gain:0.039*n.loud,
-}),
-),
-},
-{
-hits:'. . o . . . x . o . | . . . . . . x . . o',
-in:[1,2],
-pan:-0.42,
-play:(b,t,n)=>b.tap(t,{what:'wood',size:1.16,hard:0.44,gain:0.084*n.loud}),
-},
-{
-tune:'. . . . . . 3 - . . | 1 . 0 - . . . . . . | . 4 - . . . 5 . 3 . | . . 2 - - . . . . .',
-root:'A4',
-in:[0,3,4],
-pan:0.327,
-play:(b,t,n)=>
-b.struck(t,{hz:n.hz,kind:porcelain,gain:0.076*n.loud,len:2.75,attack:0.025}),
+hits:'o . . . . . x . | . . . . o . . .',
+in:[0,1,3],
+pan:-0.35,
+play:(b,t,n)=>b.tap(t,{what:'wood',size:1.5,hard:0.3,gain:0.07*n.loud}),
 },
 ],
 }),
 effects:{
-repair:(b,t)=>{
-b.tap(t,{what:'stone',gain:0.193,size:1.15});
-b.brush(t+0.026,{len:0.476,gain:0.147,hz:4720});
-for(const[i,hz]of[440,659.26,880,1318.5].entries()){
-b.struck(t+0.08+i*0.118,{hz,kind:porcelain,len:1.966,gain:0.172-i*0.021});
-}
+slip:(b,t)=>(
+b.brush(t,{hz:2400,len:0.24,gain:0.12}),
+b.whoosh(t+0.1,{from:300,to:900,len:0.55,gain:0.1})
+),
+
+smash(b,t){
+b.drum(t,{kind:'deep',hz:74,gain:0.34});
+b.tap(t,{what:'stone',size:1.1,hard:0.9,gain:0.3});
+b.whoosh(t,{from:5200,to:1400,len:0.32,gain:0.26,q:0.5});
+for(let i=0;i<16;i++)ping(b,t+0.006*i*i*0.62+0.004*i,1180+((i*677)%2900),0.11/(1+i*0.12),0.5+0.12*(i%7));
+for(let i=0;i<7;i++)b.tap(t+0.3+0.13*i+0.05*(i%3),{what:'glass',size:0.8+0.2*(i%3),hard:0.5,gain:0.05});
 },
-tea:(b,t)=>{
-b.drip(t,{hz:478,len:0.249,gain:0.192});
-b.drip(t+0.081,{hz:703,len:0.183,gain:0.131});
-b.struck(t+0.163,{hz:329.63,kind:porcelain,len:1.73,gain:0.064});
+
+ping(b,t){
+const k=[1,1.125,1.333,1.5,1.688,2][Math.floor(t*7)%6];
+b.tap(t,{what:'glass',size:0.7,hard:0.9,gain:0.12});
+ping(b,t,1174.7*k,0.2,2.4);
+b.brush(t+0.02,{hz:6800,len:0.1,gain:0.06});
+ping(b,t+0.6,587.3*k,0.08,2.2,mended);
 },
-jar:(b,t)=>{
-b.tap(t,{what:'wood',size:0.758,gain:0.21});
-b.struck(t+0.036,{hz:587.33,kind:porcelain,gain:0.18,len:0.99});
+drop:(b,t)=>(b.drip(t,{hz:260,len:0.26,gain:0.24}),b.drip(t+0.1,{hz:390,len:0.18,gain:0.12}),ping(b,t+0.12,587.3,0.07,2)),
+air:(b,t)=>b.whoosh(t,{from:500,to:1300,len:0.3,gain:0.09}),
+app:(b,t)=>(
+b.tap(t,{what:'glass',size:1.5,hard:0.4,gain:0.1}),
+ping(b,t+0.09,880,0.07,1)
+),
+'fall-land':(b,t)=>b.tap(t,{what:'glass',size:1.8,hard:0.5,gain:0.12}),
+'fall-pop':(b,t)=>[1,1.125,1.5,2,2.25].forEach((k,i)=>ping(b,t+0.05*i,587.3*k,0.12)),
+'crowd-gate':(b,t)=>(ping(b,t,587.3,0.1),ping(b,t+0.08,880,0.09)),
+'crowd-pull':(b,t)=>b.whoosh(t,{from:180,to:760,len:0.7,gain:0.13,q:2}),
+'crowd-fling':(b,t)=>(b.whoosh(t,{from:1200,to:240,len:0.5,gain:0.14}),b.drum(t,{kind:'deep',hz:104,gain:0.15})),
+'rim-bounce':(b,t)=>ping(b,t,1318.5,0.05,0.7),
+'rim-shatter':(b,t)=>(b.tap(t,{what:'glass',size:0.8,hard:0.8,gain:0.12}),ping(b,t,1760,0.06,0.9)),
+'rim-pop':(b,t)=>[1,1.333,1.5].forEach((k,i)=>ping(b,t+0.05*i,1174.7*k,0.08)),
+'grains-slide':(b,t)=>b.brush(t,{hz:3400,len:0.5,gain:0.09}),
 },
-turn:(b,t)=>b.tap(t,{what:'glass',size:1.73,hard:0.38,gain:0.108}),
-blossoms:(b,t)=>{
-b.whoosh(t,{len:0.94,gain:0.131,from:2311,to:712});
-for(let i=0;i<4;i++)
-b.brush(t+i*0.132,{len:0.15+i*0.092,gain:0.085,hz:5640-611*i});
-},
-bell:(b,t)=>{
-for(const[i,delay]of[0,0.318,0.641,1.284].entries()){
-b.struck(t+delay,{
-hz:1050.72-i*0.783,
-kind:porcelain,
-len:3.72,
-attack:0.003,
-gain:0.246/(1+i*0.84),
-});
-}
-b.tap(t,{what:'metal',size:0.674,hard:0.23,gain:0.055});
-},
-},
-on:{app:'turn'},
 };

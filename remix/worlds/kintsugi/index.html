@@ -1,132 +1,139 @@
 ---
-weight: 64023
+weight: 100398
 layout: null
 sitemap: false
-look: {"name": "kintsugi", "first_ink": "#fff3d9", "title": "Kintsugi", "says": "A workshop for broken porcelain. Run gold through a plate, send ripples across the tea and ring a wind bell.", "theme_color": "#190f14", "gl": true, "og_alt": "Pranav Garg in gold in the centre of a blue and white porcelain plate with gold seams.", "pair": 103, "type": ["biz-udpmincho-700.woff2", "biz-udpmincho-400.woff2"], "apps": "stamp", "music": "alone"}
+look: {"name": "kintsugi", "first_ink": "#f6ead9", "loader": "remix/worlds/kintsugi/loader.html", "title": "Kintsugi", "says": "Botch drops a plate and it breaks in your face. Fly through the crack, watch gold mend it, and read what the cracks say when the lamp goes out.", "theme_color": "#140b0f", "name_first": true, "gl": true, "light": true, "og_alt": "A blue and white plate with the name Pranav Garg on it bursts in mid-air. Large pieces fly past, and a small orange robot and a white robot dog watch from the shelves behind.", "pair": 103, "type": ["reggae-one-400.woff2"], "apps": "stamp", "music": "alone"}
 ---
-{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+{%- include remix/content.html -%}{%- comment -%}
+  One plate in five places: in the air in front of you, between its pieces, inside the crack, on the glaze, and in the dark.
+  Every word of Pranav's comes from content/. What the scene says itself is in <p class="aside">, and never says "I".
+  An element with data-shard is written on a piece of porcelain: the scene puts one behind it, as big as the element.
+{%- endcomment -%}
+{%- assign t = site.data.site -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
-{% include remix/site-head.html %}
-{% include remix/person.html %}
+{% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/kintsugi/scene.js">
-<link rel="modulepreload" href="/remix/parts/journey.js">
-<link rel="modulepreload" href="/remix/parts/apps.js">
-<link rel="modulepreload" href="/remix/parts/words.js">
-<link rel="modulepreload" href="/remix/parts/changes.js">
-<link rel="modulepreload" href="/remix/parts/reader.js">
-<link rel="modulepreload" href="/remix/parts/surface.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/kiln.js">
+<link rel="modulepreload" href="/remix/parts/stage/card.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
 <link rel="modulepreload" href="/remix/parts/visible.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/clay.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/glaze.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/matcha.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/pose.js">
+<link rel="modulepreload" href="/remix/parts/stage/ahead.js">
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/paintbox.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/tea.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/chasen.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/wheel.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/vessel.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/fracture.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/foothills.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/brushwork.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/dish.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/bench.js">
+<link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/drive.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/changes.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/eye.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/path.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/hours.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/film.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/glsl.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/tile.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/room.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/plate.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/cracks.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/pieces.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/porcelain.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/gold.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/gorge.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/figures.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/shapes.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/acting.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/slab.js">
+<link rel="modulepreload" href="/remix/worlds/kintsugi/playing.js">
+<link rel="modulepreload" href="/remix/parts/toys/toy.js">
+<link rel="modulepreload" href="/remix/parts/toys/fall.js">
+<link rel="modulepreload" href="/remix/parts/toys/play.js">
+<link rel="modulepreload" href="/remix/parts/toys/crowd.js">
+<link rel="modulepreload" href="/remix/parts/toys/rim.js">
+<link rel="modulepreload" href="/remix/parts/toys/grains.js">
 <link rel="modulepreload" href="/remix/worlds/kintsugi/dust.js">
 <link rel="modulepreload" href="/remix/worlds/kintsugi/painting.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/vase.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/cranes.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/sakura.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/twigs.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/bell.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/kingyo.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/mould.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/box.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/companions.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/casket.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/worlds/kintsugi/keepsakes.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
-<a class="skip" href="#work">Skip to the words</a>
-<canvas aria-hidden="true" class="world"></canvas>
-<header data-cover class="stop plate" data-stop="tray">
+<a class="skip" href="#more">Skip to the words</a>
+<canvas class="world" aria-hidden="true"></canvas>
+<header class="stop smash" data-stop="smash">
   <div class="menu">
-    <nav aria-label="Site">
-      {% include remix/site-links.html %}
-    </nav>
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
     {% include remix/exits.html %}
   </div>
   <h1 data-view><span>{{ t.name }}</span></h1>
-  <div class="introduction">
-    <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap the plate to mend it with gold.</button></p>
+  <div class="words">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>{{ t.studio.cast.robot }} blames the dog. Tap a piece.</button></p>
   </div>
 </header>
-<main id="work">
-  <section class="stop kiln tea" data-stop="bowl" aria-labelledby="talks">
-    <div class="ware" data-view></div>
-    <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap the tea to make ripples.</button></p>
-      <h2 id="talks">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ol class="catalogue entries">
-        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
-      </ol>
-    </div>
-  </section>
-  <section class="stop kiln box" data-stop="studio" aria-labelledby="studio">
-    <div class="ware" data-view></div>
-    <div class="caption">
-      <h2 id="studio">{{ t.studio.name }}</h2>
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
-      <p>{{ cast_line }}</p>
-      <div class="actions">
-        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-        <button class="live" type="button" data-lid>Lift the lid</button>
-      </div>
-      {% if game %}{% include remix/apps-start.html %}
-      {% for game in apps %}{% include remix/app.html %}
-        <div class="app">
-          <h3>{% if game.mark %}<svg class="imprint" aria-hidden="true" viewBox="0 0 100 100"><path d="{{ game.mark | escape }}"/></svg>{% endif %}{{ game.name }}</h3>
-          <p>{{ game_line }}</p>
-          <a href="{{ game.link }}">{{ game.when }}</a>
+<main id="more" tabindex="-1">
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="shard" data-shard>
+        <h2 id="h-s">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <div class="actions">
+          <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
         </div>
-      {% endfor %}{% include remix/apps-end.html %}{% endif %}
+      </div>
+      {% if game %}<div class="shard toys" data-shard data-play>
+      <div class="show live" data-show></div>
+      {% include remix/apps-start.html %}
+      {% for game in apps %}{% include remix/app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
+      </div>
+      {% endfor %}{% include remix/apps-end.html %}
+      </div>{% endif %}
     </div>
   </section>
-  <section class="stop kiln vase" data-stop="vase" aria-labelledby="writing">
-    <div class="ware" data-view></div>
-    <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap the vase to scatter petals.</button></p>
-      <div class="index-heading"><h2 id="writing">Writing</h2><a href="/remix/blog/">{{ t.say.posts }}</a></div>
-      <ol class="catalogue entries">
-        {% for q in remix_posts limit:5 %}
-        <li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%b %Y" }}</span></a></li>
-        {% endfor %}
-      </ol>
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="shard" data-shard>
+        <h2 id="h-t">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
+        <ul class="lines">
+          {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="shard" data-shard>
+        <h2 id="h-w">Writing</h2>
+        <ol class="lines">
+          {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+        </ol>
+        <p class="all"><a href="/remix/blog/">{{ t.say.posts }}</a></p>
+      </div>
     </div>
   </section>
 </main>
-<footer class="stop kiln bell" data-stop="bell">
-  <div class="ware" data-view></div>
-  <div class="caption">
-    <p class="aside live"><button type="button" data-tap>Tap the wind bell to ring it.</button></p>
+<footer class="stop dark" data-stop="dark">
+  <div class="view" data-view><p class="again" data-again aria-hidden="true">{{ t.name }}</p></div>
+  <div class="words">
     <h2>Find me</h2>
-    <ul class="actions contact-rows">
+    <ul class="places">
       {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
       <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
       <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
     </ul>
-    <p class="actions more return-rows">
-      {% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}
-      <a href="#top">Back to the plate</a>
-    </p>
+    <p class="aside live"><button type="button" data-tap>What broke it wrote it. Tap it too.</button></p>
+    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top" data-again-from-top>Drop it again</a></p>
   </div>
 </footer>
 <script type="module" src="/remix/worlds/kintsugi/scene.js"></script>

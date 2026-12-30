@@ -76,38 +76,87 @@ export const plan = {
     ],
   }),
   effects: {
-    turn(b, t) {
-      spring(b, t, 161);
-      b.whoosh(t + 0.102, { from: 178, to: 690, q: 3.1, len: 0.43, gain: 0.1 });
-      b.tap(t + 0.59, { what: 'metal', size: 1.91, hard: 0.92, gain: 0.29 });
+    // a driver meets its pin at the line
+    tick(b, t) {
+      b.tap(t, { what: 'metal', hard: 0.88, size: 0.42 + Math.random() * 0.1, gain: 0.1 });
     },
-    toll(b, t) {
-      b.tap(t, { what: 'wood', hard: 0.69, size: 1.1, gain: 0.27 });
-      b.struck(t + 0.18, { kind: 'bell', hz: 493.88, len: 2.48, gain: 0.29 });
-      b.struck(t + 0.185, { kind: 'bell', hz: 246.94, len: 1.64, gain: 0.139 });
+    // a pin stays up: a click, and a small clear note
+    star(b, t) {
+      b.tap(t, { what: 'metal', hard: 0.95, size: 0.5, gain: 0.15 });
+      b.keys(t + 0.012, { hz: 1318.51, bite: 1.4, ratio: 3.5, len: 0.42, gain: 0.05 });
+      b.keys(t + 0.05, { hz: 1975.53, bite: 0.9, ratio: 2, len: 0.5, gain: 0.03 });
     },
-    pins(b, t) {
+    // it jumps too far, and its spring complains
+    slip(b, t) {
+      spring(b, t, 288);
+      b.tap(t + 0.31, { what: 'metal', hard: 0.6, size: 0.8, gain: 0.16 });
+    },
+    spring(b, t) {
       spring(b, t, 367);
+    },
+    // a quarter turn falls into its place
+    clunk(b, t) {
+      b.tap(t, { what: 'wood', hard: 0.5, size: 2.3, gain: 0.26 });
+      b.tap(t + 0.012, { what: 'metal', hard: 0.7, size: 2, gain: 0.2 });
+      b.tap(t + 0.07, { what: 'metal', hard: 0.4, size: 1.3, gain: 0.07 });
+    },
+    // all thirteen are up
+    open(b, t) {
       for (let i = 0; i < 6; i++)
-        b.tap(t + 0.25 + 0.037 * i, { what: 'metal', hard: 0.85, size: 0.59 + 0.11 * i, gain: 0.116 });
-    },
-    sing(b, t) {
-      spring(b, t, 924);
-      for (const [i, hz] of [987.7, 1318.51, 1108.7, 1479.98, 1318.51].entries())
-        b.blown(t + 0.16 + 0.153 * i, {
-          hz,
-          breath: 0.22,
-          attack: 0.019,
-          release: 0.05,
-          len: i === 4 ? 0.34 : 0.105,
-          gain: 0.103,
-        });
-    },
-    vault(b, t) {
-      b.tap(t, { what: 'metal', hard: 0.91, size: 1.58, gain: 0.21 });
-      b.whoosh(t + 0.141, { from: 83, to: 699, len: 0.56, q: 1.8, gain: 0.16 });
+        b.tap(t + 0.034 * i, { what: 'metal', hard: 0.85, size: 0.5 + 0.1 * i, gain: 0.11 });
       for (const [i, hz] of [329.63, 493.88, 659.25, 987.77].entries())
-        pluck(b, t + 0.464 + i * 0.085, hz, 1.13);
+        pluck(b, t + 0.26 + i * 0.085, hz, 1.1);
+    },
+    // the barrel shoots back, and the housing slides apart
+    slide(b, t) {
+      b.tap(t, { what: 'wood', hard: 0.6, size: 2.7, gain: 0.24 });
+      b.whoosh(t, { from: 900, to: 180, len: 0.55, q: 1.1, gain: 0.09 });
+      b.tap(t + 0.5, { what: 'wood', hard: 0.3, size: 2.9, gain: 0.16 });
+    },
+    // one bar flies out of its straps
+    bolt(b, t) {
+      b.tap(t, { what: 'metal', hard: 0.8, size: 1.8, gain: 0.19 });
+      b.whoosh(t + 0.02, { from: 420, to: 1500, len: 0.2, q: 1.6, gain: 0.07 });
+    },
+    // wheels, chain: the door goes up
+    chain(b, t) {
+      for (let i = 0; i < 9; i++)
+        b.tap(t + i * 0.07, { what: 'metal', hard: 0.5, size: 1.1 + (i % 2) * 0.3, gain: 0.1 - i * 0.006 });
+      b.whoosh(t, { from: 160, to: 420, len: 0.7, q: 1.2, gain: 0.08 });
+    },
+    // the dial pops out, and the petals open
+    cork(b, t) {
+      b.tap(t, { what: 'wood', hard: 0.2, size: 0.8, gain: 0.3 });
+      b.whoosh(t + 0.02, { from: 300, to: 1900, len: 0.24, q: 1.4, gain: 0.08 });
+      for (let i = 0; i < 9; i++)
+        b.tap(t + 0.24 + i * 0.045, { what: 'metal', hard: 0.9, size: 0.5 + i * 0.05, gain: 0.06 });
+    },
+    // the letter lock falls, with its chain
+    drop(b, t) {
+      for (let i = 0; i < 6; i++)
+        b.tap(t + i * 0.05, { what: 'metal', hard: 0.7, size: 0.9 + ((i * 3) % 4) * 0.2, gain: 0.1 });
+      b.tap(t + 0.34, { what: 'wood', hard: 0.7, size: 3, gain: 0.3 });
+      b.tap(t + 0.35, { what: 'metal', hard: 0.4, size: 2.4, gain: 0.16 });
+    },
+    // a small dog of tin
+    bark(b, t) {
+      for (const [d, hz] of [
+        [0, 520],
+        [0.15, 610],
+      ]) {
+        b.keys(t + d, { hz, bite: 2.4, ratio: 1.5, len: 0.11, gain: 0.07 });
+        b.blown(t + d, { hz: hz * 0.8, breath: 0.3, attack: 0.008, release: 0.05, len: 0.07, gain: 0.06 });
+      }
+    },
+    // four claws on the door
+    scratch(b, t) {
+      for (let i = 0; i < 3; i++)
+        b.whoosh(t + i * 0.13, { from: 1900, to: 760, len: 0.1, q: 2.4, gain: 0.05 });
+    },
+    // she looks up
+    cat(b, t) {
+      b.blown(t, { hz: 740, breath: 0.1, attack: 0.05, release: 0.12, len: 0.16, gain: 0.05 });
+      b.blown(t + 0.15, { hz: 622.25, breath: 0.12, attack: 0.03, release: 0.2, len: 0.24, gain: 0.045 });
     },
     insert(b, t) {
       b.tap(t, { what: 'metal', hard: 0.75, size: 1.23, gain: 0.17 });

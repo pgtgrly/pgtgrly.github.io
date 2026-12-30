@@ -67,6 +67,29 @@ export const plan = {
     ],
   }),
   effects: {
+    // the iron falls on the bed, and the whole frame hums a little
+    thump: (b, t) => {
+      b.whoosh(t, { from: 240, to: 1500, len: 0.19, gain: 0.13 });
+      b.tap(t + 0.2, { what: 'skin', size: 2.4, gain: 0.62, hard: 0.7 });
+      b.tap(t + 0.206, { what: 'metal', size: 2.5, gain: 0.2 });
+      b.tap(t + 0.215, { what: 'wood', size: 2.1, gain: 0.3, hard: 0.9 });
+      for (let i = 0; i < 5; i++)
+        b.tap(t + 0.29 + 0.041 * i, { what: 'metal', size: 1.2 + 0.21 * i, gain: 0.045 - 0.007 * i });
+      // ink lets go of iron
+      for (let i = 0; i < 9; i++)
+        b.tap(t + 0.52 + 0.05 * i + 0.011 * ((i * 7) % 3), {
+          what: 'cloth',
+          size: 0.7 + 0.1 * (i % 4),
+          gain: 0.13,
+        });
+      b.whoosh(t + 0.45, { from: 900, to: 260, len: 0.6, gain: 0.08, q: 0.6 });
+    },
+    // a roller full of ink: it hisses
+    roll: (b, t) => {
+      b.whoosh(t, { from: 520, to: 1300, len: 0.55, gain: 0.12, q: 0.5 });
+      b.brush(t + 0.05, { hz: 1900, len: 0.8, gain: 0.1 });
+      b.whoosh(t + 0.42, { from: 1300, to: 480, len: 0.5, gain: 0.1, q: 0.5 });
+    },
     ink: (b, t) => {
       clack(b, t);
       b.whoosh(t + 0.04, { from: 730, to: 1800, gain: 0.17, len: 0.61, q: 0.42 });
@@ -102,5 +125,5 @@ export const plan = {
       b.brush(t + 0.07, { hz: 3300, len: 0.3, gain: 0.08 });
     },
   },
-  on: { app: 'feed', stop: 'feed' },
+  on: { app: 'feed' },
 };
