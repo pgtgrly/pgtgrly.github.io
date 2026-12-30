@@ -18,7 +18,7 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 
 // lets the page answer before the next piece of work
-const breath = () => new Promise((go) => setTimeout(go));
+const breath = (ms = 0) => new Promise((go) => setTimeout(go, ms));
 
 export async function drive(gl, canvas, plan) {
   const root = document.documentElement,
@@ -294,9 +294,14 @@ export async function drive(gl, canvas, plan) {
   if (!held && !s.calm) await tryAll();
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
-  else paint();
+  else {
+    // the first large picture, then the page around it, and then it moves: three short waits instead of a long one
+    paint();
+    await breath(60);
+  }
   root.classList.add('lit');
   root.classList.remove('developing');
+  if (!held && !s.calm) await breath(60);
   if (held) {
     window.photograph = photo;
     document.title += ' ready';
