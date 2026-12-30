@@ -124,6 +124,10 @@ const wantU = () => {
   return LAST;
 };
 const pace = { slow: 0, heavy: 0, dpr: 1, last: 0 };
+function dots() {
+  const sharp = devicePixelRatio || 1;
+  return held ? Math.min(sharp, 2) : Math.min(sharp, w.small ? 2 : 1.6) * pace.dpr;
+}
 function size() {
   const W = root.clientWidth,
     H = innerHeight;
@@ -137,8 +141,7 @@ function size() {
   root.classList.toggle('wide', layout === 'wide');
   root.classList.toggle('tall', layout === 'tall');
   root.style.setProperty('--s', s.toFixed(4));
-  const sharp = devicePixelRatio || 1;
-  w.hall.size(W, H, held ? Math.min(sharp, 2) : Math.min(sharp, w.small ? 2 : 1.6) * pace.dpr, s);
+  w.hall.size(W, H, dots(), s);
   w.hall.roof.visible = layout === 'wide';
   w.repaint();
   swarm.size();
@@ -408,8 +411,10 @@ async function start() {
     if (hit > 1) w.sound.play('thud', { size, hit });
   };
   // While the hall is being lit, leave the entire illustrated page usable.
-  if (early(w.hall.look.r.getContext()))
+  if (early(w.hall.look.r.getContext())) {
+    w.hall.look.size(root.clientWidth || innerWidth, innerHeight, dots()); // a program is made for the sheet that it draws on
     await Promise.all([w.hall.scene, w.hall.mirScene].map((scene) => w.hall.look.warm(scene, w.hall.cam)));
+  }
   const restore = bookmark();
   boards.app = apps.app;
   label(apps.app);
