@@ -18,7 +18,7 @@ import {
   twinkle,
 } from './draw.js';
 import { SPACE as K } from './colours.js';
-import { bank, dust, halo, linear, mist, orb, plate, radial } from './finish.js';
+import { bokeh, bank, dust, halo, linear, mist, orb, plate, radial } from './finish.js';
 import { star } from './star.js';
 import { fireworks, globe } from './globes.js';
 import { light, trail } from './light.js';
@@ -350,6 +350,15 @@ function country(c, x, y, r) {
   }
 }
 
+// stones that are nearly in your face, and out of focus. They pass quicker than the page: x and y in windows, how large
+const CLOSE = [
+  [-0.03, 0.7, 0.085],
+  [1.03, 0.24, 0.07],
+  [1.0, 1.42, 0.12],
+  [-0.05, 2.05, 0.1],
+  [1.04, 2.7, 0.09],
+];
+
 export class Space {
   cheers = new Map(); // which world is clapping, and for how long
   puffs = [];
@@ -482,9 +491,19 @@ export class Space {
     light(near, ...this.ball, 13 * s.e, s.time);
     disc(fire, ...this.ball, 17 * s.e, '#ffd27a');
     disc(fire, d.x - Math.cos(d.way) * 66 * s.e, d.y - Math.sin(d.way) * 66 * s.e, 15 * s.e, '#ff8a3c');
+    this.close(s, (x, y, r, i) => bokeh(near, x, y, r, STONES[i], 0.95));
     s.lamp = [...this.ball, 0.8, 30 * s.e];
   }
 
+  close(s, put) {
+    const m = Math.min(s.W, s.H),
+      on = this.over ?? 0;
+    CLOSE.forEach(([x, y, r], i) => {
+      const py = y * s.H - on * 1.45 + Math.cos(s.time * 0.19 + i * 3) * 0.02 * m;
+      if (py > -r * m * 1.3 && py < s.H + r * m * 1.3)
+        put(x * s.W + Math.sin(s.time * 0.23 + i * 2) * 0.025 * m, py, r * m, i % 2);
+    });
+  }
   // stones that were here first. They go round the Sun, and its light comes through between them
   belt(c, s, sun, words) {
     this.stones(s, sun, words, (px, py, size, a, i) => stone(c, px, py, size, a, i));
@@ -505,8 +524,12 @@ export class Space {
   }
 }
 // its dark side is away from the Sun, which it sees at angle `a`
+export const STONES = [
+  ['#8a55c8', '#43237f', '#ffb79a'],
+  ['#b0628f', '#5f2a72', '#ffd2a0'],
+];
 export function stone(c, x, y, size, a, i) {
-  const [base, dark, bright] = i % 3 ? ['#8a55c8', '#43237f', '#ffb79a'] : ['#b0628f', '#5f2a72', '#ffd2a0'],
+  const [base, dark, bright] = STONES[i % 3 ? 0 : 1],
     [ux, uy] = [Math.cos(a) * size, Math.sin(a) * size];
   c.fillStyle = linear(c, x - ux, y - uy, x + ux, y + uy, [0, bright], [0.22, base], [0.75, dark], [1, dark]);
   soft(c, lump(x, y, size, i, { wild: 0.22, n: 7 }));

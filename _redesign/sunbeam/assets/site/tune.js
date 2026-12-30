@@ -134,10 +134,6 @@ export const plan = {
       ['E5', 'B5', 'D6'].forEach((n, i) =>
         band.struck(when + i * 0.07, { hz: hz(n), kind: 'glass', len: 1, gain: 0.17 * o.gain }),
       ),
-    fuse: (band, when) => {
-      for (let i = 0; i < 26; i++)
-        band.brush(when + i * 0.055, { gain: 0.05 + i * 0.002, len: 0.04, hz: 6800 });
-    },
     bang: (band, when) => {
       band.kick(when, { hz: 60, gain: 0.75, len: 0.7, snap: 3 });
       ['G4', 'B4', 'D5', 'G5', 'B5', 'D6'].forEach((n, i) =>
@@ -166,8 +162,7 @@ export const plan = {
   // what the visitor does, and what is heard then. The Sun, the planets and the cells ask for their own noises themselves
   on: {
     app: 'pop',
-    '[data-bang][data-pattern]': ['pop', ['pop', { wait: 0.1 }], ['pop', { wait: 0.2 }]],
-    '[data-bang]:not([data-pattern])': ['fuse', ['bang', { wait: 1.5 }]],
+    '[data-bang]': ['pop', ['pop', { wait: 0.1 }], ['pop', { wait: 0.2 }]],
     '[data-throw]': 'throw',
   },
 };

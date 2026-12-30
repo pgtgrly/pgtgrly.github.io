@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # sunbeam
 
-**Is there, needs polish.** By Claude. Score today 18 of 20. Size M. Order: first two. Shared parts: lamp, sheets, swarm, toys, levels.
+**Built.** By Claude. Score before 18 of 20, now 19. Size M. Order: first two. Shared parts: lamp, sheets, swarm, toys, levels.
 
 It is the bar for the other 146: the light has a cause, a victim and an ending.
 
@@ -76,9 +76,9 @@ Numbers of 29 December, phone size: first picture 1965 ms; script 4.9 / 6.9 ms a
 
 **Here, on any machine**
 
-- [ ] Three taps on the way give three extra galaxies at the end.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check sunbeam` finds nothing.
+- [x] Three taps on the way give three extra galaxies at the end.
+- [x] The counter (SPEED.md, S0) passes at the light level.
+- [x] `worlds check sunbeam` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
@@ -87,4 +87,25 @@ Numbers of 29 December, phone size: first picture 1965 ms; script 4.9 / 6.9 ms a
 - [ ] The lamp stays on for a whole visit on a five-year-old laptop.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+**Score now 19 of 20.** By eye, on pictures and slowed-down runs from a computer without a graphics card.
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 2 |
+
+Depth stays at 1: the leaf and the head have nothing near the eye that passes out of focus, and on a phone their picture is still a strip above the words.
+
+**Beyond the plan.** Everything is painted anew, with the finish of a very good explainer film: round shading, a rim of light, soft mist between the layers, and clear shapes. The characters, planets, plants, rooms and machines are our own. No sheets are baked for the light level: the phone paints the pictures of the four ways itself, in small pieces while nothing else goes on, so there is nothing to download.
+
+**Counted here at the light level** (360 by 820, processor slowed 6 times): words after 0.2 s, first picture 0.7 s, longest standstill 207 ms while loading, 109 while scrolling, 58 on the way back; 5 programs, none late; 0.59 million dots, nothing sent; 1.6 million dots of canvas.
+
+**At the full level** a picture costs 2 to 3 ms of script at the places and 3 to 7 on the ways, on this machine. What the graphics card needs for it could not be measured here.
+
+**Not tested, for PG on a Mac and a phone:**
+
+- [ ] How it runs on any real graphics card, at either level, and whether a phone that is too slow for `full` steps down in time.
+- [ ] Safari and Firefox.
+- [ ] The way back: does it end in the lit name in under five seconds, and stop at the first touch? Here it took 4.5 seconds at the light level.
+- [ ] The sounds and the music by ear, also the lever, which is a pop now and no fuse.
