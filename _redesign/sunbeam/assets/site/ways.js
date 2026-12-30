@@ -5,7 +5,6 @@
 import {
   TAU,
   between,
-  blend,
   clamp,
   dice,
   disc,
@@ -29,7 +28,7 @@ import { puffs, rocket } from './rocket.js';
 import { fetch } from './fetch.js';
 import { NEAREST } from './edge.js';
 import { dive, grass } from './dive.js';
-import { EDGE, HOT, PAGE, SPACE } from './colours.js';
+import { EDGE, HOT, PAGE } from './colours.js';
 import { LIT, blended } from './moods.js';
 
 const WALK = walkOut();
@@ -385,7 +384,14 @@ function outOfEverything(c, s, k, { mind, edge }) {
     s.mood = blended(s.mood, LIT.night, part(0.34, 0.39, k));
     if (s.hearth) s.hearth[2] *= 1 - part(0.32, 0.38, k);
     clouds(s.near, s, 1 - part(0.29, 0.42, k), '#8f86d8');
-  } else if (k < 0.74) night(c, s, 0, dusk(part(0.58, 0.71, k)));
+  } else if (k < 0.74) {
+    // one dark turns into the other
+    night(c, s, 0);
+    c.save();
+    c.globalAlpha = part(0.58, 0.71, k);
+    if (c.globalAlpha > 0) night(c, s, 0, EDGE);
+    c.restore();
+  }
   if (k > 0.44 && k < 0.74) {
     // the Sun's own family, then its street, then its town
     const f = part(0.44, 0.7, k),
@@ -414,10 +420,6 @@ function outOfEverything(c, s, k, { mind, edge }) {
   if (k > 0.33 && k < 0.93) chase(c, s, 1 - step(0.85, 0.93, k), true, -1);
 }
 // the dark gets darker on the way
-function dusk(k) {
-  const both = (what) => SPACE[what].map((a, i) => blend(a, EDGE[what][i], k));
-  return { sky: both('sky'), cloud: both('cloud'), star: EDGE.star };
-}
 function earthAtNight(c, s, [x, y, r]) {
   earth(c, x, y, r, s.time);
   c.save();

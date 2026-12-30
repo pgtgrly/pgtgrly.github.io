@@ -55,8 +55,22 @@ export const LEAF = {
 };
 
 export const SPACE = {
-  sky: ['#120a35', '#1b1052', '#2b176f'],
-  cloud: ['#23135f', '#301a78', '#43218f', '#5d2aa3'],
+  seed: 2,
+  sky: ['#0a0730', '#1a0f58', '#331583'],
+  // coloured air: where, how far across and down, its colour, how much, and its turn
+  air: [
+    [0, 0, 0.75, 0.6, '#ff4f7d', 0.5, 0.2],
+    [0.06, 0.4, 0.5, 0.36, '#c12fae', 0.42, 0.7],
+    [0.72, 0.4, 0.62, 0.17, '#4a3bff', 0.34, -0.42],
+    [0.92, 0.05, 0.4, 0.24, '#1f7bd6', 0.3, -0.3],
+    [0.45, 0.92, 0.7, 0.26, '#b02fb8', 0.4, 0],
+  ],
+  cloud: [
+    ['#2c168a', '#6f4bff'],
+    ['#3f1a9c', '#a25cff'],
+    ['#5a1fa6', '#e070f0'],
+    ['#7426a4', '#ff8fd0'],
+  ],
   star: '#fff3d0',
   // base, shade, light, and what is drawn on it
   worlds: [
@@ -103,8 +117,18 @@ export const LAND = {
 };
 
 export const EDGE = {
-  sky: ['#040618', '#0a1033', '#151a55'],
-  cloud: ['#0d1440', '#121b52', '#1a2468', '#262c7d'],
+  seed: 7,
+  sky: ['#040422', '#0c0c48', '#1b1470'],
+  air: [
+    [0.5, 0.26, 0.75, 0.3, '#5a35e8', 0.36, 0],
+    [0.12, 0.7, 0.5, 0.28, '#1f6fd6', 0.3, 0.4],
+    [0.9, 0.75, 0.5, 0.3, '#a02fb8', 0.36, -0.3],
+  ],
+  cloud: [
+    ['#12135c', '#3f55e8'],
+    ['#1d1a78', '#6a6bff'],
+    ['#30208c', '#a07bff'],
+  ],
   star: '#dfe9ff',
   web: ['#5f7dff', '#b06bff', '#ff7ac0'],
 };
