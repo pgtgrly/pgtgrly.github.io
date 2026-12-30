@@ -4,7 +4,6 @@ import { bookmark } from './reader.js';
 import { pageTurns } from './page-turns.js';
 import { apps } from './apps.js';
 import { compileScene } from './linking.js';
-import { lowPower } from './surface.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { fetched } from './kit/fetch.js';
