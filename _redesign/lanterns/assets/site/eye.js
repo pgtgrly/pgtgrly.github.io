@@ -48,7 +48,9 @@ export function camera() {
     },
     // the place that is seen there, so far in front of the eye
     place: (x, y, far) =>
-      eye.at.map((v, i) => v + far * (eye.front[i] + eye.right[i] * x * eye.across + eye.up[i] * y * eye.high)),
+      eye.at.map(
+        (v, i) => v + far * (eye.front[i] + eye.right[i] * x * eye.across + eye.up[i] * y * eye.high),
+      ),
   };
   return eye;
 }

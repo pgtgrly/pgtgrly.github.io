@@ -216,7 +216,12 @@ export function lanterns(kit, { fine, most }) {
   return {
     data: all.data,
     draw(n, values, again) {
-      kit.use(small, { ...values, tall: 1, more: fine ? 0 : 0.34, near2: values.over < 0 ? 90 : fine ? 26 : 34 });
+      kit.use(small, {
+        ...values,
+        tall: 1,
+        more: fine ? 0 : 0.34,
+        near2: values.over < 0 ? 90 : fine ? 26 : 34,
+      });
       all.draw(n, again);
     },
     // one that carries words. `at`: the eight numbers of a lantern, `tall`: how many times as high as a plain one of its width

@@ -66,7 +66,15 @@ export const plan = {
     // a wick takes the flame, and it goes on over the water
     light(b, t) {
       breath(b, t, 2600, 700, 0.4, 0.14, 0.5);
-      for (let i = 0; i < 10; i++) bell(b, t + 0.25 + 0.075 * i, 587 * [1, 9 / 8, 1.25, 1.5, 5 / 3][i % 5] * (i > 4 ? 2 : 1), 0.05, 'glass', 1.8);
+      for (let i = 0; i < 10; i++)
+        bell(
+          b,
+          t + 0.25 + 0.075 * i,
+          587 * [1, 9 / 8, 1.25, 1.5, 5 / 3][i % 5] * (i > 4 ? 2 : 1),
+          0.05,
+          'glass',
+          1.8,
+        );
     },
     // one more goes up
     rise(b, t) {
@@ -91,7 +99,10 @@ export const plan = {
     },
     'crowd-gate': (b, t) => (bell(b, t, 587, 0.09), bell(b, t + 0.07, 880, 0.08)),
     'crowd-pull': (b, t) => breath(b, t, 180, 760, 0.7, 0.14, 2),
-    'crowd-fling': (b, t) => (breath(b, t, 1100, 200, 0.5, 0.15), b.drum(t, { kind: 'deep', hz: 110, gain: 0.16 })),
+    'crowd-fling': (b, t) => (
+      breath(b, t, 1100, 200, 0.5, 0.15),
+      b.drum(t, { kind: 'deep', hz: 110, gain: 0.16 })
+    ),
     'rim-bounce': (b, t) => bell(b, t, 1175, 0.036, 'glass', 0.5),
     'rim-shatter': (b, t) => (bell(b, t, 1480, 0.07, 'glass'), paper(b, t, 0.8, 0.1)),
     'rim-pop': (b, t) => [1, 1.25, 1.5].forEach((k, i) => bell(b, t + 0.05 * i, 1175 * k, 0.07, 'glass')),

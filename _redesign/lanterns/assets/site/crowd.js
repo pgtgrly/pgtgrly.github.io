@@ -9,7 +9,10 @@ import { clip, ease, mix, sin, cos, hypot, PI, random } from './paintbox.js';
 import { CLOUDS } from './path.js';
 
 const { exp } = Math;
-const MOST = { full: { lake: 3400, name: 2000, near: 1500, river: 3600 }, light: { lake: 900, name: 760, near: 330, river: 900 } };
+const MOST = {
+  full: { lake: 3400, name: 2000, near: 1500, river: 3600 },
+  light: { lake: 900, name: 760, near: 330, river: 900 },
+};
 const ROUND = 170; // seconds from one start of a lantern to its next
 const BOX = [84, 96, 190]; // metres round the eye in which the near ones are
 const RUSH = 58, // the opening shows so many seconds in the first few
@@ -59,9 +62,23 @@ export function crowd(level) {
     })),
     river = seeds(most.river, () => {
       const s = dice() ** 0.8;
-      return { s, a: (dice() + dice() + dice() - 1.5) / 1.5, b: (dice() + dice() - 1) * 0.9, size: rnd(1.2, 2), seed: dice(), go: rnd(0.7, 1.2) };
+      return {
+        s,
+        a: (dice() + dice() + dice() - 1.5) / 1.5,
+        b: (dice() + dice() - 1) * 0.9,
+        size: rnd(1.2, 2),
+        seed: dice(),
+        go: rnd(0.7, 1.2),
+      };
     }),
-    writers = seeds(most.name, () => ({ seed: dice(), size: rnd(0.95, 1.06), a: rnd(-1, 1), b: rnd(-1, 1), c: rnd(-1, 1), wait: dice() }));
+    writers = seeds(most.name, () => ({
+      seed: dice(),
+      size: rnd(0.95, 1.06),
+      a: rnd(-1, 1),
+      b: rnd(-1, 1),
+      c: rnd(-1, 1),
+      wait: dice(),
+    }));
   let title = [],
     last = [],
     room = null,
@@ -148,7 +165,9 @@ export function crowd(level) {
           c = z - ez,
           l = (a * bx + b * by + c * bz) / bl;
         if (l < 0.5 || l > bl - 1) return 1;
-        return ease((hypot(a - (bx * l) / bl, b - (by * l) / bl, c - (bz * l) / bl) - size * 0.5) / l / 0.07 - 1.7);
+        return ease(
+          (hypot(a - (bx * l) / bl, b - (by * l) / bl, c - (bz * l) / bl) - size * 0.5) / l / 0.07 - 1.7,
+        );
       };
       const blown = (k, i, x, y, z) => {
         const at = wind[k].at,
@@ -190,10 +209,19 @@ export function crowd(level) {
           const a = Math.max(0, age),
             rise = a < 8 ? (a * a) / 16 : a - 4,
             y = rise * 1.02 * l.up;
-          let x = l.x + l.side * 5 * (1 - exp(-a * 0.05)) + l.swing * sin(T * 0.17 + l.seed * 40) * clip(a / 9) + y * 0.05,
+          let x =
+              l.x +
+              l.side * 5 * (1 - exp(-a * 0.05)) +
+              l.swing * sin(T * 0.17 + l.seed * 40) * clip(a / 9) +
+              y * 0.05,
             z = l.z - y * 0.42 - l.swing * cos(T * 0.13 + l.seed * 70) * clip(a / 9);
           const bob = a > 0 ? 0 : 0.05 * sin(T * 0.9 + l.seed * 50);
-          let size = l.size * seen * ease((T - 0) * 9) * (1 - ease((a - ROUND + 26) / 24)) * (age < 0 ? 1 : ease((a + 0.4) / 0.4));
+          let size =
+            l.size *
+            seen *
+            ease((T - 0) * 9) *
+            (1 - ease((a - ROUND + 26) / 24)) *
+            (age < 0 ? 1 : ease((a + 0.4) / 0.4));
           if (size < 0.02) continue;
           // in front of and behind the name there is room for it
           let there = 1;
@@ -214,7 +242,16 @@ export function crowd(level) {
             [p, q] = lean('lake', j);
           x += w[j];
           z += w[j + 2];
-          put(x, Math.max(-0.12, y - 0.1 + bob + w[j + 1]), z, size * (0.55 + 0.45 * there), lit * (0.42 + 0.58 * there), 0.05 * sin(T * 0.6 + l.seed * 90) + p, 0.05 * cos(T * 0.5 + l.seed * 60) + q, l.seed);
+          put(
+            x,
+            Math.max(-0.12, y - 0.1 + bob + w[j + 1]),
+            z,
+            size * (0.55 + 0.45 * there),
+            lit * (0.42 + 0.58 * there),
+            0.05 * sin(T * 0.6 + l.seed * 90) + p,
+            0.05 * cos(T * 0.5 + l.seed * 60) + q,
+            l.seed,
+          );
         }
       }
       /* the name */
@@ -238,7 +275,16 @@ export function crowd(level) {
           const j = blown('name', i, x, y, z),
             o = wind.name.at,
             [p, q] = lean('name', j);
-          put(x + o[j], Math.max(-0.1, y + o[j + 1]), z + o[j + 2], size * w.size * (0.8 + 0.2 * e), (keep ? 1 : ease((t - wave) / 0.3)) * (1 + 0.75 * e), 0.05 * sin(T * 0.7 + w.seed * 50) + p, q, w.seed);
+          put(
+            x + o[j],
+            Math.max(-0.1, y + o[j + 1]),
+            z + o[j + 2],
+            size * w.size * (0.8 + 0.2 * e),
+            (keep ? 1 : ease((t - wave) / 0.3)) * (1 + 0.75 * e),
+            0.05 * sin(T * 0.7 + w.seed * 50) + p,
+            q,
+            w.seed,
+          );
         }
       /* round the eye: always more of them, wherever it goes */
       const up = ease((u - 0.3) / 0.35) * (1 - ease((u - 1.72) / 0.2)),
@@ -252,17 +298,27 @@ export function crowd(level) {
         for (let i = 0; i < many; i++) {
           const l = near[i],
             go = T * 1.1 * l.up * (dawn ? -0.6 : 1);
-          const wrap = (v, c, b) => c + ((((v - c) / b) % 1) + 1.5) % 1 * b - b / 2;
+          const wrap = (v, c, b) => c + (((((v - c) / b) % 1) + 1.5) % 1) * b - b / 2;
           let x = wrap(l.x * BOX[0] + 1.6 * sin(T * 0.21 + l.seed * 50), cx, BOX[0]),
             y = wrap(l.y * BOX[1] + go, cy, BOX[1]),
             z = wrap(l.z * BOX[2] - go * 0.25, cz, BOX[2]);
-          const side = Math.max(Math.abs(x - cx) / BOX[0], Math.abs(y - cy) / BOX[1], Math.abs(z - cz) / BOX[2]) * 2,
+          const side =
+              Math.max(Math.abs(x - cx) / BOX[0], Math.abs(y - cy) / BOX[1], Math.abs(z - cz) / BOX[2]) * 2,
             size = l.size * ease((1 - side) / 0.16) * ease((y + 1) / 2) * clear(x, y, z, l.size);
           if (size < 0.03) continue;
           const j = blown('near', i, x, y, z),
             w = wind.near.at,
             [p, q] = lean('near', j);
-          put(x + w[j], y + w[j + 1], z + w[j + 2], size, dawn ? 0 : 1, 0.09 * sin(T * 0.7 + l.seed * 90) + p, 0.09 * cos(T * 0.6 + l.seed * 60) + q, l.seed);
+          put(
+            x + w[j],
+            y + w[j + 1],
+            z + w[j + 2],
+            size,
+            dawn ? 0 : 1,
+            0.09 * sin(T * 0.7 + l.seed * 90) + p,
+            0.09 * cos(T * 0.6 + l.seed * 60) + q,
+            l.seed,
+          );
         }
       }
       /* the river over the clouds */
@@ -283,7 +339,16 @@ export function crowd(level) {
           const j = blown('river', i, x, y, z),
             w = wind.river.at,
             [p, q] = lean('river', j);
-          put(x + w[j], y + w[j + 1], z + w[j + 2], size, lit, 0.08 * sin(T * 0.5 + l.seed * 90) + p, 0.08 * cos(T * 0.4 + l.seed * 60) + q, l.seed);
+          put(
+            x + w[j],
+            y + w[j + 1],
+            z + w[j + 2],
+            size,
+            lit,
+            0.08 * sin(T * 0.5 + l.seed * 90) + p,
+            0.08 * cos(T * 0.4 + l.seed * 60) + q,
+            l.seed,
+          );
         }
       }
       /* the morning: they lie on the water */
@@ -295,11 +360,29 @@ export function crowd(level) {
             bob = 0.03 * sin(T * 0.8 + w.seed * 70);
           const j = blown('name', i, x, 0, z),
             o = wind.name.at;
-          put(x + o[j], -0.12 * size + bob, z + o[j + 2], size * w.size * seen, all.again(i, x, z), 0.10 * sin(T * 0.4 + w.seed * 90) + 0.08 * w.a, 0.12 * w.b + 0.05 * sin(T * 0.33 + w.seed * 30), w.seed);
+          put(
+            x + o[j],
+            -0.12 * size + bob,
+            z + o[j + 2],
+            size * w.size * seen,
+            all.again(i, x, z),
+            0.1 * sin(T * 0.4 + w.seed * 90) + 0.08 * w.a,
+            0.12 * w.b + 0.05 * sin(T * 0.33 + w.seed * 30),
+            w.seed,
+          );
         }
         for (let i = 0; i < most.lake * 0.3 * all.share; i++) {
           const l = lake[i];
-          put(l.x * 1.35, -0.13 + 0.03 * sin(T * 0.8 + l.seed * 70), l.z, l.size * seen, 0.7 * all.again(i, l.x * 1.35, l.z), 0.16 * (l.seed - 0.5) + 0.05 * sin(T * 0.4 + l.seed * 60), 0.2 * l.side * 0.5, l.seed);
+          put(
+            l.x * 1.35,
+            -0.13 + 0.03 * sin(T * 0.8 + l.seed * 70),
+            l.z,
+            l.size * seen,
+            0.7 * all.again(i, l.x * 1.35, l.z),
+            0.16 * (l.seed - 0.5) + 0.05 * sin(T * 0.4 + l.seed * 60),
+            0.2 * l.side * 0.5,
+            l.seed,
+          );
         }
       }
       more(put);
@@ -325,7 +408,8 @@ export function crowd(level) {
         m++;
       }
       for (let i = 1; i < 1025; i++) bins[i] += bins[i - 1];
-      for (let i = 0; i < n; i++) if (deep[i] >= 0.9) order[bins[1023 - Math.floor(Math.log(1 + deep[i]) * k)]++] = i;
+      for (let i = 0; i < n; i++)
+        if (deep[i] >= 0.9) order[bins[1023 - Math.floor(Math.log(1 + deep[i]) * k)]++] = i;
       for (let i = 0; i < m; i++) {
         const a = order[i] * 8,
           b = i * 8;
@@ -338,4 +422,3 @@ export function crowd(level) {
   const clip2 = (v) => Math.max(-0.7, Math.min(0.7, v));
   return all;
 }
-

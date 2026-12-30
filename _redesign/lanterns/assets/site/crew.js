@@ -25,7 +25,22 @@ function face(d, head, { wide, high, deep, blink, look, happy, dim = 1 }) {
     const x = s * wide * 0.155 + look * wide * 0.09,
       z = deep * 0.13 + deep * 0.43 * Math.sqrt(Math.max(0, 1 - ((x / wide) * 2.5) ** 2)) - 0.004;
     const eye = mount(head, x, high * 0.01, z, 1, 0, x * 1.9);
-    place(d.ball, eye, EYES, 0, 0, 0, wide * 0.085, high * 0.27 * blink * (1 - 0.35 * happy), 0.02, 0, 0, -s * 0.12 * happy, 2, 1.9 * dim);
+    place(
+      d.ball,
+      eye,
+      EYES,
+      0,
+      0,
+      0,
+      wide * 0.085,
+      high * 0.27 * blink * (1 - 0.35 * happy),
+      0.02,
+      0,
+      0,
+      -s * 0.12 * happy,
+      2,
+      1.9 * dim,
+    );
   }
 }
 const lids = (t, k) => Math.max(0.1, 1 - clip((sin(t * 1.3 + k) - 0.985) * 120));
@@ -45,8 +60,29 @@ function botch(d, boat, { x, z, yaw, up, wave, row, look, nod }, t) {
   place(d.hub, chest, FLAME, 0, 0.2, 0.198, 0.09, 0.09, 0.02, 0, 0, 0, 2, 1.1 + 0.4 * sin(t * 6));
   // a scarf, because the night is cold
   place(d.hub, chest, TEAL, 0, 0.385, 0.01, 0.34, 0.34, 0.1, -PI / 2, 0, 0, 6);
-  stay(d.cube, chest, TEAL, 0.12, 0.38, -0.1, 0.27 + 0.03 * sin(t * 2.1), 0.2 + 0.03 * sin(t * 2.7), -0.24, 0.1, 6);
-  const head = mount(chest, 0, 0.62, 0.01, 1, -0.32 * nod + 0.03 * sin(t * 0.7), 0.35 * look, 0.05 * sin(t * 0.8));
+  stay(
+    d.cube,
+    chest,
+    TEAL,
+    0.12,
+    0.38,
+    -0.1,
+    0.27 + 0.03 * sin(t * 2.1),
+    0.2 + 0.03 * sin(t * 2.7),
+    -0.24,
+    0.1,
+    6,
+  );
+  const head = mount(
+    chest,
+    0,
+    0.62,
+    0.01,
+    1,
+    -0.32 * nod + 0.03 * sin(t * 0.7),
+    0.35 * look,
+    0.05 * sin(t * 0.8),
+  );
   place(d.ball, head, ORANGE, 0, 0, 0, 0.6, 0.5, 0.5);
   face(d, head, { wide: 0.6, high: 0.5, deep: 0.5, blink: lids(t, 0), look, happy: up });
   for (const s of [-1, 1]) {
@@ -56,7 +92,22 @@ function botch(d, boat, { x, z, yaw, up, wave, row, look, nod }, t) {
   // on his feeler hangs the smallest lantern of all
   const tip = [0.05 + 0.02 * sin(t * 2.3), 0.44, 0];
   stay(d.peg, head, STEEL, 0, 0.23, 0, ...tip, 0.018, 3);
-  place(d.ball, head, FLAME, tip[0], tip[1] + 0.045, 0, 0.095, 0.12, 0.095, 0, 0, 0, 2, 1.5 + 0.25 * sin(t * 9));
+  place(
+    d.ball,
+    head,
+    FLAME,
+    tip[0],
+    tip[1] + 0.045,
+    0,
+    0.095,
+    0.12,
+    0.095,
+    0,
+    0,
+    0,
+    2,
+    1.5 + 0.25 * sin(t * 9),
+  );
   // arms. Both hold the hoop of the lantern, or one waves and the other has the oar
   for (const s of [-1, 1]) {
     const from = [s * 0.235, 0.27, 0.02],
@@ -66,7 +117,11 @@ function botch(d, boat, { x, z, yaw, up, wave, row, look, nod }, t) {
     let to = up > 0 ? low.map((v, i) => mix(v, hold[i], ease(up * 2))) : low;
     if (s > 0 && wave > 0) to = to.map((v, i) => mix(v, hi[i], ease(wave)));
     if (s < 0 && row > 0) to = [-0.42 + 0.1 * sin(t * 1.4), 0.1 + 0.05 * cos(t * 1.4), 0.26];
-    const knee = [(from[0] + to[0]) / 2 + s * 0.09, (from[1] + to[1]) / 2 - 0.07, (from[2] + to[2]) / 2 - 0.02];
+    const knee = [
+      (from[0] + to[0]) / 2 + s * 0.09,
+      (from[1] + to[1]) / 2 - 0.07,
+      (from[2] + to[2]) / 2 - 0.02,
+    ];
     place(d.ball, chest, DEEP, ...from, 0.13);
     stay(d.hub, chest, STEEL, ...from, ...knee, 0.062, 3);
     place(d.ball, chest, RUST, ...knee, 0.085);
@@ -117,7 +172,21 @@ export function crew(d, s, t) {
   // folded lanterns, one on the other, and a lamp on the bow
   const left = Math.round(7 * s.stack);
   for (let i = 0; i < left; i++)
-    place(d.hub, boat, i % 2 ? 0xf3dcb6 : 0xe0a070, -1.1 + 0.02 * sin(i * 5), 0.21 + i * 0.045, 0.02 * (i % 3), 0.46, 0.46, 0.03, -PI / 2, 0, 0, 6);
+    place(
+      d.hub,
+      boat,
+      i % 2 ? 0xf3dcb6 : 0xe0a070,
+      -1.1 + 0.02 * sin(i * 5),
+      0.21 + i * 0.045,
+      0.02 * (i % 3),
+      0.46,
+      0.46,
+      0.03,
+      -PI / 2,
+      0,
+      0,
+      6,
+    );
   stay(d.peg, boat, WOOD, 1.7, 0.4, 0, 1.76, 0.98, 0, 0.045, 7);
   stay(d.peg, boat, WOOD, 1.76, 0.96, 0, 1.96, 0.9, 0, 0.032, 7);
   const swing = 0.03 * sin(t * 1.7);
@@ -126,7 +195,20 @@ export function crew(d, s, t) {
   // the oar: at rest it lies along the side, else it dips
   const o = s.botch.row,
     e = t * 1.4;
-  if (o > 0) stay(d.peg, boat, 0xa87848, s.botch.x - 0.4, 0.62, 0.3, s.botch.x - 1.25 + 0.35 * cos(e), -0.34 + 0.16 * sin(e), 0.95, 0.045, 7);
+  if (o > 0)
+    stay(
+      d.peg,
+      boat,
+      0xa87848,
+      s.botch.x - 0.4,
+      0.62,
+      0.3,
+      s.botch.x - 1.25 + 0.35 * cos(e),
+      -0.34 + 0.16 * sin(e),
+      0.95,
+      0.045,
+      7,
+    );
   else stay(d.peg, boat, 0xa87848, -1.5, 0.34, -0.36, 1.2, 0.36, -0.4, 0.045, 7);
   botch(d, boat, s.botch, t);
   fetch(d, boat, s.fetch, t);

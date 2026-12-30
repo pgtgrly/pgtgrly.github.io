@@ -2,7 +2,7 @@
 // The way of the boat. In the beginning it lies on the lake and Botch lets the lanterns go, one after another. Then they tie
 // the rest to the boat, and it flies: through the clouds, over them, and down again when the flames go out. What a visitor
 // lets go is red, finds its way to the boat and hangs on to it, and still burns in the morning.
-import { clip, ease, mix, sin, cos, PI } from './paintbox.js';
+import { clip, ease, mix, sin, cos } from './paintbox.js';
 import { through } from './path.js';
 import { crew, strings } from './crew.js';
 
@@ -100,7 +100,11 @@ export function boat() {
       m.up = busy * ease(now / 0.28) * (1 - ease((now - 0.62) / 0.14));
       m.nod = mix(0.25 * ease((now - 0.3) / 0.2), 0.35, air * (1 - lit));
       m.row = u > 2.15 && u < 2.95 ? 1 : 0;
-      const greet = Math.max(ease((u - 1.36) / 0.1) * (1 - ease((u - 1.8) / 0.1)), ease((u - 3.75) / 0.12), ease((u - 0.3) / 0.08) * (1 - ease((u - 0.8) / 0.1)));
+      const greet = Math.max(
+        ease((u - 1.36) / 0.1) * (1 - ease((u - 1.8) / 0.1)),
+        ease((u - 3.75) / 0.12),
+        ease((u - 0.3) / 0.08) * (1 - ease((u - 0.8) / 0.1)),
+      );
       m.wave = m.row ? 0 : greet;
       m.look = 0.35 * sin(t * 0.4) * air;
       m.yaw = mix(0.1, -b.yaw * 0.8, air);
@@ -116,7 +120,15 @@ export function boat() {
       const hands = [b.x + (m.x * c0 + 0.3 * s0), b.y + 0.98 + 0.42 * m.up, b.z + (-m.x * s0 + 0.3 * c0)];
       if (busy > 0.01) {
         const open = ease((now - 0.02) / 0.16) * (1 - ease((now - 0.6) / 0.01));
-        if (open > 0.02) put(...hands, 0.98 * open * busy, 1.05 * ease((now + (c < 1 ? 0.2 : 0)) / 0.2), 0.02 * sin(t), 0, 0.31);
+        if (open > 0.02)
+          put(
+            ...hands,
+            0.98 * open * busy,
+            1.05 * ease((now + (c < 1 ? 0.2 : 0)) / 0.2),
+            0.02 * sin(t),
+            0,
+            0.31,
+          );
         for (let k = Math.floor(c); k >= 0 && k > c - FLY / ROUND - 1; k--) {
           const a = (c - k - 0.61) * ROUND;
           if (a <= 0 || a > FLY) continue;
@@ -126,7 +138,13 @@ export function boat() {
             hands[0] + (k % 2 ? 1 : -1) * 0.07 * a * a + 0.1 * sin(t + s),
             hands[1] + y,
             // away over the lake, to the others: so it is small before it could cover the name
-            hands[2] - 0.45 * a * a, 0.98 * (1 - ease((a - FLY + 5) / 5)) * busy, 1.05, 0.08 * sin(t * 0.8 + s), 0.05, (0.31 + k * 0.137) % 1);
+            hands[2] - 0.45 * a * a,
+            0.98 * (1 - ease((a - FLY + 5) / 5)) * busy,
+            1.05,
+            0.08 * sin(t * 0.8 + s),
+            0.05,
+            (0.31 + k * 0.137) % 1,
+          );
         }
       }
       /* those that carry it */
@@ -138,7 +156,14 @@ export function boat() {
           q = over([mix(m.x, s[0], k), mix(1.2, s[1], k) + 0.08 * sin(t * 0.8 + i * 2), mix(0.3, s[2], k)]);
         q[0] += 0.12 * sin(t * 0.5 + i);
         const burn = Math.max(1 - ease((u - outAt(i)) / 0.06), lit);
-        put(...q, (1.2 + 0.18 * sin(i * 3)) * k, burn, 0.07 * sin(t * 0.6 + i * 1.7), 0.06 * cos(t * 0.5 + i), 0.1 + i * 0.091);
+        put(
+          ...q,
+          (1.2 + 0.18 * sin(i * 3)) * k,
+          burn,
+          0.07 * sin(t * 0.6 + i * 1.7),
+          0.06 * cos(t * 0.5 + i),
+          0.1 + i * 0.091,
+        );
         lifts.push([...q, k, s]);
       }
       /* those of the visitor */
@@ -154,10 +179,22 @@ export function boat() {
           free = [l.from[0] + aside, l.from[1] + Math.min(y, 26), l.from[2] - 0.2 * Math.min(a, 12) ** 2];
         const w = free.map((v, n) => mix(v, q[n], k));
         w[0] += 0.12 * sin(t * 0.55 + i * 2);
-        put(...w, 1.15 * ease(a / 0.35), 1.15 * ease((a - 0.12) / 0.25), 0.07 * sin(t * 0.7 + i), 0.05 * cos(t * 0.6 + i), 2 + i * 0.13);
+        put(
+          ...w,
+          1.15 * ease(a / 0.35),
+          1.15 * ease((a - 0.12) / 0.25),
+          0.07 * sin(t * 0.7 + i),
+          0.05 * cos(t * 0.6 + i),
+          2 + i * 0.13,
+        );
         if (k > 0.9) lifts.push([...w, k, s]);
       }
-      const glow = Math.max(busy * ease((now + (c < 1 ? 0.1 : 0)) / 0.14) * (1 - ease((now - 0.62) / 0.2)) * 2.4, air * (1 - ease((u - 2.65) / 0.3)) * 5.5, lit * 5.5, mine.length && air ? 2.2 : 0);
+      const glow = Math.max(
+        busy * ease((now + (c < 1 ? 0.1 : 0)) / 0.14) * (1 - ease((now - 0.62) / 0.2)) * 2.4,
+        air * (1 - ease((u - 2.65) / 0.3)) * 5.5,
+        lit * 5.5,
+        mine.length && air ? 2.2 : 0,
+      );
       const above = mix(hands[1] + 0.25, b.y + 3.1, air);
       lamp = [mix(hands[0], b.x, air), above, mix(hands[2] + 0.1, b.z + 0.5, air), glow + 0.25];
     },

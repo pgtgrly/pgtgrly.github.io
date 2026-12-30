@@ -78,16 +78,23 @@ export function letters(heading, { gap, rows = 1 }) {
       const r = range.getBoundingClientRect(),
         m = c.measureText(letter);
       if (!r.width) return;
-      const base = r.top + (r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent,
+      const base =
+          r.top +
+          (r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 +
+          m.fontBoundingBoxAscent,
         // the line runs in the middle of the stroke, so a little inside the letter
         w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
         h = m.actualBoundingBoxAscent,
         thin = h * 0.045;
       const lines = strokes.map((line) =>
-        line.map(([a, b]) => [r.left - m.actualBoundingBoxLeft + thin + a * (w - 2 * thin), base - thin - b * (h - 2 * thin)]),
+        line.map(([a, b]) => [
+          r.left - m.actualBoundingBoxLeft + thin + a * (w - 2 * thin),
+          base - thin - b * (h - 2 * thin),
+        ]),
       );
       const from = out.length;
-      for (let q = 0; q < rows; q++) for (const line of lines) along(line, gap, (q - (rows - 1) / 2) * gap * 0.95, out, from);
+      for (let q = 0; q < rows; q++)
+        for (const line of lines) along(line, gap, (q - (rows - 1) / 2) * gap * 0.95, out, from);
     });
   return out;
 }

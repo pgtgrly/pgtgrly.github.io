@@ -209,7 +209,13 @@ export function puppets(kit, { level, said }) {
           c.lineWidth = h * 0.05;
           c.lineCap = 'round';
           c.beginPath();
-          c.arc(x * w, y * h, r * h - h * 0.02, toy.paddle.angle - toy.paddle.half, toy.paddle.angle + toy.paddle.half);
+          c.arc(
+            x * w,
+            y * h,
+            r * h - h * 0.02,
+            toy.paddle.angle - toy.paddle.half,
+            toy.paddle.angle + toy.paddle.half,
+          );
           c.stroke();
         }
         for (let i = 0; i < b.length; i += NUMBERS) {

@@ -57,7 +57,11 @@ export function film(kit) {
   // colour with room for what is brighter than white, and with `deep` how far away it is
   function sheet(old, w, h, deep) {
     if (old && old.w === w && old.h === h) return old;
-    const s = old ?? { t: kit.texture(), f: gl.createFramebuffer(), d: deep && kit.texture(false, gl.NEAREST) };
+    const s = old ?? {
+      t: kit.texture(),
+      f: gl.createFramebuffer(),
+      d: deep && kit.texture(false, gl.NEAREST),
+    };
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, s.t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
@@ -65,7 +69,17 @@ export function film(kit) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, s.t, 0);
     if (s.d) {
       gl.bindTexture(gl.TEXTURE_2D, s.d);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.DEPTH_COMPONENT24,
+        w,
+        h,
+        0,
+        gl.DEPTH_COMPONENT,
+        gl.UNSIGNED_INT,
+        null,
+      );
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, s.d, 0);
     }
     return Object.assign(s, { w, h });

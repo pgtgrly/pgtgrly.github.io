@@ -33,7 +33,8 @@ if (await surface(canvas, { colour: null, depth: true })) await start();
 
 async function start() {
   const gl = canvas.getContext('webgl2');
-  const deepFilm = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+  const deepFilm =
+    gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
   gl.getExtension('OES_texture_float_linear');
   if (!deepFilm && level.now === 'full') level.down('light');
   const fine = level.now === 'full' && !!deepFilm;
@@ -62,7 +63,10 @@ async function start() {
 
   const h1 = document.querySelector('h1 span'),
     again = document.querySelector('[data-again]'),
-    papers = [...document.querySelectorAll('[data-paper]')].map((e) => ({ e, stage: e.querySelector('[data-show]') }));
+    papers = [...document.querySelectorAll('[data-paper]')].map((e) => ({
+      e,
+      stage: e.querySelector('[data-show]'),
+    }));
   let since = 0, // seconds since the first flame
     s0 = null, // the page, as drive.js measured it
     dt1 = 0;
@@ -110,7 +114,11 @@ async function start() {
     const m = document.querySelector('.menu').getBoundingClientRect(),
       per = metre(0, NAME);
     eye.set(way(0, aspect).at, way(0, aspect).look, way(0, aspect).high, aspect);
-    const c = eye.place((m.left + m.width / 2) / W * 2 - 1, 1 - ((m.top + y0 + m.height / 2) / H) * 2, NAME);
+    const c = eye.place(
+      ((m.left + m.width / 2) / W) * 2 - 1,
+      1 - ((m.top + y0 + m.height / 2) / H) * 2,
+      NAME,
+    );
     all.names(
       names,
       end,
@@ -208,7 +216,12 @@ async function start() {
     aim(s);
     const d = eye.front.map((v, i) => v + eye.right[i] * x * eye.across + eye.up[i] * y * eye.high),
       l = Math.hypot(...d);
-    all.push(eye.at, d.map((v) => v / l), [d[0] / l, 0.5, d[2] / l], 26);
+    all.push(
+      eye.at,
+      d.map((v) => v / l),
+      [d[0] / l, 0.5, d[2] / l],
+      26,
+    );
     const p = eye.water(x, y),
       wet = p && p[3] < 170 && eye.at[1] < 150;
     if (wet) parts.water.drop(p[0], p[2], 1);
@@ -232,7 +245,8 @@ async function start() {
       light = blend(hour(u), hour(0.12), dark);
     // before the first flame the night is darker
     if (u < 1) light.bright *= 0.6 + 0.4 * ease((t - 0.9) / 1.8);
-    all.again = (i, x, z) => (dark ? 1.5 * ease((night.k * 2.5 - 0.3 - Math.hypot(x - 10, z - 60) / 90) / 0.3) : 0);
+    all.again = (i, x, z) =>
+      dark ? 1.5 * ease((night.k * 2.5 - 0.3 - Math.hypot(x - 10, z - 60) / 90) / 0.3) : 0;
     // the boat first: the others keep out of its way
     const hang = [];
     ship.set({ u, eye, t, put: (...l) => hang.push(l), calm: s.calm, lit: dark });
@@ -401,8 +415,20 @@ async function start() {
       }
       // no more of the picture than it takes
       const k1 = canvas.height / s.H;
-      if (!s.gone) only((p.x - p.w * 0.75) * k1, (s.H - y - p.h / 2 - p.w * 0.6) * k1, p.w * 1.5 * k1, (p.h + p.w * 1.1) * k1);
-      parts.lanterns.paper([...at, size, burn, 0, 0, 0.37], tall, { ...v, even: 1, play, stage, puppets: show.t });
+      if (!s.gone)
+        only(
+          (p.x - p.w * 0.75) * k1,
+          (s.H - y - p.h / 2 - p.w * 0.6) * k1,
+          p.w * 1.5 * k1,
+          (p.h + p.w * 1.1) * k1,
+        );
+      parts.lanterns.paper([...at, size, burn, 0, 0, 0.37], tall, {
+        ...v,
+        even: 1,
+        play,
+        stage,
+        puppets: show.t,
+      });
       if (!s.gone) gl.disable(gl.SCISSOR_TEST);
       gl.enable(gl.DEPTH_TEST);
     }
