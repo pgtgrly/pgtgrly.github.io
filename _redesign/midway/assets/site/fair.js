@@ -30,21 +30,30 @@ const STALLS = [
 export const MASTS = 9,
   RING = 21.5;
 
-export function fairground(joints, fine) {
+// in steps, so that a weak phone can answer between them
+export function* fairground(joints, fine) {
   const y = yard(fine),
     { s, dice } = y;
   chairRide(y, joints.ride);
+  yield;
   carousel(y, joints.carousel);
+  yield;
   bigWheel(y, joints.wheel);
+  yield;
   const steam = organ(y, joints.band);
+  yield;
   engine(y, joints.gears);
+  yield;
   office(y);
-  for (const [a, r, k] of STALLS)
+  yield;
+  for (const [a, r, k] of STALLS) {
     stall(y, [r * sin(a), 0, r * cos(a)], a + PI, k, { wide: 4.2 + (k % 3) * 0.5 });
+    yield;
+  }
   // a second row looks the other way, at the lane between the organ and the engine
-  for (const [x, z, k] of [[4.6, -23.4, 4], [10.2, -22.6, 0], [22.4, -24.6, 1], [22.6, -48.4, 2], [34, -51.5, 3]]) stall(y, [x, 0, z], z < -40 ? -0.4 : PI + x * 0.012, k, { wide: 4.4 }); // prettier-ignore
+  for (const [x, z, k] of [[4.6, -23.4, 4], [10.2, -22.6, 0], [22.4, -24.6, 1], [22.6, -48.4, 2], [34, -51.5, 3]]) { stall(y, [x, 0, z], z < -40 ? -0.4 : PI + x * 0.012, k, { wide: 4.4 }); yield; } // prettier-ignore
   helter(y, [-34, 0, 12]);
-  for (const [x, z, r, k] of [[-26, 40, 9.5, 0], [34, 40, 7, 1], [-46, -34, 8.5, 3], [27, -36, 4.2, 3], [34.6, -31, 4, 1], [42.5, -35.5, 5, 0], [35, -43, 4.6, 2], [52, -44, 6, 1], [28, -52, 5.4, 0], [40, -56, 6.4, 2]]) bigTop(y, [x, 0, z], r, k); // prettier-ignore
+  for (const [x, z, r, k] of [[-26, 40, 9.5, 0], [34, 40, 7, 1], [-46, -34, 8.5, 3], [27, -36, 4.2, 3], [34.6, -31, 4, 1], [42.5, -35.5, 5, 0], [35, -43, 4.6, 2], [52, -44, 6, 1], [28, -52, 5.4, 0], [40, -56, 6.4, 2]]) { bigTop(y, [x, 0, z], r, k); yield; } // prettier-ignore
   balloon(y, [55, 10, -27], 5);
 
   // masts in a ring round the ride, a rope of lamps from one to the next, and more ropes out over the road
@@ -64,14 +73,17 @@ export function fairground(joints, fine) {
       y.post([far1[0], 0, far1[2]], 4.4, 0.06, OF.iron);
     }
   }
+  yield;
   // over the lane they hang closer
   for (let i = 0; i < 7; i++) {
     const x = -5 + i * 3.3;
     y.rope([x, 5.3, -23.2], [x + 1.6, 5.9, -39.5], { sag: 0.9, every: 0.7, how: { hue: [0, 0, 1, 0, 2, 0, 4][i], as: i % 2 ? CHASE : undefined }, flags: fine && i % 2 ? 0.8 : 0 }); // prettier-ignore
   }
   for (const [a, r] of [[2.86, 26], [2.5, 27], [2.1, 28], [1.7, 27], [1.1, 27], [0.75, 27], [0.3, 28], [-0.2, 27], [-0.6, 27], [-1.1, 27], [-1.55, 27], [-2.05, 27], [2.2, 37], [1.95, 33], [2.62, 49]]) lantern(y, [r * sin(a), 0, r * cos(a)], a); // prettier-ignore
+  yield;
   gate(y, [6, 0, 50]);
   trees(y);
+  yield;
   town(y);
   return { ...y, steam };
 
@@ -112,7 +124,7 @@ export function fairground(joints, fine) {
       const a = (i / 40) * TAU,
         b = ((i + 1) / 40) * TAU,
         r = 420 + 60 * sin(i * 1.7),
-        q = 420 + 60 * sin((i + 1) * 1.7),
+        q = 420 + 60 * sin(((i + 1) % 40) * 1.7),
         h = (n) => 34 + 16 * sin(n * 0.9 + 1) + 12 * sin(n * 2.3);
       s.sheet([r * sin(a), 0, r * cos(a)], [q * sin(b), 0, q * cos(b)], [r * 1.12 * sin(a), h(i % 40), r * 1.12 * cos(a)], [q * 1.12 * sin(b), h((i + 1) % 40), q * 1.12 * cos(b)], OF.hill); // prettier-ignore
     }

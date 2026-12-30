@@ -20,7 +20,7 @@ const query = new URLSearchParams(location.search);
 // lets the page answer before the next piece of work
 const breath = () => new Promise((go) => setTimeout(go));
 // until the card has drawn all that it was given. Otherwise the page stands still when it wants to show the first picture
-async function drawnAll(gl) {
+export async function drawnAll(gl) {
   const all = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
     from = performance.now();
   gl.flush();

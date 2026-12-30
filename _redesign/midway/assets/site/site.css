@@ -146,6 +146,10 @@
 :is(.lit, .developing) .stop:not(.top) {
   margin-bottom: var(--way);
 }
+/* a board that swings out never makes the page wider: a phone would show it smaller then */
+.stop {
+  overflow-x: clip;
+}
 .stop > .words {
   position: relative;
 }

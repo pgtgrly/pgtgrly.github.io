@@ -141,17 +141,20 @@ export function boards(kit, { fine }) {
   gl.bindVertexArray(null);
   return {
     // b: { x, y } its middle in the window, { w, h }, kind, angle, cuts
-    draw(b, { W, H, v, loud = 0, sharp }) {
+    draw(b, { W, H, v, loud = 0, sharp, cut }) {
       const up = Math.max(0, Math.min(b.gap ?? 1e4, b.y - b.h / 2 + 40)) + 8;
       const base = { ...v, window1: [W, H], swing: [b.angle, 0, b.h / 2 + HOOK], deep1: -1, evening: v.card };
+      const tilt = Math.abs(Math.sin(b.angle));
       gl.bindVertexArray(all);
       if (up > 8 && b.y - b.h / 2 < H + 20)
         for (const x of [-1, 1]) {
+          cut?.(b.x + x * b.w * 0.36, b.y - b.h / 2 - up / 2, 10 + tilt * (up + HOOK), up / 2 + 10);
           kit.use(links, { ...base, where: [b.x + x * b.w * 0.36, b.y - b.h / 2 - up / 2 + 8, 6, up / 2], swing: [b.angle, -x * b.w * 0.36, HOOK - up / 2 + 8] }); // prettier-ignore
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
       const cuts = new Float32Array(12).fill(1e4);
       b.cuts?.slice(0, 12).forEach((y, i) => (cuts[i] = y));
+      cut?.(b.x, b.y, b.w / 2 + AROUND + tilt * (b.h + HOOK), b.h / 2 + AROUND + tilt * b.w);
       kit.use(look, { ...base, where: [b.x, b.y, b.w / 2 + AROUND, b.h / 2 + AROUND], size: [b.w / 2, b.h / 2], kind: KINDS[b.kind], cuts, loud, sharp }); // prettier-ignore
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },

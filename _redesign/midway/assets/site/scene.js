@@ -8,7 +8,7 @@ import { surface } from './surface.js';
 import { clip, ease, random, TAU } from './paintbox.js';
 import { list, nameRows } from './words.js';
 import { loaded } from './faces.js';
-import { drive } from './drive.js';
+import { drive, drawnAll } from './drive.js';
 import { camera } from './eye.js';
 import { way, during, seated } from './path.js';
 import { hour } from './hours.js';
@@ -44,7 +44,8 @@ const WAYS = [
   [-9, -23, -18, -15.5],
   [-8.5, -19.5, -2.5, -34],
   [-3, -30.6, 20, -33],
-  [-4, -34, 23, -38],
+  [-4, -34, 10.6, -37],
+  [21.4, -38, 31, -33],
   [3, -28.6, 14, -31],
   [32, -13, 45, -27],
   [30, -25, 47, -29],
@@ -100,7 +101,9 @@ async function start() {
     dice,
     [
       [ORGAN_AT.at[0] + 0.7, ORGAN_AT.at[2] + 5.5, Math.PI + ORGAN_AT.turn, 7],
-      [ENGINE.at[0] + 1.4, ENGINE.at[2] + 5.4, Math.PI + ENGINE.turn, 5],
+      // on both sides of the engine: nobody stands in front of Fetch
+      [ENGINE.at[0] + 4.8, ENGINE.at[2] + 5, Math.PI + ENGINE.turn, 2.6],
+      [ENGINE.at[0] - 4.6, ENGINE.at[2] + 5.4, Math.PI + ENGINE.turn, 2.6],
       [36.4, -18.6, 1.7, 3],
       [28.6, -14.4, 2.2, 4],
       [2.6, -34.4, 3.1, 6],
@@ -117,7 +120,7 @@ async function start() {
   const at = joints.of;
   sofar(0.08);
   await breath();
-  const fair = fairground({ ride: at('ride'), carousel: at('carousel'), wheel: at('wheel'), band: at('band'), gears: at('gear') }, fine); // prettier-ignore
+  const fair = await slowly(fairground({ ride: at('ride'), carousel: at('carousel'), wheel: at('wheel'), band: at('band'), gears: at('gear') }, fine)); // prettier-ignore
   await breath();
   await loaded;
   // the letters, their lamps, and the chairs that hang with them
@@ -271,16 +274,21 @@ async function start() {
       gl.scissor(0, 0, 1, 1);
       parts.steam.blow([0, 2, 0]);
       parts.paper.throw([0, 9, 0], s0.t);
+      // the parts one after the other, and the whole of it at each stop
+      for (let only = 0; only < 9; only++) {
+        draw({ ...s0, u: 2, gone: true, only });
+        await drawnAll(gl);
+      }
       for (const u of [1, 2, 3, 4]) {
         draw({ ...s0, u, gone: true });
-        await breath();
+        await drawnAll(gl);
       }
       // and every toy, last the one that is seen first, so that its letters are there
       for (const app of [...list.filter((a) => a !== s0.app), s0.app]) {
         show.change(app);
         show.step(0.02, 0, 0);
         draw({ ...s0, u: 2, gone: true });
-        await breath();
+        await drawnAll(gl);
       }
       show.change(null);
       parts.paper.clear();
@@ -391,7 +399,7 @@ async function start() {
   // At the top of the wheel the evening ends: the letters go out one after the other and hang down, then the last lamp
   function evening(s, dt) {
     const last1 = hung.filter((h) => !h.chair).length;
-    there = s.u > 3.96 && !s.calm && !s.held ? there + dt : 0;
+    there = s.u > 3.96 && !s.calm ? there + dt : 0;
     if (!there) late = 6;
     hung.forEach((h, i) => {
       const from = late + (h.chair ? 0.2 * (i % 9) : (last1 - 1 - i) * 0.42),
@@ -510,41 +518,65 @@ async function start() {
       some('cabin', at('cabin'), WHEEL_AT.cabins);
       some('fair', 0, 1);
     };
+    // under this row of the picture there is no sky, from 0 at the bottom to 1
+    const horizon = ({ lift, roll, high, at: [, y] }) => {
+      const side = Math.abs((high * canvas.width) / canvas.height / Math.cos(lift) * Math.sin(roll)); // prettier-ignore
+      return clip(0.47 - (0.5 * (Math.tan(lift) + side + y / 500)) / (high * Math.cos(roll)));
+    };
+    // before the first picture each part is drawn alone once
+    let part = 0;
+    const turn = () => s.only === undefined || s.only === part++;
     const scene = (v, puddles) => {
       gl.disable(gl.BLEND);
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
       gl.depthMask(true);
-      things(v);
-      parts.paper.draw(v, s.t);
-      if (puddles)
+      if (turn()) things(v);
+      if (turn()) parts.paper.draw(v, s.t);
+      if (puddles && turn())
         parts.ground({
           ...v,
           under: parts.film?.under.t ?? parts.tile.t,
           size: [canvas.width, canvas.height],
         });
-      kit.use(parts.sky, v);
-      kit.fill();
+      const low = s.gone || fine ? 0 : horizon(w) * canvas.height;
+      if (low < canvas.height && turn()) {
+        if (low) gl.enable(gl.SCISSOR_TEST);
+        if (low) gl.scissor(0, low, canvas.width, canvas.height - low);
+        kit.use(parts.sky, v);
+        kit.fill();
+        if (low) gl.disable(gl.SCISSOR_TEST);
+      }
       gl.enable(gl.BLEND);
       gl.depthMask(false);
-      parts.lines(v);
+      if (turn()) parts.lines(v);
       gl.enable(gl.BLEND);
       gl.depthMask(false);
-      if (puddles && u > 0.5 && u < 2.2) parts.steam.draw(v);
+      if (puddles && u > 0.5 && u < 2.2 && turn()) parts.steam.draw(v);
       gl.blendFunc(gl.ONE, gl.ONE);
       gl.depthMask(false);
-      parts.lamps.draw(v);
+      if (turn()) parts.lamps.draw(v);
+    };
+    // a board costs only the part of the window that it covers
+    const cut = (x, y, w2, h2) => {
+      const k = canvas.height / s.H,
+        x0 = clip((x - w2) / s.W) * canvas.width,
+        y0 = clip(1 - (y + h2) / s.H) * canvas.height;
+      gl.scissor(x0, y0, Math.min(2 * w2 * k, canvas.width - x0) + 1, clip(1 - (y - h2) / s.H) * canvas.height - y0 + 1); // prettier-ignore
     };
     const words = (v) => {
+      if (!turn()) return;
+      if (!s.gone) gl.enable(gl.SCISSOR_TEST);
       for (const c of cards) {
         const y = c.y - scrollY;
         if (!s.gone && (y - c.h / 2 > s.H + 60 || y + c.h / 2 < -60)) continue;
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         const w1 = { ...v, card: light.card };
-        parts.boards.draw({ ...c, y }, { W: s.W, H: s.H, v: w1, sharp: canvas.height / s.H, loud: loud && c.kind === 'book' ? 1 : 0 }); // prettier-ignore
+        parts.boards.draw({ ...c, y }, { W: s.W, H: s.H, v: w1, sharp: canvas.height / s.H, loud: loud && c.kind === 'book' ? 1 : 0, cut: s.gone ? null : cut }); // prettier-ignore
         if (c.show) show.draw({ x: c.show.x, y: c.show.y - scrollY, W: s.W, H: s.H, swing: [c.angle, c.x - c.show.x, c.show.y - c.y + c.h / 2 + HOOK], v: w1 }); // prettier-ignore
       }
+      if (!s.gone) gl.disable(gl.SCISSOR_TEST);
     };
     kit.onto(null);
     if (parts.film) {
@@ -561,7 +593,7 @@ async function start() {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       const v = from(eye, 1);
       scene(v, true);
-      parts.dust(v);
+      if (turn()) parts.dust(v);
       f.develop();
       f.show({ much: 0.04, time: s.t, lens: { near: eye.near, far: eye.far, focus: 14, open: 0.0007 } });
       words(v);
@@ -574,8 +606,8 @@ async function start() {
       gl.depthMask(true);
       words(v);
       scene(v, true);
-      if (w.at[1] < 12) parts.lamps.draw(v, 1);
-      parts.dust(v);
+      if (w.at[1] < 12 && s.only === undefined) parts.lamps.draw(v, 1);
+      if (turn()) parts.dust(v);
     }
     gl.disable(gl.BLEND);
     gl.depthMask(true);
