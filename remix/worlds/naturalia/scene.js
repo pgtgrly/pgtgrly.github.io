@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{whenIdle,whileVisible}from'/remix/parts/visible.js';
-import{lowPower}from'/remix/parts/surface.js';
+import{caughtUp,lowPower}from'/remix/parts/surface.js';
 import{open}from'./folio/gl.js';
 import{Press}from'./folio/press.js';
 import{Sheet}from'./folio/sheet.js';
@@ -231,6 +231,17 @@ if(top<scrollY+book.H&&top+height>scrollY)wake();
 setTimeout(idle,60);
 };
 setTimeout(idle,1200);
+
+const left=()=>sheets.reduce((n,s)=>n+(s.due?1+(s.plate.needs?.length??0):0),0);
+const whole=async()=>{
+for(let s;window.loading.on&&(s=sheets.find((one)=>one.due));){
+s.ready();
+window.loading.to(1-left()/jobs);
+await caughtUp(gl);
+}
+};
+const jobs=Math.max(1,left());
+window.loading?.wait(whole());
 }
 window.world={
 run:(n)=>{

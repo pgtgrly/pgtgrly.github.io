@@ -40,6 +40,11 @@ await nextFrame();
 }
 
 
+
+export const early=(gl)=>
+!!globalThis.window?.loading?.on||!!gl.getExtension('KHR_parallel_shader_compile');
+
+
 export async function prepared(gl,programs){
 const batch=batches.get(gl)||[];
 batches.delete(gl);
@@ -65,6 +70,16 @@ const program=renderer.properties.get(material).currentProgram;
 if(program?.program)pending.add(program);
 }
 if(pending.size)await waitFor(gl,pending,(p)=>!p.program||p.isReady());
+}else if(globalThis.window?.loading?.on){
+
+let since=performance.now();
+for(const material of materials){
+const program=renderer.properties.get(material).currentProgram;
+if(program?.program)program.getUniforms();
+if(performance.now()-since<40)continue;
+await new Promise((go)=>setTimeout(go));
+since=performance.now();
+}
 }
 return scene;
 }

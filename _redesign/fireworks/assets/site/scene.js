@@ -176,7 +176,9 @@ if (!band) {
       more();
       still0(state.pin, q.has('at') ? +q.get('at') : null);
     }
-  } else
+  } else {
+    let there;
+    window.loading?.wait(new Promise((go) => (there = go)));
     setTimeout(
       () => {
         try {
@@ -185,15 +187,20 @@ if (!band) {
             sky.folk(e.data, out);
             if (e.data) return;
             w.terminate();
+            there?.();
             if (still && state.shown > 4) still0(state.shown);
           };
-          w.onerror = () => w.terminate();
+          w.onerror = () => {
+            w.terminate();
+            there?.();
+          };
         } catch {
-          /* the plain ones will do */
+          there?.(); // the plain ones will do
         }
       },
-      where() > 3 ? 0 : 2500,
+      window.loading?.on || where() > 3 ? 0 : 2500,
     );
+  }
 }
 window.world = { run, show, sky, tap, still0, tick };
 addEventListener('resize', () => {

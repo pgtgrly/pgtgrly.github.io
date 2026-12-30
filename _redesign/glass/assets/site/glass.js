@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A great window in a dark hall. This file puts the parts together and keeps them going.
+import { early } from './linking.js';
 import { whileVisible } from './visible.js';
 import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
@@ -167,7 +168,7 @@ export async function begin() {
   measure();
   jump();
   place();
-  if (w.look.r.getContext().getExtension('KHR_parallel_shader_compile')) await w.look.warm(w.scene, w.cam);
+  if (early(w.look.r.getContext())) await w.look.warm(w.scene, w.cam);
   const restore = bookmark('.slab');
   hands();
   keys();

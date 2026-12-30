@@ -491,7 +491,7 @@ log.classList.toggle('on',u>0.25&&!!(x||y));
 }
 }
 function adapt(raw){
-if(still||document.hidden||(!built&&raw<0.12))return;
+if(still||document.hidden||window.loading?.busy||(!built&&raw<0.12))return;
 raw=Math.min(raw,0.5);
 if(raw>(look.low?1/24:1/38)){
 slow+=raw;
@@ -537,6 +537,9 @@ active=requestAnimationFrame(frame);
 }
 
 
+let whole;
+const all=new Promise((go)=>(whole=go));
+signal.addEventListener('abort',()=>whole(),{once:true});
 const work=plan.build(w),
 slice=(ms)=>{
 const end=performance.now()+ms;
@@ -547,7 +550,10 @@ built=true;
 upTo=99;
 return;
 }
-if(typeof r.value==='number')upTo=r.value;
+if(typeof r.value==='number'){
+upTo=r.value;
+if(ready)window.loading?.to(0.3+(0.6*upTo)/(stops.length||upTo||1));
+}
 if(r.value!=null)return r.value;
 }while(performance.now()<end);
 };
@@ -673,6 +679,27 @@ was=-9;
 later();
 }
 };
+
+
+const lamps=async()=>{
+const known=new Set();
+for(
+let v=0;
+v<side.length&&window.loading?.spare()&&!soft&&!look.low&&!signal.aborted;
+v+=0.25
+){
+hour(v);
+for(const p of w.parts)if(p.group)p.group.visible=v>=p.from&&v<p.to;
+let lit='';
+scene.traverseVisible((o)=>{
+if(o.isLight)lit+=o.type+ +o.castShadow;
+});
+const here=scene.children.filter((o)=>o.visible&&!known.has(lit+o.id));
+for(const o of here)known.add(lit+o.id);
+if(here.length)await look.link(here,scene,cam);
+}
+hour(place());
+};
 const make=async()=>{
 timer=building=null;
 if(signal.aborted)return;
@@ -680,7 +707,10 @@ if(document.hidden){
 document.addEventListener('visibilitychange',make,{once:true,signal});
 return;
 }
-const r=slice(look.low?(!ready||waiting(u)?8:4):!ready?14:waiting(u)?16:7);
+const held=window.loading?.on;
+const r=slice(
+held?24:look.low?(!ready||waiting(u)?8:4):!ready?14:waiting(u)?16:7,
+);
 
 
 if(r?.then){
@@ -703,9 +733,13 @@ wake();
 }
 if(band&&!plan.band?.all)return;
 }else if(still&&(r!=null||built))later();
-if(r!=='open'&&(r!=null||built))look.warm(scene,cam);
+if(r!=='open'&&(r!=null||built)){
+const warm=look.warm(scene,cam);
+if(built)warm.then(lamps).then(whole,whole);
+}
+if(built&&r==='open')lamps().then(whole,whole);
 if(!built){
-if(ready)timer=setTimeout(make,waiting(u)?0:9);
+if(ready)timer=setTimeout(make,held||waiting(u)?0:9);
 else building=requestAnimationFrame(make);
 }
 };
@@ -725,6 +759,7 @@ if(band&&!still){
 addEventListener('scroll',wake,{passive:true,signal});
 addEventListener('resize',wake,{signal});
 }
+if(!band)window.loading?.wait(all);
 make();
 return w;
 }

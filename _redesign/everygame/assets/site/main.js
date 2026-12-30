@@ -376,6 +376,8 @@ async function begin() {
     addEventListener('scroll', wake, { passive: true });
     wake();
   }
+  // Nobody scrolls yet: switch on all the machines, the ten strips at the end too
+  if (!lowPower && pin === null) window.loading?.wait(all());
   D.documentElement.classList.add('ready');
   // Prepare the earlier machines between frames. The late 3D ages load
   // as the rally comes within one stop, before the final ten strips.
@@ -387,6 +389,14 @@ async function begin() {
     if (document.hidden) await whenVisible();
     await show.prepare(i);
   }
+}
+// A new size of the window begins the ten strips again, so look until every one of them is there
+async function all() {
+  while (window.loading.on && !show.whole) {
+    await show.prepareFan();
+    await new Promise((go) => setTimeout(go, 30));
+  }
+  note('all');
 }
 addEventListener('resize', resize);
 begin();

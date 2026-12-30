@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{compileScene}from'/remix/parts/linking.js';
+import{compileScene,early}from'/remix/parts/linking.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
+import{fetched}from'/remix/parts/kit/fetch.js';
 import{U,Shade}from'./wok/light.js';
 import{Strands}from'./wok/strands.js';
 import{Noodles}from'./wok/noodles.js';
@@ -246,6 +247,7 @@ sizzle(dt);
 draw();
 
 slow=slow*0.95+(dt>SLOW?0.05:0);
+if(window.loading?.busy)slow=0;
 if(slow>0.75&&scale>0.5){
 scale=Math.max(0.5,scale*0.82);
 slow=0;
@@ -273,7 +275,7 @@ const initial=rows.findIndex((row)=>row.getBoundingClientRect().bottom>innerHeig
 make(
 Q.has('u')?Math.min(rows.length-1,Math.max(0,Math.round(+Q.get('u')||0))):Math.max(0,initial),
 );
-if(gl.getContext().getExtension('KHR_parallel_shader_compile'))await compileScene(gl,scene,cam);
+if(early(gl.getContext()))await compileScene(gl,scene,cam);
 const restore=bookmark('.row');
 document.documentElement.classList.add('js');
 page.start(stall,()=>shots[on]?.made);
@@ -356,5 +358,22 @@ last=time;
 },
 });
 }
+
+if(window.loading?.on&&!lowPower)
+window.loading.wait(
+(async()=>{
+const linking=[];
+for(let k=0;k<shots.length;k++){
+make(k);
+linking.push(compileScene(gl,scene,cam));
+window.loading.to((k+0.5)/shots.length);
+await new Promise((go)=>requestAnimationFrame(go));
+}
+await Promise.all(linking);
+const main=new T.WebGLRenderTarget(4,4);
+await fetched(gl,scene,cam,{main});
+main.dispose();
+})(),
+);
 document.documentElement.classList.add('lit');
 document.title+=' ready';

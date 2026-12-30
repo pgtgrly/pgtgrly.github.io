@@ -182,7 +182,19 @@ if(!queue.length||at!==all)return;
 one();
 if(queue.length)whenIdle(next,{timeout:700});
 };
-whenIdle(next,{timeout:700});
+
+if(window.loading?.on)
+window.loading.wait(
+(async()=>{
+await null;
+for(const many=queue.length;queue.length&&at===all;){
+one();
+window.loading.to(1-queue.length/many);
+await new Promise((go)=>setTimeout(go,0));
+}
+})(),
+);
+else whenIdle(next,{timeout:700});
 }
 at=all;
 measure();
@@ -372,7 +384,7 @@ let then=0;
 let[slow,count]=[0,0];
 
 function pace(ms){
-if(ms>400)return;
+if(ms>400||window.loading?.busy)return;
 slow+=ms;
 if(++count<PATIENCE)return;
 if(slow/count>SLOW&&fine>COARSE){

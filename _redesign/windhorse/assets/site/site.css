@@ -525,7 +525,7 @@ html:not(.js) .front {
 html:not(.js) :is(.panel, [data-sound]) {
   display: none;
 }
-html:not(.js) .s-name {
+html:not(.js, [data-loading]) .s-name {
   min-height: 0;
   padding-top: 52.5vw;
   background:

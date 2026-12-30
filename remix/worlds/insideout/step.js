@@ -47,7 +47,7 @@ for(let i=0;i<2;i++)lean[i]+=(at_[i]-lean[i])*k(3.5);
 if(live)state.u=where();
 else state.u=round(where());
 if(pin!=null&&pinned!=null)state.u=pinned;
-if(state.intro<1){
+if(state.intro<1&&!window.loading?.on){
 state.intro=min(1,state.intro+dt/2.3);
 if(scrollY>40)state.intro=1;
 }

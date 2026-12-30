@@ -97,6 +97,7 @@ class Page {
     else ready();
   }
   #hurry(gap, t) {
+    if (window.loading?.busy) return;
     this.slow = this.slow * 0.92 + gap * 0.08;
     if (this.slow < SLOW || this.scale < LEAST || t < 4000) return;
     this.scale *= 0.82;
@@ -165,6 +166,7 @@ async function begin() {
   light.check();
   const all = foldAll(models, () => page.wake()).then(() => scene.duo.open(models));
   if (pinned || still || calm) await all;
+  window.loading?.wait(all);
   // The unrolled page stays readable while the models fold. Now the
   // captions take their places on the table, including the one in use.
   const restore = bookmark('.act');

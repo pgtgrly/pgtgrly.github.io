@@ -117,5 +117,8 @@ export async function comic(box, asked, lost) {
     book.stale();
   });
   if (!pinned) book.run();
-  return book.open(pinned ? 0 : undefined);
+  // behind the loader all panels are made, without a breath in between
+  const whole = book.open(pinned || window.loading?.on ? 0 : undefined);
+  window.loading?.wait(whole);
+  return whole;
 }

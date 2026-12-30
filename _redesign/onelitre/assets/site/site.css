@@ -430,7 +430,7 @@ html:not(.js) .act > * {
   margin: 0 0 1.6rem;
   padding: 0;
 }
-html:not(.js) .town {
+html:not(.js, [data-loading]) .town {
   padding-top: calc(52.5vw + 1.4rem);
   background: url(/assets/site/og.jpg) 50% 0 / 100% auto no-repeat;
 }
@@ -503,7 +503,7 @@ html:not(.js) .writing li {
   border-bottom: 3px solid #1a6cf0;
   padding-bottom: 0.4rem;
 }
-html:not(.js) .inner .mast::before {
+html:not(.js, [data-loading]) .inner .mast::before {
   content: '';
   display: block;
   height: 28.4vw;

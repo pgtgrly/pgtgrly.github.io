@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One strand of wool. It is knitted into everything here, from the name to the last sheep, and it can be pulled out again.
+import { early } from './linking.js';
 import { whileVisible } from './visible.js';
 import { dwell } from './dwell.js';
 import { bookmark } from './reader.js';
@@ -562,7 +563,7 @@ window.world = w;
 let last = 0,
   slow = 0;
 const adapt = (raw) => {
-  if (still || document.hidden || raw > 1.5) return;
+  if (still || document.hidden || raw > 1.5 || window.loading?.busy) return;
   slow = raw > 1 / 36 ? slow + Math.min(raw, 0.5) : Math.max(0, slow - raw * 0.5);
   if (slow > 1.4 && look.scale > 0.4) {
     slow = -1;
@@ -643,7 +644,7 @@ const go = async () => {
         from = performance.now();
       }
     }
-    if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+    if (early(look.r.getContext())) await look.warm(scene, cam);
     fit();
     if (!band) measure();
     const restoreReading = bookmark('.part');
@@ -681,18 +682,23 @@ const go = async () => {
   const next = async () => {
     const d = job.next().done;
     if (!d) return setTimeout(next, 0);
-    if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+    if (early(look.r.getContext())) await look.warm(scene, cam);
     fit();
     const restoreReading = bookmark('.part');
     root.classList.add('lit', 'developing');
     if (!band) measure();
     restoreReading((i, _part, control) => labelsAt.go(i, control));
     done();
-    if (!band && !soft && scrollY < 40) {
+    if (window.loading?.on) window.loading.wait(look.warm(scene, cam));
+    // the last letters are knitted where somebody can see it
+    const knit = () => {
+      if (band || soft || scrollY >= 40) return;
       N.value = state.word.n * 0.88;
       rope.rest = 0.2;
       state.word.show(N.value);
-    }
+    };
+    knit();
+    if (window.loading?.on) window.loading.opened.then(knit);
     last = performance.now();
     whileVisible(frame, {
       target: band ? cv : null,
