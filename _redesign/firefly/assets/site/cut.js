@@ -103,7 +103,7 @@ vec3 water(vec2 v) {
   vec2 at = vec2(p.x + a * 9.0 * rough + r.y * 90.0, (line - s) * 0.42 + a * 16.0 * rough + r.z * 160.0);
   c += vec3(0.8, 0.9, 1.0) * (stars(at, 17.0, time) + 0.6 * stars(at + 5.0, 8.0, time)) * (0.55 + 0.9 * a) * smoothstep(0.0, 0.09, near);
   float g = dot(L.rgb, vec3(1.0, 0.8, 0.45));
-  g /= 1.0 + 0.45 * g;
+  g /= 1.0 + 0.62 * g;
   c += spill * g * 0.5 + green * g * g * 0.24 + warm * (L.a * 0.5 + M.y * 0.3) + air * 0.0;
   c += (green * M.x * 0.5 + vec3(0.35, 0.5, 0.8) * 0.13) * smoothstep(0.34, 0.8, a + r.x * 2.5 + abs(r.z) * 9.0);
   return c;

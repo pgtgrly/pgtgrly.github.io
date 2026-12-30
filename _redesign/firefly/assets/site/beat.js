@@ -25,8 +25,9 @@ const soft = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 export function flash(x, every) {
   const t = (x + RISE / every) % 1,
     s = t * every,
-    fall = min(FALL, every - RISE - STAY - 0.05);
-  return soft(s / RISE) * (1 - soft((s - RISE - STAY) / fall));
+    stay = STAY + max(0, every - 1.5) * 0.55, // a slow beat leaves time to read what they write
+    fall = min(FALL, every - RISE - stay - 0.05);
+  return soft(s / RISE) * (1 - soft((s - RISE - stay) / fall));
 }
 
 export function beat({ every = REST, from = 0 } = {}) {

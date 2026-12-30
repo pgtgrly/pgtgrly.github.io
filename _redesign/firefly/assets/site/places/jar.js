@@ -158,8 +158,21 @@ export function jar(tools) {
           0.05,
           { haze: 0.34, flip: r() < 0.5, close: 5, part: i < 2.5 ? -1 : 1, tint: [0.46, 0.5, 0.74] },
         );
-    // the ones that were always free
+    // the ground it stands on, and what one comes through on the way to it: all of that is behind us at the stop
+    for (const [z, y] of [[Z - 2.4, 0.9], [Z - 7, 0.4], [Z + 6, 2.6], [Z + 13, 3.3]]) // prettier-ignore
+      for (const s of [-1, 1]) stuff.stand('slope', glass.x + s * 7.4, glass.y + y + 0.2 * s, z - 0.1 * s, 0.03, { haze: 0.03, close: 4, flip: s > 0 }); // prettier-ignore
     const perches = [];
+    for (let i = 0; i < 16; i++) {
+      const at = (i + r() * 0.7) / 16 - 0.5,
+        upright = i % 3 !== 1,
+        z = -132.6 - (i % 4) * 1.8,
+        [x, y] = path.near(z);
+      if (Math.abs(at) > 0.09) stuff.stand(['grass0', 'fern', 'plum', 'grass2', 'heart', 'grass1'][i % 6], x + at * 11, y + 4.6 - 1.2 * Math.abs(at) + r() * 0.6, z, mix(0.011, 0.017, r()), upright && i % 6 !== 2 ? { upright, sway: 0.07, close: 3 } : { turn: -PI / 2 + at * 2.2, bend: at * 1.2, sway: 0.06, close: 3 }); // prettier-ignore
+      if (i % 2)
+        perches.push({ x: x + at * 9, y: y + 1.5 + 2.6 * r(), z: z - r(), r: 0.17, throws: 2, group: 0 });
+    }
+    // the ones that were always free
+
     for (let i = 0; i < MANY[level()]; i++) {
       const z = Z - mix(1.2, 24, r()),
         side = r() < 0.5 ? mix(-0.05, 0.22, r()) : mix(0.78, 1.05, r()),

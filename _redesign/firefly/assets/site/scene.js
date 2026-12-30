@@ -26,8 +26,8 @@ import { pair } from './pair.js';
 import { flora } from './flora.js';
 
 const DARK = 0.5, // seconds: the page's own name goes out
-  AGREE = 1.25, // from here on they mind each other
-  FIRST = 2.95, // and here they flash together for the first time
+  AGREE = 1.1, // from here on they mind each other
+  FIRST = 2.55, // and here they flash together for the first time
   CELLS = { full: 15000, light: 6400, still: 6400 };
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 

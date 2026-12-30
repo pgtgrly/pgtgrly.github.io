@@ -130,6 +130,12 @@ export function under(tools) {
     }
 
     // and close by, where one comes down to it
+    for (let i = 0; i < 9; i++) {
+      const at = (i + r() * 0.7) / 9 - 0.5;
+      way.stand(['heart', 'grass0', 'fern'][i % 3], path.near(-35)[0] + at * 9, 12.3 - Math.abs(at) + r() * 0.5, -35 - (i % 3), mix(0.011, 0.016, r()), i % 3 === 1 ? { upright: true, sway: 0.07, close: 3 } : { turn: -PI / 2 + at * 1.8, bend: at, sway: 0.06, close: 3 }); // prettier-ignore
+      if (i % 2)
+        perches.push({ x: at * 8, y: 10 + 1.6 * r(), z: -35 - 3 * r(), r: 0.17, throws: 2, group: 0 });
+    }
     for (let i = 0; i < 15; i++) {
       const [x] = path.near(-40),
         at = (i + r() * 0.7) / 15;

@@ -211,6 +211,14 @@ export function hills(tools) {
       });
       i++;
     }
+    // the very first: over the water, near us and all alone
+    for (const [x, y, z, m] of [
+      [0.3, 0.27, -19, 0.42], [0.7, 0.36, -19, 0.36],
+    ]) {
+      // prettier-ignore
+      const [a, b] = world(W * x, foot + deep * y, z);
+      perches.push({ x: a, y: b, z, r: m, throws: 2.6, group: 0 });
+    }
     host = flies(perches, { seed: 5 });
     host.text = text;
   }
@@ -232,11 +240,12 @@ export function hills(tools) {
       // the first one is in the wrong place: over the water, away from all the others
       const n = host.n,
         name = MANY[level()][0];
-      host.wake(1.0, 1.15, [
-        [name + 3, 0.35],
-        [name + 11, 0.8],
-        [Math.floor(name * 0.4), 0.98],
-        [n - 5, 1.05],
+      host.wake(0.72, 1.0, [
+        [n - 2, 0.22],
+        [n - 1, 0.6],
+        [Math.floor(name * 0.4), 0.66],
+        [name + 3, 0.7],
+        [n - 6, 0.76],
       ]);
     },
     step(dt, t, b, pull) {

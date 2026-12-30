@@ -75,7 +75,7 @@ export function flies(perches, { seed = 7, thin = 1 } = {}) {
     wake(from, long, first = []) {
       for (let i = 0; i < n; i++) {
         phase[i] = 0;
-        awake[i] = clock + from + long * Math.sqrt(r()) + 0.12 * r();
+        awake[i] = clock + from + long * r() ** 0.7 + 0.12 * r();
         since[i] = 9;
       }
       first.forEach(([i, when]) => (awake[i] = clock + when));
