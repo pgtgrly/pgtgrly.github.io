@@ -27,6 +27,7 @@ export function china(
     ink: GOLD,
     gloss: 0.94,
     shade,
+    hollow: rim + 3,
   });
   b.plate(x, y, w, h, { z, round, bevel: 2.4, ink, gloss: CHINA(0.5), glow });
 }

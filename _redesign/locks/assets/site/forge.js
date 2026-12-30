@@ -236,15 +236,18 @@ export function forge(kit) {
       // a sheet of its own size, that is painted later: when `work` comes to it, or when it is first needed
       make(w, h, draw, how) {
         const s = { book: it, w, h, part: null };
-        todo.push({ s, work: () => it.slowly(w, h, [draw], how) });
+        todo.push({ s, work: it.slowly(w, h, Array.isArray(draw) ? draw : [draw], how) });
         return s;
       },
-      paint(job) {
+      // one step of it. True when it is there
+      further(job) {
+        const { done, value } = job.work.next();
+        if (!done) return false;
         todo.splice(todo.indexOf(job), 1);
-        for (const work = job.work(); ;) {
-          const { done, value } = work.next();
-          if (done) return Object.assign(job.s, value);
-        }
+        return Object.assign(job.s, value);
+      },
+      paint(job) {
+        while (!it.further(job));
       },
       need(s) {
         const job = todo.find((q) => q.s === s);
@@ -261,7 +264,8 @@ export function forge(kit) {
       // all that is waiting, one after the other, or only the first `n`
       *work(n = Infinity) {
         while (todo.length && n-- > 0) {
-          it.paint(todo[0]);
+          const job = todo[0];
+          while (!job.s.part && !it.further(job)) yield;
           yield;
         }
         yield* it.air();

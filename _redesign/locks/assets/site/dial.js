@@ -6,7 +6,7 @@ import { mat, rgb, GLASS, CHINA } from './metal.js';
 import { chamber, makeChamber } from './chamber.js';
 import { china, ruby, GOLD, WHITE } from './trim.js';
 import { BRUSHED, RAYS } from './finish.js';
-import { clip, ease, sin, cos, max, min, TAU, PI } from './art.js';
+import { around, clip, ease, sin, cos, max, min, TAU, PI } from './art.js';
 
 const N = 9, // petals
   LONG = 640, // of the sheet that a petal is painted on
@@ -14,46 +14,54 @@ const N = 9, // petals
 const INK = rgb('#24314f');
 
 export function makeDial(book, fine) {
-  const o = {};
+  const o = {},
+    h = LONG / 2,
+    leaf = `M6 ${h - 4}C-40 ${h - 90} -96 ${h - 210} -128 ${h - 330}C-158 ${h - 440} -196 ${-h + 90} -206 ${-h + 4}H212C206 ${-h + 200} 150 ${h - 200} 6 ${h - 4}Z`;
   // one petal: its tip lies in the middle of the flower, and it gets wider on the way out
   o.petal = book.make(
     430,
     LONG,
-    (t) => {
-      const h = LONG / 2,
-        p = `M6 ${h - 4}C-40 ${h - 90} -96 ${h - 210} -128 ${h - 330}C-158 ${h - 440} -196 ${-h + 90} -206 ${-h + 4}H212C206 ${-h + 200} 150 ${h - 200} 6 ${h - 4}Z`;
-      const g = t.ink.createLinearGradient(-200, 0, 190, -60);
-      for (const [at, ink] of [
-        [0, '#2fae72'],
-        [0.35, '#168a58'],
-        [0.62, '#0b6a47'],
-        [0.85, '#074a35'],
-        [1, '#04331f'],
-      ])
-        g.addColorStop(at, ink);
-      t.line(p, 9, '#ffcf6b', 0.95, 0.95);
-      t.fill(p, g, t.slope(-210, 0, 200, 0, 0.8, 0.35, -0.9), -0.9);
+    [
+      (t) => {
+        const g = t.ink.createLinearGradient(-200, 0, 190, -60);
+        for (const [at, ink] of [
+          [0, '#2fae72'],
+          [0.35, '#168a58'],
+          [0.62, '#0b6a47'],
+          [0.85, '#074a35'],
+          [1, '#04331f'],
+        ])
+          g.addColorStop(at, ink);
+        t.line(leaf, 9, '#ffcf6b', 0.95, 0.95);
+        t.fill(leaf, g, t.slope(-210, 0, 200, 0, 0.8, 0.35, -0.9), -0.9);
+      },
       // cut under the glass: rays that sway, and arcs across
-      t.within(p, () => {
-        for (let i = -9; i <= 12; i++) {
-          const x = i * 21,
-            d = `M6 ${h}C${x * 0.2} ${h - 120} ${x * 0.5 - 26} ${h - 260} ${x * 0.72} ${h - 380}S${x - 16} ${-h + 120} ${x * 1.05} ${-h}`;
-          t.line(d, 5, null, 0.62, -0.95);
-          t.line(d, 1.2, '#a9f0c8', 0.9, -0.95);
-        }
-        for (let i = 1; i < 9; i++) {
-          const y = h - 60 - i * 66;
-          t.line(`M-230 ${y + 34}Q0 ${y - 34} 230 ${y + 34}`, 1.6, '#0a5a36', 0.3, -0.9);
-        }
-      });
-      t.line(
-        `M6 ${h - 4}C-40 ${h - 90} -96 ${h - 210} -128 ${h - 330}C-158 ${h - 440} -196 ${-h + 90} -206 ${-h + 4}`,
-        3,
-        '#fff0b8',
-        1,
-        0.98,
-      );
-    },
+      ...[-9, -2, 5].map((from) => (t) => {
+        t.within(leaf, () => {
+          for (let i = from; i < from + 7; i++) {
+            const x = i * 21,
+              d = `M6 ${h}C${x * 0.2} ${h - 120} ${x * 0.5 - 26} ${h - 260} ${x * 0.72} ${h - 380}S${x - 16} ${-h + 120} ${x * 1.05} ${-h}`;
+            t.line(d, 5, null, 0.62, -0.95);
+            t.line(d, 1.2, '#a9f0c8', 0.9, -0.95);
+          }
+        });
+      }),
+      (t) => {
+        t.within(leaf, () => {
+          for (let i = 1; i < 9; i++) {
+            const y = h - 60 - i * 66;
+            t.line(`M-230 ${y + 34}Q0 ${y - 34} 230 ${y + 34}`, 1.6, '#0a5a36', 0.3, -0.9);
+          }
+        });
+        t.line(
+          `M6 ${h - 4}C-40 ${h - 90} -96 ${h - 210} -128 ${h - 330}C-158 ${h - 440} -196 ${-h + 90} -206 ${-h + 4}`,
+          3,
+          '#fff0b8',
+          1,
+          0.98,
+        );
+      },
+    ],
     { fine: fine * 0.72, reach: 5, steep: 1.5, hollow: 8 },
   );
   // what lies round the window and keeps its corners shut
@@ -176,16 +184,40 @@ export function dial(gl) {
         );
         b.sheet(o.petal, 0, 0, { cut, slim: cut ? 0 : 0.58, hide });
       };
-      // from far away there is more to be seen than the petals cover, and they may not be painted yet
-      if (z < 0 || !o.petal?.part) {
-        b.m = mat.move(mx, my, z);
-        const ink = rgb('#0f7a50');
-        if (level.now === 'full' || !o.petal?.part)
-          b.plate(0, 0, W * 3, H * 3, { bevel: 0, ink, grain: RAYS, deep: 0.6, gloss: GLASS(0.7) });
-        else b.fog(0, 0, W * 3, H * 3, { ink: rgb('#2fa866'), alpha: 1, soft: 1 });
+      const flower = () => {
+        // from far away there is more to be seen than the petals cover, and they may not be painted yet
+        if (z < 0 || !o.petal?.part) {
+          b.m = mat.move(mx, my, z);
+          const ink = rgb('#0f7a50');
+          if (level.now === 'full' || !o.petal?.part)
+            b.plate(0, 0, W * 3, H * 3, { bevel: 0, ink, grain: RAYS, deep: 0.6, gloss: GLASS(0.7) });
+          else b.fog(0, 0, W * 3, H * 3, { ink: rgb('#2fa866'), alpha: 1, soft: 1 });
+        }
+        for (let i = 0; i < N; i++) petal(i);
+        petal(0, [0, 0.52]);
+      };
+      // the dial and the plate hang in front of most of it: only what is seen round them
+      const out = it.out(w),
+        holes = [],
+        all = b.bounds;
+      if (out <= 0.86) {
+        const how = it.flies(s, out);
+        b.m = mat.mul(mat.move(how.x, how.y, z + how.z), mat.turn(how.turn));
+        const [x, y, k] = b.seen(mx, my),
+          inner = RING * it.size(s) * k * 0.7;
+        holes.push([x - inner, y - inner, x + inner, y + inner]);
+        if (!out) {
+          const p = s.frames[2].plate,
+            [l, t] = b.seen(p.x - W / 2 + 16, p.y - H / 2 - past + 16),
+            [r, d] = b.seen(p.x + p.w - W / 2 - 16, p.y + p.h - H / 2 - past - 16);
+          holes.push([l, t, r, d]);
+        }
       }
-      for (let i = 0; i < N; i++) petal(i);
-      petal(0, [0, 0.52]);
+      around(all ?? [-W / 2, -H / 2, W / 2, H / 2], holes, (part) => {
+        b.only(part);
+        flower();
+      });
+      b.only(all);
     },
     // the dial with its window, and the plate with the words that hangs on it
     front(b, o, { s, w, z, past, t }) {
@@ -203,6 +235,7 @@ export function dial(gl) {
       b.plate(0, 0, RING * 2, RING * 2, {
         round: RING,
         bevel: 9,
+        hollow: 10,
         ink: GOLD,
         grain: BRUSHED,
         deep: 0.2,
@@ -211,6 +244,7 @@ export function dial(gl) {
       b.plate(0, 0, RING * 2 - 12, RING * 2 - 12, {
         round: RING - 6,
         bevel: 3,
+        hollow: o.frame?.part ? 36 : 0, // its middle lies behind the window
         ink: WHITE,
         gloss: CHINA(0.6),
         glow: 0.55,

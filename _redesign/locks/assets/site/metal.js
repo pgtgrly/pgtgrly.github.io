@@ -39,7 +39,7 @@ void main() {
   q = c * big;
   ink = tint;
   how = more;
-  bend = vec4(side.w, down.w, part.w, 0.0);
+  bend = vec4(side.w, down.w, part.w, (mid.w - floor(mid.w + 0.5)) * 400.0);
   float w = (view.z - p.z) / view.z;
   gl_Position = vec4(p.xy / view.xy * vec2(2.0, -2.0), 0.0, w);
 }`;
@@ -67,6 +67,8 @@ flat in int kind;
 out vec4 o;
 const float PI2 = 6.2831853;
 float speck(vec2 a) { return fract(sin(dot(a, vec2(12.9898, 78.233))) * 43758.5453); }
+// the same for every dot of the window, and cheaper
+float dust(vec2 a) { return fract(52.9829189 * fract(dot(a, vec2(0.06711056, 0.00583715)))); }
 // a round eye over a skirt that gets wider: below 0 inside
 float keyhole(vec2 a) {
   float eye = length(a - vec2(0.0, -0.34)) - 0.46;
@@ -79,6 +81,7 @@ float box(vec2 a, vec2 b, float r) {
   vec2 d = abs(a) - b + r;
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
 }
+float fifth(float a) { float b = a * a; return b * b * a; }
 void paint() {
   if (kind == ${GLOW}) {
     // light by itself: round, or drawn out to a thread
@@ -88,7 +91,7 @@ void paint() {
       // a shaft of light, wider the farther it goes
       float w = 0.5 + 0.5 * a.x;
       s = smoothstep(1.0, 0.0, abs(a.y) / (0.04 + 0.96 * w)) * (1.0 - w) * smoothstep(0.0, 0.08, w);
-    } else s = how.x > 0.5 ? pow(max(0.0, 1.0 - abs(a.y)), 5.0) * smoothstep(1.0, 0.55, abs(a.x)) : s * s * s;
+    } else s = how.x > 0.5 ? fifth(max(0.0, 1.0 - abs(a.y))) * smoothstep(1.0, 0.55, abs(a.x)) : s * s * s;
     o = vec4(ink.rgb * ink.a * s, how.y * s);
     return;
   }
@@ -107,7 +110,8 @@ void paint() {
   if (kind == ${PLATE}) {
     float d = box(q, big, bend.z), w = max(fwidth(d), 1e-3);
     solid = clamp(0.5 - d / w, 0.0, 1.0);
-    if (solid < 0.004) discard;
+    // what another plate covers isn't painted
+    if (solid < 0.004 || (bend.w > 0.5 && d < -bend.w)) discard;
     vec2 e = big - abs(q);
     vec2 t = clamp(1.0 - e / max(bend.xy, 1e-3), 0.0, 1.0);
     if (bend.x == bend.y && bend.x < min(big.x, big.y) * 0.98) {
@@ -133,12 +137,12 @@ void paint() {
       base.rgb *= 1.0 - 0.13 * how.y * (0.5 - 0.5 * sin(ph)) * dense;
       // the light lies on them like a bow tie, and turns as you go
       float t2 = abs(dot(out2, vec2(cos(view.w * 9.0 + 0.95), -sin(view.w * 9.0 + 0.95))));
-      base.rgb *= 0.74 + 0.62 * pow(t2, 6.0) + 0.14 * t2;
+      base.rgb *= 0.74 + 0.62 * t2 * fifth(t2) + 0.14 * t2;
     } else if (layer == 9) {
       // brushed from the middle outwards, as the face of a watch: light lies on it like a bow tie
       float a = atan(q.y, q.x);
       float s = speck(vec2(floor(a * 90.0), 1.0)) * 0.5 + speck(vec2(floor(a * 37.0), 4.0)) * 0.5;
-      float tie = pow(abs(cos(a + 0.7 + (p.x - p.y) * 0.0012)), 5.0);
+      float tie = fifth(abs(cos(a + 0.7 + (p.x - p.y) * 0.0012)));
       base.rgb *= 0.5 + 1.25 * tie + 0.22 * (s - 0.5);
     } else if (layer > 0) {
       vec4 g = texture(grain, vec3(uv, float(layer - 1)));
@@ -184,10 +188,12 @@ void paint() {
   vec3 l = vec3(-0.46, -0.6, 0.655);
   float deep = p.z - far_.w;
   vec2 k = (seen + deep * vec2(0.34, 0.42) - beam.xy) / beam.z;
-  float hole = keyhole(k);
-  float lit = (1.0 - smoothstep(-0.05, 0.06, hole)) + 0.2 * exp(-max(hole, 0.0) * 3.4);
   // white enamel keeps an even light, for the words on it
-  if (how.w > 3.5) lit = 0.3;
+  float lit = 0.3;
+  if (how.w <= 3.5) {
+    float hole = keyhole(k);
+    lit = (1.0 - smoothstep(-0.05, 0.06, hole)) + 0.2 * exp(-max(hole, 0.0) * 3.4);
+  }
   float lamp = mood.y + beam.w * lit;
   float face = max(0.0, dot(n, l));
   vec3 b = base.rgb;
@@ -195,7 +201,7 @@ void paint() {
     cut *= 0.9 / max(0.9, length(cut));
     vec3 u = normalize(cut.x * along + cut.y * across + sqrt(1.0 - dot(cut, cut)) * out_ * sign(dot(out_, v)) + n * 0.4);
     vec3 h2 = normalize(l + v);
-    float hit = max(0.0, dot(u, h2)), flash = pow(hit, 10.0), wide_ = hit * hit;
+    float hit = max(0.0, dot(u, h2)), wide_ = hit * hit, flash = fifth(wide_);
     // thicker towards the edge, so deeper in colour
     // darker and deeper in the corners
     vec2 corner = seen / view.xy * 2.0;
@@ -205,34 +211,40 @@ void paint() {
     c *= mix(vec3(1.0), b, 0.5 * (1.0 - wide_));
     c += mix(b, sqrt(b), 0.45) * sun * flash * lamp * gloss * 0.8;
     c += b * low * (0.5 - 0.5 * n.y) * mood.x * 0.5;
-    float rim2 = pow(1.0 - max(0.0, dot(n, v)), 3.0);
+    float rim2 = 1.0 - max(0.0, dot(n, v));
+    rim2 *= rim2 * rim2;
     vec3 e2 = textureLod(room, at, 0.6).rgb;
     c += (sun * e2.r * lamp * 0.34 + sky * e2.g * 0.16 * mood.x + sky * e2.b * 0.3 * mood.z) * (0.5 + rim2);
     c = mix(c, b * 1.3, clamp(how.z, 0.0, 1.0));
     c = mix(c, far_.rgb, clamp(-deep * mood.w, 0.0, 0.9));
     c = c * (1.0 + c * 0.16) / (1.0 + c * 0.52);
-    o = vec4(max(c + (speck(gl_FragCoord.xy) - 0.5) / 160.0, 0.0), 1.0) * solid;
+    o = vec4(max(c + (dust(gl_FragCoord.xy) - 0.5) / 160.0, 0.0), 1.0) * solid;
     return;
   }
-  // metal shows the room, and only the room
-  vec3 shown = sun * e.r * lamp * 1.7 + (sun * 0.45 * face * face) * lamp + sky * e.g * mood.x + sky * vec3(0.8, 0.95, 1.2) * e.b * mood.z;
-  // the windows of the workshop lie across all metal, and wander
-  float pane = 0.5 + 0.5 * sin(dot(seen, vec2(0.0088, 0.0046)) + view.w * 30.0);
-  shown *= 0.8 + 0.55 * pane * pane;
-  vec3 m = b * shown + mix(vec3(0.0), sun, min(1.0, e.r * lamp)) * e.r * e.r * 0.2 * gloss;
-  m += b * low * 0.42 * mood.x;
-  // glaze, wood and wool take the light, and the glaze shines
-  float edge = pow(1.0 - max(0.0, dot(n, v)), 3.0);
-  vec3 w = b * (sun * (face * 1.15 + 0.1) * lamp + (sky * (0.42 - 0.3 * n.y) + low) * mood.x * 0.62);
-  w += (sun * e.r * lamp + sky * (e.g * 0.35 + e.b) * mood.x) * gloss * (0.16 + 0.8 * edge);
-  vec3 c = mix(w, m, metal);
+  vec3 c = vec3(0.0);
+  if (metal > 0.0) {
+    // metal shows the room, and only the room
+    vec3 shown = sun * e.r * lamp * 1.7 + (sun * 0.45 * face * face) * lamp + sky * e.g * mood.x + sky * vec3(0.8, 0.95, 1.2) * e.b * mood.z;
+    // the windows of the workshop lie across all metal, and wander
+    float pane = 0.5 + 0.5 * sin(dot(seen, vec2(0.0088, 0.0046)) + view.w * 30.0);
+    shown *= 0.8 + 0.55 * pane * pane;
+    c = b * shown + mix(vec3(0.0), sun, min(1.0, e.r * lamp)) * e.r * e.r * 0.2 * gloss;
+    c = (c + b * low * 0.42 * mood.x) * metal;
+  }
+  if (metal < 1.0) {
+    // glaze, wood and wool take the light, and the glaze shines
+    float edge = 1.0 - max(0.0, dot(n, v));
+    edge *= edge * edge;
+    vec3 w = b * (sun * (face * 1.15 + 0.1) * lamp + (sky * (0.42 - 0.3 * n.y) + low) * mood.x * 0.62);
+    w += (sun * e.r * lamp + sky * (e.g * 0.35 + e.b) * mood.x) * gloss * (0.16 + 0.8 * edge);
+    c += w * (1.0 - metal);
+  }
   c *= mix(vec3(0.22, 0.1, 0.26), vec3(1.0), open);
   // light of its own
   c = mix(c, b * 1.3, clamp(how.z, 0.0, 1.0));
   c = mix(c, far_.rgb, clamp(-deep * mood.w, 0.0, 0.9) * (1.0 - clamp(how.z - 1.0, 0.0, 1.0)));
   c = c * (1.0 + c * 0.16) / (1.0 + c * 0.52);
-  vec2 s = gl_FragCoord.xy;
-  c += (speck(s) - 0.5) / 200.0;
+  c += (dust(gl_FragCoord.xy) - 0.5) / 200.0;
   o = vec4(max(c, 0.0), 1.0) * solid;
 }
 void main() {
@@ -457,6 +469,9 @@ export function metal(kit) {
       limit(all);
       light.gate = OPEN;
     },
+    get bounds() {
+      return bounds;
+    },
     // from here on only this part of the window: left, top, right, bottom, from its middle
     only(r) {
       flush();
@@ -564,6 +579,7 @@ export function metal(kit) {
         glow = 0,
         slide = [0, 0],
         shade,
+        hollow = 0,
       } = o;
       const [bx, by] = Array.isArray(bevel) ? bevel : [bevel, bevel],
         k = it.unit;
@@ -575,8 +591,9 @@ export function metal(kit) {
           alpha: o.dark ?? 0.62,
           turn,
         });
+      // how wide its rim is, if only that is seen: it travels behind the point
       put(
-        PLATE,
+        PLATE + Math.min(0.4, (hollow * k) / 400),
         x,
         y,
         z,

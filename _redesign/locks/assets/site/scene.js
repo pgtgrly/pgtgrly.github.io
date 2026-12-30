@@ -94,11 +94,26 @@ async function start() {
 
   // Nothing is painted ahead while the first lock plays, unless somebody scrolls: they have the card to themselves
   let waiting = [];
-  const later = (work, how) => (waiting ? waiting.push([work, how]) : next.add(work, how));
+  const later = (work, how) => {
+    // as many small steps at once as fit between two pictures
+    const some = function* () {
+      let from = performance.now();
+      for (const _ of work())
+        if (performance.now() - from > 36) {
+          yield;
+          from = performance.now();
+        }
+    };
+    if (waiting) waiting.push([some, how]);
+    else next.add(some, how);
+  };
   function begin() {
     const all = waiting ?? [];
     waiting = null;
     for (const [work, how] of all) next.add(work, how);
+    // the rest is painted while the page still lies where it is, so that nothing is left to do once it moves
+    const from = scrollY;
+    next.hurry(() => abs(scrollY - from) < 4);
   }
 
   const past = (s, i) => {

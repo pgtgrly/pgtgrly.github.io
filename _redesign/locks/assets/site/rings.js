@@ -4,7 +4,7 @@
 import { mat, rgb, GLASS, CHINA } from './metal.js';
 import { RAYS, BRUSHED } from './finish.js';
 import { china, ruby, bar, post, side, GOLD, PALE } from './trim.js';
-import { clip, ease, sin, cos, abs, exp, max, min, PI } from './art.js';
+import { around, clip, ease, sin, cos, abs, exp, max, min, PI } from './art.js';
 
 const VIOLET = rgb('#7a50d6'),
   WHITE = rgb('#fff6e6');
@@ -179,17 +179,11 @@ export function rings() {
       if (z || it.falls(w)) return leaves();
       // the lock hangs in front of most of it: only what is seen round it
       const f = s.frames[3].body,
-        [l, t] = [f.x - W / 2 + 14, f.y - H / 2 - past + 14],
-        [r, d] = [l + f.w - 28, t + f.h - 28];
-      for (const part of [
-        [-W, -H, W, t],
-        [-W, d, W, H],
-        [-W, t, l, d],
-        [r, t, W, d],
-      ]) {
+        [l, t] = [f.x - W / 2 + 14, f.y - H / 2 - past + 14];
+      around([-W / 2, -H / 2, W / 2, H / 2], [[l, t, l + f.w - 28, t + f.h - 28]], (part) => {
         b.only(part);
         leaves();
-      }
+      });
       b.only(null);
     },
     // the chain and the lock
@@ -234,20 +228,32 @@ export function rings() {
       b.plate(x, y, body.w + 14, body.h + 14, {
         round: 34,
         bevel: 9,
+        hollow: 13,
         ink: GOLD,
         grain: BRUSHED,
         deep: 0.25,
         gloss: 0.94,
       });
-      b.plate(x, y, body.w - 4, body.h - 4, {
-        round: 26,
-        bevel: 4,
-        ink: PALE,
-        grain: BRUSHED,
-        deep: 0.3,
-        gloss: 0.8,
-      });
-      const p = f.plate;
+      const p = f.plate,
+        [l, t] = [p.x - W / 2, p.y - H / 2 - past],
+        face = () =>
+          b.plate(x, y, body.w - 4, body.h - 4, {
+            round: 26,
+            bevel: 4,
+            ink: PALE,
+            grain: BRUSHED,
+            deep: 0.3,
+            gloss: 0.8,
+          });
+      if (z || fall) face();
+      else {
+        // the plate with the words lies on most of it
+        around([-W / 2, -H / 2, W / 2, H / 2], [[l + 16, t + 16, l + p.w - 16, t + p.h - 16]], (part) => {
+          b.only(part);
+          face();
+        });
+        b.only(null);
+      }
       china(b, p.x + p.w / 2 - W / 2, p.y + p.h / 2 - H / 2 - past, p.w, p.h, {
         round: 18,
         shade: 0,
