@@ -108,7 +108,7 @@ Numbers of 29 December, phone size: first picture 1249 ms; script 0.8 / 1.5 ms, 
 | Cast | 0 | 2 | Botch is the pump at both ends: without him nothing goes in and nothing comes out. Fetch chases the last letter and keeps the two words apart in the glass |
 | Retell | 0 | 2 | The one where the name gets sucked into a pipe and ends up on the roofs |
 
-**The counter at the light level:** nothing over a limit. Words after 0.3 s, the longest standstill 180 ms while loading, 141 ms while scrolling and 145 ms at taps, 7 programs, 0.4 million dots.
+**The counter at the light level:** nothing over a limit. Words after 0.3 s, the longest standstill 180 ms while loading, 141 ms while scrolling and 145 ms at taps, 7 programs, 0.4 million dots. That is on a quiet machine, where `worlds check` finds nothing either. While other work ran beside it the same page went over: up to 541, 331 and 263 ms. How much of that a real weak phone feels nobody knows yet.
 
 **The loader** (`_includes/loader.html`) is the first picture of the house, drawn with CSS and SVG where `front.js` and `layout.js` put things: the sign with its letters, the bell, the pipe, the bellows, Botch and Fetch. Fetch comes at a quarter, a joint leaks steam from a half on, the gauge glows from three quarters on, and the dial flies off when the page opens.
 
