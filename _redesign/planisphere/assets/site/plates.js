@@ -89,7 +89,7 @@ export function print(id, fig, stars, S) {
     f = wash.getContext('2d', { willReadFrequently: true }),
     im = new ImageData(P.w, P.h);
   P.light.forEach((v, i) => im.data.set([v * 255, v * 255, v * 255, 255], i * 4));
-  small.getContext('2d').putImageData(im, 0, 0);
+  small.getContext('2d', { willReadFrequently: true }).putImageData(im, 0, 0); // or reading it waits until the card has time
   f.imageSmoothingQuality = 'high';
   f.drawImage(small, 0, 0, w, h);
   f.globalCompositeOperation = 'destination-in';

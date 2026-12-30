@@ -21,11 +21,11 @@ gl.autoClear = false;
 export const small = Math.min(innerWidth, innerHeight) < 600;
 const context = gl.getContext(),
   detail = context.getExtension('WEBGL_debug_renderer_info');
-export const rested = () => caughtUp(context);
 const cpu = /llvmpipe|swiftshader|software|basic render/i.test(
   context.getParameter(detail ? detail.UNMASKED_RENDERER_WEBGL : context.RENDERER),
 );
 const soft = cpu && !still && pinned === null;
+export const rested = () => (cpu ? new Promise((go) => setTimeout(go)) : caughtUp(context));
 export const fine = small ? 0.72 : 0.94;
 export const best = Math.min(devicePixelRatio || 1, soft ? 0.83 : small ? 2 : 1.5);
 const PER = 1.7; // metres until the stone comes round again
