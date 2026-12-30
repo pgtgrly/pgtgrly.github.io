@@ -3,6 +3,7 @@
 // single grains flash when you go past.
 import { AIR, LAMPS, LIGHT } from './lamps.js';
 import { POINT } from './land.js';
+import { drawSlices } from './slices.js';
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -63,8 +64,9 @@ void main() {
 export function snow(kit) {
   const { gl } = kit,
     program = kit.program(PAINT, VERTEX, ['at', 'normal', 'kind']);
+  let rows;
   return {
-    load({ data, index }) {
+    load({ data, index, parts }) {
       const vao = gl.createVertexArray(),
         a = gl.createBuffer(),
         b = gl.createBuffer();
@@ -79,9 +81,10 @@ export function snow(kit) {
         return from + n;
       }, 0);
       gl.bindVertexArray(null);
-      return { vao, count: index.length };
+      return { vao, parts };
     },
     begin(light, grain, { exposure = 1 } = {}) {
+      rows = light.rows;
       kit.use(program, { ...light, eyes: light.eye, grain, exposure, move: [0, 0, 0], coarse: 1 });
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
@@ -92,7 +95,7 @@ export function snow(kit) {
         gl.uniform1f(program.where.coarse.at, coarse);
       }
       gl.bindVertexArray(piece.vao);
-      gl.drawElements(gl.TRIANGLES, piece.count, gl.UNSIGNED_INT, 0);
+      drawSlices(gl, piece.parts, rows, move);
       gl.bindVertexArray(null);
     },
   };

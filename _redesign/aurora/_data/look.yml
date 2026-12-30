@@ -6,6 +6,7 @@ first_ink: "#eef6ff"
 name_first: true
 pair: 114
 type: [tenor-sans-400.woff2, manrope.woff2]
+light: true
 apps: melt
 music: alone
 og_alt: "The name Pranav Garg written by the folds of the northern lights. On the ridge below stands the white fox who pulled them up."

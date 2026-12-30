@@ -2,6 +2,7 @@
 // The shape of the place: a long snowy crest that runs from left to right down to the water, and on the other shore a hollow
 // and the last ridge. Feet and drifts ask the same function, so nobody stands in the air.
 import { random } from './paintbox.js';
+import { slices } from './slices.js';
 
 const { sin, abs, min, max, hypot } = Math;
 const smooth = (a, b, x) => {
@@ -87,6 +88,8 @@ export function ground(x, z = 0) {
 
 // a piece of it as points: place 3, normal 3, how open it lies to the sky, how much bare rock
 export const POINT = 8;
+const cut = (data, nx, nz) =>
+  slices(nx, nz, (i, j) => data.subarray((j * nx + i) * POINT, (j * nx + i) * POINT + 3));
 export function* patch(x0, x1, z0, z1, step, height = ground) {
   const nx = Math.round((x1 - x0) / step) + 1,
     dx = (x1 - x0) / (nx - 1), // so that two pieces meet
@@ -96,7 +99,6 @@ export function* patch(x0, x1, z0, z1, step, height = ground) {
   rows.push(z0);
   const nz = rows.length,
     data = new Float32Array(nx * nz * POINT),
-    index = new Uint32Array((nx - 1) * (nz - 1) * 6),
     e = 0.12;
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) {
@@ -124,14 +126,8 @@ export function* patch(x0, x1, z0, z1, step, height = ground) {
     }
     if (j % 6 === 5) yield;
   }
-  let o = 0;
-  for (let j = 0; j < nz - 1; j++)
-    for (let i = 0; i < nx - 1; i++) {
-      const a = j * nx + i;
-      index.set([a, a + 1, a + nx, a + 1, a + nx + 1, a + nx], o);
-      o += 6;
-    }
-  return { data, index };
+  yield;
+  return { data, ...cut(data, nx, nz) };
 }
 
 // the mountains on the other side of the fjord, one row behind the other
@@ -168,8 +164,7 @@ export function* range({
     // in front it comes down to the water
     return -3 + (y + 3) * smooth(0, deep * 0.2, from - z);
   };
-  const data = new Float32Array(across * rows * POINT),
-    index = new Uint32Array((across - 1) * (rows - 1) * 6);
+  const data = new Float32Array(across * rows * POINT);
   for (let j = 0; j < rows; j++) {
     const z = from - (deep * j) / (rows - 1);
     for (let i = 0; i < across; i++) {
@@ -185,13 +180,6 @@ export function* range({
     }
     if (j % 3 === 2) yield;
   }
-  let o = 0;
-  for (let j = 0; j < rows - 1; j++)
-    for (let i = 0; i < across - 1; i++) {
-      const a = j * across + i;
-      index.set([a, a + 1, a + across, a + 1, a + across + 1, a + across], o);
-      o += 6;
-    }
-  return { data, index };
+  return { data, ...cut(data, across, rows) };
 }
 export { smooth };

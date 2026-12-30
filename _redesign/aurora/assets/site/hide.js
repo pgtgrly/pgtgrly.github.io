@@ -2,7 +2,9 @@
 // Two large surfaces with a life of their own: the skin of the whale, with its furrows and scars, and old ice, which is
 // clear and dark inside, cracked, and lit up from behind. Both are nets of points with a place on themselves (u, v), and
 // both can bend along a chain of bones.
+import { level } from './stage/levels.js';
 import { AIR, LAMPS, LIGHT } from './lamps.js';
+import { drawSlices, slices } from './slices.js';
 
 export const CHAIN = 14;
 export const SKIN = 0,
@@ -31,6 +33,7 @@ void main() {
 }`;
 const PAINT = `#version 300 es
 precision highp float;
+${level.now === 'full' ? '#define MUCH' : ''}
 uniform sampler2D grain;
 uniform float material, exposure, clock;
 uniform vec4 lampAt[${LAMPS}];
@@ -63,7 +66,10 @@ void main() {
     // out of the water it runs down her in white strings
     if (p.y > 0.0) {
       float runs = texture(grain, vec2(p.x * 0.55 + 0.02 * sin(p.y * 2.0), p.y * 0.03 + clock * 0.21)).a * (0.4 + texture(grain, vec2(p.x * 0.13, p.y * 0.02 + clock * 0.1)).r);
-      c += lit * smoothstep(0.42, 0.9, runs) * smoothstep(0.45, 0.75, texture(grain, vec2(p.x * 0.05 + 0.4, clock * 0.02)).r) * 0.6 * smoothstep(0.0, 1.5, p.y);
+#ifdef MUCH
+      runs *= 1.0 - 0.6 * smoothstep(0.7, 0.4, texture(grain, vec2(p.x * 0.05 + 0.4, clock * 0.02)).r);
+#endif
+      c += lit * smoothstep(0.42, 0.9, runs) * 0.6 * smoothstep(0.0, 1.5, p.y);
     }
   } else {
     vec4 a = texture(grain, on.xy * 0.16), b = texture(grain, on.yx * 0.43 + a.r * 0.08);
@@ -76,8 +82,10 @@ void main() {
     float ray = texture(grain, vec2(p.x * 0.021 + slip.x + clock * 0.004, 0.31)).b;
     body += hue * mix(vec3(0.10, 0.34, 0.42), vec3(0.4, 0.3, 0.36), smoothstep(0.55, 0.8, ray)) * pow(inside.r, 2.0) * (0.3 + 1.5 * ray * ray);
     body += (lit * 0.6 + hue * 0.12) * crack * 0.42;
+#ifdef MUCH
     float bubble = smoothstep(0.9, 1.0, texture(grain, on.xy * 0.9).g);
     body += lit * bubble * 0.3;
+#endif
     c = mix(body, vec3(0.78, 0.87, 0.98) * lit * (0.86 + 0.2 * a.a), snow) + edge * 0.9;
   }
   vec3 h = normalize(v + normalize(lampAt[0].xyz - p));
@@ -97,7 +105,8 @@ export function hides(kit) {
     // a list of nets: { nu, nv, f(u, v) → [place, u and v, bone, pale] }. Which way it looks is worked out from the net
     *load(nets) {
       const data = [],
-        index = [];
+        index = [],
+        parts = [];
       let first = 0;
       for (const { nu, nv, f, flip = 1 } of nets) {
         const at = [];
@@ -116,12 +125,9 @@ export function hides(kit) {
               l = (Math.hypot(...n) || 1) * flip;
             data.push(p[0], p[1], p[2], n[0] / l, n[1] / l, n[2] / l, uv[0], uv[1], bone, pale);
           }
-        for (let j = 0; j < nv; j++)
-          for (let i = 0; i < nu; i++) {
-            const a = first + j * (nu + 1) + i,
-              b = a + nu + 1;
-            index.push(a, a + 1, b, a + 1, b + 1, b);
-          }
+        const cut = slices(nu + 1, nv + 1, P, { from: first, before: index.length });
+        for (const i of cut.index) index.push(i);
+        parts.push(...cut.parts);
         first += (nu + 1) * (nv + 1);
         yield;
       }
@@ -138,7 +144,7 @@ export function hides(kit) {
         return from + n;
       }, 0);
       gl.bindVertexArray(null);
-      return { vao, count: index.length, held };
+      return { vao, count: index.length, parts, held };
     },
     drop({ vao, held }) {
       gl.deleteVertexArray(vao);
@@ -149,7 +155,8 @@ export function hides(kit) {
       kit.use(program, { ...light, bones: bones ?? still, material, exposure, clock, grain });
       gl.enable(gl.DEPTH_TEST);
       gl.bindVertexArray(piece.vao);
-      gl.drawElements(gl.TRIANGLES, piece.count, gl.UNSIGNED_INT, 0);
+      if (bones) gl.drawElements(gl.TRIANGLES, piece.count, gl.UNSIGNED_INT, 0);
+      else drawSlices(gl, piece.parts, light.rows);
       gl.bindVertexArray(null);
     },
   };

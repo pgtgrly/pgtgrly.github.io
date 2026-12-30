@@ -39,8 +39,9 @@ uniform vec4 quiet;           // how soft their edges are, how much of the light
 float hush() {
   float q = 0.0;
   for (int i = 0; i < ${CALM}; i++) {
-    vec2 a = smoothstep(calm[i].xy - quiet.x, calm[i].xy + 0.25 * quiet.x, gl_FragCoord.xy)
-           * (1.0 - smoothstep(calm[i].zw - 0.25 * quiet.x, calm[i].zw + quiet.x, gl_FragCoord.xy));
+    vec2 g = gl_FragCoord.xy, low = calm[i].xy - quiet.x, high = calm[i].zw + quiet.x;
+    if (g.y < low.y || g.y > high.y || g.x < low.x || g.x > high.x) continue;
+    vec2 a = smoothstep(low, calm[i].xy + 0.25 * quiet.x, g) * (1.0 - smoothstep(calm[i].zw - 0.25 * quiet.x, high, g));
     q = max(q, a.x * a.y);
   }
   return q;

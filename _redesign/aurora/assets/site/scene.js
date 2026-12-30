@@ -8,7 +8,8 @@ import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { clip, ease, max, min, mix } from './paintbox.js';
 import { nameRows } from './words.js';
-import { drive } from './drive.js';
+import { drawnAll, drive } from './drive.js';
+import { rehearsal } from './rehearsal.js';
 import { grain } from './grain.js';
 import { skin } from './mesh.js';
 import { furrier } from './fur.js';
@@ -333,11 +334,11 @@ async function start() {
   }
   const PARTS = [[1, 0.3], [2, 0.32], [5, 0.16], [10, 0.2], [13, 0.16], [19, 0.07], [23, 0.07], [27, 0.07], [31, 0.07]]; // prettier-ignore
 
-  function draw(s) {
+  function draw(s, small) {
     const { u, t } = s,
       under = eye.at[1] < 0.02,
       x = eye.at[0];
-    const shown = strong && level.now === 'full' ? strong.sheet : null;
+    const shown = small ?? (strong && level.now === 'full' ? strong.sheet : null);
     const l = lamps.brightest(),
       green = lamps.now.mid;
     const all = {
@@ -351,8 +352,8 @@ async function start() {
         : [0.018 + 0.02 * l * green[0], 0.042 + 0.045 * l * green[1], 0.1 + 0.02 * l * green[2], 0.0036],
       ...calm(s),
     };
-    // the water shows the sky where there is some
-    const wet = !under && (u < 0.8 || (u > 1.2 && u < 1.92) || u > 3.85);
+    // the water shows the sky where any water is in sight
+    const wet = !under && (u < 0.8 || (u > 1.2 && u < 1.92));
     if (wet) turned(s, all, l);
     kit.onto(shown);
     gl.clearColor(0.02, 0.03, 0.08, 1);
@@ -461,7 +462,12 @@ async function start() {
       coats.draw(
         foxCoat,
         fox.out,
-        { shells: how.shells, wind: [-0.0075 * fox.v, 0, 0], exposure: 1.9 + 0.7 * ease((0.2 - u) / 0.15) },
+        // far away nobody sees the single hairs
+        {
+          shells: pose.wide > (tall(s) ? 5.4 : 14) ? Math.ceil(how.shells * 0.45) : how.shells,
+          wind: [-0.0075 * fox.v, 0, 0],
+          exposure: 1.9 + 0.7 * ease((0.2 - u) / 0.15),
+        },
         all,
       );
     }
@@ -474,7 +480,7 @@ async function start() {
       dog: [1, 0.45, 0.08],
       white: [0.42 + 0.3 * l * green[0], 0.5 + 0.35 * l * green[1], 0.62 + 0.25 * l * green[2]],
     });
-    if (shown)
+    if (strong && shown === strong.sheet)
       strong.show(t, (under ? 0.34 : u > 3.8 ? 0.72 : 0.95) * (1 - 0.62 * lamps.now.state[1]) * (1 - 0.35 * ease(1 - Math.abs(u - 1.8) * 2)), all); // prettier-ignore
   }
 
@@ -518,10 +524,6 @@ async function start() {
     white.draw(mountains, [eye.at[0] * 0.9, 0, 0], 0.05);
     night.draw(down, { ...NIGHT, glow: lamps.glow, glowHue: lamps.glowHue });
     if (how.mirrored) many.stars(down, light, how.many, s.t, 1.6 - 0.6 * min(1, l));
-    if (team.catches > 0.05)
-      curtains.draw(down, { ...lamps.wide(0.8 * ease(team.catches * 1.5), true), ...light }, w.speck, {
-        line: false,
-      });
     curtains.draw(down, { ...lamps.now, ...light }, w.speck, { line: how.mirrored });
   }
 
@@ -553,38 +555,44 @@ async function start() {
 
   function sheets() {
     const { width: a, height: b } = canvas,
-      part = level.now === 'full' ? 0.6 : 0.42;
+      part = level.now === 'full' ? 0.6 : 0.32;
     glass.size(Math.ceil(a * part), Math.ceil(b * part));
     if (strong && level.now === 'full') strong.size(a, b);
   }
-  // Behind the loader every place is drawn once, a few dots of it: a card gets ready for a thing only when it draws it
-  async function rehearse() {
-    await next.hurry();
+  const once = rehearsal(gl),
+    hall = mirror(kit);
+  async function rehearse(places) {
     const s = page;
-    for (const u of [4, 3.6, 3, 2.5, 2, 1.3, 1, 0.5]) {
-      await new Promise((go) => setTimeout(go, 20));
-      const here = s.u;
-      if (!window.loading?.on || s.calm) break;
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(0, 0, 12, 12);
-      s.u = u;
-      plan.jump(s);
-      if (u === 4) team.catches = 1;
-      loose.bubbles(pose.look, 0.1, 2);
-      loose.step(0, land);
-      draw(s);
-      loose.clear();
-      gl.disable(gl.SCISSOR_TEST);
-      s.u = here;
-      dawn = 0;
-      plan.jump(s);
+    hall.size(16, 16);
+    for (const u of places) {
+      if (!window.loading?.on || s.calm || held) break;
+      await once(
+        () => {
+          const here = s.u;
+          gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(0, 0, 16, 16);
+          s.u = u;
+          plan.jump(s);
+          if (u === 4) team.catches = 1;
+          loose.bubbles(pose.look, 0.1, 2);
+          loose.step(0, land);
+          draw(s, strong && level.now === 'full' ? strong.sheet : hall.sheet);
+          loose.clear();
+          gl.disable(gl.SCISSOR_TEST);
+          s.u = here;
+          dawn = 0;
+          plan.jump(s);
+        },
+        () => drawnAll(gl),
+      );
     }
   }
   const plan = {
     // the page doesn't open before all of this is done. It has to be told before the first picture counts as there
-    warm() {
+    async warm() {
       all = next.left + 1;
-      window.loading?.wait(rehearse());
+      await rehearse([0]);
+      window.loading?.wait(next.hurry().then(() => rehearse([4, 3.6, 3, 2.5, 2, 1.3, 1, 0.5])));
     },
     *size(s) {
       page = s;

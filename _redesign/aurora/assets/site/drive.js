@@ -10,7 +10,7 @@ import { clip, ease } from './paintbox.js';
 
 const DT = 1 / 30,
   EDGE = 0.05, // of a way: the camera starts a little after the words and is there a little before them
-  DOTS = { full: 2600000, light: 450000, still: 450000 },
+  DOTS = { full: 2600000, light: 410000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
   HELD = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4]; // without movement the camera stands at these, and between two it is dark
@@ -20,7 +20,7 @@ const query = new URLSearchParams(location.search);
 // lets the page answer before the next piece of work
 const breath = () => new Promise((go) => setTimeout(go));
 // until the card has drawn all that it was given. Otherwise the page stands still when it wants to show the first picture
-async function drawnAll(gl) {
+export async function drawnAll(gl) {
   const all = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
     from = performance.now();
   gl.flush();
@@ -258,8 +258,7 @@ export async function drive(gl, canvas, plan) {
   // What the page can only show with a scene is laid out before it is measured
   await begin();
   await drawnAll(gl);
-  plan.warm();
-  await drawnAll(gl);
+  await plan.warm();
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else paint();
