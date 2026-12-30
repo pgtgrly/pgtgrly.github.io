@@ -18,6 +18,29 @@ await context.route(
   (u) => u.hostname !== 'localhost' && /^http/.test(u.protocol),
   (r) => r.abort(),
 );
+// This machine draws without a graphics card, and most worlds leave their opening out there. The film is of what a good phone gets.
+await context.addInitScript(() => {
+  for (const [k, v] of [
+    ['hardwareConcurrency', 8],
+    ['deviceMemory', 8],
+  ])
+    Object.defineProperty(Navigator.prototype, k, { get: () => v, configurable: true });
+  for (const C of [globalThis.WebGLRenderingContext, globalThis.WebGL2RenderingContext]) {
+    if (!C) continue;
+    const ask = C.prototype.getParameter;
+    C.prototype.getParameter = function (k) {
+      if (k === 0x9246) return 'Apple GPU';
+      if (k === 0x9245) return 'Apple Inc.';
+      return ask.call(this, k);
+    };
+  }
+  // "refuse a slow machine" is a question some pages ask. Here the answer is always a context.
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, o) {
+    if (o?.failIfMajorPerformanceCaveat) o = { ...o, failIfMajorPerformanceCaveat: false };
+    return get.call(this, kind, o);
+  };
+});
 const page = await context.newPage();
 page.on('pageerror', (e) => console.log('error', e.message.slice(0, 300)));
 const zero = new Date('2026-12-30T12:00:00').getTime();
