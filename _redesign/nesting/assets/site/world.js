@@ -95,10 +95,14 @@ export function world(kit, next, held) {
     stage.fit(dolls[2].niche, dolls[2].line.seam);
     if (!toys.kind) toys.change(apps.app);
   }
+  // how far the work is, for the loader: each part counts for as long as it takes on a weak phone
+  const tell = (part) => window.loading?.to(part);
   function* first() {
     yield* paint.cells(LAYERS.small, 4, 4, 10 + GLYPHS.length, (c, i) => (i < 10 ? letterDoll(c, i) : onlyLetter(c, i - 10))); // prettier-ignore
+    tell(0.1);
     yield* paint.cells(LAYERS.crew, 4, 4, 16, smallThing);
     yield* paint.tile(LAYERS.wood, woodTile);
+    tell(0.18);
     yield* paint.skin(LAYERS.home, dolls[0].line.room, mother(dolls[0].line));
   }
   const skins = [
@@ -436,6 +440,8 @@ export function world(kit, next, held) {
     gl.scissor(0, 0, 64, 64);
     b.screen(board, wide(at(0, 0, -20 * v.D), 60 * v.D, 60 * v.D, 1)); // drawing without colours is a program of its own
     draw(s);
+    tell(0.62);
+    await new Promise((go) => setTimeout(go));
     // the way back from the last doll is drawn as nothing else is
     closing = 0.2;
     draw(Object.assign(Object.create(s), { u: last, i: last, p: 0, inside: 0, past: 0, left: 0 }));
@@ -443,8 +449,10 @@ export function world(kit, next, held) {
     gl.disable(gl.SCISSOR_TEST);
     const drawn = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
-    for (let k = 0; k < 200 && gl.clientWaitSync(drawn, 0, 0) === gl.TIMEOUT_EXPIRED; k++)
+    for (let k = 0; k < 200 && gl.clientWaitSync(drawn, 0, 0) === gl.TIMEOUT_EXPIRED; k++) {
+      if (k % 8 === 0) tell(1 - 0.34 * Math.exp(-k / 60));
       await new Promise((go) => setTimeout(go, 16));
+    }
     gl.deleteSync(drawn);
     gl.canvas.style.visibility = '';
   }
@@ -454,12 +462,11 @@ export function world(kit, next, held) {
   return {
     async ready(s) {
       await kit.ready();
-      const parts = skins.length,
-        painting = [next.add(() => brisk(first()), { at: 0 })];
+      const painting = [next.add(() => brisk(first()), { at: 0 })];
       // well before she is there, so that somebody in a hurry meets her with a face
       for (let i = 1; i < skins.length; i++)
         painting.push(next.add(() => brisk(later(i)), { at: held ? 0 : i - 0.6 }));
-      for (const [i, made] of painting.entries()) made.then(() => window.loading?.to((i + 1) / parts));
+      for (const [i, made] of painting.entries()) made.then(() => tell(0.28 + 0.07 * i));
       if (held) next.now();
       else await next.hurry((job) => job.at === 0);
       await painting[0];
