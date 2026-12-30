@@ -680,7 +680,11 @@ export async function start(plan) {
   // get their programs for the lamps that burn there.
   const lamps = async () => {
     const known = new Set();
-    for (let v = 0; v < side.length && window.loading?.spare() && !soft && !look.low && !signal.aborted; v += 0.25) {
+    for (
+      let v = 0;
+      v < side.length && window.loading?.spare() && !soft && !look.low && !signal.aborted;
+      v += 0.25
+    ) {
       hour(v);
       for (const p of w.parts) if (p.group) p.group.visible = v >= p.from && v < p.to;
       let lit = '';

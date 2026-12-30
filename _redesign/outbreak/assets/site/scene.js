@@ -511,8 +511,7 @@ function showApp(control) {
 showApp(selected);
 apps.onFrame(({ app, d }) => (world.at === 4 ? world.stops[4].change(app, d, still() || world.tidy) : null));
 
-if (early(world.look.r.getContext()))
-  await world.look.warm(world.room.scene, world.camera);
+if (early(world.look.r.getContext())) await world.look.warm(world.room.scene, world.camera);
 world.run = (n) => {
   for (let i = 0; i < n; i++) world.step(0.05);
   world.draw();

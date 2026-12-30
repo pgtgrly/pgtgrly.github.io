@@ -689,8 +689,7 @@ const go = async () => {
     if (!band) measure();
     restoreReading((i, _part, control) => labelsAt.go(i, control));
     done();
-    if (window.loading?.on)
-      window.loading.wait(look.warm(scene, cam));
+    if (window.loading?.on) window.loading.wait(look.warm(scene, cam));
     // the last letters are knitted where somebody can see it
     const knit = () => {
       if (band || soft || scrollY >= 40) return;
