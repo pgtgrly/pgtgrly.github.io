@@ -150,6 +150,7 @@
     api.on = false;
     root.removeAttribute('data-loading');
     performance.mark('opened');
+    if (back) scrollTo({ top: back, behavior: 'instant' });
     tell();
     if (held || own) return away();
     view.setAttribute('data-open', '');
@@ -160,6 +161,15 @@
     });
     setTimeout(away, 1800);
   }
+  // Back from a post to the same place. The browser knows it only on the page as it was before the scene, which is shorter.
+  var back = 0, here = root.dataset.look + location.pathname;
+  addEventListener('pagehide', function () {
+    try { sessionStorage.setItem('place', JSON.stringify([here, Math.round(scrollY), innerWidth])); } catch (e) {}
+  });
+  try {
+    var place = JSON.parse(sessionStorage.getItem('place'));
+    if (place[0] === here && place[2] === innerWidth && performance.getEntriesByType('navigation')[0].type === 'back_forward') back = place[1];
+  } catch (e) {}
   function away() {
     view.hidden = true;
     root.removeAttribute('data-starting');
