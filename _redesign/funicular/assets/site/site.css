@@ -224,7 +224,7 @@
     inset 0 0 0 2px #12314a22,
     0 9px 0 #061c2c99;
 }
-.front .tag .imprint {
+.front .tag .app .imprint {
   fill: #c33a22;
 }
 /* the signpost: one arrow for each way */
@@ -283,7 +283,7 @@
 }
 .front .post .aside {
   margin: 5px auto 0;
-  padding: 0 0.9rem;
+  padding: 0 0.9rem 0 2.5rem;
   background: #0f2f45;
   border-radius: 8px;
 }
@@ -510,7 +510,7 @@
     height: 38svh;
   }
   .summit .picture {
-    height: 58svh;
+    height: 53svh;
   }
   :is(.lit, .developing) .front .first {
     margin: 0 4vw calc(1.8svh + 14px);
@@ -522,6 +522,9 @@
   }
   .front .board > :not(h2) {
     margin-inline: 1rem;
+  }
+  .front .board > .aside {
+    margin-left: 1.9rem;
   }
   .front .board h2 {
     padding: 0.16em 1rem 0.1em;

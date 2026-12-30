@@ -24,7 +24,8 @@ export function aboard(cars, people) {
     swing = 0, // of the bell
     ringing = 0,
     since = 9, // seconds since the last clap
-    palm = null; // where their hands meet
+    palm = null, // where their hands meet
+    high = 0; // 1: Fetch sits on the roof of the second cabin, to see over the clouds
   const seats = cars.map((car) => {
     const wide = car.W / 2 - 0.7,
       list = [{ x: 0, part: 0, ...DRIVER }];
@@ -100,6 +101,10 @@ export function aboard(cars, people) {
       for (const r of riders) r.t = 1;
       for (const c of cabin) Object.assign(c, { y: 0, v: 0, tilt: 0, w: 0 });
     },
+    // `up`: whether Fetch is on the roof. It jumps, half of the way on each of the two cabins
+    climb(up, dt) {
+      high = dt ? clip(high + (up ? dt : -dt) / 0.7) : up ? 1 : 0;
+    },
     clap() {
       since = 0;
       for (const c of cabin) c.v -= 1.2;
@@ -136,7 +141,7 @@ export function aboard(cars, people) {
       return landed;
     },
     turn(r, stands, look, k) {
-      const s = stands[r.side]?.[r.seat.part];
+      const s = stands[r.side]?.[r === fetch && high > 0.5 ? 1 : r.seat.part];
       if (!s) return;
       const d = [0, 1, 2].map((i) => look[r.side][i] - s.o[i]);
       const x = d[0] * s.x[0] + d[2] * s.x[2],
@@ -150,9 +155,10 @@ export function aboard(cars, people) {
       // they come to the edge of their cars, and where the hands meet is half way between them
       const place = (r) => {
         const { seat, side } = r;
+        if (r === fetch && high > 0.5) return [0, ROOF + 0.95, 0];
         if (seat.x || seat.part) return [seat.x, seat.up, seat.z];
         const edge = side ? 0.35 : cars[side].W / 2 - 2.15;
-        return [mix(0, edge, meet), seat.up + 0.35 * meet, mix(seat.z, 0.75, meet)];
+        return [mix(0, edge, meet), seat.up + 0.3 * meet, mix(seat.z, 0.24, meet)];
       };
       palm = null;
       if (meet > 0.01) {
@@ -171,8 +177,8 @@ export function aboard(cars, people) {
           : ease(since / 0.5) * (1 - ease((since - BEAT + 0.24) / 0.24) ** 2);
       for (const r of riders) {
         const { who, seat } = r,
-          s = stands[r.side][seat.part],
-          star = r === botch || r === fetch;
+          star = r === botch || r === fetch,
+          s = stands[r.side][r === fetch && high > 0.5 ? 1 : seat.part];
         let p = place(r),
           roll = 0;
         const k = r.big * s.k * (star ? 1 + 0.22 * meet : 1),
@@ -187,7 +193,15 @@ export function aboard(cars, people) {
           p[1] += high;
           roll = q > 0.45 ? (r.from[0] < seat.x ? -1 : 1) * TAU * ease((q - 0.45) / 0.55) : 0;
         }
-        const at = inside(s, p);
+        let at = inside(s, p);
+        if (r === fetch && high > 0 && high < 1) {
+          const [a, b] = [
+            inside(stands[1][0], [0, seat.up, seat.z]),
+            inside(stands[1][1], [0, ROOF + 0.95, 0]),
+          ];
+          at = [0, 1, 2].map((i) => mix(a[i], b[i], high));
+          at[1] += 4 * high * (1 - high) * 3 * s.k;
+        }
         const lean = roll + beat * 0.035 + (star ? (r.side ? 1 : -1) * (0.17 - 0.1 * wide) * meet : 0),
           squash = 1 + (calm ? 0 : 0.015 * sin(t * 3.4 + r.age)),
           cy = cos(r.yaw),
@@ -231,7 +245,7 @@ export function aboard(cars, people) {
                 (v, i) => v + (s.x[i] * -inner * (0.16 + 1.15 * wide) - (i === 1 ? 0.9 * wide : 0)) * s.k,
               );
           if (r === botch) {
-            hand(-1, -mix(1.2 + 0.5 * busy, 1.05, meet), who.limb);
+            hand(-1, -mix(1.2 + 0.5 * busy, 1.25, meet), who.limb);
             if (to) reach(1, to, ease(meet), who.limb, who.at);
             else
               hand(
@@ -240,7 +254,7 @@ export function aboard(cars, people) {
               );
           } else {
             hand(1, calm ? 0.3 : sin(t * (11 + 7 * meet) + r.age) * 0.55);
-            hand(1, 0.3, who.paw, who.paws);
+            hand(1, mix(0.3, 2.3, meet) + (calm ? 0 : 0.12 * meet * sin(t * 5)), who.paw, who.paws);
             if (to) reach(-1, to, ease(meet), who.paw, who.paws);
             else hand(-1, -mix(0.3, 2.4, hop), who.paw, who.paws);
           }

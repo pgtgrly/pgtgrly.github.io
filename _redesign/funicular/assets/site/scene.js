@@ -209,11 +209,13 @@ async function start() {
       crate.place(room(s));
       if (s.calm || held) crate.rest();
       crew.jump(s.calm || held);
+      crew.climb(now > 2.5 && now < 3.42, 0);
       measure(s);
       for (const r of crew.riders) crew.turn(r, stands, looks, 1);
     },
     step(s, dt) {
       look(s, dt);
+      crew.climb(now > 2.5 && now < 3.42, dt);
       // side by side: at first contact, and then as long as they stand there
       const meet = together();
       if (meet > 0.86 && (crew.clapped.since > 9 || (crew.clapped.since > 2.3 && meet > 0.9))) clap();

@@ -22,7 +22,8 @@ export function burst(gl) {
       const open = night ? 0 : ease((level - 0.62) / 0.36);
       if (open > 0) {
         const o = at.map((v, i) => v + ahead[i] * BEHIND),
-          long = 62 * open ** 1.6;
+          far = eye.dot(o)[2],
+          long = 1.7 * far * Math.hypot(eye.across, eye.high) * open ** 1.6;
         behind.start();
         for (let i = 0; i < RAYS; i++) {
           const w = ((i + 0.5) / RAYS) * TAU + 0.06 * sin(t * 0.21) + 0.1,
@@ -33,7 +34,7 @@ export function burst(gl) {
           behind.quad(o, p, q, o, face);
         }
         behind.send();
-        solid.draw(behind.piece, undefined, { near: 0, shade: 0, big: 6, lamp: 0.55 });
+        solid.draw(behind.piece, undefined, { near: 5, shade: 0, big: 6, lamp: 0.55 });
       }
       // the star between the hands
       const age = firm ? 0.16 : since,

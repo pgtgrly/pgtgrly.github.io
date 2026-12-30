@@ -154,9 +154,18 @@ export class Build {
     }
   }
   ball(x, y, z, r, n = 14) {
-    const line = [];
-    for (let i = 0; i <= n / 2; i++) line.push([sin((i / (n / 2)) * PI) * r, -cos((i / (n / 2)) * PI) * r]);
-    this.lathe([x, y, z], [0, 1, 0], line, n);
+    const m = Math.max(3, Math.round(n / 2)),
+      at = (i, j) => {
+        const a = (j / m) * PI,
+          w = (i / n) * PI * 2;
+        return [sin(a) * cos(w), -cos(a), -sin(a) * sin(w)];
+      };
+    const put = (d) => [x + d[0] * r, y + d[1] * r, z + d[2] * r];
+    for (let j = 0; j < m; j++)
+      for (let i = 0; i < n; i++) {
+        const q = [at(i + 1, j), at(i, j), at(i, j + 1), at(i + 1, j + 1)];
+        this.quad(...q.map(put), null, q);
+      }
   }
   // an egg: like a ball, but as wide, high and deep as `rx`, `ry` and `rz` say
   egg(x, y, z, rx, ry, rz, n = 10) {
