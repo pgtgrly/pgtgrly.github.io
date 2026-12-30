@@ -18,9 +18,11 @@ if (
   })
 )
   start().catch((error) => {
-    document.documentElement.classList.remove('lit', 'developing');
+    document.documentElement.classList.remove('js', 'lit', 'developing');
     console.error(error);
   });
+// without a scene there is an ordinary page, and nothing to wait for
+else document.documentElement.classList.remove('js');
 
 async function start() {
   const gl = canvas.getContext('webgl2');

@@ -29,7 +29,7 @@ The first was chosen: it can be told in one sentence, it is true physics, it mov
 
 **Dark sand lies on a thin sheet of spruce. Botch draws a bow along the edge, the wood sings, and the sand leaps up and crawls into stars and lattices. The tone slides higher, and at one pitch the figure is the name.**
 
-- **While it loads:** One string between a peg and a bridge, below the name. It swings wide and slack at first. The peg turns with every part that is ready, the string gets more and flatter bellies, and when it is in tune the bench is there.
+- **While it loads:** The scroll of a violin with one string. The peg turns, the string swings in more and more bellies, and beside it stands how high it is, from 220 up to 440 Hz. In tune it is let go: it swings so wide that the workshop shows between its two sides, first as a slit, then as the whole window.
 - **First three seconds:** A bare pale sheet of spruce in lamplight, the name on it in blue sand. Botch draws the bow, every grain jumps at once, they run into a star, rings, a lattice, and at the last tone they lie still again as PRANAV GARG.
 - **On the way down:**
   - Stop 1: the name in sand. Scroll is the pitch, and every pitch has its own figure.
@@ -56,9 +56,9 @@ The first was chosen: it can be told in one sentence, it is true physics, it mov
 
 ## Levels
 
-- **light**, build this one first: 1,500 larger grains in one draw, each moved by the one rule in a few sums, on one baked picture of spruce. About 0.4 million dots. When the tone stops nothing is drawn at all. Shadows of flying grains go last, because they are the picture; the wood's shimmer goes first.
-- **full:** 12,000 grains with shadows, wood that shimmers as the lamp moves, true tones from the figure you see.
-- **still:** The name in sand and three figures as four pictures, faded into each other.
+- **light**, built first: 6,000 grains in one draw, each moved by the one rule in a few sums, on one baked picture of spruce. 0.4 million dots, and what a board covers is not drawn. The sand lies still when the tone stops; those two go on breathing.
+- **full:** 14,000 smaller grains with soft shadows, wood that shimmers as the way goes on, 2.6 million dots.
+- **still:** Every place as one lit picture, with the figure that belongs there at rest.
 
 ## Speed today, on an M2
 
@@ -79,10 +79,10 @@ Numbers of 29 December, phone size: first picture 1222 ms; script 0.4 / 0.9 ms; 
 
 **Here, on any machine**
 
-- [ ] Between two figures at least a third of the grains are in the air.
-- [ ] From the last slide of the tone to a readable name takes under a second.
-- [ ] A knocked spot keeps its little heap in every later figure.
-- [ ] With no tone and no touch, no frames are drawn at any stop but the studio.
+- [x] Between two figures at least a third of the grains are in the air. (74 to 94 percent)
+- [x] From the last slide of the tone to a readable name takes under a second.
+- [x] A knocked spot keeps its little heap in every later figure.
+- [ ] With no tone and no touch, no frames are drawn at any stop but the studio. (Dropped: Botch and Fetch breathe and blink everywhere. The sand does lie still.)
 - [ ] The counter (SPEED.md, S0) passes at the light level.
 - [ ] `worlds check luthier` finds nothing.
 

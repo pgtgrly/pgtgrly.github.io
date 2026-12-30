@@ -33,7 +33,7 @@ const RISE = [2.63, 4.73, 7.98, 12.29, 16.33, 21.29, 26.91, 33.2, 45.64],
   TALKS = [26.91, 12.29, 45.64, 9.49, 33.2, 18.6];
 const BIG = 1.24, // so much larger than they were built
   EVERY = 6.4, // seconds until the bow is drawn again when nobody does anything
-  OPENING = [[0.25, 12.29], [1.2, 26.91], [2.2, 45.64], [3.2, 0]]; // prettier-ignore
+  OPENING = [[0.5, 12.29], [1.45, 26.91], [2.45, 45.64], [3.45, 0]]; // prettier-ignore
 // how the finished violin stands on the bench
 const STANDS = on(at(-1.6, BENCH + 6.45, -5, 0.44), spin(PI / 2, 0, 0));
 
@@ -86,7 +86,6 @@ export function world(kit, held) {
     const from = performance.now();
     while (queue.length > until && performance.now() - from < ms) if (queue[0].next().done) queue.shift();
   };
-  const FIRST = 8; // so many jobs have to be done before the first picture
   const needed = [
     function* () { shop.timber(yield* timber()); },
     () => plate.make(),
@@ -105,7 +104,6 @@ export function world(kit, held) {
       const dice = random(1737);
       loose = Array.from({ length: many }, () => [(dice() - 0.5) * 15.4, (dice() - 0.5) * 27]);
     },
-    // from here on after the first picture
     function* () { play = yield* games(shop, full, sand); yield; play.change(apps.app); },
     function* () { ship = yield* plane(shop); },
     function* () { shop.holes(128, 128, yield* holeSheet(128, 24)); },
@@ -311,7 +309,7 @@ export function world(kit, held) {
       now.show += dt;
       const i = OPENING.findLastIndex(([t]) => now.show >= t);
       if (i >= 0) sing(OPENING[i][1]);
-      if (now.show > 4 || u > 0.05) now.show = -1;
+      if (now.show > 4.25 || u > 0.05) now.show = -1;
     }
     decide(s);
     now.fresh = max(0, now.fresh - dt);
@@ -725,15 +723,14 @@ export function world(kit, held) {
     async ready(s) {
       queue.push(...needed.map((job) => job()));
       await kit.ready();
-      const rest = queue.length - FIRST;
-      while (queue.length > rest) {
-        work(12, rest);
-        s.tell((FIRST - queue.length + rest) / (FIRST + 1));
-        await new Promise((go) => setTimeout(go));
+      queue.push(wood.build(s));
+      // all of it, so that nothing is made while somebody scrolls
+      for (const all = queue.length; queue.length; await new Promise((go) => setTimeout(go))) {
+        work(70);
+        window.loading?.to(1 - queue.length / (all + 1));
       }
       sand.lay(name);
       if (!held) await shop.rehearse(() => draw(s));
-      cut(s);
     },
     idle: shop.idle,
     begin(s) {

@@ -2,6 +2,7 @@
 @import url('/assets/site/folio.css');
 html:has(> .front) {
   scroll-padding-top: 0;
+  background: #15131f;
 }
 :root {
   --bg: #f6e6c4;
@@ -98,66 +99,6 @@ body {
 .inner .foot {
   padding-top: 1.4rem;
   border-top: 3px solid #4a180b;
-}
-
-/* ---- until the wood is there: a string is tuned. It swings wide and slack at first, and tighter with every finished part ---- */
-#first-view .name-first {
-  display: grid;
-  justify-items: center;
-}
-#first-view .first-mark {
-  order: 1;
-  position: relative;
-  margin: 0 auto 2.5svh;
-  width: min(76vw, 32rem);
-  height: 4rem;
-  /* the nut on one side, the bridge on the other, and the string at rest */
-  background:
-    linear-gradient(#fff1cf, #fff1cf) right center / calc(100% - 1.9rem) 1.5px no-repeat,
-    linear-gradient(#f3dcab, #b98a4c) left 1.9rem center / 3px 1.5rem no-repeat,
-    linear-gradient(#f3dcab, #b98a4c) right center / 5px 2.1rem no-repeat;
-}
-#first-view .name-first > span {
-  order: 2;
-}
-#first-view .first-links {
-  order: 3;
-}
-#first-view .first-mark::before {
-  content: '';
-  position: absolute;
-  inset: 0 5px 0 calc(1.9rem + 3px);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10C18-1 32-1 50 10S82 21 100 10' fill='none' stroke='%23fff1cf' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
-    left center / calc(200% / var(--bellies, 1)) 100% repeat-x;
-  animation: string-swings 0.09s ease-in-out infinite alternate;
-}
-#first-view .first-mark::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: calc(50% - 1.05rem);
-  width: 1.15rem;
-  height: 2.1rem;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, #fff1cf 0 0.14rem, transparent 0.16rem),
-    linear-gradient(90deg, #7c3413, #d8803a 45%, #8f3f17);
-  transform: rotate(calc(var(--ready, 0) * 500deg - 20deg));
-  transition: transform 0.3s ease-out;
-}
-@keyframes string-swings {
-  from {
-    transform: scaleY(calc(1 - 0.72 * var(--ready, 0)));
-  }
-  to {
-    transform: scaleY(calc(0.72 * var(--ready, 0) - 1));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #first-view .first-mark::before {
-    animation: none;
-    transform: scaleY(calc(1 - 0.72 * var(--ready, 0)));
-  }
 }
 
 /* ---- the front page: the words lie on what the canvas draws ---- */

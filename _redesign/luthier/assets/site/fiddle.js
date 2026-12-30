@@ -33,10 +33,16 @@ function along(list, t) {
     n = ((next[1] - a[1]) / (next[0] - a[0])) * d;
   return (2 * s ** 3 - 3 * s * s + 1) * a[1] + (s ** 3 - 2 * s * s + s) * m + (3 * s * s - 2 * s ** 3) * b[1] + (s ** 3 - s * s) * n; // prettier-ignore
 }
+// asked for a hundred thousand times, so it is worked out once for every hundredth part of a step
+const WIDE = Float32Array.from({ length: 2802 }, (_, i) => {
+  const t = min(1, i / 2800);
+  return max(0.02, along(t < 0.35 ? UPPER : t < 0.595 ? WAIST : LOWER, t));
+});
 export function wide(z) {
   const t = z / 28 + 0.5;
   if (t <= 0 || t >= 1) return -abs(t < 0 ? t : t - 1) * 28;
-  return max(0.02, along(t < 0.35 ? UPPER : t < 0.595 ? WAIST : LOWER, t));
+  const i = Math.floor(t * 2800);
+  return WIDE[i] + (WIDE[i + 1] - WIDE[i]) * (t * 2800 - i);
 }
 const outline = (x, z) => {
   const slope = (wide(z + 0.2) - wide(z - 0.2)) / 0.4;

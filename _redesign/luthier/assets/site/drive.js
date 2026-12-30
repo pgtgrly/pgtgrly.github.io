@@ -9,7 +9,7 @@ import { sceneRatio } from './surface.js';
 import { clip } from './paintbox.js';
 
 const DT = 1 / 30,
-  DOTS = { full: 2600000, light: 400000, still: 450000 },
+  DOTS = { full: 2600000, light: 352000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000; // ms: a card that says nothing for so long is asked again
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,6 +49,7 @@ export async function drive(gl, canvas, plan) {
     last = 0,
     was = 0,
     reading = 0,
+    warmed = 0,
     stop = null;
   let drawn = watch(gl);
 
@@ -183,6 +184,8 @@ export async function drive(gl, canvas, plan) {
     if (lost) return false;
     if (dirty) measure();
     if (level.now !== 'full' && now - last < APART) return;
+    // behind the loader a few pictures are enough. Then the card is left to the rest of the page
+    if (window.loading?.on && ++warmed > 4) return void ((last = 0), drawn.rest());
     if (fence) {
       if (now - sent < LATE && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return drawn(now, true);
       gl.deleteSync(fence);
@@ -209,11 +212,6 @@ export async function drive(gl, canvas, plan) {
     stop = whileVisible(frame, { resume: () => (last = 0), pause: () => drawn.rest() });
   }
 
-  // How much is there, 0 to 1. The page shows it as a string that is tuned: the more there is, the more bellies it sings in
-  s.tell = (part) => {
-    root.style.setProperty('--ready', part.toFixed(3));
-    root.style.setProperty('--bellies', 1 + Math.round(part * 6));
-  };
   // What the page can only show with a scene is laid out before it is measured
   root.classList.add('developing');
   await breath();
@@ -222,11 +220,10 @@ export async function drive(gl, canvas, plan) {
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else {
-    plan.begin(s);
     paint();
     // nobody sees it before it is finished
     await plan.idle();
-    s.tell(1);
+    (window.loading?.opened ?? Promise.resolve()).then(() => plan.begin(s));
   }
   root.classList.add('lit');
   root.classList.remove('developing');

@@ -1,0 +1,47 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A violin string is tuned up to pitch. When it is there it is let go, and swings so wide that the workshop shows between where it was and where it will be. {% endcomment -%}
+<style>
+#first-view { --words: 43svh; --y: 27svh; --deep: 15svh; --night: #15131f; background: var(--night); }
+.back, .rim { position: absolute; left: 0; right: 0; }
+.high { top: 0; height: calc(var(--y) + var(--deep)); }
+.low { top: calc(var(--y) - var(--deep)); bottom: 0; }
+.back.high { background: radial-gradient(50% 100% at 50% 100%, #0000 99.4%, var(--night)) 0 100% / 100% var(--deep) no-repeat, linear-gradient(var(--night) 0 0) 0 0 / 100% calc(var(--y) + 1px) no-repeat; }
+.back.low { background: radial-gradient(50% 100% at 50% 0, #0000 99.4%, var(--night)) 0 0 / 100% var(--deep) no-repeat, linear-gradient(var(--night) 0 0) 0 100% / 100% calc(100% - var(--deep) + 1px) no-repeat; }
+.rim.high { background: radial-gradient(50% 100% at 50% 100%, #0000 95.5%, #ffb35a55 97%, #fff1cf 98.6%) 0 100% / 100% var(--deep) no-repeat; }
+.rim.low { background: radial-gradient(50% 100% at 50% 0, #0000 95.5%, #ffb35a55 97%, #fff1cf 98.6%) 0 0 / 100% var(--deep) no-repeat; }
+.art { font-size: min(4.1vw, 2.9svh); --x: max(-0.2em, 50% - 17em); }
+.lamp { position: absolute; left: 0; right: 0; top: 0; height: 100svh; background: radial-gradient(26em 17em at calc(var(--x) + 7em) var(--y), #a4482a 0, #5d2a2a 42%, #0000); opacity: calc(0.35 + var(--p) * 0.65); }
+.line { position: absolute; left: calc(var(--x) + 9.75em); right: 0; top: calc(var(--y) - 3.6em); height: 7.2em; }
+.sings { position: absolute; inset: 0; animation: swings 0.1s infinite alternate ease-in-out; will-change: transform; }
+.sings svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #ffe9bd; stroke-width: 2.2; }
+.sings path { vector-effect: non-scaling-stroke; }
+.rest { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 1.5px; background: #ffe9bd; opacity: 0.45; }
+@keyframes swings { to { transform: scaleY(-1); } }
+.a { opacity: clamp(0, 1 - (var(--q) - 0.3) * 14, 1); }
+.b { opacity: min(clamp(0, (var(--q) - 0.3) * 14, 1), clamp(0, 1 - (var(--q) - 0.6) * 14, 1)); }
+.c { opacity: min(clamp(0, (var(--q) - 0.6) * 14, 1), clamp(0, 1 - (var(--q) - 0.86) * 14, 1)); }
+.d { opacity: clamp(0, (var(--q) - 0.86) * 14, 1); }
+.head { position: absolute; width: 12em; height: 8em; left: var(--x); top: calc(var(--y) - 3.1em); }
+.head > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; mask: linear-gradient(90deg, #000 86%, #0000); }
+.peg { position: absolute; left: 5.3em; top: 3.1em; width: 1.3em; height: 2.7em; transform: rotate(calc(var(--p) * 560deg - 30deg)); }
+.peg svg { width: 100%; height: 100%; }
+.pitch { position: absolute; right: max(1.4rem, 50% - 14em); top: calc(var(--y) + 3.4em); font: 400 max(1rem, 0.8em)/1 var(--body); color: #f6dfb4; font-variant-numeric: lining-nums tabular-nums; }
+.pitch::after { counter-reset: hz calc(220 + var(--n) * 2.2); content: counter(hz) ' Hz'; }
+#first-view[data-open] :is(.lamp, .line, .pitch) { animation: loader-out 0.18s both; }
+#first-view[data-open] .head { animation: leaves 0.5s both cubic-bezier(0.5, 0, 0.9, 0.5); }
+@media (max-height: 480px) { #first-view { --y: 17svh; } :is(.head, .line) { opacity: 0.5; } .pitch { display: none; } }
+@keyframes leaves { to { transform: translate(-110vw, -8svh) rotate(-14deg); } }
+#first-view[data-open] .high { animation: up 0.85s both; }
+#first-view[data-open] .low { animation: down 0.85s both; }
+@keyframes up { 20% { transform: translateY(-5svh); } 36% { transform: translateY(-1.5svh); animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.6); } to { transform: translateY(-104%); } }
+@keyframes down { 20% { transform: translateY(5svh); } 36% { transform: translateY(1.5svh); animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.6); } to { transform: translateY(104%); } }
+</style>
+<div class="rim high"></div><div class="rim low"></div><div class="back high"></div><div class="back low"></div>
+<div class="art"><div class="lamp goes"></div>
+<div class="line"><div class="rest"></div><div class="sings"><svg class="a" viewBox="0 0 120 20" preserveAspectRatio="none"><path d="M0 10Q60-10 120 10"/></svg><svg class="b" viewBox="0 0 120 20" preserveAspectRatio="none"><path d="M0 10Q30-5 60 10T120 10"/></svg><svg class="c" viewBox="0 0 120 20" preserveAspectRatio="none"><path d="M0 10Q20 0 40 10T80 10T120 10"/></svg><svg class="d" viewBox="0 0 120 20" preserveAspectRatio="none"><path d="M0 10Q12 3 24 10T48 10T72 10T96 10T120 10"/></svg></div></div>
+<div class="head"><svg viewBox="0 0 240 160"><defs><linearGradient id="wood" x2=".2" y2="1"><stop stop-color="#f0a04a"/><stop offset=".45" stop-color="#b3491a"/><stop offset="1" stop-color="#571a10"/></linearGradient></defs>
+<path fill="url(#wood)" d="M250 70L206 64C170 60 142 66 112 58C98 54 96 44 92 36C84 18 62 10 42 18C18 28 10 54 20 76C30 98 56 104 78 98C104 92 116 106 140 110C168 114 190 100 250 98Z"/>
+<path fill="none" stroke="#4a160d" stroke-width="3.5" stroke-linecap="round" d="M92 36C97 62 82 84 60 84C40 84 30 68 34 52C38 38 54 32 66 40C76 48 74 64 62 66C54 67 50 60 54 54"/>
+<path fill="none" stroke="#ffd08a" stroke-width="2" stroke-linecap="round" opacity=".7" d="M26 44C34 24 56 16 74 26M120 64C146 70 172 65 200 66"/>
+<path fill="#2b1a26" d="M200 62H250V72L206 73Z"/><path fill="#fff1cf" d="M196 56h7v16h-7z"/></svg><div class="peg goes"><svg viewBox="0 0 24 46"><ellipse cx="12" cy="23" rx="10.5" ry="22" fill="#2a1822" stroke="#e08a45" stroke-width="1.6"/><path fill="none" stroke="#d59a68" stroke-width="1.6" stroke-linecap="round" d="M5.5 23C5 14 7 7 11 4.5"/><circle cx="12" cy="23" r="3" fill="#ffe0a0"/></svg></div></div>
+<div class="pitch"></div></div>
