@@ -25,7 +25,8 @@ const ACROSS = 8, // pieces of a strip that can bend
   KINDS = 256, // paintings at most
   SIZE = 24, // numbers for each
   GAP = 6,
-  LEVELS = 4;
+  LEVELS = 4,
+  STRIP = 256; // lines of a sheet that are tended at a time
 const SOLID = '0.9'; // as good as opaque
 const PLACES = ['at', 'where', 'shape', 'part', 'kind', 'tint', 'more'];
 
@@ -215,6 +216,7 @@ precision highp float;
 precision mediump sampler2DArray;
 uniform sampler2DArray pages;
 uniform float page, dot1;
+uniform vec2 strip;
 in vec2 v;
 out vec4 o;
 float high(vec2 q) {
@@ -223,12 +225,13 @@ float high(vec2 q) {
 }
 float full(vec2 q) { return textureLod(pages, vec3(q, page), 3.0).a; }
 void main() {
+  vec2 at = vec2(v.x, strip.x + v.y * strip.y);
   float e = dot1 * 1.5, w = dot1 * 7.0;
-  vec2 fine = vec2(high(v - vec2(e, 0.0)) - high(v + vec2(e, 0.0)), high(v - vec2(0.0, e)) - high(v + vec2(0.0, e)));
-  vec2 bulge = vec2(full(v - vec2(w, 0.0)) - full(v + vec2(w, 0.0)), full(v - vec2(0.0, w)) - full(v + vec2(0.0, w)));
+  vec2 fine = vec2(high(at - vec2(e, 0.0)) - high(at + vec2(e, 0.0)), high(at - vec2(0.0, e)) - high(at + vec2(0.0, e)));
+  vec2 bulge = vec2(full(at - vec2(w, 0.0)) - full(at + vec2(w, 0.0)), full(at - vec2(0.0, w)) - full(at + vec2(0.0, w)));
   vec2 n = -(fine * 2.6 + bulge * 1.05);
   n /= max(1.0, length(n));
-  float thick = 0.25 * (full(v - vec2(w)) + full(v + vec2(w)) + full(v + vec2(w, -w)) + full(v + vec2(-w, w)));
+  float thick = 0.25 * (full(at - vec2(w)) + full(at + vec2(w)) + full(at + vec2(w, -w)) + full(at + vec2(-w, w)));
   o = vec4(n * 0.5 + 0.5, smoothstep(0.35, 1.0, thick), 1.0);
 }`;
 
@@ -284,7 +287,19 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
     frame = gl.createFramebuffer(),
     from = gl.createFramebuffer();
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, half, half, many);
-  const sheets = Array.from({ length: many }, (_, i) => ({ i, rows: [], y: 0, fresh: false, due: false }));
+  const sheets = Array.from({ length: many }, (_, i) => ({
+    i,
+    rows: [],
+    y: 0,
+    top: side,
+    low: 0,
+    due: false,
+  }));
+  // what is new on a sheet lies between these two lines
+  const fresh = (page, y, h) => {
+    page.top = min(page.top, y);
+    page.low = max(page.low, y + h);
+  };
   function room(w, h, loose = 1.4) {
     for (const page of sheets) {
       let row = page.rows.find((r) => r.h >= h && r.h <= h * loose && r.x + w <= side);
@@ -295,29 +310,33 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       }
       const at = { i: page.i, x: row.x, y: row.y };
       row.x += w;
-      page.fresh = true;
+      fresh(page, at.y, h);
       return at;
     }
     return loose < 99 ? room(w, h, 99) : null;
   }
-  // drawn by hand: the browser would make the smaller copies of all of them again
-  function one() {
+  // drawn by hand: the browser would make the smaller copies of all of them again. One strip at a time
+  function one(tall) {
     const page = sheets.find((p) => p.due);
     if (!page) return false;
-    page.due = page.fresh = false;
+    const y = page.top & ~(STRIP - 1),
+      h = min(tall, side - y);
+    page.top = y + h;
+    if (page.top >= page.low) Object.assign(page, { top: side, low: 0, due: false });
     gl.disable(gl.BLEND);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, frame);
     for (let l = 1; l < LEVELS; l++) {
       gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, book, l - 1, page.i);
       gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, book, l, page.i);
-      const [a, b] = [side >> (l - 1), side >> l];
-      gl.blitFramebuffer(0, 0, a, a, 0, 0, b, b, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+      // a little further down than the strip: the bulges look a few dots around them
+      const [a, b, c] = [side, y, min(side, y + h + 64)].map((v) => v >> (l - 1));
+      gl.blitFramebuffer(0, b, a, c, 0, b >> 1, a >> 1, c >> 1, gl.COLOR_BUFFER_BIT, gl.LINEAR);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    gl.viewport(0, 0, half, half);
+    gl.viewport(0, y / 2, half, h / 2);
     gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, bulges, 0, page.i);
-    kit.use(form, { pages: book, page: page.i, dot1: 1 / side });
+    kit.use(form, { pages: book, page: page.i, dot1: 1 / side, strip: [y / side, h / side] });
     kit.fill();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     return true;
@@ -440,16 +459,16 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
         gl.UNSIGNED_BYTE,
         c.canvas,
       );
-      if (!quick) sheets[s.i].fresh = true;
+      if (!quick) fresh(sheets[s.i], Math.round(s.v * side), H);
       if (!s.anew) edges(s.id);
       s.anew = true;
     },
     finish() {
-      for (const page of sheets) page.due ||= page.fresh;
+      for (const page of sheets) page.due = page.low > page.top;
     },
-    // before each picture: one of the large ones, or all of them when there is no time to wait
+    // before each picture: a strip of one of the large ones, or all of them when there is no time to wait
     tend(all) {
-      while (one() && all);
+      while (one(all ? side : STRIP) && all);
     },
     put(s, x, y, size = 1, o = plain) {
       if (n >= most || !s) return;
@@ -566,7 +585,7 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       n = 0;
     },
     empty() {
-      for (const page of sheets) Object.assign(page, { rows: [], y: 0 });
+      for (const page of sheets) Object.assign(page, { rows: [], y: 0, top: side, low: 0, due: false });
       kinds = 0;
     },
     get used() {
