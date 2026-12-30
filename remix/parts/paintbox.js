@@ -9,17 +9,26 @@ return()=>(value=(Math.imul(1664525,value)+1013904223)>>>0)/4294967296;
 export const clip=(x)=>min(1,max(0,x));
 export const mix=(a,b,t)=>a+(b-a)*t;
 export const ease=(t)=>clip(t)**2*(3-2*clip(t));
-export function paper(w,h,paint,d=1){
+function tiled(w,h,paint,d,options){
 const tile=document.createElement('canvas');
 tile.width=Math.ceil(w*d);
 tile.height=Math.ceil(h*d);
-
-
-const c=tile.getContext('2d',{willReadFrequently:true});
+const c=tile.getContext('2d',options);
 c.scale(d,d);
 c.lineJoin=c.lineCap='round';
 paint(c);
 return tile;
+}
+
+
+export const paper=(w,h,paint,d=1)=>tiled(w,h,paint,d);
+
+export const proof=(w,h,paint,d=1)=>tiled(w,h,paint,d,{willReadFrequently:true});
+export function dry(tile){
+const{width,height}=tile;
+const copy=tiled(width,height,(c)=>c.drawImage(tile,0,0),1);
+releasePaper(tile);
+return copy;
 }
 
 

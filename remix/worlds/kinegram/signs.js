@@ -5,6 +5,7 @@ import*as T from'/remix/parts/kit/three.min.js';
 import{at,can,join,mesh,paint}from'/remix/parts/kit/geo.js';
 import{BRAND,bomb}from'/remix/parts/kit/studio.js';
 import{loops}from'/remix/parts/marks.js';
+import{spare}from'./page.js';
 import{PLASTER}from'./parts.js';
 
 const INK='#0c0d10',
@@ -65,8 +66,8 @@ curveSegments:1,
 
 const R=1.29,
 THICK=0.2,
-TURNS=1,
-LONG=0.38;
+TURNS=spare?1:3,
+LONG=spare?0.38:1.5;
 const ease=(t)=>1-(1-t)**3;
 
 export class AppSign{

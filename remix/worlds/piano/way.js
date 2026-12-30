@@ -54,7 +54,8 @@ this.pos=[posOf(M),posOf(Q),posOf(of('hand'))];
 this.holes=[hole('mic',0,-0.13),hole('quill',0.05,-0.02),hole('hand',0.02,0.12)];
 
 this.s=[this.pos[0]-p.base];
-for(const leg of[a+h*0.24,h*1.75,h*0.15,h*0.04,h*0.15,h*1.75,h*0.24])
+
+for(const leg of[a+h*0.5,h*1.75,h*0.22,h*0.04,h*0.22,h*1.75,h*0.4])
 this.s.push(this.s.at(-1)+leg);
 const{s}=this,
 top=(e)=>clamp(roll.at($(e)).y-OFF-p.base-(phone?6:10),0,s[0]);

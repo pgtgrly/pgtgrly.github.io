@@ -13,7 +13,7 @@ import { plane } from '../trucks/shapes.js';
 const LINKS = 15;
 const OUT = 0.04; // how far it stands out from the board
 const BEHIND = 0.026; // and the next one behind it
-const TIME = 0.48; // seconds for the whole of it
+export const TIME = 1.5; // seconds for the whole of it
 // light, so the dark blue words read the same on all of them
 const COATS = [
   ['#eaf8ff', A.COB, '#bfe2f5'],

@@ -663,9 +663,18 @@ html:not(.js) .ports li {
   }
 }
 /* end */
-.js .memory {
-  background: #080e19ee;
-  box-shadow: 0 0 0 0.4em #080e19ee;
+/* The silicon is the paper here. Only the strip right behind each line is
+   darkened, so that its colours go on around the words and between them. */
+.js .memory :is(h2, b, li span) {
+  width: fit-content;
+  padding-inline: 0.22em;
+  background: #04070d80;
+  border-radius: 0.14em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.js .memory h2 {
+  padding: 0.04em 0.1em 0.06em;
 }
 @media (max-width: 40rem) {
   html:not([data-starting]) .front .exits.exits.exits {
@@ -942,5 +951,11 @@ html:not(.js) .next a {
   }
   .js.tall .shop .go {
     gap: 0.36em;
+  }
+}
+/* A phone on its side: the heading of the talks begins behind the menu. */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  .js #h-talks {
+    margin-left: 3.6ch;
   }
 }

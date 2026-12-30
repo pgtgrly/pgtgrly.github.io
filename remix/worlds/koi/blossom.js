@@ -1,6 +1,20 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{paper,random,place,TAU,cos,sin,min,max,shadow,wash,clip}from'/remix/parts/paintbox.js';
+import{
+paper,
+proof,
+releasePaper,
+random,
+place,
+TAU,
+cos,
+sin,
+min,
+max,
+shadow,
+wash,
+clip,
+}from'/remix/parts/paintbox.js';
 import words from'/remix/parts/words.js';
 import{titleScale}from'./stock.js';
 import{petals}from'./flowers.js';
@@ -12,7 +26,7 @@ function print(pieces){
 const names=words.name.trim().split(/\s+/);
 const rows=names.length===1?names:[names[0],names.slice(1).join(' ')];
 const seeds=[];
-const ink=paper(W,H,(c)=>{
+const ink=proof(W,H,(c)=>{
 c.textAlign='center';
 c.textBaseline='alphabetic';
 c.lineJoin='round';
@@ -65,6 +79,7 @@ if(edge&&r()<0.32)seeds.push([px,py,turn,k,image,r()]);
 },
 titleScale,
 );
+releasePaper(ink);
 const halo=paper(
 W+130,
 H+130,

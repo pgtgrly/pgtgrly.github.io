@@ -4,7 +4,7 @@ import{dwell}from'/remix/parts/dwell.js';
 import{bookmark}from'/remix/parts/reader.js';
 import{apps}from'/remix/parts/apps.js';
 import{state}from'./state.js';
-import{mix}from'./tube.js';
+import{mix,smooth}from'./tube.js';
 import{root,$,$$,Q,STOPS,STUCK}from'./loading.js';
 import{canvas,fixed,still,G,W,stops,bell,pl,folk,show,out,look}from'./stage.js';
 import{draw}from'./draw.js';
@@ -12,7 +12,12 @@ import{text,raw,ledges,room,fit}from'./text.js';
 import{tap,DO,goTo}from'./hands.js';
 
 const TOP=0.012,
-RUSH=1.15;
+RUSH=1.15,
+CREEP=0.0085,
+AGAIN=9;
+let idle=0;
+
+const creep=(t)=>CREEP*smooth(1.4,6,t)*(1-smooth(7,7.4,t));
 
 
 function position(){
@@ -24,7 +29,9 @@ state.at=mix(STOPS[i],STOPS[i+1],state.step-i);
 export function tick(dt){
 state.now+=dt;
 position();
-const full=state.at<TOP?STUCK:state.at,
+const top=state.at<TOP;
+idle=top?idle+dt:0;
+const full=top?STUCK+(fixed||still?0:creep(idle%AGAIN)):state.at,
 gap=full-state.p;
 state.p=fixed||still||Math.abs(gap)<RUSH*dt?full:state.p+Math.sign(gap)*RUSH*dt;
 const e=1-Math.exp(-dt*5);
@@ -231,7 +238,10 @@ state.queued||=requestAnimationFrame(again);
 {passive:true},
 );
 }else{
-run(20);
+for(let i=0;i<20;i++)tick(0.05);
+if(state.at<TOP)state.p=idle=0;
+draw(0.6);
+text();
 root.classList.add('lit');
 const wake=()=>{
 cancelAnimationFrame(asked);

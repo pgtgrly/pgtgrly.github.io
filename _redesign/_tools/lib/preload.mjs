@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { SourceTextModule } from 'node:vm';
+import { gzipSync } from 'node:zlib';
 
 function tree(root, edges, seen = new Set()) {
   if (!seen.has(root)) {
@@ -48,7 +49,16 @@ export function preload(site, folder, edges) {
     if (html.includes('include remix/apps-end.html')) entries.push(...app);
     for (const file of entries) tree(file, edges, early);
     const tags = [...early].map(tag);
-    if (tags.length) writeFileSync(page, html.replace('</head>', tags.join('\n') + '\n</head>'));
+    // What the scripts of the scene weigh on the way, for the loader (name-first.html)
+    const all = new Set(early);
+    for (const file of entries)
+      for (const [, , wanted] of readFileSync(file, 'utf8').matchAll(dynamic))
+        tree(wanted.startsWith('/') ? join(site, wanted) : join(dirname(file), wanted), edges, all);
+    const weight = [...all].reduce((sum, file) => sum + gzipSync(readFileSync(file)).length, 0);
+    writeFileSync(
+      page,
+      html.replace(/^---\n/, `---\nweight: ${weight}\n`).replace('</head>', tags.join('\n') + '\n</head>'),
+    );
 
     for (const file of scripts(html)) {
       const source = readFileSync(file, 'utf8');

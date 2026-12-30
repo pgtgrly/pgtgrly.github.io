@@ -80,7 +80,6 @@ html:not(.js) .print {
   text-decoration-thickness: 0.2em;
 }
 .lit .top {
-  background: var(--bg);
   position: absolute;
   left: 0;
   right: 0;
@@ -573,7 +572,9 @@ html:not(.lit) .stop ol {
   color: #19142b;
 }
 .lit .top {
-  background: var(--bg);
+  /* A hair less than solid. Behind a solid strip over the whole width, Chrome leaves out that part of the canvas, and of this one
+     it leaves it out at the wrong end: black at the foot of the screen */
+  background: rgb(from var(--bg) r g b / 0.98);
 }
 .lit .moon .outs {
   display: flex;
@@ -612,7 +613,8 @@ html:not(.lit) .stop ol {
     min-height: 44px;
   }
   .lit .moon .outs {
-    gap: 0.03em 0.61em;
+    gap: 0.03em 0.3em;
+    margin-inline: -0.6em; /* three links on the widest part of the moon */
   }
   .lit .moon .outs a {
     font-size: 13.9px;

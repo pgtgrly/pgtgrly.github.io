@@ -1,0 +1,17 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A picture in a picture in a picture. It never stops, and still it gets there. {% endcomment -%}
+<style>
+#first-view { background: #e7dcc6; color: #241c14; --words: 42svh; }
+.back { background: radial-gradient(80% 50% at 50% 28%, #f6eedc, #dccfb4); }
+.box { overflow: hidden; border-radius: 0.4rem; box-shadow: 0 0 0 0.5rem #fbf5e6, 0 0.8rem 1.6rem 0.4rem #6a553359; top: 11svh; --size: min(78vw, 35svh); background: #fbf5e6; }
+.box i { position: absolute; inset: 0; animation: nears 6s calc(var(--i) * -1s) infinite linear; will-change: transform; z-index: calc(6 - var(--i)); }
+.box i::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--c) 0 0) 0 0 / 100% 17% no-repeat, linear-gradient(var(--c) 0 0) 0 100% / 100% 17% no-repeat, linear-gradient(var(--c) 0 0) 0 0 / 17% 100% no-repeat, linear-gradient(var(--c) 0 0) 100% 0 / 17% 100% no-repeat; box-shadow: inset 0 0 0 1px #0002; }
+.box i::after { content: ''; position: absolute; left: 6%; top: 6%; width: 5%; height: 5%; border-radius: 50%; background: #241c1459; }
+@keyframes nears { 0.0% { transform: scale(0.1256); } 8.3% { transform: scale(0.1546); } 16.7% { transform: scale(0.1904); } 25.0% { transform: scale(0.2343); } 33.3% { transform: scale(0.2884); } 41.7% { transform: scale(0.3550); } 50.0% { transform: scale(0.4370); } 58.3% { transform: scale(0.5379); } 66.7% { transform: scale(0.6621); } 75.0% { transform: scale(0.8150); } 83.3% { transform: scale(1.0032); } 91.7% { transform: scale(1.2349); } 100.0% { transform: scale(1.5200); } }
+.power { position: absolute; left: 0; right: 0; top: calc(11svh + min(78vw, 35svh) + 1.1rem); font: 700 1.05rem/1 var(--head); }
+.power::before { counter-reset: n var(--n); content: counter(n) ' times nearer'; }
+#first-view[data-open] .box { animation: through 0.75s both cubic-bezier(0.7, 0, 0.8, 0.4); }
+@keyframes through { 65% { opacity: 1; } to { transform: scale(5.5); opacity: 0; } }
+#first-view[data-open] :is(.back, .power) { animation: loader-out 0.4s 0.3s both; }
+</style>
+<div class="back"></div><div class="art"><div class="box"><i style="--i:0;--c:#e8743a"></i><i style="--i:1;--c:#f4ecd8"></i><i style="--i:2;--c:#2f8f8a"></i><i style="--i:3;--c:#f2c14a"></i><i style="--i:4;--c:#d2482f"></i><i style="--i:5;--c:#fbf5e6"></i></div><div class="power"></div></div>

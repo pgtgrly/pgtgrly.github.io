@@ -76,11 +76,11 @@ text-decoration: underline;
 }
 .stop {
 position: relative;
-min-height: 155svh;
+min-height: 250svh;
 pointer-events: none;
 }
 .hero {
-min-height: 165svh;
+min-height: 145svh;
 }
 .front h1 {
 position: absolute;
@@ -255,7 +255,7 @@ flex-wrap: wrap;
 gap: 0.5rem 1.4rem;
 }
 .end {
-min-height: 150svh;
+min-height: 175svh;
 }
 .keys {
 position: fixed;

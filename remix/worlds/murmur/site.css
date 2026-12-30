@@ -611,9 +611,6 @@ text-shadow:
 .lit .front .say a:is(:focus-visible, :hover) {
 text-shadow: none;
 }
-#first-view .first-note {
-left: 75%;
-}
 }
 @media (max-width: 23.5rem) {
 .top {

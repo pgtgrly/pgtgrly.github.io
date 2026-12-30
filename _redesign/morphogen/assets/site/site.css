@@ -186,7 +186,7 @@
   text-align: center;
   font-size: clamp(3rem, 11vw, 12rem);
   white-space: nowrap;
-  transition: opacity 0.24s;
+  transition: opacity 0.8s;
 }
 .js.grown .front h1 {
   opacity: 0;
@@ -911,58 +911,7 @@ html:not(.js) .app .puffer {
   pointer-events: none;
 }
 
-/* Printed pool marker stays visible until the actual fish reaches its place. */
-.shoal {
-  display: none;
-  pointer-events: none;
-}
-.js .pool:not(.stocked) .shoal {
-  display: block;
-  position: absolute;
-  top: 1.2rem;
-  left: 49%;
-  translate: -50% 0;
-  width: clamp(5rem, 19svh, 7.8rem);
-}
-.shoal svg {
-  width: 100%;
-  height: auto;
-}
-@media (max-width: 43.7rem) {
-  .js .pool:not(.stocked) .shoal {
-    left: 44%;
-    width: 7.8rem;
-  }
-}
-
-/* A leopard cut from the same paper as the pool stands in for the fur
-   until the first coat and its lettering have actually been painted. */
-.js:not(.grown) .pink .rosettes {
-  display: block;
-  position: absolute;
-  width: min(29vw, 72svh);
-  height: auto;
-  right: var(--gutter);
-  bottom: 9svh;
-  pointer-events: none;
-}
-@media (max-width: 43.7rem) {
-  .js:not(.grown) .pink .rosettes {
-    width: 54vw;
-    bottom: 0.9rem;
-    right: 23vw;
-  }
-  .js .front .pink h1 {
-    bottom: calc(26vw + 2.18rem);
-  }
-}
 @media (max-height: 31rem) and (min-aspect-ratio: 6/5) {
-  .js:not(.grown) .pink .rosettes {
-    bottom: auto;
-    width: 28vw;
-    right: var(--gutter);
-    top: 9rem;
-  }
   /* In landscape the lettering on the fur is below the fold. Keep
      the name in the same column as the introduction and the hint. */
   .js .front .pink h1 {
@@ -1036,11 +985,5 @@ html:not(.js) .app .puffer {
   }
   .js .pool .copy p:last-child {
     padding-right: 0;
-  }
-  .js .pool:not(.stocked) .shoal {
-    top: 53%;
-    left: 20%;
-    translate: -50% -50%;
-    width: min(22vw, 8rem);
   }
 }

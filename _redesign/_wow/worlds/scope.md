@@ -19,6 +19,8 @@ An old measuring set in a dark room. One blue beam winds into coils that spell t
 
 **What was lost since 26 December, and what to give back:** The drawing channel and the tennis game are gone, rightly, since only scroll and tap are wanted. Gone too are two of the five posts, which should come back. The new app picture sweeps in within 0.38 seconds instead of 1.35, too short to see the beam work. Give back the slow sweep (0c1b145d, assets/site/sweep.js, LONG) and all five posts (commit c7201054 dropped two of them from index.html).
 
+**Given back on 30 December, on the branch `claude/give-back`:** The sweep from app to app takes 1.35 seconds again (`sweep.js`). The large picture now changes under the spot too, bomb to magnet, and so do the words on the glass (`studio.js`); before, the picture jumped and both texts lay over each other. All five posts are listed (`index.html`, `site.css`): each date stands behind its title, "All posts" beside the heading, and the wave keeps its size at 390 by 844. It spells titles only, no dates (`box.js`). The page is no longer than before. **Left out:** the drawing channel and the tennis game. **Tested on 30 December:** the full check in a browser without a graphics card; every place looked at upright, on its side and on a wide window; in Chrome on an M2 Mac as smooth as the version before. **Not tested:** a real phone, Safari, Firefox, sound.
+
 ## The idea
 
 **The beam that draws everything goes flat, with one long tone. Then a small bump trots along the dead line. It is Fetch. He jumps, and the heart of the page beats again.**

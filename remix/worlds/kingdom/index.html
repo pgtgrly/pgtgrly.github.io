@@ -1,7 +1,8 @@
 ---
+weight: 275240
 layout: null
 sitemap: false
-look: {"name": "kingdom", "first_ink": "#fff", "title": "Island kingdom", "says": "Bare rock that builds itself into a kingdom while you watch, where the city wall is the name in stone.", "theme_color": "#0d6e96", "og_alt": "A small kingdom on an island, drawn from above at an angle. The city wall is made of huge stone letters that spell Pranav Garg, with a castle going up behind them and a market in front.", "pair": 40, "apps": "drop", "type": ["alegreya.woff2", "almendra-400.woff2", "almendra-700.woff2"], "name_first": true}
+look: {"name": "kingdom", "first_ink": "#fff", "loader": "remix/worlds/kingdom/loader.html", "title": "Island kingdom", "says": "Bare rock that builds itself into a kingdom while you watch, where the city wall is the name in stone.", "theme_color": "#0d6e96", "og_alt": "A small kingdom on an island, drawn from above at an angle. The city wall is made of huge stone letters that spell Pranav Garg, with a castle going up behind them and a market in front.", "pair": 40, "apps": "drop", "type": ["alegreya.woff2", "almendra-400.woff2", "almendra-700.woff2"], "name_first": true}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -25,7 +26,7 @@ look: {"name": "kingdom", "first_ink": "#fff", "title": "Island kingdom", "says"
 <nav class="top" data-cloud aria-label="Site">{% include remix/site-links.html %}<button type="button" data-sound aria-pressed="false">Sound on</button></nav>
 <header class="stop hero" data-stop="city">
   <h1 class="name">{{ t.name }}</h1>
-  <div class="copy left" data-cloud><p class="signature" aria-hidden="true">{{ t.name }}</p><p class="lede">{{ t.bio }}</p></div>
+  <div class="copy left" data-cloud><p class="signature" aria-hidden="true">{{ t.name }}</p><p class="lede">{{ t.bio }}</p><p class="aside moves">Tap the town or the sea to call the dragon.</p></div>
 </header>
 <main id="work">
   <section class="stop" data-stop="works" aria-labelledby="h-works">

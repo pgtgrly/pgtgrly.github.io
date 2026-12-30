@@ -40,7 +40,7 @@
 <script type="application/json" id="site-words">{"name":{{ site.data.things.name | jsonify }},"employer":{{ site.data.things.employer | jsonify }},"project":{{ site.data.things.project | jsonify }},"studio":{"name":{{ site.data.things.studio.name | jsonify }},"line":{{ site.data.things.studio.line | jsonify }},"cast":{{ cast | jsonify }},{% include app-words.html %}}}</script>
 <script>addEventListener('keydown', function (e) { // a busy picture can starve the browser's own smooth scroll: if a scroll key moved nothing, move the page
   var h = innerHeight, y = scrollY, to = { PageDown: y + h * .87, PageUp: y - h * .87, End: 1e7, Home: 0, ' ': y + h * (e.shiftKey ? -.87 : .87) }[e.key], t = e.target;
-  if (to === undefined || e.altKey || e.ctrlKey || e.metaKey || t.closest && t.closest('input, textarea, select, dialog, [contenteditable], [role]') || e.key === ' ' && t.closest && t.closest('button, a, summary')) return;
+  if (to === undefined || document.documentElement.hasAttribute('data-loading') || e.altKey || e.ctrlKey || e.metaKey || t.closest && t.closest('input, textarea, select, dialog, [contenteditable], [role]') || e.key === ' ' && t.closest && t.closest('button, a, summary')) return;
   for (; t && t !== document.body && t.scrollHeight; t = t.parentElement) if (t.scrollHeight > t.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(t).overflowY)) return;
   setTimeout(function () { if (!e.defaultPrevented && scrollY === y) scrollTo({ top: to, behavior: 'instant' }); }, 400);
 });</script>
@@ -53,13 +53,11 @@
 <link rel="stylesheet" href="/assets/site/base.css">
 <link rel="stylesheet" href="/assets/site/site.css">
 {%- if site.data.things.links.size > 0 %}
-{%- comment -%} A social link may be a single letter. Keep a finger-sized target even when its name changes. {%- endcomment %}
+{%- comment -%} A social link may be a single letter. Keep a finger-sized target even when its name changes. How the word stands in it (left, centred, below a picture) is the world's own business. {%- endcomment %}
 {%- capture profiles -%}{% for l in site.data.things.links %}[href={{ l.url | jsonify }}]{% unless forloop.last %},{% endunless %}{% endfor %}{%- endcapture -%}
 <style>
-:where(a:is({{ profiles }})) { display: inline-block; }
-html body a:is({{ profiles }}) {
-  min-width: 46px; min-height: 46px; text-align: center; align-content: center;
-}
+:where(a:is({{ profiles }})) { display: inline-block; align-content: center; }
+html body a:is({{ profiles }}) { min-width: 46px; min-height: 46px; }
 </style>
 {%- endif %}
 {%- if site.data.look.music %}{% unless page.layout or page.url contains '/blog/' or page.url contains '404' %}

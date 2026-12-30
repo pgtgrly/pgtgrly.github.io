@@ -164,8 +164,9 @@ h3 {
 .hero .copy {
   max-width: 21rem;
 }
-.hero .copy.right {
-  max-width: 22rem;
+.hero {
+  --aside-gap: 0.7em;
+  --aside-w: none;
 }
 .js .name {
   position: absolute;
@@ -255,8 +256,7 @@ html:not(.js) .moves {
     align-items: flex-start;
     gap: 0.8rem;
   }
-  .hero .copy,
-  .hero .copy.right {
+  .hero .copy {
     max-width: none;
     margin: 0;
   }

@@ -171,7 +171,10 @@ c.putImageData(mask,0,0);
 }
 export function poster(edition){
 const[a,b]=ink[edition];
-return impression(1050,520,(c)=>{
+return impression(
+1050,
+520,
+(c)=>{
 const one=name.length===1;
 ornamental(c,edition,name[0],525,one?260:143,1012,one?378:204,a,b);
 if(!one){
@@ -191,7 +194,10 @@ c.globalCompositeOperation='source-atop';
 scratch(c,0,0,1050,520,2050);
 c.fillStyle=wash(c,40,12,870,409,'#e6954f18','#ba3a1400','#011a1d0f','#b4350a00');
 c.fillRect(0,0,1050,520);
-});
+},
+1,
+true,
+);
 }
 export function news(){
 const r=random(2217);

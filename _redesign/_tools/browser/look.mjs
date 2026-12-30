@@ -6,7 +6,20 @@
 // `worlds check` starts this. sites: the site with today's words, and with other words and lists (lib/variants.py).
 import process from 'node:process';
 import { join } from 'node:path';
-import { browser, calm, GONE, held, hidden, ready, screens, SIZES, stops, UP, visit } from './open.mjs';
+import {
+  browser,
+  calm,
+  GONE,
+  held,
+  hidden,
+  opened,
+  ready,
+  screens,
+  SIZES,
+  stops,
+  UP,
+  visit,
+} from './open.mjs';
 import { read } from './text.mjs';
 import { apps, buttons, keyboard, names, swipes, taps } from './hands.mjs';
 import { menu } from './menu.mjs';
@@ -50,6 +63,9 @@ const rounds = {
         await page.waitForFunction((s) => new RegExp(s).test(document.documentElement.className), UP.source, {
           timeout: 60000,
         });
+        const at = await opened(page);
+        if (at === null) fault('loader', 'the page never opened, so nobody could scroll it');
+        else say({ world: name, opened: Math.round(at) });
         await between(page, job.copy, fault);
       },
     );
@@ -167,6 +183,7 @@ const rounds = {
           timeout: 60000,
         })
         .catch(() => {});
+      await opened(page);
       await page.waitForTimeout(800);
       await keyboard(page, fault);
     });

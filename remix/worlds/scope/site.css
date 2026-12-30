@@ -286,18 +286,6 @@ white-space: nowrap;
 .date {
 white-space: nowrap;
 }
-.js .c-wave .list {
-font-size: 48px;
-}
-.js .c-wave .list br {
-display: none;
-}
-.js .c-wave .list a {
-margin-right: 0.35em;
-}
-.js .c-wave .list li + li {
-margin-top: 10px;
-}
 .js .c-radar .list {
 font-size: 48px;
 }
@@ -819,5 +807,61 @@ font-size: calc(var(--min) * 0.78);
 }
 .js .c-studio .glass :is(h2, h3) {
 font-size: calc(var(--min) * 0.95);
+}
+}
+
+
+.js .c-wave .glass .list a {
+display: block;
+align-content: center;
+}
+.js .c-wave .glass .date {
+margin-left: 0.3em;
+white-space: nowrap;
+}
+.js .c-wave .glass .list {
+font-size: max(var(--min) * 0.8, 38px);
+line-height: 1.24;
+}
+.js .c-wave .glass .list .dim {
+font-size: max(var(--min) * 0.8, 0.78em);
+}
+.js .c-wave .glass .list li + li {
+margin-top: 10px;
+}
+@media (min-aspect-ratio: 112/100) {
+.js .c-wave .glass .two {
+grid-template-columns: 0.55fr 1fr;
+}
+}
+@media (max-aspect-ratio: 112/100) {
+.js .c-wave .glass .list {
+font-size: max(var(--min), 44px);
+line-height: 1.17;
+}
+
+.js .c-wave .two > div {
+display: grid;
+grid-template-columns: 1fr auto;
+align-items: center;
+}
+.js .c-wave .two > div > .aside {
+--aside-gap: 0.4em;
+grid-area: 2 / 1 / auto / -1;
+}
+.js .c-wave .two > div > p:last-child {
+grid-area: 1 / 2;
+margin: 0;
+}
+.js .c-wave .glass h2 {
+margin-bottom: 0;
+}
+}
+@media (max-aspect-ratio: 112/100) and (max-height: 47rem) {
+.js .c-wave .glass .list {
+font-size: calc(var(--min) * 0.87);
+}
+.js .c-wave .glass .list li + li {
+margin-top: 6px;
 }
 }

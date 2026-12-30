@@ -594,9 +594,6 @@ body.inner {
     radial-gradient(ellipse 10px 25px at 31% 42%, #ffe3a1, #e56421 40%, transparent),
     radial-gradient(ellipse 50vw 65vh at 31% 42%, #7f350c, #421f09 34%, transparent 80%);
 }
-html[data-starting] #first-view .first-mark {
-  filter: drop-shadow(0 0 12px #ff8e20) drop-shadow(0 0 42px #e66210);
-}
 @media (max-width: 760px), (max-aspect-ratio: 86/100) {
   .js #studio .words::before {
     inset: calc(var(--caption, 32%) - 5.5rem) 0 0;

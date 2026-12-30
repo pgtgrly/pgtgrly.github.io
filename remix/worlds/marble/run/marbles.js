@@ -9,6 +9,7 @@ import{WALL}from'./lay.js';
 import{glass,kinds}from'./glass.js';
 import{Loose}from'./loose.js';
 
+const LOST=0.75;
 const O={},
 O2={},
 X=V(),
@@ -44,6 +45,7 @@ balls.castShadow=true;
 scene.add(balls);
 w.count=count;
 w.lag=new Float32Array(count);
+w.mine=0;
 w.gone=new Uint8Array(count);
 w.pos=new Float32Array(count*3);
 w.turn=Array.from({length:count},()=>
@@ -136,12 +138,39 @@ ahead=s-R*2.03;
 }
 
 
+function mine(w){
+const{count:n,lag,gone}=w,
+T0=w.M.track.T,
+ahead=(k,late=lag[k])=>{
+const t=(((w.clock+k*GAP-late-w.at)%T0)+T0)%T0;
+return t>T0/2?t-T0:t;
+},
+lost=(k)=>gone[k]||Math.abs(ahead(k))>LOST;
+if(lost(w.mine)){
+for(let k=0;k<n;k++)
+if(!gone[k]&&Math.abs(ahead(k))<Math.abs(ahead(w.mine))+(gone[w.mine]?T0:0))w.mine=k;
+
+if(lost(w.mine))
+for(let k=0;k<n;k++){
+const t=ahead(k,0);
+if(t>-1)lag[k]=0;
+if(Math.abs(t)<=GAP/2)gone[(w.mine=k)]=0;
+}
+}
+return clamp(ahead(w.mine),-LOST,LOST);
+}
+
+
 export function roll(w,dt){
 const last=w.lastTau??w.at,
 d=w.band||w.still?0:w.at-last;
 w.lastTau=w.at;
-const go=Math.abs(d)<1.6&&(d>dt||d<-dt*0.3)?d:dt;
-w.rate=mix(w.rate??1,go/Math.max(dt,1e-3),0.25);
+const pushed=Math.abs(d)<4&&(d>dt||d<-dt*0.3);
+
+const off=w.close>0.5?mine(w):0,
+go=pushed?d-off*Math.min(1,dt*7):dt*(1-2*clamp(off,-0.15,0.15));
+
+w.rate=mix(w.rate??1,go/Math.max(dt,1e-3),mix(0.25,1,w.close??0));
 w.clock+=w.still?dt:w.rate*dt;
 queue(w,dt);
 machine(w);

@@ -260,9 +260,19 @@ export function studio(s, w) {
       hop: leap(Q.dog.x) + Math.sin(clamp(s.pounce) * Math.PI) * 0.5,
       reach,
     }),
-    icon = app && app !== game ? signal(app, Q, s, w) : null,
-    pieces = course(Q, robot, dog, icon?.joint),
-    out = !app ? [] : icon ? icon.out : bomb(Q.bomb, s.angle);
+    // the large picture: the bomb, or the outline of another app, with the point where the wire is soldered to it
+    mark = (a) => (a && a !== game ? signal(a, Q, s, w) : { out: a ? bomb(Q.bomb, s.angle) : [] }),
+    [bx, by] = Q.bomb,
+    icon = mark(app),
+    was = w.front == null ? null : mark(s.was),
+    pieces = course(Q, robot, dog, (was && w.front < bx ? was : icon).joint),
+    out = was
+      ? [
+          ...swept(was.out, w.front, true, by),
+          ...swept(icon.out, w.front, false, by),
+          P(ringAt(w.front, by), 3),
+        ]
+      : icon.out;
   shaken(pieces, s, w, o.hum);
   s.pieces = pieces;
   s.heard = (n, who) => heard(s, app, n, who);

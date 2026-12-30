@@ -1,26 +1,32 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{$,CALL,canvas,KINDS,PIN,say,still}from'./page.js';
+import{clamp}from'/remix/parts/kit/shape.js';
+import{$,canvas,KINDS,PIN,still}from'./page.js';
 
 const last=KINDS.length-1;
 const span=()=>Math.max(1,document.scrollingElement.scrollHeight-innerHeight);
-export function park(i){
-scrollTo({top:(i/last)*span(),behavior:'instant'});
+
+export function park(p){
+scrollTo({top:(p/last)*span(),behavior:'instant'});
 }
 
 export function hands(w,drive,{tap,draw}){
 const{signal}=w;
-const read=()=>Math.max(0,Math.min(last,Math.round((scrollY/span())*last)));
-function choose(i,instant=false){
-if(w.i===i)return;
-if(instant||still||PIN)drive.jump(i);
-else drive.go(i);
-if(instant||still||PIN)draw();
-say(CALL[KINDS[i]]);
+const read=()=>clamp((scrollY/span())*last,0,last);
+
+function jump(i){
+if(w.i===i&&w.p===i)return;
+drive.start(i);
+draw();
+}
+function choose(p){
+if(still||PIN)jump(Math.round(p));
+else drive.go(p);
 }
 function go(i,instant=false){
 park(i);
-choose(i,instant);
+if(instant)jump(i);
+else choose(i);
 }
 canvas.addEventListener('click',(e)=>tap(e.clientX,e.clientY),{signal});
 for(const b of document.querySelectorAll('[data-go]'))

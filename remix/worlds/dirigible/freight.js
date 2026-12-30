@@ -154,7 +154,7 @@ function stencils(){
 const strip=document.createElement('canvas');
 strip.width=SLOT*(CAPACITY+1);
 strip.height=SLOT;
-const ink=strip.getContext('2d',{willReadFrequently:true});
+const ink=strip.getContext('2d');
 function print(i,letter,late){
 ink.setTransform(1.5,0,0,1.5,(i+0.5)*SLOT,SLOT/2);
 ink.lineCap=ink.lineJoin='round';
@@ -196,7 +196,7 @@ let letters;
 let tiles=[];
 const seal=document.createElement('canvas');
 seal.width=seal.height=356;
-const ink=seal.getContext('2d',{willReadFrequently:true});
+const ink=seal.getContext('2d');
 ink.translate(178,178);
 ink.scale(1.4,1.4);
 let manifest,letterOrder;

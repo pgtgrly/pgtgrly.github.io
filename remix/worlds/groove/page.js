@@ -150,7 +150,7 @@ veils({cover}){
 const out=cover>0.5?[{box:[0,0,innerWidth,this.h],dark:(cover-0.5)*1.5}]:[];
 for(const e of this.words){
 const b=e.getBoundingClientRect(),
-dark=e.matches('.aside')?0.88:DARK,
+dark=e.matches('.aside')?0.88:e.closest('[data-stop=talks]')?DARK+0.06:DARK,
 head=e.querySelector('h2');
 if(b.bottom<0||b.top>this.h||!b.width||getComputedStyle(e).visibility==='hidden')continue;
 let{top}=b;

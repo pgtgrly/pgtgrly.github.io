@@ -76,25 +76,30 @@ function fit(p, wall, x0, y0, x1, y1) {
   o[5] = Math.min(92, (Math.atan(T0) * 2) / rad);
   return o;
 }
+// On a phone a wall is as wide as the screen. Where the window is too low
+// for all of it, leave out the floor, and never the picture.
+const low = (x0, x1, y1) => Math.max(0.5, y1 - (state.H - 136) / Math.min(72, (0.985 * state.W) / (x1 - x0)));
 export let poses = [];
 export function plot() {
   const [z, F] = front();
   poses = [
     [mid, state.tall ? 3.3 : 2.35, z, 0, state.tall ? 2.4 : tip(z, F) / rad, F],
     state.tall
-      ? fit([2.2, 7.7, 1.2], 'S', -8.12, 0.5, -2.7, YT)
+      ? fit([2.2, 7.7, 1.2], 'S', -8.12, low(-8.12, -2.7, YT), -2.7, YT)
       : fit([5, 4.55, 1.1], 'S', -9.4, 0.65, -0.6, 8.45),
     state.tall
-      ? fit([11.5, 5, 7.5], 'E', 4.42, 0.5, 9.98, YT + 0.1)
+      ? fit([11.5, 5, 7.5], 'E', 4.42, low(4.42, 9.98, YT + 0.1), 9.98, YT + 0.1)
       : fit([11.8, 4.6, 7.5], 'E', 0.1, 0.35, 14.3, YT + 0.15),
     state.tall
       ? [TX, 1.4, 16.9, 180, 55, 88]
       : [TX, 1.4, 16.3, 180, 55, Math.max(74, Math.min(92, (74 * 1.6) / (state.W / state.H)))],
     state.tall
-      ? fit([11.4, 6.9, 9.2], 'N', 10.3, 0.5, 16, YT)
+      ? fit([11.4, 6.9, 9.2], 'N', 10.3, low(10.3, 16, YT), 16, YT)
       : fit([12.2, 7.2, 9.4], 'N', 9.5, 0.8, 21.6, YT),
     [(DOOR + 0.5) * BAY, 1.95, state.tall ? 4.7 : 4.3, 0, state.tall ? 9 : 7, state.tall ? 56 : 50],
-    state.tall ? fit([-7.2, 5, 1.6], 'S', 4.5, 0.5, 9.9, YT) : fit([-7.2, 4.9, 1.6], 'S', 0.8, 0.5, 13.6, YT),
+    state.tall
+      ? fit([-7.2, 5, 1.6], 'S', 4.5, low(4.5, 9.9, YT), 9.9, YT)
+      : fit([-7.2, 4.9, 1.6], 'S', 0.8, 0.5, 13.6, YT),
   ];
 }
 export const VIA = [

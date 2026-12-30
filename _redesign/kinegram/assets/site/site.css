@@ -789,6 +789,10 @@ html:not(.lit) .front .edge {
   padding: 1rem;
   overflow-wrap: anywhere;
 }
+/* The rings of the painted disc run behind these words on a phone. */
+html:not(.lit) .front #apps .edge {
+  background: var(--c1);
+}
 html:not(.lit) .front .apps {
   --app-w: 0px;
   min-width: 0;

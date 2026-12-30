@@ -139,7 +139,7 @@ for(const a of list('.last a[href="#top"]'))
 a.addEventListener(
 'click',
 ()=>{
-if(!still)now.opened=4.1;
+if(!still)now.opened=1.4;
 figures.stop=-1;
 },
 {signal},

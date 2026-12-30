@@ -311,6 +311,11 @@ font-size: 1rem;
 .tall.js :is(.talks, .writing) .sign span {
 margin-top: 0.15rem;
 font-size: 0.9rem;
+background: radial-gradient(
+closest-side,
+#ecc797 55%,
+#ecc79700
+);
 }
 .tall.js .writing .all {
 width: 9rem;
