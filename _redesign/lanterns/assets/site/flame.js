@@ -63,6 +63,12 @@ export function flame(kit) {
       draught = Math.min(1.6, draught + Math.abs(strong) * 0.12);
       power *= 0.82;
     },
+    // a match has been put to it
+    light() {
+      power = 0.02;
+      speed = 9;
+      jump = 0.5;
+    },
     leap(much) {
       jump = Math.min(1.6, jump + much);
     },
@@ -97,12 +103,12 @@ export function flame(kit) {
       const high = f.tall * 0.5;
       return [WICK[0] + lean[0] * high * 0.9, WICK[1] + high + 0.02, WICK[2] + lean[1] * high * 0.9];
     },
-    get light() {
+    get shine() {
       return f.power * (1 + f.flicker);
     },
     // `px`: how large 1 is at the wick, in dots of the canvas; x, y the wick on the canvas, y up
-    draw(x, y, px, cloud, side, calm) {
-      if (f.power < 0.02) return;
+    draw(x, y, px, cloud, side, calm, power = f.power) {
+      if (power < 0.02) return;
       const { gl } = kit,
         high = 0.56 * px,
         wide = 0.4 * px;
@@ -111,8 +117,8 @@ export function flame(kit) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       kit.use(program, {
         cloud,
-        how: [calm ? 3 : time, side * 1.6, clip(f.tall / 0.448) * 1, Math.min(1.5, f.power)],
-        mood: [0.3 + 0.5 * f.hot + 0.5 * draught, 1 - ease(f.power / 0.5)],
+        how: [calm ? 3 : time, side * 1.6, clip((power === f.power ? f.tall : TALL * power) / 0.448), Math.min(1.5, power)],
+        mood: [0.3 + 0.5 * f.hot + 0.5 * draught, 1 - ease(power / 0.5)],
       });
       kit.fill();
       gl.disable(gl.BLEND);

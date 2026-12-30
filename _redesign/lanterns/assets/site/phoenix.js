@@ -139,8 +139,8 @@ export function phoenix(S) {
     hang(S, P.shoulder, x, y, a, { ...look, size: 1.3 });
   }
   return {
-    // Her tail can be laid anywhere: `ends` are the places of its five eyes, or it streams behind her
-    draw({ time, flap = 0.5, ends, open = 1, lean = 0, alpha = 1 }) {
+    // Her tail streams behind her, or its five eyes are held at `ends`: `hold` from 0 to 1
+    draw({ time, flap = 0.5, ends, hold = 0, open = 1, lean = 0, alpha = 1 }) {
       const beat = time * mix(1.5, 5, flap),
         up = sin(beat),
         y = -6 * cos(beat - 0.5) * (0.4 + flap);
@@ -151,11 +151,15 @@ export function phoenix(S) {
       const [rx, ry] = on(-70, 0);
       for (let i = 0; i < 5; i++) {
         const k = i - 2;
-        const end = ends?.[i] ?? [-430 + 34 * k * k - 40 * sin(i * 2.2), k * 62 * open + 26 * sin(beat * 0.5 - 1.4 - i * 0.7) + 26];
-        // one long curve from her to the eye
+        const free = [-430 + 34 * k * k - 40 * sin(i * 2.2), k * 62 * open + 26 * sin(beat * 0.5 - 1.4 - i * 0.7) + 26],
+          to = ends?.[i],
+          held = to ? hold : 0,
+          end = to ? [mix(free[0], to[0], held), mix(free[1], to[1], held)] : free;
+        // one long curve from her to the eye. Where it is held it hangs down to its place
         const x1 = rx - 90,
-          y1 = ry + k * 18 * open + 18 * sin(beat * 0.6 - i),
-          far = [end[0] + 130, end[1] + 26 * sin(time * 1.1 + i * 1.3) - 20 * k];
+          y1 = ry + k * 18 * open * (1 - 0.6 * held) + 18 * sin(beat * 0.6 - i),
+          wave = 26 * sin(time * 1.1 + i * 1.3),
+          far = [end[0] + mix(130, 0.5 * wave + 10 * k, held), end[1] + mix(wave - 20 * k, -150, held)];
         const at = (t) => {
           const u = 1 - t,
             A = u * u * u,
@@ -173,7 +177,7 @@ export function phoenix(S) {
           hang(S, i % 2 ? P.green : k ? P.red : P.gold, now[0], now[1], a, { wide: max(0.6, long / 28), size: 0.6 + 0.5 * (n / LINKS), alpha }); // prettier-ignore
           was = now;
         }
-        hang(S, P.eye, end[0], end[1], Math.atan2(end[1] - by, end[0] - bx) + 0.2 * sin(time * 1.4 + i), { size: 0.92, alpha }); // prettier-ignore
+        hang(S, P.eye, end[0], end[1], Math.atan2(end[1] - by, end[0] - bx) + 0.2 * sin(time * 1.4 + i), { size: mix(0.92, 0.66, held), alpha }); // prettier-ignore
       }
       hang(S, P.foot, ...on(-16, 32), lean + 0.5 + 0.12 * up);
       hang(S, P.foot, ...on(4, 34), lean + 0.35 + 0.12 * up);

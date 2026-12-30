@@ -123,6 +123,7 @@ export function sky(kit, how) {
     program = kit.program(LAMP, PUT, ['at', 'where', 'how']),
     most = how === 'full' ? 9000 : 420,
     q = quads(gl, { most, parts: [4, 4] }),
+    few = quads(gl, { most: 14, parts: [4, 4] }),
     r = random(77);
   let shapes,
     sent = false;
@@ -138,7 +139,23 @@ export function sky(kit, how) {
     list.push([bend, y, -deep + 2, near ? 0.36 + 0.2 * r() : 0.5 + 0.45 * r(), Math.floor(r() * KINDS), r(), r(), 0.1 + 0.22 * r()]);
   }
   list.sort((a, b) => a[2] - b[2]);
+  const NEW = 14; // that a finger has let go: they rise from where it was
+  const fresh = [];
   return {
+    // one more, from the place where that ray is a few steps away
+    rise(eye, ray) {
+      const far = 3.4 + 2 * r();
+      const l = Math.hypot(...ray);
+      fresh.push({ at: eye.at.map((v, i) => v + (ray[i] / l) * far), size: 0.2 + 0.06 * r(), kind: fresh.length % KINDS, seed: r(), age: 0, dye: r() }); // prettier-ignore
+      if (fresh.length > NEW) fresh.shift();
+    },
+    step(dt) {
+      for (const f of fresh) {
+        f.age += dt;
+        f.at[1] += dt * 0.16 * Math.min(1, f.age);
+        f.at[2] -= dt * 0.24;
+      }
+    },
     // the shapes are painted once
     make() {
       const canvas = document.createElement('canvas');
@@ -162,6 +179,11 @@ export function sky(kit, how) {
       kit.use(program, { rows: eye.rows.flat(), mine, now: [t, there, 2.6 / H], shapes });
       q.draw(list.length, sent);
       sent = true;
+      if (!fresh.length) return void gl.disable(gl.BLEND);
+      // they have not been told the time, so that they go their own way
+      fresh.forEach((f, i) => few.data.set([...f.at, f.size * Math.min(1, f.age * 5 + 0.1), f.kind, 0, f.dye, 0], i * few.stride)); // prettier-ignore
+      kit.use(program, { mine: [0, 0, 0, 0], now: [t, 1, 2.6 / H] });
+      few.draw(fresh.length);
       gl.disable(gl.BLEND);
     },
   };

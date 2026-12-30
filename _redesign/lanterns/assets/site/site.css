@@ -324,6 +324,17 @@ html:has(> .front) {
   font-size: max(0.86em, 0.9rem);
   color: var(--soft);
 }
+/* the end of a feather lies before each post */
+:is(.lit, .developing) .feathers li {
+  padding-left: 2.35rem;
+}
+.spot {
+  position: absolute;
+  left: 0;
+  top: 1.05em;
+  width: 1.6rem;
+  height: 0;
+}
 .over {
   display: flex;
   flex-wrap: wrap;

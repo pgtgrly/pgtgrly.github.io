@@ -57,9 +57,13 @@ function candle(c) {
 
 export function stand(S, wheel) {
   let P, who;
-  const spots = []; // where they were seen last: [x, y, how large]
+  const spots = []; // where they were seen last: [x, y, how large, who]
+  let match = null; // and the head of his match
   return {
     spots,
+    get match() {
+      return match;
+    },
     *cut() {
       P = { candle: piece(S, [-108, -192, 108, 40], candle, { fine: 1.4 }) };
       yield;
@@ -93,7 +97,13 @@ export function stand(S, wheel) {
         else {
           const flip = q.side > 0;
           spots.push([x, y, k, q.name]);
-          mirrored(S, flip, () => who[q.name]({ ...q, o: { alpha: dim } }));
+          mirrored(S, flip, () => {
+            const hands = who[q.name]({ ...q, o: { alpha: dim } });
+            if (q.hold?.what !== 'match') return;
+            const [hx, hy] = hands[1],
+              a = q.hold.turn;
+            match = [x + (hx + Math.sin(a) * 49) * k * (flip ? -1 : 1), y + (hy - Math.cos(a) * 49) * k];
+          });
         }
       }
       S.look();
