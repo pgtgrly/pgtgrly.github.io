@@ -1,0 +1,101 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// Draws what build.js makes, under the same sun as the mountain and in the same inks. Enamel, brass and glass also throw
+// back a little of the sky, and lamps burn by themselves.
+import { MAP } from './land.js';
+import { AIR, LIT } from './light.js';
+import { PLACES } from './build.js';
+
+const VERTEX = `#version 300 es
+precision highp float;
+in vec3 at, uv;
+in vec4 n, colour;
+uniform vec4 rows[4], stand[3];
+uniform vec4 how; // how much nearer to the eye it counts than it is, whether the mountain's shade falls on it, and lamps
+uniform sampler2D seen;
+out vec3 p, turned, print;
+out vec4 dye;
+out vec3 more;
+${LIT}${MAP}
+void main() {
+  vec4 q = vec4(at, 1.);
+  p = vec3(dot(stand[0], q), dot(stand[1], q), dot(stand[2], q));
+  turned = vec3(dot(stand[0].xyz, n.xyz), dot(stand[1].xyz, n.xyz), dot(stand[2].xyz, n.xyz));
+  print = uv;
+  dye = colour;
+  vec4 s = textureLod(seen, mapped(p.xz), 0.);
+  more = vec3(max(0., n.w), mix(1., see(s.rg), how.y), s.a * how.y);
+  vec4 w = vec4(p, 1.);
+  gl_Position = vec4(dot(rows[0], w), dot(rows[1], w), dot(rows[2], w), dot(rows[3], w));
+  // a car that is drawn larger than it is must not get stuck in the mountain
+  gl_Position.z -= gl_Position.w * .6 * (1. / max(1., gl_Position.w - how.x) - 1. / max(1., gl_Position.w));
+}`;
+const PAINT = `#version 300 es
+precision highp float;
+precision highp sampler2DArray;
+in vec3 p, turned, print;
+in vec4 dye;
+in vec3 more;
+out vec4 o;
+uniform sampler2DArray skin;
+uniform vec4 how, tint; // how.w: how many times larger than life it is, and so how much less air is in front of it
+uniform vec3 middle, low;
+${LIT}${AIR}
+void main() {
+  vec3 n = normalize(turned), v = normalize(eye - p), r = reflect(-v, n);
+  vec3 c = dye.rgb * texture(skin, print).rgb * tint.rgb;
+  float open = more.y * edge(p, .5);
+  vec3 s = shine(c, n, open, 0., .92);
+  // the sky in the enamel, brightest just over the horizon
+  float sky = smoothstep(-.05, .25, r.y) * (1. - .55 * smoothstep(.35, .95, r.y));
+  s += mix(middle, low, .6) * sky * more.x * (.14 + .34 * pow(1. - max(0., dot(n, v)), 3.)) * (.55 + .7 * open);
+  s += sunlight * pow(max(0., dot(r, sun.xyz)), 26.) * more.x * open * .8;
+  s += c * WARM * lamps * more.z * .8;
+  float burn = dye.a * max(how.z, .42);
+  s = mix(s, c * vec3(1.16, 1.06, .92) * (.55 + .5 * how.z), min(1., burn * 1.1));
+  s += c * shade * .3;
+  o = vec4(mix(air(s, eye + (p - eye) / how.w), s, .75 * burn), 1.);
+}`;
+
+const HOME = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+const NO_TINT = [1, 1, 1, 1];
+
+export function solids(kit) {
+  const { gl } = kit,
+    program = kit.program(PAINT, VERTEX, PLACES);
+  let lamps = 1;
+  return {
+    begin(values) {
+      lamps = values.lamps;
+      kit.use(program, { tint: NO_TINT, ...values });
+    },
+    // `stand`: three rows of four numbers, where it stands. `near`: metres that it counts nearer
+    draw(
+      { vao, n },
+      stand = HOME,
+      { near = 0, shade = 1, lamp = lamps, big = 1, tint = null, from = 0, count = n } = {},
+    ) {
+      const { where } = program;
+      gl.uniform4fv(where.stand.at, stand);
+      gl.uniform4f(where.how.at, near, shade, lamp, big);
+      if (tint) gl.uniform4f(where.tint.at, ...tint, 1);
+      gl.bindVertexArray(vao);
+      gl.drawArrays(gl.TRIANGLES, from, count);
+      if (tint) gl.uniform4f(where.tint.at, 1, 1, 1, 1);
+    },
+  };
+}
+// where a thing stands that is turned by three directions and `k` times as large
+export const rows = (o, x, y, z, k = 1) => [
+  x[0] * k,
+  y[0] * k,
+  z[0] * k,
+  o[0],
+  x[1] * k,
+  y[1] * k,
+  z[1] * k,
+  o[1],
+  x[2] * k,
+  y[2] * k,
+  z[2] * k,
+  o[2],
+];

@@ -1,11 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Funicular"
-says: "A mountain railway in a travel poster. Wake the birds, ring the platform bell and fly the mail over the pass."
+says: "The two halves of the name are the two cars of a mountain railway, on one rope. One climbs only because the other falls."
 theme_color: "#124260"
 first_ink: "#fff4cf"
-name_first: true
-og_alt: "Pranav Garg hangs in cream letters above a red cable car and a sunlit peak in a mountain railway poster."
+gl: true
+og_alt: "Pranav hangs at the top of a steep line and Garg at its foot: two red cars on one rope, on a blue mountain at sunrise."
 pair: 102
-type: [big-shoulders.woff2]
+type: [big-shoulders.woff2, rambla-400.woff2]
 apps: lift
 music: alone
