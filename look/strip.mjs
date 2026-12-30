@@ -9,7 +9,7 @@ export default async function ({ b, site, name, job, out }) {
     await page.goto(`${site}/remix/worlds/${name}/`, { waitUntil: 'commit' });
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-loading'), null, { timeout: 15000 });
     await new Promise((go) => setTimeout(go, 900));
-    const wide = await page.evaluate(() => [innerWidth, document.documentElement.clientWidth, document.documentElement.style.backgroundColor]);
+    const wide = await page.evaluate(() => [innerWidth, document.getElementById("first-view").clientWidth, document.documentElement.style.backgroundColor]);
     const shot = await page.screenshot({ type: 'png', timeout: 40000 });
     const seen = await blank.evaluate(async ([data, x]) => {
       const m = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob()), c = new OffscreenCanvas(m.width, m.height).getContext('2d');
