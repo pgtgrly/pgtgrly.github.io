@@ -73,7 +73,7 @@ export function tick(dt, shown = true, elapsed = dt) {
     state.dirty = true;
   }
   words(go);
-  if (shown) draw();
+  if (shown && !(state.live && window.loading?.busy)) draw(); // behind the loader nobody sees it
 }
 let last = 0,
   lag = 0,

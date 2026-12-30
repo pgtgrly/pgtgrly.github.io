@@ -479,18 +479,21 @@ await fetched(this.r,scene,cam,{main:this.main,seen:this.fetched,over:()=>this.l
 }
 
 
+
 later(scene,cam){
 const first=!this.owed;
 this.owed=[scene,cam];
+let left=4;
 const again=()=>{
 if(!this.owed||this.lost)return;
-if(window.loading.busy)requestAnimationFrame(again);
+if(window.loading.busy)left=4;
+if(left-- >0)requestAnimationFrame(again);
 else this.render(...this.owed);
 };
 if(first)requestAnimationFrame(again);
 }
 render(scene,cam){
-if(window.loading?.busy)return this.later(scene,cam);
+if(window.loading?.busy&&!this.still)return this.later(scene,cam);
 this.owed=null;
 const U=this.U,
 l=this.lens,

@@ -477,20 +477,23 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     this.fetched ??= new WeakSet();
     await fetched(this.r, scene, cam, { main: this.main, seen: this.fetched, over: () => this.lost });
   }
-  // Behind the loader nobody sees the picture. While a world is still at work there, the card has better things to do. The last
-  // picture that was asked for is drawn as soon as the work is over, for whoever draws only when something has changed.
+  // Behind the loader nobody sees the picture. While a world is still at work there, the card has better things to do. Whoever
+  // draws only when something has changed gets the last picture that was asked for once the work is over. The others draw
+  // their own by then.
   later(scene, cam) {
     const first = !this.owed;
     this.owed = [scene, cam];
+    let left = 4;
     const again = () => {
       if (!this.owed || this.lost) return;
-      if (window.loading.busy) requestAnimationFrame(again);
+      if (window.loading.busy) left = 4;
+      if (left-- > 0) requestAnimationFrame(again);
       else this.render(...this.owed);
     };
     if (first) requestAnimationFrame(again);
   }
   render(scene, cam) {
-    if (window.loading?.busy) return this.later(scene, cam);
+    if (window.loading?.busy && !this.still) return this.later(scene, cam);
     this.owed = null;
     const U = this.U,
       l = this.lens,

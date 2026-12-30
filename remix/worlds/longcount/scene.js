@@ -73,7 +73,7 @@ state.stale=state.time+0.12;
 state.dirty=true;
 }
 words(go);
-if(shown)draw();
+if(shown&&!(state.live&&window.loading?.busy))draw();
 }
 let last=0,
 lag=0,
