@@ -79,7 +79,12 @@ export function weather(now) {
           y = 0.2 + (1.2 + 3.2 * b) * age - 5.4 * age * age,
           q = 0.34 * s * (1 - age / 1.5) * (0.6 + c);
         const m = (u, v) => [0, 1, 2].map((k) => p[k] + (right[k] * (x + u * q) + up[k] * (y + v * q)) * big);
-        out.quad(m(-1, 0), m(0, -1), m(1, 0), m(0, 1), [0, 0.8, 0.6]);
+        // a lump of eight corners
+        const e = 0.41,
+          n = [0, 0.8, 0.6];
+        out.quad(m(-1, -e), m(-e, -1), m(e, -1), m(1, -e), n);
+        out.quad(m(-1, -e), m(1, -e), m(1, e), m(-1, e), n);
+        out.quad(m(-1, e), m(1, e), m(e, 1), m(-e, 1), n);
       }
     },
     // drops that jump off where water falls on something

@@ -112,7 +112,6 @@
   box-sizing: border-box;
 }
 .first {
-  padding: 0 6vw max(1.2rem, 3svh);
   --aside-gap: 0.1rem;
 }
 .first > p:first-child {
@@ -307,6 +306,29 @@
   padding: 0 0.9rem 0 2.5rem;
   background: #0f2f45;
   border-radius: 8px;
+}
+
+/* room around the words, for a page without a scene as well */
+.enamel {
+  margin-inline: var(--gutter);
+  padding: 0.85rem 1.3rem 0.8rem;
+}
+.ticket {
+  padding: 1.8rem 1.2rem 1.6rem;
+}
+.tag {
+  margin-top: 1.4rem;
+  padding: 1.15rem 1.1rem 0.8rem;
+}
+.front .post .places > li:last-child:nth-child(odd) a {
+  clip-path: polygon(
+    var(--tip) 0,
+    calc(100% - var(--tip)) 0,
+    100% 50%,
+    calc(100% - var(--tip)) 100%,
+    var(--tip) 100%,
+    0 50%
+  );
 }
 
 /* ---- the others ---- */

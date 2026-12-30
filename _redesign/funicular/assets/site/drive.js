@@ -13,7 +13,7 @@ const DT = 1 / 30,
   DOTS = { full: 2600000, light: 450000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
-  HELD = [0, 0.5, 1, 1.5, 2, 2.56, 3, 3.56, 4]; // without movement the camera stands at these, and between two it is dark
+  HELD = [0, 0.5, 1, 1.6, 2, 2.56, 3, 3.56, 4]; // without movement the camera stands at these, and between two it is dark
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 
@@ -112,9 +112,16 @@ export async function drive(gl, canvas, plan) {
       for (let k = 1; k < HELD.length; k++)
         light = Math.min(light, Math.abs(u - (HELD[k - 1] + HELD[k]) / 2) / 0.09);
     }
+    const f = s.frames[Math.floor(u)],
+      long = f.end - f.top;
+    s.inside = Math.min(long, Math.max(0, scrollY - f.top));
+    // the tall stop has two pictures at rest
+    if (s.calm && u === s.i && long > s.H * 0.5) {
+      const part = s.inside / long;
+      light = Math.min(light, Math.abs(part - 0.42) / 0.07);
+      s.inside = part > 0.42 ? long : 0;
+    }
     canvas.style.opacity = light < 1 ? ease(light).toFixed(3) : '';
-    const f = s.frames[Math.floor(u)];
-    s.inside = Math.min(f.end - f.top, Math.max(0, scrollY - f.top));
   }
   function size() {
     const sharp = sceneRatio(s.W, s.H, devicePixelRatio || 1, 1, DOTS[level.now], 4096);
