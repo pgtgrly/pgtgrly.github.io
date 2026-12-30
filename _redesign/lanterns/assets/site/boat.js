@@ -123,9 +123,10 @@ export function boat() {
           const y = a < 4 ? 0.17 * a * a : 1.36 * a - 2.72,
             s = k * 2.4;
           put(
-            hands[0] + (k % 2 ? 1 : -1) * 0.09 * a * a + 0.1 * sin(t + s),
+            hands[0] + (k % 2 ? 1 : -1) * 0.07 * a * a + 0.1 * sin(t + s),
             hands[1] + y,
-            hands[2] - 0.12 * a * a, 0.98 * (1 - ease((a - FLY + 5) / 5)) * busy, 1.05, 0.08 * sin(t * 0.8 + s), 0.05, 0.31 + k * 0.137);
+            // away over the lake, to the others: so it is small before it could cover the name
+            hands[2] - 0.45 * a * a, 0.98 * (1 - ease((a - FLY + 5) / 5)) * busy, 1.05, 0.08 * sin(t * 0.8 + s), 0.05, (0.31 + k * 0.137) % 1);
         }
       }
       /* those that carry it */
@@ -149,8 +150,8 @@ export function boat() {
         const q = over(s),
           y = a < 3 ? 0.22 * a * a : 1.98 + 1.32 * (a - 3),
           // out to the side, so that it doesn't hide the name
-          aside = (l.from[0] < 0 ? -1 : 1) * 0.055 * Math.min(a, 12) ** 2,
-          free = [l.from[0] + aside, l.from[1] + Math.min(y, 26), l.from[2] - 0.1 * Math.min(a, 12) ** 2];
+          aside = (l.from[0] < 0 ? -1 : 1) * 0.07 * Math.min(a, 12) ** 2,
+          free = [l.from[0] + aside, l.from[1] + Math.min(y, 26), l.from[2] - 0.2 * Math.min(a, 12) ** 2];
         const w = free.map((v, n) => mix(v, q[n], k));
         w[0] += 0.12 * sin(t * 0.55 + i * 2);
         put(...w, 1.15 * ease(a / 0.35), 1.15 * ease((a - 0.12) / 0.25), 0.07 * sin(t * 0.7 + i), 0.05 * cos(t * 0.6 + i), 2 + i * 0.13);

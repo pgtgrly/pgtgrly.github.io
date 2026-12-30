@@ -76,21 +76,24 @@ void main() {
   }
   o = vec4(up.xz * 0.5 + 0.5, clamp(edge, 0.0, 1.0), open / 16.0);
 }`;
-const NET = `${VERT}
+const NET = (fine) => `${VERT}
 in vec2 at;
 uniform sampler2D tall;
 out vec3 p;
 ${READ}
+${fine ? '' : `out vec4 haze; // on a weak card the air between is worked out at the corners of the net\n${SKY}`}
 void main() {
   vec2 q = (at / ${SIDE}.0 + 0.5) * float(textureSize(tall, 0).x) - 0.5, f = fract(q);
   ivec2 i = ivec2(floor(q));
   float h = mix(mix(ground(tall, i), ground(tall, i + ivec2(1, 0)), f.x),
                 mix(ground(tall, i + ivec2(0, 1)), ground(tall, i + ivec2(1, 1)), f.x), f.y);
   p = vec3(at.x, h, at.y);
+  ${fine ? '' : 'haze = vec4(air(eye, p), veil(eye, p));'}
   gl_Position = seen(p);
 }`;
 const face1 = (fine) => `${FRAG}
 in vec3 p;
+${fine ? '' : 'in vec4 haze;'}
 out vec4 o;
 uniform vec3 eye;
 uniform sampler2D skin, tile;
@@ -124,9 +127,9 @@ void main() {
   vec3 to = crowd.xyz - p;
   float l = length(to);
   light += vec3(1.0, 0.42, 0.12) * crowd.w * (0.3 + 0.7 * max(0.0, dot(m, to / l))) / (1.0 + l * l / 5200.0);
-  c = far(c * light, eye, p);
+  c = ${fine ? 'far(c * light, eye, p)' : 'mix(c * light, haze.rgb, haze.a)'};
   // seen from under the water it goes soft towards its peaks
-  if (eye.y < 0.0) c = mix(c, air(eye, p), smoothstep(12.0, 120.0, p.y));
+  if (eye.y < 0.0) c = mix(c, ${fine ? 'air(eye, p)' : 'haze.rgb'}, smoothstep(12.0, 120.0, p.y));
   o = give(c, 1.0);
 }`;
 
@@ -134,7 +137,7 @@ export function land(kit, { fine }) {
   const { gl } = kit;
   const shape = kit.program(SHAPE),
     skin = kit.program(SKIN),
-    face = kit.program(face1(fine), NET);
+    face = kit.program(face1(fine), NET(fine));
   // rings round the lake, closer where they are near, only on the side that is ever seen
   const [round, deep] = fine ? [420, 92] : [190, 44];
   const from = 172,

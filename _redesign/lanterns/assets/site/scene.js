@@ -40,7 +40,8 @@ async function start() {
   const kit = card(gl),
     jobs = ahead();
   const eye = camera(),
-    under = camera();
+    under = camera(),
+    upright = camera(); // looks straight ahead: the lanterns that carry words hang straight in it, wherever they are
   const parts = {
     tile: tile(kit),
     film: fine ? film(kit) : null,
@@ -278,6 +279,8 @@ async function start() {
     });
     const dots = high / (2 * eye.high),
       lake = eye.at[1] < 150;
+    // how high in the picture the lake ends, in dots: the water is painted up to there and no further
+    const shore = Math.round(high * clip(0.5 - (0.5 * (eye.front[1] / eye.up[1])) / eye.high + 0.012));
     const sky = (v) => {
       gl.disable(gl.BLEND);
       gl.disable(gl.DEPTH_TEST);
@@ -318,7 +321,7 @@ async function start() {
       parts.solids.draw({ ...v, cut: -99 }, lake);
       over();
       parts.lanterns.draw(n, v, lake);
-      paper(s, v);
+      paper(s, w, from);
       gl.depthMask(true);
       f.show(0.05, s.t);
     } else {
@@ -326,15 +329,20 @@ async function start() {
       gl.depthMask(true);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       const v = from(eye, 1, dots);
-      sky(v);
       if (lake) {
         const m = from(under, -1, dots);
-        parts.land.draw({ ...m, cut: 0 });
-        parts.solids.draw(m);
-        over();
-        parts.lanterns.draw(n, m);
+        sky(v);
+        // from high up the ripples show nothing of it
+        if (eye.at[1] < 45) {
+          parts.land.draw({ ...m, cut: 0 });
+          parts.solids.draw(m);
+          over();
+          parts.lanterns.draw(n, m);
+        } else over();
         gl.disable(gl.DEPTH_TEST);
+        if (!s.gone) only(0, 0, wide, shore);
         parts.water.draw({ ...v, calm: 1, dayl: light.day });
+        if (!s.gone) gl.disable(gl.SCISSOR_TEST);
         gl.enable(gl.DEPTH_TEST);
         gl.depthMask(true);
         gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -342,13 +350,25 @@ async function start() {
       }
       parts.land.draw({ ...v, cut: 0 });
       parts.solids.draw(v, lake);
+      if (!lake) {
+        // above the clouds the sky comes last, and only where nothing stands before it
+        gl.depthRange(1, 1);
+        gl.depthFunc(gl.LEQUAL);
+        parts.heaven(v);
+        gl.depthFunc(gl.LESS);
+        gl.depthRange(0, 1);
+      }
       over();
       if (u > 1.05 && u < 3.55) parts.clouds(v);
       parts.lanterns.draw(n, v, lake);
-      paper(s, v);
+      paper(s, w, from);
       gl.depthMask(true);
     }
   }
+  const only = (...box) => {
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(...box.map(Math.round));
+  };
   // the ink of the heading, while the lanterns are still on their way
   function ink(k) {
     const now = (Math.round(k * 20) / 20).toFixed(2);
@@ -356,15 +376,17 @@ async function start() {
     h1.dataset.ink = now;
     h1.parentElement.style.setProperty('--ink-left', now);
   }
-  function paper(s, v) {
+  function paper(s, w, from) {
     const m = (2 * eye.high * PAPER) / s.H;
+    upright.set(w.at, [w.look[0], w.at[1], w.look[2]], w.high, s.W / s.H);
+    const v = from(upright, 1, canvas.height / (2 * eye.high));
     for (const p of papers) {
       const y = p.y - scrollY,
         k = p.w * m,
         size = k / 0.86;
       if (!s.gone && (y - p.h / 2 > s.H * 1.3 || y + p.h / 2 < -s.H * 0.4)) continue;
       const tall = (p.h * m) / size;
-      const at = eye.place((p.x / s.W) * 2 - 1, 1 - ((y + p.h / 2) / s.H) * 2, PAPER);
+      const at = upright.place((p.x / s.W) * 2 - 1, 1 - ((y + p.h / 2) / s.H) * 2, PAPER);
       gl.disable(gl.DEPTH_TEST);
       let play = 0,
         stage = [0, 0, 1, 1],
@@ -377,7 +399,11 @@ async function start() {
         burn = 1 - 0.5 * ease(blown / 0.1) * (1 - ease((blown - 0.22) / 0.4));
         stage = [(p.show.x - p.x) * per, (p.y + p.h / 2 - p.show.y) * per, p.show.w * per, p.show.h * per];
       }
+      // no more of the picture than it takes
+      const k1 = canvas.height / s.H;
+      if (!s.gone) only((p.x - p.w * 0.75) * k1, (s.H - y - p.h / 2 - p.w * 0.6) * k1, p.w * 1.5 * k1, (p.h + p.w * 1.1) * k1);
       parts.lanterns.paper([...at, size, burn, 0, 0, 0.37], tall, { ...v, even: 1, play, stage, puppets: show.t });
+      if (!s.gone) gl.disable(gl.SCISSOR_TEST);
       gl.enable(gl.DEPTH_TEST);
     }
   }

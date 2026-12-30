@@ -70,7 +70,7 @@ flat in vec4 is;
 flat in float hide;
 out vec4 o;
 uniform sampler2D tile;
-uniform float time, more, tall;
+uniform float time, more, tall, near2;
 ${words ? 'uniform sampler2D puppets; uniform vec4 stage; uniform float play, even;' : ''}
 ${SKY}
 ${out(fine)}
@@ -95,13 +95,13 @@ void main() {
   float lit = is.x, seed = is.y, dots = is.z;
   float flick = 1.0 + 0.10 * sin(time * (7.0 + 3.0 * fract(seed * 3.3)) + seed * 60.0) + 0.07 * sin(time * 17.0 + seed * 90.0);
   lit *= flick;
-  vec3 c;
+  vec3 c = vec3(0.0);
   float solid;
   vec3 n;
 ${
   words
     ? ''
-    : `  if (dots < 26.0) {
+    : `  if (dots < near2) {
     // far away: a small shape, brightest where the flame is
     float y = at1.y * 0.5 + 0.5, w = max(0.03, wide(clamp(y, 0.0, 1.0), 1.0)), x = clamp(q.x / w, -1.0, 1.0);
     solid = clamp(0.6 - (abs(q.x) - w) * dots * 0.7, 0.0, 1.0) * clamp(0.6 - (abs(at1.y) - 1.0) * 0.35 * dots, 0.0, 1.0);
@@ -113,7 +113,8 @@ ${
     c = red(c, seed) + outside(n) * dye(seed);
   } else`
 }
-  {
+  if (abs(q.x) > 0.45 + 2.0 / dots || abs(at1.y) > 1.04 + 2.0 / dots) solid = 0.0;
+  else {
     vec3 d = normalize(q - e), p;
     float best = 9.0, into = 0.0;
     float open = wide(0.0, tall), down = -e.y / d.y;
@@ -126,9 +127,10 @@ ${
     } else {
       // from where the ray is nearest to the axis back to the outer skin
       float far1 = dot(-e.xz, d.xz) / max(1e-4, dot(d.xz, d.xz));
-      float t = max(0.0, far1 - 0.62 / max(0.12, length(d.xz)));
+      vec2 side = e.xz + d.xz * far1;
+      float t = max(0.0, far1 - (0.04 + sqrt(max(0.0, 0.19 - dot(side, side)))) / max(0.12, length(d.xz)));
       p = e + d * t;
-      for (int i = 0; i < ${words ? 13 : 9}; i++) {
+      for (int i = 0; i < ${words ? (fine ? 13 : 10) : fine ? 9 : 6}; i++) {
         float f = max(length(p.xz) - wide(clamp(p.y, 0.0, tall), tall), max(-p.y, p.y - tall));
         best = min(best, f);
         if (f < 0.0015) break;
@@ -144,7 +146,7 @@ ${
     vec4 k = texture(tile, uv * 0.62 + seed), m = texture(tile, uv * 1.9 + seed * 3.0);
     float crease = (k.z - 0.45) * 0.42 + (m.x - 0.5) * 0.34;
 ${
-  words
+  words && fine
     ? `    vec4 z = texture(tile, uv * 0.31 + 0.13 + seed), z2 = texture(tile, uv.yx * 0.47 + 0.6 + seed);
     float hair = (1.0 - smoothstep(0.0, 0.010, abs(z.x - 0.5))) * 0.5 + (1.0 - smoothstep(0.0, 0.012, abs(z2.x - 0.44))) * 0.4 + (1.0 - smoothstep(0.0, 0.02, abs(m.y - 0.52))) * 0.10;
     hair *= smoothstep(0.35, 0.6, k.y);
@@ -198,7 +200,7 @@ ${
     ? '  o = give(c, solid);'
     : `  // one pass has no film to glow on, so each lantern brings its own
   vec2 g = vec2(q.x, at1.y * 0.5);
-  float glow = more > 0.0 ? lit * pow(max(0.0, 1.0 - length(g) / (0.43 + more)), 2.4) * 0.34 * (1.0 - is.w) : 0.0;
+  float glow = more > 0.0 ? lit * pow(max(0.0, 1.0 - length(g) / (0.43 + more)), 1.8) * 0.36 * (1.0 - is.w) : 0.0;
   o = give(c, solid);
   o.rgb += vec3(1.0, 0.42, 0.12) * glow * (1.0 - solid);`
 }
@@ -214,13 +216,13 @@ export function lanterns(kit, { fine, most }) {
   return {
     data: all.data,
     draw(n, values, again) {
-      kit.use(small, { ...values, tall: 1, more: fine ? 0 : 0.55 });
+      kit.use(small, { ...values, tall: 1, more: fine ? 0 : 0.34, near2: values.over < 0 ? 90 : fine ? 26 : 34 });
       all.draw(n, again);
     },
     // one that carries words. `at`: the eight numbers of a lantern, `tall`: how many times as high as a plain one of its width
     paper(at, tall, values) {
       one.data.set(at);
-      kit.use(big, { ...values, tall, more: 0 });
+      kit.use(big, { ...values, tall, more: 0, near2: 0 });
       one.draw(1);
     },
   };

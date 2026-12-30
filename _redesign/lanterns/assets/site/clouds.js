@@ -123,19 +123,23 @@ uniform sampler2D tile;
 uniform float time;
 uniform vec3 front;
 ${TOPS.replaceAll('0.0).z', '3.0).z')}
-out vec3 p;
-out float deep1;
+out vec3 p, haze;
+out float deep1, hide;
+${SKY}
 void main() {
   float r = 6.0 + 1500.0 * at.y * at.y * at.y, a = atan(front.x, -front.z) + at.x * 1.15;
   vec2 q = eye.xz + vec2(sin(a), -cos(a)) * r;
   // it sinks where the lake is, so that it can be seen from there
   p = vec3(q.x, tops(q, time) - 5.0, q.y);
   deep1 = r;
+  // the air between, worked out at the corners of the net
+  haze = air(eye, p);
+  hide = 1.0 - (1.0 - veil(eye, p)) * (1.0 - 0.75 * (1.0 - exp(-length(p - eye) * 0.0021)));
   gl_Position = seen(p);
 }`;
 const COVER = `${FRAG}
-in vec3 p;
-in float deep1;
+in vec3 p, haze;
+in float deep1, hide;
 out vec4 o;
 uniform vec3 eye;
 uniform sampler2D tile;
@@ -158,7 +162,7 @@ void main() {
   vec2 e = vec2(p.x - r.x, (p.y - r.y) * 0.8) / (r.z + 9.0);
   c += vec3(1.0, 0.34, 0.075) * warm * burn * 0.42 * exp(-dot(e, e) * 0.62) * smoothstep(-60.0, -150.0, p.z) * above;
   float solid = smoothstep(8.0, 58.0, length(p - eye)) * smoothstep(1300.0, 700.0 + 200.0 * b, deep1) * smoothstep(0.06, 0.34, high * 0.6 + b * 0.5);
-  c = mix(far(c, eye, p), air(eye, p), 0.75 * (1.0 - exp(-length(p - eye) * 0.0021)));
+  c = mix(c, haze, hide);
   o = give(c, solid);
 }`;
 export function cover(kit) {
