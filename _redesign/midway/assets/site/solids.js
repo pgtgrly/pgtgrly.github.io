@@ -19,7 +19,11 @@ export function solids() {
     m[2] * x + m[5] * y + m[8] * z + m[11],
   ];
   const way = ([x, y, z]) => {
-    const v = [m[0] * x + m[3] * y + m[6] * z, m[1] * x + m[4] * y + m[7] * z, m[2] * x + m[5] * y + m[8] * z],
+    const v = [
+        m[0] * x + m[3] * y + m[6] * z,
+        m[1] * x + m[4] * y + m[7] * z,
+        m[2] * x + m[5] * y + m[8] * z,
+      ],
       l = hypot(...v) || 1;
     return [v[0] / l, v[1] / l, v[2] / l];
   };
@@ -106,11 +110,7 @@ export function solids() {
     },
     // turned on a lathe: [how far out, how high] from the bottom up. `of` may differ from strip to strip and from gore to gore.
     // hard: edges stay sharp. u goes round `round` times, v goes up from v0 to v1
-    lathe(
-      line,
-      of,
-      { round = 24, from = 0, to = TAU, hard = true, u: us = 1, v = [0, 1], out = 1 } = {},
-    ) {
+    lathe(line, of, { round = 24, from = 0, to = TAU, hard = true, u: us = 1, v = [0, 1], out = 1 } = {}) {
       const what = typeof of === 'function' ? of : () => of,
         whole = line.reduce(
           (sum, p, i) => (i ? sum + hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0),
@@ -146,9 +146,7 @@ export function solids() {
               const g = from + ((to - from) * t) / round,
                 q = cos(g),
                 r = sin(g);
-              k.push(
-                put([e[0] * r, e[1], e[0] * q], [n[0] * r, n[1], n[0] * q], kind, (us * t) / round, vv),
-              );
+              k.push(put([e[0] * r, e[1], e[0] * q], [n[0] * r, n[1], n[0] * q], kind, (us * t) / round, vv));
             }
           index.push(k[0], k[1], k[2], k[2], k[1], k[3]);
         }
@@ -210,11 +208,15 @@ export function solids() {
     // four corners: low left, low right, high left, high right as one stands in front of it. uv: [u0, v0, u1, v1]
     sheet(a, b, c, d, of, uv = [0, 0, 1, 1], { both = false, rows = 1, columns = 1 } = {}) {
       const p = (i, j) => a.map((v, k) => mix(mix(v, b[k], j), mix(c[k], d[k], j), i)),
-        e = b.map((v, k) => v - a[k]),
-        f = c.map((v, k) => v - a[k]),
+        // from corner to corner, so that a sheet may also have only three
+        e = d.map((v, k) => v - a[k]),
+        f = c.map((v, k) => v - b[k]),
         n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
       for (const side of both ? [1, -1] : [1])
-        grid(rows, columns, (i, j) =>
+        grid(
+          rows,
+          columns,
+          (i, j) =>
           put(p(i, j), n.map((v) => v * side), of, mix(uv[0], uv[2], j), mix(uv[1], uv[3], i)), // prettier-ignore
         );
     },

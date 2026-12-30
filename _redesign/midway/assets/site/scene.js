@@ -6,17 +6,17 @@ import { ahead } from './stage/ahead.js';
 import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { clip, ease, random, TAU } from './paintbox.js';
-import { nameRows } from './words.js';
+import { list, nameRows } from './words.js';
 import { loaded } from './faces.js';
 import { drive } from './drive.js';
-import { camera, times } from './eye.js';
+import { camera } from './eye.js';
 import { way, during, seated } from './path.js';
 import { hour } from './hours.js';
 import { film } from './film.js';
 import { tile } from './tile.js';
 import { ornament } from './paint.js';
 import { solids, mesh } from './solids.js';
-import { solid, shadow, stuff, OF } from './stuff.js';
+import { solid, stuff } from './stuff.js';
 import { fairground } from './fair.js';
 import { cabin, CAROUSEL, WHEEL_AT } from './rides.js';
 import { letters } from './name.js';
@@ -24,7 +24,7 @@ import { hangers, ride as chairs, OPENING } from './ride.js';
 import { horse } from './horse.js';
 import { walker, seat, letterChains, crowd } from './folk.js';
 import { pairShape, JOINTS } from './pair.js';
-import { directions } from './cast.js';
+import { directions, inside } from './cast.js';
 import { poses as posing } from './poses.js';
 import { heaven } from './sky.js';
 import { ground } from './ground.js';
@@ -32,12 +32,25 @@ import { lamps, glowMap, lampList } from './lamps.js';
 import { lines } from './lines.js';
 import { dust } from './dust.js';
 import { boards, HOOK } from './boards.js';
-import { ORGAN_AT, ENGINE } from './booths.js';
+import { puffs } from './puffs.js';
+import { flakes } from './flakes.js';
+import { playing } from './playing.js';
+import { ORGAN_AT, ENGINE, OFFICE, CHIMNEY } from './booths.js';
 
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
-const NEAR = 3; // so many horses are drawn with every curl
+const BEAT = 0.26, // seconds, an eighth of the waltz
+  ROUND = [4, 9, 11, 8, 11, 9, 5, 10, 12, 9, 12, 10, 3, 8, 11, 13, 11, 8, 4, 9, 7, 5, null, null]; // which pipe
+const PAINTS = [
+  [1, 0.12, 0.06],
+  [0.1, 0.75, 0.55],
+  [1, 0.3, 0.55],
+  [0.2, 0.42, 1],
+  [1, 0.8, 0.2],
+];
+const NEAR = 3, // so many horses are drawn with every curl
+  CLOSE = 26; // and so many visitors with a face
 const canvas = document.querySelector('.world');
-// how much is made, from 0 to 1: the page shows a small fair while it waits, see _includes/loader.html
+// how much is made, from 0 to 1, for the loader
 const sofar = (k) => window.loading?.to(k);
 
 // lets the page answer before the next piece of work
@@ -70,10 +83,12 @@ async function start() {
   const rows = nameRows.filter(Boolean),
     hung = hangers(rows),
     round = chairs(hung);
-  const people = crowd(fine ? 190 : 64, dice, [
+  const people = crowd(fine ? 340 : 160, dice, [
     [ORGAN_AT.at[0] + 0.7, ORGAN_AT.at[2] + 5.5, Math.PI + ORGAN_AT.turn, 7],
     [ENGINE.at[0] + 1.4, ENGINE.at[2] + 5.4, Math.PI + ENGINE.turn, 5],
     [36.4, -18.6, 1.7, 3],
+    [28.6, -14.4, 2.2, 4],
+    [2.6, -34.4, 3.1, 6],
     [15, 27, 3.6, 5],
     [-13, 28, 2.7, 6],
     [-20, 26, 2.4, 6],
@@ -91,7 +106,9 @@ async function start() {
   // the letters, their lamps, and the chairs that hang with them
   const mine = lampList(),
     bulb = (p, how) => mine.add(p, how);
-  const spots = hung.filter((h) => !h.chair).map((h, i) => ({ joint: at('hung', i), size: h.size, long: h.long }));
+  const spots = hung
+    .filter((h) => !h.chair)
+    .map((h, i) => ({ joint: at('hung', i), size: h.size, long: h.long }));
   const named = await slowly(letters(rows, spots, { fine, bulb })),
     seats = solids();
   hung.forEach((h, i) => {
@@ -110,7 +127,8 @@ async function start() {
     seats: () => seats,
     horse: () => horse(fine ? 1 : 0),
     leader: () => horse(fine ? 2 : 1),
-    walker: () => walker(fine),
+    walker: () => walker(false),
+    neighbour: () => walker(fine),
     cabin: () => { const y = { s: solids(), fine }; cabin(y); return y.s; },
     pair: () => pairShape(fine, at('pair')),
   })) {
@@ -122,14 +140,25 @@ async function start() {
     tile: tile(kit, { fine }),
     film: fine ? film(kit) : null,
     solid: solid(kit, fine),
-    shadow: shadow(kit),
     sky: heaven(kit, fine),
     ground: ground(kit, fine),
     lines: lines(kit, { fine, list: fair.lines }),
-    lamps: lamps(kit, { fine, list: lamped, map: glowMap(lamped, fair.shades, MAP), size: MAP }),
+    lamps: lamps(kit, {
+      fine,
+      list: lamped,
+      map: glowMap([...lamped, ...fair.inside], fair.shades, MAP),
+      size: MAP,
+    }),
     dust: dust(kit, { fine, most: fine ? 900 : 160 }),
     boards: boards(kit, { fine }),
+    steam: puffs(kit, { fine, most: fine ? 140 : 44 }),
+    paper: flakes(kit, { fine, most: fine ? 420 : 130 }),
   };
+  const show = playing(kit, {
+    level: fine ? 'full' : 'light',
+    // when a word pops every lamp of the fair dims, and comes back
+    said: (what, name) => (what === 'pop' && (dim = 0.35), noise(`${name}-${what}`)),
+  });
   await breath();
   await kit.ready();
   sofar(0.75);
@@ -152,7 +181,15 @@ async function start() {
   sofar(0.9);
   if (new URLSearchParams(location.search).has('u')) {
     const n = Object.fromEntries(Object.entries(shapes).map(([k, v]) => [k, Math.round(v.triangles)]));
-    n.all = n.fair + n.name + n.seats + n.pair + n.horse * horses.length + n.walker * people.length + n.cabin * 12;
+    n.all =
+      n.fair +
+      n.name +
+      n.seats +
+      n.pair +
+      n.horse * horses.length +
+      n.neighbour * CLOSE +
+      n.walker * (people.length - CLOSE) +
+      n.cabin * 12;
     window.counted = { ...n, lamps: lamped.length, lines: fair.lines.length };
   }
 
@@ -169,13 +206,23 @@ async function start() {
     big = new Float32Array(40);
   let since = 0, // seconds since the ride was first seen
     again = false,
-    lever = 0,
-    ended = 0,
-    seen1 = null,
+    lever = 0, // how far the brake is on
+    dim = 1, // how bright all lamps are
+    on = 1, // how fast everything turns
+    off = 0, // seconds that the engine still stands
+    loud = 0, // seconds that all pipes of the organ still sound
+    beat = 0, // of the last note, 1 when it starts
+    last = -1, // the last note that was blown
+    there = 0, // seconds since the visitor is at the top of the wheel
+    pulls = 0,
+    late = 0, // before that many seconds nothing closes
+    s0 = null,
     dt1 = 0;
+  const paint = Array.from({ length: 8 }, () => ({ c: [1, 1, 1], k: 0, at: 0 }));
 
   const plan = {
-    *size() {
+    *size(s) {
+      s0 = s;
       parts.film?.size(canvas.width, canvas.height);
       yield;
       for (const c of cards) {
@@ -187,6 +234,12 @@ async function start() {
         // the second one hangs from the first
         const last = cards[cards.indexOf(c) - 1];
         c.gap = last && last.e.parentNode === c.e.parentNode ? c.y - c.h / 2 - last.y - last.h / 2 : 1e4;
+        const stage = c.e.querySelector('[data-show]')?.getBoundingClientRect();
+        if (stage) {
+          c.show = { x: stage.left + stage.width / 2, y: stage.top + scrollY + stage.height / 2 };
+          Object.assign(c.show, { w: stage.width, h: stage.height });
+          show.fit(stage.width, stage.height);
+        }
         if (c.tickets.length) {
           const first = c.tickets[0].getBoundingClientRect(),
             end = c.tickets.at(-1).getBoundingClientRect();
@@ -194,8 +247,27 @@ async function start() {
         }
       }
     },
+    // every kind of picture once, one dot large: a card builds what it needs on the first use, and that is better done now
     async warm() {
       sofar(1);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, 1, 1);
+      parts.steam.blow([0, 2, 0]);
+      parts.paper.throw([0, 9, 0], s0.t);
+      for (const u of [1, 2, 3, 4]) {
+        draw({ ...s0, u, gone: true });
+        await breath();
+      }
+      // and every toy, last the one that is seen first, so that its letters are there
+      for (const app of [...list.filter((a) => a !== s0.app), s0.app]) {
+        show.change(app);
+        show.step(0.02, 0, 0);
+        draw({ ...s0, u: 2, gone: true });
+        await breath();
+      }
+      show.change(null);
+      parts.paper.clear();
+      gl.disable(gl.SCISSOR_TEST);
     },
     level() {
       parts.film?.size(canvas.width, canvas.height);
@@ -203,7 +275,9 @@ async function start() {
     jump(s) {
       since = s.from ?? (s.u > 0.02 || s.held || s.calm ? 9 : since);
       round.start(since, extra(s.u));
-      lever = 0;
+      lever = there = 0;
+      dim = on = 1;
+      for (const h of hung) h.shut = 0;
     },
     step(s, dt) {
       if (again && s.u < 0.02) {
@@ -211,13 +285,16 @@ async function start() {
         round.start(0);
         again = false;
       }
-      dt1 = dt;
+      dt1 += dt;
       if (window.loading?.on) return;
       // whoever scrolls at once doesn't wait for the ride: it is open before they are past it
-      const quick = since < OPENING && s.u > 0.03 ? 2.6 : 1;
+      const quick = since < OPENING && s.u > 0.03 ? 2.6 : 1,
+        before = since;
       since += dt * quick;
+      if (before < 1.15 && since >= 1.15 && s.u < 0.6) party(s.t, 0.6);
       round.extra = extra(s.u);
       round.step(dt * quick);
+      evening(s, dt);
       // the boards swing out when the page goes fast, all of them by the same rule as the chairs
       for (const c of cards) {
         const want = 0.05 * Math.tanh(s.speed * 0.5) + 0.004 * Math.sin(s.t * 0.9 + c.h);
@@ -226,19 +303,103 @@ async function start() {
         const near = Math.abs(c.y - scrollY - s.H / 2) < s.H / 2 + c.h / 2 + 200;
         if (near && !s.calm) c.e.style.rotate = `${(-c.angle).toFixed(4)}rad`;
       }
-      lever += ((round.stopped > 0 ? 1 : 0) - lever) * Math.min(1, dt * 9);
+      lever += ((round.stopped > 0 || off > 0 ? 1 : 0) - lever) * Math.min(1, dt * 9);
+      off = Math.max(0, off - dt);
+      on += ((off > 0 ? 0 : 1) - on) * Math.min(1, dt * (off > 0 ? 4 : 1.6));
+      dim += ((off > 0 ? 0.12 : 1) - dim) * Math.min(1, dt * (off > 0 ? 6 : 1.5));
+      music(s, dt);
+      parts.steam.step(dt);
+      for (const p of paint) if (p.k) p.k = Math.min(1, p.k + dt * 1.6);
+      const seen = played(s);
+      if (!seen) return;
+      if (show.now !== (s.app?.slug ?? '')) {
+        show.now = s.app?.slug ?? '';
+        show.change(s.app);
+        if (s.calm || s.held) show.settle();
+      }
+      if (!s.calm) show.step(dt, seen.k, s.speed);
     },
-    tap(s) {
-      if (round.brake()) noise('brake');
+    tap(s, x, y) {
+      const seen = played(s);
+      if (seen) {
+        const a = (x - seen.c.show.x) / seen.c.show.w + 0.5,
+          b = (y - seen.y) / seen.c.show.h + 0.5;
+        if (a > 0 && a < 1 && b > 0 && b < 1) return show.tap(a, b);
+      }
+      touch(s);
     },
-    press(s) {
-      plan.tap(s);
-    },
+    press: touch,
     change() {
       noise('app');
     },
     draw,
   };
+
+  // the counter with the apps, while it is in the window: how far it has come through it, from 0 to 1
+  function played(s) {
+    const c = cards.find((q) => q.show);
+    if (!c) return null;
+    const y = c.show.y - scrollY;
+    return y < -c.show.h || y > s.H + c.show.h * 0.5 ? null : { c, y, k: clip(1 - y / s.H) };
+  }
+  // A finger sets something off, and what depends on where the page is: the organ, the engine, the roll of tickets, the brake
+  function touch(s) {
+    if (s.u > 0.8 && s.u < 1.5) {
+      loud = 0.9;
+      noise('loud');
+    } else if (s.u >= 1.5 && s.u < 2.5) {
+      if (off > 0) return;
+      off = 1.1;
+      noise('lever');
+    } else if (s.u >= 2.5 && s.u < 3.4) {
+      const at = inside(OFFICE, [0, 2, 1.5]);
+      parts.paper.throw(at, s.t, { many: fine ? 90 : 40, out: 2.6, up: 6.5, ticket: true });
+      noise('tickets');
+    } else if (there > late + 0.1) {
+      // everything was dark: from the beginning
+      late = there + 6;
+      since = Math.max(since, OPENING);
+      party(s.t, 1);
+      noise('open');
+    } else if (round.brake()) {
+      late = there + 6;
+      // each pull paints the lamps of one more ring round the ride
+      const p = paint[pulls % 7];
+      Object.assign(p, { c: PAINTS[pulls % PAINTS.length], k: 0.01 });
+      pulls++;
+      noise('brake');
+    }
+  }
+  const party = (t, k) => parts.paper.throw([0, 11.4, 0], t, { many: Math.round((fine ? 420 : 130) * k), out: 9, up: 7, round: 2.6 }); // prettier-ignore
+  // At the top of the wheel the evening ends: the letters go out one after the other and hang down, then the last lamp
+  function evening(s, dt) {
+    const last1 = hung.filter((h) => !h.chair).length;
+    there = s.u > 3.96 && !s.calm && !s.held ? there + dt : 0;
+    if (!there) late = 6;
+    hung.forEach((h, i) => {
+      const from = late + (h.chair ? 0.2 * (i % 9) : (last1 - 1 - i) * 0.42),
+        want = there > from ? 1 : 0;
+      if (want && !h.shut && !h.chair) noise('out');
+      h.shut = want ? Math.min(1, (h.shut ?? 0) + dt * 1.4) : Math.max(0, (h.shut ?? 0) - dt * 0.9);
+    });
+  }
+  // The organ plays a round of its own, and every note is a puff out of its pipe
+  function music(s, dt) {
+    const n = Math.floor(s.t / BEAT),
+      close = s.u > 0.5 && s.u < 1.6;
+    beat = Math.max(0, beat - dt * 4.5);
+    loud = Math.max(0, loud - dt);
+    if (n === last) return;
+    last = n;
+    const pipe = ROUND[n % ROUND.length];
+    if (pipe === null && !loud) return;
+    beat = 1;
+    if (!close) return;
+    const all = loud ? fair.steam.filter((_, i) => i % 2 === n % 2) : [fair.steam[pipe]];
+    for (const p of all) parts.steam.blow(p, loud ? { size: 0.24, speed: 4.6, life: 2.2, thick: 0.9 } : {});
+    if (n % 6 === 0)
+      parts.steam.blow(inside(ENGINE, CHIMNEY), { size: 0.3, speed: 1.6, life: 2.6, thick: 0.5 });
+  }
   // more speed in the chair, and at the end, seen from above
   function extra(u) {
     return Math.max(during(u, 0.2, 0.4) * (1 - during(u, 0.7, 0.9)) * 0.5, during(u, 3.4, 3.8));
@@ -246,7 +407,7 @@ async function start() {
 
   function look({ W, H, u }) {
     const chair = seated(round.pose(riders, -Math.PI / 2), hung[riders].long),
-      w = way(u, W / H, { turn: round.turn, chair, start: ease((since - 0.55) / 1.9) });
+      w = way(u, W / H, { turn: round.turn, chair, start: ease((since - 0.35) / 1.55) });
     eye.near = under.near = w.near;
     eye.far = under.far = 900;
     eye.set(w.at, w.turn, w.lift, w.high, W / H, w.roll);
@@ -257,26 +418,34 @@ async function start() {
   function draw(s) {
     const { u } = s,
       light = hour(u);
-    cast.act({ t: s.t, u, dt: dt1, on: 1, lever, beat: Math.max(0, Math.sin(s.t * 7)), wave: u > 3.7, eye: eye.at });
+    cast.act({ t: s.t, u, dt: dt1, on, lever, beat, wave: u > 3.7, eye: eye.at });
     dt1 = 0;
     const w = look(s);
     joints.send();
     // letters light up one after the other while they fly out
     const lit = ease((since - 0.2) / 1.1) * 1.05,
       crownOn = clip(0.35 + since / 0.9);
-    const lampsNow = light.power;
+    for (const [i, p] of paint.entries()) rings.set([...p.c, p.k], i * 4);
+    // the evening closes: letter by letter, and with the last one the whole fair
+    const letters1 = hung.filter((h) => !h.chair),
+      gone = letters1.reduce((n, h) => n + h.shut, 0) / letters1.length,
+      night = gone > 0.999 ? Math.min(1, (there - late - letters1.length * 0.42) / 2.2) : 0;
+    const lampsNow = light.power * dim * (1 - 0.35 * gone) * (1 - 0.93 * clip(night));
     const one = (i, p, reach, c, k) => {
       big.set([...p, reach], i * 8);
       big.set(c.map((v) => v * k * lampsNow), i * 8 + 4); // prettier-ignore
     };
     const warm = [1, 0.55, 0.22];
-    one(0, [0, 9.2, 0], 8, warm, 2.3 * crownOn);
+    // from above, the crown would outshine the name
+    one(0, [0, 9.2, 0], 8, warm, (fine ? 1.35 : 2.3) * crownOn * (1 - 0.6 * during(u, 3.3, 3.8)));
     one(1, [WHEEL_AT.at[0], WHEEL_AT.at[1], WHEEL_AT.at[2]], 10, warm, 1.1);
     one(2, [CAROUSEL.at[0], 4, CAROUSEL.at[2]], 6, [1, 0.6, 0.27], 2.2);
     one(3, [ORGAN_AT.at[0] - 0.3, 2.4, ORGAN_AT.at[2] + 2.6], 4, [1, 0.62, 0.3], 1.9);
     one(4, [ENGINE.at[0] + 0.1, 3.6, ENGINE.at[2] + 1.6], 4, [1, 0.6, 0.28], 2.1);
     const base = {
       ...light,
+      power: lampsNow,
+      now: s.t,
       time: s.t,
       tile: parts.tile.t,
       poses: joints.t,
@@ -288,9 +457,10 @@ async function start() {
       big,
       rings,
       reach: 999,
-      crownOn,
-      named: lit,
-      note: Math.max(0, Math.sin(s.t * 7)),
+      crownOn: crownOn * (night > 0.98 ? 0 : 1),
+      named: lit * (1 - gone * 1.02),
+      note: beat,
+      loud: loud > 0 ? 1 : 0,
       turned1: round.turn,
       crown: [0, 9.4, 0],
       wind: 0,
@@ -318,7 +488,8 @@ async function start() {
       some('pair', 0, 1);
       some('leader', at('horse'), NEAR);
       some('horse', at('horse') + NEAR, horses.length - NEAR);
-      some('walker', at('people'), people.length);
+      some('neighbour', at('people'), CLOSE);
+      some('walker', at('people') + CLOSE, people.length - CLOSE);
       some('cabin', at('cabin'), WHEEL_AT.cabins);
       some('fair', 0, 1);
     };
@@ -328,20 +499,21 @@ async function start() {
       gl.depthFunc(gl.LEQUAL);
       gl.depthMask(true);
       things(v);
-      if (puddles) parts.ground({ ...v, under: parts.film?.under.t ?? parts.tile.t, size: [canvas.width, canvas.height] });
+      parts.paper.draw(v, s.t);
+      if (puddles)
+        parts.ground({
+          ...v,
+          under: parts.film?.under.t ?? parts.tile.t,
+          size: [canvas.width, canvas.height],
+        });
       kit.use(parts.sky, v);
       kit.fill();
       gl.enable(gl.BLEND);
       gl.depthMask(false);
-      if (puddles) {
-        // what hangs on the ride throws its shadow on the ground
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-        kit.use(parts.shadow, { ...v, dark: [0.004, 0.003, 0.006, light.dark * crownOn] });
-        shapes.name.draw();
-        shapes.seats.draw();
-      }
       parts.lines(v);
       gl.enable(gl.BLEND);
+      gl.depthMask(false);
+      if (puddles && u > 0.5 && u < 2.2) parts.steam.draw(v);
       gl.blendFunc(gl.ONE, gl.ONE);
       gl.depthMask(false);
       parts.lamps.draw(v);
@@ -349,26 +521,32 @@ async function start() {
     const words = (v) => {
       for (const c of cards) {
         const y = c.y - scrollY;
-        if (y - c.h / 2 > s.H + 60 || y + c.h / 2 < -60) continue;
+        if (!s.gone && (y - c.h / 2 > s.H + 60 || y + c.h / 2 < -60)) continue;
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        parts.boards.draw({ ...c, y }, { W: s.W, H: s.H, v: { ...v, card: light.card }, sharp: canvas.height / s.H, loud: 0 }); // prettier-ignore
+        const w1 = { ...v, card: light.card };
+        parts.boards.draw({ ...c, y }, { W: s.W, H: s.H, v: w1, sharp: canvas.height / s.H, loud: loud && c.kind === 'book' ? 1 : 0 }); // prettier-ignore
+        if (c.show) show.draw({ x: c.show.x, y: c.show.y - scrollY, W: s.W, H: s.H, swing: [c.angle, c.x - c.show.x, c.show.y - c.y + c.h / 2 + HOOK], v: w1 }); // prettier-ignore
       }
     };
     kit.onto(null);
     if (parts.film) {
       const f = parts.film;
+      gl.depthMask(true);
       kit.onto(f.under);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       scene(from(eye, -1), false);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, f.under.t);
-      kit.onto(f.main);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      kit.onto(f.raw ?? f.main);
+      gl.depthMask(true);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       const v = from(eye, 1);
       scene(v, true);
       parts.dust(v);
-      f.show({ much: 0.09, time: s.t, lens: { near: eye.near, far: eye.far, focus: 14, open: 0.0008 } });
+      f.develop();
+      f.show({ much: 0.04, time: s.t, lens: { near: eye.near, far: eye.far, focus: 14, open: 0.0007 } });
       words(v);
     } else {
       gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -384,9 +562,7 @@ async function start() {
     }
     gl.disable(gl.BLEND);
     gl.depthMask(true);
-    seen1 = w;
   }
   await drive(gl, canvas, plan);
   document.querySelector('[data-again-from-top]')?.addEventListener('click', () => (again = true));
-  void [times, OF, ended, seen1];
 }

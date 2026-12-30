@@ -48,7 +48,8 @@ export function horse(grade) {
   const bones = LEGS.map(([x, line, r]) =>
     line.slice(1).map((b, i) => limb([x[i], ...line[i]], [x[i + 1], ...b], r[i], r[i + 1])),
   );
-  if (grade) make(melt(0.1, melt(0.12, barrel, neck), melt(0.07, ...bones.flat())), [-0.34, -0.74, -1.26], [0.34, 0.98, 1.18], 0, 1, coat); // prettier-ignore
+  if (grade)
+    make(melt(0.1, melt(0.12, barrel, neck), melt(0.07, ...bones.flat())), [-0.34, -0.74, -1.26], [0.34, 0.98, 1.18], 0, 1, coat); // prettier-ignore
   else {
     make(melt(0.12, barrel, neck), [-0.34, -0.42, -0.9], [0.34, 0.98, 1.05], 0, 1, coat);
     // thin legs would get lost between the points
@@ -83,7 +84,13 @@ export function horse(grade) {
     // each lock a flat horn
     for (const [line, r] of [...manes, ...tails]) s.pipe(line, (t) => r * 1.35 * (1 - t * 0.94), OF.mane, { round: pick(3, 5), flat: 0.7 }); // prettier-ignore
   } else {
-    make(melt(0.035, ...manes.flatMap((m) => lock(...m))), [-0.1, 0.05, 0.2], [0.3, 1.08, 1.14], OF.mane, 0.62);
+    make(
+      melt(0.035, ...manes.flatMap((m) => lock(...m))),
+      [-0.1, 0.05, 0.2],
+      [0.3, 1.08, 1.14],
+      OF.mane,
+      0.62,
+    );
     make(melt(0.04, ...tails.flatMap((m) => lock(...m))), [-0.2, -0.66, -1.5], [0.2, 0.28, -0.7], OF.mane, 0.75); // prettier-ignore
   }
 

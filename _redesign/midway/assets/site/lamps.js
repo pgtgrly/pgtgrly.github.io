@@ -83,7 +83,7 @@ void main() {
   float r = length(q);
   if (r > 1.0) discard;
   float a = smoothstep(core * 1.25, core * 0.7, r), h = (1.0 - r) * (1.0 - r);
-  vec3 c = light * (a * ${fine ? '9.0' : '2.6'} + h * h * ${fine ? '0.22' : '0.42'}) + vec3(1.0, 0.8, 0.55) * dot(light, vec3(0.5)) * a * ${fine ? '3.0' : '0.8'};
+  vec3 c = light * (a * ${fine ? '5.0' : '2.6'} + h * h * ${fine ? '0.13' : '0.4'}) + vec3(1.0, 0.8, 0.55) * dot(light, vec3(0.5)) * a * ${fine ? '2.0' : '0.8'};
   o = ${fine ? 'vec4(c * bright, 0.0)' : 'vec4(1.0 - exp(-c * 1.5), 0.0)'};
 }`;
 
@@ -91,8 +91,9 @@ export function lampList() {
   const all = [];
   return {
     all,
-    add(at, { joint = 0, hue = 0, size = 0.06, as = STEADY, turn = 0 } = {}) {
-      all.push([...at, size, joint, hue, as, turn]);
+    inside: [], // lamps that nobody sees, only their light
+    add(at, { joint = 0, hue = 0, size = 0.06, as = STEADY, turn = 0, hidden = false } = {}) {
+      (hidden ? this.inside : all).push([...at, size, joint, hue, as, turn]);
     },
   };
 }

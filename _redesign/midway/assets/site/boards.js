@@ -60,7 +60,7 @@ void main() {
     side = max(side, -(length(vec2(abs(q.x - 3.0) - size.x, cut + 13.0)) - 11.0));
     float holes = length(vec2(mod(q.x, 13.0) - 6.5, cut)) - 2.4;
     d = max(d, -holes);
-    vec3 paper = mix(vec3(0.72, 0.42, 0.17), vec3(0.72, 0.52, 0.26), smoothstep(-0.2, 0.2, sin(floor(dot(vec2(1.0), step(vec2(q.y), vec2(cuts[1], cuts[3]))) + 0.5) * 1.6)));
+    vec3 paper = mix(vec3(0.76, 0.37, 0.13), vec3(0.75, 0.5, 0.22), smoothstep(-0.2, 0.2, sin(floor(dot(vec2(1.0), step(vec2(q.y), vec2(cuts[1], cuts[3]))) + 0.5) * 1.6)));
     c = paper * (0.86 + 0.22 * h.g) * (0.93 + 0.14 * g.r);
     float frame = min(size.x - abs(q.x) - 15.0, abs(cut) - 9.0);
     c = mix(c, vec3(0.62, 0.05, 0.05), smoothstep(1.5, 0.6, abs(frame)) * 0.8);
@@ -69,7 +69,7 @@ void main() {
   } else if (kind < 0.5) {
     // the book of the organ: card in folds, with a hole for each note
     float fold = q.y / 132.0 + 0.5, f = fract(fold), up = mod(floor(fold), 2.0);
-    c = vec3(0.7, 0.5, 0.235) * (0.88 + 0.2 * h.g) * (0.94 + 0.12 * g.r);
+    c = vec3(0.74, 0.47, 0.19) * (0.88 + 0.2 * h.g) * (0.94 + 0.12 * g.r);
     light *= (up > 0.5 ? 1.0 : 0.9) + 0.07 * (up > 0.5 ? f : 1.0 - f) - 0.16 * exp(-min(f, 1.0 - f) * 60.0);
     float x = size.x - abs(q.x), lane = floor(x / 9.0), run = q.y + time * 26.0;
     float n = texture(tile, vec2(lane * 0.171 + (q.x > 0.0 ? 0.5 : 0.0), floor(run / 21.0) * 0.0371)).a, m = texture(tile, vec2(lane * 0.171 + (q.x > 0.0 ? 0.5 : 0.0), floor(run / 21.0) * 0.0371 + 0.5)).b;

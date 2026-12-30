@@ -18,6 +18,7 @@ export function yard(fine, seed = 5) {
     fine,
     dice,
     lamps: lamps.all,
+    inside: lamps.inside,
     lines,
     shades,
     // fewer, larger lamps and coarser wood for a weak phone

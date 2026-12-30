@@ -3,7 +3,7 @@
 // angle that the speed gives them. A brake lets them fall in. Ten letters and the chairs hang in two rows, short chains and long.
 import { axis, times } from './eye.js';
 import { PIVOT } from './rides.js';
-import { sin, cos, max, min, TAU, ease, clip } from './paintbox.js';
+import { sin, cos, max, min, TAU, ease } from './paintbox.js';
 
 const { exp } = Math;
 

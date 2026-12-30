@@ -24,7 +24,15 @@ export function pairShape(fine, first) {
     }, nod); // prettier-ignore
   on('botch', () => {
     for (const x of [-1, 1]) {
-      s.pipe([[13 * x, 30, 0], [14 * x, 9, 1]], 8, OF.hoof, { round: g });
+      s.pipe(
+        [
+          [13 * x, 30, 0],
+          [14 * x, 9, 1],
+        ],
+        8,
+        OF.hoof,
+        { round: g },
+      );
       s.egg([15 * x, 6, 6], [13, 7, 17], OF.orange, { square: 0.8, fine: g });
     }
     s.egg([0, 47, 0], [28, 29, 23], OF.orange, { square: 0.76, fine: f });
@@ -56,7 +64,15 @@ export function pairShape(fine, first) {
   }
   on('fetch', () => {
     s.egg([0, 48, -12], [23, 22, 38], OF.ivory, { square: 0.8, fine: f });
-    s.pipe([[0, 56, 12], [0, 70, 22]], 14, OF.ivory, { round: f });
+    s.pipe(
+      [
+        [0, 56, 12],
+        [0, 70, 22],
+      ],
+      14,
+      OF.ivory,
+      { round: f },
+    );
     ring([0, 68, 21], 15.5, 4, OF.orange, 0.5);
   });
   // four legs on two joints, they swing about the hip
@@ -95,14 +111,38 @@ export function pairShape(fine, first) {
     }
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * TAU;
-      s.pipe([[-0.6, 0, 0], [-0.6, r * sin(a), r * cos(a)]], 0.04, OF.gold, { round: 5 });
+      s.pipe(
+        [
+          [-0.6, 0, 0],
+          [-0.6, r * sin(a), r * cos(a)],
+        ],
+        0.04,
+        OF.gold,
+        { round: 5 },
+      );
     }
     s.egg([-0.62, 0, 0], [0.12, 0.16, 0.16], OF.gold, { fine: 8 });
   });
   // the lever, as tall as he is. It turns about its foot
   s.on(J.lever, () => {
-    s.pipe([[0, 0, 0], [0, 1.24, 0]], 0.034, OF.steel, { round: 7 });
-    s.pipe([[0, 1.2, 0], [0, 1.5, 0]], 0.055, OF.crimson, { round: 8, ends: true });
+    s.pipe(
+      [
+        [0, 0, 0],
+        [0, 1.24, 0],
+      ],
+      0.034,
+      OF.steel,
+      { round: 7 },
+    );
+    s.pipe(
+      [
+        [0, 1.2, 0],
+        [0, 1.5, 0],
+      ],
+      0.055,
+      OF.crimson,
+      { round: 8, ends: true },
+    );
     s.egg([0, 1.56, 0], [0.085, 0.085, 0.085], OF.gold, { fine: 8 });
     s.at([0, 0, 0], 0, 1, () => s.plank([[-0.2, -0.05], [0.2, -0.05], [0.16, 0.16], [-0.16, 0.16]], -0.09, 0.09, OF.iron, OF.gold)); // prettier-ignore
   });
@@ -177,7 +217,12 @@ export function pair(poses) {
       poses.set(at('nose'), head, neck, size);
       poses.set(at('lookL'), head, on([-9.5, 20, 41]), size);
       poses.set(at('lookR'), head, on([9.5, 20, 41]), size);
-      poses.set(at('jaw'), times(head, axis([1, 0, 0], 0.16 + 0.12 * pant * sin(t * 13))), on([0, -9, 22]), size);
+      poses.set(
+        at('jaw'),
+        times(head, axis([1, 0, 0], 0.16 + 0.12 * pant * sin(t * 13))),
+        on([0, -9, 22]),
+        size,
+      );
       poses.set(at('ear'), times(head, axis([0, 0, 1], -0.35 + 0.16 * sin((run ?? t) * 2))), on([-24, 34, 8]), size); // prettier-ignore
       poses.set(at('tail'), times(body, axis([0, 1, 0], 0.5 * sin(t * 9))), put([0, 58 + hop, -44]), size);
     },

@@ -218,7 +218,14 @@ export function* ornament(size) {
     for (let i = 0; i < n; i++) {
       const l = x + b * i,
         mid = l + b / 2;
-      shade(c, l, y, b, h, ...(i % 2 ? ['#1c3f8f', '#0f2360', '#0a163f'] : ['#b01a2e', '#7c0c1e', '#4d0713']));
+      shade(
+        c,
+        l,
+        y,
+        b,
+        h,
+        ...(i % 2 ? ['#1c3f8f', '#0f2360', '#0a163f'] : ['#b01a2e', '#7c0c1e', '#4d0713']),
+      );
       for (const s of [-1, 1]) {
         scroll(c, mid + s * b * 0.2, y + h * 0.5, h * 0.3, s > 0 ? -0.5 : PI + 0.5, s, h * 0.034);
         scroll(c, mid + s * b * 0.2, y + h * 0.5, h * 0.3, s > 0 ? 0.5 : PI - 0.5, -s, h * 0.034);
@@ -275,7 +282,11 @@ export function* ornament(size) {
     const [x, y, w, h] = box('organ');
     shade(c, x, y, w, h, '#f6e2b4', '#e9c98e', '#cfa164');
     const u = w / 12;
-    for (const [a, b, top, ink] of [[0.5, 3.1, 0.3, ['#1d5f58', '#0d3a3c']], [4.1, 3.8, 0.12, ['#a81a30', '#5a0a18']], [8.4, 3.1, 0.3, ['#1d5f58', '#0d3a3c']]]) {
+    for (const [a, b, top, ink] of [
+      [0.5, 3.1, 0.3, ['#1d5f58', '#0d3a3c']],
+      [4.1, 3.8, 0.12, ['#a81a30', '#5a0a18']],
+      [8.4, 3.1, 0.3, ['#1d5f58', '#0d3a3c']],
+    ]) {
       const l = x + a * u,
         bw = b * u,
         t = y + h * top;

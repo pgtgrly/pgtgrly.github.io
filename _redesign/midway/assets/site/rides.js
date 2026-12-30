@@ -14,7 +14,7 @@ const on = ([u0, v0, u1, v1], a, b, c, d) => [mix(u0, u1, a), mix(v0, v1, b), mi
 // gold half moons that stand round the top of a crown
 function cresting(y, r, high, n, size) {
   const { s, fine } = y,
-    many = fine ? 8 : 4,
+    many = fine ? 8 : 6,
     ring = Array.from({ length: many + 1 }, (_, i) => {
       const t = (i / many) * PI;
       return [size * cos(t), size * 0.95 * sin(t)];
@@ -41,7 +41,16 @@ export function chairRide(y, joint) {
   // the boards, the steps and the fence
   floorOf(s, 6.3, 0.5, round);
   s.lathe([[6.3, 0], [6.3, 0.5]], OF.paint, { round, u: 2, v: [PLACES.round[1], PLACES.round[3]] }); // prettier-ignore
-  s.lathe([[6.28, 0.46], [6.42, 0.46], [6.42, 0.56], [6.28, 0.56]], OF.gold, { round });
+  s.lathe(
+    [
+      [6.28, 0.46],
+      [6.42, 0.46],
+      [6.42, 0.56],
+      [6.28, 0.56],
+    ],
+    OF.gold,
+    { round },
+  );
   for (const a of [0.35, 2.6, 4.3]) s.at([6.7 * sin(a), 0, 6.7 * cos(a)], a, 1, () => { s.box([-1, 0, -0.35], [1, 0.33, 0.1], OF.wood); s.box([-1, 0, 0.1], [1, 0.17, 0.5], OF.wood); }); // prettier-ignore
   y.shade(0, 0, 6.2, 6.2, 0, 0.75);
   const posts = fine ? 36 : 18,
@@ -95,9 +104,34 @@ export function chairRide(y, joint) {
         y.bulb(p(r, 9.5 + 0.2 * r + 0.045 * r * r - 0.08), { joint, as: CROWN, turn: 0.34 + (0.3 * k) / many + i * 0.004 });
       }
     } // prettier-ignore
-    s.lathe([[3.05, 10.46], [3.16, 10.5], [3.16, 10.62], [3.08, 10.66]], OF.gold, { round });
-    s.lathe([[3.08, 10.66], [3.12, 11.72]], OF.paint, { round, v: [PLACES.crown[1], PLACES.crown[3]] });
-    s.lathe([[3.12, 11.72], [3.24, 11.76], [3.24, 11.88], [3.05, 11.92]], OF.gold, { round });
+    s.lathe(
+      [
+        [3.05, 10.46],
+        [3.16, 10.5],
+        [3.16, 10.62],
+        [3.08, 10.66],
+      ],
+      OF.gold,
+      { round },
+    );
+    s.lathe(
+      [
+        [3.08, 10.66],
+        [3.12, 11.72],
+      ],
+      OF.paint,
+      { round, v: [PLACES.crown[1], PLACES.crown[3]] },
+    );
+    s.lathe(
+      [
+        [3.12, 11.72],
+        [3.24, 11.76],
+        [3.24, 11.88],
+        [3.05, 11.92],
+      ],
+      OF.gold,
+      { round },
+    );
     cresting(y, 3.12, 11.88, fine ? 32 : 16, fine ? 0.29 : 0.55);
     s.lathe([[3.02, 11.9], [2.1, 12.35], [1.1, 13], [0.24, 14]], tent(24, OF.red, OF.pale), { round: 24, hard: false }); // prettier-ignore
     y.circle(3.2, 10.56, 44, { joint, as: CROWN, turn: 0.7 });
@@ -126,14 +160,37 @@ export function carousel(y, joint) {
   const [cx, , cz] = CAROUSEL.at;
   y.shade(cx, cz, 5, 5, 0, 0.6);
   s.at([cx, 0, cz], 0, 1, () => {
-    s.lathe([[5.6, 0], [5.7, 0.3]], OF.dark, { round });
+    s.lathe(
+      [
+        [5.6, 0],
+        [5.7, 0.3],
+      ],
+      OF.dark,
+      { round },
+    );
     // round the middle hang the lamps that light the horses
     y.string([0, 4.35, 0], [0, 4.35, 0], 1, { size: 0.001 });
   });
   s.on(joint, () => {
-    s.lathe([[1.4, 0.55], [r - 0.35, 0.55]], OF.wood, { round, u: 60 });
+    s.lathe(
+      [
+        [1.4, 0.55],
+        [r - 0.35, 0.55],
+      ],
+      OF.wood,
+      { round, u: 60 },
+    );
     s.lathe([[r - 0.35, 0.28], [r - 0.3, 0.58]], OF.paint, { round, u: 3, v: [PLACES.counter[1], PLACES.counter[3]] }); // prettier-ignore
-    s.lathe([[r - 0.4, 0.56], [r - 0.24, 0.56], [r - 0.24, 0.64], [r - 0.4, 0.64]], OF.gold, { round });
+    s.lathe(
+      [
+        [r - 0.4, 0.56],
+        [r - 0.24, 0.56],
+        [r - 0.24, 0.64],
+        [r - 0.4, 0.64],
+      ],
+      OF.gold,
+      { round },
+    );
     // the drum in the middle
     const sides = 12;
     for (let i = 0; i < sides; i++) {
@@ -142,7 +199,14 @@ export function carousel(y, joint) {
       y.string(p(0, 1.55, 0.8), p(0, 1.55, 4), 7, { joint, as: CHASE });
     }
     // the ceiling: ribs, and lamps between them
-    s.lathe([[1.5, 4.1], [r - 0.1, 4.55]], tent(24, OF.cream, OF.sea), { round: 24, out: -1 });
+    s.lathe(
+      [
+        [1.5, 4.1],
+        [r - 0.1, 4.55],
+      ],
+      tent(24, OF.cream, OF.sea),
+      { round: 24, out: -1 },
+    );
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * TAU,
         p = (q, h) => [q * sin(a), h, q * cos(a)];
@@ -150,9 +214,17 @@ export function carousel(y, joint) {
       y.string(p(1.9, 4.02), p(r - 0.5, 4.38), 8, { joint, as: STEADY });
     }
     s.lathe([[r, 4.42], [r + 0.02, 5.42]], OF.paint, { round, u: 2, v: [PLACES.crown[1], PLACES.crown[3]] }); // prettier-ignore
-    s.lathe([[r, 4.42], [r - 0.12, 4.46], [r - 0.12, 5.4]], OF.cream, { round, out: -1 });
+    s.lathe(
+      [
+        [r, 4.42],
+        [r - 0.12, 4.46],
+        [r - 0.12, 5.4],
+      ],
+      OF.cream,
+      { round, out: -1 },
+    );
     for (const h of [4.36, 5.4]) s.lathe([[r - 0.08, h], [r + 0.12, h], [r + 0.12, h + 0.12], [r - 0.08, h + 0.12]], OF.gold, { round }); // prettier-ignore
-    cresting(y, r + 0.02, 5.5, fine ? 40 : 20, fine ? 0.42 : 0.8);
+    cresting(y, r + 0.02, 5.5, fine ? 40 : 28, fine ? 0.42 : 0.6);
     s.lathe([[r - 0.05, 5.5], [r * 0.6, 6.4], [r * 0.25, 7.5], [0.2, 9]], tent(24, OF.red, OF.pale), { round: 24, hard: false }); // prettier-ignore
     s.egg([0, 9.15, 0], [0.28, 0.28, 0.28], OF.gold, { fine: 8 });
     y.circle(r + 0.16, 4.42, 72, { joint, as: CHASE });
@@ -186,11 +258,17 @@ export function bigWheel(y, joint) {
           b = ((i + 0.5) / cabins) * TAU;
         beam([0, 0, z * 1.25], [r * sin(a), r * cos(a), z], 0.05, OF.cream);
         for (const c of [b, ((i - 0.5) / cabins) * TAU]) y.wire([(r - 1.3) * sin(c), (r - 1.3) * cos(c), z], [r * sin(a), r * cos(a), z], 0.03, GILT, joint); // prettier-ignore
-        y.wire([0.4 * sin(b + 1), 0.4 * cos(b + 1), z * 1.3], [r * sin(b), r * cos(b), z], 0.014, CHAIN, joint);
-        if (z > 0 || fine) y.string([1.4 * sin(a), 1.4 * cos(a), z * 1.2], [(r - 0.5) * sin(a), (r - 0.5) * cos(a), z * 1.08], 20, { joint, as: WHEEL, turn: i / cabins, size: 0.085, hue: i % 3 === 1 ? 5 : 0 }); // prettier-ignore
+        y.wire(
+          [0.4 * sin(b + 1), 0.4 * cos(b + 1), z * 1.3],
+          [r * sin(b), r * cos(b), z],
+          0.014,
+          CHAIN,
+          joint,
+        );
+        if (z > 0 || fine) y.string([1.4 * sin(a), 1.4 * cos(a), z * 1.2], [(r - 0.5) * sin(a), (r - 0.5) * cos(a), z * 1.08], 20, { joint, as: WHEEL, turn: i / cabins, size: 0.15, hue: i % 3 === 1 ? 5 : 0 }); // prettier-ignore
       }
       const many = y.some(108);
-      for (let i = 0; i < many; i++) y.bulb([(r + 0.1) * sin((i / many) * TAU), (r + 0.1) * cos((i / many) * TAU), z * 1.08], { joint, as: WHEEL, turn: i / 18, size: 0.085, hue: [0, 0, 1, 0, 0, 3][i % 6] }); // prettier-ignore
+      for (let i = 0; i < many; i++) y.bulb([(r + 0.1) * sin((i / many) * TAU), (r + 0.1) * cos((i / many) * TAU), z * 1.08], { joint, as: WHEEL, turn: i / 18, size: 0.15, hue: [0, 0, 1, 0, 0, 3][i % 6] }); // prettier-ignore
     }
     for (let i = 0; i < cabins; i++) {
       const a = (i / cabins) * TAU;
@@ -201,7 +279,11 @@ export function bigWheel(y, joint) {
       const q = i % 2 ? 0.75 : 1.5;
       return [q * sin((i / 20) * TAU), q * cos((i / 20) * TAU)];
     });
-    for (const z of [-1.75, 1.75]) s.plank(ring, z - 0.05, z + 0.05, OF.crimson, OF.gold);
+    for (const z of [-1.75, 1.75]) {
+      s.plank(ring, z - 0.05, z + 0.05, OF.crimson, OF.gold);
+      for (const [x, h] of ring) y.bulb([x * 0.92, h * 0.92, z * 1.06], { joint, as: CHASE, size: 0.13 });
+      for (const q of [2.6, 3.6]) for (let i = 0; i < q * 7; i++) y.bulb([q * sin((i / q / 7) * TAU), q * cos((i / q / 7) * TAU), z * 0.92], { joint, as: WHEEL, turn: i / 6, size: 0.13, hue: q > 3 ? 1 : 0 }); // prettier-ignore
+    }
     s.pipe([[0, 0, -1.8], [0, 0, 1.8]], 0.3, OF.gold, { round: 10, ends: true }); // prettier-ignore
   });
 }
@@ -211,14 +293,39 @@ export function cabin(y) {
   const { s, fine } = y,
     n = fine ? 16 : 8;
   s.lathe([[0.2, -2.35], [0.85, -2.2], [1.02, -1.8], [1.02, -1.3]], OF.paint, { round: n, u: 1, v: on(PLACES.cabin, 0, 0, 1, 1).filter((_, i) => i % 2), hard: false }); // prettier-ignore
-  s.lathe([[1.02, -1.3], [1.08, -1.28], [1.08, -1.2], [0.98, -1.18]], OF.gold, { round: n });
-  s.lathe([[0.98, -1.2], [0.94, -1.8], [0.2, -2.1]], OF.dark, { round: n, out: -1 });
+  s.lathe(
+    [
+      [1.02, -1.3],
+      [1.08, -1.28],
+      [1.08, -1.2],
+      [0.98, -1.18],
+    ],
+    OF.gold,
+    { round: n },
+  );
+  s.lathe(
+    [
+      [0.98, -1.2],
+      [0.94, -1.8],
+      [0.2, -2.1],
+    ],
+    OF.dark,
+    { round: n, out: -1 },
+  );
   for (let i = 0; i < 4; i++) {
     const a = (i / 4 + 0.125) * TAU;
     s.pipe([[1 * sin(a), -1.25, 1 * cos(a)], [1 * sin(a), -0.3, 1 * cos(a)]], 0.03, OF.gold, { round: 5 }); // prettier-ignore
   }
   s.lathe([[1.15, -0.34], [0.75, -0.02], [0.12, 0.2]], (i, j) => (j % 2 ? OF.red : OF.pale), { round: n, hard: false }); // prettier-ignore
   valance(y, 1.15, -0.32, n, 0.16, [OF.gold, OF.crimson]);
-  s.pipe([[0, 0.2, 0], [0, 0, 0]], 0.05, OF.steel, { round: 5 });
+  s.pipe(
+    [
+      [0, 0.2, 0],
+      [0, 0, 0],
+    ],
+    0.05,
+    OF.steel,
+    { round: 5 },
+  );
 }
 export { valance, tent };

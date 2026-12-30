@@ -26,17 +26,21 @@ export function organ(y, joint) {
     // a wagon with a painted front
     s.box([-w / 2, 0.7, -1.7], [w / 2, h - 0.5, -0.12], OF.green);
     s.sheet([-w / 2, 0.45, 0], [w / 2, 0.45, 0], [-w / 2, h, 0], [w / 2, h, 0], OF.paint, PLACES.organ, { both: true }); // prettier-ignore
-    for (const x of [-3.2, -2.1, 2.1, 3.2]) {
-      s.at([x, 0.42, -0.4], 0, 1, () => {
-        s.at([0, 0, 0], 0, 1, () => { for (const z of [0.5]) s.lathe([[0.4, -0.06], [0.42, 0], [0.4, 0.06]], OF.crimson, { round: 14 }); }, PI / 2); // prettier-ignore
-      });
-    }
+    for (const x of [-3.2, -2.1, 2.1, 3.2]) s.at([x, 0.42, 0.1], 0, 1, () => { s.lathe([[0.4, -0.06], [0.42, 0], [0.4, 0.06]], OF.crimson, { round: 14 }); s.disc(0.4, 0.06, OF.gold, { round: 14 }); }, PI / 2); // prettier-ignore
     // pipes of brass in three bays: tall in the middle
     for (const [i, [x, top]] of PIPES.entries()) {
       const r = 0.15 - 0.06 * (i / 17) + 0.02 * (i % 2);
       s.at([x, 0, 0.18], 0, 1, () => {
         s.lathe([[0.02, 2.0], [r, 2.2], [r, top - 0.08], [r * 1.25, top]], i % 2 ? OF.brass : OF.steel, { round: n, hard: false }); // prettier-ignore
-        s.lathe([[r * 1.04, 2.62], [r * 1.12, 2.66], [r * 1.04, 2.7]], OF.gold, { round: n });
+        s.lathe(
+          [
+            [r * 1.04, 2.62],
+            [r * 1.12, 2.66],
+            [r * 1.04, 2.7],
+          ],
+          OF.gold,
+          { round: n },
+        );
         s.box([-r * 0.5, 2.3, r * 0.75], [r * 0.5, 2.42, r * 1.02], OF.iron);
       });
     }
@@ -54,8 +58,15 @@ export function organ(y, joint) {
       top.push([x, h - 0.12 + 0.95 * sin(t * PI) ** 1.5 + 0.16 * Math.abs(sin(t * PI * 6)), 0.02]);
     }
     s.pipe(top, 0.1, OF.gold, { round: 6, ends: true });
-    s.plank([...top.map(([a, b]) => [a, b]), [w / 2, h - 0.6], [-w / 2, h - 0.6]], -0.08, 0, OF.crimson, OF.gold);
-    for (let i = 1; i < 28; i += fine ? 1 : 2) y.bulb([top[i][0], top[i][1] + 0.02, 0.14], { as: CHASE, turn: i / 9 });
+    s.plank(
+      [...top.map(([a, b]) => [a, b]), [w / 2, h - 0.6], [-w / 2, h - 0.6]],
+      -0.08,
+      0,
+      OF.crimson,
+      OF.gold,
+    );
+    for (let i = 1; i < 28; i += fine ? 1 : 2)
+      y.bulb([top[i][0], top[i][1] + 0.02, 0.14], { as: CHASE, turn: i / 9 });
     y.string([-w / 2, 1.27, 0.56], [w / 2, 1.27, 0.56], 30, { as: CHASE });
     for (const [i, [x, t]] of PIPES.entries()) if (i % 2 === 0) y.bulb([x, t - 0.6, 0.42], { as: ORGAN, turn: i, size: 0.05, hue: 5 }); // prettier-ignore
     for (const x of [-3.0, 0, 3.0]) y.bulb([x, 1.9, 0.7], { as: ORGAN, size: 0.09 });
@@ -68,9 +79,9 @@ export function organ(y, joint) {
         }, PI / 2);
       }); // prettier-ignore
     }
-    // the wooden band: three figures on the ledge, they turn and strike
-    for (const [k, x] of [-2.6, 0, 2.6].entries()) s.on(joint + k, () => figure(s, [0, 0, 0], k, fine)); // prettier-ignore
   });
+  // the wooden band: three figures on the ledge, they turn and strike
+  for (let k = 0; k < 3; k++) s.on(joint + k, () => figure(s, k, fine));
   return PIPES.map((p) => {
     const c = cos(turn),
       d = sin(turn);
@@ -78,10 +89,10 @@ export function organ(y, joint) {
   });
 }
 // one of the wooden band. It stands at 0, 0, and hangs on a joint of its own
-function figure(s, [x, y, z], k, fine) {
+function figure(s, k, fine) {
   const f = fine ? 9 : 5,
     coat = [OF.blue, OF.crimson, OF.green][k];
-  s.at([x, y, z], 0, 1, () => {
+  s.at([0, 0, 0], 0, 1, () => {
     s.lathe([[0.3, 0], [0.26, 0.12], [0.17, 0.5], [0.2, 0.72], [0.09, 0.86]], (i) => (i < 1 ? OF.gold : coat), { round: f * 2, hard: false }); // prettier-ignore
     s.egg([0, 1, 0], [0.12, 0.145, 0.125], OF.skin, { fine: f });
     s.egg([0, 1.06, -0.03], [0.135, 0.13, 0.13], OF.hoof, { fine: f });
@@ -90,7 +101,15 @@ function figure(s, [x, y, z], k, fine) {
       s.pipe([[a * 0.17, 0.72, 0], [a * 0.3, 0.55, 0.12], [a * 0.18, 0.56, 0.32]], 0.05, coat, { round: 6, ends: true }); // prettier-ignore
       s.egg([a * 0.17, 0.57, 0.35], [0.05, 0.05, 0.05], OF.skin, { fine: 5 });
     }
-    s.pipe([[0.17, 0.5, 0.36], [0.15, 0.78, 0.48]], 0.012, OF.gold, { round: 5, ends: true });
+    s.pipe(
+      [
+        [0.17, 0.5, 0.36],
+        [0.15, 0.78, 0.48],
+      ],
+      0.012,
+      OF.gold,
+      { round: 5, ends: true },
+    );
     for (let i = 0; i < 3; i++) s.egg([0, 0.45 + 0.1 * i, 0.18 + 0.01 * i], [0.022, 0.022, 0.02], OF.gold, { fine: 4 }); // prettier-ignore
   });
 }
@@ -117,7 +136,15 @@ export function stall(y, at, turn, k, { wide = 4.6, deep = 3 } = {}) {
     for (const x of [-w, w]) {
       const [p, q] = x < 0 ? [z, -z] : [-z, z];
       s.sheet([x, 0, p], [x, 0, q], [x, h, p], [x, h, q], a, [0, 0, 3, 3], { both: true });
-      s.pipe([[x, 0, z], [x, h, z]], 0.05, OF.gold, { round: 5 });
+      s.pipe(
+        [
+          [x, 0, z],
+          [x, h, z],
+        ],
+        0.05,
+        OF.gold,
+        { round: 5 },
+      );
     }
     // the roof: strips of canvas that sag from the ridge to the eaves
     for (let i = 0; i < n; i++) {
@@ -143,14 +170,18 @@ export function stall(y, at, turn, k, { wide = 4.6, deep = 3 } = {}) {
     y.string([-w - 0.1, h - 0.02, z + 0.42], [w + 0.1, h - 0.02, z + 0.42], 15, { as: k % 3 ? CHASE : STAR, hue: k % 4 === 2 ? 5 : 0 }); // prettier-ignore
     y.string([-w + 0.3, h - 0.25, 0.4], [w - 0.3, h - 0.25, 0.4], 4, { size: 0.09 });
     y.post([0, h + 1.1, 0], 0.8, 0.025, OF.gold);
-    s.sheet([0, h + 1.62, 0], [0.62, h + 1.7, 0.1], [0, h + 1.9, 0], [0, h + 1.9, 0], b, [0, 0, 1, 1], { both: true });
+    s.sheet([0, h + 1.62, 0], [0.62, h + 1.7, 0.1], [0, h + 1.9, 0], [0, h + 1.9, 0], b, [0, 0, 1, 1], {
+      both: true,
+    });
     // prizes on two shelves: balls, bears, jars of sweets
     for (const [row, high] of [1.45, 2.05].entries()) {
       s.box([-w + 0.1, high - 0.05, -z + 0.05], [w - 0.1, high, -z + 0.42], OF.wood);
       const many = fine ? 9 : 5;
       for (let i = 0; i < many; i++) {
         const x = mix(-w + 0.35, w - 0.35, (i + 0.5) / many),
-          of = [OF.crimson, OF.honey, OF.teal, OF.cream, OF.blue, OF.orange, OF.jewel][Math.floor(dice() * 7)],
+          of = [OF.crimson, OF.honey, OF.teal, OF.cream, OF.blue, OF.orange, OF.jewel][
+            Math.floor(dice() * 7)
+          ],
           r = 0.12 + 0.06 * dice();
         if ((i + row + k) % 3 === 0) {
           s.egg([x, high + r * 1.05, -z + 0.22], [r, r * 1.1, r * 0.8], of, { fine: fine ? 6 : 4 });
@@ -162,6 +193,8 @@ export function stall(y, at, turn, k, { wide = 4.6, deep = 3 } = {}) {
   });
 }
 
+// behind the engine house: where it breathes
+export const CHIMNEY = [2.3, 6.4, -1.4];
 // the house of the engine: a wide shed with its front open. Botch, Fetch, the wheel he runs in and the lever come from pair.js
 export function engine(y, wheel) {
   const { s, fine } = y,
@@ -191,7 +224,15 @@ export function engine(y, wheel) {
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i],
           b = ring[(i + 1) % ring.length];
-        s.pipe([[...a, 0.05], [...b, 0.05]], 0.05, OF.gold, { round: 5 });
+        s.pipe(
+          [
+            [...a, 0.05],
+            [...b, 0.05],
+          ],
+          0.05,
+          OF.gold,
+          { round: 5 },
+        );
         y.string([...a, 0.14], [...b, 0.14], Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.2, { as: CHASE });
       }
     });
@@ -202,15 +243,16 @@ export function engine(y, wheel) {
       s.sheet([q, h, -z - 0.3], [p, h, -z - 0.3], [q, h + 1, 0], [p, h + 1, 0], i % 2 ? OF.red : OF.pale);
     }
     y.string([-w + 0.5, h - 0.35, 0.6], [w - 0.5, h - 0.35, 0.6], 5, { size: 0.1 });
-    // brass and pipes on the back wall, and two wheels that a belt runs over
-    for (const [j, x, high, r] of [[wheel, -1.85, 2.75, 0.62], [wheel + 1, -0.5, 3.15, 0.36]]) {
-      s.on(j, () => gear(s, r, fine));
-    } // prettier-ignore
+    s.at([CHIMNEY[0], 0, CHIMNEY[2]], 0, 1, () => s.lathe([[0.2, 3], [0.16, 5.7], [0.3, 6], [0.34, 6.3], [0.22, 6.35]], (i) => (i === 1 ? OF.gold : OF.iron), { round: fine ? 16 : 8, hard: false })); // prettier-ignore
+    // pipes and dials on the back wall
     for (const x of [0.5, 0.95, 1.4]) {
       s.pipe([[x, 0.34, -z + 0.25], [x, 3.6, -z + 0.25], [x + 0.4, 3.95, -z + 0.25]], 0.08, x === 0.95 ? OF.steel : OF.brass, { round: 8 }); // prettier-ignore
       s.at([x, 2.5, -z + 0.36], 0, 1, () => { s.at([0, 0, 0], 0, 1, () => { s.lathe([[0.17, -0.02], [0.19, 0.04]], OF.gold, { round: 14 }); s.disc(0.17, 0.02, OF.cream, { round: 14 }); }, PI / 2); }); // prettier-ignore
     }
   });
+  // and two wheels that run into each other
+  s.on(wheel, () => gear(s, 0.62, fine));
+  s.on(wheel + 1, () => gear(s, 0.36, fine));
 }
 function gear(s, r, fine) {
   const teeth = Math.round(r * 32),
@@ -225,7 +267,15 @@ function gear(s, r, fine) {
     const a = (i / 5) * TAU;
     s.at([r * 0.48 * sin(a), r * 0.48 * cos(a), 0.062], 0, 1, () => s.at([0, 0, 0], 0, 1, () => s.disc(r * 0.16, 0.004, OF.iron, { round: fine ? 12 : 7 }), PI / 2)); // prettier-ignore
   }
-  s.pipe([[0, 0, -0.2], [0, 0, 0.16]], r * 0.14, OF.steel, { round: 8, ends: true });
+  s.pipe(
+    [
+      [0, 0, -0.2],
+      [0, 0, 0.16],
+    ],
+    r * 0.14,
+    OF.steel,
+    { round: 8, ends: true },
+  );
 }
 
 export function office(y) {
@@ -236,7 +286,15 @@ export function office(y) {
   s.at(at, turn, 1, () => {
     const sides = 8,
       p = (k, r, h) => [r * sin(((k - 0.5) / sides) * TAU), h, r * cos(((k - 0.5) / sides) * TAU)];
-    s.lathe([[1.75, 0], [1.75, 0.2], [1.55, 0.22]], OF.wood, { round: 8, from: -PI / 8, to: TAU - PI / 8 });
+    s.lathe(
+      [
+        [1.75, 0],
+        [1.75, 0.2],
+        [1.55, 0.22],
+      ],
+      OF.wood,
+      { round: 8, from: -PI / 8, to: TAU - PI / 8 },
+    );
     for (let i = 0; i < sides; i++) {
       s.sheet(p(i, 1.45, 0.2), p(i + 1, 1.45, 0.2), p(i, 1.45, 1.15), p(i + 1, 1.45, 1.15), OF.paint, i % 2 ? PLACES.star : PLACES.cabin); // prettier-ignore
       if (i) s.sheet(p(i, 1.4, 1.15), p(i + 1, 1.4, 1.15), p(i, 1.4, 2.6), p(i + 1, 1.4, 2.6), OF.paint, i % 2 ? PLACES.glass : PLACES.view, { both: true }); // prettier-ignore
@@ -244,7 +302,16 @@ export function office(y) {
       y.string(p(i, 1.55, 0.5), p(i, 1.55, 2.6), 9, { as: CHASE });
     }
     s.lathe([[1.62, 1.1], [1.72, 1.12], [1.72, 1.18], [1.4, 1.2]], OF.gold, { round: 8, from: -PI / 8, to: TAU - PI / 8 }); // prettier-ignore
-    s.lathe([[1.5, 2.6], [1.95, 2.72], [1.98, 2.9], [1.6, 3.0]], (i) => (i ? OF.gold : OF.crimson), { round: n });
+    s.lathe(
+      [
+        [1.5, 2.6],
+        [1.95, 2.72],
+        [1.98, 2.9],
+        [1.6, 3.0],
+      ],
+      (i) => (i ? OF.gold : OF.crimson),
+      { round: n },
+    );
     // a dome like an onion, in stripes
     s.lathe([[1.55, 2.98], [1.82, 3.4], [1.74, 3.85], [1.2, 4.4], [0.55, 4.85], [0.2, 5.3], [0.1, 5.7]], (i, j) => ((j >> (fine ? 1 : 0)) % 2 ? OF.crimson : OF.cream), { round: n, hard: false }); // prettier-ignore
     s.egg([0, 5.8, 0], [0.17, 0.17, 0.17], OF.gold, { fine: 8 });
@@ -273,14 +340,82 @@ export function helter(y, at) {
         return [(wide(h) + 0.5) * sin(a), h, (wide(h) + 0.5) * cos(a)];
       });
     s.pipe(line, 0.55, OF.wood, { round: 6, flat: 0.16 });
-    s.pipe(line.map(([x, h, z]) => [x * 1.17, h + 0.32, z * 1.17]), 0.05, OF.gold, { round: 5 });
+    s.pipe(
+      line.map(([x, h, z]) => [x * 1.17, h + 0.32, z * 1.17]),
+      0.05,
+      OF.gold,
+      { round: 5 },
+    );
     for (let i = 0; i < line.length; i += fine ? 1 : 2) y.bulb([line[i][0] * 1.19, line[i][1] + 0.42, line[i][2] * 1.19], { as: CHASE, turn: i / 12, hue: i % 6 === 3 ? 4 : 0, size: 0.075 }); // prettier-ignore
-    s.lathe([[1.75, tall], [1.75, tall + 1.1]], (i, j) => (j % 3 ? OF.gold : OF.crimson), { round: 12 });
-    s.lathe([[2.05, tall + 1.1], [0.1, tall + 3]], tent(12, OF.red, OF.pale), { round: 12, hard: false });
+    s.lathe(
+      [
+        [1.75, tall],
+        [1.75, tall + 1.1],
+      ],
+      (i, j) => (j % 3 ? OF.gold : OF.crimson),
+      { round: 12 },
+    );
+    s.lathe(
+      [
+        [2.05, tall + 1.1],
+        [0.1, tall + 3],
+      ],
+      tent(12, OF.red, OF.pale),
+      { round: 12, hard: false },
+    );
     valance(y, 2.05, tall + 1.12, 12, 0.35, [OF.gold, OF.crimson]);
     y.circle(2.1, tall + 1.1, 22, { as: CHASE, size: 0.075 });
     y.bulb([0, tall + 3.2, 0], { size: 0.14, as: STAR, hue: 1 });
   });
+}
+
+// a lamp post with three globes
+export function lantern(y, at, turn = 0) {
+  const { s, fine } = y;
+  y.shade(at[0], at[2], 0.12, 0.12, 0, 0.5);
+  s.at(at, turn, 1, () => {
+    s.lathe([[0.2, 0], [0.16, 0.3], [0.07, 0.5], [0.05, 3.3]], OF.green, { round: fine ? 10 : 5, hard: false }); // prettier-ignore
+    s.pipe([[-0.5, 3.35, 0], [-0.4, 3.1, 0], [0, 3.05, 0], [0.4, 3.1, 0], [0.5, 3.35, 0]], 0.035, OF.gold, { round: 5 }); // prettier-ignore
+    for (const [x, h] of [[-0.5, 3.52], [0, 3.95], [0.5, 3.52]]) y.bulb([x, h, 0], { size: 0.17, hue: 5 }); // prettier-ignore
+    s.pipe(
+      [
+        [0, 3.2, 0],
+        [0, 3.8, 0],
+      ],
+      0.04,
+      OF.green,
+      { round: 5 },
+    );
+  });
+}
+// a great balloon on a rope, with a fire under it
+export function balloon(y, at, r) {
+  const { s, fine } = y,
+    n = fine ? 32 : 16;
+  s.at(at, 0.2, 1, () => {
+    const line = Array.from({ length: (fine ? 14 : 8) + 1 }, (_, i) => {
+      const t = i / (fine ? 14 : 8),
+        a = -PI / 2 + 0.36 + t * (PI - 0.36);
+      return [Math.max(0.02, r * cos(a)), r * sin(a) * 1.12 + r * 1.9];
+    });
+    s.lathe(line, (i, j) => [OF.red, OF.honey, OF.pale, OF.sea][(j >> (fine ? 1 : 0)) % 4], { round: n, hard: false, u: n / 2, v: [0, 5] }); // prettier-ignore
+    s.box([-0.7, -0.5, -0.7], [0.7, 0.4, 0.7], OF.wood, 2);
+    s.pipe(
+      [
+        [-0.7, 0.42, 0.7],
+        [0.7, 0.42, 0.7],
+      ],
+      0.05,
+      OF.gold,
+      { round: 5 },
+    );
+    for (const x of [-0.7, 0.7])
+      for (const z of [-0.7, 0.7]) y.wire([x, 0.4, z], [x * 2, r * 0.95, z * 2], 0.02);
+    y.bulb([0, 1.5, 0], { size: 0.4, hue: 4 });
+    y.wire([0, -0.5, 0], [2, -at[1], 2], 0.03);
+  });
+  for (let i = 0; i < 26; i++)
+    y.bulb([at[0] + 3 * sin(i), 2, at[2] + 3 * cos(i)], { size: 0.16, hue: 4, hidden: true });
 }
 
 export function bigTop(y, at, r, k) {
@@ -289,10 +424,19 @@ export function bigTop(y, at, r, k) {
     [a, b] = CANVAS[k];
   y.shade(at[0], at[2], r * 0.8, r * 0.8, 0, 0.7);
   s.at(at, 0.3, 1, () => {
-    s.lathe([[r, 0], [r, r * 0.34]], tent(n, a, b), { round: n, u: n, v: [0, 3] });
+    s.lathe(
+      [
+        [r, 0],
+        [r, r * 0.34],
+      ],
+      tent(n, a, b),
+      { round: n, u: n, v: [0, 3] },
+    );
     s.lathe([[r * 1.04, r * 0.34], [r * 0.62, r * 0.52], [r * 0.3, r * 0.74], [r * 0.03, r * 1.05]], tent(n, b, a), { round: n, hard: false, u: n, v: [0, 6] }); // prettier-ignore
     valance(y, r * 1.045, r * 0.35, n, r * 0.06, [OF.gold, a]);
     y.circle(r * 1.06, r * 0.345, r * 7, { size: 0.08, as: k ? STAR : CHASE });
+    // lamps inside: the whole tent is a lantern
+    for (const q of [0.25, 0.65]) y.circle(r * q, 2, r * q * 5, { size: 0.15, hidden: true });
     y.post([0, r, 0], r * 0.32, 0.05, OF.gold);
     s.sheet([0, r * 1.2, 0], [r * 0.24, r * 1.22, 0.1], [0, r * 1.31, 0], [0, r * 1.31, 0], OF.red, [0, 0, 1, 1], { both: true }); // prettier-ignore
   });

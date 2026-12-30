@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The film: what is painted keeps its real light, however bright. A lens looks at it that is sharp at one distance only, as
-// close to small things it is, bright things glow, and at the very end it becomes the picture for the screen. Only at the full
-// level. The light one paints straight onto the page.
+// The film: what is painted keeps its real light, however bright a lamp is. Every dot is looked at four times, so that chains
+// and spokes stay whole. What is close to the lens is blurred, bright things glow, and at the very end it becomes the picture
+// for the screen. Only at the full level: the light one paints straight onto the page.
 import { HEAD } from './stage/card.js';
 import { DONE } from './glsl.js';
 
@@ -48,7 +48,9 @@ uniform vec2 dot1;
 uniform float first;
 vec3 at(vec2 q) {
   vec3 c = min(texture(from, v + q * dot1).rgb, vec3(40.0));
-  return first > 0.5 ? c / (1.0 + max(c.r, max(c.g, c.b)) * 0.12) : c;
+  // only what is brighter than the wood around it glows
+  float m = max(c.r, max(c.g, c.b));
+  return first > 0.5 ? c * smoothstep(1.3, 5.0, m) / (1.0 + m * 0.1) : c;
 }
 void main() {
   vec3 c = at(vec2(0)) * 0.125;
@@ -98,7 +100,7 @@ export function film(kit) {
     up = kit.program(UP),
     last = kit.program(LAST);
   // colour with room for what is brighter than white, and with `deep` how far away it is
-  function sheet(old, w, h, deep) {
+  function sheet(old, w, h, deep, soft) {
     if (old && old.w === w && old.h === h) return old;
     const s = old ?? {
       t: kit.texture(),
@@ -108,6 +110,7 @@ export function film(kit) {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, s.t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    if (soft) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, s.t, 0);
     if (s.d) {
@@ -127,11 +130,24 @@ export function film(kit) {
     }
     return Object.assign(s, { w, h });
   }
+  const looks = Math.min(4, ...[gl.RGBA16F, gl.DEPTH_COMPONENT24].map((k) => gl.getInternalformatParameter(gl.RENDERBUFFER, k, gl.SAMPLES)?.[0] ?? 0)); // prettier-ignore
+  function many(old, w, h) {
+    if (looks < 2 || (old && old.w === w && old.h === h)) return old;
+    const s = old ?? { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, s.f);
+    for (const [r, kind, where] of [[s.c, gl.RGBA16F, gl.COLOR_ATTACHMENT0], [s.d, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]]) {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, looks, kind, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, where, gl.RENDERBUFFER, r);
+    } // prettier-ignore
+    return gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE ? Object.assign(s, { w, h }) : null; // prettier-ignore
+  }
   const steps = [];
   const f = {
     size(w, h) {
       f.main = sheet(f.main, w, h, true);
-      f.under = sheet(f.under, Math.ceil(w / 2), Math.ceil(h / 2), true);
+      f.raw = many(f.raw, w, h);
+      f.under = sheet(f.under, Math.ceil(w / 2), Math.ceil(h / 2), true, true);
       f.half = sheet(f.half, Math.ceil(w / 2), Math.ceil(h / 2), false);
       f.soft = sheet(f.soft, Math.ceil(w / 2), Math.ceil(h / 2), false);
       let a = w,
@@ -142,27 +158,16 @@ export function film(kit) {
         steps[i] = sheet(steps[i], a, b, false);
       }
     },
-    // what the lamp sees: how far it gets before something is in the way
-    shade(size = 1024) {
-      if (f.dark) return f.dark;
-      const t = kit.texture(false, gl.NEAREST),
-        fb = gl.createFramebuffer();
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.DEPTH_COMPONENT24,
-        size,
-        size,
-        0,
-        gl.DEPTH_COMPONENT,
-        gl.UNSIGNED_INT,
-        null,
-      );
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
-      gl.drawBuffers([gl.NONE]);
-      return (f.dark = { t, f: fb, w: size, h: size });
+    // four looks at every dot become one
+    develop() {
+      const { main, raw } = f;
+      if (!raw) return;
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, raw.f);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, main.f);
+      const { w, h } = main;
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+      gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
     },
     show({ much, time, lens }) {
       gl.disable(gl.DEPTH_TEST);

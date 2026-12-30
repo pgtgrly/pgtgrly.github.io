@@ -6,14 +6,17 @@ import { OF } from './stuff.js';
 import { CHAIN } from './lines.js';
 import { sin, cos, max, TAU, mix } from './paintbox.js';
 
-const LANE = [13.4, 20]; // the road round the chair ride
+const LANES = [
+  [15, 20],
+  [26, 27.8],
+]; // the road round the chair ride, and one behind the stalls // prettier-ignore
 
 function top(s, y, fine, { hat = true, arms = true } = {}) {
-  const f = fine ? 8 : 4,
-    n = fine ? 12 : 6;
+  const f = fine ? 8 : 3,
+    n = fine ? 12 : 5;
   // coat, collar, head, hair, hat
   s.lathe([[0.2, y - 0.1], [0.19, y + 0.12], [0.16, y + 0.3], [0.2, y + 0.5], [0.17, y + 0.6], [0.06, y + 0.66]], OF.tint, { round: n, hard: false }); // prettier-ignore
-  s.egg([0, y + 0.66, 0.0], [0.09, 0.06, 0.09], OF.cream, { fine: max(3, f - 3) });
+  if (fine) s.egg([0, y + 0.66, 0.0], [0.09, 0.06, 0.09], OF.cream, { fine: 5 });
   s.egg([0, y + 0.8, 0.01], [0.092, 0.118, 0.1], OF.skin, { fine: f });
   s.egg([0, y + 0.84, -0.02], [0.103, 0.105, 0.103], OF.hoof, { fine: f });
   if (hat) {
@@ -24,8 +27,8 @@ function top(s, y, fine, { hat = true, arms = true } = {}) {
     s.marked(
       ([, h]) => [x * 0.17 * max(0, y + 0.52 - h), 0],
       () => {
-        s.pipe([[x * 0.2, y + 0.53, 0], [x * 0.27, y + 0.24, -0.01], [x * 0.25, y, 0.06]], 0.05, OF.tint, { round: fine ? 6 : 4 }); // prettier-ignore
-        s.egg([x * 0.25, y - 0.04, 0.07], [0.045, 0.06, 0.045], OF.skin, { fine: max(3, f - 3) });
+        s.pipe([[x * 0.2, y + 0.53, 0], [x * 0.27, y + 0.24, -0.01], [x * 0.25, y, 0.06]], 0.05, OF.tint, { round: fine ? 6 : 3 }); // prettier-ignore
+        if (fine) s.egg([x * 0.25, y - 0.04, 0.07], [0.045, 0.06, 0.045], OF.skin, { fine: 5 });
       },
     );
 }
@@ -37,8 +40,8 @@ export function walker(fine) {
     s.marked(
       ([, h]) => [-x * 0.34 * max(0, 0.86 - h), 0],
       () => {
-        s.pipe([[x * 0.09, 0.9, 0], [x * 0.1, 0.45, 0.01], [x * 0.1, 0.05, 0]], (t) => 0.085 - 0.025 * t, OF.tint2, { round: fine ? 7 : 4 }); // prettier-ignore
-        s.egg([x * 0.1, 0.045, 0.05], [0.055, 0.045, 0.12], OF.hoof, { fine: fine ? 6 : 3 });
+        s.pipe([[x * 0.09, 0.9, 0], [x * 0.1, 0.45, 0.01], [x * 0.1, 0.05, 0]], (t) => 0.085 - 0.025 * t, OF.tint2, { round: fine ? 7 : 3 }); // prettier-ignore
+        if (fine) s.egg([x * 0.1, 0.045, 0.05], [0.055, 0.045, 0.12], OF.hoof, { fine: 6 });
       },
     );
   return s;
@@ -51,16 +54,59 @@ export function seat(s, lines, joint, h, { fine, empty }) {
   s.on(joint, () => {
     s.box([-0.29, y - 0.05, -0.2], [0.29, y, 0.24], OF.wood, 3);
     s.sheet([-0.29, y, -0.2], [0.29, y, -0.2], [-0.29, y + 0.5, -0.25], [0.29, y + 0.5, -0.25], OF.crimson, [0, 0, 1, 1], { both: true }); // prettier-ignore
-    s.pipe([[-0.3, y + 0.5, -0.25], [0, y + 0.6, -0.26], [0.3, y + 0.5, -0.25]], 0.028, OF.gold, { round: 6 });
+    s.pipe(
+      [
+        [-0.3, y + 0.5, -0.25],
+        [0, y + 0.6, -0.26],
+        [0.3, y + 0.5, -0.25],
+      ],
+      0.028,
+      OF.gold,
+      { round: 6 },
+    );
     for (const x of [-0.3, 0.3]) {
-      s.pipe([[x, y - 0.02, -0.21], [x, y + 0.5, -0.25]], 0.024, OF.gold, { round: 5 });
-      s.pipe([[x, y - 0.02, 0.24], [x, y + 0.28, 0.24]], 0.02, OF.gold, { round: 5 });
-      s.pipe([[x, y + 0.28, 0.24], [x, y + 0.3, -0.23]], 0.022, OF.gold, { round: 5 });
+      s.pipe(
+        [
+          [x, y - 0.02, -0.21],
+          [x, y + 0.5, -0.25],
+        ],
+        0.024,
+        OF.gold,
+        { round: 5 },
+      );
+      s.pipe(
+        [
+          [x, y - 0.02, 0.24],
+          [x, y + 0.28, 0.24],
+        ],
+        0.02,
+        OF.gold,
+        { round: 5 },
+      );
+      s.pipe(
+        [
+          [x, y + 0.28, 0.24],
+          [x, y + 0.3, -0.23],
+        ],
+        0.022,
+        OF.gold,
+        { round: 5 },
+      );
     }
-    s.pipe([[-0.3, y + 0.27, 0.24], [0.3, y + 0.27, 0.24]], 0.018, empty ? OF.brass : OF.steel, { round: 5 });
+    s.pipe(
+      [
+        [-0.3, y + 0.27, 0.24],
+        [0.3, y + 0.27, 0.24],
+      ],
+      0.018,
+      empty ? OF.brass : OF.steel,
+      { round: 5 },
+    );
     if (!empty)
       s.at([0, 0, 0], 0, 1, () => {
-        s.at([0, y + 0.08, -0.06], 0, 0.92, () => top(s, 0.06, fine, { arms: false, hat: h.chair % 3 === 0 }));
+        s.at([0, y + 0.08, -0.06], 0, 0.92, () =>
+          top(s, 0.06, fine, { arms: false, hat: h.chair % 3 === 0 }),
+        );
         for (const x of [-1, 1]) {
           s.pipe([[x * 0.08, y + 0.08, -0.05], [x * 0.1, y + 0.09, 0.34], [x * 0.1, y - 0.12, 0.5], [x * 0.11, y - 0.32, 0.6]], (t) => 0.08 - 0.03 * t, OF.tint2, { round: n > 6 ? 7 : 4 }); // prettier-ignore
           s.egg([x * 0.11, y - 0.36, 0.67], [0.05, 0.045, 0.11], OF.hoof, { fine: fine ? 6 : 3 });
@@ -78,7 +124,8 @@ export function seat(s, lines, joint, h, { fine, empty }) {
 export function letterChains(lines, joint, { long, size }, wide) {
   const top1 = -long + size * 0.58;
   for (const x of [-1, 1])
-    for (const z of [-0.05, 0.05]) lines.push([x * 0.05, 0, z, 0.02, x * wide * 0.3, top1, z * 1.2, CHAIN, joint]);
+    for (const z of [-0.05, 0.05])
+      lines.push([x * 0.05, 0, z, 0.02, x * wide * 0.3, top1, z * 1.2, CHAIN, joint]);
 }
 
 const COATS = [
@@ -100,7 +147,8 @@ export function crowd(many, dice, looks) {
     const size = dice() < 0.2 ? 0.66 : mix(0.92, 1.08, dice()),
       walks = i % 5 < 2;
     const base = { size, coat: coat(dice), t0: dice() * 9 };
-    if (walks) all.push({ ...base, r: mix(LANE[0] + 1.6, LANE[1], dice()), a: dice() * TAU, way: dice() < 0.5 ? -1 : 1, pace: mix(0.75, 1.15, dice()) }); // prettier-ignore
+    if (walks)
+      all.push({ ...base, r: mix(...LANES[i % 2], dice()), a: dice() * TAU, way: dice() < 0.5 ? -1 : 1, pace: mix(0.75, 1.15, dice()) }); // prettier-ignore
     else if (i % 5 < 4) {
       // at the fence, in twos and threes
       const a = (Math.floor(dice() * 26) / 26) * TAU + dice() * 0.12,

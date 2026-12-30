@@ -38,9 +38,9 @@ void main() {
   // the fair lights the haze over the roofs
   c += vec3(1.0, 0.5, 0.2) * fairLight * exp(-v.y * 9.0);
   if (stars > 0.01) {
-    vec2 g = v.xz / (1.0 + v.y) * ${fine ? '70.0' : '42.0'}, i = floor(g), f = fract(g) - 0.5;
+    vec2 g = v.xz / (1.0 + v.y) * ${fine ? '70.0' : '48.0'}, i = floor(g), f = fract(g) - 0.5;
     vec4 h = texture(tile, i * 0.0117 + 0.002);
-    float s = smoothstep(0.9, 1.0, h.a) * smoothstep(0.14, 0.0, length(f + (h.rg - 0.5) * 0.9));
+    float s = smoothstep(0.84, 1.0, h.a) * smoothstep(0.14, 0.0, length(f + (h.rg - 0.5) * 0.9));
     c += vec3(0.8, 0.88, 1.0) * s * stars * (0.6 + 0.4 * sin(time * (1.0 + 3.0 * h.r) + h.g * 40.0)) * 1.8 * (1.0 - cover * clouds) * smoothstep(0.03, 0.25, v.y);
     // the moon, a few days old
     float m = dot(v, moon);

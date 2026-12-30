@@ -112,7 +112,7 @@ export function* letters(rows, spots, { fine, bulb }) {
         };
       const h = 0.54,
         w = m.wide / 2 + 0.05;
-      known.set(letter, { m, skin: carve(box, [-w, -h, -0.12], [w, h, 0.12], fine ? 0.0215 : 0.04), lamps: lampsOf(m, fine ? 0.105 : 0.15) }); // prettier-ignore
+      known.set(letter, { m, skin: carve(box, [-w, -h, -0.12], [w, h, 0.12], fine ? 0.029 : 0.047), lamps: lampsOf(m, fine ? 0.105 : 0.15) }); // prettier-ignore
       yield;
     }
     const { m, skin, lamps } = known.get(letter),

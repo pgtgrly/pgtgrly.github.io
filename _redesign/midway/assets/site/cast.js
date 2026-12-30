@@ -9,7 +9,7 @@ import { sin, cos, PI, TAU, max, mix } from './paintbox.js';
 const UP = [0, 1, 0],
   round = (a) => axis(UP, a);
 // a place in the room of a stall, in the world
-const inside = ({ at, turn }, [x, y, z]) => [
+export const inside = ({ at, turn }, [x, y, z]) => [
   at[0] + x * cos(turn) + z * sin(turn),
   at[1] + y,
   at[2] - x * sin(turn) + z * cos(turn),
@@ -26,7 +26,8 @@ const COATS = [
 
 export function directions(poses, { ride, people, horses }) {
   const two = pair(poses);
-  let turned1 = 0,
+  let theirs = -1, // the cabin that Botch and Fetch sit in
+    turned1 = 0,
     turned2 = 0,
     run = 0;
   horses.forEach((h, i) => {
@@ -78,18 +79,26 @@ export function directions(poses, { ride, people, horses }) {
       // two gears, the small one goes round faster
       poses.set(poses.of('gear', 0), times(round(ENGINE.turn), axis([0, 0, 1], run * 0.1)), inside(ENGINE, [-1.85, 2.75, -1.75])); // prettier-ignore
       poses.set(poses.of('gear', 1), times(round(ENGINE.turn), axis([0, 0, 1], -run * 0.172)), inside(ENGINE, [-0.95, 3.12, -1.75])); // prettier-ignore
-      visitors(t);
+      visitors(t, eye);
+      if (u < 2.7 || u > 3.62) theirs = -1;
       staff({ t, u, on, lever, wave });
     },
   };
 
-  function visitors(t) {
+  function visitors(t, eye) {
+    for (const p of people) {
+      if (p.r) {
+        p.now = p.a + (p.way * p.pace * t) / p.r;
+        p.x = p.r * sin(p.now);
+        p.z = p.r * cos(p.now);
+      }
+      p.far = (p.x - eye[0]) ** 2 + (p.z - eye[2]) ** 2;
+    }
+    people.sort((a, b) => a.far - b.far);
     people.forEach((p, i) => {
       const j = poses.of('people', i);
       if (p.r) {
-        const a = p.a + (p.way * p.pace * t) / p.r,
-          h = a + (p.way * PI) / 2;
-        poses.set(j, round(h), [p.r * sin(a), 0, p.r * cos(a)], p.size);
+        poses.set(j, round(p.now + (p.way * PI) / 2), [p.x, 0, p.z], p.size);
         poses.tint(j, p.coat, (((t + p.t0) * p.pace * 4.6) / p.size) % TAU || 0.01);
       } else {
         const q = times(round(p.face + 0.16 * sin(t * 0.7 + p.t0 * 3)), axis([0, 0, 1], 0.03 * sin(t * 1.3 + p.t0 * 5))); // prettier-ignore
@@ -118,14 +127,17 @@ export function directions(poses, { ride, people, horses }) {
         shut: blink,
         tip: 0.05 * sin(t * 1.2) - 0.08 * lever,
       });
-      const axle = inside(ENGINE, [-1.7, floor + DRUM + 0.12, 0.5]);
-      two.thing('drum', times(round(turn), axis([1, 0, 0], -run * 0.32)), axle);
-      const f = inside(ENGINE, [-1.7, floor + 0.14, 0.5]);
-      two.fetch({ foot: f, turn: turn + 0.32, size: 0.92, run, look: [0.32 + 0.12 * sin(t * 0.8), 0.06], pant: 1, t }); // prettier-ignore
+      const axle = inside(ENGINE, [-1.6, floor + DRUM + 0.12, 0.7]);
+      two.thing('drum', times(round(turn - PI / 2), axis([1, 0, 0], -run * 0.32)), axle);
+      const f = inside(ENGINE, [-1.7, floor + 0.16, 0.72]);
+      two.fetch({ foot: f, turn: turn + PI / 2, size: 1.02, run, look: [-0.85 + 0.2 * sin(t * 0.8), 0.04], pant: 1, t }); // prettier-ignore
     } else if (u >= 2.7 && u < 3.62) {
       // in a cabin of the big wheel, and they wave
-      const near = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => poses.get(poses.of('cabin', i)).at);
-      const at = near.reduce((a, b) => (Math.abs(b[1] - 18) + (b[0] > 44 ? 9 : 0) < Math.abs(a[1] - 18) + (a[0] > 44 ? 9 : 0) ? b : a)); // prettier-ignore
+      const places = Array.from({ length: WHEEL_AT.cabins }, (_, i) => poses.get(poses.of('cabin', i)).at);
+      // the one that comes up on this side. They stay in it for as long as it can be seen
+      const off = (i) => Math.abs(places[i][1] - 17) + (places[i][0] < WHEEL_AT.at[0] ? 0 : 40);
+      if (theirs < 0 || off(theirs) > 9.5) theirs = places.reduce((a, _, i) => (off(i) < off(a) ? i : a), 0);
+      const at = places[theirs];
       const foot = [at[0] - 0.36, at[1] - 1.98, at[2] - 0.1];
       two.botch({ foot, turn: PI + 0.35, size: 0.86, hands: [[-46, 96 + 10 * sin(t * 8), 8], [30, 50, 26]], look: [0.1 * sin(t), -0.05], shut: blink }); // prettier-ignore
       two.fetch({ foot: [at[0] + 0.45, at[1] - 1.75, at[2] - 0.25], turn: PI - 0.2, size: 0.72, look: [0.2 * sin(t * 1.4), 0], pant: 1, t }); // prettier-ignore

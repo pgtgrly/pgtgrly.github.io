@@ -4,7 +4,7 @@
 //   air, thick              haze: its colour, and how much of it there is in a metre
 //   power                   how strong the lamps are, against the sky
 //   stars, clouds           how much of them is seen. haze: the light of the fair over the roofs
-//   glowing                 the light on dust. dark: how black shadows are. card: the light on the boards with words
+//   glowing                 the light on dust.  card: the light on the boards with words
 import { ease, mix } from './paintbox.js';
 
 const HOURS = [
@@ -20,7 +20,6 @@ const HOURS = [
     clouds: 1,
     fairLight: 0.12,
     bright: 1.05,
-    dark: 0.26,
     glowing: 0.055,
     card: [1.05, 0.98, 0.96],
   },

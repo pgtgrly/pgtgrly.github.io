@@ -90,7 +90,7 @@ void main() {
   if (of == ${OF.tint} || of == ${OF.horse}) body.rgb = c.rgb;
   if (of == ${OF.tint2}) body.rgb = fract(c.rgb * vec3(3.1, 5.3, 4.7)) * 0.22 + 0.02;
   p = turned(a, q * b.w) + b.xyz;
-  n = turned(a, more.xyz);
+  n = turned(a, more.xyz) + 1e-6;
   w = uv;
   ${
     fine
@@ -112,7 +112,7 @@ ${fine ? '' : 'in vec3 lit;'}
 out vec4 o;
 uniform vec3 eye;
 uniform sampler2D tile, sheet;
-uniform float time, wind;
+uniform float time;
 ${SKY}
 ${SHINE}
 ${out(fine)}
@@ -186,7 +186,7 @@ void main() {
       ? `for (int i = 0; i < ${LAMPS}; i++) {
     vec3 l = big[i * 2].xyz - p;
     float far1 = length(l), k = big[i * 2].w;
-    seen1 += big[i * 2 + 1].rgb * pow(max(0.0, dot(m, l / far1)), 60.0) * 7.0 * k * k / (k * k + far1 * far1);
+    seen1 += big[i * 2 + 1].rgb * pow(max(0.0, dot(m, l / far1)), 60.0) * 3.2 * k * k / (k * k + far1 * far1);
   }`
       : `vec3 l0 = normalize(big[0].xyz - p);
   seen1 += big[1].rgb * pow(max(0.0, dot(m, l0)), 24.0) * 1.6 * big[0].w * big[0].w / (big[0].w * big[0].w + dot(big[0].xyz - p, big[0].xyz - p));`
@@ -196,27 +196,7 @@ void main() {
   if (kind > 5.5 && kind < 6.5) q += c * through * vec3(1.0, 0.66, 0.34) * (pool(p.xz).rgb * 1.1 + 0.08) * power * (0.55 + 0.8 * t);
   else q += c * through * (kind > 0.5 ? power : 1.0);
   q += glowing;
-  o = give(far(q, p, eye), 1.0);
+  o = give(far(max(q, 0.0), p, eye), 1.0);
 }`;
 
 export const solid = (kit, fine) => kit.program(FRAGMENT(fine), VERTEX(fine), ['at', 'more', 'uv']);
-
-// Shadows of what hangs on the chair ride, thrown on the ground by the lamps in its crown. The same shapes, pressed flat
-const FLAT = `${VERT}
-${JOINT}
-in vec4 at, more;
-uniform vec3 crown;
-out float soft;
-void main() {
-  vec4 a = joint(more.w, 0), b = joint(more.w, 1);
-  vec3 p = turned(a, at.xyz * b.w) + b.xyz, l = p - crown;
-  p = crown + l * (crown.y - 0.03) / max(0.4, crown.y - p.y);
-  soft = smoothstep(46.0, 14.0, length(p.xz));
-  gl_Position = seen(p);
-}`;
-const DARK = `${FRAG}
-in float soft;
-out vec4 o;
-uniform vec4 dark;
-void main() { o = vec4(dark.rgb, dark.a * soft); }`;
-export const shadow = (kit) => kit.program(DARK, FLAT, ['at', 'more', 'uv']);

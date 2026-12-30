@@ -18,7 +18,7 @@ export const WET = `
 // how deep the water stands
 float wet(vec2 q, float road) {
   float a = texture(tile, q * 0.021 + 0.13).r, b = texture(tile, q * 0.083).r;
-  return smoothstep(0.54, 0.6, a * 0.78 + b * 0.27) * road;
+  return smoothstep(0.53, 0.63, a * 0.78 + b * 0.27) * road;
 }
 // where people walk: round the chair ride, along the stalls, and out of the gate
 float road(vec2 q, float n) {
