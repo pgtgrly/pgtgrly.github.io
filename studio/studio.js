@@ -154,6 +154,27 @@
     if (pushed) start();
   }
 
+  // The page going up or down tugs at the wall, so the packs swing on a phone too,
+  // where no pointer brushes past. A steady scroll does nothing, a start or a stop does.
+  var scrollY0 = 0, scrollT = 0, scrollV = 0;
+  function onScroll() {
+    var now = performance.now();
+    var dt = Math.min(0.05, Math.max(0.008, (now - scrollT) / 1000));
+    var v = now - scrollT > 200 ? 0 : (window.pageYOffset - scrollY0) / dt;
+    var tug = Math.max(-900, Math.min(900, v - scrollV));
+    scrollY0 = window.pageYOffset;
+    scrollT = now;
+    scrollV += (v - scrollV) * 0.5;
+    if (Math.abs(tug) < 60) return;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var r = it.el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) continue;
+      it.om += tug * 0.00018 * it.gain * (i % 2 ? 1 : -1) * (1 - Math.abs(it.phi) / it.max);
+    }
+    start();
+  }
+
   function onLeave() {
     pointer.x = pointer.y = -1e4;
     pointer.t = 0;
@@ -219,11 +240,13 @@
   function enable() {
     measure();
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('pointerleave', onLeave);
     window.addEventListener('blur', onLeave);
   }
   function disable() {
     window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('scroll', onScroll);
     document.removeEventListener('pointerleave', onLeave);
     window.removeEventListener('blur', onLeave);
     rest();

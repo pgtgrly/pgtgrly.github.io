@@ -3,7 +3,7 @@
 // Metres. The rock stands at z = 0 and looks at us, x runs along it, the floor is at y = 0.
 import { clip, mix } from './paintbox.js';
 
-export const NAME = 0, // where along the cliff each stop is
+const NAME = 0, // where along the cliff each stop is
   SIGNAL = 46,
   STUDIO = 92,
   AIR = 132,
