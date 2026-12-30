@@ -1,77 +1,95 @@
 ---
 layout: null
 ---
+{%- comment -%}
+  One river, seen from above, and one small koi that swims against it. The scroll is the stream. At each stop the words lie on
+  something that lies in the water: a raft, a slab of slate, folded paper. `data-board` says how large that has to be, and the
+  koi always has a lane of open water beside it.
+{%- endcomment -%}
 {%- assign t = site.data.things -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
-{% include site-head.html %}
-{% include person.html %}
+{% include site-head.html %}{% include person.html %}
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
-<a class="skip" href="#work">Skip to the words</a>
+<a class="skip" href="#more">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
-<header class="stop spring" data-stop="name">
+<header class="stop pool" data-stop="name">
   <div class="menu">
-    <nav aria-label="Site">
-      {% include site-links.html %}
-    </nav>
+    <nav aria-label="Site">{% include site-links.html %}</nav>
     {% include exits.html %}
   </div>
-  <h1 data-view>{{ t.name }}</h1>
-  <div class="bank">
-    <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap the water to feed the koi.</button></p>
+  <h1 data-view><span>{{ t.name }}</span></h1>
+  <div class="words">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap the water. Something down there is hungry.</button></p>
   </div>
 </header>
-<main id="work">
-  <section class="stop near" data-stop="talks" aria-labelledby="h-t">
-    <div class="pool" data-view></div>
-    <div class="scroll">
-      <p class="aside live"><button type="button" data-tap>Tap the bamboo to tip it.</button></p>
-      <h2 id="h-t">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="leaves entries">{% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}</ul>
+<main id="more">
+  <section class="stop raft" data-stop="studio" aria-labelledby="shop">
+    <div class="view" data-view></div>
+    <div class="board" data-board>
+      <div class="words">
+        <h2 id="shop">{{ t.studio.name }}</h2>
+        {% if game %}{% include apps-start.html %}
+        {% for game in apps %}{% include app.html %}
+        <div class="app">
+          <h3>{{ game.name }}</h3>
+          <p>{{ game_line }}</p>
+          <a class="go" href="{{ game.link }}">{{ game.when }}</a>
+        </div>
+        {% endfor %}
+        {% include apps-end.html %}{% endif %}
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <p class="line"><a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a><button class="live" type="button" data-tap>Play along</button></p>
+      </div>
     </div>
   </section>
-  <section class="stop far" data-stop="studio" aria-labelledby="h-s">
-    <div class="pool" data-view></div>
-    <div class="scroll">
-      <h2 id="h-s">{{ t.studio.name }}</h2>
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
-      <p>{{ cast_line }}</p>
-      <div class="crossing">
-        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-        <button class="live" type="button" data-sail>Ring the bell</button>
+  <section class="stop slate" data-stop="talks" aria-labelledby="meet">
+    <div class="view" data-view></div>
+    <div class="board" data-board>
+      <div class="words">
+        <h2 id="meet">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
+        <ul class="listings">
+          {% for k in t.talks %}
+          <li><a href="{{ k.url }}"><span>{{ k.short }}</span><small>{{ k.event }}, <bdi>{{ k.place }}</bdi></small></a></li>
+          {% endfor %}
+        </ul>
+        <p class="aside live"><button type="button" data-tap>The bamboo tips when it is full. Or now.</button></p>
       </div>
-      {% if game %}{% include apps-start.html %}
-      {% for game in apps %}{% include app.html %}
-      <div class="app">
-        <h3>{{ game.name }}</h3>
-        <p>{{ game_line }}</p>
-        <a href="{{ game.link }}">{{ game.when }}</a>
-      </div>
-      {% endfor %}{% include apps-end.html %}{% endif %}
     </div>
   </section>
-  <section class="stop near" data-stop="writing" aria-labelledby="h-w">
-    <div class="pool" data-view></div>
-    <div class="scroll">
-      <p class="aside live"><button type="button" data-tap>Tap the water to send the boats on their way.</button></p>
-      <div class="index-heading"><h2 id="h-w">Writing</h2><a href="/blog/">{{ t.say.posts }}</a></div>
-      <ol class="leaves entries">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}</ol>
+  <section class="stop paper" data-stop="writing" aria-labelledby="writing">
+    <div class="view" data-view></div>
+    <div class="board" data-board>
+      <div class="words">
+        <div class="line" data-slip><h2 id="writing">Writing</h2><a class="go" href="/blog/">{{ t.say.posts }}</a></div>
+        <ol class="listings">
+          {% for q in site.posts limit: 5 %}
+          <li data-slip><a href="{{ q.url }}"><span>{{ q.title }}</span><small>{{ q.date | date: "%B %Y" }}</small></a></li>
+          {% endfor %}
+        </ol>
+        <p class="aside live"><button type="button" data-tap>Send the next boat down.</button></p>
+      </div>
     </div>
   </section>
 </main>
-<footer class="stop far" data-stop="end">
-  <div class="pool" data-view></div>
-  <div class="scroll">
-    <p class="aside live"><button type="button" data-tap>Tap the water to float a lantern.</button></p>
-    <h2>Find me</h2>
-    <ul class="ways">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
-    <p class="ways">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the spring</a></p>
+<footer class="stop night" data-stop="end" aria-labelledby="find">
+  <div class="view" data-view></div>
+  <div class="words">
+    <h2 id="find">Find me</h2>
+    <ul class="find">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="aside live"><button type="button" data-tap>It still comes for food.</button></p>
+    <p class="find">{% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}<a href="#top">Let the river take you back</a></p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>

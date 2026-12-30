@@ -1,220 +1,119 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// One little boat for each piece of writing. A pilgrim on four wings keeps them company.
-import { sin, cos, min, PI, brush, oval, wash, line, bloom, place, spray, random, ease } from './paintbox.js';
-import { block } from './stock.js';
+// Letters that one long body can lie down in: a line as a brush would go, with as few new starts as possible, in a box one
+// high. At the top of the page petals drift together along these lines. At the bottom a dragon does.
+import { hypot, random, min, max, mix, sin, PI } from './paintbox.js';
 
-const edge = '#141827',
-  gold = '#eaba6a',
-  tip = '#fffae4';
-const tints = [
-  ['#519dba', '#29518b', '#0a2949'],
-  ['#f87243', '#bf3420', '#621616'],
-  ['#e495ae', '#a0476c', '#4e143c'],
-  ['#3da78d', '#1a7b71', '#104553'],
-  ['#efb849', '#c47226', '#864019'],
-];
-function shell(c, swatch) {
-  const [hi, ink, base] = swatch;
-  c.translate(156, 124);
-  const back = 'M-149 -31L6 -60L147 -30L11 53Z';
-  const peak = 'M-65 20L-8 -111L97 21Z';
-  const left = 'M-149 -31L36 3L-7 57L-88 43Z';
-  const right = 'M-7 57L-40 10L147 -30L94 44Z';
-  brush(c, back, wash(c, 0, -55, 0, 0, tip, '#b3a18a', '#604738'), edge, 2.2);
-  brush(c, peak, wash(c, -50, -58, 73, -52, '#eed0a1', tip, '#a9998d', tip), edge, 2);
-  brush(c, 'M-8 -111L22 17L97 21Z', wash(c, 4, -96, 44, 13, '#ffeaad', '#dfc074', '#c5944c'));
-  line(c, 'M-8 -111L22 17', '#fff6cd', 2);
-  brush(c, left, wash(c, -134, 16, 4, -9, ink, base, ink, hi), edge, 2.3);
-  brush(c, right, wash(c, -7, 57, 73, -60, base, ink, hi), edge, 2.5);
-  const rnd = random(2);
-  for (const side of [left, right]) {
-    c.save();
-    c.clip(new Path2D(side));
-    for (let j = 0; j < 8; j++)
-      for (let i = 0; i < 11; i++) {
-        const x = -162 + 32 * i + (j % 2) * 16,
-          y = -35 + j * 15;
-        for (let z = 1; z < 5; z++) {
-          const path = new Path2D();
-          path.arc(x, y, 3.9 * z, PI, PI * 2);
-          line(c, path, z === 4 ? '#ffe198d1' : '#f6e3a68a', 1.15);
-        }
-      }
-    spray(c, rnd, 200, -140, -22, 276, 82, '#ffe395dc', 1.35);
-    c.restore();
-  }
-  line(c, 'M-147 -30L-7 0M-7 54L-38 11L146 -30', tip, 3);
-  line(c, 'M-143 -24L-20 3M-32 15L140 -23', gold, 1.6);
-  line(c, 'M-81 43L-7 55L94 43', '#642a1e', 2.4);
-  oval(c, 49, 15, 13, 13, base, 0, gold, 2.4);
-  for (let i = 0; i < 6; i++)
-    oval(c, 49 + cos((i * PI) / 3) * 4, 15 + sin((i * PI) / 3) * 4, 4.5, 2.5, tip, (i * PI) / 3);
-  oval(c, 49, 15, 3, 3, gold);
-}
+// how wide, and the way
+const LETTERS = {
+  A: [0.92, 'M0 1C.17 .8 .35 .34 .46 0C.57 .34 .75 .8 .92 1M.75 .68C.6 .57 .36 .76 .16 .65'],
+  B: [0.78, 'M.1 1C.16 .68 .16 .32 .1 .02C.42 -.06 .68 .04 .66 .24C.64 .44 .4 .48 .2 .48C.5 .46 .78 .52 .78 .74C.78 .98 .42 1.04 .12 .98'],
+  C: [0.8, 'M.78 .2C.66 .02 .5 -.01 .42 0C.14 .03 0 .26 .01 .52C.02 .82 .2 1 .44 1C.6 1 .72 .93 .8 .8'],
+  D: [0.86, 'M.1 1C.16 .68 .16 .32 .1 .02C.5 -.06 .86 .1 .86 .5C.86 .9 .5 1.04 .12 .98'],
+  E: [0.7, 'M.66 .02C.4 .06 .2 .04 .12 .02C.17 .32 .17 .68 .12 .98C.3 .95 .5 .96 .7 .98M.16 .49C.3 .46 .44 .5 .56 .47'],
+  F: [0.68, 'M.66 .02C.4 .06 .2 .04 .12 .02C.17 .32 .17 .68 .12 1M.16 .49C.3 .46 .44 .5 .56 .47'],
+  G: [0.88, 'M.82 .21C.7 .02 .54 -.01 .44 0C.14 .03 0 .28 .01 .53C.02 .83 .2 1 .46 1C.7 1 .86 .87 .86 .6C.76 .57 .64 .58 .5 .61'],
+  H: [0.88, 'M.12 0C.17 .32 .17 .68 .12 1M.78 1C.73 .68 .73 .32 .78 0M.16 .5C.34 .44 .54 .56 .74 .5'],
+  I: [0.24, 'M.12 0C.17 .32 .17 .68 .12 1'],
+  J: [0.6, 'M.48 0C.44 .3 .5 .62 .46 .8C.42 1 .18 1.05 .04 .84'],
+  K: [0.82, 'M.12 1C.17 .68 .17 .32 .12 0M.76 0C.62 .22 .4 .42 .16 .52C.4 .56 .56 .96 .82 .97'],
+  L: [0.66, 'M.12 0C.17 .32 .17 .68 .12 .98C.3 .95 .48 .96 .66 .97'],
+  M: [1.06, 'M.04 1C.13 .68 .16 .32 .16 0C.24 .3 .42 .62 .54 .76C.66 .62 .84 .3 .92 0C.92 .32 .95 .68 1.04 1'],
+  N: [0.9, 'M.1 1C.15 .68 .15 .32 .1 0C.32 .3 .58 .7 .8 1C.75 .68 .75 .32 .8 0'],
+  O: [0.94, 'M.47 0C.16 0 0 .24 0 .5C0 .76 .16 1 .47 1C.78 1 .94 .76 .94 .5C.94 .24 .78 0 .5 0'],
+  P: [0.8, 'M.1 1C.16 .7 .16 .32 .1 .03C.42 -.07 .8 .03 .79 .3C.78 .56 .46 .62 .2 .57'],
+  Q: [0.94, 'M.47 0C.16 0 0 .24 0 .5C0 .76 .16 1 .47 1C.78 1 .94 .76 .94 .5C.94 .24 .78 0 .5 0M.5 .72C.66 .74 .78 .98 1 .99'],
+  R: [0.9, 'M.1 1C.16 .7 .16 .32 .1 .03C.42 -.07 .78 .02 .77 .28C.76 .5 .5 .57 .3 .55C.2 .55 .34 .6 .44 .68C.6 .8 .72 .97 .9 1'],
+  S: [0.7, 'M.64 .17C.54 0 .32 -.04 .18 .06C.02 .18 .08 .38 .3 .46C.54 .55 .72 .64 .68 .82C.63 1.02 .26 1.08 .06 .84'],
+  T: [0.78, 'M0 .02C.24 .06 .54 .06 .78 .02M.39 .04C.43 .34 .43 .68 .39 1'],
+  U: [0.86, 'M.1 0C.14 .3 .06 .6 .12 .8C.2 1.06 .66 1.06 .74 .8C.8 .6 .72 .3 .76 0'],
+  V: [0.86, 'M0 0C.17 .24 .34 .7 .43 1C.52 .7 .69 .24 .86 0'],
+  W: [1.24, 'M0 0C.12 .3 .24 .7 .32 1C.42 .72 .54 .4 .62 .24C.7 .4 .82 .72 .92 1C1 .7 1.12 .3 1.24 0'],
+  X: [0.84, 'M.02 0C.28 .3 .56 .7 .84 1M.82 0C.56 .3 .28 .7 0 1'],
+  Y: [0.8, 'M0 0C.14 .2 .28 .44 .4 .54C.52 .44 .66 .2 .8 0M.4 .54C.43 .7 .43 .86 .4 1'],
+  Z: [0.76, 'M.04 .02C.26 .05 .5 .05 .74 .02C.5 .3 .24 .7 .02 .98C.26 .95 .52 .95 .76 .98'],
+}; // prettier-ignore
+const GAP = 0.2, // between two letters
+  SPACE = 0.55, // between two words
+  STEP = 0.025; // of a letter's height, between two points of a line
 
-function wing(c, rear) {
-  const rnd = random(14 + Number(rear));
-  c.translate(5, 53);
-  const outline = new Path2D(
-    rear
-      ? 'M0 2Q32 -21 81 -27C145 -37 209 -11 210 8Q211 33 137 34C96 39 62 82 0 2Z'
-      : 'M0 2Q48 -38 174 -32C234 -29 259 -12 246 5Q224 36 126 29C50 25 42 33 0 2Z',
-  );
-  const paint = wash(
-    c,
-    39,
-    -26,
-    53,
-    46,
-    '#c8fff790',
-    '#ecf5ffdd',
-    '#7bdeed88',
-    '#947ce582',
-    '#70b5accd',
-    '#fdf5c6',
-  );
-  brush(c, outline, paint, edge, 3.8);
-  c.save();
-  c.clip(outline);
-  // Seven longitudinal veins. Short cross-veins end on the vein on either side.
-  const h = rear ? 80 : 58;
-  const cells = new Path2D();
-  const ray = (x, j) => -32 + (j / 7) * h + 12 * cos(j * 0.72) * sin(x / 53) - 6 * sin(x / 21 + 0.21 * j);
-  for (let j = 0; j <= 7; j++) {
-    cells.moveTo(1, 0);
-    for (let x = 7; x < 257; x += 7) {
-      cells.lineTo(x, ray(x, j) * min(1, x / 81));
+function lines(path) {
+  const out = [];
+  let at = null,
+    line = null;
+  for (const [, what, list] of path.matchAll(/([MC])([^MC]*)/g)) {
+    const n = list
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    if (what === 'M') {
+      out.push((line = [(at = n)]));
+      continue;
     }
-    if (j > 0)
-      for (let x = 25 + rnd() * 7; x < 254; x += 9 + rnd() * 7) {
-        const u = x + 7 * sin(0.024 * x + 1.3 * j) + rnd() * 5;
-        cells.moveTo(x, ray(x, j) * min(1, x / 81));
-        cells.lineTo(u, ray(u, j - 1) * min(1, u / 81));
+    const [a, b, c, d, x, y] = n,
+      many = max(4, Math.ceil((hypot(x - at[0], y - at[1]) * 1.2) / STEP));
+    for (let i = 1; i <= many; i++) {
+      const t = i / many,
+        s = 1 - t;
+      line.push([
+        s * s * s * at[0] + 3 * s * s * t * a + 3 * s * t * t * c + t * t * t * x,
+        s * s * s * at[1] + 3 * s * s * t * b + 3 * s * t * t * d + t * t * t * y,
+      ]);
+    }
+    at = [x, y];
+  }
+  return out;
+}
+
+// Rows of words, each as wide as its box { x, y, w, h }, in the order in which they are written: [[x, y], …][]
+export function lettered(rows, boxes) {
+  const out = [];
+  rows.forEach((row, r) => {
+    const all = [...row.toUpperCase()].map((c) => (c === ' ' ? null : LETTERS[c]));
+    const { x, y, w, h } = boxes[r],
+      long = all.reduce((sum, l) => sum + (l ? l[0] + GAP : SPACE - GAP), -GAP),
+      k = min(w / long, h);
+    let from = x + (w - long * k) / 2;
+    for (const l of all) {
+      if (!l) {
+        from += (SPACE - GAP) * k;
+        continue;
       }
-  }
-  line(c, cells, '#174654ac', 1.1);
-  brush(
-    c,
-    'M0 -62H264V-17Q235 -35 167 -21L112 -12L71 -5L31 5L0 26Z',
-    wash(c, 5, 0, 245, 0, '#b66414b3', '#f2953caa', '#feed83ae', '#d76c17af'),
-  );
-  brush(c, 'M158 -30Q187 -22 198 -28L220 -51L153 -42Z', '#3c2138eb');
-  for (let i = 0; i < 5; i++)
-    line(c, 'M2 1Q70 ' + (-27 + i * 11) + ' 200 ' + (-32 + i * 18), i < 3 ? '#042730bf' : '#406762', 1.5);
-  line(c, outline, '#ffeba3e5', 4.5);
-  spray(c, rnd, 300, 20, -37, 229, 77, '#f6ffd095', 1.45);
-  c.restore();
-}
-function body(c) {
-  c.translate(96, 76);
-  const blue = ['#060d21', '#086487', '#43f7d0', '#38858f', '#0b3454', '#171327'];
-  for (let i = 0; i < 11; i++) {
-    const y = 32 + i * 18.1,
-      w = 14 + (i > 7 ? 4 : 0) - i * 0.62;
-    oval(c, 0, y, w, 17, wash(c, -w, 0, w, 0, ...blue), 0, edge, 2.5);
-    line(c, 'M' + -w * 0.8 + ' ' + (y + 4) + 'q' + w * 0.9 + ' 8 ' + w * 1.64 + ' 0', gold, 2.4);
-    oval(c, -4, y - 2, 2, 5, '#fff5ba');
-  }
-  for (const d of [-1, 1]) {
-    c.save();
-    c.scale(d, 1);
-    line(c, 'M11 215Q19 228 8 241', edge, 5);
-    line(c, 'M19 -35L28 -52L36 -61', edge, 2.9);
-    line(c, 'M15 -16L40 -28L49 -22M21 -2L54 12L63 28M15 16L45 45L46 68', edge, 4);
-    line(c, 'M42 46L44 63M53 12L61 27', gold, 1.8);
-    c.restore();
-  }
-  oval(c, 0, -4, 26, 44, wash(c, -22, 0, 23, 0, ...blue), 0, edge, 3);
-  for (let i = 0; i < 3; i++) line(c, 'M-21 ' + (-13 + i * 12) + 'q23 26 42 0', i === 0 ? gold : edge, 2.4);
-  oval(c, 0, -36, 28, 15, '#093647', 0, edge, 3);
-  for (const d of [-1, 1]) {
-    const x = 21 * d;
-    oval(
-      c,
-      x,
-      -44,
-      20,
-      20,
-      bloom(c, x - 7, -52, 27, '#fffac3', '#f5b841', '#bc4623', '#49142b', '#17101b'),
-      0,
-      edge,
-      3,
-    );
-    oval(c, x - 8, -50, 5, 8, '#fff0cf', 0.59);
-  }
-}
-function dragon() {
-  const blades = [0, 1].map((i) => block(268, 130, (c) => wing(c, i), 1.65));
-  const thorax = block(192, 336, body, 1.7);
-  return function (c, t) {
-    const turn = 0.53 * sin(t * 19) + 0.11 * sin(t * 9);
-    for (const d of [-1, 1])
-      for (const rear of [1, 0]) {
-        c.save();
-        c.scale(d, 1);
-        c.translate(5, rear ? 15 : -17);
-        c.rotate((rear ? 0.26 : -0.34) + 0.066 * turn);
-        c.scale(cos(turn + (rear ? 0.17 : 0)), 1);
-        c.drawImage(blades[rear], -5, -53, 268, 130);
-        c.restore();
-      }
-    c.drawImage(thorax, -96, -76, 192, 336);
-  };
-}
-export function letters() {
-  const sizes = [
-    [-131, 191, 1.22, 0.035],
-    [178, 97, 0.95, -0.13],
-    [-234, -37, 0.68, 0.07],
-    [251, -157, 0.57, 0.13],
-    [-203, -228, 0.47, -0.06],
-  ];
-  const bug = dragon();
-  const slips = [...document.querySelectorAll('[data-stop="writing"] li')].slice(0, 5).map((el, i) => {
-    const tile = block(312, 188, (c) => shell(c, tints[i]), 1.75);
-    return { tile, p: sizes[i] };
+      for (const line of lines(l[1])) out.push(line.map(([a, b]) => [from + a * k, y + b * h]));
+      from += (l[0] + GAP) * k;
+    }
   });
-  let last = -20,
-    dir = -1;
-  function launch(s) {
-    last = s.t;
-    dir *= -1;
-  }
-  function draw({ c, t, calm }) {
-    const u = t - last,
-      hit = calm ? 0 : ease(u / 0.36) * (1 - ease((u - 0.54) / 2.6));
-    for (let i = slips.length - 1; i >= 0; i--) {
-      const {
-        tile,
-        p: [x, y, k, a],
-      } = slips[i];
-      const wave = sin(t * 1.3 + i * 4.65);
-      const X = x + sin(t * 0.5 + i * 0.7) * 21 + (calm ? dir : hit) * 57 * cos(i * 1.9);
-      const Y = y + wave * 5 + hit * 26 * sin(i * 1.4);
-      place(c, X, Y, a + 0.022 * wave + 0.07 * hit, k, () => {
-        oval(c, -7, 55, 121, 16, '#09202797');
-        for (let m = 0; m < 3; m++) {
-          const f = (m / 3 + t * 0.29) % 1;
-          oval(
-            c,
-            -14 * hit,
-            50,
-            103 + f * 70,
-            12 + f * 17,
-            null,
-            0,
-            'rgba(255,238,213,' + 0.5 * (1 - f) + ')',
-            2,
-          );
-        }
-        c.drawImage(tile, -156, -124, 312, 188);
-        line(c, 'M-122 33L-69 44L-18 54M2 55L89 43L101 35', '#ffeab9b0', 2.4);
-      });
+  return out;
+}
+
+export const long = (line) => line.reduce((s, p, i) => (i ? s + hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0); // prettier-ignore
+
+// n places on those lines for loose things, `thick` across, thinner towards both ends of a line
+export function strewn(all, n, thick, seed = 1735) {
+  const dice = random(seed),
+    out = [],
+    total = all.reduce((s, l) => s + long(l), 0);
+  for (const line of all) {
+    const l = long(line),
+      many = Math.round((n * l) / total);
+    let i = 1,
+      done = 0;
+    for (let k = 0; k < many; k++) {
+      const s = ((k + dice()) / many) * l;
+      for (;;) {
+        const step = hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+        if (done + step >= s || i === line.length - 1) break;
+        done += step;
+        i++;
+      }
+      const a = line[i - 1],
+        b = line[i],
+        d = hypot(b[0] - a[0], b[1] - a[1]) || 1,
+        t = (s - done) / d,
+        full = 0.55 + 0.45 * sin(PI * min(1, max(0, s / l))) ** 0.5,
+        o = (dice() + dice() * 0.6 - 0.8) * 0.62 * thick * full;
+      out.push([mix(a[0], b[0], t) - ((b[1] - a[1]) / d) * o, mix(a[1], b[1], t) + ((b[0] - a[0]) / d) * o]);
     }
-    const x = 18 + 30 * sin(t * 0.72) + 164 * hit * dir,
-      y = -150 + 19 * cos(t * 0.81) - 72 * hit;
-    oval(c, x - 8, y + 66, 129, 43, '#01263856', 0.54);
-    place(c, x, y, 0.58 + 0.14 * sin(t * 0.74) + 0.5 * hit * dir, 0.99 - 0.12 * hit, () => bug(c, t));
   }
-  return { draw, launch };
+  while (out.length < n) out.push([...out[Math.floor(dice() * out.length)]]);
+  return out.slice(0, n);
 }

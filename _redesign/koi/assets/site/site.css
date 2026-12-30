@@ -1,489 +1,351 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 @import url('/assets/site/folio.css');
-/* Rice paper between lacquered rollers. The pond continues behind the scroll. */
-:root {
-  --bg: #f5ead3;
-  --ink: #192e2d;
-  --link: #802917;
-  --focus: #8e2f16;
-  --body: 'Kaisei Decol', Georgia, serif;
-  --head: var(--body);
-  --head-w: 700;
-  --tint: #e8dac2;
-  --line: #cbb595;
-  --aside-ink: #81452d;
-  --aside-size: 0.96rem;
-  --code-bg: #0b3234;
-  --code-ink: #fff2da;
-  --exits-ink: #fff6e5;
-  --exits-side: 4vw;
-  --exits-size: 1rem;
-  --exits-gap: clamp(1.5rem, 2.8vw, 3rem);
-}
-html {
+html:has(> .front) {
   scroll-padding-top: 0;
+  background: #04090f;
 }
+:root {
+  --bg: #f3ead6;
+  --ink: #12282c;
+  --link: #a02a14;
+  --focus: #0f5a66;
+  --line: #b9b190;
+  --tint: #e3dcc2;
+  --code-bg: #07222b;
+  --code-ink: #eaf6ee;
+  --body: 'Kaisei Decol', Georgia, serif;
+  --head: 'Kaisei Decol', Georgia, serif;
+  --head-w: 700;
+  --exits-size: 1.02rem;
+  --exits-gap: 1.5rem;
+  --menu-paper: #06141c;
+  --menu-ink: #eef6ef;
+  --menu-top: 0.4rem;
+  --menu-foot: 0.4rem;
+  --aside-gap: 0;
+  --aside-size: 0.98rem;
+  --aside-ink: #8d2b17;
+  --aside-mark: #c8391b;
+}
+body {
+  text-underline-offset: 0.2em;
+  font-size: 1.0625rem;
+}
+
+/* ---- the front page: the words lie on what the canvas draws ---- */
 .front {
-  margin: 0;
-  background: #062f35;
-  isolation: isolate;
-  font-size: clamp(1rem, 1.18vw, 1.21rem);
-  line-height: 1.52;
-}
-.front .menu {
-  background: linear-gradient(#051925c9, #061f2acc 72%, transparent);
-  text-shadow: 0 1px 3px #03222a;
-}
-.front .world {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100svh;
-  z-index: -1;
-  pointer-events: none;
-}
-.front a,
-.front button {
-  display: inline-block;
-  min-height: 44px;
-  min-width: 44px;
-  align-content: center;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.23em;
-}
-.front a:hover {
-  color: #a9361e;
-}
-.front .skip {
-  background: var(--bg);
+  --way: 235svh; /* from the end of one stop to the next: open river */
+  --lane: 4.1rem; /* open water beside a board, for the koi */
+  --pale: #eef6ef;
+  --ink: var(--pale);
+  --link: var(--pale);
+  --focus: #ffd6c9;
+  --soft: #cfe3dc;
+  --line: #dff3ea3d;
+  --exits-ink: var(--pale);
+  --aside-ink: #ffcbbd;
+  --aside-mark: #ff7a59;
+  --app-size: 44px;
+  background: #04090f;
   color: var(--ink);
+  isolation: isolate;
+  font-size: clamp(1.03rem, 1.16vw, 1.28rem);
+  line-height: 1.42;
+  overflow-x: clip;
 }
-.stop {
-  position: relative;
-  min-height: 100svh;
-}
-.spring {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  color: #fff8e7;
-}
-.spring h1 {
-  display: grid;
-  place-items: center;
-  margin: 0;
-  text-align: center;
-  line-height: 1;
-  font-size: min(19vw, clamp(4rem, 13vw, 11rem));
-  padding: min(2rem, 6.5vw);
-}
-.lit .spring h1 {
-  color: transparent;
-}
-.spring .bank {
-  text-align: center;
-  align-self: end;
-  padding: 1rem 1.2rem clamp(1.5rem, 5svh, 4rem);
-  color: #fffaed;
-  font-size: clamp(1.17rem, 1.78vw, 1.85rem);
-  line-height: 1.35;
-  font-weight: 700;
-}
-.bank p {
-  max-width: 40ch;
-  text-wrap: balance;
-  margin-inline: auto;
-}
-.spring .aside {
-  --aside-gap: 0.7rem;
-  --aside-ink: #ffdc98;
-  --aside-w: 90%;
-  --aside-side: auto;
-  --aside-mark: #ffe2a8;
-  margin-inline: auto;
-  letter-spacing: 0.02em;
-  font-weight: 400;
-}
-main .stop,
-footer.stop {
-  display: grid;
-  grid-template-columns: min(38vw, 33rem) 1fr;
-  align-items: center;
-  padding: clamp(3rem, 6svh, 5rem) 5vw;
-  gap: 4vw;
-}
-.stop.far {
-  grid-template-columns: 1fr min(38vw, 33rem);
-}
-.near .pool {
-  grid-area: 1/2;
-}
-.pool {
-  height: 82svh;
-}
-.scroll {
-  position: relative;
-  padding: clamp(1.5rem, 3.2vw, 3rem);
-  background-color: #f7eed5;
-  background-image:
-    repeating-linear-gradient(55deg, #59340605 0px 1px, transparent 1px 4px),
-    linear-gradient(90deg, #be936b42, transparent 12%, transparent 88%, #be936b35),
-    linear-gradient(180deg, #8b613b5c, transparent 1.6rem, transparent calc(100% - 2rem), #99705444);
-  border-inline: 3px double #c29d6a;
-  outline: 1px solid #b49059;
-  outline-offset: -0.8rem;
-  box-shadow: 0 1rem 2.5rem #011a1cd0;
-}
-.scroll:before,
-.scroll:after {
-  content: '';
-  position: absolute;
-  inset: -0.67rem -1.06rem auto;
-  height: 1.28rem;
-  border-radius: 4px;
-  background:
-    linear-gradient(#1c080880, transparent 28%, #ffecd035 40%, #4d151199 75%, #170905db),
-    linear-gradient(
-      90deg,
-      #c29456 0.8%,
-      #310f0f 0.8% 2.1%,
-      #d9b871 2.1% 3.4%,
-      #973a20 3.4% 96.6%,
-      #d9b871 96.6% 97.9%,
-      #310f0f 97.9% 99.2%,
-      #c29456 99.2%
-    );
-  box-shadow: 0 3px 5px #100c054d;
-}
-.scroll:after {
-  top: auto;
-  bottom: -0.67rem;
-}
-.scroll h2 {
-  font-size: clamp(2.1rem, 3.4vw, 3.55rem);
-  line-height: 1.1;
-  margin-bottom: 1.25rem;
-}
-#h-s {
-  font-size: clamp(1.44rem, 2.2vw, 2.45rem);
-  line-height: 1.24;
-  overflow-wrap: anywhere;
-}
-.scroll h3 {
-  font-size: 1.26em;
-  line-height: 1.22;
-  margin-bottom: 0.35em;
-}
-.scroll p + p {
-  margin-top: 0.5rem;
-}
-.scroll > p {
-  max-width: 36ch;
-}
-.scroll li {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.scroll :is(ul, ol) {
-  margin: 0.75rem 0 0;
-  padding: 0;
-}
-.scroll .leaves li {
-  border-top: 1px solid #c7ae7d9c;
-}
-.scroll .leaves a {
-  display: block;
-  padding: 0.6rem 0;
-  line-height: 1.3;
-  font-weight: 700;
-  text-decoration: none;
-}
-.scroll .leaves a:hover {
-  text-decoration: underline;
-}
-.leaves a span {
-  display: block;
-  margin: 0.28rem 0 0;
-  color: #44534b;
-  font-size: 0.93rem;
-  font-weight: 400;
-}
-.scroll .ways {
-  display: flex;
-  gap: 0 1.3rem;
-  flex-wrap: wrap;
+.world {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100vw;
+  height: 100lvh;
   max-width: none;
-}
-.scroll p.ways {
-  border-top: 1px solid #bea373;
-  padding-top: 0.4rem;
-  margin-top: 0.5rem;
-}
-.scroll .apps {
-  margin: 0.6rem 0 0.9rem;
-  padding-top: 1rem;
-  border-top: 1px solid #bea373;
-  --app-w: 0px;
-  --app-size: 2.85rem;
-}
-.scroll button[data-sail] {
-  appearance: none;
-  border: 0;
-  background: #912f19;
-  border-radius: 3px;
-  padding: 0.73rem 1.3rem;
-  font: 700 1rem/1.4 var(--body);
-  color: #fff8e5;
-  cursor: pointer;
-  outline-offset: 4px;
-}
-.inner .mast {
-  border-bottom: 3px double #bc9b6e;
-}
-.inner .nav {
-  padding-block: 0.6rem;
-}
-.inner h1 {
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-.inner .foot {
-  border-top: 3px double #bc9b6e;
-}
-@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
-  .front {
-    font-size: 1.06rem;
-    --exits-side: 0;
-    --exits-size: 0.94rem;
-    --exits-gap: clamp(1rem, 6vw, 2.2rem);
-  }
-  .spring {
-    grid-template-rows: auto minmax(12rem, 1fr) auto;
-  }
-  .spring .bank {
-    padding: 1.1rem 1.3rem max(1.6rem, 4svh);
-  }
-  .spring .aside {
-    --aside-size: 0.92rem;
-  }
-  .front main .stop,
-  footer.stop.far {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0 clamp(1.4rem, 7%, 3rem) 3rem;
-  }
-  .pool {
-    height: clamp(14rem, 39svh, 30rem);
-  }
-  .scroll {
-    padding: 1.8rem clamp(1.28rem, 6vw, 3rem);
-  }
-  .scroll .aside {
-    --aside-gap: 0.65rem;
-  }
-  .scroll h2 {
-    margin-bottom: 0.9rem;
-  }
-  .scroll .apps-nav {
-    column-gap: 0;
-  }
-}
-@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
-  .spring {
-    grid-template-rows: auto minmax(8rem, 1fr) auto;
-  }
-  .spring .bank {
-    padding: 0.5rem 1rem;
-  }
-  .bank p {
-    max-width: 55ch;
-  }
-}
-html:not(.lit, .developing) .live,
-html:not(.js) :is(.pool, .world) {
-  display: none;
-}
-html:not(.lit) .world {
+  pointer-events: none;
   visibility: hidden;
 }
-html:not(.js) .spring {
-  min-height: 36rem;
+.lit .world {
+  visibility: visible;
 }
-html:not(.js) .stop:not(.spring) {
-  display: block;
-  min-height: 0;
-  padding: 2rem max(1.5rem, calc(50vw - 18rem)) 3rem;
+html:not(.developing, .lit) .front :is(.live, .view) {
+  display: none;
 }
-.front .scroll .apps-nav button {
-  min-width: 44px;
-  min-height: 44px;
+.front :where(a, button) {
+  color: inherit;
 }
-.lit .bank {
+.front .skip:focus-visible {
+  color: #12282c;
+  background: #f3ead6;
+}
+.front .menu {
+  --menu-foot: 0;
   position: relative;
-  isolation: isolate;
 }
-.lit .bank::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: -3rem 0 -2.5rem;
-  background: linear-gradient(transparent, #001c24da 4rem, #011c23e3 calc(100% - 4rem), transparent);
+.front .menu a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
 }
-@media (max-width: 25rem) {
-  .front .scroll .apps-nav {
-    margin-inline: -0.78rem;
-    justify-content: center;
-  }
+.front .stop {
+  position: relative;
 }
-@media (max-width: 23rem) {
-  .front .scroll .apps-nav .dot {
-    display: none;
-  }
+.js .pool {
+  min-height: 100svh;
 }
-.crossing {
-  margin-top: 0.6rem;
-  display: flex;
-  justify-content: space-between;
+.pool .words {
+  padding: 0 7vw max(1.4rem, 3.4svh);
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(1.12rem, 1.6vw, 1.6rem);
+  line-height: 1.38;
+  --aside-side: auto;
+  --aside-gap: min(0.55rem, 1svh);
+}
+.pool h1 {
+  margin: 0.4em auto;
+  padding-inline: var(--gutter);
+  text-align: center;
+  font: 700 clamp(2.6rem, 11vw, 7rem) / 1 var(--head);
+}
+:is(.lit, .developing) .pool {
+  display: grid;
+  grid-template-rows: auto minmax(12rem, 1fr) auto;
+}
+/* the name is made of petals. The heading keeps its place, for whoever has it read aloud */
+:is(.lit, .developing) .pool h1 {
+  margin: 0;
+  padding: 0;
+  font-size: 0;
+  width: 100%;
+  height: 100%;
+  color: transparent;
+  overflow: hidden;
+}
+:is(.lit, .developing) .stop {
+  margin-bottom: var(--way);
+}
+:is(.lit, .developing) .pool {
+  --way: 205svh;
+}
+:is(.lit, .developing) .paper {
+  --way: 310svh;
+}
+:is(.lit, .developing) .night {
+  margin-bottom: 0;
+}
+.front [data-tap] {
+  font: inherit;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted 1px;
+  text-underline-offset: 0.28em;
+}
+.front [data-tap]:hover {
+  text-decoration-style: solid;
+}
+
+/* ---- something in the water with words on it ---- */
+.stop:not(.pool) {
+  padding: 2.4rem var(--gutter);
+}
+:is(.lit, .developing) .stop:not(.pool) {
+  display: grid;
+  min-height: 100svh;
+  padding: 0;
+  grid-template: var(--room, 46svh) auto / minmax(0, 1fr);
+}
+:is(.lit, .developing) .board {
+  margin: 0 var(--lane) 0 0;
+  padding: 1.5rem 0.9rem 1.7rem 1.35rem;
+}
+:is(.lit, .developing) .slate .board {
+  margin: 0 0 0 var(--lane);
+  padding: 1.9rem 1.35rem 2rem 1.5rem;
+}
+.front .stop:not(.pool) h2 {
+  font: 700 clamp(1.62rem, 2.5vw, 2.7rem) / 1.14 var(--head);
+  margin: 0 0 0.35em;
+  text-wrap: balance;
+}
+.front h3 {
+  font: 700 clamp(1.3rem, 1.8vw, 1.8rem) / 1.18 var(--head);
+  margin: 0 0 0.15em;
+}
+.words p + p {
+  margin-top: 0.45em;
+}
+.front .go,
+.find a {
+  display: inline-flex;
   align-items: center;
-  gap: 0.2rem 0.8rem;
+  min-height: 44px;
+  min-width: 44px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
+}
+.line {
+  display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
 }
-.crossing button[data-sail] {
-  padding: 0.5rem 0.88rem;
+.front .listings {
+  margin: 0.5rem 0 0;
 }
-.crossing button:active {
-  background: #642313;
+.listings li {
+  border-top: 1px solid var(--line);
 }
-@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
-  .front .stop[data-stop='studio'] {
-    padding-bottom: 1.8rem;
-  }
-  [data-stop='studio'] .pool {
-    height: clamp(11rem, min(68vw, 33svh), 27rem);
-  }
-  [data-stop='studio'] .scroll {
-    font-size: 1rem;
-    line-height: 1.42;
-    padding-block: 1.46rem 1.1rem;
-  }
-  .scroll #h-s {
-    margin: 0 0 0.55rem;
-    font-size: 1.34rem;
-  }
-  .scroll .crossing {
-    margin-top: 0.4rem;
-  }
-  .crossing button[data-sail] {
-    font-size: 0.97rem;
-    padding-inline: 0.72rem;
-  }
-  .scroll .apps {
-    padding-top: 0.65rem;
-    margin-bottom: 0;
-  }
-  .front .scroll .apps-nav {
-    margin-block-start: 0;
-    justify-content: center;
-  }
+.listings li a {
+  display: block;
+  min-height: 44px;
+  padding: 0.55rem 0 0.6rem;
+  line-height: 1.3;
+  text-decoration: none;
 }
-@media (max-width: 23rem), (max-height: 42rem) and (orientation: portrait) {
-  .crossing button[data-sail] {
-    padding-inline: 0.5rem;
-  }
-  .scroll #h-s {
-    font-size: 1.17rem;
-  }
-  .scroll .crossing {
-    gap: 0 0.5rem;
-  }
+.listings li a span {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
-@media (max-width: 23rem), (max-height: 44rem) and (orientation: portrait) {
-  [data-stop='studio'] .scroll {
-    font-size: 0.96rem;
-    line-height: 1.38;
-    padding: 1.45rem 1.24rem 1.1rem;
-  }
-  .scroll .apps.one-by-one {
-    position: relative;
-    padding-top: 0;
-  }
-  .scroll .apps.one-by-one h3 {
-    min-height: 45px;
-    padding: 0.4rem 6rem 0.4rem 0;
-    align-content: center;
-    overflow-wrap: anywhere;
-    font-size: 1.15rem;
-    margin-bottom: 0;
-  }
-  .front .scroll .apps-nav {
-    position: absolute;
-    top: 0;
-    right: -0.45rem;
-    margin: 0;
-  }
-  .front .scroll .apps-nav .dot {
-    display: none;
-  }
+.listings li a:hover span {
+  text-decoration-thickness: 2px;
 }
-.inner {
+.listings li small {
+  display: block;
+  margin-top: 0.16em;
+  color: var(--soft);
+  font-size: max(0.88em, 0.9rem);
+}
+.front .find {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+}
+/* the app of the day comes first, right under what is played with it */
+.raft .words {
   display: flex;
   flex-direction: column;
 }
-.inner .mast {
+.raft .words > * {
+  flex: none;
+}
+.apps {
   order: -1;
+  position: relative;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
 }
-.inner .flyleaf {
-  display: block;
-  width: 100%;
-  height: clamp(6.4rem, 11vw, 11.8rem);
-  border-block: 4px double #e6bd82;
-  background: #113736;
+.front .one-by-one .app h3 {
+  padding-right: 6.4rem;
+  min-height: 46px;
+  align-content: center;
 }
-.front .scroll > p.aside:has(> button[data-tap]) {
-  --aside-gap: 0;
-  margin-bottom: clamp(0.62rem, 1.9svh, 1.28rem);
+.front .one-by-one > .apps-nav {
+  position: absolute;
+  inset: 0 0 auto auto;
+  margin: 0;
+  gap: 0.4rem;
+}
+.front .apps-nav .dot {
+  display: none;
+}
+.front .apps-nav [data-step] {
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid #ffd9b0;
+  border-radius: 50%;
+  color: #fff1dd;
+  background: #2a120860;
+}
+/* ink on paper that has been folded once too often */
+:is(.lit, .developing) .paper {
+  --ink: #1c2a33;
+  --soft: #44525a;
+  --line: transparent;
+  --focus: #a02a14;
+  color: var(--ink);
+}
+:is(.lit, .developing) .paper .board {
+  padding: 0.6rem 0.5rem 1rem 0.55rem;
+}
+:is(.lit, .developing) .paper [data-slip] {
+  margin: 0 0 0.95rem;
+  padding: 0.35rem 1rem 0.4rem;
+  border: 0;
+}
+:is(.lit, .developing) .paper .line {
+  padding-block: 0.7rem 0.3rem;
+}
+:is(.lit, .developing) .paper .aside {
+  --aside-ink: #fff3e2;
+  --aside-mark: #ffd2a0;
+  padding-inline: 1rem;
+}
+:is(.lit, .developing) .night {
+  --room: 60svh;
+}
+.night .words {
+  padding: 0.4rem clamp(1.3rem, 6vw, 2.6rem) 1rem;
+}
+.front .night h2 {
+  margin-bottom: 0;
+}
+/* while the thing under the words isn't made yet */
+:is(.lit, .developing) .stop:not(.made) .board {
+  background: #0b2530;
+}
+:is(.lit, .developing) .paper:not(.made) .board {
+  background: #efe6d0;
 }
 
-/* Let the rollers reach the sides of the pond on a narrow screen. */
-.scroll .index-heading + .leaves {
-  margin-top: 0.48rem;
-}
-@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
-  .front main .stop.near {
-    padding: 3.55rem clamp(1.1rem, 4.9vw, 2.3rem) 2.15rem;
+/* ---- a window that is wider than high ---- */
+@media (min-aspect-ratio: 1/1) and (min-width: 44rem) {
+  .pool .words {
+    padding: 0 5vw max(1.4rem, 4svh);
   }
-  .near .pool {
-    height: clamp(11.25rem, min(70vw, 26svh), 26rem);
+  :is(.lit, .developing) .stop:not(.pool) {
+    grid-template: 0 minmax(100svh, auto) / minmax(0, 1fr);
+    align-items: center;
   }
-  .near .scroll {
-    padding: 1.35rem clamp(1.05rem, 5vw, 2.6rem) 1.58rem;
-    outline-offset: -0.57rem;
-    line-height: 1.4;
+  .view {
+    height: 0;
   }
-  .near .scroll p {
-    text-wrap: pretty;
+  :is(.lit, .developing) .board,
+  :is(.lit, .developing) .slate .board {
+    width: min(33rem, 42vw);
+    padding: 2.4rem 2.5rem;
+    margin: 0;
   }
-  .near .scroll .aside {
-    --aside-gap: 0;
+  :is(.lit, .developing) .stop .board {
+    justify-self: start;
+    margin-left: 6vw;
   }
-  .front .near .scroll > p.aside:has(> button[data-tap]) {
-    margin-bottom: 0.25rem;
+  :is(.lit, .developing) .slate .board {
+    justify-self: end;
+    margin: 0 6vw 0 0;
   }
-  .scroll #h-t {
-    margin-bottom: 0.42rem;
+  :is(.lit, .developing) .paper .board {
+    padding: 1rem;
   }
-  .near .scroll .leaves {
-    margin-top: 0.53rem;
+  :is(.lit, .developing) .night.stop {
+    grid-template: 66svh auto / minmax(0, 1fr);
   }
-  .near .leaves a {
-    padding-block: 0.39rem;
-    line-height: 1.25;
+  .night .words {
+    width: min(74rem, 92vw);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 3rem;
+    align-items: baseline;
   }
-  .near .leaves a span {
-    margin-top: 0.15rem;
+  .night .words > .aside {
+    grid-column: 2;
+  }
+  .night .words > .find:last-child {
+    grid-column: 2;
   }
 }

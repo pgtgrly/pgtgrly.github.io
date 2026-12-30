@@ -1,273 +1,392 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Kohaku, sanke, golden ogon and a dark carp. A tail beats behind each turning body.
-// The long fins catch the beat a moment later. Scales and flecks only have to be inked once.
-import {
-  cos,
-  sin,
-  TAU,
-  hypot,
-  atan2,
-  min,
-  max,
-  abs,
-  clip,
-  mix,
-  random,
-  place,
-  oval,
-  brush,
-  line,
-  wash,
-  bloom,
-  spray,
-} from './paintbox.js';
-import { block } from './stock.js';
+// Everything here that has scales. One program draws them all: the koi, those that come the other way, and what the koi
+// becomes. A body is a line of joints and a skin around it. The joints of the two that matter come from scripts, through a
+// small picture of numbers. A shoal needs no such line: each of those knows only where it is, and bends by itself.
+//
+//   const f = fishes(kit, full);
+//   f.spine(which, joints, n)     which: KOI or DRAGON. eight numbers a joint: place, how thick, which way is up, how far along
+//   f.draw(values, which, { … })  see `HOW`
+//   f.shoal(places, n)            eight numbers each: x, y, z, where it heads, how far its tail is, how long, dye, how fast
+import { HEAD, RIVER, WATER, LIT, FINISH, PLACE, cut } from './glsl.js';
 
-const COATS = [
-  ['#fff1da', '#ff431b', '#d4280d', '#fc9975'],
-  ['#fff0d6', '#e62d11', '#172132', '#f7b479'],
-  ['#ffac2e', '#ffe76d', '#e95b12', '#ffcf61'],
-  ['#152f40', '#244052', '#fa572a', '#6e9c99'],
-];
-const body = new Path2D(
-  'M-128 -10C-91 -23 -63 -32 -29 -30C-6 -29 20 -22 30 -10Q41 0 30 10C20 22 -6 29 -29 30C-63 32 -91 23 -128 10Q-131 0 -128 -10Z',
-);
+export const KOI = 0,
+  DRAGON = 1,
+  SHOAL = 2,
+  JOINTS = 512;
 
-function patch(c, x, y, w, h, r, colour) {
-  c.fillStyle = colour;
-  c.beginPath();
-  for (let i = 0; i < 90; i++) {
-    const a = (i / 90) * TAU;
-    const grow = 1 + 0.11 * sin(5 * a + 2.4) + 0.09 * cos(8 * a) + 0.075 * r();
-    c.lineTo(x + w * grow * cos(a), y + h * grow * sin(a));
+const FORM = `
+uniform vec4 body;    // which row of the picture, how many joints, 0 a koi / 1 a dragon, 1: a shoal
+uniform vec4 fin;     // how far the side fins stand out, how they beat, how much everything ripples, how long the veils are
+uniform float ember;  // how much it shines by itself
+uniform vec4 clock;   // seconds, 1: this is the sun's picture, how much of the head is a koi's, how gold it is
+`;
+const VERTEX = `${HEAD}
+in vec3 at;          // along, round, which part: 0 skin, 1 tail, 2 3 side fins, 4 5 the small ones, 6 back, 7 8 mane
+in vec4 own0, own1;
+${RIVER}
+${FORM}
+uniform sampler2D spine;
+out vec3 p, n, tail;
+out vec4 skin;       // how far along in units of its own thickness, round, how far along 0 to 1, how thick it is there
+flat out float part;
+flat out vec4 mine;
+${PLACE}
+void line(float s, out vec3 P, out vec3 T, out vec3 U, out vec2 R) {
+  if (body.w > 0.5) {
+    float len = own1.y, w = own1.x;
+    float x = s * len, bend = sin(w - s * 4.6) * (0.02 + 0.11 * s * s) * len, slope = (-4.6 * cos(w - s * 4.6) * (0.02 + 0.11 * s * s) + 0.22 * s * sin(w - s * 4.6));
+    vec2 h = vec2(sin(own0.w), -cos(own0.w)), side = vec2(-h.y, h.x);
+    P = own0.xyz + vec3(-h.x * x + side.x * bend, 0.0, -h.y * x + side.y * bend);
+    T = normalize(vec3(-h.x + side.x * slope, 0.0, -h.y + side.y * slope));
+    U = vec3(0, 1, 0);
+    R = vec2(len, x / len);
+    return;
   }
-  c.closePath();
-  c.fill();
+  float last = body.y - 1.0, x = clamp(s, 0.0, 1.0) * last;
+  int i = int(min(floor(x), last - 1.0)), row = int(body.x), m = int(last);
+  float f = x - float(i);
+  vec4 a = texelFetch(spine, ivec2(max(0, i - 1), row), 0), b = texelFetch(spine, ivec2(i, row), 0), c = texelFetch(spine, ivec2(i + 1, row), 0), d = texelFetch(spine, ivec2(min(m, i + 2), row), 0);
+  vec4 ub = texelFetch(spine, ivec2(i, row + 1), 0), uc = texelFetch(spine, ivec2(i + 1, row + 1), 0);
+  vec3 q0 = 2.0 * b.xyz, q1 = c.xyz - a.xyz, q2 = 2.0 * a.xyz - 5.0 * b.xyz + 4.0 * c.xyz - d.xyz, q3 = 3.0 * b.xyz - a.xyz - 3.0 * c.xyz + d.xyz;
+  P = 0.5 * (q0 + f * (q1 + f * (q2 + f * q3)));
+  T = normalize(q1 + f * (2.0 * q2 + 3.0 * f * q3) + vec3(1e-5, 0, 0));
+  U = mix(ub.xyz, uc.xyz, f);
+  U = normalize(U - T * dot(U, T));
+  R = vec2(mix(b.w, c.w, f), mix(ub.w, uc.w, f));
 }
-function coat(c, id) {
-  c.translate(138, 44);
-  const [base, hi, dark] = COATS[id],
-    r = random(20 + id);
-  c.save();
-  c.clip(body);
-  c.fillStyle = base;
-  c.fillRect(-132, -36, 176, 72);
-  if (id === 0) {
-    patch(c, 4, -2, 18, 16, r, hi);
-    patch(c, -34, -14, 22, 22, r, hi);
-    patch(c, -47, 11, 13, 11, r, dark);
-    patch(c, -106, -3, 14, 24, r, hi);
-    patch(c, -82, 12, 15, 19, r, hi);
+// half as wide, half as high as at s. x wide, y how high above the line, z how low below it
+vec3 girth(float s) {
+  if (body.z < 0.5) {
+    float t = clamp(s / 0.74, 0.0, 1.0);          // the last quarter is the tail's
+    float nose = 1.0 - pow(1.0 - min(1.0, t / 0.36), 2.5);
+    float rest = 1.0 - 0.86 * pow(clamp((t - 0.30) / 0.72, 0.0, 1.0), 1.3);
+    float w = pow(nose, 0.62) * rest;
+    return vec3(0.098 * w + 0.006, 0.098 * w * (0.86 + 0.3 * smoothstep(0.05, 0.4, t)) + 0.006, 0.088 * w + 0.004);
+  }
+  // a dragon is as thick as its line says, and thin at both ends
+  float w = mix(smoothstep(0.0, 0.02, s) * 0.42 + 0.58, pow(clamp(s / 0.03, 0.0, 1.0), 0.55), clock.z) * pow(smoothstep(1.001, 0.90, s), 0.75);
+  return vec3(w, w * 0.95, w * 0.9) * 1.0;
+}
+void main() {
+  part = at.z;
+  mine = own1;
+  int k = int(at.z + 0.5);
+  vec3 P, T, U;
+  vec2 R;
+  float t = clock.x;
+  if (k == 0) {
+    float s = body.z < 0.5 ? at.x * 0.76 : at.x;
+    line(s, P, T, U, R);
+    vec3 S = cross(U, T), g = girth(s), e = girth(min(1.0, s + 0.004));
+    float a = at.y * 6.2831853, c = cos(a), d = sin(a), high = c > 0.0 ? g.y : g.z;
+    // a little squarer than an egg
+    p = P + (S * d * g.x + U * c * high) * R.x;
+    n = normalize(S * d / g.x + U * c / high) + T * (body.z < 0.5 ? clamp((g.x - e.x) / 0.004, -1.0, 6.0) : 0.0) * (s < 0.2 ? 1.0 : 0.6);
+    n = normalize(n);
+    skin = vec4(body.z < 0.5 ? s : R.y, a, s, g.x * R.x);
+  } else if (k == 1) {
+    // the tail's veil hangs on the line itself, and lies half flat
+    float s = 0.70 + at.x * 0.30, v = at.y * 2.0 - 1.0;
+    line(s, P, T, U, R);
+    vec3 S = cross(U, T);
+    float open = mix(0.022, 0.20, pow(at.x, 0.8)) * (0.85 + 0.15 * fin.x);
+    float ripple = sin(t * 5.0 - at.x * 5.0 + v * 2.0 + own1.x) * 0.035 * at.x * fin.z;
+    p = P + (S * v * open * 0.92 + U * (v * open * 0.34 + ripple) + T * abs(v) * at.x * 0.10) * R.x;
+    n = normalize(U - S * 0.34 * v + T * 0.2 * sin(at.x * 7.0 + t * 5.0));
+    skin = vec4(at.x, at.y, s, 0.0);
+  } else if (k < 6) {
+    bool small = k > 3;
+    float side = (k == 2 || k == 4) ? 1.0 : -1.0, s = small ? 0.40 : 0.185;
+    line(s, P, T, U, R);
+    vec3 S = cross(U, T) * side, g = girth(s);
+    // a fan of rays. It folds back when there is work to do
+    float wide = small ? 0.75 : 1.15, first = mix(0.16, small ? 0.5 : 0.72, fin.x), th = first + (at.y - 0.5) * wide * mix(0.45, 1.0, fin.x) + (small ? 0.0 : fin.y * 0.30);
+    float len = (small ? 0.12 : 0.225) * (1.0 - 0.36 * at.y) * fin.w, r = at.x * len;
+    float bend = at.x * at.x;
+    vec3 way = T * cos(th) + S * sin(th);
+    p = P + (S * g.x * 0.80 - U * g.z * 0.35 + way * r + T * bend * len * 0.35 * (1.0 - fin.x * 0.5)) * R.x;
+    p += U * (sin(t * 4.2 - at.x * 3.4 + at.y * 4.0 + side + own1.x) * 0.030 * at.x * fin.z - bend * 0.05 + fin.y * 0.07 * at.x) * R.x;
+    n = normalize(U + S * 0.25 + T * 0.25 * cos(t * 4.2 - at.x * 3.4 + at.y * 4.0));
+    skin = vec4(at.x, at.y, s, 0.0);
+  } else if (k == 6) {
+    // along the back. From above it is a line, so it leans over
+    float s = 0.27 + at.y * 0.26;
+    line(s, P, T, U, R);
+    vec3 S = cross(U, T), g = girth(s);
+    float lean = 0.55 * sin(t * 2.1 + at.y * 3.0 + own1.x) + 0.35, high = 0.085 * (1.0 - 0.55 * at.y) * at.x * smoothstep(0.0, 0.10, at.y + 0.02);
+    p = P + (U * (g.y * 0.96 + high * cos(lean)) + S * high * sin(lean) + T * at.x * 0.07) * R.x;
+    n = normalize(S + U * 0.6);
+    skin = vec4(at.x, at.y, s, 0.0);
   } else {
-    for (let i = 0; i < 13; i++) {
-      const a = 23 - r() * 144;
-      patch(c, a, r() * 45 - 22, r() * 13 + 4, r() * 23 + 6, r, i % 3 ? hi : dark);
+    float side = k == 7 ? 1.0 : -1.0, s = at.x;
+    line(s, P, T, U, R);
+    vec3 S = cross(U, T) * side, g = girth(s);
+    float len = R.x * g.x * (0.95 + 0.35 * sin(R.y * 1.7)) * at.y, w = sin(t * 3.0 - R.y * 2.1 + side) * 0.35;
+    p = P + U * g.y * R.x * 0.9 + (S * (0.75 + 0.2 * w) + U * 0.45) * len + T * len * (0.7 + 0.3 * w);
+    n = normalize(U - S * 0.5);
+    skin = vec4(R.y, at.y, s, R.x);
+  }
+  tail = T;
+  if (clock.y > 0.5) {
+    gl_Position = vec4((vec3(dot(dim[0], p), dot(dim[1], p), dot(dim[2], p)) + dimAt) * 2.0 - 1.0, 1.0);
+    return;
+  }
+  p = swims(p);
+  gl_Position = seen(p);
+}`;
+
+const FRAGMENT = `${HEAD}
+in vec3 p, n, tail;
+in vec4 skin;
+flat in float part;
+flat in vec4 mine;
+out vec4 o;
+${RIVER}
+${WATER}
+${LIT}
+${FINISH}
+${FORM}
+// Scales lie on each other like tiles, and the front one covers the next. x: how far along its own scale, y: how near the edge,
+// z: dark, where the scale before ends. lean: which way it is tilted
+vec3 scales(vec2 q, float round, out vec2 lean, out vec2 id) {
+  float i = floor(q.x);
+  vec3 r = vec3(0.5, 0, 1);
+  lean = vec2(0);
+  id = vec2(i, 0);
+  float over = 9.0;
+  bool found = false;
+  for (int k = -1; k < 2; k++) {
+    float row = i + float(k), odd = mod(row, 2.0) * 0.5;
+    for (int m = 0; m < 2; m++) {
+      float c = floor(q.y - odd) + float(m) + odd;
+      vec2 d = q - vec2(row, c);
+      d.y *= 1.12;
+      float l = length(d) / 1.12;
+      if (d.x < -0.55) continue;
+      if (!found) {
+        if (l < 1.0) { found = true; r.x = l; r.y = smoothstep(0.80, 0.97, l); lean = d; id = vec2(row, mod(c, round)); }
+        else over = min(over, l);
+      }
     }
   }
-  // The rows nearer the edge turn away from the light.
-  for (let i = 0; i < 15; i++)
-    for (let j = -4; j < 5; j++) {
-      const x = -12 - 8 * i - (j % 2) * 4,
-        y = j * 6.5;
-      c.beginPath();
-      c.moveTo(x, y - 5);
-      c.quadraticCurveTo(x - 12, y, x, y + 5);
-      c.lineWidth = 0.6;
-      c.strokeStyle = i % 2 === 0 ? '#390d1338' : '#381c182e';
-      c.stroke();
-      c.strokeStyle = '#fff9cb88';
-      c.translate(0.95, 0.3);
-      c.stroke();
-      c.translate(-0.95, -0.3);
-      if (r() < 0.33) oval(c, x - 4, y, 2.2, 1.5, '#fff5ce47');
+  r.z = smoothstep(1.0, 1.20, over);
+  return r;
+}
+// the second colour of one in a shoal
+vec3 patches(float h) { return h < 0.34 ? vec3(0.95, 0.88, 0.78) : h < 0.6 ? vec3(0.92, 0.86, 0.75) : h < 0.82 ? vec3(0.95, 0.90, 0.84) : h < 0.93 ? vec3(0.80, 0.07, 0.01) : vec3(0.80, 0.20, 0.03); }
+float hash(vec2 q) { vec3 a = fract(vec3(q.xyx) * 0.1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
+void main() {
+  if (clock.y > 0.5) { o = vec4(1); return; }
+  vec3 v = normalize(eye - p), N = normalize(n), T = normalize(tail);
+  vec3 c, red = vec3(0.80, 0.035, 0.012);
+  float a = 1.0, gloss = 0.7, thin = 0.0, open = 1.0, shine = 0.0;
+  int k = int(part + 0.5);
+  float dragon = body.z;
+  // of a shoal each has its own coat: gold, orange, red and white, one in a while nearly black
+  vec3 pearl = vec3(0.93, 0.90, 0.86), dye = pearl;
+  if (body.w > 0.5) {
+    float h = mine.z;
+    dye = h < 0.34 ? vec3(0.95, 0.30, 0.02) : h < 0.6 ? vec3(0.98, 0.52, 0.05) : h < 0.82 ? vec3(0.85, 0.09, 0.015) : h < 0.93 ? vec3(0.90, 0.75, 0.55) : vec3(0.06, 0.05, 0.06);
+  }
+  if (k == 0) {
+    float s = skin.z, up = cos(skin.y), side = sin(skin.y);
+    vec3 S = normalize(cross(N, T));
+    if (dragon < 0.5) {
+      c = dye;
+      float cloud = texture(stuff, vec2(s * 0.9 + mine.z * 7.0, skin.y * 0.11 + mine.z * 3.0)).b;
+      if (body.w > 0.5) c = mix(c, patches(mine.z), smoothstep(0.54, 0.60, cloud) * step(0.35, fract(mine.z * 17.0)));
+      // the crown
+      vec2 d = vec2((s - 0.112) / 0.047, side / 0.60 * (0.6 + s * 3.6));
+      float spot = length(d) * (1.0 + 0.05 * sin(atan(d.y, d.x) * 5.0) + 0.03 * sin(atan(d.y, d.x) * 9.0 + 1.0));
+      float head = smoothstep(0.205, 0.178, s + 0.018 * abs(side));
+      if (body.w < 0.5) c = mix(c, red, smoothstep(1.03, 0.95, spot) * step(0.0, up));
+      vec2 lean, id;
+      vec2 q = vec2(s * 43.0, skin.y / 6.2831853 * 26.0);
+      vec3 r = scales(q, 26.0, lean, id);
+      float on = (1.0 - head) * smoothstep(-0.75, -0.2, up);
+      N = normalize(N + on * ((T * (0.10 + 0.30 * r.y) + (T * lean.x + S * lean.y * -1.0) * 0.22) - T * (1.0 - r.z) * 0.3));
+      c *= mix(1.0, (0.80 + 0.22 * r.z) * (1.0 + 0.10 * r.y) * (0.93 + 0.14 * hash(id)), on);
+      // a net of blue shows between the scales of the back
+      c = mix(c, c * vec3(0.62, 0.72, 0.86), on * (1.0 - r.z) * 0.7 * smoothstep(0.2, 0.9, up));
+      shine = on * r.y * 0.35;
+      // the lid of the gills, nostrils, the mouth, and an eye on each side
+      float gill = abs(s - 0.198 - 0.02 * cos(skin.y * 1.0));
+      c *= 1.0 - 0.35 * smoothstep(0.008, 0.0, gill) * smoothstep(0.35, 0.8, abs(side));
+      vec2 nose = vec2((s - 0.036) / 0.007, (abs(side) - 0.42) / 0.10);
+      c *= 1.0 - 0.75 * smoothstep(1.0, 0.5, length(nose)) * step(0.0, up);
+      vec2 e = vec2((s - 0.078) / 0.0175, (abs(skin.y > 3.14159 ? 6.2831853 - skin.y : skin.y) - 1.18) / 0.30);
+      float l = length(e);
+      if (l < 1.25) {
+        c = mix(c, vec3(0.75, 0.62, 0.38), smoothstep(1.2, 1.05, l));
+        c = mix(c, vec3(0.012, 0.012, 0.018), smoothstep(0.92, 0.80, l));
+        N = normalize(N + (T * e.x + S * -e.y * sign(side)) * 0.5);
+        gloss = 0.95;
+      }
+      thin = 0.25;
+    } else {
+      float round = 14.0, big = skin.w * 6.2831853 / round;
+      // so that no scale is cut in two all scales are counted along the line, in its own thickness
+      vec2 lean, id;
+      vec2 q = vec2(skin.x, skin.y / 6.2831853 * round);
+      vec3 r = scales(q, round, lean, id);
+      float belly = smoothstep(-0.52, -0.62, up), gold = clamp(clock.w + (hash(id) - 0.5) * 0.35 * clock.w, 0.0, 1.0);
+      float grow = 0.5 + 0.5 * sin(r.x * 44.0);
+      vec3 deep = mix(pearl, vec3(0.78, 0.30, 0.055), gold * smoothstep(0.95, -0.35, up)), edge = mix(pearl, vec3(1.0, 0.70, 0.22), gold);
+      c = mix(deep, edge, 0.25 + 0.75 * r.y);
+      c *= (0.35 + 0.65 * r.z) * (0.84 + 0.32 * hash(id)) * (0.90 + 0.10 * grow);
+      N = normalize(N + T * (0.12 + 0.35 * r.y) + (T * lean.x - S * lean.y) * 0.30 - T * (1.0 - r.z) * 0.4 + S * (texture(stuff, q * 0.6).b - 0.5) * 0.25);
+      // what is under it are plates, right across
+      float plate = fract(skin.x * 0.5), pe = smoothstep(0.80, 0.98, plate);
+      vec3 pc = vec3(0.93, 0.78, 0.52) * (0.60 + 0.4 * smoothstep(0.0, 0.22, plate)) + vec3(0.2, 0.1, 0.02) * pe;
+      c = mix(c, pc, belly);
+      N = normalize(mix(N, normalize(n) + T * (0.5 * pe - 0.2), belly));
+      shine = r.y * 0.6 * (1.0 - belly);
+      gloss = 0.82;
+      thin = 0.3;
+      // while its head is still a koi's, it still has its spot
+      if (clock.z > 0.5) {
+        vec2 d = vec2((s - 0.012) / 0.006, side / 0.55);
+        c = mix(c, red, smoothstep(1.04, 0.94, length(d)) * step(0.0, up));
+      }
     }
-  spray(c, r, 690, -135, -32, 175, 62, '#ffeca856', 0.77);
-  c.fillStyle = wash(
-    c,
-    0,
-    -32,
-    0,
-    31,
-    '#18202e70',
-    '#75453104',
-    '#ffffff1e',
-    '#f3dda000',
-    '#2e182055',
-    '#073543b0',
-  );
-  c.fillRect(-135, -36, 180, 72);
-  c.restore();
-  line(c, body, '#49231152', 0.65);
-  line(c, 'M-114 -13Q-40 -44 15 -20', '#fff5c8aa', 1.4);
-  const eye = bloom(c, 0, 0, 4, '#080e1e', '#191924', '#f9c958', '#622209');
-  for (const side of [-1, 1]) {
-    c.save();
-    c.scale(1, side);
-    // Cut of the gill plate and the two small barbels on each side of the mouth.
-    line(c, 'M-9 7Q-19 25 -6 28', '#5126176b', 1.1);
-    line(c, 'M-7 5Q-17 24 -5 27', '#fff0c595', 1.6);
-    line(c, 'M31 6Q37 13 26 20Q25 22 28 23', id === 3 ? '#f5ab69' : '#ffa370', 1.25);
-    line(c, 'M32 6Q33 11 28 12', '#ffb887', 0.85);
-    c.save();
-    c.translate(16.2, 19.1);
-    oval(c, 0, 0, 5, 4.1, '#a26233', -0.55);
-    oval(c, 0, 0, 4.15, 3.9, eye, -0.55, '#36281f', 0.6);
-    oval(c, 0, 0, 2.62, 2.2, '#080f18');
-    oval(c, 1.18, -1.3, 1, 1, '#fffce4');
-    c.restore();
-    oval(c, 26, 8, 1.75, 0.85, '#551d17bc', -0.5);
-    line(c, 'M12 12 Q16 15 24 13', '#ffffffb0', 1.15);
-    c.restore();
+  } else if (k < 7) {
+    // a fin: rays, and skin between them that is nearly not there
+    float r = skin.x, w = skin.y, rays = k == 1 ? 26.0 : 13.0;
+    float ray = abs(fract(w * rays) - 0.5) * 2.0, thread = smoothstep(0.55, 0.95, ray);
+    float edge = k == 1 ? 1.0 - 0.42 * exp(-pow((w - 0.5) / 0.17, 2.0)) - 0.10 * abs(w * 2.0 - 1.0) : 1.0 - 0.16 * pow(abs(w * 2.0 - 1.0), 2.0);
+    edge -= 0.035 * (1.0 - ray) + 0.02 * sin(w * 31.0);
+    a = smoothstep(edge, edge - 0.05, r) * smoothstep(0.0, 0.04, w) * smoothstep(1.0, 0.96, w);
+    if (a < 0.01) discard;
+    vec3 base = body.w > 0.5 ? mix(dye, vec3(1.0, 0.75, 0.5), 0.35) : pearl;
+    c = mix(base * 1.0, base * 0.86, thread);
+    a *= mix(0.92, 0.42, smoothstep(0.0, 0.75, r)) + 0.30 * thread * (1.0 - 0.4 * r);
+    a = min(a, 0.95);
+    gloss = 0.5;
+    thin = 1.0;
+    N *= sign(dot(N, v));
+  } else {
+    // tongues of a mane, red with a tip of fire
+    float x = skin.x * 0.42, f = fract(x), w = skin.y, id = floor(x);
+    float lean = clamp(f - w * 0.35, 0.0, 1.0), tongue = 1.0 - pow(abs(lean * 2.0 - 0.62) / 0.62, 1.4);
+    float h = tongue * (0.72 + 0.4 * hash(vec2(id, 3.0)));
+    a = smoothstep(h, h - 0.10, w) * smoothstep(0.995, 0.97, skin.z) * smoothstep(0.004, 0.02, skin.z);
+    if (a < 0.02) discard;
+    c = mix(vec3(0.62, 0.02, 0.01), vec3(1.0, 0.36, 0.05), smoothstep(0.1, 0.95, w));
+    thin = 1.0;
+    gloss = 0.4;
+    N *= sign(dot(N, v));
   }
-  line(c, 'M32 -7Q42 0 32 7', id === 3 ? '#bc6e48' : '#ed915b', 1.85);
-  line(c, 'M27 -4Q30 0 27 4', '#ffeecccc', 1.5);
-  // Narrow dorsal fin, seen almost edge on from the bridge.
-  brush(c, 'M-23 1C-53 -1 -87 -10 -103 -6Q-85 2 -23 1Z', '#ffdfb2aa', '#fffdcb', 1.1);
-  for (let j = 0; j < 19; j++) line(c, 'M' + (-34 - j * 3.3) + ' 1l-9 ' + (-1 - j * 0.25), '#78230d66', 0.65);
-}
-function fan(c, id, tail) {
-  c.translate(85, 60);
-  const [base, hi, , rim] = COATS[id];
-  const path = tail
-    ? 'M2 -6C-25 -12 -38 -37 -74 -38Q-64 -22 -54 -13L-42 0Q-57 20 -73 38Q-30 36 1 6Z'
-    : 'M1 0Q-3 24 -24 35Q-43 41 -54 30C-48 8 -27 0 1 0Z';
-  c.save();
-  c.clip(new Path2D(path));
-  c.fillStyle = wash(c, 0, 0, -75, 0, base, rim + 'dd', base + '99', rim + '66');
-  c.fillRect(-82, -48, 96, 96);
-  const n = tail ? 37 : 22;
-  for (let i = 0; i <= n; i++) {
-    const v = i / n;
-    const endx = tail ? -77 : -3 - v * 58,
-      endy = tail ? v * 87 - 43 : 48;
-    const sweep = tail ? (v - 0.5) * 17 : 9;
-    line(
-      c,
-      'M0 ' + (tail ? v * 8 - 4 : 0) + 'Q-21 ' + sweep + ' ' + endx + ' ' + endy,
-      i % 2 ? '#fff8d4d0' : hi + 'ae',
-      i % 2 ? 1 : 0.6,
-    );
-  }
-  c.restore();
-  line(c, path, '#ffecb5a6', 1.15);
-}
-function print(id) {
-  return {
-    head: block(190, 88, (c) => coat(c, id), 2),
-    fin: block(90, 120, (c) => fan(c, id, false), 1.6),
-    tail: block(90, 120, (c) => fan(c, id, true), 1.6),
+  float sun = shade(p + N * 0.04);
+  vec3 r = lit(c, p, N, v, sun, gloss, thin, open);
+  // the edges of scales catch the light, and what has turned to gold also holds some of its own
+  vec3 h = normalize(v + sunDir);
+  r += (sunCol * sun + horizon * 0.7) * shine * pow(max(0.0, dot(N, h)), 18.0) * mix(vec3(1), vec3(1.0, 0.72, 0.3), dragon * clock.w) * 0.6;
+  if (dragon > 0.5) r += c * ember;
+  r = wet(r, p, v, sun);
+  o = give(r, a);
+}`;
+
+export function fishes(kit, full) {
+  const { gl } = kit,
+    program = kit.program(cut(FRAGMENT, full), VERTEX, ['at', 'own0', 'own1']);
+  const spine = kit.texture(false, gl.NEAREST);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, JOINTS, 4, 0, gl.RGBA, gl.FLOAT, null);
+
+  // a net over u and v for one part, both ways round
+  const net = (out, along, round, part) => {
+    const base = out.at.length / 3;
+    for (let i = 0; i <= along; i++) for (let k = 0; k <= round; k++) out.at.push(i / along, k / round, part);
+    for (let i = 0; i < along; i++)
+      for (let k = 0; k < round; k++) {
+        const a = base + i * (round + 1) + k,
+          b = a + round + 1;
+        out.f.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    return out;
   };
-}
-function paintFish(c, f, time) {
-  const { look, id } = f;
-  const beat = sin(f.phase),
-    pivot = 0.12 * beat + 0.14 * f.bend;
-  const [base, hi, , rim] = COATS[id];
-  c.save();
-  c.translate(-110, 0);
-  c.rotate(pivot);
-  // The peduncle flexes in the same plane as the caudal fin.
-  place(c, -54, 0, 0.39 * sin(f.phase - 0.88) + 0.13 * f.bend, 1, () => {
-    c.drawImage(look.tail, -85, -60, 90, 120);
-  });
-  brush(c, 'M-57 -6Q-20 -9 10 -18L10 18Q-22 9 -57 6Z', wash(c, 0, -15, 0, 15, rim, base, base, rim));
-  brush(c, 'M-48 -6Q-39 -4 -31 -11L-25 10Q-36 11 -48 6Z', hi);
-  line(c, 'M-55 -5Q-36 -8 3 -14', '#fff2cead', 1.1);
-  c.restore();
-  for (const d of [-1, 1]) {
-    c.save();
-    c.scale(1, d);
-    const reach = 0.19 * sin(f.phase * 0.62 + d) + 0.1 * sin(time + d * 1.1);
-    place(c, -88, 15, 0.06 + reach, 0.58, () => c.drawImage(look.fin, -85, -60, 90, 120));
-    place(c, -15, 18, -0.21 + reach, 1, () => c.drawImage(look.fin, -85, -60, 90, 120));
-    c.restore();
-  }
-  c.drawImage(look.head, -138, -44, 190, 88);
-}
-// Each fish patrols a different part of the pond, banking toward a crumb when it lands.
-const swimlanes = [
-  [0.237, 0.421, 0.058, 0.212, 1.16, 1, 2.47],
-  [0.704, 0.441, 0.082, 0.214, 0.96, 1, 0.39],
-  [0.46, 0.233, 0.171, 0.109, 0.77, -1, -1.58],
-  [0.48, 0.698, 0.16, 0.085, 0.85, 1, 0.89],
-];
-// Above and below the title in a portrait frame.
-const streams = [
-  [0.5, 0.261, 0.31, 0.054, 1, -1.87],
-  [0.5, 0.681, 0.316, 0.052, 1, 1.16],
-  [0.555, 0.254, 0.255, 0.061, 1, 1.48],
-  [0.45, 0.72, 0.32, 0.074, 1, -2.01],
-];
-export function school() {
-  const fish = swimlanes.map((lane, id) => ({
-    id,
-    k: lane[4],
-    look: print(id),
-    phase: id * 1.9,
-    bend: 0,
-    theta: 0,
-    travel: 0,
-    fix: null,
-  }));
-  function target(s, f) {
-    const { i, narrow } = s;
-    const [x, y, rx, ry, sign, a] = f.lane;
-    const phase = a + sign * f.travel;
-    const px = x + rx * cos(phase);
-    const py = y + ry * sin(phase);
-    if (narrow && i > 0) {
-      const view = s.frame(i);
-      return [(px - 0.5) * view.w + view.x, view.y + (py - 0.5) * view.h * 1.36];
+  const many = gl.createBuffer(),
+    held = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, held);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(8), gl.STATIC_DRAW);
+  function mesh(skin, fins, each) {
+    const out = { at: [], f: [] };
+    skin(out);
+    const first = out.f.length;
+    fins(out);
+    const all = gl.createVertexArray();
+    gl.bindVertexArray(all);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out.at), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    if (each) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, many);
+      for (const i of [1, 2]) {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 1) * 16);
+        gl.vertexAttribDivisor(i, 1);
+      }
     }
-    return [px * s.W, py * s.H];
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(out.f), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { all, first, n: out.f.length };
   }
-  function size(s) {
-    for (const f of fish) {
-      f.lane = s.narrow ? streams[f.id] : swimlanes[f.id].filter((v, j) => j !== 4);
-      const [x, y] = target(s, f);
-      f.px = x;
-      f.py = y;
-      f.travel += 0.04;
-      const [dx, dy] = target(s, f);
-      f.travel -= 0.04;
-      f.theta = atan2(dy - y, dx - x);
-      f.fix = null;
-    }
-  }
-  function feed(s, x, y) {
-    const pair = fish.slice().sort((a, b) => hypot(x - a.px, y - a.py) - hypot(x - b.px, y - b.py));
-    for (const [i, f] of pair.slice(0, 2).entries())
-      f.fix = { x: x + 12 * (i ? 1 : -1), y: y + (i ? 10 : -10), until: s.t + 3.7 + i * 0.8 };
-  }
-  function tick(s, dt) {
-    const length = min(s.W, s.H);
-    for (const f of fish) {
-      f.travel += dt * (0.27 + 0.05 * f.id);
-      if (f.fix && f.fix.until < s.t) f.fix = null;
-      const [x, y] = f.fix ? [f.fix.x, f.fix.y] : target(s, f);
-      const d = hypot(x - f.px, y - f.py);
-      const to = atan2(y - f.py, x - f.px),
-        delta = atan2(sin(to - f.theta), cos(to - f.theta));
-      const turnRate = f.fix ? 2.1 : 1.35;
-      f.bend = mix(f.bend, min(1, max(-1, delta)), dt * 3);
-      f.theta += min(turnRate, max(-turnRate, delta * 2)) * dt;
-      const stride = length * (f.fix ? 0.286 : 0.105) * (0.35 + 0.65 * clip(d / (length * 0.18))) * dt;
-      f.px += stride * cos(f.theta);
-      f.py += stride * sin(f.theta);
-      f.phase += dt * (f.fix ? 5.2 : 3.32) + abs(delta) * dt * 0.34;
-    }
-  }
-  function draw(s) {
-    const { c, W, H, narrow } = s;
-    const scale = narrow ? min(W / 562, H / 1210) : min(H / 796, W / 1190);
-    for (const f of fish.slice().reverse()) {
-      const k = f.k * scale;
-      place(c, f.px + 5, f.py + 17 * k, f.theta, k, () => {
-        oval(c, -67, 4, 125, 30, '#001e2969');
-        oval(c, -55, 0, 103, 29, '#00142170');
-      });
-      place(c, f.px, f.py, f.theta, k, () => paintFish(c, f, s.t));
-    }
-  }
-  return { size, feed, tick, draw };
+  const fins = (a, b) => (o) => {
+      for (const k of [4, 5, 2, 3, 1, 6]) net(o, a, k === 1 ? b * 2 : b, k);
+    },
+    meshes = [
+      mesh((o) => net(o, full ? 56 : 34, full ? 28 : 18, 0), full ? fins(10, 10) : fins(6, 6)),
+      mesh(
+        (o) => net(o, full ? 1100 : 560, full ? 20 : 12, 0),
+        (o) => {
+          for (const k of [7, 8]) net(o, full ? 900 : 460, 3, k);
+        },
+      ),
+      mesh((o) => net(o, full ? 18 : 11, full ? 12 : 8, 0), full ? fins(4, 4) : fins(3, 3), true),
+    ];
+  let shoal = 0;
+  return {
+    program,
+    spine(which, data, n) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, spine);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, which * 2, n, 2, gl.RGBA, gl.FLOAT, data);
+    },
+    shoal(data, n) {
+      shoal = n;
+      if (!n) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, many);
+      gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n * 8), gl.DYNAMIC_DRAW);
+    },
+    // sun: 1 for the sun's own picture. fin: how far out, beat, ripple, how long. koi: how much of the head is a koi's. gold, ember
+    draw(values, which, { n = 2, t = 0, sun = 0, fin = [1, 0, 1, 1], koi = 0, gold = 0, ember = 0, seed = 0 } = {}) {
+      if (which === SHOAL && !shoal) return;
+      const m = meshes[which];
+      kit.use(program, { ...values, spine, body: [which === DRAGON ? 2 : 0, n, which === DRAGON ? 1 : 0, which === SHOAL ? 1 : 0], fin, clock: [t, sun, koi, gold], ember }); // prettier-ignore
+      values.shadow?.(program);
+      gl.bindVertexArray(m.all);
+      gl.enable(gl.DEPTH_TEST);
+      if (which !== SHOAL) {
+        gl.vertexAttrib4f(1, 0, 0, 0, 0);
+        gl.vertexAttrib4f(2, seed, 1, 0, 0);
+      }
+      const go = (from, count) =>
+        which === SHOAL
+          ? gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, from * 2, shoal)
+          : gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, from * 2);
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      go(0, m.first);
+      if (sun && which === SHOAL) return void gl.bindVertexArray(null);
+      if (!sun) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        if (which !== DRAGON) gl.depthMask(false);
+      }
+      go(m.first, m.n - m.first);
+      gl.depthMask(true);
+      gl.bindVertexArray(null);
+    },
+  };
 }
