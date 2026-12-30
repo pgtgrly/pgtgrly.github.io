@@ -19,6 +19,15 @@ const query = new URLSearchParams(location.search);
 
 // lets the page answer before the next piece of work
 const breath = () => new Promise((go) => setTimeout(go));
+// until the card has drawn all that it was given. Otherwise the page stands still when it wants to show the first picture
+export async function drawnAll(gl) {
+  const all = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+    from = performance.now();
+  gl.flush();
+  while (gl.clientWaitSync(all, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - from < LATE)
+    await new Promise((go) => setTimeout(go, 5));
+  gl.deleteSync(all);
+}
 
 export async function drive(gl, canvas, plan) {
   const root = document.documentElement,
@@ -243,6 +252,7 @@ export async function drive(gl, canvas, plan) {
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else paint();
+  await drawnAll(gl);
   root.classList.add('lit');
   root.classList.remove('developing');
   if (held) {

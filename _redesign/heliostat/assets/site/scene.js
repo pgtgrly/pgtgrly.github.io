@@ -8,7 +8,7 @@ import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { stay } from './rig.js';
 import { sin, cos, PI, clip, ease, mix, min, max, hypot, random } from './paintbox.js';
-import { drive } from './drive.js';
+import { drive, drawnAll } from './drive.js';
 import { way, FIELD, TOWER, GIANT, DUSTY, SUNDIAL } from './path.js';
 import { STAGE, quarry, crest } from './rock.js';
 import { wall, WINDOW } from './wall.js';
@@ -62,6 +62,19 @@ async function start() {
   const picture = next.add(cut, { at: 0 });
   await next.hurry();
   const { rock: stone, sky } = await picture;
+  // a card finishes a program only when it is first used: now, and not in the middle of the opening
+  const nowhere = { rows: new Array(16).fill(0) };
+  parts.begin([0, 0, 1], 1);
+  stay(parts.peg, null, 0, 0, 0, 0, 0, 0, 1, 1);
+  flare(parts, null, 0, 0, 0, 1, 0);
+  parts.draw(nowhere);
+  parts.shine(nowhere);
+  rock.clear();
+  rock.put(0, 0, 0.1, 0.1, 0, 0, 0, SUN, 0);
+  rock.glow([0, 0, 1, 1], [0, 0, 1, 1], stone);
+  kit.onto(null);
+  rock.draw(nowhere.rows, [0, 0, 1, 1], [0, 0, 1, 1], stone, 0);
+  await drawnAll(gl);
 
   let path, stops, eye, pose, windows, title;
   let dawn = 0, // seconds since the start
@@ -456,16 +469,18 @@ async function start() {
     if (sun.now !== 'low' && !(sun.now === 'point' && u > 2.72)) {
       const seen = sun.now === 'point' ? 1 - ease((u - 2.62) / 0.12) : 1;
       const dim = sun.now === 'frame' ? 0.66 : 1,
-        hub = sun.hub;
+        hub = sun.hub,
+        // a thin sun is dim. An eye that has got used to the dark sees it all the same
+        thin = sun.now === 'last' ? 1.8 + 1.3 * clip((0.3 - part) / 0.25) + 1.1 * burst : 1;
       sun.draw(
         rock,
         half * (dawn < 1.2 ? 1 + 0.5 * (1 - ease((dawn - 0.6) / 0.6)) : 1),
         (i, mine) => {
-          if (mine) return clip((crest(sun.s.x[i], stops[4].lower) + 1 - sun.s.y[i]) * 2) * quiet(rects, i);
+          if (mine)
+            return thin * clip((crest(sun.s.x[i], stops[4].lower) + 1 - sun.s.y[i]) * 2) * quiet(rects, i);
           let a = seen * dim * (1 + tremble * sin(t * 5 + i * 2.1)) * quiet(rects, i);
           if (i === hub) a *= ease((wiped - 0.86) / 0.12) * 1.3;
-          // a thin sun is dim. An eye that has got used to the dark sees it all the same
-          if (sun.now === 'last') a *= 1.8 + 1.3 * clip((0.3 - part) / 0.25) + 1.1 * burst;
+          a *= thin;
           if (blink && sun.now === 'sign') a *= 0.4 + 0.75 * blink[sun.group[i]];
           return a;
         },

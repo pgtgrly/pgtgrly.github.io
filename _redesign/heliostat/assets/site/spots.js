@@ -305,7 +305,8 @@ export function spots(level) {
           s.gx[i] = home[0][i];
           s.gy[i] = home[1][i];
         }
-      s.step(dt, how);
+      // on one point they may lie over each other
+      s.step(dt, now === 'point' ? { ...how, push: 0 } : how);
     },
     get goalSize() {
       return plan[now]?.size ?? size;
