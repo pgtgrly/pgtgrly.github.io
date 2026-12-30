@@ -10,7 +10,9 @@ import { KNOCKS } from './name.js';
 const ASH = [0.86, 0.6, 0.34]; // the wood of his mallet
 
 export function morning(b, room, crew, rims) {
-  return function draw(s, since, R) {
+  // t: how much of it is there, while the last doll goes back to be the first
+  return function draw(s, since, R, t = 1) {
+    if (t < 0.5) return;
     const look = { hall: 0, cell: WHITE, far: room.far },
       stick = { layer: LAYERS.crew, ...look, dye: ASH },
       x = min(1.6 * R, s.W / 2 - 0.3 * R);

@@ -4,7 +4,7 @@
 // the outside of a doll goes down from the crown to the foot, and the inside goes up again.
 //
 // `kind` tells the shader what it looks at: painted skin, a fresh cut through the wood, or the hollow inside.
-import { sin, cos, PI, TAU, hypot, mix } from './paintbox.js';
+import { sin, cos, PI, TAU, hypot, mix, max, min } from './paintbox.js';
 
 export const SKIN = 0,
   CUT = 1,
@@ -128,6 +128,49 @@ export function facing({ corners, faces }) {
   return { corners, faces };
 }
 
+// a round moulding along a closed way
+export function moulding(path, thick, y0 = 0, n = 8, closed = true) {
+  const corners = [],
+    faces = [],
+    m = path.length;
+  const end = closed ? m : m - 1,
+    of = (i) => path[closed ? (i + m) % m : max(0, min(m - 1, i))];
+  for (let i = 0; i <= end; i++) {
+    const p = of(i),
+      a = of(i - 1),
+      b = of(i + 1);
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+      l = hypot(...d) || 1,
+      t = d.map((q) => q / l);
+    // outwards in the plane of the opening, and towards us
+    let u = [t[1], -t[0], 0];
+    const lu = hypot(...u) || 1;
+    u = u.map((q) => q / lu);
+    const w = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]];
+    for (let k = 0; k <= n; k++) {
+      const c = cos((k / n) * TAU),
+        s = sin((k / n) * TAU),
+        q = [0, 1, 2].map((j) => u[j] * c + w[j] * s);
+      corners.push(
+        p[0] + q[0] * thick,
+        p[1] - y0 + q[1] * thick,
+        p[2] + q[2] * thick,
+        ...q,
+        i / m,
+        k / n,
+        SKIN,
+      );
+    }
+  }
+  for (let i = 0; i < end; i++)
+    for (let k = 0; k < n; k++) {
+      const a = i * (n + 1) + k,
+        b = a + n + 1;
+      faces.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  return facing({ corners, faces });
+}
+
 /* ---- small parts, one unit wide or high ---- */
 export const ball = (n = 18, around = 24) =>
   turned(
@@ -191,4 +234,32 @@ export const sheet = (kind = SKIN, flat = false, n = 1) => {
     }
   return { corners, faces };
 };
+// a block, one each way, standing on 0
+export const block = () => {
+  const corners = [],
+    faces = [];
+  for (let k = 0; k < 6; k++) {
+    const n = [0, 0, 0],
+      s = k % 2 ? 1 : -1,
+      i = k >> 1;
+    n[i] = s;
+    const first = corners.length / 9;
+    for (const [a, c] of [
+      [-0.5, -0.5],
+      [0.5, -0.5],
+      [-0.5, 0.5],
+      [0.5, 0.5],
+    ]) {
+      // prettier-ignore
+      const p = [0, 0, 0];
+      p[i] = s * 0.5;
+      p[(i + 1) % 3] = a;
+      p[(i + 2) % 3] = c;
+      corners.push(p[0], p[1] + 0.5, p[2], ...n, a + 0.5, c + 0.5, SKIN);
+    }
+    faces.push(first, first + 1, first + 2, first + 2, first + 1, first + 3);
+  }
+  return facing({ corners, faces });
+};
+
 export { mix };

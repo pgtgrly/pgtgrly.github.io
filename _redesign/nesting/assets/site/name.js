@@ -2,7 +2,7 @@
 // The name. First it stands on the belly of the biggest doll in gold. Then she opens, and ten come out of her, each out of the
 // one before: faster, smaller, a tone higher. After three seconds they stand in a row, and the row is the name.
 import { sin, cos, clip, ease, max, min } from './paintbox.js';
-import { sheet, SKIN } from './lathe.js';
+import { sheet, block, SKIN } from './lathe.js';
 import { at, turn, on, wide } from './place.js';
 import { LAYERS } from './skins.js';
 import { LETTERS, GLYPHS, SMALL, smallHalves, rock, lid, hop } from './ten.js';
@@ -20,8 +20,9 @@ export function ten(b, full) {
     upper = b.shape(small.upper),
     lower = b.shape(small.lower),
     flat = b.shape(sheet(SKIN, true, 1)),
+    plank = b.shape(block()),
     patches = LETTERS.map(() => null);
-  let slots = [],
+  let slots = { first: [], last: [] },
     doll = null;
 
   // a letter that lies on her belly, bent like the wood
@@ -53,39 +54,45 @@ export function ten(b, full) {
       }
     return { corners, faces };
   }
+  // where they stand in front of doll d, whose foot is at `foot` px in the window. sy are heights in the window. Seen from her axis
+  function stand({ W, H, D }, low, d, foot, last) {
+    const all = LETTERS.map((_, i) => i),
+      one = last || W > H * 0.95;
+    const rows = one
+      ? [all]
+      : [0, 1].map((r) => all.filter((i) => LETTERS[i].row === r)).filter((r) => r.length);
+    const feet = one ? [last ? 0.982 : min(0.955, 0.9 + 0.05 * (H / 900))] : [0.818, 0.974];
+    const out = [];
+    rows.forEach((row, j) => {
+      const gap = one ? 0.6 : 0,
+        many = row.length + gap,
+        k = max(0.9, (feet[j] * H - low) / (foot - low)),
+        broad = min((W * (one && !last ? 0.88 : 0.965)) / many, H * (one ? 0.2 : j ? 0.107 : 0.075)),
+        size = (broad * 0.95) / k;
+      let x = -broad * (many / 2 - 0.5);
+      for (const i of row) {
+        if (one && LETTERS[i].row === 1 && LETTERS[i - 1]?.row === 0) x += broad * gap;
+        out[i] = { x: x / k, z: D * (1 - 1 / k) + d.R, size: size * (1 - 0.012 * (i % 6)) };
+        x += broad;
+      }
+    });
+    // the back row stands on a step, or the heads before it hide its letters
+    out.step = one
+      ? null
+      : { z: out[0].z, high: out[0].size * 0.36, wide: W * 1.3, deep: out[0].size * 1.25 };
+    if (out.step) for (const i of rows[0]) out[i].y = out.step.high;
+    return out;
+  }
   return {
-    get slots() {
-      return slots;
-    },
-    // where they stand on the table, seen from the spot of the big one. sy are heights in the window
-    size(d, v) {
-      doll = d;
-      const { W, H } = v,
-        table = d.S + d.deep,
-        one = W > H * 0.95;
-      const rows = one
-        ? [LETTERS.map((l, i) => i)]
-        : [0, 1].map((r) => LETTERS.map((l, i) => i).filter((i) => LETTERS[i].row === r));
-      const feet = one ? [min(0.955, 0.9 + 0.05 * (H / 900))] : [0.848, 0.974];
-      slots = [];
-      rows
-        .filter((r) => r.length)
-        .forEach((row, j) => {
-          const gap = one ? 0.7 : 0,
-            many = row.length + gap,
-            k = (feet[j] * H - v.low) / (table - v.low),
-            z = v.D * (1 - 1 / k);
-          const wide = min((W * (one ? 0.88 : 0.965)) / many, H * (one ? 0.2 : j ? 0.107 : 0.075)),
-            size = (wide * 0.95) / k;
-          let x = -wide * (many / 2 - 0.5);
-          for (const i of row) {
-            if (one && LETTERS[i].row === 1 && LETTERS[i - 1]?.row === 0) x += wide * gap;
-            slots[i] = { x: x / k, z: z + d.R, size: size * (1 - 0.012 * (i % 6)) };
-            x += wide;
-          }
-        });
+    // the first and the last doll, with the heights of the eye there
+    size(first, last, v, low) {
+      doll = first;
+      slots = {
+        first: stand(v, low[0], first, first.S + first.deep, false),
+        last: stand(v, low[1], last, last.S + last.deep, true),
+      };
       // and on her belly: the first name above the seam, the second below
-      const { line, R } = d,
+      const { line, R } = first,
         seam = line.down(line.seam),
         top = line.down(line.neck - 0.62 * line.head),
         foot = seam + 0.62 * R;
@@ -95,11 +102,10 @@ export function ten(b, full) {
           y = r ? seam + (foot - seam) * 0.52 : top + (seam - top) * 0.46,
           each = min((1.72 * R) / max(1, n), high * 0.98);
         const from = r ? nameRows[0].length : 0;
-        for (let i = 0; i < n; i++)
-          patches[from + i] = b.shape(
-            patch(line, (i - (n - 1) / 2) * each, y, each * 1.24, each * 1.24),
-            patches[from + i],
-          );
+        for (let i = 0; i < n; i++) {
+          const q = patch(line, (i - (n - 1) / 2) * each, y, each * 1.24, each * 1.24);
+          patches[from + i] = b.shape(q, patches[from + i]);
+        }
       });
     },
     // the letters on her. `m` are the places of her two halves
@@ -133,19 +139,42 @@ export function ten(b, full) {
           rock(shut, 0.02, 22),
       };
     },
+    // which of them is at x, y of the window, or -1
+    hit(x, y, v, place) {
+      let best = -1,
+        near = 1e9;
+      slots.first.forEach((q, i) => {
+        const m = place(q.x, q.y ?? 0, q.z, q.size),
+          [sx, sy, k] = v.see(m[3], m[7] + 0.64 * m[0], m[11]),
+          far = Math.max(Math.abs(x - sx) / 0.55, Math.abs(y - sy) / 0.7) / (m[0] * k);
+        if (far < 1.1 && far < near) [best, near] = [i, far];
+      });
+      return best;
+    },
     // place(x, y, z, size) says where a spot of the table is now. `knock` gives how a doll was hit: { t, much }
-    draw(t, place, look, knock) {
+    draw(t, place, look, { at: where = 'first', big = doll.R, deep = doll.deep, knock } = {}) {
+      const all = slots[where];
+      if (all.step) {
+        const { z, high, wide: w, deep: k } = all.step;
+        b.put(plank, wide(place(0, 0, z), w, high, k), {
+          layer: LAYERS.wood,
+          dye: [0.86, 0.5, 0.28],
+          cell: [0.1, 0.2, 5, 0.3],
+          shine: 0.6,
+          ...look,
+        });
+      }
       LETTERS.forEach((_, i) => {
-        const s = slots[i];
+        const s = all[i];
         if (!s || t < START[i]) return;
-        const from = i ? slots[i - 1] : { x: 0, z: 0, size: doll.R * 0.9 };
-        const high = i ? 0.55 * from.size : doll.deep * 0.9;
+        const from = i ? all[i - 1] : { x: 0, z: 0, size: big * 0.9 };
+        const high = i ? (from.y ?? 0) + 0.55 * from.size : deep * 0.9;
         const h = hop(
           t - START[i],
           LONG(i),
           [from.x, high, from.z, i ? 0.55 : 0.8],
-          [s.x, 0, s.z, 1],
-          i ? s.size * 1.15 : doll.R * 1.5,
+          [s.x, s.y ?? 0, s.z, 1],
+          i ? s.size * 1.15 : big * 1.5,
         );
         const landed = t - START[i] - LONG(i);
         const hit = knock?.(i),
@@ -160,7 +189,7 @@ export function ten(b, full) {
         const body = on(
           place(h.x, h.y + up * k, h.z, k),
           wide(
-            turn(0, 0, 0, 1, (h.y > 1 ? sin(t * 9) * 0.3 : 0) - s.x * 0.0006, lean),
+            turn(0, 0, 0, 1, (h.y > (s.y ?? 0) + 1 ? sin(t * 9) * 0.3 : 0) - s.x * 0.0006, lean),
             1 - h.squash * 0.5,
             1 + h.squash,
             1 - h.squash * 0.5,
@@ -177,10 +206,15 @@ export function ten(b, full) {
         b.thin(
           flat,
           on(
-            place(h.x + s.size * 0.24, 1.2, h.z - s.size * 0.16, 1),
+            place(h.x + s.size * 0.24, (s.y ?? 0) + 1.2, h.z - s.size * 0.16, 1),
             wide(turn(0, 0, 0, 1, 0.55), s.size * 2.1, 1, s.size * 1.1),
           ),
-          { dye: [0.09, 0.02, 0.035], much: 0.62 * clip(1 - h.y / (s.size * 1.4)), kind: 0, add: 0 },
+          {
+            dye: [0.09, 0.02, 0.035],
+            much: 0.62 * clip(1 - (h.y - (s.y ?? 0)) / (s.size * 1.4)),
+            kind: 0,
+            add: 0,
+          },
         );
         b.put(lower, on(body, at(0, -SEAT, 0)), cell);
         b.put(upper, on(body, turn(0, -SEAT + lift, 0, 1, spin, tip)), cell);

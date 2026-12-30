@@ -29,10 +29,10 @@ export function outline({ head, belly, seam, foot, slim = 0.8, chin = 1 }) {
       [belly * 0.9, foot + (low - foot) * 0.36],
       [belly * 0.74, foot],
     ],
-    Math.max(6, belly / 26),
+    belly > 20 ? Math.max(6, belly / 26) : belly / 7, // a small one is made one wide
   );
   const long = lengths(line),
-    at = line.findIndex(([, y], i) => i > 6 && y <= neck),
+    at = line.findIndex(([, y], i) => i > 4 && y <= neck + 1e-6),
     toNeck = long[at],
     all = long.at(-1);
   const v = (s) => (s < toNeck ? (s / toNeck) * HEAD : HEAD + ((s - toNeck) / (all - toNeck)) * (1 - HEAD));
@@ -51,7 +51,7 @@ export function outline({ head, belly, seam, foot, slim = 0.8, chin = 1 }) {
     down(y) {
       const i = Math.max(
           1,
-          points.findIndex((p, j) => j > 6 && p[1] <= y),
+          points.findIndex((p, j) => j > 2 && p[1] <= y),
         ),
         a = line[i - 1],
         b = line[i],
@@ -82,7 +82,7 @@ export function outline({ head, belly, seam, foot, slim = 0.8, chin = 1 }) {
     wide(y) {
       const i = Math.max(
           1,
-          points.findIndex((p, j) => j > 6 && p[1] <= y),
+          points.findIndex((p, j) => j > 2 && p[1] <= y),
         ),
         a = line[i - 1],
         b = line[i];
@@ -97,8 +97,9 @@ export function halves(line, around, wall = 0.075, niche = null) {
   const { seam, belly } = line,
     points = niche ? niche.rows(line.points) : line.points,
     w = belly * wall,
+    thin = Math.min(1.5, belly * 0.015), // the edge of the paint
     lip = belly * LIP * 1.6;
-  let cut = points.findIndex(([, y], i) => i > 6 && y <= seam);
+  let cut = points.findIndex(([, y], i) => i > 4 && y <= seam);
   const a = points[cut - 1],
     b = points[cut],
     t = (a[1] - seam) / (a[1] - b[1]);
@@ -111,9 +112,9 @@ export function halves(line, around, wall = 0.075, niche = null) {
   const upper = turned(
     [
       { kind: SKIN, points: over },
-      { kind: SKIN, points: [[rim, 0, edge[2]], [rim - 1.5, -1.5, edge[2]]] }, // prettier-ignore
-      { kind: CUT, points: [[rim - 1.5, -1.5, 0], [rim - w * 0.45, -1.5, 0.08]] }, // prettier-ignore
-      { kind: HOLLOW, points: [[rim - w * 0.45, -1.5, 0], [rim - w * 0.45, lip, lip / belly]] }, // prettier-ignore
+      { kind: SKIN, points: [[rim, 0, edge[2]], [rim - thin, -thin, edge[2]]] }, // prettier-ignore
+      { kind: CUT, points: [[rim - thin, -thin, 0], [rim - w * 0.45, -thin, 0.08]] }, // prettier-ignore
+      { kind: HOLLOW, points: [[rim - w * 0.45, -thin, 0], [rim - w * 0.45, lip, lip / belly]] }, // prettier-ignore
       { kind: CUT, points: [[rim - w * 0.45, lip, 0], [rim - w, lip, 0.08]] }, // prettier-ignore
       { kind: HOLLOW, points: inside(over.slice(2).reverse(), 0).filter((p) => p[1] > lip) },
     ],
@@ -132,7 +133,7 @@ export function halves(line, around, wall = 0.075, niche = null) {
         kind: HOLLOW,
         points: [
           [0, foot[1] + w * 1.3, 0],
-          [Math.max(1, foot[0] - w * 2), foot[1] + w * 1.3, (foot[0] - w * 2) / belly],
+          [Math.max(thin, foot[0] - w * 2), foot[1] + w * 1.3, (foot[0] - w * 2) / belly],
           ...inside(under.slice().reverse(), 0)
             .filter((p) => p[1] > foot[1] + w * 2.4)
             .map((p) => [p[0], p[1], 2 + p[2]]),

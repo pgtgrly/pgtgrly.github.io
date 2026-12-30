@@ -366,3 +366,29 @@ html:not(.developing, .lit) :is(.head, .room, .seam, .front .live) {
   --aside-mark: #8c2f12;
   color: var(--ink);
 }
+
+/* here the ten with their letters stand */
+:is(.lit, .developing) .ten {
+  position: absolute;
+  inset: auto 0 0;
+  height: 13svh;
+  pointer-events: none;
+}
+/* the last doll goes back to be the first. Her words leave before she does, and the first ones come in after her */
+.again .words {
+  transition: opacity 0.25s;
+}
+.closing .again .words {
+  opacity: 0;
+}
+html.again .landing :is(.menu, .lip) {
+  animation: back-again 0.8s ease-out;
+}
+@keyframes back-again {
+  from {
+    opacity: 0;
+  }
+}
+:is(.lit, .developing) .writing {
+  --way: 165svh; /* room for a grain to open */
+}

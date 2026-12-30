@@ -1,27 +1,34 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// What each hollow holds. A ramp winds down inside every shell like the groove of a screw, and somebody lives on it: the
-// audience of a talk, or whoever came to see the end.
-import { sin, cos, TAU, PI, random, mix, min } from './paintbox.js';
-import { CUT, facing } from './lathe.js';
+// What each hollow holds. A ramp winds down inside every shell like the groove of a screw, and somebody is on it: the ten with
+// their letters, the audience of a talk, a library, and in the last one everybody.
+import { sin, cos, TAU, PI, random, mix, min, max, clip } from './paintbox.js';
+import { CUT, SKIN, facing, sheet, moulding, block } from './lathe.js';
 import { turn, on, at, wide } from './place.js';
 import { LAYERS } from './skins.js';
-import { cell } from './atlas.js';
-import { rock, person } from './ten.js';
+import { cell, WHITE, FLOWERS } from './atlas.js';
+import { rock, person, LETTERS } from './ten.js';
 
 const TURNS = 2.6,
-  FALL = 0.23, // of a radius, with each turn
-  INNER = 0.8,
+  FALL = 0.25, // of a radius, with each turn
+  INNER = 0.79,
   OUTER = 0.945,
-  THICK = 0.035;
-const FIRST = -0.16; // the ramp starts so far below the rim
+  THICK = 0.05,
+  FIRST = -0.13; // so far below the rim the ramp starts
 const height = (a) => FIRST - ((a + PI) / TAU) * FALL; // a = 0 is straight behind
+const EDGES = [
+  [0.86, 0.2, 0.14],
+  [0.1, 0.42, 0.46],
+  [0.97, 0.74, 0.3],
+  [0.16, 0.5, 0.38],
+]; // the painted edge of the ramp in each of them
+const COVERS = [[0.1, 0.36, 0.4], [0.96, 0.72, 0.26], [0.22, 0.2, 0.5], [0.95, 0.88, 0.72], [0.12, 0.4, 0.24]]; // prettier-ignore
 
-// one unit is the radius. Its axis is upright through 0
-function ramp(around) {
+// one unit is the radius. The axis is upright through 0
+function strips(around, list) {
   const corners = [],
     faces = [],
     n = Math.round(TURNS * around);
-  const strip = (p0, p1, normal, kind) => {
+  for (const [p0, p1, normal, kind] of list) {
     const first = corners.length / 9;
     for (let i = 0; i <= n; i++) {
       const a = -PI + (i / n) * TURNS * TAU,
@@ -39,75 +46,155 @@ function ramp(around) {
         faces.push(q, q + 2, q + 1, q + 1, q + 2, q + 3);
       }
     }
-  };
-  strip([INNER, 0], [OUTER, 0], [0, 1], CUT);
-  strip([INNER, -THICK], [INNER, 0], [-1, 0], CUT);
-  strip([OUTER, -THICK], [INNER, -THICK], [0, -1], CUT);
-  // a rail that keeps a dog from falling
-  for (const [y, t] of [[0.045, 0.008]]) strip([INNER + 0.008, y - t], [INNER + 0.008, y + t], [-1, 0], CUT); // prettier-ignore
+  }
   return facing({ corners, faces });
 }
-
-export function halls(b, full) {
-  const spiral = b.shape(ramp(full ? 72 : 44)),
-    body = b.shape(person(full ? 20 : 12));
-  const dice = random(9);
-  const people = Array.from({ length: 64 }, () => ({
-    a: dice(),
-    size: 0.1 + 0.035 * dice(),
-    who: Math.floor(dice() * 4),
-    beat: dice(),
-    dye: dice(),
-  }));
-  // a spot on the ramp of shell o. up is one unit of its radius
-  const spot = (o, a, size = 1) => {
-    const r = o.cup.r,
-      k = (INNER + OUTER) / 2;
+export function halls(b, crew, full) {
+  const { parts } = crew,
+    around = full ? 80 : 44;
+  const boards = b.shape(strips(around, [
+      [[INNER, 0], [OUTER, 0], [0, 1], CUT],
+      [[OUTER, -THICK], [INNER, -THICK], [0, -1], CUT],
+    ])), // prettier-ignore
+    edge = b.shape(strips(around, [[[INNER, -THICK], [INNER, 0.004], [-1, 0], SKIN]])),
+    rail = b.shape(strips(around, [[[INNER + 0.008, 0.052], [INNER + 0.008, 0.064], [-0.8, 0.6], SKIN], [[INNER + 0.008, -THICK * 0.62], [INNER - 0.002, -THICK * 0.42], [-1, 0], SKIN]])), // prettier-ignore
+    body = b.shape(person(full ? 20 : 12)),
+    book = b.shape(block()),
+    face = b.shape(sheet(SKIN, false, 1)),
+    curl = b.shape(moulding(Array.from({ length: 13 }, (_, i) => [cos(i * 0.62) * (0.5 - i * 0.02), sin(i * 0.62) * (0.5 - i * 0.02), i * 0.05 - 0.3]), 0.1, 0, 4, false)); // prettier-ignore
+  const dice = random(9),
+    people = Array.from({ length: 64 }, () => ({ a: dice(), size: 0.1 + 0.03 * dice(), who: Math.floor(dice() * 4), beat: dice(), dye: dice() })); // prettier-ignore
+  const spot = (o, a, size = 1, k = (INNER + OUTER) / 2) => {
+    const r = o.cup.r;
     return turn(r * k * sin(a), -o.cup.y + r * height(a), o.cup.z - r * k * cos(a), size * r, -a);
   };
-  return {
-    spot,
-    draw(i, o, { bark, look, t, q, cheer = 0, wave = -1 }) {
-      if (q < 0.12) return;
-      const r = o.cup.r;
-      b.put(spiral, wide(at(0, -o.cup.y, o.cup.z), r), {
-        layer: LAYERS.wood,
-        wood: bark,
-        marks: 0,
-        shine: 0.3,
-        ...look,
-      });
-      if (i !== 1 && i !== 3) return;
-      const n = min(people.length, full ? 64 : 30);
-      for (let j = 0; j < n; j++) {
-        const p = people[j],
-          a = -1.75 + ((j + 0.3 * p.a) / n) * TAU * 2.1;
-        // only the far side is ever seen
-        const near = Math.abs(((a + PI) % TAU) - PI);
-        if (near > 1.7) continue;
-        const beat = Math.abs(sin(t * (3 + p.beat * 2) + p.beat * 9)) * cheer,
-          hit = wave >= 0 ? rock(wave - j * 0.02, 0.3) : 0;
+  // only the far side is ever seen
+  const behind = (a) => Math.abs(((a + PI) % TAU) - PI) < 1.7;
+
+  const furnish = [
+    // the ten come along: the first name on the upper round, the second below it
+    (o, base, { t }) =>
+      LETTERS.forEach(({ row }, i) => {
+        const word = LETTERS.filter((l) => l.row === row).length,
+          k = i - (row ? LETTERS.length - word : 0),
+          a = row * TAU + (k - (word - 1) / 2) * 0.092 - 0.02;
+        const hop = max(0, sin(t * 3.2 - i * 0.7)) ** 2;
         const m = on(
-          spot(o, a, p.size),
-          turn(
-            0,
-            0.43 + 0.16 * beat,
-            0,
-            1,
-            mix(-0.3, 0.3, p.a) + sin(t * 0.6 + j) * 0.2,
-            0.05 * sin(t * 1.3 + j * 2) + hit,
-            0,
-          ),
+          spot(o, a, 0.088, 0.85),
+          turn(0, 0.43 + 0.22 * hop, 0, 1, 0, 0.07 * sin(t * 3.2 - i * 0.7)),
         );
-        const skin = {
-          layer: LAYERS.crew,
-          cell: cell(p.who),
-          wood: bark,
-          shine: 0.8,
-          dye: p.dye < 0.5 ? [1, 1, 1] : [0.86, 0.9, 1],
-          ...look,
-        };
-        b.put(body, m, skin);
+        b.put(body, m, {
+          ...base,
+          layer: LAYERS.small,
+          cell: [(i % 4) / 4, Math.floor(i / 4) / 4, 0.25, 0.25],
+        });
+      }),
+    // whoever came for the talk
+    (o, base, { t, cheer, wave }) => audience(o, base, t, cheer, wave, full ? 60 : 30),
+    // a library
+    (o, base) => {
+      const roll = random(23);
+      for (let i = 0, a = -1.5; a < TAU + 1.6; i++) {
+        const w = 0.018 + 0.016 * roll(),
+          h = 0.1 + 0.06 * roll();
+        a += (w + 0.004) * 1.15;
+        if (behind(a)) {
+          const lean = i % 9 === 8 ? 0.2 : 0;
+          b.put(book, wide(on(spot(o, a, 1, 0.885), turn(0, 0, 0, 1, 0, -lean)), w, h, 0.075), {
+            ...base,
+            dye: COVERS[i % 5],
+            shine: 0.7,
+          });
+          b.put(
+            book,
+            wide(on(spot(o, a, 1, 0.8845), turn(0, h * 0.72, 0, 1, 0, -lean)), w * 1.02, h * 0.07, 0.077),
+            { ...base, dye: [0.97, 0.76, 0.34], shine: 1.2 },
+          );
+        }
+        if (i % 9 === 8) {
+          // a gap with a candle in it
+          a += 0.1;
+          if (behind(a)) {
+            b.put(parts.peg, wide(spot(o, a, 1, 0.85), 0.034, 0.07, 0.034), { ...base, dye: [1, 0.94, 0.8] });
+            b.put(parts.ball, on(spot(o, a, 1, 0.85), wide(at(0, 0.09, 0), 0.022, 0.046, 0.022)), {
+              ...base,
+              dye: [1, 0.8, 0.4],
+              glow: 0.9,
+            });
+            b.thin(face, on(spot(o, a, 1, 0.83), at(0, 0.09, 0, 0.34)), {
+              dye: [1, 0.62, 0.24],
+              much: 0.5 * (1 - base.far),
+              kind: 1,
+              add: 1,
+            });
+          }
+          a += 0.07;
+        }
+      }
+    },
+    // everybody, and flowers
+    (o, base, { t, cheer, wave }) => {
+      audience(o, base, t, max(cheer, 0.5), wave, full ? 44 : 22);
+      const roll = random(4);
+      for (let i = 0; i < (full ? 34 : 20); i++) {
+        const a = -1.5 + i * 0.47 + 0.2 * roll();
+        if (behind(a))
+          b.put(face, on(spot(o, a, 1, 0.93), at(0, 0.14 + 0.05 * roll(), 0, 0.1 + 0.08 * roll())), {
+            ...base,
+            cell: cell(FLOWERS[i % 6]),
+            shine: 0.3,
+          });
+      }
+    },
+  ];
+  function audience(o, base, t, cheer, wave, n) {
+    for (let j = 0; j < n; j++) {
+      const p = people[j],
+        a = -1.75 + ((j + 0.3 * p.a) / n) * TAU * 2.1;
+      if (!behind(a)) continue;
+      const beat = Math.abs(sin(t * (3 + p.beat * 2) + p.beat * 9)) * cheer,
+        hit = rock(wave - j * 0.02, 0.3);
+      const m = on(spot(o, a, p.size * 1.1, 0.862), turn(0, 0.43 + 0.16 * beat, 0, 1, mix(-0.3, 0.3, p.a) + sin(t * 0.6 + j) * 0.2, 0.05 * sin(t * 1.3 + j * 2) + hit, 0)); // prettier-ignore
+      b.put(body, m, {
+        ...base,
+        cell: cell(p.who),
+        shine: 0.8,
+        dye: p.dye < 0.5 ? [1, 1, 1] : [0.86, 0.9, 1],
+      });
+    }
+  }
+  return {
+    draw(i, o, { bark, look, t, q, cheer = 0, wave = 99 }) {
+      if (q < 0.1) return;
+      const r = o.cup.r,
+        m = wide(at(0, -o.cup.y, o.cup.z), r),
+        base = { layer: LAYERS.crew, cell: WHITE, shine: 1, wood: bark, far: 0, ...look };
+      b.put(boards, m, { ...base, layer: LAYERS.wood, marks: 0, shine: 0.3, cell: [0, 0, 1, 1] });
+      b.put(edge, m, { ...base, dye: EDGES[i] });
+      b.put(rail, m, { ...base, dye: [0.94, 0.64, 0.2] });
+      for (let a = -1.7; a < TAU * 1.5; a += 0.16)
+        if (behind(a))
+          b.put(parts.peg, wide(spot(o, a, 1, INNER + 0.008), 0.011, 0.06, 0.011), { ...base, dye: [0.94, 0.64, 0.2] }); // prettier-ignore
+      furnish[i]?.(o, base, { t, cheer, wave });
+    },
+    // shavings that come loose when she opens, and specks where the light comes in
+    air(o, v, { q, t, look, day }) {
+      const { H, W } = v,
+        seen = clip(q * 12) * clip((0.95 - q) * 5);
+      for (let j = 0; j < (full ? 20 : 11) && seen > 0; j++) {
+        const f = (t * 0.13 + q * 1.4 + j * 0.31) % 1,
+          x = sin(j * 2.4) * W * 0.55 + sin(t + j) * 14,
+          z = -240 - 60 * (j % 4),
+          s = H * (0.02 + 0.016 * ((j * 0.37) % 1)) * seen * min(1, f * 6, (1 - f) * 6);
+        if (s > 0.5) b.put(curl, turn(x, -(o.lid.y + (o.cup.y + 0.4 * H - o.lid.y) * f), z, s, t * 1.3 + j, t * 0.9 + j * 2, j), { layer: LAYERS.crew, cell: WHITE, dye: [1, 0.85, 0.6], shine: 0.3, ...look }); // prettier-ignore
+      }
+      const n = full ? 46 : 18;
+      for (let j = 0; j < n; j++) {
+        const f = (t * 0.02 + j * 0.618) % 1,
+          y = o.cup.y - 0.1 * H + ((j * 0.37 + t * 0.012) % 1) * 0.9 * H,
+          x = (f - 0.5) * 1.5 * W,
+          z = -500 + 420 * ((j * 0.29) % 1);
+        b.thin(face, at(x, -y, z, H * (0.004 + 0.006 * ((j * 0.77) % 1))), { dye: day, much: 0.5 * clip(q * 4) * sin(f * PI) * clip(0.5 + sin(t * 0.7 + j * 3)), kind: 3, add: 1 }); // prettier-ignore
       }
     },
   };

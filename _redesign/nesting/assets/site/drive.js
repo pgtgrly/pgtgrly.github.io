@@ -31,6 +31,7 @@ export async function drive(gl, canvas, plan) {
     p: 0, // how much of the way to the next one is done
     past: 0, // px since the end of stop i
     left: 0, // px until the top of the next one
+    finger: null, // where somebody points: x and y in the window, and since when
     inside: 0, // px that stop i has gone up, up to its end
     speed: 0, // screens a second
     frames: [],
@@ -177,6 +178,13 @@ export async function drive(gl, canvas, plan) {
     plan.jump(s);
     paint();
   }
+  // back to the first stop, at once: for a scene that has brought its picture there already
+  s.home = () => {
+    scrollTo({ top: 0, behavior: 'instant' });
+    was = scrollY;
+    s.speed = 0;
+    position();
+  };
   let asked = 0;
   const ask = () => {
     if (!asked && !lost && !held)
@@ -251,6 +259,8 @@ export async function drive(gl, canvas, plan) {
     root.classList.remove('lit');
   });
 
+  for (const what of ['pointermove', 'pointerdown'])
+    addEventListener(what, (e) => (s.finger = { x: e.clientX, y: e.clientY, t: s.t }), { passive: true });
   const act = (how) => {
     if (lost) return;
     how();

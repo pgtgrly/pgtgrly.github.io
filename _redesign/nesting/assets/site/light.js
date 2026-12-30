@@ -1,4 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+import { clip, mix, hypot } from './paintbox.js';
+import { lampOf } from './dress.js';
+
 // The hours of the day, one for each stop, and the wood of each doll from inside.
 export const SUNS = [
   // morning in the room
@@ -50,3 +53,71 @@ export const BARK = [
   [1.0, 0.9, 0.74],
   [1.0, 0.86, 0.66],
 ];
+
+const unit = (v) => {
+  const l = hypot(...v);
+  return v.map((x) => x / l);
+};
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const blend = (a, b, t) => a.map((x, i) => mix(x, b[i], t));
+// a colour of the light, as it comes out in the picture. The same sum is in lacquer.js
+const seen = (x) => Math.sqrt(clip((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)));
+
+// What lacquer.js wants to know. `from` and `to` are the hours we are between, t of the way. `halls` are the two hollows, each
+// { o, bark, beyond } or 'room'. `dolls` are the two who stand in them: { d, crown, words }
+export function lighting(s, v, { from, to, t, halls, dolls, pane, dawn }) {
+  const { W, H } = s,
+    A = SUNS[from],
+    B = SUNS[to];
+  const sun = unit(blend(A.sun, B.sun, t)),
+    across = unit(cross([0, 1, 0], sun)),
+    upright = cross(sun, across);
+  const both = (f) => [...f(0), ...f(1)];
+  const hole = (k) => {
+    const { o, room } = halls[k];
+    return o ? [0, o.cup.z, o.cup.r * 0.93, 0] : [0, 0, 1000, room ? 1 : 0];
+  };
+  const slit = (k) => {
+    const { o } = halls[k];
+    return o ? [-o.cup.y, -o.lid.y, 0.018 * H + 0.012 * o.cup.r, 1] : [0, 0, 1, 0];
+  };
+  const box = (k) => {
+    const w = dolls[k]?.words;
+    return w ? [w.x - W / 2 - 8, -(w.y + w.h + 6), w.x + w.w - W / 2 + 8, -w.y + 6] : [0, 0, 0, 0];
+  };
+  const air = blend(SUNS[0].air, SUNS[1].beyond, dawn);
+  return {
+    rows: v.rows(),
+    eye: v.eye,
+    dots: [s.gl.canvas.width, s.gl.canvas.height],
+    time: s.t,
+    sun,
+    across,
+    upright,
+    glass: sun,
+    day: blend(A.day, B.day, t),
+    sky: blend(A.sky, B.sky, t),
+    ground: blend(A.ground, B.ground, t),
+    air,
+    behind: (halls[0].room ? air : A.beyond).map(seen),
+    pane: pane(across, upright),
+    hall: both(hole),
+    gap: both(slit),
+    beyond: both((k) => halls[k].beyond),
+    bark: both((k) => halls[k].bark.map((x) => x * x)),
+    calm: both(box),
+    quiet: both((k) => [dolls[k]?.words ? (dolls[k].quiet ?? 1) : 0, 40, 0, 0]),
+    lamps: both((k) =>
+      lampOf(dolls[k]?.d, (dolls[k]?.crown ?? 0) + (dolls[k] ? dolls[k].d.S - dolls[k].d.crown : 0)),
+    ),
+    stand: both((k) => {
+      const q = dolls[k];
+      return q ? [0, -q.d.R, q.d.line.neck * (q.g ?? 1) - q.crown, -q.crown] : [0, 0, 0, 0];
+    }),
+    girth: both((k) =>
+      dolls[k]
+        ? [dolls[k].d.R * (dolls[k].g ?? 1), dolls[k].d.line.head * (dolls[k].g ?? 1), 0, 0]
+        : [0, 0, 0, 0],
+    ),
+  };
+}

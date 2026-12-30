@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A hollow in a doll's belly, arched like a small stage, with a gilded frame and a lamp above. Its size comes from the page.
 // Heights are px below her crown, as in dolls.js, and x is px from the middle.
-import { sin, cos, TAU, PI, hypot, max, min } from './paintbox.js';
-import { CUT, SKIN, facing } from './lathe.js';
+import { sin, PI, hypot, max, min } from './paintbox.js';
+import { CUT, facing } from './lathe.js';
 
 export function nicheOf(line, box, crown) {
   const wide = min((box.w / 2) * 0.93, line.belly * 0.76),
@@ -67,48 +67,6 @@ export function nicheOf(line, box, crown) {
   };
 }
 
-// a round moulding along a closed way
-export function moulding(path, thick, y0, n = 8, closed = true) {
-  const corners = [],
-    faces = [],
-    m = path.length;
-  const end = closed ? m : m - 1,
-    of = (i) => path[closed ? (i + m) % m : max(0, min(m - 1, i))];
-  for (let i = 0; i <= end; i++) {
-    const p = of(i),
-      a = of(i - 1),
-      b = of(i + 1);
-    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
-      l = hypot(...d) || 1,
-      t = d.map((q) => q / l);
-    // outwards in the plane of the opening, and towards us
-    let u = [t[1], -t[0], 0];
-    const lu = hypot(...u) || 1;
-    u = u.map((q) => q / lu);
-    const w = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]];
-    for (let k = 0; k <= n; k++) {
-      const c = cos((k / n) * TAU),
-        s = sin((k / n) * TAU),
-        q = [0, 1, 2].map((j) => u[j] * c + w[j] * s);
-      corners.push(
-        p[0] + q[0] * thick,
-        p[1] - y0 + q[1] * thick,
-        p[2] + q[2] * thick,
-        ...q,
-        i / m,
-        k / n,
-        SKIN,
-      );
-    }
-  }
-  for (let i = 0; i < end; i++)
-    for (let k = 0; k < n; k++) {
-      const a = i * (n + 1) + k,
-        b = a + n + 1;
-      faces.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  return facing({ corners, faces });
-}
 // the walls, the floor and the back of the hollow
 export function hollow(niche, path, y0) {
   const corners = [],

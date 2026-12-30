@@ -92,9 +92,11 @@ vec3 mirror(vec3 p, vec3 r, int k, float rough) {
   }
   float y = meets(p, r, hall[k]), mid = (gap[k].x + gap[k].y) * 0.5, wide = (gap[k].y - gap[k].x) * 0.5;
   // of the ring itself a shiny thing shows a narrow line of light, not all its breadth
-  float on = exp(-pow(abs(y - mid) / (wide * 0.3 + gap[k].z * (0.35 + rough * 6.0)), 2.0)) * smoothstep(0.0, gap[k].z * 2.0, wide);
+  // and more of it on the side of the sun: the ring is no neon tube
+  float way = 0.22 + 0.78 * smoothstep(-0.35, 0.9, dot(normalize(r.xz + 1e-4), normalize(sun.xz)));
+  float on = way * exp(-pow(abs(y - mid) / (wide * 0.3 + gap[k].z * (0.35 + rough * 6.0)), 2.0)) * smoothstep(0.0, gap[k].z * 2.0, wide);
   float near = exp(-max(0.0, abs(y - mid) - wide) / (hall[k].z * 0.42));
-  return mix(bark[k] * (0.12 + 0.9 * near * gap[k].w), beyond[k] * gap[k].w * 2.3, on);
+  return mix(bark[k] * (0.12 + 0.9 * near * gap[k].w * way), beyond[k] * gap[k].w * 2.3, on);
 }
 vec3 finish(vec3 c) {
   c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
@@ -157,7 +159,7 @@ void main() {
     float near = exp(-max(0.0, abs(p.y - mid) - wide) / (hall[k].z * 0.36)) * smoothstep(0.0, gap[k].z * 3.0, wide) * gap[k].w;
     // paint keeps its own colour better than the wood that throws the light
     vec3 thrown = own ? mix(bark[k], vec3(dot(bark[k], vec3(0.34)) * 1.25), 0.62) : bark[k];
-    light = thrown * (0.24 + 0.5 * near) * (0.75 + 0.25 * up) + beyond[k] * near * (0.34 + 0.4 * (1.0 - abs(N.y))) * 0.55;
+    light = thrown * (0.24 + 0.5 * near) * (0.5 + 0.55 * up) + beyond[k] * near * (0.34 + 0.4 * (1.0 - abs(N.y))) * 0.55;
     edge *= 0.35 + near;
   }
   if (lamplit) {
@@ -169,9 +171,11 @@ void main() {
   } else light += day * lit * (1.0 - 0.55 * hush);
   vec3 r = reflect(-v, N);
   vec3 seen = lamplit ? vec3(0.1, 0.05, 0.03) + vec3(9.0, 6.5, 3.6) * smoothstep(0.93, 0.985, dot(r, normalize(lamps[k].xyz - p))) : mirror(p, r, k, 0.02 + 0.3 * (1.0 - shine));
-  float fresnel = 0.045 + 0.6 * edge * edge + 0.1 * edge;
+  // a thin line of light on the side of the window, not a halo
+  float side = smoothstep(-0.1, 0.8, dot(normalize(N.xz + 1e-4), normalize(sun.xz)));
+  float fresnel = 0.045 + (0.05 + 0.3 * side) * edge * edge;
   vec3 painted = c * light + seen * fresnel * shine * (1.0 - 0.86 * hush);
-  painted += (open ? sky * 0.3 : beyond[k] * 0.16) * edge * (0.2 + 0.5 * shine) * max(0.0, 1.0 - far) * (own ? 1.0 : 0.3);
+  painted += (open ? sky * 0.3 : beyond[k] * 0.1) * edge * side * shine * max(0.0, 1.0 - far) * (own ? 1.0 : 0.2);
   vec3 leaf = c * (light * 0.42 + (lamplit ? seen + light * 0.5 : mirror(p, r, k, 0.35) * 1.15));
   c = mix(painted, leaf, gold);
   c = mix(c, colour.rgb * colour.rgb * glow * 2.0 * t.rgb, step(0.01, glow));

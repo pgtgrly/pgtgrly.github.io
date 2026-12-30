@@ -8,7 +8,7 @@ import { cell, WHITE } from './atlas.js';
 import { person, rock } from './ten.js';
 
 // velvet: one wide and high, hanging from 0 down to -1, in deep folds that run together at one side
-function curtain(folds, n, side = 1) {
+function curtain(folds, n, side = 1, short = false) {
   const corners = [],
     faces = [],
     rows = 8,
@@ -17,11 +17,21 @@ function curtain(folds, n, side = 1) {
     for (let i = 0; i <= cols; i++) {
       const x = i / cols,
         y = j / rows,
-        held = mix(1, 0.5, sin(min(1, y / 0.72) * PI * 0.5) ** 2) + max(0, y - 0.72) * 0.7,
+        held = short ? 1 : mix(1, 0.5, sin(min(1, y / 0.72) * PI * 0.5) ** 2) + max(0, y - 0.72) * 0.7,
         a = x * folds * TAU,
         slope = cos(a) * 0.8;
       const l = Math.hypot(slope, 1);
-      corners.push(side * x * held, -y, sin(a) * 0.045, (-side * slope) / l, 0, 1 / l, x, y, SKIN);
+      corners.push(
+        side * x * held,
+        short ? -y * (0.72 + 0.28 * Math.abs(sin(x * PI * 5))) : -y,
+        sin(a) * 0.045,
+        (-side * slope) / l,
+        0,
+        1 / l,
+        x,
+        y,
+        SKIN,
+      );
       if (i < cols && j < rows) {
         const q = j * (cols + 1) + i;
         faces.push(q, q + cols + 1, q + 1, q + 1, q + cols + 1, q + cols + 2);
@@ -35,6 +45,7 @@ export function theatre(b, crew, full) {
     body = b.shape(person(full ? 24 : 14)),
     velvet = b.shape(curtain(6, full ? 8 : 5)),
     tevlev = b.shape(curtain(6, full ? 8 : 5, -1)),
+    valance = b.shape(curtain(10, full ? 8 : 5, 1, true)),
     face = b.shape(sheet(SKIN, false, 1));
   let box = null;
   return {
@@ -129,8 +140,8 @@ export function theatre(b, crew, full) {
         b.put(q < 0 ? velvet : tevlev, on(m, c), { ...base, dye: red, shine: 0.35 });
       }
       put(
-        velvet,
-        wide(at(-w * 0.54, y + h * 1.04, z(0.92)), w * 1.08, h * 0.26, w * 0.4),
+        valance,
+        wide(at(-w * 0.54, y + h * 1.04, z(0.92)), w * 1.08, h * 0.24, w * 0.4),
         [0.8, 0.12, 0.22],
         { shine: 0.35 },
       );

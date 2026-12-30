@@ -8,7 +8,7 @@ import { WHITE } from './atlas.js';
 
 const ORANGE = [0.98, 0.47, 0.13],
   TEAL = [0.08, 0.42, 0.45],
-  GOLDEN = [0.96, 0.69, 0.2],
+  GOLDEN = [0.94, 0.64, 0.2],
   SCREEN = [0.05, 0.17, 0.2],
   PALE = [0.78, 1, 0.92],
   IVORY = [1, 0.93, 0.8],

@@ -8,17 +8,15 @@ import { BALL, TRAIL, PADDLE, CRYSTAL } from './toys/rim.js';
 import { NUMBERS } from './toys/play.js';
 import { apps } from './apps.js';
 import { sin, cos, PI, max, min, random } from './paintbox.js';
-import { sheet, SKIN, ball, skittle, facing } from './lathe.js';
+import { sheet, SKIN, ball, skittle, facing, moulding } from './lathe.js';
 import { at, turn, on, wide } from './place.js';
 import { LAYERS } from './skins.js';
 import { cell, WHITE } from './atlas.js';
 import { letterDoll, person, glyph } from './ten.js';
-import { moulding } from './niche.js';
 import { oval } from './flowers.js';
 
 const DUST = [[232, 84, 46], [246, 186, 66], [38, 140, 140], [250, 226, 186]], // prettier-ignore
-  FINE = 2, // dots for one grain, each way
-  SAND = 15; // the cell where the sawdust is
+  FINE = 2; // dots for one grain, each way
 const START = 3; // so many set out before the first gate
 
 const label = (c, text, good) => {
@@ -94,11 +92,11 @@ export function studio(b, crew, full) {
         put.light(at(x, y, box.z + h, h * (1.5 + 0.2 * sin(toy.age * 6))), 4, 0.8 * life);
       } else if (is === GUEST) guest(put, turn(x, y - h * 0.5, box.z - h * 0.2, h, 0, a));
       else {
-        const s = h / 1.3,
+        const s = h * 0.98,
           text = (was ? old : toy)?.letters?.[is];
         const k = cellOf('doll', text);
-        if (k < 0) put(parts.ball, at(x, y, box.z, h), [0.96, 0.69, 0.2], { far });
-        else put(body, on(turn(x, y, box.z, s, 0, a), at(0, -0.205, 0)), [1 + 0.5 * life, 1 + 0.4 * life, 1 + 0.2 * life], { layer: LAYERS.toys, cell: cell(k), far, soft: 0.1 }); // prettier-ignore
+        if (k < 0) put(parts.ball, at(x, y, box.z, h), [0.94, 0.64, 0.2], { far });
+        else put(body, on(turn(x, y, box.z, s, 0, a), at(0, -0.1, 0)), [1 + 0.5 * life, 1 + 0.4 * life, 1 + 0.2 * life], { layer: LAYERS.toys, cell: cell(k), far, soft: 0.1 }); // prettier-ignore
       }
     } else if (kind === 'crowd') {
       const deep = box.z - (1 - min(1, d[i + 1])) * box.h * 0.4;
@@ -111,7 +109,7 @@ export function studio(b, crew, full) {
         if (!g) return;
         const w = g.wide * box.w,
           ink = g.good ? [0.1, 0.5, 0.42] : [0.62, 0.14, 0.26];
-        for (const s of [-1, 1]) put(parts.peg, wide(at(x + s * w * 0.46, y - h * 0.5, deep), h * 0.09, h * 0.9, h * 0.09), [0.96, 0.7, 0.24]); // prettier-ignore
+        for (const s of [-1, 1]) put(parts.peg, wide(at(x + s * w * 0.46, y - h * 0.5, deep), h * 0.09, h * 0.9, h * 0.09), [0.94, 0.64, 0.2]); // prettier-ignore
         put(
           parts.peg,
           wide(turn(x - w * 0.52, y + h * 0.22, deep, 1, 0, -PI / 2), h * 0.56, w * 1.04, h * 0.1),
@@ -263,7 +261,7 @@ export function studio(b, crew, full) {
           cell: c,
           shine: 0.15,
         });
-        put(funnel, wide(at(0, Y(0.13), z), h * 0.3, h * 0.2, h * 0.3), [0.96, 0.7, 0.24], { shine: 1.4 });
+        put(funnel, wide(at(0, Y(0.13), z), h * 0.3, h * 0.2, h * 0.3), [0.94, 0.64, 0.2], { shine: 1.4 });
       }
       const l = toy.left;
       for (let i = 0; i < l.length; i += NUMBERS) one(put, l, i, toy.leftKind, i, true);

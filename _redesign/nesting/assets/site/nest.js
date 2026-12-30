@@ -4,7 +4,8 @@
 // stays open. The older shells move away behind that ring.
 import { ease, mix, max, min } from './paintbox.js';
 import { outline, halves } from './dolls.js';
-import { nicheOf, moulding, hollow } from './niche.js';
+import { nicheOf, hollow } from './niche.js';
+import { moulding } from './lathe.js';
 
 export const RIM = { low: 0.1, high: -0.17 }; // of a window's height: where the two rims are seen from inside
 const between = (a, b, t) => a * (b / a) ** t;

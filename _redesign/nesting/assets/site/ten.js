@@ -145,8 +145,12 @@ export function onlyLetter(c, i) {
 export const smallHalves = (n) => halves(pips, n, 0.09);
 // the same doll shut, with fewer corners, for a crowd
 export function person(n) {
-  const every = pips.points.filter((_, i, all) => i % 3 === 0 || i === all.length - 1);
-  return turned([{ kind: SKIN, points: every.map(([r, y, v]) => [r, y - pips.seam, v]) }], n);
+  const all = pips.points,
+    foot = all.length - 1,
+    every = all
+      .filter((_, i) => i === foot || (i % 2 === 0 && i < foot - 1))
+      .map(([r, y, v]) => [r, y - pips.seam, v]);
+  return turned([{ kind: SKIN, points: every }], n);
 }
 
 /* ---- how wood moves ---- */
