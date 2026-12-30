@@ -14,7 +14,7 @@ Set WORLDS_SHOTS to a folder to keep the phone and desktop pictures from the con
 
 It looks at the real site, built in a temporary folder, with today's words and with other words and long lists. It checks:
 links, files, words typed into the code, Pranav's words and the scene's, the picture for shared links, the icons, search data, telemetry,
-the line that says whose it all is, email addresses, dashes and forgotten test output; then, in a browser, text that is cut off, covered, small or faint at ten sizes,
+the line that says whose it all is, email addresses, dashes and forgotten test output; then, in a browser, a scene that is hidden, text that is cut off, covered, small or faint at ten sizes,
 at twelve scroll positions on a phone, the first paint with scripts delayed, tap boxes and swipes from nine places per stop, the page
 without a script, without 3D and with less movement, the keyboard, every button, the apps, errors and requests to other
 sites. Slow worlds are not faults: that is what `worlds time` is for.

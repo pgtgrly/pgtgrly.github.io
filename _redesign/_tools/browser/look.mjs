@@ -6,7 +6,7 @@
 // `worlds check` starts this. sites: the site with today's words, and with other words and lists (lib/variants.py).
 import process from 'node:process';
 import { join } from 'node:path';
-import { browser, calm, GONE, held, ready, screens, SIZES, stops, UP, visit } from './open.mjs';
+import { browser, calm, GONE, held, hidden, ready, screens, SIZES, stops, UP, visit } from './open.mjs';
 import { read } from './text.mjs';
 import { apps, buttons, keyboard, names, swipes, taps } from './hands.mjs';
 import { menu } from './menu.mjs';
@@ -85,6 +85,11 @@ const rounds = {
     await visit(b, held(now, name), { size }, fault, async (page) => {
       if (!(await ready(page))) fault('start', 'the world did not start within two minutes');
       if (!only) await names(page, fault);
+      if (!only) {
+        await calm(page, 500);
+        const lost = await page.evaluate(hidden);
+        if (lost) fault('scene', lost, size);
+      }
       await stops(page, async (u) => {
         // on the small screens the words are longer than the window: what a button in the corner covers there can be scrolled clear of it
         const passing = / phone/.test(size);
