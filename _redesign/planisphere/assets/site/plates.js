@@ -52,7 +52,7 @@ export function print(id, fig, stars, S) {
       return c;
     },
     ink = sheet(W, H),
-    g = ink.getContext('2d'),
+    g = ink.getContext('2d', { willReadFrequently: true }), // thousands of short lines, then read back once: no work for the card
     X = (x) => ((x - x0) / (x1 - x0)) * W,
     Y = (y) => ((y1 - y) / (y1 - y0)) * H,
     k = Math.max(0.058 * S, 1.02);
