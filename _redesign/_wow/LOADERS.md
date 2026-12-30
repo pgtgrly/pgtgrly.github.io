@@ -17,8 +17,8 @@ Whoever draws one says so here first, so that nobody draws the same one twice. "
 | exhibit, exploded, garden, glass, greetings, kabuto, kaleido, kinegram, kolam | round 8 |
 | longcount, loom, mountain, murmur, outbreak, overworld, pinball, planisphere, popup | round 9 |
 | powder, rivals, scope, tether, tide, town, windhorse, yarn | round 10 |
-| sunbeam, heliostat, lanterns | round 11 |
-| aurora, ebru, firefly, kintsugi, locks, luthier, nesting, pneumatic, safari, typesetter | with their new worlds, on their way |
+| sunbeam, heliostat, lanterns, ebru | drawn again, live |
+| aurora, firefly, kintsugi, locks, luthier, nesting, pneumatic, safari, typesetter | with their new worlds, on their way |
 | the other worlds with only a PG that fills up | with their new worlds |
 | below, torch, newyork, stepwell, timessquare, asleep, cumulus, globes, groove, kingdom, truck, shadow, taper, mainframe, piano, library, rainpane, petrichor, varnish, workshop, wok | good as they are: a last look at the end |
 | ruins | with its new world, on its own branch |
