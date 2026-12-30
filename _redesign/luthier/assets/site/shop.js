@@ -80,7 +80,18 @@ export function workshop(kit, full) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 41, 71, 0, gl.RED, gl.FLOAT, null);
 
   let list = [],
-    dimRows = NOWHERE;
+    dimRows = NOWHERE,
+    front = null; // the page's own canvas, or something else for a while
+
+  // until the card has done all that it was asked for, without the page having to wait for it
+  async function idle() {
+    const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+      from = performance.now();
+    gl.flush();
+    while (gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - from < 1500)
+      await new Promise((go) => setTimeout(go, 12));
+    gl.deleteSync(done);
+  }
 
   function points() {
     const point = (i, size, type, norm, from) => {
@@ -206,7 +217,7 @@ export function workshop(kit, full) {
         draw(q);
       }
       gl.disable(gl.POLYGON_OFFSET_FILL);
-      kit.onto(null);
+      kit.onto(front);
     },
     solid(more) {
       const { bare, ...rest } = more;
@@ -247,8 +258,18 @@ export function workshop(kit, full) {
       gl.depthMask(true);
       gl.clear(gl.DEPTH_BUFFER_BIT);
     },
+    idle,
+    // A card builds the last part of its programs when it draws with them for the first time. So the first picture is drawn
+    // once very small, while nobody sees it
+    async rehearse(draw) {
+      await idle();
+      front = { w: 45, h: 80 };
+      draw();
+      front = null;
+      await idle();
+    },
     clear([r, g, b]) {
-      kit.onto(null);
+      kit.onto(front);
       gl.clearColor(r, g, b, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     },

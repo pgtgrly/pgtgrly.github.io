@@ -209,6 +209,11 @@ export async function drive(gl, canvas, plan) {
     stop = whileVisible(frame, { resume: () => (last = 0), pause: () => drawn.rest() });
   }
 
+  // How much is there, 0 to 1. The page shows it as a string that is tuned: the more there is, the more bellies it sings in
+  s.tell = (part) => {
+    root.style.setProperty('--ready', part.toFixed(3));
+    root.style.setProperty('--bellies', 1 + Math.round(part * 6));
+  };
   // What the page can only show with a scene is laid out before it is measured
   root.classList.add('developing');
   await breath();
@@ -219,6 +224,9 @@ export async function drive(gl, canvas, plan) {
   else {
     plan.begin(s);
     paint();
+    // nobody sees it before it is finished
+    await plan.idle();
+    s.tell(1);
   }
   root.classList.add('lit');
   root.classList.remove('developing');

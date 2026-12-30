@@ -63,6 +63,7 @@ export function world(kit, held) {
     bow: 0,
     pull: 0,
     shown: 0, // pictures so far
+    busy: false, // something is made between this picture and the next
     show: -1, // seconds since the opening began
     talk: 0,
     peeped: false,
@@ -77,7 +78,7 @@ export function world(kit, held) {
   const tone = (note, loud) => dispatchEvent(new CustomEvent('tone', { detail: { note, loud } }));
 
   /* ---- everything that is made ahead ---- */
-  // In every picture a few ms of it, so that nothing ever stands still for it
+  // Between two pictures a few ms of it, so that nothing ever stands still for it
   const queue = [];
   const work = (ms, until = 0) => {
     const from = performance.now();
@@ -279,7 +280,10 @@ export function world(kit, held) {
   function step(s, dt) {
     const { u } = s;
     // the first pictures are dear enough, the page itself is laid out in them
-    if (queue.length && ++now.shown > 4) work(u > 1.5 ? 30 : now.show >= 0 ? 4 : 10);
+    if (queue.length && !now.busy && ++now.shown > 4) {
+      now.busy = true;
+      setTimeout(() => ((now.busy = false), work(u > 1.5 ? 22 : now.show >= 0 ? 5 : 12)));
+    }
     if (now.show >= 0) {
       now.show += dt;
       const i = OPENING.findLastIndex(([t]) => now.show >= t);
@@ -615,7 +619,6 @@ export function world(kit, held) {
       covered =
         plank && top <= 0 && open <= 0 && s.y + H < s.frames[2].top + (wood.hole.y - wood.hole.long * 0.6);
     shop.start();
-    kit.onto(null);
     if (covered) shop.clear(NIGHT);
     else if (u < 2.02) {
       shop.clear(NIGHT);
@@ -667,11 +670,14 @@ export function world(kit, held) {
       const rest = queue.length - FIRST;
       while (queue.length > rest) {
         work(12, rest);
+        s.tell((FIRST - queue.length + rest) / (FIRST + 1));
         await new Promise((go) => setTimeout(go));
       }
       sand.lay(name);
+      if (!held) await shop.rehearse(() => draw(s));
       cut(s);
     },
+    idle: shop.idle,
     begin(s) {
       if (s.u < 0.05) now.show = 0;
     },
