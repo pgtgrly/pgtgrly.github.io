@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the first seconds after the opening look like, and three stops further down: does a walk behind the loader leave a trace?
 import fs from 'node:fs';
+import { real } from './real.mjs';
 import { execFileSync } from 'node:child_process';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export default async function ({ b, site, name, job, out }) {
@@ -10,9 +11,10 @@ export default async function ({ b, site, name, job, out }) {
   page.on('console', (m) => m.type() === 'error' && says.push(m.text().slice(0, 200)));
   const shot = async (k) => { const p = `/tmp/${name}-${k}.jpg`; await page.screenshot({ path: p, type: 'jpeg', quality: 80, timeout: 40000 }).then(() => shots.push(p), () => says.push('no picture ' + k)); };
   try {
+    await real(page, job);
     const t0 = Date.now();
     await page.goto(`${site}/remix/worlds/${name}/${job.ask ?? ''}`, { waitUntil: 'commit' });
-    await page.waitForFunction(() => (window.loading ? !loading.on && document.getElementById('first-view').hidden : /\b(lit|live|ready|inked|painted|driving|filmed|deep|drawn)\b/.test(document.documentElement.className)), null, { timeout: 90000, polling: 50 }).catch(() => says.push('never opened'));
+    await page.waitForFunction(() => (window.loading ? !loading.on && document.getElementById('first-view').hidden : /\b(lit|live|ready|inked|painted|driving|filmed|deep|drawn)\b/.test(document.documentElement.className)), null, { timeout: job.longest ? job.longest + 60000 : 90000, polling: 50 }).catch(() => says.push('never opened'));
     const opened = Date.now() - t0;
     await shot(0); await wait(700); await shot(1); await wait(1500); await shot(2); await wait(3000); await shot(3);
     const y0 = await page.evaluate(() => scrollY);

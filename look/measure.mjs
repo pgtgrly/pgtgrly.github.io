@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a world still does after its first picture: at rest, and on the way down.
 import fs from 'node:fs';
+import { real } from './real.mjs';
 function hook() {
   const S = (window.__m = { prog: [], tex: [], ctx: [], long: [], cls: [], frames: [], err: [], buf: [], late: [] }), now = () => Math.round(performance.now());
   addEventListener('error', (e) => S.err.push(String(e.message).slice(0, 160)));
@@ -38,10 +39,11 @@ export default async function ({ b, site, name, job, out }) {
   const page = await context.newPage();
   try {
     await page.addInitScript(hook);
+    await real(page, job);
     await page.goto(`${site}/remix/worlds/${name}/${job.ask ?? ''}`, { waitUntil: 'commit' });
     await wait(700); await page.screenshot({ path: `${out}/${name}-0.jpg`, type: 'jpeg', quality: 70, timeout: 30000 }).catch(() => {});
     const up = await page.waitForFunction(() => /\b(lit|live|ready|inked|painted|driving|filmed|deep|drawn)\b/.test(document.documentElement.className) && !document.documentElement.matches('.developing') && performance.now(), null, { timeout: 60000, polling: 50 }).then((h) => h.jsonValue(), () => null);
-    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-loading'), null, { timeout: 90000, polling: 100 }).catch(() => {});
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-loading'), null, { timeout: job.longest ? job.longest + 60000 : 90000, polling: 100 }).catch(() => {});
     const opened = await page.evaluate(() => Math.round(performance.getEntriesByName('opened')[0]?.startTime ?? -1));
     await wait(5000);
     await page.screenshot({ path: `${out}/${name}-1.jpg`, type: 'jpeg', quality: 70, timeout: 30000 }).catch(() => {});
