@@ -1,0 +1,518 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// The whole press. The window is the paper, and the paper only ever sees what is in front of it: a deep shaft with four pillars, and
+// at its end the wall of type. Between two stops the shaft is open. Then the wall comes down, it is dark for a tenth of a second,
+// the iron lifts at its lower edge, and there is the next sheet with ink on it that is still wet.
+//
+// stage.js calls tick(dt) and show(). Everything that can be seen is worked out from `s.y` and from how long ago a page was hit,
+// so a picture that is held still needs no history.
+import { card } from '../stage/card.js';
+import { sheets } from '../stage/sheets.js';
+import { ahead } from '../stage/ahead.js';
+import { level } from '../stage/levels.js';
+import { sceneRatio } from '../surface.js';
+import { grain } from './grain.js';
+import { relief } from './relief.js';
+import { solids } from './solids.js';
+import { row, set } from './type.js';
+import { lift, roller, shaft, slab, threads } from './iron.js';
+import { INKS, LAMP } from './colours.js';
+import { clamp, mix, smooth } from './ease.js';
+import { first } from './first.js';
+import { tray } from './tray.js';
+import { left } from './left.js';
+import { tracks } from './tracks.js';
+import { hanging, ways } from './ways.js';
+
+const DOTS = { full: 2300000, light: 455000, still: 455000 }, // of the canvas
+  PAGE = { full: 2800000, light: 620000, still: 620000 }, // of one page of type
+  VEIL = 3; // the picture with the shadows is so many times smaller than the window
+export const HEAD = 0.34, // windows of blank paper above a stop
+  FOOT = 22, // px of it below one
+  HIT = 0.3, // how far from the top of the window the next stop is when the iron falls
+  FALL = 0.2,
+  BLACK = 0.12,
+  LIFT = 0.72,
+  APART = 1.05, // seconds between two hits, at the least
+  DRY = 7; // seconds until the ink is
+const FAR = 2500, // px away: where the wall of type hangs
+  NEAR = 300, // and where it stops and waits
+  FIRST = 215; // where it hangs when the page is opened
+const FLAT = [0, 0, 0, 0],
+  EVER = 1e3; // seconds: long ago
+
+export async function world(canvas, s) {
+  const gl = canvas.getContext('webgl2', {
+    alpha: false,
+    antialias: true,
+    depth: true,
+    powerPreference: level.now === 'full' ? 'high-performance' : 'low-power',
+  });
+  if (!gl) return null;
+  const kit = card(gl),
+    R = relief(kit),
+    back = sheets(kit, { pages: 2 }),
+    B = solids(kit),
+    next = ahead(),
+    dark = { t: kit.texture(), w: 1, h: 1 },
+    pages = s.stops.map((stop, i) => ({ i, stop, printed: false, age: EVER, touched: [] }));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  let fibres = null,
+    veil = null,
+    hit = null, // the wall is on its way: { page, t, from }
+    last = -9, // when the iron fell the last time
+    thumb = 0.6, // how much ink is on it
+    opening = -1, // seconds since the start, while it lasts
+    ran = 0;
+  await kit.ready();
+  const root = document.documentElement;
+  const noise = (name) => !s.still && document.dispatchEvent(new CustomEvent('noise', { detail: name }));
+
+  /* ---- who is on which page ---- */
+  const stamps = new Map(); // words that have been printed in passing
+  let stamped = null,
+    knock = { at: -9, x: 0, y: 0 };
+  const about = {
+    s,
+    noise,
+    touch: (page, x, y, how) => touch(page, x, y, how),
+    wave: (x, y, power) => (pages[1].wave = { x, y, at: s.time, power }),
+    press: () => own.press(1, NEAR),
+    stamp(word, room, whole) {
+      stamped = { word, at: s.time, whole, room };
+    },
+  };
+  const scenes = [first(about), tray(about), left(about), tracks(about)];
+  function touch(page, x, y, how) {
+    page.touched.push([x, y, how]);
+    if (page.ready) R.touch(page.relief, x, y, how);
+  }
+  function print_(word) {
+    if (!stamps.has(word))
+      stamps.set(
+        word,
+        back.paint(
+          300,
+          86,
+          (c) => {
+            c.fillStyle = `rgb(${INKS[1][0].map((q) => Math.round(q * 255))})`;
+            row(c, word, -148, -40, 296, 80);
+          },
+          { fine: 1.6 },
+        ),
+      );
+    return stamps.get(word);
+  }
+
+  /* ---- the pages ---- */
+  function* typeset(page) {
+    const { stop, i } = page,
+      forme = set(stop.el, stop.from),
+      dots = Math.min(s.sharp, Math.sqrt(PAGE[level.now] / (forme.wide * forme.high)));
+    yield;
+    const mask = yield* back.canvas(forme.wide, forme.high, forme.paint, { scale: dots });
+    page.relief = yield* R.bake(mask, forme.wide, forme.high, dots, page.relief);
+    back.drop(mask);
+    page.forme = forme;
+    for (const t of page.touched) R.touch(page.relief, ...t);
+    page.ready = true;
+    scenes[i]?.fit?.(forme);
+    if (page.printed && !page.begun) begin(page);
+    return i;
+  }
+  // how much of the page's own words is to be seen while the drawing has something to say about it
+  function say(page, ink) {
+    if (page.ink === ink) return;
+    page.ink = ink;
+    if (ink) page.stop.el.setAttribute('data-ink', ink);
+    else page.stop.el.removeAttribute('data-ink');
+  }
+  function uncover(page, y) {
+    page.stop.el.style.clipPath = y === null ? '' : `inset(${Math.max(0, y).toFixed(0)}px -20px 0 -20px)`;
+  }
+  // whoever lives on this page comes in now, or has been there for long
+  function begin(page) {
+    if (!page.ready) return;
+    page.begun = true;
+    scenes[page.i]?.begin(s.still || page.age > 2 ? 30 : 0, page);
+  }
+  function print(page, age = 0) {
+    page.printed = true;
+    page.age = age;
+    say(page, '');
+    if (!page.begun) begin(page);
+  }
+  function strike(page, from) {
+    if (hit) return;
+    if (!page.ready || s.time - last < APART) return print(page, page.ready ? 0.9 : EVER);
+    last = s.time;
+    hit = { page, t: 0, from, points: ends(page) };
+  }
+  // where threads of ink are pulled: at the feet of the largest letters
+  function ends({ forme, stop }) {
+    const out = [],
+      many = level.now === 'full' ? 26 : 12;
+    for (const box of forme.big)
+      for (let i = 0; i < many; i++) {
+        const row = i % box.rows;
+        out.push([
+          box.x + (box.w * (i + 0.5)) / many,
+          box.y + ((row + 0.35 + 0.5 * ((i * 0.618) % 1)) * box.h) / box.rows + stop.from,
+        ]);
+      }
+    return out;
+  }
+
+  /* ---- where the next page hangs ---- */
+  const hangs = (k) => mix(FAR, NEAR, smooth(k * 1.15) ** 0.7);
+  const show = {
+    // the shaft with the wall in it, for the piece of the window between two sheets
+    open(n, look, from, to) {
+      const coming = pages[n],
+        { W, H, e } = s,
+        first = n === 0,
+        k = first ? 1 : own.way(n - 1);
+      let z = first ? FIRST + 150 * smooth((opening - 1.2) / 0.4) : hangs(k);
+      if (hit) z = hit.from * (1 - (hit.t / FALL) ** 2.2);
+      const near = (900 + z) / 900,
+        top = coming.stop.from - s.y,
+        high = coming.stop.high,
+        chase = 46;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(
+        0,
+        Math.round((1 - to / H) * canvas.height),
+        canvas.width,
+        Math.round(((to - from) / H) * canvas.height),
+      );
+      // while it hangs far away the whole page is seen, and it comes to lie where the page is
+      const dy = first ? 0 : (H / 2 - (top + Math.min(high, H * 1.1) / 2)) * smooth(z / 900),
+        y = top + dy;
+      const run = first ? smooth((opening - 0.3) / 0.86) : 1,
+        inked = mix(-90, high * 0.86, run),
+        gleam = Math.sin(s.time * 0.8) * 0.3 - 0.1 + (hit ? hit.t * 2 : 0);
+      const lamp = [...look.lamp];
+      lamp[3] *= mix(0.05, 1, smooth(z / 260)) * (first && !hit ? smooth(opening / 0.45) : 1);
+      R.metal(
+        coming.relief,
+        [-chase, y - chase, W + chase * 2, high + chase * 2],
+        [-chase, -chase, W + chase * 2, high + chase * 2],
+        {
+          ...look,
+          lamp,
+          z,
+          solid: true,
+          inked: [-1e4, first ? inked : 1e6, 1, 1],
+          inks: INKS[n].flat(),
+          fog: 1 - Math.exp(-z / 4200),
+          dark: 1,
+          sweep: gleam,
+          chase,
+          calm: first && forme0() ? forme0() : FLAT,
+        },
+      );
+      if (n && ways[n - 1])
+        ways[n - 1](B, { W, H, e, time: s.time, k, z, knock, rich: level.now === 'full' });
+      if (near > 1.12) shaft(B, { W, H, e, time: s.time, went: s.y / H, rich: level.now === 'full' });
+      if (first && run < 1)
+        roller(B, W / 2, y + inked, z - 52 * e, W * 1.04, 50 * e, -inked / (50 * e), INKS[n][0], 1);
+      B.draw({ ...look, lamp });
+      gl.disable(gl.SCISSOR_TEST);
+    },
+  };
+  // the first line can be read all the while, so it is kept dark behind it
+  const forme0 = () => {
+    const w = pages[0].forme?.words;
+    return w ? [w.x - 30, w.under - s.y - 6, w.x + w.w + 30, w.foot - s.y + 14] : null;
+  };
+
+  // the last knock that went through a sheet: the iron, or a thumb
+  function runs(page) {
+    const { wave } = page,
+      t = wave ? s.time - wave.at : 9;
+    if (t < page.age && t < 0.9)
+      return [wave.x, wave.y, 14 + t * 900, (1 - t / 0.9) ** 2 * 0.62 * wave.power];
+    return page.age < 1
+      ? [s.W / 2, s.y + s.H / 2 - page.stop.from, page.age * 1500, (1 - page.age) ** 2 * 0.5]
+      : FLAT;
+  }
+
+  const own = {
+    gl,
+    busy: false,
+    size() {
+      s.sharp = sceneRatio(s.W, s.H, devicePixelRatio || 1, 1, DOTS[level.now], 4096);
+      canvas.width = Math.round(s.W * s.sharp);
+      canvas.height = Math.round(s.H * s.sharp);
+      R.size(s.W, s.H);
+      veil = kit.target(Math.ceil(s.W / VEIL), Math.ceil(s.H / VEIL), { reuse: veil ?? undefined });
+    },
+    sized() {
+      next.clear();
+      if (!fibres) next.add(() => grain(kit), { at: 0 }).then((t) => (fibres = t));
+      for (const page of pages) {
+        page.ready = false;
+        next.add(() => typeset(page), { at: page.i });
+      }
+    },
+    async ready(u, all) {
+      next.go(u);
+      if (all) next.now();
+      else {
+        await next.hurry((job) => job.at === 0);
+        await next.hurry((job) => job.at <= u + 0.01);
+      }
+      await Promise.resolve();
+    },
+    // before the picture takes over from the page
+    before() {
+      for (const page of pages) say(page, s.still || page.i <= s.u ? '' : 'blank');
+      if (!s.still && s.u === 0) own.again();
+    },
+    again() {
+      for (const page of pages) {
+        page.printed = page.i > 0 && !!s.still;
+        uncover(page, null);
+        say(page, page.i ? (page.printed ? '' : 'blank') : 'dark');
+      }
+      opening = 0;
+      hit = null;
+      last = -9;
+      root.setAttribute('data-dark', '');
+    },
+    // the iron comes down on a page, whether there is something on it already or not
+    press(i, from = NEAR) {
+      hit = null;
+      last = -9;
+      strike(pages[i], from);
+    },
+    // everything that would have happened by now has happened
+    settle() {
+      opening = -1;
+      hit = null;
+      root.removeAttribute('data-dark');
+      const i = Math.floor(s.u + 1e-4);
+      for (const page of pages) {
+        const y = page.stop.from - s.H * HIT;
+        page.printed = page.i <= i || s.y >= y || s.calm;
+        if (page.printed && !page.begun) begin(page);
+        page.age = page.i === 0 ? 1.5 : 3.2;
+        uncover(page, null);
+        say(page, page.printed ? '' : 'blank');
+      }
+    },
+    tick(dt) {
+      for (const page of pages) {
+        if (page.printed && (!s.still || hit)) page.age += dt;
+        if (page.begun && page.i <= s.u + 1 && page.i >= s.u - 1) scenes[page.i]?.tick(dt);
+      }
+      if (opening >= 0) {
+        opening += dt;
+        if (opening > 1.55 && pages[0].ready) {
+          opening = -1;
+          last = -9;
+          strike(pages[0], FIRST + 150);
+        }
+      }
+      const { y } = s,
+        jump = Math.abs(y - ran) > s.H * 0.7;
+      ran = y;
+      if (!s.still && opening < 0)
+        for (const page of pages) {
+          if (page.printed || page === hit?.page || y < page.stop.from - s.H * HIT) continue;
+          if (jump) print(page, 0.9);
+          else strike(page, hangs(own.way(page.i - 1)));
+        }
+      if (!hit) return;
+      const was = hit.t,
+        { page } = hit;
+      hit.t += dt;
+      if (was < FALL && hit.t >= FALL) {
+        print(page);
+        root.removeAttribute('data-dark');
+      }
+      if (hit.t < FALL) return;
+      const k = clamp((hit.t - FALL - BLACK) / LIFT);
+      uncover(page, k < 1 ? slab(k, s.W, s.H).edge + 26 - (page.stop.from - s.y) : null);
+      if (k === 1) hit = null;
+    },
+    // how far the way behind stop i has been gone
+    way(i) {
+      const [a, b] = [s.stops[i], s.stops[i + 1]];
+      return b ? clamp((s.y - a.until) / Math.max(1, b.from - a.until)) : 0;
+    },
+    // a thumb on the paper. In wet ink it smears, and then it leaves its own print wherever it is put
+    tap(x, y) {
+      const page = pages.find((q) => q.printed && q.ready && y >= q.y && y <= q.y + q.tall);
+      if (!page) {
+        knock = { at: s.time, x, y };
+        noise('post');
+        return;
+      }
+      const to = y + s.y - page.stop.from,
+        wet = clamp(1 - page.age / DRY),
+        inked = page.forme.big.some((q) => x > q.x && x < q.x + q.w && to > q.y && to < q.y + q.h);
+      if (inked && wet > 0.05) thumb = 1;
+      touch(page, x, to, {
+        across: 62 * clamp(s.e, 0.8, 1.3),
+        turn: -0.35 + ((page.touched.length * 0.618) % 1) * 0.7,
+        much: 0.42 + 0.54 * thumb,
+        drag: inked ? [0.05 * wet, 0.16 * wet] : FLAT.slice(2),
+      });
+      if (page.touched.length > 160) page.touched.shift();
+      thumb = Math.max(0.12, thumb * 0.86);
+      page.wave = { x, y: to, at: s.time, power: 1 };
+      noise(inked && wet > 0.05 ? 'ink' : 'wind');
+      scenes[page.i]?.tap?.(x, to);
+    },
+    // the line of words that says so has been pressed instead
+    tapped(stop) {
+      const page = pages.find((q) => q.stop.el === stop);
+      if (!page?.forme) return;
+      const { big, play } = page.forme,
+        [x, y] = page.i
+          ? [play.x + play.w * 0.5, play.y + play.h * 0.5]
+          : [big[0].x + big[0].w * 0.3, big[0].y + big[0].h * 0.75];
+      own.tap(x, y + page.stop.from - s.y);
+    },
+    change(app, d) {
+      scenes[1].change(app, d);
+      // his words are printed anew with every app, so the plate under them changes as well
+      pages[1].ready &&= !s.still;
+      next.add(() => typeset(pages[1]), { at: 1 });
+      if (s.still) next.now((job) => job.at === 1);
+    },
+    show() {
+      next.go(s.u);
+      const { W, H, e } = s;
+      const lifting = hit ? clamp((hit.t - FALL - BLACK) / LIFT) : 1,
+        black = hit && hit.t >= FALL && hit.t < FALL + BLACK;
+      kit.onto(null);
+      gl.clearColor(0.012, 0.022, 0.026, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (!fibres || black) return;
+      const i = Math.min(pages.length - 1, Math.floor(s.u + 1e-4)),
+        falling = hit && hit.t < FALL,
+        since = s.time - last,
+        swing = 1 + 3.5 * Math.exp(-since * 0.9);
+      const lamp = [
+        W * (-0.16 + 0.05 * swing * Math.sin(s.time * 0.9)),
+        H * (0.26 + 0.045 * swing * Math.sin(s.time * 0.7 + 1)),
+        Math.min(W, H) * 0.42,
+        hit && !falling ? mix(0.45, 1, smooth(lifting * 1.2)) : 1,
+      ];
+      // on the third way the lamp hangs in the shaft itself, and there is no other
+      const night = hit && !falling ? 0 : smooth((s.u - 2.12) / 0.2) * (s.u < 2.999 ? 1 : 0);
+      if (night) {
+        const l = hanging({ W, H, e, time: s.time, k: own.way(2) }),
+          k = (900 + l.z) / 900;
+        [W / 2 + (l.x - W / 2) / k, H / 2 + (l.y - H / 2) / k, 120].forEach(
+          (to, n) => (lamp[n] = mix(lamp[n], to, night)),
+        );
+      }
+      const look = {
+        grain: fibres,
+        fine: 1,
+        lamp,
+        reach: Math.hypot(W, H) * 0.95,
+        view: [W, H, W / 2, H / 2],
+        ...LAMP,
+      };
+
+      const seen = pages.filter((page) => {
+        if (!page.printed || !page.ready) return false;
+        const { from, high } = page.stop;
+        page.y = from - s.y - H * HEAD;
+        page.tall = high + H * HEAD + FOOT;
+        return page.y < H && page.y + page.tall > 0;
+      });
+      // the first piece of the window that has no paper over it
+      let [from, to] = [0, H];
+      for (const page of seen) {
+        if (page.y <= from + 8) from = Math.max(from, page.y + page.tall - 8);
+        else to = Math.min(to, page.y + 8);
+      }
+      const n =
+        opening >= 0 || (falling && !hit.page.i)
+          ? 0
+          : falling
+            ? hit.page.i
+            : Math.min(pages.length - 1, i + 1);
+      if (from < to && pages[n].ready) show.open(n, look, from, to);
+
+      if (hit && !falling) {
+        lift(B, lifting, W, H, e, INKS[hit.page.i][0]);
+        threads(
+          B,
+          lifting,
+          hit.points.map(([x, y]) => [x, y - s.y]),
+          W,
+          H,
+          e,
+          INKS[hit.page.i][0],
+        );
+      }
+      let shaded = !!B.used;
+      for (const page of seen) {
+        const { i: at } = page;
+        if (!scenes[at] || !page.begun) continue;
+        const { from, high } = page.stop;
+        if (from - s.y > H || from + high < s.y) continue;
+        scenes[at].put(B, from - s.y, page);
+        shaded = true;
+      }
+      if (shaded) B.shade(veil, W, H, look.view.slice(2), lamp);
+      kit.onto(null);
+      const edge = hit && !falling ? slab(lifting, W, H) : null;
+      for (const page of seen) {
+        const { high } = page.stop,
+          wet = clamp(1 - page.age / DRY);
+        R.paper(
+          page.relief,
+          [-20, page.y - 10, W + 40, page.tall + 20],
+          [-20, -H * HEAD - 10, W + 40, page.tall + 20],
+          {
+            ...look,
+            veil: shaded ? veil : dark,
+            rim: [-1e4, page.i ? -H * HEAD : -1e4, 1e5, page.i < pages.length - 1 ? high + FOOT : 1e5],
+            wave: runs(page),
+            lid: edge ? [edge.y + 6, 40 + 420 * lifting] : [-1e4, 1],
+            inks: INKS[page.i].flat(),
+            wet: Math.sqrt(wet),
+            dent: mix(0.9, 1.6, wet),
+            sweep: mix(-0.6, 0.75, smooth(page.age / 4.5)),
+            fade: 1,
+          },
+        );
+      }
+      if (stamped && pages[1].printed) {
+        const { word, at, whole, room } = stamped,
+          t = s.time - at,
+          q = print_(word),
+          size = (room.w / 300) * (whole ? 1 : 0.66);
+        back.put(q, room.x + room.w / 2, room.y + room.h * 0.3 + pages[1].stop.from - s.y, {
+          size,
+          lit: 0,
+          alpha: 0.88 * clamp(t * 12) * (1 - 0.72 * smooth((t - 1.2) / 3)),
+        });
+        back.draw(W, H);
+      }
+      B.draw(look);
+    },
+    leave() {
+      next.clear();
+      for (const page of pages) {
+        say(page, '');
+        uncover(page, null);
+      }
+      root.removeAttribute('data-dark');
+    },
+    putAway() {
+      own.leave();
+      back.putAway();
+      R.putAway();
+      B.putAway();
+      kit.putAway();
+    },
+  };
+  return own;
+}

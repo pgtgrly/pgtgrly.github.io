@@ -1,0 +1,387 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// What the card does here. A page of type is one small picture, the relief: which way the surface leans at each dot, how much
+// ink is there, and which of the page's three inks. Seen from the front it is ink pressed into paper. Turned round and raised it is
+// the metal that pressed it, so the two fit to a dot.
+//
+//   PLATE   a flat thing somewhere in the depth of the press    BAKE   letters in black and white to a relief
+//   PAPER   the sheet: fibres, dents, ink, and the shine on it while it is wet
+//   METAL   the wall of type    ROLL  an ink roller    TOUCH  a thumb or a paw in the wet ink, kept in the relief
+export const FOCUS = 900; // px from the eye to the paper, as in stage/sheets.js
+
+export const PLATE = `#version 300 es
+precision highp float;
+in vec2 at;
+uniform vec4 view; // the window, and the eye
+uniform vec4 box; // where it is, in px of the window
+uniform vec4 page; // which part of the page that is, in px of the page
+uniform vec4 whole; // the sheet that it is a part of, for the draught that moves it
+uniform vec4 air; // how far it swings, its place in the swing, how much it curls, px further away
+uniform float turn;
+out vec2 p, g, lean;
+void main() {
+  vec2 w = box.xy + at * box.zw, q = (w - whole.xy) / whole.zw;
+  g = page.xy + at * page.zw;
+  float z = air.w;
+  lean = vec2(0.0);
+  if (air.x != 0.0 || air.z != 0.0) {
+    float down = max(0.0, q.y), wave = q.x * 2.4 + down * 3.1 - air.y;
+    z += air.x * down * sin(wave) + air.z * down * down;
+    w.x += air.x * 0.16 * down * sin(air.y * 0.63 + 1.0);
+    w.y -= abs(air.x) * 0.05 * down * down;
+    lean = vec2(2.4, 3.1) * cos(wave) * air.x * down / whole.zw + vec2(0.0, sin(wave) * air.x + 2.0 * air.z * down) / whole.w;
+  }
+  if (turn != 0.0) {
+    vec2 c = whole.xy + whole.zw * vec2(0.5, 0.0), d = w - c;
+    w = c + mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * d;
+  }
+  float k = (${FOCUS}.0 + z) / ${FOCUS}.0;
+  p = view.zw + (w - view.zw) / k;
+  gl_Position = vec4((p / view.xy * 2.0 - 1.0) * vec2(1.0, -1.0) * k, k - 0.12, k);
+}`;
+
+const HEAD = `#version 300 es
+precision highp float;
+out vec4 o;
+`;
+
+export const BAKE = `${HEAD}
+in vec2 v;
+uniform sampler2D mask;
+uniform vec2 one; // a px of the page
+void main() {
+  vec3 c = texture(mask, v).rgb, near = c * 2.0;
+  vec2 g = vec2(0.0);
+  for (int i = 0; i < 24; i++) {
+    float r = i < 8 ? 0.8 : i < 16 ? 1.9 : 3.6, a = float(i) * 0.7853982 + r;
+    vec2 d = vec2(cos(a), sin(a));
+    vec3 q = texture(mask, v + d * r * one).rgb;
+    g += d * min(1.0, q.r + q.g + q.b) * (i < 8 ? 0.13 : i < 16 ? 0.14 : 0.09);
+    near += q * (i < 8 ? 1.0 : 0.25);
+  }
+  float n = near.r + near.g + near.b;
+  o = vec4(0.5 + 0.5 * clamp(g, -1.0, 1.0), min(1.0, c.r + c.g + c.b), n > 0.02 ? (near.g * 0.5 + near.b) / n : 1.0);
+}`;
+
+// the three inks of a page. `which` is 0, a half or 1
+const INKS = `
+uniform vec3 inks[3];
+vec3 inkOf(float which) {
+  return which < 0.5 ? mix(inks[0], inks[1], which * 2.0) : mix(inks[1], inks[2], which * 2.0 - 1.0);
+}
+`;
+// what a wet surface shows of the lamp: a long window of light that slides over it, and a thinner one beside it. `q` is the
+// place, bent by every dent
+const GLOSS = `
+float gloss(float q) {
+  float a = q * 3.1, b = (q + 0.42) * 7.0, c = (q - 0.5) * 9.0;
+  return exp(-a * a * a * a) * 0.72 + exp(-b * b) * 0.4 + exp(-c * c) * 0.22;
+}
+`;
+
+// the air in the press: cold and blue far away, and warm round the lamp
+const AIR = `
+uniform vec4 view, lamp; // the window and the eye; where the lamp is, how high above the sheet, how strong
+uniform vec3 warm, cool, haze;
+uniform float reach;
+vec3 air(vec2 p) {
+  vec2 d = (p - lamp.xy) / reach, c = (p - view.zw) / view.xy;
+  return haze * (1.25 - dot(c, c) * 1.3) * (0.45 + 0.55 * lamp.w) + warm * vec3(1.0, 0.62, 0.34) * lamp.w * (0.3 * exp(-dot(d, d) * 5.0) + 0.1 * exp(-length(d) * 2.0));
+}
+`;
+
+export const PAPER = `${HEAD}
+in vec2 p, g, lean;
+uniform sampler2D relief, grain, veil;
+uniform vec4 view;
+uniform vec2 size; // of the page, in px
+uniform vec4 rim; // where the sheet ends: left, top, right, foot
+uniform vec4 lamp; // where it is, how high above the sheet, and how strong
+uniform vec4 wave; // a knock that runs through the sheet: where from, how far it has got, how strong
+uniform vec2 lid; // the iron above it ends at this height, and its shade that far below
+uniform vec3 warm, cool, stock;
+uniform float wet, dent, sweep, reach, fade, fine;
+${INKS}${GLOSS}
+void main() {
+  vec2 d = g - wave.xy;
+  float l = length(d) + 0.001, ring = (l - wave.z) / 46.0;
+  ring = exp(-ring * ring) * wave.w;
+  vec2 push = d / l * ring;
+  vec4 r = texture(relief, (g - push * 4.0) / size);
+  vec4 t = texture(grain, g / 256.0 * fine);
+  vec4 wide = texture(grain, g / 1130.0 + 0.37);
+  vec2 lay = (r.xy - 0.5) * dent - lean * 2.2;
+  vec2 rough = (t.xy - 0.5) * 0.34 + (wide.xy - 0.5) * 0.09;
+  vec3 to = vec3(lamp.xy - p, lamp.z);
+  float far = length(to);
+  to /= far;
+  float pool = lamp.w / (1.0 + far * far / (reach * reach));
+  // the lamp stands low: whatever leans towards it is bright, and whatever leans away is dark
+  float side = dot(lay + rough + push * 0.9, to.xy);
+  float shut = texture(veil, vec2(p.x / view.x, 1.0 - p.y / view.y)).r;
+  shut = max(shut * 0.86, smoothstep(lid.x + lid.y, lid.x, p.y));
+  float light = pool * max(0.0, 1.0 + side * 1.9) * (1.0 - 0.8 * shut);
+  float tone = 0.985 + (t.z - 0.5) * 0.07 + (wide.z - 0.5) * 0.07;
+  // its shade is violet and not grey, and light goes through the sheet a little
+  vec3 c = stock * tone * (cool * mix(vec3(1.0), vec3(1.06, 0.9, 1.05), shut) + warm * light);
+  // ink: a little thin where the paper is low
+  float salt = smoothstep(0.1, 0.3, t.z + wet * 0.08), ink = clamp(r.b * 1.12 - 0.04, 0.0, 1.0) * mix(0.8, 1.0, salt);
+  vec3 lies = inkOf(r.a) * (cool * 1.15 + warm * light) * (1.0 - 0.1 * wet);
+  if (wet > 0.004) {
+    vec2 skin = (r.xy - 0.5) * 1.5 + (t.xy - 0.5) * 0.2 + (wide.xy - 0.5) * 0.5 + push * 1.3;
+    float q = (p.x - view.x * 0.5) / view.x * 0.95 + (p.y - view.y * 0.5) / view.y * 0.55 + skin.x * 0.55 + skin.y * 0.4 - sweep;
+    float s = gloss(q) * wet * (0.35 + 0.65 * pool) * (1.0 - 0.8 * shut);
+    // the brim of ink that is squeezed out at the edge of a letter stands highest and shines most
+    float brim = pow(max(0.0, -dot(r.xy - 0.5, to.xy)) * 2.0, 1.5) * wet * pool;
+    lies += (warm * 0.62 + 0.24) * (s * (0.75 + 0.25 * salt) + brim * 0.9 * (1.0 - shut));
+  }
+  c = mix(c, lies, ink);
+  // the edge of the sheet: torn a little, and the light catches its thickness
+  vec2 e = vec2(min(g.x - rim.x, rim.z - g.x), min(g.y - rim.y, rim.w - g.y)) + (t.z - 0.5) * 2.6 + (wide.z - 0.5) * 7.0;
+  float in_ = min(e.x, e.y);
+  c += (warm * light * 0.4) * smoothstep(3.4, 0.6, in_) * smoothstep(-0.5, 0.8, in_);
+  float a = smoothstep(-0.4, 0.7, in_) * fade;
+  o = vec4(c * a, a);
+}`;
+
+export const METAL = `${HEAD}
+in vec2 p, g, lean;
+uniform sampler2D relief, grain;
+uniform vec2 size;
+uniform vec4 inked; // from here down it has ink on it, up to there, how thick, how much is left
+uniform vec4 calm; // a piece of the window where words stand: hardly any light there
+uniform float sweep, fog, dark, chase, fine;
+${AIR}${INKS}${GLOSS}
+float hash(float a) {
+  return fract(sin(a * 12.9898) * 437.585);
+}
+void main() {
+  // the wall is the page turned round
+  vec2 m = vec2(size.x - g.x, g.y);
+  vec4 r = texture(relief, m / size);
+  vec4 t = texture(grain, g / 256.0 * fine);
+  vec4 wide = texture(grain, g / 700.0 + 0.2);
+  vec2 lay = vec2(r.x - 0.5, 0.5 - r.y) * 2.0;
+  vec3 to = vec3(lamp.xy - p, lamp.z);
+  float far = length(to);
+  to /= far;
+  float pool = lamp.w / (1.0 + far * far / (reach * reach));
+  float face = smoothstep(0.35, 0.65, r.b);
+  // between the letters: long strips of lead and bars of wood, a good deal lower. In every 48 px one, two or four of them
+  float band = floor(g.y / 48.0), many = exp2(floor(hash(band + 3.0) * 2.99)), row = floor(g.y * many / 48.0);
+  float long_ = 170.0 + 330.0 * hash(row + 0.7), along = g.x / long_ + hash(row) * 7.0, block = floor(along);
+  vec2 cut = vec2(fract(along) * long_, fract(g.y * many / 48.0) * 48.0 / many);
+  float seam = min(min(cut.x, long_ - cut.x), min(cut.y, 48.0 / many - cut.y)), kind = hash(row * 1.7 + block * 9.1);
+  vec4 wood = texture(grain, vec2(g.x / 900.0 + kind, g.y / 70.0 + kind * 3.0));
+  vec3 low = mix(vec3(0.35, 0.205, 0.12) * (0.72 + 0.7 * (wood.z - 0.35)), vec3(0.24, 0.29, 0.315) * (0.86 + (t.z - 0.5) * 0.6), step(0.5, kind + 0.12 * many - 0.2)) * (0.8 + 0.4 * hash(kind * 91.0));
+  float lit = max(0.0, 0.62 + dot((t.xy - 0.5) * 0.7 + (wide.xy - 0.5) * 0.3 + (many < 3.0 ? vec2(0.0, (0.5 - cut.y * many / 48.0) * 0.5) : vec2(0.0)), to.xy));
+  low *= 1.0 - 0.62 * smoothstep(1.9, 0.0, seam);
+  // the letters stand up and throw their shade over it, away from the lamp
+  float over = texture(relief, (m + vec2(-to.x, to.y) * 7.0) / size).b, over2 = texture(relief, (m + vec2(-to.x, to.y) * 15.0) / size).b;
+  float shut = max(over, over2 * 0.85);
+  vec3 c = low * (cool * 0.95 + warm * pool * lit * 1.05 * (1.0 - 0.85 * shut));
+  c += warm * pool * 0.16 * smoothstep(1.0, 2.2, seam) * smoothstep(3.6, 2.2, seam) * (1.0 - shut) * step(cut.y, 4.0);
+  // the flanks of a letter
+  float side = dot(lay, to.xy), flank = length(lay) * (1.0 - face * 0.5);
+  vec3 steel = vec3(0.62, 0.68, 0.73);
+  c = mix(c, steel * (cool * 0.8 + warm * pool * (0.1 + max(0.0, side) * 2.6)), min(1.0, flank * 1.5));
+  // its face: worn bright, scratched, or under ink
+  vec2 skin = lay * 0.5 + (t.xy - 0.5) * 0.22 + (wide.xy - 0.5) * 0.4;
+  float q = (p.x - view.x * 0.5) / view.x * 0.9 + (p.y - view.y * 0.5) / view.y * 0.5 + skin.x * 0.8 + skin.y * 0.5 - sweep;
+  float shine = gloss(q);
+  vec3 top = steel * (0.74 + 0.3 * (t.z - 0.5) + 0.2 * (wide.z - 0.5)) * (cool * 1.1 + warm * pool * (0.5 + max(-0.3, side) * 0.9)) + (warm * 0.8 + 0.12) * shine * pool * 0.5;
+  float y = g.y + (t.z - 0.5) * 16.0;
+  float on = smoothstep(inked.x - 3.0, inked.x + 3.0, y) * smoothstep(inked.y + 3.0, inked.y - 3.0, y) * inked.w;
+  vec3 k = inkOf(r.a) * (cool * 1.7 + warm * pool * (0.7 + max(-0.5, side) * 1.2)) + (warm * 0.75 + 0.2) * shine * (0.3 + 0.7 * pool) * inked.z;
+  top = mix(top, k, on);
+  c = mix(c, top, face);
+  c += (warm * 0.9 + 0.06) * pow(max(0.0, side), 2.0) * pool * 0.8 * (1.0 - 0.35 * on);
+  // the iron frame around all of it
+  vec2 e = max(-g, g - size);
+  float out_ = max(e.x, e.y);
+  if (out_ > 0.0) {
+    float h = out_ / chase;
+    vec2 from = e.x > e.y ? vec2(g.x < 0.0 ? 1.0 : -1.0, 0.0) : vec2(0.0, g.y < 0.0 ? 1.0 : -1.0);
+    vec2 n = from * (smoothstep(0.2, 0.1, h) - smoothstep(0.84, 0.94, h)) + (t.xy - 0.5) * 0.34 + (wide.xy - 0.5) * 0.2;
+    float lean_ = dot(n, to.xy);
+    c = vec3(0.14, 0.27, 0.285) * (0.85 + 0.4 * t.z) * (cool * 1.2 + warm * pool * max(0.0, 0.7 + lean_ * 1.5));
+    c += (warm * pool * 0.7 + 0.02) * pow(max(0.0, lean_), 2.0) * 0.7;
+    c *= 1.0 - 0.5 * smoothstep(2.0, 0.0, out_);
+  }
+  if (calm.z > calm.x) {
+    vec2 d = max(calm.xy - p, p - calm.zw);
+    c = mix(vec3(0.02, 0.045, 0.052) + c * 0.09, c, smoothstep(0.0, 90.0, max(d.x, d.y)));
+  }
+  c = mix(c * dark, air(p), fog);
+  float a = smoothstep(chase, chase - 1.6, out_);
+  o = vec4(c * a, a);
+}`;
+
+export const ROLL = `${HEAD}
+in vec2 p, g, lean;
+uniform sampler2D grain;
+uniform vec3 ink;
+uniform vec2 size; // how long it is, and how thick
+uniform float rolled, fog, soft, dark;
+${AIR}
+void main() {
+  float h = g.y / size.y * 2.0 - 1.0, up = sqrt(max(0.0, 1.0 - h * h)), a = asin(clamp(h, -1.0, 1.0));
+  vec4 t = texture(grain, vec2(g.x / 420.0, (a * size.y * 0.5 + rolled) / 190.0));
+  vec4 fineT = texture(grain, vec2(g.x / 90.0, (a * size.y * 0.5 + rolled) / 60.0));
+  vec2 n = (t.xy - 0.5) * 0.5 + (fineT.xy - 0.5) * 0.34;
+  vec3 to = vec3(lamp.xy - p, lamp.z);
+  float far = length(to);
+  to /= far;
+  float pool = lamp.w / (1.0 + far * far / (reach * reach));
+  vec3 N = normalize(vec3(n.x * 0.6, h + n.y, up + 0.08));
+  float lit = max(0.0, dot(N, normalize(to + vec3(0.0, -0.35, 0.2))));
+  // the lamp is long in it, and there is a second, cold light from the far side
+  float s1 = exp(-pow((h + 0.44 + n.y * 0.55) * 6.5, 2.0)), s2 = exp(-pow((h - 0.62 + n.y * 0.6) * 9.0, 2.0)), s3 = exp(-pow((h + 0.16 + n.y * 0.8) * 13.0, 2.0));
+  vec3 c = ink * (cool * 1.3 + warm * pool * (0.16 + lit * 0.9));
+  c += (warm * 0.72 + 0.24) * (s1 * 0.95 + s3 * 0.28) * (0.12 + 0.88 * pool) + vec3(0.25, 0.42, 0.48) * s2 * 0.42;
+  c *= 0.35 + 0.65 * smoothstep(0.0, 0.42, up);
+  c = mix(c * dark, air(p), fog);
+  float e = smoothstep(1.0, 1.0 - soft, abs(h));
+  o = vec4(c * e, e);
+}`;
+
+// a block with rounded edges, turned and put in its place. For its shadow every corner is pushed along the light, down to the paper
+export const SOLIDS = (shadow) => `#version 300 es
+precision highp float;
+in vec3 way, looks;
+in vec4 m0, m1, m2, body, skin, more, ink;
+uniform vec4 view, lamp;
+out vec3 P, N, l, ln;
+flat out vec4 colour, how, inks_;
+flat out vec3 big;
+void main() {
+  // a pillar has flat ends: its edges are only round the one way
+  vec3 at = way * body.xyz + (body.w < 0.0 ? looks * vec3(-body.ww, -body.w * 0.14) : looks * body.w);
+  P = vec3(dot(m0.xyz, at) + m0.w, dot(m1.xyz, at) + m1.w, dot(m2.xyz, at) + m2.w);
+  N = vec3(dot(m0.xyz, looks), dot(m1.xyz, looks), dot(m2.xyz, looks));
+  l = at;
+  ln = looks;
+  big = body.xyz + abs(body.w);
+  colour = skin;
+  how = more;
+  inks_ = ink;
+  float k = (${FOCUS}.0 + P.z) / ${FOCUS}.0;
+  ${
+    shadow
+      ? `vec3 L = vec3(lamp.xy, -lamp.z * 2.3);
+  float high = max(0.0, -P.z), t = -L.z / max(-L.z * 0.4, -L.z - high);
+  vec2 q = L.xy + (P.xy - L.xy) * t;
+  if (how.w > 9.0 || P.z > 60.0) q = vec2(-1e5);
+  gl_Position = vec4((q / view.xy * 2.0 - 1.0) * vec2(1.0, -1.0), 0.0, 1.0);`
+      : `vec2 q = view.zw + (P.xy - view.zw) / k;
+  gl_Position = vec4((q / view.xy * 2.0 - 1.0) * vec2(1.0, -1.0) * k, k - 0.12, k);`
+  }
+}`;
+export const SHADE = `${HEAD}
+void main() {
+  o = vec4(1.0);
+}`;
+export const SOLID = `${HEAD}
+in vec3 P, N, l, ln;
+flat in vec4 colour, how, inks_; // colour and how much it is bare metal; how much it shines, its letter, how worn, whether it glows
+flat in vec3 big;
+uniform sampler2D grain, letters;
+uniform float fine;
+${AIR}
+// what a polished thing sees around it: the lamp, long and warm, a cold window on the other side, and iron in the dark
+vec3 around(vec3 r, vec3 to, float sharp) {
+  float a = max(0.0, dot(r, to));
+  vec3 c = haze * (1.1 - r.y * 0.9) + cool * 0.35 * smoothstep(0.6, -0.8, r.y);
+  c += warm * lamp.w * (pow(a, mix(3.0, 26.0, sharp)) * mix(0.8, 2.2, sharp) + 0.35 * exp(-pow((r.y + 0.12) * 5.0, 2.0)) * smoothstep(0.3, -0.7, r.x));
+  float b = max(0.0, dot(r, vec3(0.82, -0.34, -0.46)));
+  return c + vec3(0.42, 0.7, 0.8) * pow(b, mix(4.0, 18.0, sharp)) * 0.75;
+}
+float mark(vec2 q) {
+  float n = floor(how.y) - 1.0;
+  vec2 cell = vec2(mod(n, 8.0), floor(n / 8.0));
+  return textureLod(letters, (cell + clamp(q, 0.03, 0.97)) / 8.0, max(0.0, log2(64.0 / max(4.0, big.y * 2.6)))).r;
+}
+void main() {
+  vec3 n = normalize(N), a = abs(ln);
+  vec2 q = a.z > 0.6 ? l.xy : a.x > 0.6 ? l.zy : l.xz;
+  vec4 t = texture(grain, q / 190.0 * fine + big.xy * 0.013), w = texture(grain, q / 620.0 + big.yz * 0.007);
+  float edge = 1.0 - smoothstep(0.86, 0.995, max(a.x, max(a.y, a.z))), bare = colour.w;
+  vec3 base = colour.rgb;
+  // where paint is rubbed off at the edges there is metal under it
+  float off = smoothstep(0.62, 0.8, edge * 0.75 + t.z * 0.45) * how.z * (1.0 - bare);
+  base = mix(base * (0.94 + 0.12 * w.z), vec3(0.6, 0.62, 0.62), off);
+  bare = max(bare, off * 0.8);
+  vec2 rough = (t.xy - 0.5) * 0.2 * (1.25 - how.x) + (w.xy - 0.5) * 0.08;
+  float glossy = how.x, on = 0.0;
+  if (how.y >= 1.0 && ln.z < -0.6) {
+    vec2 u = l.xy / big.xy * 0.5 + 0.5;
+    if (fract(how.y) < 0.25) u.x = 1.0 - u.x;
+    on = smoothstep(0.35, 0.65, mark(u));
+    vec2 s = vec2(mark(u + vec2(0.03, 0.0)) - mark(u - vec2(0.03, 0.0)), mark(u + vec2(0.0, 0.03)) - mark(u - vec2(0.0, 0.03)));
+    if (fract(how.y) < 0.25) s.x = -s.x;
+    float raised = fract(how.y) < 0.25 ? 1.0 : 0.0;
+    rough -= s * 0.75 * raised;
+    // round the letter the lead is lower and dark
+    base *= mix(1.0, mix(0.42, 1.12, on), raised);
+    if (inks_.w >= 0.0) {
+      base = mix(base, inks_.rgb, on);
+      bare = mix(bare, 0.0, on);
+      glossy = mix(glossy, 0.45 + 0.5 * inks_.w, on);
+    }
+  }
+  n = normalize(n + (a.z > 0.6 ? vec3(rough, 0.0) : a.x > 0.6 ? vec3(0.0, rough.y, rough.x) : vec3(rough.x, 0.0, rough.y)));
+  // for things that stand on the paper the lamp hangs a good deal higher than for the paper itself, or their faces were dark
+  vec3 to = vec3(lamp.xy, -lamp.z * 2.3) - P, eye = normalize(vec3(view.zw, -${FOCUS}.0) - P);
+  float far = length(to.xy);
+  to = normalize(to);
+  float pool = lamp.w / (1.0 + far * far / (reach * reach)) * mix(1.0, 0.62, smoothstep(0.0, 2400.0, P.z));
+  float d = dot(n, to), light = max(0.0, d * 0.8 + 0.2);
+  // the paper throws light back on whatever is turned towards it, and a little comes from the eye's side
+  vec3 sky = cool * (0.95 - n.y * 0.4 - n.z * 0.3) + warm * pool * 0.2 * max(0.0, n.z) + warm * lamp.w * 0.16 * max(0.0, -n.z);
+  vec3 c = base * (sky + warm * pool * light * 1.75);
+  vec3 r = reflect(-eye, n);
+  vec3 seen = around(r, to, glossy);
+  float grazing = pow(1.0 - max(0.0, dot(n, eye)), 4.0);
+  c = mix(c, base * (seen * 1.25 + 0.06), bare * 0.82);
+  c += seen * (1.0 - bare) * glossy * (0.12 + 0.5 * grazing);
+  // and an edge of light on both sides: warm where the lamp is, cold where it isn't
+  c += (vec3(0.3, 0.52, 0.6) * 0.42 * max(0.0, n.x) + warm * pool * 0.35 * max(0.0, -n.x)) * grazing;
+  c += warm * pool * edge * max(0.0, d) * 0.22;
+  float glow = mod(how.w, 10.0);
+  c = mix(c, colour.rgb * 1.25, min(1.0, glow));
+  float fog = 1.0 - exp(-max(0.0, P.z) / 2600.0);
+  o = vec4(mix(c, air(view.zw + (P.xy - view.zw) * ${FOCUS}.0 / (${FOCUS}.0 + P.z)), fog), 1.0);
+}`;
+
+// writes into a piece of the relief: what was there before, dragged along a little, and the mark on top of it
+export const TOUCH = `${HEAD}
+in vec2 v;
+uniform sampler2D was;
+uniform vec4 mark; // px across, turned by, 0 a thumb or 1 a paw, how much ink
+uniform float share; // of the picture that the piece fills
+uniform vec2 drag; // how far the wet ink under it moves, in shares of the piece
+float drop(vec2 q, vec2 c, vec2 r) {
+  return smoothstep(1.08, 0.86, length((q - c) / r));
+}
+void main() {
+  vec2 q = (v - 0.5) * 2.0, s = vec2(sin(mark.y), cos(mark.y));
+  float away = length(q);
+  vec4 old = texture(was, clamp(v - drag * exp(-away * away * 2.6), 0.01, 0.99) * share);
+  q = vec2(q.x * s.y - q.y * s.x, q.x * s.x + q.y * s.y);
+  float a;
+  if (mark.z < 0.5) {
+    // the lines of a thumb go round a point below its middle, and over it they are only bows
+    vec2 w = q * vec2(1.32, 1.02);
+    float shape = smoothstep(0.93, 0.78, length(w * vec2(1.0, w.y > 0.0 ? 0.92 : 1.0)) + 0.03 * sin(q.x * 21.0) * sin(q.y * 17.0));
+    vec2 c = w - vec2(0.04, 0.16);
+    float l = length(c * vec2(1.0, c.y < 0.0 ? 0.72 : 1.15)) + 0.05 * sin(atan(c.y, c.x) * 2.0 + 1.0);
+    float lines = smoothstep(-0.25, 0.4, sin(l * 44.0 + 0.6 * sin(q.x * 6.0)));
+    float torn = 0.62 + 0.5 * sin(q.x * 9.0 + 2.0) * sin(q.y * 7.0 + q.x * 4.0);
+    a = shape * mix(lines, 1.0, 0.16) * clamp(torn, 0.25, 1.0);
+  } else {
+    a = max(drop(q, vec2(0.0, 0.3), vec2(0.42, 0.34)), max(drop(q, vec2(-0.55, -0.12), vec2(0.17, 0.23)), drop(q, vec2(0.55, -0.12), vec2(0.17, 0.23))));
+    a = max(a, max(drop(q, vec2(-0.2, -0.5), vec2(0.17, 0.25)), drop(q, vec2(0.2, -0.5), vec2(0.17, 0.25))));
+    a *= 0.86 + 0.14 * sin(q.x * 31.0) * sin(q.y * 27.0);
+  }
+  a *= mark.w;
+  o = vec4(mix(old.xy, vec2(0.5), a * 0.4), max(old.b, a), mix(old.a, 1.0, a));
+}`;

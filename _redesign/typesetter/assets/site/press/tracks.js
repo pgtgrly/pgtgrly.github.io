@@ -1,0 +1,184 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// The fourth sheet. The dog has stood in the red ink on the way here, and walks over the wet page. He keeps off the words.
+import { blink, clamp, mix } from './ease.js';
+import { botch, fetch } from './cast.js';
+import { INKS } from './colours.js';
+
+const PACE = 150, // px a second
+  STRIDE = 27; // px from one paw print to the next
+
+// a round line through some places, as many small pieces of the same length
+function line(places) {
+  const out = [];
+  let owed = 0,
+    was = places[0];
+  for (let i = 0; i < places.length - 1; i++) {
+    const [a, b, c, d] = [
+      places[i - 1] ?? places[i],
+      places[i],
+      places[i + 1],
+      places[i + 2] ?? places[i + 1],
+    ];
+    for (let k = 1; k <= 60; k++) {
+      const t = k / 60,
+        to = [0, 1].map(
+          (n) =>
+            0.5 *
+            (2 * b[n] +
+              (c[n] - a[n]) * t +
+              (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t +
+              (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t ** 3),
+        );
+      owed += Math.hypot(to[0] - was[0], to[1] - was[1]);
+      if (owed >= 4) {
+        owed = 0;
+        out.push([...to, Math.atan2(to[1] - was[1], to[0] - was[0])]);
+      }
+      was = to;
+    }
+  }
+  return out;
+}
+
+export function tracks({ s, touch, noise }) {
+  let walk = null, // { line, from: seconds, gone: px, prints }
+    page = null,
+    rest = null; // where he is when he has got there
+  const free = (x, y, r) =>
+    !page.forme.lines.some((l) => x + r > l.x && x - r < l.x + l.wide && y + r > l.y && y - r < l.y + l.high);
+  function go(places, wait = 0) {
+    walk = { line: line(places), gone: -wait * PACE, prints: 0 };
+  }
+  // the paws that have been set down until now
+  function print() {
+    const { e } = s,
+      upTo = Math.min(walk.gone, walk.line.length * 4);
+    while (walk.prints * STRIDE * 0.5 * e < upTo) {
+      const n = walk.prints++,
+        [x, y, a] = walk.line[Math.min(walk.line.length - 1, Math.floor((n * STRIDE * 0.5 * e) / 4))],
+        side = n % 2 ? 1 : -1,
+        r = 11 * e,
+        px = x - Math.sin(a) * side * 10 * e,
+        py = y + Math.cos(a) * side * 10 * e;
+      if (free(px, py, r))
+        touch(page, px, py, { across: r * 2, turn: a + Math.PI / 2, paw: true, much: 0.96 });
+    }
+  }
+  function start() {
+    const { W, H } = s,
+      { play, words, high } = page.forme,
+      y = play.y + play.h * 0.46;
+    if (W - (words.x + words.w) > 170)
+      go(
+        [
+          [W + 90, -H * 0.2],
+          [mix(words.x + words.w, W, 0.55), -H * 0.05],
+          [mix(words.x + words.w, W, 0.34), high * 0.3],
+          [mix(words.x + words.w, W, 0.66), high * 0.55],
+          [W * 0.56, y],
+          [W * 0.4, y + 14],
+        ],
+        0.9,
+      );
+    else
+      go(
+        [
+          [W + 60, -H * 0.27],
+          [W * 0.7, -H * 0.1],
+          [W * 0.24, -H * 0.2],
+          [-90, -H * 0.05],
+          [-140, y * 0.6],
+          [-70, y + 10],
+          [W * 0.25, y - 6],
+          [W * 0.46, y + 4],
+        ],
+        0.5,
+      );
+  }
+  return {
+    begin(t, its) {
+      page = its;
+      if (t < 3 && page.touched.length) return; // it has been printed once more, and he is there already
+      start();
+      if (t < 3) return;
+      walk.gone = 1e5;
+      print();
+    },
+    tick(dt) {
+      if (!walk || !page?.ready) return;
+      walk.gone += dt * PACE * s.e * (walk.quick ?? 1);
+      print();
+    },
+    tap(x, y) {
+      if (!walk) return;
+      const [fx, fy] = rest ?? walk.line.at(-1);
+      noise('feed');
+      const { W } = s,
+        to = [clamp(x, 30, W - 30), y],
+        d = Math.hypot(to[0] - fx, to[1] - fy);
+      if (d < 20) return;
+      go([
+        [fx, fy],
+        [mix(fx, to[0], 0.5) + (to[1] - fy) * 0.16, mix(fy, to[1], 0.5) - (to[0] - fx) * 0.16],
+        to,
+      ]);
+      walk.quick = clamp(d / 170, 1, 3.4);
+    },
+    put(b, down, its) {
+      page = its;
+      if (!walk) return;
+      const { e, time, W } = s,
+        { play } = its.forme;
+      const i = clamp(Math.floor(walk.gone / 4), 0, walk.line.length - 1),
+        [x, y, a] = walk.line[i],
+        there = i === walk.line.length - 1;
+      rest = [x, y];
+      const size = 84 * e;
+      if (walk.gone > 0) {
+        // seen from above, and leaning back a little so that his face is seen
+        b.save();
+        b.move(x, y + down, -2);
+        b.turn('x', -0.62);
+        b.turn('z', (there ? mix(a, Math.PI / 2, 0.75) : a) - Math.PI / 2);
+        b.turn('x', Math.PI / 2);
+        fetch(b, {
+          x: 0,
+          y: 0,
+          z: 0,
+          size,
+          step: there ? null : walk.gone / (STRIDE * 2 * e),
+          look: [Math.sin(time * 1.1) * 0.3, there ? 0.5 : 0.1],
+          blink: blink(time, 1),
+          wag: Math.sin(time * 13) * 0.8,
+          paws: INKS[3][2],
+        });
+        b.restore();
+      }
+      // the robot has a rag, and sees that it is no use
+      const shakes = Math.sin(time * 2.2);
+      botch(b, {
+        x: play.x + play.w * (W > 700 ? 0.62 : 0.86),
+        y: play.y + play.h - 16 * e + down,
+        size: clamp(play.h * 0.56, 80 * e, 140 * e),
+        face: -0.5,
+        look: [clamp((x - play.x - play.w * 0.8) / 200, -0.8, 0.3) + shakes * 0.12, -0.14],
+        blink: blink(time),
+        arms: [
+          [-9, -14 + shakes * 2, -16],
+          [11, 20, -10],
+        ],
+        hold: rag,
+      });
+    },
+  };
+}
+function rag(b) {
+  const cloth = { tint: [0.86, 0.8, 0.68], gloss: 0.05, wear: 0 };
+  b.save();
+  b.move(37, -30, -13);
+  b.block(0, 6, 0, 17, 24, 5, { ...cloth, r: 2.4 });
+  b.turn('z', 0.3);
+  b.block(6, 5, -3, 12, 20, 4, { ...cloth, r: 1.9 });
+  b.block(3, 13, -4.6, 8, 7, 3, { tint: INKS[3][2], gloss: 0.7, wear: 0, r: 1.4 });
+  b.restore();
+}

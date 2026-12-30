@@ -1,0 +1,171 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// Sets a page: every word of a stop where the browser has put it, and what a printer adds around them. The page's own letters
+// stand exactly on top of it, so nobody sees when the one takes over from the other.
+//
+//   const forme = set(stop, top);        reads where everything is. `top` is where the page begins in the document
+//   forme.paint(c, y0, y1)               letters, rules and ornaments in red, green or blue: the page's three inks
+import words from '../words.js';
+
+const FACE = '"Alfa Slab One", Georgia, serif';
+const PARTS = ['#f00', '#0f0', '#00f'];
+
+const same = (a, b) => a === b;
+// a word as the browser drew it: its letters, its place and its face
+function* spoken(stop, top) {
+  const walk = document.createTreeWalker(stop, NodeFilter.SHOW_TEXT),
+    range = document.createRange();
+  for (let node; (node = walk.nextNode());) {
+    const e = node.parentElement;
+    if (!node.data.trim() || !e || e.closest('h1, nav, .vh, .exits')) continue;
+    if (e.closest('.app') && !e.closest('.app[data-on], .apps:not(.one-by-one) .app')) continue;
+    const style = getComputedStyle(e),
+      which = +style.getPropertyValue('--which') || 0;
+    for (const m of node.data.matchAll(/\S+/g)) {
+      range.setStart(node, m.index);
+      range.setEnd(node, m.index + m[0].length);
+      const boxes = range.getClientRects();
+      if (boxes.length !== 1 || boxes[0].width < 1) continue; // a word that is broken over two lines stays with the page
+      const { left, top: y, width, height } = boxes[0];
+      yield {
+        say: m[0],
+        x: left,
+        y: y + scrollY - top,
+        wide: width,
+        high: height,
+        font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+        px: parseFloat(style.fontSize),
+        which,
+      };
+    }
+  }
+}
+
+// a line of wood type, cut to the width and height that it has to fill
+export function row(c, text, x, y, w, h) {
+  c.save();
+  c.font = `400 200px ${FACE}`;
+  c.textAlign = 'left';
+  c.textBaseline = 'alphabetic';
+  const m = c.measureText(text),
+    wide = m.actualBoundingBoxLeft + m.actualBoundingBoxRight || 1,
+    high = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || 1;
+  c.translate(x, y);
+  c.scale(w / wide, h / high);
+  c.fillText(text, m.actualBoundingBoxLeft, m.actualBoundingBoxAscent);
+  c.restore();
+}
+// the name in rows, as many as it has words when the room is upright
+export function nameRows({ w, h }) {
+  const parts = words.name.trim().toUpperCase().split(/\s+/),
+    rows = parts.length > 2 ? [parts[0], parts.slice(1).join(' ')] : parts;
+  const gap = Math.min(h * 0.07, 26);
+  // a longer row is a little lower, as its letters are narrower
+  const share = rows.map((r) => 1 / Math.sqrt(Math.max(3, r.length)));
+  const sum = share.reduce((a, b) => a + b, 0);
+  let y = 0;
+  return rows.map((text, i) => {
+    const high = ((h - gap * (rows.length - 1)) * share[i]) / sum;
+    const out = { text, x: 0, y, w, h: high };
+    y += high + gap;
+    return out;
+  });
+}
+
+export function set(stop, top) {
+  const lines = [...spoken(stop, top)];
+  const at = (e) => {
+    const r = e.getBoundingClientRect();
+    return { x: r.left, y: r.top + scrollY - top, w: r.width, h: r.height };
+  };
+  const h1 = stop.querySelector('h1'),
+    name = h1 && at(h1),
+    rows = name ? nameRows(name) : [],
+    rules = [...stop.querySelectorAll('[data-rule], .ledger li, .apps')].map((e) => ({
+      ...at(e),
+      thick: e.matches('li') ? 1 : 3,
+    })),
+    words_ = at(stop.querySelector('.words')),
+    wide = innerWidth,
+    high = stop.offsetHeight;
+  // where the largest letters stand, and in how many rows
+  const big = [...stop.querySelectorAll('h1, h2')].map((e) => ({
+    ...at(e),
+    rows: e.matches('h1') ? rows.length : 1,
+  }));
+  const bio = stop.querySelector('.bio'),
+    play = at(stop.querySelector('.play'));
+  return {
+    name,
+    rows,
+    wide,
+    high,
+    big,
+    play,
+    // from the first line on, for a page that has the name above it
+    words: { ...words_, under: bio ? at(bio).y : words_.y, foot: words_.y + words_.h },
+    lines,
+    paint(c, y0, y1) {
+      c.fillStyle = '#000';
+      c.fillRect(0, y0 - 2, wide, y1 - y0 + 4);
+      c.textBaseline = 'alphabetic';
+      let font = '';
+      for (const l of lines) {
+        if (l.y + l.high < y0 || l.y > y1) continue;
+        if (!same(font, l.font)) c.font = font = l.font;
+        const m = c.measureText(l.say),
+          up = m.fontBoundingBoxAscent ?? l.px * 0.9,
+          down = m.fontBoundingBoxDescent ?? l.px * 0.28;
+        c.fillStyle = PARTS[l.which] ?? PARTS[1];
+        c.fillText(l.say, l.x, l.y + (up * l.high) / (up + down));
+      }
+      c.fillStyle = PARTS[0];
+      for (const r of rows) row(c, r.text, name.x + r.x, name.y + r.y, r.w, r.h);
+      for (const { x, y, w, thick } of rules) {
+        c.fillStyle = PARTS[thick > 1 ? 0 : 1];
+        c.fillRect(x, y - thick / 2, w, thick);
+        if (thick > 1) c.fillRect(x, y + thick * 0.5 + 2.4, w, 1);
+      }
+      if (stop.querySelector('.play')) ground(c, play);
+      if (name) furnish(c, name, wide);
+      targets(c, wide, high);
+    },
+  };
+}
+
+// rules above and below the name, with a lozenge where they meet
+function furnish(c, { x, y, w, h }, wide) {
+  const e = Math.min(1.6, Math.max(1, w / 330));
+  for (const [Y, flip] of [
+    [y - 15 * e, 1],
+    [y + h + 15 * e, -1],
+  ]) {
+    c.fillStyle = PARTS[1];
+    c.fillRect(x, Y - 2 * e, w, 4 * e);
+    c.fillRect(x, Y + flip * 5.4 * e - 0.6 * e, w, 1.2 * e);
+  }
+}
+// what those who live here stand on
+function ground(c, { x, y, w, h }) {
+  c.fillStyle = PARTS[1];
+  c.fillRect(x, y + h - 14, w, 4);
+  c.fillRect(x, y + h - 8, w, 1);
+}
+// a cross in a ring, in each corner: this is how two colours are laid exactly on each other
+function targets(c, w, h) {
+  const r = 5.5,
+    d = 15;
+  c.strokeStyle = PARTS[1];
+  c.lineWidth = 1;
+  for (const [x, y] of [
+    [d, h - d],
+    [w - d, h - d],
+  ]) {
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.moveTo(x - r * 1.8, y);
+    c.lineTo(x + r * 1.8, y);
+    c.moveTo(x, y - r * 1.8);
+    c.lineTo(x, y + r * 1.8);
+    c.stroke();
+  }
+}
