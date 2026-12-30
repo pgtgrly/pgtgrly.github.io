@@ -77,8 +77,8 @@ function plank(c, { x, y, w, h, inks, r }) {
     c.ellipse(kx, ky, kr, kr * 0.62, 0, 0, TAU);
     c.fill();
   }
-  // where the light catches it
-  c.globalAlpha = 0.5;
+  // where the light catches it. Small words may lie on it, so it stays faint
+  c.globalAlpha = 0.26;
   c.strokeStyle = edge;
   c.lineWidth = 1.5;
   c.beginPath();
