@@ -10,9 +10,9 @@ Verdicts: 16 are there, 92 lift, 39 rebuild. Sizes: 77 M, 70 L. A star means tha
 
 How the order was made: first what teaches most and shows PG the difference. Then waves with both kinds in each. Within them, first what gains most for the work, with extra weight for worlds that freeze on a strong Mac today and for the ones that need little to be excellent. The waves are a proposal. If PG names a world, it goes first.
 
-## Before anything: four broken rules
+## Before anything: one test
 
-Soap and kabuto show no picture on the live site, dominoes and mountain have a smaller fault. [SINCE.md](SINCE.md), part 1. A few minutes.
+Soap and kabuto showed no picture on the live site for a day, and no check noticed. The rules are mended (`a2c97493`), the test is still to write: [SINCE.md](SINCE.md), part 1.
 
 ## The first two, then PG looks
 

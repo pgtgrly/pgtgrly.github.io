@@ -17,7 +17,7 @@ A sports hall in morning sun. Forty-nine thousand stones stand on the floor, and
 
 **Keep:** The hall and its light, the name that turns blue where a wave runs through it, the counter on the wall, the maze that finds its way, the balloons, Botch holding Fetch back.
 
-**What was lost since 26 December, and what to give back:** Visible: the ways between the stops are less than half as long, so the wave is hardly followed any more, and the stand-in drawing no longer leaves when the hall is up, because commit e3a0d83b cut its rule in site.css. Put `.lit .chain { display: none; }` back, and give back stay 190 and run 120 percent (0c1b145d, site.css).
+**What was lost since 26 December, and what to give back:** Visible: the ways between the stops are less than half as long, so the wave is hardly followed any more. The stand-in drawing that no longer left is mended (SINCE.md, part 1). Give back stay 190 and run 120 percent (0c1b145d, site.css).
 
 ## The idea
 

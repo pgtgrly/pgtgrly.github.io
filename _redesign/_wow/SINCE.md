@@ -3,18 +3,22 @@
 
 For whoever built the first worlds and has not seen the repo since. The history was rewritten on 26 December, so an older clone must not be merged or pushed: start from a fresh, full one. A shallow clone lacks the commits named here.
 
-## 1. Broken right now: four worlds, four rules
+## 1. Mended on 30 December: four worlds, four rules
 
-Commit `e3a0d83b` of 29 December, "Remove the old menu label display switches in 28 stylesheets", cut rules out of the middle of selector lists. In four worlds the first half of the list now belongs to the next rule. **Soap and Kabuto show no picture at all on the live site.** Put the cut rules back (each file is `_redesign/<world>/assets/site/site.css`), then `worlds put`:
+Commit `e3a0d83b` of 29 December, "Remove the old menu label display switches in 28 stylesheets", cut rules out of the middle of selector lists. In four worlds the first half of the list then belonged to the next rule, and soap and kabuto showed no picture at all on the live site. **Commit `a2c97493` on `master` put the four rules back. Don't do it again.** It changed these and nothing else:
 
-| World | What it does to visitors | The rule as it was, to put back in front of the one it now runs into |
+| World | What it did to visitors | The rule that is back, in `_redesign/<world>/assets/site/site.css` |
 |---|---|---|
-| soap | the scene is hidden, `display: none !important` | `.world, .js-only { display: none; }` |
+| soap | the scene was hidden, `display: none !important` | `.world, .js-only { display: none; }` |
 | kabuto | the same | `.world, .js-only { display: none; }` |
-| dominoes | the drawing that stands in while loading never leaves and lies over the hall | `.lit .chain { display: none; }` |
-| mountain | things meant only for the finished scene show without a script | `.world, .lit-only { display: none; }` |
+| dominoes | the drawing that stands in while loading never left and lay over the hall | `.lit .chain { display: none; }` |
+| mountain | things meant only for the finished scene showed without a script | `.world, .lit-only { display: none; }` |
 
-The other 24 files of that commit are fine. **Here:** a picture of each at rest shows the scene, and `.world` is hidden only without `lit`. Then add a test to `worlds check`: with a script, the scene's canvas is visible. It would have caught this.
+The other 24 files of that commit are fine.
+
+**Still to do: the test.** Add to `worlds check`: once a page is `lit`, the scene's canvas (`.world`) has a size and is not `display: none`, and without `lit` it is hidden. It would have caught this.
+
+**Seen:** soap with its scene running, on a computer, with the same rules put into the live page just before the commit; all four in their still version after it, wide and narrow. **Not seen yet:** kabuto, dominoes and mountain with their scenes running, and any of the four on a real phone.
 
 ## 2. Who did what
 

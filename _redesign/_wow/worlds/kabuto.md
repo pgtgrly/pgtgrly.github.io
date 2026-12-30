@@ -17,7 +17,7 @@ A dark wooden room and one flame. Indigo and gold silk is laced through rows of 
 
 **Keep:** The silk, the lacquer, the candle and its shadows, the three masks, Botch and his mask, Fetch in his small armour, the suit that raises its head, morning behind the paper.
 
-**What was lost since 26 December, and what to give back:** No picture at all since 29 December: commit e3a0d83b cut a rule in half in site.css, so `.world` is hidden with `!important` (SINCE.md, part 1, has the lines to put back). Before that: the lacing now takes 2.2 seconds instead of 6.2 and starts 96 percent done. You no longer see the cords weave the letters. The crests hoist three times as fast. Give back the weaving: 0c1b145d, kabuto/scene.js (ARRIVE and laced).
+**What was lost since 26 December, and what to give back:** The missing picture of 29 December is mended (SINCE.md, part 1). Still open: the lacing now takes 2.2 seconds instead of 6.2 and starts 96 percent done. You no longer see the cords weave the letters. The crests hoist three times as fast. Give back the weaving: 0c1b145d, kabuto/scene.js (ARRIVE and laced).
 
 ## The idea
 
