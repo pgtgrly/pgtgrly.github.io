@@ -1,0 +1,20 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A balloon goes up through the clouds, one deck after another. {% endcomment -%}
+<style>
+#first-view { background: #3d5678; --words: 42svh; }
+.back { background: linear-gradient(#24395c, #6a7fa6 34svh, #c9a0a8 62svh, #f0c4a4); }
+.sky { position: absolute; inset: 0; transform: translateY(calc(var(--p) * 92svh)); }
+.sky i { position: absolute; left: -60vw; right: -60vw; height: 21svh; background-size: 100vw 100%; }
+.sky i::after { content: ''; position: absolute; inset: 99% 0 auto; height: 9svh; background: linear-gradient(var(--c), #0000); }
+.drift { position: absolute; inset: 0; animation: drifts 7s infinite alternate ease-in-out; will-change: transform; }
+@keyframes drifts { from { transform: translateX(-3vw); } to { transform: translateX(3vw); } }
+.balloon { position: absolute; left: calc(50% - 4.4rem); top: 13svh; width: 8.8rem; height: 12.6rem; transform: translateY(calc((0.5 - var(--p)) * 9svh)); }
+.balloon svg { width: 100%; height: 100%; animation: bobs 3s infinite alternate ease-in-out; will-change: transform; }
+@keyframes bobs { from { transform: rotate(-3deg) translateY(0.4rem); } to { transform: rotate(3deg) translateY(-0.4rem); } }
+#first-view[data-open] .balloon { animation: away 0.7s both cubic-bezier(0.5, 0, 0.9, 0.6); }
+@keyframes away { from { transform: translateY(-4.5svh); } to { transform: translateY(-80svh); } }
+#first-view[data-open] .sky { transition: none; animation: under 0.7s both cubic-bezier(0.5, 0, 0.9, 0.6); }
+@keyframes under { from { transform: translateY(92svh); } to { transform: translateY(190svh); } }
+#first-view[data-open] .back { animation: loader-out 0.45s 0.3s both; }
+</style>
+<div class="back"></div><div class="art"><div class="sky goes"><div class="drift"><i style="top:-86svh;--c:#fff1e8;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V74q14-34 48-26 14-36 56-26 24-30 62-8 40-24 66 14 44-16 62 20 40-14 58 22 30-10 48 22v28z' fill='%23fff1e8'/%3E%3C/svg%3E&quot;)"></i><i style="top:-52svh;--c:#f3d6d3;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V74q14-34 48-26 14-36 56-26 24-30 62-8 40-24 66 14 44-16 62 20 40-14 58 22 30-10 48 22v28z' fill='%23f3d6d3'/%3E%3C/svg%3E&quot;);background-position:40vw 0"></i><i style="top:-20svh;--c:#dfc2cf;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V74q14-34 48-26 14-36 56-26 24-30 62-8 40-24 66 14 44-16 62 20 40-14 58 22 30-10 48 22v28z' fill='%23dfc2cf'/%3E%3C/svg%3E&quot;);background-position:70vw 0"></i><i style="top:14svh;--c:#b9a9c4;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V74q14-34 48-26 14-36 56-26 24-30 62-8 40-24 66 14 44-16 62 20 40-14 58 22 30-10 48 22v28z' fill='%23b9a9c4'/%3E%3C/svg%3E&quot;)"></i><i style="top:46svh;--c:#8f8db3;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V74q14-34 48-26 14-36 56-26 24-30 62-8 40-24 66 14 44-16 62 20 40-14 58 22 30-10 48 22v28z' fill='%238f8db3'/%3E%3C/svg%3E&quot;);background-position:30vw 0"></i></div></div><div class="balloon goes"><svg viewBox="0 0 140 200"><path d="M70 4C22 4 4 40 4 68c0 36 38 62 52 86h28c14-24 52-50 52-86C136 40 118 4 70 4z" fill="#f4e4c8"/><path d="M70 4C52 4 40 34 40 70s14 62 20 84h20c6-22 20-48 20-84S88 4 70 4z" fill="#e2604a"/><path d="M4 66q66 30 132 0" fill="none" stroke="#24395c" stroke-width="5"/><path d="M57 154l4 20M83 154l-4 20" stroke="#24395c" stroke-width="2"/><rect x="56" y="174" width="28" height="20" rx="4" fill="#8a5a30"/></svg></div></div>

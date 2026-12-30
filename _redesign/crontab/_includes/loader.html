@@ -1,0 +1,21 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Five stars wait for five numbers while the hand goes once round the clock. {% endcomment -%}
+<style>
+#first-view { background: #1d4a4c; --words: 42svh; }
+.back { background: radial-gradient(90% 56% at 50% 28%, #2f6f70, #1d4a4c 60%, #123234); }
+.dial { position: absolute; left: 50%; top: 0; width: 78%; margin-left: -39%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fffaf0, #efe4cc 62%, #cdbb96); box-shadow: 0 0 0 0.6rem #c49a4e, 0 0 0 0.75rem #7a5a24, 0 1rem 2rem #0008; }
+.dial::before { content: ''; position: absolute; inset: 5%; border-radius: 50%; background: repeating-conic-gradient(from -1deg, #2a2018 0 2deg, #0000 2deg 30deg); -webkit-mask: radial-gradient(closest-side, #0000 84%, #000 85%); mask: radial-gradient(closest-side, #0000 84%, #000 85%); }
+.dial::after { content: ''; position: absolute; inset: 14%; border-radius: 50%; background: conic-gradient(#c4502e59 calc(var(--q) * 360deg), #0000 0); }
+.dial i { position: absolute; left: calc(50% - 3px); bottom: 50%; width: 6px; height: 36%; border-radius: 3px; background: #2a2018; transform-origin: 50% 100%; transform: rotate(calc(var(--p) * 360deg)); }
+.dial s { position: absolute; left: calc(50% - 1px); bottom: 50%; width: 2px; height: 41%; background: #c4502e; transform-origin: 50% 100%; animation: ticks 6s infinite steps(24); will-change: transform; }
+@keyframes ticks { to { transform: rotate(360deg); } }
+.dial u { position: absolute; inset: calc(50% - 0.55rem); border-radius: 50%; background: #c49a4e; box-shadow: 0 0 0 3px #2a2018; }
+.stars { position: absolute; left: 0; right: 0; bottom: -4%; display: flex; justify-content: center; gap: 0.45rem; }
+.stars b { position: relative; width: 2.6rem; height: 2.6rem; overflow: hidden; border-radius: 0.3rem; background: #0f2a2b; box-shadow: inset 0 0 0 1px #c49a4e; color: #ffe2a8; font: 700 1.35rem/2.6rem ui-monospace, Menlo, monospace; }
+.stars b i { display: block; font-style: normal; white-space: pre; transform: translateY(calc(var(--on) * -50%)); }
+#first-view[data-open] .dial { animation: rings-bell 0.5s both; }
+@keyframes rings-bell { 0%, 100% { transform: none; } 12%, 36%, 60% { transform: rotate(-7deg); } 24%, 48%, 72% { transform: rotate(7deg); } }
+#first-view[data-open] .loader { animation: opens-up 0.6s 0.3s both cubic-bezier(0.6, 0, 0.9, 0.5); }
+@keyframes opens-up { to { transform: scale(1.9); opacity: 0; } }
+</style>
+<div class="back"></div><div class="art"><div class="box"><div class="dial"><i class="goes"></i><s></s><u></u></div><div class="stars"><b><i style="--on:clamp(0,(var(--q)*5.2 - 0.3)*3,1)">*0</i></b><b><i style="--on:clamp(0,(var(--q)*5.2 - 1.3)*3,1)">*9</i></b><b><i style="--on:clamp(0,(var(--q)*5.2 - 2.3)*3,1)">*3</i></b><b><i style="--on:clamp(0,(var(--q)*5.2 - 3.3)*3,1)">*0</i></b><b><i style="--on:clamp(0,(var(--q)*5.2 - 4.3)*3,1)">*1</i></b></div></div></div>

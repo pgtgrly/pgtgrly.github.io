@@ -1,0 +1,19 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A page black with charcoal, and a rubber that goes to and fro. {% endcomment -%}
+<style>
+#first-view { background: #e9e3d6; color: #1d1b18; --words: 41svh; }
+.back { background: #e9e3d6; }
+.coal { position: absolute; inset: 4% 3%; background: var(--grain), radial-gradient(60% 60% at 40% 40%, #2a2825, #45413b 70%, #4a4640d9); border-radius: 3% 5% 4% 6%; }
+.lines { position: absolute; inset: 4% 3%; overflow: hidden; }
+.lines i { --on: clamp(0, var(--q) * 7.2 - var(--i), 1); position: absolute; left: 5%; width: 90%; top: calc(5% + var(--i) * 13%); height: 12.5%; overflow: hidden; }
+.lines i::before { content: ''; position: absolute; inset: 0; background: var(--grain), linear-gradient(#cfc7b7, #e4ddce 30% 70%, #c4bbaa); border-radius: 1.4rem; opacity: 0.94; transform: translateX(calc((var(--on) - 1) * 100% * var(--d))); }
+.lines i:nth-child(odd) { --d: 1; } .lines i:nth-child(even) { --d: -1; }
+.rubber { position: absolute; left: 0; top: 0; width: 100%; height: 100%; --r: calc(var(--q) * 7.2); --row: clamp(0, round(down, var(--r), 1), 6); --in: clamp(0, var(--r) - var(--row), 1); --odd: mod(var(--row), 2); transform: translate(calc((var(--in) * (1 - var(--odd)) + (1 - var(--in)) * var(--odd)) * 82%), calc(6% + var(--row) * 12%)); }
+.rubber b { position: absolute; left: 0; top: 0; width: 4.6rem; height: 2.7rem; border-radius: 0.5rem; background: linear-gradient(90deg, #f4f0e6 58%, #c4472e 58%); box-shadow: 0 0.4rem 0.6rem #0006, inset 0 -0.4rem 0.6rem #0002; rotate: -12deg; animation: rubs 0.16s infinite alternate ease-in-out; will-change: transform; }
+@keyframes rubs { from { transform: translate(-0.35rem, 0.15rem); } to { transform: translate(0.4rem, -0.2rem); } }
+#first-view[data-open] .rubber b { animation: wipes 0.6s both cubic-bezier(0.4, 0, 0.7, 1); }
+@keyframes wipes { to { transform: scale(7) translate(-2rem, 8rem); opacity: 0; } }
+#first-view[data-open] .loader { animation: rubbed 0.65s both; }
+@keyframes rubbed { from { clip-path: inset(0); } 35% { clip-path: inset(0 0 38% 0); } 70% { clip-path: inset(0 0 70% 0); } to { clip-path: inset(0 0 100% 0); } }
+</style>
+<div class="back"></div><div class="art" style='--grain:url("data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;180&#39; height=&#39;180&#39;%3E%3Cfilter id=&#39;n&#39;%3E%3CfeTurbulence type=&#39;fractalNoise&#39; baseFrequency=&#39;.7&#39; numOctaves=&#39;3&#39; seed=&#39;2&#39;/%3E%3CfeColorMatrix values=&#39;0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .08 0 0 0 1.6 -.7&#39;/%3E%3C/filter%3E%3Crect width=&#39;180&#39; height=&#39;180&#39; filter=&#39;url(%23n)&#39;/%3E%3C/svg%3E")'><div class="box"><div class="coal"></div><div class="lines"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i></div><div class="rubber"><b></b></div></div></div>

@@ -1,0 +1,17 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Light bent by a round glass: ray after ray, until they draw the bright curve that no ray draws alone. {% endcomment -%}
+<style>
+#first-view { background: #150b06; --words: 40svh; }
+.back { background: radial-gradient(70% 44% at 50% 30%, #3a1d0b, #150b06); }
+.box svg { fill: none; stroke: #ffc56a; stroke-width: 0.9; }
+.rays { position: absolute; inset: 0; -webkit-mask: conic-gradient(from -90deg, #000 calc(var(--q) * 360deg), #0000 calc(var(--q) * 360deg + 12deg)); mask: conic-gradient(from -90deg, #000 calc(var(--q) * 360deg), #0000 calc(var(--q) * 360deg + 12deg)); }
+.rays svg { width: 100%; height: 100%; opacity: 0.8; }
+.glow { position: absolute; inset: 0; background: radial-gradient(34% 26% at 62% 46%, #ffd98a80, #ff9a3a2e 50%, #0000); opacity: var(--p); }
+.glint { position: absolute; left: 50%; top: 46.5%; width: 0; height: 0; animation: goes-round 5s infinite linear; will-change: transform; }
+@keyframes goes-round { to { transform: rotate(360deg); } }
+.glint::before { content: ''; position: absolute; left: calc(var(--size) * 0.361 - 1rem); top: -1rem; width: 2rem; height: 2rem; border-radius: 50%; background: radial-gradient(closest-side, #fffbe8 12%, #ffd98a66 30%, #0000); }
+#first-view[data-open] .box { animation: flares 0.7s both cubic-bezier(0.4, 0, 0.8, 0.6); }
+@keyframes flares { 30% { transform: scale(0.94); filter: brightness(1.6); } to { transform: scale(5) rotate(30deg); opacity: 0; } }
+#first-view[data-open] .back { animation: loader-out 0.5s 0.2s both; }
+</style>
+<div class="back"></div><div class="art"><div class="box"><svg viewBox="0 20 360 260"><circle cx="180" cy="150" r="130" stroke="#7a4a22" stroke-width="7"/><circle cx="180" cy="150" r="130" stroke="#ffe0a0" stroke-width="1.4"/></svg><div class="rays"><svg viewBox="0 20 360 260"><path d="M310 150L50 150M310 161L52 127M308 173L58 106M306 184L67 85M302 194L80 66M298 205L96 50M293 215L115 37M286 225L136 28M280 234L157 22M272 242L180 20M264 250L203 22M255 256L224 28M245 263L245 37M235 268L264 50M224 272L280 66M214 276L293 85M203 278L302 106M191 280L308 127M180 280L310 150M169 280L308 173M157 278L302 194M146 276L293 215M136 272L280 234M125 268L264 250M115 263L245 263M105 256L224 272M96 250L203 278M88 242L180 280M80 234L157 278M74 225L136 272M67 215L115 263M62 205L96 250M58 194L80 234M54 184L67 215M52 173L58 194M50 161L52 173M50 150L50 150M50 139L52 127M52 127L58 106M54 116L67 85M58 106L80 66M62 95L96 50M67 85L115 37M74 75L136 28M80 66L157 22M88 58L180 20M96 50L203 22M105 44L224 28M115 37L245 37M125 32L264 50M136 28L280 66M146 24L293 85M157 22L302 106M169 20L308 127M180 20L310 150M191 20L308 173M203 22L302 194M214 24L293 215M224 28L280 234M235 32L264 250M245 37L245 263M255 44L224 272M264 50L203 278M272 58L180 280M280 66L157 278M286 75L136 272M293 85L115 263M298 95L96 250M302 106L80 234M306 116L67 215M308 127L58 194M310 139L52 173"/></svg></div><div class="glow goes"></div><div class="glint"></div></div></div>

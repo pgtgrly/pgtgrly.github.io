@@ -1,0 +1,16 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The dealer spreads a hand, one card after the other. {% endcomment -%}
+<style>
+#first-view { background: #0c2418; --words: 42svh; }
+.back { background: radial-gradient(80% 46% at 50% 30%, #1f7a48, #0c3b22 55%, #061c10); }
+.back::after { content: ''; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 30% 20%, #0000 0 1px, #0000001f 1px 2px); }
+.hand { position: absolute; left: 50%; top: 45svh; width: 0; height: 0; animation: holds 2.4s infinite alternate ease-in-out; will-change: transform; }
+@keyframes holds { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) translateY(-0.3rem); } }
+.hand i { --w: min(21vw, 10svh); --on: clamp(0, var(--q) * 11.4 - var(--i), 1); position: absolute; left: calc(var(--w) / -2); top: calc(var(--w) * -3.1); width: var(--w); height: calc(var(--w) * 1.42); border-radius: 0.5rem; background: #fdfaf2; box-shadow: -0.15rem 0 0.7rem #0007, inset 0 0 0 1px #0002; transform-origin: 50% 218%; transform: rotate(calc(-52deg + var(--on) * var(--i) * 10.4deg)) translateY(calc((1 - var(--on)) * 46svh)); transition: none; }
+.hand b { position: absolute; left: 0.35rem; top: 0.3rem; font: 700 1.15rem/0.95 Georgia, serif; text-align: center; color: #17130f; }
+.hand .red { color: #c22a2a; }
+#first-view[data-open] .hand i { animation: sweeps 0.6s calc(var(--i) * 0.018s) both cubic-bezier(0.5, 0, 0.8, 0.4); }
+@keyframes sweeps { from { transform: rotate(calc(-52deg + var(--i) * 10.4deg)); } 35% { transform: rotate(52deg); } to { transform: rotate(96deg) translateY(-90svh); } }
+#first-view[data-open] .back { animation: loader-out 0.4s 0.35s both; }
+</style>
+<div class="back"></div><div class="art"><div class="hand"><i class="goes" style="--i:0"><b class="">A<br>♠</b></i><i class="goes" style="--i:1"><b class="red">5<br>♥</b></i><i class="goes" style="--i:2"><b class="">9<br>♣</b></i><i class="goes" style="--i:3"><b class="red">K<br>♦</b></i><i class="goes" style="--i:4"><b class="">4<br>♠</b></i><i class="goes" style="--i:5"><b class="red">8<br>♥</b></i><i class="goes" style="--i:6"><b class="">Q<br>♣</b></i><i class="goes" style="--i:7"><b class="red">3<br>♦</b></i><i class="goes" style="--i:8"><b class="">7<br>♠</b></i><i class="goes" style="--i:9"><b class="red">J<br>♥</b></i><i class="goes" style="--i:10"><b class="">2<br>♣</b></i></div></div>
