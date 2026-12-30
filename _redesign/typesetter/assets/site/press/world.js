@@ -190,12 +190,23 @@ export async function world(canvas, s) {
       yield;
     }
   }
-  function* typeset(page, bare) {
+  // whether a page that was set again has everything where it was
+  const alike = (a, b) =>
+    a.high === b.high &&
+    a.app === b.app &&
+    a.lines.length === b.lines.length &&
+    a.lines.every(({ say, x, y }, i) => {
+      const other = b.lines[i];
+      return say === other.say && Math.abs(x - other.x) + Math.abs(y - other.y) < 1;
+    });
+  function* typeset(page, bare, keep) {
     // the first pictures come before the pages that nobody sees yet
     while (shown < 4 && !s.still && !waits && page.i > s.u + 0.1) yield;
     const { stop, i } = page,
       forme = set(stop.el, stop.from, bare),
       dots = Math.min(s.sharp, Math.sqrt(PAGE[level.now] / (forme.wide * forme.high)));
+    if (keep && page.ready && alike(forme, page.forme)) return i;
+    if (keep) page.ready = false;
     yield;
     const paint = (c, y0, y1) => {
       forme.paint(c, y0, y1);
@@ -210,13 +221,21 @@ export async function world(canvas, s) {
     for (let i = marks.length; i--;) if (marks[i][0] === page) marks.splice(i, 1);
     for (const t of page.touched) marks.push([page, ...t]);
     page.ready = true;
+    page.times = (page.times ?? 0) + 1;
     scenes[i]?.fit?.(forme);
     if (page.printed && !page.begun) begin(page);
     return i;
   }
-  // the pages as they are seen from the drying room
+  // the pages as they are seen from the drying room, once for every time that they were made
+  let hung = '';
   function far() {
-    next.add(() => told(hall.print(R, pages, blank)), { at: pages.length });
+    function* work() {
+      const now = [s.W, s.H, ...pages.map((page) => page.times)].join();
+      if (now === hung) return;
+      yield* told(hall.print(R, pages, blank));
+      hung = now;
+    }
+    next.add(work, { at: pages.length });
   }
   // how much of the page's own words is to be seen while the drawing has something to say about it
   function say(page, ink) {
@@ -311,12 +330,13 @@ export async function world(canvas, s) {
       R.size(s.W, s.H);
       veil = kit.target(Math.ceil(s.W / VEIL), Math.ceil(s.H / VEIL), { reuse: veil ?? undefined });
     },
-    sized() {
+    // `grown`: the window is as wide as it was, and something on the page got longer or shorter. Sheets that are as they were stay
+    sized(grown) {
       next.clear();
       if (!fibres) next.add(() => grain(kit), { at: 0 }).then((t) => (fibres = t));
       for (const page of pages) {
-        page.ready = false;
-        next.add(() => told(typeset(page)), { at: page.i });
+        page.ready &&= !!grown;
+        next.add(() => told(typeset(page, false, grown)), { at: page.i });
       }
       ticket =
         end.el.querySelector('.words').getBoundingClientRect().top - end.el.getBoundingClientRect().top;
