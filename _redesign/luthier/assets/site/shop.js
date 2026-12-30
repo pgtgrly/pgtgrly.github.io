@@ -3,7 +3,8 @@
 //
 //   const shop = workshop(kit, full);
 //   const thing = shop.make(gather);             corners to the card, once. shop.make(gather, thing) puts other ones in
-//   shop.put(thing, place, { left, glow, haze, dim }); each picture. `dim` false: it throws no shadow
+//   shop.put(thing, place, { left, glow, haze, dim, air }); each picture. `dim` false: it throws no shadow. `air`: it is only
+//                                                light or shade, and hides nothing behind it
 //   shop.dim(look)                               the lamp's picture: { toLamp, at, wide }
 //   shop.solid(values)                           all that was put
 //   shop.start()                                 an empty list again
@@ -53,6 +54,9 @@ export function workshop(kit, full) {
     wide = full ? 2048 : 1024;
   gl.texStorage2D(gl.TEXTURE_2D, Math.log2(wide) + 1, gl.RGBA8, wide, wide);
 
+  const waves = kit.texture(false, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 41, 71, 0, gl.RED, gl.FLOAT, null);
+
   let list = [],
     dimRows = null;
 
@@ -86,18 +90,18 @@ export function workshop(kit, full) {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, t.data);
   }
 
-  const values = { timber: wood, holes, sheet };
+  const values = { timber: wood, holes, sheet, waves };
   return {
     full,
     make,
     again,
     wide,
-    put(thing, place = HERE, { left = 1, glow = 0, haze = 0, dim = true, two = false } = {}) {
+    put(thing, place = HERE, { left = 1, glow = 0, haze = 0, swing = 0, dim = true, two = false, air = false } = {}) {
       if (!thing?.n || left < 0.004) return;
       const own = new Float32Array(16);
       own.set(place);
-      own.set([left, glow, haze, 0], 12);
-      list.push({ thing, own, dim: dim && left > 0.5, clear: left < 1, two });
+      own.set([left, glow, haze, swing], 12);
+      list.push({ thing, own, dim: dim && !air && left > 0.5, clear: air || left < 1, two });
     },
     start() {
       list = [];
@@ -165,10 +169,22 @@ export function workshop(kit, full) {
       g.draw(n, again);
       gl.depthMask(true);
     },
+    // what comes now stands in front of all that was drawn
+    nearer() {
+      gl.depthMask(true);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+    },
     clear([r, g, b]) {
       kit.onto(null);
       gl.clearColor(r, g, b, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    },
+    waves(field) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, waves);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 41, 71, gl.RED, gl.FLOAT, field);
     },
     timber(dots) {
       gl.activeTexture(gl.TEXTURE0);

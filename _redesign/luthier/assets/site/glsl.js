@@ -4,21 +4,31 @@
 // through the two holes, and a little of it through the wood itself.
 export const PLACES = ['at', 'face', 'dye', 'made', 'plank', 'grew'];
 
+// the sheet is 16 by 28, and its field has 41 by 71 points
+const SWING = `float swing(vec2 q) { return texture(waves, (vec2(q.x / 16., q.y / 28.) + .5) * vec2(40. / 41., 70. / 71.) + vec2(.5 / 41., .5 / 71.)).r; }`;
 export const VERTEX = `#version 300 es
 precision highp float;
 in vec3 at, face, plank, grew;
 in vec4 dye, made;
 uniform vec4 own[4];          // three rows of its place, then: how much of it is left, how much it shines, haze, warmth
 uniform vec4 rows[4], dim[3]; // the camera, and the lamp's camera
+uniform highp sampler2D waves;  // how the sheet swings at this pitch
 uniform vec3 toLamp;
 out vec3 p, n, wood, fibre, shady;
 out vec4 colour;
 flat out vec4 mine;
 out vec4 stuff;
+${SWING}
 void main() {
   vec4 q = vec4(at, 1.);
+  vec3 up = face;
+  if (own[3].w != 0.) {
+    q.y += own[3].w * swing(at.xz);
+    float e = .35;
+    up = normalize(up + step(.5, face.y) * own[3].w * vec3(swing(at.xz - vec2(e, 0.)) - swing(at.xz + vec2(e, 0.)), 0., swing(at.xz - vec2(0., e)) - swing(at.xz + vec2(0., e))) / (2. * e));
+  }
   p = vec3(dot(own[0], q), dot(own[1], q), dot(own[2], q));
-  n = vec3(dot(own[0].xyz, face), dot(own[1].xyz, face), dot(own[2].xyz, face));
+  n = vec3(dot(own[0].xyz, up), dot(own[1].xyz, up), dot(own[2].xyz, up));
   fibre = vec3(dot(own[0].xyz, grew), dot(own[1].xyz, grew), dot(own[2].xyz, grew));
   wood = plank;
   colour = dye;
@@ -100,6 +110,7 @@ vec3 mirror(vec3 r, float rough) {
 export const SOLID = `#version 300 es
 precision highp float;
 uniform sampler2D timber, sheet;
+float g0(vec3 w) { return texture(timber, w.xy * .05).a; }
 in vec3 p, n, wood, fibre, shady;
 in vec4 colour, stuff;
 flat in vec4 mine;
@@ -112,6 +123,17 @@ void main() {
   float gloss = stuff.x, alpha = mine.x;
   if (kind == 2) {
     o = vec4(finish(c * (1.6 + mine.y * 3.)) * alpha, alpha);
+    return;
+  }
+  if (kind == 6) {
+    // a soft shadow
+    float a = colour.a * colour.a * alpha;
+    o = vec4(c * .1 * a, a);
+    return;
+  }
+  if (kind == 7) {
+    // light in dusty air
+    o = vec4(sqrt(c) * colour.a * colour.a * alpha * (.8 + .4 * g0(wood)), 0.);
     return;
   }
   vec3 v = eye - p;
@@ -179,20 +201,26 @@ export const SAND_VERTEX = `#version 300 es
 precision highp float;
 in vec2 corner;
 in vec4 grain;               // where, and a number of its own
-uniform vec4 rows[4];
-uniform vec3 toLamp, eye, right, upright;
+uniform vec4 rows[4], own[4];  // own: the sheet it lies on, and how far that swings
+uniform highp sampler2D waves;
+uniform vec3 toLamp, eye, right, upright; // the lamp as the sheet has it
 uniform vec4 look;           // size, 1 for shadows, how high the wood is there, how far dots are apart at one unit
 uniform vec4 sharp;          // where the picture is sharp, how quickly it gets soft, how deep the sharp part is, how large soft ones get
 out vec2 q;
 out float high, soft;
-flat out vec4 own;
+flat out vec4 self;
+${SWING}
 void main() {
   q = corner;
   float s = fract(grain.w * 7.13), size = look.x * (.72 + .62 * s * s);
   vec3 c = grain.xyz;
-  own = vec4(fract(grain.w * vec3(13.7, 29.3, 51.1)), s);
+  float lifts = own[3].w == 0. ? 0. : own[3].w * swing(c.xz), k = length(own[0].xyz);
+  c.y += lifts * smoothstep(1., .2, c.y);
+  self = vec4(fract(grain.w * vec3(13.7, 29.3, 51.1)), s);
   high = max(0., grain.y - look.z - size * .5);
-  float far = distance(eye, c), dot1 = far * look.w;
+  vec4 C = vec4(c, 1.);
+  vec3 w = vec3(dot(own[0], C), dot(own[1], C), dot(own[2], C));
+  float far = distance(eye, w), dot1 = far * look.w / k;
   soft = clamp((abs(far - sharp.x) - sharp.z) * sharp.y, 0., 1.);
   vec3 p;
   if (look.y > .5) {
@@ -200,11 +228,13 @@ void main() {
     vec2 to = -toLamp.xz / toLamp.y, dir = normalize(to);
     float wide = size * (.62 + .1 * high) + dot1 * .3, drawn = size * length(to) * .5 + .12 * high;
     vec2 at = c.xz + to * (c.y - look.z) + dir * drawn * .3;
-    p = vec3(at.x, look.z + .03, at.y);
+    p = vec3(at.x, look.z + .03 + lifts, at.y);
     p.xz += dir * corner.y * (wide + drawn) + vec2(-dir.y, dir.x) * corner.x * wide;
+    C = vec4(p, 1.);
+    p = vec3(dot(own[0], C), dot(own[1], C), dot(own[2], C));
   } else {
     float r = max(size * .55, dot1 * .62) * (1. + soft * sharp.w);
-    p = c + (right * corner.x + upright * corner.y) * r;
+    p = w + (right * corner.x + upright * corner.y) * r * k;
   }
   gl_Position = vec4(dot(rows[0], vec4(p, 1.)), dot(rows[1], vec4(p, 1.)), dot(rows[2], vec4(p, 1.)), dot(rows[3], vec4(p, 1.)));
 }`;
@@ -212,8 +242,8 @@ export const SAND = `#version 300 es
 precision highp float;
 in vec2 q;
 in float high, soft;
-flat in vec4 own;
-uniform vec3 toLamp, right, upright, lampHot, over, dusk, ink, eye;
+flat in vec4 self;
+uniform vec3 lampWay, right, upright, lampHot, over, dusk, ink, eye;
 uniform vec4 look, sharp;
 uniform float stay;
 out vec4 o;
@@ -229,12 +259,12 @@ void main() {
   float a = smoothstep(1., 1. - edge, d);
   vec3 front = cross(right, upright);
   vec3 N = normalize(right * q.x + upright * q.y + front * sqrt(max(0., 1. - d)));
-  vec3 flat3 = normalize(own.xyz - .5);
+  vec3 flat3 = normalize(self.xyz - .5);
   N = normalize(N + flat3 * .7);
-  float nl = max(0., dot(N, toLamp));
-  vec3 H = normalize(toLamp + front);
+  float nl = max(0., dot(N, lampWay));
+  vec3 H = normalize(lampWay + front);
   float spark = pow(max(0., dot(normalize(flat3 + front * .45), H)), 60.);
-  vec3 c = ink * (.55 + .9 * own.w);
+  vec3 c = ink * (.55 + .9 * self.w);
   c = c * (over * 1.5 + lampHot * nl * 1.25) + dusk * .1 * max(0., N.y);
   c += lampHot * (spark * 1.5 + pow(max(0., dot(N, H)), 24.) * .22);
   a *= mix(1., .55, soft) * stay;

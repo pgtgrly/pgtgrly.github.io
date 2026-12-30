@@ -2,18 +2,30 @@
 // The camera. It can look straight down, so it has angles and not a point to look at: `pitch` is how far down it looks, `yaw`
 // to the right, in radians. `lens` is half the breadth of what it sees at one unit away.
 //
-//   pose(look, dist, pitch, yaw, lens)      a camera so far from a point, as nine numbers
+//   pose(look, dist, pitch, yaw, frame)     a camera so far from a point, as eight numbers. The point stands in the middle of
+//                                           `frame.box` (a part of the window in px), and `wide` by `high` units fit into it
 //   way([[u, pose], …])                     a smooth path through them. way.at(u) gives the numbers
-//   const eye = seen(numbers, W, H)         eye.rows for the card, eye.dot(p) → [x, y, how far], eye.floor(x, y, high) → [x, z]
-import { sin, cos, max, min } from './paintbox.js';
+//   const eye = seen(numbers, W, H, place)  eye.rows for the card, eye.dot(p) → [x, y, how far], eye.floor(x, y, high) → [x, z]
+//                                           `place`: the numbers are meant inside a thing that lies or stands there
+import { sin, cos, max, min, hypot } from './paintbox.js';
 
 const NEAR = 0.12,
   FAR = 420;
-const { tan, atan } = Math;
 
-export function pose([x, y, z], dist, pitch, yaw = 0, lens = 0.3) {
-  const c = cos(pitch) * dist;
-  return [x - sin(yaw) * c, y + sin(pitch) * dist, z + cos(yaw) * c, pitch, yaw, lens];
+export function pose([x, y, z], dist, pitch, yaw = 0, { box, W, H, wide = 0, high = 0 }) {
+  const c = cos(pitch) * dist,
+    each = max(wide / box.w, high / box.h) / dist; // how much one px shows, one unit away
+  const lens = (each * W) / 2;
+  return [
+    x - sin(yaw) * c,
+    y + sin(pitch) * dist,
+    z + cos(yaw) * c,
+    pitch,
+    yaw,
+    lens,
+    ((box.x + box.w / 2) / W) * 2 - 1,
+    1 - ((box.y + box.h / 2) / H) * 2,
+  ];
 }
 export function way(points) {
   const u = points.map((p) => p[0]),
@@ -52,29 +64,36 @@ export function way(points) {
   };
 }
 
-export function seen([x, y, z, pitch, yaw, lens], W, H, roll = 0) {
-  const at = [x, y, z],
+export function seen([x, y, z, pitch, yaw, lens, slide = 0, rise = 0], W, H, place = null) {
+  let at = [x, y, z],
     [sp, cp, sy, cy] = [sin(pitch), cos(pitch), sin(yaw), cos(yaw)];
-  const front = [sy * cp, -sp, -cy * cp];
-  let right = [cy, 0, sy],
-    up = [sy * sp, cp, -cy * sp];
-  if (roll) {
-    const [c, s] = [cos(roll), sin(roll)];
-    [right, up] = [right.map((r, i) => c * r + s * up[i]), up.map((q, i) => c * q - s * right[i])];
+  let front = [sy * cp, -sp, -cy * cp],
+    right = [cy, 0, sy],
+    up = [sy * sp, cp, -cy * sp],
+    size = 1;
+  if (place) {
+    const m = place;
+    size = hypot(m[0], m[4], m[8]);
+    const turned = (v) => [0, 4, 8].map((r) => (m[r] * v[0] + m[r + 1] * v[1] + m[r + 2] * v[2]) / size);
+    at = turned(at).map((v, i) => v * size + m[i * 4 + 3]);
+    [front, right, up] = [front, right, up].map(turned);
   }
   const high = (lens * H) / W;
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const row = (a, k, plus = 0) => [a[0] * k, a[1] * k, a[2] * k, -dot(a, at) * k + plus];
-  const deep = (FAR + NEAR) / (FAR - NEAR);
+  const near = NEAR * size,
+    deep = (FAR + near) / (FAR - near);
+  const flat = row(front, 1),
+    moved = (r, by) => r.map((v, i) => v + by * flat[i]);
   const rows = [
-    row(right, 1 / lens),
-    row(up, 1 / high),
-    row(front, deep, (-2 * FAR * NEAR) / (FAR - NEAR)),
-    row(front, 1),
+    moved(row(right, 1 / lens), slide),
+    moved(row(up, 1 / high), rise),
+    row(front, deep, (-2 * FAR * near) / (FAR - near)),
+    flat,
   ];
   const ray = (px, py) => {
-    const a = ((px / W) * 2 - 1) * lens,
-      b = (1 - (py / H) * 2) * high;
+    const a = ((px / W) * 2 - 1 - slide) * lens,
+      b = (1 - (py / H) * 2 - rise) * high;
     return [0, 1, 2].map((i) => front[i] + a * right[i] + b * up[i]);
   };
   const times = (r, p) => r[0] * p[0] + r[1] * p[1] + r[2] * p[2] + r[3];
@@ -83,8 +102,7 @@ export function seen([x, y, z, pitch, yaw, lens], W, H, roll = 0) {
     front,
     right,
     up,
-    lens,
-    high,
+    size,
     W,
     H,
     rows: rows.flat(),
@@ -98,14 +116,13 @@ export function seen([x, y, z, pitch, yaw, lens], W, H, roll = 0) {
     },
     floor(px, py, level = 0) {
       const r = ray(px, py),
-        k = (level - y) / r[1];
-      return k > 0 && Number.isFinite(k) ? [x + k * r[0], z + k * r[2]] : null;
+        k = (level - at[1]) / r[1];
+      return k > 0 && Number.isFinite(k) ? [at[0] + k * r[0], at[2] + k * r[2]] : null;
     },
     // where a dot of the window is, `far` units in front of the eye
     point(px, py, far) {
       const r = ray(px, py);
-      return [x + r[0] * far, y + r[1] * far, z + r[2] * far];
+      return at.map((v, i) => v + r[i] * far);
     },
   };
 }
-export { tan, atan };
