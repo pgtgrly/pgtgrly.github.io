@@ -6,14 +6,15 @@
 //   shop.put(thing, place, { left, glow, haze, dim, air }); each picture. `dim` false: it throws no shadow. `air`: it is only
 //                                                light or shade, and hides nothing behind it
 //   shop.dim(look)                               the lamp's picture: { toLamp, at, wide }
-//   shop.solid(values)                           all that was put
+//   shop.solid(values)                           all that was put. `bare`: nothing throws a shadow on it
 //   shop.start()                                 an empty list again
 import { FINISH, VERTEX, SOLID, DIM_VERTEX, DIM, PLACES, SAND_VERTEX, SAND, SAND_PLACES } from './glsl.js';
 import { BYTES, at as placeAt } from './solids.js';
 import { TILE } from './timber.js';
 import { hypot } from './paintbox.js';
 
-const HERE = placeAt(0, 0, 0);
+const HERE = placeAt(0, 0, 0),
+  NOWHERE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]; // behind all that the lamp has looked at: nothing stands in its way
 export const cross = (a, b) => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],
@@ -177,7 +178,8 @@ export function workshop(kit, full) {
       kit.onto(null);
     },
     solid(more) {
-      Object.assign(values, more, { dim: dimRows });
+      const { bare, ...rest } = more;
+      Object.assign(values, rest, { dim: bare ? NOWHERE : dimRows });
       kit.use(solid, values);
       // card.js doesn't know this kind of picture
       gl.activeTexture(gl.TEXTURE7);

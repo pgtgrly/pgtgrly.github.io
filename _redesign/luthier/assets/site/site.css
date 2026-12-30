@@ -159,6 +159,9 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   line-height: 1.34;
   --aside-side: auto;
 }
+.sheet .tag {
+  --at: 22svh;
+}
 .sheet .aside {
   margin-top: min(0.35rem, 0.7svh);
 }
@@ -184,6 +187,15 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 }
 :is(.lit, .developing) .stop {
   margin-bottom: var(--way);
+}
+:is(.lit, .developing) .back {
+  --way: 200svh;
+}
+:is(.lit, .developing) .plank {
+  --way: 215svh;
+}
+:is(.lit, .developing) .label {
+  --way: 205svh;
 }
 :is(.lit, .developing) .bench {
   margin-bottom: 0;
@@ -274,7 +286,7 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 .front .find {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.5rem;
+  gap: 0 1.15rem;
 }
 .apps {
   position: relative;
@@ -304,6 +316,15 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   color: #ffe7b8;
   background: #2a0c0660;
 }
+:is(.lit, .developing) .bench {
+  --room: 60svh;
+}
+.bench .board {
+  padding: 1.3rem clamp(1.3rem, 6vw, 2.6rem) 0.9rem;
+}
+.front .bench h2 {
+  margin-bottom: 0;
+}
 /* burnt into spruce, and written on paper */
 :is(.lit, .developing) :is(.plank, .label) {
   --ink: #2c140a;
@@ -318,7 +339,7 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 /* a tag on a string, between two stops */
 .front .tag {
   position: absolute;
-  top: calc(100% + var(--at, 74svh));
+  top: calc(100% + var(--at, 9svh));
   left: 50%;
   width: min(17.5rem, 78vw);
   margin: 0;
@@ -331,6 +352,14 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   --aside-mark: #22359c;
   translate: -50%;
   rotate: -1.2deg;
+}
+/* on the plank it is burnt in, like everything there */
+.front .plank .tag {
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+  rotate: none;
+  --aside-ink: #7a2408;
 }
 html:not(.lit, .developing) .tag {
   display: none;
@@ -359,8 +388,29 @@ html:not(.lit, .developing) .tag {
     justify-self: end;
     margin-right: 5vw;
   }
-  :is(.plank, .bench) .board {
+  .plank .board {
     justify-self: start;
     margin-left: 5vw;
+  }
+  /* the front of the bench is low here, and as wide as the window */
+  :is(.lit, .developing) .bench.stop {
+    grid-template: 66svh auto / minmax(0, 1fr);
+  }
+  .bench .board {
+    width: min(74rem, 92vw);
+    margin-inline: auto;
+    padding-block: 1.6rem 1rem;
+  }
+  .bench .words {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 3rem;
+    align-items: baseline;
+  }
+  .bench .words > .aside {
+    grid-column: 2;
+  }
+  .bench .words > .find:last-child {
+    grid-column: 2;
   }
 }

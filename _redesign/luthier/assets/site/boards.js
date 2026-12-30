@@ -135,7 +135,7 @@ export function boards(shop, full) {
       thick: 0.75,
       under: 0,
     });
-    g.put(facing(hole), at(hx, hy, 0), wood);
+    g.put(facing(hole), at(hx, hy, 0), { ...wood, from: [2 + hx * wood.fine, hy, 5] });
     // the end of the plank, where the years show
     g.put(box(wideAs, 0.75, 0.7, 0.05), at((x0 + x1) / 2, top - 0.3, -0.37), { ...wood, dye: [0.86, 0.66, 0.42] });
     const d = gather();

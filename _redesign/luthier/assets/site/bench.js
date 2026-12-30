@@ -58,6 +58,7 @@ export function bench(shop, full) {
   g.put(ball(1.05, 16, 10), on(tilt, at(0, 0.3, 0)), { dye: [1, 0.95, 0.75], kind: LAMP });
 
   /* what lies about */
+  const early = gather(); // it is gone when the sheet is
   const lying = (x, z, turn, up = 0) => on(at(x, BENCH + up, z), spin(0, turn, 0));
   // a jar of the blue sand, tipped a little
   const jar = lying(13.2, -15.5, 0.3);
@@ -75,31 +76,40 @@ export function bench(shop, full) {
     g.put(lathe([[0, 2.7], [0.5, 2.55], [0.62, 1.7], [0.42, 0.4], [0.5, -2.2], [0.36, -2.5], [0, -2.5]], 14), on(m, spin(PI / 2, 0, 0)), i % 2 ? PEAR : { ...PEAR, dye: [0.62, 0.24, 0.13] }); // prettier-ignore
     g.put(tube([[0, 0, -2.4], [0, 0, -3.2], [0, 0, -7]], (t) => 0.2 + 0.24 * t, 8, { flat: 0.4 }), m, STEEL);
   }
-  // a pencil, a small square, and wood that has just come off
-  g.put(peg(0.24, 8, 6, 0.02), on(lying(12.2, 5, 0.5, 0.24), spin(PI / 2, 0, 0)), { dye: [0.95, 0.62, 0.1], gloss: 0.7 });
-  g.put(peg(0.24, 0.9, 6, 0.02, 0.05), on(lying(12.2, 5, 0.5, 0.24), spin(PI / 2, 0, 0), at(0, 8, 0)), { dye: [0.95, 0.82, 0.6] }); // prettier-ignore
+  // a pencil, and wood that has just come off
+  early.put(peg(0.24, 8, 6, 0.02), on(lying(12.2, 5, 0.5, 0.24), spin(PI / 2, 0, 0)), { dye: [0.95, 0.62, 0.1], gloss: 0.7 });
+  early.put(peg(0.24, 0.9, 6, 0.02, 0.05), on(lying(12.2, 5, 0.5, 0.24), spin(PI / 2, 0, 0), at(0, 8, 0)), { dye: [0.95, 0.82, 0.6] }); // prettier-ignore
   const PINE = { dye: [1, 0.86, 0.6], grain: 0.5, kind: 3, gloss: 0.3, along: X };
   for (let i = 0; i < (full ? 22 : 13); i++) {
     const a = dice() * TAU,
       d = 13 + dice() * 9,
       s = curl(1 + dice() * 1.6, 0.35 + dice() * 0.5, 0.8 + dice() * 0.8, 26),
       m = lying(d * sin(a) * 1.05, -4 + d * cos(a) * 1.25, dice() * TAU, 0.05);
-    g.put(s, m, PINE).put(backside(s), m, PINE);
+    // the place in front has to be free later on
+    (m[11] > 0 ? early : g).put(s, m, PINE).put(backside(s), m, PINE);
   }
-  // the clamp that holds the sheet
-  g.put(peg(1.6, 0.5, 24, 0.2), at(0, BENCH, 0), BRASS);
-  g.put(peg(0.42, 2.1, 14, 0.02), at(0, BENCH, 0), BRASS);
 
   /* light in the air, and the picture behind everything */
   const air = gather();
   const halo = spot(17, { lies: false, dark: 0.62 });
   air.put(halo.shape, on(at(lx + 1, ly, lz + 3), spin(-0.5, 0, 0)), { dye: [1, 0.55, 0.2], kind: GLOW, shade: halo.shade });
   const wall = gather();
-  const back = card(190, 95);
+  const back = card(300, 150);
   back.uv = [0, 0.25, 0.5, 0.25, 0, 0, 0.5, 0];
-  wall.put(back, at(0, 26, -74), { dye: [1, 1, 1], kind: PRINT, gloss: 0 });
+  wall.put(back, at(0, 52, -78), { dye: [1, 1, 1], kind: PRINT, gloss: 0 });
+  // the wall behind us
+  const behind = card(300, 150);
+  behind.uv = [0.5, 0.25, 0, 0.25, 0.5, 0, 0, 0];
+  wall.put(behind, on(at(0, 46, 96), spin(0, PI, 0)), { dye: [0.9, 0.85, 0.85], kind: PRINT, gloss: 0 });
+  // and the roof, with a window in it. Whoever looks along the strings of a violin that stands looks up there
+  const roof = card(260, 260, true);
+  roof.uv = [0.5, 0.5, 1, 0.5, 0.5, 0, 1, 0];
+  wall.put(roof, on(at(0, 112, 20), spin(PI, 0, 0)), { dye: [1, 1, 1], kind: PRINT, gloss: 0 });
 
-  const s = gather();
+  const s = early;
+  // the clamp that holds the sheet
+  s.put(peg(1.6, 0.5, 24, 0.2), at(0, BENCH, 0), BRASS);
+  s.put(peg(0.42, 2.1, 14, 0.02), at(0, BENCH, 0), BRASS);
   s.put(plateShape(full), at(0, 0, 0), { dye: [0.97, 0.86, 0.64], grain: 1, gloss: 0.25, along: Z, fine: 1.4 });
   s.put(box(1.5, 0.5, 1.5, 0.2), at(0, -SHEET.thick - 0.25, 0), BRASS);
   return { bench: shop.make(g), air: shop.make(air), wall: shop.make(wall), sheet: shop.make(s) };
@@ -155,42 +165,95 @@ export function paintWall(size) {
   Object.assign(big, { width: size / 2, height: size / 4 });
   const c = small.getContext('2d'),
     dice = random(7);
+  // 128 by 64 for 300 by 150: the floor of the picture is at the height of the bench
   const dusk = c.createLinearGradient(0, 0, 0, 64);
-  dusk.addColorStop(0, '#141226');
-  dusk.addColorStop(0.7, '#1d1828');
-  dusk.addColorStop(1, '#2a1a1c');
+  dusk.addColorStop(0, '#120f1c');
+  dusk.addColorStop(0.55, '#1a1528');
+  dusk.addColorStop(0.9, '#2b1b1f');
   c.fillStyle = dusk;
   c.fillRect(0, 0, 128, 64);
-  // the window: evening behind six panes
-  const sky = c.createLinearGradient(0, 6, 0, 44);
-  sky.addColorStop(0, '#3c559f');
-  sky.addColorStop(0.6, '#7d83bd');
-  sky.addColorStop(1, '#e0a08a');
+  // the window: evening behind eight panes
+  const sky = c.createLinearGradient(0, 16, 0, 52);
+  sky.addColorStop(0, '#33498f');
+  sky.addColorStop(0.55, '#7079bd');
+  sky.addColorStop(1, '#eaa886');
   c.fillStyle = sky;
-  c.fillRect(74, 7, 30, 37);
-  c.fillStyle = '#1b1626';
-  for (const x of [83.2, 93]) c.fillRect(x, 6, 1.4, 39);
-  c.fillRect(73, 24, 32, 1.5);
+  c.fillRect(66, 17, 21, 32);
+  c.fillStyle = '#151120';
+  c.fillRect(75.8, 16, 1.2, 34);
+  for (const y of [24.5, 32.5, 40.5]) c.fillRect(65, y, 23, 0.9);
+  // beams under the roof
+  for (const y of [4, 10.5]) {
+    c.fillStyle = '#2a1a18';
+    c.fillRect(0, y, 128, 2);
+    c.fillStyle = '#4a2a1c';
+    c.fillRect(0, y, 128, 0.5);
+  }
   // violins on a line, seen as shapes
-  for (const [x, k] of [[16, 1], [28, 1.06], [40, 0.94], [53, 1.02]]) {
-    c.fillStyle = `hsl(${14 + dice() * 12} 62% ${17 + dice() * 7}%)`;
+  for (const [x, k] of [[36, 1], [43.5, 1.05], [51, 0.95], [58, 1.02], [97, 1], [105, 1.05]]) {
+    c.fillStyle = `hsl(${14 + dice() * 12} 66% ${20 + dice() * 9}%)`;
     c.beginPath();
-    c.ellipse(x, 27 * k, 3.6, 4, 0, 0, TAU);
-    c.ellipse(x, 34.5 * k, 4.6, 5, 0, 0, TAU);
-    c.rect(x - 2.6, 27 * k, 5.2, 8);
-    c.rect(x - 0.7, 9, 1.4, 18);
+    c.ellipse(x, 28 * k, 2.1, 2.5, 0, 0, TAU);
+    c.ellipse(x, 32.6 * k, 2.7, 3, 0, 0, TAU);
+    c.rect(x - 1.5, 28 * k, 3, 4.6);
+    c.rect(x - 0.4, 18, 0.8, 9);
     c.fill();
   }
-  c.fillStyle = '#0e0c18';
-  c.fillRect(8, 8, 52, 1.2);
-  // a shelf with wood that dries for ten years
-  for (let i = 0; i < 24; i++) {
-    c.fillStyle = `hsl(${24 + dice() * 14} ${30 + dice() * 20}% ${16 + dice() * 14}%)`;
-    c.fillRect(4 + i * 2.6, 48 - dice() * 3, 2.1, 12);
+  c.fillStyle = '#0d0a15';
+  c.fillRect(31, 17.4, 32, 0.8);
+  c.fillRect(92, 17.4, 20, 0.8);
+  // a shelf with wood that dries for ten years, and jars that catch the light
+  for (let i = 0; i < 40; i++) {
+    c.fillStyle = `hsl(${24 + dice() * 14} ${34 + dice() * 20}% ${17 + dice() * 15}%)`;
+    const x = 2 + i * 1.6;
+    if (x < 64) c.fillRect(x, 43 - dice() * 3, 1.25, 11);
   }
+  for (const [x, h] of [[91, 42], [95, 200], [99, 22], [103, 170], [108, 8]]) {
+    c.fillStyle = `hsl(${h} 55% 32%)`;
+    c.fillRect(x, 43.5, 2.6, 5);
+  }
+  c.fillStyle = '#3a2119';
+  c.fillRect(89, 48.6, 26, 1);
   const d = big.getContext('2d');
   d.imageSmoothingQuality = 'high';
   d.drawImage(small, 0, 0, big.width, big.height);
   return big;
 }
 
+
+// Under the roof, seen from below: beams, boards, and a skylight with the first stars
+export function paintRoof(size) {
+  const small = document.createElement('canvas'),
+    big = document.createElement('canvas');
+  Object.assign(small, { width: 128, height: 128 });
+  Object.assign(big, { width: size / 2, height: size / 2 });
+  const c = small.getContext('2d'),
+    dice = random(11);
+  for (let i = 0; i < 32; i++) {
+    c.fillStyle = `hsl(${16 + dice() * 12} ${30 + dice() * 14}% ${7 + dice() * 5}%)`;
+    c.fillRect(i * 4, 0, 4, 128);
+  }
+  const sky = c.createLinearGradient(0, 34, 0, 92);
+  sky.addColorStop(0, '#8d86c8');
+  sky.addColorStop(0.5, '#4a5fae');
+  sky.addColorStop(1, '#2b3f86');
+  c.fillStyle = '#4a2c1c';
+  c.fillRect(33, 31, 62, 64);
+  c.fillStyle = sky;
+  c.fillRect(36, 34, 56, 58);
+  c.fillStyle = '#ffffff';
+  for (let i = 0; i < 26; i++) c.fillRect(37 + dice() * 54, 35 + dice() * 56, 0.7, 0.7);
+  c.fillStyle = '#23150f';
+  for (const x of [53.6, 72.4]) c.fillRect(x, 33, 1.8, 60);
+  c.fillRect(35, 62, 58, 1.8);
+  for (const y of [14, 106]) {
+    c.fillStyle = '#331e14';
+    c.fillRect(0, y, 128, 8);
+    c.fillStyle = '#6a3a20';
+    c.fillRect(0, y, 128, 1.2);
+  }
+  const d = big.getContext('2d');
+  d.imageSmoothingQuality = 'high';
+  d.drawImage(small, 0, 0, big.width, big.height);
+  return big;
+}

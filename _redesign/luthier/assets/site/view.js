@@ -4,6 +4,8 @@
 //
 //   pose(look, dist, pitch, yaw, frame)     a camera so far from a point, as eight numbers. The point stands in the middle of
 //                                           `frame.box` (a part of the window in px), and `wide` by `high` units fit into it
+//   fitted(points, look, dist, pitch, yaw, frame)   the same, but the picture is moved and drawn so large that all points are
+//                                           just inside the box
 //   way([[u, pose], …])                     a smooth path through them. way.at(u) gives the numbers
 //   const eye = seen(numbers, W, H, place)  eye.rows for the card, eye.dot(p) → [x, y, how far], eye.floor(x, y, high) → [x, z]
 //                                           `place`: the numbers are meant inside a thing that lies or stands there
@@ -26,6 +28,24 @@ export function pose([x, y, z], dist, pitch, yaw = 0, { box, W, H, wide = 0, hig
     ((box.x + box.w / 2) / W) * 2 - 1,
     1 - ((box.y + box.h / 2) / H) * 2,
   ];
+}
+export function fitted(points, look, dist, pitch, yaw, { box, W, H }) {
+  const q = pose(look, dist, pitch, yaw, { box, W, H, wide: 1 }),
+    eye = seen([...q.slice(0, 5), 1], 2, 2);
+  // each point as it stands one unit away
+  const at = points.map((p) => {
+      const [x, y] = eye.dot(p);
+      return [x - 1, 1 - y];
+    }),
+    [x0, x1] = [min(...at.map((p) => p[0])), max(...at.map((p) => p[0]))],
+    [y0, y1] = [min(...at.map((p) => p[1])), max(...at.map((p) => p[1]))],
+    each = max((x1 - x0) / box.w, (y1 - y0) / box.h),
+    lens = (each * W) / 2,
+    high = (each * H) / 2;
+  q[5] = lens;
+  q[6] = ((box.x + box.w / 2) / W) * 2 - 1 - (x0 + x1) / 2 / lens;
+  q[7] = 1 - ((box.y + box.h / 2) / H) * 2 - (y0 + y1) / 2 / high;
+  return q;
 }
 export function way(points) {
   const u = points.map((p) => p[0]),
