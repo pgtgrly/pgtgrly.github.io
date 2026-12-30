@@ -42,7 +42,8 @@ function hook() {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export default async function ({ b, site, name, job, out }) {
   const context = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
-  const page = await context.newPage();
+  const page = await context.newPage(), said = [];
+  page.on('console', (m) => said.length < 30 && said.push(m.type() + ' ' + m.text().slice(0, 300)));
   try {
     await page.addInitScript(hook);
     await real(page, job);
@@ -64,6 +65,6 @@ export default async function ({ b, site, name, job, out }) {
       }, [i, 14]));
     }
     const S = await page.evaluate(() => ({ ...__m, res: performance.getEntriesByType('resource').map((r) => [r.name.replace(location.origin, '').replace('/remix/', ''), Math.round(r.startTime), Math.round(r.responseEnd), r.encodedBodySize]), end: Math.round(performance.now()), tall: document.documentElement.scrollHeight / innerHeight }));
-    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, up: up && Math.round(up), opened, rest, walk, ...S }));
+    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, said, up: up && Math.round(up), opened, rest, walk, ...S }));
   } finally { await context.close().catch(() => {}); }
 }
