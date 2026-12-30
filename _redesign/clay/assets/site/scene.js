@@ -430,7 +430,10 @@ async function still(samples, ms = 9000) {
 }
 
 // The figures and the tile of prints are made at the same time.
-get(page.where().k, !Q.has('u'));
+const opening = page.where().k,
+  first = get(opening, !Q.has('u'));
+// The page opens with this set and the next one on the table. The others are modelled beside the page, two stops ahead
+window.loading?.wait(first.then(() => shots[opening + 1] && get(opening + 1)));
 if (soft && !proof) {
   scale = Q.has('u') ? 1 : 0.86;
   detail.taps = 3;

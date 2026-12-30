@@ -357,5 +357,17 @@ else if (calm.matches || Q.has('still')) {
     },
   });
 }
+// Nobody scrolls yet: cook every dish ahead. A weak phone makes each one when it is wanted.
+if (window.loading?.on && !lowPower)
+  window.loading.wait(
+    (async () => {
+      for (let k = 0; k < shots.length; k++) {
+        make(k);
+        window.loading.to((k + 0.5) / shots.length);
+        await new Promise((go) => requestAnimationFrame(go));
+      }
+      await compileScene(gl, scene, cam);
+    })(),
+  );
 document.documentElement.classList.add('lit');
 document.title += ' ready';

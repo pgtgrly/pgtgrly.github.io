@@ -376,6 +376,8 @@ async function begin() {
     addEventListener('scroll', wake, { passive: true });
     wake();
   }
+  // Nobody scrolls yet: switch on all the machines, the ten strips at the end too
+  if (!lowPower && pin === null) window.loading?.wait(show.prepareFan().then(() => note('all')));
   D.documentElement.classList.add('ready');
   // Prepare the earlier machines between frames. The late 3D ages load
   // as the rally comes within one stop, before the final ten strips.
