@@ -4,6 +4,7 @@
   "cola": { "warm": 160 },
   "colony": { "warm": 90 },
   "culture": { "warm": 160 },
+  "ebru": { "warm": 270, "style": ".tray .words { transform: translateY(100vh) }" },
   "exhibit": { "warm": 90 },
   "garden": { "still": true },
   "goldleaf": { "warm": 150 },
@@ -13,6 +14,7 @@
   "latecolour": { "warm": 120 },
   "loading": { "warm": 160 },
   "pour": { "warm": 150 },
+  "typesetter": { "style": ".foot { visibility: hidden }" },
   "varnish": { "warm": 80 },
   "walkers": { "warm": 170 },
   "woods": { "warm": 80 }

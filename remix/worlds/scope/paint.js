@@ -71,8 +71,8 @@ tube.mWhite=m(smoothT,{scale:0.6,vary:0.05,tint:[0.82,0.86,0.9],shine:0.1,key:'w
 tube.mPanel.onBeforeCompile=((f)=>(s)=>{
 f(s);
 s.fragmentShader=s.fragmentShader
-.replace('W.xz*0.5000','W.xy*0.5000')
-.replace('W.xz*0.1850','W.xy*0.1850')
+.replace('W.xz*uSizes.x','W.xy*uSizes.x')
+.replace('W.xz*uSizes.y','W.xy*uSizes.y')
 .replaceAll('vec3(t.x,0.,-t.y)','vec3(t.x,t.y,0.)');
 })(tube.mPanel.onBeforeCompile);
 const key=(tube.key=new T.SpotLight('#a9bfe0',620,0,0.5,1,2));

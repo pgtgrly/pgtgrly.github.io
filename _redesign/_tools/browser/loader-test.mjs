@@ -14,7 +14,7 @@ const b = await browser();
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const locked = (page) => page.evaluate(() => document.documentElement.hasAttribute('data-loading'));
 const open = (page, ms = 60000) =>
-  page.waitForFunction(() => !document.documentElement.hasAttribute('data-loading'), null, {
+  page.waitForFunction(() => performance.getEntriesByName('opened').length, null, {
     timeout: ms,
     polling: 50,
   });
@@ -122,7 +122,8 @@ await tries('a script that never comes: it opens after the longest wait', PHONE,
   assert.ok((await page.evaluate(() => performance.getEntriesByName('opened')[0].startTime)) > 15000);
 });
 await tries('a script that is missing opens it at once', PHONE, async (page) => {
-  await page.route(/start-kit\.js$|\/scene\.js$/, (route) => route.fulfill({ status: 404, body: '' }));
+  // whatever a world calls its scripts
+  await page.route(/\/remix\/worlds\/.*\.js$/, (route) => route.fulfill({ status: 404, body: '' }));
   await page.goto(at(), { waitUntil: 'commit' });
   await open(page, 9000);
 });
@@ -141,7 +142,7 @@ await tries('a card that gives no 3D opens it', PHONE, async (page) => {
     };
   });
   await page.goto(at(), { waitUntil: 'commit' });
-  await open(page, 12000);
+  await open(page, 18000);
 });
 await tries('without scripts nothing is locked', { ...PHONE, javaScriptEnabled: false }, async (page) => {
   await page.goto(at(), { waitUntil: 'load' });

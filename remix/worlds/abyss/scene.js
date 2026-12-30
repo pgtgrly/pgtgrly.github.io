@@ -87,6 +87,7 @@ const parts=new Map([
 [rest,['giant']],
 [bottom,['ground','bones','crab','pig']],
 ]);
+const LOW=document.documentElement.hasAttribute('data-low-power');
 
 
 function nearby(y,signal){
@@ -144,27 +145,37 @@ return{shape,stop};
 async function deeper(born,held){
 const{signal}=loading;
 const studio=sculptor(signal);
+
+const together=!held&&window.loading?.on&&!LOW,
+linking=[];
+let next;
 try{
-for(const f of later){
+for(const[i,f]of later.entries()){
 if(!held){
 await pause();
 if(generation!==born)return;
 const y=f===bottom?Math.max(0,docY[2]-vh*1.35):0;
-if(scrollY<y||document.hidden){
+
+if((!window.loading?.on||LOW)&&(scrollY<y||document.hidden)){
 studio.stop();
 await nearby(y,signal);
 }
 }
 if(generation!==born)return;
-await studio.shape(f);
+await(next??studio.shape(f));
 if(generation!==born)return;
+next=together&&later[i+1]?studio.shape(later[i+1]):null;
 const start=herds.length;
 f();
 if(held)continue;
-await wait(start);
+const linked=wait(start);
+if(together)linking.push(linked);
+else await linked;
 if(generation!==born)return;
 if((f===word&&Math.abs(scrollY-docY[1])<vh)||(f===view2&&scrollY>vh*0.5))repaint();
 }
+await Promise.all(linking);
+if(generation!==born)return;
 const order={puff:1,zooid:2,comb:3,snow:4};
 herds.sort((a,b)=>(order[a.k]||0)-(order[b.k]||0));
 if(!held&&scrollY>vh*0.25)repaint();
@@ -230,8 +241,11 @@ for(let i=0;i<60;i++)step(0.04);
 if(still)state.open=9;
 }
 words();
-render();
-if(!held&&!band)deeper(born,false).catch(fail);
+const hidden=window.loading?.on&&!LOW&&!band&&!full;
+if(!hidden)render();
+if(held||band)return;
+const rest=deeper(born,false).catch(fail);
+if(window.loading?.on&&!LOW)window.loading.wait(rest);
 }
 if(!held)await pause();
 await W.ready(W.first);
@@ -255,6 +269,8 @@ if(!live||document.hidden)return;
 const gap=Math.max(0,now-last),
 dt=clamp(gap/1000,0.002,0.05);
 last=now;
+
+if(window.loading?.busy)return void(raf=requestAnimationFrame(frame));
 if(gap<1500&&++n>6){
 slow=slow*0.92+gap*0.08;
 if(slow>26&&n%20===0){

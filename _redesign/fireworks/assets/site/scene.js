@@ -75,7 +75,7 @@ document.addEventListener('focusin', (e) => {
 });
 
 const adapt = (raw) => {
-  if (raw > 1.5 || document.hidden) return;
+  if (raw > 1.5 || document.hidden || window.loading?.busy) return;
   raw = Math.min(raw, 0.5);
   slow = raw > 1 / 38 ? slow + raw : Math.max(0, slow - raw * 0.5);
   if (slow > 1.4 && sky.scale > 0.5) {
@@ -96,7 +96,8 @@ const frame = (now) => {
       state.clock += 0.05;
     }
     adapt(raw);
-    tick(Math.min(0.05, raw), false, Math.min(0.16, raw));
+    // Behind the loader nobody sees it, and the people of the last picture are being cut out
+    tick(Math.min(0.05, raw), !!window.loading?.busy, Math.min(0.16, raw));
   }
 };
 // Sky and typefaces are warm at this point. Until then, leave the full
@@ -176,7 +177,9 @@ if (!band) {
       more();
       still0(state.pin, q.has('at') ? +q.get('at') : null);
     }
-  } else
+  } else {
+    let there;
+    window.loading?.wait(new Promise((go) => (there = go)));
     setTimeout(
       () => {
         try {
@@ -185,15 +188,20 @@ if (!band) {
             sky.folk(e.data, out);
             if (e.data) return;
             w.terminate();
+            there?.();
             if (still && state.shown > 4) still0(state.shown);
           };
-          w.onerror = () => w.terminate();
+          w.onerror = () => {
+            w.terminate();
+            there?.();
+          };
         } catch {
-          /* the plain ones will do */
+          there?.(); // the plain ones will do
         }
       },
-      where() > 3 ? 0 : 2500,
+      window.loading?.on || where() > 3 ? 0 : 2500,
     );
+  }
 }
 window.world = { run, show, sky, tap, still0, tick };
 addEventListener('resize', () => {

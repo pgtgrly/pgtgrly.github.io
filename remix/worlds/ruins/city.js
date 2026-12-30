@@ -3,8 +3,6 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{clamp,rng,TAU}from'/remix/parts/kit/shape.js';
 import{V,at,can,pipe,turn}from'/remix/parts/kit/geo.js';
-import{Bag,pack}from'./bag.js';
-import{EVERYWHERE,inSight,ways}from'./sight.js';
 import{box,faces}from'./lean.js';
 import{
 rect,
@@ -784,52 +782,3 @@ pipe([V(Math.cos(u)*o,-2,Math.sin(u)*o),V(Math.cos(v)*e,6,Math.sin(v)*e)],0.42,5
 return h;
 },
 };
-
-export class Plain{
-constructor(M,parent,r,spots){
-Object.assign(this,{M,parent,sets:{}});
-const fix=(x,y,z,a,s,k=1)=>
-new T.Matrix4().compose(
-V(x,y,z),
-new T.Quaternion().setFromEuler(new T.Euler((r()-0.5)*0.03,a,(r()-0.5)*0.03)),
-V(s,s*k,s),
-);
-for(const[kind,...p]of spots)
-(this.sets[kind]||={all:[],os:[]}).all.push({m:fix(...p),box:new T.Box3()});
-}
-*make(){
-for(const kind in this.sets){
-const{all,os}=this.sets[kind],
-b=new Bag(),
-size=new T.Box3();
-KINDS[kind](b,{r:rng(kind.length*7)});
-for(const m in b.lists){
-const[g,close,plain]=pack(b.lists[m]),
-o=new T.InstancedMesh(g,this.M.far(m),all.length);
-g.computeBoundingBox();
-size.union(g.boundingBox);
-o.frustumCulled=false;
-o.receiveShadow=true;
-o.castShadow=false;
-o.name='city '+kind+' '+m;
-all.forEach((e,i)=>o.setMatrixAt(i,e.m));
-this.parent.add(ways(o,{close,plain,box:EVERYWHERE}));
-os.push(o);
-}
-for(const e of all)e.box.copy(size).applyMatrix4(e.m).min.y=-90;
-yield;
-}
-}
-look(cam){
-for(const k in this.sets){
-const{all,os}=this.sets[k],
-seen=all.filter((e)=>inSight(cam,e.box));
-for(const o of os){
-seen.forEach((e,i)=>o.setMatrixAt(i,e.m));
-o.count=seen.length;
-o.visible=seen.length>0;
-o.instanceMatrix.needsUpdate=true;
-}
-}
-}
-}

@@ -67,6 +67,9 @@ html:has(> .front),
   aspect-ratio: 1200 / 630;
   max-height: 74vh;
   width: 100%;
+}
+/* not fetched while the loader covers it */
+html:not([data-loading]) .front .hob::before {
   background: url('/assets/site/og.jpg') 50% 42% / cover;
 }
 .front h1 {

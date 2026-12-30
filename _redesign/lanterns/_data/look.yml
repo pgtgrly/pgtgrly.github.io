@@ -1,12 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Lanterns"
-says: "You are inside a paper lantern. Its flame turns a wheel of paper animals, and their shadows gallop round you."
-theme_color: "#17060d"
-first_ink: "#ffdf9e"
+says: "A mountain lake at night, and thousands of paper lanterns that rise, write a name, and take you with them until morning."
+theme_color: "#0a0f22"
+first_ink: "#ffe9c6"
 name_first: true
-og_alt: "The inside of a lit paper lantern. The name Pranav Garg is cut into its glowing wall, a paper dragon flies round the candle, and a small robot and a dog look after the flame."
+og_alt: "A dark mountain lake under a glowing sky. Thousands of lit paper lanterns float on it and rise from it, and together they write the name Pranav Garg."
 pair: 115
-type: [kiwi-maru-400.woff2, zen-antique-soft-400.woff2]
+type: [klee-one-600.woff2]
 apps: lift
 music: alone
-light: true

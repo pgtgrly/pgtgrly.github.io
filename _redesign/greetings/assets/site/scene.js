@@ -3,9 +3,10 @@
 import { bookmark } from './reader.js';
 import { pageTurns } from './page-turns.js';
 import { apps } from './apps.js';
-import { compileScene } from './linking.js';
+import { compileScene, early } from './linking.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
+import { fetched } from './kit/fetch.js';
 import { mix, smooth } from './kit/shape.js';
 import { air } from './paint.js';
 import { Paintings } from './paintings.js';
@@ -264,12 +265,18 @@ export async function begin(flat) {
   ).catch(() => 0);
   const world = (window.world = new World());
   const { renderer, desk, ink, paintings } = world;
-  if (renderer.getContext().getExtension('KHR_parallel_shader_compile'))
+  if (early(renderer.getContext()))
     await Promise.all([
       compileScene(renderer, paintings.scene, paintings.cam),
       compileScene(renderer, desk.scene, desk.lens),
       compileScene(renderer, ink.scene, ink.eye),
     ]);
+  if (window.loading?.on && !lowPower) {
+    const main = new T.WebGLRenderTarget(4, 4);
+    await fetched(renderer, paintings.scene, paintings.cam, { main });
+    await fetched(renderer, desk.scene, desk.lens, { main });
+    main.dispose();
+  }
   const restore = bookmark('[data-stop]');
   world.root.classList.add('js');
   world.size();

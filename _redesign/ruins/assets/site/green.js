@@ -133,15 +133,16 @@ export class Green {
     });
   }
   /* ivy over flat faces. a face is { o: corner, u: across, v: up, n: out, w, h, f(a, b): how much grows there } */
-  ivy(faces, n, { size = [0.18, 0.42], seed = 3 } = {}) {
+  *ivy(faces, n, { size = [0.18, 0.42], seed = 3 } = {}) {
     const r = rng(seed),
       beds = {},
       area = faces.map((f) => f.w * f.h),
       sum = area.reduce((a, b) => a + b, 0);
-    faces.forEach((f, k) => {
+    for (const [k, f] of faces.entries()) {
       const want = Math.floor((n * area[k]) / sum);
       let put = 0;
       for (let t = 0; t < want * 7 && put < want; t++) {
+        if (t % 1500 === 1499) yield;
         const a = r(),
           b = r(),
           x = a * f.w,
@@ -172,12 +173,15 @@ export class Green {
         ]);
         put++;
       }
-    });
-    return Object.values(beds).map((all) => {
+    }
+    const out = [];
+    for (const all of Object.values(beds)) {
       const m = new Many(LEAF3, this.ivyM, all.length);
       for (const q of all) m.aim(...q);
-      return leafy(m, 24);
-    });
+      out.push(leafy(m, 24));
+      yield;
+    }
+    return out;
   }
   /* vines hanging from points: [x, y, z, length] */
   vines(tops, M, { gap = 0.16, size = [0.16, 0.34], seed = 5, sway = 0.5 } = {}) {

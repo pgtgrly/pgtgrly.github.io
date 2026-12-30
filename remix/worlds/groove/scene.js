@@ -271,6 +271,11 @@ sharp=false;
 function frame(t){
 frameId=0;
 if(document.hidden||!innerWidth||!innerHeight)return(last=0);
+
+if(window.loading?.busy){
+ask();
+return(last=0);
+}
 const moving=t<s.awake||abs(scrollY-s.y)>0.3||crate.moving||!rests();
 if(!moving){
 last=0;
@@ -364,4 +369,6 @@ window.photograph=(u,warm=30)=>{
 scrollTo({top:u*innerHeight,behavior:'instant'});
 run(warm);
 };
-await start();
+const all=start();
+window.loading?.wait(all);
+await all;

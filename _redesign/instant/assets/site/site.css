@@ -632,7 +632,7 @@ html:not(.lit) .app .burst {
   html:not(.js) .front h1 span {
     display: none;
   }
-  html:not(.js) .front h1 .afterimage {
+  html:not(.js, [data-loading]) .front h1 .afterimage {
     display: block;
     height: auto;
     width: 100%;

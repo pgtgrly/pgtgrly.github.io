@@ -27,12 +27,12 @@ Soap and kabuto showed no picture on the live site for a day, and no check notic
 
 | World | By | Score | Verdict | Size | Shared parts besides levels and toys | The trick |
 |---|---|---|---|---|---|---|
-| [lanterns](worlds/lanterns.md) | Codex | 5 | rebuild | M | lamp, sheets, swarm | inside lamp, heat turns shadows |
+| [lanterns](worlds/lanterns.md) | Codex | 5 | rebuild | M | lamp, sheets, swarm | a lake at night, up with the lanterns, through the clouds |
 | [garden](worlds/garden.md) | Claude | 14 | lift | M | grid, sheets | ripple freezes into raked sand |
 | [pneumatic](worlds/pneumatic.md) | Codex | 4 | rebuild | M | sheets, flight, softname | name swallowed by a pipe |
 | [nesting](worlds/nesting.md) | Codex | 2 | rebuild | M | sheets, flight, lamp | smallest contains the biggest |
 
-They look as different from each other as possible: a dark lantern from inside, a sand garden in low sun, a brass pipe through a bright house, a big red doll. **lanterns** shows `lamp` and `sheets` in a world built from nothing, **garden** brings `grid` and is the first of the worlds that freeze, **pneumatic** brings `softname`, **nesting** shows that a world that scores 2 today can be among the best.
+They look as different from each other as possible: a lake at night with thousands of lanterns, a sand garden in low sun, a brass pipe through a bright house, a big red doll. **lanterns** shows `lamp` and `sheets` in a world built from nothing, **garden** brings `grid` and is the first of the worlds that freeze, **pneumatic** brings `softname`, **nesting** shows that a world that scores 2 today can be among the best.
 
 ## Wave 1
 
@@ -62,7 +62,7 @@ Among them four that stand still for seconds on a strong Mac (cave, nighttrain, 
 | [luthier](worlds/luthier.md) | Codex | 3 | rebuild | M | swarm, flight, lamp, sheets | sound draws in sand |
 | [patang](worlds/patang.md) | Codex | 8 | lift | M | swarm, lamp, sheets, softname | slack strings pulled taut |
 | [aurora](worlds/aurora.md) | Codex | 6 | lift | M | lamp, swarm, sheets | fox tail sweeps sky alight |
-| [ebru](worlds/ebru.md) | Codex | 5 | lift | M | grid, sheets, swarm | flow runs backwards to name |
+| [ebru](worlds/ebru.md) | built again | 18 | done | M | grid, sheets, swarm | flow runs backwards to name |
 | [kintsugi](worlds/kintsugi.md) | Codex | 6 | lift | L | softname, flight, swarm | cracks spell the name |
 | [cave](worlds/cave.md) | Claude | 13 | lift | M | lamp, sheets, flight | drawing runs beside your scroll |
 | [nighttrain](worlds/nighttrain.md) * | Claude | 13 | lift | M | lamp, sheets, flight | two trains hold still together |

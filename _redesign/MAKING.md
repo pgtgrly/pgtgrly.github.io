@@ -7,7 +7,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 - **One idea that no other world has.** Look at them all first: `worlds see`, then `/remix/worlds/`. If the new one is an old one in other colours, find another idea.
 - **It's a place where something happens**, not a page with a picture behind it. The name is made of what the world is made of. Things move for a reason. A scroll can change the scene, and a tap can bring it to life.
-- **Everything is code.** No photos, no models, no recordings, nothing from another site. The only files are typefaces, each with its licence beside it, `og.jpg`, the picture for shared links, and `icon.png`, which is made from your `icon.svg`.
+- **Everything is code.** No photos, no models, no recordings, nothing from another site. The only files are typefaces, each with its licence beside it, `og.jpg`, the picture for shared links, and `icon.png`, which is made from your `icon.svg`. A world may also keep pictures of itself, as `ruins` does for weak phones: `.webp` files in its own `assets/site/`, made with the world's own code by a script in its `_src/`. The script has to be there, so that they can be made again.
 
 ## The words
 
@@ -67,7 +67,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 Nobody scrolls before the world is ready: everything is there that a scroll needs, so nothing stutters and nothing is half made. Until then the page shows a loader made of what the world is made of. `_base/_includes/name-first.html` does the waiting, for every world.
 
-**Draw it** in `_includes/loader.html`: a `<style>` and a few elements, 4 KB packed at most, no script and no other file. Without one, the world's PG icon fills up. Put `name_first: true` in `look.yml`, so that the name, the first line and the menu stand there too, and keep clear of them.
+**Draw it** in `_includes/loader.html`: a `<style>` and a few elements, 9 KB packed at most, no script and no other file. Without one, the world's PG icon fills up. Put `name_first: true` in `look.yml`, so that the name, the first line and the menu stand there too, and keep clear of them.
 
 - Write its rules plainly (`.tapers b`). When the site is put together, every class, id and animation in it gets a name of its own (`l-tapers`), so the world's rules don't reach it and its rules don't reach the world.
 - `art` is the whole first screen behind the words. The words then stand below `--words` (37svh, set it on `#first-view`). `box` in it is a square where the eye looks first, `--size` wide.
@@ -81,6 +81,16 @@ Nobody scrolls before the world is ready: everything is there that a scroll need
 - **It turns into the opening.** When the page opens, `#first-view` gets `data-open`. Say there how the loader leaves, in 0.9 s at most. When it parts or burns away instead of fading, give it an element with the class `back` that has the paper, and move that: the page behind is ready to be seen.
 - With less movement asked for, nothing moves by itself and it must still look right.
 
+**How good it has to be.** It is the first thing that anybody sees of the world, so it gets the same care (PG, 30 December 2026: "make the loading things look premium too"). `ebru` is a good one to look at.
+
+- The whole window is the picture, on a phone and on a computer: something near, something in the middle, something far, up to all four edges. The words stand in it. Not a small thing above a text, with half the window empty.
+- One light from one side falls on everything: soft shading, a sharp highlight, a shadow on what lies below, grain where the thing has grain. The light of the whole picture changes as it fills.
+- It is a little scene. It is there within half a second, something happens at a quarter, at a half and at three quarters, and the end has a finish of its own. Things have weight: they start slowly, swing past and settle. Botch or Fetch does the work where that fits.
+- The last picture is the first picture of the world: the same place, size and colours.
+- Nothing lies on top of the words or a link, at 390 by 844, 360 by 640, 844 by 390 and 1440 by 900.
+- It runs while the phone is at its busiest. Filters, blend modes and big blurs only on what stands still, and never more than about eight large layers that move.
+- See it without waiting for its world: `node _redesign/_tools/browser/loader-look.mjs <built site> <folder> 390x844 0.1,0.4,0.7,0.98 <world>`.
+
 **Say when it is ready.** The page opens when the root has a class like `lit`, its letters are there, and six pictures in a row came without a standstill. A world that makes later stops on the way down must have them made before that:
 
 | In a script | What it does |
@@ -90,6 +100,12 @@ Nobody scrolls before the world is ready: everything is there that a scroll need
 | `window.loading?.done()` | the scene is up, for a world without a class that says so |
 | `await window.loading?.opened` | the page can be scrolled now. An opening begins here, or nobody sees it |
 | `window.loading?.on` | whether the page is held |
+| `window.loading?.busy` | whether something is being made behind the loader. Then a slow picture says nothing about the device, so nothing is made simpler because of it |
+| `window.loading?.spare()` | whether there is time left, about six seconds in all, for things that are nice to have ready but can also be made later |
+
+`look.warm(scene, camera)` in the kit does more than link the programs while the page is held: every shape, picture and shadow in the scene goes to the card once, also what nobody can see yet. So put all stops into the scene before it. That stops when `spare()` says so, and on a device without a graphics card. Link programs yourself only where `early(gl)` from `linking.js` says yes: it does behind the loader, in every browser.
+
+**Draw nothing behind the loader.** Nobody sees it, and it was most of the wait: Truck drew 18 full pictures there, Varnish about 100. So start a world's own frame with `if (window.loading?.busy) return;`, after what builds and before what draws (the kit's `world.js` and `Look` do it for you), and still put the class that says so on the root. Start everything that can run side by side at the same moment, then wait for all of it. Mirrors come from `reflection()` in the kit's `mirror.js`, which makes its programs once. Give numbers that differ from one surface to the next as uniforms, not as text in the shader, so that they share one program.
 
 While it is held the root has `data-loading`. `loading: own` in `look.yml` is for a world that draws its loader in its own scene: the page is held, nothing is laid over it, `--p` is on the root, and `document` gets a `loading` event with the number in `detail`.
 

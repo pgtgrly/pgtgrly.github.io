@@ -2,8 +2,8 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{stuff}from'/remix/parts/kit/look.js';
+import{tiler}from'./tiles.js';
 
-export const STAR=[0,20,0];
 export const U={
 uWake:{value:0},
 uWave:{value:0},
@@ -12,6 +12,7 @@ uTime:{value:0},
 uWalk:{value:0},
 uPulse:{value:new T.Vector4(-99,-99,-99,-99)},
 uLamp:{value:0},
+uFill:{value:999},
 uGate:{value:0},
 };
 
@@ -116,7 +117,7 @@ flags:[
 
 
 const HEAD=
-'uniform float uWake,uWave,uFeed,uTime,uWalk,uLamp,uGate;uniform vec4 uPulse;float fbn(vec3 p){return wn(p)*.55+wn(p*2.1+3.)*.3+wn(p*4.3+7.)*.15;}float lit(vec3 W){float d=length(W.xz);return uWake*smoothstep(uWave+14.,uWave-6.,d);}';
+'uniform float uWake,uWave,uFeed,uTime,uWalk,uLamp,uGate,uFill;uniform vec4 uPulse;float fbn(vec3 p){return wn(p)*.55+wn(p*2.1+3.)*.3+wn(p*4.3+7.)*.15;}float lit(vec3 W){float d=length(W.xz);return uWake*smoothstep(uWave+14.,uWave-6.,d);}float crest(vec3 W){float d=length(W.xz)-uWave;return uWake*step(uWave,850.)*exp(-d*d*.011);}';
 const WEAR=(moss=1,grime=1)=>{
 const num=(v)=>(typeof v==='number'?v.toFixed(2):v);
 return`{float cq=abs(fbn(vec3(W.x*.30,W.y*.075,W.z*.30)+vec3(wn(W*.8)*.22,0.,wn(W*.7)*.2))-.5),cw=wn(W*.11+9.);float ck=smoothstep(.0042,.0008,cq)*smoothstep(.52,.68,cw);c*=1.-.82*ck;rough=mix(rough,1.,ck);c*=mix(vec3(1.),vec3(.62,.60,.62),smoothstep(.50,.78,wn(W*.17+3.)*.7+.3*wn(W*.6))*.75);}float up=smoothstep(.35,.9,G.y),n1=fbn(W*.45),n2=wn(W*2.3);
@@ -128,13 +129,11 @@ float ms=smoothstep(.50,.66,n1*.62+n2*.30+up*.24-.06)*mix(.10,1.,up)+.55*smooths
 
 const FAR=`if(vK>0.){float bk=wn(floor(W*vec3(.55,1.3,.55))*.23+vK*40.),lim=mix(9.,96.,fract(vK*7.31));if(W.y+(bk-.5)*26.>lim)discard;float iv=fbn(W*vec3(.12,.07,.12)+vK*9.)+.30*(wn(W*2.6)-.5);iv=smoothstep(.56,.66,iv+.16*smoothstep(12.,0.,W.y));vec3 ic=mix(vec3(.022,.038,.008),vec3(.12,.16,.035),wn(W*3.7));c=mix(c,ic,iv);rough=mix(rough,.9,iv);if(!gl_FrontFacing)c*=.35;}`;
 export function surfaces(w){
-const look=w.look,
-made={},
-get=(k)=>
-(made[k]||=(()=>{
-const[size,height,colour,head='']=T_[k];
-return look.tile({size:w.phone?512:size,height,colour,head});
-})());
+const paint=tiler(w.look),
+get=(k)=>{
+const[size,height,colour,head]=T_[k];
+return paint.tile(k,{size:w.phone?512:size,height,colour,head});
+};
 const S=(tile,o={})=>
 stuff(get(tile),{
 vary:0.28,
@@ -146,11 +145,11 @@ extra:(o.plain?'':WEAR(o.moss,o.grime))+(o.extra||'')+(o.far?FAR:''),
 });
 
 const WIN=
-'if(vT.x>900.){float k=lit(W),fl=.75+.25*sin(uTime*1.7+vT.y*50.);c=vec3(.012,.012,.016);rough=.25;o=1.;n=normalize(G);glow+=mix(vec3(1.9,.80,.24),vec3(1.5,1.05,.62),fract(vT.y*7.))*k*fl*step(.22,fract(vT.y*13.7));}';
+'if(vT.x>900.){float k=lit(W),fl=.75+.25*sin(uTime*1.7+vT.y*50.);c=vec3(.012,.012,.016);rough=.25;o=1.;n=normalize(G);glow+=mix(vec3(1.9,.80,.24),vec3(1.5,1.05,.62),fract(vT.y*7.))*k*fl*(1.+3.*crest(W))*step(.22,fract(vT.y*13.7));}';
 
-const NUM='uniform float uS,uV;uniform vec2 uMg;uniform vec3 uGa,uGb,uGc;',
+const NUM='uniform vec2 uMg;uniform vec3 uGa,uGb,uGc;',
 LIT=
-'glow+=(c*uGa+uGb*mix(1.,h,uGc.y))*max(lit(W),uFeed*uGc.x);glow+=mix(c*vec3(1.5,1.7,1.6),vec3(1.6,.50,.07)*(.5+2.4*dot(c,vec3(.3,.5,.2))),smoothstep(24.,8.,length(vec2(W.x*.5,W.y-9.))))*uGate*uGc.z;',
+'glow+=c*vec3(1.9,1.02,.42)*crest(W)+(c*uGa+uGb*mix(1.,h,uGc.y))*max(lit(W),uFeed*uGc.x);glow+=mix(c*vec3(1.5,1.7,1.6),vec3(1.6,.50,.07)*(.5+2.4*dot(c,vec3(.3,.5,.2))),smoothstep(24.,8.,length(vec2(W.x*.5,W.y-9.))))*uGate*uGc.z*smoothstep(uFill+.7,uFill-.7,W.y);',
 v3=(a=[0,0,0])=>({value:new T.Vector3(...a)}),
 shared=(
 tile,
@@ -168,31 +167,21 @@ shine={},
 )=>{
 const m=stuff(get(tile),{
 map,
-scale:0.5123,
-vary:0.7321,
+scale,
+vary,
 side,
 head:HEAD+NUM,
 key:'stone'+far,
 uniforms:{
 ...U,
-uS:{value:scale},
-uV:{value:vary},
 uMg:{value:new T.Vector2(moss,grime)},
 uGa:v3(shine.c),
 uGb:v3(shine.add),
 uGc:{value:new T.Vector3(shine.fed||0,shine.high||0,shine.gate||0)},
 },
 extra:WEAR('uMg.x','uMg.y')+WIN+LIT+(far?FAR:''),
-}),
-first=m.onBeforeCompile;
+});
 m.metalness=metal;
-m.onBeforeCompile=(sh,r)=>{
-first(sh,r);
-sh.fragmentShader=sh.fragmentShader
-.replaceAll('0.5123','uS')
-.replaceAll('0.4611','uS*.9')
-.replaceAll('0.7321','uV');
-};
 return m;
 };
 const gilt={add:[0.1,0.062,0.022],fed:1},
@@ -270,6 +259,7 @@ wood:{scale:1/2},
 zell:{scale:1/4},
 },
 M2={};
+out.paint=paint;
 out.far=(k)=>(M2[k]||=shared(k,{scale:1/6,...away[k],far:1,side:T.DoubleSide}));
 return out;
 }

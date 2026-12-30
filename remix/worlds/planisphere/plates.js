@@ -52,7 +52,7 @@ c.height=h;
 return c;
 },
 ink=sheet(W,H),
-g=ink.getContext('2d'),
+g=ink.getContext('2d',{willReadFrequently:true}),
 X=(x)=>((x-x0)/(x1-x0))*W,
 Y=(y)=>((y1-y)/(y1-y0))*H,
 k=Math.max(0.058*S,1.02);
@@ -89,7 +89,7 @@ wash=sheet(w,h),
 f=wash.getContext('2d',{willReadFrequently:true}),
 im=new ImageData(P.w,P.h);
 P.light.forEach((v,i)=>im.data.set([v*255,v*255,v*255,255],i*4));
-small.getContext('2d').putImageData(im,0,0);
+small.getContext('2d',{willReadFrequently:true}).putImageData(im,0,0);
 f.imageSmoothingQuality='high';
 f.drawImage(small,0,0,w,h);
 f.globalCompositeOperation='destination-in';

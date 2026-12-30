@@ -63,6 +63,8 @@ const raw=Math.max(0,now-state.last)/1000;
 state.last=now;
 if(!state.ready||!seenNow())return;
 advance(clamp(raw,0,0.05),raw);
+
+if(window.loading?.busy&&!calm)return wake();
 draw();
 if(raw<1.5&&raw>0&&!calm){
 state.slow=raw>1/36?state.slow+raw:Math.max(0,state.slow-raw*0.6);
@@ -373,12 +375,16 @@ state.last=performance.now();
 wake();
 if(!band&&!calm){
 let i=first+1;
+
+const ahead=new Promise((go)=>{
 const more=()=>{
-if(!state.ready||i>first+6)return;
+if(!state.ready||i>first+6)return go();
 if(done(want(mod(i))))i++;
-setTimeout(more,60);
+setTimeout(more,window.loading?.on?8:60);
 };
 more();
+});
+window.loading?.wait(ahead);
 }
 };
 canvas.addEventListener('webglcontextlost',(e)=>{

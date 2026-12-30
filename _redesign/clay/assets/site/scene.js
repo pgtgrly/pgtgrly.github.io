@@ -367,7 +367,7 @@ function loop(now) {
     const beats = Math.max(1, Math.min(5, Math.floor((now - due) / BEAT)));
     due = Math.max(due + BEAT, now - BEAT);
     // too much for this machine: a smaller picture, not a slower film
-    if (hold === 0 && took > 1) {
+    if (hold === 0 && took > 1 && !window.loading?.busy) {
       slow = slow * 0.8 + (took > 70 ? 0.2 : 0);
       if (slow > 0.6 && scale > 0.4) {
         shutter.quicken((scale = Math.max(0.4, scale * 0.8)));
@@ -430,7 +430,10 @@ async function still(samples, ms = 9000) {
 }
 
 // The figures and the tile of prints are made at the same time.
-get(page.where().k, !Q.has('u'));
+const opening = page.where().k,
+  first = get(opening, !Q.has('u'));
+// The page opens with this set and the next one on the table. The others are modelled beside the page, two stops ahead
+window.loading?.wait(first.then(() => shots[opening + 1] && get(opening + 1)));
 if (soft && !proof) {
   scale = Q.has('u') ? 1 : 0.86;
   detail.taps = 3;

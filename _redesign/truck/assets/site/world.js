@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts the road together: the land, the trucks, your cab, Botch and Fetch, the words and the sound, and what your hands do to them.
+import { early } from './linking.js';
 import { surface } from './surface.js';
 import { bookmark } from './reader.js';
 import * as T from './kit/three.min.js';
@@ -173,9 +174,17 @@ export async function open(fail) {
 
   // Keep the boards readable, including while the graphics driver prepares its first programs.
   trucks.get(0);
-  if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+  if (early(look.r.getContext())) {
     // A target with the final colour and depth formats, before the cab has a layout.
     look.size(2, 2, 1);
+    // Nobody drives yet: the other trucks are painted while the card gets its programs ready
+    if (window.loading?.on && !still && !look.low && !soft)
+      window.loading.wait(
+        trucks.whole(
+          (g) => look.link([g], w.scene, w.cam),
+          () => look.warm(w.scene, w.cam),
+        ),
+      );
     await look.warm(w.scene, w.cam);
   }
   if (signal.aborted) throw new Error('lost the graphics card while getting ready');

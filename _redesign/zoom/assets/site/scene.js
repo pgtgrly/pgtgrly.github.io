@@ -63,6 +63,8 @@ export const seenNow = () => !document.hidden && !(band && scrollY > canvas.clie
     state.last = now;
     if (!state.ready || !seenNow()) return;
     advance(clamp(raw, 0, 0.05), raw);
+    // Behind the loader nobody sees it, and the next pictures are being made
+    if (window.loading?.busy && !calm) return wake();
     draw();
     if (raw < 1.5 && raw > 0 && !calm) {
       state.slow = raw > 1 / 36 ? state.slow + raw : Math.max(0, state.slow - raw * 0.6);
@@ -373,12 +375,16 @@ const start = () => {
   wake();
   if (!band && !calm) {
     let i = first + 1;
-    const more = () => {
-      if (!state.ready || i > first + 6) return;
-      if (done(want(mod(i)))) i++;
-      setTimeout(more, 60);
-    };
-    more();
+    // the next pictures are linked before the page opens, and what is left of them after that
+    const ahead = new Promise((go) => {
+      const more = () => {
+        if (!state.ready || i > first + 6) return go();
+        if (done(want(mod(i)))) i++;
+        setTimeout(more, window.loading?.on ? 8 : 60);
+      };
+      more();
+    });
+    window.loading?.wait(ahead);
   }
 };
 canvas.addEventListener('webglcontextlost', (e) => {

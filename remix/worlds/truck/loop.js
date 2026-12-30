@@ -11,7 +11,7 @@ export function loop(look,{step,draw,resize,signal}){
 let last=performance.now();
 let late=0;
 function ease(took){
-if(took>1.5)return;
+if(took>1.5||window.loading?.busy)return;
 late=took>SLOW?late+took:Math.max(0,late-took*0.5);
 if(late<1.4||look.scale<=COARSEST)return;
 look.scale=Math.max(COARSEST,look.scale*0.8);
@@ -23,6 +23,7 @@ whileVisible(
 (now)=>{
 const took=Math.max(0,now-last)/1000;
 last=now;
+if(window.loading?.busy)return;
 
 ease(took);
 let left=clamp(took,0.001,0.12);

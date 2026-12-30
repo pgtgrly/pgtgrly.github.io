@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every page of the cave needs to be seen: the rock, the lamp, the camera, and the way from paint to picture.
-import { compileScene } from './linking.js';
+import { compileScene, early } from './linking.js';
+import { caughtUp } from './surface.js';
 import * as T from './kit/three.min.js';
 import { calm, canvas, pinned, root, still } from './page.js';
 import { skin } from './stone/bake.js';
@@ -24,6 +25,7 @@ const cpu = /llvmpipe|swiftshader|software|basic render/i.test(
   context.getParameter(detail ? detail.UNMASKED_RENDERER_WEBGL : context.RENDERER),
 );
 const soft = cpu && !still && pinned === null;
+export const rested = () => (cpu ? new Promise((go) => setTimeout(go)) : caughtUp(context));
 export const fine = small ? 0.72 : 0.94;
 export const best = Math.min(devicePixelRatio || 1, soft ? 0.83 : small ? 2 : 1.5);
 const PER = 1.7; // metres until the stone comes round again
@@ -56,7 +58,7 @@ export const front = new T.Group(); // what stands before the wall, laid out ane
 export const paints = new T.Scene(); // what is painted on it
 const scene = new T.Scene().add(wall, front, lamp);
 export async function prepare() {
-  if (!gl.getContext().getExtension('KHR_parallel_shader_compile')) return;
+  if (!early(gl.getContext())) return;
   gl.setRenderTarget(screen.paint);
   const paint = compileScene(gl, paints, cam);
   gl.setRenderTarget(screen.main);

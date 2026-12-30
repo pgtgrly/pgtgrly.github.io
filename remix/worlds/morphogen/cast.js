@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{lowPower}from'./window.js';
-import{compileScene}from'/remix/parts/linking.js';
+import{compileScene,early}from'/remix/parts/linking.js';
 import{whenIdle}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
+import{fetched}from'/remix/parts/kit/fetch.js';
 import{studio,V3}from'./coat.js';
 import{dial}from'./dial.js';
 import words from'/remix/parts/words.js';
@@ -11,6 +12,7 @@ import{PLACES}from'./places.js';
 import{$$,S,r,cam,scene,pin,still,held,cv}from'./set.js';
 import{lay}from'./layout.js';
 
+const fetchedOnce=new WeakSet();
 const LONGEST=lowPower?4000:1500;
 
 
@@ -54,11 +56,13 @@ if(c.plane)o.material.clippingPlanes=[c.plane];
 c.hairs=c.a.b.fur?.geometry.instanceCount;
 scene.add(c.a.group);
 c.ready=1;
-if(r.getContext().getExtension('KHR_parallel_shader_compile'))
+if(early(r.getContext()))
 Promise.race([
 compileScene(r,c.a.group,cam,scene).catch(()=>{}),
 new Promise((late)=>setTimeout(late,LONGEST)),
-]).then(()=>enter(c));
+])
+.then(()=>!lowPower&&fetched(r,scene,cam,{seen:fetchedOnce,over:()=>closed}))
+.then(()=>enter(c));
 else enter(c);
 c.arrived?.(c);
 lay();
@@ -71,10 +75,23 @@ c.prepared=true;
 if(c.fresh!=null)c.ready=2;
 if(c.want)grow(c);
 S.dirty=true;
+carved();
 }
 export function grow(c){
-if(c.prepared&&!held)c.w.postMessage({t:'grow'});
+if(!c.prepared||held)return;
+if(window.loading?.on)window.loading.opened.then(()=>!closed&&c.w.postMessage({t:'grow'}));
+else c.w.postMessage({t:'grow'});
 }
+
+let whole;
+const all=new Promise((go)=>(whole=go));
+function carved(){
+const wanted=acts.filter((c)=>!c.asleep&&(!lowPower||c===acts[0])),
+there=wanted.filter((c)=>c.prepared).length;
+if(there===wanted.length)whole();
+else window.loading?.to(there/wanted.length);
+}
+if(!held)window.loading?.wait(all);
 function dress(c,{a,h,done}){
 c.a.b.skin(a,h);
 
@@ -157,8 +174,13 @@ mode:{...dial(c.v),small:S.small},
 });
 }
 
-function next(){
+export function next(){
 if(pin!=null||lowPower||closed)return;
+
+if(window.loading?.on){
+for(const o of acts)if(!o.asleep&&!o.w)hire(o);
+return;
+}
 const c=acts.find(
 (o)=>!o.asleep&&!o.w&&o.top<scrollY+S.H*2.6&&o.top+o.high>scrollY-S.H,
 );

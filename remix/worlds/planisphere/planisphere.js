@@ -255,7 +255,7 @@ if((told+=dt)>TELLS){
 told=0;
 tell();
 }
-if(dt<1.5){
+if(dt<1.5&&!window.loading?.busy){
 late=dt>SLOW?late+Math.min(dt,0.4):Math.max(0,late-dt*0.5);
 if(late>1.2&&pic.scale>SMALLEST){
 pic.scale=Math.max(SMALLEST,pic.scale*0.8);
@@ -263,7 +263,7 @@ late=-0.8;
 resizeGlass(pic.w,pic.h);
 }
 }
-draw();
+if(!window.loading?.busy)draw();
 }
 const again=()=>{
 step(0.05);
@@ -291,6 +291,11 @@ figs.inkOf(f);
 if(still&&!pinned)wake();
 if(!pinned&&todo.length)nextPlate=setTimeout(()=>whenVisible().then(next),120);
 };
+
+while(window.loading?.on&&!pinned&&todo.length>1&&!signal.aborted){
+figs.inkOf(todo.shift());
+await new Promise((r)=>setTimeout(r));
+}
 if(pinned)while(todo.length)next();
 else nextPlate=setTimeout(()=>whenVisible().then(next),900);
 }
@@ -413,6 +418,7 @@ wake();
 {once:true},
 );
 const complete=Promise.all(done);
+if(!band&&!spare)window.loading?.wait(complete);
 if(pinned)return forTests(complete);
 complete.catch(chart);
 if(still)return addEventListener('scroll',wake,{passive:true,signal});

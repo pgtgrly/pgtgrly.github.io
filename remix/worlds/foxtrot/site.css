@@ -522,7 +522,7 @@ flex-wrap: wrap;
 padding: 0 0 1.4rem;
 }
 
-html:not(.js) .front h1 {
+html:not(.js, [data-loading]) .front h1 {
 aspect-ratio: 1200 / 630;
 margin: 0 0 1.4rem;
 overflow: hidden;

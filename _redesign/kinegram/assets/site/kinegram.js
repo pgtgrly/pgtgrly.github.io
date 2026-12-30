@@ -27,7 +27,9 @@ async function begin() {
   };
   canvas.addEventListener('webglcontextlost', fall, { once: true });
   try {
-    await scene.open();
+    const discs = scene.open();
+    window.loading?.wait(discs);
+    await discs;
   } catch (e) {
     fall();
     return;

@@ -5,7 +5,7 @@ export function keeper(sharp,resize){
 let[slow,quick,now]=[0,0,sharp];
 let wait=40;
 return(ms)=>{
-if(wait-- >0||ms>400)return;
+if(window.loading?.busy||wait-- >0||ms>400)return;
 slow=ms>27?slow+1:Math.max(0,slow-1);
 quick=ms<18?quick+1:0;
 if(slow>14&&now>LEAST)now=Math.max(LEAST,now*0.8);

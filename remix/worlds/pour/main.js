@@ -4,6 +4,7 @@ import{bookmark}from'/remix/parts/reader.js';
 import{pageTurns}from'/remix/parts/page-turns.js';
 import{effectsButton}from'/remix/parts/sound/button.js';
 import{whileVisible}from'/remix/parts/visible.js';
+import{lowPower}from'/remix/parts/surface.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{apps}from'/remix/parts/apps.js';
 import{ORDER}from'./forms.js';
@@ -443,7 +444,7 @@ sum=0,
 count=0,
 good=0;
 function pace(ms){
-if(PIN||ms>1500)return;
+if(PIN||ms>1500||window.loading?.busy)return;
 sum+=ms;
 count++;
 if(sum<420&&count<24)return;
@@ -462,6 +463,19 @@ w.size(W,H,LEVELS[level]);
 }
 }
 }
+
+let made;
+if(!PIN)window.loading?.wait(new Promise((go)=>(made=go)));
+function prepare(st){
+const next=ORDER[ORDER.indexOf(st.key)+1],
+list=lowPower?[next].filter(Boolean):ORDER,
+done=list.filter((k)=>[w.programs(k)].every((p)=>w.g.ready(p.bake)&&w.g.ready(p.front))).length;
+window.loading.to(done/(list.length+1));
+if(done<list.length)return;
+if(next&&!w.ready(next))return w.stage(next).measure(12);
+made();
+made=null;
+}
 let ahead=0;
 function frame(now){
 if(!live)return false;
@@ -475,6 +489,9 @@ last=now;
 const st=place();
 if(!st.ready)st.measure(tall?7:9);
 const wet=st.ready&&seen.has(st);
+if(made&&wet)prepare(st);
+
+if(wet&&!STILL&&window.loading?.busy)return void lit();
 const next=apps.list.length>1?apps.list[(apps.at+1)%apps.list.length]:null;
 if(wet&&st.spelling&&next&&ms<45&&now>ahead&&!w.ready('studio',next)){
 

@@ -3,6 +3,8 @@
 import * as T from './three.min.js';
 import { clamp } from './shape.js';
 import { lowPower, sampleLimit, sceneRatio } from '../surface.js';
+import { compileScene, prepared } from '../linking.js';
+import { fetched } from './fetch.js';
 import { warm } from './warm.js';
 
 const QUAD = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -36,6 +38,13 @@ export class Look {
     r.shadowMap.enabled = true;
     r.shadowMap.type = T.PCFShadowMap;
     r.info.autoReset = false;
+    // Whatever is drawn first finds the tiles made, see tile()
+    const render = r.render;
+    this.bakes = [];
+    r.render = (scene, cam) => {
+      if (this.bakes.length) this.bake();
+      render.call(r, scene, cam);
+    };
     this.quad = new T.Mesh(new T.PlaneGeometry(2, 2));
     this.quad.frustumCulled = false;
     this.qs = new T.Scene();
@@ -103,14 +112,10 @@ export class Look {
     this.r.render(this.qs, this.qc);
   }
 
-  /* A surface, baked once into a square that repeats. "height" sets h (and may set id) from p, 0 to 1 across. "colour" sets c, linear, and rough, from p, h, id. */
+  /* A surface, baked once into a square that repeats. "height" sets h (and may set id) from p, 0 to 1 across. "colour" sets c, linear, and rough, from p, h, id.
+     Its programs go to the driver at once and it is drawn with the first picture that follows, so the programs of many tiles are made side by side. */
   tile({ size = this.compact ? 768 : 1024, height, colour, bump = 1, dark = 1, head = '' }) {
     if (this.low) size = Math.min(512, size);
-    const bake = (material, target) => {
-      this.blit(material, target);
-      material.dispose();
-      this.quad.material = null;
-    };
     const RT = (type, mips) => {
         const t = new T.WebGLRenderTarget(size, size, {
           type,
@@ -128,41 +133,79 @@ export class Look {
       C = RT(T.UnsignedByteType, true),
       N = RT(T.UnsignedByteType, true),
       t = { value: H.texture };
-    bake(
-      this.mat(
-        TILE +
-          head +
-          `void main(){vec2 p=vUv;float h=0.;vec3 id=vec3(0.);${height}\ngl_FragColor=vec4(h,id);}`,
-        {},
-      ),
-      H,
-    );
-    bake(
-      this.mat(
-        TILE +
-          head +
-          `uniform sampler2D t;void main(){vec2 p=vUv;vec4 a=texture2D(t,p);float h=a.x,rough=.8;vec3 id=a.yzw,c=vec3(.5);${colour}\ngl_FragColor=vec4(sqrt(clamp(c,0.,1.)),rough);}`,
-        { t },
-      ),
-      C,
-    );
-    bake(
-      this.mat(
-        `uniform sampler2D t;float H(vec2 o){return texture2D(t,vUv+o/${size}.).x;}void main(){float s=${size}./2.2*${bump.toFixed(3)},h=H(vec2(0));vec2 g=vec2(H(vec2(1,0))-H(vec2(-1,0)),H(vec2(0,1))-H(vec2(0,-1)))*s;vec3 n=normalize(vec3(-g,1.6));float o=0.;for(int i=0;i<16;i++){float a=float(i)*2.4,r=2.+float(i)*1.6;o+=clamp((H(vec2(cos(a),sin(a))*r)-h)*${size}./r*1.1,0.,1.);}gl_FragColor=vec4(n.xy*.5+.5,clamp(1.-o/16.*1.5*${dark.toFixed(3)},0.,1.),clamp(h*9.+.45,0.,1.));}`,
-        { t },
-      ),
-      N,
-    );
-    this.r.setRenderTarget(null);
-    H.dispose();
+    const steps = [
+      [
+        this.mat(
+          TILE +
+            head +
+            `void main(){vec2 p=vUv;float h=0.;vec3 id=vec3(0.);${height}\ngl_FragColor=vec4(h,id);}`,
+          {},
+        ),
+        H,
+      ],
+      [
+        this.mat(
+          TILE +
+            head +
+            `uniform sampler2D t;void main(){vec2 p=vUv;vec4 a=texture2D(t,p);float h=a.x,rough=.8;vec3 id=a.yzw,c=vec3(.5);${colour}\ngl_FragColor=vec4(sqrt(clamp(c,0.,1.)),rough);}`,
+          { t },
+        ),
+        C,
+      ],
+      // one program for the bumps of all tiles
+      [
+        (this.mBump ??= this.mat(
+          'uniform sampler2D t;uniform vec3 uS;float H(vec2 o){return texture2D(t,vUv+o/uS.x).x;}void main(){float s=uS.x/2.2*uS.y,h=H(vec2(0));vec2 g=vec2(H(vec2(1,0))-H(vec2(-1,0)),H(vec2(0,1))-H(vec2(0,-1)))*s;vec3 n=normalize(vec3(-g,1.6));float o=0.;for(int i=0;i<16;i++){float a=float(i)*2.4,r=2.+float(i)*1.6;o+=clamp((H(vec2(cos(a),sin(a))*r)-h)*uS.x/r*1.1,0.,1.);}gl_FragColor=vec4(n.xy*.5+.5,clamp(1.-o/16.*1.5*uS.z,0.,1.),clamp(h*9.+.45,0.,1.));}',
+          { t: { value: null }, uS: { value: new T.Vector3() } },
+        )),
+        N,
+        { t: H.texture, uS: new T.Vector3(size, bump, dark) },
+      ],
+    ];
+    this.sent(steps);
+    const job = { steps, H };
+    this.bakes.push(job);
     return {
       c: C.texture,
       n: N.texture,
-      dispose() {
+      dispose: () => {
+        const i = this.bakes.indexOf(job);
+        if (i >= 0) {
+          this.bakes.splice(i, 1);
+          for (const [material] of steps) if (material !== this.mBump) material.dispose();
+        }
         C.dispose();
         N.dispose();
       },
     };
+  }
+  // give the driver the programs of a tile, without a wait
+  sent(steps) {
+    const { r, quad } = this,
+      [target, before] = [r.getRenderTarget(), quad.material];
+    for (const [material, to] of steps) {
+      quad.material = material;
+      r.setRenderTarget(to);
+      r.compile(this.qs, this.qc);
+    }
+    quad.material = before;
+    r.setRenderTarget(target);
+  }
+  // draw the tiles that are waiting
+  bake() {
+    const { r, quad, bakes } = this,
+      [target, before] = [r.getRenderTarget(), quad.material];
+    this.bakes = [];
+    for (const { steps, H } of bakes) {
+      for (const [material, to, values = {}] of steps) {
+        for (const key in values) material.uniforms[key].value = values[key];
+        this.blit(material, to);
+        if (material !== this.mBump) material.dispose();
+      }
+      H.dispose();
+    }
+    quad.material = before;
+    r.setRenderTarget(target);
   }
 
   /* The sky, which is also the light everything reflects. "extra" may repaint c for a direction d. */
@@ -386,6 +429,10 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
     r.setRenderTarget(this.main);
     try {
       const tasks = [warm(r, scene, cam)];
+      if (this.bakes.length) {
+        const of = ({ steps }) => steps.map(([m]) => r.properties.get(m).currentProgram?.program);
+        tasks.push(prepared(r.getContext(), this.bakes.flatMap(of).filter(Boolean)));
+      }
       // The first full-screen pass can otherwise block on a shader query
       // behind all of the geometry and shadows we have just drawn. Compile
       // these programs in the same batch, without submitting any draws.
@@ -404,13 +451,50 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
         tasks.push(warm(r, this.qs, this.qc));
         this.effectsReady = true;
       }
-      return Promise.all(tasks).catch(() => {});
+      return Promise.all(tasks)
+        .then(() => this.fetch(scene, cam))
+        .catch((e) => console.info('Not everything could be made ready.', e));
     } finally {
       this.quad.material = before;
       r.setRenderTarget(target);
     }
   }
+  // The programs of a few things in a scene, for the lamps that are lit in it at this moment
+  link(things, scene, cam) {
+    const { r } = this,
+      target = r.getRenderTarget();
+    r.setRenderTarget(this.main);
+    try {
+      const few = { traverse: (f) => things.forEach((o) => o.traverse(f)), traverseVisible() {} };
+      return compileScene(r, few, cam, scene);
+    } finally {
+      r.setRenderTarget(target);
+    }
+  }
+  // Behind the loader everything in the scene goes to the card, see fetch.js
+  async fetch(scene, cam) {
+    if (!window.loading?.spare() || lowPower || !this.main) return;
+    this.fetched ??= new WeakSet();
+    await fetched(this.r, scene, cam, { main: this.main, seen: this.fetched, over: () => this.lost });
+  }
+  // Behind the loader nobody sees the picture. While a world is still at work there, the card has better things to do. Whoever
+  // draws only when something has changed gets the last picture that was asked for once the work is over. The others draw
+  // their own by then.
+  later(scene, cam) {
+    const first = !this.owed;
+    this.owed = [scene, cam];
+    let left = 4;
+    const again = () => {
+      if (!this.owed || this.lost) return;
+      if (window.loading.busy) left = 4;
+      if (left-- > 0) requestAnimationFrame(again);
+      else this.render(...this.owed);
+    };
+    if (first) requestAnimationFrame(again);
+  }
   render(scene, cam) {
+    if (window.loading?.busy && !this.still) return this.later(scene, cam);
+    this.owed = null;
     const U = this.U,
       l = this.lens,
       r = this.r;
@@ -530,13 +614,18 @@ export function stuff(
     m.sheenColor = new T.Color(...sheen);
     m.sheenRoughness = 0.5;
   }
-  const f = (v) => Number(v).toFixed(4),
+  // Its numbers are uniforms: things that differ in nothing else share one program, and a phone links those one by one
+  const f = (v) => Number(Number(v).toFixed(4)),
+    sizes = { value: new T.Vector4(f(scale), f(scale * 0.37), f(scale * 1.4), f(scale * 0.9)) },
+    looks = { value: new T.Vector4(f(bump), f(vary), f(rough), f(wet)) },
     tap = (uv, w, n) => `if(${w}>.02){tap(${uv},a,t,q);c+=a*${w};N+=${w}*${n};q0+=q*${w};}`;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, {
       uTc: { value: tile.c },
       uTn: { value: tile.n },
       uTint: { value: new T.Vector3(...tint) },
+      uSizes: sizes,
+      uLooks: looks,
       ...uniforms,
     });
     sh.vertexShader = sh.vertexShader
@@ -560,14 +649,14 @@ vG=${local ? 'normalize(g)' : 'normalize(mat3(modelMatrix)*g)'};}`,
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vW,vG;varying vec2 vT;varying float vK;uniform sampler2D uTc,uTn;uniform vec3 uTint;vec3 sN;vec4 sP;vec3 glow=vec3(0.);
+varying vec3 vW,vG;varying vec2 vT;varying float vK;uniform sampler2D uTc,uTn;uniform vec3 uTint;uniform vec4 uSizes,uLooks;vec3 sN;vec4 sP;vec3 glow=vec3(0.);
 float wn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 #define Q(o) fract(sin(dot(i+o,vec3(12.9898,78.233,37.719)))*43758.5453)
 return mix(mix(mix(Q(vec3(0)),Q(vec3(1,0,0)),f.x),mix(Q(vec3(0,1,0)),Q(vec3(1,1,0)),f.x),f.y),mix(mix(Q(vec3(0,0,1)),Q(vec3(1,0,1)),f.x),mix(Q(vec3(0,1,1)),Q(vec3(1)),f.x),f.y),f.z);}
-void tap(vec2 u,out vec3 c,out vec2 t,out vec3 q){vec4 a=texture2D(uTc,u),b=texture2D(uTn,u);c=a.rgb*a.rgb;t=(b.xy*2.-1.)*${f(bump)};q=vec3(a.w,b.z,b.w);}
+void tap(vec2 u,out vec3 c,out vec2 t,out vec3 q){vec4 a=texture2D(uTc,u),b=texture2D(uTn,u);c=a.rgb*a.rgb;t=(b.xy*2.-1.)*uLooks.x;q=vec3(a.w,b.z,b.w);}
 ${head}
-vec3 surface(vec3 W,vec3 G){vec3 c=vec3(0.),N=vec3(0.),q0=vec3(0.),a,q;vec2 t;${map === 'tri' ? `vec3 w=pow(abs(G),vec3(5.));w/=w.x+w.y+w.z;${tap(`W.zy*${f(scale)}`, 'w.x', 'vec3(0.,t.y,t.x)')}${tap(`W.xz*${f(scale)}+.31`, 'w.y', 'vec3(t.x,0.,t.y)')}${tap(`W.xy*${f(scale)}+.67`, 'w.z', 'vec3(t.x,t.y,0.)')}` : map === 'flat' ? `tap(W.xz*${f(scale)},a,t,q);c=a;N=vec3(t.x,0.,-t.y);q0=q;tap(mat2(.8,.6,-.6,.8)*W.xz*${f(scale * 0.37)}+.4,a,t,q);float k=smoothstep(.35,.65,wn(W*${f(scale * 1.4)}));c=mix(c,a,k*.6);N+=vec3(t.x,0.,-t.y)*k*.7;q0=mix(q0,q,k*.5);` : `tap(vT*${f(scale)},a,t,q);c=a;vec3 e1=dFdx(W),e2=dFdy(W);vec2 d1=dFdx(vT),d2=dFdy(vT);vec3 X=normalize(e1*d2.y-e2*d1.y+1e-9),Y=normalize(e2*d1.x-e1*d2.x+1e-9);N=X*t.x+Y*t.y;q0=q;`}
-c*=uTint*(1.+${f(vary)}*(wn(W*${f(scale * 0.9)}+vK*9.)*2.-1.));float o=q0.y,h=q0.z,rough=q0.x*${f(rough)};vec3 n=normalize(G+N);${extra}
+vec3 surface(vec3 W,vec3 G){vec3 c=vec3(0.),N=vec3(0.),q0=vec3(0.),a,q;vec2 t;${map === 'tri' ? `vec3 w=pow(abs(G),vec3(5.));w/=w.x+w.y+w.z;${tap('W.zy*uSizes.x', 'w.x', 'vec3(0.,t.y,t.x)')}${tap('W.xz*uSizes.x+.31', 'w.y', 'vec3(t.x,0.,t.y)')}${tap('W.xy*uSizes.x+.67', 'w.z', 'vec3(t.x,t.y,0.)')}` : map === 'flat' ? `tap(W.xz*uSizes.x,a,t,q);c=a;N=vec3(t.x,0.,-t.y);q0=q;tap(mat2(.8,.6,-.6,.8)*W.xz*uSizes.y+.4,a,t,q);float k=smoothstep(.35,.65,wn(W*uSizes.z));c=mix(c,a,k*.6);N+=vec3(t.x,0.,-t.y)*k*.7;q0=mix(q0,q,k*.5);` : `tap(vT*uSizes.x,a,t,q);c=a;vec3 e1=dFdx(W),e2=dFdy(W);vec2 d1=dFdx(vT),d2=dFdy(vT);vec3 X=normalize(e1*d2.y-e2*d1.y+1e-9),Y=normalize(e2*d1.x-e1*d2.x+1e-9);N=X*t.x+Y*t.y;q0=q;`}
+c*=uTint*(1.+uLooks.y*(wn(W*uSizes.w+vK*9.)*2.-1.));float o=q0.y,h=q0.z,rough=q0.x*uLooks.z;vec3 n=normalize(G+N);${extra}
 sN=n;sP=vec4(rough,o,h,0.);return c;}`,
       )
       .replace(
@@ -576,7 +665,7 @@ sN=n;sP=vec4(rough,o,h,0.);return c;}`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
-        `float roughnessFactor=clamp(mix(sP.x,.08,clamp(${f(wet)}*(1.15-sP.z),0.,1.)),.03,1.);`,
+        'float roughnessFactor=clamp(mix(sP.x,.08,clamp(uLooks.w*(1.15-sP.z),0.,1.)),.03,1.);',
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -594,22 +683,6 @@ sN=n;sP=vec4(rough,o,h,0.);return c;}`,
       );
   };
   m.defines = { ...m.defines, USE_UV: '' };
-  m.customProgramCacheKey = () =>
-    [
-      'stuff',
-      map,
-      scale,
-      metal,
-      rough,
-      bump,
-      wet,
-      vary,
-      local,
-      extra.length,
-      head.length,
-      vert.length,
-      vhead.length,
-      key,
-    ].join();
+  m.customProgramCacheKey = () => ['stuff', map, local, key, extra, head, vert, vhead].join('\n');
   return m;
 }

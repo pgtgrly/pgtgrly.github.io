@@ -255,7 +255,7 @@ this.slow=0;
 step(raw){
 const{w}=this.g,
 {look}=w;
-if(raw>1.5)return;
+if(raw>1.5||window.loading?.busy)return;
 this.slow=raw>1/36?this.slow+Math.min(raw,0.5):Math.max(0,this.slow-raw*0.5);
 if(this.slow<1.4||look.scale<=0.4)return;
 this.slow=-1;
@@ -402,6 +402,8 @@ while(!job.next().done){
 await pause();
 if(signal.aborted)return;
 }
+
+if(!w.pinned)g.year.step(0);
 await w.look.warm(w.scene,g.view.cam);
 if(signal.aborted)return;
 g.fit();

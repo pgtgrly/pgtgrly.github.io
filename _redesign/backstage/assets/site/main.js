@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stage manager. Reads the page you see, builds what holds it up, and turns it round when you scroll.
+import { early } from './linking.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './kit/shape.js';
@@ -319,7 +320,8 @@ let was = null,
   gagAt = 9,
   began = 0;
 function script(dt) {
-  intro += v < 0.03 && !still ? dt : 0;
+  // the show begins when the curtain is up
+  intro += v < 0.03 && !still && !window.loading?.on ? dt : 0;
   const L0 = hero.letters,
     V0 = L0.filter((l) => l.line === 0).at(-1),
     front = v < 0.02 && th < 0.4;
@@ -734,13 +736,39 @@ apps.onFrame(({ app, d }) => {
     if (app === apps.app) world.run(1);
   });
 });
+async function rehearse() {
+  const before = v,
+    ajar = S.ajar,
+    all = [0.6, 1.4];
+  for (const a of acts) all.push(a.k - 0.5, a.k);
+  for (let i = 0; i < all.length; i++) {
+    v = was = all[i];
+    for (const a of acts) a.g.visible = Math.abs(v - a.k) < 0.97;
+    place(0);
+    scene.updateMatrixWorld(true);
+    await house.warm(scene, cam);
+    window.loading?.to((i + 1) / all.length);
+    if (!window.loading?.spare()) break;
+  }
+  for (const a of acts) a.g.visible = false;
+  v = was = before;
+  S.ajar = ajar;
+  place(0);
+}
 root.classList.add('developing');
 fit();
 root.classList.remove('live');
-if (house.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+if (early(house.r.getContext())) {
   // The measured boards are ready but the lights are still warming up.
   // Leave the paper page in place and keep its links and selector live.
+  if (hero.peep?.hatch) hero.glimmer();
   await house.warm(scene, cam);
+  // While the page is held, set every scene of the evening once, so its
+  // paint and lamps are ready before anybody walks in on them.
+  if (window.loading?.spare() && !still)
+    await rehearse().catch((e) => {
+      console.error('Backstage: the rehearsal stopped', e);
+    });
 }
 const restore = bookmark('.face');
 root.classList.add('live');

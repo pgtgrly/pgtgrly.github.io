@@ -3,6 +3,7 @@
 // Lengths on the glass are in units; 200 of a drawing's own units make one.
 import { compileScene } from '../linking.js';
 import * as T from '../kit/three.min.js';
+import { fetched } from '../kit/fetch.js';
 import { town } from '../town/land.js';
 import { rig } from '../town/rig.js';
 import { angle } from '../town/places.js';
@@ -149,6 +150,7 @@ export class Stage {
         lens.soft.warm(gl, lens.h1),
         lens.print.warm(gl, null),
       ]);
+      await fetched(gl, this.scene, this.cam, { main: lens.set });
     } finally {
       gl.setRenderTarget(target);
     }

@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{compileScene}from'/remix/parts/linking.js';
+import{compileScene,early}from'/remix/parts/linking.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
+import{fetched}from'/remix/parts/kit/fetch.js';
 import{U,Shade}from'./wok/light.js';
 import{Strands}from'./wok/strands.js';
 import{Noodles}from'./wok/noodles.js';
@@ -128,7 +129,7 @@ shot.enter?.();
 for(const[name,o]of Object.entries(shared))o.visible=shots[k].uses.includes(name);
 strands.load(shot.set);
 fire.feed=1.2;
-if(shots[k].burn)for(let i=0;i<(fire.lit?20:shots[k].burn);i++)fire.step(gl,1/60);
+if(shots[k].burn)for(let i=0;i<(fire.lit?14:shots[k].burn);i++)fire.step(gl,1/45);
 fire.lit=fire.lit||!!shots[k].burn;
 document.documentElement.dataset.shot=page.names[k];
 stall.sound?.mood(k);
@@ -238,7 +239,7 @@ let last=0;
 function loop(now){
 const dt=Math.min(Math.max(0,now-last)/1000,0.05);
 last=now;
-if(!dt)return;
+if(!dt||window.loading?.busy)return;
 follow();
 move(dt);
 tick(dt);
@@ -273,7 +274,7 @@ const initial=rows.findIndex((row)=>row.getBoundingClientRect().bottom>innerHeig
 make(
 Q.has('u')?Math.min(rows.length-1,Math.max(0,Math.round(+Q.get('u')||0))):Math.max(0,initial),
 );
-if(gl.getContext().getExtension('KHR_parallel_shader_compile'))await compileScene(gl,scene,cam);
+if(early(gl.getContext()))await compileScene(gl,scene,cam);
 const restore=bookmark('.row');
 document.documentElement.classList.add('js');
 page.start(stall,()=>shots[on]?.made);
@@ -327,6 +328,7 @@ read(on,null,page.names[on]==='studio'?apps.visibleArrow:null);
 width=innerWidth;
 if(calm.matches||Q.has('still')||Q.has('u'))(follow(),draw());
 });
+const ahead=window.loading?.on&&!lowPower;
 if(Q.has('u'))window.photograph(+Q.get('u'),+(Q.get('warm')??30));
 else if(calm.matches||Q.has('still')){
 still();
@@ -348,7 +350,7 @@ if(!repaint)repaint=requestAnimationFrame(still);
 };
 }else{
 tick(1/60,30);
-draw();
+if(!ahead)draw();
 last=performance.now();
 whileVisible(loop,{
 resume(time){
@@ -356,5 +358,22 @@ last=time;
 },
 });
 }
+
+if(ahead)
+window.loading.wait(
+(async()=>{
+const linking=[];
+for(let k=0;k<shots.length;k++){
+make(k);
+linking.push(compileScene(gl,scene,cam));
+window.loading.to((k+0.5)/shots.length);
+await new Promise((go)=>requestAnimationFrame(go));
+}
+await Promise.all(linking);
+const main=new T.WebGLRenderTarget(4,4);
+await fetched(gl,scene,cam,{main});
+main.dispose();
+})(),
+);
 document.documentElement.classList.add('lit');
 document.title+=' ready';

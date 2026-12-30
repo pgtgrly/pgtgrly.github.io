@@ -5,7 +5,7 @@ import{whileVisible,whenVisible}from'/remix/parts/visible.js';
 import{lowPower}from'./window.js';
 import{$,S,r,root,cv,px,pin,warm,still,held}from'./set.js';
 import{size,lay,stand,draw}from'./layout.js';
-import{acts,hire,grow,move,dismiss}from'./cast.js';
+import{acts,hire,grow,move,dismiss,next}from'./cast.js';
 import{stars}from'./burst.js';
 import{look,tap,over}from'./pointing.js';
 import{repaint}from'./chips.js';
@@ -36,6 +36,7 @@ grow(c);
 }
 if(c.seen&&!c.w&&!c.asleep)hire(c);
 }
+if(window.loading?.on)next();
 if(now===S.now)return;
 if(S.now)sound.play('roll',{gain:0.6});
 S.now=now;
@@ -56,7 +57,7 @@ repaint();
 }
 for(const c of acts)if(c.seen)act(c,dt);
 stars.step(dt,-px(S.H));
-draw();
+if(still||!window.loading?.busy)draw();
 }
 
 
@@ -64,7 +65,7 @@ let slow=0,
 frames=0,
 rises=0;
 function pace(gap){
-if(gap>1500||frames++<20)return;
+if(gap>1500||window.loading?.busy||frames++<20)return;
 slow=slow*0.92+(gap>26?1:gap>19?0.4:-0.12)*0.08;
 if(slow>0.55&&S.dpr>0.42)S.dpr=Math.max(0.42,S.dpr*0.8);
 else if(slow<-0.115&&S.dpr<1&&rises<4){

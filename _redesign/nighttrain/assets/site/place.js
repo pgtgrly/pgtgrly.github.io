@@ -2,6 +2,7 @@
 // What every stop after the first has in common: a set built in the round, a camera that rocks with the train, and lamps that a set of real things is lit by.
 import * as T from './kit/three.min.js';
 import { mesh } from './kit/geo.js';
+import { reflection } from './kit/mirror.js';
 import { clamp } from './kit/shape.js';
 import { stock } from './stock.js';
 
@@ -77,12 +78,11 @@ export class Place {
   }
   /* let brass, china and wet things reflect the room they stand in: the room is photographed once, all round */
   mirror(at, power = 1) {
-    const pm = new T.PMREMGenerator(this.look.r);
     this.scene.environment = null;
-    const e = pm.fromScene(this.scene, 0.02, 0.05, 60, { position: new T.Vector3(...at) });
+    const position = new T.Vector3(...at);
+    const e = reflection(this.look.r, this.scene, 0.02, 0.05, 60, { position });
     this.scene.environment = e.texture;
     this.scene.environmentIntensity = power;
-    pm.dispose();
     this.look.r.setRenderTarget(null);
     this.look.r.setClearColor(0, 1);
   }

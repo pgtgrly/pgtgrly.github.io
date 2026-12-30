@@ -61,10 +61,22 @@ export class Sheet {
     this.x.arc(a, b, Math.max(0.55, size * this.k), 0, 7);
     this.x.fill();
   }
+  // Softening goes over all of the sheet that may be painted on, so allow only the part round this shape
+  around(pts, soft, gap = 0) {
+    const { x } = this,
+      at = pts.map((p) => this.px(p[0], p[1])),
+      m = (soft * 3 + gap) * this.k + 2,
+      [a, b] = [0, 1].map((i) => Math.floor(Math.min(...at.map((q) => q[i])) - m)),
+      [c, d] = [0, 1].map((i) => Math.ceil(Math.max(...at.map((q) => q[i])) + m));
+    x.beginPath();
+    x.rect(a, b, c - a, d - b);
+    x.clip();
+  }
   // a filled shape whose edge is `soft` wide
   fill(pts, much, soft = 0.012, color = '#fff') {
     const x = this.x;
     x.save();
+    this.around(pts, soft);
     if ('filter' in x) x.filter = `blur(${(soft * this.k).toFixed(2)}px)`;
     else {
       x.shadowColor = x.fillStyle;
@@ -105,6 +117,7 @@ export class Sheet {
   clear(pts, gap = 0, soft = 0.004) {
     const x = this.x;
     x.save();
+    this.around(pts, soft, gap);
     if ('filter' in x) x.filter = `blur(${(soft * this.k).toFixed(2)}px)`;
     else {
       x.shadowColor = x.fillStyle;

@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The animals on this page: each is hired when the visitor comes near its wall, grown by a small pool of workers, and put in the light.
 import { lowPower } from './window.js';
-import { compileScene } from './linking.js';
+import { compileScene, early } from './linking.js';
 import { whenIdle } from './visible.js';
 import * as T from './kit/three.min.js';
+import { fetched } from './kit/fetch.js';
 import { studio, V3 } from './coat.js';
 import { dial } from './dial.js';
 import words from './words.js';
@@ -11,6 +12,7 @@ import { PLACES } from './places.js';
 import { $$, S, r, cam, scene, pin, still, held, cv } from './set.js';
 import { lay } from './layout.js';
 
+const fetchedOnce = new WeakSet();
 const LONGEST = lowPower ? 4000 : 1500; // ms to wait for the card. Some never say that they are done
 
 /* el: its wall. a: the animal once it is carved. prepared: the card can draw it. ready: 1 carved, 2 with a coat.
@@ -54,11 +56,13 @@ function arrive(c, body) {
   c.hairs = c.a.b.fur?.geometry.instanceCount;
   scene.add(c.a.group);
   c.ready = 1;
-  if (r.getContext().getExtension('KHR_parallel_shader_compile'))
+  if (early(r.getContext()))
     Promise.race([
       compileScene(r, c.a.group, cam, scene).catch(() => {}),
       new Promise((late) => setTimeout(late, LONGEST)),
-    ]).then(() => enter(c));
+    ])
+      .then(() => !lowPower && fetched(r, scene, cam, { seen: fetchedOnce, over: () => closed }))
+      .then(() => enter(c));
   else enter(c);
   c.arrived?.(c);
   lay();
@@ -71,10 +75,23 @@ function enter(c) {
   if (c.fresh != null) c.ready = 2;
   if (c.want) grow(c);
   S.dirty = true;
+  carved();
 }
 export function grow(c) {
-  if (c.prepared && !held) c.w.postMessage({ t: 'grow' });
+  if (!c.prepared || held) return;
+  if (window.loading?.on) window.loading.opened.then(() => !closed && c.w.postMessage({ t: 'grow' }));
+  else c.w.postMessage({ t: 'grow' });
 }
+// The page opens once everybody on it is carved, or the first on a weak phone
+let whole;
+const all = new Promise((go) => (whole = go));
+function carved() {
+  const wanted = acts.filter((c) => !c.asleep && (!lowPower || c === acts[0])),
+    there = wanted.filter((c) => c.prepared).length;
+  if (there === wanted.length) whole();
+  else window.loading?.to(there / wanted.length);
+}
+if (!held) window.loading?.wait(all);
 function dress(c, { a, h, done }) {
   c.a.b.skin(a, h);
   // Both bytes have been copied to their permanent attributes.
@@ -157,8 +174,13 @@ export function hire(c) {
   });
 }
 // the others are carved while nothing else is going on
-function next() {
+export function next() {
   if (pin != null || lowPower || closed) return;
+  // all at once while the page is held: nobody has to wait for them on the way down
+  if (window.loading?.on) {
+    for (const o of acts) if (!o.asleep && !o.w) hire(o);
+    return;
+  }
   const c = acts.find(
     (o) => !o.asleep && !o.w && o.top < scrollY + S.H * 2.6 && o.top + o.high > scrollY - S.H,
   );

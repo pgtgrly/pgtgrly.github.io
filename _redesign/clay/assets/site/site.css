@@ -635,7 +635,7 @@ html:not(.js) .top {
   padding: 0 0 1.4rem;
 }
 /* a still of the name in clay. The heading's own words are there for those who can't see it */
-html:not(.js) .front h1 {
+html:not(.js, [data-loading]) .front h1 {
   aspect-ratio: 1200 / 630;
   margin: 0 0 1.4rem;
   overflow: hidden;

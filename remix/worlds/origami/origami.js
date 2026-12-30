@@ -86,7 +86,7 @@ const gap=Math.max(0,t-this.last);
 this.last=t;
 if(gap&&gap<1500)this.#hurry(gap,t);
 this.scene.tick(Math.min(LONGEST,gap/1000||0.016),gap/1000);
-this.scene.draw();
+if(!window.loading?.busy)this.scene.draw();
 this.wake();
 }
 #stillFrame(){
@@ -97,6 +97,7 @@ if(--this.left)this.wake();
 else ready();
 }
 #hurry(gap,t){
+if(window.loading?.busy)return;
 this.slow=this.slow*0.92+gap*0.08;
 if(this.slow<SLOW||this.scale<LEAST||t<4000)return;
 this.scale*=0.82;
@@ -165,6 +166,7 @@ for(let i=0;i<200&&!light.ready();i++)await new Promise((go)=>setTimeout(go,16))
 light.check();
 const all=foldAll(models,()=>page.wake()).then(()=>scene.duo.open(models));
 if(pinned||still||calm)await all;
+window.loading?.wait(all);
 
 
 const restore=bookmark('.act');

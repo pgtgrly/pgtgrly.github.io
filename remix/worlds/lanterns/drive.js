@@ -10,22 +10,23 @@ import{clip,ease}from'/remix/parts/paintbox.js';
 
 const DT=1/30,
 EDGE=0.05,
-DOTS={full:2600000,light:372000,still:450000},
+DOTS={full:2100000,light:400000,still:450000},
 APART=30,
 LATE=1000,
-HELD=[0,0.5,1,1.5,2,2.56,3,3.56,4];
+HELD=[0,0.42,1,1.66,2,2.5,3,3.6,4];
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const query=new URLSearchParams(location.search);
 
 
-const breath=(ms=0)=>new Promise((go)=>setTimeout(go,ms));
+const breath=()=>new Promise((go)=>setTimeout(go));
 
-export async function settled(gl){
-const done=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+async function drawnAll(gl){
+const all=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),
+from=performance.now();
 gl.flush();
-for(let i=0;i<300&&!gl.isContextLost()&&gl.clientWaitSync(done,0,0)===gl.TIMEOUT_EXPIRED;i++)
-await breath(8);
-gl.deleteSync(done);
+while(gl.clientWaitSync(all,0,0)===gl.TIMEOUT_EXPIRED&&performance.now()-from<LATE)
+await new Promise((go)=>setTimeout(go,5));
+gl.deleteSync(all);
 }
 
 export async function drive(gl,canvas,plan){
@@ -129,8 +130,15 @@ h=Math.max(1,Math.round(s.H*sharp));
 if(canvas.width!==w||canvas.height!==h)Object.assign(canvas,{width:w,height:h});
 s.sharp=sharp;
 }
+
+async function begin(){
+root.classList.add('developing');
+await breath();
+for(const _ of measure(true)??[])await breath();
+await breath();
+}
 function measure(first){
-if(lost||document.hidden)return(dirty=true);
+if(lost||(document.hidden&&!first))return void(dirty=true);
 const W=canvas.clientWidth,
 H=canvas.clientHeight;
 if(!W||!H)return;
@@ -170,8 +178,10 @@ scrollTo({top:afterTurn(top,stops[s.i],now),behavior:'instant'});
 }
 size();
 if(!held)position(where());
-plan.size(s);
-if(!first)paint();
+const steps=plan.size(s);
+if(first)return steps;
+while(!steps.next().done);
+paint();
 }
 function paint(){
 if(!lost)plan.draw(s);
@@ -238,22 +248,20 @@ pause:()=>drawn.rest(),
 }
 
 
-root.classList.add('developing');
-await breath();
-measure(true);
-await breath();
+await begin();
+await drawnAll(gl);
+plan.warm();
+await drawnAll(gl);
 if(held)photo(Math.min(stops.length-1,Math.max(0,+query.get('u')||0)),+(query.get('warm')??4));
 else if(s.calm)rest();
 else paint();
-
-if(!held){
-plan.warm();
-await settled(gl);
-}
+await drawnAll(gl);
 root.classList.add('lit');
 root.classList.remove('developing');
 if(held){
 window.photograph=photo;
+
+window.later=(n)=>(run(n),paint());
 document.title+=' ready';
 }else go();
 

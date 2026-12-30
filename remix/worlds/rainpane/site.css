@@ -445,6 +445,12 @@ border-top: 1px solid var(--line);
 --exits-side: 874px;
 --exits-ink: #eef4ff;
 }
+
+@media (min-width: 1191px) {
+:root {
+--exits-chip: radial-gradient(closest-side, rgb(20 28 62 / 0.62) 55%, rgb(20 28 62 / 0));
+}
+}
 @media (max-width: 64rem) {
 :root {
 --exits-top: 19px;

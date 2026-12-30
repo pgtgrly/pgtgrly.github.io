@@ -3,6 +3,7 @@
 import*as T from'./three.min.js';
 
 import{GLYPH,write,nameLines,beads,distance}from'./strokes.js';
+import{hypot}from'./shape.js';
 export{GLYPH,write,nameLines,beads,distance};
 
 
@@ -42,9 +43,9 @@ return{letters:made,box:{w:t.box.w+2*R,h:t.box.h+2*R},text:t};
 }
 const stretch=(st,r)=>
 st.map((s)=>{
-if(Math.hypot(s[0][0]-s.at(-1)[0],s[0][1]-s.at(-1)[1])<1e-6)return s;
+if(hypot(s[0][0]-s.at(-1)[0],s[0][1]-s.at(-1)[1])<1e-6)return s;
 const e=(a,b)=>{
-const l=Math.hypot(a[0]-b[0],a[1]-b[1])||1;
+const l=hypot(a[0]-b[0],a[1]-b[1])||1;
 return[a[0]+((a[0]-b[0])/l)*0,a[1]+((a[1]-b[1])/l)*0];
 };
 return[e(s[0],s[1]||s[0]),...s.slice(1,-1),e(s.at(-1),s.at(-2)||s.at(-1))];
@@ -157,7 +158,7 @@ for(const s of strokes)
 for(let i=1;i<s.length;i++){
 const[ax,ay]=s[i-1],
 [bx,by]=s[i],
-l=Math.hypot(bx-ax,by-ay);
+l=hypot(bx-ax,by-ay);
 if(l<1e-6)continue;
 const ux=(bx-ax)/l,
 uy=(by-ay)/l,
@@ -168,7 +169,7 @@ n=Math.abs(px*uy-py*ux),
 first=i===1,
 last=i===s.length-1;
 const e=Math.max(-t,t-l),
-d=e<=0?n:e>0&&((t<0&&first)||(t>l&&last))?Math.max(n,e):Math.hypot(n,e);
+d=e<=0?n:e>0&&((t<0&&first)||(t>l&&last))?Math.max(n,e):hypot(n,e);
 if(d<m)m=d;
 }
 return m;
@@ -191,7 +192,7 @@ let m=0,
 k=-1;
 const[ax,ay]=p[a],
 [bx,by]=p[b%n],
-l=Math.hypot(bx-ax,by-ay)||1e-9;
+l=hypot(bx-ax,by-ay)||1e-9;
 for(let i=a+1;i<b;i++){
 const d=Math.abs((p[i][0]-ax)*(by-ay)-(p[i][1]-ay)*(bx-ax))/l;
 if(d>m){
