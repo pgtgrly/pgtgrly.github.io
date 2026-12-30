@@ -1,7 +1,9 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # For a short time only: films of the worlds of claude/give-back, live and changed. This branch goes away again.
 name: Film the worlds that got their drama back
-on: push
+on:
+  push:
+    paths: ['.github/workflows/film.yml']
 permissions:
   contents: read
 jobs:
@@ -13,7 +15,7 @@ jobs:
       max-parallel: 5
       matrix:
         when: [now, live]
-        world: [kingdom, groove]
+        world: [truck]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -23,6 +25,11 @@ jobs:
           persist-credentials: false
           ref: master
           path: live
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: claude/give-back
+          path: now
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -38,8 +45,9 @@ jobs:
       - name: Film
         run: |
           mv live ../live
+          mv now ../now
           mkdir -p out
-          where=.
+          where=../now
           if [ "${{ matrix.when }}" = live ]; then where=../live; fi
           (cd $where && _redesign/_tools/worlds check --read ${{ matrix.world }} > /tmp/read.txt 2>&1) || true
           tail -5 /tmp/read.txt
