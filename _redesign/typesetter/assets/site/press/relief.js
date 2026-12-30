@@ -11,7 +11,7 @@ import { BAKE, FOCUS, HANG, HANGS, METAL, PAPER, PLATE, SMALL, TOUCH } from './s
 
 const FLAT = [0, 0, 0, 0],
   MESH = 7, // pieces a hanging sheet is made of, each way
-  STRIPS = 8, // a page is worked out in so many goes
+  STRIPS = 12, // a page is worked out in so many goes
   PIECE = 256; // dots of the piece of a page that a thumb is written into
 
 export function relief(kit) {
@@ -178,13 +178,13 @@ export function relief(kit) {
       gl.bindVertexArray(null);
     },
     touch(page, x, y, { across, turn = 0, kind = 0, much = 1, drag = [0, 0] }) {
-      const side = Math.min(PIECE, Math.ceil(across * page.dots * 1.3)),
+      const side = Math.min(PIECE, Math.max(6, Math.ceil(across * page.dots * 1.3))),
         left = Math.round(x * page.dots - side / 2),
         top = Math.round(y * page.dots - side / 2),
         // near the edge of a page the piece is cut off
         [x0, y0] = [Math.max(0, left), Math.max(0, top)],
         [x1, y1] = [Math.min(page.w, left + side), Math.min(page.h, top + side)];
-      if (x1 - x0 < 4 || y1 - y0 < 4) return;
+      if (x1 <= x0 || y1 <= y0) return;
       kit.onto(page);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, piece.t);

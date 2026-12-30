@@ -110,7 +110,9 @@ export function set(stop, top, bare = false) {
     text = at([...box.children].find((e) => !e.matches('h1, h2'))),
     wide = innerWidth,
     high = stop.offsetHeight;
-  const play = at(stop.querySelector('.play'));
+  const play = at(stop.querySelector('.play')),
+    // the last of them, for in a low window the ground that somebody stands on comes right after it
+    end = Math.min(words_.y + words_.h + 4, Math.max(...lines.map((l) => l.y + l.high)));
   const inks = night ? ['#000', '#000', PARTS[2]] : PARTS;
   const pictures = { studio: medal, talks: talk, writing: pot }[stop.dataset.stop]?.(play, apps.app) ?? [];
   return {
@@ -126,13 +128,16 @@ export function set(stop, top, bare = false) {
     words: words_,
     // where the small words are, without the large ones above them. Ink there is the browser's: see page() in world.js
     foot: at(stop.querySelector('.foot')).y,
-    text: [words_.x - 30, text.y - 6, words_.x + words_.w + 30, words_.y + words_.h + 14],
+    text: [words_.x - 30, text.y - 6, words_.x + words_.w + 30, end + 10],
     lines,
     // where nobody is to step: small words and large ones
     said: [
       ...lines,
       ...[...stop.querySelectorAll('h1, h2, .foot')].map((e) => {
-        const { x, y, w, h } = at(e);
+        // the words, and not the room that they stand in
+        const text = document.createRange();
+        text.selectNodeContents(e);
+        const { x, y, w, h } = at(text);
         return { x, y, wide: w, high: h };
       }),
     ],

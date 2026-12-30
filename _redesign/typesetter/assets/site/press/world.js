@@ -25,7 +25,7 @@ import { hanging } from './ways.js';
 import { DRAWN, FALL, FIRST, INKED, NEAR, hangs, opened } from './open.js';
 import { field, line } from './line.js';
 
-const DOTS = { full: 2300000, light: 400000, still: 455000 }, // of the canvas
+const DOTS = { full: 2300000, light: 370000, still: 455000 }, // of the canvas
   PAGE = { full: 2800000, light: 620000, still: 620000 }, // of one page of type
   VEIL = 3; // the picture with the shadows is so many times smaller than the window
 export const HEAD = 0.34, // windows of blank paper above a stop
@@ -35,6 +35,7 @@ export const HEAD = 0.34, // windows of blank paper above a stop
   LIFT = 0.66,
   APART = 1.05, // seconds between two hits, at the least
   DRY = 7, // seconds until the ink is
+  SLOW = 55, // ms from one picture to the next
   WAITS = 1300; // ms that the roller takes at the most, by the clock on the wall
 const FLAT = [0, 0, 0, 0],
   SHINE = [1, 0.8, 0.5, 0.4], // how much of the lamp the ink of each page shows
@@ -174,7 +175,19 @@ export async function world(canvas, s) {
   }
 
   /* ---- the pages ---- */
-  let settled = 0;
+  let settled = 0,
+    made = false, // whether a piece of a page has been made since the last picture
+    drew = 0,
+    tried = false,
+    ticked = 0;
+  function* told(steps) {
+    for (;;) {
+      const { done, value } = steps.next();
+      made = true;
+      if (done) return value;
+      yield;
+    }
+  }
   function* typeset(page, bare) {
     // the first pictures come before the pages that nobody sees yet
     while (shown < 4 && !s.still && page.i > s.u + 0.1) yield;
@@ -273,7 +286,7 @@ export async function world(canvas, s) {
       if (!fibres) next.add(() => grain(kit), { at: 0 }).then((t) => (fibres = t));
       for (const page of pages) {
         page.ready = false;
-        next.add(() => typeset(page), { at: page.i });
+        next.add(() => told(typeset(page)), { at: page.i });
       }
       ticket =
         end.el.querySelector('.words').getBoundingClientRect().top - end.el.getBoundingClientRect().top;
@@ -334,18 +347,22 @@ export async function world(canvas, s) {
       }
     },
     tick(dt) {
+      // the iron falls by the clock on the wall, also where pictures take their time
+      const now = performance.now(),
+        real = s.still ? dt : Math.max(dt, Math.min(0.1, (now - ticked) / 1000));
+      ticked = now;
       for (const page of pages) {
         if (page.printed && (!s.still || hit)) page.age += dt;
         if (page.begun && page.i <= s.u + 1 && page.i >= s.u - 1) scenes[page.i]?.tick(dt);
       }
       if (s.u > pages.length - 1.3) hall.tick(dt);
       // the words of the fourth page stay behind when the sheet is lifted: from here on they are only ink
-      const lifts = 1 - smooth((own.way(pages.length - 1) - 0.3) / 0.05);
+      const lifts = 1 - smooth((own.way(pages.length - 1) - 0.3) / 0.015);
       if (lifts !== lifted)
         pages.at(-1).stop.el.style.opacity = (lifted = lifts) === 1 ? '' : lifts.toFixed(2);
       if (opening >= 0) {
         began ||= performance.now();
-        opening += dt;
+        opening += real;
         // it takes its time while the next page is being made, and doesn't wait for it for ever
         const ready =
           pages[1].made >= 1
@@ -353,9 +370,9 @@ export async function world(canvas, s) {
             : Math.max(0.1 + 0.8 * (pages[1].made ?? 0), (performance.now() - began) / WAITS);
         rolled = Math.max(
           rolled,
-          Math.min(ready, smooth((opening - 0.04) / (INKED - 0.04)), rolled + dt * 2.7),
+          Math.min(ready, smooth((opening - 0.04) / (INKED - 0.04)), rolled + real * 2.7),
         );
-        if (rolled >= 1) drawn += dt;
+        if (rolled >= 1) drawn += real;
         if (drawn > 0.25 && pages[0].ready) {
           opening = -1;
           last = -9;
@@ -379,7 +396,7 @@ export async function world(canvas, s) {
       if (!hit) return;
       const was = hit.t,
         { page } = hit;
-      hit.t += dt;
+      hit.t += real;
       if (was < FALL && hit.t >= FALL) {
         print(page);
       }
@@ -463,11 +480,11 @@ export async function world(canvas, s) {
       stamped = null;
       // his words are printed anew with every app, and so is the picture. While they are changing they are not on the sheet
       page.ready &&= !s.still;
-      next.add(() => typeset(page, !s.still), { at: 1 });
+      next.add(() => told(typeset(page, !s.still)), { at: 1 });
       if (s.still) next.now((job) => job.at === 1);
       clearTimeout(settled);
       settled = setTimeout(() => {
-        next.add(() => typeset(page), { at: 1 });
+        next.add(() => told(typeset(page)), { at: 1 });
         far();
         if (!s.still) return;
         next.now();
@@ -479,8 +496,12 @@ export async function world(canvas, s) {
       if (++shown === 4 && !s.still) next.hurry((job) => job.at === 1);
       next.go(s.u);
       press(s.still ? 1e4 : 8);
+      const now = performance.now(),
+        slow = now - drew > SLOW;
+      drew = now;
       if (s.still) finer(true);
-      else if (R.tired() && !hit) return;
+      // a weak phone does the one or the other: a piece of a page, or a picture
+      else if ((R.tired() || (made && slow)) && !hit) return (made = false);
       // when nobody is in a hurry, or when it is going to be seen
       else if (shown % 3 === 0 && !hit && (s.u > pages.length - 1 || Math.abs(s.speed) < 0.01) && finer())
         return;
@@ -573,6 +594,12 @@ export async function world(canvas, s) {
           : falling
             ? hit.page.i
             : Math.min(pages.length - 1, i + 1);
+      // the works are drawn once while the roller is still busy, on two rows of dots that are painted over at once: the first
+      // time takes a weak card twice as long, and that isn't to happen under somebody's thumb
+      if (!tried && pages[1].ready && !hit && !s.still) {
+        tried = true;
+        open(1, { look, from: 0, to: 2, hit: null, opening: -1, rolled: 1, drawn: 1, knock, k: 0.5 });
+      }
       if (from < to)
         open(n, { look, from, to, hit, opening, rolled, drawn, knock, k: n ? own.way(n - 1) : 1 });
 

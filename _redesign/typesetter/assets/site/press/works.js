@@ -122,9 +122,9 @@ export function mist(back, things, glow, { W, H, e, time, went, lit, rich }) {
   const r = random(77),
     { puff, ray } = things;
   for (const [x, turn, wide] of [
-    [0.2, -0.42, 1.5],
     [0.62, -0.3, 2.1],
-  ])
+    [0.2, -0.42, 1.5],
+  ].slice(0, rich ? 2 : 1))
     back.put(ray, W * (x + 0.02 * Math.sin(time * 0.31 + x * 9)), H * 0.42, {
       size: (H / 240) * 1.25,
       turn: turn + 0.03 * Math.sin(time * 0.4 + x * 4),
@@ -132,7 +132,7 @@ export function mist(back, things, glow, { W, H, e, time, went, lit, rich }) {
       lit: 0,
       alpha: 0.34 * lit * wide * 0.6,
     });
-  for (let i = 0; i < (rich ? 9 : 6); i++) {
+  for (let i = 0; i < (rich ? 9 : 4); i++) {
     const [x, at, pace, turn] = [r(), r(), r(), r()],
       t = (at + time * (0.07 + 0.05 * pace) + went * 0.35) % 1,
       left = i % 2 ? 1 : -1;
