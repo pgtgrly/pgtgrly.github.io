@@ -83,7 +83,7 @@ grade[i]=lightStock?min(target,0.91):target;
 
 export function sheet(w,h,draw,limit=1,cells=1,offsetY=0){
 const tile=document.createElement('canvas');
-const c=tile.getContext('2d',{willReadFrequently:true});
+const c=tile.getContext('2d');
 const station=current;
 let density;
 function engrave(){

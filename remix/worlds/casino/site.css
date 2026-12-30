@@ -274,6 +274,13 @@ transform: translate(31px, 23px);
 @media (max-aspect-ratio: 9/10) {
 .lit .print[data-print^='talk'] {
 text-align: left;
+text-shadow:
+0 0 0.2em #04170d,
+0 0 0.5em #04170d,
+0 0 1em #04170d;
+}
+.lit .print[data-print^='talk'] a {
+color: #fff3d0;
 }
 .lit .hand .print {
 font-size: calc(var(--u, 1) * 25px);
