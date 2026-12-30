@@ -62,13 +62,12 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
     return Object.assign(a, { when, home: [x, z, a.yaw], out: atan2(-e[1] * side, e[0] * side) + (side > 0 ? -0.5 : 0.5) });
   }); // prettier-ignore
   /* ---- somebody lies on the branch that the track goes under ---- */
-  const under = path.path(2.5),
-    dx5 = path.path(2.6).at[0] - under.at[0],
-    dz5 = path.path(2.6).at[2] - under.at[2],
-    n5 = hypot(dx5, dz5),
-    d5 = [dx5 / n5, dz5 / n5],
-    far5 = tall ? 4.6 : 5.4;
-  const beam5 = { x: under.at[0] + d5[0] * far5, z: under.at[2] + d5[1] * far5 };
+  const under = path.path(2.49),
+    e5 = [under.look[0] - under.at[0], under.look[2] - under.at[2]],
+    n5 = hypot(...e5),
+    d5 = [e5[0] / n5, e5[1] / n5],
+    far5 = tall ? 5 : 6;
+  const beam5 = { x: under.at[0] + d5[0] * far5 - d5[1] * 0.5, z: under.at[2] + d5[1] * far5 + d5[0] * 0.5 };
   beam5.y = land.height(beam5.x, beam5.z);
   // its x runs from the left side of the track to the right
   const turn5 = atan2(d5[0], d5[1]) + PI,
@@ -185,7 +184,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
           n = hypot(...d) || 1,
           v = d.map((q) => q / n),
           cut = 1 - ease((roar - 0.22) / 0.07) + ease((roar - 1.6) / 0.7);
-        beam.power = ease((u - 2.4) / 0.07) * (1 - ease((u - 3.545) / 0.03)) * cut;
+        beam.power = ease((u - 2.4) / 0.07) * (1 - ease((u - 3.57) / 0.025)) * cut;
         beam.at = [
           pose.at[0] - v[2] * 1.15 - v[0] * 0.4,
           pose.at[1] - 0.42,
@@ -214,8 +213,8 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
       leopard.look = pose.at;
       giant.on = u > 3.16 && u < BACK;
       if (giant.on) {
-        const k = (u - 3.42) / 0.16,
-          side = 9.2 * k - 2.0, // his eye is where you look when k is 0
+        const k = (u - 3.4) / 0.2,
+          side = 6.4 * k - 2.0, // his eye is where you look when k is 0
           far = tall ? 2.9 : 3.6,
           x = door.at[0] + d6[0] * far - d6[1] * side,
           z = door.at[2] + d6[1] * far + d6[0] * side,
@@ -271,7 +270,6 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
         noise('lamps');
       }
       if (u >= BACK) {
-        lamp.at = [pose.at[0] + 0.5, pose.at[1] - 0.6, pose.at[2] - 0.5];
         // it follows a finger a little, and comes back
         const goal = at && torch > 0 ? [at[0] * 0.6, 0, at[2] * 0.6 - 8] : [0, 0, tall ? -8 : -20],
           w = goal.map((v, i) => v - lamp.at[i]),

@@ -160,7 +160,7 @@ const DAY = [
     night: 1,
   },
   {
-    u: 3.57,
+    u: 3.598,
     sun: [-1.3, 0],
     glow: [0, 0, 0],
     above: light('#1d2f5c', 0.03),
@@ -179,7 +179,7 @@ const DAY = [
     night: 1,
   },
   {
-    u: 3.66,
+    u: 3.65,
     sun: [-1.3, 0],
     glow: [0, 0, 0],
     above: light('#5a78c0', 0.42),

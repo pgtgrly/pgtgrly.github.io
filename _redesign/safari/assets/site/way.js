@@ -55,20 +55,13 @@ export function way(land, W, H) {
     tall
       ? { u: 1, at: [3.2, WATER + 1.4, -25.2], look: [3.3, WATER - 1.8, -36.2], wide: 7.4 }
       : { u: 1, at: [5, WATER + 1.5, -25.2], look: [7.9, WATER + 1.75, -36], wide: 17 * k },
-    {
-      u: 1.22,
-      at: [11.5, WATER + 1.3, -30],
-      look: [25, WATER + (tall ? 0.6 : 1), -35],
-      wide: tall ? 9.5 : 20,
-    },
-    { u: 1.46, at: [20, WATER + 0.66, -36.2], look: [30, WATER + 0.7, -43], wide: tall ? 8 : 15 },
-    {
-      u: 1.64,
-      at: [25.6, WATER + 0.62, -41.4],
-      look: [33.4, WATER + (tall ? 1.2 : 1), -45],
-      wide: tall ? 7 : 14,
-    },
-    { u: 1.76, at: over(33.6, -53, 0.95), look: over(39.4, -50, tall ? 1.7 : 1.4), wide: tall ? 5.6 : 12 },
+    // beside the jeep, low over the water, as long as it needs the hippos
+    { u: 1.17, at: [10.5, WATER + 1.4, -31], look: [21, WATER + 1.0, -30.5], wide: tall ? 8.4 : 20 },
+    { u: 1.3, at: [18.6, WATER + 0.72, -36.4], look: [25, WATER + (tall ? 0.35 : 0.8), -33.6], wide: tall ? 6.2 : 13 }, // prettier-ignore
+    { u: 1.42, at: [21.4, WATER + 0.62, -42], look: [27.6, WATER + (tall ? 0.3 : 0.8), -38.4], wide: tall ? 5.6 : 12 }, // prettier-ignore
+    { u: 1.54, at: [24.2, WATER + 0.7, -44.8], look: [30.3, WATER + (tall ? 0.5 : 0.9), -41.9], wide: tall ? 5.8 : 12.5 }, // prettier-ignore
+    { u: 1.65, at: [28.2, WATER + 0.9, -48.2], look: [34.2, WATER + (tall ? 1.3 : 1.2), -45.6], wide: tall ? 6.4 : 13 }, // prettier-ignore
+    { u: 1.76, at: over(34.4, -54, 1.0), look: over(39.4, -50.4, tall ? 1.7 : 1.4), wide: tall ? 5.6 : 12 },
     // eye to eye with the two in the jeep
     { u: 1.86, at: over(39.5, -57.7, 1.72), look: over(41, -53.8, 1.5), wide: tall ? 2.7 : 5.6 },
     tall

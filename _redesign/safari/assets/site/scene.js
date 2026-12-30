@@ -167,7 +167,7 @@ async function start() {
       rows = [line(first, H * 0.215, H * 0.4, W * 0.034, W * 0.042), line(second, H * 0.45, H * 0.66, W * 0.046, W * 0.066)]; // prettier-ignore
     else if (tall) {
       const high = low - 172; // for both, above the heads of the two in the basket
-      rows = [line(first, 70, 60 + high * 0.47, W * 0.041, W * 0.02), line(second, 60 + high * 0.56, 60 + high, W * 0.05, W * 0.03)]; // prettier-ignore
+      rows = [line(first, 70, 60 + high * 0.47, W * 0.037, W * 0.02), line(second, 60 + high * 0.56, 60 + high, W * 0.047, W * 0.03)]; // prettier-ignore
     } else rows = [line([first, second].filter(Boolean).join(' '), H * 0.36, H * 0.6, W * 0.0165, W * 0.022)];
     flock.fit(from, rows.filter((r) => r.text), [W * 0.5, H * 0.74], { width: W, night }); // prettier-ignore
   }
@@ -205,7 +205,7 @@ async function start() {
       if (up) basket.step(dt, { night: up === 'night', end: night.end });
       run.step(dt, u, pose.at);
       herd.step(dt, u, pose.at);
-      river.step(dt, u, s.t);
+      river.step(dt, u, s.t, pose.at);
       night.step(dt, u, s.t, pose);
       if (u > 1.5 && u < 2.5) {
         const f = s.frames[2],
@@ -262,7 +262,7 @@ async function start() {
         flock.draw({ still: u >= BACK, eye: u > 0.14 && u < LAND ? eye.at : null, fine: yard.kinds });
         // the basket's rim is where the words begin
         const w = s.frames[u < LAND ? 0 : 4].words;
-        basket.draw(eye, { x: w.x - 12, y: w.y - scrollY - 40, w: w.w + 24 }, yard.kinds, { W: s.W, wide: !tall, lamp: u < LAND ? null : lamp ?? night.lamp }); // prettier-ignore
+        night.lamp.at = basket.draw(eye, { x: w.x - 12, y: w.y - scrollY - 40, w: w.w + 24 }, yard.kinds, { W: s.W, wide: !tall, lamp: u < LAND ? null : lamp ?? night.lamp }) ?? night.lamp.at; // prettier-ignore
         for (let i = 0; i < 3; i++) now.above[i] += basket.fire * [0.5, 0.24, 0.08][i] * (u < LAND ? 0.4 : 1);
       }
       open.draw(st.cards, eye, u < LAND ? flock.slide : 0, up);

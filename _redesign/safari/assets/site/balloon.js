@@ -121,6 +121,8 @@ export function balloon({ st, yard, next, noise }) {
             s = 1.5;
           cards.put(FIELD.glow, BURNS, q[0], q[1], q[2], s, s, [1, 0.8, 0.5, 0.5 * lamp.power]);
         }
+        // the light begins in front of the glass, so it leaves the two of them alone
+        return [0, 1, 2].map((i) => p[i] + lamp.to[i] * 1.2);
       }
     },
   };

@@ -143,7 +143,7 @@ export function flock({ st, air, tall, full, next, noise }) {
       const old = night ? [] : all;
       all = [];
       for (const { text, box, long, thick } of rows)
-        for (const [x, y, letter] of placesFor(text, box, long, thick, dice, night ? 0.74 : 0.56)) {
+        for (const [x, y, letter] of placesFor(text, box, long, thick, dice, night ? 0.66 : 0.56)) {
           const [gx, gz] = ground(x, y, 0.7),
             [qx] = ground(x + 10, y, 0.7),
             size = ((long * (qx - gx)) / 10 / 2.25) * (0.94 + 0.14 * dice()),

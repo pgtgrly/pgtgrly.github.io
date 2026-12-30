@@ -55,10 +55,11 @@ export function terrain(tall) {
   };
   // earth shows where many feet go, near the water, and in the two tracks of the jeep
   const track = (z) => 1.4 + 1.6 * sin(z * 0.05);
-  const bare = (x, z) => {
+  const bare = (x, z, tracks = true) => {
     const a = basin(x, z),
       shore = ease((1.75 - a) / 0.55);
-    const path = 1 - ease((abs(abs(x - track(z)) - 0.85) - 0.22) / 0.5);
+    // the mesh is too coarse for the tracks: they are drawn dot by dot
+    const path = tracks ? 1 - ease((abs(abs(x - track(z)) - 0.85) - 0.22) / 0.5) : 0;
     const patch = ease((wave(x * 0.16 + 3, z * 0.16) - 0.66) / 0.16);
     return clip(max(shore, path * 0.8, patch * 0.8));
   };
@@ -92,6 +93,7 @@ void main() {
   float bare = W.x;
   // the plain: old tracks, all of them the same way
   if (plain.z > 0.0) bare = 0.1 + 0.55 * texture(grain, g * vec2(0.004, 0.045)).r + 0.25 * texture(grain, g * vec2(0.013, 0.31)).r;
+  else bare = max(bare, 0.8 * (1.0 - smoothstep(0.1, 0.55, abs(abs(P.x - 1.4 - 1.6 * sin(P.z * 0.05)) - 0.85) - 0.1)));
   bare = smoothstep(0.32, 0.68, bare + (b.r - 0.5) * 0.7);
   vec3 straw = mix(vec3(0.42, 0.22, 0.05), vec3(0.62, 0.40, 0.12), a.r) * (0.55 + 0.8 * e.b * b.r);
   vec3 soil = mix(vec3(0.30, 0.095, 0.036), vec3(0.42, 0.17, 0.07), b.r) * (0.75 + 0.4 * e.a);
@@ -104,6 +106,8 @@ void main() {
   given = here;
   vec3 c = onto(ink, P, n, v, 0.55 + 0.45 * b.r, 0.0, W.y * 0.4, 0.4);
   c += straw * sunlight.rgb * (1.0 - bare) * here * (0.10 + 0.62 * back * back) * (0.4 + 1.2 * e.b);
+  // and dust lies on the bare places
+  c += soil * sunlight.rgb * bare * here * (0.06 + 0.2 * back * back) * (0.5 + e.a) * (1.0 - W.y);
   if (lampAt.w > 0.0) c += lampInk.rgb * straw * (1.0 - bare) * beam(P) * lit(P + vec3(0.0, 0.2, 0.0)) * (0.2 + 0.5 * e.b);
   // at your own feet there is less and less of it
   c *= mix(beyond.w, 1.0, smoothstep(2.0, 15.0, far));
@@ -159,7 +163,10 @@ export function ground(glass, level) {
             dx = y - land.height(x + e, z),
             dz = y - land.height(x, z + e),
             l = hypot(dx, e, dz);
-          data.set([x, y, z, dx / l, e / l, dz / l, land.bare(x, z), ease((WATER + 0.55 - y) / 0.5)], k);
+          data.set(
+            [x, y, z, dx / l, e / l, dz / l, land.bare(x, z, false), ease((WATER + 0.55 - y) / 0.5)],
+            k,
+          );
           k += 8;
         }
         if (j % 16 === 15) yield;

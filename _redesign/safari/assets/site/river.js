@@ -62,6 +62,8 @@ export function river({ yard, land, air, tall, noise, rings }) {
     (when, i) =>
     yard.add('hippo', { up: WATER - 1, mirror: true, size: 1.12, tint: [1.15, 1.05, 1.05], when, side: i % 2 ? 1 : -1, more: { shake: 0, open: 0 } }), // prettier-ignore
   );
+  // and one who only watches, right in front of you
+  const watcher = yard.add('hippo', { up: WATER - 1, mirror: true, size: 0.92, tint: [1.15, 1.05, 1.05], more: { shake: 0, open: 0 } }); // prettier-ignore
   let bite = 0,
     splashed = 0,
     horn = 99, // seconds since
@@ -137,7 +139,7 @@ export function river({ yard, land, air, tall, noise, rings }) {
       else if (turn === 0 && u > 1.8) me.call(run);
       else if (turn === 1 && u > 1.92 && horn > 1.6) me.call(run);
     },
-    step(dt, u, t) {
+    step(dt, u, t, eye) {
       thirst += dt;
       horn += dt;
       bark += dt;
@@ -252,8 +254,33 @@ export function river({ yard, land, air, tall, noise, rings }) {
         h.up = soft(h.up, y, dt, up ? 6 : 2.5);
       }
 
+      watcher.on = u > 1.2 && u < 1.72;
+      if (watcher.on) {
+        const up = u > 1.33 && u < 1.56;
+        watcher.x = eye[0] + (tall ? 1.95 : 2.8);
+        watcher.z = eye[2] + (tall ? 2.25 : 3.4);
+        watcher.yaw = atan2(eye[0] - watcher.x, eye[2] - watcher.z) + 0.25;
+        watcher.up = soft(watcher.up, up ? WATER - 0.06 : WATER - 1, dt, up ? 3 : 5);
+        watcher.look = eye;
+        if (up !== watcher.is) watcher.since = 0;
+        watcher.is = up;
+        watcher.since = (watcher.since ?? 9) + dt;
+        watcher.more.shake = up
+          ? ease((watcher.since - 0.7) / 0.1) * (1 - ease((watcher.since - 1.4) / 0.3))
+          : 0;
+      }
+
       /* ---- the log ---- */
+      // it swims after them, and gets there too late
       croc.on = u > 1.12 && u < 2.0;
+      if (u < 1.7) {
+        const [cx, cz] = along(u - 0.085),
+          [qx, qz] = along(u - 0.065),
+          q = atan2(qx - cx, qz - cz);
+        croc.x = cx - cos(q) * 1.9;
+        croc.z = cz + sin(q) * 1.9;
+        croc.yaw = q + 0.12 * sin(t * 1.6);
+      }
       const near = ease((u - 1.34) / 0.12) * (1 - ease((u - 1.64) / 0.14));
       bite = soft(bite, near, dt, 5);
       croc.more.open = bite * (0.75 + 0.25 * sin(t * 1.3));
