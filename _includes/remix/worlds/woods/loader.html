@@ -3,7 +3,8 @@
 #first-view .l-back{background: radial-gradient(80% 50% at 30% 10%, #5a7a2a, #2a3a16 46%, #1a1710 78%);}
 #first-view .l-leaves i{position: absolute; left: var(--x); top: -3rem; width: 1.3rem; height: 1.9rem; border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #a8d04a, #4a7a1c); animation: l-falls var(--t) var(--l) infinite linear; will-change: transform;}
 @keyframes l-falls{0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(2rem, 16svh) rotate(70deg); } 50% { transform: translate(-1rem, 32svh) rotate(20deg); } 75% { transform: translate(2.4rem, 50svh) rotate(120deg); } 100% { transform: translate(0, 74svh) rotate(60deg); opacity: 0; }}
-#first-view .l-trunk{position: absolute; inset: 0; filter: drop-shadow(0 0.7rem 0.9rem #0009);}
+#first-view .l-trunk{position: absolute; inset: 0; border-radius: 50%; will-change: transform;}
+#first-view .l-trunk::before{content: ''; position: absolute; inset: 14% 12% 6%; border-radius: 50%; background: radial-gradient(closest-side, #000a 60%, #0000); opacity: var(--q);}
 #first-view .l-trunk svg{width: 100%; height: 100%;}
 #first-view .l-trunk path{transform-origin: 180px 150px;}
 #first-view .l-trunk .l-bark{fill: #4a3018; stroke: #2a1a0c; stroke-width: 7; stroke-dasharray: 13 4; transform: scale(calc(0.1 + var(--q) * 0.94));}
