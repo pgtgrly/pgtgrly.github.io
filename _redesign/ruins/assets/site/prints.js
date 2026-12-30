@@ -172,7 +172,9 @@ async function picture(url) {
     return image;
   }
 }
-async function places(way) {
+const asked = {};
+const places = (way) => (asked[way] ??= readPlaces(way));
+async function readPlaces(way) {
   const answer = await fetch(`${HERE}${way}.bin`);
   if (!answer.ok) throw new Error(`${way} ${answer.status}`);
   const data = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
@@ -266,17 +268,23 @@ export async function hang() {
     gl.linkProgram(p);
     return p;
   };
-  const made = [program(VERTEX, FRAGMENT), program(CARD_VERTEX, CARD), program(DUST_VERTEX, DUST)],
-    [WALL, CARDS, MOTES] = made.map((p) => {
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-        throw new Error(gl.getProgramInfoLog(p) || 'no program');
-      const u = {};
-      for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
-        const { name } = gl.getActiveUniform(p, i);
-        u[name] = gl.getUniformLocation(p, name);
-      }
-      return { p, u };
-    });
+  const made = [program(VERTEX, FRAGMENT), program(CARD_VERTEX, CARD), program(DUST_VERTEX, DUST)];
+  // whoever asks for a program before it is made stands still until it is
+  const making = gl.getExtension('KHR_parallel_shader_compile');
+  places(tall() ? 'up' : 'wide').catch(() => {}); // on its way meanwhile
+  for (let n = 0; making && n < 300; n++) {
+    if (made.every((p) => gl.getProgramParameter(p, making.COMPLETION_STATUS_KHR))) break;
+    await breath(16);
+  }
+  const [WALL, CARDS, MOTES] = made.map((p) => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'no program');
+    const u = {};
+    for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
+      const { name } = gl.getActiveUniform(p, i);
+      u[name] = gl.getUniformLocation(p, name);
+    }
+    return { p, u };
+  });
   const buffer = (data, kind = gl.ARRAY_BUFFER) => {
     const b = gl.createBuffer();
     gl.bindBuffer(kind, b);
