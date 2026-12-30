@@ -56,7 +56,7 @@ export function herd({ yard, land, air, tall, dice, noise, full }) {
   /* ---- in the grass in front of the name ---- */
   const grazers = (
     tall
-      ? [['elephant', -8.4, 3.6, 0.35, 1], ['elephant', -7.7, 7.2, 0.7, 0.42], ['elephant', 8.9, 2.4, -0.5, 0.9], ['zebra', 4.4, 16.5, -2.2], ['zebra', 5.9, 13.4, -1.7], ['impala', -4.4, 17.5, 1.4], ['impala', -5.6, 15, 2.2], ['impala', -3.3, 13.6, 0.7]]
+      ? [['zebra', 1.7, 25.8, -2.0], ['impala', -1.5, 24.2, 1.2], ['impala', -2.9, 22.4, 1.9], ['impala', -3.6, 19.6, 0.8]] // low enough to leave the name alone
       : [['zebra', 11, 14, -2.2], ['zebra', 13.4, 12, -1.6], ['zebra', 15.6, 14.6, -0.9], ['impala', -9, 17, 1.4], ['impala', -11, 14.6, 2.2], ['impala', -13, 16.4, 0.7], ['gnu', 19, 8, -1.8], ['gnu', 21.5, 9.6, -2.1]]
   ).map(([name, x, z, yaw, size = 1]) => place(name, 0, 0.62, { x, z, yaw, size, more: { down: name === 'elephant' ? 0 : 1 } })); // prettier-ignore
   for (const g of grazers)
@@ -67,7 +67,7 @@ export function herd({ yard, land, air, tall, dice, noise, full }) {
         return;
       }
       const up = since < 3.5 + a.seed || sin(a.time * 0.35 + a.seed * 20) > 0.72;
-      a.more.down = soft(a.more.down, up ? 0 : 1, dt, 3.2);
+      a.more.down = soft(a.more.down, up ? (tall ? 0.45 : 0) : 1, dt, 3.2);
     };
 
   /* ---- on the way: her legs are the gate ---- */
@@ -89,6 +89,33 @@ export function herd({ yard, land, air, tall, dice, noise, full }) {
       }
       const up = since < 3 + a.seed || sin(a.time * 0.42 + a.seed * 20) > (a.more.dip ? 0.6 : -0.7);
       a.more.down = soft(a.more.down, up ? 0 : 1.12, dt, 3);
+    };
+
+  /* ---- on the far bank, behind the jeep: they run when somebody barks ---- */
+  const bank = [
+    [0, 0], [1.9, 1.4], [3.4, -0.6], [5.2, 1.0], [6.6, -0.9], [8.6, 0.5], [2.6, -2.0], ...(full ? [[4.4, 2.6], [7.4, 2.4], [10.2, -0.6]] : []),
+  ].map(([along, side], i) => place(i % 4 === 2 ? 'zebra' : 'gnu', 1.72, 2.5, { x: 56 + side * 1.4, z: -73 + along * 1.5, yaw: 0.4 + (i % 3) * 0.7, more: { down: 1 } })); // prettier-ignore
+  let ran = 99;
+  const run = () => (ran = 0);
+  for (const [i, b] of bank.entries())
+    b.does = (a, dt) => {
+      const go = ran > 0.18 + a.seed * 0.5 && ran < 5.4;
+      a.home ??= [a.x, a.z, a.yaw];
+      if (go) {
+        a.want = 1;
+        a.more.run = soft(a.more.run ?? 0, 1, dt, 5);
+        a.speed = 5.2 + a.seed;
+        a.yaw = soft(a.yaw, 0.12 * sin(a.time * 2 + i), dt, 6);
+        a.more.down = 0;
+        if (Math.random() < dt * 5)
+          air.puff(a.x, land.height(a.x, a.z), a.z, { n: 1, wide: 0.5, size: 0.9, alpha: 0.35 });
+      } else if (ran > 9 && a.z !== a.home[1])
+        Object.assign(a, { x: a.home[0], z: a.home[1], yaw: a.home[2], want: 0, go: 0, speed: 1 }); // prettier-ignore
+      else {
+        a.want = 0;
+        a.more.run = soft(a.more.run ?? 0, 0, dt, 3);
+        a.more.down = soft(a.more.down, ran < 5 || sin(a.time * 0.4 + a.seed * 20) > 0.7 ? 0 : 1, dt, 3);
+      }
     };
 
   const flat = (x, z) => max(land.height(x, z), WATER - 0.2);
@@ -114,6 +141,7 @@ export function herd({ yard, land, air, tall, dice, noise, full }) {
 
   return {
     called,
+    run,
     day,
     gate,
     family,
@@ -154,6 +182,7 @@ export function herd({ yard, land, air, tall, dice, noise, full }) {
     },
     step(dt, u, eye) {
       since += dt;
+      ran += dt;
       for (const a of day) a.on = u >= a.from && u <= a.till;
       for (const a of called) a.on = a.night || u <= a.till;
       const at = since < 4.5 ? seen : null;

@@ -83,6 +83,22 @@ export const plan = {
       roll(b, t, 0.6);
     },
     splash,
+    // one push on an old horn, and one word from a dog made of tin
+    horn(b, t) {
+      for (const [at, len] of [
+        [0, 0.16],
+        [0.24, 0.5],
+      ])
+        for (const hz of [349.23, 440]) b.horn(t + at, { hz, len, gain: 0.085, bright: 4.6, attack: 0.02 });
+    },
+    bark(b, t) {
+      for (const at of [0, 0.36]) {
+        b.whoosh(t + at, { from: 900, to: 260, len: 0.11, gain: 0.16 });
+        b.horn(t + at, { hz: 233, len: 0.09, gain: 0.1, bright: 5, attack: 0.008 });
+      }
+      for (let j = 0; j < 10; j++)
+        b.tap(t + 0.7 + 0.13 * j, { what: 'skin', hard: 0.5, size: 1.9, gain: 0.2 - j * 0.014 });
+    },
     // a letter lands on wood, a ball on thorns
     drop(b, t) {
       b.tap(t, { what: 'wood', size: 0.9, hard: 0.5, gain: 0.13 });
@@ -98,7 +114,11 @@ export const plan = {
     crickets(b, t) {
       for (let k = 0; k < 7; k++)
         for (let j = 0; j < 4; j++)
-          b.brush(t + k * 0.62 + (k % 3) * 0.07 + j * 0.042, { hz: 4300 + 500 * (k % 2), len: 0.03, gain: 0.05 });
+          b.brush(t + k * 0.62 + (k % 3) * 0.07 + j * 0.042, {
+            hz: 4300 + 500 * (k % 2),
+            len: 0.03,
+            gain: 0.05,
+          });
     },
     roar(b, t) {
       b.whoosh(t + 0.33, { from: 460, to: 91, len: 1.19, gain: 0.28 });

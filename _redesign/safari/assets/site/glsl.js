@@ -77,6 +77,22 @@ export const LIGHT = `
 ${SKY}
 // a grain that is another one in each dot, for the ends of rays
 float speck(vec2 q) { return fract(52.9829189 * fract(dot(q, vec2(0.06711056, 0.00583715)))); }
+// the same as lit() for the ground: a sun this large throws no hard shadows, and where the picture of them ends, they fade
+float mild(vec3 p, vec2 dot2) {
+  if (lampAt.w > 0.0) return lit(p);
+  vec4 q = vec4(p, 1.0);
+  vec3 s = vec3(dot(dark0, q), dot(dark1, q), dot(dark2, q));
+  vec2 wide = vec2(length(dark0.xyz) * 0.34, length(dark1.xyz) * 0.17);
+  float a = speck(dot2) * 6.283, sum = 0.0;
+  for (int i = 0; i < 7; i++) {
+    float r = sqrt((float(i) + 0.5) / 7.0), t = a + float(i) * 2.4;
+    sum += textureLod(dark, vec3(s.xy + vec2(cos(t), sin(t)) * r * wide, min(s.z, 1.0)), 0.0);
+  }
+  vec2 e = abs(s.xy - 0.5);
+  return mix(sum / 7.0, 1.0, smoothstep(0.4, 0.495, max(e.x, e.y)));
+}
+float given = -1.0; // how much light there is here, where that is known already
+vec3 body = vec3(0.0); // which way a thing faces without its small dents: only that has a rim of light
 // the light that hangs in the air between the eye and here. What stands in front of the sun leaves dark rays in it
 vec4 between(vec3 p, vec2 dot2) {
   vec3 d = p - eye.xyz;
@@ -107,14 +123,15 @@ vec4 between(vec3 p, vec2 dot2) {
 }
 vec3 onto(vec3 ink, vec3 p, vec3 n, vec3 v, float open, float thin, float gloss, float wool) {
   float s = dot(n, sun.xyz), facing = max(0.0, dot(n, v));
-  float here = lampAt.w > 0.0 ? 1.0 : lit(p + n * 0.09 + sun.xyz * 0.12);
-  float edge = 1.0 - facing;
+  vec3 big = dot(body, body) > 0.5 ? body : n;
+  float edge = 1.0 - max(0.0, dot(big, v)), around = dot(big, sun.xyz);
+  float here = lampAt.w > 0.0 ? 1.0 : given >= 0.0 ? given : lit(p + big * 0.09 + sun.xyz * 0.12);
   edge *= edge * edge;
   // what the sun does: on the side that faces it, through what is thin, and round the edge of what stands before it
   float back = max(0.0, -dot(v, sun.xyz));
-  vec3 c = ink * sunlight.rgb * here * (max(0.0, s) * (0.4 + 0.6 * open));
-  c += ink * sunlight.rgb * vec3(1.0, 0.3, 0.1) * thin * here * (0.25 + 0.75 * max(0.0, -s)) * (0.4 + 1.3 * back);
-  c += sunlight.rgb * (0.12 + ink * 0.9) * edge * here * smoothstep(-0.45, 0.5, s) * (0.25 + 1.5 * back) * wool;
+  vec3 c = ink * sunlight.rgb * here * (max(0.0, mix(around, s, 0.45)) * (0.4 + 0.6 * open));
+  c += ink * sunlight.rgb * vec3(1.0, 0.36, 0.15) * thin * here * (0.25 + 0.75 * max(0.0, -around)) * (0.4 + 1.3 * back);
+  c += sunlight.rgb * (0.12 + ink * 0.9) * edge * here * smoothstep(-0.45, 0.5, around) * (0.25 + 1.15 * back) * wool;
   // what the sky does, and the ground
   vec3 sky = mix(beyond.rgb, above.rgb, smoothstep(-0.2, 1.0, n.y));
   float away = max(0.0, -dot(n, sun.xyz) * 0.5 + 0.5);

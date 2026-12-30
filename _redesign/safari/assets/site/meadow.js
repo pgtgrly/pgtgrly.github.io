@@ -48,7 +48,9 @@ export function meadow(land, letters) {
               more: { sway: 0.05 + 0.05 * dice(), seed: dice() * 2 - 1, blur: 0 },
             });
           }
-          squares.push({ x: X0 + (i + 0.5) * SIDE, z: Z0 + (j + 0.5) * SIDE, list });
+          const x = X0 + (i + 0.5) * SIDE,
+            z = Z0 + (j + 0.5) * SIDE;
+          squares.push({ x, y: land.height(x, z) + 0.5, z, list });
         }
         if (j % 4 === 3) yield;
       }
@@ -59,9 +61,9 @@ export function meadow(land, letters) {
         [bx, by, bz, bw] = eye.rows[0];
       for (const s of squares) {
         if (!s.list.length) continue;
-        const d = ax * s.x + ay * 1 + az * s.z + aw;
+        const d = ax * s.x + ay * s.y + az * s.z + aw;
         if (d < -4.5 || d > far) continue;
-        const side = Math.abs(bx * s.x + by * 1 + bz * s.z + bw);
+        const side = Math.abs(bx * s.x + by * s.y + bz * s.z + bw);
         if (side > max(d, 0.1) + 5 / eye.across) continue;
         const near = hypot(s.x - eye.at[0], s.z - eye.at[2]),
           part = min(1, (many * 13) / max(6, near)),

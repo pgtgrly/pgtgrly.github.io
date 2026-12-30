@@ -5,7 +5,7 @@
 import { FIELD, BURNS, FLIES } from './cards.js';
 import { seats } from './mounds.js';
 import { sin, cos, atan2, max, min, hypot, ease, clip, random, PI } from './paintbox.js';
-import { soft } from './yard.js';
+import { soft, turnTo } from './yard.js';
 import { BACK } from './way.js';
 
 const GREEN = [0.42, 1, 0.5],
@@ -37,7 +37,7 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
   const place = (far, side) => [c[0] + f[0] * far - f[1] * side, c[2] + f[1] * far + f[0] * side];
   const near = tall ? place(3.5, 0.12) : place(3.6, -0.72),
     away = tall ? place(17, 1.6) : place(18, -2.4);
-  const lion = yard.add('lion', { x: away[0], z: away[1], more: { open: 0 } });
+  const lion = yard.add('lion', { x: away[0], z: away[1], glow: 0.4, more: { open: 0 } });
   const pride = [
     [tall ? 2.6 : -3.4, 8.6],
     [tall ? -2.6 : 0.6, 10.5],
@@ -45,6 +45,41 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
     const [x, z] = place(far, side);
     return yard.add('lioness', { x, z, yaw: atan2(c[0] - x, c[2] - z) + (i ? 0.9 : -0.8), size: 0.94 });
   });
+  /* ---- both sides of the track: whoever looks up when the lamps come ---- */
+  // [when, how far ahead, how far to the side]
+  const verge = (
+    tall
+      ? [['impala', 2.5, 9, -1.7], ['zebra', 2.54, 10.5, 2.3], ['impala', 2.57, 8.6, -2.5], ['giraffe', 2.6, 16, 3.6], ['gnu', 2.63, 9.6, -1.9], ['impala', 2.65, 8, 1.7]]
+      : [['impala', 2.5, 9, -4], ['zebra', 2.54, 10.5, 3.6], ['impala', 2.56, 9, -5.4], ['giraffe', 2.58, 17, 8], ['zebra', 2.56, 12, 5.8], ['gnu', 2.62, 10, -3.4], ['impala', 2.64, 9, 3.2]]
+  ).map(([kind, when, far, side], i) => {
+    const p = path.path(when),
+      e = [p.look[0] - p.at[0], p.look[2] - p.at[2]],
+      n = hypot(...e),
+      x = p.at[0] + (e[0] / n) * far - (e[1] / n) * side,
+      z = p.at[2] + (e[1] / n) * far + (e[0] / n) * side;
+    const a = yard.add(kind, { x, z, yaw: atan2(p.at[0] - x, p.at[2] - z) + (i % 2 ? 0.75 : -0.8), more: { down: 1 } });
+    return Object.assign(a, { when, home: [x, z, a.yaw], out: atan2(-e[1] * side, e[0] * side) + (side > 0 ? -0.5 : 0.5) });
+  }); // prettier-ignore
+  const HUSH = 2.735; // then they all look away at once, and only two are left
+  const others2 = Array.from({ length: full ? 34 : 22 }, (_, i) => {
+    const when = 2.47 + 0.2 * (i / 22) ** 1.1,
+      p = path.path(when),
+      e = [p.look[0] - p.at[0], p.look[2] - p.at[2]],
+      n = hypot(...e),
+      far = 7 + dice() * 15,
+      side = (i % 2 ? 1 : -1) * (1.5 + dice() * (tall ? 0.16 : 0.42) * far);
+    return {
+      x: p.at[0] + (e[0] / n) * far - (e[1] / n) * side,
+      z: p.at[2] + (e[1] / n) * far + (e[0] / n) * side,
+      h: 0.3 + dice() * 0.9,
+      when,
+      seed: dice(),
+      ink: INKS[Math.floor(dice() * 8)],
+    };
+  });
+  // the lamps of the jeep that you sit in
+  const beam = { at: [0, 0, 0], to: [0, 0, -1], wide: tall ? 1.12 : 1.7, high: tall ? 1.05 : 0.8, power: 0, ink: [1.3, 0.95, 0.58], air: 0.0022 }; // prettier-ignore
+  let closer = 0; // he comes, when nobody can see it
   let yawn = 0,
     roar = 9,
     torch = 0,
@@ -91,6 +126,24 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
 
   const pair = (cards, x, y, z, w, ink, k, open = 1) =>
     cards.put(FIELD.pair, BURNS, x, y, z, w, w * max(0.06, open), [ink[0] * k, ink[1] * k, ink[2] * k, 1]);
+  // the eyes of somebody large, as bright as they look this way
+  const shine = (cards, a, eye, k, t) => {
+    const q = yard.eyes(a);
+    if (!q) return;
+    const p = [(q.l[0] + q.r[0]) / 2, (q.l[1] + q.r[1]) / 2, (q.l[2] + q.r[2]) / 2],
+      to = [eye.at[0] - p[0], eye.at[2] - p[2]],
+      n = hypot(...to),
+      faces = clip((q.way[0] * to[0] + q.way[2] * to[1]) / n + 0.35);
+    const ink = SHINE[a.name] ?? GREEN,
+      b = k * (0.25 + faces),
+      lid = lids(a.seed, t);
+    // from far away it is one light with two hearts, close by they are two
+    if (n < 11) {
+      const r = max(0.05, n * 0.012) * 2.2;
+      for (const e of [q.l, q.r])
+        cards.put(FIELD.eye, BURNS, e[0] + (to[0] / n) * 0.05, e[1], e[2] + (to[1] / n) * 0.05, r, r * max(0.06, lid), [ink[0] * b, ink[1] * b, ink[2] * b, 1]); // prettier-ignore
+    } else pair(cards, p[0] + (to[0] / n) * 0.25, p[1], p[2] + (to[1] / n) * 0.25, max(0.026 * n, 2.4 * hypot(q.l[0] - q.r[0], q.l[2] - q.r[2])), ink, b, lid); // prettier-ignore
+  };
   // open 1, shut 0: once every few seconds, and never two at once
   const lids = (s, t) => {
     const k = (t * (0.17 + 0.12 * s) + s * 31) % 1;
@@ -100,6 +153,7 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
   const me = {
     lion,
     lamp,
+    beam,
     get end() {
       return end;
     },
@@ -135,15 +189,48 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
       end = 9;
       clicked = true;
     },
-    step(dt, u, t) {
+    step(dt, u, t, pose) {
+      /* ---- the lamps while you drive ---- */
+      {
+        const d = [0, 1, 2].map((i) => pose.look[i] - pose.at[i]),
+          n = hypot(...d) || 1,
+          v = d.map((q) => q / n),
+          cut = 1 - ease((roar - 0.22) / 0.07) + ease((roar - 1.6) / 0.7);
+        beam.power = ease((u - 2.4) / 0.07) * (1 - ease((u - 3.27) / 0.1)) * cut;
+        beam.at = [
+          pose.at[0] - v[2] * 1.15 - v[0] * 0.4,
+          pose.at[1] - 0.42,
+          pose.at[2] + v[0] * 1.15 - v[2] * 0.4,
+        ];
+        beam.to = [v[0] + v[2] * 0.12, v[1] * 0.5 + 0.02, v[2] - v[0] * 0.12];
+      }
+      for (const a of verge) {
+        a.on = u > 2.42 && u < 2.9 && (a.gone ?? 0) < 2.6;
+        const up = u > a.when - 0.035;
+        a.more.down = soft(a.more.down, up ? 0 : 1, dt, 5);
+        a.look = up && u < HUSH ? pose.at : null;
+        a.up2 = up && u < HUSH ? 1 : 0;
+        // whoever is near runs, and the rest thinks about it
+        if (u < 2.6)
+          Object.assign(a, { x: a.home[0], z: a.home[1], yaw: a.home[2], gone: 0, want: 0, speed: 1 });
+        if (u > HUSH - 0.015) {
+          a.gone += dt;
+          a.want = 1;
+          a.speed = a.name === 'giraffe' ? 2.4 : 5.4;
+          a.more.run = soft(a.more.run ?? 0, 1, dt, 6);
+          a.yaw += turnTo(a.yaw, a.out) * min(1, dt * 7);
+        } else a.more.run = 0;
+      }
       /* ---- he comes when you come ---- */
       lion.on = u > 2.5 && u < 3.38;
       for (const p of pride) p.on = lion.on;
       if (lion.on) {
         const k = ease((u - 2.6) / 0.36),
           back = ease((u - 3.08) / 0.24);
-        const x = away[0] + (near[0] - away[0]) * k + f[0] * back * 9,
-          z = away[1] + (near[1] - away[1]) * k + f[1] * back * 9;
+        // in the second without lamps he has come nearer
+        closer = soft(closer, roar > 0.35 && roar < 7 ? 0.85 : 0, dt, roar < 2 ? 6 : 0.7);
+        const x = away[0] + (near[0] - away[0]) * k + f[0] * (back * 9 - closer),
+          z = away[1] + (near[1] - away[1]) * k + f[1] * (back * 9 - closer);
         const moved = hypot(x - lion.x, z - lion.z);
         lion.x = x;
         lion.z = z;
@@ -241,6 +328,14 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
             cards.put(FIELD.eye, BURNS, p[0] + (to[0] / n) * 0.03, p[1], p[2] + (to[2] / n) * 0.03, r * 2.4, r * 2.4, [GOLD[0] * k, GOLD[1] * k, GOLD[2] * k, 1]); // prettier-ignore
         }
       }
+      if (u > 2.42 && u < 2.9) {
+        const hush = 1 - ease((u - HUSH) / 0.012);
+        for (const o of others2) {
+          const k = beam.power * 0.9 * ease((u - o.when) / 0.012) * hush;
+          if (k > 0.02) pair(cards, o.x, land.height(o.x, o.z) + o.h, o.z, 0.34, o.ink, k, min(lids(o.seed, t), clip((u - o.when) / 0.01))); // prettier-ignore
+        }
+        for (const a of verge) if (a.up2 && a.seen & 1) shine(cards, a, eye, beam.power * hush * 1.1, t);
+      }
       const count = u < 3.12 ? 0 : u < 3.2 ? 1 : u < 3.26 ? 2 : u < 3.32 ? 9 : 14;
       if (u < BACK - 0.02)
         others.slice(0, count).forEach((o, i) => {
@@ -294,16 +389,8 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
         }
       }
       // the large ones, and those you called
-      for (const a of front) {
-        const q = a.on && yard.eyes(a);
-        if (!q || power <= 0.02) continue;
-        const p = [(q.l[0] + q.r[0]) / 2, (q.l[1] + q.r[1]) / 2, (q.l[2] + q.r[2]) / 2],
-          to = [eye.at[0] - p[0], eye.at[2] - p[2]],
-          n = hypot(...to),
-          faces = clip((q.way[0] * to[0] + q.way[2] * to[1]) / n + 0.35),
-          k = power * clip((e - 0.5) * 3) * (0.25 + faces) * 1.5;
-        pair(cards, p[0] + (to[0] / n) * 0.25, p[1], p[2] + (to[1] / n) * 0.25, max(0.5, 2.6 * hypot(q.l[0] - q.r[0], q.l[2] - q.r[2])), SHINE[a.name] ?? GREEN, k, lids(a.seed, t)); // prettier-ignore
-      }
+      for (const a of front)
+        if (a.on && power > 0.02) shine(cards, a, eye, power * clip((e - 0.5) * 3) * 1.5, t);
     },
   };
   return me;

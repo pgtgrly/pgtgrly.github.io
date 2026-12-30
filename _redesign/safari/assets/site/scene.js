@@ -188,7 +188,7 @@ async function start() {
       herd.step(dt, u, pose.at);
       river.step(dt, u, s.t);
       if (u > 2.9) night.gather(herd.called);
-      night.step(dt, u, s.t);
+      night.step(dt, u, s.t, pose);
       first.on = shown < 7 && u < 0.6;
       if (first.on && shown > 0.9 && shown < 4 && Math.random() < dt * 9)
         air.puff(first.x + 1.6, land.height(first.x, first.z), first.z + 0.4, {
@@ -217,7 +217,10 @@ async function start() {
           u < 2 ? 0.3 * ease((u - 1.7) / 0.3) : u > 2 ? 0.86 + 0.14 * ease((u - 2) * 3) : 0.3 + 0.56 * part,
           s.speed,
         );
-        if (u > 1.9) for (const who of [river.crew.botch, river.crew.fetch]) who.look = studio.look;
+        // on the bank they look at you, then at whatever is being played
+        const { botch: b, fetch: f2 } = river.crew;
+        b.look = f2.look = u > 1.94 ? studio.look : u > 1.74 ? pose.at : null;
+        if (!s.calm) river.scare(u, herd.run);
       } else studio.step(dt, u, 0, 0);
       yard.step(dt);
       air.step(dt);
@@ -242,7 +245,7 @@ async function start() {
       eye = seenFrom(pose, s.W, s.H);
       const now = hour(u),
         tall = stand.tall,
-        lamp = night.lamp.power > 0.001 && u >= BACK ? night.lamp : null;
+        lamp = [u >= BACK ? night.lamp : night.beam].find((l) => l.power > 0.001) ?? null;
       st.solids.begin();
       st.cards.begin();
       const [r0, , , r3] = eye.rows;
@@ -271,7 +274,7 @@ async function start() {
       }
       air.draw(st.cards);
       night.draw(st, u, t, eye);
-      if (lamp) air.moths(st.cards, lamp, full ? 26 : 12, t);
+      if (lamp && u >= BACK) air.moths(st.cards, lamp, full ? 26 : 12, t);
 
       const n = st.scene;
       for (let i = 0; i < 6; i++) {
@@ -294,7 +297,7 @@ async function start() {
         torch: u > 2.5 && u < BACK ? night.torch(eye.at) : null,
       });
       st.draw(eye, {
-        wet: u > 0.6 && u < 2.36,
+        wet: u > 0.42 && u < 2.36,
         flash: ease((u - 2.4) / 0.02) * (1 - ease((u - 2.455) / 0.03)),
       });
     },
@@ -314,7 +317,8 @@ async function start() {
         } else herd.call(p, eye.at);
         if (s.u < 1.4) river.drink();
       } else if (s.u < 2.5) {
-        if (studio.inside(x, y)) studio.tap(x, y);
+        if (river.near(eye, x, y)) river.call(herd.run);
+        else if (studio.inside(x, y)) studio.tap(x, y);
         else {
           herd.look(p);
           herd.call(p, eye.at);

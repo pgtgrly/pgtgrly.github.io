@@ -361,7 +361,7 @@ export function clay() {
             boneOf(o, i),
             boneOf(o, i),
             1,
-            o.thin ?? 0,
+            o.thin?.length ? o.thin[min(i, o.thin.length - 1)] : (o.thin ?? 0),
           ),
         );
       }

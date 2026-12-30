@@ -44,6 +44,7 @@ export function river({ yard, land, air, tall, noise, rings }) {
     speed: 0,
   };
   const crew = {
+    // the horn is his, and barking is Fetch's
     botch: { row: yard.row(), see: [0, 0], look: null, left: 0.4, right: 0.4, fore: 1.1, on: true, blink: 0 },
     fetch: { row: yard.row(), see: [0, 0], look: null, wind: 0, wag: 0, ear: 0, on: true, blink: 0 },
   };
@@ -56,7 +57,10 @@ export function river({ yard, land, air, tall, noise, rings }) {
     more: { open: 0 },
   });
   let bite = 0,
-    splashed = 0;
+    splashed = 0,
+    horn = 99, // seconds since
+    bark = 99,
+    turn = 0;
 
   // a place that belongs to the jeep, in the world
   const on = ([x, y, z]) => {
@@ -84,8 +88,53 @@ export function river({ yard, land, air, tall, noise, rings }) {
     drink() {
       thirst = 0;
     },
+    // Botch leans on the horn, and whatever has wings leaves
+    honk() {
+      horn = 0;
+      noise('horn');
+      const [x, y, z] = on([0, 1.3, -3.4]);
+      air.flock(x, y, z, {
+        n: tall ? 16 : 26,
+        far: tall ? 1.9 : 5,
+        size: 0.62,
+        ink: [1, 0.86, 0.78, 1],
+        to: [0.15, 0.62, 0.25],
+        late: 0.5,
+      });
+      return true;
+    },
+    // Fetch says one word, and everybody runs
+    bark(run) {
+      bark = 0;
+      noise('bark');
+      run();
+    },
+    // what a tap on them does: now the one, now the other
+    call(run) {
+      if (turn++ % 2) me.bark(run);
+      else me.honk();
+    },
+    // whether a dot of the window lies on the two of them
+    near(eye, x, y) {
+      if (!jeep.on) return false;
+      const [a, b] = [on([0.75, 1.75, 0]), on([-0.75, 0.75, 0])].map((p) => eye.dot(p));
+      return (
+        a[2] > 0 &&
+        x > min(a[0], b[0]) - 14 &&
+        x < max(a[0], b[0]) + 14 &&
+        y > min(a[1], b[1]) - 10 &&
+        y < max(a[1], b[1]) + 10
+      );
+    },
+    scare(u, run) {
+      if (u < 1.6 || u > 2.3) turn = 0;
+      else if (turn === 0 && u > 1.8) me.call(run);
+      else if (turn === 1 && u > 1.92 && horn > 1.6) me.call(run);
+    },
     step(dt, u, t) {
       thirst += dt;
+      horn += dt;
+      bark += dt;
       giraffe.on = u > 0.55 && u < 1.7;
       if (u < 0.75) thirst = 0;
       if (thirst > 17) thirst = 0;
@@ -114,7 +163,7 @@ export function river({ yard, land, air, tall, noise, rings }) {
         const [x2, z2] = along(min(1.97, u + 0.02)),
           [x1, z1] = along(max(1.1, u - 0.02));
         const yaw = atan2(x2 - x1, z2 - z1),
-          park = ease((u - 1.86) / 0.12);
+          park = ease((u - 1.89) / 0.1);
         const goal = mix(yaw, me.parked, park);
         jeep.steer = max(-1, min(1, (goal - jeep.yaw) * 4));
         jeep.yaw = goal;
@@ -174,6 +223,9 @@ export function river({ yard, land, air, tall, noise, rings }) {
           k = kinds[name];
         if (!k?.mesh || !who.on) continue;
         const p = on(seat);
+        const said =
+            bark < 1.1 && name === 'fetch' ? Math.abs(sin(bark * 8.6)) * (1 - ease((bark - 0.5) / 0.5)) : 0,
+          pushed = horn < 1.3 && name === 'botch' ? ease(horn / 0.08) * (1 - ease((horn - 0.75) / 0.4)) : 0;
         who.up = name === 'botch' ? 0.02 : 0;
         if (who.look) {
           const head = p[1] + 0.8;
@@ -186,8 +238,18 @@ export function river({ yard, land, air, tall, noise, rings }) {
           who.see[1] = soft(who.see[1], name === 'fetch' ? 0.16 : 0, 1 / 30, 3);
         }
         who.wind = soft(who.wind ?? 0, min(1, jeep.speed * 0.4 + (name === 'fetch' ? 0.12 : 0)), 1 / 30, 3);
-        k.pose(turns, { ...who, time, sit: 1, wag: who.wag ?? 0 });
-        bones.set(who.row, k.bones, turns, { x: p[0], y: p[1] - 0.05, z: p[2], yaw: jeep.yaw, lean: jeep.nod, roll: jeep.rock, size: 0.94 }); // prettier-ignore
+        k.pose(turns, {
+          ...who,
+          see: [who.see[0], who.see[1] + 0.5 * said - 0.16 * pushed],
+          ear: max(who.ear ?? 0, bark < 2.5 ? 1 : 0),
+          right: (who.right ?? 0) + 0.25 * pushed,
+          fore: (who.fore ?? 0) + 0.5 * pushed,
+          wobble: 0.5 * pushed * sin(time * 40),
+          time,
+          sit: 1,
+          wag: max(who.wag ?? 0, bark < 3 ? 1 : 0),
+        });
+        bones.set(who.row, k.bones, turns, { x: p[0], y: p[1] - 0.05 + 0.09 * said, z: p[2], yaw: jeep.yaw, lean: jeep.nod, roll: jeep.rock, size: 0.94 }); // prettier-ignore
         const blink = Math.floor(time * 7 + (name === 'fetch' ? 11 : 0)) % 29 === 0 || who.blink > 0;
         solids.put(k.mesh, who.row, { glow: blink ? 0.02 : (who.shine ?? 0.8) });
       }

@@ -15,7 +15,9 @@ import { sin, cos, max, min, atan2, PI, ease } from './paintbox.js';
 import { soft } from './yard.js';
 
 const SANDS = [[0.72, 0.29, 0.13], [0.93, 0.68, 0.34], [0.46, 0.4, 0.42], [0.86, 0.45, 0.2]]; // prettier-ignore
-const HERD = 1.62; // metres: how high one of the crowd is
+const FROM = 1.93, // where on the way it is played
+  TILL = 2.32,
+  HERD = 1.62; // metres: how high one of the crowd is
 
 export function studio({ st, yard, land, air, next, noise, full, tall }) {
   const { bones, solids, cards } = st,
@@ -221,7 +223,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       toy?.tap((x - box.x) / box.w, (y - box.y) / box.h);
     },
     step(dt, u, progress, speed) {
-      const on = u > 1.62 && u < 2.42 && !!eye;
+      const on = u > FROM && u < TILL && !!eye;
       time += dt;
       since += dt;
       const name = toy?.name;
@@ -304,7 +306,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
     },
     draw(u) {
       used = 0;
-      if (!eye || !toy || u < 1.62 || u > 2.42) return;
+      if (!eye || !toy || u < FROM || u > TILL) return;
       const name = toy.name;
       if (name === 'fall' || name === 'grains') {
         const p = spot(0.5, 1);

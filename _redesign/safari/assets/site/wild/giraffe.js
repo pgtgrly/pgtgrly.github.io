@@ -83,13 +83,13 @@ export function* model(cell = 0.09) {
   });
   yield* m.skin(0.02);
   // the mane, short and upright
-  const spine = curve([[0, 3.0, 0.42], [0, 3.5, 0.84], [0, 3.95, 1.05], [0, 4.45, 1.24], [0, 4.72, 1.36]], 15); // prettier-ignore
+  const spine = curve([[0, 2.96, 0.44], [0, 3.46, 0.86], [0, 3.92, 1.08], [0, 4.42, 1.27], [0, 4.72, 1.4]], 36); // prettier-ignore
   spine.forEach((p, i) => {
-    if (i === 14) return;
+    if (i === 35) return;
     const q = spine[i + 1],
-      b = i < 5 ? 1 : 2,
+      b = i < 13 ? 1 : 2,
       back = [0, 0.05, -0.1];
-    m.tube([p, [0, (p[1] + q[1]) / 2 + back[1], (p[2] + q[2]) / 2 + back[2]], [0, q[1] + 0.09, q[2] - 0.05]], [0.06, 0.045, 0.004], { ink: brown, kind: FUR, bone: b, round: 5, thin: 0.5 }); // prettier-ignore
+    m.tube([p, [0, (p[1] + q[1]) / 2 + back[1], (p[2] + q[2]) / 2 + back[2]], [0, q[1] + 0.09, q[2] - 0.1]], [0.05, 0.04, 0.012], { ink: '#8a4a24', kind: FUR, bone: b, round: 5, thin: 0.12 }); // prettier-ignore
   });
   m.tube(curve([[0, 2.66, -1.06], [0, 2.4, -1.2], [0, 1.95, -1.22], [0, 1.65, -1.2]], 7), [0.055, 0.042, 0.034, 0.028, 0.024, 0.022, 0.02], { ink: cream, kind: FUR, bone: 7, round: 6 }); // prettier-ignore
   m.tube([[0, 1.72, -1.2], [0, 1.5, -1.21], [0, 1.2, -1.2], [0, 1.02, -1.18]], [0.02, 0.055, 0.045, 0.004], { ink: dark, kind: FUR, bone: 7, round: 7 }); // prettier-ignore

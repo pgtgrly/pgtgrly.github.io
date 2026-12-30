@@ -32,6 +32,8 @@ void main() {
     a = a * hang.z + b * (1.0 - hang.z);
   }
   vec3 p = vec4(at, 1.0) * a;
+  // hair moves in the wind, more at its end: hang.w grows along it
+  if (int(ink.w * 255.0 + 0.5) == ${FUR} && hang.w > 0.02) p += vec3(1.0, 0.25, 0.5) * hang.w * 0.05 * (sin(eye.w * 1.9 + at.x * 3.0 + at.y * 4.0) + 0.6 * sin(eye.w * 4.3 + at.y * 9.0 + at.z * 6.0));
 ${
   shadow
     ? `  vec4 q = vec4(p, 1.0);
@@ -72,7 +74,9 @@ out vec4 o;
 vec3 dented(vec3 n, float h) {
   vec3 dx = dFdx(P), dy = dFdy(P), a = cross(dy, n), b = cross(n, dx);
   float d = dot(dx, a);
-  return normalize(abs(d) * n - sign(d) * (dFdx(h) * a + dFdy(h) * b));
+  // a dent that is smaller than a dot or two only flickers
+  float fine = min(1.0, 0.0075 / (length(dx) + length(dy)));
+  return normalize(abs(d) * n - sign(d) * fine * (dFdx(h) * a + dFdy(h) * b));
 }
 // the grain laid on from the side and from the front, whichever the place looks at
 vec4 wrap(vec2 k) {
@@ -85,6 +89,7 @@ void main() {
   if (flip.x < 0.0 && P.y > flip.y * 0.5) discard;
   vec3 n = normalize(N), v = normalize(eye.xyz - P), ink = C.rgb * C.rgb;
   if (!gl_FrontFacing) n = -n;
+  body = n;
   int k = int(kind + 0.5);
   float gloss = 0.0, wool = 1.0, near = length(eye.xyz - P);
   vec3 own = vec3(0.0);
@@ -100,7 +105,7 @@ void main() {
     // the red dust of the place lies on their backs
     ink = mix(ink, vec3(0.42, 0.13, 0.055), 0.4 * smoothstep(0.2, 0.9, S.y) * (0.5 + a.r));
   } else if (k == ${PATCHES}) {
-    vec4 a = wrap(vec2(0.33, 0.33) * (R.y > 2.6 ? vec2(1.0) : vec2(1.15)));
+    vec4 a = wrap(vec2(0.35));
     float m = smoothstep(0.075, 0.15, a.g + (a.a - 0.5) * 0.03);
     m *= smoothstep(0.7, 1.15, R.y) * C.w;
     vec3 brown = mix(vec3(0.24, 0.075, 0.018), vec3(0.4, 0.15, 0.04), a.r) * mix(1.3, 0.75, smoothstep(0.1, 0.5, a.g));
@@ -114,8 +119,10 @@ void main() {
     ink = mix(ink * 0.03 + 0.008, ink, m);
   } else if (k == ${FUR}) {
     vec4 a = wrap(vec2(1.1, 1.1));
-    ink *= 0.62 + 0.75 * a.b;
-    if (near < 8.0) n = dented(n, a.b * 0.012);
+    float hair = a.b;
+    if (near < 9.0) hair = mix(mix(a.b, wrap(vec2(7.3, 3.4) + 0.02).b, 0.7), a.b, near / 9.0);
+    ink *= 0.72 + 0.56 * hair;
+    if (near < 8.0) n = dented(n, hair * 0.007);
     wool = 1.5;
   } else if (k == ${HARD}) {
     gloss = 0.55;
@@ -149,7 +156,7 @@ void main() {
     n = dented(n, a.b * 0.05);
     ink *= 0.5 + 0.9 * a.b;
   }
-  vec3 c = onto(ink, P, n, v, C.w, T.x, gloss, wool) + own;
+  vec3 c = onto(ink, P, n, v, C.w, T.x * mix(1.0, 0.12, smoothstep(5.0, 22.0, near)), gloss, wool) + own;
   vec4 air = between(P, gl_FragCoord.xy);
   c = mix(c, air.rgb, air.a);
   if (flip.x < 0.0) {

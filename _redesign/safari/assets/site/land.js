@@ -37,7 +37,7 @@ export function terrain(tall) {
   const height = (x, z) => {
     const soft = (wave(x * 0.07, z * 0.07) - 0.5) * 1.1 + (wave(x * 0.31, z * 0.31) - 0.5) * 0.22;
     // the ridge: steep in front, long behind
-    const up = ease((3.5 - z) / 7),
+    const up = ease((4.8 - z) / 9.2),
       down = 1 - ease((-9 - z) / 15),
       wide = 1 - ease((abs(x) - 17) / 26);
     let y = soft * (1 - 0.75 * up * down) + top * up * down * wide;
@@ -87,7 +87,7 @@ out vec4 o;
 void main() {
   vec3 d = eye.xyz - P, v = normalize(d);
   float far = length(d), near = 1.0 / (1.0 + far * 0.05);
-  vec4 a = texture(grain, P.xz * 0.043), b = texture(grain, P.xz * 0.19), e = texture(grain, P.xz * vec2(0.71, 0.63));
+  vec4 a = texture(grain, P.xz * 0.043), b = texture(grain, P.xz * 0.19), e = texture(grain, P.xz * vec2(0.83, 2.6));
   float bare = smoothstep(0.32, 0.68, W.x + (b.r - 0.5) * 0.7);
   vec3 straw = mix(vec3(0.42, 0.22, 0.05), vec3(0.62, 0.40, 0.12), a.r) * (0.55 + 0.8 * e.b * b.r);
   vec3 soil = mix(vec3(0.30, 0.095, 0.036), vec3(0.42, 0.17, 0.07), b.r) * (0.75 + 0.4 * e.a);
@@ -96,7 +96,8 @@ void main() {
   vec3 n = normalize(N + vec3((b.r - 0.5) * 0.7, 0.0, (a.r - 0.5) * 0.8) * (0.35 + 0.65 * near) + vec3(e.a - 0.5, 0.0, e.r - 0.5) * 0.5 * near);
   // grass stands up: with the sun behind it every blade is a small lamp
   float back = max(0.0, -dot(v, sun.xyz));
-  float here = lampAt.w > 0.0 ? 1.0 : lit(P + vec3(0.0, 0.12, 0.0));
+  float here = lampAt.w > 0.0 ? 1.0 : mild(P + vec3(0.0, 0.12, 0.0), gl_FragCoord.xy);
+  given = here;
   vec3 c = onto(ink, P, n, v, 0.55 + 0.45 * b.r, 0.0, W.y * 0.4, 0.4);
   c += straw * sunlight.rgb * (1.0 - bare) * here * (0.10 + 0.62 * back * back) * (0.4 + 1.2 * e.b);
   if (lampAt.w > 0.0) c += lampInk.rgb * straw * (1.0 - bare) * beam(P) * lit(P + vec3(0.0, 0.2, 0.0)) * (0.2 + 0.5 * e.b);
@@ -144,7 +145,7 @@ export function ground(glass, level) {
           const a = i + j * (nx + 1),
             b = a + nx + 1;
           // no ground where only water is seen
-          if (min(...[a, a + 1, b, b + 1].map((q) => data[q * 8 + 1])) < WATER - 1.2) continue;
+          if (max(...[a, a + 1, b, b + 1].map((q) => data[q * 8 + 1])) < WATER - 0.5) continue;
           index.set([a, a + 1, b, b, a + 1, b + 1], k);
           k += 6;
         }
