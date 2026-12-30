@@ -88,15 +88,20 @@ export function stalls(w) {
     lit = 0;
   own.time = 0;
   own.open = 0; // seconds since the curtain began to move
-  const burns = Array.from({ length: 5 }, () => [0, 0, 0, 0]);
+  const burns = Array.from({ length: 5 }, () => Object.assign([0, 0, 0, 0], { hot: 0, big: 1 }));
 
   // how far away it is in this shot, when nobody has scrolled
   const comes = (t) => (t < 6.4 ? 9.5 + 150 * (1 - smooth(t / 6.4)) ** 1.9 : 9.5);
-  own.tick = (dt, v, { cheer = 0, away = false } = {}) => {
+  // `place`: 'front' in the seats, 'back' behind the cloth, 'away' in another room, 'end' on the stage
+  own.tick = (dt, v, { place = 'front', cheer = 0, eye } = {}) => {
     own.time += dt;
     own.open += dt;
     const o = own.open;
     at += dt;
+    const film_ = place === 'away' || place === 'end'; // the film starts again when nobody is behind the cloth
+    if (film_ !== own.film_) own.jump = true;
+    own.film_ = film_;
+    if (film_) v = 0;
     if (at > SHOT && v < 0.02) {
       at = 0;
       shot++;
@@ -116,6 +121,7 @@ export function stalls(w) {
     speed += ((nose - before) / Math.max(dt, 1e-3) - speed) * Math.min(1, dt * 9);
     ran += (nose - before) * (nose < 0 ? near(Math.max(0, -nose)).k : 1);
     own.nose = nose;
+    if (place === 'away') return played.tick(dt);
     // curtain
     const shut = own.jump ? 0 : 1 - smooth((o - 0.25) / 2.1);
     wind = Math.max(wind * Math.exp(-dt * 0.9), clamp(speed / 26) * step(-1, 4, nose) * step(46, 20, nose));
@@ -127,7 +133,7 @@ export function stalls(w) {
       clamp(speed / 20) + 0.1,
     );
     // steam
-    const place = own.engineAt();
+    const stands = own.engineAt();
     const puff = (list, p, sideways, k, much) =>
       list.blow(p, sideways, { size: 0.34 * k, grow: 0.85 * k, life: 2.4, rise: 0.55 * k, thick: much });
     own.beat = (own.beat ?? 0) + dt * (0.9 + Math.min(5, Math.abs(speed) * 0.35));
@@ -135,8 +141,8 @@ export function stalls(w) {
       own.beat = 0;
       const out = nose > -0.5 && nose < 50,
         list = out ? steam : played,
-        k = out ? 1.25 : place[0],
-        c = through(place, CHIMNEY);
+        k = out ? 1.25 : stands[0],
+        c = through(stands, CHIMNEY);
       if (own.seen(c))
         puff(
           list,
@@ -147,7 +153,7 @@ export function stalls(w) {
         );
       if (nose > -24)
         for (const q of [-1, 1]) {
-          const p = through(place, [q * 1.35, 0.75, 0.05]);
+          const p = through(stands, [q * 1.35, 0.75, 0.05]);
           if (own.seen(p)) puff(list, p, [q * 2.3 * k, 0.12, 0.7 * k], k * 0.85, out ? 0.5 : 0.62);
         }
     }
@@ -164,14 +170,15 @@ export function stalls(w) {
     }
     own.look = v;
     lit += ((nose > -0.2 && nose < 40 ? 1 : 0) - lit) * Math.min(1, dt * 6);
-    const passed = step(r.eye - 3, r.eye + 8, nose) * (away ? 0 : 1);
+    const passed = step(r.eye - 3, r.eye + 8, nose);
+    if (place === 'back' && nose > 60) return;
     folk.tick(dt, {
       engine: nose > -2 && nose < 60 ? { nose, tail: nose - LONG } : null,
       cheer,
       throws: cheer > 0.5 && !s.calm,
-      to: nose > 0 && nose < 30 ? [0, 4, Math.max(0, nose - 4)] : null,
+      to: place === 'end' ? eye : nose > 0 && nose < 30 ? [0, 4, Math.max(0, nose - 4)] : null,
       after: passed,
-      eye: w.cam?.eye ?? eye0,
+      eye: eye ?? eye0,
     });
     // the wind takes some of the hats
     if (nose > 0 && speed > 2)
@@ -192,6 +199,7 @@ export function stalls(w) {
   };
   own.seen = (p) => p[2] < r.eye + 4;
   // where the engine stands, as a matrix
+  own.steam = steam;
   own.engineAt = () => {
     if (nose < 0) {
       const q = near(-nose);
@@ -222,11 +230,11 @@ export function stalls(w) {
       lampU: [r.a, 0, 0],
       lampV: [0, (r.top - r.low) / 2, 0],
       lampN: [0, 0, 1],
-      lampK: [9.5, 0.35, w.film.fuzz, 0.42],
+      lampK: [17, 0.35, w.film.fuzz, 0.42],
       spot: out ? [...lamp, 9] : [-r.a * 0.62, r.stage + 1.9, 3.5, 4.2],
       spotK: out ? [1, 0.82, 0.5, 5.5 * lit] : [1, 0.6, 0.26, 2.4 * glow],
-      above: dye[1].map((q, i) => 0.012 + 0.02 * q * (i === 2 ? 1.3 : 1)),
-      below: dye[1].map((q) => 0.018 + 0.03 * q),
+      above: dye[1].map((q) => 0.012 + 0.05 * q),
+      below: over([0.12, 0.062, 0.026], dye[1], 0.05),
       haze: [0.012, 0.9, 0.35, 0],
       throwA: [...r.lens, 2.6],
       hole: rag.hole(),
@@ -256,6 +264,8 @@ export function stalls(w) {
     dyes,
     grade: grey ? [...dye[0], 1, ...dye[1], dye[2]] : [0, 0, 0, 0, 0, 0, 0, 0],
   });
+  own.studio = (cam) => ({ ...studio(cam.rows, cam.eye, false), throwA: [...r.lens, 1.7], hole: rag.hole() });
+  own.dye = () => dye[1];
   function trainOn(how) {
     const e = own.engineAt();
     parts.engine.n = parts.wheel.n = parts.rod.n = 0;
@@ -351,32 +361,52 @@ export function stalls(w) {
     return { at: at_, to, f, lift: mix(H / 2 - horizon, 0, go), roll: 0.012 * shake * Math.sin(t * 0.7) };
   };
 
-  own.draw = (cam) => {
+  // out of the lens, down along the light over everybody's heads, and onto the stage. Looking back all the time
+  own.last = (v) => {
+    const { W, H } = s,
+      k = smooth(v / 0.86),
+      f = upright ? Math.min(W * 1.12, H * 0.62) : Math.min(W * 0.62, H * 0.98),
+      t = own.time;
+    const from = [0, r.lens[1] - 0.4, r.deep - 0.4],
+      to = [0.05 * Math.sin(t * 0.4), r.stage + 2.15, 1.05],
+      at_ = [to[0] * k, mix(from[1], to[1], k ** 0.8) - 1.2 * Math.sin(k * Math.PI), mix(from[2], to[2], k)];
+    const down = 0.42 * (1 - k) * smooth(v * 5);
+    return {
+      at: at_,
+      to: [at_[0] * 0.4, at_[1] - down * 10, at_[2] + 10],
+      f,
+      lift: mix(0, H * (upright ? 0.09 : 0.06), k),
+      roll: 0,
+    };
+  };
+  own.draw = (cam, end) => {
     const frame = own.values(cam),
-      inside = cam.eye[2] < 0.3;
+      inside = cam.eye[2] < 0.3 && !end;
     S.light(frame);
     if (!inside) {
       S.draw(parts.hall);
+      if (end) S.draw(parts.rear);
       for (const it of drapes) S.draw(it);
       S.draw(parts.seat);
       folk.put(cam, { fineTo: fine ? 9 : 4.6, wide: (0.5 * s.W) / cam.f });
       folk.draw();
     }
     if (rag.torn || inside) {
-      S.light({ ...studio(cam.rows, cam.eye, false), throwA: [...r.lens, 1.7], film: w.film.soft });
+      S.light({ ...own.studio(cam), film: w.film.soft });
       sceneryOn();
       S.light(frame);
     }
-    over_(rag.it, {
-      rows: cam.rows,
-      eye: cam.eye,
-      bright: 1,
-      film: w.film,
-      lens: r.lens,
-      cloth: [0, (r.low + r.top) / 2, r.a, (r.top - r.low) / 2],
-      look: [1.3, 0.8, 0.85, 0],
-      above: frame.above,
-    });
+    if (!end)
+      over_(rag.it, {
+        rows: cam.rows,
+        eye: cam.eye,
+        bright: 1,
+        film: w.film,
+        lens: r.lens,
+        cloth: [0, (r.low + r.top) / 2, r.a, (r.top - r.low) / 2],
+        look: [1.3, 0.8, 0.85, 0],
+        above: frame.above,
+      });
     if (nose > -0.4 && nose < r.eye + LONG + 3) trainOn();
   };
   own.after = (cam) => {
@@ -387,7 +417,7 @@ export function stalls(w) {
         eye: cam.eye,
         film: w.film,
         bright: 1,
-        how: [0.016, own.time, w.film.fuzz * 0.55, 1],
+        how: [0.009, own.time, w.film.fuzz * 0.55, 1],
       });
     steam.put(w.P);
     w.P.draw(cam, frame);
@@ -415,8 +445,31 @@ export function stalls(w) {
       haze: [0, 0, 0, 0],
     });
 
+  // a tap: on somebody, and his hat goes up; on the cloth, and the film sticks and burns there
+  own.tap = (px, py, cam) => {
+    const who = folk.under(cam, px, py);
+    if (who) {
+      folk.lose(who, [0.4 * (luck(who.i) - 0.5), 5.4, 0]);
+      folk.knock(who.x, who.z);
+      return w.noise('hat');
+    }
+    const d = cam.ray(px, py),
+      k = -cam.eye[2] / d[2];
+    if (k < 0) return;
+    const q = [(cam.eye[0] + d[0] * k + r.a) / (r.a * 2), (cam.eye[1] + d[1] * k - r.low) / (r.top - r.low)];
+    if (q[0] < 0 || q[0] > 1 || q[1] < 0 || q[1] > 1) return folk.knock(0, r.first + 3);
+    own.burn(q);
+    w.noise('burn');
+    folk.knock(cam.eye[0] + d[0] * k, r.first, 1.4);
+  };
+  // from the stage: a wave of hats, from where it was tapped
+  own.hats = (px, py, cam) => {
+    const who = folk.under(cam, px, py) ?? folk.folk[Math.floor(luck(own.time) * r.stalls)];
+    folk.knock(who.x, who.z, 3);
+    w.noise('hat');
+  };
   own.burn = (q) => {
-    const b = burns.reduce((a, c) => (c[2] < a[2] || c.hot < (a.hot ?? 0) ? c : a));
+    const b = burns.reduce((a, c) => (c.hot + c[2] < a.hot + a[2] ? c : a));
     b[0] = q[0];
     b[1] = q[1];
     b[2] = 0.004;
@@ -424,6 +477,8 @@ export function stalls(w) {
     b.hot = 1;
   };
   own.settle = (v) => {
+    shot = s.shot ?? shot;
+    dye = DYE[ORDER[shot % ORDER.length]].map((q) => (q.length ? [...q] : q));
     own.landed = true;
     own.open = Math.max(own.open, OPENING + 4);
     own.jump = true;
@@ -431,7 +486,6 @@ export function stalls(w) {
     steam.clear();
     played.clear();
     folk.settle();
-    nose = v > 0.24 ? nose : -9.5;
   };
   own.again = () => {
     own.open = 0;

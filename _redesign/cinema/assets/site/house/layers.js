@@ -17,6 +17,15 @@ export const [
   FRAMES,
   SIGNS,
   BOARDS,
-] = Array.from({ length: 16 }, (_, i) => i);
-export const LAYERS = 16,
+  LETTERS,
+] = Array.from({ length: 17 }, (_, i) => i);
+export const LAYERS = 17,
   SIDE = 512;
+// which letter lies where on the sheet of letters: six in a row, seven rows
+export const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-x&?!';
+export const letterAt = (q) => {
+  const i = Math.max(0, ABC.indexOf(q)),
+    x = i % 6,
+    y = Math.floor(i / 6);
+  return [x / 6 + 0.004, 1 - (y + 1) / 7 + 0.004, (x + 1) / 6 - 0.004, 1 - y / 7 - 0.004];
+};

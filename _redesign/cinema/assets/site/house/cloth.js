@@ -14,6 +14,9 @@ export function cloth(S, r) {
   const mid = [0, r.low + 2.7],
     R = Math.min(r.a * 0.8, 3.7); // how wide the hole gets
   const jag = (k, t) => (luck(k * 7 + Math.floor(t * LONG * 1.01) * 3) - 0.5) * 0.34 * (0.35 + t) * Math.sin(Math.PI * clamp(t * 0.96 + 0.05)); // prettier-ignore
+  // the rim of the hole goes in and out
+  const rim = (a) =>
+    R * (1 + 0.1 * Math.sin(a * 3 + 1.1) + 0.07 * Math.sin(a * 7) + 0.05 * Math.sin(a * 16 + 2));
   const edge = (k, t) => ((k + 0.22 * (luck((k % PETALS) + 40) - 0.5)) / PETALS) * TAU + jag(k % PETALS, t); // t: from the middle, 0, to the rim, 1
   const b = shapes(),
     corners = [];
@@ -37,7 +40,7 @@ export function cloth(S, r) {
       for (let i = 0; i <= WIDE; i++) {
         const t = 1 - j / LONG,
           a = mix(edge(k, t), edge(k + 1 === PETALS ? 0 : k + 1, t) + (k + 1 === PETALS ? TAU : 0), i / WIDE);
-        put([mid[0] + Math.cos(a) * t * R, mid[1] + Math.sin(a) * t * R], { k, j, i });
+        put([mid[0] + Math.cos(a) * t * rim(a), mid[1] + Math.sin(a) * t * rim(a)], { k, j, i });
       }
     quadsOf(from, WIDE, LONG, false);
   }
@@ -64,7 +67,7 @@ export function cloth(S, r) {
             edge(k + 1 === PETALS ? 0 : k + 1, 1) + (k + 1 === PETALS ? TAU : 0),
             (n % WIDE) / WIDE,
           ) + (n === N ? lap : 0),
-        p = [mid[0] + Math.cos(a) * R, mid[1] + Math.sin(a) * R],
+        p = [mid[0] + Math.cos(a) * rim(a), mid[1] + Math.sin(a) * rim(a)],
         q = border(a),
         t = (j / OUT) ** 0.8;
       put([mix(p[0], q[0], t), mix(p[1], q[1], t)], { k: -1, t });

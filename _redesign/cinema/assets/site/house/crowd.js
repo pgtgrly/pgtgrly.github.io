@@ -38,12 +38,18 @@ export function crowd(S, places, { fine, most }) {
       most,
     ),
     n = fine ? 14 : 7;
-  const on = {};
-  for (const [name, draw] of Object.entries({ ...HAIRS, ...HATS }))
+  const on = {},
+    close = {};
+  for (const [name, draw] of Object.entries({ ...HAIRS, ...HATS })) {
     on[name] = S.many(
       make((b) => draw(b, n)),
       most,
     );
+    close[name] = S.many(
+      make((b) => draw(b, fine ? 22 : 14)),
+      40,
+    );
+  }
   function make(draw) {
     const b = shapes();
     draw(b);
@@ -204,7 +210,7 @@ export function crowd(S, places, { fine, most }) {
     // everybody who can be seen. `cam` says from where
     put(cam, { fineTo = 7, wide = 1 } = {}) {
       near.n = far.n = 0;
-      for (const k in on) on[k].n = 0;
+      for (const k in on) on[k].n = close[k].n = 0;
       for (const q of folk) {
         const dx = q.H[3] - cam.eye[0],
           dy = q.H[7] - cam.eye[1],
@@ -214,7 +220,8 @@ export function crowd(S, places, { fine, most }) {
           deep > -0.4 &&
           Math.abs(dx * cam.x[0] + dy * cam.x[1] + dz * cam.x[2]) < Math.max(0.3, deep) * wide + 0.8
         ) {
-          const it = deep < fineTo ? near : far,
+          const by = deep < fineTo ? close : on,
+            it = deep < fineTo ? near : far,
             a = it.n++ * 32;
           it.data.set(q.T, a);
           it.data.set(q.H, a + 12);
@@ -227,8 +234,8 @@ export function crowd(S, places, { fine, most }) {
           it.data[a + 30] = q.dyes[2] + 0.1;
           it.data[a + 31] = q.face;
           it.stale = true;
-          on[q.hair].add(q.H, q.hairs);
-          if (q.hat && !q.off) on[q.hat].add(q.H, q.felt);
+          by[q.hair].add(q.H, q.hairs);
+          if (q.hat && !q.off) by[q.hat].add(q.H, q.felt);
         }
         if (q.off) {
           const { p, a } = q.off;
@@ -241,7 +248,10 @@ export function crowd(S, places, { fine, most }) {
     },
     draw(how) {
       for (const it of [near, far]) S.draw(it, how);
-      for (const k in on) S.draw(on[k]);
+      for (const k in on) {
+        S.draw(on[k]);
+        S.draw(close[k]);
+      }
     },
     settle() {
       waves.length = 0;

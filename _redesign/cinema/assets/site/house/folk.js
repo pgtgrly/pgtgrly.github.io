@@ -312,7 +312,7 @@ export const HATS = {
 // what goes with what, and who throws what he wears
 export const LOOKS = [
   ['short', 'bowler'], ['short', 'boater'], ['short', 'topper'], ['bob', 'cloche'], ['short', 'turban'], ['short', 'cap'],
-  ['bun', 'feather'], ['short', 'trilby'], ['bun', 'veil'], ['bob', 'bow'], ['bun', ''], ['ring', ''],
-  ['curls', ''], ['braid', 'bow'], ['bob', ''], ['short', ''], ['ring', 'bowler'], ['braid', 'veil'],
+  ['bun', 'feather'], ['short', 'trilby'], ['short', 'veil'], ['bob', 'bow'], ['bun', ''], ['ring', ''],
+  ['curls', ''], ['braid', 'bow'], ['bob', ''], ['short', ''], ['ring', 'bowler'], ['ring', 'veil'],
 ]; // prettier-ignore
 export const THROWN = new Set(['bowler', 'boater', 'topper', 'cloche', 'cap', 'feather', 'trilby']);

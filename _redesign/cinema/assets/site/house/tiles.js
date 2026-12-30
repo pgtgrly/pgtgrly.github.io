@@ -8,6 +8,8 @@ import { TAU, luck, mix } from './sums.js';
 import { faces } from './faces16.js';
 import { flats } from './flats.js';
 import {
+  ABC,
+  LETTERS,
   CHEER,
   DAMASK,
   FACES,
@@ -70,7 +72,7 @@ const curl = (c, x, y, r, from, turns, dir) => {
 const S = SIDE;
 const relief = {
   [PLAIN](c) {
-    c.fillStyle = grey(0.5);
+    c.fillStyle = '#fff';
     c.fillRect(0, 0, S, S);
   },
   // a frieze that runs on from left to right: a vine with leaves
@@ -270,6 +272,22 @@ function raise(c, low = 0.55) {
   return img;
 }
 
+// a sheet of capitals, white, for whatever has to spell something
+function letters(c) {
+  c.textAlign = 'center';
+  c.fillStyle = '#fff';
+  [...ABC].forEach((q, i) => {
+    const x = ((i % 6) + 0.5) * (S / 6),
+      y = (Math.floor(i / 6) + 0.5) * (S / 7);
+    let size = 74;
+    c.font = font(size);
+    const m = c.measureText(q);
+    size *= Math.min(1, 62 / (m.actualBoundingBoxRight + m.actualBoundingBoxLeft));
+    c.font = font(size);
+    const n = c.measureText(q);
+    c.fillText(q, x, y + (n.actualBoundingBoxAscent - n.actualBoundingBoxDescent) / 2);
+  });
+}
 export function* tiles(kit) {
   const { gl } = kit,
     t = kit.texture(true, gl.LINEAR, gl.TEXTURE_2D_ARRAY),
@@ -290,13 +308,14 @@ export function* tiles(kit) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     paint(c);
     yield;
-    send(+i, raise(c, +i === WOOD || +i === LINEN ? 0 : 0.5));
+    send(+i, +i === PLAIN ? c.getImageData(0, 0, S, S) : raise(c, +i === WOOD || +i === LINEN ? 0 : 0.5));
     yield;
   }
   for (const [i, paint] of [
     [FACES, (q) => faces(q, 0)],
     [CHEER, (q) => faces(q, 1)],
     [SIGNS, signs],
+    [LETTERS, letters],
     ...flats,
   ]) {
     c.setTransform(1, 0, 0, 1, 0, 0);
