@@ -644,6 +644,13 @@ html[data-starting] .exits.exits.exits button {
 #first-view .loader {
   animation: loader-in 0.3s 0.25s both;
 }
+/* The loader's own paper is there from the first picture on, or the page would change its colour. Only what is drawn on it comes in */
+#first-view .loader:where(:has(> .l-back)) {
+  animation: none;
+}
+:where(#first-view .loader:has(> .l-back) > :not(.l-back)) {
+  animation: loader-in 0.3s 0.25s both;
+}
 /* whatever it draws, the words stand on top of it */
 #first-view :is(.name-first, .first-note) {
   z-index: 1;
