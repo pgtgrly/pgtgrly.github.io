@@ -79,6 +79,17 @@
   display: block;
 }
 
+/* its line has its place from the start, so that nothing moves up when it comes */
+@media (scripting: enabled) {
+  .front .opening .live {
+    display: block;
+    visibility: hidden;
+  }
+  :is(.lit, .developing) .front .opening .live {
+    visibility: visible;
+  }
+}
+
 /* ---- the first stop ---- */
 .front .opening {
   display: grid;
@@ -343,8 +354,10 @@
   height: clamp(7rem, 14vw, 13rem);
 }
 @media (forced-colors: active) {
-  .lit .opening h1 {
+  .lit .opening h1,
+  .developing .opening h1 span {
     color: CanvasText;
+    background: none;
   }
   .world {
     display: none;

@@ -16,12 +16,6 @@ function echo(b, t, hz, level) {
   b.keys(t, { hz, len: 1.26, gain: level, bite: 0.57, ratio: 3.01 });
   b.keys(t + 0.405, { hz: hz * 1.002, len: 1.45, gain: level * 0.251, bite: 0.31, ratio: 2 });
 }
-function jar(b, t) {
-  b.tap(t, { what: 'wood', gain: 0.115, size: 0.76 });
-  b.whoosh(t + 0.031, { from: 600, to: 1543, len: 0.123, gain: 0.165 });
-  b.tap(t + 0.108, { what: 'glass', gain: 0.154, size: 1.74, hard: 0.4 });
-  echo(b, t + 0.2, 987.77, 0.067);
-}
 export const plan = {
   room: { size: 2.4, wet: 0.235 },
   music: song({
@@ -69,27 +63,57 @@ export const plan = {
     ],
   }),
   effects: {
-    scatter(b, t) {
-      for (const [i, hz] of [659.26, 988, 1108.73, 1318.5, 1975.53].entries())
-        echo(b, t + i * 0.088, hz, 0.102 - i * 0.012);
+    // one of them goes on under a finger
+    spark(b, t) {
+      echo(b, t, 1318.51, 0.05);
     },
-    pluck(b, t) {
-      b.whoosh(t, { from: 825, to: 3507, len: 0.11, gain: 0.121 });
-      b.tap(t + 0.179, { what: 'skin', size: 1.23, hard: 0.66, gain: 0.164 });
-      b.pluck(t + 0.24, { hz: 123.47, len: 0.64, bright: 0.8, gain: 0.261 });
-      b.pluck(t + 0.476, { hz: 164.81, len: 0.51, bright: 0.63, gain: 0.18 });
+    // the hill has found the beat
+    learnt(b, t) {
+      for (const [i, hz] of [659.26, 880, 987.77].entries()) echo(b, t + i * 0.14, hz, 0.07);
     },
-    cork: jar,
-    bloom(b, t) {
-      b.brush(t, { len: 0.72, hz: 1792, gain: 0.106 });
-      for (const [i, hz] of [329.63, 493.88, 554.37, 987.77].entries())
-        echo(b, t + 0.17 + i * 0.182, hz, 0.096);
+    hop(b, t) {
+      b.whoosh(t, { from: 420, to: 1330, len: 0.14, gain: 0.07 });
+      b.tap(t + 0.02, { what: 'skin', size: 0.8, hard: 0.3, gain: 0.09 });
     },
-    flutter(b, t) {
-      for (let i = 0; i < 5; i++)
-        b.brush(t + i * 0.135, { len: 0.059 + i * 0.026, hz: 3585 - 362 * i, gain: 0.162 - i * 0.012 });
-      b.whoosh(t + 0.529, { len: 0.88, from: 593, to: 1251, gain: 0.127 });
+    lick(b, t) {
+      b.whoosh(t, { from: 825, to: 3507, len: 0.11, gain: 0.12 });
+      b.tap(t + 0.16, { what: 'skin', size: 1.2, hard: 0.7, gain: 0.15 });
+      b.pluck(t + 0.2, { hz: 164.81, len: 0.6, bright: 0.7, gain: 0.2 });
+    },
+    lid(b, t) {
+      b.whoosh(t, { from: 600, to: 1543, len: 0.12, gain: 0.14 });
+      b.tap(t + 0.08, { what: 'glass', gain: 0.14, size: 1.7, hard: 0.4 });
+      b.tap(t + 0.62, { what: 'wood', gain: 0.12, size: 0.8 });
+    },
+    // something small comes down on water or on glass
+    land(b, t) {
+      b.pluck(t, { hz: 329.63, len: 0.3, bright: 0.3, gain: 0.08 });
+      b.brush(t, { len: 0.12, hz: 2100, gain: 0.04 });
+    },
+    tick(b, t) {
+      b.tap(t, { what: 'glass', gain: 0.05, size: 0.7, hard: 0.3 });
+    },
+    glow(b, t) {
+      for (const [i, hz] of [493.88, 739.99].entries()) echo(b, t + i * 0.09, hz, 0.07);
+    },
+    pop(b, t) {
+      b.whoosh(t, { from: 300, to: 1900, len: 0.5, gain: 0.12 });
+      for (const [i, hz] of [329.63, 493.88, 659.26, 987.77, 1108.73].entries())
+        echo(b, t + 0.12 + i * 0.05, hz, 0.09);
+    },
+    // the flower, one step further
+    open(b, t) {
+      b.brush(t, { len: 0.5, hz: 1792, gain: 0.05 });
+      for (const [i, hz] of [554.37, 739.99].entries()) echo(b, t + 0.1 + i * 0.16, hz, 0.06);
+    },
+    // all of them at once, as far as one can see
+    valley(b, t) {
+      for (const [i, hz] of [164.81, 246.94, 369.99, 493.88, 659.26].entries())
+        echo(b, t + i * 0.07, hz, 0.085);
+    },
+    swish(b, t) {
+      b.whoosh(t, { from: 500, to: 1250, len: 0.3, gain: 0.08 });
     },
   },
-  on: { app: 'cork' },
+  on: { app: 'lid' },
 };
