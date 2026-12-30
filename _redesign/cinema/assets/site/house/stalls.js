@@ -389,9 +389,10 @@ export function stalls(w) {
     const go = smooth((v - 0.56) / 0.3),
       through_ = smooth((v - 0.72) / 0.28);
     const z = mix(r.eye, 0.4, go) - 2.4 * through_,
-      y = mix(eye0[1] - 0.42 * comes_, rag.mid[1] - 0.2, smooth(go * 1.3)) - 1.1 * through_;
+      y = mix(eye0[1] - 0.16 * comes_, rag.mid[1] - 0.2, smooth(go * 1.3)) - 1.1 * through_;
     const at_ = [0.05 * shake * Math.sin(t), y + 0.05 * shake * Math.sin(t * 1.27), z];
-    const pitch = 0.32 * step(9, 19, nose) * comes_ * (1 - go);
+    // only a little: the backs of everybody who ducks have to stay in the picture
+    const pitch = (upright ? 0.2 : 0.07) * step(9, 19, nose) * comes_ * (1 - go);
     const to = [0, at_[1] + Math.sin(pitch) * 10, z - Math.cos(pitch) * 10];
     return { at: at_, to, f, lift: mix(H / 2 - horizon, 0, go), roll: 0.012 * shake * Math.sin(t * 0.7) };
   };

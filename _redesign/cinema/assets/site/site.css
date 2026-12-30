@@ -222,7 +222,7 @@ html:not(.lit) .live {
 }
 .words .bio {
   margin: 0;
-  font-size: clamp(1.22rem, min(1.9vw, 3svh), 1.7rem);
+  font-size: clamp(1.18rem, min(1.9vw, 3svh), 1.7rem);
   line-height: 1.28;
   text-wrap: pretty;
 }

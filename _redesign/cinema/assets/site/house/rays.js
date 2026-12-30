@@ -11,8 +11,9 @@ uniform sampler2D name;
 uniform vec4 box; // the name: middle and half its size, from -1 to 1
 float at(vec2 p, float lod) {
   vec2 q = (p - box.xy) / box.zw;
-  vec2 k = step(abs(q), vec2(1.0));
-  return textureLod(name, q * 0.5 + 0.5, lod).r * k.x * k.y;
+  float out1 = length(max(abs(q) - 1.0, 0.0));
+  float k = lod < 0.5 ? step(out1, 0.0) : max(0.0, 1.0 - out1 * 2.6);
+  return textureLod(name, clamp(q, -1.0, 1.0) * 0.5 + 0.5, lod).r * k * k; // what is blurred ends softly
 }
 void main() {
   vec2 p = v * 2.0 - 1.0;

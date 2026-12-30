@@ -34,6 +34,7 @@ void main() {
   float ds = dot(S, S), e = max(0.0, 1.0 - ds / (spot.w * spot.w));
   light += spotK.rgb * spotK.w * e * e / (0.5 + 6.0 * ds / (spot.w * spot.w));
   light += above * 0.8;
+  light /= 1.0 + 0.34 * max(light.r, max(light.g, light.b)); // white, but never a hole in the picture
   tone = vec4(what.rgb * mix(light, vec3(1.0), more.z), what.a);
   vec2 l2 = vec2(dot(L, right), dot(L, up));
   side = vec3(l2, 0.5 + 0.5 * dot(L, V));
