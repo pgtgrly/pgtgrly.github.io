@@ -1,0 +1,36 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+# For a short time only: the same check on the live worlds, to tell old faults from new ones. This branch goes away again.
+name: Check the live ones for comparison
+on: push
+permissions:
+  contents: read
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        world: [doodles, kabuto, autoroute, popup, windhorse, marble]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: master
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Browser
+        working-directory: _redesign/_tools
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Check
+        run: |
+          _redesign/_tools/worlds check ${{ matrix.world }} > check.txt 2>&1 || true
+          tail -30 check.txt

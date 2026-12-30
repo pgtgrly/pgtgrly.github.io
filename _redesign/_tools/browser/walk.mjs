@@ -9,11 +9,12 @@ const began = Date.now();
 for (const [size, w, h, places] of [
   ['phone', 390, 844, 12],
   ['desktop', 1280, 800, 7],
+  ['side', 844, 390, 8],
 ]) {
   const context = await b.newContext({
     viewport: { width: w, height: h },
-    isMobile: size === 'phone',
-    hasTouch: size === 'phone',
+    isMobile: size !== 'desktop',
+    hasTouch: size !== 'desktop',
   });
   await context.route(
     (u) => u.hostname !== 'localhost' && /^http/.test(u.protocol),
@@ -38,13 +39,13 @@ for (const [size, w, h, places] of [
     await shot('0-' + k);
     await page.waitForTimeout(700);
   }
-  await page.waitForTimeout(6000);
+  await page.waitForTimeout(size === 'side' ? 1500 : 6000);
   for (let i = 0; i < places; i++) {
     await page.evaluate((p) => {
       const r = document.scrollingElement;
       scrollTo({ top: (r.scrollHeight - r.clientHeight) * p, behavior: 'instant' });
     }, i / (places - 1));
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(size === 'side' ? 1500 : 3000);
     await shot(`p${String(i).padStart(2, '0')}`);
   }
   await context.close();
