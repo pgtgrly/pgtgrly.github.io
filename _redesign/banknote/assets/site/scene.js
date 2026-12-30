@@ -523,7 +523,8 @@ if (pinned) {
       run.last = now;
     },
   });
-  if (!sparse && note.shown === 0 && window.loading?.on) window.loading.wait(new Promise((r) => setTimeout(r, 30)).then(() => live(STUDIO)));
+  if (!sparse && note.shown === 0 && window.loading?.on)
+    window.loading.wait(new Promise((r) => setTimeout(r, 30)).then(() => live(STUDIO)));
   else if (!sparse && note.shown === 0)
     whenIdle(
       () => {
