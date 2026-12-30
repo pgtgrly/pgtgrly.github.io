@@ -182,6 +182,14 @@
   }
 }
 
+/* ---- the links at the top lie in pools of their own ---- */
+/* they stand below each other where one row is too narrow */
+.front .tray .menu > * {
+  flex: 0 1 auto;
+  width: fit-content;
+  padding-inline: 1rem;
+}
+
 /* ---- the sheet ---- */
 .paper {
   display: grid;

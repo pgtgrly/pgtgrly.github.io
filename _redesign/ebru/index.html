@@ -18,8 +18,8 @@ layout: null
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="stop tray" data-stop="tray">
   <div class="menu">
-    <nav aria-label="Site">{% include site-links.html %}</nav>
-    {% include exits.html %}
+    <nav aria-label="Site" data-pool>{% include site-links.html %}</nav>
+    <div data-pool>{% include exits.html %}</div>
   </div>
   <h1 data-view><span>{{ t.name }}</span></h1>
   <div class="words"><div class="pool" data-pool>

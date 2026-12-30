@@ -354,6 +354,9 @@ void main() {
   vec3 deep = (vec3(0.006, 0.030, 0.045) + vec3(0.010, 0.035, 0.040) * exp(-ca * 6.0) * (1.0 - 0.5 * wet)) * (0.35 + 0.65 * light);
   deep *= wet > 0.0 ? 0.42 + 0.58 * smoothstep(26.0, -10.0, under) : 1.0;
   vec3 col = deep * (1.0 - cover) + c.rgb * light;
+  // no lamp and no sunbeam is ever brighter under the words than they can stand
+  float most = max(col.r, max(col.g, col.b));
+  col *= mix(1.0, 0.05 / max(0.05, most), wet);
   if (wet > 0.0 && stir.y > 0.0) {
     // the toys: ink on this water, with its shadow under it
     vec2 a = (px - stage.xy) / stage.zw;
@@ -376,10 +379,10 @@ void main() {
   float f = 0.018 + 0.5 * pow(1.0 - max(0.0, dot(-dir, n)), 5.0);
   vec3 seen1 = min(roof(p, r, per * 2.0 + 0.004), vec3(9.0));
   float words = 1.0 - 0.72 * wet;
-  col += seen1 * f * words * mix(1.5, 1.0, cover);
+  col += min(seen1 * f * mix(1.5, 1.0, cover), vec3(9.0 - 8.96 * wet)) * words;
   if (lamp.w > 0.0) {
     vec3 to = normalize(lamp.xyz - p);
-    col += vec3(1.0, 0.7, 0.4) * lamp.w * words * (pow(max(0.0, dot(r, to)), 900.0) * 3.0 + pow(max(0.0, dot(r, to)), 60.0) * 0.06);
+    col += vec3(1.0, 0.7, 0.4) * lamp.w * (1.0 - wet) * (pow(max(0.0, dot(r, to)), 900.0) * 3.0 + pow(max(0.0, dot(r, to)), 60.0) * 0.06);
   }
   // the wood along the tray, the floor, and the wall behind it
   float side = abs(at.x) - EDGE;
