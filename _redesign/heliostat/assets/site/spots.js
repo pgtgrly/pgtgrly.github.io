@@ -107,14 +107,15 @@ export function spots(level) {
         for (let k = 0; k < 8 && out.length < n * 0.97; k++) out = make((g *= 0.965));
         return [out, g];
       };
-      const ends = text(last, lastGap * 1.16, thick),
-        endGap = lastGap * 1.16;
+      // looser than the first time: a crescent needs some dark round it
+      const endGap = lastGap * (wide ? 1.4 : 1.18),
+        ends = text(last, endGap, thick);
       // the two initials, large
       const [big, bigGap] = fit((g) => words([initials.join('')], sign, { gap: g, thick: lone ? 2 : 3, slim: 1.7, most: 1 }), gap);
       const middle = sign.x;
       plan = {
         name: { places, size },
-        last: { places: exactly(ends, n, s.random, { ...last, y: last.y - last.h * 1.25, w: last.w * 1.3, h: last.h * 1.1 }), size: endGap * 0.445 },
+        last: { places: exactly(ends, n, s.random, { ...last, y: last.y - last.h * 1.25, w: last.w * 1.3, h: last.h * 1.1 }), size: endGap * (wide ? 0.4 : 0.43) },
         sign: { places: exactly(big, n, s.random), size: bigGap * 0.445, group: (x) => (x > middle ? 1 : 0) },
         // seeds of a sunflower, and a hole in the middle until the mirror is clean
         sun: {
@@ -140,11 +141,9 @@ export function spots(level) {
     // loosely over the rock, for a camera that comes close to them
     spread(x, y, w, h) {
       const g = sqrt((w * h) / n),
-        across = Math.round(w / g),
-        places = [];
-      for (let i = 0; i < n; i++)
-        places.push([x - w / 2 + g * ((i % across) + 0.5 * (Math.floor(i / across) % 2) + 0.3 * s.random()), y + h / 2 - g * (Math.floor(i / across) + 0.3 * s.random())]);
-      plan.close = { places, size: g * 0.36 };
+        // even, and still in no rows
+        places = Array.from({ length: n }, (_, i) => [x + w * (((i * 0.7548777) % 1) - 0.5) + g * 0.4 * s.random(), y + h * (((i * 0.5698403) % 1) - 0.5) + g * 0.4 * s.random()]);
+      plan.close = { places, size: g * 0.34 };
     },
     want(name) {
       if (name === now || !plan[name]) return false;
@@ -251,7 +250,7 @@ export function spots(level) {
     // everything that a magnet pulls
     pull(x, y, power) {
       for (let i = 0; i < n; i++) {
-        const r = size * 0.85 * sqrt(i),
+        const r = size * 1.75 * sqrt(i),
           a = i * 2.39996;
         s.gx[i] = power > 0.15 ? x + r * cos(a) : home[0][i];
         s.gy[i] = power > 0.15 ? y + r * sin(a) : home[1][i];

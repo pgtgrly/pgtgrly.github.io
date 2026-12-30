@@ -18,7 +18,7 @@ const HOURS = [
   { zenith: [0.06, 0.2, 0.45], middle: [0.29, 0.47, 0.68], horizon: [0.95, 0.76, 0.56], stone: [0.28, 0.18, 0.15], bounce: [0.18, 0.1, 0.055], sand: [0.6, 0.42, 0.3], far: [0.36, 0.42, 0.57], near: [0.22, 0.22, 0.33], sunlit: 1, shade: 6, stars: 0, edge: 0.34, glare: 0.5 },
 ];
 // while the sun is covered: night above, and sunset all round the edge of the sky
-const DARK = { zenith: [0.008, 0.013, 0.045], middle: [0.026, 0.036, 0.1], horizon: [0.4, 0.2, 0.14], stone: [0.055, 0.052, 0.085], bounce: [0.012, 0.01, 0.018], sand: [0.05, 0.045, 0.07], far: [0.05, 0.05, 0.1], near: [0.02, 0.022, 0.05], sunlit: 0, shade: 6, stars: 1, edge: 0.13, glare: 0 };
+const DARK = { zenith: [0.008, 0.013, 0.045], middle: [0.026, 0.036, 0.1], horizon: [0.62, 0.27, 0.13], stone: [0.055, 0.052, 0.085], bounce: [0.012, 0.01, 0.018], sand: [0.05, 0.045, 0.07], far: [0.05, 0.05, 0.1], near: [0.02, 0.022, 0.05], sunlit: 0, shade: 6, stars: 1, edge: 0.3, glare: 0 };
 const COLD = [0.62, 0.78, 1.02];
 const NAMES = Object.keys(DARK);
 

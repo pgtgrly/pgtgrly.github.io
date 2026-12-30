@@ -108,13 +108,15 @@ async function start() {
     half = sun.size;
     // the apps: a room on the rock with the cradle at its foot
     const f = stops[2],
-      foot = f.h * (wide ? 0.27 : 0.37);
-    const r = onRock(2, { x: f.x + pad, y: f.y + 4, w: f.w - 2 * pad, h: f.h - foot - 4 });
+      foot = f.h * (wide ? 0.31 : 0.37),
+      brow = wide ? 52 : 40; // the small menu is up there
+    const r = onRock(2, { x: f.x + pad, y: f.y + brow, w: f.w - 2 * pad, h: f.h - foot - brow });
     const w = min(r.w, r.h * 1.25);
     apps.fit({ x: r.x, y: r.y, w, h: r.h });
-    const across = min(f.w * 0.42, f.h * 0.31),
-      m = corner(2, f.x + f.w / 2, f.y + f.h - 12, 7),
-      m2 = corner(2, f.x + f.w / 2 + across, f.y + f.h - 12, 7);
+    const across = min(f.w * 0.42, f.h * (wide ? 0.25 : 0.3)),
+      low = f.y + f.h - (wide ? 62 : 12),
+      m = corner(2, f.x + f.w / 2, low, 7),
+      m2 = corner(2, f.x + f.w / 2 + across, low, 7);
     stops[2].cradle = { x: m[0], y: m[1], z: 7, wide: 2 * (m2[0] - m[0]), high: 40 };
     const l = corner(1, stops[1].x + stops[1].w * (wide ? 0.24 : 0.17), stops[1].y + stops[1].h * (wide ? 0.8 : 0.84), 9),
       l2 = corner(1, stops[1].x + stops[1].w * (wide ? 0.24 : 0.17) + min(stops[1].w * 0.26, stops[1].h * 0.34), stops[1].y + stops[1].h * 0.84, 9);
@@ -143,7 +145,7 @@ async function start() {
     mirrors.plant(FIELD, (a, b) => {
       for (let u = 0; u <= 4; u += 0.05) {
         const c = path.path(u).at;
-        if (hypot(c[0] - a, c[2] - b) < 3.4 && c[1] < 9) return true;
+        if (hypot(c[0] - a, c[2] - b) < 2.7 && c[1] < 8.5) return true;
       }
       return hypot(GIANT.x - a, GIANT.z - b) < 5 || hypot(DUSTY.x - a, DUSTY.z - b) < 5.5 || (a > 64 && a < 79 && b > 8 && b < 20) || hypot(TOWER.x - a, TOWER.z - b) < 5;
     });
@@ -189,8 +191,9 @@ async function start() {
     const t = end % ROUND;
     if (t < LAST_LIGHT) return mix(-0.24, -0.035, (t / LAST_LIGHT) ** 0.8);
     if (t < BEAD) return 0;
-    if (t < BEAD + 9) return mix(0.02, 0.27, ease((t - BEAD) / 9));
-    return mix(0.27, 0.24, (t - BEAD - 9) / (ROUND - BEAD - 9)) * (t > ROUND - 6 ? mix(1, -1, ease((t - ROUND + 6) / 6)) : 1);
+    if (t < BEAD + 1.4) return mix(0.021, 0.095, ease((t - BEAD) / 1.4));
+    if (t < BEAD + 11) return mix(0.095, 0.27, ease((t - BEAD - 1.4) / 9.6));
+    return mix(0.27, 0.24, (t - BEAD - 11) / (ROUND - BEAD - 11)) * (t > ROUND - 6 ? mix(1, -1, ease((t - ROUND + 6) / 6)) : 1);
   }
   let canvasCalm = false;
 
@@ -377,6 +380,10 @@ async function start() {
     const sunAt = place ?? [mix(-0.5, s4[0], w4), mix(1.1, s4[1], w4), mix(0.035, s4[2], w4)];
     const daylight = [0, 1, 2].map((i) => min(1.15, 0.12 + 1.25 * day.stone[i] / 0.33 * 0.55 + 0.5 * day.sunlit * [1, 0.9, 0.8][i] * mix(0.3, 1, part)));
 
+    // after the dark: how long ago the first light broke out
+    const since = u > 3.9 && !s.calm && end % ROUND >= BEAD ? (end % ROUND) - BEAD : 99;
+    const burst = ease(since / 0.14) * (1 - ease((since - 0.5) / 2.4));
+
     /* light on the rock */
     rock.clear();
     const blink = near1(1, 0.3) ? morse(message) : null;
@@ -392,6 +399,8 @@ async function start() {
           if (mine) return u > 2.5 && u < 3.2 ? 0 : quiet(s, i);
           let a = seen * dim * (1 + tremble * sin(t * 5 + i * 2.1)) * quiet(s, i);
           if (i === hub) a *= ease((wiped - 0.86) / 0.12) * 1.3;
+          // a thin sun is dim. An eye that has got used to the dark sees it all the same
+          if (sun.now === 'last') a *= 1.25 + 0.9 * clip((0.3 - part) / 0.25) + 1.1 * burst;
           if (blink && sun.now === 'sign') a *= 0.4 + 0.75 * blink[sun.group[i]];
           return a;
         },
@@ -399,19 +408,25 @@ async function start() {
       );
     }
     if (near1(2, 0.62)) {
-      const on = ease(1 - (Math.abs(u - 2) - 0.3) / 0.3);
-      windows.forEach(([x, y, r], i) => rock.put(x, y, r, r * 1.5, 0, WINDOW, 0, [1, 0.72, 0.34], clip(openWindows - i) * 0.95 + 0.03));
+      const on = ease(1 - (Math.abs(u - 2) - 0.34) / 0.26);
+      windows.forEach(([x, y, r], i) => openWindows > i && rock.put(x, y, r, r * 1.5, 0, WINDOW, 0, [1, 0.72, 0.34], clip(openWindows - i) * 0.95));
       apps.draw(t, on);
     }
     if (near1(4, 0.3)) {
       // when it is dark, somebody lights a lamp here and there
       const b = stops[4].name;
       for (let i = 0; i < 9; i++)
-        rock.put(b.x + (((i * 0.618) % 1) - 0.5) * 34, 2.2 + ((i * 0.381) % 1) * 5, 0.5, 0.75, 0, WINDOW, 0, [1, 0.62, 0.28], clip(total * 12 - i * 0.7) * 0.9);
+        if (total * 12 > i * 0.7)
+          rock.put(b.x + (((i * 0.7549 + 0.2) % 1) - 0.5) * b.w * 0.92, b.y + (((i * 0.5698 + 0.4) % 1) - 0.62) * b.h * 0.7, 0.42, 0.63, 0, WINDOW, 0, [1, 0.62, 0.28], clip(total * 12 - i * 0.7) * 0.9);
     }
     const winAt = eye.meets(s.W / 2, s.H / 2) ?? [eye.at[0], eye.at[1]];
     const reach = max(8, eye.at[2]) * 1.12;
     const win = [winAt[0], winAt[1], reach * eye.across * 1.1, reach * eye.high * 1.15];
+    // the sun in the window, always round
+    const toSun = [sunAt[0], sunAt[1], -1],
+      deep1 = max(1e-3, toSun.reduce((a, v, i) => a + v * eye.front[i], 0)),
+      sx = toSun.reduce((a, v, i) => a + v * eye.right[i], 0) / deep1 / eye.across,
+      sy = toSun.reduce((a, v, i) => a + v * eye.up[i], 0) / deep1 / eye.high;
     const strong = [bite[0], bite[1], MOON, Math.sqrt(max(0, part))];
     rock.glow(win, strong, stone);
 
@@ -429,10 +444,11 @@ async function start() {
       spots: rock.map,
       win,
       ...day,
-      sun: [sunAt[0], sunAt[1], sunAt[2], day.glare * mix(0.25, 1, Math.sqrt(part))],
+      sun: [sx, sy, sunAt[2] / eye.high, day.glare * mix(0.25, 1, Math.sqrt(part))],
+      glare: [-0.86 * Math.sign(d || 1), -0.5 * Math.sign(d || 1), u > 3.2 ? w4 * (0.34 * ease(part / 0.03) + 1.25 * burst) : 0, eye.across / eye.high],
       moon: [d * 0.86, d * 0.5, MOON, ease((0.05 - Math.abs(phase)) / 0.03)],
       hour: [day.sunlit * (0.25 + 0.75 * part), mix(60, day.shade, rise), day.stars, day.edge],
-      deep: [level.now === 'full' ? 1 : 0, fade(s)],
+      deep: [level.now === 'full' ? 1 : 0, fade(s), (2 * eye.high) / (s.H * s.sharp), s.calm ? 0 : t],
     });
     kit.fill();
     const rows = eye.rows.flat();
@@ -451,14 +467,14 @@ async function start() {
     }
     let blaze = 0;
     const aim = [-0.24, 0.5, 0.83];
-    if (Math.abs(u - 0.5) < 0.45) {
+    if (u < 0.95) {
       // the giant tips so that the sun crosses the eye half way
       const v = [GIANT.x - eye.at[0], GIANT.y - eye.at[1], GIANT.z - eye.at[2]],
         long = hypot(...v),
         n = aim.map((a, i) => a - v[i] / long),
-        off = (u - 0.485) * 2.6;
+        off = clip((u - 0.485) * 2.6 + 0.5) - 0.5;
       mirrors.put(GIANT.x, GIANT.y, GIANT.z, GIANT.size, Math.atan2(n[0], n[2]) + off, Math.atan2(n[1], hypot(n[0], n[2])) + off * 0.35);
-      blaze = Math.exp(-((off / 0.2) ** 2)) * day.sunlit;
+      blaze = Math.exp(-((((u - 0.485) * 2.6) / 0.2) ** 2)) * day.sunlit;
     }
     if (Math.abs(u - 1.5) < 0.45) mirrors.put(DUSTY.x, DUSTY.y, DUSTY.z, DUSTY.size, -0.18, 0.3, 1);
     const long = hypot(...aim);
@@ -479,7 +495,7 @@ async function start() {
     }
     if (near1(1, 0.75)) lamp(parts, stops[1].lamp, [stops[1].sign.x, stops[1].sign.y, 0], blink ? max(...blink) : 0.1, t);
     if (near1(1.5, 0.42)) wiping(parts, { x: DUSTY.x + 2.2, z: DUSTY.z + 2.2 }, wiped, t);
-    if (near1(2, 0.62)) cradle(parts, stops[2].cradle, max(busy, 0.12 + 0.1 * sin(t)), t, 1);
+    if (near1(2, 0.8)) cradle(parts, stops[2].cradle, max(busy, 0.12 + 0.1 * sin(t)), t, 1);
     if (u > 1.9 && u < 3.7) tower(parts, TOWER, hot, t);
     if (u > 2.3 && u < 3 && hot > 0.03) {
       const head = [TOWER.x, TOWER.high, TOWER.z];
@@ -518,17 +534,8 @@ async function start() {
       beam(parts, null, 0xffdf9e, c.from.x, c.from.y, c.from.z, c.x, c.y, 0.1, 0.55, 0.42 * a);
       flare(parts, null, c.from.x, c.from.y, c.from.z + 0.2, 5, 0xfff0cf, 1.1 * a, 0.1);
     }
-    if (near1(1.5, 0.3)) flare(parts, null, SUNDIAL.x, SUNDIAL.y, 0.3, 11, 0xffe2a4, Math.max(0, sin(PI * clip((u - 1.55) / 0.22))) * 0.9, 0.05);
+    if (near1(1.5, 0.3)) flare(parts, null, SUNDIAL.x, SUNDIAL.y, 0.3, 11, 0xffe2a4, Math.max(0, sin(PI * clip((u - 1.53) / 0.14))) * 0.9, 0.05);
     if (level.now === 'full') dust1(t, day, part);
-    // the bead: the first of the sun beside the moon
-    if (u > 3.9 && phase > 0 && phase < 0.16) {
-      const far = 60,
-        p = [sunAt[0] - sunAt[2] * 0.86, sunAt[1] - sunAt[2] * 0.5];
-      const b = ease(phase / 0.012) * (1 - ease((phase - 0.05) / 0.1));
-      const at = [eye.at[0] + p[0] * far, eye.at[1] + p[1] * far, eye.at[2] - far];
-      flare(parts, null, ...at, sunAt[2] * far * 13, 0xfffaf0, 1.5 * b, 0.2);
-      flare(parts, null, ...at, sunAt[2] * far * 5, 0xffffff, 1.6 * b, 0, true);
-    }
     const values = { rows, eye: eye.at, toSun: [-0.25, 0.8, 0.55], daylight, ...day, heat };
     parts.draw(values);
     parts.shine(values);
@@ -555,7 +562,7 @@ async function start() {
       const w = s.frames[k].words,
         top = w.y - scrollY;
       const inside = min(x - w.x, w.x + w.w - x, y - top, top + w.h - y);
-      most = max(most, clip(inside / 16 + 0.8));
+      most = max(most, clip((inside + 46) / 58)); // the shade behind the words is larger than they are
     }
     return 1 - 0.74 * most;
   }

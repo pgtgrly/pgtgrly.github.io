@@ -33,6 +33,7 @@
   --exits-side: clamp(1rem, 4.8vw, 5.7rem);
   --exits-size: 1rem;
   --exits-weight: 400;
+  --aside-w: 60ch;
   --way: 54svh;
   background: var(--bg);
   color: var(--ink);
@@ -312,10 +313,11 @@ p.aside:has(button[data-tap]) {
 /* ---- the last stop ---- */
 :is(.lit, .developing) .eclipse {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 44svh 17svh auto;
+  grid-template-rows: 37svh 24svh auto;
 }
 .again {
-  width: min(66vw, 72rem);
+  width: min(86vw, 120svh);
+  max-width: none;
   margin-inline: auto;
 }
 :is(.lit, .developing) .eclipse .caption {

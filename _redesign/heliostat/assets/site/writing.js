@@ -100,7 +100,7 @@ export function exactly(places, n, random, spare) {
   while (out.length > n) out.splice(Math.floor(random() * out.length), 1);
   while (out.length < n) {
     const k = out.length - m;
-    out.push(spare ? [spare.x + (((k * 0.618) % 1) - 0.5) * spare.w, spare.y + (((k * 0.3819 + 0.21) % 1) - 0.5) * spare.h] : [...places[(k * 7) % m]]);
+    out.push(spare ? [spare.x + (((k * 0.7549) % 1) - 0.5) * spare.w, spare.y + (((k * 0.5698 + 0.21) % 1) - 0.5) * spare.h] : [...places[(k * 7) % m]]);
   }
   return out;
 }

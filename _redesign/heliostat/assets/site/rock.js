@@ -79,26 +79,25 @@ void main() {
   float w = .0035;
   float veil = rough(vec2(q.x * 2.1 + q.y * 2., q.y * 15.) + 40., vec2(1e4)) * .7 + .3 * rough(vec2(q.x * 9., q.y * 34.) + 11., vec2(1e4));
   float cloud = smoothstep(.5, .83, veil) * smoothstep(.0, .12, q.y) * (1. - .6 * smoothstep(.3, .8, q.y));
-  vec2 g = v * vec2(170., 45.), i = floor(g), f = g - i - .5;
-  float star = 0., k = dice(i + 3.);
-  if (k > .72) star = smoothstep(.17, .0, length(f - .55 * (vec2(dice(i + 11.), dice(i + 23.)) - .5))) * (.25 + .75 * pow((k - .72) / .28, 3.));
-  o = vec4(1. - smoothstep(a - w, a + w, q.y), 1. - smoothstep(b - w, b + w, q.y), cloud, star);
+  o = vec4(1. - smoothstep(a - w, a + w, q.y), 1. - smoothstep(b - w, b + w, q.y), cloud, 1.);
 }`;
 
-export const STAGE = `${HEAD}
+export const STAGE = `${HEAD}${DICE}
 uniform vec3 eye, front, right, up;
 uniform sampler2D rock, heaven, spots;
 uniform vec4 win;    // the part of the wall that the picture of the spots' light covers: middle, half its size
 uniform vec3 zenith, middle, horizon;
 uniform vec3 stone, bounce, sand, far, near;
-uniform vec4 sun;    // where it is seen in the sky, how large, how strong
+uniform vec4 sun;    // where it is seen in the window, how large, how strong
+uniform vec4 glare;  // the brightest place of its edge, how strong, the width of the window for a height of one
 uniform vec4 moon;   // where it stands before the sun, its size, and how much of the corona is seen
 uniform vec4 hour;   // how much sun lies on the floor and from where on, stars, light on the edge of the cliff
-uniform vec2 deep;   // whether the rock stands out, and the darkness of a picture that fades
+uniform vec4 deep;   // whether the rock stands out, the darkness of a picture that fades, one dot of the window, seconds
 float dust(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+// how high the rock is: without its teeth, and with them
+float crest(float x) { return 38. + 24. * smoothstep(18., 48., x) * (1. - smoothstep(116., 142., x)) + 1.6 * sin(x * .13 + .9) + 1.1 * sin(x * .31 + 2.); }
 float rim(float x) {
-  float s = 38. + 24. * smoothstep(18., 48., x) * (1. - smoothstep(116., 142., x)) + 1.6 * sin(x * .13 + .9) + 1.1 * sin(x * .31 + 2.);
-  return s + 5.5 * texture(rock, vec2(x / 61., .31)).b + 2.2 * texture(rock, vec2(x / 17., .77)).b;
+  return crest(x) + 5.5 * texture(rock, vec2(x / 61., .31)).b + 2.2 * texture(rock, vec2(x / 17., .77)).b;
 }
 vec3 wall(vec2 w, vec3 d, float edge) {
   vec2 p = w / ${TILE}.;
@@ -112,23 +111,33 @@ vec3 wall(vec2 w, vec3 d, float edge) {
   vec2 q = (w - win.xy) / win.zw;
   if (max(abs(q.x), abs(q.y)) < 1.) {
     vec3 light = texture(spots, q * .5 + .5).rgb;
-    c += light * (.35 + light) * vec3(1., .7, .4) * dye * r.g * 1.5 * grain;
+    light /= 1. + .75 * light.r; // many spots together must not burn the rock away
+    c += light * (.35 + light) * vec3(1., .7, .4) * dye * r.g * 1.7 * grain;
   }
   c += bounce * dye * r.g * grain * (1. - smoothstep(0., 17., w.y));
   c += horizon * hour.w * exp(-edge * 1.5) * (.4 + r.r);
   return c;
 }
-vec3 air(vec3 d, vec2 q) {
+vec3 stars(vec2 q) {
+  vec2 g = q * 31., i = floor(g), f = g - i - .5;
+  float k = dice(i + 60.), e = deep.z * 31.;
+  if (k < .55) return vec3(0.);
+  float big = (k - .55) / .45, twinkle = .82 + .18 * sin(deep.w * (1. + big) + k * 90.);
+  float l = length(f - .6 * (vec2(dice(i + 71.), dice(i + 83.)) - .5));
+  return mix(vec3(1., .86, .7), vec3(.8, .9, 1.), dice(i + 97.)) * (smoothstep(e * (.8 + 1.5 * big * big), 0., l) * (.35 + big) + .1 * big * big * smoothstep(.2, 0., l)) * twinkle;
+}
+vec3 air(vec3 d, vec2 q, vec2 s, float above) {
   vec4 h = texture(heaven, vec2(q.x / 3.4 + .5, (q.y + .06) / .9));
   vec3 c = mix(horizon, middle, smoothstep(-.02, .22, q.y));
   c = mix(c, zenith, smoothstep(.14, .95, q.y));
   c += (horizon * .55 + .05) * h.b * .5;
-  c += h.a * hour.z * vec3(.95, .97, 1.);
-  vec2 s = (q - sun.xy) / sun.z;
+  if (hour.z > .02) c += hour.z * stars(q);
   float r = length(s);
   c += horizon * sun.w * (1.1 / (1. + r * r * .055) + .35 / (1. + r * r * .004));
   c = mix(c, far, h.r * .94);
-  c = mix(c, near, h.g);
+  c = mix(c, mix(near, mix(far, horizon, .35), smoothstep(.05, -.01, q.y) * .6), h.g);
+  // while it is dark the sun sets all round, behind every edge
+  c += moon.w * (horizon * vec3(1.45, 1.3, .8) * exp(-above * .26) + vec3(.09, .055, .07) * exp(-above * .07));
   if (r < 9.) {
     float whole = 1. - smoothstep(.96, 1.04, r), bite = smoothstep(.97, 1.03, length(s - moon.xy) / moon.z);
     c = mix(c, vec3(1.5, 1.4, 1.2), whole * bite * smoothstep(0., .02, sun.w));
@@ -156,6 +165,7 @@ vec3 floor1(vec2 p, float away) {
 void main() {
   vec2 s = v * 2. - 1.;
   vec3 d = front + right * s.x + up * s.y;
+  vec2 round1 = (s - sun.xy) * vec2(glare.w, 1.) / sun.z;
   vec3 c;
   bool ahead = d.z < -1e-4;
   vec2 q = ahead ? d.xy / -d.z : vec2(sign(d.x) * 1.6, d.y);
@@ -169,7 +179,13 @@ void main() {
     vec2 p = eye.xz + a * d.xz;
     vec4 r = texture(rock, mat2(.6, .8, -.8, .6) * p / 90.);
     c = mix(stone * (.7 + r.r) * 1.5 + sand * .22 * r.r * hour.x, mix(far, horizon, .35), clamp(1. - exp(-a * .006), 0., 1.));
-  } else c = air(d, q);
+  } else c = air(d, q, round1, k > 0. ? max(0., w.y - 4. - mix(crest(w.x), 41., .7)) : 60.);
+  if (glare.z > 0.) {
+    // light that is too much for an eye runs over all edges
+    vec2 b = round1 - glare.xy, t = vec2(b.x + b.y * .12, b.y - b.x * .12);
+    float l = dot(b, b);
+    c += glare.z * vec3(1., .95, .86) * (1.1 * exp(-l * 7.) + .2 / (1. + l * 2.2) + .045 / (1. + l * .09) + .5 * exp(-abs(t.y) * 17.) / (1. + t.x * t.x * .35) + .22 * exp(-abs(t.x) * 21.) / (1. + t.y * t.y * .8));
+  }
   c *= 1. - .22 * dot(s, s) * .5;
   c *= deep.y;
   o = vec4(c + (dust(gl_FragCoord.xy) - .5) / 200., 1.);
