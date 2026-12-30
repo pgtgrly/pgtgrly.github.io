@@ -35,6 +35,7 @@ uniform vec4 rows[4];
 uniform vec3 mid, right, up;
 uniform float px;
 out vec2 q;
+out vec2 spot;
 out vec3 p;
 flat out vec4 what;
 flat out vec4 more;
@@ -43,6 +44,7 @@ void main() {
   vec2 v = at * vec2(room + c.x - 1.0, room);
   q = v;
   vec2 s = a.xy + mat2(cos(a.w), sin(a.w), -sin(a.w), cos(a.w)) * v * a.z;
+  spot = s;
   p = mid + (right * s.x + up * s.y) * px;
   what = b;
   more = vec4(c.xy, a.z, a.w);
@@ -51,6 +53,7 @@ void main() {
 }`;
 const FRAGMENT = `${FRAG}
 in vec2 q;
+in vec2 spot;
 in vec3 p;
 flat in vec4 what;
 flat in vec4 more; // how much wider, half of an arc, half size in px, turn
@@ -58,6 +61,7 @@ out vec4 o;
 uniform vec3 eye, card, right, up, front;
 uniform sampler2D tile, signs;
 uniform float time;
+uniform vec2 stage;
 ${AROUND}
 ${METAL}
 ${DONE}
@@ -161,6 +165,10 @@ void main() {
   float a = smoothstep(edge, -edge, low);
   shadow *= 0.36 * smoothstep(1.55, 1.3, max(abs(q.x) - more.x + 1.0, abs(q.y)));
   if (what.x == 1.0 || what.x == 5.0 || what.x == 6.0) { a *= min(1.0, what.z * 1.5); shadow *= what.z; }
+  // nothing goes over the words above and below
+  float on = smoothstep(stage.y + 4.0, stage.y - 10.0, abs(spot.y));
+  a *= on;
+  shadow *= on;
   if (a + shadow < 0.004) discard;
   // out of its own turn and into the room
   vec2 t = mat2(cos(more.w), sin(more.w), -sin(more.w), cos(more.w)) * n.xy;
@@ -187,7 +195,10 @@ uniform vec2 cells;
 ${DONE}
 vec3 of(float k) { return k < 1.5 ? vec3(0.02, 0.09, 0.45) : k < 2.5 ? vec3(0.62, 0.12, 0.02) : k < 3.5 ? vec3(0.02, 0.28, 0.26) : vec3(0.8, 0.47, 0.11); }
 void main() {
-  vec2 v = vec2(q.x / more.x, -q.y) * 0.5 + 0.5, s = v * cells, i = floor(s), f = fract(s);
+  vec2 v = vec2(q.x / more.x, -q.y) * 0.5 + 0.5, s = v * cells;
+  // ground by hand: no two grains are as large, so the colours run into each other
+  s += (vec2(texture(tile, s * 0.23).g, texture(tile, s * 0.27 + 0.5).g) - 0.5) * vec2(5.0, 2.6) + (texture(tile, s * 0.045).rg - 0.5) * vec2(6.0, 1.0);
+  vec2 i = floor(s), f = fract(s);
   if (v.x < 0.0 || v.x > 1.0 || v.y < 0.0 || v.y > 1.0) discard;
   float a = 0.0;
   vec3 c = vec3(0.0);
@@ -340,6 +351,7 @@ export function playing(kit, { level, said }) {
         front: eye.front,
         px: (2 * eye.high * AWAY) / H,
         signs,
+        stage: [w / 2, h / 2],
       };
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

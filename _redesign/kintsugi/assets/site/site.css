@@ -328,8 +328,11 @@
 .dark .ways {
   margin: 0;
 }
+.dark li a {
+  justify-content: center;
+}
 @media (max-width: 30rem) {
-  .places,
+  .dark .places,
   .dark .ways {
     max-width: 17.5rem;
     margin-inline: auto;

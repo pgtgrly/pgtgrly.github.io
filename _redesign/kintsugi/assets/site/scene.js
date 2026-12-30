@@ -220,12 +220,13 @@ async function start() {
     }
     const met = all.meet(e.at, way1);
     if (!met) return noise('air');
-    crack(met.id, met.at, s.t);
+    crack(met.id, met.at, s.t, s.u > 2.9);
     all.hit(met.id, way1);
     noise('ping');
   }
-  function crack(id, at, now) {
-    parts.gold.crack({ id, lines: star(all.all[id].ring, at, dice) }, now);
+  // `on`: from piece to piece, as in a plate that is whole
+  function crack(id, at, now, on) {
+    parts.gold.crack({ id, at, lines: on ? all.rays(at) : star(all.all[id].ring, at, dice) }, now);
   }
   // what is touched elsewhere is marked on the plate too, at the same place as in the window
   function mark(s, x, y) {
@@ -234,7 +235,7 @@ async function start() {
       d = Math.sin(TILT),
       p = [at[0] * c - at[1] * d, at[0] * d + at[1] * c];
     const id = all.all.findIndex((q) => !q.chip && within(q.ring, p));
-    if (id >= 0) crack(id, p, s.t);
+    if (id >= 0) crack(id, p, s.t, true);
   }
   // where the eye is
   function look({ W, H, u }) {

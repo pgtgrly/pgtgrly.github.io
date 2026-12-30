@@ -44,7 +44,7 @@ const HOURS = [
   { u: 2.6, focus: 150, open: 0.0025, gleam: 0.6, level: -0.6, gap: 3, deepCol: 0.9, lamp: [0, 200, 330], lampCol: [1.6, 0.72, 0.26], fill: 0 },
   { u: 2.85, level: 0, swell: 0.7, gap: 1.8, deepCol: 0, fill: 60, skyLow: [1.3, 0.55, 0.5], skyHigh: [0.2, 0.3, 0.95], bounce: [0.05, 0.04, 0.06] },
   { u: 3, focus: 150, open: 0.004, gleam: 0.5, lamp: [0, 168, 330], lampCol: [1.7, 0.7, 0.24], fill: 110, card: [1.05, 0.88, 0.76] },
-  { u: 3.35, focus: 150, gleam: 0.5, fill: 170, lamp: [0, 120, 330], lampCol: [0.9, 0.34, 0.1], skyLow: [0.3, 0.18, 0.26], skyHigh: [0.07, 0.11, 0.3], ember: 0.3, card: [0.8, 0.66, 0.6] },
+  { u: 3.35, focus: 150, gleam: 0.5, fill: 170, lamp: [0, 120, 330], lampCol: [0.8, 0.38, 0.16], skyLow: [0.4, 0.22, 0.42], skyHigh: [0.1, 0.16, 0.5], ember: 0.3, card: [0.8, 0.66, 0.6] },
   { u: 3.6, focus: 260, lampCol: [0.05, 0.02, 0.01], skyLow: [0.03, 0.035, 0.07], skyHigh: [0.016, 0.03, 0.085], bounce: [0.002, 0.003, 0.007], ember: 0.7, night: 0.7, pen: 0.1, gleam: 0.22 },
   { u: 4, focus: 366, open: 0.005, lampCol: [0, 0, 0], ember: 1.15, night: 1, pen: 1.1, gleam: 0.42, skyLow: [0.05, 0.07, 0.15], skyHigh: [0.02, 0.045, 0.13], dust: 0.4 },
 ]; // prettier-ignore

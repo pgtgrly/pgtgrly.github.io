@@ -31,7 +31,7 @@ export function pieces(all, data) {
   const P = all.map((p) => {
     const [x, y] = p.middle,
       r = hypot(x, y) / 100,
-      wild = p.chip ? 1 : clip((r - 0.42) / 0.5);
+      wild = p.chip ? 1 : clip((r - 0.54) / 0.4);
     const a = dice() * TAU,
       way = p.chip ? [cos(a) * dice(), sin(a) * dice(), dice()] : null;
     return {
@@ -113,7 +113,11 @@ export function pieces(all, data) {
         q = w.q;
       if (d > 0) {
         const grow = 1 + p.out * s;
-        at = [w.at[0] + (at[0] - w.at[0]) * grow, w.at[1] + (at[1] - w.at[1]) * grow + 26 * s * p.r, at[2]];
+        at = [
+          w.at[0] + (at[0] - w.at[0]) * grow,
+          w.at[1] + (at[1] - w.at[1]) * grow + 34 * s * max(0, p.r - 0.5),
+          at[2],
+        ];
         if (p.chip) at = at.map((v, j) => v + p.way[j] * s * [70, 80, 40][j]);
         const f = p.near * s;
         at = at.map((v, j) => v + (EYE[j] - v) * f);
@@ -157,6 +161,32 @@ export function pieces(all, data) {
       p.size = size;
       put(i, p.q, here, size, 0);
     }
+  }
+  // A star of cracks that goes on from piece to piece, for when the plate is whole again: { id, line, far }
+  const plain = P.map((p, id) => ({ id, ring: p.ring })).filter((p) => p.ring);
+  function rays(at) {
+    const many = 4 + Math.floor(dice() * 3),
+      first = dice() * TAU,
+      lines = [];
+    for (let k = 0; k < many; k++) {
+      let a = first + ((k + 0.6 * (dice() - 0.5)) / many) * TAU,
+        p = at,
+        far = 0,
+        run = null;
+      for (const long = 16 + 24 * dice(); far < long && hypot(...p) < 97;) {
+        const on = plain.find(({ ring }) => within(ring, p));
+        if (on && on.id !== run?.id) {
+          run?.line.push(p);
+          lines.push((run = { id: on.id, line: [], far }));
+        }
+        run?.line.push(p);
+        a += (dice() - 0.5) * 0.9;
+        const step = 1.6 + 2 * dice();
+        p = [p[0] + cos(a) * step, p[1] + sin(a) * step];
+        far += step;
+      }
+    }
+    return lines.filter((l) => l.line.length > 1);
   }
   // what the pieces do to each other
   const big = P.filter((p) => !p.chip);
@@ -224,7 +254,7 @@ export function pieces(all, data) {
       }
     });
   }
-  return { all: P, lost, pose, step, whole, meet, hit, blow: BLOW };
+  return { all: P, lost, pose, step, whole, meet, hit, rays, blow: BLOW };
 }
 function unit3(x, y, z) {
   const l = hypot(x, y, z) || 1;
@@ -256,7 +286,7 @@ export function star(ring, at, dice) {
       line.push((p = q));
       a += (dice() - 0.5) * 0.3;
     }
-    if (line.length > 2) lines.push(line);
+    if (line.length > 2) lines.push({ line });
   }
   return lines;
 }

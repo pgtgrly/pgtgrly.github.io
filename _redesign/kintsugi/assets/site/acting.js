@@ -175,8 +175,8 @@ export function acting(joints) {
           p.at,
           turned(times(axis(Y, PI), axis(X, (-PI / 2) * (1 - raise))), [100 * cos(a), 100 * sin(a), 0]),
         );
-    const b = lerp([29, 4, 226], [41, 150, 92], up),
-      f = lerp([-43, 6, 222], [-37, 155, 98], up);
+    const b = lerp([33, 4, 226], [41, 150, 92], up),
+      f = lerp([-39, 6, 222], [-37, 155, 98], up);
     const bow = ease((u - 2.72) / 0.16) * (1 - ease((u - 3.08) / 0.16));
     const hands = up > 0.5;
     botch({

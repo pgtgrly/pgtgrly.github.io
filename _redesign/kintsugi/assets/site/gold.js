@@ -37,11 +37,12 @@ void main() {
   float ahead = mine > 0.5 ? (old - 0.55) * 1.7 - when.y : (fill - when.y) * 0.12;
   float gold = smoothstep(0.0, 0.3, ahead), name = step(0.99, more.z);
   // before the name is written its cracks are thinner than all the others
-  float wide = mix(mix(0.55 + 0.45 * more.z, 0.42 - 0.2 * name, night), 1.3, name * night * smoothstep(0.0, 0.03, pen - when.x));
+  float wide = mix(mix(0.55 + 0.45 * more.z, mine > 0.5 ? 0.66 : 0.42 - 0.2 * name, night), 1.3, name * night * smoothstep(0.0, 0.03, pen - when.x));
   wide *= 1.0 + 0.22 * sin(at.x * 0.9 + at.y * 1.3) * sin(at.x * 0.37 - at.y * 0.61) + 0.5 * exp(-ahead * ahead * 30.0) * gold;
   wide = mix(0.16, wide * mix(1.0, 1.15, when.w), gold) * run;
   float v = at.w, up = sqrt(max(0.0, 1.0 - v * v));
-  vec3 rest = vec3(at.xy + more.xy * v * wide, at.z + up * wide * 0.62 * gold);
+  // what a finger made runs over the edges of the glaze as well, so it lies a little higher
+  vec3 rest = vec3(at.xy + more.xy * v * wide, at.z + up * wide * 0.62 * gold + 0.4 * mine);
   p = turned(a, (rest - c.xyz) * b.w) + b.xyz;
   n = turned(a, vec3(more.xy * v, 0.25 + up));
   how = vec4(v, more.z, when.x, gold);
@@ -99,24 +100,25 @@ export function gold(kit, { fine, band }) {
     get cracks() {
       return made;
     },
-    // a crack from a finger: { lines: [[[x, y], …], …], id }. Each line begins at the finger
-    crack({ lines, id }, now) {
+    // a crack from a finger: { at, id, lines: [{ line: [[x, y], …], far, id }] }. far: how far from the finger a line begins
+    crack({ at, id, lines }, now) {
       const g = { data: [], index: [], many: 0 },
         slot = made++ % KEPT;
-      dome(g, lines[0][0], { bold: 0.9, order: 0, from: 0, id, born: now });
-      for (const { line, bold } of lines.map((l, i) => ({ line: l, bold: i < 3 ? 0.9 : 0.6 }))) {
-        let far = 0;
+      dome(g, at, { bold: 0.9, order: 0, from: 0, id, born: now });
+      for (const { line, far: begins = 0, id: on = id } of lines) {
+        let far = begins * 0.03;
         const from = line.map(
           (p, i) => (far += i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) * 0.03 : 0),
         );
-        if (g.many + line.length * 5 <= ROOM) ribbon(g, line, { bold, order: 0, from, id, born: now });
+        if (g.many + line.length * 5 <= ROOM)
+          ribbon(g, line, { bold: 0.9, order: 0, from, id: on, born: now });
       }
       while (g.index.length < ROOM * 5) g.index.push(0);
-      const at = first + slot * ROOM;
+      const begin = first + slot * ROOM;
       gl.bindBuffer(gl.ARRAY_BUFFER, data);
-      gl.bufferSubData(gl.ARRAY_BUFFER, at * 48, new Float32Array(g.data));
+      gl.bufferSubData(gl.ARRAY_BUFFER, begin * 48, new Float32Array(g.data));
       gl.bindVertexArray(all);
-      gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, (start + slot * ROOM * 5) * 4, new Uint32Array(g.index.slice(0, ROOM * 5).map((i) => i + at))); // prettier-ignore
+      gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, (start + slot * ROOM * 5) * 4, new Uint32Array(g.index.slice(0, ROOM * 5).map((i) => i + begin))); // prettier-ignore
       gl.bindVertexArray(null);
     },
     // `cracks` false: only the ones that a finger made
