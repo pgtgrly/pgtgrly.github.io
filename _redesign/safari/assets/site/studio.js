@@ -85,7 +85,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
     } else {
       const c = toy.letters[is],
         glow = b[i + 5];
-      put(char(c), p, h / 5, { roll: -b[i + 2], off: 2.5, tint: glow > 0.05 ? [2 + glow, 1.75 + glow * 0.6, 1.4 + glow * 0.3] : [2, 1.75, 1.4], alpha: 1 }); // prettier-ignore
+      put(char(c), p, h / 5, { roll: -b[i + 2], off: 2.5, tint: [8 + glow, 7.4 + glow * 0.6, 5.4 + glow * 0.3], alpha: 1 }); // prettier-ignore
       look = p;
     }
   }
@@ -124,7 +124,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
         size = h * k * far,
         p = spot(b[i], b[i + 1], far),
         wide = g.wide * box.w * k * far,
-        tint = g.good ? [2.5 + b[i + 5], 2.3 + b[i + 5] * 0.5, 1.7] : [1.1, 1.25, 2];
+        tint = g.good ? [5 + b[i + 5], 4.6 + b[i + 5] * 0.5, 3.2] : [1.5, 3.6, 5];
       // two posts with a rail, and the number on it
       const text = [...String(g.text).replace('×', 'x')],
         each = min(size * 1.05, (wide * 0.92) / text.length);
@@ -331,6 +331,10 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
         const p = spot(0.5, 1);
         const wide = (box.w * k * deep * 1.12) / 5.2;
         put(mesh('log', log), p, [max(0.62, wide), 0.62, 0.62], { tint: [1.35, 1.25, 1.2] });
+        // sand would run off at both ends
+        const high = box.h * 0.46 * k * deep;
+        if (name === 'grains')
+          for (const s of [0, 1]) put(mesh('log', log), spot(s, 0.77, deep * 0.99), [high / 5.2, 0.5, 0.5], { roll: PI / 2, tint: [1.35, 1.25, 1.2] }); // prettier-ignore
       }
       if (name === 'rim') {
         const { x, y, r } = toy.ring,

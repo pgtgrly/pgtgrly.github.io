@@ -6,14 +6,15 @@ import { WATER } from './land.js';
 import { LAMPS, SEATS } from './wild/jeep.js';
 
 const FORD = [
-  // where the jeep goes, by the hour
-  [1.1, 19, -26.5],
-  [1.24, 23.4, -31],
-  [1.42, 27.6, -38.6],
-  [1.62, 32.6, -44.4],
-  [1.8, 40.2, -51.6],
-  [1.97, 40.9, -57.2],
-];
+    // where the jeep goes, by the hour
+    [1.1, 19, -26.5],
+    [1.24, 23.4, -31],
+    [1.42, 27.6, -38.6],
+    [1.62, 32.6, -44.4],
+    [1.8, 40.2, -51.6],
+    [1.97, 40.9, -57.2],
+  ],
+  PAST = 2.19; // where they are behind you
 
 export function river({ yard, land, air, tall, noise, rings }) {
   const hers = tall ? { x: 5.0, z: -33.6, yaw: -PI / 2 + 0.06 } : { x: 6.4, z: -34.4, yaw: -PI / 2 + 0.1 };
@@ -86,6 +87,16 @@ export function river({ yard, land, air, tall, noise, rings }) {
     const c = [1, 2].map((d) => 0.5 * (2 * a[d] + (b[d] - p[d]) * k + (2 * p[d] - 5 * a[d] + 4 * b[d] - q[d]) * k * k + (3 * a[d] - p[d] - 3 * b[d] + q[d]) * k ** 3)); // prettier-ignore
     return c;
   };
+  // once you have gone by they start again, and overtake you: from behind, past your shoulder and off into the dusk
+  const ahead = (u, way) => {
+    const p = way.path(u),
+      d = [p.look[0] - p.at[0], p.look[2] - p.at[2]],
+      n = hypot(...d),
+      k = (u - PAST) / 0.27,
+      far = -5 + 21 * k + 29 * k * k,
+      side = (tall ? 2.3 : 3.4) - (tall ? 1.7 : 1.4) * ease(k * 2.4) - 5 * max(0, k - 0.45);
+    return [p.at[0] + (d[0] / n) * far - (d[1] / n) * side, p.at[2] + (d[1] / n) * far + (d[0] / n) * side];
+  };
   const me = {
     giraffe,
     jeep,
@@ -93,6 +104,8 @@ export function river({ yard, land, air, tall, noise, rings }) {
     croc,
     on,
     lamps: () => LAMPS.map(on),
+    // seen from behind there are two red ones
+    tail: () => (jeep.on && jeep.x && me.gone ? [-0.6, 0.6].map((x) => on([x, 0.66, -1.84])) : []),
     drink() {
       thirst = 0;
     },
@@ -139,7 +152,7 @@ export function river({ yard, land, air, tall, noise, rings }) {
       else if (turn === 0 && u > 1.8) me.call(run);
       else if (turn === 1 && u > 1.92 && horn > 1.6) me.call(run);
     },
-    step(dt, u, t, eye) {
+    step(dt, u, t, eye, way) {
       thirst += dt;
       horn += dt;
       bark += dt;
@@ -160,20 +173,21 @@ export function river({ yard, land, air, tall, noise, rings }) {
       if (giraffe.more.down < 0.5) drops = 0;
 
       /* ---- the jeep ---- */
-      jeep.on = u > 1.06 && u < 2.44;
+      jeep.on = u > 1.06 && u < 2.47;
+      const off = (me.gone = u > PAST);
       if (jeep.on) {
-        const [x, z] = along(u),
+        const [x, z] = off ? ahead(u, way) : along(u),
           before = [jeep.x, jeep.z],
           moved = hypot(x - before[0], z - before[1]);
         if (moved > 3) Object.assign(jeep, { x, z });
         jeep.x = x;
         jeep.z = z;
-        const [x2, z2] = along(min(1.97, u + 0.02)),
-          [x1, z1] = along(max(1.1, u - 0.02));
+        const [x2, z2] = off ? ahead(u + 0.01, way) : along(min(1.97, u + 0.02)),
+          [x1, z1] = off ? ahead(u - 0.01, way) : along(max(1.1, u - 0.02));
         const yaw = atan2(x2 - x1, z2 - z1),
-          park = ease((u - 1.89) / 0.1);
+          park = off ? 0 : ease((u - 1.89) / 0.1);
         const goal = mix(yaw, me.parked, park);
-        jeep.steer = max(-1, min(1, (goal - jeep.yaw) * 4));
+        jeep.steer = max(-1, min(1, sin(goal - jeep.yaw) * 4));
         jeep.yaw = goal;
         const ground = land.height(x, z),
           deep = WATER - 0.62;
@@ -195,6 +209,7 @@ export function river({ yard, land, air, tall, noise, rings }) {
         jeep.nod = soft(jeep.nod, atan2(rear - front, 2.02), dt, 7);
         jeep.speed = soft(jeep.speed, dt ? min(9, moved / dt) : 0, dt, 5);
         jeep.roll += moved / 0.4;
+        jeep.lamps = me.gone ? 1 : 0.25;
         jeep.rock = 0.02 * sin(t * 9) * min(1, jeep.speed) + 0.006 * sin(t * 31);
         const wet = ground < WATER - 0.12;
         if (wet && moved > 0.01 && t - splashed > 0.09) {

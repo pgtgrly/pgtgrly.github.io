@@ -179,10 +179,10 @@ const DAY = [
     night: 1,
   },
   {
-    u: 3.65,
+    u: 3.624,
     sun: [-1.3, 0],
     glow: [0, 0, 0],
-    above: light('#5a78c0', 0.42),
+    above: light('#5a78c0', 0.6),
     beyond: light('#4a62b0', 0.4),
     feet: 1,
     cast: 0,
@@ -194,7 +194,7 @@ const DAY = [
     lift: 0.24,
     sky1: light('#16285c', 0.3),
     sky2: light('#050a1e', 0.3),
-    moon: 0.62,
+    moon: 0.95,
     night: 1,
   },
   {

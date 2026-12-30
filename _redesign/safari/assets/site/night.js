@@ -106,6 +106,20 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
     if (!hides)
       others2.push({ x, z, h: 0.3 + dice() * 0.9, when, seed: dice(), ink: INKS[floor(dice() * 8)] });
   }
+  // the small ones that live in the grass right in front of you
+  for (const [when, far, side] of [
+    [2.5, 4.4, -0.9],
+    [2.55, 3.6, 0.8],
+    [2.58, 5.2, -0.4],
+    [2.62, 4.2, -1.1],
+    [2.66, 3.4, 0.5],
+    [2.68, 5, 1.2],
+  ]) {
+    const p = path.path(when + 0.05),
+      e = [p.look[0] - p.at[0], p.look[2] - p.at[2]],
+      n = hypot(...e);
+    others2.push({ x: p.at[0] + (e[0] / n) * far - (e[1] / n) * side, z: p.at[2] + (e[1] / n) * far + (e[0] / n) * side, h: 0.2, when, seed: dice(), ink: GOLD, w: 0.12 }); // prettier-ignore
+  }
   // the lamps of the jeep that you sit in
   const beam = { at: [0, 0, 0], to: [0, 0, -1], wide: tall ? 1.12 : 1.7, high: tall ? 1.05 : 0.8, power: 0, ink: [1.3, 0.95, 0.58], air: 0.0022 }; // prettier-ignore
   let closer = 0; // he comes, when nobody can see it
@@ -331,7 +345,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
         const hush = 1 - ease((u - HUSH) / 0.012);
         for (const o of others2) {
           const k = beam.power * 0.9 * ease((u - o.when) / 0.012) * hush;
-          if (k > 0.02) pair(cards, o.x, land.height(o.x, o.z) + o.h, o.z, 0.34, o.ink, k, min(lids(o.seed, t), clip((u - o.when) / 0.01))); // prettier-ignore
+          if (k > 0.02) pair(cards, o.x, land.height(o.x, o.z) + o.h, o.z, o.w ?? 0.34, o.ink, k, min(lids(o.seed, t), clip((u - o.when) / 0.01))); // prettier-ignore
         }
         for (const a of verge) if (a.up2 && a.seen & 1) shine(cards, a, eye, beam.power * hush * 1.1, t);
       }

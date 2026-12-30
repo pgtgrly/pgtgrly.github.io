@@ -23,7 +23,7 @@ import { studio as studioOn } from './studio.js';
 import { nameRows } from './words.js';
 import { hour } from './hours.js';
 import { way, LAND, BACK } from './way.js';
-import { FIELD, FLIES } from './cards.js';
+import { FIELD, FLIES, BURNS } from './cards.js';
 import * as elephant from './wild/elephant.js';
 import * as giraffe from './wild/giraffe.js';
 import * as zebra from './wild/zebra.js';
@@ -223,7 +223,7 @@ async function start() {
       if (up) basket.step(dt, { night: up === 'night', end: night.end });
       run.step(dt, u, pose.at);
       herd.step(dt, u, pose.at);
-      river.step(dt, u, s.t, pose.at);
+      river.step(dt, u, s.t, pose.at, path);
       night.step(dt, u, s.t, pose);
       if (u > 1.5 && u < 2.5) {
         const f = s.frames[2],
@@ -236,7 +236,7 @@ async function start() {
         );
         // on the bank they look at you, then at whatever is being played
         const { botch: b, fetch: f2 } = river.crew;
-        b.look = f2.look = u > 1.94 ? studio.look : u > 1.74 ? pose.at : null;
+        b.look = f2.look = u > 2.17 ? pose.at : u > 1.94 ? studio.look : u > 1.74 ? pose.at : null;
         if (!s.calm) river.scare(u, herd.run);
       } else studio.step(dt, u, 0, 0);
       yard.step(dt);
@@ -274,6 +274,8 @@ async function start() {
       yard.show(sees);
       river.show(st, yard.kinds, turns, t);
       studio.draw(u);
+      for (const p of river.tail())
+        st.cards.put(FIELD.glow, BURNS, p[0], p[1], p[2], 0.9, 0.9, [1, 0.12, 0.05, 0.9]);
       const up = u < LAND || u >= BACK;
       run.draw(u, eye);
       if (up) {
