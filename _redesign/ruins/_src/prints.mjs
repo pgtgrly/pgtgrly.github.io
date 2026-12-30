@@ -3,7 +3,7 @@
 //
 //     node _redesign/ruins/_src/prints.mjs <folder with the upright pictures> <folder with the wide ones> [pup.png]
 //
-// Each folder holds, for every place on the walk (0, 0.5, 1 … 6): `<place>-dim.png` and `<place>-lit.png` (the star asleep
+// Each folder holds, for every place on the walk (see PLACES): `<place>-dim.png` and `<place>-lit.png` (the star asleep
 // and awake), `<place>.f32` (how far away the city is, in metres, at every knot of a net of nx by ny meshes, from the bottom
 // left) and `<place>.json` (nx, ny, and the camera: p, its projection, and m, where it stands, both by columns).
 // pup.png has Fetch in 28 cells of 480 x 440, 7 in a row: 8 of the trot from behind, 8 from the side, 4 sitting, 2 sitting
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const { createCanvas, loadImage } = await import(process.env.CANVAS ?? '@napi-rs/canvas');
 const [up, wide, pup] = process.argv.slice(2);
-const PLACES = [0, 0.5, 1, 2, 3, 4, 5, 5.45, 6],
+const PLACES = [0, 0.5, 1, 2, 2.47, 3, 3.45, 4, 5, 5.45, 6],
   GOOD = 58;
 const out = (name) => fileURLToPath(new URL(`../assets/site/prints/${name}`, import.meta.url));
 mkdirSync(out(''), { recursive: true });

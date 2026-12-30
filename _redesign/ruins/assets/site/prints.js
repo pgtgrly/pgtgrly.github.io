@@ -19,7 +19,8 @@ const root = document.documentElement,
 const SPARE = 1.14, // how much more than the window a picture shows, in height
   MOST = 1.6, // dots to a pixel
   DOTS = 8e5, // and to a frame
-  KNOT = 7; // numbers
+  KNOT = 7, // numbers
+  TURN = 0.3; // how far into its stretch of the page a place is reached: as in kit/world.js
 
 /* ---- the light ---- */
 const VERTEX = `
@@ -583,7 +584,8 @@ export async function hang() {
     while (i > 0 && scrollY < tops[i]) i--;
     // the last stop ends where the page does
     const end = i === stops.length - 1 ? tops[i + 1] - innerHeight : tops[i + 1],
-      v = min(6, i + min(1, max(0, (scrollY - tops[i]) / max(1, end - tops[i]))));
+      p = i + min(1, max(0, (scrollY - tops[i]) / max(1, end - tops[i]))),
+      v = min(6, p < 1 ? p * (1 - TURN) : p - TURN);
     return still ? Math.round(v) : pace(v);
   }
   let frames = 0;
