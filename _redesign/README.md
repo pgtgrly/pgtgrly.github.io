@@ -20,6 +20,7 @@ Everything is one command, and none of it needs an assistant. From the top of th
 | know if I broke something | `check --changed`, or `check mill` |
 | check everything | `check`. It takes a while; `check --read` takes a minute or two and leaves the browser out |
 | know what is slow | `time`, or `time --phone` with a phone on the same wifi |
+| know if a world is light enough for a weak phone | `count mill`. It counts work, so it needs no graphics card |
 | know if it got faster | `time --compare` |
 | make one lighter | `shrink` to see what can go, `shrink mill --do` to do it |
 | rest a world, or bring it back | `rest mill`, `wake mill` |
@@ -36,6 +37,7 @@ For a quick check of the shared controls, run these from the top of the repo wit
 | Studio choices, including interrupted changes and reduced motion | `node _redesign/_tools/browser/selector.mjs` |
 | Blog, Résumé and Studio as the opening row moves away and returns, including keyboard focus | `node _redesign/_tools/browser/menu-test.mjs` |
 | Swipes in both directions, with and without a map blocking the centre | `node _redesign/_tools/browser/swipe-test.mjs` |
+| How a page finds out how much a device can draw, and which worlds a weak phone gets | `node _redesign/_tools/browser/level.mjs` |
 | Phone text shadows in each built world, the blog and a post | `node _redesign/_tools/browser/lettering.mjs` |
 
 Use `worlds check` for the scenes themselves. For timing on a Mac and a phone on the same Wi-Fi, the [Mac launcher](_tools/mac/start.sh) gives the full Terminal command. Its `--time` mode runs both passes and keeps the results on that Mac.
@@ -45,6 +47,7 @@ What it needs: Python 3, Ruby and Bundler for all of it. For anything that opens
 - **It works on a copy** in your temporary folder: at most five trial builds, about 60 MB each for the whole site. `worlds tidy` clears them. Only `new`, `font`, `picture`, `shrink --do`, `rest`, `wake`, `notice` and `put` change the repo, and none of them commits.
 - **`check` finds faults**, and ends with an error if there are any. A slow world is not a fault: `time` marks it, and says how far over budget it is. The budgets are in `_tools/budgets.json`.
 - **`time` needs a real screen and a graphics card.** Leave its window in front. The numbers are kept in `_tools/times.json`, so commit that file to compare later.
+- **`count` is for weak phones.** It opens a world on a small, slow phone that isn't there and counts what it asks for: programs, pictures, dots and standstills. A world that is over no limit may say `light: true` in its `look.yml`. Weak phones get those worlds first, and from then on `worlds check` counts it as well. The limits are under `light` in `_tools/budgets.json`.
 - **Scripts and styles are made smaller by themselves** when the site is put together: comments and spare spaces go. Line numbers stay, so an error that Analytics reports points at the right line of your file.
 - **To make a good one,** read [MAKING.md](MAKING.md) first. It's short.
 

@@ -7,7 +7,8 @@ import { browser } from './open.mjs';
 const origin = 'https://workshop.invalid/';
 const source = (file) => readFile(new URL('../../_base/' + file, import.meta.url), 'utf8');
 const head = await source('_includes/site-head.html');
-const pick = head.match(/<script>[\s\S]*?<\/script>/g)?.find((script) => script.includes('data-low-power'));
+assert.ok(head.includes('{% include level.html %}'), 'The head no longer makes the first guess');
+const pick = (await source('_includes/level.html')).match(/<script>[\s\S]*?<\/script>/)?.[0];
 assert.ok(pick, 'Missing early device check');
 const scripts = new Map();
 for (const file of ['surface', 'reader', 'journey', 'apps', 'words', 'changes']) {
@@ -20,7 +21,7 @@ try {
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     deviceScaleFactor: 3,
-    reducedMotion: 'reduce',
+    reducedMotion: 'no-preference',
   });
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -58,11 +59,12 @@ try {
   });
   const cases = [
     [{}, false],
+    [{ cores: 4 }, false], // every iPhone: four cores, and no word about its memory
+    [{ cores: 8, memory: 4 }, true], // a cheap Android phone
     [{ cores: 8, memory: 8 }, false],
     [{ cores: 4, memory: 8 }, false],
-    [{ cores: 4 }, true],
     [{ cores: 8, memory: 2 }, true],
-    [{ cores: 2, memory: 16 }, true],
+    [{ cores: 2, memory: 16 }, false], // not enough to go by. Its frames will say
     [{ cores: 8, network: { saveData: true } }, true],
     [{ cores: 2, memory: 2 }, false, '&quality=full'],
     [{ cores: 8 }, false, '&quality=lower'],

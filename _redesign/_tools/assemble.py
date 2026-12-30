@@ -60,11 +60,11 @@ os.symlink('_posts', f'{OUT}/content/_remix_posts') # every post a second time, 
 assert 'remix_posts:' in read(f'{OUT}/_config.yml'), '_config.yml has to name the collections talks, apps and remix_posts'
 
 # --- what every page shares
-B = f'{SRC}/_base'; SHARED = ('words', 'speller', 'apps', 'changes', 'marks', 'faces', 'telemetry', 'reader', 'page-turns', 'exits', 'site-menu', 'dwell', 'linking', 'surface', 'visible', 'journey', 'paintbox') # small modules that every design reads from the same place
+B = f'{SRC}/_base'; FOLDERS = ('sound', 'stage', 'toys'); SHARED = ('words', 'speller', 'apps', 'changes', 'marks', 'faces', 'telemetry', 'reader', 'page-turns', 'exits', 'site-menu', 'dwell', 'linking', 'surface', 'visible', 'journey', 'paintbox') # small modules that every design reads from the same place
 shared = lambda s: re.sub(rf'/assets/site/({"|".join(SHARED)})\.js', PARTS + r'/\1.js', s).replace('/assets/site/studio-mark.svg', PARTS + '/studio-mark.svg')
 piece = lambda f, s: put('_includes/remix/' + f, parts_of(inside(s)))
 for f in ('apps.html', 'content.html', 'front.html', 'draw.html', 'direct.html', 'about-data.html'): piece(f, read(f'{LIVE}/{f}'))
-for f in ('person.html', 'post-data.html', 'inner-nav.html', 'inner-end.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html', 'exits.html', 'site-links.html', 'name-first.html'): piece(f, shared(words(read(f'{B}/_includes/{f}'))).replace('site.data.look.', 'page.look.'))
+for f in ('level.html', 'person.html', 'post-data.html', 'inner-nav.html', 'inner-end.html', 'game.html', 'app.html', 'app-words.html', 'apps-start.html', 'apps-end.html', 'exits.html', 'site-links.html', 'name-first.html'): piece(f, shared(words(read(f'{B}/_includes/{f}'))).replace('site.data.look.', 'page.look.'))
 piece('telemetry.html', shared(read(f'{B}/_includes/telemetry.html')))
 head = words(read(f'{B}/_includes/site-head.html')); early = re.search(r'\{%- assign early = .*?\{%- endif %\}\n', head, flags=re.S); assert early
 head = head.replace(early.group(0), '').replace('site.data.look.', 'page.look.')
@@ -86,7 +86,7 @@ head = head.replace(css, '''{% if page.look %}<meta name="theme-color" content="
 {% elsif page.pick != false %}{% include pick.html %}
 <noscript><link rel="stylesheet" href="/remix/parts/base.css"><link rel="stylesheet" href="/remix/parts/plain.css"></noscript>
 {% endif %}'''); head = head.replace('{% include telemetry.html %}', "{% unless here_is_front and page.look == nil and page.plain == nil %}{% include telemetry.html %}{% endunless %}") # the front page hands over to a design, which counts the visit
-assert head.count('/assets/site/type/') == 2; head = head.replace('/assets/site/type/', WORLDS + '/{{ page.look.name }}/type/').replace('/assets/site/sound/', PARTS + '/sound/').replace('/assets/site/tune.js', WORLDS + '/{{ page.look.name }}/tune.js'); assert '/assets/site/' not in head, head
+assert head.count('/assets/site/type/') == 2; head = head.replace('/assets/site/type/', WORLDS + '/{{ page.look.name }}/type/').replace('/assets/site/sound/', PARTS + '/sound/').replace('/assets/site/stage/', PARTS + '/stage/').replace('/assets/site/tune.js', WORLDS + '/{{ page.look.name }}/tune.js'); assert '/assets/site/' not in head, head
 piece('site-head.html', FIND + head)
 for f, to in (('_layouts/post.html', '_layouts/remix-post.html'), ('blog/index.html', 'remix/blog/index.html'), ('404.html', 'remix/404.html')):
     s = words(read(f'{B}/{f}')); assert '{% include inner-top.html %}' in s and '{% include scene-end.html %}' in s
@@ -105,7 +105,8 @@ for f in ('icon.svg', 'icon.png'): shutil.copy(f'{LIVE}/{f}', f'{OUT}{HOME}/{f}'
 if os.path.exists(f'{LIVE}/og.jpg'): shutil.copy(f'{LIVE}/og.jpg', f'{AT}/og.jpg')
 for f in SHARED: put(f'remix/parts/{f}.js', inside(read(f'{B}/assets/site/{f}.js')))
 shutil.copy(f'{B}/assets/site/studio-mark.svg', f'{AT}/studio-mark.svg')
-shutil.copytree(f'{B}/assets/site/sound', f'{AT}/sound')
+for d in FOLDERS:
+    for f in (sorted(os.listdir(f'{B}/assets/site/{d}')) if os.path.isdir(f'{B}/assets/site/{d}') else []): put(f'remix/parts/{d}/{f}', read(f'{B}/assets/site/{d}/{f}'))
 if os.path.isdir(f'{B}/assets/site/fonts'): shutil.copytree(f'{B}/assets/site/fonts', f'{AT}/fonts')
 KIT = f'{SRC}/_kit/assets/site/kit'; shutil.copytree(KIT, f'{AT}/kit', ignore=shutil.ignore_patterns('start.js')); START = read(f'{KIT}/start.js').replace("'../surface.js'", f"'{PARTS}/surface.js'"); assert "import('../scene.js')" in START
 
@@ -130,12 +131,13 @@ for n, look in zip(names, read_looks(names)):
         # never waits on a second, sequential stylesheet request.
         if at == 'site.css' and '/assets/site/folio.css' in s:
             s = s.replace("@import url('/assets/site/folio.css');", notice.without(read(f'{B}/assets/site/folio.css')))
-        s = s.replace('/assets/site/kit/start.js', f'{WORLDS}/{n}/start-kit.js').replace('/assets/site/kit/', PARTS + '/kit/').replace('/assets/site/sound/', PARTS + '/sound/').replace('/assets/site/base.css', PARTS + '/base.css').replace(r'\/assets\/site\/', r'\/remix\/')
+        s = s.replace('/assets/site/kit/start.js', f'{WORLDS}/{n}/start-kit.js').replace('/assets/site/kit/', PARTS + '/kit/').replace('/assets/site/base.css', PARTS + '/base.css').replace(r'\/assets\/site\/', r'\/remix\/')
+        for d in FOLDERS: s = s.replace(f'/assets/site/{d}/', f'{PARTS}/{d}/')
         s = inside(shared(s)).replace('/assets/site/', f'{WORLDS}/{n}/')
         # a script names other files from where it stands itself: only what lies at the top is shared, not a file of the same name in a folder of its own
         def beside(m):
             to = os.path.normpath(os.path.join(os.path.dirname(at), m[2])); top = to.split('/')[0]
-            return f"{m[1]}{PARTS}/{to}" if top in ('kit', 'sound') or to in {f + '.js' for f in SHARED} else m[0]
+            return f"{m[1]}{PARTS}/{to}" if top in ('kit', *FOLDERS) or to in {f + '.js' for f in SHARED} else m[0]
         return re.sub(r"""(['"`])(\.\.?/[\w./-]*)""", beside, s) if js else s
     # Liquid files: words from content/, this design's own files, its own data
     inc = {f for f in os.listdir(f'{D}/_includes')} if os.path.isdir(f'{D}/_includes') else set()
@@ -166,6 +168,7 @@ for n, look in zip(names, read_looks(names)):
             p = os.path.join(d, f); r = os.path.relpath(p, A); own.add(r); assert r not in ('blog-pages.js', 'index.html', 'start-kit.js'), (n, 'has a file with a name this script needs', r)
             if f.endswith(('.js', '.mjs', '.css', '.json', '.svg')) and 'three' not in f: t = read(p); t = re.sub(r'^---\n.*?---\n', lambda m: m[0] + FIND, liquid(t), flags=re.S) if t.startswith('---\n') else t; put(f'remix/worlds/{n}/{r}', path(t, f.endswith(('.js', '.mjs')), r)) # a file that Jekyll fills in needs to find the words too
             else: bring(p, f'{OUT}{WORLDS}/{n}/{r}')
+    assert not {f.split('/')[0] for f in own if '/' in f} & {'kit', *FOLDERS}, (n, 'has a folder with the name of a shared one')
     assert not own & {f + '.js' for f in SHARED}, (n, 'has a file with the name of a shared one', own & {f + '.js' for f in SHARED})
     if kit and 'scene.js' in own: put(f'remix/worlds/{n}/start-kit.js', START.replace("import('../scene.js')", f"import('{WORLDS}/{n}/scene.js')"))
     for f in os.listdir(f'{D}/assets') if os.path.isdir(f'{D}/assets') else []: assert f == 'site', (n, 'has files outside assets/site', f)
@@ -181,6 +184,8 @@ elif not said: put('content/looks.yml', '# The worlds that visitors can get, one
 elif new and not AGAIN: put('content/looks.yml', said + ''.join(f'- {n}\n' for n in new))
 elif new: print('Not in content/looks.yml, so nobody gets them yet:', ', '.join(new), ' Put them in with: _redesign/_tools/worlds wake', ' '.join(new))
 for top in (OUT + WORLDS, AT): squeeze.folder(top) # smaller scripts and styles: no comments, no spare spaces, every line where it was
+light = [n for n, look in zip(names, read_looks(names)) if look.get('light') is True] # they have passed `worlds count`, so a weak phone gets them first
+put('_includes/remix/draw.html', read(f'{LIVE}/draw.html').replace('/*LIGHT*/[]', json.dumps(light)))
 put('_includes/remix/pick.html', read(f'{LIVE}/pick.html').replace('/*ASKS*/', ', '.join('{{ ' + e + ' | jsonify }}' for e in asks)))
 notice.folder(OUT, leave=['content/'] if AGAIN else []) # every page, script and style says whose it is, also the ones made here
 if shutil.which('node'): # does every import lead somewhere? A world with a broken one shows only its words
