@@ -582,6 +582,9 @@ html[data-starting] .front #first-view {
   :is(.lit, .developing) .longer .aside + .aside.aside.aside.aside {
     margin-inline: auto clamp(1.6rem, 5vw, 6rem);
   }
+  :is(.lit, .developing) .longer .aside:first-child.aside.aside.aside {
+    margin-inline: clamp(1.6rem, 5vw, 6rem) auto;
+  }
   .front .stop:not(.flame, .night) .view {
     height: 100svh;
   }
