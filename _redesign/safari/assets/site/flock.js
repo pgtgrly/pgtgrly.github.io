@@ -102,7 +102,9 @@ export function flock({ st, air, tall, full, next, noise }) {
     close = 0, // in a wide window they come together round you when they leave the name
     W = 1,
     slide = 0,
-    time = 0;
+    time = 0,
+    span = 40, // m from the first letter to the last
+    came = 9; // s since they came into the picture
   const pokes = []; // where a finger was
 
   return {
@@ -189,6 +191,8 @@ export function flock({ st, air, tall, full, next, noise }) {
           if (night) sleep(all.at(-1));
         }
       }
+      const far = all.map((a) => a.gx);
+      span = max(...far) - min(...far);
       for (const k of Object.values(kinds)) {
         k.list = all.filter((a) => a.name === k.name);
         k.data = new Float32Array(max(1, k.list.length) * NUMBERS);
@@ -219,9 +223,10 @@ export function flock({ st, air, tall, full, next, noise }) {
       }
       noise('herd');
     },
-    // `loose` lets the letters go
-    step(dt, { loose = 0, still = false } = {}) {
+    // `loose` lets the letters go. `late`: nobody has seen them yet, and they are still on their way, far out on the left
+    step(dt, { loose = 0, still = false, late = false } = {}) {
       time += dt;
+      came = late ? 0 : came + dt;
       if (!still) slide += FAST * dt;
       for (const p of pokes) {
         p.t += dt;
@@ -264,6 +269,12 @@ export function flock({ st, air, tall, full, next, noise }) {
           gx += loose * 9 * sin(time * 0.33 + q);
           gz += loose * 7 * sin(q * 7 + time * 0.2);
         }
+        // the first ones are the end of the name. The last ones have the shortest way, and still come last
+        const wait = 1 - ease((came - 0.2 * a.seed) / 0.3);
+        if (wait > 0) {
+          gx -= span * (0.3 + 0.8 * a.seed) * wait;
+          gz += 9 * sin(q * 5) * wait;
+        }
         let fx = (gx - a.x) * stiff - a.vx * 4.2,
           fz = (gz - a.z) * stiff - a.vz * 4.2;
         const flee = (x, z, wide, hard, hop) => {
@@ -279,7 +290,7 @@ export function flock({ st, air, tall, full, next, noise }) {
           if (hop && a.hop > 1.2 && a.seed < 0.5) a.hop = 0;
         };
         for (const p of pokes) flee(p.x, p.z, p.wide * ease(p.t / 0.18), 21 * p.wide * (1 - ease((p.t - 1.2) / 2)), p.t < 0.3); // prettier-ignore
-        const most = 95;
+        const most = came < 1.6 ? 380 : 95; // nobody strolls into this picture
         fx = max(-most, min(most, fx));
         fz = max(-most, min(most, fz));
         a.vx += fx * dt;
@@ -287,7 +298,7 @@ export function flock({ st, air, tall, full, next, noise }) {
         a.x += a.vx * dt;
         a.z += a.vz * dt;
         a.hop += dt;
-        const go = still ? 0 : FAST + a.vx;
+        const go = still ? 0 : min(2 * FAST, FAST + a.vx); // legs can't be faster than that
         a.t += (go * dt) / (3.7 * a.size);
       }
     },

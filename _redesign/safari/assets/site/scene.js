@@ -54,9 +54,10 @@ if (
   })
 )
   start().catch((error) => {
-    document.documentElement.classList.remove('lit', 'developing');
+    document.documentElement.classList.remove('js', 'lit', 'developing');
     console.error(error);
   });
+else document.documentElement.classList.remove('js'); // the words are all there is, and nobody waits for more
 
 // Models are made in very small steps, for weak phones. Everybody else takes several of them at once
 const several = (make) =>
@@ -242,7 +243,7 @@ async function start() {
       if (soon && stand.fit !== soon) gather(s, soon);
       open.step(up === 'night' ? 0 : flock.slide, Boolean(up));
       for (const w of wood) w.on = !up;
-      if (up) flock.step(dt, { loose: up === 'day' ? ease((u - 0.1) / 0.2) : 0, still: up === 'night' });
+      if (up) flock.step(dt, { loose: up === 'day' ? ease((u - 0.1) / 0.2) : 0, still: up === 'night', late: up === 'day' && !s.held && !s.calm && window.loading?.on }); // prettier-ignore
       if (up === 'day' && !s.calm) flock.dust(dt);
       if (up) basket.step(dt, { night: up === 'night', end: night.end });
       run.step(dt, pose.u, pose.at);
@@ -354,7 +355,10 @@ async function start() {
         flash: ease((u - 2.4) / 0.02) * (1 - ease((u - 2.455) / 0.03)),
       });
     },
-    level() {},
+    // from now on nobody runs: they are put where they belong
+    level() {
+      stand.fit = null;
+    },
     // a finger on the picture
     tap(s, x, y) {
       const { p, d, far, ground } = touch(s, x, y);
@@ -395,7 +399,16 @@ async function start() {
   build(size);
   await breath();
   if (!held) await next.hurry((j) => j.at === 0);
+  // the page opens once everything on the way down is made: whoever scrolls then never waits for a lion
+  let made;
+  const pieces = queue.left;
+  window.loading?.wait(new Promise((go) => (made = go)));
   const s = await drive(gl, canvas, plan);
+  if (window.loading?.on) {
+    const count = setInterval(() => window.loading.to(1 - queue.left / pieces), 200);
+    window.loading.opened.then(() => clearInterval(count));
+    next.hurry().finally(made);
+  } else made();
   if (!held && !s.calm) {
     s.t = 0;
   }

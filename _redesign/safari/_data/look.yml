@@ -2,6 +2,7 @@
 title: "Safari"
 says: "A herd runs until it is the name. You come down among it, cross a river on the backs of hippos, and after dark a lamp finds the same herd, whose eyes write the name again."
 theme_color: "#150c12"
+name_first: true
 first_ink: "#fff2d7"
 gl: true
 light: true
