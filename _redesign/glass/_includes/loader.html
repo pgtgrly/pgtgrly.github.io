@@ -5,7 +5,7 @@
 .back { background: radial-gradient(70% 44% at 50% 29%, #22202e, #0c0c14 60%, #07070c); }
 .box svg { fill: none; }
 .pane { stroke: #05050a; stroke-width: 7; stroke-linejoin: round; }
-.beam { position: absolute; left: 50%; top: 27svh; width: min(80vw, 24rem); height: 70svh; margin-left: calc(min(80vw, 24rem) / -2); clip-path: polygon(22% 0, 78% 0, 130% 100%, -30% 100%); background: linear-gradient(90deg, #c9203a33, #e8a51f38, #1f9a5a2b, #2a55c933); opacity: calc(var(--p) * 0.85); }
+.beam { position: absolute; left: 50%; top: 27svh; width: min(80vw, 24rem); height: 70svh; margin-left: calc(min(80vw, 24rem) / -2); clip-path: polygon(22% 0, 78% 0, 130% 100%, -30% 100%); background: linear-gradient(90deg, #c9203a33, #e8a51f38, #1f9a5a2b, #2a55c933); opacity: calc(var(--p) * 0.85); -webkit-mask: linear-gradient(#000 20%, #0000 92%); mask: linear-gradient(#000 20%, #0000 92%); }
 .motes { position: absolute; inset: 20svh 0 0; background: radial-gradient(#ffe9b866 1px, #0000 1.8px) 0 0 / 61px 83px, radial-gradient(#ffe9b840 1px, #0000 1.8px) 23px 47px / 97px 71px; animation: floats 9s infinite linear; will-change: transform; }
 @keyframes floats { to { transform: translate(61px, -83px); } }
 .halo { position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(closest-side, #ffd98a4d 50%, #0000); opacity: var(--p); }

@@ -15,7 +15,7 @@
 @keyframes ripples { 0%, 33% { transform: scale(0.02); opacity: 0; } 36% { opacity: 0.7; } 100% { transform: scale(1); opacity: 0; } }
 @keyframes ripples-late { 0%, 44% { transform: scale(0.02); opacity: 0; } 47% { opacity: 0.5; } 100% { transform: scale(0.72); opacity: 0; } }
 .cloud { position: absolute; left: 50%; top: calc(26svh + min(24vw, 11svh)); width: 14rem; height: 9svh; margin-left: -7rem; }
-.cloud i { position: absolute; left: var(--x); top: 0; width: 4.6rem; height: 100%; border-radius: 0 0 50% 50% / 0 0 90% 90%; background: radial-gradient(60% 70% at 50% 8%, #17161acc, #17161a4d 55%, #0000); transform-origin: 50% 0; transform: scale(calc(0.2 + var(--p) * var(--k))); }
+.cloud i { position: absolute; left: var(--x); top: 0; width: 4.6rem; height: 100%; border-radius: 0 0 50% 50% / 0 0 90% 90%; background: radial-gradient(50% 92% at 50% 0, #17161acc, #17161a4d 52%, #17161a00 96%); transform-origin: 50% 0; transform: scale(calc(0.2 + var(--p) * var(--k))); }
 #first-view[data-open] .cloud i { animation: spreads 0.8s both cubic-bezier(0.3, 0, 0.6, 1); }
 @keyframes spreads { 50% { opacity: 1; } to { transform: scale(7); opacity: 0; } }
 #first-view[data-open] .fall { animation: loader-out 0.1s both; }
