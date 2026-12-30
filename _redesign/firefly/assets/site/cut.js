@@ -73,13 +73,13 @@ flat in vec3 front, back;
 out vec4 o;
 
 // the page has words here: whatever flashes behind them does it quietly
-float quiet(vec2 p) {
+float behind(vec2 p, float reach) {
   float m = 0.0;
   for (int i = 0; i < 2; i++) {
     vec2 d = max(words[i].xy - p, p - words[i].zw);
-    m = max(m, 1.0 - smoothstep(-4.0, 84.0, length(max(d + 4.0, 0.0))));
+    m = max(m, 1.0 - smoothstep(-4.0, reach, length(max(d + 4.0, 0.0))));
   }
-  return 1.0 - hush * m;
+  return m;
 }
 ${STARS}
 vec3 lie(sampler2D map, vec2 v) {
@@ -126,7 +126,7 @@ void main() {
   // many lamps in one place don't add up to daylight
   L /= 1.0 + 0.5 * L;
   M.xy /= 1.0 + 0.6 * M.xy;
-  float still = quiet(p);
+  float still = 1.0 - hush * behind(p, 84.0);
   L *= still;
   M.xy *= mix(1.0, still, 0.7);
   vec3 haze = air + spill * M.x * 0.6 + warm * M.y * 0.5;
@@ -158,7 +158,9 @@ void main() {
     ${deep ? 'c += (green * F + warm * L.a) * pow(max(0.0, side * 0.7 + up * 0.5), 6.0) * 0.5 * how.y;' : ''}
     c = mix(c, haze, how.z);
     c = mix(c, body, colour.a);
+    // a letter in the jar is no letter of theirs: it goes out behind them
     if (colour.a > 0.98) t.a *= still * still;
+    else if (colour.a > 0.2) t.a *= 1.0 - 0.94 * behind(p, 14.0);
   }
   // too bright goes towards white and keeps its colour on the way
   float most = max(c.r, max(c.g, c.b));
@@ -225,9 +227,9 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
     frame = gl.createFramebuffer();
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, half, half, many);
   const sheets = Array.from({ length: many }, (_, i) => ({ i, rows: [], y: 0, fresh: false }));
-  function room(w, h) {
+  function room(w, h, loose = 1.4) {
     for (const page of sheets) {
-      let row = page.rows.find((r) => r.h >= h && r.h <= h * 1.4 && r.x + w <= side);
+      let row = page.rows.find((r) => r.h >= h && r.h <= h * loose && r.x + w <= side);
       if (!row) {
         if (page.y + h > side) continue;
         page.rows.push((row = { x: 0, y: page.y, h }));
@@ -238,7 +240,7 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       page.fresh = true;
       return at;
     }
-    throw new Error('no room for another cut-out');
+    return loose < 99 ? room(w, h, 99) : null;
   }
   const canvas = document.createElement('canvas'),
     spare = [];
@@ -253,10 +255,17 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
   return {
     fine,
     paint(w, h, draw, { ax = 0.5, ay = 0.5, fine: how = fine, corner = false } = {}) {
-      const scale = Math.min(how, (side - GAP * 2) / Math.max(w, h)),
-        W = Math.ceil(w * scale),
-        H = Math.ceil(h * scale),
+      let scale = Math.min(how, (side - GAP * 2) / Math.max(w, h)) / 0.8,
+        at = null,
+        W,
+        H;
+      // when it gets crowded, a little coarser
+      while (!at) {
+        scale *= 0.8;
+        W = Math.ceil(w * scale);
+        H = Math.ceil(h * scale);
         at = room(W + GAP, H + GAP);
+      }
       canvas.width = W;
       canvas.height = H;
       const c = canvas.getContext('2d');

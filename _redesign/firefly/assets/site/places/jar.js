@@ -81,7 +81,7 @@ export function jar(tools) {
     // the stump is a stage, and its bark holds the words
     const sk = (tall ? max(W * 1.24, 470 * k) : 560 * k) / 560;
     stuff.add('stump', cx, ground - 4 * k, Z - 0.6, sk, { haze: 0, close: 1.2 });
-    const below = tall ? words.h + H * 0.4 : H * 0.5;
+    const below = tall ? words.h + H * 0.8 : H * 0.5;
     for (let y = 70 * sk, i = 0; y < below; y += 215 * sk, i++)
       stuff.add('bark', cx, ground + y, Z - 0.62 - i * 0.02, sk * (1.02 + i * 0.035), {
         haze: 0,
@@ -92,7 +92,7 @@ export function jar(tools) {
       // on a wide window the words have a tree of their own
       const bw = (words.w + words.x) * 1.02,
         s = bw / 470;
-      for (let y = -0.1 * H, i = 0; y < H * 1.2 + words.h; y += 215 * s, i++)
+      for (let y = -1.4 * H, i = 0; y < H * 1.2 + words.h; y += 215 * s, i++)
         stuff.add('bark', bw * 0.44, y, Z + 0.7, s, { haze: 0, close: 1.2, flip: i % 2 > 0 });
       stuff.add('fern', bw * 0.92, H * 0.12, Z + 0.8, k * 0.9, { turn: 0.5, bend: 0.5, sway: 0.05 });
       stuff.add('fern', bw * 0.9, H * 0.99, Z + 0.9, k * 0.8, { turn: -0.7, bend: 0.5, sway: 0.05 });
@@ -146,19 +146,20 @@ export function jar(tools) {
       haze: 0,
       close: 1,
     });
+    const many = tall ? 6 : 6 + 2 * Math.ceil((W / H) * 1.6);
     for (let row = 0; row < 5; row++)
-      for (let i = 0; i < 6; i++)
+      for (let i = 0; i < many; i++)
         stuff.stand(
           'copse' + ((i * 3 + row) % 4),
-          (i - 2.5) * 7.4 + (row % 2) * 3.4,
+          (i - (many - 1) / 2) * 7.4 + (row % 2) * 3.4,
           -9 + row * 4.6 + r(),
           Z - 26 + row,
           0.05,
-          { haze: 0.34, flip: r() < 0.5, close: 5, part: i < 2.5 ? -1 : 1, tint: [0.46, 0.5, 0.74] },
+          { haze: 0.34, flip: r() < 0.5, close: 5, part: i < many / 2 ? -1 : 1, tint: [0.46, 0.5, 0.74] },
         );
     // the ground it stands on, and what one comes through on the way to it: all of that is behind us at the stop
     for (const [z, y] of [[Z - 2.4, 0.9], [Z - 7, 0.4], [Z + 6, 2.6], [Z + 13, 3.3]]) // prettier-ignore
-      for (const s of [-1, 1]) stuff.stand('slope', glass.x + s * 7.4, glass.y + y + 0.2 * s, z - 0.1 * s, 0.03, { haze: 0.03, close: 4, flip: s > 0 }); // prettier-ignore
+      for (const s of tall ? [-1, 1] : [-3, -1, 1, 3]) stuff.stand('slope', glass.x + s * 7.4, glass.y + y + 0.1 * s, z - 0.1 * s, 0.03, { haze: 0.03, close: 4, flip: s > 0 }); // prettier-ignore
     const perches = [];
     for (let i = 0; i < 16; i++) {
       const at = (i + r() * 0.7) / 16 - 0.5,

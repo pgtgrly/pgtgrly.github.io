@@ -7,6 +7,17 @@ export const WATER = '#0000ff'; // cut.js puts water wherever something is paint
 
 // A clump of trees, as wide as `w` and without an edge that could be seen: the foot at the bottom, the middle the highest.
 // Towards its foot it sinks into a violet dark, so that the next clump before it stands out.
+// no straight lower edge: it goes into the dark by itself, here sooner and there later
+function ragged(c, w, h, from, r) {
+  c.globalCompositeOperation = 'destination-out';
+  for (let x = 0; x < w; x += 8) {
+    const y = h * mix(from, from + 0.16, r());
+    c.fillStyle = wash(c, 0, y, 0, h - 1, 'rgba(0,0,0,0)', '#000');
+    c.fillRect(x, y, 8.5, h - y);
+  }
+  c.globalCompositeOperation = 'source-over';
+}
+
 export function copse(c, w, h, seed, { size = 30, palms = 1, tones = [0, 2, 3, 1, 4], stems = 1 } = {}) {
   const r = random(seed),
     top = (x) => h * (0.97 - 0.62 * max(0, 1 - (Math.abs(x / w - 0.5) / 0.5) ** 2.2) ** 0.7);
@@ -57,6 +68,7 @@ export function copse(c, w, h, seed, { size = 30, palms = 1, tones = [0, 2, 3, 1
   c.fillStyle = wash(c, 0, h * 0.3, 0, h, 'rgba(24,20,62,0)', 'rgba(24,20,62,.34)', 'rgba(20,18,56,.86)');
   c.fillRect(0, 0, w, h);
   c.globalCompositeOperation = 'source-over';
+  ragged(c, w, h, 0.82, r);
 }
 
 // leaves at the end of a great bough: round on every side, and ragged below
@@ -105,6 +117,10 @@ export function ridge(c, w, h, seed, ink = ['#2f6f74', '#1c4a5c']) {
   for (let x = 0; x <= w; x += 3) c.lineTo(x, y(x));
   c.lineTo(w, h);
   c.fill();
+  c.globalCompositeOperation = 'destination-out';
+  c.fillStyle = wash(c, 0, h * 0.7, 0, h - 1, 'rgba(0,0,0,0)', '#000');
+  c.fillRect(0, h * 0.7, w, h * 0.3);
+  c.globalCompositeOperation = 'source-over';
 }
 
 // Rice fields cut into the slope, each a mirror with a grassy rim. `w` by `h`, far edge at the top
@@ -334,6 +350,13 @@ export function slope(c, w, h, seed) {
   c.globalCompositeOperation = 'destination-out';
   c.fillStyle = wash(c, 0, h - 46, 0, h, 'rgba(0,0,0,0)', '#000');
   c.fillRect(0, h - 46, w, 46);
+  for (const [a, b] of [
+    [34, 0],
+    [w - 34, w],
+  ]) {
+    c.fillStyle = wash(c, a, 0, b, 0, 'rgba(0,0,0,0)', '#000');
+    c.fillRect(min(a, b), 0, 34, h);
+  }
   c.globalCompositeOperation = 'source-over';
 }
 
@@ -361,4 +384,5 @@ export function dyke(c, w, h, seed) {
     c.stroke();
   }
   c.globalAlpha = 1;
+  ragged(c, w, h, 0.66, r);
 }

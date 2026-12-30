@@ -99,18 +99,19 @@ export function under(tools) {
         flip: row % 2 > 0,
         tint: [0.4, 0.5, 0.7],
       });
+    const many = tall ? 7 : 7 + 2 * Math.ceil((W / H) * 1.4);
     for (let row = 0; row < 7; row++)
-      for (let i = 0; i < 7; i++)
+      for (let i = 0; i < many; i++)
         wood.stand(
           'copse' + ((i * 3 + row) % 4),
-          (i - 3) * 8.6 + (row % 2) * 4 + r() * 2,
+          (i - (many - 1) / 2) * 8.6 + (row % 2) * 4 + r() * 2,
           -13 + row * 5.2 + r(),
           -134 + row * 1.1,
           0.062,
           { haze: 0.3 - row * 0.03, flip: r() < 0.5, close: 8, tint: [0.5, 0.58, 0.72] },
         );
     // the ground
-    for (const [z, y] of [[-88, 7.4], [-109, 8.6], [-116, 6.4], [-121, 7.2], [-129, 6.6]]) for (const s of [-1, 1]) wood.stand('slope', sin(z) * 2 + s * 7.6, y + 0.3 * s, z - 0.1 * s, 0.03, { haze: 0.03, close: 5, flip: s > 0 }); // prettier-ignore
+    for (const [z, y] of [[-88, 7.4], [-109, 8.6], [-116, 6.4], [-121, 7.2], [-129, 6.6]]) for (const s of tall ? [-1, 1] : [-3, -1, 1, 3]) wood.stand('slope', sin(z) * 2 + s * 7.6, y + 0.15 * s, z - 0.1 * s, 0.03, { haze: 0.03, close: 5, flip: s > 0 }); // prettier-ignore
     /* ---- his leaf, and what is around it ---- */
     const k = max(0.8, min(1.5, H / 860)),
       px = tall ? W * 0.5 : W * 0.33,

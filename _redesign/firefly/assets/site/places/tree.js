@@ -6,6 +6,7 @@ import { giant, stilts, glitter } from '../paint/tree.js';
 import { clump } from '../paint/hill.js';
 import { boughs } from '../boughs.js';
 import { flies } from '../flies.js';
+import { flash } from '../beat.js';
 import { things } from '../things.js';
 import { BODY } from '../moods.js';
 
@@ -16,11 +17,12 @@ const Z = -80,
   MANY = { full: 60, light: 30, still: 30 };
 
 export function tree(tools) {
-  const { S, T, level, noise } = tools,
+  const { S, T, level, noise, clock } = tools,
     q = tools.flora.q, // it stands at the river too
     stuff = things(T, q),
     glow = boughs(tools, 29);
-  let host = null;
+  let host = null,
+    climb = []; // up the trunk, round and round
 
   function* paint() {
     q.giant = S.paint(640, 560, (c) => giant(c, 640, 560), { corner: true, ax: 0.5, ay: 0.95, fine: S.fine * 0.82 }); // prettier-ignore
@@ -66,8 +68,14 @@ export function tree(tools) {
     for (let i = 0; i < 14; i++) {
       const s = i % 2 ? 1 : -1,
         z = -62 - (i % 5) * 2.6;
-      stuff.stand(['grass0', 'fern', 'heart', 'grass2', 'plum', 'grass1', 'fern'][i % 7], s * (2.6 + r() * 5.4), FOOT + 0.9 + r() * 0.5, z, mix(0.013, 0.021, r()), i % 7 === 0 || i % 7 === 3 || i % 7 === 5 ? { upright: true, sway: 0.07, close: 3, flip: s > 0 } : { turn: -PI / 2 - s * 0.5 + (r() - 0.5) * 0.6, bend: -s * 0.6 * r(), sway: 0.06, close: 3 }); // prettier-ignore
+      stuff.stand(['grass0', 'fern', 'heart', 'grass2', 'plum', 'grass1', 'fern'][i % 7], s * (i % 7 === 0 || i % 7 === 3 ? 4.2 + r() * 4 : 2.6 + r() * 5.4), FOOT + 0.9 + r() * 0.5, z, mix(0.013, 0.021, r()), i % 7 === 0 || i % 7 === 3 || i % 7 === 5 ? { upright: true, sway: 0.07, close: 3, flip: s > 0 } : { turn: -PI / 2 - s * 0.5 + (r() - 0.5) * 0.6, bend: -s * 0.6 * r(), sway: 0.06, close: 3 }); // prettier-ignore
     }
+    const many = level() === 'full' ? 64 : 34;
+    climb = Array.from({ length: many }, (_, i) => {
+      const up = i / (many - 1),
+        a = i * 0.62;
+      return { x: x + sin(a) * mix(2.1, 1.05, Math.min(1, up * 3)) * (1 + up * up * 0.9), y: FOOT - 0.9 - up * 8.6 + r() * 0.3, z: Z + 0.5 + 0.6 * cos(a), r: mix(0.1, 0.17, r()), late: up * 0.34, dim: cos(a) > -0.35 ? 1 : 0 }; // prettier-ignore
+    }).filter((p) => p.dim);
     // single ones that have flown out of it, some of them close by
     host = flies(
       Array.from({ length: MANY[level()] }, (_, i) => {
@@ -107,7 +115,14 @@ export function tree(tools) {
       glow.draw(t, 1 + 0.04 * sin(t * 9));
       // and it falls down the trunk, on the roots
       const on = glow.lit(glow.list[20], t);
-      for (const [x, y, wide] of [[-1.7, 3.2, 3.6], [1.9, 2.2, 3.8], [-0.4, 6.4, 3], [2.2, 8.4, 2.6], [-2.4, 8.8, 2.4]]) T.light(0.9 + x, y, Z + 1.4, 0.1, BODY, on * 0.02, { throws: wide, power: 46 }); // prettier-ignore
+      for (const [x, y, wide] of [[-1.7, 3.2, 3.6], [1.9, 2.2, 3.8], [-0.4, 6.4, 3], [2.2, 8.4, 2.6], [-2.4, 8.8, 2.4]]) T.light(0.9 + x, y, Z + 1.4, 0.1, BODY, on * on * 0.02, { throws: wide, power: 40 }); // prettier-ignore
+      // they are the last to see it: it runs up the trunk behind the others
+      if (glow.called)
+        for (const p of climb) {
+          const f = flash(clock.at(t - p.late), clock.every);
+          if (t > glow.first + p.late - 0.24)
+            T.light(p.x, p.y, p.z, p.r, BODY, f, { throws: 0.8, power: 0.3, least: 2.4 });
+        }
       T.swarm(host);
     },
   };

@@ -153,9 +153,15 @@ export function valley(tools) {
       const z = -288 - row * 4.4,
         y = path.near(z)[1] + 4.6 - row * 0.3;
       for (let i = 0; i < 6; i++)
-        over.stand('copse' + ((i + row) % 4), (i - 2.5) * 5.2 + (row % 2) * 2.4 + r(), y + r() * 0.9, z - r(), 0.034, { close: 6, flip: r() < 0.5, haze: 0.05 }); // prettier-ignore
-      for (const s of [-1, 1])
-        over.stand('slope', s * 8.4, y + 0.3, z + 1.1, 0.034, { haze: 0.03, close: 4, big: 7, flip: s > 0 });
+        over.stand('copse' + ((i + row) % 4), (i - 2.5) * 5.2 + (row % 2) * 2.4 + r(), y + r() * 0.9, z - r(), 0.034, { close: tall ? 6 : 11, flip: r() < 0.5, haze: 0.05 }); // prettier-ignore
+      for (const [s, low] of [
+        [-1, 0],
+        [1, 0],
+        [-1, 4.6],
+        [1, 4.6],
+      ])
+        // prettier-ignore
+        over.stand('slope', s * 8.4, y + 0.3 + low, z + 1.1 - low * 0.02, 0.034, { haze: 0.03, close: 4, big: 7, flip: s > 0 });
       for (let i = 0; i < 6; i++) climb.push({ x: mix(-8, 8, r()), y: y - mix(0.5, 5, r()), z: z + 1 + r() * 2, r: mix(0.14, 0.24, r()), throws: 2.4, group: 0 }); // prettier-ignore
     }
 
@@ -163,11 +169,19 @@ export function valley(tools) {
     const sk = max(W * 1.12, 520 * k) / 600;
     const deep = H - near + words.h + H * 0.4;
     for (let y = 0, i = 0; y < deep; y += 176 * sk, i++)
-      stuff.add('slope', W * 0.5, near + 8 * k + y, Z - 0.5 + i * 0.03, sk, {
-        haze: 0,
-        close: 1.2,
-        flip: i % 2 > 0,
-      });
+      for (const s of [0, -1, 1])
+        stuff.add(
+          'slope',
+          W * 0.5 + s * 560 * sk,
+          near + (8 + s * 5) * k + y,
+          Z - 0.5 + i * 0.03 - s * 0.004,
+          sk,
+          {
+            haze: 0,
+            close: 1.2,
+            flip: (i + s) % 2 !== 0,
+          },
+        );
     const seat = (x, y, s) => {
       const [a, b] = stuff.at(x, y, Z);
       return { x: a, y: b, z: Z, m: s * stuff.metre(Z), how: { haze: 0, close: 1.2 } };

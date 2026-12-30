@@ -103,6 +103,7 @@ export function hills(tools) {
           upright: true,
           haze: 0.05,
           close: 9,
+          part: x < W / 2 ? -3 : 3,
           flip: r() < 0.5,
           tint: [0.8, 0.86, 1],
         },
