@@ -1,0 +1,41 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The name lies in the press, mirrored, and a roller puts ink on it as far as things are ready. It lies where the scene draws it too
+  (press/open.js: 215 px behind the paper), so when the page opens the picture stays, and the iron falls. {% endcomment -%}
+<style>
+#first-view { background: #071013; --high: min(43svh, 86vw); --words: calc(50svh + (7.4rem + var(--high) - 50svh) * 0.807 + 2.2rem); }
+html[data-starting] #first-view { place-content: start center; padding-top: 0; }
+#first-view strong { font-size: min(9.5vw, 6svh, 3.6rem); margin-bottom: 1svh; }
+.bed { position: absolute; inset: 0 0 auto; height: calc(100svh + 5.4rem); transform: scale(0.807); transform-origin: 50% 50svh; background: #2a1c14; box-shadow: 0 0 0 5px #0c2423, 0 0 0 44px #1c4a47, 0 0 0 46px #3f8077; }
+.wood { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shade { position: absolute; inset: 0; background: linear-gradient(#0000 calc(7.4rem + var(--high)), #071013f2 calc(10.4rem + var(--high)) calc(100% - 14rem), #07101399); }
+.light { position: absolute; inset: -10% -40%; background: radial-gradient(34% 30% at 42% 34%, #ffd99c4d, #0000); animation: sways 2.3s infinite alternate ease-in-out; will-change: transform; }
+@keyframes sways { from { transform: translateX(-7%); } to { transform: translateX(9%); } }
+.lane { position: absolute; left: -5rem; right: -5rem; top: 7.4rem; height: var(--high); }
+.type { position: absolute; inset: 0 calc(5rem + var(--edge, 6.4vw)); color: #8b9499; filter: drop-shadow(-1px -1px 0 #ffffff59) drop-shadow(3px 5px 2px #000b); }
+.type::before, .type::after { content: ''; position: absolute; left: 0; right: 0; height: 0.5rem; background: radial-gradient(closest-side, currentColor 70%, #0000 76%) 50% / 1rem 100%; }
+.type::before { top: -1.45rem; }
+.type::after { bottom: -1.45rem; }
+.rows { height: 100%; display: flex; flex-direction: column; gap: min(7%, 26px); transform: scaleX(-1); }
+.rows svg { display: block; width: 100%; min-height: 0; flex: 1 1 0; flex: calc(1 / sqrt(var(--many))) 1 0; }
+.rows text { font: 400 128.5px var(--head); }
+.inked, .stays, .roll { position: absolute; inset: -3rem 0; }
+.inked { @starting-style { transform: translateX(-100%); } overflow: hidden; transform: translateX(calc((var(--p) - 1) * 100%)); }
+.stays { @starting-style { transform: translateX(100%); } inset: 0; transform: translateX(calc((1 - var(--p)) * 100%)); }
+.stays .type { inset-block: 3rem; color: #ef4a35; filter: drop-shadow(-1px -1px 0 #ffc9b8b3) drop-shadow(3px 5px 2px #000b); }
+.stays text { fill: url(#ink); }
+.roll { @starting-style { transform: translateX(0); } transform: translateX(calc(var(--p) * 100%)); }
+.drum { --w: clamp(3.8rem, 18vw, 6rem); position: absolute; left: calc(var(--w) / -2); width: var(--w); inset-block: 2rem; }
+.drum::before { content: ''; position: absolute; inset: -2.6rem 36%; border-radius: 0.2rem; background: linear-gradient(90deg, #6b4a17, #f3c566 45%, #7d581f); }
+.drum::after { content: ''; position: absolute; inset: -0.7rem 14%; z-index: -1; border-radius: 0.3rem; background: linear-gradient(90deg, #3c464a, #c3cdd0 45%, #454f53); }
+.skin { position: absolute; inset: 0; overflow: hidden; border-radius: 0.5rem; background: linear-gradient(90deg, #7d1208, #e2311d 20%, #ff5b3e 38%, #ffb676 50%, #ff5b3e 60%, #d42a18 80%, #6d0e06); box-shadow: 1.1rem 0.9rem 1.6rem #000c; }
+.skin i { position: absolute; inset: 0 0 0 -200%; background: repeating-linear-gradient(91deg, #0000 0 5%, #ffe3c44d 7%, #0000 9% 17%, #5a08034d 20%, #0000 23% 33.3333%); animation: rolls 1.3s infinite linear; will-change: transform; }
+@keyframes rolls { to { transform: translateX(33.3333%); } }
+#first-view[data-open] { animation: loader-out 0.3s both; }
+#first-view[data-open] :is(.name-first, .first-note) { animation: loader-out 0.12s both; }
+@media (min-aspect-ratio: 5/6) { #first-view { --high: 47svh; } }
+@media (max-height: 620px) { #first-view .first-links { margin-top: 0; } .name-first + .first-note { margin-top: 0; } .name-first + .first-note button { inset: 50% auto auto 100%; transform: translate(0.8rem, -50%); } }
+@media (max-height: 480px) { html[data-starting] #first-view { place-content: center; } .bed { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .light, .skin i { animation: none; } }
+</style>
+{%- capture rows %}{% assign parts = site.data.things.name | upcase | split: ' ' %}<div class="rows">{% for part in parts %}{% assign wide = part.size | times: 103 %}<svg viewBox="0 0 {{ wide }} 100" preserveAspectRatio="none" style="--many:{{ part.size }}"><text y="100" fill="currentColor" textLength="{{ wide }}" lengthAdjust="spacingAndGlyphs">{{ part }}</text></svg>{% endfor %}</div>{% endcapture %}
+<div class="art" aria-hidden="true"><div class="bed"><svg class="wood"><defs><pattern id="wood" width="430" height="176" patternUnits="userSpaceOnUse"><path fill="#4a2814" d="M0 0h190v20H0zM250 44h180v26H250zM0 92h140v22H0zM170 138h260v18H170z"/><path fill="#2c333a" d="M190 0h240v20H190zM0 44h250v26H0zM140 92h290v22H140zM0 138h170v18H0z"/><path fill="#6a3a1b" d="M0 20h430v24H0zM60 114h210v24H60zM0 156h310v20H0z"/><path fill="#232930" d="M0 70h430v22H0zM0 114h60v24H0zM270 114h160v24H270zM310 156h120v20H310z"/><path fill="#a8742c" d="M210 20h120v11H210zM30 70h90v11H30zM330 156h84v10H330z"/><path stroke="#0b0d0e" stroke-width="1.6" d="M0 .5h430M0 20h430M0 44h430M0 70h430M0 92h430M0 114h430M0 138h430M0 156h430M190 0v20M250 44v26M140 92v22M170 138v18M60 114v24M270 114v24M310 156v20"/></pattern><linearGradient id="ink"><stop stop-color="#ff8a6e"/><stop offset=".55" stop-color="#fb6148"/><stop offset="1" stop-color="#e03a28"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#wood)"/></svg><div class="light"></div><div class="lane"><div class="type">{{ rows }}</div><div class="inked goes"><div class="stays goes"><div class="type">{{ rows }}</div></div></div><div class="roll goes"><div class="drum"><div class="skin"><i></i></div></div></div></div><div class="shade"></div></div></div>

@@ -4,8 +4,12 @@ import { stage } from './stage.js';
 import { loaded } from './faces.js';
 import { apps } from './apps.js';
 
-await loaded; // the metal is made from these letters
-const press = await stage();
+const set = loaded.then(stage); // the metal is made from these letters
+// `developing` until the whole way down is made: the loader's roller shows how far that is
+window.loading?.wait(
+  set.then((press) => press?.all()).finally(() => document.documentElement.classList.remove('developing')),
+);
+const press = await set;
 if (press) {
   apps.onFrame(({ app, d }) => press.act(() => press.change(app, d)));
   if (apps.app) press.change(apps.app, 0);

@@ -16,7 +16,7 @@ import { paced, painted } from './surface.js';
 import { level, watch } from './stage/levels.js';
 import { world } from './press/world.js';
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || level.now === 'still'; // the weakest get the same
 const upright = matchMedia('(max-aspect-ratio: 5/6)'); // the same as in site.css
 const ask = new URLSearchParams(location.search);
 const SETTLED = 40; // pictures after which whatever was begun is there to see
@@ -50,6 +50,8 @@ export async function stage() {
     },
     // back to the start, and it is all done again
     again: () => screen?.again(),
+    // everything further down, before the page can be scrolled
+    all: () => screen?.all(),
     press: (i, from) => screen?.press(i, from),
     change: (app, d) => screen?.change(app, d),
     tapped: (stop) => screen?.tapped(stop),
@@ -146,7 +148,7 @@ export async function stage() {
     s.speed += ((s.y - was) / s.H / Math.max(0.004, real) - s.speed) * Math.min(1, dt * 12);
     move(dt);
     show();
-    clocked(t);
+    if (!window.loading?.on) clocked(t); // what is made behind the loader says nothing about the device
   }
 
   let clocked = Object.assign(() => {}, { rest() {} }),
@@ -185,7 +187,7 @@ export async function stage() {
   function bare() {
     stop?.();
     screen?.leave();
-    root.classList.remove('lit', 'js');
+    root.classList.remove('lit', 'js', 'developing');
     root.removeAttribute('data-drawn');
     canvas.remove();
     return null;
@@ -205,7 +207,7 @@ export async function stage() {
   if (!(await begin())) return bare();
   const restore = bookmark('.stop', undefined, holdApp());
   screen.before();
-  root.classList.add('lit');
+  root.classList.add(...(window.loading?.on ? ['developing', 'lit'] : ['lit']));
   restore();
   await breath();
   look();
@@ -224,7 +226,7 @@ export async function stage() {
     where();
     remember(true);
     screen.sized(true);
-    if (calm) later();
+    if (s.calm) later();
   }).observe(document.body);
 
   let queued = false;
@@ -239,10 +241,22 @@ export async function stage() {
     });
   }
 
-  level.on(() => {
-    s.still = calm || held || level.now === 'still';
+  // nothing moves from here on, and whatever would have happened has happened
+  async function rest() {
+    stop?.();
+    s.calm = s.still = true;
+    screen.settle();
+    s.run(1);
+    await screen.ready(s.stops.length);
+    where();
+    screen.settle();
+    s.run(SETTLED);
+    addEventListener('scroll', later, { passive: true });
+  }
+  level.on((now) => {
     screen.size();
     screen.sized();
+    if (now === 'still' && !s.still) rest();
   });
   if (held) {
     window.photograph = async (u, warm = 20) => {

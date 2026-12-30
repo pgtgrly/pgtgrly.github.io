@@ -84,6 +84,7 @@ export async function world(canvas, s) {
     rolled = 0, // how far the roller has gone over the name: as far as the first way down is ready, from 0 to 1
     drawn = 0, // seconds since it got to the end
     began = 0,
+    waits = false, // behind the loader, which shows the same picture. The iron falls when the page opens
     shown = 0, // pictures so far
     lifted = 1,
     ran = 0;
@@ -179,6 +180,7 @@ export async function world(canvas, s) {
     made = false, // whether a piece of a page has been made since the last picture
     drew = 0,
     tried = false,
+    trying = false, // whether a place is being drawn before anybody gets there
     ticked = 0;
   function* told(steps) {
     for (;;) {
@@ -190,7 +192,7 @@ export async function world(canvas, s) {
   }
   function* typeset(page, bare) {
     // the first pictures come before the pages that nobody sees yet
-    while (shown < 4 && !s.still && page.i > s.u + 0.1) yield;
+    while (shown < 4 && !s.still && !waits && page.i > s.u + 0.1) yield;
     const { stop, i } = page,
       forme = set(stop.el, stop.from, bare),
       dots = Math.min(s.sharp, Math.sqrt(PAGE[level.now] / (forme.wide * forme.high)));
@@ -279,6 +281,26 @@ export async function world(canvas, s) {
       : FLAT;
   }
 
+  // one picture of a place further down, while the loader is in front of it. It has come when the card is through with it
+  async function ahead_(at) {
+    if (hit) return;
+    const { u, y } = s,
+      was = [opening, ...pages.map((page) => page.printed)],
+      i = Math.floor(at),
+      [a, b] = [s.stops[i], s.stops[i + 1]];
+    s.u = at;
+    s.y = a.until + (at - i) * (b.from - a.until);
+    opening = -1;
+    for (const page of pages) page.printed = page.i <= i;
+    trying = true;
+    own.show();
+    trying = false;
+    Object.assign(s, { u, y });
+    [opening] = was;
+    for (const page of pages) page.printed = was[page.i + 1];
+    await caught();
+  }
+
   const own = {
     gl,
     busy: false,
@@ -310,14 +332,42 @@ export async function world(canvas, s) {
         await caught();
       }
     },
-    // how much of the first stretch is ready. The roller shows it
-    get made() {
-      return pages[0].ready ? Math.min(1, pages[1].made ?? 0) : 0;
+    // everything that is seen on the way down is made, and drawn once, while the page can't be scrolled yet
+    async all() {
+      const { loading } = window;
+      if (s.still) return;
+      if (level.now === 'full' && loading?.on && !/[?&]quality=/.test(location.search)) {
+        const took = [];
+        for (const at of [0.5, 0.6, 0.7, 0.8]) {
+          const from = performance.now();
+          await ahead_(at);
+          took.push(performance.now() - from);
+        }
+        if (Math.min(...took) > SLOW) level.down();
+      }
+      while (next.left && loading?.on) {
+        await next.hurry((job) => {
+          loading.to((0.85 * pages.reduce((sum, page) => sum + (page.made ?? 0), 0)) / pages.length);
+          return loading.on || job.at <= s.u + 1;
+        });
+        await breath();
+      }
+      if (!loading?.on) return;
+      for (const at of [0.4, 0.7, 1.4, 1.7, 2.4, 2.7, 3.4, 3.8]) if (loading.on && !s.still) await ahead_(at);
+      loading.to(1);
     },
     // before the picture takes over from the page
     before() {
       for (const page of pages) say(page, s.still || page.i <= s.u ? '' : 'blank');
-      if (!s.still && s.u === 0) own.again();
+      if (s.still || s.u !== 0) return;
+      own.again();
+      const { loading } = window;
+      if (!loading?.on) return;
+      waits = true;
+      loading.opened.then(() => {
+        waits = false;
+        ticked = performance.now();
+      });
     },
     again() {
       for (const page of pages) {
@@ -368,7 +418,11 @@ export async function world(canvas, s) {
       const lifts = 1 - smooth((own.way(pages.length - 1) - 0.3) / 0.015);
       if (lifts !== lifted)
         pages.at(-1).stop.el.style.opacity = (lifted = lifts) === 1 ? '' : lifts.toFixed(2);
-      if (opening >= 0) {
+      if (waits && opening >= 0) {
+        // the loader's roller has been over the name
+        opening = rolled = 1;
+        drawn = 0;
+      } else if (opening >= 0) {
         began ||= performance.now();
         opening += real;
         // it takes its time while the next page is being made, and doesn't wait for it for ever
@@ -501,7 +555,7 @@ export async function world(canvas, s) {
     },
     show() {
       // now the page that comes after the first hit, and in a hurry: the roller waits for it
-      if (++shown === 4 && !s.still) next.hurry((job) => job.at === 1);
+      if (++shown === 4 && !s.still && !waits) next.hurry((job) => job.at === 1);
       next.go(s.u);
       press(s.still ? 1e4 : 8);
       const now = performance.now(),
@@ -509,9 +563,11 @@ export async function world(canvas, s) {
         busy = made;
       drew = now;
       made = false;
+      // nobody sees it yet, and there is something better to do
+      if (waits && !trying && next.left && shown > 4) return;
       if (s.still) finer(true);
       // a weak phone does the one or the other: a piece of a page, or a picture
-      else if ((R.tired() || (busy && slow)) && !hit) return;
+      else if ((R.tired() || (busy && slow)) && !hit && !trying) return;
       // when nobody is in a hurry, or when it is going to be seen
       else if (shown % 3 === 0 && !hit && (s.u > pages.length - 1 || Math.abs(s.speed) < 0.01) && finer())
         return;
@@ -606,7 +662,7 @@ export async function world(canvas, s) {
             : Math.min(pages.length - 1, i + 1);
       // the works are drawn once while the roller is still busy, on two rows of dots that are painted over at once: the first
       // time takes a weak card twice as long, and that isn't to happen under somebody's thumb
-      if (!tried && pages[1].ready && !busy && !hit && !s.still) {
+      if (!tried && pages[1].ready && !busy && !hit && !waits && !trying && !s.still) {
         tried = true;
         open(1, { look, from: 0, to: 2, hit: null, opening: -1, rolled: 1, drawn: 1, knock, k: 0.5 });
       }

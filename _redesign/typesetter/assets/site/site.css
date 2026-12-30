@@ -161,7 +161,7 @@ html:has(> .front) {
 .lit .world {
   display: block;
 }
-.lit .front {
+:is(.lit, [data-loading]) .front {
   background: #071013;
 }
 html:not(.lit) .live {
