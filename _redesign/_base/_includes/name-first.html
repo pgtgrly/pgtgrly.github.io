@@ -162,7 +162,7 @@
     api.on = false;
     root.removeAttribute('data-loading');
     performance.mark('opened');
-    if (back) scrollTo({ top: back, behavior: 'instant' });
+    if (back) place();
     tell();
     if (held || own) return away();
     view.setAttribute('data-open', '');
@@ -179,9 +179,17 @@
     try { sessionStorage.setItem('place', JSON.stringify([here, Math.round(scrollY), innerWidth])); } catch (e) {}
   });
   try {
-    var place = JSON.parse(sessionStorage.getItem('place'));
-    if (place[0] === here && place[2] === innerWidth && performance.getEntriesByType('navigation')[0].type === 'back_forward') back = place[1];
+    var was = JSON.parse(sessionStorage.getItem('place'));
+    if (was[0] === here && was[2] === innerWidth && performance.getEntriesByType('navigation')[0].type === 'back_forward') back = was[1];
   } catch (e) {}
+  // A world can still move its parts about in the moment that it opens, and takes the visitor along
+  function place() {
+    var moved = false, hands = ['wheel', 'touchstart', 'keydown', 'mousedown'], stop = function () { moved = true; };
+    hands.forEach(function (h) { addEventListener(h, stop, { once: true, passive: true }); });
+    [0, 80, 400, 900].forEach(function (ms) {
+      setTimeout(function () { if (!moved) scrollTo({ top: back, behavior: 'instant' }); }, ms);
+    });
+  }
   function away() {
     view.hidden = true;
     root.removeAttribute('data-starting');
