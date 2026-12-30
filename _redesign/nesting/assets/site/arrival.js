@@ -8,7 +8,19 @@ export function arrival() {
   const painted = document.querySelector('#first-view .l-she'),
     waited = !!window.loading?.on;
   let opened = 0;
-  if (waited) window.loading.opened.then(() => (opened = performance.now()));
+  // whoever scrolls at once, or comes back to a place further down, doesn't see her fly in front of another picture
+  const goes = () => {
+    if (scrollY < 12) return;
+    removeEventListener('scroll', goes);
+    painted?.animate({ opacity: 0 }, { duration: 120, fill: 'forwards' });
+  };
+  if (waited)
+    window.loading.opened.then(() => {
+      opened = performance.now();
+      addEventListener('scroll', goes, { passive: true });
+      setTimeout(() => removeEventListener('scroll', goes), 2 * BEGINS);
+      goes();
+    });
   const since = () => performance.now() - opened;
   return {
     // x and y of her crown and how wide she is to each side, all in px of the window
@@ -21,7 +33,7 @@ export function arrival() {
     },
     // behind the closed page the real one is drawn as well, so that the card has done it before
     get away() {
-      return waited && opened > 0 && since() < LANDS;
+      return waited && opened > 0 && since() < LANDS && scrollY < 12;
     },
     get over() {
       return !waited || (opened > 0 && since() > BEGINS);

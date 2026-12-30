@@ -40,7 +40,7 @@ const root = document.documentElement;
 
 export function world(kit, next, held) {
   const full = level.now === 'full',
-    b = bench(kit, { side: full ? 1536 : 1024, layers: 9 }),
+    b = bench(kit, { side: full ? 1536 : 768, layers: 9 }),
     board = b.shape(sheet()),
     paint = easel(b),
     around = full ? 96 : 56;
@@ -439,6 +439,10 @@ export function world(kit, next, held) {
     gl.scissor(0, 0, 64, 64);
     b.screen(board, wide(at(0, 0, -20 * v.D), 60 * v.D, 60 * v.D, 1)); // drawing without colours is a program of its own
     draw(s);
+    // the way back from the last doll is drawn as nothing else is
+    closing = 0.2;
+    draw(Object.assign(Object.create(s), { u: last, i: last, p: 0, inside: 0, past: 0, left: 0 }));
+    closing = null;
     gl.disable(gl.SCISSOR_TEST);
     const drawn = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
