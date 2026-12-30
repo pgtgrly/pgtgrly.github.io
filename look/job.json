@@ -1,1 +1,1 @@
-{"mode": "back", "machines": 4, "most": 200, "slot": "-4", "names": ["kabuto", "comic", "koi", "cola", "taper", "town", "loom", "blink"]}
+{"mode": "film", "machines": 10, "most": 150, "slot": "-1", "film": true, "dense": 2, "after": 2500, "names": ["taper", "comic", "timessquare", "blink", "cola", "loom", "channels", "origami", "autoroute", "flaps"]}
