@@ -39,7 +39,10 @@ jobs:
         with: { node-version: '24' }
       - run: cd _redesign/_tools && npm install --no-audit --no-fund && npx playwright install --with-deps chromium >/dev/null
       - env: { ROUNDS: '${{ needs.split.outputs.rounds }}', EVERY: '1' }
-        run: mkdir -p out; _redesign/_tools/worlds check ${{ matrix.part }} --at-once 2 > "out/${{ strategy.job-index }}.check.txt" 2>&1 || true
+        run: |
+          mkdir -p out
+          if [ "$ROUNDS" = read ]; then _redesign/_tools/worlds check --read > out/read.check.txt 2>&1 || true; exit 0; fi
+          _redesign/_tools/worlds check ${{ matrix.part }} --at-once 2 > "out/${{ strategy.job-index }}.check.txt" 2>&1 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'check-${{ strategy.job-index }}', path: out, retention-days: 1 }
