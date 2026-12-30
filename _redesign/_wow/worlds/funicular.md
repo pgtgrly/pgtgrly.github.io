@@ -59,7 +59,7 @@ All four come down in the same goods lift, an open crate on ropes.
 
 ## Levels
 
-- **light**, built first: the whole mountain in true perspective, one pass of 0.45 million dots, fewer firs, no smoothed edges.
+- **light**, built first: the whole mountain in true perspective, one pass of 0.45 million dots, fewer firs, no smoothed edges. When six pictures running take more than 48 ms, it goes on with 0.3 million.
 - **full:** the same place with more firs, finer cars and sharp edges.
 - **still:** nine pictures at rest, two of them for the tall stop, and it is dark for a moment between two.
 
@@ -113,6 +113,6 @@ Numbers of 29 December, phone size: first picture 433 ms; script 1.4 / 2.1 ms; g
 | Cast | 1 | 2 | Botch pulls the lever, Fetch is the weight, and the page turns on the two of them meeting |
 | Retell | 0 | 2 | "The one where his name is two cable cars, and they high-five when they pass" |
 
-**Counted here at the light level** (360 by 820, processor slowed 6 times): words after 0.3 s, first picture 3.4 s, longest standstill 173 ms while loading, 121 while scrolling, 109 on the way back; 7 programs, none late; 0.45 million dots, nothing sent; 0.45 million dots of canvas. The first picture is slow: the mountain is made on the spot, and until then the words stand on the plain page. The standstills are nearly all waiting for the picture to be drawn without a graphics card, the page's own work in them is 7 to 10 ms. With other browsers beside it the way back once took 178 ms, over the 150 allowed.
+**Counted here at the light level** (360 by 820, processor slowed 6 times, two runs): words after 0.3 to 0.4 s, first picture 4.7 s, longest standstill 157 to 177 ms while loading, 110 to 125 while scrolling, 88 to 100 on the way back; 7 programs, none late; 0.3 million dots, nothing sent. The first picture is slow: the mountain is made on the spot, and until then the words stand on the plain page. Nearly all of each standstill is waiting for a picture that is drawn without a graphics card, and the page's own work in it is about 10 ms. Before the canvas could get smaller by itself, `worlds check` failed twice with other browsers beside it, at 158 to 180 ms.
 
 **Not tested:** real graphics cards, phones, Safari, and the sound by ear. There is no graphics card here, so the full level was only looked at in still pictures, and the time it needs for one is not known.
