@@ -116,7 +116,15 @@
         await fetch('/_tour/alive');
       }
     } finally {
-      go(await send({ first, stops, screen: [innerWidth, innerHeight, devicePixelRatio], card: card() }));
+      go(
+        await send({
+          first,
+          stops,
+          level: document.documentElement.dataset.level,
+          screen: [innerWidth, innerHeight, devicePixelRatio],
+          card: card(),
+        }),
+      );
     }
   }
   addEventListener('load', tour);

@@ -9,6 +9,7 @@
     new <name>        a new world that already runs, ready to be changed. --flat without 3D, --like <world> from another one
     check [names]     find faults. --changed for what you touched
     time [names]      how fast each one is on this computer. --phone for a phone
+    count [names]     how much work each one is for a weak phone. Needs no graphics card
     shrink [names]    what makes a world heavy, and what can safely go. --do does it
     picture <names>   take the picture for shared links again
     icon [names]      make the icon for phones from the PG you drew for browser tabs, and see them all on one sheet
@@ -27,7 +28,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-MODULE = {"list": "listing", "see": "see", "new": "new", "check": "check", "time": "timing", "shrink": "shrink", "picture": "picture", "icon": "icon", "rest": "rest", "wake": "rest", "put": "put", "font": "font", "notice": "notice", "tidy": "tidy"}
+MODULE = {"list": "listing", "see": "see", "new": "new", "check": "check", "time": "timing", "count": "counting", "shrink": "shrink", "picture": "picture", "icon": "icon", "rest": "rest", "wake": "rest", "put": "put", "font": "font", "notice": "notice", "tidy": "tidy"}
 
 
 def main(args):

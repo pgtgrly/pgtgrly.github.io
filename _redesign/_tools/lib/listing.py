@@ -38,7 +38,7 @@ def timed(name, kind):
         return "never", True
     if row.get("broken"):
         return f"{day}, got stuck", True
-    late = max(timing.over(row, repo.budgets()[kind]).values()) > 1.02
+    late = max(timing.over(row, timing.budget_of(row, kind)).values()) > 1.02
     return f"{day}, {row['fps']} frames/s" + (", over budget" if late else ""), late
 
 

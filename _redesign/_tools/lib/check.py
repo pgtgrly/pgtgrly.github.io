@@ -17,7 +17,7 @@ links, files, words typed into the code, Pranav's words and the scene's, the pic
 the line that says whose it all is, email addresses, dashes and forgotten test output; then, in a browser, a scene that is hidden, text that is cut off, covered, small or faint at ten sizes,
 at twelve scroll positions on a phone, the first paint with scripts delayed, tap boxes and swipes from nine places per stop, the page
 without a script, without 3D and with less movement, the keyboard, every button, the apps, errors and requests to other
-sites. Slow worlds are not faults: that is what `worlds time` is for.
+sites. A world that says `light: true` is counted as well: see `worlds help count`. Slow worlds are not faults: that is what `worlds time` is for.
 """
 import hashlib
 import os
@@ -25,7 +25,7 @@ import re
 import sys
 import time
 
-from . import browser, build, leftovers, read, repo, serve, shared, table, variants
+from . import browser, build, counting, leftovers, read, repo, serve, shared, table, variants
 
 QUICK, READ, CHANGED, AT_ONCE = "--quick", "--read", "--changed", "--at-once"
 SITE = "site"  # what the pages that belong to no world are called here
@@ -134,6 +134,7 @@ def by_looking(names, faults, quick, at_once, now, many):
 
     job = {"names": names, "shared": SITE in faults, "quick": quick, "atOnce": at_once, "post": a_post(now), "sites": {k: s.url for k, s in servers.items()}}
     job["copy"] = copy_for_phone()
+    job |= {"light": [n for n in names if counting.lit(n)], "still": [n for n in names if counting.still(n)], "limits": repo.budgets()["light"]}
     if os.environ.get("ROUNDS"):  # for working on the checks themselves: only some of them, with their times
         job |= {"rounds": os.environ["ROUNDS"].split(","), "slow": True}
     went_well = browser.run("look.mjs", job, hear)

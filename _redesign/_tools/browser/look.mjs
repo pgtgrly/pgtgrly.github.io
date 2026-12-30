@@ -11,6 +11,7 @@ import { read } from './text.mjs';
 import { apps, buttons, keyboard, names, swipes, taps } from './hands.mjs';
 import { menu } from './menu.mjs';
 import { opening, between } from './phone.mjs';
+import { count, over } from './counts.mjs';
 
 const job = JSON.parse(process.argv[2]);
 const { now, many, few, none } = job.sites;
@@ -185,6 +186,11 @@ const rounds = {
       },
     );
   },
+  // what it asks of a weak phone, for a world that says it runs on one
+  async counts({ name, fault, b }) {
+    const c = await count(b, `${now}/remix/worlds/${name}/`, job.limits);
+    for (const what of over(c, job.limits, job.still.includes(name))) fault('light', what, 'a weak phone');
+  },
   // the blog, a post and the page for a wrong address, in this world's clothes
   async inside({ name, fault, b, desk }, size) {
     for (const [what, path] of [
@@ -230,7 +236,7 @@ async function shared(b, desk) {
   say({ world: 'site', done: true, seconds: Math.round((Date.now() - start) / 1000) });
 }
 
-function plan(quick) {
+function plan(quick, light) {
   const first = [
     ['stops', 'desktop'],
     ['stops', 'phone'],
@@ -256,6 +262,7 @@ function plan(quick) {
     ['hands', 'without apps', none],
     ['inside', 'desktop'],
     ['inside', 'phone'],
+    ...(light ? [['counts']] : []),
   ];
 }
 
@@ -287,7 +294,7 @@ async function round(with_, what, name, fault, how) {
 async function world(name, with_) {
   const seen = new Set();
   const began = Date.now();
-  for (const [what, ...how] of plan(job.quick)) {
+  for (const [what, ...how] of plan(job.quick, job.light?.includes(name))) {
     if (job.rounds && !job.rounds.includes(what)) continue;
     const fault = (kind, says, where = [what, how[0]].filter((x) => typeof x === 'string').join(', ')) => {
       if (seen.has(kind + says)) return; // said once, at the first place it shows

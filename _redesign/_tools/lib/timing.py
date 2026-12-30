@@ -114,7 +114,7 @@ def summary(said):
         "triangles": max(s["triangles"] for s in stops),
         "download": said["download"],
         "stops": [s["fps"] for s in stops],
-    } | ({"software": True} if SOFTWARE.search(said.get("card", "")) else {})
+    } | ({"light": True} if said.get("level") in ("light", "still") else {}) | ({"software": True} if SOFTWARE.search(said.get("card", "")) else {})
 
 
 def over(row, budget):
@@ -123,6 +123,11 @@ def over(row, budget):
         return {"broken": 99}
     out = {k: row[k] / budget[k] for k in ("first", "worst", "triangles", "download")}
     return out | {"fps": budget["fps"] / max(1, row["fps"])}
+
+
+def budget_of(row, kind):
+    """A phone that got the light level is measured against that: it draws thirty pictures a second on purpose."""
+    return repo.budgets()["light" if row.get("light") else kind]
 
 
 def line(name, row, budget):
@@ -144,11 +149,14 @@ def line(name, row, budget):
 def show(rows, kind):
     """The table, slowest first, and one line about what is over budget and by how much."""
     budget = repo.budgets()[kind]
-    order = sorted(rows, key=lambda n: -max(over(rows[n], budget).values()))
+    much = {n: max(over(rows[n], budget_of(rows[n], kind)).values()) for n in rows}
+    order = sorted(rows, key=lambda n: -much[n])
     head = ["world", "first picture", "frames/s", "at stop", "worst frame", "triangles", "download"]
-    table.show(head, [line(n, rows[n], budget) for n in order], right=head[1:])
-    bad = [n for n in order if max(over(rows[n], budget).values()) > 1.02]
+    table.show(head, [line(n, rows[n], budget_of(rows[n], kind)) for n in order], right=head[1:])
+    bad = [n for n in order if much[n] > 1.02]
     print(f"\n* over budget, and how many times: {len(bad)} of {len(rows)} worlds. The budgets on a {kind}: first picture {budget['first']} s, {budget['fps']} frames a second, worst frame {budget['worst']} ms, {budget['triangles'] / 1e6} million triangles, {table.kb(budget['download'])} to download.")
+    if any(r.get("light") for r in rows.values()):
+        print(f"{table.count(sum(bool(r.get('light')) for r in rows.values()), 'world')} ran at the light level and {'was' if len(rows) == 1 else 'were'} measured against {repo.budgets()['light']['fps']} frames a second.")
     if any(r.get("software") for r in rows.values()):
         print("These were drawn without a graphics card, so the frames say little about a real computer. The triangles and the download are right.")
 
@@ -220,7 +228,7 @@ def run(args):
         rows[name] = summary(said)
         write(kind, name, rows[name])
         at = f"{len(rows)} of {len(names)}"
-        print(f"{at:>10}  " + "  ".join(line(name, rows[name], repo.budgets()[kind])), flush=True)
+        print(f"{at:>10}  " + "  ".join(line(name, rows[name], budget_of(rows[name], kind))), flush=True)
 
     tour = Tour(names, tell)
     # --pretend: a phone that isn't there, played by the browser on this computer
