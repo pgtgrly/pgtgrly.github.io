@@ -42,6 +42,7 @@ export const TONES = [
   ['#7fd4ff', '#5f8bff', '#eafcff'],
   ['#ffc27a', '#ff7a8a', '#fffbe0'],
 ];
+export const GOLD = ['#ffb84a', '#ff9a5a', '#fff6d8']; // the ones that somebody lit
 
 const SEAT = 0.36; // where on the rock the chair is
 const BEGUN = 3.9; // how far down the page the first of the name's galaxies lights up
@@ -197,6 +198,7 @@ export class Edge {
     this.web(c, s, t, threads);
     this.gas(c, all ** 3);
     this.letters(c, fire, t);
+    this.yours(c, fire, s, t);
     if (zoom === 1) this.shake(c, fire);
     for (const k of new Set([c, fire])) k.restore();
     for (const k of new Set([c, near, fire])) {
@@ -288,6 +290,33 @@ export class Edge {
       if (q.i % 23 === 0) twinkle(c, q.x, q.y, q.r * (0.6 + 1.6 * shine + 3 * extra), thin('#ffffff', shine));
     }
     c.globalAlpha = 1;
+  }
+  // one more for every time somebody sent the light somewhere on the way here. They come when the name is whole, gold and
+  // larger than the others, in a wreath around it. Who taps here gets it where the finger was
+  yours(c, fire, s, t, put = (q, r, turn) => pinwheel(c, q.x, q.y, r, q.i, turn, GOLD)) {
+    const { x, y, w, h, m } = this.sky,
+      wide = Math.min(w + m * 0.75, s.W * 0.46),
+      high = Math.min(h + m * 0.85, y - 14 * s.e);
+    let n = 0;
+    s.taps.forEach((tap, i) => {
+      const here = tap.at === 4;
+      let q = tap;
+      if (!here) {
+        const a = -2.2 + n * 2.399963; // the turn of a sunflower: however many there are, they keep their distance
+        q = { x: x + Math.cos(a) * wide, y: y + Math.sin(a) * high * (n % 2 ? 1 : 0.92) };
+      }
+      const age = here ? tap.age : this.age - this.whole - 0.35 - n * 0.17;
+      if (!here) n++;
+      if (age <= 0) return;
+      const born = 1 - Math.exp(-age * 7),
+        flare = Math.exp(-age * 2.6),
+        r = m * between(i * 7, 0.36, 0.46) * born * (1 + 0.5 * flare),
+        shine = 0.75 + 0.25 * Math.sin(t * 2 + i * 1.9);
+      put({ x: q.x, y: q.y, i }, r, t * 1.6);
+      if (fire) spot(fire, q.x, q.y, r * (0.9 + 1.8 * flare), '#ffc04a');
+      spot(c, q.x, q.y, r * (0.3 + 1.2 * flare), '#fffbe6');
+      twinkle(c, q.x, q.y, r * (0.5 + 0.25 * shine + 1.4 * flare), thin('#fff3c0', shine));
+    });
   }
   // the last one, and all of them shake
   shake(c, fire) {

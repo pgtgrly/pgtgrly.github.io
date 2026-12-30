@@ -10,6 +10,10 @@ import { Mind } from './mind.js';
 import { Edge } from './edge.js';
 import { WAYS, WIDE } from './ways.js';
 
+const THROWN = 700, // ms until the ball has left his hand
+  REWIND = 3300, // from the edge of everything back into the Sun
+  AHEAD = 850, // before it gets there, the first atom is hit again
+  HANDS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 const noise = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
 
 await loaded; // the crates have letters on them
@@ -51,11 +55,27 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelector('[data-throw]').addEventListener('click', () => {
   world.act(() => places.edge.throw());
   if (still.matches) return scrollTo({ top: 0, behavior: 'instant' });
-  // A second to see him throw. Leave anyone who has already set off alone.
+  // Long enough to see him throw. Whoever touches the page has it back at once, and whoever has already set off keeps it.
   const from = scrollY;
+  let on = true,
+    lit = false;
+  const stop = () => (on = false);
+  HANDS.forEach((k) => addEventListener(k, stop, { once: true, passive: true }));
   setTimeout(() => {
-    if (Math.abs(scrollY - from) > 1) return;
-    places.sun.again();
-    scrollTo({ top: 0, behavior: 'smooth' });
-  }, 1000);
+    const began = performance.now();
+    const back = (t) => {
+      const past = Math.max(0, t - began),
+        k = Math.min(1, past / REWIND),
+        soft = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+      if (!on) return;
+      scrollTo({ top: from * (1 - soft), behavior: 'instant' });
+      if (!lit && past > REWIND - AHEAD) {
+        lit = true;
+        places.sun.relight();
+      }
+      if (k < 1) return requestAnimationFrame(back);
+      HANDS.forEach((x) => removeEventListener(x, stop));
+    };
+    if (on && Math.abs(scrollY - from) < 2) requestAnimationFrame(back);
+  }, THROWN);
 });

@@ -33,6 +33,7 @@ const SETTLED = 66; // frames after which whatever was begun is there to see
 const SAID = 0.76; // how far down the window the scene says something, as in site.css
 const SOON = 70; // px of the page in which that comes and goes
 const SOFT = 9; // how quickly the picture follows the page
+const TAPS = 24; // so many are remembered
 const POINTED = 3.5; // seconds that the light stays where it was sent
 const OFF = 0.11; // of the first way: from here on the Sun's bright middle comes up behind the first words
 const breath = () => new Promise((go) => setTimeout(go));
@@ -59,6 +60,7 @@ export async function stage({ places, ways, wide }) {
     speed: 0, // of the scroll, in windows a second, with its sign
     u: +(ask.get('u') ?? 0),
     pointer: null,
+    taps: [], // where somebody sent the light: { at (the stop, or -1 on the way), x, y (on the place, not in the window), age }
     still: calm || held, // nothing begins, everything has already happened
     // does something and draws it, also for somebody who asked for less movement
     act(f) {
@@ -130,6 +132,11 @@ export async function stage({ places, ways, wide }) {
       });
       place.spots = place.marks.map(({ x, y, r }) => ({ x, y, r }));
       place.scroll = undefined;
+      // cards that stand in the picture: the light falls on them, and they throw a shadow away from it
+      place.cards = [...e.querySelectorAll('.talks p')].map((card) => {
+        const r = card.getBoundingClientRect();
+        return { card, x: r.left, y: r.top + scrollY, w: r.width, h: r.height, at: null };
+      });
       place.tall = s.H + (s.phone ? until[i] - from[i] : 0);
       place.free = room(e);
       const w = e.querySelector('.words').getBoundingClientRect();
@@ -238,6 +245,7 @@ export async function stage({ places, ways, wide }) {
   /* ---- time ---- */
   function move(dt) {
     s.time += dt;
+    for (const q of s.taps) q.age += dt;
     const i = Math.min(all.length - 1, Math.floor(s.u + 1e-4)),
       k = s.u - i;
     if (point && (point.left -= dt) < 0) point = null;
@@ -271,7 +279,20 @@ export async function stage({ places, ways, wide }) {
   }
   // the light falls on the page's own panels too
   function shine(i) {
-    if (!plates[i] || !s.lamp) return;
+    if (!s.lamp) return;
+    if (!s.light)
+      for (const q of all[i].cards) {
+        const x = Math.round(s.lamp[0] - q.x),
+          y = Math.round(s.lamp[1] - q.y + scrollY);
+        if (y < -s.H || y > s.H || (q.at && Math.abs(q.at[0] - x) + Math.abs(q.at[1] - y) < 3)) continue;
+        q.at = [x, y];
+        const dx = q.w / 2 - x,
+          dy = q.h / 2 - y,
+          far = Math.hypot(dx, dy) || 1,
+          long = 9 + 15 * Math.min(1, 260 / far);
+        q.card.style.cssText = `--lx:${x}px;--ly:${y}px;--sx:${((dx / far) * long).toFixed(1)}px;--sy:${((dy / far) * long).toFixed(1)}px`;
+      }
+    if (!plates[i]) return;
     const { words, below, lift } = all[i];
     plates[i].style.setProperty('--lx', `${Math.round(s.lamp[0] - words.x)}px`);
     plates[i].style.setProperty('--ly', `${Math.round(s.lamp[1] - words.y - below + lift)}px`);
@@ -364,8 +385,13 @@ export async function stage({ places, ways, wide }) {
   // on the canvas itself: an iPhone sends no click to the window for a tap on a picture
   function tapped(e) {
     point = { x: e.clientX, y: e.clientY, left: POINTED };
-    const i = Math.round(s.u);
-    if (Math.abs(s.u - i) < 0.02) {
+    const i = Math.round(s.u),
+      there = Math.abs(s.u - i) < 0.02;
+    // each of them is a galaxy in the last sky (edge.js), and until then a small dot that stays lit
+    if (s.taps.length === TAPS) s.taps.shift();
+    const up = there && all[i] !== places.space ? settle(i).lift : 0;
+    s.taps.push({ at: there ? i : -1, x: e.clientX, y: e.clientY + up, age: 0 });
+    if (there) {
       const place = settle(i);
       s.act(() => place.tap?.(e.clientX, e.clientY + (place === places.space ? 0 : place.lift)));
     }
