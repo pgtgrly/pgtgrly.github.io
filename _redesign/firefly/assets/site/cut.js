@@ -160,7 +160,7 @@ void main() {
   // many lamps in one place don't add up to daylight
   L /= 1.0 + 0.5 * L;
   M.xy /= 1.0 + 0.6 * M.xy;
-  float still = 1.0 - hush * behind(p, 84.0);
+  float still = 1.0 - hush * behind(p, clamp(view.x * 0.13, 84.0, 210.0));
   L *= still;
   M.xy *= mix(1.0, still, 0.7);
   vec3 haze = air + spill * M.x * 0.6 + warm * M.y * 0.5;

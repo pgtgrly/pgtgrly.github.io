@@ -204,11 +204,13 @@ export function hills(tools) {
     const [mine, others] = MANY[level()],
       text = written(W < H * 1.05 ? nameRows : [nameRows.filter(Boolean).join(' ')], title, mine),
       perches = [];
+    // where the letters are large and their lights far apart, each of them is larger too
+    const large = max(1, (text.gap * 1.5 * stuff.metre(HILL)) / 0.62);
     for (const [px, py] of text.dots) {
       // from here they stand in one plane. From anywhere else they don't
       const z = row(py, px) + 1.2 * r(),
         [x, y] = world(px, py, z);
-      perches.push({ x, y, z, r: 0.62 * mix(0.88, 1.16, r()), throws: 1.05, group: 0 });
+      perches.push({ x, y, z, r: 0.62 * large * mix(0.88, 1.16, r()), throws: 1.05 * large, group: 0 });
     }
     const near = text.gap * 2.1;
     for (let i = 0, tries = 0; i < others && tries < 9000; tries++) {
