@@ -4,7 +4,7 @@
 // that somebody can live in it.
 //
 //   const v = yield* fiddle(shop);     v.body, v.inside (things for shop.put), v.string(i, t) a place on a string, STRINGS
-import { gather, cutout, fence, inside, tube, box, peg, ball, lathe, at, on, spin, scaled, bent, X, Z, THIN, METAL, GLOW, unit } from './solids.js'; // prettier-ignore
+import { gather, cutout, cutting, fence, inside, tube, box, peg, ball, lathe, at, on, spin, scaled, bent, X, Z, THIN, METAL, GLOW, unit } from './solids.js'; // prettier-ignore
 import { sin, cos, PI, TAU, max, min, abs, hypot, mix, ease, clip } from './paintbox.js';
 
 export const RIB = 5, // how high the ribs are
@@ -119,20 +119,26 @@ export function* fiddle(shop, full) {
   const all = { x0: -8.4, x1: 8.4, z0: -14.4, z1: 14.4, step: STEP };
   function* top(low) {
     const high = (x, z) => TOP(x, z) - (low ? THICK : 0);
-    yield cutout({ ...all, far: (x, z) => max(outline(x, z) - (low ? -0.3 : 0.32), -patch(x, z)), high, thick: THICK, under: 0, walls: false }); // prettier-ignore
+    yield yield* cutting({ ...all, far: (x, z) => max(outline(x, z) - (low ? -0.3 : 0.32), -patch(x, z)), high, thick: THICK, under: 0, walls: false }); // prettier-ignore
     for (const s of [-1, 1]) {
       const x0 = s > 0 ? near.x0 : -near.x1;
-      yield cutout({ x0, x1: x0 + 4.8, z0: near.z0, z1: near.z1, step: FINE, far: (x, z) => max(outline(x, z) - 0.32, -holes(x, z)), high, thick: THICK, under: 0, walls: !low }); // prettier-ignore
+      yield yield* cutting({ x0, x1: x0 + 4.8, z0: near.z0, z1: near.z1, step: FINE, far: (x, z) => max(outline(x, z) - 0.32, -holes(x, z)), high, thick: THICK, under: 0, walls: !low }); // prettier-ignore
     }
   }
   const g = gather();
   /* ---- outside ---- */
-  for (const part of top(false)) (g.put(part, at(0, 0, 0), { ...SPRUCE, from: [3, 2, 1] }), yield);
+  // (what comes out empty is only a breath)
+  for (const part of top(false)) {
+    if (part) g.put(part, at(0, 0, 0), { ...SPRUCE, from: [3, 2, 1] });
+    yield;
+  }
   const round = line(0),
     edge = line(-0.32);
   // the edge of the top, its purfling, and the ribs
+  yield;
   g.put(tube(edge.filter((_, i) => i % 3 === 0).map(([x, z]) => [x, TOP(x, z) - 0.17, z]), 0.19, 6, { closed: true }), at(0, 0, 0), { ...SPRUCE, from: [3, 2, 1], dye: [0.9, 0.44, 0.12] }); // prettier-ignore
   g.put(tube(line(0.42).filter((_, i) => i % 3 === 0).map(([x, z]) => [x, TOP(x, z) + 0.02, z]), 0.06, 4, { closed: true }), at(0, 0, 0), { dye: [0.12, 0.05, 0.03], gloss: 0.9 }); // prettier-ignore
+  yield;
   g.put(fence([...round].reverse(), () => 0, (x, z) => TOP(x, z) - 0.2, 1), at(0, 0, 0), MAPLE);
   g.put(tube(edge.filter((_, i) => i % 3 === 0).map(([x, z]) => [x, -0.1, z]), 0.24, 6, { closed: true }), at(0, 0, 0), MAPLE); // prettier-ignore
 
@@ -190,16 +196,19 @@ export function* fiddle(shop, full) {
   for (const s of [-1, 1]) g.put(tube([[s * 0.5, deck - 0.8, 13.5], [s * 0.45, 5.6, 14.45], [s * 0.2, 2.6, 14.6]], 0.09, 6), at(0, 0, 0), EBONY); // prettier-ignore
 
   yield;
-  const body = shop.make(g);
+  const body = yield* shop.build(g);
   yield;
 
   /* ---- inside ---- */
   const h = gather(),
     dark = (x, y, z) => clip(0.42 + 0.58 * min(1, -outline(x, z) / 2.6)) * mix(0.72, 1, clip(y / 3));
-  for (const part of top(true))
-    (h.put(inside(part), at(0, 0, 0), { ...RAW, kind: THIN, dye: [1, 0.62, 0.28], shade: dark, from: [3, 2, 1] }), yield);
-  h.put(cutout({ ...all, step: 0.5, far: (x, z) => outline(x, z) + 0.02, high: (x, z) => 0.1 - arch(x, z) * 0.75, under: 0, walls: false }), at(0, 0, 0), { ...RAW, dye: [0.86, 0.56, 0.3], grain: 0.4, flame: 1.1, along: Z, shade: dark, gloss: 0.18 }); // prettier-ignore
+  for (const part of top(true)) {
+    if (part) h.put(inside(part), at(0, 0, 0), { ...RAW, kind: THIN, dye: [1, 0.62, 0.28], shade: dark, from: [3, 2, 1] }); // prettier-ignore
+    yield;
+  }
+  h.put(yield* cutting({ ...all, step: 0.5, far: (x, z) => outline(x, z) + 0.02, high: (x, z) => 0.1 - arch(x, z) * 0.75, under: 0, walls: false }), at(0, 0, 0), { ...RAW, dye: [0.86, 0.56, 0.3], grain: 0.4, flame: 1.1, along: Z, shade: dark, gloss: 0.18 }); // prettier-ignore
   h.put(fence(round.map(([x, z]) => [x, z]), () => 0, (x, z) => TOP(x, z) - THICK, 2), at(0, 0, 0), { ...RAW, dye: [0.88, 0.58, 0.3], flame: 1.1, grain: 0.3, along: [0, 1, 0], shade: 0.72 }); // prettier-ignore
+  yield;
   // willow strips along both seams, and blocks in the corners
   for (const [y, r] of [[0.3, 0.34], [RIB - 0.12, 0.34]])
     h.put(tube(line(0.22).filter((_, i) => i % 3 === 0).map(([x, z]) => [x, y, z]), r, 6, { closed: true }), at(0, 0, 0), { ...RAW, dye: [0.98, 0.8, 0.52], shade: 0.7 }); // prettier-ignore
@@ -208,6 +217,7 @@ export function* fiddle(shop, full) {
       h.put(peg(0.95 * k, RIB + 0.3, 5, 0.06), on(at(s * x, 0, z), spin(0, s * 0.5, 0)), { ...RAW, dye: [0.98, 0.78, 0.5], shade: 0.7 }); // prettier-ignore
   h.put(box(5, RIB + 0.4, 1.7, 0.3), at(0, RIB / 2, -13.1), { ...RAW, dye: [0.96, 0.75, 0.48], shade: 0.75, along: [0, 1, 0] }); // prettier-ignore
   h.put(box(5, RIB + 0.4, 1.4, 0.3), at(0, RIB / 2, 13.4), { ...RAW, shade: 0.7, along: [0, 1, 0] });
+  yield;
   // the bass bar under the left foot of the bridge, and the post that isn't glued
   const bar = tube(
     Array.from({ length: 25 }, (_, i) => {
@@ -221,10 +231,13 @@ export function* fiddle(shop, full) {
   h.put(lathe([[0.42, TOP(1.7, 2.6)], [0.42, -1]], 18), at(1.7, 0, 2.7), { ...RAW, dye: [1, 0.86, 0.6], along: [0, 1, 0], shade: 0.9 }); // prettier-ignore
 
   yield;
+  const hall = yield* shop.build(h);
+  yield;
+  const dust = shop.make(shafts());
   return {
     body,
-    inside: shop.make(h),
-    shafts: shop.make(shafts()),
+    inside: hall,
+    shafts: dust,
     // t: 0 at the nut, 1 at the bridge
     string: (i, t) => ends[i][0].map((v, j) => mix(v, ends[i][1][j], t)),
   };

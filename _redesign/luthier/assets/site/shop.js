@@ -3,6 +3,7 @@
 //
 //   const shop = workshop(kit, full);
 //   const thing = shop.make(gather);             corners to the card, once. shop.make(gather, thing) puts other ones in
+//   const thing = yield* shop.build(gather);      the same with breaks, for a job in ahead.js
 //   shop.put(thing, place, { left, glow, haze, dim, air }); each picture. `dim` false: it throws no shadow. `air`: it is only
 //                                                light or shade, and hides nothing behind it
 //   shop.dim(look)                               the lamp's picture: { toLamp, at, wide }
@@ -127,9 +128,15 @@ export function workshop(kit, full) {
     gl.drawElements(gl.TRIANGLES, thing.n, thing.kind, 0);
   }
   const values = { timber: wood, holes, sheet, waves };
+  function* build(gathered, old) {
+    const bytes = yield* gathered.work();
+    yield;
+    return make(bytes, old);
+  }
   return {
     full,
     make,
+    build,
     again,
     wide,
     put(thing, place = HERE, { left = 1, glow = 0, haze = 0, swing = 0, dim = true, two = false, air = false } = {}) {

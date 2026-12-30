@@ -39,12 +39,14 @@ export function spot(r, { rx = 1, dark = 1, n = 24, lies = true } = {}) {
   return { shape: { p, n: n3, f }, shade: () => q[k++ % q.length] };
 }
 
-export function bench(shop, full) {
+export function* bench(shop, full) {
   const dice = random(1690);
   const g = gather();
   g.put(box(150, 2.4, 62, 0.35), at(0, BENCH - 1.2, -5), WALNUT);
   // a second board behind it, and a rail where the tools lean
   g.put(box(150, 1.5, 3, 0.3), at(0, BENCH + 0.75, -37.4), { ...WALNUT, dye: [0.34, 0.2, 0.17] });
+
+  yield;
 
   /* the lamp: a foot, an arm with two joints, a tin shade */
   const [lx, ly, lz] = LAMP_AT;
@@ -70,17 +72,20 @@ export function bench(shop, full) {
   g.put(lathe([[1.9, 4], [2.15, 3.8], [2.2, 3.2], [2.6, 1.4], [2.3, 0.2], [2, 0]], 26), pot, { dye: [0.62, 0.3, 0.16], kind: METAL, gloss: 0.6 }); // prettier-ignore
   g.put(lathe([[0, 3.55], [1.95, 3.5]], 22), pot, { dye: [0.55, 0.26, 0.06], gloss: 1 });
   g.put(tube([[0.6, 3.2, 0], [1.6, 6, -0.3], [2.6, 9, -0.6]], 0.2, 8), pot, PEAR);
+  yield;
   // gouges in a row, blades to the wall
   for (let i = 0; i < 5; i++) {
     const m = lying(10.5 + i * 2.4, -24.5 - (i % 2), PI + 0.12 * (i - 2) + 0.05, 0.5);
     g.put(lathe([[0, 2.7], [0.5, 2.55], [0.62, 1.7], [0.42, 0.4], [0.5, -2.2], [0.36, -2.5], [0, -2.5]], 14), on(m, spin(PI / 2, 0, 0)), i % 2 ? PEAR : { ...PEAR, dye: [0.62, 0.24, 0.13] }); // prettier-ignore
     g.put(tube([[0, 0, -2.4], [0, 0, -3.2], [0, 0, -7]], (t) => 0.2 + 0.24 * t, 8, { flat: 0.4 }), m, STEEL);
   }
+  yield;
   // a pencil, and wood that has just come off
   early.put(peg(0.24, 8, 6, 0.02), on(lying(12.2, 5, 0.5, 0.24), spin(PI / 2, 0, 0)), { dye: [0.95, 0.62, 0.1], gloss: 0.7 });
   early.put(peg(0.24, 0.9, 6, 0.02, 0.05), on(lying(12.2, 5, 0.5, 0.24), spin(PI / 2, 0, 0), at(0, 8, 0)), { dye: [0.95, 0.82, 0.6] }); // prettier-ignore
   const PINE = { dye: [1, 0.86, 0.6], grain: 0.5, kind: 3, gloss: 0.3, along: X };
   for (let i = 0; i < (full ? 22 : 13); i++) {
+    if (i % 4 === 3) yield;
     const a = dice() * TAU,
       d = 13 + dice() * 9,
       s = curl(1 + dice() * 1.6, 0.35 + dice() * 0.5, 0.8 + dice() * 0.8, 26),
@@ -106,13 +111,19 @@ export function bench(shop, full) {
   roof.uv = [0.5, 0.5, 1, 0.5, 0.5, 0, 1, 0];
   wall.put(roof, on(at(0, 112, 20), spin(PI, 0, 0)), { dye: [1, 1, 1], kind: PRINT, gloss: 0 });
 
+  yield;
   const s = early;
   // the clamp that holds the sheet
   s.put(peg(1.6, 0.5, 24, 0.2), at(0, BENCH, 0), BRASS);
   s.put(peg(0.42, 2.1, 14, 0.02), at(0, BENCH, 0), BRASS);
   s.put(plateShape(full), at(0, 0, 0), { dye: [0.97, 0.86, 0.64], grain: 1, gloss: 0.25, along: Z, fine: 1.4 });
   s.put(box(1.5, 0.5, 1.5, 0.2), at(0, -SHEET.thick - 0.25, 0), BRASS);
-  return { bench: shop.make(g), air: shop.make(air), wall: shop.make(wall), sheet: shop.make(s) };
+  yield;
+  const table = yield* shop.build(g);
+  yield;
+  const sheet = yield* shop.build(s);
+  yield;
+  return { bench: table, sheet, air: shop.make(air), wall: shop.make(wall) };
 }
 const backside = ({ p, n, f }) => ({ p, n: n.map((v) => -v), f: f.map((_, i) => f[i - (i % 3) + [0, 2, 1][i % 3]]) });
 // the sheet has corners enough to swing, and round edges
@@ -142,7 +153,7 @@ function plateShape(full) {
 }
 
 // the bow: 26 long, its own y runs along the stick, the hair looks to -z
-export function bow(shop) {
+export function* bow(shop) {
   const g = gather();
   const stick = Array.from({ length: 21 }, (_, i) => {
     const t = i / 20;
@@ -154,7 +165,7 @@ export function bow(shop) {
   g.put(peg(0.3, 1, 10, 0.1), at(0, -14, 1.05), { dye: [0.8, 0.8, 0.85], kind: METAL, gloss: 0.8 });
   g.put(box(0.42, 0.7, 1.3, 0.12), at(0, 12.6, 0.55), { dye: [0.6, 0.2, 0.08], gloss: 0.85 });
   g.put(box(0.5, 24, 0.1, 0.02), at(0, 0.6, 0), { dye: [1, 0.97, 0.88], gloss: 0.35, grain: 0.6, along: Y, fine: 6 });
-  return shop.make(g);
+  return yield* shop.build(g);
 }
 
 // The far end of the room, painted small and stretched, as an eye sees it that looks at something near

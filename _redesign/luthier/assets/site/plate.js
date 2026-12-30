@@ -4,7 +4,7 @@
 // each with its own pitch (the way Walther Ritz did it in 1909). A bow at the middle of the far edge wakes them, each the
 // more the nearer its pitch is. A place that somebody touches can't move: what is left bends round it.
 //
-//   const p = plate();                     for (const _ of p.make()) …   four steps, about 5 ms each on an M2
+//   const p = plate();                     for (const _ of p.make()) …   many short steps, 20 ms in all on an M2
 //   p.notes                                the pitches at which one wave stands alone, low to high, 1 is the lowest
 //   p.sing(note, touched)                  fills p.field for this pitch. `touched` is a list of [x, y], -1 to 1 each
 //   p.at(x, y, out)                        out: how much it moves there, and which way that grows, all in parts of the sheet
@@ -49,7 +49,7 @@ function gauss(n) {
   });
 }
 // the own values of a symmetric table, and the lists that belong to them (Jacobi: turn away one corner after the other)
-function own(a, n) {
+function* own(a, n) {
   const v = Float64Array.from({ length: n * n }, (_, i) => (i % (n + 1) ? 0 : 1));
   for (let round = 0; round < 12; round++) {
     let rest = 0;
@@ -80,6 +80,7 @@ function own(a, n) {
         }
       }
     if (rest < 1e-6) break;
+    yield;
   }
   return Array.from({ length: n }, (_, i) => ({
     value: a[i * n + i],
@@ -101,7 +102,7 @@ export function plate() {
   const xs = line(ACROSS),
     ys = line(ALONG);
 
-  function kind(ox, oy) {
+  function* kind(ox, oy) {
     const n = TERMS * TERMS,
       a = new Float64Array(n * n),
       q = 1 / LONG;
@@ -120,7 +121,10 @@ export function plate() {
               (i === k ? STIFF * q ** 4 * by[j][l] : 0) +
               COUPLED * q * q * (mx[i][k] * my[l][j] + mx[k][i] * my[j][l]) +
               4 * TWIST * q * q * sx[i][k] * sy[j][l];
-    for (const { value, parts } of own(a, n)
+    yield;
+    const all = yield* own(a, n);
+    yield;
+    for (const { value, parts } of all
       .sort((p, q) => p.value - q.value)
       .slice(0, KEEP)) {
       const shape = new Float32Array(ACROSS * ALONG);
@@ -155,7 +159,7 @@ export function plate() {
     notes: [],
     *make() {
       for (const [ox, oy] of [[0, 0], [0, 1], [1, 0], [1, 1]]) { // prettier-ignore
-        kind(ox, oy);
+        yield* kind(ox, oy);
         made++;
         yield;
       }

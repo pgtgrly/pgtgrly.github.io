@@ -5,6 +5,7 @@
 //
 //   const s = sand(plate, { most, size });
 //   s.loud = 1;                how hard the sheet shakes now, 0 is quiet
+//   s.burst = 1;               a new tone: for half a second everything is thrown much higher, and further
 //   s.ways = [[x, z], …];      the sheet was thinned so that at this pitch only these places are still. null: the plate knows
 //   s.step(dt);                s.x, s.y, s.z: where each one is, in units of the sheet's own size (SHEET), y is up
 //   s.knock(x, z);             somebody knocks: a ring of leaping sand runs out from there
@@ -16,6 +17,7 @@ import { random, min, max, hypot, abs, sin, cos, mix, clip, TAU } from './paintb
 export const SHEET = { w: 16, l: 28, thick: 0.3 };
 const PULL = 190, // units a second each second. Not the real one: this sheet is a stage
   HIGH = 2.3, // units: the highest leap
+  TOSS = 5.2, // and how much is added to it while a new tone sets in
   RATE = 17, // how often in a second the wood hits a grain that lies on it
   FAR = 1.7, // units: the longest hop towards a line
   CELL = 0.4, // units: a place that several grains share
@@ -82,6 +84,7 @@ export function sand(plate, { most, size, seed = 1809 }) {
     z,
     flies,
     loud: 0,
+    burst: 0,
     ways: null,
     flying: 0,
     // all over the sheet, as from a sieve
@@ -159,8 +162,9 @@ export function sand(plate, { most, size, seed = 1809 }) {
     step(dt) {
       const half = SHEET.w / 2 - 0.1,
         deep = SHEET.l / 2 - 0.1,
-        hit = 1 - Math.exp(-RATE * dt),
-        { loud, ways } = s;
+        { loud, ways, burst } = s,
+        hit = 1 - Math.exp(-RATE * (1 + burst) * dt);
+      s.burst = max(0, burst - dt * 2.4);
       if (loud > 0.02) heap = false;
       for (const k of knocks) {
         k.was = k.r;
@@ -203,12 +207,12 @@ export function sand(plate, { most, size, seed = 1809 }) {
             gz = ways[i][1] - z[i],
             d = hypot(gx, gz);
           if (d < 0.05) {
-            if (dice() < loud * 0.35) leap(i, bell() * 0.05, bell() * 0.05, 0.2 + 0.9 * loud * dice() * dice());
+            if (dice() < loud * 0.35 && !(burst > 0.3)) leap(i, bell() * 0.05, bell() * 0.05, 0.2 + 0.9 * loud * dice() * dice());
             continue;
           }
           const part = d < 0.7 ? 1 : mix(0.45, 0.9, dice()),
             off = d < 0.7 ? 0 : 0.13 * d;
-          leap(i, gx * part + bell() * off, gz * part + bell() * off, loud * HIGH * mix(0.12, 0.75, dice()) * min(1, 0.35 + d * 0.2)); // prettier-ignore
+          leap(i, gx * part + bell() * off, gz * part + bell() * off, loud * HIGH * mix(0.12, 0.75, dice()) * min(1, 0.35 + d * 0.2) + burst * TOSS * dice()); // prettier-ignore
           continue;
         }
         plate.at((x[i] / SHEET.w) * 2, (z[i] / SHEET.l) * 2, out);
@@ -231,13 +235,15 @@ export function sand(plate, { most, size, seed = 1809 }) {
           g = hypot(gx, gz) + 1e-5,
           d = min(abs(out[0]) / g, FAR),
           t = TAU * dice(),
-          stray = (0.1 + 0.32 * d) * dice(),
+          // where many lie already some are thrown further: so the lines that are still empty get theirs
+          far = 1 + 1.6 * burst + (crowded ? 0.8 : 0),
+          stray = ((0.1 + 0.32 * d) * far + burst * 1.7) * dice(),
           go = d * mix(0.3, 1.15, dice());
         leap(
           i,
           (-gx / g) * go + cos(t) * stray,
           (-gz / g) * go + sin(t) * stray,
-          HIGH * clip(0.1 + a * 1.1) * mix(0.15, 1, dice() * dice()) + 0.05,
+          HIGH * clip(0.1 + a * 1.1) * mix(0.15, 1, dice() * dice()) + burst * TOSS * mix(0.1, 1, dice()) * clip(a * 2) + 0.05, // prettier-ignore
         );
       }
       s.flying = flying / s.n;

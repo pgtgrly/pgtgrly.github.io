@@ -2,7 +2,7 @@
 // The big wooden plane, with a horn at its bow like a ship. It goes along the sheet towards us, and out of its mouth comes one
 // long shaving, so thin that the lamp shines through.
 //
-//   const p = plane(shop);
+//   const p = yield* plane(shop);
 //   p.put(z, sung)        where its bow is, and how much of the shaving is out, 0 to 1
 //   PLANE                 its measures: where somebody can sit, and where to push
 import { gather, box, peg, ball, tube, lathe, grid, cutout, at, on, spin, scaled, METAL, THIN, X, Z } from './solids.js';
@@ -10,7 +10,7 @@ import { sin, cos, PI, TAU, mix, clip, max, hypot } from './paintbox.js';
 
 export const PLANE = { long: 15, wide: 5.4, high: 3.2, seat: [0, 3.2, -4.4], push: [0, 5.4, -13.2] };
 
-export function plane(shop) {
+export function* plane(shop) {
   const g = gather();
   const BEECH = { dye: [0.93, 0.62, 0.34], grain: 0.45, flame: 0.25, gloss: 0.62, along: Z },
     HORN = { dye: [0.6, 0.24, 0.1], grain: 0.5, gloss: 0.85 };
@@ -32,6 +32,7 @@ export function plane(shop) {
   });
   g.put(tube(horn, (t) => mix(0.95, 0.34, t ** 0.8), 14), at(0, 0, 0), HORN).put(ball(0.36, 12, 8), at(...horn.at(-1)), HORN); // prettier-ignore
   g.put(peg(1.25, 0.35, 20, 0.3), at(0, high - 0.05, -1.5), HORN);
+  yield;
   // the grip behind
   const far = (x, z) => {
     const y = -z;
@@ -42,15 +43,18 @@ export function plane(shop) {
   for (const s of [-1, 1])
     for (const z of [-2.6, -9.6, -13])
       g.put(lathe([[0, 0.05], [0.42, 0]], 16), on(at(s * (wide / 2 + 0.01), high * 0.55, z), spin(0, 0, (-s * PI) / 2)), { dye: [0.93, 0.92, 0.86], gloss: 1 }); // prettier-ignore
-  const body = shop.make(g);
+  yield;
+  const body = yield* shop.build(g);
+  yield;
 
   // The shaving: straight up out of the mouth, then it rolls. Three lengths of it are enough, the last one goes on growing
-  const ribbon = (turns) =>
-    shop.make(
-      gather()
-        .put(...strip(turns, 1))
-        .put(...strip(turns, -1)),
-    );
+  function* ribbon(turns) {
+    const g = gather()
+      .put(...strip(turns, 1))
+      .put(...strip(turns, -1));
+    yield;
+    return yield* shop.build(g);
+  }
   function strip(turns, side) {
     const n = 90,
       dye = [1, 0.86, 0.58];
@@ -72,7 +76,8 @@ export function plane(shop) {
     });
     return [s, at(0, 0, 0), { dye, grain: 0.6, gloss: 0.35, kind: THIN, along: [0, 0.7, 0.7], fine: 1.3 }];
   }
-  const shavings = [0.45, 0.85, 1.35, 1.9, 2.5].map(ribbon);
+  const shavings = [];
+  for (const turns of [0.45, 0.85, 1.35, 1.9, 2.5]) shavings.push(yield* ribbon(turns));
   return {
     put(z, out, x = 0) {
       const m = at(x, 0.02, z);

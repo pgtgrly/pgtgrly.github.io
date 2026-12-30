@@ -33,7 +33,7 @@ const RISE = [2.63, 4.73, 7.98, 12.29, 16.33, 21.29, 26.91, 33.2, 45.64],
   TALKS = [26.91, 12.29, 45.64, 9.49, 33.2, 18.6];
 const BIG = 1.24, // so much larger than they were built
   EVERY = 6.4, // seconds until the bow is drawn again when nobody does anything
-  OPENING = [[0.25, 12.29], [1.05, 26.91], [1.9, 45.64], [2.75, 0]]; // prettier-ignore
+  OPENING = [[0.25, 12.29], [1.2, 26.91], [2.2, 45.64], [3.2, 0]]; // prettier-ignore
 // how the finished violin stands on the bench
 const STANDS = on(at(-1.6, BENCH + 6.45, -5, 0.44), spin(PI / 2, 0, 0));
 
@@ -79,19 +79,21 @@ export function world(kit, next, held) {
   const needed = [
     [0, function* () { shop.timber(yield* timber()); }],
     [0, () => plate.make()],
-    [0, () => { places = bench(shop, full); }],
-    [0, () => { who = crew(shop); }],
-    [0, () => { stick = bow(shop); }],
+    [0, function* () { places = yield* bench(shop, full); }],
+    [0, function* () { who = yield* crew(shop); }],
+    [0, function* () { stick = yield* bow(shop); }],
     [0, () => { shop.picture(paintWall(shop.wide), 0, 0); }],
     [0, () => { shop.picture(paintRoof(shop.wide), shop.wide / 2, 0); shop.pictures(); }],
-    [0, () => {
+    [0, function* () {
       sand = sandOn(plate, { most: many, size });
+      yield;
       const rows = [{ x: -7.1, y: -7.4, w: 14.2, h: 6.2 }, { x: -7.1, y: 0.5, w: 14.2, h: 8.4 }];
       wide = strewn(lettered(nameRows, rows), many, 0.66);
+      yield;
       name = sand.share(wide);
     }],
     [0.7, () => { play = games(shop, full, sand); play.change(apps.app); }],
-    [1.3, () => { ship = plane(shop); }],
+    [1.3, function* () { ship = yield* plane(shop); }],
     [2.4, function* () { shop.holes(128, 128, yield* holeSheet(128, 24)); }],
     [2.5, function* () { violin = yield* fiddle(shop, full); }],
   ]; // prettier-ignore
@@ -155,12 +157,15 @@ export function world(kit, next, held) {
   function sing(note, spots = now.touched) {
     if (note && abs(note / (now.note || 1e-3) - 1) < 0.012) return;
     if (!note && now.note === 0 && sand.ways) return;
+    const jump = !note || now.note <= 0 || abs(Math.log(note / now.note)) > 0.09;
     now.note = note;
     sand.ways = note ? null : name;
     if (!note) name = sand.ways = sand.share(marked(wide));
     plate.sing(note || 12.29, spots);
     shop.waves(plate.field);
     now.fresh = max(now.fresh, 1.35);
+    // sliding along a little is no new tone
+    if (jump) sand.burst = 1;
   }
   // Where somebody has knocked a small star of sand stays in the name
   function marked(list) {
@@ -537,8 +542,8 @@ export function world(kit, next, held) {
 
   const cut = (s) => {
     const steps = wood.build(s);
-    if (held || s.calm || !wood.front) last(steps);
-    else next.add(() => steps, { at: s.u });
+    if (held || s.calm) last(steps);
+    else next.add(() => steps, { at: max(0.7, s.u) }).catch((e) => console.error(e));
   };
   return {
     async ready(s) {

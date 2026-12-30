@@ -23,6 +23,7 @@ export const X = [1, 0, 0],
   Y = [0, 1, 0],
   Z = [0, 0, 1];
 export const BYTES = 40;
+const BREATH = 420; // places of a sheet that are cut without a break
 
 /* ---- places: three rows of four ---- */
 export const at = (x, y, z, k = 1) => [k, 0, 0, x, 0, k, 0, y, 0, 0, k, z];
@@ -241,7 +242,15 @@ export const card = (w = 1, h = 1, lies = false, n = 1) =>
 
 // What lies inside a line on a flat sheet: far(x, z) is below 0 inside. The sheet can be arched: high(x, z). Cut out of a
 // grid, exactly along the line, with a wall down from the edge. Where the walls run is given back as `rim`
-export function cutout({ x0, x1, z0, z1, step, far, high = () => 0, thick = 0.2, under = thick, walls = true }) {
+export function cutout(what) {
+  const steps = cutting(what);
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+  }
+}
+// the same with breaks
+export function* cutting({ x0, x1, z0, z1, step, far, high = () => 0, thick = 0.2, under = thick, walls = true }) {
   const nx = Math.ceil((x1 - x0) / step),
     nz = Math.ceil((z1 - z0) / step),
     p = [],
@@ -250,7 +259,11 @@ export function cutout({ x0, x1, z0, z1, step, far, high = () => 0, thick = 0.2,
     at = [];
   const X = (i) => x0 + ((x1 - x0) * i) / nx,
     Zz = (j) => z0 + ((z1 - z0) * j) / nz;
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) at.push(far(X(i), Zz(j)));
+  let rest = BREATH;
+  for (let j = 0; j <= nz; j++) {
+    for (let i = 0; i <= nx; i++) at.push(far(X(i), Zz(j)));
+    if ((rest -= nx) < 0) ((rest = BREATH), yield);
+  }
   const seen = new Map(),
     e = step * 0.4,
     rim = [];
@@ -269,7 +282,8 @@ export function cutout({ x0, x1, z0, z1, step, far, high = () => 0, thick = 0.2,
     return seen.get(k);
   };
   const W = nx + 1;
-  for (let j = 0; j < nz; j++)
+  for (let j = 0; j < nz; j++) {
+    if ((rest -= nx) < 0) ((rest = BREATH), yield);
     for (let i = 0; i < nx; i++) {
       const c = [j * W + i, j * W + i + 1, (j + 1) * W + i + 1, (j + 1) * W + i],
         d = c.map((k) => at[k]);
@@ -303,6 +317,7 @@ export function cutout({ x0, x1, z0, z1, step, far, high = () => 0, thick = 0.2,
           if (a[3] === 1 && b[3] === 2 && hypot(a[1] - b[1], a[2] - b[2]) > 1e-6) rim.push([a[1], a[2], b[1], b[2]]);
         }
     }
+  }
   if (walls)
     for (const [ax, az, bx, bz] of rim) {
       const m = unit([az - bz, 0, bx - ax].map((v) => -v)),
@@ -373,6 +388,7 @@ export function smooth(p, f) {
 }
 
 /* ---- all of them in one draw ---- */
+const SLICE = 1400; // corners between two breaths
 const byte = (v) => max(-127, min(127, Math.round(v * 127)));
 export function gather() {
   const parts = [];
@@ -389,15 +405,23 @@ export function gather() {
       faces += shape.f.length;
       return this;
     },
-    // bytes for the card
+    // bytes for the card, at once or in slices of a few thousand corners
     done() {
+      const steps = this.work();
+      for (;;) {
+        const { done, value } = steps.next();
+        if (done) return value;
+      }
+    },
+    *work() {
       const data = new ArrayBuffer(corners * BYTES),
         F = new Float32Array(data),
         B = new Int8Array(data),
         U = new Uint8Array(data),
         index = corners > 65535 ? new Uint32Array(faces) : new Uint16Array(faces);
       let c = 0,
-        i = 0;
+        i = 0,
+        rest = SLICE;
       for (const { shape, m, look, from } of parts) {
         const { p, n, f, w = p } = shape,
           { dye = X, grain = 0, flame = 0, gloss = 0.3, kind = WOOD, along = Y, fine = 1, shade = 1 } = look;
@@ -412,6 +436,7 @@ export function gather() {
         const swap = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]) < 0; // prettier-ignore
         if (swap) for (let q = i - f.length; q < i; q += 3) [index[q], index[q + 1]] = [index[q + 1], index[q]];
         for (let q = 0; q < p.length; q += 3, c++) {
+          if (!rest--) ((rest = SLICE), yield);
           const [x, y, z] = [p[q], p[q + 1], p[q + 2]],
             [u, v, o] = [n[q] * wide[0], n[q + 1] * wide[1], n[q + 2] * wide[2]],
             at = (c * BYTES) / 4,

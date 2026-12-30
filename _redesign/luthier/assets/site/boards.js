@@ -8,7 +8,7 @@
 //   b.eye(s)                   the camera
 //   b.place(s, k, more)        where the board of stop k is now
 //   b.back, b.front, b.sheet, b.label, b.shades[k]
-import { gather, cutout, tube, box, grid, at, on, scaled, ball, METAL, SHADE, CLOTH, Y } from './solids.js';
+import { gather, cutting, tube, box, grid, at, on, scaled, ball, METAL, SHADE, CLOTH, Y } from './solids.js';
 import { fhole } from './fiddle.js';
 import { seen } from './view.js';
 import { max, min, abs, hypot, cos, sin, PI, TAU, ease, clip, mix } from './paintbox.js';
@@ -61,7 +61,7 @@ export function boards(shop, full) {
       horn = 0.05 * (Math.exp(-(((t - 0.3) / 0.018) ** 2)) + Math.exp(-(((t - 0.66) / 0.018) ** 2)));
     return half * (e - 0.15 * dip + horn);
   }
-  function back(f, W) {
+  function* back(f, W) {
     const { x, w, y, h } = f.board,
       narrow = W < 760;
     const half = (narrow ? W * 0.64 : w * 0.72) / UNIT,
@@ -77,7 +77,7 @@ export function boards(shop, full) {
     const high = (px, pz) => 0.55 * ease(clip(-far(px, pz) / 3.2)) - 0.1 * Math.exp(-(((-far(px, pz) - 0.55) / 0.2) ** 2));
     const g = gather(),
       step = full ? 0.22 : 0.34;
-    const sheet = facing(cutout({ x0: -half * 1.1, x1: half * 1.1, z0: -0.2, z1: long + 0.2, step, far, high, thick: 0.6, under: 0 })); // prettier-ignore
+    const sheet = facing(yield* cutting({ x0: -half * 1.1, x1: half * 1.1, z0: -0.2, z1: long + 0.2, step, far, high, thick: 0.6, under: 0 })); // prettier-ignore
     const m = at(mid, -top / UNIT, -0.55);
     g.put(sheet, m, MAPLE);
     const line = (inset, n = full ? 110 : 60) => {
@@ -91,17 +91,20 @@ export function boards(shop, full) {
         }
       return out;
     };
+    yield;
     for (const [inset, r, dye] of [[0.34, 0.035, [0.1, 0.04, 0.03]], [0.42, 0.03, [0.8, 0.5, 0.22]], [0.5, 0.035, [0.1, 0.04, 0.03]]]) // prettier-ignore
       g.put(tube(line(inset).map(([px, z]) => [px, -z, high(px, z) + 0.01]), r, 4, { closed: true }), m, { dye, gloss: 0.6 }); // prettier-ignore
+    yield;
     // a thick round edge that the light runs along
     g.put(tube(line(0.02).map(([px, z]) => [px, -z, -0.16]), 0.2, 8, { closed: true }), m, { ...MAPLE, dye: [0.78, 0.3, 0.09] }); // prettier-ignore
+    yield;
     const d = gather();
     d.put(...shade(line(0).map(([px, z]) => [px, -z]), 1.9), m); // prettier-ignore
     return [g, d];
   }
 
   /* The sheet: pale from side to side. Further down it has a sound hole, and that is the way on */
-  function sheet(f, W, H, next) {
+  function* sheet(f, W, H, next) {
     const g = gather(),
       wideAs = (W + 160) / UNIT,
       up = H * 0.16,
@@ -125,7 +128,8 @@ export function boards(shop, full) {
     g.put(flat(x0, end, x1, cut.y0), at(0, 0, 0), wood);
     g.put(flat(x0, cut.y0, cut.x0, cut.y1), at(0, 0, 0), wood);
     g.put(flat(cut.x1, cut.y0, x1, cut.y1), at(0, 0, 0), wood);
-    const hole = cutout({
+    yield;
+    const hole = yield* cutting({
       x0: cut.x0 - hx,
       x1: cut.x1 - hx,
       z0: -(cut.y1 - hy),
@@ -144,7 +148,7 @@ export function boards(shop, full) {
   }
 
   /* The label: paper, printed long ago, and it has come loose at the corners */
-  function label(f, W) {
+  function* label(f, W) {
     const { x, w, y, h } = f.board,
       [a, c, e, d] = [(x + (W < 760 ? 9 : 0)) / UNIT, -(y - 6) / UNIT, (w - (W < 760 ? 18 : 0)) / UNIT, (h + 10) / UNIT];
     const bend = (i, j) => {
@@ -186,7 +190,7 @@ export function boards(shop, full) {
   }
 
   /* The front of the bench. The words are cut into it */
-  function front(f, W, H) {
+  function* front(f, W, H) {
     const g = gather(),
       { y } = f.board,
       top = -(y - 16) / UNIT,
@@ -217,8 +221,11 @@ export function boards(shop, full) {
             .join();
         if (keys[k] === key) continue;
         keys[k] = key;
-        const [g, d] = cut(f, s.W, s.H, next);
-        made[k] = b[name] = shop.make(g, made[k]);
+        const [g, d] = yield* cut(f, s.W, s.H, next);
+        yield;
+        const bytes = yield* g.work();
+        yield;
+        made[k] = b[name] = shop.make(bytes, made[k]);
         b.shades[k] = shop.make(d, b.shades[k]);
         yield;
       }

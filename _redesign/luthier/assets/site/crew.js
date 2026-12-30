@@ -3,7 +3,7 @@
 // edge, ebony pegs for ears, a string that broke for an antenna. He has two small f-holes in his chest, so he is a little
 // louder than he thinks. The dog is unvarnished spruce with teal hide glue on his ears and paws.
 //
-//   const c = crew(shop);
+//   const c = yield* crew(shop);
 //   c.botch(put, place, { turn, nod, tip, eyes, joy, left, right, lean, up })     `left`, `right`: where his hands are, in his own
 //   c.fetch(put, place, { turn, nod, tip, eyes, joy, howl, wag, ear, paws, sit })   units, feet at 0, face to z, 11 high
 import { gather, lathe, ball, peg, pill, tube, box, at, on, spin, scaled, towards, bent, moved, unit, METAL, LAMP, CLOTH, X, Y, Z } from './solids.js'; // prettier-ignore
@@ -39,14 +39,17 @@ const visor = (w, h, d, square = 0.66) => {
   return { ...s, f };
 };
 
-export function crew(shop) {
-  const make = (build) => {
+export function* crew(shop) {
+  function* make(build) {
     const g = gather();
     build(g);
-    return shop.make(g);
-  };
+    yield;
+    const thing = yield* shop.build(g);
+    yield;
+    return thing;
+  }
   /* ---- Botch ---- */
-  const torso = make((g) => {
+  const torso = yield* make((g) => {
     // the waist of a violin, turned round
     const line = [[0.5, 5.1], [1.15, 4.95], [1.62, 4.4], [1.56, 3.8], [1.28, 3.3], [1.34, 2.85], [1.78, 2.2], [1.86, 1.6], [1.5, 1.05], [0.6, 0.85], [0, 0.8]]; // prettier-ignore
     g.put(lathe(line.flatMap((p, i) => (i ? [[(p[0] + line[i - 1][0]) / 2, (p[1] + line[i - 1][1]) / 2], p] : [p])), 26), scaled(1, 1, 0.84), VARNISH); // prettier-ignore
@@ -63,7 +66,7 @@ export function crew(shop) {
     g.put(peg(0.6, 0.7, 16), at(0, 4.9, 0), EBONY);
     g.put(tube(circle(0.62, 5.42, 18), 0.08, 6, { closed: true }), at(0, 0, 0), BRASS);
   });
-  const head = make((g) => {
+  const head = yield* make((g) => {
     g.put(skull(2.75, 2.2, 2.25), at(0, 0, 0), VARNISH);
     g.put(visor(2.3, 1.72, 2.3), at(0, 0.02, 0.18), SCREEN);
     const s = [];
@@ -87,8 +90,8 @@ export function crew(shop) {
     g.put(tube(wire, 0.075, 6), at(0, 0, 0), BRASS).put(ball(0.26, 14, 10), at(...wire.at(-1)), BRASS);
     g.put(peg(0.42, 0.24, 14), at(0, 2.05, 0), EBONY);
   });
-  const eye = make((g) => g.put(pill(0.34, 0.62, 14), on(at(0, -0.31, 0), scaled(1, 1, 0.4)), EYES)),
-    smile = make((g) =>
+  const eye = yield* make((g) => g.put(pill(0.34, 0.62, 14), on(at(0, -0.31, 0), scaled(1, 1, 0.4)), EYES)),
+    smile = yield* make((g) =>
       g.put(
         tube(
           Array.from({ length: 9 }, (_, i) => [0.52 * cos((PI * i) / 8), 0.42 * sin((PI * i) / 8) - 0.16, 0]),
@@ -101,13 +104,13 @@ export function crew(shop) {
       ),
     );
   // one unit long, from the joint upwards
-  const limb = make((g) => g.put(pill(0.36, 1, 12, 0.3), at(0, 0, 0), { ...VARNISH, flame: 0.6 })),
-    joint = make((g) => g.put(ball(0.44, 14, 9), at(0, 0, 0), BRASS)),
-    hand = make((g) => {
+  const limb = yield* make((g) => g.put(pill(0.36, 1, 12, 0.3), at(0, 0, 0), { ...VARNISH, flame: 0.6 })),
+    joint = yield* make((g) => g.put(ball(0.44, 14, 9), at(0, 0, 0), BRASS)),
+    hand = yield* make((g) => {
       g.put(ball(0.56, 14, 10), at(0, 0, 0), EBONY);
       for (const a of [-0.5, 0.1, 0.7]) g.put(pill(0.17, 0.5, 8), on(spin(0.5, 0, a), at(0, 0.35, 0.1)), EBONY); // prettier-ignore
     }),
-    leg = make((g) => {
+    leg = yield* make((g) => {
       g.put(pill(0.42, 1.2, 12, 0.36), at(0, 0.4, 0), { ...VARNISH, flame: 0.4 });
       g.put(ball(0.78, 16, 10), on(at(0, 0.34, 0.22), scaled(0.92, 0.46, 1.3)), EBONY);
     });
@@ -141,7 +144,7 @@ export function crew(shop) {
   };
 
   /* ---- Fetch ---- */
-  const body = make((g) => {
+  const body = yield* make((g) => {
     const line = [[0, 2.3], [0.7, 2.2], [1.22, 1.8], [1.42, 1.1], [1.3, 0.2], [1.16, -0.5], [1.3, -1.2], [1.36, -1.8], [1.05, -2.3], [0.5, -2.55], [0, -2.6]]; // prettier-ignore
     g.put(lathe(line, 22), spin(PI / 2, 0, 0), SPRUCE);
     g.put(tube(circle(1.17, 0, 26).map(([x, , z]) => [x, z, -0.5]), 0.05, 6, { closed: true, up: Z }), at(0, 0, 0), INLAY); // prettier-ignore
@@ -150,29 +153,29 @@ export function crew(shop) {
     g.put(tube(circle(0.84, 0, 22), 0.2, 8, { closed: true }), on(at(0, 1.65, 2.2), spin(0.45, 0, 0)), COLLAR);
     g.put(ball(0.27, 12, 8), on(at(0, 1.05, 3.02), scaled(1, 1, 0.4)), BRASS);
   });
-  const dogHead = make((g) => {
+  const dogHead = yield* make((g) => {
     g.put(skull(1.75, 1.45, 1.6, 0.78), at(0, 0, 0), SPRUCE);
     g.put(visor(1.42, 1.02, 1.62, 0.7), at(0, 0.18, 0.12), SCREEN);
     g.put(skull(0.82, 0.6, 1.0, 0.85, 18), at(0, -0.62, 1.42), SPRUCE);
     g.put(ball(0.32, 14, 8), on(at(0, -0.3, 2.36), scaled(1.2, 0.85, 0.8)), EBONY);
     g.put(peg(0.3, 0.3, 12), at(0, 1.36, 0), EBONY);
   });
-  const jaw = make((g) => {
+  const jaw = yield* make((g) => {
     g.put(skull(0.66, 0.26, 0.86, 0.85, 16), at(0, -0.1, 0.8), SPRUCE);
     g.put(ball(0.4, 12, 8), on(at(0, 0.08, 0.95), scaled(1, 0.3, 1.5)), { dye: [0.9, 0.3, 0.3], gloss: 0.7 });
   });
-  const ear = make((g) =>
+  const ear = yield* make((g) =>
     g.put(
       bent(ball(1, 16, 10), (x, y, z) => [x * 0.26, y * 1.05 - 0.95, z * 0.66 * (1.15 - 0.3 * y)]),
       at(0, 0, 0),
       TEAL,
     ),
   );
-  const paw = make((g) => {
+  const paw = yield* make((g) => {
     g.put(pill(0.36, 1.7, 12, 0.46), at(0, 0.35, 0), SPRUCE);
     g.put(ball(0.56, 14, 9), on(at(0, 0.3, 0.14), scaled(1, 0.62, 1.25)), TEAL);
   });
-  const tail = make((g) => {
+  const tail = yield* make((g) => {
     // wound like the lowest string
     const wire = Array.from({ length: 34 }, (_, i) => {
       const t = i / 33;
