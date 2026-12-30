@@ -167,15 +167,25 @@ export function shaded(c, x, y, r, base, dark, bright, { from = -0.75, lit = 1 }
   c.restore();
 }
 
-// light around something small, in steps
+// light around something small. `steps` layers of it, each `strength`, if they all lay on top of each other
 export function glow(c, x, y, r, colour, { steps = 4, strength = 0.16, far = 3.2 } = {}) {
-  if (c.stamp) return c.stamp.glow(x, y, r * far, colour, 1 - (1 - strength) ** steps);
-  c.fillStyle = thin(colour, strength);
-  for (let i = steps; i > 0; i--) {
-    c.beginPath();
-    c.arc(x, y, r * mix(1, far, i / steps), 0, TAU);
-    c.fill();
-  }
+  if (r <= 0 || strength <= 0) return;
+  const most = 1 - (1 - strength) ** steps;
+  if (c.stamp) return c.stamp.glow(x, y, r * far, colour, most);
+  const g = c.createRadialGradient(x, y, 0, x, y, r * far),
+    edge = 1 / far;
+  g.addColorStop(0, thin(colour, most));
+  for (const [k, much] of [
+    [0, 1],
+    [0.3, 0.5],
+    [0.6, 0.17],
+    [1, 0],
+  ])
+    g.addColorStop(mix(edge, 1, k), thin(colour, most * much));
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(x, y, r * far, 0, TAU);
+  c.fill();
 }
 export function twinkle(c, x, y, r, colour) {
   if (c.stamp) return c.stamp.twinkle(x, y, r, colour);

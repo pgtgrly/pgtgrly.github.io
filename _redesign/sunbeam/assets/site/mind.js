@@ -5,6 +5,7 @@ import {
   TAU,
   bend,
   between,
+  blend,
   clamp,
   dice,
   disc,
@@ -14,12 +15,12 @@ import {
   figure,
   glow,
   mix,
-  oval,
   shaded,
   slab,
   thin,
 } from './draw.js';
 import { BOTCH, MIND as K } from './colours.js';
+import { bank, bar, halo, linear, mist, orb, plate, radial } from './finish.js';
 import { botch } from './botch.js';
 import { fetch } from './fetch.js';
 import { light } from './light.js';
@@ -225,20 +226,77 @@ export class Mind {
     for (const q of sheets) q.restore();
     this.lights(s);
   }
-  // what lies furthest back, and never moves much
-  behind(c, s, t = s.time) {
-    const { e } = this;
-    for (let i = 0; i < 6; i++)
-      oval(
+  // what lies furthest back, and never moves. The light level keeps it on a plate of its own
+  behind(c, s) {
+    if (s.light) return this.deep(c, s);
+    const sharp = Math.min(s.sharp, Math.sqrt(3.2e6 / (s.W * this.tall)));
+    c.drawImage(
+      plate(`mind ${this.cells.length}`, s.W, this.tall, sharp, (q) => this.deep(q, s)),
+      0,
+      0,
+      s.W,
+      this.tall,
+    );
+  }
+  deep(c, s) {
+    const { e, tall } = this,
+      m = Math.max(s.W, s.H);
+    c.fillStyle = linear(
+      c,
+      s.W * 0.3,
+      0,
+      s.W * 0.7,
+      tall,
+      [0, '#1a0c52'],
+      [0.4, '#3a1478'],
+      [0.75, '#6a1c8c'],
+      [1, '#94267f'],
+    );
+    c.fillRect(0, 0, s.W, tall);
+    for (const [x, y, a, b, colour, alpha, turn] of [
+      [0.2, 0.2, 0.6, 0.34, '#3b2bd0', 0.5, 0.4],
+      [0.85, 0.1, 0.5, 0.3, '#8a2ad0', 0.45, -0.4],
+      [0.5, 0.62, 0.7, 0.3, '#c42a9a', 0.34, 0.1],
+      [0.05, 1, 0.6, 0.4, '#ff5a8c', 0.36, 0],
+    ])
+      mist(c, x * s.W, y * tall, a * m, b * m, colour, alpha, turn);
+    // folds, one behind another
+    for (let i = 0; i < 4; i++)
+      bank(
         c,
-        between(i * 3, 0, 1) * s.W,
-        between(i * 5, 0.1, 1) * s.H,
-        between(i, 180, 330) * e,
-        between(i * 2, 120, 230) * e,
-        thin(i % 2 ? '#8a2a96' : '#24105a', 0.2),
-        i,
+        s.W,
+        tall,
+        tall * (0.5 + i * 0.15),
+        Math.min(s.H * 0.16, s.W * 0.24),
+        i + 11,
+        ['#4a1a8c', '#6a2098', '#8a2794', '#a83290'][i],
+        ['#8a4ae0', '#a855e0', '#d060d8', '#ff7ac0'][i],
+        {
+          alpha: 0.4,
+          fade: 0.9,
+        },
       );
-    for (const q of this.far) this.cell(c, q, t, true);
+    // the ones that are too far off to be sharp: first the blurred, then the smaller and clearer
+    for (const [blur, k] of [
+      [9, 0.55],
+      [4, 0.8],
+    ]) {
+      c.save();
+      c.filter = `blur(${blur * e}px)`;
+      c.globalAlpha = k;
+      this.far.forEach((q, i) => (i % 2 === (blur > 5 ? 0 : 1) ? this.cell(c, q, 0, true) : 0));
+      c.restore();
+    }
+    for (let i = 0; i < 90; i++) {
+      const r = between(i * 3, 0.8, 3) * e;
+      disc(
+        c,
+        dice(i * 5) * s.W,
+        dice(i * 7) * tall,
+        r,
+        thin(i % 3 ? '#ffb8f0' : '#a8c8ff', between(i, 0.15, 0.6)),
+      );
+    }
     for (const h of this.threads) this.thread(c, h.a, h.mid, h.b, e);
   }
   // the light, and what it sets off: in a head that is one and the same
@@ -312,50 +370,74 @@ export class Mind {
   }
 
   thread(c, a, mid, b, e, far = 1) {
-    const go = () => {
+    const go = (up = 0) => {
       c.beginPath();
-      c.moveTo(a.x, a.y);
-      c.quadraticCurveTo(...mid, b.x, b.y);
+      c.moveTo(a.x, a.y - up);
+      c.quadraticCurveTo(mid[0], mid[1] - up, b.x, b.y - up);
       c.stroke();
     };
     c.lineCap = 'round';
-    c.strokeStyle = '#b05fd6';
+    c.strokeStyle = '#8f45d0';
     c.lineWidth = 3.4 * e * far;
     go();
-    // the sleeves around it
+    // the sleeves around it, each with a shade below and a light on top
     c.setLineDash([21 * e, 17 * e]);
-    c.strokeStyle = '#efc9ff';
-    c.lineWidth = 8.5 * e * far;
-    go();
+    for (const [wide, up, colour] of [
+      [10.5, -0.8, '#7a35b8'],
+      [9, 0, '#d99af5'],
+      [3, 1.9, '#fff0ff'],
+    ]) {
+      c.strokeStyle = colour;
+      c.lineWidth = wide * e * far;
+      go(up * e * far);
+    }
     c.setLineDash([]);
   }
 
   cell(c, q, t, far = false) {
-    const [, dark, bright] = far ? [q.tone, q.tone, q.tone] : q.tone,
-      hot = q.hot ?? 0;
+    const [base, dark, bright] = far ? [q.tone, q.tone, q.tone] : q.tone,
+      hot = q.hot ?? 0,
+      r = q.r;
     c.save();
     c.translate(q.x, q.y);
     c.rotate(Math.sin(t * 0.5 + q.x) * 0.035);
     c.lineCap = c.lineJoin = 'round';
-    c.strokeStyle = far ? q.tone : dark;
-    q.paths.forEach((p, i) => {
-      c.lineWidth = q.r * [0.36, 0.2, 0.1][i];
-      c.stroke(p);
-    });
-    if (!far) for (const [x, y] of q.tips) disc(c, x, y, q.r * 0.1, bright);
-    if (hot > 0.05) glow(c, 0, 0, q.r, K.fire, { steps: 4, strength: 0.17 * hot, far: 2.1 });
+    if (!far) halo(c, 0, 0, r * 0.9, r * 2.6, base, 0.3 + 0.3 * hot, dark);
+    // arms like tubes: a shade, the colour, and a thin light along the upper side
+    const arms = far
+      ? [[1, 0, q.tone]]
+      : [
+          [1.12, 0.035, radial(c, 0, 0, r, r * 4, [0, dark], [1, blend(dark, '#2a0f6a', 0.35)])],
+          [0.9, 0, radial(c, 0, 0, r, r * 4, [0, blend(base, dark, 0.3)], [1, base])],
+          [0.26, -0.045, thin(bright, 0.75)],
+        ];
+    for (const [wide, dy, colour] of arms) {
+      c.strokeStyle = colour;
+      c.save();
+      c.translate(dy * r, dy * r);
+      q.paths.forEach((p, i) => {
+        c.lineWidth = r * [0.36, 0.2, 0.1][i] * wide;
+        c.stroke(p);
+      });
+      c.restore();
+    }
+    if (!far)
+      for (const [x, y] of q.tips) {
+        disc(c, x, y, r * 0.2, thin(bright, 0.22));
+        disc(c, x, y, r * 0.11, bright);
+      }
+    if (hot > 0.05) halo(c, 0, 0, r, r * 2.4, K.fire, 0.6 * hot, '#ff9a5c');
     c.rotate(-Math.sin(t * 0.5 + q.x) * 0.035);
-    if (far) disc(c, 0, 0, q.r, q.tone);
+    if (far) disc(c, 0, 0, r, q.tone);
     else this.body(c, q, t);
     c.restore();
   }
   body(c, q, t) {
-    const [base, dark, bright] = q.tone,
-      { hot } = q;
-    shaded(c, 0, 0, q.r * (1 + hot * 0.09), base, dark, bright);
+    const { hot, tone } = q;
+    orb(c, 0, 0, q.r * (1 + hot * 0.09), tone, { back: blend(tone[1], '#ff6ad0', 0.3) });
     if (hot > 0.05) disc(c, 0, 0, q.r * 0.86, thin(K.fire, hot * 0.7));
     eyes(c, 0, q.r * 0.05, q.r * 0.13, q.r * 0.3, '#2a0f4a', t + q.i, { shut: hot < 0.25 });
-    if (hot < 0.25 && q.i % 2 === 0) disc(c, q.r * 0.02, q.r * 0.36, q.r * 0.07, dark);
+    if (hot < 0.25 && q.i % 2 === 0) disc(c, q.r * 0.02, q.r * 0.36, q.r * 0.07, tone[1]);
   }
 
   // The threads that end in a post. `part` is one half of it: what stays as it is, or what moves
@@ -461,18 +543,25 @@ export class Mind {
     const { e } = this,
       [x, y] = this.desk,
       h = this.h(s);
-    shaded(c, x + 12 * e, y + h * 0.42, h * 0.62, '#7c43dc', '#5427a8', thin('#ffffff', 0.2));
+    orb(c, x + 12 * e, y + h * 0.42, h * 0.62, ['#8c50ee', '#4a2098', '#dcb8ff'], {
+      back: '#c04ac0',
+      shine: 0.45,
+    });
     for (const [px, py, r] of [
       [-0.42, 0.5, 0.06],
       [0.3, 0.72, 0.08],
       [0.46, 0.36, 0.05],
     ])
-      disc(c, x + px * h, y + py * h, r * h, '#6a35c8');
+      for (const [k, d, colour] of [
+        [1, 0, thin('#3a1880', 0.55)],
+        [0.84, 0.16, thin('#9a62f5', 0.7)],
+      ])
+        disc(c, x + (px + d * r) * h, y + (py + d * r) * h, k * r * h, colour);
   }
 }
 function keyboard(c, h, down) {
-  slab(c, -h * 0.19, -h * 0.235, h * 0.38, h * 0.2, h * 0.05, '#2fb8b0');
-  slab(c, -h * 0.225, -h * 0.095, h * 0.45, h * 0.1, h * 0.04, '#1d8a8f');
+  bar(c, -h * 0.19, -h * 0.235, h * 0.38, h * 0.2, h * 0.05, ['#2fb8b0', '#14707f', '#a8fff0']);
+  bar(c, -h * 0.225, -h * 0.095, h * 0.45, h * 0.1, h * 0.04, ['#1f979a', '#0f5570', '#7fe8dc']);
   for (let row = 0; row < 2; row++)
     for (let i = 0; i < 8; i++)
       disc(
@@ -490,7 +579,7 @@ function sheet(c, w) {
     slab(c, -w * 0.3, -w * 0.4 + i * w * 0.13, w * between(i, 0.35, 0.6), w * 0.045, w * 0.02, '#b9a3d6');
 }
 function nightcap(c, y) {
-  c.fillStyle = '#5f8bff';
+  c.fillStyle = linear(c, -0.1, y - 0.42, 0.25, y - 0.15, [0, '#a8c8ff'], [0.4, '#5f8bff'], [1, '#3a3fc0']);
   c.beginPath();
   c.moveTo(-0.24, y - 0.19);
   c.quadraticCurveTo(-0.16, y - 0.42, 0.06, y - 0.4);

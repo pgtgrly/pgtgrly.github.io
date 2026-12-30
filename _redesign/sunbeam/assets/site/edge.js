@@ -6,7 +6,9 @@ import {
   TAU,
   bend,
   between,
+  blend,
   clamp,
+  dice,
   disc,
   figure,
   glow,
@@ -22,6 +24,7 @@ import {
   twinkle,
 } from './draw.js';
 import { EDGE as K } from './colours.js';
+import { linear, orb, plate, radial } from './finish.js';
 import { night, pinwheel } from './space.js';
 import { botch } from './botch.js';
 import { fetch } from './fetch.js';
@@ -191,7 +194,7 @@ export class Edge {
       }
     }
     this.web(c, s, t, threads);
-    this.gas(c, 0.2 * all ** 3);
+    this.gas(c, all ** 3);
     this.letters(c, fire, t);
     if (zoom === 1) this.shake(c, fire);
     for (const k of new Set([c, fire])) k.restore();
@@ -231,19 +234,28 @@ export class Edge {
 
   // the gas between the letters' galaxies, which glows once they do
   gas(c, much) {
-    if (much)
-      for (const [wide, colour] of [
-        [0.62, '#4a37b8'],
-        [0.52, '#5a3fd0'],
-        [0.42, '#7a50dc'],
-        [0.32, '#a070f0'],
-        [0.2, '#d79aff'],
-      ]) {
-        c.lineCap = c.lineJoin = 'round';
-        c.strokeStyle = thin(colour, much);
-        c.lineWidth = this.sky.m * wide;
-        c.stroke(this.paths);
+    if (much <= 0) return;
+    const { x, y, w, h, m } = this.sky,
+      [wide, high] = [w * 2 + m * 1.6, h * 2 + m * 1.6];
+    const sheet = plate(`gas ${this.name.length}`, wide, high, 0.7, (q) => {
+      q.translate(wide / 2 - x, high / 2 - y);
+      q.lineCap = q.lineJoin = 'round';
+      // thin at the outside, and brighter towards the letters
+      const n = 16;
+      for (let i = 0; i <= n; i++) {
+        const k = i / n;
+        q.strokeStyle = thin(
+          k < 0.5 ? blend('#3a22a8', '#7a48ea', k * 2) : blend('#7a48ea', '#e0a0ff', k * 2 - 1),
+          0.1 + 0.12 * k,
+        );
+        q.lineWidth = m * mix(1.15, 0.16, k ** 0.8);
+        q.stroke(this.paths);
       }
+    });
+    c.save();
+    c.globalAlpha *= Math.min(1, much);
+    c.drawImage(sheet, x - wide / 2, y - high / 2, wide, high);
+    c.restore();
   }
   // galaxies in the shape of letters: far and faint, until the light of the one before gets here
   letters(c, fire, t, put = (q, r, on, turn) => pinwheel(c, q.x, q.y, r, q.i, turn, TONES[q.i % 3])) {
@@ -421,21 +433,65 @@ export class Edge {
 
   // the rock and what never moves on it: a lamp, so that it knows the way back, and the chair, which came along
   rockOf(c, r, k, t = 0) {
-    c.fillStyle = '#4a37a0';
-    soft(c, lump(0, r * 0.5, r * 1.18, 4, { wild: 0.07, n: 11, flat: 0.62 }));
-    c.fill();
-    c.fillStyle = '#6a52c9';
-    soft(c, lump(-r * 0.05, r * 0.42, r * 1.1, 4, { wild: 0.07, n: 11, flat: 0.52 }));
-    c.fill();
-    oval(c, 0, r * 0.02, r * 1.02, r * 0.13, '#8a72e6');
-    for (const [a, b, k] of [
+    const under = (much, dx, dy, flat, colour) => {
+      c.fillStyle = colour;
+      soft(c, lump(dx * r, dy * r, r * much, 4, { wild: 0.07, n: 11, flat }));
+      c.fill();
+    };
+    under(
+      1.18,
+      0,
+      0.5,
+      0.62,
+      radial(
+        c,
+        -r * 0.4,
+        r * 0.1,
+        0,
+        r * 2,
+        [0, '#8f78ee'],
+        [0.35, '#5f48c4'],
+        [0.75, '#2f1f8a'],
+        [1, '#6a35b0'],
+      ),
+    );
+    under(
+      1.1,
+      -0.05,
+      0.42,
+      0.52,
+      radial(c, -r * 0.45, 0, 0, r * 1.7, [0, '#a792ff', 0.85], [0.5, '#6f58d6', 0.5], [1, '#4a37a0', 0]),
+    );
+    // the ground on top, with the light of the name on it
+    oval(
+      c,
+      0,
+      r * 0.02,
+      r * 1.02,
+      r * 0.13,
+      linear(c, -r, 0, r, 0, [0, '#c9baff'], [0.45, '#9a82f2'], [1, '#5f47c0']),
+    );
+    for (const [a, b, q] of [
       [-0.62, 0.5, 0.11],
       [0.2, 0.72, 0.14],
       [0.7, 0.42, 0.09],
       [-0.15, 0.4, 0.06],
+      [-0.35, 0.86, 0.08],
     ]) {
-      oval(c, a * r, b * r, k * r, k * r * 0.66, '#5642b4');
-      oval(c, a * r + k * r * 0.12, b * r + k * r * 0.14, k * r * 0.74, k * r * 0.46, '#4a37a0');
+      oval(c, a * r + q * r * 0.08, b * r + q * r * 0.12, q * r, q * r * 0.66, thin('#b8a6ff', 0.55));
+      oval(c, a * r, b * r, q * r, q * r * 0.66, '#2f2086');
+      oval(c, a * r + q * r * 0.1, b * r + q * r * 0.14, q * r * 0.82, q * r * 0.5, '#4d3aae');
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = between(i * 3, -0.92, 0.92);
+      orb(
+        c,
+        a * r,
+        r * (0.03 + 0.06 * dice(i)),
+        r * between(i * 5, 0.012, 0.03),
+        ['#a792ff', '#4a37a0', '#ece4ff'],
+        { shine: 0, rim: 0 },
+      );
     }
     line(
       c,
@@ -467,8 +523,19 @@ export class Edge {
       light(c, x + a * w, y + b * w + Math.sin(t * 2 + i) * w * 0.012, w * 0.15, t + i * 1.3, {
         look: [-0.6, -0.3],
       });
-    slab(c, x - w * 0.56, y - w * 0.56, w * 1.12, w * 0.56, w * 0.05, '#b5613f');
-    for (let i = 0; i < 3; i++)
+    const wood = (x0, x1, top) =>
+      linear(
+        c,
+        x0,
+        0,
+        x1,
+        0,
+        [0, top ? '#ffd08a' : '#e89a58'],
+        [0.45, top ? '#e0914f' : '#c9713f'],
+        [1, '#8a3a4a'],
+      );
+    slab(c, x - w * 0.56, y - w * 0.56, w * 1.12, w * 0.56, w * 0.05, '#7a2f42');
+    for (let i = 0; i < 3; i++) {
       slab(
         c,
         x - w * 0.56,
@@ -476,8 +543,11 @@ export class Edge {
         w * 1.12,
         w * 0.15,
         w * 0.03,
-        i % 2 ? '#e0914f' : '#d9824f',
+        wood(x - w * 0.56, x + w * 0.56, i % 2),
       );
-    for (const k of [-0.5, 0.4]) slab(c, x + k * w, y - w * 0.58, w * 0.1, w * 0.58, w * 0.03, '#c26f3f');
+      slab(c, x - w * 0.52, y - w * (0.54 - i * 0.19), w * 0.7, w * 0.018, w * 0.009, thin('#ffe9b8', 0.6));
+    }
+    for (const k of [-0.5, 0.4])
+      slab(c, x + k * w, y - w * 0.58, w * 0.1, w * 0.58, w * 0.03, wood(x + k * w, x + (k + 0.1) * w, true));
   }
 }

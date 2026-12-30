@@ -35,7 +35,7 @@ export function edge(place, { s, S, pen, next, cast }) {
         fine: s.sharp * 0.6,
         draw(c) {
           c.translate(-place.sky.x, -place.sky.y);
-          place.gas(c, 0.2);
+          place.gas(c, 1);
         },
       },
       at - 0.2,
