@@ -1,0 +1,32 @@
+<style>
+#first-view{background: #ffb3d4;}
+#first-view .l-paper{--s: min(36vw, 9.5rem, 17svh); --a: clamp(0, var(--q) * 3.2 - 0.15, 1); --b: clamp(0, var(--q) * 3.2 - 1.15, 1); --c: clamp(0, var(--q) * 3.2 - 2.15, 1); position: relative; width: calc(var(--s) * 2); height: calc(var(--s) * 2); margin: 6svh auto 4svh; perspective: 60rem;}
+#first-view .l-paper .l-bobs{position: absolute; inset: 0; transform-style: preserve-3d; animation: l-bobs 2.4s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-bobs{from { transform: rotate(-3deg) translateY(-0.35rem); } to { transform: rotate(-1deg) translateY(0.35rem); }}
+#first-view .l-paper .l-moves{position: absolute; inset: 0; transform-style: preserve-3d; transform: translate(calc((1 - var(--b)) * 25%), calc((1 - var(--c)) * -25%));}
+#first-view .l-paper b{position: absolute; backface-visibility: hidden; background: linear-gradient(135deg, #fffaf0, #f3dfc9 70%, #ead0b8);}
+#first-view .l-paper .l-packed,#first-view .l-paper .l-open{position: absolute; inset: 0; transform-style: preserve-3d;}
+#first-view .l-paper .l-packed{visibility: visible;}
+#first-view .l-paper .l-open{visibility: visible;}
+#first-view .l-paper .l-packed b{width: 50%; height: 50%; opacity: clamp(0, (1 - var(--b)) * 999, 1);}
+#first-view .l-paper .l-a,#first-view .l-paper .l-t{left: 0; top: 50%;}
+#first-view .l-paper .l-a{clip-path: polygon(0 0, 100% 100%, 0 100%);}
+#first-view .l-paper .l-packed .l-t{transform: rotate3d(1, 1, 0, calc((var(--a) - 1) * 179deg)) translateZ(0.5px); backface-visibility: visible; clip-path: polygon(0 0, 100% 0, 100% 100%); background: linear-gradient(45deg, #ead0b8, #fffaf0 70%);}
+#first-view .l-paper .l-packed .l-r{left: 50%; top: 50%; transform-origin: 0 50%; transform: rotateY(calc((var(--b) - 1) * 179deg)) translateZ(1px); backface-visibility: visible; opacity: calc(clamp(0, var(--b) * 99, 1) - clamp(0, (var(--b) - 0.999) * 9999, 1));}
+#first-view .l-paper .l-open b{left: 0; width: 100%; height: 50%; opacity: clamp(0, (var(--b) - 0.999) * 9999, 1);}
+#first-view .l-paper .l-open .l-in{background: linear-gradient(90deg, #ff6a2c, #f4511e 49.6%, #d9400f 50%, #ff6a2c 50.6%, #f4511e);}
+#first-view .l-paper .l-open .l-low{bottom: 0;}
+#first-view .l-paper .l-open .l-up{position: absolute; inset: 0 0 50%; transform-style: preserve-3d; transform-origin: 50% 100%; transform: rotateX(calc((var(--c) - 1) * 179deg)) translateZ(0.5px);}
+#first-view .l-paper .l-open .l-up b{height: 100%;}
+#first-view .l-paper .l-open .l-up .l-out{transform: rotateX(180deg);}
+#first-view .l-paper .l-shade{position: absolute; left: 6%; right: 6%; bottom: -1.4rem; height: 1.6rem; border-radius: 50%; background: #b3476e; filter: blur(0.7rem); opacity: 0.55; animation: l-shade 2.4s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-shade{from { transform: scaleX(0.72); } to { transform: scaleX(0.84); }}
+#first-view[data-open]{animation: loader-out 0.4s 0.25s both;}
+#first-view[data-open] .l-paper{animation: l-laid 0.65s both cubic-bezier(0.3, 0, 0.2, 1);}
+@keyframes l-laid{to { transform: scale(1.32) rotate(5deg); }}
+@media (max-height: 480px){#first-view .l-paper{margin-block: 0;}}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} One square of paper, opened fold by fold. {% endcomment -%}
+
+<div class="l-paper"><div class="l-shade"></div><div class="l-bobs"><div class="l-moves"><div class="l-packed"><b class="l-a"></b><b class="l-t"></b><b class="l-r"></b></div><div class="l-open"><b class="l-in l-low"></b><div class="l-up"><b class="l-in"></b><b class="l-out"></b></div></div></div></div></div>

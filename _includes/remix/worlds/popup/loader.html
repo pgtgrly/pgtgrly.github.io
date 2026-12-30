@@ -1,0 +1,22 @@
+<style>
+#first-view{background: #1b110c; --words: 43svh;}
+#first-view .l-back{background: repeating-linear-gradient(3deg, #0000 0 5px, #00000026 5px 7px), linear-gradient(#5a3520, #3a2012 50svh, #1b110c 76svh);}
+#first-view .l-scene{position: absolute; left: 50%; top: 41svh; width: 0; height: 0; perspective: 46rem; transform-style: preserve-3d;}
+#first-view .l-floor{position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform: rotateX(58deg);}
+#first-view .l-page{--w: min(41vw, 13rem); position: absolute; bottom: 0; width: var(--w); height: min(27svh, 15rem); background: linear-gradient(90deg, #0002, #0000 12%), radial-gradient(circle at 50% 60%, #2a8a72, #1a6a5a); box-shadow: 0 0.6rem 1.2rem #0007;}
+#first-view .l-page.l-r{left: 0;}
+#first-view .l-page.l-l{right: 0; transform-origin: 100% 50%; transform: rotateY(calc((1 - var(--p)) * 176deg)); transform-style: preserve-3d; background: linear-gradient(270deg, #0002, #0000 12%), radial-gradient(circle at 50% 60%, #2a8a72, #1a6a5a); backface-visibility: visible;}
+#first-view .l-page.l-l::after{content: 'PG'; position: absolute; inset: 0; background: linear-gradient(135deg, #c22a22, #8a1614); color: #ffd98a; font: 700 2.4rem/min(27svh, 15rem) var(--head); transform: rotateY(180deg) translateZ(1px); backface-visibility: hidden; box-shadow: inset 0 0 0 0.5rem #8a1614, inset 0 0 0 0.6rem #ffd98a;}
+#first-view .l-up{position: absolute; bottom: var(--b); left: calc(var(--w) / -2); width: var(--w); height: var(--h); transform-origin: 50% 100%; transform: rotateX(calc(-6deg - clamp(0, (var(--q) - var(--at)) * 2.6, 1) * 84deg)); opacity: clamp(0, (var(--q) - var(--at)) * 40, 1);}
+#first-view .l-up svg{width: 100%; height: 100%; filter: drop-shadow(0 2px 1px #0005);}
+#first-view .l-bits{position: absolute; left: 50%; top: 20svh; width: 0; height: 0; animation: l-floats 2.8s infinite alternate ease-in-out; will-change: transform; opacity: clamp(0, (var(--q) - 0.6) * 5, 1);}
+#first-view .l-bits i{position: absolute; left: var(--x); top: var(--y); width: 0.8rem; height: 0.8rem; background: var(--c); clip-path: polygon(50% 0, 100% 100%, 0 80%); rotate: var(--r);}
+@keyframes l-floats{from { transform: translateY(0.6rem) rotate(-4deg); } to { transform: translateY(-0.6rem) rotate(5deg); }}
+#first-view[data-open] .l-scene{animation: l-near 0.75s both cubic-bezier(0.6, 0, 0.9, 0.5);}
+@keyframes l-near{60% { opacity: 1; } to { transform: scale(3.4) translateY(3svh); opacity: 0; }}
+#first-view[data-open] :is(.l-back, .l-bits){animation: loader-out 0.4s 0.35s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The book is opened, and what lay flat in it stands up. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-scene"><div class="l-floor"><div class="l-page l-r"></div><div class="l-page l-l l-goes"></div><div class="l-up" style="--at:.36;--b:66%;--w:min(70vw,22rem);--h:9rem"><svg viewBox="0 0 300 130" preserveAspectRatio="none"><path d="M0 130V70l30-24 26 22 30-40 34 34 32-52 36 46 30-26 34 38 24-22 24 30v54z" fill="#17564a"/></svg></div><div class="l-up" style="--at:.5;--b:7rem;--w:min(52vw,16rem);--h:9.4rem"><svg viewBox="0 0 220 150"><path d="M20 150V70h26V44h22v26h24V30L110 6l18 24v40h24V44h22v26h26v80z" fill="#f2c25a"/><path d="M92 30L110 6l18 24zM40 44l17-20 17 20zM146 44l17-20 17 20z" fill="#d23a2e"/><path d="M96 150v-34q14-18 28 0v34zM46 90h14v18H46zM160 90h14v18h-14z" fill="#7a3a1e"/></svg></div><div class="l-up" style="--at:.62;--b:2.4rem;--w:min(64vw,20rem);--h:4.4rem"><svg viewBox="0 0 280 66"><path d="M10 66q0-40 24-40t24 40zM70 66q-4-52 22-52t22 52zM170 66q0-46 22-46t22 46zM226 66q0-34 20-34t20 34z" fill="#e2783a"/><path d="M32 66V40M92 66V32M192 66V38M246 66V46" stroke="#7a3a1e" stroke-width="5"/></svg></div></div></div><div class="l-bits"><i style="--x:-9rem;--y:1rem;--r:20deg;--c:#e2402a"></i><i style="--x:-6rem;--y:-4rem;--r:70deg;--c:#ffd05a"></i><i style="--x:4rem;--y:-5rem;--r:130deg;--c:#5ac8b0"></i><i style="--x:8rem;--y:-1rem;--r:200deg;--c:#fff3d0"></i><i style="--x:-2rem;--y:-6rem;--r:260deg;--c:#e2783a"></i><i style="--x:6rem;--y:3rem;--r:310deg;--c:#e2402a"></i></div></div>

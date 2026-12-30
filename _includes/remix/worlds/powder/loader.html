@@ -1,0 +1,19 @@
+<style>
+#first-view{background: #120d14; --words: 43svh; image-rendering: pixelated;}
+#first-view .l-back{background: linear-gradient(#1c1220, #120d14);}
+#first-view .l-tank{position: absolute; left: 50%; top: 12svh; width: min(74vw, 22rem); height: 32svh; margin-left: calc(min(74vw, 22rem) / -2); overflow: hidden; box-shadow: 0 8px 0 #4a3a50, -8px 0 0 #4a3a50, 8px 0 0 #4a3a50, 8px 8px 0 #4a3a50, -8px 8px 0 #4a3a50; background: #0a070c;}
+#first-view .l-heap{position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transform: translateY(calc((1 - round(var(--q), 0.0125)) * 100%));}
+#first-view .l-heap::before{content: ''; position: absolute; inset: -24px 0 0; background: linear-gradient(0deg, #7a5aff 0.0% 8.4%, #ff5a8a 8.4% 16.8%, #ffb43a 16.8% 25.2%, #ffe27a 25.2% 33.6%, #5ad8ff 33.6% 42.0%, #ff7a2a 42.0% 50.4%, #7a5aff 50.4% 58.8%, #ff5a8a 58.8% 67.2%, #ffb43a 67.2% 75.6%, #ffe27a 75.6% 84.0%, #5ad8ff 84.0% 92.4%, #ff7a2a 92.4% 100.8%); clip-path: polygon(0 24px, 12% 24px, 12% 16px, 24% 16px, 24% 8px, 38% 8px, 38% 0, 60% 0, 60% 8px, 74% 8px, 74% 16px, 88% 16px, 88% 24px, 100% 24px, 100% 100%, 0 100%);}
+#first-view .l-heap::after{content: ''; position: absolute; inset: 0; background: conic-gradient(#0003 25%, #0000 0 50%, #fff2 0 75%, #0000 0) 0 0 / 16px 16px;}
+#first-view .l-falls{position: absolute; left: 50%; top: -96px; width: 40px; height: calc(100% + 96px); margin-left: -20px; background: conic-gradient(from 0deg at 8px 8px, #0000 75%, #ffd98a 0) 0 0 / 24px 40px, conic-gradient(from 0deg at 8px 8px, #0000 75%, #ff7a5a 0) 16px 24px / 32px 56px, conic-gradient(from 0deg at 8px 8px, #0000 75%, #8ac8ff 0) 8px 8px / 40px 72px; animation: l-falls 0.5s infinite steps(12); will-change: transform;}
+@keyframes l-falls{to { transform: translateY(96px); }}
+#first-view .l-pipe{position: absolute; left: calc(50% - 36px); top: calc(12svh - 40px); width: 72px; height: 32px; background: linear-gradient(#8a7a94 8px, #5a4a64 8px 24px, #3a2c42 24px); clip-path: polygon(0 0, 100% 0, 100% 50%, 78% 50%, 78% 100%, 22% 100%, 22% 50%, 0 50%);}
+#first-view[data-open] .l-heap{animation: l-drains 0.55s both steps(14);}
+@keyframes l-drains{from { transform: none; } to { transform: translateY(110%); }}
+#first-view[data-open] .l-falls{animation: loader-out 0.05s both;}
+#first-view[data-open] .loader{animation: loader-out 0.35s 0.4s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Coloured powder falls grain by grain into a box and lies there in layers. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-pipe"></div><div class="l-tank"><div class="l-falls"></div><div class="l-heap"></div></div></div>
