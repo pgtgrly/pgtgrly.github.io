@@ -147,7 +147,7 @@ body {
   --aside-size: 1rem;
   --aside-gap: 0;
   --app-size: 46px;
-  background: #1c2f36;
+  background: #0e4a3e;
   color: var(--ink);
   isolation: isolate;
   font-size: clamp(1.03rem, 1.22vw, 1.3rem);

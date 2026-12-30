@@ -4,7 +4,7 @@ import { clip, ease, mix, min, max } from './paintbox.js';
 import { level } from './stage/levels.js';
 import { bench } from './bench.js';
 import { sheet } from './lathe.js';
-import { easel, LAYERS } from './skins.js';
+import { easel, brisk, LAYERS } from './skins.js';
 import { view } from './view.js';
 import { outline } from './dolls.js';
 import { measured, shapes, opening, further } from './nest.js';
@@ -26,12 +26,14 @@ import { knocks as knocksOf } from './knocks.js';
 import { finale, BACK } from './finale.js';
 import { turn, at, wide, on } from './place.js';
 import { lighting, SUNS, BARK } from './light.js';
+import { arrival } from './arrival.js';
 import { apps } from './apps.js';
 
 const LOW = [0.12, 0.3]; // of a window's height: how far below its upper edge the eye is, at home and in a doll
 const COATS = [[0.8, 0.1, 0.1], [0.05, 0.31, 0.35], [0.17, 0.11, 0.42], [0.88, 0.75, 0.55], [0.8, 0.1, 0.1]]; // prettier-ignore
 // how much paler (or, below zero, deeper) each of them is behind her words
 const PAPER = [0, 0, 0, 0.55, -0.3];
+const SEEN = 0.913; // how wide the first doll looks, as she stands a little behind the page
 const SHINE = [1, 1, 0.9, 0.45, 1];
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 const root = document.documentElement;
@@ -52,7 +54,8 @@ export function world(kit, next, held) {
     stage = theatre(b, crew, full),
     dress = dresser(b, crew, toys, stage),
     knocks = knocksOf(b),
-    end = finale(b, full);
+    end = finale(b, full),
+    guest = arrival();
   let v,
     dolls,
     last = 0,
@@ -75,6 +78,7 @@ export function world(kit, next, held) {
       return { line, crown: foot - 3.3 * R, R, S: foot - 1.06 * R };
     });
     last = dolls.length - 1;
+    guest.aim(...v.see(0, -dolls[0].crown, -dolls[0].R).slice(0, 2), dolls[0].R * SEEN);
     for (const [i, d] of dolls.entries()) {
       d.gone = frames[i].end - frames[i].top;
       d.deep = d.line.seam - d.line.foot;
@@ -255,7 +259,8 @@ export function world(kit, next, held) {
     sway.lean = (sway.lean ?? 0) + knocks.lean(i) * quiet;
     if (i === 0) sway.up += peek(knocks.since[0]) * quiet;
     const swaying = { lean: knocks.lean(i + 1), up: i + 1 === last ? raised(p) : 0 };
-    if (!now || p <= 0.05) boards(i, now ?? whole(d, d.crown + gone), sway);
+    const away = i === 0 && !now && guest.away;
+    if (!away && (!now || p <= 0.05)) boards(i, now ?? whole(d, d.crown + gone), sway);
     if (near) boards(i + 1, whole(coming, pose.crown, pose.g), swaying);
     // The nearest walls come first and hide what is behind them, so none of that is worked out in vain
     const within = now && p > 0.05 && halvesOf(i, now, 2, 0, null, 0);
@@ -276,9 +281,11 @@ export function world(kit, next, held) {
       if (p > end.GROWN) letters(s, pose.crown - coming.line.foot, end.hatch(p), { hall: 1 }); // prettier-ignore
     }
 
-    const m = person(s, i, now ?? whole(d, d.crown + gone), { hall: now ? 2 : 0 }, sway, within || undefined);
+    const m =
+      !away &&
+      person(s, i, now ?? whole(d, d.crown + gone), { hall: now ? 2 : 0 }, sway, within || undefined);
     if (i === 0 && p <= 0.42) {
-      ten.painted(since, m, { hall: 0 });
+      if (m) ten.painted(since, m, { hall: 0 });
       table(s, since, dolls[0].R);
       ten.draw(since, home.place, { hall: 0, far: home.far }, { knock });
       home.dust(s, full ? 60 : 26);
@@ -446,12 +453,17 @@ export function world(kit, next, held) {
   return {
     async ready(s) {
       await kit.ready();
-      const done = next.add(first, { at: 0 });
+      const parts = skins.length,
+        painting = [next.add(() => brisk(first()), { at: 0 })];
       // well before she is there, so that somebody in a hurry meets her with a face
-      for (let i = 1; i < skins.length; i++) next.add(() => later(i), { at: held ? 0 : i - 0.6 });
+      for (let i = 1; i < skins.length; i++)
+        painting.push(next.add(() => brisk(later(i)), { at: held ? 0 : i - 0.6 }));
+      for (const [i, made] of painting.entries()) made.then(() => window.loading?.to((i + 1) / parts));
       if (held) next.now();
       else await next.hurry((job) => job.at === 0);
-      await done;
+      await painting[0];
+      // nobody can scroll yet, so the others are painted as well before the page opens
+      await next.hurry(() => window.loading?.on);
       // The card gets its programs ready only when it draws with them. That happens out of sight, and nobody waits for it
       if (!held) await rehearse(s);
     },
@@ -468,7 +480,7 @@ export function world(kit, next, held) {
     },
     step(s, dt) {
       next.go(s.u);
-      since += dt;
+      if (guest.over) since += dt;
       knocks.step(dt);
       leanWords(s);
       if (s.u > 0.4 && s.u < 1.8) toys.step(dt, progress(s), s.speed, said);

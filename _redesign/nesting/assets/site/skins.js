@@ -17,6 +17,7 @@ export const LAYERS = {
   crew: 7,
   toys: 8,
 };
+const AT_ONCE = 32; // ms
 const STRIP = 90000; // dots that are sent to the card in one go
 
 // `room` is what dolls.js says: how wide and high her head and belly are. f(c, half, high, back) paints in px on the wood,
@@ -45,6 +46,17 @@ export const wrap = (c, S, room) => ({
   belly: (f) => zone(c, S, room.belly, HEAD, 1, f),
 });
 
+// Small steps are for a page that is being scrolled. While it is still held, many of them go in one
+export function* brisk(steps) {
+  for (;;) {
+    const from = performance.now();
+    do {
+      const { done, value } = steps.next();
+      if (done) return value;
+    } while (window.loading?.on && performance.now() - from < AT_ONCE);
+    yield;
+  }
+}
 export function easel(bench) {
   const S = bench.side;
   let canvas = null;

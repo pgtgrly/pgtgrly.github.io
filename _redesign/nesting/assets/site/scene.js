@@ -8,6 +8,7 @@ import { loaded } from './faces.js';
 import { drive } from './drive.js';
 import { world } from './world.js';
 
+const root = document.documentElement;
 const canvas = document.querySelector('canvas.world');
 const held = new URLSearchParams(location.search).has('u');
 if (
@@ -19,9 +20,10 @@ if (
   })
 )
   start().catch((error) => {
-    document.documentElement.classList.remove('lit', 'developing');
+    root.classList.remove('lit', 'developing', 'js');
     console.error(error);
   });
+else root.classList.remove('js'); // no scene will come, and nobody has to wait for one
 
 async function start() {
   const gl = canvas.getContext('webgl2');
