@@ -14,7 +14,8 @@ import { FIELD, FLIES, BURNS, AIRY } from './cards.js';
 import { sin, cos, max, min, atan2, PI, ease, random } from './paintbox.js';
 import { soft } from './yard.js';
 
-const SANDS = [[214, 92, 44], [250, 196, 104], [120, 74, 96], [240, 136, 58]]; // prettier-ignore
+const SANDS = [[196, 78, 38], [255, 206, 118], [132, 62, 58], [240, 136, 58]]; // prettier-ignore
+const SAND = [226, 128, 62];
 const FROM = 1.93, // where on the way it is played
   TILL = 2.32,
   HERD = 1.62; // metres: how high one of the crowd is
@@ -179,19 +180,36 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       heap.dots = heap.l.createImageData(cols, rows);
     }
     const { data } = heap.dots;
-    for (let i = 0; i < field.length; i++) {
-      const is = field[i],
-        k = i * 4;
-      data[k + 3] = is && is < 200 ? 255 : 0;
-      if (is && is < 200) for (let j = 0; j < 3; j++) data[k + j] = SANDS[(is - 1) % 4][j];
+    const solid = (x, y) => field[y * cols + x] && field[y * cols + x] < 200,
+      skin = Array.from({ length: cols }, (_, x) => {
+        let y = rows;
+        while (y > 0 && solid(x, y - 1)) y--;
+        return y;
+      });
+    for (let x = 0; x < cols; x++) {
+      // the low sun stands on the right: that slope has the light, the other one only the sky's
+      const a = skin[max(0, x - 4)],
+        b = skin[min(cols - 1, x + 4)],
+        side = 0.86 + 0.3 * max(-1, min(1, (b - a) / 7));
+      for (let y = 0; y < rows; y++) {
+        const k = (y * cols + x) * 4,
+          is = solid(x, y);
+        data[k + 3] = is ? 255 : 0;
+        if (!is) continue;
+        const deep = y - skin[x],
+          lit = side * (0.7 + 0.5 * Math.exp(-max(0, deep) / 5)),
+          ink = SANDS[(field[y * cols + x] - 1) % 4];
+        for (let j = 0; j < 3; j++) data[k + j] = min(255, (0.55 * ink[j] + 0.45 * SAND[j]) * lit);
+      }
     }
     heap.l.putImageData(heap.dots, 0, 0);
     const { c } = heap;
     c.globalCompositeOperation = 'source-over';
     c.clearRect(0, 0, 256, 256);
     c.imageSmoothingEnabled = true;
-    // twice: what is half there gets a firmer edge
-    for (let i = 0; i < 2; i++) c.drawImage(heap.low, 0, 0, 256, 256);
+    // four times, each a little to the side: the steps between two cells become a slope
+    const [w, h] = [128 / cols, 128 / rows];
+    for (let i = 0; i < 8; i++) c.drawImage(heap.low, i & 1 ? w : -w, i & 2 ? h : -h, 256, 256);
     c.globalCompositeOperation = 'source-atop';
     c.drawImage(heap.dust, 0, 0);
     cards.renew(FIELD.sand, heap.sheet);
@@ -199,7 +217,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
   function sands() {
     pile();
     const mid = spot(0.5, 0.5);
-    cards.put(FIELD.sand, FLIES, mid[0], mid[1], mid[2], box.w * k * deep, box.h * k * deep, [1.15, 1.1, 1.05, 1], { own: 0.03 }); // prettier-ignore
+    cards.put(FIELD.sand, FLIES, mid[0], mid[1], mid[2], box.w * k * deep, box.h * k * deep, [2.3, 1.75, 1.3, 1], { own: 0.045 }); // prettier-ignore
     const b = toy.bodies;
     for (let i = 0; i < b.length; i += NUMBERS) {
       const p = spot(b[i], b[i + 1], deep * 0.995),
@@ -207,7 +225,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
         ink = SANDS[(Math.round(b[i + 4]) - 1) % 4];
       // it comes out of his trunk, not out of the sky
       if (p[1] > mouth + 0.05) continue;
-      cards.put(FIELD.dust, FLIES, p[0], p[1], p[2], s * 4, s * 5, [(ink[0] / 255) ** 1.6, (ink[1] / 255) ** 1.6, (ink[2] / 255) ** 1.6, 1], { own: 0.1 }); // prettier-ignore
+      cards.put(FIELD.dust, FLIES, p[0], p[1], p[2], s * 4, s * 5, [1.6 * (ink[0] / 255) ** 1.6, 1.4 * (ink[1] / 255) ** 1.6, 1.2 * (ink[2] / 255) ** 1.6, 1], { own: 0.12 }); // prettier-ignore
     }
   }
 

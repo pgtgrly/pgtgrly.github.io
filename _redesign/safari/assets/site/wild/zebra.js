@@ -55,7 +55,10 @@ export function* model(cell = 0.055) {
   yield* m.skin(cell * 0.6, { shade: 0.6 });
   m.pair((side) => {
     m.egg([0.083, 1.6, 1.07], [0.016, 0.022, 0.026], { ink: '#120806', kind: HARD, bone: 3, melt: 0.01 });
-    m.tube([[0.05, 1.67, 0.92], [0.07, 1.77, 0.9], [0.085, 1.87, 0.9], [0.09, 1.91, 0.9]], [0.026, 0.038, 0.026, 0.004], { ink: white, kind: FUR, bone: side > 0 ? 5 : 6, round: 6, thin: 0.4 }); // prettier-ignore
+    const e = { kind: FUR, bone: side > 0 ? 5 : 6, round: 6, thin: 0.45 };
+    m.tube([[0.05, 1.66, 0.92], [0.082, 1.735, 0.905], [0.108, 1.79, 0.9]], [0.022, 0.042, 0.034], { ...e, ink: white }); // prettier-ignore
+    m.tube([[0.106, 1.785, 0.9], [0.118, 1.815, 0.9], [0.124, 1.84, 0.9]], [0.035, 0.024, 0.004], { ...e, ink: black }); // prettier-ignore
+    m.tube([[0.062, 1.69, 0.928], [0.084, 1.735, 0.924], [0.106, 1.782, 0.916]], [0.006, 0.02, 0.008], { ...e, ink: '#5a3d34' }); // prettier-ignore
   });
   yield* m.skin(0.014);
   const spine = curve([[0, 1.3, 0.42], [0, 1.5, 0.62], [0, 1.68, 0.8], [0, 1.76, 0.96]], 12); // prettier-ignore
