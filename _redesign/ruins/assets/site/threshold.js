@@ -27,4 +27,6 @@ if (lowPower) {
   ]);
   walk.then(() => kindle(0.24)).catch(() => {}); // scene.js asks again, and says so when it isn't there
   await import('/assets/site/kit/start.js');
+  // held still at one place, for the checks, no first frame comes along that would take the picture of the gate away
+  if (new URLSearchParams(location.search).has('u')) document.documentElement.classList.add('drawn');
 }

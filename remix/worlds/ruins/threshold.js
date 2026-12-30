@@ -27,4 +27,6 @@ const walk=Promise.all([
 ]);
 walk.then(()=>kindle(0.24)).catch(()=>{});
 await import('/remix/worlds/ruins/start-kit.js');
+
+if(new URLSearchParams(location.search).has('u'))document.documentElement.classList.add('drawn');
 }
