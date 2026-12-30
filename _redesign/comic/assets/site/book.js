@@ -173,6 +173,10 @@ export class Book {
       await this.prepare(v);
     }
   }
+  // Behind the loader nobody sees a panel, and the others are being made
+  get hidden() {
+    return !this.story.still && !!window.loading?.busy;
+  }
   run() {
     const frame = (now) => {
       if (this.closed) return false;
@@ -183,7 +187,7 @@ export class Book {
       this.follow();
       if (this.story.still) this.#hold();
       else if (now - this.beat >= BEAT) this.#beat(now);
-      if (this.dirty) this.compose();
+      if (this.dirty && !this.hidden) this.compose();
     };
     whileVisible(frame, {
       resume: (time) => {
@@ -212,8 +216,8 @@ export class Book {
       if (this.seen(v)) {
         if (!v.age) this.story.sound('scratch');
         this.step(v);
-        this.draw(v);
-      } else if (!v.fresh) this.draw(v);
+        if (!this.hidden) this.draw(v);
+      } else if (!v.fresh && !this.hidden) this.draw(v);
     }
     this.hand.tire(now);
   }

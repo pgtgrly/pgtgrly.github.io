@@ -490,6 +490,8 @@ const st=place();
 if(!st.ready)st.measure(tall?7:9);
 const wet=st.ready&&seen.has(st);
 if(made&&wet)prepare(st);
+
+if(wet&&!STILL&&window.loading?.busy)return void lit();
 const next=apps.list.length>1?apps.list[(apps.at+1)%apps.list.length]:null;
 if(wet&&st.spelling&&next&&ms<45&&now>ahead&&!w.ready('studio',next)){
 

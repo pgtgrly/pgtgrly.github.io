@@ -255,7 +255,7 @@ else {
   keep((dt, ms) => {
     quick(ms);
     tick(dt);
-    draw();
+    if (calm || !window.loading?.busy) draw(); // behind the loader nobody sees it, and the rest of the wall is being painted
   });
 }
 queuePaint();

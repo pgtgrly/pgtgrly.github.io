@@ -138,12 +138,16 @@ function draw() {
   for (const s of sheets) cut += s.cut(book.y - book.pad, book.y + book.H + book.pad) ?? 0;
   if (cut || lens.moved) lens.cut();
   if (!cut && !changed) return false;
-  if (book.y + book.H > book.last) marble.float();
-  book.draw();
+  // Behind the loader nobody sees the page, and the card has the other plates to make
+  const hidden = !still && window.loading?.busy;
+  if (!hidden) {
+    if (book.y + book.H > book.last) marble.float();
+    book.draw();
+  }
   if ((scrollY > 0 && scrollY >= book.long) || book.first?.prints[0].pictures)
     root.classList.remove('developing');
-  changed = false;
-  return true;
+  changed = hidden;
+  return !hidden;
 }
 
 /* ---- running ---- */

@@ -761,7 +761,7 @@ if(budget&&!budget.due(now,before))return again();
 const gap=Math.max(0,now-before);
 before=now;
 tick(clamp(gap/1000,0.001,soft?0.2:0.05),Math.min(gap/1000,0.35));
-draw();
+if(!window.loading?.busy)draw();
 if(!ready)done();
 if(soft){
 

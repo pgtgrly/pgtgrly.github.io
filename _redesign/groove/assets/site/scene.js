@@ -271,6 +271,11 @@ let last = 0,
 function frame(t) {
   frameId = 0;
   if (document.hidden || !innerWidth || !innerHeight) return (last = 0);
+  // Behind the loader nobody sees it, and the other sides are being cut
+  if (window.loading?.busy) {
+    ask();
+    return (last = 0);
+  }
   const moving = t < s.awake || abs(scrollY - s.y) > 0.3 || crate.moving || !rests();
   if (!moving) {
     last = 0;

@@ -302,7 +302,8 @@ const took=Math.max(0,t-last)/1000;
 last=t;
 
 go(where());
-paint(clamp(took,0.001,LONGEST));
+
+(window.loading?.busy?advance:paint)(clamp(took,0.001,LONGEST));
 
 if(acts[now].on>=1&&prepared!==now&&!pending&&acts[now].t>0.8){
 pending=true;

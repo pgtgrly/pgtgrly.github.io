@@ -75,7 +75,7 @@ if(i!==state.cur||r.top<above||r.bottom>innerHeight)read(i,e.target);
 });
 
 const adapt=(raw)=>{
-if(raw>1.5||document.hidden)return;
+if(raw>1.5||document.hidden||window.loading?.busy)return;
 raw=Math.min(raw,0.5);
 slow=raw>1/38?slow+raw:Math.max(0,slow-raw*0.5);
 if(slow>1.4&&sky.scale>0.5){
@@ -96,7 +96,8 @@ show.step(0.05);
 state.clock+=0.05;
 }
 adapt(raw);
-tick(Math.min(0.05,raw),false,Math.min(0.16,raw));
+
+tick(Math.min(0.05,raw),!!window.loading?.busy,Math.min(0.16,raw));
 }
 };
 

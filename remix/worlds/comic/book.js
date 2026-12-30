@@ -173,6 +173,10 @@ if(this.closed)return;
 await this.prepare(v);
 }
 }
+
+get hidden(){
+return!this.story.still&&!!window.loading?.busy;
+}
 run(){
 const frame=(now)=>{
 if(this.closed)return false;
@@ -183,7 +187,7 @@ if(gap<1500)this.gap=this.gap*0.95+gap*0.05;
 this.follow();
 if(this.story.still)this.#hold();
 else if(now-this.beat>=BEAT)this.#beat(now);
-if(this.dirty)this.compose();
+if(this.dirty&&!this.hidden)this.compose();
 };
 whileVisible(frame,{
 resume:(time)=>{
@@ -212,8 +216,8 @@ if(!v.ready||!this.near(v))continue;
 if(this.seen(v)){
 if(!v.age)this.story.sound('scratch');
 this.step(v);
-this.draw(v);
-}else if(!v.fresh)this.draw(v);
+if(!this.hidden)this.draw(v);
+}else if(!v.fresh&&!this.hidden)this.draw(v);
 }
 this.hand.tire(now);
 }
