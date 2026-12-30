@@ -111,6 +111,7 @@ async function start() {
     const all = waiting ?? [];
     waiting = null;
     for (const [work, how] of all) next.add(work, how);
+    next.add(() => doors[2].room[now?.calm ? 'done' : 'start'](), { at: 2 });
     // the rest is painted while the page still lies where it is, so that nothing is left to do once it moves
     const from = scrollY;
     next.hurry(() => abs(scrollY - from) < 4);

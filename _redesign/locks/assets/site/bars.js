@@ -13,6 +13,8 @@ export function bars() {
   // how each bar jolts: how far, and how fast
   let jolt = [],
     idle = 0;
+  // the wheel: how far it is wound up, and how fast it turns. It draws the bars back a little, and then slips
+  const wheel = { at: 0, v: 0, tight: false, hard: false };
   const away = (i, w) => clip((w - 0.02 - i * 0.055) / 0.2) ** 2;
   const way = (i) => (i % 2 ? 1 : -1);
   const it = {
@@ -26,16 +28,32 @@ export function bars() {
       far_: [1, 0.72, 0.6, 0],
       beam: 0.4,
     },
-    at: (i, s, w) => way(i) * away(i, w) * s.W * 1.5 + (jolt[i]?.x ?? 0),
+    at: (i, s, w) =>
+      way(i) * (away(i, w) * s.W * 1.5 + clip(wheel.at / 2.4) * min(26, s.W * 0.045)) + (jolt[i]?.x ?? 0),
     lift: (w) => ease(clip((w - 0.28) / 0.36)),
-    step(dt, s, near) {
+    step(dt, s, near, noise) {
       const n = s.frames[1].bolts.length;
       while (jolt.length < n) jolt.push({ x: 0, v: 0 });
       idle += dt;
       // somebody tries them all, one after the other
-      if (near && !s.calm && idle > 3.4) {
+      if (near && !s.calm && idle > 4.2) {
         idle = 0;
+        wheel.v += 1.6;
         jolt.forEach((j, i) => (j.late = i * 0.11 + 0.01));
+      }
+      const { at } = wheel;
+      if (s.calm) Object.assign(wheel, { at: 0, v: 0, hard: false });
+      if (wheel.v > 0 && wheel.tight) wheel.v -= wheel.v * 2.2 * dt;
+      else wheel.v += (-wheel.at * 70 - wheel.v * 5) * dt;
+      if (wheel.v < 0.6) wheel.tight = false;
+      wheel.at += wheel.v * dt;
+      if (at > 0.5 && wheel.at < 0.5) wheel.hard = true;
+      if (at > 0 && wheel.at <= 0 && wheel.hard) {
+        // and they slam home
+        wheel.hard = false;
+        noise?.('clunk');
+        s.hit(0.5);
+        jolt.forEach((j, i) => (j.v -= way(i) * 330));
       }
       jolt.forEach((j, i) => {
         if (j.late > 0 && (j.late -= dt) <= 0) {
@@ -53,10 +71,10 @@ export function bars() {
         const mid = (a) => Math.abs(a.y + a.h / 2 - s.H / 2 - s.inside - y);
         if (mid(q) < mid(f.bolts[best])) best = i;
       });
-      jolt.forEach((j, i) => (j.late = Math.abs(i - best) * 0.07 + 0.001));
-      if (jolt[best]) jolt[best].v += way(best) * 420;
+      if (jolt[best]) jolt[best].v += way(best) * 260;
+      if (wheel.at < 2) Object.assign(wheel, { v: max(wheel.v, 0) + 6.4, tight: true });
       idle = 0;
-      return 'clunk';
+      return 'ratchet';
     },
     hole(s, w, go, past) {
       const foot = s.frames[1].tall - s.H / 2 - past + 46 - it.lift(w) * s.H * 1.35 - 20;
@@ -90,7 +108,13 @@ export function bars() {
       }
       bar(b, 0, foot - 14, wide, 30, { ink: GOLD, shade: 6 });
       if (o.parts)
-        works(b, o.parts, s, { top: (f.hint ? Y(f.hint) + f.hint.h / 2 : 0) + 6, foot: foot - 32, w, up });
+        works(b, o.parts, s, {
+          wound: wheel.at,
+          top: (f.hint ? Y(f.hint) + f.hint.h / 2 : 0) + 6,
+          foot: foot - 32,
+          w,
+          up,
+        });
       const g = min(1.25, max(0.9, H / 820)),
         edge = W / 2 - 13 * g;
       // straps that hold the bars
@@ -161,7 +185,7 @@ export function bars() {
     },
     // he turns the wheel, as hard as he can
     pose: (t, w) => {
-      const a = t * 2.6 + w * 30;
+      const a = t * 2.6 + w * 30 + wheel.at * 2;
       return {
         man: {
           lean: 0.08 + 0.05 * Math.cos(a),
@@ -183,12 +207,12 @@ export function bars() {
 }
 
 // The wheels that lift the door: they lean against each other, and turn when a bar is rattled and while the door goes up
-function works(b, parts, s, { top, foot, w, up }) {
+function works(b, parts, s, { wound, top, foot, w, up }) {
   const high = foot - top;
   if (high < 50) return;
   const R = min(high * 0.62, s.W * 0.3),
     y = foot - high * 0.42,
-    turn = (s.calm ? 0 : s.t * 0.12) + w * 5 + up / R,
+    turn = (s.calm ? 0 : s.t * 0.12) + w * 5 + up / R + wound,
     small = R * 0.42,
     far = R + small - R * 0.075;
   for (const [x, dy, r, sheet, a, tint] of [

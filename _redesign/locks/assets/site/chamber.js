@@ -398,6 +398,7 @@ export function chamber(_, gl) {
     draw(b, o, { calm, t, shut = 0 }) {
       const [w, h] = ROOM,
         door = max(st.door, shut);
+      if (!toy) it[calm ? 'done' : 'start']();
       // nothing gets out of the window, not even at its round corners
       b.cut(w - 5, h - 4, 41, () => {
         if (door < 0.99 || !o.left?.part || !o.right?.part)
