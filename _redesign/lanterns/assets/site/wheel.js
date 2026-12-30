@@ -61,10 +61,15 @@ export function wheel(kit, S, how) {
     k = how === 'full' ? 4 / 3 : 2 / 3;
   // Near a wall only a part of the wire can be seen, and then the whole picture is of that part
   const ring = kit.target(LONG * k, TALL * k * 1.2, { round: true }),
-    stand = kit.target(768, 256, { round: true });
+    // the shadow of those on the tray is soft, so a weak phone paints it small
+    stand = kit.target(...(how === 'full' ? [768, 256] : [384, 128]), { round: true });
   for (const q of [ring, stand]) {
     gl.bindTexture(gl.TEXTURE_2D, q.t);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MIN_FILTER,
+      how === 'full' ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST,
+    );
     gl.generateMipmap(gl.TEXTURE_2D);
   }
   const who = {},

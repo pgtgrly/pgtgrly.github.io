@@ -469,7 +469,7 @@ async function start() {
       right: eye.right.map((v) => v * eye.across),
       up: eye.up.map((v) => v * eye.high),
       flame: middle,
-      fire: [lit, 0.0062 * (0.7 + 0.5 * fire.power) * (1 - 0.6 * clip(1.5 - Math.abs(u - 1) * 4)), dark === null ? 9 : 0.2 + 5 * ease((dark - DAWN.wick) / 1.3), fire.hot],
+      fire: [lit, 0.0062 * (how === 'full' ? 0.7 + 0.5 * fire.power : 1) * (1 - 0.6 * clip(1.5 - Math.abs(u - 1) * 4)), dark === null ? 9 : 0.2 + 5 * ease((dark - DAWN.wick) / 1.3), fire.hot],
       spin: [ring.run * 0.0052, ring.fine, 0.5 * ease((u - 3.2) / 0.22) + 0.1 * ease((u - 3.6) / 0.3), clip(u - 3.4) * 0.2],
       deep: [3 + 70 * ease((u - 3.45) / 0.5), inTheSky() * mix(1, 1.5, clip(fire.power - 1)), ease((u - 3.4) / 0.2), 0],
       burn: [burnt, dark === null ? 0 : ease((dark - DAWN.name) / 0.3) * (1 - ease((dark - DAWN.name - 1) / 1.6)), dark === null ? 1 : ease((dark - DAWN.name + 0.3) / 0.4), 0],

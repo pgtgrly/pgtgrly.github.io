@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # lanterns
 
-**Rebuilt on 30 December 2026.** First by Codex. Score before 5 of 20, now 17. Size M. Order: next four. Shared parts: lamp, sheets, swarm, toys, levels.
+**Rebuilt on 30 December 2026.** Score before 5 of 20, now 17. Size M. Order: next four. Shared parts: lamp, sheets, swarm, toys, levels.
 
 Everybody has seen lanterns from outside; nobody has been in one.
 
@@ -99,9 +99,9 @@ Numbers of 29 December, phone size: first picture 305 ms; script 1.9 / 3.1 ms; g
 - The phoenix flies in front of the wall. Her five long feathers hang beside the posts, one eye at each.
 - Between the last two stops the bottom falls out and the whole lamp is seen from outside. That stretch has no words but three, so that it can be watched.
 - What is said on the way stands on strips cut out of the same paper. In a wide window the light words have a plate of lacquer.
-- The weak level draws 0.37 million dots and smooths the shadows only up and down.
+- The weak level draws 0.37 million dots, and its shadows are smoothed only up and down and keep one softness.
 
-**What was counted:** within every limit of the light level, four times in a row, with the processor slowed six times and the picture painted by software.
+**What was counted:** within every limit of the light level, three times in a row, with the processor slowed six times and the picture painted by software.
 
 **What nobody has tested**
 

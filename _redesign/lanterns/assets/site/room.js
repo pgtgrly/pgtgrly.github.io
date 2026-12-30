@@ -43,7 +43,8 @@ vec4 wire(float a, float h, float lod) {
   return part.y > 1.0 && (x < 0.0 || x > 1.0) ? vec4(0.0) : textureLod(ring, vec2(x, h), lod);
 }
 // A shadow is a picture drawn many times as large as it is. Between four dots only it would have steps at its edges, so this
-// weighs sixteen. On a weak phone only those above each other: that is where the steps are
+// weighs sixteen. On a weak phone only those above each other, since that is where the steps are, and of one size of the
+// picture and not of two: this is what such a phone spends most of its time on
 ${
   full
     ? `vec4 even(sampler2D from, vec2 at, float lod) {
@@ -56,6 +57,7 @@ ${
          (textureLod(from, p.xw, lod) * a.x + textureLod(from, p.zw, lod) * b.x) * b.y;
 }`
     : `vec4 even(sampler2D from, vec2 at, float lod) {
+  lod = floor(lod + 0.5);
   float size = float(textureSize(from, 0).y) * exp2(-lod), q = at.y * size - 0.5, k = fract(q), n = 1.0 - k;
   float w0 = n * n * n / 6.0, w3 = k * k * k / 6.0, a = w0 + (4.0 + k * k * (3.0 * k - 6.0)) / 6.0, b = 1.0 - a;
   q -= k;
@@ -68,7 +70,8 @@ vec4 thrown(float a, float h, float lod, bool blurred) {
   return blurred ? textureLod(ring, vec2(x, h), lod) : even(ring, vec2(x, h), max(0.0, lod - 0.6));
 }
 
-// how much of the flame gets to p, for each colour, past the vanes, the animals and whoever stands beside the wick
+// how much of the flame gets to p, for each colour, past the vanes, the animals and whoever stands beside the wick. Only the
+// animals count for what is seen upside down in the tray (soft is 2 there): it is too faint for the rest
 vec3 reaches(vec3 p, vec3 n, float soft) {
   vec3 d = p - flame;
   float far = dot(d, d), falls = max(0.0, -dot(n, d)) / sqrt(far);
@@ -80,10 +83,10 @@ vec3 reaches(vec3 p, vec3 n, float soft) {
     vec2 at = vec2(atan(q.x, -q.z) / TAU + 0.5, (q.y - ${f(RING[1])}) / ${f(RING[2])});
     vec4 s = thrown(atan(q.x, -q.z), at.y, log2(max(1.0, fire.y * (1.0 - t) * spin.y * soft)), soft > 1.5);
     pass = 1.0 - s.a + s.rgb * vec3(1.05, 1.5, 2.6);
-    pass *= 1.0 - 0.86 * ${full ? 'even(stand, at, 0.7)' : 'textureLod(stand, at, 1.0)'}.a;
+    if (soft < 1.9) pass *= 1.0 - 0.86 * ${full ? 'even(stand, at, 0.7)' : 'textureLod(stand, at, 0.0)'}.a;
   }
   float v = (${f(VANES[0])} - flame.y) / max(d.y, 1e-3);
-  if (d.y > 0.0 && v < 1.0) {
+  if (soft < 1.9 && d.y > 0.0 && v < 1.0) {
     vec2 q = flame.xz + v * d.xz;
     float r = length(q), k = abs(fract(atan(q.x, q.y) * 12.0 / TAU + spin.x) - 0.5) * 2.0;
     float shut = smoothstep(0.22, 0.52, k) * smoothstep(0.1, 0.2, r);
@@ -208,8 +211,9 @@ vec3 inside(vec3 p, vec3 d, float px) {
   float end = max(smoothstep(${f(HEAD - 0.085)}, ${f(HEAD - 0.08)}, p.y), smoothstep(${f(FOOT + 0.085)}, ${f(FOOT + 0.08)}, p.y));
   c = mix(c, warm(i * 0.12, back * 0.2) * vec3(0.7, 0.4, 0.4), end);
   // what still glows
-  float hot = burn.y * exp(-abs(hole - 0.49) * 26.0) * step(0.02, cut.g);
-  hot += smoothstep(0.0, 0.1, spin.z) * exp(-abs(hole - 0.44) * 16.0) * step(cut.g, 0.02);
+  float hot = 0.0;
+  if (burn.y > 0.0) hot = burn.y * exp(-abs(hole - 0.49) * 26.0) * step(0.02, cut.g);
+  if (spin.z > 0.0) hot += smoothstep(0.0, 0.1, spin.z) * exp(-abs(hole - 0.44) * 16.0) * step(cut.g, 0.02);
   c += hot * vec3(1.5, 0.42, 0.08);
   return mix(c, out1, open);
 }
