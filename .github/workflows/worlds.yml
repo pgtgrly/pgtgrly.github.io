@@ -1,5 +1,5 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# For a short time only: looks at the ruins of claude/ruins in a real browser, eighth round: what the light level touches. This branch goes away again.
+# For a short time only: looks at the ruins of claude/ruins in a real browser, ninth round: what takes long. This branch goes away again.
 name: The full check of ruins, in parts
 on:
   push:
@@ -14,17 +14,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { rounds: 'plain,still,keyboard' }
-          - { rounds: 'phone,touch' }
-          - { rounds: 'inside,counts' }
-          - { rounds: 'inside,counts', again: 1 }
-          - { rounds: 'inside,counts', again: 2 }
-          - { rounds: lock }
+          - { rounds: slow, at: claude/ruins }
+          - { rounds: slow, at: 4b6c30a7a836daa67e4baf5e19f6c0b37d9eeef4 }
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: claude/ruins
+          ref: ${{ matrix.at }}
+          fetch-depth: 0
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: checker
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -53,6 +54,11 @@ jobs:
               s = open(p).read()
               open(p, 'w').write(''.join(l for l in s.splitlines(True) if not l.startswith("    ['hands'") or f"'{w}'" in l))
           EOF
+          if [ "$ROUNDS" = slow ]; then
+            _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
+            for i in $(seq 90); do A=$(grep -o 'http://[^/ ]*' see.txt | head -1) && [ -n "$A" ] && break; sleep 2; done
+            mkdir -p look && cp checker/look/slow.mjs look/ && node look/slow.mjs "$A"; node look/slow.mjs "$A" beside; exit 0
+          fi
           if [ "$ROUNDS" = lock ]; then
             _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
             for i in $(seq 90); do A=$(grep -o 'http://[^/ ]*' see.txt | head -1) && [ -n "$A" ] && break; sleep 2; done
