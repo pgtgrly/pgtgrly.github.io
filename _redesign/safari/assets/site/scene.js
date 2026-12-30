@@ -200,7 +200,9 @@ async function start() {
       const x = words.x + words.w + W * 0.045,
         w = W * 0.965 - x;
       rows = [first, second].map((text, i) => ({ text, box: [x, H * (i ? 0.51 : 0.24), w, H * (i ? 0.3 : 0.2)], long: w * 0.036, thick: w * 0.022 })); // prettier-ignore
-    } else rows = [line([first, second].filter(Boolean).join(' '), H * 0.36, H * 0.6, W * 0.0165, W * 0.022)];
+    } else rows = [line([first, second].filter(Boolean).join(' '), H * (H < 520 ? 0.26 : 0.36), H * (H < 520 ? 0.47 : 0.6), W * 0.0165, W * 0.022)]; // prettier-ignore
+    // how much there is between the name and the basket: that is how large the two in it may be
+    if (!night && !tall) stand.room = (low - 12 - rows[0].box[1] - rows[0].box[3]) * 1.6;
     flock.fit(from, rows.filter((r) => r.text), { width: W, night, wide: !tall, calm: s.calm }); // prettier-ignore
   }
 
@@ -302,7 +304,7 @@ async function start() {
         });
         // the basket's rim is where the words begin
         const w = s.frames[u < LAND ? 0 : 4].words;
-        night.lamp.at = basket.draw(eye, { x: w.x - 12, y: w.y - scrollY - 40, w: w.w + 24 }, yard.kinds, { W: s.W, wide: !tall, lamp: u < LAND ? null : lamp ?? night.lamp }) ?? night.lamp.at; // prettier-ignore
+        night.lamp.at = basket.draw(eye, { x: w.x - 12, y: w.y - scrollY - 40, w: w.w + 24 }, yard.kinds, { W: s.W, wide: !tall, lamp: u < LAND ? null : lamp ?? night.lamp, room: tall || u >= BACK ? 190 : stand.room }) ?? night.lamp.at; // prettier-ignore
         for (let i = 0; i < 3; i++) now.above[i] += basket.fire * [0.5, 0.24, 0.08][i] * (u < LAND ? 0.4 : 1);
       }
       open.draw(st.cards, eye, u < LAND ? flock.slide : 0, up);
