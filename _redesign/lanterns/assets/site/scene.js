@@ -167,7 +167,8 @@ async function start() {
       all.share = now === 'full' ? 1 : fine ? 0.45 : 0.7;
     },
     jump(s) {
-      since = globalThis.nightAt ?? (s.u > 0.02 || s.held ? 60 : since);
+      // where nothing moves by itself, the lake is alight from the start
+      since = globalThis.nightAt ?? (s.u > 0.02 || s.held || s.calm ? 60 : since);
     },
     step(s, dt) {
       // the first flames wait behind the loader until somebody can see them
