@@ -255,10 +255,10 @@ export function world(kit, next, held) {
     sway.lean = (sway.lean ?? 0) + knocks.lean(i) * quiet;
     if (i === 0) sway.up += peek(knocks.since[0]) * quiet;
     const swaying = { lean: knocks.lean(i + 1), up: i + 1 === last ? raised(p) : 0 };
-    if (p <= 0.42) boards(i, now ?? whole(d, d.crown + gone), sway);
+    if (!now || p <= 0.05) boards(i, now ?? whole(d, d.crown + gone), sway);
     if (near) boards(i + 1, whole(coming, pose.crown, pose.g), swaying);
     // The nearest walls come first and hide what is behind them, so none of that is worked out in vain
-    const within = now && p > 0.42 && halvesOf(i, now, 2, 0, null, 0);
+    const within = now && p > 0.05 && halvesOf(i, now, 2, 0, null, 0);
     const hazes = old.map(({ away }) => clip(0.42 * away) * 0.75);
     old.forEach(({ k, o }, n) => halvesOf(k, o, 0, hazes[n], null, 0));
     if (i === 0) home.draw(s, now, p);
@@ -277,7 +277,7 @@ export function world(kit, next, held) {
     }
 
     const m = person(s, i, now ?? whole(d, d.crown + gone), { hall: now ? 2 : 0 }, sway, within || undefined);
-    if (i === 0 && !within) {
+    if (i === 0 && p <= 0.42) {
       ten.painted(since, m, { hall: 0 });
       table(s, since, dolls[0].R);
       ten.draw(since, home.place, { hall: 0, far: home.far }, { knock });
