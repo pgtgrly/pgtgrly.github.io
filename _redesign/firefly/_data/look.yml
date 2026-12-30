@@ -1,10 +1,13 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Firefly"
-says: "Follow the fireflies into a fold in the hills. A tree frog, two naturalists and a moon moth are still awake."
-theme_color: "#05182b"
-first_ink: "#ffefb8"
-og_alt: "Fireflies light the letters of Pranav Garg over moonlit terraces. Two beetles circle among the tall grass."
+says: "Fireflies on a dark hill fall into step and write the name. Tap a slow beat and the whole valley learns it."
+theme_color: "#070b26"
+first_ink: "#fff3cf"
+name_first: true
+gl: true
+light: true
+og_alt: "Pranav Garg written in hundreds of fireflies on a dark hill, above rice terraces at night."
 pair: 128
-type: [elsie-900.woff2, laila-400.woff2, laila-600.woff2]
+type: [merienda-800.woff2, niramit-500.woff2]
 apps: dots
 music: alone
