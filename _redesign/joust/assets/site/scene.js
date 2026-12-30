@@ -47,7 +47,8 @@ else document.documentElement.classList.remove('js');
 
 async function start() {
   const gl = canvas.getContext('webgl2');
-  const deepFilm = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+  const deepFilm =
+    gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
   gl.getExtension('OES_texture_float_linear');
   if (!deepFilm && level.now === 'full') level.down('light');
   const fine = level.now === 'full' && !!deepFilm;
@@ -89,7 +90,19 @@ async function start() {
   Object.assign(inner, { near: 0.02, far: 14 });
   const root = document.documentElement;
   // the opening: how long it has run, or -1 when there is none
-  const now = { open: 0, made: 0, taps: 0, cheer: 0, joy: [0, 0, 0, 0], spark: [0, 0, 0, 0], shock: 0, peek: 0, blast: 0, call: 0, bark: 0 };
+  const now = {
+    open: 0,
+    made: 0,
+    taps: 0,
+    cheer: 0,
+    joy: [0, 0, 0, 0],
+    spark: [0, 0, 0, 0],
+    shock: 0,
+    peek: 0,
+    blast: 0,
+    call: 0,
+    bark: 0,
+  };
   let boxes = [],
     stage = null,
     was = 0,
@@ -113,8 +126,9 @@ async function start() {
       wide = max(1.15, 0.45 * seen),
       lines = one ? [rows.join(' ')] : rows,
       probe = holes(lines, { height: 1, gap: 0.3, lead: 1.36, apart: 0.12 }),
-      // no wider than the slit, and round the head it looks wider than it is
-      room = 2 * wide * Math.asin(min(0.94, (seen * (one ? 0.37 : 0.425)) / wide)),
+      // so far to each side that it fills the window: round the head it looks wider than it is
+      side = Array.from({ length: 150 }, (_, i) => i / 100).find((w) => (wide * sin(w)) / (0.39 + cos(w)) / 0.9 / a > (one ? 0.8 : 0.89)) ?? 1.2, // prettier-ignore
+      room = 2 * wide * side,
       high = min(one ? 0.46 : 0.3, room / probe.box.w);
     yield;
     const { places } = holes(lines, { height: high, gap: 0.3, lead: 1.36, apart: high * 0.137, middle: [0, one ? -0.16 : -0.17] }); // prettier-ignore
@@ -126,7 +140,10 @@ async function start() {
       return { x: r.left, top: r.top + scrollY, w: r.width, h: r.height, cloth, own: 0.13 + i * 0.37, dye: cloth ? [0.5, 0.03, 0.04] : i % 2 ? [0.04, 0.12, 0.36] : [0.52, 0.03, 0.04], dye2: [0.9, 0.56, 0.14] }; // prettier-ignore
     });
     const r = document.querySelector('[data-show]')?.getBoundingClientRect();
-    stage = r && r.width ? { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, h: r.height } : null;
+    stage =
+      r && r.width
+        ? { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, h: r.height }
+        : null;
     if (stage) show.fit(stage.w, stage.h);
   }
 
@@ -201,7 +218,12 @@ async function start() {
     now.blast = 1;
     noise('spark');
   }
-  const world = (s) => ({ wide: helm.wide, tall, inside: s.u < 1.5 && s.u > 0.5 ? s.inside / s.H : 0, t: s.t });
+  const world = (s) => ({
+    wide: helm.wide,
+    tall,
+    inside: s.u < 1.5 && s.u > 0.5 ? s.inside / s.H : 0,
+    t: s.t,
+  });
 
   function step(s, dt) {
     const waiting = !!window.loading?.on;
@@ -241,7 +263,8 @@ async function start() {
   function view(o, s) {
     const e = o.eye,
       h = o.helm;
-    if (o.night) return eye.set(fromNight(e.at), e.turn, e.lift, e.high, s.W / s.H, e.roll);
+    if (o.night)
+      return eye.set(fromNight(e.at), e.turn, e.lift, e.high, s.W / s.H, e.roll, o.back * (tall ? 0.3 : 0.2));
     const on = 1 - o.off,
       d = max(0.05, h.at[2] + 1),
       up = (SLIT.y - h.at[1]) / d / h.high; // where the middle of the slit is seen
@@ -250,7 +273,15 @@ async function start() {
     const high = mix(e.high, tall ? 0.6 : 0.5, leant * on);
     const rise = mix(0, clip(up) * 0.94, on * (1 - cheek)) + cheek * 0.62 - (tall ? 0.06 : 0.02) * on;
     const sat = o.u > WIPE && o.u < 2.5 ? 1 - on : 0;
-    return eye.set(e.at, e.turn, e.lift, high, s.W / s.H, e.roll + h.roll * 0.4, mix(rise, tall ? 0.46 : 0.12, sat));
+    return eye.set(
+      e.at,
+      e.turn,
+      e.lift,
+      high,
+      s.W / s.H,
+      e.roll + h.roll * 0.4,
+      mix(rise, tall ? 0.46 : 0.12, sat),
+    );
   }
 
   /* ---- whoever stands about ---- */
@@ -262,13 +293,14 @@ async function start() {
     if (o.night) {
       // he sits by the lantern with his dog, and both look at the wall
       const b = NIGHT.size;
-      const at = fromNight([tall ? 2.05 : 2.5, -1.2, 0.7]),
+      const at = fromNight([tall ? 1.85 : 2.5, -1.2, 0.3]),
         glad = now.bark;
-      botch(joint, { at: [at[0], at[1] + 0.03 * Math.abs(sin(t * 9)) * glad, at[2]], yaw: PI + 0.35, size: 0.62, look: [0.1 + 0.06 * sin(t * 0.5), 0.32 + 0.03 * sin(t * 0.7), 0.05], left: [0.26, 0.25 + 0.4 * glad, 0.12], right: [-0.27, 0.22 + 0.4 * glad, 0.12], blink: shut }); // prettier-ignore
-      fetch(joint, { at: fromNight([tall ? -1.75 : -2.3, -1.2, 1.0]), yaw: PI - 0.45, size: 0.6, sit: 1, look: [-0.15, 0.55 + 0.05 * sin(t * 0.8), 0.1 * sin(t * 0.6)], wag: t * (0.8 + 2 * glad), blink: shut }); // prettier-ignore
-      joint(L.bird, axis([0, 1, 0], PI + 0.6 + 0.4 * sin(t * 0.3)), fromNight([-0.35, 1.41, 0.05]), 0.8);
+      botch(joint, { at: [at[0], at[1] + 0.03 * Math.abs(sin(t * 9)) * glad, at[2]], yaw: PI + 0.35, size: tall ? 0.5 : 0.6, look: [0.1 + 0.06 * sin(t * 0.5), 0.3 + 0.03 * sin(t * 0.7), 0.05], left: [0.26, 0.25 + 0.4 * glad, 0.12], right: [-0.27, 0.22 + 0.4 * glad, 0.12], blink: shut }); // prettier-ignore
+      fetch(joint, { at: fromNight([tall ? -1.72 : -2.3, -1.2, tall ? 0.5 : 1.0]), yaw: PI - 0.45, size: tall ? 0.5 : 0.58, sit: 1, look: [-0.15, 0.55 + 0.05 * sin(t * 0.8), 0.1 * sin(t * 0.6)], wag: t * (0.8 + 2 * glad), blink: shut }); // prettier-ignore
+      joint(L.bird, axis([0, 1, 0], PI + 0.6 + 0.4 * sin(t * 0.3)), fromNight([-0.62, 1.3, 0.1]), 0.9);
+      joint(L.crest, [0, 0, 0, 1], NIGHT.at, b);
       joint(L.lantern, [0, 0, 0, 1], fromNight(FLAME), b * 3.4);
-      out.world.push('botch', 'fetch', 'bird', 'lantern');
+      out.world.push('botch', 'fetch', 'bird', 'lantern', 'crest');
       return out;
     }
     // the opening: he hammers, looks in, and gets out of the way
@@ -304,7 +336,7 @@ async function start() {
       const c = (t * 0.62) % 1,
         b = max(0, sin(c * TAU * 2)) * (c < 0.75 ? 1 : 0),
         look = c > 0.78 ? 1 : 0;
-      botch(joint, { at: [ANVIL[0] - 0.62, 0, ANVIL[2] + 0.02], yaw: 1.15 + 0.1 * sin(t * 0.4), size: 1.12, lean: 0.06, look: [0.35 + 0.5 * look, -0.3 + 0.35 * look, 0.06 * sin(t * 1.1)], right: [-0.2, 0.5 + 0.33 * b, 0.42 - 0.16 * b], left: [0.2, 0.5, 0.4], tool: axis([1, 0, 0], 1.35 - 1.3 * b), blink: shut }); // prettier-ignore
+      botch(joint, { at: [ANVIL[0] - 0.3, 0, ANVIL[2] - 0.55], yaw: 0.28 + 0.1 * sin(t * 0.4), size: 1.12, lean: 0.06, look: [0.35 + 0.5 * look, -0.3 + 0.35 * look, 0.06 * sin(t * 1.1)], right: [-0.2, 0.5 + 0.33 * b, 0.42 - 0.16 * b], left: [0.2, 0.5, 0.4], tool: axis([1, 0, 0], 1.35 - 1.3 * b), blink: shut }); // prettier-ignore
       // the door is not as wide as the lance is long
       const p = o.through,
         tries = p < 0.02 ? 1 : 0,
@@ -321,8 +353,21 @@ async function start() {
       const at = [2.0, 0.9 - (1 - o.trumpet) * 0.4, 38.5],
         puff = 0.5 + 0.5 * sin(t * 5);
       const b = botch(joint, { at, yaw: 0.35, size: 1.25, lean: -0.12, look: [-0.5, 0.18 + 0.04 * puff, 0], right: [-0.1, 0.66, 0.36], left: [0.14, 0.66, 0.4], blink: 1 }); // prettier-ignore
-      joint(L.horn, times(axis([0, 1, 0], -0.2), axis([1, 0, 0], -0.36 - 0.05 * puff)), b.place([-0.06, 0.66, 0.3]), 1.15);
-      fetch(joint, { at: [-2.9 + 5.6, 0, 40.2], yaw: 0.3, size: 1.1, sit: 1, look: [-0.5, 0.25, 0.1 * sin(t)], wag: t, blink: shut });
+      joint(
+        L.horn,
+        times(axis([0, 1, 0], -0.2), axis([1, 0, 0], -0.36 - 0.05 * puff)),
+        b.place([-0.06, 0.66, 0.3]),
+        1.15,
+      );
+      fetch(joint, {
+        at: [-2.9 + 5.6, 0, 40.2],
+        yaw: 0.3,
+        size: 1.1,
+        sit: 1,
+        look: [-0.5, 0.25, 0.1 * sin(t)],
+        wag: t,
+        blink: shut,
+      });
       out.world.push('botch', 'horn', 'fetch');
     }
     return out;
@@ -347,7 +392,14 @@ async function start() {
     }
     const riding = !o.night && !(o.tent && u < 2.46);
     if (riding) {
-      const p = pose({ at: [e.at[0], 0, e.at[2] - 0.12], yaw: PI, beat: o.beat, run: o.run, t, look: 0.1 * sin(t * 0.5) });
+      const p = pose({
+        at: [e.at[0], 0, e.at[2] - 0.12],
+        yaw: PI,
+        beat: o.beat,
+        run: o.run,
+        t,
+        look: 0.1 * sin(t * 0.5),
+      });
       PARTS.forEach((n, i) => solid.set(i + PARTS.length, p[n].q, p[n].t));
     }
     const cast1 = people1(o, s);
@@ -355,11 +407,11 @@ async function start() {
 
     const fire = o.tent ? 1.5 + 0.25 * sin(t * 9) * sin(t * 5.3) + 1.6 * now.blast : 0;
     const burn = o.night ? (o.lit ?? 0) * (1 + 0.8 * now.blast) : 0;
-    const lamp = o.night ? [...fromNight(FLAME), burn * 0.5] : o.tent ? [FORGE[0], FORGE[1] + 0.35, FORGE[2] + 0.2, fire] : [0, 0, 0, 0]; // prettier-ignore
+    const lamp = o.night ? [...fromNight(FLAME), burn * 0.1] : o.tent ? [FORGE[0], FORGE[1] + 0.35, FORGE[2] + 0.2, fire] : [0, 0, 0, 0]; // prettier-ignore
     const lit = 1 - 0.97 * (o.black ?? 0);
     const base = {
       ...light, time: t, breeze: light.wind, blow: [1, 0, 0.35], joy: now.joy, glad: max(now.cheer * 0.4, f.struck ?? 0, 0.25 * o.run),
-      lamp, air: tile.air, bright: light.bright * lit * (o.night ? 1.25 : 1), lens: [o.tent ? 4 : light.focus, light.open],
+      lamp, air: tile.air, bright: light.bright * lit, lens: [o.tent ? 4 : light.focus, light.open],
       struck, burn, flameOn: burn,
     }; // prettier-ignore
 
@@ -372,7 +424,7 @@ async function start() {
     const dark = { ...base, rows: sunEye.rows, eye: e.at };
     solid.shadow(dark, -1, 'field', ...(o.tent ? ['tent'] : []));
     if (f.show) solid.shadow(dark, 0, 'foe');
-    if (riding) solid.shadow(dark, PARTS.length, 'mount');
+    if (riding) solid.shadow(dark, 0, 'mount');
     if (crewWorld.length) solid.shadow(dark, CREW, ...crewWorld);
     if (fine) people.shadow(dark);
 
@@ -410,10 +462,11 @@ async function start() {
         rows = inner.rows;
         at = inner.at;
       }
-      const day = 1;
+      const day = 1,
+        calm = o.calm;
       w = {
-        ...base, rows, eye: at, sunIn: light.sun, steel: tile.steel, day, shock: shake, spark: now.spark,
-        dent: [0.16, SLIT.y + 0.26, 0.17 * o.dent, 0.2], far1: 1, lens: [1.2, 0.0035], reach: 1.25, shafts: fine ? 0.17 : 0.05,
+        ...base, rows, eye: at, sunIn: light.sun, steel: tile.steel, day, calm, burn: 0, shock: shake, spark: now.spark,
+        dent: [0.16, SLIT.y + 0.26, 0.17 * o.dent, 0.2], far1: 1, lens: [1.2, 0.0035], reach: 1.25, shafts: (fine ? 0.17 : 0.06) * clip((h.at[2] + 0.5) * 1.6),
         breath: (t * 0.21) % 1, drift: [o.run * 0.1 * sin(o.beat), o.run * 0.05 * sin(o.beat * 2), 0], dots: canvas.height / (2 * h.high), size: 0.006,
         spark2: 0,
       }; // prettier-ignore
@@ -433,7 +486,17 @@ async function start() {
     if (o.night) {
       const inHelm = { ...v, eye: e.at.map((c, i) => (c - NIGHT.at[i]) / NIGHT.size), rows: rowsIn(e.rows) };
       if (crewWorld.length) solid.draw(v, CREW, ...crewWorld);
-      const hv = { ...inHelm, sunIn: [0, -0.7, 0.7], steel: tile.steel, day: 0.0, shock: 0, spark: [0, 0, 0, 0], dent: [0, 0, 0, 1], far1: NIGHT.size };
+      const hv = {
+        ...inHelm,
+        sunIn: [0, -0.7, 0.7],
+        steel: tile.steel,
+        day: 0.0,
+        shock: 0,
+        spark: [0, 0, 0, 0],
+        dent: [0, 0, 0, 1],
+        far1: NIGHT.size,
+        calm: 0,
+      };
       if (steelOn) helm.draw({ ...hv, warm: [2.2 * burn, 1.2 * burn, 0.4 * burn] }, 'inside');
       else helm.draw(hv, 'outside');
       dusk.wall(inHelm, helm);
@@ -448,7 +511,7 @@ async function start() {
     } else {
       if (crewWorld.length) solid.draw(v, CREW, ...crewWorld);
       if (f.show) solid.draw(v, 0, 'foe');
-      if (riding) solid.draw(v, PARTS.length, 'mount');
+      if (riding) solid.draw(v, 0, 'mount');
       if (o.tent) solid.draw(v, -1, 'tent');
       solid.draw(v, -1, 'field');
       people.draw(v);
@@ -493,7 +556,8 @@ async function start() {
     const out = rows.slice(),
       k = NIGHT.size;
     for (let i = 0; i < 16; i += 4) {
-      out[i + 3] = rows[i] * NIGHT.at[0] + rows[i + 1] * NIGHT.at[1] + rows[i + 2] * NIGHT.at[2] + rows[i + 3];
+      out[i + 3] =
+        rows[i] * NIGHT.at[0] + rows[i + 1] * NIGHT.at[1] + rows[i + 2] * NIGHT.at[2] + rows[i + 3];
       for (let j = 0; j < 3; j++) out[i + j] = rows[i + j] * k;
     }
     return out;

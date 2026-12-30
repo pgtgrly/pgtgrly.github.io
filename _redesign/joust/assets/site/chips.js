@@ -64,7 +64,7 @@ export function chips(kit, { fine, most }) {
       up = dice() * 2 - 0.75,
       r = 1.2 + 6.5 * dice() ** 1.6,
       side = Math.sqrt(Math.max(0, 1 - up * up * 0.5));
-    each.push((dice() - 0.5) * 0.3, (dice() - 0.5) * 0.3, (dice() - 0.5) * 1.4, 0.025 + 0.13 * dice() ** 3.2);
+    each.push((dice() - 0.5) * 0.3, (dice() - 0.5) * 0.3, (dice() - 0.5) * 1.4, 0.02 + 0.1 * dice() ** 3);
     each.push(r * side * cos(w), r * up * 0.75 + 1.4, r * side * sin(w) + 2.2, dice());
   }
   const all = gl.createVertexArray();

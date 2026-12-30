@@ -29,7 +29,8 @@ export function holes(rows, { height, gap, lead, apart, middle = [0, 0] }) {
     runs.push(run);
     for (const r of runs) {
       const far = [0];
-      for (let i = 1; i < r.length; i++) far.push(far[i - 1] + hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]));
+      for (let i = 1; i < r.length; i++)
+        far.push(far[i - 1] + hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]));
       const long = far.at(-1),
         n = Math.max(1, Math.round(long / apart));
       for (let k = 0; k <= n; k++) {

@@ -40,13 +40,14 @@ uniform vec4 dent; // where it is bent in (s, y), how far, how wide
 out vec3 p;
 out vec3 n;
 out vec2 q;
+out float deep;
 flat out float is;
 void main() {
   p = at;
   n = way;
   vec2 r = more.xy - dent.xy;
   float d = dent.z * exp(-dot(r, r) / (dent.w * dent.w));
-  if (more.w < 0.5) {
+  if (more.z < 3.5) {
     vec3 in1 = more.z > 2.5 ? -way : way;
     p += vec3(-at.x * 0.6, 0.0, 1.0) * d;
     // it leans the way the bump goes
@@ -54,19 +55,23 @@ void main() {
   }
   q = more.xy;
   is = more.z;
+  deep = more.w;
   gl_Position = seen(p);
 }`;
 
-const FRAGMENT = (fine) => `${FRAG}
+const FRAGMENT = (fine) =>
+  `${FRAG}
 in vec3 p;
 in vec3 n;
 in vec2 q;
+in float deep; // how far through the steel
 flat in float is; // 0 steel, 1 leather, 2 the edge of the slit, 3 a rivet, 4 the outside
 out vec4 o;
 uniform vec3 eye, warm, cold;
 uniform vec3 sunIn; // the way to the sun, for whoever is in here
 uniform sampler2D punch, steel, air;
-uniform float struck, day, shock, time; // how many holes there are, how much light comes by the slit, how it rings
+uniform float struck, day, shock, time, calm; // how many holes there are, how much light comes by the slit, how it rings
+uniform float burn;
 uniform vec4 spark; // where the hammer hit last, and how bright that still is
 ${SKY}
 ${out(fine)}
@@ -75,12 +80,13 @@ ${PLATE}
 vec3 within(vec3 r, float sharp) {
   float low = max(0.0, dot(r, normalize(vec3(-sunIn.x * 1.4, -sunIn.y * 0.55, 1.0)))), l2 = low * low, l8 = l2 * l2 * l2 * l2;
   float high = max(0.0, dot(r, normalize(vec3(sunIn.x * 1.5, 0.55, 0.8)))), h4 = high * high * high * high;
-  return warm * (0.006 + 0.014 * l2 + 0.07 * l8 + sharp * l8 * l8 * l8 * 1.5) + cold * (0.012 + h4 * 0.06 + sharp * h4 * h4 * h4 * 0.5);
+  float w2 = l8 * l8 * l8 * l8, c2 = h4 * h4 * h4 * h4 * h4;
+  return warm * (0.004 + 0.012 * l2 + 0.05 * l8 + sharp * (0.42 * l8 * l8 + 3.4 * w2 + 5.0 * w2 * w2 * w2)) + cold * (0.01 + h4 * 0.05 + sharp * (0.12 * h4 * h4 + 1.3 * c2 + 2.4 * c2 * c2 * c2));
 }
 void main() {
   vec3 d = normalize(p - eye), N = normalize(n), T = normalize(vec3(N.z, 0.0, -N.x)), U = vec3(0.0, 1.0, 0.0);
   float how = floor(is + 0.5);
-  vec2 k = q * 1.05 + vec2(0.13, 0.4);
+  vec2 k = q * 0.95 + vec2(0.13, 0.4);
   vec4 h = texture(steel, k);
   vec2 lean = 1.0 - h.rg * 2.0; // every blow left a hollow
   float open = min(1.0, struck / 60.0) * 0.55 + day * 0.45;
@@ -113,12 +119,12 @@ void main() {
       shade *= 1.0 - 0.7 * mark;
       own += warm * 0.05 * (1.0 - done) * smoothstep(0.16, 0.0, abs(away - 0.45)) * max(0.0, dot(g, normalize(vec2(-0.5, -0.8))));
     }
-    N = normalize(N + (T * lean.x + U * lean.y) * 0.42);
+    N = normalize(N + (T * lean.x + U * lean.y) * 0.36);
     vec3 r = reflect(d, N);
-    vec3 body = mix(vec3(0.36, 0.37, 0.41), vec3(0.3, 0.21, 0.16), smoothstep(0.62, 0.85, texture(air, q * 0.8).x + 0.2 * h.b)) * (0.5 + 0.5 * h.b);
+    vec3 body = mix(vec3(0.36, 0.37, 0.41), vec3(0.3, 0.21, 0.16), smoothstep(0.62, 0.85, texture(air, q * 0.8).x + 0.2 * h.b)) * (0.72 + 0.5 * h.b);
     c = within(r, 1.0) * (0.75 + 0.9 * h.a);
     c += within(N, 0.0) * 0.5;
-    c *= body * open * 1.35 * shade;
+    c *= body * open * 1.35 * shade * (1.0 - calm * 0.72 * smoothstep(0.5, 0.2, q.y));
     // light that comes round the edges of the slit, and from the rays beside it
     float s = length(max(abs(vec2(q.x, q.y - SLIT.x)) - vec2(SLIT.z * wide - 0.1, SLIT.y), 0.0));
     float graze = 0.35 + 0.65 * max(0.0, 0.5 + 0.9 * lean.y * sign(SLIT.x - q.y));
@@ -132,7 +138,7 @@ void main() {
     float face = max(0.0, dot(N, sunIn));
     if (face > 0.0) {
       vec2 by = cameBy(p, sunIn);
-      float beam = throughSlit(by, 0.03) * day + textureLod(punch, onSheet(by), 1.5).b * clamp(struck / 30.0, 0.0, 1.0);
+      float beam = throughSlit(by, 0.03) * day * 0.6 + textureLod(punch, onSheet(by), 1.5).b * clamp(struck / 30.0, 0.0, 1.0);
       vec3 m = reflect(d, N);
       float gl1 = max(0.0, dot(m, sunIn)); gl1 *= gl1; gl1 *= gl1;
       c += body * sunCol * beam * (face * 1.3 + gl1 * gl1 * 1.6);
@@ -161,7 +167,12 @@ void main() {
     // the cut edge of the steel: the sun lies on it
     float g = texture(steel, q * 2.0).b;
     float lies = max(0.0, dot(N, sunIn));
-    c = vec3(0.7, 0.62, 0.55) * (sunCol * lies * 1.5 + mix(warm, sky(vec3(0.0, 0.3, -1.0)), 0.6) * 0.3) * (0.7 + 0.5 * g) * day + warm * 0.02;
+    vec4 k1 = texture(steel, vec2(q.x * 1.3, deep * 0.11 + 0.3)), k2 = texture(air, vec2(q.x * 2.6, deep * 0.35));
+    float bright1 = smoothstep(0.16, 0.0, deep) + 0.8 * smoothstep(0.84, 1.0, deep);
+    c = mix(vec3(0.3, 0.28, 0.28), vec3(0.26, 0.15, 0.09), smoothstep(0.5, 0.7, k2.x)) * (0.45 + 0.7 * k1.b + 0.5 * (k2.g - 0.5));
+    c *= sunCol * lies * (0.9 + 1.2 * k1.a) + mix(warm, sky(vec3(0.0, 0.3, -1.0)), 0.6) * 0.3;
+    c += (sunCol * (0.12 + 0.55 * lies) + skyLow * 0.12) * bright1 * (0.4 + 0.9 * smoothstep(0.3, 0.6, k2.y));
+    c = c * day + warm * 0.01;
   } else {
     N = normalize(N + (T * lean.x + U * lean.y) * 0.16);
     vec3 r = reflect(d, N);
@@ -169,8 +180,18 @@ void main() {
     vec3 body = vec3(0.62, 0.6, 0.6) * (0.7 + 0.4 * h.b);
     hole = texture(punch, onSheet(q));
     float s = max(0.0, dot(r, sun)), s8 = s * s * s * s; s8 *= s8; float s64 = s8 * s8; s64 *= s64 * s64 * s64;
+    // two bands of brass, with rivets in them
+    float in1 = min(abs(q.y - 0.945) - 0.06, abs(q.y + 0.99) - 0.09), brass = smoothstep(0.004, -0.004, in1);
+    vec2 nail = vec2((fract(q.x / 0.24) - 0.5) * 0.24, q.y > 0.0 ? q.y - 0.945 : q.y + 0.99);
+    float dome = smoothstep(0.03, 0.022, length(nail)) * brass;
+    N = normalize(N + (T * nail.x + U * nail.y) * 38.0 * dome);
+    r = reflect(d, N);
+    body = mix(body * 0.62, vec3(0.75, 0.47, 0.17), brass) * (1.0 - 0.6 * smoothstep(0.03, 0.0, abs(in1) - 0.002) * (1.0 - brass));
     c = body * mix(low, sky(r), smoothstep(-0.15, 0.25, r.y)) * 0.9 + body * sunCol * (max(0.0, dot(N, sun)) * 0.35 + s8 * 0.3 + s64 * 2.5);
     c = mix(c, vec3(0.02), smoothstep(1.05, 0.9, (1.0 - hole.r) * ${REACH.toFixed(1)}) * step(0.5, hole.g * 255.0));
+    // what comes back from the cloth in front of it
+    float edge = 1.0 - max(0.0, dot(N, -d));
+    c += body * vec3(1.0, 0.55, 0.18) * burn * (0.9 * edge * edge * edge * smoothstep(-0.4, 0.6, -N.z + 0.35) + 0.5 * max(0.0, -N.z));
   }
   o = give(c + own, length(p - eye) * ${fine ? 'far1' : '1.0'});
 }`.replace('uniform float struck', 'uniform float far1, struck');
@@ -277,7 +298,7 @@ void main() {
 export function helmet(kit, { fine }) {
   const { gl } = kit,
     look = kit.program(FRAGMENT(fine), VERTEX, ['at', 'way', 'more']),
-    only = kit.program(ONLY, VERTEX.replace(/out (vec3 [pn]|vec2 q);/g, '$1;').replace('flat out float is;', 'float is;'), ['at', 'way', 'more']), // prettier-ignore
+    only = kit.program(ONLY, VERTEX.replace(/out (vec3 [pn]|vec2 q|float deep);/g, '$1;').replace('flat out float is;', 'float is;'), ['at', 'way', 'more']), // prettier-ignore
     stamp = kit.program(PUNCH, HOLE, ['at', 'here']),
     ray = kit.program(SHAFT(fine), RAY(fine), ['at', 'here']),
     mote = kit.program(SPECK(fine), MOTE, ['at']);
@@ -506,7 +527,14 @@ function shell(wide, fine) {
         y = SLIT.y + e * h,
         w = inwards(t),
         r = i * 0.5;
-      return [at(t, y + e * (i ? 0 : 0.012), THICK * i), [w[0] * (0.55 - r), -e, w[2] * (0.55 - r)], t * wide, y, 2];
+      return [
+        at(t, y + e * (i ? 0 : 0.012), THICK * i),
+        [w[0] * (0.55 - r), -e, w[2] * (0.55 - r)],
+        t * wide,
+        y,
+        2,
+        i,
+      ];
     });
   // padding over the brow
   net(fine ? 7 : 4, cols, (i, j) => {
@@ -538,7 +566,8 @@ function shell(wide, fine) {
       return [[c[0] + (x[0] * u + f[0] * z * 0.62) * r, c[1] + v * r, c[2] + (x[2] * u + f[2] * z * 0.62) * r], [x[0] * u + f[0] * z, v, x[2] * u + f[2] * z], s, y, 3]; // prettier-ignore
     });
   };
-  for (let s = 0.12; s < 1.5 * wide; s += 0.24) for (const e of [-1, 1]) for (const y of [0.945, -0.735]) dome(e * s, y);
+  for (let s = 0.12; s < 1.5 * wide; s += 0.24)
+    for (const e of [-1, 1]) for (const y of [0.945, -0.735]) dome(e * s, y);
   for (const e of [-1, 1]) for (let y = -1.05; y < 0.3; y += 0.22) dome(e * 1.5 * wide, y);
 
   group('outside');

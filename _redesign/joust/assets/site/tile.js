@@ -37,20 +37,24 @@ in vec2 v;
 out vec4 o;
 ${NOISE}
 ${CELLS}
+// Each blow leaves a shallow round hollow, and the deepest one wins. The ridges between them are soft and low
+float blows(vec2 p, float round) {
+  vec2 i = floor(p), f = fract(p);
+  float a = 9.0, b = 9.0;
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
+    vec2 g = vec2(x, y), k = hash2(mod(i + g, round) + 3.0), q = g + 0.1 + 0.8 * k - f;
+    float d = dot(q, q) * (0.62 + 0.5 * fract(k.x * 7.7)) - 0.22 * fract(k.y * 5.3);
+    if (d < a) { b = a; a = d; } else b = min(b, d);
+  }
+  float m = max(0.0, 0.16 - (b - a));
+  return a - m * m * 1.5;
+}
 float high(vec2 v) {
-  // blow beside blow: each a shallow bowl, flatter where two of them met
-  vec2 w = v + 0.012 * vec2(hills(v * 6.0, 6.0), hills(v * 6.0 + 3.0, 6.0));
-  vec4 a = cells(w * 9.0, 9.0), b = cells(w * 5.0 + 0.4, 5.0);
-  // no sharp ridge between two of them: the next blow has flattened it
-  float r1 = a.x * a.x, r2 = b.x * b.x;
-  r1 = min(r1, 0.24) - 0.5 * smoothstep(0.16, 0.0, a.y - a.x) * 0.09;
-  r2 = min(r2, 0.3) - 0.5 * smoothstep(0.2, 0.0, b.y - b.x) * 0.1;
-  float h = r1 * 0.8 + r2 * 0.5;
-  return h + 0.022 * hills(v * 26.0, 26.0) + 0.005 * hills(v * 90.0, 90.0);
+  return 0.5 * blows(v * 6.0, 6.0) + 0.07 * blows(v * 11.0 + 0.4, 11.0) + 0.12 * hills(v * 3.0, 3.0) + 0.0035 * hills(v * 64.0, 64.0) + 0.12;
 }
 void main() {
   float e = 1.0 / 256.0, h = high(v);
-  vec2 n = vec2(high(v + vec2(e, 0.0)) - h, high(v + vec2(0.0, e)) - h) / e * 0.055;
+  vec2 n = vec2(high(v + vec2(e, 0.0)) - h, high(v + vec2(0.0, e)) - h) / e * 0.075;
   // what sand and rust left: short lines, most of them one way
   float s = 0.0;
   for (int i = 0; i < 3; i++) {

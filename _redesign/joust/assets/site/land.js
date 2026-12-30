@@ -43,7 +43,14 @@ void main() {
   vec3 dust = mix(vec3(0.62, 0.43, 0.24), vec3(0.78, 0.58, 0.35), t.y + (g.x - 0.5) * 0.7);
   dust *= 0.8 + 0.42 * g.y * close + (h.x - 0.5) * 0.9 * close + 0.2 * (1.0 - close);
   dust *= 1.0 - 0.32 * lane * smoothstep(0.35, 0.7, g.x * 0.6 + h.z * 0.5);
-  vec3 c = mix(grass, dust, sand);
+  // earth under the armourer's tent, and straw on it
+  float in1 = smoothstep(6.4, 5.2, length(p.xz - vec2(0.1, 84.0)) + (g.x - 0.5) * 1.2);
+  vec2 k1 = p.xz + (g.xy - 0.5) * 0.7;
+  float s1 = texture(air, vec2(k1.x * 1.6 + k1.y * 0.9, k1.y * 0.22 - k1.x * 0.12)).g, s2 = texture(air, vec2(k1.y * 1.5 - k1.x * 0.7, k1.x * 0.2 + k1.y * 0.1) + 0.4).g;
+  float heap = smoothstep(0.35, 0.75, g.x * 0.6 + t.y * 0.5);
+  vec3 straw = mix(vec3(0.17, 0.1, 0.055), vec3(0.24, 0.15, 0.085), h.y);
+  straw = mix(straw, vec3(0.5, 0.34, 0.13), (smoothstep(0.62, 0.74, s1) + 0.8 * smoothstep(0.64, 0.74, s2)) * heap * 0.75);
+  vec3 c = mix(mix(grass, dust, sand), straw * (0.7 + 0.6 * h.x), in1);
   float open = shaded(p + vec3(0.0, 0.03, 0.0));
   float slope = 0.85 + 0.6 * (g.x - 0.5) * close + 0.5 * (h.y - 0.5) * close;
   vec3 light = sunCol * max(0.0, sun.y * slope + (t.x - 0.5) * 0.25) * open + mix(skyLow, skyHigh, 0.55) * 0.5;

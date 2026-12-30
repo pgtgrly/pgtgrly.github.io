@@ -48,24 +48,24 @@ void main() {
     paint = mix(paint, vec3(0.5, 0.31, 0.16), smoothstep(0.71, 0.76, g.g * 0.75 + k.y * 0.25) * 0.5);
     // painted bands along the edge, with stars where there is room
     float in1 = -d, e = 1.0;
-    paint = mix(paint, dye, smoothstep(30.0 + e, 30.0 - e, in1));
-    paint = mix(paint, dye2, smoothstep(1.2, 0.0, abs(in1 - 24.0) - 1.6));
-    paint = mix(paint, dye * 0.7, smoothstep(1.2, 0.0, abs(in1 - 35.0) - 0.8));
-    paint *= 0.9 + 0.25 * (f1.g - 0.5) * step(in1, 30.0) + 0.1;
+    paint = mix(paint, dye, smoothstep(22.0 + e, 22.0 - e, in1));
+    paint = mix(paint, dye2, smoothstep(1.2, 0.0, abs(in1 - 17.0) - 1.2));
+    paint = mix(paint, dye * 0.7, smoothstep(1.2, 0.0, abs(in1 - 26.0) - 0.7));
+    paint *= 0.9 + 0.25 * (f1.g - 0.5) * step(in1, 22.0) + 0.1;
     c = paint;
     N = normalize(vec3(u.x * 0.55, -u.y * 0.12, 1.0));
     // iron all round it, and nails
-    if (in1 < 13.0) {
+    if (in1 < 10.0) {
       metal1 = 1.0;
-      float t = in1 / 13.0 * 2.0 - 1.0;
+      float t = in1 / 10.0 * 2.0 - 1.0;
       vec2 grad = normalize(vec2(round1(v + vec2(1.0, 0.0), h, 26.0) - d, round1(v + vec2(0.0, 1.0), h, 26.0) - d) + 1e-4);
       N = normalize(vec3(-grad.x * t, grad.y * t, 0.75));
       c = vec3(0.86, 0.6, 0.26) * (0.8 + 0.3 * f1.g);
     }
-    vec2 r = vec2(abs(abs(q.x) - h.x + 24.0), mod(q.y + 40.0, 80.0) - 40.0);
-    float nail = length(r) - 5.0;
-    if (nail < 0.0 && abs(q.y) < h.y - 20.0) { metal1 = 1.0; N = normalize(vec3(sign(q.x) * (h.x - 24.0 - abs(q.x)) * -0.18, -r.y * 0.18, 0.8)); c = vec3(0.86, 0.6, 0.26); }
-    else c *= 1.0 - 0.4 * smoothstep(5.0, 0.0, nail) * step(abs(q.y), h.y - 20.0);
+    vec2 r = vec2(abs(abs(q.x) - h.x + 16.0), mod(q.y + 40.0, 80.0) - 40.0);
+    float nail = length(r) - 4.0;
+    if (nail < 0.0 && abs(q.y) < h.y - 20.0) { metal1 = 1.0; N = normalize(vec3(sign(q.x) * (h.x - 16.0 - abs(q.x)) * -0.18, -r.y * 0.18, 0.8)); c = vec3(0.86, 0.6, 0.26); }
+    else c *= 1.0 - 0.4 * smoothstep(4.0, 0.0, nail) * step(abs(q.y), h.y - 20.0);
   } else {
     // cloth: folds at the sides and below, calm where the words are
     float y = u.y, loose = smoothstep(0.45, 1.0, abs(u.x)) * 0.8 + smoothstep(0.75, 1.1, y) * 0.8;

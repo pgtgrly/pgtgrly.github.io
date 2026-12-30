@@ -203,7 +203,11 @@ function knight(g, to, of, fine) {
     g.egg([0.115 * sin(a), 0.365, 0.115 * cos(a)], [0.04, 0.032, 0.04], { fine: 6 });
   }
   for (const x of [-1, 1]) {
-    const at = (t) => [x * (0.07 + 0.36 * sin(t * 2.1) * (1 - 0.35 * t)), 0.36 + 0.78 * t, -0.02 - 0.05 * sin(t * 3)],
+    const at = (t) => [
+        x * (0.07 + 0.36 * sin(t * 2.1) * (1 - 0.35 * t)),
+        0.36 + 0.78 * t,
+        -0.02 - 0.05 * sin(t * 3),
+      ],
       bands = 7;
     for (let i = 0; i < bands; i++) {
       g.look({ a: i % 2 ? of.cape[1] : of.cape[0], kind: MATT, gloss: 0.7 });
@@ -279,7 +283,19 @@ function shield(g, to, of, fine) {
 /* ---- how they move ---- */
 const wave = (x) => sin(x * TAU);
 // `run` 0 stands, 1 gallops. `beat` counts his leaps. Everything here is a turn at a joint
-export function pose({ at, yaw = 0, beat = 0, run = 0, t = 0, paw = 0, rear = 0, lower = 0, struck = 0, look = 0, lean = 0 }) {
+export function pose({
+  at,
+  yaw = 0,
+  beat = 0,
+  run = 0,
+  t = 0,
+  paw = 0,
+  rear = 0,
+  lower = 0,
+  struck = 0,
+  look = 0,
+  lean = 0,
+}) {
   const X = (a) => axis([1, 0, 0], a),
     Y = (a) => axis([0, 1, 0], a),
     Z = (a) => axis([0, 0, 1], a);
@@ -319,14 +335,20 @@ export function pose({ at, yaw = 0, beat = 0, run = 0, t = 0, paw = 0, rear = 0,
   const bound = wave(beat + 0.3);
   turns.body = X(run * 0.075 * bound - rear * 0.72);
   turns.neck = X(run * (0.26 - 0.13 * wave(beat + 0.42)) + 0.05 * sin(t * 0.7) + rear * 0.3);
-  turns.head = times(Y(look), X(run * (-0.34 + 0.08 * wave(beat + 0.5)) + 0.07 * sin(t * 0.53 + 1) + rear * 0.25));
+  turns.head = times(
+    Y(look),
+    X(run * (-0.34 + 0.08 * wave(beat + 0.5)) + 0.07 * sin(t * 0.53 + 1) + rear * 0.25),
+  );
   turns.tail = times(X(-0.62 * run + 0.1 * wave(beat)), Z(0.16 * sin(t * 1.4)));
   turns.torso = times(X(0.1 * run - run * 0.07 * bound + rear * 0.55 - 0.6 * struck), times(Y(0.2 * lower + 0.5 * struck), Z(lean))); // prettier-ignore
   turns.helm = X(0.06 * lower + 0.3 * struck);
   turns.armR = times(Z(-0.1 * lower), X(0.16 * lower));
   turns.foreR = X(-0.16 * lower);
   // upright while he waits, then level, and across the barrier
-  turns.lance = times(Y(0.2 * lower), X(-1.36 * (1 - ease(lower)) + 0.035 * lower * bound + 0.02));
+  turns.lance = times(
+    Y(0.34 * lower),
+    X(-1.36 * (1 - ease(lower)) + 0.035 * lower * bound - 0.13 * lower + 0.02),
+  );
   turns.shield = Y(-0.35);
   const lift = run * (0.09 + 0.09 * wave(beat + 0.05)) + rear * 0.12,
     base = { q: Y(yaw), t: [at[0], at[1] + lift, at[2]] };

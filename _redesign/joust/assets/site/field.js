@@ -24,9 +24,14 @@ export function height(x, z) {
   const r = hypot(x * 1.15, z),
     far = ease((r - 95) / 240);
   const hills =
-    26 * sin(x * 0.011 + 1.2) * cos(z * 0.009 - 0.4) + 14 * sin(x * 0.027 + z * 0.019) + 6 * sin(x * 0.06 - z * 0.05);
+    26 * sin(x * 0.011 + 1.2) * cos(z * 0.009 - 0.4) +
+    14 * sin(x * 0.027 + z * 0.019) +
+    6 * sin(x * 0.06 - z * 0.05);
   const mount = 62 * Math.exp(-(((x - 74) / 88) ** 2 + ((z + 400) / 80) ** 2)),
-    behind = 74 * ease((r - 420) / 500) * (0.75 + 0.35 * sin(Math.atan2(z, x) * 5 + 1) + 0.2 * sin(Math.atan2(z, x) * 13));
+    behind =
+      74 *
+      ease((r - 420) / 500) *
+      (0.75 + 0.35 * sin(Math.atan2(z, x) * 5 + 1) + 0.2 * sin(Math.atan2(z, x) * 13));
   return far * (12 + hills * 0.62) + mount + behind - 0.02;
 }
 
@@ -68,10 +73,19 @@ export function* field(g, { fine }) {
   }
   yield;
   /* rails, with cloth over them */
-  for (const [x, s] of [[-5.3, 1], [3.7, -1]]) {
+  for (const [x, s] of [
+    [-5.3, 1],
+    [3.7, -1],
+  ]) {
     for (let i = 0, z = -56; z < 56; i++, z += 4) {
       const [a, b] = PAIRS[(i * 3 + (s > 0 ? 1 : 0)) % PAIRS.length];
-      g.look({ a, b, kind: CLOTH, how: [PATTERNS.stripes, PATTERNS.lozenge, PATTERNS.chequer][i % 3], gloss: 0.2 });
+      g.look({
+        a,
+        b,
+        kind: CLOTH,
+        how: [PATTERNS.stripes, PATTERNS.lozenge, PATTERNS.chequer][i % 3],
+        gloss: 0.2,
+      });
       const n = fine ? 12 : 4;
       g.net(1, n, (v, u) => [
         [x + s * (0.05 + 0.04 * sin(u * TAU * 2) * (0.4 + v)), 1.12 - 0.86 * v, z + 0.1 + u * 3.8],
@@ -107,7 +121,11 @@ export function* field(g, { fine }) {
         b = mix(z0, z1, (k + 1) / n);
       g.look({ a: pair[k % 2], b: pair[k % 2], kind: THIN, how: 0, gloss: 0.2 });
       g.net(fine ? 5 : 2, fine ? 3 : 1, (v, u) => [
-        [mix(front, back, v), mix(top + 2.5, top + 2.0, v) - 0.34 * sin(v * PI) - 0.05 * sin(u * PI), mix(a, b, u)],
+        [
+          mix(front, back, v),
+          mix(top + 2.5, top + 2.0, v) - 0.34 * sin(v * PI) - 0.05 * sin(u * PI),
+          mix(a, b, u),
+        ],
         [s * (0.12 - 0.4 * cos(v * PI)), 1, 0.1 * cos(u * PI)],
       ]);
       g.net(1, fine ? 5 : 3, (v, u) => [
@@ -136,14 +154,31 @@ export function* field(g, { fine }) {
     g.look({ a: k % 2 ? GOLD : '#8a2230', b: CREAM, kind: THIN, how: 0, gloss: 0.3 });
     const a = k - 8,
       roof = (v) => [mix(-6.7, -9, v), 6.5 + 2.6 * v ** 1.7];
-    g.net(fine ? 6 : 3, 1, (v, u) => [[...roof(v), a + u], [0.9 - v * 0.4, 0.7, 0]]);
-    g.net(1, fine ? 4 : 2, (v, u) => [[-6.68, 6.5 - v * (0.3 + 0.4 * sin(u * PI)), a + u], [1, 0, 0]]);
-    g.net(1, 1, (v, u) => [[mix(-9, -11.3, v), 9.1 - 2.6 * v, a + u], [-0.8, 0.6, 0]]);
+    g.net(fine ? 6 : 3, 1, (v, u) => [
+      [...roof(v), a + u],
+      [0.9 - v * 0.4, 0.7, 0],
+    ]);
+    g.net(1, fine ? 4 : 2, (v, u) => [
+      [-6.68, 6.5 - v * (0.3 + 0.4 * sin(u * PI)), a + u],
+      [1, 0, 0],
+    ]);
+    g.net(1, 1, (v, u) => [
+      [mix(-9, -11.3, v), 9.1 - 2.6 * v, a + u],
+      [-0.8, 0.6, 0],
+    ]);
   }
-  for (let i = 0; i < 26; i++) seats.push([-7.8 - (i % 2) * 1.1, 2.3 + (i % 2) * 0.4, -7 + i * 0.56, PI / 2, dice()]);
+  for (let i = 0; i < 26; i++)
+    seats.push([-7.8 - (i % 2) * 1.1, 2.3 + (i % 2) * 0.4, -7 + i * 0.56, PI / 2, dice()]);
   for (const z of [-8, 0, 8]) {
     pole(-9, z, 2.4, 0.07, 9);
-    cloth.push({ at: [-9, 11.3, z], size: [3.4, 1.3], yaw: 0, look: [RED, GOLD], how: PATTERNS.quarter, shape: 1 });
+    cloth.push({
+      at: [-9, 11.3, z],
+      size: [3.4, 1.3],
+      yaw: 0,
+      look: [RED, GOLD],
+      how: PATTERNS.quarter,
+      shape: 1,
+    });
   }
   yield;
   /* pavilions */
@@ -159,7 +194,10 @@ export function* field(g, { fine }) {
     g.look({ a: '#1c0f14', kind: MATT, gloss: 0 });
     g.net(3, 3, (v, u) => {
       const w = PI / 2 + (u - 0.5) * 0.62 * (0.25 + 0.75 * v);
-      return [[wall * 1.13 * cos(w), high * 0.37 * (1 - v), wall * 1.13 * sin(w)], [cos(w), 0, sin(w)]];
+      return [
+        [wall * 1.13 * cos(w), high * 0.37 * (1 - v), wall * 1.13 * sin(w)],
+        [cos(w), 0, sin(w)],
+      ];
     });
     g.look({ a: GOLD, kind: METAL, gloss: 0.8 });
     g.egg([0, high + 0.12, 0], [0.17, 0.2, 0.17], { fine: 6 });
@@ -187,7 +225,14 @@ export function* field(g, { fine }) {
       g.look({ a: GOLD, kind: MATT, how: 0, gloss: 0.6 });
       g.box([x - 0.45, 5.4, z - 0.45], [x + 0.45, 5.7, z + 0.45]);
       pole(x, z, 2.2, 0.06, 5.7);
-      cloth.push({ at: [x, 7.8, z], size: [2.6, 1.0], yaw: 0, look: [RED, GOLD], how: PATTERNS.chevron, shape: 1 });
+      cloth.push({
+        at: [x, 7.8, z],
+        size: [2.6, 1.0],
+        yaw: 0,
+        look: [RED, GOLD],
+        how: PATTERNS.chevron,
+        shape: 1,
+      });
     }
     g.look({ a: RED, b: GOLD, kind: CLOTH, how: PATTERNS.semy, gloss: 0.3 });
     g.net(1, 24, (v, u) => [[mix(-4.6, 3.0, u), 5.2 - v * (0.7 + 0.5 * (2 * u - 1) ** 2 + 0.14 * Math.abs(sin(u * PI * 7))), z], [0, 0, 1]]); // prettier-ignore
@@ -197,7 +242,10 @@ export function* field(g, { fine }) {
   yield;
   /* gonfalons on the rails, and strings of small flags across the lists */
   for (let i = 0, z = -48; z <= 48; i++, z += 12)
-    for (const [x, s] of [[-5.75, 1], [4.15, -1]]) {
+    for (const [x, s] of [
+      [-5.75, 1],
+      [4.15, -1],
+    ]) {
       pole(x, z, 5.6, 0.055);
       cloth.push({ at: [x, 5.4, z], size: [2.5, 0.95], yaw: s, look: PAIRS[(i * 2 + (s > 0 ? 3 : 0)) % 7], how: ((i + (s > 0 ? 2 : 0)) % 7) + 1, shape: 1 }); // prettier-ignore
     }
@@ -241,7 +289,10 @@ function castle(g, fine) {
     g.lathe([[wide * 1.18, high], [wide * 1.18, high * 0.93], [wide, high * 0.89], [wide, high * 0.4], [wide * 1.08, 0]], { round: r }); // prettier-ignore
     for (let k = 0; k < r; k += 2) {
       const a = (k / r) * TAU;
-      g.egg([wide * 1.1 * cos(a), high + 0.6, wide * 1.1 * sin(a)], [wide * 0.2, 1.1, wide * 0.2], { square: 0.5, fine: 4 });
+      g.egg([wide * 1.1 * cos(a), high + 0.6, wide * 1.1 * sin(a)], [wide * 0.2, 1.1, wide * 0.2], {
+        square: 0.5,
+        fine: 4,
+      });
     }
     g.look({ a: '#3a2c30', kind: MATT });
     for (const [a, h] of [[1.2, 0.72], [1.9, 0.55], [1.55, 0.8]]) g.egg([wide * cos(a), high * h, wide * sin(a)], [0.7, 1.7, 0.7], { fine: 4 }); // prettier-ignore
@@ -278,7 +329,10 @@ function castle(g, fine) {
   g.at([x0 - 6, y0, z0]);
   g.box([-20, 0, -12], [32, 34, 6]);
   g.look({ a: '#28558f', b: '#28558f', kind: MATT, gloss: 0.35 });
-  g.net(1, 1, (v, u) => [[mix(-22, 34, u), mix(34, 48, v), mix(8, -3, v)], [0, 0.6, 0.8]]);
+  g.net(1, 1, (v, u) => [
+    [mix(-22, 34, u), mix(34, 48, v), mix(8, -3, v)],
+    [0, 0.6, 0.8],
+  ]);
   g.at();
 }
 export { PAIRS, GREEN };

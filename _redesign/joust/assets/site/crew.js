@@ -7,7 +7,7 @@ import { axis, times, turned, unit, cross, between } from './eye.js';
 import { MATT, METAL, LAMP, GLASS, CLOTH, PATTERNS } from './solids.js';
 import { lance } from './riders.js';
 
-export const LIMBS = ['botch', 'head', 'eyes', 'armL', 'foreL', 'armR', 'foreR', 'hammer', 'horn', 'fetch', 'nose', 'looks', 'ear', 'tail', 'legA', 'legB', 'stick', 'bird', 'lantern', 'rag']; // prettier-ignore
+export const LIMBS = ['botch', 'head', 'eyes', 'armL', 'foreL', 'armR', 'foreR', 'hammer', 'horn', 'fetch', 'nose', 'looks', 'ear', 'tail', 'legA', 'legB', 'stick', 'bird', 'lantern', 'rag', 'crest']; // prettier-ignore
 export const L = Object.fromEntries(LIMBS.map((n, i) => [n, i]));
 const ORANGE = '#f0701c',
   RUST = '#b8440f',
@@ -138,6 +138,20 @@ export function crew(g, { fine }) {
   on('rag', { a: '#a9552e', b: '#e9cf9c', kind: CLOTH, how: PATTERNS.chequer, gloss: 0.1 });
   g.net(fine ? 14 : 7, fine ? 40 : 18, (i, j) => [[(j - 0.5) * 5.2, 0.75 - 1.5 * i + 0.1 * sin(j * 17) * i, 0.1 * sin(j * 31 + i * 3) + 0.06 * sin(j * 11 - i * 7)], [-0.6 * cos(j * 31 + i * 3), 0.2 * cos(j * 11 - i * 7), 1]]); // prettier-ignore
 
+  // what a helmet wears on top
+  g.group('crest');
+  for (let i = 0; i < 9; i++) {
+    const a = (i - 4) * 0.27,
+      l = 1.0 - 0.07 * Math.abs(i - 4) + 0.06 * (i % 3);
+    on('crest', { a: i % 2 ? '#f0b434' : '#b01c2a', gloss: 0.3 });
+    g.pipe(Array.from({ length: 11 }, (_, k) => {
+      const t = k / 10;
+      return [l * sin(a) * t * (1.25 - 0.35 * t), 1.4 + 0.42 * sin(Math.min(1, t * 1.5) * PI * 0.72) - 1.25 * l * t * t, 0.1 + 1.55 * Math.pow(t, 0.8) * cos(a * 0.5)];
+    }), (t) => 0.025 + 0.105 * Math.pow(sin(Math.min(1, t * 0.98 + 0.03) * PI), 0.7), { round: fine ? 8 : 5 });
+  } // prettier-ignore
+  on('crest', { a: '#e3ac36', kind: METAL, gloss: 0.9 });
+  g.egg([0, 1.36, 0.02], [0.17, 0.12, 0.17], { fine: s });
+
   g.group('bird');
   on('bird', { a: '#2b3040', gloss: 1 });
   g.egg([0, 0.055, 0], [0.035, 0.038, 0.06], { fine: s, nod: -0.4 });
@@ -169,14 +183,45 @@ const round = (q, pivot, base) => ({ q: times(base.q, q), at: add(base.at, turne
 
 // `set(limb, turn, place, size)`. at, yaw, size: where he stands. look: his head to the side and up. left, right: where his hands
 // are, seen from him. hold: how the hammer lies in his right hand, or the trumpet at his mouth
-export function botch(set, { at, q, yaw = 0, size = 1, look = [0, 0, 0], left, right, tool, blink = 0, wide = 1, lean = 0, squash = 1 }) {
+export function botch(
+  set,
+  {
+    at,
+    q,
+    yaw = 0,
+    size = 1,
+    look = [0, 0, 0],
+    left,
+    right,
+    tool,
+    blink = 0,
+    wide = 1,
+    lean = 0,
+    squash = 1,
+  },
+) {
   const base = { q: times(q ?? Y(yaw), X(lean)), at };
-  const place = (p) => add(at, turned(base.q, p.map((v) => v * size)));
+  const place = (p) =>
+    add(
+      at,
+      turned(
+        base.q,
+        p.map((v) => v * size),
+      ),
+    );
   set(L.botch, base.q, at, size);
   void squash;
   const turn = times(Y(look[0]), times(X(-look[1]), Z(look[2] ?? 0))),
     neck = [0, 0.56, 0];
-  const h = { q: times(base.q, turn), at: place(add(neck, turned(turn, neck).map((v) => -v))) };
+  const h = {
+    q: times(base.q, turn),
+    at: place(
+      add(
+        neck,
+        turned(turn, neck).map((v) => -v),
+      ),
+    ),
+  };
   set(L.head, h.q, h.at, size);
   // eyes shut by going behind the glass
   set(L.eyes, h.q, add(h.at, turned(h.q, [0, 0, -0.03 * blink * size])), size * (0.9 + 0.1 * wide));
@@ -203,9 +248,19 @@ export function botch(set, { at, q, yaw = 0, size = 1, look = [0, 0, 0], left, r
   if (tool) set(L.hammer, times(base.q, tool), out.R, size);
   return { ...out, place, q: base.q, head: h };
 }
-export function fetch(set, { at, q, yaw = 0, size = 1, look = [0, 0, 0], step = 0, walk = 0, wag = 0, blink = 0, sit = 0, ear = 0 }) {
+export function fetch(
+  set,
+  { at, q, yaw = 0, size = 1, look = [0, 0, 0], step = 0, walk = 0, wag = 0, blink = 0, sit = 0, ear = 0 },
+) {
   const base = { q: times(q ?? Y(yaw), X(-0.55 * sit)), at };
-  const place = (p) => add(at, turned(base.q, p.map((v) => v * size)));
+  const place = (p) =>
+    add(
+      at,
+      turned(
+        base.q,
+        p.map((v) => v * size),
+      ),
+    );
   const joint = (name, pivot, turn, from = NONE, own = [0, 0, 0]) => {
     const k = times(from, turn);
     set(L[name], times(base.q, k), place(add(pivot, turned(k, own.map((v, i) => v - pivot[i])))), size); // prettier-ignore
@@ -216,7 +271,15 @@ export function fetch(set, { at, q, yaw = 0, size = 1, look = [0, 0, 0], step = 
   joint('legB', [0, 0.36, -0.08], X(-s));
   const turn = times(X(0.5 * sit), times(Y(look[0]), times(X(-look[1]), Z(look[2] ?? 0)))),
     neck = [0, 0.57, 0.16];
-  const h = { q: times(base.q, turn), at: place(add(neck, turned(turn, neck).map((v) => -v))) };
+  const h = {
+    q: times(base.q, turn),
+    at: place(
+      add(
+        neck,
+        turned(turn, neck).map((v) => -v),
+      ),
+    ),
+  };
   set(L.nose, h.q, h.at, size);
   set(L.looks, h.q, add(h.at, turned(h.q, [0, 0, -0.03 * blink * size])), size);
   set(L.ear, times(h.q, Z(-0.3 - ear)), add(h.at, turned(h.q, [-0.2 * size, 0.83 * size, 0.2 * size])), size);

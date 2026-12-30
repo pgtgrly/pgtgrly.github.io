@@ -20,7 +20,16 @@ export const MATT = 0,
   THIN = 7, // cloth with the sun behind it
   HAIR = 8,
   SHADOWED = 9; // under a roof: no sun, light of its own place
-export const PATTERNS = { plain: 0, stripes: 1, chequer: 2, lozenge: 3, semy: 4, bars: 5, chevron: 6, quarter: 7 };
+export const PATTERNS = {
+  plain: 0,
+  stripes: 1,
+  chequer: 2,
+  lozenge: 3,
+  semy: 4,
+  bars: 5,
+  chevron: 6,
+  quarter: 7,
+};
 export const BYTES = 28;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
@@ -38,7 +47,16 @@ export function solids(most = 60000) {
     place = [0, 0, 0],
     size = [1, 1, 1],
     straight = true;
-  let now = { a: [255, 255, 255], b: [255, 255, 255], kind: 0, how: 0, joint: 0, other: 0, share: 0, gloss: 60 };
+  let now = {
+    a: [255, 255, 255],
+    b: [255, 255, 255],
+    kind: 0,
+    how: 0,
+    joint: 0,
+    other: 0,
+    share: 0,
+    gloss: 60,
+  };
   function grow() {
     room *= 2;
     const more = new ArrayBuffer(room * BYTES);

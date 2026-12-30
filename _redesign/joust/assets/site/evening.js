@@ -6,7 +6,7 @@ import { PLATE } from './helmet.js';
 import { sin, cos, PI } from './paintbox.js';
 
 export const NIGHT = { at: [40, 0.3, 6], size: 0.25 }; // where it lies in the field, and how large one helmet is there
-export const FLAME = [0, -0.62, 0.05]; // the lantern
+export const FLAME = [0, -0.98, 0.05]; // the lantern
 export const WALL = -4.6; // how far away the cloth hangs
 const WIDTH = 9.5,
   HEIGHT = 9.2,
@@ -55,7 +55,7 @@ void main() {
   vec3 dusk = mix(skyLow, skyHigh, 0.45) * (0.2 + 0.08 * fold) * (0.55 + 0.6 * q.y);
   float breath = 0.93 + 0.05 * sin(time * 7.3) * sin(time * 3.1) + 0.02 * sin(time * 13.0);
   vec3 gold = vec3(1.0, 0.62, 0.2) * burn * breath;
-  vec3 c = cloth * (dusk + gold * fade * (spot * 3.2 + bar * 1.5 + soft * 0.25 + (wide1.b * 1.1 + wide2.b * 0.9) * clamp(struck / 40.0, 0.0, 1.0)));
+  vec3 c = cloth * (dusk + gold * fade * (spot * 3.2 + bar * 1.25 + soft * 0.2 + (wide1.b * 1.1 + wide2.b * 0.9) * clamp(struck / 40.0, 0.0, 1.0)));
   // over the top of the cloth a cord, and gold where it ends
   c = mix(c, vec3(0.3, 0.12, 0.08) * (dusk * 2.0 + gold * 0.12), smoothstep(0.985, 0.99, q.y));
   o = give(c, length(p - eye) * 0.25);

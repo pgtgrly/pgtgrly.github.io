@@ -112,7 +112,15 @@ export function folk(kit, { fine, seats, trees, shades }) {
   part(5);
   g.pipe([[0, 0, 0], [0, 0.4, 0]], 0.03, { round: 4, ends: false }); // prettier-ignore
   part(4);
-  for (const [x, y, z, s] of fine ? [[0, 0.62, 0, 0.36], [0.2, 0.5, 0.1, 0.24], [-0.2, 0.52, -0.05, 0.25], [0.02, 0.84, 0.03, 0.23]] : [[0, 0.62, 0, 0.42]]) // prettier-ignore
+  for (const [x, y, z, s] of fine
+    ? [
+        [0, 0.62, 0, 0.36],
+        [0.2, 0.5, 0.1, 0.24],
+        [-0.2, 0.52, -0.05, 0.25],
+        [0.02, 0.84, 0.03, 0.23],
+      ]
+    : [[0, 0.62, 0, 0.42]])
+    // prettier-ignore
     g.egg([x, y, z], [s, s * 0.95, s], { fine: fine ? 7 : 4 });
   g.group('');
 

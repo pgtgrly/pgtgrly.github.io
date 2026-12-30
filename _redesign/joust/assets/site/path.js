@@ -46,20 +46,29 @@ export function place(u, { wide, tall, inside, t }) {
   const o = { u };
   /* ---- the eye in the helmet ---- */
   const high = 0.9,
-    near = [0, 0.625, -0.7], // right at the slit
+    near = [0, 0.625, -0.76], // right at the slit
     // the words on the cheek go up with the page, and the steel with them
     seen1 = tall ? 1.3 : 1.5,
     side = cheek(wide, tall ? 0.98 : 0.86 * wide, 0.92 - seen1 / 2 - inside * seen1, seen1, high),
     front = [0, 0, 0.39];
   const at1 = track([[0, front], [0.24, near], [0.68, near], [0.98, side.at], [1.02, side.at], [1.2, [0, 0.62, -0.2]], [1.46, [0, 0.6, -0.1]], [1.6, front], [2.2, front], [2.42, front], [2.58, front], [2.82, near], [3.52, near], [3.6, front], [3.66, front], [3.8, [0, 0.3, 2.2]], [4, [0, 0, 0]]]); // prettier-ignore
-  const turn1 = track([[0.7, 0], [0.98, side.turn], [1.02, side.turn], [1.2, 0]]);
+  const turn1 = track([
+    [0.7, 0],
+    [0.98, side.turn],
+    [1.02, side.turn],
+    [1.2, 0],
+  ]);
   o.helm = { at: at1(u), turn: turn1(u), lift: 0, high, roll: 0 };
   // on, or lifted off. The slit is where you look out, so a lifted one shows everything
   o.off = u < 2 ? between(1.52, 1.8, u) : 1 - between(2.24, 2.42, u);
   o.steel = o.off < 0.995 && u < 3.93;
-  o.struck = 999;
+  // under the words the steel is quiet
+  o.calm = hill(0.7, 0.95, 1.05, 1.25, u);
   /* ---- the ride ---- */
-  const run = u < 1.3 ? hill(0.2, 0.32, 0.86, 0.98, u) : hill(3.1, 3.22, LAST, 3.56, u) + 0.3 * hill(2.48, 2.56, 2.9, 3, u);
+  const run =
+    u < 1.3
+      ? hill(0.2, 0.32, 0.86, 0.98, u)
+      : hill(3.1, 3.22, LAST, 3.56, u) + 0.3 * hill(2.48, 2.56, 2.9, 3, u);
   o.run = run;
   const z = u < WIPE ? you(u) : you2(u),
     his = -z - 0.2;
@@ -77,12 +86,13 @@ export function place(u, { wide, tall, inside, t }) {
   };
   const e = o.eye;
   o.steelRide = u < WIPE || u > 2.9;
+  if (!tall) e.turn -= 0.16 * hill(1.55, 1.75, 2.2, 2.4, u);
   // the crowd beside the lists, while you read what is on the cheek
   e.turn += hill(0.72, 0.98, 1.04, 1.18, u) * 0.75;
   // the eye keeps him in sight, and at the end he fills it
   const off = -z * 2 - 0.2,
     way = off < -0.5 ? Math.atan2(2.45, -off) : PI / 2;
-  if (o.steelRide) e.turn -= Math.min(tall ? 0.52 : 0.4, way * 0.72) * line(0.2, 0.3, u > 2 ? u - 2.9 : u) * (u > 2 ? 1 - line(LAST, LAST + 0.04, u) : 1 - ease((u - BANG) / 0.1)); // prettier-ignore
+  if (o.steelRide) e.turn -= Math.min(tall ? 0.95 : 0.7, way * 0.82) * line(0.2, 0.3, u > 2 ? u - 2.9 : u) * (u > 2 ? 1 - line(LAST, LAST + 0.04, u) : 1 - ease((u - BANG) / 0.1)); // prettier-ignore
   // sitting in the tent
   const sat = hill(WIPE, WIPE + 0.01, 2.36, 2.5, u);
   e.at[1] = mix(e.at[1], 1.55, sat);
@@ -137,13 +147,17 @@ function night(o, u, { tall, t }) {
   o.steel = u < 3.78;
   o.lit = between(3.66, 3.76, u);
   // from the middle of it, back and up, until all the name is on the cloth
-  const far = tall ? 8.4 : 7.0;
+  const far = tall ? 8.6 : 8.2;
   o.eye = {
-    at: [mix(0, tall ? 0.5 : 1.3, k), mix(0.1, tall ? 1.15 : 0.9, k) + 0.02 * sin(t * 0.4), mix(0.45, far, k)],
-    turn: mix(0, tall ? -0.045 : -0.1, k),
-    lift: mix(0.02, tall ? 0.09 : 0.14, k),
+    at: [
+      mix(0, tall ? 0.35 : 0.9, k),
+      mix(0.1, tall ? 2.5 : 2.6, k) + 0.02 * sin(t * 0.4),
+      mix(0.45, far, k),
+    ],
+    turn: mix(0, tall ? -0.03 : -0.06, k),
+    lift: mix(0.02, tall ? -0.13 : -0.06, k),
     roll: (1 - between(DARK, 3.74, u)) * 0.25,
-    high: mix(0.9, tall ? 0.74 : 0.5, k),
+    high: mix(0.9, tall ? 0.66 : 0.5, k),
   };
   o.back = k;
 }

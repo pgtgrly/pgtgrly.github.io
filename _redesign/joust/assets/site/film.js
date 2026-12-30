@@ -141,7 +141,12 @@ export function film(kit) {
       kit.use(halve, { from: main, dot1: [1 / main.w, 1 / main.h] });
       kit.fill();
       kit.onto(soft);
-      kit.use(spread, { from: half, wide: [main.w / main.h, 1], most: Math.min(0.034, open * 1.6), dot1: 1 / half.h });
+      kit.use(spread, {
+        from: half,
+        wide: [main.w / main.h, 1],
+        most: Math.min(0.034, open * 1.6),
+        dot1: 1 / half.h,
+      });
       kit.fill();
       let from = main;
       steps.forEach((to, i) => {
@@ -159,7 +164,15 @@ export function film(kit) {
       }
       gl.disable(gl.BLEND);
       kit.onto(null);
-      kit.use(last, { from: main, soft, glow: steps[0], broad: steps[3], size: [main.w, main.h], much, time });
+      kit.use(last, {
+        from: main,
+        soft,
+        glow: steps[0],
+        broad: steps[3],
+        size: [main.w, main.h],
+        much,
+        time,
+      });
       kit.fill();
     },
   };

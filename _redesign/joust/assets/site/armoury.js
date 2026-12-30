@@ -7,8 +7,8 @@ import { lance } from './riders.js';
 import { axis } from './eye.js';
 
 export const TENT = [0.1, 0, 84]; // its middle
-export const FORGE = [-2.35, 0.95, 81.2]; // the fire
-export const ANVIL = [-0.62, 0.62, 81.3]; // the top of the anvil
+export const FORGE = [-1.95, 0.95, 80.1]; // the fire
+export const ANVIL = [0.02, 0.62, 81.4]; // the top of the anvil
 const WIDE = 5.4;
 
 export function armoury(g, { fine }) {
@@ -47,7 +47,10 @@ export function armoury(g, { fine }) {
     g.net(1, fine ? 5 : 3, (v, u) => {
       const w = mix(a, b, u),
         r = WIDE * 1.02;
-      return [[r * cos(w), 3.05 - v * (0.16 + 0.24 * sin(u * PI)), r * sin(w)], [-cos(w), 0, -sin(w)]];
+      return [
+        [r * cos(w), 3.05 - v * (0.16 + 0.24 * sin(u * PI)), r * sin(w)],
+        [-cos(w), 0, -sin(w)],
+      ];
     });
   }
   // the door's cloth, drawn aside and tied
@@ -57,7 +60,10 @@ export function armoury(g, { fine }) {
       const tie = 1 - 0.72 * Math.exp(-(((v - 0.62) / 0.24) ** 2)),
         w = -PI / 2 + s * (gap + 0.02 - u * 0.17 * tie);
       const r = WIDE * 1.0 - 0.09 * sin(u * 15) * (0.4 + tie);
-      return [[r * cos(w), 3.1 * (1 - v), r * sin(w)], [-0.5 * cos(u * 15) * s, 0, 1]];
+      return [
+        [r * cos(w), 3.1 * (1 - v), r * sin(w)],
+        [-0.5 * cos(u * 15) * s, 0, 1],
+      ];
     });
   }
   const pole = (x, z, high, r = 0.075) => {
@@ -99,7 +105,13 @@ export function armoury(g, { fine }) {
 
   /* lances in a rack, shields on the wall, swords in a barrel */
   const to = (_, l) => g.look({ ...plain, ...l });
-  const colours = [[R, C], ['#1f56a4', C], ['#eab33c', '#7a1f4a'], ['#2f8a55', C], [R, '#eab33c']];
+  const colours = [
+    [R, C],
+    ['#1f56a4', C],
+    ['#eab33c', '#7a1f4a'],
+    ['#2f8a55', C],
+    [R, '#eab33c'],
+  ];
   // standing: a lance is built along z, so it is turned up
   for (let i = 0; i < 5; i++)
     lance(g, to, 0, colours[i], [x0 + 3.25 + i * 0.27, 0.8, z0 - 2.9 + i * 0.42], fine, 2.7, axis([1, 0, 0], 0.1 - PI / 2)); // prettier-ignore
@@ -113,7 +125,8 @@ export function armoury(g, { fine }) {
     const half = (v) => 0.4 * (v < 0.42 ? 1 : Math.sqrt(Math.max(0, 1 - ((v - 0.42) / 0.58) ** 2)) ** 0.9);
     g.net(n, n, (i, j) => [[half(i) * (j * 2 - 1), 0.5 - 1.05 * i, 0.12 - 0.5 * (half(i) * (j * 2 - 1)) ** 2], [half(i) * (j * 2 - 1), 0, 1]]); // prettier-ignore
     const rim = [];
-    for (let i = 0; i <= n; i++) rim.push([-half(i / n), 0.5 - (1.05 * i) / n, 0.12 - 0.5 * half(i / n) ** 2]);
+    for (let i = 0; i <= n; i++)
+      rim.push([-half(i / n), 0.5 - (1.05 * i) / n, 0.12 - 0.5 * half(i / n) ** 2]);
     for (let i = n; i >= 0; i--) rim.push([half(i / n), 0.5 - (1.05 * i) / n, 0.12 - 0.5 * half(i / n) ** 2]);
     rim.push(rim[0]);
     g.look({ a: '#e3ac36', kind: METAL, how: 0, gloss: 0.8 });
@@ -125,12 +138,12 @@ export function armoury(g, { fine }) {
     [-1.1, 2.05, 4, PATTERNS.chevron, 0.95], [-0.8, 1.75, 1, PATTERNS.semy, 1], [-0.45, 2.1, 0, PATTERNS.stripes, 0.9],
   ]) shield(w, y, colours[p], h, s); // prettier-ignore
   // a bench with helmets on it
-  g.at([x0 + 1.95, 0, z0 - 3.3], -0.5);
+  g.at([x0 + 1.95, 0, z0 - 3.0], -0.5);
   g.look({ ...plain, a: '#8d5c35' });
   g.box([-0.75, 0.72, -0.28], [0.75, 0.8, 0.28]);
   for (const x of [-0.65, 0.65]) g.box([x - 0.05, 0, -0.22], [x + 0.05, 0.72, 0.22]);
   for (const [x, c, y] of [[-0.45, '#c9ced6', 0.2], [0.05, '#e3ac36', -0.3], [0.5, '#c9ced6', 0.4]]) {
-    g.at([x0 + 1.95 + x * cos(0.5), 0.8, z0 - 3.3 + x * sin(0.5)], y);
+    g.at([x0 + 1.95 + x * cos(0.5), 0.8, z0 - 3.0 + x * sin(0.5)], y);
     g.look({ ...plain, a: c, kind: METAL, gloss: 0.8 });
     g.lathe([[0.02, 0.37], [0.09, 0.35], [0.14, 0.27], [0.15, 0.15], [0.17, 0]], { round: n + 4 });
     g.look({ a: '#100c10', kind: MATT, gloss: 0 });
