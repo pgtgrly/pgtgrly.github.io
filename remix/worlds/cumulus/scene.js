@@ -93,6 +93,7 @@ world?.resize([canvas.width,canvas.height]);
 function stayPainted(reason){
 if(failed)return;
 failed=true;
+made();
 running=turning=false;
 advanceSky?.cancel();
 if(nextFrame!==null)cancelAnimationFrame(nextFrame);
@@ -176,6 +177,8 @@ sound.play(NOISES[what],{wait:LATE[what]??0,gap:0.2});
 let last=0;
 let slow=0;
 let running=false;
+let made;
+const whole=new Promise((go)=>(made=go));
 let turning=false,
 advanceSky,
 nextFrame=null;
@@ -194,8 +197,12 @@ function expose(now){
 const real=(now-last)/1000;
 last=now;
 const busy=!world.has(99);
+if(!busy)made();
 if(busy){
-pace=Math.max(PACE[0],Math.min(PACE[1],pace*(real>0.034?0.7:1.25)));
+pace=Math.max(
+PACE[0],
+Math.min(PACE[1],pace*(real>(window.loading?.busy?0.07:0.034)?0.7:1.25)),
+);
 world.work(pace);
 }
 
@@ -210,7 +217,7 @@ if(lit){
 if(calm)quiet();
 else{
 advance(Math.min(LONGEST,Math.max(0.001,real)));
-draw();
+if(!window.loading?.busy)draw();
 }
 if(!root.classList.contains('lit')){
 sketch=null;
@@ -375,7 +382,8 @@ if(apps.app)sights.show?.show(apps.app);
 labelLight();
 if(pinned)page.go(Number(query.get('u'))||0);
 const prepared=begin().catch(stayPainted);
-window.loading?.wait(prepared);
+
+window.loading?.wait(prepared.then(()=>world&&!world.lean&&!pinned&&whole));
 
 
 

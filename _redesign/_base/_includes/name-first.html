@@ -98,12 +98,19 @@
   function loaded() {
     if (held) return root.matches('.js, .deep, .developing') || finish();
     if (quiet || over) return;
-    var n = 0, was = -1;
+    var n = 0, was = -1, idle = 0;
     quiet = setInterval(function () {
-      n = got === was && got >= weight * 0.9 && !root.matches('.js, .deep, .developing') ? n + 1 : 0;
+      var begun = root.matches('.js, .deep, .developing');
+      n = got === was && got >= weight * 0.9 && !begun ? n + 1 : 0;
       was = got;
-      if (n > 9) finish();
+      if (n > 9 || (!begun && ++idle === 3 && !solid())) finish();
     }, 300);
+  }
+  // A browser can know WebGL and still have no graphics card for it. Then no scene comes, and few worlds say so
+  function solid() {
+    var gl = d.createElement('canvas').getContext('webgl2'), lose = gl && gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+    return !!gl;
   }
   function broken(e) { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') open(); }
   // A script that breaks may have been the scene. Give the rest a moment to show that it wasn't
@@ -174,7 +181,8 @@
     root.removeAttribute('data-loading');
     root.style.backgroundColor = '';
     performance.mark('opened');
-    if (back) place();
+    if (back) place(function () { scrollTo({ top: back, behavior: 'instant' }); });
+    else if (location.hash.length > 1) place(arrive);
     tell();
     if (held || own) return away();
     view.setAttribute('data-open', '');
@@ -195,12 +203,18 @@
     if (was[0] === here && was[2] === innerWidth && performance.getEntriesByType('navigation')[0].type === 'back_forward') back = was[1];
   } catch (e) {}
   // A world can still move its parts about in the moment that it opens, and takes the visitor along
-  function place() {
+  function place(go) {
     var moved = false, hands = ['wheel', 'touchstart', 'keydown', 'mousedown'], stop = function () { moved = true; };
     hands.forEach(function (h) { addEventListener(h, stop, { once: true, passive: true }); });
     [0, 80, 400, 900].forEach(function (ms) {
-      setTimeout(function () { if (!moved) scrollTo({ top: back, behavior: 'instant' }); }, ms);
+      setTimeout(function () { if (!moved) go(); }, ms);
     });
+  }
+  // By a link to a place in the page. The browser looks for it before the world has laid out its page, and then stays at the top
+  function arrive() {
+    var to;
+    try { to = d.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (to && scrollY < 9 && to.getBoundingClientRect().top > innerHeight) to.scrollIntoView({ behavior: 'instant' });
   }
   function away() {
     view.hidden = true;

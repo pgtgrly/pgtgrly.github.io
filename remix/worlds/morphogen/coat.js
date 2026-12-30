@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'/remix/parts/kit/three.min.js';
+import{reflection}from'/remix/parts/kit/mirror.js';
 
 export const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const COMMON=`
@@ -373,9 +374,7 @@ box(9,7,-7,8,7,'#fff6ea',8.5*key);
 box(3,11,10,2,3,'#eef4ff',5*rim);
 box(8,2.4,1.5,11,-5,'#ffffff',7*rim);
 box(5,5,3,0,13,'#ffffff',1.1*fill);
-const p=new T.PMREMGenerator(r),
-t=p.fromScene(s,0.025,0.1,100,{size:128});
-p.dispose();
+const t=reflection(r,s,0.025,0.1,100,{size:128});
 for(const box of s.children){
 box.geometry.dispose();
 box.material.dispose();

@@ -302,7 +302,8 @@ function perform() {
     last = t;
 
     go(where());
-    paint(clamp(took, 0.001, LONGEST));
+    // Behind the loader nobody sees it, and the figures of the other acts are being cut
+    (window.loading?.busy ? advance : paint)(clamp(took, 0.001, LONGEST));
     // Cut only the next cast during a quiet moment at this act.
     if (acts[now].on >= 1 && prepared !== now && !pending && acts[now].t > 0.8) {
       pending = true;

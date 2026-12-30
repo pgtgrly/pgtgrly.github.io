@@ -23,6 +23,7 @@ export function loop(look, { step, draw, resize, signal }) {
     (now) => {
       const took = Math.max(0, now - last) / 1000;
       last = now;
+      if (window.loading?.busy) return; // nobody sees it, and the trucks are being painted
 
       ease(took); // before the picture: a new size empties the canvas
       let left = clamp(took, 0.001, 0.12);

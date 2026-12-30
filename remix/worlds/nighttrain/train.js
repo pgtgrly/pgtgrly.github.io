@@ -138,6 +138,7 @@ running=requestAnimationFrame(frame);
 const ms=Math.max(0,t-last);
 last=t;
 const dt=Math.min(0.05,ms/1000);
+if(window.loading?.busy)return;
 pace(ms);
 step(dt);
 draw();
@@ -250,12 +251,15 @@ Promise.all(
 );
 
 async function couple(){
+
+const jobs=[];
 for(let i=0;i<=LAST;i++){
 if(places[i])continue;
-await warmed(place(i));
-window.loading.to((i+1)/(LAST+1));
+jobs.push(warmed(place(i)));
 await new Promise((next)=>requestAnimationFrame(next));
 }
+let done=0;
+await Promise.all(jobs.map((job)=>job.then(()=>window.loading.to(++done/(jobs.length+1)))));
 }
 async function go(){
 if(!size())return addEventListener('resize',go,{once:true});

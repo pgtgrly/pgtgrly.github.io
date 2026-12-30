@@ -174,7 +174,7 @@ export function hire(c) {
   });
 }
 // the others are carved while nothing else is going on
-function next() {
+export function next() {
   if (pin != null || lowPower || closed) return;
   // all at once while the page is held: nobody has to wait for them on the way down
   if (window.loading?.on) {

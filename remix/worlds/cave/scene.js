@@ -255,7 +255,7 @@ const quick=keeper(best,resize);
 keep((dt,ms)=>{
 quick(ms);
 tick(dt);
-draw();
+if(calm||!window.loading?.busy)draw();
 });
 }
 queuePaint();

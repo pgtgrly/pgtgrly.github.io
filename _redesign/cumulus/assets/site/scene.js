@@ -93,6 +93,7 @@ function size() {
 function stayPainted(reason) {
   if (failed) return;
   failed = true;
+  made();
   running = turning = false;
   advanceSky?.cancel();
   if (nextFrame !== null) cancelAnimationFrame(nextFrame);
@@ -176,6 +177,8 @@ function tell(what) {
 let last = 0;
 let slow = 0;
 let running = false;
+let made;
+const whole = new Promise((go) => (made = go)); // every cloud has been photographed
 let turning = false,
   advanceSky,
   nextFrame = null;
@@ -194,8 +197,12 @@ function expose(now) {
   const real = (now - last) / 1000;
   last = now;
   const busy = !world.has(99);
+  if (!busy) made();
   if (busy) {
-    pace = Math.max(PACE[0], Math.min(PACE[1], pace * (real > 0.034 ? 0.7 : 1.25)));
+    pace = Math.max(
+      PACE[0],
+      Math.min(PACE[1], pace * (real > (window.loading?.busy ? 0.07 : 0.034) ? 0.7 : 1.25)),
+    );
     world.work(pace);
   }
   // A visitor can reach an app while the first sky is being built.
@@ -210,7 +217,7 @@ function expose(now) {
     if (calm) quiet();
     else {
       advance(Math.min(LONGEST, Math.max(0.001, real)));
-      draw();
+      if (!window.loading?.busy) draw(); // behind the loader nobody sees it, and the rest of the sky is being made
     }
     if (!root.classList.contains('lit')) {
       sketch = null;
@@ -375,7 +382,8 @@ if (apps.app) sights.show?.show(apps.app);
 labelLight();
 if (pinned) page.go(Number(query.get('u')) || 0);
 const prepared = begin().catch(stayPainted);
-window.loading?.wait(prepared); // the painted sky is only for whoever can't have the other one
+// The painted sky is only for whoever can't have the other one
+window.loading?.wait(prepared.then(() => world && !world.lean && !pinned && whole));
 
 /* ---- for photographs and tests ---- */
 

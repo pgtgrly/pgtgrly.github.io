@@ -86,7 +86,7 @@ class Page {
     this.last = t;
     if (gap && gap < 1500) this.#hurry(gap, t);
     this.scene.tick(Math.min(LONGEST, gap / 1000 || 0.016), gap / 1000);
-    this.scene.draw();
+    if (!window.loading?.busy) this.scene.draw(); // behind the loader nobody sees it, and the other sheets are being folded
     this.wake();
   }
   #stillFrame() {

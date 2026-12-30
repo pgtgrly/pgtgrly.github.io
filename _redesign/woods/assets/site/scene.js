@@ -255,8 +255,10 @@ export const loop = (now) => {
           : true;
     if (cur.plate?.k >= Math.min(3, WANT)) show();
     open();
-    if (shown) draw();
-    if (raw < 1.5 && raw > 0 && shown) {
+    // Behind the loader nobody sees it, and the light is for the plates
+    const hidden = !calm && window.loading?.busy;
+    if (shown && !hidden) draw();
+    if (raw < 1.5 && raw > 0 && shown && !hidden) {
       slow = raw > 1 / 34 ? slow + raw : Math.max(0, slow - raw * 0.7);
       if (slow > 1.6 && scale > 0.45 && !busy) {
         rescale(Math.max(0.45, scale * 0.8));

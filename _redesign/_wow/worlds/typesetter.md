@@ -45,6 +45,18 @@ A poster with the name in red and black wood type, held in a dark green iron pre
 - **rim** (AFTERARC): A drop of ink bounces on the round ink plate, a bent piece of roller catches it, the crystals are flakes of dry ink.
 - **grains** (Drizzl): Four hundred loose letters pour like gravel, heap up and slide when you scroll.
 
+## Three ideas, and the one that was built
+
+Written on 30 December 2026, after the owner's word that nothing of the old one has to stay.
+
+1. **You are the paper.** An iron press comes down on you, and whatever it leaves behind is the page you read.
+2. **A town made of lead letters at night.** You fly through its streets, and only from high above can the name be read in its roofs.
+3. **A composing stick that never ends.** You ride along one line of type, and the letters under you jump up into words as you pass.
+
+The first one. "You're the paper, and the press hits you" is a sentence that somebody says to a friend, the hit can be felt, and it turns every place into an event. In the second one the name is far away, and the third is a train ride: there is a train already.
+
+What was added to the plan while it was built: every sheet is made in another way. The name is hit into the paper. The studio is blue on mint, with the robot at the lever. The talks are spoken: letters fly out of the microphone by the dozen, land face down on the sheet and jump off again, and where they were there are words. The posts are what a black roller leaves out. The four sheets hang together at the end.
+
 ## Levels
 
 - **light**, build this one first: The wall of type is one baked picture that only grows, which any phone can do. The print is a second picture under it, with one shine that fades: about 0.4 million dots, one pass, and then nothing is drawn until the next hit. Threads go first, then the sheets behind. A dark thing that fills the screen and hits it needs no power, only timing.
@@ -70,14 +82,33 @@ Numbers of 29 December, phone size: first picture 1161 ms; script 1.2 / 128 ms, 
 
 **Here, on any machine**
 
-- [ ] The mirrored type and the readable print lie on top of each other to one dot.
-- [ ] Paw prints and thumb prints are all on the sheet at the end.
-- [ ] The words can be read half a second after every hit.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check typesetter` finds nothing.
+- [x] The mirrored type and the readable print lie on top of each other to one dot.
+- [x] Paw prints and thumb prints are all on the sheet at the end.
+- [x] The words can be read half a second after every hit.
+- [x] The counter (SPEED.md, S0) passes at the light level.
+- [x] `worlds check typesetter` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
 - [ ] Today: with the one word removed it runs at 60 pictures a second on the M2 while scrolling.
 
-**After building:** new score, date, and what was not tested.
+## After building
+
+30 December 2026. **18 of 20**, by the one who built it, from pictures of a software card.
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 1 | 2 | 2 | 1 | 2 | 2 | 2 | 2 |
+
+- **Opening:** A red roller inks the name in mirrored type while the world is made. Then the iron falls, everything is black for a moment, and when it lifts, threads of ink tear and the name is there the right way round. One second from the moment the page opens.
+- **Journey, 1:** It is one sheet that runs through one machine, but it goes past the same wheels three times, and on a phone two of the four sheets have a picture above a list.
+- **Alive, 1:** Letters rain, the lamp swings, sheets sway. When everybody has arrived and the ink is dry, little happens on the first sheet.
+- **Believed least:** Light, for on dry paper it does little, and Payoff, for the end is a sight and not an event.
+
+**The loader is the first half of the opening.** `_includes/loader.html`: the name lies in the press, mirrored, in cold lead. Botch pushes the first roller, and it leaves a thin film. Fetch comes after him with the second, and the name is full and wet. The light comes up with it, a highlight runs along the letters, and below the words lie small type and rules. It goes as far as things are ready. The name lies where the scene draws it, so the page opens on the same picture and the iron falls. Behind it all sheets are made, and every way is drawn once. A full machine that needs more than 55 ms for a picture steps down to light there, before anybody sees it.
+
+**Counter, light level (19:45, in the queue's lane for measuring, before the last change to the loader):** nothing over. Words 0.6 s, picture 2.4 s, longest standstill 201 ms while loading, 112 while scrolling, 145 while tapping, script 6.5 ms, 9 programs, 0 late, 0.34 million dots, 0 sent, canvases of 0.34 million dots, 37 pictures in three seconds of rest. Tapping is close to its limit of 150.
+
+**Check:** at 19:24 no faults, with two warnings: on a phone there are two places between the sheets, each two samples of twelve long, without a whole line of words. The press is seen there. After that two small things changed: where the shade under the iron begins, and two filters in the loader that are gone. Three checks and two counts after that ran beside a lot of other work. All five found standstills that are too long (151 to 774 ms), two of them words that came late (1.2 and 1.6 s), and nothing else. Measured by the time that the page really had the processor, its longest piece of work is 16 ms, or 97 ms on a device six times slower. So the check has to be run once more on a quiet machine. The lock's own test: 14 of 14.
+
+**Not tested:** a real graphics card, a real phone, Safari, the M2, the sound by ear. How long a real device waits at the loader isn't known either: here, on a software card with other work beside it, it was 4 to 12 seconds, and 20 at the busiest.

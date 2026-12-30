@@ -291,6 +291,7 @@ function frame(t) {
   running = requestAnimationFrame(frame);
   const ms = Math.max(0, t - last);
   last = t;
+  if (window.loading?.busy) return; // behind the loader nobody sees it, and the other rooms are being cut
   const dt = Math.min(0.05, Math.max(0, ms / 1000));
   pace(ms); // before the picture: a new size empties the canvas
   step(dt);

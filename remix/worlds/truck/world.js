@@ -177,6 +177,14 @@ trucks.get(0);
 if(early(look.r.getContext())){
 
 look.size(2,2,1);
+
+if(window.loading?.on&&!still&&!look.low&&!soft)
+window.loading.wait(
+trucks.whole(
+(g)=>look.link([g],w.scene,w.cam),
+()=>look.warm(w.scene,w.cam),
+),
+);
 await look.warm(w.scene,w.cam);
 }
 if(signal.aborted)throw new Error('lost the graphics card while getting ready');
@@ -230,9 +238,7 @@ run(2);
 loop(look,{step,draw,signal,resize:()=>measure(w)});
 
 
-if(look.low||soft)return;
-window.loading?.wait(trucks.whole(()=>look.warm(w.scene,w.cam)));
-trucks.rest();
+if(!look.low&&!soft)trucks.rest();
 },
 };
 }

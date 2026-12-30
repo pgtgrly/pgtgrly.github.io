@@ -1,11 +1,13 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Kintsugi"
-says: "A workshop for broken porcelain. Run gold through a plate, send ripples across the tea and ring a wind bell."
-theme_color: "#190f14"
-first_ink: "#fff3d9"
+says: "Botch drops a plate and it breaks in your face. Fly through the crack, watch gold mend it, and read what the cracks say when the lamp goes out."
+theme_color: "#140b0f"
+first_ink: "#f6ead9"
+name_first: true
 gl: true
-og_alt: "Pranav Garg in gold in the centre of a blue and white porcelain plate with gold seams."
+light: true
+og_alt: "A blue and white plate with the name Pranav Garg on it bursts in mid-air. Large pieces fly past, and a small orange robot and a white robot dog watch from the shelves behind."
 pair: 103
-type: [biz-udpmincho-700.woff2, biz-udpmincho-400.woff2]
+type: [reggae-one-400.woff2]
 apps: stamp
 music: alone

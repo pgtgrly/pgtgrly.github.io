@@ -1,43 +1,33 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
-<!-- The moon over the paddies. -->
+<!-- The hill on the beat, seen from across the water. -->
 <svg class="dusk" viewBox="-1200 -116 2400 232" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <defs>
-   <linearGradient id="lakes" x2="0" y2="1">
-     <stop stop-color="#07213b"/><stop offset=".65" stop-color="#224779"/><stop offset="1" stop-color="#563e7b"/>
-   </linearGradient>
-   <radialGradient id="pollen">
-     <stop stop-color="#ffffc8"/><stop offset=".24" stop-color="#f5ff53" stop-opacity=".7"/><stop offset="1" stop-color="#b5fb38" stop-opacity="0"/>
-   </radialGradient>
-   <g id="constellation">
-     <g fill="url(#pollen)">
-       <circle r="19"/><circle cx="125" cy="-53" r="36"/><circle cx="58" cy="-7" r="16"/><circle cx="-57" cy="-41" r="10"/><circle cx="175" cy="-69" r="14"/>
-     </g>
-     <g fill="#fcffad">
-       <circle r="3"/><circle cx="125" cy="-53" r="5"/><circle cx="58" cy="-7" r="2"/><circle cx="-57" cy="-41" r="1.6"/><circle cx="175" cy="-69" r="2.4"/>
-     </g>
-   </g>
-   <path id="reeds" d="M0 0Q-26 -58 -60 -61Q-26 -40 -13 0Q-30 -125 -55 -145Q-1 -119 2 -11Q30 -85 71 -104Q39 -80 10 0Q23 -48 71 -65Q38 -39 25 0Z"/>
- </defs>
- <path fill="url(#lakes)" d="M-1200 -116H1200V116H-1200Z"/>
- <g fill="#fff7bf">
-   <circle cy="-26" r="54"/>
-   <circle cy="-26" r="61" stroke="#fff8b895" fill="none"/>
-   <circle cy="-26" r="64" stroke="#fff8b845" fill="none"/>
- </g>
- <path fill="#105067" d="M-1200 86V11 Q-996 -135 -836 -28T-581 14T-218 -44Q40 83 175 -17Q300 -81 440 -30T668 -6T943 -31T1200 37V95Z"/>
- <path fill="#186366" d="M-1200 48 Q-903 -55 -630 18T-225 21T130 20T582 22T839 33T1200 -18V116H-1200Z"/>
- <path fill="#317b89" d="M-800 74Q-439 -1 -124 33T224 35T652 31T920 53V116H-800Z"/>
- <path fill="none" stroke="#a0ebb3" stroke-width="2" d="M-415 50Q-203 22 -96 46T241 44T548 24 M-173 61Q104 84 258 58T544 51"/>
- <path fill="#fff8c0" d="M-33 52L34 55L-32 57ZM-55 65L28 68L-17 70ZM-20 78L60 79L25 82Z"/>
- <path fill="#061c2d" d="M-1200 -13Q-960 -3 -820 28T-385 48Q-132 134 110 85T472 19T893 55T1200 -5V116H-1200Z"/>
- <g fill="#062535">
-   {% for n in (-9..9) %}{% assign j = n | times: 118 %}<use href="#reeds" transform="translate({{ j }},121) scale(1 .39)"/>{% endfor %}
- </g>
- <g fill="#031928">
-   <use href="#reeds" transform="translate(-175 120)"/><use href="#reeds" transform="translate(-498 120) scale(-2 1.56)"/>
-   <use href="#reeds" transform="translate(224 120) scale(-1 1.08)"/><use href="#reeds" transform="translate(489 120) scale(1.78 1.52)"/>
- </g>
- <use href="#constellation" transform="translate(-274 30)"/><use href="#constellation" transform="translate(220 22) scale(-.94 1.1)"/>
- <use href="#constellation" transform="translate(-560 81)"/><use href="#constellation" transform="translate(307 21)"/>
- <use href="#constellation" transform="translate(896 60) scale(-1 1.38)"/><use href="#constellation" transform="translate(-894 -3)"/>
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#1c2560"/><stop offset=".6" stop-color="#16305c"/><stop offset="1" stop-color="#0d2c44"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#1c5a5e"/><stop offset="1" stop-color="#0a1238"/>
+    </linearGradient>
+    <radialGradient id="lit">
+      <stop stop-color="#7fae3a" stop-opacity=".62"/><stop offset="1" stop-color="#2f6f4a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spark">
+      <stop stop-color="#ffffe0"/><stop offset=".16" stop-color="#eeff86"/><stop offset=".26" stop-color="#c3f04a" stop-opacity=".45"/><stop offset="1" stop-color="#9be23a" stop-opacity="0"/>
+    </radialGradient>
+    <g id="crown"><circle r="30"/><circle cx="-24" cy="9" r="21"/><circle cx="25" cy="8" r="23"/></g>
+  </defs>
+  <path fill="url(#night)" d="M-1200 -116H1200V116H-1200Z"/>
+  <g fill="#dfe6ff">{% for n in (1..46) %}{% assign x = n | times: 521 | modulo: 2400 | minus: 1200 %}{% assign y = n | times: n | times: 7 | modulo: 83 | minus: 112 %}{% assign r = n | modulo: 3 | times: 0.3 | plus: 0.6 %}<circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}"/>{% endfor %}</g>
+  <path fill="#1b4360" d="M-1200 -8Q-900 -62 -640 -30T-120 -46T420 -28T860 -54T1200 -20V80H-1200Z"/>
+  <g fill="#0d2f3c">
+    <path d="M-1200 20Q-700 -34 -200 -26T700 -14T1200 10V76H-1200Z"/>
+    {% for n in (0..36) %}{% assign x = n | times: 67 | minus: 1200 %}{% assign d = x | divided_by: 100 | times: x | divided_by: 400 %}{% assign y = n | times: 29 | modulo: 17 | plus: d | minus: 22 %}<use href="#crown" transform="translate({{ x }} {{ y }})"/>{% endfor %}
+  </g>
+  <g fill="url(#lit)">
+    <ellipse cx="-610" cy="24" rx="330" ry="52"/><ellipse cx="60" cy="14" rx="420" ry="62"/><ellipse cx="720" cy="26" rx="360" ry="52"/>
+  </g>
+  <path fill="url(#water)" d="M-1200 66H1200V116H-1200Z"/>
+  <path fill="none" stroke="#8fd08a" stroke-opacity=".5" stroke-width="2" d="M-820 76H-610M-560 88H-420M-190 74H30M80 84H300M-60 97H110M560 76H760M640 90H880M-930 100H-790"/>
+  <g fill="url(#spark)">{% for n in (1..150) %}{% assign x = n | times: 379 | modulo: 2360 | minus: 1180 %}{% assign y = n | times: n | times: 13 | modulo: 79 | minus: 20 %}{% assign r = n | times: n | modulo: 7 | times: 1.5 | plus: 5 %}<circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}"/>{% endfor %}</g>
+  <g fill="#050a20"><path d="M-1200 116V102Q-600 92 0 103T1200 100V116Z"/></g>
 </svg>

@@ -1,16 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 /* This world's own type. The licences are beside the files. */
 @font-face {
-  font-family: 'BIZ UDPMincho';
-  src: url('/assets/site/type/biz-udpmincho-400.woff2') format('woff2');
+  font-family: 'Reggae One';
+  src: url('/assets/site/type/reggae-one-400.woff2') format('woff2');
   font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'BIZ UDPMincho';
-  src: url('/assets/site/type/biz-udpmincho-700.woff2') format('woff2');
-  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }

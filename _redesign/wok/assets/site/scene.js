@@ -129,7 +129,7 @@ function show(k) {
   for (const [name, o] of Object.entries(shared)) o.visible = shots[k].uses.includes(name);
   strands.load(shot.set);
   fire.feed = 1.2;
-  if (shots[k].burn) for (let i = 0; i < (fire.lit ? 20 : shots[k].burn); i++) fire.step(gl, 1 / 60);
+  if (shots[k].burn) for (let i = 0; i < (fire.lit ? 14 : shots[k].burn); i++) fire.step(gl, 1 / 45);
   fire.lit = fire.lit || !!shots[k].burn;
   document.documentElement.dataset.shot = page.names[k];
   stall.sound?.mood(k);
@@ -239,7 +239,7 @@ let last = 0;
 function loop(now) {
   const dt = Math.min(Math.max(0, now - last) / 1000, 0.05);
   last = now;
-  if (!dt) return;
+  if (!dt || window.loading?.busy) return; // behind the loader nobody sees it, and the other dishes are being made
   follow();
   move(dt);
   tick(dt);
@@ -247,7 +247,6 @@ function loop(now) {
   draw();
   // too slow for this machine: a smaller picture, not a slower one
   slow = slow * 0.95 + (dt > SLOW ? 0.05 : 0);
-  if (window.loading?.busy) slow = 0;
   if (slow > 0.75 && scale > 0.5) {
     scale = Math.max(0.5, scale * 0.82);
     slow = 0;
@@ -329,6 +328,7 @@ addEventListener('resize', () => {
   width = innerWidth;
   if (calm.matches || Q.has('still') || Q.has('u')) (follow(), draw());
 });
+const ahead = window.loading?.on && !lowPower;
 if (Q.has('u')) window.photograph(+Q.get('u'), +(Q.get('warm') ?? 30));
 else if (calm.matches || Q.has('still')) {
   still();
@@ -350,7 +350,7 @@ else if (calm.matches || Q.has('still')) {
   };
 } else {
   tick(1 / 60, 30);
-  draw();
+  if (!ahead) draw();
   last = performance.now();
   whileVisible(loop, {
     resume(time) {
@@ -359,7 +359,7 @@ else if (calm.matches || Q.has('still')) {
   });
 }
 // Nobody scrolls yet: cook every dish ahead. A weak phone makes each one when it is wanted.
-if (window.loading?.on && !lowPower)
+if (ahead)
   window.loading.wait(
     (async () => {
       const linking = [];

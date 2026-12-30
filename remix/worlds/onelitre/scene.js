@@ -130,6 +130,7 @@ n=Math.max(1,Math.ceil(dt/0.022));
 pass();
 for(let i=0;i<n;i++)advance(dt/n);
 tell();
+if(window.loading?.busy)return;
 const busy=
 led.moving.length||
 m.on||
