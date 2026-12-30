@@ -54,7 +54,9 @@ export async function lamp(canvas) {
 export function bench(kit, { passes = 8, angles = 1536 } = {}) {
   const { gl, use, onto, fill } = kit,
     steps = 2 ** passes;
-  const [copy, unroll, add, soften, blur, final] = [COPY, UNROLL, ADD, SOFTEN, BLUR, FINAL].map((text) => kit.program(text));
+  const [copy, unroll, add, soften, blur, final] = [COPY, UNROLL, ADD, SOFTEN, BLUR, FINAL].map((text) =>
+    kit.program(text),
+  );
   let own, rolls; // made when the first picture is lit
   let W = 1,
     H = 1,

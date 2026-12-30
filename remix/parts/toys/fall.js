@@ -141,7 +141,10 @@ const may=
 this.next<this.short||hurry||(short&&(this.stood>PATIENCE||this.progress>MORE));
 if(this.next<n&&this.wait<=0&&may)this.let(this.tiles[this.next]);
 if(hurry&&this.progress>=LAST&&standing<n){
-for(const t of this.tiles)[t.x,t.y]=this.place((t.state='stands')&&t.i);
+for(const t of this.tiles){
+t.state='stands';
+[t.x,t.y]=this.place(t.i);
+}
 this.next=n;
 this.whole=HOLD;
 }
