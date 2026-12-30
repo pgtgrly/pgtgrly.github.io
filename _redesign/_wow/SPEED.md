@@ -73,16 +73,18 @@ On 30 December the Mac ran on its battery and could not go under 33. So these fi
 
 **Fix,** in two parts.
 
-1. The first guess, in that same script: `light` with Save-Data or when `deviceMemory` is 4 or less, `still` with reduced motion, otherwise `full`. A level remembered from this browser's last visit comes before the guess, `?quality=low` and `?quality=full` before everything. Write it as `data-level` on the root. Keep setting `data-low-power` for `light` and `still`, so that worlds that are not converted yet go on working.
-2. The correction, in `levels.js` (see SHARED.md): it looks at real frame times and steps down when they do not hold.
+1. The first guess, in `_base/_includes/level.html`: `light` with Save-Data or when `deviceMemory` is 2 or less, `still` with reduced motion, otherwise `full`. `?quality=low` and `?quality=full` come before everything. It is written as `data-level` on the root, and `data-low-power` is set for `light` and `still`, so that worlds that are not converted yet go on working.
+2. The correction, in `levels.js` (see SHARED.md): it looks at real frame times and steps down when they do not hold. What it found is remembered for a month, in two parts: a level for the worlds that were made for all three (`light: true`), and "poor" for the others, when three of the last five were below 20 pictures a second.
 
-**Here:** the tests in `_tools/browser/budget.mjs` get four device profiles: iPhone (4 cores, no memory) is full, 8 cores with 4 GB is light, 8 cores with 8 GB is full, Save-Data is light. **Mac or phone:** PG opens three worlds on a phone. If it stutters for a second, it must step down by itself within two.
+**First answer from a real phone, 30 December:** the first rule said `light` up to 4, and an Android phone that runs the full Ruins smoothly got the old flat drawing. 4 and 6 GB both report 4, and in a world that is not converted the light level is a much poorer picture. So 4 starts full now, and a note made by the first rule is not believed any more.
+
+**Here:** `_tools/browser/level.mjs` and `budget.mjs` try twelve devices: iPhone (4 cores, no memory) is full, 8 cores with 2 GB is light, with 4 and 8 GB full, Save-Data is light. **Mac or phone:** open three rebuilt worlds on a phone. If it stutters for a second, it must step down by itself within two.
 
 ## S3. Weak phones get a world they can run
 
 **Cause:** `_live/pick.html` draws any of the 147, and nearly all of them are far too heavy for the test phone today.
 
-**Fix:** a line `light: true` in a world's `look.yml` says that it has passed S0 at the light level. When `data-level` is `light` or `still`, `drawWorld` takes an unseen world with that line first, and any other only when those are used up. Until the first ones are converted, run S0 on the twelve that cost least today, by estimate, and list those that come nearest to its limits: doodles, erased, everygame, workshop, redline, cutthrough, heliostat, kintsugi, ebru, carryon, pointers, firefly. Each converted world joins the list, and the stopgaps leave it as better ones arrive. `/remix/worlds/` keeps showing all.
+**Fix:** a line `light: true` in a world's `look.yml` says that it has passed S0 at the light level. When `data-level` is `light` or `still`, or the phone reports 4 GB or less, `drawWorld` takes an unseen world with that line first, and any other only when those are used up. Until the first ones are converted, run S0 on the twelve that cost least today, by estimate, and list those that come nearest to its limits: doodles, erased, everygame, workshop, redline, cutthrough, heliostat, kintsugi, ebru, carryon, pointers, firefly. Each converted world joins the list, and the stopgaps leave it as better ones arrive. `/remix/worlds/` keeps showing all.
 
 **Here:** with 4 GB reported, a hundred loads of `/remix/` give only listed worlds until they are used up. With 8 GB nothing changes.
 

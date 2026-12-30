@@ -25,6 +25,8 @@ const still=matchMedia('(prefers-reduced-motion: reduce)').matches||query.has('s
 const WORDS=document.querySelector('h1').textContent.toUpperCase().trim().split(' ');
 const BREATH=24/(music.bpm/60);
 const OPENING=5.4;
+const DAWN=3;
+const PUFF=9;
 const tall=()=>innerWidth<(root.clientHeight||innerHeight)*0.9;
 
 
@@ -153,7 +155,7 @@ table,
 
 list
 .filter((s)=>s.home===0&&!s.word)
-.sort((a,b)=>Math.abs(a.z-10.5)-Math.abs(b.z-10.5))
+.sort((a,b)=>Boolean(b.holds)-Boolean(a.holds)||Math.abs(a.z-10.5)-Math.abs(b.z-10.5))
 .forEach((s,i)=>(s.turn=i));
 }
 function fit(){
@@ -183,7 +185,7 @@ const now={
 u:0,
 along:0,
 t:3,
-opened:still||pinned?OPENING:4.1,
+opened:still||pinned?OPENING:soft?4.1:0,
 spin:0,
 view:null,
 day:null,
@@ -283,11 +285,15 @@ if(s.swings)swing(s,dt);
 function swing(s,dt){
 const w=s.swings;
 
-w.v+=(-w.by*22-w.v*1.6)*dt;
+const since=(now.t+(s.shape[1]-s.shape[0])*0.5)%PUFF;
+const puff=since<1.2?Math.sin((Math.PI*since)/1.2):0;
+const air=still||low||Math.abs(now.u-s.home)>0.3?0:puff*0.22;
+w.v+=(air-w.by*22-w.v*1.6)*dt;
 w.by+=w.v*dt;
-if(Math.abs(w.v)+Math.abs(w.by)<0.0005)w.v=w.by=0;
+if(!air&&Math.abs(w.v)+Math.abs(w.by)<0.0015)w.v=w.by=0;
+if(s.more[1]===w.by)return;
 s.more[1]=w.by;
-s.el.style.transform=`skewX(${(Math.atan(s.more[1])*180)/Math.PI}deg)`;
+s.el.style.transform=w.by?`skewX(${(Math.atan(w.by)*180)/Math.PI}deg)`:'';
 }
 
 
@@ -372,7 +378,9 @@ if(now.note)now.note[3]*=Math.exp(-dt*1.3);
 }
 function tick(dt,elapsed=dt){
 now.t+=dt;
-now.opened=Math.min(OPENING,now.opened+elapsed*(now.u>0.03?5:2.5));
+
+const pace=(OPENING/DAWN)*(now.u>0.03||scrollY>H*0.03?6:1);
+now.opened=Math.min(OPENING,now.opened+Math.min(elapsed,0.35)*pace);
 if(!still&&!pinned)({u:now.u,along:now.along}=page.at(scrollY));
 const{u}=now;
 now.view=climb.at(Math.min(u,6));
@@ -498,6 +506,7 @@ const top=control?page.showing(control):stop?stop[0]+stop[1]*along:page.end;
 scrollTo({top,behavior:'instant'});
 }
 restore((i,part,control)=>place(i,control));
+if(scrollY>H*0.03)now.opened=OPENING;
 hands({
 signal,
 now,

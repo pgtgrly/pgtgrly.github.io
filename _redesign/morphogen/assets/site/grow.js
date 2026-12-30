@@ -4,7 +4,7 @@
 //
 //   make { name, quality, mode, still, … }         carve it. Answers { t: 'body', … }
 //        letters, say, picture                     one fish for each letter; the words on its side; a picture on its back
-//   grow                                           let the coat come up. Answers { t: 'skin', a, h } again and again
+//   grow                                           let the coat come up. Answers { t: 'skin', a, h, done } again and again
 //   wash                                           all of it off, and again
 //   wipe { p, r, soft }                            only around a point
 //   mode { mode, wash }                            another kind of pattern
@@ -58,7 +58,7 @@ function animal(slot) {
     free = null;
     busy = true;
     waiting = false;
-    postMessage({ t: 'skin', slot, a, h }, h ? [a.buffer, h.buffer] : [a.buffer]);
+    postMessage({ t: 'skin', slot, a, h, done: left <= 0 }, h ? [a.buffer, h.buffer] : [a.buffer]);
   }
   function work() {
     if (paused || !on || left <= 0) {

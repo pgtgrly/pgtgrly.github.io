@@ -6,6 +6,10 @@ import{V}from'/remix/parts/kit/geo.js';
 const O={},
 X=V();
 export const PAGE=0.14;
+const NEAR=0.08,
+SWOOP=0.75,
+AHEAD=1.5,
+LEASH=[1.1,0.55];
 
 const tallFov=(f,u)=>
 Math.min(
@@ -15,13 +19,22 @@ Math.PI,
 );
 export const legs=(M)=>{
 const m=M.track.marks;
-return[m.named-6,m.post,m.studio,m.job,m.writing,m.end];
+return[m.named-1.5,m.post,m.studio,m.job,m.writing,m.end];
 };
 const tauOf=(w,u)=>{
 const L=(w.legs||=legs(w.M)),
 i=clamp(Math.floor(u),0,4);
 return mix(L[i],L[i+1],clamp(u-i));
 };
+
+
+function coast(w,goal,ride,dt){
+const turned=Math.abs(goal-(w.goal??goal)),
+lead=w.lead??0;
+w.goal=goal;
+w.lead=w.still?0:clamp(lead+dt*(1-lead/AHEAD)-turned*0.35,0,AHEAD*ride);
+return goal+w.lead;
+}
 
 export function frameOf(w,k){
 const M=w.M,
@@ -69,13 +82,10 @@ i=clamp(Math.floor(u),0,4),
 f=clamp(u-i),
 a=frameOf(w,i),
 b=frameOf(w,i+1),
-tall=a.tall,
-tau=tauOf(w,u),
-far=Math.min(f,1-f);
+tall=a.tall;
 
 const more=w.over?.[i]??0,
-hold=more?0.1+PAGE:tall&&i===2?0.23:0.1;
-const arrive=tall&&i===1?0.2:0.1;
+hold=more?NEAR+PAGE:NEAR;
 
 
 const lift=i===2&&!tall;
@@ -83,19 +93,30 @@ w.lift=lift?more*clamp(f/PAGE):0;
 a.y-=(w.lower?.[i]??0)+(lift?0:more*clamp(f/PAGE));
 b.y-=w.lower?.[i+1]??0;
 b.y-=u>5?(w.over?.[5]??0)*clamp((u-5)/PAGE):0;
-const ride=
-u>=5?0:smooth(f<0.5?hold:arrive,f<0.5?Math.max(0.36,hold+0.18):0.36,far);
+
+const aim=w.aim??u,
+part=aim-Math.floor(aim),
+away=aim<5&&part>(w.over?.[Math.floor(aim)]?NEAR+PAGE:NEAR)&&part<1-NEAR?1:0;
+w.aim=undefined;
+w.parted=w.still||w.leap?away:clamp((w.parted??away)+(away?dt:-dt)/SWOOP);
+const ride=smooth(0,1,w.parted),
+tau=coast(w,tauOf(w,u),ride,dt);
 M.track.at(tau,O);
 const lag=(w.eye||=V(O.x,O.y,O.z));
 X.set(O.x,O.y,O.z);
 if(w.still||lag.distanceTo(X)>30)lag.copy(X);
-else lag.lerp(X,1-Math.exp(-dt*9));
-const g=smooth(hold,1-arrive,f),
+else{
+lag.lerp(X,1-Math.exp(-dt*12));
+const d=lag.distanceTo(X),
+leash=LEASH[+tall]*(1+clamp(((w.rate??1)-4)/4,0,4));
+if(d>leash)lag.lerp(X,1-leash/d);
+}
+const g=smooth(hold,1-NEAR,f),
 sx=mix(a.x,b.x,g),
 sy=mix(a.y,b.y,g),
 sd=mix(a.d,b.d,g),
-D=tall?9.5:13,
-near=V(lag.x+1.6,lag.y+1.4,lag.z+D);
+D=tall?7.4:8.2,
+near=V(lag.x+1.6,lag.y+1.4,Math.max(lag.z,0.4)+D);
 P.set(sx+(tall?0:u<1?-3.6*(1-f):0),sy+(tall?0:u<1?-3*(1-f):0),sd).lerp(
 near,
 ride,

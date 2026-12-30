@@ -19,6 +19,8 @@ A sheet of squared paper covered in ballpoint doodles, and the thick blue and re
 
 **What was lost since 26 December, and what to give back:** The opening is gone: it began close on one doodle and pulled back for two and a half seconds. Give it back in one and a half (0c1b145d, assets/site/scene.js, function opening). Zooming with two fingers and the search went too; leave them out.
 
+**Given back on 30 December, on the branch `claude/give-back`:** The opening (`scene.js`, function opening). The page shows one doodle in the ink of a letter, holds it for 0.3 seconds and goes back for 1.65 until the doodles are the name. The words are there from the start. The rest of the doodles are drawn meanwhile, so a slow phone gets the name after two seconds, too. Whoever scrolls lands at the right place within 0.4 seconds; a tap on a doodle takes over at once. No opening for a page reopened half way down, for less movement or for pictures. **Left out:** zooming with two fingers and the search. **Also mended:** on a phone held sideways the buttons lay on the posts and the links. **Tested on 30 December:** the full check in a browser without a graphics card; every place looked at upright, on its side and on a wide window; in Chrome on an M2 Mac as smooth as the version before. **Not tested:** a real phone, Safari, Firefox, sound.
+
 ## The idea
 
 **Four million doodles swap seats so that the cat they make can blink. Then she looks at the spot you tapped.**

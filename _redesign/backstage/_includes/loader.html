@@ -1,0 +1,21 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Somebody hauls the front of the page up from behind. {% endcomment -%}
+<style>
+#first-view { background: #fff; color: #000; --words: 45svh; }
+.back { background: #fff; }
+.flat { position: absolute; left: 50%; top: 11svh; width: min(74vw, 26rem); height: 36svh; margin-left: max(-37vw, -13rem); }
+.flat .lift { position: absolute; inset: 0; transform: translateY(calc((1 - var(--p)) * 82%)); }
+.hide { position: absolute; inset: -3svh -20vw 0; overflow: hidden; }
+.hide .flat { top: 3svh; left: 50%; height: calc(100% - 3svh); }
+.lift svg { width: 100%; height: 100%; }
+.lift svg { stroke: #000; stroke-width: 2.5; fill: #f3e3b8; stroke-linejoin: round; animation: swings 1.1s infinite alternate ease-in-out; transform-origin: 50% 0; will-change: transform; }
+@keyframes swings { from { transform: rotate(-0.8deg); } to { transform: rotate(0.8deg); } }
+.stage { position: absolute; inset: 11svh 0 auto; height: 36svh; }
+.floor { position: absolute; left: 8vw; right: 8vw; top: 47svh; height: 3px; background: #000; }
+.wheel { position: absolute; top: 5.4svh; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 3px solid #000; background: conic-gradient(#000 0 8%, #fff 0 25%, #000 0 33%, #fff 0 50%, #000 0 58%, #fff 0 75%, #000 0 83%, #fff 0); transform: rotate(calc(var(--p) * 900deg)); }
+#first-view[data-open] .back { animation: loader-out 0.3s 0.32s both; }
+#first-view[data-open] .hide { animation: up 0.6s both cubic-bezier(0.5, 0, 0.9, 0.5); overflow: visible; }
+@keyframes up { to { transform: translateY(-70svh); } }
+#first-view[data-open] :is(.floor, .wheel) { animation: loader-out 0.25s 0.25s both; }
+</style>
+<div class="back"></div><div class="art"><div class="stage"><div class="hide"><div class="flat"><div class="lift goes"><svg viewBox="0 0 300 300" preserveAspectRatio="none"><path d="M40 -60v66M260 -60v66" fill="none"/><path d="M6 6h288v288H6z" fill="#fffdf4"/><path d="M6 6h288v18H6zM6 276h288v18H6zM6 141h288v18H6zM6 6h18v288H6zM276 6h18v288h-18zM141 24h18v117h-18zM141 159h18v117h-18z"/><path d="M24 128L128 24h14v10L38 141H24zM276 172L172 276h-13v-11l106-106h11z"/><path d="M60 196h56v34H60z" fill="#fff"/><path d="M68 207h38M68 218h26" fill="none"/></svg></div></div></div></div><i class="wheel goes" style="left:calc(50% - min(37vw,13rem) + 4vw)"></i><i class="wheel goes" style="right:calc(50% - min(37vw,13rem) + 4vw)"></i><i class="floor"></i></div>

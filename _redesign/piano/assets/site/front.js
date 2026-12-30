@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The page with the words: scrolling, the studio, the places behind the paper.
 import { clamp, mix } from './kit/shape.js';
-import { $, paper, pinned, roll } from './page.js';
+import { $, paper, pinned, roll, spare } from './page.js';
 import { World } from './world.js';
 import { Way, Places } from './way.js';
 import { Stage } from './stage.js';
@@ -13,6 +13,11 @@ import { Hands } from './hands.js';
 import { Sound } from './sound/sound.js';
 import { plan, tuneUp } from './tune.js';
 import { apps } from './apps.js';
+import { OFF, TAIL } from './roll.js';
+
+const OPENING = 2.7; // seconds the paper runs when the page opens
+const REST = 1.2; // seconds somebody has to stand at the end before the roll goes on
+const EASY = 0.8; // how fast it runs there, against the tempo of the tune
 
 export class Front extends World {
   constructor(card) {
@@ -20,6 +25,9 @@ export class Front extends World {
     // no tune of its own: every note is a hole that has reached the bar
     this.sound = new Sound({ ...plan, music: null });
     this.from = scrollY; // where the page is, a moment behind the scroll position
+    this.lead = 0; // how far the paper is ahead of the place the scroll gives it, or behind
+    this.far = 0; // while the page opens: how far behind it began
+    this.stood = 0; // seconds since the last scroll
     this.tiles = new Tiles(this);
     this.bang = new Bang(this);
     this.run = new Run(this);
@@ -62,7 +70,6 @@ export class Front extends World {
     this.hands = new Hands(this);
     this.from = scrollY;
     this.pos = this.last = this.way.along(this.from).pos;
-    if (!pinned && !this.calm && scrollY < 5) this.pos = this.last = this.p.base - 150; // it starts by winding itself on
     return true;
   }
   fit() {
@@ -90,11 +97,51 @@ export class Front extends World {
     this.high = paper.offsetHeight;
     style.height = `${Math.ceil(this.way.end + p.H + p.deep)}px`;
   }
+  /* ---- running by itself ---- */
+  // As the page opens the last of the blank paper goes over the bar, at about the tempo of the tune. The first line is in the window all the time
+  wind() {
+    if (this.calm || pinned || scrollY > 5) return;
+    const { p } = this,
+      bio = $('.bio'),
+      line = parseFloat(getComputedStyle(bio).lineHeight) || 26,
+      foot = p.yr - p.base + this.roll.at(bio).y - OFF + line;
+    this.far = clamp(p.by - 26 - foot, 0, this.roll.speed * 2.6);
+    this.lead = -this.far;
+    this.at = scrollY;
+  }
+  // the paper belongs to the scroll again, and glides to where that wants it
+  #yield() {
+    this.stood = this.far = 0;
+    if (!this.lead) return;
+    this.lead = 0;
+    if (this.tape.state === 'idle') this.tape.state = 'home';
+  }
+  #itself() {
+    if (this.calm || pinned) return;
+    const { way, p, roll } = this,
+      now = performance.now(),
+      dt = Math.min(0.5, (now - (this.clock ?? now)) / 1000); // by the clock: on a slow phone it takes no longer
+    this.clock = now;
+    if (scrollY !== this.at || this.tape.state !== 'idle') {
+      this.at = scrollY;
+      return this.#yield();
+    }
+    this.stood += dt;
+    if (this.far) {
+      const k = Math.min(1, this.stood / OPENING);
+      this.lead = -this.far * (1 - k * (1.5 - 0.5 * k * k));
+      if (k === 1) this.lead = this.far = 0;
+    } else if (!spare && this.stood > REST && scrollY > way.end + p.deep * 0.7) {
+      this.lead += roll.speed * EASY * Math.min(1, this.stood - REST) * dt;
+      if (this.lead > roll.long + TAIL - way.pos[2] - (p.by - p.yr)) this.#yield(); // the end of the roll: it winds back and begins again
+    }
+  }
   /* ---- time ---- */
   jump() {
     this.advance(0, true);
   }
   advance(dt, jump = false) {
+    this.#itself();
     this.#scroll(dt, jump);
     const { way, tape, bang, p } = this;
     this.places.show();
@@ -124,7 +171,7 @@ export class Front extends World {
     this.from = this.calm || jump ? scrollY : mix(this.from, scrollY, Math.min(1, dt * 18));
     if (Math.abs(this.from - scrollY) < 0.05) this.from = scrollY;
     Object.assign(way.view, way.along(this.from));
-    this.want = way.view.pos;
+    this.want = way.view.pos + this.lead;
     this.see();
     if (!p.deep || Math.abs(way.view.pan - this.pan) < 0.1) return;
     this.pan = way.view.pan;

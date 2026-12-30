@@ -9,6 +9,8 @@ Finished worlds go live one by one. On the phone, open `pranavgarg.in/remix/worl
 
 - pranavgarg.in/remix/worlds/sunbeam/
 - pranavgarg.in/remix/worlds/heliostat/
+- pranavgarg.in/remix/worlds/lanterns/
+- pranavgarg.in/remix/worlds/funicular/
 
 `?quality=low` at the end of an address shows what a weak phone gets, `?quality=full` what a strong one gets. How long a picture takes, in a clone with Node 18 or newer, Ruby and Bundler:
 
@@ -41,3 +43,5 @@ These answers change how the rest is made.
 |---|---|
 | sunbeam | the lever, which has a new sound. Taps along the way, which become galaxies in the last sky |
 | heliostat | how the opening in the dark feels when somebody sees it for the first time. The moon's shadow running over the rock. After the apps the bulbs swim down the rock as a flock and climb the tower: does that stay smooth |
+| lanterns | the shadows going round while you scroll: do they stay smooth? The ground tearing away near the end. A hole burnt with a tap, and finding it again from outside. The bells and the crackle of the flame, by ear |
+| funicular | how long the words stand alone before the first picture comes. The meeting half way, with the clap and the rays: does it stay smooth while you scroll through it? The bell and the wheels, by ear |

@@ -2,8 +2,10 @@
 
 import{clamp}from'./page.js';
 
-const STAY=1.1;
-const GO=0.8;
+const STAY=0.9;
+const GO=1.3;
+const HOME=2;
+const LEFT=0.25;
 const ALONG=0.13;
 const SHARE=0.25;
 
@@ -14,7 +16,7 @@ let y=0;
 places.forEach((p,i)=>{
 const last=i===places.length-1;
 const stay=(last?0.15:STAY)+Math.hypot(...p.fall)*ALONG+(p.extra??0)/p.world.h;
-const go=last?0:GO;
+const go=last?0:i===places.length-2?HOME:GO;
 this.parts.push({i,from:y,stay,go});
 y+=stay+go;
 });
@@ -29,11 +31,12 @@ return{i:p.i,f,t,u:p.i+(p.go?f*SHARE+t*(1-SHARE):0)};
 }
 
 
-rest(y){
+
+rest(y,back=false){
 const{i,t}=this.at(y);
 if(!t)return y;
 const p=this.parts[i];
-return t<0.5?p.from+p.stay:this.parts[i+1].from;
+return t<(back?1-LEFT:LEFT)?p.from+p.stay:this.parts[i+1].from;
 }
 
 scroll(u){

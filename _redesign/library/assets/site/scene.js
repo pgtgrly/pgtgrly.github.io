@@ -115,7 +115,7 @@ function step(dt) {
       -(cam.position.x - poses[1][0]) * 2.2,
       (cam.position.y - poses[1][1]) * 2.2,
       still ? 0 : state.time,
-      stops[1].flat,
+      stops[1].flat && !stops[1].gap,
     );
     c[1] = smooth(1.3, 1.85, state.u) * smooth(2.8, 2.4, state.u) * m;
     c[2] = smooth(2.3, 2.85, state.u) * smooth(3.8, 3.35, state.u) * m;

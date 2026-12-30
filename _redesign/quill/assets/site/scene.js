@@ -11,7 +11,7 @@ import { Balloons } from './pictures/balloons.js';
 import { Hedge } from './pictures/hedge.js';
 import { Studio } from './pictures/studio.js';
 import { Wave } from './pictures/wave.js';
-import { clamp, rng } from './kit/shape.js';
+import { clamp, rng, smooth } from './kit/shape.js';
 import { list } from './words.js';
 import { apps } from './apps.js';
 import { Sound } from './sound/sound.js';
@@ -36,6 +36,8 @@ const TIERS = {
   hand: { shadow: 2048, samples: 4, looks: 5, over: 4, fine: false },
   poor: { shadow: 1024, samples: 0, looks: 3, over: 6, fine: false },
 };
+const OPENING = 2.7; // seconds from the first coil to the whole name
+const CLOSE = 4.6; // and how near you are to that coil
 const INKS = ['#f6a81c', '#ee4a4a', '#c01e74', '#6a35b8', '#1378b8', '#17a08a', '#f8f3e9'];
 const END = NAMES.length - 1;
 
@@ -49,6 +51,7 @@ let dirty = true;
 let time = 0;
 let building = false;
 let lost = false;
+let opening = null; // while the name is being wound: how far that has come, 0 to 1
 let front = 0; // how far the strip has been laid
 let at = 0;
 const say = (what, { x, ...o } = {}) => {
@@ -228,7 +231,7 @@ async function build() {
 // what is not in the window yet is made while nobody waits for it
 let prefetch;
 function later() {
-  if (building || lost || document.hidden) return;
+  if (building || opening || lost || document.hidden) return;
   const next = NAMES.find((n, i) => !pictures[n] && (!compact || Math.abs(i - at) < 1.5));
   if (!next) return;
   make(next);
@@ -273,12 +276,17 @@ const down = (v) => {
   const i = Math.min(END - 1, Math.floor(v));
   return marks[i] + (marks[i + 1] - marks[i]) * (v - i);
 };
-const ahead = () => pictures.run.pace(scrollY);
+// how far the strip has come. In the opening it is the last thing to roll out, under the name
+const ahead = () => pictures.run.pace(scrollY) * (opening ? smooth(0.5, 0.95, opening.t) : 1);
 
 /* ---- a hand on the paper ---- */
 const ours = (e) => !e.target.closest?.('a, button, .text > *, .top, .exits');
 let hand = null;
-const on = (e) => [e.clientX + scrollX, -(e.clientY + scrollY) - 4];
+const on = (e) => {
+  if (!opening) return [e.clientX + scrollX, -(e.clientY + scrollY) - 4];
+  const [x, y, w, h] = shot().eye.see;
+  return [x + ((e.clientX / innerWidth) * 2 - 1) * w, y - ((e.clientY / canvas.clientHeight) * 2 - 1) * h];
+};
 function under([x, y]) {
   const p = pictures;
   const in_ = (n) => p[n] && y > p[n].box[1] && y < p[n].box[3];
@@ -476,7 +484,10 @@ function tick(dt) {
     scatter(dt);
     dirty = true;
   }
-  for (const p of [name, job, pictures.talks, writing, end]) if (near(p) && p.tick(dt)) dirty = true;
+  // whoever scrolls on is not held up: the rest of the name winds itself four times as fast
+  const quick = opening && scrollY > 30 ? 4 : 1;
+  for (const p of [name, job, pictures.talks, writing, end])
+    if (near(p) && p.tick(p === name ? dt * quick : dt)) dirty = true;
   if (near(studio) && studio.tick(dt, !loose && Math.abs(v - 4) < 0.45)) dirty = true;
   // whoever has been struck sounds, by size
   let n = 0;
@@ -484,9 +495,24 @@ function tick(dt) {
     for (const [c, by] of s.springs.heard.splice(0))
       if (n++ < 4 && !loose) say('coil', { x: c.x, size: c.r / place.sizes.u, gain: by, gap: 0.035 });
   }
+  if (opening) {
+    opening.t += (dt * quick) / OPENING;
+    dirty = true;
+    if (opening.t >= 1) opened();
+  }
+}
+/* the name is whole, whatever was still missing, and the rest of the page can be made */
+function opened() {
+  if (!opening) return;
+  opening = null;
+  root.classList.remove('opening');
+  pictures.name.finish();
+  dirty = true;
+  clearTimeout(prefetch);
+  prefetch = setTimeout(later, 200);
 }
 
-/* The whole name is in the first frame. */
+/* the camera: over the middle of the window, and in the opening close to the first coil */
 function shot() {
   const { W } = place;
   const h = canvas.clientHeight;
@@ -499,6 +525,13 @@ function shot() {
     focus: [place.sizes.h * 0.9, 0.00005, 0.5, 0.0035],
     time,
   };
+  if (opening) {
+    const { first } = pictures.name;
+    const zoom = CLOSE ** (1 - smooth(0, 1, opening.t));
+    const w = (1 - 1 / zoom) / (1 - 1 / CLOSE);
+    Object.assign(e, { x: e.x + (first.x - e.x) * w, y: e.y + (first.y - e.y) * w, zoom });
+    s.focus = [place.sizes.h * 0.95, 0.00005 + 0.0003 * w, 0.5, 0.0035 + 0.012 * w];
+  }
   return { ...s, eye: eye(e) };
 }
 function draw(change = {}) {
@@ -534,13 +567,15 @@ restoreReading((i, _stop, control) => {
 if (pinned !== null) scrollTo({ top: down(pinned), behavior: 'instant' });
 at = where(scrollY);
 sound.mood(Math.round(at));
+if (!calm && pinned === null && scrollY < 10) {
+  opening = { t: 0.2 / OPENING };
+  root.classList.add('opening');
+  pictures.name.build(OPENING * 0.92);
+  pictures.name.tick(0.2); // the first coil lies there already
+}
 settle();
 root.classList.add('lit');
-if (!calm && pinned === null && scrollY < 10) {
-  const { first, springs } = pictures.name;
-  springs.shiver(first.x, first.y, Math.max(900, place.W * 1.5), 0.46);
-}
-if (pinned === null) prefetch = setTimeout(later, 200);
+if (pinned === null && !opening) prefetch = setTimeout(later, 200);
 const studio_ = () => {
   const { studio } = pictures;
   if (!studio || studio.bang) return;
@@ -569,7 +604,8 @@ function frame(now) {
   then = now;
   if (busy) speed(took);
   studio_();
-  tick(clamp(took / 1000 || 1 / 60, 0, 0.05));
+  // the name takes as long on a slow phone, in fewer steps
+  tick(clamp(took / 1000 || 1 / 60, 0, opening ? 0.2 : 0.05));
   busy = dirty;
   if (dirty) draw();
 }
@@ -592,6 +628,8 @@ async function again() {
   const old = turning;
   turning = undefined;
   clearTimeout(prefetch);
+  opening = null;
+  root.classList.remove('opening');
   clear();
   await build();
   rule();
@@ -630,7 +668,7 @@ canvas.addEventListener('webglcontextlost', (e) => {
   cancelAnimationFrame(raf);
   clearTimeout(soon);
   clearTimeout(prefetch);
-  root.classList.remove('lit', 'js');
+  root.classList.remove('lit', 'js', 'opening');
 });
 
 const run = (n) => {
@@ -662,6 +700,7 @@ window.world = {
 };
 // a picture of stop v, or of what lies between two of them
 window.photograph = (v, warm = 20) => {
+  opened();
   scrollTo({ top: down(v), behavior: 'instant' });
   need(view());
   settle();

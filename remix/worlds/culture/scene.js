@@ -17,9 +17,23 @@ const el=document.querySelector('.world'),
 band=el.dataset.world==='band',
 narrow=()=>innerWidth<innerHeight*0.9,
 FOV=24;
+const OPENING=2.7,
+CLOSE=V(-2.35,TOP,-0.4),
+NEAR=1.45;
 const X=[0,NEXT,NEXT,NEXT*2,NEXT*3],
 S={};
 const lens=(w,k)=>Math.tan((FOV*Math.PI)/360)*(w.narrow?(k<0.5?1:1.7):1);
+
+function opening(w,u){
+const now=performance.now(),
+left=scrollY>20||u>0.02,
+o=(w.opening??={t:w.still||w.fixed||w.band||left?1:0,now});
+if(o.t>=1)return 0;
+
+o.t+=(Math.min(0.5,(now-o.now)/1000)/OPENING)*(left?4:1);
+o.now=now;
+return(1-smooth(0.12,1,o.t))*(1-smooth(0,0.25,u));
+}
 
 function views(w){
 const{W,H}=w,
@@ -149,8 +163,8 @@ t=smooth(0.2,0.8,Math.max(0,u)-i),
 p=a[i],
 q=a[j],
 C=p.c.clone().lerp(q.c,t);
-const el=mix(p.el,q.el,t);
-let s=Math.exp(mix(Math.log(p.s),Math.log(q.s),t));
+let el=mix(p.el,q.el,t),
+s=Math.exp(mix(Math.log(p.s),Math.log(q.s),t));
 if(i===0&&j===1)s*=1-0.23*Math.sin(Math.PI*t);
 if(i===3)s*=1-0.25*Math.sin(Math.PI*t);
 const dive=smooth(1.29,1.52,u)*(u<1.5?1:0)+smooth(2.71,2.48,u)*(u>2.5?1:0);
@@ -160,6 +174,7 @@ C.lerp(V(X0+(u<2?2.2:-2.9),TOP,u<2?1.2:2.9),smooth(0,0.5,dive));
 s*=Math.exp(dive*3.4);
 }
 w.dive=dive;
+const open=opening(w,u);
 if(u>1.5&&u<2.5){
 const k=(u-2)*2,
 a=-0.35+k*0.4,
@@ -171,9 +186,26 @@ return;
 const tall=w.W/w.H<0.9&&!w.band,
 wide=tall?mix(u<0.5?1:1.2,1.7,smooth(0.55,0.9,u)):1,
 tan=Math.tan((FOV*Math.PI)/360)*wide,
-d=w.H/(2*s*tan);
+stand=()=>{
+const d=w.H/(2*s*tan);
 A.copy(C);
 P.set(C.x,C.y+d*Math.sin(el),C.z+d*Math.cos(el));
+};
+w.rest=null;
+if(open>0){
+
+if(!labels.matches){
+stand();
+w.rest=new w.T.PerspectiveCamera(FOV,w.W/w.H);
+w.rest.position.copy(P);
+w.rest.lookAt(A);
+w.rest.updateMatrixWorld();
+}
+C.lerp(CLOSE,Math.sqrt(open));
+s*=Math.exp(open*NEAR);
+el-=open*0.38;
+}
+stand();
 w.scale=s;
 },
 focus:(w,u,d)=>d,
@@ -209,7 +241,8 @@ const A=new Culture(w,{n});
 if(band){
 word(A,[[w.word||'PG',w.word?6.6:4,w.word?2.6:3,0.1]],{seed:5});
 }else name(A,w.narrow);
-A.step(now?60:24);
+
+A.step(now?60:band||weak||scrollY>20?24:10);
 A.coat();
 b.dish(A,X[0]);
 b.spot(0,0,4.75,0.1);
@@ -295,7 +328,7 @@ w.trip=Math.max(0,(w.trip||0)-dt/2.6);
 LAMP.uLamp.value=(1-w.dark)*(1-0.93*smooth(0,0.35,w.trip)*smooth(0,0.9,w.trip+0.2));
 w.sun.intensity*=1-w.dark;
 w.scene.environmentIntensity*=1-w.dark*0.97;
-w.beat=(w.beat||0)+Math.min(dt,0.05)*60;
+w.beat=(w.beat||0)+Math.min(dt,0.05)*(w.opening?.t<1&&!w.weak?120:60);
 const k=Math.min(w.weak?2:3,Math.floor(w.beat));
 w.beat=Math.min(3,w.beat-k);
 for(const d of w.dishes)

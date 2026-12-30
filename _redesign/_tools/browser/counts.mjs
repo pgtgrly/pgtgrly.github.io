@@ -230,6 +230,8 @@ async function go(context, url, limits) {
   const now = () =>
     page.evaluate(() => ({ at: performance.now(), n: __count.pictures.length, programs: __count.programs }));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // nobody can scroll before the page opens
+  await Promise.race([page.evaluate(() => window.loading?.opened), wait(25000)]);
   await wait(REST);
   const begin = await now();
   await page.evaluate((ms) => __count.scroll(ms), SCROLL);

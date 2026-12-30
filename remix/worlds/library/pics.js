@@ -321,7 +321,8 @@ h:R*2,
 has:(X,Y)=>Math.hypot(X-cx,Y+0.13-cy)<R,
 });
 
-export function plan(narrow,small){
+
+export function plan(narrow,small,lift=0){
 const name=new Name(narrow),
 K=small?80:104,
 o={name,narrow};
@@ -334,8 +335,13 @@ const L=narrow
 gl=new Pic(1,['S'],narrow?-8.2:-9.7,Y0,narrow?6:10.2,YT-Y0,K).paint((g)=>
 glass(g,...L.c,L.R,L.t,L.a,L.end),
 );
-const S=narrow
-?{b:{x:7.2,y:8.16,s:3.36},t:tray(4.8,5.05,row(16)+0.01,0.88)}
+
+const under=row(16+lift)+0.95,
+S=narrow
+?{
+b:{x:7.2,y:(9.84+under)/2,s:9.84-under},
+t:tray(4.8,5.05,row(16+lift)+0.01,0.88),
+}
 :{b:{x:10.1,y:6.12,s:7.45},t:tray(7.2,6.9,row(0)+0.02,1.46)},
 st=new Pic(2,['E'],narrow?4.4:6.2,Y0,narrow?5.6:7.9,YT-Y0,K).paint((g)=>
 studio(g,S.b,S.t),
@@ -357,7 +363,7 @@ g.fillRect(0,row(r),7.2,RH);
 });
 });
 const q=narrow
-?{nib:[12.75,6.82],tip:[15.7,9.95],from:10.35,h:0.62,pen:0.17,wide:0.16}
+?{nib:[12.75,6.82+lift*RH],tip:[15.7,9.95],from:10.35,h:0.62,pen:0.17,wide:0.16}
 :{nib:[16.35,1.42],tip:[21.5,9.8],from:9.95,h:1.05,pen:0.26,wide:0.19},
 qu=new Pic(4,['N'],narrow?10:9.75,Y0,narrow?6.2:11.75,YT-Y0,K).paint((g)=>
 quill(g,q),
@@ -365,7 +371,7 @@ quill(g,q),
 qu.nib=q.nib;
 qu.from=q.from;
 const az=(o.askAt=narrow
-?{x:4.78,y:row(17)+0.05,w:4.84,h:13.4*RH}
+?{x:4.78,y:row(17+lift)+0.05,w:4.84,h:(13.4-lift)*RH}
 :{x:0.9,y:row(15)+0.05,w:12.6,h:15*RH}),
 ask=[5,6].map((id)=>new Pic(id,['S'],narrow?4.4:0.5,Y0,narrow?5.6:13.4,YT-Y0,K));
 for(const a of ask)a.spell=(t)=>a.paint((g)=>spell(g,t,az));
@@ -382,10 +388,10 @@ o.ask=ask;
 o.zones=narrow
 ?[
 disc('S',...L.c,L.R-L.t/2),
-box('E',4.3,Y0,5.8,15.6*RH,0.3),
+box('E',4.3,Y0,5.8,(15.6+lift)*RH,0.3),
 box('T0',0.1,3.2,7,6.6,0.6),
-box('N',10.15,Y0,6.1,15.4*RH,0.4),
-box('S',4.35,Y0,5.7,16*RH,0.4),
+box('N',10.15,Y0,6.1,(15.4+lift)*RH,0.4),
+box('S',4.35,Y0,5.7,(16+lift)*RH,0.4),
 ]
 :[
 disc('S',...L.c,L.R-L.t/2),
@@ -398,24 +404,24 @@ box('S',0.5,Y0,13.4,13.6*RH,1.4),
 o.words=narrow
 ?[
 null,
-['S',-7.15,7.1,3.5,2.3],
-['E',4.55,5.28,5.3,4.7],
+['S',-7.2,7.4,3.6,2.65],
+['E',4.55,5.28+lift*RH,5.3,4.7+lift*RH],
+['T0',-0.35,9.65,7.9,6.2],
+['N',10.35,5.2+lift*RH,5.6,4.6+lift*RH],
 null,
-['N',10.35,5.2,5.6,4.6],
-null,
-['S',4.68,5.35,5.05,4.7],
+['S',4.68,5.35+lift*RH,5.05,4.7+lift*RH],
 ]
 :[
 null,
 ['S',-7.6,5.6,4.1,2.6],
 ['E',0.5,9.35,5.35,8.3],
-null,
+['T0',-0.4,11.8,7.8,8],
 ['N',9.9,9.55,5.9,6.65],
 null,
 ['S',1.6,4.62,11.2,4],
 ];
 o.disc=narrow
-?{x:L.c[0]+0.04,y:L.c[1]+0.02,r:L.R-L.t/2+0.01,up:0.5}
+?{x:L.c[0]+0.04,y:L.c[1]+0.02,r:L.R-L.t/2+0.01,up:0.85}
 :{x:L.c[0]+0.08,y:L.c[1]+0.03,r:L.R-L.t/2+0.02};
 qu.band=q.nib[1]+q.h*1.5;
 return o;

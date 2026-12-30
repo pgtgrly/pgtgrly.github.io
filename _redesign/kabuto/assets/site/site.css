@@ -245,6 +245,9 @@ html:not(.lit) :is(.js-only, .lit-only) {
   inset: -1.3rem -4rem;
   background: radial-gradient(closest-side, #050303c8 60%, #05030300);
 }
+.lit .top::before {
+  right: max(-4rem, -1 * var(--side)); /* as far as the edge of the window */
+}
 
 .lit .here .copy > *,
 .lit .here .words > * {

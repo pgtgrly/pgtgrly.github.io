@@ -1,0 +1,17 @@
+<style>
+#first-view{background: #f6c62f; color: #14110a; --words: 42svh;}
+#first-view .l-back{background: #f6c62f;}
+#first-view .l-box{--size: min(76vw, 36svh); top: 12svh;}
+#first-view .l-box i{position: absolute; width: 38%; height: 38%; border-radius: 50%; background: conic-gradient(from 90deg, #0000 25%, #14110a 0); transform: rotate(calc((1 - var(--p)) * var(--t) + var(--a)));}
+#first-view .l-see{position: absolute; inset: 0; animation: l-hovers 2.6s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-hovers{from { transform: rotate(-2.6deg) scale(0.98); } to { transform: rotate(2.6deg) scale(1.02); }}
+#first-view .l-see b{position: absolute; inset: 19%; background: #f6c62f; opacity: 0;}
+#first-view[data-open] .l-see{animation: none;}
+#first-view[data-open] .l-see b{animation: l-grows 0.6s both cubic-bezier(0.6, 0, 0.9, 0.5);}
+@keyframes l-grows{from { opacity: 1; } to { opacity: 1; transform: scale(6); }}
+#first-view[data-open] .loader{animation: loader-out 0.35s 0.5s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Four black discs turn. At the end you see a square that is not there. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-box"><div class="l-see"><i class="l-goes" style="left:0;top:0;--a:0deg;--t:-430deg"></i><i class="l-goes" style="right:0;top:0;--a:90deg;--t:520deg"></i><i class="l-goes" style="right:0;bottom:0;--a:180deg;--t:-300deg"></i><i class="l-goes" style="left:0;bottom:0;--a:270deg;--t:610deg"></i><b></b></div></div></div>

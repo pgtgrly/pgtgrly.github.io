@@ -1,0 +1,24 @@
+<style>
+#first-view{background: #1a1420; --words: 43svh;}
+#first-view .l-back{background: radial-gradient(60% 40% at 50% 28%, #4a2a3a, #221824 60%, #1a1420);}
+#first-view .l-lights{position: absolute; inset: 0 0 40svh; background: radial-gradient(1.4rem 1.4rem at 14% 30%, #ff5a3a66, #0000), radial-gradient(2rem 2rem at 84% 22%, #ffd05a55, #0000), radial-gradient(1.6rem 1.6rem at 90% 62%, #5ab4ff4d, #0000), radial-gradient(2.2rem 2.2rem at 8% 72%, #ffb45a4d, #0000);}
+#first-view .l-post{position: absolute; left: calc(50% - 0.4rem); top: -2svh; width: 0.8rem; height: 14svh; background: linear-gradient(90deg, #2a2a30, #6a6a74 40%, #26262c);}
+#first-view .l-lamp{position: absolute; left: 50%; top: 11svh; width: min(74vw, 34svh); height: 27svh; margin-left: calc(min(74vw, 34svh) / -2); border-radius: 1rem; background: #17171c; box-shadow: inset 0 0 0 0.4rem #2c2c34, 0 1rem 2rem #0009; transform-origin: 50% -30%; animation: l-sways 3.4s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-sways{from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); }}
+#first-view .l-lamp::after{content: ''; position: absolute; inset: 0.8rem; background: radial-gradient(circle, #0000 48%, #17171c 56%) 0 0 / 7px 7px;}
+#first-view .l-hand,#first-view .l-man{position: absolute; left: 8%; top: 12%; width: 42%; height: 76%;}
+#first-view .l-hand{fill: #ff7a1a; filter: drop-shadow(0 0 0.7rem #ff7a1a); animation: l-warns 1s infinite steps(1);}
+@keyframes l-warns{0% { opacity: 1; } 62% { opacity: 0.16; }}
+#first-view .l-man{fill: #f6fbff; filter: drop-shadow(0 0 0.8rem #cfe6ff); opacity: 0;}
+#first-view .l-secs{position: absolute; right: 7%; top: 50%; width: 42%; translate: 0 -50%; font: 700 min(20vw, 9.4svh)/1 ui-monospace, 'Courier New', monospace; color: #ff7a1a; text-shadow: 0 0 0.8rem #ff7a1a; text-align: center;}
+#first-view .l-secs::before{counter-reset: n calc(20 - var(--n) / 5); content: counter(n, decimal-leading-zero);}
+#first-view[data-open] :is(.l-hand, .l-secs){animation: loader-out 0.01s both;}
+#first-view[data-open] .l-man{animation: l-walks 0.4s both;}
+@keyframes l-walks{0% { opacity: 1; } 100% { opacity: 1; transform: translateX(110%); }}
+#first-view[data-open] .loader{animation: l-crosses 0.7s 0.35s both cubic-bezier(0.6, 0, 0.9, 0.5);}
+@keyframes l-crosses{60% { opacity: 1; } to { transform: scale(2.2); opacity: 0; }}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The hand counts down. Then you may walk. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-lights"></div><div class="l-post"></div><div class="l-lamp"><svg class="l-hand" viewBox="0 0 100 130"><path d="M26 126C14 104 8 90 4 72c-2-9 8-12 13-5l9 14V22c0-9 13-9 13 0v36h4V9c0-10 14-10 14 0v49h4V17c0-9 13-9 13 0v45h4V34c0-9 12-9 12 0v52c0 18-8 28-12 40z"/></svg><svg class="l-man" viewBox="0 0 100 130"><circle cx="56" cy="14" r="12"/><path d="M48 30h16q8 2 10 10l6 18 12 8-5 8-17-10-5-13-4 24 14 24 6 28H69l-7-24-15-20-7 20-20 24-9-7 18-24 8-28 3-22-9 6-4 16H17l5-23q10-13 26-15z"/></svg><div class="l-secs"></div></div></div>

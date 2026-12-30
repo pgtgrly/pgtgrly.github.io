@@ -20,7 +20,10 @@ export function eye(w) {
     /* over: how far the world has turned; gap: how far behind you sit when you follow */
     tick({ over, gap }) {
       const near = w.lead - w.S;
-      const beside = clamp(1 - Math.abs(near + 1.4) / 4.2) * ease(1.8, 3.4, w.x) * (w.mode === 'in' ? 0 : 1);
+      // a tall screen has to turn sooner to see any of its wall
+      const [mid, span, from] = w.tall ? [0.4, 6, 1.6] : [1.4, 4.2, 1.8];
+      const beside =
+        clamp(1 - Math.abs(near + mid) / span) * ease(from, 3.4, w.x) * (w.mode === 'in' ? 0 : 1);
       place(cam, w.S, w.x);
       cam.position.y += high(w) + (w.calm ? 0 : w.bounce);
       cam.rotation.y += -w.vx * 0.022 + beside * (w.tall ? 0.62 : 0.5);
