@@ -230,10 +230,10 @@ function knight(g, to, of, fine) {
 }
 
 // a pole in two colours that wind round it, a cone of steel before the hand, and three blunt prongs
-export function lance(g, to, joint, colours, at, fine, long = 3.1) {
+export function lance(g, to, joint, colours, at, fine, long = 3.1, tilt) {
   const bands = 22,
     r = fine ? 10 : 6;
-  g.at(at);
+  g.at(at, 0, 1, tilt);
   for (let i = 0; i < bands; i++) {
     const a = -0.75 + ((long + 0.75) * i) / bands,
       b = -0.75 + ((long + 0.75) * (i + 1)) / bands;

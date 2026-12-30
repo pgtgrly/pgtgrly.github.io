@@ -5,7 +5,7 @@
 // Where the holes are stands on a sheet, once: how near the next hole is, which one it is, and where there is a hole at all.
 // The steel, the rays, the dust and the tent in the last picture all ask that sheet, so light falls where the sun would put it.
 import { FRAG, VERT, SKY, ONLY, out } from './glsl.js';
-import { sin, cos, PI, TAU, mix, ease, max, min, abs, clip } from './paintbox.js';
+import { sin, cos, PI, TAU, mix, max, min, abs } from './paintbox.js';
 
 export const SLIT = { y: 0.62, half: 0.2, end: 1.04, round: 0.14 }; // its middle, half its height, where it ends (in turns of the head)
 const TOP = 1.2,
@@ -82,7 +82,7 @@ void main() {
   float how = floor(is + 0.5);
   vec2 k = q * 1.05 + vec2(0.13, 0.4);
   vec4 h = texture(steel, k);
-  vec2 lean = (h.rg - 0.5) * 2.0;
+  vec2 lean = 1.0 - h.rg * 2.0; // every blow left a hollow
   float open = min(1.0, struck / 60.0) * 0.55 + day * 0.45;
   vec3 c, own = vec3(0.0);
   vec4 hole = vec4(0.0);
@@ -127,7 +127,7 @@ void main() {
     float lit = around.b * smoothstep(0.0, 24.0, struck - around.g / max(around.b, 0.02) * 0.0) * clamp(struck / 40.0, 0.0, 1.0);
     vec4 below = textureLod(punch, onSheet(q + vec2(sunIn.x, sunIn.y) * 0.12), ${fine ? '5.6' : '4.6'});
     c += body * sunCol * (lit * 0.5 + below.b * clamp(struck / 40.0, 0.0, 1.0) * 0.35) * graze * 0.5;
-    c += lip * sunCol * (0.28 + 1.1 * max(0.0, dot(N, normalize(vec3(sunIn.xy * 0.6, 0.7)))) + 0.8 * max(0.0, dot(N.xy, -sunIn.xy))) * 0.62;
+    c += lip * sunCol * vec3(1.0, 0.72, 0.4) * (0.1 + 0.7 * max(0.0, dot(N, normalize(vec3(sunIn.xy * 0.6, 0.7)))) + 0.6 * max(0.0, dot(N.xy, -sunIn.xy))) * 0.5;
     // the sun itself, where the slit and the holes let it through onto the side of the helmet
     float face = max(0.0, dot(N, sunIn));
     if (face > 0.0) {
@@ -338,8 +338,7 @@ export function helmet(kit, { fine }) {
   attributes(0, [4], false, 4);
   gl.bindVertexArray(null);
 
-  let count = 0,
-    parts = {},
+  let parts = {},
     named = 0;
   const h = {
     punch: punch.t,
@@ -366,7 +365,6 @@ export function helmet(kit, { fine }) {
       h.wide = wide;
       h.sheet = sheet;
       const { data, index, groups } = shell(wide, fine);
-      count = index.length;
       parts = groups;
       gl.bindBuffer(gl.ARRAY_BUFFER, corners);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -416,6 +414,12 @@ export function helmet(kit, { fine }) {
       for (const n of names) gl.drawElements(gl.TRIANGLES, parts[n][1], gl.UNSIGNED_INT, parts[n][0] * 4);
       gl.bindVertexArray(null);
     },
+    // the strips of the rays, for whoever else draws light through the holes
+    each(n) {
+      gl.bindVertexArray(rays);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, n);
+      gl.bindVertexArray(null);
+    },
     // light in the air: added to what is there
     air(v, { rays: r = true, dust = true } = {}) {
       const all = { ...v, punch: punch.t, wide: h.wide, sheet: h.sheet };
@@ -432,7 +436,6 @@ export function helmet(kit, { fine }) {
       gl.bindVertexArray(null);
     },
   };
-  void count;
   return h;
 }
 
@@ -551,4 +554,3 @@ function shell(wide, fine) {
   group('');
   return { data: new Float32Array(data), index: new Uint32Array(index), groups };
 }
-export { ease, clip };

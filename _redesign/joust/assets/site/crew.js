@@ -7,7 +7,7 @@ import { axis, times, turned, unit, cross, between } from './eye.js';
 import { MATT, METAL, LAMP, GLASS, CLOTH, PATTERNS } from './solids.js';
 import { lance } from './riders.js';
 
-export const LIMBS = ['botch', 'head', 'eyes', 'armL', 'foreL', 'armR', 'foreR', 'hammer', 'horn', 'fetch', 'nose', 'looks', 'ear', 'tail', 'legA', 'legB', 'stick', 'bird', 'lantern']; // prettier-ignore
+export const LIMBS = ['botch', 'head', 'eyes', 'armL', 'foreL', 'armR', 'foreR', 'hammer', 'horn', 'fetch', 'nose', 'looks', 'ear', 'tail', 'legA', 'legB', 'stick', 'bird', 'lantern', 'rag']; // prettier-ignore
 export const L = Object.fromEntries(LIMBS.map((n, i) => [n, i]));
 const ORANGE = '#f0701c',
   RUST = '#b8440f',
@@ -132,6 +132,11 @@ export function crew(g, { fine }) {
   for (let i = 0; i < 4; i++) g.pipe([[0.05 * cos((i * PI) / 2), -0.07, 0.05 * sin((i * PI) / 2)], [0.05 * cos((i * PI) / 2), 0.07, 0.05 * sin((i * PI) / 2)]], 0.006, { round: 4 }); // prettier-ignore
   g.egg([0, 0.08, 0], [0.065, 0.025, 0.065], { fine: s });
   g.egg([0, -0.08, 0], [0.065, 0.014, 0.065], { fine: s });
+
+  // what he wipes the slit with. Measured in helmets, like the lantern when it is in there
+  g.group('rag');
+  on('rag', { a: '#a9552e', b: '#e9cf9c', kind: CLOTH, how: PATTERNS.chequer, gloss: 0.1 });
+  g.net(fine ? 14 : 7, fine ? 40 : 18, (i, j) => [[(j - 0.5) * 5.2, 0.75 - 1.5 * i + 0.1 * sin(j * 17) * i, 0.1 * sin(j * 31 + i * 3) + 0.06 * sin(j * 11 - i * 7)], [-0.6 * cos(j * 31 + i * 3), 0.2 * cos(j * 11 - i * 7), 1]]); // prettier-ignore
 
   g.group('bird');
   on('bird', { a: '#2b3040', gloss: 1 });

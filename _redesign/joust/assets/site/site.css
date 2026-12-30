@@ -58,8 +58,17 @@
 .view {
   display: none;
 }
-:is(.lit, .developing) .front .live {
+:is(.lit, .developing) :is(.front .live, .view) {
   display: block;
+}
+.view {
+  height: 40svh;
+}
+.studio .view {
+  height: 58svh;
+}
+.writing .view {
+  height: 52svh;
 }
 .front [data-tap] {
   font: inherit;
@@ -201,7 +210,7 @@
   grid-template-rows: minmax(0, 1fr) auto;
 }
 :is(.lit, .developing) .last .view {
-  display: block;
+  height: auto;
   min-height: 58svh;
 }
 .again {
