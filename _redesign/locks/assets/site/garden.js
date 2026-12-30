@@ -508,6 +508,7 @@ export function* makeGarden(book, fine, { w, h, line, moon }) {
   );
   yield;
   makeCat(o, book, fine);
+  yield* book.work();
   return o;
 }
 
@@ -626,7 +627,7 @@ export function garden() {
       st.scare *= exp(-dt * 0.9);
     },
     // `far` is how many px the eye still has to go to where it stops, `down` how far the page has moved there
-    draw(b, o, folk, s, { far, down, unit, line, light, calm, t }) {
+    draw(b, o, folk, s, { far, down, unit, line, light, calm, t, marks = 0 }) {
       const { W, H, eye } = s,
         base = -H / 2 + line * unit;
       // something `d` px behind the place where the eye stops, seen from where it is now. 1 is its size at the end
@@ -655,6 +656,16 @@ export function garden() {
         b.glow(X, Y, r * 1.8, 2, { ink: [1, 0.94, 0.8], alpha: 1.1, thread: 1 });
         b.glow(X, Y, r * 1.8, 2, { ink: [1, 0.94, 0.8], alpha: 1.1, thread: 1, turn: PI / 2 });
       });
+      // and one more for every star that was punched on the way
+      for (let i = 0; i < marks; i++) {
+        const rise = calm ? 1 : ease((st.t - 1 - i * 0.1) / 1.6),
+          X = (((i * 0.618 + 0.22) % 1) - 0.5) * (o.w / 1.24),
+          Y = -line * (0.34 + 0.56 * ((i * 0.381 + 0.5) % 1)) + (1 - rise) * line * 0.6,
+          r = 17 * (calm ? 1 : 0.86 + 0.14 * sin(t * 2.1 + i * 2.3));
+        b.glow(X, Y, r, r, { ink: [1, 0.84, 0.56], alpha: 0.95 * rise });
+        for (const turn of [0, PI / 2])
+          b.glow(X, Y, r * 1.7, 1.8, { ink: [1, 0.94, 0.8], alpha: rise, thread: 1, turn });
+      }
       const side = min(W / 2 / unit, 330);
       const put = (sheet, x, y, d, how, sink) => {
         b.m = mat.mul(at(d, sink), mat.size(unit));

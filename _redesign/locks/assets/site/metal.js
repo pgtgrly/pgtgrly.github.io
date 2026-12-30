@@ -359,6 +359,7 @@ export function metal(kit) {
     },
     sheet(s, x, y, o = NONE) {
       if (!s?.book) return;
+      if (!s.part) s.book.need(s);
       if (s.book !== book) {
         flush();
         book = s.book;

@@ -44,7 +44,6 @@ async function start() {
   let own = null,
     folk = null,
     parts = null,
-    grain = null,
     made = 0,
     book = null,
     round = null,
@@ -66,19 +65,41 @@ async function start() {
       s.near = H / 2 / lock.SHEAR; // the same, when the barrel fills the window
       const full = level.now === 'full',
         page = full ? 2048 : 1024;
-      grain ??= b.grain = fire.grain(finishes, full ? 512 : 256);
       const fine = min(3, max(s.unit * s.sharp * 1.25, s.sharp * min(W / 360, H / 700)));
-      if (!parts || fine > made * 1.2 || fine < made * 0.55) {
-        book?.drop();
-        book = fire.book(page, 2);
-        own = lock.make(book, fine);
-        parts = makeParts(book, fine);
-        folk = { botch: makeBotch(book, fine), fetch: makeFetch(book, fine), cord: makeCord(book, fine) };
-        book.dry();
+      if (!own || fine > made * 1.2 || fine < made * 0.55) {
+        const fresh = fire.book(page, 2),
+          set = [lock.make(fresh, fine), fresh.waiting, makeParts(fresh, fine)],
+          crew = {
+            botch: makeBotch(fresh, fine),
+            fetch: makeFetch(fresh, fine),
+            cord: makeCord(fresh, fine),
+          };
+        const use = () => {
+          book?.drop();
+          [book, own, parts, folk] = [fresh, set[0], set[2], crew];
+          round?.crew(parts, folk);
+        };
         made = fine;
+        if (!own) {
+          use();
+          plan.first = function* () {
+            b.grain = yield* fire.grain(finishes, full ? 512 : 256);
+            yield* fresh.work(set[1]);
+          };
+        }
+        // with another size the old sheets serve until the new ones are ready
+        next.add(
+          function* () {
+            yield* fresh.work();
+            if (made !== fine) fresh.drop();
+            else if (own !== set[0]) use();
+          },
+          { at: 0 },
+        );
       }
       round ??= sides(b, fire, next, [0, count[0], 0, count[1]], gl);
-      round.size(s, parts, folk, page, full ? 2 : 1);
+      round.crew(parts, folk);
+      round.size(s, page, full ? 2 : 1);
       // the garden is painted for this window
       const f = s.frames[5],
         g = min(H / 820, W / 300),
@@ -137,7 +158,7 @@ async function start() {
       };
     },
     jump(s) {
-      next.now((job) => abs(job.at - s.u) < 1 || s.u > 4);
+      next.now((job) => !job.at || abs(job.at - s.u) < 1 || s.u > 4);
       if (s.calm) night.still(pick.set);
       else night.begin(pick.set);
       if (s.calm || !query.has('since') || s.u > 0.5) pick.rest();
@@ -150,6 +171,7 @@ async function start() {
     step(s, dt) {
       next.go(s.u);
       pick.step(dt);
+      round.step(dt);
       plan.nudge = s.u < 0.03 ? pick.nudge : 0;
       if (blow.hard > 0.004) {
         blow.far += dt * 900;
@@ -216,7 +238,10 @@ async function start() {
       if (s.u < 0.3 || abs(s.u - 4) < 0.3) return void pick.pick(X / s.unit, (Y - s.high) / s.unit);
       const i = Math.round(s.u);
       const k = round.set[i];
-      if (k?.scene) k.scene.tap(...round.inside(s, i, x, y));
+      if (k?.scene && !k.scene.tap(...round.inside(s, i, x, y))) {
+        round.mark(s, i, x, y);
+        noise('star');
+      }
     },
     press(s, i) {
       if (i === 0) {
@@ -255,6 +280,7 @@ async function start() {
         light: mix(0.72, 1, clip(w * 1.6)),
         calm: s.calm,
         t: s.t,
+        marks: round.marks.length,
       });
     }
     if (o.at < 40) return b.flush();

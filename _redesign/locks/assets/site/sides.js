@@ -23,11 +23,29 @@ export function sides(b, fire, next, count, gl) {
     k?.play ? { ...k, scene: k.play(count[i], gl), book: null, own: null, fine: 0 } : k,
   );
   let parts, folk;
+  // where a finger has struck the steel: a star is punched there, and stays
+  const marks = [];
   const it = {
     set,
-    size(s, p, f, side, pages) {
+    marks,
+    mark(s, i, x, y) {
+      if (marks.length > 23) marks.shift();
+      marks.push({
+        i,
+        x: x - s.W / 2,
+        y: y - s.H / 2 + it.past(s, i),
+        t: 0,
+        turn: ((x * 7 + y * 3) % 10) / 12,
+      });
+    },
+    step(dt) {
+      for (const m of marks) m.t += dt;
+    },
+    crew(p, f) {
       parts = p;
       folk = f;
+    },
+    size(s, side, pages) {
       set.forEach((k, i) => {
         if (!k?.play) return;
         const f = s.frames[i];
@@ -35,12 +53,13 @@ export function sides(b, fire, next, count, gl) {
         const fine = min(3, k.size * s.sharp * 1.1);
         if (k.book && fine < k.fine * 1.25 && fine > k.fine * 0.5) return;
         next.add(
-          () => {
-            k.book?.drop();
-            k.book = fire.book(side, pages);
-            k.own = k.make(k.book, fine);
-            k.book.dry();
-            k.fine = fine;
+          function* () {
+            const old = k.book,
+              fresh = fire.book(side, pages),
+              own = k.make(fresh, fine);
+            yield* fresh.work();
+            old?.drop();
+            Object.assign(k, { book: fresh, own, fine });
           },
           { at: i },
         );
@@ -115,6 +134,12 @@ export function sides(b, fire, next, count, gl) {
           deep: k.deep,
           gloss: 0.46,
         });
+        for (const m of marks)
+          if (m.i === i && parts) {
+            const hot = Math.exp(-m.t * 2.4);
+            b.sheet(parts.star, m.x, m.y, { size: 0.9 + hot * 0.5, turn: m.turn });
+            b.glow(m.x, m.y, 26 + hot * 70, 26 + hot * 70, { ink: [1, 0.74, 0.38], alpha: 0.12 + hot });
+          }
         if (!k.own) return;
         const [x, y] = it.middle(s, i);
         b.within(mat.mul(mat.move(x, y, 0), mat.size(k.size)), () =>

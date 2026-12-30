@@ -211,15 +211,37 @@ export function forge(kit) {
       y = GAP,
       row = 0,
       wet = false;
+    const todo = [];
     const it = {
       inks,
       lifts,
+      // a sheet of its own size, that is painted later: when `work` comes to it, or when it is first needed
       make(w, h, draw, how) {
-        const work = it.slowly(w, h, [draw], how);
-        for (;;) {
+        const s = { book: it, w, h, part: null };
+        todo.push({ s, work: () => it.slowly(w, h, [draw], how) });
+        return s;
+      },
+      paint(job) {
+        todo.splice(todo.indexOf(job), 1);
+        for (const work = job.work(); ;) {
           const { done, value } = work.next();
-          if (done) return value;
+          if (done) return Object.assign(job.s, value);
         }
+      },
+      need(s) {
+        const job = todo.find((q) => q.s === s);
+        if (job) it.paint(job);
+      },
+      get waiting() {
+        return todo.length;
+      },
+      // all that is waiting, one after the other, or only the first `n`
+      *work(n = Infinity) {
+        while (todo.length && n-- > 0) {
+          it.paint(todo[0]);
+          yield;
+        }
+        it.dry();
       },
       // the same in several goes, for ahead.js. With `flat` it has no relief: it is painted with its light
       *slowly(w, h, draws, { fine = 1, gloss = 0.5, flat = false, ...how } = {}) {
@@ -289,15 +311,16 @@ export function forge(kit) {
     return it;
   }
   // finishes that repeat, for the plates. `draw` gets a square of 256 and paints over its edges as well
-  function grain(all, side = 256) {
+  function* grain(all, side = 256) {
     const t = pages(side, all.length, gl.RGBA8, true);
-    all.forEach(({ draw, ...how }, i) => {
+    for (const [i, { draw, ...how }] of all.entries()) {
       const pair = new Pair(256, 256, side / 256, 0.5);
       pair.both((c) => c.setTransform(side / 256, 0, 0, side / 256, 0, 0));
       draw(pair);
       press(pair, t, i, 0, 0, { reach: 1.4, round: true, ...how }, side / 256);
       drop(pair);
-    });
+      yield;
+    }
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY);

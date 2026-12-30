@@ -378,7 +378,7 @@ export function chamber(_, gl) {
         Y = (y - AT[1]) / ROOM[1] + 0.5;
       const into = X > 0 && X < 1 && Y > 0 && Y < 1;
       toy?.tap(into ? X : 0.5, into ? Y : 0.35);
-      return true;
+      return into;
     },
     step(dt, said, s) {
       if (!toy) return;
