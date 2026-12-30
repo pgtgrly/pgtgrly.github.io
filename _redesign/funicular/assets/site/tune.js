@@ -96,43 +96,63 @@ export const plan = {
     ],
   }),
   effects: {
-    birds: (b, t) =>
-      [1318, 1661, 1480, 1108, 1318].forEach((hz, i) =>
-        b.blown(t + [0, 0.1, 0.21, 0.46, 0.58][i], {
-          hz,
-          len: 0.085,
-          gain: 0.055,
-          attack: 0.013,
-          release: 0.043,
-          breath: 0.13,
-          shape: 'sine',
+    // out of the pipe into the tank
+    water: (b, t) => {
+      b.tap(t, { what: 'metal', size: 1.2, gain: 0.13 });
+      b.whoosh(t + 0.05, { from: 900, to: 2600, len: 1.25, gain: 0.1 });
+      for (let i = 0; i < 7; i++)
+        b.blown(t + 0.12 + i * 0.16, { hz: 420 + i * 70, len: 0.07, gain: 0.05, shape: 'sine', breath: 0.3 });
+    },
+    // it creaks, and is tight
+    rope: (b, t) => {
+      [196, 220, 262].forEach((hz, i) => b.pluck(t + i * 0.11, { hz, len: 0.3, gain: 0.12, bright: 0.7 }));
+      b.whoosh(t, { from: 300, to: 1500, len: 0.42, gain: 0.07 });
+    },
+    bang: (b, t) => {
+      b.tap(t, { what: 'wood', size: 2.4, hard: 0.9, gain: 0.34 });
+      b.tap(t + 0.03, { what: 'metal', size: 2, gain: 0.2 });
+      b.tap(t + 0.16, { what: 'wood', size: 1.7, gain: 0.16 });
+      b.brush(t + 0.1, { hz: 900, gain: 0.12, len: 0.7 });
+    },
+    bell: (b, t) =>
+      [0, 0.3, 0.6, 0.9].forEach((d, i) => {
+        b.tap(t + d, { what: 'metal', size: 0.8, gain: 0.07 });
+        b.struck(t + d, { kind: 'bell', hz: i % 2 ? 987.77 : 1174.66, gain: 0.16 - 0.02 * i, len: 1.8 });
+      }),
+    // two hands, one of them of tin, and then both bells
+    clap: (b, t) => {
+      b.tap(t, { what: 'wood', size: 0.7, hard: 1, gain: 0.3 });
+      b.tap(t + 0.012, { what: 'metal', size: 0.6, gain: 0.12 });
+      [0.06, 0.2, 0.34].forEach((d, i) =>
+        b.struck(t + d, {
+          kind: 'bell',
+          hz: [1174.66, 1567.98, 1174.66][i],
+          gain: 0.13 - 0.03 * i,
+          len: 1.6,
         }),
+      );
+    },
+    hop: (b, t) => b.blown(t, { hz: 520, len: 0.14, gain: 0.11, shape: 'sine', vibrato: 7, breath: 0.15 }),
+    jump: (b, t) => {
+      b.whoosh(t, { from: 500, to: 2200, len: 0.7, gain: 0.12 });
+      [587, 740, 880].forEach((hz, i) =>
+        b.blown(t + i * 0.1, { hz, len: 0.12, gain: 0.09, shape: 'sine', breath: 0.15 }),
+      );
+    },
+    land: (b, t) => {
+      b.tap(t, { what: 'wood', size: 1.6, gain: 0.2 });
+      b.tap(t + 0.09, { what: 'metal', size: 1.1, gain: 0.05 });
+    },
+    hurrah: (b, t) =>
+      [784, 988, 1175].forEach((hz, i) =>
+        b.struck(t + 0.07 * i, { hz, kind: 'glass', len: 1.2, gain: 0.08 - i * 0.012 }),
       ),
-    chime: (b, t) => {
-      b.tap(t, { what: 'metal', size: 0.89, gain: 0.16 });
-      b.struck(t, { kind: 'bell', hz: 1174.66, gain: 0.19, len: 2.6 });
-      b.struck(t + 0.33, { kind: 'bell', hz: 987.77, gain: 0.13, len: 2 });
+    pour: (b, t) => b.brush(t, { hz: 3200, gain: 0.05, len: 0.2 }),
+    plane: (b, t) => {
+      b.whoosh(t, { from: 360, to: 2686, len: 0.73, gain: 0.14 });
+      b.whoosh(t + 0.46, { from: 2420, to: 560, len: 0.96, gain: 0.1 });
+      b.tap(t + 1.19, { what: 'wood', size: 1.52, gain: 0.14 });
     },
-    latch: (b, t) => {
-      b.tap(t, { what: 'metal', size: 1.21, gain: 0.144 });
-      b.tap(t + 0.076, { what: 'wood', size: 1.6, gain: 0.215 });
-    },
-    whistle: (b, t) => {
-      b.whoosh(t, { from: 1200, to: 4300, len: 0.61, gain: 0.116 });
-      for (const hz of [587.33, 739.99, 880]) {
-        b.blown(t + 0.064, { hz, len: 0.165, gain: 0.108, shape: 'sine', vibrato: 7, breath: 0.19 });
-        b.blown(t + 0.36, { hz, len: 0.42, gain: 0.094, shape: 'sine', vibrato: 9, breath: 0.19 });
-      }
-    },
-    mail: (b, t) => {
-      b.whoosh(t, { from: 360, to: 2686, len: 0.73, gain: 0.16 });
-      b.whoosh(t + 0.46, { from: 2420, to: 560, len: 0.96, gain: 0.115 });
-      b.tap(t + 1.19, { what: 'wood', size: 1.52, gain: 0.18 });
-    },
-    meteor: (b, t) =>
-      [987.77, 1318.51, 1567.98, 1975.53].forEach((hz, i) =>
-        b.struck(t + 0.081 * i, { hz, kind: 'glass', len: 2.19, gain: 0.099 - i * 0.014 }),
-      ),
     roll: (b, t) => b.brush(t, { hz: 1300, gain: 0.103, len: 0.24 }),
   },
   on: { stop: 'roll' },
