@@ -1,5 +1,5 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# For a short time only: looks at the ruins of claude/ruins in a real browser, fourth round. This branch goes away again.
+# For a short time only: looks at the ruins of claude/ruins in a real browser, fifth round. This branch goes away again.
 name: The full check of ruins, in parts
 on:
   push:
@@ -18,8 +18,7 @@ jobs:
           - { rounds: 'phone,touch' }
           - { rounds: lists }
           - { rounds: 'plain,still,keyboard' }
-          - { rounds: inside }
-          - { rounds: weak }
+          - { rounds: 'inside,counts' }
           - { rounds: lock }
           - { rounds: hands, words: 'today’s words' }
           - { rounds: hands, words: 'other words' }
