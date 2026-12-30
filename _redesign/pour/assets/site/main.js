@@ -4,6 +4,7 @@ import { bookmark } from './reader.js';
 import { pageTurns } from './page-turns.js';
 import { effectsButton } from './sound/button.js';
 import { whileVisible } from './visible.js';
+import { lowPower } from './surface.js';
 import { clamp, mix, smooth } from './kit/shape.js';
 import { apps } from './apps.js';
 import { ORDER } from './forms.js';
@@ -462,6 +463,19 @@ function pace(ms) {
     }
   }
 }
+// Behind the loader: the programs of every stop, and the whole of the next one.
+let made;
+if (!PIN) window.loading?.wait(new Promise((go) => (made = go)));
+function prepare(st) {
+  const next = ORDER[ORDER.indexOf(st.key) + 1],
+    list = lowPower ? [next].filter(Boolean) : ORDER,
+    done = list.filter((k) => [w.programs(k)].every((p) => w.g.ready(p.bake) && w.g.ready(p.front))).length;
+  window.loading.to(done / (list.length + 1));
+  if (done < list.length) return;
+  if (next && !w.ready(next)) return w.stage(next).measure(12);
+  made();
+  made = null;
+}
 let ahead = 0;
 function frame(now) {
   if (!live) return false;
@@ -475,6 +489,7 @@ function frame(now) {
   const st = place();
   if (!st.ready) st.measure(tall ? 7 : 9);
   const wet = st.ready && seen.has(st);
+  if (made && wet) prepare(st);
   const next = apps.list.length > 1 ? apps.list[(apps.at + 1) % apps.list.length] : null;
   if (wet && st.spelling && next && ms < 45 && now > ahead && !w.ready('studio', next)) {
     // Let the first casting and its links appear before preparing the
