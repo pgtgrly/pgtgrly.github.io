@@ -41,7 +41,7 @@ export const hand = (u, tall) => {
   return [mix(tall ? 0.5 : 0.24, 1.08, k), mix(-1.12, tall ? -0.42 : -0.9, k), 0.9];
 };
 
-export function flight({ u, t, now, eye, wide, jump = 0, calm }) {
+export function flight({ u, t, now, eye, wide, aspect = 0.5, jump = 0, calm }) {
   // it fills the window from side to side, or as much of its height as the words leave free
   const near = Math.max(HALF / (0.94 * eye.across), HALF / (mix(0.44, 0.66, wide) * eye.high)),
     free = calm ? 0 : 1;
@@ -64,13 +64,13 @@ export function flight({ u, t, now, eye, wide, jump = 0, calm }) {
   shake += 0.8 * jump;
   if (t < 5 && u < 0.5) {
     if (t < CAUGHT) {
-      // far up it loses the wind and comes down, spinning, towards the eye
+      // far up, beside the sun, where the loader let it rise to, it loses the wind and comes down, spinning, towards the eye
       const k = clip((t - DIVE) / (CAUGHT - DIVE)),
         fast = k * k * (0.35 + 0.65 * k),
         high = 90,
         deep = near * 0.36;
       far = 1 / mix(1 / high, 1 / deep, fast);
-      x = mix(0.42 + 0.03 * sin(t * 30), -0.04, ease(k)) + 0.42 * sin(k * PI) * (1 - k);
+      x = mix(0.194 / aspect + 0.02 * sin(t * 30), -0.04, ease(k)) + 0.42 * sin(k * PI) * (1 - k);
       y = mix(0.56, -0.06, k * k);
       roll = 0.5 * sin(t * 26) * (1 - k) + k * k * TAU * 2.42;
       nod = mix(0.3, -0.25, k);

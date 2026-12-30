@@ -121,7 +121,7 @@ async function start() {
   sofar(0.95);
 
   const cloths = [...document.querySelectorAll('[data-sheet]')].map((e, i) => ({ e, kind: KINDS[e.dataset.sheet] ?? 0, seed: 1.7 * i + 0.4 }));
-  let since = 0, // seconds that somebody has been here
+  let since = window.loading?.on ? -0.35 : 0, // seconds that somebody has been here. The loader needs a moment to go
     jump = 0, // what a tug does to the kite when it gets there
     tugs = [], // how long ago each tug left the hand
     slips = 0, // how many slips of paper went up the string: each one is a red lantern at night
@@ -327,7 +327,7 @@ async function start() {
     gl.depthRange(0, 1);
     strings();
     if (hung) hung();
-    const kite = flight({ u, t: since, now: s.t, eye, wide: w.wide, jump, calm: s.calm });
+    const kite = flight({ u, t: since, now: s.t, eye, wide: w.wide, aspect: W / H, jump, calm: s.calm });
     const lie = parts.name.draw({ ...v, paint }, kite, eye);
     // the string ends where the bridle is tied, a little in front of the paper
     const tie = eye.dot(kite.mid.map((q, i) => q - lie.back[i] * kite.half1 * 0.16 - lie.nose[i] * kite.half1 * 0.06));

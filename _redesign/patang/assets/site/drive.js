@@ -218,6 +218,7 @@ export async function drive(gl, canvas, plan) {
   function frame(now) {
     if (lost) return false;
     if (dirty) measure();
+    if (window.loading?.busy) return; // nobody sees it yet
     if (level.now !== 'full' && now - last < APART) return;
     if (fence) {
       if (now - sent < LATE && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return drawn(now, true);
