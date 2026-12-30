@@ -17,7 +17,7 @@ export const IN = 1.15, // seconds, until all ten are back in her
   BACK = 2.5; // and until she stands on the table
 
 export function finale(b, full) {
-  const face = b.shape(sheet(SKIN, false, 1));
+  const face = b.shape(sheet(SKIN));
   const n = 26;
   const grain = halves(
     {

@@ -72,6 +72,8 @@ export function easel(bench) {
       yield;
     }
     strip.width = strip.height = 1;
+    bench.smooth(layer);
+    yield;
   }
   return {
     // paint is a generator: paint({ c, head, belly }), and each of the last two takes a function

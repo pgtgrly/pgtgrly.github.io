@@ -188,7 +188,7 @@ html:not(.developing, .lit) :is(.head, .room, .seam, .front .live) {
 }
 .lip {
   position: relative;
-  padding: 0.35rem 6vw 0.4rem;
+  padding: min(1rem, 1.9svh) 6vw 0;
   text-align: center;
   text-wrap: balance;
   font-size: clamp(1.09rem, 1.5vw, 1.45rem);
@@ -207,6 +207,9 @@ html:not(.developing, .lit) :is(.head, .room, .seam, .front .live) {
 :is(.lit, .developing) .landing {
   display: grid;
   grid-template-rows: auto auto minmax(12rem, 1fr);
+}
+.lip .aside {
+  margin-top: min(0.7rem, 1.3svh);
 }
 /* the name is made of ten dolls. The heading keeps their place, for whoever has it read aloud */
 :is(.lit, .developing) .landing h1 {
@@ -359,12 +362,12 @@ html:not(.developing, .lit) :is(.head, .room, .seam, .front .live) {
   background: #00000040;
 }
 .writing {
-  --ink: #3a1a0c;
-  --soft: #5b3016;
+  --ink: #2b1006;
+  --soft: #3f1d0b;
   --line: #6b371755;
   --focus: #6c1220;
-  --aside-ink: #5a2410;
-  --aside-mark: #8c2f12;
+  --aside-ink: #3a1206;
+  --aside-mark: #7a1f0c;
   color: var(--ink);
 }
 

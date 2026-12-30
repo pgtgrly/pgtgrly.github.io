@@ -34,8 +34,6 @@ export const shapes = (bench, { line, niche }, around, old) => {
     frame: niche && bench.shape(moulding(path, line.belly * 0.026, line.seam), old?.frame),
     thread: niche && bench.shape(moulding(path, line.belly * 0.011, line.seam, 6), old?.thread),
     hollow: niche && bench.shape(hollow(niche, path, line.seam), old?.hollow),
-    deep: h.deep,
-    wall: h.wall,
   };
 };
 

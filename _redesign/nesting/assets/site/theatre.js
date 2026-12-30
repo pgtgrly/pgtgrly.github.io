@@ -46,7 +46,7 @@ export function theatre(b, crew, full) {
     velvet = b.shape(curtain(6, full ? 8 : 5)),
     tevlev = b.shape(curtain(6, full ? 8 : 5, -1)),
     valance = b.shape(curtain(10, full ? 8 : 5, 1, true)),
-    face = b.shape(sheet(SKIN, false, 1));
+    face = b.shape(sheet(SKIN));
   let box = null;
   return {
     fit(niche, seam) {

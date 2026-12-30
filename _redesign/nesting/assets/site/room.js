@@ -36,8 +36,8 @@ export function room(b, full, crew) {
     n = full ? 32 : 18;
   const wall = b.shape(boards(44)),
     table = b.shape(sheet(SKIN, true, 1)),
-    flat = table,
-    face = b.shape(sheet(SKIN, false, 1)),
+    flat = b.shape(sheet(SKIN, true)),
+    face = b.shape(sheet(SKIN)),
     pot = b.shape(skittle([[0.34, 0.9], [0.44, 1], [0.5, 0.97], [0.47, 0.88], [0.44, 0.5], [0.42, 0.08], [0.34, 0], [0, 0]], n, 0.05)), // prettier-ignore
     blank = b.shape(skittle([[0, 1.27], [0.17, 1.23], [0.31, 1.1], [0.35, 0.93], [0.32, 0.77], [0.35, 0.66], [0.47, 0.5], [0.5, 0.3], [0.45, 0.1], [0.36, 0], [0, 0]], n, 0.05)), // prettier-ignore
     bristle = b.shape(

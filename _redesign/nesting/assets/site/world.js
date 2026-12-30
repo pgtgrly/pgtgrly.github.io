@@ -52,6 +52,7 @@ export function world(kit, next, held) {
     dolls,
     last = 0,
     since = 0, // seconds since the biggest doll was put on the table
+    trial = null, // somewhere small to draw, instead of the page
     closing = null, // seconds since somebody knocked at the last one
     struck = {}; // when each of the ten was hit
 
@@ -62,7 +63,7 @@ export function world(kit, next, held) {
     dolls = frames.map((f, i) => {
       if (i) return measured(f, W, H);
       // the first one stands on the table, under the words
-      const top = f.words.y + f.words.h + 0.012 * H,
+      const top = f.words.y + f.words.h + 0.022 * H,
         foot = (W > H * 0.95 ? 0.83 : 0.772) * H,
         R = min((foot - top) / 3.3, 0.36 * W);
       const line = outline({ head: 0.65 * R, belly: R, seam: -2.24 * R, foot: -3.3 * R });
@@ -71,7 +72,11 @@ export function world(kit, next, held) {
     last = dolls.length - 1;
     for (const [i, d] of dolls.entries()) {
       d.gone = frames[i].end - frames[i].top;
-      Object.assign(d, shapes(b, d, around, old?.[i]));
+      d.deep = d.line.seam - d.line.foot;
+      const turn = () => void Object.assign(d, shapes(b, d, around, old?.[i]));
+      // at first only the one that is seen, the others while she is looked at
+      if (i && !old && !held) next.add(turn, { at: i });
+      else turn();
     }
     home.size(dolls[0]);
     ten.size(dolls[0], dolls[last], v, LOW.map((k) => k * H)); // prettier-ignore
@@ -84,7 +89,6 @@ export function world(kit, next, held) {
     yield* paint.cells(LAYERS.crew, 4, 4, 16, smallThing);
     yield* paint.tile(LAYERS.wood, woodTile);
     yield* paint.skin(LAYERS.home, dolls[0].line.room, mother(dolls[0].line));
-    b.smooth();
   }
   const skins = [
     null,
@@ -99,8 +103,6 @@ export function world(kit, next, held) {
   const painted = [true];
   function* later(i) {
     yield* skins[i]();
-    yield;
-    b.smooth();
     painted[i] = true;
     if (painted.filter(Boolean).length === skins.length) paint.done();
   }
@@ -154,7 +156,7 @@ export function world(kit, next, held) {
   }
   function shell(s, k, o, { q, hall, far, run, gone = 0 }) {
     const look = { hall, far };
-    inside.draw(k, o, { bark: BARK[k], look, t: s.t, q, cheer: clip(1.6 - knocks.since[k + 1]), wave: min(knocks.since[k], knocks.since[k + 1]) }); // prettier-ignore
+    inside.draw(k, o, { bark: BARK[k], look, t: s.t, q, cheer: clip(1.6 - knocks.since[k + 1]), wave: min(knocks.since[k], knocks.since[k + 1]), pass: s.p + s.i - k, v }); // prettier-ignore
     rims.draw(o, dolls[k], v, {
       q,
       run,
@@ -166,7 +168,7 @@ export function world(kit, next, held) {
     });
   }
   function clear(s, ink) {
-    kit.onto(null);
+    kit.onto(trial);
     s.gl.clearColor(...ink, 1);
     s.gl.clear(s.gl.COLOR_BUFFER_BIT | s.gl.DEPTH_BUFFER_BIT);
   }
@@ -196,7 +198,12 @@ export function world(kit, next, held) {
         { o: now, bark: BARK[i], beyond: SUNS[min(last, i + 1)].beyond },
       ],
       dolls: [
-        { d: dolls[i], crown: dolls[i].crown + gone, words: wordsOf(s, i, gone) },
+        {
+          d: dolls[i],
+          crown: dolls[i].crown + gone,
+          words: wordsOf(s, i, gone),
+          open: i ? ease(p / 0.2) : 0,
+        },
         coming &&
           !(i + 1 === last && p < 0.3) && {
             d: coming,
@@ -356,17 +363,37 @@ export function world(kit, next, held) {
       belly.style.transform = f.leans ? `translateY(${ahead}px) rotate(${(-a).toFixed(4)}rad)` : '';
     });
   }
+  async function rehearse(s) {
+    const { gl } = s,
+      depth = gl.createRenderbuffer();
+    trial = kit.target(64, 64);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, 64, 64);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, trial.f);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, depth);
+    draw(s);
+    const drawn = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    for (let k = 0; k < 200 && gl.clientWaitSync(drawn, 0, 0) === gl.TIMEOUT_EXPIRED; k++)
+      await new Promise((go) => setTimeout(go, 16));
+    gl.deleteSync(drawn);
+    gl.deleteRenderbuffer(depth);
+    kit.drop(trial);
+    trial = null;
+  }
   // how far the page is through the studio
   const progress = (s) => clip((s.u - 0.55) / 0.95);
 
   return {
-    async ready() {
+    async ready(s) {
       await kit.ready();
       const done = next.add(first, { at: 0 });
       for (let i = 1; i < skins.length; i++) next.add(() => later(i), { at: held ? 0 : i });
       if (held) next.now();
       else await next.hurry((job) => job.at === 0);
       await done;
+      // The card gets its programs ready only when it draws with them. That happens out of sight, and nobody waits for it
+      if (!held) await rehearse(s);
     },
     size,
     draw,

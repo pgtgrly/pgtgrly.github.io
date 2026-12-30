@@ -68,7 +68,7 @@ const blend = (a, b, t) => a.map((x, i) => mix(x, b[i], t));
 const seen = (x) => Math.sqrt(clip((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)));
 
 // What lacquer.js wants to know. `from` and `to` are the hours we are between, t of the way. `halls` are the two hollows, each
-// { o, bark, beyond } or 'room'. `dolls` are the two who stand in them: { d, crown, words }
+// { o, bark, beyond } or 'room'. `dolls` are the two who stand in them: { d, crown, words, g: her size, open: from 0 to 1 her shadow goes }
 export function lighting(s, v, { from, to, t, halls, dolls, pane, dawn }) {
   const { W, H } = s,
     A = SUNS[from],
@@ -120,7 +120,9 @@ export function lighting(s, v, { from, to, t, halls, dolls, pane, dawn }) {
     }),
     girth: both((k) =>
       dolls[k]
-        ? [dolls[k].d.R * (dolls[k].g ?? 1), dolls[k].d.line.head * (dolls[k].g ?? 1), 0, 0]
+        ? [dolls[k].d.R, dolls[k].d.line.head, 0, 0].map(
+            (x) => x * (dolls[k].g ?? 1) * (1 - (dolls[k].open ?? 0)),
+          )
         : [0, 0, 0, 0],
     ),
   };

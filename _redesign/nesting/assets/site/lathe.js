@@ -42,7 +42,8 @@ export function curve(points, each = 10) {
       return [m1, m2];
     };
     const [mx, my] = [slope(0), slope(1)];
-    const n = Math.max(1, Math.round(hypot(p2[0] - p1[0], p2[1] - p1[1]) / each));
+    // a long straight stretch needs no more corners than a short one
+    const n = max(1, min(9, Math.round(hypot(p2[0] - p1[0], p2[1] - p1[1]) / each)));
     for (let j = i ? 1 : 0; j <= n; j++) {
       const t = j / n,
         t2 = t * t,
@@ -216,7 +217,7 @@ export const skittle = (points, around = 28, each = 0.06) => {
   return turned([{ kind: SKIN, points: line.map(([r, y], i) => [r, y, long[i] / long.at(-1)]) }], around);
 };
 // flat things: a square from -0.5 to 0.5 that faces us, or lies on its back
-export const sheet = (kind = SKIN, flat = false, n = 1) => {
+export const sheet = (kind = SKIN, flat = false, n = 2) => {
   const corners = [],
     faces = [];
   for (let j = 0; j <= n; j++)

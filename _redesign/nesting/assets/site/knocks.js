@@ -13,7 +13,7 @@ const MOST = 14; // flowers on one doll. Then the oldest gives up her place
 const FREE = [[1.02, 0.66], [-1.02, 0.66], [1.24, 1.3], [-1.24, 1.3], [1.1, 1.98], [-1.1, 1.98], [0.5, 0.36], [-0.5, 0.36]]; // prettier-ignore
 
 export function knocks(b) {
-  const face = b.shape(sheet(SKIN, false, 1));
+  const face = b.shape(sheet(SKIN));
   const all = []; // { i: which doll, part, x, down, kind, age }
   const since = [99, 99, 99, 99, 99];
   let free = 0;

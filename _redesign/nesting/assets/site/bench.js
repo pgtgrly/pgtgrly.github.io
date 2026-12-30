@@ -32,6 +32,8 @@ export function bench(kit, { side, layers }) {
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, steps, gl.RGBA8, side, side, layers);
+  const above = gl.createFramebuffer(),
+    into = gl.createFramebuffer();
   let runs = [],
     used = 0;
 
@@ -40,7 +42,7 @@ export function bench(kit, { side, layers }) {
       gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, EACH * 4, (first * EACH + i * 4) * 4);
   };
   function put(shape, m, look, flat) {
-    if (used >= MOST || !shape.n) return;
+    if (used >= MOST || !shape?.n) return;
     const last = runs.at(-1);
     if (last && last.shape === shape && last.flat === flat) last.many++;
     else runs.push({ shape, flat, first: used, many: 1 });
@@ -144,11 +146,18 @@ export function bench(kit, { side, layers }) {
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, skins);
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x, y, layer, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, list);
     },
-    // smaller copies of all layers. Once after some of them were painted
-    smooth() {
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, skins);
-      gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    // smaller copies of one layer, once it is painted. The card can only do that for all of them in one go, which takes long
+    smooth(layer) {
+      const spot = (kind, frame, level) => {
+        gl.bindFramebuffer(kind, frame);
+        gl.framebufferTextureLayer(kind, gl.COLOR_ATTACHMENT0, skins, level, layer);
+      };
+      for (let k = 0, w = side; k < steps - 1; k++, w >>= 1) {
+        spot(gl.READ_FRAMEBUFFER, above, k);
+        spot(gl.DRAW_FRAMEBUFFER, into, k + 1);
+        gl.blitFramebuffer(0, 0, w, w, 0, 0, w >> 1, w >> 1, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     },
     get many() {
       return used;

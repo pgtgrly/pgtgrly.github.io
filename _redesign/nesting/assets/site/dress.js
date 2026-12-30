@@ -13,7 +13,7 @@ const BRASS = [0.94, 0.64, 0.2];
 
 export function dresser(b, crew, toys, stage) {
   const { parts } = crew,
-    face = b.shape(sheet(SKIN, false, 1));
+    face = b.shape(sheet(SKIN));
 
   // two tall lights behind glass, and what is left of an antenna
   function botch(line, m, plain, s, eyes, finger) {

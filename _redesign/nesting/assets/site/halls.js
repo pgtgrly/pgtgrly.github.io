@@ -1,12 +1,12 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What each hollow holds. A ramp winds down inside every shell like the groove of a screw, and somebody is on it: the ten with
 // their letters, the audience of a talk, a library, and in the last one everybody.
-import { sin, cos, TAU, PI, random, mix, min, max, clip } from './paintbox.js';
+import { sin, cos, TAU, PI, random, mix, min, max, clip, ease } from './paintbox.js';
 import { CUT, SKIN, facing, sheet, moulding, block } from './lathe.js';
-import { turn, on, at, wide } from './place.js';
+import { turn, on, at, wide, point } from './place.js';
 import { LAYERS } from './skins.js';
 import { cell, WHITE, FLOWERS } from './atlas.js';
-import { rock, person, LETTERS } from './ten.js';
+import { rock, person, smallHalves, LETTERS } from './ten.js';
 
 const TURNS = 2.6,
   FALL = 0.25, // of a radius, with each turn
@@ -14,6 +14,8 @@ const TURNS = 2.6,
   OUTER = 0.945,
   THICK = 0.05,
   FIRST = -0.13; // so far below the rim the ramp starts
+const WHITES = [1, 1, 1];
+const opened = (h, b) => ({ upper: b.shape(h.upper), lower: b.shape(h.lower) });
 const ROW = 17; // people in one round
 const height = (a) => FIRST - ((a + PI) / TAU) * FALL; // a = 0 is straight behind
 const EDGES = [
@@ -60,11 +62,12 @@ export function halls(b, crew, full) {
     edge = b.shape(strips(around, [[[INNER, -THICK], [INNER, 0.004], [-1, 0], SKIN]])),
     rail = b.shape(strips(around, [[[INNER + 0.008, 0.052], [INNER + 0.008, 0.064], [-0.8, 0.6], SKIN], [[INNER + 0.008, -THICK * 0.62], [INNER - 0.002, -THICK * 0.42], [-1, 0], SKIN]])), // prettier-ignore
     body = b.shape(person(full ? 20 : 12)),
+    { upper, lower } = opened(smallHalves(full ? 20 : 12), b),
     book = b.shape(block()),
-    face = b.shape(sheet(SKIN, false, 1)),
+    face = b.shape(sheet(SKIN)),
     curl = b.shape(moulding(Array.from({ length: 13 }, (_, i) => [cos(i * 0.62) * (0.5 - i * 0.02), sin(i * 0.62) * (0.5 - i * 0.02), i * 0.05 - 0.3]), 0.1, 0, 4, false)); // prettier-ignore
   const dice = random(9),
-    people = Array.from({ length: 3 * ROW }, () => ({ a: dice(), size: 0.078 + 0.05 * dice(), who: Math.floor(dice() * 4), beat: dice(), dye: dice() })); // prettier-ignore
+    people = Array.from({ length: 2 * ROW }, () => ({ a: dice(), size: 0.078 + 0.05 * dice(), who: Math.floor(dice() * 4), beat: dice(), dye: dice() })); // prettier-ignore
   const spot = (o, a, size = 1, k = (INNER + OUTER) / 2) => {
     const r = o.cup.r;
     return turn(r * k * sin(a), -o.cup.y + r * height(a), o.cup.z - r * k * cos(a), size * r, -a);
@@ -91,24 +94,45 @@ export function halls(b, crew, full) {
         });
       }),
     // whoever came for the talk
-    (o, base, { t, cheer, wave }) => audience(o, base, t, cheer, wave),
-    // a library
-    (o, base) => {
+    audience,
+    // a library. The books come out to have a look, and three of them fly away
+    (o, base, how) => {
       const roll = random(23);
+      flock(o, base, how);
       for (let i = 0, a = -1.5; a < TAU + 1.6; i++) {
         const w = 0.018 + 0.016 * roll(),
           h = 0.1 + 0.06 * roll();
         a += (w + 0.004) * 1.15;
         if (behind(a)) {
-          const lean = i % 9 === 8 ? 0.2 : 0;
-          b.put(book, wide(on(spot(o, a, 1, 0.885), turn(0, 0, 0, 1, 0, -lean)), w, h, 0.075), {
-            ...base,
-            dye: COVERS[i % 5],
-            shine: 0.7,
-          });
+          const lean = i % 9 === 8 ? 0.2 : 0,
+            round = a > PI ? 1 : 0,
+            way = a - round * TAU - (round ? -1 : 1) * mix(-0.75, 0.75, (how.pass - 0.3) / 0.5),
+            out = ease(1 - Math.abs(way) / 0.13);
           b.put(
             book,
-            wide(on(spot(o, a, 1, 0.8845), turn(0, h * 0.72, 0, 1, 0, -lean)), w * 1.02, h * 0.07, 0.077),
+            wide(
+              on(spot(o, a, 1, 0.885 - 0.05 * out), turn(0, 0.03 * out, 0, 1, 0, -lean, 0.16 * out)),
+              w,
+              h,
+              0.075,
+            ),
+            {
+              ...base,
+              dye: COVERS[i % 5],
+              shine: 0.7,
+            },
+          );
+          b.put(
+            book,
+            wide(
+              on(
+                on(spot(o, a, 1, 0.8845 - 0.05 * out), turn(0, 0.03 * out, 0, 1, 0, -lean, 0.16 * out)),
+                at(0, h * 0.72, 0),
+              ),
+              w * 1.02,
+              h * 0.07,
+              0.077,
+            ),
             { ...base, dye: [0.97, 0.76, 0.34], shine: 1.2 },
           );
         }
@@ -134,8 +158,8 @@ export function halls(b, crew, full) {
       }
     },
     // everybody, and flowers
-    (o, base, { t, cheer, wave }) => {
-      audience(o, base, t, max(cheer, 0.5), wave);
+    (o, base, how) => {
+      audience(o, base, { ...how, cheer: max(how.cheer, 0.5), pass: 0 });
       const roll = random(4);
       for (let i = 0; i < (full ? 34 : 20); i++) {
         const a = -1.5 + i * 0.47 + 0.2 * roll();
@@ -148,24 +172,55 @@ export function halls(b, crew, full) {
       }
     },
   ];
-  // side by side all along the ramp, three rounds of them
-  function audience(o, base, t, cheer, wave) {
-    for (let j = 0; j < 3 * ROW; j++) {
+  function flock(o, base, { t, pass, v }) {
+    for (let n = 0; n < 3; n++) {
+      const f = (pass - 0.4 - 0.09 * n) / 0.44;
+      if (f <= 0 || f >= 1) continue;
+      const r = o.cup.r,
+        side = n % 2 ? 1 : -1,
+        from = point(spot(o, -side * 0.2 + 0.1 * n, 1, 0.8), 0, 0.06, 0),
+        z = from[2] + 0.42 * r * f,
+        edge = (0.62 * v.W * (v.D - z)) / v.D;
+      const flap = 0.5 + 0.6 * sin(t * 9 + n * 2 + f * 14),
+        fade = f > 0.86 ? 1 + (f - 0.86) / 0.14 : 0;
+      const bird = turn(mix(from[0], side * edge, f * f), from[1] + r * (0.1 * sin(f * PI) - 0.1 * f), z, r * 0.13 * min(1, f * 7), side * 0.5, -side * 0.25, 0.75); // prettier-ignore
+      for (const q of [-1, 1]) {
+        const wing = on(bird, turn(0, 0, 0, 1, 0, q * flap));
+        b.put(book, wide(on(wing, at(q * 0.3, 0, 0)), 0.6, 0.05, 0.86), { ...base, dye: COVERS[n], shine: 0.7, far: fade }); // prettier-ignore
+        b.put(book, wide(on(wing, at(q * 0.28, 0.05, 0)), 0.54, 0.05, 0.78), { ...base, dye: [1, 0.95, 0.84], shine: 0.2, far: fade }); // prettier-ignore
+      }
+    }
+  }
+  // side by side all along the ramp, two rounds of them
+  function audience(o, base, { t, cheer, wave, pass }) {
+    for (let j = 0; j < 2 * ROW; j++) {
       const p = people[j],
         a = Math.floor(j / ROW) * TAU + ((j % ROW) - ROW / 2 + 0.5 + 0.3 * p.a) * 0.128;
       const beat = Math.abs(sin(t * (3 + p.beat * 2) + p.beat * 9)) * cheer,
         hit = rock(wave - Math.abs((j % ROW) - ROW / 2) * 0.05, 0.3);
-      const m = on(spot(o, a, p.size * 1.1, 0.862), turn(0, 0.43 + 0.16 * beat, 0, 1, mix(-0.3, 0.3, p.a) + sin(t * 0.6 + j) * 0.2, 0.05 * sin(t * 1.3 + j * 2) + hit, 0)); // prettier-ignore
-      b.put(body, m, {
-        ...base,
-        cell: cell(p.who),
-        shine: 0.8,
-        dye: p.dye < 0.5 ? [1, 1, 1] : [0.86, 0.9, 1],
+      // once we have gone past they lean over the rail and look after us
+      const after = 0.34 * ease((pass - 1.02 - 0.012 * (j % ROW)) / 0.12);
+      const m = on(spot(o, a, p.size * 1.1, 0.862), turn(0, 0.43 + 0.16 * beat, 0, 1, mix(-0.3, 0.3, p.a) + sin(t * 0.6 + j) * 0.2, 0.05 * sin(t * 1.3 + j * 2) + hit, after)); // prettier-ignore
+      const look = { ...base, cell: cell(p.who), shine: 0.8, dye: p.dye < 0.5 ? [1, 1, 1] : [0.86, 0.9, 1] };
+      // while we go by they open one after the other, and out looks a smaller one: to the right above, to the left below
+      const at = ROW / 2 + (Math.floor(j / ROW) % 2 ? -1 : 1) * mix(-5.5, 5.5, (pass - 0.36) / 0.5),
+        up = ease(1 - Math.abs((j % ROW) - at) / 2.6);
+      if (up < 0.02) {
+        b.put(body, m, look);
+        continue;
+      }
+      b.put(lower, m, look);
+      b.put(body, on(m, turn(0, mix(-0.12, 0.2, up), 0, 0.6)), {
+        ...look,
+        cell: cell((p.who + 1) % 4),
+        dye: WHITES,
       });
+      b.put(upper, on(m, turn(0, 0.78 * up, 0, 1, up * 2, 0.2 * up)), look);
     }
   }
   return {
-    draw(i, o, { bark, look, t, q, cheer = 0, wave = 99 }) {
+    // pass: from 0 to 1 while this shell opens, and on to 2 while the next one does
+    draw(i, o, { bark, look, t, q, cheer = 0, wave = 99, pass = q, v }) {
       if (q < 0.1) return;
       const r = o.cup.r,
         m = wide(at(0, -o.cup.y, o.cup.z), r),
@@ -176,7 +231,7 @@ export function halls(b, crew, full) {
       for (let a = -1.7; a < TAU * 1.5; a += 0.16)
         if (behind(a))
           b.put(parts.peg, wide(spot(o, a, 1, INNER + 0.008), 0.011, 0.06, 0.011), { ...base, dye: [0.94, 0.64, 0.2] }); // prettier-ignore
-      furnish[i]?.(o, base, { t, cheer, wave });
+      furnish[i]?.(o, base, { t, cheer, wave, pass, v });
     },
     // shavings that come loose when she opens, and specks where the light comes in
     air(o, v, { q, t, look, day }) {

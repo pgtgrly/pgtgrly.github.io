@@ -19,7 +19,7 @@ export function ten(b, full) {
   const small = smallHalves(full ? 36 : 24),
     upper = b.shape(small.upper),
     lower = b.shape(small.lower),
-    flat = b.shape(sheet(SKIN, true, 1)),
+    flat = b.shape(sheet(SKIN, true)),
     plank = b.shape(block()),
     patches = LETTERS.map(() => null);
   let slots = { first: [], last: [] },

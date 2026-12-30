@@ -30,7 +30,7 @@ export function studio(b, crew, full) {
   const { parts } = crew;
   const n = full ? 20 : 12,
     body = b.shape(person(n)),
-    face = b.shape(sheet(SKIN, false, 1)),
+    face = b.shape(sheet(SKIN)),
     gem = b.shape(ball(3, 6)),
     funnel = b.shape(skittle([[0, 1], [0.5, 1], [0.46, 0.86], [0.16, 0.4], [0.11, 0], [0, 0]], n, 0.08)), // prettier-ignore
     chip = b.shape(moulding([[-0.5, 0.1, 0], [-0.2, -0.12, 0.1], [0.16, -0.06, -0.08], [0.45, 0.16, 0]], 0.11, 0, 5, false)); // prettier-ignore
