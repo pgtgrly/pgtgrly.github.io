@@ -1,5 +1,5 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# For a short time only: looks at the ruins of claude/ruins in a real browser, thirteenth round, on the newest master: what takes long. This branch goes away again.
+# For a short time only: looks at the ruins of claude/ruins in a real browser, the live page, once. This branch goes away again.
 name: The full check of ruins, in parts
 on:
   push:
@@ -14,22 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { rounds: 'stops', only: '0', at: claude/ruins }
-          - { rounds: 'stops', only: '1', at: claude/ruins }
-          - { rounds: 'stops', only: '2,3', at: claude/ruins }
-          - { rounds: 'stops', only: '4,5', at: claude/ruins }
-          - { rounds: 'stops', only: '6,7', at: claude/ruins }
-          - { rounds: 'stops', only: '8,9', at: claude/ruins }
-          - { rounds: 'phone,touch', only: '', at: claude/ruins }
-          - { rounds: 'lists', only: '', at: claude/ruins }
-          - { rounds: 'plain', only: '0', at: claude/ruins }
-          - { rounds: 'plain', only: '1,2', at: claude/ruins }
-          - { rounds: 'still,keyboard', only: '', at: claude/ruins }
-          - { rounds: 'inside,counts', only: '', at: claude/ruins }
-          - { rounds: 'lock', only: '', at: claude/ruins }
-          - { rounds: 'hands', only: '0', at: claude/ruins }
-          - { rounds: 'hands', only: '1', at: claude/ruins }
-          - { rounds: 'hands', only: '2,3', at: claude/ruins }
+          - { rounds: 'live', only: 'low phone', at: claude/ruins }
+          - { rounds: 'live', only: 'low desktop', at: claude/ruins }
+          - { rounds: 'live', only: 'full phone', at: claude/ruins }
+          - { rounds: 'live', only: 'full desktop', at: claude/ruins }
     steps:
       - uses: actions/checkout@v6
         with:
@@ -71,6 +59,7 @@ jobs:
           function whole(quick, light) {''')
           open(p, 'w').write(s)
           EOF
+          if [ "$ROUNDS" = live ]; then mkdir -p look && cp checker/look/live.mjs look/ && node look/live.mjs $ONLY; exit 0; fi
           if [ "$ROUNDS" = slow ]; then
             _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
             for i in $(seq 90); do A=$(grep -o 'http://[^/ ]*' see.txt | head -1) && [ -n "$A" ] && break; sleep 2; done
@@ -86,8 +75,8 @@ jobs:
           grep -v 'is not code' check.txt | tail -80
           echo "not code: $(grep -c 'is not code' check.txt)"
       - uses: actions/upload-artifact@v4
-        if: matrix.rounds == 'stops'
+        if: matrix.rounds == 'live'
         with:
-          name: shots
+          name: shots-${{ strategy.job-index }}
           path: shots
           retention-days: 3
