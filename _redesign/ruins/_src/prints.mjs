@@ -40,8 +40,23 @@ for (const [way, from] of [
   // a tablet held upright has a first picture of its own, in between
   for (const u of way === 'up' ? ['mid', ...PLACES] : PLACES) {
     const { nx, ny, p, m } = JSON.parse(readFileSync(`${from}/${u}.json`, 'utf8')),
-      z = new Float32Array(new Uint8Array(readFileSync(`${from}/${u}.f32`)).buffer);
-    // far things need less care than near ones: the logarithm of the distance, in steps of 1/6000, and only its changes
+      all = new Float32Array(new Uint8Array(readFileSync(`${from}/${u}.f32`)).buffer);
+    // A wire or a lamp that hangs in front of the city would be drawn out like toffee as soon as you move. What is thin gets the
+    // distance of what is behind it: everything grows farther by two meshes, and then as much nearer again.
+    const spread = (from, pick) => {
+      const to = new Float32Array(from.length);
+      for (let j = 0; j <= ny; j++)
+        for (let i = 0; i <= nx; i++) {
+          let v = from[j * (nx + 1) + i];
+          for (let b = Math.max(0, j - 2); b <= Math.min(ny, j + 2); b++)
+            for (let a = Math.max(0, i - 2); a <= Math.min(nx, i + 2); a++)
+              v = pick(v, from[b * (nx + 1) + a]);
+          to[j * (nx + 1) + i] = v;
+        }
+      return to;
+    };
+    const z = spread(spread(all, Math.max), Math.min);
+    // far things need less care than near ones: the logarithm of the distance, in steps of 1/4000, and only its changes
     const net = new Int16Array(z.length);
     let last = 0;
     z.forEach((v, i) => {

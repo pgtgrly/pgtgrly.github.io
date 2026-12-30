@@ -191,7 +191,8 @@ function relief({ u, nx, ny, p, m, far }) {
     h = ny + 3,
     data = new Float32Array(w * h * KNOT),
     OVER = 0.5,
-    BEHIND = 14; // metres
+    BEHIND = 14, // metres
+    BESIDE = 9;
   const sorted = [...far].sort((a, b) => a - b),
     near = Math.log(sorted[floor(sorted.length * 0.02)]),
     wide = Math.log(max(sorted[floor(sorted.length * 0.9)], 20)) - near;
@@ -208,9 +209,11 @@ function relief({ u, nx, ny, p, m, far }) {
         y = (((b / ny) * 2 - 1 + oy + p[9]) / p[5]) * d,
         high = m[13] + (m[5] * y - m[9] * d) * (real / d);
       // what lies at your feet goes on under you and behind you
-      const under = j ? 0 : BEHIND / hypot(m[8], m[10]);
+      const under = j ? 0 : BEHIND / hypot(m[8], m[10]),
+        beside = ox * 2 * BESIDE;
       for (let k = 0; k < 3; k++)
-        data[q++] = m[k] * x + m[4 + k] * y - m[8 + k] * d + m[12 + k] + (k === 1 ? 0 : under * m[8 + k]);
+        data[q++] =
+          m[k] * (x + beside) + m[4 + k] * y - m[8 + k] * d + m[12 + k] + (k === 1 ? 0 : under * m[8 + k]);
       data[q++] = a / nx - ox / 2;
       data[q++] = 1 - b / ny + oy / 2 - (j ? 0 : 0.16);
       data[q++] = min(1, max(0, (Math.log(d) - near) / wide));
@@ -382,6 +385,9 @@ export async function hang() {
     const k = max(high, (u ? 1.05 : 1) / across);
     return [across * k, k];
   }
+  // how far into a picture you can walk, in parts of its middle distance, before it stretches: in at the gate more than half way,
+  // hardly at all where you only look over at the star in passing
+  const bears = (u, way) => (!u ? 0.62 : u > 2 && u < 4 && u % 1 ? 0.05 : way < 0 ? 0.1 : 0.22);
   // Where the eye is. s: from 0, at the place of this picture, to 1, gone from there. You always walk ahead, out of the last
   // picture and up to the next, and lean a little to where the other one lies, as far as the relief bears it.
   function stand(p, s, to, way) {
@@ -390,8 +396,7 @@ export async function hang() {
       d = [0, 1, 2].map((i) => to.m[12 + i] - m[12 + i]),
       along = (i) => d[0] * m[i] + d[1] * m[i + 1] + d[2] * m[i + 2],
       hold = (v, k) => max(-k * middle, min(k * middle, v)) * s * calm,
-      ahead =
-        min(middle * (p.u ? (way < 0 ? 0.13 : 0.24) : 0.62), max(5, hypot(...d) * 0.6)) * s * way * calm,
+      ahead = min(middle * bears(p.u, way), max(5, hypot(...d) * 0.6)) * s * way * calm,
       side = hold(along(0), 0.035),
       up = hold(along(4), p.u > 4.9 ? 0.12 : 0.03),
       turn = -(to.m[8] * m[0] + to.m[9] * m[1] + to.m[10] * m[2]);
