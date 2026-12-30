@@ -49,7 +49,7 @@ vec3 thrown(vec3 P, vec3 N) {
   vec2 q = onLamp(hit);
   float in1 = step(max(abs(q.x), abs(q.y)), 1.0);
   if (P.z < lampC.z - 0.01) in1 *= hole.w * smoothstep(1.06, 0.9, length(hit.xy - hole.xy) / hole.z);
-  return played(q * 0.5 + 0.5, 0.6) * max(0.0, dot(N, normalize(throwA.xyz - P))) * in1 * throwA.w;
+  return played(q * 0.5 + 0.5, 0.6) * smoothstep(0.04, 0.3, dot(N, normalize(throwA.xyz - P))) * max(0.0, dot(N, normalize(throwA.xyz - P))) * in1 * throwA.w;
 }
 vec3 second(vec3 P, vec3 N, float soft) {
   vec3 L = spot.xyz - P;

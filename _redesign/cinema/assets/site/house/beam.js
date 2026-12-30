@@ -24,7 +24,7 @@ in vec3 P;
 out vec4 o;
 ${FILM}
 ${NOISE}
-#define STEPS ${fine ? 14 : 5}
+#define STEPS ${fine ? 14 : 6}
 void main() {
   vec3 d = normalize(P - eye);
   // inside the four slanted walls: |x - x at this depth| < half the size at this depth
@@ -44,7 +44,8 @@ void main() {
   if (d.z > 0.0) t1 = min(t1, (lens.z - 0.2 - eye.z) / d.z);
   float l = t1 - t0;
   if (l <= 0.0) { o = vec4(0); return; }
-  float jump = hash1(gl_FragCoord.xy);
+  // a pattern of the screen instead of chance: it does not show as grain
+  float jump = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
   vec3 c = vec3(0);
   for (int i = 0; i < STEPS; i++) {
     float t = t0 + l * (float(i) + jump) / float(STEPS);
@@ -52,7 +53,7 @@ void main() {
     float k = (lens.z - p.z) / lens.z;
     vec2 q = ((p.xy - lens.xy) / k + lens.xy - cloth.xy) / cloth.zw;
     vec2 e = 1.0 - smoothstep(0.93, 1.0, abs(q));
-    float smoke = mist(p.xy * 0.55 + vec2(how.y * 0.11, p.z * 0.4 - how.y * 0.07)) * 0.75 + mist(p.xz * 1.5 + how.y * 0.16) * 0.42;
+    float smoke = mist(p.xy * 0.5 + vec2(how.y * 0.11, p.z * 0.16 - how.y * 0.07)) * 0.75 + mist(q * 5.0 + vec2(how.y * 0.13, p.z * 0.1)) * 0.42;
     smoke = smoke * smoke * 1.8 + 0.12;
     vec3 f = textureLod(film, q * 0.5 + 0.5, how.z).rgb;
     c += f * f * (smoke * e.x * e.y / (0.25 + k * k));

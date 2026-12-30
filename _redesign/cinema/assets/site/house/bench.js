@@ -3,11 +3,11 @@
 // stand on the widest strip. Botch has the scissors, and Fetch has got into the film.
 import { shapes } from './mesh.js';
 import { board } from './board.js';
-import { BLACK, BRASS, DARKWOOD, STEEL } from './stuff.js';
+import { BLACK, BRASS, CANVAS, DARKWOOD, STEEL } from './stuff.js';
 import { FRAMES } from './layers.js';
 import { TAU, chain, clamp, luck, mix, move, scale, turn } from './sums.js';
 
-const COLOURS = [[1, 0.72, 0.3], [0.45, 0.78, 1], [1, 0.42, 0.24], [0.5, 1, 0.76], [1, 0.58, 0.72], [1, 0.9, 0.62], [0.72, 0.6, 1]]; // prettier-ignore
+const COLOURS = [[1, 0.7, 0.24], [0.3, 0.68, 1], [1, 0.32, 0.16], [0.3, 0.95, 0.7], [1, 0.42, 0.62], [1, 0.86, 0.5], [0.6, 0.46, 1]]; // prettier-ignore
 const LOW = 0.95; // how high the table is
 
 export function bench(w) {
@@ -35,7 +35,7 @@ export function bench(w) {
         -t,
         0.035 * Math.cos((q - 0.5) * 2.6) + 0.02 * Math.sin(t * TAU),
       ];
-      b.skin(3, N >> 1, at, { c: [1, 1, 1], tile: FRAMES, cut: 1, gloss: 0.6, glow: 0.55 }, { us: 1, vs: 2 });
+      b.skin(3, N >> 1, at, { c: [1, 1, 1], tile: FRAMES, cut: 1, gloss: 0.6, glow: 0.2 }, { us: 1, vs: 1 });
     }, 260);
     parts.room = make((b) => {
       // the wall of light: panes in a frame of dark wood
@@ -45,11 +45,37 @@ export function bench(w) {
         for (let j = 0; j < 4; j++) {
           const x = -A - 1.5 + (i + 0.5) * w1,
             y = 0.4 + j * 1.75;
-          b.skin(4, 4, (q, t) => [x + (q - 0.5) * w1 * 0.92, y + (t - 0.5) * 1.62, -7.6], (q, t) => ({ c: [1, mix(0.62, 0.8, t), mix(0.3, 0.5, t)], glow: 0.07 + 0.13 * Math.sin(q * Math.PI) * Math.sin(t * Math.PI), gloss: 0.8 })); // prettier-ignore
+          b.skin(4, 4, (q, t) => [x + (q - 0.5) * w1 * 0.92, y + (t - 0.5) * 1.62, -7.6], (q, t) => ({ c: [1, mix(0.78, 0.94, t), mix(0.56, 0.84, t)], glow: 0.05 + 0.09 * Math.sin(q * Math.PI) * Math.sin(t * Math.PI), gloss: 0.8 })); // prettier-ignore
           b.box(x, y - 0.87, -7.55, w1, 0.12, 0.14, DARKWOOD, 0.02);
           b.box(x - w1 / 2, y, -7.55, 0.12, 1.75, 0.14, DARKWOOD, 0.02);
         }
-      b.box(0, -1.2, -4, A * 2 + 6, 0.1, 9, { c: [0.16, 0.07, 0.08], gloss: 0 }, 0);
+      b.box(
+        0,
+        -1.2,
+        -4,
+        A * 2 + 6,
+        0.1,
+        9,
+        { ...DARKWOOD, c: [0.3, 0.12, 0.1], gloss: 0.2, us: 3, vs: 3 },
+        0,
+      );
+      // baskets on wheels, with film falling over the edge
+      for (let i = 0; i < (upright ? 3 : 7); i++) {
+        const x = (i - (upright ? 1 : 3)) * 1.9 + 0.3,
+          z = -1.9 - 0.7 * (i % 2);
+        b.at(chain(move(x, -1.15, z), turn('y', 0.3 * (luck(i) - 0.5))), () => {
+          b.box(0, 0.75, 0, 1.45, 1.3, 1.0, { ...CANVAS, c: [0.82, 0.66, 0.44] }, 0.06);
+          for (const q of [-1, 1])
+            b.box(q * 0.74, 0.76, 0, 0.07, 1.42, 1.06, { ...DARKWOOD, c: [0.62, 0.3, 0.16] }, 0.015);
+          b.box(0, 1.42, 0.5, 1.5, 0.08, 0.08, { ...DARKWOOD, c: [0.62, 0.3, 0.16] }, 0.015);
+          for (let k = 0; k < 7; k++) {
+            const u = (luck(i * 9 + k) - 0.5) * 1.2,
+              l = 0.4 + 0.6 * luck(k + i * 3),
+              c = COLOURS[(k + i * 2) % COLOURS.length];
+            b.at(chain(move(u, 1.46, 0.1), turn('y', (luck(k) - 0.5) * 0.8)), () => b.skin(2, 7, (q, t) => { const a = Math.min(1, t * 2) * Math.PI * 0.62, down = Math.max(0, t - 0.5) * 2 * l; return [(q - 0.5) * 0.3, Math.sin(a) * 0.26 - down, 0.2 - Math.cos(a) * 0.36]; }, { c, tile: FRAMES, cut: 1, gloss: 0.7, glow: 0.12 }, { flip: true, vs: 1.6 })); // prettier-ignore
+          }
+        });
+      }
       // rails with pegs that everything hangs from
       for (const z of [-0.9, -2.2, -3.5, -4.8, -6.1]) {
         b.rod([-A - 2, 5.7, z], [A + 2, 5.7, z], 0.05, BRASS, { seg: 7 });
@@ -68,7 +94,9 @@ export function bench(w) {
         }
       // the table: lit from below, with cans and reels on it
       b.box(0, LOW - 0.1, 0.1, A * 2 + 1.4, 0.14, 1.5, { ...DARKWOOD, c: [0.5, 0.26, 0.14] }, 0.03);
-      b.box(0, LOW - 0.02, 0.1, A * 1.2, 0.03, 0.9, { c: [1, 0.8, 0.52], glow: 0.2, gloss: 0.9 }, 0.0);
+      b.box(0, LOW - 0.02, 0.1, A * 1.2, 0.03, 0.9, { c: [1, 0.86, 0.64], glow: 0.13, gloss: 0.9 }, 0.0);
+      // what is being cut: pieces laid out on the light, and a reel
+      for (let i = 0; i < 5; i++) b.at(chain(move((i - 2) * A * 0.24, LOW + 0.012, 0.12 + 0.24 * (luck(i + 4) - 0.5)), turn('y', 1.57 + 0.5 * (luck(i) - 0.5)), turn('x', -Math.PI / 2)), () => b.card([[-0.15, -0.5, 0], [0.15, -0.5, 0], [0.15, 0.5, 0], [-0.15, 0.5, 0]], { c: COLOURS[i], tile: FRAMES, cut: 1, glow: 0.16, gloss: 0.8 }, [0, 0, 1, 1.6])); // prettier-ignore
       for (let i = 0; i < (upright ? 5 : 11); i++) {
         const x = (luck(i * 7) - 0.5) * A * 2.1,
           z = -0.25 + 0.6 * luck(i + 3),
@@ -139,7 +167,7 @@ export function bench(w) {
     lampU: [A + 1.4, 0, 0],
     lampV: [0, 3.2, 0],
     lampN: [0, 0, 1],
-    lampK: [5.5, 0, 0, 0.35],
+    lampK: [6.5, 0, 0, 0.35],
     spot: [-A * 0.72, 4.4, -1.2, 7],
     spotK: [1, 0.16, 0.06, 5],
     above: [0.16, 0.05, 0.05],

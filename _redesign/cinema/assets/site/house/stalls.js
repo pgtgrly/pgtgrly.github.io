@@ -220,6 +220,7 @@ export function stalls(w) {
   own.values = (cam) => {
     const e = own.engineAt(),
       out = nose > -0.3 && nose < 46,
+      under = out && nose > 8,
       lamp = through(e, [0, LAMP[1], 1.6]),
       glow = 0.4 + 0.6 * smooth(own.open / 2);
     return {
@@ -233,11 +234,20 @@ export function stalls(w) {
       lampV: [0, (r.top - r.low) / 2, 0],
       lampN: [0, 0, 1],
       lampK: [17, 0.35, w.film.fuzz, 0.42],
-      spot: out ? [...lamp, 9] : [-r.a * 0.62, r.stage + 1.9, 3.5, 4.2],
-      spotK: out ? [1, 0.82, 0.5, 5.5 * lit] : [1, 0.6, 0.26, 2.4 * glow],
+      spot: under
+        ? [...through(e, [0, -0.7, -6.7]), 11]
+        : out
+          ? [...lamp, 9]
+          : [-r.a * 0.62, r.stage + 1.9, 3.5, 4.2],
+      // the fire in it lights everybody that it goes over
+      spotK: under
+        ? [1, 0.42, 0.13, 9 * lit * step(8, 15, nose) * step(r.eye + 13, r.eye + 7, nose)]
+        : out
+          ? [1, 0.82, 0.5, 5.5 * lit * step(8.4, 6, nose)]
+          : [1, 0.6, 0.26, 2.4 * glow],
       above: dye[1].map((q) => 0.012 + 0.05 * q),
       below: over([0.12, 0.062, 0.026], dye[1], 0.05),
-      haze: [0.012, 0.9, 0.35, 0],
+      haze: [cam.z[2] < 0 && cam.eye[2] > 0.3 ? 0.006 : 0.012, 0.9, 0.35, 0],
       throwA: [...r.lens, 2.6],
       hole: rag.hole(),
       dyes,
@@ -426,7 +436,7 @@ export function stalls(w) {
         eye: cam.eye,
         film: w.film,
         bright: 1,
-        how: [0.009, own.time, w.film.fuzz * 0.55, 1],
+        how: [0.011, own.time, w.film.fuzz * 0.4, 1],
       });
     steam.put(w.P);
     w.P.draw(cam, frame);
@@ -449,8 +459,11 @@ export function stalls(w) {
   });
   own.paper = (cam, box) =>
     paper.put(cam, box, 0.9, cam.f, {
-      above: [0.34, 0.31, 0.27],
-      below: [0.3, 0.27, 0.23],
+      above: [1.25, 1.14, 0.96],
+      below: [1.0, 0.9, 0.74],
+      lampK: [0, 0, 0, 1],
+      spotK: [0, 0, 0, 0],
+      throwA: [0, 0, 0, 0],
       haze: [0, 0, 0, 0],
     });
 

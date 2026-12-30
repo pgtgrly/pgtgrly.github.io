@@ -164,6 +164,9 @@ html:not(.lit) .live {
 .studio a {
   text-decoration-color: var(--main);
 }
+.lit :is(.studio, .talks, .end) .words {
+  padding-top: calc(var(--pad) + 0.7rem);
+}
 .lit .writing .words {
   padding-inline: calc(var(--pad) + 1.1rem);
 }

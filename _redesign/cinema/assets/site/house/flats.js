@@ -235,50 +235,57 @@ function moon(c) {
   cloud(128, 390, 0.95);
   cloud(388, 390, 0.8);
 }
-// four pictures on a strip, one above the other, each with four holes on either side
+// four pictures on a strip, one above the other, each with four holes on either side. They have no colour: the dye gives it
 function frames(c) {
-  c.fillStyle = '#0c0708';
+  c.fillStyle = '#0a0708';
   c.fillRect(0, 0, S, S);
   for (let i = 0; i < 4; i++) {
-    const y = i * 128 + 7,
-      x = 74,
-      w = S - 148,
-      h = 114;
+    const y = i * 128 + 6,
+      x = 72,
+      w = S - 144,
+      h = 116,
+      disc = (px, py, r, colour) => {
+        c.fillStyle = colour;
+        c.beginPath();
+        c.ellipse(x + w * px, y + h * py, r * 2.42, r, 0, 0, 7); // the strip is narrower than the tile
+        c.fill();
+      };
     c.save();
     c.beginPath();
     c.roundRect(x, y, w, h, 9);
     c.clip();
     c.fillStyle = run(c, 0, y, 0, y + h, [
-      [0, '#6b3a10'],
-      [0.6, '#f3b04a'],
-      [1, '#7c3c12'],
+      [0, '#8d8780'],
+      [0.62, '#ffffff'],
+      [1, '#a39a90'],
     ]);
     c.fillRect(x, y, w, h);
-    c.fillStyle = '#fff3c4';
-    c.beginPath();
-    c.arc(x + w * 0.76, y + 30, 17, 0, 7);
-    c.fill();
-    c.fillStyle = '#3a1808';
-    for (let k = 0; k < 9; k++) c.fillRect(x + k * 42, y + 62 - 34 * luck(k + 2), 38, 90);
-    // the engine, a little bigger in each
-    const r = 20 + i * 5;
-    c.fillStyle = '#160807';
-    c.beginPath();
-    c.arc(x + w * 0.42, y + 70, r, 0, 7);
-    c.rect(x + w * 0.42 - 7, y + 40 - i * 7, 14, 30);
-    c.rect(x + w * 0.42 - r * 1.2, y + 76, r * 2.4, 50);
-    c.fill();
-    c.fillStyle = '#fffbe0';
-    c.beginPath();
-    c.arc(x + w * 0.42, y + 70, 7 + i, 0, 7);
-    c.fill();
+    const black = '#17100f';
+    if (i === 3) {
+      // a face with a tall hat
+      disc(0.5, 0.62, 30, black);
+      c.fillRect(x + w * 0.32, y + 12, w * 0.36, 44);
+      c.fillRect(x + w * 0.22, y + 48, w * 0.56, 8);
+      disc(0.43, 0.6, 7, '#fff');
+      disc(0.57, 0.6, 7, '#fff');
+      c.fillRect(x + w * 0.2, y + 98, w * 0.6, 20);
+    } else {
+      disc(0.8, 0.24, 13, '#fff');
+      c.fillStyle = '#4c4340';
+      for (let k = 0; k < 7; k++) c.fillRect(x + k * 54, y + 56 - 30 * luck(k + 2), 44, 90);
+      const r = [13, 22, 34][i];
+      disc(0.42, 0.66, r, black);
+      c.fillRect(x + w * 0.42 - r * 0.7, y + 74 - r * 1.75, r * 1.4, r);
+      c.fillRect(x + w * 0.42 - r * 2.7, y + 84, r * 5.4, 40);
+      disc(0.42, 0.66, r * 0.42, '#fff');
+    }
     c.restore();
   }
   c.globalCompositeOperation = 'destination-out';
   for (let i = 0; i < 16; i++)
-    for (const x of [22, S - 50]) {
+    for (const x of [18, S - 54]) {
       c.beginPath();
-      c.roundRect(x, i * 32 + 7, 28, 18, 5);
+      c.roundRect(x, i * 32 + 8, 36, 16, 5);
       c.fill();
     }
   c.globalCompositeOperation = 'source-over';

@@ -8,7 +8,8 @@ import { DAMASK, FRAMES, IRON } from './layers.js';
 import { TAU, chain, clamp, luck, mix, move, scale, turn } from './sums.js';
 
 const CASE = { c: [0.12, 0.26, 0.3], tile: IRON, bump: 0.5, gloss: 0.7, metal: 0.15 },
-  REEL = { c: [0.84, 0.86, 0.92], metal: 1, gloss: 0.74 },
+  REEL = { c: [0.62, 0.64, 0.72], metal: 0.85, gloss: 0.8 },
+  RIM = { c: [1, 0.62, 0.22], metal: 0.9, gloss: 0.8 },
   CELL = { c: [0.12, 0.07, 0.07], gloss: 0.92 };
 const FLAT = turn('x', Math.PI / 2); // what was up now looks at the visitor
 
@@ -34,7 +35,7 @@ export function booth(w) {
     parts.reel = make((b) => {
       for (const z of [-0.34, 0.34])
         b.at(chain(move(0, 0, z), FLAT), () => {
-          b.lathe([[R - 0.2, -0.02], [R, -0.02], [R + 0.05, 0], [R, 0.03], [R - 0.2, 0.03], [R - 0.21, 0], [R - 0.2, -0.02]], n, REEL); // prettier-ignore
+          b.lathe([[R - 0.2, -0.02], [R, -0.02], [R + 0.05, 0], [R, 0.03], [R - 0.2, 0.03], [R - 0.21, 0], [R - 0.2, -0.02]], n, RIM); // prettier-ignore
           b.lathe(
             [
               [0.16, -0.02],
@@ -170,7 +171,27 @@ export function booth(w) {
         for (let i = 0; i < 22; i++) {
           const x = -10 + i * 0.95 + 0.3 * luck(i + j * 9);
           if (luck(i * 3 + j) > 0.8) continue;
-          b.at(chain(move(x, 0.72 + j * 1.9, -4.6), FLAT), () => b.lathe([[0, 0.07], [0.4, 0.07], [0.43, 0.05], [0.43, -0.07]].reverse(), fine ? 18 : 10, { ...STEEL, c: [0.6 + 0.3 * luck(i), 0.55, 0.45] })); // prettier-ignore
+          b.at(chain(move(x, 0.72 + j * 1.9, -4.6), FLAT), () =>
+            b.lathe(
+              [
+                [0, 0.07],
+                [0.4, 0.07],
+                [0.43, 0.05],
+                [0.43, -0.07],
+              ].reverse(),
+              fine ? 24 : 16,
+              {
+                ...STEEL,
+                c: [
+                  [0.7, 0.66, 0.6],
+                  [0.86, 0.5, 0.24],
+                  [0.36, 0.56, 0.6],
+                  [0.7, 0.3, 0.24],
+                ][Math.floor(luck(i * 7 + j) * 4)],
+              },
+            ),
+          );
+          b.box(x, 0.72 + j * 1.9, -4.515, 0.36, 0.2, 0.02, { c: [0.96, 0.86, 0.64], gloss: 0.2 }, 0); // prettier-ignore
         }
       }
     });
@@ -179,12 +200,12 @@ export function booth(w) {
       (b) =>
         b.skin(
           1,
-          6,
-          (q, t) => [(q - 0.5) * 0.66, t, 0],
-          { c: [1, 1, 1], tile: FRAMES, cut: 1, gloss: 0.9, glow: 0.1 },
-          { us: 1, vs: 1.5 },
+          1,
+          (q, t) => [(q - 0.5) * 0.66, (t - 0.5) * 0.19, 0],
+          { c: [1, 1, 1], tile: FRAMES, cut: 1, gloss: 0.9, glow: 0.12 },
+          { us: 1, vs: 0.125 },
         ),
-      60,
+      90,
     );
     parts.gate = make((b) => b.card([[-1.5, 0.4, 0.1], [1.5, 0.4, 0.1], [1.5, 3.4, 0.1], [-1.5, 3.4, 0.1]], { c: [1, 1, 1] }, [-1, -1, 1, 1])); // prettier-ignore
     parts.crank = make((b) => {
@@ -237,11 +258,11 @@ export function booth(w) {
       lampU: [1.5, 0, 0],
       lampV: [0, 1.5, 0],
       lampN: [0, 0, 1],
-      lampK: [5 * beat, 0.6, w.film.fuzz, 0.5],
+      lampK: [9 * beat, 0.7, w.film.fuzz, 0.3],
       spot: [upright ? -2.6 : -4.5, 7.6, 4.2, 11],
       spotK: [1, 0.76, 0.46, 3.4 * beat],
-      above: [0.34, 0.36, 0.44],
-      below: [0.46, 0.27, 0.17],
+      above: [0.2, 0.22, 0.3],
+      below: [0.34, 0.18, 0.1],
       haze: [0.008, 0.4, 0.2, 0],
       throwA: [0, 0, 0, 0],
       hole: [0, 0, 0, 0],
@@ -249,7 +270,31 @@ export function booth(w) {
   };
   // the way of the film: down from the upper reel, over the first sprocket, through the gate, a loop, and up onto the lower reel
   const X = upright ? -1.42 : -2.1,
-    way = [[TOP[0] - R * 0.92, TOP[1] - 0.3], [X - 0.1, 5.1], [X, 4.4], [X - 0.24, 3.6], [X, 2.7], [X, 1.4], [X, 0.3], [X - 0.32, -0.4], [X + 0.1, -1.0], [LOW[0] - 0.95, LOW[1] - 0.2]]; // prettier-ignore
+    way = [[TOP[0] - R * 0.8, TOP[1] + 0.75], [TOP[0] - R * 0.96, TOP[1] - 0.4], [X - 0.16, 5.2], [X + 0.02, 4.42], [X + 0.12, 4.0], [X - 0.36, 3.5], [X, 2.7], [X, 1.9], [X, 1.0], [X - 0.36, 0.7], [X + 0.02, 0.2], [X + 0.16, -0.3], [X - 0.1, -1.0], [LOW[0] - 1.45, LOW[1] - 0.4]], // prettier-ignore
+    PITCH = 0.352; // of a picture
+  // the same line in equal steps: [x, y, which way]
+  const line = [];
+  {
+    const at = (i) => way[clamp(i, 0, way.length - 1)],
+      curve = (t) => {
+        const i = Math.min(way.length - 2, Math.floor(t)),
+          k = t - i,
+          [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+        return [0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * k + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * k * k + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * k ** 3)); // prettier-ignore
+      };
+    let last = curve(0),
+      left = 0;
+    for (let i = 1; i <= 900; i++) {
+      const p = curve((i / 900) * (way.length - 1)),
+        d = Math.hypot(p[0] - last[0], p[1] - last[1]);
+      left += d;
+      if (left >= PITCH / 8) {
+        line.push([...p, Math.atan2(last[0] - p[0], -(last[1] - p[1]))]);
+        left = 0;
+      }
+      last = p;
+    }
+  }
   own.draw = (cam) => {
     for (const it of Object.values(parts)) if (it.many) it.n = 0;
     S.draw(parts.body);
@@ -262,15 +307,14 @@ export function booth(w) {
     parts.reel.add(low);
     parts.wound.add(chain(low, scale(0.98, 0.98, 1)));
     for (const [x, y, d] of [[X + 0.36, 4.42, 1], [X + 0.36, 0.2, -1]]) parts.wheel.add(chain(move(x, y, 0), turn('z', d * ran * 4))); // prettier-ignore
-    for (let i = 0; i < way.length - 1; i++) {
-      const [a, b] = [way[i], way[i + 1]],
-        l = Math.hypot(b[0] - a[0], b[1] - a[1]),
-        parts_ = Math.max(1, Math.round(l / 0.66));
-      for (let k = 0; k < parts_; k++) {
-        const q = (k + ((ran * 1.4) % 1)) / parts_;
-        if (q > 1) continue;
-        parts.metre.add(chain(move(mix(a[0], b[0], q), mix(a[1], b[1], q), 0), turn('z', Math.atan2(-(b[0] - a[0]), b[1] - a[1])), turn('y', 0.5), scale(1, (l / parts_) * 1.02, 1)), [1, 0.86, 0.6, 1.5]); // prettier-ignore
-      }
+    for (let i = 0; i + 4 < line.length; i += 4) {
+      const [x, y, a] = line[Math.min(line.length - 1, i + Math.floor(((ran * 2.2) % 1) * 4))];
+      parts.metre.add(chain(move(x, y, 0), turn('z', a), turn('y', 0.62)), [
+        1,
+        0.86,
+        0.6,
+        1 + 1.6 * (y > 0.8 && y < 3.2),
+      ]);
     }
     // Fetch runs in the upper reel, and that is what turns it
     const run = ran * 2.1,

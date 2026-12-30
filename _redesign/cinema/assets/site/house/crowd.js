@@ -46,7 +46,7 @@ export function crowd(S, places, { fine, most }) {
       most,
     );
     close[name] = S.many(
-      make((b) => draw(b, fine ? 22 : 14)),
+      make((b) => draw(b, fine ? 30 : 22)),
       40,
     );
   }
@@ -241,10 +241,9 @@ export function crowd(S, places, { fine, most }) {
         }
         if (q.off) {
           const { p, a } = q.off;
-          on[q.hat].add(
-            chain(move(...p), turn('y', a[1]), turn('x', a[0]), turn('z', a[2]), scale(q.size)),
-            q.felt,
-          );
+          (Math.hypot(p[0] - cam.eye[0], p[1] - cam.eye[1], p[2] - cam.eye[2]) < fineTo * 1.6 ? close : on)[
+            q.hat
+          ].add(chain(move(...p), turn('y', a[1]), turn('x', a[0]), turn('z', a[2]), scale(q.size)), q.felt);
         }
       }
     },

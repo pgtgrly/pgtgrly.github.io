@@ -151,7 +151,8 @@ void main() {
     float det = dot(px, r1), hx = dFdx(T.a), hy = dFdy(T.a);
     vec3 g = sign(det) * (hx * r1 + hy * r2) * where.w * 0.5;
     // seen from the side a relief would only sparkle
-    g *= min(1.0, 0.85 * abs(det) / max(length(g), 1e-9));
+    vec2 px1 = fwidth(where.xy);
+    g *= min(1.0, 0.45 * abs(det) / max(length(g), 1e-9)) / (1.0 + 5000.0 * dot(px1, px1));
     n = normalize(abs(det) * n - g);
   }
   float look = dot(n, v);
@@ -168,7 +169,7 @@ void main() {
   vec3 light = wash(P, n, 0.12 + 0.5 * soft) + second(P, n, 0.1) + mix(below, above, n.y * 0.5 + 0.5);
   light *= wet.x;
 #endif
-  light += thrown(P, n);
+  light += thrown(P, n) * smoothstep(0.0, 0.2, dot(N, throwA.xyz - P));
   vec3 c = base * light * (1.0 - 0.72 * metal);
   // velvet and cloth shine where they turn away
   c += base * light * soft * rim * 3.0;
@@ -181,7 +182,7 @@ void main() {
   c += second(P, h, 0.0) * s * tint1 * (1.0 + 5.0 * gloss);
   c += base * kind.w * 6.0;
   // the edge of light on whoever sits before a bright picture
-  c += shine * rim * (0.25 + 0.75 * base) * (1.0 - metal) * 2.2;
+  c += shine * rim * (0.25 + 0.75 * base) * (1.0 - metal) * 2.2 * min(1.0, gloss * 4.0 + soft);
   c = c * air.a + air.rgb;
   if (grade[0].a > 0.0) {
     float l = dot(c, vec3(0.3, 0.55, 0.15));

@@ -15,8 +15,8 @@ const GREEN = { ...PLATE, c: [0.12, 0.42, 0.3], bump: 0.7, gloss: 0.74, metal: 0
 const AHEAD = turn('x', Math.PI / 2); // what was up looks forward
 
 export function engine(b, fine) {
-  const n = fine ? 32 : 18,
-    m = fine ? 12 : 7;
+  const n = fine ? 36 : 26,
+    m = fine ? 18 : 14;
   const pipe = (points, r, o) => b.tube(points, r, o, { seg: fine ? 8 : 5 });
   // the round front with its door
   b.at([0, 2.05, 0], () =>
@@ -63,8 +63,8 @@ export function engine(b, fine) {
       for (let i = 0; i < 16; i++) b.ball(Math.cos((i / 16) * TAU) * 0.77, 0.015, Math.sin((i / 16) * TAU) * 0.77, 0.032, STEEL, { seg: 6, rows: 4 }); // prettier-ignore
     }),
   );
-  b.box(-0.66, 2.05, 0.09, 0.09, 0.7, 0.07, STEEL);
-  for (const y of [1.8, 2.3]) b.box(-0.36, y, 0.15, 0.62, 0.07, 0.05, STEEL);
+  b.box(-0.7, 2.05, 0.09, 0.07, 0.62, 0.06, BRASS);
+  for (const y of [1.8, 2.3]) b.box(-0.45, y, 0.13, 0.5, 0.05, 0.04, BRASS);
   b.at([0, 2.05, 0.2], () => b.card([[-0.31, -0.31, 0], [0.31, -0.31, 0], [0.31, 0.31, 0], [-0.31, 0.31, 0]], { c: [1, 1, 1], tile: SIGNS, cut: 1, gloss: 0.8 }, [0, 0.5, 0.5, 1])); // prettier-ignore
   // the big lamp
   b.at([0, LAMP[1], 0], () => {

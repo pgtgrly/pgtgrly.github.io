@@ -237,7 +237,7 @@ export async function world(canvas, s) {
     const [x, y, far] = cam.see(house.r.lens);
     if (far < 0.5) return;
     const k = step(LEAVES + 0.16, 3.94, s.u),
-      half = Math.min(s.W * 0.5, s.H * 0.62) * 0.97,
+      half = Math.min(s.W * 0.5, s.H * 0.62) * 1.28,
       up = w.rays.shape;
     const where = [(x / s.W) * 2 - 1, 1 - (y / s.H) * 2, (half * 2) / s.W, (half * 2) / up / s.H];
     w.rays.draw(where, {
