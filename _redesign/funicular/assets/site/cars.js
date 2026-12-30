@@ -148,8 +148,8 @@ export function* build(gl, words, now) {
     yield* name(front);
     // the balcony is open, so that everybody can be seen. Behind them is only a low wall
     front
-      .ink(DEEP, { gloss: 0.4 })
-      .box(0, (FLOOR + WALL) / 2 - 0.2, -1.2, W - 0.1, WALL - FLOOR - 0.4, 0.16, { cut: 0.04 });
+      .ink(0x1d5560, { gloss: 0.4 })
+      .box(0, (FLOOR + WALL) / 2 - 0.35, -1.2, W - 0.1, WALL - FLOOR - 0.7, 0.16, { cut: 0.04 });
     // a row of lit windows, `y0` to `y1`
     const windows = (b, z, y0, y1, lit) => {
       const n = Math.max(2, Math.round(W / 1.9)),
@@ -258,7 +258,7 @@ export function* build(gl, words, now) {
 
     const back = new Build();
     back.ink(IRON, { gloss: 0.3 }).box(0, FLOOR - 0.12, 0, W, 0.24, 2.6, { cut: 0.05 });
-    back.ink(DEEP, { gloss: 0.5 }).box(0, (FLOOR + ROOF) / 2, 1.1, W - 0.1, ROOF - FLOOR, 0.2);
+    back.ink(0x1d5560, { gloss: 0.5 }).box(0, (FLOOR + ROOF) / 2, 1.1, W - 0.1, ROOF - FLOOR, 0.2);
     windows(back, 1.22, FLOOR + 0.9, ROOF - 0.3, 0.9);
     // its other end looks up the mountain, and has the name as well
     back.ink(RED, { gloss: 0.75 }).box(0, FLOOR + 1.2, -0.1, W, 2.4, 2.4, { cut: 0.06 });

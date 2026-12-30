@@ -117,19 +117,19 @@ const PAINT = [
     for (const s of [0, 1]) {
       c.save();
       if (s) c.setTransform(...((m) => [-m.a, 0, 0, m.d, 256 * m.a, 0])(c.getTransform()));
-      c.fillStyle = '#c8482c';
+      c.fillStyle = '#2c8288';
       c.beginPath();
       c.moveTo(0, 0);
-      c.lineTo(70, 0);
+      c.lineTo(62, 0);
       c.quadraticCurveTo(62, 74, 18, 118);
       c.quadraticCurveTo(34, 170, 30, 214);
       c.lineTo(0, 214);
       c.fill();
-      c.fillStyle = '#8e2a1a';
+      c.fillStyle = '#17505a';
       c.fillRect(0, 112, 26, 9);
       c.restore();
     }
-    c.fillStyle = '#8a4526';
+    c.fillStyle = '#2a5f6a';
     for (let i = 0; i < 2; i++) {
       c.beginPath();
       c.roundRect(i * 128 + 8, 196 + 6 * r(), 112, 90, 26);

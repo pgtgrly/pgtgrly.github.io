@@ -1,30 +1,31 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the cars do, and when. One number says it all: how far GARG has come up the line. PRANAV has come down by just as much,
-// because they hang on one rope. The page moves it. So does whoever gets in, a little, and the water: a full tank at the top
-// pulls the other car up, at the start and once more at the end.
+// because they hang on one rope. The page moves it, and so does whoever gets in, a little. Water does the work: a full tank at
+// the top pulls the other car up, first PRANAV's in the morning, then GARG's in the evening.
 import { END, LONG, RUN } from './rail.js';
 import { run, START } from './path.js';
 import { FUNNEL, SPOUT, inside, stand } from './cars.js';
-import { clip, ease, max, min, mix, sin } from './paintbox.js';
+import { clip, ease, max, min, sin } from './paintbox.js';
 
 // seconds of the opening: the tap opens, the tank is full, the rope goes tight, the bang, everything rolls
 const OPEN = 0.15,
   FULL = 1.35,
   TIGHT = 1.45,
   BANG = 1.95,
-  ROLL = 1.9;
-const HOME = 9; // seconds that the line takes to run back at the end
+  ROLL = 1.9,
+  // places on the page: GARG is at the top and gets its water, and from here on the two stand side by side again
+  WATER = [3.36, 3.5],
+  LEVEL = 3.93;
 const say = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
 
 export function ride(cars, crew) {
   let clock = 99, // seconds since the page was opened
     fresh = false, // nobody has seen it yet
-    back = 0, // 0: the page says where the cars are. 1: they have run back
-    want = 0,
-    fill = 9, // seconds since the tap at the top was opened
+    was = 0,
     kick = 0,
     push = 0,
-    since = 0; // seconds at the last stop
+    since = 0, // seconds at the end
+    v = 0;
   const tank = [1, 0];
   const own = {
     places: [0, 0],
@@ -34,20 +35,29 @@ export function ride(cars, crew) {
     wake: 1,
     bang: 99,
     r: 0,
-    back: 0,
     dusk: 0, // at the end it gets dark, for whoever stays
   };
-  function set(v) {
+  function set() {
     const roll = clip((clock - BANG) / ROLL);
     const r = run(v) - START * (1 - roll * roll * (3 - 2 * roll)) * (v < 0.2 ? 1 : 0);
-    const home = back * back * (3 - 2 * back);
-    own.r = min(RUN, max(0, mix(r, 0, home) + kick));
-    own.back = back;
+    own.r = min(RUN, max(0, r + kick * (v > LEVEL ? 3.2 : 1)));
     own.places[0] = LONG - END - own.r;
     own.places[1] = END + own.r;
   }
+  function fill() {
+    const start = clock < BANG;
+    if (start) tank[0] = ease(clip((clock - OPEN - 0.1) / (FULL - OPEN)));
+    else tank[0] = 1 - clip((v - 2.4) / 0.4);
+    tank[1] = clip((v - WATER[0]) / (WATER[1] - WATER[0]));
+    own.flow = start
+      ? clip((clock - OPEN) / 0.15) * clip((FULL + 0.15 - clock) / 0.2)
+      : clip((v - WATER[0]) / 0.015) * clip((WATER[1] - v) / 0.015);
+  }
+  function bang() {
+    say('bang');
+    own.bang = 0;
+  }
   return {
-    ...own,
     own,
     tank,
     // the page has just been opened: the next picture is the first one, before sunrise
@@ -57,80 +67,48 @@ export function ride(cars, crew) {
     get opening() {
       return clock < BANG + ROLL;
     },
-    // the picture at rest: at the end the cars have already gone back
-    jump(v) {
+    // the picture at rest
+    jump(at) {
+      v = was = at;
       clock = fresh && v < 0.02 ? 0 : 99;
-      kick = push = 0;
-      back = want = v > 3.97 ? 1 : 0;
-      fill = 9;
-      since = 0;
-      tank[0] = v > 3.6 || !clock ? 0 : 1;
-      tank[1] = back;
-      Object.assign(own, { pull: clock ? 1 : 0, flow: 0, wake: clock ? 1 : 0, bang: 99, dusk: 0 });
+      kick = push = since = 0;
+      Object.assign(own, { pull: clock ? 1 : 0, wake: clock ? 1 : 0, bang: 99, dusk: 0 });
       own.wave.high = 0;
-      set(v);
-      crew.jump(v > 1.99 ? 1 : 0);
+      set();
+      fill();
     },
     // `weight` got on
     load(side, weight) {
       push += (side ? -3.4 : 3.4) * weight;
     },
-    again() {
-      if (fill < 2.4) return;
-      want = want ? 0 : 1;
-      fill = 0;
-      say('water');
-    },
-    step(v, dt) {
+    step(at, dt) {
       fresh = false;
-      const was = clock;
+      was = v;
+      v = at;
+      const before = clock,
+        passes = (x) => was < x && v >= x;
       clock += dt * (v > 0.02 ? 2.5 : 1);
-      if (was < OPEN && clock >= OPEN) say('water');
-      if (was < TIGHT && clock >= TIGHT) {
+      const now = (x) => before < x && clock >= x;
+      if (now(OPEN) || passes(WATER[0])) say('water');
+      if (now(TIGHT)) {
         say('rope');
         crew.hop(crew.fetch);
       }
-      if (was < BANG && clock >= BANG) {
-        say('bang');
+      if (now(BANG)) {
+        bang();
         crew.cabin[1].v -= 7;
         crew.cabin[0].v += 3;
         crew.cabin[1].w += 0.5;
-        own.bang = 0;
       }
-      own.bang += dt;
-      // the last stop: the tank is filled, and the line runs back by itself
-      since = v > 3.97 ? since + dt : 0;
-      if (since > 0.9 && since - dt <= 0.9 && !want) this.again();
-      if (v < 3.9 && (want || back)) {
-        want = 0;
-        fill = 9;
-        back = max(0, back - dt / 0.9);
-      }
-      const early = fill;
-      fill += dt;
-      if (early < 1.7 && fill >= 1.7) {
-        say('bang');
+      if (passes(WATER[1])) {
+        bang();
+        crew.cabin[1].v += 6;
         own.wave.at = 0;
         own.wave.high = 0.5;
-        crew.cabin[0].v += 4;
-        crew.cabin[1].v += 4;
-        own.bang = 0;
       }
-      own.dusk = v < 3.9 ? max(0, own.dusk - dt) : min(1, own.dusk + (since > 13 ? dt / 14 : 0));
-      if (v >= 3.9 && fill > 1.9) back = want ? min(1, back + dt / HOME) : max(0, back - dt / HOME);
-
-      const top = want ? 1 : 0;
-      const start = clock < BANG;
-      own.flow = start
-        ? clip((clock - OPEN) / 0.15) * clip((FULL + 0.15 - clock) / 0.2)
-        : fill < 1.5
-          ? clip(fill / 0.15) * clip((1.5 - fill) / 0.2)
-          : 0;
-      if (start) tank[0] = ease(clip((clock - OPEN - 0.1) / (FULL - OPEN)));
-      else if (v < 3.4) tank[0] = min(1, tank[0] + dt);
-      else if (fill < 1.6) tank[top] = max(tank[top], clip(fill / 1.4));
-      else tank[1 - top] = max(0, tank[1 - top] - dt * 0.7);
-      if (v < 3.3) tank[1] = max(0, tank[1] - dt);
+      own.bang += dt;
+      since = v > LEVEL ? since + dt : 0;
+      own.dusk = clip(own.dusk + (since > 14 ? dt / 14 : -dt));
       // the rope: slack, then tight, then a wave all the way down
       own.pull = clock > 6 ? 1 : ease(clip((clock - TIGHT) / 0.22));
       if (clock < 6) {
@@ -141,9 +119,10 @@ export function ride(cars, crew) {
         own.wave.high *= Math.exp(-dt * 1.4);
       }
       own.wake = ease(clip((clock - 1.7) / 1.7));
-      push += (-7 * kick - 2.6 * push) * dt;
+      push += (-7 * kick - 1.9 * push) * dt;
       kick += push * dt;
-      set(v);
+      set();
+      fill();
     },
     // the lamps in a car, -1 for out. They come on one car after the other when somebody pulls the lever
     lamp: (side) => clip((clock - (side ? 0.62 : 0.34)) / 0.07) - 1,
@@ -153,7 +132,7 @@ export function ride(cars, crew) {
     },
     // the crane at the top, the water that comes out of it, and what the glasses show
     draw(solid, parts, stands, big, how, t) {
-      const top = back > 0 || want ? 1 : own.r > RUN / 2 ? 1 : 0,
+      const top = v > 2 ? 1 : 0,
         car = cars[top],
         out = top ? 1 : -1,
         k = big[top],

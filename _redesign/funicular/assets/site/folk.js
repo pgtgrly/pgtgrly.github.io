@@ -70,76 +70,64 @@ const arm = (b, colour, hand = SKIN, long = 0.72, r = 0.11) => {
 };
 
 const WHO = {
+  // a big round head that is mostly a dark screen, two tall pale eyes, one bent antenna
   botch(b, a) {
-    b.ink(0x6b7a84, { gloss: 0.7 });
-    for (const s of [-1, 1]) b.rod([s * 0.24, 0, 0], [s * 0.24, 0.5, 0], 0.09, 6);
+    const orange = 0xff7d2b,
+      steel = 0x71828d;
+    b.ink(steel, { gloss: 0.7 });
+    for (const s of [-1, 1]) b.rod([s * 0.22, 0, 0], [s * 0.22, 0.46, 0], 0.09, 6);
     b.ink(0x3a4a55, { gloss: 0.4 });
-    for (const s of [-1, 1]) b.box(s * 0.24, 0.08, 0.06, 0.3, 0.18, 0.46, { cut: 0.05 });
-    b.ink(0xff7a2e, { gloss: 0.6 }).box(0, 0.86, 0, 0.96, 0.8, 0.66, { cut: 0.12 });
-    // the coat of his uniform
-    b.ink(NAVY, { gloss: 0.3 }).box(0, 0.94, 0, 1.0, 0.44, 0.7, { cut: 0.1 });
+    for (const s of [-1, 1]) b.egg(s * 0.23, 0.08, 0.08, 0.19, 0.11, 0.27, 8);
+    b.ink(orange, { gloss: 0.6, glow: 0.3 }).egg(0, 0.72, 0, 0.5, 0.44, 0.38, 14);
+    b.ink(NAVY, { gloss: 0.3 }).lathe([0, 0.62, 0], [0, 1, 0], [[0.51, -0.14], [0.53, 0], [0.51, 0.14]], 16); // prettier-ignore
     b.ink(BRASS, { gloss: 1 });
-    for (const x of [-0.14, 0.14]) for (const y of [0.84, 1.02]) b.ball(x, y, 0.36, 0.05, 6);
-    b.ink(0x6b7a84, { gloss: 0.7 }).rod([0, 1.2, 0], [0, 1.42, 0], 0.12, 8);
-    b.ink(0xff7a2e, { gloss: 0.7 }).box(0, 1.86, 0, 1.22, 0.92, 0.84, { cut: 0.16 });
-    b.ink(0x10202b, { gloss: 1 }).box(0, 1.84, 0.4, 0.94, 0.62, 0.1, { cut: 0.045 });
-    b.ink(0xdffcff, { glow: 1 });
-    for (const s of [-1, 1]) b.box(s * 0.19, 1.86, 0.46, 0.13, 0.3, 0.03);
-    b.ink(0x6b7a84, { gloss: 0.7 });
-    for (const s of [-1, 1])
-      b.lathe(
-        [s * 0.6, 1.86, 0],
-        [s, 0, 0],
-        [
-          [0.2, 0],
-          [0.2, 0.1],
-          [0, 0.12],
-        ],
-        10,
-      );
-    cap(b, 2.3, 0.34);
-    b.ink(0x6b7a84, { gloss: 0.8 }).rod([0.42, 2.3, -0.1], [0.44, 2.74, -0.1], 0.035, 5);
-    b.rod([0.44, 2.74, -0.1], [0.66, 2.92, -0.1], 0.035, 5);
-    b.ink(0xffd467, { glow: 1 }).ball(0.68, 2.95, -0.1, 0.1, 8);
-    arm(a, 0x6b7a84, 0xff7a2e, 0.62, 0.085);
-    return { at: [0.56, 1.16, 0.1], both: true };
+    for (const x of [-0.13, 0.13]) b.ball(x, 0.66, 0.47, 0.055, 6);
+    b.ink(steel, { gloss: 0.7 }).rod([0, 1.0, 0], [0, 1.2, 0], 0.13, 8);
+    b.ink(orange, { gloss: 0.7, glow: 0.5 }).egg(0, 1.84, 0, 0.92, 0.8, 0.74, 20);
+    b.ink(0x0f1d28, { gloss: 1 }).egg(0, 1.8, 0.24, 0.66, 0.5, 0.6, 20);
+    b.ink(0xe6fdff, { glow: 1 });
+    for (const s of [-1, 1]) b.egg(s * 0.25, 1.83, 0.79, 0.105, 0.23, 0.07, 10);
+    b.ink(steel, { gloss: 0.7 });
+    for (const s of [-1, 1]) b.lathe([s * 0.88, 1.8, 0], [s, 0, 0], [[0.24, 0], [0.24, 0.1], [0, 0.13]], 12); // prettier-ignore
+    cap(b, 2.5, 0.42, 0.02);
+    b.ink(steel, { gloss: 0.8 }).rod([-0.5, 2.44, -0.1], [-0.62, 2.98, -0.1], 0.045, 6);
+    b.rod([-0.62, 2.98, -0.1], [-0.98, 3.12, -0.1], 0.045, 6);
+    b.ink(0xffd467, { glow: 1 }).ball(-1.02, 3.14, -0.1, 0.14, 10);
+    arm(a, steel, orange, 0.66, 0.095);
+    a.ink(orange, { gloss: 0.6, glow: 0.3 }).egg(0, -0.78, 0, 0.2, 0.2, 0.13, 8);
+    return { at: [0.5, 0.92, 0.12], both: true };
   },
-  fetch(b, a) {
+  // his dog: ivory and dark teal, a small screen, one ear that hangs, an orange collar, a tail of bent wire
+  fetch(b, a, c) {
     const ivory = 0xfff3d8,
-      teal = 0x2f9a93;
-    b.ink(ivory).egg(0, 0.86, -0.05, 0.42, 0.62, 0.4, 12);
-    b.ink(teal).egg(-0.14, 0.8, -0.16, 0.36, 0.46, 0.34, 10);
-    b.ink(ivory);
+      teal = 0x1f7f80;
+    b.ink(ivory, { glow: 0.28 }).egg(0, 0.8, -0.05, 0.46, 0.62, 0.42, 14);
+    b.ink(teal, { gloss: 0.3 }).egg(0, 0.72, -0.16, 0.5, 0.42, 0.4, 12);
+    b.ink(ivory, { glow: 0.28 });
     for (const s of [-1, 1]) {
-      b.rod([s * 0.22, 0.95, 0.24], [s * 0.2, 0.1, 0.32], 0.12, 7, 0.1);
-      b.egg(s * 0.2, 0.08, 0.38, 0.14, 0.1, 0.2, 7);
-      b.egg(s * 0.36, 0.22, -0.04, 0.2, 0.26, 0.32, 8);
+      b.egg(s * 0.24, 0.1, 0.3, 0.17, 0.12, 0.24, 8);
+      b.egg(s * 0.4, 0.24, -0.04, 0.2, 0.28, 0.32, 8);
     }
-    b.ink(0xff7a2e, { gloss: 0.4 }).lathe(
-      [0, 1.34, 0.04],
-      [0, 1, 0.1],
-      [
-        [0.32, -0.08],
-        [0.35, 0],
-        [0.32, 0.08],
-      ],
-      14,
-    );
-    b.ink(BRASS, { gloss: 1 }).ball(0, 1.2, 0.36, 0.09, 8);
-    b.ink(ivory).egg(0, 1.78, 0.08, 0.46, 0.42, 0.42, 12);
-    b.egg(0, 1.66, 0.48, 0.24, 0.19, 0.28, 10);
-    b.ink(DARK, { gloss: 1 }).egg(0, 1.76, 0.73, 0.1, 0.08, 0.07, 8);
-    b.ink(0xe0584a).egg(0.03, 1.5, 0.6, 0.09, 0.05, 0.14, 6);
-    b.ink(teal).egg(-0.24, 1.9, 0.18, 0.22, 0.24, 0.27, 8);
-    b.ink(DARK, { gloss: 1 });
-    for (const s of [-1, 1]) b.egg(s * 0.18, 1.88, 0.43, 0.06, 0.085, 0.05, 7);
+    b.ink(0xff7a2e, { gloss: 0.4, glow: 0.3 }).lathe([0, 1.26, 0.03], [0, 1, 0.1], [[0.36, -0.09], [0.4, 0], [0.36, 0.09]], 16); // prettier-ignore
+    b.ink(BRASS, { gloss: 1 }).ball(0, 1.12, 0.42, 0.11, 8);
+    b.ink(ivory, { glow: 0.3 }).egg(0, 1.86, 0.04, 0.7, 0.6, 0.56, 18);
+    b.egg(0, 1.62, 0.54, 0.34, 0.24, 0.32, 12);
+    b.ink(DARK, { gloss: 1 }).egg(0, 1.74, 0.85, 0.13, 0.1, 0.08, 8);
+    b.ink(0x0f1d28, { gloss: 1 }).egg(0, 2.0, 0.2, 0.52, 0.3, 0.45, 16);
+    b.ink(0xe6fdff, { glow: 1 });
+    for (const s of [-1, 1]) b.egg(s * 0.2, 2.02, 0.59, 0.075, 0.13, 0.06, 8);
     // one ear hangs, the other one stands
-    b.ink(teal).egg(-0.46, 1.72, 0.02, 0.1, 0.38, 0.2, 8);
-    b.egg(0.4, 2.16, -0.04, 0.12, 0.34, 0.1, 8);
-    cap(b, 2.12, 0.27, 0.06);
-    a.ink(ivory).rod([0, 0, 0], [0, 0.55, -0.24], 0.1, 6, 0.06);
-    a.ink(teal).ball(0, 0.6, -0.26, 0.1, 7);
-    return { at: [0, 0.6, -0.4], wags: true };
+    b.ink(teal, { gloss: 0.3 }).egg(0.72, 1.72, 0.02, 0.15, 0.52, 0.28, 10);
+    b.egg(-0.52, 2.44, -0.04, 0.17, 0.38, 0.12, 10);
+    cap(b, 2.36, 0.33, 0.06);
+    a.ink(0x51626c, { gloss: 0.8 }).rod([0, 0, 0], [0, 0.5, -0.2], 0.05, 6);
+    a.rod([0, 0.5, -0.2], [0.26, 0.74, -0.3], 0.05, 6);
+    a.ink(teal).ball(0.28, 0.78, -0.3, 0.11, 7);
+    c.ink(ivory, { glow: 0.28 }).rod([0, 0, 0], [0, -0.62, 0], 0.13, 8, 0.11);
+    c.egg(0, -0.72, 0, 0.2, 0.2, 0.14, 8);
+    c.ink(teal);
+    for (const x of [-0.09, 0, 0.09]) c.ball(x, -0.82, 0.1, 0.04, 6);
+    return { at: [0, 0.6, -0.4], paws: [0.4, 1.02, 0.18], wags: true };
   },
   goat(b, a) {
     const wool = 0xf6efe0;
@@ -445,8 +433,9 @@ export function* folk(gl) {
   for (const [name, make] of Object.entries(WHO)) {
     const b = new Build(),
       a = new Build(),
-      how = make(b, a);
-    out[name] = { ...how, name, body: b.done(gl), limb: a.done(gl) };
+      c = new Build(),
+      how = make(b, a, c);
+    out[name] = { ...how, name, body: b.done(gl), limb: a.done(gl), paw: c.n ? c.done(gl) : null };
     yield;
   }
   for (const [name, make] of Object.entries(TOOLS)) {

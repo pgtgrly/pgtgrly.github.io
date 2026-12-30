@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 @import url('/assets/site/folio.css');
-/* The words lie in the mist of the valley, then on lit snow, then in the night. The scene lays the mist: here is only a
-   darker ground for pages without a scene. */
+/* The words stand on things that belong to the railway. All of those are made here, so that they are there without a scene
+   as well. Only the clouds of the fourth stop are the scene's. */
 :root {
   --bg: #fff4d9;
   --ink: #102f42;
@@ -137,6 +137,155 @@
 }
 .front p.aside:has(button[data-tap]) {
   width: fit-content;
+}
+
+/* ---- what the words stand on ---- */
+/* an enamel sign: two lines around it and a screw in each corner */
+.enamel {
+  --bolt: radial-gradient(circle, #ffe9b8 0 2.5px, #0a2a3f 3px 4.5px, transparent 5px);
+  background:
+    var(--bolt) 9px 9px / 12px 12px no-repeat,
+    var(--bolt) calc(100% - 9px) 9px / 12px 12px no-repeat,
+    var(--bolt) 9px calc(100% - 9px) / 12px 12px no-repeat,
+    var(--bolt) calc(100% - 9px) calc(100% - 9px) / 12px 12px no-repeat,
+    linear-gradient(172deg, #ffffff17 0 34%, transparent 34.2%),
+    #0f3f5e;
+  border: 3px solid #fff0cc;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 5px #0a2b41,
+    0 11px 0 #061c2c;
+}
+/* the board of departures hangs from a beam that is wider than the window */
+.bridge {
+  overflow-x: clip;
+}
+.board {
+  background: repeating-linear-gradient(90deg, #ffffff0a 0 2px, transparent 2px 46px), #123447;
+  border: 9px solid #8c4a28;
+  border-top-width: 0;
+  box-shadow:
+    inset 0 0 0 2px #5d2d17,
+    0 9px 0 #061c2c;
+}
+.board::before,
+.board::after {
+  content: '';
+  position: absolute;
+  inset: -2.1rem -9px auto;
+  height: 1.1rem;
+}
+.board::before {
+  background:
+    radial-gradient(circle, #ffd894 0 2.5px, transparent 3px) 50% 50% / 38px 100%,
+    linear-gradient(#5b6d78 0 22%, #2f414d 22.4% 78%, #1b2a35 78.4%);
+  inset-inline: -40vw;
+}
+.board::after {
+  top: -1.1rem;
+  background:
+    repeating-linear-gradient(#f0b549 0 5px, #6d4715 5px 8px) 12% 0 / 5px 100% no-repeat,
+    repeating-linear-gradient(#f0b549 0 5px, #6d4715 5px 8px) 88% 0 / 5px 100% no-repeat;
+}
+.front .board h2 {
+  margin: 0;
+  background: #c33a22;
+  box-shadow: inset 0 -4px 0 #8e2413;
+}
+/* a ticket: torn off above and below, and punched */
+.ticket {
+  --ink: #12314a;
+  --link: #9d281b;
+  --focus: #9d281b;
+  color: var(--ink);
+  --teeth: conic-gradient(from 135deg at 50% 0, #000 25%, #0000 0) 50% 0 / 14px 8px repeat-x;
+  mask:
+    conic-gradient(from 135deg at 50% 0, #000 25%, #0000 0) 50% 100% / 14px 8px repeat-x,
+    conic-gradient(from -45deg at 50% 100%, #000 25%, #0000 0) 50% 0 / 14px 8px repeat-x,
+    radial-gradient(circle at calc(100% - 2.3rem) calc(100% - 2.5rem), #0000 9.5px, #000 10px) 0 8px / 100%
+      calc(100% - 16px) no-repeat;
+  background:
+    linear-gradient(#c33a22, #c33a22) 0 8px / 100% 9px no-repeat,
+    linear-gradient(#c33a22, #c33a22) 0 calc(100% - 8px) / 100% 9px no-repeat,
+    repeating-linear-gradient(-24deg, #f2dca9 0 2px, transparent 2px 13px),
+    #fff1cd;
+}
+/* the label that is tied to the crate */
+.tag {
+  --ink: #12314a;
+  --link: #9d281b;
+  --focus: #9d281b;
+  color: var(--ink);
+  background:
+    linear-gradient(#e2b64c, #e2b64c) 0 0 / 100% 7px no-repeat,
+    #fff1cd;
+  border-radius: 4px 4px 14px 14px;
+  box-shadow:
+    inset 0 0 0 2px #12314a22,
+    0 9px 0 #061c2c99;
+}
+.front .tag .imprint {
+  fill: #c33a22;
+}
+/* the signpost: one arrow for each way */
+.post {
+  --post: 50%;
+}
+.post::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto -20svh calc(50% - 7px);
+  width: 14px;
+  background: linear-gradient(90deg, #6b7c86 0 34%, #38495a 34.5%);
+}
+.post > * {
+  position: relative;
+}
+.front .post h2 {
+  width: fit-content;
+  margin: 0 auto 0.35rem;
+  padding: 0.12em 0.5em 0.1em;
+  font-size: 2.2rem;
+  color: #fff1cd;
+  background: #c33a22;
+  border: 3px solid #fff1cd;
+  border-radius: 8px;
+}
+.front .post .places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 0;
+  border: 0;
+}
+.front .post .places a {
+  --tip: 17px;
+  box-sizing: border-box;
+  width: 100%;
+  justify-content: center;
+  color: #10222e;
+  background: linear-gradient(#ffd257 0 52%, #f7bb35 52.5%);
+  text-decoration: none;
+}
+.front .post .places a:hover {
+  text-decoration: underline 2px;
+}
+.front .post .places :is(li:nth-child(odd) a, a:nth-of-type(odd):not(li a)) {
+  clip-path: polygon(var(--tip) 0, 100% 0, 100% 100%, var(--tip) 100%, 0 50%);
+}
+.front .post .places :is(li:nth-child(even) a, a:nth-of-type(even):not(li a)) {
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+}
+.front .post .return-rows {
+  margin: 5px 0 0;
+}
+.front .post .return-rows a {
+  background: linear-gradient(#fff6e0 0 52%, #f3e2bb 52.5%);
+}
+.front .post .aside {
+  margin: 5px auto 0;
+  padding: 0 0.9rem;
+  background: #0f2f45;
+  border-radius: 8px;
 }
 
 /* ---- the others ---- */
@@ -348,10 +497,11 @@
     padding: 0 6vw 2.6rem;
   }
   .picture {
-    height: 40svh;
+    height: 38svh;
   }
+  /* where the cars meet there is nothing but them */
   :is(.lit, .developing) .front .passing .picture {
-    height: 46svh;
+    height: 118svh;
   }
   :is(.lit, .developing) .front .room {
     height: 46svh;
@@ -362,8 +512,30 @@
   .summit .picture {
     height: 58svh;
   }
-  .front .places {
-    gap: 0 1.35rem;
+  :is(.lit, .developing) .front .first {
+    margin: 0 4vw calc(1.8svh + 14px);
+    padding: 0.85rem 1.3rem 0.35rem;
+  }
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.board {
+    margin: 2.2rem 3.4vw 0;
+    padding: 0 0 0.3rem;
+  }
+  .front .board > :not(h2) {
+    margin-inline: 1rem;
+  }
+  .front .board h2 {
+    padding: 0.16em 1rem 0.1em;
+  }
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.ticket {
+    margin: 0 4vw 1.5rem;
+    padding: 1.8rem 1.2rem 1.5rem;
+  }
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.tag {
+    margin: 0 4vw;
+    padding: 1.15rem 1.1rem 0.5rem;
+  }
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.post {
+    padding: 0 4vw 0.7rem;
   }
 }
 @media (max-height: 32rem) and (min-aspect-ratio: 6/5) {

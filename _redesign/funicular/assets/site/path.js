@@ -4,7 +4,7 @@
 // and flies off backwards at the end. Where GARG is in the window comes from the page: it keeps to the room beside the words.
 import { seenFrom } from './stage/flight.js';
 import { along, END, LONG, MIDDLE, RUN } from './rail.js';
-import { clip, ease, hypot, mix, sin } from './paintbox.js';
+import { clip, hypot, mix, sin } from './paintbox.js';
 
 export const START = 8; // so far the cars have gone when the first picture comes to rest
 // [place on the page, metres from the lower wheel to GARG]. Around the middle they creep
@@ -17,18 +17,24 @@ const STOPS = [
   [1.5, 65],
   [1.62, 74],
   [1.74, 84],
-  [1.88, MIDDLE - 3],
+  [1.89, MIDDLE - 3],
+  [1.97, MIDDLE - 0.5],
   [2, MIDDLE],
-  [2.1, MIDDLE + 1.4],
+  [2.06, MIDDLE + 0.6],
+  [2.15, MIDDLE + 5],
   [2.3, 108],
   [2.6, 124],
   [2.8, 135],
-  [3, 142],
-  [3.4, 158],
-  [3.72, END + RUN - 2],
-  [4, END + RUN],
+  [3, 141],
+  [3.25, 160],
+  [3.38, END + RUN - 1],
+  [3.44, END + RUN],
+  [3.5, END + RUN],
+  [3.62, 150],
+  [3.86, MIDDLE + 6],
+  [4, MIDDLE],
 ];
-// a line through all of them without corners, that never goes back
+// a line through all of them without corners. Where it turns back it stands still for a moment
 const smooth = (p, u) => {
   let i = 0;
   while (i < p.length - 2 && u > p[i + 1][0]) i++;
@@ -36,7 +42,7 @@ const smooth = (p, u) => {
       if (k <= 0 || k >= p.length - 1) return 0;
       const a = (p[k][1] - p[k - 1][1]) / (p[k][0] - p[k - 1][0]),
         b = (p[k + 1][1] - p[k][1]) / (p[k + 1][0] - p[k][0]);
-      return (2 * a * b) / (a + b || 1);
+      return a * b > 0 ? (2 * a * b) / (a + b) : 0;
     },
     long = p[i + 1][0] - p[i][0],
     t = clip((u - p[i][0]) / long),
@@ -64,15 +70,17 @@ const KEYS = [
   { u: 1.58, eye: [-0.4, 7.2, 12], aim: AIM, box: [9, 13] },
   { u: 1.72, eye: [-0.4, 7, 13.5], aim: [1.7, 5, -1], box: [11, 14] },
   { u: 1.79, eye: [-1.2, 10, 15.5], aim: [0.4, 5.6, -2], box: [14.5, 14] },
-  { u: 1.88, eye: [-1.2, 15, 20], aim: [-0.8, 6, -1], box: [16.8, 13] },
-  { u: 2, eye: [-1, 17, 22], aim: [-0.8, 4.9, 0], box: [17, 10.4], room: 2 },
+  { u: 1.88, eye: [-0.9, 13, 17], aim: [-0.7, 5.6, -1], box: [15.5, 13] },
+  { u: 2, eye: [-1.2, 21, 18.5], aim: [-1.2, 5.4, 0], box: [14.4, 12], room: 2 },
+  { u: 2.05, eye: [2.2, 20, 18], aim: [-1.2, 5.4, 0], box: [14.4, 12], room: 'still' },
   { u: 2.15, eye: [4, 13, 23], aim: [4, 5, 0], box: [15, 12], room: 'half' },
   { u: 2.3, eye: [7, 10, 25], aim: [3, 5, 0], box: [15, 14], room: 'gone' },
   { u: 2.56, eye: [-4.6, 9, 14], aim: [0.6, 4.2, 0], box: [10.5, 13] },
   { u: 2.76, eye: [-13, 5, 2], aim: AIM, box: [11, 13] },
-  { u: 3, eye: [-15, -4.5, -13], aim: [-1.6, 4, 0], box: [15, 13], room: 3 },
-  { u: 3.38, eye: [-14, 6, 9], aim: AIM, box: [13, 15] },
-  { u: 3.66, eye: [-6, 22, 44], aim: AIM, box: [20, 27] },
+  { u: 3, eye: [-34, 14, -4], aim: [0, 5, 0], box: [30, 26], room: 3 },
+  { u: 3.3, eye: [-16, 9, 10], aim: AIM, box: [15, 16] },
+  { u: 3.46, eye: [-7, 11, 15], aim: AIM, box: [11, 14] },
+  { u: 3.7, eye: [6, 22, 40], aim: AIM, box: [18, 26] },
 ];
 // Where the lower end of the line and its upper end are seen when all of it is in sight, in shares of the window
 const WHOLE = {
@@ -149,7 +157,7 @@ export function way(W, H, { last, rooms, ground }) {
         high: k.box[1],
       };
     }),
-    { u: 4, ...from(end, END + RUN) },
+    { u: 4, ...from(end, END + run(4)) },
   ];
   const offset = (k, d, here) => {
     if (k.pose) return k.pose.at.map((v, i) => v - here[i]);
@@ -225,4 +233,3 @@ function smooth4(rows, c, u) {
 const SLOW = 0.3;
 export const time = (u, inside) =>
   u < 2 ? u : u === 2 ? 2 + SLOW * inside : u < 3 ? 2 + SLOW + (1 - SLOW) * (u - 2) : u;
-export const near = (v, at, wide) => 1 - ease(clip(Math.abs(v - at) / wide));

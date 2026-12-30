@@ -2,8 +2,9 @@
 layout: null
 ---
 {%- comment -%}
-  Five stops on one mountain. The words lie in the mist, on the slope or on the snow, and each part of them is a .caption:
-  the scene puts something quiet behind it. data-view is where the picture has its middle, data-toy where the app plays.
+  Five stops on one mountain. The words stand on what a railway has: an enamel sign, a board of departures, a ticket, the
+  label of a crate, a signpost. At the fourth stop they lie on the clouds, which the scene draws. Each of them is a .caption.
+  data-view is where the picture has its middle, data-toy where the app plays.
 {%- endcomment -%}
 {%- assign t = site.data.things -%}
 {%- assign said = t.name | split: ' ' -%}
@@ -25,7 +26,7 @@ layout: null
     {% include exits.html %}
   </div>
   <h1 data-view>{% for word in said %}<span>{{ word }}</span>{% unless forloop.last %} {% endunless %}{% endfor %}</h1>
-  <div class="caption first">
+  <div class="caption first enamel">
     <p>{{ t.bio }}</p>
     <p class="live aside"><button type="button" data-tap>Tap the mountain. Somebody wants a lift.</button></p>
   </div>
@@ -33,7 +34,7 @@ layout: null
 <main id="work">
   <section class="stop bridge" data-stop="bridge" aria-labelledby="talk">
     <div class="picture" data-view></div>
-    <div class="caption">
+    <div class="caption board">
       <h2 id="talk">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ul class="entries">
@@ -44,7 +45,7 @@ layout: null
   </section>
   <section class="stop passing" data-stop="passing" aria-labelledby="studio">
     <div class="picture" data-view></div>
-    <div class="caption maker">
+    <div class="caption maker ticket">
       <h2 id="studio">{{ t.studio.name }}</h2>
       <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
       <p>{{ cast_line }}</p>
@@ -52,7 +53,7 @@ layout: null
     </div>
     {% if game %}
     <div class="room live" data-toy></div>
-    <div class="caption load">
+    <div class="caption load tag">
       {% include apps-start.html %}
       {% for game in apps %}{% include app.html %}
       <div class="app">
@@ -77,10 +78,10 @@ layout: null
 </main>
 <footer class="stop summit" data-stop="summit">
   <div class="picture" data-view></div>
-  <div class="caption last">
+  <div class="caption last post">
     <h2>Find me</h2>
     <ul class="places contact-rows">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
-    <p class="live aside"><button type="button" data-tap>Tap to send the cars round once more.</button></p>
+    <p class="live aside"><button type="button" data-tap>The rope is level now. Tap and somebody gets on.</button></p>
     <p class="places return-rows">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the valley</a></p>
   </div>
 </footer>

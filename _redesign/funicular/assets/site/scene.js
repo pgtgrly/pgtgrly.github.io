@@ -11,7 +11,7 @@ import { land } from './land.js';
 import { light, sunAt, WAYS } from './light.js';
 import { sky } from './sky.js';
 import { trees } from './trees.js';
-import { near, time, way } from './path.js';
+import { time, way } from './path.js';
 import { fallen, solids, rows } from './solid.js';
 import { skins } from './skins.js';
 import { build, stand } from './cars.js';
@@ -24,6 +24,7 @@ import { ride } from './ride.js';
 import { weather } from './weather.js';
 import { mail } from './mail.js';
 import { mist } from './mist.js';
+import { burst } from './burst.js';
 import { goods } from './lift.js';
 import { along, LONG, onTrack } from './rail.js';
 import { clip, ease, max, min, mix, sin } from './paintbox.js';
@@ -44,6 +45,7 @@ const TOLD = {
   pour: 'pour',
   slide: 'pour',
 };
+const CLOUD = [1, 0.955, 0.86];
 const say = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
 
 if (
@@ -70,6 +72,7 @@ async function start() {
     sheet = sheets(kit, { side: 1024, pages: 1, most: 260 }),
     cord = rope(gl),
     air = loose(gl, 700),
+    star = burst(gl),
     sky1 = weather(level.now),
     post = mail(gl, sheet),
     bank = mist(sheet),
@@ -108,7 +111,6 @@ async function start() {
     big = [1, 1],
     stands = [],
     looks = [],
-    before = 9,
     slots = [],
     home = [0, 0, 0],
     tall = 1;
@@ -141,12 +143,13 @@ async function start() {
     s.calm || line.own.bang > 1 ? 0 : 0.012 * s.H * Math.exp(-line.own.bang * 6) * sin(line.own.bang * 46);
   // from far away the cars are as large in the picture as they are close by
   function measure(s) {
-    const want = [mix(0.36, 0.57, tall) * s.W, mix(0.33, 0.56, tall) * s.W];
-    const far = now < 2 ? 1 - ease(clip(now / 0.5)) : ease(clip((now - 3.5) / 0.5));
+    const want = [mix(0.36, 0.57, tall) * s.W, mix(0.33, 0.56, tall) * s.W],
+      last = mix(0.3, 0.485, tall) * s.W; // at the end both of them have to fit side by side
+    const far = now < 2 ? 1 - ease(clip(now / 0.5)) : ease(clip((now - 3.56) / 0.44));
     big = cars.map((car, i) => {
       const deep = eye.dot(onTrack(line.own.places[i], i))[2],
         dots = s.W / 2 / eye.across / deep, // px for a metre there
-        k = max(1, (want[i] * (now > 2 ? 0.68 : 1)) / cars[0].W / dots);
+        k = max(1, (now > 2 ? last : want[i]) / cars[0].W / dots);
       return k ** far;
     });
     stands = cars.map((car, i) =>
@@ -156,18 +159,23 @@ async function start() {
       }),
     );
     looks = [0, 1].map((i) => {
-      if (now < 1.6 || now > 1.99) return eye.at;
-      const o = stands[1 - i][0].o;
-      return [o[0], o[1] + 6, o[2] + 2];
+      const k = 0.45 * together(),
+        o = stands[1 - i][0].o;
+      return eye.at.map((v, n) => mix(v, o[n], k));
     });
     const flock = clip((now - 0.3) / 0.4);
     const a = stands[1][1],
       far1 = along(min(LONG - 8, line.own.places[1] + 42));
     home = [0, 1, 2].map((k) => mix(a.o[k] + a.y[k] * 9 * a.k, [far1.x - 12, far1.y + 9, far1.z][k], flock));
   }
+  // how near the two cars are, 0 to 1
+  const together = () => 1 - ease((Math.abs(line.own.places[0] - line.own.places[1]) - 1) / 13);
+  function clap() {
+    crew.clap();
+    ring();
+  }
   function ring() {
     crew.ring();
-    crew.hop(crew.fetch);
     say('bell');
   }
   const plan = {
@@ -176,11 +184,12 @@ async function start() {
       const [, one, two, three] = s.frames,
         room = (f, y = 0) => ({ x: f.x, y: f.y - y, w: f.w, h: f.h });
       path = way(s.W, s.H, {
-        last: { foot: [0.33, 0.5], head: [0.66, 0.29], from: [26, 62, 205] },
+        last: { foot: [0.3, 0.66], head: [0.72, 0.2], from: [26, 62, 205] },
         rooms: {
           1: room(one),
           2: room(two),
           3: room(three),
+          still: room(two, 0.18 * (two.end - two.top)),
           half: room(two, (two.end - two.top) / 2),
           gone: room(two, two.end - two.top),
         },
@@ -199,16 +208,15 @@ async function start() {
       post.jump(s.i === 3);
       crate.place(room(s));
       if (s.calm || held) crate.rest();
-      if (s.calm || held) crew.hang(now > 1.9 && now < 2.06 ? 0.5 : 1);
+      crew.jump(s.calm || held);
       measure(s);
       for (const r of crew.riders) crew.turn(r, stands, looks, 1);
     },
     step(s, dt) {
       look(s, dt);
-      if (now > 1.9 && before <= 1.9 && !line.own.back) ring();
-      before = now;
-      if (now > 1.985 && !line.own.back) crew.over(1) && say('jump');
-      if (now < 1.9) crew.over(0);
+      // side by side: at first contact, and then as long as they stand there
+      const meet = together();
+      if (meet > 0.86 && (crew.clapped.since > 9 || (crew.clapped.since > 2.3 && meet > 0.9))) clap();
       line.step(now, dt);
       for (const r of crew.step(dt, stands, looks)) {
         line.load(r.side, r.weight);
@@ -224,7 +232,6 @@ async function start() {
     },
     draw,
     tap(s, x, y, at) {
-      if (at === 4) return line.again();
       if (at === 3) return post.again();
       if (crate.inside(x, y)) return crate.tap(x, y);
       const both = stands.map(([a], i) => {
@@ -251,7 +258,6 @@ async function start() {
       }
     },
     press(s, at) {
-      if (at === 4) return line.again();
       if (at === 3) return post.again();
       if (at === 1) ring();
       this.tap(s, s.W * 0.1, s.H * 0.6, at);
@@ -284,9 +290,11 @@ async function start() {
     gl.depthMask(true);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     solid.begin({ ...all, skin });
+    // when they stand side by side they light each other up
+    const bright = clip((together() - 0.6) / 0.35);
     const how = big.map((k, i) => ({
       near: k > 1 ? min(16 * k, 0.55 * eye.dot(onTrack(own.places[i], i))[2]) : 0,
-      shade: 1 / k,
+      shade: (1 - bright) / k,
       big: k,
     }));
     const lit = how.map((q, i) => {
@@ -294,7 +302,13 @@ async function start() {
       return { ...q, lamp: on < 0 ? on : max(day.lamps, 0) };
     });
     cars.forEach((car, i) => stands[i].forEach((p, j) => solid.draw(car.parts[j], p.rows, lit[i])));
-    crew.draw(solid, stands, how, { t, calm: s.calm, busy: own.flow, glad: near(now, 2, 0.22) });
+    crew.draw(solid, stands, how, {
+      t,
+      calm: s.calm,
+      busy: own.flow,
+      firm: s.calm || held,
+      meet: together(),
+    });
     // in the sun they lie on the snow as shadows
     const dye = [0, 1, 2].map((i) => day.shade[i] * [0.72, 0.75, 0.8][i]);
     if (day.sun[1] > 0.05)
@@ -328,6 +342,12 @@ async function start() {
     const wide = 1 + 1.25 * (Math.sqrt(big[0]) - 1);
     cord.write(own.places, eye.at, { big: wide, pull: own.pull, wave: own.wave, far: big[0] });
     solid.draw(cord.piece, undefined, { near: min(24 * (wide - 1), 60), shade: 0, big: big[0] });
+    star.draw(solid, eye, crew.clapped, together(), t, {
+      firm: s.calm || held,
+      night: now > 3,
+      big: big[0],
+      near: how[0].near,
+    });
     solid.draw(built.ground);
     const top = place(LONG + 1);
     solid.draw(built.head, rows(top.o, top.x, top.y, top.z, 1));
@@ -363,22 +383,13 @@ async function start() {
     heaven.draw(all);
     wood.draw({ ...all, right: eye.right, sway: [t, s.calm ? 0 : 1, 0, 0] });
 
-    // the words' own weather
+    // up there the words lie on the clouds
     gl.disable(gl.DEPTH_TEST);
-    const colours = [
-      [0.045, 0.15, 0.22],
-      [0.04, 0.14, 0.21],
-      [0.05, 0.17, 0.25],
-      [1, 0.955, 0.86],
-      [0.035, 0.065, 0.17],
-    ];
-    s.frames.forEach((f, i) =>
-      f.words.forEach((r) => {
-        const y = r.y - scrollY;
-        if (y > s.H + 60 || y + r.h < -60) return;
-        bank.put({ x: r.x, y, w: r.w, h: r.h }, colours[i], s.calm ? 0 : t, 1, s.W);
-      }),
-    );
+    for (const r of s.frames[3].words) {
+      const y = r.y - scrollY;
+      if (y < s.H + 60 && y + r.h > -60)
+        bank.put({ x: r.x, y, w: r.w, h: r.h }, CLOUD, s.calm ? 0 : t, 1, s.W);
+    }
     if (now > 2.8 && now < 3.6) post.letters(slots.map(([x, y]) => [x, y - scrollY]));
     crate.paint();
     sheet.draw(s.W, s.H);

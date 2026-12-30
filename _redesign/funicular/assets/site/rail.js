@@ -55,7 +55,7 @@ export function along(d) {
 }
 export const MIDDLE = LONG / 2;
 // how far the two tracks are apart there: PRANAV's is on the left, GARG's on the right
-const WIDE = [-3.95, 2.85],
+const WIDE = [-3.78, 2.6],
   SPLIT = [8, 17]; // metres from the middle: still all the way apart, and one track again
 // `k` is how much larger than life the cars are drawn: then they need a wider place to pass
 export const beside = (d, side, k = 1) =>

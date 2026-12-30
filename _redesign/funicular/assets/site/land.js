@@ -85,7 +85,7 @@ float high(vec2 q) {
   h = mix(h, max(h, lineY(q.y) + 12.5 + (w2 - .5) * 5. - .02 * off * off), over * step(abs(off), 30.));
   // further up it runs on a crest, and the land falls away on both sides
   float crest = smoothstep(${CREST.from - 0.03}, ${CREST.from + 0.09}, t) * (1. - smoothstep(${CREST.to - 0.08}, ${CREST.to + 0.02}, t));
-  float side = lineY(q.y) - .55 - max(0., abs(off) - 5.) * .85 + (w2 - .5) * 6. * smoothstep(6., 20., abs(off)) + (fold(q.y / 13. + w) - .5) * min(5., max(0., abs(off) - 6.) * .3);
+  float side = lineY(q.y) - .55 - max(0., abs(off) - 5.) * 1.5 + (w2 - .5) * 6. * smoothstep(6., 20., abs(off)) + (fold(q.y / 13. + w) - .5) * min(5., max(0., abs(off) - 6.) * .3);
   h = mix(h, min(h, side), crest * (1. - smoothstep(40., 85., abs(off))));
   return h + (w3 - .5) * .7 * (1. - near);
 }
