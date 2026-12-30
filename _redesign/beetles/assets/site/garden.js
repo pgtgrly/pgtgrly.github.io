@@ -48,6 +48,11 @@ export function garden(shop, fine) {
       .done(),
     { dim: false },
   ); // prettier-ignore
+  // what the hills stand on: moss, dark where it is far from any light
+  const moss = shop.build(
+    g.put(ball(1, 30, 12, (x, y, z) => [x, max(-0.2, y), z]), at(0, 0, 0), { kind: PAINT, dye: [0.10, 0.24, 0.17], gloss: 0.1, more: 0.5, tile: [60, 30] }).done(), // prettier-ignore
+    { dim: false },
+  );
   const dice = random(77),
     // the leaves in the way: where, how large, how it lies, when it is there
     passing = Array.from({ length: fine ? 22 : 12 }, (_, i) => ({
@@ -63,8 +68,9 @@ export function garden(shop, fine) {
     }));
   return {
     hills(m, t) {
-      for (const [x, y, z, w, h, l, hue] of [[-11.2, -2.6, -4, 6.4, 5.2, 9, 0.05], [11.6, -2.8, -6, 6.6, 5.0, 9, -0.06], [-5.4, -3.6, -17, 8, 6.2, 9, 0.02], [7.6, -4.2, -19, 9, 7.2, 9, 0.1], [0, -8, 3, 40, 4.6, 34, -0.02]]) // prettier-ignore
+      for (const [x, y, z, w, h, l, hue] of [[-11.2, -2.6, -4, 6.4, 5.2, 9, 0.05], [11.6, -2.8, -6, 6.6, 5.0, 9, -0.06], [-5.4, -3.6, -17, 8, 6.2, 9, 0.02], [7.6, -4.2, -19, 9, 7.2, 9, 0.1]]) // prettier-ignore
         shop.put(hill, on(m, at(x, y, z), scaled(w, h, l)), [1, 0, hue + 0.01 * sin(t * 0.2), 0]);
+      shop.put(moss, on(m, at(0, -8.4, -4), scaled(60, 4.6, 46)));
     },
     hill: (m, hue = 0) => shop.put(hill, m, [1, 0, hue, 0]),
     leaf(m, own = [1, 0, 0, 0.3]) {

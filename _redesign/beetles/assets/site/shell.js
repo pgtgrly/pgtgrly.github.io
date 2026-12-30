@@ -7,7 +7,6 @@
 // t from 0 at the seam to 1 at the outer edge.
 import { sin, cos, PI, abs, max, min } from './paintbox.js';
 import { grid } from './forms.js';
-import { HEAD } from './stage/card.js';
 
 export const FRONT = -4.2, // where the cases begin
   LONG = 11.6,

@@ -68,17 +68,16 @@ vec3 morning(vec3 d) {
   return c;
 }
 vec3 dusk(vec3 d) {
-  // a room with one window, and the last light in it
-  float leaf = cloudy(d * 3. + 1.);
-  vec3 c = mix(vec3(.040, .014, .030), vec3(.085, .030, .075), .5 + .5 * d.y) * (.7 + .6 * leaf);
-  vec2 q = d.xy / max(.05, -d.z);
-  vec2 w = abs(vec2(d.z, d.y - .42) / max(.05, -d.x) - vec2(-.25, 0.));
-  float pane = d.x < -.05 ? smoothstep(.62, .56, w.x) * smoothstep(.52, .46, w.y) : 0.;
-  pane *= smoothstep(.02, .045, abs(w.x - .0)) * smoothstep(.02, .045, abs(w.y));
-  c += mix(vec3(1.7, .62, .55), vec3(.38, .34, .95), smoothstep(.1, .8, d.y)) * pane * 1.3;
-  float lamp = max(0., dot(d, normalize(vec3(.35, .75, .55))));
-  c += vec3(3.2, 1.55, .55) * (pow(lamp, 30.) * .9 + pow(lamp, 4.) * .10);
-  c = mix(c, vec3(.05, .017, .012), smoothstep(-.1, -.7, d.y));
+  // the last of the sun stands low between the leaves, and somebody has put lights in the garden
+  float h = d.y, front = pow(max(0., dot(normalize(vec3(d.x, 0., d.z) + 1e-4), vec3(.51, 0., -.86))), 2.);
+  vec3 c = mix(vec3(.30, .085, .15), vec3(.026, .040, .15), smoothstep(-.05, .55, h));
+  c += vec3(3., .92, .20) * exp(-abs(h - .03) * 6.5) * (.10 + .90 * front);
+  float leaf = cloudy(d * 3.4 + 2.), fine = cloudy(d * 10.);
+  c = mix(c, vec3(.008, .028, .030), smoothstep(.55, .40, leaf + fine * .16 + h * .1) * .93);
+  c = mix(c, vec3(.010, .024, .020), smoothstep(.05, -.3, h) * .9);
+  c += spots(d, 6., .36, 4.) * vec3(1.9, .75, .16) * smoothstep(.45, -.1, h) * .6;
+  c += spots(d + .4, 8.5, .28, 8.) * vec3(.35, .9, .45) * smoothstep(.25, -.2, h) * .3;
+  c += vec3(3.4, 1.7, .6) * pow(max(0., dot(d, normalize(vec3(.35, .6, .72)))), 30.) * .7; // seen in the brass only
   return c;
 }
 vec3 night(vec3 d) {

@@ -18,6 +18,7 @@ export const PAINT = 0, // lacquer: a colour under a clear skin
   VELVET = 5,
   PAPER = 6,
   PRINT = 7, // its colour stands on the sheet of pictures, at the corner's place on the skin
+  DUST = 9, // wing dust: `dust` says where some lies, and from which layer
   GEM = 8; // amber, dew: what is behind it is seen in it, upside down
 export const BYTES = 32;
 

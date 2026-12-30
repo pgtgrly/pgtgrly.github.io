@@ -4,7 +4,7 @@
 import { gather, grid, box, ball, tube, peg, at, on, roll, tilt, scaled, WOOD, VELVET, PAPER, METAL } from './forms.js';
 import { PI, min, abs } from './paintbox.js';
 
-const WALNUT = { kind: WOOD, dye: [0.60, 0.33, 0.20], gloss: 0.62 }, // prettier-ignore
+const WALNUT = { kind: WOOD, dye: [0.52, 0.36, 0.27], gloss: 0.7 }, // prettier-ignore
   BRASS = { kind: METAL, dye: [1, 0.77, 0.38], gloss: 0.75 };
 export function cabinet(shop) {
   const g = gather(),
@@ -18,11 +18,11 @@ export function cabinet(shop) {
   const edge = (v) => min(1, 0.34 + 2.6 * (0.5 - abs(v)));
   const tray = make(
     { dim: false },
-    [grid(14, 14, (u, v) => [u - 0.5, 0.5 - v, -1], { flip: true, skin: (u, v) => [u * 5, v * 5] }), at(0, 0, 0), { kind: VELVET, dye: [0.34, 0.09, 0.26], shade: (x, y) => edge(x) * edge(y) ** 0.8 }], // prettier-ignore
+    [grid(14, 14, (u, v) => [u - 0.5, 0.5 - v, -1], { flip: true, skin: (u, v) => [u * 3, v * 3] }), at(0, 0, 0), { kind: VELVET, dye: [0.27, 0.15, 0.43], shade: (x, y) => edge(x) * edge(y) ** 0.8 }], // prettier-ignore
     ...[0, 1, 2, 3].map((k) => [
       grid(1, 4, (u, v) => [u - 0.5, 0.5, -v], { flip: false, skin: (u, v) => [v * 0.3, u * 2] }),
       roll((k * PI) / 2),
-      { ...WALNUT, dye: [0.42, 0.21, 0.14], shade: (x, y, z) => 1 + 0.75 * z },
+      { ...WALNUT, dye: [0.36, 0.24, 0.18], shade: (x, y, z) => 1 + 0.75 * z },
     ]),
   );
   const paper = make(

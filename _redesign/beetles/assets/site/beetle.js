@@ -4,7 +4,7 @@
 //
 //   const b = beetle(shop);
 //   b.put(place, { open, spread, unfold, beat, blur, stand, feel, bow, hue, t });
-import { gather, grid, ball, pill, tube, pod, at, on, turn, tilt, roll, scaled, towards, unit, minus, SHELL, PAINT } from './forms.js'; // prettier-ignore
+import { gather, grid, ball, tube, pod, at, on, turn, tilt, roll, scaled, towards, unit, minus, SHELL, PAINT } from './forms.js'; // prettier-ignore
 import { wingCase, skin, FRONT } from './shell.js';
 import { sin, cos, PI, mix, ease, clip, max, min, hypot } from './paintbox.js';
 
@@ -82,7 +82,7 @@ export function beetle(shop) {
         f = q % 1;
       return under(mix(0.12, 1, v)) * (1 + 0.055 * (1 - f) - 0.05 * Math.exp(-(((f - 0.97) / 0.05) ** 2)));
     };
-    g.put(pod(36, 58, -4, 7.0, (v) => 3.55 * ring(v), (v) => 1.35 * ring(v), (v) => 2.35 * ring(v), { edge: 0.94, skin: (u, v) => [u * 10, v * 6] }), at(0, 0.05, 0), { kind: SHELL, hue: 0.13, gloss: 0.95, more: 0.16 }); // prettier-ignore
+    g.put(pod(36, 58, -4, 7.0, (v) => 3.55 * ring(v), (v) => 1.35 * ring(v), (v) => 2.35 * ring(v), { edge: 0.94, skin: (u, v) => [u * 10, v * 6] }), at(0, 0.05, 0), { kind: SHELL, hue: 0.1, gloss: 0.9, more: 0.1, shade: 0.72, dye: (x, y, z) => { const f = ((z + 4) / 11) * 7.2 % 1; return [0.44 + 0.5 * Math.exp(-(((f - 0.93) / 0.16) ** 2)) + 0.08 * cos(x * 0.8), 0.5, 0.5]; } }); // prettier-ignore
     // the little shield between the cases
     const [, top] = skin(0.03, 0);
     g.put(

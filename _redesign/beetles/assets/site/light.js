@@ -161,7 +161,7 @@ in vec3 p, n, shady;
 in vec4 colour;
 in vec2 q;
 flat in vec4 is, mine;
-uniform sampler2D grain, pictures;
+uniform sampler2D grain, pictures, dust;
 out vec4 o;
 ${FINISH}
 ${LIGHTS}
@@ -191,6 +191,16 @@ void main() {
   vec3 way = lampAt - p, r;
   float l2 = dot(way, way), near = reach.x / (reach.x + l2);
   way *= inversesqrt(l2);
+  if (kind == 9) {
+    vec4 t = texture(dust, q);
+    vec2 e = 1. / vec2(textureSize(dust, 0)), i = floor(q / e * 2.);
+    float a = texture(dust, q - vec2(0., e.y)).r, b = texture(dust, q + vec2(e.x, 0.)).r - texture(dust, q - vec2(e.x, 0.)).r;
+    float r1 = fract(sin(dot(i, vec2(12.9898, 78.233))) * 43758.5453), r2 = fract(r1 * 57.3);
+    N = normalize(N + vec3(-b * .6 + (r1 - .5) * .9, (t.r - a) * .8 + (r2 - .5) * .9, 0.));
+    vec3 s = shell(p, N, v, t.g + r1 * .10, .75 + .35 * r2, .8, on) * 1.5;
+    o = give(s, left * smoothstep(.35, .62, t.r));
+    return;
+  }
   if (kind == 7) { vec4 t = texture(pictures, q); c *= t.rgb * t.rgb; left *= t.a; }
   else if (kind == 4) {
     // walnut: long fibres, dark years, and a shimmer that moves with the lamp
@@ -198,8 +208,10 @@ void main() {
     N = bumped(N, vec2(fine - .5, 0.) * .10, q);
     c = mix(c, c * c * 1.6, smoothstep(.35, .75, years)) * (.72 + .56 * fine);
   } else if (kind == 5) {
-    N = bumped(N, (g.ba - .5) * .5, q);
-    c *= .7 + .6 * g.b;
+    // the pile lies this way here, and that way there
+    vec4 w = texture(grain, q.yx * .31 + .2), f = texture(grain, q * 4.3);
+    N = bumped(N, (w.ba - .5) * .8 + (f.ab - .5) * .35, q);
+    c *= .62 + .5 * w.b + .3 * f.a;
   } else if (kind == 6) {
     N = bumped(N, (g.ab - .5) * .14, q);
     c *= .93 + .12 * g.b;

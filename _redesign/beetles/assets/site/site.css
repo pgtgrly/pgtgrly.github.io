@@ -248,7 +248,7 @@ html:not(.lit, .developing) .tag {
 .tray .line .aside {
   margin: 0;
 }
-:is(.lit, .developing) .drawer {
+:is(.lit, .developing) .stop.drawer {
   grid-template: var(--top, 24svh) auto / minmax(0, 1fr);
 }
 .drawer .words {
@@ -277,7 +277,7 @@ html:not(.lit, .developing) .tag {
 :is(.lit, .developing) .drawer .words > .aside {
   --aside-ink: #ffe2ad;
   --aside-mark: #ffb94d;
-  padding-left: 0.4rem;
+  --aside-pad-x: 0.4rem;
 }
 /* what is read in between lies on whatever goes by there */
 :is(.lit, .developing) .stop > .tag {
@@ -290,8 +290,8 @@ html:not(.lit, .developing) .tag {
   margin: 0;
   text-wrap: balance;
 }
-:is(.lit, .developing) .again {
-  grid-template: minmax(var(--room, 58svh), 1fr) auto / minmax(0, 1fr);
+:is(.lit, .developing) .stop.again {
+  grid-template: minmax(var(--room, 56svh), 1fr) auto / minmax(0, 1fr);
 }
 .again .words {
   padding: 0 7vw 1rem;
@@ -302,7 +302,7 @@ html:not(.lit, .developing) .tag {
   justify-content: center;
 }
 @media (min-width: 700px) and (min-aspect-ratio: 1) {
-  :is(.lit, .developing) :is(.leaf, .tray) {
+  :is(.lit, .developing) .stop:is(.leaf, .tray) {
     grid-template: minmax(100svh, auto) / minmax(0, 46fr) minmax(0, 54fr);
     align-items: center;
   }

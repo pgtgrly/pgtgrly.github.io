@@ -4,12 +4,12 @@
 //
 //   const b = bugs(shop);
 //   b.put(kind, place, { open, hue, dead, glow, t, fly, crawl, pin })
-import { gather, grid, pod, ball, tube, peg, at, on, roll, tilt, turn, scaled, SHELL, PAINT, METAL } from './forms.js';
+import { gather, grid, pod, ball, tube, at, on, roll, tilt, turn, scaled, SHELL, PAINT, METAL } from './forms.js';
 import { sin, cos, PI, ease, max } from './paintbox.js';
 
 const HORN = { dye: [0.12, 0.07, 0.07], gloss: 0.85, kind: PAINT };
 export const KINDS = [
-  { name: 'rose chafer', hue: 0.42, wide: 0.62, long: 1.22, high: 0.42, neck: 0.5, mark: (x, z) => 0.5 + 0.12 * sin(z * 5) },
+  { name: 'rose chafer', hue: 0.42, wide: 0.62, long: 1.22, high: 0.42, neck: 0.5, mark: (x, z) => 0.5 + 0.1 * sin(z * 5) },
   { name: 'jewel', hue: 0.5, wide: 0.46, long: 1.42, high: 0.36, neck: 0.4, tip: 0.55, mark: (x) => (Math.abs(x - 0.24) < 0.07 ? 0.95 : 0.5) },
   { name: 'tortoise', hue: 0.6, wide: 0.78, long: 1.34, high: 0.5, neck: 0.62, mark: (x, z) => 0.5 + 0.3 * max(0, sin(x * 9) * sin(z * 8)) },
   { name: 'stag', hue: 0.16, wide: 0.55, long: 1.1, high: 0.36, neck: 0.52, horns: 1, mark: () => 0.5 },
