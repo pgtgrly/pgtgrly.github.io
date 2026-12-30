@@ -30,10 +30,12 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
     eye = null,
     k = 1, // metres that a dot of the window is, a metre away
     deep = 5,
+    close = 1, // how much larger than its room a game is played
     mood = 0, // of the lioness: 0 hidden, 1 has heard something, 2 is up
     since = 0,
     time = 0,
-    mouth = 9, // how high the end of the trunk is
+    foot = 0.6, // this height of the room stays where it is when the game is larger
+    mouth = 0, // how far down in the room the end of the trunk is
     look = null;
   const lady = yard.add('lioness', { x: 0, z: 0, up: -9, more: {} }),
     bather = yard.add('elephant', { x: 0, z: 0, size: 1.02, tint: [1.5, 1.35, 1.35], more: {} }),
@@ -53,9 +55,10 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
   for (const name of ['log', 'runner', 'dung', 'beetle', 'ring', 'horns', 'tower']) mesh(name);
   for (const c of '0123456789+x−') char(c);
   const row = () => (pool[used] ??= yard.row()) && pool[used++];
+  const wider = (v, mid) => mid + (v - mid) * close;
   // a place of the room, `far` metres away. y goes down, as in the toys
   const spot = (x, y, far = deep) => {
-    const r = eye.ray(box.x + x * box.w, box.y + y * box.h);
+    const r = eye.ray(box.x + wider(x, 0.5) * box.w, box.y + wider(y, foot) * box.h);
     return eye.at.map((v, i) => v + r[i] * far);
   };
   // the way things face when they face you
@@ -92,7 +95,7 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
   }
   function crowd(b, i, who) {
     const is = Math.round(b[i + 4]),
-      h = b[i + 3] * box.h;
+      h = b[i + 3] * box.h * close;
     if (h <= 0) return;
     if (is === RUNNER) {
       const far = max(2.5, HERD / (h * k) / 1.5),
@@ -124,7 +127,7 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
       const far = min(26, deep * (0.17 / b[i + 3])),
         size = h * k * far,
         p = spot(b[i], b[i + 1], far),
-        wide = g.wide * box.w * k * far,
+        wide = g.wide * box.w * close * k * far,
         tint = g.good ? [5 + b[i + 5], 4.6 + b[i + 5] * 0.5, 3.2] : [1.5, 3.6, 5];
       // two posts with a rail, and the number on it
       const text = [...String(g.text).replace('×', 'x')],
@@ -186,6 +189,12 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
         while (y > 0 && solid(x, y - 1)) y--;
         return y;
       });
+    // the steps between two columns become a slope
+    const slope = skin.map((_, x) => {
+      let sum = 0;
+      for (let i = -3; i < 4; i++) sum += skin[max(0, min(cols - 1, x + i))];
+      return sum / 7;
+    });
     for (let x = 0; x < cols; x++) {
       // the low sun stands on the right: that slope has the light, the other one only the sky's
       const a = skin[max(0, x - 4)],
@@ -193,12 +202,12 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
         side = 0.86 + 0.3 * max(-1, min(1, (b - a) / 7));
       for (let y = 0; y < rows; y++) {
         const k = (y * cols + x) * 4,
-          is = solid(x, y);
-        data[k + 3] = is ? 255 : 0;
-        if (!is) continue;
-        const deep = y - skin[x],
-          lit = side * (0.7 + 0.5 * Math.exp(-max(0, deep) / 5)),
-          ink = SANDS[(field[y * cols + x] - 1) % 4];
+          deep = y - slope[x];
+        data[k + 3] = 255 * max(0, min(1, deep + 1));
+        if (deep < -1) continue;
+        const lit = side * (0.7 + 0.5 * Math.exp(-max(0, deep) / 5)),
+          grain = field[min(rows - 1, max(y, skin[x])) * cols + x],
+          ink = SANDS[(max(1, grain) - 1) % 4];
         for (let j = 0; j < 3; j++) data[k + j] = min(255, (0.55 * ink[j] + 0.45 * SAND[j]) * lit);
       }
     }
@@ -217,16 +226,25 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
   function sands() {
     pile();
     const mid = spot(0.5, 0.5);
-    cards.put(FIELD.sand, FLIES, mid[0], mid[1], mid[2], box.w * k * deep, box.h * k * deep, [2.3, 1.75, 1.3, 1], { own: 0.045 }); // prettier-ignore
+    // `blur`: only the large picture is renewed, and the smaller ones of this field are earth to all four edges
+    cards.put(FIELD.sand, FLIES, mid[0], mid[1], mid[2], box.w * k * deep, box.h * k * deep, [2.45, 1.6, 0.95, 1], { own: 0.05, blur: 0.001 }); // prettier-ignore
     const b = toy.bodies;
     for (let i = 0; i < b.length; i += NUMBERS) {
       const p = spot(b[i], b[i + 1], deep * 0.995),
         s = b[i + 3] * box.h * k * deep,
         ink = SANDS[(Math.round(b[i + 4]) - 1) % 4];
       // it comes out of his trunk, not out of the sky
-      if (p[1] > mouth + 0.05) continue;
+      if (b[i + 1] < mouth) continue;
       cards.put(FIELD.dust, FLIES, p[0], p[1], p[2], s * 4, s * 5, [1.6 * (ink[0] / 255) ** 1.6, 1.4 * (ink[1] / 255) ** 1.6, 1.2 * (ink[2] / 255) ** 1.6, 1], { own: 0.12 }); // prettier-ignore
     }
+  }
+
+  // the stampede comes at you, and on a wide screen above the heads of those in the jeep
+  function where() {
+    const name = toy?.name;
+    close = name === 'crowd' ? 1.6 : 1;
+    foot = tall ? 0.6 : 0.92;
+    deep = tall ? 5.1 : 4.2;
   }
 
   return {
@@ -241,13 +259,14 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
       box = to;
       eye = from;
       k = (2 * across) / W;
-      deep = tall ? 5.1 : 6.2;
+      where();
       toy?.fit([box.w, box.h]);
     },
     change(app) {
       toy = app
         ? toyFor(app, { room: [box.w, box.h], level: full ? 'full' : 'light', seed: 11, after: toy })
         : null;
+      where();
       for (const c of toy?.letters ?? []) char(c);
       mood = 0;
       look = null;
@@ -257,7 +276,8 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
     },
     inside: (x, y) => x > box.x && x < box.x + box.w && y > box.y - 20 && y < box.y + box.h + 30,
     tap(x, y) {
-      toy?.tap((x - box.x) / box.w, (y - box.y) / box.h);
+      const back = (v, mid) => mid + (v - mid) / close;
+      toy?.tap(back((x - box.x) / box.w, 0.5), back((y - box.y) / box.h, foot));
     },
     step(dt, u, progress, speed) {
       const on = u > FROM && u < TILL && !!eye;
@@ -326,17 +346,17 @@ export function studio({ st, yard, land, air, shape, noise, full, tall }) {
       });
       if (name === 'grains') {
         // the end of his trunk is where it comes from
-        const p = spot(0.5, 0.2, deep);
-        bather.yaw = facing() - PI / 2 + 0.3;
+        const p = spot(0.5, 0.2, deep * (tall ? 1.85 : 2.1));
+        bather.yaw = facing() - PI / 2 + 0.12;
         bather.more.reach = soft(bather.more.reach ?? 1.1, 1.1 + 0.05 * sin(time * 1.1), dt, 3);
         bather.more.ears = 0.4 + 0.4 * sin(time * 0.8);
-        bather.look = eye.at;
+        bather.look = [p[0], p[1] + 2, p[2]];
         if (!bather.x) Object.assign(bather, { x: p[0], z: p[2] + 4.4 });
         if (bather.at?.row === bather.row) {
           const tip = bones.point(bather.row, 5, [0, 0.3, 3.05]);
           bather.x += (p[0] - tip[0]) * min(1, dt * 9);
           bather.z += (p[2] - tip[2]) * min(1, dt * 9);
-          mouth = tip[1];
+          mouth = (eye.dot(tip)[1] - box.y) / box.h;
           bather.at.row = -1; // until it has been drawn again
         }
         look = p;
