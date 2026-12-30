@@ -5,19 +5,22 @@ import{
 TAU,
 bend,
 between,
+blend,
 clamp,
 dice,
 disc,
 down,
+ease,
 eyes,
+figure,
 glow,
 mix,
-oval,
 shaded,
 slab,
 thin,
 }from'./draw.js';
 import{BOTCH,MIND as K}from'./colours.js';
+import{bank,bar,blurred,halo,linear,mist,orb,plate,radial}from'./finish.js';
 import{botch}from'./botch.js';
 import{fetch}from'./fetch.js';
 import{light}from'./light.js';
@@ -171,6 +174,7 @@ if(g.k>=1)this.fire(g.back?g.t.a:g.t.b,g.wave+1);
 this.signals=this.signals.filter((g)=>g.k<1);
 if(this.storm&&(this.storm.k-=dt*0.8)<0)this.storm=null;
 if(this.told&&(this.told.k+=dt*1.4)>1)this.told=null;
+this.read(s,dt);
 const leg=this.leg;
 leg.k+=(dt*210*this.e)/leg.t.far;
 if(leg.k>=1){
@@ -210,19 +214,94 @@ for(const q of sheets){
 q.save();
 q.translate(0,-this.lift);
 }
-for(let i=0;i<6;i++)
-oval(
-c,
-between(i*3,0,1)*s.W,
-between(i*5,0.1,1)*s.H,
-between(i,180,330)*e,
-between(i*2,120,230)*e,
-thin(i%2?'#8a2a96':'#24105a',0.2),
-i,
-);
-for(const q of this.far)this.cell(c,q,t,true);
-for(const h of this.threads)this.thread(c,h.a,h.mid,h.b,e);
+this.behind(c,s);
 this.posts(c,s);
+this.sparks(c,s,fire);
+for(const q of this.cells){
+this.cell(near,q,t);
+if(q.hot>0.05)disc(fire,q.x,q.y,q.r*(0.9+q.hot*0.4),thin('#ffd08a',q.hot));
+}
+this.moving(near,s);
+disc(fire,...this.at,17*e,'#ffd27a');
+for(const q of sheets)q.restore();
+this.lights(s);
+}
+
+behind(c,s){
+if(s.light)return this.deep(c,s);
+const sharp=Math.min(s.sharp,Math.sqrt(3.2e6/(s.W*this.tall)));
+c.drawImage(
+plate(`mind ${this.cells.length}`,s.W,this.tall,sharp,(q)=>this.deep(q,s)),
+0,
+0,
+s.W,
+this.tall,
+);
+}
+deep(c,s){
+const{e,tall}=this,
+m=Math.max(s.W,s.H);
+c.fillStyle=linear(
+c,
+s.W*0.3,
+0,
+s.W*0.7,
+tall,
+[0,'#1a0c52'],
+[0.4,'#3a1478'],
+[0.75,'#6a1c8c'],
+[1,'#94267f'],
+);
+c.fillRect(0,0,s.W,tall);
+for(const[x,y,a,b,colour,alpha,turn]of[
+[0.2,0.2,0.6,0.34,'#3b2bd0',0.5,0.4],
+[0.85,0.1,0.5,0.3,'#8a2ad0',0.45,-0.4],
+[0.5,0.62,0.7,0.3,'#c42a9a',0.34,0.1],
+[0.05,1,0.6,0.4,'#ff5a8c',0.36,0],
+])
+mist(c,x*s.W,y*tall,a*m,b*m,colour,alpha,turn);
+
+for(let i=0;i<4;i++)
+bank(
+c,
+s.W,
+tall,
+tall*(0.5+i*0.15),
+Math.min(s.H*0.16,s.W*0.24),
+i+11,
+['#4a1a8c','#6a2098','#8a2794','#a83290'][i],
+['#8a4ae0','#a855e0','#d060d8','#ff7ac0'][i],
+{
+alpha:0.4,
+fade:0.9,
+},
+);
+
+for(const[few,k]of[
+[9,0.6],
+[4,0.85],
+]){
+c.globalAlpha=k;
+blurred(c,`far ${few}`,s.W,tall,few/Math.min(1,s.e),(q)=>
+this.far.forEach((p,i)=>i%2===(few>5?0:1)&&this.cell(q,p,0,true)),
+);
+}
+c.globalAlpha=1;
+for(let i=0;i<90;i++){
+const r=between(i*3,0.8,3)*e;
+disc(
+c,
+dice(i*5)*s.W,
+dice(i*7)*tall,
+r,
+thin(i%3?'#ffb8f0':'#a8c8ff',between(i,0.15,0.6)),
+);
+}
+for(const h of this.threads)this.thread(c,h.a,h.mid,h.b,e);
+}
+
+sparks(c,s,fire=null){
+const{e}=this;
 for(const g of this.signals){
 const k=g.back?1-g.k:g.k,
 ends=[[g.t.a.x,g.t.a.y],g.t.mid,[g.t.b.x,g.t.b.y]],
@@ -230,18 +309,39 @@ ends=[[g.t.a.x,g.t.a.y],g.t.mid,[g.t.b.x,g.t.b.y]],
 
 for(let n=1;n<7;n++){
 const[u,v]=curve(...ends,clamp(k+(g.back?0.04:-0.04)*n));
-disc(fire,u,v,(8-n)*e,thin('#7fe9ff',0.8-n*0.1));
+if(fire)disc(fire,u,v,(8-n)*e,thin('#7fe9ff',0.8-n*0.1));
 disc(c,u,v,(6-n*0.7)*e,thin('#eaffff',0.8-n*0.1));
 }
 disc(c,x,y,6*e,'#eaffff');
-disc(fire,x,y,9*e,'#7fe9ff');
+if(fire)disc(fire,x,y,9*e,'#7fe9ff');
+else glow(c,x,y,9*e,'#7fe9ff',{steps:2,strength:0.3,far:2.4});
 }
-for(const q of this.cells){
-this.cell(near,q,t);
-if(q.hot>0.05)disc(fire,q.x,q.y,q.r*(0.9+q.hot*0.4),thin('#ffd08a',q.hot));
 }
-const{t:way,k,back}=this.leg,
-[x,y]=curve([way.a.x,way.a.y],way.mid,[way.b.x,way.b.y],back?1-k:k);
+
+get at(){
+const{t,k,back}=this.leg,
+p=curve([t.a.x,t.a.y],t.mid,[t.b.x,t.b.y],back?1-k:k),
+{by=0,at=p}=this.reading??{};
+return[mix(p[0],at[0],ease(by)),mix(p[1],at[1],ease(by))];
+}
+
+read(s,dt){
+const r=(this.reading??={by:0,at:[...this.at],i:-1}),
+middle=s.H*0.42,
+far=(q)=>Math.abs(q.y-middle),
+on=s.phone&&this.spots.length>0&&this.lift+middle>this.free.h;
+r.by=clamp(r.by+(on?dt:-dt)*1.6);
+if(!on)return;
+const i=this.spots.reduce((a,q,j)=>(far(q)<far(this.spots[a])?j:a),0),
+to=[this.spots[i].x,this.spots[i].y+this.lift];
+if(i!==r.i)this.told={i,k:0};
+if(!r.by||r.i<0)r.at=[...to];
+r.i=i;
+for(const n of[0,1])r.at[n]+=(to[n]-r.at[n])*(1-Math.exp(-dt*7));
+}
+moving(near,s){
+const{e}=this,
+t=s.time;
 this.typist(near,s);
 const d=this.dog,
 j=clamp(d.k),
@@ -257,9 +357,12 @@ flip:d.flip,
 glad:true,
 turn:(d.flip?1:-1)*mix(0.35,-0.3,j)*(j<1?1:0),
 });
-light(near,x,y,13*e,t);
-disc(fire,x,y,17*e,'#ffd27a');
-for(const q of sheets)q.restore();
+near.how?.({lit:0});
+light(near,...this.at,13*e,t);
+}
+lights(s){
+const{e}=this,
+[x,y]=this.at;
 s.mood=LIT.mind;
 s.lamp=[x,y-this.lift,1.2,40*e];
 if(this.storm)
@@ -267,62 +370,91 @@ s.flash=[this.storm.cell.x,this.storm.cell.y-this.lift,1.9*this.storm.k**2,60*e]
 }
 
 thread(c,a,mid,b,e,far=1){
-const go=()=>{
+const go=(up=0)=>{
 c.beginPath();
-c.moveTo(a.x,a.y);
-c.quadraticCurveTo(...mid,b.x,b.y);
+c.moveTo(a.x,a.y-up);
+c.quadraticCurveTo(mid[0],mid[1]-up,b.x,b.y-up);
 c.stroke();
 };
 c.lineCap='round';
-c.strokeStyle='#b05fd6';
+c.strokeStyle='#8f45d0';
 c.lineWidth=3.4*e*far;
 go();
 
 c.setLineDash([21*e,17*e]);
-c.strokeStyle='#efc9ff';
-c.lineWidth=8.5*e*far;
-go();
+for(const[wide,up,colour]of[
+[10.5,-0.8,'#7a35b8'],
+[9,0,'#d99af5'],
+[3,1.9,'#fff0ff'],
+]){
+c.strokeStyle=colour;
+c.lineWidth=wide*e*far;
+go(up*e*far);
+}
 c.setLineDash([]);
 }
 
 cell(c,q,t,far=false){
 const[base,dark,bright]=far?[q.tone,q.tone,q.tone]:q.tone,
-hot=q.hot??0;
+hot=q.hot??0,
+r=q.r;
 c.save();
 c.translate(q.x,q.y);
 c.rotate(Math.sin(t*0.5+q.x)*0.035);
 c.lineCap=c.lineJoin='round';
-c.strokeStyle=far?q.tone:dark;
+if(!far)halo(c,0,0,r*0.9,r*2.6,base,0.3+0.3*hot,dark);
+
+const arms=far
+?[[1,0,q.tone]]
+:[
+[1.12,0.035,radial(c,0,0,r,r*4,[0,dark],[1,blend(dark,'#2a0f6a',0.35)])],
+[0.9,0,radial(c,0,0,r,r*4,[0,blend(base,dark,0.3)],[1,base])],
+[0.26,-0.045,thin(bright,0.75)],
+];
+for(const[wide,dy,colour]of arms){
+c.strokeStyle=colour;
+c.save();
+c.translate(dy*r,dy*r);
 q.paths.forEach((p,i)=>{
-c.lineWidth=q.r*[0.36,0.2,0.1][i];
+c.lineWidth=r*[0.36,0.2,0.1][i]*wide;
 c.stroke(p);
 });
-if(!far)for(const[x,y]of q.tips)disc(c,x,y,q.r*0.1,bright);
-if(hot>0.05)glow(c,0,0,q.r,K.fire,{steps:4,strength:0.17*hot,far:2.1});
-c.rotate(-Math.sin(t*0.5+q.x)*0.035);
-if(far)disc(c,0,0,q.r,q.tone);
-else{
-shaded(c,0,0,q.r*(1+hot*0.09),base,dark,bright);
-if(hot>0.05)disc(c,0,0,q.r*0.86,thin(K.fire,hot*0.7));
-eyes(c,0,q.r*0.05,q.r*0.13,q.r*0.3,'#2a0f4a',t+q.i,{shut:hot<0.25});
-if(hot<0.25&&q.i%2===0)disc(c,q.r*0.02,q.r*0.36,q.r*0.07,dark);
-}
 c.restore();
 }
+if(!far)
+for(const[x,y]of q.tips){
+disc(c,x,y,r*0.2,thin(bright,0.22));
+disc(c,x,y,r*0.11,bright);
+}
+if(hot>0.05)halo(c,0,0,r,r*2.4,K.fire,0.6*hot,'#ff9a5c');
+c.rotate(-Math.sin(t*0.5+q.x)*0.035);
+if(far)disc(c,0,0,r,q.tone);
+else this.body(c,q,t);
+c.restore();
+}
+body(c,q,t){
+const{hot,tone}=q;
+orb(c,0,0,q.r*(1+hot*0.09),tone,{back:blend(tone[1],'#ff6ad0',0.3)});
+if(hot>0.05)disc(c,0,0,q.r*0.86,thin(K.fire,hot*0.7));
+eyes(c,0,q.r*0.05,q.r*0.13,q.r*0.3,'#2a0f4a',t+q.i,{shut:hot<0.25});
+if(hot<0.25&&q.i%2===0)disc(c,q.r*0.02,q.r*0.36,q.r*0.07,tone[1]);
+}
 
 
-posts(c,s){
-const{e}=this;
+posts(c,s,part=''){
+const{e}=this,
+still=part==='still';
 this.spots.forEach(({x,y:high},i)=>{
-const y=high+this.lift;
-if(y<-200||high>s.H+200)return;
+const y=high+(part?this.over:this.lift);
+if(!still&&(y<-200||y-this.lift>s.H+200))return;
 const to=this.cells[(i*5)%this.cells.length],
 side=Math.sign(to.x-x)||1,
 mid=s.phone
 ?[x-10*e,mix(y,to.y,0.62)]
-:[mix(x,to.x,0.45),y+Math.sin(i*2+s.time*0.4)*16*e],
+:[mix(x,to.x,0.45),y+Math.sin(i*2+(part?0:s.time)*0.4)*16*e],
 end=s.phone?{x,y:y-8*e}:{x:x+side*8*e,y};
-this.thread(c,end,mid,to,e,0.72);
+if(part!=='moving')this.thread(c,end,mid,to,e,0.72);
+if(still)return;
 const told=this.told?.i===i?this.told.k:0,
 k=told||(s.time*0.17+i*0.37)%1,
 [px,py]=curve([end.x,end.y],mid,[to.x,to.y],k);
@@ -335,21 +467,14 @@ disc(c,x,y,4.6*e,thin(K.fire,0.4+0.6*on));
 }
 
 
-typist(c,s){
+typist(c,s,busy=this.typed>0){
 const{e}=this,
 [x,y]=this.desk,
 t=s.time,
-busy=this.typed>0,
 beat=busy?17:8,
-h=(s.phone?150:205)*e;
-
-shaded(c,x+12*e,y+h*0.42,h*0.62,'#7c43dc','#5427a8',thin('#ffffff',0.2));
-for(const[px,py,r]of[
-[-0.42,0.5,0.06],
-[0.3,0.72,0.08],
-[0.46,0.36,0.05],
-])
-disc(c,x+px*h,y+py*h,r*h,'#6a35c8');
+h=this.h(s);
+c.how?.({lit:1,solid:1,front:h*0.3});
+if(!c.stamp)this.seat(c,s);
 
 for(const p of this.pages){
 const k=p.k/3,
@@ -362,6 +487,10 @@ c.globalAlpha=clamp((1-k)*3);
 sheet(c,34*e);
 c.restore();
 }
+
+const keys=c.stamp?Math.floor((t*beat*4)/TAU)%4:0;
+for(const n of c.quiet?[0,1,2,3]:[keys]){
+const a=c.stamp?((n+0.5)*TAU)/4:t*beat;
 botch(c,{
 x:x-h*0.2,
 y:y-h*0.04,
@@ -371,11 +500,13 @@ legs:'sit',
 look:[busy?0.9:0.5,0.6],
 mood:busy?'glad':'calm',
 hands:[
-[0.27+0.05*Math.sin(t*beat),-0.24-0.03*Math.abs(Math.sin(t*beat))],
-[0.4+0.04*Math.cos(t*beat),-0.24-0.03*Math.abs(Math.cos(t*beat))],
+[0.27+0.05*Math.sin(a),-0.24-0.03*Math.abs(Math.sin(a))],
+[0.4+0.04*Math.cos(a),-0.24-0.03*Math.abs(Math.cos(a))],
 ],
 wears:nightcap,
+pose:`keys ${n}`,
 });
+}
 
 c.save();
 c.translate(x+h*0.22,y-h*0.02);
@@ -399,20 +530,48 @@ h*0.006,
 '#b9a3d6',
 );
 slab(c,-h*0.21+Math.sin(t*1.1)*h*0.02,-h*0.275,h*0.42,h*0.07,h*0.035,'#164a5c');
-slab(c,-h*0.19,-h*0.235,h*0.38,h*0.2,h*0.05,'#2fb8b0');
-slab(c,-h*0.225,-h*0.095,h*0.45,h*0.1,h*0.04,'#1d8a8f');
+const down=busy?Math.floor(t*20)%8:-1;
+if(c.stamp)figure(c,'typewriter',[0.48,0.28,0,-0.11],(q)=>keyboard(q,1,-1),0,0,h);
+else keyboard(c,h,down);
+c.restore();
+}
+h(s){
+return(s.phone?150:205)*this.e;
+}
+
+seat(c,s){
+const{e}=this,
+[x,y]=this.desk,
+h=this.h(s);
+orb(c,x+12*e,y+h*0.42,h*0.62,['#8c50ee','#4a2098','#dcb8ff'],{
+back:'#c04ac0',
+shine:0.45,
+});
+for(const[px,py,r]of[
+[-0.42,0.5,0.06],
+[0.3,0.72,0.08],
+[0.46,0.36,0.05],
+])
+for(const[k,d,colour]of[
+[1,0,thin('#3a1880',0.55)],
+[0.84,0.16,thin('#9a62f5',0.7)],
+])
+disc(c,x+(px+d*r)*h,y+(py+d*r)*h,k*r*h,colour);
+}
+}
+function keyboard(c,h,down){
+bar(c,-h*0.19,-h*0.235,h*0.38,h*0.2,h*0.05,['#2fb8b0','#14707f','#a8fff0']);
+bar(c,-h*0.225,-h*0.095,h*0.45,h*0.1,h*0.04,['#1f979a','#0f5570','#7fe8dc']);
 for(let row=0;row<2;row++)
 for(let i=0;i<8;i++)
 disc(
 c,
 -h*0.165+i*h*0.047,
--h*0.075+row*h*0.04+(busy&&Math.floor(t*20)%8===i?h*0.008:0),
+-h*0.075+row*h*0.04+(down===i?h*0.008:0),
 h*0.015,
 '#fff0cf',
 );
 slab(c,-h*0.07,-h*0.19,h*0.14,h*0.035,h*0.015,BOTCH.lamp);
-c.restore();
-}
 }
 function sheet(c,w){
 slab(c,-w*0.4,-w*0.52,w*0.8,w*1.04,w*0.05,'#fffaf0');
@@ -420,7 +579,7 @@ for(let i=0;i<6;i++)
 slab(c,-w*0.3,-w*0.4+i*w*0.13,w*between(i,0.35,0.6),w*0.045,w*0.02,'#b9a3d6');
 }
 function nightcap(c,y){
-c.fillStyle='#5f8bff';
+c.fillStyle=linear(c,-0.1,y-0.42,0.25,y-0.15,[0,'#a8c8ff'],[0.4,'#5f8bff'],[1,'#3a3fc0']);
 c.beginPath();
 c.moveTo(-0.24,y-0.19);
 c.quadraticCurveTo(-0.16,y-0.42,0.06,y-0.4);

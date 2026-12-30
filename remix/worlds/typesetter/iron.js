@@ -1,14 +1,32 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{paper,random,place,brush,line,wash,bloom,oval,PI,TAU,sin,cos,min}from'/remix/parts/paintbox.js';
+import{
+dry,
+paper,
+proof,
+random,
+place,
+brush,
+line,
+wash,
+bloom,
+oval,
+PI,
+TAU,
+sin,
+cos,
+min,
+}from'/remix/parts/paintbox.js';
 
 export const low=document.documentElement.hasAttribute('data-low-power');
 
 
-export function impression(w,h,paint,detail=1){
+
+export function impression(w,h,paint,detail=1,read=false){
 const side=Math.max(w,h);
 const cap=side>530?0.76:side>236?0.92:detail;
-return paper(w,h,paint,low?min(detail,cap):detail);
+const d=low?min(detail,cap):detail;
+return read?dry(proof(w,h,paint,d)):paper(w,h,paint,d);
 }
 
 export const NIGHT='#071312',

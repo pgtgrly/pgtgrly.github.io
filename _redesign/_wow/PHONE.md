@@ -1,3 +1,4 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # What only a real phone and a Mac can tell
 
 The machine that builds these worlds has no graphics card, no Safari and no ears. This page collects what it could not test. When something has been looked at, write the answer beside it.

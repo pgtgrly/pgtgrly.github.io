@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{paper,place,random,TAU,line,min,bloom,oval,spray}from'/remix/parts/paintbox.js';
+import{proof,place,random,TAU,line,min,bloom,oval,spray}from'/remix/parts/paintbox.js';
 import{
 ring,
 pool,
@@ -106,7 +106,7 @@ const n=min(
 1792,
 Math.max(924,Math.round(min(innerWidth,innerHeight)*min(2,devicePixelRatio||1)*1.52)),
 );
-return paper(
+return proof(
 1600,
 1600,
 (c)=>{

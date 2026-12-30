@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{max,paper,random}from'/remix/parts/paintbox.js';
+import{dry,max,paper,proof,random}from'/remix/parts/paintbox.js';
 import{nameRows}from'/remix/parts/words.js';
 const SIDE=6,
 STEP=37,
@@ -70,7 +70,7 @@ heat:stream(),
 const edges=[];
 
 
-const shellTile=paper(SIZE,SIZE,(c)=>{
+const shellTile=proof(SIZE,SIZE,(c)=>{
 c.fillStyle='#f26818';
 c.fillRect(0,0,SIZE,SIZE);
 for(let j=-1;j<=SIDE;j++)
@@ -115,7 +115,7 @@ c.lineWidth=0.55+heat*0.83;
 c.stroke(path);
 }
 });
-return{shell:shellTile,lava};
+return{shell:dry(shellTile),lava};
 }
 function release(tile){
 if(tile)tile.width=tile.height=1;
