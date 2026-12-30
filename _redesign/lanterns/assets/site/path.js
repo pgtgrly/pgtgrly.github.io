@@ -20,8 +20,8 @@ const TALL = [
   { u: 3.3, at: [Q * 3.7, 0.84, 0.1], look: [0, 0, 0.05], wide: 0.62 },
   { u: 3.48, at: [TAU, 0.95, 0.14], look: [0, -0.04, 0], wide: 0.62 },
   { u: 3.62, at: [TAU, 1.5, 0.42], look: [0, -0.24, 0], wide: 0.62 },
-  { u: 3.76, at: [TAU, 2.6, 1.3], look: [0, -0.4, 0], wide: 0.62 },
-  { u: 4, at: [TAU, 4.9, 0.5], look: [0, 0.2, 0], wide: 0.6 },
+  { u: 3.76, at: [TAU, 2.7, 1.3], look: [0, -0.5, 0], wide: 0.62 },
+  { u: 4, at: [TAU, 4.9, 0.5], look: [0, -0.2, 0], wide: 0.6 },
 ];
 const WIDE = TALL.map((p) => ({ ...p, look: [...p.look], wide: p.wide * 1.7 }));
 

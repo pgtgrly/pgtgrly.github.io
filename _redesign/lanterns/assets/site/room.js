@@ -20,9 +20,8 @@ uniform vec4 spin; // the vanes, how fine the ring's picture is, how wide the do
 uniform vec4 deep; // how far down the ground is, how much of the name is on the clouds, and of the clouds
 uniform vec4 burn; // how far the name has burnt, how it glows, its edges, the cloud's light
 uniform vec4 seen; // the window in px, how wide one px is, the time
-uniform vec4 page[2]; // where words stand, in px
-uniform vec2 plain; // above 0 light paper for dark words, below 0 the shade for light ones
-uniform float cards, close; // how much of the paper animals themselves is seen, on the far side of the wire and on the near one
+uniform vec2 part; // which part of the wire its picture shows: the middle, and how many times larger than all of it
+uniform float cards; // how much of the paper animals themselves is seen
 uniform sampler2D ring, stand, cuts, paper, cloud;
 
 float line(float x, float w, float soft) { return 1.0 - smoothstep(w, w + soft, abs(x)); }
@@ -36,6 +35,13 @@ vec3 dye(float a) {
   return c * (1.0 - 0.24 * smoothstep(0.022, 0.018, q - i));
 }
 
+// the picture of the wire, at an angle and a height from 0 to 1
+vec4 wire(float a, float h, float lod) {
+  float x = fract(a / TAU + 0.5 - part.x + 0.5) - 0.5;
+  x = x * part.y + 0.5;
+  return part.y > 1.0 && (x < 0.0 || x > 1.0) ? vec4(0.0) : textureLod(ring, vec2(x, h), lod);
+}
+
 // how much of the flame gets to p, for each colour, past the vanes, the animals and whoever stands beside the wick
 vec3 reaches(vec3 p, vec3 n, float soft) {
   vec3 d = p - flame;
@@ -46,7 +52,7 @@ vec3 reaches(vec3 p, vec3 n, float soft) {
   if (t < 1.0) {
     vec3 q = flame + t * d;
     vec2 at = vec2(atan(q.x, -q.z) / TAU + 0.5, (q.y - ${f(RING[1])}) / ${f(RING[2])});
-    vec4 s = textureLod(ring, at, log2(max(1.0, fire.y * (1.0 - t) * spin.y * soft)));
+    vec4 s = wire(atan(q.x, -q.z), at.y, log2(max(1.0, fire.y * (1.0 - t) * spin.y * soft)));
     pass = 1.0 - s.a + s.rgb * vec3(1.05, 1.5, 2.6);
     pass *= 1.0 - 0.86 * textureLod(stand, at, 0.0).a;
   }
@@ -76,11 +82,12 @@ float missing(vec2 at, float rough) {
 // the lantern's own light on the way to the clouds: what comes through its holes in the direction of p
 vec3 beam(vec3 p, float soft) {
   vec3 e = p - flame;
-  float r = length(e.xz), y = flame.y + e.y / r;
-  if (r < 1.0 || y > ${f(HEAD)} || y < 0.45) return vec3(0.0);
-  float a = atan(e.x, -e.z);
+  // The clouds hang lower than its letters point, so that both can be seen at once
+  float r = length(e.xz), y = flame.y + 1.55 * e.y / r;
+  if (r < 1.0 || y > ${f(HEAD)} || y < 0.4) return vec3(0.0);
+  float a = atan(e.x, -e.z) * 0.74;
   vec2 cut = textureLod(cuts, vec2(a / TAU + 0.5, (y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
-  vec4 s = textureLod(ring, vec2(a / TAU + 0.5, (flame.y + (y - flame.y) * ${f(RING[0])} - ${f(RING[1])}) / ${f(RING[2])}), 2.0);
+  vec4 s = wire(a, (flame.y + (y - flame.y) * ${f(RING[0])} - ${f(RING[1])}) / ${f(RING[2])}, 1.0);
   return smoothstep(0.5 - soft, 0.5 + soft, max(cut.r, cut.g)) * (1.0 - 0.86 * s.a + s.rgb * 0.7);
 }
 vec3 night(vec3 d) {
@@ -193,8 +200,8 @@ vec3 skin(vec3 p, vec3 d, float px, out float open) {
   if (open >= 1.0) return vec3(0.0);
   vec3 out1 = vec3(p.x, 0.0, p.z);
   float k = fract(p.y / ${f(RIB)} + 0.5) - 0.5, off = k * ${f(RIB)};
-  vec3 i = reaches(p, -out1, 1.7);
-  float back = fire.x * 0.42 * exp(-0.6 * abs(p.y - flame.y));
+  vec3 i = reaches(p, -out1, 1.7) * 1.7;
+  float back = fire.x * 0.6 * exp(-0.6 * abs(p.y - flame.y));
   float body = (0.74 + 0.4 * grain.r + 0.3 * (grain.g - 0.4)) * (1.0 - 0.34 * exp(-abs(off) / 0.02));
   vec3 c = 1.0 - exp(-i * body * vec3(3.2, 1.12, 0.25) - back * body * vec3(2.9, 0.62, 0.2));
   c = mix(c, c * dye(a), 0.45) * 1.12;
@@ -236,7 +243,7 @@ vec3 tray(vec3 p, vec3 d, float px) {
 }
 
 void main() {
-  vec2 s = v * 2.0 - 1.0, dot1 = vec2(v.x, 1.0 - v.y) * seen.xy;
+  vec2 s = v * 2.0 - 1.0;
   vec3 d = normalize(front + s.x * right + s.y * up);
   float A = max(1e-5, dot(d.xz, d.xz)), B = dot(eye.xz, d.xz), C = dot(eye.xz, eye.xz) - 1.0, D = B * B - A * C;
   float from = 0.0, shell = 0.0;
@@ -268,7 +275,7 @@ void main() {
         vec3 q = eye + d * r;
         float h = (q.y - ${f(RING[1])}) / ${f(RING[2])}, a = atan(q.x, -q.z) / TAU + 0.5;
         if (h > 0.0 && h < 1.0) {
-          vec4 g = textureLod(ring, vec2(a, h), log2(max(1.0, seen.z * r * spin.y)));
+          vec4 g = wire((a - 0.5) * TAU, h, log2(max(1.0, seen.z * r * spin.y)));
           if (g.a > 0.004) {
             vec3 k = g.rgb / g.a, to = q - flame;
             float film = smoothstep(0.24, 0.6, max(k.r, k.g)), l = fire.x / (0.45 + 1.7 * dot(to, to));
@@ -278,18 +285,6 @@ void main() {
         } else if (h >= 1.0 && q.y < ${f(VANES[0])}) {
           float w = (abs(fract(a * 12.0 - spin.x) - 0.5) * ${f((RING[0] * TAU) / 12)});
           c = mix(c, vec3(0.36, 0.1, 0.05) * fire.x, line(w, 0.0008, r * seen.z) * 0.5 * cards);
-        }
-      }
-    }
-    // and the ones that pass right in front of the eye: dark, with the flame behind their windows
-    if (close > 0.0 && G > 0.0) {
-      float r = (-B - sqrt(G)) / A;
-      if (r > max(from, 0.02)) {
-        vec3 q = eye + d * r;
-        float h = (q.y - ${f(RING[1])}) / ${f(RING[2])};
-        if (h > 0.0 && h < 1.0) {
-          vec4 g = textureLod(ring, vec2(atan(q.x, -q.z) / TAU + 0.5, h), log2(max(1.0, (seen.z * r + 0.007 * abs(r - 0.7)) * spin.y)));
-          c = mix(c, c * g.rgb * vec3(1.0, 1.3, 1.8) + vec3(0.09, 0.012, 0.012) * g.a, g.a * close * smoothstep(0.1, 0.3, r));
         }
       }
     }
@@ -315,14 +310,6 @@ void main() {
     c += fire.x * vec3(1.0, 0.5, 0.16) * (0.028 / (0.05 + k * 2.2) + 0.1 * exp(-k * 3.0)) * smoothstep(0.0, 0.3, along - from) * (1.0 - 0.6 * c);
     c = mix(c, over, shell);
   } else c = shell > 0.0 ? over : night(d);
-  // words stand on plain paper, or in the shade
-  for (int n = 0; n < 2; n++) {
-    if (plain[n] == 0.0) continue;
-    vec2 e = min(dot1 - page[n].xy, page[n].zw - dot1);
-    float k = smoothstep(-34.0, 30.0, min(e.x, e.y)) * abs(plain[n]);
-    if (k <= 0.0) continue;
-    c = mix(c, plain[n] > 0.0 ? mix(vec3(0.94, 0.66, 0.34), vec3(1.0, 0.9, 0.62), c) * mix(vec3(1.0), dye(atan(d.x, -d.z)), 0.3) : c * vec3(0.2, 0.17, 0.22) + vec3(0.03, 0.008, 0.02), k);
-  }
   vec2 e = v - 0.5;
   c *= 1.0 - dot(e, e) * 0.5 * vec3(0.7, 1.0, 0.85);
   o = vec4(c + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0, 1.0);

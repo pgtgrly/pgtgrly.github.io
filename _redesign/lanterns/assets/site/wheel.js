@@ -53,7 +53,8 @@ function cloud(c) {
 export function wheel(kit, S, how) {
   const { gl } = kit,
     k = how === 'full' ? 4 / 3 : 2 / 3;
-  const ring = kit.target(LONG * k, TALL * k, { round: true }),
+  // Near a wall only a part of the wire can be seen, and then the whole picture is of that part
+  const ring = kit.target(LONG * k, TALL * k * 1.2, { round: true }),
     stand = kit.target(384, 128, { round: true });
   for (const q of [ring, stand]) {
     gl.bindTexture(gl.TEXTURE_2D, q.t);
@@ -67,10 +68,12 @@ export function wheel(kit, S, how) {
     steps = 0;
 
   // a thing in the middle of quarter `i`, moved by x
+  let left = 0,
+    wide = LONG;
   const at = (i, x, y, size, draw) => {
     for (const wrap of [0, LONG, -LONG]) {
-      const X = LONG / 2 + i * QUARTER + x + wrap;
-      if (X < -900 || X > LONG + 900) continue;
+      const X = LONG / 2 + i * QUARTER + x + wrap - left;
+      if (X < -900 || X > wide + 900) continue;
       S.look(X, y, size);
       draw();
     }
@@ -79,6 +82,7 @@ export function wheel(kit, S, how) {
   return {
     ring,
     stand,
+    part: [0.5, 1],
     fine: (LONG * k) / (TAU * RING[0]),
     get run() {
       return run;
@@ -110,12 +114,22 @@ export function wheel(kit, S, how) {
     draw(s) {
       const { u, time } = s,
         gait = clip((fast - 1.15) / 2.6),
-        out = clip((u - 3.42) / 0.1);
+        out = u > 3.45 ? 1 : 0;
+      const k2 = Math.round(u),
+        zoom = k2 === 2 || k2 === 3 ? mix(1, 2.3, clip(1.5 - 4 * Math.abs(u - k2))) : 1;
+      wide = LONG / zoom;
+      left = zoom > 1 ? LONG / 2 + k2 * QUARTER - wide / 2 : 0;
+      this.part[0] = zoom > 1 ? (left + wide / 2) / LONG : 0.5;
+      this.part[1] = zoom;
       const near = (i) => max(0, 1 - Math.abs(u - i));
       const floor = (i, y, size, alpha = 1) => {
         const w = 262 * size;
         const x0 = LONG / 2 + i * QUARTER - ((run * 0.9) % w);
-        for (let n = -2; n < 4; n++) hang(S, P.ground, x0 + n * w, y, 0, { size, alpha });
+        for (let n = -2; n < 4; n++) {
+          S.look(x0 + n * w - left, y);
+          hang(S, P.ground, 0, 0, 0, { size, alpha });
+        }
+        S.look();
       };
       const clouds = (i, list) => {
         for (const [x, y, size, slow] of list) {
@@ -140,9 +154,9 @@ export function wheel(kit, S, how) {
         }
         /* the phoenix */
         if (near(3) > 0) {
-          const x = (u - 3) * 520;
+          const x = (u - 3) * 560;
           clouds(3, [[0, 100, 0.9, 0.16], [430, 520, 1.3, 0.24], [700, 260, 0.7, 0.12]]); // prettier-ignore
-          at(3, x + 46, 214, 0.86, () => who.phoenix.draw({ time, flap: max(0.22, gait), open: s.phoenix?.open ?? 1, ends: s.phoenix?.ends, lean: -0.12 })); // prettier-ignore
+          at(3, x + 46, 232, mix(0.3, 0.86, ease((u - 2.3) / 0.6)), () => who.phoenix.draw({ time, flap: max(0.22, gait), open: s.phoenix?.open ?? 1, ends: s.phoenix?.ends, lean: -0.12 })); // prettier-ignore
         }
         s.play?.(at);
       } else {
@@ -158,7 +172,7 @@ export function wheel(kit, S, how) {
       gl.clearColor(0, 0, 0, 0);
       kit.onto(ring);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      S.draw(LONG, TALL);
+      S.draw(wide, TALL);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, ring.t);
       gl.generateMipmap(gl.TEXTURE_2D);

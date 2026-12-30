@@ -10,13 +10,15 @@ import { nameRows } from './words.js';
 import { clip, ease, max, min, mix } from './paintbox.js';
 import { drive } from './drive.js';
 import { eyeOf, onWall, way } from './path.js';
-import { WICK, wall } from './size.js';
+import { FOOT, HEAD, WICK, wall } from './size.js';
 import { room } from './room.js';
 import { cuts } from './cuts.js';
 import { cloudTile, paperTile } from './grain.js';
 import { flame } from './flame.js';
 import { wheel } from './wheel.js';
 import { stand } from './stand.js';
+import { sky } from './sky.js';
+import { PAPER, SHADE, veil } from './veil.js';
 import { write } from './hand.js';
 
 const OPENING = 4.6; // seconds, until the name has burnt through and the wheel goes
@@ -51,6 +53,8 @@ async function start() {
     fire = flame(kit),
     ring = wheel(kit, S, how),
     tray = stand(S, ring),
+    others = sky(kit, how),
+    under = veil(kit),
     clouds = cloudTile(kit);
   await kit.ready();
   const next = ahead();
@@ -59,6 +63,8 @@ async function start() {
     paper = yield* paperTile(kit);
     yield* ring.cut();
     yield* tray.cut();
+    yield;
+    others.make();
   }, { at: 0 }); // prettier-ignore
   await next.hurry();
   const cloud = clouds();
@@ -136,19 +142,21 @@ async function start() {
     pose = path.at(s.u, s.calm ? 0 : dt);
     eye = eyeOf(pose, s.W, s.H);
   }
-  const said = [...document.querySelectorAll('.front .stop .words, .way .aside')].map((e) => ({
-    e,
-    dark: !!e.closest('.flame, .tray, .night, .longer'),
-  }));
+  // what is written where, and what has to lie under it
+  const said = [...document.querySelectorAll('.front .stop .words, .way .aside')].map((e) => {
+    const stop = e.closest('.stop'),
+      k = stop ? [...document.querySelectorAll('.stop')].indexOf(stop) : -1,
+      dark = !!e.closest('.flame, .tray, .night, .longer');
+    return { e, colour: dark ? SHADE : null, k, hides: !dark ? 0.76 : k === 4 ? 0.62 : 0.8 };
+  });
   function pages(s) {
     const list = [];
-    for (const { e, dark } of said) {
+    for (const { e, colour, k, hides } of said) {
       const r = e.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < s.H && r.width) list.push([r.left, r.top, r.right, r.bottom, dark ? -1 : 1]);
+      if (r.bottom < -40 || r.top > s.H + 40 || !r.width) continue;
+      list.push([r.left, r.top, r.right, r.bottom, colour ?? PAPER[k < 0 ? Math.min(3, Math.round(s.u)) : k], hides]);
     }
-    list.length = min(2, list.length);
-    while (list.length < 2) list.push([0, 0, 1, 1, 0]);
-    return { page: list.flatMap((p) => p.slice(0, 4)), plain: list.map((p) => p[4]) };
+    return list;
   }
   function draw(s) {
     const { W, H, t, u } = s;
@@ -169,18 +177,19 @@ async function start() {
       flame: middle,
       fire: [fire.light, 0.0062 * (0.7 + 0.5 * fire.power), 9, fire.hot],
       spin: [ring.run * 0.0052, ring.fine, 0.5 * ease((u - 3.2) / 0.22), clip(u - 3.4) * 0.2],
-      deep: [3 + 70 * ease((u - 3.45) / 0.5), ease((u - 3.72) / 0.24), ease((u - 3.4) / 0.2)],
+      deep: [3 + 70 * ease((u - 3.45) / 0.5), ease((u - 3.72) / 0.24), ease((u - 3.4) / 0.2), 0],
       burn: [1, 0, 1, 0],
       seen: [W, H, (2 * eye.across) / W, t],
       cards: 1 - clip(1.6 - Math.abs(u - 2) * 4) - clip(1.6 - Math.abs(u - 3) * 4),
-      close: clip(1 - Math.abs(u - 1.5) / 0.3) + clip(1 - Math.abs(u - 2.5) / 0.25),
       ring: ring.ring,
       stand: ring.stand,
       cuts: map.map,
       paper,
       cloud,
-      ...pages(s),
+      part: ring.part,
     });
+    kit.onto(null);
+    if (u > 3.4) others.draw(eye, W, H, t, ease((u - 3.45) / 0.3), mine(W, H));
     if (wd > 0) {
       LAMP.values.lamp = [wx, wy - px * 0.1, px * 0.3, fire.light * 1.1];
       S.draw(W, H);
@@ -189,7 +198,21 @@ async function start() {
       kit.onto(null);
       fire.draw(wx * k, (H - wy) * k, px * k, cloud, side, s.calm);
     }
+    kit.onto(null);
+    under.draw(pages(s), W, H, s.sharp);
     if (h1) h1.style.setProperty('--ink-left', 0);
+  }
+  // the box of this lantern in the window, for what is behind it
+  function mine() {
+    if (pose.at[1] < 1.3) return [0, 0, 9, 9];
+    const n = eye.rows.map((r) => (p) => r[0] * p[0] + r[1] * p[1] + r[2] * p[2] + r[3]),
+      seen = (p) => [n[0](p) / n[3](p), n[1](p) / n[3](p)];
+    const front = pose.at[1] - 1,
+      side = Math.asin(1 / pose.at[1]),
+      [, low] = seen([0, FOOT, front < 2 ? 0 : 1]),
+      [, high] = seen([0, HEAD, 0]);
+    const wide = Math.tan(side) / eye.across;
+    return [0, (low + high) / 2, wide, Math.abs(high - low) / 2];
   }
   function crewOf(s) {
     const { t, u } = s;
