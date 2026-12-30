@@ -295,11 +295,39 @@ async function start() {
       lake = eye.at[1] < 150;
     // how high in the picture the lake ends, in dots: the water is painted up to there and no further
     const shore = Math.round(high * clip(0.5 - (0.5 * (eye.front[1] / eye.up[1])) / eye.high + 0.012));
-    const sky = (v) => {
+    // what a lantern with words covers need not be painted at all
+    const hole = s.gone || (u > 1.2 && u < 1.7) || u > 3.4 ? null : covered(s);
+    const clear = () => {
+      gl.depthMask(true);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      if (!hole) return;
+      only(...hole);
+      gl.clearDepth(0);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.clearDepth(1);
+      gl.disable(gl.SCISSOR_TEST);
+    };
+    // the picture up to this height, without the hole
+    const round = (top, paint) => {
+      if (s.gone) return paint();
+      const [x, y, w1, h1] = hole ?? [0, 0, 0, 0],
+        a = Math.min(top, y),
+        b = Math.min(top, y + h1);
+      for (const [left, low, right, up] of hole
+        ? [[0, 0, wide, a], [0, a, x, b], [x + w1, a, wide, b], [0, b, wide, top]] // prettier-ignore
+        : [[0, 0, wide, top]])
+        if (right > left && up > low) {
+          only(left, low, right - left, up - low);
+          paint();
+        }
+      gl.disable(gl.SCISSOR_TEST);
+    };
+    const sky = (v, mirror) => {
       gl.disable(gl.BLEND);
       gl.disable(gl.DEPTH_TEST);
       gl.depthMask(false);
-      parts.heaven(v);
+      if (mirror) parts.heaven(v);
+      else round(high, () => parts.heaven(v));
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
     };
@@ -316,15 +344,14 @@ async function start() {
         gl.depthMask(true);
         gl.clear(gl.DEPTH_BUFFER_BIT);
         const v = from(under, 1, dots / 2);
-        sky(v);
+        sky(v, true);
         parts.land.draw({ ...v, cut: 0 });
         parts.solids.draw({ ...v, cut: 0 });
         over();
         parts.lanterns.draw(n, v);
       }
       kit.onto(f.main);
-      gl.depthMask(true);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
+      clear();
       const v = from(eye, 1, dots);
       sky(v);
       parts.land.draw({ ...v, cut: -99 });
@@ -340,44 +367,54 @@ async function start() {
       f.show(0.05, s.t);
     } else {
       kit.onto(null);
-      gl.depthMask(true);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      const v = from(eye, 1, dots);
+      clear();
+      const v = from(eye, 1, dots),
+        mirrored = lake && eye.at[1] < 45;
       if (lake) {
         const m = from(under, -1, dots);
         sky(v);
         // from high up the ripples show nothing of it
-        if (eye.at[1] < 45) {
+        if (mirrored) {
           parts.land.draw({ ...m, cut: 0 });
           parts.solids.draw(m);
           over();
           parts.lanterns.draw(n, m);
         } else over();
         gl.disable(gl.DEPTH_TEST);
-        if (!s.gone) only(0, 0, wide, shore);
-        parts.water.draw({ ...v, calm: 1, dayl: light.day });
-        if (!s.gone) gl.disable(gl.SCISSOR_TEST);
+        round(shore, () => parts.water.draw({ ...v, calm: 1, dayl: light.day }));
         gl.enable(gl.DEPTH_TEST);
-        gl.depthMask(true);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
+        clear();
         gl.disable(gl.BLEND);
       }
       parts.land.draw({ ...v, cut: 0 });
-      parts.solids.draw(v, lake);
+      parts.solids.draw(v, mirrored);
       if (!lake) {
         // above the clouds the sky comes last, and only where nothing stands before it
         gl.depthRange(1, 1);
         gl.depthFunc(gl.LEQUAL);
-        parts.heaven(v);
+        round(high, () => parts.heaven(v));
         gl.depthFunc(gl.LESS);
         gl.depthRange(0, 1);
       }
       over();
       if (u > 1.05 && u < 3.55) parts.clouds(v);
-      parts.lanterns.draw(n, v, lake);
+      parts.lanterns.draw(n, v, mirrored);
       paper(s, w, from);
       gl.depthMask(true);
     }
+  }
+  // the part of the picture that one of them certainly covers, in dots
+  function covered(s) {
+    const k = canvas.height / s.H;
+    let best = null;
+    for (const p of papers) {
+      const y = p.y - scrollY,
+        top = Math.max(0, y - p.h / 2 + p.w * 0.5),
+        low = Math.min(s.H, y + p.h / 2 - p.w * 0.3);
+      if (low - top < s.H * 0.15 || (best && low - top < best[3] / k)) continue;
+      best = [(p.x - p.w * 0.36) * k, (s.H - low) * k, p.w * 0.72 * k, (low - top) * k].map(Math.round);
+    }
+    return best;
   }
   const only = (...box) => {
     gl.enable(gl.SCISSOR_TEST);

@@ -21,7 +21,8 @@ const SANDS = [[60, 14, 30], [190, 40, 22], [30, 110, 108], [226, 126, 20], [110
 export function puppets(kit, { level, said }) {
   const { gl } = kit;
   const sheet = document.createElement('canvas');
-  const c = sheet.getContext('2d');
+  // it goes to the card for every picture, so it stays where the page can read it without waiting
+  const c = sheet.getContext('2d', { willReadFrequently: true });
   const t = kit.texture();
   let toy = null,
     w = 1,
