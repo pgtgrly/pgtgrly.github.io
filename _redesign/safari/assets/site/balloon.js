@@ -108,7 +108,7 @@ export function balloon({ st, yard, shape, noise }) {
           yaw: c.yaw,
         });
         const blink = floor(time * 7 + (botch ? 0 : 11)) % 29 === 0;
-        solids.put(k.mesh, c.row, { glow: blink ? 0.02 : 0.9, shades: false, tint: [0, 1, 2].map((i) => 1 + fire * [1.6, 0.7, 0.2][i] + (lamp ? lamp.power * [1.5, 1.2, 0.8][i] : -0.3)) }); // prettier-ignore
+        solids.put(k.mesh, c.row, { glow: blink ? 0.02 : 0.9, shades: false, tint: [0, 1, 2].map((i) => 1 + fire * [0.3, 0.04, -0.12][i] + (lamp ? lamp.power * [1.5, 1.2, 0.8][i] : -0.3)) }); // prettier-ignore
       }
       for (const [i, row] of ropes.entries()) {
         // where the basket is narrower than the window they would stand in the middle of the name
@@ -116,7 +116,10 @@ export function balloon({ st, yard, shape, noise }) {
         const p = spot(rim.x + rim.w * (i ? 0.965 : 0.035), rim.y + 8, far * 0.97),
           a = i ? -0.13 : 0.13;
         bones.set(row, one, none, { x: p[0], y: p[1] - 9 * (1 - up), z: p[2], yaw: ahead, roll: a, size: 1 });
-        solids.put(meshes.rope, row, { shades: false, tint: [1 + fire * 3, 1 + fire * 1.6, 1 + fire * 0.5] });
+        solids.put(meshes.rope, row, {
+          shades: false,
+          tint: [1 + fire * 1.7, 1 + fire * 0.8, 1 + fire * 0.2],
+        });
       }
       if (lamp && meshes.lamp) {
         const p = spot(rim.x + rim.w * (wide ? 0.5 : 0.53), rim.y - 26, far),
