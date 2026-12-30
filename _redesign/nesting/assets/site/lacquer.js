@@ -149,8 +149,8 @@ void main() {
     hush = quiet[k].x * smoothstep(-quiet[k].y, quiet[k].y, min(e.x, e.y));
   }
   float nl = dot(N, sun), nv = abs(dot(N, v));
-  float lit = reaches(p, k) * smoothstep(-0.06, 0.95, nl);
-  if (nl > -0.1) lit *= behind(p, stand[k], girth[k]);
+  float lit = 0.0;
+  if (nl > -0.06) lit = smoothstep(-0.06, 0.95, nl) * reaches(p, k) * behind(p, stand[k], girth[k]);
   float up = N.y * 0.5 + 0.5;
   vec3 light = mix(ground, sky, up);
   float edge = pow(1.0 - nv, 3.0);
@@ -171,16 +171,20 @@ void main() {
     edge *= 0.3;
   } else light += day * lit * (1.0 - 0.55 * hush);
   vec3 r = reflect(-v, N);
-  vec3 seen = lamplit ? vec3(0.1, 0.05, 0.03) + vec3(9.0, 6.5, 3.6) * smoothstep(0.93, 0.985, dot(r, normalize(lamps[k].xyz - p))) : mirror(p, r, k, 0.02 + 0.3 * (1.0 - shine));
+  vec3 seen = vec3(0.0);
+  if (lamplit) seen = vec3(0.1, 0.05, 0.03) + vec3(9.0, 6.5, 3.6) * smoothstep(0.93, 0.985, dot(r, normalize(lamps[k].xyz - p)));
+  else if (own) seen = mirror(p, r, k, 0.02 + 0.3 * (1.0 - shine));
+  else if (nv < 0.4) seen = mirror(p, r, k, 0.02 + 0.3 * (1.0 - shine)) * smoothstep(0.4, 0.25, nv); // bare wood only shines from the side
   // a thin line of light on the side of the window, not a halo
   float side = smoothstep(-0.1, 0.8, dot(normalize(N.xz + 1e-4), normalize(sun.xz)));
   float fresnel = 0.045 + (0.05 + 0.3 * side) * edge * edge;
   vec3 painted = c * light + seen * fresnel * shine * (1.0 - 0.86 * hush);
   painted += (open ? sky * 0.3 : beyond[k] * 0.1) * edge * side * shine * max(0.0, 1.0 - far) * (own ? 1.0 : 0.2);
-  vec3 leaf = c * (light * 0.42 + (lamplit ? seen + light * 0.5 : mirror(p, r, k, 0.35) * 1.15));
-  c = mix(painted, leaf, gold);
+  if (gold > 0.0) painted = mix(painted, c * (light * 0.42 + (lamplit ? seen + light * 0.5 : mirror(p, r, k, 0.35) * 1.15)), gold);
+  c = painted;
   c = mix(c, colour.rgb * colour.rgb * glow * 2.0 * t.rgb, step(0.01, glow));
-  c = mix(c, air, min(far, 1.0) * step(far, 1.0));
+  // haze stops just short of 1: what has only begun to fade is not to turn into air for a moment
+  c = mix(c, air, far < 0.9995 ? far : 0.0);
   // under dark words the wood is paler, under light ones the lacquer is deeper
   float calmer = hush * quiet[k].z;
   c = mix(c, vec3(0.86, 0.68, 0.44), max(0.0, calmer)) * (1.0 - 0.1 * hush * step(calmer, 0.0) + min(0.0, calmer));

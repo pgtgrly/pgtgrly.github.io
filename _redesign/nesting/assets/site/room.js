@@ -104,7 +104,7 @@ export function room(b, full, crew) {
       foot = o ? o.cup.y + d.deep * g : d.S + d.deep;
       z0 = o ? o.cup.z : -R;
       far = ease((p - 0.45) / 0.45);
-      if (far >= 1) return;
+      if (far >= 0.999) return;
       const put = (shape, x, y, z, w, h, look, base = paint) =>
         b.put(shape, wide(place(x, y, z), w, h, w), { ...base, far, ...look });
       b.put(wall, wide(place(0, 5 * R, -3.6 * R), 34 * R, 14 * R, R), {

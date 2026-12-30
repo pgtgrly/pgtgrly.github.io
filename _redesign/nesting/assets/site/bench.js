@@ -64,6 +64,8 @@ export function bench(kit, { side, layers }) {
     side,
     // nothing to see, but whatever is behind it need not be worked out
     screen: (shape, m) => put(shape, m, {}, 'screen'),
+    // from here on everything lies in front of what was put before
+    over: () => void runs.push({ over: true }),
     shape({ corners, faces }, old) {
       const s = old ?? {
         vao: gl.createVertexArray(),
@@ -103,7 +105,13 @@ export function bench(kit, { side, layers }) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       const all = { ...values, skins };
       let now = null;
-      for (const { shape, flat, first, many } of runs) {
+      for (const { shape, flat, first, many, over } of runs) {
+        if (over) {
+          gl.depthMask(true);
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+          now = null;
+          continue;
+        }
         if (flat !== now) {
           const see = flat !== 'screen';
           kit.use(flat === true ? thin : solid, all);

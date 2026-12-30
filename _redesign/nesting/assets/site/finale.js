@@ -82,7 +82,7 @@ export function finale(b, full) {
         t,
         g: mix(last.R / first.R, 1, t),
         foot: mix(foot, first.S + first.deep, t),
-        fade: clip((c - 0.1) / 0.35),
+        fade: clip((c - 0.1) / 0.18),
       };
     },
     away: (o, t, H) => {

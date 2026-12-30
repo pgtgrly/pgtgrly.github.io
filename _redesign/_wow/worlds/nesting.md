@@ -38,6 +38,12 @@ A painted wooden doll with the name on her belly. A tap lifts her upper half and
 - **What makes it move:** Wood on wood: it sticks, gives with a jerk, spins, wobbles on its round foot and settles.
 - **The end:** Fetch stops the grain with his paw. It has a seam. Tap it: it opens, and the first doll climbs out, as large as the phone, dusts off her apron, and clacks shut over everything. Behind her the page has gone back to its top, and nothing jumped.
 
+**Three ideas that have nothing in common**
+
+- **Chosen:** You go down inside the doll, and the smallest one has the biggest in it. It is the only one that uses what everybody already knows about this toy, it makes the scrolling itself mean something, and its end is its beginning.
+- A lathe: a block of wood turns, your scroll is the chisel, and the name comes out of the shavings. Beautiful once, but nothing on the way would be a doll.
+- A shop window at night: hundreds of dolls on shelves, and each one you tap lights up and says who she is. A list with faces, and nobody would tell a friend about it.
+
 ## The apps
 
 - **fall** (Word Game Pop): Painted beads drop on a peg. NEST is one click; wait for NESTLING and all the beads hatch.
@@ -70,15 +76,45 @@ Numbers of 29 December, phone size: first picture 1044 ms; script 0.2 / 1.1 ms; 
 
 **Here, on any machine**
 
-- [ ] From the last doll back to the first there is no cut that anybody can point out.
-- [ ] Every upper half can be stopped and turned back by scrolling up.
-- [ ] Text on the belly is as readable as on a flat page.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check nesting` finds nothing.
+- [x] From the last doll back to the first there is no cut that anybody can point out. Looked at thirty pictures a second: her old skin gives way to the new one in 0.2 s, and for that long two faces lie over each other.
+- [x] Every upper half can be stopped and turned back by scrolling up.
+- [x] Text on the belly is as readable as on a flat page: 4.5 to 1 everywhere, measured by the check.
+- [x] The counter (SPEED.md, S0) passes at the light level.
+- [x] `worlds check nesting` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
 - [ ] No freeze over 50 ms on the M2 when a new doll appears.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+**18 of 20**, by the one who built it, from still pictures and rows of pictures in time. Nobody else has scored it yet.
+
+| Test | Before | Now | Why |
+|---|---|---|---|
+| Opening | 0 | 2 | The name is on her belly. She opens, and each letter leaves her as a doll of its own, until ten of them stand there |
+| Name | 1 | 2 | Ten turned dolls with a letter each. They come along: on the balcony inside her, and round the last one |
+| Journey | 0 | 2 | You go down into every doll. On the way a string of dolls opens, books fly off a shelf, Botch follows down a jack and Fetch after the grain |
+| Light | 0 | 1 | A morning window on the lacquer, and inside only what comes in at the seam. But the halls are all warm, and no single moment is about the light |
+| Depth | 0 | 2 | Everything is turned wood in one space, with rails, ramps and the shells you came through above you |
+| Alive | 0 | 1 | Eyes follow the finger, they blink, doze and lean over the rail. Most of it runs on a clock and not by its own weight |
+| Tap | 1 | 2 | She rocks, the shells knock back, a painted flower stays where you knocked. Each doll has an answer of her own |
+| Payoff | 0 | 2 | The grain opens, the first doll climbs out of it, and a tap turns the hall into the workshop round her |
+| Cast | 0 | 2 | Botch is the second doll and also climbs down after you. Fetch hunts the grain from the first picture to the last |
+| Retell | 0 | 2 | The one where the smallest doll has the biggest one in her |
+
+**The two to believe least:** Journey, because between the talks and the writing two halls in a row are orange wood with rows on balconies. Opening, because it was only seen with a clock turned by hand, never by somebody for the first time.
+
+**The counter at the light level:** nothing over a limit. The numbers are in `_tools/counts.json`.
+
+**What it is made of:** one outline gives each doll her shape, her hollow and the place of every spot on her skin. One shader for all solid things, one for shade and glow. The skins are painted with a brush made of code while you read. An unseen board stands in each doll, so that what she covers is never worked out.
+
+**Different from the plan, and why**
+
+- The dolls stand in halls with balconies, and don't get smaller and darker. Five times the same dark shell was the same thing five times.
+- The cottage is gone. The last doll is the first one, and nothing should stand between them.
+- The grain is held up by Fetch's hunt but not stopped by his paw. It opens by itself as you scroll, so nobody misses the end.
+- On a very fast scroll a doll wears one plain colour for a moment until her skin is painted.
+
+**Not tested:** any real graphics card, the M2 and the weak phone included, so both boxes above stay open. Safari. A real phone. The sounds by ear.

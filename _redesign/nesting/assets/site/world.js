@@ -23,7 +23,7 @@ import { studio } from './studio.js';
 import { theatre } from './theatre.js';
 import { dresser, blinks } from './dress.js';
 import { knocks as knocksOf } from './knocks.js';
-import { finale, BACK } from './finale.js';
+import { finale, IN, BACK } from './finale.js';
 import { turn, at, wide, on } from './place.js';
 import { lighting, SUNS, BARK } from './light.js';
 import { apps } from './apps.js';
@@ -306,7 +306,7 @@ export function world(kit, next, held) {
       { t, g, foot: down, fade } = end.pose(c, a, d, foot),
       clock = end.clock(c);
     v.low = H * mix(LOW[1], LOW[0], t);
-    const o = end.away(shellAt(s, last - 1), t, H),
+    const old = shells(s).old.map((q) => ({ ...q, o: end.away(q.o, t, H) })),
       pose = whole(a, down + a.line.foot * g, g);
     const values = lighting(s, v, {
       from: last,
@@ -315,7 +315,7 @@ export function world(kit, next, held) {
       pane: home.pane,
       halls: [
         { room: true, bark: [1, 1, 1], beyond: SUNS[0].beyond },
-        { o, bark: BARK[last - 1], beyond: SUNS[last].beyond },
+        { o: old[0].o, bark: BARK[last - 1], beyond: SUNS[last].beyond },
       ],
       dolls: [
         { d: a, g, crown: down + a.line.foot * g, words: null },
@@ -323,14 +323,30 @@ export function world(kit, next, held) {
       ],
     });
     clear(s, values.behind);
-    home.draw(s, { cup: { ...pose.cup, tall: g } }, 0);
-    const far = clip((t - 0.25) * 2.2);
-    if (far < 1) {
-      halvesOf(last - 1, o, 1, far ? 1 + far : 0);
-      if (!far) shell(s, last - 1, o, { q: 1, hall: 1, far: 0, run: s.t + (last - 1) * 2.2 });
+    // The room is smaller than the hall she still stands in. So it lies under it, and comes to light when the hall goes
+    // Once she is shut again, what is behind her is not worked out, neither in the room nor in the hall
+    const hide = () => c > IN && boards(0, pose);
+    if (t) {
+      hide();
+      home.draw(s, { cup: { ...pose.cup, tall: g } }, 0);
     }
+    b.over();
+    const sky = t ? 1 - clip(t * 3) : clip(c / 0.4),
+      gone = clip((t - 0.25) * 2.2);
+    // the air above the hall: over the room as long as that is hidden, and behind the hall before
+    const air = (m) =>
+      b.put(board, m, { layer: LAYERS.crew, cell: WHITE, dye: SUNS[last].air.map(Math.sqrt), glow: 0.5, far: sky < 1 ? 2 - sky : 0 }); // prettier-ignore
+    if (t && sky) air(wide(at(0, -H / 2, 0), s.W, H, 1));
+    b.over();
+    hide();
+    for (const { k, o, away } of gone < 1 ? old : []) {
+      const far = gone ? 1 + gone : 0.75 * clip(0.42 * away) * (1 - 4 * t);
+      halvesOf(k, o, 1, far, null, 0);
+      if (away < 1) shell(s, k, o, { q: 1, hall: 1, far, run: s.t + k * 2.2 });
+    }
+    if (!t) air(wide(at(0, 0, -20 * v.D), 60 * v.D, 60 * v.D, 1));
     const sway = ten.bigOne(clock);
-    const m = halvesOf(0, pose, fade < 1 ? 1 : 0, 0, sway);
+    const m = halvesOf(0, pose, 0, 0, sway);
     dress(0, a, m.upper, { hall: 0 }, s, { woken: 99 });
     knocks.draw(0, a, m.upper, { hall: 0 });
     ten.painted(clock, m, { hall: 0 });
@@ -340,10 +356,14 @@ export function world(kit, next, held) {
         tall = (g * a.line.foot) / d.line.foot,
         seam = down - (d.line.foot - d.line.seam) * -tall;
       const half = { r: d.R * k, y: seam, tall, z: -g * a.R };
-      halvesOf(last, { lid: half, cup: half }, 1, 1 + fade, sway);
+      const look = { hall: 1, far: fade && 1 + fade };
+      b.over();
+      const { upper } = halvesOf(last, { lid: half, cup: half }, 1, look.far, sway);
+      dress(last, d, upper, look, s, { woken: 99 });
+      knocks.draw(last, d, upper, look);
     }
     letters(s, foot, clock, { hall: 1 });
-    table(s, 99, a.R, t);
+    if (t) table(s, 99, a.R, t);
     b.draw(values);
   }
 

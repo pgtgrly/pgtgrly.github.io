@@ -10,7 +10,7 @@ import { sceneRatio } from './surface.js';
 import { clip } from './paintbox.js';
 
 const DT = 1 / 30,
-  DOTS = { full: 2800000, light: 440000, still: 440000 },
+  DOTS = { full: 2800000, light: 400000, still: 440000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000; // ms: a card that says nothing for so long is asked again
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
