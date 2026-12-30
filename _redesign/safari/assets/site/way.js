@@ -4,8 +4,11 @@
 // air again, over the same plain.
 import { flight } from './stage/flight.js';
 import { WATER } from './land.js';
+import { measures, LOW } from './leaders.js';
+import { mix } from './paintbox.js';
 
 export const LAND = 0.42; // up to here it is the plain, from here on the land with the river
+export const SUN = { tall: 0.262, wide: 0.2 }; // half of what is seen of it from side to side, at one metre
 export const BACK = 3.6; // and from here on the plain again
 
 // From the air: the horizon at `sky` of the window's height, `across` is half of what is seen from side to side at one metre
@@ -23,7 +26,16 @@ export function way(land, W, H) {
   const tall = W < H * 1.05,
     k = tall ? 1 : Math.min(1.25, Math.max(0.8, W / H / 1.6));
   const over = (x, z, up) => [x, land.height(x, z) + up, z];
-  const front = above(W, H, tall ? { sky: 0.12, across: 0.364, at: [0, 26, 50] } : { sky: 0.2, across: 0.6 * k, at: [0, 26, 50] }); // prettier-ignore
+  const front = above(W, H, tall ? { sky: 0.15, across: 0.364, at: [0, 26, 50] } : { sky: 0.28, across: 0.6 * k, at: [0, 26, 50] }); // prettier-ignore
+  // where it begins: in the grass beside the herd, with the sun in front of you. The loader ends with the same picture
+  const seen = measures(W, H),
+    disc = tall ? SUN.tall : SUN.wide,
+    lens = seen.sun / (disc / Math.sqrt(1 - disc * disc)); // px for a metre that is one metre away
+  const first = above(W, H, {
+    sky: seen.horizon / H,
+    across: W / 2 / lens,
+    at: [front.at[0], LOW, front.at[2]],
+  });
   const last = above(W, H, tall ? { sky: 0.03, across: 0.364, at: [0, 26, 50] } : { sky: 0.17, across: 0.6 * k, at: [0, 26, 50] }); // prettier-ignore
   const down = [
     { ...front, u: 0 },
@@ -107,6 +119,14 @@ export function way(land, W, H) {
     tall,
     front,
     last,
+    // the view at the beginning, and `k` of the way down from it to the herd
+    first: { ...first, far: lens / seen.metre },
+    from: (pose, k) => ({
+      ...pose,
+      at: pose.at.map((v, i) => mix(first.at[i], v, k)),
+      look: pose.look.map((v, i) => mix(first.look[i], v, k)),
+      wide: mix(first.wide, pose.wide, k),
+    }),
     path: (u) => of(u).path(u),
     at(u, dt) {
       const f = of(u),

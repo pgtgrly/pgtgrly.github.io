@@ -227,7 +227,7 @@ export function flock({ st, air, tall, full, next, noise }) {
     step(dt, { loose = 0, still = false, late = false } = {}) {
       time += dt;
       came = late ? 0 : came + dt;
-      if (!still) slide += FAST * dt;
+      if (!still && !late) slide += FAST * dt; // until then the trees stand where the loader has them
       for (const p of pokes) {
         p.t += dt;
         // the ground takes it along
@@ -257,7 +257,10 @@ export function flock({ st, air, tall, full, next, noise }) {
         return;
       }
 
-      const stiff = 7 * (1 - 0.75 * loose);
+      // whoever is late runs harder
+      const hurry = came < 2.4 ? 2.4 : 1,
+        stiff = 7 * hurry * (1 - 0.75 * loose),
+        damp = 4.2 * Math.sqrt(hurry);
       for (const a of all) {
         const q = a.seed * 40;
         let gx = a.gx + (0.34 * sin(time * 0.7 + q) + 0.2 * sin(time * 1.7 + q * 2)) * a.size,
@@ -272,11 +275,11 @@ export function flock({ st, air, tall, full, next, noise }) {
         // the first ones are the end of the name. The last ones have the shortest way, and still come last
         const wait = 1 - ease((came - 0.2 * a.seed) / 0.3);
         if (wait > 0) {
-          gx -= span * (0.3 + 0.8 * a.seed) * wait;
+          gx -= span * (0.25 + 0.6 * a.seed) * wait;
           gz += 9 * sin(q * 5) * wait;
         }
-        let fx = (gx - a.x) * stiff - a.vx * 4.2,
-          fz = (gz - a.z) * stiff - a.vz * 4.2;
+        let fx = (gx - a.x) * stiff - a.vx * damp,
+          fz = (gz - a.z) * stiff - a.vz * damp;
         const flee = (x, z, wide, hard, hop) => {
           const dx = a.x - x,
             dz = (a.z - z) * 1.15,
@@ -290,7 +293,7 @@ export function flock({ st, air, tall, full, next, noise }) {
           if (hop && a.hop > 1.2 && a.seed < 0.5) a.hop = 0;
         };
         for (const p of pokes) flee(p.x, p.z, p.wide * ease(p.t / 0.18), 21 * p.wide * (1 - ease((p.t - 1.2) / 2)), p.t < 0.3); // prettier-ignore
-        const most = came < 1.6 ? 380 : 95; // nobody strolls into this picture
+        const most = came < 2.4 ? 420 : 95; // nobody strolls into this picture
         fx = max(-most, min(most, fx));
         fz = max(-most, min(most, fz));
         a.vx += fx * dt;

@@ -58,8 +58,8 @@ export function balloon({ st, yard, shape, noise }) {
         c.busy = soft(c.busy ?? 0, botch && (fire > 0.2 || (night && end > 0.1 && end < 1.1)) ? 1 : 0, dt, 9);
       }
     },
-    // `rim`: { x, y, w } in the window, in px. `lamp` is where the searchlight looks, by night
-    draw(eye, rim, kinds, { W, lamp = null, wide = false, room = 190 } = {}) {
+    // `rim`: { x, y, w } in the window, in px. `up`: how far it has risen from the grass. `in`: s since the page was opened `lamp` is where the searchlight looks, by night
+    draw(eye, rim, kinds, { W, lamp = null, wide = false, room = 190, up = 1, in: into = 9 } = {}) {
       if (rim.y < -190 || rim.y > innerHeight + 260) return;
       const focal = W / 2 / eye.across,
         size = max(84, min(190, rim.w * 0.34, room)),
@@ -69,9 +69,11 @@ export function balloon({ st, yard, shape, noise }) {
         const r = eye.ray(x, y);
         return eye.at.map((v, i) => v + r[i] * d);
       };
+      // the two jump in from the loader: they land, and spring up behind the rim
+      const land = into < 0.6 ? null : 0.75 * Math.exp((0.6 - into) * 7) * Math.cos((into - 0.6) * 15);
       for (const c of crew) {
         const k = kinds[c.name];
-        if (!k?.mesh) continue;
+        if (!k?.mesh || land === null) continue;
         const botch = c.name === 'botch',
           x = rim.x + rim.w * c.at,
           p = spot(x, rim.y + 6, far + 0.16),
@@ -99,7 +101,12 @@ export function balloon({ st, yard, shape, noise }) {
           wobble: 0.2 * sin(time * 3),
           time,
         });
-        bones.set(c.row, k.bones, turns, { x: p[0], y: p[1] - 0.4 + bob + 0.1 * word, z: p[2], yaw: c.yaw });
+        bones.set(c.row, k.bones, turns, {
+          x: p[0],
+          y: p[1] - 0.4 + bob + 0.1 * word - land,
+          z: p[2],
+          yaw: c.yaw,
+        });
         const blink = floor(time * 7 + (botch ? 0 : 11)) % 29 === 0;
         solids.put(k.mesh, c.row, { glow: blink ? 0.02 : 0.9, shades: false, tint: [0, 1, 2].map((i) => 1 + fire * [1.6, 0.7, 0.2][i] + (lamp ? lamp.power * [1.5, 1.2, 0.8][i] : -0.3)) }); // prettier-ignore
       }
@@ -108,7 +115,7 @@ export function balloon({ st, yard, shape, noise }) {
         if (rim.w < W * 0.86 && !(wide && lamp)) break;
         const p = spot(rim.x + rim.w * (i ? 0.965 : 0.035), rim.y + 8, far * 0.97),
           a = i ? -0.13 : 0.13;
-        bones.set(row, one, none, { x: p[0], y: p[1], z: p[2], yaw: ahead, roll: a, size: 1 });
+        bones.set(row, one, none, { x: p[0], y: p[1] - 9 * (1 - up), z: p[2], yaw: ahead, roll: a, size: 1 });
         solids.put(meshes.rope, row, { shades: false, tint: [1 + fire * 3, 1 + fire * 1.6, 1 + fire * 0.5] });
       }
       if (lamp && meshes.lamp) {

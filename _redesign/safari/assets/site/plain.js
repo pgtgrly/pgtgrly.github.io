@@ -2,6 +2,7 @@
 // What stands on the plain where the name runs: tufts of grass, and a few flat trees with long shadows. All of it slides by
 // under the herd and comes in again on the other side.
 import { FIELD, STANDS } from './cards.js';
+import { SUN } from './way.js';
 import { random, max, min } from './paintbox.js';
 
 const { floor } = Math;
@@ -26,12 +27,12 @@ export function plain({ yard, tall, full }) {
       more: { sway: 0.05 + 0.05 * dice(), seed: dice() * 2 - 1, blur: 0 },
     };
   });
+  // the loader has the same ones: how many half suns beside the middle, how far away, how large
   const FAR = 340,
-    trees = (
-      tall
-        ? [[-40, -270, 4], [18, -330, 5], [66, -290, 3.8], [-90, -380, 5], [114, -310, 4.4], [-14, -420, 5.6]]
-        : [[-60, -270, 4], [18, -330, 5], [76, -290, 3.8], [-110, -380, 5], [120, -310, 4.4], [-14, -420, 5.6], [44, -390, 5]]
-    ).map(([x, z, size], i) => yard.add('far tree', { z, size, yaw: i, up: -0.1, home: x, shades: false })); // prettier-ignore
+    disc = tall ? SUN.tall : SUN.wide,
+    sun = disc / Math.sqrt(1 - disc * disc);
+  const trees = [[-0.92, -270, 1], [0.232, -330, 0.86], [1.095, -290, 1], [-1.253, -380, 0.8], [1.633, -310, 0.9], [-0.146, -420, 0.76]].map(([x, z, size], i) => // prettier-ignore
+    yard.add('far tree', { z, size: size * 0.055 * sun * (50 - z), yaw: i, up: -0.1, home: x * sun * (50 - z), shades: false })); // prettier-ignore
   return {
     trees,
     draw(cards, eye, slide, on) {

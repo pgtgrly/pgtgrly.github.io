@@ -22,7 +22,8 @@ import { stream as streamOn } from './stream.js';
 import { studio as studioOn } from './studio.js';
 import { nameRows } from './words.js';
 import { hour } from './hours.js';
-import { way, LAND, BACK } from './way.js';
+import { way, LAND, BACK, SUN } from './way.js';
+import { leaders as leadersOn } from './leaders.js';
 import { FIELD, FLIES, BURNS } from './cards.js';
 import * as tree from './wild/tree.js';
 import { sprays } from './wild/props.js';
@@ -85,9 +86,11 @@ async function start() {
   const fine = full ? 0.72 : 1;
   const KINDS = kinds(fine),
     hands = held ? null : helpers();
+  let since = 9, // s since the page was opened
+    down = 1;
   const meshes = {};
   const boards = panels(next, full);
-  let land, grass, open, basket, run, yard, path, eye, pose, herd, river, night, studio, wood, stand;
+  let land, grass, open, basket, run, yard, path, eye, pose, herd, river, night, studio, wood, stand, front;
   // Others shape whatever stands about here, while this page stays awake. Where there is nobody to help, it is done here
   const asked = [];
   function shape(name, at, again) {
@@ -129,6 +132,7 @@ async function start() {
     next.add(() => st.ground.make(land), { at: 0.3 });
     next.add(() => grass.grow(), { at: 0.3 });
     open = plainOn({ yard, tall, full });
+    front = leadersOn({ yard, tall });
     basket = balloonOn({ st, yard, shape, noise });
     path = way(land, s.W, s.H);
     herd = herdOn({ yard, land, air, tall, dice, noise, full });
@@ -219,6 +223,12 @@ async function start() {
     step(s, dt) {
       const { u } = s;
       pose = path.at(u, s.calm ? 0 : dt);
+      // while nobody sees it, it stands in the grass before the sun. Then it goes up
+      since = window.loading?.on || (held && query.has('begin')) ? 0 : since + dt;
+      const level = 1 - ease((since - 0.1) / 1.4);
+      down = s.calm || u >= LAND ? 1 : 1 - level * (1 - ease(u / 0.12));
+      if (down < 1) pose = path.from(pose, down);
+      front.step(dt, down < 0.96, { at: path.first.at, far: path.first.far, gone: since });
       const up = u < LAND ? 'day' : u >= BACK ? 'night' : null;
       // nobody sees them while you are in the land by the river: that is when they take their next places
       const soon = up ?? (u > 2.7 ? 'night' : u < 1.5 ? 'day' : null);
@@ -266,8 +276,8 @@ async function start() {
       const { u, t } = s;
       pose ??= path.at(u);
       eye = seenFrom(pose, s.W, s.H);
-      const now = hour(pose.u ?? u),
-        tall = stand.tall,
+      const now = hour(pose.u ?? u);
+      const tall = stand.tall,
         lamp = [u >= BACK ? night.lamp : night.beam].find((l) => l.power > 0.001) ?? null;
       st.solids.begin();
       st.cards.begin();
@@ -294,7 +304,7 @@ async function start() {
         });
         // the basket's rim is where the words begin
         const w = s.frames[u < LAND ? 0 : 4].words;
-        night.lamp.at = basket.draw(eye, { x: w.x - 12, y: w.y - scrollY - 40, w: w.w + 24 }, yard.kinds, { W: s.W, wide: !tall, lamp: u < LAND ? null : lamp ?? night.lamp, room: tall || u >= BACK ? 190 : stand.room }) ?? night.lamp.at; // prettier-ignore
+        night.lamp.at = basket.draw(eye, { x: w.x - 12, y: w.y - scrollY - 40, w: w.w + 24 }, yard.kinds, { W: s.W, wide: !tall, up: down, in: since, lamp: u < LAND ? null : lamp ?? night.lamp, room: tall || u >= BACK ? 190 : stand.room }) ?? night.lamp.at; // prettier-ignore
         for (let i = 0; i < 3; i++) now.above[i] += basket.fire * [0.5, 0.24, 0.08][i] * (u < LAND ? 0.4 : 1);
       }
       open.draw(st.cards, eye, u < LAND ? flock.slide : 0, up);
@@ -317,13 +327,15 @@ async function start() {
       }
       const d = u < BACK ? 13 : 20;
       const [ahead2, wide, high] = up
-        ? u < 0.2
-          ? [[0, 0, -38], tall ? 40 : 66, 28]
-          : [[eye.at[0] + eye.front[0] * d, 1, eye.at[2] + eye.front[2] * d], 22, 13]
+        ? down < 0.4
+          ? [[0, 0, 37], 14, 9]
+          : u < 0.2
+            ? [[0, 0, -38], tall ? 40 : 66, 28]
+            : [[eye.at[0] + eye.front[0] * d, 1, eye.at[2] + eye.front[2] * d], 22, 13]
         : [[eye.at[0] + eye.front[0] * d, eye.at[1] + 1, eye.at[2] + eye.front[2] * d], tall ? 22 : 34, 15];
       st.light(now, eye, {
         t,
-        radius: tall ? 0.262 : 0.2,
+        radius: tall ? SUN.tall : SUN.wide,
         reach: { at: ahead2, wide, high },
         plain: up ? [u < LAND ? flock.slide : 0, 0, 1] : null,
         W: canvas.width,

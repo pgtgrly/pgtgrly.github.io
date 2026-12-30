@@ -9,7 +9,7 @@ const light = (hex, k = 1) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2)
 const DAY = [
   {
     u: 0,
-    sun: [1.75, 1],
+    sun: [0.95, 1],
     glow: light('#ffa648', 4.6),
     above: light('#7a4a86', 0.42),
     beyond: light('#5b4a9c', 0.5),
