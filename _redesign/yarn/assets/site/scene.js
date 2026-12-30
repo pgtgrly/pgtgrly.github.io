@@ -688,11 +688,17 @@ const go = async () => {
     if (!band) measure();
     restoreReading((i, _part, control) => labelsAt.go(i, control));
     done();
-    if (!band && !soft && scrollY < 40) {
+    if (window.loading?.on && look.r.getContext().getExtension('KHR_parallel_shader_compile'))
+      window.loading.wait(look.warm(scene, cam));
+    // the last letters are knitted where somebody can see it
+    const knit = () => {
+      if (band || soft || scrollY >= 40) return;
       N.value = state.word.n * 0.88;
       rope.rest = 0.2;
       state.word.show(N.value);
-    }
+    };
+    knit();
+    if (window.loading?.on) window.loading.opened.then(knit);
     last = performance.now();
     whileVisible(frame, {
       target: band ? cv : null,
