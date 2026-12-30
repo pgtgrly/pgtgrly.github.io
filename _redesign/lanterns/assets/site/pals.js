@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two who look after the flame. They are lanterns as well: he is a round one on two sticks, and the dog is one that
 // folds, so he gets longer when he runs. Both are painted with the flame on their right. Feet stand at 0, 0.
-import { PI, TAU, abs, cos, max, min, mix, sin, wash, bloom, clip } from './paintbox.js';
-import { hang, outline, piece, reach, round } from './knife.js';
+import { PI, TAU, abs, cos, max, sin, wash, bloom } from './paintbox.js';
+import { hang, outline, piece, round } from './knife.js';
 
 const EDGE = '#3a0b0a',
   WOOD = ['#5a1f10', '#b4602a', '#ffcf86'];
@@ -112,7 +112,8 @@ const cane = (long, end) => (c) => {
   c.stroke();
   c.fillStyle = EDGE;
   c.fillRect(-4, long * 0.5, 8, 1.8);
-  if (end === 'hand') plain(c, round(0, long + 3, 7.5), bloom(c, 3, long, 9, '#fff0c0', '#f58a2c', '#a53314'), 2.4);
+  if (end === 'hand')
+    plain(c, round(0, long + 3, 7.5), bloom(c, 3, long, 9, '#fff0c0', '#f58a2c', '#a53314'), 2.4);
   if (end === 'shoe') plain(c, outline([[-7, long - 3, 1], [7, long - 3], [18, long + 5], [17, long + 9, 1], [-9, long + 9, 1]]), wash(c, -8, 0, 18, 0, '#4a120c', '#b83a18', '#ffb35a'), 2.4); // prettier-ignore
 };
 function fan(c) {
@@ -150,7 +151,17 @@ function match(c) {
 }
 function snout(c) {
   // the ear that hangs, and the one that is up
-  plain(c, outline([[-30, -22], [-40, -40], [-24, -48], [-14, -30]]), wash(c, -40, 0, -14, 0, ...TEAL), 2.6);
+  plain(
+    c,
+    outline([
+      [-30, -22],
+      [-40, -40],
+      [-24, -48],
+      [-14, -30],
+    ]),
+    wash(c, -40, 0, -14, 0, ...TEAL),
+    2.6,
+  );
   lampion(c, 36, 28, IVORY, 5);
   plain(c, outline([[14, -26], [32, -34], [46, -14], [45, 12], [34, 16], [28, -8]]), wash(c, 14, 0, 46, 0, '#17606a', '#34a39a', '#c2f2d0'), 2.6); // prettier-ignore
   screen(c, 48, 30);
@@ -158,7 +169,14 @@ function snout(c) {
 }
 function fold(c) {
   // one fold of his body
-  const p = outline([[-7, -20, 1], [0, -23, 1], [7, -20, 1], [7, 20, 1], [0, 23, 1], [-7, 20, 1]]);
+  const p = outline([
+    [-7, -20, 1],
+    [0, -23, 1],
+    [7, -20, 1],
+    [7, 20, 1],
+    [0, 23, 1],
+    [-7, 20, 1],
+  ]);
   plain(c, p, wash(c, 0, -23, 0, 23, '#a6e6c4', '#34a39a', '#17606a', '#0c2c34'), 2.4);
   c.fillStyle = '#eafff033';
   c.fillRect(0, -20, 6, 40);
@@ -206,7 +224,21 @@ export function pals(S) {
   };
   return {
     // `arms`: how far each is lifted from hanging down, and bent. `walk` counts steps when he goes. Gives back where a hand is
-    botch({ time, walk = 0, going = 0, arms = [[0.3, 0.2], [0.3, 0.2]], hold, look = [0, 0], blink = 0, squat = 0, tip = 0, o = {} }) {
+    botch({
+      time,
+      walk = 0,
+      going = 0,
+      arms = [
+        [0.3, 0.2],
+        [0.3, 0.2],
+      ],
+      hold,
+      look = [0, 0],
+      blink = 0,
+      squat = 0,
+      tip = 0,
+      o = {},
+    }) {
       const bob = 1.4 * sin(time * 2.1) - going * 4 * abs(sin(walk * PI)),
         low = -62 + squat * 14 + bob;
       for (const s of [-1, 1]) {
@@ -241,7 +273,18 @@ export function pals(S) {
       return out;
     },
     // `long` is how far he is drawn out: 1 at rest
-    fetch({ time, walk = 0, going = 0, long = 1, look = [0, 0], blink = 0, sit = 0, up = 0, wag = 1, o = {} }) {
+    fetch({
+      time,
+      walk = 0,
+      going = 0,
+      long = 1,
+      look = [0, 0],
+      blink = 0,
+      sit = 0,
+      up = 0,
+      wag = 1,
+      o = {},
+    }) {
       const n = 7,
         gap = 9.5 * long,
         y = -40 + 1.2 * sin(time * 2.6) - up,
@@ -266,7 +309,11 @@ export function pals(S) {
         a = -0.05 + look[1] * 0.12;
       hang(S, P.collar, nx, ny - 4, 0.12, o);
       hang(S, P.snout, hx, hy, a, o);
-      hang(S, P.small, hx + 1 + look[0] * 6, hy + look[1] * 4, a, { ...o, tall: max(0.08, 1 - blink), lit: 0 });
+      hang(S, P.small, hx + 1 + look[0] * 6, hy + look[1] * 4, a, {
+        ...o,
+        tall: max(0.08, 1 - blink),
+        lit: 0,
+      });
       return [hx, hy];
     },
     // for proofs

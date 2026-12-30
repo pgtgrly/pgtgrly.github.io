@@ -9,7 +9,7 @@ import { apps } from './apps.js';
 import { surface } from './surface.js';
 import { nameRows } from './words.js';
 import { clip, ease, max, min, mix, sin } from './paintbox.js';
-import { drive } from './drive.js';
+import { drive, settled } from './drive.js';
 import { eyeOf, onWall, way } from './path.js';
 import { FOOT, HEAD, RING, TAU, UNITS, WICK, wall } from './size.js';
 import { room } from './room.js';
@@ -57,7 +57,12 @@ async function start() {
   const gl = canvas.getContext('webgl2'),
     kit = card(gl),
     how = level.now === 'full' ? 'full' : 'light';
-  const S = sheets(kit, { light: LAMP, pages: how === 'full' ? 7 : 5, most: 1300, fine: how === 'full' ? 1.45 : 1 });
+  const S = sheets(kit, {
+    light: LAMP,
+    pages: how === 'full' ? 7 : 5,
+    most: 1300,
+    fine: how === 'full' ? 1.45 : 1,
+  });
   const shell = room(kit, how),
     map = cuts(kit, how),
     fire = flame(kit),
@@ -78,17 +83,27 @@ async function start() {
     yield* ring.cut();
     yield* tray.cut();
     yield;
-    play.cut();
+    yield* play.cut();
     bits.cut();
     yield;
     others.make();
   }, { at: 0 }); // prettier-ignore
   await next.hurry();
   const cloud = clouds();
+  // The first drawing with a large program is where some drivers build it. That happens on four dots, while the page can answer
+  {
+    const small = kit.target(4, 4);
+    kit.onto(small);
+    shell.draw({ paper, cloud, ring: ring.ring, stand: ring.stand, cuts: map.map });
+    kit.onto(null);
+    await settled(gl);
+    kit.drop(small);
+  }
   const h1 = document.querySelector('.flame h1 span'),
     spots = [...document.querySelectorAll('.spot')];
 
   let path, stops, eye, pose, ends;
+  let close = 2.3; // how much of the wire is painted for the shadow play
   let dawn = scrollY > innerHeight * 0.3 || held ? DAWN.over : 0, // seconds since the page is there
     ink = dawn ? 0 : 1;
   let fanned = 0, // what the button adds
@@ -120,19 +135,28 @@ async function start() {
     const left = f.x + 8,
       right = f.x + f.w - 8,
       top = f.y + (W > H ? H * 0.12 : 62),
-      foot = min(f.y + f.h * 0.72, lamp[1] - px * 0.36);
-    const [a, high] = onWall(e, (left + right) / 2, (top + foot) / 2),
+      foot = min(f.y + f.h * 0.72, lamp[1] - px * 0.4);
+    const high = onWall(e, (left + right) / 2, (top + foot) / 2)[1],
       l = onWall(e, left, (top + foot) / 2)[0],
       r = onWall(e, right, (top + foot) / 2)[0],
       t = onWall(e, (left + right) / 2, top)[1],
       b = onWall(e, (left + right) / 2, foot)[1];
-    const [x, y] = onWire(a - Q, high),
+    const [x, y] = onWire((l + r) / 2 - Q, high),
       w = ((r - l) / TAU) * LONG,
       h = onWire(0, b)[1] - onWire(0, t)[1];
+    close = max(1.6, min(4, LONG / (w * 1.5)));
     play.fit({ x, y, w: min(w, h * 2.4), h: min(h, w * 1.25) });
-    ends = spots.map((e) => {
-      const r = e.getBoundingClientRect();
-      return [r.left + r.width / 2, r.top + scrollY + r.height / 2];
+    // her feathers: where each ends, and its lane beside the words. The longest has the outer lane
+    const above = document.querySelector('.phoenix .words').getBoundingClientRect().top + scrollY;
+    ends = spots.map((e, i) => {
+      const r = e.getBoundingClientRect(),
+        x = r.left + r.width / 2;
+      return {
+        x,
+        y: r.top + scrollY,
+        lane: W > H ? x + 4 + i * 9 : x - (i - 1.6) * 5.5,
+        from: above - (W > H ? 0 : 14),
+      };
     });
   }
   // the name: as wide as its box, and once round the wall as it bends
@@ -141,7 +165,9 @@ async function start() {
       e = f.eye,
       pad = min(W * 0.05, 48),
       wide = f.w > f.h * 2.6,
-      rows = (wide ? [nameRows.filter(Boolean).join(' ')] : nameRows.filter(Boolean)).map((r) => [...r.toUpperCase()]);
+      rows = (wide ? [nameRows.filter(Boolean).join(' ')] : nameRows.filter(Boolean)).map((r) => [
+        ...r.toUpperCase(),
+      ]);
     // A line on the wall bends upwards at both ends, so those decide where the first row may be
     let top = onWall(e, W / 2, f.y)[1],
       reach = 0;
@@ -163,11 +189,12 @@ async function start() {
   }
 
   // At the end the same letters are light on the clouds: over the lantern, whole, and as large as the window allows
-  let over = [1, 1.5, 0, 0];
+  let over = [1, 1.5, 0, 0],
+    named = [0, 0, 0, 0];
   function above(W, H, wide, top, foot) {
     const f = stops[4],
       e = f.eye,
-      x0 = W > H ? W * 0.17 : 16;
+      x0 = W > H ? W * 0.24 : 16;
     const at = (x, y) => {
       const d = e.ray(x, y),
         n = Math.hypot(...d),
@@ -177,13 +204,16 @@ async function start() {
         p = o1.map((v, i) => v + (d[i] / n) * t);
       return [Math.atan2(p[0], -p[2]), p[1] / Math.hypot(p[0], p[2])];
     };
-    const y0 = W > H ? H * 0.1 : 66,
-      y1 = f.y + f.h * (W > H ? 0.4 : 0.44),
+    const y0 = W > H ? H * 0.065 : 66,
+      y1 = f.y + f.h * (W > H ? 0.4 : 0.47),
       a = at(x0, (y0 + y1) / 2)[0],
-      s0 = at(W / 2, y0)[1],
+      s0 = at(x0, y0)[1],
       s1 = at(W / 2, y1)[1],
       k = (top - foot) / (s0 - s1);
-    over = [wide / Math.abs(a), k, top - k * s0, 0];
+    over = [wide / Math.abs(a), k, top - k * s0, foot - 0.06];
+    // nobody else flies through it: its box, from -1 to 1
+    const m = 14;
+    named = [0, 1 - (y0 + y1) / H, 1 - (2 * (x0 - m)) / W, (y1 - y0 + 2 * m) / H];
   }
 
   const plan = {
@@ -202,7 +232,7 @@ async function start() {
     },
     step(s, dt) {
       look(s, dt);
-      if (dawn < DAWN.over) begin(dt);
+      if (dawn < DAWN.over) begin(dt, s.u);
       const heat = min(1, Math.abs(s.speed) * 0.55 + fanned);
       fanned = max(0, fanned - dt * 0.8);
       fire.hot += (heat - fire.hot) * (1 - Math.exp(-dt * (heat > fire.hot ? 5 : 1.4)));
@@ -217,7 +247,11 @@ async function start() {
       towards = towards.map((v) => v * Math.exp(-dt * 0.35));
       if (Math.abs(s.u - 1) < 0.7) {
         const f = s.frames[1];
-        play.step(dt, clip(0.2 + (s.u - 1) * 0.9 + (f.end > f.top ? (0.6 * s.inside) / (f.end - f.top) : 0)), s.speed);
+        play.step(
+          dt,
+          clip(0.2 + (s.u - 1) * 0.9 + (f.end > f.top ? (0.6 * s.inside) / (f.end - f.top) : 0)),
+          s.speed,
+        );
         // everything bends to the magnet, the flame too
         const p = play.pull;
         if (p) fire.gust(eye.right[0], eye.right[2], (p.x > 0 ? 1 : -1) * p.power * dt * 9);
@@ -228,7 +262,9 @@ async function start() {
     tap(s, x, y) {
       towards = [(x / s.W) * 2 - 1, (y / s.H) * 2 - 1];
       if (s.u > 3.55) return let_go(s, x, y);
-      const who = tray.spots.find(([a, b, k]) => Math.abs(x - a) < 70 * k + 12 && y < b + 12 && y > b - 200 * k - 12);
+      const who = tray.spots.find(
+        ([a, b, k]) => Math.abs(x - a) < 70 * k + 12 && y < b + 12 && y > b - 200 * k - 12,
+      );
       if (who) {
         two.heed(0, -1, 0.6);
         return noise(who[3] === 'fetch' ? 'bark' : 'chirp');
@@ -268,7 +304,8 @@ async function start() {
         return noise('feathers');
       }
       const f = stops[k];
-      if (k === 4) return let_go(s, f.x + f.w * (0.2 + 0.6 * ((turn++ * 0.618) % 1)), f.top - scrollY + f.y + f.h * 0.8);
+      if (k === 4)
+        return let_go(s, f.x + f.w * (0.2 + 0.6 * ((turn++ * 0.618) % 1)), f.top - scrollY + f.y + f.h * 0.8);
       // the button makes its holes beside the dragon, where the name isn't
       const [u, v] = [[0.16, 0.34], [0.84, 0.3], [0.3, 0.62], [0.72, 0.6], [0.1, 0.72], [0.9, 0.68]][turn++ % 6]; // prettier-ignore
       const y = f.y + f.h + (H0(s) - f.y - f.h) * v,
@@ -289,7 +326,7 @@ async function start() {
   // A finger goes through the paper: a hole for good, cold air, and the flame leans away from it
   function tear(s, x, y, [a, high, far]) {
     if (map.holes.length >= MOST) return;
-    const r = clip((HOLE / (s.W / 2 / (eye.across * far))) / 0.13) * 0.13;
+    const r = clip(HOLE / (s.W / 2 / (eye.across * far)) / 0.13) * 0.13;
     map.tear(a, high, max(0.045, r));
     const [nx, , nz] = wall(a, 0);
     fire.gust(-nx, -nz, 4.6);
@@ -318,9 +355,10 @@ async function start() {
   }
 
   /* ---- the first seconds: black, a match, the wick, the wall, the name, the wheel ---- */
-  function begin(dt) {
+  function begin(dt, u) {
     const was = dawn;
-    dawn += dt;
+    // whoever goes on at once has light at once
+    dawn += dt * (1 + 4 * clip(u * 5));
     const passes = (t) => was < t && dawn >= t;
     if (was === 0) fire.lit = 0;
     if (passes(DAWN.strike)) noise('match');
@@ -345,30 +383,43 @@ async function start() {
     eye = eyeOf(pose, s.W, s.H);
   }
   // Two lines have a moment of their own: the first is gone before the name comes round again, the second waits until the
-  // ground has fallen. Both are told by how far down the window they are
+  // eye is outside, and is gone before the name stands in the sky
   const [first, second] = document.querySelectorAll('.longer .aside'),
     moments = new Map([
-      [first, (y) => Math.round(ease((y - 0.38) / 0.1) * 50) / 50],
-      [second, (y) => Math.round(ease((0.97 - y) / 0.1) * 50) / 50],
+      [first, (y) => ease((y - 0.38) / 0.1)],
+      [second, (y) => ease((0.97 - y) / 0.1) * ease((y - 0.4) / 0.08) * ease((pose.at[1] - 1.2) / 0.3)],
     ]);
+  // how much of the name stands there: all of it is in the window by then
+  const inTheSky = () => {
+    const last = stops[4].eye.at,
+      far = Math.hypot(last[0], last[2]);
+    return ease(((pose.at[1] - 2.7) / (far - 2.7) - 0.58) / 0.26);
+  };
   // what is written where, and what has to lie under it
-  const written = [...document.querySelectorAll('.front .stop .words, .way .aside')].map((e) => {
-    const stop = e.closest('.stop'),
-      k = stop ? [...document.querySelectorAll('.stop')].indexOf(stop) : -1,
-      dark = !!e.closest('.flame, .tray, .night, .longer, .low');
-    return { e, colour: dark ? SHADE : null, k, hides: !dark ? 0.76 : k === 4 ? 0.62 : 0.8, list: e.querySelector('.feathers') };
+  const written = [...document.querySelectorAll('.front .stop .words')].map((e) => {
+    const k = [...document.querySelectorAll('.stop')].indexOf(e.closest('.stop')),
+      dark = !!e.closest('.flame, .tray, .night');
+    return {
+      e,
+      colour: dark ? SHADE : null,
+      k,
+      hides: !dark ? 0.76 : k === 4 ? 0.62 : 0.8,
+      list: e.querySelector('.feathers'),
+    };
   });
   function pages(s) {
     const list = [];
-    for (const { e, colour, k, hides } of written) {
+    for (const [e, moment] of moments) {
       const r = e.getBoundingClientRect(),
-        said = moments.get(e)?.((r.top + r.height / 2) / s.H) ?? 1;
-      if (e.said !== said) {
-        e.style.opacity = e.said = said;
-        e.style.visibility = said ? '' : 'hidden';
-      }
-      if (r.bottom < -40 || r.top > s.H + 40 || !r.width || !said) continue;
-      list.push([r.left, r.top, r.right, r.bottom, colour ?? PAPER[k < 0 ? min(3, Math.round(s.u)) : k], hides * (dawn < DAWN.wick ? 0 : 1) * said]);
+        said = Math.round(moment((r.top + r.height / 2) / s.H) * 50) / 50;
+      if (e.said === said) continue;
+      e.style.opacity = e.said = said;
+      e.style.visibility = said ? '' : 'hidden';
+    }
+    for (const { e, colour, k, hides } of written) {
+      const r = e.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > s.H + 40 || !r.width) continue;
+      list.push([r.left, r.top, r.right, r.bottom, colour ?? PAPER[k], dawn < DAWN.wick ? 0 : hides]);
     }
     return list;
   }
@@ -386,8 +437,8 @@ async function start() {
       blink: t % 5.3 > 5.12 ? 1 : 0,
       tiger: { leap },
       shake: sin(Math.PI * shake),
+      close,
       play: (at) => Math.abs(u - 1) < 0.36 && at(1, (u - 1) * -260, 0, 1, () => play.draw(t)),
-      ends: (x0, y0, size) => tail(s, x0, y0, size),
     });
     const [wx, wy, wd] = eye.dot(WICK),
       px = W / 2 / (eye.across * max(0.02, wd)),
@@ -404,9 +455,9 @@ async function start() {
       right: eye.right.map((v) => v * eye.across),
       up: eye.up.map((v) => v * eye.high),
       flame: middle,
-      fire: [lit, 0.0062 * (0.7 + 0.5 * fire.power), dark === null ? 9 : 0.2 + 5 * ease((dark - DAWN.wick) / 1.3), fire.hot],
+      fire: [lit, 0.0062 * (0.7 + 0.5 * fire.power) * (1 - 0.6 * clip(1.5 - Math.abs(u - 1) * 4)), dark === null ? 9 : 0.2 + 5 * ease((dark - DAWN.wick) / 1.3), fire.hot],
       spin: [ring.run * 0.0052, ring.fine, 0.5 * ease((u - 3.2) / 0.22) + 0.1 * ease((u - 3.6) / 0.3), clip(u - 3.4) * 0.2],
-      deep: [3 + 70 * ease((u - 3.45) / 0.5), ease((u - 3.72) / 0.24) * mix(1, 1.5, clip(fire.power - 1)), ease((u - 3.4) / 0.2), 0],
+      deep: [3 + 70 * ease((u - 3.45) / 0.5), inTheSky() * mix(1, 1.5, clip(fire.power - 1)), ease((u - 3.4) / 0.2), 0],
       burn: [burnt, dark === null ? 0 : ease((dark - DAWN.name) / 0.3) * (1 - ease((dark - DAWN.name - 1) / 1.6)), dark === null ? 1 : ease((dark - DAWN.name + 0.3) / 0.4), 0],
       sky: over,
       cards: 1 - clip(1.6 - Math.abs(u - 1) * 5) - clip(1.6 - Math.abs(u - 2) * 4) - clip(1.6 - Math.abs(u - 3) * 4),
@@ -419,32 +470,57 @@ async function start() {
       part: ring.part,
     }); // prettier-ignore
     kit.onto(null);
-    if (u > 3.4) others.draw(eye, W, H, t, ease((u - 3.45) / 0.3), mine());
+    if (u > 3.4) others.draw(eye, W, H, t, ease((u - 3.45) / 0.3), mine(), named);
     if (wd > 0) {
-      const hand = tray.match;
-      LAMP.values.lamp = match > 0.02 && lit < 0.4 && hand ? [...hand, px * 0.13, match * 1.5] : [wx, wy - px * 0.1, px * 0.3, lit * 1.1];
+      const hand = tray.match,
+        flares = match * (1 + 1.5 * Math.exp(-6 * max(0, (dark ?? 9) - DAWN.strike)));
+      LAMP.values.lamp = match > 0.02 && lit < 0.4 && hand ? [...hand, px * 0.13 * (0.6 + 0.4 * flares), match * 1.5] : [wx, wy - px * 0.1, px * 0.3, lit * 1.1];
       S.draw(W, H);
       const k = s.sharp,
         side = fire.lean[0] * eye.right[0] + fire.lean[1] * eye.right[2];
       kit.onto(null);
       fire.draw(wx * k, (H - wy) * k, px * k, cloud, side, s.calm);
-      if (match > 0.02 && hand) fire.draw(hand[0] * k, (H - hand[1]) * k, px * k * 0.42, cloud, 0.2, s.calm, match);
+      if (match > 0.02 && hand) fire.draw(hand[0] * k, (H - hand[1]) * k, px * k * 0.42 * (0.7 + 0.3 * flares), cloud, 0.2, s.calm, match);
     } else S.draw(W, H);
     kit.onto(null);
     const facing = ease((u - 1.14) / 0.16) * ease((1.9 - u) / 0.1);
     if (facing > 0) before.draw(eye, { ring: ring.ring, paper, part: ring.part, flame: middle, how: [lit, facing] });
     under.draw(pages(s), W, H, s.sharp);
+    bird(s);
     if (h1 && h1.ink !== ink) h1.style.setProperty('--ink-left', (h1.ink = ink));
   } // prettier-ignore
-  // the five long feathers end at the five posts
-  function tail(s, x0, y0, size) {
-    if (Math.abs(s.u - 3) > 0.5) return null;
-    return ends.map(([x, y]) => {
-      const p = onWall(eye, x, y - scrollY);
-      if (!p) return null;
-      const [X, Y] = onWire(near(p[0], Q * 3), p[1]);
-      return [(X - x0) / size, (Y - y0) / size];
+  // The phoenix herself, in front of her shadow. She flies up into the empty part of her place with the page, holds the ends
+  // of her five feathers to the five posts, and is gone before anything else that is written
+  function bird({ t, W, H, calm }) {
+    const f = stops[3],
+      wide = W > H,
+      top = f.top + f.y - scrollY;
+    if (top > H || top + f.h * (wide ? 2 : 6) < 0) return;
+    const came = ease((H * 0.92 - top) / (H * 0.8)),
+      shakes = sin(Math.PI * shake),
+      size = (wide ? min(1.3, f.w / 700) : min(0.55, W / 660)) * mix(0.6, 1, came),
+      x = f.x + f.w * (wide ? mix(0.9, 0.6, came) : mix(1, 0.57, came)),
+      y = top + f.h * (wide ? 0.36 : 0.68),
+      hold = ease((came - 0.75) / 0.25) * (1 - 0.92 * shakes);
+    S.look(x, y, size);
+    ring.who.phoenix.draw({
+      time: calm ? 2.2 : t,
+      flap: max(0.2, 0.9 * shakes, 0.8 * (1 - came)),
+      open: 1 + 0.6 * shakes,
+      ends: ends.map((e) => ({
+        x: (e.x - x) / size,
+        y: (e.y - scrollY - y) / size,
+        lane: (e.lane - x) / size,
+        from: (e.from - scrollY - y) / size,
+      })),
+      hold,
+      lean: mix(-0.4, -0.1, came),
+      eyes: 0.4 / size,
     });
+    S.look();
+    LAMP.values.lamp = [0, 0, 1, -1];
+    kit.onto(null);
+    S.draw(W, H);
   }
   // the box of this lantern in the window, for what is behind it
   function mine() {

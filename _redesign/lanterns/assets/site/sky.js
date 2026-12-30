@@ -61,12 +61,25 @@ const SHAPES = [
   },
 ]; // prettier-ignore
 
+// the ones right beside yours at the end: place, size, and what goes round in it
+const NEXT = [
+  [-2.3, 0.78, 0.4, 0.5, 0],
+  [2.35, 1.0, -0.4, 0.5, 3],
+  [2.05, -0.55, 1.1, 0.36, 1],
+  [-2.15, -0.75, -1.2, 0.46, 4],
+  [-3.6, 0.1, -2.6, 0.5, 7],
+  [3.9, 0.35, -3.2, 0.52, 5],
+  [-6.6, 1.0, -1, 0.62, 2],
+  [6.4, -0.1, -1.4, 0.6, 6],
+]; // prettier-ignore
+
 const PUT = `#version 300 es
 precision highp float;
 in vec2 at;
 in vec4 where, how; // its place and size; what goes round in it, a seed, its colour, how fast it rises
 uniform vec4 rows[4];
 uniform vec4 mine; // the box of your own lantern in the window: what is behind it is hidden
+uniform vec4 name; // and that of the name on the clouds: they stay out of it
 uniform vec3 now; // the time, how many of them are there already, a px
 out vec2 p;
 flat out vec4 h;
@@ -80,6 +93,7 @@ void main() {
   vec2 n = o.xy / o.w, d = max(abs(n - mine.xy) - mine.zw, 0.0);
   float size = where.w * smoothstep(how.y * 0.7, how.y * 0.7 + 0.3, now.y);
   if (o.w > 3.0) size *= smoothstep(0.0, 0.05, length(d));
+  size *= smoothstep(0.0, 0.07, length(max(abs(n - name.xy) - name.zw, 0.0)));
   // the far ones never get smaller than a dot
   float px = max(size * length(rows[1].xyz) / o.w, now.z * step(0.001, size));
   far = px / now.z;
@@ -127,16 +141,36 @@ export function sky(kit, how) {
     r = random(77);
   let shapes,
     sent = false;
-  const list = [];
-  for (let i = 0; i < most; i++) {
+  const list = NEXT.map(([x, y, z, size, kind], i) => [
+    x,
+    y,
+    z,
+    size,
+    kind,
+    0.05 + i * 0.13,
+    (i * 0.37) % 1,
+    0,
+  ]);
+  for (let i = NEXT.length; i < most; i++) {
     // most of them come up from the town in a long bend, and a few have come near
     const k = i / most,
       near = i < (how === 'full' ? 46 : 26),
       deep = near ? 3 + 17 * r() : 18 + 150 * k ** 0.8,
-      bend = near ? (r() - 0.5) * 2.1 * deep : 34 * sin(deep * 0.033 + 0.6) + (r() - 0.5) * (12 + deep * 0.75) * (0.4 + r());
+      bend = near
+        ? (r() - 0.5) * 2.1 * deep
+        : 34 * sin(deep * 0.033 + 0.6) + (r() - 0.5) * (12 + deep * 0.75) * (0.4 + r());
     const y = near ? (r() - 0.55) * deep * 1.3 : -22 + 70 * r();
     if (near && Math.abs(bend) < 1.9 && deep < 9) continue;
-    list.push([bend, y, -deep + 2, near ? 0.36 + 0.2 * r() : 0.5 + 0.45 * r(), Math.floor(r() * KINDS), r(), r(), 0.1 + 0.22 * r()]);
+    list.push([
+      bend,
+      y,
+      -deep + 2,
+      near ? 0.36 + 0.2 * r() : 0.5 + 0.45 * r(),
+      Math.floor(r() * KINDS),
+      r(),
+      r(),
+      0.1 + 0.22 * r(),
+    ]);
   }
   list.sort((a, b) => a[2] - b[2]);
   const NEW = 14; // that a finger has let go: they rise from where it was
@@ -172,17 +206,17 @@ export function sky(kit, how) {
       canvas.width = canvas.height = 1;
       list.forEach((line, i) => q.data.set(line, i * q.stride));
     },
-    draw(eye, W, H, t, there, mine) {
+    draw(eye, W, H, t, there, mine, name) {
       if (there <= 0) return;
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      kit.use(program, { rows: eye.rows.flat(), mine, now: [t, there, 2.6 / H], shapes });
+      kit.use(program, { rows: eye.rows.flat(), mine, name, now: [t, there, 2.6 / H], shapes });
       q.draw(list.length, sent);
       sent = true;
       if (!fresh.length) return void gl.disable(gl.BLEND);
       // they have not been told the time, so that they go their own way
       fresh.forEach((f, i) => few.data.set([...f.at, f.size * Math.min(1, f.age * 5 + 0.1), f.kind, 0, f.dye, 0], i * few.stride)); // prettier-ignore
-      kit.use(program, { mine: [0, 0, 0, 0], now: [t, 1, 2.6 / H] });
+      kit.use(program, { mine: [0, 0, 0, 0], name, now: [t, 1, 2.6 / H] });
       few.draw(fresh.length);
       gl.disable(gl.BLEND);
     },

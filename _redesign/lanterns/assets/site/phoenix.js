@@ -1,8 +1,23 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The phoenix: every feather is a piece of its own. Her five long ones trail behind her on strings of small ones, and each
 // ends in an eye of four colours.
-import { PI, TAU, cos, max, min, mix, sin, wash, bloom } from './paintbox.js';
-import { CARD, FILM, card, curl, cut, drop, film, hang, knot, outline, piece, round, sickle, within } from './knife.js';
+import { PI, cos, max, mix, sin, wash, bloom } from './paintbox.js';
+import {
+  CARD,
+  FILM,
+  card,
+  curl,
+  cut,
+  drop,
+  film,
+  hang,
+  knot,
+  outline,
+  piece,
+  round,
+  sickle,
+  within,
+} from './knife.js';
 
 const LINKS = 13; // in each long feather
 
@@ -33,12 +48,36 @@ function neck(c) {
 }
 function head(c) {
   // three curls for a crown
-  for (const [a, l, f] of [[-2.35, 54, FILM.rose], [-1.95, 64, FILM.gold], [-1.55, 50, FILM.rose]]) {
+  for (const [a, l, f] of [
+    [-2.35, 54, FILM.rose],
+    [-1.95, 64, FILM.gold],
+    [-1.55, 50, FILM.rose],
+  ]) {
     film(c, drop(2, -12, l, 7, a), f, 3.8);
     film(c, round(2 + cos(a) * (l + 5), -12 + sin(a) * (l + 5), 7), FILM.blue, 3.4);
   }
-  const p = outline([[-20, 4], [-18, -14], [0, -24], [18, -18], [24, -6], [16, 10], [0, 18], [-14, 16]]);
-  film(c, outline([[14, -14], [34, -10], [54, 4, 1], [34, 4], [16, 8]]), FILM.gold, 4.4);
+  const p = outline([
+    [-20, 4],
+    [-18, -14],
+    [0, -24],
+    [18, -18],
+    [24, -6],
+    [16, 10],
+    [0, 18],
+    [-14, 16],
+  ]);
+  film(
+    c,
+    outline([
+      [14, -14],
+      [34, -10],
+      [54, 4, 1],
+      [34, 4],
+      [16, 8],
+    ]),
+    FILM.gold,
+    4.4,
+  );
   c.strokeStyle = CARD;
   c.lineWidth = 2.4;
   c.beginPath();
@@ -48,7 +87,15 @@ function head(c) {
   film(c, p, bloom(c, 4, -4, 24, FILM.gold, FILM.amber), 5);
   film(c, drop(12, 8, 26, 7, 1.75), FILM.crimson, 3.6);
   // a long eye, as they are painted
-  card(c, outline([[-14, -2, 1], [0, -11], [14, -6, 1], [4, 2]]));
+  card(
+    c,
+    outline([
+      [-14, -2, 1],
+      [0, -11],
+      [14, -6, 1],
+      [4, 2],
+    ]),
+  );
   film(c, round(3, -5, 4.6, 4.4), '#fffce8', 0);
   card(c, round(4, -5, 2));
 }
@@ -70,7 +117,16 @@ const plume = (one, two, long, wide) => (c) => {
   });
 };
 function shoulder(c) {
-  const p = outline([[-14, 6], [-8, -18], [14, -24], [44, -20], [66, -8], [60, 10], [30, 18], [4, 22]]);
+  const p = outline([
+    [-14, 6],
+    [-8, -18],
+    [14, -24],
+    [44, -20],
+    [66, -8],
+    [60, 10],
+    [30, 18],
+    [4, 22],
+  ]);
   film(c, p, wash(c, -10, 0, 66, 0, FILM.gold, FILM.amber), 5);
   curl(c, 8, -1, 15, 1.2, 1, 1, 3.4);
   for (const x of [32, 45]) card(c, sickle(x, -18, x + 2, 12, -4, 2.2));
@@ -89,7 +145,19 @@ const link = (colour) => (c) => {
 };
 function eye(c) {
   for (let i = -4; i <= 4; i++) film(c, drop(12, 0, 50 - abs2(i) * 1.6, 7.6, i * 0.36), i % 2 ? FILM.leaf : FILM.jade, 3.4); // prettier-ignore
-  film(c, outline([[-14, 0, 1], [8, -24], [36, -18], [46, 0], [36, 18], [8, 24]]), FILM.crimson, 4.6);
+  film(
+    c,
+    outline([
+      [-14, 0, 1],
+      [8, -24],
+      [36, -18],
+      [46, 0],
+      [36, 18],
+      [8, 24],
+    ]),
+    FILM.crimson,
+    4.6,
+  );
   film(c, round(18, 0, 19, 16), FILM.gold, 3);
   film(c, round(18, 0, 12.5, 11), FILM.blue, 3);
   film(c, round(18, 0, 6, 5.4), '#fffce8', 0);
@@ -140,7 +208,7 @@ export function phoenix(S) {
   }
   return {
     // Her tail streams behind her, or its five eyes are held at `ends`: `hold` from 0 to 1
-    draw({ time, flap = 0.5, ends, hold = 0, open = 1, lean = 0, alpha = 1 }) {
+    draw({ time, flap = 0.5, ends, hold = 0, open = 1, lean = 0, alpha = 1, eyes = 0.66 }) {
       const beat = time * mix(1.5, 5, flap),
         up = sin(beat),
         y = -6 * cos(beat - 0.5) * (0.4 + flap);
@@ -148,37 +216,61 @@ export function phoenix(S) {
         d = sin(lean),
         on = (px, py) => [px * c - py * d, y + px * d + py * c];
       wing(...on(26, -26), up * 0.8 + 0.18, open, FAR);
-      const [rx, ry] = on(-70, 0);
+      const [rx, ry] = on(-70, 0),
+        links = LINKS + Math.round(11 * hold),
+        eyesAt = [];
       for (let i = 0; i < 5; i++) {
         const k = i - 2;
-        const free = [-430 + 34 * k * k - 40 * sin(i * 2.2), k * 62 * open + 26 * sin(beat * 0.5 - 1.4 - i * 0.7) + 26],
+        const end = [
+            -430 + 34 * k * k - 40 * sin(i * 2.2),
+            k * 62 * open + 26 * sin(beat * 0.5 - 1.4 - i * 0.7) + 26,
+          ],
           to = ends?.[i],
-          held = to ? hold : 0,
-          end = to ? [mix(free[0], to[0], held), mix(free[1], to[1], held)] : free;
-        // one long curve from her to the eye. Where it is held it hangs down to its place
+          held = to ? hold : 0;
+        // one long curve from her to the eye
         const x1 = rx - 90,
-          y1 = ry + k * 18 * open * (1 - 0.6 * held) + 18 * sin(beat * 0.6 - i),
-          wave = 26 * sin(time * 1.1 + i * 1.3),
-          far = [end[0] + mix(130, 0.5 * wave + 10 * k, held), end[1] + mix(wave - 20 * k, -150, held)];
-        const at = (t) => {
+          y1 = ry + k * 18 * open + 18 * sin(beat * 0.6 - i),
+          far = [end[0] + 130, end[1] + 26 * sin(time * 1.1 + i * 1.3) - 20 * k];
+        const curve = (t, [a0, b0], [a1, b1], [a2, b2], [a3, b3]) => {
           const u = 1 - t,
             A = u * u * u,
             B = 3 * u * u * t,
             C = 3 * u * t * t,
             D = t * t * t;
-          return [A * rx + B * x1 + C * far[0] + D * end[0], A * ry + B * y1 + C * far[1] + D * end[1]];
+          return [A * a0 + B * a1 + C * a2 + D * a3, A * b0 + B * b1 + C * b2 + D * b3];
+        };
+        const at = (t) => {
+          const p = curve(t, [rx, ry], [x1, y1], far, end);
+          if (!held) return p;
+          // Held, it goes over to its own lane first, and then straight down to its place
+          const { x, lane, from, y } = to,
+            side = Math.hypot(rx - lane, from - ry) * 1.15,
+            down = max(1, y - from),
+            go = t * (side + down);
+          const q =
+            go < side
+              ? curve(go / side, [rx, ry], [rx - 110, ry - 10 + 12 * k], [lane, from - 130], [lane, from])
+              : [mix(lane, x, max(0, (go - side) / down - 0.72) / 0.28) + 5 * sin(time * 1.1 + i * 1.3 + go * 0.012), from + go - side]; // prettier-ignore
+          return [mix(p[0], q[0], held), mix(p[1], q[1], held)];
         };
         let was = at(1);
         const [bx, by] = at(0.97);
-        for (let n = LINKS - 1; n >= 0; n--) {
-          const now = at(n / LINKS),
+        for (let n = links - 1; n >= 0; n--) {
+          const now = at(n / links),
             long = Math.hypot(was[0] - now[0], was[1] - now[1]),
             a = Math.atan2(was[1] - now[1], was[0] - now[0]);
-          hang(S, i % 2 ? P.green : k ? P.red : P.gold, now[0], now[1], a, { wide: max(0.6, long / 28), size: 0.6 + 0.5 * (n / LINKS), alpha }); // prettier-ignore
+          hang(S, i % 2 ? P.green : k ? P.red : P.gold, now[0], now[1], a, { wide: max(0.6, long / 28) / ((0.6 + 0.5 * (n / links)) * mix(1, eyes * 0.8, held)), size: (0.6 + 0.5 * (n / links)) * mix(1, eyes * 0.8, held), alpha }); // prettier-ignore
           was = now;
         }
-        hang(S, P.eye, end[0], end[1], Math.atan2(end[1] - by, end[0] - bx) + 0.2 * sin(time * 1.4 + i), { size: mix(0.92, 0.66, held), alpha }); // prettier-ignore
+        const [ex, ey] = at(1);
+        eyesAt.push([
+          ex,
+          ey,
+          Math.atan2(ey - by, ex - bx) + 0.2 * sin(time * 1.4 + i),
+          mix(0.92, eyes, held),
+        ]);
       }
+      for (const [ex, ey, a, size] of eyesAt) hang(S, P.eye, ex, ey, a, { size, alpha });
       hang(S, P.foot, ...on(-16, 32), lean + 0.5 + 0.12 * up);
       hang(S, P.foot, ...on(4, 34), lean + 0.35 + 0.12 * up);
       hang(S, P.neck, ...on(56, -18), lean + 0.42 + 0.05 * sin(time));

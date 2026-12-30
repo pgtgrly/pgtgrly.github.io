@@ -12,7 +12,9 @@ import { letters } from './hand.js';
 
 const T = 60, // units of a letter's card
   WHITE = '#fffbe2',
-  POWDER = [FILM.gold, FILM.crimson, FILM.jade, FILM.blue].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+  POWDER = [FILM.gold, FILM.crimson, FILM.jade, FILM.blue].map((c) =>
+    [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)),
+  );
 
 const tile = (text, bright) => (c) => {
   // a leaf of card, with the letter cut out and film behind it
@@ -23,7 +25,7 @@ const tile = (text, bright) => (c) => {
     for (const s of [-1, 1]) c.fill(round(s * h, 0, 5, 7));
   }
   c.strokeStyle = bright ? WHITE : FILM.amber;
-  if (text) letters(c, text, 0, 0, T * 0.62, T * 0.66);
+  if (text) letters(c, text, 0, 0, T * 0.7, T * 0.72);
   else {
     c.fillStyle = c.strokeStyle;
     c.fill(round(0, 0, 13));
@@ -33,11 +35,114 @@ const runner = (legs) => (c) => {
   // two poses are enough for somebody so small
   for (const s of [-1, 1]) {
     card(c, outline([[s * 4 - 4, 6], [s * 4 + 4, 6], [s * (legs ? 13 : 4) + 4, 22], [s * (legs ? 15 : 5) + 8, 28, 1], [s * (legs ? 13 : 4) - 4, 27, 1]])); // prettier-ignore
-    card(c, outline([[s * 5, -8], [s * 9, -9], [s * 17, legs ? 2 : -14], [s * 12, legs ? 4 : -13]]));
+    card(
+      c,
+      outline([
+        [s * 5, -8],
+        [s * 9, -9],
+        [s * 17, legs ? 2 : -14],
+        [s * 12, legs ? 4 : -13],
+      ]),
+    );
   }
-  film(c, outline([[-9, -10], [9, -10], [11, 4], [7, 12], [-7, 12], [-11, 4]]), FILM.jade, 3.4);
+  film(
+    c,
+    outline([
+      [-9, -10],
+      [9, -10],
+      [11, 4],
+      [7, 12],
+      [-7, 12],
+      [-11, 4],
+    ]),
+    FILM.jade,
+    3.4,
+  );
   film(c, round(0, -18, 8.6), FILM.gold, 3.4);
-  card(c, outline([[-10, -21], [0, -31, 1], [10, -21], [0, -24]]));
+  card(
+    c,
+    outline([
+      [-10, -21],
+      [0, -31, 1],
+      [10, -21],
+      [0, -24],
+    ]),
+  );
+};
+const penguin = (c) => {
+  // whoever drops the letters: black card, a white shirt, a scarf
+  for (const s of [-1, 1]) {
+    film(
+      c,
+      outline([
+        [s * 3, 24, 1],
+        [s * 13, 24, 1],
+        [s * 15, 30],
+        [s * 1, 30],
+      ]),
+      FILM.amber,
+      2,
+    );
+    card(
+      c,
+      outline([
+        [s * 11, -6],
+        [s * 23, 8],
+        [s * 20, 14, 1],
+        [s * 11, 9],
+      ]),
+    );
+  }
+  card(
+    c,
+    outline([
+      [0, -33],
+      [11, -29],
+      [13, -16],
+      [17, 4],
+      [13, 25],
+      [-13, 25],
+      [-17, 4],
+      [-13, -16],
+      [-11, -29],
+    ]),
+  );
+  film(
+    c,
+    outline([
+      [0, -5],
+      [9, 0],
+      [11, 12],
+      [7, 21],
+      [-7, 21],
+      [-11, 12],
+      [-9, 0],
+    ]),
+    WHITE,
+    0,
+  );
+  film(
+    c,
+    outline([
+      [-13, -11],
+      [13, -11],
+      [12, -5],
+      [-12, -5],
+    ]),
+    FILM.crimson,
+    1.6,
+  );
+  for (const s of [-1, 1]) film(c, round(s * 5, -22, 3.4), WHITE, 0);
+  film(
+    c,
+    outline([
+      [-5, -18, 1],
+      [5, -18, 1],
+      [0, -11, 1],
+    ]),
+    FILM.amber,
+    0,
+  );
 };
 const coin = (c) => {
   film(c, round(0, 0, 13), FILM.gold, 4);
@@ -47,10 +152,21 @@ const coin = (c) => {
 const gate = (text, good) => (c) => {
   // two posts and a board: 100 wide, 70 high, and it stands on 0
   card(c, outline([[-50, 0, 1], [-50, -58, 1], [-58, -66, 1], [58, -66, 1], [50, -58, 1], [50, 0, 1], [43, 0, 1], [43, -30, 1], [-43, -30, 1], [-43, 0, 1]])); // prettier-ignore
-  film(c, outline([[-42, -58, 1], [42, -58, 1], [42, -30, 1], [-42, -30, 1]]), good ? FILM.jade : FILM.crimson, 3);
+  film(
+    c,
+    outline([
+      [-42, -58, 1],
+      [42, -58, 1],
+      [42, -30, 1],
+      [-42, -30, 1],
+    ]),
+    good ? FILM.jade : FILM.crimson,
+    3,
+  );
   c.strokeStyle = WHITE;
   letters(c, text, 0, -44, 21, 72);
-  for (let x = -36; x <= 36; x += 12) film(c, drop(x, -29, 12, 3.4, PI / 2), good ? FILM.leaf : FILM.amber, 1.6);
+  for (let x = -36; x <= 36; x += 12)
+    film(c, drop(x, -29, 12, 3.4, PI / 2), good ? FILM.leaf : FILM.amber, 1.6);
 };
 const magnet = (c) => {
   const p = new Path2D();
@@ -68,16 +184,34 @@ const magnet = (c) => {
 const bar = (colour, comb) => (c) => {
   // a strip of card. The sheets bend it into a part of a ring
   if (comb) for (let x = -46; x <= 46; x += 11.5) card(c, sickle(x, -3, x + 7, -14, 2, 2.6));
-  film(c, outline([[-50, -5, 1], [50, -5, 1], [50, 5, 1], [-50, 5, 1]]), colour, 4);
+  film(
+    c,
+    outline([
+      [-50, -5, 1],
+      [50, -5, 1],
+      [50, 5, 1],
+      [-50, 5, 1],
+    ]),
+    colour,
+    4,
+  );
 };
 const crescent = (c) => film(c, outline([[-50, 6, 1], [-25, -4], [0, -8], [25, -4], [50, 6, 1], [25, 7], [0, 7], [-25, 7]]), WHITE, 4.6); // prettier-ignore
 const mica = (cracked) => (c) => {
-  const p = outline([[0, -21, 1], [16, -9, 1], [16, 10, 1], [0, 21, 1], [-16, 10, 1], [-16, -9, 1]]);
+  const p = outline([
+    [0, -21, 1],
+    [16, -9, 1],
+    [16, 10, 1],
+    [0, 21, 1],
+    [-16, 10, 1],
+    [-16, -9, 1],
+  ]);
   film(c, p, wash(c, -16, -20, 16, 20, FILM.sea, FILM.blue, FILM.violet), 4);
   c.strokeStyle = cracked ? WHITE : CARD;
   c.lineWidth = cracked ? 3.4 : 2.4;
   c.beginPath();
-  if (cracked) for (const [x, y] of [[-12, -12], [4, -5], [-3, 4], [11, 12]]) c.lineTo(x, y); // prettier-ignore
+  if (cracked)
+    for (const [x, y] of [[-12, -12], [4, -5], [-3, 4], [11, 12]]) c.lineTo(x, y); // prettier-ignore
   else {
     c.moveTo(0, -21);
     c.lineTo(0, 21);
@@ -88,7 +222,17 @@ const mica = (cracked) => (c) => {
   }
   c.stroke();
 };
-const splinter = (c) => film(c, outline([[-9, 6, 1], [2, -10, 1], [9, 7, 1]]), FILM.blue, 2.6);
+const splinter = (c) =>
+  film(
+    c,
+    outline([
+      [-9, 6, 1],
+      [2, -10, 1],
+      [9, 7, 1],
+    ]),
+    FILM.blue,
+    2.6,
+  );
 const spark = (c) => {
   for (let i = 0; i < 8; i++) film(c, drop(9 * cos((i / 8) * TAU), 9 * sin((i / 8) * TAU), 18, 4.4, (i / 8) * TAU + 0.5), i % 2 ? FILM.crimson : FILM.amber, 2.2); // prettier-ignore
   film(c, round(0, 0, 11), bloom(c, 0, 0, 12, WHITE, WHITE, FILM.gold), 3);
@@ -96,13 +240,34 @@ const spark = (c) => {
 const dot = (colour) => (c) => film(c, round(0, 0, 7), colour, 1.6);
 const finger = (c) => {
   // the hand that waits: a cut-out hand that points down
-  const p = outline([[-6, 26], [-6, 2], [-13, 6], [-17, -2], [-9, -16], [-8, -27, 1], [13, -27, 1], [15, -8], [12, 2], [6, 4], [5, 26]]);
+  const p = outline([
+    [-6, 26],
+    [-6, 2],
+    [-13, 6],
+    [-17, -2],
+    [-9, -16],
+    [-8, -27, 1],
+    [13, -27, 1],
+    [15, -8],
+    [12, 2],
+    [6, 4],
+    [5, 26],
+  ]);
   film(c, p, WHITE, 4.4);
 };
 const floor = (c) => {
   // the wheel's rim, with a frill below
-  for (let x = -144; x < 150; x += 16) film(c, drop(x + 8, 6, 20, 5.4, PI / 2), x % 32 ? FILM.crimson : FILM.gold, 2.6);
-  card(c, outline([[-152, -3, 1], [152, -3, 1], [152, 7, 1], [-152, 7, 1]]));
+  for (let x = -144; x < 150; x += 16)
+    film(c, drop(x + 8, 6, 20, 5.4, PI / 2), x % 32 ? FILM.crimson : FILM.gold, 2.6);
+  card(
+    c,
+    outline([
+      [-152, -3, 1],
+      [152, -3, 1],
+      [152, 7, 1],
+      [-152, 7, 1],
+    ]),
+  );
 };
 const trough = (c) => {
   // what the powder lies in, for a room of 200 by 200
@@ -116,11 +281,16 @@ export function theatre(kit, S, how, said) {
   const { gl } = kit;
   let P,
     toy = null,
-    box = { x: 0, y: 0, w: 200, h: 200 }, // its middle, in units from the middle of its quarter
+    room = { x: 0, y: 0, w: 200, h: 200 }, // the free part of the wall: its middle, in units from the middle of its quarter
+    box = room, // and what the toy has of it
     sand = null,
     pixels = null;
 
-
+  // The road of the crowd comes down to your feet: only its far part is on the wall
+  function place() {
+    const long = toy?.name === 'crowd' ? 1.75 : 1;
+    box = { ...room, h: room.h * long, y: room.y + (room.h * (long - 1)) / 2 };
+  }
   function write() {
     if (!toy || !P) return;
     const names = toy.letters ?? toy.gates?.map((g) => g.text) ?? [];
@@ -132,11 +302,13 @@ export function theatre(kit, S, how, said) {
     }
   }
   // what is painted again keeps the pin of the first time
-  const shift = (draw, x = 0, y = 0) => (c) => {
-    c.translate(-x, -y);
-    c.lineJoin = c.lineCap = 'round';
-    draw(c);
-  };
+  const shift =
+    (draw, x = 0, y = 0) =>
+    (c) => {
+      c.translate(-x, -y);
+      c.lineJoin = c.lineCap = 'round';
+      draw(c);
+    };
   const X = (x) => box.x + (x - 0.5) * box.w,
     Y = (y) => box.y + (y - 0.5) * box.h;
 
@@ -150,7 +322,7 @@ export function theatre(kit, S, how, said) {
     if (size <= 0) return;
     if (kind === 'fall') {
       if (is === WAITS) hang(S, P.finger, x, y - size * 0.2, 0, { size: size / 50, alpha: life });
-      else if (is === GUEST) hang(S, P.runner[0], x, y, turn, { size: size / 50 });
+      else if (is === GUEST) hang(S, P.guest, x, y, turn, { size: size / 46 });
       else {
         hang(S, P.tiles[is], x, y, turn, { size: size / T, alpha: was ? life : 1 });
         if (life > 0.02 && !was) hang(S, P.bright[is], x, y, turn, { size: size / T, alpha: life });
@@ -158,8 +330,9 @@ export function theatre(kit, S, how, said) {
     } else if (kind === 'crowd') {
       if (is === RUNNER) {
         const seen = Math.min(1, (1.05 - b[i + 1]) * 9);
-        if (seen > 0) hang(S, P.runner[Math.floor(time * 7 + who * 0.37) % 2], x, y, turn, { size: (size / 56) * 1.25, alpha: seen, flip: who % 2 > 0 }); // prettier-ignore
-      } else if (is === COIN) hang(S, P.coin, x, y, 0, { size: size / 26, wide: Math.max(0.12, abs(cos(turn))), alpha: life });
+        if (seen > 0) hang(S, P.runner[Math.floor(time * 7 + who * 0.37) % 2], x, y, turn, { size: (size / 56) * 1.7, alpha: seen, flip: who % 2 > 0 }); // prettier-ignore
+      } else if (is === COIN)
+        hang(S, P.coin, x, y, 0, { size: size / 26, wide: Math.max(0.12, abs(cos(turn))), alpha: life });
       else if (!was) {
         const at = toy.gates.findIndex((g) => g.who === who),
           g = toy.gates[at];
@@ -167,8 +340,10 @@ export function theatre(kit, S, how, said) {
       }
     } else if (kind === 'rim') {
       if (is === BALL) hang(S, P.spark, x, y, time * 5, { size: size / 20 });
-      else if (is === TRAIL) hang(S, P.dots[0], x, y, 0, { size: (size / 14) * (0.4 + 0.6 * life), alpha: life * 0.8 });
-      else if (is === CRYSTAL) hang(S, life < 0.8 ? P.cracked : P.mica, x, y, turn * 0.3 + who, { size: size / 36 });
+      else if (is === TRAIL)
+        hang(S, P.dots[0], x, y, 0, { size: (size / 14) * (0.4 + 0.6 * life), alpha: life * 0.8 });
+      else if (is === CRYSTAL)
+        hang(S, life < 0.8 ? P.cracked : P.mica, x, y, turn * 0.3 + who, { size: size / 36 });
       else if (is !== PADDLE) hang(S, P.splinter, x, y, turn, { size: (size / 14) * 1.3, alpha: life });
     } else hang(S, P.dots[(is + 3) % 4], x, y, 0, { size: size / 10, alpha: was ? life : 1 });
   }
@@ -180,35 +355,55 @@ export function theatre(kit, S, how, said) {
     get box() {
       return box;
     },
-    cut() {
-      const many = (n, make) => Array.from({ length: n }, (_, i) => make(i));
-      P = {
-        tiles: many(8, () => piece(S, [-T / 2, -T / 2, T / 2, T / 2], tile('', false), { fine: 1.3 })),
-        bright: many(8, () => piece(S, [-T / 2, -T / 2, T / 2, T / 2], tile('', true), { fine: 1.3 })),
-        gates: many(4, () => piece(S, [-60, -68, 60, 6], gate('', true), { fine: 1.3 })),
-        runner: [piece(S, [-20, -34, 24, 30], runner(true)), piece(S, [-20, -34, 24, 30], runner(false))],
+    *cut() {
+      const all = {};
+      const some = function* (name, n, make) {
+        all[name] = [];
+        for (let i = 0; i < n; i++) {
+          all[name].push(make(i));
+          if (i % 4 === 3) yield;
+        }
+      };
+      const box1 = [-T / 2, -T / 2, T / 2, T / 2];
+      yield* some('tiles', 8, () => piece(S, box1, tile('', false), { fine: 1.3 }));
+      yield* some('bright', 8, () => piece(S, box1, tile('', true), { fine: 1.3 }));
+      yield* some('gates', 4, () => piece(S, [-60, -68, 60, 6], gate('', true), { fine: 1.3 }));
+      yield* some('runner', 2, (i) => piece(S, [-20, -34, 24, 30], runner(!i)));
+      yield* some('dots', 4, (i) => piece(S, [-9, -9, 9, 9], dot([FILM.gold, FILM.crimson, FILM.jade, FILM.blue][i]))); // prettier-ignore
+      Object.assign(all, {
+        guest: piece(S, [-26, -36, 26, 33], penguin),
         coin: piece(S, [-17, -17, 17, 17], coin),
         magnet: piece(S, [-28, -28, 28, 30], magnet),
+        finger: piece(S, [-21, -31, 19, 30], finger),
+      });
+      yield;
+      Object.assign(all, {
         hoop: piece(S, [-50, -8, 50, 16], (c) => (c.scale(1, -1), bar(FILM.amber, true)(c))),
         crescent: piece(S, [-54, -14, 54, 12], (c) => (c.scale(1, -1), crescent(c))),
         mica: piece(S, [-20, -25, 20, 25], mica(false)),
         cracked: piece(S, [-20, -25, 20, 25], mica(true)),
         splinter: piece(S, [-13, -14, 13, 11], splinter),
         spark: piece(S, [-32, -32, 32, 32], spark),
-        dots: POWDER.map((_, i) => piece(S, [-9, -9, 9, 9], dot([FILM.gold, FILM.crimson, FILM.jade, FILM.blue][i]))),
-        finger: piece(S, [-21, -31, 19, 30], finger),
-        floor: piece(S, [-154, -6, 154, 30], floor),
-        trough: piece(S, [-118, -44, 118, 116], trough),
-      };
+      });
+      yield;
+      all.floor = piece(S, [-154, -6, 154, 30], floor);
+      all.trough = piece(S, [-118, -44, 118, 116], trough);
+      yield;
+      P = all;
       write();
     },
     change(app) {
       const after = toy;
-      toy = app ? toyFor(app, { room: [box.w, box.h], level: how === 'full' ? 'full' : 'light', seed: 11, after }) : null;
+      toy = app
+        ? toyFor(app, { room: [room.w, room.h], level: how === 'full' ? 'full' : 'light', seed: 11, after })
+        : null;
+      place();
+      toy?.fit([box.w, box.h]);
       write();
     },
     fit(to) {
-      box = to;
+      room = to;
+      place();
       toy?.fit([box.w, box.h]);
     },
     settle() {
@@ -237,7 +432,12 @@ export function theatre(kit, S, how, said) {
           one = (TAU / n) * r;
         for (let i = 0; i < n; i++) {
           const a = (i / n) * TAU + time * 0.1;
-          S.put(P.hoop, x + cos(a) * r, y + sin(a) * r, { size: one / 100, tall: 100 / one, turn: a - PI / 2, bend: TAU / n });
+          S.put(P.hoop, x + cos(a) * r, y + sin(a) * r, {
+            size: one / 100,
+            tall: 100 / one,
+            turn: a - PI / 2,
+            bend: TAU / n,
+          });
         }
         const { angle, half } = toy.paddle,
           long = 2 * half * r;
@@ -253,7 +453,8 @@ export function theatre(kit, S, how, said) {
       const d = toy.bodies;
       for (let i = 0; i < d.length; i += NUMBERS) body(d, i, name, toy.who[i / NUMBERS], time, false);
       const f = toy.force;
-      if (f?.what === 'magnet') hang(S, P.magnet, X(f.x), Y(f.y) - h * 0.12, PI + 0.15 * sin(time * 9), { size: h / 210 });
+      if (f?.what === 'magnet')
+        hang(S, P.magnet, X(f.x), Y(f.y) - h * 0.12, PI + 0.15 * sin(time * 9), { size: h / 210 });
     },
   };
 

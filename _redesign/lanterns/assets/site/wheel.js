@@ -4,7 +4,7 @@
 //
 // Whoever is here depends on the place on the page: a dragon and horses at the name, whatever an app needs at the studio,
 // the tiger, and the phoenix. Out in the night all of them go round together.
-import { clip, ease, max, min, mix, sin, wash } from './paintbox.js';
+import { clip, ease, max, mix, sin, wash } from './paintbox.js';
 import { RING, TAU, UNITS } from './size.js';
 import { CARD, FILM, card, cut, film, hang, outline, piece, round } from './knife.js';
 import { dragon } from './dragon.js';
@@ -16,15 +16,19 @@ const [LONG, TALL] = UNITS,
   QUARTER = LONG / 4,
   DRIFT = 74, // units a second that it goes by itself
   RUSH = 460, // and how much more when it is fanned hard
-  Q3 = QUARTER * 3,
   BIRD = [6, 196], // where the phoenix is, from the middle of her wall
-  PARADE = 2350; // how long the dragon and his horses are together
+  PARADE = 2150; // how long the dragon and his horses are together
 
 // what they run over, one tile of it: tufts of grass and curls of cloud
 function ground(c) {
   const p = outline([[-132, 40, 1], [-132, 12, 1], [-104, 6], [-84, 12], [-60, 2], [-30, 9], [0, 3], [34, 10], [60, 2], [92, 11], [132, 12, 1], [132, 40, 1]]); // prettier-ignore
   card(c, p);
-  for (const [x, n, l] of [[-96, 5, 34], [-20, 7, 44], [16, 4, 26], [78, 6, 38]])
+  for (const [x, n, l] of [
+    [-96, 5, 34],
+    [-20, 7, 44],
+    [16, 4, 26],
+    [78, 6, 38],
+  ])
     for (let i = 0; i < n; i++) {
       const a = (i - (n - 1) / 2) * 0.3,
         k = l * (1 - 0.24 * Math.abs(a) * 2);
@@ -57,7 +61,7 @@ export function wheel(kit, S, how) {
     k = how === 'full' ? 4 / 3 : 2 / 3;
   // Near a wall only a part of the wire can be seen, and then the whole picture is of that part
   const ring = kit.target(LONG * k, TALL * k * 1.2, { round: true }),
-    stand = kit.target(384, 128, { round: true });
+    stand = kit.target(768, 256, { round: true });
   for (const q of [ring, stand]) {
     gl.bindTexture(gl.TEXTURE_2D, q.t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -72,8 +76,15 @@ export function wheel(kit, S, how) {
   // a thing in the middle of quarter `i`, moved by x
   let left = 0,
     wide = LONG;
-  const at = (i, x, y, size, draw) => {
+  // `once`: it isn't seen a second time where the wire closes, behind whoever looks at quarter `i`
+  const at = (i, x, y, size, draw, once = false) => {
     const here = LONG / 2 + i * QUARTER + x - left;
+    if (once) {
+      if (Math.abs(x) > LONG * 0.62) return;
+      S.look(here, y, size);
+      draw();
+      return S.look();
+    }
     for (let X = here - LONG * Math.ceil((here + 900) / LONG) + LONG; X < wide + 900; X += LONG) {
       S.look(X, y, size);
       draw();
@@ -83,9 +94,10 @@ export function wheel(kit, S, how) {
   return {
     ring,
     stand,
+    who,
     // where a picture at rest is taken: the dragon under the name
     rest() {
-      run = 590;
+      run = 400;
       fast = 1;
     },
     rush: (much) => (fast = max(fast, much)),
@@ -127,7 +139,7 @@ export function wheel(kit, S, how) {
       const stop = Math.round(u),
         on = u > 1.36 && u < 2.4 ? 2 : stop,
         close = on === 2 ? clip((2.4 - u) * 5) : on === 1 || on === 3 ? clip(1.5 - 4 * Math.abs(u - on)) : 0,
-        zoom = mix(1, on === 2 && u < 1.8 ? 2.05 : 2.3, close);
+        zoom = mix(1, on === 1 ? s.close : on === 2 && u < 1.8 ? 2.05 : 2.3, close);
       wide = LONG / zoom;
       left = zoom > 1 ? LONG / 2 + on * QUARTER + (on === 2 ? tigers : 0) - wide / 2 : 0;
       this.part[0] = zoom > 1 ? (left + wide / 2) / LONG : 0.5;
@@ -154,8 +166,8 @@ export function wheel(kit, S, how) {
         /* the dragon, and what comes after him */
         if (near(0) > 0) {
           const p = ((((run * 1.25 + (s.enter ?? 130)) % PARADE) + PARADE) % PARADE) - 560;
-          at(0, p, 366, 1.34, () => who.dragon.draw({ time, wild: gait, mouth: s.roar ?? 0.35 + 0.2 * sin(time * 0.8), look: s.look })); // prettier-ignore
-          for (const [i, back] of [[0, 1330], [1, 1690]]) at(0, p - back, 404 - 26 * i, 0.94, () => who.horse.draw({ t: steps + i * 0.37, time, gait: max(0.35, gait) })); // prettier-ignore
+          at(0, p, 366, 1.34, () => who.dragon.draw({ time, wild: gait, mouth: s.roar ?? 0.35 + 0.2 * sin(time * 0.8), look: s.look }), true); // prettier-ignore
+          for (const [i, back] of [[0, 930], [1, 1300]]) at(0, p - back, 404 - 26 * i, 0.94, () => who.horse.draw({ t: steps + i * 0.37, time, gait: max(0.35, gait) }), true); // prettier-ignore
         }
         /* the tiger: first a thing of paper before your nose, then so near to the flame that he is larger than the wall */
         if (u > 1.2 && u < 3) {
@@ -172,10 +184,9 @@ export function wheel(kit, S, how) {
         /* the phoenix */
         if (near(3) > 0) {
           const x = (u - 3) * 560,
-            size = mix(0.26, 0.66, ease((u - 2.3) / 0.6)),
-            near3 = ease((0.42 - Math.abs(u - 3)) / 0.3) * (1 - (s.shake ?? 0));
+            size = mix(0.26, 0.72, ease((u - 2.3) / 0.6));
           clouds(3, [[0, 100, 0.9, 0.16], [430, 520, 1.3, 0.24], [700, 260, 0.7, 0.12]]); // prettier-ignore
-          at(3, x + BIRD[0], BIRD[1], size, () => who.phoenix.draw({ time, flap: max(0.22, gait, s.shake ?? 0), open: 1 + 0.75 * (s.shake ?? 0), ends: s.ends?.(Q3 + x + BIRD[0], BIRD[1], size), hold: near3, lean: -0.12 })); // prettier-ignore
+          at(3, x + BIRD[0], BIRD[1], size, () => who.phoenix.draw({ time, flap: max(0.22, gait, s.shake ?? 0), open: 1 + 0.75 * (s.shake ?? 0), lean: -0.12 })); // prettier-ignore
         }
         s.play?.(at);
       } else {

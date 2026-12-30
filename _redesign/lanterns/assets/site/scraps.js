@@ -15,7 +15,14 @@ const scrap = (points) => (c) => {
   c.stroke(p);
 };
 const down = (colour) => (c) => {
-  const p = outline([[-20, 0, 1], [-6, -7], [12, -6], [22, 0, 1], [12, 6], [-6, 6]]);
+  const p = outline([
+    [-20, 0, 1],
+    [-6, -7],
+    [12, -6],
+    [22, 0, 1],
+    [12, 6],
+    [-6, 6],
+  ]);
   c.fillStyle = wash(c, -20, 0, 22, 0, FILM.gold, colour);
   c.fill(p);
   c.fillStyle = '#2a0508';

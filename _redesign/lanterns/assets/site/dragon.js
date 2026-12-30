@@ -2,7 +2,7 @@
 // The dragon: forty bands of scales on one string. The head goes where it likes and all the rest comes after it, along the
 // same way. In front of it rolls a pearl that it never gets.
 import { PI, TAU, cos, max, min, mix, sin, wash, bloom, clip } from './paintbox.js';
-import { CARD, FILM, card, curl, cut, drop, film, hang, knot, outline, piece, round, sickle, teeth, within } from './knife.js'; // prettier-ignore
+import { CARD, FILM, card, curl, cut, drop, film, hang, outline, piece, round, sickle, teeth, within } from './knife.js'; // prettier-ignore
 
 const BANDS = 38,
   APART = 15.5;
@@ -11,12 +11,21 @@ const BANDS = 38,
 function band(film1, film2, comb) {
   return (c) => {
     const p = outline([[-14, -27, 1], [0, -30], [15, -26, 1], [20, 0], [15, 26, 1], [0, 30], [-14, 27, 1], [-8, 0]]); // prettier-ignore
-    film(c, teeth((t) => [mix(-15, 13, t), -26], 1, 30, -0.5), comb, 4.6);
+    film(
+      c,
+      teeth((t) => [mix(-15, 13, t), -26], 1, 30, -0.5),
+      comb,
+      4.6,
+    );
     film(c, p, wash(c, 0, -30, 0, 30, film1, film1, film2, FILM.gold), 5);
     within(c, p, () => {
       c.strokeStyle = CARD;
       c.lineWidth = 3.4;
-      for (const [y, r] of [[-19, 10], [-5, 11], [9, 9]]) {
+      for (const [y, r] of [
+        [-19, 10],
+        [-5, 11],
+        [9, 9],
+      ]) {
         c.beginPath();
         c.arc(-3, y, r, -1.25, 1.25);
         c.stroke();
@@ -56,30 +65,93 @@ function skull(c) {
   });
   curl(c, 92, -31, 10, 1.1, 2.4, 1, 3.6);
   // brow and eye
-  film(c, outline([[-16, -34], [4, -52], [34, -44], [44, -30, 1], [22, -32], [2, -30]]), FILM.crimson, 4.6);
-  card(c, outline([[-6, -18, 1], [8, -31], [26, -28], [36, -16, 1], [20, -8], [4, -8]]));
+  film(
+    c,
+    outline([
+      [-16, -34],
+      [4, -52],
+      [34, -44],
+      [44, -30, 1],
+      [22, -32],
+      [2, -30],
+    ]),
+    FILM.crimson,
+    4.6,
+  );
+  card(
+    c,
+    outline([
+      [-6, -18, 1],
+      [8, -31],
+      [26, -28],
+      [36, -16, 1],
+      [20, -8],
+      [4, -8],
+    ]),
+  );
   film(c, round(14, -19, 9.6, 9), '#fffce8', 0);
   // teeth
   for (const [x, y, l] of [[30, 5, 13], [44, 0, 11], [58, -3, 10], [72, -5, 11], [90, -8, 19]]) film(c, outline([[x - 5, y - 2, 1], [x + 6, y - 4, 1], [x + 2, y + l, 1]]), FILM.cream, 2.2); // prettier-ignore
   // ear
-  film(c, outline([[-34, -22], [-52, -38], [-78, -38, 1], [-62, -20], [-42, -8]]), FILM.leaf, 4.6);
+  film(
+    c,
+    outline([
+      [-34, -22],
+      [-52, -38],
+      [-78, -38, 1],
+      [-62, -20],
+      [-42, -8],
+    ]),
+    FILM.leaf,
+    4.6,
+  );
 }
 function jaw(c) {
   const p = outline([[-12, -10], [14, -6], [40, 4], [62, 4], [80, -8, 1], [82, 8], [64, 22], [36, 24], [8, 18], [-14, 8]]); // prettier-ignore
   film(c, p, wash(c, 0, -10, 0, 24, FILM.leaf, FILM.gold), 5);
-  film(c, outline([[4, -4], [30, 0], [54, -4], [74, -18, 1], [62, 6], [34, 10], [8, 6]]), FILM.crimson, 3.4);
+  film(
+    c,
+    outline([
+      [4, -4],
+      [30, 0],
+      [54, -4],
+      [74, -18, 1],
+      [62, 6],
+      [34, 10],
+      [8, 6],
+    ]),
+    FILM.crimson,
+    3.4,
+  );
   for (const [x, y, l] of [[32, 6, -13], [47, 6, -12], [72, -2, -17]]) film(c, outline([[x - 5, y, 1], [x + 5, y, 1], [x + 1, y + l, 1]]), FILM.cream, 2); // prettier-ignore
   // his beard
   for (const [x, l, a] of [[10, 30, 2.2], [24, 38, 2], [40, 34, 1.85]]) film(c, drop(x, 17, l, 6, a), FILM.crimson, 3); // prettier-ignore
 }
 const lock = (colour) => (c) => {
-  const p = outline([[-6, -13], [22, -17], [54, -9], [86, -20, 1], [62, 6], [28, 14], [-6, 13]]);
+  const p = outline([
+    [-6, -13],
+    [22, -17],
+    [54, -9],
+    [86, -20, 1],
+    [62, 6],
+    [28, 14],
+    [-6, 13],
+  ]);
   film(c, p, wash(c, 0, 0, 86, 0, colour, colour, FILM.gold), 4.6);
   card(c, sickle(4, 0, 58, -4, -2, 2));
 };
 const whisker = (c) => card(c, sickle(0, 0, 110, 0, -10, 3));
 function leg(c) {
-  const p = outline([[-14, -16], [8, -18], [18, 0], [10, 26], [14, 44], [-2, 48], [-8, 26], [-18, 6]]);
+  const p = outline([
+    [-14, -16],
+    [8, -18],
+    [18, 0],
+    [10, 26],
+    [14, 44],
+    [-2, 48],
+    [-8, 26],
+    [-18, 6],
+  ]);
   film(c, p, wash(c, 0, -18, 0, 48, FILM.jade, FILM.leaf), 5);
   curl(c, 0, -2, 11, 1, 0, 1, 3);
   film(c, drop(-10, 12, 34, 7, 2.6), FILM.crimson, 3.4);
@@ -134,7 +206,12 @@ export function dragon(S) {
         y -= ((y - Y) / d) * APART;
         s = -x;
         const k = i / (BANDS - 1);
-        line.push([x, y, a, 0.74 + 0.42 * sin(PI * min(1, 0.22 + k * 0.62)) - 0.78 * max(0, k - 0.45) ** 1.2]);
+        line.push([
+          x,
+          y,
+          a,
+          0.74 + 0.42 * sin(PI * min(1, 0.22 + k * 0.62)) - 0.78 * max(0, k - 0.45) ** 1.2,
+        ]);
       }
       const foot = (i, side, look1) => {
         const [bx, by, a, size] = line[i],
@@ -171,7 +248,9 @@ export function dragon(S) {
       hang(S, P.skull, ...on(0, 0), turn - open * 0.32);
       const eye = on(14 + look[0] * 3, -19 + look[1] * 3 - 6 * open * 0.32);
       if (blink < 0.5) hang(S, P.pupil, ...eye, turn);
-      hang(S, P.whisker, ...on(96, -14), turn + 0.5 + 0.22 * sin(beat * 1.2), { bend: 0.9 + 0.5 * sin(beat * 1.2 - 1) });
+      hang(S, P.whisker, ...on(96, -14), turn + 0.5 + 0.22 * sin(beat * 1.2), {
+        bend: 0.9 + 0.5 * sin(beat * 1.2 - 1),
+      });
       hang(S, P.whisker, ...on(94, -20), turn + PI - 0.25 + 0.2 * sin(beat * 1.2 + 1), { bend: -0.9 + 0.5 * sin(beat * 1.2), tall: -1 }); // prettier-ignore
       hang(S, P.pearl, hx + 196 + 7 * sin(time * 1.3), hy - 18 + 12 * sin(time * 0.9 + 1), time * 1.4);
     },

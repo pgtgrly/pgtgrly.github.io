@@ -10,7 +10,7 @@ import { clip, ease } from './paintbox.js';
 
 const DT = 1 / 30,
   EDGE = 0.05, // of a way: the camera starts a little after the words and is there a little before them
-  DOTS = { full: 2600000, light: 450000, still: 450000 },
+  DOTS = { full: 2600000, light: 392000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
   HELD = [0, 0.5, 1, 1.5, 2, 2.56, 3, 3.56, 4]; // without movement the camera stands at these, and between two it is dark
@@ -18,7 +18,15 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 
 // lets the page answer before the next piece of work
-const breath = () => new Promise((go) => setTimeout(go));
+const breath = (ms = 0) => new Promise((go) => setTimeout(go, ms));
+// waits until the card has done all that it was told, and the page isn't held up by it
+export async function settled(gl) {
+  const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  for (let i = 0; i < 300 && !gl.isContextLost() && gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED; i++)
+    await breath(8);
+  gl.deleteSync(done);
+}
 
 export async function drive(gl, canvas, plan) {
   const root = document.documentElement,
@@ -237,6 +245,8 @@ export async function drive(gl, canvas, plan) {
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else paint();
+  // The first picture is much work for the card. The page can answer meanwhile, and shows it when it is there
+  if (!held) await settled(gl);
   root.classList.add('lit');
   root.classList.remove('developing');
   if (held) {

@@ -73,7 +73,16 @@ export function cuts(kit, how) {
   }
   // a hole near the back seam lies on both ends of the map
   const both = ([a, y, r, seed]) =>
-    (Math.abs(a) > Math.PI - r * 2 ? [a, a - Math.sign(a) * TAU] : [a]).map((x) => [x, y, x, y, r, r, 1, seed]);
+    (Math.abs(a) > Math.PI - r * 2 ? [a, a - Math.sign(a) * TAU] : [a]).map((x) => [
+      x,
+      y,
+      x,
+      y,
+      r,
+      r,
+      1,
+      seed,
+    ]);
   return {
     map,
     holes,

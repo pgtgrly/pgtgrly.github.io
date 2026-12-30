@@ -33,7 +33,12 @@ function candle(c) {
   c.fillStyle = wash(c, -58, 0, 58, 0, '#7a1a1499', '#7a1a1400', '#7a1a1400', '#5a121288');
   c.fillRect(-64, -170, 128, 190);
   c.restore();
-  for (const [x, y, w, l] of [[-48, -146, 11, 72], [-20, -138, 8, 40], [22, -137, 10, 58], [47, -146, 9, 92]]) {
+  for (const [x, y, w, l] of [
+    [-48, -146, 11, 72],
+    [-20, -138, 8, 40],
+    [22, -137, 10, 58],
+    [47, -146, 9, 92],
+  ]) {
     c.fillStyle = wash(c, 0, y, 0, y + l, '#fff0b4', '#ffc860', '#f08a34');
     c.beginPath();
     c.roundRect(x - w / 2, y, w, l, w / 2);
@@ -72,7 +77,10 @@ export function stand(S, wheel) {
     // `crew`: for each { name, side, deep, …pose }: how far beside the flame, and how far behind it
     draw(eye, W, H, crew, { dim = 1, tall = 0 }) {
       const [a, b] = [Math.sin(eye.a), Math.cos(eye.a)];
-      const list = crew.map((q) => ({ ...q, at: [b * q.side + a * q.deep, TRAY[0] + (q.lift ?? 0), a * q.side - b * q.deep] }));
+      const list = crew.map((q) => ({
+        ...q,
+        at: [b * q.side + a * q.deep, TRAY[0] + (q.lift ?? 0), a * q.side - b * q.deep],
+      }));
       // Their shadows first, along the foot of the wall like the heads of people in a theatre
       wheel.shade(() => {
         if (tall <= 0) return;
@@ -91,7 +99,7 @@ export function stand(S, wheel) {
       for (const q of all) {
         const [x, y, far] = q.seen;
         if (far < 0.05) continue;
-        const k = ((W / 2 / (eye.across * far)) * UNIT) * (q.size ?? 1);
+        const k = (W / 2 / (eye.across * far)) * UNIT * (q.size ?? 1);
         S.look(x, y, k);
         if (q.name === 'candle') hang(S, P.candle, 0, 0, 0, { alpha: dim, tall: 1 });
         else {

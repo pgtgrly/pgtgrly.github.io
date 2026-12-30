@@ -54,7 +54,8 @@ export function front(kit) {
   const { gl } = kit,
     program = kit.program(CARD, PUT, ['at', 'where']),
     q = quads(gl, { most: COLUMNS, parts: [4] });
-  for (let i = 0; i < COLUMNS; i++) q.data.set([((i + 0.5) / COLUMNS) * TAU, (TAU / COLUMNS / 2) * 1.002], i * q.stride);
+  for (let i = 0; i < COLUMNS; i++)
+    q.data.set([((i + 0.5) / COLUMNS) * TAU, (TAU / COLUMNS / 2) * 1.002], i * q.stride);
   let sent = false;
   return {
     draw(eye, values) {

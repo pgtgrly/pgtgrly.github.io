@@ -32,7 +32,7 @@ vec3 warm(vec3 i, float back) { return 1.0 - exp(-i * vec3(3.4, 1.42, 0.46) - ba
 // four sheets of dyed paper, one for each place: natural, vermilion, young green, rose
 vec3 dye(float a) {
   float q = mod(a / TAU * 4.0 + 0.5, 4.0), i = floor(q);
-  vec3 c = i < 0.5 ? vec3(1.0) : i < 1.5 ? vec3(1.0, 0.56, 0.62) : i < 2.5 ? vec3(0.62, 0.98, 1.16) : vec3(1.0, 0.68, 1.28);
+  vec3 c = i < 0.5 ? vec3(1.0) : i < 1.5 ? vec3(1.0, 0.74, 0.66) : i < 2.5 ? vec3(0.62, 0.98, 1.16) : vec3(1.0, 0.68, 1.28);
   return c * (1.0 - 0.24 * smoothstep(0.022, 0.018, q - i));
 }
 
@@ -55,7 +55,7 @@ vec3 reaches(vec3 p, vec3 n, float soft) {
     vec2 at = vec2(atan(q.x, -q.z) / TAU + 0.5, (q.y - ${f(RING[1])}) / ${f(RING[2])});
     vec4 s = wire(atan(q.x, -q.z), at.y, log2(max(1.0, fire.y * (1.0 - t) * spin.y * soft)));
     pass = 1.0 - s.a + s.rgb * vec3(1.05, 1.5, 2.6);
-    pass *= 1.0 - 0.86 * textureLod(stand, at, 0.0).a;
+    pass *= 1.0 - 0.86 * textureLod(stand, at, 1.0).a;
   }
   float v = (${f(VANES[0])} - flame.y) / max(d.y, 1e-3);
   if (d.y > 0.0 && v < 1.0) {
@@ -85,7 +85,7 @@ vec3 beam(vec3 p, float soft) {
   vec3 e = p - flame;
   // scene.js says where on the clouds they are, so that the whole name can be seen over the lantern
   float r = length(e.xz), y = sky.z + sky.y * e.y / r;
-  if (r < 1.0 || y > ${f(HEAD)} || y < 0.4) return vec3(0.0);
+  if (r < 1.0 || y > ${f(HEAD)} || y < sky.w) return vec3(0.0);
   float a = atan(e.x, -e.z) * sky.x;
   vec2 cut = textureLod(cuts, vec2(a / TAU + 0.5, (y - ${f(FOOT)}) / ${f(HEAD - FOOT)}), 0.0).rg;
   vec4 s = wire(a, (flame.y + (y - flame.y) * ${f(RING[0])} - ${f(RING[1])}) / ${f(RING[2])}, 1.0);
@@ -111,8 +111,8 @@ vec3 night(vec3 d) {
       // the name again: the light through its letters reaches the clouds
       vec3 o1 = eye - flame;
       float B = dot(o1, d), t = -B + sqrt(B * B - dot(o1, o1) + 196.0);
-      vec3 name = beam(eye + d * t, 0.24);
-      c += name * vec3(1.0, 0.66, 0.27) * (0.34 + 1.25 * smoothstep(0.3, 0.66, thick)) * deep.y;
+      vec3 name = beam(eye + d * t, 0.17);
+      c += name * vec3(1.0, 0.66, 0.27) * (0.5 + 1.2 * smoothstep(0.3, 0.66, thick)) * deep.y;
       // and is seen in the air on its way there
       vec3 way = vec3(0.0);
       float shake = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453), near = length(o1);
@@ -158,7 +158,7 @@ vec3 inside(vec3 p, vec3 d, float px) {
   // between two hoops the paper bellies out
   vec3 n = normalize(vec3(-p.x, 0.36 * cos(k * TAU) * sign(k) * -1.0 * (1.0 - abs(k) * 1.2) + rough * 0.5, -p.z));
   vec3 i = reaches(p, n, 1.0);
-  float back = fire.x * 0.36 * exp(-0.7 * abs(p.y - flame.y)) * smoothstep(fire.z, fire.z - 0.6, length(p - flame));
+  float back = fire.x * 0.27 * exp(-0.7 * abs(p.y - flame.y)) * smoothstep(fire.z, fire.z - 0.6, length(p - flame));
   float body = 0.8 + 0.34 * grain.r + 0.3 * (grain.g - 0.4);
   // where two sheets are pasted together the light has to get through both
   float seam = (0.5 - abs(fract(a * 12.0 / TAU + 0.5) - 0.5)) * TAU / 12.0;

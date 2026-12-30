@@ -122,7 +122,19 @@ function head(c) {
     card(c, outline([[s * 9, 4, 1], [s * 16, -10], [s * 31, -13], [s * 43, -4, 1], [s * 34, 7], [s * 20, 9]])); // prettier-ignore
     film(c, round(s * 26, -2, 9.8, 9), '#fffce8', 0);
   }
-  film(c, outline([[-13, 12], [0, 9], [13, 12], [6, 22], [0, 25], [-6, 22]]), FILM.crimson, 4);
+  film(
+    c,
+    outline([
+      [-13, 12],
+      [0, 9],
+      [13, 12],
+      [6, 22],
+      [0, 25],
+      [-6, 22],
+    ]),
+    FILM.crimson,
+    4,
+  );
   c.lineWidth = 4;
   c.beginPath();
   c.moveTo(0, 25);
@@ -132,7 +144,16 @@ function head(c) {
   c.quadraticCurveTo(13, 44, 25, 31);
   c.stroke();
   for (const s of [-1, 1]) {
-    film(c, outline([[s * 9, 38, 1], [s * 17, 37, 1], [s * 12.5, 48, 1]]), FILM.cream, 1.6);
+    film(
+      c,
+      outline([
+        [s * 9, 38, 1],
+        [s * 17, 37, 1],
+        [s * 12.5, 48, 1],
+      ]),
+      FILM.cream,
+      1.6,
+    );
     for (const [y, d] of [[22, -3], [28, 1]]) for (const x of [24, 31, 38]) card(c, round(s * x, y + d * ((x - 24) / 10), 1.7)); // prettier-ignore
   }
 }
@@ -153,16 +174,32 @@ const lid = (c) => {
   c.stroke();
 };
 const ring = (dark) => (c) => {
-  const p = outline([[-9, -8], [9, -8], [13, 0], [9, 8], [-9, 8], [-12, 0]]);
+  const p = outline([
+    [-9, -8],
+    [9, -8],
+    [13, 0],
+    [9, 8],
+    [-9, 8],
+    [-12, 0],
+  ]);
   film(c, p, dark ? CARD : FILM.gold, 4.6);
 };
 const tuft = (c) => {
-  const p = outline([[-10, -9], [14, -12], [38, -2, 1], [14, 11], [-10, 9]]);
+  const p = outline([
+    [-10, -9],
+    [14, -12],
+    [38, -2, 1],
+    [14, 11],
+    [-10, 9],
+  ]);
   film(c, p, CARD, 4);
   cut(c, () => c.fill(sickle(2, 0, 26, -1, 0, 2)));
 };
 const mane = (c) => {
-  card(c, teeth((t) => [62 * cos(PI * (1.15 - 1.3 * t)), 58 * -sin(PI * (1.15 - 1.3 * t))], 13, 17, 0.2));
+  card(
+    c,
+    teeth((t) => [62 * cos(PI * (1.15 - 1.3 * t)), 58 * -sin(PI * (1.15 - 1.3 * t))], 13, 17, 0.2),
+  );
 };
 
 export function tiger(S) {
@@ -202,7 +239,8 @@ export function tiger(S) {
         long = mix(74, 128, gait),
         high = mix(17, 34, gait),
         air = sin(PI * leap);
-      const lift = -air * 34 - gait * (6 + 9 * max(0, sin(t * 2 * PI + 0.6))) + (1 - gait) * 2.2 * sin(t * 4 * PI);
+      const lift =
+        -air * 34 - gait * (6 + 9 * max(0, sin(t * 2 * PI + 0.6))) + (1 - gait) * 2.2 * sin(t * 4 * PI);
       const pitch = gait * 0.075 * run + (leap ? -0.34 * cos(PI * leap) : 0),
         bend = gait * 0.22 * sin(t * 2 * PI + 1.9) + air * -0.16;
       const turned = (x, y) => [x * cos(pitch) - y * sin(pitch), x * sin(pitch) + y * cos(pitch) + lift];

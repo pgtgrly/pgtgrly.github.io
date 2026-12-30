@@ -31,7 +31,7 @@ void main() {
   c = mix(c, vec3(0.24, 0.4, 1.0), clamp(veil * 0.8 + mood.y, 0.0, 1.0) * (0.35 + 0.65 * smoothstep(0.2, 0.9, e)));
   float a = body * mix(0.96, 0.4, veil * (1.0 - e * 0.6)) * smoothstep(0.0, 0.1, how.w);
   float halo = exp(-(x * x * 5.0 + (p.y - 0.4 * how.z) * (p.y - 0.4 * how.z) * 7.0)) * 0.36 * how.w * (1.0 - body);
-  halo *= smoothstep(1.0, 0.6, abs(p.x)) * smoothstep(0.0, 0.2, v.y) * smoothstep(1.0, 0.8, v.y);
+  halo *= smoothstep(1.0, 0.6, abs(p.x)) * smoothstep(0.0, 0.2, v.y) * smoothstep(how.z + 0.26, how.z, p.y);
   o = vec4(c * a + vec3(1.0, 0.56, 0.2) * halo, a * 0.94);
 }`;
 
@@ -77,9 +77,11 @@ export function flame(kit) {
         const s = Math.min(left, 1 / 60);
         time += s * (1 + f.hot * 0.9);
         const rough = 0.018 + 0.05 * f.hot + 0.06 * draught;
-        f.flicker = rough * (sin(time * 9.1) * sin(time * 5.3 + 1) + 0.7 * sin(time * 17.3 + 2 * sin(time * 3.1)));
+        f.flicker =
+          rough * (sin(time * 9.1) * sin(time * 5.3 + 1) + 0.7 * sin(time * 17.3 + 2 * sin(time * 3.1)));
         for (const k of [0, 1]) {
-          const wind = rough * (k ? sin(time * 3.7 + 1) * sin(time * 1.9) : sin(time * 4.3) * sin(time * 1.3 + 2)) * 2.4;
+          const wind =
+            rough * (k ? sin(time * 3.7 + 1) * sin(time * 1.9) : sin(time * 4.3) * sin(time * 1.3 + 2)) * 2.4;
           push[k] += s * (STIFF * (f.drawn[k] + wind - lean[k]) - LOOSE * push[k]);
           lean[k] += s * push[k];
           lean[k] = Math.max(-0.9, Math.min(0.9, lean[k]));
@@ -112,15 +114,23 @@ export function flame(kit) {
       const { gl } = kit,
         high = 0.56 * px,
         wide = 0.4 * px;
+      const tall = clip((power === f.power ? f.tall : TALL * power) / 0.448),
+        [W, H] = [gl.canvas.width, gl.canvas.height],
+        [l, r] = [Math.max(0, x - wide / 2), Math.min(W, x + wide / 2)],
+        [b, t] = [Math.max(0, y - high * 0.1), Math.min(H, y + high * 0.8 * (tall + 0.26))];
+      if (r <= l || t <= b) return;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(l, b, r - l, t - b); // above the tip there is nothing
       gl.viewport(x - wide / 2, y - high * 0.1, wide, high);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       kit.use(program, {
         cloud,
-        how: [calm ? 3 : time, side * 1.6, clip((power === f.power ? f.tall : TALL * power) / 0.448), Math.min(1.5, power)],
+        how: [calm ? 3 : time, side * 1.6, tall, Math.min(1.5, power)],
         mood: [0.3 + 0.5 * f.hot + 0.5 * draught, 1 - ease(power / 0.5)],
       });
       kit.fill();
+      gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);
     },
   };

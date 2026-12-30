@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The horse, which such lamps are named after. She has never done anything but run.
-import { PI, cos, max, min, mix, sin, wash } from './paintbox.js';
-import { CARD, FILM, card, curl, cut, drop, film, hang, knot, outline, piece, reach, round, sickle, step, within } from './knife.js'; // prettier-ignore
+import { PI, cos, max, mix, sin, wash } from './paintbox.js';
+import { CARD, FILM, card, curl, drop, film, hang, knot, outline, piece, reach, round, sickle, step, within } from './knife.js'; // prettier-ignore
 
 const GROUND = 112;
 const COAT = '#c01410',
@@ -12,29 +12,99 @@ function torso(c) {
   film(c, TORSO, wash(c, 0, -56, 0, 32, COAT, COAT, WARM), 6);
   within(c, TORSO, () => {
     // the cloth under a saddle that nobody sits on
-    const cloth = outline([[-34, -52, 1], [30, -46, 1], [38, 14], [2, 22], [-38, 12]]);
+    const cloth = outline([
+      [-34, -52, 1],
+      [30, -46, 1],
+      [38, 14],
+      [2, 22],
+      [-38, 12],
+    ]);
     film(c, cloth, wash(c, 0, -46, 0, 20, FILM.jade, FILM.sea), 5);
-    const edge = outline([[-26, -52, 1], [22, -46, 1], [28, 5], [0, 12], [-28, 4]]);
+    const edge = outline([
+      [-26, -52, 1],
+      [22, -46, 1],
+      [28, 5],
+      [0, 12],
+      [-28, 4],
+    ]);
     film(c, edge, FILM.gold, 3.6);
     curl(c, 0, -14, 15, 1.3, 0.5, 1, 3.6);
     for (const x of [-20, 20]) film(c, round(x * 0.9, -30, 4), FILM.crimson, 2.4);
     curl(c, -78, -16, 17, 1, -0.4, 1, 4);
   });
-  film(c, outline([[-26, -46], [-32, -58], [-14, -52], [14, -50], [30, -58], [28, -42], [0, -36]]), FILM.crimson, 4.6);
+  film(
+    c,
+    outline([
+      [-26, -46],
+      [-32, -58],
+      [-14, -52],
+      [14, -50],
+      [30, -58],
+      [28, -42],
+      [0, -36],
+    ]),
+    FILM.crimson,
+    4.6,
+  );
 }
-const NECK = outline([[-34, 24], [-26, -20], [4, -58], [22, -84], [44, -78], [46, -50], [34, -20], [30, 20], [6, 36]]);
+const NECK = outline([
+  [-34, 24],
+  [-26, -20],
+  [4, -58],
+  [22, -84],
+  [44, -78],
+  [46, -50],
+  [34, -20],
+  [30, 20],
+  [6, 36],
+]);
 function neck(c) {
   film(c, NECK, wash(c, 0, -84, 0, 30, COAT, COAT, WARM), 6);
   within(c, NECK, () => {
-    film(c, outline([[-40, 12], [0, -2], [44, 14], [40, 24], [0, 10], [-40, 24]]), FILM.gold, 3.6);
-    for (const [x, y] of [[-14, 14], [4, 9], [22, 14]]) film(c, drop(x, y, 17, 5, PI / 2), FILM.crimson, 2.6);
+    film(
+      c,
+      outline([
+        [-40, 12],
+        [0, -2],
+        [44, 14],
+        [40, 24],
+        [0, 10],
+        [-40, 24],
+      ]),
+      FILM.gold,
+      3.6,
+    );
+    for (const [x, y] of [
+      [-14, 14],
+      [4, 9],
+      [22, 14],
+    ])
+      film(c, drop(x, y, 17, 5, PI / 2), FILM.crimson, 2.6);
   });
 }
 function head(c) {
-  for (const x of [-4, 9]) film(c, outline([[x - 7, -12], [x - 2, -36, 1], [x + 9, -14]]), WARM, 4.4);
+  for (const x of [-4, 9])
+    film(
+      c,
+      outline([
+        [x - 7, -12],
+        [x - 2, -36, 1],
+        [x + 9, -14],
+      ]),
+      WARM,
+      4.4,
+    );
   const p = outline([[-20, -4], [-8, -20], [16, -20], [36, -2], [58, 18], [66, 32], [58, 43], [42, 40], [22, 26], [0, 26], [-18, 16]]); // prettier-ignore
   film(c, p, wash(c, -20, -20, 60, 40, COAT, WARM), 5.4);
-  card(c, outline([[4, -6, 1], [14, -13], [24, -4, 1], [14, 1]]));
+  card(
+    c,
+    outline([
+      [4, -6, 1],
+      [14, -13],
+      [24, -4, 1],
+      [14, 1],
+    ]),
+  );
   film(c, round(14, -6, 4.6), '#fffce8', 0);
   card(c, round(15.4, -6, 2.1));
   card(c, sickle(52, 24, 60, 26, -3, 1.8));
@@ -55,20 +125,57 @@ function head(c) {
   c.stroke();
 }
 const lock = (c) => {
-  const p = outline([[-4, -11], [24, -16], [52, -8], [82, -14, 1], [58, 6], [26, 12], [-4, 10]]);
+  const p = outline([
+    [-4, -11],
+    [24, -16],
+    [52, -8],
+    [82, -14, 1],
+    [58, 6],
+    [26, 12],
+    [-4, 10],
+  ]);
   film(c, p, wash(c, 0, 0, 82, 0, FILM.amber, FILM.gold), 4.4);
   card(c, sickle(4, 0, 54, -3, -2, 1.9));
 };
 function thigh(c) {
-  const p = outline([[-24, -28], [10, -32], [32, -12], [28, 14], [14, 40], [12, 60], [-7, 60], [-10, 38], [-26, 12]]);
+  const p = outline([
+    [-24, -28],
+    [10, -32],
+    [32, -12],
+    [28, 14],
+    [14, 40],
+    [12, 60],
+    [-7, 60],
+    [-10, 38],
+    [-26, 12],
+  ]);
   film(c, p, wash(c, 0, -30, 0, 60, COAT, WARM), 5.6);
   curl(c, 0, -2, 19, 0.95, -0.4, 1, 3.8);
   knot(c, 0, 0, 4.6);
 }
 function shank(c) {
-  const p = outline([[-9, -9], [9, -9], [9, 14], [4, 34], [6, 50], [-6, 51], [-8, 32], [-12, 10]]);
+  const p = outline([
+    [-9, -9],
+    [9, -9],
+    [9, 14],
+    [4, 34],
+    [6, 50],
+    [-6, 51],
+    [-8, 32],
+    [-12, 10],
+  ]);
   film(c, p, wash(c, 0, -9, 0, 50, WARM, FILM.gold), 5);
-  film(c, outline([[-8, 46, 1], [6, 45, 1], [18, 64, 1], [-6, 66, 1]]), CARD, 3);
+  film(
+    c,
+    outline([
+      [-8, 46, 1],
+      [6, 45, 1],
+      [18, 64, 1],
+      [-6, 66, 1],
+    ]),
+    CARD,
+    3,
+  );
   for (const a of [2.2, 1.9, 1.6]) film(c, drop(-4, 42, 19, 4, a), FILM.gold, 2.4);
   knot(c, 0, 0, 3.4);
 }

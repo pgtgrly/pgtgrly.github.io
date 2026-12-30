@@ -81,7 +81,9 @@ const finer = (points) =>
     ? points
     : points.flatMap((p, i) => {
         const q = points[i + 1];
-        return q ? [0, 1, 2, 3].map((k) => [p[0] + ((q[0] - p[0]) * k) / 4, p[1] + ((q[1] - p[1]) * k) / 4]) : [p];
+        return q
+          ? [0, 1, 2, 3].map((k) => [p[0] + ((q[0] - p[0]) * k) / 4, p[1] + ((q[1] - p[1]) * k) / 4])
+          : [p];
       });
 
 // One row: { w, strokes }, from 0, 0

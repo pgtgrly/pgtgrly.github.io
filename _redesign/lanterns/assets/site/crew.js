@@ -65,7 +65,10 @@ export function crew() {
       if (fright > 0) b.arms[0] = [mix(0.35, 2.3, ease(fright * 2)), 0.5];
       if (out > 0) {
         // both of them wave
-        b.arms = [[mix(0.35, 0.4, out), 0.4], [mix(1, 2.35, out), 0.4 + 0.45 * sin(t * 6) * out]];
+        b.arms = [
+          [mix(0.35, 0.4, out), 0.4],
+          [mix(1, 2.35, out), 0.4 + 0.45 * sin(t * 6) * out],
+        ];
         b.hold = null;
         b.look = [0.1, -0.1];
         f.look = [0.2, -0.2];
@@ -79,7 +82,10 @@ export function crew() {
         b.going = max(b.going, ease((dawn - 1.9) * 4) * (1 - ease((dawn - 2.7) * 4)));
         b.walk += dawn * 3;
         const lift = ease((dawn - 0.35) / 0.5);
-        b.arms = [[0.3, 0.3], [mix(0.5, 1.42, lift) + 0.14 * sin(dawn * 22) * (1 - ease((dawn - 0.35) * 4)), mix(0.4, 0.5, lift)]];
+        b.arms = [
+          [0.3, 0.3],
+          [mix(0.5, 1.42, lift) + 0.14 * sin(dawn * 22) * (1 - ease((dawn - 0.35) * 4)), mix(0.4, 0.5, lift)],
+        ];
         b.hold = { what: 'match', turn: mix(0.7, 1.1, lift) };
         if (dawn > 2.3) b.hold = { what: 'fan', turn: 1.2 };
         f.look = dawn < 1.5 ? [0.9, -0.3] : [0.3, -1];
