@@ -135,6 +135,20 @@ export function sand(plate, { most, size, seed = 1809 }) {
         flies[i] = 2;
       }
     },
+    // something wide goes over the sheet: what lies behind `line` is pushed on before it, and over the edge
+    sweep(line) {
+      for (let i = 0; i < most; i++) {
+        if (z[i] > line || y[i] < -9) continue;
+        if (!flies[i]) crowd[cell(i)]--;
+        flies[i] = 1;
+        z[i] = line + 0.3 * dice();
+        y[i] = max(y[i], size * 0.6);
+        vx[i] = bell() * 5;
+        vy[i] = 6 + 16 * dice();
+        vz[i] = 9 + 14 * dice();
+        if (line > SHEET.l / 2 - 1) y[i] = -99;
+      }
+    },
     knock(kx, kz, power = 1) {
       knocks.push({ x: kx, z: kz, power, r: 0 });
       if (knocks.length > 3) knocks.shift();
@@ -155,6 +169,7 @@ export function sand(plate, { most, size, seed = 1809 }) {
       while (knocks.length && knocks[0].r > 34) knocks.shift();
       let flying = 0;
       for (let i = 0; i < s.n; i++) {
+        if (y[i] < -9) continue;
         if (flies[i]) {
           flying++;
           vy[i] -= PULL * dt;

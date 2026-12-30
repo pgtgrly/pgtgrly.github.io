@@ -174,7 +174,7 @@ export function workshop(kit, full) {
         draw(q);
       }
       gl.disable(gl.POLYGON_OFFSET_FILL);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      kit.onto(null);
     },
     solid(more) {
       Object.assign(values, more, { dim: dimRows });
