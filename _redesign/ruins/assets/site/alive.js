@@ -9,10 +9,10 @@ import { Sparks } from './kit/nature.js';
 import { Limbs, Birds, Flock, beast, sized } from './kit/life.js';
 import { bomb, BRAND } from './kit/studio.js';
 import { duo } from './kit/mascot.js';
-import { U, STAR } from './stone.js';
+import { GATE, STAR } from './place.js';
+import { U } from './stone.js';
 import { edges } from './font.js';
 import { plate } from './shapes.js';
-import { GATE } from './gate.js';
 import { game, before, after, tiles } from './speller.js';
 import { apps } from './apps.js';
 import { Casting } from './casting.js';
@@ -328,7 +328,7 @@ export function beasts(w, r, water) {
 }
 
 /* the studio's corner of the foundry: a bomb in a cradle, letters on a hoist, and two who are not careful */
-export function studio(w, r, M, say, tall, compact) {
+export function* studio(w, r, M, say, tall, compact) {
   const fixtures = (upright) =>
     upright
       ? {
@@ -442,6 +442,7 @@ export function studio(w, r, M, say, tall, compact) {
     M.iron,
     cradle,
   );
+  yield;
   /* the hoist and its letters */
   const S = 1.36,
     hang = new T.Group(),
@@ -511,6 +512,7 @@ export function studio(w, r, M, say, tall, compact) {
     });
   let long = 0,
     spread = 0;
+  yield;
   /* Botch and Fetch, who are not careful */
   const two = duo({ mat: en('#ffffff', { vertexColors: true, roughness: 0.5 }) }),
     F = two.group;
@@ -521,9 +523,9 @@ export function studio(w, r, M, say, tall, compact) {
   const sparks = new Sparks(w, 900, { gravity: -7, drag: 1.1, soft: 0.7 }),
     puff = new Sparks(w, 260, { glow: false, gravity: 0.7, drag: 1.8, soft: 1 });
   w.scene.add(sparks.mesh, puff.mesh);
-  const flash = (w.forge = new T.PointLight('#ff9a4a', 0, 0, 1));
+  const flash = w.forge;
   flash.position.copy(q(...at2.light));
-  w.scene.add(flash);
+  yield;
   const casting = new Casting(cradle, en('#e4b040', { metalness: 0.32 }), golden, M.iron, sparks);
   if (tall) {
     casting.group.scale.setScalar(0.77);

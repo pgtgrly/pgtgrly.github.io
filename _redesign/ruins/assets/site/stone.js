@@ -2,8 +2,8 @@
 // What the city is made of. Every surface is worked out by a shader once, then worn down by the same rain, moss and starlight.
 import * as T from './kit/three.min.js';
 import { stuff } from './kit/look.js';
+import { tiler } from './tiles.js';
 
-export const STAR = [0, 20, 0];
 export const U = {
   uWake: { value: 0 },
   uWave: { value: 0 },
@@ -128,13 +128,11 @@ float ms=smoothstep(.50,.66,n1*.62+n2*.30+up*.24-.06)*mix(.10,1.,up)+.55*smooths
 // far houses: each is broken off at its own height, and green has got into the walls
 const FAR = `if(vK>0.){float bk=wn(floor(W*vec3(.55,1.3,.55))*.23+vK*40.),lim=mix(9.,96.,fract(vK*7.31));if(W.y+(bk-.5)*26.>lim)discard;float iv=fbn(W*vec3(.12,.07,.12)+vK*9.)+.30*(wn(W*2.6)-.5);iv=smoothstep(.56,.66,iv+.16*smoothstep(12.,0.,W.y));vec3 ic=mix(vec3(.022,.038,.008),vec3(.12,.16,.035),wn(W*3.7));c=mix(c,ic,iv);rough=mix(rough,.9,iv);if(!gl_FrontFacing)c*=.35;}`;
 export function surfaces(w) {
-  const look = w.look,
-    made = {},
-    get = (k) =>
-      (made[k] ||= (() => {
-        const [size, height, colour, head = ''] = T_[k];
-        return look.tile({ size: w.phone ? 512 : size, height, colour, head });
-      })());
+  const paint = tiler(w.look),
+    get = (k) => {
+      const [size, height, colour, head] = T_[k];
+      return paint.tile(k, { size: w.phone ? 512 : size, height, colour, head });
+    };
   const S = (tile, o = {}) =>
     stuff(get(tile), {
       vary: 0.28,
@@ -270,6 +268,7 @@ export function surfaces(w) {
       zell: { scale: 1 / 4 },
     },
     M2 = {};
+  out.paint = paint;
   out.far = (k) => (M2[k] ||= shared(k, { scale: 1 / 6, ...away[k], far: 1, side: T.DoubleSide }));
   return out;
 }
