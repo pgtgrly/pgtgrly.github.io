@@ -4,7 +4,7 @@
 import { clay } from './clay.js';
 import { chain, DARK, STEEL } from './hall.js';
 
-const CLAY = ['#a8968a', { rough: 0.95, dirt: 0.9 }],
+export const CLAY = ['#a8968a', { rough: 0.95, dirt: 0.9 }],
   HOOK = ['#d8902a', { rough: 0.5, metal: 0.1, dirt: 0.75 }];
 
 function beam(c, x0, x1, y, h, z, e, nails = 34) {
@@ -55,23 +55,4 @@ export function box(k, solid, b, { cup, out, up = 260 }) {
     chain(c, x, top + h * 0.5 + up * e, top + h * 0.5 + 12 * e, -24 * e, 7.5 * e, 2.4 * e, e);
   }
   return solid.lump(c, { from: b.y - (up + 40) * e, to: b.y + b.h + 60 * e });
-}
-
-// a trough of fire clay in a steel shell, along a path
-export function trough(k, c, places) {
-  const { e } = k;
-  for (let i = 0; i + 1 < places.length; i++) {
-    const [a, b] = [places[i], places[i + 1]],
-      d = [0, 1, 2].map((j) => b[j] - a[j]),
-      long = Math.hypot(...d),
-      yaw = Math.atan2(d[0], d[2]),
-      lift = -Math.asin(d[1] / long);
-    c.at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], { turn: [lift, yaw, 0] }, () => {
-      c.paint(...DARK);
-      c.at([0, -15 * e, 0], () => c.box(52 * e, 7 * e, long + 6 * e, 2 * e));
-      for (const s of [-1, 1]) c.at([s * 25 * e, -3 * e, 0], () => c.box(6 * e, 28 * e, long + 6 * e, 2 * e));
-      c.paint(...CLAY);
-      for (const s of [-1, 1]) c.at([s * 18 * e, -4 * e, 0], { turn: [0, 0, s * 0.35] }, () => c.box(9 * e, 22 * e, long + 2 * e, 3 * e)); // prettier-ignore
-    });
-  }
 }

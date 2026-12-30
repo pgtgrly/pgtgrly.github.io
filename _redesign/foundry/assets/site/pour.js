@@ -12,16 +12,17 @@ export function pour(pieces, e) {
     // everything as it is for somebody who has been at this place for `t` seconds
     jump(y, t) {
       let on = true;
+      const held = t !== undefined;
       for (const q of pieces) {
         on &&= y >= q.after;
-        q.t = on ? (q.lasts ?? 0) + (t ?? 2.4) + Math.min(9, Math.max(0, y - q.after - 400) / 260) : -1;
+        q.t = on ? (q.lasts ?? 0) + (t ?? 1.6) + Math.min(9, Math.max(0, y - q.after - 400) / 260) : -1;
         // for a picture of the opening itself
-        if (t !== undefined && y < 2) q.t = -1;
+        if (held && y < 2) q.t = -1;
         q.done = q.t >= q.lasts;
       }
-      if (t !== undefined && y < 2) {
+      if (held && y < 2) {
         pieces[0].t = 0;
-        for (let k = 0; k < t * 60; k++) p.step(1 / 60, y, 1e9);
+        for (let i = 0; i < t * 60; i++) p.step(1 / 60, y, 1e9);
       }
       p.show();
     },
@@ -34,7 +35,7 @@ export function pour(pieces, e) {
       let left = dt;
       for (const [i, q] of pieces.entries()) {
         if (q.t < 0) {
-          if ((i && !pieces[i - 1].done) || y < q.after) break;
+          if ((i && !pieces[i - 1].done) || y < q.after || (q.ready && !q.ready(left))) break;
           q.t = 0;
           q.begins?.();
         }

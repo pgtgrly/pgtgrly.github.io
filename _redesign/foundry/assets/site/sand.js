@@ -99,6 +99,21 @@ ${
     vec3 wall = hot(e.x - 0.16 - deep * 0.1) * (1.0 - deep * 0.6) + lit(p, vec3(g, 0.2), 10.0, px) * 0.05 + cold * 0.2 * max(g.y, 0.0);
     c = mix(wall, c, hit / max(all, 1e-3));
   }
+  // the sand that still sticks to it
+  if (gone < 1.0) {
+    vec4 a = texture(sand, q / (190.0 * px)), b = texture(sand, q / (61.0 * px) + 0.31);
+    float n = texture(crust, q / (240.0 * px)).a * 0.6 + a.b * 0.4, edge = min(min(uv.x, 1.0 - uv.x) * box.z, min(uv.y, 1.0 - uv.y) * box.w) / px;
+    float keep = min(n + uv.y * 0.3 - gone * 1.5 + 0.06, (edge - 5.0 + (n - 0.5) * 60.0) * 0.02), f = max(fwidth(keep), 0.004), on = smoothstep(-f, f, keep);
+    vec2 break1 = slope(keep) * smoothstep(0.09, 0.0, keep);
+    vec3 nn = normalize(vec3((a.rg - 0.5) * 1.5 + (b.rg - 0.5) * 1.1 - break1 * 1.6, 1.0));
+    vec3 grit = mix(vec3(0.105, 0.075, 0.062), vec3(0.21, 0.145, 0.105), a.b) * (0.62 + 0.55 * b.a);
+    vec3 dirt = grit * (lit(p, nn, -3.0, px) + cold * (1.6 + 2.5 * max(nn.y, 0.0)));
+    // it is thin over the iron, and the iron shines through where it splits
+    float split = texture(crust, q / (170.0 * px) + 0.2).r;
+    dirt += hot(0.86) * smoothstep(0.05 + 0.10 * gone, 0.0, split) * smoothstep(8.0 * px, -6.0 * px, d) * smoothstep(0.0, 0.25, gone) * 0.7;
+    c = mix(c, dirt, on);
+    all = max(all, on);
+  }
   c += air(p.xy) * all;
   o = give(c, all);`
     : `
@@ -149,7 +164,7 @@ in vec2 q;
 in vec3 p;
 out vec4 o;
 ${HOT}${METAL}
-uniform float share;
+uniform float share, gone;
 void main() {
   vec2 uv = (q - box.xy) / box.zw, at = vec2(uv.x, 1.0 - uv.y);
   float d = texture(cut, at).r;
@@ -157,6 +172,7 @@ void main() {
   vec2 m = texture(mark, at).rg;
   vec4 e = metal(q, -d, r, m);
   float full = smoothstep(2.0 * px, -2.0 * px, d) * step(0.0, e.z);
+  if (gone < 1.0) full *= smoothstep(0.03, -0.03, texture(crust, q / (240.0 * px)).a * 0.6 + 0.2 + uv.y * 0.3 - gone * 1.5 + 0.06);
   o = vec4(hot(e.x - e.y * 0.14 + exp(-max(e.z, 0.0) * 3.0) * 0.06) * WARM * full * share, 1.0) * step(0.01, full);
 }`;
 
@@ -237,7 +253,8 @@ export function sand(kit, { fine, dots, cell }) {
     plug: [b.plug ?? -1, b.gate ?? -1e6, b.secs],
     px: b.px,
     put: b.put ?? FLAT,
-    turned: b.turned,
+    turned: b.turned ?? [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    gone: b.gone ?? 1,
   });
   return {
     bed,
@@ -264,7 +281,7 @@ export function sand(kit, { fine, dots, cell }) {
         v = Math.floor(((y - b.y) / b.h) * b.cells[1]);
       return u < 0 || v < 0 || u >= b.cells[0] || v >= b.cells[1] ? 1e4 : b.times[(v * b.cells[0] + u) * 4];
     },
-    hit(b, x, y, reach, power = 1) {
+    hit(b, x, y, reach, power = 1, dent = 1) {
       const { w, h, heat, bytes } = b.hits,
         k = CELL * b.px,
         [cx, cy] = [(x - b.x) / k, (y - b.y) / k],
@@ -274,9 +291,22 @@ export function sand(kit, { fine, dots, cell }) {
           const q = 1 - Math.hypot(i + 0.5 - cx, j + 0.5 - cy) / r;
           if (q <= 0) continue;
           heat[j * w + i] = Math.max(heat[j * w + i], Math.min(1.6, q * 2 * power));
-          bytes[(j * w + i) * 2 + 1] = Math.max(bytes[(j * w + i) * 2 + 1], 255 * Math.min(1, q * 1.5) * Math.min(1, power)); // prettier-ignore
+          bytes[(j * w + i) * 2 + 1] = Math.max(bytes[(j * w + i) * 2 + 1], 255 * Math.min(1, q * 1.5) * Math.min(1, power) * dent); // prettier-ignore
         }
       b.hits.warm = 9;
+    },
+    // the dents of one box, in another: rects are pairs of [x, y, w, h], each in px of its own box
+    copy(from, to, rects) {
+      const [k, q] = [CELL * from.px, CELL * to.px];
+      for (const [a, b] of rects)
+        for (let j = Math.max(0, Math.floor(b[1] / q)); j < Math.min(to.hits.h, (b[1] + b[3]) / q); j++)
+          for (let i = Math.max(0, Math.floor(b[0] / q)); i < Math.min(to.hits.w, (b[0] + b[2]) / q); i++) {
+            const x = Math.floor((a[0] + (((i + 0.5) * q - b[0]) / b[2]) * a[2]) / k),
+              y = Math.floor((a[1] + (((j + 0.5) * q - b[1]) / b[3]) * a[3]) / k);
+            if (x < 0 || y < 0 || x >= from.hits.w || y >= from.hits.h) continue;
+            to.hits.bytes[(j * to.hits.w + i) * 2 + 1] = from.hits.bytes[(y * from.hits.w + x) * 2 + 1];
+          }
+      to.hits.warm = Math.max(to.hits.warm, 0.1);
     },
     // what was hit cools down again
     step(b, dt) {

@@ -163,11 +163,12 @@ export async function drive(gl, canvas, plan) {
       plan.step(s, DT);
     }
   }
-  function photo(u, warm = 4) {
+  function photo(u, warm = 4, age) {
     if (!(u >= 0 && u <= s.frames.length - 1)) return;
     if (dirty) measure();
     scrollTo({ top: placeOf(u), behavior: 'instant' });
     position(placeOf(u));
+    s.age = age; // seconds since the iron came, for a picture of a certain moment
     plan.jump(s);
     run(warm);
     paint();

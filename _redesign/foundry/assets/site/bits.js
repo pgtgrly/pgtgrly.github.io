@@ -9,7 +9,9 @@ export const SPARK = 0,
   FLAME = 3,
   BLOB = 4,
   CAST = 5,
-  PICTURE = 6;
+  PICTURE = 6,
+  FIELD = 7,
+  CLOD = 8;
 const EACH = 14; // numbers: place (3), half width and height, angle, kind, heat, how solid, a number of its own, cut (4)
 
 const SQUARE = `${VERT}
@@ -34,7 +36,8 @@ in vec4 k;
 in vec3 p;
 out vec4 o;
 ${HOT}${LIGHT}${out(fine)}
-uniform sampler2D crust, atlas;
+uniform sampler2D crust, atlas, field;
+uniform vec2 cells;
 uniform float px, time, small;
 void main() {
   vec3 c = vec3(0);
@@ -72,13 +75,31 @@ void main() {
     float skin = 1.0 - smoothstep(0.6, 0.92, k.y), t = k.y - skin * 0.16 * smoothstep(0.05, 0.3, n.r) - exp(-d * 22.0) * 0.12 + (n.b - 0.5) * 0.12;
     vec3 nn = normalize(vec3(-g * exp(-max(d, 0.0) * 9.0) * 1.2, 1.0));
     c = (hot(t) + lit(p, nn, 24.0 * px, px) * 0.10 * skin + cold * 0.3 * max(nn.y, 0.0)) * solid;
+    if (small > 0.5) c *= 0.8;
+  } else if (k.x > 7.5) {
+    // a clod of sand, that crumbles
+    vec4 n = texture(crust, q * 0.21 + k.w), m = texture(crust, q * 0.5 + k.w * 3.0);
+    float e = r + (n.a - 0.5) * 1.0 + (m.b - 0.5) * 0.35;
+    solid = smoothstep(0.86, 0.74, e) * k.z;
+    vec3 nn = normalize(vec3(q * 1.1 + (m.rg - 0.5), 0.7));
+    c = vec3(0.17, 0.115, 0.085) * (0.5 + m.b) * (lit(p, nn, 40.0 * px, px) + cold * (2.0 + 2.0 * nn.y)) * solid;
+  } else if (k.x > 6.5) {
+    // shot, poured into the hollow: each layer has cooled a little more than the one that lies on it
+    vec2 g = u * cells;
+    float f = texelFetch(field, ivec2(clamp(g, vec2(0), cells - 1.0)), 0).r * 255.0;
+    if (f < 0.5 || f > 250.0) discard;
+    vec4 n = texture(crust, floor(g) * 0.137);
+    float d = length(fract(g) - 0.5);
+    solid = smoothstep(0.62, 0.42, d);
+    c = hot(1.04 - mod(f - 1.0, 4.0) * 0.14 - d * 0.22 + (n.b - 0.5) * 0.2) * (0.35 + 0.65 * solid);
+    solid = 1.0;
   } else {
     vec4 t = texture(atlas, u);
     solid = t.a * k.z;
     vec3 l = texture(mid, spot(p.xy)).rgb * 0.5 + texture(wide, spot(p.xy)).rgb * 0.8;
     c = t.rgb * t.rgb * (l * scale.x + cold * 2.0 + 0.05) * k.z;
   }
-  if (small > 0.5) { o = vec4(c * WARM * (k.x < 0.5 ? 2.5 : 1.0) * step(0.5, abs(k.x - 2.0)) * step(k.x, 5.5), solid); return; }
+  if (small > 0.5) { o = vec4(c * WARM * (k.x < 0.5 ? 2.5 : 1.0) * step(0.5, abs(k.x - 2.0)) * (step(k.x, 5.5) + step(6.5, k.x) * step(k.x, 7.5)), solid); return; }
   ${fine ? 'o = vec4(c * bright, solid);' : 'float m = max(solid, 0.001); o = solid > 0.0 ? vec4(film(c * bright / m) * m, solid) : vec4(film(c * bright), 0.0);'}
 }`;
 
