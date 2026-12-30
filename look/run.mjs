@@ -7,7 +7,7 @@ const { chromium } = await import('playwright');
 const job = JSON.parse(fs.readFileSync(here + '/job.json'));
 const names = process.argv[2].split(' ');
 const site = fs.existsSync('built') ? await serve(path.resolve('built')) : '';
-const open = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const open = () => chromium.launch({ ignoreDefaultArgs: job.bars ? ['--hide-scrollbars'] : [], args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const mode = await import('./' + job.mode + '.mjs');
 const left = names.slice();
 await Promise.all(Array.from({ length: job.atOnce ?? 1 }, async () => {
