@@ -62,7 +62,7 @@ Among them four that stand still for seconds on a strong Mac (cave, nighttrain, 
 | [luthier](worlds/luthier.md) | Codex | 3 | rebuild | M | swarm, flight, lamp, sheets | sound draws in sand |
 | [patang](worlds/patang.md) | Codex | 8 | lift | M | swarm, lamp, sheets, softname | slack strings pulled taut |
 | [aurora](worlds/aurora.md) | Codex | 6 | lift | M | lamp, swarm, sheets | fox tail sweeps sky alight |
-| [ebru](worlds/ebru.md) | Codex | 5 | lift | M | grid, sheets, swarm | flow runs backwards to name |
+| [ebru](worlds/ebru.md) | built again | 18 | done | M | grid, sheets, swarm | flow runs backwards to name |
 | [kintsugi](worlds/kintsugi.md) | Codex | 6 | lift | L | softname, flight, swarm | cracks spell the name |
 | [cave](worlds/cave.md) | Claude | 13 | lift | M | lamp, sheets, flight | drawing runs beside your scroll |
 | [nighttrain](worlds/nighttrain.md) * | Claude | 13 | lift | M | lamp, sheets, flight | two trains hold still together |

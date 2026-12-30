@@ -10,6 +10,7 @@ Finished worlds go live one by one. On the phone, open `pranavgarg.in/remix/worl
 - pranavgarg.in/remix/worlds/sunbeam/
 - pranavgarg.in/remix/worlds/heliostat/
 - pranavgarg.in/remix/worlds/lanterns/
+- pranavgarg.in/remix/worlds/ebru/
 - pranavgarg.in/remix/worlds/funicular/
 
 `?quality=low` at the end of an address shows what a weak phone gets, `?quality=full` what a strong one gets. How long a picture takes, in a clone with Node 18 or newer, Ruby and Bundler:
@@ -44,4 +45,5 @@ These answers change how the rest is made.
 | sunbeam | the lever, which has a new sound. Taps along the way, which become galaxies in the last sky |
 | heliostat | how the opening in the dark feels when somebody sees it for the first time. The moon's shadow running over the rock. After the apps the bulbs swim down the rock as a flock and climb the tower: does that stay smooth |
 | lanterns | the first five seconds, from one flame to the name. Taking off with the boat: does it stay smooth among the big lanterns? The sea of clouds, at `?quality=full` and at `?quality=low`. Your red lantern: is it still with you in the morning? The apps as shadow plays. The music, by ear |
+| ebru | the loader's flower that opens into the ink. The opening: drops, the two on their beam, then the name. Scrolling through the comb and up under the roof: does it stay smooth? Tap the ink a few times at the start, then look for your drops on the sheet of paper at the very end. The apps in the pool. The noises of comb and paper, by ear |
 | funicular | how long the words stand alone before the first picture comes. The meeting half way, with the clap and the rays: does it stay smooth while you scroll through it? The bell and the wheels, by ear |
