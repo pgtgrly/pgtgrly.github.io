@@ -19,6 +19,8 @@ A dark wooden room and one flame. Indigo and gold silk is laced through rows of 
 
 **What was lost since 26 December, and what to give back:** No picture at all since 29 December: commit e3a0d83b cut a rule in half in site.css, so `.world` is hidden with `!important` (SINCE.md, part 1, has the lines to put back). Before that: the lacing now takes 2.2 seconds instead of 6.2 and starts 96 percent done. You no longer see the cords weave the letters. The crests hoist three times as fast. Give back the weaving: 0c1b145d, kabuto/scene.js (ARRIVE and laced).
 
+**Given back on 30 December, on the branch `claude/give-back`:** The weaving, in 3 seconds (`scene.js`). You begin near the first two letters, which are bare black plates, and see each cord run down to its hole and pull tight. The camera draws back while row after row goes in, and stops as the last stitch of GARG is in. It keeps to real time on a slow phone, and a scroll finishes it in half a second. The crests lift off their pegs and settle on the helmet in about 0.7 seconds again, and the fan opens behind them (`studio.js`, `workshop.js`). A single black picture when a slow computer lowers its sharpness is mended. **Left out:** the first two seconds of plain silk, too near to read on a phone. **Not tested:** a real phone, low power, speed.
+
 ## The idea
 
 **On the floor lies a heap of loose plates and silk. One cord is pulled tight, it runs through the whole name, and the heap stands up as a warrior.**

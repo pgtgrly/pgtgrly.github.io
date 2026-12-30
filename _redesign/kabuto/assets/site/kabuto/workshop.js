@@ -302,7 +302,7 @@ export async function workshop(flame, x, apps) {
         PEGS.z,
       );
     group.add(mesh);
-    return { app, mesh, home, on: new Spring({ stiff: 224, loss: 23, at: i ? 0 : 1 }) };
+    return { app, mesh, home, on: new Spring({ stiff: 46, loss: 11.5, at: i ? 0 : 1 }) };
   });
   // the studio's mark is the sign over the bench. Its spark is a real fuse
   const { solid, spark, at: tip } = mark(SIGN.wide),
