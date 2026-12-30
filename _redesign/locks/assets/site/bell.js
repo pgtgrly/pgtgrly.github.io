@@ -126,7 +126,7 @@ export function bell(talks) {
       const r = st.rings.at(-1);
       return r === undefined ? null : { at: WELL, far: r * 620, hard: 0.5 * exp(-r * 3.4) };
     },
-    draw(b, o, p, folk, { calm, t }) {
+    draw(b, o, p, folk, { calm, t, free }) {
       const run = st.t / PACE,
         i = Math.floor(run),
         f = run - i;
@@ -199,8 +199,10 @@ export function bell(talks) {
       }
       // the bolt in its two staples
       const by = 62;
-      b.fog(150 + bolt, by + 14, 330, 40, { soft: 14, round: 8, alpha: 0.6 });
-      b.plate(166 + bolt, by, 300, 34, {
+      const cap = min(316 + bolt, free + 4),
+        mid = (16 + bolt + cap) / 2;
+      b.fog(mid, by + 14, cap - bolt - 16, 40, { soft: 14, round: 8, alpha: 0.6 });
+      b.plate(mid, by, cap - bolt - 16, 34, {
         bevel: [0, 13],
         ink: INK.brass,
         grain: BRUSHED,
@@ -208,7 +210,7 @@ export function bell(talks) {
         gloss: 0.92,
       });
       b.sheet(o.nose, 0 + bolt, by, {});
-      for (const sx of [56, 206]) {
+      for (const sx of [56, min(206, free + 6)]) {
         b.plate(sx, by, 24, 54, { bevel: [4, 10], round: 4, ink: INK.blued, gloss: 0.92, shade: 6 });
         for (const k of [-1, 1]) b.sheet(p.screw, sx, by + k * 20, { size: 0.42, turn: sx + k });
       }
@@ -234,7 +236,12 @@ export function bell(talks) {
         shut: 0,
       });
       // he stands on a ledge and leans against the handle
-      b.plate(142, 121, 116, 13, { bevel: [0, 5], ink: INK.brass, gloss: 0.95, shade: 7 });
+      b.plate((84 + min(200, free + 14)) / 2, 121, min(200, free + 14) - 84, 13, {
+        bevel: [0, 5],
+        ink: INK.brass,
+        gloss: 0.95,
+        shade: 7,
+      });
       const px = 112 + bolt * 0.3,
         hx = 76 + bolt * 0.9;
       b.plate(hx, by + 4, 14, 50, { bevel: 6, round: 7, ink: INK.gold, gloss: 0.96, shade: 5 });

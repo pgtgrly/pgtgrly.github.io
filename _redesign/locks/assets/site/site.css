@@ -248,7 +248,7 @@ html:not(.lit, .developing) .front :is(.live, .view, .edge) {
   padding-bottom: clamp(2.4rem, 7svh, 5rem);
 }
 :is(.lit, .developing) .front .again .nameplate {
-  max-width: 34rem;
+  max-width: 19.5rem;
 }
 
 /* the others */
@@ -433,6 +433,20 @@ html:not(.lit, .developing) .front :is(.live, .view, .edge) {
     padding: 0.4rem 6vw 2.4rem;
   }
 }
+/* beside the key, on the dark of the barrel */
+@media (min-aspect-ratio: 6/5) {
+  :is(.lit, .developing) .front :is(.key, .again) .nameplate {
+    position: absolute;
+    left: 3.4vw;
+    top: calc(var(--win) * 0.465);
+    translate: 0 -50%;
+    width: calc(50vw - 37svh - 5vw);
+    max-width: 21rem;
+    padding: 0;
+    text-align: left;
+    --aside-side: 0;
+  }
+}
 @media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
   .front {
     --exits-size: 1rem;
@@ -440,10 +454,9 @@ html:not(.lit, .developing) .front :is(.live, .view, .edge) {
   .leaf {
     padding: 1.4rem 1.2rem;
   }
-  :is(.lit, .developing) .front .key .nameplate {
-    max-width: none;
+  :is(.lit, .developing) .front :is(.key, .again) .nameplate {
+    top: calc(var(--win) * 0.52);
     font-size: 1.06rem;
-    padding-bottom: 0.6rem;
     --aside-gap: 0;
   }
 }

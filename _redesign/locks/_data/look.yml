@@ -1,11 +1,12 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Locks"
-says: "Turn the key, watch the bolts move and find a small surprise behind a large door."
+says: "The name is the key. Turn the page over with it, bolt by bolt, and find a small surprise behind a large door."
 theme_color: "#0d0a18"
 first_ink: "#f7d493"
 name_first: true
-og_alt: "Pranav Garg embossed in engraved brass above the keyhole of a blue steel door."
+og_alt: "Pranav Garg cut in gold as the two edges of a key, with thirteen pins standing on the letters."
 pair: 133
 type: [piazzolla.woff2]
+light: true
 apps: swing
 music: alone

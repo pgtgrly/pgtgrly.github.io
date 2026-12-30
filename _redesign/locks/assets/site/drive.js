@@ -163,17 +163,17 @@ export async function drive(gl, canvas, plan) {
     const n = (v) => v.toFixed(3);
     faces.forEach((e, i) => {
       const own = plan.words?.(s, i);
-      if (own) return show(e, own.seen, own.transform, own.origin, own.faint);
+      if (own && !own.turns) return show(e, own.seen, own.transform, own.origin, own.faint);
       const a = (s.turned + s.kick - i) * 90,
         seen = abs(a) < 78 && s.u < AGAIN;
       const mid = `50% ${n(s.u >= i ? s.frames[i].tall - H / 2 : H / 2)}px`;
-      const rest = abs(a) < 0.002 && !place.z;
+      const rest = abs(a) < 0.002 && (own ? own.rest : !place.z);
       show(
         e,
         seen,
         !seen || rest
           ? ''
-          : `perspective(${n(eye)}px) translate3d(0,${n(place.y)}px,${n(place.z - radius)}px) rotateX(${n(a)}deg) translateZ(${n(radius)}px)`,
+          : `perspective(${n(eye)}px) translate3d(0,${n(place.y)}px,${n(place.z - radius)}px) rotateX(${n(a)}deg) translateZ(${n(radius)}px) ${own?.after ?? ''}`,
         mid,
       );
     });

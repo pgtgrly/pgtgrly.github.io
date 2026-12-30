@@ -134,6 +134,7 @@ export function sides(b, fire, next, count, gl) {
           deep: k.deep,
           gloss: 0.46,
         });
+        if (s.wide && parts) works(i, top, f);
         for (const m of marks)
           if (m.i === i && parts) {
             const hot = Math.exp(-m.t * 2.4);
@@ -143,8 +144,46 @@ export function sides(b, fire, next, count, gl) {
         if (!k.own) return;
         const [x, y] = it.middle(s, i);
         b.within(mat.mul(mat.move(x, y, 0), mat.size(k.size)), () =>
-          k.scene.draw(b, k.own, parts, folk, { calm: s.calm, t: s.t }),
+          k.scene.draw(b, k.own, parts, folk, {
+            calm: s.calm,
+            t: s.t,
+            // how far to the right there is room before the words begin
+            free: s.wide && f.x < s.W * 0.2 ? f.w / 2 / k.size : 999,
+          }),
         );
+      }
+      // a wide window has room beside the words: two wells in the plate, with the wheels that carry it all
+      function works(i, top, f) {
+        const { x, w } = f,
+          out = x < W * 0.2 ? 1 : -1,
+          far = (out * W) / 2,
+          run = s.turned * 2.4 + (s.calm ? 0 : s.t * 0.05);
+        for (const [X, Y, r, turn] of [
+          [far - out * W * 0.045, top + H * 0.09, H * 0.2, run],
+          [far - out * W * 0.13, top + f.tall - H * 0.04, H * 0.15, -run * 1.3],
+        ]) {
+          if (w > W * 0.9) continue;
+          b.plate(X, Y, r * 2.16, r * 2.16, {
+            round: r * 1.08,
+            bevel: r * 0.06,
+            ink: INK.bronze,
+            gloss: 0.9,
+            shade: 9,
+          });
+          b.plate(X, Y, r * 2, r * 2, { round: r, bevel: r * 0.09, ink: INK.hollow, gloss: -0.5 });
+          b.sheet(parts.wheel, X - out * r * 0.24, Y + r * 0.2, {
+            size: (r * 1.66) / 212,
+            turn,
+            tint: [0.62, 0.5, 0.5],
+            shade: { far: r * 0.08, soft: 2.4 },
+          });
+          b.sheet(parts.pinion, X - out * r * 0.36, Y - r * 0.52, {
+            size: (r * 0.8) / 86,
+            turn: -turn * 2.4,
+            tint: [0.55, 0.55, 0.66],
+            shade: { far: r * 0.05, soft: 2 },
+          });
+        }
       }
       // the slanted edge: a smooth band for the words, chased leaves on both sides of it
       function brim(i, at) {

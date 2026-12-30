@@ -632,7 +632,7 @@ export function garden() {
         base = -H / 2 + line * unit;
       // something `d` px behind the place where the eye stops, seen from where it is now. 1 is its size at the end
       const at = (d, sink = 1) =>
-        mat.mul(mat.move(0, base - down * sink, 0), mat.move(0, 0, eye - (d + far)), mat.size(d / eye));
+        mat.mul(mat.move(0, ((base - down * sink) * (d + far)) / eye, eye - (d + far)), mat.size(d / eye));
       const plain = { glow: 2 };
       b.light.far_[3] = eye - 1000 - far;
       // the ground under everything, then the painted garden
@@ -671,19 +671,19 @@ export function garden() {
         b.m = mat.mul(at(d, sink), mat.size(unit));
         b.sheet(sheet, x, y, { ...plain, ...how, tint: (how?.tint ?? [1, 1, 1]).map((v) => v * light) });
       };
-      put(o.cypress, -side * 0.78, -66, 2600, { size: 0.86 }, 0.95);
-      put(o.cypress, side * 0.86, -40, 2300, { size: 0.78, tint: [0.9, 1, 1] }, 0.95);
+      put(o.cypress, -side * 0.78, 1, 2600, { size: 0.86 }, 0.95);
+      put(o.cypress, side * 0.86, 22, 2300, { size: 0.78, tint: [0.9, 1, 1] }, 0.95);
       if (side > 260) {
-        put(o.cypress, -side * 0.98, -70, 2000, { size: 1.06, tint: [0.85, 0.95, 1] }, 0.95);
-        put(o.cypress, -side * 0.6, -50, 2900, { size: 0.66 }, 0.95);
-        put(o.cypress, side * 0.66, -54, 2900, { size: 0.64 }, 0.95);
-        put(o.cypress, side * 1.02, -76, 2000, { size: 1.12, tint: [0.85, 0.95, 1] }, 0.95);
+        put(o.cypress, -side * 0.98, -12, 2000, { size: 1.06, tint: [0.85, 0.95, 1] }, 0.95);
+        put(o.cypress, -side * 0.6, 14, 2900, { size: 0.66 }, 0.95);
+        put(o.cypress, side * 0.66, 10, 2900, { size: 0.64 }, 0.95);
+        put(o.cypress, side * 1.02, -16, 2000, { size: 1.12, tint: [0.85, 0.95, 1] }, 0.95);
       }
       // fireflies
       for (const f of flies) {
         const run = calm ? 0 : t * 0.35 * f.s,
           x = (f.x + 0.16 * sin(run + f.a) + st.scare * 0.4 * f.x) * side,
-          y = 10 + f.y * 100 + 14 * sin(run * 1.7 + f.a * 2) - st.scare * 60;
+          y = 40 + f.y * 96 + 14 * sin(run * 1.7 + f.a * 2) - st.scare * 60;
         const lit = calm ? 0.8 : clip(0.5 + sin(t * 1.4 * f.s + f.a * 3));
         b.m = mat.mul(at(1400), mat.size(unit));
         b.glow(x, y, 26 * f.s, 26 * f.s, { ink: [1, 0.86, 0.4], alpha: 0.6 * lit });
@@ -733,13 +733,13 @@ export function garden() {
       // roses and a bough close to the eye, not sharp. They come into sight when you are nearly there
       const close = 1 - clip(far / (eye * 0.55));
       if (close > 0) {
-        put(o.roses, -side * 0.98, 178, 560, {
+        put(o.roses, -side * 0.98, 106, 560, {
           alpha: close,
           size: 0.72,
           soft: 1.6,
           tint: [0.8, 0.85, 0.95],
         });
-        put(o.roses, side * 1.04, 196, 520, {
+        put(o.roses, side * 1.04, 112, 520, {
           alpha: close,
           size: 0.78,
           soft: 1.8,
@@ -749,8 +749,8 @@ export function garden() {
         if (side > 260)
           put(
             o.bough,
-            (-side * 480) / eye,
-            ((40 - line) * 480) / eye,
+            -side * 0.96,
+            44 - line,
             480,
             {
               alpha: close,
@@ -782,7 +782,7 @@ export function garden() {
       const k = ease(clip((t - 0.6) / 3.4));
       out.d = mix(330, 1000, k ** 0.8);
       out.x = mix(-190, home[0], k);
-      out.y = mix(196, home[1], k ** 0.8);
+      out.y = mix(178, home[1], k ** 0.8);
       p.walk = t * 9;
       p.stride = t > 0.6 && k < 0.98 ? 1 : 0;
       p.nose = 0.1;

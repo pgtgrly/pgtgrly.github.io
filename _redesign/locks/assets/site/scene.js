@@ -58,10 +58,11 @@ async function start() {
       const { W, H } = s;
       // how many px of the window one unit of the key takes at the first stop, and where its middle is
       const low = H < 520 && W > H;
+      s.wide = W > H * 1.2;
       s.unit = low
         ? min((H * 0.56) / 292, (W * 0.5) / 344)
-        : min((W * 0.93) / 344, (H * (W > H ? 0.6 : 0.42)) / 292);
-      s.high = low ? H * 0.02 : W > H ? -H * 0.035 : -H * 0.055;
+        : min((W * 0.93) / 344, (H * (s.wide ? 0.6 : 0.42)) / 292);
+      s.high = low ? H * 0.02 : s.wide ? -H * 0.035 : -H * 0.055;
       s.near = H / 2 / lock.SHEAR; // the same, when the barrel fills the window
       const full = level.now === 'full',
         page = full ? 2048 : 1024;
@@ -149,6 +150,13 @@ async function start() {
       if (i) return null;
       const c = plan.camera(s),
         r = c.k / (s.unit / s.near);
+      // in a wide window they stand beside the key, and go with it
+      if (s.wide)
+        return {
+          turns: true,
+          rest: !c.dive,
+          after: `translate(0,${((-s.high * s.near) / s.unit).toFixed(2)}px) scale(${(s.near / s.unit).toFixed(4)})`,
+        };
       return {
         seen: s.u < 0.5,
         transform: c.dive
