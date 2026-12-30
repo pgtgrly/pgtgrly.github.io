@@ -1,15 +1,16 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+<!-- A paper lantern. The two letters are holes in it, and the night is behind them. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
  <defs>
-  <radialGradient id="fire" cx=".44" cy=".41" r=".67"><stop stop-color="#fffac0"/><stop offset=".54" stop-color="#ffcc60"/><stop offset=".84" stop-color="#fd6a34"/><stop offset="1" stop-color="#b5283b"/></radialGradient>
-  <linearGradient id="knot" x2=".92" y2=".34"><stop stop-color="#e4402f"/><stop offset=".5" stop-color="#ffb230"/><stop offset="1" stop-color="#ba1536"/></linearGradient>
+  <radialGradient id="fire" cx=".5" cy=".62" r=".62"><stop stop-color="#fffbd2"/><stop offset=".4" stop-color="#ffd769"/><stop offset=".74" stop-color="#ff9a35"/><stop offset="1" stop-color="#d9401f"/></radialGradient>
  </defs>
- <rect width="64" height="64" rx="15" fill="#101431"/>
- <path d="M32 0V8M32 54V64" stroke="#ffd36a" stroke-width="3.5"/>
- <path fill="url(#fire)" stroke="#f0592d" stroke-width="2" d="M18 9Q32 4 46 9Q63 12 61 32Q62 52 45 54L18 54Q2 50 3 32Q2 12 18 9Z"/>
- <path d="M20 7H44M20 55H44" fill="none" stroke="url(#knot)" stroke-linecap="round" stroke-width="6"/>
- <g id="pg" fill="#491434" fill-rule="evenodd">
-  <path d="M9 16H20C36 16 36 39 20 39H16V47H9ZM16 22V33H20C26 33 26 22 20 22Z"/>
+ <rect width="64" height="64" rx="15" fill="#17060d"/>
+ <path d="M32 0V7" stroke="#ffd58a" stroke-width="3"/>
+ <path fill="url(#fire)" d="M13 9Q32 4 51 9Q61 14 61 32Q61 50 51 56Q32 61 13 56Q3 50 3 32Q3 14 13 9Z"/>
+ <path d="M7 16Q32 21 57 16M4 27Q32 32 60 27M4 38Q32 43 60 38M7 49Q32 54 57 49" fill="none" stroke="#b8431a" stroke-opacity=".5" stroke-width="1.5"/>
+ <path d="M17 8.5Q32 5 47 8.5M17 56.5Q32 60 47 56.5" fill="none" stroke="#7a1512" stroke-linecap="round" stroke-width="5"/>
+ <g id="pg" fill="#160c30" fill-rule="evenodd" stroke="#fff6c4" stroke-linejoin="round" stroke-width="1.3" paint-order="stroke">
+  <path d="M9 16H20C36 16 36 39 20 39H16V48H9ZM16 22V33H20C26 33 26 22 20 22Z"/>
   <path d="M55 20L51 25C44 19 40 22 40 32C40 42 44 43 49 40V36H45V30H56V44C47 51 33 49 33 32C33 16 45 11 55 20Z"/>
  </g>
 </svg>
