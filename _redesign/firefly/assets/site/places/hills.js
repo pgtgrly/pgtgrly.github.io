@@ -204,7 +204,8 @@ export function hills(tools) {
     add('fern', -W * 0.1, H * 0.1, -2.9, k * 0.8, { turn: 0.2, bend: 0.4, sway: 0.08, haze: 0 });
 
     // where the mouth of the jar in loader.html is
-    mouth = [...world(W / 2, H * 0.13 + min(W * 0.72, H * 0.38) * 0.125, -7), -7];
+    const unit = max(W / 1600, H / 1000);
+    mouth = [...world(W / 2 - 52 * unit, H / 2 - 180 * unit, -7), -7];
 
     /* ---- the lights ---- */
     const [mine, others] = MANY[level()],
@@ -252,12 +253,14 @@ export function hills(tools) {
 
   function courses() {
     const r = random(9),
-      lone = host.perches[host.n - 2];
+      lone = host.perches[host.n - 2],
+      far = host.perches.map((p) => Math.hypot(p.x - lone.x, p.y - lone.y, p.z - lone.z)),
+      whole = far.reduce((a, b) => max(a, b));
     return {
       // when each of them gets out, how long it is on its way, and how far round it goes
-      ways: host.perches.map(() => [0.18 + 0.62 * r() ** 1.3, mix(0.62, 0.92, r()), r() - 0.5, r()]),
+      ways: host.perches.map(() => [0.16 + 0.52 * r() ** 1.3, mix(0.58, 0.86, r()), r() - 0.5, r()]),
       // the first flash begins over the water and runs over the whole hill
-      late: host.perches.map((p) => min(0.34, 0.008 * Math.hypot(p.x - lone.x, p.y - lone.y, p.z - lone.z))),
+      late: far.map((d) => (0.15 * d) / whole),
     };
   }
   // from the mouth of the jar to where each of them sits. All of it is worked out from the time alone

@@ -28,7 +28,7 @@ import { pair } from './pair.js';
 import { flora } from './flora.js';
 
 const SHEETS = 101, // paintings that there are in all
-  FIRST = 1.85, // seconds after the page has opened: all of them flash together for the first time
+  FIRST = 1.62, // seconds after the page has opened: all of them flash together for the first time
   CELLS = { full: 15000, light: 6400, still: 6400 };
 // the page stays closed until everything on the way down is there
 let made = () => {};
