@@ -269,6 +269,17 @@ html:not(.lit) .live {
 .play {
   height: 46svh;
 }
+/* without scripts or 3D it is a printed programme: words, one below the other */
+html:not(.lit) .stop {
+  min-height: 0;
+  padding-block: 2.6rem 1rem;
+}
+html:not(.lit) .premiere {
+  padding-top: 7rem;
+}
+html:not(.lit) .play {
+  display: none;
+}
 .ledger {
   list-style: none;
   margin: 0 0 1rem;
