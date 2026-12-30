@@ -33,7 +33,7 @@ const RISE = [2.63, 4.73, 7.98, 12.29, 16.33, 21.29, 26.91, 33.2, 45.64],
   TALKS = [26.91, 12.29, 45.64, 9.49, 33.2, 18.6];
 const BIG = 1.24, // so much larger than they were built
   EVERY = 6.4, // seconds until the bow is drawn again when nobody does anything
-  OPENING = [[0.5, 12.29], [1.45, 26.91], [2.45, 45.64], [3.45, 0]]; // prettier-ignore
+  OPENING = [[0.85, 12.29], [1.75, 26.91], [2.65, 45.64], [3.5, 0]]; // prettier-ignore
 // how the finished violin stands on the bench
 const STANDS = on(at(-1.6, BENCH + 6.45, -5, 0.44), spin(PI / 2, 0, 0));
 
@@ -219,7 +219,12 @@ export function world(kit, held) {
     const jump = !note || now.note <= 0 || abs(Math.log(note / now.note)) > 0.09;
     now.note = note;
     sand.ways = note ? null : name;
-    if (!note) name = sand.ways = sand.share(marked(wide));
+    if (!note) {
+      const share = () => now.note === 0 && (name = sand.ways = sand.share(marked(wide)));
+      // 5 ms, and as many for the tone itself: not both between the same two pictures
+      if (now.calm || held) share();
+      else setTimeout(share);
+    }
     plate.sing(note || 12.29, spots);
     shop.waves(plate.field);
     now.fresh = max(now.fresh, 1.35);
@@ -309,7 +314,7 @@ export function world(kit, held) {
       now.show += dt;
       const i = OPENING.findLastIndex(([t]) => now.show >= t);
       if (i >= 0) sing(OPENING[i][1]);
-      if (now.show > 4.25 || u > 0.05) now.show = -1;
+      if (now.show > 4.3 || u > 0.05) now.show = -1;
     }
     decide(s);
     now.fresh = max(0, now.fresh - dt);

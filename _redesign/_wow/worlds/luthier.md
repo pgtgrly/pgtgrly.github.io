@@ -91,4 +91,26 @@ Numbers of 29 December, phone size: first picture 1222 ms; script 0.4 / 0.9 ms; 
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 - [ ] Somebody new says in one sentence what happened, and it is the moment above.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 1 | 2 | 1 | 2 | 1 | 2 | 2 |
+
+17 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it.
+
+**What came out differently from the plan**
+
+- The figures are not drawn from a list. The sheet is worked out as a thin plate with free edges that is stiffer along the grain than across, so the pitch decides which waves answer, and a touched place is really held. The name is the one figure that no plate has.
+- The page opens on the name in sand. Then the bow sets in and takes it apart.
+- The words lie on what the workshop has: the back of a varnished violin, the plank, the maker's label, the front of the bench. What is said on the way hangs there on paper tags with a red thread.
+- The studio's games are played with things of the bench, on the singing sheet, and Botch and Fetch play them.
+- Between two stops nothing is a cut: a plane carries the way to a new plank, a sound hole is sawn into it, the way falls through the hole into the violin and comes out along the strings.
+
+**What nobody has tested**
+
+- A real graphics card, a real phone, Safari. Everything here was seen in Chromium with the picture painted by software.
+- The sound by ear. It was measured: the tone that is heard is the pitch of the figure that is seen, and nothing is louder than the rest by much.
+- Whether a stranger knows what the sand does before he reads it.
+
+**Where it still falls short:** the lamp never moves, only the way does. When nobody touches anything the sand lies still but for one tone every few seconds. The talks are the calmest place. At the end the name is smaller on a phone than at the beginning, because the violin wants its room.
