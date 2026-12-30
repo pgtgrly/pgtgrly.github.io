@@ -232,7 +232,8 @@ export function workshop(kit, full) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.enable(gl.CULL_FACE);
       gl.depthMask(true);
-      for (const q of list) {
+      // what was put last stands nearest and is drawn first, so that little is painted twice. Light and shade come after it
+      for (const q of [...list.filter((q) => !q.clear).reverse(), ...list.filter((q) => q.clear)]) {
         const { clear, two } = q;
         if (two) gl.disable(gl.CULL_FACE);
         if (clear) gl.depthMask(false);

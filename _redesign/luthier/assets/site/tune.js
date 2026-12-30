@@ -99,7 +99,7 @@ function stroke(b, t, { hz: to, len, gain, from = 0, thick = false }) {
 /* ---- the wood ---- */
 let wood = null;
 // It is made once and then goes on for good; only how loud it is and how high change
-function singer(b) {
+export function singer(b) {
   const { ctx } = b,
     tone = ctx.createGain(),
     sand = ctx.createGain(),
@@ -129,8 +129,8 @@ function singer(b) {
       mouth.frequency.setTargetAtTime(Math.min(3400, 500 + f * 2.6), t, 0.05);
       last = f;
     }
-    tone.gain.setTargetAtTime(0.17 * loud * loud, t, 0.06);
-    sand.gain.setTargetAtTime(0.055 * loud * loud, t, 0.04);
+    tone.gain.setTargetAtTime(0.3 * loud * loud, t, 0.06);
+    sand.gain.setTargetAtTime(0.075 * loud * loud, t, 0.04);
   };
 }
 let told = null;
@@ -171,8 +171,8 @@ const music = song({
         // a step of the scale is slid into, a leap is not
         const from = before && Math.abs(Math.log2(n.hz / before)) < 0.2 ? before : 0;
         before = n.hz;
-        if (b.mood >= END) stroke(b, t, { hz: n.hz, len: len * 0.96, gain: 0.15 * n.loud, from });
-        else stroke(b, t, { hz: n.hz, len: len * 0.96, gain: 0.3 * n.loud, from, thick: true });
+        if (b.mood >= END) stroke(b, t, { hz: n.hz, len: len * 0.96, gain: 0.27 * n.loud, from });
+        else stroke(b, t, { hz: n.hz, len: len * 0.96, gain: 0.24 * n.loud, from, thick: true });
       },
     },
     // two strings below it, one long bow for each bar
@@ -183,7 +183,7 @@ const music = song({
       in: [END],
       pan: -0.1,
       play: (b, t, n) =>
-        n.notes.slice(0, 2).forEach((h) => stroke(b, t, { hz: h, len: 5.6 * b.step, gain: 0.042 })),
+        n.notes.slice(0, 2).forEach((h) => stroke(b, t, { hz: h, len: 5.6 * b.step, gain: 0.07 })),
     },
     {
       hand: '. 0 1 . 2 1 | . 0 2 . 1 . | . 0 1 . 2 3 | . 0 2 . . 1',
