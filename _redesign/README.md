@@ -39,6 +39,7 @@ For a quick check of the shared controls, run these from the top of the repo wit
 | Swipes in both directions, with and without a map blocking the centre | `node _redesign/_tools/browser/swipe-test.mjs` |
 | How a page finds out how much a device can draw, and which worlds a weak phone gets | `node _redesign/_tools/browser/level.mjs` |
 | Phone text shadows in each built world, the blog and a post | `node _redesign/_tools/browser/lettering.mjs` |
+| The queue, the sheets and the lantern that draw for weak phones | `node _redesign/_tools/browser/stage-test.mjs` |
 | The four apps as small working models, without a browser | `node --test _redesign/_tools/toys.test.mjs` |
 
 Use `worlds check` for the scenes themselves. For timing on a Mac and a phone on the same Wi-Fi, the [Mac launcher](_tools/mac/start.sh) gives the full Terminal command. Its `--time` mode runs both passes and keeps the results on that Mac.

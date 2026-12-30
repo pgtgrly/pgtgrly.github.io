@@ -127,9 +127,11 @@ export class Sun {
     }
   }
 
-  // the bang once more, for whoever comes back
-  again() {
-    this.age = this.whole - 0.01;
+  // dark again, and then the whole chain once more: at the end of the way back
+  relight() {
+    this.hit = null; // it is timed by the age that begins again here
+    this.sparks = [];
+    this.age = WAKE * 0.8;
   }
   // is this place at least so far from the letters? `far` is in letters' heights
   clear(x, y, far) {

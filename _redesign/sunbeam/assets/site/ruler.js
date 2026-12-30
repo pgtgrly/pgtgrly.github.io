@@ -13,12 +13,12 @@ const UNITS = [
   [0, 'mm'],
 ];
 
-// two figures are enough: nobody can read more of them at this speed
+// two figures are enough: nobody can read more of them at this speed. Not toLocaleString: the first call loads the browser's
+// whole formatter, 40 ms on a weak phone in the middle of the first scroll
+const thousands = (n) => String(n).replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
 export function say(metres) {
-  const [unit, name] = UNITS.find(([from]) => metres >= from),
-    v = metres / (unit || 1e-3),
-    fine = 10 ** (Math.floor(Math.log10(v)) - 1);
-  return `${(Math.round(v / fine) * fine).toLocaleString('en', { maximumSignificantDigits: 2 })} ${name}`;
+  const [unit, name] = UNITS.find(([from]) => metres >= from);
+  return `${thousands(+(metres / (unit || 1e-3)).toPrecision(2))} ${name}`;
 }
 // what lies between two known widths. `known` is [[how far along the way, metres], …]
 export function width(known, k) {

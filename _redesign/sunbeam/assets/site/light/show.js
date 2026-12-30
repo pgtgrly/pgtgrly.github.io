@@ -20,6 +20,7 @@ import { edge } from './edge.js';
 import { flights } from './flights.js';
 import { PAGE } from '../colours.js';
 import { forget } from '../finish.js';
+import { marks } from '../light.js';
 
 const DOTS = 470000; // of the canvas: a weak phone paints them about once and a half in a thirtieth of a second
 const VIEWS = { sun, space, leaf, mind, edge };
@@ -85,8 +86,11 @@ export async function show(canvas, s, { places }) {
       s.mood = LIT.plain;
       s.lamp = s.hearth = s.flash = null;
       pen.at(i);
-      air.keep(i + k);
+      if (air.keep(i + k)) tidy = false;
       if (!k || !air.draw(i, k)) views[names[k < 0.5 ? i : i + 1]].draw();
+      S.look();
+      pen.how({ lit: 0 });
+      marks(pen, s, i, names[i] === 'space' ? 0 : places[names[i]].lift, k);
       // the one that is steered, and the brighter of what else there is
       lamp.light(S, [s.lamp, (s.flash?.[2] ?? 0) > (s.hearth?.[2] ?? 0) ? s.flash : s.hearth], s.mood, s.e);
       kit.onto(null);

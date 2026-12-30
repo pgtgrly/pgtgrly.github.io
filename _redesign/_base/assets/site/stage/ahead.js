@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What a scene needs later is made ahead of time: pictures painted, plates lit, the next place built. One job after the
-// other, the nearest stop first, between two pictures, and never while the page is being scrolled.
+// other, the nearest stop first, between two pictures. While the page is being scrolled only what is needed right here is made,
+// one step at a time: somebody who never pauses should still find every place painted.
 //
 //   const next = ahead();
 //   next.add(() => paint(horse), { at: 2 });     needed at the third stop. Gives a promise for what it returns
@@ -13,13 +14,16 @@
 import { whenIdle } from '../visible.js';
 
 const QUIET = 170, // ms since the page last moved
-  LATEST = 400; // ms that a job waits for an idle moment
+  LATEST = 400, // ms that a job waits for an idle moment
+  HERE = 0.7, // stops: what is nearer than this is made even while the page moves
+  BREATH = 16; // ms at least between two steps then, and never less than the step before took
 
 export function ahead() {
   const jobs = [];
   let here = 0,
     moved = -1e9,
-    waiting = false;
+    waiting = false,
+    took = 0;
   addEventListener('scroll', () => (moved = performance.now()), { passive: true });
 
   function step(job) {
@@ -47,12 +51,21 @@ export function ahead() {
     if (waiting || !jobs.length) return;
     waiting = true;
     const quiet = performance.now() - moved;
-    if (quiet < QUIET)
-      setTimeout(() => {
-        waiting = false;
-        wake();
-      }, QUIET - quiet);
-    else
+    if (quiet < QUIET) {
+      const needed = far(nearest()) < HERE;
+      setTimeout(
+        () => {
+          waiting = false;
+          if (needed && jobs.length) {
+            const from = performance.now();
+            step(nearest());
+            took = performance.now() - from;
+          }
+          wake();
+        },
+        needed ? Math.max(BREATH, took) : QUIET - quiet,
+      );
+    } else
       whenIdle(
         () => {
           waiting = false;

@@ -145,7 +145,6 @@ export function sun(place, { S, pen, next, cast, dogs }) {
         seat.y - place.y + Math.sin(t * 0.9) * seat.size * 0.02,
       );
       pen.how({ lit: 0 });
-      place.marks?.forEach(([px, py], i) => light(pen, px, py, n * 0.045, t + i, { face: false }));
       light(pen, ...at, n * 0.14 * step(0, 0.3, age), t, { shut: age < 0.27 });
       pen.restore();
       S.look();
