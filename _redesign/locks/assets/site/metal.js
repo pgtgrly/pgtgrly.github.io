@@ -61,7 +61,7 @@ flat in vec3 along, across, out_;
 flat in vec2 big;
 flat in int kind;
 out vec4 o;
-const float RAYS = 128.0;
+const float PI2 = 6.2831853;
 float speck(vec2 a) { return fract(sin(dot(a, vec2(12.9898, 78.233))) * 43758.5453); }
 // a round eye over a skirt that gets wider: below 0 inside
 float keyhole(vec2 a) {
@@ -80,7 +80,11 @@ void main() {
     // light by itself: round, or drawn out to a thread
     vec2 a = q / big;
     float s = max(0.0, 1.0 - dot(a, a));
-    s = how.x > 0.5 ? pow(max(0.0, 1.0 - abs(a.y)), 5.0) * smoothstep(1.0, 0.55, abs(a.x)) : s * s * s;
+    if (how.x > 1.5) {
+      // a shaft of light, wider the farther it goes
+      float w = 0.5 + 0.5 * a.x;
+      s = smoothstep(1.0, 0.0, abs(a.y) / (0.04 + 0.96 * w)) * (1.0 - w) * smoothstep(0.0, 0.08, w);
+    } else s = how.x > 0.5 ? pow(max(0.0, 1.0 - abs(a.y)), 5.0) * smoothstep(1.0, 0.55, abs(a.x)) : s * s * s;
     o = vec4(ink.rgb * ink.a * s, how.y * s);
     return;
   }
@@ -111,15 +115,21 @@ void main() {
     gloss = abs(gloss);
     int layer = int(how.x + 0.5);
     if (layer == 8) {
-      // rays that sway on their way out, as an engine cuts them. Where they stand too close for the picture they fade
-      vec2 g = uv * 256.0;
+      // rays that sway on their way out, as an engine cuts them. At every ring there are twice as many, so they are as close
+      // together near the middle as they are far from it
+      vec2 g = uv * 256.0, out2;
       float r = max(1.0, length(g)), a = atan(g.y, g.x), px = length(fwidth(g));
-      float ph = a * RAYS + 3.2 * sin(r * 0.042), dense = 1.0 - smoothstep(0.7, 2.4, px * RAYS / r);
-      float ring = r / 26.0, rim = fract(ring);
-      vec2 out2 = g / r;
-      cut = vec2(-out2.y, out2.x) * cos(ph) * how.y * dense;
-      cut += out2 * (smoothstep(0.12, 0.0, rim) - smoothstep(0.88, 1.0, rim)) * how.y * 0.7 * (1.0 - smoothstep(0.02, 0.1, px / 26.0));
-      base.rgb *= 1.0 - 0.16 * how.y * (0.5 - 0.5 * sin(ph)) * dense;
+      out2 = g / r;
+      float band = floor(log2(max(r, 1.0) / 40.0)), from = 40.0 * exp2(band), many = 48.0 * exp2(max(band, 0.0));
+      float ph = a * many + 2.2 * sin((r / from - 1.0) * PI2), dense = 1.0 - smoothstep(0.9, 2.6, px * many / r);
+      float rim = min(r - from, 2.0 * from - r) / 5.0;
+      float flat2 = smoothstep(0.6, 1.4, rim);
+      cut = vec2(-out2.y, out2.x) * cos(ph) * how.y * 0.75 * dense * flat2;
+      cut += out2 * (r - from < from ? 1.0 : -1.0) * (1.0 - flat2) * smoothstep(0.0, 0.5, rim) * how.y * 0.8;
+      base.rgb *= 1.0 - 0.13 * how.y * (0.5 - 0.5 * sin(ph)) * dense;
+      // the light lies on them like a bow tie, and turns as you go
+      float t2 = abs(dot(out2, vec2(cos(view.w * 9.0 + 0.95), -sin(view.w * 9.0 + 0.95))));
+      base.rgb *= 0.74 + 0.62 * pow(t2, 6.0) + 0.14 * t2;
     } else if (layer == 9) {
       // brushed from the middle outwards, as the face of a watch: light lies on it like a bow tie
       float a = atan(q.y, q.x);
@@ -172,6 +182,8 @@ void main() {
   vec2 k = (seen + deep * vec2(0.34, 0.42) - beam.xy) / beam.z;
   float hole = keyhole(k);
   float lit = (1.0 - smoothstep(-0.05, 0.06, hole)) + 0.2 * exp(-max(hole, 0.0) * 3.4);
+  // white enamel keeps an even light, for the words on it
+  if (how.w > 3.5) lit = 0.3;
   float lamp = mood.y + beam.w * lit;
   float face = max(0.0, dot(n, l));
   vec3 b = base.rgb;
@@ -181,6 +193,10 @@ void main() {
     vec3 h2 = normalize(l + v);
     float hit = max(0.0, dot(u, h2)), flash = pow(hit, 10.0), wide_ = hit * hit;
     // thicker towards the edge, so deeper in colour
+    // darker and deeper in the corners
+    vec2 corner = seen / view.xy * 2.0;
+    float shy = 1.0 - 0.34 * smoothstep(0.35, 1.7, dot(corner, corner));
+    b = mix(b * b, b, 0.55 + 0.45 * shy) * shy;
     vec3 c = b * (sky * mood.x * 0.3 + sun * lamp * (0.3 + 0.75 * wide_));
     c *= mix(vec3(1.0), b, 0.5 * (1.0 - wide_));
     c += mix(b, sqrt(b), 0.45) * sun * flash * lamp * gloss * 0.8;
@@ -392,6 +408,24 @@ export function metal(kit) {
       const p = [0, 4, 8].map((j) => m[j] * x + m[j + 1] * y + m[j + 2] * z + m[j + 3]),
         k = light.view[2] / Math.max(1, light.view[2] - p[2]);
       return [p[0] * k, p[1] * k, k, p[2]];
+    },
+    // only what lies in a window of this size round the middle of the place in use, as long as that isn't tipped
+    cut(w, h, draw) {
+      flush();
+      const [x, y, k] = it.seen(0, 0),
+        { width, height } = gl.canvas,
+        [W, H] = light.view,
+        size = (it.unit * k) / 2;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(
+        ((x - w * size) / W + 0.5) * width,
+        (0.5 - (y + h * size) / H) * height,
+        (w * 2 * size * width) / W,
+        (h * 2 * size * height) / H,
+      );
+      draw();
+      flush();
+      gl.disable(gl.SCISSOR_TEST);
     },
     within(next, draw) {
       const before = m;

@@ -24,11 +24,11 @@ export function makeDial(book, fine) {
         p = `M6 ${h - 4}C-40 ${h - 90} -96 ${h - 210} -128 ${h - 330}C-158 ${h - 440} -196 ${-h + 90} -206 ${-h + 4}H212C206 ${-h + 200} 150 ${h - 200} 6 ${h - 4}Z`;
       const g = t.ink.createLinearGradient(-200, 0, 190, -60);
       for (const [at, ink] of [
-        [0, '#37c66b'],
-        [0.35, '#1fa95a'],
-        [0.62, '#0d7a47'],
-        [0.85, '#07502f'],
-        [1, '#053a24'],
+        [0, '#2fae72'],
+        [0.35, '#168a58'],
+        [0.62, '#0b6a47'],
+        [0.85, '#074a35'],
+        [1, '#04331f'],
       ])
         g.addColorStop(at, ink);
       t.line(p, 9, '#ffcf6b', 0.95, 0.95);
@@ -39,7 +39,7 @@ export function makeDial(book, fine) {
           const x = i * 21,
             d = `M6 ${h}C${x * 0.2} ${h - 120} ${x * 0.5 - 26} ${h - 260} ${x * 0.72} ${h - 380}S${x - 16} ${-h + 120} ${x * 1.05} ${-h}`;
           t.line(d, 5, null, 0.62, -0.95);
-          t.line(d, 1.2, '#b9ffd0', 0.9, -0.95);
+          t.line(d, 1.2, '#a9f0c8', 0.9, -0.95);
         }
         for (let i = 1; i < 9; i++) {
           const y = h - 60 - i * 66;
@@ -114,7 +114,8 @@ export function dial(gl) {
   };
   const it = {
     room,
-    goes: 0.42,
+    goes: 0.44,
+    runs: 0.17,
     light: {
       sun: [1, 0.92, 0.68],
       sky: [0.86, 1, 0.92],
@@ -124,8 +125,8 @@ export function dial(gl) {
       beam: 0.35,
     },
     // how far the dial has come out, and how far the petals are open
-    out: (w) => clip((w - 0.17) / 0.24) ** 1.8,
-    open: (w) => ease(clip((w - 0.2) / 0.44)),
+    out: (w) => clip((w - 0.16) / 0.2) ** 1.8,
+    open: (w) => ease(clip((w - 0.22) / 0.5)),
     middle(s, past) {
       const f = s.frames[2];
       return [f.x + f.w / 2 - s.W / 2, f.y + f.h / 2 - s.H / 2 - past];
@@ -155,7 +156,7 @@ export function dial(gl) {
         const a = (i / N) * TAU + 0.35 + sway - open * 0.5,
           hinge = LONG * 0.74;
         b.m = mat.mul(
-          mat.move(mx, my, z),
+          mat.move(mx * (1 - open), my * (1 - open), z),
           mat.size(big),
           mat.turn(a),
           mat.move(-open * 60, -hinge - open * LONG * 0.3, 0),
@@ -166,9 +167,6 @@ export function dial(gl) {
       };
       for (let i = 0; i < N; i++) petal(i);
       petal(0, [0, 0.52]);
-      b.m = mat.move(mx, my, z);
-      if (open > 0.02) return;
-      void k;
     },
     // the dial with its window, and the plate with the words that hangs on it
     front(b, o, { s, w, z, past, t }) {

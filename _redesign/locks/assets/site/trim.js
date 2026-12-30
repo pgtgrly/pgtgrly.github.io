@@ -8,6 +8,7 @@ export const GOLD = rgb('#ffc258'),
   PALE = rgb('#ffe3a0'),
   WHITE = rgb('#fffaf0'),
   STEEL = rgb('#dbe7f2');
+const LINES = rgb('#5a3a66');
 const RUBY = rgb('#e8174c');
 
 // a plate of white enamel in a gold rim. The words lie on it, so it keeps its light in any weather
@@ -28,6 +29,25 @@ export function china(
     shade,
   });
   b.plate(x, y, w, h, { z, round, bevel: 2.4, ink, gloss: CHINA(0.5), glow });
+}
+// words that are too far away to be read are lines
+export function far(b, texts, past, W, H, alpha) {
+  if (alpha < 0.02) return;
+  for (const q of texts) {
+    if (q.w < 8 || q.h < 8) continue;
+    const n = Math.max(1, Math.round(q.h / q.line)),
+      step = q.h / n;
+    for (let i = 0; i < n; i++) {
+      const w = q.w * (i === n - 1 && n > 1 ? 0.6 : 0.94);
+      b.plate(q.x + w / 2 - W / 2, q.y + (i + 0.5) * step - H / 2 - past, w, step * 0.36, {
+        round: step * 0.18,
+        bevel: 0,
+        ink: LINES,
+        gloss: CHINA(0),
+        alpha: alpha * 0.42,
+      });
+    }
+  }
 }
 // a ruby in a gold cup, or a row of them
 export function ruby(b, x, y, r, { ink = RUBY, z = 0 } = {}) {
@@ -60,13 +80,13 @@ export function side(b, x, y, h, deep, k, o) {
   );
 }
 // shafts of light round a point
-export function rays(b, x, y, far, { n = 11, turn = 0, ink = [1, 0.9, 0.7], alpha = 0.3, wide = 0.16 } = {}) {
+export function rays(b, x, y, far, { n = 11, turn = 0, ink = [1, 0.9, 0.7], alpha = 0.3, wide = 0.24 } = {}) {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + turn * (i % 2 ? 1 : -0.7) + i * i * 0.31,
       l = far * (0.7 + 0.3 * ((i * 7) % 5) * 0.25);
     b.glow(x + (Math.cos(a) * l) / 2, y + (Math.sin(a) * l) / 2, l, l * wide * (0.6 + ((i * 3) % 4) * 0.25), {
       turn: a,
-      thread: 1,
+      thread: 2,
       ink,
       alpha,
     });

@@ -13,12 +13,13 @@ export const TURN = 0.2; // so far you scroll until the key has turned
 export const moves = (w) => ({
   turn: (ease(clip(w / TURN)) * PI) / 2,
   shoot: clip((w - TURN + 0.02) / 0.15) ** 1.7,
-  part: ease(clip((w - 0.26) / 0.4)),
+  part: ease(clip((w - 0.24) / 0.5)),
 });
 
 export function first(pick) {
   const it = {
-    goes: 0.34,
+    goes: 0.38,
+    runs: 0.22,
     light: {
       sun: [1, 0.95, 0.82],
       sky: [0.82, 0.95, 1.12],

@@ -6,7 +6,7 @@ import { RAYS, BRUSHED } from './finish.js';
 import { china, ruby, bar, post, under, GOLD, PALE, STEEL, WHITE } from './trim.js';
 import { clip, ease, sin, exp, max, min } from './art.js';
 
-const CORAL = rgb('#f0384a'),
+const CORAL = rgb('#dd3f58'),
   DEEP = rgb('#a3122e');
 
 export function bars() {
@@ -17,6 +17,7 @@ export function bars() {
   const way = (i) => (i % 2 ? 1 : -1);
   const it = {
     goes: 0.36,
+    runs: 0.28,
     light: {
       sun: [1, 0.93, 0.76],
       sky: [1.05, 0.86, 0.9],

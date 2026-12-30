@@ -6,7 +6,7 @@ import { RAYS, BRUSHED } from './finish.js';
 import { china, ruby, bar, post, side, GOLD, PALE, STEEL } from './trim.js';
 import { clip, ease, sin, cos, abs, exp, max, min, PI } from './art.js';
 
-const VIOLET = rgb('#6b3fd6'),
+const VIOLET = rgb('#7a50d6'),
   PLUM = rgb('#3a1c86'),
   WHITE = rgb('#fff6e6');
 const WRONG = 'BOTCH',
@@ -83,6 +83,7 @@ export function rings() {
     idle = 0;
   const it = {
     goes: 0.44,
+    runs: 0.3,
     light: {
       sun: [1, 0.76, 0.6],
       sky: [0.95, 0.8, 1.25],
@@ -148,8 +149,8 @@ export function rings() {
       return 'ratchet';
     },
     size: (s) => min(s.frames[3].w / (WIDE * 5 + 30), s.frames[3].h / (HIGH + 22)),
-    slide: (w) => ease(clip((w - 0.36) / 0.34)),
-    falls: (w) => clip((w - 0.14) / 0.26) ** 1.9,
+    slide: (w) => ease(clip((w - 0.26) / 0.46)),
+    falls: (w) => clip((w - 0.12) / 0.26) ** 1.9,
     draw(b, o, { s, w, z }) {
       const { W, H } = s,
         apart = it.slide(w) * W * 0.66,

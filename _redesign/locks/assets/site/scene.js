@@ -17,13 +17,14 @@ import { first } from './first.js';
 import { bars } from './bars.js';
 import { dial, makeDial } from './dial.js';
 import { rings, makeRings } from './rings.js';
-import { rays } from './trim.js';
+import { rays, far } from './trim.js';
 import { door, opening } from './door.js';
 import { garden, makeGarden } from './garden.js';
 import { makeParts } from './parts.js';
 import { makeBotch, makeFetch, botch, fetch } from './folk.js';
 
 const LAST = 4, // the door to the garden
+  CLEAR = [0.36, 0.44, 0.46, 1], // when the next door can be seen, all of it
   APART = 0.9; // of the way to the eye: how far one door stands behind the other
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 const query = new URLSearchParams(location.search);
@@ -86,6 +87,10 @@ async function start() {
         hint: frames[1].all('.aside')[0],
       });
       frames[2].plate = frames[2].all('.leaf')[0];
+      for (const f of frames.slice(1, 4))
+        f.texts = f
+          .all('h2, h3, p, strong, small')
+          .map((q) => ({ ...q, line: parseFloat(getComputedStyle(q.e).lineHeight) || 24 }));
       Object.assign(frames[3], {
         body: frames[3].all('.lock')[0],
         plate: frames[3].all('.china')[0],
@@ -198,9 +203,10 @@ async function start() {
         if (z > s.eye * 0.8) return void show(s.frames[i].e, null);
         return doors[i].words(s, { w: at.w, z, go: at.go, k: size(s, z), past: past(s, i) }, show);
       }
-      if (u < LAST && at.i === i - 1 && at.go > 0.3) {
+      // on the next door they are there as soon as nothing stands in front of them
+      if (u < LAST && at.i === i - 1 && at.w > CLEAR[at.i]) {
         const z = at.there;
-        show(s.frames[i].e, { faint: clip((at.go - 0.34) / 0.3) });
+        show(s.frames[i].e, { faint: clip((at.w - CLEAR[at.i]) / 0.08) });
         doors[i].words(s, { w: 0, z, go: 0, k: size(s, z), past: 0 }, show);
         return at.go > 0.9;
       }
@@ -266,7 +272,7 @@ async function start() {
             ink: lit,
             alpha: rise * 0.34,
           });
-          b.glow(0, 0, max(W, H) * 1.2, max(W, H) * 1.2, { ink: lit, alpha: rise * 0.5 });
+          b.glow(0, 0, max(W, H) * 1.2, max(W, H) * 1.2, { ink: lit, alpha: rise * 0.3 });
         }
         if (go > 0) crew(s, at, 1);
         b.flush();
@@ -349,6 +355,8 @@ async function start() {
       d.draw(b, kits[i]?.o ?? {}, cam);
       stars(s, i, z);
       if (kits[i]?.o && d.front) d.front(b, kits[i].o, cam);
+      b.m = mat.move(0, 0, z);
+      far(b, s.frames[i].texts, 0, s.W, s.H, 1 - clip((w - CLEAR[i - 1]) / 0.08));
     } else nightDoor(s, z, 1);
     const y = s.H / 2 + 6,
       deep = APART * s.eye * 1.6;
@@ -361,7 +369,6 @@ async function start() {
       fine: 0.7,
       gloss: GLASS(0.6),
     });
-    void w;
   }
   const FLOOR = ['#ffffff', '#ff7a52', '#5fc46a', '#8a5cf0', '#27406e'].map(rgb);
   function nightDoor(s, z) {
@@ -395,7 +402,7 @@ async function start() {
     const seat = (j) => doors[j]?.seats(s) ?? lastSeats(s);
     const a = seat(s.u >= LAST ? LAST : i),
       z = seat(min(LAST, i + 1)),
-      from = doors[i].goes;
+      from = doors[i].runs;
     const floor = s.H / 2 + 2,
       shift = past(s, i);
     for (const who of ['man', 'dog']) {
