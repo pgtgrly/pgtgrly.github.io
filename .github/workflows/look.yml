@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 20
     outputs:
       parts: ${{ steps.job.outputs.parts }}
+      slot: ${{ steps.job.outputs.slot }}
     steps:
       - uses: actions/checkout@v6
         with: { path: look }
@@ -27,6 +28,7 @@ jobs:
         run: |
           pip install -q pillow
           python3 look/look/build.py ${{ steps.job.outputs.names }}
+          mkdir -p "$(cat built.txt)/tools" && cp site/_redesign/_tools/browser/*.mjs "$(cat built.txt)/tools/"
           tar -chzf built.tgz -C "$(cat built.txt)" .
       - uses: actions/upload-artifact@v4
         with: { name: built, path: built.tgz, retention-days: 1, compression-level: 0 }
@@ -47,15 +49,15 @@ jobs:
         with: { name: built }
       - name: Browser
         run: |
-          mkdir built out && tar -xzf built.tgz -C built && rm built.tgz
+          mkdir built out && tar -xzf built.tgz -C built && rm built.tgz && mv built/tools look/tools
           cd look && npm install --no-audit --no-fund playwright@latest && npx playwright install --with-deps chromium && (command -v ffmpeg || sudo apt-get install -y -q ffmpeg)
       - name: Look
-        run: timeout 80m node look/run.mjs '${{ matrix.part }}' || true
+        run: cd look && ln -s ../out out && ln -s ../built built && timeout 80m node run.mjs '${{ matrix.part }}' || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'out-${{ strategy.job-index }}', path: out, retention-days: 1 }
   keep:
-    needs: look
+    needs: [build, look]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -65,4 +67,4 @@ jobs:
       - run: |
           git config user.name Claude && git config user.email noreply@anthropic.com
           git checkout -q --orphan pics && git rm -rfq . && mkdir -p pics && cp -r got/. pics/ && rm -rf got && echo "${{ github.sha }}" > pics/of.txt
-          git add -A pics && git commit -q -m "What the loaders look like" && git push -q -f origin pics:claude/world-loaders-pics
+          git add -A pics && git commit -q -m "What the loaders look like" && git push -q -f origin pics:claude/world-loaders-pics${{ needs.build.outputs.slot }}
