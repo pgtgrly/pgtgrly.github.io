@@ -8,6 +8,7 @@
 //   s.ways = [[x, z], …];      the sheet was thinned so that at this pitch only these places are still. null: the plate knows
 //   s.step(dt);                s.x, s.y, s.z: where each one is, in units of the sheet's own size (SHEET), y is up
 //   s.knock(x, z);             somebody knocks: a ring of leaping sand runs out from there
+//   s.pour(x, z, n);           n grains are taken from where they lie and fall there in a thin stream. They heap up and slide
 //
 // Cost on a 2.3 GHz server core: about 0.5 ms a step for 6,000 grains while all of them leap, 0.05 when they lie still.
 import { random, min, max, hypot, abs, sin, cos, mix, clip, TAU } from './paintbox.js';
@@ -19,6 +20,7 @@ const PULL = 190, // units a second each second. Not the real one: this sheet is
   FAR = 1.7, // units: the longest hop towards a line
   CELL = 0.4, // units: a place that several grains share
   DEEP = 2.3, // layers, before a heap runs
+  STEEP = 1.6, // layers from one place to the next that sand can hold
   RING = 17; // units a second: how fast a knock runs out
 const COLS = Math.ceil(SHEET.w / CELL) + 2,
   ROWS = Math.ceil(SHEET.l / CELL) + 2;
@@ -38,15 +40,25 @@ export function sand(plate, { most, size, seed = 1809 }) {
     each = Math.max(1, (CELL * CELL) / (size * size * 0.8)), // so many lie side by side in a cell
     out = [0, 0, 0],
     knocks = [];
+  let heap = false;
   const cell = (i) =>
     max(0, min(COLS - 1, ((x[i] + SHEET.w / 2) / CELL + 1) | 0)) +
     COLS * max(0, min(ROWS - 1, ((z[i] + SHEET.l / 2) / CELL + 1) | 0));
   const bell = () => dice() + dice() + dice() - 1.5;
 
   function lie(i) {
-    const c = cell(i);
+    let c = cell(i);
+    // on a side that is too steep it rolls on
+    if (heap)
+      for (let k = 0; k < 14; k++) {
+        const near = [1, -1, COLS, -COLS][(dice() * 4) | 0];
+        if (!(crowd[c] - crowd[c + near] > each * STEEP)) continue;
+        if (abs(near) === 1) x[i] += near * CELL;
+        else z[i] += Math.sign(near) * CELL;
+        c = cell(i);
+      }
     flies[i] = 0;
-    y[i] = size * (0.36 + 0.62 * min(4, Math.floor(crowd[c] / each)) + 0.2 * calm[i] * 10);
+    y[i] = size * (0.36 + 0.62 * min(heap ? 40 : 4, Math.floor(crowd[c] / each)) + 0.2 * calm[i] * 10);
     crowd[c]++;
     vx[i] = vy[i] = vz[i] = 0;
   }
@@ -108,6 +120,21 @@ export function sand(plate, { most, size, seed = 1809 }) {
       }
       return goal;
     },
+    pour(px, pz, n) {
+      heap = true;
+      for (let k = 0; k < n; k++) {
+        const i = (dice() * most) | 0;
+        if (flies[i] || hypot(x[i] - px, z[i] - pz) < 2.6 * dice()) continue;
+        crowd[cell(i)]--;
+        x[i] = px + bell() * 0.16;
+        z[i] = pz + bell() * 0.16;
+        y[i] = 13 + 2 * dice();
+        vx[i] = bell() * 0.3;
+        vz[i] = bell() * 0.3;
+        vy[i] = -8;
+        flies[i] = 2;
+      }
+    },
     knock(kx, kz, power = 1) {
       knocks.push({ x: kx, z: kz, power, r: 0 });
       if (knocks.length > 3) knocks.shift();
@@ -120,6 +147,7 @@ export function sand(plate, { most, size, seed = 1809 }) {
         deep = SHEET.l / 2 - 0.1,
         hit = 1 - Math.exp(-RATE * dt),
         { loud, ways } = s;
+      if (loud > 0.02) heap = false;
       for (const k of knocks) {
         k.was = k.r;
         k.r += RING * dt;

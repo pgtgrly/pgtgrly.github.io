@@ -2,7 +2,7 @@
 // How light falls in the workshop. There is one lamp, low and warm, and a window full of evening. What stands in the way of
 // the lamp is looked up in one picture taken from where the lamp is (`dark`). Inside the violin the lamp only comes in
 // through the two holes, and a little of it through the wood itself.
-export const PLACES = ['at', 'face', 'dye', 'made', 'plank', 'grew'];
+export const PLACES = ['at', 'face', 'dye', 'made', 'plank', 'grew', 'own0', 'own1', 'own2', 'own3'];
 
 // the sheet is 16 by 28, and its field has 41 by 71 points
 const SWING = `float swing(vec2 q) { return texture(waves, (vec2(q.x / 16., q.y / 28.) + .5) * vec2(40. / 41., 70. / 71.) + vec2(.5 / 41., .5 / 71.)).r; }`;
@@ -10,7 +10,7 @@ export const VERTEX = `#version 300 es
 precision highp float;
 in vec3 at, face, plank, grew;
 in vec4 dye, made;
-uniform vec4 own[4];          // three rows of its place, then: how much of it is left, how much it shines, haze, warmth
+in vec4 own0, own1, own2, own3; // three rows of its place, then: how much of it is left, how much it shines, haze, how far it swings
 uniform vec4 rows[4], dim[3]; // the camera, and the lamp's camera
 uniform highp sampler2D waves;  // how the sheet swings at this pitch
 uniform vec3 toLamp;
@@ -22,18 +22,18 @@ ${SWING}
 void main() {
   vec4 q = vec4(at, 1.);
   vec3 up = face;
-  if (own[3].w != 0.) {
-    q.y += own[3].w * swing(at.xz);
+  if (own3.w != 0.) {
+    q.y += own3.w * swing(at.xz);
     float e = .35;
-    up = normalize(up + step(.5, face.y) * own[3].w * vec3(swing(at.xz - vec2(e, 0.)) - swing(at.xz + vec2(e, 0.)), 0., swing(at.xz - vec2(0., e)) - swing(at.xz + vec2(0., e))) / (2. * e));
+    up = normalize(up + step(.5, face.y) * own3.w * vec3(swing(at.xz - vec2(e, 0.)) - swing(at.xz + vec2(e, 0.)), 0., swing(at.xz - vec2(0., e)) - swing(at.xz + vec2(0., e))) / (2. * e));
   }
-  p = vec3(dot(own[0], q), dot(own[1], q), dot(own[2], q));
-  n = vec3(dot(own[0].xyz, up), dot(own[1].xyz, up), dot(own[2].xyz, up));
-  fibre = vec3(dot(own[0].xyz, grew), dot(own[1].xyz, grew), dot(own[2].xyz, grew));
+  p = vec3(dot(own0, q), dot(own1, q), dot(own2, q));
+  n = vec3(dot(own0.xyz, up), dot(own1.xyz, up), dot(own2.xyz, up));
+  fibre = vec3(dot(own0.xyz, grew), dot(own1.xyz, grew), dot(own2.xyz, grew));
   wood = plank;
   colour = dye;
   stuff = made;
-  mine = own[3];
+  mine = own3;
   vec4 w = vec4(p + normalize(n) * .09, 1.);
   shady = vec3(dot(dim[0], w), dot(dim[1], w), dot(dim[2], w)) * .5 + .5;
   w = vec4(p, 1.);
@@ -44,10 +44,11 @@ void main() {
 export const DIM_VERTEX = `#version 300 es
 precision highp float;
 in vec3 at;
-uniform vec4 own[4], dim[3];
+in vec4 own0, own1, own2, own3;
+uniform vec4 dim[3];
 void main() {
   vec4 q = vec4(at, 1.);
-  vec4 w = vec4(dot(own[0], q), dot(own[1], q), dot(own[2], q), 1.);
+  vec4 w = vec4(dot(own0, q), dot(own1, q), dot(own2, q), 1.);
   gl_Position = vec4(dot(dim[0], w), dot(dim[1], w), dot(dim[2], w), 1.);
 }`;
 export const DIM = `#version 300 es
@@ -209,6 +210,8 @@ uniform vec4 sharp;          // where the picture is sharp, how quickly it gets 
 out vec2 q;
 out float high, soft;
 flat out vec4 self;
+flat out vec3 a0, a1;        // two axes of the crystal, as the eye sees them
+flat out float big;          // how many dots it is wide, half
 ${SWING}
 void main() {
   q = corner;
@@ -234,6 +237,12 @@ void main() {
     p = vec3(dot(own[0], C), dot(own[1], C), dot(own[2], C));
   } else {
     float r = max(size * .55, dot1 * .62) * (1. + soft * sharp.w);
+    big = r / dot1;
+    r *= mix(1., 1.35, smoothstep(2.5, 4., big)); // a crystal's corners reach further out than a ball
+    vec2 t = grain.w * vec2(39.1, 87.7) + grain.y * vec2(2.3, 1.7);
+    vec3 A = vec3(cos(t.x), sin(t.x), 0.), B = vec3(-sin(t.x) * cos(t.y), cos(t.x) * cos(t.y), sin(t.y)), F = cross(right, upright);
+    a0 = vec3(dot(A, right), dot(A, upright), dot(A, F));
+    a1 = vec3(dot(B, right), dot(B, upright), dot(B, F));
     p = w + (right * corner.x + upright * corner.y) * r * k;
   }
   gl_Position = vec4(dot(rows[0], vec4(p, 1.)), dot(rows[1], vec4(p, 1.)), dot(rows[2], vec4(p, 1.)), dot(rows[3], vec4(p, 1.)));
@@ -243,6 +252,8 @@ precision highp float;
 in vec2 q;
 in float high, soft;
 flat in vec4 self;
+flat in vec3 a0, a1;
+flat in float big;
 uniform vec3 lampWay, right, upright, lampHot, over, dusk, ink, eye;
 uniform vec4 look, sharp;
 uniform float stay;
@@ -255,18 +266,39 @@ void main() {
     o = vec4(vec3(.16, .055, .09) * a * .35, a) * stay;
     return;
   }
-  float edge = mix(.3, 1., soft);
-  float a = smoothstep(1., 1. - edge, d);
-  vec3 front = cross(right, upright);
-  vec3 N = normalize(right * q.x + upright * q.y + front * sqrt(max(0., 1. - d)));
+  vec3 front = cross(right, upright), N;
   vec3 flat3 = normalize(self.xyz - .5);
-  N = normalize(N + flat3 * .7);
+  float a, inner = 0.;
+  if (big > 2.5 && soft < .3) {
+    // near by it is a crystal: what is between four pairs of planes
+    vec3 a2 = cross(a0, a1), a3 = normalize(a0 + a1 * .8 + a2 * .6), n = vec3(0., 0., 1.);
+    vec2 e = q * 1.35;
+    float in0 = -9., out0 = 9.;
+    vec4 w = vec4(.74, .62 + .2 * self.x, .56 + .22 * self.y, .7);
+    for (int i = 0; i < 4; i++) {
+      vec3 s = i == 0 ? a0 : i == 1 ? a1 : i == 2 ? a2 : a3;
+      float d = s.z == 0. ? 1e-4 : s.z, m = -dot(s.xy, e) / d, r = w[i] / abs(d);
+      if (m + r < out0) { out0 = m + r; n = s * sign(d); }
+      in0 = max(in0, m - r);
+    }
+    float far = out0 - in0;
+    a = clamp(far * big * .5, 0., 1.);
+    if (a < .02) discard;
+    N = normalize(right * n.x + upright * n.y + front * n.z);
+    inner = clamp(far * .6, 0., 1.);
+  } else {
+    a = smoothstep(1., 1. - mix(.3, 1., soft), d);
+    N = normalize(right * q.x + upright * q.y + front * sqrt(max(0., 1. - d)));
+    N = normalize(N + flat3 * .7);
+  }
   float nl = max(0., dot(N, lampWay));
   vec3 H = normalize(lampWay + front);
   float spark = pow(max(0., dot(normalize(flat3 + front * .45), H)), 60.);
   vec3 c = ink * (.55 + .9 * self.w);
   c = c * (over * 1.5 + lampHot * nl * 1.25) + dusk * .1 * max(0., N.y);
-  c += lampHot * (spark * 1.5 + pow(max(0., dot(N, H)), 24.) * .22);
+  // light that went in on one side glows on the other
+  c += ink * lampHot * inner * (.25 + .5 * max(0., -dot(N, lampWay) + .3)) * vec3(.6, 1.6, 1.1);
+  c += lampHot * (spark * 1.5 + pow(max(0., dot(N, H)), 24.) * mix(.22, .6, step(2.5, big)));
   a *= mix(1., .55, soft) * stay;
   o = vec4(finish(c) * a, a);
 }`;

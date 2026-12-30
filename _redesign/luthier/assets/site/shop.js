@@ -60,12 +60,7 @@ export function workshop(kit, full) {
   let list = [],
     dimRows = null;
 
-  function make(gathered, old) {
-    const { data, index, n } = gathered.done ? gathered.done() : gathered;
-    const t = old ?? { all: gl.createVertexArray(), corners: gl.createBuffer(), faces: gl.createBuffer() };
-    gl.bindVertexArray(t.all);
-    gl.bindBuffer(gl.ARRAY_BUFFER, t.corners);
-    gl.bufferData(gl.ARRAY_BUFFER, data, t.often ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+  function points() {
     const point = (i, size, type, norm, from) => {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i, size, type, norm, BYTES, from);
@@ -76,8 +71,17 @@ export function workshop(kit, full) {
     point(3, 4, gl.UNSIGNED_BYTE, true, 20);
     point(4, 3, gl.FLOAT, false, 24);
     point(5, 3, gl.BYTE, true, 36);
+  }
+  function make(gathered, old) {
+    const { data, index, n } = gathered.done ? gathered.done() : gathered;
+    const t = old ?? { all: gl.createVertexArray(), corners: gl.createBuffer(), faces: gl.createBuffer() };
+    gl.bindVertexArray(t.all);
+    gl.bindBuffer(gl.ARRAY_BUFFER, t.corners);
+    gl.bufferData(gl.ARRAY_BUFFER, data, t.often ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+    points();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, t.faces);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
+    t.many = null;
     gl.bindVertexArray(null);
     t.kind = index instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
     t.n = n;
@@ -90,6 +94,37 @@ export function workshop(kit, full) {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, t.data);
   }
 
+  // The place of a thing goes with its corners: one for all of them, or a list, one for each of many
+  const placed = (own) => {
+    for (let i = 0; i < 4; i++) gl.vertexAttrib4fv(6 + i, own.subarray(i * 4, i * 4 + 4));
+  };
+  function crowd(thing) {
+    if (!thing.many) {
+      thing.many = gl.createVertexArray();
+      thing.places = gl.createBuffer();
+      gl.bindVertexArray(thing.many);
+      gl.bindBuffer(gl.ARRAY_BUFFER, thing.corners);
+      points();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, thing.faces);
+      gl.bindBuffer(gl.ARRAY_BUFFER, thing.places);
+      for (let i = 0; i < 4; i++) {
+        gl.enableVertexAttribArray(6 + i);
+        gl.vertexAttribPointer(6 + i, 4, gl.FLOAT, false, 64, i * 16);
+        gl.vertexAttribDivisor(6 + i, 1);
+      }
+      gl.bindVertexArray(null);
+    }
+  }
+  function draw({ thing, own, n }) {
+    if (n) {
+      gl.bindVertexArray(thing.many);
+      gl.drawElementsInstanced(gl.TRIANGLES, thing.n, thing.kind, 0, n);
+      return;
+    }
+    placed(own);
+    gl.bindVertexArray(thing.all);
+    gl.drawElements(gl.TRIANGLES, thing.n, thing.kind, 0);
+  }
   const values = { timber: wood, holes, sheet, waves };
   return {
     full,
@@ -102,6 +137,14 @@ export function workshop(kit, full) {
       own.set(place);
       own.set([left, glow, haze, swing], 12);
       list.push({ thing, own, dim: dim && !air && left > 0.5, clear: air || left < 1, two });
+    },
+    // the same thing in many places: rows of 16 numbers, n of them
+    crowd(thing, places, n, { dim = true } = {}) {
+      if (!n) return;
+      crowd(thing);
+      gl.bindBuffer(gl.ARRAY_BUFFER, thing.places);
+      gl.bufferData(gl.ARRAY_BUFFER, places.subarray(0, n * 16), gl.DYNAMIC_DRAW);
+      list.push({ thing, n, dim, clear: false });
     },
     start() {
       list = [];
@@ -126,11 +169,9 @@ export function workshop(kit, full) {
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1.6, 3);
       kit.use(dim, { dim: dimRows });
-      for (const { thing, own, dim: throws } of list) {
-        if (!throws) continue;
-        gl.uniform4fv(dim.where.own.at, own);
-        gl.bindVertexArray(thing.all);
-        gl.drawElements(gl.TRIANGLES, thing.n, thing.kind, 0);
+      for (const q of list) {
+        if (!q.dim) continue;
+        draw(q);
       }
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -147,12 +188,11 @@ export function workshop(kit, full) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.enable(gl.CULL_FACE);
       gl.depthMask(true);
-      for (const { thing, own, clear, two } of list) {
-        gl.uniform4fv(solid.where.own.at, own);
+      for (const q of list) {
+        const { clear, two } = q;
         if (two) gl.disable(gl.CULL_FACE);
         if (clear) gl.depthMask(false);
-        gl.bindVertexArray(thing.all);
-        gl.drawElements(gl.TRIANGLES, thing.n, thing.kind, 0);
+        draw(q);
         if (two) gl.enable(gl.CULL_FACE);
         if (clear) gl.depthMask(true);
       }
