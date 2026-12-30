@@ -570,7 +570,8 @@ html[data-starting] .exits.exits.exits button {
   margin: 0 auto;
   padding: 0;
   max-width: 55rem;
-  position: static;
+  position: relative;
+  inset: auto;
   mix-blend-mode: normal;
 }
 #first-view strong {
@@ -642,6 +643,10 @@ html[data-starting] .exits.exits.exits button {
 }
 #first-view .loader {
   animation: loader-in 0.3s 0.25s both;
+}
+/* whatever it draws, the words stand on top of it */
+#first-view :is(.name-first, .first-note) {
+  z-index: 1;
 }
 @keyframes loader-in {
   from {

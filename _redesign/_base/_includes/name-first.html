@@ -71,7 +71,7 @@
     set(aim, DRIFT, 'linear(' + steps(first).map(function (k) { return k[1].toFixed(3) + ' ' + k[0] * 100 + '%'; }).join(', ') + ')');
   }
   // The scripts are what takes long on a slow line. The page knows what they weigh together.
-  var weight = +view.dataset.weight, got = 0, seen = {}, arrivals;
+  var weight = +view.dataset.weight || 0, got = 0, seen = {}, arrivals;
   function arrived(list) {
     list.forEach(function (e) {
       if (!/\/remix\/.*\.m?js$/.test(e.name) || seen[e.name]) return;
@@ -83,13 +83,24 @@
   }
 
   /* ---- when it opens ---- */
-  var over = false, up = false, begun = performance.now(), timers = [], watching = new MutationObserver(check);
+  var over = false, up = false, quiet = 0, begun = performance.now(), timers = [], watching = new MutationObserver(check);
   function check() {
     if (root.matches(UP)) ready();
     // The canvas can refuse a context after load, even when the browser has WebGL. Check again when the scene removes its starting class.
     else if (d.readyState === 'complete') loaded();
   }
-  function loaded() { if (!root.matches('.js, .deep, .developing')) finish(); }
+  // The page has loaded and no scene has said a word. On a slow line its scripts may still be on the way, and a slow device may
+  // be busy with them. Only when nothing has happened for a while is there no scene to wait for.
+  function loaded() {
+    if (held) return root.matches('.js, .deep, .developing') || finish();
+    if (quiet || over) return;
+    var n = 0, was = -1;
+    quiet = setInterval(function () {
+      n = got === was && got >= weight * 0.9 && !root.matches('.js, .deep, .developing') ? n + 1 : 0;
+      was = got;
+      if (n > 9) finish();
+    }, 300);
+  }
   function broken(e) { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') open(); }
   // A script that breaks may have been the scene. Give the rest a moment to show that it wasn't
   function wrong(e) { if (e.message && !up) timers.push(setTimeout(function () { if (!up) open(); }, 3000)); }
@@ -143,6 +154,7 @@
     watching.disconnect();
     if (arrivals) arrivals.disconnect();
     timers.forEach(clearTimeout);
+    clearInterval(quiet);
     d.removeEventListener('focusin', outside);
     removeEventListener('error', broken, true);
     removeEventListener('error', wrong);
