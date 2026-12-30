@@ -12,6 +12,8 @@ import { clip, max, min, abs } from './paintbox.js';
 const DT = 1 / 30,
   DOTS = { full: 2600000, light: 296000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
+  SLOW = 45, // ms: so long a picture has kept everything waiting
+  SPARE = 20, // ms: then nothing is drawn for a moment
   BEHIND = 240, // and while the loader is in front of them
   PLAYS = 200, // ms: the first pictures have the card to themselves
   LATE = 1000; // ms: a card that says nothing for so long is asked again
@@ -48,6 +50,8 @@ export async function drive(gl, canvas, plan) {
   let lost = false,
     dirty = true,
     fence = null,
+    busy = false,
+    free = 0,
     sent = 0,
     last = 0,
     was = 0,
@@ -232,7 +236,15 @@ export async function drive(gl, canvas, plan) {
   function frame(now) {
     if (lost) return false;
     if (dirty) measure();
-    if (level.now !== 'full' && now - last < APART) return;
+    if (level.now !== 'full') {
+      // a weak phone gets time for the finger after each picture, and more of it after one that took long
+      if (busy) {
+        busy = false;
+        free = now - last > SLOW ? now + SPARE : 0;
+        return;
+      }
+      if (now < free || now - last < APART) return;
+    }
     if (fence) {
       if (now - sent < LATE && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return drawn(now, true);
       gl.deleteSync(fence);
@@ -248,6 +260,7 @@ export async function drive(gl, canvas, plan) {
     paint();
     fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     sent = now;
+    busy = true;
     drawn(now);
   }
   function go() {
