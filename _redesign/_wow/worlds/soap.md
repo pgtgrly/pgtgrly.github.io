@@ -11,13 +11,13 @@ The physics is true and beautiful, and it never uses the one thing everybody kno
 
 ## Now
 
-Today a visitor sees words on black: no name and no picture. With it switched on: letters bent from wire over a copper tub, each holding a film of moving rainbow, then rings, a cube and a spiral of film in an old wash house, and links in a raft of bubbles.
+Letters bent from wire over a copper tub, each holding a film of moving rainbow, then rings, a cube and a spiral of film in an old wash house, and links in a raft of bubbles.
 
 **Weak:** First the fault: the scene is switched off for everybody. Beyond that, films shimmer but nothing happens: the name hangs in grey light, half way places are an empty dark room, the app is a small sign in a film above the words, and the hint promises a bubble that is easy to miss.
 
 **Keep:** The real film colours, the raft of bubbles as links, copper Botch and enamel Fetch in the tub, the shutters opening on a garden.
 
-**What was lost since 26 December, and what to give back:** No picture at all since 29 December: commit e3a0d83b, a tidy-up of 28 style files, cut a rule in half, so `.world` is hidden with `!important` (SINCE.md, part 1, has the lines to put back). Otherwise little changed since 26 December: a tap blows the bubble that a held finger used to blow.
+**What was lost since 26 December, and what to give back:** The missing picture of 29 December is mended (SINCE.md, part 1). Otherwise little changed since 26 December: a tap blows the bubble that a held finger used to blow.
 
 ## The idea
 

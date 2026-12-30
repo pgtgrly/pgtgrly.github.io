@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # Every world wow, also on a weak phone
 
-This is the plan for the next round on the 147 worlds at pranavgarg.in/remix, on how the apps appear in them and on their own pages, and on speed. It is written for a Claude Code session that has only this repo. It was made from `master` at `42a04c11` (29 December 2026). Nothing in it is built yet.
+This is the plan for the next round on the 147 worlds at pranavgarg.in/remix, on how the apps appear in them and on their own pages, and on speed. It is written for a Claude Code session that has only this repo. It was made from `master` at `42a04c11` (29 December 2026). Only one thing in it is done: the four broken rules, on `master` since `a2c97493` (30 December). Start from that commit or a newer one.
 
 PG's own words:
 
@@ -33,7 +33,7 @@ PG's own words:
 
 ## The order of work
 
-1. **The four broken rules** in SINCE.md, part 1: soap and kabuto show no picture today. Then **S0 to S3** in SPEED.md: the counter, the paper tiles, the fair test for weak phones, and weak phones get worlds they can run. Small, and every visitor feels them.
+1. **The test that would have caught the four broken rules** (SINCE.md, part 1; the rules themselves are mended). Then **S0 to S3** in SPEED.md: the counter, the paper tiles, the fair test for weak phones, and weak phones get worlds they can run. Small, and every visitor feels them.
 2. **The first two worlds: sunbeam and heliostat.** Build the shared parts `levels`, `ahead`, `toys`, `sheets`, `lamp`, `swarm` and `flight` for them, not before them and not for all 147 at once. **Then stop and let PG see both on a real phone.** The answer changes the rest.
 3. **Four more: lanterns, garden, pneumatic, nesting.** They bring in `grid`, `softname` and the baking tool. After these six all shared parts exist and have been used at least once.
 4. **The rest of the speed work,** S4 to S9, and the give-back list in SINCE.md. Both can run beside step 3, since they touch other files.
