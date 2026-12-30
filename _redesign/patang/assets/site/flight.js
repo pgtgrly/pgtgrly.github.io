@@ -1,0 +1,89 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// Where the kite with the name is: how far down the page somebody is, and how long ago they came. It begins with a dive that is
+// caught by one tug. After that it flies in front of the eye all the way, so there is always something to follow.
+import { clip, ease, mix, sin, cos, PI, TAU } from './paintbox.js';
+
+const { exp } = Math;
+
+export const HALF = 1.8; // metres, from its middle to its nose
+export const CAUGHT = 1.05; // seconds after somebody came: the tug that stops it
+const DIVE = 0.22,
+  UP = 1.25; // seconds that it takes to climb to where it belongs
+// [u, across, up (-1 to 1 in the picture), how many times as far away as at the beginning, roll in turns, nose away from the eye]
+const WAY = [
+  [0, 0, 0.27, 1, 0, 0.16],
+  [0.14, 0.06, 0.3, 1.5, 0.03, 0.3],
+  [0.34, 0.16, 0.34, 3.6, 0.06, 0.45],
+  [0.54, 0.05, 0.02, 3.2, 0.42, 0.5],
+  [0.76, -0.1, -0.12, 4.4, 0.52, 0.5],
+  [0.92, 0.2, 0.4, 6, 0.9, 0.4],
+  [1, 0.6, 0.74, 8, 1, 0.3],
+  [1.3, 0.2, 0.55, 6, 1.06, 0.3],
+  [1.7, -0.35, 0.5, 7, 0.94, 0.3],
+  [2, -0.58, 0.74, 8, 1, 0.3],
+  [2.4, 0.1, 0.62, 7, 1.05, 0.3],
+  [2.7, 0.3, 0.66, 8, 0.95, 0.3],
+  [3, 0.6, 0.76, 8.5, 1, 0.3],
+  [3.4, 0.2, 0.62, 9, 1.04, 0.3],
+  [4, 0.7, 0.88, 10, 1, 0.3],
+];
+const at = (u, n) => {
+  let i = 0;
+  while (i < WAY.length - 2 && u > WAY[i + 1][0]) i++;
+  return mix(WAY[i][n], WAY[i + 1][n], ease((u - WAY[i][0]) / (WAY[i + 1][0] - WAY[i][0])));
+};
+
+// `eye`: the camera as it stands. `now`: seconds that pass, for the wind. Gives what namekite.js wants, and where the string ends
+export function flight({ u, t, now, eye, wide, jump = 0, calm }) {
+  // it fills the window from side to side, or as much of its height as the words leave free
+  const near = Math.max(HALF / (0.94 * eye.across), HALF / (mix(0.44, 0.66, wide) * eye.high)),
+    free = calm ? 0 : 1;
+  let x = at(u, 1),
+    y = at(u, 2) + wide * 0.03 * (1 - ease(u * 4)),
+    far = near * at(u, 3),
+    roll = at(u, 4) * TAU,
+    nod = at(u, 5),
+    yaw = 0,
+    billow = 0.45,
+    shake = 0.25;
+  // the wind
+  const w = free * (1 - 0.4 * ease(u * 3));
+  x += w * (0.018 * sin(now * 0.9) + 0.01 * sin(now * 2.1 + 1));
+  y += w * (0.012 * sin(now * 1.3 + 2) + 0.05 * jump);
+  roll += w * (0.045 * sin(now * 0.9 + 0.8) + 0.02 * sin(now * 2.6));
+  yaw += w * 0.14 * sin(now * 0.7 + 1.9);
+  nod += w * 0.05 * sin(now * 1.7) + 0.22 * jump;
+  billow += w * 0.25 * sin(now * 1.9) + 0.9 * jump;
+  shake += 0.8 * jump;
+  if (t < 5 && u < 0.5) {
+    if (t < CAUGHT) {
+      // far up it loses the wind and comes down, spinning, towards the eye
+      const k = clip((t - DIVE) / (CAUGHT - DIVE)),
+        fast = k * k * (0.35 + 0.65 * k),
+        high = 90,
+        deep = near * 0.36;
+      far = 1 / mix(1 / high, 1 / deep, fast);
+      x = mix(0.42 + 0.03 * sin(t * 30), -0.04, ease(k)) + 0.42 * sin(k * PI) * (1 - k);
+      y = mix(0.56, -0.06, k * k);
+      roll = 0.5 * sin(t * 26) * (1 - k) + k * k * TAU * 2.42;
+      nod = mix(0.3, -0.25, k);
+      yaw = 0.7 * sin(k * 9);
+      shake = 1;
+      billow = 0.2;
+    } else {
+      // the string is tight: it stands still in the air for a moment, fills with wind, and climbs
+      const s = t - CAUGHT,
+        k = clip((s - 0.1) / UP),
+        spring = exp(-s * 3.1);
+      far = mix(near * 0.36, far, 1 - (1 - k) ** 3) * (1 + 0.1 * spring * sin(s * 9) * k);
+      x = mix(-0.04, x, ease(k)) + 0.05 * spring * sin(s * 11);
+      y = mix(-0.06, y, ease(k * 1.2)) + 0.06 * spring * sin(s * 7.5);
+      roll += 0.42 * TAU * exp(-s * 5.2) * cos(s * 9) + 0.12 * spring * sin(s * 12);
+      nod += -0.42 * exp(-s * 4) + 0.35 * spring * sin(s * 8);
+      yaw += 0.3 * spring * sin(s * 10);
+      billow += 2.2 * exp(-s * 3) * Math.min(1, s * 12);
+      shake += 1.2 * exp(-s * 2.4);
+    }
+  }
+  return { x, y, far, half1: HALF, roll, nod, yaw, billow, shake, mid: eye.place(x, y, far) };
+}
