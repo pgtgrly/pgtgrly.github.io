@@ -35,7 +35,9 @@ export default async function ({ b, site, name, job, out }) {
     await page.goto(`${site}/remix/worlds/${name}/${job.ask ?? ''}`, { waitUntil: 'commit' });
     await wait(700); await page.screenshot({ path: `${out}/${name}-0.jpg`, type: 'jpeg', quality: 70, timeout: 30000 }).catch(() => {});
     const up = await page.waitForFunction(() => /\b(lit|live|ready|inked|painted|driving|filmed|deep|drawn)\b/.test(document.documentElement.className) && !document.documentElement.matches('.developing') && performance.now(), null, { timeout: 60000, polling: 50 }).then((h) => h.jsonValue(), () => null);
-    await wait(9000);
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-loading'), null, { timeout: 90000, polling: 100 }).catch(() => {});
+    const opened = await page.evaluate(() => Math.round(performance.getEntriesByName('opened')[0]?.startTime ?? -1));
+    await wait(5000);
     await page.screenshot({ path: `${out}/${name}-1.jpg`, type: 'jpeg', quality: 70, timeout: 30000 }).catch(() => {});
     const rest = await page.evaluate(() => Math.round(performance.now()));
     const walk = [];
@@ -48,6 +50,6 @@ export default async function ({ b, site, name, job, out }) {
       }, [i, 14]));
     }
     const S = await page.evaluate(() => ({ ...__m, res: performance.getEntriesByType('resource').map((r) => [r.name.replace(location.origin, '').replace('/remix/', ''), Math.round(r.startTime), Math.round(r.responseEnd), r.encodedBodySize]), end: Math.round(performance.now()), tall: document.documentElement.scrollHeight / innerHeight }));
-    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, up: up && Math.round(up), rest, walk, ...S }));
+    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, up: up && Math.round(up), opened, rest, walk, ...S }));
   } finally { await context.close().catch(() => {}); }
 }
