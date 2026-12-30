@@ -11,7 +11,7 @@
 .arm i::before { content: ''; position: absolute; left: -0.3rem; top: -0.4rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #a5392c; animation: cuts 0.13s infinite alternate linear; will-change: transform; }
 @keyframes cuts { from { transform: translateY(-1px); } to { transform: translateY(2px) scale(0.86); } }
 .nr { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 0.25rem 0.7rem; background: #ece2cb; border: 1px solid #2f4a3e; border-radius: 1.4rem; font: 700 1.05rem/1.2 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; color: #a5392c; white-space: nowrap; }
-.nr::before { counter-reset: n var(--n); content: 'PG 0000' counter(n, decimal-leading-zero); }
+.nr::before { counter-reset: n min(var(--n), 99); content: 'PG 0000' counter(n, decimal-leading-zero); }
 #first-view[data-open] .loader { animation: turns 0.62s both cubic-bezier(0.6, 0, 1, 0.7); }
 @keyframes turns { to { transform: perspective(70rem) rotateY(90deg); } }
 </style>

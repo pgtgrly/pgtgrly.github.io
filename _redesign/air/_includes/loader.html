@@ -7,8 +7,8 @@
 .waves { opacity: calc(0.25 + var(--p) * 0.75); }
 .fork { position: absolute; left: calc(50% - 3.4rem); top: calc(27svh - 7rem); width: 6.8rem; height: 17rem; }
 .fork b { position: absolute; top: 0; width: 1.1rem; height: 10rem; border-radius: 0.55rem 0.55rem 0 0; background: linear-gradient(90deg, #6a748c, #f4f8ff 34%, #a9b4cc 60%, #4a5268); transform-origin: 50% 100%; animation: hums 0.07s infinite alternate linear; will-change: transform; }
-.fork b:first-child { left: 0.9rem; --to: -1.3deg; }
-.fork b:nth-child(2) { right: 0.9rem; --to: 1.3deg; }
+.fork b.l { left: 0.9rem; --to: -1.3deg; }
+.fork b.r { right: 0.9rem; --to: 1.3deg; }
 @keyframes hums { to { transform: rotate(var(--to)); } }
 .fork u { position: absolute; left: 0.9rem; right: 0.9rem; top: 9.4rem; height: 2.6rem; border: 1.1rem solid #a9b4cc; border-top: 0; border-radius: 0 0 2.5rem 2.5rem; box-sizing: border-box; }
 .fork u::after { content: ''; position: absolute; left: calc(50% - 0.5rem); top: 1.4rem; width: 1rem; height: 4.6rem; border-radius: 0 0 0.5rem 0.5rem; background: linear-gradient(90deg, #6a748c, #dfe7f8 40%, #59627a); }
@@ -17,4 +17,4 @@
 @keyframes blast { from { transform: scale(0.05); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
 #first-view[data-open] { animation: loader-out 0.45s 0.25s both; }
 </style>
-<div class="art"><div class="waves goes"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div><div class="fork"><s class="goes"></s><b></b><b></b><u></u></div></div>
+<div class="art"><div class="waves goes"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div><div class="fork"><s class="goes"></s><b class="l"></b><b class="r"></b><u></u></div></div>

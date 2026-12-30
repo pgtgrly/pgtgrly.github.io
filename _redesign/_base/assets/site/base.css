@@ -658,6 +658,9 @@ html[data-starting] .exits.exits.exits button {
 #first-view:has(.l-art) .name-first {
   margin-top: var(--words, 37svh);
 }
+#first-view:has(.l-art) .first-note {
+  background: none;
+}
 #first-view .l-art {
   position: absolute;
   inset: 0;
@@ -672,6 +675,7 @@ html[data-starting] .exits.exits.exits button {
 }
 #first-view .l-art svg {
   display: block;
+  max-width: none;
   overflow: visible;
 }
 #first-view .l-box > svg {
