@@ -122,7 +122,6 @@ function lay() {
   zone(f.y + 6, f.bottom, wide);
   ends = f.bottom - 16;
   road.sort((p, q) => p.y - q.y);
-  draw();
 }
 
 // The two edges at a height, with soft bends between one stretch and the next.
@@ -135,7 +134,12 @@ function edges(y) {
 }
 
 // The road itself never changes while one scrolls, so it is one drawing in the page, behind the words.
-function draw() {
+// It is only drawn again when it runs another way.
+let drawn = '';
+function draw(wide, high) {
+  const way = JSON.stringify([wide, high, ends, badge?.y, road]);
+  if (way === drawn) return;
+  drawn = way;
   let svg = $('.road');
   if (!svg) {
     svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -143,7 +147,6 @@ function draw() {
     svg.setAttribute('aria-hidden', 'true');
     document.body.prepend(svg);
   }
-  const high = Math.ceil(box($('main')).bottom);
   const from = road[0].y;
   const [l, r] = [[], []];
   for (let y = from; y <= ends + 40; y += 14) {
@@ -160,7 +163,7 @@ function draw() {
     for (let x = a + 14 + lay() * 30; x < b - 16; x += 40 + lay() * 90)
       stones.push(`M${x.toFixed(0)} ${(y + lay() * 18).toFixed(0)}h${(6 + lay() * 13).toFixed(0)}`);
   }
-  svg.setAttribute('width', document.documentElement.clientWidth);
+  svg.setAttribute('width', wide);
   svg.setAttribute('height', high);
   svg.innerHTML =
     `<path d="${path}" fill="none" stroke="#3a51a6" stroke-width="10" stroke-linejoin="round"/><path d="${path}" fill="#1b2b66"/>` +
@@ -633,9 +636,24 @@ function count() {
   c.fillText(String(n), at, y + high * 0.04);
 }
 
+// Nobody has to find out by himself what a tap does: the magnet shows it once, on the headline. It waits until the page
+// has its pictures and the crowd has run smoothly for a moment, so it never falls into the busiest second of all.
+let since = 0;
+let even = 0;
+function greet(dt) {
+  since += dt;
+  even = dt < (power.level === 'light' ? 0.045 : 0.024) ? even + 1 : 0;
+  if (since < 1.1 || (since < 4 && (document.readyState !== 'complete' || even < 12))) return;
+  used = true;
+  if (scroll.y > innerHeight * 0.3) return;
+  const b = box($('#hero-title'));
+  attract(Math.min(b.x + b.w * 0.5, innerWidth * 0.62), b.y + b.h * 0.62);
+}
+
 function step(dt, now) {
   time = now;
   scrolled(dt);
+  if (!used) greet(dt);
   for (const g of gates) g.lit = Math.max(0, g.lit - dt * 2.4);
   if (pull) hold(dt);
   if (!pull) run(dt);
@@ -643,6 +661,7 @@ function step(dt, now) {
   picture();
 }
 
+// First everything is read, then everything is written, so the browser lays the page out once and not three times.
 function measure() {
   for (const l of titles) l.el.style.transform = '';
   lay();
@@ -650,15 +669,24 @@ function measure() {
     const b = box(l.el);
     Object.assign(l, { x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h });
   }
+  const page = [document.documentElement.clientWidth, Math.ceil(box($('main')).bottom)];
+  const screen = over(canvas);
   coins = [];
   reds = [];
   pull = null;
-  paint();
+  draw(...page);
+  paint(screen);
 }
 
-function paint() {
-  ({ c, ratio } = surface(canvas, ...over(canvas)));
-  cast = troop(size, ratio);
+// The canvas and the sheet of figures are only made again when they need another size.
+let made = '';
+function paint(screen = over(canvas)) {
+  const now = [screen, size, power.level, devicePixelRatio].join();
+  if (now !== made) {
+    made = now;
+    ({ c, ratio } = surface(canvas, ...screen));
+    cast = troop(size, ratio);
+  }
   stand();
 }
 
@@ -674,7 +702,7 @@ function stand() {
 }
 
 shaped(measure);
-on(paint);
+on(() => paint());
 addEventListener('scroll', stand, { passive: true });
 document.fonts?.load?.('40px "Alfa Slab One"').then(stand);
 lead = where();
@@ -685,9 +713,3 @@ taps((x, y) => {
   if (power.level !== 'still') attract(x, y + scrollY);
   go.wake();
 });
-// Nobody has to find out by himself what a tap does: the magnet shows it once, on the headline.
-setTimeout(() => {
-  if (used || scroll.y > innerHeight * 0.3 || power.level === 'still') return;
-  const b = box($('#hero-title'));
-  attract(Math.min(b.x + b.w * 0.5, innerWidth * 0.62), b.y + b.h * 0.62);
-}, 1100);
