@@ -336,11 +336,12 @@ export async function hang() {
       [`/assets/site/dusk${dusk}.webp`, (t) => (made[0].dim = t)],
       [`/assets/site/fire${dusk}.webp`, (t) => (fire = t)],
       [`${HERE}fetch.webp`, (t) => (pup = t), gl.RGBA],
-      ...all.slice(1).map((p, i) => {
-        const [state] = p.states;
-        return [`${HERE}${now}-${p.name}-${state}.webp`, (t) => (made[i + 1][state] = t)];
-      }),
-      [`${HERE}${now}-5-lit.webp`, (t) => (made.find((p) => p.u === 5).lit = t)],
+      // asleep and awake. Whoever walks finds all of it there: a picture that comes later makes the page stand still
+      ...all.flatMap((p, i) =>
+        p.states
+          .filter((state) => p.u || state === 'lit') // the gate asleep is the first picture of all
+          .map((state) => [`${HERE}${now}-${p.name}-${state}.webp`, (t) => (made[i][state] = t)]),
+      ),
     ];
     const coming = asks.map(([url]) => picture(url));
     for (const image of coming) image.catch(() => {}); // it is heard of below
@@ -365,20 +366,6 @@ export async function hang() {
     }
     for (const p of walls) for (const t of [p.dim, p.lit]) if (t) gl.deleteTexture(t);
     [walls, way] = [made, now];
-    // the way back, with the lights on, can come later
-    (async () => {
-      await window.loading?.opened;
-      await breath(900); // the first frames have the card to themselves
-      for (const p of made) {
-        if (p.lit || mine !== turn) continue;
-        await breath(250);
-        const image = await picture(`${HERE}${now}-${p.name}-lit.webp`);
-        // not while somebody is walking: handing a picture over takes a moment
-        for (let n = 0; n < 12 && u !== null && abs(where() - u) > 0.003; n++) await breath(150);
-        if (mine === turn) p.lit = texture(image);
-        ask();
-      }
-    })().catch(() => {});
   }
 
   /* one frame */

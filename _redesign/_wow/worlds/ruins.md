@@ -30,8 +30,9 @@ A huge ruined gate stands in dark water, with the name in blue and gold tile ove
 - **Light level:** the same walk through eleven pictures of the real city (`_src/prints.mjs`, `assets/site/prints/`, `prints.js`), asleep and awake. Each knows how far away everything in it is, so you can walk into it, and the light runs over it by the true distance from the star. No more engraving.
 - **Seen in Chrome on an M2 Mac:** both levels at 390 by 844, 360 by 640, 768 by 1024, 844 by 390 and 1280 by 800; the still level at 360 by 640.
 - **Numbers there, 390 by 844:** first picture of the city 0.4 to 2.1 s (before: 1.3 s on a quiet machine, 6 to 25 s on a busy one); light level 0.2 to 0.9 s; both levels 16.7 ms a frame while scrolling, 18.6 at worst for 95 in 100. Files came from memory, so the network is not in it.
-- **Weight:** the full level loads about 0.7 MB more than before. The light level loads about 0.8 MB before the page lets go, and 0.5 MB after that.
-- **Not tested:** a real phone, a weak one above all; Safari; Firefox; a slow network; the full check in a browser.
+- **Weight:** the full level loads about 0.7 MB more than before. The light level loads about 1.3 MB, all of it before the page lets go.
+- **The full check in a browser** without a graphics card: right at every size, for every button, the long lists, the lock and the limits for a weak phone.
+- **Not tested:** a real phone, a weak one above all; Safari; Firefox; a slow network.
 - **Open:** `worlds check --read` finds 50 files that are not code, the pictures and the stones. `signs.js`, `words3.js`, `etching.js`, `relief.js` and `seal.js` are no longer used and can go.
 
 ## The idea
