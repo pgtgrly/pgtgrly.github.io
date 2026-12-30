@@ -27,7 +27,7 @@ flat in int room;
 flat in float letter;
 in vec3 inside, along, across;
 in vec2 level;
-in float next;
+in float next, glass;
 uniform sampler2D relief;
 #endif
 uniform vec3 eye, sun, up[ROOMS], down[ROOMS], ray[ROOMS];
@@ -72,20 +72,27 @@ void main() {
     float on = inside.z * step(max(abs(q.x), abs(q.y)), 1.0);
     vec2 g = (h.yz - 0.5) * on;
     vec2 t = vec2(g.x * level.x - g.y * level.y, g.x * level.y + g.y * level.x);
-    N = normalize(N - (across * t.x + along * t.y) * 2.3);
-    c.rgb *= mix(1.0, mix(0.5, 1.3, smoothstep(0.12, 0.6, h.x)), on * smoothstep(0.0, 0.1, h.x));
-    rough = mix(rough, 0.1, h.x * on);
-    open *= 1.0 - 0.6 * on * smoothstep(0.0, 0.25, h.x) * (1.0 - smoothstep(0.25, 0.7, h.x));
+    N = normalize(N - (across * t.x + along * t.y) * 1.5);
+    // rubbed bright on top, dull and dark in the hollow around it
+    float top = smoothstep(0.35, 0.85, h.x), foot = smoothstep(0.04, 0.3, h.x) * (1.0 - smoothstep(0.35, 0.7, h.x));
+    c.rgb *= mix(vec3(1.0), mix(vec3(1.0, 0.93, 0.82), vec3(1.16, 1.1, 1.0), top) * (1.0 - 0.42 * foot), on);
+    rough = mix(rough, mix(0.42, 0.13, top), on * max(top, foot));
   }
-  float edge = dot(N, V);
-  there = clamp(dot(normalize(Nn), V) / max(fwidth(dot(normalize(Nn), V)), 0.02) + 0.5, 0.0, 1.0);
+  bool facingFront = dot(normalize(Nn), V) > 0.0;
+  if (glass > 0.5) there = 1.0;
+  else there = clamp(dot(normalize(Nn), V) / max(fwidth(dot(normalize(Nn), V)), 0.02) + 0.5, 0.0, 1.0);
 #endif
 #ifndef PIPE
   // a glow of one stands for the small sheet that changes while it is looked at
   bool lively = paint.a > 0.995;
   if (stuff.w > 0.75) {
     vec4 ink = lively ? texture(live, uv) : texture(print, uv);
-    c.rgb = c.rgb * (1.0 - ink.a) + ink.rgb * ink.rgb / max(ink.a, 0.01);
+    // white stands for no paper: only the print is seen
+    if (min(c.r, min(c.g, c.b)) > 0.99) {
+      if (ink.a < 0.02) discard;
+      there = ink.a;
+      c.rgb = ink.rgb * ink.rgb / max(ink.a * ink.a, 0.01);
+    } else c.rgb = c.rgb * (1.0 - ink.a) + ink.rgb * ink.rgb / max(ink.a, 0.01);
   }
 #endif
   float facing = max(dot(N, V), 0.0), sunny = dot(N, sun);
@@ -106,9 +113,23 @@ void main() {
   vec3 H = normalize(V + sun);
   float a = max(rough * rough, 0.012), nh = max(dot(N, H), 0.0), d = nh * nh * (a * a - 1.0) + 1.0;
   float spark = min(a * a / (PI * d * d) * 0.25, 9.0) * max(sunny, 0.0) * s;
+#ifdef PIPE
+  if (glass > 0.5) {
+    // glass shows its edges, and the window in long streaks. From inside it is seen from behind
+    vec3 M = facingFront ? N : -N;
+    float rim = 1.0 - max(dot(M, V), 0.0);
+    vec3 r = mirror(reflect(-V, M), 0.12);
+    float streak = smoothstep(0.55, 1.6, max(r.r, max(r.g, r.b)));
+    vec3 tint = mix(vec3(0.42, 0.80, 0.78), vec3(0.93, 1.0, 0.98), rim * rim);
+    float thick = 0.10 + 0.55 * pow(rim, 2.6) + 0.6 * streak + spark * 0.3;
+    vec3 seen = sqrt(min(mix(tint * (0.55 + 0.45 * s), r, 0.35 + 0.5 * streak), vec3(1.0)));
+    o = vec4(seen, clamp(thick, 0.0, 0.92) * there);
+    return;
+  }
+#endif
   vec3 light = body + f * (shine + ray[room] * spark) + c.rgb * (paint.a > 0.995 ? 0.0 : paint.a) * 1.6;
   float far = clamp((haze.w - P.z) * 0.00022, 0.0, 0.92);
-  light = mix(light, haze.rgb, far * step(P.z, haze.w));
+  light = mix(light, haze.rgb, far * step(P.z, haze.w) * (1.0 - step(0.55, paint.a)));
   light = light / (1.0 + max(light - 0.75, 0.0) * 0.55);
   o = vec4(sqrt(light), there);
 }`;
@@ -157,7 +178,7 @@ uniform float apart;
 flat out float letter;
 out vec3 inside, along, across;
 out vec2 level;
-out float next;
+out float next, glass;
 void main() {
   vec4 p = mix(p0, p1, at.y), a = mix(a0, a1, at.y), b = mix(b0, b1, at.y);
   vec3 n = normalize(mix(n0.xyz, n1.xyz, at.y)), t = normalize(mix(t0.xyz, t1.xyz, at.y)), s = cross(t, n);
@@ -183,6 +204,7 @@ void main() {
   uv = vec2(0.0);
   air = 1.0;
   room = int(n0.w);
+  glass = mix(t0.w, t1.w, at.y);
   next = clamp(mix(n0.w, n1.w, at.y) - float(room), 0.0, 1.0);
   gl_Position = seen(P);
 }`;

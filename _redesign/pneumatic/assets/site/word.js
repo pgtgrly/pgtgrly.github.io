@@ -229,7 +229,7 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
           p[1] -= land > 0 ? (r.h * wob) / 2 : 0;
           flat(p, r.w * (1 + wob * 0.7) * mix(0.5, 1, ease(t * 3)), r.h * (1 - wob) * mix(0.5, 1, ease(t * 3)), -u * TAU * 1.25, [1, 0, 0], [0, 1, 0]); // prettier-ignore
           seen = r.w / l.p.w;
-          l.glow = land > 0 ? 0.22 + 0.5 * Math.exp(-land * 2.4) : 0;
+          l.glow = land > 0 ? 0.34 + 0.4 * Math.exp(-land * 2.4) : 0;
           l.room = 4;
         } else {
           const [c, d] = [cos(l.lean), sin(l.lean)];

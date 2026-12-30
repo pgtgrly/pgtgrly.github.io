@@ -37,7 +37,7 @@ export function front(k) {
   marks.forEach((m, i) => {
     c.paint(TIN, { rough: 0.5, gloss: 0.5 });
     const s = m.size * (64 / 62);
-    c.at([m.x - m.dx, -(m.line - m.size * (22 - 0) / 62), 11.9 * e], () => c.sheet(s, s, cut('mark', i))); // prettier-ignore
+    c.at([m.x - m.dx, -(m.line - m.size * (22 - 0) / 62), 30 * e], () => c.sheet(s, s, cut('mark', i))); // prettier-ignore
   });
 
   /* ---- the ledge ---- */

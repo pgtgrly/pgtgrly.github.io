@@ -11,8 +11,7 @@
 import { cross, unit } from './lens.js';
 import { ease, mix, hypot } from './paintbox.js';
 
-const STEP = 11, // px between two slices
-  ROUND = 0.12; // px of an elbow's arc for each step of the first, finer count
+const ROUND = 0.12; // px of an elbow's arc for each step of the first, finer count
 const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
   plus = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k],
   dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -48,14 +47,15 @@ function rounded(list) {
   return out;
 }
 
-export function way(list) {
+// `step`: px between two slices
+export function way(list, step = 10) {
   const fine = rounded(list),
     lengths = [0];
   for (let i = 1; i < fine.length; i++)
     lengths.push(lengths[i - 1] + hypot(...minus(fine[i][0], fine[i - 1][0])));
   const long = lengths.at(-1),
-    n = Math.ceil(long / STEP),
-    step = long / n;
+    n = Math.ceil(long / step);
+  step = long / n;
   const slices = [];
   for (let k = 0, i = 0; k <= n; k++) {
     const d = k * step;

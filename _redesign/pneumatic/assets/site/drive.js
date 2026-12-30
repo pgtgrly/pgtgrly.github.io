@@ -215,11 +215,16 @@ export async function drive(gl, canvas, plan) {
   await breath();
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
-  else paint();
+  else {
+    plan.begin(s);
+    paint();
+  }
   root.classList.add('lit');
   root.classList.remove('developing');
   if (held) {
     window.photograph = photo;
+    // goes on from there, for a row of pictures
+    photo.on = (n) => (run(n), paint());
     document.title += ' ready';
   } else go();
 

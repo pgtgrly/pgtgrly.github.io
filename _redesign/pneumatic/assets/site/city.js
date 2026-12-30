@@ -16,12 +16,12 @@ export function roofs({ W, H, e, far, frames, last, wide, marks, eyeAtEnd }) {
     const some = marks.slice(a, b),
       gap = 0.2,
       all = some.reduce((n, m) => n + m.w / m.h + gap, 0),
-      room = wide ? min(W * 0.62, 900 * e) : r ? W * 0.6 : W - 34 * e,
+      room = wide ? min(W * 0.62, 900 * e) : r ? W * 0.52 : W - 74 * e,
       h = min(room / all, pic.h * (wide ? 0.2 : 0.135)),
       z = r ? -260 * e : -560 * e,
       k = (far - z) / far;
     let x = pic.x + (wide ? W * 0.05 : 17 * e);
-    const line = pic.y + pic.h * (wide ? 0.62 : r ? 0.72 : 0.47);
+    const line = pic.y + pic.h * (wide ? 0.62 : r ? 0.71 : 0.46);
     some.forEach((m, i) => {
       const w = (h * m.w) / m.h,
         sx = x + w / 2 + (h * gap) / 2,
@@ -50,7 +50,7 @@ export function city(k) {
   const [sl, sr] = [-W * 5, W * 6],
     z = -3400 * e,
     horizon = sill + H * 0.12;
-  const bands = [[H * 6, '#1c1346'], [H * 2.3, '#3a2468'], [H * 1.35, '#7a3a7c'], [H * 0.72, '#cf5c6c'], [H * 0.3, '#f79a56'], [0, '#ffc877'], [-H * 3, '#f0a070']]; // prettier-ignore
+  const bands = [[H * 6, '#0d0b2c'], [H * 2.1, '#1c164c'], [H * 1.45, '#3b2065'], [H * 0.95, '#7c2f72'], [H * 0.55, '#cf4f62'], [H * 0.25, '#f98a4c'], [0, '#ffc06a'], [-H * 3, '#f0a070']]; // prettier-ignore
   const faces = [];
   const first = c.count;
   for (const [y, colour] of bands) {
@@ -67,16 +67,16 @@ export function city(k) {
     c.paint(colour, { rough: 0.9 }).at([x, y - h / 2, z], () => c.box(w, h, w * 0.8, 0));
     if (!lit) return;
     // its windows, storey by storey
-    c.paint(colour, { rough: 0.9, glow: 0.35 });
+    c.paint('#ffffff', { rough: 0.9, glow: 0.3 });
     const side = w * 0.86;
     for (let q = 0; q < min(5, h / side); q++)
       c.at([x, y - side * (q + 0.56), z + w * 0.4 + 1], () => c.sheet(side, side, cut('windows')));
   };
   // three rows of houses, each more in the haze
   for (const [z, y, spread, n, colours, lit] of [
-    [-2500 * e, horizon + H * 0.2, 5.2, 34, ['#c2607a', '#b95876'], false],
-    [-1700 * e, horizon + H * 0.06, 4.2, 30, ['#94487a', '#8a4076'], true],
-    [-1050 * e, horizon - H * 0.09, 3.2, 24, ['#653471', '#5b2f6c'], true],
+    [-2500 * e, horizon + H * 0.2, 5.2, 34, ['#a8466c', '#9a3f68'], false],
+    [-1700 * e, horizon + H * 0.06, 4.2, 30, ['#6b2f68', '#602a64'], true],
+    [-1050 * e, horizon - H * 0.09, 3.2, 24, ['#40235a', '#381f54'], true],
   ])
     for (let i = 0; i < n; i++) {
       const w = ((spread * W) / n) * (0.7 + some() * 0.7) * max(1, 0.55 * (1000 / W)),
@@ -95,7 +95,7 @@ export function city(k) {
     const b = bone(),
       foot = r.at[1] - r.h / 2 - 9 * e,
       w = r.w + 13 * e * r.k,
-      colour = ['#3d2560', '#472a66', '#35205a'][i % 3];
+      colour = ['#2a1a4c', '#33205a', '#241646'][i % 3];
     c.on(0).paint(colour, { rough: 0.8, gloss: 0.2 });
     c.at([r.at[0], foot - H, r.at[2] - 26 * e], () => c.box(w, H * 2, 44 * e, 0));
     c.paint('#5d3677', { rough: 0.7 }).at([r.at[0], foot - 3 * e, r.at[2] - 22 * e], () =>
@@ -132,7 +132,7 @@ export function city(k) {
 
   /* ---- the heron on its vane ---- */
   const [vane, left, right, head] = [bone(), bone(), bone(), bone()];
-  const perch = [k.wide ? W * 0.9 : W - 50 * e, -(f.top + H * 0.17), -60 * e];
+  const perch = [k.wide ? W * 0.9 : 56 * e, -(f.top + 128 * e), -90 * e];
   const DARK = ['#2a1a4a', { rough: 0.45, gloss: 0.6 }],
     PALE = ['#e8dcf0', { rough: 0.55, gloss: 0.5 }];
   c.on(0)
@@ -209,7 +209,7 @@ export function city(k) {
         if (k.word.letters[i].is !== 'roof') h.want = 0;
         moves ||= Math.abs(h.want - h.lit) > 0.01;
         h.lit += (h.want - h.lit) * min(1, dt * 6);
-        set(h.b, stand([0, 0, 0]), [0, 0, 0, h.lit * 0.75 - 0.2]);
+        set(h.b, stand([0, 0, 0]), [0, 0, 0, h.lit * 0.55 - 0.2]);
       });
       blast = max(0, blast - dt * 3.4);
       joy = max(0, joy - dt * 0.7);

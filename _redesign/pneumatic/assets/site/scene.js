@@ -30,9 +30,10 @@ import { ease, max, min, mix, PI } from './paintbox.js';
 
 const canvas = document.querySelector('.world');
 const HOW = {
-  full: { sides: 44, shade: [1024, 1024], step: 1 },
-  light: { sides: 26, shade: [512, 768], step: 2 },
+  full: { sides: 44, shade: [1024, 1024], step: 1, slice: 6.5 },
+  light: { sides: 26, shade: [512, 768], step: 2, slice: 10 },
 };
+const OPENING = 1.95; // seconds until the last letter is out
 const NAME = [...document.querySelector('h1').textContent.replace(/\s/g, '').toUpperCase()];
 const FACE = "'Josefin Sans'";
 
@@ -130,7 +131,7 @@ async function start() {
     });
     k = layout({ W, H, frames, name: marks });
     k.eyeAtEnd = { x: 0, y: H * 0.1 };
-    pipe = way(k.corners);
+    pipe = way(k.corners, how.slice * k.e);
     post = mail(pipe, { looks: order });
     g.state = g.lay(pipe);
     const mouth = pipe.at(0),
@@ -147,6 +148,7 @@ async function start() {
       e: k.e,
     });
     let bones = 1;
+    for (let i = 1; i < g.BONES; i++) g.set(i, null);
     const c = clay();
     Object.assign(k, {
       c,
@@ -157,6 +159,7 @@ async function start() {
       word: name,
       awake: 6,
       time: 0,
+      intro: k?.intro ?? OPENING,
       bone: () => bones++,
       lump: clay,
       set: g.set,
@@ -217,9 +220,9 @@ async function start() {
     }
     for (const q of post.told) k.tell(q.what, 1, { letter: q.letter });
   }
-  window.debug = { get all() { return { k, pipe, post, name, leads, g, rooms }; } }; // prettier-ignore
+  window.debug = { get all() { return { k, open: () => plan.opening(), pipe, post, name, leads, g, rooms }; } }; // prettier-ignore
 
-  await drive(gl, canvas, {
+  const plan = {
     level() {},
     size: build,
     jump(s) {
@@ -230,8 +233,29 @@ async function start() {
       for (let i = 0; i < NAME.length; i++) if (post.out[i]) post.fat[i] = 0;
       for (const r of rooms) r.jump?.(s);
     },
+    // the board is empty. Ten letters come up the pipe
+    begin(s) {
+      if (s.y > 2) return plan.jump(s);
+      plan.opening();
+    },
+    opening() {
+      k.intro = 0;
+      const from = pipe.nearestTo([k.at, -k.H * 0.96, 42 * k.e]);
+      k.rush = from + 9 * post.gap(from);
+      post.lead = k.rush;
+      name.jump();
+      post.jump();
+    },
     step(s, dt) {
       post.lead = leadAt(s.y);
+      if (k.intro < OPENING) {
+        const was = k.intro;
+        k.intro += dt;
+        const t = (k.intro - 0.25) / (OPENING - 0.25);
+        if (was < 0.06 && k.intro >= 0.06) post.kick(2.2, k.rush, true);
+        // each sets off a little faster than the one before
+        post.lead = max(post.lead, k.rush * (1 - max(0, t) ** 1.25));
+      }
       k.hold = max(0, (k.hold ?? 0) - dt);
       k.time += dt;
       k.awake = Math.abs(s.speed) > 0.01 ? 6 : max(0, k.awake - dt);
@@ -303,7 +327,8 @@ async function start() {
     change(s, d) {
       k.office?.change(d);
     },
-  });
+  };
+  await drive(gl, canvas, plan);
 }
 start().catch((error) => {
   document.documentElement.classList.remove('lit', 'developing');

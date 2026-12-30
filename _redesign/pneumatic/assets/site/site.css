@@ -91,6 +91,7 @@
 }
 .front h2 {
   font: 700 clamp(2.6rem, 5vw, 4.6rem)/1 var(--head);
+  color: var(--ink);
   letter-spacing: -0.035em;
   margin: 0 0 0.35em;
 }
@@ -162,12 +163,18 @@
   margin-bottom: 110svh;
 }
 .horns li {
-  padding-right: 2.7rem;
+  padding-right: 4rem;
+}
+:is(.lit, .developing) .front .office {
+  margin-bottom: 94svh;
 }
 
 /* ---- the sorting office ---- */
 .office .picture {
   height: 50svh;
+}
+.office .words {
+  padding-top: 1.6rem;
 }
 .office h2 {
   font-size: clamp(1.62rem, 3vw, 2.8rem);
@@ -182,7 +189,7 @@
   padding-top: 3rem;
 }
 .desk li {
-  padding-right: 2.4rem;
+  padding: 0.3rem 3.9rem 0.6rem 0;
 }
 :is(.lit, .developing) .desk li {
   min-height: 6rem;
@@ -204,6 +211,7 @@ html:not(.lit, .developing) .city {
   height: 54svh;
 }
 .city .words {
+  padding-top: 1.4rem;
   padding-right: var(--side);
 }
 .routes {

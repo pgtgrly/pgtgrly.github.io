@@ -24,7 +24,7 @@ export function cellar(k) {
   c.at(m, { turn: [PI / 2, 0, 0] }, () => {
     c.paint(...BRASS).lathe([[0, -16 * e], [r, -16 * e], [r * 1.06, -8 * e], [r * 1.1, 6 * e], [r * 1.02, 12 * e], [r * 0.94, 8 * e], [r * 0.94, 0]], 40); // prettier-ignore
   });
-  c.paint('#fff6df', { rough: 0.5, gloss: 0.5 }).at([m[0], m[1], m[2] + 1 * e], () =>
+  c.paint('#ffffff', { rough: 0.5, gloss: 0.5 }).at([m[0], m[1], m[2] + 1 * e], () =>
     c.sheet(r * 1.9, r * 1.9, cut('dial')),
   );
   c.paint(...COPPER).tube(curve([[m[0] + r, m[1] - 10 * e, m[2] - 8 * e], [m[0] + r + 26 * e, m[1] - 14 * e, m[2]], [m[0] + r + 40 * e, m[1] + 26 * e, m[2] + 70 * e]], 8), 5 * e, 10); // prettier-ignore

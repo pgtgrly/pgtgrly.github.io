@@ -47,7 +47,7 @@ export function layout({ W, H, frames, name }) {
 
   // straight at his eye, down with him for a while, made of glass, and back to the wall
   const ride = { from: bottom(1) + H * 0.5, to: frames[2].top - H * 0.08, wide: 58 * e };
-  go(at, ride.from, 42 * e, 80 * e, R, { room: 1 });
+  go(at, ride.from, 42 * e, 80 * e, R, { room: 1, glass: 1 });
   go(W * 0.6, ride.from + 6 * e, far * 0.42, 100, ride.wide * 0.92, { room: 1, glass: 1 });
   const first = go(W / 2, ride.from, far, 110 * e, ride.wide, { room: 1, glass: 1 });
   go(W / 2, ride.to, far, 110 * e, ride.wide, { room: 2, glass: 1 });
@@ -57,14 +57,14 @@ export function layout({ W, H, frames, name }) {
   // to and fro, so that the whole name can be read as it runs by
   low = floors[2].low;
   const [a, b] = [W - min(W, 700 * e) + 34 * e, W - 30 * e];
-  const zigzag = [go(at, low - 236 * e, 42 * e, 46 * e, R, { room: 2 })];
-  go(a, low - 236 * e, 150 * e, 62 * e, R * 1.2, { room: 2 });
-  go(a, low - 100 * e, 290 * e, 62 * e, R * 1.3, { room: 2 });
-  go(b - 24 * e, low - 84 * e, 300 * e, 62 * e, R * 1.3, { room: 2 });
-  go(b - 24 * e, low + 50 * e, 300 * e, 62 * e, R * 1.3, { room: 3 });
-  go(a, low + 66 * e, 290 * e, 62 * e, R * 1.3, { room: 3 });
-  go(a, low + 200 * e, 150 * e, 62 * e, R * 1.2, { room: 3 });
-  zigzag.push(go(at, low + 204 * e, 42 * e, 46 * e, R, { room: 3 }));
+  const zigzag = [go(at, low - 196 * e, 42 * e, 46 * e, R, { room: 2 })];
+  go(a, low - 196 * e, 150 * e, 62 * e, R * 1.2, { room: 2 });
+  go(a, low - 66 * e, 290 * e, 62 * e, R * 1.3, { room: 2 });
+  go(b - 24 * e, low - 54 * e, 300 * e, 62 * e, R * 1.3, { room: 2 });
+  go(b - 24 * e, low + 78 * e, 300 * e, 62 * e, R * 1.3, { room: 3 });
+  go(a, low + 90 * e, 290 * e, 62 * e, R * 1.3, { room: 3 });
+  go(a, low + 218 * e, 150 * e, 62 * e, R * 1.2, { room: 3 });
+  zigzag.push(go(at, low + 222 * e, 42 * e, 46 * e, R, { room: 3 }));
 
   // a knot in the cellar, too tight for ten letters
   const [q0, q1] = dug,
@@ -78,13 +78,13 @@ export function layout({ W, H, frames, name }) {
   const plug = go(W - span * 0.42, knot(0.36), 240 * e, 70 * e, R * 1.5, { room: CELLAR });
   // out of the cellar, round once more, and up into the horn
   const edge = W - 24 * e,
-    horn = { x: W - (wide ? 170 : 92) * e, page: end.top + H * 0.36, r: (wide ? 74 : 56) * e };
+    horn = { x: W - (wide ? 170 : 78) * e, page: end.top + H * 0.4, r: (wide ? 74 : 52) * e };
   go(edge - 6 * e, knot(0.6), 180 * e, 60 * e, R * 1.2, { room: CELLAR });
   go(edge, knot(1) + 40 * e, 80 * e, 60 * e, R, { room: last });
-  go(edge, horn.page + 128 * e, 60 * e, 34 * e, R, { room: last });
-  go(horn.x + 6 * e, horn.page + 128 * e, 60 * e, 34 * e, R, { room: last });
-  go(horn.x, horn.page + 60 * e, 60 * e, 60 * e, R, { room: last });
-  go(horn.x - 22 * e, horn.page, 76 * e, 0, R * 1.15, { room: last });
+  go(edge, horn.page + 124 * e, 60 * e, 26 * e, R, { room: last });
+  go(horn.x + 2 * e, horn.page + 124 * e, 60 * e, 26 * e, R, { room: last });
+  go(horn.x + 2 * e, horn.page + 58 * e, 60 * e, 60 * e, R, { room: last });
+  go(horn.x - 16 * e, horn.page, 76 * e, 0, R * 1.15, { room: last });
 
   return {
     W,

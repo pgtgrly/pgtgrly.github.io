@@ -58,18 +58,25 @@ export function* letter(sign, face) {
   yield;
   const most = f.reduce((a, b) => max(a, b), 0) || 1;
   const at = (x, y) => f[max(0, min(SIDE - 1, y)) * SIDE + max(0, min(SIDE - 1, x))] / most;
-  // the relief: how high, and how steep across and up
-  const relief = new Uint8Array(SIDE * SIDE * 4);
+  // the relief that shows through the brass: the letter as a stamp with soft shoulders, how high it is and how steep
+  let soft = cover;
+  for (let r = 0; r < 4; r++) {
+    const out = new Float32Array(SIDE * SIDE);
+    for (let y = 1; y < SIDE - 1; y++)
+      for (let x = 1; x < SIDE - 1; x++) {
+        const i = y * SIDE + x,
+          across = (j) => soft[j - 1] + 2 * soft[j] + soft[j + 1];
+        out[i] = (across(i - SIDE) + 2 * across(i) + across(i + SIDE)) / 16;
+      }
+    soft = out;
+  }
+  const relief = new Uint8Array(SIDE * SIDE * 4),
+    slope = (v) => 128 + max(-1, min(1, v * 1.7)) * 127;
   for (let y = 0; y < SIDE; y++)
     for (let x = 0; x < SIDE; x++) {
-      const h = Math.sqrt(at(x, y)),
-        gx = Math.sqrt(at(x + 1, y)) - Math.sqrt(at(x - 1, y)),
-        gy = Math.sqrt(at(x, y - 1)) - Math.sqrt(at(x, y + 1)),
-        i = (y * SIDE + x) * 4;
-      relief.set(
-        [h * 255, 128 + max(-1, min(1, gx * 0.9)) * 127, 128 + max(-1, min(1, gy * 0.9)) * 127, 255],
-        i,
-      );
+      const i = y * SIDE + x,
+        edge = !x || !y || x === SIDE - 1 || y === SIDE - 1;
+      relief.set(edge ? [0, 128, 128, 255] : [soft[i] * 255, slope(soft[i + 1] - soft[i - 1]), slope(soft[i - SIDE] - soft[i + SIDE]), 255], i * 4); // prettier-ignore
     }
   yield;
   return {
