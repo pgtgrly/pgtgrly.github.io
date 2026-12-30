@@ -1,5 +1,5 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# For a short time only: looks at the ruins of claude/ruins in a real browser, twelfth round: what takes long. This branch goes away again.
+# For a short time only: looks at the ruins of claude/ruins in a real browser, thirteenth round, on the newest master: what takes long. This branch goes away again.
 name: The full check of ruins, in parts
 on:
   push:
@@ -14,13 +14,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { rounds: slow, at: claude/ruins }
-          - { rounds: 'plain,still,keyboard', at: claude/ruins }
-          - { rounds: 'phone,touch', at: claude/ruins }
-          - { rounds: 'inside', at: claude/ruins }
-          - { rounds: counts, at: claude/ruins }
-          - { rounds: 'inside,counts', at: claude/ruins }
-          - { rounds: lock, at: claude/ruins }
+          - { rounds: 'stops', only: '0', at: claude/ruins }
+          - { rounds: 'stops', only: '1', at: claude/ruins }
+          - { rounds: 'stops', only: '2,3', at: claude/ruins }
+          - { rounds: 'stops', only: '4,5', at: claude/ruins }
+          - { rounds: 'stops', only: '6,7', at: claude/ruins }
+          - { rounds: 'stops', only: '8,9', at: claude/ruins }
+          - { rounds: 'phone,touch', only: '', at: claude/ruins }
+          - { rounds: 'lists', only: '', at: claude/ruins }
+          - { rounds: 'plain', only: '0', at: claude/ruins }
+          - { rounds: 'plain', only: '1,2', at: claude/ruins }
+          - { rounds: 'still,keyboard', only: '', at: claude/ruins }
+          - { rounds: 'inside,counts', only: '', at: claude/ruins }
+          - { rounds: 'lock', only: '', at: claude/ruins }
+          - { rounds: 'hands', only: '0', at: claude/ruins }
+          - { rounds: 'hands', only: '1', at: claude/ruins }
+          - { rounds: 'hands', only: '2,3', at: claude/ruins }
     steps:
       - uses: actions/checkout@v6
         with:
@@ -46,18 +55,21 @@ jobs:
       - name: Check
         env:
           ROUNDS: ${{ matrix.rounds }}
-          WORDS: ${{ matrix.words }}
+          ONLY: ${{ matrix.only }}
           EVERY: '1'
           WORLDS_SHOTS: ${{ github.workspace }}/shots
         run: |
           mkdir -p shots
           python3 - <<'EOF'
-          import os
-          w = os.environ['WORDS']
-          if w:
-              p = '_redesign/_tools/browser/look.mjs'
-              s = open(p).read()
-              open(p, 'w').write(''.join(l for l in s.splitlines(True) if not l.startswith("    ['hands'") or f"'{w}'" in l))
+          p = '_redesign/_tools/browser/look.mjs'
+          s = open(p).read()
+          assert s.count('function plan(quick, light) {') == 1
+          s = s.replace('function plan(quick, light) {', '''function plan(quick, light) {
+            const only = (process.env.ONLY || '').split(',').filter(Boolean).map(Number), n = {};
+            return whole(quick, light).filter(([what]) => !only.length || !process.env.ROUNDS.includes(what) || only.includes((n[what] = (n[what] ?? -1) + 1)));
+          }
+          function whole(quick, light) {''')
+          open(p, 'w').write(s)
           EOF
           if [ "$ROUNDS" = slow ]; then
             _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
