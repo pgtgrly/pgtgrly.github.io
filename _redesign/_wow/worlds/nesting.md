@@ -79,7 +79,7 @@ Numbers of 29 December, phone size: first picture 1044 ms; script 0.2 / 1.1 ms; 
 - [x] From the last doll back to the first there is no cut that anybody can point out. Looked at thirty pictures a second: her old skin gives way to the new one in 0.2 s, and for that long two faces lie over each other.
 - [x] Every upper half can be stopped and turned back by scrolling up.
 - [x] Text on the belly is as readable as on a flat page: 4.5 to 1 everywhere, measured by the check.
-- [x] The counter (SPEED.md, S0) passes at the light level.
+- [x] The counter (SPEED.md, S0) passes at the light level. When the machine has little else to do; not every run on a busy one, see below.
 - [x] `worlds check nesting` finds nothing.
 
 **On a Mac, a phone, or with a person**
@@ -108,7 +108,7 @@ Numbers of 29 December, phone size: first picture 1044 ms; script 0.2 / 1.1 ms; 
 
 **While it loads:** the first screen itself, drawn, 9 KB packed. It is night in the workshop. Botch stands on a stool with a screw and goes up on it while he paints a bare wooden doll from the foot to the crown, with a brush that is far too long. The name is burnt into the wood and comes out of the wet paint in gold. Fetch has stepped into the red and walks once round the front. The sun comes in from the right as the work goes on. When everything is ready Botch drops to the table, a shine runs over the lacquer, she opens her eyes, and the real ones are there: same places, same size, same words. All five skins are painted before the page opens, so nobody meets a doll without a face.
 
-**The counter at the light level**, 30 December: nothing over a limit. Words after 0.4 s, picture after 6.1 s, because everything is painted first. Longest stop 151 ms while loading, 108 ms while scrolling, 115 ms while tapping. Script 7.8 ms a picture, 2 programs, none late, 0.3 million dots. Other work on the same machine adds up to half to that.
+**The counter at the light level**, 30 December, with little else running: nothing over a limit in two runs. Words after 0.3 to 0.5 s, picture after 6.4 to 6.8 s, because everything is painted first. Longest stop 179 ms while loading, 110 ms while scrolling, 105 ms while tapping. Script 5.7 to 6.7 ms a picture, 2 programs, none late, 0.3 million dots. On a busy machine it is often over: of all 13 finished runs 5 passed, and the worst stood still for 625 ms while loading. The painted loader has its part in that. Taken in turn with the plainer one before it, 8 runs each, it passed 3 times and the plainer one 6 times. On a quiet machine it makes no stop longer, but the page opens about half a second later.
 
 **What it is made of:** one outline gives each doll her shape, her hollow and the place of every spot on her skin. One shader for all solid things, one for shade and glow. The skins are painted with a brush made of code while you read. An unseen board stands in each doll, so that what she covers is never worked out.
 
