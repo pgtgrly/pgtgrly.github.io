@@ -59,7 +59,7 @@ export const SPACE = {
   sky: ['#0a0730', '#1a0f58', '#331583'],
   // coloured air: where, how far across and down, its colour, how much, and its turn
   air: [
-    [0, 0, 0.75, 0.6, '#ff4f7d', 0.5, 0.2],
+    [0, 0, 0.7, 0.56, '#ff4f7d', 0.34, 0.2],
     [0.06, 0.4, 0.5, 0.36, '#c12fae', 0.42, 0.7],
     [0.72, 0.4, 0.62, 0.17, '#4a3bff', 0.34, -0.42],
     [0.92, 0.05, 0.4, 0.24, '#1f7bd6', 0.3, -0.3],

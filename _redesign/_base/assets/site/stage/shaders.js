@@ -140,7 +140,7 @@ void main() {
   if (most > 1.0) c = mix(c / most, vec3(1.0), min(1.0, (most - 1.0) * 0.55));
   c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, rich);
   vec2 q = v - 0.5;
-  c *= mix(vec3(1.0), vec3(0.62, 0.5, 0.82), min(1.0, dot(q, q) * 0.9));
+  c *= mix(vec3(1.0), vec3(0.62, 0.5, 0.82), dot(q, q) * 0.9 * (1.0 - own) * (1.0 - 0.7 * most));
   // a grain too fine to see, so that long soft shades show no steps
   float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
   o = vec4(c + grain / 170.0, 1.0);

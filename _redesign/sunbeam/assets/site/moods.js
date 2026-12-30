@@ -7,7 +7,8 @@
 //   haze    how much of it hangs in the air, so that rays can be seen
 //   glow    how much what burns lights up its surroundings
 //   rim     how wide the bright edge is on the side of a thing that faces the light, in px
-//   thick   px of a solid thing that stop all light: a small number makes hard shadows
+//   thick   px of a solid thing that stop all light: a small number makes dark shadows
+//   shade   how much of the light a shadow takes away. Left out, it is all of it
 import { mix } from './draw.js';
 
 export const LIT = {
@@ -21,7 +22,7 @@ export const LIT = {
     rim: 3,
     thick: 30,
   },
-  sun: { dim: [0.4, 0.32, 0.5], light: [1, 0.72, 0.4], far: 0.62, haze: 0.42, glow: 0.8, rim: 4, thick: 34 },
+  sun: { dim: [0.6, 0.48, 0.74], light: [1, 0.7, 0.42], far: 0.62, haze: 0.3, glow: 0.62, rim: 4, thick: 60 },
   space: {
     dim: [0.66, 0.6, 0.82],
     light: [1, 0.68, 0.4],
@@ -60,13 +61,14 @@ export const LIT = {
     thick: 50,
   },
   works: {
-    dim: [0.4, 0.47, 0.56],
+    dim: [0.8, 0.86, 0.92],
     light: [1, 0.86, 0.46],
-    far: 0.8,
-    haze: 0.34,
-    glow: 0.7,
+    far: 0.7,
+    haze: 0.2,
+    glow: 0.5,
     rim: 4,
-    thick: 60,
+    thick: 90,
+    shade: 0.8,
   },
   mind: {
     dim: [0.56, 0.5, 0.68],
@@ -89,6 +91,6 @@ export const LIT = {
 };
 // a mood on the way from one to another
 export function blended(a, b, k) {
-  const some = (p, q) => (Array.isArray(p) ? p.map((v, i) => mix(v, q[i], k)) : mix(p, q, k));
+  const some = (p = 1, q = 1) => (Array.isArray(p) ? p.map((v, i) => mix(v, q[i], k)) : mix(p, q, k));
   return Object.fromEntries(Object.keys(a).map((what) => [what, some(a[what], b[what])]));
 }

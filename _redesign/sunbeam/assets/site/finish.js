@@ -114,6 +114,75 @@ export function orb(
   }
 }
 
+// a rounded bar or box with light along its upper edge and a shade below
+export function bar(c, x, y, w, h, r, [base, dark, bright], across = false) {
+  if (w <= 0 || h <= 0) return;
+  const g = across ? c.createLinearGradient(x, 0, x + w, 0) : c.createLinearGradient(0, y, 0, y + h);
+  c.fillStyle = tint(g, [
+    [0, bright],
+    [0.16, blend(base, bright, 0.35)],
+    [0.45, base],
+    [1, dark],
+  ]);
+  c.beginPath();
+  c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+  c.fill();
+}
+// a hoop of tube: bright to the upper left, dark opposite, and a little light coming back at the very end
+export function tube(c, x, y, r, width, [base, dark, bright], way = -2.3) {
+  const [ux, uy] = [Math.cos(way) * r, Math.sin(way) * r];
+  c.lineWidth = width;
+  c.strokeStyle = linear(
+    c,
+    x + ux,
+    y + uy,
+    x - ux,
+    y - uy,
+    [0, bright],
+    [0.28, base],
+    [0.72, dark],
+    [1, blend(dark, bright, 0.35)],
+  );
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.stroke();
+  c.lineWidth = width * 0.16;
+  c.strokeStyle = linear(
+    c,
+    x + ux,
+    y + uy,
+    x - ux,
+    y - uy,
+    [0, '#ffffff', 0.85],
+    [0.35, bright, 0.35],
+    [0.6, bright, 0],
+  );
+  c.beginPath();
+  c.arc(x, y, r + width * 0.24, 0, TAU);
+  c.stroke();
+}
+
+// something round that is much too close to be sharp
+export function bokeh(c, x, y, r, [base, dark, bright], alpha) {
+  if (alpha <= 0) return;
+  c.fillStyle = radial(
+    c,
+    x - r * 0.3,
+    y - r * 0.35,
+    0,
+    r * 1.42,
+    [0, bright, alpha],
+    [0.3, base, alpha],
+    [0.66, dark, alpha],
+    [0.78, dark, alpha * 0.55],
+    [0.9, dark, alpha * 0.12],
+    [1, dark, 0],
+  );
+  c.beginPath();
+  c.arc(x, y, r * 1.1, 0, TAU);
+  c.fill();
+}
+
 // a bank of cloud: round heads in a row, a lit edge along the top, and thinner the further down
 export function bank(c, W, H, y, tall, seed, colour, edge, { fade = 0.55, wide = 1, alpha = 1 } = {}) {
   const heads = [];

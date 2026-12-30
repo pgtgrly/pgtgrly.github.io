@@ -11,7 +11,6 @@ import {
   ease,
   eyes,
   figure,
-  glow,
   line,
   mix,
   oval,
@@ -20,8 +19,10 @@ import {
   thin,
 } from './draw.js';
 import { LEAF as K } from './colours.js';
+import { bar, linear, mist, plate, radial, tube } from './finish.js';
 import {
   air,
+  STEEL,
   battery,
   bed,
   bubbles,
@@ -286,53 +287,132 @@ export class Leaf {
   }
 
   far(c, s, t = 0) {
-    const { z } = this,
-      [bx, by] = this.place.board,
-      { r } = this.place;
-    // rooms behind rooms
-    for (let i = 0; i < 9; i++) {
-      const x = between(i * 3, -0.05, 1.05) * s.W,
-        y = between(i * 5, 0.2, 1) * this.tall,
-        r = between(i * 7, 90, 230) * z;
-      oval(
-        c,
-        x,
-        y + Math.sin(t * 0.3 + i) * 8 * z,
-        r * 1.2,
-        r,
-        i % 2 ? '#08414b' : '#07394a',
-        between(i, -0.4, 0.4),
-      );
-    }
-    glow(c, bx, by, r * 1.1, '#19c39a', { steps: 4, strength: 0.055, far: 2.5 });
-    for (let i = 0; i < 11; i++)
-      stack(
-        c,
-        ((i + 0.5) / 11) * s.W + between(i, -20, 20) * z,
-        this.tall * between(i * 9, 0.52, 0.9),
-        between(i * 4, 60, 100) * z,
-        4 + Math.floor(dice(i * 6) * 6),
-        z * 0.8,
+    const { z } = this;
+    if (s.light) this.deep(c, s);
+    else
+      c.drawImage(
+        plate('leaf', s.W, this.tall, s.sharp, (q) => this.deep(q, s)),
         0,
-        1,
+        0,
+        s.W,
+        this.tall,
       );
     // light comes through the roof
-    for (let i = 0; i < 5; i++) {
-      const x = ((i + 0.4) / 5) * s.W + Math.sin(t * 0.25 + i) * 24 * z,
-        w = between(i * 13, 40, 90) * z;
-      c.fillStyle = down(c, 0, this.tall * 0.75, 'rgba(255,240,140,.20)', 'rgba(255,240,140,0)');
+    for (let i = 0; i < 6; i++) {
+      const x = ((i + 0.4) / 6) * s.W * 1.15 + Math.sin(t * 0.25 + i) * 24 * z,
+        w = between(i * 13, 40, 110) * z,
+        on = 0.75 + 0.25 * Math.sin(t * 0.6 + i * 2);
+      c.fillStyle = linear(
+        c,
+        0,
+        0,
+        0,
+        this.tall * 0.8,
+        [0, '#fff6a0', 0.42 * on],
+        [0.4, '#e8ff9a', 0.2 * on],
+        [1, '#e8ff9a', 0],
+      );
       c.beginPath();
       c.moveTo(x, 0);
       c.lineTo(x + w, 0);
-      c.lineTo(x + w * 2.3 - 150 * z, this.tall * 0.75);
-      c.lineTo(x - w * 0.8 - 150 * z, this.tall * 0.75);
+      c.lineTo(x + w * 2.3 - 190 * z, this.tall * 0.8);
+      c.lineTo(x - w * 0.8 - 190 * z, this.tall * 0.8);
       c.fill();
     }
-    skin(c, -20, s.W + 20, this.roof, z, t);
+    this.behind(c);
+  }
+  behind(c) {
+    const { z } = this,
+      [bx, by] = this.place.board,
+      { r } = this.place;
     // behind the round window
-    disc(c, bx, by, r * 1.02, '#0a1b3d');
-    disc(c, bx, by, r * 0.8, '#0e2550');
-    disc(c, bx, by, r * 0.56, '#13306a');
+    disc(
+      c,
+      bx,
+      by,
+      r * 1.02,
+      radial(
+        c,
+        bx,
+        by - r * 0.1,
+        0,
+        r * 1.05,
+        [0, '#2f6ad8'],
+        [0.55, '#1c3f9e'],
+        [0.86, '#122768'],
+        [1, '#0a1744'],
+      ),
+    );
+    for (let i = 0; i < 40; i++) {
+      const a = dice(i * 3) * TAU,
+        k = Math.sqrt(dice(i * 7)) * r * 0.95;
+      disc(
+        c,
+        bx + Math.cos(a) * k,
+        by + Math.sin(a) * k,
+        between(i, 1, 3.2) * z,
+        thin('#a8d0ff', between(i * 5, 0.15, 0.5)),
+      );
+    }
+  }
+  // rooms behind rooms, each with more air in front of it than the one before
+  deep(c, s) {
+    const { z } = this,
+      [bx, by] = this.place.board,
+      { r } = this.place,
+      tall = this.tall;
+    c.fillStyle = wash(c, 0, tall);
+    c.fillRect(0, 0, s.W, tall);
+    mist(c, s.W * 0.5, 0, s.W * 0.8, tall * 0.5, '#f4ff9a', 0.6);
+    mist(c, bx, by, r * 2.6, r * 2.2, '#5ff0c0', 0.42);
+    for (const [n, haze, big, low] of [
+      [13, 0.74, 0.62, 0.62],
+      [10, 0.5, 0.82, 0.78],
+      [8, 0.26, 1.05, 0.98],
+    ]) {
+      for (let i = 0; i < n; i++)
+        stack(
+          c,
+          ((i + 0.5) / n) * s.W + between(i + n, -30, 30) * z,
+          tall * low + between(i * 9 + n, -40, 50) * z,
+          between(i * 4 + n, 80, 130) * z * big,
+          4 + Math.floor(dice(i * 6 + n) * 7),
+          z * big,
+          0,
+          haze,
+        );
+      // air between one row and the next
+      c.fillStyle = linear(c, 0, tall * (low - 0.4), 0, tall * low, [0, '#4fd6a0', 0], [1, '#2fb8a0', 0.3]);
+      c.fillRect(0, tall * (low - 0.4), s.W, tall);
+    }
+    // round rooms full of water, with a lit edge
+    for (let i = 0; i < 7; i++) {
+      const [x, y, big] = [
+        between(i * 3, 0, 1) * s.W,
+        between(i * 5, 0.24, 0.9) * tall,
+        between(i * 7, 40, 110) * z,
+      ];
+      disc(
+        c,
+        x,
+        y,
+        big,
+        radial(
+          c,
+          x - big * 0.3,
+          y - big * 0.4,
+          0,
+          big * 1.3,
+          [0, '#b8ffe0', 0.05],
+          [0.7, '#8ff5e0', 0.16],
+          [1, '#d8fff0', 0.5],
+        ),
+      );
+      oval(c, x - big * 0.45, y - big * 0.5, big * 0.2, big * 0.1, thin('#ffffff', 0.55), -0.7);
+    }
+    c.fillStyle = linear(c, 0, tall * 0.7, 0, tall, [0, '#0a3f78', 0], [1, '#0a2f6a', 0.72]);
+    c.fillRect(0, tall * 0.7, s.W, tall * 0.3);
+    skin(c, -20, s.W + 20, this.roof, z, 0);
   }
 
   still(c, s) {
@@ -350,22 +430,23 @@ export class Leaf {
     this.pipe(c);
     housing(c, ...p.wheel, p.wr, z);
     // the round window
-    ring(c, x, y + 8 * z, r * 1.085, r * 0.17, '#0a2148');
-    ring(c, x, y, r * 1.13, r * 0.06, K.steel[1]);
-    ring(c, x, y, r * 1.05, r * 0.1, K.steel[0]);
+    ring(c, x + 5 * z, y + 14 * z, r * 1.09, r * 0.19, thin('#04263c', 0.45));
+    tube(c, x, y, r * 1.115, r * 0.1, STEEL);
+    tube(c, x, y, r * 1.035, r * 0.07, ['#2b3f9a', '#121c5a', '#7f9fff']);
     for (const side of [-1, 1])
-      slab(
+      bar(
         c,
         x + side * r * 1.36 - 22 * z,
         y + r * 0.95 - 10 * z,
         44 * z,
         p.walk - y - r * 0.95 + 10 * z,
         10 * z,
-        '#3b1c78',
+        ['#6a35c8', '#35187c', '#c49cff'],
+        true,
       );
     bed(c, -10, s.W + 10, p.belt, z);
     const [bx, by, h] = [p.botch[0] - p.bh * 0.55, p.botch[1] - p.bh * 0.02, p.bh];
-    slab(c, bx - h * 0.16, by - h * 0.1, h * 0.32, h * 0.14, h * 0.04, '#2b3f7a');
+    bar(c, bx - h * 0.16, by - h * 0.1, h * 0.32, h * 0.14, h * 0.04, STEEL);
   }
 
   // everything that moves. With a pen this is all there is to do for a picture
@@ -390,8 +471,7 @@ export class Leaf {
 
   walk(c, s) {
     const { z, place: p } = this;
-    slab(c, -20, p.walk, s.W + 40, 13 * z, 4 * z, '#17305f');
-    slab(c, -20, p.walk, s.W + 40, 4.5 * z, 2 * z, '#4562ad');
+    slab(c, -20, p.walk + 10 * z, s.W + 40, 12 * z, 4 * z, thin('#04263c', 0.4));
     for (let x = 10 * z; x < s.W; x += 62 * z) {
       line(
         c,
@@ -400,11 +480,13 @@ export class Leaf {
           [x + 31 * z, p.walk + 34 * z],
           [x + 62 * z, p.walk + 13 * z],
         ],
-        3 * z,
-        '#17305f',
+        3.4 * z,
+        '#2a4aa8',
       );
+      disc(c, x + 31 * z, p.walk + 34 * z, 3.4 * z, '#8fb0ee');
     }
-    slab(c, -20, p.walk + 32 * z, s.W + 40, 5 * z, 2 * z, '#17305f');
+    bar(c, -20, p.walk, s.W + 40, 14 * z, 5 * z, STEEL);
+    bar(c, -20, p.walk + 32 * z, s.W + 40, 6 * z, 3 * z, STEEL);
   }
   // who is on the walkway, and where
   folk(s, put) {
@@ -427,10 +509,18 @@ export class Leaf {
       [bx, by] = p.board,
       [wx, wy] = p.wheel;
     for (const [w, colour] of [
-      [20, '#17305f'],
-      [9, '#2b4a94'],
+      [22, '#1c2c78'],
+      [16, '#3f62c8'],
+      [5, '#a8c6ff'],
     ])
-      bend(c, [wx, wy], [wx - 20 * z, by - p.r * 1.35], [bx + p.r * 0.7, by - p.r * 0.8], w * z, colour);
+      bend(
+        c,
+        [wx, wy - (w < 9 ? 5 * z : 0)],
+        [wx - 20 * z, by - p.r * 1.35 - (w < 9 ? 5 * z : 0)],
+        [bx + p.r * 0.7, by - p.r * 0.8 - (w < 9 ? 4 * z : 0)],
+        w * z,
+        colour,
+      );
   }
   batteries(t, put) {
     const { z, place: p } = this,
@@ -491,8 +581,10 @@ export class Leaf {
         to = k > 0.1 && k < 1 ? [mix(busy[0], x + side * r * 0.5, 0.35), busy[1]] : rest,
         root = [x + side * r * 1.36, y + r * 0.95],
         elbow = [x + side * r * 1.48, y + r * 0.1];
-      line(c, [root, elbow], 19 * z, '#5a2ba8');
-      line(c, [elbow, to], 15 * z, '#7a3fd0');
+      line(c, [root, elbow], 20 * z, '#4d22a4');
+      line(c, [root, elbow], 11 * z, '#8748e0');
+      line(c, [elbow, to], 16 * z, '#5a2bb8');
+      line(c, [elbow, to], 9 * z, '#a368f5');
       disc(c, ...elbow, 14 * z, '#ffc23d');
       disc(c, ...elbow, 6 * z, '#c97a1e');
       disc(c, ...to, 11 * z, '#ffc23d');
