@@ -143,7 +143,11 @@ export function flying(cut, most) {
           list.face(at, size * (1 + (kind === SNOW ? 2.4 : 0.7) * t), {
             shape: kind === SNOW ? PUFF : DOT,
             hue: white,
-            alpha: (1 - t) ** 1.4 * (kind === SNOW ? 0.8 : 0.6),
+            // a splash opens up, it isn't there at once
+            alpha:
+              (1 - t) ** 1.4 *
+              (kind === SNOW ? 0.8 : 0.6) *
+              (size > 0.15 || kind === WET ? Math.min(1, 0.2 + p[o + 6] * 7) : 1),
             add: 0.25,
             turn: p[o + 11] + t,
           });

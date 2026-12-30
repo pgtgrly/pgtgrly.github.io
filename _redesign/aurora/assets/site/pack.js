@@ -118,12 +118,12 @@ export function pack(w) {
       if (dt) loose.fire(fox.end(), 0.7, 3);
     } else {
       const how = { clock: t, look: 1, depth: u > 2.4 ? -0.95 : u > 1.08 ? FLOE.z : 0 };
-      if (dawn < OPENING.from + OPENING.run && u < 0.2) {
+      if (dawn < OPENING.from + OPENING.run && u < 0.1) {
         const a = clip((dawn - OPENING.from) / OPENING.run);
         how.led = mix(tall ? -12.3 : -16.2, home(tall), 1 - (1 - a) ** 1.35);
       }
       const goal = foxGoal(u, look, tall);
-      if (u < LEAP[0] && dawn > OPENING.over) closer(fox, goal, 9);
+      if (u < LEAP[0] && (dawn > OPENING.over || u > 0.1)) closer(fox, goal, 9);
       me.late = fox.x - goal;
       // where nobody sees it he takes a short cut
       if (abs(goal - fox.x) > 24 || (u > 0.74 && u < 1.12) || (u > 2.5 && u < 3.7))

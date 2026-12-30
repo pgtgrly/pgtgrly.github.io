@@ -108,7 +108,7 @@ void main() {
          + mix(mid, other, smoothstep(0.47, 0.6, texture(grain, vec2(how.x * weave.x * 0.11 + 0.3, 0.27)).b)) * smoothstep(0.0, weave.z * 2.2, h) * exp(-h * 4.6)
          + top * smoothstep(0.12, 0.5, h) * exp(-h * h * 2.6) * 0.42;
   c *= smoothstep(0.0, 0.004, y) * (1.0 - smoothstep(0.72, 1.0, h)) * ray * fold * how.z * (1.0 - 0.8 * hush());
-  o = vec4(c / (1.0 + 0.5 * max(c.r, max(c.g, c.b))), 1.0);
+  o = vec4(c * 1.25 / (1.0 + 1.1 * max(c.r, max(c.g, c.b))), 1.0); // where it burns it keeps its colour
 }`;
 
 const EDGE = (n) => `#version 300 es

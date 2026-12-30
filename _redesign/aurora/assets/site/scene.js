@@ -218,7 +218,8 @@ async function start() {
       wide,
     };
     const go = ease((dawn - OPENING.from) / (OPENING.run + 0.5));
-    const shift = s.u < 0.3 && dawn < 5 ? -9.8 * (1 - (dawn > 4 ? 1 : go)) : 0,
+    const hasty = ease((s.u - 0.08) / 0.1), // somebody who doesn't wait for the opening takes him along
+      shift = dawn < 4 ? -9.8 * (1 - go) * (1 - hasty) : 0,
       i = Math.round(s.u),
       { top, end } = s.frames[i],
       past = s.u - i;
@@ -230,7 +231,7 @@ async function start() {
     const beside = (a, b) => ease((s.u - a) / 0.03) * ease((b - s.u) / 0.07);
     const wait = clip(0.5 + team.late / 16) * 16 - 8,
       with_ =
-        ease((dawn - OPENING.over + 0.8) / 0.5) * ease((0.57 - s.u) / 0.05) +
+        max(hasty, ease((dawn - OPENING.over + 0.8) / 0.5)) * ease((0.57 - s.u) / 0.05) +
         beside(1.2, 1.8) +
         beside(3.08, 3.8),
       along = 0.92 * wait * with_,

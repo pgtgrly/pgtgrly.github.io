@@ -94,17 +94,17 @@ export function lights() {
       const p1 = ((t * 0.16) % 1.6) - 0.3,
         p2 = 1.3 - ((t * 0.11 + 0.5) % 1.6);
       const front = his ? catches * 1.4 : open,
-        w = burn * 0.5;
+        w = burn * 0.12;
       now.name = his ? 1 : 0;
       now.clock = t;
-      now.state = [letters, alley, high, light * (1 + 0.6 * burn)];
+      now.state = [letters, alley, high, light * (1 + 0.2 * burn)];
       now.front = [front, mix(0.3, 0.1, letters), 1, u * 26 + t * 0.12];
       now.race = [p1, p2, mix(1.1, 0.5, letters), mix(0.9, 0.35, letters)];
       now.weave = [
         mix(mix(3.4, 9, alley), 13, letters),
         mix(1, 0.75, letters),
         mix(0.05, 0.075, alley),
-        mix(mix(0.16, 0.3, alley), 0.62, letters),
+        mix(mix(tall ? 0.18 : 0.26, 0.3, alley), 0.62, letters),
       ];
       now.pen = [
         mix(mix(0.006, 0.004, alley), (tall ? 17 : 15) / H, letters),
@@ -144,7 +144,7 @@ export function lights() {
         const on = clip((front - k) * 6),
           fresh = clip(1 - (front - k) * 2.6) * on;
         const run = 1.1 * exp(-(((k - p1) * 4) ** 2)) + 0.8 * exp(-(((k - p2) * 5) ** 2));
-        const l = on * light * (0.55 + 0.6 * run + 0.8 * fresh) * (1 + burn * 0.9) + (1 - on) * hung * 0.5;
+        const l = on * light * (0.55 + 0.6 * run + 0.8 * fresh) * (1 + burn * 0.25) + (1 - on) * hung * 0.5;
         me.over += l / lamps;
         // three hang behind what is looked at, one in front of it, so that nobody has only a rim
         const before = i === 1,
