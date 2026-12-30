@@ -1,6 +1,6 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # For a short time only: looks at the worlds of claude/give-back in a real browser. This branch goes away again.
-name: Check the last two in parts
+name: Every button of the last two, in parts
 on:
   push:
     paths: ['.github/workflows/again.yml']
@@ -15,7 +15,7 @@ jobs:
       max-parallel: 12
       matrix:
         world: [culture, ruins]
-        rounds: [stops, phone, touch, lists, plain, 'still,keyboard', hands, inside]
+        words: ['today’s words', other words, one of everything, without apps]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,7 +35,16 @@ jobs:
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Check
         env:
-          ROUNDS: ${{ matrix.rounds }}
+          ROUNDS: hands
+          WORDS: ${{ matrix.words }}
         run: |
+          python3 - <<'EOF'
+          import os, re
+          p = '_redesign/_tools/browser/look.mjs'
+          s = open(p).read()
+          lines = [l for l in s.splitlines(True) if not l.startswith("    ['hands'") or f"'{os.environ['WORDS']}'" in l]
+          open(p, 'w').write(''.join(lines))
+          EOF
+          grep -n "\['hands'" _redesign/_tools/browser/look.mjs
           _redesign/_tools/worlds check ${{ matrix.world }} > check.txt 2>&1 || true
           tail -30 check.txt
