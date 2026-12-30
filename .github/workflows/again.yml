@@ -1,6 +1,6 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # For a short time only: looks at the worlds of claude/give-back in a real browser. This branch goes away again.
-name: Check the mended ones again
+name: Check the last two in parts
 on:
   push:
     paths: ['.github/workflows/again.yml']
@@ -12,9 +12,10 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
-      max-parallel: 9
+      max-parallel: 12
       matrix:
-        world: ["culture --quick", culture]
+        world: [culture, ruins]
+        rounds: [stops, phone, touch, lists, plain, 'still,keyboard', hands, inside]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -33,6 +34,8 @@ jobs:
         working-directory: _redesign/_tools
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Check
+        env:
+          ROUNDS: ${{ matrix.rounds }}
         run: |
           _redesign/_tools/worlds check ${{ matrix.world }} > check.txt 2>&1 || true
           tail -30 check.txt
