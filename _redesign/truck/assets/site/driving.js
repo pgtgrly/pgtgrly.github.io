@@ -17,6 +17,7 @@ const GONE = 0.5; // its bonnet is behind you: in its dust the next truck takes 
 const HOME_AGAIN = 0.72; // back in the lane, near enough to read
 const PAST = -5.6; // metres it is behind you then
 const AHEAD = 34; // metres the next one is further on than you like to sit
+const BLIND = [0.452, 0.585]; // between these two the dust hides everything
 const KEEN = 7; // how closely the drive follows the scroll
 const TOP = 0.7; // and the most of that way it covers in a second
 const r = rng(29);
@@ -49,6 +50,8 @@ export const stateOf = () => ({
   i: 0,
   p: 0, // which truck you are behind, and between two of them how far on the way
   want: 0, // the same, as the scroll asks for it
+  asked: 0, // what it asked for in the last picture
+  halt: 0, // seconds since it asked for anything new
   mode: 'follow', // follow, pass (on the way past), in (coming back into the lane)
   out: false, // of the lane
   dust: 0,
@@ -127,6 +130,13 @@ export function driving(w, told) {
     }
   }
 
+  // Whoever stops in the thick of the dust would look at nothing. So it rolls on, or back, to where the road can be seen.
+  function clear(p) {
+    const from = Math.floor(p),
+      k = p - from;
+    return k > BLIND[0] && k < BLIND[1] ? from + BLIND[k < GONE ? 0 : 1] : p;
+  }
+
   function road(dt) {
     if (w.S > LOOP) {
       w.S -= LOOP;
@@ -151,8 +161,11 @@ export function driving(w, told) {
     jump: start,
     tick(dt) {
       w.t += dt;
-      const step = (w.want - w.p) * (1 - Math.exp(-dt * KEEN));
-      w.p = Math.abs(w.want - w.p) < 1e-4 ? w.want : w.p + clamp(step, -TOP * dt, TOP * dt);
+      w.halt = w.want === w.asked ? w.halt + dt : 0;
+      w.asked = w.want;
+      const goal = w.halt > 0.15 ? clear(w.want) : w.want;
+      const step = (goal - w.p) * (1 - Math.exp(-dt * KEEN));
+      w.p = Math.abs(goal - w.p) < 1e-4 ? goal : w.p + clamp(step, -TOP * dt, TOP * dt);
       put(w.p, dt);
       road(dt);
       w.hoot = Math.max(0, w.hoot - dt);
