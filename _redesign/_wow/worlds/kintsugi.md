@@ -87,8 +87,9 @@ Little things on a shard, a finger wide.
 - The words lie on shards of their own, mended at one corner. On the big pieces they could not be read while those moved.
 - The apps are small things on one shard. Playing with them among the broken pieces was too much at once.
 - There is a second hour between the sunset and the night, all violet, with the window lying in the glaze.
+- Seen from above the river of gold climbs the rim, and lies lower only while you are in the crack.
 
-**What was counted:** within every limit of the light level, with the processor slowed six times and the picture painted by software.
+**What was counted:** within every limit of the light level, with the processor slowed six times and the picture painted by software: words after 0.3 seconds, never still for longer than 159 thousandths of a second while loading and 90 afterwards. That holds on a machine that does nothing else. Beside other work the same numbers are twice as large.
 
 **What nobody has tested**
 
