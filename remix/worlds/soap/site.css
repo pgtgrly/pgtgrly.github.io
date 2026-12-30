@@ -15,7 +15,9 @@
 --head-w: 400;
 }
 .world,
-.js-only,
+.js-only {
+display: none;
+}
 html:not(.lit) :is(.js-only, .lit-only) {
 display: none !important;
 }

@@ -24,7 +24,9 @@
   --exits-halo: 0 0 0.5em #050303, 0 0 0.9em #050303, 0 1px 2px #050303;
 }
 .world,
-.js-only,
+.js-only {
+  display: none;
+}
 html:not(.lit) :is(.js-only, .lit-only) {
   display: none !important;
 }

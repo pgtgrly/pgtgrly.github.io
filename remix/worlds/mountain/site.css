@@ -29,7 +29,9 @@
 --exits-gap: 1.5rem;
 }
 .world,
-.lit-only,
+.lit-only {
+display: none;
+}
 
 
 .front {

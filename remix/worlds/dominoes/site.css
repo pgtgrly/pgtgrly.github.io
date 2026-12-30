@@ -497,7 +497,9 @@ display: block;
 width: min(100%, 49rem);
 margin: clamp(1.2rem, 4svh, 3rem) auto;
 }
-.lit .chain,
+.lit .chain {
+display: none;
+}
 .front .sheet,
 .front .slab {
 overflow-wrap: anywhere;
