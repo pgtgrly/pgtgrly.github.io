@@ -163,6 +163,30 @@ strong { color: var(--ink); font-weight: 650; }
     .site-footer { margin-top: 0; }
 }
 
+/* The words that come back. The script puts them in: without it the page is as it was. */
+.finish { padding-block: 0 4.5rem; text-align: center; }
+.again { padding-block: 3.5rem; }
+.again.first { padding-block: 2.2rem 0; }
+.again.last { padding-block: 5rem 3rem; }
+.row { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; }
+.row + .row { margin-top: 1.4rem; }
+.big { grid-column: 1; font-family: var(--display); font-weight: 900; line-height: 1.12; letter-spacing: 0; white-space: nowrap; color: #14261d; cursor: pointer; user-select: none; -webkit-user-select: none; contain: layout style; }
+.letter { display: inline-block; opacity: 0; }
+.says { grid-column: 2; padding: 0 0 1.6rem 1.5rem; color: var(--focus); font: 500 1.35rem/1.3 var(--display); opacity: 0; }
+.line { grid-column: 1 / 3; display: block; width: 100%; height: 38px; border-bottom: 1px solid var(--line); }
+.check { margin-top: 1.6rem; color: var(--focus); }
+.met { background: linear-gradient(#f3dfa8, #f3dfa8) no-repeat 0 60% / 0 72%; transition: background-size .7s ease-out .5s; }
+.met.lit { background-size: 100% 72%; color: var(--ink); }
+.alive .hero { padding-top: 2.6rem; }
+@media (max-width: 860px) {
+    .row { display: block; }
+    .says { padding: .5rem 0 0; font-size: 1.15rem; }
+    .again { padding-block: 2.5rem; }
+    .again.first { padding-block: 1.4rem 0; }
+    .alive .hero { padding-top: 1.8rem; }
+    .again .cta { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .cta { transition: none; }
