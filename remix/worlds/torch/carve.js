@@ -3,58 +3,6 @@
 import*as T from'/remix/parts/kit/three.min.js';
 import{GLSL}from'/remix/parts/kit/look.js';
 
-
-function depths(wall,most){
-
-const f0=wall.k>200?2:1;
-const[W,H,k]=[Math.round(wall.W/f0),Math.round(wall.H/f0),wall.k/f0];
-const c=document.createElement('canvas');
-c.width=W;
-c.height=H;
-const x0=c.getContext('2d',{willReadFrequently:true});
-x0.drawImage(wall.cut.canvas,0,0,W,H);
-const px=x0.getImageData(0,0,W,H).data;
-const f=new Float32Array(W*H);
-for(let i=0;i<f.length;i++)f[i]=px[i*4]>127?1e9:0;
-const n=Math.max(W,H);
-const v=new Int32Array(n);
-const z=new Float32Array(n+1);
-const g=new Float32Array(n);
-const sweep=(at,step,len)=>{
-let any=false;
-for(let q=0;q<len;q++){
-g[q]=f[at+q*step];
-if(g[q])any=true;
-}
-if(!any)return;
-let j=0;
-v[0]=0;
-z[0]=-1e9;
-z[1]=1e9;
-for(let q=1;q<len;q++){
-let s=(g[q]+q*q-(g[v[j]]+v[j]*v[j]))/(2*q-2*v[j]);
-while(s<=z[j]){
-j--;
-s=(g[q]+q*q-(g[v[j]]+v[j]*v[j]))/(2*q-2*v[j]);
-}
-j++;
-v[j]=q;
-z[j]=s;
-z[j+1]=1e9;
-}
-j=0;
-for(let q=0;q<len;q++){
-while(z[j+1]<q)j++;
-f[at+q*step]=(q-v[j])**2+g[v[j]];
-}
-};
-for(let x=0;x<W;x++)sweep(x,W,H);
-for(let y=0;y<H;y++)sweep(y*W,1,W);
-const out=new Uint8Array(W*H);
-for(let i=0;i<f.length;i++)out[i]=Math.min(255,(Math.sqrt(f[i])/k/most)*255);
-return{data:out,W,H};
-}
-
 const REACH=0.12;
 const BAKE=`${GLSL.NOISE}
 uniform sampler2D tCut,tDye,tFar;uniform vec2 uM,uPx;uniform vec4 uCare,uFlat;uniform float uAt,uSeed,uKept,uSoot,uSand,uWild;
@@ -75,7 +23,6 @@ vec4 near(sampler2D t,vec2 u){vec4 s=texture2D(t,u)*4.;for(int i=0;i<8;i++){floa
 float crack(vec2 p,float w){float n=fb(p*.55+uSeed)-.5+(fb(p*7.)-.5)*.05;return smoothstep(w,0.,abs(n))*smoothstep(.52,.62,fb(p*.4+uSeed*2.+9.));}
 `;
 
-
 const passes=new WeakMap();
 function brush(look,source,u){
 if(!passes.has(look))passes.set(look,new Map());
@@ -88,6 +35,34 @@ Object.assign(m.uniforms,u);
 m.uniformsNeedUpdate=true;
 return m;
 }
+
+const COLUMN=`uniform sampler2D tCut;uniform vec2 uFar;uniform float uMost;bool cut(float y){return texture2D(tCut,vUv+vec2(0.,y*uFar.y)).r>.5;}
+void main(){float d=0.;if(cut(0.)){d=255.;for(int i=1;i<64;i++){float y=float(i);if(y>uMost)break;if(!cut(y)||!cut(-y)){d=y;break;}}}gl_FragColor=vec4(d/255.);}`;
+const NEAREST=`uniform sampler2D tRow;uniform vec2 uFar;uniform float uMost;float row(float x){float d=texture2D(tRow,vUv+vec2(x*uFar.x,0.)).r*255.;return d*d;}
+void main(){float d=row(0.);for(int i=1;i<64;i++){float x=float(i);if(x>uMost||x*x>=d)break;d=min(d,x*x+min(row(x),row(-x)));}gl_FragColor=vec4(sqrt(d)/uMost);}`;
+const FLAT=new T.DataTexture(new Uint8Array(4),1,1);
+FLAT.needsUpdate=true;
+function depths(look,wall,cut){
+
+const f=wall.k>200?2:1,
+[W,H]=[Math.round(wall.W/f),Math.round(wall.H/f)],
+sheet=(filter)=>
+new T.WebGLRenderTarget(W,H,{depthBuffer:false,minFilter:filter,magFilter:filter});
+const rows=sheet(T.NearestFilter),
+far=sheet(T.LinearFilter),
+u={
+tCut:{value:cut},
+tRow:{value:rows.texture},
+uFar:{value:new T.Vector2(1/W,1/H)},
+uMost:{value:(REACH*wall.k)/f},
+};
+look.blit(brush(look,COLUMN,u),rows);
+look.blit(brush(look,NEAREST,u),far);
+rows.dispose();
+u.tCut.value=u.tRow.value=null;
+return far;
+}
+
 export function bake(
 look,
 wall,
@@ -117,12 +92,7 @@ return t;
 };
 const cut=tex(wall.cut,true);
 const dye=tex(wall.dye);
-const deepest=wall.deep?depths(wall,REACH):{data:new Uint8Array(4),W:2,H:2};
-const far=new T.DataTexture(deepest.data,deepest.W,deepest.H,T.RedFormat,T.UnsignedByteType);
-far.flipY=true;
-far.minFilter=far.magFilter=T.LinearFilter;
-far.unpackAlignment=1;
-far.needsUpdate=true;
+const far=wall.deep?depths(look,wall,cut):null;
 const RT=(type,mips)=>{
 const t=new T.WebGLRenderTarget(W,H,{
 type,
@@ -140,7 +110,7 @@ const colour=RT(T.UnsignedByteType,true);
 const u={
 tCut:{value:cut},
 tDye:{value:dye},
-tFar:{value:far},
+tFar:{value:far?.texture??FLAT},
 uM:{value:new T.Vector2(w,h)},
 uPx:{value:new T.Vector2(1/W,1/H)},
 uCare:{value:new T.Vector4(...care)},
@@ -192,7 +162,7 @@ u,
 colour,
 );
 look.r.setRenderTarget(null);
-for(const t of[cut,dye,far,rough])t.dispose();
+for(const t of[cut,dye,far,rough])t?.dispose();
 u.tCut.value=u.tDye.value=u.tFar.value=u.tH.value=null;
 wall.cut.canvas.width=wall.dye.canvas.width=1;
 return{shape,colour,w,h};

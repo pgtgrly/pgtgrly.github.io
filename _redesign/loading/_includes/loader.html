@@ -15,5 +15,6 @@
 #first-view[data-open] .tube { animation: bulges 0.7s both cubic-bezier(0.5, 0, 0.8, 0.5); }
 @keyframes bulges { 22% { transform: scale(0.96, 1.16); opacity: 1; } 70% { opacity: 1; } to { transform: scale(5, 16); opacity: 0; } }
 #first-view[data-open] :is(.back, .says) { animation: loader-out 0.35s 0.25s both; }
+@media (max-height: 480px) { #first-view { --words: 32svh; } }
 </style>
 <div class="back"></div><div class="art"><div class="tube"><div class="full"><div class="on goes"><div class="paint goes"><i></i></div></div></div></div><div class="says"></div></div>

@@ -87,6 +87,7 @@ const parts = new Map([
   [rest, ['giant']],
   [bottom, ['ground', 'bones', 'crab', 'pig']],
 ]);
+const LOW = document.documentElement.hasAttribute('data-low-power');
 // A pause at the bottom of the opening scene avoids shaping the whole
 // sea bed for a visitor who stops at the studio. A resize cancels the wait.
 function nearby(y, signal) {
@@ -150,7 +151,8 @@ async function deeper(born, held) {
         await pause();
         if (generation !== born) return;
         const y = f === bottom ? Math.max(0, docY[2] - vh * 1.35) : 0;
-        if (scrollY < y || document.hidden) {
+        // While the page is held it makes everything: nobody meets half a sea bed on the way down
+        if ((!window.loading?.on || LOW) && (scrollY < y || document.hidden)) {
           studio.stop();
           await nearby(y, signal);
         }
@@ -231,7 +233,9 @@ async function fill() {
   }
   words();
   render();
-  if (!held && !band) deeper(born, false).catch(fail);
+  if (held || band) return;
+  const rest = deeper(born, false).catch(fail);
+  if (window.loading?.on && !LOW) window.loading.wait(rest);
 }
 if (!held) await pause();
 await W.ready(W.first);
@@ -255,7 +259,7 @@ function frame(now) {
   const gap = Math.max(0, now - last),
     dt = clamp(gap / 1000, 0.002, 0.05);
   last = now;
-  if (gap < 1500 && ++n > 6) {
+  if (gap < 1500 && !window.loading?.busy && ++n > 6) {
     slow = slow * 0.92 + gap * 0.08;
     if (slow > 26 && n % 20 === 0) {
       if (state.scale > 0.42) {

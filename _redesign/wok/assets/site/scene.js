@@ -1,8 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stall. Puts the shots in order, runs the cooking clock from the scroll bar, swings the camera from one shot to the next, and draws.
-import { compileScene } from './linking.js';
+import { compileScene, early } from './linking.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
+import { fetched } from './kit/fetch.js';
 import { U, Shade } from './wok/light.js';
 import { Strands } from './wok/strands.js';
 import { Noodles } from './wok/noodles.js';
@@ -246,6 +247,7 @@ function loop(now) {
   draw();
   // too slow for this machine: a smaller picture, not a slower one
   slow = slow * 0.95 + (dt > SLOW ? 0.05 : 0);
+  if (window.loading?.busy) slow = 0;
   if (slow > 0.75 && scale > 0.5) {
     scale = Math.max(0.5, scale * 0.82);
     slow = 0;
@@ -273,7 +275,7 @@ const initial = rows.findIndex((row) => row.getBoundingClientRect().bottom > inn
 make(
   Q.has('u') ? Math.min(rows.length - 1, Math.max(0, Math.round(+Q.get('u') || 0))) : Math.max(0, initial),
 );
-if (gl.getContext().getExtension('KHR_parallel_shader_compile')) await compileScene(gl, scene, cam);
+if (early(gl.getContext())) await compileScene(gl, scene, cam);
 const restore = bookmark('.row');
 document.documentElement.classList.add('js');
 page.start(stall, () => shots[on]?.made);
@@ -356,5 +358,22 @@ else if (calm.matches || Q.has('still')) {
     },
   });
 }
+// Nobody scrolls yet: cook every dish ahead. A weak phone makes each one when it is wanted.
+if (window.loading?.on && !lowPower)
+  window.loading.wait(
+    (async () => {
+      const linking = [];
+      for (let k = 0; k < shots.length; k++) {
+        make(k);
+        linking.push(compileScene(gl, scene, cam));
+        window.loading.to((k + 0.5) / shots.length);
+        await new Promise((go) => requestAnimationFrame(go));
+      }
+      await Promise.all(linking);
+      const main = new T.WebGLRenderTarget(4, 4);
+      await fetched(gl, scene, cam, { main });
+      main.dispose();
+    })(),
+  );
 document.documentElement.classList.add('lit');
 document.title += ' ready';

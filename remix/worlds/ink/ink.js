@@ -450,7 +450,7 @@ raf=0;
 if(!busy()||turn)return;
 const gap=Math.max(0,now-was);
 was=now;
-if(!page.still&&(gap<1500||soft)){
+if(!page.still&&!window.loading?.busy&&(gap<1500||soft)){
 if(gap>34)slow+=gap>400?9:gap>90?3:1;
 else slow=Math.max(0,slow-0.35);
 }

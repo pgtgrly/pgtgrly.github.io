@@ -35,9 +35,11 @@ export class Fireflies {
     const { w, many, light, one, home } = this,
       t = w.t,
       dusk = w.dusk;
-    many.visible = light.visible = dusk > 0.01;
+    // The lamp stays in the scene, dark by day: with one lamp more or less every material needs another program
+    many.visible = dusk > 0.01;
     one.visible = many.visible && !this.caught;
     this.on += (dusk - this.on) * Math.min(1, dt * 2);
+    light.intensity = many.visible ? this.on * (19 + 3 * Math.sin(t * 1.7)) : 0;
     if (!many.visible) return;
     many.userData.u.uMid.value.set(0, 1.3, w.zc);
     many.userData.u.uA.value = dusk;
@@ -49,6 +51,5 @@ export class Fireflies {
     }
     one.position.set(this.x, this.y, this.z);
     light.position.set(this.x, this.y + 0.25, this.z);
-    light.intensity = this.on * (19 + 3 * Math.sin(t * 1.7));
   }
 }

@@ -15,17 +15,29 @@ export function cancelBuild() {
 }
 export function later() {
   cancelBuild();
-  stopBuilding = whileVisible(
-    () => {
-      const i = acts.findIndex((_, i) => !places[i]);
-      if (i >= 0) build(i);
-      else {
-        warmTray();
-        stopBuilding = null;
-        return false;
+  const next = () => {
+    const i = acts.findIndex((_, i) => !places[i]);
+    if (i >= 0) build(i);
+    else {
+      warmTray();
+      stopBuilding = null;
+      return false;
+    }
+  };
+  const bitByBit = () => (stopBuilding = whileVisible(next, { interval: 90, target: inner ? canvas : null }));
+  if (!window.loading?.on) return bitByBit();
+  // nobody scrolls yet: make every place now
+  let go = true;
+  stopBuilding = () => (go = false);
+  window.loading.wait(
+    (async () => {
+      await null;
+      while (go && window.loading.on) {
+        if (next() === false) return;
+        await new Promise((on) => setTimeout(on));
       }
-    },
-    { interval: 90, target: inner ? canvas : null },
+      if (go) bitByBit();
+    })(),
   );
 }
 
@@ -88,6 +100,7 @@ export function advance(dt) {
     if (now || still) led.rest();
   }
   if (!still) {
+    if (window.loading?.on) since = 0;
     if (state.opening && since > 1.5) {
       state.opening = false;
       if (!state.phase) {

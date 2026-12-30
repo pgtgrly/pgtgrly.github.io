@@ -315,7 +315,7 @@ flex-wrap: wrap;
 gap: 0.3rem;
 margin-left: -0.7rem;
 }
-html:not(.lit) .first {
+html:not(.lit, [data-loading]) .first {
 padding-top: min(46vw, 34rem);
 background: url(og.jpg) top center / 100% auto no-repeat;
 }

@@ -3,6 +3,8 @@
 import * as T from './three.min.js';
 import { clamp } from './shape.js';
 import { lowPower, sampleLimit, sceneRatio } from '../surface.js';
+import { compileScene } from '../linking.js';
+import { fetched } from './fetch.js';
 import { warm } from './warm.js';
 
 const QUAD = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -404,11 +406,31 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
         tasks.push(warm(r, this.qs, this.qc));
         this.effectsReady = true;
       }
-      return Promise.all(tasks).catch(() => {});
+      return Promise.all(tasks)
+        .then(() => this.fetch(scene, cam))
+        .catch((e) => console.info('Not everything could be made ready.', e));
     } finally {
       this.quad.material = before;
       r.setRenderTarget(target);
     }
+  }
+  // The programs of a few things in a scene, for the lamps that are lit in it at this moment
+  link(things, scene, cam) {
+    const { r } = this,
+      target = r.getRenderTarget();
+    r.setRenderTarget(this.main);
+    try {
+      const few = { traverse: (f) => things.forEach((o) => o.traverse(f)), traverseVisible() {} };
+      return compileScene(r, few, cam, scene);
+    } finally {
+      r.setRenderTarget(target);
+    }
+  }
+  // Behind the loader everything in the scene goes to the card, see fetch.js
+  async fetch(scene, cam) {
+    if (!window.loading?.spare() || lowPower || !this.main) return;
+    this.fetched ??= new WeakSet();
+    await fetched(this.r, scene, cam, { main: this.main, seen: this.fetched, over: () => this.lost });
   }
   render(scene, cam) {
     const U = this.U,

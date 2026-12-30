@@ -360,7 +360,7 @@ const run = { last: 0, slow: 0, quick: 0 };
 function loop(now) {
   const gap = Math.max(0, now - run.last);
   run.last = now;
-  if (gap < 1500 && note.ready) lighten(gap);
+  if (gap < 1500 && note.ready && !window.loading?.busy) lighten(gap);
   tick(clamp(gap / 1000, 0.001, 0.05), clamp(gap / 1000, 0.001, 0.25));
   draw();
   done();
@@ -523,7 +523,9 @@ if (pinned) {
       run.last = now;
     },
   });
-  if (!sparse && note.shown === 0)
+  if (!sparse && note.shown === 0 && window.loading?.on)
+    window.loading.wait(new Promise((r) => setTimeout(r, 30)).then(() => live(STUDIO)));
+  else if (!sparse && note.shown === 0)
     whenIdle(
       () => {
         if (note.shown === 0) live(STUDIO);

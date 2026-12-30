@@ -43,7 +43,7 @@ const n=Math.min(N-1,now.piece+1);
 if(!made[n+1])get(n);
 else if(!known[n]&&!hand.runs.length)base(n);
 }
-if(gap>55&&gap<1500)slow++;
+if(gap>55&&gap<1500&&!window.loading?.busy)slow++;
 else slow=Math.max(0,slow-0.5);
 if(slow>14&&now.quality>0.5){
 slow=0;
