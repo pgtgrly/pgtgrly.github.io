@@ -1,0 +1,32 @@
+Fetching Jekyll. This happens once.
+Building nighttrain, exploded, platformer ...
+Building nighttrain, exploded, platformer with other words and long lists ...
+Building nighttrain, exploded, platformer with one of everything ...
+Building nighttrain, exploded, platformer without any app ...
+    exploded: opened after 20.1 s on a phone, with its scripts held back for 4
+    nighttrain: opened after 38.1 s on a phone, with its scripts held back for 4
+    exploded: phone  took 61 s
+    exploded: plain without a script took 10 s
+    exploded: plain without a script on a phone took 5 s
+    exploded: plain without 3D took 5 s
+    exploded: still  took 2 s
+    nighttrain: phone  took 119 s
+    exploded: keyboard  took 47 s
+✓ exploded (130 s)
+    platformer: opened after 15.3 s on a phone, with its scripts held back for 4
+    nighttrain: plain without a script took 55 s
+    nighttrain: plain without a script on a phone took 14 s
+    platformer: phone  took 76 s
+    platformer: plain without a script took 8 s
+    nighttrain: plain without 3D took 28 s
+    platformer: plain without a script on a phone took 6 s
+    nighttrain: still  took 6 s
+    platformer: plain without 3D took 6 s
+    platformer: still  took 8 s
+    platformer: keyboard  took 53 s
+✓ platformer (158 s)
+    warning, words: no whole line at samples 1 and 2 of 12  [phone]
+    nighttrain: keyboard  took 85 s
+✓ nighttrain (306 s)
+
+3 worlds in 5.8 minutes: no faults.

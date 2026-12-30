@@ -1,0 +1,33 @@
+Fetching Jekyll. This happens once.
+Building cave, onelitre, yarn ...
+Building cave, onelitre, yarn with other words and long lists ...
+Building cave, onelitre, yarn with one of everything ...
+Building cave, onelitre, yarn without any app ...
+    onelitre: opened after 6.4 s on a phone, with its scripts held back for 4
+    onelitre: phone  took 21 s
+    cave: opened after 20.1 s on a phone, with its scripts held back for 4
+    onelitre: plain without a script took 9 s
+    onelitre: plain without a script on a phone took 5 s
+    onelitre: plain without 3D took 7 s
+    onelitre: still  took 1 s
+    cave: phone  took 46 s
+    cave: plain without a script took 7 s
+    cave: plain without a script on a phone took 5 s
+    cave: plain without 3D took 5 s
+    onelitre: keyboard  took 25 s
+✓ onelitre (68 s)
+    cave: still  took 13 s
+    yarn: opened after 9.8 s on a phone, with its scripts held back for 4
+    yarn: phone  took 22 s
+    yarn: plain without a script took 8 s
+    cave: keyboard  took 25 s
+✓ cave (101 s)
+    yarn: plain without a script on a phone took 6 s
+    yarn: plain without 3D took 4 s
+    yarn: still  took 1 s
+    yarn: keyboard  took 16 s
+✓ yarn (57 s)
+    warning, words: no whole line at samples 5 and 6 of 12  [phone]
+    warning, words: no whole line at samples 10 and 11 of 12  [phone]
+
+3 worlds in 2.5 minutes: no faults.

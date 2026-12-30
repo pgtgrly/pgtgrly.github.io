@@ -1,0 +1,31 @@
+Fetching Jekyll. This happens once.
+Building abyss, groove, shadow ...
+Building abyss, groove, shadow with other words and long lists ...
+Building abyss, groove, shadow with one of everything ...
+Building abyss, groove, shadow without any app ...
+    abyss: opened after 14.2 s on a phone, with its scripts held back for 4
+    groove: opened after 20.1 s on a phone, with its scripts held back for 4
+    groove: phone  took 44 s
+    groove: plain without a script took 19 s
+    groove: plain without a script on a phone took 6 s
+    groove: plain without 3D took 15 s
+    groove: still  took 8 s
+    groove: keyboard  took 23 s
+✓ groove (115 s)
+    shadow: opened after 16.5 s on a phone, with its scripts held back for 4
+    shadow: phone  took 39 s
+    abyss: phone  took 166 s
+    shadow: plain without a script took 12 s
+    shadow: plain without a script on a phone took 6 s
+    abyss: plain without a script took 10 s
+    abyss: plain without a script on a phone took 3 s
+    shadow: plain without 3D took 7 s
+    shadow: still  took 1 s
+    abyss: plain without 3D took 4 s
+    abyss: still  took 2 s
+    shadow: keyboard  took 25 s
+✓ shadow (90 s)
+    abyss: keyboard  took 28 s
+✓ abyss (213 s)
+
+3 worlds in 4.2 minutes: no faults.

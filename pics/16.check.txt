@@ -1,0 +1,31 @@
+Fetching Jekyll. This happens once.
+Building comic, origami, zoom ...
+Building comic, origami, zoom with other words and long lists ...
+Building comic, origami, zoom with one of everything ...
+Building comic, origami, zoom without any app ...
+    origami: opened after 8.4 s on a phone, with its scripts held back for 4
+    comic: opened after 10.8 s on a phone, with its scripts held back for 4
+    origami: phone  took 33 s
+    comic: phone  took 34 s
+    comic: plain without a script took 6 s
+    origami: plain without a script took 10 s
+    comic: plain without a script on a phone took 4 s
+    origami: plain without a script on a phone took 6 s
+    comic: plain without 3D took 7 s
+    comic: still  took 3 s
+    origami: plain without 3D took 8 s
+    origami: still  took 1 s
+    origami: keyboard  took 41 s
+✓ origami (99 s)
+    zoom: opened after 8.5 s on a phone, with its scripts held back for 4
+    comic: keyboard  took 69 s
+✓ comic (123 s)
+    zoom: phone  took 29 s
+    zoom: plain without a script took 7 s
+    zoom: plain without a script on a phone took 4 s
+    zoom: plain without 3D took 9 s
+    zoom: still  took 1 s
+    zoom: keyboard  took 24 s
+✓ zoom (74 s)
+
+3 worlds in 3.3 minutes: no faults.

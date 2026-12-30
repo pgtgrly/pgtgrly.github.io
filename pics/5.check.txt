@@ -1,0 +1,31 @@
+Fetching Jekyll. This happens once.
+Building cumulus, globes, scope ...
+Building cumulus, globes, scope with other words and long lists ...
+Building cumulus, globes, scope with one of everything ...
+Building cumulus, globes, scope without any app ...
+    globes: opened after 12.8 s on a phone, with its scripts held back for 4
+    cumulus: opened after 20.1 s on a phone, with its scripts held back for 4
+    globes: phone  took 25 s
+    cumulus: phone  took 27 s
+    globes: plain without a script took 5 s
+    globes: plain without a script on a phone took 4 s
+    globes: plain without 3D took 5 s
+    globes: still  took 2 s
+    globes: keyboard  took 26 s
+✓ globes (66 s)
+    cumulus: plain without a script took 47 s
+    scope: opened after 10.5 s on a phone, with its scripts held back for 4
+    cumulus: plain without a script on a phone took 8 s
+    scope: phone  took 33 s
+    cumulus: plain without 3D took 27 s
+    cumulus: still  took 11 s
+    scope: plain without a script took 26 s
+    scope: plain without a script on a phone took 11 s
+    scope: plain without 3D took 26 s
+    scope: still  took 8 s
+    cumulus: keyboard  took 53 s
+✓ cumulus (173 s)
+    scope: keyboard  took 23 s
+✓ scope (127 s)
+
+3 worlds in 3.8 minutes: no faults.

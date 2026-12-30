@@ -1,0 +1,32 @@
+Fetching Jekyll. This happens once.
+Building casino, newyork, trip ...
+Building casino, newyork, trip with other words and long lists ...
+Building casino, newyork, trip with one of everything ...
+Building casino, newyork, trip without any app ...
+    newyork: opened after 10.0 s on a phone, with its scripts held back for 4
+    casino: opened after 10.7 s on a phone, with its scripts held back for 4
+    casino: phone  took 19 s
+    newyork: phone  took 25 s
+    casino: plain without a script took 12 s
+    newyork: plain without a script took 9 s
+    casino: plain without a script on a phone took 5 s
+    newyork: plain without a script on a phone took 5 s
+    casino: plain without 3D took 7 s
+    casino: still  took 1 s
+    newyork: plain without 3D took 7 s
+    newyork: still  took 4 s
+    casino: keyboard  took 21 s
+✓ casino (65 s)
+    newyork: keyboard  took 19 s
+✓ newyork (69 s)
+    warning, words: no whole line at samples 8 and 9 of 12  [phone]
+    trip: opened after 9.4 s on a phone, with its scripts held back for 4
+    trip: phone  took 28 s
+    trip: plain without a script took 5 s
+    trip: plain without a script on a phone took 4 s
+    trip: plain without 3D took 4 s
+    trip: still  took 2 s
+    trip: keyboard  took 16 s
+✓ trip (58 s)
+
+3 worlds in 2.5 minutes: no faults.

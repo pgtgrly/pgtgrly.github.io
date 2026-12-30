@@ -1,0 +1,35 @@
+Fetching Jekyll. This happens once.
+Building woods, kabuto, spores ...
+Building woods, kabuto, spores with other words and long lists ...
+Building woods, kabuto, spores with one of everything ...
+Building woods, kabuto, spores without any app ...
+    kabuto: opened after 10.0 s on a phone, with its scripts held back for 4
+    woods: opened after 20.5 s on a phone, with its scripts held back for 4
+    kabuto: phone  took 72 s
+    woods: phone  took 91 s
+    kabuto: plain without a script took 20 s
+    kabuto: plain without a script on a phone took 5 s
+    woods: plain without a script took 10 s
+    kabuto: plain without 3D took 8 s
+    woods: plain without a script on a phone took 5 s
+    kabuto: still  took 1 s
+    woods: plain without 3D took 7 s
+    woods: still  took 9 s
+    kabuto: keyboard  took 21 s
+✓ kabuto (127 s)
+    spores: opened after 19.0 s on a phone, with its scripts held back for 4
+    spores: phone  took 70 s
+    spores: plain without a script took 12 s
+    spores: plain without a script on a phone took 5 s
+    woods: keyboard  took 96 s
+✓ woods (218 s)
+    warning, words: no whole line at samples 4 and 5 of 12  [phone]
+    spores: plain without 3D took 6 s
+    spores: still  took 2 s
+    spores: keyboard  took 33 s
+✓ spores (127 s)
+    warning, words: no whole line at samples 3 and 4 of 12  [phone]
+    warning, words: no whole line at samples 6 and 7 of 12  [phone]
+    warning, words: no whole line at samples 11 and 12 of 12  [phone]
+
+3 worlds in 4.8 minutes: no faults.

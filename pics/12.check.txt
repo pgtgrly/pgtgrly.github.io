@@ -1,0 +1,33 @@
+Fetching Jekyll. This happens once.
+Building blink, marble, torch ...
+Building blink, marble, torch with other words and long lists ...
+Building blink, marble, torch with one of everything ...
+Building blink, marble, torch without any app ...
+    blink: opened after 10.2 s on a phone, with its scripts held back for 4
+    marble: opened after 12.3 s on a phone, with its scripts held back for 4
+    marble: phone  took 27 s
+    blink: phone  took 29 s
+    marble: plain without a script took 10 s
+    blink: plain without a script took 8 s
+    marble: plain without a script on a phone took 4 s
+    blink: plain without a script on a phone took 5 s
+    marble: plain without 3D took 6 s
+    marble: still  took 1 s
+    blink: plain without 3D took 7 s
+    blink: still  took 4 s
+    blink: keyboard  took 27 s
+✓ blink (81 s)
+    marble: keyboard  took 40 s
+✗ marble: 1 fault (88 s)
+    keyboard: Tab goes to “Visit the studio”, which is out of sight  [keyboard]
+    warning, words: no whole line at samples 9 and 10 of 12  [phone]
+    torch: opened after 18.1 s on a phone, with its scripts held back for 4
+    torch: phone  took 49 s
+    torch: plain without a script took 8 s
+    torch: plain without a script on a phone took 4 s
+    torch: plain without 3D took 8 s
+    torch: still  took 4 s
+    torch: keyboard  took 53 s
+✓ torch (127 s)
+
+3 worlds in 4.1 minutes: faults in 1 (marble).

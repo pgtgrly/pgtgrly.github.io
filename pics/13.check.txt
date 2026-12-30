@@ -1,0 +1,32 @@
+Fetching Jekyll. This happens once.
+Building bricks, naturalia, town ...
+Building bricks, naturalia, town with other words and long lists ...
+Building bricks, naturalia, town with one of everything ...
+Building bricks, naturalia, town without any app ...
+    bricks: opened after 14.7 s on a phone, with its scripts held back for 4
+    naturalia: opened after 20.1 s on a phone, with its scripts held back for 4
+    bricks: phone  took 63 s
+    naturalia: phone  took 76 s
+    bricks: plain without a script took 21 s
+    naturalia: plain without a script took 13 s
+    naturalia: plain without a script on a phone took 7 s
+    bricks: plain without a script on a phone took 13 s
+    naturalia: plain without 3D took 12 s
+    naturalia: still  took 6 s
+    bricks: plain without 3D took 23 s
+    bricks: still  took 5 s
+    naturalia: keyboard  took 28 s
+✗ naturalia: 1 fault (141 s)
+    console: WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost  [phone]
+    town: opened after 15.6 s on a phone, with its scripts held back for 4
+    bricks: keyboard  took 66 s
+✓ bricks (191 s)
+    town: phone  took 66 s
+    town: plain without a script took 7 s
+    town: plain without a script on a phone took 5 s
+    town: plain without 3D took 5 s
+    town: still  took 2 s
+    town: keyboard  took 34 s
+✓ town (118 s)
+
+3 worlds in 4.8 minutes: faults in 1 (naturalia).

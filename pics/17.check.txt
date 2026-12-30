@@ -1,0 +1,24 @@
+Fetching Jekyll. This happens once.
+Building crontab, outbreak ...
+Building crontab, outbreak with other words and long lists ...
+Building crontab, outbreak with one of everything ...
+Building crontab, outbreak without any app ...
+    outbreak: opened after 12.6 s on a phone, with its scripts held back for 4
+    crontab: opened after 23.9 s on a phone, with its scripts held back for 4
+    outbreak: phone  took 54 s
+    crontab: phone  took 60 s
+    outbreak: plain without a script took 8 s
+    outbreak: plain without a script on a phone took 4 s
+    crontab: plain without a script took 13 s
+    outbreak: plain without 3D took 7 s
+    outbreak: still  took 1 s
+    crontab: plain without a script on a phone took 13 s
+    crontab: plain without 3D took 13 s
+    outbreak: keyboard  took 30 s
+✓ outbreak (105 s)
+    warning, words: no whole line at samples 11 and 12 of 12  [phone]
+    crontab: still  took 15 s
+    crontab: keyboard  took 27 s
+✓ crontab (141 s)
+
+2 worlds in 2.9 minutes: no faults.

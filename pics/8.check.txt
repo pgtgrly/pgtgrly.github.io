@@ -1,0 +1,31 @@
+Fetching Jekyll. This happens once.
+Building colony, kinegram, stepwell ...
+Building colony, kinegram, stepwell with other words and long lists ...
+Building colony, kinegram, stepwell with one of everything ...
+Building colony, kinegram, stepwell without any app ...
+    colony: opened after 18.6 s on a phone, with its scripts held back for 4
+    kinegram: opened after 20.3 s on a phone, with its scripts held back for 4
+    colony: phone  took 29 s
+    kinegram: phone  took 40 s
+    colony: plain without a script took 12 s
+    colony: plain without a script on a phone took 5 s
+    kinegram: plain without a script took 8 s
+    colony: plain without 3D took 6 s
+    kinegram: plain without a script on a phone took 5 s
+    colony: still  took 3 s
+    kinegram: plain without 3D took 7 s
+    kinegram: still  took 13 s
+    colony: keyboard  took 33 s
+✓ colony (88 s)
+    stepwell: opened after 15.0 s on a phone, with its scripts held back for 4
+    kinegram: keyboard  took 34 s
+✓ kinegram (107 s)
+    stepwell: phone  took 35 s
+    stepwell: plain without a script took 12 s
+    stepwell: plain without a script on a phone took 5 s
+    stepwell: plain without 3D took 6 s
+    stepwell: still  took 1 s
+    stepwell: keyboard  took 23 s
+✓ stepwell (82 s)
+
+3 worlds in 3.4 minutes: no faults.

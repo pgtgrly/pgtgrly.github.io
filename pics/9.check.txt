@@ -1,0 +1,33 @@
+Fetching Jekyll. This happens once.
+Building anamorph, kolam, taper ...
+Building anamorph, kolam, taper with other words and long lists ...
+Building anamorph, kolam, taper with one of everything ...
+Building anamorph, kolam, taper without any app ...
+    anamorph: opened after 11.1 s on a phone, with its scripts held back for 4
+    kolam: opened after 16.3 s on a phone, with its scripts held back for 4
+    kolam: phone  took 41 s
+    anamorph: phone  took 52 s
+    anamorph: plain without a script took 6 s
+    anamorph: plain without a script on a phone took 5 s
+    anamorph: plain without 3D took 7 s
+    anamorph: still  took 7 s
+    kolam: plain without a script took 42 s
+    kolam: plain without a script on a phone took 37 s
+    anamorph: keyboard  took 71 s
+✓ anamorph (147 s)
+    kolam: plain without 3D took 31 s
+    taper: opened after 6.8 s on a phone, with its scripts held back for 4
+    kolam: still  took 10 s
+    taper: phone  took 21 s
+    kolam: keyboard  took 29 s
+✓ kolam (191 s)
+    taper: plain without a script took 36 s
+    taper: plain without a script on a phone took 10 s
+    taper: plain without 3D took 9 s
+    taper: still  took 5 s
+    taper: keyboard  took 19 s
+✓ taper (100 s)
+    warning, words: no whole line at samples 4 and 5 of 12  [phone]
+    warning, words: no whole line at samples 11 and 12 of 12  [phone]
+
+3 worlds in 4.6 minutes: no faults.

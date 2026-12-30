@@ -1,0 +1,31 @@
+Fetching Jekyll. This happens once.
+Building autoroute, library, tide ...
+Building autoroute, library, tide with other words and long lists ...
+Building autoroute, library, tide with one of everything ...
+Building autoroute, library, tide without any app ...
+    library: opened after 8.6 s on a phone, with its scripts held back for 4
+    autoroute: opened after 15.8 s on a phone, with its scripts held back for 4
+    library: phone  took 76 s
+    autoroute: phone  took 79 s
+    library: plain without a script took 18 s
+    library: plain without a script on a phone took 10 s
+    autoroute: plain without a script took 36 s
+    library: plain without 3D took 13 s
+    library: still  took 4 s
+    autoroute: plain without a script on a phone took 6 s
+    library: keyboard  took 20 s
+✓ library (140 s)
+    autoroute: plain without 3D took 43 s
+    autoroute: still  took 10 s
+    tide: opened after 13.5 s on a phone, with its scripts held back for 4
+    autoroute: keyboard  took 71 s
+✓ autoroute (245 s)
+    tide: phone  took 114 s
+    tide: plain without a script took 5 s
+    tide: plain without a script on a phone took 3 s
+    tide: plain without 3D took 4 s
+    tide: still  took 1 s
+    tide: keyboard  took 21 s
+✓ tide (149 s)
+
+3 worlds in 5.3 minutes: no faults.

@@ -1,0 +1,32 @@
+Fetching Jekyll. This happens once.
+Building wok, garden, pour ...
+Building wok, garden, pour with other words and long lists ...
+Building wok, garden, pour with one of everything ...
+Building wok, garden, pour without any app ...
+    garden: opened after 11.1 s on a phone, with its scripts held back for 4
+    wok: opened after 20.4 s on a phone, with its scripts held back for 4
+    garden: phone  took 36 s
+    garden: plain without a script took 7 s
+    garden: plain without a script on a phone took 4 s
+    garden: plain without 3D took 5 s
+    garden: still  took 4 s
+    garden: keyboard  took 20 s
+✓ garden (77 s)
+    pour: opened after 9.3 s on a phone, with its scripts held back for 4
+    wok: phone  took 98 s
+    wok: plain without a script took 9 s
+    pour: phone  took 31 s
+    wok: plain without a script on a phone took 4 s
+    wok: plain without 3D took 4 s
+    pour: plain without a script took 12 s
+    wok: still  took 7 s
+    pour: plain without a script on a phone took 7 s
+    pour: plain without 3D took 13 s
+    pour: still  took 2 s
+    wok: keyboard  took 37 s
+✓ wok (159 s)
+    warning, words: no whole line at samples 10 and 11 of 12  [phone]
+    pour: keyboard  took 35 s
+✓ pour (101 s)
+
+3 worlds in 3.4 minutes: no faults.

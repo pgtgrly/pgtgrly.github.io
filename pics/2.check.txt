@@ -1,0 +1,31 @@
+Fetching Jekyll. This happens once.
+Building varnish, fireworks, popup ...
+Building varnish, fireworks, popup with other words and long lists ...
+Building varnish, fireworks, popup with one of everything ...
+Building varnish, fireworks, popup without any app ...
+    fireworks: opened after 10.0 s on a phone, with its scripts held back for 4
+    varnish: opened after 21.8 s on a phone, with its scripts held back for 4
+    varnish: phone  took 66 s
+    varnish: plain without a script took 21 s
+    varnish: plain without a script on a phone took 7 s
+    varnish: plain without 3D took 17 s
+    fireworks: phone  took 138 s
+    fireworks: plain without a script took 14 s
+    fireworks: plain without a script on a phone took 6 s
+    fireworks: plain without 3D took 6 s
+    fireworks: still  took 2 s
+    fireworks: keyboard  took 30 s
+✓ fireworks (196 s)
+    varnish: still  took 109 s
+    popup: opened after 17.2 s on a phone, with its scripts held back for 4
+    popup: phone  took 75 s
+    popup: plain without a script took 7 s
+    popup: plain without a script on a phone took 4 s
+    varnish: keyboard  took 65 s
+✓ varnish (285 s)
+    popup: plain without 3D took 9 s
+    popup: still  took 9 s
+    popup: keyboard  took 39 s
+✓ popup (144 s)
+
+3 worlds in 6.2 minutes: no faults.
