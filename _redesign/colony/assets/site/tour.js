@@ -880,10 +880,14 @@ if (pin != null) {
   let warming = false,
     timer = 0,
     next = 0;
+  let whole;
+  if (!band) window.loading?.wait(new Promise((go) => (whole = go))); // the page opens once every stop is made
+  signal.addEventListener('abort', () => whole?.(), { once: true });
   const make = async () => {
     next = timer = 0;
     if (document.hidden || !inView || built || warming) return;
-    const r = slice(!ready || waiting(u) ? (lowPower ? 8 : 14) : lowPower ? 4 : 6);
+    const held = window.loading?.on; // nobody scrolls yet, so there is more time for it
+    const r = slice(held ? 24 : !ready || waiting(u) ? (lowPower ? 8 : 14) : lowPower ? 4 : 6);
     if (r === 'open') {
       warming = true;
       // The physical materials have a different program once the sky
@@ -900,9 +904,12 @@ if (pin != null) {
       if (still) draw();
       else startFrame();
     } else if (still && (r || built)) later();
-    if (r !== 'open' && (r || built)) look.warm(scene, cam);
+    if (r !== 'open' && (r || built)) {
+      const warm = look.warm(scene, cam);
+      if (built) Promise.resolve(warm).then(whole, whole);
+    }
     if (!built && inView && !document.hidden) {
-      if (ready) timer = setTimeout(make, waiting(u) ? 0 : 9);
+      if (ready) timer = setTimeout(make, held || waiting(u) ? 0 : 9);
       else next = requestAnimationFrame(make);
     }
   };

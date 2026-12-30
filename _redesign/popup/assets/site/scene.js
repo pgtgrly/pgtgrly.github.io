@@ -93,7 +93,8 @@ const frame = (now) => {
   state.last = now;
   if (!(band && scrollY > state.H + 40)) {
     const dt = Math.min(0.05, raw);
-    if (state.open < 1) {
+    // the first spread unfolds when the page opens, and not behind the loader
+    if (state.open < 1 && !window.loading?.on) {
       state.t0 += Math.min(raw, 0.3);
       state.open = clamp((state.t0 - 0.35) / 1.5);
       state.open = state.open < 1 ? ease(state.open) : 1;
@@ -150,6 +151,18 @@ const begin = () => {
     return;
   }
   state.open = still || scrollY > innerHeight * 0.5 || band ? 1 : 0;
+  // Nobody turns a page yet: fold them all ahead. A weak phone folds the next one when it is near.
+  if (window.loading?.on && !band && !spare)
+    window.loading.wait(
+      (async () => {
+        for (let i = 0; i < N && !signal.aborted; i++) {
+          build(i);
+          window.loading.to((i + 0.5) / N);
+          await new Promise((go) => requestAnimationFrame(go));
+        }
+        if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+      })(),
+    );
   state.pos = where();
   if (still) {
     run(band ? 6 : spare ? 9 : 24);

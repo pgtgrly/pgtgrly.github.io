@@ -182,7 +182,19 @@ function build() {
       one();
       if (queue.length) whenIdle(next, { timeout: 700 });
     };
-    whenIdle(next, { timeout: 700 });
+    // Nobody scrolls yet: grind the paint for every place now. They still get painted before the visitor's eyes
+    if (window.loading?.on)
+      window.loading.wait(
+        (async () => {
+          await null; // until this mountain is the one that counts
+          for (const many = queue.length; queue.length && at === all;) {
+            one();
+            window.loading.to(1 - queue.length / many);
+            await new Promise((go) => setTimeout(go, 0));
+          }
+        })(),
+      );
+    else whenIdle(next, { timeout: 700 });
   }
   at = all;
   measure();
