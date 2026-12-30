@@ -4,6 +4,7 @@ import { lowPower } from './window.js';
 import { compileScene } from './linking.js';
 import { whenIdle } from './visible.js';
 import * as T from './kit/three.min.js';
+import { fetched } from './kit/fetch.js';
 import { studio, V3 } from './coat.js';
 import { dial } from './dial.js';
 import words from './words.js';
@@ -11,6 +12,7 @@ import { PLACES } from './places.js';
 import { $$, S, r, cam, scene, pin, still, held, cv } from './set.js';
 import { lay } from './layout.js';
 
+const fetchedOnce = new WeakSet();
 const LONGEST = lowPower ? 4000 : 1500; // ms to wait for the card. Some never say that they are done
 
 /* el: its wall. a: the animal once it is carved. prepared: the card can draw it. ready: 1 carved, 2 with a coat.
@@ -58,7 +60,9 @@ function arrive(c, body) {
     Promise.race([
       compileScene(r, c.a.group, cam, scene).catch(() => {}),
       new Promise((late) => setTimeout(late, LONGEST)),
-    ]).then(() => enter(c));
+    ])
+      .then(() => !lowPower && fetched(r, scene, cam, { seen: fetchedOnce, over: () => closed }))
+      .then(() => enter(c));
   else enter(c);
   c.arrived?.(c);
   lay();

@@ -4,6 +4,7 @@ import * as T from './three.min.js';
 import { clamp } from './shape.js';
 import { lowPower, sampleLimit, sceneRatio } from '../surface.js';
 import { compileScene } from '../linking.js';
+import { fetched } from './fetch.js';
 import { warm } from './warm.js';
 
 const QUAD = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -22,8 +23,6 @@ void grains(vec2 p,float N,float cover,float size,float sink,inout float h,inout
 export const GLSL = { NOISE, TILE };
 // Colour, depth and post-processing surfaces belong to one GPU context.
 const buffers = ['main', 'half', 'blur', 'g1', 'g2', 'g3', 'g4', 'ao', 'ao2', 'lit', 'ray', 'ray2'];
-const drawn = (o) => o.isMesh || o.isPoints || o.isLine || o.isSprite;
-
 export class Look {
   constructor(canvas, { still = false } = {}) {
     const r = (this.r = new T.WebGLRenderer({
@@ -427,59 +426,11 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
       r.setRenderTarget(target);
     }
   }
-  // Programs are not all that a first look costs: the shapes and pictures of a thing go to the card with its first draw,
-  // and so do the programs for its shadow. Behind the loader everything goes there, also what nobody can see yet. A few
-  // things at a time, each one drawn on a handful of dots.
+  // Behind the loader everything in the scene goes to the card, see fetch.js
   async fetch(scene, cam) {
     if (!window.loading?.on || lowPower || !this.main) return;
-    const seen = (this.fetched ??= new WeakSet()),
-      list = [];
-    scene.traverse((o) => {
-      if (drawn(o) && !seen.has(o)) list.push(o);
-    });
-    const small = this.main.clone();
-    small.setSize(4, 4);
-    try {
-      while (list.length && window.loading.on && !this.lost) {
-        const few = new Set(list.splice(0, 24));
-        for (const o of few) seen.add(o);
-        this.#once(scene, cam, few, small);
-        await new Promise((go) => setTimeout(go));
-      }
-    } catch (e) {
-      console.info('Some things are fetched when they are first seen.', e);
-    } finally {
-      small.depthTexture?.dispose();
-      small.dispose();
-    }
-  }
-  #once(scene, cam, few, small) {
-    const { r } = this,
-      { shadowMap } = r,
-      back = [],
-      put = (o, key, value) => {
-        back.push([o, key, o[key]]);
-        o[key] = value;
-      };
-    // Lamps count only where they are lit, so that no program has to be made for another number of them
-    const walk = (o, hidden) => {
-      const gone = hidden || !o.visible;
-      if (drawn(o) || (o.isLight && gone)) put(o.layers, 'mask', few.has(o) ? cam.layers.mask : 0);
-      if (o.isLight && o.shadow) put(o.shadow, 'needsUpdate', false);
-      if (few.has(o)) put(o, 'frustumCulled', false);
-      if (!o.visible) put(o, 'visible', true);
-      for (const c of o.children) walk(c, gone);
-    };
-    const target = r.getRenderTarget();
-    try {
-      walk(scene, false);
-      put(shadowMap, 'needsUpdate', false);
-      r.setRenderTarget(small);
-      r.render(scene, cam);
-    } finally {
-      for (const [o, key, value] of back.reverse()) o[key] = value;
-      r.setRenderTarget(target);
-    }
+    this.fetched ??= new WeakSet();
+    await fetched(this.r, scene, cam, { main: this.main, seen: this.fetched, over: () => this.lost });
   }
   render(scene, cam) {
     const U = this.U,

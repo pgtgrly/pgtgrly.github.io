@@ -3,6 +3,7 @@
 import { compileScene } from './linking.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
+import { fetched } from './kit/fetch.js';
 import { U, Shade } from './wok/light.js';
 import { Strands } from './wok/strands.js';
 import { Noodles } from './wok/noodles.js';
@@ -361,12 +362,17 @@ else if (calm.matches || Q.has('still')) {
 if (window.loading?.on && !lowPower)
   window.loading.wait(
     (async () => {
+      const linking = [];
       for (let k = 0; k < shots.length; k++) {
         make(k);
+        linking.push(compileScene(gl, scene, cam));
         window.loading.to((k + 0.5) / shots.length);
         await new Promise((go) => requestAnimationFrame(go));
       }
-      await compileScene(gl, scene, cam);
+      await Promise.all(linking);
+      const main = new T.WebGLRenderTarget(4, 4);
+      await fetched(gl, scene, cam, { main });
+      main.dispose();
     })(),
   );
 document.documentElement.classList.add('lit');
