@@ -394,7 +394,7 @@ export async function hang() {
   }
   // how far into a picture you can walk, in parts of its middle distance, before it stretches: in at the gate more than half way,
   // hardly at all where you only look over at the star in passing
-  const bears = (u, way) => (!u ? 0.62 : u > 2 && u < 4 && u % 1 ? 0.05 : way < 0 ? 0.1 : 0.22);
+  const bears = (u, way) => (!u ? 0.62 : u > 2 && u < 4 && u % 1 ? 0.05 : way < 0 ? (u === 5 ? 0.05 : 0.1) : 0.22);
   // Where the eye is. s: from 0, at the place of this picture, to 1, gone from there. You always walk ahead, out of the last
   // picture and up to the next, and lean a little to where the other one lies, as far as the relief bears it.
   function stand(p, s, to, way) {

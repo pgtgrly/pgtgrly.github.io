@@ -394,7 +394,7 @@ return[across*k,k];
 }
 
 
-const bears=(u,way)=>(!u?0.62:u>2&&u<4&&u%1?0.05:way<0?0.1:0.22);
+const bears=(u,way)=>(!u?0.62:u>2&&u<4&&u%1?0.05:way<0?(u===5?0.05:0.1):0.22);
 
 
 function stand(p,s,to,way){

@@ -153,10 +153,11 @@ animation-play-state: paused;
 opacity: 1;
 visibility: visible;
 }
-#first-view .first-note {
+#first-view[data-own][data-own] .first-note {
 background: none;
-color: var(--aside-ink);
-top: calc(100svh - 3.6rem);
+color: #f4e3bf;
+top: auto;
+bottom: 5svh;
 padding: 0;
 font-size: 1rem;
 animation-delay: 0.6s;
@@ -165,8 +166,8 @@ animation-delay: 0.6s;
 visibility: hidden;
 }
 
-[data-loading] #first-view[data-own] {
-display: block;
+[data-loading] #first-view[data-own][data-own] {
+display: block !important;
 }
 #first-view[data-own] .loader {
 display: none;
@@ -266,7 +267,8 @@ overflow: clip;
 }
 @media (max-aspect-ratio: 9/10) {
 .end {
-padding-top: 95svh;
+min-height: 244svh;
+padding-top: 80svh;
 }
 }
 .words :where(p, ul) {
