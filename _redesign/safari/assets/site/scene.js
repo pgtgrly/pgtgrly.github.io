@@ -236,10 +236,10 @@ async function start() {
       if (up) flock.step(dt, { loose: up === 'day' ? ease((u - 0.1) / 0.2) : 0, still: up === 'night' });
       if (up === 'day' && !s.calm) flock.dust(dt);
       if (up) basket.step(dt, { night: up === 'night', end: night.end });
-      run.step(dt, u, pose.at);
-      herd.step(dt, u, pose.at);
-      river.step(dt, u, s.t, pose.at, path);
-      night.step(dt, u, s.t, pose);
+      run.step(dt, pose.u, pose.at);
+      herd.step(dt, pose.u, pose.at);
+      river.step(dt, pose.u, s.t, pose.at, path);
+      night.step(dt, pose.u, s.t, pose);
       if (u > 1.5 && u < 2.5) {
         const f = s.frames[2],
           part = f.end > f.top ? s.inside / (f.end - f.top) : 0;
@@ -274,7 +274,7 @@ async function start() {
       const { u, t } = s;
       pose ??= path.at(u);
       eye = seenFrom(pose, s.W, s.H);
-      const now = hour(u),
+      const now = hour(pose.u ?? u),
         tall = stand.tall,
         lamp = [u >= BACK ? night.lamp : night.beam].find((l) => l.power > 0.001) ?? null;
       st.solids.begin();

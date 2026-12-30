@@ -205,7 +205,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
           n = hypot(...d) || 1,
           v = d.map((q) => q / n),
           cut = 1 - ease((roar - 0.22) / 0.07) + ease((roar - 1.6) / 0.7);
-        beam.power = ease((u - 2.4) / 0.07) * (1 - ease((u - 3.57) / 0.025)) * cut;
+        beam.power = ease((u - 2.33) / 0.05) * (1 - ease((u - 3.57) / 0.025)) * cut;
         beam.at = [
           pose.at[0] - v[2] * 1.15 - v[0] * 0.4,
           pose.at[1] - 0.42,

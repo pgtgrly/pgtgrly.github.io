@@ -65,7 +65,8 @@ export function river({ yard, land, air, tall, noise, rings }) {
   );
   // and one who only watches, right in front of you
   const watcher = yard.add('hippo', { up: WATER - 1, mirror: true, size: 0.92, tint: [1.15, 1.05, 1.05], more: { shake: 0, open: 0 } }); // prettier-ignore
-  let bite = 0,
+  let was = 0,
+    bite = 0,
     splashed = 0,
     horn = 99, // seconds since
     bark = 99,
@@ -231,6 +232,9 @@ export function river({ yard, land, air, tall, noise, rings }) {
         }
       }
 
+      // whoever scrolls fast finds them up all the same
+      const fast = dt ? min(3, Math.abs(u - was) / dt) : 0;
+      was = u;
       for (const h of hippos) {
         h.on = u > 1.12 && u < 1.76;
         if (!h.on) {
@@ -247,7 +251,7 @@ export function river({ yard, land, air, tall, noise, rings }) {
           h.put = true;
         }
         const k = u - h.when, // before zero he waits, under the wheels he sinks, and then he says what he thinks of it
-          up = k > -0.13 && k < 0.2,
+          up = k > -0.2 && k < 0.2,
           under = Math.exp(-((k / 0.022) ** 2)),
           y = up ? WATER + 0.02 * sin(t * 1.4 + h.seed * 9) - 0.12 * under : WATER - 1;
         if (up !== h.is) {
@@ -266,16 +270,16 @@ export function river({ yard, land, air, tall, noise, rings }) {
         }
         h.cross = cross;
         h.more.open = soft(h.more.open, cross ? 0.85 + 0.15 * sin(t * 2 + h.seed * 6) : 0, dt, cross ? 5 : 3);
-        h.up = soft(h.up, y, dt, up ? 6 : 2.5);
+        h.up = soft(h.up, y, dt, (up ? 6 : 2.5) + 14 * fast);
       }
 
       watcher.on = u > 1.2 && u < 1.72;
       if (watcher.on) {
-        const up = u > 1.33 && u < 1.56;
+        const up = u > 1.3 && u < 1.56;
         watcher.x = eye[0] + (tall ? 1.95 : 2.8);
         watcher.z = eye[2] + (tall ? 2.25 : 3.4);
         watcher.yaw = atan2(eye[0] - watcher.x, eye[2] - watcher.z) + 0.25;
-        watcher.up = soft(watcher.up, up ? WATER - 0.06 : WATER - 1, dt, up ? 3 : 5);
+        watcher.up = soft(watcher.up, up ? WATER - 0.06 : WATER - 1, dt, (up ? 3 : 5) + 14 * fast);
         watcher.look = eye;
         if (up !== watcher.is) watcher.since = 0;
         watcher.is = up;

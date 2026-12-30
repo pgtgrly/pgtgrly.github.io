@@ -97,6 +97,11 @@ export function way(land, W, H) {
       { breath: 0.004 },
     );
   const of = (u) => (u < LAND ? a : u < BACK ? b : c);
+  // the hour itself on the same spring: whoever keeps the camera company lags behind just as much in a quick scroll
+  const late = flight(
+    [0, 4].map((u) => ({ u, at: [u, 0, 0], look: [u, 0, -1], wide: 1 })),
+    { breath: 0 },
+  );
   let was = null;
   return {
     tall,
@@ -107,7 +112,11 @@ export function way(land, W, H) {
       const f = of(u),
         same = f === was;
       was = f;
-      return f.at(u, same ? dt : 0);
+      const pose = f.at(u, same ? dt : 0),
+        from = u < LAND ? 0 : u < BACK ? LAND : BACK,
+        to = u < LAND ? LAND - 1e-4 : u < BACK ? BACK - 1e-4 : 4;
+      pose.u = Math.min(to, Math.max(from, late.at(u, same ? dt : 0).at[0]));
+      return pose;
     },
   };
 }
