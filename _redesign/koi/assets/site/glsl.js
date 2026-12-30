@@ -92,7 +92,11 @@ Top top(vec2 P, vec2 far) {
   // at night the water stands so still that it is a mirror
   float calm = 1.0 - 0.125 * min(moon, 6.0);
   t.slope = (a.xy - 0.5) * (0.16 * calm + 0.34 * t.rough) + (b.xy - 0.5) * (0.10 * calm + 1.15 * t.rough) + (c.yx - 0.5) * (0.05 * calm + 0.95 * t.rough);
+#ifdef FULL
   t.fine = texture(waves, q * 0.71 + vec2(sec * 0.05, 0.0)).a * 0.5 + texture(waves, q * 0.53 - vec2(0.3, sec * 0.04)).a * 0.5;
+#else
+  t.fine = texture(waves, q * 0.71 + vec2(sec * 0.05, 0.0)).a * 0.72 + 0.14;
+#endif
   vec2 e = (P - traced.xy) * traced.zw;
   vec4 mark = texture(trace, e);
   mark.xy = vec2(texture(trace, e + vec2(pace.x, 0)).r, texture(trace, e + vec2(0, pace.y)).r) - mark.r;
@@ -137,7 +141,11 @@ vec3 sky(vec3 r, vec2 P) {
   float s = max(0.0, dot(r, sunDir));
   c += sunCol * (pow(s, 6.0) * (0.10 - 0.013 * moon) + pow(s, 90.0) * (0.30 - 0.03 * moon));
   vec2 q = P + r.xz / max(r.y, 0.2) * 7.0;
+#ifdef FULL
   float l = texture(stuff, q * 0.043).b * 0.65 + texture(stuff, q * 0.17).b * 0.35;
+#else
+  float l = texture(stuff, q * 0.05).b * 0.8 + 0.1;
+#endif
   float leaves = smoothstep(0.62 - river.w * 0.35, 0.70 - river.w * 0.35, l);
   return mix(c, leafy, leaves * min(1.0, river.w * 1.6));
 }
@@ -150,8 +158,9 @@ vec3 surface(vec3 c, vec2 P, vec3 v, Top t, float sun) {
   // at night the moon itself lies on the water, whole as long as nothing moves there
   if (moon > 0.0) {
     vec3 q = reflect(-v, normalize(vec3(-t.slope.x * 0.05, 1.0, -t.slope.y * 0.05)));
-    float m = dot(q, sunDir);
-    c += moon * vec3(1.0, 0.95, 0.84) * (smoothstep(0.99868, 0.99888, m) * (0.030 + 0.105 * smoothstep(0.25, 0.75, texture(stuff, q.xz * 1.5 + 0.2).b)) + 0.010 * pow(max(m, 0.0), 260.0));
+    float m = dot(q, sunDir), face = smoothstep(0.99868, 0.99888, m);
+    if (face > 0.0) face *= 0.030 + 0.105 * smoothstep(0.25, 0.75, textureLod(stuff, q.xz * 1.5 + 0.2, 0.0).b);
+    c += moon * vec3(1.0, 0.95, 0.84) * (face + 0.010 * pow(max(m, 0.0), 260.0));
   }
   // glitter: only where the water is broken, small stars that come and go
   vec3 h = normalize(v + sunDir);

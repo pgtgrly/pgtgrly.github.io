@@ -222,6 +222,7 @@ export async function drive(gl, canvas, plan) {
   root.classList.add('developing');
   await breath();
   measure(true);
+  position();
   await plan.ready(s);
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();

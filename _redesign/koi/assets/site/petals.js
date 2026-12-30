@@ -124,9 +124,15 @@ export function petals(crowd, full) {
           continue;
         }
         const d = z[i] - mid;
-        if (d < area.far - 1) ((z[i] = mid + area.near + dice()), (x[i] = mix(area.x0, area.x1, dice())));
-        else if (d > area.near + 1.5)
-          ((z[i] = mid + area.far - dice() * 0.9), (x[i] = mix(area.x0, area.x1, dice())));
+        // (after a wide jump of the page not all at the edge, or they would lie there in a row)
+        const wide = area.near - area.far;
+        if (d < area.far - 1) {
+          z[i] = mid + area.near + 1 - dice() * min(wide, max(1, 2 * (area.far - 1 - d)));
+          x[i] = mix(area.x0, area.x1, dice());
+        } else if (d > area.near + 1.5) {
+          z[i] = mid + area.far - 1 + dice() * min(wide, max(1, 2 * (d - area.near - 1.5)));
+          x[i] = mix(area.x0, area.x1, dice());
+        }
         if (inShape) {
           const [c, w] = inShape(z[i]),
             o = (x[i] - c) / w;

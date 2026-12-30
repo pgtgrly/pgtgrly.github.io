@@ -61,13 +61,24 @@ export function world(kit, held) {
     rings = [],
     food = []; // petals that were thrown to it: [x, z, seconds]
 
+  const pause = () => new Promise((go) => setTimeout(go));
+  // asks the card whether it has done what it was given
+  const sent = () => {
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+      from = performance.now();
+    gl.flush();
+    return () => {
+      const done = gl.clientWaitSync(fence, 0, 0) !== gl.TIMEOUT_EXPIRED || performance.now() - from > 4000;
+      if (done) gl.deleteSync(fence);
+      return done;
+    };
+  };
   const queue = [];
   const work = (ms) => {
     const from = performance.now();
     while (queue.length && performance.now() - from < ms) if (queue[0].next().done) queue.shift();
   };
   const needed = [
-    () => painted.make(),
     function* () {
       side = yield* places(shop, thin, full);
     },
@@ -93,7 +104,8 @@ export function world(kit, held) {
       next = s.frames[i + 1];
     return river.z(u === i || !next ? f.top : f.end + (u - i) * (next.top - f.end));
   };
-  function layout(s) {
+  // everything that follows from the size of the window, with breaks
+  function* laying(s) {
     river = course(s);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, table);
@@ -151,9 +163,12 @@ export function world(kit, held) {
     flock.quiet = [s.frames[0], s.frames.at(-1)].flatMap((f) =>
       [f.words, f.links].filter(Boolean).map((q) => river.box(f, q)),
     );
+    yield;
     big?.size(lettered(rows, end), river.z(s.frames.at(-1).top), end[0].h, HIGH);
-    floats.size(river, s.frames);
+    yield* floats.size(river, s.frames);
+    yield;
     side?.size(river, s.frames, floats.edges, (u) => zOf(s, u));
+    yield;
     acts?.size(s, river, side, floats.edges);
     const slab = river.box(s.frames[2], s.frames[2].board),
       raft = river.box(s.frames[1], s.frames[1].board),
@@ -166,7 +181,11 @@ export function world(kit, held) {
     toys?.room(now.room);
   }
 
-  function draw(s) {
+  const layout = (s) => {
+    for (const steps = laying(s); !steps.next().done;);
+  };
+
+  function* drawing(s) {
     const { W, H, u } = s,
       mid = river.z(s.y),
       q = path.at(u),
@@ -223,6 +242,7 @@ export function world(kit, held) {
       thin.draw(v, [loose], { sun: true });
       thin.draw(v, [side.canopy], { sun: true, solid: true });
     });
+    yield;
     parts.fill(0);
     side
       .rocks(mid - 2, reach * 0.9)
@@ -236,7 +256,7 @@ export function world(kit, held) {
       rows: eye.rows,
       eye: eye.at,
       river: [now.wet * 0.5, 0.12 * now.wet, l.net, l.leaves],
-      flow: [now.run, s.t, 1, 1 - 0.9 * night],
+      flow: [now.run, s.t, 1, 1 - 0.96 * night],
       rocks: parts,
       bank: [river.first, 1 / river.long, 0, 0],
       moon: 6 * night,
@@ -257,15 +277,22 @@ export function world(kit, held) {
     gl.clearColor(...sky(l, reel), 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     shop.solid(values);
+    yield;
     thin.draw(values, [side.canopy], { solid: true });
+    yield;
     gl.disable(gl.BLEND);
     bed.draw(values, eye, s);
+    yield;
     if (others) fish.draw(values, SHOAL, { t: s.t, fin: SWIM });
     if (small) fish.draw(values, KOI, look);
     big.draw(values);
+    yield;
     thin.draw(values, [loose, drops, close]);
     reel?.show(values, mix(0.05, 0.09, clip((u - 2.6) * 2)));
   }
+  const draw = (s) => {
+    for (const steps = drawing(s); !steps.next().done;);
+  };
 
   // something falls in: a ring, foam, drops, and the petals make room
   function wave(x, z, hard) {
@@ -299,13 +326,27 @@ export function world(kit, held) {
     async ready(s) {
       queue.push(...needed.map((job) => job()));
       await kit.ready();
-      for (const all = queue.length; queue.length; await new Promise((go) => setTimeout(go))) {
-        work(70);
-        window.loading?.to(1 - queue.length / (all + 1));
+      // The card paints its tiles while the script builds. It never gets more to do than one strip at a time, or the page
+      // would have to wait for it
+      const strips = painted.make(),
+        all = queue.length;
+      for (let left = true, busy = null; left || queue.length; await pause()) {
+        if (left && (!busy || busy())) {
+          left = !strips.next().done;
+          busy = sent();
+        }
+        work(50);
+        window.loading?.to(0.9 * (1 - queue.length / (all + 1)));
       }
-      layout(s);
+      // everything that follows from the size of the window, and then each program once, behind the loader
+      for (const steps = laying(s); !steps.next().done; await pause());
       toys.change(s.app);
       toys.settle();
+      this.jump(s);
+      for (const steps = drawing(s); !steps.next().done;) {
+        const done = sent();
+        while (!done()) await pause();
+      }
     },
     idle: async () => {},
     // It comes up from the deep, right through the middle of the name
@@ -315,8 +356,9 @@ export function world(kit, held) {
       koi.y = -3.4;
       koi.z = -0.8;
     },
-    size(s) {
-      layout(s);
+    size(s, first) {
+      // the first time `ready` does it, bit by bit
+      if (!first) layout(s);
     },
     level() {},
     jump(s) {

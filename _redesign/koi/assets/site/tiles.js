@@ -7,7 +7,12 @@
 //   lie      which way the pebbles lean (r, g), how dark it is between them (b), how wet they shine (a)
 import { HEAD } from './glsl.js';
 
+// a phone of the light level gets the same net out of fewer waves
+const FINE = '#version 300 es\n#define FINE';
 const DICE = `
+#ifndef SEA
+#define SEA 44
+#endif
 in vec2 v;
 out vec4 o;
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -25,8 +30,8 @@ float cloud(vec2 p, float n) {
 // a sum of waves that all fit into the tile: how high, and its two slopes
 vec3 sea(vec2 p, float from, float steep) {
   vec3 s = vec3(0);
-  for (int i = 0; i < 44; i++) {
-    float t = float(i), len = mix(from, 17.0, pow(t / 43.0, 1.35)), a = t * 2.39996 + 0.7 * h1(vec2(t, 3.0));
+  for (int i = 0; i < SEA; i++) {
+    float t = float(i), len = mix(from, 17.0, pow(t / float(SEA - 1), 1.35)), a = t * 2.39996 + 0.7 * h1(vec2(t, 3.0));
     vec2 k = floor(vec2(cos(a), sin(a)) * len + 0.5);
     float l = max(1.0, length(k)), much = pow(l, -steep);
     float w = 6.28318 * (dot(k, p) + h1(vec2(t, 9.0)));
@@ -44,7 +49,11 @@ void main() {
   s = sea(p, 1.0, 1.75);
   o = vec4(clamp(s.yz * 0.030 + 0.5, 0.0, 1.0), clamp(s.x * 0.13 + 0.5, 0.0, 1.0), soft(v * 128.0, 128.0) * 0.5 + soft(v * 64.0, 64.0) * 0.5);
 }`;
-const STUFF = `${HEAD}${DICE}
+const STUFF = `${HEAD}
+#ifndef FINE
+#define SEA 24
+#endif
+${DICE}
 float cells(vec2 p, float n, out float edge) {
   vec2 i = floor(p * n), f = fract(p * n);
   float a = 9.0, b = 9.0;
@@ -60,15 +69,20 @@ void main() {
   // where does the light that arrives here come from? Look for it, and see how much its bundle was squeezed on the way.
   // Twice, for two depths: the net has thin bright threads and a soft glow along them
   float light = 0.0;
-  for (int k = 0; k < 2; k++) {
-    float D = k == 0 ? 0.0040 : 0.0027;
+#ifdef FINE
+  const int DEPTHS = 2, STEPS = 12;
+#else
+  const int DEPTHS = 1, STEPS = 8;
+#endif
+  for (int k = 0; k < DEPTHS; k++) {
+    float D = DEPTHS == 1 ? 0.0036 : k == 0 ? 0.0040 : 0.0027;
     vec2 x = v;
-    for (int i = 0; i < 12; i++) x = mix(x, v - D * sea(x, 3.0, 1.9).yz, 0.5);
+    for (int i = 0; i < STEPS; i++) x = mix(x, v - D * sea(x, 3.0, 1.9).yz, 0.5);
     float e = 0.0014;
     vec2 a = sea(x + vec2(e, 0), 3.0, 1.9).yz, b = sea(x - vec2(e, 0), 3.0, 1.9).yz, c = sea(x + vec2(0, e), 3.0, 1.9).yz, d = sea(x - vec2(0, e), 3.0, 1.9).yz;
     vec2 dx = (a - b) / (2.0 * e) * D, dy = (c - d) / (2.0 * e) * D;
     float squeezed = abs((1.0 + dx.x) * (1.0 + dy.y) - dx.y * dy.x);
-    light += (k == 0 ? 0.55 : 0.45) * clamp(0.24 / (squeezed + 0.16), 0.0, 1.0);
+    light += (DEPTHS == 1 ? 1.0 : k == 0 ? 0.55 : 0.45) * clamp(0.24 / (squeezed + 0.16), 0.0, 1.0);
   }
   light = smoothstep(0.08, 1.0, light);
   float e1, e2, e3;
@@ -132,9 +146,12 @@ vec4 bed(vec2 p) {
   return c;
 }
 void main() {
+#ifdef FINE
   if (lean < 0.5) {
+#endif
     vec4 c = bed(v);
     o = vec4(sqrt(c.rgb), c.w);
+#ifdef FINE
     return;
   }
   float e = 1.0 / 900.0, h = bed(v).w;
@@ -142,11 +159,27 @@ void main() {
   float open = 0.0;
   for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854; open += clamp((bed(v + vec2(cos(a), sin(a)) * 0.014).w - h) * 2.2, 0.0, 1.0); }
   o = vec4(clamp(s * 2.1 + 0.5, 0.0, 1.0), 1.0 - open / 8.0, h);
+#endif
+}`;
+// At the light level how they lie is read off the picture of the stones, which is coarser and costs next to nothing
+const LIE = `${HEAD}
+in vec2 v;
+out vec4 o;
+uniform sampler2D was;
+float high(vec2 p) { return textureLod(was, p, 0.0).a; }
+void main() {
+  vec2 e = vec2(1.0 / 512.0, 0.0);
+  float h = high(v), open = 0.0;
+  vec2 s = vec2(high(v + e.xy) - high(v - e.xy), high(v + e.yx) - high(v - e.yx));
+  for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854; open += clamp((high(v + vec2(cos(a), sin(a)) * 0.014) - h) * 2.2, 0.0, 1.0); }
+  o = vec4(clamp(s * 1.25 + 0.5, 0.0, 1.0), 1.0 - open / 8.0, h);
 }`;
 
 export function tiles(kit, { fine }) {
   const { gl } = kit;
-  const p = { waves: kit.program(WAVES), stuff: kit.program(STUFF), stones: kit.program(STONES) };
+  const own = (text) => (fine ? text.replace('#version 300 es', FINE) : text);
+  const p = { waves: kit.program(WAVES), stuff: kit.program(own(STUFF)), stones: kit.program(own(STONES)) };
+  p.lie = fine ? p.stones : kit.program(LIE);
   const skew = gl.getExtension('EXT_texture_filter_anisotropic');
   function tile(name, size, program, values = {}) {
     const t = kit.texture(true, gl.LINEAR),
@@ -190,7 +223,7 @@ export function tiles(kit, { fine }) {
       yield* tile('waves', 512, p.waves)();
       yield* tile('stuff', 512, p.stuff)();
       yield* tile('stones', big, p.stones, { lean: 0 })();
-      yield* tile('lie', big, p.stones, { lean: 1 })();
+      yield* tile('lie', big, p.lie, fine ? { lean: 1 } : { was: all.stones })();
     },
   };
   return all;

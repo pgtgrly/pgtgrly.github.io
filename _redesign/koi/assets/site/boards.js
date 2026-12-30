@@ -3,23 +3,24 @@
 // raft. The upper side is always at the same height, there the page and the river have the same scale.
 //
 //   const b = boards(shop);
-//   b.size(river, frames)     after a layout
+//   yield* b.size(river, frames)   after a layout, with breaks
 //   b.put()                   each picture
 //   b.edges                   where water runs against something: [x0, x1, z]
-import { gather, box, tube, pill, ball, lathe, cutout, at, on, spin, scaled, WOOD, ROCK, CLOTH, THIN, LAMP, METAL, LACQUER, X, Y, Z } from './solids.js'; // prettier-ignore
+import { gather, box, tube, pill, ball, lathe, cutting, at, on, spin, scaled, WOOD, ROCK, CLOTH, THIN, LAMP, METAL, LACQUER, X, Y, Z } from './solids.js'; // prettier-ignore
 import { random, sin, cos, abs, max, min, hypot, TAU } from './paintbox.js';
 import { LEVEL } from './course.js';
 
 const PLANK = 0.62;
 const rope = { dye: [0.72, 0.6, 0.4], kind: CLOTH, gloss: 0.1 };
 
-function raft(g, { x0, x1, z0, z1 }) {
+function* raft(g, { x0, x1, z0, z1 }) {
   const dice = random(1207),
     w = x1 - x0,
     mid = (x0 + x1) / 2,
     n = max(3, Math.round((z1 - z0) / PLANK)),
     each = (z1 - z0) / n;
   for (let i = 0; i < n; i++) {
+    if (i % 4 === 3) yield;
     const a = dice(),
       dye = [0.235 + 0.045 * a, 0.14 + 0.03 * a, 0.1 + 0.018 * a];
     g.put(
@@ -47,7 +48,7 @@ function raft(g, { x0, x1, z0, z1 }) {
       }
 }
 // a slab that the river has not worn away yet
-function slab(g, { x0, x1, z0, z1 }) {
+function* slab(g, { x0, x1, z0, z1 }) {
   const w = (x1 - x0) / 2,
     l = (z1 - z0) / 2,
     r = 0.55;
@@ -62,12 +63,12 @@ function slab(g, { x0, x1, z0, z1 }) {
     return max(hypot(a, b) - r, abs(x) - w, abs(z) - l) + wave;
   };
   const step = max(0.13, (2 * (l + 0.3)) / 110);
-  const s = cutout({ x0: -w - 0.3, x1: w + 0.3, z0: -l - 0.3, z1: l + 0.3, step, far, thick: 0.75, high: (x, z) => 0.012 * sin(x * 2.3 + z * 1.1) + 0.012 * sin(z * 3.7) }); // prettier-ignore
+  const s = yield* cutting({ x0: -w - 0.3, x1: w + 0.3, z0: -l - 0.3, z1: l + 0.3, step, far, thick: 0.75, high: (x, z) => 0.012 * sin(x * 2.3 + z * 1.1) + 0.012 * sin(z * 3.7) }); // prettier-ignore
   g.put(s, at((x0 + x1) / 2, LEVEL - 0.01, (z0 + z1) / 2), { dye: [0.2, 0.235, 0.28], gloss: 0.5, flame: 0, kind: ROCK, from: [3, 7, 1] }); // prettier-ignore
 }
 // a sheet of paper that was folded into something that floats: flat in the middle, its edges stand up, bow and stern are drawn
 // together
-function slip(g, { x0, x1, z0, z1 }, i) {
+function* slip(g, { x0, x1, z0, z1 }, i) {
   const w = (x1 - x0) / 2,
     l = (z1 - z0) / 2,
     mid = at((x0 + x1) / 2, 0, (z0 + z1) / 2),
@@ -102,6 +103,7 @@ function slip(g, { x0, x1, z0, z1 }, i) {
     g.put(strip([s * w, y, -l], [s * (w + nose), y + 0.08, 0], [0, -0.03]), mid, paper);
     g.put(strip([s * w, y, l], [s * (w + nose), y + 0.08, 0], [0, 0.03]), mid, paper);
   }
+  yield;
   // what is under the water
   g.put(box(w * 1.8, 0.3, l * 1.5, 0.12), on(mid, at(0, LEVEL - 0.19, 0)), dark);
 }
@@ -109,38 +111,39 @@ function slip(g, { x0, x1, z0, z1 }, i) {
 export function boards(shop) {
   let list = [];
   const edges = [];
-  // what is not on the page right now is not looked at
-  const add = (build, b, name) => {
-    const g = gather();
-    build(g);
-    const old = kept.get(name),
-      thing = shop.make(g, old);
-    kept.set(name, thing);
-    list.push({ thing, z0: b.z0, z1: b.z1 });
+  // Each is built round its own middle, and only again when it has another size: what stands above it may grow
+  function* add(build, b, name) {
+    const w = (b.x1 - b.x0) / 2,
+      l = (b.z1 - b.z0) / 2,
+      old = kept.get(name);
+    if (!old || abs(old.w - w) > 0.005 || abs(old.l - l) > 0.005) {
+      const g = gather();
+      yield* build(g, { x0: -w, x1: w, z0: -l, z1: l });
+      kept.set(name, { thing: yield* shop.build(g, old?.thing), w, l });
+    }
+    list.push({ name, place: at((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2), z0: b.z0, z1: b.z1 });
     edges.push([b.x0, b.x1, b.z0, b.z1]);
-  };
+  }
   const kept = new Map();
   return {
     edges,
-    size(river, frames) {
+    *size(river, frames) {
       list = [];
       edges.length = 0;
       for (const f of frames) {
         const name = f.e.dataset.stop;
-        if (name === 'studio' || name === 'talks') {
-          const b = river.box(f, f.board);
-          add((g) => (name === 'studio' ? raft : slab)(g, b), b, name);
-        }
+        if (name === 'studio' || name === 'talks')
+          yield* add(name === 'studio' ? raft : slab, river.box(f, f.board), name);
         if (name === 'writing')
-          f.slips.forEach((s, i) => {
-            const b = river.box(f, s);
-            add((g) => slip(g, b, i), b, `slip${i}`);
-          });
+          for (const [i, s] of f.slips.entries())
+            yield* add((g, b) => slip(g, b, i), river.box(f, s), `slip${i}`);
         f.e.classList.toggle('made', true);
       }
     },
+    // what is not on the page right now is not looked at
     put(near, far) {
-      for (const { thing, z0, z1 } of list) if (z1 > far && z0 < near) shop.put(thing);
+      for (const { name, place, z0, z1 } of list)
+        if (z1 > far && z0 < near) shop.put(kept.get(name).thing, place);
     },
   };
 }

@@ -54,7 +54,7 @@ void main() {
     c = c * (sunCol * nl * sun * bright + low);
     c = under(c, deep, v, sun);
     // a shore: the last hand's breadth of water carries a line of foam
-    t.foam = max(t.foam, smoothstep(0.10, 0.0, deep) * smoothstep(0.35, 0.7, texture(stuff, P * 0.6).g) * (0.25 + river.x));
+    if (deep < 0.10) t.foam = max(t.foam, smoothstep(0.10, 0.0, deep) * smoothstep(0.35, 0.7, textureLod(stuff, P * 0.6, 1.0).g) * (0.25 + river.x));
     c = surface(c, P, v, t, sun);
   } else {
     // moss, further up. Near the water everything is wet and dark
