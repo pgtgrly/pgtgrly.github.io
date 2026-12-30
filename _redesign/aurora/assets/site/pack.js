@@ -25,7 +25,7 @@ export function pack(w) {
   const { loose, pool, noise } = w;
   const fox = runner(FOX, atRest(), { bones: BONES, parts: PARTS, floor: under }),
     dog = runner(DOG, dogAtRest(), { bones: BONES, parts: PARTS, quick: 0.9 });
-  dog.x = DEN + 17;
+  dog.x = DEN + 9;
   const me = {
     fox,
     dog,
@@ -35,6 +35,7 @@ export function pack(w) {
     dogSeen: false,
     lap: 0,
     leap: 0,
+    late: 0, // how far the one who runs is from where he should be
   };
   let was = 0,
     due = 0,
@@ -43,25 +44,24 @@ export function pack(w) {
   me.home = home;
   // the way of the leap: over the shore, past the eye, into the water
   const leapAt = (t) => ({
-    x: mix(84, 104, t),
-    y: mix(crest(84), -0.5, t) + 4.6 * t * (1 - t),
-    z: 5.6 * t ** 1.6,
-    turn: -0.36 * ease(t * 2),
+    x: mix(84, 107.4, t),
+    y: mix(crest(84), -0.5, t) + 2.9 * t * (1 - t),
+    z: 7.7 * t ** 1.6,
+    turn: -0.42 * ease(t * 2),
     t,
   });
   function foxGoal(u, look, tall) {
     if (u < 0.02) return home(tall);
-    if (u < 1.08) return min(83.8, mix(home(tall), look[0] + 0.3, ease(u / 0.1)));
+    if (u < 1.08) return min(83.9, look[0] + mix(home(tall), -0.08, ease(u / 0.12)));
     if (u < 2.4) return look[0] + (tall ? -0.4 : 1.4) + 14 * ease((u - 1.8) / 0.15);
-    return LAST + (tall ? -1.5 : -3.1);
+    return LAST + (tall ? -1.2 : -3.1);
   }
+  const slip = (u) => SLIPS.reduce((sum, at) => sum + 1.7 * exp(-(((u - at) / 0.02) ** 2)), 0);
   function dogGoal(u, look, tall) {
-    if (u < 3.06) return DEN + 17;
-    const end = LAST + (tall ? 0.05 : 0.2);
+    const end = LAST + (tall ? 0.26 : 0.3);
     if (u >= CAUGHT) return end;
-    let x = min(look[0] + 0.25, LAST - 9);
-    for (const at of SLIPS) x -= 2.6 * exp(-(((u - at) / 0.022) ** 2));
-    return mix(DEN + 17, x, ease((u - 3.06) / 0.06));
+    // he waits a little way up until somebody comes by
+    return max(DEN + 9, min(look[0] + 0.05, LAST - 9)) - slip(u);
   }
   function trail(who, hits, u) {
     for (const hit of hits) {
@@ -69,7 +69,7 @@ export function pack(w) {
       if (hit.tail) {
         if (who === fox) loose.fire(hit.at, 0.8 + min(1, hit.power / 14), 7);
         else if (me.catches < 0.02) {
-          loose.ember(hit.at, 0.9, 3);
+          loose.ember(hit.at, 1, 5);
           noise('spark');
         }
         loose.snow(hit.at, [-1.2 * who.side, 0, 0.3], 0.9, 4);
@@ -125,20 +125,22 @@ export function pack(w) {
         how.led = mix(tall ? -12.3 : -16.2, home(tall), 1 - (1 - a) ** 1.35);
       }
       const goal = foxGoal(u, look, tall);
+      me.late = fox.x - goal;
       // where nobody sees it he takes a short cut
       if (abs(goal - fox.x) > 24 || (u > 0.74 && u < 1.12)) fox.step(dt, goal, { ...how, still: true });
       else fox.step(dt, goal, how);
     }
     const now = (was - LEAP[0]) / (LEAP[1] - LEAP[0]);
     if ((k - 0.99) * (now - 0.99) < 0 && abs(k - now) < 1.5) {
-      loose.drops([104, 0.1, 5.6], 1.1, 5, 26);
-      loose.bubbles([104, -1.4, 5.4], 0.7, 14);
-      pool.ring(104, 5.6, 1);
+      loose.drops([106.2, 0.1, 3.4], 1.3, 6, 40);
+      loose.bubbles([108, -2.5, 1.5], 1.1, 26);
+      pool.ring(106, 3.4, 1);
       noise('splash');
     }
     me.foxSeen = u < LEAP[1] || (u > 1.12 && u < 1.96) || u > 3.7;
     // the dog
     me.dogSeen = u > 2.86;
+    if (!me.dogSeen) me.catches = 0;
     if (me.dogSeen) {
       if (u >= CAUGHT) {
         ran += dt;
@@ -156,6 +158,7 @@ export function pack(w) {
       dog.sway = me.catches > 0.5 ? 1.6 * sin(t * 9) * (1 - dog.going) : 0.5 * sin(t * 2.2);
       const how = { clock: t, look: 1 },
         end = dogGoal(u, look, tall);
+      if (u < 3.84) me.late = 0.8 * (dog.x - end - slip(u));
       if (me.lap > 0) {
         // once more round: out to the right, and in again from the left
         me.lap = max(0, me.lap - dt);

@@ -3,6 +3,8 @@
 // that never keeps still.
 import { AIR, LAMPS } from './lamps.js';
 
+const RINGS = [0, 0.02, 0.1, 0.4, 1],
+  ROUND = 24;
 const VERTEX = `#version 300 es
 precision highp float;
 in vec2 at;
@@ -43,7 +45,7 @@ void main() {
   if (eye.y > level) {
     vec3 r = reflect(to, normalize(vec3(n.x * 0.22, 1.0, n.y * 0.5) * vec3(flat_ + 0.25, 1.0, flat_ + 0.25)));
     r.y = abs(r.y);
-    float skim = 0.05 + 0.95 * pow(1.0 - max(0.0, -to.y), 4.0);
+    float skim = 0.17 + 0.83 * pow(1.0 - max(0.0, -to.y), 4.0);
     c = sky * (0.6 + 0.6 * gb.r);
     for (int i = 0; i < ${LAMPS}; i++) {
       vec2 side = normalize(r.xz + 1e-5) - normalize(glow[i].xz + 1e-5);
@@ -66,7 +68,14 @@ export function water(kit) {
     vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  // rings round whoever looks, close ones near and wide ones far away
+  const strip = [];
+  for (let k = 0; k < RINGS.length - 1; k++)
+    for (let i = 0; i <= ROUND; i++) {
+      const a = (i / ROUND) * Math.PI * 2;
+      for (const r of [RINGS[k], RINGS[k + 1]]) strip.push(Math.cos(a) * r, Math.sin(a) * r);
+    }
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(strip), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
@@ -85,7 +94,7 @@ export function water(kit) {
       kit.use(program, { ...light, ...more, rings });
       gl.enable(gl.DEPTH_TEST);
       gl.bindVertexArray(vao);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, strip.length / 2);
       gl.bindVertexArray(null);
     },
   };

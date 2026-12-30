@@ -19,7 +19,7 @@ import { snow } from './snow.js';
 import { water } from './water.js';
 import { hides } from './hide.js';
 import { curtain, HIGH } from './curtain.js';
-import { ground, patch, range } from './land.js';
+import { crest, ground, patch, range } from './land.js';
 import { face, lumps } from './fox.js';
 import { dog } from './dog.js';
 import { botch, posedBotch } from './botch.js';
@@ -43,6 +43,7 @@ const HOW = {
     whale: 1,
     drops: 46,
     step: 0.34,
+    fine: 0.75,
   },
   full: {
     places: 760,
@@ -54,11 +55,13 @@ const HOW = {
     whale: 2,
     drops: 130,
     step: 0.24,
+    fine: 1.2,
   },
 };
 const canvas = document.querySelector('canvas.world'),
   root = document.documentElement;
 const held = new URLSearchParams(location.search).has('u');
+const breath = () => new Promise((go) => setTimeout(go));
 const ready = (part) => root.style.setProperty('--ready', part.toFixed(2)); // the paw prints that lead to the first picture
 
 if (
@@ -79,13 +82,15 @@ async function start() {
     kit = card(gl),
     how = HOW[level.now === 'full' ? 'full' : 'light'],
     next = ahead();
-  const cut = sprites(kit),
-    night = sky(kit, cut, how.stars),
+  const cut = sprites(kit);
+  await breath();
+  const night = sky(kit, cut, how.stars),
     white = snow(kit),
     pool = water(kit),
     hide = hides(kit),
-    curtains = curtain(kit, how.places),
-    coats = furrier(kit),
+    curtains = curtain(kit, how.places);
+  await breath();
+  const coats = furrier(kit),
     hard = solids(kit),
     loose = flying(cut, how.flying),
     marks = cut.list(230);
@@ -103,6 +108,7 @@ async function start() {
     next,
     noise: (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name })),
     flick: (v) => (burn = max(burn, v)),
+    eye: () => eye,
     dog: () => fetch,
     botch: () => friend,
   };
@@ -144,9 +150,9 @@ async function start() {
   const act = { fjord: fjord(w), workshop: workshop(w), den: den(w) };
   next.add(
     function* () {
-      fetch = hard.load(dog());
+      fetch = hard.load(yield* dog(how.fine));
       yield;
-      friend = hard.load(botch());
+      friend = hard.load(yield* botch(how.fine));
     },
     { at: 1.65 },
   );
@@ -163,6 +169,7 @@ async function start() {
     at = 0,
     rush = 0,
     dawn = 0,
+    hurried = false,
     menu = 90; // px that it takes at the top
   const tall = (s) => s.H > s.W * 1.05;
 
@@ -190,9 +197,18 @@ async function start() {
     const shift = s.u < 0.3 && dawn < 5 ? -9.8 * (1 - (dawn > 4 ? 1 : go)) : 0,
       i = Math.floor(s.u + 1e-6);
     const sink = ((s.inside / s.H) * pose.wide * s.H * STUCK[i] * (1 - ease((s.u - i) / 0.3))) / s.W;
+    // the eye waits for whoever runs, and is not faster than he is
+    const beside = (a, b) => ease((s.u - a) / 0.03) * ease((b - s.u) / 0.07);
+    const wait = clip(0.5 + team.late / 16) * 16 - 8,
+      with_ =
+        ease((dawn - OPENING.over + 0.8) / 0.5) * ease((0.57 - s.u) / 0.05) +
+        beside(1.2, 1.8) +
+        beside(3.08, 3.84),
+      along = 0.92 * wait * with_,
+      higher = crest(pose.look[0] + along) - crest(pose.look[0]);
     for (const p of [pose.at, pose.look]) {
-      p[0] += shift;
-      p[1] -= sink;
+      p[0] += shift + along;
+      p[1] += (s.u < 1 || s.u > 3 ? higher : 0) - sink;
     }
     eye = seenFrom(pose, s.W, s.H, 0);
     eye.rows4 = eye.rows.flat();
@@ -246,6 +262,7 @@ async function start() {
     else boxes.set([-9, -9, -9, -9], 12);
     return { calm: boxes, quiet: [60 * k, 0.78, 0.33, 0] };
   }
+  const NONE = new Float32Array(15);
   const DARK = { shape: DOT, hue: [0.01, 0.03, 0.1], alpha: 0.6 };
   // under each of their parts lies a soft dark place. It is small and sharp where they touch the snow
   function shadow(who, parts) {
@@ -298,7 +315,7 @@ async function start() {
     if (u > 3.72 && friend) {
       const up = ease((team.catches - 0.25) / 0.3),
         wave = 0.09 * Math.sin(t * 7) * up;
-      const fx = LAST + (tall(s) ? 1.32 : 2.5),
+      const fx = LAST + (tall(s) ? 1.3 : 2.5),
         fz = -0.75;
       posedBotch(his, {
         at: [fx, ground(fx, fz) - 0.03, fz],
@@ -339,14 +356,14 @@ async function start() {
             high: [0.02, 0.2 * l + 0.03, 0.17 * l + 0.05],
             low: [0.003, 0.034 + 0.014 * l, 0.046 + 0.008 * l],
             glow: lamps.glow,
-            glowHue: lamps.glowHue,
+            glowHue: NONE,
           }
         : { high: [0.007, 0.01, 0.04], low: [0.02, 0.046, 0.105], glow: lamps.glow, glowHue: lamps.glowHue },
     );
     if (!under) {
       night.stars(eye, t);
       if (team.catches > 0.05)
-        curtains.draw(eye, { ...lamps.wide(0.8 * ease(team.catches * 1.5)), ...all }, w.speck, {
+        curtains.draw(eye, { ...lamps.wide(0.8 * ease(team.catches * 1.5), true), ...all }, w.speck, {
           line: false,
         });
       curtains.draw(eye, { ...lamps.now, ...all }, w.speck);
@@ -368,7 +385,7 @@ async function start() {
     if (team.dogSeen) shadow(he, PARTS);
     if (u > 3.72)
       marks.flat(
-        [LAST + (tall(s) ? 1.32 : 2.5), ground(LAST + 1.3, -0.7) + 0.05, -0.7],
+        [LAST + (tall(s) ? 1.3 : 2.5), ground(LAST + 1.3, -0.7) + 0.05, -0.7],
         [0.3, 0, 0],
         [0, 0, 0.2],
         DARK,
@@ -432,7 +449,7 @@ async function start() {
         curtains.write(k, rows(s, s.frames[i].name, k ? 1.12 : 1), at, s.W, at.at[1] + HIGH, up);
       }
       yield;
-      act.workshop.fit(s, path.path(2), tall(s));
+      yield* act.workshop.fit(s, path.path(2), tall(s));
       plan.jump(s);
     },
     level() {},
@@ -450,6 +467,11 @@ async function start() {
     step(s, dt) {
       dawn += dt;
       next.go(s.u);
+      // when he has arrived, or somebody goes on before that, everything else is made, one small step after the other
+      if (!hurried && (dawn > OPENING.over || s.u > 0.04)) {
+        hurried = true;
+        next.hurry();
+      }
       look(s, dt);
       move(s, dt);
     },

@@ -87,7 +87,7 @@ export function runner(who, rest, { bones, parts, quick = 1, floor = crest } = {
     }
     me.z += ((depth ?? 0) - me.z) * near(dt || 1, 4);
     const g = gapAt(goal);
-    if (g) goal = goal > (g[0] + g[1]) / 2 ? g[1] + 0.9 : g[0] - 0.9;
+    if (g && abs(pull) < 2) goal = goal > (g[0] + g[1]) / 2 ? g[1] + 0.9 : g[0] - 0.9;
     const away = goal - me.x,
       far = abs(away);
     const flying = height(me.x)[1] !== null;

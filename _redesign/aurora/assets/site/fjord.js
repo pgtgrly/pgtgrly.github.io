@@ -45,17 +45,19 @@ export function fjord(w) {
     step(s, dt) {
       const { u, t } = s;
       if (u < 0.6 || u > 1.95) return;
+      if (u > 0.735 && u < 1.25 && Math.random() < dt * 5)
+        loose.bubbles([w.eye().at[0] + 4 * (Math.random() - 0.5), w.eye().at[1] - 4, 2], 0.5, 3);
       beat += dt * (0.9 + 0.5 * sin(t * 0.2));
       sings = Math.max(0, sings - dt);
       const b = jump(u);
       let bend = 0.1 * sin(t * 0.4),
         power = 1;
       if (b <= 0) {
-        const come = ease((u - 0.72) / 0.26),
+        const come = ease((u - 0.68) / 0.28),
           go = ease((u - 1.03) / 0.2);
         at = [
           mix(112, WHALE.x, come) + 9 * go,
-          mix(-31, WHALE.y, come) - 13 * go + 0.18 * sin(t * 0.5),
+          mix(-26, WHALE.y, come) - 13 * go + 0.18 * sin(t * 0.5),
           mix(-7, 0, come),
         ];
         lean = mix(0.34, 0, come) - 0.3 * Math.sin(PI * go) + 0.02 * sin(t * 0.37);
@@ -124,7 +126,7 @@ export function fjord(w) {
         shafts.flat([x + 3 * sin(x), -9.5, -4 - 5 * h], [2.4 + 2 * h, 0, 0], [3.4, 11, 0], {
           shape: RAY,
           hue,
-          alpha: l * 2.4,
+          alpha: l * 5,
           add: 1,
         });
       }

@@ -81,6 +81,7 @@ export function solids(kit) {
       for (const b of held) gl.deleteBuffer(b);
     },
     draw(thing, bones, { exposure = 1, glow = 1 } = {}, light) {
+      if (!thing) return; // not made yet
       kit.use(program, { ...light, bones, exposure, glow });
       gl.enable(gl.DEPTH_TEST);
       gl.bindVertexArray(thing.vao);

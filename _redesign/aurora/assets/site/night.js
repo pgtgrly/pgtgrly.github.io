@@ -12,8 +12,11 @@ export const GREEN = [0.1, 1.0, 0.5],
   LIME = [0.06, 0.92, 0.78],
   ORANGE = [1.0, 0.36, 0.05],
   TEAL = [0.03, 0.86, 0.84],
-  EMBER = [1.0, 0.16, 0.12];
+  AMBER = [1.0, 0.5, 0.12],
+  EMBER = [1.0, 0.16, 0.12],
+  DEEP = [0.04, 0.3, 0.62];
 const NIGHT = [0.075, 0.115, 0.25],
+  DUSK = [0.15, 0.22, 0.42],
   PALE = [0.72, 0.92, 0.9]; // what so many colours together come to on snow
 
 // place of the page: how much of it is letters, how much an alley, how bright, how tall
@@ -26,8 +29,8 @@ const HANGS = [
   [2, 0, 0, 0.85, 1],
   [2.16, 0, 0.35, 1, 0.9],
   [2.3, 0, 1, 1.05, 0.42],
-  [2.66, 0, 1, 0.8, 0.42],
-  [2.84, 0, 0.5, 0.28, 0.6],
+  [2.7, 0, 1, 0.85, 0.42],
+  [2.87, 0, 0.6, 0.36, 0.55],
   [2.96, 0, 0, 0.13, 0.8],
   [3.3, 0, 0, 0.075, 0.7],
   [3.6, 1, 0, 0.0, 0.8],
@@ -105,14 +108,14 @@ export function lights() {
       now.pen = [
         mix(mix(0.006, 0.004, alley), (tall ? 17 : 15) / H, letters),
         W / H,
-        mix(mix(0.5, 0.35, alley), 1.15, letters),
+        mix(mix(0.5, 0.35, alley), his ? 1.5 : 1.15, letters),
         0,
       ];
       now.span = [pose.look[0] + 30, -330, tall ? 420 : 900, 190];
       now.high = mix(HIGH, 13, ease(alley * 1.4 - 0.2));
       now.alley = [eye.at[0], eye.at[2] + 26, 9.5, 250];
-      now.mid = (his ? TEAL : GREEN).map((v) => mix(v, 0.95, w));
-      now.other = his ? ORANGE : LIME.map((v) => mix(v, 0.95, w));
+      now.mid = his ? AMBER.map((v) => 0.5 * v) : GREEN.map((v) => mix(v, 0.95, w));
+      now.other = his ? TEAL.map((v) => 0.35 * v) : LIME.map((v) => mix(v, 0.95, w));
       now.low = (his ? ORANGE : PINK).map((v) => mix(v, 0.98, w * 0.8));
       now.top = his ? EMBER : RED;
       me.over = 0;
@@ -141,12 +144,12 @@ export function lights() {
           i * 4,
         );
         const mixed = his ? (i % 2 ? 1 : 0.06) : i === 2 ? 0.42 : 0.1,
-          hue = (c) => mix(now.mid[c], now.low[c], mixed);
+          hue = (c) => mix(his ? TEAL[c] : now.mid[c], now.low[c], mixed);
         for (let c = 0; c < 3; c++)
           lampHue[i * 3 + c] =
             l *
             mix(hue(c), PALE[c], his ? 0.12 : 0.26) *
-            (before ? 0.75 + 0.9 * below : 1.9) *
+            (before ? 0.75 + 0.9 * below + 1.3 * ease(1 - Math.abs(u - 2) * 2.6) : 1.9) *
             (1 + 1.4 * below);
         const a = eye.ray((k * 1.1 - 0.05) * W, H * (0.22 + 0.1 * (i % 2))),
           n = hypot(...a);
@@ -155,7 +158,7 @@ export function lights() {
           glowHue[i * 3 + c] = l * hue(c) * (his ? 0.05 : 0.034) * (1 - 0.72 * alley);
       }
       // eyes get used to the dark
-      for (let c = 0; c < 3; c++) me.night[c] = NIGHT[c] * (1 + 1.5 * clip(1 - me.over * 2.2));
+      for (let c = 0; c < 3; c++) me.night[c] = mix(NIGHT[c], DUSK[c], clip(1 - me.over * 2.2));
       const { at, hue, reach } = me.near;
       lampAt.set([...at, reach], lamps * 4);
       lampHue.set(hue, lamps * 3);
@@ -163,11 +166,14 @@ export function lights() {
       glowHue.set([0, 0, 0], lamps * 3);
     },
     // a second, wider cloth behind the name at the very end
-    wide(more) {
+    wide(more, his) {
       return {
         ...now,
         state: [0, 0, 1.2, more],
         high: 40,
+        mid: his ? TEAL : now.mid,
+        other: his ? ORANGE : now.other,
+        top: his ? DEEP : now.top,
         weave: [3, 1, 0.05, 0.16],
         pen: [0.005, now.pen[1], 0.4, 0],
         front: [now.front[0], 0.3, 1, 0],

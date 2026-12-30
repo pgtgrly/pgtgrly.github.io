@@ -354,6 +354,12 @@
   }
 }
 @media (max-width: 47.5rem) {
+  .app h3 {
+    font-size: 1.24rem;
+  }
+  .words .one-by-one .app h3 {
+    padding-right: 6.8rem;
+  }
   .menu nav {
     justify-content: center;
   }

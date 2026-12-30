@@ -136,6 +136,7 @@ export function hides(kit) {
       for (const b of held) gl.deleteBuffer(b);
     },
     draw(piece, bones, { material = SKIN, exposure = 1, clock = 0 }, light, grain) {
+      if (!piece) return; // not made yet
       kit.use(program, { ...light, bones: bones ?? still, material, exposure, clock, grain });
       gl.enable(gl.DEPTH_TEST);
       gl.bindVertexArray(piece.vao);

@@ -46,9 +46,9 @@ export function dogAtRest() {
   );
 }
 
-export function dog() {
+export function* dog(share) {
   const b = dogAtRest(),
-    f = forms();
+    f = forms(share);
   // a frame on a bone: along it, up from it, and to his right
   const frame = (i) => {
     const [a, c, side] = b[i],
@@ -71,6 +71,7 @@ export function dog() {
   box(2, 1.05, -0.025, 0, [0.175, 0.142, 0.138], ivory);
   box(2, 1.0, 0.108, 0, [0.075, 0.02, 0.05], { ...teal, square: 0.5 }); // a lid on his back
   box(0, -0.75, 0.05, 0, [0.03, 0.034, 0.034], { hue: ORANGE, gloss: 0.6, square: 0.8 });
+  yield;
   // the neck and the collar with its tag
   {
     const { at } = frame(4);
@@ -89,6 +90,7 @@ export function dog() {
     box(5, 0.88, 0.058, 0.111 * s, [0.018, 0.034, 0.0065], { hue: LOOK, gloss: -1.5, square: 0.8, fine: 10 });
     box(5, 0.38, 0.03, 0.124 * s, [0.036, 0.036, 0.014], { ...teal, square: 1, fine: 12 });
   }
+  yield;
   // one ear stands, the other hangs
   {
     const up = frame(6);
@@ -124,8 +126,10 @@ export function dog() {
       });
     f.ball(at(1.05, 0, 0), 0.026, { bone: 15, hue: ORANGE, gloss: -1.6, fine: 9 });
   }
+  yield;
   // legs: shells over dark rods, and big soft feet
   for (let i = 0; i < 4; i++) {
+    if (i === 2) yield;
     const k = 16 + i * 4,
       hind = i < 2;
     const [a, c, d, e] = [frame(k), frame(k + 1), frame(k + 2), frame(k + 3)];

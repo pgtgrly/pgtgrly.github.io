@@ -34,8 +34,8 @@ function neon(f, text, at, high, thick, how) {
   return w * high;
 }
 const SHAPES = {
-  fall(toy) {
-    const f = forms();
+  fall(toy, share) {
+    const f = forms(share);
     toy.letters.forEach((letter, bone) => {
       f.ball([0, 0, -0.1], [0.485, 0.485, 0.3], { hue: ICE, gloss: 1.1, bone, square: 0.34, fine: 14 });
       f.ball([0, 0.4, -0.1], [0.44, 0.1, 0.27], { hue: FROST, gloss: 0.1, bone, square: 0.5, fine: 9 });
@@ -55,8 +55,8 @@ const SHAPES = {
     }
     return f.done();
   },
-  crowd(toy) {
-    const f = forms();
+  crowd(toy, share) {
+    const f = forms(share);
     toy.gates.slice(0, 4).forEach(({ text, good }, bone) => {
       const how = { hue: good ? GLOW : [0.45, 0.6, 0.78], gloss: good ? -1.2 : -0.5, bone };
       for (const s of [1, -1])
@@ -66,8 +66,8 @@ const SHAPES = {
     });
     return f.done();
   },
-  rim() {
-    const f = forms(),
+  rim(toy, share) {
+    const f = forms(share),
       arc = (a, b, n, r) =>
         Array.from({ length: n + 1 }, (_, i) => [
           cos(a + ((b - a) * i) / n) * r,
@@ -83,8 +83,8 @@ const SHAPES = {
     });
     return f.done();
   },
-  grains() {
-    const f = forms();
+  grains(toy, share) {
+    const f = forms(share);
     // the lip that it runs out of
     f.rod([-0.05, 0.03, 0], [-0.05, -0.02, 0], 0.012, 0.012, { hue: ICE, gloss: 1 });
     f.rod([0.05, 0.03, 0], [0.05, -0.02, 0], 0.012, 0.012, { hue: ICE, gloss: 1 });
@@ -126,7 +126,7 @@ export function toys({ hard, cut, how }) {
         seed: 11,
         after: old ?? undefined,
       });
-      shape = hard.load(SHAPES[toy.name](toy));
+      shape = hard.load(SHAPES[toy.name](toy, how.fine));
       if (!old) toy.settle();
     },
     settle: () => toy?.settle(),

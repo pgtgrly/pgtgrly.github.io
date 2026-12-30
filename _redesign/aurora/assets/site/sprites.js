@@ -13,7 +13,7 @@ export const DOT = 0, // soft
   FLAKE = 6,
   DROP = 7; // a bubble
 const SHAPES = 8,
-  CELL = 64,
+  CELL = 56,
   SIZE = 16;
 
 const VERTEX = `#version 300 es

@@ -80,7 +80,7 @@ export function ground(x, z = 0) {
   for (const [a, b] of GAPS) {
     if (x < a - 3 || x > b + 3) continue;
     const bend = 0.3 * sin(z * 1.1) + 0.12 * sin(z * 2.7);
-    y -= 3.4 * smooth(a - 0.5 + bend, a + 1.2 + bend, x) * (1 - smooth(b - 1.2 + bend, b + 0.5 + bend, x));
+    y -= 2.3 * smooth(a - 1, a + 1.4, x + bend) * (1 - smooth(b - 1.4, b + 1, x + bend));
   }
   return y;
 }
@@ -89,6 +89,7 @@ export function ground(x, z = 0) {
 export const POINT = 8;
 export function* patch(x0, x1, z0, z1, step, height = ground) {
   const nx = Math.round((x1 - x0) / step) + 1,
+    dx = (x1 - x0) / (nx - 1), // so that two pieces meet
     rows = [];
   // the rows lie close near the crest and wider apart to both sides
   for (let z = z1; z > z0; z -= step * (0.75 + 0.075 * abs(z - 0.5) ** 1.15)) rows.push(z);
@@ -99,7 +100,7 @@ export function* patch(x0, x1, z0, z1, step, height = ground) {
     e = 0.12;
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) {
-      const x = x0 + i * step,
+      const x = x0 + i * dx,
         z = rows[j],
         y = height(x, z),
         a = (height(x + e, z) - height(x - e, z)) / (2 * e),

@@ -10,7 +10,8 @@ import { cross, less, unit } from './rig.js';
 const { sin, cos, PI, abs, sign } = Math;
 export const SIZE = 11;
 
-export function forms() {
+// `share`: with how many points round things are made, 1 is all of them
+export function forms(share = 1) {
   const points = [],
     index = [];
   let n = 0;
@@ -19,6 +20,7 @@ export function forms() {
     return n++;
   };
   // a net of points, `f(u, v)` gives [place, normal]
+  const few = (fine) => Math.max(5, Math.round(fine * share));
   function net(nu, nv, f, how) {
     const first = n;
     for (let j = 0; j <= nv; j++)
@@ -47,8 +49,8 @@ export function forms() {
       const [rx, ry, rz] = typeof r === 'number' ? [r, r, r] : r;
       const pow = (v) => sign(v) * abs(v) ** square;
       net(
-        fine + 6,
-        fine,
+        few(fine) + 4,
+        few(fine),
         (u, v) => {
           const a = u * 2 * PI,
             b = v * PI * part,
@@ -75,7 +77,7 @@ export function forms() {
         [0, 1, 0, b, r1],
       ];
       net(
-        fine,
+        few(fine),
         5,
         (u, v) => {
           const [w, l, , at, r] = rows[Math.round(v * 5)],
@@ -91,7 +93,7 @@ export function forms() {
     tube(places, r, { fine = 8, ...how } = {}) {
       const last = places.length - 1;
       net(
-        fine,
+        few(fine),
         last,
         (u, v) => {
           const i = Math.round(v * last),

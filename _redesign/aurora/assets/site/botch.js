@@ -30,8 +30,8 @@ const REST = [
   [[0, 0.62, 0], [0, 1.0, 0], SIDE],
 ];
 
-export function botch() {
-  const f = forms(),
+export function* botch(share) {
+  const f = forms(share),
     shell = { hue: ORANGE, gloss: 0.6 };
   f.ball([0, 0.34, 0], [0.185, 0.215, 0.19], { ...shell, bone: 0, square: 0.8, fine: 18 });
   f.ball([0.165, 0.33, 0], [0.034, 0.085, 0.095], {
@@ -57,9 +57,11 @@ export function botch() {
       square: 0.7,
       fine: 9,
     });
+  yield;
   // the head
   f.ball([0, 0.89, 0], [0.285, 0.262, 0.3], { ...shell, bone: 1, square: 0.86, fine: 26 });
   f.ball([0.085, 0.885, 0], [0.225, 0.2, 0.248], { hue: GLASS, gloss: 1.6, bone: 1, square: 0.78, fine: 26 });
+  yield;
   for (const s of [1, -1]) {
     f.ball([0.288, 0.9, 0.098 * s], [0.022, 0.088, 0.037], {
       hue: LOOK,
@@ -96,6 +98,7 @@ export function botch() {
       fine: 12,
     });
   }
+  yield;
   // the antenna has been bent for a long time
   f.tube(
     [

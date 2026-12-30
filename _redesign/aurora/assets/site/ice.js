@@ -63,7 +63,13 @@ export function wall({ x: middle, ledge, back = -2, front = 0.9, wide = 40, low 
         let z = front + rough * 0.6 - 0.12 * sin(x * 0.8);
         // the wall steps back over the ledge, and leans over again far above
         z += (back - front - rough * 0.28) * deep + 0.35 * max(0, y - ledge - 3.4) ** 1.4 * 0.3;
-        const crown = high - 1.6 + 0.8 * sin(x * 0.4) + 0.3 * sin(x * 1.3);
+        // it stands alone: to both sides it comes down
+        const crown =
+          high -
+          1.6 +
+          0.8 * sin(x * 0.4) +
+          0.3 * sin(x * 1.3) -
+          13 * smooth(11, 19, abs(x - middle) + 1.5 * sin(y * 0.9));
         if (y > crown) z -= (y - crown) * 3;
         const snow = max(
           smooth(edge - 0.34 - 0.12 * sin(x * 2.3), edge - 0.08, y) *

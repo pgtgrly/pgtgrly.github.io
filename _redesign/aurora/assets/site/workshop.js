@@ -22,8 +22,8 @@ const TURN = -0.72; // he works with half an eye on whoever comes past
 const reach = (x, y, z) => [x * cos(TURN) - z * sin(TURN), y, x * sin(TURN) + z * cos(TURN)];
 const FRONT = -0.55; // how far back on the ledge they stand
 
-function dynamo() {
-  const f = forms(),
+function dynamo(share) {
+  const f = forms(share),
     IRON = [0.09, 0.12, 0.15],
     BRASS = [0.72, 0.46, 0.16];
   f.ball([0, 0.2, 0], [0.26, 0.17, 0.16], { hue: [0.05, 0.26, 0.28], gloss: 0.5, square: 0.45 });
@@ -67,7 +67,7 @@ export function workshop(w) {
     wait = 1,
     spark = 0,
     seen = false;
-  next.add(() => (engine = hard.load(dynamo())), { at: 1.6 });
+  next.add(() => (engine = hard.load(dynamo(w.how.fine))), { at: 1.6 });
   next.add(
     function* () {
       snow = white.load(yield* patch(WALL - 14, WALL + 14, -3, 10, 0.34, shelf));
@@ -79,7 +79,7 @@ export function workshop(w) {
     pup,
     toy,
     // where the ledge goes through the window, and what is left for the apps above it
-    fit(s, pose, tall) {
+    *fit(s, pose, tall) {
       const eye = seenFrom(pose, s.W, s.H),
         f = s.frames[2],
         px = (x, y, z) => eye.meets(x, y, z);
@@ -95,6 +95,7 @@ export function workshop(w) {
       const bottom = ledge + (tall ? 1.3 : 1.5) * size,
         h = a[1] - bottom,
         wide = min(b[0] - a[0], h * 1.75);
+      yield;
       toy.size({ x: (a[0] + b[0]) / 2, y: bottom + h / 2, w: wide, h, z });
       const again = () =>
         next.add(
