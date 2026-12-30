@@ -357,6 +357,9 @@ export async function hang() {
       for (const p of made) {
         if (p.lit || mine !== turn) continue;
         const image = await picture(`${HERE}${now}-${p.name}-lit.webp`);
+        // not while somebody is walking: handing a picture over takes a moment
+        for (let n = 0; n < 12 && u !== null && abs(where() - u) > 0.003; n++)
+          await new Promise((go) => setTimeout(go, 150));
         if (mine === turn) p.lit = texture(image);
         ask();
       }
@@ -443,6 +446,10 @@ export async function hang() {
   }
   const card = (where, from, tint, glow) => {
     const { u: at } = CARDS;
+    const [x, y, w, h] = where,
+      left = floor(((min(x, x + w) + 1) / 2) * W),
+      foot = floor(((y + 1) / 2) * H);
+    gl.scissor(left, foot, Math.ceil((abs(w) / 2) * W) + 1, Math.ceil((h / 2) * H) + 1);
     gl.uniform4f(at.where, ...where);
     gl.uniform4f(at.from, ...from);
     gl.uniform4f(at.tint, ...tint);
@@ -560,7 +567,9 @@ export async function hang() {
     gl.disableVertexAttribArray(4);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.SCISSOR_TEST);
     for (const o of show) dog(...o.slice(0, 5), dt, o[5]);
+    gl.disable(gl.SCISSOR_TEST);
     if (!still) {
       gl.useProgram(MOTES.p);
       gl.blendFunc(gl.ONE, gl.ONE);
