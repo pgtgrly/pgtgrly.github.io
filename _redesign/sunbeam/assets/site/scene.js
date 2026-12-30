@@ -40,11 +40,12 @@ select(apps);
 lever?.addEventListener('click', () => world.act(() => places.leaf.pull()));
 
 /* ---- a post wakes the cell it hangs on, a talk gets its applause ---- */
-const heed = (list, what) =>
+const heed = (list, what, over) =>
   document.querySelectorAll(list).forEach((li, i) => {
     li.addEventListener('click', () => world.act(() => what(i)));
+    if (over) li.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && what(i));
   });
-heed('.posts-here li', (i) => places.mind.call(i));
+heed('.posts-here li', (i) => places.mind.call(i), true);
 heed('.talks li', (i) => {
   places.space.cheer(i);
   noise('clap');

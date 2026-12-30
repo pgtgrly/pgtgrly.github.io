@@ -298,7 +298,7 @@ export class Edge {
       wide = Math.min(w + m * 0.75, s.W * 0.46),
       high = Math.min(h + m * 0.85, y - 14 * s.e);
     let n = 0;
-    s.taps.forEach((tap, i) => {
+    s.taps?.forEach((tap, i) => {
       const here = tap.at === 4;
       let q = tap;
       if (!here) {

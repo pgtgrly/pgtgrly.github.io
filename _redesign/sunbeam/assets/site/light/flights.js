@@ -71,7 +71,7 @@ export function flights(places, views, { s, S, pen, next, cast, ships, dogs }) {
         const q = yield* S.canvas(
           w * z,
           h * z,
-          (c) => {
+          (c, from, to) => {
             const stage = {
               ...s,
               W: w * z,
@@ -81,6 +81,7 @@ export function flights(places, views, { s, S, pen, next, cast, ships, dogs }) {
               time: 4,
               light: false,
               sharp: fine * much,
+              band: [from, to], // the strip that is painted now
             };
             paint(c, stage, [x, y, z]);
           },
