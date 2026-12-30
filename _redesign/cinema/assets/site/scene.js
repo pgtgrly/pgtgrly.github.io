@@ -23,6 +23,7 @@ if (house) {
     e.preventDefault();
     house.again();
     scrollTo({ top: 0, behavior: house.calm ? 'instant' : 'smooth' });
-    document.querySelector('.skip')?.focus({ preventScroll: true });
+    // somebody with a keyboard goes on from the top as well (a key press has a detail of 0)
+    if (!e.detail) document.querySelector('.skip')?.focus({ preventScroll: true });
   });
 }

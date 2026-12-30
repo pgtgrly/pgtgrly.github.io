@@ -273,7 +273,7 @@ export function wheel(b, fine) {
         [0.86, -0.06],
       ],
       n,
-      STEEL,
+      { ...STEEL, c: [0.42, 0.42, 0.46], gloss: 0.45 }, // worn by the rails, or it glows under the lamp
     );
     b.lathe(
       [

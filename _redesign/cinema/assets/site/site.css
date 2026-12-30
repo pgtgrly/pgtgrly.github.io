@@ -115,6 +115,10 @@ html:has(> .front) {
 .lit .world {
   display: block;
 }
+.front .skip {
+  background: var(--cream);
+  color: var(--text);
+}
 html:not(.lit) .live {
   display: none;
 }
