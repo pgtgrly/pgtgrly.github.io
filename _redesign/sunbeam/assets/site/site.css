@@ -84,6 +84,15 @@ body {
   justify-content: center;
   align-items: flex-start;
 }
+/* the next place's card comes up on one side: what is still being said keeps to the other */
+@media (min-width: 46.01rem) {
+  .way[data-way='space'] .say:last-child {
+    left: 38%;
+  }
+  .way[data-way='leaf'] .say:last-child {
+    right: 38%;
+  }
+}
 .way .aside.aside.aside {
   position: sticky;
   top: 76svh;
@@ -503,6 +512,11 @@ html:not(.lit) :is([data-bang], [data-throw]) {
   }
   .way.long {
     height: 140svh;
+  }
+  /* not before the last of the talks has gone past it */
+  .way[data-way='space'] .say:first-child {
+    top: calc(var(--at) - 8svh);
+    height: 43svh;
   }
   .way[data-way='leaf'] .say {
     top: calc(var(--at) - 19svh);

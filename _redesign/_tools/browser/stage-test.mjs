@@ -141,6 +141,31 @@ try {
     (out) => assert.deepEqual(out, [['b'], 1]),
   );
   await test(
+    'makes what is needed here while the page is scrolled, and lets the rest wait',
+    async () => {
+      const { ahead } = await stage('ahead'),
+        next = ahead(),
+        made = [];
+      next.go(2);
+      const move = setInterval(() => dispatchEvent(new Event('scroll')), 20);
+      dispatchEvent(new Event('scroll'));
+      next.add(() => made.push('far'), { at: 4 });
+      next.add(
+        function* () {
+          yield;
+          made.push('here');
+        },
+        { at: 2 },
+      );
+      await new Promise((go) => setTimeout(go, 500));
+      const then = [...made];
+      clearInterval(move);
+      await new Promise((go) => setTimeout(go, 900));
+      return [then, made];
+    },
+    (out) => assert.deepEqual(out, [['here'], ['here', 'far']]),
+  );
+  await test(
     'goes on after one that failed',
     async () => {
       const { ahead } = await stage('ahead'),
@@ -156,7 +181,7 @@ try {
     (out) => assert.deepEqual(out, ['no paint', 'good']),
   );
   await test(
-    'waits while the page is being scrolled',
+    'waits with what is far away while the page is being scrolled',
     async () => {
       const { ahead } = await stage('ahead'),
         next = ahead();
@@ -168,7 +193,7 @@ try {
         if (++moved > 8) clearInterval(move);
       }, 40);
       dispatchEvent(new Event('scroll'));
-      const at = await next.add(() => performance.now());
+      const at = await next.add(() => performance.now(), { at: 3 });
       return [moved, at - last];
     },
     ([moved, after]) => {
