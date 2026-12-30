@@ -234,6 +234,7 @@ export async function drive(gl, canvas, plan) {
   root.classList.remove('developing');
   if (held) {
     window.photograph = photo;
+    window.opening = () => plan.begin(s);
     window.later = (n, fast = 0) => ((s.speed = fast), run(n), paint());
     document.title += ' ready';
   } else go();

@@ -55,7 +55,7 @@ export function world(kit, held) {
     toys,
     more,
     eyes = null; // the last camera
-  const now = { run: 0, gate: 0, turned: 0, mid: 0, wet: 0, fed: 0, room: null },
+  const now = { run: 0, gate: 0, turned: 0, mid: 0, wet: 0, open: 6, room: null },
     parts = new Float32Array(ROCKS * 4),
     rings = [],
     food = []; // petals that were thrown to it: [x, z, seconds]
@@ -199,7 +199,8 @@ export function world(kit, held) {
     const look = koi.look(s.t),
       small = big.shown === 'none', // it is still the koi
       reach = max(river.half * 2, H / river.k),
-      mids = clip((mid - top) / 40);
+      mids = clip((mid - top) / 40),
+      night = clip(1 - u * 3) + clip((u - 3.52) * 12);
     shop.dim(l.sunDir, [eye.at[0], 0, mix(mid, mid - 8, mids)], reach * mix(1.3, 2.0, mids), () => {
       const v = { ...shop.rows, rows: eye.rows };
       if (small) fish.draw(v, KOI, { ...look, sun: 1 });
@@ -209,7 +210,8 @@ export function world(kit, held) {
       thin.draw(v, [side.canopy], { sun: true, solid: true });
     });
     parts.fill(0);
-    side.rocks(mid - 2, reach * 0.9)
+    side
+      .rocks(mid - 2, reach * 0.9)
       .slice(0, full ? ROCKS : 4)
       .forEach((r, i) => parts.set([r[0], r[1], r[2], 0.35 + 0.65 * river.mood(r[1])[0]], i * 4));
     const values = {
@@ -220,17 +222,22 @@ export function world(kit, held) {
       rows: eye.rows,
       eye: eye.at,
       river: [now.wet * 0.5, 0.12 * now.wet, l.net, l.leaves],
-      flow: [now.run, s.t, 1, 1],
+      flow: [now.run, s.t, 1, 1 - 0.9 * night],
       rocks: parts,
       bank: [river.first, 1 / river.long, 0, 0],
-      moon: 6 * (clip(1 - u * 3) + clip((u - 3.6) * 6)),
+      moon: 6 * night,
       dots: [gl.canvas.width, gl.canvas.height],
       shadow: shop.shadow,
       ...shop.rows,
     };
     // the last words are on the water itself. When the big one goes by it must not take them along
     const f = s.frames.at(-1);
-    values.grade = [l.grade[0], l.grade[1], u > 3.5 && f.words ? 1 - (f.top + f.words.y - s.y - 12) / H : -1, l.grade[3]];
+    values.grade = [
+      l.grade[0],
+      l.grade[1],
+      u > 3.5 && f.words ? 1 - (f.top + f.words.y - s.y - 12) / H : -1,
+      l.grade[3],
+    ];
     if (reel) reel.start();
     else kit.onto(null);
     gl.clearColor(0, 0, 0, 1);
@@ -259,9 +266,14 @@ export function world(kit, held) {
     if (food.length > 5) food.shift();
     said('plop');
   }
-  const said = (what, power = 1) => {
-    now.heard?.(what, power);
-  };
+  // for the ear. The same thing isn't said twice in a breath
+  const heard = {};
+  function said(what) {
+    const t = performance.now();
+    if (held || t - (heard[what] ?? -1e9) < 130) return;
+    heard[what] = t;
+    document.dispatchEvent(new CustomEvent('noise', { detail: what }));
+  }
 
   // what follows from the place on the page alone
   function follow(s) {
@@ -282,7 +294,13 @@ export function world(kit, held) {
       toys.settle();
     },
     idle: async () => {},
-    begin() {},
+    // It comes up from the deep, right through the middle of the name
+    begin(s) {
+      if (s.u > 0.1) return;
+      now.open = 0;
+      koi.y = -3.4;
+      koi.z = -0.8;
+    },
     size(s) {
       layout(s);
     },
@@ -310,21 +328,47 @@ export function world(kit, held) {
       const lane = river.mood(mid + koi.z + 1.2)[2],
         bite = food[0];
       const want = bite && fast < 1.2 ? { x: bite[0], z: bite[1] - mid - 0.25, y: -0.1, quick: 1.9 } : { x: lane + 0.12 * sin(s.t * 0.8), z: -now.wet * 1.9 + 0.25 * sin(s.t * 0.43), y: -0.34 + 0.12 * koi.work }; // prettier-ignore
+      // on the still pool it comes up for a petal now and then, and its nose makes a ring
+      if (s.u < 0.1 && !bite) {
+        now.open += dt;
+        const p = now.open < 6 ? now.open : (now.open - 6) % 7.5;
+        if (now.open > 6 && p < dt)
+          [now.nx, now.nz] = [(dice() - 0.5) * river.half * 1.1, (dice() - 0.5) * 3];
+        const [x, z] = now.open < 6 ? [0, 0] : [now.nx ?? 0, now.nz ?? 0];
+        Object.assign(want, {
+          x: x + 0.12 * sin(s.t * 0.8),
+          z: z + 0.2 * sin(s.t * 0.43),
+          y: p < 1.5 ? 0.02 : -0.42,
+        });
+        koi.pitch = 0.55 * sin(PI * clip(p / 1.7));
+        if (p >= 1.05 && p - dt < 1.05) {
+          wave(koi.x + 0.75 * sin(koi.head), mid + koi.z + 0.8, now.open < 6 ? 1.7 : 0.8);
+          said('plop');
+        }
+      } else koi.pitch *= 1 - min(1, dt * 5);
       koi.step(dt, s.t, { ...want, speed: s.speed });
       for (const f of food) ((f[2] += dt), (f[1] -= run * 0.25 * dt));
-      if (bite && (hypot(bite[0] - koi.x - 0.8 * sin(koi.head), bite[1] - mid - koi.z - 0.8) < 0.34 || bite[2] > 6)) {
+      if (
+        bite &&
+        (hypot(bite[0] - koi.x - 0.8 * sin(koi.head), bite[1] - mid - koi.z - 0.8) < 0.34 || bite[2] > 6)
+      ) {
         food.shift();
         if (bite[2] <= 6) {
           mem.poke(bite[0], bite[1], 0.3, -0.05, 0.2);
           spray.splash(bite[0], bite[1], 0.5, full ? 10 : 5);
-          now.fed++;
           said('gulp');
         }
       }
       for (const r of rings) ((r.r += dt * 2.6), (r.push *= 1 - dt * 1.1));
       while (rings.length && rings[0].push < 0.35) rings.shift();
       const nose = mid + koi.z + koi.long * 0.42;
-      mem.poke(koi.x + sin(koi.head) * 0.8, nose, 0.2, 0.004 + 0.02 * koi.work, 0.3 * koi.work * clip(koi.work - 0.3));
+      mem.poke(
+        koi.x + sin(koi.head) * 0.8,
+        nose,
+        0.2,
+        0.004 + 0.02 * koi.work,
+        0.3 * koi.work * clip(koi.work - 0.3),
+      );
       // water against the raft
       for (const [x0, x1, , z1] of floats.edges) if (abs(z1 - mid) < 9 && dice() < dt * 14) mem.poke(mix(x0, x1, dice()), z1 + 0.1, 0.16, 0.012 * (dice() - 0.3), 0.16); // prettier-ignore
       mem.step(mid, dt, run * 0.8, still ? 1 : 0);
@@ -347,7 +391,8 @@ export function world(kit, held) {
           if (dice() < 0.6) spray.splash(x + 1.3 * k, z, 0.55, 2);
         } else said(e.what);
       }
-      for (const q of more.sent) if (q.z === null) [q.x, q.z] = [river.half * (dice() - 0.2) * 0.5, mid + (river.H / river.k) * 0.1];
+      for (const q of more.sent)
+        if (q.z === null) [q.x, q.z] = [river.half * (dice() - 0.2) * 0.5, mid + (river.H / river.k) * 0.1];
       // white water throws up mist
       const wild = river.mood(mid)[0];
       if (wild > 0.3 && dice() < dt * 60 * wild) {
@@ -361,6 +406,7 @@ export function world(kit, held) {
         wave(koi.x, mid + koi.z + 0.6, 2.2);
         said('leap');
       } else if (big.time <= 0) now.leapt = false;
+      if (big.arrived !== now.lies && (now.lies = big.arrived)) said('dragon');
       if (!s.held) big.step(dt, s.u, fast);
       else if (big.passing) big.b += dt * 4;
       now.mid = mid;
@@ -371,16 +417,20 @@ export function world(kit, held) {
       const p = eyes?.floor(x, y, 0);
       if (!p) return;
       const { x0, x1, z0, z1 } = now.room;
-      if (s.i === 1 && s.p < 0.1 && p[0] > x0 - 0.5 && p[0] < x1 + 0.5 && p[1] > z0 - 1 && p[1] < z1 + 0.6) toys.tap(p[0], p[1]);
+      if (s.i === 1 && s.p < 0.1 && p[0] > x0 - 0.5 && p[0] < x1 + 0.5 && p[1] > z0 - 1 && p[1] < z1 + 0.6)
+        toys.tap(p[0], p[1]);
       if (s.u > 1.7 && s.u < 2.3 && hypot(p[0] - more.pipe.x, p[1] - more.pipe.z + 0.6) < 2) more.tip();
       feed(...p);
     },
     press(s, k) {
       const mid = river.z(s.y);
-      if (k === 1) toys.tap(mix(now.room.x0, now.room.x1, 0.3 + 0.4 * dice()), mix(now.room.z0, now.room.z1, 0.4));
+      if (k === 1)
+        toys.tap(mix(now.room.x0, now.room.x1, 0.3 + 0.4 * dice()), mix(now.room.z0, now.room.z1, 0.4));
       else if (k === 2) more.tip();
-      else if (k === 3) more.let();
-      else if (k === 4 && big.arrived) {
+      else if (k === 3) {
+        more.let();
+        said('light');
+      } else if (k === 4 && big.arrived) {
         const [x, z] = [big.head[3] - 1.5 - dice(), big.head[11] + 0.5 * dice()];
         big.bite ??= { x, z, t: 0 };
         wave(x, z, 0.9);

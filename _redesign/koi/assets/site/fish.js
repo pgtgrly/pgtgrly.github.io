@@ -229,11 +229,15 @@ void main() {
       }
       thin = 0.25;
     } else {
-      float round = 18.0;
+      float round = fin.x > 0.7 ? 18.0 : 10.0;
       // so that no scale is cut in two all scales are counted along the line, in its own thickness
       vec2 lean, id;
-      vec2 q = vec2(skin.x * 2.95, skin.y / 6.2831853 * round);
+      vec2 q = vec2(skin.x * 2.95 * round / 18.0, skin.y / 6.2831853 * round);
       vec3 r = scales(q, round, lean, id);
+      // too small to be told from each other: then they are one shimmer
+      float tiny = smoothstep(0.30, 0.95, fwidth(q.x));
+      r = mix(r, vec3(0.55, 0.12, 0.85), tiny);
+      lean *= 1.0 - tiny;
       float belly = smoothstep(-0.52, -0.62, up), gold = clock.w * (clock.z > 0.5 ? smoothstep(4.0, 30.0, skin.x) : 1.0);
       gold = clamp(gold + (hash(id) - 0.5) * 0.4 * gold, 0.0, 1.0);
       // a scale grows in rings, is thin at its edge, and holds more colour where it comes out from under the next
@@ -241,7 +245,7 @@ void main() {
       float fall = smoothstep(0.95, -0.35, up);
       vec3 deep = mix(pearl * vec3(0.80, 0.86, 0.94), mix(vec3(0.86, 0.40, 0.09), vec3(0.62, 0.07, 0.03), fall * 0.8 + 0.25 * hash(id + 3.0)), gold), edge = mix(pearl, vec3(1.0, 0.76, 0.30), gold);
       c = mix(deep, edge, 0.10 + 0.55 * smoothstep(0.35, 0.9, r.x) + 0.35 * r.y);
-      c *= (0.24 + 0.76 * r.z) * (0.80 + 0.36 * hash(id)) * (0.90 + 0.12 * ages) * (0.95 + 0.07 * fan);
+      c *= (0.16 + 0.84 * r.z) * (0.80 + 0.36 * hash(id) * (1.0 - tiny)) * (0.90 + 0.12 * ages) * (0.95 + 0.07 * fan);
       N = normalize(N + T * (0.10 + 0.40 * r.y) + (T * lean.x - S * lean.y) * 0.34 - T * (1.0 - r.z) * 0.4 + (T * cos(r.x * 52.0) * 0.05 + S * sin(atan(lean.y, lean.x + 0.9) * 34.0) * 0.05));
       // what is under it are plates, right across
       float plate = fract(skin.x * 1.1), pe = smoothstep(0.80, 0.98, plate);
@@ -284,12 +288,15 @@ void main() {
       c = mix(c, mix(vec3(0.72, 0.02, 0.01), vec3(1.0, 0.44, 0.07), smoothstep(0.35, 1.0, w / h)) * (0.75 + 0.35 * (1.0 - f)) * (0.85 + 0.3 * hash(vec2(id, 7.0))), m);
       a = max(a, m);
     }
-    a *= smoothstep(1.5, 4.0, skin.x) * smoothstep(whole - 0.5, whole - 3.0, skin.x);
+    // right before the glass there are only scales
+    a *= smoothstep(1.5, 4.0, skin.x) * smoothstep(whole - 0.5, whole - 3.0, skin.x) * smoothstep(3.0, 7.0, distance(p, eye));
     if (a < 0.02) discard;
     thin = 1.0;
     gloss = 0.4;
     N *= sign(dot(N, v));
   }
+  // from one letter to the next it goes through the dark under the surface, where nobody can follow it
+  if (dragon > 0.5 && clock.z < 0.5 && p.y < 0.0 && hash(gl_FragCoord.xy) > smoothstep(-0.42, -0.06, p.y)) discard;
   float sun = shade(p + N * 0.04);
   vec3 r = lit(c, p, N, v, sun, gloss, thin, open);
   // the edges of scales catch the light, and what has turned to gold also holds some of its own
@@ -374,7 +381,11 @@ export function fishes(kit, full) {
       gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n * 8), gl.DYNAMIC_DRAW);
     },
     // sun: 1 for the sun's own picture. fin: how far out, beat, ripple, how long. koi: how much of the head is a koi's. gold, ember
-    draw(values, which, { n = 2, t = 0, sun = 0, fin = [1, 0, 1, 1], koi = 0, gold = 0, ember = 0, seed = 0, whole = 1e4 } = {}) {
+    draw(
+      values,
+      which,
+      { n = 2, t = 0, sun = 0, fin = [1, 0, 1, 1], koi = 0, gold = 0, ember = 0, seed = 0, whole = 1e4 } = {},
+    ) {
       if (which === SHOAL && !shoal) return;
       const m = meshes[which];
       kit.use(program, { ...values, spine, body: [which === DRAGON ? 2 : 0, n, which === DRAGON ? 1 : 0, which === SHOAL ? 1 : 0], fin, clock: [t, sun, koi, gold], ember, whole }); // prettier-ignore

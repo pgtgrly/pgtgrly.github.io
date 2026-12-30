@@ -149,14 +149,17 @@ export function* crew(shop) {
     // his ring, red and white
     for (let i = 0; i < 8; i++) {
       const part = circle(1.55, 0, 7, 1, TAU / 8, (i / 8) * TAU).map(([x, , z]) => [x, z, -0.55]);
-      g.put(tube(part, 0.52, 10, { up: Z }), at(0, 0, 0), i % 2 ? { ...RED, kind: CLOTH, gloss: 0.6 } : WHITE);
+      g.put(
+        tube(part, 0.52, 10, { up: Z }),
+        at(0, 0, 0),
+        i % 2 ? { ...RED, kind: CLOTH, gloss: 0.6 } : WHITE,
+      );
     }
     g.put(pill(0.7, 1.2, 14), on(at(0, 0.7, 1.7), spin(0.45, 0, 0)), CREAM);
-    g.put(
-      tube(circle(0.84, 0, 22), 0.2, 8, { closed: true }),
-      on(at(0, 1.65, 2.2), spin(0.45, 0, 0)),
-      { dye: [0.2, 0.28, 0.5], kind: CLOTH },
-    );
+    g.put(tube(circle(0.84, 0, 22), 0.2, 8, { closed: true }), on(at(0, 1.65, 2.2), spin(0.45, 0, 0)), {
+      dye: [0.2, 0.28, 0.5],
+      kind: CLOTH,
+    });
     g.put(ball(0.27, 12, 8), on(at(0, 1.05, 3.02), scaled(1, 1, 0.4)), BRASS);
   });
   const dogHead = yield* make((g) => {
@@ -213,7 +216,12 @@ export function* crew(shop) {
       const h = on(b, at(0, 7.4, 0.1), spin(nod, turn, tip));
       put(head, h);
       // on his back, or on his head when it rains
-      put(hat, worn > 0.5 ? on(h, at(0, 2.35, -0.5), spin(-0.32, 0, 0)) : on(h, at(0, 0.5, -1.9), spin(-1.2, 0, 0.12)));
+      put(
+        hat,
+        worn > 0.5
+          ? on(h, at(0, 2.35, -0.5), spin(-0.32, 0, 0))
+          : on(h, at(0, 0.5, -1.9), spin(-1.2, 0, 0.12)),
+      );
       eyes(put, h, face, { glow: 0.35, dim: false });
       arm(put, b, [-1.62, 4.25, 0.1], left, [-0.8, -0.7, -0.4]);
       arm(put, b, [1.62, 4.25, 0.1], right, [0.8, -0.7, -0.4]);

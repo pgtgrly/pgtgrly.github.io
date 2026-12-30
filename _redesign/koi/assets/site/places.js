@@ -83,7 +83,11 @@ export function* places(shop, thin, full) {
         const n = deep ? 5 : 8;
         for (let i = 0; i < n; i++) {
           // boughs reach for the water, and bend up again
-          d = [d[0] + (dice() - 0.5) * 0.35, d[1] + (dice() - 0.45) * 0.3 - (deep ? 0.02 : 0.055), d[2] + (dice() - 0.5) * 0.5];
+          d = [
+            d[0] + (dice() - 0.5) * 0.35,
+            d[1] + (dice() - 0.45) * 0.3 - (deep ? 0.02 : 0.055),
+            d[2] + (dice() - 0.5) * 0.5,
+          ];
           const l = hypot(...d);
           d = d.map((v) => v / l);
           [x, y, z] = [x + (d[0] * long) / n, y + (d[1] * long) / n, z + (d[2] * long) / n];
@@ -119,9 +123,15 @@ export function* places(shop, thin, full) {
     for (let i = 0; i < 5; i++) g.put(box(1, 0.6, 0.16, 0.03), at(0, 0.3 + i * 0.62, 0.02 * (i % 2)), { ...old, along: X, dye: [0.31, 0.23, 0.17], from: [i, i * 2, 3] }); // prettier-ignore
     for (const s of [-0.36, 0.36]) g.put(box(0.05, 3.1, 0.06, 0.01), at(s, 1.55, 0.12), iron);
   });
-  const rope = yield* make((g) => g.put(peg(0.035, 1, 6), at(0, 0, 0), { dye: [0.75, 0.62, 0.42], kind: CLOTH })),
+  const rope = yield* make((g) =>
+      g.put(peg(0.035, 1, 6), at(0, 0, 0), { dye: [0.75, 0.62, 0.42], kind: CLOTH }),
+    ),
     wheel = yield* make((g) => {
-      const c = Array.from({ length: 24 }, (_, i) => [0.62 * cos((i / 24) * TAU), 0.62 * sin((i / 24) * TAU), 0]);
+      const c = Array.from({ length: 24 }, (_, i) => [
+        0.62 * cos((i / 24) * TAU),
+        0.62 * sin((i / 24) * TAU),
+        0,
+      ]);
       g.put(tube(c, 0.06, 8, { closed: true, up: Z }), at(0, 0, 0), { dye: [0.95, 0.72, 0.32], kind: METAL });
       for (let i = 0; i < 6; i++) g.put(peg(0.045, 0.82, 8), on(spin(0, 0, (i / 6) * TAU), at(0, 0, 0)), { dye: [0.95, 0.72, 0.32], kind: METAL }); // prettier-ignore
       g.put(ball(0.14, 12, 8), at(0, 0, 0), iron);
@@ -134,7 +144,10 @@ export function* places(shop, thin, full) {
       floor = { dye: [0.5, 0.36, 0.25], grain: 0.8, gloss: 0.25, kind: WOOD, along: Z };
     for (let i = 0; i < 27; i++) {
       const x = -5.3 + (i * 10.6) / 26;
-      g.put(box(0.38, 0.1, 2.1, 0.02), on(at(x, bow(x), 0), spin(0, 0, -0.43 * (x / 5.4))), { ...floor, from: [i, i * 1.7, 2] });
+      g.put(box(0.38, 0.1, 2.1, 0.02), on(at(x, bow(x), 0), spin(0, 0, -0.43 * (x / 5.4))), {
+        ...floor,
+        from: [i, i * 1.7, 2],
+      });
     }
     for (const z of [-1, 1]) {
       const rail = (h, r, look) => g.put(tube(Array.from({ length: 23 }, (_, i) => [-5.6 + (i * 11.2) / 22, bow(-5.6 + (i * 11.2) / 22) + h, z * 1.0]), r, 8), at(0, 0, 0), look); // prettier-ignore
@@ -144,28 +157,36 @@ export function* places(shop, thin, full) {
       for (let i = 0; i < 9; i++) {
         const x = -5.2 + (i * 10.4) / 8;
         g.put(peg(0.09, i % 2 ? 1.1 : 1.32, 10), at(x, bow(x) - 0.05, z), red);
-        if (!(i % 2)) g.put(ball(0.15, 12, 8), at(x, bow(x) + 1.36, z), { dye: [0.95, 0.72, 0.32], kind: METAL });
+        if (!(i % 2))
+          g.put(ball(0.15, 12, 8), at(x, bow(x) + 1.36, z), { dye: [0.95, 0.72, 0.32], kind: METAL });
       }
     }
-    for (const x of [-3.2, 3.2]) for (const z of [-0.8, 0.8]) g.put(peg(0.15, 5, 10), at(x, bow(x) - 5, z), red);
+    for (const x of [-3.2, 3.2])
+      for (const z of [-0.8, 0.8]) g.put(peg(0.15, 5, 10), at(x, bow(x) - 5, z), red);
   });
 
   /* ---- bamboo ---- */
   const cane = yield* make((g) => {
     const green = { dye: [0.42, 0.55, 0.24], kind: LACQUER, gloss: 0.5 };
     for (let i = 0; i < 9; i++) {
-      g.put(peg(0.105, 0.98, 10, 0.05, 0.1), at(0, i, 0), { ...green, dye: [0.42 + 0.03 * (i % 3), 0.55, 0.24] });
+      g.put(peg(0.105, 0.98, 10, 0.05, 0.1), at(0, i, 0), {
+        ...green,
+        dye: [0.42 + 0.03 * (i % 3), 0.55, 0.24],
+      });
       g.put(peg(0.125, 0.05, 10, 0.3), at(0, i + 0.97, 0), { ...green, dye: [0.62, 0.68, 0.42] });
     }
   });
   const lantern = yield* make((g) => {
     const grey = { dye: [0.55, 0.56, 0.54], kind: ROCK, flame: 1.4, gloss: 0.15 };
     g.put(peg(0.55, 0.22, 8), at(0, 0, 0), grey).put(peg(0.2, 1.15, 10), at(0, 0.2, 0), grey).put(peg(0.52, 0.2, 8), at(0, 1.35, 0), grey); // prettier-ignore
-    for (let i = 0; i < 6; i++) g.put(box(0.1, 0.55, 0.1, 0.02), on(spin(0, (i / 6) * TAU, 0), at(0.36, 1.8, 0)), grey);
+    for (let i = 0; i < 6; i++)
+      g.put(box(0.1, 0.55, 0.1, 0.02), on(spin(0, (i / 6) * TAU, 0), at(0.36, 1.8, 0)), grey);
     g.put(lathe([[0, 0.62], [0.12, 0.5], [0.85, 0.02], [0.86, -0.08, 1], [0, -0.06]], 6), at(0, 2.12, 0), grey); // prettier-ignore
     g.put(ball(0.12, 10, 8), at(0, 2.78, 0), grey);
   });
-  const flame = yield* make((g) => g.put(ball(0.24, 12, 8, 1.25), at(0, 1.8, 0), { dye: [1, 0.62, 0.22], kind: LAMP }));
+  const flame = yield* make((g) =>
+    g.put(ball(0.24, 12, 8, 1.25), at(0, 1.8, 0), { dye: [1, 0.62, 0.22], kind: LAMP }),
+  );
 
   /* ---- where all of it is ---- */
   const MOST = full ? 900 : 520;
@@ -213,19 +234,30 @@ export function* places(shop, thin, full) {
       const free = (x, z, r) => {
         if (abs(x - river.mood(z)[2]) < r + 0.75) return false;
         if (abs(z - gate.z) < 2.2 && abs(x) < gate.wide + r) return false;
-        return !edges.some(([x0, x1, z0, z1]) => x > x0 - r - 0.1 && x < x1 + r + 0.1 && z > z0 - r - 0.1 && z < z1 + r + 0.1);
+        return !edges.some(
+          ([x0, x1, z0, z1]) => x > x0 - r - 0.1 && x < x1 + r + 0.1 && z > z0 - r - 0.1 && z < z1 + r + 0.1,
+        );
       };
       const add = (x, z, r, sink, tall = 0.6 + 0.25 * dice()) => {
         const wide = 0.85 + 0.45 * dice(),
           turn = dice() * TAU,
           s = river.shape(z),
           y = sink;
-        stones.push({ z, kind: Math.floor(dice() * KINDS), r, m: lying(x, y, z, r, turn, tall, wide), seed: dice() });
+        // nothing behind the links at the very top
+        if (z < -5 && abs(x) < 3.6) return;
+        stones.push({
+          z,
+          kind: Math.floor(dice() * KINDS),
+          r,
+          m: lying(x, y, z, r, turn, tall, wide),
+          seed: dice(),
+        });
         // only what comes out of the water in midstream parts it
         const out = y + r * tall * 0.75;
-        if (out > 0.02 && y < r * tall && abs(x - s[0]) < s[1] * 0.98) parts.push([x, z, r * (0.93 + 0.08 * wide), river.mood(z)[3]]);
+        if (out > 0.02 && y < r * tall && abs(x - s[0]) < s[1] * 0.98)
+          parts.push([x, z, r * (0.93 + 0.08 * wide), river.mood(z)[3]]);
       };
-      for (let z = from; z < to; ) {
+      for (let z = from; z < to;) {
         const U = river.mood(z)[3],
           [c, w, deep] = river.shape(z),
           wild = river.mood(z)[0];
@@ -240,10 +272,11 @@ export function* places(shop, thin, full) {
         }
         // a few stand in the stream, more of them where it is wild. Others never come up
         const a = dice();
-        if (a < (still ? 0.02 : 0.10 + 0.42 * clip(wild))) {
+        if (a < (still ? 0.02 : 0.1 + 0.42 * clip(wild))) {
           const r = 0.34 + 0.4 * dice() + 0.35 * wild,
             x = c + (dice() * 2 - 1) * w * 0.86;
-          if (free(x, z, r) && !parts.some((p) => hypot(p[0] - x, p[1] - z) < p[2] + r + 0.55)) add(x, z, r, -0.12 * r, 0.7);
+          if (free(x, z, r) && !parts.some((p) => hypot(p[0] - x, p[1] - z) < p[2] + r + 0.55))
+            add(x, z, r, -0.12 * r, 0.7);
         } else if (a < 0.45) {
           const r = 0.2 + 0.4 * dice(),
             x = c + (dice() * 2 - 1) * w * 0.8;
@@ -261,14 +294,30 @@ export function* places(shop, thin, full) {
         const [c, w] = river.shape(z);
         const kind = U < 1.3 ? 0 : U < 2.2 ? 2 : 1;
         // on a narrow screen they only reach in from the side
-        grove.push({ x: c + side * (w * 1.1 + (river.half < 5 ? 2.5 : 1.0) + dice()), z, side, k: Math.floor(dice() * 3), size: 0.8 + 0.4 * dice(), turn: (dice() - 0.5) * 0.9, kind, seed: dice() });
+        grove.push({
+          x: c + side * (w * 1.1 + (river.half < 5 ? 2.5 : 1.0) + dice()),
+          z,
+          side,
+          k: Math.floor(dice() * 3),
+          size: 0.8 + 0.4 * dice(),
+          turn: (dice() - 0.5) * 0.9,
+          kind,
+          seed: dice(),
+        });
       }
       for (let i = 0; i < 230; i++) {
         const U = i < 120 ? 1.6 + 0.3 * dice() : 1.16 + 0.3 * dice(),
           z = at0(U) + (dice() - 0.5) * 3,
           s = dice() < 0.5 ? -1 : 1,
           [c, w, , b] = river.shape(z);
-        stalks.push({ z, m: on(at(c + s * (w * 1.1 + 0.5 + 2.6 * dice()), min(b, 2) - 1.4, z), spin((dice() - 0.5) * 0.2, 0, (dice() - 0.5) * 0.2 + s * 0.06), scaled(1, 1.05, 1)) });
+        stalks.push({
+          z,
+          m: on(
+            at(c + s * (w * 1.1 + 0.5 + 2.6 * dice()), min(b, 2) - 1.4, z),
+            spin((dice() - 0.5) * 0.2, 0, (dice() - 0.5) * 0.2 + s * 0.06),
+            scaled(1, 1.05, 1),
+          ),
+        });
       }
       for (const U of [2.32, 2.52, 2.7, 3.2, 3.34, 0.2])
         for (const s of [-1, 1]) {
@@ -278,7 +327,8 @@ export function* places(shop, thin, full) {
         }
       shown = '';
     },
-    rocks: (mid, reach) => parts.filter((p) => abs(p[1] - mid) < reach).sort((a, b) => abs(a[1] - mid) - abs(b[1] - mid)),
+    rocks: (mid, reach) =>
+      parts.filter((p) => abs(p[1] - mid) < reach).sort((a, b) => abs(a[1] - mid) - abs(b[1] - mid)),
     // the leaves are sent only when other trees have come into sight
     hang(near, far) {
       const seen = grove.filter((t) => t.z < near + 5 && t.z > far - 3),
@@ -317,17 +367,24 @@ export function* places(shop, thin, full) {
       n.forEach((many, k) => shop.crowd(kinds[k], standing[k], many));
       for (const t of grove) if (t.z < near + 5 && t.z > far - 4) shop.put(trees[t.k].wood, placed(t));
       let c = 0;
-      for (const s of stalks) if (s.z < near + 1 && s.z > far) (canes.set(s.m, c * 16), canes.set([1, 0, 0, 0], c++ * 16 + 12));
+      for (const s of stalks)
+        if (s.z < near + 1 && s.z > far) (canes.set(s.m, c * 16), canes.set([1, 0, 0, 0], c++ * 16 + 12));
       shop.crowd(cane, canes, c);
       for (const l of lamps)
-        if (l.z < near + 2 && l.z > far) (shop.put(lantern, l.m), shop.put(flame, l.m, { glow: clip((u - 1.9) * 1.5) + (u < 0.4 ? 0.6 : 0), dim: false }));
+        if (l.z < near + 2 && l.z > far)
+          (shop.put(lantern, l.m),
+            shop.put(flame, l.m, { glow: clip((u - 1.9) * 1.5) + (u < 0.4 ? 0.6 : 0), dim: false }));
       if (gate.z < near + 3 && gate.z > far - 2) {
         const w = gate.wide,
           m = at(0, 0, gate.z);
         for (const s of [-1, 1]) shop.put(post, on(m, at(s * w, 0, 0)));
         shop.put(beam, on(m, scaled(w * 2 + 0.6, 1, 1)));
         shop.put(board, on(m, at(0, -2.9 + 3.05 * open, 0), scaled(w * 2 - 0.5, 1, 1)));
-        for (const s of [-1, 1]) shop.put(rope, on(m, at(s * w * 0.6, 0.2 + 3.05 * open, 0.1), scaled(1, max(0.05, 3.15 - 3.05 * open), 1)));
+        for (const s of [-1, 1])
+          shop.put(
+            rope,
+            on(m, at(s * w * 0.6, 0.2 + 3.05 * open, 0.1), scaled(1, max(0.05, 3.15 - 3.05 * open), 1)),
+          );
         shop.put(wheel, on(m, at(w - 0.75, 3.35, 0.62), spin(0, 0, -turned)));
       }
       if (span.z < near + 3 && span.z > far - 3) shop.put(bridge, at(shape(span.z)[0], 2.5, span.z));

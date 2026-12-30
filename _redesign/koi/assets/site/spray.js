@@ -10,7 +10,18 @@ export function sprays(crowd, most) {
   let next = 0;
   const put = (a, b, c, u, v, w, s, l, t) => {
     const i = next++ % most;
-    [x[i], y[i], z[i], vx[i], vy[i], vz[i], size[i], life[i], left[i], thick[i]] = [a, b, c, u, v, w, s, l, l, t];
+    [x[i], y[i], z[i], vx[i], vy[i], vz[i], size[i], life[i], left[i], thick[i]] = [
+      a,
+      b,
+      c,
+      u,
+      v,
+      w,
+      s,
+      l,
+      l,
+      t,
+    ];
   };
   return {
     clear: () => left.fill(0),

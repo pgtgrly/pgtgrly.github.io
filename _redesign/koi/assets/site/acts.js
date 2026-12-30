@@ -48,7 +48,12 @@ export function cast(shop, people) {
           z = m.span.z + 0.35;
         const lift = mind.joy;
         botch(put, on(at(-1.25, y, z, 0.34), spin(0.12, 0.2, 0)), { nod: 0.1, turn: 0.2 * sin(t * 0.5), left: [-2.6, 5.2, 2.0], right: [2.4, 7.5 + 1.3 * abs(sin(t * 3)) * (0.3 + lift), 1.6], ...open, joy: 1 }); // prettier-ignore
-        fetch(put, on(at(1.35, y + 0.0, z - 0.25, 0.36), spin(0, -0.25, 0)), { nod: 0.12, howl: 0.3 + 0.3 * sin(t * 5), wag: sin(t * 12), ...open });
+        fetch(put, on(at(1.35, y + 0.0, z - 0.25, 0.36), spin(0, -0.25, 0)), {
+          nod: 0.12,
+          howl: 0.3 + 0.3 * sin(t * 5),
+          wag: sin(t * 12),
+          ...open,
+        });
       }
       if (u > 1.6 && u < 2.45) {
         const r = m.slab,
@@ -57,16 +62,28 @@ export function cast(shop, people) {
       }
       if (u > 2.6 && u < 3.4) {
         const r = m.sheet,
-          x = m.wide ? r.x1 + 1.1 : r.x0 + 0.4;
-        botch(put, on(at(x, 0.1, m.wide ? mix(r.z0, r.z1, 0.62) : r.z0 - 0.3, m.wide ? 0.42 : 0.3), spin(0, 0.3, 0)), { nod: -0.25, left: [-1.4, 3.4, 3], right: [1.4, 3.4 + 0.3 * sin(t * 2), 3], ...open }); // prettier-ignore
+          x = m.wide ? r.x1 + 1.1 : r.x0 + 1.25;
+        botch(put, on(at(x, 0.1, m.wide ? mix(r.z0, r.z1, 0.62) : r.z0 - 0.75, m.wide ? 0.42 : 0.31), spin(0, 0.3, 0)), { nod: -0.25, left: [-1.4, 3.4, 3], right: [1.4, 3.4 + 0.3 * sin(t * 2), 3], ...open }); // prettier-ignore
       }
       if (u > 3.6) {
         // out of the way of all words, and with the best view of the name
         const z = m.end.z1 + (m.wide ? 0.4 : 0.1),
           x = m.wide ? W * 0.3 : W * 0.2,
           k = m.wide ? 0.3 : 0.19;
-        botch(put, on(at(x, 0.06, z, k), spin(0, -0.3, 0)), { nod: -0.45, turn: -0.2, left: [-2.6, 7.4, 0.8], right: [2.2, 3, 1.4], ...open, joy: 1 });
-        fetch(put, on(at(x + 5.4 * k, 0.06, z + 0.1, k * 1.06), spin(0, -0.5, 0)), { sit: 1, nod: -0.45, wag: sin(t * 9), ...open });
+        botch(put, on(at(x, 0.06, z, k), spin(0, -0.3, 0)), {
+          nod: -0.45,
+          turn: -0.2,
+          left: [-2.6, 7.4, 0.8],
+          right: [2.2, 3, 1.4],
+          ...open,
+          joy: 1,
+        });
+        fetch(put, on(at(x + 5.4 * k, 0.06, z + 0.1, k * 1.06), spin(0, -0.5, 0)), {
+          sit: 1,
+          nod: -0.45,
+          wag: sin(t * 9),
+          ...open,
+        });
       }
       void [mid, ease];
     },

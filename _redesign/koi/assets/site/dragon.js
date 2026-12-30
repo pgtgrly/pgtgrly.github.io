@@ -27,7 +27,12 @@ const TIMES = [LEAP, LEAP + PASS, LEAP + PASS + WHIP, LEAP + PASS + WHIP + LAY];
 function through(points, each) {
   const out = [];
   for (let i = 0; i < points.length - 1; i++) {
-    const [a, b, c, d] = [points[max(0, i - 1)], points[i], points[i + 1], points[min(points.length - 1, i + 2)]];
+    const [a, b, c, d] = [
+      points[max(0, i - 1)],
+      points[i],
+      points[i + 1],
+      points[min(points.length - 1, i + 2)],
+    ];
     for (let k = 0; k < each; k++) {
       const t = k / each;
       out.push(b.map((_, j) => 0.5 * (2 * b[j] + t * (c[j] - a[j] + t * (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j] + t * (3 * b[j] - a[j] - 3 * c[j] + d[j])))))); // prettier-ignore
@@ -72,7 +77,15 @@ export function* dragon(shop, fish, full) {
   const skull = yield* make((g) => {
     const n = full ? 26 : 16;
     // brow and cheeks, then a long nose with a step in it
-    g.put(bent(ball(1, n, n * 0.6), (x, y, z) => [x * (0.98 + 0.12 * z), y * 0.72 + 0.12 * (1 - z * z), z * 1.12]), at(0, 0.05, 0.1), skin);
+    g.put(
+      bent(ball(1, n, n * 0.6), (x, y, z) => [
+        x * (0.98 + 0.12 * z),
+        y * 0.72 + 0.12 * (1 - z * z),
+        z * 1.12,
+      ]),
+      at(0, 0.05, 0.1),
+      skin,
+    );
     g.put(bent(ball(1, n, n * 0.6), (x, y, z) => [x * (0.62 - 0.1 * z + 0.12 * z * z), y * 0.42 + 0.16 * z * z, z * 1.25]), at(0, 0.06, -1.35), skin); // prettier-ignore
     g.put(ball(0.42, 14, 10), on(at(0, 0.34, -2.3), scaled(1.35, 0.72, 0.8)), deep);
     for (const s of [-1, 1]) {
@@ -80,7 +93,11 @@ export function* dragon(shop, fish, full) {
       // brows like waves, horns like a stag's
       g.put(flame(0.95, 0.26, s * 0.9, 0.42, 0.6), at(s * 0.36, 0.55, -0.62), gold);
       const horn = Array.from({ length: 12 }, (_, i) => [s * (0.42 + 0.75 * (i / 11) + 0.16 * sin(i * 0.8)), 0.62 + 1.5 * (i / 11) ** 0.85, 0.45 + 1.55 * (i / 11)]); // prettier-ignore
-      g.put(tube(horn, (t) => 0.19 * (1 - t * 0.78), 9), at(0, 0, 0), gold);
+      g.put(
+        tube(horn, (t) => 0.19 * (1 - t * 0.78), 9),
+        at(0, 0, 0),
+        gold,
+      );
       g.put(tube([horn[5], [horn[5][0] + s * 0.45, horn[5][1] + 0.42, horn[5][2] - 0.18], [horn[5][0] + s * 0.62, horn[5][1] + 0.85, horn[5][2] - 0.1]], (t) => 0.12 * (1 - t * 0.7), 8), at(0, 0, 0), gold); // prettier-ignore
       // ears, cheeks and a beard of fire
       g.put(flame(1.25, 0.3, s * 1.0, 0.1, 0.75), at(s * 0.86, 0.12, 0.35), red);
@@ -95,8 +112,15 @@ export function* dragon(shop, fish, full) {
     g.put(bent(ball(1, 18, 10), (x, y, z) => [x * 0.5, y * 0.16 + 0.86 - 0.32 * z * z * 0.5, z * 0.52 - 0.22]), at(0, 0, 0), { dye: [0.93, 0.08, 0.04], kind: LACQUER, gloss: 0.9 }); // prettier-ignore
   });
   const jaw = yield* make((g) => {
-    g.put(bent(ball(1, 16, 10), (x, y, z) => [x * (0.55 - 0.08 * z), y * 0.2 - 0.05, z * 1.35]), at(0, -0.1, -1.1), deep);
-    g.put(ball(0.3, 12, 8), on(at(0, 0.02, -1.2), scaled(1, 0.4, 2.4)), { dye: [0.9, 0.25, 0.22], kind: CLOTH });
+    g.put(
+      bent(ball(1, 16, 10), (x, y, z) => [x * (0.55 - 0.08 * z), y * 0.2 - 0.05, z * 1.35]),
+      at(0, -0.1, -1.1),
+      deep,
+    );
+    g.put(ball(0.3, 12, 8), on(at(0, 0.02, -1.2), scaled(1, 0.4, 2.4)), {
+      dye: [0.9, 0.25, 0.22],
+      kind: CLOTH,
+    });
     g.put(flame(1.1, 0.24, 0, -0.5, 0.6), at(0, -0.24, -1.9), red);
   });
   const eye = yield* make((g) => {
@@ -108,13 +132,21 @@ export function* dragon(shop, fish, full) {
         const t = i / 21;
         return [0.55 * sin(t * 2.3) + 1.25 * t, 0.2 * sin(t * 6), 3.6 * t ** 1.35 - 0.5 * t];
       });
-      g.put(tube(p, (t) => 0.075 * (1 - t * 0.85), 6), at(0, 0, 0), gold);
+      g.put(
+        tube(p, (t) => 0.075 * (1 - t * 0.85), 6),
+        at(0, 0, 0),
+        gold,
+      );
     }),
     claw = yield* make((g) => {
       g.put(pill(0.34, 0.95, 12, 0.24), on(at(0, 0, 0), spin(0, 0, -PI / 2)), deep);
       for (const a of [-0.75, -0.25, 0.25, 0.75]) {
         const p = Array.from({ length: 8 }, (_, i) => [0.95 + 0.85 * (i / 7) * cos(a), 0.1 + 0.26 * sin((i / 7) * PI) - 0.1 * (i / 7), 0.85 * (i / 7) * sin(a)]); // prettier-ignore
-        g.put(tube(p, (t) => 0.17 * (1 - t * 0.88), 8), at(0, 0, 0), gold);
+        g.put(
+          tube(p, (t) => 0.17 * (1 - t * 0.88), 8),
+          at(0, 0, 0),
+          gold,
+        );
       }
       g.put(flame(0.8, 0.2, -0.3, 0.1, 0.8), at(0.1, 0.1, 0.1), red);
     });
@@ -144,7 +176,10 @@ export function* dragon(shop, fish, full) {
         const all = lengthOf(line);
         for (let n = 0; n <= steps; n++) {
           const want = (n / steps) * all;
-          while (k < line.length - 1 && done + hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]) < want) {
+          while (
+            k < line.length - 1 &&
+            done + hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]) < want
+          ) {
             done += hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]);
             k++;
           }
@@ -160,7 +195,12 @@ export function* dragon(shop, fish, full) {
           n = max(2, Math.round(far / (thick * 3)));
         for (let q = 1; q <= n; q++) {
           const t = q / (n + 1);
-          points.push([mix(a[0], b[0], t), -thick * 6.2 * sin(PI * t) ** 0.55, mix(a[1], b[1], t) - z, thick]);
+          points.push([
+            mix(a[0], b[0], t),
+            -thick * 6.2 * sin(PI * t) ** 0.55,
+            mix(a[1], b[1], t) - z,
+            thick,
+          ]);
         }
       });
       const end = points.at(-1),
@@ -186,7 +226,13 @@ export function* dragon(shop, fish, full) {
       d.time = min(TIMES[3], max(0, d.time));
       if (d.bite && (d.bite.t += dt) > 1.5) d.bite = null;
       const at = d.time;
-      d.b += dt * (at < TIMES[0] ? 26 : at < TIMES[1] ? mix(9, 3.6, ease((at - TIMES[0]) / 0.5)) + 6 * ease((at - TIMES[1] + 0.5) / 0.5) : 30);
+      d.b +=
+        dt *
+        (at < TIMES[0]
+          ? 26
+          : at < TIMES[1]
+            ? mix(9, 3.6, ease((at - TIMES[0]) / 0.5)) + 6 * ease((at - TIMES[1] + 0.5) / 0.5)
+            : 30);
       if (at <= 0) d.b = 0;
     },
     get lies() {
@@ -203,7 +249,7 @@ export function* dragon(shop, fish, full) {
       const lens = eye.each * W * 0.5,
         side = lens * 1.9, // so thick that it fills the window when it is close
         p = (x, y, far, r) => [...eye.point(x * W, y * H, far), r];
-      const r = clip(0.36 + side * 0.36);
+      const r = clip(0.42 + side * 0.42);
       return measured(
         through(
           [[...from, 0.19], p(0.47, 0.5, 12, 0.21), p(0.34, 0.6, 7.5, 0.27), p(0.26, 0.74, 3.9, r * 0.66), p(0.4, 0.66, 1.9, r), p(0.62, 0.44, 1.25, r), p(1.0, 0.0, 1.0, r), p(1.8, -1.2, 0.9, r)], // prettier-ignore
@@ -221,7 +267,7 @@ export function* dragon(shop, fish, full) {
         // where on this way the nose is, and where the end
         const nose = time < TIMES[0] ? line.all * 0.985 * (time / TIMES[0]) ** 1.5 : 1e9,
           end = time > TIMES[1] ? line.all * ((time - TIMES[1]) / WHIP) ** 1.4 : 0;
-        if (nose < line.all * 0.70) {
+        if (nose < line.all * 0.7) {
           d.koi = time / TIMES[0];
           d.way = { line, nose };
           return;
@@ -241,7 +287,7 @@ export function* dragon(shop, fish, full) {
       if (time < TIMES[2]) return;
       // along the letters
       const p = d.lies,
-        body = name.all - name.come + 5,
+        body = name.all - name.come + 1.2,
         nose = max(0.01, name.all * (p < 1 ? ease(p * 0.5 + 0.5 * p * p) * 0.35 + 0.65 * p : 1)),
         n = (d.many = full ? JOINTS : 420),
         end = max(0, nose - body);
@@ -265,7 +311,7 @@ export function* dragon(shop, fish, full) {
         joint(i, n, q, [q[0], q[1] + 9, q[2] + 3.4], nose - b);
       }
       send(n);
-      d.look = { n, t, koi: 0, gold: 1, ember: 0.36 + 0.06 * sin(t * 1.3), whole: body };
+      d.look = { n, t, koi: 0, gold: 1, ember: 0.36 + 0.06 * sin(t * 1.3), whole: body, fin: [0, 0, 1, 1] };
       face(t, p);
     },
     // the koi itself, on the first part of that way
@@ -313,7 +359,20 @@ export function* dragon(shop, fish, full) {
       x = unit(cross([0, 1, 0.001], z)),
       y = cross(z, x),
       k = q[3] * 1.75;
-    return [x[0] * k, y[0] * k, z[0] * k, q[0], x[1] * k, y[1] * k, z[1] * k, q[1], x[2] * k, y[2] * k, z[2] * k, q[2]];
+    return [
+      x[0] * k,
+      y[0] * k,
+      z[0] * k,
+      q[0],
+      x[1] * k,
+      y[1] * k,
+      z[1] * k,
+      q[1],
+      x[2] * k,
+      y[2] * k,
+      z[2] * k,
+      q[2],
+    ];
   }
   function face(t, p) {
     const m = d.head;

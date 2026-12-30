@@ -166,7 +166,8 @@ export function leaves(kit, full) {
   const side = 4,
     at = [],
     f = [];
-  for (let j = 0; j <= side; j++) for (let i = 0; i <= side; i++) at.push((i / side) * 2 - 1, (j / side) * 2 - 1);
+  for (let j = 0; j <= side; j++)
+    for (let i = 0; i <= side; i++) at.push((i / side) * 2 - 1, (j / side) * 2 - 1);
   for (let j = 0; j < side; j++)
     for (let i = 0; i < side; i++) {
       const a = j * (side + 1) + i;

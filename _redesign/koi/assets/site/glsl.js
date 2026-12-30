@@ -86,7 +86,9 @@ Top top(vec2 P, vec2 far) {
   vec4 a = texture(waves, still * 0.083 + vec2(sec * 0.011, -sec * 0.017));
   vec4 b = texture(waves, q * vec2(0.26, 0.17) + vec2(-sec * 0.013, 0.0));
   vec4 c = texture(waves, q.yx * vec2(0.42, 0.61) + vec2(0.31, sec * 0.03));
-  t.slope = (a.xy - 0.5) * (0.16 + 0.34 * t.rough) + (b.xy - 0.5) * (0.10 + 1.15 * t.rough) + (c.yx - 0.5) * (0.05 + 0.95 * t.rough);
+  // at night the water stands so still that it is a mirror
+  float calm = 1.0 - 0.125 * min(moon, 6.0);
+  t.slope = (a.xy - 0.5) * (0.16 * calm + 0.34 * t.rough) + (b.xy - 0.5) * (0.10 * calm + 1.15 * t.rough) + (c.yx - 0.5) * (0.05 * calm + 0.95 * t.rough);
   t.fine = texture(waves, q * 0.71 + vec2(sec * 0.05, 0.0)).a * 0.5 + texture(waves, q * 0.53 - vec2(0.3, sec * 0.04)).a * 0.5;
   vec2 e = (P - traced.xy) * traced.zw;
   vec4 mark = texture(trace, e);
@@ -95,11 +97,21 @@ Top top(vec2 P, vec2 far) {
   mark *= inside.x * inside.y;
   t.slope += mark.xy * 2.6;
   // foam: cells that open and close, drawn out along the stream
-  float f = river.y * 0.55 + m.y + s.z * (0.16 + 0.55 * t.rough) + mark.b;
+  float fall = clamp(m.y - 1.0, 0.0, 1.0);
+  float f = river.y * 0.55 + min(m.y, 1.0) + s.z * (0.16 + 0.55 * t.rough) + mark.b;
   float cells = texture(stuff, q * vec2(0.23, 0.13)).g, fine = texture(stuff, q * vec2(0.71, 0.45) + 0.37).g;
   float net = cells * 0.6 + fine * 0.4 + (b.z - 0.5) * 0.5;
   f = clamp(f, 0.0, 1.0);
   t.foam = smoothstep(1.02 - f, 1.30 - f * 0.75, net) * smoothstep(0.02, 0.2, f);
+  // where it falls it is all long white threads, and much faster
+  if (fall > 0.0) {
+    vec2 w = vec2(s.x * 0.36, s.y * 0.030 - flow.x * 0.075);
+    float one = texture(stuff, w).g, two = texture(stuff, w * vec2(2.7, 1.6) + 0.3).g;
+    float thread = smoothstep(0.16, 0.66, one * 0.62 + two * 0.52);
+    t.foam = mix(t.foam, 0.16 + 0.84 * thread, fall);
+    t.slope.x += (one - two) * 0.9 * fall;
+    t.fine = mix(t.fine, two, fall * 0.7);
+  }
   return t;
 }
 // the net of light on the bed: bright where waves above bring the light together
@@ -120,9 +132,9 @@ vec3 under(vec3 c, float deep, vec3 v, float sun) {
 vec3 sky(vec3 r, vec2 P) {
   vec3 c = mix(horizon, zenith, pow(clamp(r.y, 0.0, 1.0), 0.6));
   float s = max(0.0, dot(r, sunDir));
-  c += sunCol * (pow(s, 6.0) * 0.10 + pow(s, 90.0) * 0.6);
+  c += sunCol * (pow(s, 6.0) * (0.10 - 0.013 * moon) + pow(s, 90.0) * (0.30 - 0.03 * moon));
   // at night the moon itself lies on the water
-  c += moon * vec3(1.0, 0.97, 0.88) * smoothstep(0.99935, 0.99955, s) * (0.8 + 0.5 * texture(stuff, r.xz * 5.0).b);
+  c += moon * vec3(1.0, 0.97, 0.88) * (smoothstep(0.99870, 0.99895, s) * (0.7 + 0.8 * texture(stuff, r.xz * 2.4 + 0.2).b) + 0.05 * pow(s, 500.0));
   vec2 q = P + r.xz / max(r.y, 0.2) * 7.0;
   float l = texture(stuff, q * 0.043).b * 0.65 + texture(stuff, q * 0.17).b * 0.35;
   float leaves = smoothstep(0.62 - river.w * 0.35, 0.70 - river.w * 0.35, l);

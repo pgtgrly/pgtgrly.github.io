@@ -36,7 +36,11 @@ function raft(g, { x0, x1, z0, z1 }) {
     g.put(pill(0.17, z1 - z0 + 0.5, 12), on(at(x, 0.0, z0 - 0.25), spin(1.5708, 0, 0)), { dye: [0.34, 0.23, 0.15], grain: 0.8, gloss: 0.3, kind: WOOD }); // prettier-ignore
   // and rope keeps them together
   for (const x of [x0 + 0.32, x1 - 0.32])
-    for (const [z, s] of [[z0 - 0.08, 1], [z1 + 0.08, -1]]) // prettier-ignore
+    for (const [z, s] of [
+      [z0 - 0.08, 1],
+      [z1 + 0.08, -1],
+    ])
+      // prettier-ignore
       for (let k = 0; k < 3; k++) {
         const c = Array.from({ length: 13 }, (_, i) => [x + 0.21 * cos((i / 12) * TAU), 0.02 + 0.21 * sin((i / 12) * TAU), z + s * k * 0.06]); // prettier-ignore
         g.put(tube(c, 0.034, 6, { up: Z }), at(0, 0, 0), rope);
@@ -50,12 +54,16 @@ function slab(g, { x0, x1, z0, z1 }) {
   const far = (x, z) => {
     const a = max(0, abs(x) - w + r),
       b = max(0, abs(z) - l + r),
-      wave = 0.075 * sin(z * 1.7 + x) + 0.05 * sin(z * 4.1 + 1) + 0.05 * sin(x * 3.3 + z * 0.8) + 0.03 * sin(z * 9 + x * 5);
+      wave =
+        0.075 * sin(z * 1.7 + x) +
+        0.05 * sin(z * 4.1 + 1) +
+        0.05 * sin(x * 3.3 + z * 0.8) +
+        0.03 * sin(z * 9 + x * 5);
     return max(hypot(a, b) - r, abs(x) - w, abs(z) - l) + wave;
   };
   const step = max(0.13, (2 * (l + 0.3)) / 110);
   const s = cutout({ x0: -w - 0.3, x1: w + 0.3, z0: -l - 0.3, z1: l + 0.3, step, far, thick: 0.75, high: (x, z) => 0.012 * sin(x * 2.3 + z * 1.1) + 0.012 * sin(z * 3.7) }); // prettier-ignore
-  g.put(s, at((x0 + x1) / 2, LEVEL - 0.01, (z0 + z1) / 2), { dye: [0.29, 0.33, 0.38], gloss: 0.5, flame: 0, kind: ROCK, from: [3, 7, 1] }); // prettier-ignore
+  g.put(s, at((x0 + x1) / 2, LEVEL - 0.01, (z0 + z1) / 2), { dye: [0.2, 0.235, 0.28], gloss: 0.5, flame: 0, kind: ROCK, from: [3, 7, 1] }); // prettier-ignore
 }
 // a sheet of paper that was folded into something that floats: flat in the middle, its edges stand up, bow and stern are drawn
 // together
@@ -80,7 +88,11 @@ function slip(g, { x0, x1, z0, z1 }, i) {
     return { p: p.flat(), n, f: [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2] };
   };
   const y = LEVEL - 0.01;
-  g.put(strip([-w, y, l], [w, y, l], [0, lean]), mid, dark).put(strip([w, y, -l], [-w, y, -l], [0, -lean]), mid, dark);
+  g.put(strip([-w, y, l], [w, y, l], [0, lean]), mid, dark).put(
+    strip([w, y, -l], [-w, y, -l], [0, -lean]),
+    mid,
+    dark,
+  );
   // bow and stern: two sails of paper that meet in a point
   for (const s of [-1, 1]) {
     const nose = 0.3 + 0.05 * sin(i * 3 + s);

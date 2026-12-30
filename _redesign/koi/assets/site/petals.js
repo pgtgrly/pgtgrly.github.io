@@ -9,7 +9,10 @@ export function petals(crowd, full) {
   const N = full ? 2300 : 1180,
     LOOSE = full ? 420 : 170, // these are never part of a letter
     f = (n = N) => new Float32Array(n);
-  const [x, y, z, vx, vz, turn, spun, homeX, homeZ, late, seed, size, tip, fall] = Array.from({ length: 14 }, () => f());
+  const [x, y, z, vx, vz, turn, spun, homeX, homeZ, late, seed, size, tip, fall] = Array.from(
+    { length: 14 },
+    () => f(),
+  );
   const dice = random(41);
   for (let i = 0; i < N; i++) {
     seed[i] = dice();
@@ -122,7 +125,8 @@ export function petals(crowd, full) {
         }
         const d = z[i] - mid;
         if (d < area.far - 1) ((z[i] = mid + area.near + dice()), (x[i] = mix(area.x0, area.x1, dice())));
-        else if (d > area.near + 1.5) ((z[i] = mid + area.far - dice() * 0.9), (x[i] = mix(area.x0, area.x1, dice())));
+        else if (d > area.near + 1.5)
+          ((z[i] = mid + area.far - dice() * 0.9), (x[i] = mix(area.x0, area.x1, dice())));
         if (inShape) {
           const [c, w] = inShape(z[i]),
             o = (x[i] - c) / w;

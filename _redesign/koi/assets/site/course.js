@@ -21,7 +21,9 @@ const steady = (rows) => (u) => {
   while (i < rows.length - 2 && u > rows[i + 1][0]) i++;
   const [a, b] = [rows[i], rows[i + 1]],
     t = ease((u - a[0]) / (b[0] - a[0]));
-  return a.slice(1).map((v, k) => (Array.isArray(v) ? v.map((q, j) => mix(q, b[k + 1][j], t)) : mix(v, b[k + 1], t)));
+  return a
+    .slice(1)
+    .map((v, k) => (Array.isArray(v) ? v.map((q, j) => mix(q, b[k + 1][j], t)) : mix(v, b[k + 1], t)));
 };
 
 // at u: where the middle runs and how wide it is, both in halves of the window, how deep, how steep the banks are
@@ -51,10 +53,13 @@ const WILD = steady([
   [2, 0.09, 0.03],
   [2.5, 0.2, 0.06],
   [3, 0.12, 0.05],
-  [3.3, 0.5, 0.35],
-  [3.45, 0.9, 0.8],
-  [3.6, 0.8, 0.9],
-  [3.75, 0.05, 0.0],
+  // the last fall: the pool into which it comes down, its threads, and the edge above. Up there it is still
+  [3.3, 0.45, 0.3],
+  [3.385, 0.95, 1.0],
+  [3.42, 0.8, 2.0],
+  [3.485, 0.6, 2.0],
+  [3.505, 0.12, 0.1],
+  [3.56, 0.03, 0.0],
   [4, 0, 0],
 ]);
 
@@ -146,8 +151,8 @@ const lanes = (wide) => {
 // way to the sun, its light, the sky above, the sky near the horizon, what the water itself glows with, what it swallows, leaves
 const DAY = [
   // a still pool before the day comes
-  [0, [-0.11, 0.8, -0.59], [0.78, 0.74, 0.92], [0.012, 0.03, 0.075], [0.07, 0.11, 0.24], [0.0012, 0.0065, 0.012], [1.5, 0.95, 0.72], [0.004, 0.007, 0.012], 0.1, 0.6, 1.25, 1.0, 1.08], // prettier-ignore
-  [0.12, [-0.11, 0.8, -0.59], [0.8, 0.76, 0.92], [0.016, 0.04, 0.09], [0.1, 0.14, 0.26], [0.002, 0.012, 0.018], [1.3, 0.7, 0.55], [0.004, 0.009, 0.014], 0.2, 0.6, 1.25, 1.0, 1.08], // prettier-ignore
+  [0, [0.10, 0.8, -0.60], [0.78, 0.74, 0.92], [0.012, 0.03, 0.075], [0.07, 0.11, 0.24], [0.0012, 0.0065, 0.012], [1.5, 0.95, 0.72], [0.004, 0.007, 0.012], 0.1, 0.6, 1.25, 1.0, 1.08], // prettier-ignore
+  [0.12, [0.10, 0.8, -0.60], [0.8, 0.76, 0.92], [0.016, 0.04, 0.09], [0.1, 0.14, 0.26], [0.002, 0.012, 0.018], [1.3, 0.7, 0.55], [0.004, 0.009, 0.014], 0.2, 0.6, 1.25, 1.0, 1.08], // prettier-ignore
   // the sun comes over the trees
   [0.45, [-0.52, 0.72, -0.46], [1.86, 1.55, 1.08], [0.20, 0.40, 0.62], [0.70, 0.78, 0.74], [0.006, 0.085, 0.085], [0.75, 0.16, 0.15], [0.012, 0.03, 0.016], 0.95, 0.35, 0.9, 1.0, 1.12], // prettier-ignore
   [1, [-0.42, 0.82, -0.38], [2.11, 1.86, 1.46], [0.26, 0.50, 0.76], [0.66, 0.80, 0.82], [0.006, 0.105, 0.115], [0.62, 0.12, 0.11], [0.012, 0.03, 0.016], 1.0, 0.3, 0.86, 0.9, 1.12], // prettier-ignore
@@ -160,12 +165,13 @@ const DAY = [
   // the last red, and spray
   [3.45, [0.6, 0.3, -0.74], [1.5, 0.62, 0.42], [0.09, 0.08, 0.26], [0.42, 0.24, 0.4], [0.014, 0.014, 0.04], [0.8, 0.6, 0.5], [0.012, 0.008, 0.02], 0.5, 0.35, 1.05, 1.2, 1.12], // prettier-ignore
   // night, and above the fall the water stands still
-  [3.75, [-0.11, 0.8, -0.59], [0.72, 0.74, 1.0], [0.008, 0.018, 0.05], [0.045, 0.075, 0.17], [0.0008, 0.004, 0.009], [1.6, 1.05, 0.8], [0.003, 0.005, 0.01], 0.08, 0.5, 1.25, 1.2, 1.06], // prettier-ignore
-  [4, [-0.11, 0.8, -0.59], [0.72, 0.74, 1.0], [0.008, 0.018, 0.05], [0.045, 0.075, 0.17], [0.0008, 0.004, 0.009], [1.6, 1.05, 0.8], [0.003, 0.005, 0.01], 0.08, 0.5, 1.25, 1.2, 1.06], // prettier-ignore
+  [3.75, [0.10, 0.8, -0.60], [0.72, 0.74, 1.0], [0.008, 0.018, 0.05], [0.045, 0.075, 0.17], [0.0008, 0.004, 0.009], [1.6, 1.05, 0.8], [0.003, 0.005, 0.01], 0.08, 0.5, 1.25, 1.2, 1.06], // prettier-ignore
+  [4, [0.10, 0.8, -0.60], [0.72, 0.74, 1.0], [0.008, 0.018, 0.05], [0.045, 0.075, 0.17], [0.0008, 0.004, 0.009], [1.6, 1.05, 0.8], [0.003, 0.005, 0.01], 0.08, 0.5, 1.25, 1.2, 1.06], // prettier-ignore
 ];
 const hour = steady(DAY);
 export function light(u) {
-  const [sun, sunCol, zenith, horizon, scatter, absorb, leafy, net, leaves, exposure, corner, colour] = hour(u),
+  const [sun, sunCol, zenith, horizon, scatter, absorb, leafy, net, leaves, exposure, corner, colour] =
+      hour(u),
     n = Math.hypot(...sun);
   return { sunDir: sun.map((v) => v / n), sunCol, zenith, horizon, scatter, absorb, leafy, net, leaves, grade: [exposure, corner, 0, colour] }; // prettier-ignore
 }

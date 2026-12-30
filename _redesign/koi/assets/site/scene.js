@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One river from a still pool up to the last fall. The page is the stream, and one small koi swims against it.
 import { card } from './stage/card.js';
-import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { loaded } from './faces.js';
 import { drive } from './drive.js';

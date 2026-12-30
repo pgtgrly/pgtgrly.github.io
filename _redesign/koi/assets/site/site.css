@@ -261,6 +261,10 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   color: #fff1dd;
   background: #2a120860;
 }
+/* and pale letters on stone need all the light there is */
+:is(.lit, .developing) .slate {
+  --soft: #eef5ee;
+}
 /* ink on paper that has been folded once too often */
 :is(.lit, .developing) .paper {
   --ink: #1c2a33;

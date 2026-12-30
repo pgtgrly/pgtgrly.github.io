@@ -71,24 +71,47 @@ export const plan = {
     ],
   }),
   effects: {
-    drop: (b, t) => {
-      b.drip(t, { hz: 679, len: 0.18, gain: 0.2 });
-      b.drip(t + 0.082, { hz: 905, len: 0.14, gain: 0.13 });
+    // something falls into the water, and something comes for it
+    plop: (b, t, o) => {
+      b.drip(t, { hz: 520, len: 0.2, gain: 0.24 * o.gain });
+      b.drip(t + 0.07, { hz: 860, len: 0.14, gain: 0.14 * o.gain });
     },
-    bamboo: (b, t) => {
-      b.whoosh(t + 0.45, { from: 670, to: 3340, len: 0.77, gain: 0.11 });
+    gulp: (b, t, o) => {
+      b.drip(t, { hz: 300, len: 0.16, gain: 0.3 * o.gain });
+      b.drip(t + 0.1, { hz: 190, len: 0.12, gain: 0.22 * o.gain });
+    },
+    // the bamboo is full: it tips, pours, comes back and knocks on its stone
+    tip: (b, t, o) => {
+      b.whoosh(t + 0.2, { from: 670, to: 2900, len: 0.7, gain: 0.1 * o.gain });
       for (let i = 0; i < 6; i++)
-        b.drip(t + 0.78 + i * 0.087, { hz: 420 + 324 * Math.sin(i * 2.92), gain: 0.123 });
-      b.tap(t + 1.7, { what: 'wood', size: 1.23, hard: 0.82, gain: 0.42 });
-      b.tap(t + 1.77, { what: 'stone', size: 0.78, gain: 0.23 });
+        b.drip(t + 0.3 + i * 0.087, { hz: 420 + 324 * Math.sin(i * 2.92), gain: 0.1 * o.gain });
     },
-    bell: (b, t) => {
-      b.struck(t, { kind: 'bell', hz: 880, gain: 0.21, len: 2.4 });
-      b.struck(t + 0.146, { kind: 'bell', hz: 1318.51, gain: 0.12, len: 1.5 });
+    knock: (b, t, o) => {
+      b.tap(t, { what: 'wood', size: 1.35, hard: 0.85, gain: 0.45 * o.gain });
+      b.tap(t + 0.05, { what: 'stone', size: 0.8, gain: 0.2 * o.gain });
     },
-    sail: (b, t) => b.whoosh(t, { from: 2710, to: 650, len: 0.66, gain: 0.13 }),
-    turn: (b, t) => b.tap(t, { what: 'wood', size: 0.68, gain: 0.18 }),
-    wick: (b, t) => b.struck(t, { kind: 'glass', hz: 1174.66, len: 2.5, gain: 0.14 }),
+    // the toys
+    land: (b, t, o) => {
+      b.tap(t, { what: 'wood', size: 0.8, gain: 0.16 * o.gain });
+      b.drip(t + 0.02, { hz: 640, gain: 0.14 * o.gain });
+    },
+    pop: (b, t, o) => [0, 3, 7, 12].forEach((n, i) => b.struck(t + i * 0.06, { kind: 'kalimba', hz: 587.33 * 2 ** (n / 12), len: 1.3, gain: 0.12 * o.gain })), // prettier-ignore
+    gate: (b, t, o) => b.struck(t, { kind: 'bell', hz: 880, len: 1.4, gain: 0.12 * o.gain }),
+    fling: (b, t, o) => b.whoosh(t, { from: 700, to: 2600, len: 0.5, gain: 0.15 * o.gain }),
+    bounce: (b, t, o) => b.tap(t, { what: 'glass', size: 1.2, gain: 0.1 * o.gain }),
+    shatter: (b, t, o) => b.struck(t, { kind: 'glass', hz: 1174.66, len: 0.9, gain: 0.1 * o.gain }),
+    pour: (b, t, o) => b.brush(t, { hz: 4600, len: 0.3, gain: 0.04 * o.gain }),
+    slide: (b, t, o) => b.brush(t, { hz: 3000, len: 0.36, gain: 0.04 * o.gain }),
+    light: (b, t, o) => b.struck(t, { kind: 'glass', hz: 1174.66, len: 2.5, gain: 0.14 * o.gain }),
+    // up the last fall, past the glass, and down again as something else
+    leap: (b, t, o) => {
+      b.whoosh(t, { from: 300, to: 3600, len: 1.0, gain: 0.3 * o.gain });
+      b.boom(t + 0.85, { hz: 38, len: 2.2, gain: 0.5 * o.gain });
+      for (let i = 0; i < 14; i++)
+        b.tap(t + 1 + i * 0.13, { what: 'stone', size: 0.5 + (i % 3) * 0.14, gain: 0.08 * o.gain });
+    },
+    dragon: (b, t, o) => [0, 1, 5, 7, 12].forEach((n, i) => b.struck(t + i * 0.09, { kind: 'bell', hz: 293.66 * 2 ** (n / 12), len: 3.4, gain: 0.13 * o.gain })), // prettier-ignore
+    turn: (b, t, o) => b.tap(t, { what: 'wood', size: 0.68, gain: 0.18 * o.gain }),
   },
-  on: { app: 'turn', stop: 'sail', '[data-sail]': 'bell' },
+  on: { app: 'turn' },
 };
