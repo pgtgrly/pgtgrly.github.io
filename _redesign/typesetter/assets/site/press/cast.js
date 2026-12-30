@@ -145,7 +145,7 @@ export function fetch(
   for (const side of [-1, 1]) {
     b.save();
     b.move(side * 14.4, 1, 3);
-    b.turn('y', -side * -Math.PI * 0.5);
+    b.turn('y', -side * Math.PI * 0.5);
     b.block(0, 0, 0, 19, 20, 4.4, { ...LEAD, letter: letters[1], r: 1.8, simple: true });
     b.restore();
   }

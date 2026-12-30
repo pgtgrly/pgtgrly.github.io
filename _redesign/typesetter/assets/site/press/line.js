@@ -1,0 +1,319 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// The end. The sheet is lifted off the press and the eye goes back, until it sees what it has been all the time: one sheet of paper with
+// four pages on it, on a line in the drying room, with every thumb and every paw. The hundred behind it are clean.
+//
+// The sheet is laid out in px of its own pages. `f` is how much smaller it hangs there in the end. On the way the eye starts so near to
+// it that the fourth page lies exactly where it lay in the press, and then goes back.
+import { random } from '../paintbox.js';
+import { blink, clamp, jump, mix, smooth } from './ease.js';
+import { botch, fetch } from './cast.js';
+import { INKS, LAMP, PAINT } from './colours.js';
+import { level } from '../stage/levels.js';
+
+const EYE = 900,
+  ROWS = [0, 330, 700, 1150, 1700, 2400, 3300, 4400],
+  WOOD = { tint: [0.4, 0.22, 0.11], gloss: 0.3, wear: 0, r: 4 },
+  ROPE = { tint: [0.62, 0.5, 0.34], gloss: 0.1, wear: 0, free: true },
+  PEG = { tint: [0.86, 0.62, 0.34], gloss: 0.35, wear: 0, r: 2.5 };
+
+export function line({ s, noise }) {
+  let sheet = null, // where everything is on it
+    clean = null, // how the others look
+    gust = { at: -9, x: 0, power: 0 },
+    draught = 0,
+    life = 0,
+    pegs = [];
+
+  // four pages, two by two
+  function fit(pages, ticket) {
+    const { W, H, phone } = s,
+      pad = H * 0.09,
+      rows = [0, 2].map((a) => Math.max(pages[a].stop.high, pages[a + 1].stop.high) + pad * 2),
+      whole = [W * 2, rows[0] + rows[1]];
+    const f = Math.min((ticket * (phone ? 0.93 : 0.86)) / whole[1], (W * (phone ? 0.62 : 0.4)) / whole[0]),
+      left = phone ? W * 0.5 - W * f : W * 0.36 - W * f;
+    sheet = {
+      pad,
+      f,
+      whole,
+      x: left,
+      y: ticket * 0.045 + 8,
+      ticket,
+      parts: pages.map((page, i) => ({
+        page,
+        x: (i % 2) * W,
+        y: i > 1 ? rows[0] : 0,
+        w: W,
+        h: rows[i >> 1],
+      })),
+    };
+    const r = random(41),
+      [w, h] = whole.map((q) => q * f),
+      out = [];
+    ROWS.forEach((z, n) => {
+      if (level.now !== 'full' && n > 5) return;
+      const k = (EYE + z) / EYE,
+        step = w * (1.12 + 0.05 * n),
+        many = Math.ceil((W * k * 0.62) / step);
+      for (let i = -many; i <= many; i++) {
+        if (!n && !i) continue; // that is the one
+        const x = left + w / 2 + (i + (n % 2 ? 0.42 : 0)) * step + (r() - 0.5) * w * 0.05;
+        if (Math.abs((x - W / 2) / k) > W * 0.5 + w / k) continue;
+        out.push([x, sheet.y - (n ? h * 0.05 * (n % 3) : 0), z, r()]);
+      }
+    });
+    sheet.others = out.slice(0, 60);
+    pegs = [[left + w / 2, sheet.y, 0, 0.5], ...sheet.others.filter((q) => q[2] < 800)];
+  }
+
+  // how far the eye still has to go back: [x, y, z] that everything is moved by
+  function moved(k, down) {
+    const { f, x, y, parts, pad } = sheet,
+      { W, H } = s,
+      e = smooth((k - 0.34) / 0.5),
+      m = Math.exp(Math.log(1 / f) * (1 - e)), // so many times larger than in the end
+      still = (m - 1) / (1 / f - 1),
+      own = [-parts[3].x, down - pad - parts[3].y]; // where the whole sheet begins in the window, as it lay in the press
+    return {
+      e,
+      m,
+      to: [
+        ((own[0] - W / 2) * f + W / 2 - x) * still,
+        ((own[1] - H / 2) * f + H / 2 - y) * still,
+        EYE / m - EYE,
+      ],
+    };
+  }
+
+  const own = {
+    fit,
+    get sheet() {
+      return sheet;
+    },
+    // the others are printed from the same pages, without what happened to this one
+    print(R, pages, blank) {
+      const { parts, whole, pad } = sheet;
+      const wide = level.now === 'full' ? 512 : 256;
+      clean = R.small(
+        parts.map(({ page, x, y, w, h }) => [
+          page.relief ?? blank,
+          INKS[page.i].flat(),
+          [x / whole[0], y / whole[1], w / whole[0], h / whole[1]],
+          page.relief ? [0, -pad / page.stop.high, 1, h / page.stop.high] : [2, 2, 1, 1],
+        ]),
+        wide,
+        Math.round((wide * whole[1]) / whole[0]),
+        LAMP.stock,
+        clean ?? undefined,
+      );
+    },
+    tick(dt) {
+      life = s.u > 3.75 ? life + dt : s.still ? 9 : 0;
+      const since = s.time - gust.at;
+      draught +=
+        (Math.min(1, Math.abs(s.speed) * 0.5) + (since < 0.5 ? gust.power : 0) - draught) *
+        Math.min(1, dt * 2.6);
+    },
+    tap(x) {
+      gust = { at: s.time, x, power: 1.6 };
+      noise('wind');
+    },
+    // from a place in the window to one on a page
+    under(x, y) {
+      if (!sheet || !own.last) return null;
+      const { W, H } = s,
+        { to, m } = own.last,
+        q = [
+          (W / 2 + (x - W / 2) / m - to[0] - sheet.x) / sheet.f,
+          (H / 2 + (y - H / 2) / m - to[1] - sheet.y) / sheet.f,
+        ],
+        part = sheet.parts.find((p) => q[0] >= p.x && q[0] < p.x + p.w && q[1] >= p.y && q[1] < p.y + p.h);
+      return part && { page: part.page, x: q[0] - part.x, y: q[1] - part.y - sheet.pad };
+    },
+    put({ R, B, back, glow, blank }, look, k, down, there, act) {
+      const { W, H, e: unit, time } = s,
+        { x, y, f, whole, parts, pad } = sheet;
+      const at = (own.last = moved(k, down)),
+        [dx, dy, dz] = at.to,
+        [w, h] = whole.map((q) => q * f),
+        near = (EYE + dz) / EYE;
+      const floor = y + h * 1.13 + 30 * unit;
+      const swing = (9 + 30 * draught) * unit;
+
+      /* ---- the room ---- */
+      B.save();
+      B.move(dx, dy, dz);
+      const planks = level.now === 'full' ? 15 : 9;
+      for (let i = 0; i < planks; i++) {
+        const wide = (W * 7) / planks;
+        B.block(W / 2 + (i - (planks - 1) / 2) * wide, floor + 10 * unit, 2300, wide - 3, 20 * unit, 5200, {
+          ...WOOD,
+          tint: [0.3 + 0.07 * (i % 3), 0.165 + 0.035 * (i % 2), 0.09],
+          gloss: 0.5,
+          free: true,
+        });
+      }
+      for (const [n, z] of ROWS.entries()) {
+        if (level.now !== 'full' && n > 4) break;
+        B.rod(-W * 3, y - 3 * unit, z, W * 4, y - 3 * unit, z, 1.9 * unit, ROPE);
+        if (n % 2)
+          for (const side of [-1, 1])
+            B.block(W / 2 + side * (W * 0.56 + z * 0.36), y + h * 0.5, z, 26 * unit, h * 2.6, 26 * unit, {
+              ...WOOD,
+              free: true,
+            });
+      }
+      const bulb = [W * (s.phone ? 0.16 : 0.68) + dx, y + h * 0.2 + dy, 560 + dz];
+      B.rod(bulb[0] - dx, -H * 2, 560, bulb[0] - dx, y + h * 0.2 - 30 * unit, 560, 2 * unit, {
+        ...ROPE,
+        tint: PAINT.dark,
+      });
+      B.block(bulb[0] - dx, y + h * 0.2, 560, 34 * unit, 40 * unit, 34 * unit, {
+        tint: [1, 0.84, 0.55],
+        r: 17 * unit,
+        glow: 1,
+        free: true,
+      });
+      B.block(W / 2, H / 2, 9000, 90000, 90000, 10, { tint: PAINT.dark, free: true });
+      B.restore();
+      B.draw({ ...look, deep: 5200 });
+      if (clean)
+        R.hang(
+          clean,
+          sheet.others.map(([a, b, z, own_]) => [a + dx, b + dy, z + dz, own_]),
+          [w, h],
+          {
+            ...look,
+            deep: 5200,
+            bulb: [...bulb, 1.25],
+            air: [swing * 1.25, time * 1.25, 26 * unit * Math.max(0, draught - 0.4), 0],
+          },
+        );
+      const g = (EYE + bulb[2]) / EYE;
+      if (g > 0.1) {
+        back.put(glow, W / 2 + (bulb[0] - W / 2) / g, H / 2 + (bulb[1] - H / 2) / g, {
+          size: (3.4 * unit) / g,
+          add: 1,
+          lit: 0,
+          alpha: 0.62,
+        });
+        back.draw(W, H);
+      }
+
+      /* ---- what is on the sheet and in front of it ---- */
+      const four = parts[3];
+      if (there && at.e < 0.8) {
+        // they lose their hold when it is lifted
+        const falls = 2600 * Math.max(0, at.e - 0.06) ** 2 * unit;
+        B.save();
+        B.move(x + four.x * f + dx, y + (four.y + pad) * f + dy, dz);
+        B.zoom(f);
+        there.put(B, falls, four.page);
+        B.restore();
+      }
+      B.save();
+      B.move(dx, dy, dz);
+      const lean = (n) => 0.05 * Math.sin(time * 1.3 + n * 5);
+      pegs.forEach(([a, b, z, own_], n) => {
+        for (const side of [-1, 1]) {
+          B.save();
+          B.move(a + side * w * 0.42, b, z - 5 * unit);
+          B.turn('z', lean(own_ + side));
+          B.block(
+            0,
+            2 * unit,
+            0,
+            8 * unit,
+            25 * unit,
+            8 * unit,
+            n ? { ...PEG, simple: true, free: true } : { ...PEG, tint: [0.98, 0.36, 0.06] },
+          );
+          B.restore();
+        }
+      });
+      B.restore();
+      own.crew(B, act, unit);
+      // the lamp stands by the window, and what is in the window can be a long way in front of it
+      const lamp = [
+        W / 2 + (look.lamp[0] - W / 2) * near,
+        H / 2 + (look.lamp[1] - H / 2) * near,
+        look.lamp[2] * near,
+        look.lamp[3],
+      ];
+      return {
+        lamp,
+        near,
+        away: dz,
+        // the sheet itself, in four pieces
+        sheet(veil, wetness) {
+          for (const { page, x: px, y: py, w: pw, h: ph } of parts) {
+            const a = [x + px * f + dx, y + py * f + dy, pw * f, ph * f],
+              part = [0, -pad, pw, ph];
+            const out = [px ? -1e5 : 14, py ? -1e5 : 10 - pad, px ? pw - 14 : 1e5, py ? ph - pad - 10 : 1e5];
+            R.paper(page.relief && page.ready ? page.relief : blank, a, part, {
+              ...look,
+              veil,
+              rim: out,
+              wave: [0, 0, 0, 0],
+              lid: [-1e4, 1],
+              inks: INKS[page.i].flat(),
+              wet: wetness(page),
+              dent: mix(1, 0.6, at.e),
+              sweep: 0.75,
+              fade: 1,
+              whole: [x + dx, y + dy, w, h],
+              air: [swing * at.e, time * 1.25, 0, 0],
+              z: dz,
+            });
+          }
+        },
+      };
+    },
+    // the two of them sit on the ticket, and look at it as well
+    crew(b, from, unit) {
+      const { W, time, phone } = s,
+        top = from + 2;
+      if (top > s.H + 40) return;
+      const size = clamp(sheet.ticket * 0.2, 84 * unit, 150 * unit),
+        since = time - gust.at,
+        drop = (wait) =>
+          s.still ? 0 : -s.H * 0.9 * (1 - clamp((life - wait) / 0.42)) - jump(life - wait - 0.42, size * 0.1),
+        up = jump(since - 0.05, size * 0.2);
+      const right = phone ? W * 0.86 : W * 0.93,
+        left = phone ? W * 0.135 : W * 0.68;
+      botch(b, {
+        x: left,
+        y: top - up + drop(0.05),
+        size,
+        face: 0.5,
+        look: [0.35 + 0.1 * Math.sin(time * 0.6), 0.32],
+        blink: blink(time),
+        arms: [
+          [-12, 20, -10],
+          [16, -10 + Math.sin(time * 1.4) * 2, -13],
+        ],
+        hold: peg,
+      });
+      fetch(b, {
+        x: right,
+        y: top + drop(0.25),
+        up: jump(since - 0.1, size * 0.24),
+        size: size * 0.84,
+        face: -0.85,
+        sit: 1,
+        look: [-0.2 + 0.25 * Math.sin(time * 0.8), 0.34],
+        wag: Math.sin(time * 11) * 0.8,
+        blink: blink(time, 1),
+        paws: INKS[3][2],
+      });
+    },
+  };
+  return own;
+}
+function peg(b) {
+  b.save();
+  b.move(41, -72, -14);
+  b.turn('z', 0.2);
+  b.block(0, 0, 0, 7, 30, 7, PEG);
+  b.restore();
+}

@@ -6,7 +6,7 @@
 //   b.save(); b.move(x, y, z); b.turn('y', 0.4); … b.restore();        px of the window, z away from the eye
 //   b.block(x, y, z, wide, high, deep, { r, tint, metal, gloss, letter, ink, wear })      x, y, z is its middle
 //   b.rod(x0, y0, z0, x1, y1, z1, r, { … })                            from here to there
-//   b.shade(veil, W, H, lamp)                                          the shadows that they throw on the paper
+//   b.shade(veil, W, H, eye, lamp)                                       the shadows that they throw on the paper
 //   b.draw({ … })                                                      and then they are gone. Ask again for the next picture
 import { SHADE, SOLID, SOLIDS } from './shaders.js';
 import { proof } from '../paintbox.js';
@@ -187,12 +187,12 @@ export function solids(kit, { most = 900 } = {}) {
     get used() {
       return sets[0].n + sets[1].n;
     },
-    shade(veil, W, H, eye, lamp) {
+    shade(veil, W, H, eye, lamp, sheet = 0) {
       send();
       kit.onto(veil);
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      kit.use(shade, { view: [W, H, ...eye], lamp });
+      kit.use(shade, { view: [W, H, ...eye], lamp, sheet });
       gl.enable(gl.BLEND);
       gl.blendEquation(gl.MAX);
       gl.blendFunc(gl.ONE, gl.ONE);

@@ -5,21 +5,22 @@
 //   const r = relief(kit);
 //   r.size(W, H);
 //   const page = yield* r.bake(w, h, paint, dots);     paint(c, y0, y1) puts letters down: red, green or blue for the three inks
-//   r.paper(page, box, { … });  r.metal(page, box, { … });  r.roll(box, { … });
+//   r.paper(page, box, part, { … });  r.metal(page, box, part, { … });
 //   r.touch(page, x, y, { across, turn, paw, much, drag });       and whoever looks at this page again finds it there
-import { BAKE, METAL, PAPER, PLATE, ROLL, TOUCH } from './shaders.js';
+import { BAKE, HANG, HANGS, METAL, PAPER, PLATE, SMALL, TOUCH } from './shaders.js';
 
 const FLAT = [0, 0, 0, 0],
   MESH = 10, // pieces a hanging sheet is made of, each way
   STRIPS = 4, // a page is worked out in so many goes
-  PIECE = 128; // dots of the piece of a page that a thumb is written into
+  PIECE = 256; // dots of the piece of a page that a thumb is written into
 
 export function relief(kit) {
   const { gl } = kit,
     bake = kit.program(BAKE),
     paper = kit.program(PAPER, PLATE),
     metal = kit.program(METAL, PLATE),
-    roll = kit.program(ROLL, PLATE),
+    small = kit.program(SMALL),
+    hang = kit.program(HANG, HANGS),
     touch = kit.program(TOUCH);
   // one plain rectangle, and one in small pieces for what can swing
   const points = [0, 0, 1, 0, 0, 1, 1, 1];
@@ -62,6 +63,12 @@ export function relief(kit) {
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
   }
+  function finer(page) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, page.t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
   return {
     size(w, h, eye = [w / 2, h / 2]) {
       values.view = [w, h, ...eye];
@@ -88,7 +95,32 @@ export function relief(kit) {
       draw(paper, box, part, how, { relief: page, size: [page.wide, page.high] }),
     metal: (page, box, part, how) =>
       draw(metal, box, part, how, { relief: page, size: [page.wide, page.high] }),
-    roll: (box, how) => draw(roll, box, [0, 0, box[2], box[3]], how, { size: [box[2], box[3]] }),
+    // the pages beside and below each other on one small sheet. `parts` are [page, inks, where it is on the sheet in shares of it,
+    // and which part of the page that is, in shares of the page]
+    small(parts, wide, high, stock, old) {
+      const sheet = kit.target(wide, high, { reuse: old });
+      kit.onto(sheet);
+      gl.clearColor(...stock.map((q) => q * 0.97), 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      for (const [page, inks, [x, y, w, h], part] of parts) {
+        gl.viewport(Math.round(x * wide), Math.round(y * high), Math.round(w * wide), Math.round(h * high));
+        kit.use(small, { relief: page, inks, part, stock });
+        kit.fill();
+      }
+      finer(sheet);
+      return sheet;
+    },
+    // a page is going to be looked at from further away
+    finer: (page) => finer(page),
+    // many of those small sheets on their lines, the nearest first
+    hang(sheet, spots, size, how) {
+      kit.use(hang, { ...how, small: sheet, spots: spots.flat(), size, view: values.view });
+      gl.bindVertexArray(all);
+      gl.enable(gl.DEPTH_TEST);
+      gl.drawArraysInstanced(gl.TRIANGLES, 4, MESH * MESH * 6, spots.length);
+      gl.disable(gl.DEPTH_TEST);
+      gl.bindVertexArray(null);
+    },
     touch(page, x, y, { across, turn = 0, paw = false, much = 1, drag = [0, 0] }) {
       const side = Math.min(PIECE, Math.ceil(across * page.dots * 1.3)),
         left = Math.round(x * page.dots - side / 2),

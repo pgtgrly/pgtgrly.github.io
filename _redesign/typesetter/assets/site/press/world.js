@@ -22,6 +22,7 @@ import { tray } from './tray.js';
 import { left } from './left.js';
 import { tracks } from './tracks.js';
 import { hanging, ways } from './ways.js';
+import { line } from './line.js';
 
 const DOTS = { full: 2300000, light: 455000, still: 455000 }, // of the canvas
   PAGE = { full: 2800000, light: 620000, still: 620000 }, // of one page of type
@@ -53,15 +54,21 @@ export async function world(canvas, s) {
     back = sheets(kit, { pages: 2 }),
     B = solids(kit),
     next = ahead(),
-    dark = { t: kit.texture(), w: 1, h: 1 },
-    pages = s.stops.map((stop, i) => ({ i, stop, printed: false, age: EVER, touched: [] }));
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    one = (dot) => {
+      const t = kit.texture();
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(dot));
+      return { t, w: 1, h: 1, wide: 1, high: 1 };
+    },
+    dark = one([0, 0, 0, 0]),
+    blank = one([128, 128, 0, 0]), // a page that nothing is printed on yet
+    pages = s.stops.slice(0, -1).map((stop, i) => ({ i, stop, printed: false, age: EVER, touched: [] }));
   let fibres = null,
     veil = null,
     hit = null, // the wall is on its way: { page, t, from }
     last = -9, // when the iron fell the last time
     thumb = 0.6, // how much ink is on it
     opening = -1, // seconds since the start, while it lasts
+    lifted = 1,
     ran = 0;
   await kit.ready();
   const root = document.documentElement;
@@ -81,7 +88,23 @@ export async function world(canvas, s) {
       stamped = { word, at: s.time, whole, room };
     },
   };
-  const scenes = [first(about), tray(about), left(about), tracks(about)];
+  const scenes = [first(about), tray(about), left(about), tracks(about)],
+    hall = line(about),
+    end = s.stops.at(-1);
+  let ticket = 0; // how far down the last stop the words begin
+  const glow = back.paint(200, 200, (c) => {
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 100);
+    for (const [at, a] of [
+      [0, 1],
+      [0.1, 0.62],
+      [0.28, 0.24],
+      [0.6, 0.06],
+      [1, 0],
+    ])
+      g.addColorStop(at, `rgba(255,190,104,${a})`);
+    c.fillStyle = g;
+    c.fillRect(-100, -100, 200, 200);
+  });
   function touch(page, x, y, how) {
     page.touched.push([x, y, how]);
     if (page.ready) R.touch(page.relief, x, y, how);
@@ -118,6 +141,16 @@ export async function world(canvas, s) {
     scenes[i]?.fit?.(forme);
     if (page.printed && !page.begun) begin(page);
     return i;
+  }
+  // the pages as they are seen from the drying room
+  function far() {
+    next.add(
+      () => {
+        for (const page of pages) if (page.ready) R.finer(page.relief);
+        hall.print(R, pages, blank);
+      },
+      { at: pages.length },
+    );
   }
   // how much of the page's own words is to be seen while the drawing has something to say about it
   function say(page, ink) {
@@ -253,6 +286,10 @@ export async function world(canvas, s) {
         page.ready = false;
         next.add(() => typeset(page), { at: page.i });
       }
+      ticket =
+        end.el.querySelector('.words').getBoundingClientRect().top - end.el.getBoundingClientRect().top;
+      hall.fit(pages, ticket);
+      far();
     },
     async ready(u, all) {
       next.go(u);
@@ -305,6 +342,11 @@ export async function world(canvas, s) {
         if (page.printed && (!s.still || hit)) page.age += dt;
         if (page.begun && page.i <= s.u + 1 && page.i >= s.u - 1) scenes[page.i]?.tick(dt);
       }
+      if (s.u > pages.length - 1.3) hall.tick(dt);
+      // the words of the fourth page stay behind when the sheet is lifted: from here on they are only ink
+      const lifts = 1 - smooth((own.way(pages.length - 1) - 0.3) / 0.05);
+      if (lifts !== lifted)
+        pages.at(-1).stop.el.style.opacity = (lifted = lifts) === 1 ? '' : lifts.toFixed(2);
       if (opening >= 0) {
         opening += dt;
         if (opening > 1.55 && pages[0].ready) {
@@ -342,6 +384,14 @@ export async function world(canvas, s) {
     },
     // a thumb on the paper. In wet ink it smears, and then it leaves its own print wherever it is put
     tap(x, y) {
+      if (s.u > pages.length - 1) {
+        const on = hall.under(x, y);
+        if (on && own.way(pages.length - 1) > 0.9) {
+          touch(on.page, on.x, on.y, { across: 170 * s.e, turn: -0.2, much: 0.95 });
+          if (on.page.ready) R.finer(on.page.relief);
+        }
+        return hall.tap(x);
+      }
       const page = pages.find((q) => q.printed && q.ready && y >= q.y && y <= q.y + q.tall);
       if (!page) {
         knock = { at: s.time, x, y };
@@ -366,6 +416,7 @@ export async function world(canvas, s) {
     },
     // the line of words that says so has been pressed instead
     tapped(stop) {
+      if (stop === end.el) return hall.tap(s.W / 2);
       const page = pages.find((q) => q.stop.el === stop);
       if (!page?.forme) return;
       const { big, play } = page.forme,
@@ -379,6 +430,7 @@ export async function world(canvas, s) {
       // his words are printed anew with every app, so the plate under them changes as well
       pages[1].ready &&= !s.still;
       next.add(() => typeset(pages[1]), { at: 1 });
+      far();
       if (s.still) next.now((job) => job.at === 1);
     },
     show() {
@@ -415,8 +467,27 @@ export async function world(canvas, s) {
         lamp,
         reach: Math.hypot(W, H) * 0.95,
         view: [W, H, W / 2, H / 2],
+        deep: 2600,
         ...LAMP,
       };
+      const wetness = (page) => Math.sqrt(clamp(1 - page.age / DRY));
+      // from the last page on there is no press any more
+      const room = s.u > pages.length - 1 && !hit;
+      if (room) {
+        const seen_ = hall.put(
+          { R, B, back, glow, blank },
+          look,
+          own.way(pages.length - 1),
+          pages.at(-1).stop.from - s.y,
+          pages.at(-1).begun ? scenes[pages.length - 1] : null,
+          end.from + ticket - s.y,
+        );
+        B.shade(veil, W, H, look.view.slice(2), seen_.lamp, seen_.away);
+        kit.onto(null);
+        seen_.sheet(veil, wetness);
+        B.draw({ ...look, lamp: seen_.lamp, reach: look.reach * seen_.near, deep: 5200 });
+        return;
+      }
 
       const seen = pages.filter((page) => {
         if (!page.printed || !page.ready) return false;
@@ -477,19 +548,19 @@ export async function world(canvas, s) {
             wave: runs(page),
             lid: edge ? [edge.y + 6, 40 + 420 * lifting] : [-1e4, 1],
             inks: INKS[page.i].flat(),
-            wet: Math.sqrt(wet),
+            wet: wetness(page),
             dent: mix(0.9, 1.6, wet),
             sweep: mix(-0.6, 0.75, smooth(page.age / 4.5)),
             fade: 1,
           },
         );
       }
-      if (stamped && pages[1].printed) {
-        const { word, at, whole, room } = stamped,
+      if (stamped && pages[1].printed && !room) {
+        const { word, at, whole, room: on } = stamped,
           t = s.time - at,
           q = print_(word),
-          size = (room.w / 300) * (whole ? 1 : 0.66);
-        back.put(q, room.x + room.w / 2, room.y + room.h * 0.3 + pages[1].stop.from - s.y, {
+          size = (on.w / 300) * (whole ? 1 : 0.66);
+        back.put(q, on.x + on.w / 2, on.y + on.h * 0.3 + pages[1].stop.from - s.y, {
           size,
           lit: 0,
           alpha: 0.88 * clamp(t * 12) * (1 - 0.72 * smooth((t - 1.2) / 3)),
@@ -500,6 +571,7 @@ export async function world(canvas, s) {
     },
     leave() {
       next.clear();
+      pages.at(-1).stop.el.style.opacity = '';
       for (const page of pages) {
         say(page, '');
         uncover(page, null);

@@ -264,6 +264,9 @@ html:not(.lit) .live {
   align-items: center;
   padding-inline: var(--edge);
 }
+.lit main > .way:last-child {
+  height: 50svh;
+}
 .say {
   --aside-gap: 0;
   --aside-w: 25ch;
@@ -336,11 +339,22 @@ html:not(.lit) .live {
 
 /* ---- 5, the drying room: the words are on the ticket that goes with the job ---- */
 .line .play {
-  height: 58svh;
+  height: 62svh;
+}
+.line {
+  padding-top: 0;
+  --main: #b01c0d;
 }
 .line .words {
   background: #f4e4c4;
-  padding: 1.6rem 1.5rem 1.4rem;
+  padding: 1.5rem 1.5rem 1.3rem;
+  box-shadow:
+    0 1px 0 #fff8e6,
+    0 -1px 0 #d9bf94,
+    0.5rem 0.9rem 1.7rem #02090bb0;
+}
+.line h2 {
+  font-size: clamp(2.3rem, 4.4vw, 3.6rem);
 }
 .ways {
   display: flex;

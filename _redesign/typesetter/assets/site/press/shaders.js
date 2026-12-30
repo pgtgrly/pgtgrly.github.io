@@ -117,7 +117,8 @@ void main() {
   float pool = lamp.w / (1.0 + far * far / (reach * reach));
   // the lamp stands low: whatever leans towards it is bright, and whatever leans away is dark
   float side = dot(lay + rough + push * 0.9, to.xy);
-  float shut = texture(veil, vec2(p.x / view.x, 1.0 - p.y / view.y)).r;
+  vec2 at = vec2(p.x / view.x, 1.0 - p.y / view.y), soft = 4.2 / view.xy;
+  float shut = texture(veil, at).r * 0.2 + 0.2 * (texture(veil, at + soft * vec2(1.0, 0.4)).r + texture(veil, at + soft * vec2(-0.4, 1.0)).r + texture(veil, at + soft * vec2(-1.0, -0.4)).r + texture(veil, at + soft * vec2(0.4, -1.0)).r);
   shut = max(shut * 0.86, smoothstep(lid.x + lid.y, lid.x, p.y));
   float light = pool * max(0.0, 1.0 + side * 1.9) * (1.0 - 0.8 * shut);
   float tone = 0.985 + (t.z - 0.5) * 0.07 + (wide.z - 0.5) * 0.07;
@@ -216,40 +217,13 @@ void main() {
   o = vec4(c * a, a);
 }`;
 
-export const ROLL = `${HEAD}
-in vec2 p, g, lean;
-uniform sampler2D grain;
-uniform vec3 ink;
-uniform vec2 size; // how long it is, and how thick
-uniform float rolled, fog, soft, dark;
-${AIR}
-void main() {
-  float h = g.y / size.y * 2.0 - 1.0, up = sqrt(max(0.0, 1.0 - h * h)), a = asin(clamp(h, -1.0, 1.0));
-  vec4 t = texture(grain, vec2(g.x / 420.0, (a * size.y * 0.5 + rolled) / 190.0));
-  vec4 fineT = texture(grain, vec2(g.x / 90.0, (a * size.y * 0.5 + rolled) / 60.0));
-  vec2 n = (t.xy - 0.5) * 0.5 + (fineT.xy - 0.5) * 0.34;
-  vec3 to = vec3(lamp.xy - p, lamp.z);
-  float far = length(to);
-  to /= far;
-  float pool = lamp.w / (1.0 + far * far / (reach * reach));
-  vec3 N = normalize(vec3(n.x * 0.6, h + n.y, up + 0.08));
-  float lit = max(0.0, dot(N, normalize(to + vec3(0.0, -0.35, 0.2))));
-  // the lamp is long in it, and there is a second, cold light from the far side
-  float s1 = exp(-pow((h + 0.44 + n.y * 0.55) * 6.5, 2.0)), s2 = exp(-pow((h - 0.62 + n.y * 0.6) * 9.0, 2.0)), s3 = exp(-pow((h + 0.16 + n.y * 0.8) * 13.0, 2.0));
-  vec3 c = ink * (cool * 1.3 + warm * pool * (0.16 + lit * 0.9));
-  c += (warm * 0.72 + 0.24) * (s1 * 0.95 + s3 * 0.28) * (0.12 + 0.88 * pool) + vec3(0.25, 0.42, 0.48) * s2 * 0.42;
-  c *= 0.35 + 0.65 * smoothstep(0.0, 0.42, up);
-  c = mix(c * dark, air(p), fog);
-  float e = smoothstep(1.0, 1.0 - soft, abs(h));
-  o = vec4(c * e, e);
-}`;
-
 // a block with rounded edges, turned and put in its place. For its shadow every corner is pushed along the light, down to the paper
 export const SOLIDS = (shadow) => `#version 300 es
 precision highp float;
 in vec3 way, looks;
 in vec4 m0, m1, m2, body, skin, more, ink;
 uniform vec4 view, lamp;
+uniform float sheet; // how far away the paper is that shadows fall on
 out vec3 P, N, l, ln;
 flat out vec4 colour, how, inks_;
 flat out vec3 big;
@@ -268,9 +242,9 @@ void main() {
   ${
     shadow
       ? `vec3 L = vec3(lamp.xy, -lamp.z * 2.3);
-  float high = max(0.0, -P.z), t = -L.z / max(-L.z * 0.4, -L.z - high);
-  vec2 q = L.xy + (P.xy - L.xy) * t;
-  if (how.w > 9.0 || P.z > 60.0) q = vec2(-1e5);
+  float high = max(0.0, sheet - P.z), t = -L.z / max(-L.z * 0.4, -L.z - high), far = (${FOCUS}.0 + sheet) / ${FOCUS}.0;
+  vec2 q = view.zw + (L.xy + (P.xy - L.xy) * t - view.zw) / far;
+  if (how.w > 9.0 || P.z > sheet + 60.0) q = vec2(-1e5);
   gl_Position = vec4((q / view.xy * 2.0 - 1.0) * vec2(1.0, -1.0), 0.0, 1.0);`
       : `vec2 q = view.zw + (P.xy - view.zw) / k;
   gl_Position = vec4((q / view.xy * 2.0 - 1.0) * vec2(1.0, -1.0) * k, k - 0.12, k);`
@@ -285,7 +259,7 @@ in vec3 P, N, l, ln;
 flat in vec4 colour, how, inks_; // colour and how much it is bare metal; how much it shines, its letter, how worn, whether it glows
 flat in vec3 big;
 uniform sampler2D grain, letters;
-uniform float fine;
+uniform float fine, deep; // deep: how far one can see
 ${AIR}
 // what a polished thing sees around it: the lamp, long and warm, a cold window on the other side, and iron in the dark
 vec3 around(vec3 r, vec3 to, float sharp) {
@@ -348,7 +322,71 @@ void main() {
   c += warm * pool * edge * max(0.0, d) * 0.22;
   float glow = mod(how.w, 10.0);
   c = mix(c, colour.rgb * 1.25, min(1.0, glow));
-  float fog = 1.0 - exp(-max(0.0, P.z) / 2600.0);
+  float fog = 1.0 - exp(-max(0.0, P.z) / deep);
+  o = vec4(mix(c, air(view.zw + (P.xy - view.zw) * ${FOCUS}.0 / (${FOCUS}.0 + P.z)), fog), 1.0);
+}`;
+
+// a page as it looks from far away: only its colours. Without what came onto it later, it is one of the clean ones
+export const SMALL = `${HEAD}
+in vec2 v;
+uniform sampler2D relief;
+uniform vec4 part; // of the page, in shares of it
+uniform vec3 stock;
+${INKS}
+void main() {
+  vec2 q = part.xy + v * part.zw;
+  vec4 r = texture(relief, q);
+  float on = r.b * (r.a > 0.75 ? 0.0 : 1.0) * step(0.0, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
+  o = vec4(mix(stock * 0.97, inkOf(min(r.a, 0.5)), on), 1.0);
+}`;
+
+export const HANGS = `#version 300 es
+precision highp float;
+in vec2 at;
+uniform vec4 view;
+uniform vec4 spots[60]; // x and y of its upper edge, how far away, its own place in the swing
+uniform vec2 size;
+uniform vec4 air; // how far they swing, the time, a gust
+out vec2 q;
+out vec3 P, N;
+flat out float own;
+void main() {
+  vec4 s = spots[gl_InstanceID];
+  float down = at.y, a = s.w * 6.2831853, swing = air.x * (0.7 + 0.6 * fract(s.w * 7.0)) + air.z;
+  float wave = at.x * 2.2 + down * 2.7 - air.y * (1.0 + 0.3 * fract(s.w * 5.0)) - a;
+  P = vec3(s.x + (at.x - 0.5) * size.x, s.y + down * size.y, s.z);
+  P.z += swing * down * sin(wave) - air.z * down * down * 1.5;
+  P.x += swing * 0.2 * down * sin(air.y * 0.7 + a);
+  P.y -= abs(swing) * 0.09 * down * down;
+  N = normalize(vec3(-2.2 * cos(wave) * swing * down / size.x, -(sin(wave) + 2.7 * down * cos(wave)) * swing / size.y, -1.0));
+  q = at;
+  own = s.w;
+  float k = (${FOCUS}.0 + P.z) / ${FOCUS}.0;
+  vec2 p = view.zw + (P.xy - view.zw) / k;
+  gl_Position = vec4((p / view.xy * 2.0 - 1.0) * vec2(1.0, -1.0) * k, k - 0.12, k);
+}`;
+export const HANG = `${HEAD}
+in vec2 q;
+in vec3 P, N;
+flat in float own;
+uniform sampler2D small, grain;
+uniform vec4 bulb; // the lamp that hangs among them, and how strong it is
+uniform float deep;
+${AIR}
+void main() {
+  vec3 n = normalize(N), to = bulb.xyz - P;
+  vec4 t = texture(grain, q * vec2(1.4, 2.1) + own * 3.0);
+  float edge = min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y));
+  if (edge * 400.0 + (t.z - 0.5) * 4.0 < 0.6) discard;
+  vec3 base = texture(small, q).rgb;
+  float far = length(to), pool = bulb.w / (1.0 + dot(to, to) / (reach * reach * 0.3));
+  to /= far;
+  float front = max(0.0, dot(n, to)), through = max(0.0, -dot(n, to));
+  // light comes through a sheet that hangs before the lamp, warmer than it was, and print is dark in it
+  vec3 c = base * (cool * (0.85 + 0.5 * n.x) + warm * pool * (front * 1.3 + 0.12));
+  c += base * base * vec3(1.0, 0.66, 0.36) * pool * (0.35 + 0.65 * through) * (0.92 + 0.16 * t.z) * 1.1;
+  c += warm * 0.12 * pool * smoothstep(0.012, 0.0, edge);
+  float fog = 1.0 - exp(-max(0.0, P.z) / deep);
   o = vec4(mix(c, air(view.zw + (P.xy - view.zw) * ${FOCUS}.0 / (${FOCUS}.0 + P.z)), fog), 1.0);
 }`;
 
