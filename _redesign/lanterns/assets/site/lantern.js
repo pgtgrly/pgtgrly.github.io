@@ -169,7 +169,9 @@ ${words ? '    i = mix(i, 0.98 + 0.55 * exp(-y * 3.2), even);' : ''}
 ${
   words
     ? `    if (play > 0.0 && into < 0.5 && p.z > 0.0) {
-      vec2 w = (vec2(p.x, p.y) - stage.xy) / stage.zw + 0.5;
+      // the front of the paper is nearer than the page: without this the shadows would hang lower than their place in it
+      vec2 flat1 = (e - d * (e.z / d.z)).xy;
+      vec2 w = (flat1 - stage.xy) / stage.zw + 0.5;
       if (all(greaterThan(w, vec2(0.0))) && all(lessThan(w, vec2(1.0)))) {
         vec4 s = texture(puppets, vec2(w.x, 1.0 - w.y) + (vec2(m.x, k.x) - 0.5) * 0.006);
         c = mix(c, c * s.rgb, s.a * play);

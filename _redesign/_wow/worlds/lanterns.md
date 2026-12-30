@@ -8,6 +8,7 @@
 **You go up with them. Thousands of lit paper lanterns lie on a mountain lake. They rise, write a name in the sky, and take you along: through the clouds, over them, and back down to the same lake in the morning, where they float as the name once more.**
 
 - **First seconds:** A dark lake, a boat, Botch and Fetch. Fetch strikes a match, Botch holds up one lantern. From his flame the light runs over the whole lake. Then they rise, all of them, and the name stands over the valley after about four seconds.
+- **The loader:** one paper lantern, folded flat. Warm air fills it until it stands, and when the lake is ready it lets go and rises out of the picture. The first flames wait for that.
 - **On the way down:**
   - Between 1 and 2: the boat is tied to nine lanterns and takes off. You fly with it, among the others.
   - Stop 2, the studio: the words are written on lanterns as tall as the window. The apps are shadow plays in one of them.
