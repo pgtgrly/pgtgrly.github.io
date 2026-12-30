@@ -156,25 +156,7 @@ export function* shaft(k) {
   };
   const ball = (x, y, z, a, b, d, colour, glow = 0.1) =>
     c.paint(colour, { rough: 0.4, gloss: 0.8, glow }).at([x, y, z], () => c.ball(a, b, d, 8));
-  const across = Math.ceil((W * 1.34) / (WIDE * e) / 2),
-    storeys = [];
-  for (let i = 0; i < STOREYS; i++) {
-    const b = bone();
-    c.on(b);
-    const full = across * 2 * WIDE;
-    // a floor, seen from its edge
-    c.paint('#fff1d6', { rough: 0.4, gloss: 0.25 }).at([0, -7, -DEEP / 2], () => c.box(full, 14, DEEP, 0));
-    for (let j = -across; j < across; j++) {
-      const x = (j + 0.5) * WIDE,
-        n = i * 3 + (j + across) * 7;
-      c.paint(PAPER[(i * 3 + j + across) % PAPER.length], { rough: 0.7, glow: 0.12 });
-      c.at([x, HIGH / 2 - 7, -DEEP], () => c.box(WIDE, HIGH, 4));
-      c.at([x + WIDE / 2, HIGH / 2 - 7, -DEEP / 2], () => c.box(9, HIGH, DEEP));
-      c.at([x, 0, -DEEP + 6], () => THINGS[n % THINGS.length](c, box, ball));
-    }
-    storeys.push(b);
-    if (i % 2) yield;
-  }
+  // Near things come first, here and in each room: what they cover needn't be painted
   // the rings that hold the glass go by with the rooms
   const rings = Array.from({ length: RINGS }, () => {
     const b = bone();
@@ -182,6 +164,25 @@ export function* shaft(k) {
     collar(c, drop.wide * 1.0, { bolts: 8, long: 9 * e });
     return b;
   });
+  const across = Math.ceil((W * 1.34) / (WIDE * e) / 2),
+    storeys = [];
+  for (let i = 0; i < STOREYS; i++) {
+    const b = bone();
+    c.on(b);
+    // what stands in the rooms, the walls between them, a floor seen from its edge, and the walls behind
+    const cells = Array.from({ length: across * 2 }, (_, j) => [(j - across + 0.5) * WIDE, j]),
+      paper = (j) => c.paint(PAPER[(i * 3 + j) % PAPER.length], { rough: 0.7, glow: 0.12 });
+    for (const [x, j] of cells)
+      c.at([x, 0, -DEEP + 6], () => THINGS[(i * 3 + j * 7) % THINGS.length](c, box, ball));
+    for (const [x, j] of cells)
+      paper(j).at([x + WIDE / 2, HIGH / 2 - 7, -DEEP / 2], () => c.box(9, HIGH, DEEP));
+    c.paint('#fff1d6', { rough: 0.4, gloss: 0.25 }).at([0, -7, -DEEP / 2], () =>
+      c.box(across * 2 * WIDE, 14, DEEP, 0),
+    );
+    for (const [x, j] of cells) paper(j).at([x, HIGH / 2 - 7, -DEEP], () => c.box(WIDE, HIGH, 4));
+    storeys.push(b);
+    if (i % 2) yield;
+  }
   const threads = Array.from({ length: RUSH }, (_, i) => {
     const b = bone();
     c.on(b)

@@ -20,13 +20,13 @@ export function front(k) {
   ];
   const [w, h] = [r - l + 24 * e, under - over + 26 * e];
   c.at([(l + r) / 2, -(over + under) / 2, 0], () => {
-    c.paint('#fff1d0', { rough: 0.35, gloss: 0.8 }).at([0, 0, 4 * e], () =>
-      c.box(w + 14 * e, h + 14 * e, 9 * e, 5 * e),
-    );
+    c.paint(TIN, { rough: 0.3, gloss: 1 }).at([0, 0, 7.5 * e], () => c.box(w, h, 8 * e, 2 * e));
     c.paint('#e2503a', { rough: 0.35, gloss: 0.8 }).at([0, 0, 6 * e], () =>
       c.box(w + 5 * e, h + 5 * e, 8 * e, 3 * e),
     );
-    c.paint(TIN, { rough: 0.3, gloss: 1 }).at([0, 0, 7.5 * e], () => c.box(w, h, 8 * e, 2 * e));
+    c.paint('#fff1d0', { rough: 0.35, gloss: 0.8 }).at([0, 0, 4 * e], () =>
+      c.box(w + 14 * e, h + 14 * e, 9 * e, 5 * e),
+    );
     // little lamps all around it
     c.paint('#fff0b8', { rough: 0.4, glow: 0.5, gloss: 1 });
     const [a, d] = [w / 2 + 4 * e, h / 2 + 4 * e];
