@@ -8,8 +8,7 @@ import { FRAG, VERT, SKY, ONLY, out } from './glsl.js';
 import { sin, cos, PI, TAU, mix, max, min, abs } from './paintbox.js';
 
 export const SLIT = { y: 0.62, half: 0.2, end: 1.04, round: 0.14 }; // its middle, half its height, where it ends (in turns of the head)
-const TOP = 1.2,
-  RIM = -1.2,
+const RIM = -1.2,
   THICK = 0.045,
   REACH = 2.5; // so many times its own size a hole is felt on the sheet
 export const MOST = 250;
@@ -89,7 +88,7 @@ void main() {
   vec2 k = q * 0.95 + vec2(0.13, 0.4);
   vec4 h = texture(steel, k);
   vec2 lean = 1.0 - h.rg * 2.0; // every blow left a hollow
-  float open = min(1.0, struck / 60.0) * 0.55 + day * 0.45;
+  float open = min(1.0, struck / 60.0) * 0.72 + day * 0.28;
   vec3 c, own = vec3(0.0);
   vec4 hole = vec4(0.0);
   float through = 0.0;

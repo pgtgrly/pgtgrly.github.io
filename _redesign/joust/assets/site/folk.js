@@ -3,7 +3,7 @@
 // look, sway, throw their arms up when something happens near them, and a wave runs along the stands.
 import { FRAG, VERT, SKY, SHADE, out } from './glsl.js';
 import { solids, BYTES } from './solids.js';
-import { random, sin, cos, TAU } from './paintbox.js';
+import { random, TAU } from './paintbox.js';
 
 const VERTEX = `${VERT}
 in vec3 at, way;

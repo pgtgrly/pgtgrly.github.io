@@ -1,11 +1,13 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path fill="#6b2233" stroke="#301932" stroke-width="2" d="M2 2H30V16Q30 24 16 31Q2 24 2 16Z"/>
-  <path d="M16 2H30V16Q30 24 16 31Z" fill="#163c66"/>
-  <path d="M2 2H30V16Q30 24 16 31Q2 24 2 16Z" stroke="#ffcc63" stroke-width="2.3" fill="none"/>
-  <g id="pg" fill="#fff7d5">
-    <path fill-rule="evenodd" d="M5 7H12C18 7 17 16 12 16H10V22L6 19V9ZM10 10V13H12Q14 11.5 12 10Z"/>
-    <path d="M27 7V11L25 10H22Q20 10 20 13V17Q20 20 23 19V16H21V13H27V19Q25 22 21 22Q17 22 17 18V11Q17 7 22 7Z"/>
+  <path fill="#1b1416" d="M4 1H28Q31 1 31 4V20Q31 31 16 31T1 20V4Q1 1 4 1Z"/>
+  <path fill="#4a3f3d" d="M4 1H28Q31 1 31 4V5H1V4Q1 1 4 1Z"/>
+  <path fill="#8fc6ee" d="M4 7H28V11H4Z"/>
+  <path fill="#e5323c" d="M5 7H9L7 10.4ZM20 7H24L22 10.4Z"/>
+  <path fill="#ffc53d" d="M12.5 7H16.5L14.5 10.4Z"/>
+  <path fill="#f0d9a8" d="M4 11H28V12H4Z"/>
+  <g id="pg" fill="#ffd676">
+    <path fill-rule="evenodd" d="M5 14H11.5Q15 14 15 17.4T11.5 20.9H8.2V27H5ZM8.2 16.7V18.3H11Q11.9 18.3 11.9 17.5T11 16.7Z"/>
+    <path d="M27 17.6H23.8Q23.6 16.7 22.4 16.7 20.2 16.7 20.2 20.3T22.4 24.2Q23.7 24.2 23.9 22.8H22V20.3H27V26.6H24.6L24.4 25.7Q23.5 26.9 21.7 26.9 17 26.9 17 20.3T22.4 14Q26.6 14 27 17.6Z"/>
   </g>
-  <path d="M16 22L18 25 16 28 14 25Z" fill="#eeba54"/>
 </svg>

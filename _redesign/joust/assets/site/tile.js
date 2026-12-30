@@ -50,7 +50,7 @@ float blows(vec2 p, float round) {
   return a - m * m * 1.5;
 }
 float high(vec2 v) {
-  return 0.5 * blows(v * 6.0, 6.0) + 0.07 * blows(v * 11.0 + 0.4, 11.0) + 0.12 * hills(v * 3.0, 3.0) + 0.0035 * hills(v * 64.0, 64.0) + 0.12;
+  return 0.4 * blows(v * 8.0, 8.0) + 0.05 * blows(v * 15.0 + 0.4, 15.0) + 0.12 * hills(v * 3.0, 3.0) + 0.0035 * hills(v * 64.0, 64.0) + 0.12;
 }
 void main() {
   float e = 1.0 / 256.0, h = high(v);

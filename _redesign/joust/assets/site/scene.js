@@ -4,6 +4,7 @@ import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { clip, ease, mix, sin, cos, PI, TAU, max, min } from './paintbox.js';
 import { loaded } from './faces.js';
+import { apps } from './apps.js';
 import { drive } from './drive.js';
 import { camera, sunCamera, times, axis } from './eye.js';
 import { hour } from './hours.js';
@@ -112,8 +113,6 @@ async function start() {
   const FIRST = 0.5,
     holesAt = (t) => (t < FIRST ? 0 : 2 ** ((t - FIRST) * 3.1)),
     OVER = 3.1;
-  // blow by blow at first, then so fast that it is one sound
-  const blowAt = (n) => FIRST + Math.log2(n) / 3.1;
 
   function* size(s) {
     lens?.size(canvas.width, canvas.height);
@@ -127,7 +126,7 @@ async function start() {
       lines = one ? [rows.join(' ')] : rows,
       probe = holes(lines, { height: 1, gap: 0.3, lead: 1.36, apart: 0.12 }),
       // so far to each side that it fills the window: round the head it looks wider than it is
-      side = Array.from({ length: 150 }, (_, i) => i / 100).find((w) => (wide * sin(w)) / (0.39 + cos(w)) / 0.9 / a > (one ? 0.8 : 0.89)) ?? 1.2, // prettier-ignore
+      side = Array.from({ length: 150 }, (_, i) => i / 100).find((w) => (wide * sin(w)) / (0.39 + cos(w)) / 0.9 / a > (one ? 0.8 : 0.86)) ?? 1.2, // prettier-ignore
       room = 2 * wide * side,
       high = min(one ? 0.46 : 0.3, room / probe.box.w);
     yield;
@@ -153,12 +152,12 @@ async function start() {
       // every program draws once, before anybody scrolls
       const s = { W: canvas.clientWidth, H: canvas.clientHeight, t: 0, inside: 0, calm: false };
       now.open = OVER;
+      if (apps.app) show.change(apps.app);
       for (const u of [0, 0.62, 2, 4]) {
-        draw({ ...s, u });
+        draw({ ...s, u, all: true });
         await breath();
       }
       now.open = 0;
-      if (show && s.app) show.change(s.app);
     },
     level() {},
     jump(s) {
@@ -293,10 +292,10 @@ async function start() {
     if (o.night) {
       // he sits by the lantern with his dog, and both look at the wall
       const b = NIGHT.size;
-      const at = fromNight([tall ? 1.85 : 2.5, -1.2, 0.3]),
+      const at = fromNight([tall ? 1.68 : 2.5, -1.2, 0.3]),
         glad = now.bark;
-      botch(joint, { at: [at[0], at[1] + 0.03 * Math.abs(sin(t * 9)) * glad, at[2]], yaw: PI + 0.35, size: tall ? 0.5 : 0.6, look: [0.1 + 0.06 * sin(t * 0.5), 0.3 + 0.03 * sin(t * 0.7), 0.05], left: [0.26, 0.25 + 0.4 * glad, 0.12], right: [-0.27, 0.22 + 0.4 * glad, 0.12], blink: shut }); // prettier-ignore
-      fetch(joint, { at: fromNight([tall ? -1.72 : -2.3, -1.2, tall ? 0.5 : 1.0]), yaw: PI - 0.45, size: tall ? 0.5 : 0.58, sit: 1, look: [-0.15, 0.55 + 0.05 * sin(t * 0.8), 0.1 * sin(t * 0.6)], wag: t * (0.8 + 2 * glad), blink: shut }); // prettier-ignore
+      botch(joint, { at: [at[0], at[1] + 0.03 * Math.abs(sin(t * 9)) * glad, at[2]], yaw: PI + 0.35, size: tall ? 0.45 : 0.6, look: [0.1 + 0.06 * sin(t * 0.5), 0.3 + 0.03 * sin(t * 0.7), 0.05], left: [0.26, 0.25 + 0.4 * glad, 0.12], right: [-0.27, 0.22 + 0.4 * glad, 0.12], blink: shut }); // prettier-ignore
+      fetch(joint, { at: fromNight([tall ? -1.55 : -2.3, -1.2, tall ? 0.6 : 1.0]), yaw: PI - 0.45, size: tall ? 0.46 : 0.58, sit: 1, look: [-0.15, 0.55 + 0.05 * sin(t * 0.8), 0.1 * sin(t * 0.6)], wag: t * (0.8 + 2 * glad), blink: shut }); // prettier-ignore
       joint(L.bird, axis([0, 1, 0], PI + 0.6 + 0.4 * sin(t * 0.3)), fromNight([-0.62, 1.3, 0.1]), 0.9);
       joint(L.crest, [0, 0, 0, 1], NIGHT.at, b);
       joint(L.lantern, [0, 0, 0, 1], fromNight(FLAME), b * 3.4);
@@ -313,7 +312,7 @@ async function start() {
         k = o.face > 0.1 ? 1.5 : 1.25,
         x = o.face > 0.1 ? 0.12 : tall ? 0.18 : 0.55;
       // his eyes are as high as the slit
-      const y = SLIT.y - 0.77 * k - (1 - here) * 1.35 + 0.02 * sin(t * 1.3) - 0.03 * beat;
+      const y = SLIT.y - 0.7 * k - (1 - here) * 1.45 + 0.02 * sin(t * 1.3) - 0.03 * beat;
       const raise = o.face > 0.1 ? o.swing : beat;
       botch(joint, { at: [x, y, -1.75], yaw: -0.1, size: k, look: [0.12 * sin(t * 0.7), -0.03 + 0.05 * sin(t), 0.08 * sin(t * 0.6) + 0.12], right: [-0.3, 0.92 - 0.2 * raise, 0.14 + 0.2 * raise], left: [0.33, 0.62, 0.22], tool: times(axis([1, 0, 0], 0.4 + 0.9 * raise), axis([0, 0, 1], 0.5)), blink: shut }); // prettier-ignore
       out.helm.push('botch', 'hammer');
@@ -531,13 +530,14 @@ async function start() {
 
     /* what the words are written on */
     const glow = o.tent ? [1.02, 0.86, 0.66] : [1.18, 0.92, 0.62];
-    const list = boxes.map((b) => ({ ...b, y: b.top - scrollY })).filter((b) => (b.cloth ? u > 2.5 && u < 3.6 : u > 1.5 && u < 2.7)); // prettier-ignore
+    const list = boxes.map((b) => ({ ...b, y: s.all ? 0 : b.top - scrollY })).filter((b) => s.all || (b.cloth ? u > 2.5 && u < 3.6 : u > 1.5 && u < 2.7)); // prettier-ignore
     if (list.length) {
       kit.onto(null);
       const flat = { time: t, air: tile.air, sun: light.sun, sunCol: light.sunCol, skyLow: light.skyLow, skyHigh: light.skyHigh, earth: light.earth, haze: 0, bright: 0.92, glow, from: o.tent ? [-0.7, 0.35] : [-0.45, 0.55] }; // prettier-ignore
       written(flat, list, W, H);
-      if (stage && u > 1.6 && u < 2.6 && stage.y - scrollY < H + 300 && stage.y - scrollY > -300)
-        show.draw({ x: stage.x, y: stage.y - scrollY, W, H, v: flat });
+      const y = stage && (s.all ? H / 2 : stage.y - scrollY);
+      if (stage && (s.all || (u > 1.6 && u < 2.6 && y < H + 300 && y > -300)))
+        show.draw({ x: stage.x, y, W, H, v: flat });
     }
     void root;
   }

@@ -140,17 +140,26 @@ export function crew(g, { fine }) {
 
   // what a helmet wears on top
   g.group('crest');
-  for (let i = 0; i < 9; i++) {
-    const a = (i - 4) * 0.27,
-      l = 1.0 - 0.07 * Math.abs(i - 4) + 0.06 * (i % 3);
-    on('crest', { a: i % 2 ? '#f0b434' : '#b01c2a', gloss: 0.3 });
-    g.pipe(Array.from({ length: 11 }, (_, k) => {
-      const t = k / 10;
-      return [l * sin(a) * t * (1.25 - 0.35 * t), 1.4 + 0.42 * sin(Math.min(1, t * 1.5) * PI * 0.72) - 1.25 * l * t * t, 0.1 + 1.55 * Math.pow(t, 0.8) * cos(a * 0.5)];
-    }), (t) => 0.025 + 0.105 * Math.pow(sin(Math.min(1, t * 0.98 + 0.03) * PI), 0.7), { round: fine ? 8 : 5 });
+  // a cloth that hangs down behind it, cut into tongues, gold on the inside, and a wreath to hold it
+  for (const [k, a, b] of [[0, '#f0b434', '#f0b434'], [1, '#a81826', '#a81826']]) {
+    on('crest', { a, b, kind: CLOTH, how: 0, gloss: 0.15 });
+    g.net(fine ? 22 : 10, fine ? 56 : 26, (i, j) => {
+      const w = (j * 2 - 1) * (1.12 - 0.12 * k),
+        tongue = 1 - 0.16 * Math.abs(((j * 7 + 0.5 * k) % 1) * 2 - 1) - 0.1 * Math.abs(w),
+        l = i * tongue * (1.0 - 0.07 * k),
+        fold = 0.05 * sin(j * 34 + k) * i + 0.03 * sin(j * 61 + i * 3) * i;
+      // over the edge of the crown, and then down
+      const over = Math.min(1, l * 2.6),
+        down = max(0, l - 0.3),
+        r = 0.42 + 0.72 * sin(over * PI * 0.5) + 0.07 * k + fold + 0.1 * down;
+      return [[r * sin(w) * 1.03, 1.47 - 0.17 * (1 - cos(over * PI * 0.5)) - 1.75 * down + 0.05 * k, r * cos(w)], [sin(w) + 1.4 * cos(j * 34 + k) * i * 0.4, 0.5 * (1 - i), cos(w)]]; // prettier-ignore
+    });
   } // prettier-ignore
-  on('crest', { a: '#e3ac36', kind: METAL, gloss: 0.9 });
-  g.egg([0, 1.36, 0.02], [0.17, 0.12, 0.17], { fine: s });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU;
+    on('crest', { a: i % 2 ? '#f0b434' : '#a81826', kind: MATT, gloss: 0.3 });
+    g.egg([0.5 * cos(a), 1.5, 0.5 * sin(a)], [0.17, 0.095, 0.1], { fine: s, tilt: 0.4 });
+  }
 
   g.group('bird');
   on('bird', { a: '#2b3040', gloss: 1 });
