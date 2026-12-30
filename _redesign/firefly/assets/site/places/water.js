@@ -84,7 +84,7 @@ export function water(tools) {
     stuff.add('ridge2', W * 0.3, line + 14, -640, 1.5 * max(1, W / 560), { haze: 0.62 });
     stuff.add('ridge', W * 0.7, line + 12, -520, 1.5 * max(1, W / 620), { haze: 0.46 });
     for (let x = -0.5 * W, i = 0; x < W * 1.5; x += mix(76, 120, r()) * k, i++)
-      stuff.add('copse' + (i % 4), x, line + 5 * k + (i % 2) * 3, -300 - (i % 3), k * mix(0.42, 0.66, r()), {
+      stuff.add('copse' + (i % 2), x, line + 17 * k + (i % 3) * 3, -300 - (i % 3), k * mix(0.42, 0.66, r()), {
         haze: 0.24,
         flip: r() < 0.5,
         close: 9,
