@@ -27,7 +27,7 @@
 .name-first + .first-note { position: absolute; margin: 0; padding: 0; top: calc(var(--lip) + var(--rows) * 1.36 * var(--letters)); left: 0; right: 0; width: auto; max-width: none; height: 44px; line-height: 44px; font-size: 1rem; color: #ffdf9e; }
 .name-first + .first-note button { top: 0; left: calc(50% + min(4.6rem, 50vw - 5.9rem)); transform: none; }
 
-.art { font-size: var(--r); }
+.art { font-size: var(--r); --q: 0; --n: 0; } /* these two change with every picture, and everything in here would be worked out again */
 .art div, .art i, .art svg { position: absolute; }
 .wall, .table, .night, .dust { inset: 0; }
 .wall { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='600'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.16 .004' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .14 0 0 0 0 .1 2 0 0 0 -.72'/%3E%3C/filter%3E%3Crect width='300' height='600' filter='url(%23g)'/%3E%3C/svg%3E"), repeating-linear-gradient(90deg, #07271d66 0 1px, #0000 3px 0.78em), linear-gradient(90deg, #0a2a2055, #0000 30% 70%, #0a2a2055), linear-gradient(#1c5846, #20624f 60%); }
@@ -42,8 +42,10 @@
 .sun { width: 2.6em; transform: translateX(calc((1 - var(--p)) * 100%)); }
 .sun svg { left: -5em; top: 0; width: 10em; height: 6em; filter: blur(0.05em); }
 
-.prints svg { left: -2em; top: 2.62em; width: 4em; height: 2em; }
-.prints use { opacity: clamp(0, (var(--q) - var(--at)) * 40, 0.9); }
+/* two windows that slide against each other: half way up all of his steps are there */
+.prints { left: -1.3em; top: 2.62em; width: 5em; height: 2em; overflow: hidden; transform: translateX(calc((var(--p) - 1) * 100%)); }
+.trail { inset: 0; transform: translateX(calc((1 - var(--p)) * 100%)); }
+.trail svg { left: -0.7em; width: 4em; height: 2em; }
 .she { left: -1em; width: 2em; height: 3.63em; transform-origin: 50% 100%; animation: rocks 0.72s infinite alternate ease-in-out; }
 .cast { left: -1.1em; top: 3.02em; width: 2.9em; height: 0.72em; background: radial-gradient(closest-side, #3a1606cc 30%, #3a160600); }
 .body { inset: 0; clip-path: url(#hers); background: #dcae74; }
@@ -119,7 +121,7 @@ html[data-starting] #first-view[data-open] { animation: loader-out 0.34s 0.52s b
 <use href="#pot" color="#e01f2c" transform="translate(-151 3) scale(.45 .4)"/><use href="#pot" color="#e8bd1c" transform="translate(-100 -13) scale(.38 .33)"/><use href="#pot" color="#2388a4" transform="translate(146 -11) scale(.46 .39)"/><use href="#pot" color="#2388a4" transform="translate(-308 7) scale(.53 .45)"/><use href="#pot" color="#2d8a4a" transform="translate(-237 30) scale(.52 .43)"/><use href="#pot" color="#ece2d2" transform="translate(223 24) scale(.45 .41)"/><use href="#pot" color="#d81e2a" transform="translate(277 2) scale(.52 .45)"/></svg></div>
 <div class="plank"></div>
 <div class="sun goes"><svg viewBox="-500 0 1000 600"><path fill="#fff0a0" opacity=".34" d="M-170 372L120 236H420L330 300L60 372zM-90 236L-40 236L-150 290L-190 280zM-300 470L-60 392L230 400L-120 560H-420zM150 470L300 392L480 420L340 560H60z"/><path fill="#5a2a08" opacity=".3" d="M-190 445L230 242L262 250L-100 445zM-20 372L200 420L190 440L-60 385z"/></svg></div>
-<div class="set"><div class="prints"><svg viewBox="-200 -100 400 200"><defs><g id="paw" fill="#b30f1b"><ellipse rx="5" ry="3.6"/><circle cx="6" cy="-4" r="1.8"/><circle cx="8.6" cy="-.6" r="1.8"/><circle cx="7" cy="3.2" r="1.8"/></g></defs><use href="#paw" transform="translate(-120 -70)" style="--at:0.14"/><use href="#paw" transform="translate(-112 -46)" style="--at:0.18"/><use href="#paw" transform="translate(-92 -20)" style="--at:0.22"/><use href="#paw" transform="translate(-60 16)" style="--at:0.26"/><use href="#paw" transform="translate(-20 27)" style="--at:0.3"/><use href="#paw" transform="translate(24 29)" style="--at:0.34"/><use href="#paw" transform="translate(66 22)" style="--at:0.38"/><use href="#paw" transform="translate(98 10)" style="--at:0.42"/></svg></div><div class="cast"></div><div class="jack"><div class="post goes"></div></div><div class="nut"><svg viewBox="-50 -100 100 110"><path fill="#7a3c14" d="M-24-6V3Q0 13 24 3V-6z"/><ellipse cy="-6" rx="24" ry="7" fill="#d28f49"/><ellipse cy="-6" rx="10" ry="3" fill="#5a2a0c"/></svg></div>
+<div class="set"><div class="prints goes"><div class="trail goes"><svg viewBox="-200 -100 400 200"><defs><g id="paw" fill="#b30f1b" opacity=".9"><ellipse rx="5" ry="3.6"/><circle cx="6" cy="-4" r="1.8"/><circle cx="8.6" cy="-.6" r="1.8"/><circle cx="7" cy="3.2" r="1.8"/></g></defs><use href="#paw" transform="translate(-120 -70)"/><use href="#paw" transform="translate(-112 -46)"/><use href="#paw" transform="translate(-92 -20)"/><use href="#paw" transform="translate(-60 16)"/><use href="#paw" transform="translate(-20 27)"/><use href="#paw" transform="translate(24 29)"/><use href="#paw" transform="translate(66 22)"/><use href="#paw" transform="translate(98 10)"/></svg></div></div><div class="cast"></div><div class="jack"><div class="post goes"></div></div><div class="nut"><svg viewBox="-50 -100 100 110"><path fill="#7a3c14" d="M-24-6V3Q0 13 24 3V-6z"/><ellipse cy="-6" rx="24" ry="7" fill="#d28f49"/><ellipse cy="-6" rx="10" ry="3" fill="#5a2a0c"/></svg></div>
 <div class="she"><div class="body"><div class="turns">
 <svg viewBox="0 0 200 363"><defs><path id="line" d="M100 0C126 0 146 8 158 34C165 50 167 66 163 84C161 96 155 104 157 114C165 124 180 126 186 136C197 152 200 180 200 206C200 250 197 290 184 316C171 345 145 363 100 363C55 363 29 345 16 316C3 290 0 250 0 206C0 180 3 152 14 136C20 126 35 124 43 114C45 104 39 96 37 84C33 66 35 50 42 34C54 8 74 0 100 0Z"/><clipPath id="hers" clipPathUnits="objectBoundingBox"><use href="#line" transform="scale(.005 .0027548)"/></clipPath>
 <filter id="rings" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".004 .11" numOctaves="3"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .22 0 0 0 0 .06 1.7 0 0 0 -.7"/></filter></defs>

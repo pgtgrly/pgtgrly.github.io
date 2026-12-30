@@ -106,7 +106,7 @@ Numbers of 29 December, phone size: first picture 1044 ms; script 0.2 / 1.1 ms; 
 
 **The two to believe least:** Journey, because between the talks and the writing two halls in a row are orange wood with rows on balconies. Opening, because it was only seen with a clock turned by hand, never by somebody for the first time.
 
-**While it loads:** a bare wooden doll stands on the workbench and a brush paints her red from the foot up. When everything is ready she opens her eyes, is put on the table and is the first doll from then on. All five skins are painted before the page opens, so nobody meets a doll without a face.
+**While it loads:** the first screen itself, drawn, 9 KB packed. It is night in the workshop. Botch stands on a stool with a screw and goes up on it while he paints a bare wooden doll from the foot to the crown, with a brush that is far too long. The name is burnt into the wood and comes out of the wet paint in gold. Fetch has stepped into the red and walks once round the front. The sun comes in from the right as the work goes on. When everything is ready Botch drops to the table, a shine runs over the lacquer, she opens her eyes, and the real ones are there: same places, same size, same words. All five skins are painted before the page opens, so nobody meets a doll without a face.
 
 **The counter at the light level**, 30 December: nothing over a limit. Words after 0.4 s, picture after 6.1 s, because everything is painted first. Longest stop 151 ms while loading, 108 ms while scrolling, 115 ms while tapping. Script 7.8 ms a picture, 2 programs, none late, 0.3 million dots. Other work on the same machine adds up to half to that.
 
