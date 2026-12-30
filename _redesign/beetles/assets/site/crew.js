@@ -48,11 +48,14 @@ export function crew(shop) {
     g.put(ball(0.5, 16, 8), on(at(0, 4.05, 1.55), scaled(1, 1, 0.45)), { dye: [1, 0.72, 0.2], kind: LIGHT });
   });
   // his wing cases, one half: from the shoulder down to the seat
-  const wingCase = make((g) => {
-    const half = ball(1, 20, 14, (x, y, z) => [max(0.02, (x + 1) * 0.5) ** 0.8 * 1.75 * Math.sqrt(max(0, 1 - y * y * 0.96)), y * 2.05, -(Math.abs(z) ** 0.8) * 0.95 * (1 - 0.25 * x)]); // prettier-ignore
-    g.put(half, at(0, -1.9, 0), WINGS);
-    for (const [x, y, r] of [[0.62, -1.0, 0.33], [1.0, -2.1, 0.3], [0.5, -2.9, 0.26]]) g.put(ball(r, 12, 8), on(at(x, y, -0.93 * Math.sqrt(max(0, 1 - ((x - 0.5) / 1.6) ** 2)) + 0.02), scaled(1, 1, 0.28)), DOTS); // prettier-ignore
-  });
+  const wingCases = [-1, 1].map((s) =>
+    make((g) => {
+      const side = scaled(s, 1, 1);
+      const half = ball(1, 20, 14, (x, y, z) => [max(0.02, (x + 1) * 0.5) ** 0.8 * 1.75 * Math.sqrt(max(0, 1 - y * y * 0.96)), y * 2.05, -(Math.abs(z) ** 0.8) * 0.95 * (1 - 0.25 * x)]); // prettier-ignore
+      g.put(half, on(side, at(0, -1.9, 0)), WINGS);
+      for (const [x, y, r] of [[0.62, -1.0, 0.33], [1.0, -2.1, 0.3], [0.5, -2.9, 0.26]]) g.put(ball(r, 12, 8), on(side, at(x, y, -0.93 * Math.sqrt(max(0, 1 - ((x - 0.5) / 1.6) ** 2)) + 0.02), scaled(1, 1, 0.28)), DOTS); // prettier-ignore
+    }),
+  );
   const head = make((g) => {
     g.put(block(2.7, 2.15, 2.2), at(0, 0, 0), ENAMEL);
     g.put(plate(2.28, 1.7, 2.26, 0.64), at(0, 0.02, 0.18), SCREEN);
@@ -70,11 +73,16 @@ export function crew(shop) {
   });
   // one feeler, home made
   const feeler = make((g) => {
-    const wire = Array.from({ length: 10 }, (_, i) => [0.55 * sin((i / 9) * 2.4) * (i / 9), 1.9 * (i / 9), 0]);
+    const wire = Array.from({ length: 10 }, (_, i) => [
+      0.55 * sin((i / 9) * 2.4) * (i / 9),
+      1.9 * (i / 9),
+      0,
+    ]);
     g.put(tube(wire, 0.085, 6), at(0, 0, 0), GOLD).put(ball(0.34, 14, 10), at(...wire.at(-1)), { dye: [1, 0.72, 0.2], kind: LIGHT }); // prettier-ignore
   });
   const eye = make((g) => g.put(pill(0.34, 0.62, 14), on(at(0, -0.31, 0), scaled(1, 1, 0.4)), EYES)),
-    smile = make((g) =>
+    smile = make(
+      (g) =>
       g.put(tube(Array.from({ length: 9 }, (_, i) => [0.52 * cos((PI * i) / 8), 0.42 * sin((PI * i) / 8) - 0.16, 0]), 0.13, 8, { up: [0, 0, 1] }), scaled(1, 1, 0.6), EYES), // prettier-ignore
     ),
     limb = make((g) => g.put(pill(0.33, 1, 10, 0.28), at(0, 0, 0), DOTS)),
@@ -103,7 +111,12 @@ export function crew(shop) {
   }
   const eyes = (m, { blink = 1, joy = 0, x = 0, y = 0, k = 1, far = 0.86, z = 2.34 }) => {
     for (const s of [-1, 1]) {
-      const p = on(m, at(s * far + x * 0.32, 0.02 + y * 0.3, z, k), tilt(-y * 0.1), yaw((s * far + x) * 0.16));
+      const p = on(
+        m,
+        at(s * far + x * 0.32, 0.02 + y * 0.3, z, k),
+        tilt(-y * 0.1),
+        yaw((s * far + x) * 0.16),
+      );
       if (joy > 0.5) shop.put(smile, p);
       else shop.put(eye, on(p, scaled(1, max(0.08, blink), 1)));
     }
@@ -126,7 +139,10 @@ export function crew(shop) {
   });
   const jaw = make((g) => {
     g.put(block(0.66, 0.26, 0.86, 0.85, 14), at(0, -0.1, 0.8), IVORY);
-    g.put(ball(0.4, 12, 8), on(at(0, 0.08, 0.95), scaled(1, 0.3, 1.5)), { dye: [0.95, 0.3, 0.3], gloss: 0.7 });
+    g.put(ball(0.4, 12, 8), on(at(0, 0.08, 0.95), scaled(1, 0.3, 1.5)), {
+      dye: [0.95, 0.3, 0.3],
+      gloss: 0.7,
+    });
   });
   const ear = make((g) => g.put(ball(1, 14, 10, (x, y, z) => [x * 0.26, y * 1.15 - 1.0, z * 0.7 * (1.15 - 0.3 * y)]), at(0, 0, 0), TEAL)); // prettier-ignore
   const paw = make((g) => {
@@ -139,20 +155,41 @@ export function crew(shop) {
   });
 
   return {
-    botch(m, { turn = 0, nod = 0, tip = 0, lean = 0, up = 0, left = [-2.7, 2.2, 1.4], right = [2.7, 2.2, 1.4], wings = 0, walk = null, sit = 0, stir = 0, ...face } = {}) { // prettier-ignore
+    botch(
+      m,
+      {
+        turn = 0,
+        nod = 0,
+        tip = 0,
+        lean = 0,
+        up = 0,
+        left = [-2.7, 2.2, 1.4],
+        right = [2.7, 2.2, 1.4],
+        wings = 0,
+        walk = null,
+        sit = 0,
+        stir = 0,
+        ...face
+      } = {},
+    ) {
+      // prettier-ignore
       const bob = walk === null ? 0 : 0.16 * Math.abs(sin(walk)),
         b = on(m, at(0, up + bob - sit * 1.1, 0), roll(lean));
       for (const s of [-1, 1]) {
         const p = walk === null ? 0 : walk + (s > 0 ? PI : 0),
-          to = [s * 0.95, up + (walk === null ? 0 : 0.7 * max(0, sin(p))), walk === null ? 0.1 : 0.95 * cos(p)];
-        if (sit) (to[1] = up - 0.2), (to[2] = 2.1);
+          to = [
+            s * 0.95,
+            up + (walk === null ? 0 : 0.7 * max(0, sin(p))),
+            walk === null ? 0.1 : 0.95 * cos(p),
+          ];
+        if (sit) ((to[1] = up - 0.2), (to[2] = 2.1));
         const from = [s * 0.85, up + bob - sit * 1.1 + 1.75, 0];
         arm(m, from, [to[0], to[1] + 0.55, to[2]], [0, 0, 1], 0.95);
         shop.put(shoe, on(m, at(...to), tilt(sit * -0.7 + (walk === null ? 0 : -0.35 * sin(p) * (cos(p) < 0 ? 1 : 0.4))))); // prettier-ignore
       }
       shop.put(torso, b);
       for (const s of [-1, 1])
-        shop.put(wingCase, on(b, at(0, 5.0, -0.95), scaled(s, 1, 1), yaw(-wings * 0.4), roll(wings * 1.0), tilt(0.1 + wings * 0.35))); // prettier-ignore
+        shop.put(wingCases[s > 0 ? 1 : 0], on(b, at(0, 5.0, -0.95), yaw(-s * wings * 0.4), roll(s * wings * 1.0), tilt(0.1 + wings * 0.35))); // prettier-ignore
       const h = on(b, at(0, 7.5, 0.1), tilt(nod), yaw(turn), roll(tip));
       shop.put(head, h);
       shop.put(feeler, on(h, at(0, 2.2, 0), roll(0.25 * sin(stir)), tilt(0.2 * cos(stir * 0.8))));
@@ -162,21 +199,49 @@ export function crew(shop) {
         [[1.75, 4.4, 0.1], right, [0.8, -0.7, -0.4]],
       ].map(([from, to, bend]) => {
         const [elbow, end] = arm(b, from, to, bend);
-        shop.put(hand, on(b, towards(end, end.map((v, i) => v + unit(minus(end, elbow))[i]))));
+        shop.put(
+          hand,
+          on(
+            b,
+            towards(
+              end,
+              end.map((v, i) => v + unit(minus(end, elbow))[i]),
+            ),
+          ),
+        );
         return moved(b, end);
       });
       return { head: h, hands };
     },
-    fetch(m, { turn = 0, nod = 0, tip = 0, howl = 0, wag = 0, flap = 0, run = null, up = 0, hang = 0, ...face } = {}) { // prettier-ignore
+    fetch(
+      m,
+      { turn = 0, nod = 0, tip = 0, howl = 0, wag = 0, flap = 0, run = null, up = 0, hang = 0, ...face } = {},
+    ) {
+      // prettier-ignore
       const b = on(m, at(0, 2.75 + up + (run === null ? 0 : 0.3 * Math.abs(sin(run))), 0), tilt(run === null ? 0 : 0.12 * cos(run * 2))); // prettier-ignore
       shop.put(body, b);
       const h = on(b, at(0, 2.75, 2.7), tilt(nod - howl * 0.75), yaw(turn), roll(tip));
       shop.put(dogHead, h);
       shop.put(jaw, on(h, at(0, -1.0, 0.9), tilt(0.12 + howl * 0.55)));
       shop.put(ear, on(h, at(-1.62, 0.95, -0.1), roll(-0.35 - flap), tilt(flap * 0.7)));
-      shop.put(ear, on(h, at(1.6, 1.0, -0.1), roll(mix(2.5, 0.5, min(1, hang)) + flap), tilt(flap * 0.7), scaled(1, 0.85, 1)));
+      shop.put(
+        ear,
+        on(
+          h,
+          at(1.6, 1.0, -0.1),
+          roll(mix(2.5, 0.5, min(1, hang)) + flap),
+          tilt(flap * 0.7),
+          scaled(1, 0.85, 1),
+        ),
+      );
       eyes(h, { k: 0.62, far: 0.62, z: 1.74, ...face, y: (face.y ?? 0) + 0.7 });
-      for (const [i, [x, z]] of [[-0.82, 1.35], [0.82, 1.35], [-0.86, -1.6], [0.86, -1.6]].entries()) { // prettier-ignore
+      for (const [i, [x, z]] of [
+        [-0.82, 1.35],
+        [0.82, 1.35],
+        [-0.86, -1.6],
+        [0.86, -1.6],
+      ].entries()) {
+        // prettier-ignore
         const a = run === null ? 0 : 0.75 * sin(run + (i === 1 || i === 2 ? PI : 0) + (i > 1 ? 0.6 : 0));
         shop.put(paw, on(m, at(x, 2.75 + up, z), tilt(a + hang * (i > 1 ? 1.2 : -1.2)), at(0, -2.75, 0)));
       }

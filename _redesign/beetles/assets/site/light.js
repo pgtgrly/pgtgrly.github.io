@@ -119,11 +119,17 @@ float lit(vec3 s) {
   return texture(dark, s);
 #endif
 }
-vec3 far(vec3 c, vec3 p) { return mix(c, haze, clamp((-p.z - reach.y) / reach.z, 0., 1.) * reach.w); }
+// what is far away takes the colour of the sky behind it
+vec3 far(vec3 c, vec3 p) {
+  float k = clamp((-p.z - reach.y) / reach.z, 0., 1.) * reach.w;
+  return k < .004 ? c : mix(c, haze * .55 + around(p, 5.) * .55, k);
+}
 
+// what a shell gives back is its own colour, however the light was tinted
+vec3 pale(vec3 c) { return mix(vec3(dot(c, vec3(.34, .5, .16))), c, .42); }
 // The shell. In thin layers one length of wave comes back stronger than all others, and which one depends on how the
 // light runs through them. Towards the light it goes to gold and copper, towards the edge to blue and violet.
-vec3 shell(vec3 p, vec3 n, vec3 v, float hue, float shade, float gloss, float on) {
+vec3 shell(vec3 p, vec3 n, vec3 v, float hue, float shade, float gloss, float on, float swing) {
   float nv = clamp(dot(n, v), 0., 1.), edge = 1. - nv;
   vec3 r = reflect(-v, n), way = lampAt - p;
   float l2 = dot(way, way), near = reach.x / (reach.x + l2);
@@ -133,9 +139,8 @@ vec3 shell(vec3 p, vec3 n, vec3 v, float hue, float shade, float gloss, float on
   float lampOn = whose < 1.5 ? on : 1., sunOn = whose > 1.5 ? on : 1.;
   float a = nh * nh, b = a * a, c = b * b, d = c * c;       // 2 4 8 16
   float e = sh * sh, f = e * e, g = f * f, h = g * g;
-  vec3 own = row(hue - .36 * edge * edge - .05), toLamp = row(hue + .40 * d * c - .02), toSun = row(hue + .34 * h * g - .02);
-  vec3 o = own * (around(r, 3.2) * .72 + around(n, 5.2) * .34) * shade;
-  o += own * around(r, .5) * .85 * gloss * shade;
+  vec3 own = row(hue - .36 * swing * edge * edge - .05 * swing), toLamp = row(hue + .40 * swing * d * c - .02), toSun = row(hue + .34 * swing * h * g - .02);
+  vec3 o = own * pale(around(r, 3.2) * .72 + around(n, 5.2) * .34 + around(r, .5) * .85 * gloss) * shade * 1.15;
   o += toLamp * lampHot * near * lampOn * (nl * .16 + d * d * 1.1 + pow(d, 14.) * 5. * gloss);
   o += toSun * sunHot * sunOn * (sl * .10 + h * h * .8 + pow(h, 14.) * 4. * gloss);
   // a clear skin over all of it
@@ -176,9 +181,14 @@ void main() {
   float on = lit(shady), shade = colour.a;
   vec4 g = texture(grain, q);
   if (kind == 2) {
-    N = bumped(N, (g.rg - .5) * 2.2 * is.w * 4., q);
+    // pits, and on the small ones ribs as well
+    float rib = max(0., colour.g - .52) * 2.;
+    vec2 slope = (g.rg - .5) * 8.8 * is.w;
+    slope.x += rib * .55 * cos(q.x * 25.);
+    N = bumped(N, slope, q);
+    shade *= 1. - rib * .35 * (.5 + .5 * sin(q.x * 25.));
     float hue = is.z + mine.z + (colour.r - .5) * .6;
-    vec3 s = shell(p, N, v, hue, shade * mix(1., g.b * .6 + .55, is.w), gloss, on);
+    vec3 s = shell(p, N, v, hue, shade * mix(1., g.b * .6 + .55, is.w), gloss, on, .3);
     // a dead one has lost its light: what is left is horn
     if (mine.w > 0.) {
       vec3 way = normalize(lampAt - p);
@@ -197,7 +207,7 @@ void main() {
     float a = texture(dust, q - vec2(0., e.y)).r, b = texture(dust, q + vec2(e.x, 0.)).r - texture(dust, q - vec2(e.x, 0.)).r;
     float r1 = fract(sin(dot(i, vec2(12.9898, 78.233))) * 43758.5453), r2 = fract(r1 * 57.3);
     N = normalize(N + vec3(-b * .6 + (r1 - .5) * .9, (t.r - a) * .8 + (r2 - .5) * .9, 0.));
-    vec3 s = shell(p, N, v, t.g + r1 * .10, .75 + .35 * r2, .8, on) * 1.5;
+    vec3 s = shell(p, N, v, t.g + r1 * .10, .75 + .35 * r2, .8, on, .5) * 1.5;
     o = give(s, left * smoothstep(.35, .62, t.r));
     return;
   }
@@ -276,12 +286,14 @@ void main() {
   vec3 M = normalize(N - T * slope.x - S * slope.y);
   float on = lit(shady), letter = e.b * name.x, been = was.b;
   float hue = is.z + mine.z + name.z + was.r * .92 + (colour.r - .5) * .5;
+  // the lamp leaves copper on the ridge and violet at the foot, and green where the name is
+  hue += been * (.33 * smoothstep(.33, .06, q.y) - .27 * smoothstep(.60, .92, q.y)) * (1. - letter);
   // the letters lie a few layers deeper: once the lamp has been there, they are always warmer than the ground
   hue += letter * mix(.03, .28, been * name.y);
   float shade = colour.a * mix(e.a, 1., letter * .6);
   // smooth where the ground is rough: a letter is one clear plane of colour
   M = normalize(mix(M, N, letter * .35));
-  vec3 s = shell(p, M, v, hue, shade, mix(.55, 1., letter), on) * mix(mix(.8, .62, been), mix(1., 1.35, been * name.y), letter);
+  vec3 s = shell(p, M, v, hue, shade, mix(.55, 1., letter), on, 1.) * mix(mix(.8, .62, been), mix(1., 1.35, been * name.y), letter);
   s += letter * row(hue) * (around(M, 5.2) * 1.5 + lampHot * .10 * been + vec3(.05, .07, .08)) * name.w;
   // the ring that a knock sends out
   vec3 ring = row(hue + .16) * was.g * was.g;

@@ -69,7 +69,11 @@ export function beetle(shop) {
       g.put(ball(0.66, 18, 12), on(at(s * 1.78, 0.32, -8.95), scaled(0.86, 1, 1.1)), { kind: SHELL, hue: 0.9, gloss: 1, more: 0.5, shade: 0.55, tile: [9, 6] }); // prettier-ignore
       // jaws
       const jaw = Array.from({ length: 9 }, (_, i) => [s * (0.75 + 0.35 * sin((i / 8) * PI) - 0.5 * (i / 8) ** 2), -0.15, -10.4 - 0.95 * (i / 8)]); // prettier-ignore
-      g.put(tube(jaw, (v) => 0.24 * (1 - v * 0.75), 8, { flat: 0.7 }), at(0, 0, 0), { ...HORN, dye: [0.35, 0.12, 0.08] });
+      g.put(
+        tube(jaw, (v) => 0.24 * (1 - v * 0.75), 8, { flat: 0.7 }),
+        at(0, 0, 0),
+        { ...HORN, dye: [0.35, 0.12, 0.08] },
+      );
     }
   });
   const body = make((g) => {
@@ -91,7 +95,11 @@ export function beetle(shop) {
         10,
         (u, v) => {
           const x = (u * 2 - 1) * 0.78 * (1 - v ** 1.7) ** 0.8;
-          return [x, top + 0.2 - 0.32 * v - 0.12 * (u * 2 - 1) ** 2 - (u === 0 || u === 1 ? 0.25 : 0), -4.3 + v * 1.7];
+          return [
+            x,
+            top + 0.2 - 0.32 * v - 0.12 * (u * 2 - 1) ** 2 - (u === 0 || u === 1 ? 0.25 : 0),
+            -4.3 + v * 1.7,
+          ];
         },
         { flip: false },
       ),
@@ -118,14 +126,16 @@ export function beetle(shop) {
   const stem = make((g) => {
       g.put(tube(way(10, (v) => [0.18 * sin(v * PI), v, 0]), (v) => mix(0.17, 0.21, v) * endsOf(v), 9), at(0, 0, 0), { kind: SHELL, hue: 0.72, gloss: 0.9 }); // prettier-ignore
     }),
-    fan = make((g) => {
-      for (let i = 0; i < 6; i++) g.put(ball(1, 10, 7), on(at(0, 0.2 + i * 0.3, 0), scaled(0.15 + 0.012 * i, 0.17, 0.15)), { kind: SHELL, hue: 0.7, gloss: 0.9 }); // prettier-ignore
-      // seven leaves that open like a fan
-      for (let i = 0; i < 7; i++) {
-        const a = mix(-0.5, 0.72, i / 6);
-        g.put(ball(1, 12, 9), on(at(0, 1.95 + i * 0.06, 0), roll(-a), at(0, 0.85, 0), scaled(0.17, 0.95 - 0.09 * Math.abs(i - 3), 0.32)), { kind: SHELL, hue: mix(0.6, 0.8, i / 6), gloss: 0.8, more: 0.2, tile: [3, 3] }); // prettier-ignore
-      }
-    });
+    fans = [-1, 1].map((s) =>
+      make((g) => {
+        for (let i = 0; i < 6; i++) g.put(ball(1, 10, 7), on(at(0, 0.2 + i * 0.3, 0), scaled(0.15 + 0.012 * i, 0.17, 0.15)), { kind: SHELL, hue: 0.7, gloss: 0.9 }); // prettier-ignore
+        // seven leaves that open like a fan
+        for (let i = 0; i < 7; i++) {
+          const a = mix(-0.5, 0.72, i / 6);
+          g.put(ball(1, 12, 9), on(scaled(s, 1, 1), at(0, 1.95 + i * 0.06, 0), roll(-a), at(0, 0.85, 0), scaled(0.17, 0.95 - 0.09 * Math.abs(i - 3), 0.32)), { kind: SHELL, hue: mix(0.6, 0.8, i / 6), gloss: 0.8, more: 0.2, tile: [3, 3] }); // prettier-ignore
+        }
+      }),
+    );
 
   function leg(m, side, hip, to, own) {
     const A = [hip[0] * side, hip[1], hip[2]],
@@ -144,13 +154,35 @@ export function beetle(shop) {
       ankle = A.map((v, i) => v + dir[i] * d);
     shop.put(thigh, on(m, towards(A, knee)), own);
     shop.put(shin, on(m, towards(knee, ankle, 0.9, [dir[2], 0, -dir[0]])), own);
-    const toe = [ankle[0] + side * 1.3, ankle[1] - 0.25, ankle[2] + (hip[2] < -4 ? -1.7 : hip[2] > 0 ? 1.7 : 0.4)];
+    const toe = [
+      ankle[0] + side * 1.3,
+      ankle[1] - 0.25,
+      ankle[2] + (hip[2] < -4 ? -1.7 : hip[2] > 0 ? 1.7 : 0.4),
+    ];
     shop.put(foot, on(m, towards(ankle, toe, 1.5)), own);
   }
   return {
     // open: the cases, 0 closed, 1 as in flight. unfold, spread: the wings. beat: how far up they are (radians), blur: how many
     // pictures of them lie over each other. stand: 1 on its feet, 0 in the air. feel: where the feelers are
-    put(m, { open = 0, spread = 0, unfold = 0, beat = 0, blur = 0, stand = 1, feel = [0, 0], walk = null, hue = 0, t = 0, lift = 0, bow = 0, legs = true }) { // prettier-ignore
+    put(
+      m,
+      {
+        open = 0,
+        spread = 0,
+        unfold = 0,
+        beat = 0,
+        blur = 0,
+        stand = 1,
+        feel = [0, 0],
+        walk = null,
+        hue = 0,
+        t = 0,
+        lift = 0,
+        bow = 0,
+        legs = true,
+      },
+    ) {
+      // prettier-ignore
       const own = [1, 0, hue, 0];
       shop.put(body, m, own);
       // the head can be tucked in so far that nobody sees it from behind
@@ -165,22 +197,23 @@ export function beetle(shop) {
         shop.put(top, q, own);
         shop.put(inner, q, own);
       });
-      if (legs) HIPS.forEach((hip, i) => {
-        for (const side of [-1, 1]) {
-          const to = STAND[i].map((v, j) => mix(FLY[i][j], v, stand));
-          if (walk) {
-            const p = t * walk + (i + (side > 0 ? 0 : 1)) * PI;
-            to[2] += 1.1 * cos(p);
-            to[1] += 0.8 * max(0, sin(p));
-          } else to[1] += (1 - stand) * 0.25 * sin(t * 2.1 + i * 2 + side);
-          leg(m, side, hip, to, own);
-        }
-      });
+      if (legs)
+        HIPS.forEach((hip, i) => {
+          for (const side of [-1, 1]) {
+            const to = STAND[i].map((v, j) => mix(FLY[i][j], v, stand));
+            if (walk) {
+              const p = t * walk + (i + (side > 0 ? 0 : 1)) * PI;
+              to[2] += 1.1 * cos(p);
+              to[1] += 0.8 * max(0, sin(p));
+            } else to[1] += (1 - stand) * 0.25 * sin(t * 2.1 + i * 2 + side);
+            leg(m, side, hip, to, own);
+          }
+        });
       for (const side of [-1, 1]) {
         const a = feel[side > 0 ? 1 : 0] + 0.1 * sin(t * 1.3 + side) + 0.05 * sin(t * 3.7 + side * 2),
           b = on(front, at(side * 1.15, 0.75, -10.0), roll(-side * (0.75 + a * 0.4)), tilt(-0.75 + a * 0.5));
         shop.put(stem, on(b, scaled(1, 2.0, 1)), own);
-        shop.put(fan, on(b, at(0, 1.95, 0), roll(-side * (0.35 + 0.3 * a)), tilt(0.35 - a * 0.5), scaled(side, 1, 1)), own); // prettier-ignore
+        shop.put(fans[side > 0 ? 1 : 0], on(b, at(0, 1.95, 0), roll(-side * (0.35 + 0.3 * a)), tilt(0.35 - a * 0.5)), own); // prettier-ignore
       }
       if (open > 0.05) {
         const n = blur > 0.02 ? (blur > 0.6 ? 5 : 3) : 1;

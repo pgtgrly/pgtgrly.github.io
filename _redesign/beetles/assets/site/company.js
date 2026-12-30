@@ -70,7 +70,13 @@ export function company({ crew, lamp }) {
       joy: max(fly, glad),
       hang: fly * 0.4,
     });
-    return light(hands[1], tip, size * whole, now.swing + 0.1 * sin(t * 1.7) + (going ? 0.16 * sin(t * 6.4) : 0), t);
+    return light(
+      hands[1],
+      tip,
+      size * whole,
+      now.swing + 0.1 * sin(t * 1.7) + (going ? 0.16 * sin(t * 6.4) : 0),
+      t,
+    );
   }
 
   // from the edge of the cabinet to the end of the page. m: the place of the big one, once it comes back
@@ -101,8 +107,8 @@ export function company({ crew, lamp }) {
     // the rod
     const lz = DEEP - 6.6,
       inside = [
-        view.X(mix(view.broad ? W * 0.74 : W * 0.36, W * (0.5 - 0.2 * sin(u * 11)), let1 * (1 - five)) + 6 * sin(t * 1.3), lz),
-        view.Y(mix(edge + H * 0.13, mix(H * 0.46, H * 0.36, five), let1), lz),
+        view.X(mix(view.broad ? W * 0.8 : W * 0.83, mix(W * (0.5 - 0.2 * sin(u * 11)), W * (view.broad ? 0.42 : 0.37), five), let1) + 6 * sin(t * 1.3), lz),
+        view.Y(mix(edge + H * 0.09, mix(H * 0.46, H * (view.broad ? 0.2 : 0.13), five), let1), lz),
         -lz,
       ]; // prettier-ignore
     const raised = [hill[0] + 1.0 + 0.5 * sin(t * 0.8), hill[1] + 6.4, hill[2] + 1.6];
@@ -113,7 +119,12 @@ export function company({ crew, lamp }) {
         y = heightAt(WALK.to, WALK.z) - 0.05 + 0.9 * Math.exp(-now.knock * 3) * abs(sin(now.knock * 9)),
         there = on(m, at(WALK.to, y, WALK.z), turn(0.3), scaled(SMALL)),
         dx = WALK.to - 1.55,
-        beside = on(m, at(dx, heightAt(dx, WALK.z + 0.25) - 0.05, WALK.z + 0.25), turn(0.6), scaled(SMALL * 0.92)),
+        beside = on(
+          m,
+          at(dx, heightAt(dx, WALK.z + 0.25) - 0.05, WALK.z + 0.25),
+          turn(0.6),
+          scaled(SMALL * 0.92),
+        ),
         lift = sin(over * PI) * 3;
       botch = there.map((v, i) => mix(botch[i], v, over) + (i === 7 ? lift : 0));
       dog = beside.map((v, i) => mix(dog[i], v, over) + (i === 7 ? lift * 1.2 : 0));
@@ -148,7 +159,11 @@ export function company({ crew, lamp }) {
     if (let1 > 0.02 && u < 3.5) {
       const gone = part(u, 3.36, 3.48) * 40;
       const neck = moved(dog, [0, 4, 0]);
-      lamp.thread([hands[0][0], hands[0][1] + gone, hands[0][2]], [hands[0][0], hands[0][1] + 44, hands[0][2]], 0.03);
+      lamp.thread(
+        [hands[0][0], hands[0][1] + gone, hands[0][2]],
+        [hands[0][0], hands[0][1] + 44, hands[0][2]],
+        0.03,
+      );
       lamp.thread([neck[0], neck[1] + gone, neck[2]], [neck[0], neck[1] + 44, neck[2]], 0.03);
     }
     return light(hands[1], tip, glow, now.swing + 0.12 * sin(t * 1.9), t);

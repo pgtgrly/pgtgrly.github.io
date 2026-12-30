@@ -22,7 +22,18 @@ export function lamp(shop) {
     }),
   ); // prettier-ignore
   const stick = make({}, [tube([[0, 0, 0], [0, 0.5, 0], [0, 1, 0]], (v) => 1.1 - 0.6 * v, 8), at(0, 0, 0), { dye: [0.55, 0.3, 0.14], gloss: 0.7 }]), // prettier-ignore
-    thin = make({ dim: false }, [tube([[0, 0, 0], [0, 1, 0]], 1, 5), at(0, 0, 0), { dye: [0.95, 0.86, 0.66], gloss: 0.3 }]);
+    thin = make({ dim: false }, [
+      tube(
+        [
+          [0, 0, 0],
+          [0, 1, 0],
+        ],
+        1,
+        5,
+      ),
+      at(0, 0, 0),
+      { dye: [0.95, 0.86, 0.66], gloss: 0.3 },
+    ]);
   return {
     rod: (from, to, thick) => shop.put(stick, towards(from, to, thick)),
     thread: (from, to, thick) => shop.put(thin, towards(from, to, thick)),

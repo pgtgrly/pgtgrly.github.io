@@ -196,10 +196,16 @@ export function world(kit, held) {
     chest?.step(dt);
     if (play && s.u > 1.5 && s.u < 2.5) {
       const inside = s.frames[2].end - s.frames[2].top,
-        q = s.u < 2 ? (s.u - 1.5) * 0.5 : inside > 60 && s.p === 0 ? 0.25 + 0.5 * (s.inside / inside) : 0.75 + (s.u - 2) * 0.5;
+        q =
+          s.u < 2
+            ? (s.u - 1.5) * 0.5
+            : inside > 60 && s.p === 0
+              ? 0.25 + 0.5 * (s.inside / inside)
+              : 0.75 + (s.u - 2) * 0.5;
       play.step(dt, clip(q), s.speed, said);
     }
-    if (s.u < 0.3 && now.show >= 0 && now.show < WALK.secs + 1) ground.shine(walkAt(now.show) + 0.3, along(1.4), 4.6, dt * 2.6);
+    if (s.u < 0.3 && now.show >= 0 && now.show < WALK.secs + 1)
+      ground.shine(walkAt(now.show) + 0.3, along(1.4), 4.6, dt * 2.6);
     ground.step(dt);
     now.swung += (-now.swing * 26 - now.swung * 1.6) * dt;
     now.swing += now.swung * dt;
@@ -215,7 +221,8 @@ export function world(kit, held) {
       { lens, W, H } = view,
       h = hour(u);
     while (queue.length && (u > 0.3 || held)) work(1e4);
-    const show = globalThis.showAt ?? (u > 0.02 || s.calm ? 60 : held && now.show < 0 ? 60 : max(0, now.show));
+    const show =
+      globalThis.showAt ?? (u > 0.02 || s.calm ? 60 : held && now.show < 0 ? 60 : max(0, now.show));
     const top = (i) => (s.frames[i].top - s.y) / H; // where a stop's beginning is in the window right now
     let lampAt = null,
       m = null;
@@ -233,11 +240,21 @@ export function world(kit, held) {
         // somebody tapped it: doors, wings, a little wind, and everything back again
         w = u < 1.06 && u > 0.93 ? now.show1 : 99,
         shown = (a, b, c, d) => part(w, a, b) * (1 - part(w, c, d)),
-        fly = u < 2 ? shown(0.75, 0.95, 1.8, 2) + part(u, 0.33, 0.4) * (1 - part(u, 0.885, 0.905)) + part(u, 1.1, 1.14) : 1 - part(u, 3.8, 3.835),
+        fly =
+          u < 2
+            ? shown(0.75, 0.95, 1.8, 2) +
+              part(u, 0.33, 0.4) * (1 - part(u, 0.885, 0.905)) +
+              part(u, 1.1, 1.14)
+            : 1 - part(u, 3.8, 3.835),
         unfold = u < 2 ? shown(0.2, 0.42, 2.2, 2.45) + part(u, 0.13, 0.2) * (1 - part(u, 0.93, 0.955)) + part(u, 1.045, 1.075) : 1 - part(u, 3.865, 3.89), // prettier-ignore
         spread = u < 2 ? shown(0.45, 0.7, 1.95, 2.2) + part(u, 0.21, 0.29) * (1 - part(u, 0.905, 0.93)) + part(u, 1.075, 1.1) : 1 - part(u, 3.835, 3.865), // prettier-ignore
         hum = min(1, fly) * (0.1 * sin(t * 9) + 0.06 * sin(t * 13.7));
-      open = u < 2 ? shown(0, 0.28, 2.4, 2.65) + part(u, 0.045, 0.2) * (1 - part(u, 0.95, 0.985)) + part(u, 1.035, 1.075) : 1 - part(u, 3.89, 3.93);
+      open =
+        u < 2
+          ? shown(0, 0.28, 2.4, 2.65) +
+            part(u, 0.045, 0.2) * (1 - part(u, 0.95, 0.985)) +
+            part(u, 1.035, 1.075)
+          : 1 - part(u, 3.89, 3.93);
       if (now.loop < 1.1) q[5] += ease(now.loop / 1.1) * 2 * PI;
       m = now.place = on(placeOf(q, landed * top(1)), at(0, hum, 0));
       const breath = 0.006 * (1 + sin(t * 1.5)),
@@ -262,10 +279,12 @@ export function world(kit, held) {
       garden.hills(on(at(0, -down * 46, -down * 14), placeOf(q)), t);
     }
 
+    garden.float(view, t, { pollen: part(u, 0.5, 0.7) * (1 - part(u, 1.15, 1.3)), flies: part(u, 1.25, 1.45) * (1 - part(u, 1.75, 1.9)) + part(u, 3.2, 3.4) * (1 - part(u, 3.7, 3.85)), wind: part(u, 0.3, 0.35) * (1 - part(u, 0.44, 0.54)) }); // prettier-ignore
+
     /* the leaf */
     const y1 = top(1);
     if (u > 0.55 && u < 1.62) {
-      const far = 36,
+      const far = 50,
         f = s.frames[1],
         px = (2 * lens[1] * far) / H,
         high = max(f.high, H) * 1.34 * px,
@@ -282,18 +301,34 @@ export function world(kit, held) {
       if (u < 3.62) chest.draw(s, view.dot(lampAt)[1] + s.y);
       if (u > 3.05) {
         swarm.draw(s, lampAt, now.wild);
-        if (u < 3.9) garden.hill(on(at(0.4, mix(-26, -6.8, part(u, 3.1, 3.4)) - 7.7, -24), scaled(16, 8, 12)), 0.06);
+        if (u < 3.9)
+          garden.hill(on(at(0.4, mix(-26, -6.8, part(u, 3.1, 3.4)) - 7.7, -24), scaled(16, 8, 12)), 0.06);
       }
     }
 
     lampAt ??= [0, 3, -12];
     now.lamp = lampAt;
-    ground.send();
-    shop.send();
     const near = m ? -m[11] : 20,
       front = part(u, 0.6, 0.86) * (1 - part(u, 1.2, 1.4)), // the sun goes round to our side, and the big one has a shadow
       thick = part(u, 0.2, 0.34) * (1 - part(u, 0.58, 0.7)),
       misty = max(1 - part(u, 0.02, 0.2), part(u, 3.8, 3.97));
+    // it goes up against the sun, and then the sun comes round to our side
+    const sunWay = unit(
+        turned(
+          away,
+          h.sun.map((v, i) =>
+            mix(mix(v, [0.12, 0.44, -0.9][i], part(u, 0.3, 0.45)), [-0.42, 0.62, 1.1][i], front),
+          ),
+        ),
+      ),
+      low = part(u, 0.3, 0.46) * (1 - part(u, 0.62, 0.74)) + 0.8 * part(u, 3.74, 3.86);
+    if (low > 0) {
+      const p = sunWay.map((v) => v * 60);
+      shop.mote(...p, 44, [1, 0.6, 0.22], 0.17 * low);
+      shop.mote(...p, 13, [1, 0.8, 0.5], 0.42 * low);
+    }
+    ground.send();
+    shop.send();
     const light = {
       lens,
       dots: [gl.canvas.width, gl.canvas.height],
@@ -304,12 +339,17 @@ export function world(kit, held) {
       turn: [1, 0, 0, 0, c, e, 0, -e, c],
       lampAt,
       lampHot: [3.2, 1.86, 0.8].map((v) => v * h.lamp),
-      reach: [mix(26, 11, misty), mix(near + mix(14, 3, thick), near + 2.4, misty), mix(mix(40, 13, thick), 9, misty), mix(0.7, 0.86, misty)],
-      sunWay: unit(turned(away, h.sun.map((v, i) => mix(v, [-0.42, 0.62, 1.1][i], front)))),
+      reach: [
+        mix(26, 11, misty),
+        mix(near + mix(14, 3, thick), near + 2.4, misty),
+        mix(mix(40, 13, thick), 9, misty),
+        mix(0.7, 0.86, misty),
+      ],
+      sunWay,
       sunHot: h.hot,
       haze: h.air,
       whose: 1,
-      name: [1, 1, 0, 1],
+      name: [1, 1, 0.07 * part(u, 3.86, 4) + 0.02 * sin(t * 0.23), 1],
       mood: [h.light, 0.75, 0, 0],
       veil: [...veil(u)],
       time: t,

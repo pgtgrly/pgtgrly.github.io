@@ -45,7 +45,15 @@ export function flock(bugs, shop, many, fine) {
           m = [x[0] * k, y[0] * k, z[0] * k, p[0], x[1] * k, y[1] * k, z[1] * k, p[1], x[2] * k, y[2] * k, z[2] * k, p[2]]; // prettier-ignore
         bugs.put(b.kind, m, { open: 0.9, hue: b.hue, glow: 0.14 });
         bugs.wings(m, [1, 1, 0.3 + 0.7 * sin(t * 40 + b.p), 0.75]);
-        shop.mote(p[0], p[1], p[2] + 0.3, k * 1.7, spark(b.hue), (0.16 * 60) / (60 + hypot(...minus(p, lamp)) ** 2), 0);
+        shop.mote(
+          p[0],
+          p[1],
+          p[2] + 0.3,
+          k * 1.7,
+          spark(b.hue),
+          (0.16 * 60) / (60 + hypot(...minus(p, lamp)) ** 2),
+          0,
+        );
       }
     },
   };

@@ -46,28 +46,38 @@ export function games(kit, shop, full) {
       {},
       [grid(8, 10, (u, v) => {
         const a = 1 - (1 - u) ** 1.0,
-          q = (e) => max(0, 1 - e ** 5) ** 0.3;
-        return [a * 0.485 + 0.006, (0.5 - v) * 0.97, 0.26 * q(a) * q(abs(v * 2 - 1)) - 0.03 * (u === 0 ? 1 : 0)];
+          q = (e) => max(0, 1 - e ** 8) ** 0.3;
+        return [a * 0.485 + 0.006, (0.5 - v) * 0.97, 0.2 * q(a) * q(abs(v * 2 - 1)) - 0.03 * (u === 0 ? 1 : 0)];
       }, { flip: true, skin: (u, v) => [u, v * 2] }), scaled(s, 1, 1), { kind: SHELL, hue, gloss: 1, more: 0.1 }],
     ); // prettier-ignore
-  const cases = hues.map((h) => half(1, h)),
+  const cases = hues.map((h) => [half(-1, h), half(1, h)]),
     plate = make({}, [box(0.98, 0.98, 0.18, 0.08), at(0, 0, -0.06), { kind: SHELL, hue: 0.12, gloss: 0.8 }],
       ...[-1, 1].flatMap((s) => [0.3, 0, -0.3].map((y) => [tube([[s * 0.4, y, -0.1], [s * 0.6, y + 0.05, -0.04], [s * 0.66, y - 0.06, -0.16]], 0.03, 5), at(0, 0, 0), INK]))), // prettier-ignore
-    faces = hues.map((_, i) => make({ after: true, dim: false }, [sheet(0.8, 0.8, [i / 8, 0, (i + 1) / 8, 0.5]), at(0, 0, 0.285), { kind: PRINT, gloss: 0.4 }])), // prettier-ignore
+    faces = hues.map((_, i) => make({ after: true, dim: false }, [sheet(0.8, 0.8, [i / 8, 0, (i + 1) / 8, 0.5]), at(0, 0, 0.22), { kind: PRINT, gloss: 0.4 }])), // prettier-ignore
     finger = make({ dim: false }, [pill(0.2, 0.42, 12, 0.24), at(0, 0, 0), { dye: [1, 0.86, 0.45], kind: LIGHT }], [pill(0.075, 0.5, 8), at(0, 0.46, 0), { dye: [1, 0.86, 0.45], kind: LIGHT }], ...[-0.17, 0.15, 0.27].map((x) => [pill(0.07, 0.2, 8), at(x, 0.42 - abs(x) * 0.3, 0.04), { dye: [1, 0.86, 0.45], kind: LIGHT }])); // prettier-ignore
   const guest = make({}, [ball(0.5, 16, 10), on(at(0, 0, 0), scaled(0.9, 1.1, 0.8)), { dye: [0.12, 0.15, 0.24], gloss: 0.8 }], [ball(0.38, 14, 9), on(at(0, -0.08, 0.16), scaled(0.9, 1.1, 0.8)), { dye: [0.98, 0.97, 0.92] }], ...[-1, 1].map((s) => [ball(0.075, 8, 6), at(s * 0.16, 0.26, 0.37), INK]), [ball(0.1, 8, 6), on(at(0, 0.14, 0.44), scaled(1.3, 0.7, 1.4)), { dye: [1, 0.55, 0.1] }]); // prettier-ignore
   // an ant from above, its head down: it runs towards us
   const ant = make(
     { dim: false },
-    [ball(0.2, 9, 7), on(at(0, 0.3, 0.12), scaled(0.95, 1.35, 0.95)), { dye: [0.62, 0.16, 0.05], gloss: 0.95 }],
+    [
+      ball(0.2, 9, 7),
+      on(at(0, 0.3, 0.12), scaled(0.95, 1.35, 0.95)),
+      { dye: [0.62, 0.16, 0.05], gloss: 0.95 },
+    ],
     [ball(0.12, 8, 6), on(at(0, 0, 0.12), scaled(0.9, 1.3, 1)), { dye: [0.5, 0.12, 0.04], gloss: 0.9 }],
-    [ball(0.16, 9, 7), on(at(0, -0.26, 0.13), scaled(1.05, 1, 0.9)), { dye: [0.62, 0.16, 0.05], gloss: 0.95 }],
+    [
+      ball(0.16, 9, 7),
+      on(at(0, -0.26, 0.13), scaled(1.05, 1, 0.9)),
+      { dye: [0.62, 0.16, 0.05], gloss: 0.95 },
+    ],
   );
-  const legs = [0, 1].map((k) =>
+  const legs = [0, 1].map(
+    (k) =>
     make({ dim: false }, ...[-1, 1].flatMap((s) => [0.14, 0, -0.14].map((y, i) => { const f = ((i + (s > 0 ? 1 : 0) + k) % 2 ? 1 : -1) * 0.09; return [tube([[s * 0.08, y * 0.5, 0.1], [s * 0.26, y + f * 0.5, 0.2], [s * 0.4, y * 1.9 + f, 0]], 0.028, 4), at(0, 0, 0), INK]; }))), // prettier-ignore
   );
   const coin = make({ dim: false }, [peg(0.34, 0.1, 14, 0.03), tilt(PI / 2), { kind: METAL, dye: [1, 0.76, 0.26], gloss: 0.8 }]); // prettier-ignore
-  const sign = [0, 1, 2, 3].map((i) =>
+  const sign = [0, 1, 2, 3].map(
+    (i) =>
     make({ dim: false },
       [box(1, 0.4, 0.05, 0.02), at(0, 0.86, 0), { kind: PAPER, dye: [0.99, 0.93, 0.78], gloss: 0.3 }],
       ...[-1, 1].flatMap((s) => [[peg(0.035, 1.1, 8), at(s * 0.5, 0, 0), BRASS], [ball(0.075, 10, 7), at(s * 0.5, 1.14, 0), BRASS]]),
@@ -82,7 +92,11 @@ export function games(kit, shop, full) {
   );
   const dung = make({}, [ball(1, 20, 14), at(0, 0, 0), { kind: SHELL, hue: 0.36, gloss: 1, more: 0.5, tile: [4, 3], dye: (x, y) => [0.5 + 0.3 * sin(y * 9), 0.5, 0.5] }]), // prettier-ignore
     amber = make({ dim: false }, [ball(1, 14, 10, (x, y, z) => [x * (1 - 0.25 * y), y * 1.15, z * (1 - 0.25 * y)]), at(0, 0, 0), { kind: GEM, dye: [1, 0.62, 0.16], gloss: 1 }], [ball(0.3, 8, 6), on(at(0.05, -0.1, 0), scaled(1, 0.7, 0.7)), INK]), // prettier-ignore
-    trail = make({ after: true, dim: false }, [ball(1, 10, 7), at(0, 0, 0), { dye: [0.4, 1, 0.8], kind: LIGHT }]);
+    trail = make({ after: true, dim: false }, [
+      ball(1, 10, 7),
+      at(0, 0, 0),
+      { dye: [0.4, 1, 0.8], kind: LIGHT },
+    ]);
   // two horns that bend towards each other, their foot outside
   const horns = make({}, ...[-1, 1].map((s) => [tube(Array.from({ length: 12 }, (_, i) => { const t = i / 11; return [0.34 - 0.62 * t + 0.16 * sin(t * 5), s * (0.12 + 0.95 * sin(t * 2.0)), 0]; }), (v) => 0.17 * (1.12 - v), 9, { up: [0, 0, 1] }), at(0, 0, 0.1), { kind: SHELL, hue: 0.74, gloss: 1 }]), [ball(0.34, 14, 10), at(0.42, 0, 0.1), { kind: SHELL, hue: 0.62, gloss: 1 }]); // prettier-ignore
   const heap = make({ after: true, dim: false }, [sheet(1, 1), at(0, 0, 0), { kind: DUST, gloss: 0.6 }]),
@@ -101,11 +115,18 @@ export function games(kit, shop, full) {
     },
     change(next, h = 1) {
       if (!next) return void ((toy = null), (kind = ''));
-      toy = toyFor(next, { room: [h, 1], level: full ? 'full' : 'light', seed: 7, start: 3, gates: ['+10', 'x3'] });
+      toy = toyFor(next, {
+        room: [h, 1],
+        level: full ? 'full' : 'light',
+        seed: 7,
+        start: 3,
+        gates: ['+10', 'x3'],
+      });
       kind = { pop: 'fall', attract: 'crowd', pour: 'grains' }[next.motion] ?? 'rim';
       gone = [];
       c.clearRect(0, 0, paper.width, paper.height);
-      if (kind === 'fall') toy.letters.slice(0, 8).forEach((t, i) => t && letter(t, i, 0, 1, '#fff4d2', 0.92));
+      if (kind === 'fall')
+        toy.letters.slice(0, 8).forEach((t, i) => t && letter(t, i, 0, 1, '#fff4d2', 0.92));
       if (kind === 'crowd') toy.gates.forEach((q, i) => i < 4 && letter(q.text, i * 2, 1, 2, q.good ? '#17653a' : '#9c1e12', 0.94)); // prettier-ignore
       if (kind === 'fall' || kind === 'crowd') {
         gl.activeTexture(gl.TEXTURE0);
@@ -143,8 +164,8 @@ export function games(kit, shop, full) {
         const tile = (m, what, open) => {
           shop.put(plate, m);
           for (const s of [-1, 1]) {
-            const q = open ? on(m, at(0, 0.4, 0.1), roll(s * open * 0.9), turn(-s * open * 0.7), at(0, -0.4, -0.1), scaled(s, 1, 1)) : on(m, scaled(s, 1, 1)); // prettier-ignore
-            shop.put(cases[what], q);
+            const q = open ? on(m, at(0, 0.4, 0.1), roll(s * open * 0.9), turn(-s * open * 0.7), at(0, -0.4, -0.1)) : m; // prettier-ignore
+            shop.put(cases[what][s > 0 ? 1 : 0], q);
           }
           if (!open) shop.put(faces[what], m);
         };
@@ -152,7 +173,13 @@ export function games(kit, shop, full) {
           const [x, y, a, size, what, life] = [b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4], b[i + 5]],
             S = size * H * 0.96;
           if (what < 8) tile(on(at(X(x), Y(y), r.z + S * 0.35), roll(a), tilt(-0.08), scaled(S)), what, 0);
-          else if (what === 8) shop.put(finger, on(at(X(x), Y(y) - S * 0.4, r.z + S), roll(a + 0.3), scaled(S)), [life, 0.1, 0, 0]);
+          else if (what === 8)
+            shop.put(finger, on(at(X(x), Y(y) - S * 0.4, r.z + S), roll(a + 0.3), scaled(S)), [
+              life,
+              0.1,
+              0,
+              0,
+            ]);
           else shop.put(guest, on(at(X(x), Y(y), r.z + S * 0.6), roll(a), scaled(S)));
         }
         for (const q of gone) {
@@ -160,7 +187,13 @@ export function games(kit, shop, full) {
             S = q.size * H,
             m = on(at(X(q.x) + (q.a - 0.5) * k * r.w * 0.8, Y(q.y) + k * k * H * 1.6, r.z + S * 0.4 + k * 5), roll((0.5 - q.a) * k * 1.5), tilt(0.5 * k), scaled(S)); // prettier-ignore
           tile(m, q.what, min(1, q.t * 5) * (0.8 + 0.2 * sin(t * 40)));
-          for (const s of [-1, 1]) shop.wing(on(m, at(s * 0.1, 0.2, 0.1), scaled(s * 0.07, 0.07, 0.07), tilt(PI / 2)), [1, 1, 0.8 * sin(t * 44 + q.a * 9), 0.9]);
+          for (const s of [-1, 1])
+            shop.wing(on(m, at(s * 0.1, 0.2, 0.1), scaled(s * 0.07, 0.07, 0.07), tilt(PI / 2)), [
+              1,
+              1,
+              0.8 * sin(t * 44 + q.a * 9),
+              0.9,
+            ]);
         }
       } else if (kind === 'crowd') {
         toy.gates.forEach((q, i) => {

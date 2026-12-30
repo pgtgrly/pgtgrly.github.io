@@ -126,7 +126,10 @@ export function grid(nu, nv, where, { round = false, flip = false, skin = (u, v)
   for (let j = 0; j < nv; j++)
     for (let k = 0; k < nu; k++) {
       const q = j * w + k;
-      f.set(flip ? [q, q + w, q + 1, q + 1, q + w, q + w + 1] : [q, q + 1, q + w, q + 1, q + w + 1, q + w], i);
+      f.set(
+        flip ? [q, q + w, q + 1, q + 1, q + w, q + w + 1] : [q, q + 1, q + w, q + 1, q + w + 1, q + w],
+        i,
+      );
       i += 6;
     }
   if (flip) for (let q = 0; q < n.length; q++) n[q] = -n[q];
@@ -149,8 +152,7 @@ export const ball = (r = 1, around = 18, high = 12, bend = (x, y, z) => [x, y, z
   grid(
     around,
     high,
-    (u, v) =>
-      bend(r * sin(v * PI) * sin(u * TAU), r * cos(v * PI), r * sin(v * PI) * cos(u * TAU)),
+    (u, v) => bend(r * sin(v * PI) * sin(u * TAU), r * cos(v * PI), r * sin(v * PI) * cos(u * TAU)),
     { round: true, flip: true },
   );
 // A body along z, from z0 to z1. For v from 0 to 1: how wide it is to each side, how high, how deep. `edge`: 1 is an ellipse, less

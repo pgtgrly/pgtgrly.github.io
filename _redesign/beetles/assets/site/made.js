@@ -40,14 +40,14 @@ vec3 spots(vec3 d, float many, float size, float seed) {
 }
 vec3 dawn(vec3 d, float later) {
   float h = max(d.y, 0.), front = pow(max(0., dot(normalize(vec3(d.x, 0., d.z)), vec3(0., 0., -1.))), 2.);
-  vec3 c = mix(mix(vec3(.20, .34, .50), vec3(.52, .62, .80), later), mix(vec3(.018, .07, .20), vec3(.10, .24, .52), later), smoothstep(0., .62, h));
-  vec3 glow = mix(vec3(1.5, .66, .34), vec3(3.4, 1.9, .72), later);
-  c += glow * (exp(-h * mix(8., 6., later)) * .8 + exp(-h * 3.2) * .34) * (.22 + .78 * front);
+  vec3 c = mix(mix(vec3(.14, .30, .46), vec3(.62, .34, .38), later), mix(vec3(.010, .055, .20), vec3(.05, .13, .42), later), smoothstep(0., .5, h));
+  vec3 glow = mix(vec3(2.1, .66, .24), vec3(2.7, .98, .24), later);
+  c += glow * (exp(-h * mix(7., 6., later)) * .8 + exp(-h * 3.4) * mix(.13, .16, later)) * (.18 + .82 * front);
   // long thin clouds that are lit from below
   float bar = cloudy(vec3(d.x / (h + .22) * 1.1, h * 13., d.z / (h + .22) * .5) + 2.);
-  bar = smoothstep(.46, .72, bar) * smoothstep(.02, .16, h) * smoothstep(.85, .35, h);
-  c = mix(c, mix(vec3(.75, .30, .32), vec3(2.6, 1.25, .8), later) * (.35 + .9 * front) + vec3(.05, .07, .13), bar * .75);
-  if (later > 0.) { float s = max(0., dot(d, normalize(vec3(-.10, .13, -1.)))); c += vec3(4., 2.7, 1.2) * (pow(s, 900.) * 3. + pow(s, 40.) * .5 + pow(s, 7.) * .16); }
+  bar = smoothstep(.53, .76, bar) * smoothstep(.02, .16, h) * smoothstep(.85, .35, h);
+  c = mix(c, mix(vec3(.80, .27, .27), vec3(1.9, .62, .40), later) * (.2 + .9 * front) + vec3(.05, .07, .13), bar * .75);
+  if (later > 0.) { float s = max(0., dot(d, normalize(vec3(-.10, .13, -1.)))); c += vec3(4., 2.4, .9) * (pow(s, 900.) * 3. + pow(s, 40.) * .5 + pow(s, 8.) * .10); }
   float far1 = grown(d, -.02, .14, 1.), near = grown(d, -.12, .30, 2.4);
   c = mix(c, mix(vec3(.085, .16, .20), vec3(.42, .36, .36), later) + glow * front * .13, far1 * .9);
   c = mix(c, mix(vec3(.006, .032, .034), vec3(.05, .085, .05), later), near * smoothstep(.45, -.15, d.y));
@@ -225,7 +225,13 @@ export function made(kit) {
         gl.disable(gl.BLEND);
         gl.disable(gl.DEPTH_TEST);
         gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, t, 0);
+        gl.framebufferTexture2D(
+          gl.FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          gl.TEXTURE_CUBE_MAP_POSITIVE_X + i,
+          t,
+          0,
+        );
         gl.viewport(0, 0, size, size);
         const [mid, right, up] = FACES[i];
         kit.use(sky, { mid, right, up, hour });

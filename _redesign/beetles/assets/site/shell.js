@@ -17,10 +17,14 @@ const NU = 34,
   BEND = PI * 0.53, // how far they reach round the body
   THICK = 0.2;
 
-const wide = (s) => WIDE * (s < 0.44 ? 1 - 0.15 * ((0.44 - s) / 0.44) ** 2.2 : max(0, 1 - ((s - 0.44) / 0.56) ** 3.1) ** 0.52);
-const high = (s) => HIGH * (s < 0.4 ? 1 - 0.2 * ((0.4 - s) / 0.4) ** 2 : max(0, 1 - ((s - 0.4) / 0.6) ** 2.8) ** 0.5);
+const wide = (s) =>
+  WIDE * (s < 0.44 ? 1 - 0.15 * ((0.44 - s) / 0.44) ** 2.2 : max(0, 1 - ((s - 0.44) / 0.56) ** 3.1) ** 0.52);
+const high = (s) =>
+  HIGH * (s < 0.4 ? 1 - 0.2 * ((0.4 - s) / 0.4) ** 2 : max(0, 1 - ((s - 0.4) / 0.6) ** 2.8) ** 0.5);
 // each of the two has a back of its own, so that a valley lies between them
-const swell = (s, t) => 0.62 * sin(PI * min(1, s * 1.05 + 0.14)) * (0.5 - 0.5 * cos(2 * PI * min(1, t * 1.4))) - 0.34 * Math.exp(-((t / 0.1) ** 2));
+const swell = (s, t) =>
+  0.62 * sin(PI * min(1, s * 1.05 + 0.14)) * (0.5 - 0.5 * cos(2 * PI * min(1, t * 1.4))) -
+  0.34 * Math.exp(-((t / 0.1) ** 2));
 export function skin(s, t) {
   const a = t * BEND,
     c = cos(a),
@@ -93,7 +97,11 @@ export function wingCase(side) {
       const t = max(0, min(1, (k - 2) / NU)),
         [x, y, z] = skin(s, t),
         m = 1 - THICK / WIDE;
-      return put([x * m + (k < 3 ? 0.05 : 0), y - THICK * (k === 1 ? 0.55 : 1), FRONT + (z - FRONT) * 0.985 + 0.05]);
+      return put([
+        x * m + (k < 3 ? 0.05 : 0),
+        y - THICK * (k === 1 ? 0.55 : 1),
+        FRONT + (z - FRONT) * 0.985 + 0.05,
+      ]);
     },
     { flip: side < 0, skin: (u, v) => [u * 6, v * 9] },
   );
@@ -176,7 +184,15 @@ export function relief(kit, sheet) {
         for (let i = 0; i <= NU; i++) {
           const t = i / NU,
             edge = j === 0 ? -0.01 : j === NV ? 1.01 : j / NV;
-          data.push(0.5 + side * t * 0.5, edge, side * across[j][i], along[j], max(0.5, across[j][NU]), side, t);
+          data.push(
+            0.5 + side * t * 0.5,
+            edge,
+            side * across[j][i],
+            along[j],
+            max(0.5, across[j][NU]),
+            side,
+            t,
+          );
         }
     for (const k of [0, 1])
       for (let j = 0; j < NV; j++)

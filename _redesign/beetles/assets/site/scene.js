@@ -9,7 +9,14 @@ import { world } from './world.js';
 
 const canvas = document.querySelector('canvas.world');
 const held = new URLSearchParams(location.search).has('u');
-if (await surface(canvas, { depth: true, colour: false, antialias: level.now === 'full', preserveDrawingBuffer: held }))
+if (
+  await surface(canvas, {
+    depth: true,
+    colour: false,
+    antialias: level.now === 'full',
+    preserveDrawingBuffer: held,
+  })
+)
   start().catch((error) => {
     document.documentElement.classList.remove('js', 'lit', 'developing');
     console.error(error);

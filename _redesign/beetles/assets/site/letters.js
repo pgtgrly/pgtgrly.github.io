@@ -62,7 +62,8 @@ export function* lettered(rows, { w, h, box, wide, high, gap = 0.17, apart = 0.3
   const widest = max(...all.map((r) => c.measureText(r).width));
   all.forEach((row, i) => {
     const reach = (wide / 2) * min(1, max(0.8, (c.measureText(row).width / widest) * 1.16)),
-      base = (box[3] / 2 - (all.length * high + (all.length - 1) * apart) / 2 + (i + 1) * high + i * apart) * per,
+      base =
+        (box[3] / 2 - (all.length * high + (all.length - 1) * apart) / 2 + (i + 1) * high + i * apart) * per,
       middle = Math.ceil(row.length / 2);
     [row.slice(0, middle), row.slice(middle)].forEach((part, k) => {
       if (!part) return;

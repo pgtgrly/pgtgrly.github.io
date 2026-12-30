@@ -64,7 +64,15 @@ export function drawer({ cabinet, bugs, play }, s, view) {
       t = page(li.querySelector('a')),
       x = t.x - 13;
     paper(x, r.y + 2, r.x + r.w - x, r.h - 4);
-    five.push({ x: (r.x + x) / 2, y: r.y + r.h / 2, r: min(x - r.x - 4, r.h * 1.05) * 0.5, kind: i, hue: 0.5, id: i, out: 99 });
+    five.push({
+      x: (r.x + x) / 2,
+      y: r.y + r.h / 2,
+      r: min(x - r.x - 4, r.h * 1.05) * 0.5,
+      kind: i,
+      hue: 0.5,
+      id: i,
+      out: 99,
+    });
   });
   const plate = page(f3.e.querySelector('[data-plate]'));
   paper(plate.x, plate.y - 2, plate.w, plate.h + 4);

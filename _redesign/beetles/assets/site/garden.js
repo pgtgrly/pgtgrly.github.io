@@ -66,9 +66,35 @@ export function garden(shop, fine) {
       hue: dice(),
       grass: dice() > 0.7,
     }));
+  // what floats about: pollen in the sun, fireflies when it is dark
+  const specks = Array.from({ length: fine ? 90 : 34 }, () => [dice(), dice(), dice(), dice() * 9]);
   return {
+    // wind: 1 while the wings start and blow the dust off everything
+    float({ lens }, t, { pollen = 0, flies = 0, wind = 0 }) {
+      specks.forEach(([a, b, c, d], i) => {
+        const far = 4 + c * 22,
+          x = ((((a + 0.02 * sin(t * 0.4 + d) + t * 0.006) % 1) + 1) % 1) * 2 - 1,
+          y = ((((b - t * 0.008 + 0.02 * sin(t * 0.6 + d * 2)) % 1) + 1) % 1) * 2 - 1;
+        const p = [x * lens[0] * far * 1.1, y * lens[1] * far * 1.1, -far];
+        if (pollen) shop.mote(...p, (0.05 + 0.10 * (i % 3)) * (far / 14), [1, 0.92, 0.55], pollen * (0.35 + 0.3 * sin(t + d)), 0); // prettier-ignore
+        if (flies && i % 2)
+          shop.mote(...p, 0.5 * (far / 14), [0.85, 1, 0.3], flies * max(0, sin(t * 0.9 + d * 4)) ** 3, 0);
+        if (wind > 0) {
+          // everything that lay on the glass flies at us
+          const k = (c + t * 1.4 + a) % 1,
+            q = 26 * (1 - k) + 1.5;
+          shop.mote((a - 0.5) * 9 * (0.4 + k), (b - 0.6) * 7 * (0.4 + k), -q, 0.05 + 0.1 * a, [0.95, 0.85, 0.6], wind * min(1, k * 4) * 0.7, 3); // prettier-ignore
+        }
+      });
+    },
     hills(m, t) {
-      for (const [x, y, z, w, h, l, hue] of [[-11.2, -2.6, -4, 6.4, 5.2, 9, 0.05], [11.6, -2.8, -6, 6.6, 5.0, 9, -0.06], [-5.4, -3.6, -17, 8, 6.2, 9, 0.02], [7.6, -4.2, -19, 9, 7.2, 9, 0.1]]) // prettier-ignore
+      for (const [x, y, z, w, h, l, hue] of [
+        [-11.2, -2.6, -4, 6.4, 5.2, 9, 0.05],
+        [11.6, -2.8, -6, 6.6, 5.0, 9, -0.06],
+        [-5.4, -3.6, -17, 8, 6.2, 9, 0.02],
+        [7.6, -4.2, -19, 9, 7.2, 9, 0.1],
+      ])
+        // prettier-ignore
         shop.put(hill, on(m, at(x, y, z), scaled(w, h, l)), [1, 0, hue + 0.01 * sin(t * 0.2), 0]);
       shop.put(moss, on(m, at(0, -8.4, -4), scaled(60, 4.6, 46)));
     },
@@ -87,7 +113,13 @@ export function garden(shop, fine) {
         if (here < 0.02) continue;
         const x = l.side * (l.x + 0.4 * q) * (lens[0] * far * 0.55 + 1.2),
           y = l.y * lens[1] * far * 0.4 - 0.5,
-          m = on(at(x, y, -far), roll(l.a), turn(l.b), tilt(l.b * 0.7), scaled(l.size * 1.5, l.size * 2.6, l.size * 1.6));
+          m = on(
+            at(x, y, -far),
+            roll(l.a),
+            turn(l.b),
+            tilt(l.b * 0.7),
+            scaled(l.size * 1.5, l.size * 2.6, l.size * 1.6),
+          );
         shop.put(l.grass ? blade : near, m, [here, blur * (0.12 + 0.55 * max(0, 1 - q * 2.4)), hue, l.hue]);
       }
     },
