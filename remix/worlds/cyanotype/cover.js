@@ -180,7 +180,7 @@ const width=Math.ceil(w*d),
 height=Math.ceil(h*d);
 if(sheet.width!==width)sheet.width=width;
 if(sheet.height!==height)sheet.height=height;
-const image=sheet.getContext('2d',{willReadFrequently:true});
+const image=sheet.getContext('2d');
 image.setTransform(d,0,0,d,0,0);
 image.clearRect(0,0,width/d,height/d);
 ornaments(image,state,stamp,variant);

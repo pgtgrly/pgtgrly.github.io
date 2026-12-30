@@ -17,7 +17,9 @@ export const scene=new T.Scene(),
 cam=new T.PerspectiveCamera(50,1,0.06,90),
 small=root.clientWidth<700,
 narrow=root.clientWidth/innerHeight<0.82,
-P=draw(narrow,small),
+
+raised=!narrow?0:innerHeight<780?4:2,
+P=draw(narrow,small,raised),
 name=P.name,
 mid=name.mid;
 export const hall=build(scene,P),

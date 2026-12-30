@@ -2,7 +2,6 @@
 // The studio's wall: a pufferfish for a bomb, Botch who lights it, Fetch who keeps watch, and the pool below.
 // In the pool swim the letters of the featured app. For any other app a flounder comes in and grows that app's picture on its back.
 import { apps } from './apps.js';
-import { outline } from './marks.js';
 import { before, after, speller } from './speller.js';
 import { V3 } from './coat.js';
 import { $, S, still, held, pin } from './set.js';
@@ -77,28 +76,14 @@ export function bang() {
 /* ---------- which app is in the pool ---------- */
 let shown = apps.app,
   flat = !boxfish || shown !== speller;
-// Use the printed puffer while the first fish is being carved. A late arrival from
-// the previous selection cannot hide the new picture or show the wrong mark.
-const pool = $('.pool'),
-  stamp = $('.shoal .puffer > path');
+// Only the fish of this app is carved. The other one waits until somebody asks for it.
 function choose() {
-  if (!stamp) return;
   const next = flat ? flounder : boxfish;
   for (const c of [boxfish, flounder])
     if (c) {
       c.selected = c === next;
       c.asleep = !c.selected && !c.w;
-      c.drawn = null;
     }
-  if (!next) return;
-  if (next.ready === 2 && !next.a.away && pool.classList.contains('stocked')) return;
-  stamp.setAttribute('d', outline(shown));
-  pool.classList.remove('stocked');
-  next.drawn = (c) => {
-    if (c !== next || (flat ? c.a.in < 0.55 : c.a.off > 0.45)) return;
-    pool.classList.add('stocked');
-    c.drawn = null;
-  };
 }
 choose();
 // The next coat swims over the reaction, with its colour and scales intact.

@@ -248,6 +248,18 @@ export function quarry(kit, level) {
     kit.drop(high);
     const sky = kit.target(1024, 256);
     yield* strips(sky, 2, () => kit.use(heaven, {}));
-    return { rock, sky };
+    // how high the teeth of its edge are, for those who walk on it. Ask only when the card has finished
+    const row = (v) => {
+      const line = new Uint8Array(size * 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, rock.f);
+      gl.readPixels(0, Math.floor(v * size), size, 1, gl.RGBA, gl.UNSIGNED_BYTE, line);
+      return (x) => line[(Math.floor((x - Math.floor(x)) * size) % size) * 4 + 2] / 255;
+    };
+    const teeth = () => {
+      const a = row(0.31),
+        b = row(0.77);
+      return (x) => 5.5 * a(x / 61) + 2.2 * b(x / 17);
+    };
+    return { rock, sky, teeth };
   };
 }

@@ -10,6 +10,7 @@ look: {"name": "morphogen", "first_ink": "#000", "title": "Animal skins", "says"
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/morphogen/main.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
 <link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/worlds/morphogen/window.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
@@ -47,7 +48,6 @@ look: {"name": "morphogen", "first_ink": "#000", "title": "Animal skins", "says"
     <p class="after aside look moves" role="status"></p>
   </div>
   <div class="pool" data-cast="boxfish flounder botch fetch">
-    {% if game %}<div class="shoal">{% include remix/worlds/morphogen/puffer.html %}</div>{% endif %}
     {% if spell_later %}{% assign spelt = spell_later | split: "" %}<p class="five" data-speller aria-hidden="true">{% for c in spelt %}<b>{{ c }}</b>{% endfor %}</p>{% endif %}
     {% if game %}<div class="copy">{% include remix/apps-start.html %}{% for game in apps %}{% include remix/app.html %}<div class="app">{% include remix/worlds/morphogen/puffer.html %}<h3>{{ game.name }}</h3>
       <p class="lede">{{ game_line }}</p>

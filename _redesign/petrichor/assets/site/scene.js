@@ -15,6 +15,9 @@ const STILL = query.has('still'),
   CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FIRST_DROP = 1.3; // seconds of dry stone before the rain
 const GUST = 2.7; // seconds the first gust takes to cross the name
+// Whoever opens the page at the top sees the stone dry, and a squall that crosses it and brings up the name
+const DRY = 0.3; // seconds of it before the first drop
+const SQUALL = 1.6; // seconds this gust takes: it has less time, and more of its drops fall where it has just arrived
 const DRIES = 10; // seconds at the end before the animal dries and wakes
 const DENSITY = 330; // drops to a square metre in a second of steady rain
 // the storm, stop by stop. It begins as a shower with a low sun still behind it, so all that is wet shines; then the cloud closes
@@ -87,6 +90,8 @@ const s = {
   sunAt: [-0.5, 0.6, 0.62],
   gleam: 0,
   over: 0,
+  opening: false,
+  gust: GUST,
   letters: 0,
   swap: -99,
   needle: 3.68,
@@ -236,17 +241,18 @@ function rainOn(dt) {
   }
 
   const since = s.t - FIRST_DROP,
-    gust = clamp(since / GUST),
-    first = s.over ? 1 : gust,
-    eager = s.over ? 1 : mix(3.4, 1, smooth(0.8, 2, since / GUST)),
+    gust = clamp(since / s.gust),
+    // whoever scrolls on during the opening has the rain everywhere at once
+    first = s.over || (s.opening && s.u > 0.08) ? 1 : gust,
+    eager = s.over && !s.opening ? 1 : mix(3.4, 1, smooth(0.8, 2, since / s.gust)),
+    front = () => gust * 1.5 - 0.25 + (dice() - 0.5) * 0.5,
     n = Math.min(6000, s.rain * dt * DENSITY * eager * area),
     show = Math.min(1, (1100 * dt) / Math.max(1, n));
   const drop = (x, y, seen) => {
     // the first gust comes from the left, and crosses the name in a ragged line
     if (first < 1) {
-      const f = (x - floor.text.x) / floor.text.w + 0.5,
-        edge = gust * 1.5 - 0.25 + (dice() - 0.5) * 0.5;
-      if (f > edge && dice() > 0.02 * gust) return;
+      const f = (x - floor.text.x) / floor.text.w + 0.5;
+      if (f > front() && dice() > 0.02 * gust) return;
     }
     if (s.keep[2] > 0 && Math.hypot(x - s.keep[0], y - s.keep[1]) < s.keep[2] * 0.92) return;
     const r = 0.011 + dice() ** 2 * 0.021,
@@ -263,7 +269,11 @@ function rainOn(dt) {
       if (dice() < 0.12) sound.play('drop', { pan: side(x, y), gain: 0.4 + r * 26, wait: 0.4, gap: 0.045 });
     } else land(x, y, r, wet);
   };
-  for (let i = 0; i < n; i++) drop(mix(x0, x1, dice()), mix(y0, y1, dice()), dice() < show);
+  for (let i = 0; i < n; i++) {
+    const here = s.opening && first < 1 && i % 2, // in the squall every second drop falls just behind its edge
+      x = here ? floor.text.x + (front() - dice() * 0.3 - 0.5) * floor.text.w : mix(x0, x1, dice());
+    drop(clamp(x, 0, W), mix(y0, y1, dice()), dice() < show);
+  }
   for (let i = 0, m = n * 0.35; i < m; i++) drop(dice() * W, dice() * H, false);
   return fallen.subarray(0, count);
 }
@@ -588,7 +598,8 @@ function advance(dt, more = false) {
     wet = s.t > FIRST_DROP || s.over,
     ease = (key, goal, rate) => (s[key] = CALM ? goal : toward(s[key], goal, rate, dt));
   if (u > 0.4) s.over = Math.max(s.over, 1);
-  ease('rain', wet ? along(STORM.rain, u) : 0, 1.6);
+  s.opening &&= s.t - FIRST_DROP < 2 * s.gust;
+  ease('rain', wet ? along(STORM.rain, u) : 0, s.opening ? 6 : 1.6);
   ease('storm', wet ? along(STORM.storm, u) : 0.05, 0.75);
   ease('sunny', wet ? along(STORM.sunny, u) : 1, 1.0);
   s.dark = along(STORM.dark, u);
@@ -885,6 +896,10 @@ async function start() {
     if (pace.seen === 1) page.classList.add('lit');
     pending = requestAnimationFrame(frame);
   };
+  if (scrollY < 10) {
+    Object.assign(s, { opening: true, gust: SQUALL, t: FIRST_DROP - DRY, rain: 0, wetness: 0 });
+    court.time = 1; // the patch that is wet from the start is only for a court nobody has seen dry (see water.js)
+  }
   s.u = readScroll();
   shadeWords(0);
   let pending = requestAnimationFrame(frame);

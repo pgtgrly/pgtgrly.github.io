@@ -1,440 +1,669 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 @import url('/assets/site/folio.css');
-/* Sun-bleached railway stock. The ticket punches open on the landscape below. */
+/* The words stand on things that belong to the railway. All of those are made here, so that they are there without a scene
+   as well. Only the clouds of the fourth stop are the scene's. */
 :root {
-  --bg: #fff4d5;
+  --bg: #fff4d9;
   --ink: #102f42;
   --link: #9d281b;
-  --body: 'Trebuchet MS', Avenir, system-ui, sans-serif;
-  --head: 'Big Shoulders', Impact, 'Arial Narrow', sans-serif;
-  --head-w: 850;
-  --line: #c1ae81;
+  --focus: #bc2e1b;
+  --line: #c9b78c;
+  --tint: #ecdcb2;
   --code-bg: #102d41;
   --code-ink: #fff1cd;
-  --tint: #ecdcb2;
-  --focus: #bc2e1b;
-  --aside-ink: #6d4630;
-  --aside-size: 0.95rem;
-  --aside-gap: 1rem;
-  --exits-side: 4.5vw;
-  --exits-weight: 650;
-  --exits-ink: #fff5d5;
-  --exits-gap: clamp(1.4rem, 2.6vw, 3.2rem);
-  --exits-size: 1rem;
-  --edge: clamp(6px, 1vw, 14px);
-}
-html {
-  scroll-padding-top: 0;
+  --body: 'Rambla', 'Trebuchet MS', system-ui, sans-serif;
+  --head: 'Big Shoulders', Impact, 'Arial Narrow', sans-serif;
+  --head-w: 850;
+  --app-size: 46px;
 }
 .front {
-  background: #124260;
+  --bg: #124260;
+  --ink: #fff5dc;
+  --link: #ffd894;
+  --focus: #ffd267;
+  --line: #ffe9bd47;
+  --soft: #f6e3bd;
+  --veil: 12 40 58;
+  --aside-size: 1rem;
+  --aside-ink: #ffd894;
+  --aside-mark: #ffc060;
+  --aside-w: 34ch;
+  --exits-face: var(--body);
+  --exits-ink: #fff5d8;
+  --exits-gap: clamp(1.2rem, 2.6vw, 3.2rem);
+  --exits-side: clamp(1rem, 4.4vw, 5rem);
+  --exits-size: 1.04rem;
+  --exits-weight: 700;
+  --way: 62svh;
+  background: var(--bg);
   color: var(--ink);
-  font-size: clamp(1rem, 1.22vw, 1.21rem);
-  line-height: 1.46;
   isolation: isolate;
+  font-size: clamp(1.09rem, 1.26vw, 1.34rem);
+  line-height: 1.42;
 }
 .front .world {
   position: fixed;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100svh;
-  z-index: -2;
-  pointer-events: none;
-}
-.front::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  /* The handbill travels in front of its border while the page turns. */
   z-index: -1;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
   pointer-events: none;
-  box-shadow: inset 0 0 0 var(--edge) #ffedc4;
 }
-.front::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9;
-  opacity: 0.2;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0H170V170H0Z' filter='url(%23n)' opacity='.74'/%3E%3C/svg%3E");
+.lit .front .world {
+  visibility: visible;
+}
+.front :where(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.front :where(a, button):hover {
+  text-decoration-thickness: 2px;
 }
 .front :is(ul, ol) {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.front p,
-.front h1,
-.front h2,
-.front h3 {
+.front :is(p, h1, h2, h3) {
   margin: 0;
 }
 .front :is(p, li) {
   text-wrap: pretty;
 }
-.front a {
-  color: var(--link);
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.17em;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  min-width: 44px;
-  font-weight: 670;
-}
-.front a:hover {
-  color: #153554;
-}
-.front button {
-  font: inherit;
-  min-height: 44px;
-  cursor: pointer;
-}
-.stop {
-  position: relative;
-  min-height: 100svh;
-}
-.poster {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  color: #fff5d6;
-}
-.poster h1 {
-  font: 890 min(14.5vw, 25svh)/0.98 var(--head);
-  letter-spacing: 0.018em;
-  text-transform: uppercase;
-  text-align: center;
-  min-width: 0;
-  padding: 0.2em 0;
-  display: grid;
-  place-content: center;
-}
-.lit .poster h1 {
-  color: transparent;
-}
-.slope {
-  text-align: center;
-  padding: 1.6rem 1.6rem clamp(2rem, 4.3svh, 4rem);
-  background: linear-gradient(
-      transparent,
-      #092d41e6 1.4rem,
-      #092c42 82%,
-      #092c42 calc(100% - var(--edge)),
-      transparent calc(100% - var(--edge))
-    )
-    center / calc(100% - var(--edge) * 2) 100% no-repeat;
-  --aside-ink: #ffd799;
-  --aside-mark: #ffd799;
-  --aside-side: auto;
-  --aside-gap: 0.6rem;
-  --aside-size: 1rem;
-}
-.slope p:first-child {
-  text-wrap: balance;
-  margin: auto;
-  font-size: clamp(1.17rem, 1.55vw, 1.65rem);
-  font-weight: 570;
-  line-height: 1.28;
-  max-width: 64ch;
-}
-main .stop,
-footer.stop {
-  display: grid;
-  grid-template-columns: 4.8fr minmax(24rem, 4fr);
-  align-items: center;
-  padding: clamp(2.2rem, 6svh, 5rem) max(4vw, calc((100vw - 115rem) / 2));
-  gap: 2.4vw;
-}
-.stop.carriage,
-.stop.summit {
-  grid-template-columns: minmax(24rem, 4fr) 4.8fr;
-}
-:is(.carriage, .summit) .picture {
-  order: 2;
-}
-.picture {
-  height: 82svh;
-  pointer-events: none;
-}
-.ticket {
-  position: relative;
-  color: #112e40;
-  background-color: #fff0ca;
-  background-image:
-    linear-gradient(102deg, transparent 43%, #dbb87635 87%),
-    repeating-linear-gradient(92deg, #fffaec08 0px, #fffaec26 1px, transparent 1px, transparent 4px);
-  padding: clamp(2.1rem, 2.9vw, 4rem) clamp(1.85rem, 3vw, 4.5rem);
-  border-block: 0.66rem solid #e45132;
-  box-shadow:
-    0 0.52rem 0 #0b263787,
-    0 0.94rem 1.7rem #021d3250;
-}
-.ticket::before,
-.ticket::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0.52rem;
-  border: 1px solid #163c4a99;
-}
-.ticket::after {
-  inset: 0.71rem;
-  border-color: #163c4a5e;
-}
-.ticket h2,
-.ticket h3 {
-  font: 860 clamp(3.2rem, 5vw, 5.65rem)/1 var(--head);
-  text-transform: uppercase;
-  letter-spacing: 0.006em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.ticket h2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.35em;
-  padding-bottom: 0.18em;
-  border-bottom: 3px solid #1b3c49;
-  margin-bottom: 0.26em;
-}
-.ticket h2::after {
-  content: '';
-  width: 1.25em;
-  aspect-ratio: 1;
-  flex: none;
-  background: center/contain no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23be4028'%3E%3Ccircle cx='40' cy='40' r='37' stroke-width='3'/%3E%3Ccircle cx='40' cy='40' r='31' stroke-dasharray='2 3' stroke-width='2'/%3E%3Cpath d='M16 55L38 20L46 34L51 30L65 55ZM31 32L35 37L40 32L46 46L51 38L58 43M22 60H58' stroke-linejoin='round' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
-  transform: rotate(9deg);
-}
-.carriage h2 {
-  font-size: clamp(2.2rem, 3vw, 4rem);
-  overflow-wrap: normal;
-  display: block;
-}
-.carriage h2::after {
+.front .live,
+.picture,
+.room {
   display: none;
 }
-.ticket h3 {
-  font-size: clamp(1.75rem, 2.4vw, 3rem);
-}
-.ticket p + p {
-  margin-top: 0.36rem;
-}
-.ticket .trains {
-  margin-top: 0.7rem;
-  border-top: 2px dotted #40616b8c;
-}
-.trains li {
-  border-bottom: 1px solid #c9b58b;
-}
-.trains li a {
+:is(.lit, .developing) .front .live,
+:is(.lit, .developing) .picture {
   display: block;
-  padding: 0.62rem 0;
-  line-height: 1.28;
-}
-.trains li span {
-  display: block;
-  font-size: max(0.852em, 0.91rem);
-  font-weight: 570;
-  color: #294c5b;
-  margin-top: 0.24rem;
-  text-decoration: none;
-}
-.trains + a {
-  margin-top: 0.54rem;
-}
-.dispatch,
-.places,
-.ticket .places {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 1.2rem;
-  margin-top: 0.58rem;
-}
-.ticket button {
-  background: #193e4d;
-  color: #fff2cd;
-  padding: 0.48rem 0.84rem;
-  border: 0;
-  font-weight: 650;
-}
-.ticket button:hover {
-  background: #943622;
-}
-.ticket .apps {
-  margin-top: 0.86rem;
-  border-top: 2px dashed #a29066;
-  padding-top: 0.95rem;
-}
-.ticket .app {
-  min-width: 0;
-}
-.ticket .app p {
-  margin-top: 0.34rem;
 }
 
-.ticket .apps-nav {
-  margin: 0.7rem auto 0;
-  display: none;
-  flex-wrap: wrap;
+/* ---- the first stop: the two halves of the name are the two cars ---- */
+.valley {
+  display: grid;
+  grid-template-rows: auto minmax(7rem, 1fr) auto;
+  min-height: 100svh;
+}
+.valley h1 {
+  display: grid;
+  align-content: center;
+  gap: 0.1em;
+  padding: 0 5vw;
+  font: 900 min(24vw, 21svh)/0.95 var(--head);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.valley h1 span:nth-child(1) {
+  text-align: right;
+}
+.lit .valley h1 {
+  color: transparent;
+}
+/* the sky is dark behind the menu, whatever clouds pass there */
+.lit .valley::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 6.5rem;
+  background: linear-gradient(#0a3049d9, #0a304999 45%, transparent);
+  pointer-events: none;
+}
+.caption {
+  position: relative;
+  box-sizing: border-box;
+}
+.first {
+  --aside-gap: 0.1rem;
+}
+.first > p:first-child {
+  font-size: clamp(1.22rem, 1.7vw, 1.8rem);
+  line-height: 1.26;
+  max-width: 30ch;
+}
+.front [data-tap] {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  line-height: 1.3;
+}
+.front [data-tap]:hover {
+  text-decoration-style: solid;
+}
+.front p.aside:has(button[data-tap]) {
+  width: fit-content;
+}
+
+/* ---- what the words stand on ---- */
+/* an enamel sign: two lines around it and a screw in each corner */
+.enamel {
+  --bolt: radial-gradient(circle, #ffe9b8 0 2.5px, #0a2a3f 3px 4.5px, transparent 5px);
+  background:
+    var(--bolt) 9px 9px / 12px 12px no-repeat,
+    var(--bolt) calc(100% - 9px) 9px / 12px 12px no-repeat,
+    var(--bolt) 9px calc(100% - 9px) / 12px 12px no-repeat,
+    var(--bolt) calc(100% - 9px) calc(100% - 9px) / 12px 12px no-repeat,
+    linear-gradient(172deg, #ffffff17 0 34%, transparent 34.2%),
+    #0f3f5e;
+  border: 3px solid #fff0cc;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 5px #0a2b41,
+    0 11px 0 #061c2c;
+}
+/* and a small one beside the line, where the cars meet */
+.passing {
+  position: relative;
+}
+.front .passing .plate {
+  position: absolute;
+  z-index: 1;
+  top: 103svh;
+  left: 4vw;
+  max-width: 15rem;
+  margin: 0;
+  padding: 0.1rem 0.9rem 0.1rem 2.5rem;
+  background: #0f3f5e;
+  border: 3px solid #fff0cc;
+  border-radius: 10px;
+  box-shadow: 0 6px 0 #061c2c;
+}
+/* the board of departures hangs from a beam that is wider than the window */
+.bridge {
+  overflow-x: clip;
+}
+.board {
+  background: repeating-linear-gradient(90deg, #ffffff0a 0 2px, transparent 2px 46px), #123447;
+  border: 9px solid #8c4a28;
+  border-top-width: 0;
+  box-shadow:
+    inset 0 0 0 2px #5d2d17,
+    0 9px 0 #061c2c;
+}
+.board::before,
+.board::after {
+  content: '';
+  position: absolute;
+  inset: -2.1rem -9px auto;
+  height: 1.1rem;
+}
+.board::before {
+  background:
+    radial-gradient(circle, #ffd894 0 2.5px, transparent 3px) 50% 50% / 38px 100%,
+    linear-gradient(#5b6d78 0 22%, #2f414d 22.4% 78%, #1b2a35 78.4%);
+  inset-inline: -40vw;
+}
+.board::after {
+  top: -1.1rem;
+  background:
+    repeating-linear-gradient(#f0b549 0 5px, #6d4715 5px 8px) 12% 0 / 5px 100% no-repeat,
+    repeating-linear-gradient(#f0b549 0 5px, #6d4715 5px 8px) 88% 0 / 5px 100% no-repeat;
+}
+.front .board h2 {
+  margin: 0;
+  background: #c33a22;
+  box-shadow: inset 0 -4px 0 #8e2413;
+}
+/* a ticket: torn off above and below, and punched */
+.ticket {
+  --ink: #12314a;
+  --link: #9d281b;
+  --focus: #9d281b;
+  color: var(--ink);
+  --teeth: conic-gradient(from 135deg at 50% 0, #000 25%, #0000 0) 50% 0 / 14px 8px repeat-x;
+  mask:
+    conic-gradient(from 135deg at 50% 0, #000 25%, #0000 0) 50% 100% / 14px 8px repeat-x,
+    conic-gradient(from -45deg at 50% 100%, #000 25%, #0000 0) 50% 0 / 14px 8px repeat-x,
+    radial-gradient(circle at calc(100% - 2.3rem) calc(100% - 2.5rem), #0000 9.5px, #000 10px) 0 8px / 100%
+      calc(100% - 16px) no-repeat;
+  background:
+    linear-gradient(#c33a22, #c33a22) 0 8px / 100% 9px no-repeat,
+    linear-gradient(#c33a22, #c33a22) 0 calc(100% - 8px) / 100% 9px no-repeat,
+    repeating-linear-gradient(-24deg, #f2dca9 0 2px, transparent 2px 13px),
+    #fff1cd;
+}
+/* the label that is tied to the crate */
+.tied {
+  --ink: #12314a;
+  --link: #9d281b;
+  --focus: #9d281b;
+  color: var(--ink);
+  background:
+    linear-gradient(#e2b64c, #e2b64c) 0 0 / 100% 7px no-repeat,
+    #fff1cd;
+  border-radius: 4px 4px 14px 14px;
+  box-shadow:
+    inset 0 0 0 2px #12314a22,
+    0 9px 0 #061c2c99;
+}
+.front .tied .app .imprint {
+  fill: #c33a22;
+}
+/* the signpost: one arrow for each way */
+/* its post goes into the ground below the window */
+.summit {
+  overflow: clip;
+}
+.signpost::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto -20svh calc(50% - 7px);
+  width: 14px;
+  background: linear-gradient(90deg, #6b7c86 0 34%, #38495a 34.5%);
+}
+.signpost > * {
+  position: relative;
+}
+.front .signpost h2 {
+  width: fit-content;
+  margin: 0 auto 0.35rem;
+  padding: 0.12em 0.5em 0.1em;
+  font-size: 2.2rem;
+  color: #fff1cd;
+  background: #c33a22;
+  border: 3px solid #fff1cd;
+  border-radius: 8px;
+}
+.front .signpost .places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 0;
+  border: 0;
+}
+.front .signpost .places a {
+  --tip: 17px;
+  box-sizing: border-box;
+  width: 100%;
   justify-content: center;
+  color: #10222e;
+  background: linear-gradient(#ffd257 0 52%, #f7bb35 52.5%);
+  text-decoration: none;
 }
-.ticket .apps {
-  --app-size: 46px;
-  --app-dot: 10px;
-  --app-w: 0;
+.front .signpost .places a:hover {
+  text-decoration: underline 2px;
 }
-.ticket .one-by-one .apps-nav {
+.front .signpost .places :is(li:nth-child(odd) a, a:nth-of-type(odd):not(li a)) {
+  clip-path: polygon(var(--tip) 0, 100% 0, 100% 100%, var(--tip) 100%, 0 50%);
+}
+.front .signpost .places :is(li:nth-child(even) a, a:nth-of-type(even):not(li a)) {
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+}
+.front .signpost .places > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.front .signpost .return-rows {
+  grid-template-columns: 0.86fr 1.14fr;
+  margin: 5px 0 0;
+}
+.front .signpost .return-rows a {
+  background: linear-gradient(#fff6e0 0 52%, #f3e2bb 52.5%);
+}
+.front .signpost .aside {
+  margin: 5px auto 0;
+  padding: 0 0.9rem 0 2.5rem;
+  background: #0f2f45;
+  border-radius: 8px;
+}
+
+/* room around the words, for a page without a scene as well */
+.enamel {
+  margin-inline: var(--gutter);
+  padding: 0.85rem 1.3rem 0.8rem;
+}
+.ticket {
+  padding: 1.8rem 1.2rem 1.6rem;
+}
+.tied {
+  margin-top: 1.4rem;
+  padding: 1.15rem 1.1rem 0.8rem;
+}
+.front .signpost .places > li:last-child:nth-child(odd) a {
+  clip-path: polygon(
+    var(--tip) 0,
+    calc(100% - var(--tip)) 0,
+    100% 50%,
+    calc(100% - var(--tip)) 100%,
+    var(--tip) 100%,
+    0 50%
+  );
+}
+
+/* ---- the others ---- */
+.stop:not(.valley) {
+  padding: 2.2rem var(--gutter);
+}
+.stop:not(.valley) .caption {
+  max-width: 44rem;
+}
+:is(.lit, .developing) .front .stop:not(.valley) {
+  display: grid;
+  min-height: 100svh;
+  padding: 0;
+  align-items: stretch;
+}
+:is(.lit, .developing) .front .stop:not(.summit) {
+  margin-bottom: var(--way);
+}
+:is(.lit, .developing) .front .stop:not(.valley) .caption {
+  max-width: none;
+}
+.caption h2 {
+  font: 880 clamp(2.7rem, 4.6vw, 5rem)/1 var(--head);
+  text-transform: uppercase;
+  letter-spacing: 0.008em;
+  margin-bottom: 0.18em;
+}
+.maker h2 {
+  font-size: clamp(2.1rem, 3.7vw, 4.2rem);
+  text-transform: none;
+}
+.caption p + p {
+  margin-top: 0.3em;
+}
+.front .entries {
+  margin-block: 0.55rem 0.3rem;
+}
+.entries li {
+  border-top: 1px solid var(--line);
+}
+.snow .entries a {
+  padding-right: 3.4rem;
+}
+.entries a {
+  display: block;
+  padding: 0.44em 0 0.5em;
+  line-height: 1.26;
+  color: var(--ink);
+  text-decoration-color: rgb(from var(--link) r g b / 0.7);
+}
+.entries b {
+  font-weight: 700;
+}
+.entries span {
+  display: block;
+  margin-top: 0.12em;
+  font-size: max(0.9em, 0.95rem);
+  color: var(--soft);
+}
+.index-heading {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.4rem;
 }
-.ticket .apps-nav button {
-  flex: none;
-  width: 44px;
-  height: 44px;
+.front .index-heading a,
+.front .visit,
+.front .app > a,
+.front .places a {
+  font-weight: 700;
+}
+/* the snow is lit when we get there, so the ink is dark */
+.front .sunlit {
+  --ink: #0d2c41;
+  --link: #8a1f12;
+  --line: #17405a59;
+  --soft: #1c435a;
+  --aside-ink: #7c2415;
+  --aside-mark: #a53119;
+  --focus: #8a1f12;
   color: var(--ink);
 }
-.ticket .apps-nav button[data-step] {
-  background-color: var(--ink);
-  color: var(--bg);
-  border-radius: 50%;
+.front .places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
 }
-.ticket .apps-nav button svg {
-  width: 26px;
-  height: 26px;
+.front .return-rows {
+  border-top: 1px solid var(--line);
+  margin-top: 0.2rem;
 }
-.ticket .apps-nav button[data-step]:hover {
-  background-color: var(--link);
+.caption .apps {
+  position: relative;
 }
-.ticket .apps-nav .dot:hover {
-  color: var(--link);
+.app h3 {
+  font: 880 clamp(1.9rem, 2.7vw, 3rem)/1.05 var(--head);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
-.ticket .one-by-one .apps-nav:has(.dot:nth-child(7)) .dot {
+.front .app .imprint {
+  display: inline-block;
+  width: 0.92em;
+  height: 0.92em;
+  vertical-align: -0.1em;
+  margin-inline-end: 0.32em;
+  fill: #ffc060;
+}
+.caption .one-by-one .app h3 {
+  padding-right: 7.4rem;
+  min-height: 3rem;
+  align-content: center;
+}
+.caption .one-by-one > .apps-nav {
+  position: absolute;
+  inset: 0 0 auto auto;
+  margin: 0;
+  gap: 0.6rem;
+}
+.caption .apps .apps-nav .dot {
   display: none;
 }
-.ticket .one-by-one .apps-nav:has(.dot:nth-child(7)) {
-  gap: 1rem;
-  justify-content: flex-start;
+.caption .apps .apps-nav [data-step] {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #fff1cf;
+  color: #fff6de;
+  background: #c33a22;
 }
-.summit .places + .places {
-  border-top: 2px dashed #aa9161;
-  padding-top: 0.5em;
+
+/* wide windows: the words stand beside the picture */
+.front .board::before {
+  right: -2.6rem;
 }
-.postbag .ticket {
-  border-color: #176f7b;
+.front .passing .plate {
+  right: 4vw;
+  left: auto;
 }
-.summit .ticket {
-  border-color: #ecac34;
+:is(.lit, .developing) .front .first {
+  justify-self: end;
+  width: min(40vw, 36rem);
+  margin: 0 4vw calc(5svh + 14px) 0;
+  padding: 1.4rem 2rem 0.9rem;
 }
+:is(.lit, .developing) .front :is(.bridge, .snow) {
+  grid-template-columns: minmax(0, 1fr) clamp(24rem, 39vw, 42rem);
+}
+:is(.lit, .developing) .front .bridge {
+  grid-template-columns: clamp(24rem, 40vw, 42rem) minmax(0, 1fr);
+}
+:is(.lit, .developing) .front .bridge .picture {
+  grid-area: 1 / 2;
+}
+:is(.lit, .developing) .front .bridge .caption {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 0 0 6svh clamp(1.4rem, 4vw, 5rem);
+  padding: 0 0 0.8rem;
+}
+.front .board > * {
+  margin-inline: 1.6rem;
+}
+.front .board > h2 {
+  margin-inline: 0;
+  padding: 0.16em 1.6rem 0.1em;
+}
+:is(.lit, .developing) .front .snow .caption {
+  align-self: center;
+  padding: 2rem clamp(1.6rem, 5vw, 6rem) 2rem 0;
+}
+.picture {
+  height: 100svh;
+}
+:is(.lit, .developing) .front .passing {
+  grid-template-columns: minmax(0, 1fr) clamp(24rem, 40vw, 42rem);
+  grid-template-rows: 118svh auto auto;
+}
+:is(.lit, .developing) .front .passing .picture {
+  grid-area: 1 / 1 / 2 / 3;
+  height: 118svh;
+}
+:is(.lit, .developing) .front .maker {
+  grid-area: 2 / 1 / 3 / 3;
+  justify-self: center;
+  width: min(86vw, 46rem);
+  padding: 2.4rem 2.4rem 2rem;
+}
+:is(.lit, .developing) .front .room {
+  grid-area: 3 / 1;
+  height: 100svh;
+}
+:is(.lit, .developing) .front .load {
+  grid-area: 3 / 2;
+  align-self: center;
+  margin-right: clamp(1.4rem, 4vw, 5rem);
+  padding: 1.6rem 1.8rem 1.1rem;
+}
+:is(.lit, .developing) .front .summit .picture {
+  grid-area: 1 / 1;
+}
+:is(.lit, .developing) .front .summit .caption {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: end;
+  width: min(44vw, 40rem);
+  padding: 0 5vw max(1rem, 4svh) 0;
+}
+
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
   .front {
-    --exits-side: 0;
-    --exits-gap: clamp(1.4rem, 6.25vw, 2rem);
-    --exits-size: 0.96rem;
+    --way: 56svh;
   }
-  .poster h1 {
-    align-content: start;
-    font-size: 17vw;
-    padding-top: 8svh;
+  :is(.lit, .developing) .front .first {
+    width: auto;
+    justify-self: stretch;
+    padding: 0 6vw max(0.9rem, 2.2svh);
   }
-  .slope {
-    padding: 1.45rem 1.2rem max(1.6rem, 4svh);
+  :is(.lit, .developing) .front .stop:is(.bridge, .snow, .passing, .summit) {
+    display: block;
   }
-  .slope p:first-child {
-    max-width: 30ch;
-    line-height: 1.3;
-  }
-  .front main .stop,
-  .front footer.stop {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0;
-    align-items: stretch;
-    padding: 1.25rem max(4.5vw, calc((100% - 35rem) / 2)) clamp(2rem, 5svh, 3rem);
+  :is(.lit, .developing) .front .stop:not(.valley) .caption {
+    width: auto;
+    padding: 0 6vw 2.6rem;
   }
   .picture {
-    height: clamp(15.25rem, min(86vw, 39svh), 32rem);
-    flex: 0 0 auto;
+    height: 38svh;
   }
-  :is(.carriage, .summit) .picture {
-    order: 0;
+  /* where the cars meet there is nothing but them */
+  :is(.lit, .developing) .front .passing .picture {
+    height: 118svh;
   }
-  .ticket {
-    padding: 1.55rem 1.52rem;
+  :is(.lit, .developing) .front .room {
+    height: 46svh;
   }
-  .ticket h2 {
-    font-size: clamp(2.6rem, 12vw, 4.6rem);
+  .snow .picture {
+    height: 38svh;
   }
-  .carriage .ticket h2 {
-    font-size: clamp(1.9rem, 8.2vw, 3.3rem);
+  .summit .picture {
+    height: 53svh;
   }
-  .trains li a {
-    padding: 0.57rem 0;
+  :is(.lit, .developing) .front .first {
+    margin: 0 4vw calc(1.8svh + 14px);
+    padding: 0.85rem 1.3rem 0.35rem;
   }
-  .front .slope {
-    --aside-size: 0.94rem;
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.board {
+    margin: 2.2rem 3.4vw 0;
+    padding: 0 0 0.3rem;
   }
-  .ticket .apps-nav {
-    margin-top: 0.1rem;
+  .front .board::before {
+    right: -40vw;
   }
-  .front .dispatch {
-    gap: 0.1rem 0.7rem;
-    font-size: 0.94rem;
+  .front .passing .plate {
+    right: auto;
+    left: 4vw;
+  }
+  .front .board > :not(h2) {
+    margin-inline: 1rem;
+  }
+  .front .board > .aside {
+    margin-left: 1.9rem;
+  }
+  .front .board h2 {
+    padding: 0.16em 1rem 0.1em;
+  }
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.ticket {
+    margin: 0 4vw 1.5rem;
+    padding: 1.8rem 1.2rem 1.5rem;
+  }
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.tied {
+    margin: 0 4vw;
+    padding: 1.15rem 1.1rem 0.5rem;
+  }
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.signpost {
+    padding: 0 4vw 0.7rem;
   }
 }
-@media (min-aspect-ratio: 13/10) and (max-height: 35rem) {
+@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
   .front {
-    --exits-gap: 1.26rem;
-    --exits-size: 0.94rem;
-    --exits-side: 3.5vw;
-  }
-  .front .slope {
-    padding: 0.9rem 1.4rem 0.91rem;
-    --aside-size: 0.88rem;
-    --aside-gap: 0.37rem;
-  }
-  .slope p:first-child {
     font-size: 1rem;
-    max-width: none;
+    line-height: 1.32;
   }
-  .poster h1 {
-    font-size: 19vh;
+  .caption h2 {
+    font-size: 2.2rem;
+  }
+  .entries a {
+    padding: 0.3em 0 0.34em;
   }
 }
-html:not(.js) :is(.world, .picture),
-html:not(.lit) .world {
-  visibility: hidden;
+
+/* Without a scene: the words on the blue of the poster, the two halves of the name set as high and as low as they hang. */
+html:not(.lit, .developing) .front .sunlit {
+  --ink: #fff5dc;
+  --link: #ffd894;
+  --line: #ffe9bd47;
+  --soft: #f6e3bd;
 }
-html:not(.js) .world,
-html:not(.js) .picture {
-  display: none;
-}
-html:not(.js) .poster {
-  min-height: 34rem;
-}
-html:not(.js) main .stop,
-html:not(.js) footer.stop {
-  display: block;
-  min-height: 0;
-  max-width: 51rem;
+html:not(.lit, .developing) .front .stop:not(.valley) {
+  max-width: 52rem;
   margin: auto;
-  padding-block: 1.75rem;
+}
+
+/* ---- the pages behind it ---- */
+.inner {
+  display: flex;
+  flex-direction: column;
 }
 .inner .mast {
+  order: -1;
   background: linear-gradient(164deg, #164859, #0e3046);
   color: #fff1d3;
-  border-bottom: 0.76rem solid #d3432b;
 }
 .inner .mast a {
   color: inherit;
 }
+.inner .railway {
+  display: block;
+  width: 100%;
+  height: clamp(6.8rem, 12vw, 12.5rem);
+  border-bottom: 0.46rem solid #d3432b;
+}
 .inner h1,
 .inner .year {
-  letter-spacing: 0.025em;
+  letter-spacing: 0.02em;
   line-height: 1.04;
   text-transform: uppercase;
   font-weight: 850;
@@ -444,132 +673,4 @@ html:not(.js) footer.stop {
 }
 .inner .posts li {
   padding-block: 1rem;
-}
-@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
-  .front main .stop.carriage {
-    padding-top: 0.65rem;
-  }
-  .carriage .picture {
-    height: clamp(12.5rem, min(79vw, 34svh), 27rem);
-  }
-  .carriage .ticket {
-    padding-top: 1.36rem;
-    padding-bottom: 1.28rem;
-  }
-  .carriage .ticket h2 {
-    font-size: clamp(1.58rem, 6.6vw, 2.75rem);
-    letter-spacing: 0;
-  }
-  .carriage .ticket .one-by-one {
-    position: relative;
-    padding-top: 0.46rem;
-    margin-top: 0.47rem;
-  }
-  .ticket .one-by-one h3 {
-    font-size: 1.56rem;
-    margin-right: 6.45rem;
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
-  .ticket .one-by-one .apps-nav {
-    position: absolute;
-    right: 0;
-    top: 0.46rem;
-    gap: 9px;
-    margin: 0;
-  }
-  .ticket .one-by-one .apps-nav .dot {
-    display: none;
-  }
-  .ticket .app p {
-    margin-top: 0.15rem;
-  }
-}
-@media (max-width: 24rem), (max-height: 46rem) and (orientation: portrait) {
-  .carriage .ticket {
-    font-size: 0.965rem;
-    line-height: 1.36;
-    padding: 1.22rem 1.36rem;
-  }
-  .ticket .one-by-one h3 {
-    font-size: 1.38rem;
-  }
-  .ticket .dispatch {
-    font-size: 0.89rem;
-    gap: 0.14rem 0.53rem;
-    margin-top: 0.4rem;
-  }
-  .ticket .dispatch button {
-    padding: 0.26rem 0.52rem;
-  }
-  .ticket .app p {
-    margin-top: 0.15rem;
-  }
-  .ticket p + p {
-    margin-top: 0.14rem;
-  }
-}
-/* Put the still print at the foot of the mast without interrupting the tab order. */
-.inner {
-  display: flex;
-  flex-direction: column;
-}
-.inner .mast {
-  order: -1;
-  border-bottom: 0;
-}
-.inner .railway {
-  display: block;
-  width: 100%;
-  height: clamp(6.8rem, 12vw, 12.5rem);
-  border-bottom: 0.46rem solid #d3432b;
-}
-.front .ticket > p.aside:has(> button[data-tap]) {
-  --aside-gap: 0;
-  margin-bottom: clamp(0.62rem, 1.9svh, 1.28rem);
-}
-
-/* The index rides on the same line as the destination. */
-.postbag .index-heading {
-  padding-bottom: 0.5rem;
-  border-bottom: 3px solid #1b3c49;
-}
-.postbag .ticket .index-heading h2 {
-  padding: 0;
-  border: 0;
-}
-.postbag .ticket h2::after {
-  display: none;
-}
-.ticket .index-heading + .trains {
-  margin-top: 0;
-  border-top: 0;
-}
-@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
-  .front main .stop:is(.platform, .postbag) {
-    padding-block: 3.5rem 1.55rem;
-  }
-  :is(.platform, .postbag) .picture {
-    height: clamp(12.25rem, min(72vw, 30svh), 28rem);
-  }
-  :is(.platform, .postbag) .ticket {
-    padding: 1.16rem 1.31rem;
-  }
-  .front .ticket > p.aside:has(> button[data-tap]) {
-    margin-bottom: 0.22rem;
-  }
-  .ticket .trains a {
-    padding-block: 0.4rem;
-    line-height: 1.23;
-  }
-  .ticket .trains a span {
-    margin-top: 0.12rem;
-  }
-  .ticket .trains {
-    margin-top: 0.44rem;
-  }
-  .ticket h2::after {
-    width: 1.07em;
-  }
 }

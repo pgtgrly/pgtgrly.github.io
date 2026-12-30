@@ -11,7 +11,10 @@ import { PLACES } from './places.js';
 import { $$, S, r, cam, scene, pin, still, held, cv } from './set.js';
 import { lay } from './layout.js';
 
-/* el: its wall. a: the animal once it is carved. ready: 1 carved, 2 with a coat. want: its coat may grow. close: the visitor is there */
+const LONGEST = lowPower ? 4000 : 1500; // ms to wait for the card. Some never say that they are done
+
+/* el: its wall. a: the animal once it is carved. prepared: the card can draw it. ready: 1 carved, 2 with a coat.
+   want: its coat may grow. grown: all of it has. close: the visitor is there */
 export const acts = $$('[data-cast]').flatMap((el) =>
   el.dataset.cast
     .split(' ')
@@ -20,6 +23,8 @@ export const acts = $$('[data-cast]').flatMap((el) =>
 );
 export const who = Object.fromEntries(acts.map((c) => [c.k, c]));
 for (const c of acts) c.back = who[c.on] ?? c; // whose wall its shadow falls on
+// They stand there bald until their coat grows. A still page waits for the coat
+export const present = (c) => c.ready === 2 || (c.prepared && !held);
 
 const lights = new Map();
 export const colourOf = (c) => c.el.dataset.wall || getComputedStyle(c.el).getPropertyValue('--c').trim();
@@ -48,34 +53,36 @@ function arrive(c, body) {
   });
   c.hairs = c.a.b.fur?.geometry.instanceCount;
   scene.add(c.a.group);
-  // The worker can grow its pattern while the card prepares the lighting.
-  c.prepared = true;
-  if (r.getContext().getExtension('KHR_parallel_shader_compile')) {
-    c.prepared = false;
-    compileScene(r, c.a.group, cam, scene)
-      .catch(() => {})
-      .then(() => {
-        c.prepared = true;
-        if (c.fresh != null) c.ready = 2;
-        S.dirty = true;
-      });
-  }
-
   c.ready = 1;
+  if (r.getContext().getExtension('KHR_parallel_shader_compile'))
+    Promise.race([
+      compileScene(r, c.a.group, cam, scene).catch(() => {}),
+      new Promise((late) => setTimeout(late, LONGEST)),
+    ]).then(() => enter(c));
+  else enter(c);
   c.arrived?.(c);
   lay();
-  if (c.want && c !== acts[0] && !held) c.w.postMessage({ t: 'grow' });
   S.dirty = true;
   next();
 }
-function dress(c, { a, h }) {
+// Bald, and only then the coat: it has to grow while somebody can see it
+function enter(c) {
+  c.prepared = true;
+  if (c.fresh != null) c.ready = 2;
+  if (c.want) grow(c);
+  S.dirty = true;
+}
+export function grow(c) {
+  if (c.prepared && !held) c.w.postMessage({ t: 'grow' });
+}
+function dress(c, { a, h, done }) {
   c.a.b.skin(a, h);
   // Both bytes have been copied to their permanent attributes.
   // Pass the same buffers back instead of queueing new coats in the main thread.
   c.w.postMessage({ t: 'reuse', a, h }, h ? [a.buffer, h.buffer] : [a.buffer]);
-  if (c.fresh == null && c === acts[0] && !held) c.w.postMessage({ t: 'resume', still: false });
   if (c.prepared) c.ready = 2;
   c.fresh = performance.now();
+  c.grown ||= done;
   S.dirty = true;
   if (still) for (let i = 0; i < 40; i++) move(c, 0.05);
 }
@@ -117,13 +124,21 @@ export function hire(c) {
   // visitor scrolled two walls or changed apps during that first job.
   if (closed || c.w || c.asleep || document.hidden || (lowPower && carving)) return;
   const slot = acts.indexOf(c);
+  const another = hands.length < (lowPower ? 1 : 3);
   try {
-    if (hands.length < (lowPower ? 1 : 3)) hand();
+    if (another) hand();
   } catch {
     cv.dispatchEvent(new Event('growthfailed'));
     return;
   }
-  const w = hands[turn++ % hands.length];
+  // While the first coat grows nobody is carved on the same hand, or it would stop half way.
+  // Somebody the visitor is looking at comes first.
+  const { hand: taken, want, grown } = acts[0],
+    others = want && !grown ? hands.filter((w) => w !== taken) : hands,
+    free = others.length ? others : hands;
+  if (free !== others && !c.close) return;
+  const w = another ? hands.at(-1) : free[turn++ % free.length];
+  if (c === acts[0]) c.hand = w;
   carving = true;
   c.w = {
     postMessage(m, move) {
@@ -135,8 +150,7 @@ export function hire(c) {
     name: c.of.form,
     letters: c.of.letters,
     say: (words.name || '').toUpperCase(),
-    // For the first visit the leopard needs its entire coat and lettering.
-    still: held || c === acts[0],
+    still: held,
     quality: lowPower ? (S.small ? 0.5 : 0.62) : S.small ? 0.62 : 1,
     mode: { ...dial(c.v), small: S.small },
     ...c.make,

@@ -13,6 +13,9 @@ import { page } from './paper.js';
 import { uNight } from './stock.js';
 import { dust, frontCover, blockL, blockR, desk } from './desk.js';
 
+const WIPE = 1.1; // seconds in which new print runs over the old, slat by slat
+const HURRY = 0.15; // and when the page starts to turn before it is through
+let lies = -1; // the spread that lay open a moment ago
 export const ease = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2);
 export function tick(dt, blind) {
   state.t += dt;
@@ -56,7 +59,9 @@ export function tick(dt, blind) {
   show(sides[2], turning);
   show(sides[3], turning);
   if (root.classList.contains('flat') === turning) root.classList.toggle('flat', !turning);
-  if (wipe.value < 1) wipe.value = Math.min(1, wipe.value + dt / 0.235);
+  // the old print belongs to one spread: never under the words of the next
+  if (wipe.value < 1) wipe.value = s === lies ? Math.min(1, wipe.value + dt / (turning ? HURRY : WIPE)) : 1;
+  lies = s;
   print(s, pool[0], pool[1]);
   if (turning) print(s + 1, pool[2], pool[3]);
   const leafUp = turning ? phi : 0;

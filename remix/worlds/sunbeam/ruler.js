@@ -14,11 +14,11 @@ const UNITS=[
 ];
 
 
+
+const thousands=(n)=>String(n).replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g,',');
 export function say(metres){
-const[unit,name]=UNITS.find(([from])=>metres>=from),
-v=metres/(unit||1e-3),
-fine=10**(Math.floor(Math.log10(v))-1);
-return`${(Math.round(v/fine)*fine).toLocaleString('en',{maximumSignificantDigits:2})} ${name}`;
+const[unit,name]=UNITS.find(([from])=>metres>=from);
+return`${thousands(+(metres/(unit||1e-3)).toPrecision(2))} ${name}`;
 }
 
 export function width(known,k){

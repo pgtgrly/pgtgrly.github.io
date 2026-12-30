@@ -2,6 +2,7 @@
 // The words, laid on the boards. Each plank of a truck carries a piece of the page, bent to the plank as you see it.
 import { bent } from './bent.js';
 import { V } from './kit/geo.js';
+import { clamp } from './kit/shape.js';
 import { KINDS, STUDIO } from './page.js';
 import { gap } from './driving.js';
 
@@ -83,12 +84,14 @@ export function loads(w) {
       const field = cornersOf(w.cur.userData.field);
       const wide = Math.hypot(field[1][0] - field[0][0], field[1][1] - field[0][1]);
       const behind = field.some((q) => q[2] > 1 || q[2] < -1);
-      const read = !behind && !hidden && w.dust < 0.9 && wide > rest(w.cur.userData.field)[0] * FAR;
+      const aside = now.unfold ? clamp((1.2 - w.x) / 0.8) : 1; // a board that hangs before the glass is taken in when you pull out
+      const read = !behind && !hidden && aside && w.dust < 0.9 && wide > rest(w.cur.userData.field)[0] * FAR;
       for (const o of all) {
-        const on = o === now && read;
+        const on = !!(o === now && read);
         if (o.on !== on) o.el.classList.toggle('on', (o.on = on));
       }
       if (!read) return;
+      if (now.aside !== aside) now.el.style.opacity = (now.aside = aside) < 1 ? aside : '';
       const name = w.i === 0;
       // On short windscreens we already know the sign has to come
       // forward. Skip the type-fitting reads while gliding between trucks.

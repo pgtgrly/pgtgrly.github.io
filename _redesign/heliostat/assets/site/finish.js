@@ -57,6 +57,15 @@ void main() {
   if (mode >= 7) {
     vec2 q = 2. * local.xy;
     float a = 0.;
+    if (mode == 11) {
+      pixel = vec4(enamel * strength * smoothstep(1., .82, dot(q, q)), 0.);
+      return;
+    }
+    if (mode == 10) {
+      a = max(0., 1. - dot(q, q));
+      pixel = vec4(enamel, 1.) * a * strength;
+      return;
+    }
     if (mode == 7) {
       float d = dot(q, q);
       a = .42 * max(0., 1. - d) / (1. + d * 9.) + 1.7 * max(0., 1. - d * 68.);

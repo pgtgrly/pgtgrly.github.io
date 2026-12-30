@@ -14,7 +14,9 @@ const DROP = 3.3, // seconds from being thrown off the disc to standing on it ag
   BLINK = 3.7, // seconds from one blink to the next
   SHUT = 0.16; // and how long the eyes stay shut
 const AWAY = 1.15, // faster than this and they begin to lean outwards
-  SNAP = 0.06; // this near a whole number of places, the disc is taken to be right
+  SNAP = 0.06, // this near a whole number of places, the disc is taken to be right
+  IN_STEP = 0.12, // this near the right speed, a disc that was a blur is seen by its strobe again
+  FASTEST = 3.2; // steps a flash. More than that and it only looks like less
 
 const mod = (a, n) => ((a % n) + n) % n;
 const inverse = (m, k) => {
@@ -34,6 +36,7 @@ export class Disc {
     this.glad = 0;
     this.lids = BLINK;
     this.hold = null; // an angle to stop at
+    this.adrift = false; // out of step: the light stays steady, and the figures are a blur
     this.wearing = null;
     this.haste = null; // how quickly it does what it is asked, when that is not the usual
     this.back = inverse(def.m, def.k);
@@ -164,6 +167,20 @@ export class Disc {
     for (const slot of this.slots) if (slot) this.#place(slot, 0);
     return true;
   }
+  // Sets it going, faster or backwards. haste: how quickly it falls back into step
+  push(by, haste) {
+    this.v = clamp(this.v + by, -FASTEST, FASTEST);
+    this.haste = haste;
+    this.#loosen();
+  }
+  // Whoever was spinning it lets go
+  release(haste = null) {
+    this.haste = haste;
+    this.#loosen();
+  }
+  #loosen() {
+    this.adrift ||= this.ready && Math.abs(this.v - 1) > IN_STEP * 2;
+  }
   throwOff() {
     if (this.thrown >= 0 || !this.ready) return false;
     this.thrown = 0;
@@ -222,6 +239,7 @@ export class Disc {
     } else {
       const slowing = Math.abs(this.v) > Math.abs(want) + 0.2;
       this.v += (want - this.v) * (1 - Math.exp(-dt * (this.haste ?? (slowing ? 9 : 8))));
+      if (Math.abs(this.v - want) < IN_STEP) this.adrift = false;
       if (Math.abs(this.v - want) < 0.012) {
         this.v = want;
         this.haste = null;

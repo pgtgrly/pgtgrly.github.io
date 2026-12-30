@@ -96,6 +96,8 @@ void main() {
     float sun = 1. - smoothstep(.98 - e * 1.1, .98 + e * .7, d);
     float bite = smoothstep(moon.z - e, moon.z + e, length(q - moon.xy));
     vec3 c = mix(ink.rgb, vec3(1., .97, .86), .6 * (1. - d * d) * min(1., ink.a * ink.a * 1.3));
+    // a dim one is warmer. Without this it turns green under the shade behind the words
+    c *= mix(vec3(1., .68, .4), vec3(1.), smoothstep(.15, 1., ink.a));
     // spots of a crowd do not add up: one stands before the other
     if (made.w > 0.) c *= 1. - .75 * smoothstep(.5, .95, d);
     o = vec4(c * sun * bite * ink.a * grain, made.w * sun);

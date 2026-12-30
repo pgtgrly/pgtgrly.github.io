@@ -31,7 +31,11 @@ const root = document.documentElement,
   beat = new Beat(sound);
 const PHONE = 832, // pixels: narrower than this, the words stand over the stage and not beside it
   FLOOR = -3.35, // where the company stands
-  CHANGE = 0.46, // seconds from one act to the next
+  // an act goes and the next one comes in about a second and a half. A small device draws fewer of the big soft shadows between
+  HURRY = lowPower ? 2.5 : 1,
+  LEAVE = 1 / HURRY, // seconds to carry the company off
+  COME = 1.1 / HURRY, // and to bring the next one on
+  ROOM = 0.5, // how far everybody else must have gone before it comes
   LONGEST = 0.05, // no step in time is longer than this
   SLOW = 1 / 36, // seconds: pictures that take longer than this make the picture coarser
   COARSEST = 0.45;
@@ -59,8 +63,7 @@ let light, boards, border, flies;
 let scale = 1, // how coarse the picture is
   tops = [],
   now = -1,
-  old = -1,
-  change = 1, // from the old act to this one, 0 to 1
+  onward = 1, // 1 down the page, -1 back up: which side they come from
   pin = +(Q.get('u') || 0);
 
 /* ---------- the stage ---------- */
@@ -141,18 +144,28 @@ function go(i) {
   land(w);
   w.tap = null;
   w.lamp.until = 0;
-  old = now;
-  now = i;
+  acts[now]?.leave?.(w);
+  onward = i > now ? 1 : -1;
   const A = acts[i];
-  acts[old]?.leave?.(w);
+  if (now < 0 || still || PIN) for (const B of acts) B.on = B === A ? 1 : 0;
+  now = i;
   w.side = sections[i].classList.contains('right') ? 1 : 0;
-  change = old < 0 || still ? 1 : 0.38;
   w.S = room(i);
   rehearse(A);
   A.lay?.(w, A.made, w.S);
   A.t = 0;
   A.enter?.(w, A.made, w.S);
   sound.mood(i);
+}
+// Whoever is not wanted goes, from wherever they are. Whoever is wanted comes as soon as there is room, so a fast scroll leaves no queue behind it
+function turn(dt, A) {
+  let most = 0;
+  for (const O of acts) {
+    if (O === A || !O.on) continue;
+    O.on = Math.max(0, O.on - dt / LEAVE);
+    most = Math.max(most, O.on);
+  }
+  if (most < ROOM) A.on = Math.min(1, (A.on || 0) + dt / COME);
 }
 function advance(dt) {
   w.t += dt;
@@ -161,12 +174,12 @@ function advance(dt) {
   moveLamp(w, dt, A);
   w.flash = Math.max(0, w.flash - dt * 2.6);
   w.quake = Math.max(0, w.quake - dt * 1.8);
-  change = Math.min(1, change + dt / CHANGE);
+  turn(dt, A);
   A.t += dt;
   A.play(w, A.made, dt, A.t, w.S);
   hop(w);
   for (const B of cast(A)) B.step?.(dt, w.t);
-  if (change < 1) for (const B of cast(acts[old])) B.step?.(dt, w.t);
+  for (const O of acts) if (O !== A && O.on > 0) for (const B of cast(O)) B.step?.(dt, w.t);
   boards.step(dt);
   w.crowd.step(w, dt);
   for (const m of flies) m.step(w, dt);
@@ -174,26 +187,29 @@ function advance(dt) {
 }
 
 /* ---------- one picture ---------- */
-// on: how far an act has come on. Off the cloth it is bigger, softer and fainter
-function company(A, on) {
-  if (!A?.made) return;
-  const lift = (1 - on) * 4.6,
-    fade = ease(0.02, 0.45, on);
+// Off the cloth an act is bigger, softer and fainter, and further to the side it goes to or comes from
+function company(A) {
+  if (!A.made || !A.on) return;
+  const on = ease(0, 1, A.on),
+    lift = (1 - on) * 4.2,
+    aside = (1 - on) * w.hx * 0.8 * (A === acts[now] ? onward : -onward),
+    fade = ease(0.02, 0.35, on);
   A.scene?.(w, A.made, fade, lift);
   for (const B of cast(A)) {
-    const was = [B.lift, B.fade];
+    const was = [B.lift, B.fade, B.x];
     B.lift += lift;
     B.fade *= fade;
+    B.x += aside;
     B.draw(light);
-    [B.lift, B.fade] = was;
+    [B.lift, B.fade, B.x] = was;
   }
 }
 function paint(dt) {
   if (dt) advance(dt);
   light.lamp = flame(w.lamp);
   light.begin();
-  if (change < 1) company(acts[old], 1 - ease(0, 0.62, change));
-  company(acts[now], ease(0.05, 0.7, change));
+  for (const O of acts) if (O !== acts[now]) company(O);
+  company(acts[now]);
   for (const m of flies) m.draw(light);
   boards.draw(w);
   light.draw(border, [0.01, 0, 0, -0.01, -w.hx - 0.2, 5], [0.05, 0, 0]);
@@ -288,7 +304,7 @@ function perform() {
     go(where());
     paint(clamp(took, 0.001, LONGEST));
     // Cut only the next cast during a quiet moment at this act.
-    if (change >= 1 && prepared !== now && !pending && acts[now].t > 0.8) {
+    if (acts[now].on >= 1 && prepared !== now && !pending && acts[now].t > 0.8) {
       pending = true;
       idle(prepare);
     }

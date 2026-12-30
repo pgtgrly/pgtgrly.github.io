@@ -42,7 +42,7 @@ body {
 }
 .driving .cab {
   background: #2a1710;
-  height: 500svh;
+  height: 760svh; /* a screen, and 1.65 more for each truck you go past */
 }
 .driving #loads {
   position: fixed;

@@ -8,7 +8,9 @@ const origin = 'https://workshop.invalid/';
 const source = (file) => readFile(new URL('../../_base/' + file, import.meta.url), 'utf8');
 const head = await source('_includes/site-head.html');
 assert.ok(head.includes('{% include level.html %}'), 'The head no longer makes the first guess');
-const pick = (await source('_includes/level.html')).match(/<script>[\s\S]*?<\/script>/)?.[0];
+const pick = (await source('_includes/level.html'))
+  .match(/<script>[\s\S]*?<\/script>/)?.[0]
+  ?.replace(/\{\{[^}]*\}\}/, 'false');
 assert.ok(pick, 'Missing early device check');
 const scripts = new Map();
 for (const file of ['surface', 'reader', 'journey', 'apps', 'words', 'changes']) {
@@ -60,10 +62,10 @@ try {
   const cases = [
     [{}, false],
     [{ cores: 4 }, false], // every iPhone: four cores, and no word about its memory
-    [{ cores: 8, memory: 4 }, true], // a cheap Android phone
+    [{ cores: 8, memory: 4 }, false], // 4 or 6 GB. Its frames will say
     [{ cores: 8, memory: 8 }, false],
     [{ cores: 4, memory: 8 }, false],
-    [{ cores: 8, memory: 2 }, true],
+    [{ cores: 8, memory: 2 }, true], // a cheap Android phone with 3 GB
     [{ cores: 2, memory: 16 }, false], // not enough to go by. Its frames will say
     [{ cores: 8, network: { saveData: true } }, true],
     [{ cores: 2, memory: 2 }, false, '&quality=full'],

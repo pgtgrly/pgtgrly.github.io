@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two maintenance robots on the observation platform. The eyes are
 // lights behind a curved screen, the joints turn with the hand cranks.
-import { PI, sin, cos, clip, max } from './paintbox.js';
+import { PI, sin, cos, clip, max, mix } from './paintbox.js';
 import { mount, place, stay } from './rig.js';
 import { bronze, shadow, steel, ceramic, flare } from './solids.js';
 const orange = 0xff6214,
@@ -135,6 +135,60 @@ export function hound(d, root, t, active) {
   const ear = mount(skull, 107, 57, 4, 1, 0, 0, 0.19 - 0.13 * wag);
   place(d.ball, ear, teal, 25, -55, 62, 83, 202, 53, 0, 0, 0.17);
   place(d.ball, ear, 0x217789, 33, -57, 80, 39, 129, 20, 0, 0, 0.17);
+  place(d.ball, skull, teal, -77, 100, -39, 66, 134, 55, 0, 0, 0.24);
+  place(d.ball, skull, apricot, -74, 121, -20, 37, 73, 22, 0, 0, 0.24);
+}
+
+// Fetch on his own legs. `way`: 1 when he goes to the right. `run`, `crouch` and `sit`: 0 to 1. `air`: 1 going up, -1 coming
+// down. `look`: to the side he goes, 0 is to us. `high`: how far he looks up
+export function runner(d, root, { way: s, run, gait, crouch, sit, air, look, high, tilt }, t) {
+  const p = mount(root, 0, 0, 0, 1, 0, -0.34 * s);
+  const bound = run * sin(gait),
+    nose = 0.16 * bound + 0.5 * air - 0.3 * crouch + 0.62 * sit,
+    tall = 152 - 34 * crouch - 34 * sit + 12 * run * cos(gait);
+  const body = mount(p, -s * 22 * sit, tall, 0, 1, 0, 0, s * nose);
+  const long = 1 + 0.14 * Math.abs(air) + 0.1 * bound;
+  place(d.ball, body, teal, -s * 52 * long, 0, 0, 148, 132, 124);
+  place(d.ball, body, shadow, 0, 0, 0, 150, 104, 104);
+  place(d.ball, body, ceramic, s * 50 * long, 8, 0, 156, 138, 134);
+  place(d.hub, body, bronze, 0, 52, 0, 40, 40, 14, -PI / 2, 0, 0, 4);
+  // legs: from the body to a paw that knows where the ground is
+  const c = cos(nose),
+    n = sin(nose);
+  const leg = (front, z, phase) => {
+    const x0 = (front ? 72 : -74) * long,
+      hip = [s * (x0 * c + 22 * n) - s * 22 * sit, tall + x0 * n - 26 * c, z];
+    const step = gait + phase,
+      flying = Math.abs(air);
+    let x = hip[0] + s * run * 74 * cos(step) + s * flying * (front ? 74 : -78),
+      y = run * max(0, 46 * sin(step));
+    if (sit > 0) x = mix(x, front ? s * 66 : s * 4, sit);
+    if (crouch > 0) x += s * crouch * (front ? 42 : -8);
+    if (flying > 0) y = mix(y, hip[1] - (front ? 62 : 84), flying);
+    const bend = front ? -16 : 22 + 34 * sit;
+    const knee = [(hip[0] + x) / 2 - s * bend, (hip[1] + y) / 2 + 12, z];
+    place(d.ball, p, front ? ceramic : teal, ...hip, 62);
+    stay(d.hub, p, teal, ...hip, ...knee, 40);
+    stay(d.hub, p, shadow, ...knee, x, y + 26, z, 26);
+    place(d.cube, p, pearl, x + s * 10, y + 19, z, 66, 38, 50);
+  };
+  leg(true, 42, 0);
+  leg(true, -42, 0.5);
+  leg(false, 44, 2.9);
+  leg(false, -44, 3.4);
+  const wag = sin(t * (9 + 6 * crouch)) * (0.35 + 0.35 * crouch + 0.2 * sit);
+  const tail = mount(body, -s * 112 * long, 34, 0, 1, wag, 0, -s * (0.25 + 0.5 * run));
+  stay(d.hub, tail, shadow, 0, 0, 0, -s * 44, 52, 0, 15);
+  stay(d.hub, tail, shadow, -s * 44, 52, 0, -s * 36, 112, 0, 13);
+  place(d.ball, tail, orange, -s * 36, 118, 0, 34);
+  const neck = mount(body, s * 100 * long, 52, 0, 1, 0, 0, -s * nose * 0.75);
+  place(d.hub, neck, orange, 0, 4, 0, 118, 118, 40, -PI / 2, 0, -s * 0.25);
+  const skull = mount(neck, s * 26, 106, 16, 0.94, -0.42 * high, s * (look * 1.05 + 0.34), tilt);
+  face(d, skull, true, t, 0.5 + 0.5 * crouch);
+  // the long ear is late
+  const ear = mount(skull, 107, 57, 4, 1, 0, 0, 0.19 + 0.8 * run * (0.6 + 0.4 * sin(gait * 2)) - 0.9 * air);
+  place(d.ball, ear, teal, 25, -55, 30, 83, 202, 53, 0, 0, 0.17);
+  place(d.ball, ear, 0x217789, 33, -57, 48, 39, 129, 20, 0, 0, 0.17);
   place(d.ball, skull, teal, -77, 100, -39, 66, 134, 55, 0, 0, 0.24);
   place(d.ball, skull, apricot, -74, 121, -20, 37, 73, 22, 0, 0, 0.24);
 }

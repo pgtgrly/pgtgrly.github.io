@@ -5,6 +5,7 @@ import{Field}from'../letters/field.js';
 import{Fill,FILLS,KINDS}from'../letters/fills.js';
 import{Sheet,GAP}from'./sheet.js';
 import{shelf}from'../ink.js';
+import{clamp}from'/remix/parts/kit/shape.js';
 
 const{hypot,max,min}=Math;
 const DUSK=shelf(
@@ -77,5 +78,40 @@ const mid=[(box[0]+box[2])/2,(top+low)/2];
 this.first=this.coils.list.reduce((a,c)=>
 c.r*5-hypot(c.x-mid[0],c.y-mid[1])>a.r*5-hypot(a.x-mid[0],a.y-mid[1])?c:a,
 );
+}
+
+build(long){
+const{first,springs,random}=this;
+const far=max(...this.list.map((c)=>hypot(c.x-first.x,c.y-first.y)));
+springs.build((c)=>
+c===first
+?0
+:0.12+long*0.74*(hypot(c.x-first.x,c.y-first.y)/far)**0.8+random()*0.18,
+);
+this.making={t:0,long};
+for(const s of this.strips){
+const[x,y]=s.points[0];
+s.from=long*0.6*(hypot(x-first.x,y-first.y)/far);
+s.live.front=0;
+}
+}
+
+finish(){
+if(!this.making)return;
+this.making=null;
+for(const s of this.strips)s.live.front=1e9;
+this.springs.home();
+}
+tick(dt){
+const moving=super.tick(dt);
+const m=this.making;
+if(!m)return moving;
+m.t+=dt;
+for(const s of this.strips)s.live.front=s.live.long*clamp((m.t-s.from)/(m.long*0.4));
+if(m.t>m.long){
+for(const s of this.strips)s.live.front=1e9;
+this.making=null;
+}
+return true;
 }
 }

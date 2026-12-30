@@ -33,7 +33,12 @@ grain:0.02,
 ao:[0.5,1.25,60],
 fog:[0,0,0,0],
 };
-const LAG=0.075,
+const HELLO=[1.6,2.4],
+PUSH=5.5,
+SETTLES=2.8,
+LATE=0.12,
+LATER=4,
+LAG=0.075,
 BENCHES=!spare&&(navigator.hardwareConcurrency||2)>3?[1,2]:[1];
 
 export class Scene{
@@ -61,6 +66,8 @@ this.views=new Views(stops.names);
 this.edge=new Edge(stops.panels,this.views,this.sector);
 this.sound=new Sound(plan);
 this.live=!still;
+this.blurs=!still&&pin==null&&!spare&&!this.soft;
+this.late=0;
 this.fresh=true;
 this.sway={x:0,y:0};
 this.u=pin??0;
@@ -129,6 +136,7 @@ this.redraw();
 }
 jump(disc){
 this.#print();
+if(disc?.adrift)disc.haste=null;
 if(this.live?disc?.jump():disc?.pose('jump'))this.sound.play(disc.def.voice,{gain:0.8});
 }
 throwOff(disc){
@@ -167,6 +175,7 @@ const by=this.u-before;
 if(Math.abs(by)<1e-5)return;
 this.fresh=true;
 
+if(this.blurs&&!this.late)this.front.push(by*PUSH,SETTLES);
 }
 #facing(disc){
 const stop=Math.round(this.u);
@@ -177,10 +186,12 @@ this.sound.mood(stop);
 this.front=disc;
 }
 #turned(dt,elapsed){
+this.late=elapsed>LATE?this.late+1:0;
 if(this.change?.tick(Math.min(0.5,elapsed)))this.fresh=true;
 for(const d of this.discs){
 d.group.visible=this.#near(d);
 if(d===this.change?.disc)this.change.sign.group.visible=this.#beside(d);
+if(d.adrift&&this.late>LATER)Object.assign(d,{v:1,adrift:false});
 const front=d===this.front,
 asked=d===this.change?.disc?this.change.want:null;
 const{flash,fresh}=d.turn(dt,{
@@ -194,7 +205,7 @@ if(flash&&front)this.#flashed(d);
 roll.speed=this.front.v;
 }
 #strobed(d){
-return!(d===this.change?.disc&&this.change.blurred);
+return!d.adrift&&!(d===this.change?.disc&&this.change.blurred);
 }
 #flashed(d){
 this.odd=!this.odd;
@@ -376,6 +387,7 @@ root.classList.add('lit');
 if(this.live){
 if(this.front.ready)this.front.grow=1;
 this.front.v=1;
+if(this.blurs&&this.u<0.5)this.front.push(...HELLO);
 this.#run();
 }
 this.redraw();

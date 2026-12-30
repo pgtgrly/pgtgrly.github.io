@@ -116,6 +116,15 @@ const P=Q.map((q)=>[(q.x*0.5+0.5)*W,(0.5-q.y*0.5)*H]),
 [a,b,d,e]=P,
 EW=this.W,
 EH=this.eh;
+
+
+if(
+atRest&&
+this.matrix&&
+P.every((p,i)=>Math.hypot(p[0]-this.set[i][0],p[1]-this.set[i][1])<0.8)
+)
+return this.fade(reveal);
+this.set=P;
 const dx1=b[0]-d[0],
 dx2=e[0]-d[0],
 sx=a[0]-b[0]+d[0]-e[0],

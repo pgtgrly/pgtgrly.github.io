@@ -16,9 +16,8 @@ description: "Pranav Garg likes to tinker, make games and work on hard engineeri
   // Reserve the space before laying out the words, only if this canvas has a graphics context.
   (function (n, canvas) {
     var q = (/[?&]quality=(low|full)(?:&|$)/.exec(location.search) || [])[1];
-    var cores = n.hardwareConcurrency, memory = n.deviceMemory;
-    var light = q === 'low' || (!q && ((n.connection && n.connection.saveData) ||
-      memory <= 2 || cores <= 2 || (cores <= 4 && !(memory > 4))));
+    // An iPhone says four cores and nothing about its memory, so neither says it is weak. life.js draws less when frames come late.
+    var light = q === 'low' || (!q && ((n.connection && n.connection.saveData) || n.deviceMemory <= 2 || n.hardwareConcurrency <= 2));
     if (light) canvas.setAttribute('data-low-power', '');
     try {
       if (window.WebGL2RenderingContext && canvas.getContext('webgl2', { antialias: !light, powerPreference: 'low-power' }))

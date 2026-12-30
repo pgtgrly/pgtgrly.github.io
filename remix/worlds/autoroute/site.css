@@ -663,9 +663,18 @@ display: none !important;
 }
 }
 
-.js .memory {
-background: #080e19ee;
-box-shadow: 0 0 0 0.4em #080e19ee;
+
+
+.js .memory :is(h2, b, li span) {
+width: fit-content;
+padding-inline: 0.22em;
+background: #04070d80;
+border-radius: 0.14em;
+-webkit-box-decoration-break: clone;
+box-decoration-break: clone;
+}
+.js .memory h2 {
+padding: 0.04em 0.1em 0.06em;
 }
 @media (max-width: 40rem) {
 html:not([data-starting]) .front .exits.exits.exits {
@@ -942,5 +951,11 @@ padding-inline: 0.38em;
 }
 .js.tall .shop .go {
 gap: 0.36em;
+}
+}
+
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+.js #h-talks {
+margin-left: 3.6ch;
 }
 }

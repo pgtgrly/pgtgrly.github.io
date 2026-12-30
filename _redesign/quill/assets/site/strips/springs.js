@@ -60,7 +60,9 @@ export class Springs {
       this.wind[i] = -1;
       this.speed[i] = 0;
       this.#wake(i);
+      this.#show(i);
     });
+    this.coils.send();
   }
   /* where a coil belongs for now: how far it is wound, how far from its place, how much turned. It gets there like a spring */
   hold(i, wind, x = 0, y = 0, spin = 0) {

@@ -29,7 +29,7 @@ density=ratio<0.44?0.54:ratio<0.64?0.77:ratio<0.86?0.96:ratio<1.08?1.14:1.4;
 }
 export function print(w,h,draw,limit=1,centre=0,cells=1){
 const sheet=document.createElement('canvas');
-const c=sheet.getContext('2d',{willReadFrequently:true});
+const c=sheet.getContext('2d');
 let sampled;
 function expose(){
 sampled=min(limit,density);
