@@ -29,9 +29,7 @@ export const block = (cx, cy, cz, a, b, c, round = 0.01, tilt = 0) => {
     const p = Math.abs(x - cx) - a + round;
     const q = Math.abs(u * co + v * si) - b + round;
     const r = Math.abs(v * co - u * si) - c + round;
-    return (
-      hypot(Math.max(p, 0), Math.max(q, 0), Math.max(r, 0)) + Math.min(Math.max(p, q, r), 0) - round
-    );
+    return hypot(Math.max(p, 0), Math.max(q, 0), Math.max(r, 0)) + Math.min(Math.max(p, q, r), 0) - round;
   };
 };
 export const both = (make) => {

@@ -41,7 +41,8 @@ async function waitFor(gl, pending, done) {
 
 // May programs be linked before they are needed? Where the browser does that beside the page, and always behind the loader,
 // where nobody waits for the page to answer.
-export const early = (gl) => !!globalThis.window?.loading?.on || !!gl.getExtension('KHR_parallel_shader_compile');
+export const early = (gl) =>
+  !!globalThis.window?.loading?.on || !!gl.getExtension('KHR_parallel_shader_compile');
 
 // The caller owns the context, and can use its usual fallback if it is lost.
 export async function prepared(gl, programs) {
