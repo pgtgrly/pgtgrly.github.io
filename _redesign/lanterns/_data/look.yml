@@ -1,11 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Lanterns"
-says: "Follow a river of light past a paper dragon, a tiger on a bridge and a phoenix with a fan of fire."
-theme_color: "#10142e"
-first_ink: "#fff3c5"
+says: "You are inside a paper lantern. Its flame turns a wheel of paper animals, and their shadows gallop round you."
+theme_color: "#17060d"
+first_ink: "#ffdf9e"
 name_first: true
-og_alt: "A gold and red paper dragon winds above Pranav Garg in illuminated lanterns, with a moonlit river and a town beneath."
+og_alt: "The inside of a paper lantern."
 pair: 115
-type: [zen-antique-soft-400.woff2]
+type: [kiwi-maru-400.woff2, zen-antique-soft-400.woff2]
 apps: lift
 music: alone
