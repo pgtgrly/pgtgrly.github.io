@@ -45,6 +45,7 @@ import { LIT } from './moods.js';
 const FUSE = 1.5, // seconds from the match to the bang
   AFTER = 6.5, // seconds until all is as it was
   BUILD = 0.53; // seconds to put a new picture together
+const LOADS = [(c, x, y, r) => hexagon(c, x, y, r * 0.75), (c, x, y, r) => air(c, x, y, r * 0.8), null]; // what they carry
 const CELL = 5.4; // how far apart the sugars in a picture are, where the picture is 100 wide
 
 // the places in a picture where a sugar goes, from the bottom up
@@ -312,8 +313,11 @@ export class Leaf {
       c.lineTo(x - w * 0.8 - 150 * z, this.tall * 0.75);
       c.fill();
     }
-    bubbles(c, 0, s.W, this.roof(0) + 40 * z, this.tall, z, t, s.phone ? 16 : 34);
+    this.bubbles(c, s);
     skin(c, -20, s.W + 20, this.roof, z, t);
+  }
+  bubbles(c, s) {
+    bubbles(c, 0, s.W, this.roof(0) + 40 * this.z, this.tall, this.z, s.time, s.phone ? 16 : 34);
   }
 
   stacks(c, t) {
@@ -329,9 +333,13 @@ export class Leaf {
   }
 
   walkway(c, s) {
-    const { z, place: p } = this,
-      t = s.time,
-      glad = this.boom >= 0 ? Math.exp(-this.boom * 0.5) : 0;
+    this.walk(c, s);
+    const { z, place: p } = this;
+    sleeper(c, p.sleeper[0], p.sleeper[1], z * p.sz, s.time);
+    this.folk(s, (x, i, how) => worker(c, x, p.walk, z, i, s.time, how));
+  }
+  walk(c, s) {
+    const { z, place: p } = this;
     slab(c, -20, p.walk, s.W + 40, 13 * z, 4 * z, '#17305f');
     slab(c, -20, p.walk, s.W + 40, 4.5 * z, 2 * z, '#4562ad');
     for (let x = 10 * z; x < s.W; x += 62 * z) {
@@ -347,46 +355,51 @@ export class Leaf {
       );
     }
     slab(c, -20, p.walk + 32 * z, s.W + 40, 5 * z, 2 * z, '#17305f');
-    sleeper(c, p.sleeper[0], p.sleeper[1], z * p.sz, t);
-    const n = s.phone ? 5 : 11;
+  }
+  // who is on the walkway, and where
+  folk(s, put) {
+    const { z } = this,
+      t = s.time,
+      glad = this.boom >= 0 ? Math.exp(-this.boom * 0.5) : 0,
+      n = s.phone ? 5 : 11;
     for (let i = 0; i < n; i++) {
       const dir = i % 2 ? 1 : -1,
         pace = between(i * 3, 26, 44) * z * (glad ? 1.6 : 1),
         long = s.W + 200 * z,
-        x = ((((dice(i * 9) * long + dir * t * pace) % long) + long) % long) - 100 * z,
-        what = i % 3;
-      worker(c, x, p.walk, z, i, t, {
-        flip: dir < 0,
-        glad,
-        holds:
-          what === 0
-            ? (k, hx, hy, r) => hexagon(k, hx, hy, r * 0.75)
-            : what === 1
-              ? (k, hx, hy, r) => air(k, hx, hy, r * 0.8)
-              : null,
-      });
+        x = ((((dice(i * 9) * long + dir * t * pace) % long) + long) % long) - 100 * z;
+      put(x, i, { flip: dir < 0, glad, holds: LOADS[i % 3] });
     }
   }
 
   pipes(c, t) {
+    const { z, place: p } = this;
+    this.pipe(c);
+    this.batteries(t, (x, y, turn) => battery(c, x, y, z * 0.95, 1, turn));
+    wheel(c, ...p.wheel, p.wr, this.turn, z);
+  }
+  // from the wheel to the board
+  pipe(c) {
     const { z, place: p } = this,
       [bx, by] = p.board,
       [wx, wy] = p.wheel;
-    // from the wheel to the board
     for (const [w, colour] of [
       [20, '#17305f'],
       [9, '#2b4a94'],
     ])
       bend(c, [wx, wy], [wx - 20 * z, by - p.r * 1.35], [bx + p.r * 0.7, by - p.r * 0.8], w * z, colour);
+  }
+  batteries(t, put) {
+    const { z, place: p } = this,
+      [bx, by] = p.board,
+      [wx, wy] = p.wheel;
     for (let i = 0; i < 5; i++) {
       const k = (t * 0.32 + i / 5) % 1,
         [mx, my] = [wx - 20 * z, by - p.r * 1.35],
         [ex, ey] = [bx + p.r * 0.7, by - p.r * 0.8],
         x = (1 - k) ** 2 * wx + 2 * k * (1 - k) * mx + k * k * ex,
         y = (1 - k) ** 2 * wy + 2 * k * (1 - k) * my + k * k * ey;
-      battery(c, x, y, z * 0.95, 1, Math.sin(k * 9) * 0.3);
+      put(x, y, Math.sin(k * 9) * 0.3);
     }
-    wheel(c, wx, wy, p.wr, this.turn, z);
   }
 
   // the window where the sugars come together

@@ -1,9 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Runs the picture: one canvas behind the page, a clock, and where the visitor is on the way.
-//
-// It is painted flat on three sheets that nobody sees: `c`, what is far; `s.near`, what is solid and stands in the way of
-// light; and `s.fire`, small, what burns by itself. lamp.js then lights them, the way that s.mood says and from where s.lamp,
-// s.hearth and s.flash are. Where there is no 3D card all three are one sheet, and it is the page's own canvas.
+// Runs the picture: one canvas behind the page, a clock, and where the visitor is on the way. What is drawn at the full level
+// comes from full.js, and at the other two from light/show.js.
 //
 //   stage({ places, ways, wide })
 //
@@ -22,10 +19,9 @@
 // It keeps the promises that `worlds check` and `worlds time` rely on: "lit" on the page once there is a picture, and with
 // ?u=2&warm=20 in the address the world holds still at the third stop and says "ready" in its title.
 import { whileVisible } from './visible.js';
-import { sceneRatio } from './surface.js';
 import { afterTurn, bookmark, holdApp } from './reader.js';
-import { GLOW, lamp } from './lamp.js';
-import { LIT } from './moods.js';
+import { level, watch } from './stage/levels.js';
+import { full } from './full.js';
 import { ruler, width } from './ruler.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,14 +29,11 @@ const upright = matchMedia(
   '(max-width: 30rem), (max-width: 46rem) and (max-aspect-ratio: 6/5), (max-aspect-ratio: 5/6)',
 ); // the same as in site.css
 const ask = new URLSearchParams(location.search);
-const MOST = (navigator.deviceMemory ?? 8) <= 4 ? 1.85e6 : 3.15e6; // more pixels than this cost time and show nothing
 const SETTLED = 66; // frames after which whatever was begun is there to see
 const SAID = 0.76; // how far down the window the scene says something, as in site.css
 const SOON = 70; // px of the page in which that comes and goes
 const SOFT = 9; // how quickly the picture follows the page
 const POINTED = 3.5; // seconds that the light stays where it was sent
-const HOPELESS = 0.1; // and longer than this it won't ever get there with the lamp
-const SLOW = 0.038; // seconds for a frame: when it takes longer than this, fewer pixels. A phone that saves its battery takes 0.033
 
 export async function stage({ places, ways, wide }) {
   const stops = [...document.querySelectorAll('.stop')],
@@ -50,16 +43,12 @@ export async function stage({ places, ways, wide }) {
     says = [...document.querySelectorAll('.say')].map((e) => ({ e, words: e.firstElementChild, shown: -1 })),
     held = ask.has('u');
   let canvas = document.querySelector('.world'),
-    light = null,
-    c = null,
+    screen = null, // what draws: full.js or light/show.js
     last = 0,
     from = [], // where the page is when a place is reached
     until = [], // and when it is left
     drawn = -1,
-    point = null,
-    late = 0,
-    frames = 0,
-    cut = 1;
+    point = null;
 
   const s = {
     stops,
@@ -79,36 +68,41 @@ export async function stage({ places, ways, wide }) {
     },
   };
 
-  /* ---- the sheets ---- */
-  const sheet = (how) => document.createElement('canvas').getContext('2d', how);
-  async function sheets() {
-    s.fire = sheet({ alpha: false });
-    try {
-      light = ask.has('flat') ? null : await lamp(canvas);
-    } catch {
-      light = null;
+  /* ---- what draws ---- */
+  async function begin() {
+    if (level.now !== 'full') {
+      const { show: light } = await import('./light/show.js');
+      const it = await light(canvas, s, { places }).catch((error) => console.error(error));
+      if (it) return it;
+      fresh();
     }
-    if (light) {
-      c = sheet({ alpha: false });
-      s.near = sheet();
-      canvas.addEventListener('webglcontextlost', flat, { once: true });
-    } else s.near = c = canvas.getContext('2d', { alpha: false }) ?? flat();
+    return (await full(canvas, s, { places, ways })) ?? (fresh(), full(canvas, s, { places, ways }));
   }
-  // no lamp, or not any more: a canvas that has had 3D on it can't be painted on, so another one takes its place
-  function flat() {
+  // a canvas that has had 3D on it can't be used for anything else, so another one takes its place
+  function fresh() {
     const other = canvas.cloneNode();
     canvas.replaceWith(other);
-    light?.putAway();
-    for (const q of [canvas, c?.canvas, s.near?.canvas]) if (q) q.width = q.height = 1;
     canvas = other;
     canvas.addEventListener('click', tapped);
-    light = null;
-    s.near = c = canvas.getContext('2d', { alpha: false });
-    if (s.W) {
-      pixels();
-      if (calm || held) show();
-    }
-    return c;
+  }
+  // too slow, or the card gave up: the old picture stays until the simpler one is there
+  async function simpler() {
+    const [old, was] = [canvas, screen];
+    if (!was || was.leaving) return;
+    was.leaving = true;
+    canvas = old.cloneNode();
+    canvas.addEventListener('click', tapped);
+    const next = await begin();
+    was.putAway();
+    old.replaceWith(canvas);
+    screen = next;
+    screen.gone = simpler;
+    screen.size();
+    all.forEach((p) => p.size(s));
+    screen.sized?.();
+    await screen.ready?.(s.u);
+    if (calm || held) show();
+    else run();
   }
 
   /* ---- where everything is on the page ---- */
@@ -147,23 +141,6 @@ export async function stage({ places, ways, wide }) {
     const x = words.left > s.W / 2 ? 0 : words.right + gap;
     return { x, y: 0, w: (x ? s.W : words.left - gap) - x, h: s.H };
   }
-  function pixels() {
-    // With software lighting only, pay for extra detail when the
-    // picture is still. Coarse uploads keep moving scenes responsive.
-    const moving = light?.basic && !s.still;
-    const ratio = Math.min(moving ? 1.2 : 2, devicePixelRatio || 1);
-    const area = moving ? 450000 : light?.basic ? 870000 : MOST;
-    s.sharp = sceneRatio(s.W, s.H, ratio, 1, area, 4096) * cut;
-    for (const q of new Set([canvas, c.canvas, s.near.canvas])) {
-      const width = Math.round(s.W * s.sharp),
-        height = Math.round(s.H * s.sharp);
-      if (q.width !== width) q.width = width;
-      if (q.height !== height) q.height = height;
-    }
-    s.fire.canvas.width = light ? Math.ceil(s.W / GLOW) : 1;
-    s.fire.canvas.height = light ? Math.ceil(s.H / GLOW) : 1;
-    light?.size(s.W, s.H);
-  }
   // Remember which paragraph or passage was under the centre of the
   // window. Measure it again after turning, without rebuilding the
   // whole picture when only the browser chrome moves.
@@ -180,16 +157,19 @@ export async function stage({ places, ways, wide }) {
     const end = gap ? from[i + 1] : foot;
     reading = { i, gap, center, fraction: (center - start) / Math.max(1, end - start) };
   }
+  function look() {
+    s.W = innerWidth || 390;
+    s.H = canvas.clientHeight || innerHeight || 700;
+    s.phone = upright.matches;
+    s.e = s.phone ? Math.min(s.W / 390, s.H / 700, 1.9) : Math.max(0.5, Math.min(s.W / 1440, s.H / 900));
+  }
+  let ready = false;
   function fit() {
     const [W, H] = [innerWidth, canvas.clientHeight || innerHeight];
-    if (!W || !H || (s.W === W && s.H === H)) return;
-    const ready = !!s.W;
+    if (!W || !H || (ready && s.W === W && s.H === H)) return;
     const turn = reading && W !== s.W;
-    s.W = W;
-    s.H = H;
-    s.phone = upright.matches;
-    s.e = s.phone ? Math.min(W / 390, H / 700, 1.9) : Math.max(0.5, Math.min(W / 1440, H / 900));
-    pixels();
+    look();
+    screen.size();
     measure();
     if (turn) {
       const { i, gap, fraction } = reading;
@@ -204,10 +184,12 @@ export async function stage({ places, ways, wide }) {
     all.forEach((p) => p.size(s));
     if (!held) s.u = where();
     remember(true);
+    screen.sized?.();
     if (ready) {
       if (calm || held) s.run(1);
       else show();
     }
+    ready = true;
   }
 
   /* ---- how far the visitor is ---- */
@@ -271,27 +253,14 @@ export async function stage({ places, ways, wide }) {
   }
   function show() {
     drawn = s.u;
-    c.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
-    if (light) s.near.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
-    s.fire.setTransform(1 / GLOW, 0, 0, 1 / GLOW, 0, 0);
-    s.fire.fillStyle = '#000000';
-    s.fire.fillRect(0, 0, s.W, s.H);
-    if (light) s.near.clearRect(0, 0, s.W, s.H);
-    s.mood = LIT.plain;
-    s.lamp = s.hearth = s.flash = s.rush = null;
     const i = Math.min(all.length - 1, Math.floor(s.u + 1e-4)),
       k = s.u - i;
     settle(i);
+    if (k > 0.001) settle(i + 1);
     speak();
     readScale();
-    if (k <= 0.001) {
-      all[i].draw(c, s);
-      shine(i);
-    } else {
-      settle(i + 1);
-      ways[i](c, s, k, places);
-    }
-    light?.draw({ back: c.canvas, front: s.near.canvas, glow: s.fire.canvas }, s, s.mood);
+    screen.show(i, k > 0.001 ? k : 0);
+    if (k <= 0.001) shine(i);
   }
   function frame(t) {
     const real = (t - last) / 1000 || 0.016,
@@ -305,26 +274,30 @@ export async function stage({ places, ways, wide }) {
         : s.u + (to - s.u) * (1 - Math.exp(-dt * SOFT));
     move(dt);
     show();
-    // a tired machine gets fewer pixels, twice at most, and then no lamp. One that can't do it at all gets none at once
-    // Count long-running frames, too. Ignore a single loading hitch,
-    // but do not leave a software renderer stuck at one frame a second.
-    if (++frames > (light?.basic ? 5 : 12))
-      late += (Math.min(real, 0.32) - late) * (frames < 40 ? 0.12 : 0.05);
-    if (
-      (frames > (light?.basic ? 18 : 40) && late > HOPELESS && light) ||
-      (frames > 120 && late > SLOW && (cut > 0.55 || light))
-    ) {
-      const less = !light || (late < HOPELESS && cut > 0.55);
-      frames = late = 0;
-      if (less) {
-        cut *= 0.72;
-        pixels();
-      } else flat();
-      show();
-    }
+    clocked(t); // a tired machine gets the simpler picture
   }
 
-  await sheets();
+  let clocked = () => {},
+    stop = null;
+  // from here on it moves by itself
+  function run() {
+    stop?.();
+    clocked = watch();
+    const spin = screen.pace?.(frame);
+    stop = whileVisible(spin ?? frame, {
+      resume(time) {
+        last = time;
+      },
+      pause() {
+        spin?.cancel();
+        clocked.rest?.();
+      },
+    });
+  }
+
+  look();
+  screen = await begin();
+  screen.gone = simpler;
   const restore = bookmark('.stop', undefined, holdApp());
   document.documentElement.classList.add('lit');
   restore();
@@ -365,7 +338,7 @@ export async function stage({ places, ways, wide }) {
   canvas.addEventListener('click', tapped);
 
   if (held) {
-    window.photograph = (u, warm = 20) => {
+    window.photograph = async (u, warm = 20) => {
       if (u >= stops.length) return;
       const i = Math.floor(u);
       s.u = u;
@@ -373,35 +346,20 @@ export async function stage({ places, ways, wide }) {
         top: u === i ? from[i] : until[i] + (u - i) * (from[i + 1] - until[i]),
         behavior: 'instant',
       });
+      await screen.ready?.(u, true);
       s.run(warm);
     };
-    window.photograph(s.u, +(ask.get('warm') ?? 20));
+    await window.photograph(s.u, +(ask.get('warm') ?? 20));
     document.title += ' ready';
   } else if (calm) {
+    await screen.ready?.(s.u, true);
     s.run(SETTLED);
     addEventListener('scroll', stillFrame, { passive: true });
   } else {
-    // Allow only one moving picture in flight. A slower lamp must
-    // never leave canvas uploads blocking the next tap or scroll.
-    let spin = light?.pace(frame);
+    await screen.ready?.(s.u);
     show();
-    whileVisible(
-      (time) => {
-        if (!light && spin) {
-          spin.cancel();
-          spin = null;
-        }
-        (spin ?? frame)(time);
-      },
-      {
-        resume(time) {
-          last = time;
-        },
-        pause() {
-          spin?.cancel();
-        },
-      },
-    );
+    run();
+    level.on(simpler);
   }
   window.world = s;
   return s;

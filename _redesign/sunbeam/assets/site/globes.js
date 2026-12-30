@@ -19,8 +19,8 @@ import {
 } from './draw.js';
 import { SPACE as K } from './colours.js';
 
-// `cheer` is how many seconds ago everybody on it began to clap
-export function globe(c, x, high, r, i, time, cheer = 0) {
+// `cheer` is how many seconds ago everybody on it began to clap. Its moon goes round it, unless it is `still`
+export function globe(c, x, high, r, i, time, cheer = 0, still = false) {
   const y = high - Math.abs(Math.sin(cheer * 5)) * Math.exp(-cheer * 1.3) * r * 0.3, // it jumps as well
     [base, dark, bright, extra] = K.worlds[i % K.worlds.length],
     spin = time * (i % 2 ? 0.05 : -0.06) + i;
@@ -45,7 +45,7 @@ export function globe(c, x, high, r, i, time, cheer = 0) {
   if (i % 3 === 0) hoop(c, x, y, r, i, false);
   crowd(c, x, y, r, i, time, cheer);
   stage(c, x, y - r, r, i, time, cheer);
-  moon(c, x, y, r, i, time);
+  if (!still) moon(c, x, y, r, i, time);
   if (cheer > 0) paper(c, x, y, r, i, cheer);
 }
 // what goes up when they clap, on both `sheets`. Gives the place of the newest bang and how bright it still is
@@ -320,7 +320,7 @@ function stage(c, x, y, r, i, time, cheer) {
   eyes(c, px - r * 0.02, y - r * 0.285 - hop, r * 0.012, r * 0.025, '#3a1450', time + i);
 }
 
-function moon(c, x, y, r, i, time) {
+export function moon(c, x, y, r, i, time) {
   const a = time * 0.35 + i * 2,
     px = x + Math.cos(a) * r * 1.72,
     py = y + Math.sin(a) * r * 0.42 + r * 0.35;

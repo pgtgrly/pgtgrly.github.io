@@ -1,17 +1,6 @@
 // © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-// The small programs that lamp.js runs on the graphics card.
-const HEAD = `#version 300 es
-precision highp float;
-in vec2 v;
-out vec4 o;
-`;
-export const VERTEX = `#version 300 es
-in vec2 at;
-out vec2 v;
-void main() {
-  v = at * 0.5 + 0.5;
-  gl_Position = vec4(at, 0.0, 1.0);
-}`;
+// The small programs that lamp.js and lantern.js run on the graphics card.
+import { HEAD } from './card.js';
 
 // only what is solid stays: a glow is not in anybody's way
 export const COPY = `${HEAD}

@@ -32,6 +32,7 @@ const SETTLE = 0.3; // seconds that a lit point is still brighter than it will b
 
 export class Sun {
   size(s) {
+    this.stage = s;
     const text = write(person.name.toUpperCase().split(/\s+/)),
       wide = text.w + THICK,
       high = text.h + THICK;
@@ -55,7 +56,7 @@ export class Sun {
       gap = 22 * s.e;
     this.scale = clamp(Math.sqrt(area) / 1130, 0.62, 1.25);
     this.gas = new Gas({
-      count: Math.round(clamp(area / 1750, 210, 800)),
+      count: s.light ? 150 : Math.round(clamp(area / 1750, 210, 800)),
       W: s.W * 1.08,
       H: s.H * 1.3,
       letters: this.ink,
@@ -66,7 +67,7 @@ export class Sun {
         w: w.w / 2 + gap,
         h: w.h / 2 + gap * 0.7,
       },
-      scale: this.scale,
+      scale: this.scale * (s.light ? 1.12 : 1),
       roof: (s.phone ? 88 : 60) - this.y, // the links at the top have a clear sky
     });
     // fire leaves a letter only on a side where there is nothing but gas
@@ -271,34 +272,41 @@ export class Sun {
 
   // loops of fire that leave a letter and come back to it
   loops(c, time) {
+    this.burning(time, ({ x, y, way }, side, grow) => this.arch(c, x, y, way, side, grow));
+  }
+  // `put` is called for each loop that burns: where it leaves the letter, which way it goes, and how far it is up
+  burning(time, put) {
     for (const a of this.arches) {
       const life = ((time * 0.16 + a.at) % 1.6) / 1.6,
         turn = Math.floor((time * 0.16 + a.at) / 1.6),
-        { x, y, way, side } = this.hearths[Math.floor(dice(a.i * 13 + turn * 3.7) * this.hearths.length)],
-        grow = Math.sin(clamp(life * 1.25) * Math.PI),
-        far = this.n * (0.2 + 0.36 * grow),
-        base = this.n * 0.2;
-      if (grow < 0.05) continue;
-      const foot = (k) => [
-          x + Math.cos(side) * this.n * 0.13 + Math.cos(way) * base * k,
-          y + Math.sin(side) * this.n * 0.13 + Math.sin(way) * base * k,
-        ],
-        top = (k) => [
-          x + Math.cos(side) * far * 1.5 + Math.cos(way) * base * k * 1.7,
-          y + Math.sin(side) * far * 1.5 + Math.sin(way) * base * k * 1.7,
-        ];
-      for (const [w, colour] of [
-        [0.21, '#ff8a2c'],
-        [0.135, '#ffd35a'],
-        [0.06, '#fffbe0'],
-      ]) {
-        c.strokeStyle = colour;
-        c.lineWidth = this.n * w * (0.4 + 0.6 * grow);
-        c.beginPath();
-        c.moveTo(...foot(-1));
-        c.bezierCurveTo(...top(-1), ...top(1), ...foot(1));
-        c.stroke();
-      }
+        hearth = this.hearths[Math.floor(dice(a.i * 13 + turn * 3.7) * this.hearths.length)],
+        grow = Math.sin(clamp(life * 1.25) * Math.PI);
+      if (grow >= 0.05 && hearth) put(hearth, hearth.side, grow);
+    }
+  }
+  arch(c, x, y, way, side, grow) {
+    const far = this.n * (0.2 + 0.36 * grow),
+      base = this.n * 0.2,
+      foot = (k) => [
+        x + Math.cos(side) * this.n * 0.13 + Math.cos(way) * base * k,
+        y + Math.sin(side) * this.n * 0.13 + Math.sin(way) * base * k,
+      ],
+      top = (k) => [
+        x + Math.cos(side) * far * 1.5 + Math.cos(way) * base * k * 1.7,
+        y + Math.sin(side) * far * 1.5 + Math.sin(way) * base * k * 1.7,
+      ];
+    for (const [w, colour] of [
+      [0.21, '#ff8a2c'],
+      [0.135, '#ffd35a'],
+      [0.06, '#fffbe0'],
+    ]) {
+      c.strokeStyle = colour;
+      c.lineWidth = this.n * w * (0.4 + 0.6 * grow);
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(...foot(-1));
+      c.bezierCurveTo(...top(-1), ...top(1), ...foot(1));
+      c.stroke();
     }
   }
 
@@ -410,10 +418,12 @@ export class Sun {
   }
 
   // Botch has been here before. He brought a chair
+  chair(s) {
+    const size = s.phone ? Math.min(s.W * 0.27, s.H * 0.145) : Math.min(s.H * 0.255, s.W * 0.165);
+    return { size, x: s.W * (s.phone ? 0.8 : 0.89), y: s.H * (s.phone ? 0.665 : 0.885) };
+  }
   waiting(c, s) {
-    const size = s.phone ? Math.min(s.W * 0.27, s.H * 0.145) : Math.min(s.H * 0.255, s.W * 0.165),
-      x = s.phone ? s.W * 0.8 : s.W * 0.89,
-      y = s.phone ? s.H * 0.665 : s.H * 0.885;
+    const { size, x, y } = this.chair(s);
     c.save();
     c.translate(x, y + Math.sin(s.time * 0.9) * size * 0.02);
     // a big slow ball to stand on

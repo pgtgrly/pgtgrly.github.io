@@ -95,12 +95,20 @@ export function dish(c, x, y, z, turn, awake) {
 
 /* ---- the wheel in the wall. Every turn fills three little batteries ---- */
 export function wheel(c, x, y, r, turn, z) {
+  housing(c, x, y, r, z);
+  rotor(c, x, y, r, turn);
+  eyes(c, x, y, r * 0.05, r * 0.09, K.ink, turn * 0.5);
+}
+export function housing(c, x, y, r, z) {
   disc(c, x, y, r * 1.32, K.steel[0]);
   disc(c, x, y, r * 1.18, '#16264f');
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
     disc(c, x + Math.cos(a) * r * 1.25, y + Math.sin(a) * r * 1.25, r * 0.04, K.steel[2]);
   }
+  ring(c, x, y, r * 1.18, 3 * z, thin('#ffffff', 0.12));
+}
+export function rotor(c, x, y, r, turn) {
   c.save();
   c.translate(x, y);
   c.rotate(turn);
@@ -112,8 +120,6 @@ export function wheel(c, x, y, r, turn, z) {
   disc(c, 0, 0, r * 0.34, K.steel[1]);
   disc(c, 0, 0, r * 0.2, K.steel[2]);
   c.restore();
-  eyes(c, x, y, r * 0.05, r * 0.09, K.ink, turn * 0.5);
-  ring(c, x, y, r * 1.18, 3 * z, thin('#ffffff', 0.12));
 }
 export function battery(c, x, y, z, full = 1, turn = 0) {
   c.save();
@@ -128,6 +134,10 @@ export function battery(c, x, y, z, full = 1, turn = 0) {
 
 /* ---- the belt ---- */
 export function belt(c, x0, x1, y, z, run) {
+  bed(c, x0, x1, y, z);
+  treads(c, x0, x1, y, z, run);
+}
+export function bed(c, x0, x1, y, z) {
   const h = 26 * z;
   for (let x = x0 + 70 * z; x < x1; x += 190 * z) {
     slab(c, x - 11 * z, y + h * 0.6, 22 * z, 260 * z, 4 * z, '#0a4650');
@@ -135,12 +145,14 @@ export function belt(c, x0, x1, y, z, run) {
   }
   slab(c, x0 - 20 * z, y, x1 - x0 + 40 * z, h, h / 2, '#1a2752');
   slab(c, x0 - 20 * z, y, x1 - x0 + 40 * z, 8 * z, 4 * z, '#3d55a0');
+  for (let x = x0 + 24 * z; x < x1; x += 58 * z) disc(c, x, y + 16 * z, 8 * z, '#4562ad');
+}
+export function treads(c, x0, x1, y, z, run) {
   const gap = 46 * z,
     from = ((run % gap) + gap) % gap;
   for (let x = x0 - gap + from; x < x1 + gap; x += gap)
     slab(c, x, y + 1.6 * z, 12 * z, 4.6 * z, 2.3 * z, '#7f9be2');
   for (let x = x0 + 24 * z; x < x1; x += 58 * z) {
-    disc(c, x, y + 16 * z, 8 * z, '#4562ad');
     c.save();
     c.translate(x, y + 16 * z);
     c.rotate(run / (8 * z));
@@ -149,6 +161,7 @@ export function belt(c, x0, x1, y, z, run) {
   }
 }
 export function hexagon(c, x, y, r, colours = K.sugar, turn = 0) {
+  if (c.stamp) return c.stamp.figure('hexagon ' + colours[2], x, y, r, turn, colours[1]);
   const trace = (k, dy = 0) => {
     c.beginPath();
     for (let i = 0; i < 6; i++) {
@@ -266,13 +279,8 @@ export function bubbles(c, x0, x1, y0, y1, z, time, count) {
       x = between(i * 7, x0, x1) + Math.sin(time * 1.1 + i) * 12 * z,
       y = y1 + (y0 - y1) * k,
       r = between(i * 11, 4, 13) * z * (0.6 + 0.4 * k);
-    c.fillStyle = thin('#9ff5ea', 0.16);
-    c.beginPath();
-    c.arc(x, y, r, 0, TAU);
-    c.fill();
-    c.strokeStyle = thin('#c9fff4', 0.6);
-    c.lineWidth = 1.8 * z;
-    c.stroke();
+    disc(c, x, y, r, thin('#9ff5ea', 0.16));
+    ring(c, x, y, r, 1.8 * z, thin('#c9fff4', 0.6));
     disc(c, x - r * 0.35, y - r * 0.35, r * 0.2, thin('#ffffff', 0.9));
   }
 }

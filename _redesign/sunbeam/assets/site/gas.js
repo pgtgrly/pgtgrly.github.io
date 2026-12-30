@@ -4,7 +4,7 @@
 import { TAU, between, clamp, dice, disc, eyes, stamp } from './draw.js';
 import { along } from './letters.js';
 
-const KINDS = [
+export const KINDS = [
   { name: 'hydrogen', r: [8, 13], share: 0.6, tones: ['#ff7b3d', '#d93a46', '#ffc27a'] },
   { name: 'helium', r: [15, 21], share: 0.2, tones: ['#ff4f7b', '#b3265f', '#ffb0a6'] },
   { name: 'electron', r: [3.4, 4.8], share: 0.2, tones: ['#ffd95a', '#ff9f33', '#fffbe0'] },
@@ -227,7 +227,7 @@ const ball = (c, x, y, r, [base, dark, bright]) => {
   c.restore();
   disc(c, x - r * 0.42, y - r * 0.45, r * 0.2, bright);
 };
-const PAINT = {
+export const PAINT = {
   hydrogen: (c, r, tones) => ball(c, 0, 0, r, tones),
   electron: (c, r, tones) => ball(c, 0, 0, r, tones),
   helium(c, r, tones) {

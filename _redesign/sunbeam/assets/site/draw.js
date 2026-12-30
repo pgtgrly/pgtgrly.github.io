@@ -53,9 +53,12 @@ export function round(c, x, y, r0, r1, ...colours) {
   return g;
 }
 
-/* ---- shapes ---- */
+/* ---- shapes ----
+   `c` is a plain canvas, or at the light level a pen (light/pen.js), which has `stamp` and lays down cut-outs instead. Only what
+   goes through these functions can be drawn with both. */
 export function disc(c, x, y, r, colour) {
   if (r <= 0) return;
+  if (c.stamp) return c.stamp.disc(x, y, r, colour);
   c.fillStyle = colour;
   c.beginPath();
   c.arc(x, y, r, 0, TAU);
@@ -63,6 +66,7 @@ export function disc(c, x, y, r, colour) {
 }
 export function oval(c, x, y, a, b, colour, turn = 0) {
   if (a <= 0 || b <= 0) return;
+  if (c.stamp) return c.stamp.oval(x, y, a, b, colour, turn);
   c.fillStyle = colour;
   c.beginPath();
   c.ellipse(x, y, a, b, turn, 0, TAU);
@@ -70,6 +74,7 @@ export function oval(c, x, y, a, b, colour, turn = 0) {
 }
 export function slab(c, x, y, w, h, r, colour) {
   if (w <= 0 || h <= 0) return;
+  if (c.stamp) return c.stamp.slab(x, y, w, h, r, colour);
   c.fillStyle = colour;
   c.beginPath();
   c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
@@ -77,6 +82,7 @@ export function slab(c, x, y, w, h, r, colour) {
 }
 export function ring(c, x, y, r, width, colour) {
   if (r <= 0) return;
+  if (c.stamp) return c.stamp.ring(x, y, r, width, colour);
   c.strokeStyle = colour;
   c.lineWidth = width;
   c.beginPath();
@@ -85,6 +91,7 @@ export function ring(c, x, y, r, width, colour) {
 }
 // a line through points with round ends
 export function line(c, points, width, colour) {
+  if (c.stamp) return c.stamp.line(points, width, colour);
   c.strokeStyle = colour;
   c.lineWidth = width;
   c.lineCap = c.lineJoin = 'round';
@@ -94,6 +101,13 @@ export function line(c, points, width, colour) {
 }
 // a soft bend from one place to another, by way of a third
 export function bend(c, [ax, ay], [mx, my], [bx, by], width, colour) {
+  if (c.stamp) {
+    const at = (k) => [
+      (1 - k) ** 2 * ax + 2 * k * (1 - k) * mx + k * k * bx,
+      (1 - k) ** 2 * ay + 2 * k * (1 - k) * my + k * k * by,
+    ];
+    return c.stamp.line([0, 0.25, 0.5, 0.75, 1].map(at), width, colour);
+  }
   c.strokeStyle = colour;
   c.lineWidth = width;
   c.lineCap = 'round';
@@ -125,6 +139,11 @@ export function lump(x, y, r, seed, { wild = 0.12, n = 9, time = 0, flat = 1 } =
 
 /* ---- shading: the one side of a shape that the light doesn't reach, as a clean crescent ---- */
 export function shaded(c, x, y, r, base, dark, bright, { from = -0.75, lit = 1 } = {}) {
+  if (c.stamp) {
+    disc(c, x, y, r, dark);
+    disc(c, x - r * 0.1, y - r * 0.12, r * 0.86, base);
+    return;
+  }
   disc(c, x, y, r, base);
   c.save();
   c.beginPath();
@@ -150,6 +169,7 @@ export function shaded(c, x, y, r, base, dark, bright, { from = -0.75, lit = 1 }
 
 // light around something small, in steps
 export function glow(c, x, y, r, colour, { steps = 4, strength = 0.16, far = 3.2 } = {}) {
+  if (c.stamp) return c.stamp.glow(x, y, r * far, colour, 1 - (1 - strength) ** steps);
   c.fillStyle = thin(colour, strength);
   for (let i = steps; i > 0; i--) {
     c.beginPath();
@@ -158,6 +178,7 @@ export function glow(c, x, y, r, colour, { steps = 4, strength = 0.16, far = 3.2
   }
 }
 export function twinkle(c, x, y, r, colour) {
+  if (c.stamp) return c.stamp.twinkle(x, y, r, colour);
   c.fillStyle = colour;
   c.beginPath();
   for (let i = 0; i < 4; i++) {

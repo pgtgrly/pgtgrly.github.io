@@ -348,7 +348,10 @@ export class Space {
   }
 
   // stones that were here first. They go round the Sun, and its light comes through between them
-  belt(c, s, [x, y, r], words) {
+  belt(c, s, sun, words) {
+    this.stones(s, sun, words, (px, py, size, a, i) => stone(c, px, py, size, a, i));
+  }
+  stones(s, [x, y, r], words, put) {
     const n = s.phone ? 60 : 130;
     for (let i = 0; i < n; i++) {
       const far = i % 4 ? between(i * 13, 1.34, 1.62) * r : between(i * 13, 1.7, 5) * r,
@@ -359,18 +362,19 @@ export class Space {
       if (px < -20 || py < -20 || px > s.W + 20 || py > s.H + 20) continue;
       if (px > words.x - 16 && px < words.x + words.w && py > words.y - 12 && py < words.y + words.h)
         continue;
-      c.fillStyle = i % 3 ? '#8a55c8' : '#b0628f';
-      soft(c, lump(px, py, size, i, { wild: 0.22, n: 7 }));
-      c.fill();
-      c.fillStyle = i % 3 ? '#5a2f96' : '#7d3c78';
-      soft(
-        c,
-        lump(px + Math.cos(a) * size * 0.26, py + Math.sin(a) * size * 0.26, size * 0.7, i, {
-          wild: 0.2,
-          n: 7,
-        }),
-      );
-      c.fill();
+      put(px, py, size, a, i);
     }
   }
+}
+// its dark side is away from the Sun, which it sees at angle `a`
+export function stone(c, x, y, size, a, i) {
+  c.fillStyle = i % 3 ? '#8a55c8' : '#b0628f';
+  soft(c, lump(x, y, size, i, { wild: 0.22, n: 7 }));
+  c.fill();
+  c.fillStyle = i % 3 ? '#5a2f96' : '#7d3c78';
+  soft(
+    c,
+    lump(x + Math.cos(a) * size * 0.26, y + Math.sin(a) * size * 0.26, size * 0.7, i, { wild: 0.2, n: 7 }),
+  );
+  c.fill();
 }

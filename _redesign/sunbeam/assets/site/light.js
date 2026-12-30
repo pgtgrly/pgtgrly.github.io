@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The one piece of light: a small white ball with a glow in steps, and the line it leaves behind.
-import { TAU, disc, eyes, glow, thin, twinkle } from './draw.js';
+import { TAU, disc, eyes, glow, line, thin, twinkle } from './draw.js';
 import { LIGHT } from './colours.js';
 
 export function light(c, x, y, r, time = 0, { look = [0, 0], shut = false, face = true } = {}) {
@@ -18,17 +18,16 @@ export function light(c, x, y, r, time = 0, { look = [0, 0], shut = false, face 
 
 // the way it came, newest last: thin and faint where it is old
 export function trail(c, points, width, colours = [LIGHT[3], LIGHT[1]]) {
-  c.lineCap = c.lineJoin = 'round';
   const n = points.length;
   colours.forEach((colour, layer) => {
     for (let i = 1; i < n; i++) {
       const age = i / n;
-      c.strokeStyle = thin(colour, age * (layer ? 0.95 : 0.4));
-      c.lineWidth = width * (layer ? 0.4 : 1.25) * (0.3 + 0.7 * age);
-      c.beginPath();
-      c.moveTo(...points[i - 1]);
-      c.lineTo(...points[i]);
-      c.stroke();
+      line(
+        c,
+        [points[i - 1], points[i]],
+        width * (layer ? 0.4 : 1.25) * (0.3 + 0.7 * age),
+        thin(colour, age * (layer ? 0.95 : 0.4)),
+      );
     }
   });
 }
