@@ -61,6 +61,8 @@ export function pair({ S, T }) {
       q.leg = S.paint(30, 48, P.leg, { ...f, ay: 0.14 });
       q.lantern = S.paint(36, 56, P.lantern, { ...f, ay: 0.06 });
       q.net = S.paint(118, 104, P.net, { ...f, ax: 0.03, ay: 0.32 });
+      q.botchBack = S.paint(118, 156, P.botchBack, { ...f, ax: 0.5, ay: 0.97 });
+      q.fetchBack = S.paint(88, 116, P.fetchBack, { ...f, ax: 0.5, ay: 0.97 });
       ready = true;
     },
     // look: where to, -1 to 1 each. left and right: [turn, bend] of the arms, or { x, y } in the valley that the hand is
@@ -142,6 +144,16 @@ export function pair({ S, T }) {
       });
       put('lantern', p, x - 40, y + 9, 0.05, { turn: swaying, glow: 0.7 });
       return { x: p.x + s * (x - 40 - swaying * 30) * p.m, y: p.y + (y + 40) * p.m, z: p.z + 0.06 };
+    },
+    // both of them from behind, looking at what we look at
+    back(him, her, t, { nod = 0, wag = 0.5 } = {}) {
+      const set = (s, p, dx, dy, up, how) => T.put(q[s], p.x + dx * p.m, p.y + dy * p.m, p.z + up, p.m, { ...p.how, ...how }); // prettier-ignore
+      set('wire', her, 0, -6, -0.02, { turn: -2.5 + 0.2 * sin(t * 2), bend: 0.8 * wag * sin(t * 11) });
+      set('fetchBack', her, 0, 0, 0, {});
+      set('pricked', her, 17, -102, -0.01, { turn: 0.12 });
+      set('floppy', her, -20, -100, 0.02, { turn: 2.1 + 0.1 * sin(t * 1.9), bend: -0.5 });
+      set('botchBack', him, 0, 0, 0.01, { turn: nod * 0.4 });
+      set('antenna', him, 9, -144, 0.005, { lean: nod });
     },
     // the way from p to something, for eyes
     towards(p, x, y, high = 100) {

@@ -3,7 +3,6 @@
 // next to it: when they are ahead it hurries, when they are behind it waits. Nobody tells them to agree.
 //
 //   const f = flies(perches, { seed, wide });      perches: [{ x, y, z, size, group }]. Group 0 flashes on the beat, 1 half way
-//   f.wake(from, long)                             one after the other they begin, each in its own time
 //   f.step(dt, t, beat, pull)                      `pull`: how much they mind each other, 0 not at all
 //   f.stir(x, y, fast)                                 a tap: a ring runs out from there, and whoever it reaches loses his step
 //   f.lit[i]                                       how bright each one is now
@@ -27,7 +26,6 @@ export function flies(perches, { seed = 7, thin = 1 } = {}) {
     lit = list(),
     since = list().fill(9), // seconds since it last began to flash
     mute = new Uint8Array(n),
-    awake = list(), // when it begins, in seconds
     jump = list().fill(9), // seconds since a ring reached it
     lost = list(), // how much it has lost its step
     cell = new Uint8Array(n);
@@ -51,8 +49,7 @@ export function flies(perches, { seed = 7, thin = 1 } = {}) {
   });
   const S = new Float32Array(CELLS * CELLS * 2),
     C = new Float32Array(CELLS * CELLS * 2);
-  let rings = [],
-    clock = 0;
+  let rings = [];
 
   const f = {
     n,
@@ -63,22 +60,12 @@ export function flies(perches, { seed = 7, thin = 1 } = {}) {
       for (let i = 0; i < n; i++) {
         phase[i] = b.at(t) + off[i] - (perches[i].group && b.answers ? 0.5 : 0);
         phase[i] -= floor(phase[i]);
-        awake[i] = 0;
         since[i] = 9;
         jump[i] = 9;
         lost[i] = 0;
         mute[i] = 0;
       }
       rings = [];
-    },
-    // the first ones come one by one, and then more and more
-    wake(from, long, first = []) {
-      for (let i = 0; i < n; i++) {
-        phase[i] = 0;
-        awake[i] = clock + from + long * r() ** 0.7 + 0.12 * r();
-        since[i] = 9;
-      }
-      first.forEach(([i, when]) => (awake[i] = clock + when));
     },
     stir(x, y, fast, reach = fast * 3.6) {
       if (rings.length < 6) rings.push({ x, y, t: 0, fast, reach });
@@ -87,7 +74,6 @@ export function flies(perches, { seed = 7, thin = 1 } = {}) {
       return rings;
     },
     step(dt, t, b, pull = 1) {
-      clock += dt;
       const every = b.every,
         half = b.answers ? 0.5 : 0,
         beat = b.at(t);
@@ -95,7 +81,6 @@ export function flies(perches, { seed = 7, thin = 1 } = {}) {
       S.fill(0);
       C.fill(0);
       for (let i = 0; i < n; i += thin) {
-        if (awake[i] > clock) continue;
         const a = phase[i] * TAU,
           k = cell[i] + CELLS * CELLS * (perches[i].group ? 1 : 0);
         S[k] += sin(a);
@@ -105,7 +90,6 @@ export function flies(perches, { seed = 7, thin = 1 } = {}) {
       rings = rings.filter((q) => q.t * q.fast < q.reach);
       for (let i = 0; i < n; i++) {
         lit[i] = 0;
-        if (awake[i] > clock) continue;
         const p = perches[i],
           g = p.group ? 1 : 0,
           before = phase[i];
@@ -160,7 +144,7 @@ export function flies(perches, { seed = 7, thin = 1 } = {}) {
         c = 0,
         m = 0;
       for (let i = 0; i < n; i++) {
-        if (awake[i] > clock || perches[i].group) continue;
+        if (perches[i].group) continue;
         s += sin(phase[i] * TAU);
         c += cos(phase[i] * TAU);
         m++;

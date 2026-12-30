@@ -4,6 +4,7 @@
 //
 //   const b = beat();
 //   b.at(t)          how far through a beat, 0 to 1. At 0 all of them flash
+//   b.strike(t)      all of them, as soon as that is allowed
 //   b.tap(t)         somebody tapped. True when that has given the hill another rhythm
 //   flash(x, every)  how bright a firefly is, 0 to 1, when `x` of its beat has gone by
 //
@@ -22,27 +23,43 @@ const REST = 2.2, // how long a beat takes when nobody has asked for another
 const { min, max } = Math;
 const soft = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
+// seconds from the strike until it is dark again
+const lasts = (every) => stays(every) + fades(every);
+const stays = (every) => STAY + max(0, every - 1.5) * 0.55; // a slow beat leaves time to read what they write
+const fades = (every) => min(FALL, every - RISE - stays(every) - 0.05);
+
 export function flash(x, every) {
   const t = (x + RISE / every) % 1,
     s = t * every,
-    stay = STAY + max(0, every - 1.5) * 0.55, // a slow beat leaves time to read what they write
-    fall = min(FALL, every - RISE - stay - 0.05);
-  return soft(s / RISE) * (1 - soft((s - RISE - stay) / fall));
+    stay = stays(every);
+  return soft(s / RISE) * (1 - soft((s - RISE - stay) / fades(every)));
 }
 
 export function beat({ every = REST, from = 0 } = {}) {
-  let taps = [];
+  let taps = [],
+    next = null; // a strike that comes out of turn
   const b = {
     every,
     from,
     taught: 0, // how often somebody has given it a rhythm
     at(t) {
+      if (next !== null && t >= next - RISE - 0.05) {
+        b.from = next;
+        next = null;
+      }
       const x = ((t - b.from) / b.every) % 1;
       return x < 0 ? x + 1 : x;
     },
     // is there room for the ones behind to answer half way?
     get answers() {
       return b.every >= BOTH;
+    },
+    // the next moment at which all of them may flash: soon, but only after it has been dark. Says when that is
+    strike(t) {
+      const before = t - b.at(t) * b.every,
+        soon = max(t + 0.3, before + max(FASTEST + 0.05, lasts(b.every) + RISE + 0.1));
+      if (soon > before + b.every - 0.3) return before + b.every;
+      return (next = soon);
     },
     tap(t) {
       if (taps.length && t - taps.at(-1) > FORGET) taps = [];
@@ -56,6 +73,7 @@ export function beat({ every = REST, from = 0 } = {}) {
       while (long > SLOWEST) long /= 2;
       b.every = max(FASTEST, long);
       b.from = t;
+      next = null;
       b.taught++;
       return true;
     },

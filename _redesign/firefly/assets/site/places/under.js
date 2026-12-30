@@ -41,9 +41,6 @@ export function under(tools) {
     yield;
     yield* beast.paint();
     yield;
-    yield* robots.paint();
-    yield;
-    yield;
     q.web = S.paint(170, 170, (c) => web(c, 80, 6), { ax: 0.5, ay: 0.5, fine: S.fine * 1.2 });
   }
 
@@ -57,7 +54,7 @@ export function under(tools) {
     stuff.from(e);
     const perches = [];
     /* ---- the way in and out: leaves all round it, none across it ---- */
-    for (let z = -49, i = 0; z > -131; z -= mix(1.1, 1.9, r()), i++) {
+    for (let z = -85, i = 0; z > -131; z -= mix(1.1, 1.9, r()), i++) {
       const [x, y] = path.near(z),
         a = i * 2.399 + r() * 0.8,
         wide = min(3.6, (3.2 * W) / H + 1.4),
@@ -112,36 +109,8 @@ export function under(tools) {
           0.062,
           { haze: 0.3 - row * 0.03, flip: r() < 0.5, close: 8, tint: [0.5, 0.58, 0.72] },
         );
-    // the ground, and what grows on it at the foot of the hill
-    for (const [z, y] of [[-39.5, 11.4], [-42, 10.6], [-45.5, 10], [-49, 9.5], [-57, 9], [-66, 8], [-76, 7.6], [-88, 7.4], [-109, 8.6], [-116, 6.4], [-121, 7.2], [-129, 6.6]]) for (const s of [-1, 1]) wood.stand('slope', sin(z) * 2 + s * 7.6, y + 0.3 * s, z - 0.1 * s, 0.03, { haze: 0.03, close: 5, flip: s > 0 }); // prettier-ignore
-    for (let i = 0; i < 26; i++) {
-      const z = -52 - i * 1.7,
-        [x, y] = path.near(z);
-      way.stand(
-        ['grass0', 'fern', 'heart', 'grass2', 'plum', 'grass1'][i % 6],
-        x + (r() - 0.5) * 11,
-        max(y + 3.4, 7.6) + mix(0, 1.6, r()),
-        z,
-        mix(0.014, 0.026, r()),
-        i % 6 === 1 || i % 3 === 2
-          ? { turn: -PI / 2 + (r() - 0.5) * 1.6, bend: (r() - 0.5) * 0.6, sway: 0.06, close: 3 }
-          : { upright: true, sway: 0.07, flip: i % 2 > 0, close: 3 },
-      );
-    }
-
-    // and close by, where one comes down to it
-    for (let i = 0; i < 9; i++) {
-      const at = (i + r() * 0.7) / 9 - 0.5;
-      way.stand(['heart', 'grass0', 'fern'][i % 3], path.near(-35)[0] + at * 9, 12.3 - Math.abs(at) + r() * 0.5, -35 - (i % 3), mix(0.011, 0.016, r()), i % 3 === 1 ? { upright: true, sway: 0.07, close: 3 } : { turn: -PI / 2 + at * 1.8, bend: at, sway: 0.06, close: 3 }); // prettier-ignore
-      if (i % 2)
-        perches.push({ x: at * 8, y: 10 + 1.6 * r(), z: -35 - 3 * r(), r: 0.17, throws: 2, group: 0 });
-    }
-    for (let i = 0; i < 15; i++) {
-      const [x] = path.near(-40),
-        at = (i + r() * 0.7) / 15;
-      way.stand(['fern', 'grass1', 'heart', 'grass0', 'plum'][i % 5], x + (at - 0.5) * 9, 11 - 0.9 * Math.abs(at - 0.5) + r() * 0.8, -42.5 - (i % 4) * 0.9, mix(0.011, 0.017, r()), i % 5 === 1 || i % 5 === 3 ? { upright: true, sway: 0.07, close: 3 } : { turn: -PI / 2 + (at - 0.5) * 1.8, bend: (at - 0.5) * 1.1, sway: 0.06, close: 3 }); // prettier-ignore
-    }
-
+    // the ground
+    for (const [z, y] of [[-88, 7.4], [-109, 8.6], [-116, 6.4], [-121, 7.2], [-129, 6.6]]) for (const s of [-1, 1]) wood.stand('slope', sin(z) * 2 + s * 7.6, y + 0.3 * s, z - 0.1 * s, 0.03, { haze: 0.03, close: 5, flip: s > 0 }); // prettier-ignore
     /* ---- his leaf, and what is around it ---- */
     const k = max(0.8, min(1.5, H / 860)),
       px = tall ? W * 0.5 : W * 0.33,
@@ -243,24 +212,6 @@ export function under(tools) {
         group: i % 5 ? 0 : 1,
       });
     }
-    for (let i = 0; i < 16; i++)
-      perches.push({
-        x: mix(-4, 4, r()),
-        y: mix(1, 9, r()),
-        z: -48 - r() * 20,
-        r: mix(0.16, 0.26, r()),
-        throws: 2.8,
-        group: 0,
-      });
-    for (let i = 0; i < 9; i++)
-      perches.push({
-        x: mix(-3, 4, (i + r()) / 9),
-        y: 8.4 + 1.8 * r(),
-        z: -42 - r() * 4,
-        r: 0.17,
-        throws: 2.1,
-        group: 0,
-      });
     for (let i = 0; i < 12; i++)
       perches.push({
         x: mix(-2.6, 3.4, r()),
@@ -318,7 +269,7 @@ export function under(tools) {
   }
 
   const place = {
-    from: 0.32,
+    from: 0.6,
     to: 1.74,
     deep: Z, // where the words lie
     paint,
@@ -376,7 +327,7 @@ export function under(tools) {
     draw(t, u) {
       wood.draw(t);
       if (u < 0.99 || u > 1.01) way.draw(t);
-      if (u > 0.5) {
+      if (u > 0.62) {
         stuff.draw(t);
         beast.draw(t, flash(clock.at(t), clock.every), { haze: 0 });
         T.light(bait.x, bait.y, bait.z, 0.17, BODY, 0.4 + 0.5 * flash(clock.at(t), clock.every), {

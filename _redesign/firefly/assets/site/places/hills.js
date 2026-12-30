@@ -2,11 +2,12 @@
 // The first place: a hill across the rice fields, on a night without a moon. Hundreds of lights in its trees, each in its own
 // time, until they agree. Then for a moment they are a name.
 import { nameRows } from '../words.js';
-import { random, mix, sin, clip, max, min } from '../paintbox.js';
+import { random, mix, sin, clip, max, min, ease } from '../paintbox.js';
 import { copse, ridge, paddy, hut, bank, wisp } from '../paint/hill.js';
 import { written } from '../lettering.js';
 import { flies } from '../flies.js';
 import { things } from '../things.js';
+import { flash } from '../beat.js';
 import { WARM } from '../moods.js';
 
 const HILL = -58, // where the name stands
@@ -16,11 +17,13 @@ export function hills(tools) {
   const { S, T, s, level } = tools,
     q = tools.flora.q, // the trees and the water are seen again further on
     stuff = things(T, q),
+    lower = things(T, q), // the fields below the window, that one comes past
     { add, at: world } = stuff;
   let host = null,
     lamp = null,
     title = null,
-    foot = 0;
+    foot = 0,
+    opening = null;
 
   // what is painted, a piece at a time
   function* paint() {
@@ -44,9 +47,10 @@ export function hills(tools) {
     q.hut = S.paint(100, 92, (c) => hut(c, 1), { ax: 0.5, ay: 0.94 });
   }
 
-  function lay({ path, title: frame }) {
+  function lay({ path, title: frame, words }) {
     const eye0 = path.eye(0);
     stuff.from(eye0);
+    lower.from(eye0);
     const { W, H } = eye0,
       r = random(77),
       tall = W < H * 1.05;
@@ -83,7 +87,8 @@ export function hills(tools) {
           flip: r() < 0.5,
           haze: mix(0.42, 0.05, t),
           tint: shade(x, y - 60 * k, r),
-          close: 14,
+          close: 6,
+          big: k * 1.9,
         });
       }
     }
@@ -122,7 +127,8 @@ export function hills(tools) {
         { haze: 1, alpha: 0.4, close: 14, drift: r() * 9 },
       );
     // the fields. The hill stands in them upside down
-    const deep = (tall ? 0.33 : 0.36) * H,
+    // the fields end where the words begin
+    const deep = tall ? max(0.16 * H, words.y - foot - 6) : 0.36 * H,
       field = (W * 1.36) / q.paddy.w;
     add('paddy', W / 2, foot - 6 * k, -36, field, {
       lit: -1,
@@ -138,7 +144,7 @@ export function hills(tools) {
       [2.3, -17.5, 1.4],
     ])
       // prettier-ignore
-      add('paddy', W * (0.5 + 0.1 * (s - 1.3)), foot + deep * t, z, field * s, { lit: -1, haze: 0.02, tint: [0, 1.5, 1], tall: (deep / 200 / field) * 1.15, close: 7, mirror: 6, flip: s === 1.3 });
+      lower.add('paddy', W * (0.5 + 0.1 * (s - 1.3)), foot + deep * t, z, field * s, { lit: -1, haze: 0.02, tint: [0, 1.5, 1], tall: (deep / 200 / field) * 1.15, close: 7, mirror: 6, flip: s === 1.3 });
     const hx = tall ? W * 0.83 : W * 0.84,
       hy = foot + deep * 0.13;
     add('hut', hx, hy, -35, k * 0.66, { haze: 0.05, close: 8 });
@@ -154,10 +160,12 @@ export function hills(tools) {
     });
     // the near bank, and what grows on it right before us
     const many = tall ? 7 : 15;
+    const rise = tall ? (H + 12 - words.y + 14) / 0.56 : 0.24 * H; // its grass is what the words stand before
     add('bank', W / 2, H + 12, -7, max(1.02, (W * 1.2) / 520), {
       haze: 0,
+      tint: [0.42, 0.5, 0.62],
       close: 3,
-      tall: (0.24 * H) / 170 / max(1.02, (W * 1.2) / 520),
+      tall: rise / 170 / max(1.02, (W * 1.2) / 520),
     });
     for (let i = 0; i < many; i++) {
       const x = W * mix(-0.04, 1.04, (i + r() * 0.6) / many),
@@ -213,7 +221,8 @@ export function hills(tools) {
     }
     // the very first: over the water, near us and all alone
     for (const [x, y, z, m] of [
-      [0.3, 0.27, -19, 0.42], [0.7, 0.36, -19, 0.36],
+      [0.3, 0.27, -19, 0.42],
+      [0.7, 0.36, -19, 0.36],
     ]) {
       // prettier-ignore
       const [a, b] = world(W * x, foot + deep * y, z);
@@ -236,23 +245,45 @@ export function hills(tools) {
     // the rice fields are nearer than the hill
     at: (y) => (y > foot ? -20 : HILL + 2),
     settle: (b, t) => host?.settle(b, t),
-    begin() {
-      // the first one is in the wrong place: over the water, away from all the others
-      const n = host.n,
-        name = MANY[level()][0];
-      host.wake(0.72, 1.0, [
-        [n - 2, 0.22],
-        [n - 1, 0.6],
-        [Math.floor(name * 0.4), 0.66],
-        [name + 3, 0.7],
-        [n - 6, 0.76],
-      ]);
+    // One spark in the wrong place, over the water. A few answer. Then it is dark, and then it is all of them. `first` is
+    // when: seconds from now
+    begin(first) {
+      const r = random(9),
+        n = host.n,
+        lone = host.perches[n - 2];
+      opening = {
+        t: 0,
+        first,
+        few: host.perches.map((_, i) => (i === n - 1 || (i !== n - 2 && r() < 0.13) ? 0.4 + 0.2 * r() : 9)),
+        // from the first one it runs over the whole hill
+        late: host.perches.map((p) =>
+          min(0.34, 0.008 * Math.hypot(p.x - lone.x, p.y - lone.y, p.z - lone.z)),
+        ),
+      };
     },
     step(dt, t, b, pull) {
-      host.step(dt, t, b, pull);
+      if (!opening) return host.step(dt, t, b, pull);
+      opening.t += dt;
+      const now = opening.t,
+        soft = (x) => ease(clip(x)),
+        spark = (at) => soft((now - at) / 0.16) * (1 - soft((now - at - 0.2) / 0.42));
+      for (let i = 0; i < host.n; i++) {
+        const s = now - opening.first - opening.late[i];
+        host.lit[i] = max(
+          spark(i === host.n - 2 ? 0.05 : opening.few[i]),
+          s > -0.2 && s < b.every - 0.2 ? 1.25 * flash((s + b.every) / b.every, b.every) : 0,
+        );
+      }
+      if (now < opening.first + 1.6) return;
+      opening = null;
+      host.settle(b, t);
     },
-    draw(t) {
+    draw(t, u) {
       stuff.draw(t);
+      const whole = T.fade;
+      T.fade *= clip((u - 0.03) / 0.09);
+      lower.draw(t);
+      T.fade = whole;
       T.swarm(host);
       const f = 0.9 + 0.1 * sin(t * 7.3) * sin(t * 4.1);
       T.light(lamp.x, lamp.y, lamp.z, 1.5, WARM, 0.62 * f, { warm: true, throws: 4.6, power: 0.75 });

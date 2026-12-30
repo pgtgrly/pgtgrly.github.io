@@ -59,8 +59,6 @@ export function jar(tools) {
     q.lid = S.paint(184, 40, J.lid, { ax: 0.03, ay: 0.72 });
     yield;
     yield* toy.paint();
-    yield;
-    yield* robots.paint();
   }
 
   function lay({ path, frame, words }) {

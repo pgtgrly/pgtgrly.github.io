@@ -59,6 +59,35 @@ export function copse(c, w, h, seed, { size = 30, palms = 1, tones = [0, 2, 3, 1
   c.globalCompositeOperation = 'source-over';
 }
 
+// leaves at the end of a great bough: round on every side, and ragged below
+export function clump(c, w, h, seed) {
+  const r = random(seed),
+    size = h * 0.2,
+    list = [];
+  c.strokeStyle = '#6b7a4a';
+  c.lineWidth = 1.2;
+  for (let i = 0; i < 22; i++) {
+    const x = w * mix(0.16, 0.84, r()),
+      y = h * mix(0.62, 0.74, r()),
+      long = h * mix(0.08, 0.24, r());
+    c.beginPath();
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x + 3, y + long * 0.6, x + (r() - 0.5) * 9, y + long);
+    c.stroke();
+    crown(c, x, y + long * 0.8, size * 0.2, r, inks([0, 2, 3][i % 3]), 0.6);
+  }
+  for (let i = 0; i < 34; i++) {
+    const a = r() * TAU,
+      d = Math.sqrt(r());
+    list.push([w * (0.5 + 0.38 * d * Math.cos(a)), h * (0.46 + 0.27 * d * sin(a)), size * mix(0.55, 1, r()) * (1.1 - 0.4 * d), inks([0, 2, 3, 1, 4][i % 5])]); // prettier-ignore
+  }
+  for (const [x, y, R, ink] of list.sort((a, b) => a[1] - b[1])) crown(c, x, y, R, r, ink);
+  c.globalCompositeOperation = 'source-atop';
+  c.fillStyle = wash(c, 0, h * 0.2, 0, h, 'rgba(24,20,62,0)', 'rgba(24,20,62,.2)', 'rgba(20,18,56,.7)');
+  c.fillRect(0, 0, w, h);
+  c.globalCompositeOperation = 'source-over';
+}
+
 // hills far away: only an outline, a little lighter along the top
 export function ridge(c, w, h, seed, ink = ['#2f6f74', '#1c4a5c']) {
   const p = [seed, seed * 1.7, seed * 2.9];

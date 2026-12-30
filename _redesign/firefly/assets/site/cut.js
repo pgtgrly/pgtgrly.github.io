@@ -104,7 +104,7 @@ vec3 water(vec2 v) {
   c += vec3(0.8, 0.9, 1.0) * (stars(at, 17.0, time) + 0.6 * stars(at + 5.0, 8.0, time)) * (0.55 + 0.9 * a) * smoothstep(0.0, 0.09, near);
   float g = dot(L.rgb, vec3(1.0, 0.8, 0.45));
   g /= 1.0 + 0.62 * g;
-  c += spill * g * 0.5 + green * g * g * 0.24 + warm * (L.a * 0.5 + M.y * 0.3) + air * 0.0;
+  c += (spill * g * 0.5 + green * g * g * 0.2) * clamp(0.62 + 1.5 * a, 0.12, 1.5) + warm * (L.a * 0.5 + M.y * 0.3);
   c += (green * M.x * 0.5 + vec3(0.35, 0.5, 0.8) * 0.13) * smoothstep(0.34, 0.8, a + r.x * 2.5 + abs(r.z) * 9.0);
   return c;
 }
@@ -133,7 +133,7 @@ void main() {
   if (how.y < 0.0) {
     float w = clamp((c.b - max(c.r, c.g)) * 2.4 - 0.5, 0.0, 1.0);
     vec3 land = c * (night * 0.9 + spill * dot(L.rgb, vec3(0.9)) * 1.5 + spill * M.x * 0.5 + warm * L.a);
-    c = mix(land, w > 0.0 ? water(v) * mix(1.0, still, 0.8) : land, w);
+    c = mix(land, w > 0.0 ? water(v) * still : land, w);
   } else {
     c *= colour.rgb;
     vec3 f = texture(form, vec3(uv, how.x)).rgb;
@@ -158,6 +158,7 @@ void main() {
     ${deep ? 'c += (green * F + warm * L.a) * pow(max(0.0, side * 0.7 + up * 0.5), 6.0) * 0.5 * how.y;' : ''}
     c = mix(c, haze, how.z);
     c = mix(c, body, colour.a);
+    if (colour.a > 0.98) t.a *= still * still;
   }
   // too bright goes towards white and keeps its colour on the way
   float most = max(c.r, max(c.g, c.b));
@@ -371,6 +372,8 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       a[k + 19] = 0;
     },
     draw(W, H, values) {
+      globalThis.cutsN = Math.max(globalThis.cutsN ?? 0, n);
+      globalThis.cutsUsed = sheets.map((p) => +(p.y / side).toFixed(2));
       if (!n) return;
       const list = order.subarray(0, n).sort((a, b) => deepness[b] - deepness[a] || a - b);
       for (let i = 0; i < n; i++) {

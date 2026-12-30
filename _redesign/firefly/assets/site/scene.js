@@ -22,12 +22,13 @@ import { under } from './places/under.js';
 import { jar } from './places/jar.js';
 import { water } from './places/water.js';
 import { valley } from './places/valley.js';
+import { tree } from './places/tree.js';
+import { river } from './places/river.js';
 import { pair } from './pair.js';
 import { flora } from './flora.js';
 
 const DARK = 0.5, // seconds: the page's own name goes out
-  AGREE = 1.1, // from here on they mind each other
-  FIRST = 2.55, // and here they flash together for the first time
+  FIRST = 1.6, // and here all of them flash together for the first time
   CELLS = { full: 15000, light: 6400, still: 6400 };
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 
@@ -61,8 +62,10 @@ async function start() {
   const clouds = dust(kit);
   const h1 = document.querySelector('.opening h1');
   let s = null,
+    tools = null,
     path,
-    places = [],
+    places = [], // everything there is
+    stops = [], // the ones the page stops at
     leaves = null,
     ripple = null,
     woke = 0, // seconds since the start
@@ -71,27 +74,29 @@ async function start() {
 
   function build(state) {
     s = state;
-    const tools = { S, T, L, s, clock, noise, mine, level: () => level.now };
+    tools = { S, T, L, s, clock, noise, mine, level: () => level.now };
     leaves = flora(S);
     tools.flora = leaves;
     tools.robots = pair(tools);
     tools.tap = (x, y) => plan.tap(s, x, y);
-    places = [hills(tools), under(tools), jar(tools), water(tools), valley(tools)];
+    tools.drop = (x, y, r, deep) => ripple.drop(0, x / s.W, y / s.H, r, deep);
+    stops = [hills(tools), under(tools), jar(tools), water(tools), valley(tools)];
+    places = [...stops, tree(tools), river(tools)];
     for (const p of places) p.change?.(s.app);
   }
   // where the sky ends: that depends on the window at the first stop and at the last
   const horizon = (u, m) =>
     u < 1
-      ? places[0].horizon * (1 - u) + m.line * u
+      ? stops[0].horizon * (1 - u) + m.line * u
       : u > 3
-        ? places[4].horizon * (u - 3) + m.line * (4 - u)
+        ? stops[4].horizon * (u - 3) + m.line * (4 - u)
         : m.line;
   const seen = (p) => s.u >= p.from && s.u <= p.to;
 
   function look(dt) {
     e = path.now(s.u, dt);
     // where a stop is longer than the window, the valley goes along with the words
-    const deep = places[s.i]?.deep;
+    const deep = stops[s.i]?.deep;
     if (s.inside && deep) e.y += (s.inside * (e.z - deep)) / e.F;
     T.e = e;
   }
@@ -102,10 +107,11 @@ async function start() {
     ripple = grid({ cols: 72, room: [s.W, s.H], parts: 2 });
     const r = h1.querySelector('span').getBoundingClientRect(),
       title = { x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
-    places.forEach((p, i) => {
+    stops.forEach((p, i) => {
       const f = s.frames[i];
       p.lay({ path, title, frame: f, words: { ...f.words, y: f.words.y - f.top } });
     });
+    for (const p of places.slice(stops.length)) p.lay({ path, surface: stops[3].surface });
   }
 
   const plan = {
@@ -129,7 +135,7 @@ async function start() {
       for (const g of T.gusts) g.t += dt;
       T.gusts = T.gusts.filter((g) => g.t < 5);
       ripple.step(dt, () => ripple.wave(0, 1, { fast: 0.42, drag: 0.035 }));
-      const pull = clip((woke - AGREE) / 0.9);
+      const pull = clip((woke - FIRST) / 0.9);
       for (const p of places) if (seen(p)) p.step(dt, s.t, clock, pull, s.u, s);
       plan.dt = dt;
     },
@@ -142,7 +148,8 @@ async function start() {
       L.begin();
       for (const p of places) {
         if (!seen(p)) continue;
-        T.fade = clip((u - p.from) / 0.12 + (p.from ? 0 : 1)) * clip((p.to - u) / 0.1);
+        T.fade =
+          clip((u - p.from) / (p.quick ?? 0.12) + (p.from ? 0 : 1)) * clip((p.to - u) / (p.quick ?? 0.1));
         p.draw(t, u);
       }
       T.fade = 1;
@@ -160,18 +167,20 @@ async function start() {
         size: [s.W, s.H],
         milk: clip(1.6 - Math.abs(u - (u < 1.3 ? 0 : 3.4)) * 1.5),
       });
+      // until they first agree the night is darker than it ever is again
+      const dawn = woke < 4 && u < 0.3 ? 0.55 + 0.45 * ease((woke - FIRST + 0.2) / 0.5) : 1;
       const none = [-1e5, -1e5, -1e5, -1e5];
       S.draw(s.W, s.H, {
         ...shared,
         ripple: ripple.map,
         words: [...(T.words[0] ?? none), ...(T.words[1] ?? none)],
-        night: m.night,
+        night: m.night.map((v) => v * dawn),
         air: m.air,
         green: GREEN,
         high: m.mid,
         low: m.low,
         time: t,
-        hush: 0.72,
+        hush: 0.86,
       });
       // the printed name goes out like a lamp, and the hill writes it anew
       const ink = woke < 3 && u < 0.6 ? Math.round((1 - ease(woke / DARK)) * 20) / 20 : 0;
@@ -181,9 +190,8 @@ async function start() {
       }
     },
     tap(state, x, y) {
-      const p = places.reduce((a, b) =>
-          Math.abs((b.from + b.to) / 2 - s.u) < Math.abs((a.from + a.to) / 2 - s.u) ? b : a,
-        ),
+      const away = (p) => Math.abs((stops.includes(p) ? stops.indexOf(p) : (p.from + p.to) / 2) - s.u),
+        p = places.reduce((a, b) => (away(b) < away(a) ? b : a)),
         z = Math.min(e.z - 4, p.at(y, s.u)),
         [a, b] = e.under(x, y, z),
         wide = (15 * (e.z - z)) / e.F,
@@ -200,7 +208,7 @@ async function start() {
     },
     press(state, k) {
       const f = s.frames[k];
-      places[k]?.press?.(k) ?? plan.tap(s, f.x + f.w * 0.5, f.top - scrollY + f.y + f.h * 0.45);
+      stops[k]?.press?.(k) ?? plan.tap(s, f.x + f.w * 0.5, f.top - scrollY + f.y + f.h * 0.45);
     },
     change() {
       for (const p of places) p.change?.(s.app);
@@ -212,9 +220,12 @@ async function start() {
     // the leaves first, then one place after the other. Those that are not in sight yet are painted while somebody reads
     const all = [
         [leaves.first, 0],
-        [places[0].paint, 0],
-        [leaves.others, 0.6],
-        ...places.slice(1).map((p, i) => [p.paint, i + 1]),
+        [stops[0].paint, 0],
+        [leaves.others, 0.4],
+        [places[5].paint, 0.45],
+        [tools.robots.paint, 1.3],
+        ...stops.slice(1).map((p, i) => [p.paint, i + 1]),
+        [places[6].paint, 3.2],
       ],
       jobs = all.map(([work, at]) => next.add(work, { at }).then(S.finish));
     await next.hurry((job) => held || job.at <= Math.max(0, s.u + 0.7));
@@ -223,5 +234,5 @@ async function start() {
   // the first beat all of them agree on
   clock.from = FIRST;
   await drive(gl, canvas, plan);
-  if (!held && !s.calm && s.u < 0.3) places[0].begin();
+  if (!held && !s.calm && s.u < 0.3) stops[0].begin(FIRST);
 }

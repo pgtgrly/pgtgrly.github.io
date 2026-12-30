@@ -154,7 +154,7 @@ export function toys({ S, T, said, level }) {
                 g = toy.gates[at];
               if (g)
                 put(gates[at], x, y, (g.wide * w * p.m) / 74, 0.01, {
-                  glow: 0.25 + 0.5 * life,
+                  glow: 0.5 + 0.45 * life,
                   tint: g.good ? undefined : [0.62, 0.66, 0.95],
                   tall: 1,
                 });
@@ -163,7 +163,8 @@ export function toys({ S, T, said, level }) {
             if (is === BALL) T.light(x, y, z + 0.03, high * 2.6, BODY, 1, { throws: 0.9, power: 0.8 });
             else if (is === TRAIL) T.light(x, y, z + 0.02, high * 1.8, BODY, life * 0.4, {});
             else if (is === CRYSTAL) put(q.bead, x, y, high / 19, 0.015, { glow: life < 0.8 ? 0.75 : 0.3 });
-            else if (is === PADDLE) put(q.hoop, x, y, (toy.ring.r * px) / 90, 0.02, { turn: a, glow: 0.2 });
+            else if (is === PADDLE)
+              !was && put(q.hoop, x, y, (toy.ring.r * px) / 90, 0.02, { turn: a, glow: 0.2 });
             else T.light(x, y, z + 0.03, high * 2.2, [0.7, 0.95, 1], life * 0.8, { least: 2 });
           } else {
             const [r, g, l] = POLLEN[(is + 3) % 4];

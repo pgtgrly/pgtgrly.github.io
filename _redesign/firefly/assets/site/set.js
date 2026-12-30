@@ -56,6 +56,7 @@ export function set(S, L) {
       }
       S.put(q, px, py, size, o);
     },
+    far,
     air: (d) => 1 - Math.exp(-Math.max(0, d - 3) / 95),
     // a light of its own: `r` metres of halo, `throws` metres that it lights around it
     light(x, y, z, r, colour, bright, { warm = false, soft = 0, throws = 0, power = 1, least = 1.6 } = {}) {

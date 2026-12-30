@@ -3,7 +3,7 @@
 import { blade, heart, fern, sprig, bamboo, grass, palm, inks } from './paint/leaves.js';
 import { trunk } from './paint/wood.js';
 import { wash } from './paintbox.js';
-import { slope, dyke } from './paint/hill.js';
+import { slope, dyke, WATER } from './paint/hill.js';
 
 // a tuft without a cut foot: down there it sinks into the dark
 function tuft(c, i) {
@@ -35,6 +35,7 @@ export function flora(S) {
     *others() {
       q.slope = S.paint(600, 240, (c) => slope(c, 600, 240, 7), { corner: true, ax: 0.5, ay: 0.2 });
       yield;
+      q.sheet = S.paint(24, 24, (c) => { c.fillStyle = WATER; c.fillRect(0, 0, 24, 24); }, { corner: true, ax: 0.5, ay: 0, fine: 1 }); // prettier-ignore
       q.dyke = S.paint(520, 74, (c) => dyke(c, 520, 74, 4), { corner: true, ax: 0.5, ay: 0.55 });
       q.plum = S.paint(
         250,

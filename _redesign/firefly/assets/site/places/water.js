@@ -3,7 +3,6 @@
 // the moth comes.
 import { random, mix, sin, cos, ease, clip, max, min, TAU } from '../paintbox.js';
 import * as P from '../paint/lily.js';
-import { WATER } from '../paint/hill.js';
 import { flies } from '../flies.js';
 import { things } from '../things.js';
 import { flash } from '../beat.js';
@@ -43,6 +42,8 @@ export function water(tools) {
     },
     home = { x: 0, y: 0, z: 0 },
     step = 0.033,
+    near = [Z, 0],
+    shore = [-290, 0],
     visit = 0, // how near the moth is
     shake = 0;
 
@@ -57,7 +58,6 @@ export function water(tools) {
     });
     yield;
     q.rushes = S.paint(230, 270, (c) => P.rushes(c, 250, 6), { ax: 0.5, ay: 0.98 });
-    q.sheet = S.paint(24, 24, (c) => { c.fillStyle = WATER; c.fillRect(0, 0, 24, 24); }, { corner: true, ax: 0.5, ay: 0, fine: 1 }); // prettier-ignore
     yield;
     q.wing = S.paint(92, 158, P.wing, { ax: 0.02, ay: 0.32 });
     q.moth = S.paint(54, 66, P.moth, { ay: 0.5 });
@@ -206,6 +206,8 @@ export function water(tools) {
       tall ? frame.y + frame.h * 0.655 : H * 0.63,
       Z - 2,
     );
+    near = [Z, y];
+    shore = [-290, stuff.at(0, line, -290)[1]];
     small = { x: sx, y: sy, z: Z - 2, m: k * 0.42 * stuff.metre(Z - 2) };
 
     for (let i = 0; i < MANY[level()]; i++) {
@@ -290,7 +292,8 @@ export function water(tools) {
 
   const place = {
     from: 2.1,
-    to: 3.72,
+    to: 3.68,
+    quick: 0.05,
     deep: Z,
     paint,
     lay,
@@ -298,6 +301,8 @@ export function water(tools) {
       return host;
     },
     at: () => Z + 0.8,
+    // how high the water is at that depth: from here it seems to rise towards the far shore
+    surface: (z) => mix(near[1], shore[1], (z - near[0]) / (shore[0] - near[0])),
     settle(b, t) {
       host.settle(b, t);
       steps = STEPS;
@@ -321,13 +326,18 @@ export function water(tools) {
       visit += ((steps >= STEPS - 1 ? 1 : 0) - visit) * min(1, dt * 0.55);
     },
     tap() {
+      // whoever taps the water helps it along, but no faster than it can open
+      if (shake < 0.5 && steps < STEPS) {
+        steps++;
+        noise('open');
+      }
       shake = 1;
       return false;
     },
     draw(t, u) {
       stuff.draw(t);
       T.swarm(host);
-      errand(t, u, step);
+      if (u < 3.2) errand(t, u, step);
       if (u < 2.55) return;
       const on = flash(clock.at(t), clock.every),
         bob = sin(t * 0.8) * 1.5,
