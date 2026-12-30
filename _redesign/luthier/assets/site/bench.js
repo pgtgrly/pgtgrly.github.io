@@ -3,7 +3,7 @@
 // The top of the bench is at BENCH, the sheet hangs above it at 0, held by one brass clamp in its middle.
 import { gather, box, peg, ball, lathe, tube, card, grid, at, on, spin, scaled, METAL, LAMP, GLOW, PRINT, X, Y, Z } from './solids.js'; // prettier-ignore
 import { SHEET } from './sand.js';
-import { sin, cos, PI, TAU, mix, random, max } from './paintbox.js';
+import { sin, cos, PI, TAU, mix, random, max, abs } from './paintbox.js';
 
 export const BENCH = -2.4,
   LAMP_AT = [-15.5, 11, -11];
@@ -224,7 +224,10 @@ export function* bench(shop, full) {
     const a = dice() * TAU,
       d = 13 + dice() * 9,
       s = curl(1 + dice() * 1.6, 0.35 + dice() * 0.5, 0.8 + dice() * 0.8, 26),
-      m = lying(d * sin(a) * 1.05, -4 + d * cos(a) * 1.25, dice() * TAU, 0.05);
+      z = -4 + d * cos(a) * 1.25,
+      side = d * sin(a) * 1.05,
+      // to the left in front there may be words on the bench
+      m = lying(z > -5 ? abs(side) : side, z, dice() * TAU, 0.05);
     // the place in front has to be free later on
     (m[11] > 0 ? early : g).put(s, m, PINE).put(backside(s), m, PINE);
   }

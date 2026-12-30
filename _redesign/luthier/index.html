@@ -36,7 +36,7 @@ layout: null
         {% if game %}{% include apps-start.html %}
         {% for game in apps %}{% include app.html %}
         <div class="app">
-          <h3>{{ game.name }}</h3>
+          <h2>{{ game.name }}</h2>
           <p>{{ game_line }}</p>
           <a class="go" href="{{ game.link }}">{{ game.when }}</a>
         </div>

@@ -228,8 +228,8 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 .sheet .tag {
   --at: 22svh;
 }
-.sheet .aside {
-  margin-top: min(0.35rem, 0.7svh);
+.sheet .words {
+  --aside-gap: min(0.45rem, 0.9svh);
 }
 .sheet h1 {
   margin: 0.4em auto;
@@ -299,7 +299,7 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   margin: 0 0 0.3em;
   text-wrap: balance;
 }
-.front h3 {
+.front .stop .app h2 {
   font: 400 clamp(1.45rem, 2vw, 2rem) / 1.16 var(--head);
   margin: 0 0 0.15em;
 }
@@ -360,7 +360,7 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--line);
 }
-.front .one-by-one .app h3 {
+.front .one-by-one .app h2 {
   padding-right: 7rem;
   min-height: 46px;
   align-content: center;
@@ -471,6 +471,21 @@ html:not(.lit, .developing) .tag {
     text-align: left;
     width: min(27rem, 38vw);
     --aside-side: 0;
+  }
+  /* on the bench below the lamp, where nothing lies */
+  :is(.lit, .developing) .sheet .words {
+    grid-area: 3 / 1;
+    align-self: end;
+    width: min(38vw, 40rem);
+    padding: 0 0 max(7svh, 1.6rem) 5vw;
+    font-size: clamp(1.25rem, 2.1vw, 2.3rem);
+    line-height: 1.25;
+  }
+  :is(.lit, .developing) .sheet h1 {
+    grid-area: 3 / 1;
+  }
+  .sheet .words {
+    --aside-gap: 0.8rem;
   }
   :is(.lit, .developing) .stop:not(.sheet) {
     grid-template: 0 minmax(100svh, auto) / minmax(0, 1fr);
