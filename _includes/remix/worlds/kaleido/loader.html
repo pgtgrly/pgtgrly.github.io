@@ -1,0 +1,16 @@
+<style>
+#first-view{background: #050206; --words: 42svh;}
+#first-view .l-back{background: radial-gradient(60% 38% at 50% 28%, #3a1a5a, #120620 60%, #050206);}
+#first-view .l-tube{position: absolute; inset: 3%; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 0.5rem #1a1020, 0 0 0 0.7rem #c9a35a, 0 0 3rem #7a3aff66; animation: l-turns 14s infinite linear; will-change: transform;}
+@keyframes l-turns{to { transform: rotate(360deg); }}
+#first-view .l-tube svg{width: 100%; height: 100%;}
+#first-view .l-turn{position: absolute; inset: 0; transform: rotate(calc(var(--p) * 90deg));}
+#first-view .l-wedge{stroke: #fff3; stroke-width: 0.6;}
+#first-view[data-open] .l-tube{animation: l-whirls 0.85s both cubic-bezier(0.6, 0, 0.8, 0.4);}
+@keyframes l-whirls{60% { opacity: 1; } to { transform: rotate(240deg) scale(4.6); opacity: 0; }}
+#first-view[data-open] .l-back{animation: loader-out 0.4s 0.4s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Six mirrors and a handful of glass, turned slowly by hand. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-box"><div class="l-turn l-goes"><div class="l-tube"><svg viewBox="-128 -128 256 256"><defs><clipPath id="l-slice"><path d="M0 0L74-128H0z"/></clipPath><g id="l-part" class="l-wedge" clip-path="url(#l-slice)"><path d="M0 0L64-111A128 128 0 0 1 0-128z" fill="#1a0a2a"/><g class="l-gem"><path d="M8-30l16-20 6 26-14 10z" fill="#ff3f8e"/><circle cx="26" cy="-76" r="13" fill="#ffd23a"/><path d="M6-92l20-8-6 24z" fill="#2ad4e0"/><path d="M34-60l14-24 6 26z" fill="#7a5aff"/><circle cx="9" cy="-60" r="8" fill="#3fe07a"/><path d="M30-112l18 6-16 14z" fill="#ff7a2a"/><circle cx="52" cy="-94" r="6" fill="#fff"/></g></g></defs><use href="#l-part" transform="rotate(0)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 0)*1,1) * .9)"/><use href="#l-part" transform="rotate(60) scale(-1 1)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 1)*1,1) * .9)"/><use href="#l-part" transform="rotate(60)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 2)*1,1) * .9)"/><use href="#l-part" transform="rotate(120) scale(-1 1)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 3)*1,1) * .9)"/><use href="#l-part" transform="rotate(120)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 4)*1,1) * .9)"/><use href="#l-part" transform="rotate(180) scale(-1 1)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 5)*1,1) * .9)"/><use href="#l-part" transform="rotate(180)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 6)*1,1) * .9)"/><use href="#l-part" transform="rotate(240) scale(-1 1)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 7)*1,1) * .9)"/><use href="#l-part" transform="rotate(240)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 8)*1,1) * .9)"/><use href="#l-part" transform="rotate(300) scale(-1 1)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 9)*1,1) * .9)"/><use href="#l-part" transform="rotate(300)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 10)*1,1) * .9)"/><use href="#l-part" transform="rotate(360) scale(-1 1)" style="opacity:calc(.1 + clamp(0,(var(--q)*12 - 11)*1,1) * .9)"/></svg></div></div></div></div>

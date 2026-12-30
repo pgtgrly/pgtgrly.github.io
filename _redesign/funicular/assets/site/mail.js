@@ -1,118 +1,240 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// An alpine postal round. A tap opens the hatch, and a handful of airmail falls in the slipstream.
-import { paper, random, place, TAU, sin, cos, max, min, line, ease } from './paintbox.js';
-import { circle, box, pen, badge, polygon, red, navy, ivory } from './press.js';
-import { aircraft } from './aeroplane.js';
+// The mail comes by air. The plane passes below us and throws a letter for every post, and each lands beside its own.
+import { Build } from './build.js';
+import { rows } from './solid.js';
+import { clip, ease, mix, sin, cos, PI, TAU } from './paintbox.js';
 
-function letter(c) {
-  box(c, -73, -46, 149, 96, '#693b34', 4);
-  box(c, -74, -49, 148, 94, ivory, 4, navy, 3);
-  for (const d of [-1, 1]) {
-    for (let i = -4; i < 5; i++) {
-      const x = i * 15,
-        y = d * 41;
-      pen(c, i % 2 ? navy : red, 4, x - 3, y + 2, x + 2, y - 2);
-    }
-    for (let i = -2; i < 3; i++) {
-      const x = d * 68,
-        y = i * 14;
-      pen(c, i % 2 ? navy : red, 4, x - 2, y - 3, x + 2, y + 2);
-    }
-  }
-  polygon(c, '#edcc96', [-64, 36, -12, -11, 21, -8, 63, 37]);
-  polygon(c, ivory, [-61, 35, 8, 1, 57, 34]);
-  polygon(c, '#d8b081', [-62, -36, 65, -36, 1, 18]);
-  polygon(c, ivory, [-64, -38, 63, -39, 0, 13]);
-  circle(c, 0, 8, 14, '#bd3926');
-  badge(c, 0, 6, 11, ivory, red);
-}
-function postmark(c, t) {
-  place(c, 209, 171, -0.2, 1, () => {
-    const ink = '#ffdd977d';
-    circle(c, 0, 0, 99, null, ink, 3.2);
-    circle(c, 0, 0, 80, null, ink, 2.6);
-    for (let j = 0; j < 42; j++) {
-      const x = cos((j * TAU) / 42),
-        y = sin((j * TAU) / 42);
-      pen(c, ink, 2.4, 87 * x, 87 * y, 92 * x, 92 * y);
-    }
-    polygon(c, ink, [-56, 11, -4, -48, 50, 11, 36, 18, -4, -26, -41, 18]);
-    for (let j = 0; j < 4; j++) {
-      const p = new Path2D();
-      for (let k = 0; k < 60; k++) p.lineTo(-97 + 4.76 * k, 11 + 14 * j + 10 * cos(k * 0.21 + t));
-      line(c, p, ink, 3.5);
-    }
-  });
-}
-export function mail() {
-  const plane = aircraft();
-  const envelope = paper(
-    170,
-    123,
-    (c) => {
-      c.translate(85, 61);
-      letter(c);
-    },
-    1.36,
+const PASS = 5.2, // seconds of a flight across the window
+  WAIT = 11, // and until it comes back
+  FALL = 1.5;
+
+function* model(gl) {
+  const RED = 0xe2432b,
+    CREAM = 0xfff0c9,
+    WOOD = 0x8a5a34,
+    b = new Build();
+  // it flies along x, and up is y
+  b.ink(RED, { gloss: 0.8 }).lathe(
+    [-3.3, 0, 0],
+    [1, 0, 0],
+    [
+      [0, 0],
+      [0.16, 0.05],
+      [0.5, 2.3],
+      [0.62, 3.8],
+      [0.6, 5.0],
+      [0.5, 5.5],
+    ],
+    14,
   );
-  const r = random(218);
-  const pieces = Array.from({ length: 12 }, (_, j) => ({
-    speed: 1.48 + r() * 1.83,
-    delay: j * 0.17,
-    tilt: r() - 0.5,
-    phase: TAU * r(),
-    k: 0.4 + r() * 0.4,
-  }));
-  let delivery = 0,
-    at = -20;
-  function launch(s) {
-    at = s.t;
-    delivery++;
-    document.dispatchEvent(new CustomEvent('noise', { detail: 'mail' }));
+  b.ink(0xf2b549, { gloss: 1 }).lathe(
+    [2.15, 0, 0],
+    [1, 0, 0],
+    [
+      [0.52, 0],
+      [0.56, 0.1],
+      [0.4, 0.42],
+      [0.16, 0.5],
+      [0.14, 0.72],
+      [0, 0.82],
+    ],
+    14,
+  );
+  b.ink(CREAM, { gloss: 0.5 });
+  for (const y of [-0.5, 1.15]) b.box(0.75, y, 0, 1.35, 0.1, 8.6, { cut: 0.045 });
+  b.ink(RED, { gloss: 0.7 });
+  for (const y of [-0.5, 1.15])
+    for (const s of [-1, 1]) b.box(0.75, y, s * 3.5, 1.37, 0.12, 0.7, { cut: 0.045 });
+  yield;
+  b.ink(WOOD);
+  for (const s of [-1, 1])
+    for (const z of [1.1, 3.1])
+      for (const x of [0.35, 1.15]) b.rod([x, -0.46, s * z], [x, 1.12, s * z], 0.05, 4);
+  b.ink(RED, { gloss: 0.7 }).box(-2.95, 0.16, 0, 0.9, 0.08, 2.7, { cut: 0.03 });
+  b.box(-3.0, 0.62, 0, 0.8, 1.1, 0.09, { cut: 0.03 });
+  b.ink(CREAM).box(-3.0, 0.62, 0, 0.3, 1.11, 0.1);
+  // wheels, and two sacks of mail under it
+  b.ink(0x1b2b38);
+  for (const s of [-1, 1]) {
+    b.lathe(
+      [1.2, -1.18, s * 0.72 - 0.06],
+      [0, 0, 1],
+      [
+        [0, 0],
+        [0.34, 0],
+        [0.34, 0.12],
+        [0, 0.12],
+      ],
+      12,
+    );
+    b.rod([1.0, -0.4, s * 0.4], [1.2, -1.18, s * 0.72], 0.045, 4);
   }
-  function draw(s) {
-    const { c, t, calm } = s;
-    const dt = t - at;
-    const dip = calm ? 0 : ease(dt / 1.06) * (1 - ease((dt - 1.15) / 2.3));
-    const wave = sin(t * 0.67);
-    const x = -32 + 23 * sin(t * 0.49) - dip * 44,
-      y = -39 + 34 * wave - 49 * dip;
-    postmark(c, t);
-    const ripple = calm ? delivery % 2 : 0;
-    const burst = calm ? 0 : max(0, 1 - dt / 4.5);
-    place(c, x, y, 0.095 + 0.05 * wave - 0.16 * dip, 1, () => {
-      // Slender wakes echo the cancellations on the letters.
-      for (let j = 0; j < 6; j++) {
-        const u = 319 + sin(t * 3 + j * 0.96) * 6,
-          v = j * 22 - 83;
-        const trail = new Path2D();
-        trail.moveTo(u, v);
-        trail.quadraticCurveTo(u + 144, v + cos(t * 2 + j) * 31, u + 441, v - 36);
-        line(c, trail, j % 3 ? '#fff2c879' : '#fff3ccbc', j % 3 ? 1.3 : 4);
+  b.ink(0xd9b27a).egg(-0.2, -0.72, 0, 0.7, 0.34, 0.36, 9);
+  // who flies it: goggles, a scarf in the wind
+  b.ink(0x7a4a2c).egg(-0.35, 0.86, 0, 0.27, 0.3, 0.27, 10);
+  b.ink(0xf0b48a).egg(-0.24, 0.8, 0, 0.21, 0.2, 0.2, 8);
+  b.ink(0x9fe3ef, { gloss: 1 }).box(-0.07, 0.88, 0, 0.1, 0.13, 0.34, { cut: 0.03 });
+  b.ink(CREAM).box(-1.15, 0.7, 0.05, 1.3, 0.14, 0.05);
+  yield;
+  const turn = new Build();
+  turn.ink(WOOD, { gloss: 0.6 });
+  turn.box(0, 0.8, 0, 0.06, 1.5, 0.2, { cut: 0.02 });
+  turn.box(0, -0.8, 0, 0.06, 1.5, 0.2, { cut: 0.02 });
+  return { body: b.done(gl), screw: turn.done(gl) };
+}
+
+function envelope(c) {
+  c.fillStyle = 'rgb(40 60 90 / .35)';
+  c.beginPath();
+  c.roundRect(-20, -12, 41, 28, 3);
+  c.fill();
+  c.fillStyle = '#fffaf0';
+  c.beginPath();
+  c.roundRect(-20, -14, 40, 27, 2.5);
+  c.fill();
+  c.save();
+  c.clip();
+  for (let i = -6; i < 14; i++) {
+    c.fillStyle = i % 2 ? '#d3402a' : '#24608f';
+    c.beginPath();
+    c.moveTo(i * 6 - 22, -14);
+    c.lineTo(i * 6 - 18, -14);
+    c.lineTo(i * 6 - 22, 13);
+    c.lineTo(i * 6 - 26, 13);
+    c.fill();
+  }
+  c.fillStyle = '#fffaf0';
+  c.fillRect(-17.4, -11.4, 34.8, 21.8);
+  c.restore();
+  c.strokeStyle = '#b9ad94';
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.moveTo(-16.5, -10.6);
+  c.lineTo(0, 2);
+  c.lineTo(16.5, -10.6);
+  c.stroke();
+  c.fillStyle = '#d3402a';
+  c.beginPath();
+  c.arc(0, 1.4, 3.4, 0, 7);
+  c.fill();
+}
+
+export function mail(gl, sheet) {
+  let plane,
+    letter,
+    q = -1, // of the pass
+    wait = 0.2,
+    roll = 9,
+    from = [0, 0];
+  const post = [], // for each letter: seconds in the air, or -1 when it is still on board
+    stale = [], // it has been there since before the tap
+    thrown = [];
+  return {
+    *build() {
+      plane = yield* model(gl);
+      letter = sheet.paint(46, 36, envelope, { fine: 2 });
+    },
+    // everything has been delivered, for a picture at rest
+    jump(near) {
+      q = near ? 0.5 : -1;
+      wait = near ? WAIT : 0.2;
+      post.fill(near ? 9 : -1);
+    },
+    // the plane does a loop and throws out more, or it comes at once. What lies there stays until the next one is on its way
+    again() {
+      if (q < 0 || q > 0.8) {
+        q = 0.14;
+        document.dispatchEvent(new CustomEvent('noise', { detail: 'plane' }));
+      } else roll = 0;
+      post.forEach((_, i) => (stale[i] = true));
+    },
+    step(dt, near, many) {
+      while (post.length < many) post.push(-1);
+      post.length = many;
+      roll += dt;
+      if (q >= 0) {
+        q += dt / PASS;
+        if (q > 1) {
+          q = -1;
+          wait = WAIT;
+        }
+      } else if (near && (wait -= dt) < 0) {
+        q = 0;
+        document.dispatchEvent(new CustomEvent('noise', { detail: 'plane' }));
       }
-      plane(c, t);
-    });
-    for (let j = 0; j < 12; j++) {
-      const m = pieces[j];
-      const q = (j + 1) / 3;
-      if (j >= 3 && burst <= 0) break;
-      if (j < 3) {
-        const drift = q * 4 + t * 1.4;
-        const xx = -299 + j * 183 + 23 * sin(drift) + ripple * 74;
-        const yy = 180 + 53 * sin(drift * 0.6 + q) + ripple * 44 * cos(j);
-        place(c, xx, yy, 0.22 * sin(drift) - 0.18 + j * 0.155, 0.91 - 0.15 * j, () =>
-          c.drawImage(envelope, -85, -61, 170, 123),
+      if (!near && q < 0) {
+        wait = 0.2;
+        post.fill(-1);
+      }
+      post.forEach((t, i) => {
+        if (q > 0.34 + 0.055 * i && q < 0.95 && (t < 0 || stale[i])) {
+          post[i] = 0;
+          stale[i] = false;
+          thrown[i] = from;
+        } else if (t >= 0) post[i] = t + dt;
+      });
+    },
+    // the plane, in the world: it goes with the window, so that it is seen in every shape of window
+    draw(solid, eye, W, H, t, tall) {
+      if (q < 0) return;
+      const deep = mix(30, 34, tall),
+        s = ease(clip(q * 0.94 + 0.03)) * 0.35 + q * 0.65,
+        x = mix(-1.35, 1.5, s) * eye.across * deep,
+        y = (mix(-0.42, 0.14, tall) + mix(0.0, 0.62, s ** 1.5) + 0.03 * sin(t * 1.3)) * eye.high * deep;
+      const p = [0, 1, 2].map((i) => eye.at[i] + eye.front[i] * deep + eye.right[i] * x + eye.up[i] * y);
+      const loop = roll < 1.2 ? ease(roll / 1.2) * TAU : 0;
+      const climb = 0.16 + 0.24 * s,
+        bank = 0.5 - 0.9 * s + 0.08 * sin(t * 1.9) + loop;
+      // its own three directions, from those of the window
+      const mixed = (a, b, c) => [0, 1, 2].map((i) => eye.right[i] * a + eye.up[i] * b - eye.front[i] * c);
+      const f = mixed(cos(climb) * 0.94, sin(climb), 0.3),
+        n = Math.hypot(...f),
+        X = f.map((v) => v / n),
+        side = mixed(-0.26, 0, 0.96),
+        d = side[0] * X[0] + side[1] * X[1] + side[2] * X[2],
+        z0 = side.map((v, i) => v - d * X[i]),
+        zn = Math.hypot(...z0),
+        Z0 = z0.map((v) => v / zn),
+        Y0 = [Z0[1] * X[2] - Z0[2] * X[1], Z0[2] * X[0] - Z0[0] * X[2], Z0[0] * X[1] - Z0[1] * X[0]];
+      const c = cos(bank),
+        m = sin(bank),
+        Y = Y0.map((v, i) => v * c + Z0[i] * m),
+        Z = Z0.map((v, i) => v * c - Y0[i] * m);
+      const k = mix(1.4, 1.45, tall);
+      solid.draw(plane.body, rows(p, X, Y, Z, k), { shade: 0 });
+      const w = t * 38,
+        nose = p.map((v, i) => v + X[i] * 2.75 * k);
+      for (const a of [0, 0.5, 1])
+        solid.draw(
+          plane.screw,
+          rows(
+            nose,
+            X,
+            Y.map((v, i) => v * cos(w + a) + Z[i] * sin(w + a)),
+            Z.map((v, i) => v * cos(w + a) - Y[i] * sin(w + a)),
+            k,
+          ),
+          { shade: 0 },
         );
-      } else {
-        const a = (dt - m.delay + 0.46) / m.speed;
-        if (a <= 0 || a >= 1) continue;
-        const xx = x + 147 + 104 * cos(m.phase + a * 3) + a * (575 * m.tilt - 35);
-        const yy = y + 37 + 354 * a ** 1.87;
-        const turn = sin(a * 14 + m.phase);
-        const k = min(1, a * 6, (1 - a) * 4);
-        place(c, xx, yy, m.tilt + turn * 0.86, m.k * k, () => c.drawImage(envelope, -85, -61, 170, 123));
-      }
-    }
-  }
-  return { draw, launch };
+      const e = eye.dot(p.map((v, i) => v - Y[i] * 0.8));
+      from = [e[0], e[1]];
+    },
+    // the letters, on the window: `slots` are the places beside the posts
+    letters(slots) {
+      slots.forEach(([x, y], i) => {
+        const t = post[i];
+        if (!(t >= 0)) return;
+        const k = clip(t / FALL),
+          s = ease(k),
+          high = Math.sin(k * PI) * 90 * (1 - 0.4 * k);
+        const here = thrown[i] ?? from;
+        const land = t > FALL ? 0.12 * Math.exp(-(t - FALL) * 6) * cos((t - FALL) * 22) : 0;
+        sheet.put(letter, mix(here[0], x, s), mix(here[1], y, s) - high, {
+          turn: (1 - s) * (3 + i) + (i % 2 ? 0.06 : -0.07) + land,
+          tilt: k < 1 ? sin(t * 9 + i) * 1.1 * (1 - k * k) : 0,
+          size: mix(0.55, 1, k),
+        });
+      });
+    },
+  };
 }

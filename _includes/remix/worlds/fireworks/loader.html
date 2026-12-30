@@ -1,0 +1,23 @@
+<style>
+#first-view{background: #05070f; --words: 42svh;}
+#first-view .l-back{background: linear-gradient(#05070f 60svh, #1a1420 84svh, #2f2020);}
+#first-view .l-back::after{content: ''; position: absolute; inset: auto 0 0; height: 15svh; background: linear-gradient(#0a0c16, #04050a); clip-path: polygon(0 60%, 6% 60%, 6% 40%, 14% 40%, 14% 66%, 22% 66%, 22% 24%, 30% 24%, 30% 52%, 40% 52%, 40% 34%, 46% 34%, 46% 10%, 52% 10%, 52% 44%, 62% 44%, 62% 58%, 72% 58%, 72% 28%, 80% 28%, 80% 50%, 90% 50%, 90% 38%, 100% 38%, 100% 100%, 0 100%);}
+#first-view .l-stars{position: absolute; inset: 0 0 40svh; background: radial-gradient(#fff9 0.8px, #0000 1.4px) 0 0 / 83px 71px, radial-gradient(#fff6 0.8px, #0000 1.4px) 37px 29px / 127px 97px;}
+#first-view .l-flight{position: absolute; left: 50%; top: 14svh; width: 0; height: 70svh; transform: translateY(calc((1 - var(--p)) * 66svh));}
+#first-view .l-flight .l-trail{position: absolute; left: -2px; top: 0; width: 4px; height: 60svh; border-radius: 2px; background: linear-gradient(#fff6d8, #ffb24a 6%, #ff6a2a66 30%, #0000 85%); transform-origin: 50% 0; animation: l-wavers 0.24s infinite alternate linear; will-change: transform;}
+@keyframes l-wavers{from { transform: scaleX(0.6) skewX(-0.4deg); } to { transform: scaleX(1.3) skewX(0.4deg); }}
+#first-view .l-flight .l-head{position: absolute; left: -2.2rem; top: -2.2rem; width: 4.4rem; height: 4.4rem; border-radius: 50%; background: radial-gradient(closest-side, #fff 10%, #ffd98a 18%, #ff9a3a4d 42%, #0000);}
+#first-view .l-flight .l-sparks{position: absolute; left: -1.4rem; top: 0; width: 2.8rem; height: 16svh; background: radial-gradient(#ffd98a 1px, #0000 1.8px) 0 0 / 14px 23px, radial-gradient(#ff9a4a 1px, #0000 1.8px) 7px 9px / 19px 31px; -webkit-mask: linear-gradient(#0000, #000 12%, #0000); mask: linear-gradient(#0000, #000 12%, #0000); animation: l-rains 0.5s infinite linear; will-change: transform;}
+@keyframes l-rains{to { transform: translateY(31px); }}
+#first-view .l-burst{position: absolute; left: 50%; top: 14svh; width: 0; height: 0; opacity: 0;}
+#first-view .l-burst i{position: absolute; left: -2px; top: 0; width: 4px; height: 24svh; border-radius: 2px; transform-origin: 50% 0; transform: rotate(var(--a)) scaleY(var(--k)); background: linear-gradient(#0000 20%, var(--c) 88%, #fff);}
+#first-view[data-open] .l-flight{animation: loader-out 0.08s both;}
+#first-view[data-open] .l-burst{animation: l-bursts 0.95s both cubic-bezier(0.1, 0.7, 0.3, 1);}
+@keyframes l-bursts{0% { opacity: 1; transform: scale(0.05); } 55% { opacity: 1; } 100% { opacity: 0; transform: scale(1.7) translateY(2svh); }}
+#first-view[data-open] :is(.l-back, .l-stars){animation: l-flash 0.7s both;}
+@keyframes l-flash{12% { filter: brightness(2.6); } to { opacity: 0; }}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A rocket climbs. When the city is ready it goes off. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-stars"></div><div class="l-flight l-goes"><div class="l-trail"></div><div class="l-sparks"></div><div class="l-head"></div></div><div class="l-burst"><i style="--a:0deg;--k:0.72;--c:#ffd98a"></i><i style="--a:15deg;--k:1;--c:#ff6a8a"></i><i style="--a:30deg;--k:0.72;--c:#8ac8ff"></i><i style="--a:45deg;--k:1;--c:#ffd98a"></i><i style="--a:60deg;--k:0.72;--c:#ff6a8a"></i><i style="--a:75deg;--k:1;--c:#8ac8ff"></i><i style="--a:90deg;--k:0.72;--c:#ffd98a"></i><i style="--a:105deg;--k:1;--c:#ff6a8a"></i><i style="--a:120deg;--k:0.72;--c:#8ac8ff"></i><i style="--a:135deg;--k:1;--c:#ffd98a"></i><i style="--a:150deg;--k:0.72;--c:#ff6a8a"></i><i style="--a:165deg;--k:1;--c:#8ac8ff"></i><i style="--a:180deg;--k:0.72;--c:#ffd98a"></i><i style="--a:195deg;--k:1;--c:#ff6a8a"></i><i style="--a:210deg;--k:0.72;--c:#8ac8ff"></i><i style="--a:225deg;--k:1;--c:#ffd98a"></i><i style="--a:240deg;--k:0.72;--c:#ff6a8a"></i><i style="--a:255deg;--k:1;--c:#8ac8ff"></i><i style="--a:270deg;--k:0.72;--c:#ffd98a"></i><i style="--a:285deg;--k:1;--c:#ff6a8a"></i><i style="--a:300deg;--k:0.72;--c:#8ac8ff"></i><i style="--a:315deg;--k:1;--c:#ffd98a"></i><i style="--a:330deg;--k:0.72;--c:#ff6a8a"></i><i style="--a:345deg;--k:1;--c:#8ac8ff"></i></div></div>

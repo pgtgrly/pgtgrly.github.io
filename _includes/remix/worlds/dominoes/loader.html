@@ -1,0 +1,21 @@
+<style>
+#first-view{background: #d9b888; color: #2a160b; --words: 38svh;}
+#first-view .l-back{background: linear-gradient(#e9cfa4, #d9b888 30svh, #c79b62 44svh, #b98a50);}
+#first-view .l-row{--w: min(6.2vw, 2.4rem); position: absolute; left: calc(50% - var(--w) * 7.2); top: 20svh; width: calc(var(--w) * 15); height: calc(var(--w) * 4.6); animation: l-creeps 5s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-creeps{from { transform: translateX(-0.35rem); } to { transform: translateX(0.35rem); }}
+#first-view .l-row::after{content: ''; position: absolute; left: -100vw; right: -100vw; top: 100%; height: 3px; background: #8a5a2c80;}
+#first-view .l-row i{--on: clamp(0, (var(--q) * 15.4 - var(--i)) * 0.9, 1); position: absolute; left: calc(var(--x) * var(--w)); bottom: 0; width: calc(var(--w) * 0.42); height: calc(var(--w) * 2.3); border-radius: 3px; background: linear-gradient(90deg, #a3231a, #e5452f 40%, #f27a5c); box-shadow: 0.2rem 0 0.4rem #5a2a1040; transform-origin: 100% 100%; transform: rotate(calc(var(--on) * var(--on) * var(--end, 63deg)));}
+#first-view .l-row i:last-child{--end: 90deg;}
+#first-view .l-row b{position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: #fff3dc;}
+#first-view .l-row b::before,#first-view .l-row b::after{content: ''; position: absolute; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: #fff3dc;}
+#first-view .l-row b::before{top: -0.9rem;}
+#first-view .l-row b::after{top: 0.7rem;}
+#first-view .l-finger{position: absolute; left: calc(var(--w) * -3.7); bottom: calc(var(--w) * 1.15); width: calc(var(--w) * 3.6); height: calc(var(--w) * 1.5); transform: translateX(calc(clamp(0, 1 - var(--q) * 9, 1) * -14vw));}
+#first-view .l-finger svg{width: 100%; height: 100%;}
+#first-view[data-open] .loader{animation: l-tips 0.68s 0.05s both cubic-bezier(0.6, 0, 1, 0.7); transform-origin: 100% 100%;}
+@keyframes l-tips{to { transform: rotate(96deg); }}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} One pushes the next. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-row"><div class="l-finger"><svg viewBox="0 0 110 46"><path d="M0 8h34q4-8 14-4l52 6q9 2 9 9t-9 8H56q2 14-12 16H0z" fill="#8a5630"/><path d="M92 11q12 1 14 8-6 5-14 3z" fill="#f2cdb0"/></svg></div><i style="--i:0;--x:0;--k:0"><b></b></i><i style="--i:1;--x:1;--k:1"><b></b></i><i style="--i:2;--x:2;--k:2"><b></b></i><i style="--i:3;--x:3;--k:3"><b></b></i><i style="--i:4;--x:4;--k:4"><b></b></i><i style="--i:5;--x:5;--k:5"><b></b></i><i style="--i:6;--x:6;--k:6"><b></b></i><i style="--i:7;--x:7;--k:0"><b></b></i><i style="--i:8;--x:8;--k:1"><b></b></i><i style="--i:9;--x:9;--k:2"><b></b></i><i style="--i:10;--x:10;--k:3"><b></b></i><i style="--i:11;--x:11;--k:4"><b></b></i><i style="--i:12;--x:12;--k:5"><b></b></i><i style="--i:13;--x:13;--k:6"><b></b></i></div></div>

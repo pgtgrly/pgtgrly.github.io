@@ -779,9 +779,6 @@ text-shadow: 0 0.04em #773d33;
 html:not(.lit) .front .arrival {
 margin-inline: auto;
 }
-.front #first-view .first-note {
-top: calc(100svh - 3.5rem);
-}
 @media (min-aspect-ratio: 1/1), (min-width: 60rem) {
 html:not(.lit) .front .hero {
 padding: 8rem 54% 5rem var(--gutter);

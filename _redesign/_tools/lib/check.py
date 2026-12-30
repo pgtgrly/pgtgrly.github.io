@@ -123,6 +123,9 @@ def by_looking(names, faults, quick, at_once, now, many):
                 keep(name, faults[name], quick)
         elif line.get("warning"):
             warnings[name].append((line["kind"], line["where"], line["what"]))
+        elif "opened" in line:
+            if not quick:
+                print(f"    {name}: opened after {line['opened'] / 1000:.1f} s on a phone, with its scripts held back for 4")
         elif "broke" in line:
             print(f"? {name}: the browser stopped twice, so it was not looked at to the end ({line['broke']})")
             if faults[name]:

@@ -10,22 +10,23 @@ import { clip, ease } from './paintbox.js';
 
 const DT = 1 / 30,
   EDGE = 0.05, // of a way: the camera starts a little after the words and is there a little before them
-  DOTS = { full: 2600000, light: 372000, still: 450000 },
+  DOTS = { full: 2100000, light: 400000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
-  HELD = [0, 0.5, 1, 1.5, 2, 2.56, 3, 3.56, 4]; // without movement the camera stands at these, and between two it is dark
+  HELD = [0, 0.42, 1, 1.66, 2, 2.5, 3, 3.6, 4]; // without movement the camera stands at these, and between two it is dark
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 
 // lets the page answer before the next piece of work
-const breath = (ms = 0) => new Promise((go) => setTimeout(go, ms));
-// waits until the card has done all that it was told, and the page isn't held up by it
-export async function settled(gl) {
-  const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+const breath = () => new Promise((go) => setTimeout(go));
+// until the card has drawn all that it was given. Otherwise the page stands still when it wants to show the first picture
+async function drawnAll(gl) {
+  const all = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+    from = performance.now();
   gl.flush();
-  for (let i = 0; i < 300 && !gl.isContextLost() && gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED; i++)
-    await breath(8);
-  gl.deleteSync(done);
+  while (gl.clientWaitSync(all, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - from < LATE)
+    await new Promise((go) => setTimeout(go, 5));
+  gl.deleteSync(all);
 }
 
 export async function drive(gl, canvas, plan) {
@@ -129,8 +130,15 @@ export async function drive(gl, canvas, plan) {
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
     s.sharp = sharp;
   }
+  // The first time in steps, so that a weak phone can answer between them
+  async function begin() {
+    root.classList.add('developing');
+    await breath();
+    for (const _ of measure(true) ?? []) await breath();
+    await breath();
+  }
   function measure(first) {
-    if (lost || document.hidden) return (dirty = true);
+    if (lost || (document.hidden && !first)) return void (dirty = true);
     const W = canvas.clientWidth,
       H = canvas.clientHeight;
     if (!W || !H) return;
@@ -170,8 +178,10 @@ export async function drive(gl, canvas, plan) {
     }
     size();
     if (!held) position(where());
-    plan.size(s);
-    if (!first) paint();
+    const steps = plan.size(s);
+    if (first) return steps;
+    while (!steps.next().done);
+    paint();
   }
   function paint() {
     if (!lost) plan.draw(s);
@@ -238,22 +248,20 @@ export async function drive(gl, canvas, plan) {
   }
 
   // What the page can only show with a scene is laid out before it is measured
-  root.classList.add('developing');
-  await breath();
-  measure(true);
-  await breath();
+  await begin();
+  await drawnAll(gl);
+  plan.warm();
+  await drawnAll(gl);
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else paint();
-  // The first picture is much work for the card. The page can answer meanwhile, and shows it when it is there
-  if (!held) {
-    plan.warm();
-    await settled(gl);
-  }
+  await drawnAll(gl);
   root.classList.add('lit');
   root.classList.remove('developing');
   if (held) {
     window.photograph = photo;
+    // lets so many pictures go by at the same place
+    window.later = (n) => (run(n), paint());
     document.title += ' ready';
   } else go();
 
