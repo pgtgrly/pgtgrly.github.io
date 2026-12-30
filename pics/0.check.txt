@@ -1,0 +1,32 @@
+Fetching Jekyll. This happens once.
+Building soap, atlas, marble ...
+Building soap, atlas, marble with other words and long lists ...
+Building soap, atlas, marble with one of everything ...
+Building soap, atlas, marble without any app ...
+    soap: opened after 10.1 s on a phone, with its scripts held back for 4
+    atlas: opened after 30.3 s on a phone, with its scripts held back for 4
+    soap: phone  took 38 s
+    soap: plain without a script took 8 s
+    atlas: phone  took 49 s
+    soap: plain without a script on a phone took 4 s
+    atlas: plain without a script took 4 s
+    soap: plain without 3D took 4 s
+    atlas: plain without a script on a phone took 4 s
+    soap: still  took 6 s
+    atlas: plain without 3D took 4 s
+    atlas: still  took 11 s
+    soap: keyboard  took 28 s
+✓ soap (89 s)
+    marble: opened after 12.3 s on a phone, with its scripts held back for 4
+    atlas: keyboard  took 39 s
+✓ atlas (111 s)
+    marble: phone  took 32 s
+    marble: plain without a script took 8 s
+    marble: plain without a script on a phone took 4 s
+    marble: plain without 3D took 4 s
+    marble: still  took 1 s
+    marble: keyboard  took 24 s
+✓ marble (73 s)
+    warning, words: no whole line at samples 2 and 3 of 12  [phone]
+
+3 worlds in 3.1 minutes: no faults.

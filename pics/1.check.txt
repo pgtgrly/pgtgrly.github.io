@@ -1,0 +1,31 @@
+Fetching Jekyll. This happens once.
+Building walkers, colony, kabuto ...
+Building walkers, colony, kabuto with other words and long lists ...
+Building walkers, colony, kabuto with one of everything ...
+Building walkers, colony, kabuto without any app ...
+    walkers: opened after 4.9 s on a phone, with its scripts held back for 4
+    walkers: phone  took 12 s
+    walkers: plain without a script took 4 s
+    colony: opened after 17.2 s on a phone, with its scripts held back for 4
+    walkers: plain without a script on a phone took 3 s
+    walkers: plain without 3D took 4 s
+    walkers: still  took 0 s
+    colony: phone  took 26 s
+    walkers: keyboard  took 11 s
+✓ walkers (34 s)
+    colony: plain without a script took 9 s
+    colony: plain without a script on a phone took 5 s
+    kabuto: opened after 8.2 s on a phone, with its scripts held back for 4
+    colony: plain without 3D took 7 s
+    colony: still  took 4 s
+    kabuto: phone  took 52 s
+    colony: keyboard  took 37 s
+✓ colony (87 s)
+    kabuto: plain without a script took 14 s
+    kabuto: plain without a script on a phone took 4 s
+    kabuto: plain without 3D took 5 s
+    kabuto: still  took 1 s
+    kabuto: keyboard  took 15 s
+✓ kabuto (90 s)
+
+3 worlds in 2.7 minutes: no faults.

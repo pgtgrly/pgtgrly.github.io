@@ -1,0 +1,25 @@
+Fetching Jekyll. This happens once.
+Building singularity, platformer ...
+Building singularity, platformer with other words and long lists ...
+Building singularity, platformer with one of everything ...
+Building singularity, platformer without any app ...
+    singularity: opened after 8.0 s on a phone, with its scripts held back for 4
+    platformer: opened after 13.0 s on a phone, with its scripts held back for 4
+    singularity: phone  took 24 s
+    platformer: phone  took 41 s
+    platformer: plain without a script took 7 s
+    singularity: plain without a script took 27 s
+    platformer: plain without a script on a phone took 5 s
+    singularity: plain without a script on a phone took 6 s
+    platformer: plain without 3D took 4 s
+    platformer: still  took 3 s
+    singularity: plain without 3D took 16 s
+    singularity: still  took 4 s
+    platformer: keyboard  took 36 s
+✗ platformer: 1 fault (97 s)
+    keyboard: Tab goes to “Visit the studio”, which is out of sight  [keyboard]
+    warning, words: no whole line at samples 1 and 2 of 12  [phone]
+    singularity: keyboard  took 21 s
+✓ singularity (97 s)
+
+2 worlds in 2.0 minutes: faults in 1 (platformer).

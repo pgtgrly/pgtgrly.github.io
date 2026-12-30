@@ -1,0 +1,24 @@
+Fetching Jekyll. This happens once.
+Building slime, truck ...
+Building slime, truck with other words and long lists ...
+Building slime, truck with one of everything ...
+Building slime, truck without any app ...
+    slime: opened after 8.5 s on a phone, with its scripts held back for 4
+    slime: phone  took 45 s
+    truck: opened after 49.5 s on a phone, with its scripts held back for 4
+    slime: plain without a script took 17 s
+    slime: plain without a script on a phone took 5 s
+    slime: plain without 3D took 12 s
+    slime: still  took 2 s
+    truck: phone  took 103 s
+    truck: plain without a script took 11 s
+    truck: plain without a script on a phone took 5 s
+    slime: keyboard  took 37 s
+✓ slime (119 s)
+    truck: plain without 3D took 7 s
+    truck: still  took 21 s
+    truck: keyboard  took 82 s
+✓ truck (229 s)
+    warning, words: no whole line at samples 2 and 3 of 12  [phone]
+
+2 worlds in 4.3 minutes: no faults.

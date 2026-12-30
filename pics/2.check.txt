@@ -1,0 +1,31 @@
+Fetching Jekyll. This happens once.
+Building fireworks, planisphere, library ...
+Building fireworks, planisphere, library with other words and long lists ...
+Building fireworks, planisphere, library with one of everything ...
+Building fireworks, planisphere, library without any app ...
+    fireworks: opened after 13.9 s on a phone, with its scripts held back for 4
+    planisphere: opened after 20.1 s on a phone, with its scripts held back for 4
+    planisphere: phone  took 70 s
+    fireworks: phone  took 126 s
+    fireworks: plain without a script took 12 s
+    planisphere: plain without a script took 69 s
+    fireworks: plain without a script on a phone took 5 s
+    fireworks: plain without 3D took 6 s
+    fireworks: still  took 2 s
+    fireworks: keyboard  took 28 s
+✓ fireworks (178 s)
+    planisphere: plain without a script on a phone took 43 s
+    library: opened after 20.9 s on a phone, with its scripts held back for 4
+    library: phone  took 75 s
+    planisphere: plain without 3D took 75 s
+    planisphere: still  took 15 s
+    library: plain without a script took 19 s
+    library: plain without a script on a phone took 11 s
+    library: plain without 3D took 15 s
+    library: still  took 4 s
+    planisphere: keyboard  took 31 s
+✓ planisphere (303 s)
+    library: keyboard  took 43 s
+✓ library (167 s)
+
+3 worlds in 6.4 minutes: no faults.

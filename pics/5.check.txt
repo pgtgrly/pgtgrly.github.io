@@ -1,0 +1,24 @@
+Fetching Jekyll. This happens once.
+Building powder, glass ...
+Building powder, glass with other words and long lists ...
+Building powder, glass with one of everything ...
+Building powder, glass without any app ...
+    powder: opened after 9.0 s on a phone, with its scripts held back for 4
+    glass: opened after 34.9 s on a phone, with its scripts held back for 4
+    glass: phone  took 111 s
+    glass: plain without a script took 18 s
+    glass: plain without a script on a phone took 8 s
+    glass: plain without 3D took 11 s
+    glass: still  took 4 s
+    glass: keyboard  took 45 s
+✓ glass (197 s)
+    warning, words: no whole line at samples 1 and 2 of 12  [phone]
+    powder: phone  took 199 s
+    powder: plain without a script took 23 s
+    powder: plain without a script on a phone took 4 s
+    powder: plain without 3D took 4 s
+    powder: still  took 1 s
+    powder: keyboard  took 31 s
+✓ powder (263 s)
+
+2 worlds in 5.0 minutes: no faults.
