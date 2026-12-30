@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # firefly
 
-**Rebuild.** By Codex. Score today 4 of 20. Size M. Order: wave 1. Shared parts: swarm, grid, lamp, toys, levels.
+**Built** on 30 December 2026, see the end of this page. Before that by Codex, 4 of 20. Size M. Order: wave 1. Shared parts: swarm, grid, lamp, toys, levels.
 
 The real thing is one of the great sights on earth, and the page leaves out the part that makes it so.
 
@@ -16,6 +16,14 @@ Rice terraces under a moon, the name in fat yellow green letters, two big beetle
 **Weak:** The lights are decoration on lettering that shines by itself, so the dark has no power. Below the first stop there are no fireflies to speak of, only a drawing and a card on dark blue. The frog hardly moves when tapped. Fault: the typeface has its accents the wrong way round, the menu reads Rèsumè.
 
 **Keep:** The terraces and village lamps, the frog, the jar, the moth, the calm and the low cost.
+
+## Three ideas, and why this one
+
+1. Night photography: the page is a film in the developer, the fireflies draw long lines on it, and the name comes up in the dish.
+2. A stadium of beetles: two choirs of fireflies on two banks answer each other, and the visitor conducts.
+3. A thousand clocks: each firefly blinks as it likes until all of them blink at once, and then they learn your beat.
+
+The third was taken. It is the only one that is true, one sees it without being told, and a finger can join in. **The second at which somebody stops scrolling:** two seconds after the page opens. The hill has just gone quite dark, and then it is all of them, and it is the name.
 
 ## The idea
 
@@ -74,10 +82,10 @@ Numbers of 29 December, phone size: first picture 1096 ms; script 1.8 / 2.6 ms; 
 
 **Here, on any machine**
 
-- [ ] Stepped through with a fake clock: the hill never flashes more than once a second, however fast you tap.
-- [ ] Tap four times evenly: within five seconds the hill keeps that time.
-- [ ] With one frame frozen between flashes the name cannot be read; on the flash it can.
-- [ ] The menu reads Résumé with the accents the right way.
+- [x] Stepped through with a fake clock: the hill never flashes more than once a second, however fast you tap.
+- [x] Tap four times evenly: within five seconds the hill keeps that time.
+- [x] With one frame frozen between flashes the name cannot be read; on the flash it can.
+- [x] The menu reads Résumé with the accents the right way.
 - [ ] The counter (SPEED.md, S0) passes at the light level.
 - [ ] `worlds check firefly` finds nothing.
 
@@ -86,4 +94,35 @@ Numbers of 29 December, phone size: first picture 1096 ms; script 1.8 / 2.6 ms; 
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 - [ ] Somebody new says in one sentence what happened, and it is the moment above.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+**18 of 20**, by the one who built it, from still pictures and rows of pictures in time. Nobody else has scored it yet.
+
+| Test | Before | Now | Why |
+|---|---|---|---|
+| Opening | 0 | 2 | Fetch tips the lid off a jar, some hundred fireflies pour out over the water and settle on the hill. It goes dark. Then all of them flash at once, and it is the name, two seconds after the page opened |
+| Name | 1 | 2 | It is made of nothing but fireflies that sit in the trees. Between two flashes it is gone |
+| Journey | 0 | 2 | One camera through one night: hill, rice fields, a tree with lights in it, wet leaves, frog, wood, jar, reeds, lily, a river between mangroves, over the last ridge. The way is as full as the stops |
+| Light | 1 | 2 | There is no lamp. Everything is lit by the flash and falls back to blue a second later. Fetch's lantern is warm, the lily shines from inside, and at the end the stars do it. The weak place: the colours are the same green and blue all the way down |
+| Depth | 0 | 1 | Leaves pass right before the eye, the hill is far and the ridges are farther. But it is all painted sheets standing in space, and from the side one could tell |
+| Alive | 1 | 2 | Every firefly has a clock and is nudged by those that flash near it. The frog hunts, Botch misses with his net, leaves sway, the moth comes to the lily |
+| Tap | 1 | 2 | A light goes on under the finger, a ring of flashes runs over the hill, and the beat that was tapped stays, on every stop below |
+| Payoff | 0 | 2 | Over the ridge, the whole valley flashes the name in the visitor's beat and the lake doubles it. On the third beat it is dark down there and the stars write it |
+| Cast | 0 | 1 | Botch catches them, Fetch carries the lantern to the water and tips the lid at the start, and they row the boat together. But the hill would fall into step without them |
+| Retell | 0 | 2 | The one where the dog lets the fireflies out of a jar and they flash the name in the beat that you tap. Whoever never taps misses half of it |
+
+**The counter at the light level**, on a machine that was busy with other builds all the time: words after 0.2 to 0.7 s, longest standstill 133 ms while scrolling and 104 ms after a tap in the best of the last runs and 187 and 93 in the one before, 257 to 406 ms while loading (the limit is 300), script 9.5 to 14 ms with the processor slowed six times, 5 programs, none linked late, 0.47 million dots, nothing sent or copied while running, 0.41 million dots of canvas. Heliostat, measured in the same runs, had 87 ms while scrolling and 409 while loading. So it is near the limits and not safely inside them, and both boxes above stay open.
+
+**What it is made of:** `cut.js` keeps everything painted in one stack of pictures on the card and draws it as cut-outs in space, what is near first, so that what is hidden costs nothing. Two programs: one for leaves, with a rounded form in every leaf, so that a flash from the left lights its left side, and one for water. `light.js` drops the glow of every firefly into a small field over the window, made with the shared `grid.js`, and the leaves look up there how bright it is and from which side: a thousand lamps cost no more than one. `flies.js` has the clocks. Each minds the ones next to it, hurries when they are ahead and waits when they are behind. 1,140 fireflies on the first hill at the full level, 360 at the light one. Everything is painted by the visitor's own device behind the loader, 99 sheets.
+
+**The loader:** the same night from the other bank. Fireflies come from outside and squeeze through the holes in the lid of a jar. The more there are in it, the more one sees: moss, stones, trees, Fetch. What stands behind her is what stands in the first picture. When the hill is there she tips the lid off. No script, 9 KB.
+
+**Different from the plan, and why**
+
+- It doesn't begin with one spark in the wrong place. Since the page waits for the scene, the jar tells the beginning, and the first picture has to answer it at once.
+- The hill shows about twice as many lights as the plan had, and the landscape is not two baked pictures. Every leaf is lit by the flies near it, so a tap lights the place where it was.
+- The frog doesn't come closer with every flash. It eats what is tapped into being, and its belly shines.
+- Fetch carries the light to the lily, and there is a boat on a river. Neither was in the plan. The way to the last stop needed a place of its own.
+- The stars don't only blink. They write the name.
+
+**Not tested:** any graphics card, the M2 and a weak phone included. Safari. A real phone. The sounds by ear, and whether the hill is felt to follow a beat that somebody taps with a real finger. How the opening feels to somebody who sees it for the first time.
