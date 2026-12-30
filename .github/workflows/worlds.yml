@@ -1,5 +1,5 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-# For a short time only: looks at the ruins of claude/ruins in a real browser, ninth round: what takes long. This branch goes away again.
+# For a short time only: looks at the ruins of claude/ruins in a real browser, tenth round: what takes long. This branch goes away again.
 name: The full check of ruins, in parts
 on:
   push:
@@ -15,7 +15,12 @@ jobs:
       matrix:
         include:
           - { rounds: slow, at: claude/ruins }
-          - { rounds: slow, at: 4b6c30a7a836daa67e4baf5e19f6c0b37d9eeef4 }
+          - { rounds: 'plain,still,keyboard', at: claude/ruins }
+          - { rounds: 'phone,touch', at: claude/ruins }
+          - { rounds: 'inside', at: claude/ruins }
+          - { rounds: counts, at: claude/ruins }
+          - { rounds: 'inside,counts', at: claude/ruins }
+          - { rounds: lock, at: claude/ruins }
     steps:
       - uses: actions/checkout@v6
         with:
@@ -57,7 +62,7 @@ jobs:
           if [ "$ROUNDS" = slow ]; then
             _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
             for i in $(seq 90); do A=$(grep -o 'http://[^/ ]*' see.txt | head -1) && [ -n "$A" ] && break; sleep 2; done
-            mkdir -p look && cp checker/look/slow.mjs look/ && node look/slow.mjs "$A"; node look/slow.mjs "$A" beside; exit 0
+            mkdir -p look && cp checker/look/slow.mjs look/ && node look/slow.mjs "$A"; exit 0
           fi
           if [ "$ROUNDS" = lock ]; then
             _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
