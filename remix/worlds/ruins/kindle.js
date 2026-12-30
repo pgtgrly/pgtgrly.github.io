@@ -18,6 +18,11 @@ if(known>SCRIPTS)lock?.to((known-SCRIPTS)/(1-SCRIPTS));
 if(known===1)whole?.();
 }
 export const kindled=()=>known;
+
+export function built(){
+kindle(0.94);
+whole?.();
+}
 document.addEventListener('loading',({detail:k})=>k<0.5&&kindle(k*2*SCRIPTS));
 lock?.opened.then(()=>kindle(1));
 

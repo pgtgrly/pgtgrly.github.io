@@ -17,7 +17,7 @@ import{Green,roots,wood,lilies}from'./green.js';
 import{star,RINGS}from'./star.js';
 import{Waking,birds,beasts,studio}from'./alive.js';
 import{guide}from'./guide.js';
-import{kindle,kindled,shown}from'./kindle.js';
+import{built,kindle,kindled,shown}from'./kindle.js';
 import{know}from'./font.js';
 import{pace}from'./pace.js';
 import words from'/remix/parts/words.js';
@@ -602,11 +602,11 @@ title:()=>({w:tall?1:47,h:1}),
 *build(w){
 let n=0;
 for(const step of raise(w)){
-kindle(0.3+(0.69*n++)/STEPS);
+kindle(0.3+(0.63*n++)/STEPS);
 if(step==='open')w.fill=shown();
 yield step;
 }
-kindle(1);
+built();
 },
 tap(w,ray,u){
 if(w.star2.press(w.mouse.x,w.mouse.y))return;
