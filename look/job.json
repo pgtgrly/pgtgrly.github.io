@@ -1,1 +1,1 @@
-{"mode": "both", "machines": 3, "most": 1500, "slot": "-bo6", "ref": "claude/world-loaders-next", "card": true, "longest": 300000, "times": 1, "names": ["varnish", "cumulus", "woods"]}
+{"mode": "trace", "machines": 3, "most": 700, "slot": "-tr6", "ref": "claude/world-loaders", "card": true, "longest": 600000, "names": ["varnish", "cumulus", "woods"]}
