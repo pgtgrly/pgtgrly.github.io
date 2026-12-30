@@ -93,7 +93,19 @@
   text-transform: uppercase;
   font: 800 clamp(2.9rem, min(21.4vw, 17svh), 11rem) / 1.12 var(--head);
   text-wrap: balance;
-  color: #dcef9a;
+  color: #bccb8f;
+}
+/* while the hill is being made the letters catch fire one after the other. `--ready` is how far it has got (scene.js) */
+.developing .opening h1 span {
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    #ffd680 calc(var(--ready, 0) * 104% - 7%),
+    #fff6d0 calc(var(--ready, 0) * 104% - 3%),
+    #bccb8f calc(var(--ready, 0) * 104%)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
 }
 /* it goes out when the scene is there, and then the hill writes it */
 .lit .opening h1 {

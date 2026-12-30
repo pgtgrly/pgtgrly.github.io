@@ -28,6 +28,7 @@ import { pair } from './pair.js';
 import { flora } from './flora.js';
 
 const DARK = 0.5, // seconds: the page's own name goes out
+  SHEETS = 34, // paintings that the first picture waits for
   FIRST = 1.6, // and here all of them flash together for the first time
   CELLS = { full: 15000, light: 6400, still: 6400 };
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
@@ -81,6 +82,13 @@ async function start() {
   kit.drop(small);
   gl.deleteRenderbuffer(depth);
   const h1 = document.querySelector('.opening h1');
+  // the printed name says how far it is until the first picture
+  let sheets = 0;
+  const paint = S.paint;
+  S.paint = (...how) => {
+    if (sheets < SHEETS) h1.style.setProperty('--ready', (++sheets / SHEETS).toFixed(3));
+    return paint(...how);
+  };
   let s = null,
     tools = null,
     path,
