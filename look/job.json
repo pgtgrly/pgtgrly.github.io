@@ -1,1 +1,1 @@
-{"mode": "film", "machines": 5, "most": 300, "slot": "-lc5", "ref": "claude/world-loaders", "after": 20000, "times": [0.5, 10, 14, 16, 18, 20, 22, 24, 26, 28, 32, 40], "names": ["longcount", "varnish", "truck", "wok", "nighttrain"]}
+{"mode": "film", "machines": 5, "most": 300, "slot": "-lc6", "ref": "1b04c9f4885af4a0c80e9210e1f268c664c729bd", "after": 20000, "times": [0.5, 10, 14, 16, 18, 20, 22, 24, 26, 28, 32, 40], "names": ["longcount", "varnish", "truck", "wok", "nighttrain"]}
