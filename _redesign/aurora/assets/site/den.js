@@ -32,7 +32,7 @@ export function den(w) {
     light = w.cut.list(3);
   const size = 1.12,
     y = ground(DEN, 0.2) - 0.03,
-    lamp = [DEN + 0.84, ground(DEN + 0.84, -0.12), -0.12];
+    lamp = [DEN - 0.8, ground(DEN - 0.8, 0.02), 0.02]; // where his nose points
   let coat,
     face,
     lit,
@@ -87,9 +87,9 @@ export function den(w) {
     lamp(s) {
       const k = 1.0 * flicker(s.t) * ease((s.u - 2.7) / 0.2) * ease((3.4 - s.u) / 0.25);
       return {
-        at: [lamp[0] - 0.1, lamp[1] + 0.42, lamp[2] + 0.35],
-        hue: [2.5 * k, 1.35 * k, 0.5 * k],
-        reach: 0.85,
+        at: [lamp[0] + 0.16, lamp[1] + 0.5, lamp[2] + 0.85],
+        hue: [2.15 * k, 1.18 * k, 0.45 * k],
+        reach: 1,
       };
     },
     opaque(s, lamps) {
@@ -106,7 +106,7 @@ export function den(w) {
       for (const [at, right, up] of WAY) marks.flat(at, right, up, PRINTED);
     },
     fur(s, lamps) {
-      if (seen && coat) coats.draw(coat, out, { shells: how.shells + 1, size, exposure: 1.35 }, lamps);
+      if (seen && coat) coats.draw(coat, out, { shells: how.shells + 1, size, exposure: 1.1 }, lamps);
     },
     soft(s, eye) {
       if (!seen) return;
