@@ -44,6 +44,10 @@ Made on 30 December, after the first rebuild (the page as the barrel of one lock
 - **What makes it move:** Springs under the pins, a wheel that winds and slips, rings that count their clicks, and in the window whatever the app is made of.
 - **The end:** A garden under the moon, an arch of roses with the name on it in lamps, and Fetch, who lies down by the cat, gets up again, and wants out.
 
+## While it loads
+
+A strong-room door with its works behind glass, and somebody looks out through the keyhole. The toothed bar at the foot is drawn to the left and turns every wheel; their teeth meet, because the places and the first turn of each are worked out. At each quarter one of the four pins lets go of the lock with a jolt, the light behind the wheels grows, and the eyes look where the pin was. Under the door two paws scratch. When all four pins are out the ring turns, the bolts drop, and the door swings open towards you. The key comes in behind it. (`_includes/loader.html`, 6.5 KB packed; no script.)
+
 ## The look
 
 Glass over engine-turned metal, as on an old jewelled egg: rays that are cut into the ground and shine through the colour. Gold round it, rubies at the joints, and white enamel for everything that is to be read, so that the words lie on something that belongs to the door.
@@ -75,7 +79,7 @@ Numbers of 29 December, phone size: first picture 993 ms; script 0.4 / 2.1 ms, u
 - **Files:** `first.js`, `bars.js`, `dial.js`, `rings.js` are the four doors, `door.js` and `garden.js` the end, `trim.js` what they share, `scene.js` the way through them.
 - **Watch out:** the words of the next door are lines until nothing stands in front of them. Fetch and Botch never cross words that can be read.
 
-- **Also:** everything for later is painted in small steps from a fifth of a second after the first picture, while the name slides in. Whoever scrolls before that sees each piece as soon as it is there.
+- **Also:** all doors are painted behind the loader, so nothing is left to do on the way down. Whoever opens the page sooner sees each piece as soon as it is there. While the sheets are being painted the canvas is hidden, or the browser hands each of them on to the screen and waits for it.
 
 ## Done when
 
