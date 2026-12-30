@@ -563,7 +563,7 @@ top: var(
 max(0.45rem, env(safe-area-inset-top))
 );
 --exits-ink: var(--opening-ink);
---exits-chip: transparent;
+--exits-chip: var(--first-chip, transparent);
 --exits-halo: none;
 --exits-face: var(--body);
 }

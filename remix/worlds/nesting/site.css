@@ -651,3 +651,9 @@ opacity: 0;
 --way: 165svh;
 background: none;
 }
+
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+:root {
+--exits-first: 54px;
+}
+}
