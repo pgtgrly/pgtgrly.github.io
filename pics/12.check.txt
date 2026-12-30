@@ -1,0 +1,81 @@
+Fetching Jekyll. This happens once.
+Building tide, library, nighttrain, comic, unseen, regatta, fossil, anamorph, channels ...
+Building tide, library, nighttrain, comic, unseen, regatta, fossil, anamorph, channels with other words and long lists ...
+Building tide, library, nighttrain, comic, unseen, regatta, fossil, anamorph, channels with one of everything ...
+Building tide, library, nighttrain, comic, unseen, regatta, fossil, anamorph, channels without any app ...
+    tide: opened after 10.4 s on a phone, with its scripts held back for 4
+    library: opened after 21.6 s on a phone, with its scripts held back for 4
+    tide: phone  took 36 s
+    tide: plain without a script took 5 s
+    tide: plain without a script on a phone took 4 s
+    library: phone  took 49 s
+    tide: plain without 3D took 4 s
+    tide: still  took 2 s
+    library: plain without a script took 14 s
+    tide: keyboard  took 18 s
+✓ tide (69 s)
+    library: plain without a script on a phone took 9 s
+    library: plain without 3D took 11 s
+    library: still  took 3 s
+    nighttrain: opened after 26.1 s on a phone, with its scripts held back for 4
+    library: keyboard  took 38 s
+✓ library (124 s)
+    comic: opened after 12.9 s on a phone, with its scripts held back for 4
+    nighttrain: phone  took 78 s
+    comic: phone  took 28 s
+    comic: plain without a script took 9 s
+    comic: plain without a script on a phone took 5 s
+    comic: plain without 3D took 9 s
+    nighttrain: plain without a script took 30 s
+    comic: still  took 5 s
+    nighttrain: plain without a script on a phone took 11 s
+    nighttrain: plain without 3D took 24 s
+    nighttrain: still  took 4 s
+    comic: keyboard  took 68 s
+✓ comic (124 s)
+    unseen: opened after 6.3 s on a phone, with its scripts held back for 4
+    unseen: phone  took 20 s
+    unseen: plain without a script took 5 s
+    nighttrain: keyboard  took 59 s
+✓ nighttrain (206 s)
+    unseen: plain without a script on a phone took 4 s
+    unseen: plain without 3D took 13 s
+    unseen: still  took 1 s
+    regatta: opened after 4.7 s on a phone, with its scripts held back for 4
+    unseen: keyboard  took 13 s
+✓ unseen (55 s)
+    regatta: phone  took 36 s
+    fossil: opened after 9.6 s on a phone, with its scripts held back for 4
+    fossil: phone  took 40 s
+    regatta: plain without a script took 35 s
+    fossil: plain without a script took 6 s
+    regatta: plain without a script on a phone took 4 s
+    fossil: plain without a script on a phone took 5 s
+    fossil: plain without 3D took 5 s
+    fossil: still  took 2 s
+    fossil: keyboard  took 34 s
+✓ fossil (93 s)
+    anamorph: opened after 19.0 s on a phone, with its scripts held back for 4
+    regatta: plain without 3D took 82 s
+    anamorph: phone  took 50 s
+    anamorph: plain without a script took 5 s
+    anamorph: plain without a script on a phone took 4 s
+    anamorph: plain without 3D took 6 s
+    anamorph: still  took 4 s
+    regatta: still  took 53 s
+    regatta: keyboard  took 27 s
+✗ regatta: 1 fault (237 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    anamorph: keyboard  took 72 s
+✗ anamorph: 1 fault (139 s)
+    start: Not everything could be made ready. TypeError: Cannot read properties of undefined (reading 'isXRRenderTarget')  [phone]
+    channels: opened after 6.3 s on a phone, with its scripts held back for 4
+    channels: phone  took 62 s
+    channels: plain without a script took 4 s
+    channels: plain without a script on a phone took 4 s
+    channels: plain without 3D took 4 s
+    channels: still  took 1 s
+    channels: keyboard  took 15 s
+✓ channels (90 s)
+
+9 worlds in 10.5 minutes: faults in 2 (regatta, anamorph).

@@ -1,0 +1,110 @@
+Fetching Jekyll. This happens once.
+Building fude, flaps, truck, atlas, mountain, casino, popup, rainpane, kinegram, cola ...
+Building fude, flaps, truck, atlas, mountain, casino, popup, rainpane, kinegram, cola with other words and long lists ...
+Building fude, flaps, truck, atlas, mountain, casino, popup, rainpane, kinegram, cola with one of everything ...
+Building fude, flaps, truck, atlas, mountain, casino, popup, rainpane, kinegram, cola without any app ...
+    flaps: opened after 8.4 s on a phone, with its scripts held back for 4
+    fude: opened after 10.5 s on a phone, with its scripts held back for 4
+    fude: phone  took 57 s
+    fude: plain without a script took 11 s
+    fude: plain without a script on a phone took 4 s
+    fude: plain without 3D took 7 s
+    fude: still  took 10 s
+    flaps: phone  took 144 s
+    fude: keyboard  took 69 s
+✓ fude (158 s)
+    flaps: plain without a script took 16 s
+    flaps: plain without a script on a phone took 4 s
+    flaps: plain without 3D took 5 s
+    flaps: still  took 1 s
+    flaps: keyboard  took 30 s
+✗ flaps: 20 faults (200 s)
+    keyboard: nothing shows that “OpenSearch plugin architecture, and hotr” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Creating an API definition for OpenSearc” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Let’s create an open-source project in P” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Ruby API for GR Framework!!” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Using C Extensions for Ruby to create a ” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Google Summer of Code 2018: Chapter 1: T” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Google Summer of Code 2018: A Preface” has the keyboard  [keyboard]
+    keyboard: nothing shows that “All posts” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Visit the studio” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Light the fuse” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Coming soon to iPhone” has the keyboard  [keyboard]
+    keyboard: nothing shows that “GitHub” has the keyboard  [keyboard]
+    keyboard: nothing shows that “LinkedIn” has the keyboard  [keyboard]
+    keyboard: nothing shows that “X” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Résumé” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Blog” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Front page” has the keyboard  [keyboard]
+    keyboard: nothing shows that “All worlds” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Plain page” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Back to the top” has the keyboard  [keyboard]
+    warning, words: no whole line at samples 7 and 8 of 12  [phone]
+    truck: opened after 61.4 s on a phone, with its scripts held back for 4
+    atlas: opened after 20.4 s on a phone, with its scripts held back for 4
+    atlas: phone  took 83 s
+    atlas: plain without a script took 5 s
+    atlas: plain without a script on a phone took 4 s
+    truck: phone  took 135 s
+    atlas: plain without 3D took 4 s
+    truck: plain without a script took 10 s
+    atlas: still  took 7 s
+    truck: plain without a script on a phone took 5 s
+    truck: plain without 3D took 7 s
+    atlas: keyboard  took 40 s
+✓ atlas (143 s)
+    mountain: opened after 6.2 s on a phone, with its scripts held back for 4
+    truck: still  took 44 s
+    mountain: phone  took 36 s
+    mountain: plain without a script took 16 s
+    mountain: plain without a script on a phone took 6 s
+    mountain: plain without 3D took 18 s
+    mountain: still  took 7 s
+    mountain: keyboard  took 34 s
+✓ mountain (117 s)
+    truck: keyboard  took 105 s
+✓ truck (307 s)
+    warning, words: no whole line at samples 2 and 3 of 12  [phone]
+    casino: opened after 12.1 s on a phone, with its scripts held back for 4
+    popup: opened after 12.9 s on a phone, with its scripts held back for 4
+    casino: phone  took 32 s
+    casino: plain without a script took 14 s
+    popup: phone  took 42 s
+    popup: plain without a script took 4 s
+    casino: plain without a script on a phone took 6 s
+    popup: plain without a script on a phone took 4 s
+    casino: plain without 3D took 9 s
+    popup: plain without 3D took 6 s
+    casino: still  took 2 s
+    popup: still  took 2 s
+    casino: keyboard  took 27 s
+✓ casino (90 s)
+    popup: keyboard  took 36 s
+✓ popup (94 s)
+    rainpane: opened after 18.0 s on a phone, with its scripts held back for 4
+    kinegram: opened after 15.7 s on a phone, with its scripts held back for 4
+    rainpane: phone  took 31 s
+    rainpane: plain without a script took 11 s
+    rainpane: plain without a script on a phone took 5 s
+    kinegram: phone  took 40 s
+    rainpane: plain without 3D took 8 s
+    kinegram: plain without a script took 9 s
+    rainpane: still  took 7 s
+    kinegram: plain without a script on a phone took 6 s
+    kinegram: plain without 3D took 7 s
+    kinegram: still  took 10 s
+    rainpane: keyboard  took 26 s
+✓ rainpane (89 s)
+    cola: opened after 24.0 s on a phone, with its scripts held back for 4
+    kinegram: keyboard  took 39 s
+✓ kinegram (112 s)
+    cola: phone  took 75 s
+    cola: plain without a script took 8 s
+    cola: plain without a script on a phone took 4 s
+    cola: plain without 3D took 5 s
+    cola: still  took 1 s
+    cola: keyboard  took 47 s
+✓ cola (140 s)
+    warning, words: no whole line at samples 2 and 3 of 12  [phone]
+
+10 worlds in 13.6 minutes: faults in 1 (flaps).

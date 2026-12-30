@@ -1,0 +1,84 @@
+Fetching Jekyll. This happens once.
+Building exhibit, redline, platformer, varnish, badlands, lanterns, ballpark, pointers, bricks ...
+Building exhibit, redline, platformer, varnish, badlands, lanterns, ballpark, pointers, bricks with other words and long lists ...
+Building exhibit, redline, platformer, varnish, badlands, lanterns, ballpark, pointers, bricks with one of everything ...
+Building exhibit, redline, platformer, varnish, badlands, lanterns, ballpark, pointers, bricks without any app ...
+    redline: opened after 5.9 s on a phone, with its scripts held back for 4
+    redline: phone  took 13 s
+    redline: plain without a script took 6 s
+    exhibit: opened after 20.2 s on a phone, with its scripts held back for 4
+    redline: plain without a script on a phone took 4 s
+    redline: plain without 3D took 27 s
+    redline: still  took 1 s
+    redline: keyboard  took 11 s
+✓ redline (61 s)
+    platformer: opened after 22.1 s on a phone, with its scripts held back for 4
+    platformer: phone  took 64 s
+    platformer: plain without a script took 9 s
+    platformer: plain without a script on a phone took 6 s
+    platformer: plain without 3D took 7 s
+    platformer: still  took 7 s
+    exhibit: phone  took 156 s
+    exhibit: plain without a script took 15 s
+    exhibit: plain without a script on a phone took 6 s
+    exhibit: plain without 3D took 6 s
+    platformer: keyboard  took 37 s
+✗ platformer: 1 fault (129 s)
+    keyboard: Tab goes to “OpenSearch plugin architecture, and hot ”, which is out of sight  [keyboard]
+    warning, words: no whole line at samples 1 and 2 of 12  [phone]
+    exhibit: still  took 17 s
+    varnish: opened after 20.7 s on a phone, with its scripts held back for 4
+    exhibit: keyboard  took 71 s
+✓ exhibit (271 s)
+    warning, words: no whole line at samples 11 and 12 of 12  [phone]
+    varnish: phone  took 86 s
+    varnish: plain without a script took 31 s
+    varnish: plain without a script on a phone took 5 s
+    badlands: opened after 4.8 s on a phone, with its scripts held back for 4
+    varnish: plain without 3D took 16 s
+    badlands: phone  took 68 s
+    badlands: plain without a script took 22 s
+    badlands: plain without a script on a phone took 5 s
+    varnish: still  took 111 s
+    varnish: keyboard  took 76 s
+✓ varnish (326 s)
+    lanterns: opened after 10.7 s on a phone, with its scripts held back for 4
+    badlands: plain without 3D took 185 s
+    lanterns: phone  took 34 s
+    lanterns: plain without a script took 8 s
+    lanterns: plain without a script on a phone took 5 s
+    lanterns: plain without 3D took 7 s
+    lanterns: still  took 4 s
+    lanterns: keyboard  took 21 s
+✓ lanterns (79 s)
+    badlands: still  took 49 s
+    ballpark: opened after 4.9 s on a phone, with its scripts held back for 4
+    ballpark: phone  took 25 s
+    badlands: keyboard  took 21 s
+✗ badlands: 1 fault (350 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    ballpark: plain without a script took 36 s
+    ballpark: plain without a script on a phone took 5 s
+    pointers: opened after 6.7 s on a phone, with its scripts held back for 4
+    pointers: phone  took 60 s
+    pointers: plain without a script took 6 s
+    pointers: plain without a script on a phone took 4 s
+    pointers: plain without 3D took 5 s
+    pointers: still  took 1 s
+    pointers: keyboard  took 15 s
+✓ pointers (91 s)
+    bricks: opened after 14.2 s on a phone, with its scripts held back for 4
+    bricks: phone  took 82 s
+    bricks: plain without a script took 27 s
+    bricks: plain without a script on a phone took 15 s
+    bricks: plain without 3D took 23 s
+    bricks: still  took 5 s
+    bricks: keyboard  took 65 s
+✓ bricks (217 s)
+    ballpark: plain without 3D took 278 s
+    ballpark: still  took 32 s
+    ballpark: keyboard  took 15 s
+✗ ballpark: 1 fault (391 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+
+9 worlds in 17.1 minutes: faults in 3 (platformer, badlands, ballpark).

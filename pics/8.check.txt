@@ -1,0 +1,84 @@
+Fetching Jekyll. This happens once.
+Building transit, workshop, aurora, tether, overworld, kabuto, mosaic, cyanotype, latecolour ...
+Building transit, workshop, aurora, tether, overworld, kabuto, mosaic, cyanotype, latecolour with other words and long lists ...
+Building transit, workshop, aurora, tether, overworld, kabuto, mosaic, cyanotype, latecolour with one of everything ...
+Building transit, workshop, aurora, tether, overworld, kabuto, mosaic, cyanotype, latecolour without any app ...
+    transit: opened after 5.0 s on a phone, with its scripts held back for 4
+    workshop: opened after 5.4 s on a phone, with its scripts held back for 4
+    workshop: phone  took 18 s
+    workshop: plain without a script took 6 s
+    transit: phone  took 25 s
+    workshop: plain without a script on a phone took 3 s
+    transit: plain without a script took 14 s
+    workshop: plain without 3D took 13 s
+    workshop: still  took 1 s
+    transit: plain without a script on a phone took 5 s
+    workshop: keyboard  took 14 s
+✓ workshop (57 s)
+    aurora: opened after 5.2 s on a phone, with its scripts held back for 4
+    aurora: phone  took 25 s
+    aurora: plain without a script took 44 s
+    aurora: plain without a script on a phone took 7 s
+    transit: plain without 3D took 323 s
+    transit: still  took 39 s
+    aurora: plain without 3D took 293 s
+    transit: keyboard  took 28 s
+✗ transit: 1 fault (435 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    aurora: still  took 51 s
+    tether: opened after 9.5 s on a phone, with its scripts held back for 4
+    aurora: keyboard  took 21 s
+✗ aurora: 1 fault (441 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    tether: phone  took 97 s
+    tether: plain without a script took 6 s
+    overworld: opened after 5.5 s on a phone, with its scripts held back for 4
+    tether: plain without a script on a phone took 3 s
+    overworld: phone  took 47 s
+    tether: plain without 3D took 4 s
+    tether: still  took 2 s
+    overworld: plain without a script took 9 s
+    overworld: plain without a script on a phone took 5 s
+    tether: keyboard  took 20 s
+✓ tether (133 s)
+    overworld: plain without 3D took 18 s
+    overworld: still  took 1 s
+    kabuto: opened after 10.0 s on a phone, with its scripts held back for 4
+    overworld: keyboard  took 13 s
+✓ overworld (93 s)
+    mosaic: opened after 5.6 s on a phone, with its scripts held back for 4
+    mosaic: phone  took 37 s
+    kabuto: phone  took 64 s
+    kabuto: plain without a script took 20 s
+    kabuto: plain without a script on a phone took 5 s
+    mosaic: plain without a script took 38 s
+    kabuto: plain without 3D took 10 s
+    kabuto: still  took 1 s
+    mosaic: plain without a script on a phone took 8 s
+    kabuto: keyboard  took 15 s
+✓ kabuto (115 s)
+    cyanotype: opened after 5.0 s on a phone, with its scripts held back for 4
+    cyanotype: phone  took 42 s
+    cyanotype: plain without a script took 34 s
+    mosaic: plain without 3D took 87 s
+    cyanotype: plain without a script on a phone took 6 s
+    mosaic: still  took 59 s
+    mosaic: keyboard  took 31 s
+✗ mosaic: 1 fault (259 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    latecolour: opened after 9.8 s on a phone, with its scripts held back for 4
+    latecolour: phone  took 98 s
+    latecolour: plain without a script took 8 s
+    latecolour: plain without a script on a phone took 5 s
+    latecolour: plain without 3D took 6 s
+    latecolour: still  took 2 s
+    latecolour: keyboard  took 13 s
+✓ latecolour (132 s)
+    cyanotype: plain without 3D took 574 s
+    cyanotype: still  took 27 s
+    cyanotype: keyboard  took 19 s
+✗ cyanotype: 2 faults (703 s)
+    contrast: “Studio” is too faint: 1.1, should be 4.5  [without 3D, screen 4]
+    contrast: “Blog” is too faint: 1.2, should be 4.5  [without 3D, screen 5]
+
+9 worlds in 23.8 minutes: faults in 4 (transit, aurora, mosaic, cyanotype).

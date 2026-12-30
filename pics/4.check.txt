@@ -1,0 +1,80 @@
+Fetching Jekyll. This happens once.
+Building funicular, carryon, loom, ink, pneumatic, loading, cave, caustic, onelitre ...
+Building funicular, carryon, loom, ink, pneumatic, loading, cave, caustic, onelitre with other words and long lists ...
+Building funicular, carryon, loom, ink, pneumatic, loading, cave, caustic, onelitre with one of everything ...
+Building funicular, carryon, loom, ink, pneumatic, loading, cave, caustic, onelitre without any app ...
+    carryon: opened after 7.6 s on a phone, with its scripts held back for 4
+    funicular: opened after 11.0 s on a phone, with its scripts held back for 4
+    carryon: phone  took 18 s
+    funicular: phone  took 18 s
+    funicular: plain without a script took 4 s
+    carryon: plain without a script took 4 s
+    carryon: plain without a script on a phone took 3 s
+    funicular: plain without a script on a phone took 3 s
+    carryon: plain without 3D took 3 s
+    carryon: still  took 1 s
+    funicular: plain without 3D took 4 s
+    funicular: still  took 3 s
+    carryon: keyboard  took 12 s
+✓ carryon (40 s)
+    funicular: keyboard  took 16 s
+✓ funicular (48 s)
+    warning, words: no whole line at samples 11 and 12 of 12  [phone]
+    loom: opened after 5.3 s on a phone, with its scripts held back for 4
+    ink: opened after 7.9 s on a phone, with its scripts held back for 4
+    loom: phone  took 21 s
+    loom: plain without a script took 15 s
+    loom: plain without a script on a phone took 8 s
+    ink: phone  took 45 s
+    loom: plain without 3D took 12 s
+    loom: still  took 1 s
+    ink: plain without a script took 8 s
+    ink: plain without a script on a phone took 6 s
+    ink: plain without 3D took 5 s
+    ink: still  took 1 s
+    loom: keyboard  took 26 s
+✓ loom (83 s)
+    ink: keyboard  took 18 s
+✓ ink (82 s)
+    pneumatic: opened after 4.9 s on a phone, with its scripts held back for 4
+    pneumatic: phone  took 19 s
+    loading: opened after 14.4 s on a phone, with its scripts held back for 4
+    pneumatic: plain without a script took 23 s
+    pneumatic: plain without a script on a phone took 6 s
+    loading: phone  took 44 s
+    loading: plain without a script took 6 s
+    loading: plain without a script on a phone took 4 s
+    loading: plain without 3D took 4 s
+    loading: still  took 2 s
+    loading: keyboard  took 43 s
+✓ loading (104 s)
+    cave: opened after 20.1 s on a phone, with its scripts held back for 4
+    cave: phone  took 72 s
+    cave: plain without a script took 8 s
+    cave: plain without a script on a phone took 5 s
+    cave: plain without 3D took 6 s
+    cave: still  took 14 s
+    cave: keyboard  took 27 s
+✓ cave (131 s)
+    caustic: opened after 8.9 s on a phone, with its scripts held back for 4
+    caustic: phone  took 38 s
+    caustic: plain without a script took 10 s
+    caustic: plain without a script on a phone took 5 s
+    caustic: plain without 3D took 8 s
+    caustic: still  took 10 s
+    caustic: keyboard  took 24 s
+✓ caustic (95 s)
+    onelitre: opened after 7.4 s on a phone, with its scripts held back for 4
+    onelitre: phone  took 29 s
+    onelitre: plain without a script took 8 s
+    onelitre: plain without a script on a phone took 5 s
+    onelitre: plain without 3D took 7 s
+    onelitre: still  took 1 s
+    onelitre: keyboard  took 35 s
+✓ onelitre (85 s)
+    pneumatic: plain without 3D took 407 s
+    pneumatic: still  took 18 s
+    pneumatic: keyboard  took 17 s
+✓ pneumatic (490 s)
+
+9 worlds in 10.8 minutes: no faults.

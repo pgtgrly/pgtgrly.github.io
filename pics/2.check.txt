@@ -1,0 +1,87 @@
+Fetching Jekyll. This happens once.
+Building midway, instant, allsides, banknote, clay, globes, zoom, doodles, firefly, heliostat ...
+Building midway, instant, allsides, banknote, clay, globes, zoom, doodles, firefly, heliostat with other words and long lists ...
+Building midway, instant, allsides, banknote, clay, globes, zoom, doodles, firefly, heliostat with one of everything ...
+Building midway, instant, allsides, banknote, clay, globes, zoom, doodles, firefly, heliostat without any app ...
+    midway: opened after 5.2 s on a phone, with its scripts held back for 4
+    midway: phone  took 13 s
+    instant: opened after 13.4 s on a phone, with its scripts held back for 4
+    midway: plain without a script took 15 s
+    midway: plain without a script on a phone took 6 s
+    instant: phone  took 44 s
+    instant: plain without a script took 12 s
+    instant: plain without a script on a phone took 5 s
+    instant: plain without 3D took 7 s
+    instant: still  took 2 s
+    instant: keyboard  took 24 s
+✓ instant (93 s)
+    allsides: opened after 5.0 s on a phone, with its scripts held back for 4
+    allsides: phone  took 26 s
+    allsides: plain without a script took 3 s
+    allsides: plain without a script on a phone took 3 s
+    allsides: plain without 3D took 4 s
+    allsides: still  took 3 s
+    allsides: keyboard  took 15 s
+✓ allsides (54 s)
+    banknote: opened after 8.5 s on a phone, with its scripts held back for 4
+    banknote: phone  took 37 s
+    banknote: plain without a script took 7 s
+    banknote: plain without a script on a phone took 4 s
+    banknote: plain without 3D took 5 s
+    banknote: still  took 2 s
+    banknote: keyboard  took 21 s
+✓ banknote (76 s)
+    clay: opened after 17.3 s on a phone, with its scripts held back for 4
+    midway: plain without 3D took 233 s
+    clay: phone  took 47 s
+    clay: plain without a script took 5 s
+    clay: plain without a script on a phone took 3 s
+    clay: plain without 3D took 4 s
+    midway: still  took 19 s
+    clay: still  took 13 s
+    midway: keyboard  took 19 s
+✓ midway (305 s)
+    clay: keyboard  took 31 s
+✓ clay (103 s)
+    globes: opened after 12.8 s on a phone, with its scripts held back for 4
+    zoom: opened after 8.2 s on a phone, with its scripts held back for 4
+    globes: phone  took 43 s
+    zoom: phone  took 22 s
+    globes: plain without a script took 4 s
+    globes: plain without a script on a phone took 4 s
+    zoom: plain without a script took 7 s
+    globes: plain without 3D took 4 s
+    globes: still  took 1 s
+    zoom: plain without a script on a phone took 5 s
+    zoom: plain without 3D took 13 s
+    zoom: still  took 2 s
+    globes: keyboard  took 24 s
+✓ globes (80 s)
+    zoom: keyboard  took 27 s
+✓ zoom (76 s)
+    doodles: opened after 15.7 s on a phone, with its scripts held back for 4
+    firefly: opened after 4.9 s on a phone, with its scripts held back for 4
+    doodles: phone  took 31 s
+    doodles: plain without a script took 5 s
+    firefly: phone  took 19 s
+    doodles: plain without a script on a phone took 4 s
+    doodles: plain without 3D took 4 s
+    doodles: still  took 2 s
+    firefly: plain without a script took 12 s
+    firefly: plain without a script on a phone took 6 s
+    doodles: keyboard  took 19 s
+✓ doodles (64 s)
+    heliostat: opened after 6.7 s on a phone, with its scripts held back for 4
+    heliostat: phone  took 16 s
+    heliostat: plain without a script took 4 s
+    heliostat: plain without a script on a phone took 4 s
+    heliostat: plain without 3D took 4 s
+    heliostat: still  took 2 s
+    heliostat: keyboard  took 12 s
+✓ heliostat (41 s)
+    firefly: plain without 3D took 231 s
+    firefly: still  took 6 s
+    firefly: keyboard  took 15 s
+✓ firefly (290 s)
+
+10 worlds in 12.4 minutes: no faults.

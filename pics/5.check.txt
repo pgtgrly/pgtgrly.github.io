@@ -1,0 +1,87 @@
+Fetching Jekyll. This happens once.
+Building wok, beetles, taper, reef, patang, sunbeam, cumulus, cinema, town ...
+Building wok, beetles, taper, reef, patang, sunbeam, cumulus, cinema, town with other words and long lists ...
+Building wok, beetles, taper, reef, patang, sunbeam, cumulus, cinema, town with one of everything ...
+Building wok, beetles, taper, reef, patang, sunbeam, cumulus, cinema, town without any app ...
+    beetles: opened after 5.0 s on a phone, with its scripts held back for 4
+    beetles: phone  took 24 s
+    wok: opened after 33.8 s on a phone, with its scripts held back for 4
+    beetles: plain without a script took 18 s
+    beetles: plain without a script on a phone took 6 s
+    wok: phone  took 148 s
+    wok: plain without a script took 10 s
+    wok: plain without a script on a phone took 4 s
+    wok: plain without 3D took 4 s
+    wok: still  took 22 s
+    wok: keyboard  took 78 s
+✓ wok (266 s)
+    warning, words: no whole line at samples 10 and 11 of 12  [phone]
+    taper: opened after 8.2 s on a phone, with its scripts held back for 4
+    taper: phone  took 28 s
+    taper: plain without a script took 22 s
+    taper: plain without a script on a phone took 8 s
+    taper: plain without 3D took 11 s
+    taper: still  took 5 s
+    taper: keyboard  took 18 s
+✓ taper (90 s)
+    warning, words: no whole line at samples 4 and 5 of 12  [phone]
+    reef: opened after 4.9 s on a phone, with its scripts held back for 4
+    beetles: plain without 3D took 337 s
+    beetles: still  took 22 s
+    beetles: keyboard  took 18 s
+✗ beetles: 1 fault (425 s)
+    contrast: “Studio” is too faint: 1.6, should be 4.5  [without 3D, screen 5]
+    reef: phone  took 73 s
+    patang: opened after 4.7 s on a phone, with its scripts held back for 4
+    patang: phone  took 40 s
+    reef: plain without a script took 57 s
+    reef: plain without a script on a phone took 4 s
+    patang: plain without a script took 28 s
+    patang: plain without a script on a phone took 6 s
+    reef: plain without 3D took 93 s
+    reef: still  took 105 s
+    reef: keyboard  took 36 s
+✗ reef: 1 fault (367 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    sunbeam: opened after 5.1 s on a phone, with its scripts held back for 4
+    sunbeam: phone  took 127 s
+    sunbeam: plain without a script took 7 s
+    sunbeam: plain without a script on a phone took 4 s
+    patang: plain without 3D took 428 s
+    sunbeam: plain without 3D took 71 s
+    patang: still  took 48 s
+    patang: keyboard  took 34 s
+✗ patang: 3 faults (583 s)
+    contrast: “Visit the studio” is too faint: 1.3, should be 3  [without a script, screen 3]
+    contrast: “Visit the studio” is too faint: 1.3, should be 4.5  [without a script on a phone, screen 2]
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    cumulus: opened after 20.1 s on a phone, with its scripts held back for 4
+    cumulus: phone  took 74 s
+    sunbeam: still  took 156 s
+    sunbeam: keyboard  took 20 s
+✗ sunbeam: 1 fault (385 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    cinema: opened after 5.0 s on a phone, with its scripts held back for 4
+    cinema: phone  took 33 s
+    cumulus: plain without a script took 66 s
+    cumulus: plain without a script on a phone took 8 s
+    cinema: plain without a script took 31 s
+    cinema: plain without a script on a phone took 6 s
+    cumulus: plain without 3D took 36 s
+    cumulus: still  took 14 s
+    cumulus: keyboard  took 58 s
+✓ cumulus (256 s)
+    town: opened after 14.0 s on a phone, with its scripts held back for 4
+    town: phone  took 57 s
+    town: plain without a script took 8 s
+    town: plain without a script on a phone took 6 s
+    town: plain without 3D took 6 s
+    town: still  took 3 s
+    town: keyboard  took 24 s
+✓ town (103 s)
+    cinema: plain without 3D took 407 s
+    cinema: still  took 25 s
+    cinema: keyboard  took 19 s
+✓ cinema (522 s)
+
+9 worlds in 27.8 minutes: faults in 4 (beetles, reef, patang, sunbeam).

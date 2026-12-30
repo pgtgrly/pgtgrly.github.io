@@ -1,0 +1,85 @@
+Fetching Jekyll. This happens once.
+Building origami, ascii, ruins, quill, kaleido, safari, foxtrot, typesetter, blink ...
+Building origami, ascii, ruins, quill, kaleido, safari, foxtrot, typesetter, blink with other words and long lists ...
+Building origami, ascii, ruins, quill, kaleido, safari, foxtrot, typesetter, blink with one of everything ...
+Building origami, ascii, ruins, quill, kaleido, safari, foxtrot, typesetter, blink without any app ...
+    ascii: opened after 5.9 s on a phone, with its scripts held back for 4
+    origami: opened after 10.5 s on a phone, with its scripts held back for 4
+    ascii: phone  took 35 s
+    origami: phone  took 38 s
+    ascii: plain without a script took 5 s
+    ascii: plain without a script on a phone took 3 s
+    ascii: plain without 3D took 4 s
+    origami: plain without a script took 10 s
+    ascii: still  took 2 s
+    origami: plain without a script on a phone took 8 s
+    ascii: keyboard  took 13 s
+✓ ascii (62 s)
+    origami: plain without 3D took 9 s
+    origami: still  took 1 s
+    ruins: opened after 23.2 s on a phone, with its scripts held back for 4
+    origami: keyboard  took 37 s
+✓ origami (102 s)
+    quill: opened after 7.7 s on a phone, with its scripts held back for 4
+    ruins: phone  took 57 s
+    ruins: plain without a script took 17 s
+    ruins: plain without a script on a phone took 6 s
+    quill: phone  took 44 s
+    ruins: plain without 3D took 9 s
+    ruins: still  took 1 s
+    quill: plain without a script took 6 s
+    quill: plain without a script on a phone took 4 s
+    quill: plain without 3D took 4 s
+    quill: still  took 1 s
+    quill: keyboard  took 14 s
+✓ quill (73 s)
+    kaleido: opened after 12.1 s on a phone, with its scripts held back for 4
+    ruins: keyboard  took 44 s
+✓ ruins (133 s)
+    warning, words: no whole line at samples 1 and 2 of 12  [phone]
+    warning, words: no whole line at samples 4 and 5 of 12  [phone]
+    kaleido: phone  took 36 s
+    safari: opened after 4.7 s on a phone, with its scripts held back for 4
+    kaleido: plain without a script took 8 s
+    safari: phone  took 26 s
+    kaleido: plain without a script on a phone took 5 s
+    kaleido: plain without 3D took 6 s
+    kaleido: still  took 2 s
+    safari: plain without a script took 13 s
+    safari: plain without a script on a phone took 4 s
+    kaleido: keyboard  took 17 s
+✓ kaleido (74 s)
+    foxtrot: opened after 8.1 s on a phone, with its scripts held back for 4
+    foxtrot: phone  took 16 s
+    foxtrot: plain without a script took 5 s
+    foxtrot: plain without a script on a phone took 4 s
+    foxtrot: plain without 3D took 4 s
+    foxtrot: still  took 1 s
+    foxtrot: keyboard  took 23 s
+✗ foxtrot: 1 fault (54 s)
+    overlap: “Plain page” covers part of “Studio”  [without a script on a phone, screen 1]
+    typesetter: opened after 4.8 s on a phone, with its scripts held back for 4
+    typesetter: phone  took 20 s
+    typesetter: plain without a script took 13 s
+    typesetter: plain without a script on a phone took 4 s
+    safari: plain without 3D took 171 s
+    safari: still  took 73 s
+    safari: keyboard  took 20 s
+✗ safari: 1 fault (307 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    blink: opened after 11.1 s on a phone, with its scripts held back for 4
+    blink: phone  took 57 s
+    blink: plain without a script took 9 s
+    blink: plain without a script on a phone took 6 s
+    blink: plain without 3D took 8 s
+    blink: still  took 6 s
+    blink: keyboard  took 28 s
+✓ blink (114 s)
+    typesetter: plain without 3D took 312 s
+    typesetter: still  took 7 s
+    typesetter: keyboard  took 18 s
+✗ typesetter: 2 faults (373 s)
+    contrast: “Résumé” is too faint: 1.2, should be 4.5  [without 3D, screen 5]
+    contrast: “Studio” is too faint: 1.0, should be 4.5  [without 3D, screen 5]
+
+9 worlds in 11.9 minutes: faults in 3 (safari, foxtrot, typesetter).

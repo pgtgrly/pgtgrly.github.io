@@ -1,0 +1,88 @@
+Fetching Jekyll. This happens once.
+Building bonbon, kintsugi, longcount, outbreak, morphogen, newyork, yarn, marble, asleep ...
+Building bonbon, kintsugi, longcount, outbreak, morphogen, newyork, yarn, marble, asleep with other words and long lists ...
+Building bonbon, kintsugi, longcount, outbreak, morphogen, newyork, yarn, marble, asleep with one of everything ...
+Building bonbon, kintsugi, longcount, outbreak, morphogen, newyork, yarn, marble, asleep without any app ...
+    bonbon: opened after 5.0 s on a phone, with its scripts held back for 4
+    kintsugi: opened after 5.9 s on a phone, with its scripts held back for 4
+    kintsugi: phone  took 13 s
+    kintsugi: plain without a script took 11 s
+    bonbon: phone  took 25 s
+    kintsugi: plain without a script on a phone took 5 s
+    kintsugi: plain without 3D took 11 s
+    kintsugi: still  took 1 s
+    bonbon: plain without a script took 24 s
+    kintsugi: keyboard  took 11 s
+✓ kintsugi (53 s)
+    bonbon: plain without a script on a phone took 5 s
+    longcount: opened after 29.0 s on a phone, with its scripts held back for 4
+    bonbon: plain without 3D took 82 s
+    longcount: phone  took 116 s
+    bonbon: still  took 46 s
+    longcount: plain without a script took 14 s
+    longcount: plain without a script on a phone took 7 s
+    longcount: plain without 3D took 8 s
+    bonbon: keyboard  took 21 s
+✗ bonbon: 1 fault (204 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    longcount: still  took 8 s
+    longcount: keyboard  took 45 s
+✓ longcount (198 s)
+    outbreak: opened after 16.4 s on a phone, with its scripts held back for 4
+    morphogen: opened after 29.5 s on a phone, with its scripts held back for 4
+    outbreak: phone  took 118 s
+    outbreak: plain without a script took 8 s
+    outbreak: plain without a script on a phone took 5 s
+    outbreak: plain without 3D took 7 s
+    outbreak: still  took 2 s
+    outbreak: keyboard  took 28 s
+✓ outbreak (168 s)
+    warning, words: no whole line at samples 11 and 12 of 12  [phone]
+    newyork: opened after 15.0 s on a phone, with its scripts held back for 4
+    newyork: phone  took 38 s
+    newyork: plain without a script took 19 s
+    newyork: plain without a script on a phone took 6 s
+    newyork: plain without 3D took 9 s
+    newyork: still  took 7 s
+    morphogen: phone  took 224 s
+    newyork: keyboard  took 37 s
+✓ newyork (114 s)
+    warning, words: no whole line at samples 8 and 9 of 12  [phone]
+    yarn: opened after 11.7 s on a phone, with its scripts held back for 4
+    morphogen: plain without a script took 28 s
+    yarn: phone  took 21 s
+    morphogen: plain without a script on a phone took 5 s
+    yarn: plain without a script took 8 s
+    morphogen: plain without 3D took 8 s
+    yarn: plain without a script on a phone took 4 s
+    morphogen: still  took 6 s
+    yarn: plain without 3D took 8 s
+    yarn: still  took 1 s
+    yarn: keyboard  took 32 s
+✓ yarn (73 s)
+    warning, words: no whole line at samples 3 and 4 of 12  [phone]
+    marble: opened after 14.6 s on a phone, with its scripts held back for 4
+    marble: phone  took 36 s
+    marble: plain without a script took 16 s
+    marble: plain without a script on a phone took 5 s
+    marble: plain without 3D took 6 s
+    morphogen: keyboard  took 101 s
+✓ morphogen (372 s)
+    marble: still  took 2 s
+    marble: keyboard  took 54 s
+✗ marble: 3 faults (119 s)
+    keyboard: Tab goes to “OpenSearch plugin architecture, and hot ”, which is out of sight  [keyboard]
+    keyboard: Tab goes to “All posts”, which is out of sight  [keyboard]
+    keyboard: Tab goes to “GitHub”, which is out of sight  [keyboard]
+    warning, words: no whole line at samples 2 and 3 of 12  [phone]
+    warning, words: no whole line at samples 9 and 10 of 12  [phone]
+    asleep: opened after 10.4 s on a phone, with its scripts held back for 4
+    asleep: phone  took 94 s
+    asleep: plain without a script took 7 s
+    asleep: plain without a script on a phone took 3 s
+    asleep: plain without 3D took 4 s
+    asleep: still  took 3 s
+    asleep: keyboard  took 38 s
+✓ asleep (149 s)
+
+9 worlds in 13.6 minutes: faults in 2 (bonbon, marble).

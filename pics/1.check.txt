@@ -1,0 +1,97 @@
+Fetching Jekyll. This happens once.
+Building shadow, foundry, mainframe, garden, autoroute, greetings, dirigible, luthier, colony, locks ...
+Building shadow, foundry, mainframe, garden, autoroute, greetings, dirigible, luthier, colony, locks with other words and long lists ...
+Building shadow, foundry, mainframe, garden, autoroute, greetings, dirigible, luthier, colony, locks with one of everything ...
+Building shadow, foundry, mainframe, garden, autoroute, greetings, dirigible, luthier, colony, locks without any app ...
+    foundry: opened after 5.1 s on a phone, with its scripts held back for 4
+    shadow: opened after 10.9 s on a phone, with its scripts held back for 4
+    foundry: phone  took 19 s
+    shadow: phone  took 26 s
+    shadow: plain without a script took 9 s
+    foundry: plain without a script took 19 s
+    shadow: plain without a script on a phone took 4 s
+    foundry: plain without a script on a phone took 4 s
+    shadow: plain without 3D took 8 s
+    shadow: still  took 1 s
+    shadow: keyboard  took 18 s
+✓ shadow (66 s)
+    mainframe: opened after 8.2 s on a phone, with its scripts held back for 4
+    mainframe: phone  took 139 s
+    mainframe: plain without a script took 26 s
+    mainframe: plain without a script on a phone took 6 s
+    mainframe: plain without 3D took 11 s
+    mainframe: still  took 1 s
+    mainframe: keyboard  took 77 s
+✓ mainframe (261 s)
+    garden: opened after 14.2 s on a phone, with its scripts held back for 4
+    foundry: plain without 3D took 366 s
+    foundry: still  took 23 s
+    garden: phone  took 107 s
+    garden: plain without a script took 8 s
+    garden: plain without a script on a phone took 5 s
+    foundry: keyboard  took 18 s
+✓ foundry (449 s)
+    garden: plain without 3D took 6 s
+    garden: still  took 6 s
+    autoroute: opened after 12.4 s on a phone, with its scripts held back for 4
+    garden: keyboard  took 50 s
+✓ garden (182 s)
+    greetings: opened after 10.7 s on a phone, with its scripts held back for 4
+    autoroute: phone  took 105 s
+    greetings: phone  took 62 s
+    greetings: plain without a script took 8 s
+    greetings: plain without a script on a phone took 4 s
+    greetings: plain without 3D took 5 s
+    autoroute: plain without a script took 35 s
+    greetings: still  took 3 s
+    autoroute: plain without a script on a phone took 5 s
+    greetings: keyboard  took 20 s
+✓ greetings (102 s)
+    dirigible: opened after 4.8 s on a phone, with its scripts held back for 4
+    autoroute: plain without 3D took 40 s
+    autoroute: still  took 8 s
+    dirigible: phone  took 36 s
+    dirigible: plain without a script took 45 s
+    dirigible: plain without a script on a phone took 7 s
+    autoroute: keyboard  took 71 s
+✓ autoroute (264 s)
+    luthier: opened after 5.0 s on a phone, with its scripts held back for 4
+    luthier: phone  took 28 s
+    luthier: plain without a script took 25 s
+    luthier: plain without a script on a phone took 7 s
+    dirigible: plain without 3D took 90 s
+    dirigible: still  took 63 s
+    dirigible: keyboard  took 30 s
+✗ dirigible: 1 fault (270 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    colony: opened after 20.3 s on a phone, with its scripts held back for 4
+    colony: phone  took 87 s
+    colony: plain without a script took 12 s
+    colony: plain without a script on a phone took 6 s
+    colony: plain without 3D took 8 s
+    colony: still  took 8 s
+    colony: keyboard  took 41 s
+✓ colony (161 s)
+    locks: opened after 4.7 s on a phone, with its scripts held back for 4
+    locks: phone  took 18 s
+    locks: plain without a script took 19 s
+    locks: plain without a script on a phone took 8 s
+    luthier: plain without 3D took 573 s
+    locks: plain without 3D took 285 s
+    locks: still  took 15 s
+    luthier: still  took 48 s
+    locks: keyboard  took 16 s
+✗ locks: 3 faults (361 s)
+    contrast: “Blog” is too faint: 1.0, should be 4.5  [without 3D, screen 5]
+    contrast: “Résumé” is too faint: 1.1, should be 4.5  [without 3D, screen 5]
+    contrast: “Studio” is too faint: 2.1, should be 4.5  [without 3D, screen 5]
+    luthier: keyboard  took 25 s
+✗ luthier: 6 faults (707 s)
+    contrast: “Google Summer of Code 2018: A Preface” is too faint: 1.4, should be 4.5  [without a script on a phone, screen 3]
+    contrast: “April 2018” is too faint: 1.1, should be 4.5  [without a script on a phone, screen 3]
+    contrast: “Blog” is too faint: 2.4, should be 4.5  [without 3D, screen 5]
+    contrast: “Résumé” is too faint: 1.0, should be 4.5  [without 3D, screen 5]
+    contrast: “Studio” is too faint: 1.0, should be 4.5  [without 3D, screen 5]
+    overlap: “Google Summer of Code 2018: Chapter 1: T” and “Studio” lie on top of each other  [without 3D, screen 5]
+
+10 worlds in 24.4 minutes: faults in 3 (dirigible, luthier, locks).

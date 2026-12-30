@@ -1,0 +1,84 @@
+Fetching Jekyll. This happens once.
+Building murmur, spray, air, kolam, caldera, dominoes, woods, windhorse, kitchen ...
+Building murmur, spray, air, kolam, caldera, dominoes, woods, windhorse, kitchen with other words and long lists ...
+Building murmur, spray, air, kolam, caldera, dominoes, woods, windhorse, kitchen with one of everything ...
+Building murmur, spray, air, kolam, caldera, dominoes, woods, windhorse, kitchen without any app ...
+    murmur: opened after 8.6 s on a phone, with its scripts held back for 4
+    spray: opened after 21.7 s on a phone, with its scripts held back for 4
+    murmur: phone  took 37 s
+    spray: phone  took 42 s
+    murmur: plain without a script took 8 s
+    spray: plain without a script took 5 s
+    murmur: plain without a script on a phone took 4 s
+    spray: plain without a script on a phone took 4 s
+    murmur: plain without 3D took 5 s
+    spray: plain without 3D took 5 s
+    murmur: still  took 7 s
+    spray: still  took 10 s
+    murmur: keyboard  took 20 s
+✓ murmur (80 s)
+    air: opened after 9.1 s on a phone, with its scripts held back for 4
+    air: phone  took 26 s
+    air: plain without a script took 8 s
+    air: plain without a script on a phone took 5 s
+    air: plain without 3D took 6 s
+    air: still  took 1 s
+    spray: keyboard  took 62 s
+✓ spray (127 s)
+    kolam: opened after 12.7 s on a phone, with its scripts held back for 4
+    air: keyboard  took 24 s
+✗ air: 3 faults (70 s)
+    overlap: “Blog” and “Pranav Garg” lie on top of each other  [without a script, screen 2]
+    overlap: “Résumé” and “Pranav Garg” lie on top of each other  [without a script, screen 2]
+    overlap: “Studio” and “Pranav Garg” lie on top of each other  [without a script, screen 2]
+    caldera: opened after 4.8 s on a phone, with its scripts held back for 4
+    kolam: phone  took 39 s
+    caldera: phone  took 34 s
+    kolam: plain without a script took 34 s
+    caldera: plain without a script took 25 s
+    caldera: plain without a script on a phone took 4 s
+    kolam: plain without a script on a phone took 20 s
+    kolam: plain without 3D took 23 s
+    kolam: still  took 10 s
+    kolam: keyboard  took 28 s
+✓ kolam (154 s)
+    dominoes: opened after 6.8 s on a phone, with its scripts held back for 4
+    dominoes: phone  took 33 s
+    dominoes: plain without a script took 7 s
+    dominoes: plain without a script on a phone took 5 s
+    dominoes: plain without 3D took 5 s
+    dominoes: still  took 2 s
+    dominoes: keyboard  took 27 s
+✓ dominoes (79 s)
+    woods: opened after 20.1 s on a phone, with its scripts held back for 4
+    caldera: plain without 3D took 196 s
+    caldera: still  took 38 s
+    woods: phone  took 89 s
+    woods: plain without a script took 10 s
+    woods: plain without a script on a phone took 5 s
+    caldera: keyboard  took 19 s
+✗ caldera: 1 fault (315 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    woods: plain without 3D took 7 s
+    woods: still  took 7 s
+    windhorse: opened after 7.3 s on a phone, with its scripts held back for 4
+    windhorse: phone  took 84 s
+    woods: keyboard  took 72 s
+✓ woods (190 s)
+    warning, words: no whole line at samples 4 and 5 of 12  [phone]
+    windhorse: plain without a script took 9 s
+    windhorse: plain without a script on a phone took 4 s
+    kitchen: opened after 12.5 s on a phone, with its scripts held back for 4
+    kitchen: phone  took 37 s
+    windhorse: plain without 3D took 27 s
+    windhorse: still  took 2 s
+    kitchen: plain without a script took 8 s
+    kitchen: plain without a script on a phone took 7 s
+    windhorse: keyboard  took 19 s
+✓ windhorse (144 s)
+    kitchen: plain without 3D took 11 s
+    kitchen: still  took 8 s
+    kitchen: keyboard  took 38 s
+✓ kitchen (109 s)
+
+9 worlds in 11.6 minutes: faults in 2 (air, caldera).

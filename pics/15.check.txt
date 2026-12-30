@@ -1,0 +1,89 @@
+Fetching Jekyll. This happens once.
+Building peloton, orrery, spores, koi, crontab, timessquare, orangery, glass, piano ...
+Building peloton, orrery, spores, koi, crontab, timessquare, orangery, glass, piano with other words and long lists ...
+Building peloton, orrery, spores, koi, crontab, timessquare, orangery, glass, piano with one of everything ...
+Building peloton, orrery, spores, koi, crontab, timessquare, orangery, glass, piano without any app ...
+    peloton: opened after 4.8 s on a phone, with its scripts held back for 4
+    orrery: opened after 4.8 s on a phone, with its scripts held back for 4
+    peloton: phone  took 11 s
+    peloton: plain without a script took 11 s
+    orrery: phone  took 24 s
+    peloton: plain without a script on a phone took 5 s
+    orrery: plain without a script took 45 s
+    orrery: plain without a script on a phone took 8 s
+    peloton: plain without 3D took 205 s
+    peloton: still  took 8 s
+    orrery: plain without 3D took 176 s
+    peloton: keyboard  took 19 s
+✓ peloton (259 s)
+    spores: opened after 15.4 s on a phone, with its scripts held back for 4
+    orrery: still  took 48 s
+    spores: phone  took 55 s
+    spores: plain without a script took 8 s
+    orrery: keyboard  took 25 s
+✗ orrery: 1 fault (326 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    spores: plain without a script on a phone took 4 s
+    spores: plain without 3D took 4 s
+    spores: still  took 1 s
+    spores: keyboard  took 35 s
+✓ spores (109 s)
+    warning, words: no whole line at samples 6 and 7 of 12  [phone]
+    warning, words: no whole line at samples 11 and 12 of 12  [phone]
+    koi: opened after 4.8 s on a phone, with its scripts held back for 4
+    crontab: opened after 13.2 s on a phone, with its scripts held back for 4
+    koi: phone  took 65 s
+    crontab: phone  took 40 s
+    crontab: plain without a script took 9 s
+    koi: plain without a script took 31 s
+    crontab: plain without a script on a phone took 8 s
+    koi: plain without a script on a phone took 5 s
+    crontab: plain without 3D took 7 s
+    crontab: still  took 10 s
+    crontab: keyboard  took 29 s
+✓ crontab (103 s)
+    timessquare: opened after 15.3 s on a phone, with its scripts held back for 4
+    timessquare: phone  took 30 s
+    timessquare: plain without a script took 10 s
+    timessquare: plain without a script on a phone took 4 s
+    timessquare: plain without 3D took 5 s
+    timessquare: still  took 2 s
+    timessquare: keyboard  took 38 s
+✓ timessquare (89 s)
+    warning, words: no whole line at samples 8 and 9 of 12  [phone]
+    warning, words: no whole line at samples 11 and 12 of 12  [phone]
+    orangery: opened after 4.8 s on a phone, with its scripts held back for 4
+    orangery: phone  took 28 s
+    orangery: plain without a script took 27 s
+    orangery: plain without a script on a phone took 6 s
+    koi: plain without 3D took 282 s
+    koi: still  took 40 s
+    koi: keyboard  took 46 s
+✗ koi: 1 fault (468 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    glass: opened after 9.1 s on a phone, with its scripts held back for 4
+    glass: phone  took 100 s
+    glass: plain without a script took 10 s
+    glass: plain without a script on a phone took 6 s
+    glass: plain without 3D took 5 s
+    glass: still  took 2 s
+    glass: keyboard  took 30 s
+✓ glass (153 s)
+    warning, words: no whole line at samples 1 and 2 of 12  [phone]
+    piano: opened after 7.0 s on a phone, with its scripts held back for 4
+    piano: phone  took 62 s
+    piano: plain without a script took 10 s
+    piano: plain without a script on a phone took 6 s
+    piano: plain without 3D took 10 s
+    piano: still  took 2 s
+    piano: keyboard  took 19 s
+✓ piano (109 s)
+    orangery: plain without 3D took 620 s
+    orangery: still  took 25 s
+    orangery: keyboard  took 22 s
+✗ orangery: 3 faults (729 s)
+    contrast: “Studio” is too faint: 4.1, should be 4.5  [without 3D, screen 4]
+    contrast: “Blog” is too faint: 1.6, should be 4.5  [without 3D, screen 5]
+    contrast: “Résumé” is too faint: 2.2, should be 4.5  [without 3D, screen 5]
+
+9 worlds in 22.1 minutes: faults in 3 (orrery, koi, orangery).

@@ -1,0 +1,84 @@
+Fetching Jekyll. This happens once.
+Building naturalia, slalom, groove, torch, kingdom, gantry, joust, daemons, goldleaf ...
+Building naturalia, slalom, groove, torch, kingdom, gantry, joust, daemons, goldleaf with other words and long lists ...
+Building naturalia, slalom, groove, torch, kingdom, gantry, joust, daemons, goldleaf with one of everything ...
+Building naturalia, slalom, groove, torch, kingdom, gantry, joust, daemons, goldleaf without any app ...
+    slalom: opened after 4.9 s on a phone, with its scripts held back for 4
+    slalom: phone  took 18 s
+    naturalia: opened after 18.7 s on a phone, with its scripts held back for 4
+    naturalia: phone  took 29 s
+    slalom: plain without a script took 12 s
+    slalom: plain without a script on a phone took 4 s
+    naturalia: plain without a script took 7 s
+    naturalia: plain without a script on a phone took 6 s
+    naturalia: plain without 3D took 8 s
+    naturalia: still  took 5 s
+    naturalia: keyboard  took 28 s
+✗ naturalia: 3 faults (82 s)
+    console: WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost  [phone]
+    console: WebGL: INVALID_OPERATION: clientWaitSync: object does not belong to this context  [phone]
+    console: WebGL: INVALID_OPERATION: delete: object does not belong to this context  [phone]
+    groove: opened after 10.9 s on a phone, with its scripts held back for 4
+    groove: phone  took 27 s
+    groove: plain without a script took 9 s
+    groove: plain without a script on a phone took 4 s
+    groove: plain without 3D took 7 s
+    groove: still  took 4 s
+    groove: keyboard  took 17 s
+✓ groove (68 s)
+    torch: opened after 20.9 s on a phone, with its scripts held back for 4
+    torch: phone  took 61 s
+    torch: plain without a script took 10 s
+    torch: plain without a script on a phone took 5 s
+    torch: plain without 3D took 10 s
+    torch: still  took 4 s
+    torch: keyboard  took 47 s
+✓ torch (136 s)
+    kingdom: opened after 13.6 s on a phone, with its scripts held back for 4
+    slalom: plain without 3D took 295 s
+    slalom: still  took 14 s
+    kingdom: phone  took 58 s
+    kingdom: plain without a script took 6 s
+    kingdom: plain without a script on a phone took 4 s
+    slalom: keyboard  took 14 s
+✓ slalom (356 s)
+    kingdom: plain without 3D took 4 s
+    kingdom: still  took 1 s
+    kingdom: keyboard  took 15 s
+✓ kingdom (88 s)
+    gantry: opened after 4.7 s on a phone, with its scripts held back for 4
+    gantry: phone  took 36 s
+    joust: opened after 4.8 s on a phone, with its scripts held back for 4
+    gantry: plain without a script took 12 s
+    gantry: plain without a script on a phone took 4 s
+    joust: phone  took 38 s
+    joust: plain without a script took 35 s
+    joust: plain without a script on a phone took 5 s
+    gantry: plain without 3D took 274 s
+    gantry: still  took 27 s
+    joust: plain without 3D took 258 s
+    gantry: keyboard  took 16 s
+✓ gantry (369 s)
+    daemons: opened after 5.7 s on a phone, with its scripts held back for 4
+    joust: still  took 46 s
+    daemons: phone  took 36 s
+    daemons: plain without a script took 4 s
+    daemons: plain without a script on a phone took 4 s
+    joust: keyboard  took 17 s
+✗ joust: 1 fault (399 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    daemons: plain without 3D took 16 s
+    daemons: still  took 5 s
+    daemons: keyboard  took 6 s
+✓ daemons (71 s)
+    goldleaf: opened after 8.1 s on a phone, with its scripts held back for 4
+    goldleaf: phone  took 55 s
+    goldleaf: plain without a script took 4 s
+    goldleaf: plain without a script on a phone took 3 s
+    goldleaf: plain without 3D took 4 s
+    goldleaf: still  took 1 s
+    goldleaf: keyboard  took 26 s
+✓ goldleaf (93 s)
+    warning, words: no whole line at samples 9 and 10 of 12  [phone]
+
+9 worlds in 14.9 minutes: faults in 2 (naturalia, joust).

@@ -1,0 +1,83 @@
+Fetching Jekyll. This happens once.
+Building culture, exploded, below, insideout, stepwell, abyss, pour, scope, erased ...
+Building culture, exploded, below, insideout, stepwell, abyss, pour, scope, erased with other words and long lists ...
+Building culture, exploded, below, insideout, stepwell, abyss, pour, scope, erased with one of everything ...
+Building culture, exploded, below, insideout, stepwell, abyss, pour, scope, erased without any app ...
+    exploded: opened after 15.4 s on a phone, with its scripts held back for 4
+    culture: opened after 20.1 s on a phone, with its scripts held back for 4
+    culture: phone  took 30 s
+    culture: plain without a script took 5 s
+    culture: plain without a script on a phone took 4 s
+    exploded: phone  took 43 s
+    culture: plain without 3D took 4 s
+    exploded: plain without a script took 8 s
+    exploded: plain without a script on a phone took 5 s
+    exploded: plain without 3D took 5 s
+    exploded: still  took 2 s
+    culture: still  took 32 s
+    exploded: keyboard  took 42 s
+✓ exploded (104 s)
+    below: opened after 12.3 s on a phone, with its scripts held back for 4
+    culture: keyboard  took 121 s
+✓ culture (197 s)
+    insideout: opened after 5.6 s on a phone, with its scripts held back for 4
+    below: phone  took 107 s
+    below: plain without a script took 21 s
+    below: plain without a script on a phone took 9 s
+    insideout: phone  took 50 s
+    below: plain without 3D took 11 s
+    below: still  took 4 s
+    insideout: plain without a script took 24 s
+    below: keyboard  took 18 s
+✓ below (170 s)
+    insideout: plain without a script on a phone took 12 s
+    insideout: plain without 3D took 16 s
+    stepwell: opened after 20.1 s on a phone, with its scripts held back for 4
+    insideout: still  took 7 s
+    insideout: keyboard  took 26 s
+✗ insideout: 4 faults (134 s)
+    contrast: “Now and then I give a talk about the wor” is too faint: 4.2, should be 4.5  [without a script on a phone, screen 5]
+    contrast: “Now and then I give a talk about the wor” is too faint: 4.0, should be 4.5  [without a script on a phone, screen 5]
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 3.9, should be 4.5  [without a script on a phone, screen 5]
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 4.4, should be 4.5  [without a script on a phone, screen 5]
+    stepwell: phone  took 62 s
+    stepwell: plain without a script took 16 s
+    stepwell: plain without a script on a phone took 6 s
+    stepwell: plain without 3D took 7 s
+    stepwell: still  took 2 s
+    abyss: opened after 27.4 s on a phone, with its scripts held back for 4
+    stepwell: keyboard  took 46 s
+✓ stepwell (139 s)
+    pour: opened after 20.1 s on a phone, with its scripts held back for 4
+    abyss: phone  took 128 s
+    pour: phone  took 57 s
+    abyss: plain without a script took 12 s
+    abyss: plain without a script on a phone took 3 s
+    abyss: plain without 3D took 4 s
+    abyss: still  took 1 s
+    pour: plain without a script took 15 s
+    pour: plain without a script on a phone took 10 s
+    pour: plain without 3D took 19 s
+    pour: still  took 3 s
+    abyss: keyboard  took 71 s
+✓ abyss (219 s)
+    scope: opened after 16.3 s on a phone, with its scripts held back for 4
+    pour: keyboard  took 105 s
+✓ pour (208 s)
+    erased: opened after 4.9 s on a phone, with its scripts held back for 4
+    erased: phone  took 23 s
+    scope: phone  took 98 s
+    erased: plain without a script took 5 s
+    erased: plain without a script on a phone took 3 s
+    erased: plain without 3D took 4 s
+    erased: still  took 1 s
+    erased: keyboard  took 18 s
+✓ erased (54 s)
+    scope: plain without a script took 30 s
+    scope: plain without a script on a phone took 8 s
+    scope: plain without 3D took 25 s
+    scope: still  took 10 s
+    scope: keyboard  took 26 s
+✓ scope (197 s)
+
+9 worlds in 13.0 minutes: faults in 1 (insideout).
