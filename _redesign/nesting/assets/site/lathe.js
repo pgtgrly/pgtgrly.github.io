@@ -1,0 +1,147 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// Everything here was made on a lathe: one outline, turned round an upright axis. An outline is a list of runs. A run is a
+// stretch that curves without an edge: { kind, points: [[r, y, v], …] }. It is seen from the left when you walk along it, so
+// the outside of a doll goes down from the crown to the foot, and the inside goes up again.
+//
+// `kind` tells the shader what it looks at: painted skin, a fresh cut through the wood, or the hollow inside.
+import { sin, cos, PI, TAU, hypot, mix } from './paintbox.js';
+
+export const SKIN = 0,
+  CUT = 1,
+  HOLLOW = 2;
+export const NUMBERS = 9; // for each corner: where, which way it faces, u, v, kind
+
+// Two thirds of a skin's width are for the side that is mostly seen
+export const FRONT = 0.7;
+export const across = (a) => {
+  const k = a / (PI / 2); // -2 to 2, 0 is the front
+  return 0.5 + (Math.abs(k) <= 1 ? k * FRONT * 0.5 : Math.sign(k) * (FRONT * 0.5 + (Math.abs(k) - 1) * (0.5 - FRONT * 0.5)));
+};
+
+// a soft line through some points, as [r, y] every so often
+export function curve(points, each = 10) {
+  const out = [];
+  const far = (a, b) => Math.sqrt(hypot(a[0] - b[0], a[1] - b[1])) || 1e-3;
+  const end = points.length - 1;
+  for (let i = 0; i < end; i++) {
+    const p1 = points[i],
+      p2 = points[i + 1],
+      p0 = points[i - 1] ?? [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]],
+      p3 = points[i + 2] ?? [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]];
+    const a = far(p0, p1),
+      b = far(p1, p2),
+      d = far(p2, p3);
+    const slope = (k) => {
+      const m1 = b * ((p1[k] - p0[k]) / a - (p2[k] - p0[k]) / (a + b) + (p2[k] - p1[k]) / b),
+        m2 = b * ((p2[k] - p1[k]) / b - (p3[k] - p1[k]) / (b + d) + (p3[k] - p2[k]) / d);
+      return [m1, m2];
+    };
+    const [mx, my] = [slope(0), slope(1)];
+    const n = Math.max(1, Math.round(hypot(p2[0] - p1[0], p2[1] - p1[1]) / each));
+    for (let j = i ? 1 : 0; j <= n; j++) {
+      const t = j / n,
+        t2 = t * t,
+        t3 = t2 * t;
+      const h = [2 * t3 - 3 * t2 + 1, t3 - 2 * t2 + t, -2 * t3 + 3 * t2, t3 - t2];
+      out.push([
+        Math.max(0, h[0] * p1[0] + h[1] * mx[0] + h[2] * p2[0] + h[3] * mx[1]),
+        h[0] * p1[1] + h[1] * my[0] + h[2] * p2[1] + h[3] * my[1],
+      ]);
+    }
+  }
+  return out;
+}
+// how far along an outline each of its points is
+export function lengths(points) {
+  let s = 0;
+  return points.map((p, i) => (i ? (s += hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1])) : 0));
+}
+
+export function turned(runs, around = 48) {
+  const corners = [],
+    faces = [];
+  for (const { kind, points } of runs) {
+    const first = corners.length / NUMBERS,
+      n = points.length;
+    points.forEach(([r, y, v = 0], i) => {
+      const a = points[Math.max(0, i - 1)],
+        b = points[Math.min(n - 1, i + 1)];
+      const long = hypot(b[0] - a[0], b[1] - a[1]) || 1,
+        out = (a[1] - b[1]) / long,
+        up = (b[0] - a[0]) / long;
+      for (let k = 0; k <= around; k++) {
+        const t = (k / around - 0.5) * TAU; // the seam of the skin is at the back
+        corners.push(r * sin(t), y, r * cos(t), out * sin(t), up, out * cos(t));
+        corners.push(kind === SKIN ? across(t) : (t / TAU) * 6, v, kind);
+      }
+    });
+    for (let i = 0; i < n - 1; i++)
+      for (let k = 0; k < around; k++) {
+        const a = first + i * (around + 1) + k,
+          b = a + around + 1;
+        faces.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+  }
+  return { corners, faces };
+}
+
+/* ---- small parts, one unit wide or high ---- */
+export const ball = (n = 18, around = 24) =>
+  turned(
+    [
+      {
+        kind: SKIN,
+        points: Array.from({ length: n + 1 }, (_, i) => [sin((PI * i) / n) * 0.5, cos((PI * i) / n) * 0.5, i / n]),
+      },
+    ],
+    around,
+  );
+// a dowel with its edges broken, standing on 0
+export const peg = (round = 0.12, around = 20) =>
+  turned(
+    [
+      { kind: CUT, points: [[0, 1, 0], [0.5 - round, 1, 0.5]] }, // prettier-ignore
+      { kind: SKIN, points: [[0.5 - round, 1, 0], [0.5, 1 - round, 0.06], [0.5, round, 0.94], [0.5 - round, 0, 1]] }, // prettier-ignore
+      { kind: CUT, points: [[0.5 - round, 0, 0.5], [0, 0, 0]] }, // prettier-ignore
+    ],
+    around,
+  );
+// a ring of wire or wood lying flat: 1 wide from middle to middle, `thick` through
+export const hoop = (thick = 0.12, n = 10, around = 40) =>
+  turned(
+    [
+      {
+        kind: SKIN,
+        points: Array.from({ length: n + 1 }, (_, i) => {
+          const a = (i / n) * TAU;
+          return [0.5 + sin(a) * thick * 0.5, cos(a) * thick * 0.5, i / n];
+        }),
+      },
+    ],
+    around,
+  );
+export const skittle = (points, around = 28, each = 0.06) => {
+  const line = curve(points, each),
+    long = lengths(line);
+  return turned([{ kind: SKIN, points: line.map(([r, y], i) => [r, y, long[i] / long.at(-1)]) }], around);
+};
+// flat things: a square from -0.5 to 0.5 that faces us, or lies on its back
+export const sheet = (kind = SKIN, flat = false, n = 1) => {
+  const corners = [],
+    faces = [];
+  for (let j = 0; j <= n; j++)
+    for (let i = 0; i <= n; i++) {
+      const x = i / n - 0.5,
+        y = 0.5 - j / n;
+      if (flat) corners.push(x, 0, -y, 0, 1, 0, i / n, j / n, kind);
+      else corners.push(x, y, 0, 0, 0, 1, i / n, j / n, kind);
+    }
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const a = j * (n + 1) + i,
+        b = a + n + 1;
+      faces.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  return { corners, faces };
+};
+export { mix };

@@ -1,6 +1,10 @@
 ---
 layout: null
 ---
+{%- comment -%}
+  The page: five dolls, one inside the other. At each stop the words lie on a doll's belly, and scrolling lifts her upper half
+  off with them. An element with class="head" is where her head is, "room" a hollow in her belly, "seam" where she opens.
+{%- endcomment -%}
 {%- assign t = site.data.things -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
@@ -18,70 +22,82 @@ layout: null
     {% include exits.html %}
   </div>
   <div class="print">{% include inner-top.html %}</div>
-  <h1 data-view>{{ t.name }}</h1>
-  <div class="lip">
+  <div class="words lip">
     <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap to open the doll.</button></p>
+    <p class="aside live"><button type="button" data-tap>Tap a doll. Somebody knocks back.</button></p>
   </div>
+  <h1 data-view>{{ t.name }}</h1>
 </header>
 <main id="family">
-  <section class="stop shelf" data-stop="studio" aria-labelledby="family-title">
-    <div class="view" data-view></div>
-    <div class="page">
-      <p class="aside live"><button type="button" data-tap>Tap to rock the toys.</button></p>
-      <h2 id="family-title">{{ t.studio.name }}</h2>
-      {% if game %}{% include apps-start.html %}
-        {% for game in apps %}{% include app.html %}
-        <div class="app">
-          {% include apron.html %}
-          <h3>{{ game.name }}</h3>
-          <p>{{ game_line }}</p>
-          <a class="go" href="{{ game.link }}">{{ game.when }}</a>
-        </div>
-        {% endfor %}
-      {% include apps-end.html %}{% endif %}
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
-      <p>{{ cast_line }}</p>
-      <a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+  <section class="stop doll studio" data-stop="studio" aria-labelledby="family-title">
+    <div class="head" data-head></div>
+    <div class="belly">
+      <div class="room" data-room></div>
+      <div class="words">
+        {% if game %}{% include apps-start.html %}
+          {% for game in apps %}{% include app.html %}
+          <div class="app">
+            <h3>{{ game.name }}</h3>
+            <p>{{ game_line }}</p>
+            <a class="go" href="{{ game.link }}">{{ game.when }}</a>
+          </div>
+          {% endfor %}
+        {% include apps-end.html %}{% endif %}
+        <h2 id="family-title">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <p class="line"><a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a><button class="live knock" type="button" data-tap>Play with it</button></p>
+      </div>
     </div>
+    <div class="seam" data-seam></div>
   </section>
-  <section class="stop shelf verso" data-stop="duet" aria-labelledby="duet-title">
-    <div class="view" data-view></div>
-    <div class="page">
-      <p class="aside live"><button type="button" data-tap>Tap to play a duet.</button></p>
-      <h2 id="duet-title">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="listings">
-        {% for k in t.talks %}
-        <li><a href="{{ k.url }}"><span>{{ k.short }}</span><small>{{ k.event }}, {{ k.place }}</small></a></li>
-        {% endfor %}
-      </ul>
+  <section class="stop doll talks" data-stop="talks" aria-labelledby="talks-title">
+    <div class="head" data-head></div>
+    <div class="belly">
+      <div class="room" data-room></div>
+      <div class="words">
+        <h2 id="talks-title">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
+        <ul class="listings">
+          {% for k in t.talks %}
+          <li><a href="{{ k.url }}"><span>{{ k.short }}</span><small>{{ k.event }}, {{ k.place }}</small></a></li>
+          {% endfor %}
+        </ul>
+        <p class="aside live"><button type="button" data-tap>Tap, and the back row wakes up.</button></p>
+      </div>
     </div>
+    <div class="seam" data-seam></div>
   </section>
-  <section class="stop shelf" data-stop="folio" aria-labelledby="folio-title">
-    <div class="view" data-view></div>
-    <div class="page">
-      <p class="aside live"><button type="button" data-tap>Tap to draw a flower.</button></p>
-      <div class="line"><h2 id="folio-title">Writing</h2><a href="/blog/" class="go">{{ t.say.posts }}</a></div>
-      <ol class="listings">
-        {% for q in site.posts limit: 5 %}
-        <li><a href="{{ q.url }}"><span>{{ q.title }}</span><small>{{ q.date | date: "%B %Y" }}</small></a></li>
-        {% endfor %}
-      </ol>
+  <section class="stop doll writing" data-stop="writing" aria-labelledby="writing-title">
+    <div class="head" data-head></div>
+    <div class="belly">
+      <div class="words">
+        <div class="line"><h2 id="writing-title">Writing</h2><a href="/blog/" class="go">{{ t.say.posts }}</a></div>
+        <ol class="listings">
+          {% for q in site.posts limit: 5 %}
+          <li><a href="{{ q.url }}"><span>{{ q.title }}</span><small>{{ q.date | date: "%B %Y" }}</small></a></li>
+          {% endfor %}
+        </ol>
+        <p class="aside live"><button type="button" data-tap>She is asleep. Tap to wake her.</button></p>
+      </div>
     </div>
+    <div class="seam" data-seam></div>
   </section>
 </main>
-<footer class="stop shelf verso" data-stop="winter">
-  <div class="view" data-view></div>
-  <div class="page">
-    <h2>Find me</h2>
-    <ul class="find">
-      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      <li><a href="/blog/">{{ t.say.blog }}</a></li>
-      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-    </ul>
-    <p class="find">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the dolls</a></p>
-    <p class="aside live"><button type="button" data-tap>Tap to light the cottage.</button></p>
+<footer class="stop doll again" data-stop="again">
+  <div class="head" data-head></div>
+  <div class="belly">
+    <div class="name live" data-name></div>
+    <div class="words">
+      <h2>Find me</h2>
+      <ul class="find">
+        {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+        <li><a href="/blog/">{{ t.say.blog }}</a></li>
+        <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      </ul>
+      <p class="find">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}</p>
+      <p class="aside live"><button type="button" data-tap>This is the first doll. Tap her, and it starts again.</button></p>
+    </div>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>
