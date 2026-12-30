@@ -6,7 +6,7 @@
 .back::after { content: ''; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 30% 20%, #0000 0 1px, #0000001f 1px 2px); }
 .hand { position: absolute; left: 50%; top: 45svh; width: 0; height: 0; animation: holds 2.4s infinite alternate ease-in-out; will-change: transform; }
 @keyframes holds { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) translateY(-0.3rem); } }
-.hand i { --w: min(21vw, 10svh); --on: clamp(0, var(--q) * 11.4 - var(--i), 1); position: absolute; left: calc(var(--w) / -2); top: calc(var(--w) * -3.1); width: var(--w); height: calc(var(--w) * 1.42); border-radius: 0.5rem; background: #fdfaf2; box-shadow: -0.15rem 0 0.7rem #0007, inset 0 0 0 1px #0002; transform-origin: 50% 218%; transform: rotate(calc(-52deg + var(--on) * var(--i) * 10.4deg)) translateY(calc((1 - var(--on)) * 46svh)); transition: none; }
+.hand i { --w: min(21vw, 10svh); --on: clamp(0, var(--q) * 11.4 - var(--i), 1); position: absolute; left: calc(var(--w) / -2); top: calc(var(--w) * -3.1); width: var(--w); height: calc(var(--w) * 1.42); border-radius: 0.5rem; background: #fdfaf2; box-shadow: -0.15rem 0 0.7rem #0007, inset 0 0 0 1px #0002; transform-origin: 50% 218%; transform: rotate(calc(-52deg + var(--on) * var(--i) * 10.4deg)) translateY(calc((1 - var(--on)) * 46svh)); transition: none; opacity: clamp(0, var(--on) * 12, 1); }
 .hand b { position: absolute; left: 0.35rem; top: 0.3rem; font: 700 1.15rem/0.95 Georgia, serif; text-align: center; color: #17130f; }
 .hand .red { color: #c22a2a; }
 #first-view[data-open] .hand i { animation: sweeps 0.6s calc(var(--i) * 0.018s) both cubic-bezier(0.5, 0, 0.8, 0.4); }

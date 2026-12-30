@@ -19,7 +19,7 @@
 .score.mine { right: 52%; text-align: right; } .score.mine::before { counter-reset: n var(--n); content: counter(n, decimal-leading-zero); }
 .score.yours { left: 54%; text-align: left; }
 #first-view[data-open] { animation: loader-out 0.35s 0.3s both; }
-#first-view[data-open] .x b::before { animation: near 0.6s both cubic-bezier(0.6, 0, 1, 0.6); }
-@keyframes near { to { transform: scale(190); } }
+#first-view[data-open] .court { animation: near 0.6s both cubic-bezier(0.6, 0, 1, 0.6); }
+@keyframes near { to { transform: scale(2.3); opacity: 0; } }
 </style>
 <div class="art"><div class="box"><div class="court"><span class="score mine"></span><span class="score yours">0</span><i class="l"></i><i class="r"></i><i class="x"><b></b></i></div></div></div>
