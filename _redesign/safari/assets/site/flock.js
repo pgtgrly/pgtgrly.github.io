@@ -5,7 +5,7 @@
 import { GLYPH } from './kit/strokes.js';
 import { FAR } from './wild/far.js';
 import { NUMBERS } from './solid.js';
-import { sin, cos, atan2, max, min, hypot, ease, clip, random, PI } from './paintbox.js';
+import { sin, cos, atan2, max, min, hypot, ease, clip, random } from './paintbox.js';
 
 export const FAST = 9; // metres in a second
 const RUNS = 20, // pictures of one leap
@@ -104,11 +104,9 @@ export function flock({ st, air, tall, full, next, noise }) {
     slide = 0,
     time = 0;
   const pokes = []; // where a finger was
-  const jeep = { x: 0, z: 0, vx: 0, vz: 0, yaw: PI / 2, to: null, left: 0, home: [0, 0] };
 
   return {
     kinds,
-    jeep,
     get slide() {
       return slide;
     },
@@ -119,7 +117,7 @@ export function flock({ st, air, tall, full, next, noise }) {
       return W;
     },
     // where everybody runs: letters that read well from `eye`, whatever the ground does to them
-    fit(eye, rows, home, { width, night = false, wide = false } = {}) {
+    fit(eye, rows, { width, night = false, wide = false } = {}) {
       close = wide && !night ? 1 : 0;
       W = width;
       const ground = (x, y, up = 0) => {
@@ -195,15 +193,15 @@ export function flock({ st, air, tall, full, next, noise }) {
         k.list = all.filter((a) => a.name === k.name);
         k.data = new Float32Array(max(1, k.list.length) * NUMBERS);
       }
-      jeep.home = ground(...home).slice(0, 2);
-      if (!old.length) [jeep.x, jeep.z] = [jeep.home[0] - 14, jeep.home[1]];
     },
-    // a finger on the plain: they part there, and the jeep has a look
+    // a finger on the plain: they part there, in a cloud of dust
     poke([x, , z]) {
       pokes.push({ x, z, t: 0 });
       if (pokes.length > 4) pokes.shift();
-      jeep.to = [x, z];
-      jeep.left = 2.4;
+      for (let i = 0; i < (full ? 26 : 14); i++) {
+        const [a, k] = [dice() * 6.3, dice()];
+        air.bit({ x: x + sin(a) * 2, y: 0.3, z: z + cos(a) * 2, slip: -FAST * 0.6, vx: sin(a) * 7 * k, vy: 0.8 + dice(), vz: cos(a) * 7 * k, size: 1.1, grow: 2.4, alpha: 0.3, life: 1.4 + dice(), ink: [1, 0.72, 0.42] }); // prettier-ignore
+      }
       noise('herd');
     },
     // by night they run from a finger, turn round out there, and come back to have another look
@@ -253,19 +251,6 @@ export function flock({ st, air, tall, full, next, noise }) {
         return;
       }
 
-      /* ---- Botch drives where you point, otherwise under the last line ---- */
-      jeep.left -= dt;
-      const to = jeep.left > 0 && jeep.to ? jeep.to : [jeep.home[0] + 5 * sin(time * 0.37), jeep.home[1] + 1.1 * sin(time * 0.61 + 1)]; // prettier-ignore
-      const ax = to[0] - jeep.x,
-        az = to[1] - jeep.z,
-        l = hypot(ax, az) || 1,
-        v = min(jeep.left > 0 ? 13 : 5, l * 1.6);
-      jeep.vx += ((ax / l) * v - jeep.vx) * min(1, dt * 2.6);
-      jeep.vz += ((az / l) * v - jeep.vz) * min(1, dt * 2.6);
-      jeep.x += jeep.vx * dt;
-      jeep.z += jeep.vz * dt;
-      jeep.yaw = atan2(FAST + jeep.vx, jeep.vz);
-
       const stiff = 7 * (1 - 0.75 * loose);
       for (const a of all) {
         const q = a.seed * 40;
@@ -293,7 +278,6 @@ export function flock({ st, air, tall, full, next, noise }) {
           if (hop && a.hop > 1.2 && a.seed < 0.5) a.hop = 0;
         };
         for (const p of pokes) flee(p.x, p.z, 8 * ease(p.t / 0.18), 150 * (1 - ease((p.t - 1.2) / 2)), p.t < 0.3); // prettier-ignore
-        if (jeep.on !== false) flee(jeep.x, jeep.z, 4.6, 130, false);
         const most = 95;
         fx = max(-most, min(most, fx));
         fz = max(-most, min(most, fz));

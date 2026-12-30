@@ -88,8 +88,8 @@ async function start() {
     ['hippo', hippo, () => hippo.model(0.075 * fine), 1.1],
     ['croc', croc, () => croc.model(0.08 * fine), 1.4],
     ['jeep', jeep, () => jeep.model(), 1.3],
-    ['botch', botch, () => botch.model(), 0.02],
-    ['fetch', fetch, () => fetch.model(), 0.02],
+    ['botch', botch, () => botch.model(), 0.02, 4],
+    ['fetch', fetch, () => fetch.model(), 0.02, 4],
     ['egret', egret, () => egret.model(), 1.7],
     ['fizz', fizz, () => fizz.model(), 1.8],
     ['leopard', lion, () => lion.leopard(0.06 * fine), 2.35],
@@ -100,11 +100,17 @@ async function start() {
   const meshes = {};
   const boards = panels(next, full);
   let land, grass, open, basket, run, yard, path, eye, pose, herd, river, night, studio, wood, stand;
-  for (const [kind, , make, at] of KINDS)
-    next.add(make, { at }).then((mesh) => {
-      meshes[kind] = st.solids.model(mesh);
-      if (yard) yard.kinds[kind].mesh = meshes[kind];
-    });
+  for (const [kind, , make, at, again] of KINDS)
+    // the two are needed at both ends of the way, so whoever begins at the last stop doesn't wait for them
+    for (const when of [at, again])
+      if (when !== undefined)
+        next
+          .add(() => (meshes[kind] ? null : make()), { at: when })
+          .then((mesh) => {
+            if (!mesh) return;
+            meshes[kind] = st.solids.model(mesh);
+            if (yard) yard.kinds[kind].mesh = meshes[kind];
+          });
 
   /* ---- rings on the water ---- */
   const rings = {
@@ -180,7 +186,7 @@ async function start() {
         w = W * 0.965 - x;
       rows = [first, second].map((text, i) => ({ text, box: [x, H * (i ? 0.51 : 0.24), w, H * (i ? 0.3 : 0.2)], long: w * 0.036, thick: w * 0.022 })); // prettier-ignore
     } else rows = [line([first, second].filter(Boolean).join(' '), H * 0.36, H * 0.6, W * 0.0165, W * 0.022)];
-    flock.fit(from, rows.filter((r) => r.text), [W * 0.5, H * 0.74], { width: W, night, wide: !tall }); // prettier-ignore
+    flock.fit(from, rows.filter((r) => r.text), { width: W, night, wide: !tall }); // prettier-ignore
   }
 
   const plan = {

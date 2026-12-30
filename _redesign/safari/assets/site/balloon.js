@@ -102,7 +102,7 @@ export function balloon({ st, yard, next, noise }) {
         });
         bones.set(c.row, k.bones, turns, { x: p[0], y: p[1] - 0.4 + bob + 0.1 * word, z: p[2], yaw: c.yaw });
         const blink = floor(time * 7 + (botch ? 0 : 11)) % 29 === 0;
-        solids.put(k.mesh, c.row, { glow: blink ? 0.02 : 0.9, shades: false, tint: [0, 1, 2].map((i) => 1 + fire * [1.6, 0.7, 0.2][i] + (lamp?.power ?? 0) * [1.5, 1.2, 0.8][i]) }); // prettier-ignore
+        solids.put(k.mesh, c.row, { glow: blink ? 0.02 : 0.9, shades: false, tint: [0, 1, 2].map((i) => 1 + fire * [1.6, 0.7, 0.2][i] + (lamp ? lamp.power * [1.5, 1.2, 0.8][i] : -0.3)) }); // prettier-ignore
       }
       for (const [i, row] of ropes.entries()) {
         // in a wide window they would stand in the middle of the name
