@@ -19,6 +19,8 @@ A record turns on its deck at night with the name on the red label. Scroll and y
 
 **What was lost since 26 December, and what to give back:** A clear loss. The fall was 370 percent of a screen long and is now 78, and the needle's tip, the grooves widening and the first look down between them go by in a blink. Give back at least 200 (0c1b145d, site.css, .front .fall), and the slower pull of a sleeve (crate.js, MOVE). Better: each app now has its own printed sleeve that shows it well.
 
+**Given back on 30 December, on the branch `claude/give-back`:** The long fall (`site.css`). It is 220 percent of a screen long, and from the first scroll to the bottom of the groove it is now 2.7 screens instead of 1.6. The first line stays a little longer, the note about the walls comes when there are walls, and it stays at the foot while the name goes by. A sleeve takes 1.15 seconds again (`crate.js`): the old one goes back into the box, the next is lifted out and set down. **Left out:** the last screen of the old length, because two neighbouring places on a phone would have no words; with less movement asked for, the way stays short. **Not tested:** the twelve places in a browser (worked out from the css), a real phone, speed, sound.
+
 ## The idea
 
 **You stand at the bottom of one groove, in the dark, and the needle, big as a cathedral, comes down the canyon and passes over you.**
