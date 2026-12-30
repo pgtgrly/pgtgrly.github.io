@@ -1,10 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Safari"
-says: "A drive from the sunset into the dark. When the lamps of the jeep go on, three hundred pairs of eyes look back, and they are the name."
+says: "A herd runs until it is the name. You come down among it, cross a river on the backs of hippos, and after dark a lamp finds the same herd, whose eyes write the name again."
 theme_color: "#150c12"
 first_ink: "#fff2d7"
 gl: true
-og_alt: "Pranav Garg in the setting sun. An elephant leads two calves past acacia trees to the water."
+light: true
+og_alt: "The name Pranav Garg, written on a golden plain by hundreds of running animals. Botch and Fetch look down at it from the basket of a balloon."
 pair: 138
 type: [modak-400.woff2, albert-sans.woff2]
 apps: dots

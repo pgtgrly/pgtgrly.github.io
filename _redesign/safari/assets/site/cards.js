@@ -22,9 +22,7 @@ export const FIELD = {
   spray: 10,
   sand: 11,
   moth: 12,
-  fluff: 13,
   pair: 14,
-  owl: 15,
 };
 export const STANDS = 0, // with its foot on the ground, moved by the wind
   AIRY = 1, // dust: thin, and as bright as the light in it
@@ -259,45 +257,6 @@ const PAINT = [
       oval(c, 128, 130, 7, 26, grey(170));
     },
   ],
-  // the small ones that sleep up on the letters. Their eyes are put on them later
-  [
-    FIELD.fluff,
-    (c) => {
-      const fur = (x, y, rx, ry, v, seed) => {
-        const r = random(seed);
-        oval(c, x, y, rx, ry, grey(v));
-        c.lineWidth = 2.2;
-        for (let i = 0; i < 90; i++) {
-          const a = (i / 90) * TAU + r() * 0.1,
-            k = 0.9 + r() * 0.16;
-          c.strokeStyle = grey(Math.round(v * (0.75 + 0.45 * r())));
-          c.beginPath();
-          c.moveTo(x + cos(a) * rx * 0.82, y + sin(a) * ry * 0.82);
-          c.lineTo(x + cos(a + 0.06) * rx * k * 1.08, y + sin(a + 0.06) * ry * k * 1.08);
-          c.stroke();
-        }
-      };
-      c.lineCap = 'round';
-      c.strokeStyle = grey(120);
-      c.lineWidth = 13;
-      c.beginPath();
-      c.moveTo(164, 214);
-      c.bezierCurveTo(232, 236, 236, 160, 208, 136);
-      c.stroke();
-      fur(128, 184, 58, 60, 165, 1);
-      for (const s of [-1, 1]) {
-        fur(128 + s * 52, 58, 25, 33, 150, 3 + s);
-        oval(c, 128 + s * 52, 61, 14, 21, grey(230));
-      }
-      fur(128, 96, 56, 48, 205, 5);
-      for (const s of [-1, 1]) {
-        oval(c, 128 + s * 23, 94, 21, 22, grey(70));
-        oval(c, 128 + s * 26, 238, 17, 9, grey(200));
-        oval(c, 128 + s * 20, 176, 9, 22, grey(200), s * 0.4);
-      }
-      oval(c, 128, 117, 7, 5, grey(40));
-    },
-  ],
   // two of them at once, for those who are far away
   [
     FIELD.pair,
@@ -310,40 +269,6 @@ const PAINT = [
         c.fillRect(x - 64, 60, 128, 136);
         oval(c, x, 128, 27, 30, grey(245));
       }
-    },
-  ],
-  [
-    FIELD.owl,
-    (c) => {
-      const r = random(8);
-      brush(
-        c,
-        'M70 92Q60 30 82 26Q100 42 128 42Q156 42 174 26Q196 30 186 92Q206 150 184 204Q160 240 128 240Q96 240 72 204Q50 150 70 92Z',
-        grey(150),
-      );
-      for (let i = 0; i < 110; i++) {
-        const y = 118 + r() * 104,
-          x = 128 + (r() - 0.5) * 96;
-        c.strokeStyle = grey(Math.round(100 + r() * 130));
-        c.lineWidth = 2.4;
-        c.beginPath();
-        c.moveTo(x - 4, y);
-        c.lineTo(x, y + 7);
-        c.lineTo(x + 4, y);
-        c.stroke();
-      }
-      for (const s of [-1, 1]) {
-        brush(
-          c,
-          `M${128 + s * 62} 112Q${128 + s * 78} 170 ${128 + s * 46} 222Q${128 + s * 40} 160 ${128 + s * 62} 112Z`,
-          grey(95),
-        );
-        oval(c, 128 + s * 27, 84, 31, 32, grey(225));
-        oval(c, 128 + s * 26, 86, 20, 21, grey(70));
-      }
-      brush(c, 'M121 98L135 98L128 116Z', grey(240));
-      oval(c, 112, 240, 10, 6, grey(210));
-      oval(c, 144, 240, 10, 6, grey(210));
     },
   ],
 ];

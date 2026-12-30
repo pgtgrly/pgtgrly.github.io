@@ -41,7 +41,7 @@ export function* model() {
   m.box([0, 0.5, 1.78], [1.56, 0.13, 0.1], { ink: steel, kind: HARD, edge: 0.03 });
   m.box([0, 0.52, -1.72], [1.5, 0.13, 0.1], { ink: steel, kind: HARD, edge: 0.03 });
   yield;
-  m.pair((side) => {
+  m.pair(() => {
     // a wing over each wheel, made of a bent strip
     for (const z of AXLE) {
       const net = Array.from({ length: 9 }, (_, i) => {
@@ -82,7 +82,6 @@ export function* model() {
         m.box([W + 0.14, R + sin(a) * 0.17, zz + cos(a) * 0.17], [0.02, 0.05, 0.05], { ink: dark, kind: PLAIN, bone: b, edge: 0.01 }); // prettier-ignore
       }
     }
-    void side;
   });
   yield;
   m.tube(

@@ -348,7 +348,7 @@ async function start() {
     level() {},
     // a finger on the picture
     tap(s, x, y) {
-      const { p, d, far, ground } = touch(s, x, y);
+      const { p, d, ground } = touch(s, x, y);
       if (s.u < 0.3) {
         flock.poke(p);
         basket.look(p);
@@ -371,7 +371,6 @@ async function start() {
           herd.call(p, eye.at);
         }
       } else night.point(p, s.u, x, y);
-      void far;
     },
     // the line of words that is a button does the same somewhere in the middle
     press(s) {
