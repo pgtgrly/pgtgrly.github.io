@@ -1,8 +1,8 @@
 ---
-weight: 43472
+weight: 100120
 layout: null
 sitemap: false
-look: {"name": "locks", "first_ink": "#f7d493", "title": "Locks", "says": "Turn the key, watch the bolts move and find a small surprise behind a large door.", "theme_color": "#0a2631", "name_first": true, "og_alt": "Pranav Garg embossed in engraved brass above the keyhole of a blue steel door.", "pair": 133, "type": ["uncial-antiqua-400.woff2", "petrona.woff2"], "apps": "swing", "music": "alone"}
+look: {"name": "locks", "first_ink": "#2a1836", "loader": "remix/worlds/locks/loader.html", "title": "Locks", "says": "The dog wants out. Five doors stand in his way, each with another lock, from morning to night.", "theme_color": "#0b8f8e", "name_first": true, "og_alt": "Pranav Garg cut in gold as the two edges of a key, in a turquoise lock with thirteen jewelled pins.", "pair": 133, "type": ["piazzolla.woff2"], "light": true, "apps": "swing", "music": "alone"}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,100 +10,139 @@ look: {"name": "locks", "first_ink": "#f7d493", "title": "Locks", "says": "Turn 
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/locks/scene.js">
-<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/stage/card.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/stage/ahead.js">
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
-<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/worlds/locks/art.js">
 <link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/worlds/locks/drive.js">
+<link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/worlds/locks/metal.js">
+<link rel="modulepreload" href="/remix/worlds/locks/forge.js">
+<link rel="modulepreload" href="/remix/worlds/locks/finish.js">
+<link rel="modulepreload" href="/remix/worlds/locks/lock.js">
+<link rel="modulepreload" href="/remix/worlds/locks/key.js">
+<link rel="modulepreload" href="/remix/worlds/locks/letters.js">
+<link rel="modulepreload" href="/remix/worlds/locks/picking.js">
+<link rel="modulepreload" href="/remix/worlds/locks/first.js">
+<link rel="modulepreload" href="/remix/worlds/locks/trim.js">
+<link rel="modulepreload" href="/remix/worlds/locks/bars.js">
+<link rel="modulepreload" href="/remix/worlds/locks/dial.js">
+<link rel="modulepreload" href="/remix/worlds/locks/chamber.js">
+<link rel="modulepreload" href="/remix/parts/toys/toy.js">
+<link rel="modulepreload" href="/remix/parts/toys/fall.js">
+<link rel="modulepreload" href="/remix/parts/toys/play.js">
+<link rel="modulepreload" href="/remix/parts/toys/crowd.js">
+<link rel="modulepreload" href="/remix/parts/toys/rim.js">
+<link rel="modulepreload" href="/remix/parts/toys/grains.js">
+<link rel="modulepreload" href="/remix/worlds/locks/rings.js">
 <link rel="modulepreload" href="/remix/worlds/locks/door.js">
-<link rel="modulepreload" href="/remix/worlds/locks/gild.js">
-<link rel="modulepreload" href="/remix/worlds/locks/escutcheon.js">
-<link rel="modulepreload" href="/remix/worlds/locks/chime.js">
-<link rel="modulepreload" href="/remix/worlds/locks/wheelwork.js">
-<link rel="modulepreload" href="/remix/worlds/locks/pins.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/worlds/locks/keepers.js">
-<link rel="modulepreload" href="/remix/worlds/locks/bird.js">
-<link rel="modulepreload" href="/remix/worlds/locks/vault.js">
+<link rel="modulepreload" href="/remix/worlds/locks/garden.js">
+<link rel="modulepreload" href="/remix/worlds/locks/folk.js">
+<link rel="modulepreload" href="/remix/worlds/locks/parts.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
-<a href="#chimes" class="skip">Skip to the words</a>
+<a href="#talks" class="skip">Skip to the words</a>
 <canvas aria-hidden="true" class="world"></canvas>
-<header class="stop" data-stop="lock">
-  <div class="menu">
-    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
-    {% include remix/exits.html %}
-  </div>
-  <div class="etching">{% include remix/worlds/locks/inner-top.html %}</div>
-  <h1 data-view>{{ t.name }}</h1>
-  <div class="nameplate">
-    <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap to turn the lock.</button></p>
-  </div>
+<header class="stop key" data-stop="lock">
+  <div class="hold"><div class="face">
+    <div class="menu">
+      <nav aria-label="Site">{% include remix/site-links.html %}</nav>
+      {% include remix/exits.html %}
+    </div>
+    <div class="etching">{% include remix/worlds/locks/inner-top.html %}</div>
+    <h1 data-view>{{ t.name }}</h1>
+    <div class="nameplate">
+      <p>{{ t.bio }}</p>
+      <p class="aside live"><button type="button" data-tap>The dog wants out. Tap a pin.</button></p>
+    </div>
+  </div></div>
 </header>
-<main id="chimes">
-  <section class="stop room" data-stop="chime" aria-labelledby="bell">
-    <div data-view></div>
-    <div class="leaf">
-      <p class="aside live"><button type="button" data-tap>Tap to strike the bell.</button></p>
-      <h2 id="bell">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="entries">
-        {% for k in talks %}
-        <li><a href="{{ k.link }}"><strong>{{ k.short }}</strong><small>{{ k.event }}, {{ k.place }}</small></a></li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
-  <section class="stop room verso" data-stop="studio" aria-labelledby="key">
-    <div data-view></div>
-    <div class="leaf">
-      <p class="aside live"><button type="button" data-tap>Tap to lift the pins.</button></p>
-      <h2 id="key">{{ t.studio.name }}</h2>
-      {% if game %}{% include remix/apps-start.html %}
-        {% for game in apps %}{% include remix/app.html %}
-        <div class="app">
-          {% include remix/worlds/locks/bow.html %}
-          <h3>{{ game.name }}</h3>
-          <p>{{ game_line }}</p>
-          <a href="{{ game.link }}" class="turn">{{ game.when }}</a>
+<main>
+  <section class="stop bars" id="talks" data-stop="bars" aria-labelledby="noon">
+    <div class="hold"><div class="face">
+      <div class="column">
+        <div class="china">
+          <h2 id="noon">Talks</h2>
+          <p>{{ t.job }} {{ t.talking }}</p>
         </div>
-        {% endfor %}
-      {% include remix/apps-end.html %}{% endif %}
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
-      <p>{{ cast_line }}</p>
-      <a class="turn" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-    </div>
+        <ul class="entries">
+          {% for k in talks %}
+          <li><a href="{{ k.link }}"><strong>{{ k.short }}</strong><small>{{ k.event }}, {{ k.place }}</small></a></li>
+          {% endfor %}
+        </ul>
+        <p class="aside live"><button type="button" data-tap>One bolt per talk. Turn the wheel.</button></p>
+      </div>
+      <div class="view" data-view></div>
+    </div></div>
   </section>
-  <section class="stop room" data-stop="writing" aria-labelledby="notes">
-    <div data-view></div>
-    <div class="leaf">
-      <p class="aside live"><button type="button" data-tap>Tap to wind the songbird.</button></p>
-      <div class="ruled"><h2 id="notes">Writing</h2><a class="turn" href="/remix/blog/">{{ t.say.posts }}</a></div>
-      <ol class="entries">
-        {% for q in remix_posts limit: 5 %}
-        <li><a href="{{ q.url }}"><strong>{{ q.title }}</strong><small>{{ q.date | date: "%B %Y" }}</small></a></li>
-        {% endfor %}
-      </ol>
-    </div>
+  <section class="stop dial" data-stop="dial" aria-labelledby="studio">
+    <div class="hold"><div class="face">
+      <div class="view" data-view></div>
+      <div class="leaf">
+        <h2 id="studio">{{ t.studio.name }}</h2>
+        {% if game %}{% include remix/apps-start.html %}
+          {% for game in apps %}{% include remix/app.html %}
+          <div class="app">
+            <h3>{{ game.name }}</h3>
+            <p>{{ game_line }}</p>
+            <a href="{{ game.link }}" class="turn">{{ game.when }}</a>
+          </div>
+          {% endfor %}
+        {% include remix/apps-end.html %}{% endif %}
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
+        <div class="ruled"><a class="turn" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <p class="aside live"><button type="button" data-tap>Tap the window.</button></p></div>
+      </div>
+    </div></div>
+  </section>
+  <section class="stop rings" data-stop="rings" aria-labelledby="notes">
+    <div class="hold"><div class="face">
+      <div class="lock">
+        <div class="china">
+          <div class="ruled"><h2 id="notes">Writing</h2><a class="turn" href="/remix/blog/">{{ t.say.posts }}</a></div>
+          <ol class="entries">
+            {% for q in remix_posts limit: 5 %}
+            <li><a href="{{ q.url }}"><strong>{{ q.title }}</strong><small>{{ q.date | date: "%B %Y" }}</small></a></li>
+            {% endfor %}
+          </ol>
+        </div>
+        <div class="view" data-view></div>
+        <p class="aside live"><button type="button" data-tap>The password is always the dog.</button></p>
+      </div>
+      <div class="floor"></div>
+    </div></div>
   </section>
 </main>
-<footer class="stop room verso" data-stop="vault">
-  <div data-view></div>
-  <div class="leaf">
-    <h2>Find me</h2>
-    <ul class="keys">
-      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
-    </ul>
-    <p class="keys">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a class="turn" href="#top">Back to the lock</a></p>
-    <p class="aside live"><button type="button" data-tap>Tap to open the little doors.</button></p>
+<footer>
+  <div class="stop again" data-stop="again">
+    <div class="hold"><div class="face">
+      <p class="aside look nameplate live">Night already. The last door is as thick as a house.</p>
+    </div></div>
+  </div>
+  <div class="stop vault" data-stop="vault">
+    <div class="hold"><div class="face">
+      <div class="view" data-view></div>
+      <div class="leaf">
+        <h2>Find me</h2>
+        <ul class="keys">
+          {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+          <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+          <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+        </ul>
+        <p class="keys">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the first lock</a></p>
+        <p class="aside live"><button type="button" data-tap>All those locks, for one cat. Tap her.</button></p>
+      </div>
+    </div></div>
   </div>
 </footer>
 <script type="module" src="/remix/worlds/locks/scene.js"></script>

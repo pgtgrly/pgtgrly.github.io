@@ -551,22 +551,26 @@ z-index: 9002;
 }
 
 html[data-starting] #first-view,
-html[data-starting] .exits.exits.exits {
+html[data-starting][data-starting][data-starting] .exits.exits.exits {
 animation: none;
 visibility: visible;
 }
-html[data-starting] .exits.exits.exits {
+html[data-starting][data-starting][data-starting] .exits.exits.exits {
+position: fixed;
 z-index: 9001;
-top: max(0.45rem, env(safe-area-inset-top));
+top: var(
+--exits-first,
+max(0.45rem, env(safe-area-inset-top))
+);
 --exits-ink: var(--opening-ink);
 --exits-chip: transparent;
 --exits-halo: none;
 --exits-face: var(--body);
 }
-html[data-starting]:not([data-loading]) .exits.exits.exits {
+html[data-starting][data-starting][data-starting]:not([data-loading]) .exits.exits.exits {
 visibility: hidden;
 }
-html[data-starting] .exits.exits.exits button {
+html[data-starting][data-starting][data-starting] .exits.exits.exits button {
 display: none;
 }
 #first-view .name-first {
@@ -687,6 +691,26 @@ height: var(--size);
 display: block;
 max-width: none;
 overflow: visible;
+}
+
+#first-view .l-art.l-fore {
+height: auto;
+overflow: hidden;
+background: none;
+-webkit-mask-image: none;
+mask-image: none;
+}
+#first-view .l-fore svg {
+position: absolute;
+left: 50%;
+top: 0;
+width: 1svh;
+height: 1svh;
+}
+@media (max-height: 480px) {
+#first-view .l-art.l-fore {
+display: none;
+}
 }
 #first-view .l-box > svg {
 width: 100%;
