@@ -449,7 +449,11 @@ async function start() {
       if (!s.gone && (y - p.h / 2 > s.H * 1.3 || y + p.h / 2 < -s.H * 0.4)) continue;
       // no more of the picture than it takes
       const k1 = canvas.height / s.H;
-      const box = [p.x - p.w * 0.75, s.H - y - p.h / 2 - p.w * 0.6, p.w * 1.5, p.h + p.w * 1.1];
+      // its rims are rings: the further from the middle of the window, the wider they open
+      const ring = (edge) => (Math.abs(edge - s.H / 2) * k) / (2 * PAPER - k) + p.w * 0.1;
+      const top = y - p.h / 2 - ring(y - p.h / 2),
+        low = y + p.h / 2 + ring(y + p.h / 2);
+      const box = [p.x - p.w * 0.75, s.H - low, p.w * 1.5, low - top];
       if (!s.gone && !only(...box.map((n) => n * k1))) continue;
       const tall = (p.h * m) / size;
       const at = upright.place((p.x / s.W) * 2 - 1, 1 - ((y + p.h / 2) / s.H) * 2, PAPER);
