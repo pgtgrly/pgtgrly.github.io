@@ -488,6 +488,12 @@ html:not(.lit, .developing) .front .stop:not(.key) {
     margin: 0;
   }
 }
+/* on a phone held sideways it stays off the brass rail */
+@media (min-aspect-ratio: 6/5) and (max-height: 32rem) {
+  :is(.lit, .developing) .front .again .nameplate {
+    bottom: calc(var(--win) * 0.2);
+  }
+}
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
   .front {
     --exits-size: 1.02rem;
