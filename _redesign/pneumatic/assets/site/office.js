@@ -198,7 +198,9 @@ export function office(k) {
           const [x, y, a, size, kind] = [b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4]];
           const p = [...at(x, y), m.z * (0.5 + (i / b.length) * 0.9)],
             s = size * sizeOf;
-          if (kind === 0 && r < RUNNERS) set(own[r++], stand(p, { turn: [0, 0, -a], big: s * 1.15 }));
+          // at the end of the road they drop into the box. The page below it is for words
+          if (kind === 0 && r < RUNNERS)
+            set(own[r++], stand(p, { turn: [0, 0, -a], big: s * 1.15 * clip((1.02 - y) / 0.05) }));
           else if (kind === 1 && coin < 9) set(own[RUNNERS + coin++], stand(p, { turn: [0, a, 0], big: s }));
         }
         for (; r < RUNNERS; r++) set(own[r], null);

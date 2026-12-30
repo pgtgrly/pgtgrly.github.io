@@ -23,6 +23,18 @@ function blow(solid) {
   return f;
 }
 
+// the squares at the edge make steps, and brass would show every one of them
+function smoothed(f) {
+  const out = new Float32Array(f.length);
+  for (let y = 1; y < SIDE - 1; y++)
+    for (let x = 1; x < SIDE - 1; x++) {
+      const i = y * SIDE + x,
+        row = (k) => f[k - 1] + 2 * f[k] + f[k + 1];
+      out[i] = (row(i - SIDE) + 2 * row(i) + row(i + SIDE)) / 16;
+    }
+  return out;
+}
+
 // The same letter as a stamp that is pressed into brass: how high, how steep to the right and upwards, and how near a letter is
 export const STAMP = 96;
 function stamp(sign, face) {
@@ -107,7 +119,7 @@ export function* letter(sign, face) {
     solid[i] = cover[i] > 0.5 ? 1 : 0;
   }
   yield;
-  const f = blow(solid);
+  const f = smoothed(smoothed(blow(solid)));
   yield;
   const most = f.reduce((a, b) => max(a, b), 0) || 1;
   const at = (x, y) => f[max(0, min(SIDE - 1, y)) * SIDE + max(0, min(SIDE - 1, x))] / most;
@@ -129,6 +141,7 @@ export function* letter(sign, face) {
       (0.5 - (y + 0.5) / SIDE) * (SIDE / k / tall),
     ]),
     solid: { cover, at },
+    slopes: slopes(at, SIDE / k / wide, SIDE / k / tall),
     // of the type's size
     wide: wide / size,
     tall: tall / size,
@@ -138,6 +151,34 @@ export function* letter(sign, face) {
     side: SIDE / k / size, // how much of the type's size the whole sheet covers
   };
 }
+
+// How high it is and how steep, dot by dot over the letter's own box: what the light needs to know, finer than the skin
+export const FINE = 80;
+function slopes(at, across, down) {
+  const out = new Uint8Array(FINE * FINE * 4),
+    look = between(at),
+    slope = (v) => 128 + max(-1, min(1, v * 1.6 * 2)) * 127;
+  for (let j = 0; j < FINE; j++)
+    for (let i = 0; i < FINE; i++) {
+      const x = (((i + 0.5) / FINE - 0.5) / across + 0.5) * SIDE - 0.5,
+        y = (((j + 0.5) / FINE - 0.5) / down + 0.5) * SIDE - 0.5;
+      const [gx, gy] = steep(look, x, y);
+      out.set([Math.sqrt(look(x, y)) * 255, slope(gx), slope(gy), 255], (j * FINE + i) * 4);
+    }
+  return out;
+}
+const between = (at) => (px, py) => {
+  const [i, j] = [Math.floor(px), Math.floor(py)],
+    [u, v] = [px - i, py - j];
+  return (
+    (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v
+  );
+};
+const REACH = 1.6;
+const steep = (look, x, y) => [
+  (look(x + REACH, y) - look(x - REACH, y)) / REACH / 2,
+  (look(x, y + REACH) - look(x, y - REACH)) / REACH / 2,
+];
 
 // The skin of a letter over every `step`th square: the squares inside, cut along the edge, front and back
 export function skin({ solid: { cover, at }, wide, tall, side }, step) {
@@ -154,21 +195,12 @@ export function skin({ solid: { cover, at }, wide, tall, side }, step) {
           (i && j ? 1 : i || j ? 2 : 4);
     return sum / 16 - 0.5;
   };
+  const look = between(at);
   function dot(x, y, back, rim) {
     const key = `${x.toFixed(2)} ${y.toFixed(2)} ${rim ? 0 : back}`;
     if (kept.has(key)) return kept.get(key);
-    const smooth = (px, py) => {
-      const [i, j] = [Math.floor(px), Math.floor(py)],
-        [u, v] = [px - i, py - j];
-      return (
-        (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) +
-        (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v
-      );
-    };
-    const h = rim ? 0 : Math.sqrt(max(0.0004, smooth(x, y))),
-      reach = 1.6,
-      gx = (smooth(x + reach, y) - smooth(x - reach, y)) / reach / 2,
-      gy = (smooth(x, y + reach) - smooth(x, y - reach)) / reach / 2,
+    const h = rim ? 0 : Math.sqrt(max(0.0004, look(x, y))),
+      [gx, gy] = steep(look, x, y),
       z = back ? -h : h;
     // in units of the letter's own box: -0.5 to 0.5
     const px = ((x + 0.5) / SIDE - 0.5) * (side / wide),

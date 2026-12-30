@@ -156,8 +156,11 @@ async function start() {
       lump: clay,
       set: g.set,
       lively: g.lively,
+      // a name from tune.js. A small hiss is a quiet one
       tell: (what, power = 1, more) =>
-        document.dispatchEvent(new CustomEvent('noise', { detail: { what, power, ...more } })),
+        document.dispatchEvent(
+          new CustomEvent('noise', { detail: [[what, { gain: min(1.5, power), ...more }]] }),
+        ),
     });
     const more = [];
     const born = (f, size) => {

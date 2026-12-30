@@ -30,6 +30,12 @@ in vec2 level;
 in float next, glass;
 uniform sampler2D relief;
 #endif
+#ifdef GOLD
+in vec3 rightward, upward, outward;
+in float rise;
+flat in float which;
+uniform sampler2DArray slopes;
+#endif
 uniform vec3 eye, sun, up[ROOMS], down[ROOMS], ray[ROOMS];
 uniform vec4 holes[ROOMS], haze;
 uniform vec4 shadeRows[4];
@@ -47,10 +53,16 @@ float lit(vec3 p, float slope) {
   s.z -= 0.0012 + 0.003 * slope;
   float e = BLUR;
 #ifdef QUICK
-  return 0.5 * (texture(shade, s + vec3(e * 0.7, e * 0.5, 0.0)) + texture(shade, s - vec3(e * 0.7, e * 0.5, 0.0)));
+  return (texture(shade, s + vec3(e, e * 0.25, 0.0)) + texture(shade, s + vec3(-e * 0.7, e * 0.75, 0.0)) + texture(shade, s + vec3(-e * 0.3, -e, 0.0))) / 3.0;
+#else
+  // eight places around it make a soft edge
+  float sum = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) * 2.4, r = e * (0.45 + 0.13 * float(i));
+    sum += texture(shade, s + vec3(cos(a) * r, sin(a) * r, 0.0));
+  }
+  return sum / 8.0;
 #endif
-  return 0.25 * (texture(shade, s + vec3(e, e * 0.4, 0.0)) + texture(shade, s + vec3(-e * 0.4, e, 0.0)) +
-    texture(shade, s + vec3(-e, -e * 0.4, 0.0)) + texture(shade, s + vec3(e * 0.4, -e, 0.0)));
 }
 vec3 mirror(vec3 d, float rough) {
   vec2 q = vec2(atan(d.x, d.z) / (2.0 * PI) + 0.5, acos(clamp(-d.y, -1.0, 1.0)) / PI);
@@ -65,6 +77,12 @@ vec3 mirror(vec3 d, float rough) {
 void main() {
   vec3 N = normalize(Nn), V = normalize(eye - P);
   vec4 c = paint;
+#ifdef GOLD
+  // the skin is made of few pieces, its slopes are known much finer
+  vec4 fine = texture(slopes, vec3(uv, which));
+  vec2 lean = (fine.yz - 0.502) / 1.6;
+  N = normalize(rightward * -lean.x + upward * lean.y + outward * (0.17 * fine.x + 0.004) * (rise < 0.0 ? -1.0 : 1.0));
+#endif
   float rough = stuff.x, metal = stuff.y, gloss = stuff.z, open = air, there = 1.0;
 #ifdef PIPE
   // the letter that travels inside is pressed through the brass: a satin face with a step around it
@@ -237,6 +255,9 @@ layout(location=0) in vec4 at;
 layout(location=1) in vec3 face;${WORLD}${OUT}
 uniform sampler2D net;
 uniform float puff;
+out vec3 rightward, upward, outward;
+out float rise;
+flat out float which;
 vec3 knot(int i, int k) { return texelFetch(net, ivec2(i + k * 3, int(at.w)), 0).xyz; }
 void main() {
   // the curve through three places, and the one through four
@@ -256,10 +277,15 @@ void main() {
   vec4 how = texelFetch(net, ivec2(12, int(at.w)), 0);
   vec3 dz = normalize(cross(dx, dy)) * puff * how.x;
   P = p + dz * at.z;
-  Nn = normalize(cross(dy, dz)) * face.x + normalize(cross(dz, dx)) * face.y + normalize(dz) * face.z;
+  rightward = normalize(cross(dy, dz));
+  upward = normalize(cross(dz, dx));
+  outward = normalize(dz);
+  Nn = rightward * face.x + upward * face.y + outward * face.z;
+  rise = at.z;
+  which = at.w;
   paint = vec4(mix(vec3(1.0, 0.70, 0.22), vec3(0.86, 0.13, 0.08), how.z), how.y);
   stuff = vec4(0.13, 1.0 - 0.9 * how.z, 1.0, 0.0);
-  uv = vec2(0.0);
+  uv = vec2(at.x + 0.5, 0.5 - at.y);
   air = 0.45 + 0.55 * smoothstep(0.0, 0.7, abs(at.z));
   room = int(how.w + 0.5);
   gl_Position = seen(P);

@@ -211,8 +211,11 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
               w = (h * l.p.w) / l.p.h,
               q = time * 1.7 + l.i * 2.3,
               turn = 0.55 * sin(q),
-              side = (l.i % 2 ? 1 : -1) * here.wide * 0.16;
-            flat([here.p[0] + side, here.p[1] + sin(q * 1.3) * 5 * e, here.p[2] + here.wide * 0.25 * cos(q)], w, h, 0.2 * sin(q * 0.8 + 1), [cos(turn), 0, -sin(turn)], [0, 1, 0]); // prettier-ignore
+              tip = 0.2 * sin(q * 0.8 + 1),
+              // to one side of the middle, but never out through the glass
+              side =
+                (l.i % 2 ? 1 : -1) * max(0, min(here.wide * 0.16, here.wide * 0.9 - (w + h * abs(tip)) / 2));
+            flat([here.p[0] + side, here.p[1] + sin(q * 1.3) * 5 * e, here.p[2] + here.wide * 0.25 * cos(q)], w, h, tip, [cos(turn), 0, -sin(turn)], [0, 1, 0]); // prettier-ignore
           } else
             for (let k = 0; k < 4; k++) for (let i = 0; i < 3; i++) put(i, k, AWAY + i * 9, AWAY - k * 9, 0);
           l.room = here.room;

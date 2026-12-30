@@ -55,18 +55,22 @@ export function chase(k) {
       }
       const { split } = k,
         d = (post.d[split] + post.d[split + 1]) / 2,
-        here = pipe.at(max(0, d));
-      if (!shown && here.glass && !post.out[split] && !post.out[split + 1]) {
+        here = pipe.at(max(0, d)),
+        [a, b] = k.drop.d,
+        // out of the brass and back into it
+        inside = ease(min(d - a, b - d) / here.wide / 1.4);
+      if (!shown && inside > 0 && !post.out[split] && !post.out[split + 1]) {
         runner({
-          on: stand([here.p[0], here.p[1], here.p[2] + here.wide * 0.2], {
-            turn: [0.25 * sin(s.t * 1.1), -0.5 + 0.35 * sin(s.t * 0.9), 0.32 * sin(s.t * 1.4)],
+          // he is longer than the pipe is wide, so he looks at us
+          on: stand([here.p[0], here.p[1], here.p[2] + here.wide * 0.1], {
+            turn: [0.2 * sin(s.t * 1.1), -1.1 + 0.2 * sin(s.t * 0.9), 0.3 * sin(s.t * 1.4)],
           }),
           pace: 0.8,
           run: s.t * 1.6,
           flap: 1.5 + 0.5 * sin(s.t * 11),
           howl: 0.2,
           wag: s.t * 13,
-          big: (here.wide / 58 / e) * 1.32,
+          big: (here.wide / 58 / e) * 1.2 * inside,
         });
         shown = moves = true;
       }

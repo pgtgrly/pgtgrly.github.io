@@ -2,7 +2,7 @@
 // once as the sun sees them, for the shadows, and once as the visitor does.
 import { DARK, GOLD, LOOK, PIPE, ROOMS, SOLID } from './finish.js';
 import { STRIDE } from './clay.js';
-import { CELLS } from './gold.js';
+import { CELLS, FINE } from './gold.js';
 import { cross, unit } from './lens.js';
 import { soft } from './soft.js';
 import { max } from './paintbox.js';
@@ -24,7 +24,7 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1, quick }) {
       )
       .replace(/ROOMS/g, ROOMS);
   const look = (...names) =>
-    define(LOOK, `BLUR ${(1.7 / SW).toFixed(5)}`, quick ? 'QUICK' : 'FINE', ...names);
+    define(LOOK, `BLUR ${((quick ? 1.5 : 2.2) / SW).toFixed(5)}`, quick ? 'QUICK' : 'FINE', ...names);
   const text = (t) => t.replace('ROOMS', ROOMS);
   const slice = ['at', 'p0', 'n0', 't0', 'a0', 'b0', 'p1', 'n1', 't1', 'a1', 'b1'],
     lump = ['at', 'face', 'colour', 'kind', 'cut', 'bone'];
@@ -142,7 +142,9 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1, quick }) {
   }
 
   /* ---- the letters ---- */
-  const sheet = kit.texture(false, gl.LINEAR);
+  const sheet = kit.texture(false, gl.LINEAR),
+    many = gl.TEXTURE_2D_ARRAY,
+    slopes = kit.texture(false, gl.LINEAR, many);
   let word = null;
   function letters(list, order) {
     const side = Math.sqrt(list[0].relief.length / 4),
@@ -159,6 +161,13 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1, quick }) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, side * CELLS, side * CELLS, 0, gl.RGBA, gl.UNSIGNED_BYTE, all);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.bindTexture(many, slopes);
+    gl.texStorage3D(many, 5, gl.RGBA8, FINE, FINE, order.length);
+    gl.texParameteri(many, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    order.forEach((k, i) =>
+      gl.texSubImage3D(many, 0, 0, 0, i, FINE, FINE, 1, gl.RGBA, gl.UNSIGNED_BYTE, list[k].slopes),
+    );
+    gl.generateMipmap(many);
     const places = [],
       faces = [],
       ends = [];
@@ -295,6 +304,7 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1, quick }) {
       print: prints,
       blinds,
       relief: sheet,
+      slopes,
       live,
       bones,
       net,
