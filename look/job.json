@@ -1,1 +1,1 @@
-{"mode": "film", "machines": 5, "most": 300, "slot": "-2", "film": true, "down": true, "kbit": 4000, "names": ["taper", "comic", "timessquare", "blink", "cola", "loom", "channels", "origami", "autoroute", "flaps"]}
+{"mode": "film", "machines": 4, "most": 200, "slot": "-4", "line": "fast", "ref": "claude/world-loaders-live", "names": ["autoroute", "woods", "trip", "air"]}
