@@ -611,6 +611,11 @@ gap: 0.2rem 0.8rem;
 right: auto;
 left: 1rem;
 }
+
+.deep:not(.slim):has(:is(.writing, .links).on) .tools {
+right: 1rem;
+left: auto;
+}
 }
 .deep .tools button {
 min-width: max(44px, 2.6em);

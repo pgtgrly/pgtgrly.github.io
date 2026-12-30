@@ -1,24 +1,138 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{smooth,TAU}from'/remix/parts/kit/shape.js';
-import{U,hex,heightAt}from'./engine.js';
+import{clamp,mix,smooth,TAU}from'/remix/parts/kit/shape.js';
+import{U,hex,heightAt,groundAt}from'./engine.js';
 import{V,C}from'./colours.js';
 import{marks}from'./letters.js';
 import{rebuild}from'./mine.js';
 
+const CALLED=1.5;
+const STAY=6;
+const FLAME=1.6;
+const VISIT=6.4;
+
+const PASS=[
+[1.9,0.95,0.9],
+[0.7,0.86,1],
+[-0.6,0.78,1.35],
+[-0.74,0.42,1.9],
+[0.25,0.34,2.3],
+[1.9,0.7,2.3],
+[4.6,1.3,1.8],
+];
+const LIGHTS=0.48;
+
+
+function hang(view,x,y,h){
+const s=view.x-view.z+x*view.half*view.shape*Math.SQRT2,
+a=view.x+view.z+((h-1)*0.866-y*view.half)/0.3536;
+return V((a+s)/2,h,(a-s)/2);
+}
+
+const seen=(view,p)=>[
+(p.x-p.z-view.x+view.z)/(view.half*view.shape*Math.SQRT2),
+((p.y-1)*0.866-(p.x+p.z-view.x-view.z)*0.3536)/view.half,
+];
+
+function set(d,p,v){
+d.p.copy(p);
+d.v.copy(v);
+for(let i=0;i<d.trail.length;i++)d.trail[i].copy(p).addScaledVector(v,(-i*0.3)/v.length());
+}
+
+
 export function strike(life,p){
-const d=life.dragon;
+const d=life.dragon,
+view=life.view;
 d.mode='strike';
 d.aim=V(p.x,Math.max(p.y,0.5),p.z);
 d.fire=0;
 d.since=life.t;
 life.say('dragon',p.x,p.z);
+if(life.crest.still){
+
+const at=d.aim.clone().add(V(-5,7,-1));
+d.size=CALLED;
+set(d,at,d.aim.clone().sub(at));
+d.mode='heel';
+burn(life,p.x,p.z,3.4,2);
+return;
 }
 
-export function burn(life,x,z,r=3){
+if(groundAt(p.x,p.z)<0.1)
+for(let i=0;i<14;i++)
+life.puff(p.x,0.3,p.z,{
+v:V((life.r()-0.5)*5,3+life.r()*4,(life.r()-0.5)*5),
+s:0.45,
+c:C.white,
+life:0.9,
+g:-9,
+});
+else life.dust(p.x,p.y,p.z,5,C.pink);
+life.cheer(p.x,p.z,9);
+const[x,y]=seen(view,d.p);
+if(Math.abs(x)<1.5&&Math.abs(y)<1.3)return;
+const side=seen(view,d.aim)[0]>0?-1:1,
+from=hang(view,1.4*side,0.9,14);
+set(d,from,d.aim.clone().sub(from).setLength(20));
+}
+
+
+export function visit(life){
+const d=life.dragon,
+view=life.view;
+if(d.mode!=='roam')return false;
+d.mode='visit';
+d.since=life.t;
+d.fire=0;
+d.with=view.p.clone();
+set(d,hang(view,...PASS[0].slice(0,2),14),V(-6,0,6));
+life.say('dragon',d.p.x,d.p.z);
+return true;
+}
+function along(k){
+const n=PASS.length-1,
+i=Math.min(n-1,Math.floor(k*n)),
+f=k*n-i,
+q=(j)=>PASS[clamp(j,0,n)];
+return PASS[0].map((_,j)=>{
+const[a,b,c,e]=[i-1,i,i+1,i+2].map((m)=>q(m)[j]);
+return b+0.5*f*(c-a+f*(2*a-5*b+4*c-e+f*(3*(b-c)+e-a)));
+});
+}
+function pass(life,dt,t,view){
+const d=life.dragon,
+k=(t-d.since)/VISIT;
+if(k>=1){
+d.mode='roam';
+return;
+}
+
+const moved=view.p.clone().sub(d.with);
+d.with.copy(view.p);
+for(const q of d.trail)q.add(moved);
+const[x,y,size]=along(k),
+
+to=hang(view,life.w.narrow||x>0?x:x*0.2,y,14+size*2),
+was=d.p.add(moved).clone();
+d.p.copy(to);
+d.v.lerp(to.sub(was).divideScalar(dt),1-Math.exp(-dt*9));
+d.size=size;
+if(k>LIGHTS&&!d.fire){
+d.fire=t;
+life.say('fire',d.p.x,d.p.z);
+}
+if(d.fire)
+d.aim=d.p
+.clone()
+.addScaledVector(d.v,11/d.v.length())
+.add(V(0,-2.5,0));
+}
+
+export function burn(life,x,z,r=3,ago=0){
 life.say('fire',x,z);
-U.uBurn.value[(life.burnN=(life.burnN||0)+1)%6].set(x,z,r,life.t);
-life.burns.push({x,z,r,t:life.t});
+U.uBurn.value[(life.burnN=(life.burnN||0)+1)%6].set(x,z,r,life.t-ago);
+life.burns.push({x,z,r,t:life.t-ago});
 if(life.burns.length>6)life.burns.shift();
 const hit=life.mine.filter((b)=>Math.hypot(b.x-x,b.z-z)<r*0.8&&b.n>0);
 if(hit.length){
@@ -33,9 +147,9 @@ rebuild(life);
 export function fly(life,dt,t,view){
 const d=life.dragon,
 w=life.w;
-if(dt){
-const P=w.pointer,
-to=V(0,0,0);
+if(dt&&d.mode==='visit')pass(life,dt,t,view);
+else if(dt){
+const to=V(0,0,0);
 if(d.mode==='strike'){
 const a=d.aim;
 to.set(a.x-5,a.y+7,a.z-1);
@@ -45,26 +159,22 @@ d.fire=t;
 burn(life,a.x,a.z,3.4);
 life.cheer(a.x,a.z,3);
 }
-if(d.fire&&t-d.fire>1.8){
+if(d.fire&&t-d.fire>FLAME+0.2){
 d.mode='heel';
+d.since=t;
 d.fire=0;
 }
-}
-if(d.mode==='heel'){
+}else if(d.mode==='heel'){
 const a=t*0.8;
-to.set(P?P.x:view.x,0,P?P.z:view.z);
-to.x+=Math.cos(a)*6-4;
-to.z+=Math.sin(a)*6-4;
-to.y=10+Math.sin(t*0.7)*1.5;
-if(w.tool!=='dragon')d.mode='roam';
-}else if(d.mode==='roam'){
+to.set(d.aim.x+Math.cos(a)*6-4,10+Math.sin(t*0.7)*1.5,d.aim.z+Math.sin(a)*6-4);
+if(t-d.since>STAY)d.mode='roam';
+}else{
 const a=t*0.16+2.4;
 to.set(
 view.x+Math.cos(a)*view.wide*0.55-5,
 12+2*Math.sin(t*0.4),
 view.z+Math.sin(a*1.31)*view.wide*0.5-5,
 );
-{
 const s=(to.x-to.z)*0.7071,
 v=to.y*0.866-(to.x+to.z)*0.3536;
 let up=0;
@@ -73,8 +183,7 @@ if(s>m[0]-5&&s<m[1]+5&&v>m[2]-3&&v<m[3]+4)up=Math.max(up,m[3]+4-v);
 to.x-=up*1.414;
 to.z-=up*1.414;
 }
-if(w.tool==='dragon')d.mode='heel';
-}
+d.size=mix(d.size,d.mode==='roam'?1:CALLED,1-Math.exp(-dt*(d.mode==='roam'?0.7:3)));
 const go=d.mode==='roam'?9:d.mode==='heel'?15:24,
 want=to.sub(d.p),
 L=want.length();
@@ -83,10 +192,11 @@ d.v.lerp(want,1-Math.exp(-dt*(d.mode==='roam'?0.9:2.4)));
 if(d.v.length()<4)d.v.setLength(4);
 d.p.addScaledVector(d.v,dt);
 if(d.p.distanceTo(view.p)>160)d.p.copy(view.p).add(V(-view.wide*0.7,16,-view.wide*0.7));
+}
+if(dt){
 d.wing+=dt*(d.mode==='roam'?4.4:7);
 const T0=d.trail;
-if(d.p.distanceTo(T0[0])>12)
-for(let i=0;i<T0.length;i++)T0[i].copy(d.p).addScaledVector(d.v,(-i*0.3)/d.v.length());
+if(d.p.distanceTo(T0[0])>12)set(d,d.p,d.v);
 while(d.p.distanceTo(T0[0])>0.3){
 const q=T0.pop();
 q.copy(T0[0]).add(d.p.clone().sub(T0[0]).setLength(0.3));
@@ -95,8 +205,8 @@ T0.unshift(q);
 }
 const p=life.pen,
 N=30,
-G=w.narrow?0.46:0.6,
-B=(i)=>d.trail[Math.min(88,Math.round(i*2.4*G))];
+G=(w.narrow?0.46:0.6)*d.size,
+B=(i)=>d.trail[Math.min(d.trail.length-2,Math.round(i*2.4*G))];
 for(let i=0;i<N;i++){
 const q=B(i),
 k=i/N,
@@ -201,15 +311,15 @@ C.red,
 p.span('can',root.clone().addScaledVector(g,G),gx,out,n1,0.24*G,4.4*G,0.24*G,C.gold,24);
 }
 }
-if(dt&&d.fire&&t-d.fire<1.6)
-for(let i=0;i<7;i++){
+if(dt&&d.fire&&t-d.fire<FLAME)
+for(let i=Math.round(dt*420);i--;){
 const m=d.p.clone().addScaledVector(f,2),
 a=d.aim.clone().sub(m),
 L=a.length();
 a.multiplyScalar(17/L).add(V((life.r()-0.5)*4,(life.r()-0.5)*3,(life.r()-0.5)*4));
 life.puff(m.x,m.y,m.z,{
 v:a,
-s:0.5+life.r()*0.5,
+s:(0.5+life.r()*0.5)*d.size**0.6,
 c:i%2?C.gold:C.orange,
 life:(L/17)*(0.8+life.r()*0.5),
 grow:2.6,

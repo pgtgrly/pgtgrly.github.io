@@ -1,21 +1,25 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # What only a real phone and a Mac can tell
 
 The machine that builds these worlds has no graphics card, no Safari and no ears. This page collects what it could not test. When something has been looked at, write the answer beside it.
 
 ## How to look
 
-In a clone of this branch, with Node 18 or newer, Ruby and Bundler:
+Finished worlds go live one by one. On the phone, open `pranavgarg.in/remix/worlds/<name>/`:
+
+- pranavgarg.in/remix/worlds/sunbeam/
+- pranavgarg.in/remix/worlds/heliostat/
+- pranavgarg.in/remix/worlds/lanterns/
+- pranavgarg.in/remix/worlds/funicular/
+
+`?quality=low` at the end of an address shows what a weak phone gets, `?quality=full` what a strong one gets. How long a picture takes, in a clone with Node 18 or newer, Ruby and Bundler:
 
 ```
-_redesign/_tools/worlds see sunbeam          the Mac's browser opens, and a phone on the same wifi can use the address it prints
-_redesign/_tools/worlds see heliostat
-_redesign/_tools/worlds time sunbeam heliostat          how long a picture takes on the Mac
-_redesign/_tools/worlds time --phone sunbeam heliostat  the same on a phone
+_redesign/_tools/worlds time sunbeam heliostat          on the Mac
+_redesign/_tools/worlds time --phone sunbeam heliostat  on a phone in the same wifi
 ```
 
-`?quality=low` at the end of an address shows what a weak phone gets, `?quality=full` what a strong one gets.
-
-## Before the other worlds are built
+## First of all
 
 These answers change how the rest is made.
 
@@ -38,4 +42,6 @@ These answers change how the rest is made.
 | World | Look at |
 |---|---|
 | sunbeam | the lever, which has a new sound. Taps along the way, which become galaxies in the last sky |
-| heliostat | how the opening in the dark feels when somebody sees it for the first time. The moon's shadow running over the rock |
+| heliostat | how the opening in the dark feels when somebody sees it for the first time. The moon's shadow running over the rock. After the apps the bulbs swim down the rock as a flock and climb the tower: does that stay smooth |
+| lanterns | the first five seconds, from one flame to the name. Taking off with the boat: does it stay smooth among the big lanterns? The sea of clouds, at `?quality=full` and at `?quality=low`. Your red lantern: is it still with you in the morning? The apps as shadow plays. The music, by ear |
+| funicular | how long the words stand alone before the first picture comes. The meeting half way, with the clap and the rays: does it stay smooth while you scroll through it? The bell and the wheels, by ear |

@@ -333,6 +333,10 @@ text-align: center;
 text-decoration: none;
 background: linear-gradient(transparent, transparent);
 }
+
+.s-end .flags a {
+align-content: stretch;
+}
 .flags a:hover {
 text-decoration: underline;
 text-underline-offset: 0.25em;
@@ -352,6 +356,17 @@ color: #1a2148;
 .s-end .aside {
 left: calc(50% - 6.9 * var(--unit));
 bottom: calc(1.6 * var(--unit));
+}
+
+@media (min-aspect-ratio: 86/100) {
+.s-end .aside {
+left: calc(50% - 2.9 * var(--unit));
+}
+
+.s-end .flags .own a {
+align-items: start;
+padding-block: calc(0.3 * var(--unit)) 0;
+}
 }
 
 @media (max-aspect-ratio: 85/100) {
@@ -885,5 +900,11 @@ box-shadow: 0 0 0 0.3rem #17245c;
 html.flat .s-name:not(.printed) .lede {
 max-width: min(25ch, 49vw);
 bottom: 1.6rem;
+}
+}
+
+@media (min-aspect-ratio: 86/100) and (max-height: 34rem) {
+.s-end .aside {
+display: none;
 }
 }

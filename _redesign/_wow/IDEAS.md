@@ -119,7 +119,7 @@ Some ideas share a subject. What separates them is written here, and also on the
 - [taper](worlds/taper.md): ten flames go out in one breath, and one runs down the smoke.
 - [cave](worlds/cave.md): a lamp in the hand; the horse runs beside it.
 - [shadow](worlds/shadow.md): the lamp makes a giant out of a scrap of leather.
-- [lanterns](worlds/lanterns.md): you sit inside the lamp.
+- [lanterns](worlds/lanterns.md): thousands of them, and you go up with them.
 
 ### Light runs through a city
 
@@ -223,7 +223,7 @@ Some ideas share a subject. What separates them is written here, and also on the
 | [kitchen](worlds/kitchen.md) | The pan throws the pancake with the name straight at you, and it stays in the air over the whole kitchen, turning, until it lands on the plate | tossed name flies whole page |
 | [koi](worlds/koi.md) | Your scroll is the river's current: one small koi fights it all page long, until it leaps up at you as a dragon | scroll is the opposing current |
 | [kolam](worlds/kolam.md) | Sunrise, and hundreds of sparrows land on the name of rice flour and eat it, letter by letter | birds eat the name |
-| [lanterns](worlds/lanterns.md) | You are inside a paper lantern: its flame turns a wheel, and dragon, tiger and phoenix gallop round you as shadows | inside lamp, heat turns shadows |
+| [lanterns](worlds/lanterns.md) | Thousands of paper lanterns rise from a lake, write a name, and take you through the clouds until morning | rising with them, wind from a finger |
 | [latecolour](worlds/latecolour.md) | The town runs ahead as bare black line and its colour slams into it a moment later like a wave | colour lags behind the line |
 | [library](worlds/library.md) | Hundreds of books take wing at once, and the gaps they leave in the dark wall spell the name in light | building empties, gaps spell |
 | [loading](worlds/loading.md) | At 100 percent the cork flies out and two thousand years of tiny people run out over the white page and settle on the words | crowd escapes the loading bar |

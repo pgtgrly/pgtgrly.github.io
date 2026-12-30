@@ -1,0 +1,19 @@
+<style>
+#first-view{background: #1a120c; --words: 44svh;}
+#first-view .l-back{background: radial-gradient(70% 44% at 50% 26%, #4a3a26, #241a10 62%, #1a120c);}
+#first-view .l-frame{position: absolute; left: 50%; top: 8svh; width: min(80vw, 25rem); height: 38svh; margin-left: calc(min(80vw, 25rem) / -2); border: 1.4rem solid; border-image: linear-gradient(135deg, #f2d48a, #8a5f22 22%, #e9c67a 40%, #6a4414 62%, #d9ac58 80%, #8a5f22) 1; box-sizing: border-box; overflow: hidden; box-shadow: 0 1rem 2rem #000a; background: linear-gradient(#7ac0e8, #d9ecf2 46%, #f4d9a8 56%, #5a9a5a 57%, #2f6a3a);}
+#first-view .l-frame svg{position: absolute; inset: 0; width: 100%; height: 100%;}
+#first-view .l-frame i{position: absolute; width: 34%; height: 34%; left: calc(var(--x) * 33.3%); top: calc(var(--y) * 33.3%); background: linear-gradient(135deg, #5a3a14e6, #3a240ceb); opacity: calc(1 - clamp(0, var(--q) * 9.4 - var(--i), 1));}
+#first-view .l-crack{position: absolute; inset: 0; background: repeating-linear-gradient(73deg, #0000 0 17px, #1a0e0633 17px 18px), repeating-linear-gradient(-12deg, #0000 0 23px, #1a0e0626 23px 24px); opacity: calc(1 - var(--q));}
+#first-view .l-swab{--k: calc(var(--q) * 9); position: absolute; left: 50%; top: 8svh; width: min(80vw, 25rem); height: 38svh; margin-left: calc(min(80vw, 25rem) / -2); --row: clamp(0, round(down, var(--k) / 3, 1), 2); --in: clamp(0, var(--k) - var(--row) * 3, 3); --odd: mod(var(--row), 2); transform: translate(calc((var(--in) * (1 - var(--odd)) + (3 - var(--in)) * var(--odd)) * 27% + 6%), calc(var(--row) * 27% + 14%));}
+#first-view .l-swab svg{position: absolute; left: 0; top: 0; width: 7.4rem; height: 7.4rem; animation: l-rubs 0.3s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-rubs{from { transform: translate(-0.4rem, -0.25rem); } to { transform: translate(0.4rem, 0.3rem); }}
+#first-view[data-open] .l-swab{animation: loader-out 0.15s both;}
+#first-view[data-open] .l-frame{animation: l-into 0.8s both cubic-bezier(0.6, 0, 0.9, 0.5);}
+@keyframes l-into{60% { opacity: 1; } to { transform: scale(2.8); opacity: 0; }}
+#first-view[data-open] .l-back{animation: loader-out 0.45s 0.3s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A picture under brown varnish, and a swab that takes it off square by square. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-frame"><svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><circle cx="222" cy="66" r="26" fill="#fff3c0"/><path d="M-20 170L70 90l50 48 44-34 90 80 70-30v60H-20z" fill="#8fa8c0"/><path d="M-20 200q80-40 160-10t180-16v140H-20z" fill="#4a8a4a"/><path d="M150 300q-6-50 30-70t10-52" stroke="#e9d8a8" stroke-width="12" fill="none"/><path d="M66 224v-30h40v30zM60 196l26-22 26 22z" fill="#c9502e"/><path d="M250 236v-34" stroke="#4a2f1a" stroke-width="7"/><circle cx="250" cy="186" r="25" fill="#2f6a34"/></svg><i style="--i:0;--x:0;--y:0"></i><i style="--i:1;--x:1;--y:0"></i><i style="--i:2;--x:2;--y:0"></i><i style="--i:3;--x:2;--y:1"></i><i style="--i:4;--x:1;--y:1"></i><i style="--i:5;--x:0;--y:1"></i><i style="--i:6;--x:0;--y:2"></i><i style="--i:7;--x:1;--y:2"></i><i style="--i:8;--x:2;--y:2"></i><div class="l-crack"></div></div><div class="l-swab"><svg viewBox="0 0 118 118"><path d="M20 20L112 112" stroke="#e9d2a0" stroke-width="6" stroke-linecap="round"/><path d="M4 16Q2 2 16 4q12 2 22 14 8 12 0 20t-20 0Q6 28 4 16z" fill="#fff"/><path d="M6 14Q4 4 16 6q10 3 16 11-6 9-16 7T6 14z" fill="#b8802a"/></svg></div></div>

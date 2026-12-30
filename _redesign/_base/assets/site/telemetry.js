@@ -72,6 +72,7 @@ if (/^\/remix\/(worlds\/.+)?$/.test(location.pathname) && document.documentEleme
 /* ---- how far down ---- */
 const marks = [25, 50, 75, 100];
 function depth() {
+  if (window.loading?.on) return; // the page walks to its own stops while it loads
   const room = document.documentElement.scrollHeight - innerHeight;
   if (room < 40) return;
   const at = (scrollY / room) * 100 + 1;

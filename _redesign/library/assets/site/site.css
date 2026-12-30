@@ -994,6 +994,45 @@ html:not(.js) #studio .apps-nav {
 .js [data-stop] .shelf.flat {
   overflow: hidden;
 }
+/* The words stand upright in the gap the books have left. There is no paper
+   under them: the empty shelf is dark enough. See gap() in panels.js. */
+.js .shelf.gap {
+  padding: 0.3rem 0.4rem;
+  align-content: center;
+  --aside-gap: 0.8em;
+}
+.js .shelf.gap h2 {
+  font-size: 1.9em;
+  margin-bottom: 0.22em;
+  overflow-wrap: anywhere;
+}
+.js #work .shelf.gap {
+  text-align: center;
+}
+.js #work .shelf.gap h2 {
+  font-size: min(2.05em, 10vw);
+}
+.js #work .shelf.gap .aside {
+  margin-inline: auto;
+}
+.js #studio .shelf.gap h2 {
+  font-size: min(1.85em, 7.1vw);
+}
+.js .shelf.gap .lede {
+  font-size: 1.2em;
+}
+.js .shelf.gap .list li + li {
+  margin-top: 0.3em;
+}
+.js .shelf.gap .go {
+  gap: 0 1.2em;
+}
+.js .shelf.gap .after:empty {
+  display: none;
+}
+.js .shelf.gap .apps-nav {
+  margin-top: 0;
+}
 @media (max-height: 30rem) and (min-aspect-ratio: 41/50) {
   .js [data-stop] .shelf.flat.side {
     top: 3.65rem;

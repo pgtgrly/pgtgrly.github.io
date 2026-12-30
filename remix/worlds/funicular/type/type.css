@@ -7,3 +7,17 @@ font-weight: 100 900;
 font-style: normal;
 font-display: swap;
 }
+@font-face {
+font-family: 'Rambla';
+src: url('/remix/worlds/funicular/type/rambla-400.woff2') format('woff2');
+font-weight: 400;
+font-style: normal;
+font-display: swap;
+}
+@font-face {
+font-family: 'Rambla';
+src: url('/remix/worlds/funicular/type/rambla-700.woff2') format('woff2');
+font-weight: 700;
+font-style: normal;
+font-display: swap;
+}

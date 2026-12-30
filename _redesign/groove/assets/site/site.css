@@ -119,8 +119,9 @@ a {
   font-size: 1.02rem;
 }
 /* ---- the record on its deck */
+/* the first line stays while the lamp slides over the record, and goes as the fall begins */
 .front .first {
-  min-height: 112svh;
+  min-height: 140svh;
 }
 .front .first .hold {
   position: sticky;
@@ -159,16 +160,16 @@ a {
 /* ---- the fall, and the name on the walls */
 .front .fall {
   position: relative;
-  /* The fall and the speaker note share one screen. Bring the first
-     job line into the following swipe, even when it sits at the foot. */
-  height: 78svh;
+  /* Nearly two screens belong to the picture alone. With the first line above and the job below held as
+     long as they are, a phone never has two of twelve even steps down the page without words. */
+  height: 220svh;
 }
 .front .fall .hold {
   min-height: 0;
   position: absolute;
   left: 0;
-  top: 0;
-  bottom: 0;
+  top: 186svh; /* the note about the walls waits until there are walls */
+  bottom: -20svh; /* and stays at the foot while the name goes by, until the job comes up */
   width: 100%;
   display: block;
   padding-block: 0;
@@ -592,6 +593,16 @@ html:not(.js) .front .sleeve {
   .front .screen {
     transition: none;
   }
+  /* nothing travels, so there is no long way to go */
+  .front .first {
+    min-height: 112svh;
+  }
+  .front .fall {
+    height: 78svh;
+  }
+  .front .fall .hold {
+    inset-block: 0;
+  }
 }
 .js .front .crate {
   min-height: 147svh;
@@ -703,12 +714,4 @@ html:not(.js) .front .sleeve {
     --exits-size: 0.91rem;
     --exits-gap: 0.28rem;
   }
-}
-/* Print the grooves and their label immediately, while the deck itself warms up. */
-#first-view .first-mark {
-  width: min(40vw, 20svh, 12rem);
-  height: min(40vw, 20svh, 12rem);
-  background: var(--vinyl);
-  border-radius: 50%;
-  box-shadow: 0 0.55rem 1rem #130907aa;
 }

@@ -1,15 +1,9 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
- <defs>
-  <radialGradient id="fire" cx=".44" cy=".41" r=".67"><stop stop-color="#fffac0"/><stop offset=".54" stop-color="#ffcc60"/><stop offset=".84" stop-color="#fd6a34"/><stop offset="1" stop-color="#b5283b"/></radialGradient>
-  <linearGradient id="knot" x2=".92" y2=".34"><stop stop-color="#e4402f"/><stop offset=".5" stop-color="#ffb230"/><stop offset="1" stop-color="#ba1536"/></linearGradient>
- </defs>
- <rect width="64" height="64" rx="15" fill="#101431"/>
- <path d="M32 0V8M32 54V64" stroke="#ffd36a" stroke-width="3.5"/>
- <path fill="url(#fire)" stroke="#f0592d" stroke-width="2" d="M18 9Q32 4 46 9Q63 12 61 32Q62 52 45 54L18 54Q2 50 3 32Q2 12 18 9Z"/>
- <path d="M20 7H44M20 55H44" fill="none" stroke="url(#knot)" stroke-linecap="round" stroke-width="6"/>
- <g id="pg" fill="#491434" fill-rule="evenodd">
-  <path d="M9 16H20C36 16 36 39 20 39H16V47H9ZM16 22V33H20C26 33 26 22 20 22Z"/>
-  <path d="M55 20L51 25C44 19 40 22 40 32C40 42 44 43 49 40V36H45V30H56V44C47 51 33 49 33 32C33 16 45 11 55 20Z"/>
- </g>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e58a45"/><stop offset=".42" stop-color="#ffc265"/><stop offset="1" stop-color="#fff6bf"/></linearGradient>
+<radialGradient id="b" cy=".56"><stop stop-color="#7a3d86"/><stop offset="1" stop-color="#10133a"/></radialGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#b)"/>
+<path d="M13 57C9.5 47 5 37 5 26C5 11 16 4.5 32 4.5S59 11 59 26C59 37 54.5 47 51 57Q32 61.5 13 57Z" fill="url(#a)"/>
+<path d="M13 57Q32 61.5 51 57Q32 52.5 13 57Z" fill="#fffde6" stroke="#9a4d1e" stroke-width="1.6"/>
+<g id="pg" fill="none" stroke="#4a130a" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 45V20.5C22 18.5 29 20 29 27S22 35 15.5 33.5"/><path d="M50 24C47 19 36 18.5 35.5 32S46.5 46.5 50 41V34H43.5"/></g>
 </svg>

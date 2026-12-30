@@ -245,6 +245,9 @@ z-index: -1;
 inset: -1.3rem -4rem;
 background: radial-gradient(closest-side, #050303c8 60%, #05030300);
 }
+.lit .top::before {
+right: max(-4rem, -1 * var(--side));
+}
 
 .lit .here .copy > *,
 .lit .here .words > * {

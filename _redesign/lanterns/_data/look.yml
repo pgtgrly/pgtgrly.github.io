@@ -1,11 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Lanterns"
-says: "Follow a river of light past a paper dragon, a tiger on a bridge and a phoenix with a fan of fire."
-theme_color: "#10142e"
-first_ink: "#fff3c5"
+says: "A mountain lake at night, and thousands of paper lanterns that rise, write a name, and take you with them until morning."
+theme_color: "#0a0f22"
+first_ink: "#ffe9c6"
 name_first: true
-og_alt: "A gold and red paper dragon winds above Pranav Garg in illuminated lanterns, with a moonlit river and a town beneath."
+og_alt: "A dark mountain lake under a glowing sky. Thousands of lit paper lanterns float on it and rise from it, and together they write the name Pranav Garg."
 pair: 115
-type: [zen-antique-soft-400.woff2]
+type: [klee-one-600.woff2]
 apps: lift
 music: alone

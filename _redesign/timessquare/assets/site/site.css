@@ -476,11 +476,6 @@ html:not(.lit) .hint {
   }
 }
 /* end */
-[data-starting] #first-view {
-  background:
-    linear-gradient(180deg, #07060ba6, #07060bfa 44%, #07060be8 75%, #07060b99),
-    url(/assets/site/og.jpg) center / cover;
-}
 .marquee:not([hidden]) {
   position: fixed;
   left: 50%;

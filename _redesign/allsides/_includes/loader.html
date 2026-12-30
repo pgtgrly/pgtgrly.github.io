@@ -1,0 +1,20 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Twenty scraps turn round one by one, and a room comes together. {% endcomment -%}
+<style>
+#first-view { background: #e9ddc6; color: #241a10; --words: 44svh; }
+.back { background: linear-gradient(115deg, #f2e8d4, #ddcdb0); }
+.box { --size: min(80vw, 40svh); perspective: 50rem; }
+.box i { --on: clamp(0, var(--q) * 21 - var(--i), 1); position: absolute; width: 24%; height: 19.5%; transform-style: preserve-3d; transform: rotate(calc(var(--r) * (1 - var(--on)))) rotateY(calc(180deg - var(--on) * 180deg)); }
+.box i::before, .box i::after { content: ''; position: absolute; inset: 0; backface-visibility: hidden; box-shadow: 0 0.2rem 0.5rem #5a3f1e4d; }
+.box i::before { background: linear-gradient(135deg, #f7f0e0, #d8c49c); transform: rotateY(180deg); }
+.box i::after { background: linear-gradient(#0000 78%, #0b1512 0), radial-gradient(circle at 20% 90%, #0000 1.6rem, #0000 0), conic-gradient(from 8deg at 62% 58%, #33463a 0 90deg, #1d2a22 0 200deg, #4a5e4c 0 300deg, #273a2e 0); }
+.box i:nth-child(3n)::after { background: conic-gradient(from 40deg at 40% 40%, #c4553a 0 120deg, #8a3323 0 240deg, #e08a4a 0); }
+.box i:nth-child(5n + 2)::after { background: linear-gradient(35deg, #f4d9a0 30%, #e0a64e 0 60%, #f9ebc6 0); }
+.box i:nth-child(7n + 1)::after { background: conic-gradient(from 100deg at 55% 45%, #2c3f56 0 130deg, #1b2a3c 0 250deg, #46627e 0); }
+.air { position: absolute; inset: 0; animation: breathes 3s infinite alternate ease-in-out; will-change: transform; }
+@keyframes breathes { from { transform: rotate(-1.5deg) scale(0.985); } to { transform: rotate(1.5deg) scale(1.01); } }
+#first-view[data-open] .box { animation: scatters 0.6s both cubic-bezier(0.5, 0, 0.9, 0.4); }
+@keyframes scatters { to { transform: scale(3.4) rotate(18deg); opacity: 0; } }
+#first-view[data-open] .back { animation: loader-out 0.45s 0.1s both; }
+</style>
+<div class="back"></div><div class="art"><div class="box"><div class="air"><i style="left:0.7%;top:1.0%;--r:8deg;--i:0"></i><i style="left:27.7%;top:1.0%;--r:12deg;--i:3"></i><i style="left:47.2%;top:-0.1%;--r:12deg;--i:6"></i><i style="left:75.9%;top:1.6%;--r:-11deg;--i:9"></i><i style="left:-0.2%;top:19.0%;--r:1deg;--i:7"></i><i style="left:25.4%;top:18.1%;--r:-8deg;--i:10"></i><i style="left:48.7%;top:21.7%;--r:7deg;--i:13"></i><i style="left:73.0%;top:21.2%;--r:-10deg;--i:16"></i><i style="left:0.7%;top:38.5%;--r:-14deg;--i:14"></i><i style="left:27.2%;top:38.8%;--r:-8deg;--i:17"></i><i style="left:52.9%;top:41.5%;--r:-6deg;--i:0"></i><i style="left:77.8%;top:40.2%;--r:5deg;--i:3"></i><i style="left:-1.8%;top:61.8%;--r:5deg;--i:1"></i><i style="left:27.8%;top:61.6%;--r:-6deg;--i:4"></i><i style="left:49.2%;top:58.7%;--r:-10deg;--i:7"></i><i style="left:72.4%;top:59.2%;--r:3deg;--i:10"></i><i style="left:-3.0%;top:80.7%;--r:-5deg;--i:8"></i><i style="left:23.9%;top:81.3%;--r:-1deg;--i:11"></i><i style="left:48.9%;top:79.9%;--r:6deg;--i:14"></i><i style="left:72.3%;top:81.9%;--r:-13deg;--i:17"></i></div></div></div>

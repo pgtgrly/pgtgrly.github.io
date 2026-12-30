@@ -116,6 +116,15 @@ export class Sign {
       [a, b, d, e] = P,
       EW = this.W,
       EH = this.eh;
+    // The view breathes while somebody reads. That moves these corners by
+    // less than a dot, so the letters can stay as they are.
+    if (
+      atRest &&
+      this.matrix &&
+      P.every((p, i) => Math.hypot(p[0] - this.set[i][0], p[1] - this.set[i][1]) < 0.8)
+    )
+      return this.fade(reveal);
+    this.set = P;
     const dx1 = b[0] - d[0],
       dx2 = e[0] - d[0],
       sx = a[0] - b[0] + d[0] - e[0],

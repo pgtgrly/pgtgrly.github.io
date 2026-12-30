@@ -634,6 +634,14 @@ html:not(.lit) .leaf {
   justify-items: center;
   gap: 0.5rem;
 }
+/* the stone is bright by day: the words lie where it is still wet */
+.js .end .say::before {
+  content: '';
+  position: absolute;
+  inset: -1rem 0;
+  z-index: -1;
+  background: radial-gradient(closest-side, #1c0e05b8, #1c0e0596 55%, #1c0e0500);
+}
 .js .end .go {
   justify-content: center;
   width: fit-content;
@@ -954,6 +962,11 @@ html:not(.js) .front::before,
   .js .end .say .go.big {
     gap: 0 1rem;
     font-size: 1.25rem;
+    max-width: 17rem;
+  }
+  /* beside the brass lamp, not on it */
+  .js .end .say .go.live {
+    margin: 0 5.4rem 0 0;
   }
 }
 

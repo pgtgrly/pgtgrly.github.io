@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A dead city that ran on a small star, at the last light.
 import { effectsButton } from './sound/button.js';
-import { dwell } from './dwell.js';
 import * as T from './kit/three.min.js';
 import { start } from './kit/world.js';
 import { clamp, mix, smooth, fbm, noise, rng, TAU } from './kit/shape.js';
@@ -33,6 +32,8 @@ const $ = (s) => document.querySelector(s),
   PI = Math.PI;
 let tall = innerWidth / innerHeight < 0.9;
 const depth = eye.reach;
+const UP = V(0, 1, 0),
+  Z = V();
 
 /* the lie of the land. 0 is the water */
 export function land(x, z) {
@@ -213,6 +214,34 @@ function openSigns(w) {
     });
   };
 }
+// How far down each stretch of the page you set off and arrive. In between
+// the city goes past for about a screen, before and after it you can read.
+// The way in from the square is the longest, so it starts at once.
+const LEG = [0.25, 0.75];
+const LEGS = { 0: [0.02, 0.53], 5: [0.25, 0.7] };
+
+// Somebody stands here and breathes, so the view is never quite at rest.
+// Next to a stone it turns about the stone: the words on it stay on their
+// dots, and the whole city behind moves by a few. Out in the open it turns
+// about the place it looks at. In radians, to the side and up.
+const BREATH = { stone: 0.011, open: 0.005, up: 0.3 };
+const pivot = V();
+function breathe(w, P, A, u) {
+  if (w.still) return;
+  const plate = current.find((q) => q.i === Math.round(u));
+  const k = plate ? smooth(0.4, 0.05, Math.abs(u - plate.i)) : 0;
+  pivot.copy(A);
+  if (k) pivot.lerp(Z.fromArray(plate.at), k);
+  const size = mix(BREATH.open, BREATH.stone, k);
+  const side = size * Math.sin(w.t * 0.43);
+  const up = size * BREATH.up * Math.sin(w.t * 0.57);
+  for (const p of [P, A]) {
+    p.sub(pivot).applyAxisAngle(UP, side);
+    p.y += p.length() * up * (p === P ? 1 : -1);
+    p.add(pivot);
+  }
+}
+
 const NIGHT = {
   zen: [0.01, 0.016, 0.045],
   hor: [0.1, 0.078, 0.085],
@@ -230,16 +259,15 @@ const plan = {
   shift: 0,
   settle: 40,
   near: 0.15,
+  // The shared drift turns about whatever the view looks at. See breathe().
   sway: 0,
-  // At the gates the first and last walks have a shorter run-up than the
-  // journey between two full signs. Let those turns start a little earlier.
+  camera: breathe,
   unfold: openSigns,
   at(u, raw) {
     lastRead = raw;
     for (const plate of current) plate.slide(raw);
-    const walk = Math.min(6, u);
-    const edge = walk < 1 || walk > 5;
-    return dwell(walk + (edge ? 0.28 * Math.sin(Math.PI * (walk % 1)) : 0), 0.34);
+    const i = Math.min(5, Math.floor(u));
+    return i + smooth(...(LEGS[i] ?? LEG), u - i);
   },
   sunFar: 420,
   routes: [

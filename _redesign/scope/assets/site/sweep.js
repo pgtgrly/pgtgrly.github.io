@@ -7,7 +7,7 @@ import { sound } from './noise.js';
 import { still, signal } from './page.js';
 import { even } from './curves.js';
 
-const LONG = 0.38; // seconds for one sweep
+const LONG = 1.35; // seconds for one sweep: slow enough to watch the spot draw
 // Another app is a sweep: what the spot has not reached yet is as it was, what it has passed is new, and right at the spot all is flat
 export const swept = (strokes, at, old, flat, near = 1.1) => {
   const out = [];
@@ -26,12 +26,23 @@ export const swept = (strokes, at, old, flat, near = 1.1) => {
   return out;
 };
 
+// The words on the glass change under the same spot. Their place is
+// measured once: the print is in hundredths of a division, like the beam.
+const left = (el) => (!el || el.matches('.glass') ? 0 : el.offsetLeft + left(el.offsetParent));
+const uncover = ({ p, old, now, from }) => {
+  const at = (mix(-0.6, state.L.TW * 2 + 0.6, p) * 100 - from).toFixed(1);
+  old.style.clipPath = `inset(-1em -1em -1em ${at}px)`;
+  now.style.clipPath = `inset(-1em calc(100% - ${at}px) -1em -1em)`;
+};
+
 let finish = null;
 apps.words = (old, now) => {
   finish?.();
   if (still || !state.ready) return;
   const from = [...now.parentElement.querySelectorAll('.app')].indexOf(old);
-  state.sweep = { from, p: 0 };
+  const words = { old, now, from: left(now) };
+  state.sweep = { from, p: 0, words };
+  uncover({ p: 0, ...words });
   sound.play('sweep');
   return new Promise((done) => {
     // A sleeping tube cannot keep the old link around.
@@ -39,12 +50,13 @@ apps.words = (old, now) => {
       clearTimeout(timer);
       finish = null;
       state.sweep = null;
+      old.style.clipPath = now.style.clipPath = '';
       // The old picture can trail the sweep, even on the long-glow
       // setting. When the beam has passed, only the new signal stays.
       state.freshSignal = true;
       done();
     };
-    const timer = setTimeout(finish, 440);
+    const timer = setTimeout(finish, LONG * 1000 + 300);
   });
 };
 signal.addEventListener(
@@ -59,4 +71,5 @@ export const advance = (dt) => {
   if (!state.sweep) return;
   state.sweep.p += dt / LONG;
   if (state.sweep.p >= 1) finish();
+  else uncover({ p: state.sweep.p, ...state.sweep.words });
 };

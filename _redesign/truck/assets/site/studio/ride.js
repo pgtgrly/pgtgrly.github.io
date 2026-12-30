@@ -2,6 +2,7 @@
 // The words of an app go down with its tailgate, and the next app's words show above its edge, as if they were painted on the wood.
 import { apps } from '../apps.js';
 import { bent, flat } from '../bent.js';
+import { TIME } from './tailgate.js';
 
 export function ride(gate, { still }) {
   let now = null;
@@ -40,7 +41,7 @@ export function ride(gate, { still }) {
         }
       };
       mine.frame = requestAnimationFrame(() => open(plain));
-      mine.timer = setTimeout(() => open(true), 440);
+      mine.timer = setTimeout(() => open(true), TIME * 1000 + 300);
     });
   };
   apps.words = words;

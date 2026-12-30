@@ -245,6 +245,24 @@ display: none;
 }
 
 
+.js .s-name .text,
+.top,
+.top button {
+--clear: transparent;
+background: var(--clear);
+border-radius: 0.5rem;
+box-shadow: 0 0 0.7rem 0.6rem var(--clear);
+transition:
+background 0.6s,
+box-shadow 0.6s;
+}
+.opening .s-name .text,
+.opening .top,
+.opening .top button {
+--clear: rgb(243 239 231 / 0.93);
+}
+
+
 .js:not(.lit) :is(.live, .world, [data-sound]) {
 visibility: hidden;
 }
@@ -408,9 +426,6 @@ margin-bottom: 0;
 font-size: min(12.2vw, 24svh);
 left: var(--gutter);
 top: max(4.75rem, 18svh);
-}
-#first-view .first-note {
-left: 29%;
 }
 .s-studio .room {
 min-height: max(25rem, 64svh);

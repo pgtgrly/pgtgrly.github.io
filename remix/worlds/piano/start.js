@@ -51,6 +51,7 @@ restore?.((i,el,control)=>{
 const at=control?w.way.appAt:w.way.stops[i===5?6:i];
 scrollTo({top:at,behavior:'instant'});
 });
+w.wind?.();
 w.advance(0,true);
 w.render();
 root.classList.add('on');

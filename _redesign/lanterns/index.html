@@ -1,6 +1,12 @@
 ---
 layout: null
 ---
+{%- comment -%}
+  One night in five places: the lake, two lanterns with the studio on them, one with the talks above the clouds, one with
+  the writing at first light, and the lake again in the morning.
+  Every word of Pranav's comes from content/. What the scene says itself is in <p class="aside">, and never says "I".
+  An element with data-paper is written on a lantern: the scene hangs one behind it, as big as the element.
+{%- endcomment -%}
 {%- assign t = site.data.things -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
@@ -10,75 +16,80 @@ layout: null
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
-<a class="skip" href="#river">Skip to the words</a>
-{% include exits.html %}
+<a class="skip" href="#more">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
-<header class="stop festival" data-stop="dragon">
-  <nav class="top" aria-label="Site">
-    {% include site-links.html %}
-  </nav>
-  <div data-view><h1>{{ t.name }}</h1></div>
-  <div class="verse">
-    <p class="bio">{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap to wake the paper dragon.</button></p>
+<header class="stop lake" data-stop="lake">
+  <div class="menu">
+    <nav aria-label="Site">{% include site-links.html %}</nav>
+    {% include exits.html %}
+  </div>
+  <h1 data-view><span>{{ t.name }}</span></h1>
+  <div class="words">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Your finger is the wind. Tap the water, and one more goes up.</button></p>
   </div>
 </header>
-<main id="river">
-  <section class="stop bank quay" data-stop="barge" aria-labelledby="h-s">
-    <div data-view></div>
-    <div class="copy studio">
-      <h2 id="h-s">{{ t.studio.name }}</h2>
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
-      <div class="actions">
-        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-        <button class="live" data-tap data-launch type="button">Raise the lantern</button>
+<main id="more" tabindex="-1">
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="paper" data-paper>
+        <h2 id="h-s">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <div class="actions">
+          <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        </div>
       </div>
-      {% if game %}{% include apps-start.html %}
+      {% if game %}<div class="paper toys" data-paper data-play>
+      <div class="show live" data-show></div>
+      {% include apps-start.html %}
       {% for game in apps %}{% include app.html %}
       <div class="app">
         <h3>{{ game.name }}</h3>
-        <p>{% include lamp.html %}{{ game_line }}</p>
+        <p>{{ game_line }}</p>
         <a href="{{ game.link }}">{{ game.when }}</a>
       </div>
-      {% endfor %}{% include apps-end.html %}{% endif %}
+      {% endfor %}{% include apps-end.html %}
+      </div>{% endif %}
     </div>
   </section>
-  <section class="stop bank bridge" data-stop="tiger" aria-labelledby="h-t">
-    <div data-view></div>
-    <div class="copy">
-      <p class="aside live"><button type="button" data-tap>Tap to make the tiger leap.</button></p>
-      <h2 id="h-t">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="lines">
-        {% for k in t.talks %}<li><a href="{{ k.url }}"><span>{{ k.short }}</span> <small>{{ k.event }}, <span>{{ k.place }}</span></small></a></li>{% endfor %}
-      </ul>
-    </div>
-  </section>
-  <section class="stop bank hillside" data-stop="phoenix" aria-labelledby="h-w">
-    <div data-view></div>
-    <div class="copy">
-      <p class="aside live"><button type="button" data-tap>Tap to fan the tail of the phoenix.</button></p>
-      <div class="horizon">
-        <h2 id="h-w">Writing</h2>
-        <a href="/blog/">{{ t.say.posts }}</a>
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="paper" data-paper>
+        <h2 id="h-t">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
+        <ul class="lines">
+          {% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        </ul>
       </div>
-      <ol class="lines">
-        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><span>{{ q.title }}</span> <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}
-      </ol>
+    </div>
+  </section>
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="paper" data-paper>
+        <h2 id="h-w">Writing</h2>
+        <ol class="lines">
+          {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+        </ol>
+        <p class="all"><a href="/blog/">{{ t.say.posts }}</a></p>
+      </div>
     </div>
   </section>
 </main>
-<footer class="stop lake" data-stop="lotus">
-  <div data-view></div>
-  <div class="verse">
+<footer class="stop morning" data-stop="morning">
+  <div class="view" data-view><p class="again" data-again aria-hidden="true">{{ t.name }}</p></div>
+  <div class="words">
     <h2>Find me</h2>
     <ul class="places">
       {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
       <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
       <li><a href="/blog/">{{ t.say.blog }}</a></li>
     </ul>
-    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Back to the dragon</a></p>
-    <p class="aside live"><button type="button" data-tap>Tap to release a sky lantern.</button></p>
+    <p class="aside live"><button type="button" data-tap>They burned all night. Tap to light them again.</button></p>
+    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Back to last night</a></p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import{clamp,mix}from'/remix/parts/kit/shape.js';
-import{$,paper,pinned,roll}from'./page.js';
+import{$,paper,pinned,roll,spare}from'./page.js';
 import{World}from'./world.js';
 import{Way,Places}from'./way.js';
 import{Stage}from'./stage.js';
@@ -13,6 +13,11 @@ import{Hands}from'./hands.js';
 import{Sound}from'/remix/parts/sound/sound.js';
 import{plan,tuneUp}from'./tune.js';
 import{apps}from'/remix/parts/apps.js';
+import{OFF,TAIL}from'./roll.js';
+
+const OPENING=2.7;
+const REST=1.2;
+const EASY=0.8;
 
 export class Front extends World{
 constructor(card){
@@ -20,6 +25,9 @@ super(card);
 
 this.sound=new Sound({...plan,music:null});
 this.from=scrollY;
+this.lead=0;
+this.far=0;
+this.stood=0;
 this.tiles=new Tiles(this);
 this.bang=new Bang(this);
 this.run=new Run(this);
@@ -62,7 +70,6 @@ this.places=new Places(this);
 this.hands=new Hands(this);
 this.from=scrollY;
 this.pos=this.last=this.way.along(this.from).pos;
-if(!pinned&&!this.calm&&scrollY<5)this.pos=this.last=this.p.base-150;
 return true;
 }
 fit(){
@@ -91,10 +98,50 @@ this.high=paper.offsetHeight;
 style.height=`${Math.ceil(this.way.end+p.H+p.deep)}px`;
 }
 
+
+wind(){
+if(this.calm||pinned||scrollY>5)return;
+const{p}=this,
+bio=$('.bio'),
+line=parseFloat(getComputedStyle(bio).lineHeight)||26,
+foot=p.yr-p.base+this.roll.at(bio).y-OFF+line;
+this.far=clamp(p.by-26-foot,0,this.roll.speed*2.6);
+this.lead=-this.far;
+this.at=scrollY;
+}
+
+#yield(){
+this.stood=this.far=0;
+if(!this.lead)return;
+this.lead=0;
+if(this.tape.state==='idle')this.tape.state='home';
+}
+#itself(){
+if(this.calm||pinned)return;
+const{way,p,roll}=this,
+now=performance.now(),
+dt=Math.min(0.5,(now-(this.clock??now))/1000);
+this.clock=now;
+if(scrollY!==this.at||this.tape.state!=='idle'){
+this.at=scrollY;
+return this.#yield();
+}
+this.stood+=dt;
+if(this.far){
+const k=Math.min(1,this.stood/OPENING);
+this.lead=-this.far*(1-k*(1.5-0.5*k*k));
+if(k===1)this.lead=this.far=0;
+}else if(!spare&&this.stood>REST&&scrollY>way.end+p.deep*0.7){
+this.lead+=roll.speed*EASY*Math.min(1,this.stood-REST)*dt;
+if(this.lead>roll.long+TAIL-way.pos[2]-(p.by-p.yr))this.#yield();
+}
+}
+
 jump(){
 this.advance(0,true);
 }
 advance(dt,jump=false){
+this.#itself();
 this.#scroll(dt,jump);
 const{way,tape,bang,p}=this;
 this.places.show();
@@ -124,7 +171,7 @@ const{way,p}=this;
 this.from=this.calm||jump?scrollY:mix(this.from,scrollY,Math.min(1,dt*18));
 if(Math.abs(this.from-scrollY)<0.05)this.from=scrollY;
 Object.assign(way.view,way.along(this.from));
-this.want=way.view.pos;
+this.want=way.view.pos+this.lead;
 this.see();
 if(!p.deep||Math.abs(way.view.pan-this.pan)<0.1)return;
 this.pan=way.view.pan;

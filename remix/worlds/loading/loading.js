@@ -7,5 +7,5 @@ const root=document.documentElement,
 $=(s,e=document)=>e.querySelector(s),
 $$=(s,e=document)=>[...e.querySelectorAll(s)],
 Q=new URLSearchParams(location.search);
-const STOPS=[0,0.14,0.29,0.47,0.665,1],
+const STOPS=[0,0.14,0.29,0.47,0.665,0.84,1],
 STUCK=0.97;

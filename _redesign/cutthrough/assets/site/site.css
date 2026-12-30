@@ -557,18 +557,7 @@ html:not(.deep) .app h3 .paper-cut {
     }
   }
 }
-.front #first-view .first-note {
-  top: max(env(safe-area-inset-top), 0.75rem);
-  left: 1rem;
-  transform: none;
-  padding: 0.2rem 0.4rem;
-}
 @media (max-width: 32rem) {
-  .front #first-view .first-note {
-    left: 50%;
-    transform: translateX(-50%);
-    top: calc(3.1rem + env(safe-area-inset-top));
-  }
   html:not(.deep) .front .intro {
     padding-top: calc(5.2rem + env(safe-area-inset-top));
   }

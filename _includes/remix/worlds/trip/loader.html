@@ -1,0 +1,15 @@
+<style>
+#first-view{background: #2a140c; --words: 44svh;}
+#first-view .l-back{background: linear-gradient(#5d6c42, #66764c 20svh, #5a6a44 46svh, #2a140c 56svh);}
+#first-view .l-arches{position: absolute; left: 50%; bottom: 53svh; width: 0; height: 0;}
+#first-view .l-arches i{--s: calc(min(98vw, 44svh) * (1 - var(--i) * 0.105)); position: absolute; bottom: 0; left: calc(var(--s) / -2); width: var(--s); height: calc(var(--s) * 0.92); border-radius: calc(var(--s) / 2) calc(var(--s) / 2) 0 0; background: var(--c); transform-origin: 50% 100%; scale: clamp(0, var(--q) * 9.2 - (8 - var(--i)), 1); animation: l-breathes 2s calc(var(--i) * -0.25s) infinite ease-in-out; will-change: transform;}
+@keyframes l-breathes{0%, 100% { transform: none; } 50% { transform: scale(1.045, 0.965); }}
+#first-view .l-floor{position: absolute; left: -10vw; right: -10vw; top: 47svh; height: 1.2svh; background: #e2782a; box-shadow: 0 1.2svh #8a3a1c, 0 2.4svh #f2c25a;}
+#first-view[data-open] .l-arches{animation: l-opens 0.85s both cubic-bezier(0.6, 0, 0.8, 0.4);}
+@keyframes l-opens{65% { opacity: 1; } to { transform: scale(6); opacity: 0; }}
+#first-view[data-open] :is(.l-back, .l-floor){animation: loader-out 0.45s 0.35s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The wallpaper starts to breathe. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-arches"><i style="--i:0;--c:#8a3a1c"></i><i style="--i:1;--c:#e2782a"></i><i style="--i:2;--c:#f2c25a"></i><i style="--i:3;--c:#fff0cc"></i><i style="--i:4;--c:#c9482a"></i><i style="--i:5;--c:#5a7a5a"></i><i style="--i:6;--c:#8a3a1c"></i><i style="--i:7;--c:#e2782a"></i><i style="--i:8;--c:#f2c25a"></i></div><div class="l-floor"></div></div>

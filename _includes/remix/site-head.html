@@ -30,17 +30,7 @@
 <link rel="icon" href="/remix/icon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/remix/icon.png">
 </noscript>{% endif %}<link rel="alternate" type="application/atom+xml" title="{{ site.title }}: blog" href="{{ site.url }}/blog/feed.xml">
-<script>
-/* Pick the drawing budget before any scene or its modules start.
-   Keep the choice on this page. No device information is stored or sent. */
-(function (n, root) {
-  var q = (/[?&]quality=(low|full)(?:&|$)/.exec(location.search) || [])[1];
-  var cores = n.hardwareConcurrency, memory = n.deviceMemory;
-  var light = (n.connection && n.connection.saveData) || memory <= 2 ||
-    cores <= 2 || (cores <= 4 && !(memory > 4));
-  if (q === 'low' || (!q && light)) root.setAttribute('data-low-power', '');
-})(navigator, document.documentElement);
-</script>
+{% include remix/level.html %}
 {% include remix/game.html %}
 {%- comment -%} The final links. Some scenes put the ways out on a separate sign. {%- endcomment -%}
 {%- assign routes = site.data.site.routes -%}
@@ -51,7 +41,7 @@
 <script type="application/json" id="site-words">{"name":{{ site.data.site.name | jsonify }},"employer":{{ site.data.site.employer | jsonify }},"project":{{ site.data.site.project | jsonify }},"studio":{"name":{{ site.data.site.studio.name | jsonify }},"line":{{ site.data.site.studio.line | jsonify }},"cast":{{ cast | jsonify }},{% include remix/app-words.html %}}}</script>
 <script>addEventListener('keydown', function (e) { // a busy picture can starve the browser's own smooth scroll: if a scroll key moved nothing, move the page
   var h = innerHeight, y = scrollY, to = { PageDown: y + h * .87, PageUp: y - h * .87, End: 1e7, Home: 0, ' ': y + h * (e.shiftKey ? -.87 : .87) }[e.key], t = e.target;
-  if (to === undefined || e.altKey || e.ctrlKey || e.metaKey || t.closest && t.closest('input, textarea, select, dialog, [contenteditable], [role]') || e.key === ' ' && t.closest && t.closest('button, a, summary')) return;
+  if (to === undefined || document.documentElement.hasAttribute('data-loading') || e.altKey || e.ctrlKey || e.metaKey || t.closest && t.closest('input, textarea, select, dialog, [contenteditable], [role]') || e.key === ' ' && t.closest && t.closest('button, a, summary')) return;
   for (; t && t !== document.body && t.scrollHeight; t = t.parentElement) if (t.scrollHeight > t.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(t).overflowY)) return;
   setTimeout(function () { if (!e.defaultPrevented && scrollY === y) scrollTo({ top: to, behavior: 'instant' }); }, 400);
 });</script>
@@ -73,13 +63,11 @@
 {% elsif page.pick != false %}{% include remix/pick.html %}
 <noscript><link rel="stylesheet" href="/remix/parts/base.css"><link rel="stylesheet" href="/remix/parts/plain.css"></noscript>
 {% endif %}{%- if site.data.site.links.size > 0 %}
-{%- comment -%} A social link may be a single letter. Keep a finger-sized target even when its name changes. {%- endcomment %}
+{%- comment -%} A social link may be a single letter. Keep a finger-sized target even when its name changes. How the word stands in it (left, centred, below a picture) is the world's own business. {%- endcomment %}
 {%- capture profiles -%}{% for l in site.data.site.links %}[href={{ l.url | jsonify }}]{% unless forloop.last %},{% endunless %}{% endfor %}{%- endcapture -%}
 <style>
-:where(a:is({{ profiles }})) { display: inline-block; }
-html body a:is({{ profiles }}) {
-  min-width: 46px; min-height: 46px; text-align: center; align-content: center;
-}
+:where(a:is({{ profiles }})) { display: inline-block; align-content: center; }
+html body a:is({{ profiles }}) { min-width: 46px; min-height: 46px; }
 </style>
 {%- endif %}
 {%- if page.look.music %}{% unless page.layout or page.url contains '/blog/' or page.url contains '404' %}
@@ -87,4 +75,8 @@ html body a:is({{ profiles }}) {
 <link rel="modulepreload" href="/remix/parts/sound/page.js">
 <script type="module" src="/remix/parts/sound/along.js" data-music="/remix/worlds/{{ page.look.name }}/tune.js"></script>
 {%- endunless %}{% endif %}
+{%- if page.look.title %}
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<script type="module" src="/remix/parts/stage/levels.js"></script>
+{%- endif %}
 {% unless here_is_front and page.look == nil and page.plain == nil %}{% include remix/telemetry.html %}{% endunless %}

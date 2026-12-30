@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{wash,oval,place,paper,line,brush,PI,cos,sin,random}from'/remix/parts/paintbox.js';
+import{wash,oval,place,proof,line,brush,PI,cos,sin,random}from'/remix/parts/paintbox.js';
 import{dark,cobalt,milk,gold,red,blossom,willow}from'./brushwork.js';
 const orange='#ee4c21',
 bright='#ffa438',
@@ -49,7 +49,7 @@ oval(c,74,-8,2.8,2.9,pearl);
 line(c,'M96 -1Q86 -4 83 4',dark,2);
 }
 export function shoal(){
-return paper(
+return proof(
 2048,
 704,
 (c)=>{
@@ -103,7 +103,7 @@ for(let j=0;j<6;j++)oval(c,i*64+j*10.67,664,2.5,5.7,milk,-0.37);
 
 
 export function tanzaku(){
-return paper(
+return proof(
 288,
 860,
 (c)=>{

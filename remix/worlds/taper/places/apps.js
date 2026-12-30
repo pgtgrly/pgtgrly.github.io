@@ -36,7 +36,11 @@ const Z=1.2;
 const EDGE=0.36;
 const DEEP=0.24;
 const THICK=0.4;
-const[SHUT,POUR,SET,OPEN]=[0.14,0.23,0.04,0.33];
+const[SHUT,POUR,SET,OPEN]=[0.5,0.95,0.2,0.75];
+const[RUN,STOP]=[0.2,0.15];
+const OPENS=SHUT+POUR+SET;
+
+const closing=(gate)=>SHUT*(0.5-Math.sin(Math.asin(2*gate-1)/3));
 
 export class Apps extends Place{
 constructor(world){
@@ -49,6 +53,7 @@ this.frame=this.set.frame;
 this.key=14;
 this.gate=1;
 this.t=null;
+this.goal1=null;
 this.cuts=new Map();
 }
 plan(){
@@ -173,11 +178,26 @@ world.place('studio')?.take(this.picture,dye,app);
 this.app=app;
 }
 
+
 change(app){
 this.world.shown=null;
+this.goal1=null;
+if(calm()||!this.near){
+this.t=null;
 this.cast(app);
-this.t=calm()||!this.near?null:SHUT*(1-this.gate);
-if(this.t===SHUT)this.world.sound('pour',this.world.side(this.set.x));
+}else if(this.t===null||this.t<SHUT||this.t>OPENS){
+this.goal1=app;
+if(this.t===null||this.t>OPENS)this.t=closing(this.gate);
+}else{
+
+
+this.cast(app);
+if(this.t<SHUT+POUR-STOP)this.t=Math.min(this.t,SHUT+RUN);
+else{
+this.t=SHUT;
+this.world.sound('pour',this.world.side(this.set.x));
+}
+}
 }
 goal(){
 const f=this.picture?.burning.find((b)=>b.size>0);
@@ -203,16 +223,12 @@ this.near=part.come>0.6&&part.go<0.4&&part.seen;
 const{set,stream,picture}=this;
 if(this.t!==null)this.move(dt);
 this.gate=
-this.t===null
-?1
-:this.t<SHUT
-?1-smooth(0,SHUT,this.t)
-:smooth(SHUT+POUR+SET,SHUT+POUR+SET+OPEN,this.t);
+this.t===null?1:this.t<SHUT?1-smooth(0,SHUT,this.t):smooth(OPENS,OPENS+OPEN,this.t);
 this.hinge.rotation.y=set.open*this.gate;
 const pouring=
 this.t===null
 ?0
-:smooth(SHUT,SHUT+0.08,this.t)*(1-smooth(SHUT+POUR-0.08,SHUT+POUR,this.t));
+:smooth(SHUT,SHUT+RUN,this.t)*(1-smooth(SHUT+POUR-STOP,SHUT+POUR,this.t));
 stream.visible=pouring>0;
 if(stream.visible){
 const from=this.top+3.2;
@@ -243,13 +259,17 @@ picture.lump.on=part.seen||!!(shelf?.stamp&&shelf.group.visible&&shelf.stamp.mes
 move(dt){
 const before=this.t;
 this.t+=dt;
+
+if(this.t>=OPENS&&before<OPENS&&this.picture?.lump.has===null)this.t=before;
 const past=(at)=>before<at&&this.t>=at;
 const side=this.world.side(this.set.x);
-if(past(SHUT)){
+if(this.goal1&&this.t>=SHUT){
 this.world.sound('shut',side);
+this.cast(this.goal1);
+this.goal1=null;
 this.world.sound('pour',side);
 }
-if(past(SHUT+POUR+SET))this.world.sound('open',side);
-if(this.t>SHUT+POUR+SET+OPEN)this.t=null;
+if(past(OPENS))this.world.sound('open',side);
+if(this.t>OPENS+OPEN)this.t=null;
 }
 }

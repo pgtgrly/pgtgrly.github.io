@@ -8,7 +8,8 @@ import { MOST, Panel as Card } from './paint/panel.js';
 export const ORDER = { back: 0, live: 100, horse: 200, over: 250, front: 300 };
 const DONE = 6.7; // the last stage: gold, burnished
 const SPREAD = 0.55; // how long after the first piece of a place the last one is begun
-const PAINT = { edge: 0.62, middle: 1.1, passed: 2.4 }; // how fast it is painted at the lower edge of the window, in the middle, and where the horse passes
+const PAINT = { edge: 0.13, middle: 0.8, passed: 2.4 }; // how fast it is painted at the lower edge of the window, in the middle, and where the horse passes
+const HURRY = [0.7, 1.7]; // seconds a piece waits near the lower edge before the painter comes to it all the same
 const REACH = 2.6; // how close the horse has to come to wake a piece
 const WAKE = 2.2; // how fast it wakes, and how slowly it settles, a second
 const SETTLE = 0.14;
@@ -62,7 +63,8 @@ export class World {
     if (this.pieces.length >= MOST) return MOST - 1;
     this.pieces.push({
       awake: 0,
-      done: this.calm || place?.index === 0 ? 1 : 0,
+      done: this.calm || place?.index === 0 ? 1 : 0, // the first place is finished, the others begin as bare cloth
+      seen: 0, // seconds in the window while it was not finished
       phase: (this.pieces.length * 0.618) % 1,
       place,
       ...o,
@@ -120,10 +122,6 @@ export class World {
     const { cam } = this.panel;
     const top = cam.y - cam.h;
     for (const p of this.pieces) {
-      // Lay in colour a screen ahead of the edge. Even a jump to
-      // a distant scene starts with pigment, before the final gold.
-      const f = (p.y - top) / (cam.h * 2);
-      if (p.done < 1 && f > 1 && f < 2) p.done = Math.min(1, p.done + dt * PAINT.edge);
       if (p.place && !this.near(p.place)) {
         p.awake *= 1 - dt;
         continue;
@@ -132,9 +130,11 @@ export class World {
       const want = Math.max(p.floor, d < 1 ? wind.blow : 0);
       p.awake += (want - p.awake) * (1 - Math.exp(-dt * (want > p.awake ? WAKE : SETTLE)));
       if (p.done >= 1) continue;
-      if (f > 1) continue;
-      p.done = Math.max(p.done, 0.76);
-      const pace = PAINT.edge + (PAINT.middle - PAINT.edge) * (1 - smooth(0.45, 1, f));
+      const f = (p.y - top) / (cam.h * 2); // 0 at the top of the window, 1 at its lower edge
+      if (f > 1.12) continue;
+      p.seen += dt;
+      const near = Math.max(1 - smooth(0.45, 1, f), smooth(...HURRY, p.seen));
+      const pace = PAINT.edge + (PAINT.middle - PAINT.edge) * near;
       p.done = Math.min(1, p.done + dt * (d < 1 ? Math.max(pace, PAINT.passed * wind.blow) : pace));
     }
   }

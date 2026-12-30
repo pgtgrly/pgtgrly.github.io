@@ -1,16 +1,16 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{clamp,smooth,TAU}from'/remix/parts/kit/shape.js';
+import{clamp,mix,smooth,TAU}from'/remix/parts/kit/shape.js';
 import{draw}from'/remix/parts/marks.js';
 import{decorate,face,casing}from'./workshop.js';
 
 const GRID=23;
 const SIZE=0.28;
 const FULL=0.5;
-const FLIGHT=0.37;
-const LATE=0.19;
-const SINK=0.23;
+const FLIGHT=0.8;
+const LATE=0.6;
+const SINK=0.5;
 
 export const newCrest=([x,y,z])=>({
 x,
@@ -19,6 +19,7 @@ z,
 app:null,
 was:[],
 to:[],
+air:[],
 t:99,
 wave:-9,
 turns:0,
@@ -54,6 +55,7 @@ tile.tone=face(app.motion,tile[1]/high,tile[0]/GRID+0.5,i);
 tile.side=casing(app.motion);
 tile.x=tile[0]*SIZE*Math.SQRT1_2;
 tile.y=tile[1]*SIZE;
+tile.z=-tile.x;
 }
 if(kept.size>=8)kept.delete(kept.keys().next().value);
 kept.set(app,out);
@@ -67,7 +69,7 @@ w=life.word;
 if(!b.away&&featured)return;
 const next=featured||!app?[]:squares(app);
 
-q.was=q.to;
+q.was=q.t<FLIGHT+LATE&&!q.still?q.air:q.to;
 q.to=next;
 q.t=0;
 q.app=featured?null:app;
@@ -116,14 +118,16 @@ const age=q.live&&q.clock?Math.max(0,(performance.now()-q.clock)/1000-q.t):0;
 const turn=(b.away?1:-1)*Math.max(dt,age);
 b.sunk=clamp(b.sunk+turn/SINK);
 if(b.away&&b.sunk>=1)b.size=0;
-life.word.away=clamp(life.word.away+turn/0.34);
+life.word.away=clamp(life.word.away+turn);
 if(q.t>FLIGHT+LATE&&!q.to.length)return;
 const was=q.t;
 q.t+=dt;
 if(age>dt)q.t+=age-dt;
 if(q.t>=FLIGHT+LATE&&q.was.length)q.was=[];
-if(q.to.length)decorate(p,q,t,smooth(0.13,0.49,q.t));
-const n=Math.max(q.was.length,q.to.length);
+if(q.to.length)decorate(p,q,t,smooth(0.4,1.2,q.t));
+const n=Math.max(q.was.length,q.to.length),
+flying=q.t<FLIGHT+LATE;
+if(flying)q.air=[];
 for(let i=0;i<n;i++){
 const h=(i*0.61803)%1,
 A=q.was[i],
@@ -140,14 +144,10 @@ y=q.y+B.y;
 z=q.z-B.x;
 s=1;
 }else if(A&&B){
-const off=A.x+(B.x-A.x)*e;
-x=q.x+off;
-y=q.y+A.y+(B.y-A.y)*e;
-z=q.z-off;
-x+=up*1.6*Math.cos(h*TAU);
-y+=up*(1+2*h);
-z+=up*(2+1.4*Math.sin(h*TAU));
-s=1;
+x=q.x+mix(A.x,B.x,e)+up*1.6*Math.cos(h*TAU);
+y=q.y+mix(A.y,B.y,e)+up*(1+2*h);
+z=q.z+mix(A.z,B.z,e)+up*(2+1.4*Math.sin(h*TAU));
+s=mix(A.s??1,1,e);
 }else if(B){
 
 const turn=h*TAU+k*4,
@@ -161,10 +161,12 @@ s=smooth(0,0.25,k);
 const f=k*1.15;
 x=q.x+A.x+Math.cos(h*TAU)*3.4*k;
 y=Math.max(1,q.y+A.y+4*f-11*f*f);
-z=q.z-A.x+(1+Math.sin(h*TAU))*2.6*k;
-s=1-smooth(0.72,1,k);
+z=q.z+A.z+(1+Math.sin(h*TAU))*2.6*k;
+s=(A.s??1)*(1-smooth(0.72,1,k));
 }
 if(s<=0.02)continue;
+const{side,tone}=B??A;
+if(flying)q.air.push({x:x-q.x,y:y-q.y,z:z-q.z,s,side,tone});
 const since=q.still||t-q.wave>1.2?-1:t-q.wave-Math.hypot(x-q.x,y-q.y)*0.09,
 hop=since>0&&since<0.5?Math.sin((since/0.5)*Math.PI)*0.55:0,
 S=SIZE*s;
@@ -177,8 +179,8 @@ Math.PI/4+(k>0&&k<1?up*Math.PI*(h<0.5?1:-1):0),
 1,
 up*1.2*(h-0.5),
 )
-.put('box',0,0,0,S,S,0.6*s,(B??A).side,22)
-.put('box',0,0.04*S,0.31*s,0.9*S,0.9*S,0.06,(B??A).tone,26)
+.put('box',0,0,0,S,S,0.6*s,side,22)
+.put('box',0,0.04*S,0.31*s,0.9*S,0.9*S,0.06,tone,26)
 .home();
 }
 }

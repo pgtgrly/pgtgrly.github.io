@@ -100,7 +100,7 @@ c.fillRect(0,h-m-1,w,5);
 export function velvet(){
 const tissue=paper(ROLL,ROLL,weave);
 const backing=document.createElement('canvas');
-const c=backing.getContext('2d',{willReadFrequently:true});
+const c=backing.getContext('2d');
 const weaveTile=c.createPattern(tissue,'repeat');
 function fit({W,H,sharp}){
 const scale=min(sharp,Math.sqrt(PIXELS/(W*H)));

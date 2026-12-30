@@ -189,14 +189,9 @@
     break-inside: avoid;
   }
 }
-/* A book with a drawn cover can show its real heading from the start.
-   Keep a slow-start notice near the edge of the picture, clear of the links. */
+/* A book with a drawn cover can show its real heading from the start. */
 .front [data-cover] .menu {
   position: relative;
-}
-.front [data-cover] #first-view,
-.front [data-cover] #first-view .first-note {
-  top: 100%;
 }
 .front .app .imprint {
   display: none;

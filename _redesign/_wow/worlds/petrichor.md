@@ -19,6 +19,8 @@ A sunlit stone court in the rain. Wet stone goes dark and the name stays pale. Y
 
 **What was lost since 26 December, and what to give back:** Hurt badly. On Dec 26 you met a dry, pale floor, and the rain crossed it and brought up the name. Now the storm is running and the stone is 88 percent wet at the first frame. Give back t, rain and wetness at zero from scene.js at 0c1b145d; the page's own words already say the name at once.
 
+**Given back on 30 December, on the branch `claude/give-back`:** The dry stone and the squall (`scene.js`). At the top of the page the floor is pale and dry for 0.3 seconds, with a lizard on it. Then rain crosses it from the left within 1.6 seconds, the lizard runs, and the name comes up pale in the dark stone. It can be read after about 1.8 seconds and stands after 2.4; on Dec 26 that took more than four. Every second drop falls just behind the edge of the squall, so the edge can be seen moving. Whoever scrolls has the rain everywhere at once. **Left out:** the longer wait before the rain. **Tested on 30 December:** the full check in a browser without a graphics card; every place looked at upright, on its side and on a wide window; in Chrome on an M2 Mac as smooth as the version before. **Not tested:** a real phone, Safari, Firefox, sound.
+
 ## The idea
 
 **The rain stops, you rise, and the wet floor is a tortoise. Then it lifts its head, stands up and walks away with the name on its back.**

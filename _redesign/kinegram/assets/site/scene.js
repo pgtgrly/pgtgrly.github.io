@@ -33,7 +33,12 @@ const LENS = {
   ao: [0.5, 1.25, 60],
   fog: [0, 0, 0, 0],
 };
-const LAG = 0.075, // seconds an eye keeps a picture when the light is steady
+const HELLO = [1.6, 2.4], // how much too fast the first disc is when it opens, and how quickly it falls into step
+  PUSH = 5.5, // how much scrolling from one disc to the next spins the one in front
+  SETTLES = 2.8, // how quickly that wears off
+  LATE = 0.12, // seconds between two pictures. A blur needs more of them than that, and after a few late ones there is none
+  LATER = 4,
+  LAG = 0.075, // seconds an eye keeps a picture when the light is steady
   BENCHES = !spare && (navigator.hardwareConcurrency || 2) > 3 ? [1, 2] : [1]; // how many sculptors work on the rest at once
 
 export class Scene {
@@ -61,6 +66,8 @@ export class Scene {
     this.edge = new Edge(stops.panels, this.views, this.sector);
     this.sound = new Sound(plan);
     this.live = !still;
+    this.blurs = !still && pin == null && !spare && !this.soft; // a blur is drawn again in every frame
+    this.late = 0;
     this.fresh = true;
     this.sway = { x: 0, y: 0 };
     this.u = pin ?? 0;
@@ -129,6 +136,7 @@ export class Scene {
   }
   jump(disc) {
     this.#print();
+    if (disc?.adrift) disc.haste = null; // it falls into step at once, or nobody would see them jump
     if (this.live ? disc?.jump() : disc?.pose('jump')) this.sound.play(disc.def.voice, { gain: 0.8 });
   }
   throwOff(disc) {
@@ -166,7 +174,8 @@ export class Scene {
     const by = this.u - before;
     if (Math.abs(by) < 1e-5) return;
     this.fresh = true;
-    // Table rotation alone carries us to a new disc. Its figures stay in phase.
+    // The disc in front goes with the scroll. It falls apart, and the next one arrives as a blur and falls into step.
+    if (this.blurs && !this.late) this.front.push(by * PUSH, SETTLES);
   }
   #facing(disc) {
     const stop = Math.round(this.u);
@@ -177,10 +186,12 @@ export class Scene {
     this.front = disc;
   }
   #turned(dt, elapsed) {
+    this.late = elapsed > LATE ? this.late + 1 : 0;
     if (this.change?.tick(Math.min(0.5, elapsed))) this.fresh = true;
     for (const d of this.discs) {
       d.group.visible = this.#near(d);
       if (d === this.change?.disc) this.change.sign.group.visible = this.#beside(d);
+      if (d.adrift && this.late > LATER) Object.assign(d, { v: 1, adrift: false });
       const front = d === this.front,
         asked = d === this.change?.disc ? this.change.want : null;
       const { flash, fresh } = d.turn(dt, {
@@ -194,7 +205,7 @@ export class Scene {
     roll.speed = this.front.v;
   }
   #strobed(d) {
-    return !(d === this.change?.disc && this.change.blurred);
+    return !d.adrift && !(d === this.change?.disc && this.change.blurred);
   }
   #flashed(d) {
     this.odd = !this.odd;
@@ -370,12 +381,13 @@ export class Scene {
       close();
     }
   }
-  // Open with the first figures already synchronised.
+  // The first disc spins in plain light, a blur. Then it is in step, and the figures run. Further down the page it is in step at once.
   #greet() {
     root.classList.add('lit');
     if (this.live) {
       if (this.front.ready) this.front.grow = 1;
       this.front.v = 1;
+      if (this.blurs && this.u < 0.5) this.front.push(...HELLO);
       this.#run();
     }
     this.redraw();

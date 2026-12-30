@@ -24,7 +24,7 @@ N:NN,
 export const{u}=tube;
 export const sheets=[...document.querySelectorAll('.glass')];
 export const N=band?1:FIGS.length;
-const titles=[...document.querySelectorAll('[data-wave]')].map((a)=>a.textContent);
+const titles=[...document.querySelectorAll('[data-wave] > :first-child')].map((e)=>e.textContent);
 export const w={
 t:0,
 dt:0.016,

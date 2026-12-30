@@ -127,7 +127,6 @@ beam,
 shake:0,
 flash:0,
 end:0,
-tool:null,
 pointer:null,
 lift:[],
 want:[],
@@ -160,7 +159,7 @@ localStorage.setItem(KEY,JSON.stringify(l));
 },
 };
 const life=new Life(scene,land,w),
-view={x:0,z:0,half:20,wide:50,deep:80,p:new T.Vector3()};
+view={x:0,z:0,half:20,shape:1,wide:50,deep:80,p:new T.Vector3()};
 if(!band)
 try{
 const l=JSON.parse(localStorage.getItem(KEY)||'[]');
@@ -269,7 +268,7 @@ k=(W/H>1.4?((half*W)/H)*side:0)/Math.SQRT2;
 view.x=x-k;
 view.z=z+k;
 }
-const a2=W/H;
+const a2=(view.shape=W/H);
 view.wide=half*a2*Math.SQRT2+7;
 view.deep=half*2*Math.SQRT2+26;
 view.p.set(view.x,0,view.z);
@@ -331,8 +330,17 @@ life.light();
 }
 }
 life.tick(dt,view);
-
 if(!band)carry();
+if(pin===null&&!still&&!band)meet();
+}
+
+let met=false,
+been=null;
+function meet(){
+const f=u-Math.floor(u),
+going=been!==null&&Math.abs(u-been)>0.0005;
+been=u;
+if(!met&&going&&f>0.35&&f<0.85)met=life.visit();
 }
 
 const boards=$('[data-cloud]');
@@ -363,6 +371,7 @@ if(land.spots.king&&Math.hypot(p.x-land.spots.king[0],p.z-land.spots.king[2])<3&
 life.kingT=life.t+4;
 life.say('king',...[0,2].map((i)=>land.spots.king[i]));
 life.dust(...land.spots.king,14,hex('#ffc93c'));
+return;
 }
 if(U.uNight.value>0.85){
 life.say('lantern',p.x,p.z);
@@ -376,6 +385,7 @@ k:life.r()*9,
 t:0,
 });
 }
+if(!life.build(p))life.strike(p);
 }
 if(!band){
 addEventListener('click',(e)=>{

@@ -25,7 +25,7 @@ import{candle,wall}from'./kabuto/room.js';
 import{FLOOR}from'./kabuto/workshop.js';
 import{studio}from'./kabuto/studio.js';
 import{dwell}from'/remix/parts/dwell.js';
-import{frame,Stops,Walk}from'./kabuto/walk.js';
+import{between,frame,Stops,Walk}from'./kabuto/walk.js';
 import{at,box,join}from'/remix/parts/kit/geo.js';
 
 const root=document.documentElement,
@@ -41,7 +41,7 @@ const STEP_BACK=5560,
 LAST_POST=10690;
 const DEEP=-420;
 const NEAR=2300;
-const ARRIVE=2.2;
+const ARRIVE=3;
 const small=()=>innerWidth<innerHeight*0.9;
 
 
@@ -240,7 +240,11 @@ focus,
 blur,
 };
 };
-const CLOSE=raw([-355,-40,150],[-262,62,-46],26,226,1.6);
+
+const THREAD={
+wide:raw([-372,64,440],[-226,168,0],31,470,1.1),
+narrow:raw([-196,118,640],[-214,128,0],40,640,0.9),
+};
 const SKIM=raw([330,-190,190],[300,-90,-60],30,262,1.5);
 const wide=()=>[
 {
@@ -550,7 +554,8 @@ if(copy.style.translate!==css)copy.style.translate=css;
 }
 
 
-function tick(dt){
+
+function tick(dt,real=dt){
 t+=dt;
 look.time=t;
 flame.uniforms.uTime.value=t;
@@ -558,16 +563,10 @@ if(!still&&!pinned)follow(dt);
 let shot=walk.shot(u,along);
 if(arrive<ARRIVE){
 
-arrive+=dt*(u>0.02?5:1);
-
-
-const k=mix(narrow?0.987:0.94,1,smooth(0,1,arrive/ARRIVE));
-shot=arrive>=ARRIVE?shot:{...mixShot(CLOSE,shot,k)};
-stops[0]?.laced(
-arrive>=ARRIVE
-?1e3
-:mix(stops[0].last*0.96,stops[0].last+0.8,smooth(0,0.92,arrive/ARRIVE)),
-);
+arrive+=real*(scrollY>H*0.03?6:1);
+const done=arrive>=ARRIVE;
+if(!done)shot=drawnBack(shot,smooth(0.08,1,arrive/ARRIVE));
+stops[0]?.laced(done?1e3:mix(0.9,stops[0].last+0.2,Math.min(1,arrive/ARRIVE/0.97)**1.35));
 }
 walk.put(shot,look.lens);
 if(!still){
@@ -612,11 +611,14 @@ if(see==='0.000')p.style.removeProperty('--see');
 else if(p.style.getPropertyValue('--see')!==see)p.style.setProperty('--see',see);
 });
 }
-const mixShot=(a,b,k)=>({
-p:V().lerpVectors(a.p,b.p,k),
-focus:Math.exp(mix(Math.log(a.focus),Math.log(b.focus),k)),
-...Object.fromEntries(['yaw','pitch','fov','blur'].map((n)=>[n,mix(a[n],b[n],k)])),
-});
+
+function drawnBack(shot,s){
+const a=THREAD[narrow?'narrow':'wide'],
+more=shot.focus/a.focus,
+o=between(a,shot,(more**s-1)/(more-1));
+o.focus=a.focus*more**s;
+return o;
+}
 
 function dress(eye,high,dark=false){
 const dots=sharp(eye,high);
@@ -757,7 +759,7 @@ return;
 if(budget&&!budget.due(now,before))return again();
 const gap=Math.max(0,now-before);
 before=now;
-tick(clamp(gap/1000,0.001,soft?0.2:0.05));
+tick(clamp(gap/1000,0.001,soft?0.2:0.05),Math.min(gap/1000,0.35));
 draw();
 if(!ready)done();
 if(soft){
@@ -775,6 +777,7 @@ if(lean)scale*=0.85;
 lean=true;
 slow=0;
 size();
+tick(0.001);
 draw();
 }
 }
@@ -996,7 +999,7 @@ done();
 return;
 }
 ({u,along}=page.at(scrollY));
-if(still||u>0.02||query.has('quick'))arrive=ARRIVE;
+if(still||soft||scrollY>H*0.03||query.has('quick'))arrive=ARRIVE;
 if(arrive>=ARRIVE)stops[0]?.laced(1e3);
 captions();
 wake();
