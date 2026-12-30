@@ -4,7 +4,7 @@
 // cells. Scrolling tilts it. A tap pours sand there, a tap on a heap cuts a slice through it. The last screen is a basin
 // with the colours of the whole page in stripes. Listening is the point of the app, so the sound button stands by the name.
 import { clamp, dice, mix } from '../_base/assets/site/toys/play.js';
-import { box, clock, layer, letters, on, power, scroll, scrolled, shaped, taps } from './stage.js';
+import { box, clock, layer, letters, on, power, scroll, scrolled, shaped, strip, taps } from './stage.js';
 
 const WALL = 255;
 const STEP = 1 / 60;
@@ -98,15 +98,24 @@ function walls() {
   const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (words.nextNode()) {
     const node = words.currentNode;
-    if (!node.data.trim() || node.parentNode.closest('h1, script, style, .skip-link')) continue;
+    if (!node.data.trim() || node.parentNode.closest('h1, script, style, .skip-link, .slice')) continue;
     range.selectNodeContents(node);
     for (const r of range.getClientRects())
       if (r.width > 2) wall(r.left - 4, r.top + scrollY + r.height * 0.18, r.width + 8, r.height * 0.7);
   }
   for (const el of all('main a.cta-button, main button, main img')) {
     const b = box(el);
-    if (b.w) wall(b.x, b.y, b.w, b.h);
+    if (b.w && !strip?.contains(el)) wall(b.x, b.y, b.w, b.h);
   }
+  // The strip carries sand on its upper edge, and what runs off through the two gaps falls behind it.
+  const edge = strip && box(strip);
+  if (edge)
+    for (const [from, to] of [
+      [0, 0.29],
+      [0.36, 0.64],
+      [0.71, 1],
+    ])
+      wall(edge.x + edge.w * from, edge.y, edge.w * (to - from), cell);
   for (const el of all('.feature, .question, .experience-item')) {
     const b = box(el);
     if (el.matches('.experience-item')) wall(b.x, b.bottom - 1, b.w, 1);
@@ -393,15 +402,17 @@ function measure() {
   dots = new Uint32Array(picture.data.buffer);
   start = Math.ceil(box($('.site-header')).bottom / cell) + 1;
   const wide = cols * cell;
-  places = all('h1, main h2, main h3, .experience-item strong, .basin').map((el, i) => {
-    const b = box(el);
-    const [x0, w] = [b.x, Math.min(b.w, wide - b.x)];
-    return {
-      row: Math.floor((b.y - 60) / cell),
-      x: (el.matches('.basin') ? wide * 0.5 : x0 + Math.min(w * 0.5, wide * 0.4)) / wide,
-      hue: i + 1,
-    };
-  });
+  places = all('h1, main h2, main h3, .experience-item strong, .basin')
+    .filter((el) => !strip?.contains(el))
+    .map((el, i) => {
+      const b = box(el);
+      const [x0, w] = [b.x, Math.min(b.w, wide - b.x)];
+      return {
+        row: Math.floor((b.y - 60) / cell),
+        x: (el.matches('.basin') ? wide * 0.5 : x0 + Math.min(w * 0.5, wide * 0.4)) / wide,
+        hue: i + 1,
+      };
+    });
   mouth = places[0].x;
   air = [];
   pours = [];
@@ -449,9 +460,14 @@ function hiss() {
   sound.pan.pan?.setTargetAtTime((middle - 0.5) * 1.2, t, 0.2);
 }
 
+function hush() {
+  if (!sound?.on) return;
+  for (const gain of [sound.high, sound.low]) gain.setTargetAtTime(0, sound.a.currentTime, 0.1);
+}
+
 shaped(measure);
 on(measure);
-const time = clock(step);
+const time = clock(step, null, hush);
 const wake = () => {
   quiet = 0;
   time.wake();

@@ -216,7 +216,8 @@ if (failed.filter(Boolean).length < 3) return;
 failed = [];
 lighter(power.level === 'full' ? 'light' : 'still');
 }
-function clock(step, target = null) {
+const strip = document.querySelector('.slice');
+function clock(step, target = null, hush = null) {
 let frame = 0;
 let last = 0;
 let seen = !target;
@@ -252,6 +253,20 @@ seen = entry.isIntersecting;
 if (seen) ask();
 else rest();
 }).observe(target);
+else if (strip) {
+const look = () => {
+const r = strip.getBoundingClientRect();
+if (seen === (r.top > 0 || r.bottom < innerHeight)) return;
+seen = !seen;
+if (seen) ask();
+else {
+rest();
+hush?.();
+}
+};
+addEventListener('scroll', look, { passive: true });
+addEventListener('resize', look);
+}
 on((now) => (now === 'still' ? rest() : ask()));
 ask();
 return {
@@ -277,7 +292,7 @@ function taps(tell, target = document) {
 let down = null;
 let last = -1e4;
 const told = (e) => {
-if (e.target.closest?.('a, button, summary, input, label, [role="button"]')) return;
+if (e.target.closest?.('a, button, summary, input, label, [role="button"], .slice')) return;
 if (String(getSelection() ?? '')) return;
 last = performance.now();
 tell(e.clientX, e.clientY, e);
@@ -385,11 +400,11 @@ plain.textContent = says;
 el.append(plain, inner);
 return out;
 }
-return { power, on, clock, scroll, scrolled, taps, surface, over, layer, box, shaped, letters };
+return { power, on, strip, clock, scroll, scrolled, taps, surface, over, layer, box, shaped, letters };
 })();
 const m0 = (() => {
 const { clamp, dice, mix } = m1;
-const { box, clock, layer, letters, on, power, scroll, scrolled, shaped, taps } = m2;
+const { box, clock, layer, letters, on, power, scroll, scrolled, shaped, strip, taps } = m2;
 const WALL = 255;
 const STEP = 1 / 60;
 const FALL = 3; // cells in one step
@@ -473,15 +488,23 @@ const range = document.createRange();
 const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (words.nextNode()) {
 const node = words.currentNode;
-if (!node.data.trim() || node.parentNode.closest('h1, script, style, .skip-link')) continue;
+if (!node.data.trim() || node.parentNode.closest('h1, script, style, .skip-link, .slice')) continue;
 range.selectNodeContents(node);
 for (const r of range.getClientRects())
 if (r.width > 2) wall(r.left - 4, r.top + scrollY + r.height * 0.18, r.width + 8, r.height * 0.7);
 }
 for (const el of all('main a.cta-button, main button, main img')) {
 const b = box(el);
-if (b.w) wall(b.x, b.y, b.w, b.h);
+if (b.w && !strip?.contains(el)) wall(b.x, b.y, b.w, b.h);
 }
+const edge = strip && box(strip);
+if (edge)
+for (const [from, to] of [
+[0, 0.29],
+[0.36, 0.64],
+[0.71, 1],
+])
+wall(edge.x + edge.w * from, edge.y, edge.w * (to - from), cell);
 for (const el of all('.feature, .question, .experience-item')) {
 const b = box(el);
 if (el.matches('.experience-item')) wall(b.x, b.bottom - 1, b.w, 1);
@@ -751,7 +774,9 @@ picture = c.createImageData(cols, canvas.height);
 dots = new Uint32Array(picture.data.buffer);
 start = Math.ceil(box($('.site-header')).bottom / cell) + 1;
 const wide = cols * cell;
-places = all('h1, main h2, main h3, .experience-item strong, .basin').map((el, i) => {
+places = all('h1, main h2, main h3, .experience-item strong, .basin')
+.filter((el) => !strip?.contains(el))
+.map((el, i) => {
 const b = box(el);
 const [x0, w] = [b.x, Math.min(b.w, wide - b.x)];
 return {
@@ -803,9 +828,13 @@ sound.high.setTargetAtTime(clamp(much / 900) ** 0.6 * 0.5, t, 0.06);
 sound.low.setTargetAtTime(clamp((much - 350) / 1600) * 0.9, t, 0.12);
 sound.pan.pan?.setTargetAtTime((middle - 0.5) * 1.2, t, 0.2);
 }
+function hush() {
+if (!sound?.on) return;
+for (const gain of [sound.high, sound.low]) gain.setTargetAtTime(0, sound.a.currentTime, 0.1);
+}
 shaped(measure);
 on(measure);
-const time = clock(step);
+const time = clock(step, null, hush);
 const wake = () => {
 quiet = 0;
 time.wake();

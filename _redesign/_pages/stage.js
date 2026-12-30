@@ -43,9 +43,13 @@ function drawn(gap) {
   lighter(power.level === 'full' ? 'light' : 'still');
 }
 
+// --- a strip of the page that plays by itself, as each page of the studio's own site has one. It stands in front of what
+// is drawn here, a tap in it is its own, and while it fills the screen the rest of the page rests.
+export const strip = document.querySelector('.slice');
+
 // --- the clock. `step(dt, now)` runs while the tab is seen and `target` is on the screen. Thirty pictures a second at the light level.
-// It rests when step gives back false, until wake() is called.
-export function clock(step, target = null) {
+// It rests when step gives back false, until wake() is called. `hush` is told when it rests behind the strip.
+export function clock(step, target = null, hush = null) {
   let frame = 0;
   let last = 0;
   let seen = !target;
@@ -81,6 +85,20 @@ export function clock(step, target = null) {
       if (seen) ask();
       else rest();
     }).observe(target);
+  else if (strip) {
+    const look = () => {
+      const r = strip.getBoundingClientRect();
+      if (seen === (r.top > 0 || r.bottom < innerHeight)) return;
+      seen = !seen;
+      if (seen) ask();
+      else {
+        rest();
+        hush?.();
+      }
+    };
+    addEventListener('scroll', look, { passive: true });
+    addEventListener('resize', look);
+  }
   on((now) => (now === 'still' ? rest() : ask()));
   ask();
   return {
@@ -111,7 +129,7 @@ export function taps(tell, target = document) {
   let down = null;
   let last = -1e4;
   const told = (e) => {
-    if (e.target.closest?.('a, button, summary, input, label, [role="button"]')) return;
+    if (e.target.closest?.('a, button, summary, input, label, [role="button"], .slice')) return;
     if (String(getSelection() ?? '')) return;
     last = performance.now();
     tell(e.clientX, e.clientY, e);
