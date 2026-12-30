@@ -18,14 +18,10 @@
 
 
 
-
-
-
 import{whileVisible}from'/remix/parts/visible.js';
-import{sceneRatio}from'/remix/parts/surface.js';
 import{afterTurn,bookmark,holdApp}from'/remix/parts/reader.js';
-import{GLOW,lamp}from'./lamp.js';
-import{LIT}from'./moods.js';
+import{level,watch}from'/remix/parts/stage/levels.js';
+import{full}from'./full.js';
 import{ruler,width}from'./ruler.js';
 
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,14 +29,14 @@ const upright=matchMedia(
 '(max-width: 30rem), (max-width: 46rem) and (max-aspect-ratio: 6/5), (max-aspect-ratio: 5/6)',
 );
 const ask=new URLSearchParams(location.search);
-const MOST=(navigator.deviceMemory??8)<=4?1.85e6:3.15e6;
 const SETTLED=66;
 const SAID=0.76;
 const SOON=70;
 const SOFT=9;
+const TAPS=24;
 const POINTED=3.5;
-const HOPELESS=0.1;
-const SLOW=0.038;
+const OFF=0.11;
+const breath=()=>new Promise((go)=>setTimeout(go));
 
 export async function stage({places,ways,wide}){
 const stops=[...document.querySelectorAll('.stop')],
@@ -50,22 +46,21 @@ size=ruler(document.querySelector('.size')),
 says=[...document.querySelectorAll('.say')].map((e)=>({e,words:e.firstElementChild,shown:-1})),
 held=ask.has('u');
 let canvas=document.querySelector('.world'),
-light=null,
-c=null,
+screen=null,
 last=0,
 from=[],
 until=[],
 drawn=-1,
-point=null,
-late=0,
-frames=0,
-cut=1;
+point=null;
 
+let rolled=scrollY;
 const s={
 stops,
 time:0,
+speed:0,
 u:+(ask.get('u')??0),
 pointer:null,
+taps:[],
 still:calm||held,
 
 act(f){
@@ -80,35 +75,42 @@ show();
 };
 
 
-const sheet=(how)=>document.createElement('canvas').getContext('2d',how);
-async function sheets(){
-s.fire=sheet({alpha:false});
-try{
-light=ask.has('flat')?null:await lamp(canvas);
-}catch{
-light=null;
+async function begin(){
+if(level.now!=='full'){
+const{show:light}=await import('./light/show.js');
+const it=await light(canvas,s,{places}).catch((error)=>console.error(error));
+if(it)return it;
+fresh();
 }
-if(light){
-c=sheet({alpha:false});
-s.near=sheet();
-canvas.addEventListener('webglcontextlost',flat,{once:true});
-}else s.near=c=canvas.getContext('2d',{alpha:false})??flat();
+return(await full(canvas,s,{places,ways}))??(fresh(),full(canvas,s,{places,ways}));
 }
 
-function flat(){
+function fresh(){
 const other=canvas.cloneNode();
 canvas.replaceWith(other);
-light?.putAway();
-for(const q of[canvas,c?.canvas,s.near?.canvas])if(q)q.width=q.height=1;
 canvas=other;
 canvas.addEventListener('click',tapped);
-light=null;
-s.near=c=canvas.getContext('2d',{alpha:false});
-if(s.W){
-pixels();
-if(calm||held)show();
 }
-return c;
+
+const gone=()=>(level.now==='full'?level.down():simpler());
+
+async function simpler(){
+const[old,was]=[canvas,screen];
+if(!was||was.leaving)return;
+was.leaving=true;
+canvas=old.cloneNode();
+canvas.addEventListener('click',tapped);
+const next=await begin();
+was.putAway();
+old.replaceWith(canvas);
+screen=next;
+screen.gone=gone;
+screen.size();
+all.forEach((p)=>p.size(s));
+screen.sized?.();
+await screen.ready?.(s.u);
+if(calm||held)show();
+else run();
 }
 
 
@@ -130,6 +132,11 @@ r:Math.min(r.width,r.height)/2,
 });
 place.spots=place.marks.map(({x,y,r})=>({x,y,r}));
 place.scroll=undefined;
+
+place.cards=[...e.querySelectorAll('.talks p')].map((card)=>{
+const r=card.getBoundingClientRect();
+return{card,x:r.left,y:r.top+scrollY,w:r.width,h:r.height,at:null};
+});
 place.tall=s.H+(s.phone?until[i]-from[i]:0);
 place.free=room(e);
 const w=e.querySelector('.words').getBoundingClientRect();
@@ -147,23 +154,6 @@ return{x:0,y:0,w:s.W,h:Math.max(200,words.top-stop.getBoundingClientRect().top)}
 const x=words.left>s.W/2?0:words.right+gap;
 return{x,y:0,w:(x?s.W:words.left-gap)-x,h:s.H};
 }
-function pixels(){
-
-
-const moving=light?.basic&&!s.still;
-const ratio=Math.min(moving?1.2:2,devicePixelRatio||1);
-const area=moving?450000:light?.basic?870000:MOST;
-s.sharp=sceneRatio(s.W,s.H,ratio,1,area,4096)*cut;
-for(const q of new Set([canvas,c.canvas,s.near.canvas])){
-const width=Math.round(s.W*s.sharp),
-height=Math.round(s.H*s.sharp);
-if(q.width!==width)q.width=width;
-if(q.height!==height)q.height=height;
-}
-s.fire.canvas.width=light?Math.ceil(s.W/GLOW):1;
-s.fire.canvas.height=light?Math.ceil(s.H/GLOW):1;
-light?.size(s.W,s.H);
-}
 
 
 
@@ -180,16 +170,19 @@ const start=gap?foot:from[i];
 const end=gap?from[i+1]:foot;
 reading={i,gap,center,fraction:(center-start)/Math.max(1,end-start)};
 }
+function look(){
+s.W=innerWidth||390;
+s.H=canvas.clientHeight||innerHeight||700;
+s.phone=upright.matches;
+s.e=s.phone?Math.min(s.W/390,s.H/700,1.9):Math.max(0.5,Math.min(s.W/1440,s.H/900));
+}
+let ready=false;
 function fit(){
 const[W,H]=[innerWidth,canvas.clientHeight||innerHeight];
-if(!W||!H||(s.W===W&&s.H===H))return;
-const ready=!!s.W;
+if(!W||!H||(ready&&s.W===W&&s.H===H))return;
 const turn=reading&&W!==s.W;
-s.W=W;
-s.H=H;
-s.phone=upright.matches;
-s.e=s.phone?Math.min(W/390,H/700,1.9):Math.max(0.5,Math.min(W/1440,H/900));
-pixels();
+look();
+screen.size();
 measure();
 if(turn){
 const{i,gap,fraction}=reading;
@@ -204,10 +197,28 @@ stops.forEach((_,j)=>settle(j));
 all.forEach((p)=>p.size(s));
 if(!held)s.u=where();
 remember(true);
+screen.sized?.();
 if(ready){
 if(calm||held)s.run(1);
 else show();
 }
+ready=true;
+}
+
+
+async function settleIn(){
+look();
+screen.size();
+measure();
+for(const p of all){
+p.size(s);
+if(!held)await breath();
+}
+if(!held)s.u=where();
+remember(true);
+screen.sized?.();
+ready=true;
+fit();
 }
 
 
@@ -224,6 +235,9 @@ if(place.scroll===scrollY)return place;
 place.scroll=scrollY;
 place.lift=s.phone?Math.max(0,Math.min(until[i]-from[i],scrollY-from[i])):0;
 place.below=Math.max(0,from[i]-scrollY);
+place.over=scrollY-from[i];
+
+place.progress=(scrollY-from[i]+s.H*0.15)/(until[i]-from[i]+s.H*0.3);
 for(let n=0;n<place.spots.length;n++)place.spots[n].y=place.marks[n].y-scrollY;
 return place;
 }
@@ -231,6 +245,7 @@ return place;
 
 function move(dt){
 s.time+=dt;
+for(const q of s.taps)q.age+=dt;
 const i=Math.min(all.length-1,Math.floor(s.u+1e-4)),
 k=s.u-i;
 if(point&&(point.left-=dt)<0)point=null;
@@ -264,34 +279,36 @@ size(width(wide[i],k),1);
 }
 
 function shine(i){
-if(!plates[i]||!s.lamp)return;
+if(!s.lamp)return;
+if(!s.light)
+for(const q of all[i].cards){
+const x=Math.round(s.lamp[0]-q.x),
+y=Math.round(s.lamp[1]-q.y+scrollY);
+if(y<-s.H||y>s.H||(q.at&&Math.abs(q.at[0]-x)+Math.abs(q.at[1]-y)<3))continue;
+q.at=[x,y];
+const dx=q.w/2-x,
+dy=q.h/2-y,
+far=Math.hypot(dx,dy)||1,
+long=9+15*Math.min(1,260/far);
+q.card.style.cssText=`--lx:${x}px;--ly:${y}px;--sx:${((dx/far)*long).toFixed(1)}px;--sy:${((dy/far)*long).toFixed(1)}px`;
+}
+if(!plates[i])return;
 const{words,below,lift}=all[i];
 plates[i].style.setProperty('--lx',`${Math.round(s.lamp[0]-words.x)}px`);
 plates[i].style.setProperty('--ly',`${Math.round(s.lamp[1]-words.y-below+lift)}px`);
 }
+let left=false;
 function show(){
 drawn=s.u;
-c.setTransform(s.sharp,0,0,s.sharp,0,0);
-if(light)s.near.setTransform(s.sharp,0,0,s.sharp,0,0);
-s.fire.setTransform(1/GLOW,0,0,1/GLOW,0,0);
-s.fire.fillStyle='#000000';
-s.fire.fillRect(0,0,s.W,s.H);
-if(light)s.near.clearRect(0,0,s.W,s.H);
-s.mood=LIT.plain;
-s.lamp=s.hearth=s.flash=s.rush=null;
+if(left!==s.u>OFF)stops[0].classList.toggle('left',(left=!left));
 const i=Math.min(all.length-1,Math.floor(s.u+1e-4)),
 k=s.u-i;
 settle(i);
+if(k>0.001)settle(i+1);
 speak();
 readScale();
-if(k<=0.001){
-all[i].draw(c,s);
-shine(i);
-}else{
-settle(i+1);
-ways[i](c,s,k,places);
-}
-light?.draw({back:c.canvas,front:s.near.canvas,glow:s.fire.canvas},s,s.mood);
+screen.show(i,k>0.001?k:0);
+if(k<=0.001)shine(i);
 }
 function frame(t){
 const real=(t-last)/1000||0.016,
@@ -299,36 +316,48 @@ dt=Math.min(0.05,real);
 last=t;
 remember();
 const to=where();
+
+const quiet=level.now==='still'&&!point;
+if(quiet&&Math.abs(to-drawn)<1e-4&&scrollY===rolled)return clocked.rest?.();
+s.speed+=((scrollY-rolled)/s.H/Math.max(0.004,real)-s.speed)*Math.min(1,dt*12);
+rolled=scrollY;
 s.u=
 Math.abs(to-s.u)<0.0015||Math.abs(to-s.u)>1.6
 ?to
 :s.u+(to-s.u)*(1-Math.exp(-dt*SOFT));
-move(dt);
+move(quiet?0:dt);
 show();
-
-
-
-if(++frames>(light?.basic?5:12))
-late+=(Math.min(real,0.32)-late)*(frames<40?0.12:0.05);
-if(
-(frames>(light?.basic?18:40)&&late>HOPELESS&&light)||
-(frames>120&&late>SLOW&&(cut>0.55||light))
-){
-const less=!light||(late<HOPELESS&&cut>0.55);
-frames=late=0;
-if(less){
-cut*=0.72;
-pixels();
-}else flat();
-show();
-}
+clocked(t);
 }
 
-await sheets();
+let clocked=()=>{},
+stop=null;
+
+function run(){
+s.still=calm||held||level.now==='still';
+stop?.();
+clocked=watch();
+const spin=screen.pace?.(frame);
+stop=whileVisible(spin??frame,{
+resume(time){
+last=time;
+},
+pause(){
+spin?.cancel();
+clocked.rest?.();
+},
+});
+}
+
+await breath();
+look();
+screen=await begin();
+screen.gone=gone;
 const restore=bookmark('.stop',undefined,holdApp());
 document.documentElement.classList.add('lit');
 restore();
-fit();
+await breath();
+await settleIn();
 addEventListener('resize',fit);
 let long=document.body.offsetHeight;
 new ResizeObserver(()=>{
@@ -356,16 +385,22 @@ else s.run(SETTLED);
 
 function tapped(e){
 point={x:e.clientX,y:e.clientY,left:POINTED};
-const i=Math.round(s.u);
-if(Math.abs(s.u-i)<0.02){
+const i=Math.round(s.u),
+there=Math.abs(s.u-i)<0.02;
+
+if(s.taps.length===TAPS)s.taps.shift();
+const up=there&&all[i]!==places.space?settle(i).lift:0;
+s.taps.push({at:there?i:-1,x:e.clientX,y:e.clientY+up,age:0});
+if(there){
 const place=settle(i);
 s.act(()=>place.tap?.(e.clientX,e.clientY+(place===places.space?0:place.lift)));
 }
 }
 canvas.addEventListener('click',tapped);
 
+level.on(simpler);
 if(held){
-window.photograph=(u,warm=20)=>{
+window.photograph=async(u,warm=20)=>{
 if(u>=stops.length)return;
 const i=Math.floor(u);
 s.u=u;
@@ -373,35 +408,19 @@ scrollTo({
 top:u===i?from[i]:until[i]+(u-i)*(from[i+1]-until[i]),
 behavior:'instant',
 });
+await screen.ready?.(u,true);
 s.run(warm);
 };
-window.photograph(s.u,+(ask.get('warm')??20));
+await window.photograph(s.u,+(ask.get('warm')??20));
 document.title+=' ready';
 }else if(calm){
+await screen.ready?.(s.u,true);
 s.run(SETTLED);
 addEventListener('scroll',stillFrame,{passive:true});
 }else{
-
-
-let spin=light?.pace(frame);
+await screen.ready?.(s.u);
 show();
-whileVisible(
-(time)=>{
-if(!light&&spin){
-spin.cancel();
-spin=null;
-}
-(spin??frame)(time);
-},
-{
-resume(time){
-last=time;
-},
-pause(){
-spin?.cancel();
-},
-},
-);
+run();
 }
 window.world=s;
 return s;

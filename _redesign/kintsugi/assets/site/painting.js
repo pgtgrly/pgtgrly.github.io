@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A flowered rim and a deep blue well. The same name is printed on the
 // page in ordinary type until the plate is ready to be set on the bench.
-import { paper, place, random, TAU, line, min, bloom, oval, spray } from './paintbox.js';
+import { proof, place, random, TAU, line, min, bloom, oval, spray } from './paintbox.js';
 import {
   ring,
   pool,
@@ -106,7 +106,7 @@ export function charger() {
     1792,
     Math.max(924, Math.round(min(innerWidth, innerHeight) * min(2, devicePixelRatio || 1) * 1.52)),
   );
-  return paper(
+  return proof(
     1600,
     1600,
     (c) => {

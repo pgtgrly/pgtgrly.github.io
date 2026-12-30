@@ -1,5 +1,6 @@
 {
   "desktop": { "first": 2.5, "fps": 55, "worst": 50, "triangles": 1500000, "download": 1500000 },
   "phone": { "first": 4, "fps": 40, "worst": 80, "triangles": 600000, "download": 1500000 },
+  "light": { "first": 4, "fps": 28, "worst": 100, "triangles": 200000, "download": 900000, "slowed": 6, "words": 1, "loading": 300, "scrolling": 150, "dots": 0.7, "sheet": 0.1, "copied": 0.1, "memory": 8, "rest": 95 },
   "files": { "picture": 300000, "icon": 5000, "font": 60000, "fonts": 160000 }
 }

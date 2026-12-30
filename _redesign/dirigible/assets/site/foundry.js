@@ -173,7 +173,7 @@ export function gauge(s) {
 }
 export function mount(w, h, paint, limit = 1) {
   const print = document.createElement('canvas');
-  const ink = print.getContext('2d', { willReadFrequently: true });
+  const ink = print.getContext('2d');
   let current;
   function refresh() {
     current = min(limit, density);

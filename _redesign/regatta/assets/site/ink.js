@@ -29,7 +29,7 @@ export function gauge(s) {
 }
 export function print(w, h, draw, limit = 1, centre = 0, cells = 1) {
   const sheet = document.createElement('canvas');
-  const c = sheet.getContext('2d', { willReadFrequently: true });
+  const c = sheet.getContext('2d');
   let sampled;
   function expose() {
     sampled = min(limit, density);

@@ -53,9 +53,12 @@ export function round(c, x, y, r0, r1, ...colours) {
   return g;
 }
 
-/* ---- shapes ---- */
+/* ---- shapes ----
+   `c` is a plain canvas, or at the light level a pen (light/pen.js), which has `stamp` and lays down cut-outs instead. Only what
+   goes through these functions can be drawn with both. */
 export function disc(c, x, y, r, colour) {
   if (r <= 0) return;
+  if (c.stamp) return c.stamp.disc(x, y, r, colour);
   c.fillStyle = colour;
   c.beginPath();
   c.arc(x, y, r, 0, TAU);
@@ -63,6 +66,7 @@ export function disc(c, x, y, r, colour) {
 }
 export function oval(c, x, y, a, b, colour, turn = 0) {
   if (a <= 0 || b <= 0) return;
+  if (c.stamp) return c.stamp.oval(x, y, a, b, colour, turn);
   c.fillStyle = colour;
   c.beginPath();
   c.ellipse(x, y, a, b, turn, 0, TAU);
@@ -70,6 +74,7 @@ export function oval(c, x, y, a, b, colour, turn = 0) {
 }
 export function slab(c, x, y, w, h, r, colour) {
   if (w <= 0 || h <= 0) return;
+  if (c.stamp) return c.stamp.slab(x, y, w, h, r, colour);
   c.fillStyle = colour;
   c.beginPath();
   c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
@@ -77,6 +82,7 @@ export function slab(c, x, y, w, h, r, colour) {
 }
 export function ring(c, x, y, r, width, colour) {
   if (r <= 0) return;
+  if (c.stamp) return c.stamp.ring(x, y, r, width, colour);
   c.strokeStyle = colour;
   c.lineWidth = width;
   c.beginPath();
@@ -85,6 +91,7 @@ export function ring(c, x, y, r, width, colour) {
 }
 // a line through points with round ends
 export function line(c, points, width, colour) {
+  if (c.stamp) return c.stamp.line(points, width, colour);
   c.strokeStyle = colour;
   c.lineWidth = width;
   c.lineCap = c.lineJoin = 'round';
@@ -94,6 +101,13 @@ export function line(c, points, width, colour) {
 }
 // a soft bend from one place to another, by way of a third
 export function bend(c, [ax, ay], [mx, my], [bx, by], width, colour) {
+  if (c.stamp) {
+    const at = (k) => [
+      (1 - k) ** 2 * ax + 2 * k * (1 - k) * mx + k * k * bx,
+      (1 - k) ** 2 * ay + 2 * k * (1 - k) * my + k * k * by,
+    ];
+    return c.stamp.line([0, 0.25, 0.5, 0.75, 1].map(at), width, colour);
+  }
   c.strokeStyle = colour;
   c.lineWidth = width;
   c.lineCap = 'round';
@@ -125,6 +139,11 @@ export function lump(x, y, r, seed, { wild = 0.12, n = 9, time = 0, flat = 1 } =
 
 /* ---- shading: the one side of a shape that the light doesn't reach, as a clean crescent ---- */
 export function shaded(c, x, y, r, base, dark, bright, { from = -0.75, lit = 1 } = {}) {
+  if (c.stamp) {
+    disc(c, x, y, r, dark);
+    disc(c, x - r * 0.1, y - r * 0.12, r * 0.86, base);
+    return;
+  }
   disc(c, x, y, r, base);
   c.save();
   c.beginPath();
@@ -148,16 +167,28 @@ export function shaded(c, x, y, r, base, dark, bright, { from = -0.75, lit = 1 }
   c.restore();
 }
 
-// light around something small, in steps
+// light around something small. `steps` layers of it, each `strength`, if they all lay on top of each other
 export function glow(c, x, y, r, colour, { steps = 4, strength = 0.16, far = 3.2 } = {}) {
-  c.fillStyle = thin(colour, strength);
-  for (let i = steps; i > 0; i--) {
-    c.beginPath();
-    c.arc(x, y, r * mix(1, far, i / steps), 0, TAU);
-    c.fill();
-  }
+  if (r <= 0 || strength <= 0) return;
+  const most = 1 - (1 - strength) ** steps;
+  if (c.stamp) return c.stamp.glow(x, y, r * far, colour, most);
+  const g = c.createRadialGradient(x, y, 0, x, y, r * far),
+    edge = 1 / far;
+  g.addColorStop(0, thin(colour, most));
+  for (const [k, much] of [
+    [0, 1],
+    [0.3, 0.5],
+    [0.6, 0.17],
+    [1, 0],
+  ])
+    g.addColorStop(mix(edge, 1, k), thin(colour, most * much));
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(x, y, r * far, 0, TAU);
+  c.fill();
 }
 export function twinkle(c, x, y, r, colour) {
+  if (c.stamp) return c.stamp.twinkle(x, y, r, colour);
   c.fillStyle = colour;
   c.beginPath();
   for (let i = 0; i < 4; i++) {
@@ -176,6 +207,38 @@ export function eyes(c, x, y, r, gap, colour, time = 0, { look = [0, 0], shut = 
     if (blink) slab(c, ex - r, ey - r * 0.2, r * 2, r * 0.45, r, colour);
     else oval(c, ex, ey, r * 0.82, r, colour);
   }
+}
+
+/* ---- a thing that always looks the same ----
+   `paint` draws it one unit big around 0, 0, and `box` says how far it reaches: how wide, how high, and where its middle is. A pen
+   paints it once for each `key`, and all its `poses`. A canvas draws it every time, or stamps it when there are hundreds: `keep`
+   is how many px big it is then painted. `like` names a family: until a pen has painted this one, it shows another of them. */
+export function figure(
+  c,
+  key,
+  box,
+  paint,
+  x,
+  y,
+  size,
+  { turn = 0, flip = false, wide = 1, tall = 1, keep = 0, pose = 0, poses = 1, like = '' } = {},
+) {
+  if (c.stamp)
+    return c.stamp.figure(key, box, paint, x, y, size, { turn, flip, wide, tall, keep, pose, poses, like });
+  c.save();
+  c.translate(x, y);
+  if (turn) c.rotate(turn);
+  c.scale(flip ? -size * wide : size * wide, size * tall);
+  if (keep) {
+    const [w, h, bx = 0, by = 0] = box,
+      side = Math.max(w, h);
+    const sheet = stamp(`${key} ${pose}`, side, keep / side, (q) => {
+      q.translate(-bx, -by);
+      paint(q, pose);
+    });
+    c.drawImage(sheet, bx - side / 2, by - side / 2, side, side);
+  } else paint(c, pose);
+  c.restore();
 }
 
 /* ---- things there are hundreds of are painted once and then stamped ---- */

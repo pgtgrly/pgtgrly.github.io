@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first place: the middle of the Sun. The name is the hottest thing in it, and everything else is lit by the name.
 import person from './words.js';
-import { TAU, between, clamp, dice, disc, line, mix, ring, step, thin } from './draw.js';
+import { TAU, between, blend, clamp, dice, disc, line, mix, ring, step, thin } from './draw.js';
+import { bokeh, linear, orb, plate } from './finish.js';
 import { write } from './letters.js';
-import { Gas, inkOf } from './gas.js';
+import { Gas, KINDS, inkOf } from './gas.js';
 import { chain } from './chain.js';
 import { LIT, blended } from './moods.js';
 import { light, trail } from './light.js';
@@ -12,26 +13,34 @@ import { botch, shades } from './botch.js';
 import { fetch } from './fetch.js';
 
 const THICK = 0.31; // of a letter's height: the line the name is drawn with
-// how far each step of the heat reaches from the letters, and its colour
+// how far the heat reaches from the letters, and its colour there. In between it runs from one to the next
 const HEAT = [
-  [7.4, '#380e4c'],
-  [5.6, '#4a1253'],
-  [4.2, '#64175b'],
-  [3.1, '#86195c'],
-  [2.25, '#ad2356'],
-  [1.6, '#d3344a'],
-  [1.12, '#ee5038'],
-  [0.78, '#fb7a2e'],
-  [0.55, '#ffa434'],
-  [0.4, '#ffd257'],
+  [8.4, '#2b0d5a'],
+  [6.6, '#3d1068'],
+  [5, '#5c1474'],
+  [3.7, '#8a1a70'],
+  [2.7, '#b8245f'],
+  [1.9, '#dc3a4e'],
+  [1.3, '#f55a38'],
+  [0.86, '#ff8430'],
+  [0.58, '#ffb03c'],
+  [0.42, '#ffdc6e'],
 ];
+const FINER = 4; // strokes from one of them to the next
 const BUMP = 0.2; // seconds from one bump to the next
 const TAIL = 26; // bumps that can still be seen
 const WAKE = 0.6; // seconds until the light has opened its eyes and hits something
+// the ones close by: where, how big, how much nearer than the rest, and which kind
+const CLOSE = [
+  [-0.015, 0.47, 0.12, 0.1, 1],
+  [1.025, 0.36, 0.14, 0.13, 0],
+  [0.6, 1.06, 0.12, 0.12, 1],
+];
 const SETTLE = 0.3; // seconds that a lit point is still brighter than it will be
 
 export class Sun {
   size(s) {
+    this.stage = s;
     const text = write(person.name.toUpperCase().split(/\s+/)),
       wide = text.w + THICK,
       high = text.h + THICK;
@@ -55,7 +64,7 @@ export class Sun {
       gap = 22 * s.e;
     this.scale = clamp(Math.sqrt(area) / 1130, 0.62, 1.25);
     this.gas = new Gas({
-      count: Math.round(clamp(area / 1750, 210, 800)),
+      count: s.light ? 150 : Math.round(clamp(area / 1750, 210, 800)),
       W: s.W * 1.08,
       H: s.H * 1.3,
       letters: this.ink,
@@ -66,7 +75,7 @@ export class Sun {
         w: w.w / 2 + gap,
         h: w.h / 2 + gap * 0.7,
       },
-      scale: this.scale,
+      scale: this.scale * (s.light ? 1.12 : 1),
       roof: (s.phone ? 88 : 60) - this.y, // the links at the top have a clear sky
     });
     // fire leaves a letter only on a side where there is nothing but gas
@@ -118,9 +127,11 @@ export class Sun {
     }
   }
 
-  // the bang once more, for whoever comes back
-  again() {
-    this.age = this.whole - 0.01;
+  // dark again, and then the whole chain once more: at the end of the way back
+  relight() {
+    this.hit = null; // it is timed by the age that begins again here
+    this.sparks = [];
+    this.age = WAKE * 0.8;
   }
   // is this place at least so far from the letters? `far` is in letters' heights
   clear(x, y, far) {
@@ -223,23 +234,44 @@ export class Sun {
   }
 
   // `grow` is how much of it there is, from nothing to 1
-  heat(c, time, grow = 1) {
+  heat(c, time, grow = 1, finer = FINER) {
     c.lineCap = c.lineJoin = 'round';
-    HEAT.forEach(([wide, colour], i) => {
-      c.strokeStyle = colour;
-      c.lineWidth = this.n * wide * (1 + 0.035 * Math.sin(time * 1.5 + i * 0.75)) * grow;
+    for (let i = 0; i <= (HEAT.length - 1) * finer; i++) {
+      const [n, k] = [Math.floor(i / finer), (i % finer) / finer],
+        [wide, colour] = HEAT[n],
+        [next, other] = HEAT[n + 1] ?? HEAT[n];
+      c.strokeStyle = blend(colour, other, k);
+      c.lineWidth =
+        this.n * mix(wide, next, k) * (1 + 0.035 * Math.sin(time * 1.5 + (i / finer) * 0.75)) * grow;
       c.stroke(this.paths);
+    }
+  }
+  // the same at rest, painted once. It breathes as a whole
+  warmth(c, s, time, swell) {
+    const sheet = plate('heat', s.W, s.H, 0.6, (q) => {
+      q.fillStyle = PAGE;
+      q.fillRect(0, 0, s.W, s.H);
+      q.translate(this.x, this.y);
+      this.heat(q, 0);
     });
+    const k = swell * (1.012 + 0.012 * Math.sin(time * 1.5));
+    c.drawImage(sheet, -this.x * k, -this.y * k, s.W * k, s.H * k);
   }
 
   name(c) {
+    const n = this.n,
+      h = n * 1.4;
     c.lineCap = c.lineJoin = 'round';
-    c.strokeStyle = '#fff3c2';
-    c.lineWidth = this.n * THICK;
-    c.stroke(this.paths);
-    c.strokeStyle = '#fffdf4';
-    c.lineWidth = this.n * THICK * 0.68;
-    c.stroke(this.paths);
+    for (const [wide, top, low] of [
+      [1.1, '#ffd070', '#ffb648'],
+      [1, '#fff6d0', '#ffe08a'],
+      [0.74, '#ffffff', '#fff6d6'],
+      [0.36, '#ffffff', '#ffffff'],
+    ]) {
+      c.strokeStyle = linear(c, 0, -h, 0, h, [0, top], [1, low]);
+      c.lineWidth = n * THICK * wide;
+      c.stroke(this.paths);
+    }
   }
   // the same while it is catching: every point lights two more
   catching(c, fire) {
@@ -271,34 +303,41 @@ export class Sun {
 
   // loops of fire that leave a letter and come back to it
   loops(c, time) {
+    this.burning(time, ({ x, y, way }, side, grow) => this.arch(c, x, y, way, side, grow));
+  }
+  // `put` is called for each loop that burns: where it leaves the letter, which way it goes, and how far it is up
+  burning(time, put) {
     for (const a of this.arches) {
       const life = ((time * 0.16 + a.at) % 1.6) / 1.6,
         turn = Math.floor((time * 0.16 + a.at) / 1.6),
-        { x, y, way, side } = this.hearths[Math.floor(dice(a.i * 13 + turn * 3.7) * this.hearths.length)],
-        grow = Math.sin(clamp(life * 1.25) * Math.PI),
-        far = this.n * (0.2 + 0.36 * grow),
-        base = this.n * 0.2;
-      if (grow < 0.05) continue;
-      const foot = (k) => [
-          x + Math.cos(side) * this.n * 0.13 + Math.cos(way) * base * k,
-          y + Math.sin(side) * this.n * 0.13 + Math.sin(way) * base * k,
-        ],
-        top = (k) => [
-          x + Math.cos(side) * far * 1.5 + Math.cos(way) * base * k * 1.7,
-          y + Math.sin(side) * far * 1.5 + Math.sin(way) * base * k * 1.7,
-        ];
-      for (const [w, colour] of [
-        [0.21, '#ff8a2c'],
-        [0.135, '#ffd35a'],
-        [0.06, '#fffbe0'],
-      ]) {
-        c.strokeStyle = colour;
-        c.lineWidth = this.n * w * (0.4 + 0.6 * grow);
-        c.beginPath();
-        c.moveTo(...foot(-1));
-        c.bezierCurveTo(...top(-1), ...top(1), ...foot(1));
-        c.stroke();
-      }
+        hearth = this.hearths[Math.floor(dice(a.i * 13 + turn * 3.7) * this.hearths.length)],
+        grow = Math.sin(clamp(life * 1.25) * Math.PI);
+      if (grow >= 0.05 && hearth) put(hearth, hearth.side, grow);
+    }
+  }
+  arch(c, x, y, way, side, grow) {
+    const far = this.n * (0.2 + 0.36 * grow),
+      base = this.n * 0.2,
+      foot = (k) => [
+        x + Math.cos(side) * this.n * 0.13 + Math.cos(way) * base * k,
+        y + Math.sin(side) * this.n * 0.13 + Math.sin(way) * base * k,
+      ],
+      top = (k) => [
+        x + Math.cos(side) * far * 1.5 + Math.cos(way) * base * k * 1.7,
+        y + Math.sin(side) * far * 1.5 + Math.sin(way) * base * k * 1.7,
+      ];
+    for (const [w, colour] of [
+      [0.21, '#ff8a2c'],
+      [0.135, '#ffd35a'],
+      [0.06, '#fffbe0'],
+    ]) {
+      c.strokeStyle = colour;
+      c.lineWidth = this.n * w * (0.4 + 0.6 * grow);
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(...foot(-1));
+      c.bezierCurveTo(...top(-1), ...top(1), ...foot(1));
+      c.stroke();
     }
   }
 
@@ -320,7 +359,8 @@ export class Sun {
       q.translate(x, y);
       q.scale(z, z);
     }
-    if (lit > 0.35) this.heat(c, time, ((lit - 0.35) / 0.65) ** 1.5 * swell);
+    if (since > 0 && z === 1) this.warmth(c, s, time, swell);
+    else if (lit > 0.35) this.heat(c, time, ((lit - 0.35) / 0.65) ** 1.5 * swell, 2);
     // the bang that the last letter makes
     if (since > 0 && since < 1.4)
       for (const [wait, wide, colour] of [
@@ -375,6 +415,7 @@ export class Sun {
     near.translate(-this.x, -this.y);
     this.waiting(near, s);
     for (const q of new Set([c, near, fire])) q.restore();
+    if (z === 1) this.close(near, s);
     // what it lights
     const put = ([px, py]) => [x + px * z, y + py * z],
       bang = since > 0 ? 1.5 * Math.exp(-2.6 * since) : 0,
@@ -384,6 +425,22 @@ export class Sun {
     s.lamp = [...put(at), 1.3 * step(-0.1, 0.25, this.age), this.n * 0.3 * z];
     s.hearth = [x, y, lit ** 2 * (0.85 + 0.05 * Math.sin(time * 3) + bang)];
     if (k > 0) s.flash = [...put([hit.x, hit.y]), k * k * 2.2, this.n * 0.3];
+  }
+  // a few that are nearly in your face, and out of focus. They give way to the pointer, and to the page as it moves
+  close(c, s) {
+    const m = Math.min(s.W, s.H * 1.2),
+      t = s.time,
+      [px, py] = s.pointer ? [s.pointer[0] / s.W - 0.5, s.pointer[1] / s.H - 0.5] : [0, 0];
+    CLOSE.forEach(([x, y, r, deep, kind], i) =>
+      bokeh(
+        c,
+        x * s.W + (Math.sin(t * 0.21 + i * 2) * 0.03 - px * deep) * m,
+        y * s.H + (Math.cos(t * 0.17 + i * 3) * 0.03 - py * deep) * m - (this.lift ?? 0) * deep * 6,
+        r * m,
+        KINDS[kind].tones,
+        0.96 * step(0.2, 1.4, this.age - this.whole),
+      ),
+    );
   }
   burst({ age, near, fire: order }, [c, front, fire]) {
     for (const { i, t, from } of order) {
@@ -410,21 +467,28 @@ export class Sun {
   }
 
   // Botch has been here before. He brought a chair
+  chair(s) {
+    const size = s.phone ? Math.min(s.W * 0.27, s.H * 0.145) : Math.min(s.H * 0.255, s.W * 0.165);
+    return { size, x: s.W * (s.phone ? 0.8 : 0.89), y: s.H * (s.phone ? 0.665 : 0.885) };
+  }
   waiting(c, s) {
-    const size = s.phone ? Math.min(s.W * 0.27, s.H * 0.145) : Math.min(s.H * 0.255, s.W * 0.165),
-      x = s.phone ? s.W * 0.8 : s.W * 0.89,
-      y = s.phone ? s.H * 0.665 : s.H * 0.885;
+    const { size, x, y } = this.chair(s);
     c.save();
     c.translate(x, y + Math.sin(s.time * 0.9) * size * 0.02);
     // a big slow ball to stand on
-    disc(c, 0, size * 0.62, size * 0.66, '#8f2450');
-    c.save();
-    c.beginPath();
-    c.arc(0, size * 0.62, size * 0.66, 0, TAU);
-    c.clip();
-    disc(c, -size * 0.13, size * 0.5, size * 0.66, '#c93a55');
-    disc(c, -size * 0.22, size * 0.42, size * 0.6, '#e2555a');
-    c.restore();
+    orb(c, 0, size * 0.62, size * 0.66, ['#ff5a72', '#a8246a', '#ffc49a'], {
+      way: -2.3,
+      back: '#d8406a',
+      shine: 0.5,
+    });
+    for (const [u, v, r] of [
+      [0.3, 0.42, 0.07],
+      [-0.28, 0.78, 0.1],
+      [0.12, 0.86, 0.05],
+    ]) {
+      disc(c, u * size, v * size, r * size, thin('#7a1a5c', 0.4));
+      disc(c, u * size + r * size * 0.14, v * size + r * size * 0.16, r * size * 0.84, thin('#e84a72', 0.8));
+    }
     parasol(c, size, s.time, -0.2);
     chair(c, size);
     botch(c, {
@@ -461,7 +525,10 @@ export function parasol(c, z, time, at = -0.42) {
   const r = z * 0.62,
     y = -z * 1.12;
   for (let i = 0; i < 6; i++) {
-    c.fillStyle = i % 2 ? '#fff0cf' : '#ff5f6d';
+    c.fillStyle =
+      i % 2
+        ? linear(c, -r, 0, r, 0, [0, '#fffbea'], [0.5, '#ffe9c4'], [1, '#c99ab8'])
+        : linear(c, -r, 0, r, 0, [0, '#ff8d86'], [0.45, '#ff5467'], [1, '#b0286a']);
     c.beginPath();
     c.moveTo(0, y - r * 0.55);
     c.quadraticCurveTo(-r + (i * r) / 3 + (i < 3 ? -r * 0.05 : 0), y - r * 0.5, -r + (i * r) / 3, y);

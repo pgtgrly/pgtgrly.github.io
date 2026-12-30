@@ -169,7 +169,7 @@ export function channel() {
   // Rock it against a second set of ripples. Keep the nearer shafts,
   // schools and sediment in focus on the main sheet.
   const skyward = document.createElement('canvas');
-  const under = skyward.getContext('2d', { alpha: false, willReadFrequently: true });
+  const under = skyward.getContext('2d', { alpha: false });
   function light(c, W, H, wide, deep) {
     const res = min(1, Math.sqrt((low ? 118000 : 198000) / (W * H)));
     const w = 48 * Math.ceil((W * res) / 48),

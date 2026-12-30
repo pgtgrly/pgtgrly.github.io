@@ -1,13 +1,14 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The crowd inside the Sun: some hundreds of balls that push each other about and flow around the letters and the words.
 // A piece of light gets through it the way it really does, one bump at a time.
-import { TAU, between, clamp, dice, disc, eyes, stamp } from './draw.js';
+import { TAU, between, clamp, dice, eyes, stamp } from './draw.js';
+import { orb } from './finish.js';
 import { along } from './letters.js';
 
-const KINDS = [
-  { name: 'hydrogen', r: [8, 13], share: 0.6, tones: ['#ff7b3d', '#d93a46', '#ffc27a'] },
-  { name: 'helium', r: [15, 21], share: 0.2, tones: ['#ff4f7b', '#b3265f', '#ffb0a6'] },
-  { name: 'electron', r: [3.4, 4.8], share: 0.2, tones: ['#ffd95a', '#ff9f33', '#fffbe0'] },
+export const KINDS = [
+  { name: 'hydrogen', r: [8, 13], share: 0.6, tones: ['#ff8238', '#d12c5e', '#ffe39a'] },
+  { name: 'helium', r: [15, 21], share: 0.2, tones: ['#ff4a86', '#96207c', '#ffc4c0'] },
+  { name: 'electron', r: [3.4, 4.8], share: 0.2, tones: ['#ffe25a', '#ff9430', '#ffffff'] },
 ];
 const FIELD = 14; // px between two places where the push of the letters is known
 const LEAN = -2.2; // where the bright side of a ball is painted: up and to the left
@@ -194,6 +195,8 @@ export class Gas {
     z = 1,
     { window: [x, y, w, h] = [-1e9, -1e9, 2e9, 2e9], rest = false } = {},
   ) {
+    // one call puts a ball in its place, turned: there can be four thousand of them in a picture
+    const { a: m, e: ox, f: oy } = c.getTransform();
     for (const b of this.balls) {
       const bx = rest ? b.home[0] : b.x,
         by = rest ? b.home[1] : b.y;
@@ -204,34 +207,26 @@ export class Gas {
         dy = ly - by,
         near = 1 / (1 + (dx * dx + dy * dy) / 9e4),
         way = Math.atan2(dy * near - by * 0.0009 * this.name, dx * near - bx * 0.0004 * this.name);
-      c.save();
-      c.translate(bx, by);
-      c.rotate(way - LEAN + (b.kind.name === 'helium' ? Math.sin(b.turn) * 0.4 : 0));
+      const turn = way - LEAN + (b.kind.name === 'helium' ? Math.sin(b.turn) * 0.4 : 0),
+        [cos, sin] = [Math.cos(turn) * m, Math.sin(turn) * m];
+      c.setTransform(cos, sin, -sin, cos, ox + bx * m, oy + by * m);
       c.drawImage(sheet, -size / 2, -size / 2, size, size);
-      c.restore();
-      if (b.face && z > 0.4)
-        eyes(c, bx, by - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
-          look: [clamp(dx / 200, -1, 1), clamp(dy / 200, -1, 1)],
-        });
+      if (!b.face || z <= 0.4) continue;
+      c.setTransform(m, 0, 0, m, ox, oy);
+      eyes(c, bx, by - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
+        look: [clamp(dx / 200, -1, 1), clamp(dy / 200, -1, 1)],
+      });
     }
+    c.setTransform(m, 0, 0, m, ox, oy);
   }
 }
 
-const ball = (c, x, y, r, [base, dark, bright]) => {
-  disc(c, x, y, r, dark);
-  c.save();
-  c.beginPath();
-  c.arc(x, y, r, 0, TAU);
-  c.clip();
-  disc(c, x - r * 0.22, y - r * 0.24, r, base);
-  c.restore();
-  disc(c, x - r * 0.42, y - r * 0.45, r * 0.2, bright);
-};
-const PAINT = {
+const ball = (c, x, y, r, tones) => orb(c, x, y, r, tones, { way: LEAN });
+export const PAINT = {
   hydrogen: (c, r, tones) => ball(c, 0, 0, r, tones),
   electron: (c, r, tones) => ball(c, 0, 0, r, tones),
   helium(c, r, tones) {
-    const other = ['#ff9a4d', '#e0553f', '#ffe0a8'];
+    const other = ['#ffa040', '#d8414e', '#fff0b0'];
     [
       [1, 1],
       [1, -1],

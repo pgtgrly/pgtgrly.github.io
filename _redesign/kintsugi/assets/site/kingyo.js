@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Summer. Two fantails under a collar of floating plum flowers.
-import { wash, oval, place, paper, line, brush, PI, cos, sin, random } from './paintbox.js';
+import { wash, oval, place, proof, line, brush, PI, cos, sin, random } from './paintbox.js';
 import { dark, cobalt, milk, gold, red, blossom, willow } from './brushwork.js';
 const orange = '#ee4c21',
   bright = '#ffa438',
@@ -49,7 +49,7 @@ function fish(c, light) {
   line(c, 'M96 -1Q86 -4 83 4', dark, 2);
 }
 export function shoal() {
-  return paper(
+  return proof(
     2048,
     704,
     (c) => {
@@ -103,7 +103,7 @@ export function shoal() {
 
 // A strip of washi. A single arc of leaves follows the curl of the paper.
 export function tanzaku() {
-  return paper(
+  return proof(
     288,
     860,
     (c) => {

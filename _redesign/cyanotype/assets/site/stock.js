@@ -126,7 +126,7 @@ export function stock() {
     c.putImageData(g, 0, 0);
   });
   const frame = document.createElement('canvas');
-  const c = frame.getContext('2d', { willReadFrequently: true });
+  const c = frame.getContext('2d');
   let speck;
   function fit(s) {
     const { W, H } = s;

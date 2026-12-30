@@ -32,7 +32,7 @@ function lane([a, b, height, speed]) {
 export function refraction() {
   const image = document.createElement('canvas');
   image.width = image.height = SIDE;
-  const c = image.getContext('2d', { willReadFrequently: true });
+  const c = image.getContext('2d');
   const pixels = c.createImageData(SIDE, SIDE);
   for (let j = 0; j < SIZE; j++) {
     pixels.data[4 * j] = 207;

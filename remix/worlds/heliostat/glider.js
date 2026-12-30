@@ -1,9 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{PI,TAU,min,sin,cos,ease}from'/remix/parts/paintbox.js';
+import{PI,TAU,sin,cos}from'/remix/parts/paintbox.js';
 import{mount,place,stay}from'./rig.js';
-import{shadow,steel,bronze,ceramic,ember,sky,flare}from'./valley.js';
+import{shadow,steel,bronze,ceramic,ember,sky,flare}from'./solids.js';
 
 function motor(d,wing,t,side){
 const p=mount(wing,side*166,7,54);
@@ -64,40 +64,28 @@ place(d.cube,tail,ceramic,0,123,-44,29,28,89,-0.47);
 place(d.hub,tail,sky,0,165,-68,16,15,17,0,0,0,2);
 }
 
-export function flight(d){
-let previous=-6,
-west=true;
-function tap(s){
-previous=s.t;
-west=!west;
-}
-function draw(s,f,y){
-const h=s.narrow?f.h:s.H;
-const k=min(f.w/1140,h/893);
-const u=s.calm?1:ease((s.t-previous)/2.31);
-const bank=sin(u*PI);
-const dir=(west?1:-1)*(2*u-1);
-const t=s.t;
+
+export function glider(d,at,t,bank,dir){
 const root=mount(
 null,
-f.x-s.W*0.5+k*(28*dir+131*bank*dir),
-s.H*0.5-y+k*(26*cos(t*1.4)+112*bank),
-0,
-k*(0.97-0.19*bank),
-0.39-0.24*bank,
--0.52*dir-0.066*sin(t),
-dir*0.37+0.086*sin(t*0.87)+bank*0.56,
+at.x,
+at.y,
+at.z,
+at.k,
+0.36-0.24*bank+(at.climb??0),
+-0.5*dir-0.066*sin(t),
+dir*0.3+0.086*sin(t*0.87)+bank*0.56,
 );
 cabin(d,root);
 for(const side of[-1,1]){
 wing(d,root,t,side);
-const hue=side===1?sky:0xff8562;
-const out=mount(root,side*461,83,-53);
-for(let j=0;j<17;j++){
-const a=j/17,
-b=(j+1)/17;
-const left=(v)=>side*37*v+24*v*sin(t*2+v*9);
-const rise=(v)=>-124*v+48*v*sin(t*1.74+5*v);
+const out=mount(root,side*461,83,-53),
+hue=side===1?0xffe9b8:0xffb27a;
+const left=(v)=>side*37*v+24*v*sin(t*2+v*9),
+rise=(v)=>-124*v+48*v*sin(t*1.74+5*v);
+for(let j=0;j<12;j++){
+const a=j/12,
+b=(j+1)/12;
 stay(
 d.peg,
 out,
@@ -113,6 +101,5 @@ rise(b),
 );
 }
 }
-}
-return{draw,tap};
+return root;
 }

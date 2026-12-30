@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small things in the jar. Each set has its own motion. Only the
 // spelling tiles need new glaze, and only while that app is in sight.
-import { cos, sin, ease, TAU, PI, min, paper, wash } from './paintbox.js';
+import { cos, sin, ease, TAU, PI, min, proof, wash } from './paintbox.js';
 import { tilesFor } from './words.js';
 import { pose } from './pose.js';
 import { cushion } from './mould.js';
@@ -13,7 +13,7 @@ const china = [0.831, 0.933, 0.992],
   peach = [1, 0.626, 0.39],
   jade = [0.078, 0.415, 0.459];
 function brush(letter, late) {
-  return paper(108, 108, (c) => {
+  return proof(108, 108, (c) => {
     c.fillStyle = late ? '#8b2f1b' : '#fcdf91';
     c.fillRect(0, 0, 108, 108);
     c.beginPath();

@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{brush,line,place,oval,paper,random,sin,cos,wash,PI}from'/remix/parts/paintbox.js';
+import{brush,line,place,oval,proof,random,sin,cos,wash,PI}from'/remix/parts/paintbox.js';
 import{dark,milk,cobalt,gold,red,blossom}from'./brushwork.js';
 
 function plumage(c,underside){
@@ -68,7 +68,7 @@ c.stroke();
 }
 }
 export function flight(){
-return paper(
+return proof(
 1960,
 896,
 (c)=>{

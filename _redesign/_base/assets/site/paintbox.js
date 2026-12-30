@@ -9,17 +9,26 @@ export function random(seed) {
 export const clip = (x) => min(1, max(0, x));
 export const mix = (a, b, t) => a + (b - a) * t;
 export const ease = (t) => clip(t) ** 2 * (3 - 2 * clip(t));
-export function paper(w, h, paint, d = 1) {
+function tiled(w, h, paint, d, options) {
   const tile = document.createElement('canvas');
   tile.width = Math.ceil(w * d);
   tile.height = Math.ceil(h * d);
-  // Each tile is painted once, then repeatedly sampled (including the title's alpha mask).
-  // Keep the small scratch surfaces out of the compositor.
-  const c = tile.getContext('2d', { willReadFrequently: true });
+  const c = tile.getContext('2d', options);
   c.scale(d, d);
   c.lineJoin = c.lineCap = 'round';
   paint(c);
   return tile;
+}
+// A tile that is painted once and drawn again and again. It must not ask for willReadFrequently: that keeps it in ordinary
+// memory, and then it is sent to the graphics card again each time it is drawn, whole, also as a pattern.
+export const paper = (w, h, paint, d = 1) => tiled(w, h, paint, d);
+// A tile whose colours are read back with getImageData, there or in `paint`. If it is drawn afterwards as well, dry() it.
+export const proof = (w, h, paint, d = 1) => tiled(w, h, paint, d, { willReadFrequently: true });
+export function dry(tile) {
+  const { width, height } = tile;
+  const copy = tiled(width, height, (c) => c.drawImage(tile, 0, 0), 1);
+  releasePaper(tile);
+  return copy;
 }
 // A discarded drawing can keep its full backing store until the next
 // garbage collection. Release the pixels on eviction and on resize.

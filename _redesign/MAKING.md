@@ -21,7 +21,8 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 - **Show the featured app first.** `apps:` in `look.yml` names the transition. Read the first selection from `apps.app` in `apps.js`. A world that reloads on rotation can open with a different app already selected. Draw a new picture when the selection changes, including when the visitor goes back. Leave room for the studio on its own when there are no apps.
 - **Keep a tap cheap.** Use `apps.on(({ app, was, d }) => …)` for a label or a change of state. For a texture or a mesh use `apps.onFrame(…)` to draw only the last choice before the next frame. Both return a function to unsubscribe. Retire the old picture and its handlers together.
-- **Make the app out of the things in the scene.** In `marks.js`, `draw` fills a canvas path, `loops` gives the outlines, `dots` fills them with points and `strips` cuts them into trapezoids. The last three work around the origin with y pointing up. Tomorrow the list can have different apps. Read its shape from the data.
+- **An app is something that plays, not a picture of it.** `toyFor` in `toys/toy.js` gives a small working model for the selected app: letters that fall, a crowd that runs through gates, a ball in a ring, or sand. The app's `motion` picks it. The toy holds the rules and says where everything is, and the world draws that in its own material and connects what happens to the scene: `land` shakes dust, `pop` throws the light, `pull` bends what is loose. [_wow/APPS.md](_wow/APPS.md) says how, and the top of each file in `toys/` what it reports. Pass `after: oldToy` when the app changes, and the new one sweeps up what the old one left.
+- **The outline stays small, as the stamp beside the name.** In `marks.js`, `draw` fills a canvas path, `loops` gives the outlines, `dots` fills them with points and `strips` cuts them into trapezoids. The last three work around the origin with y pointing up. Tomorrow the list can have different apps. Read its shape from the data.
 - **Nobody waits at an empty page.** On a slow phone a scene can take a while. Until it is up, the page shows the name, the first line and the links. If the scene is what draws the name, put `name_first: true` in `look.yml`.
 - **The way things move** can come from `app.motion`. The same material might jump, draw its neighbours close, circle a centre or pour. Keep a default for an app with no suggestion.
 - **Letters go with the app that spells them.** Use `spelling(app)` and `tilesFor(app)` in `words.js`. Both use the world's `pair:`. There are two to eight letters, or none. Give another app its own picture and take away the letters, their controls and any guest.
@@ -38,7 +39,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 ## For everybody
 
 - **Scroll and tap only.** A finger can scroll from anywhere, including on the artwork. No dragging, holding, drawing, typing, sliders or actions that need a hover. A link can change colour under a pointer. Keep games on separate pages.
-- Test at 390 by 844 with touch. At every stop, start a scroll at all nine places on a three by three grid. Every one should move the page. Each link and button needs at least 44 px of height and its own tap area. Leave the scroll keys and Tab, Enter and Space to the browser.
+- Test at 390 by 844 with touch, and at 360 by 820, which is the weak phone. At every stop, start a scroll at all nine places on a three by three grid. Every one should move the page. Each link and button needs at least 44 px of height and its own tap area. Leave the scroll keys and Tab, Enter and Space to the browser.
 - With scripts held back for four seconds, the name, first sentence and menu must already be visible one second after the first paint. Let people read and keep their place as the scene starts.
 - Look between stops too. At twelve evenly spaced places, no two in a row may lack a complete line from the data at full strength, 13.5 px or larger. Keep each talk, post and app still long enough to read anywhere in its part of the page. The phone checks in `worlds check` report these problems.
 
@@ -52,6 +53,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - One file, one job, and a line at the top that says which. Functions you can see whole on a screen. Numbers that matter have a name, at the top.
 - No leftovers. If nothing loads a file, `worlds shrink` finds it.
 - What every world needs is in `_base/`, what 3D worlds need is in `_kit/`. Change those only for all of them.
+- **A new world is drawn with the parts in `stage/`**, described below. `journey` stays for the worlds that already use it.
 - An illustrated scroll can borrow `journey` and the brushes in `paintbox.js`. Only the designs that import them load them. Koi is an example. Give a `canvas.world` a size in CSS. Mark sections with `data-stop` and reserve room for pictures with `data-view` inside them.
 - Pass `journey` a `draw(s)` function. It gets the context `s.c`, size `s.W` and `s.H`, seconds `s.t`, fractional stop `s.u`, `s.frame(i)` with the picture’s centre and size, and `s.app`. Supply `size(s)`, `tick(s, dt)`, `tap(s, x, y, i)` or `change(s, direction)` as needed. Use `s.act(fn)` for button actions. Set `pixels` to cap the drawing surface and `settle` to the number of steps a still needs.
 
@@ -60,6 +62,29 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - A journey can offer a tap on the picture through its hint, too. Put a native `<button type="button" data-tap>` around the hint's words inside `<p class="aside live">`. It calls the same `tap` at the centre of that stop's view and works from the keyboard.
 
 - A WebGL journey can pass its prepared context as `gl`. Set it up on `canvas.world` with `surface`, then call `journey`. Use `size(s)` to set its viewport and `draw(s)` to paint. Keep the heading readable without the `lit` class in case the browser drops the context.
+
+### Two levels, and the parts for them
+
+A world is drawn at one of three levels: `full`, `light` for a weak phone, and `still` for the weakest and for whoever asked for less movement. The page's head makes the first guess, and `level` in `stage/levels.js` steps down when the pictures come too slowly. Build the light level first. It has the same idea, the same opening and the same ending, with fewer things in it.
+
+| Part in `stage/` | What it is for |
+|---|---|
+| `levels` | which level it is, being told when it changes, and measuring the pictures |
+| `card` | the few WebGL calls that all of these need |
+| `ahead` | makes pictures and places in small pieces, before somebody gets there and never while they scroll |
+| `sheets` | painted things as cut-outs that move, bend and tilt, all of them in one draw |
+| `lantern`, `lamp` | a light with real shadows, for the light level and for the full one |
+| `swarm` | hundreds of small things that go to their places, and push each other |
+| `flight` | a camera on a path through a place, moved by the scroll |
+| `softname` | the name as soft pieces, ropes or cloth, with joints that break and mend |
+| `grid` | a small field of numbers for water, heat, scent, sand and growth |
+
+The first lines of each file say how to use it and what it costs. `sunbeam` uses the first five and `heliostat` the two after them.
+
+- Paint things once and move them from then on. At the light level nothing is sent to the graphics card while the page runs, and no program is linked once somebody scrolls.
+- What a scene needs later is painted on the visitor's own device, by `ahead`. A piece over 50 ms on a weak phone is too long: give the painter its strip, let it leave out what is outside, and `yield` in between.
+- `worlds count mill` visits the world as a weak phone would, with the processor slowed six times, and says what is over the limits in `_tools/budgets.json`. It counts the same on every machine. It can't say how fast a graphics card is: that takes `worlds time --phone`.
+- After changing a part in `stage/`, run `node _redesign/_tools/browser/stage-test.mjs` and `node --test _redesign/_tools/*.test.mjs`.
 
 ### Keeping a page light
 
@@ -81,5 +106,5 @@ A world is the whole site in one look: the same words, somewhere else. These are
 3. Make the first picture and the studio's stop before anything else. If those two don't make you want to see the rest, change the idea.
 4. Look at every stop yourself, on a computer and on a phone. Set `WORLDS_SHOTS` to a folder outside the repo when running `worlds check` to save the pictures. A check can say that text is readable. It can't say that a picture is good.
 5. `worlds picture mill`, then describe that picture in `og_alt`. Draw PG your world's way in `icon.svg`, then `worlds icon mill`.
-6. `worlds notice mill`, `worlds check mill`, then `worlds time mill`.
+6. `worlds notice mill`, `worlds count mill`, `worlds check mill`, then `worlds time mill`.
 7. Commit the folder. `worlds put` puts it into the site.

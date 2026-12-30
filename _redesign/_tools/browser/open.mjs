@@ -128,6 +128,21 @@ function without3d() {
 // the class that a page gets once its picture is there; worlds have different words for it
 export const UP = /\b(lit|live|ready|inked|painted|driving|filmed|deep)\b/;
 
+// Runs in the page. A rule lost from a stylesheet can hide the whole scene while every word stays where it was (it did, in soap
+// and kabuto). So: where a world has a scene, it can be seen. A world drawn with plain elements has no canvas, and that is fine.
+export function hidden() {
+  const shows = (e) => {
+    const r = e.getBoundingClientRect();
+    return e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && r.width * r.height > 0.04 * innerWidth * innerHeight;
+  };
+  const all = [...document.querySelectorAll('canvas')];
+  const scene = all.filter((e) => e.classList.contains('world'));
+  const kept = scene.length ? scene : all;
+  if (!kept.length || kept.some(shows)) return null;
+  const why = kept.find((e) => getComputedStyle(e).display === 'none');
+  return 'the scene is there but cannot be seen' + (why ? ': its canvas has display: none' : '');
+}
+
 /* ---- going through a world ---- */
 // With ?u= a world holds still at one stop, and says in the title when it is there.
 export const held = (base, name, u = 0, warm = 2) => `${base}/remix/worlds/${name}/?u=${u}&warm=${warm}`;

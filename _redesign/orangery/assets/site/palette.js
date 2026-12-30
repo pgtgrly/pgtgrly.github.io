@@ -62,7 +62,7 @@ export function fit(i, d) {
 export function print(w, h, fn, k = 1, parts = 1) {
   const owner = bay;
   const tile = document.createElement('canvas');
-  const ctx = tile.getContext('2d', { willReadFrequently: true });
+  const ctx = tile.getContext('2d');
   let scale, pitch;
   const expose = () => {
     scale = min(k, stock[owner]);

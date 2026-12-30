@@ -4,14 +4,13 @@ import { lowPower } from './surface.js';
 import {
   TAU,
   between,
+  blend,
   clamp,
   dice,
   disc,
-  down,
   lump,
   mix,
   oval,
-  shaded,
   soft,
   stamp,
   step,
@@ -19,6 +18,7 @@ import {
   twinkle,
 } from './draw.js';
 import { SPACE as K } from './colours.js';
+import { bokeh, bank, dust, halo, linear, mist, orb, plate, radial } from './finish.js';
 import { star } from './star.js';
 import { fireworks, globe } from './globes.js';
 import { light, trail } from './light.js';
@@ -27,39 +27,65 @@ import { LIT } from './moods.js';
 
 const PACE = 0.36; // of the window's width in a second: nothing goes faster than this here
 
-// the dark, for this place and for the last one: stars, and clouds in steps. There are no stars in `clear`: that is for words
+// the dark, for this place and for the last one: coloured air, banks of cloud with a lit edge, and stars. There are no stars in
+// `clear`: that is for words
+const WIDER = 1.16; // than the window, so that it can slide
+export function sky(c, W, H, e, tones = K) {
+  c.fillStyle = linear(
+    c,
+    W * 0.75,
+    0,
+    W * 0.3,
+    H,
+    [0, tones.sky[0]],
+    [0.45, tones.sky[1]],
+    [1, tones.sky[2]],
+  );
+  c.fillRect(0, 0, W, H);
+  const far = Math.max(W, H);
+  for (const [x, y, a, b, colour, alpha, turn] of tones.air)
+    mist(c, x * W, y * H, a * far, b * far, colour, alpha, turn);
+  dust(c, W * 0.6, H * 0.42, far * 1.5, H * 0.3, -0.42, Math.round((W * H) / 1500), 3, tones.star);
+  tones.cloud.forEach(([colour, edge], i, { length: n }) =>
+    bank(
+      c,
+      W,
+      H,
+      H * (0.62 + (i / n) * 0.36),
+      Math.min(H * 0.15, W * 0.2) * (1 - i * 0.09),
+      i + tones.seed,
+      colour,
+      edge,
+      {
+        alpha: 0.86,
+      },
+    ),
+  );
+}
 export function night(c, s, slide = 0, tones = K, clear = null) {
-  c.fillStyle = down(c, 0, s.H, ...tones.sky);
-  c.fillRect(0, 0, s.W, s.H);
-  tones.cloud.forEach((colour, i) => {
-    c.fillStyle = thin(colour, 0.62);
-    const y = s.H * (0.5 + i * 0.13),
-      tall = s.H * (0.2 - i * 0.02);
-    c.beginPath();
-    c.moveTo(-20, s.H + 20);
-    for (let x = -20; x <= s.W + 40; x += 40) {
-      const u = (x + slide * (0.12 + i * 0.05)) / s.e;
-      c.lineTo(
-        x,
-        y +
-          Math.sin(u * 0.0042 + i * 2.1 + s.time * 0.03) * tall * 0.6 +
-          Math.sin(u * 0.011 + i * 4 - s.time * 0.05) * tall * 0.26,
-      );
-    }
-    c.lineTo(s.W + 40, s.H + 20);
-    c.fill();
-  });
-  const n = s.phone ? 90 : 210;
+  const wide = s.W * WIDER;
+  c.drawImage(
+    plate(`sky ${tones.seed}`, wide, s.H, Math.min(1, s.sharp ?? 1), (q) => sky(q, wide, s.H, s.e, tones)),
+    -slide * (WIDER - 1),
+    0,
+    wide,
+    s.H,
+  );
+  const n = s.phone ? 90 : 190;
   for (let i = 0; i < n; i++) {
     const deep = 0.02 + dice(i * 5) * 0.08,
       x = ((((dice(i * 3.1) * (s.W + 40) - slide * deep) % (s.W + 40)) + s.W + 40) % (s.W + 40)) - 20,
-      y = dice(i * 7.7) * s.H,
-      r = between(i * 9, 0.7, 2.1) * clamp(s.e, 0.8, 1.3),
-      on = 0.55 + 0.45 * Math.sin(s.time * between(i, 0.6, 2.4) + i);
+      y = dice(i * 7.7) ** 1.25 * s.H,
+      r = between(i * 9, 0.6, 1.9) * clamp(s.e, 0.8, 1.3),
+      on = 0.55 + 0.45 * Math.sin(s.time * between(i, 0.6, 2.4) + i),
+      colour = i % 5 ? tones.star : i % 2 ? '#9fd8ff' : '#ffc2d8';
     if (clear && x > clear.x - 9 && x < clear.x + clear.w + 9 && y > clear.y - 9 && y < clear.y + clear.h + 9)
       continue;
-    if (i % 13 === 0) twinkle(c, x, y, r * 4.2 * (0.7 + 0.3 * on), thin(K.star, 0.5 + 0.5 * on));
-    else disc(c, x, y, r, thin(K.star, 0.25 + 0.6 * on));
+    if (i % 11 === 0) {
+      halo(c, x, y, r * 0.5, r * 7, colour, 0.2 + 0.16 * on);
+      twinkle(c, x, y, r * 4.6 * (0.7 + 0.3 * on), thin(colour, 0.6 + 0.4 * on));
+      disc(c, x, y, r * 0.9, '#ffffff');
+    } else disc(c, x, y, r, thin(colour, 0.25 + 0.65 * on));
   }
 }
 
@@ -89,53 +115,134 @@ export function pinwheel(c, x, y, r, i, time, tones = ['#ff8fc4', '#c98bff', '#f
 // `n` stars to an arm
 function swirl(c, r, i, tones, n) {
   const arms = 2 + (i % 2),
-    fine = n > 100;
-  disc(c, 0, 0, r, thin(tones[1], 0.12));
-  disc(c, 0, 0, r * 0.62, thin(tones[1], 0.16));
-  if (fine) for (let k = 7; k > 0; k--) disc(c, 0, 0, r * (0.14 + k * 0.05), thin(tones[2], 0.07));
-  for (let arm = 0; arm < arms; arm++)
+    fine = n > 100,
+    [arm, air, core] = tones;
+  // the light of everything that is too small to see, and a warm middle
+  disc(
+    c,
+    0,
+    0,
+    r,
+    radial(
+      c,
+      0,
+      0,
+      0,
+      r,
+      [0, core, 0.75],
+      [0.16, air, 0.55],
+      [0.45, air, 0.24],
+      [0.8, blend(air, '#3a2ad0', 0.5), 0.08],
+      [1, air, 0],
+    ),
+  );
+  // the arms, as bands of light first, wide and soft
+  c.lineCap = 'round';
+  for (let q = 0; q < arms; q++)
+    for (const [wide, colour, alpha] of [
+      [0.24, air, 0.1],
+      [0.15, arm, 0.16],
+      [0.07, blend(arm, core, 0.4), 0.26],
+    ])
+      for (let k = 0; k < 22; k++) {
+        const at = (u) => {
+          const a = (q / arms) * TAU + u * 4.35;
+          return [Math.cos(a) * r * (0.1 + u * 0.84), Math.sin(a) * r * (0.1 + u * 0.84)];
+        };
+        c.strokeStyle = thin(colour, alpha * (1 - (k / 22) ** 2 * 0.85));
+        c.lineWidth = r * wide * (0.35 + 0.75 * Math.sin((k / 22) * 2.6 + 0.3));
+        c.beginPath();
+        c.moveTo(...at(k / 22));
+        c.lineTo(...at((k + 1) / 22));
+        c.stroke();
+      }
+  for (let q = 0; q < arms; q++)
     for (let k = 0; k < n; k++) {
       const u = k / n,
-        a = (arm / arms) * TAU + u * 4.35,
+        a = (q / arms) * TAU + u * 4.35,
         far = r * (0.12 + u * 0.84),
         off = fine
-          ? (dice(k + arm * 6e3) + dice(k * 3 + arm) - 1) * (0.09 + u * 0.1)
-          : between(k + arm * 60, -0.05, 0.05),
+          ? (dice(k + q * 6e3) + dice(k * 3 + q) - 1) * (0.09 + u * 0.1)
+          : between(k + q * 60, -0.05, 0.05),
         off2 = fine
-          ? (dice(k * 5 + arm * 7e3) + dice(k * 7 + arm) - 1) * (0.09 + u * 0.1)
-          : between(k * 3 + arm, -0.05, 0.05);
+          ? (dice(k * 5 + q * 7e3) + dice(k * 7 + q) - 1) * (0.09 + u * 0.1)
+          : between(k * 3 + q, -0.05, 0.05);
       disc(
         c,
         Math.cos(a) * far + off * r,
         Math.sin(a) * far + off2 * r,
         r *
-          (fine ? 0.0024 + 0.012 * dice(k * 11 + arm) ** 3 : between(k * 7, 0.03, 0.085) * (1.2 - u * 0.83)),
-        thin(fine && k % 7 === 0 ? '#ffffff' : k % 4 ? tones[0] : tones[2], fine ? 0.9 : 0.75),
+          (fine ? 0.0014 + 0.0075 * dice(k * 11 + q) ** 3 : between(k * 7, 0.022, 0.065) * (1.2 - u * 0.83)),
+        thin(fine && k % 5 === 0 ? '#ffffff' : k % 4 ? arm : core, fine ? 0.9 : 0.75),
       );
     }
-  disc(c, 0, 0, r * 0.2, thin(tones[2], fine ? 0.5 : 1));
-  disc(c, 0, 0, r * 0.12, '#ffffff');
+  // nurseries: a few pink clouds along the arms
+  if (fine)
+    for (let k = 0; k < 26; k++) {
+      const u = between(k * 3, 0.18, 0.92),
+        a = ((k % arms) / arms) * TAU + u * 4.35 + between(k, -0.08, 0.08),
+        far = r * (0.12 + u * 0.84);
+      halo(
+        c,
+        Math.cos(a) * far,
+        Math.sin(a) * far,
+        r * 0.004,
+        r * between(k * 7, 0.02, 0.05),
+        k % 3 ? '#ff7ac0' : '#7fd4ff',
+        0.55,
+      );
+    }
+  disc(
+    c,
+    0,
+    0,
+    r * 0.34,
+    radial(c, 0, 0, 0, r * 0.34, [0, '#ffffff'], [0.3, '#ffffff', 0.95], [0.5, core, 0.7], [1, core, 0]),
+  );
 }
 
 export function earth(c, x, y, r, time, dark = 1) {
-  disc(c, x, y, r * 1.3, thin('#7fd4ff', 0.1));
-  disc(c, x, y, r * 1.13, thin('#7fd4ff', 0.2));
-  disc(c, x, y, r, '#2f86e8');
+  halo(c, x, y, r * 0.98, r * 1.42, '#7fd4ff', 0.5, '#4a7bff');
+  disc(
+    c,
+    x,
+    y,
+    r,
+    radial(
+      c,
+      x - r * 0.4,
+      y - r * 0.42,
+      0,
+      r * 1.6,
+      [0, '#6fd0ff'],
+      [0.4, '#349af2'],
+      [0.8, '#1f5fd6'],
+      [1, '#2a3fb0'],
+    ),
+  );
   c.save();
   c.beginPath();
   c.arc(x, y, r, 0, TAU);
   c.clip();
-  disc(c, x - r * 0.1, y - r * 0.1, r * 0.92, '#3c9bf5');
-  c.fillStyle = '#4fc46a';
-  for (const [a, b, w, seed] of [
+  const LANDS = [
     [-0.42, -0.34, 0.4, 1],
     [0.42, -0.2, 0.36, 4],
     [0.1, 0.52, 0.34, 7],
     [-0.55, 0.45, 0.22, 9],
     [0.78, 0.4, 0.2, 3],
+  ];
+  // shallow water, the land, and its middle
+  for (const [much, colour] of [
+    [1.16, '#5fd6ee'],
+    [1, '#4fc46a'],
   ]) {
-    soft(c, lump(x + a * r, y + b * r, w * r, seed, { wild: 0.3, n: 11 }));
-    c.fill();
+    c.fillStyle = colour;
+    if (much > 1) c.globalAlpha *= 0.55;
+    for (const [a, b, w, seed] of LANDS) {
+      soft(c, lump(x + a * r, y + b * r, w * r * much, seed, { wild: 0.3, n: 11 }));
+      c.fill();
+    }
+    if (much > 1) c.globalAlpha /= 0.55;
   }
   c.fillStyle = '#7fdc6d';
   for (const [a, b, w, seed] of [
@@ -146,26 +253,57 @@ export function earth(c, x, y, r, time, dark = 1) {
     soft(c, lump(x + a * r, y + b * r, w * r, seed, { wild: 0.3, n: 9 }));
     c.fill();
   }
+  oval(c, x, y - r * 0.99, r * 0.42, r * 0.13, '#f4fdff');
+  oval(c, x + r * 0.05, y + r * 1.0, r * 0.5, r * 0.12, '#f4fdff');
   country(c, x, y, r);
   const high = 1 - step(500, 1300, r); // the clouds in the way are somebody else's work by then
   for (let i = 0; i < 7 && high > 0; i++) {
     const u = ((time * 0.03 + dice(i * 3)) % 1) * 2.6 - 1.3,
       v = between(i * 5, -0.75, 0.8);
-    for (let k = 0; k < 4; k++)
-      oval(
-        c,
-        x + (u + k * 0.09) * r,
-        y + (v + (k % 2) * 0.025) * r,
-        r * between(i + k, 0.06, 0.12),
-        r * 0.045,
-        thin('#ffffff', 0.94 * high),
-      );
+    for (const [low, colour] of [
+      [0.028, thin('#1f4fae', 0.35 * high)],
+      [0, thin('#ffffff', 0.96 * high)],
+    ])
+      for (let k = 0; k < 4; k++)
+        oval(
+          c,
+          x + (u + k * 0.09 + low * 0.5) * r,
+          y + (v + (k % 2) * 0.025 + low) * r,
+          r * between(i + k, 0.06, 0.12),
+          r * 0.045,
+          colour,
+        );
   }
-  c.fillStyle = thin('#123a9c', 0.55 * dark);
+  // the night side
+  const night = [
+    [0, '#14207a', 0],
+    [0.56, '#14207a', 0],
+    [0.78, '#1b2a9a', 0.5 * dark],
+    [1, '#160f5c', 0.86 * dark],
+  ];
+  c.fillStyle = radial(c, x - r * 0.42, y - r * 0.38, 0, r * 1.75, ...night);
+  c.fillRect(x - r, y - r, r * 2, r * 2);
+  if (dark > 0.5)
+    for (let i = 0; i < 26 && r < 400 && r > 20; i++) {
+      const a = between(i * 3, -0.25, 1.75),
+        k = between(i * 7, 0.62, 0.96);
+      disc(c, x + Math.cos(a) * k * r, y + Math.sin(a) * k * r, r * 0.012, thin('#ffd98a', 0.9));
+    }
+  // air, thin and bright at the edge that faces the Sun
+  c.strokeStyle = radial(
+    c,
+    x - r * 0.7,
+    y - r * 0.7,
+    0,
+    r * 1.7,
+    [0, '#d8f6ff', 0.95],
+    [0.5, '#9fe0ff', 0.5],
+    [1, '#7fb4ff', 0],
+  );
+  c.lineWidth = r * 0.075;
   c.beginPath();
-  c.rect(x - r * 2, y - r * 2, r * 4, r * 4);
-  c.arc(x - r * 0.28, y - r * 0.24, r * 1.02, 0, TAU, true);
-  c.fill('evenodd');
+  c.arc(x, y, r, 0, TAU);
+  c.stroke();
   c.restore();
 }
 
@@ -211,6 +349,15 @@ function country(c, x, y, r) {
     c.restore();
   }
 }
+
+// stones that are nearly in your face, and out of focus. They pass quicker than the page: x and y in windows, how large
+const CLOSE = [
+  [-0.03, 0.7, 0.085],
+  [1.03, 0.24, 0.07],
+  [1.0, 1.42, 0.12],
+  [-0.05, 2.05, 0.1],
+  [1.04, 2.7, 0.09],
+];
 
 export class Space {
   cheers = new Map(); // which world is clapping, and for how long
@@ -311,7 +458,7 @@ export class Space {
     else pinwheel(c, s.W * 0.83, s.H * 0.13, 62 * s.e, 1, s.time);
     if (!s.phone) pinwheel(c, s.W * 0.42, s.H * 0.94, 40 * s.e, 2, s.time, ['#7fd4ff', '#5f8bff', '#eafcff']);
     star(c, sx, sy, sr, s.time, 1);
-    disc(fire, sx, sy, sr * 0.96, '#a85a28');
+    disc(fire, sx, sy, sr * 0.96, '#c06a30');
     s.mood = LIT.space;
     s.hearth = [sx, sy, 1.25, sr * 1.02];
     if (gone < 0.6) this.belt(near, s, [sx, sy, sr], words);
@@ -325,7 +472,7 @@ export class Space {
     const [ex, ey, er] = home;
     if (seen > 0) {
       const q = gone ? c : near; // on the way down it is the ground, and no longer in anybody's light
-      shaded(q, ex - er * 1.9, ey - er * 1.25, er * 0.24 * seen, '#fff0cf', '#cbb1c9', null);
+      orb(q, ex - er * 1.9, ey - er * 1.25, er * 0.24 * seen, ['#fff0cf', '#b79ac9', '#ffffff']);
       earth(q, ex, ey, er * seen, s.time);
     }
     if (gone) return;
@@ -344,11 +491,24 @@ export class Space {
     light(near, ...this.ball, 13 * s.e, s.time);
     disc(fire, ...this.ball, 17 * s.e, '#ffd27a');
     disc(fire, d.x - Math.cos(d.way) * 66 * s.e, d.y - Math.sin(d.way) * 66 * s.e, 15 * s.e, '#ff8a3c');
+    this.close(s, (x, y, r, i) => bokeh(near, x, y, r, STONES[i], 0.95));
     s.lamp = [...this.ball, 0.8, 30 * s.e];
   }
 
+  close(s, put) {
+    const m = Math.min(s.W, s.H),
+      on = this.over ?? 0;
+    CLOSE.forEach(([x, y, r], i) => {
+      const py = y * s.H - on * 1.45 + Math.cos(s.time * 0.19 + i * 3) * 0.02 * m;
+      if (py > -r * m * 1.3 && py < s.H + r * m * 1.3)
+        put(x * s.W + Math.sin(s.time * 0.23 + i * 2) * 0.025 * m, py, r * m, i % 2);
+    });
+  }
   // stones that were here first. They go round the Sun, and its light comes through between them
-  belt(c, s, [x, y, r], words) {
+  belt(c, s, sun, words) {
+    this.stones(s, sun, words, (px, py, size, a, i) => stone(c, px, py, size, a, i));
+  }
+  stones(s, [x, y, r], words, put) {
     const n = s.phone ? 60 : 130;
     for (let i = 0; i < n; i++) {
       const far = i % 4 ? between(i * 13, 1.34, 1.62) * r : between(i * 13, 1.7, 5) * r,
@@ -359,18 +519,27 @@ export class Space {
       if (px < -20 || py < -20 || px > s.W + 20 || py > s.H + 20) continue;
       if (px > words.x - 16 && px < words.x + words.w && py > words.y - 12 && py < words.y + words.h)
         continue;
-      c.fillStyle = i % 3 ? '#8a55c8' : '#b0628f';
-      soft(c, lump(px, py, size, i, { wild: 0.22, n: 7 }));
-      c.fill();
-      c.fillStyle = i % 3 ? '#5a2f96' : '#7d3c78';
-      soft(
-        c,
-        lump(px + Math.cos(a) * size * 0.26, py + Math.sin(a) * size * 0.26, size * 0.7, i, {
-          wild: 0.2,
-          n: 7,
-        }),
-      );
-      c.fill();
+      put(px, py, size, a, i);
     }
+  }
+}
+// its dark side is away from the Sun, which it sees at angle `a`
+export const STONES = [
+  ['#8a55c8', '#43237f', '#ffb79a'],
+  ['#b0628f', '#5f2a72', '#ffd2a0'],
+];
+export function stone(c, x, y, size, a, i) {
+  const [base, dark, bright] = STONES[i % 3 ? 0 : 1],
+    [ux, uy] = [Math.cos(a) * size, Math.sin(a) * size];
+  c.fillStyle = linear(c, x - ux, y - uy, x + ux, y + uy, [0, bright], [0.22, base], [0.75, dark], [1, dark]);
+  soft(c, lump(x, y, size, i, { wild: 0.22, n: 7 }));
+  c.fill();
+  if (size < 5) return;
+  for (const [u, v, k] of [
+    [0.2, -0.25, 0.22],
+    [-0.3, 0.25, 0.16],
+  ]) {
+    disc(c, x + u * size, y + v * size, k * size, thin(dark, 0.55));
+    disc(c, x + u * size + ux * 0.05, y + v * size + uy * 0.05, k * size * 0.8, thin(bright, 0.22));
   }
 }

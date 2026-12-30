@@ -169,7 +169,7 @@ const sky=surface();
 
 
 const skyward=document.createElement('canvas');
-const under=skyward.getContext('2d',{alpha:false,willReadFrequently:true});
+const under=skyward.getContext('2d',{alpha:false});
 function light(c,W,H,wide,deep){
 const res=min(1,Math.sqrt((low?118000:198000)/(W*H)));
 const w=48*Math.ceil((W*res)/48),

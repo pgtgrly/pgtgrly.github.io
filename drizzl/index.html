@@ -11,8 +11,9 @@ layout: null
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
     <title>Drizzl - ASMR Sandbox | Sand art, sound and physics</title>
+    <script>document.documentElement.classList.add('alive')</script>
     <link rel="stylesheet" href="style.css">
-    <script src="sand-background.js" defer></script>
+    <script src="alive.js" defer></script>
     <meta name="description"
         content="Drizzl - ASMR Sandbox is a creative sand and fluid physics playground for iPhone and iPad. Make art, unwind with live ASMR sound, and experiment with gravity.">
     <!-- Open Graph -->
@@ -61,11 +62,11 @@ layout: null
     <main id="main">
 
     <section class="hero" aria-labelledby="hero-title">
-        <canvas class="sand-background" id="sand-background" aria-hidden="true"></canvas>
-        <button class="background-toggle" type="button" aria-controls="sand-background" hidden>Pause background</button>
+        <button class="background-toggle" type="button" hidden>Pause background</button>
         <div class="container hero-layout">
             <div class="hero-copy">
             <h1 id="hero-title">Drizzl <span>ASMR Sandbox</span></h1>
+            <p class="play"><button class="sound" type="button" aria-pressed="false" hidden>Sound on</button> <span>Tap anywhere to pour. Tap a heap to slice it.</span></p>
             <p class="hero-subtitle">A little time for yourself. Pour some sand, listen to it fall, and make something of your own. Tilt your device when you want to see it move.</p>
             <div class="cta-container">
                 <a href="https://apps.apple.com/us/app/drizzl-asmr-sandbox/id6756356975?pt=128357174&amp;ct=drizzl-web-site-2026&amp;mt=8" target="_blank"
@@ -174,6 +175,10 @@ layout: null
                 <article class="question"><h3>Which devices can I use?</h3><p>Drizzl supports iPhone and iPad with iOS or iPadOS 17.6 or later. Search the App Store for <strong>Drizzl - ASMR Sandbox</strong>, by Pranav Garg.</p></article>
             </div>
         </div>
+    </section>
+
+    <section class="basin" aria-label="Download Drizzl">
+        <a href="https://apps.apple.com/us/app/drizzl-asmr-sandbox/id6756356975?pt=128357174&amp;ct=drizzl-web-site-2026&amp;mt=8" target="_blank" rel="noopener" class="cta-button">Download Drizzl on the App Store</a>
     </section>
 
     </main>

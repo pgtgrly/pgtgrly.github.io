@@ -48,18 +48,6 @@ export function lathe(path, n = 32, facets = false) {
   }
   return g;
 }
-export function post() {
-  return lathe(
-    [
-      [0, 0.5],
-      [0.5, 0.5, 1],
-      [0.5, -0.5, 3],
-      [0, -0.5, 3],
-    ],
-    7,
-    true,
-  );
-}
 export function wheel(n = 26, flat = false) {
   return lathe(
     [
