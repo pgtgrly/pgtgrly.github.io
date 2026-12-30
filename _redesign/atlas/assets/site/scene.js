@@ -179,7 +179,7 @@ function tick(dt) {
   view();
 }
 const grow = (b, dt) => {
-    if (b.grow < b.to) {
+    if (b.grow < b.to && !window.loading?.on) {
       b.grow = Math.min(b.to, b.grow + dt * b.rate);
       state.all = true;
     }
