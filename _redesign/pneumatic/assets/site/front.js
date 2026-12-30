@@ -52,12 +52,12 @@ export function front(k) {
     c.at([x, -L - 52 * e, 34 * e], () => c.box(15 * e, 40 * e, 68 * e, 6 * e));
 
   /* ---- the bellows and its hose ---- */
-  // in a wide window all of it is larger. On a short screen he stands beside the words, and is smaller
+  // in a wide window all of it is larger. On a short screen he is smaller, and stands beside the words
   const { y, h: long } = k.frames[0].words,
     // up to the sign, or up to the first line. The line under that is short
     free = k.wide ? L - under - 32 * e : L - y - long + 54,
     short = !k.wide && free - 54 < 215 * e,
-    v = k.wide ? max(1, min(1.7, H / 530)) : max(0.5, min(1, free / 262 / e)),
+    v = max(0.5, k.wide ? min(1.7, H / 530, free / 201 / e) : min(1, free / 262 / e)),
     up = max(6 * e * v, min(46 * e * v, free - (k.wide ? 195 : 234) * e * v)),
     X = W * (k.wide || short ? 0.6 : 0.4),
     Z = 74 * e * v,

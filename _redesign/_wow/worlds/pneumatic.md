@@ -97,7 +97,7 @@ Numbers of 29 December, phone size: first picture 1249 ms; script 0.8 / 1.5 ms, 
 
 | Test | Before | Now | Why |
 |---|---|---|---|
-| Opening | 0 | 2 | An empty sign whose lamps come on while the house is built. Then Botch jumps on the bellows, ten lumps race up the brass, and the bell spits the letters onto their marks |
+| Opening | 0 | 2 | While the house is being built Botch pumps, and ten slack skins on the sign swell into brass one after another. When the last one is tight the house is there in the same place. The bell swallows the name, Botch lands on the bellows, and the pipe spits it back onto its marks |
 | Name | 0 | 2 | It is ten balloons of brass. They press their outline through the pipe, tumble behind glass, jam in the last bend and end as lamps |
 | Journey | 1 | 2 | One pipe from the sign to the roofs, and the letters go as fast as the page. Between the talks and the studio they fall eight storeys in a glass tube, past small rooms |
 | Light | 0 | 1 | One sun, with leaves and window frames in its way, and every room in its own colour, down to the cellar and out into the evening. But it stands still |
@@ -108,7 +108,9 @@ Numbers of 29 December, phone size: first picture 1249 ms; script 0.8 / 1.5 ms, 
 | Cast | 0 | 2 | Botch is the pump at both ends: without him nothing goes in and nothing comes out. Fetch chases the last letter and keeps the two words apart in the glass |
 | Retell | 0 | 2 | The one where the name gets sucked into a pipe and ends up on the roofs |
 
-COUNT
+**The counter at the light level:** nothing over a limit. Words after 0.3 s, the longest standstill 180 ms while loading, 141 ms while scrolling and 145 ms at taps, 7 programs, 0.4 million dots.
+
+**The loader** (`_includes/loader.html`) is the first picture of the house, drawn with CSS and SVG where `front.js` and `layout.js` put things: the sign with its letters, the bell, the pipe, the bellows, Botch and Fetch. Fetch comes at a quarter, a joint leaks steam from a half on, the gauge glows from three quarters on, and the dial flies off when the page opens.
 
 **What it is made of:** an engine of its own (`engine.js`, `finish.js`): one lit look for everything, with shadows from one sun, and 7 programs. `clay.js` builds the rooms while loading, floor by floor, and only what is in the window is drawn. The pipe is one ribbon of slices, and a letter in it makes the slices wider and presses its outline through the brass. The letters outside are skins on `softname`, which is now a shared part.
 
@@ -116,6 +118,8 @@ COUNT
 
 - The pipe only ever goes down, because the page does. The roof at the end is a terrace over the city, below the cellar. Nobody has asked yet how that can be.
 - The ride inside the glass was built first and thrown away: from within one saw rings and no letters. Now the glass stands in front of you and the house races past behind it.
+- While the page flies past, the light level draws a smaller picture (0.72 of the width and the height) and nobody sees it.
+- On a short screen Botch stands to the right of the words and is smaller, so that he never covers them.
 - No baked pictures at the light level. Every floor is drawn, but with fewer dots, two or three looks at the shadow instead of eight, and soft edges rubbed in afterwards.
 - The four apps work in one cabinet with four pigeon holes. The postmen, the wax seals and the blotting sand are as planned, the copper coil is not.
 - The letters wait in the bend of the cellar until Botch has pumped, however fast you scroll.

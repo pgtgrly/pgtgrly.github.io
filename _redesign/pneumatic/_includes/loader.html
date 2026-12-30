@@ -8,22 +8,26 @@ is a dot of the drawing, --f how much nearer than the wall the pipe is, --b a do
   --e: min(100vw / 360, 1.2px); --f: 1.05; --near: 1.093; --fs: 19.7vw; --top: 57.77px;
   --row: calc(var(--top) + 3.2rem + 1.567 * var(--fs));
   /* as in front.js: on a short screen he stands beside the words, and is smaller */
-  --free: calc(100svh - 34 * var(--e) - var(--row) - 0.753 * var(--fs) - var(--lines, 119px));
+  /* where the first room ends: the words can be longer than the window */
+  --low: max(100svh, var(--row) + 0.753 * var(--fs) + var(--lines, 119px) + 54px);
+  --free: calc(var(--low) - 34 * var(--e) - var(--row) - 0.753 * var(--fs) - var(--lines, 119px));
   --x: calc(40% + 20% * clamp(0, tan(atan2(54px + 215 * var(--e) - var(--free), 1px)), 1));
   --v: clamp(0.5, tan(atan2(var(--free), 262 * var(--e))), 1);
   --air: calc(var(--free) - 234 * var(--e) * var(--v));
   --mouth: min(100% - 45 * var(--e), 3.254 * var(--fs) + 57 * var(--e));
   --bx: calc(var(--mouth) + 1 * var(--e)); --by: calc(var(--row) + 8 * var(--e)); --neck: calc(var(--bx) + 5 * var(--e)); --bell: 1;
   --b: calc(var(--e) * var(--v) * var(--near));
-  --foot: calc(50svh + (50svh - 44 * var(--e)) * var(--near));
+  --foot: calc(50svh + (var(--low) - 50svh - 44 * var(--e)) * var(--near));
   --tube: calc(50% + (50% - 32 * var(--e)) * var(--f));
-  --joint: calc(50svh + (50svh - 104 * var(--e)) * var(--f));
+  --joint: calc(50svh + (var(--low) - 50svh - 104 * var(--e)) * var(--f));
 }
 @media (min-width: 761px) {
   #first-view.bare {
-    --e: clamp(1.05px, 100vw / 1150, 1.5px); --v: clamp(1, tan(atan2(100svh, 530px)), 1.7); --f: 1.04; --near: 1.12; --x: 60%; --fs: clamp(3rem, 10.3vw, 12rem); --top: 69.27px;
+    --e: clamp(1.05px, 100vw / 1150, 1.5px); --v: clamp(0.5, min(tan(atan2(100svh, 530px)), tan(atan2(var(--free), 201 * var(--e)))), 1.7); --f: 1.04; --near: 1.12; --x: 60%; --fs: clamp(3rem, 10.3vw, 12rem); --top: 69.27px;
     --row: calc(var(--top) + 4.4rem + 0.44 * var(--fs));
-    --air: calc(100svh - 66 * var(--e) - var(--row) - 0.44 * var(--fs) - 195 * var(--e) * var(--v));
+    --low: max(100svh, var(--top) + 7.4rem + 1.16 * var(--fs) + 154px);
+    --free: calc(var(--low) - 66 * var(--e) - var(--row) - 0.44 * var(--fs));
+    --air: calc(var(--free) - 195 * var(--e) * var(--v));
     --mouth: min(100% - 84 * var(--e), 8.02 * var(--fs) + 66 * var(--e));
     --bx: calc(50% + (var(--mouth) - 50%) * 1.1); --by: calc(50svh + (var(--row) + 45 * var(--e) - 50svh) * 1.1); --neck: calc(50% + (var(--mouth) - 50%) * var(--f)); --bell: 1.3; --hang: 160;
   }
@@ -36,17 +40,18 @@ is a dot of the drawing, --f how much nearer than the wall the pipe is, --b a do
 .art { inset: 0; }
 .art svg { overflow: visible; width: 100%; height: 100%; left: 0; top: 0; }
 
-.leaf { width: calc(190 * var(--e)); height: calc(260 * var(--e)); left: var(--l); top: var(--o); transform-origin: 50% 0; animation: sways 5s infinite alternate ease-in-out; will-change: transform; }
+.leaf { width: calc(190 * var(--e)); height: calc(260 * var(--e)); left: var(--l); top: var(--o); transform-origin: 50% 0; }
+.leaf:nth-child(-n + 2) { animation: sways 5s infinite alternate ease-in-out; will-change: transform; }
 @keyframes sways { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
 .sun { inset: 0 -60% 0 -10%; background: linear-gradient(112deg, #0000 38%, #fffbd92e 38.5% 47%, #0000 47.5% 49.5%, #fffbd92e 50% 59%, #0000 59.5%); transform: translateX(calc((var(--p) - 1) * 46%)); }
 .dusk { inset: 0; background: linear-gradient(115deg, #0a4a5030, #06303f8c 70%); opacity: calc(1 - var(--p)); }
-.floor { inset: auto 0 0; height: calc(34 * var(--e)); background: linear-gradient(#cfc9b4, #f8f1de 30%); }
+.floor { left: 0; right: 0; top: calc(var(--low) - 34 * var(--e)); height: calc(34 * var(--e)); background: linear-gradient(#cfc9b4, #f8f1de 30%); }
 
 .brass { fill: none; vector-effect: non-scaling-stroke; }
 .bend svg { left: var(--d); top: calc(var(--d) * -0.6); }
 .bend .brass { stroke-width: calc(4 * var(--e)); }
 .bend { left: var(--neck); top: var(--by); width: calc(var(--tube) - var(--neck)); height: calc(172 * var(--e)); clip-path: inset(-9vw -9vw 0); }
-.pipe { left: calc(var(--tube) - 20 * var(--e)); width: calc(40 * var(--e)); top: calc(var(--by) + 170 * var(--e)); bottom: calc(50svh - (50svh - 34 * var(--e)) * var(--f) - 8 * var(--e)); border-radius: 0 0 50% 50% / 0 0 calc(9 * var(--e)) calc(9 * var(--e)); background: var(--gold); }
+.pipe { left: calc(var(--tube) - 20 * var(--e)); width: calc(40 * var(--e)); top: calc(var(--by) + 170 * var(--e)); bottom: calc(50svh - (var(--low) - 50svh - 34 * var(--e)) * var(--f) - 8 * var(--e)); border-radius: 0 0 50% 50% / 0 0 calc(9 * var(--e)) calc(9 * var(--e)); background: var(--gold); }
 #first-view.bare { --gold: linear-gradient(90deg, #5a3a0c, #c79a3c 9%, #fff6b8 17%, #f0d670 24%, #8f7427 40%, #a58a36 52%, #e9cf6c 62%, #fff0a0 68%, #c08f35 78%, #b0601f 90%, #6b3a10); --copper: linear-gradient(90deg, #6b2f14, #f0b088 20%, #c06a3c 38%, #8a4322 60%, #e79a6c 78%, #7a3617); }
 .ring { left: calc(var(--tube) - 24 * var(--e)); width: calc(48 * var(--e)); height: calc(var(--h, 11) * var(--e)); border-radius: calc(3 * var(--e)); background: linear-gradient(#fff6, #0000 40%, #0005), var(--copper); box-shadow: 0 calc(3 * var(--e)) calc(3 * var(--e)) #4a2a0855; }
 .gulp { left: calc(var(--tube) - 26 * var(--e)); width: calc(52 * var(--e)); height: calc(124 * var(--e)); top: calc(var(--joint) - 110 * var(--e)); border-radius: 50%; background: var(--gold); animation: runs 1.2s infinite linear; will-change: transform; opacity: 0; }
@@ -55,7 +60,7 @@ is a dot of the drawing, --f how much nearer than the wall the pipe is, --b a do
 @keyframes blows { 0%, 80% { transform: none; } 88% { transform: scale(1.09) rotate(-3deg); } to { transform: none; } }
 
 .pump { left: calc(50% + (var(--x) - 50%) * var(--near)); top: var(--foot); }
-.pump > div { left: calc(-150 * var(--b)); top: calc(-230 * var(--b)); width: calc(300 * var(--b)); height: calc(240 * var(--b)); transform-origin: 50% 95.833%; will-change: transform; }
+.pump > div { left: calc(-60 * var(--b)); top: calc(-230 * var(--b)); width: calc(120 * var(--b)); height: calc(240 * var(--b)); transform-origin: 50% 95.833%; will-change: transform; }
 .hose { left: calc(50% + (var(--x) - 50%) * var(--near) + 48 * var(--b)); width: calc(var(--tube) - 14 * var(--e) - 50% - (var(--x) - 50%) * var(--near) - 48 * var(--b)); top: var(--joint); height: calc(var(--foot) - var(--joint) - 6 * var(--b)); animation: hops 1.2s infinite; transform-origin: 100% 0; will-change: transform; }
 @keyframes hops { 0%, 43% { transform: none; } 50% { transform: scaleY(0.86) rotate(-2.5deg); } 58% { transform: scaleY(1.06); } 66%, to { transform: none; } }
 .pump .bag { animation: folds 1.2s infinite; }
@@ -100,7 +105,8 @@ is a dot of the drawing, --f how much nearer than the wall the pipe is, --b a do
 #first-view[data-open] .fades { animation: loader-out 0.28s 0.14s both; }
 #first-view[data-open] .name b { animation: jolts 0.4s both ease-out; }
 @keyframes jolts { 0% { transform: none; } 30% { transform: scale(1.17, 1.1); } 65% { transform: scale(0.97, 1.03); } to { transform: none; } }
-@media (max-height: 460px), (forced-colors: active) { .art { display: none; } }
+@media (max-height: 32rem) and (min-aspect-ratio: 6/5) { #first-view.bare { --top: 51.5px; --hang: 62; } #first-view.bare .first-note { left: 71%; bottom: 34%; } }
+@media (max-height: 300px), (forced-colors: active) { .art { display: none; } }
 </style>
 <svg width="0" height="0" style="position:absolute"><defs>
 {%- for s in (1..2) %}{% assign z = s | minus: 1 | times: 0.9 | plus: 1 %}
@@ -131,22 +137,22 @@ is a dot of the drawing, --f how much nearer than the wall the pipe is, --b a do
 <div class="gulp"></div>
 <div class="ring" style="top:calc(var(--by) + 165*var(--e))"></div><div class="ring" style="top:calc(var(--joint) - 88*var(--e))"></div><div class="ring" style="--h:30;top:calc(var(--joint) - 14*var(--e))"></div>
 <div class="steam">{% assign puffs = "-52 -8 1.5|-40 -26 1.2|-62 14 1.1|-30 12 .9" | split: "|" %}{% for q in puffs %}{% assign at = q | split: " " %}<i style="--w:{{ at[0] }};--y:{{ at[1] }};--s:{{ at[2] }};animation-delay:{{ forloop.index0 | times: 0.05 }}s"></i>{% endfor %}</div>
-<div class="pump"><div class="cast"><svg viewBox="-150 -230 300 240" opacity=".4" fill="#14574d"><path d="M50-58C40-70 28-84 26-104 12-112 6-128 8-146 10-170 30-184 50-184 74-184 92-166 92-144 92-128 84-114 72-108 72-90 66-76 66-58zM70-106l30 8 14-14 8 7-18 20-36-10zM30-172l-6-26 5-1 7 26z"/></svg></div><div class="bag"><svg viewBox="-150 -230 300 240" opacity=".34" fill="#14574d"><path d="M46-94C84-90 104-62 108-19L70 4H20z"/></svg></div></div>
+<div class="pump"><div class="cast"><svg viewBox="-60 -230 120 240" opacity=".4" fill="#14574d"><path d="M50-58C40-70 28-84 26-104 12-112 6-128 8-146 10-170 30-184 50-184 74-184 92-166 92-144 92-128 84-114 72-108 72-90 66-76 66-58zM70-106l30 8 14-14 8 7-18 20-36-10zM30-172l-6-26 5-1 7 26z"/></svg></div><div class="bag"><svg viewBox="-60 -230 120 240" opacity=".34" fill="#14574d"><path d="M46-94C84-90 104-62 108-19L70 4H20z"/></svg></div></div>
 <div class="hose"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
 {%- assign lines = '20 0 #5f2911|16 0 #b8623a|8 -3 #e39a70|3 -5 #ffd9bd' | split: '|' %}
 {%- for q in lines %}{% assign at = q | split: ' ' %}<path class="brass" d="M0 100C16 104 24 96 44 66S82 4 100 0" stroke="{{ at[2] }}" style="stroke-width:calc({{ at[0] }}*var(--e));translate:0 calc({{ at[1] }}*var(--e))"/>{% endfor %}</svg></div>
 <div class="horn"><svg viewBox="-55 -55 110 110"><circle cx="3" cy="4" r="49" fill="#4a2a08"/><circle r="50" fill="url(#gold)"/><circle r="46.5" fill="url(#cone)"/><ellipse cx="3" cy="9" rx="25" ry="24" fill="#8f1f12"/><ellipse cx="3.5" cy="10.5" rx="21" ry="20" fill="#1c0503"/><path d="M-36-18A40 40 0 0 1-8-39" fill="none" stroke="#ffd8c8" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg></div>
 <div class="pump">
-<div class="bag"><svg viewBox="-150 -230 300 240"><ellipse cy="-2" rx="56" ry="13" fill="#4d2716"/>
+<div class="bag"><svg viewBox="-60 -230 120 240"><ellipse cy="-2" rx="56" ry="13" fill="#4d2716"/>
 {%- for i in (0..4) %}{% assign y = i | times: -14.6 | minus: 9 %}<ellipse cy="{{ y }}" rx="46" ry="13" fill="#6d140b"/><ellipse cy="{{ y | minus: 5 }}" rx="52" ry="13.5" fill="url(#red)"/><ellipse cy="{{ y | minus: 8.5 }}" rx="47" ry="11" fill="#8e2015" opacity=".55"/>{% endfor %}</svg></div>
-<div class="lid"><svg viewBox="-150 -230 300 240"><ellipse cy="-78" rx="53.5" ry="14.5" fill="#6d4a12"/><ellipse cy="-81" rx="53.5" ry="14" fill="url(#gold)"/><ellipse cy="-83.5" rx="51" ry="12.8" fill="url(#wood)"/><ellipse cx="9" cy="-82" rx="26" ry="6" fill="#2a130a" opacity=".45"/></svg></div>
-<div class="botch"><svg viewBox="-150 -230 300 240"><g transform="translate(0 -83)"><path d="M-14-109l-4-9 3-8-6-9" fill="none" stroke="#2b2320" stroke-width="3" stroke-linejoin="round"/><circle cx="-21.500" cy="-136" r="5" fill="url(#honey)"/>
+<div class="lid"><svg viewBox="-60 -230 120 240"><ellipse cy="-78" rx="53.5" ry="14.5" fill="#6d4a12"/><ellipse cy="-81" rx="53.5" ry="14" fill="url(#gold)"/><ellipse cy="-83.5" rx="51" ry="12.8" fill="url(#wood)"/><ellipse cx="9" cy="-82" rx="26" ry="6" fill="#2a130a" opacity=".45"/></svg></div>
+<div class="botch"><svg viewBox="-60 -230 120 240"><g transform="translate(0 -83)"><path d="M-14-109l-4-9 3-8-6-9" fill="none" stroke="#2b2320" stroke-width="3" stroke-linejoin="round"/><circle cx="-21.500" cy="-136" r="5" fill="url(#honey)"/>
 <path d="M-10-24V-8M6-24V-8" stroke="#2b2320" stroke-width="7.500"/><path d="M-11.500-24V-8M4.500-24V-8" stroke="#6b5a50" stroke-width="1.800"/><rect x="-19.500" y="-11" width="20" height="11" rx="4.500" fill="url(#orange)"/><rect x="0" y="-11" width="20" height="11" rx="4.500" fill="url(#orange)"/>
 <path d="M18-52L30-60" stroke="#2b2320" stroke-width="7" stroke-linecap="round"/><path d="M29-59L41-71" stroke="#fbb847" stroke-width="7.500"/><circle cx="44" cy="-75" r="7" fill="url(#orange)"/><path d="M-18-52L-30-58" stroke="#2b2320" stroke-width="7" stroke-linecap="round"/><path d="M-29-57L-39-70" stroke="#fbb847" stroke-width="7.500"/><circle cx="-41" cy="-74" r="7" fill="url(#orange)"/>
 <ellipse cx="-1" cy="-38" rx="20.500" ry="17" fill="url(#orange)"/><ellipse cx="7" cy="-38" rx="8" ry="9.500" fill="url(#honey)"/>
 <ellipse cx="33" cy="-83" rx="4" ry="9.500" fill="url(#honey)"/><ellipse cy="-82" rx="32.500" ry="29.500" fill="url(#orange)"/><ellipse cx="-29" cy="-81" rx="7.500" ry="10.500" fill="url(#honey)"/><ellipse cx="-34" cy="-80.500" rx="4.300" ry="6.200" fill="url(#night)"/>
 <ellipse cx="12.600" cy="-82" rx="19.600" ry="17" fill="url(#night)"/><ellipse cx="9" cy="-83" rx="3" ry="6.200" fill="#fff"/><ellipse cx="22" cy="-83" rx="2.500" ry="6" fill="#fff"/><ellipse cx="-10" cy="-101" rx="10" ry="4" transform="rotate(-28 -10 -101)" fill="#fff" opacity=".5"/><path d="M28-64A31 28 0 0 1-8-54" fill="none" stroke="#ffd9a0" stroke-width="1.600" opacity=".55"/></g></svg></div>
-<div class="fetch" style="margin-left:calc(-93*var(--b))"><svg viewBox="-150 -230 300 240"><g transform="translate(0 6)"><ellipse cx="-14" cy="-4" rx="15" ry="13" fill="#0f5560"/><ellipse cx="2" cy="-11" rx="14" ry="18" fill="url(#milk)"/><path d="M-9-19Q3-11 13-18" fill="none" stroke="#f0742a" stroke-width="5"/><ellipse cx="29" cy="-33" rx="11" ry="8.500" fill="url(#milk)"/><ellipse cx="9.500" cy="-34" rx="19.500" ry="18.500" fill="url(#milk)"/><circle cx="38" cy="-40" r="4.300" fill="url(#night)"/><ellipse cx="16" cy="-37" rx="12" ry="10.500" transform="rotate(-12 16 -37)" fill="url(#night)"/><ellipse cx="11" cy="-35" rx="2.700" ry="5.500" transform="rotate(-10 11 -35)" fill="#fff"/><ellipse cx="20.500" cy="-38" rx="2.400" ry="5.300" transform="rotate(-10 20 -38)" fill="#fff"/><path d="M-4-42q-8 8-4 24 6 4 9-2 2-14 1-21z" fill="#0f6470"/></g></svg></div>
+<div class="fetch" style="margin-left:calc(-93*var(--b))"><svg viewBox="-60 -230 120 240"><g transform="translate(0 6)"><ellipse cx="-14" cy="-4" rx="15" ry="13" fill="#0f5560"/><ellipse cx="2" cy="-11" rx="14" ry="18" fill="url(#milk)"/><path d="M-9-19Q3-11 13-18" fill="none" stroke="#f0742a" stroke-width="5"/><ellipse cx="29" cy="-33" rx="11" ry="8.500" fill="url(#milk)"/><ellipse cx="9.500" cy="-34" rx="19.500" ry="18.500" fill="url(#milk)"/><circle cx="38" cy="-40" r="4.300" fill="url(#night)"/><ellipse cx="16" cy="-37" rx="12" ry="10.500" transform="rotate(-12 16 -37)" fill="url(#night)"/><ellipse cx="11" cy="-35" rx="2.700" ry="5.500" transform="rotate(-10 11 -35)" fill="#fff"/><ellipse cx="20.500" cy="-38" rx="2.400" ry="5.300" transform="rotate(-10 20 -38)" fill="#fff"/><path d="M-4-42q-8 8-4 24 6 4 9-2 2-14 1-21z" fill="#0f6470"/></g></svg></div>
 </div>
 <div class="dusk goes"></div>
 <div class="name">
