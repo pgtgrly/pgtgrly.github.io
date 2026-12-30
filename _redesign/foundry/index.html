@@ -1,7 +1,14 @@
 ---
 layout: null
 ---
+{%- comment -%}
+  One pour. White iron comes in at the top, fills the name, and runs down the page through everything on it. In the end the sand
+  falls off, and the whole page hangs there as one casting.
+  Every word of Pranav's comes from content/. What the scene says itself is in <p class="aside">.
+  The scene reads the page: `.bed` is a box of sand, `.mould` a hollow in it, `.words` where the sand has to be calm.
+{%- endcomment -%}
 {%- assign t = site.data.things -%}
+{%- assign names = t.name | split: ' ' -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
@@ -12,93 +19,79 @@ layout: null
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
-<header class="stop furnace" data-stop="name">
+<header class="stop pour" data-stop="name">
   <div class="menu">
-    <nav aria-label="Site">
-      {% include site-links.html %}
-    </nav>
+    <nav aria-label="Site">{% include site-links.html %}</nav>
     {% include exits.html %}
   </div>
-  <h1 data-view><span>{{ t.name }}</span></h1>
-  <div class="gate">
-    <p class="lead">{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap to pour the iron.</button></p>
+  <div class="bed">
+    <h1>{% for n in names %}<span>{{ n }}</span>{% unless forloop.last %} {% endunless %}{% endfor %}</h1>
+    <div class="words">
+      <p class="lead">{{ t.bio }}</p>
+      <p class="aside live"><button type="button" data-tap>Hit it while it is hot. The dent stays.</button></p>
+    </div>
   </div>
 </header>
-<main id="more">
-  <section class="stop hammer" data-stop="talks" aria-labelledby="meet">
-    <div class="window" data-view></div>
-    <div class="sill">
-      <div class="cast">
-        <h2 id="meet">Talks</h2>
-        <p class="aside live"><button type="button" data-tap>Tap to drop the hammer.</button></p>
+<main id="more" tabindex="-1">
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="bed">
+      <div class="words">
+        <h2 id="h-t">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
       </div>
-      <p class="work">{{ t.job }} {{ t.talking }}</p>
-      <ul class="events">
-        {% for k in t.talks %}
-        <li><a href="{{ k.url }}">
-          <strong>{{ k.short }}</strong>
-          <span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span>
-        </a></li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
-  <section class="stop quench" data-stop="studio" aria-labelledby="shop">
-    <div class="rollers">
-      <div class="window" data-view></div>
-      <p class="aside live"><button type="button" data-tap>Tap to quench the steel.</button></p>
-    </div>
-    <div class="panel">
-      <h2 id="shop">{{ t.studio.name }}</h2>
-      <p class="about">{{ t.studio.line | join: " " }} {{ t.studio.about }} <span class="crew">{{ cast_line }}</span></p>
-      <a class="visit" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-      {% if game %}{% include apps-start.html %}
-      {% for game in apps %}{% include app.html %}
-      <div class="app">
-        <h3>{{ game.name }}</h3>
-        <p>{{ game_line }}</p>
-        <a href="{{ game.link }}">{{ game.when }}</a>
-      </div>
-      {% endfor %}
-      {% include apps-end.html %}{% endif %}
-    </div>
-  </section>
-  <section class="stop moulds" data-stop="writing" aria-labelledby="writing">
-    <div class="die">
-      <div class="window" data-view></div>
-      <p class="aside live"><button type="button" data-tap>Tap to turn the wheel.</button></p>
-    </div>
-    <div class="carbon">
-      <div class="rail">
-        <h2 id="writing">Writing</h2>
-        <a class="more" href="/blog/">{{ t.say.posts }}</a>
-      </div>
-      <ol class="stories">
-        {% for q in site.posts limit: 5 %}
-        <li><a href="{{ q.url }}">
-          <strong>{{ q.title }}</strong>
-          <span>{{ q.date | date: "%B %Y" }}</span>
-        </a></li>
+      <ol class="ledger">
+        {% for k in t.talks %}<li><i class="mould" aria-hidden="true"></i><a class="words" href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>
         {% endfor %}
       </ol>
+      <p class="aside live"><button type="button" data-tap>Ring one before it sets.</button></p>
+    </div>
+  </section>
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="bed">
+      <div class="words about">
+        <h2 id="h-s">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
+        <p class="out"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      </div>
+      {% if game %}<div class="chamber live" aria-hidden="true"></div>
+      <div class="plates live" aria-hidden="true">{% for a in apps %}<i class="mould"></i>{% endfor %}</div>
+      <div class="words playing">
+        {% include apps-start.html %}{% for game in apps %}{% include app.html %}
+        <div class="app">
+          <h3>{{ game.name }}</h3>
+          <p>{{ game_line }}</p>
+          <a href="{{ game.link }}">{{ game.when }}</a>
+        </div>
+        {% endfor %}{% include apps-end.html %}
+      </div>{% endif %}
+    </div>
+  </section>
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+    <div class="wheel live" aria-hidden="true"></div>
+    <div class="bed">
+      <div class="words">
+        <h2 id="h-w">Writing</h2>
+        <ol class="ledger">
+          {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>
+          {% endfor %}
+        </ol>
+        <p class="out"><a href="/blog/">{{ t.say.posts }}</a></p>
+      </div>
+      <p class="aside live"><button type="button" data-tap>Give the wheel a push.</button></p>
     </div>
   </section>
 </main>
-<footer class="stop yard" data-stop="end" aria-labelledby="find">
-  <div class="window" data-view></div>
-  <div class="dispatch">
-    <h2 id="find">Find me</h2>
-    <p class="aside live"><button type="button" data-tap>Tap to send the train.</button></p>
-    <ul class="contact-rows">
+<footer class="stop casting" data-stop="end">
+  <div class="view live"></div>
+  <div class="bed">
+    <h2>Find me</h2>
+    <ul class="places">
       {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
       <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
       <li><a href="/blog/">{{ t.say.blog }}</a></li>
     </ul>
-    <p class="return-rows">
-      {% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}
-      <a href="#top">Back to the furnace</a>
-    </p>
+    <p class="aside live"><button type="button" data-tap>It cools from below. Strike it, and it rings.</button></p>
+    <p class="places ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %}<a href="#top">Pour it again</a></p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>
