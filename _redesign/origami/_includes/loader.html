@@ -1,0 +1,29 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} One square of paper, opened fold by fold. {% endcomment -%}
+<style>
+#first-view { background: #ffb3d4; }
+#first-view .paper { --s: min(36vw, 9.5rem, 17svh); --a: clamp(0, var(--q) * 3.2 - 0.15, 1); --b: clamp(0, var(--q) * 3.2 - 1.15, 1); --c: clamp(0, var(--q) * 3.2 - 2.15, 1); position: relative; width: calc(var(--s) * 2); height: calc(var(--s) * 2); margin: 6svh auto 4svh; perspective: 60rem; }
+.paper .bobs { position: absolute; inset: 0; transform-style: preserve-3d; animation: bobs 2.4s infinite alternate ease-in-out; will-change: transform; }
+@keyframes bobs { from { transform: rotate(-3deg) translateY(-0.35rem); } to { transform: rotate(-1deg) translateY(0.35rem); } }
+.paper .moves { position: absolute; inset: 0; transform-style: preserve-3d; transform: translate(calc((1 - var(--b)) * 25%), calc((1 - var(--c)) * -25%)); }
+.paper :is(.half, .side, .tip) { position: absolute; transform-style: preserve-3d; }
+.paper .half { left: 0; width: 100%; height: 50%; }
+.paper .top { top: 0; transform-origin: 50% 100%; transform: rotateX(calc((var(--c) - 1) * 179deg)) translateZ(0.5px); }
+.paper .low { bottom: 0; }
+.paper .side { top: 0; width: 50%; height: 100%; }
+.paper .l { left: 0; }
+.paper .r { left: 50%; transform-origin: 0 50%; transform: rotateY(calc((var(--b) - 1) * 179deg)) translateZ(1px); }
+.paper b { position: absolute; inset: 0; backface-visibility: hidden; background: linear-gradient(135deg, #ff7a3c, #f4511e 60%, #e2430f); }
+.paper b.w { transform: rotateY(180deg); background: linear-gradient(135deg, #fff7e8, #f0dcc6); }
+.paper .low .l b { clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.paper .tip { inset: 0; transform-origin: 50% 50%; transform: rotate3d(1, 1, 0, calc((1 - var(--a)) * 179deg)) translateZ(1.5px); }
+.paper .low .l .tip b { clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.paper .low .l .tip b.w { clip-path: polygon(100% 0, 0 0, 0 100%); }
+.paper .shade { position: absolute; left: 6%; right: 6%; bottom: -1.4rem; height: 1.6rem; border-radius: 50%; background: #b3476e; filter: blur(0.7rem); opacity: 0.55; animation: shade 2.4s infinite alternate ease-in-out; will-change: transform; }
+@keyframes shade { from { transform: scaleX(0.72); } to { transform: scaleX(0.84); } }
+#first-view[data-open] { animation: loader-out 0.4s 0.25s both; }
+#first-view[data-open] .paper { animation: laid 0.65s both cubic-bezier(0.3, 0, 0.2, 1); }
+@keyframes laid { to { transform: scale(1.32) rotate(5deg); } }
+@media (max-height: 480px) { #first-view .paper { margin-block: 0; } }
+</style>
+<div class="paper"><div class="shade"></div><div class="bobs"><div class="moves"><div class="half low"><div class="side l"><b></b><div class="tip"><b></b><b class="w"></b></div></div><div class="side r"><b></b><b class="w"></b></div></div><div class="half top"><b></b><b class="w"></b></div></div></div></div>

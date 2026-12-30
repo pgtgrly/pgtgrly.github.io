@@ -1,0 +1,19 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A glass is poured, and the head runs over. {% endcomment -%}
+<style>
+#first-view { background: #140603; }
+#first-view .loader { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+#first-view strong { text-shadow: 0 2px 1.2rem #1a0804; }
+.glass .back { background: linear-gradient(90deg, #ffffff14, #0000 5% 9%, #ffffff0d 10%, #0000 14% 88%, #ffffff12 94%, #0000), radial-gradient(90% 60% at 50% 40%, #3a1408, #140603); }
+.glass .fill { position: absolute; inset: 0; transform: translateY(calc((1 - var(--p)) * 94%)); }
+.glass .drink { position: absolute; inset: 0; background: linear-gradient(90deg, #1a060288, #0000 14% 82%, #1a0602aa), linear-gradient(#a84710, #6b230a 12%, #3d1106 45%, #1f0803); }
+.glass .head { position: absolute; left: -6%; right: -6%; bottom: calc(100% - 1.1rem); height: 2.9rem; background: radial-gradient(circle at 50% 60%, #fff3d9 44%, #e9c793 58%, #0000 60%) 0 0.4rem / 2.3rem 2.2rem repeat-x, radial-gradient(circle at 50% 60%, #fbe6c0 46%, #d9ad74 60%, #0000 62%) 1.1rem 0.9rem / 1.9rem 1.9rem repeat-x, radial-gradient(circle at 50% 50%, #fff8e8 48%, #0000 52%) 0.4rem 0 / 1.25rem 1.25rem repeat-x; animation: head 1.3s infinite alternate ease-in-out; will-change: transform; }
+@keyframes head { from { transform: translateX(-0.7rem); } to { transform: translateX(0.7rem) scaleY(1.08); } }
+.glass .drink i { position: absolute; left: var(--x); bottom: -2rem; width: var(--s); height: var(--s); border-radius: 50%; border: 1px solid #ffdcae99; background: radial-gradient(circle at 32% 30%, #fff 8%, #ffd9a855 26%, #0000 60%); animation: rises var(--t) var(--d) infinite linear; will-change: transform; }
+@keyframes rises { 0% { transform: translate(0, 0); } 25% { transform: translate(0.5rem, -26svh); } 50% { transform: translate(-0.3rem, -52svh); } 75% { transform: translate(0.5rem, -78svh); } 100% { transform: translate(0, -106svh); } }
+.glass .froth { position: absolute; inset: 0 -5%; transform: translateY(104%); background: radial-gradient(circle at 50% 50%, #fffaf0 40%, #ead0a2 56%, #0000 58%) 0 0 / 3.4rem 3.2rem, radial-gradient(circle at 50% 50%, #fff3da 42%, #dcb57e 58%, #0000 60%) 1.6rem 1.5rem / 2.7rem 2.6rem, #e8c48f; }
+#first-view[data-open] .glass .froth { animation: froth 0.85s both cubic-bezier(0.25, 0.7, 0.3, 1); }
+@keyframes froth { 45% { transform: translateY(0); opacity: 1; } 62% { transform: translateY(-1%); opacity: 1; } 100% { transform: translateY(-3%) scale(1.06); opacity: 0; } }
+#first-view[data-open] .glass :is(.back, .fill) { animation: loader-out 0.01s 0.42s both; }
+</style>
+<div class="glass"><div class="back"></div><div class="fill goes"><div class="drink"><i style="--x:8%;--s:.7rem;--t:3.1s;--d:-1s"></i><i style="--x:17%;--s:.4rem;--t:4.2s;--d:-3s"></i><i style="--x:26%;--s:.95rem;--t:3.6s;--d:-2.2s"></i><i style="--x:34%;--s:.45rem;--t:2.9s;--d:-.4s"></i><i style="--x:43%;--s:.6rem;--t:4.6s;--d:-3.9s"></i><i style="--x:52%;--s:.35rem;--t:3.3s;--d:-1.7s"></i><i style="--x:61%;--s:.85rem;--t:3.9s;--d:-.9s"></i><i style="--x:69%;--s:.5rem;--t:2.8s;--d:-2.4s"></i><i style="--x:77%;--s:.4rem;--t:4.4s;--d:-1.2s"></i><i style="--x:85%;--s:1.05rem;--t:3.4s;--d:-3s"></i><i style="--x:93%;--s:.5rem;--t:3.7s;--d:-.2s"></i></div><div class="head"></div></div><div class="froth"></div></div>

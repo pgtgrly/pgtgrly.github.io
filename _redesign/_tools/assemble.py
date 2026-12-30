@@ -11,7 +11,7 @@ app pages and everything else outside /remix/ are ordinary files of the repo: th
 """
 import os, re, sys, json, shutil, subprocess
 sys.dont_write_bytecode = True
-from lib import notice, squeeze
+from lib import loader, notice, squeeze
 LINK = '--link' in sys.argv; sys.argv = [a for a in sys.argv if a != '--link']
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); SRC = os.path.join(ROOT, '_redesign'); OUT = os.path.abspath(sys.argv[1]); LIVE = os.path.join(SRC, '_live')
 HOME, WORLDS, PARTS = '/remix', '/remix/worlds', '/remix/parts' # the page that gives out worlds, a folder for each world, and what they share
@@ -158,7 +158,7 @@ for n, look in zip(names, read_looks(names)):
         s = re.sub(r'\{\{-?\s*(page\.(?:title|date|url|tags|excerpt|description)\b[^}]*?)\s*-?\}\}', lambda m: f'%%{asks.setdefault(m.group(1), len(asks))}%%', s) # what a design wants to know about the post it is on: the post fills it in
         left = [x for x in re.findall(r'(?:\{\{|\{%)[^}]*\bpage\.(\w+)', s) if x not in extra]; assert not left, (n, f, left)
         put(f'_includes/remix/worlds/{n}/{f}', s)
-    for f in inc - {'inner-top.html', 'inner-end.html'}: put(f'_includes/remix/worlds/{n}/{f}', liquid(read(f'{D}/_includes/{f}')))
+    for f in inc - {'inner-top.html', 'inner-end.html'}: put(f'_includes/remix/worlds/{n}/{f}', (loader.loader if f == 'loader.html' else str)(liquid(read(f'{D}/_includes/{f}'))))
     q = lambda k, x: "{% capture x %}{% include remix/worlds/" + n + '/' + k + " url='" + x[1] + "' layout='" + x[2] + "' %}{% endcapture %}{{ x | jsonify }}"
     put(f'remix/worlds/{n}/blog-pages.js', '---\nlayout: null\n' + data + '---\n' + FIND + 'window.LOOK = ' + json.dumps({'name': n, 'theme': look.get('theme_color', ''), 'early': look.get('early_inner', ''), 'hold': bool(look.get('hold_inner')), 'gl': bool(look.get('gl')), 'type': look.get('type') or []}, ensure_ascii=False)[:-1] + ', parts: {' + ', '.join(f"{x[0]}: [{q('inner-top.html', x)}, {q('inner-end.html', x)}]" for x in kinds) + '} };\n')
     # its own files

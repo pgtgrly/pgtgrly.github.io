@@ -613,10 +613,26 @@ html[data-starting] .exits.exits.exits button {
 /* The loader. A world's own stands in _includes/loader.html and runs on these: --p is how far it is, from 0 to 1, --pt and --pe
    are how long the way there takes and at what pace. Put the class goes on whatever moves with it. Only transforms and opacity
    keep going while the page is busy, and each of them on an element of its own, not on a part of an SVG. */
+@property --q {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --n {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
 #first-view {
   --p: 0;
   --pt: 0s;
   --pe: linear;
+  --q: var(
+    --p
+  ); /* the same, moving there by itself: for whatever a transform can't say. It rests while the page is busy */
+  --n: calc(var(--q) * 100); /* and in whole hundredths, for a counter() */
+  isolation: isolate;
+  transition: --q var(--pt) var(--pe);
 }
 #first-view .goes {
   transition:
@@ -678,6 +694,18 @@ html[data-starting] .exits.exits.exits button {
 }
 #first-view[data-open] :is(a, button) {
   pointer-events: none;
+}
+/* A loader that parts, burns or folds away brings its own paper as .back and moves that, while the words go first */
+#first-view[data-open]:has(.back) {
+  background: none;
+  animation: none;
+}
+#first-view[data-open]:has(.back) :is(.name-first, .first-note) {
+  animation: loader-out 0.2s both;
+}
+#first-view .back {
+  position: absolute;
+  inset: 0;
 }
 @keyframes loader-out {
   to {

@@ -1,0 +1,31 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The board counts, and its last flap is the page. {% endcomment -%}
+<style>
+#first-view { background: none; perspective: 90rem; }
+#first-view .loader { position: absolute; inset: 0; z-index: -1; animation: none; }
+#first-view .name-first { margin-top: 26svh; }
+#first-view .name-first, #first-view .first-note { color: #3a0f1e; }
+.flap .wall { position: absolute; left: 0; right: 0; height: 50.05%; overflow: hidden; backface-visibility: hidden; background: #f4b4ad; }
+.flap .wall::before { content: ''; position: absolute; left: 0; right: 0; height: 200%; background: linear-gradient(118deg, #0000 24%, #d98a8559 24% 39%, #0000 39% 55%, #d98a8559 55% 74%, #0000 74%), linear-gradient(#0000 calc(50% - 1px), #a5505a4d 0 calc(50% + 1px), #0000 0) 0 0 / 100% 30px, repeating-linear-gradient(90deg, #a5505a45 0 1.5px, #0000 1.5px 22px), repeating-linear-gradient(#a5505a66 0 1.5px, #0000 1.5px 30px); }
+.flap .t { top: 0; transform-origin: 50% 100%; }
+.flap .t::before { top: 0; }
+.flap .b { bottom: 0; transform-origin: 50% 0; }
+.flap .b::before { bottom: 0; }
+.flap .sign { position: absolute; left: 0; right: 0; top: 13svh; display: flex; justify-content: center; gap: 0.5rem; font: 700 min(27svh, 48vw)/1 'Barlow Condensed', sans-serif; font-size: min(22svh, 40vw); color: #ffe9d6; perspective: 40rem; }
+.flap .leaf { position: relative; width: 0.56em; height: 0.98em; border-radius: 0.06em; background: linear-gradient(#5a1a2c, #3a0f1e 49.4%, #1d060e 49.4% 50.6%, #54182a 50.6%, #471324); box-shadow: 0 0.06em 0.14em #3a0f1e80; text-align: center; }
+.flap .leaf::before { display: block; line-height: 0.95em; }
+.flap .x { counter-reset: x calc(round(down, var(--q) * 10 - 0.02, 1)); }
+.flap .x::before { content: counter(x); }
+.flap .y { counter-reset: y calc(round(down, mod(var(--q) * 100, 10), 1)); }
+.flap .y::before { content: counter(y); }
+.flap .leaf::after { content: ''; position: absolute; inset: 49.4% 0 auto; height: 1.2%; background: #1d060e; }
+.flap .leaf i { position: absolute; inset: 0 0 50%; border-radius: 0.06em 0.06em 0 0; background: linear-gradient(#6d2338, #4a1426); transform-origin: 50% 100%; animation: flips 0.42s infinite cubic-bezier(0.5, 0, 0.9, 0.6); will-change: transform; }
+.flap .x i { animation-duration: 1.9s; animation-delay: -0.7s; }
+@keyframes flips { 0%, 30% { transform: rotateX(0deg); opacity: 0; } 31% { opacity: 1; } 65% { transform: rotateX(-90deg); opacity: 1; } 66%, 100% { transform: rotateX(-90deg); opacity: 0; } }
+#first-view[data-open] { animation: none; }
+#first-view[data-open] :is(.name-first, .first-note, .sign) { animation: loader-out 0.16s both; }
+#first-view[data-open] .flap .t { animation: falls 0.62s 0.1s both cubic-bezier(0.6, 0, 0.9, 0.6); }
+#first-view[data-open] .flap .b { animation: loader-out 0.01s 0.5s both; }
+@keyframes falls { 0% { transform: rotateX(0); filter: none; } 100% { transform: rotateX(-180deg); filter: brightness(0.6); } }
+</style>
+<div class="flap"><div class="wall b"></div><div class="wall t"></div><div class="sign"><div class="leaf x"><i></i></div><div class="leaf y"><i></i></div></div></div>
