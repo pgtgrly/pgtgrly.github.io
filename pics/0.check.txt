@@ -1,0 +1,15 @@
+Fetching Jekyll. This happens once.
+Building culture ...
+Building culture with other words and long lists ...
+Building culture with one of everything ...
+Building culture without any app ...
+    culture: opened after 14.0 s on a phone, with its scripts held back for 4
+    culture: phone  took 24 s
+    culture: plain without a script took 4 s
+    culture: plain without a script on a phone took 3 s
+    culture: plain without 3D took 3 s
+    culture: still  took 22 s
+    culture: keyboard  took 82 s
+✓ culture (139 s)
+
+1 world in 2.8 minutes: no faults.

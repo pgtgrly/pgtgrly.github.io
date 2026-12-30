@@ -1,0 +1,15 @@
+Fetching Jekyll. This happens once.
+Building planisphere ...
+Building planisphere with other words and long lists ...
+Building planisphere with one of everything ...
+Building planisphere without any app ...
+    planisphere: opened after 15.3 s on a phone, with its scripts held back for 4
+    planisphere: phone  took 56 s
+    planisphere: plain without a script took 76 s
+    planisphere: plain without a script on a phone took 43 s
+    planisphere: plain without 3D took 84 s
+    planisphere: still  took 16 s
+    planisphere: keyboard  took 34 s
+✓ planisphere (309 s)
+
+1 world in 5.7 minutes: no faults.
