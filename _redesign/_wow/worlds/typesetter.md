@@ -1,0 +1,83 @@
+<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+# typesetter
+
+**Rebuild.** By Codex. Score today 2 of 20. Size M. Order: wave 1. Shared parts: sheets, lamp, toys, levels.
+
+Printing is the moment when heavy iron hits paper, and the visitor should be the paper.
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+
+## Now
+
+A poster with the name in red and black wood type, held in a dark green iron press. A tap sends the roller down, the name wraps round it back to front, and a new print in other colours stays behind. Below come an app plate with Botch and Fetch, a case of loose lead letters, a letter wheel and a stamp with calling cards.
+
+**Weak:** It is a photograph of a print shop until you tap. The same green wall, the same cogwheels and one thing over one list, five times, with bare green between. The one good second, the name rolling up backwards, is small and hidden behind a tap. It also stutters on the M2: about eight pictures a second.
+
+**Keep:** The wood type with its worn ink, the name that wraps round the roller, the case of loose letters that jump, the calling cards.
+
+## The idea
+
+**You are the paper. The inked name comes at you backwards, hits the glass with a thump, and when the iron lifts, it is there: wet, red, and the right way round.**
+
+- **First three seconds:** Dark. Above you hangs a wall of metal letters, mirrored, lit from one side. A roller goes over them with a sticky hiss and leaves them red. Then the whole wall comes down, bigger than the screen, black. Thump. It peels away, threads of ink snap, and PRANAV GARG shines wet on cream paper. Two and a half seconds.
+- **On the way down:**
+  - Stop 1: The wet name. The shine goes off it while you read.
+  - Between: Grippers take you by the edge, rollers rush past above you.
+  - Stop 2: The second hit, blue. The studio is printed on you, Botch pulls the lever.
+  - Between: A drawer of lead letters tips over you, they rain past.
+  - Stop 3: They land in lines, backwards, and hit. The talks.
+  - Between: Dark, one lamp, the iron breathing over you.
+  - Stop 4: Black. Five posts. Then Fetch walks over the wet sheet, and red paw prints cross the margin.
+  - Between: You are lifted off by two corners and the room swings.
+  - Stop 5: You hang.
+- **A tap:** Your thumb goes into the wet ink. The letter smears a little under it, and wherever you tap next you leave a red thumb print. On dry ink nothing smears, so you have to be quick.
+- **Light:** One lamp low at the side. It shines on wet ink and in every dent the iron pressed into the paper, and both fade as the ink dries.
+- **Depth:** The iron comes from far away until it covers everything. Rollers and falling letters pass between it and you.
+- **What makes it move:** Iron is heavy: it falls fast, stops dead, and the paper gives. Ink is sticky and pulls threads, then dries in seconds.
+- **The end:** The view turns round and for the first time you see yourself: one sheet on a line, with all of it printed on it, the paw prints and your thumb prints too. Behind it a hundred clean copies swing in the draught.
+
+## The apps
+
+- **fall** (Word Game Pop): Lead letters drop into a hand tray, backwards, and stack. TYPE is a small tap of the mallet; wait for TYPESET and the whole press comes down on the page.
+- **crowd** (Magnet Mob): Little lead sorts on legs run through gates of brass rule, +10 and x3. Lead does not care about a magnet, but the iron wedges that hold the page do: they fly out, and every line on the page falls to pieces.
+- **rim** (AFTERARC): A drop of ink bounces on the round ink plate, a bent piece of roller catches it, the crystals are flakes of dry ink.
+- **grains** (Drizzl): Four hundred loose letters pour like gravel, heap up and slide when you scroll.
+
+## Levels
+
+- **light**, build this one first: The wall of type is one baked picture that only grows, which any phone can do. The print is a second picture under it, with one shine that fades: about 0.4 million dots, one pass, and then nothing is drawn until the next hit. Threads go first, then the sheets behind. A dark thing that fills the screen and hits it needs no power, only timing.
+- **full:** Real dents and shine, threads of ink, a hundred sheets in the wind.
+- **still:** The prints fade in one after another. No hit and no black.
+
+## Speed today, on an M2
+
+One of the slowest of Codex's worlds. The paper grain, the press and the wall sit in the phone's main memory and are copied to the graphics card in every frame.
+
+**Most expensive:** The word willReadFrequently in the two places where tiles are made, shop.js line 25 and the shared paintbox.js line 18. Taking it out should bring back 60 pictures a second today, before anything is redesigned.
+
+Numbers of 29 December, phone size: first picture 1161 ms; script 1.2 / 128 ms, up to 263 while scrolling; gap 117 / 300, 100 while scrolling; frozen while loading 2171, longest 229; scrolling frozen 9804, longest 390 ms; 126 drawing steps; 30 canvases, 8.3 million dots; 33 files, 79 kB
+
+## Building it
+
+- **Drawn today with:** Flat 2D canvas: painted parts drawn on top of each other in every frame
+- **Needs of its own:** The words of each stop as mirrored metal type in the same place as the real words, so that the print fits exactly.
+- **Files that change first:** `shop.js`, `_base/assets/site/paintbox.js`, `proof.js`, `poster.js`, `case.js`, `apprentices.js`, `scene.js`
+- **Watch out:** A full dark hit can feel like a flash. One hit for each stop, never two in a second, and none for people who asked for less motion.
+
+## Done when
+
+**Here, on any machine**
+
+- [ ] The mirrored type and the readable print lie on top of each other to one dot.
+- [ ] Paw prints and thumb prints are all on the sheet at the end.
+- [ ] The words can be read half a second after every hit.
+- [ ] The counter (SPEED.md, S0) passes at the light level.
+- [ ] `worlds check typesetter` finds nothing.
+
+**On a Mac, a phone, or with a person**
+
+- [ ] Today: with the one word removed it runs at 60 pictures a second on the M2 while scrolling.
+
+**After building:** new score, date, and what was not tested.
