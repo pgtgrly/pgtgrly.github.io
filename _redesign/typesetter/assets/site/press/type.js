@@ -6,6 +6,7 @@
 //                                        `bare` leaves out the words about an app, as long as they are changing
 //   forme.paint(c, y0, y1)               letters, rules and ornaments in red, green or blue: the page's three inks
 import words from '../words.js';
+import { FIELD } from './colours.js';
 import { apps } from '../apps.js';
 import { border, medal, pot, speaker, talk } from './engraving.js';
 
@@ -19,7 +20,7 @@ function* spoken(stop, top, bare) {
     range = document.createRange();
   for (let node; (node = walk.nextNode());) {
     const e = node.parentElement;
-    if (!node.data.trim() || !e || e.closest('h1, nav, .vh, .exits')) continue;
+    if (!node.data.trim() || !e || e.closest('h1, h2[data-painted], nav, .vh, .exits')) continue;
     if (e.closest('.app') && (bare || !e.closest('.app[data-on], .apps:not(.one-by-one) .app'))) continue;
     const style = getComputedStyle(e),
       which = +style.getPropertyValue('--which') || 0;
@@ -70,18 +71,17 @@ export function row(c, text, x, y, w, h) {
   c.fillText(text, m.actualBoundingBoxLeft, m.actualBoundingBoxAscent);
   c.restore();
 }
-// the name in rows, as many as it has words when the room is upright
-export function nameRows({ w, h }) {
-  const parts = words.name.trim().toUpperCase().split(/\s+/),
-    rows = parts.length > 2 ? [parts[0], parts.slice(1).join(' ')] : parts;
-  const gap = Math.min(h * 0.07, 26);
-  // a longer row is a little lower, as its letters are narrower
-  const share = rows.map((r) => 1 / Math.sqrt(Math.max(3, r.length)));
-  const sum = share.reduce((a, b) => a + b, 0);
+// a title in rows, as many as it has words. A longer row is a little lower, as its letters are narrower
+export function rowsOf(title, { w, h }) {
+  const parts = title.trim().split(/\s+/),
+    rows = parts.length > 2 ? [parts[0], parts.slice(1).join(' ')] : parts,
+    gap = Math.min(h * 0.07, 26),
+    share = rows.map((r) => 1 / Math.sqrt(Math.max(3, r.length))),
+    sum = share.reduce((a, b) => a + b, 0);
   let y = 0;
   return rows.map((text, i) => {
-    const high = ((h - gap * (rows.length - 1)) * share[i]) / sum;
-    const out = { text, x: 0, y, w, h: high };
+    const high = ((h - gap * (rows.length - 1)) * share[i]) / sum,
+      out = { text, x: 0, y, w, h: high };
     y += high + gap;
     return out;
   });
@@ -95,7 +95,12 @@ export function set(stop, top, bare = false) {
   };
   const h1 = stop.querySelector('h1'),
     name = h1 && at(h1),
-    rows = name ? nameRows(name) : [],
+    titles = [...stop.querySelectorAll('h1, h2[data-painted]')].map((e) => {
+      const box = at(e);
+      return { ...box, rows: rowsOf(e === h1 ? words.name.toUpperCase() : e.textContent, box) };
+    }),
+    // the fourth sheet is black all over, and whatever stands on it is left out
+    night = stop.dataset.stop === 'writing',
     rules = [...stop.querySelectorAll('[data-rule], .ledger li, .apps')].map((e) => ({
       ...at(e),
       thick: e.matches('li') ? 1 : 3,
@@ -103,21 +108,18 @@ export function set(stop, top, bare = false) {
     words_ = at(stop.querySelector('.words')),
     wide = innerWidth,
     high = stop.offsetHeight;
-  // where the largest letters stand, and in how many rows
-  const big = [...stop.querySelectorAll('h1, h2')].map((e) => ({
-    ...at(e),
-    rows: e.matches('h1') ? rows.length : 1,
-  }));
   const bio = stop.querySelector('.bio'),
     play = at(stop.querySelector('.play'));
+  const inks = night ? ['#000', '#000', PARTS[2]] : PARTS;
   const pictures = { studio: medal, talks: talk, writing: pot }[stop.dataset.stop]?.(play, apps.app) ?? [];
   return {
     app: apps.app,
     name,
-    rows,
+    night,
     wide,
     high,
-    big,
+    // where the largest letters stand
+    big: titles.map((t) => ({ ...t, rows: t.rows.length })),
     play,
     source: speaker(play),
     // from the first line on, for a page that has the name above it
@@ -126,6 +128,10 @@ export function set(stop, top, bare = false) {
     paint(c, y0, y1) {
       c.fillStyle = '#000';
       c.fillRect(0, y0 - 2, wide, y1 - y0 + 4);
+      if (night) {
+        c.fillStyle = PARTS[1];
+        c.fillRect(FIELD, FIELD, wide - FIELD * 2, high - FIELD * 2);
+      }
       c.textBaseline = 'alphabetic';
       let font = '';
       for (const l of lines) {
@@ -134,29 +140,29 @@ export function set(stop, top, bare = false) {
         const m = c.measureText(l.say),
           up = m.fontBoundingBoxAscent ?? l.px * 0.9,
           down = m.fontBoundingBoxDescent ?? l.px * 0.28;
-        c.fillStyle = PARTS[l.which] ?? PARTS[1];
+        c.fillStyle = inks[l.which] ?? inks[1];
         c.fillText(l.say, l.x, l.y + (up * l.high) / (up + down));
       }
-      c.fillStyle = PARTS[0];
-      for (const r of rows) row(c, r.text, name.x + r.x, name.y + r.y, r.w, r.h);
+      c.fillStyle = inks[0];
+      for (const t of titles) for (const r of t.rows) row(c, r.text, t.x + r.x, t.y + r.y, r.w, r.h);
       for (const { x, y, w, thick } of rules) {
-        c.fillStyle = PARTS[thick > 1 ? 0 : 1];
+        c.fillStyle = inks[thick > 1 ? 0 : 1];
         c.fillRect(x, y - thick / 2, w, thick);
         if (thick > 1) c.fillRect(x, y + thick * 0.5 + 2.4, w, 1);
       }
-      ground(c, play);
-      print(c, pictures);
+      ground(c, play, inks);
+      print(c, pictures, inks, night);
       if (name) furnish(c, name, wide);
-      targets(c, wide, high);
+      targets(c, wide, high, inks);
     },
   };
 }
 
-function print(c, pictures) {
+function print(c, pictures, inks, night) {
   c.save();
-  c.globalCompositeOperation = 'lighter';
+  if (!night) c.globalCompositeOperation = 'lighter';
   for (const [ink, path, within, how, wide] of pictures) {
-    c.fillStyle = c.strokeStyle = PARTS[ink];
+    c.fillStyle = c.strokeStyle = inks[ink];
     c.save();
     if (within) c.clip(within, 'evenodd');
     if (how === 'line') {
@@ -184,16 +190,16 @@ function furnish(c, { x, y, w, h }) {
   }
 }
 // what those who live here stand on
-function ground(c, { x, y, w, h }) {
-  c.fillStyle = PARTS[1];
+function ground(c, { x, y, w, h }, inks) {
+  c.fillStyle = inks[1];
   c.fillRect(x, y + h - 14, w, 4);
   c.fillRect(x, y + h - 8, w, 1);
 }
 // a cross in a ring, in each corner: this is how two colours are laid exactly on each other
-function targets(c, w, h) {
+function targets(c, w, h, inks) {
   const r = 5.5,
-    d = 15;
-  c.strokeStyle = PARTS[1];
+    d = FIELD + 13;
+  c.strokeStyle = inks[1];
   c.lineWidth = 1;
   for (const [x, y] of [
     [d, h - d],

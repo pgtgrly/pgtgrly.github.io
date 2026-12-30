@@ -86,7 +86,7 @@ function lever(b, { W, H, e, time, k, z, knock }) {
   ]) {
     const q = (go + from) / 0.55;
     if (q > -0.2 && q < 1.2)
-      roller(b, W / 2, mix(H * 1.05, -H * 0.05, q), near, W * 0.98, 44 * e, -q * 9 + i, INKS[1][0], 1);
+      roller(b, W / 2, mix(H * 1.05, -H * 0.05, q), near, W * 0.5, 40 * e, -q * 9 + i, INKS[1][0], 1);
   }
 }
 
@@ -116,23 +116,23 @@ function drawer(b, { W, H, e, time, k, z, rich, knock }) {
 }
 
 // where the lamp hangs on the third way, in the depth of the shaft
-export function hanging({ W, H, e, time, k }) {
+export function hanging({ W, H, time, k }) {
   const a = 0.17 * Math.sin(time * 1.15) + 0.05 * Math.sin(time * 2.3),
     long = H * 0.62;
   return {
     a,
-    x: W * 0.36 + Math.sin(a) * long,
-    y: -H * 0.32 + Math.cos(a) * long + H * 0.16 * smooth(k * 1.3),
-    z: 190,
-    e,
+    x: W * 0.47 + Math.sin(a) * long,
+    y: -H * 0.32 + Math.cos(a) * long + H * 0.12 * smooth(k * 1.3),
+    z: 70,
   };
 }
 function dark(b, { W, H, e, time, k, z, knock }) {
-  const l = hanging({ W, H, e, time, k });
+  const l = hanging({ W, H, time, k });
   if (z > l.z + 60 * e) {
     b.save();
     b.move(l.x, l.y, l.z);
     b.turn('z', -l.a);
+    b.zoom(1.5);
     b.rod(0, -28 * e, 0, 0, -H * 0.8, 0, 2 * e, { ...IRON, r: 2 * e });
     b.rod(0, -40 * e, 0, 0, -26 * e, 0, 9 * e, { ...BRASS, butt: true });
     // the shade is a stack of rings that get wider

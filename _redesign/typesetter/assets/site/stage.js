@@ -130,6 +130,7 @@ export async function stage() {
     screen.tick(dt);
   }
   function show() {
+    if (drawn === null) root.setAttribute('data-drawn', '');
     drawn = s.y;
     screen.show();
   }
@@ -185,6 +186,7 @@ export async function stage() {
     stop?.();
     screen?.leave();
     root.classList.remove('lit', 'js');
+    root.removeAttribute('data-drawn');
     canvas.remove();
     return null;
   }

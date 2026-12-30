@@ -6,22 +6,35 @@ import { PAINT } from './colours.js';
 
 const ease = (v) => v * (2 - v);
 
-const STEEL = { tint: PAINT.steel, metal: 1, gloss: 0.82, wear: 0 },
+export const STEEL = { tint: PAINT.steel, metal: 1, gloss: 0.82, wear: 0 },
   IRON = { tint: PAINT.iron, metal: 0.12, gloss: 0.34, wear: 0.7, r: 9 },
   BRASS = { tint: PAINT.brass, metal: 0.9, gloss: 0.7, wear: 0 },
   RED = { tint: PAINT.wheel, metal: 0.05, gloss: 0.5, wear: 0.6, r: 7 };
-const simple = (o, more) => ({ ...o, simple: true, r: 3, ...more });
+export const simple = (o, more) => ({ ...o, simple: true, r: 3, ...more });
 
 // a cogwheel that turns about the line through its middle
-function cog(b, r, turn, { teeth = 18, deep = 34, paint = RED, spokes = 5, ring = 0.2 } = {}) {
+export function cog(
+  b,
+  r,
+  turn,
+  { teeth = 18, deep = 34, paint = RED, spokes = 5, ring = 0.2, bolts = false } = {},
+) {
   b.save();
   b.turn('z', turn);
+  // the ring is made of straight pieces that are cut off sharp, so many that it looks round
   const wide = (TAU * r) / teeth,
-    plain = simple(paint);
+    plain = simple(paint, { r: 0.4, wear: 0 }),
+    many = Math.max(teeth, 34);
+  for (let i = 0; i < many; i++) {
+    b.save();
+    b.turn('z', ((i + 0.5) / many) * TAU);
+    b.block(0, -r, 0, ((TAU * r) / many) * (1.01 + ring / 2), r * ring, deep, plain);
+    b.restore();
+  }
   for (let i = 0; i < teeth; i++) {
     b.save();
     b.turn('z', (i / teeth) * TAU);
-    b.block(0, -r, 0, wide * 1.1, r * ring, deep, plain);
+    if (bolts) b.rod(0, -r, 0, 0, -r, -deep * 0.62, wide * 0.09, { ...BRASS, butt: true });
     b.block(0, -r * (1 + ring * 0.75), 0, wide * 0.46, r * ring * 0.8, deep * 0.86, simple(STEEL));
     b.restore();
   }
@@ -148,8 +161,11 @@ export function slab(k, W, H) {
   const near = (900 + z) / 900;
   return { lean, long, top, y, z, edge: H / 2 + (y - H / 2) / near };
 }
-export function lift(b, k, W, H, e, ink) {
-  const { lean, long, top } = slab(k, W, H),
+// a roller hangs on it and goes up over the sheet behind it: how far up it is
+export const rolls = (k, W, H, e) => slab(k, W, H).edge + 128 * e;
+// `inks`: it carries that roller
+export function lift(b, k, W, H, e, ink, inks) {
+  const { lean, long, top, y, z } = slab(k, W, H),
     deep = 74 * e,
     wide = W * 1.7,
     back = { ...IRON, free: true };
@@ -194,6 +210,15 @@ export function lift(b, k, W, H, e, ink) {
       free: true,
     });
   b.restore();
+  if (!inks) return;
+  const r = 40 * e,
+    at = rolls(k, W, H, e);
+  roller(b, W / 2, at, -r, W * 1.1, r, -at / r, ink, 1);
+  for (const side of [-1, 1])
+    b.rod(W / 2 + side * W * 0.46, at, -r * 2.1, W / 2 + side * W * 0.42, y - 20 * e, z - deep, 9 * e, {
+      ...STEEL,
+      free: true,
+    });
 }
 // ink pulls out into threads between the paper and the iron, and one after the other they snap
 export function threads(b, k, points, W, H, e, ink) {

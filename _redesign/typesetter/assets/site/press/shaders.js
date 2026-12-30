@@ -98,9 +98,13 @@ uniform vec4 rim; // where the sheet ends: left, top, right, foot
 uniform vec4 lamp; // where it is, how high above the sheet, and how strong
 uniform vec4 wave; // a knock that runs through the sheet: where from, how far it has got, how strong
 uniform vec2 over; // the second colour is printed up to here, and its roller is that wide
+uniform vec3 tint; // the flat colour that is printed under the letters, and its place
+uniform vec4 field;
 uniform vec2 lid; // the iron above it ends at this height, and its shade that far below
 uniform vec3 warm, cool, stock;
-uniform float wet, dent, sweep, reach, fade, fine;
+uniform vec3 front; // what is not printed yet: everything on one side of this line, and inside that box
+uniform vec4 later;
+uniform float wet, dent, sweep, reach, fade, fine, shine;
 ${INKS}${GLOSS}
 void main() {
   vec2 d = g - wave.xy;
@@ -123,18 +127,23 @@ void main() {
   shut = max(shut * 0.86, smoothstep(lid.x + lid.y, lid.x, p.y));
   float light = pool * max(0.0, 1.0 + side * 1.9) * (1.0 - 0.8 * shut);
   float tone = 0.985 + (t.z - 0.5) * 0.07 + (wide.z - 0.5) * 0.07;
+  // a large flat colour never takes everywhere: it is thin on the hills of the paper, and its edge is not quite straight
+  vec2 f = min(g - field.xy, field.zw - g) + (wide.xy - 0.5) * 5.0 + (t.xy - 0.5) * 1.6;
+  vec3 sheet = stock * mix(vec3(1.0), tint * (1.05 - 0.1 * t.z), smoothstep(0.0, 1.6, min(f.x, f.y)) * (0.9 + 0.1 * smoothstep(0.16, 0.34, t.z)));
   // its shade is violet and not grey, and light goes through the sheet a little
-  vec3 c = stock * tone * (cool * mix(vec3(1.0), vec3(1.06, 0.9, 1.05), shut) + warm * light);
+  vec3 c = sheet * tone * (cool * mix(vec3(1.0), vec3(1.06, 0.9, 1.05), shut) + warm * light);
   // ink: a little thin where the paper is low
   float salt = smoothstep(0.1, 0.3, t.z + wet * 0.08), ink = clamp(r.b * 1.12 - 0.04, 0.0, 1.0) * mix(0.8, 1.0, salt);
   ink *= mix(1.0, smoothstep(over.x + 5.0, over.x - 5.0, g.x + (t.z - 0.5) * 14.0), smoothstep(0.72, 0.8, r.a) * smoothstep(0.985, 0.955, r.a));
+  vec2 inside = min(g - later.xy, later.zw - g);
+  ink *= 1.0 - smoothstep(-1.0, 3.0, dot(vec3(g, 1.0), front) + (t.z - 0.5) * 9.0) * step(0.0, min(inside.x, inside.y)) * step(r.a, 0.985);
   vec3 lies = inkOf(r.a) * (cool * 1.15 + warm * light) * (1.0 - 0.1 * wet);
   if (wet > 0.004) {
     vec2 skin = (r.xy - 0.5) * 1.5 + (t.xy - 0.5) * 0.2 + (wide.xy - 0.5) * 0.5 + push * 1.3;
     float q = (p.x - view.x * 0.5) / view.x * 0.95 + (p.y - view.y * 0.5) / view.y * 0.55 + skin.x * 0.55 + skin.y * 0.4 - sweep;
-    float s = gloss(q) * wet * (0.35 + 0.65 * pool) * (1.0 - 0.8 * shut);
+    float s = gloss(q) * wet * shine * (0.35 + 0.65 * pool) * (1.0 - 0.8 * shut);
     // the brim of ink that is squeezed out at the edge of a letter stands highest and shines most
-    float brim = pow(max(0.0, -dot(r.xy - 0.5, to.xy)) * 2.0, 1.5) * wet * pool;
+    float brim = pow(max(0.0, -dot(r.xy - 0.5, to.xy)) * 2.0, 1.5) * wet * shine * pool;
     lies += (warm * 0.62 + 0.24) * (s * (0.75 + 0.25 * salt) + brim * 0.9 * (1.0 - shut));
   }
   c = mix(c, lies, ink);
@@ -347,13 +356,17 @@ export const SMALL = `${HEAD}
 in vec2 v;
 uniform sampler2D relief;
 uniform vec4 part; // of the page, in shares of it
-uniform vec3 stock;
+uniform vec3 stock, tint;
+uniform vec4 field; // in shares as well
+uniform float black; // 1 when there is ink everywhere, also under what came later
 ${INKS}
 void main() {
   vec2 q = part.xy + v * part.zw;
   vec4 r = texture(relief, q);
-  float on = r.b * (r.a > 0.955 ? 0.0 : 1.0) * step(0.0, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
-  o = vec4(mix(stock * 0.97, inkOf(r.a), on), 1.0);
+  bool later = r.a > 0.955;
+  float on = r.b * (later ? black : 1.0) * step(0.0, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
+  vec2 f = min(q - field.xy, field.zw - q);
+  o = vec4(mix(stock * 0.97 * (min(f.x, f.y) > 0.0 ? tint : vec3(1.0)), inkOf(later ? 0.5 : r.a), on), 1.0);
 }`;
 
 export const HANGS = `#version 300 es
@@ -410,7 +423,7 @@ void main() {
 export const TOUCH = `${HEAD}
 in vec2 v;
 uniform sampler2D was;
-uniform vec4 mark; // px across, turned by, 0 a thumb or 1 a paw, how much ink
+uniform vec4 mark; // px across, turned by, 0 a thumb or 1 a paw or 2 the point of a pen, how much ink
 uniform float share; // of the picture that the piece fills
 uniform vec2 drag; // how far the wet ink under it moves, in shares of the piece
 float drop(vec2 q, vec2 c, vec2 r) {
@@ -431,6 +444,8 @@ void main() {
     float lines = smoothstep(-0.25, 0.4, sin(l * 44.0 + 0.6 * sin(q.x * 6.0)));
     float torn = 0.62 + 0.5 * sin(q.x * 9.0 + 2.0) * sin(q.y * 7.0 + q.x * 4.0);
     a = shape * mix(lines, 1.0, 0.16) * clamp(torn, 0.25, 1.0);
+  } else if (mark.z > 1.5) {
+    a = smoothstep(0.98, 0.66, away);
   } else {
     a = max(drop(q, vec2(0.0, 0.3), vec2(0.42, 0.34)), max(drop(q, vec2(-0.55, -0.12), vec2(0.17, 0.23)), drop(q, vec2(0.55, -0.12), vec2(0.17, 0.23))));
     a = max(a, max(drop(q, vec2(-0.2, -0.5), vec2(0.17, 0.25)), drop(q, vec2(0.2, -0.5), vec2(0.17, 0.25))));

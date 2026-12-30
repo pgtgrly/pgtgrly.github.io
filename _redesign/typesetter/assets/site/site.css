@@ -173,7 +173,7 @@ html:not(.lit) .live {
 .stop {
   box-sizing: border-box;
   min-height: 100svh;
-  padding: 3rem var(--edge) 3.4rem;
+  padding: 3.8rem var(--edge) 3.4rem;
   color: var(--text);
   --link: var(--text);
   --aside-ink: var(--text);
@@ -208,6 +208,11 @@ html:not(.lit) .live {
   margin-bottom: 0.32em;
   text-wrap: balance;
 }
+/* the drawing cuts these to the size of their box, like wood type that has to fill its line */
+.lit .stop h2[data-painted] {
+  height: var(--tall);
+  overflow: hidden;
+}
 .stop h3 {
   font-size: clamp(1.7rem, 2.9vw, 2.7rem);
   line-height: 1.1;
@@ -232,7 +237,8 @@ html:not(.lit) .live {
 }
 .proof {
   display: grid;
-  grid-template-rows: auto 1fr;
+  min-height: calc(100svh + 5.4rem);
+  grid-template-rows: auto 1fr auto;
   padding-top: 7.4rem;
 }
 .proof h1 {
@@ -245,6 +251,10 @@ html:not(.lit) .live {
   overflow: hidden;
   color: transparent;
 }
+/* until the first picture is there the name stands in for itself */
+.lit:not([data-drawn]) .proof h1 {
+  color: #8d9ea4;
+}
 .words .bio {
   margin: 2.6rem 0 0;
   font-weight: 700;
@@ -254,37 +264,21 @@ html:not(.lit) .live {
   text-wrap: pretty;
 }
 
-/* ---- the ways: the press is open, and one slip of paper goes by ---- */
+/* the small print at the lower edge of a sheet */
+.stop .foot {
+  --aside-w: 34ch;
+  --aside-gap: 1.7rem;
+}
+
+/* ---- the ways: the press is open ---- */
 .way {
   height: 0;
 }
 .lit .way {
-  height: 75svh;
-  display: grid;
-  align-items: center;
-  padding-inline: var(--edge);
+  height: 95svh;
 }
 .lit main > .way:last-child {
-  height: 50svh;
-}
-.say {
-  --aside-gap: 0;
-  --aside-w: 25ch;
-  --aside-size: 1.16rem;
-  --aside-mark: #a81a0c;
-  width: fit-content;
-  padding: 1.05rem 1.4rem 1.05rem 1.1rem;
-  background: #f4e4c4;
-  color: var(--text);
-  rotate: -1.6deg;
-  box-shadow:
-    0 1px 0 #fff8e6,
-    0 -1px 0 #d9bf94,
-    0.5rem 0.9rem 1.7rem #02090bb0;
-}
-.way:nth-of-type(even) .say {
-  justify-self: end;
-  rotate: 1.3deg;
+  height: 60svh;
 }
 
 /* ---- 2, the studio ---- */
@@ -295,9 +289,12 @@ html:not(.lit) .live {
   height: 52svh;
 }
 .studio h2 {
+  --tall: 20svh;
   font-size: clamp(1.5rem, 8.9vw, 4.7rem);
 }
-.studio .words {
+.studio .words,
+.talks .words,
+.writing .words {
   padding-top: 0.9rem;
 }
 .apps {
@@ -311,10 +308,14 @@ html:not(.lit) .live {
 
 /* ---- 3, the talks ---- */
 .talks {
-  --main: #0b5a45;
+  --main: #0b4a3a;
+}
+.talks h2,
+.writing h2 {
+  --tall: 15svh;
 }
 .talks .play {
-  height: 47svh;
+  height: 44svh;
 }
 .ledger {
   list-style: none;
@@ -331,16 +332,22 @@ html:not(.lit) .live {
   display: block;
 }
 
-/* ---- 4, the posts ---- */
+/* ---- 4, the posts: a sheet that is black all over, and the words are what was left out ---- */
 .writing {
   --main: #1b1412;
   --aside-mark: var(--extra);
+}
+.lit .writing {
+  --text: #fff1d6;
+  --main: #fff1d6;
+  --extra: #ff6a4a;
+  --focus: #ffd27a;
 }
 .writing :is(a) {
   text-decoration-color: var(--extra);
 }
 .writing .play {
-  height: 30svh;
+  height: 34svh;
 }
 
 /* ---- 5, the drying room: the words are on the ticket that goes with the job ---- */
@@ -400,25 +407,38 @@ html:not(.lit) .live {
   /* they stand beside the words, so that they can be as large as they like */
   .proof .play {
     position: absolute;
-    inset: calc(47svh + 11.4rem) var(--edge) 3.4rem 46%;
+    inset: calc(47svh + 11.4rem) var(--edge) 6.6rem 46%;
   }
   .studio,
   .talks,
   .writing {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 5vw;
+    column-gap: 5vw;
     align-items: center;
   }
   .talks,
   .writing {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: start;
+  }
+  :is(.talks, .writing) .play {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .stop .foot {
+    grid-column: 1 / -1;
+    --aside-w: 60ch;
   }
   .studio h2 {
+    --tall: 24svh;
     font-size: clamp(1.5rem, 3.95vw, 5.6rem);
   }
+  .talks h2,
+  .writing h2 {
+    --tall: 19svh;
+  }
   :is(.studio, .talks, .writing) .play {
-    height: 76svh;
+    height: 78svh;
   }
   .line {
     display: grid;

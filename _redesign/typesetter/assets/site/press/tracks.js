@@ -1,49 +1,20 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The fourth sheet. The dog has stood in the red ink on the way here, and walks over the wet page. He keeps off the words.
-import { blink, clamp, mix } from './ease.js';
+// The fourth sheet. It is black all over. A quill writes on it, a pot has been knocked over, and the dog
+// walks through all of it with red feet. He keeps off the words.
+import { blink, clamp, land, mix } from './ease.js';
 import { botch, fetch } from './cast.js';
 import { INKS } from './colours.js';
+import { quill } from './quill.js';
+import { round } from './round.js';
 
 const PACE = 150, // px a second
   STRIDE = 27; // px from one paw print to the next
-
-// a round line through some places, as many small pieces of the same length
-function line(places) {
-  const out = [];
-  let owed = 0,
-    was = places[0];
-  for (let i = 0; i < places.length - 1; i++) {
-    const [a, b, c, d] = [
-      places[i - 1] ?? places[i],
-      places[i],
-      places[i + 1],
-      places[i + 2] ?? places[i + 1],
-    ];
-    for (let k = 1; k <= 60; k++) {
-      const t = k / 60,
-        to = [0, 1].map(
-          (n) =>
-            0.5 *
-            (2 * b[n] +
-              (c[n] - a[n]) * t +
-              (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t +
-              (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t ** 3),
-        );
-      owed += Math.hypot(to[0] - was[0], to[1] - was[1]);
-      if (owed >= 4) {
-        owed = 0;
-        out.push([...to, Math.atan2(to[1] - was[1], to[0] - was[0])]);
-      }
-      was = to;
-    }
-  }
-  return out;
-}
 
 export function tracks({ s, pages, touch, noise }) {
   let walk = null, // { line, from: seconds, gone: px, prints }
     page = null,
     rest = null; // where he is when he has got there
+  const pen = quill({ s, touch });
   // not on a word, and not where the sheet ends
   const free = (x, y, r, on = page) =>
     x > r * 1.4 &&
@@ -52,7 +23,7 @@ export function tracks({ s, pages, touch, noise }) {
     y < on.stop.high - r * 1.4 &&
     !on.forme.lines.some((l) => x + r > l.x && x - r < l.x + l.wide && y + r > l.y && y - r < l.y + l.high);
   function go(places, wait = 0) {
-    walk = { line: line(places), gone: -wait * PACE, prints: 0 };
+    walk = { line: round(places), gone: -wait * PACE, prints: 0 };
   }
   // the paws that have been set down until now
   function print() {
@@ -65,8 +36,7 @@ export function tracks({ s, pages, touch, noise }) {
         r = 11 * e,
         px = x - Math.sin(a) * side * 10 * e,
         py = y + Math.cos(a) * side * 10 * e;
-      if (free(px, py, r))
-        touch(page, px, py, { across: r * 2, turn: a + Math.PI / 2, paw: true, much: 0.96 });
+      if (free(px, py, r)) touch(page, px, py, { across: r * 2, turn: a + Math.PI / 2, kind: 1, much: 0.96 });
     }
   }
   // he has come over the first sheet and the third on his way. They are all one sheet, as is seen later
@@ -74,13 +44,13 @@ export function tracks({ s, pages, touch, noise }) {
     const { W, e } = s,
       over = (on, places) => {
         if (!on.forme) return;
-        const way = line(places);
+        const way = round(places);
         for (let n = 0; n * 18 * e < way.length * 4; n++) {
           const [x, y, a] = way[Math.min(way.length - 1, Math.floor((n * 18 * e) / 4))],
             side = n % 2 ? 1 : -1,
             [px, py] = [x - Math.sin(a) * side * 12 * e, y + Math.cos(a) * side * 12 * e];
           if (free(px, py, 13 * e, on))
-            touch(on, px, py, { across: 27 * e, turn: a + Math.PI / 2, paw: true, much: 0.94 });
+            touch(on, px, py, { across: 27 * e, turn: a + Math.PI / 2, kind: 1, much: 0.94 });
         }
       };
     const [one, , three] = pages,
@@ -107,7 +77,7 @@ export function tracks({ s, pages, touch, noise }) {
   function start() {
     const { W, H } = s,
       { play, words, high } = page.forme,
-      y = play.y + play.h * 0.46;
+      y = play.y + play.h * 0.6;
     if (W - (words.x + words.w) > 170)
       go(
         [
@@ -148,12 +118,14 @@ export function tracks({ s, pages, touch, noise }) {
       if (t < 3 && page.touched.length) return; // it has been printed once more, and he is there already
       start();
       before();
+      pen.write(page, t);
       if (t < 3) return;
       walk.gone = 1e5;
       print();
     },
     tick(dt) {
       life += dt;
+      pen.tick(dt);
       if (!walk || !page?.ready) return;
       walk.gone += dt * PACE * s.e * (walk.quick ?? 1);
       print();
@@ -185,7 +157,8 @@ export function tracks({ s, pages, touch, noise }) {
         [x, y, a] = walk.line[i],
         there = i === walk.line.length - 1;
       rest = [x, y];
-      const size = 84 * e;
+      pen.put(b, down);
+      const size = clamp(play.h * 0.34, 84 * e, 128 * e);
       if (walk.gone > 0) {
         // seen from above, and leaning back a little so that his face is seen
         b.save();
@@ -207,9 +180,11 @@ export function tracks({ s, pages, touch, noise }) {
         b.restore();
       }
       // the robot has a rag, and sees that it is no use
-      const shakes = Math.sin(time * 2.2);
+      const shakes = Math.sin(time * 2.2),
+        comes = 1 - land((life - 0.85) / 0.7);
       botch(b, {
-        x: play.x + play.w * (W > 700 ? 0.62 : 0.86),
+        x: play.x + play.w * (W > 700 ? 0.62 : 0.86) + comes * W * 0.4,
+        step: comes > 0.02 ? comes * 2.4 : null,
         y: play.y + play.h - 16 * e + down,
         size: clamp(play.h * 0.56, 80 * e, 140 * e),
         face: -0.5,

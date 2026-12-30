@@ -7,7 +7,7 @@
 import { random } from '../paintbox.js';
 import { blink, clamp, jump, mix, smooth } from './ease.js';
 import { botch, fetch } from './cast.js';
-import { INKS, LAMP, PAINT } from './colours.js';
+import { ALL, FIELD, INKS, LAMP, PAINT, TINTS } from './colours.js';
 import { level } from '../stage/levels.js';
 
 const PLANKS = [
@@ -23,6 +23,13 @@ const EYE = 900,
   ROPE = { tint: [0.62, 0.5, 0.34], gloss: 0.1, wear: 0, free: true },
   BRASS = { tint: PAINT.brass, metal: 0.9, gloss: 0.7, wear: 0 },
   PEG = { tint: [0.86, 0.62, 0.34], gloss: 0.35, wear: 0, r: 2.5 };
+
+// where the flat colour lies on a page, in px or in shares of it
+export function field({ stop, relief }, shares) {
+  const [w, h] = [relief?.wide ?? innerWidth, stop.high],
+    box = [FIELD, FIELD, w - FIELD, h - FIELD];
+  return shares ? [box[0] / w, box[1] / h, box[2] / w, box[3] / h] : box;
+}
 
 export function line({ s, noise }) {
   let sheet = null, // where everything is on it
@@ -107,7 +114,12 @@ export function line({ s, noise }) {
           page.relief ?? blank,
           INKS[page.i].flat(),
           [x / whole[0], y / whole[1], w / whole[0], h / whole[1]],
-          page.relief ? [0, -pad / page.stop.high, 1, h / page.stop.high] : [2, 2, 1, 1],
+          {
+            part: page.relief ? [0, -pad / page.stop.high, 1, h / page.stop.high] : [2, 2, 1, 1],
+            tint: TINTS[page.i],
+            field: field(page, true),
+            black: page.forme?.night ? 1 : 0,
+          },
         ]),
         wide,
         Math.round((wide * whole[1]) / whole[0]),
@@ -295,9 +307,13 @@ export function line({ s, noise }) {
               veil,
               rim: out,
               wave: [0, 0, 0, 0],
+              ...ALL,
+              shine: page.i === 3 ? 0.4 : 1,
               lid: [-1e4, 1],
               over: [1e5, 0],
               inks: INKS[page.i].flat(),
+              tint: TINTS[page.i],
+              field: field(page),
               wet: wetness(page),
               dent: mix(1, 0.6, at.e),
               sweep: 0.75,

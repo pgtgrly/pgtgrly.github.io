@@ -116,15 +116,15 @@ export function relief(kit) {
     metal: (page, box, part, how) =>
       draw(metal, box, part, how, { relief: page, size: [page.wide, page.high] }),
     // the pages beside and below each other on one small sheet. `parts` are [page, inks, where it is on the sheet in shares of it,
-    // and which part of the page that is, in shares of the page]
+    // what else there is to know: which part of the page, in shares of it, and its flat colour]
     small(parts, wide, high, stock, old) {
       const sheet = kit.target(wide, high, { reuse: old });
       kit.onto(sheet);
       gl.clearColor(...stock.map((q) => q * 0.97), 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      for (const [page, inks, [x, y, w, h], part] of parts) {
+      for (const [page, inks, [x, y, w, h], how] of parts) {
         gl.viewport(Math.round(x * wide), Math.round(y * high), Math.round(w * wide), Math.round(h * high));
-        kit.use(small, { relief: page, inks, part, stock });
+        kit.use(small, { relief: page, inks, stock, ...how });
         kit.fill();
       }
       finer(sheet);
@@ -141,7 +141,7 @@ export function relief(kit) {
       gl.disable(gl.DEPTH_TEST);
       gl.bindVertexArray(null);
     },
-    touch(page, x, y, { across, turn = 0, paw = false, much = 1, drag = [0, 0] }) {
+    touch(page, x, y, { across, turn = 0, kind = 0, much = 1, drag = [0, 0] }) {
       const side = Math.min(PIECE, Math.ceil(across * page.dots * 1.3)),
         left = Math.round(x * page.dots - side / 2),
         top = Math.round(y * page.dots - side / 2),
@@ -154,7 +154,7 @@ export function relief(kit) {
       gl.bindTexture(gl.TEXTURE_2D, piece.t);
       gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, x0 - left, y0 - top, x0, y0, x1 - x0, y1 - y0);
       gl.viewport(left, top, side, side);
-      kit.use(touch, { was: piece, share: side / PIECE, mark: [across, turn, paw ? 1 : 0, much], drag });
+      kit.use(touch, { was: piece, share: side / PIECE, mark: [across, turn, kind, much], drag });
       kit.fill();
     },
     putAway() {

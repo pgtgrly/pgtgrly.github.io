@@ -14,15 +14,16 @@ import { grain } from './grain.js';
 import { relief } from './relief.js';
 import { solids } from './solids.js';
 import { row, set } from './type.js';
-import { lift, roller, shaft, slab, threads } from './iron.js';
-import { INKS, LAMP } from './colours.js';
+import { lift, rolls, slab, threads } from './iron.js';
+import { ALL, INKS, LAMP, TINTS } from './colours.js';
 import { clamp, mix, smooth } from './ease.js';
 import { first } from './first.js';
 import { tray } from './tray.js';
-import { left } from './left.js';
+import { talk } from './talk.js';
 import { tracks } from './tracks.js';
-import { hanging, sparks, ways } from './ways.js';
-import { line } from './line.js';
+import { hanging } from './ways.js';
+import { FALL, FIRST, INKED, NEAR, hangs, opened } from './open.js';
+import { field, line } from './line.js';
 
 const DOTS = { full: 2300000, light: 455000, still: 455000 }, // of the canvas
   PAGE = { full: 2800000, light: 620000, still: 620000 }, // of one page of type
@@ -30,15 +31,12 @@ const DOTS = { full: 2300000, light: 455000, still: 455000 }, // of the canvas
 export const HEAD = 0.34, // windows of blank paper above a stop
   FOOT = 22, // px of it below one
   HIT = 0.3, // how far from the top of the window the next stop is when the iron falls
-  FALL = 0.2,
   BLACK = 0.1,
   LIFT = 0.66,
   APART = 1.05, // seconds between two hits, at the least
   DRY = 7; // seconds until the ink is
-const FAR = 2500, // px away: where the wall of type hangs
-  NEAR = 300, // and where it stops and waits
-  FIRST = 215; // where it hangs when the page is opened
 const FLAT = [0, 0, 0, 0],
+  SHINE = [1, 0.8, 0.5, 0.4], // how much of the lamp the ink of each page shows
   EVER = 1e3; // seconds: long ago
 
 export async function world(canvas, s) {
@@ -89,7 +87,7 @@ export async function world(canvas, s) {
       stamped = { word, at: s.time, whole, room };
     },
   };
-  const scenes = [first(about), tray(about), left(about), tracks(about)],
+  const scenes = [first(about), tray(about), talk(about), tracks(about)],
     hall = line(about),
     end = s.stops.at(-1);
   let ticket = 0; // how far down the last stop the words begin
@@ -106,6 +104,7 @@ export async function world(canvas, s) {
     c.fillStyle = g;
     c.fillRect(-100, -100, 200, 200);
   });
+  const open = opened({ gl, canvas, R, B, back, glow, s, pages, blank });
   function touch(page, x, y, how) {
     page.touched.push([x, y, how]);
     if (page.ready) R.touch(page.relief, x, y, how);
@@ -194,102 +193,6 @@ export async function world(canvas, s) {
     return out;
   }
 
-  /* ---- where the next page hangs ---- */
-  const hangs = (k) => mix(FAR, NEAR, smooth(k * 1.15) ** 0.7);
-  const show = {
-    // the shaft with the wall in it, for the piece of the window between two sheets
-    open(n, look, from, to) {
-      const coming = pages[n],
-        { W, H, e } = s,
-        first = n === 0,
-        k = first ? 1 : own.way(n - 1);
-      let z = first ? FIRST + 150 * smooth((opening - 1.2) / 0.4) : hangs(k);
-      if (hit) z = hit.from * (1 - (hit.t / FALL) ** 2.2);
-      const near = (900 + z) / 900,
-        top = coming.stop.from - s.y,
-        high = coming.stop.high,
-        chase = 46;
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(
-        0,
-        Math.round((1 - to / H) * canvas.height),
-        canvas.width,
-        Math.round(((to - from) / H) * canvas.height),
-      );
-      gl.clearColor(...LAMP.haze.map((q) => q * mix(0.95, 0.4, look.night) * smooth(z / 500)), 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      // while it hangs far away the whole page is seen, and it comes to lie where the page is
-      const dy = first ? 0 : (H / 2 - (top + Math.min(high, H * 1.1) / 2)) * smooth(z / 900),
-        y = top + dy;
-      // on the first page a roller goes over the name, from one side to the other, and nowhere near the words
-      const run = first && !hit ? smooth((opening - 0.25) / 0.95) : 1,
-        inked = mix(-90, W + 90, run),
-        gleam = Math.sin(s.time * 0.8) * 0.3 - 0.1 + (hit ? hit.t * 2 : 0);
-      const lamp = [...look.lamp];
-      lamp[3] *= mix(0.05, 1, smooth(z / 260)) * (first && !hit ? smooth(opening / 0.45) : 1);
-      const shakes = 9 * e * Math.exp(-5 * (s.time - knock.at)) * Math.sin((s.time - knock.at) * 60);
-      R.metal(
-        coming.relief,
-        [-chase, y - chase + shakes, W + chase * 2, high + chase * 2],
-        [-chase, -chase, W + chase * 2, high + chase * 2],
-        {
-          ...look,
-          lamp,
-          z,
-          solid: true,
-          inked: [-1e4, first ? inked : 1e6, 1, 1],
-          inks: INKS[n].flat(),
-          fog: 1 - Math.exp(-z / 4200),
-          dark: 1,
-          sweep: gleam,
-          chase,
-          calm: first && forme0() ? forme0() : FLAT,
-        },
-      );
-      if (n && ways[n - 1])
-        ways[n - 1](B, { W, H, e, time: s.time, k, z, knock, rich: level.now === 'full' });
-      sparks(B, knock, s.time - knock.at, W, H, e);
-      let bulbs = [];
-      if (near > 1.12)
-        bulbs = shaft(B, {
-          W,
-          H,
-          e,
-          time: s.time,
-          went: s.y / H,
-          rich: level.now === 'full',
-          hall: look.second[3],
-        });
-      if (first && run < 1) name(B, coming.forme, inked, y, z);
-      B.draw({ ...look, lamp });
-      for (const [x, y, away, bright] of bulbs) {
-        const g = (900 + away) / 900;
-        if (away < z && bright > 0.05)
-          back.put(glow, W / 2 + (x - W / 2) / g, H / 2 + (y - H / 2) / g, {
-            size: (1.5 * e) / g,
-            add: 1,
-            lit: 0,
-            alpha: 0.5 * bright,
-          });
-      }
-      if (bulbs.length) back.draw(W, H);
-      gl.disable(gl.SCISSOR_TEST);
-    },
-  };
-  function name(b, { name: box }, at, y, z) {
-    const { e } = s;
-    b.save();
-    b.move(at, y + box.y + box.h / 2, z - 44 * e);
-    b.turn('z', Math.PI / 2);
-    roller(b, 0, 0, 0, box.h + 26 * e, 42 * e, at / (42 * e), INKS[0][0], 1);
-    b.restore();
-  }
-  // the first line can be read all the while, so it is kept dark behind it
-  const forme0 = () => {
-    const w = pages[0].forme?.words;
-    return w ? [w.x - 30, w.under - s.y - 6, w.x + w.w + 30, w.foot - s.y + 14] : null;
-  };
-
   // the last knock that went through a sheet: the iron, or a thumb
   function runs(page) {
     const { wave } = page,
@@ -340,6 +243,7 @@ export async function world(canvas, s) {
     again() {
       for (const page of pages) {
         page.printed = page.i > 0 && !!s.still;
+        page.begun &&= page.printed;
         uncover(page, null);
         say(page, page.i ? (page.printed ? '' : 'blank') : 'dark');
       }
@@ -353,6 +257,7 @@ export async function world(canvas, s) {
     press(i, from = NEAR) {
       hit = null;
       last = -9;
+      pages[i].begun = false;
       strike(pages[i], from);
     },
     // everything that would have happened by now has happened
@@ -382,10 +287,15 @@ export async function world(canvas, s) {
         pages.at(-1).stop.el.style.opacity = (lifted = lifts) === 1 ? '' : lifts.toFixed(2);
       if (opening >= 0) {
         opening += dt;
-        if (opening > 1.55 && pages[0].ready) {
+        if (opening > INKED + 0.25 && pages[0].ready) {
           opening = -1;
           last = -9;
           strike(pages[0], FIRST + 150);
+        } else if (s.y > s.H * 0.08) {
+          // nobody waits for it
+          opening = -1;
+          root.removeAttribute('data-dark');
+          print(pages[0], 0.9);
         }
       }
       const { y } = s,
@@ -407,7 +317,10 @@ export async function world(canvas, s) {
       if (hit.t < FALL) return;
       const k = clamp((hit.t - FALL - BLACK) / LIFT),
         { edge } = slab(k, s.W, s.H);
-      uncover(page, k < 1 ? edge + 26 - (page.stop.from - s.y) : null);
+      uncover(
+        page,
+        k < 1 ? (page.i === 3 ? rolls(k, s.W, s.H, s.e) : edge) + 26 - (page.stop.from - s.y) : null,
+      );
       // the row at the top is written in light ink until the iron has gone by it
       if (edge < 56 || k === 1) root.removeAttribute('data-dark');
       if (k === 1) hit = null;
@@ -502,7 +415,7 @@ export async function world(canvas, s) {
       // on the third way the lamp hangs in the shaft itself, and there is no other
       const night = hit && !falling ? 0 : smooth((s.u - 2.12) / 0.2) * (s.u < 2.999 ? 1 : 0);
       if (night) {
-        const l = hanging({ W, H, e, time: s.time, k: own.way(2) }),
+        const l = hanging({ W, H, time: s.time, k: own.way(2) }),
           k = (900 + l.z) / 900;
         [W / 2 + (l.x - W / 2) / k, H / 2 + (l.y - H / 2) / k, 120].forEach(
           (to, n) => (lamp[n] = mix(lamp[n], to, night)),
@@ -559,7 +472,7 @@ export async function world(canvas, s) {
       }
 
       const seen = pages.filter((page) => {
-        if (!page.printed || !page.ready) return false;
+        if (!page.printed) return false;
         const { from, high } = page.stop;
         page.y = from - s.y - H * HEAD;
         page.tall = high + H * HEAD + FOOT;
@@ -577,10 +490,10 @@ export async function world(canvas, s) {
           : falling
             ? hit.page.i
             : Math.min(pages.length - 1, i + 1);
-      if (from < to && pages[n].ready) show.open(n, look, from, to);
+      if (from < to) open(n, { look, from, to, hit, opening, knock, k: n ? own.way(n - 1) : 1 });
 
       if (hit && !falling) {
-        lift(B, lifting, W, H, e, INKS[hit.page.i][0]);
+        lift(B, lifting, W, H, e, INKS[hit.page.i][0], hit.page.i === 3);
         threads(
           B,
           lifting,
@@ -594,7 +507,7 @@ export async function world(canvas, s) {
       let shaded = !!B.used;
       for (const page of seen) {
         const { i: at } = page;
-        if (!scenes[at] || !page.begun) continue;
+        if (!page.ready || !page.begun) continue;
         const { from, high } = page.stop;
         if (from - s.y > H || from + high < s.y) continue;
         scenes[at].put(B, from - s.y, page);
@@ -605,9 +518,17 @@ export async function world(canvas, s) {
       const edge = hit && !falling ? slab(lifting, W, H) : null;
       for (const page of seen) {
         const { high } = page.stop,
-          wet = clamp(1 - page.age / DRY);
+          wet = clamp(1 - page.age / DRY),
+          // what the roller has not been over yet, or what has not been said yet
+          rolled =
+            edge && page === hit.page && page.i === 3
+              ? {
+                  front: [0, -1, rolls(lifting, W, H, e) - page.stop.from + s.y],
+                  later: [-1e4, -1e4, 1e5, 1e5],
+                }
+              : null;
         R.paper(
-          page.relief,
+          page.ready ? page.relief : { ...blank, wide: W, high },
           [-20, page.y - 10, W + 40, page.tall + 20],
           [-20, -H * HEAD - 10, W + 40, page.tall + 20],
           {
@@ -617,7 +538,11 @@ export async function world(canvas, s) {
             wave: runs(page),
             lid: edge ? [edge.y + 6, 40 + 420 * lifting] : [-1e4, 1],
             inks: INKS[page.i].flat(),
-            over: [scenes[page.i]?.over?.(page.forme) ?? 1e5, 0],
+            tint: TINTS[page.i],
+            field: field(page),
+            ...(rolled ?? scenes[page.i].front?.() ?? ALL),
+            shine: SHINE[page.i],
+            over: [(page.ready && scenes[page.i].over?.(page.forme)) || 1e5, 0],
             wet: wetness(page),
             dent: mix(0.9, 1.6, wet),
             sweep: mix(-0.6, 0.75, smooth(page.age / 4.5)),
@@ -643,6 +568,7 @@ export async function world(canvas, s) {
       next.clear();
       clearTimeout(settled);
       pages.at(-1).stop.el.style.opacity = '';
+      for (const scene of scenes) scene.leave?.();
       for (const page of pages) {
         say(page, '');
         uncover(page, null);

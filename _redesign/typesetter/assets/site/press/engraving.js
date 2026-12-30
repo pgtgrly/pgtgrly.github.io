@@ -4,7 +4,7 @@
 //
 //   medal(box, app)     the outline that an app brings along, on a struck plate      studio
 //   talk(box)           a microphone, and what comes out of it                       talks
-//   pot(box)            a pot of red that has been knocked over, and a quill         posts
+//   pot(box)            a pot of red that has been knocked over                      posts
 //   border(x, y, w, h)  a strip of small ornaments, as printers buy them by the yard
 import { outline } from '../marks.js';
 import { random } from '../paintbox.js';
@@ -128,9 +128,9 @@ export function medal({ x, y, w, h }, app) {
 
 // where its middle is
 export const speaker = ({ x, y, w, h }) => ({
-  x: x + w * 0.56,
+  x: x + w * 0.44,
   y: y + h * 0.33,
-  r: Math.min(h * 0.17, w * 0.13),
+  r: Math.min(h * 0.18, w * 0.17),
 });
 export function talk({ x, y, w, h }) {
   const { x: cx, y: cy, r } = speaker({ x, y, w, h }),
@@ -304,40 +304,7 @@ export function pot({ x, y, w, h }) {
       );
     }
   });
-  // the quill lies across the sheet: a bent shaft, and barbs that are thicker on the side away from the light
-  const quill = drawn((p) => {
-    const long = Math.min(w * 0.66, h * 1.3),
-      [ax, ay] = [x + w * 0.96, y + h * 0.05],
-      at = (t) => [
-        ax - long * 0.92 * t - Math.sin(t * 2.4) * long * 0.05,
-        ay + long * 0.3 * t + Math.sin(t * Math.PI) * long * 0.085,
-      ];
-    const shaft = [];
-    for (let i = 0; i <= 30; i++) shaft.push([...at(i / 30), mix(0.7, 2.1, i / 30) * (i > 28 ? 0.5 : 1)]);
-    ribbon(p, shaft);
-    const many = Math.round(long / 3.6);
-    for (let i = 0; i < many; i++) {
-      const t = (i / many) * 0.74,
-        [sx, sy] = at(t),
-        full = Math.sin(clamp(t / 0.74 + 0.08) * Math.PI) ** 0.55;
-      if (i % 37 > 34) continue;
-      for (const side of [-1, 1]) {
-        const l = long * (side > 0 ? 0.115 : 0.085) * full * (0.9 + 0.1 * Math.sin(i * 1.7)),
-          points = [];
-        for (let q = 0; q <= 5; q++) {
-          const u = q / 5;
-          points.push([
-            sx + l * (0.75 * u + 0.12 * u * u),
-            sy + side * l * (u - 0.22 * u * u),
-            (side > 0 ? 1.15 : 0.62) * (1 - 0.62 * u),
-          ]);
-        }
-        ribbon(p, points);
-      }
-    }
-  });
   return [
-    [1, quill],
     [2, red],
     [1, lines, glass],
     [1, glass, null, 'line', 2.2],

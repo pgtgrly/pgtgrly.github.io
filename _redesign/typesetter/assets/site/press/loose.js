@@ -98,8 +98,35 @@ export function heap(many, seed = 5, letters = COMMON) {
     tick(dt) {
       for (const a of all) a.t += dt;
     },
-    put(b, down) {
+    // something has come down on this one
+    nudge(i) {
+      const a = all[i];
+      if (a.e) Object.assign(a, { t: 0, v: 190 * a.e, vx: 0, spin: a.u[2] > 0.5 ? 1.4 : -1.4 });
+    },
+    // one like number i on its way from a place in the air to where number i lies. `t` from 0 to 1, `wide` how far they are thrown apart
+    fly(b, i, t, [x, y, z], wide, down) {
+      const a = all[i],
+        k = t * t * (3 - 2 * t) * 0.4 + t * 0.6,
+        out = Math.sin(Math.min(1, t * 1.4) * Math.PI) * wide * 26 * a.e,
+        size = Math.min(1, 0.25 + t * 3);
+      b.save();
+      b.move(
+        mix(x, a.x, k) + (a.u[4] - 0.5) * out,
+        mix(y, a.y, t * t) - Math.sin(t * Math.PI) * 58 * a.e + down,
+        mix(z, a.z, k) - Math.sin(t * Math.PI) * 130 * a.e,
+      );
+      b.turn('z', a.turned[0] + (1 - t) * (a.u[2] - 0.5) * 9);
+      b.turn('y', a.turned[1] + (1 - t) * (a.u[3] - 0.5) * 6);
+      b.turn('x', a.turned[2] + (1 - t) * 3);
+      b.zoom(size);
+      sort(b, a.wide * a.e, 46 * a.e, 40 * a.e, { ...a.of, letter: a.letter });
+      b.restore();
+    },
+    // `poured`: seconds since they were tipped out over this place, one after another
+    put(b, down, poured = 9) {
       for (const a of all) {
+        const falls = Math.max(0, 0.42 + 0.75 * a.u[0] - poured);
+        if (falls > 0.75) continue;
         const g = 2300 * a.e,
           up = (2 * a.v) / g,
           t = Math.max(0, a.t);
@@ -114,8 +141,8 @@ export function heap(many, seed = 5, letters = COMMON) {
           turn = a.spin * 0.08 * Math.sin(q * Math.PI * 2);
         }
         b.save();
-        b.move(a.x + dx, a.y + down + dy, a.z + dy * 0.22);
-        b.turn('z', a.turned[0] + turn);
+        b.move(a.x + dx, a.y + down + dy - falls * 1500 * a.e, a.z + dy * 0.22 - falls * 160 * a.e);
+        b.turn('z', a.turned[0] + turn + falls * (a.u[3] - 0.5) * 14);
         b.turn('y', a.turned[1] + turn * 0.6);
         b.turn('x', a.turned[2] + turn * 0.8);
         sort(b, a.wide * a.e, 46 * a.e, 40 * a.e, { ...a.of, letter: a.letter });

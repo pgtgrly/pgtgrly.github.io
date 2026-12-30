@@ -1,89 +1,120 @@
 ---
 layout: null
 ---
-{%- comment -%}
-  One sheet of paper on its way through a press: five places, and four ways between them (class="way") where the press is seen
-  from below. Every word of Pranav's comes from content/. What the scene says itself is in <p class="aside">, and never says "I".
-  data-play is room that a stop leaves for the picture.
-{%- endcomment -%}
-{%- assign t = site.data.things -%}
-<!doctype html>
-<!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
-<html lang="en">
-<head>
-{% include site-head.html %}{% include person.html %}
-<script>document.documentElement.classList.add('js')</script>
-</head>
-<body class="front" id="top">
-<a class="skip" href="#shop">Skip to the words</a>
-{% include exits.html %}
-<canvas class="world" aria-hidden="true"></canvas>
-<header class="stop proof" data-stop="proof">
-  <nav class="top" aria-label="Site">{% include site-links.html %}</nav>
-  <div class="words">
-    <h1>{{ t.name }}</h1>
-    <p class="bio">{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>The ink is wet. Tap it.</button></p>
-  </div>
-  <div class="play" data-play></div>
-</header>
-<main id="shop" tabindex="-1">
-  <div class="way live"><div class="say"><p class="aside look">Type is cast mirrored. Printers learned to read it backwards and upside down.</p></div></div>
-  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
-    <div class="play" data-play></div>
-    <div class="words">
-      <h2 data-painted id="h-s">{{ t.studio.name }}</h2>
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
-      <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
-      {% if game %}{% include apps-start.html %}
-      {% for game in apps %}{% include app.html %}
-      <div class="app">
-        <h3>{{ game.name }}</h3>
-        <p>{{ game_line }}</p>
-        <p><a href="{{ game.link }}">{{ game.when }}</a></p>
-      </div>
-      {% endfor %}{% include apps-end.html %}{% endif %}
-      <p class="aside live"><button type="button" data-tap>Tap the letters.</button></p>
-    </div>
-  </section>
-  <div class="way live"><div class="say"><p class="aside look">The capitals were kept in the upper case and the rest in the lower one. The names stuck.</p></div></div>
-  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
-    <div class="words">
-      <h2 data-painted id="h-t">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="ledger">
-        {% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span class="when">{{ k.event }}, {{ k.place }}</span></li>{% endfor %}
-      </ul>
-      <p class="aside live"><button type="button" data-tap>These letters were left over. Tap the paper.</button></p>
-    </div>
-    <div class="play" data-play></div>
-  </section>
-  <div class="way live"><div class="say"><p class="aside look">The box for the letter e is the biggest in the drawer. Nobody ever asks for the z.</p></div></div>
-  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
-    <div class="words">
-      <h2 data-painted id="h-w">Writing</h2>
-      <ol class="ledger">
-        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span class="when">{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}
-      </ol>
-      <p><a href="/blog/">{{ t.say.posts }}</a></p>
-      <p class="aside live"><button type="button" data-tap>Somebody stood in the red. Tap, and he comes.</button></p>
-    </div>
-    <div class="play" data-play></div>
-  </section>
-  <div class="way live"><div class="say"><p class="aside look">Wet sheets are hung on a line. The first one never gets sold.</p></div></div>
-</main>
-<footer class="stop line" data-stop="line">
-  <div class="play" data-play></div>
-  <div class="words">
-    <h2>Find me</h2>
-    <ul class="ways">
-      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li>
-    </ul>
-    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Back to the press</a></p>
-    <p class="aside live look">You were the test sheet. The others are clean.</p>
-  </div>
-</footer>
-<script type="module" src="/assets/site/scene.js"></script>
-</body>
-</html>
+
+{%- comment -%} One sheet of paper on its way through a press: five places, and four ways between them
+(class="way") where the press is seen from below. Every word of Pranav's comes from content/. What the scene
+says itself is in
+<p class="aside">
+  , and never says "I". data-play is room that a stop leaves for the picture, and class="foot" is the small
+  print at the lower edge of a sheet. {%- endcomment -%} {%- assign t = site.data.things -%}
+  <!doctype html>
+  <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
+  <html lang="en">
+    <head>
+      {% include site-head.html %}{% include person.html %}
+      <script>
+        document.documentElement.classList.add('js');
+      </script>
+    </head>
+    <body class="front" id="top">
+      <a class="skip" href="#shop">Skip to the words</a>
+      {% include exits.html %}
+      <canvas class="world" aria-hidden="true"></canvas>
+      <header class="stop proof" data-stop="proof">
+        <nav class="top" aria-label="Site">{% include site-links.html %}</nav>
+        <div class="words">
+          <h1 data-menu-clear>{{ t.name }}</h1>
+          <p class="bio">{{ t.bio }}</p>
+          <p class="aside live"><button type="button" data-tap>The ink is wet. Tap it.</button></p>
+        </div>
+        <div class="play" data-play></div>
+        <p class="aside live look foot">
+          Type is cast mirrored. Printers learned to read it backwards and upside down.
+        </p>
+      </header>
+      <main id="shop" tabindex="-1">
+        <div class="way live"></div>
+        <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+          <div class="play" data-play></div>
+          <div class="words">
+            <h2 data-painted data-menu-clear id="h-s">{{ t.studio.name }}</h2>
+            <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
+            <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+            {% if game %}{% include apps-start.html %} {% for game in apps %}{% include app.html %}
+            <div class="app">
+              <h3>{{ game.name }}</h3>
+              <p>{{ game_line }}</p>
+              <p><a href="{{ game.link }}">{{ game.when }}</a></p>
+            </div>
+            {% endfor %}{% include apps-end.html %}{% endif %}
+            <p class="aside live"><button type="button" data-tap>Tap the letters.</button></p>
+          </div>
+          <p class="aside live look foot">
+            The capitals were kept in the upper case and the rest in the lower one. The names stuck.
+          </p>
+        </section>
+        <div class="way live"></div>
+        <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+          <h2 data-painted data-menu-clear id="h-t">Talks</h2>
+          <div class="play" data-play></div>
+          <div class="words">
+            <p>{{ t.job }} {{ t.talking }}</p>
+            <ul class="ledger">
+              {% for k in t.talks %}
+              <li>
+                <a href="{{ k.url }}">{{ k.short }}</a> <span class="when">{{ k.event }}, {{ k.place }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+            <p class="aside live">
+              <button type="button" data-tap>A talk leaves a lot of letters. Tap them.</button>
+            </p>
+          </div>
+          <p class="aside live look foot">
+            The box for the letter e is the biggest in the drawer. Nobody ever asks for the z.
+          </p>
+        </section>
+        <div class="way live"></div>
+        <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+          <h2 data-painted data-menu-clear id="h-w">Writing</h2>
+          <div class="play" data-play></div>
+          <div class="words">
+            <ol class="ledger">
+              {% for q in site.posts limit: 5 %}
+              <li>
+                <a href="{{ q.url }}">{{ q.title }}</a> <span class="when">{{ q.date | date: "%B %Y" }}</span>
+              </li>
+              {% endfor %}
+            </ol>
+            <p><a href="/blog/">{{ t.say.posts }}</a></p>
+            <p class="aside live">
+              <button type="button" data-tap>Somebody stood in the red. Tap, and he comes.</button>
+            </p>
+          </div>
+          <p class="aside live look foot">Wet sheets are hung on a line. The first one never gets sold.</p>
+        </section>
+        <div class="way live"></div>
+      </main>
+      <footer class="stop line" data-stop="line">
+        <div class="play" data-play></div>
+        <div class="words">
+          <h2>Find me</h2>
+          <ul class="ways">
+            {% for l in t.links %}
+            <li><a href="{{ l.url }}">{{ l.name }}</a></li>
+            {% endfor %}
+            <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+            <li><a href="/blog/">{{ t.say.blog }}</a></li>
+          </ul>
+          <p class="ways">
+            {% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %}
+            <a href="#top">Back to the press</a>
+          </p>
+          <p class="aside live look">You were the test sheet. The others are clean.</p>
+        </div>
+      </footer>
+      <script type="module" src="/assets/site/scene.js"></script>
+    </body>
+  </html>
+</p>
