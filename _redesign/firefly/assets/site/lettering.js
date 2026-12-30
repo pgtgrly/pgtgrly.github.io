@@ -1,10 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Places for fireflies inside letters: written big in the face of the headings, then strewn with dots that keep their
 // distance, close to the middle of each stroke. In px of the window.
+import { level } from './stage/levels.js';
 import { font } from './faces.js';
 import { random, max, min } from './paintbox.js';
 
-const FINE = 112, // dots of the letters' height that is looked at
+const FINE = level.now === 'full' ? 112 : 80, // dots of the letters' height that is looked at
   known = new Map(); // it takes a while, and a window that changes its size only needs them larger or smaller
 const nameOf = (rows, many, { seed = 41, lead = 1.02 } = {}) => [...rows, many, seed, lead].join('|');
 
@@ -81,19 +82,25 @@ function* strewn(rows, many, { seed = 41, lead = 1.02 } = {}) {
   for (let turn = 0; turn < 12; turn++) {
     out = [];
     const cell = gap / 1.42,
-      cols = Math.ceil(W / cell) + 1,
-      taken = new Map();
+      cols = Math.ceil(W / cell) + 5,
+      // whose place each cell is, with two empty cells all round
+      taken = new Int32Array(cols * (Math.ceil(H / cell) + 5)).fill(-1);
     for (const p of places) {
-      const a = Math.floor(p[0] / cell),
-        b = Math.floor(p[1] / cell);
+      const k = ((p[1] / cell) | 0) * cols + ((p[0] / cell) | 0) + 2 * cols + 2;
       let free = true;
-      for (let j = b - 2; j <= b + 2 && free; j++)
-        for (let i = a - 2; i <= a + 2 && free; i++) {
-          const q = taken.get(j * cols + i);
-          if (q && (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 < gap * gap) free = false;
+      for (let j = k - 2 * cols; j <= k + 2 * cols && free; j += cols)
+        for (let i = j - 2; i <= j + 2; i++) {
+          if (taken[i] < 0) continue;
+          const q = out[taken[i]],
+            x = q[0] - p[0],
+            y = q[1] - p[1];
+          if (x * x + y * y < gap * gap) {
+            free = false;
+            break;
+          }
         }
       if (!free) continue;
-      taken.set(b * cols + a, p);
+      taken[k] = out.length;
       out.push(p);
     }
     if (out.length >= many * 0.97) break;

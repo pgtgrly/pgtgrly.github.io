@@ -29,8 +29,10 @@ export function tree(tools) {
     yield;
     q.stilts = S.paint(300, 290, (c) => stilts(c, 300, 290), { corner: true, ax: 0.5, ay: 0.95 });
     yield;
+    // a weak phone turns one of them this way and that, and nobody sees it
     for (let i = 0; i < 2; i++) {
-      q['clump' + i] = S.paint(260, 170, (c) => clump(c, 260, 170, 8 + i * 5), { corner: true });
+      if (i && level() !== 'full') q.clump1 = q.clump0;
+      else q['clump' + i] = S.paint(260, 170, (c) => clump(c, 260, 170, 8 + i * 5), { corner: true });
       yield;
     }
     for (let i = 0; i < 3; i++) {

@@ -27,10 +27,11 @@ import { river } from './places/river.js';
 import { pair } from './pair.js';
 import { flora } from './flora.js';
 
-const DARK = 0.5, // seconds: the page's own name goes out
-  SHEETS = 34, // paintings that the first picture waits for
-  FIRST = 1.6, // and here all of them flash together for the first time
+const SHEETS = 101, // paintings that there are in all
+  FIRST = 1.85, // seconds after the page has opened: all of them flash together for the first time
   CELLS = { full: 15000, light: 6400, still: 6400 };
+// the page stays closed until everything on the way down is there
+let made = () => {};
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 
 const canvas = document.querySelector('canvas.world');
@@ -38,8 +39,11 @@ const held = new URLSearchParams(location.search).has('u');
 if (await surface(canvas, { colour: false, depth: true, preserveDrawingBuffer: held }))
   start().catch((error) => {
     document.documentElement.classList.remove('lit', 'developing');
+    made();
+    window.loading?.done();
     console.error(error);
   });
+else window.loading?.done(); // no 3D here: then there is nothing to wait for
 
 async function start() {
   await loaded;
@@ -83,11 +87,15 @@ async function start() {
   kit.drop(small);
   gl.deleteRenderbuffer(depth);
   const h1 = document.querySelector('.opening h1');
-  // the printed name says how far it is until the first picture
-  let sheets = 0;
+  // how much of it is painted says the loader
+  let sheets = 0,
+    making = true,
+    open = false; // from here on somebody sees it
+  const waits = () => !!window.loading?.on;
+  window.loading?.wait(new Promise((go) => (made = go)));
   const paint = S.paint;
   S.paint = (...how) => {
-    if (sheets < SHEETS) h1.style.setProperty('--ready', (++sheets / SHEETS).toFixed(3));
+    window.loading?.to(++sheets / (full ? SHEETS : SHEETS - 2));
     return paint(...how);
   };
   let s = null,
@@ -160,6 +168,10 @@ async function start() {
   }
 
   const plan = {
+    // behind the closed page there is more to do than to draw what nobody sees
+    get busy() {
+      return making && waits();
+    },
     size(state) {
       if (!s) return;
       lay();
@@ -175,7 +187,11 @@ async function start() {
       for (const p of places) p.settle(clock, s.t);
     },
     step(state, dt) {
-      woke += dt;
+      if (!open && !waits()) {
+        open = true;
+        clock.from = s.t + first;
+      }
+      if (open) woke += dt;
       T.t = s.t;
       if (woke < first && s.u > 0.012 && stops[0].hasten()) {
         clock.from = s.t + 0.24;
@@ -187,7 +203,7 @@ async function start() {
       T.gusts = T.gusts.filter((g) => g.t < 5);
       ripple.step(dt, () => ripple.wave(0, 1, { fast: 0.42, drag: 0.035 }));
       const pull = clip((woke - first) / 0.9);
-      for (const p of places) if (seen(p)) p.step(dt, s.t, clock, pull, s.u, s);
+      for (const p of places) if (seen(p)) p.step(open || p !== stops[0] ? dt : 0, s.t, clock, pull, s.u, s);
       plan.dt = dt;
     },
     draw(state) {
@@ -236,12 +252,6 @@ async function start() {
         hush: 0.86,
       };
       S.draw(s.W, s.H, values, heaven);
-      // the printed name goes out like a lamp, and the hill writes it anew
-      const ink = woke < 3 && u < 0.6 ? Math.round((1 - ease(woke / DARK)) * 20) / 20 : 0;
-      if (h1 && h1.dataset.ink !== String(ink)) {
-        h1.dataset.ink = ink;
-        h1.style.setProperty('--ink-left', ink);
-      }
     },
     tap(state, x, y) {
       const away = (p) => Math.abs((stops.includes(p) ? stops.indexOf(p) : (p.from + p.to) / 2) - s.u),
@@ -286,7 +296,9 @@ async function start() {
         [places[6].paint, 3.2],
       ],
       jobs = all.map(([work, at]) => next.add(work, { at }).then(done));
-    await next.hurry((job) => held || job.at <= Math.max(0, s.u + 0.7));
+    // behind the closed page there is time for the rest once the first picture stands
+    const near = waits() ? 0.35 : 0.7;
+    await next.hurry((job) => held || job.at <= Math.max(0, s.u + near));
     await Promise.all(held ? jobs : jobs.slice(0, 2));
     S.tend(true);
     // the card is still busy with all that. The page needn't stand still for it
@@ -296,8 +308,15 @@ async function start() {
       await new Promise((go) => setTimeout(go, 16));
     gl.deleteSync(busy);
   };
-  // the first beat all of them agree on
-  clock.from = first;
+  // What isn't in sight yet. It is made in one go behind the closed page, and at leisure for whoever didn't want to wait
+  async function rest() {
+    await next.hurry(waits);
+    while (waits() && (S.tend() || (todo.length && settled(99, 1))))
+      await new Promise((go) => setTimeout(go));
+    making = false;
+    made();
+  }
   await drive(gl, canvas, plan);
   if (!held && !s.calm && s.u < 0.3) stops[0].begin(first);
+  rest().catch(made);
 }

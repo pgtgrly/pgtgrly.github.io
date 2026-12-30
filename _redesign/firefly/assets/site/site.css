@@ -106,21 +106,9 @@
   text-wrap: balance;
   color: #bccb8f;
 }
-/* while the hill is being made the letters catch fire one after the other. `--ready` is how far it has got (scene.js) */
-.developing .opening h1 span {
-  color: transparent;
-  background: linear-gradient(
-    90deg,
-    #ffd680 calc(var(--ready, 0) * 104% - 7%),
-    #fff6d0 calc(var(--ready, 0) * 104% - 3%),
-    #bccb8f calc(var(--ready, 0) * 104%)
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-}
-/* it goes out when the scene is there, and then the hill writes it */
+/* the hill writes it */
 .lit .opening h1 {
-  color: rgb(255 214 128 / var(--ink-left, 0));
+  color: transparent;
 }
 @media (min-aspect-ratio: 105/100) {
   .opening h1 {
@@ -354,10 +342,8 @@
   height: clamp(7rem, 14vw, 13rem);
 }
 @media (forced-colors: active) {
-  .lit .opening h1,
-  .developing .opening h1 span {
+  .lit .opening h1 {
     color: CanvasText;
-    background: none;
   }
   .world {
     display: none;

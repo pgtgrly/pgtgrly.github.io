@@ -477,9 +477,12 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
     finish() {
       for (const page of sheets) page.due = page.low > page.top;
     },
-    // before each picture: a strip of one of the large ones, or all of them when there is no time to wait
+    // before each picture: a strip of one of the large ones, or all of them when there is no time to wait. Gives back
+    // whether there was anything to do
     tend(all) {
-      while (one(all ? side : STRIP) && all);
+      const any = one(all ? side : STRIP);
+      while (all && one(side));
+      return any;
     },
     put(s, x, y, size = 1, o = plain) {
       if (n >= most || !s) return;

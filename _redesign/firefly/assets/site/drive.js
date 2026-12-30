@@ -199,6 +199,7 @@ export async function drive(gl, canvas, plan) {
   };
   function frame(now) {
     if (lost) return false;
+    if (plan.busy) return;
     if (dirty) measure();
     if (level.now !== 'full' && now - last < APART) return;
     if (fence) {

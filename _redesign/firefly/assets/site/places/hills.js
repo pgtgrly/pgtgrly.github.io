@@ -2,13 +2,13 @@
 // The first place: a hill across the rice fields, on a night without a moon. Hundreds of lights in its trees, each in its own
 // time, until they agree. Then for a moment they are a name.
 import { nameRows } from '../words.js';
-import { random, mix, sin, clip, max, min, ease } from '../paintbox.js';
+import { random, mix, sin, clip, max, min, ease, PI } from '../paintbox.js';
 import { copse, ridge, paddy, hut, bank, wisp } from '../paint/hill.js';
 import { learn, written } from '../lettering.js';
 import { flies } from '../flies.js';
 import { things } from '../things.js';
 import { flash } from '../beat.js';
-import { WARM } from '../moods.js';
+import { BODY, WARM } from '../moods.js';
 
 const HILL = -58, // where the name stands
   MANY = { full: [520, 620], light: [270, 90], still: [270, 90] }; // lights of the name, and others
@@ -23,18 +23,21 @@ export function hills(tools) {
     lamp = null,
     title = null,
     foot = 0,
+    mouth = null,
     opening = null;
 
   // what is painted, a piece at a time
   function* paint() {
     const box = (name, w, h, draw, how) =>
       (q[name] = S.paint(w, h, draw, { corner: true, ax: 0.5, ay: 1, ...how }));
-    for (let i = 0; i < 4; i++) {
+    const kinds = level() === 'full' ? 4 : 3; // these take longest to paint
+    for (let i = 0; i < kinds; i++) {
       box('copse' + i, 250, 150, (c) =>
         copse(c, 250, 150, 11 + i * 7, { palms: i % 2, stems: i > 1 ? 1 : 0 }),
       );
       yield;
     }
+    q.copse3 ??= q.copse1;
     box('ridge', 700, 110, (c) => ridge(c, 700, 110, 2.1), { fine: 0.7 });
     yield;
     box('ridge2', 700, 90, (c) => ridge(c, 700, 90, 5.3), { fine: 0.7 });
@@ -200,6 +203,9 @@ export function hills(tools) {
     add('softheart', -W * 0.16, H * 0.56, -1.4, k * 0.72, { turn: 0.9, sway: 0.08, haze: 0, close: 1 });
     add('fern', -W * 0.1, H * 0.1, -2.9, k * 0.8, { turn: 0.2, bend: 0.4, sway: 0.08, haze: 0 });
 
+    // where the mouth of the jar in loader.html is
+    mouth = [...world(W / 2, H * 0.13 + min(W * 0.72, H * 0.38) * 0.125, -7), -7];
+
     /* ---- the lights ---- */
     const [mine, others] = MANY[level()],
       text = written(W < H * 1.05 ? nameRows : [nameRows.filter(Boolean).join(' ')], title, mine),
@@ -241,6 +247,36 @@ export function hills(tools) {
     }
     host = flies(perches, { seed: 5 });
     host.text = text;
+    if (opening) Object.assign(opening, courses());
+  }
+
+  function courses() {
+    const r = random(9),
+      lone = host.perches[host.n - 2];
+    return {
+      // when each of them gets out, how long it is on its way, and how far round it goes
+      ways: host.perches.map(() => [0.18 + 0.62 * r() ** 1.3, mix(0.62, 0.92, r()), r() - 0.5, r()]),
+      // the first flash begins over the water and runs over the whole hill
+      late: host.perches.map((p) => min(0.34, 0.008 * Math.hypot(p.x - lone.x, p.y - lone.y, p.z - lone.z))),
+    };
+  }
+  // from the mouth of the jar to where each of them sits. All of it is worked out from the time alone
+  function pour({ t, first, ways }) {
+    const left = clip((first - 0.2 - t) / 0.16);
+    if (!left) return;
+    const [mx, my, mz] = mouth,
+      small = 8 * stuff.metre(mz);
+    ways.forEach(([at, takes, round, up], i) => {
+      const k = clip((t - at) / takes);
+      if (!k || k === 1) return;
+      const p = host.perches[i],
+        e = ease(k),
+        bow = sin(PI * k),
+        away = e * e * 0.6 + e * 0.4,
+        x = mix(mx + round * 0.5, p.x, e) + bow * (round * 9 * e + 0.4 * sin(t * 9 + i)),
+        y = mix(my, p.y, e) - bow * (0.5 + 5 * up * e);
+      T.light(x, y, mix(mz, p.z, away), mix(small, p.r, away), BODY, 0.85 * left * clip(k / 0.12) * clip((1 - k) / 0.3), { throws: mix(0.8, p.throws, away), power: 0.24, least: 3 }); // prettier-ignore
+    });
   }
 
   const place = {
@@ -256,21 +292,10 @@ export function hills(tools) {
     // the rice fields are nearer than the hill
     at: (y) => (y > foot ? -20 : HILL + 2),
     settle: (b, t) => host?.settle(b, t),
-    // One spark in the wrong place, over the water. A few answer. Then it is dark, and then it is all of them. `first` is
-    // when: seconds from now
+    // The lid is off (loader.html): out of the jar they come, past our noses and away over the water, and settle on the hill.
+    // Then it is dark, and then it is all of them. `first` is when: seconds from now
     begin(first) {
-      const r = random(9),
-        n = host.n,
-        lone = host.perches[n - 2];
-      opening = {
-        t: 0,
-        first,
-        few: host.perches.map((_, i) => (i === n - 1 || (i !== n - 2 && r() < 0.13) ? 0.4 + 0.2 * r() : 9)),
-        // from the first one it runs over the whole hill
-        late: host.perches.map((p) =>
-          min(0.34, 0.008 * Math.hypot(p.x - lone.x, p.y - lone.y, p.z - lone.z)),
-        ),
-      };
+      opening = { t: 0, first, ...courses() };
     },
     // somebody has begun to scroll before it began. Seconds from now, or nothing when it is under way
     hasten() {
@@ -281,15 +306,10 @@ export function hills(tools) {
     step(dt, t, b, pull) {
       if (!opening) return host.step(dt, t, b, pull);
       opening.t += dt;
-      const now = opening.t,
-        soft = (x) => ease(clip(x)),
-        spark = (at) => soft((now - at) / 0.16) * (1 - soft((now - at - 0.2) / 0.42));
+      const now = opening.t;
       for (let i = 0; i < host.n; i++) {
         const s = now - opening.first - opening.late[i];
-        host.lit[i] = max(
-          spark(i === host.n - 2 ? 0.05 : opening.few[i]),
-          s > -0.2 && s < b.every - 0.2 ? 1.25 * flash((s + b.every) / b.every, b.every) : 0,
-        );
+        host.lit[i] = s > -0.2 && s < b.every - 0.2 ? 1.25 * flash((s + b.every) / b.every, b.every) : 0;
       }
       if (now < opening.first + 1.6) return;
       opening = null;
@@ -302,6 +322,7 @@ export function hills(tools) {
       lower.draw(t);
       T.fade = whole;
       T.swarm(host);
+      if (opening) pour(opening);
       const f = 0.9 + 0.1 * sin(t * 7.3) * sin(t * 4.1);
       T.light(lamp.x, lamp.y, lamp.z, 1.5, WARM, 0.62 * f, { warm: true, throws: 4.6, power: 0.75 });
     },
