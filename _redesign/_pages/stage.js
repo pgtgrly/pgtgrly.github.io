@@ -1,0 +1,206 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// What every page of an app needs to come alive: how strong the device is, a clock that rests, taps, and a surface to draw on.
+// The pages are complete without any of it. `alive` on the root says that this script runs, so the page can make room for it.
+const root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const LATE = { full: 24, light: 45 }; // milliseconds between two pictures. More than that, too often, and it gets lighter
+
+// --- how much the device can do: 'full', 'light' or 'still'. This is the one place that knows.
+// Once levels.js of the worlds exists, take `power.level`, `on` and `drawn` from there.
+const heard = [];
+export const power = { level: guess() };
+export const on = (tell) => heard.push(tell);
+
+function guess() {
+  const asked = new URLSearchParams(location.search).get('quality');
+  if (asked === 'still' || calm.matches) return 'still';
+  if (asked) return asked === 'low' ? 'light' : 'full';
+  if (root.dataset.level) return root.dataset.level;
+  if (root.hasAttribute('data-low-power')) return 'light';
+  return navigator.connection?.saveData || navigator.deviceMemory <= 4 ? 'light' : 'full';
+}
+
+function lighter(to) {
+  if (to === power.level) return;
+  power.level = to;
+  root.dataset.level = to;
+  for (const tell of heard) tell(to);
+}
+calm.addEventListener('change', () => lighter(guess()));
+
+// Half a second at a time: when the middle gap is too long in three of four, one step down. Never up again.
+let gaps = [];
+let failed = [];
+function drawn(gap) {
+  if (gap > 300) return; // the tab was away, or the page was busy with something else once
+  gaps.push(gap);
+  if (gaps.reduce((a, b) => a + b, 0) < 500) return;
+  const middle = gaps.sort((a, b) => a - b)[gaps.length >> 1];
+  gaps = [];
+  failed = [...failed, middle > LATE[power.level]].slice(-4);
+  if (failed.filter(Boolean).length < 3) return;
+  failed = [];
+  lighter(power.level === 'full' ? 'light' : 'still');
+}
+
+// --- the clock. `step(dt, now)` runs while the tab is seen and `target` is on the screen. Thirty pictures a second at the light level.
+// It rests when step gives back false, until wake() is called.
+export function clock(step, target = null) {
+  let frame = 0;
+  let last = 0;
+  let seen = !target;
+  let awake = true;
+  const tick = (now) => {
+    frame = 0;
+    const gap = now - last;
+    if (gap >= (power.level === 'light' ? 30 : 12)) {
+      if (last) drawn(gap);
+      const go = step(Math.min(0.1, last ? gap / 1000 : 1 / 60), now / 1000);
+      last = now;
+      if (go === false) {
+        awake = false;
+        last = 0;
+        return;
+      }
+    }
+    ask();
+  };
+  const ask = () => {
+    if (!frame && seen && awake && !document.hidden && power.level !== 'still') frame = requestAnimationFrame(tick);
+  };
+  const rest = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    last = 0;
+  };
+  document.addEventListener('visibilitychange', () => (document.hidden ? rest() : ask()));
+  if (target)
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      if (seen) ask();
+      else rest();
+    }).observe(target);
+  on((now) => (now === 'still' ? rest() : ask()));
+  ask();
+  return {
+    wake() {
+      awake = true;
+      ask();
+    },
+    get rests() {
+      return !frame;
+    },
+  };
+}
+
+// --- the scroll: where it is and how fast, in screens a second, with its sign
+export const scroll = { y: scrollY, speed: 0 };
+export function scrolled(dt) {
+  const y = scrollY;
+  const now = (y - scroll.y) / innerHeight / Math.max(dt, 1 / 120);
+  scroll.speed += (Math.max(-6, Math.min(6, now)) - scroll.speed) * Math.min(1, dt * 12);
+  if (Math.abs(scroll.speed) < 0.002) scroll.speed = 0;
+  scroll.y = y;
+  return scroll;
+}
+
+// --- a tap anywhere that is not on something with a job of its own, and not the end of marking some text
+export function taps(tell, target = document) {
+  target.addEventListener('click', (e) => {
+    if (e.target.closest?.('a, button, summary, input, label, [role="button"]')) return;
+    if (String(getSelection() ?? '')) return;
+    tell(e.clientX, e.clientY, e);
+  });
+}
+
+// --- a canvas and how many dots it gets. The weak level never has more than half a million, whatever the screen says.
+export function surface(canvas, wide, high, most = 3e6) {
+  const cap = power.level === 'full' ? most : 460000;
+  const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(cap / Math.max(1, wide * high)));
+  canvas.width = Math.max(1, Math.round(wide * ratio));
+  canvas.height = Math.max(1, Math.round(high * ratio));
+  const c = canvas.getContext('2d');
+  c.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return { c, ratio };
+}
+
+export function layer(className, before = null) {
+  const canvas = document.createElement('canvas');
+  canvas.className = className;
+  canvas.setAttribute('aria-hidden', 'true');
+  if (before) before.before(canvas);
+  else document.body.append(canvas);
+  return canvas;
+}
+
+// --- where things stand on the page, in points from its top left corner
+export function box(el) {
+  const r = el.getBoundingClientRect();
+  return {
+    x: r.left + scrollX,
+    y: r.top + scrollY,
+    w: r.width,
+    h: r.height,
+    right: r.right + scrollX,
+    bottom: r.bottom + scrollY,
+  };
+}
+
+// Tells when the page has another shape: a turned phone, a typeface that arrived, a picture that found its size.
+export function shaped(tell) {
+  let wait = 0;
+  let was = '';
+  const look = () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => {
+      const now = [innerWidth, document.body.scrollHeight].join();
+      if (now === was) return;
+      was = now;
+      tell();
+    }, 60);
+  };
+  addEventListener('resize', look);
+  new ResizeObserver(look).observe(document.body);
+  document.fonts?.ready.then(look);
+  was = [innerWidth, document.body.scrollHeight].join();
+  tell();
+}
+
+// A headline as single letters that can be moved. It is still read aloud as one.
+export function letters(el) {
+  const out = [];
+  const split = (node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 1) split(child);
+      if (child.nodeType !== 3) continue;
+      const parts = document.createDocumentFragment();
+      for (const word of child.data.split(/(\s+)/)) {
+        if (!word.trim()) {
+          parts.append(word ? ' ' : '');
+          continue;
+        }
+        const whole = document.createElement('span');
+        whole.className = 'whole'; // a word never breaks
+        for (const letter of word) {
+          const one = document.createElement('span');
+          one.className = 'letter';
+          one.textContent = letter;
+          whole.append(one);
+          out.push(one);
+        }
+        parts.append(whole);
+      }
+      child.replaceWith(parts);
+    }
+  };
+  const says = el.textContent.replace(/\s+/g, ' ').trim();
+  const inner = document.createElement('span');
+  inner.setAttribute('aria-hidden', 'true');
+  inner.append(...el.childNodes);
+  split(inner);
+  const plain = document.createElement('span');
+  plain.className = 'said';
+  plain.textContent = says;
+  el.append(plain, inner);
+  return out;
+}
