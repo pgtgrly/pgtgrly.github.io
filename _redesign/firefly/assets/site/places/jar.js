@@ -115,6 +115,7 @@ export function jar(tools) {
         turn,
         bend,
         sway: 0.05,
+        close: 5,
       });
     for (let i = 0; i < 9; i++)
       stuff.add(
@@ -130,6 +131,7 @@ export function jar(tools) {
         turn: r() * 6,
         bend: (r() - 0.5) * 1,
         sway: 0.03,
+        close: 7,
       });
     stuff.add('softheart', W * 1.12, H * (tall ? 0.56 : 0.96), -145, k * 0.9, {
       turn: 3.3,
@@ -137,6 +139,16 @@ export function jar(tools) {
       haze: 0,
       close: 1,
     });
+    for (let row = 0; row < 5; row++)
+      for (let i = 0; i < 6; i++)
+        stuff.stand(
+          'copse' + ((i * 3 + row) % 4),
+          (i - 2.5) * 7.4 + (row % 2) * 3.4,
+          -9 + row * 4.6 + r(),
+          Z - 26 + row,
+          0.05,
+          { haze: 0.34, flip: r() < 0.5, close: 13, tint: [0.46, 0.5, 0.74] },
+        );
     // the ones that were always free
     const perches = [];
     for (let i = 0; i < MANY[level()]; i++) {

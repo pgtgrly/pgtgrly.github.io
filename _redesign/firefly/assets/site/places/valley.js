@@ -4,7 +4,7 @@
 // wrong place. Everybody who tapped on the way sits here among them, in gold.
 import { nameRows } from '../words.js';
 import { random, mix, sin, clip, max, min, ease } from '../paintbox.js';
-import { WATER, specks, slope } from '../paint/hill.js';
+import { WATER, specks } from '../paint/hill.js';
 import { botchBack, fetchBack } from '../paint/pair.js';
 import { written } from '../lettering.js';
 import { flies } from '../flies.js';
@@ -37,8 +37,6 @@ export function valley(tools) {
     here = 0;
 
   function* paint() {
-    q.slope = S.paint(600, 240, (c) => slope(c, 600, 240, 7), { corner: true, ax: 0.5, ay: 0.2 });
-    yield;
     for (let i = 0; i < 3; i++)
       q['specks' + i] = S.paint(210, 60, (c) => specks(c, 210, 60, 5 + i * 9, 80), {
         corner: true,
@@ -152,15 +150,30 @@ export function valley(tools) {
         drift: r() * 9,
       });
     // the hill we have come up, seen from behind it: trees that one passes on the last part of the way
-    for (let i = 0; i < 9; i++)
-      stuff.stand(
-        'copse' + (i % 4),
-        (i - 4) * 3.4 + r(),
-        -4.5 + r() * 1.6 - 0.35 * Math.abs(i - 4) * 0.2,
-        -262 - (i % 3) * 5,
-        0.036,
-        { close: 7, flip: i % 2 > 0 },
+    for (let row = 0; row < 10; row++) {
+      const z = -250 - row * 6,
+        y = 5 - row * 1.62;
+      for (let i = 0; i < 6; i++)
+        stuff.stand(
+          'copse' + ((i + row) % 4),
+          (i - 2.5) * 5.4 + (row % 2) * 2.4 + r(),
+          y + r() * 0.9,
+          z - r(),
+          0.036,
+          { close: 8, flip: r() < 0.5, haze: 0.05 },
+        );
+      stuff.stand('slope', (row % 2) * 2, y - 1.4, z + 1.2, 0.055, { close: 8, haze: 0.04 });
+      climb.push(
+        ...Array.from({ length: 6 }, () => ({
+          x: mix(-8, 8, r()),
+          y: y - mix(0.5, 5, r()),
+          z: z + 1 + r() * 2,
+          r: mix(0.14, 0.24, r()),
+          throws: 2.4,
+          group: 0,
+        })),
       );
+    }
 
     /* ---- the ridge under us, with the two of them ---- */
     const sk = max(W * 1.12, 520 * k) / 600;

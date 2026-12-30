@@ -132,6 +132,13 @@ export function hills(tools) {
       close: 9,
       mirror: 6,
     });
+    for (const [t, z, s] of [
+      [0.72, -29, 1.2],
+      [1.5, -23, 1.3],
+      [2.3, -17.5, 1.4],
+    ])
+      // prettier-ignore
+      add('paddy', W * (0.5 + 0.1 * (s - 1.3)), foot + deep * t, z, field * s, { lit: -1, haze: 0.02, tint: [0, 1.5, 1], tall: (deep / 200 / field) * 1.15, close: 7, mirror: 6, flip: s === 1.3 });
     const hx = tall ? W * 0.83 : W * 0.84,
       hy = foot + deep * 0.13;
     add('hut', hx, hy, -35, k * 0.66, { haze: 0.05, close: 8 });

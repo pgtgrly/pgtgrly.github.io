@@ -2,7 +2,7 @@
 // The two robots, put together from their pieces and moved. Whoever uses them says where they are, where they look, and
 // what the arms do. `m` is metres for one px of the painting.
 import * as P from './paint/pair.js';
-import { sin, max, min, clip } from './paintbox.js';
+import { sin, max, min, clip, TAU } from './paintbox.js';
 
 export function pair({ S, T }) {
   const q = {};
@@ -35,6 +35,7 @@ export function pair({ S, T }) {
     });
   };
   const o = {
+    q,
     get ready() {
       return ready;
     },
@@ -55,6 +56,11 @@ export function pair({ S, T }) {
       q.floppy = S.paint(56, 32, P.floppy, { ...f, ax: 0.08 });
       q.pricked = S.paint(28, 46, P.pricked, { ...f, ay: 0.9 });
       q.wire = S.paint(64, 18, P.wire, { ...f, ax: 0.02 });
+      yield;
+      q.trot = S.paint(108, 54, P.trot, { ...f, ay: 1.44 });
+      q.leg = S.paint(30, 48, P.leg, { ...f, ay: 0.14 });
+      q.lantern = S.paint(36, 56, P.lantern, { ...f, ay: 0.06 });
+      q.net = S.paint(118, 104, P.net, { ...f, ax: 0.03, ay: 0.32 });
       ready = true;
     },
     // look: where to, -1 to 1 each. left and right: [turn, bend] of the arms, or { x, y } in the valley that the hand is
@@ -109,6 +115,33 @@ export function pair({ S, T }) {
         bend: s * (0.5 * drop + 0.08 * sin(t * 2.1)),
         flip: false,
       });
+    },
+    // Fetch on her way. `pace`: how far through a step, in turns. `going`: 0 when she stands. Gives where the jar's light is
+    trot(p, t, { pace = 0, going = 1, look = [0, 0], blink = false } = {}) {
+      const s = p.flip ? -1 : 1,
+        up = -Math.abs(sin(pace * TAU)) * 5 * going,
+        swing = (k) => sin((pace + k) * TAU) * 0.62 * going;
+      for (const [x, k] of [[-22, 0.5], [32, 0]]) put('leg', p, x, -36 + up, -0.03, { turn: s * swing(k), tint: [0.62, 0.62, 0.72] }); // prettier-ignore
+      put('wire', p, 44, -58 + up, -0.02, {
+        turn: p.flip ? Math.PI + 1 : -1,
+        bend: s * (0.4 + 0.6 * sin(t * 12)),
+        flip: false,
+      });
+      put('trot', p, 0, up, 0, {});
+      for (const [x, k] of [[-30, 0], [24, 0.5]]) put('leg', p, x, -34 + up, 0.01, { turn: s * swing(k) }); // prettier-ignore
+      const x = -44 + look[0] * 2,
+        y = -88 + up * 1.5 + look[1] * 2,
+        swaying = 0.16 * sin(pace * TAU * 2 + 1) * going + 0.05 * sin(t * 1.7);
+      put('pricked', p, x - 14, y - 26, 0.014, { turn: s * 0.1 });
+      put('muzzle', p, x, y, 0.02, {});
+      put(blink ? 'smallshut' : 'small', p, x - 7 + look[0] * 6, y - 11 + look[1] * 4, 0.03, { glow: 1 });
+      put('floppy', p, x + 20, y - 24, 0.04, {
+        turn: p.flip ? Math.PI - 1.1 + 0.2 * going : 1.1 - 0.2 * going * (1 + sin(pace * TAU * 2)),
+        bend: s * 0.4,
+        flip: false,
+      });
+      put('lantern', p, x - 40, y + 9, 0.05, { turn: swaying, glow: 0.7 });
+      return { x: p.x + s * (x - 40 - swaying * 30) * p.m, y: p.y + (y + 40) * p.m, z: p.z + 0.06 };
     },
     // the way from p to something, for eyes
     towards(p, x, y, high = 100) {

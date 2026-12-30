@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Botch and Fetch on a night out. In the dark there are only their eyes. Each comes in pieces, so that heads turn, arms reach
 // and a tail of bent wire can wag. 0, 0 is where a piece is joined on, y down. He is about 150 high, she 130.
-import { sin, cos, PI, mix, wash, oval, random } from '../paintbox.js';
+import { sin, cos, PI, TAU, mix, wash, oval, random } from '../paintbox.js';
 
 const RUST = ['#b8431c', '#f07a2a', '#ffc070'],
   IVORY = ['#b9a98e', '#efe6cf', '#fffbea'],
@@ -285,4 +285,84 @@ export function fetchBack(c) {
   box(c, -28, -108, 56, 46, 19, wash(c, -28, 0, 28, 0, IVORY[2], IVORY[1], IVORY[0]));
   line(c, [-26, -84, 0, -76, 26, -84], 1.3, IVORY[0]);
   for (const x of [-14, 0, 14]) bolt(c, x, -72, 1.6);
+}
+
+/* ---- Fetch on her way, to the left, with a small jar in her mouth ---- */
+export function trot(c) {
+  // the barrel of her body, teal behind, and the collar in front
+  c.beginPath();
+  c.moveTo(-40, -58);
+  c.bezierCurveTo(-34, -74, 34, -72, 44, -58);
+  c.bezierCurveTo(52, -44, 44, -30, 30, -31);
+  c.bezierCurveTo(10, -34, -14, -33, -30, -28);
+  c.bezierCurveTo(-46, -32, -48, -46, -40, -58);
+  c.fillStyle = wash(c, 0, -72, 0, -30, IVORY[2], IVORY[1], IVORY[0]);
+  c.fill();
+  c.beginPath();
+  c.moveTo(14, -69);
+  c.bezierCurveTo(30, -70, 40, -66, 44, -58);
+  c.bezierCurveTo(52, -44, 44, -30, 30, -31);
+  c.bezierCurveTo(17, -40, 12, -56, 14, -69);
+  c.fillStyle = wash(c, 0, -70, 0, -30, TEAL[1], TEAL[0]);
+  c.fill();
+  line(c, [-2, -69, -7, -50, -3, -33], 1.2, IVORY[0]);
+  for (const [x, y] of [[-20, -44], [22, -46], [35, -42]]) bolt(c, x, y, 2); // prettier-ignore
+  line(c, [-44, -58, -34, -66, -26, -74], 8, '#c9481a');
+  line(c, [-45, -60, -35, -68, -27, -76], 4, '#ff8d3a');
+  worn(c, -30, -66, 40, 24, 5, 7);
+}
+export function leg(c) {
+  box(c, -6, -5, 12, 24, 6, wash(c, -6, 0, 6, 0, IVORY[2], IVORY[1], IVORY[0]));
+  box(c, -4.4, 15, 9, 19, 4, TEAL[0]);
+  box(c, -4, 15, 5, 17, 3, TEAL[1]);
+  bolt(c, 0, 16, 3);
+  c.beginPath();
+  c.ellipse(-2.5, 36, 9, 6, 0, PI, 0);
+  c.lineTo(6.5, 38);
+  c.lineTo(-11.5, 38);
+  c.fillStyle = IVORY[1];
+  c.fill();
+}
+// a jam jar with a handle of wire. 0, 0 is where it is held
+export function lantern(c) {
+  c.strokeStyle = STEEL[2];
+  c.lineWidth = 1.6;
+  c.beginPath();
+  c.arc(0, 14, 13, PI, 0);
+  c.stroke();
+  box(c, -12, 10, 24, 6, 2, '#e0a94e');
+  box(c, -12, 10, 24, 2.4, 1, '#ffdf9a');
+  c.beginPath();
+  c.roundRect(-15, 16, 30, 32, 7);
+  c.fillStyle = wash(c, 0, 16, 0, 48, '#ffe9a688', '#ffd268cc', '#ffb84a');
+  c.fill();
+  c.strokeStyle = '#fff8dc';
+  c.lineWidth = 1.6;
+  c.stroke();
+  box(c, -11, 20, 4, 21, 2, '#ffffffcc');
+}
+// the net he catches them with, along x from his hand
+export function net(c) {
+  line(c, [0, 0, 36, -1, 74, 0], 4.6, '#7a4c34');
+  line(c, [0, -1, 36, -2, 74, -1], 1.8, '#d9a26a');
+  c.strokeStyle = '#eafff4';
+  c.globalAlpha = 0.55;
+  c.lineWidth = 0.8;
+  c.beginPath();
+  for (let i = 0; i < 9; i++) {
+    const y = (i - 4) * 6.4;
+    c.moveTo(94, y);
+    c.quadraticCurveTo(106 - Math.abs(i - 4) * 2, y * 0.8 + 26, 97, 62 + (i % 2) * 3 - Math.abs(i - 4) * 5);
+  }
+  for (let i = 1; i < 7; i++) {
+    c.moveTo(94 - i, -26 + i * 11);
+    c.quadraticCurveTo(108, i * 8, 95 + i, 27 + i * 5);
+  }
+  c.stroke();
+  c.globalAlpha = 1;
+  c.strokeStyle = STEEL[1];
+  c.lineWidth = 3;
+  c.beginPath();
+  c.ellipse(94, 0, 9, 28, 0, 0, TAU);
+  c.stroke();
 }

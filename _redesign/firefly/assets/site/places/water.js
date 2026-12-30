@@ -21,7 +21,7 @@ const RINGS = [
 ];
 
 export function water(tools) {
-  const { S, T, level, clock, noise } = tools,
+  const { S, T, level, clock, noise, robots } = tools,
     q = Object.create(tools.flora.q),
     stuff = things(T, q);
   let host = null,
@@ -31,6 +31,9 @@ export function water(tools) {
     open = 0,
     speed = 0,
     last = 0,
+    her = { x: 0, y: 0, z: -170, m: 0.0115, pace: 0, going: 0, flip: true, how: { haze: 0, close: 2 } },
+    home = { x: 0, y: 0, z: 0 },
+    step = 0.033,
     visit = 0, // how near the moth is
     shake = 0;
 
@@ -50,6 +53,8 @@ export function water(tools) {
     q.wing = S.paint(92, 158, P.wing, { ax: 0.02, ay: 0.32 });
     q.moth = S.paint(54, 66, P.moth, { ay: 0.5 });
   }
+
+  const bankAt = (z) => mix(4.4, 5.2, clip((-z - 174) / 40));
 
   function lay({ path, frame, words }) {
     const e = path.eye(3),
@@ -78,6 +83,15 @@ export function water(tools) {
         close: 14,
         drift: r() * 9,
       });
+    // banks between the fields, one behind the other
+    for (let i = 0; i < 8; i++) {
+      const z = -174 - i * 6.4;
+      stuff.stand('dyke', sin(i * 2.1) * 2.4, bankAt(z) + 0.42, z - 0.4, 0.03, {
+        haze: 0.02,
+        close: 3,
+        flip: i % 2 > 0,
+      });
+    }
     // mist that lies on the water
     for (const [x, z, y] of [[-7, -236, 5.4], [-1, -248, 5.6], [-12, -262, 6]]) stuff.stand('wisp', x, y - 2.6, z, 0.026, { haze: 1, alpha: 0.3, close: 16, drift: x }); // prettier-ignore
     // the water goes on below the words
@@ -162,6 +176,12 @@ export function water(tools) {
       );
     }
 
+    const [hx, hy] = stuff.at(
+      tall ? W * 0.83 : frame.x + frame.w * 0.8,
+      tall ? frame.y + frame.h * 0.73 : H * 0.72,
+      Z - 5,
+    );
+    home = { x: hx, y: hy, z: Z - 5, m: k * 0.62 * stuff.metre(Z - 5) };
     const [x, y] = stuff.at(cx, cy, Z);
     lily = { x, y, z: Z, m: k * 1.02 * stuff.metre(Z) };
     const [sx, sy] = stuff.at(
@@ -229,8 +249,30 @@ export function water(tools) {
       );
   }
 
+  // Fetch runs ahead through the reeds with a jar of light, and wherever she has been they flash together. She only runs
+  // when somebody follows. By the water she waits
+  function errand(t, u, dt) {
+    const go = ease(clip((u - 2.2) / 0.68)),
+      p = her,
+      e = T.e,
+      z = max(home.z, e.z - mix(9.5, 13.5, go)),
+      x = mix(e.x - 2.6, home.x, go) + 0.9 * sin(go * TAU),
+      moved = Math.hypot(x - p.x, z - p.z);
+    if (moved > 0.0005) p.flip = x > p.x;
+    p.going += (clip(moved / max(dt, 0.008) / 1.6) - p.going) * min(1, dt * 7);
+    p.pace += moved * 0.42;
+    Object.assign(p, { x, z, y: mix(bankAt(z), home.y, go ** 4), m: mix(0.0168, home.m, go) });
+    const at = robots.trot(p, t, {
+      pace: p.pace,
+      going: p.going,
+      look: p.going < 0.2 ? [0.3 * sin(t * 0.4), 0.2] : [0, 0],
+      blink: sin(t * 0.77) > 0.985,
+    });
+    T.light(at.x, at.y, at.z, 90 * p.m, GOLD, 0.7, { warm: true, throws: 360 * p.m, power: 2.2 });
+  }
+
   const place = {
-    from: 2.36,
+    from: 2.1,
     to: 3.72,
     deep: Z,
     paint,
@@ -247,6 +289,7 @@ export function water(tools) {
     },
     step(dt, t, b, pull, u) {
       host.step(dt, t, b, pull);
+      step = dt;
       const x = b.at(t);
       // it moves with the flash itself
       if (x < last && Math.abs(u - 3) < 0.3 && steps < STEPS) {
@@ -267,6 +310,7 @@ export function water(tools) {
     draw(t, u) {
       stuff.draw(t);
       T.swarm(host);
+      errand(t, u, step);
       if (u < 2.55) return;
       const on = flash(clock.at(t), clock.every),
         bob = sin(t * 0.8) * 1.5,

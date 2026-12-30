@@ -1,31 +1,35 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Under the leaves: down through wet green dark that is only there while something flashes. At the end of it the frog sits on
 // the leaf that the words are written on.
-import { random, mix, sin, cos, max, min, clip } from '../paintbox.js';
+import { random, mix, sin, cos, max, min, clip, ease, PI } from '../paintbox.js';
 import { heart } from '../paint/leaves.js';
 import { web } from '../paint/wood.js';
 import { flies } from '../flies.js';
 import { things } from '../things.js';
 import { frog } from '../frog.js';
 import { flash } from '../beat.js';
-import { BODY } from '../moods.js';
+import { BODY, GOLD } from '../moods.js';
 
 const Z = -100, // his leaf
   MANY = { full: 150, light: 62, still: 62 },
   KINDS = ['heart', 'banana', 'fern', 'sprig', 'blade', 'bamboo', 'plum'];
 
 export function under(tools) {
-  const { S, T, level, clock } = tools,
+  const { S, T, level, clock, robots, noise } = tools,
     q = Object.create(tools.flora.q),
     stuff = things(T, q),
     way = things(T, q),
+    wood = things(T, q),
     beast = frog(tools);
   let host = null,
     tall = true,
     seen = false,
     last = 0,
     bait = { x: 0, y: 0, z: Z },
-    served = null;
+    served = null,
+    him = null,
+    swing = 9,
+    hungry = 0;
 
   function* paint() {
     q.table = S.paint(
@@ -37,6 +41,8 @@ export function under(tools) {
     yield;
     yield* beast.paint();
     yield;
+    yield* robots.paint();
+    yield;
     yield;
     q.web = S.paint(170, 170, (c) => web(c, 80, 6), { ax: 0.5, ay: 0.5, fine: S.fine * 1.2 });
   }
@@ -47,16 +53,20 @@ export function under(tools) {
       r = random(31);
     tall = W < H * 1.05;
     way.from(e);
+    wood.from(e);
     stuff.from(e);
     const perches = [];
     /* ---- the way in and out: leaves all round it, none across it ---- */
-    for (let z = -49, i = 0; z > -131; z -= mix(1.5, 2.6, r()), i++) {
+    for (let z = -49, i = 0; z > -131; z -= mix(1.1, 1.9, r()), i++) {
       const [x, y] = path.near(z),
         a = i * 2.399 + r() * 0.8,
         wide = min(3.6, (3.2 * W) / H + 1.4),
         ox = cos(a) * wide * mix(1, 1.35, r()),
         oy = sin(a) * mix(3.2, 4.3, r());
       if (z < Z + 4 && z > Z - 7) continue;
+      // he needs room to swing his net
+      const clear = z < -110 && z > -128;
+      if (clear && (ox < 0.6 || Math.abs(oy) < 1.6)) continue;
       const name = KINDS[Math.floor(r() * KINDS.length)],
         inward = Math.atan2(-oy, -ox) + (r() - 0.5) * 1.2;
       way.stand(name, x + ox * 1.5, y + oy * 1.35, z, mix(0.0085, 0.0145, r()), {
@@ -81,6 +91,34 @@ export function under(tools) {
           turn: (r() - 0.5) * 0.2,
           close: 4,
         });
+    }
+
+    // the wood behind it all: from no side is there an edge to it
+    for (let row = 0; row < 7; row++)
+      for (let i = 0; i < 7; i++)
+        wood.stand(
+          'copse' + ((i * 3 + row) % 4),
+          (i - 3) * 8.6 + (row % 2) * 4 + r() * 2,
+          -13 + row * 5.2 + r(),
+          -134 + row * 1.1,
+          0.062,
+          { haze: 0.3 - row * 0.03, flip: r() < 0.5, close: 8, tint: [0.5, 0.58, 0.72] },
+        );
+    // the ground, and what grows on it at the foot of the hill
+    for (const [z, y] of [[-49, 9.5], [-57, 9], [-66, 8], [-76, 7.6], [-88, 7.4]]) wood.stand('slope', sin(z) * 3, y, z, 0.062, { haze: 0.03, close: 5, flip: z % 2 > 0 }); // prettier-ignore
+    for (let i = 0; i < 26; i++) {
+      const z = -52 - i * 1.7,
+        [x, y] = path.near(z);
+      way.stand(
+        ['grass0', 'fern', 'heart', 'grass2', 'plum', 'grass1'][i % 6],
+        x + (r() - 0.5) * 11,
+        max(y + 3.4, 7.6) + mix(0, 1.6, r()),
+        z,
+        mix(0.014, 0.026, r()),
+        i % 6 === 1 || i % 3 === 2
+          ? { turn: -PI / 2 + (r() - 0.5) * 1.6, bend: (r() - 0.5) * 0.6, sway: 0.06, close: 3 }
+          : { upright: true, sway: 0.07, flip: i % 2 > 0, close: 3 },
+      );
     }
 
     /* ---- his leaf, and what is around it ---- */
@@ -184,8 +222,69 @@ export function under(tools) {
         group: i % 5 ? 0 : 1,
       });
     }
+    for (let i = 0; i < 16; i++)
+      perches.push({
+        x: mix(-4, 4, r()),
+        y: mix(1, 9, r()),
+        z: -48 - r() * 20,
+        r: mix(0.16, 0.26, r()),
+        throws: 2.8,
+        group: 0,
+      });
+    for (let i = 0; i < 12; i++)
+      perches.push({
+        x: mix(-2.6, 3.4, r()),
+        y: 3 + mix(-3, 2.4, r()),
+        z: -123 - r() * 5,
+        r: mix(0.14, 0.22, r()),
+        throws: 1.9,
+        group: 0,
+      });
     host = flies(perches, { seed: 19 });
+    const [bx, by] = path.near(-125);
+    for (const [i, z] of [[0, -125.6], [1, -124.8]]) wood.stand('dyke', bx - 1 + i * 3, by + 3 + i * 0.7, z, 0.017, { haze: 0.02, close: 2.6, flip: i > 0 }); // prettier-ignore
+    him = { x: bx - 0.9, y: by + 2.7, z: -126, m: 0.0195, how: { haze: 0.02, close: 2.6 } };
     place.px = [px, py, s];
+  }
+
+  // Botch with his net. This is how they came into the jar
+  function catching(t) {
+    const p = him,
+      k = clip(swing / 0.5),
+      go = ease(k) * (1 - ease(clip((swing - 0.7) / 0.7))),
+      a = mix(-1.9, -0.35, go), // where the pole points
+      hand = { x: p.x + (34 + 16 * go) * p.m, y: p.y - (84 - 26 * go) * p.m, bow: 0.4 },
+      tip = { x: hand.x + cos(a) * 94 * p.m, y: hand.y + sin(a) * 94 * p.m };
+    robots.botch(p, t, {
+      look: robots.towards(p, tip.x, tip.y),
+      right: hand,
+      left: { x: p.x - 38 * p.m, y: p.y - 34 * p.m, bow: 0.9 },
+      nod: 0.12 * go,
+      lift: 5 * sin(k * PI),
+      blink: sin(t * 0.8) > 0.985,
+    });
+    T.put(robots.q.net, hand.x, hand.y, p.z + 0.05, p.m, { ...p.how, turn: a });
+    T.put(robots.q.lantern, p.x - 38 * p.m, p.y - 40 * p.m, p.z + 0.06, p.m * 1.15, {
+      ...p.how,
+      glow: 0.5,
+      turn: 0.06 * sin(t * 2),
+    });
+    T.light(p.x - 38 * p.m, p.y - 2 * p.m, p.z + 0.07, 60 * p.m, GOLD, 0.5, {
+      warm: true,
+      throws: 190 * p.m,
+      power: 0.8,
+    });
+    // the ones in his net
+    for (let i = 0; i < 3; i++)
+      T.light(
+        tip.x + sin(t * 3 + i * 2) * 9 * p.m,
+        tip.y + (24 + cos(t * 2.3 + i) * 12) * p.m,
+        p.z + 0.08,
+        15 * p.m,
+        BODY,
+        0.55 + 0.45 * sin(t * 2 + i * 2.1),
+        { throws: i ? 0 : 100 * p.m, power: 0.6, least: 2.5 },
+      );
   }
 
   const place = {
@@ -214,6 +313,15 @@ export function under(tools) {
         }
         if (last < 0.4 && x >= 0.4) beast.beat();
       }
+      // whatever is out of step with him he takes for his: one swing of the net after each flash
+      swing += dt;
+      if (last < 0.12 && x >= 0.12 && u > 1.12) {
+        swing = 0;
+        if (u > 1.3 && u < 1.7) noise('swish');
+      }
+      // and the frog helps himself, now and then
+      if (last < 0.3 && x >= 0.3 && u > 0.9 && u < 1.3 && beast.here && !served && ++hungry % 3 === 1)
+        served = { ...bait, t: 0, gone: false };
       last = x;
       // one that can't leave him alone
       const p = place.px,
@@ -236,6 +344,7 @@ export function under(tools) {
       return true;
     },
     draw(t, u) {
+      wood.draw(t);
       if (u < 0.99 || u > 1.01) way.draw(t);
       if (u > 0.5) {
         stuff.draw(t);
@@ -248,6 +357,7 @@ export function under(tools) {
         if (p) T.light(p.x, p.y, p.z, 0.24, BODY, clip((served?.t ?? 1) * 9), { throws: 1.4, power: 0.8 });
       }
       T.swarm(host);
+      if (u > 1.1) catching(t);
     },
     get fed() {
       return beast.fed;

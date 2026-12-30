@@ -2,6 +2,17 @@
 // The leaves that grow at every stop. Painted once, then turned, bent and tinted wherever they are needed.
 import { blade, heart, fern, sprig, bamboo, grass, palm, inks } from './paint/leaves.js';
 import { trunk } from './paint/wood.js';
+import { wash } from './paintbox.js';
+import { slope, dyke } from './paint/hill.js';
+
+// a tuft without a cut foot: down there it sinks into the dark
+function tuft(c, i) {
+  grass(c, 160, { ink: inks([2, 0, 3][i]), seed: 5 + i * 3, many: 13, spread: 0.52, ears: i === 1 ? 6 : 0 });
+  c.globalCompositeOperation = 'destination-out';
+  c.fillStyle = wash(c, 0, -34, 0, 2, 'rgba(0,0,0,0)', '#000');
+  c.fillRect(-96, -34, 192, 40);
+  c.globalCompositeOperation = 'source-over';
+}
 
 export function flora(S) {
   const q = {},
@@ -11,19 +22,7 @@ export function flora(S) {
     q,
     *first() {
       for (let i = 0; i < 3; i++)
-        q['grass' + i] = S.paint(
-          190,
-          170,
-          (c) =>
-            grass(c, 160, {
-              ink: inks([2, 0, 3][i]),
-              seed: 5 + i * 3,
-              many: 13,
-              spread: 0.52,
-              ears: i === 1 ? 6 : 0,
-            }),
-          { ax: 0.5, ay: 0.98 },
-        );
+        q['grass' + i] = S.paint(190, 170, (c) => tuft(c, i), { ax: 0.5, ay: 0.98 });
       yield;
       q.heart = S.paint(330, 260, leaf, { ax: 0.36, ay: 0.5 });
       // the same ones so close to the eye that they are not sharp
@@ -34,6 +33,9 @@ export function flora(S) {
       q.palm = S.paint(150, 170, (c) => palm(c, 160, { seed: 5 }), { ax: 0.5, ay: 0.98 });
     },
     *others() {
+      q.slope = S.paint(600, 240, (c) => slope(c, 600, 240, 7), { corner: true, ax: 0.5, ay: 0.2 });
+      yield;
+      q.dyke = S.paint(520, 74, (c) => dyke(c, 520, 74, 4), { corner: true, ax: 0.5, ay: 0.55 });
       q.plum = S.paint(
         250,
         200,

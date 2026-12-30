@@ -284,14 +284,15 @@ export function slope(c, w, h, seed) {
     c.quadraticCurveTo(x, y - k * 0.6, x + (r() - 0.5) * k, y - k);
     c.stroke();
   }
-  // small flowers that are shut
-  for (let i = 0; i < 34; i++) {
+  // broad small leaves between the blades
+  for (let i = 0; i < 150; i++) {
     const x = r() * w,
-      y = mix(top(x) - 4, h - 8, r());
-    c.globalAlpha = 0.9;
-    c.fillStyle = ['#ffd3a0', '#f2a0c0', '#cfd8ff'][i % 3];
+      y = mix(top(x) + 6, h - 8, r()),
+      a = (r() - 0.5) * 2.4;
+    c.globalAlpha = 0.7;
+    c.fillStyle = inks([0, 3, 1, 4][i % 4])[i % 2];
     c.beginPath();
-    c.ellipse(x, y, 1.8, 3.2, (r() - 0.5) * 0.8, 0, TAU);
+    c.ellipse(x, y, mix(3, 8, r()), mix(1.4, 3, r()), a, 0, TAU);
     c.fill();
   }
   c.globalAlpha = 1;
@@ -300,4 +301,30 @@ export function slope(c, w, h, seed) {
   c.fillStyle = wash(c, 0, h - 46, 0, h, 'rgba(0,0,0,0)', '#000');
   c.fillRect(0, h - 46, w, 46);
   c.globalCompositeOperation = 'source-over';
+}
+
+// a narrow bank between two fields, overgrown. One can run along the top
+export function dyke(c, w, h, seed) {
+  const r = random(seed),
+    end = (x) => Math.min(1, Math.min(x, w - x) / (w * 0.16)) ** 0.6,
+    top = (x) => h - end(x) * h * (0.5 + 0.04 * sin(x * 0.03 + seed));
+  c.fillStyle = wash(c, 0, h * 0.4, 0, h, '#5c7a3e', '#3e4c3c', '#33283c');
+  c.beginPath();
+  c.moveTo(0, h);
+  for (let x = 0; x <= w; x += 5) c.lineTo(x, top(x));
+  c.lineTo(w, h);
+  c.fill();
+  for (let i = 0; i < 620; i++) {
+    const x = r() * w,
+      y = mix(top(x), h, r() ** 1.8),
+      k = mix(5, 17, r()) * end(x);
+    c.strokeStyle = inks([2, 0, 3, 2][i % 4])[i % 3];
+    c.globalAlpha = 0.85;
+    c.lineWidth = mix(0.9, 2, r());
+    c.beginPath();
+    c.moveTo(x, y + 2);
+    c.quadraticCurveTo(x, y - k * 0.6, x + (r() - 0.5) * k * 1.2, y - k);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
 }
