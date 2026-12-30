@@ -166,21 +166,21 @@ export function surfaces(w) {
       },
     ) => {
       const m = stuff(get(tile), {
-          map,
-          scale,
-          vary,
-          side,
-          head: HEAD + NUM,
-          key: 'stone' + far,
-          uniforms: {
-            ...U,
-            uMg: { value: new T.Vector2(moss, grime) },
-            uGa: v3(shine.c),
-            uGb: v3(shine.add),
-            uGc: { value: new T.Vector3(shine.fed || 0, shine.high || 0, shine.gate || 0) },
-          },
-          extra: WEAR('uMg.x', 'uMg.y') + WIN + LIT + (far ? FAR : ''),
-        });
+        map,
+        scale,
+        vary,
+        side,
+        head: HEAD + NUM,
+        key: 'stone' + far,
+        uniforms: {
+          ...U,
+          uMg: { value: new T.Vector2(moss, grime) },
+          uGa: v3(shine.c),
+          uGb: v3(shine.add),
+          uGc: { value: new T.Vector3(shine.fed || 0, shine.high || 0, shine.gate || 0) },
+        },
+        extra: WEAR('uMg.x', 'uMg.y') + WIN + LIT + (far ? FAR : ''),
+      });
       m.metalness = metal;
       return m;
     };
