@@ -732,7 +732,7 @@ height: 5.5rem;
 
 #first-view.bare .loader {
 position: absolute;
-bottom: max(0.8rem, env(safe-area-inset-bottom));
+bottom: 7.4rem;
 left: 50%;
 display: flex;
 padding: 0.35rem;
@@ -748,7 +748,14 @@ margin: 0;
 }
 #first-view.bare .first-note {
 top: auto;
-bottom: 5.2rem;
+bottom: 8.2rem;
+translate: 7rem;
+}
+@media (max-aspect-ratio: 4/5) {
+#first-view.bare .first-note {
+bottom: 11.4rem;
+translate: none;
+}
 }
 #first-view .first-mark::before,
 #first-view .first-mark i::before {
