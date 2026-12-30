@@ -34,7 +34,7 @@ void main() {
     a = (1.0 - smoothstep(0.72, 1.0, d)) * (0.35 + 0.65 * seed.w);
     size *= 0.45 + 1.2 * seed.w * seed.w;
     // near the glass they are out of focus
-    float soft = 0.03 * max(0.0, 2.2 - far);
+    float soft = 0.022 * max(0.0, 2.0 - far);
     a *= size * size / ((size + soft) * (size + soft));
     size += soft;
     if (kind.w > 0.0) a *= 0.45 + 0.55 * sin(clock * (5.0 + 9.0 * seed.x) + seed.y * TAU);
@@ -70,7 +70,7 @@ void main() {
     form.w = clamp(l, 0.35, 1.0);
     // a flank turns to the light and flashes
     float flash = pow(0.5 + 0.5 * sin(b * 3.0 - clock * 1.3 + h * 4.0 + seed.w * 1.7), 6.0);
-    hue = mix(hueA, hueB, flash);
+    hue = mix(hueA, hueB, 0.12 + 0.88 * flash);
     float far = length(p - eye);
     a = exp(-far * 0.045) * smoothstep(0.4, 1.5, far);
     size *= 0.75 + 0.5 * seed.w;

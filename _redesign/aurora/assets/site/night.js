@@ -153,11 +153,13 @@ export function lights() {
             (before
               ? 0.75 +
                 0.9 * below +
-                1.3 * ease(1 - Math.abs(u - 2) * 2.6) +
+                (tall ? 1.3 : 0.25) * ease(1 - Math.abs(u - 2) * 2.6) +
                 2.4 * jumps +
                 1.3 * ease((0.14 - u) / 0.1)
               : his
-                ? 3.4
+                ? tall
+                  ? 3.2
+                  : 1.7
                 : 1.9) *
             (1 + 1.4 * below);
         const a = eye.ray((k * 1.1 - 0.05) * W, H * (0.22 + 0.1 * (i % 2))),

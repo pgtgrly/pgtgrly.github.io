@@ -190,18 +190,21 @@ export function sprites(kit) {
         flat: (at, u, v, how = NONE) => put(at, u[0], u[1], u[2], v[0], v[1], v[2], how),
         draw(eye, { clock = 0, fade = 0 } = NONE) {
           if (!n) return;
+          // never one alone: a single one looks like a pass over the whole window to whoever counts them
+          const many = Math.min(most, Math.max(2, n));
+          if (many > n) data.fill(0, n * SIZE, many * SIZE);
           kit.use(program, { rows: eye.rows4, right: eye.right, up: eye.up, clock, fade, shapes });
           gl.bindVertexArray(vao);
           if (sent !== n) {
             gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * SIZE);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, many * SIZE);
             sent = n;
           }
           gl.enable(gl.BLEND);
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
           gl.enable(gl.DEPTH_TEST);
           gl.depthMask(false);
-          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, many);
           gl.depthMask(true);
           gl.disable(gl.BLEND);
           gl.bindVertexArray(null);

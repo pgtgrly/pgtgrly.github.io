@@ -16,6 +16,7 @@ import { solids, BONES } from './solid.js';
 import { DOT, PRINT, sprites } from './sprites.js';
 import { sky } from './sky.js';
 import { swarm } from './swarm.js';
+import { film, mirror } from './film.js';
 import { tries } from './tries.js';
 import { snow } from './snow.js';
 import { water } from './water.js';
@@ -40,6 +41,8 @@ const HOW = {
     shells: 6,
     cell: 0.03,
     many: 1500,
+    flakes: 620,
+    herring: 1500,
     flying: 460,
     grains: 1300,
     whale: 1,
@@ -52,12 +55,15 @@ const HOW = {
     shells: 15,
     cell: 0.024,
     many: 7000,
+    flakes: 1900,
+    herring: 4200,
     flying: 900,
     grains: 2600,
     whale: 2,
     drops: 340,
     step: 0.24,
     fine: 1.2,
+    mirrored: true,
   },
 };
 const canvas = document.querySelector('canvas.world'),
@@ -70,7 +76,7 @@ if (
   await surface(canvas, {
     depth: true,
     colour: false,
-    antialias: level.now === 'full',
+    antialias: false,
     preserveDrawingBuffer: held,
   })
 )
@@ -98,6 +104,8 @@ async function start() {
     hard = solids(kit),
     loose = flying(cut, how.flying),
     marks = cut.list(230),
+    glass = mirror(kit),
+    strong = level.now === 'full' ? film(kit) : null,
     rays = tries({ cut });
   let burn = 0; // how white the lights are from running
   const w = {
@@ -273,9 +281,10 @@ async function start() {
     const line = s.lines.find((r) => r.y + r.h > scrollY - 90 && r.y < scrollY + s.H + 90);
     if (line) box(3, line.x, line.y - scrollY, line.w, line.h);
     else boxes.set([-9, -9, -9, -9], 12);
-    return { calm: boxes, quiet: [60 * k, 0.78, 0.33, 0] };
+    return { calm: boxes, quiet: [(tall(s) ? 60 : 170) * k, 0.78, 0.33, 0] };
   }
-  const NONE = new Float32Array(15);
+  const NONE = new Float32Array(15),
+    NOWHERE = new Float32Array(16).fill(-9);
   const DARK = { shape: DOT, hue: [0.01, 0.03, 0.1], alpha: 0.6 };
   // under each of their parts lies a soft dark place. It is small and sharp where they touch the snow
   function shadow(who, parts) {
@@ -302,10 +311,7 @@ async function start() {
     const { u, t } = s,
       under = eye.at[1] < 0.02,
       x = eye.at[0];
-    kit.onto(null);
-    gl.clearColor(0.02, 0.03, 0.08, 1);
-    gl.depthMask(true);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const shown = strong && level.now === 'full' ? strong.sheet : null;
     const l = lamps.brightest(),
       green = lamps.now.mid;
     const all = {
@@ -319,6 +325,13 @@ async function start() {
         : [0.018 + 0.02 * l * green[0], 0.042 + 0.045 * l * green[1], 0.1 + 0.02 * l * green[2], 0.0036],
       ...calm(s),
     };
+    // the water shows the sky where there is some
+    const wet = !under && (u < 0.8 || (u > 1.2 && u < 1.92) || u > 3.85);
+    if (wet) turned(s, all, l);
+    kit.onto(shown);
+    gl.clearColor(0.02, 0.03, 0.08, 1);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const { fox, dog: he } = team;
     // what is hard comes first, from near to far
     act.workshop.opaque(s, all);
@@ -346,7 +359,7 @@ async function start() {
       });
       hard.draw(friend, his, {}, all);
     }
-    white.begin(all, w.speck, { exposure: 0.8 });
+    white.begin(all, w.speck, { exposure: 0.8 * (tall(s) ? 1 : 1 - 0.55 * ease(1 - Math.abs(u - 2) * 4)) });
     for (const { from, to, piece } of pieces) if (to > x - 16 && from < x + 24) white.draw(piece);
     act.workshop.snow();
     if (!under) {
@@ -361,6 +374,8 @@ async function start() {
       sky: [0.016, 0.034, 0.085],
       glow: lamps.glow,
       glowHue: lamps.glowHue,
+      mirror: glass.sheet,
+      over: [shown?.w ?? canvas.width, shown?.h ?? canvas.height, wet ? 1 : 0],
     });
     night.draw(
       eye,
@@ -371,14 +386,19 @@ async function start() {
             glow: lamps.glow,
             glowHue: NONE,
           }
-        : { high: [0.007, 0.01, 0.04], low: [0.02, 0.046, 0.105], glow: lamps.glow, glowHue: lamps.glowHue },
+        : { ...NIGHT, glow: lamps.glow, glowHue: lamps.glowHue },
     );
     if (!under) {
       many.stars(eye, all, how.many, t, 1.15 - 0.6 * min(1, l));
       if (team.catches > 0.05)
-        curtains.draw(eye, { ...lamps.wide(0.8 * ease(team.catches * 1.5), true), ...all }, w.speck, {
-          line: false,
-        });
+        curtains.draw(
+          eye,
+          { ...lamps.wide((tall(s) ? 0.75 : 0.5) * ease(team.catches * 1.5), true), ...all },
+          w.speck,
+          {
+            line: false,
+          },
+        );
       curtains.draw(eye, { ...lamps.now, ...all }, w.speck);
     }
     // what lies on the snow
@@ -427,6 +447,8 @@ async function start() {
       dog: [1, 0.45, 0.08],
       white: [0.42 + 0.3 * l * green[0], 0.5 + 0.35 * l * green[1], 0.62 + 0.25 * l * green[2]],
     });
+    if (shown)
+      strong.show(t, (under ? 0.34 : u > 3.8 ? 0.72 : 0.95) * (1 - 0.62 * lamps.now.state[1]) * (1 - 0.35 * ease(1 - Math.abs(u - 1.8) * 2)), all); // prettier-ignore
   }
 
   // flakes in the air, what glows in the sea, herring, and sparks for the one who did it
@@ -435,15 +457,45 @@ async function start() {
     if (under) {
       const pale = [0, 1, 2].map((c) => lit(c, [0.16, 0.34, 0.36], 0.4));
       const shoal = act.fjord.shoal(u, pose.look);
-      if (shoal) many.herring(eye, all, how.many * shoal.much, t, { ...shoal, hues: [[0.012, 0.09, 0.1], pale.map((v) => v * 1.9)] }); // prettier-ignore
+      if (shoal) many.herring(eye, all, how.herring * shoal.much, t, { ...shoal, hues: [[0.012, 0.09, 0.1], pale.map((v) => v * 1.5)] }); // prettier-ignore
       many.air(eye, all, how.many * 0.5, t, { size: 0.022, wind: [0.12, -0.1, 0.05], box: 13, hues: [pale], add: 0.8 }); // prettier-ignore
       return;
     }
     const white = [0, 1, 2].map((c) => lit(c, [0.4, 0.5, 0.72], 0.5) * 0.8);
     const warm = lamps.near.hue.map((v, c) => white[c] + v * 0.3);
-    many.air(eye, all, how.many * 0.42, t, { size: 0.026, wind: [-0.7, -0.62, 0.25], box: 12, hues: [warm] });
+    many.air(eye, all, how.flakes, t, { size: 0.024, wind: [-0.7, -0.62, 0.25], box: 12, hues: [warm] });
     if (team.catches > 0.02)
       many.air(eye, all, how.many * 0.5 * team.catches, t, { size: 0.03, wind: [0.25, 1.9, 0], box: 17, hues: [[1, 0.42, 0.08], [0.1, 0.95, 0.85]], add: 1, tall: 1.6 }); // prettier-ignore
+  }
+
+  const NIGHT = { high: [0.007, 0.01, 0.04], low: [0.02, 0.046, 0.105] };
+  // everything over the water once more, upside down: the sky, its lights, the mountains, and at full the whale
+  function turned(s, all, l) {
+    const flip = (v) => [v[0], -v[1], v[2]],
+      rows4 = eye.rows4.map((v, i) => (i % 4 === 1 ? -v : v)),
+      down = {
+        ...eye,
+        at: flip(eye.at),
+        front: flip(eye.front),
+        right: flip(eye.right),
+        up: flip(eye.up),
+        rows4,
+      };
+    const light = { ...all, rows: rows4, eye: down.at, calm: NOWHERE };
+    kit.onto(glass.sheet);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (how.mirrored) act.fjord.opaque(s, light);
+    white.begin(light, w.speck, { exposure: 0.8 });
+    white.draw(hills, [eye.at[0] * 0.75 + 20, 0, 0], 0.09);
+    white.draw(mountains, [eye.at[0] * 0.9, 0, 0], 0.05);
+    night.draw(down, { ...NIGHT, glow: lamps.glow, glowHue: lamps.glowHue });
+    if (how.mirrored) many.stars(down, light, how.many, s.t, 1.6 - 0.6 * min(1, l));
+    if (team.catches > 0.05)
+      curtains.draw(down, { ...lamps.wide(0.8 * ease(team.catches * 1.5), true), ...light }, w.speck, {
+        line: false,
+      });
+    curtains.draw(down, { ...lamps.now, ...light }, w.speck, { line: how.mirrored });
   }
 
   // the name as px of the window: two rows on a phone, one on a wide window
@@ -465,16 +517,23 @@ async function start() {
       one = wide / (a + b + gap),
       h = min(box.h * 0.6, one * 0.95),
       x = box.x + box.w / 2 - wide / 2,
-      y = box.y + box.h * 0.5 - h / 2;
+      y = box.y + box.h * 0.42 - h / 2;
     return [
       { text: given, x, y, w: one * a, h },
       { text: last, x: x + one * (a + gap), y, w: one * b, h },
     ];
   }
 
+  function sheets() {
+    const { width: a, height: b } = canvas,
+      part = level.now === 'full' ? 0.6 : 0.42;
+    glass.size(Math.ceil(a * part), Math.ceil(b * part));
+    if (strong && level.now === 'full') strong.size(a, b);
+  }
   const plan = {
     warm() {},
     *size(s) {
+      sheets();
       menu = document.querySelector('.menu').getBoundingClientRect().height;
       path = flight(way(s.W, s.H));
       const up = tall(s) ? [1, 0.26] : [1, 1];
@@ -489,7 +548,7 @@ async function start() {
       yield* act.workshop.fit(s, path.path(2), tall(s));
       plan.jump(s);
     },
-    level() {},
+    level: () => sheets(),
     jump(s) {
       if (s.u > 0.2 || s.calm || held) dawn = max(dawn, 9);
       if (s.calm || held) {

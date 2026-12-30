@@ -107,7 +107,7 @@ export function fjord(w) {
         hide.draw(
           body,
           out.subarray(0, CHAIN * 12),
-          { material: SKIN, exposure: s.u < 1.2 ? 0.85 : 2.1, clock: t },
+          { material: SKIN, exposure: s.u < 1.2 ? 0.85 : 3.1, clock: t },
           light,
           w.speck,
         );

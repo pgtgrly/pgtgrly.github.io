@@ -25,6 +25,8 @@ uniform vec4 glow[${LAMPS}];
 uniform vec3 glowHue[${LAMPS}];
 uniform vec4 rings[4]; // where something fell in: x, z, seconds since, how hard
 uniform float clock, level;
+uniform sampler2D mirror; // what stands over the water, upside down
+uniform vec3 over;        // its size in dots of the window, and whether there is one just now
 ${AIR}
 in vec3 p;
 out vec4 o;
@@ -51,6 +53,11 @@ void main() {
       vec2 side = normalize(r.xz + 1e-5) - normalize(glow[i].xz + 1e-5);
       c += glowHue[i] * 9.0 * exp(-dot(side, side) * 26.0) * (0.25 + 1.5 * gc.a * ga.r) * (0.35 + 0.65 * smoothstep(0.0, 0.2, r.y));
     }
+    // what is really up there, pulled long by the waves
+    vec2 q = gl_FragCoord.xy / over.xy + vec2(n.x * 0.09 + (gc.r - 0.5) * 0.03, n.y * 0.34);
+    vec3 up = texture(mirror, clamp(q, 0.002, 0.998)).rgb;
+    c = mix(c, up * (0.45 + 1.1 * gc.a * (0.5 + gb.r)) + c * 0.16, over.z);
+    skim = mix(skim, 0.2 + 0.8 * pow(1.0 - max(0.0, -to.y), 3.5), over.z);
     c = mix(deep, c, skim);
   } else {
     float roof = pow(gc.a, 3.0) * 1.7 + pow(ga.a, 4.0) * 1.2;
