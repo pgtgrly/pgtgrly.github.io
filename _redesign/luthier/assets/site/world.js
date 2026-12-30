@@ -67,6 +67,8 @@ export function world(kit, held) {
     show: -1, // seconds since the opening began
     talk: 0,
     peeped: false,
+    later: 0, // seconds until the sand has taken in a knock
+    soft: false, // the next tone throws nothing about
     look: 0, // seconds that Fetch still tries the echo in the violin
     pluck: 0,
     touched: [],
@@ -222,18 +224,37 @@ export function world(kit, held) {
     shop.waves(plate.field);
     now.fresh = max(now.fresh, 1.35);
     // sliding along a little is no new tone
-    if (jump) sand.burst = 1;
+    if (jump) sand.burst = now.soft ? 0.12 : 1;
+    now.soft = false;
   }
-  // Where somebody has knocked a small star of sand stays in the name
+  // Where somebody has knocked the wood can't move any more: a star of sand lies there, and the letters bend round it
   function marked(list) {
     if (!now.touched.length) return list;
-    const out = [...list],
-      each = full ? 160 : 70;
-    now.touched.forEach(([x, y], k) => {
+    const STAR = 1.2,
+      FREE = 2.7;
+    const out = list.map((p) => {
+      let [x, z] = p;
+      for (const [tx, tz] of now.touched) {
+        const dx = x - tx * 8,
+          dz = z - tz * 14,
+          d = hypot(dx, dz) + 0.001;
+        if (d > FREE) continue;
+        const far = STAR + 0.35 + (FREE - STAR - 0.35) * (d / FREE);
+        x = max(-7.7, min(7.7, tx * 8 + (dx / d) * far));
+        z = tz * 14 + (dz / d) * far;
+      }
+      return [x, z];
+    });
+    const each = Math.round(many * 0.04);
+    now.touched.forEach(([x, z], k) => {
       for (let i = 0; i < each; i++) {
-        const a = (i % 5) * 1.2566 + k,
-          r = 0.12 + ((i * 0.618) % 1) * 0.95;
-        out[(k * 1721 + i * 83) % out.length] = [x * 8 + r * cos(a), y * 14 + r * sin(a)];
+        const a = (i % 5) * 1.2566 + 0.3 * k,
+          r = STAR * ((i * 0.618034) % 1),
+          off = 0.13 * (1 - r / STAR) * (((i * 0.4142) % 1) - 0.5) * 4;
+        out[(k * 1721 + i * 83) % out.length] = [
+          x * 8 + r * sin(a) + off * cos(a),
+          z * 14 - r * cos(a) + off * sin(a),
+        ];
       }
     });
     return out;
@@ -293,6 +314,12 @@ export function world(kit, held) {
     decide(s);
     now.fresh = max(0, now.fresh - dt);
     now.look = max(0, now.look - dt);
+    if (now.later > 0 && (now.later -= dt) <= 0 && now.mode === 'sheet') {
+      const n = now.note;
+      now.note = -1;
+      now.soft = true;
+      sing(max(0, n));
+    }
     // the first time we are in there he can't help it
     if (!now.peeped && !now.calm && violin && u > 2.66 && u < 3.05) ((now.peeped = true), peep());
     now.pluck = max(0, now.pluck - dt);
@@ -744,15 +771,14 @@ export function world(kit, held) {
   function knock(s, x, z, quiet) {
     noise('knock');
     if (s.u > 0.62 && play) play.tap(x, z);
-    sand.knock(x, z, 1);
+    sand.knock(x, z, 1.9);
     now.show = -1;
     now.idle = 0;
     if (quiet || s.u > 0.62) return;
     now.touched = [...now.touched, [x / 8, z / 14]].slice(-4);
-    const n = now.note;
-    now.note = -1;
-    sing(n);
-    now.fresh = 1.6;
+    // first the ring runs out from the finger, then the figure finds its new place
+    now.fresh = 0;
+    now.later = 0.5;
   }
   function again() {
     now.talk++;
