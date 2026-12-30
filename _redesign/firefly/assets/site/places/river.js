@@ -71,12 +71,14 @@ export function river(tools) {
     }
     // the river ends in a thicket. It opens before whoever comes, and what lies behind it is another valley
     const [gx, gy] = path.near(GATE),
-      cols = Math.ceil(1.6 + (3.6 * W) / H);
+      full = level() === 'full', // many small ones, or fewer and larger ones
+      [rows, wide, tall] = full ? [7, 3.4, 2.25] : [5, 3.9, 3],
+      cols = Math.ceil(1.6 + ((full ? 4.2 : 3.6) * W) / H);
     gate = [];
-    for (let j = 0; j < 5; j++)
+    for (let j = 0; j < rows; j++)
       for (let i = 0; i < cols; i++) {
-        const px = gx + (i - (cols - 1) / 2) * 3.9 + (j % 2 ? 0.9 : -0.9) + (r() - 0.5) * 2.2,
-          p = { x: px, y: gy + (j - 2) * 3 + (r() - 0.5) * 1.9, z: GATE - r() * 0.9, m: mix(0.02, 0.027, r()), side: px < gx ? -1 : 1, how: { haze: 0.02, close: 2, big: 9, turn: (r() - 0.5) * 0.5, flip: r() < 0.5 } }; // prettier-ignore
+        const px = gx + (i - (cols - 1) / 2) * wide + (j % 2 ? 0.9 : -0.9) + (r() - 0.5) * 2.2,
+          p = { x: px, y: gy + (j - (rows - 1) / 2) * tall + (r() - 0.5) * 1.9, z: GATE - r() * 0.9, m: full ? mix(0.017, 0.026, r()) : mix(0.02, 0.027, r()), side: px < gx ? -1 : 1, how: { haze: 0.02, close: 2, big: 9, turn: (r() - 0.5) * 0.5, flip: r() < 0.5 } }; // prettier-ignore
         const q0 = (i + j) % 2;
         gate.push({ ...p, q: 'clump' + q0 });
         if ((i + j) % 2) glow.add({ q: q['glow' + (i % 3)], x: p.x, y: p.y, z: p.z + 0.3, m: p.m, throws: 3, power: 1.2, big: 9, side: p.side, gate: true, late: 0 }); // prettier-ignore
