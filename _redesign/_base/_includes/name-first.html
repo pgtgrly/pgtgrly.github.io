@@ -6,7 +6,7 @@
 {%- endcomment -%}
 {%- assign first_person = site.data.things -%}
 {%- assign look = site.data.look.name -%}
-<div id="first-view"{% unless site.data.look.name_first %} class="bare"{% endunless %} hidden{% if page.weight %} data-weight="{{ page.weight }}"{% endif %}{% if site.data.look.loading == 'own' %} data-own{% endif %} style="--monogram:url(/remix/worlds/{{ look }}/icon.svg);--paper:{{ site.data.look.theme_color }};--type:{{ site.data.look.first_ink | default: 'var(--ink)' }}">
+<div id="first-view"{% unless site.data.look.name_first %} class="bare"{% endunless %} hidden{% if page.weight %} data-weight="{{ page.weight }}"{% endif %}{% if site.data.look.loading == 'own' %} data-own{% endif %}{% if site.data.look.walk %} data-walk{% endif %} style="--monogram:url(/remix/worlds/{{ look }}/icon.svg);--paper:{{ site.data.look.theme_color }};--type:{{ site.data.look.first_ink | default: 'var(--ink)' }}">
   <div class="loader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
     {%- if site.data.look.loader %}{% include {{ site.data.look.loader }} %}{% else %}<div class="first-mark"><i></i></div>{% endif -%}
   </div>
@@ -27,7 +27,7 @@
     DRIFT = 12000, // ms that the loader goes on moving by itself towards the next mark, so it never stands still
     CALM = [6, 100, 2500], // pictures in a row, ms at most between two of them, and ms after which a slow device has waited enough
     UP = '.flat, .plain, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving';
-  var tell, waits = [], own = view.hasAttribute('data-own'), held = /[?&](u|still)\b/.test(location.search), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tell, waits = [], own = view.hasAttribute('data-own'), walks = view.hasAttribute('data-walk'), held = /[?&](u|still)\b/.test(location.search), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // For a world's scripts, as window.loading. Everything here can be called at any time, also when nothing is locked.
   var api = window.loading = {
     on: false, // is the page locked?
@@ -116,29 +116,62 @@
     if (up || over) return;
     up = true;
     if (held || !api.on) return finish();
-    mark(0.93, 0.05);
+    if (walks) mark(0.6, 0.02);
+    else mark(0.93, 0.05);
     settle(0);
   }
-  // What a world asked to wait for, then its letters, then pictures that come without a standstill
+  // What a world asked to wait for, then its letters, then a walk to its stops if it needs one, then pictures without a standstill
   function settle(n) {
     var all = waits.slice(n);
     Promise.all(all.map(function (w) { return Promise.resolve(w).catch(function () {}); })).then(function () {
+      if (over) return;
       if (waits.length > n + all.length) return settle(n + all.length);
       Promise.race([d.fonts ? d.fonts.ready : 0, new Promise(function (go) { setTimeout(go, 2000); })]).then(function () {
-        var was, row = 0, best = 1e9, end = performance.now() + CALM[2];
-        requestAnimationFrame(function look(t) {
-          if (over) return;
-          if (was !== undefined) {
-            var gap = t - was;
-            best = Math.min(best, gap);
-            row = gap < Math.max(CALM[1], best * 1.4) ? row + 1 : 0;
-          }
-          was = t;
-          if (row >= CALM[0] || performance.now() > end) finish();
-          else requestAnimationFrame(look);
-        });
+        if (walks) { walks = false; return walk(1, function () { mark(0.93, 0.05); settle(n + all.length); }); }
+        calm(CALM[0], finish);
       });
     });
+  }
+  function calm(many, then) {
+    var was, row = 0, best = 1e9, end = performance.now() + CALM[2];
+    requestAnimationFrame(function look(t) {
+      if (over) return;
+      if (was !== undefined) {
+        var gap = t - was;
+        best = Math.min(best, gap);
+        row = gap < Math.max(CALM[1], best * 1.4) ? row + 1 : 0;
+      }
+      was = t;
+      if (row >= many || performance.now() > end) then();
+      else requestAnimationFrame(look);
+    });
+  }
+  // walk: true in look.yml. A world that makes a stop when it comes into view has them all in view once, behind the loader:
+  // from one to the next, half way between them too, and back. Scripts that it fetched on the way ask for a second round.
+  var from0;
+  function walk(round, then) {
+    var tops = [].map.call(d.querySelectorAll('[data-stop], .stop'), function (e) { return e.getBoundingClientRect().top + scrollY; }),
+      end = root.scrollHeight - innerHeight, path = [], i = 0, had = got;
+    if (tops.length < 2) for (tops = [0]; tops[tops.length - 1] < end;) tops.push(tops[tops.length - 1] + innerHeight);
+    tops.concat(end).forEach(function (y, k) { if (k) path.push((tops[k - 1] + y) / 2); path.push(y); });
+    from0 = scrollY;
+    (function step() {
+      if (over) return;
+      scrollTo({ top: path[i], behavior: 'instant' });
+      mark(0.6 + 0.3 * i / path.length, 0.02); // the second round adds nothing
+      frames(2, function () {
+        if (++i < path.length) return step();
+        scrollTo({ top: from0, behavior: 'instant' });
+        from0 = undefined;
+        frames(20, function () { // a camera takes a moment to come back
+          if (got > had && round < 2) return walk(round + 1, then);
+          then();
+        });
+      });
+    })();
+  }
+  function frames(n, then) {
+    requestAnimationFrame(function () { if (n > 1) frames(n - 1, then); else if (!over) then(); });
   }
   // The loader comes to its end first, if anybody has seen it
   function finish() {
@@ -160,6 +193,7 @@
     removeEventListener('error', broken, true);
     removeEventListener('error', wrong);
     removeEventListener('load', loaded);
+    if (from0 !== undefined) scrollTo({ top: from0, behavior: 'instant' });
     api.on = false;
     root.removeAttribute('data-loading');
     performance.mark('opened');
@@ -177,7 +211,7 @@
   // Back from a post to the same place. The browser knows it only on the page as it was before the scene, which is shorter.
   var back = 0, here = root.dataset.look + location.pathname;
   addEventListener('pagehide', function () {
-    try { sessionStorage.setItem('place', JSON.stringify([here, Math.round(scrollY), innerWidth])); } catch (e) {}
+    try { sessionStorage.setItem('place', JSON.stringify([here, Math.round(api.on && back || (from0 === undefined ? scrollY : from0)), innerWidth])); } catch (e) {}
   });
   try {
     var was = JSON.parse(sessionStorage.getItem('place'));

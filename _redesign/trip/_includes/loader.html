@@ -2,7 +2,7 @@
 {%- comment %} The wallpaper starts to breathe. {% endcomment -%}
 <style>
 #first-view { background: #2a140c; --words: 44svh; }
-.back { background: linear-gradient(#7a8a5a, #5a6a44 46svh, #2a140c 56svh); }
+.back { background: linear-gradient(#5d6c42, #66764c 20svh, #5a6a44 46svh, #2a140c 56svh); }
 .arches { position: absolute; left: 50%; bottom: 53svh; width: 0; height: 0; }
 .arches i { --s: calc(min(98vw, 44svh) * (1 - var(--i) * 0.105)); position: absolute; bottom: 0; left: calc(var(--s) / -2); width: var(--s); height: calc(var(--s) * 0.92); border-radius: calc(var(--s) / 2) calc(var(--s) / 2) 0 0; background: var(--c); transform-origin: 50% 100%; scale: clamp(0, var(--q) * 9.2 - (8 - var(--i)), 1); animation: breathes 2s calc(var(--i) * -0.25s) infinite ease-in-out; will-change: transform; }
 @keyframes breathes { 0%, 100% { transform: none; } 50% { transform: scale(1.045, 0.965); } }

@@ -67,10 +67,15 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 Nobody scrolls before the world is ready: everything is there that a scroll needs, so nothing stutters and nothing is half made. Until then the page shows a loader made of what the world is made of. `_base/_includes/name-first.html` does the waiting, for every world.
 
-**Draw it** in `_includes/loader.html`: a `<style>` and a few elements, 2 KB packed at most, no script and no other file. Write its rules plainly (`.tapers b`), they are kept to the loader when the site is put together. Without one, the world's PG icon fills up. Put `name_first: true` in `look.yml`, so that the name, the first line and the menu stand there too, and keep clear of them.
+**Draw it** in `_includes/loader.html`: a `<style>` and a few elements, 4 KB packed at most, no script and no other file. Without one, the world's PG icon fills up. Put `name_first: true` in `look.yml`, so that the name, the first line and the menu stand there too, and keep clear of them.
+
+- Write its rules plainly (`.tapers b`). When the site is put together, every class, id and animation in it gets a name of its own (`l-tapers`), so the world's rules don't reach it and its rules don't reach the world.
+- `art` is the whole first screen behind the words. The words then stand below `--words` (37svh, set it on `#first-view`). `box` in it is a square where the eye looks first, `--size` wide.
+- `back` is the world's paper, for a loader that parts or burns away. See the way out below.
+- The words take the world's `--ink`. When the loader is light and the world is dark, or the other way round, give their colour as `first_ink` in `look.yml`.
 
 - It is one thing from this world that comes to its end when the world is ready: a fuse burns down, a glass is filled. No spinner, no bar in other colours, nothing that another world has.
-- `--p` goes from 0 to 1. Put the class `goes` on an element and use `--p` in its `transform` or `opacity`, in a straight line (`translateX(calc(var(--p) * 100%))`): that keeps moving while a script or the graphics card keeps the page busy. To uncover something, slide a box with `overflow: hidden` one way and what is in it the other way.
+- `--p` goes from 0 to 1. Put the class `goes` on an element (without it, it jumps) and use `--p` in its `transform` or `opacity`, in a straight line (`translateX(calc(var(--p) * 100%))`): that keeps moving while a script or the graphics card keeps the page busy. To uncover something, slide a box with `overflow: hidden` one way and what is in it the other way.
 - `--q` is the same number for everything else: a dash that gets longer, a lamp that comes on at `clamp(0, (var(--q) - 0.4) * 9, 1)`. It rests while the page is busy. `--n` is it in hundredths, for `counter-reset`.
 - Something always moves by itself, with an animation of `transform` or `opacity` on an HTML element. Parts of an SVG stand still while the page is busy.
 - **It turns into the opening.** When the page opens, `#first-view` gets `data-open`. Say there how the loader leaves, in 0.9 s at most. When it parts or burns away instead of fading, give it an element with the class `back` that has the paper, and move that: the page behind is ready to be seen.
