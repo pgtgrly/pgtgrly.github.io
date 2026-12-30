@@ -8,3 +8,4 @@ pair: 26 # which of the game’s word pairs it shows
 type: [overpass.woff2, overpass-mono-500.woff2]
 apps: slide
 name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html
+walk: true # every stop is in view once, behind the loader

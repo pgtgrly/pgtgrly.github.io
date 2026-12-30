@@ -8,3 +8,4 @@ pair: 68 # which of the game’s word pairs it shows
 type: [vollkorn.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 apps: smoke # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 name_first: true
+walk: true # every stop is in view once, behind the loader

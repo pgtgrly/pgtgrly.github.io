@@ -7,3 +7,4 @@ og_alt: "A wall of split-flap cards in low sun, seen from the side, with the nam
 pair: 29 # which of the game’s word pairs it shows
 type: [barlow-condensed-400.woff2, barlow-condensed-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true
+walk: true # every stop is in view once, behind the loader

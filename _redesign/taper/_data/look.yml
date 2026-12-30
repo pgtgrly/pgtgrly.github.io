@@ -8,3 +8,4 @@ pair: 97 # WICK, WICKET
 type: [brygada-1918.woff2, corben-700.woff2]
 apps: melt # how the words of one app give way to the next, while the mould is shut
 name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html
+walk: true # every stop is in view once, behind the loader

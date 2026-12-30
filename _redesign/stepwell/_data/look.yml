@@ -9,3 +9,4 @@ apps: sink # how one of the studio’s apps gives way to the next: see _base/ass
 music: alone # the scene is silent, so the page has the sound button and plays the tune: see _base/assets/site/sound/along.js
 type: [mukta-400.woff2, mukta-700.woff2, eczar.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true
+walk: true # every stop is in view once, behind the loader

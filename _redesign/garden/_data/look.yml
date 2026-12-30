@@ -11,3 +11,4 @@ pair: 16 # which of the game’s word pairs it shows: POT, POTATO, because Botch
 apps: grow # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [shippori-mincho-400.woff2, shippori-mincho-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true
+walk: true # every stop is in view once, behind the loader

@@ -9,3 +9,4 @@ apps: sink # how one of the studio’s apps gives way to the next: see _base/ass
 music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [saira.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true
+walk: true # every stop is in view once, behind the loader

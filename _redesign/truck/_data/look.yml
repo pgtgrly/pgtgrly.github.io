@@ -8,3 +8,4 @@ pair: 43 # RUN and RUNAWAY: which of the game’s word pairs its crates spell
 apps: slide # how one app gives way to the next when there is no road: on the road they are tailgates (studio/tailgate.js)
 type: [palanquin-400.woff2, palanquin-700.woff2, mogra-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true
+walk: true # every stop is in view once, behind the loader

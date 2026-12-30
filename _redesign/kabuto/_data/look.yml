@@ -9,3 +9,4 @@ pair: 2 # which of the game’s word pairs it shows
 apps: fold # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [kaisei-tokumin-400.woff2, kaisei-tokumin-800.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true
+walk: true # every stop is in view once, behind the loader

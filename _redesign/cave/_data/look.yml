@@ -8,3 +8,4 @@ pair: 98 # which of the game’s word pairs it shows
 apps: soak # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
 type: [lampblack.woff2, manuale.woff2] # its own typefaces: these load first, assets/site/type/type.css has the rest
 name_first: true
+walk: true # every stop is in view once, behind the loader

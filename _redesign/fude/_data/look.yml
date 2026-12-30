@@ -9,3 +9,4 @@ pair: 74 # which of the game’s word pairs it shows
 type: [averia-serif-libre-400.woff2, averia-serif-libre-700.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 apps: rub # how the words of one app give way to the next
 name_first: true
+walk: true # every stop is in view once, behind the loader

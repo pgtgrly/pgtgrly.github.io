@@ -8,3 +8,4 @@ pair: 54
 type: [cellar-hook-700.woff2, averia-serif-libre-400.woff2, averia-serif-libre-700.woff2]
 apps: soak # the words blur and come back, as the eye goes from one shop to the next
 name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html
+walk: true # every stop is in view once, behind the loader

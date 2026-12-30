@@ -10,3 +10,4 @@ apps: rub # how one of the studio’s apps gives way to the next: see _base/asse
 music: along # its tune starts with the scene’s own sound button: see _base/assets/site/sound/along.js
 type: [archivo-narrow.woff2, sedgwick-ave-display-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html
+walk: true # every stop is in view once, behind the loader

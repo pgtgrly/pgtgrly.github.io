@@ -9,3 +9,4 @@ apps: melt # how one of the studio’s apps gives way to the next: see _base/ass
 type: [outfit.woff2, caprasimo-400.woff2] # its own typeface: these files load first, assets/site/type/type.css has the rest
 name_first: true
 first_ink: "#fdeed2" # the words on its loader
+walk: true # every stop is in view once, behind the loader

@@ -9,3 +9,4 @@ pair: 99 # which of the game’s word pairs it shows
 apps: through # how the words of one app give way to the next: see _base/assets/site/changes.js
 music: alone # its tune starts from the button in exits.html
 name_first: true # the name, in its own typeface, until the scene is up: see _base/_includes/name-first.html
+walk: true # every stop is in view once, behind the loader
