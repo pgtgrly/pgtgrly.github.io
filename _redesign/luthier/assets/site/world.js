@@ -154,8 +154,9 @@ export function world(kit, held) {
           0,
           fitted(
             [
-              [-8.2, 0, 14.6],
-              [8.2, 0, 14.6],
+              // a wide window cuts the sheet off below the name, so that the name is large
+              [-8.2, 0, broad ? 10.8 : 14.6],
+              [8.2, 0, broad ? 10.8 : 14.6],
               [4, 11.9, -17.4],
             ],
             [0, 0, -4],
@@ -188,26 +189,27 @@ export function world(kit, held) {
         // up through the sound hole, as somebody climbs out of a hatch: along its slant, and the strings in front
         [3.12, by([-2.6, 3.2, 8.4], -0.2, 0.02, 0.8, 1.2)],
         [3.22, by([-4.7, 4.1, 4.1], -0.42, 0.42)],
-        [3.29, by([-4.05, 5.7, 2.5], -0.22, 0.62)],
+        [3.28, by([-4.25, 5.6, 2.5], -0.2, 0.62)],
         [3.35, by([-3.66, 7.15, 1.6], 0.02, 0.6)],
         [3.46, by([-3.3, 9, 2.7], 0.06, 0.32)],
         [3.58, pose([-0.5, 9.6, -7], 9.5, 0.12, 0.12, f(all, 4.4, 5))],
         [3.68, pose([0, 9, -9], 17, 0.55, 0.02, f(all, 9, 12))],
-        [3.94, ending(f(last))],
-        [4, ending(f(last)), true],
+        [3.94, ending(f(last), broad)],
+        [4, ending(f(last), broad), true],
       ]),
     };
   }
   // the last picture is meant in the room, and its path in the violin
-  function ending(frame) {
+  function ending(frame, broad) {
+    const low = broad && frame.H < 620; // no room for the whole neck: the name comes first
     const all = [
       [-8.9, BENCH, 24.4],
       [8.9, BENCH, 24.4],
-      [-1.6, 21.8, -5],
+      [-1.6, low ? 15 : 21.8, -5],
       [-11.2, 4, -2],
       [10.4, 12.6, -7],
     ];
-    const q = fitted(all, [0, 3.6, 0], 84, paths?.broad ? 0.4 : 0.44, 0, frame),
+    const q = fitted(all, [0, 3.6, 0], 84, broad ? 0.4 : 0.44, 0, frame),
       [x, y, z] = [q[0] - STANDS[3], q[1] - STANDS[7], q[2] - STANDS[11]].map((v) => v / 0.44);
     return [x, z, -y, q[3] + PI / 2, 0, q[5], q[6], q[7]];
   }

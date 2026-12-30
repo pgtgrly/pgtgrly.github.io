@@ -249,6 +249,17 @@ export function* bench(shop, full) {
   const roof = card(260, 260, true);
   roof.uv = [0.5, 0.5, 1, 0.5, 0.5, 0, 1, 0];
   wall.put(roof, on(at(0, 112, 20), spin(PI, 0, 0)), { dye: [1, 1, 1], kind: PRINT, gloss: 0 });
+  // what lies outside of them, for a window that is wide and low: the same dark everywhere
+  const DARK = { dye: [0.9, 0.85, 0.95], kind: PRINT, gloss: 0 };
+  for (const [w, h, m] of [
+    [900, 420, at(0, 20, -79)],
+    [420, 420, on(at(-190, 20, 20), spin(0, PI / 2, 0))],
+    [420, 420, on(at(190, 20, 20), spin(0, -PI / 2, 0))],
+  ]) {
+    const plain = card(w, h);
+    plain.uv = [0.488, 0.232, 0.488, 0.232, 0.488, 0.232, 0.488, 0.232];
+    wall.put(plain, m, DARK);
+  }
 
   yield;
   const s = early;

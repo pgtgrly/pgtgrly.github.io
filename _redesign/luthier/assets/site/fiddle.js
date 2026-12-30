@@ -311,7 +311,7 @@ function gridBoard() {
     last = 10 * M;
   for (let i = 0; i <= N; i++) {
     const q = [0, 1, 2].map((k) => p[(last + i) * 3 + k]);
-    p.push(...q, q[0] * 0.92, TOP(0, 0) - 0.35, q[2]);
+    p.push(...q, q[0] * 0.92, TOP(0, q[2]) - 0.12, q[2]);
     n.push(0, 0, 1, 0, 0, 1);
   }
   for (let i = 0; i < N; i++) {

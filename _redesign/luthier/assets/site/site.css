@@ -413,25 +413,47 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   color: var(--ink);
 }
 
-/* a tag on a string, between two stops */
+/* a tag with its loop of thread, between two stops: beside those two, not in front of them */
 .front .tag {
   position: absolute;
   top: calc(100% + var(--at, 9svh));
-  left: 50%;
-  width: min(17.5rem, 78vw);
-  margin: 0;
-  padding: 0.75rem 1rem 0.8rem 0.8rem;
+  right: max(1rem, 4vw);
+  box-sizing: border-box;
+  --aside-w: clamp(12rem, 22vw, 17rem);
+  --aside-pad-x: 0.75rem;
+  --aside-pad-y: 0.75rem;
+  padding: 0.75rem 0.9rem 0.8rem;
   color: #3a1d10;
   background: linear-gradient(170deg, #fdf0d0, #ecd2a0);
   border-radius: 3px;
   box-shadow: 0 0.6rem 1.4rem #0a061080;
   --aside-ink: #3a1d10;
   --aside-mark: #22359c;
-  translate: -50%;
   rotate: -1.2deg;
 }
+.front .tag::after {
+  content: '';
+  position: absolute;
+  right: 0.75rem;
+  bottom: calc(100% - 0.85rem);
+  width: 1.15rem;
+  height: 3rem;
+  border: 2px solid #d2452c;
+  border-bottom-color: #8f2413;
+  border-radius: 50% 50% 46% 46% / 70% 70% 30% 30%;
+  rotate: 9deg;
+}
+.front .label .tag {
+  right: auto;
+  left: max(1rem, 4vw);
+}
 /* on the plank it is burnt in, like everything there */
+.front .plank .tag::after {
+  content: none;
+}
 .front .plank .tag {
+  right: 50%;
+  translate: 50%;
   color: var(--ink);
   background: none;
   box-shadow: none;

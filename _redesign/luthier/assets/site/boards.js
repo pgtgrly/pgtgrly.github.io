@@ -287,7 +287,7 @@ export function boards(shop, full) {
     );
     // two screws of the vice, where there is room for them
     if (W >= 760)
-      for (const q of [0.62, 0.9]) g.put(ball(0.55, 20, 12), on(at((W * q) / UNIT, top - 3.4, 0), scaled(1, 1, 0.5)), { dye: [0.9, 0.66, 0.3], kind: METAL, gloss: 0.7 }); // prettier-ignore
+      for (const q of W < 1300 ? [0.74, 0.93] : [0.62, 0.9]) g.put(ball(0.55, 20, 12), on(at((W * q) / UNIT, top - 3.4, 0), scaled(1, 1, 0.5)), { dye: [0.9, 0.66, 0.3], kind: METAL, gloss: 0.7 }); // prettier-ignore
     return [g, s];
   }
 
