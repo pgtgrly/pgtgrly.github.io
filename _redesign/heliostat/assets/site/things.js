@@ -3,7 +3,7 @@
 // and its two mechanics, and the mirror that needs a wipe. Drawn in hundredths of a metre.
 import { sin, cos, PI, TAU, clip } from './paintbox.js';
 import { mount, place, stay } from './rig.js';
-import { bronze, shadow, steel, ceramic, ember, sky, flare, beam } from './solids.js';
+import { bronze, shadow, steel, ceramic, ember, flare, under } from './solids.js';
 import { mechanic, hound } from './crew.js';
 
 const TEAL = 0x0d5265;
@@ -27,6 +27,7 @@ export function tower(d, { x, z, high }, hot, t) {
       stay(d.cross, root, shadow, ...leg(i, b), ...leg(i + 1, b), 14);
     }
   }
+  under(d, x, 0, z, 11, 9, 0.55);
   place(d.hub, root, shadow, 0, top - 250, 0, 420, 420, 40, PI / 2);
   place(d.hub, root, ceramic, 0, top - 205, 0, 330, 330, 46, PI / 2);
   // the receiver: tubes that go from steel to white heat
@@ -123,12 +124,27 @@ export function cradle(d, { x, y, z, wide, high }, busy, t, on) {
   hound(d, root, t, busy);
 }
 
-// Botch before a mirror nobody has wiped for years. He stands on a crate
-export function wiping(d, { x, z, size }, go, t) {
+// Botch before a mirror nobody has wiped for years. He stands on a crate. `since`: seconds since somebody ran against it
+export function wiping(d, { x, z }, go, t, since = 99) {
   const root = mount(null, x + 1.4, 0, z, 0.0062, 0, -0.45);
   const y = 120;
   place(d.cube, root, 0x6d4630, -236, 55, 0, 330, 110, 220);
   for (const s of [-1, 1]) place(d.bar, root, 0xa06a42, -236, 55 + s * 40, 112, 336, 16, 8);
-  mechanic(d, mount(root, 0, y - 12, 0), t, go > 0 && go < 1 ? 0.5 + 0.5 * sin(t * 9) : go >= 1 ? 0.9 : 0.1);
+  let busy = go > 0 && go < 1 ? 0.5 + 0.5 * sin(t * 9) : go >= 1 ? 0.75 : 0.1;
+  // first he can't believe it, then he pushes with all he has
+  const start = clip(since / 0.12) * clip((1.1 - since) * 6),
+    push = clip((since - 1.1) * 3) * clip((3.1 - since) * 3);
+  busy += (0.05 - busy) * start;
+  busy += (0.6 + 0.4 * sin(since * 13) - busy) * push;
+  const he = mount(
+    root,
+    0,
+    y - 12 + 26 * start * sin(clip(since / 0.3) * PI),
+    0,
+    1,
+    0,
+    -0.5 * start - 0.25 * push,
+  );
+  mechanic(d, he, t, busy);
+  under(d, x + 0.1, 0, z + 0.6, 4.4, 2.6, 0.6);
 }
-export { beam, sky };

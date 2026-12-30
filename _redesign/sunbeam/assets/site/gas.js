@@ -195,6 +195,8 @@ export class Gas {
     z = 1,
     { window: [x, y, w, h] = [-1e9, -1e9, 2e9, 2e9], rest = false } = {},
   ) {
+    // one call puts a ball in its place, turned: there can be four thousand of them in a picture
+    const { a: m, e: ox, f: oy } = c.getTransform();
     for (const b of this.balls) {
       const bx = rest ? b.home[0] : b.x,
         by = rest ? b.home[1] : b.y;
@@ -205,16 +207,17 @@ export class Gas {
         dy = ly - by,
         near = 1 / (1 + (dx * dx + dy * dy) / 9e4),
         way = Math.atan2(dy * near - by * 0.0009 * this.name, dx * near - bx * 0.0004 * this.name);
-      c.save();
-      c.translate(bx, by);
-      c.rotate(way - LEAN + (b.kind.name === 'helium' ? Math.sin(b.turn) * 0.4 : 0));
+      const turn = way - LEAN + (b.kind.name === 'helium' ? Math.sin(b.turn) * 0.4 : 0),
+        [cos, sin] = [Math.cos(turn) * m, Math.sin(turn) * m];
+      c.setTransform(cos, sin, -sin, cos, ox + bx * m, oy + by * m);
       c.drawImage(sheet, -size / 2, -size / 2, size, size);
-      c.restore();
-      if (b.face && z > 0.4)
-        eyes(c, bx, by - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
-          look: [clamp(dx / 200, -1, 1), clamp(dy / 200, -1, 1)],
-        });
+      if (!b.face || z <= 0.4) continue;
+      c.setTransform(m, 0, 0, m, ox, oy);
+      eyes(c, bx, by - b.r * 0.05, b.r * 0.15, b.r * 0.32, '#4a0d2e', time + b.i, {
+        look: [clamp(dx / 200, -1, 1), clamp(dy / 200, -1, 1)],
+      });
     }
+    c.setTransform(m, 0, 0, m, ox, oy);
   }
 }
 

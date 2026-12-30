@@ -104,6 +104,7 @@ uniform vec4 glare;  // the brightest place of its edge, how strong, the width o
 uniform vec4 moon;   // where it stands before the sun, its size, and how much of the corona is seen
 uniform vec4 hour;   // how much sun lies on the floor and from where on, stars, light on the edge of the cliff
 uniform vec4 deep;   // whether the rock stands out, one dot of the window, seconds, how much higher the rock is at the end
+uniform vec3 umbra;  // the moon's shadow on the ground: where its edge is in the window, how dark, 1 when it comes and -1 when it goes
 float dust(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 // how high the rock is: without its teeth, and with them
 float crest(float x) { return 38. + 24. * smoothstep(13., 38., x) * (1. - smoothstep(116., 142., x)) + deep.w * smoothstep(142., 160., x) + 1.6 * sin(x * .13 + .9) + 1.1 * sin(x * .31 + 2.); }
@@ -188,8 +189,9 @@ void main() {
   float k = ahead && eye.z > 0. ? eye.z / -d.z : 0.;
   vec2 w = eye.xy + k * d.xy;
   float top = k > 0. ? rim(w.x) : 0.;
-  if (k > 0. && w.y > 0. && w.y < top) c = wall(w, d, top - w.y);
-  else if (d.y < 0. && w.y <= 0.) { float a = eye.y / -d.y; c = floor1(eye.xz + a * d.xz, a); }
+  float night = 1. - umbra.y * smoothstep(.6, -.6, (s.x + .4 * s.y - umbra.x) * umbra.z);
+  if (k > 0. && w.y > 0. && w.y < top) c = wall(w, d, top - w.y) * night;
+  else if (d.y < 0. && w.y <= 0.) { float a = eye.y / -d.y; c = floor1(eye.xz + a * d.xz, a) * night; }
   else if (d.y < 0.) {
     float high = 47., a = (high - eye.y) / d.y;
     vec2 p = eye.xz + a * d.xz;
@@ -246,6 +248,18 @@ export function quarry(kit, level) {
     kit.drop(high);
     const sky = kit.target(1024, 256);
     yield* strips(sky, 2, () => kit.use(heaven, {}));
-    return { rock, sky };
+    // how high the teeth of its edge are, for those who walk on it. Ask only when the card has finished
+    const row = (v) => {
+      const line = new Uint8Array(size * 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, rock.f);
+      gl.readPixels(0, Math.floor(v * size), size, 1, gl.RGBA, gl.UNSIGNED_BYTE, line);
+      return (x) => line[(Math.floor((x - Math.floor(x)) * size) % size) * 4 + 2] / 255;
+    };
+    const teeth = () => {
+      const a = row(0.31),
+        b = row(0.77);
+      return (x) => 5.5 * a(x / 61) + 2.2 * b(x / 17);
+    };
+    return { rock, sky, teeth };
   };
 }

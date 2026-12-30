@@ -6,15 +6,17 @@ import { ahead } from './stage/ahead.js';
 import { flight, seenFrom } from './stage/flight.js';
 import { level } from './stage/levels.js';
 import { surface } from './surface.js';
-import { stay } from './rig.js';
+import { stay, mount } from './rig.js';
+import { runner } from './crew.js';
+import { chase } from './chase.js';
 import { sin, cos, PI, clip, ease, mix, min, max, hypot, random } from './paintbox.js';
 import { drive } from './drive.js';
-import { way, FIELD, TOWER, GIANT, DUSTY, SUNDIAL } from './path.js';
+import { way, FIELD, TOWER, GIANT, DUSTY, SUNDIAL, CHASE } from './path.js';
 import { STAGE, quarry, crest } from './rock.js';
-import { wall, WINDOW } from './wall.js';
+import { wall, WINDOW, SPOT } from './wall.js';
 import { field } from './field.js';
 import { weather, left } from './weather.js';
-import { solids, flare, beam } from './solids.js';
+import { solids, flare, beam, under, pool } from './solids.js';
 import { tower, lamp, cradle, wiping } from './things.js';
 import { glider } from './glider.js';
 import { cloth } from './cloth.js';
@@ -26,7 +28,8 @@ const OPENING = 3.4, // seconds, until the name burns
   LAST_LIGHT = 6.5, // seconds at the last stop: here it goes dark
   BEAD = 13.5, // here the sun breaks out again
   ROUND = 40; // and after so long the moon is back
-const SUN = [1, 0.83, 0.5];
+const SUN = [1, 0.83, 0.5],
+  BULB = [1, 0.7, 0.3]; // round an app they are only the frame
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 
 const canvas = document.querySelector('canvas.world');
@@ -60,7 +63,7 @@ async function start() {
   const next = ahead();
   const picture = next.add(cut, { at: 0 });
   await next.hurry();
-  const { rock: stone, sky } = await picture;
+  const { rock: stone, sky, teeth } = await picture;
 
   let path, stops, eye, pose, windows, title;
   let dawn = 0, // seconds since the start
@@ -71,6 +74,9 @@ async function start() {
     wiped = 0,
     message = 0, // seconds of the signal
     hot = 0,
+    alone = 0, // how much of the climb the spots have done while nobody scrolled
+    share = 0, // of them that the tower has
+    den = null, // where Fetch is about
     busy = 0,
     windowsOn = 0,
     openWindows = 0,
@@ -78,6 +84,8 @@ async function start() {
     calls = [], // beams to a finger: { from, x, y, t }
     half = 0.3; // of a spot, metres
   const h1 = document.querySelector('.dawn h1');
+  const fetch = chase(dice);
+  let edge = () => 2.6; // of the rock, until it has been measured
 
   /* ---- where things stand ---- */
   const corner = (k, x, y, z = 0) => stops[k].eye.meets(x, y, z);
@@ -91,7 +99,7 @@ async function start() {
     if (!a || !b || !c || !d || !e) return { x: 0, y: 20, w: 10, h: 10 };
     return { x: (b[0] + c[0]) / 2, y: (d[1] + e[1]) / 2, w: c[0] - b[0], h: d[1] - e[1] };
   }
-  function layout(s) {
+  function* layout(s) {
     const { W, H } = s,
       bare = flight(way(W, H, []));
     const lower = s.frames.map((f, k) => {
@@ -123,6 +131,7 @@ async function start() {
       sun: { ...SUNDIAL, r: wide ? 6.4 : 5.8 },
     });
     half = sun.size;
+    yield;
     // the apps: a room on the rock with the cradle at its foot
     const f = stops[2],
       foot = f.h * (!wide ? 0.37 : f.h < 480 ? 0.43 : 0.31),
@@ -173,6 +182,7 @@ async function start() {
       ];
     });
     sun.spread(162, 17, 26, 24);
+    yield;
     mirrors.plant(FIELD, (a, b) => {
       for (let u = 0; u <= 4; u += 0.05) {
         const c = path.path(u).at;
@@ -185,6 +195,7 @@ async function start() {
         hypot(TOWER.x - a, TOWER.z - b) < 5
       );
     });
+    yield;
     apps.change(s.app);
     // the frame needs the app, and the app its room
     sun.frame(apps.frame(), dot);
@@ -215,7 +226,8 @@ async function start() {
     if (u < 0.36) return 'name';
     if (u < 1.24) return 'sign';
     if (u < 1.7) return 'sun';
-    if (u < 2.32) return 'frame';
+    if (u < 2.1) return 'frame';
+    if (u < 2.88) return 'climb';
     if (u < 3.12) return 'point';
     if (u < 3.8) return 'close';
     return dark ? 'low' : 'last';
@@ -244,9 +256,27 @@ async function start() {
   }
 
   const plan = {
-    size(s) {
+    // A card finishes a program only when it is first used: now, and not in the middle of the opening
+    warm() {
+      const nowhere = { rows: new Array(16).fill(0) },
+        one = [0, 0, 1, 1];
+      edge = teeth();
+      parts.begin([0, 0, 1], 1);
+      stay(parts.peg, null, 0, 0, 0, 0, 0, 0, 1, 1);
+      flare(parts, null, 0, 0, 0, 1, 0);
+      rock.clear();
+      rock.put(0, 0, 0.1, 0.1, 0, SPOT, 0, SUN, 0);
+      rock.glow(one, one, stone);
+      kit.onto(null);
+      parts.draw(nowhere);
+      parts.shine(nowhere);
+      rock.draw(nowhere.rows, one, one, stone, 0);
+    },
+    // in steps: each `yield` is a place to rest
+    *size(s) {
       canvasCalm = s.calm;
-      layout(s);
+      yield* layout(s);
+      yield;
       look(s, 0);
       if (!dawn && !s.calm && s.u < 0.2) return begin(s);
       dawn = max(dawn, OPENING + 1);
@@ -266,9 +296,12 @@ async function start() {
       }
       look(s, 0);
       if (!stay) end = 0;
-      wiped = ease((s.u - 1.36) / 0.24);
+      wiped = ease((s.u - 1.29) / 0.16);
       phase = moonAt(s.u);
       if (dawn < OPENING) return;
+      den = null;
+      alone = 0;
+      follow(s, 0);
       steer(s, 0);
       half = sun.goalSize;
       sun.settle();
@@ -291,13 +324,14 @@ async function start() {
       end = s.u > 3.95 ? end + dt : s.u < 3.7 ? 0 : end;
       const to = moonAt(s.u);
       phase += (to - phase) * (s.calm ? 1 : Math.abs(to - phase) > 0.02 ? 1 - Math.exp(-dt * 7) : 1);
-      const wipe = ease((s.u - 1.36) / 0.24);
+      const wipe = ease((s.u - 1.29) / 0.16);
       if (wiped < 0.96 && wipe >= 0.96 && !s.calm) noise('shutter');
       wiped = wipe;
       if (dawn < OPENING + 0.6) {
         sun.open(dawn);
         if (dawn >= OPENING + 0.5) sun.opened();
       }
+      follow(s, dt);
       steer(s, dt);
       const goal = sun.goalSize;
       half += (goal - half) * (1 - Math.exp(-dt * 4));
@@ -338,6 +372,10 @@ async function start() {
       }
       if (!p || p[1] > crest(p[0], stops[4].lower) + 2) return; // that is the sky
       noise('glass');
+      if (den) {
+        const q = den.at.floor ? (eye.meets(x, y, den.z) ?? p) : p;
+        fetch.call(q[0], den.at.rim ? 2 : q[1], den);
+      }
       const near = sun.call(p[0], p[1], x / s.W, y / s.H);
       const from = [...mirrors.stand]
         .sort((a, b) => hypot(a.x - p[0], a.z - 14) - hypot(b.x - p[0], b.z - 14))
@@ -373,7 +411,7 @@ async function start() {
     },
   };
 
-  const heatAt = (u) => (u < 3 ? ease((u - 2.36) / 0.2) : ease((3.35 - u) / 0.3));
+  const heatAt = (u) => (u < 2.88 ? share ** 0.8 : ease((3.35 - u) / 0.3));
 
   // Somebody is at the apps: the rest of the valley takes part
   function said(what, x, y, power, name) {
@@ -384,6 +422,15 @@ async function start() {
     const u = s.u,
       dark = u > 3.9 && end % ROUND > LAST_LIGHT + 0.4 && end % ROUND < BEAD && !s.calm;
     const want = figure(u, dark);
+    if (want === 'climb') {
+      const to = towardsHead();
+      // they go on by themselves when somebody stops here
+      if (dt) alone = clip(alone + dt / 26);
+      if (to) share = sun.climb(to, clip((u - 2.1) / 0.68 + alone));
+      return carry(s);
+    }
+    if (u < 2.1 || u > 2.88) alone = 0;
+    if (u < 2.1) share = 0;
     if (want === 'point') {
       const to = towardsHead();
       if (to) sun.gather(to[0], to[1]);
@@ -392,13 +439,67 @@ async function start() {
     } else if (sun.want(want) && dt) {
       if (want === 'last' && u > 3.9 && end > 4) noise('umbra');
     }
-    // the visitor's own spots
-    const k = Math.round(u);
+    if (sun.now === 'sun' && sun.hub >= 0 && den?.post) {
+      const k = fetch.knock;
+      sun.push(sun.hub, 3.9 * k, -7.6 * k);
+    }
+    carry(s);
+  }
+  // the visitor's own spots
+  function carry(s) {
+    const k = Math.round(s.u);
     sun.carry((a, b) => {
       const p = stops[k].eye.meets(a * s.W, b * s.H);
-      return p && p[1] > 0 ? [p[0], p[1] - (k === s.i && s.u === k ? 0 : 0)] : null;
+      return p && p[1] > 0 ? p : null;
     });
   }
+  // Fetch is at the quiet places, where the camera sees the foot of the rock, and on its edge when the moon comes
+  function follow(s, dt) {
+    const at = CHASE.find((c) => s.u >= c.from && s.u <= c.to);
+    if (!at) return (den = null);
+    const low = at.rim ? s.H * 0.36 : s.H * 0.8;
+    const a = eye.meets(0, low, at.z),
+      b = eye.meets(s.W, low, at.z);
+    if (!a || !b) return (den = null);
+    const wide = b[0] - a[0],
+      free = s.W < 700 ? at.free : [0.2, 0.2]; // a phone sees one big mirror in front of him
+    const top = (x) => crest(x, stops[4].lower) + max(edge(x - 0.7), edge(x), edge(x + 0.7));
+    const now = {
+      at,
+      z: at.z,
+      post: at.post && wiped > 0.97 ? DUSTY : null,
+      room: [a[0] + wide * free[0], b[0] - wide * free[1]],
+      wall: at.floor || at.rim ? null : [0, s.W].map((x) => eye.meets(x, s.H * 0.7)?.[0] ?? eye.at[0]),
+      // from the rock to where he stands, as we see it, and back
+      below: (x) => (at.floor || at.rim ? x : (eye.meets(eye.dot([x, 3, 0])[0], s.H * 0.8, at.z)?.[0] ?? x)),
+      behind: (x) => (at.floor || at.rim ? x : (eye.meets(eye.dot([x, 1, at.z])[0], s.H * 0.8)?.[0] ?? x)),
+      ground: at.rim ? top : () => 0,
+      reach: at.rim ? 2.6 : at.floor ? 0 : 5,
+      light: at.rim ? Math.sqrt(left(Math.abs(phase) * 2.06, MOON)) : 1,
+    };
+    if (now.wall) {
+      const [l, r] = now.wall;
+      now.wall = [l + (r - l) * free[0], r - (r - l) * free[1]];
+    } else now.wall = now.room;
+    // not behind the big mirror, where nobody sees him
+    if (at.beside) {
+      now.room[1] = min(now.room[1], DUSTY.x - 4.2);
+      now.room[0] = max(a[0] + wide * 0.15, min(now.room[0], now.room[1] - 5));
+    }
+    const fresh = !den || !!den.at.rim !== !!at.rim || Math.abs(fetch.dog.x - (a[0] + b[0]) / 2) > wide * 0.9;
+    den = now;
+    if (fresh) (s.calm ? fetch.place : fetch.enter)(now);
+    if (dt) {
+      const was = fetch.since;
+      fetch.step(dt, now);
+      if (fetch.since < was) noise('glass');
+    }
+  }
+  // the spot he is after: on the rock, and at the last stop just below its edge
+  const caught = () => {
+    const { x, y } = fetch.spot;
+    return den.at.rim ? [x, den.ground(x) - 4.4 + y] : [x, y];
+  };
   // the head of the tower, as it is seen before the rock
   function towardsHead() {
     const [x, y, d] = eye.dot([TOWER.x, TOWER.high, TOWER.z]);
@@ -435,30 +536,44 @@ async function start() {
     // after the dark: how long ago the first light broke out
     const since = u > 3.9 && !s.calm && end % ROUND >= BEAD ? (end % ROUND) - BEAD : 99;
     const burst = ease(since / 0.14) * (1 - ease((since - 0.5) / 2.4));
+    // the moon's shadow runs over the rock before the dark, and off it again after
+    const late = u > 3.9 && !s.calm ? (end % ROUND) - LAST_LIGHT : -9;
+    const umbra =
+      since < 9
+        ? [mix(-2, 2.2, clip(since / 1.1)), 0.8, -1]
+        : [mix(-2.2, 2, clip(late / 1.9 + 1)), 0.72 * (1 - ease((late - 0.3) / 1.6)), 1];
 
     /* light on the rock */
     rock.clear();
     const blink = near1(1, 0.3) ? morse(message) : null;
     const tremble = s.calm ? 0 : 0.035,
       rects = shades(s);
-    if (sun.now !== 'low' && !(sun.now === 'point' && u > 2.72)) {
-      const seen = sun.now === 'point' ? 1 - ease((u - 2.62) / 0.12) : 1;
+    if (sun.now !== 'low' && sun.now !== 'point') {
       const dim = sun.now === 'frame' ? 0.66 : 1,
-        hub = sun.hub;
+        hub = sun.hub,
+        // a thin sun is dim. An eye that has got used to the dark sees it all the same
+        thin = sun.now === 'last' ? 1.8 + 1.3 * clip((0.3 - part) / 0.25) + 1.1 * burst : 1;
       sun.draw(
         rock,
         half * (dawn < 1.2 ? 1 + 0.5 * (1 - ease((dawn - 0.6) / 0.6)) : 1),
         (i, mine) => {
-          if (mine) return clip((crest(sun.s.x[i], stops[4].lower) + 1 - sun.s.y[i]) * 2) * quiet(rects, i);
-          let a = seen * dim * (1 + tremble * sin(t * 5 + i * 2.1)) * quiet(rects, i);
+          if (mine)
+            return thin * clip((crest(sun.s.x[i], stops[4].lower) + 1 - sun.s.y[i]) * 2) * quiet(rects, i);
+          let a = dim * (1 + tremble * sin(t * 5 + i * 2.1)) * quiet(rects, i);
           if (i === hub) a *= ease((wiped - 0.86) / 0.12) * 1.3;
-          // a thin sun is dim. An eye that has got used to the dark sees it all the same
-          if (sun.now === 'last') a *= 1.45 + 0.9 * clip((0.3 - part) / 0.25) + 1.1 * burst;
+          a *= thin;
+          if (sun.now === 'climb') a *= sun.up(i) > 0 ? ease((1 - sun.up(i)) * 14) : 0.66;
           if (blink && sun.now === 'sign') a *= 0.4 + 0.75 * blink[sun.group[i]];
           return a;
         },
-        SUN,
+        sun.now === 'frame' ? BULB : SUN,
+        BULB,
       );
+    }
+    if (den && !den.at.floor && fetch.spot.light > 0.02) {
+      const [x, y] = caught(),
+        r = half * (den.at.rim ? 1.7 : 2.1);
+      rock.put(x, y, r, r, 0, SPOT, 0, SUN, fetch.spot.light * (den.at.rim ? 3 : 1) * dimmed(rects, x, y));
     }
     if (near1(2, 0.62)) {
       const on = ease(1 - (Math.abs(u - 2) - 0.34) / 0.26);
@@ -486,9 +601,15 @@ async function start() {
             clip(total * 12 - i * 0.7) * 0.9,
           );
     }
-    const winAt = eye.meets(s.W / 2, s.H / 2) ?? [eye.at[0], eye.at[1]];
-    const reach = max(8, eye.at[2]) * 1.12;
-    const win = [winAt[0], winAt[1], reach * eye.across * 1.1, reach * eye.high * 1.15];
+    // the part of the rock that is in sight. Where the camera looks along it, that is more on one side
+    const seen = [[0, 0], [s.W, 0], [0, s.H], [s.W, s.H]].map((c) => eye.meets(...c)); // prettier-ignore
+    const reach = 40 * max(eye.across, eye.high) * 2;
+    const [mx, my] = eye.meets(s.W / 2, s.H / 2) ?? eye.at;
+    const x0 = seen[0] && seen[2] ? max(mx - reach, min(seen[0][0], seen[2][0])) : mx - reach,
+      x1 = seen[1] && seen[3] ? min(mx + reach, max(seen[1][0], seen[3][0])) : mx + reach,
+      y0 = max(-2, seen[2] && seen[3] ? min(seen[2][1], seen[3][1]) : my - reach),
+      y1 = min(72, seen[0] && seen[1] ? max(seen[0][1], seen[1][1]) : my + reach);
+    const win = [(x0 + x1) / 2, (y0 + y1) / 2, max(1, (x1 - x0) * 0.52), max(1, (y1 - y0) * 0.52)];
     // the sun in the window, always round
     const toSun = [sunAt[0], sunAt[1], -1],
       deep1 = max(
@@ -524,6 +645,7 @@ async function start() {
       moon: [d * 0.86, d * 0.5, MOON, ease((0.05 - Math.abs(phase)) / 0.03)],
       hour: [day.sunlit * (0.25 + 0.75 * part), mix(60, day.shade, rise), day.stars, day.edge],
       deep: [level.now === 'full' ? 1 : 0, (2 * eye.high) / (s.H * s.sharp), s.calm ? 0 : t, stops[4].lower],
+      umbra,
     });
     kit.fill();
     const rows = eye.rows.flat();
@@ -563,7 +685,9 @@ async function start() {
       );
       blaze = Math.exp(-((((u - 0.485) * 2.6) / 0.2) ** 2)) * day.sunlit;
     }
-    if (Math.abs(u - 1.5) < 0.45) mirrors.put(DUSTY.x, DUSTY.y, DUSTY.z, DUSTY.size, -0.18, 0.3, 1);
+    const knock = den?.post ? fetch.knock : 0;
+    if (Math.abs(u - 1.5) < 0.45)
+      mirrors.put(DUSTY.x, DUSTY.y, DUSTY.z, DUSTY.size, -0.18 + 0.42 * knock, 0.3 - 0.34 * knock, 1);
     const long = hypot(...aim);
     mirrors.draw({
       rows,
@@ -582,7 +706,16 @@ async function start() {
     }
     if (near1(1, 0.75))
       lamp(parts, stops[1].lamp, [stops[1].sign.x, stops[1].sign.y, 0], blink ? max(...blink) : 0.1, t);
-    if (near1(1.5, 0.42)) wiping(parts, { x: DUSTY.x + 2.2, z: DUSTY.z + 2.2 }, wiped, t);
+    if (near1(1.5, 0.42))
+      wiping(parts, { x: DUSTY.x + 2.2, z: DUSTY.z + 2.2 }, wiped, t, den?.post ? fetch.since : 99);
+    if (den) {
+      const { dog } = fetch,
+        k = den.at.rim ? 0.0118 : 0.0066;
+      runner(parts, mount(null, dog.x, dog.y + dog.up, dog.z, k), dog, t);
+      if (den.at.floor) pool(parts, fetch.spot.x, dog.z + 0.5, 0.62, fetch.spot.light * day.sunlit);
+      if (!den.at.rim)
+        under(parts, dog.x, 0, dog.z, 2.6 - 0.4 * dog.up, 1.5 - 0.2 * dog.up, 0.7 - 0.15 * dog.up);
+    }
     if (near1(2, 0.8)) cradle(parts, stops[2].cradle, max(busy, 0.12 + 0.1 * sin(t)), t, 1);
     if (u > 1.9 && u < 3.7) tower(parts, TOWER, hot, t);
     if (u > 2.3 && u < 3 && hot > 0.03) {
@@ -692,9 +825,10 @@ async function start() {
       .map((w) => [w.x - SHADE, w.x + w.w + SHADE, w.y - scrollY - SHADE, w.y - scrollY + w.h + SHADE])
       .filter((r) => r[2] < s.H && r[3] > 0);
   }
-  function quiet(rects, i) {
+  const quiet = (rects, i) => dimmed(rects, sun.s.x[i], sun.s.y[i]);
+  function dimmed(rects, across, up) {
     if (!rects.length) return 1;
-    const [x, y] = eye.dot([sun.s.x[i], sun.s.y[i], 0]);
+    const [x, y] = eye.dot([across, up, 0]);
     let most = 0;
     for (const [a, b, c, d] of rects) most = max(most, clip(min(x - a, b - x, y - c, d - y) / 58));
     return 1 - 0.74 * most;
