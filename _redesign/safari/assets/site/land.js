@@ -91,7 +91,7 @@ void main() {
   vec2 g = P.xz + plain.xy;
   vec4 a = texture(grain, g * 0.043), b = texture(grain, g * 0.19 + (a.ra - 0.5) * 0.09), e = texture(grain, g * vec2(0.83, 2.6));
   // the mesh is coarse, a shore isn't
-  float dry = plain.z > 0.0 ? 1.0 : P.y - ${WATER.toFixed(2)} - 0.03 - (b.a - 0.35) * 0.34 - (e.r - 0.5) * 0.07;
+  float dry = plain.z > 0.0 ? 1.0 : P.y - ${WATER.toFixed(2)} - 0.03 - (a.a - 0.4) * 0.3 - (b.a - 0.35) * 0.1 - (e.r - 0.5) * 0.05;
   if (dry < 0.0) discard;
   float bare = W.x;
   // the plain: old tracks, all of them the same way

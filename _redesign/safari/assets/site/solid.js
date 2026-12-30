@@ -113,19 +113,19 @@ void main() {
   float gloss = 0.0, wool = 1.0, near = length(eye.xyz - P);
   vec3 own = vec3(0.0);
   if (k == ${HIDE}) {
-    // folds that run round legs and trunk, and between them a net that gets finer the closer one looks
-    vec4 a = wrap(vec2(0.31, 0.27));
-    shift = (a.ra - 0.5) * 0.16;
-    vec4 b = wrap(vec2(0.62, 1.05));
-    float w = mix(1.0, smoothstep(0.0, 0.16, b.g), 0.45);
+    vec4 a = wrap(vec2(0.5, 0.36));
+    float w = smoothstep(0.0, 0.2, a.g);
     if (near < 14.0) {
-      shift *= 2.0;
-      vec4 e = wrap(vec2(2.3, 3.1));
-      float fold = wrap(vec2(1.7, 0.35)).b, close = 1.0 - near / 14.0;
-      w = mix(w, w * (0.55 + 0.45 * smoothstep(-0.02, 0.2, e.g)) * (0.72 + 0.42 * fold), close);
-      n = dented(n, w * 0.02 + e.r * 0.006 + a.r * 0.05);
+      // close by there are folds round legs and trunk, a net between them, and it is all quite soft
+      shift = (a.ra - 0.5) * 0.02;
+      vec4 b = wrap(vec2(1.7, 1.3) + 0.01);
+      float close = 1.0 - near / 14.0, slim = max(smoothstep(1.5, 1.0, R.y), smoothstep(1.55, 1.95, R.z));
+      float fold = 0.5 + 0.5 * sin(R.y * 74.0 + a.r * 9.0 + 2.0 * sin(R.x * 9.0 + R.z * 7.0));
+      w = mix(w, mix(w, 1.0, 0.45) * mix(1.0, smoothstep(-0.05, 0.22, b.g), 0.6), close);
+      w *= 1.0 - 0.5 * slim * close * smoothstep(0.55, 1.0, fold) * smoothstep(0.3, 0.6, b.r);
+      n = dented(n, w * 0.012 + b.r * 0.016);
     }
-    ink *= 0.42 + 0.58 * w + 0.6 * (a.r - 0.5);
+    ink *= 0.5 + 0.5 * w + 0.5 * (a.r - 0.5);
     // the red dust of the place lies on their backs
     ink = mix(ink, vec3(0.42, 0.13, 0.055), 0.4 * smoothstep(0.2, 0.9, S.y) * (0.5 + a.r));
   } else if (k == ${PATCHES}) {

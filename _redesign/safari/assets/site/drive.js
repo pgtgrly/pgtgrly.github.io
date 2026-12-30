@@ -53,6 +53,17 @@ export async function drive(gl, canvas, plan) {
     reading = 0,
     stop = null;
   let drawn = watch(gl);
+  // a card that is slow even at the light level gets fewer dots first, and only then does the world stand still
+  let thin = 1,
+    slow = 0;
+  function thinner(gap) {
+    if (level.now !== 'light' || held || thin < 0.5) return;
+    slow = clip(slow + (gap > 58 ? 0.12 : -0.08));
+    if (slow < 1) return;
+    slow = 0;
+    thin *= 0.7;
+    size();
+  }
 
   function layout() {
     const bottom = Math.max(0, root.scrollHeight - innerHeight);
@@ -115,7 +126,7 @@ export async function drive(gl, canvas, plan) {
     s.inside = Math.min(f.end - f.top, Math.max(0, scrollY - f.top));
   }
   function size() {
-    const sharp = sceneRatio(s.W, s.H, devicePixelRatio || 1, 1, DOTS[level.now], 4096);
+    const sharp = sceneRatio(s.W, s.H, devicePixelRatio || 1, 1, DOTS[level.now] * thin, 4096);
     const w = Math.max(1, Math.round(s.W * sharp)),
       h = Math.max(1, Math.round(s.H * sharp));
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
@@ -183,6 +194,32 @@ export async function drive(gl, canvas, plan) {
     run(warm);
     paint();
   }
+  // A card makes its own version of every program when it first draws with it, and that takes a while. So each has its turn
+  // on a canvas of a few dots, and the page goes on meanwhile
+  async function tryAll() {
+    const at = s.u;
+    canvas.width = canvas.height = 24;
+    for (const u of plan.tries) {
+      s.u = u;
+      plan.jump(s);
+      plan.step(s, DT);
+      paint();
+      const over = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+        from = performance.now();
+      gl.flush();
+      do await new Promise((go) => setTimeout(go, 8));
+      while (
+        !lost &&
+        gl.clientWaitSync(over, 0, 0) === gl.TIMEOUT_EXPIRED &&
+        performance.now() - from < LATE
+      );
+      gl.deleteSync(over);
+    }
+    s.u = at;
+    s.t = 0;
+    size();
+    plan.jump(s);
+  }
   // Nothing moves by itself: one picture for each place on the page
   function rest() {
     if (dirty) measure();
@@ -206,6 +243,7 @@ export async function drive(gl, canvas, plan) {
       fence = null;
     }
     const dt = Math.min(0.1, last ? (now - last) / 1000 : 1 / 60);
+    thinner(last ? now - last : 0);
     last = now;
     position(where());
     s.speed += ((scrollY - was) / s.H / Math.max(dt, 1e-3) - s.speed) * Math.min(1, dt * 12);
@@ -234,6 +272,7 @@ export async function drive(gl, canvas, plan) {
   await breath();
   measure(true);
   await breath();
+  if (!held && !s.calm) await tryAll();
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else paint();

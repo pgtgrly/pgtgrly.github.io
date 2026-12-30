@@ -32,8 +32,8 @@ export function way(land, W, H) {
     { u: LAND, at: [1.5, 1.25, 17], look: [2, 1.7, -8], wide: tall ? 12 : 30 },
   ];
   const day = [
-    { u: LAND, at: over(-0.6, -1.2, 1.3), look: over(0.6, -14, 3.2), wide: tall ? 9 : 24 },
-    { u: 0.55, at: over(0.2, -6.4, 1.35), look: over(1.4, -19, 2.9), wide: tall ? 7.4 : 22 },
+    { u: LAND, at: over(-0.6, -1.2, 1.3), look: over(0.6, -14, tall ? 5.0 : 3.2), wide: tall ? 9 : 24 },
+    { u: 0.55, at: over(0.2, -6.4, 1.35), look: over(1.4, -19, tall ? 4.6 : 2.9), wide: tall ? 7.4 : 22 },
   ];
   day.push(
     // under the giraffe, between her legs
@@ -57,10 +57,10 @@ export function way(land, W, H) {
       : { u: 1, at: [5, WATER + 1.5, -25.2], look: [7.9, WATER + 1.75, -36], wide: 17 * k },
     // beside the jeep, low over the water, as long as it needs the hippos
     { u: 1.17, at: [10.5, WATER + 1.4, -31], look: [21, WATER + 1.0, -30.5], wide: tall ? 8.4 : 20 },
-    { u: 1.3, at: [18.6, WATER + 0.72, -36.4], look: [25, WATER + (tall ? 0.35 : 0.8), -33.6], wide: tall ? 6.2 : 13 }, // prettier-ignore
-    { u: 1.42, at: [21.4, WATER + 0.62, -42], look: [27.6, WATER + (tall ? 0.3 : 0.8), -38.4], wide: tall ? 5.6 : 12 }, // prettier-ignore
-    { u: 1.54, at: [24.2, WATER + 0.7, -44.8], look: [30.3, WATER + (tall ? 0.5 : 0.9), -41.9], wide: tall ? 5.8 : 12.5 }, // prettier-ignore
-    { u: 1.65, at: [28.2, WATER + 0.9, -48.2], look: [34.2, WATER + (tall ? 1.3 : 1.2), -45.6], wide: tall ? 6.4 : 13 }, // prettier-ignore
+    { u: 1.3, at: [18.6, WATER + 0.72, -36.4], look: [25, WATER + (tall ? 1.55 : 0.8), -33.6], wide: tall ? 6.2 : 13 }, // prettier-ignore
+    { u: 1.42, at: [21.4, WATER + 0.62, -42], look: [27.6, WATER + (tall ? 1.4 : 0.8), -38.4], wide: tall ? 5.6 : 12 }, // prettier-ignore
+    { u: 1.54, at: [24.2, WATER + 0.7, -44.8], look: [30.3, WATER + (tall ? 1.6 : 0.9), -41.9], wide: tall ? 5.8 : 12.5 }, // prettier-ignore
+    { u: 1.65, at: [28.2, WATER + 0.9, -48.2], look: [34.2, WATER + (tall ? 1.9 : 1.2), -45.6], wide: tall ? 6.4 : 13 }, // prettier-ignore
     { u: 1.76, at: over(34.4, -54, 1.0), look: over(39.4, -50.4, tall ? 1.7 : 1.4), wide: tall ? 5.6 : 12 },
     // eye to eye with the two in the jeep
     { u: 1.86, at: over(39.5, -57.7, 1.72), look: over(41, -53.8, 1.5), wide: tall ? 2.7 : 5.6 },

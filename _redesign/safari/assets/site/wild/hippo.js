@@ -42,7 +42,7 @@ export function* model(cell = 0.055) {
   yield* m.skin(cell, { shade: 0.4 });
   m.egg([0, -0.155, 0.4], [0.21, 0.035, 0.34], { ink: inside, kind: HARD, bone: 2, melt: 0.02 });
   m.egg([0, -0.115, 0.4], [0.22, 0.04, 0.36], { ink: '#c25f66', kind: HARD, bone: 1, melt: 0.02 });
-  yield* m.skin(0.04, { shade: 0.6 });
+  yield* m.skin(0.055, { shade: 0.6 });
   m.pair(() => {
     const ivory = { ink: '#f6e6c0', kind: HARD, round: 6 };
     m.tube([[0.2, -0.2, 0.7], [0.215, -0.06, 0.73], [0.19, 0.05, 0.7]], [0.034, 0.03, 0.004], { ...ivory, bone: 2 }); // prettier-ignore
@@ -58,7 +58,7 @@ export function* model(cell = 0.055) {
     m.egg([0.212, 0.155, 0.13], [0.035, 0.036, 0.042], { ink: '#1a0c08', kind: HARD, bone: 1, melt: 0.006 });
     m.egg([0.12, 0.155, 0.735], [0.024, 0.016, 0.02], { ink: '#2a1214', bone: 1, melt: 0.006 });
   });
-  yield* m.skin(0.018);
+  yield* m.skin(0.026);
   return m.done();
 }
 // the ears go round like small propellers when the water is out of the way

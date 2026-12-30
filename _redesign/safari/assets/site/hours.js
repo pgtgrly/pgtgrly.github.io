@@ -14,7 +14,7 @@ const DAY = [
     above: light('#7a4a86', 0.42),
     beyond: light('#5b4a9c', 0.5),
     feet: 0.55,
-    cast: 0.42, // how high its light comes from, whatever is seen of it
+    cast: 0.6, // how high its light comes from, whatever is seen of it
     air0: light('#8a3444', 0.6),
     thick: 0.0016,
     air1: light('#ff9238', 1.2),

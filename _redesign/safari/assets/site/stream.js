@@ -104,7 +104,8 @@ export function stream({ st, yard, land, air, rings, tall, full, flock, noise })
             const p = a.t - floor(a.t);
             numbers.set([k.run + min(k.runs - 1, floor(p * k.runs)), a.seed, 0, a.size - 1, a.tone, a.tone, a.tone, 1, a.x, a.y, a.z, a.yaw], i * NUMBERS); // prettier-ignore
           });
-          solids.crowd(mesh, numbers, list.length, { mirror: u > 0.6 });
+          solids.crowd(mesh, numbers, list.length, { mirror: u > 0.6 && !near, shades: !near });
+          if (near) solids.crowd(k.mesh, numbers, list.length, { seen: false, mirror: u > 0.6 });
         }
     },
   };

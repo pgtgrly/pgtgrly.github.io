@@ -70,7 +70,7 @@ export async function stage(gl, level) {
       put('sky2', now.sky2);
       put('moon', unit(moon), now.moon);
       n.plain = [...(plain ?? [0, 0, 0]), lamp?.weak ?? 0.004];
-      n.size = [W, H, 2.2 / H, full ? 14 : 6];
+      n.size = [W, H, 2.2 / H, full ? 14 : 5];
       if (lamp?.power > 0) {
         const to = unit(lamp.to),
           right = unit(cross(to, [0, 1, 0])),

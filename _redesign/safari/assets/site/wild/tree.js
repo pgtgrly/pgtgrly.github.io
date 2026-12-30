@@ -18,12 +18,12 @@ const SHELVES = [
   [-0.5, 5.9, -1.6, 1.5, 0.3],
 ];
 
-export function* model(cell = 0.24) {
+export function* model(cell = 0.24, trunk = 0.16) {
   const m = clay(),
     b = { ink: '#5b4038', kind: BARK };
   m.limb([0, -0.2, 0], 0.34, [0.12, 1.4, 0.05], 0.22, { ...b, melt: 0.2 });
   m.limb([0.12, 1.4, 0.05], 0.22, [-0.1, 2.7, 0], 0.18, { ...b, melt: 0.12 });
-  yield* m.skin(0.16, { floor: -0.2, shade: 0.5 });
+  yield* m.skin(trunk, { floor: -0.2, shade: 0.5 });
   for (const [x, y, z] of SHELVES) {
     const h = 2.2 + 0.25 * sin(x * 7);
     m.tube([[-0.05, h, 0], [x * 0.35, h + (y - h) * 0.42, z * 0.35], [x * 0.75, h + (y - h) * 0.72, z * 0.8], [x, y - 0.1, z]], [0.16, 0.12, 0.08, 0.04], { ...b, round: 6 }); // prettier-ignore

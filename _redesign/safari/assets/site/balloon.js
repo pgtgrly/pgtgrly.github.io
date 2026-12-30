@@ -53,7 +53,7 @@ export function balloon({ st, yard, next, noise }) {
         const botch = c.name === 'botch';
         // now and then one of them turns round to you
         const k = (time + (botch ? 0 : 5.5)) % 11,
-          you = since > 3 && (night ? (botch ? end > 2.6 && end % 13 < 8 : end > 1.8) : k > c.turn && k < c.turn + 3.1); // prettier-ignore
+          you = since > 3 && (night ? (botch ? end > 4.4 && (end - 4.4) % 14 < 8 : end > 3.8 && (end - 3.8) % 17 < 12) : k > c.turn && k < c.turn + 3.1); // prettier-ignore
         c.you = soft(c.you ?? 0, you ? 1 : 0, dt, 4.5);
         c.flap = soft(c.flap ?? 0, since < 1.4 && !botch ? 1 : 0, dt, 8);
         c.busy = soft(c.busy ?? 0, botch && (fire > 0.2 || (night && end > 0.1 && end < 1.1)) ? 1 : 0, dt, 9);
@@ -102,7 +102,7 @@ export function balloon({ st, yard, next, noise }) {
         });
         bones.set(c.row, k.bones, turns, { x: p[0], y: p[1] - 0.4 + bob + 0.1 * word, z: p[2], yaw: c.yaw });
         const blink = floor(time * 7 + (botch ? 0 : 11)) % 29 === 0;
-        solids.put(k.mesh, c.row, { glow: blink ? 0.02 : 0.9, shades: false, tint: fire > 0.02 ? [1 + fire * 1.6, 1 + fire * 0.7, 1 + fire * 0.2] : null }); // prettier-ignore
+        solids.put(k.mesh, c.row, { glow: blink ? 0.02 : 0.9, shades: false, tint: [0, 1, 2].map((i) => 1 + fire * [1.6, 0.7, 0.2][i] + (lamp?.power ?? 0) * [1.5, 1.2, 0.8][i]) }); // prettier-ignore
       }
       for (const [i, row] of ropes.entries()) {
         const p = spot(rim.x + rim.w * (i ? 0.965 : 0.035), rim.y + 8, far * 0.97),

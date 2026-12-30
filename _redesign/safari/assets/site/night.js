@@ -82,7 +82,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
     e6 = [door.look[0] - door.at[0], door.look[2] - door.at[2]],
     n6 = hypot(...e6),
     d6 = [e6[0] / n6, e6[1] / n6];
-  const giant = yard.add('elephant', { x: 0, z: 0, size: 1.04, yaw: atan2(-d6[1], d6[0]), more: { ears: 0 }, tint: [1.25, 1.2, 1.2] }); // prettier-ignore
+  const giant = yard.add('giant', { x: 0, z: 0, size: 1.04, yaw: atan2(-d6[1], d6[0]), more: { ears: 0 }, tint: [1.25, 1.2, 1.2] }); // prettier-ignore
   const HUSH = 2.735; // then they all look away at once, and only two are left
   const others2 = Array.from({ length: full ? 34 : 22 }, (_, i) => {
     const when = 2.47 + 0.2 * (i / 22) ** 1.1,
@@ -123,7 +123,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
     };
   });
   // the searchlight on the basket
-  const lamp = { at: [0, 26, 50], to: [0, -0.4, -1], wide: tall ? 0.42 : 0.46, high: tall ? 0.42 : 0.46, power: 0, ink: [1.2, 0.92, 0.6], air: 0.0016, far: 170, weak: 0.00022 }; // prettier-ignore
+  const lamp = { at: [0, 26, 50], to: [0, -0.4, -1], wide: 0.56, high: 0.56, power: 0, ink: [1.2, 0.92, 0.6], air: 0.0016, far: 170, weak: 0.00022 }; // prettier-ignore
   let end = 0, // seconds at the last stop
     clicked = false,
     song = 0, // of the crickets
@@ -359,7 +359,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
             q = hypot(a.ex - lamp.at[0], a.ey - lamp.at[1], a.ez - lamp.at[2]),
             c = ((a.ex - lamp.at[0]) * lamp.to[0] + (a.ey - lamp.at[1]) * lamp.to[1] + (a.ez - lamp.at[2]) * lamp.to[2]) / q; // prettier-ignore
           a.lit = soft(a.lit ?? 0, elsewhere * (found > 0 ? 1 : 0), 0.03, elsewhere ? 9 : 20);
-          k = a.lit * (0.62 + 0.75 * ease((c - 0.978) / 0.02));
+          k = a.lit * (1.0 + 0.7 * ease((c - 0.965) / 0.03));
           if (sweep >= 0 && sweep < 2.4) {
             const q = sweep / 2.1 - a.px / flock.W - 0.06;
             open *= q > 0 && q < 0.09 ? 0.05 : 1;
@@ -372,7 +372,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
           }
         }
         if (k > 0.02)
-          pair(cards, a.ex, a.ey, a.ez, a.wide * size, INKS[floor(a.seed * 97) % 8], k * 1.3, open);
+          pair(cards, a.ex, a.ey, a.ez, a.wide * size, INKS[floor(a.seed * 97) % 8], k * 2.1, open);
       }
     },
   };

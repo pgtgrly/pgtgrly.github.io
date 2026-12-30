@@ -31,7 +31,7 @@ export function plain({ yard, tall, full }) {
       tall
         ? [[-40, -270, 4], [18, -330, 5], [66, -290, 3.8], [-90, -380, 5], [114, -310, 4.4], [-14, -420, 5.6]]
         : [[-60, -270, 4], [18, -330, 5], [76, -290, 3.8], [-110, -380, 5], [120, -310, 4.4], [-14, -420, 5.6], [44, -390, 5]]
-    ).map(([x, z, size], i) => yard.add('tree', { z, size, yaw: i, up: -0.1, home: x })); // prettier-ignore
+    ).map(([x, z, size], i) => yard.add('far tree', { z, size, yaw: i, up: -0.1, home: x, shades: false })); // prettier-ignore
   return {
     trees,
     draw(cards, eye, slide, on) {

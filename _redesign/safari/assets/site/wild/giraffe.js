@@ -5,7 +5,7 @@ import { PATCHES, HARD, FUR } from '../stuffs.js';
 import { skeleton, walker, curve } from './walk.js';
 
 const cream = '#ecc88f',
-  pale = '#f3dcb0',
+  pale = '#b99468',
   dark = '#3a2018',
   brown = '#6e3a1e';
 export const bones = skeleton({
@@ -89,7 +89,7 @@ export function* model(cell = 0.09) {
     const q = spine[i + 1],
       b = i < 13 ? 1 : 2,
       back = [0, 0.05, -0.1];
-    m.tube([p, [0, (p[1] + q[1]) / 2 + back[1], (p[2] + q[2]) / 2 + back[2]], [0, q[1] + 0.09, q[2] - 0.1]], [0.05, 0.04, 0.012], { ink: '#8a4a24', kind: FUR, bone: b, round: 5, thin: 0.12 }); // prettier-ignore
+    m.tube([p, [0, (p[1] + q[1]) / 2 + back[1], (p[2] + q[2]) / 2 + back[2]], [0, q[1] + 0.09, q[2] - 0.1]], [0.05, 0.04, 0.012], { ink: '#5c3320', kind: FUR, bone: b, round: 5, thin: 0.03 }); // prettier-ignore
   });
   m.tube(curve([[0, 2.66, -1.06], [0, 2.4, -1.2], [0, 1.95, -1.22], [0, 1.65, -1.2]], 7), [0.055, 0.042, 0.034, 0.028, 0.024, 0.022, 0.02], { ink: cream, kind: FUR, bone: 7, round: 6 }); // prettier-ignore
   m.tube([[0, 1.72, -1.2], [0, 1.5, -1.21], [0, 1.2, -1.2], [0, 1.02, -1.18]], [0.02, 0.055, 0.045, 0.004], { ink: dark, kind: FUR, bone: 7, round: 7 }); // prettier-ignore

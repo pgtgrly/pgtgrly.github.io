@@ -83,14 +83,24 @@ float mild(vec3 p, vec2 dot2) {
   if (lampAt.w > 0.0) return lit(p);
   vec4 q = vec4(p, 1.0);
   vec3 s = vec3(dot(dark0, q), dot(dark1, q), dot(dark2, q));
-  vec2 wide = vec2(length(dark0.xyz) * 0.34, length(dark1.xyz) * 0.17);
+  vec2 wide = vec2(length(dark0.xyz) * 0.24, length(dark1.xyz) * 0.13);
+  float edge = smoothstep(0.4, 0.495, max(abs(s.x - 0.5), abs(s.y - 0.5)));
+  if (edge >= 1.0) return 1.0;
   float a = speck(dot2) * 6.283, sum = 0.0;
-  for (int i = 0; i < 12; i++) {
-    float r = sqrt((float(i) + 0.5) / 12.0), t = a + float(i) * 2.4;
-    sum += textureLod(dark, vec3(s.xy + vec2(cos(t), sin(t)) * r * wide, min(s.z, 1.0)), 0.0);
+  // four looks all round tell whether there is an edge here at all
+  for (int i = 0; i < 4; i++) {
+    float t = a + float(i) * 1.571;
+    sum += textureLod(dark, vec3(s.xy + vec2(cos(t), sin(t)) * (0.62 + 0.36 * float(i & 1)) * wide, min(s.z, 1.0)), 0.0);
   }
-  vec2 e = abs(s.xy - 0.5);
-  return mix(sum / 12.0, 1.0, smoothstep(0.4, 0.495, max(e.x, e.y)));
+  if (sum > 0.01 && sum < 3.99) {
+    int n = size.w > 8.0 ? 10 : 6;
+    for (int i = 0; i < n; i++) {
+      float r = sqrt((float(i) + 0.5) / float(n)), t = a + 0.6 + float(i) * 2.4;
+      sum += textureLod(dark, vec3(s.xy + vec2(cos(t), sin(t)) * r * wide, min(s.z, 1.0)), 0.0);
+    }
+    sum *= 4.0 / float(4 + n);
+  }
+  return mix(sum / 4.0, 1.0, edge);
 }
 float given = -1.0; // how much light there is here, where that is known already
 vec3 body = vec3(0.0); // which way a thing faces without its small dents: only that has a rim of light
@@ -103,7 +113,8 @@ vec4 between(vec3 p, vec2 dot2) {
   float f = 1.0 - exp(-l * air0.w * low);
   float far = min(l, 46.0), open = 1.0;
   int n = int(size.w);
-  if (air1.w > 0.0 && n > 0) {
+  // where there is hardly any air nobody misses the rays
+  if (air1.w > 0.0 && n > 0 && f > 0.04) {
     float sum = 0.0, j = speck(dot2);
     for (int i = 0; i < n; i++) sum += lit(eye.xyz + v * far * (float(i) + j) / float(n));
     open = mix(1.0, sum / float(n), air1.w);

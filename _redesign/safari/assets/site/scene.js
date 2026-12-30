@@ -58,6 +58,9 @@ if (
     console.error(error);
   });
 
+// the page can answer before the next piece of work
+const breath = () => new Promise((go) => setTimeout(go));
+
 async function start() {
   const gl = canvas.getContext('webgl2'),
     full = level.now === 'full',
@@ -70,16 +73,19 @@ async function start() {
   next.add(() => st.cards.paint(), { at: 0 });
 
   // what is needed first is made first: the herd, and the ground under it
+  await breath();
   const flock = flockOn({ st, air, full, next, noise });
   const fine = full ? 0.72 : 1;
   const KINDS = [
     ['elephant', { ...elephant, head: 2.6, long: 5.8 }, () => elephant.model(0.125 * fine), 0.3],
-    ['tree', tree, () => tree.model(0.27 * fine), 0],
+    ['giant', { ...elephant, head: 2.6, long: 5.8 }, () => elephant.model(0.082 * fine), 2.9],
+    ['tree', tree, () => tree.model(0.27 * fine), 0.3],
+    ['far tree', tree, () => tree.model(0.5, 0.3), 0],
     ['zebra', zebra, () => zebra.model(0.068 * fine), 0.2],
     ['impala', impala, () => impala.model(0.05 * fine), 0.9],
     ['giraffe', giraffe, () => giraffe.model(0.105 * fine), 0.4],
     ['gnu', gnu, () => gnu.model(0.07 * fine), 0.1],
-    ['hippo', hippo, () => hippo.model(0.055 * fine), 1.1],
+    ['hippo', hippo, () => hippo.model(0.075 * fine), 1.1],
     ['croc', croc, () => croc.model(0.08 * fine), 1.4],
     ['jeep', jeep, () => jeep.model(), 1.3],
     ['botch', botch, () => botch.model(), 0.02],
@@ -164,7 +170,7 @@ async function start() {
     const line = (text, top, bottom, long, thick) => ({ text, box: [W * (night ? 0.075 : 0.045), top, W * (night ? 0.85 : 0.91), bottom - top], long, thick }); // prettier-ignore
     let rows;
     if (tall && !night)
-      rows = [line(first, H * 0.215, H * 0.4, W * 0.034, W * 0.042), line(second, H * 0.45, H * 0.66, W * 0.046, W * 0.066)]; // prettier-ignore
+      rows = [line(first, H * 0.215, H * 0.4, W * 0.034, W * 0.042), line(second, H * 0.45, H * 0.66, W * 0.046, W * 0.056)]; // prettier-ignore
     else if (tall) {
       const high = low - 188; // for both, above the heads of the two in the basket
       rows = [line(first, 70, 60 + high * 0.47, W * 0.037, W * 0.02), line(second, 60 + high * 0.56, 60 + high, W * 0.047, W * 0.03)]; // prettier-ignore
@@ -173,6 +179,7 @@ async function start() {
   }
 
   const plan = {
+    tries: [0.8, 2.6, 0],
     size(s) {
       if (!stand || stand.tall !== s.W < s.H * 1.05) build(s);
       path = way(land, s.W, s.H);
@@ -348,7 +355,9 @@ async function start() {
     },
   };
   const size = { W: canvas.clientWidth, H: canvas.clientHeight };
+  await breath();
   build(size);
+  await breath();
   if (!held) await next.hurry((j) => j.at === 0);
   const s = await drive(gl, canvas, plan);
   if (!held && !s.calm) {

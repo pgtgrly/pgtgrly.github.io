@@ -27,7 +27,7 @@ const across = (text) =>
 
 // Places in the window for one line of text in the rectangle [x, y, w, h], in px. `long` is an animal seen from the side.
 // They stand head to tail where a stroke runs across, and closer than that where it runs down
-function placesFor(text, [x, y, w, h], long, thick, dice, squash = 0.56) {
+function placesFor(text, [x, y, w, h], long, thick, dice, squash = 0.56, loose = 0.3) {
   const all = across(text),
     k = (w - thick) / all,
     H = h - thick * 0.8,
@@ -59,7 +59,7 @@ function placesFor(text, [x, y, w, h], long, thick, dice, squash = 0.56) {
           }
       }
     // nobody stands in line
-    for (const p of mine) out.push([p[0] + (dice() - 0.5) * long * 0.3, p[1] + (dice() - 0.5) * long * 0.2, letter]); // prettier-ignore
+    for (const p of mine) out.push([p[0] + (dice() - 0.5) * long * loose, p[1] + (dice() - 0.5) * long * loose * 0.7, letter]); // prettier-ignore
     letter++;
     at += wideOf(c) * k;
   }
@@ -151,7 +151,15 @@ export function flock({ st, air, tall, full, next, noise }) {
       let line = -1;
       for (const { text, box, long, thick } of rows) {
         line++;
-        for (const [x, y, letter] of placesFor(text, box, long, thick, dice, night ? 0.66 : 0.56)) {
+        for (const [x, y, letter] of placesFor(
+          text,
+          box,
+          long,
+          thick,
+          dice,
+          night ? 0.6 : 0.56,
+          night ? 0.14 : 0.3,
+        )) {
           const [gx, gz] = ground(x, y, 0.7),
             [qx] = ground(x + 10, y, 0.7),
             size = ((long * (qx - gx)) / 10 / 2.25) * (0.94 + 0.14 * dice()),
@@ -172,7 +180,7 @@ export function flock({ st, air, tall, full, next, noise }) {
             hop: 9,
             px: x,
             py: y,
-            wide: night ? (long * 0.72 * (qx - gx)) / 10 : 0,
+            wide: night ? (long * 0.86 * (qx - gx)) / 10 : 0,
             seed: dice(),
             t: dice(),
             tone: 0.8 + 0.5 * dice(),
@@ -310,7 +318,7 @@ export function flock({ st, air, tall, full, next, noise }) {
           }
           k.list.sort((a, b) => a.off - b.off);
           let q = 0;
-          while (q < (full ? 26 : 13) && k.list[q]?.off < (full ? 30 : 17)) q++;
+          while (q < (full ? 26 : k.name === 'gnu' ? 11 : 6) && k.list[q]?.off < (full ? 30 : 16)) q++;
           rest = q;
         }
         for (const a of k.list) {
@@ -329,8 +337,14 @@ export function flock({ st, air, tall, full, next, noise }) {
           k.data[i + 11] = still ? a.yaw : atan2(FAST + a.vx, a.vz);
           i += NUMBERS;
         }
-        if (rest) solids.crowd(good, k.data, rest);
-        solids.crowd(k.mesh, k.data.subarray(rest * NUMBERS), k.list.length - rest);
+        // the shadows are those of the simple ones, and nobody sees them from far away
+        const { length } = k.list,
+          dark = good ? k.list.filter((a) => a.off < 34).length : length;
+        if (rest) solids.crowd(good, k.data, rest, { shades: false });
+        if (rest) solids.crowd(k.mesh, k.data, rest, { seen: false });
+        if (dark > rest) solids.crowd(k.mesh, k.data.subarray(rest * NUMBERS), dark - rest);
+        const from = max(rest, dark);
+        solids.crowd(k.mesh, k.data.subarray(from * NUMBERS), length - from, { shades: false });
       }
     },
     // dust, from behind whoever runs
