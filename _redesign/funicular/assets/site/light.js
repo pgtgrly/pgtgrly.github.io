@@ -91,8 +91,8 @@ const DAY = [
   }),
   // the sun reaches them just where they meet
   hour(1.97, {
-    cloud: 0xffd6a0,
-    under: 0x9fa7a4,
+    cloud: 0x8cc4c8,
+    under: 0x5b98a8,
     thickness: 1,
     high: 24,
     edge: 48,
@@ -101,10 +101,10 @@ const DAY = [
     sun: 0xffc06a,
     strong: 1.04,
     shade: 0x477893,
-    far: 0xb9c3b4,
+    far: 0x9ccaca,
     mist: 0x7ba6ad,
-    top: 0x1b5f80,
-    middle: 0x78b0b2,
+    top: 0x155a7e,
+    middle: 0x57aab6,
     low: 0xffdf9f,
   }),
   hour(2.5, {

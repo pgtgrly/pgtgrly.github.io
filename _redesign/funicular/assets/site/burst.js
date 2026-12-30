@@ -5,8 +5,8 @@ import { loose } from './loose.js';
 import { cos, ease, PI, sin, TAU } from './paintbox.js';
 
 const RAYS = 13,
-  GOLD = 0xffb93f,
-  PALE = 0xffd98a,
+  GOLD = 0xffad2b,
+  PALE = 0xffe3a6,
   BEHIND = 8; // metres from the cars
 
 export function burst(gl) {

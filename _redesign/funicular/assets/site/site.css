@@ -275,6 +275,9 @@
 .front .post .places :is(li:nth-child(even) a, a:nth-of-type(even):not(li a)) {
   clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
 }
+.front .post .places > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .front .post .return-rows {
   margin: 5px 0 0;
 }

@@ -58,7 +58,8 @@ void main() {
   s = mix(s, c * vec3(1.16, 1.06, .92) * (.55 + .5 * how.z), min(1., burn * 1.1));
   s += c * (shade * .3 + WARM * lamps * .13);
   s = mix(air(s, eye + (p - eye) / how.w), s, .75 * burn);
-  o = vec4(mix(veil(s, p), s, .6 * burn * step(1., dye.a)), 1.);
+  // lamps shine through the clouds, and the rays of the poster lie in front of them
+  o = vec4(mix(veil(s, p), s, max(.6 * burn * step(.985, dye.a), step(5.5, how.w))), 1.);
 }`;
 
 const HOME = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
