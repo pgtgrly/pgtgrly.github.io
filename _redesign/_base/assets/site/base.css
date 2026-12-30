@@ -584,7 +584,7 @@ html[data-starting][data-starting][data-starting] .exits.exits.exits button {
 #first-view strong {
   display: block;
   margin: 0 auto 3svh;
-  font: var(--head-w, 600) min(14vw, 16svh, 7.25rem) / 1.05 var(--first-face, var(--head));
+  font: var(--head-w, 600) min(max(11vw, min(14vw, 5.25rem)), 13svh, 7.25rem) / 1.05 var(--first-face, var(--head));
   text-wrap: balance;
   color: inherit;
 }
