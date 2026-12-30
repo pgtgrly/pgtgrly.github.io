@@ -5,18 +5,19 @@ The machine that builds these worlds has no graphics card, no Safari and no ears
 
 ## How to look
 
-In a clone of this branch, with Node 18 or newer, Ruby and Bundler:
+Finished worlds go live one by one. On the phone, open `pranavgarg.in/remix/worlds/<name>/`:
+
+- pranavgarg.in/remix/worlds/sunbeam/
+- pranavgarg.in/remix/worlds/heliostat/
+
+`?quality=low` at the end of an address shows what a weak phone gets, `?quality=full` what a strong one gets. How long a picture takes, in a clone with Node 18 or newer, Ruby and Bundler:
 
 ```
-_redesign/_tools/worlds see sunbeam          the Mac's browser opens, and a phone on the same wifi can use the address it prints
-_redesign/_tools/worlds see heliostat
-_redesign/_tools/worlds time sunbeam heliostat          how long a picture takes on the Mac
-_redesign/_tools/worlds time --phone sunbeam heliostat  the same on a phone
+_redesign/_tools/worlds time sunbeam heliostat          on the Mac
+_redesign/_tools/worlds time --phone sunbeam heliostat  on a phone in the same wifi
 ```
 
-`?quality=low` at the end of an address shows what a weak phone gets, `?quality=full` what a strong one gets.
-
-## Before the other worlds are built
+## First of all
 
 These answers change how the rest is made.
 
@@ -39,4 +40,4 @@ These answers change how the rest is made.
 | World | Look at |
 |---|---|
 | sunbeam | the lever, which has a new sound. Taps along the way, which become galaxies in the last sky |
-| heliostat | how the opening in the dark feels when somebody sees it for the first time. The moon's shadow running over the rock |
+| heliostat | how the opening in the dark feels when somebody sees it for the first time. The moon's shadow running over the rock. After the apps the bulbs swim down the rock as a flock and climb the tower: does that stay smooth |
