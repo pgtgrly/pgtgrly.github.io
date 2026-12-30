@@ -253,10 +253,11 @@ export async function stage() {
     s.run(SETTLED);
     addEventListener('scroll', later, { passive: true });
   }
+  // the sheets that are made stay as they are: only the picture has fewer dots from here on
   level.on((now) => {
+    if (now === 'still') return s.still || rest();
     screen.size();
-    screen.sized();
-    if (now === 'still' && !s.still) rest();
+    show();
   });
   if (held) {
     window.photograph = async (u, warm = 20) => {
