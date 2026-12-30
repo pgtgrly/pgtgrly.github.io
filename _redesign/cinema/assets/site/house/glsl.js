@@ -26,7 +26,7 @@ vec3 wash(vec3 P, vec3 N, float soft) {
   out1 = max(out1, -out1 * lampK.y);
   float n = max(0.0, (dot(N, L) + soft) / (1.0 + soft));
   float e = area / (area + lampK.w * dd);
-  vec3 c = played(near * 0.5 + 0.5, clamp(lampK.z + 3.4 + 0.5 * log2(dd / area + 0.02), 2.0, 8.0));
+  vec3 c = played(near * 0.5 + 0.5, clamp(lampK.z + 3.4 + 0.5 * log2(dd / area + 0.02), 5.0, 8.0)); // a cloth beside it takes the colour of a part of it, not the edge of a letter
   return c * (out1 * n * e * lampK.x);
 }
 // and as something shiny shows it

@@ -38,8 +38,9 @@ void main() {
   float halo = textureLod(name, clamp(q, 0.0, 1.0), 4.0).r * 0.5 + textureLod(name, clamp(q, 0.0, 1.0), 5.5).r * 0.6;
   vec2 far1 = max(abs(q - 0.5) - 0.5, 0.0);
   halo *= max(0.0, 1.0 - length(far1) * 3.0);
-  vec3 add = ink * (a * 1.25 + halo * 0.34) * show.x;
-  float hide = a * show.x * 0.94;
+  vec3 add = ink * (a * 1.25 + halo * 0.2) * show.x;
+  // round the letters the film is darker, so that a cloud behind them never eats a leg
+  float hide = (a * 0.94 + (1.0 - a) * min(halo, 1.0) * 0.62) * show.x;
   // the engine's lamp, with a star round it
   vec2 e = (p - lamp.xy) * vec2(size.x / size.y, 1.0);
   float r = length(e) / max(lamp.z, 1e-4);

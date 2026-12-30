@@ -317,12 +317,12 @@ export function stalls(w) {
       placed(
         -DEEP + 2.2,
         r.a * 0.46 + 0.04 * Math.sin(t * 0.7),
-        near(400).y(0) + 7.4 + 0.1 * Math.sin(t * 0.9),
+        near(400).y(0) + (upright ? 5.7 : 7.4) + 0.1 * Math.sin(t * 0.9), // below the name, where there is room
         2.5,
       ),
     );
     [
-      [1, -0.62, 6.1, 3.4, -DEEP + 1.4, 0.13],
+      [1, -0.62, upright ? 5.6 : 6.1, 3.4, -DEEP + 1.4, 0.13],
       [2, 0.16, 4.7, 4.2, -DEEP + 1.9, 0.2],
       [3, 0.7, 7.9, 3.6, -DEEP + 0.9, 0.09],
       [1, 0.05, 8.4, 2.8, -DEEP + 1.1, 0.11],

@@ -230,7 +230,7 @@ export function curtain(b, r, fine, side, shut, sway = 0, time = 0) {
     flip,
     open: (s) => 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(s * folds * TAU)) ** 1.3,
   });
-  b.skin(folds * (fine ? 12 : 7), 1, (s, t) => { const p = at(s, t * 0.045 + 0.004); return [p[0], p[1], p[2] + 0.02]; }, GOLD, { flip }); // prettier-ignore
+  b.skin(folds * (fine ? 12 : 7), 1, (s, t) => { const p = at(s, t * 0.045 + 0.004); return [p[0], p[1], p[2] + 0.02]; }, { ...GOLD, c: [1, 0.56, 0.3] }, { flip }); // prettier-ignore
 }
 // what hangs over it: bows of velvet with a fringe
 function swags(b, r, fine) {
