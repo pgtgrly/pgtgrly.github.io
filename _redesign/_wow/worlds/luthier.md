@@ -29,8 +29,8 @@ The first was chosen: it can be told in one sentence, it is true physics, it mov
 
 **Dark sand lies on a thin sheet of spruce. Botch draws a bow along the edge, the wood sings, and the sand leaps up and crawls into stars and lattices. The tone slides higher, and at one pitch the figure is the name.**
 
-- **While it loads:** The scroll of a violin with one string. The peg turns, the string swings in more and more bellies, and beside it stands how high it is, from 220 up to 440 Hz. In tune it is let go: it swings so wide that the workshop shows between its two sides, first as a slit, then as the whole window.
-- **First three seconds:** A bare pale sheet of spruce in lamplight, the name on it in blue sand. Botch draws the bow, every grain jumps at once, they run into a star, rings, a lattice, and at the last tone they lie still again as PRANAV GARG.
+- **While it loads:** The finished violin, so near that it fills the window: flamed wood under varnish, a warm light that comes across it, two sound holes, four strings. Botch's bow goes to and fro. One string after the other swings in one belly, then two, then three, and comes to rest with a glint. At half way somebody looks out of a sound hole, and the light inside it grows. The words lie on the tailpiece.
+- **First three seconds:** A shine runs down the strings, and all of it is taken off again: bow, strings, bridge, varnish. What stays is the raw wood, and that is the sheet of the world, seen from as near. Blue grains as big as pebbles lie on it. The way leads back from them until PRANAV GARG lies there in sand, with those two behind it. Then Botch draws the bow, every grain jumps at once, and they run into a star, rings, a lattice, and at the last tone they lie still again as the name.
 - **On the way down:**
   - Stop 1: the name in sand. Scroll is the pitch, and every pitch has its own figure.
   - Between: down among the grains. They leap past you as big as pebbles, and behind them those two look on.
@@ -83,8 +83,8 @@ Numbers of 29 December, phone size: first picture 1222 ms; script 0.4 / 0.9 ms; 
 - [x] From the last slide of the tone to a readable name takes under a second.
 - [x] A knocked spot keeps its little heap in every later figure.
 - [ ] With no tone and no touch, no frames are drawn at any stop but the studio. (Dropped: Botch and Fetch breathe and blink everywhere. The sand does lie still.)
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check luthier` finds nothing.
+- [ ] The counter (SPEED.md, S0) passes at the light level. (It did twice in a row before the present loader was drawn. Since then no quiet machine was to be had: see below.)
+- [x] `worlds check luthier` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
@@ -102,10 +102,13 @@ Numbers of 29 December, phone size: first picture 1222 ms; script 0.4 / 0.9 ms; 
 **What came out differently from the plan**
 
 - The figures are not drawn from a list. The sheet is worked out as a thin plate with free edges that is stiffer along the grain than across, so the pitch decides which waves answer, and a touched place is really held. The name is the one figure that no plate has.
-- The page opens on the name in sand. Then the bow sets in and takes it apart.
+- The page opens on the name in sand, from so near that nobody can read it yet. Then the bow sets in and takes it apart.
+- The loader was a single string on a scroll at first. That was a small thing in a dark window, and is gone.
 - The words lie on what the workshop has: the back of a varnished violin, the plank, the maker's label, the front of the bench. What is said on the way hangs there on paper tags with a red thread.
 - The studio's games are played with things of the bench, on the singing sheet, and Botch and Fetch play them.
 - Between two stops nothing is a cut: a plane carries the way to a new plank, a sound hole is sawn into it, the way falls through the hole into the violin and comes out along the strings.
+
+**What was counted:** within every limit of the light level, twice in a row, with the processor slowed six times and the picture painted by software: open after 3.7 and 4.7 s, no standstill over 138 ms. That was before the present loader and the close first picture. The version that stands here was only counted on a crowded machine, where it went over the limits for standstills, and so did the version before it when both were counted in turns. In processor time the two loaders cost the same. It has to be counted once more in peace.
 
 **What nobody has tested**
 
