@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Nine drops. A flute and a bright double course trade a Hijaz phrase
+// Nine beats. A flute and a bright double course trade a Hijaz phrase
 // over a low D. The comb falls in groups of two, two, two and three.
 import { song } from './sound/score.js';
 
@@ -74,29 +74,49 @@ export const plan = {
     ],
   }),
   effects: {
+    // a drop falls on the water and opens
     drop: (b, t) => {
       b.drip(t, { hz: 438, len: 0.176, gain: 0.23 });
       b.drip(t + 0.096, { hz: 641, len: 0.233, gain: 0.09 });
+      strings(b, t + 0.12, [293.665, 311.127, 369.994, 440][Math.floor(t * 7) % 4], 0.07);
     },
-    bloom: (b, t) => {
-      for (const [i, hz] of [293.665, 311.127, 369.994, 391.995, 440].entries())
-        strings(b, t + 0.089 * i, hz, 0.134 - 0.009 * i);
-    },
+    // the teeth of the comb go into the ink
     comb: (b, t) => {
       for (let i = 0; i < 7; i++)
         b.tap(t + 0.043 * i, { what: 'wood', size: 1.56 - i * 0.142, gain: 0.125 - i * 0.011 });
+      b.brush(t + 0.2, { len: 0.7, hz: 1650, gain: 0.09 });
     },
-    feather: (b, t) => {
+    // the sheet comes off the water
+    sheet: (b, t) => {
       b.brush(t, { len: 0.52, hz: 2244, gain: 0.161 });
       b.whoosh(t + 0.09, { from: 809, to: 3231, len: 0.51, gain: 0.131 });
-      strings(b, t + 0.21, 587.33, 0.095);
+      for (let i = 0; i < 6; i++)
+        b.drip(t + 0.4 + i * 0.13, { hz: 700 + 160 * (i % 3), len: 0.15, gain: 0.07 });
+      for (const [i, hz] of [293.665, 369.994, 440, 587.33].entries())
+        strings(b, t + 0.3 + 0.089 * i, hz, 0.12);
     },
-    wings: (b, t) => {
-      for (let i = 0; i < 3; i++)
-        b.brush(t + i * 0.117, { len: 0.14, hz: 1511 + 422 * i, gain: 0.175 - i * 0.031 });
-      b.drip(t + 0.26, { hz: 878, len: 0.208, gain: 0.13 });
+    // the ink of one app is stirred until another one is there
+    turn: (b, t) => {
+      b.whoosh(t, { from: 380, to: 1100, len: 0.42, gain: 0.1 });
+      b.tap(t + 0.3, { what: 'wood', hard: 0.4, size: 0.81, gain: 0.13 });
     },
-    turn: (b, t) => b.tap(t, { what: 'wood', hard: 0.4, size: 0.81, gain: 0.158 }),
+    'fall-land': (b, t) => b.drip(t, { hz: 392, len: 0.14, gain: 0.13 }),
+    'fall-pop': (b, t) => {
+      for (const [i, hz] of [293.665, 369.994, 440, 587.33, 739.99].entries())
+        strings(b, t + 0.06 * i, hz, 0.1);
+    },
+    'crowd-gate': (b, t) => strings(b, t, 440, 0.1),
+    'crowd-pull': (b, t) => b.whoosh(t, { from: 900, to: 300, len: 0.4, gain: 0.08 }),
+    'crowd-fling': (b, t) => b.whoosh(t, { from: 400, to: 1900, len: 0.35, gain: 0.1 }),
+    'rim-bounce': (b, t) => b.tap(t, { what: 'wood', size: 0.6, gain: 0.12 }),
+    'rim-shatter': (b, t) => {
+      b.drip(t, { hz: 880, len: 0.12, gain: 0.12 });
+      b.drip(t + 0.05, { hz: 1320, len: 0.12, gain: 0.08 });
+    },
+    'rim-pop': (b, t) => {
+      for (const [i, hz] of [440, 587.33, 739.99].entries()) strings(b, t + 0.07 * i, hz, 0.1);
+    },
+    'grains-slide': (b, t) => b.brush(t, { len: 0.6, hz: 3100, gain: 0.08 }),
   },
   on: { app: 'turn' },
 };
