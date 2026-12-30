@@ -19,6 +19,8 @@ A dark green board seen from close above, the name as wide gold copper with dril
 
 **What was lost since 26 December, and what to give back:** The coloured silicon behind the posts, the best surface in the world, glowed blue, violet and brown on Dec 26. It now lies under a nearly solid dark panel (site.css, commit ee17ecfc). Phones also get 2 samples a dot instead of 4 (bench.js). Take the panel away and darken only right behind the letters.
 
+**Given back on 30 December, on the branch `claude/give-back`:** The silicon behind the posts shines again, violet, brown and blue, with the light that runs across it (`site.css`). The dark panel is gone. Only a strip right behind each line is darkened by half, so the colours go on around the words and between them. Against the brightest spark or gold edge that came to stand behind a letter, the contrast was 5.9 to 1 on a computer and 6.5 to 1 on phones. The list sits half a millimetre further in, clear of the contacts (`board.js`). **Left out:** four samples a dot on phones, a matter of speed. **Not tested:** a browser, a real phone; line breaks were worked out by a small layout script.
+
 ## The idea
 
 **The current pours through the gold name and stops dead at a crack across the board. Everything beyond is black. Fetch looks at the gap, lies down across it with a paw on each side, and the whole board lights up through him, out to the horizon.**
