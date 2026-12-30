@@ -145,6 +145,9 @@ const seen = () => !document.hidden && (band == null || scrollY < vh),
     if (pin != null) return;
     scrollTo({ top: step * i, behavior: calm ? 'instant' : 'smooth' });
   };
+// The page opens when the next clearing can be seen as well, and the wood between the two.
+let letIn;
+if (band == null && pin == null) window.loading?.wait(new Promise((go) => (letIn = go)));
 // light for whichever plate needs it most
 const jobs = () => {
   const i = Math.round(S.u),
@@ -152,8 +155,11 @@ const jobs = () => {
     order = [V[id]];
   // A low-cost first exposure of the next view comes before the environment cube.
   if (band == null) {
-    const next = V[(id + 1) % 6];
-    if ((room.get(next.id)?.plate?.k ?? 0) < Math.min(WANT, 3)) order.push(next);
+    const next = V[(id + 1) % 6],
+      few = (v) => (room.get(v.id)?.plate?.k ?? 0) < Math.min(WANT, 3);
+    // behind the loader first a little of everything that the page needs to open
+    if (letIn && !few(order[0])) return [...(few(next) ? [next] : []), ...FACES, order[0], next];
+    if (few(next)) order.push(next);
     order.push(...FACES, next);
     if (!weak) order.push(V[(id + 5) % 6]);
   }
@@ -198,13 +204,10 @@ const tidy = () => {
     for (const p of photo) if (p.of === s.v.id) p.of = null;
   }
 };
-// The page opens when the next clearing can be seen as well, and the wood between the two.
-let letIn;
-if (band == null && pin == null) window.loading?.wait(new Promise((go) => (letIn = go)));
 const open = () => {
   if (!letIn) return;
   const next = room.get(V[(Math.round(S.u) + 1) % 6].id)?.plate,
-    round = soft || weak ? 6 : FACES.filter((v) => room.get(v.id)?.plate?.done).length,
+    round = soft || weak ? 6 : FACES.filter((v) => room.get(v.id)?.over).length,
     k = Math.min(next?.k ?? 0, 3, WANT) / Math.min(3, WANT);
   window.loading.to(0.4 * k + 0.1 * round);
   if (k < 1 || round < 6) return;
