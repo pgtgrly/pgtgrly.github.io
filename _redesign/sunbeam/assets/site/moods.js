@@ -60,7 +60,7 @@ export const LIT = {
     thick: 50,
   },
   works: {
-    dim: [0.5, 0.58, 0.66],
+    dim: [0.4, 0.47, 0.56],
     light: [1, 0.86, 0.46],
     far: 0.8,
     haze: 0.34,

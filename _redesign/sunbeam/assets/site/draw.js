@@ -199,6 +199,38 @@ export function eyes(c, x, y, r, gap, colour, time = 0, { look = [0, 0], shut = 
   }
 }
 
+/* ---- a thing that always looks the same ----
+   `paint` draws it one unit big around 0, 0, and `box` says how far it reaches: how wide, how high, and where its middle is. A pen
+   paints it once for each `key`, and all its `poses`. A canvas draws it every time, or stamps it when there are hundreds: `keep`
+   is how many px big it is then painted. `like` names a family: until a pen has painted this one, it shows another of them. */
+export function figure(
+  c,
+  key,
+  box,
+  paint,
+  x,
+  y,
+  size,
+  { turn = 0, flip = false, wide = 1, tall = 1, keep = 0, pose = 0, poses = 1, like = '' } = {},
+) {
+  if (c.stamp)
+    return c.stamp.figure(key, box, paint, x, y, size, { turn, flip, wide, tall, keep, pose, poses, like });
+  c.save();
+  c.translate(x, y);
+  if (turn) c.rotate(turn);
+  c.scale(flip ? -size * wide : size * wide, size * tall);
+  if (keep) {
+    const [w, h, bx = 0, by = 0] = box,
+      side = Math.max(w, h);
+    const sheet = stamp(`${key} ${pose}`, side, keep / side, (q) => {
+      q.translate(-bx, -by);
+      paint(q, pose);
+    });
+    c.drawImage(sheet, bx - side / 2, by - side / 2, side, side);
+  } else paint(c, pose);
+  c.restore();
+}
+
 /* ---- things there are hundreds of are painted once and then stamped ---- */
 // Quantise before caching. The zoom changes every frame and the
 // backing resolution changes during a turn, but the source art only

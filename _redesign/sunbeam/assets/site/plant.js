@@ -8,6 +8,7 @@ import {
   disc,
   down,
   eyes,
+  figure,
   glow,
   line,
   oval,
@@ -109,6 +110,7 @@ export function housing(c, x, y, r, z) {
   ring(c, x, y, r * 1.18, 3 * z, thin('#ffffff', 0.12));
 }
 export function rotor(c, x, y, r, turn) {
+  if (c.stamp) return figure(c, 'rotor', [2.16, 2.16], (q) => rotor(q, 0, 0, 1, 0), x, y, r, { turn });
   c.save();
   c.translate(x, y);
   c.rotate(turn);
@@ -122,6 +124,7 @@ export function rotor(c, x, y, r, turn) {
   c.restore();
 }
 export function battery(c, x, y, z, full = 1, turn = 0) {
+  if (c.stamp) return figure(c, 'battery', [24, 40, 0, -2], (q) => battery(q, 0, 0, 1), x, y, z, { turn });
   c.save();
   c.translate(x, y);
   c.rotate(turn);
@@ -161,7 +164,17 @@ export function treads(c, x0, x1, y, z, run) {
   }
 }
 export function hexagon(c, x, y, r, colours = K.sugar, turn = 0) {
-  if (c.stamp) return c.stamp.figure('hexagon ' + colours[2], x, y, r, turn, colours[1]);
+  if (c.stamp)
+    return figure(
+      c,
+      'hexagon ' + colours,
+      [2.3, 2.4, 0, 0.08],
+      (q) => hexagon(q, 0, 0, 1, colours),
+      x,
+      y,
+      r,
+      { turn, keep: 40 },
+    );
   const trace = (k, dy = 0) => {
     c.beginPath();
     for (let i = 0; i < 6; i++) {
@@ -187,7 +200,22 @@ export function hexagon(c, x, y, r, colours = K.sugar, turn = 0) {
 
 /* ---- the folk ---- */
 const HATS = ['#ffd447', '#ff6b5e', '#ffffff', '#ffd447'];
-export function worker(c, x, y, z, i, time, { holds = null, glad = 0, flip = false } = {}) {
+export function worker(c, x, y, z, i, time, { holds = null, glad = 0, flip = false, keep = 0 } = {}) {
+  if (c.stamp || keep) {
+    // four steps are enough to walk
+    const n = Math.floor(((time * 7 + i * 2) * 4) / TAU) % 4,
+      up = glad ? Math.abs(Math.sin(time * 9 + i)) * 26 * z * glad : 0;
+    return figure(
+      c,
+      `worker ${i} ${!!holds}`,
+      [70, 92, 0, -34],
+      (q, n) => worker(q, 0, 0, 1, i, ((n + 0.4) * TAU) / 28 - (i * 2) / 7 + TAU, { holds }),
+      x,
+      y - up,
+      z,
+      { flip, keep, pose: n, poses: 4 },
+    );
+  }
   const r = between(i, 13, 18) * z,
     tone = i % 3,
     base = ['#5fdc7c', '#38c9b0', '#b6e85a'][tone],
@@ -240,6 +268,11 @@ export const air = (c, x, y, r) => {
 // The slowest worker in the building, and the building stands on them
 export function sleeper(c, x, y, z, time) {
   const breathe = 1 + Math.sin(time * 0.9) * 0.018;
+  if (c.stamp)
+    return figure(c, 'sleeper', [290, 200, 6, -78], (q) => sleeper(q, 0, 0, 1, 4), x, y, z, {
+      wide: 1 / breathe,
+      tall: breathe,
+    });
   c.save();
   c.translate(x, y);
   c.scale(1 / breathe, breathe);

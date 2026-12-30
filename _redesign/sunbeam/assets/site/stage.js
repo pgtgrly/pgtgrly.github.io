@@ -50,9 +50,11 @@ export async function stage({ places, ways, wide }) {
     drawn = -1,
     point = null;
 
+  let rolled = scrollY; // where the page was a picture ago
   const s = {
     stops,
     time: 0,
+    speed: 0, // of the scroll, in windows a second, with its sign
     u: +(ask.get('u') ?? 0),
     pointer: null,
     still: calm || held, // nothing begins, everything has already happened
@@ -206,6 +208,8 @@ export async function stage({ places, ways, wide }) {
     place.scroll = scrollY;
     place.lift = s.phone ? Math.max(0, Math.min(until[i] - from[i], scrollY - from[i])) : 0;
     place.below = Math.max(0, from[i] - scrollY);
+    // how far through the stop, 0 to 1. It begins a little before it is reached, and ends a little after it is left
+    place.progress = (scrollY - from[i] + s.H * 0.15) / (until[i] - from[i] + s.H * 0.3);
     for (let n = 0; n < place.spots.length; n++) place.spots[n].y = place.marks[n].y - scrollY;
     return place;
   }
@@ -268,6 +272,8 @@ export async function stage({ places, ways, wide }) {
     last = t;
     remember();
     const to = where();
+    s.speed += ((scrollY - rolled) / s.H / Math.max(0.004, real) - s.speed) * Math.min(1, dt * 12);
+    rolled = scrollY;
     s.u =
       Math.abs(to - s.u) < 0.0015 || Math.abs(to - s.u) > 1.6
         ? to

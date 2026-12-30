@@ -4,8 +4,10 @@
 //   fetch(c, { x, y, size, pose: 'run' | 'leap' | 'sit' | 'lie' | 'stand', time, turn, flip, glad, glass })
 //
 // x, y is the ground under his middle, `size` how long he is from nose to tail. `glass` puts a bubble round his head.
-import { TAU, bend, disc, line, oval, slab, thin } from './draw.js';
+import { TAU, bend, disc, figure, line, oval, slab, thin } from './draw.js';
 import { FETCH as K } from './colours.js';
+
+const POSES = { run: 8, leap: 4, stand: 2, sit: 2, lie: 2 }; // how many of each a pen paints
 
 export function fetch(
   c,
@@ -22,6 +24,30 @@ export function fetch(
     boots = false,
   },
 ) {
+  if (c.stamp) {
+    const n = POSES[pose],
+      i = n > 2 ? Math.floor((time * 13 * n) / TAU) % n : +(time % 3.9 > 3.77);
+    return figure(
+      c,
+      ['fetch', pose, glad, glass, boots].join(' '),
+      [1.5, 1.24, 0.06, pose === 'sit' ? -0.42 : -0.4],
+      (q, i) =>
+        fetch(q, {
+          x: 0,
+          y: 0,
+          size: 1,
+          pose,
+          time: n > 2 ? ((i + 0.3) / n / 13) * TAU : i * 3.8,
+          glad,
+          glass,
+          boots,
+        }),
+      x,
+      y,
+      size,
+      { turn, flip, pose: i, poses: n, like: 'fetch' },
+    );
+  }
   c.save();
   c.translate(x, y);
   c.rotate(turn);

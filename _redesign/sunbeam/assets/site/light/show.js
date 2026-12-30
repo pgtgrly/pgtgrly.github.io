@@ -14,10 +14,11 @@ import { pen as penOn, rgb } from './pen.js';
 import { cast as castWith } from './cast.js';
 import { sun } from './sun.js';
 import { space } from './space.js';
+import { leaf } from './leaf.js';
 import { PAGE } from '../colours.js';
 
 const DOTS = 470000; // of the canvas: a weak phone paints them about once and a half in a thirtieth of a second
-const VIEWS = { sun, space };
+const VIEWS = { sun, space, leaf };
 
 export async function show(canvas, s, { places }) {
   const gl = canvas.getContext('webgl2', {
@@ -29,14 +30,13 @@ export async function show(canvas, s, { places }) {
   if (!gl) return null;
   const kit = card(gl),
     lamp = lantern(kit),
-    S = sheets(kit, { light: lamp }),
-    pen = penOn(S),
+    S = sheets(kit, { light: lamp, pages: 4 }),
     next = ahead(),
     names = Object.keys(places);
   s.light = true;
   s.near = s.fire = null;
   let views = {},
-    done = Promise.resolve();
+    pen = null;
   await kit.ready();
   const own = {
     size() {
@@ -50,6 +50,7 @@ export async function show(canvas, s, { places }) {
       for (const v of Object.values(views)) v.putAway?.();
       next.clear();
       S.empty();
+      pen = penOn(S, kit, next, s.sharp);
       pen.paint();
       const cast = castWith(pen, next, s.sharp),
         tools = { s, S, pen, next, cast, dogs: {}, ships: cast.rocket((s.phone ? 88 : 118) * s.e, 0.6) };
@@ -64,12 +65,12 @@ export async function show(canvas, s, { places }) {
       next.go(u);
       if (all) next.now();
       else await next.hurry((job) => job.at <= u && job.at > u - 1);
-      await done;
     },
     show(i, k) {
       next.go(i + k);
       s.mood = LIT.plain;
       s.lamp = s.hearth = s.flash = null;
+      pen.at(i);
       views[names[i]]?.draw();
       // the one that is steered, and the brighter of what else there is
       lamp.light(S, [s.lamp, (s.flash?.[2] ?? 0) > (s.hearth?.[2] ?? 0) ? s.flash : s.hearth], s.mood, s.e);

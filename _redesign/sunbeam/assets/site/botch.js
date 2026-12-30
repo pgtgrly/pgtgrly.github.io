@@ -4,7 +4,7 @@
 //   botch(c, { x, y, size, time, look, mood, hands, legs, turn, wears })
 //
 // x, y is where he stands or sits, `size` how tall he is. Hands are places in his own measure: 1 is his height, y goes down.
-import { bend, clamp, disc, down, glow, line, oval, slab, thin } from './draw.js';
+import { bend, clamp, disc, down, figure, glow, line, oval, slab, thin } from './draw.js';
 import { BOTCH as K } from './colours.js';
 
 const HEAD = 0.31; // half as wide as he is tall
@@ -29,8 +29,30 @@ export function botch(
     behind,
     before,
     flip = false,
+    pose = '', // a name for this one, where a pen should tell it from the others
   },
 ) {
+  if (c.stamp) {
+    const blink = mood === 'calm' && time % 4.7 > 4.55,
+      key = ['botch', legs, mood, wears?.name, pose].join(' '),
+      still = { x: 0, y: 0, size: 1, look, mood, hands, legs, wears, behind, before };
+    return figure(
+      c,
+      key,
+      [1.25, 1.35, 0.03, -0.52],
+      (q, shut) => botch(q, { ...still, time: shut ? 4.6 : 0.4 }),
+      x,
+      y,
+      size,
+      {
+        turn: turn + Math.sin(time * 1.6) * 0.008,
+        flip,
+        pose: +blink,
+        poses: mood === 'calm' ? 2 : 1,
+        like: `botch ${legs} ${wears?.name}`,
+      },
+    );
+  }
   c.save();
   c.translate(x, y);
   c.rotate(turn);

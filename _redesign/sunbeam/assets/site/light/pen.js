@@ -26,7 +26,7 @@ export function rgb(colour) {
   return v;
 }
 
-export function pen(S) {
+export function pen(S, kit, next, fine = 1) {
   let shapes = null,
     m = [1, 0, 0, 0, 1], // cosine and sine of the turn, x, y, how big; flipped when `mirror` is -1
     mirror = 1,
@@ -41,7 +41,7 @@ export function pen(S) {
     o.turn = Math.atan2(s, c) + turn * mirror;
     o.tint = tint;
     o.alpha = alpha * a;
-    if (o.alpha < 0.004) return;
+    if (quiet || o.alpha < 0.004) return;
     S.put(q, tx + (x * c - y * s) * z, ty + (x * s + y * c) * z, o);
   }
   const shape = (q, x, y, w, h, turn, colour) => {
@@ -95,8 +95,67 @@ export function pen(S) {
     },
     twinkle: (x, y, r, colour) => shape(shapes.star, x, y, r * 2, r * 2, 0, colour),
   };
-  return {
+  // things that are painted the first time somebody wants to see them. `rehearse` lets a place ask for them beforehand
+  const known = new Map(),
+    family = new Map(),
+    pictures = new Map();
+  let quiet = false,
+    at = 0;
+  stamp.figure = (key, [w, h, bx = 0, by = 0], paint, x, y, size, { keep, pose, poses, like, ...how }) => {
+    let f = known.get(key);
+    if (!f) {
+      const big = Math.max(size * m[4], Math.max(keep * 0.8, 8) / Math.max(w, h));
+      f = own.film({
+        w: w * big,
+        h: h * big,
+        x: bx * big,
+        y: by * big,
+        n: poses,
+        draw(c, i) {
+          c.scale(big, big);
+          paint(c, i);
+        },
+      });
+      f.big = big;
+      known.set(key, f);
+      next.add(() => f.make(), { at });
+    }
+    if (quiet) return;
+    if (!f.q[0]) f = family.get(like);
+    else if (like) family.set(like, f);
+    if (f) own.show(f, pose, x, y, { ...how, size: size / f.big });
+  };
+  // a small picture that changes all the time, such as sand
+  stamp.picture = (data, x, y, w, h) => {
+    if (quiet) return;
+    const { gl } = kit,
+      key = `${data.width} ${data.height}`;
+    let t = pictures.get(key);
+    if (!t) {
+      pictures.set(key, (t = kit.texture(false, gl.NEAREST)));
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, data.width, data.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    const [tx, ty, z] = [m[2], m[3], m[4]];
+    S.plate({ t }, tx + x * z, ty + y * z, w * z, h * z, { lit: o.lit, solid: 0 });
+  };
+  const own = {
     stamp,
+    clip: (...circle) => S.clip(...circle),
+    // everything that `f` draws gets painted before it is needed, at stop `u`
+    rehearse(u, f) {
+      quiet = true;
+      at = u;
+      f();
+      quiet = false;
+    },
+    at(u) {
+      at = u;
+    },
     how(what) {
       Object.assign(o, { lit: 0, solid: 0, front: 0, add: 0, soft: 0 }, what);
     },
@@ -149,7 +208,7 @@ export function pen(S) {
     get globalAlpha() {
       return alpha;
     },
-    film({ w, h, x = 0, y = 0, n = 1, fine, draw }) {
+    film({ w, h, x = 0, y = 0, n = 1, fine: dots = fine, draw }) {
       const q = Array(n);
       return {
         w,
@@ -168,7 +227,7 @@ export function pen(S) {
                 c.translate(-x, -y);
                 draw(c, i);
               },
-              { fine },
+              { fine: dots },
             );
             if (i < n - 1) yield;
           }
@@ -200,6 +259,7 @@ export function pen(S) {
       );
     },
   };
+  return own;
 }
 
 // where a painter wants to put down what burns: here it burns in its own sheet
