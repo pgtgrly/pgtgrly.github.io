@@ -78,7 +78,7 @@ export function world(kit, next, held) {
       return { line, crown: foot - 3.3 * R, R, S: foot - 1.06 * R };
     });
     last = dolls.length - 1;
-    guest.aim(...v.see(0, -dolls[0].crown, -dolls[0].R).slice(0, 2), dolls[0].R * SEEN);
+    guest.aim(v, dolls[0], SEEN);
     for (const [i, d] of dolls.entries()) {
       d.gone = frames[i].end - frames[i].top;
       d.deep = d.line.seam - d.line.foot;
@@ -158,7 +158,7 @@ export function world(kit, next, held) {
       const put = (from, to, w) =>
         from - to > 1 &&
         b.screen(board, lean(wide(at(0, (from + to) / 2, half.z), (w * half.r) / R, from - to, 1)));
-      if (!top) put(min(rim, edge), y(line.foot + 0.16 * R), 1.76 * R);
+      if (!top) put(min(rim, edge), y(line.foot + 0.3 * R), 1.76 * R);
       else {
         put(y(line.full), max(rim, edge), 1.76 * R);
         put(y(0.28 * line.neck), y(0.88 * line.neck), 1.64 * line.head);
@@ -259,8 +259,7 @@ export function world(kit, next, held) {
     sway.lean = (sway.lean ?? 0) + knocks.lean(i) * quiet;
     if (i === 0) sway.up += peek(knocks.since[0]) * quiet;
     const swaying = { lean: knocks.lean(i + 1), up: i + 1 === last ? raised(p) : 0 };
-    const away = i === 0 && !now && guest.away;
-    if (!away && (!now || p <= 0.05)) boards(i, now ?? whole(d, d.crown + gone), sway);
+    if (!now || p <= 0.05) boards(i, now ?? whole(d, d.crown + gone), sway);
     if (near) boards(i + 1, whole(coming, pose.crown, pose.g), swaying);
     // The nearest walls come first and hide what is behind them, so none of that is worked out in vain
     const within = now && p > 0.05 && halvesOf(i, now, 2, 0, null, 0);
@@ -281,11 +280,9 @@ export function world(kit, next, held) {
       if (p > end.GROWN) letters(s, pose.crown - coming.line.foot, end.hatch(p), { hall: 1 }); // prettier-ignore
     }
 
-    const m =
-      !away &&
-      person(s, i, now ?? whole(d, d.crown + gone), { hall: now ? 2 : 0 }, sway, within || undefined);
+    const m = person(s, i, now ?? whole(d, d.crown + gone), { hall: now ? 2 : 0 }, sway, within || undefined);
     if (i === 0 && p <= 0.42) {
-      if (m) ten.painted(since, m, { hall: 0 });
+      ten.painted(since, m, { hall: 0 });
       table(s, since, dolls[0].R);
       ten.draw(since, home.place, { hall: 0, far: home.far }, { knock });
       home.dust(s, full ? 60 : 26);

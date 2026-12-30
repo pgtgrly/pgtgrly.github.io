@@ -25,6 +25,7 @@ export function ten(b, full) {
   let slots = { first: [], last: [] },
     doll = null;
 
+  const within = (k) => 0.01 + 0.98 * k;
   // a letter that lies on her belly, bent like the wood
   function patch(line, x, y, w, h) {
     const corners = [],
@@ -41,8 +42,8 @@ export function ten(b, full) {
           cos(q.tip) * sin(q.turn),
           sin(q.tip),
           cos(q.tip) * cos(q.turn),
-          i / n,
-          j / n,
+          within(i / n), // or a line of the next letter shows at its edge
+          within(j / n),
           SKIN,
         );
       }

@@ -186,6 +186,18 @@ html:not(.developing, .lit) :is(.head, .room, .seam, .front .live) {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.24em;
 }
+/* while the loader is there, the two ways out are where they will be when "Sound on" has joined them */
+html[data-starting] .front .menu .exits.exits.exits {
+  visibility: visible;
+}
+html[data-starting] .front .menu .exits.exits.exits button {
+  display: flex;
+  visibility: hidden;
+}
+/* where a scrollbar will be, beside the painted first picture */
+html[data-starting] .front {
+  background: #10211f;
+}
 .lip {
   position: relative;
   padding: min(1rem, 1.9svh) 6vw 0;
