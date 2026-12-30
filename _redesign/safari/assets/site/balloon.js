@@ -1,12 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The two in the basket. The basket itself is what the words are written on (panel.js), so they stand behind its rim wherever
 // that is in the window, and go up with it when you leave. By day they watch the herd, at night Botch has the lamp.
-import { rope, searchlight } from './wild/props.js';
 import { FIELD, BURNS } from './cards.js';
 import { sin, atan2, max, min, hypot, ease } from './paintbox.js';
 import { soft, turnTo } from './yard.js';
 
-export function balloon({ st, yard, next, noise }) {
+export function balloon({ st, yard, shape, noise }) {
   const { bones, solids, cards } = st,
     turns = new Float32Array(48),
     one = [[-1, 0, 0, 0]],
@@ -14,8 +13,8 @@ export function balloon({ st, yard, next, noise }) {
     meshes = {},
     ropes = [yard.row(), yard.row()],
     lampRow = yard.row();
-  next.add(rope, { at: 0.05 }).then((m) => (meshes.rope = solids.model(m)));
-  next.add(searchlight, { at: 3.4 }).then((m) => (meshes.lamp = solids.model(m)));
+  shape('rope', 0.05).then((m) => (meshes.rope = m));
+  shape('searchlight', 3.4).then((m) => (meshes.lamp = m));
   const crew = [
     { name: 'botch', row: yard.row(), at: 0.8, yaw: Math.PI, see: [0, 0], turn: 2.6, up: 0.16 },
     { name: 'fetch', row: yard.row(), at: 0.17, yaw: Math.PI, see: [0, 0], turn: 1.1, up: 0.1 },

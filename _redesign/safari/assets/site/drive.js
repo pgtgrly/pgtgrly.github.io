@@ -48,6 +48,7 @@ export async function drive(gl, canvas, plan) {
     dirty = true,
     fence = null,
     sent = 0,
+    took = 0, // ms that the card had for the last picture
     last = 0,
     was = 0,
     reading = 0,
@@ -244,16 +245,16 @@ export async function drive(gl, canvas, plan) {
     if (dirty) measure();
     // behind the loader a few pictures a second keep the scene warm, and the rest of the time goes into making things
     const making = window.loading?.on;
-    if (now - last < (making ? 250 : level.now === 'full' ? 0 : APART)) return;
-    if (fence) {
-      if (now - sent < LATE && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED)
-        return making ? undefined : drawn(now, true);
+    if (fence && (now - sent >= LATE || gl.clientWaitSync(fence, 0, 0) !== gl.TIMEOUT_EXPIRED)) {
+      took = now - sent;
       gl.deleteSync(fence);
       fence = null;
     }
+    if (now - last < (making ? 250 : level.now === 'full' ? 0 : APART)) return;
+    if (fence) return making ? undefined : drawn(now, true);
     const dt = Math.min(0.1, last ? (now - last) / 1000 : 1 / 60);
-    // while the lions are still being made, a late picture says nothing about the card
-    if (!making) thinner(last ? now - last : 0);
+    // behind the loader the pictures come slowly on purpose, so there the card's own time counts
+    thinner(making ? took : last ? now - last : 0);
     last = now;
     // the page can't move yet, and to ask it where it is would mean a layout for each step of the loader
     if (!making) {

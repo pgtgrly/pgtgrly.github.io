@@ -7,9 +7,6 @@ import { HAND, GUEST } from './toys/fall.js';
 import { RUNNER, COIN } from './toys/crowd.js';
 import { BALL, TRAIL, PADDLE, CRYSTAL } from './toys/rim.js';
 import { NUMBERS } from './toys/play.js';
-import { mound } from './mounds.js';
-import { log, dung, beetle, ring, horns, tower } from './wild/props.js';
-import { model as gnu } from './wild/gnu.js';
 import { FIELD, FLIES, BURNS, AIRY } from './cards.js';
 import { sin, cos, max, min, atan2, PI, ease, random } from './paintbox.js';
 import { soft } from './yard.js';
@@ -20,7 +17,7 @@ const FROM = 1.93, // where on the way it is played
   TILL = 2.32,
   HERD = 1.62; // metres: how high one of the crowd is
 
-export function studio({ st, yard, land, air, next, noise, full, tall }) {
+export function studio({ st, yard, land, air, shape, noise, full, tall }) {
   const { bones, solids, cards } = st,
     meshes = {},
     pool = [],
@@ -44,14 +41,17 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       yard.add('egret', { up: 5, more: { fly: 1 }, seed: i * 0.4 + 0.1, shades: false }),
     );
 
-  const mesh = (name, make) => {
+  const mesh = (name) => {
     if (meshes[name] === undefined) {
       meshes[name] = null;
-      next.add(make, { at: 2 }).then((m) => (meshes[name] = solids.model(m)));
+      shape(name, 2).then((m) => (meshes[name] = m));
     }
     return meshes[name];
   };
-  const char = (c) => c && mesh('letter ' + c, () => mound(c, 0.42));
+  const char = (c) => c && mesh('letter ' + c);
+  // all that the four games need, before anybody comes by
+  for (const name of ['log', 'runner', 'dung', 'beetle', 'ring', 'horns', 'tower']) mesh(name);
+  for (const c of '0123456789+x−') char(c);
   const row = () => (pool[used] ??= yard.row()) && pool[used++];
   // a place of the room, `far` metres away. y goes down, as in the toys
   const spot = (x, y, far = deep) => {
@@ -98,7 +98,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       const far = max(2.5, HERD / (h * k) / 1.5),
         p = spot(b[i], b[i + 1], far),
         kind = yard.kinds.gnu;
-      const m = mesh('runner', () => gnu(0.16));
+      const m = mesh('runner');
       if (!m) return;
       const r = row();
       if (r >= bones.most) return;
@@ -136,7 +136,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
           shades: false,
         }),
       );
-      for (const s of [-1, 1]) put(mesh('log', log), shift(p, (s * wide) / 2, -size * 0.1), [size * 0.3, size * 0.32, size * 0.3], { roll: PI / 2, tint, shades: false }); // prettier-ignore
+      for (const s of [-1, 1]) put(mesh('log'), shift(p, (s * wide) / 2, -size * 0.1), [size * 0.3, size * 0.32, size * 0.3], { roll: PI / 2, tint, shades: false }); // prettier-ignore
     }
   }
   const shift = (p, x, y = 0) => [p[0] + eye.right[0] * x, p[1] + y, p[2] + eye.right[2] * x];
@@ -146,14 +146,14 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       s = b[i + 3] * box.h * k * deep,
       p = spot(b[i], b[i + 1]);
     if (is === BALL) {
-      put(mesh('dung', dung), p, s * 2.1, { roll: -time * 6, lean: time * 3, tint: [1.7, 1.5, 1.3] });
+      put(mesh('dung'), p, s * 2.1, { roll: -time * 6, lean: time * 3, tint: [1.7, 1.5, 1.3] });
       const a = b[i + 2];
-      put(mesh('beetle', beetle), shift(p, -cos(a) * s * 1.35, sin(a) * s * 1.35), s * 1.7, { roll: 0, yaw: cos(a) > 0 ? PI / 2 : -PI / 2, tint: [1.6, 1.6, 1.6] }); // prettier-ignore
+      put(mesh('beetle'), shift(p, -cos(a) * s * 1.35, sin(a) * s * 1.35), s * 1.7, { roll: 0, yaw: cos(a) > 0 ? PI / 2 : -PI / 2, tint: [1.6, 1.6, 1.6] }); // prettier-ignore
       look = p;
     } else if (is === TRAIL) cards.put(FIELD.dust, AIRY, p[0], p[1], p[2], s * 3, s * 3, [0.75, 0.42, 0.22, 0.4 * b[i + 5]], { turn: who }); // prettier-ignore
     else if (is === CRYSTAL)
-      put(mesh('tower', tower), p, s * (b[i + 5] < 0.75 ? 1.75 : 2), { roll: b[i + 5] < 0.75 ? 0.22 * sin(time * 30) * 0.3 : 0, yaw: who, tint: b[i + 5] < 0.75 ? [2.2, 1.5, 1] : [1.5, 1.6, 1.5] }); // prettier-ignore
-    else if (is !== PADDLE) put(mesh('tower', tower), p, s * 1.1, { roll: b[i + 2] * 3, lean: b[i + 2], tint: [1.4, 1.1, 0.9], alpha: 1 }); // prettier-ignore
+      put(mesh('tower'), p, s * (b[i + 5] < 0.75 ? 1.75 : 2), { roll: b[i + 5] < 0.75 ? 0.22 * sin(time * 30) * 0.3 : 0, yaw: who, tint: b[i + 5] < 0.75 ? [2.2, 1.5, 1] : [1.5, 1.6, 1.5] }); // prettier-ignore
+    else if (is !== PADDLE) put(mesh('tower'), p, s * 1.1, { roll: b[i + 2] * 3, lean: b[i + 2], tint: [1.4, 1.1, 0.9], alpha: 1 }); // prettier-ignore
   }
 
   /* ---- a heap: painted small, one dot for each cell, and made soft by its enlargement ---- */
@@ -248,6 +248,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       toy = app
         ? toyFor(app, { room: [box.w, box.h], level: full ? 'full' : 'light', seed: 11, after: toy })
         : null;
+      for (const c of toy?.letters ?? []) char(c);
       mood = 0;
       look = null;
     },
@@ -348,24 +349,19 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       if (name === 'fall' || name === 'grains') {
         const p = spot(0.5, 1);
         const wide = (box.w * k * deep * 1.12) / 5.2;
-        put(mesh('log', log), p, [max(0.62, wide), 0.62, 0.62], { tint: [1.35, 1.25, 1.2] });
+        put(mesh('log'), p, [max(0.62, wide), 0.62, 0.62], { tint: [1.35, 1.25, 1.2] });
         // sand would run off at both ends
         const high = box.h * 0.46 * k * deep;
         if (name === 'grains')
-          for (const s of [0, 1]) put(mesh('log', log), spot(s, 0.77, deep * 0.99), [high / 5.2, 0.5, 0.5], { roll: PI / 2, tint: [1.35, 1.25, 1.2] }); // prettier-ignore
+          for (const s of [0, 1]) put(mesh('log'), spot(s, 0.77, deep * 0.99), [high / 5.2, 0.5, 0.5], { roll: PI / 2, tint: [1.35, 1.25, 1.2] }); // prettier-ignore
       }
       if (name === 'rim') {
         const { x, y, r } = toy.ring,
           p = spot(x ?? 0.5, y ?? 0.5),
           size = 2 * r * box.h * k * deep;
-        put(mesh('ring', ring), p, size * 1.03, { tint: [1.5 + toy.flash, 1.35 + toy.flash * 0.4, 1.2] });
+        put(mesh('ring'), p, size * 1.03, { tint: [1.5 + toy.flash, 1.35 + toy.flash * 0.4, 1.2] });
         // the horns go round with the scroll
-        put(
-          mesh('horns', () => horns(0, 0.36 * 2.2)),
-          p,
-          size * 1.03,
-          { roll: -toy.paddle.angle, tint: [1.5, 1.4, 1.2] },
-        );
+        put(mesh('horns'), p, size * 1.03, { roll: -toy.paddle.angle, tint: [1.5, 1.4, 1.2] });
       }
       if (name === 'grains') sands();
       const b = toy.left;

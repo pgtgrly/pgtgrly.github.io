@@ -24,19 +24,10 @@ import { nameRows } from './words.js';
 import { hour } from './hours.js';
 import { way, LAND, BACK } from './way.js';
 import { FIELD, FLIES, BURNS } from './cards.js';
-import * as elephant from './wild/elephant.js';
-import * as giraffe from './wild/giraffe.js';
-import * as zebra from './wild/zebra.js';
-import * as gnu from './wild/gnu.js';
-import * as impala from './wild/impala.js';
-import * as lion from './wild/lion.js';
-import * as croc from './wild/croc.js';
-import * as egret from './wild/egret.js';
-import * as hippo from './wild/hippo.js';
-import * as jeep from './wild/jeep.js';
 import * as tree from './wild/tree.js';
-import { botch, fetch, fizz } from './wild/crew.js';
-import { bough, sprays } from './wild/props.js';
+import { sprays } from './wild/props.js';
+import { kinds, maker } from './wild/all.js';
+import { helpers } from './helpers.js';
 import { sin, ease, max, min, random, hypot } from './paintbox.js';
 
 const canvas = document.querySelector('canvas.world');
@@ -92,41 +83,32 @@ async function start() {
   await breath();
   const flock = flockOn({ st, air, full, next, noise });
   const fine = full ? 0.72 : 1;
-  const KINDS = [
-    ['elephant', { ...elephant, head: 2.6, long: 5.8 }, () => elephant.model(0.125 * fine), 0.3],
-    ['giant', { ...elephant, head: 2.6, long: 5.8 }, () => elephant.model(0.082 * fine), 2.9],
-    ['tree', tree, () => tree.model(0.27 * fine), 0.3],
-    ['far tree', tree, () => tree.model(0.5, 0.3), 0],
-    ['zebra', zebra, () => zebra.model(0.068 * fine), 0.2],
-    ['impala', impala, () => impala.model(0.05 * fine), 0.9],
-    ['giraffe', giraffe, () => giraffe.model(0.105 * fine), 0.4],
-    ['gnu', gnu, () => gnu.model(0.07 * fine), 0.1],
-    ['hippo', hippo, () => hippo.model(0.075 * fine), 1.1],
-    ['croc', croc, () => croc.model(0.08 * fine), 1.4],
-    ['jeep', jeep, () => jeep.model(), 1.3],
-    ['botch', botch, () => botch.model(), 0.02, 4],
-    ['fetch', fetch, () => fetch.model(), 0.02, 4],
-    ['egret', egret, () => egret.model(), 1.7],
-    ['fizz', fizz, () => fizz.model(), 1.8],
-    ['leopard', lion, () => lion.leopard(0.06 * fine), 2.35],
-    ['bough', { bones: [[-1, 0, 0, 0]], pose: (a) => a.fill(0), long: 5, head: 0, gait: 1, pace: 0 }, bough, 2.35], // prettier-ignore
-    ['lioness', lion, () => lion.lioness(0.062 * fine), 1.9],
-    ['lion', lion, () => lion.model(0.055 * fine), 2.6],
-  ];
+  const KINDS = kinds(fine),
+    hands = held ? null : helpers();
   const meshes = {};
   const boards = panels(next, full);
   let land, grass, open, basket, run, yard, path, eye, pose, herd, river, night, studio, wood, stand;
-  for (const [kind, , make, at, again] of KINDS)
-    // the two are needed at both ends of the way, so whoever begins at the last stop doesn't wait for them
-    for (const when of [at, again])
-      if (when !== undefined)
-        next
-          .add(() => (meshes[kind] ? null : make()), { at: when })
-          .then((mesh) => {
-            if (!mesh) return;
-            meshes[kind] = st.solids.model(mesh);
-            if (yard) yard.kinds[kind].mesh = meshes[kind];
-          });
+  // Others shape whatever stands about here, while this page stays awake. Where there is nobody to help, it is done here
+  const asked = [];
+  function shape(name, at, again) {
+    const here = () => {
+      const make = maker(name, fine);
+      let mesh = null;
+      const one = (when) => next.add(() => mesh ?? make(), { at: when }).then((m) => (mesh = m));
+      // the two are needed at both ends of the way, so whoever begins at the last stop doesn't wait for them
+      const all = again === undefined ? one(at) : Promise.race([one(at), one(again)]);
+      if (window.loading?.on) next.hurry();
+      return all;
+    };
+    const work = (hands ? hands.make(name, fine).catch(here) : here()).then((mesh) => st.solids.model(mesh));
+    asked.push(work);
+    return work;
+  }
+  for (const [kind, , , at, again] of KINDS)
+    shape(kind, at, again).then((model) => {
+      meshes[kind] = model;
+      if (yard) yard.kinds[kind].mesh = model;
+    });
 
   /* ---- rings on the water ---- */
   const rings = {
@@ -147,13 +129,13 @@ async function start() {
     next.add(() => st.ground.make(land), { at: 0.3 });
     next.add(() => grass.grow(), { at: 0.3 });
     open = plainOn({ yard, tall, full });
-    basket = balloonOn({ st, yard, next, noise });
+    basket = balloonOn({ st, yard, shape, noise });
     path = way(land, s.W, s.H);
     herd = herdOn({ yard, land, air, tall, dice, noise, full });
     river = riverOn({ yard, land, air, tall, noise, rings });
     night = nightOn({ yard, land, tall, full, noise, path, flock });
     run = streamOn({ st, yard, land, air, rings, tall, full, flock, noise });
-    studio = studioOn({ st, yard, land, air, next, noise, full, tall });
+    studio = studioOn({ st, yard, land, air, shape, noise, full, tall });
     wood = (
       tall
         ? [[-14.6, -3.5, 1.1, 0], [15.4, -9, 1.2, 2], [-7.4, -26, 0.8, 1], [18.4, -26.2, 0.9, 4], [31, -29.6, 0.9, 1], [47.5, -80, 1.1, 0.4], [40, -72, 0.9, 3], [66, -93, 1.2, 2], [51, -47, 1, 1]]
@@ -403,11 +385,21 @@ async function start() {
   let made;
   const pieces = queue.left;
   window.loading?.wait(new Promise((go) => (made = go)));
+  // without movement there is one picture for each place, and everybody is in it
+  if (!held && (level.now === 'still' || matchMedia('(prefers-reduced-motion: reduce)').matches))
+    await Promise.all(asked);
   const s = await drive(gl, canvas, plan);
   if (window.loading?.on) {
-    const count = setInterval(() => window.loading.to(1 - queue.left / pieces), 200);
+    const count = setInterval(
+      () => window.loading.to(0.75 * (hands?.done ?? 1) + 0.25 * (1 - queue.left / pieces)),
+      200,
+    );
     window.loading.opened.then(() => clearInterval(count));
-    next.hurry().finally(made);
+    next
+      .hurry()
+      .then(() => Promise.all(asked))
+      .finally(made);
+    window.loading.opened.then(() => hands?.rest());
   } else made();
   if (!held && !s.calm) {
     s.t = 0;
